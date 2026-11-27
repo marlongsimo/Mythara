@@ -96,6 +96,7 @@ TESTS=(
   gefahr
   sperren
   kennungen
+  midgame-bosse
   zunft-rohstoffe
   zunft
   bank-orte
