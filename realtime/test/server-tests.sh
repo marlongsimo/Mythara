@@ -96,6 +96,8 @@ TESTS=(
   gefahr
   sperren
   kennungen
+  schiffe
+  schiffe-welt
   midgame-bosse
   zunft-rohstoffe
   zunft
