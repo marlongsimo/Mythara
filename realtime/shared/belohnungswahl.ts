@@ -7,7 +7,7 @@ import { MONSTER } from "./config";
 import { GEGENSTAENDE } from "./gegenstaende";
 import { LADEN_LISTE } from "./laeden";
 import { REZEPTE } from "./handwerk";
-import type { QuestDef } from "./questbau";
+import { type QuestDef, wahlKennung, wahlTeile } from "./questbau";
 
 /** Woher bekommt man diesen Gegenstand außer aus der Quest? („Beute: Bandit“, „Laden: …“, „Herstellen: …“) – null: nirgends */
 export function andererWeg(g: string): string | null { const G = GEGENSTAENDE[g]; if (!G) return null;
@@ -20,5 +20,6 @@ export function andererWeg(g: string): string | null { const G = GEGENSTAENDE[g]
 /** Verstöße einer Quest gegen die Regel (leer: in Ordnung) */
 export function wahlPruefen(q: QuestDef): string[] { const W = (q.belohnung || {}).wahl || [], aus: string[] = [];
   if (W.length === 1) aus.push(`${q.id}: eine Auswahl braucht mindestens zwei Gegenstände`);
-  for (const w of W) { if (!GEGENSTAENDE[w.g]) aus.push(`${q.id}: ${w.g} gibt es nicht`); else if (!andererWeg(w.g)) aus.push(`${q.id}: ${w.g} bekommt man nur aus der Quest`); }
+  for (const w of W) for (const t of wahlTeile(w)) { if (!GEGENSTAENDE[t.g]) aus.push(`${q.id}: ${t.g} gibt es nicht`); else if (!andererWeg(t.g)) aus.push(`${q.id}: ${t.g} bekommt man nur aus der Quest`); }
+  { const k = W.map(wahlKennung); if (new Set(k).size !== k.length) aus.push(`${q.id}: zwei Wahlen mit derselben Kennung (${k.join(", ")}) – id setzen`); } /* #190: Sätze */
   return aus; }

@@ -10,6 +10,7 @@
  *   Selbst fallen gelassen: 1 min nur für einen selbst, dann 10 min für alle. Danach verschwindet es.
  */
 import { PETS, petGegenstand } from "../../shared/pets";
+import { ANKERHOLM } from "../../shared/ankerholm";
 import { Wirkung, wirkungenPruefen, wirkungenAktiv, wirkungDazu } from "../../shared/wirkungen";
 import { LADBAR, LADUNG_MAX, LADUNG_MAX_KERN, KERN_MERKER, WAFFE_LADEN, WAFFE_LADUNG_MAX } from "../../shared/splitterbinden";
 import { GEGENSTAENDE, Platz, PLAETZE, RUCKSACK_PLAETZE, startAusruestung, Fach, fachG, fachN, fachD, Daten, datenPruefen, datenGleich, geladen, ablegbar, handelbar, anzeigeName } from "../../shared/gegenstaende";
@@ -71,12 +72,23 @@ export function invPruefen(roh: unknown, waffe: Startwaffe): Inv {
     inv.v = INV_STAND; }
   return inv;
 }
+/** #190: Schalter Ankerholm (shared/ankerholm.ts; zum Testen ANKERHOLM=1) */
+export const ankerholmAn = (): boolean => ANKERHOLM.an || process.env.ANKERHOLM === "1";
+/** #190: wirklich neu – noch kein Inventar, keine Quests, keine Kampf-XP (ein alter Held ohne gespeichertes Inventar bleibt, wo er ist) */
+function ganzNeu(r: Record<string, unknown>): boolean { const q = r.quests; if (q && typeof q === "object" && Object.keys(q as object).length) return false;
+  return ["skill_geschick", "skill_staerke", "skill_fernkampf", "skill_magie", "skill_lp", "skill_defense"].every((k) => !Number(r[k])); }
+/** #190 (Quest „nehmen“): wie viele davon im Rucksack und angelegt */
+export function anzahlMitAngelegt(nutzer: string, g: string): number { const e = je.get(nutzer); return e ? anzahlVon(nutzer, g) + Object.values(e.inv.angelegt).filter((x) => x === g).length : 0; }
+/** #190: einen Gegenstand abgeben – aus dem Rucksack, sonst vom Körper (angelegt). Zurück: ob es ihn gab */
+export function abgebenAuchAngelegt(sb: Sb, nutzer: string, g: string): boolean { if (abgeben(sb, nutzer, g)) return true; const e = je.get(nutzer); if (!e) return false;
+  const p = (Object.keys(e.inv.angelegt) as Platz[]).find((k) => e.inv.angelegt[k] === g); if (!p) return false; delete e.inv.angelegt[p]; if (e.inv.angelegtD) delete e.inv.angelegtD[p]; geaendert(sb, nutzer, e); return true; }
 /** Das Inventar eines Kontos laden (einmal; danach aus dem Arbeitsspeicher). null: das Konto hat noch keinen eigenen Helden */
 export function inventarLaden(sb: Sb, nutzer: string): Promise<Eintrag | null> {
   const da = je.get(nutzer); if (da) return Promise.resolve(da); const l = laedt.get(nutzer); if (l) return l;
-  const p = (sb(`/rest/v1/rpg_held?user_id=eq.${nutzer}&select=*`) as Promise<{ waffe: string; inventar?: unknown }[]>).then((z) => {
+  const p = (sb(`/rest/v1/rpg_held?user_id=eq.${nutzer}&select=*`) as Promise<({ waffe: string; inventar?: unknown } & Record<string, unknown>)[]>).then((z) => {
     const r = z && z[0]; if (!r || !["schwert", "bogen", "stab"].includes(String(r.waffe))) return null; const waffe = r.waffe as Startwaffe;
-    const e: Eintrag = { inv: invPruefen(r.inventar, waffe), waffe, hoerer: new Set() }; je.set(nutzer, e); if (petNachreichen(e)) merken(sb, nutzer, e); /* #170: früher gefundene Pets als Gegenstand */ if (!r.inventar || (Number((r.inventar as { v?: unknown }).v) || 1) < INV_STAND) merken(sb, nutzer, e); return e; })
+    const e: Eintrag = { inv: invPruefen(r.inventar, waffe), waffe, hoerer: new Set() };
+    if (!r.inventar && ankerholmAn() && ganzNeu(r)) e.inv = { angelegt: {}, rucksack: [], v: INV_STAND, merker: [UMSTELLUNG_SCHMIEDEN, ANKERHOLM.merker] }; /* #190: neue Figur – Start auf Ankerholm, ohne Waffe */ je.set(nutzer, e); if (petNachreichen(e)) merken(sb, nutzer, e); /* #170: früher gefundene Pets als Gegenstand */ if (!r.inventar || (Number((r.inventar as { v?: unknown }).v) || 1) < INV_STAND) merken(sb, nutzer, e); return e; })
     .catch((x) => { console.error("Inventar laden:", (x as Error).message); return null; }).finally(() => laedt.delete(nutzer));
   laedt.set(nutzer, p); return p; }
 /** Das geladene Inventar (Kopie) oder null */

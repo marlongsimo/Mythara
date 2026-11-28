@@ -79,7 +79,7 @@ export class QuestWelt {
   /** Ist die Figur für diesen Spieler da (QuestFigur.sichtbar, #49)? Vor dem Laden der Stände: nur Figuren ohne Bedingung */
   private da(f: Figur): boolean { if ((FORT.get(f.n.id) || 0) > performance.now()) return false; /* Folge.angriff: gerade Gegner */ if (!f.n.sichtbar && !f.n.ausbau && !f.n.ausbau_bis) return true; const q = questDef(f.q);
     if (!questGeladen()) return !f.n.sichtbar && Boolean(q) && figurDa(q!, f.n, "", { hat: () => false, verloren: () => false }); /* vor dem Laden: die erste Stadtstufe */
-    return Boolean(q && figurDa(q, f.n, questStandB(q.id), { hat: (g) => inventar().rucksack.includes(g), verloren: () => false, quest: (id) => { const d = questDef(id); return d ? lage(d, questStandB(id)).phase : "neu"; }, schalter: (s) => schalterAn((id) => questStandB(id), s) })); }
+    return Boolean(q && figurDa(q, f.n, questStandB(q.id), { hat: (g) => inventar().rucksack.includes(g), verloren: () => false, merker: (m: string) => (inventar().merker || []).includes(m), quest: (id) => { const d = questDef(id); return d ? lage(d, questStandB(id)).phase : "neu"; }, schalter: (s) => schalterAn((id) => questStandB(id), s) })); }
   /** Befreite folgen (QuestFigur.folgt, #49): hinter dem Spieler her (shared/folgen.ts); hört es auf, steht die Figur wieder an ihrer Stelle */
   private folgen(f: Figur, dt: number) { const q = questDef(f.q), an = Boolean(q && questGeladen() && this.da(f) && figurFolgt(q, f.n, questStandB(q.id)));
     if (!an) { if (f.folger) { f.folger = undefined; const B = f.n.beiseite; f.x = f.n.x + (f.beiseite && B ? B.dx : 0); f.y = f.n.y + (f.beiseite && B ? B.dy : 0); f.zx = f.zy = undefined; if (f.npc) { f.npc.spiele("ruhe"); f.npc.blick(...(f.beiseite && B ? B.blick : f.n.blick)); } } return; }
@@ -154,7 +154,7 @@ export class QuestWelt {
     for (const q of QUESTS_B) for (const d of q.deko || []) { const g = new THREE.Group(); g.position.set(d.x, M.hoehe(d.x, d.y) + (d.h || 0), d.y); g.rotation.y = ((d.dreh || 0) * Math.PI) / 180; g.visible = false; M.szene.add(g);
       gltfLader().loadAsync("../" + d.glb).then((m) => { const o = m.scene; o.scale.setScalar(d.mass ?? 1); o.traverse((x) => { (x as THREE.Mesh).castShadow = true; }); g.add(o); }).catch((e) => console.warn("Quest-Schmuck:", d.id, e));
       this.deko.push({ d, q: q.id, g }); } }
-  private dekoSchritt() { if (!this.deko.length) return; const k = { hat: (g: string) => inventar().rucksack.includes(g), verloren: () => false, quest: (id: string) => { const d = questDef(id); return d ? lage(d, questStandB(id)).phase : "neu"; }, schalter: (s: string) => schalterAn((id) => questStandB(id), s) };
+  private dekoSchritt() { if (!this.deko.length) return; const k = { hat: (g: string) => inventar().rucksack.includes(g), verloren: () => false, merker: (m: string) => (inventar().merker || []).includes(m), quest: (id: string) => { const d = questDef(id); return d ? lage(d, questStandB(id)).phase : "neu"; }, schalter: (s: string) => schalterAn((id) => questStandB(id), s) };
     for (const o of this.deko) { const q = questDef(o.q), nah = Math.hypot(o.d.x - this.u.ort.x, o.d.y - this.u.ort.y) < 45; o.g.visible = nah && questGeladen() && Boolean(q) && gilt(q!, questStandB(o.q), o.d.sichtbar, k);
       if (o.g.visible) o.g.position.y = this.u.motor.hoehe(o.d.x, o.d.y) + (o.d.h || 0); } }
   private objekteBauen() { const M = this.u.motor, holz = new THREE.MeshStandardMaterial({ color: 0x7a5a3a, roughness: 0.95 }), moos = new THREE.MeshStandardMaterial({ color: 0x4f7a2e, roughness: 1 }),
