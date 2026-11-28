@@ -101,6 +101,7 @@ TESTS=(
   schiffe-welt
   ankerholm
   ankerholm-welt
+  tod
   midgame-bosse
   zunft-rohstoffe
   zunft
