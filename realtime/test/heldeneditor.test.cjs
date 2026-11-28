@@ -5,10 +5,10 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
 const WURZEL = path.resolve(__dirname, '..', '..'), TYP = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 const BILD = process.env.BILD || '';
 (async () => { let f = 0; const check = (ok, t) => { console.log((ok ? '✓ ' : '✗ ') + t); if (!ok) f++; };
-  const b = await chromium.launch({ args: ['--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessPermissionPrompt'] });
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader' /* 3D-Spiel auch ohne Grafikkarte */, '--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessPermissionPrompt'] });
   const kontext = async () => { const c = await b.newContext({ viewport: { width: 1280, height: 800 } });
     await c.route('http://localhost:8765/**', (r) => { let u = new URL(r.request().url()).pathname; if (u.endsWith('/')) u += 'index.html'; const fl = path.join(WURZEL, decodeURIComponent(u)); if (!fs.existsSync(fl)) return r.fulfill({ status: 404, body: '' }); r.fulfill({ status: 200, body: fs.readFileSync(fl), headers: { 'content-type': TYP[path.extname(fl)] || 'application/octet-stream' } }); });
-    await c.route('https://**', (r) => r.abort()); await c.addInitScript(() => { sessionStorage.setItem('ez__gefragt', '1'); sessionStorage.setItem('ez__hilfe', '1'); sessionStorage.setItem('ez__lager', '1'); /* wie nach „Ins Spiel“ auf der Willkommensseite */ }); return c; };
+    await c.route('https://**', (r) => r.abort()); await c.addInitScript(() => { sessionStorage.setItem('ez__gefragt', '1'); sessionStorage.setItem('ez__hilfe', '1'); sessionStorage.setItem('ez__lager', '1'); /* wie nach „Ins Spiel“ auf der Willkommensseite */ localStorage.setItem('ez_welt3d', '1'); /* 3D-Spiel wie im Browser (unter Automatisierung sonst 2D) */ }); return c; };
   const fehler = []; const c1 = await kontext(), p = await c1.newPage(); p.on('pageerror', (e) => fehler.push(String(e)));
   /* 1. ohne Helden ins Spiel → Heldeneditor */
   await p.goto('http://localhost:8765/echtzeit/'); await p.waitForURL(/held\.html/, { timeout: 20000 }).catch(() => {});
@@ -23,26 +23,28 @@ const BILD = process.env.BILD || '';
   { const e = await p.evaluate(() => ({ knopf: document.getElementById('weiter').textContent, schritte: getComputedStyle(document.querySelector('.schritte')).display, s2: document.getElementById('schritt2').hidden }));
     check(e.knopf === 'Abenteuer beginnen' && e.schritte === 'none' && e.s2, `Nur Aussehen: Knopf „${e.knopf}“, keine Schrittanzeige, keine Waffenwahl`); }
   await p.click('#weiter');
-  await p.waitForFunction(() => window.EZW && window.EZW.szene && window.EZW.szene.figur, null, { timeout: 30000 }).catch(() => {});
+  await p.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 60000 }).catch(() => {});
   check(!/held\.html/.test(p.url()) && await p.evaluate(() => Boolean(window.EZW && window.EZW.szene)), 'Abenteuer beginnen: zurück im Spiel');
   await p.waitForTimeout(3000);
-  const ich = await p.evaluate(() => { const f = window.EZW.szene.figur; return { figur: f.figur, teile: f.list ? f.list.length : 0, held: localStorage.getItem('ez_held'), bild: document.getElementById('ez-profil-bild').src.slice(0, 22), weg: document.getElementById('ez-profil-held').textContent }; });
-  check(ich.figur === 'held.frau' && ich.teile >= 4, `Die Figur ist der eigene Held (${ich.figur}, ${ich.teile} Ebenen)`);
+  /* 3D-Spiel: der eigene Held ist ein 3D-Modell (Held3D) mit seinem Aussehen */
+  const ich = await p.evaluate(() => { const f = window.EZW.welt3d.figur; return { g: f.held && f.held.aussehen.g, frisur: f.held && f.held.aussehen.frisur, modell: Boolean(f.wurzel), held: localStorage.getItem('ez_held'), bild: document.getElementById('ez-profil-bild').src.slice(0, 22), weg: document.getElementById('ez-profil-held').textContent }; });
+  check(ich.g === 'frau' && ich.frisur === 'pixie' && ich.modell, `Die Figur ist der eigene Held als 3D-Modell (${ich.g}, ${ich.frisur}, Modell ${ich.modell})`);
   check(ich.held === 'schildwaechter', `Ohne Waffenwahl: Grundwerte wie bisher (${ich.held})`);
   console.log('  Profil:', JSON.stringify(ich));
   check(ich.bild.startsWith('data:image/png'), `Oben links: das Gesicht des Helden (${ich.weg})`);
   if (BILD) await p.screenshot({ path: BILD + 'held-spiel.png' });
   /* 2. zwei Gäste am Spielserver sehen einander mit ihrem Aussehen */
-  const port = 8811, srv = spawn('node', [path.join(__dirname, '..', 'server', 'dist', 'server.js')], { env: { ...process.env, PORT: String(port), SUPABASE_URL: 'http://localhost:1', SUPABASE_SERVICE_KEY: 'sb_secret_test', ERLAUBTE_HERKUNFT: 'http://localhost:8765' }, stdio: 'ignore' });
+  const port = 8811, srv = spawn('node', [path.join(__dirname, '..', 'server', 'dist', 'server.js')], { env: { ...process.env, PORT: String(port), SUPABASE_URL: 'http://localhost:1', SUPABASE_SERVICE_KEY: 'sb_secret_test', ERLAUBTE_HERKUNFT: 'http://localhost:8765' }, stdio: process.env.SLOG ? 'inherit' : 'ignore' });
   await new Promise((r) => setTimeout(r, 1500));
   try {
     const ben = { aussehen: { g: 'mann', frisur: 'zopf_eng', bart: 'wikinger', haar: 'schwarz', haut: 'braun' }, waffe: 'bogen' };
     const c2 = await kontext(); await c2.addInitScript((h) => { localStorage.setItem('ez_mein_held', JSON.stringify(h)); }, ben); const q = await c2.newPage(); q.on('pageerror', (e) => fehler.push(String(e)));
-    const S = `?server=ws://localhost:${port}&wx=6440&wy=6440`; await p.goto('http://localhost:8765/echtzeit/' + S); await q.goto('http://localhost:8765/echtzeit/' + S);
-    const sieht = (seite, figur) => seite.waitForFunction((fg) => { const m = window.EZW && window.EZW.szene && window.EZW.szene.mit; return m && [...m.figuren.values()].some((x) => x.sp.figur === fg && x.sp.list && x.sp.list.length >= 4); }, figur, { timeout: 25000 }).then(() => true).catch(() => false);
-    await p.waitForTimeout(6000); console.log('  Mitspieler bei Anna:', JSON.stringify(await p.evaluate(() => { const m = window.EZW.szene.mit; return { mit: Boolean(m), n: m ? m.figuren.size : -1, fig: m ? [...m.figuren.values()].map((x) => [x.sp.figur, x.sp.list && x.sp.list.length, x.d.a && x.d.a.aussehen.g, x.d.h]) : [], spieler: window.EZW.spieler && window.EZW.spieler(), ich: window.EZW.ich && window.EZW.ich() }; })));
-    check(await sieht(p, 'held.mann'), 'Anna (Frau) sieht Ben als Mann mit seinem Aussehen');
-    check(await sieht(q, 'held.frau'), 'Ben sieht Anna als Frau mit ihrem Aussehen');
+    const S = `?welt3d=1&schatten=0&server=ws://localhost:${port}`; /* beide ohne gemerkte Stelle: Start in der Waldmark, nah beieinander */ await p.evaluate(() => localStorage.removeItem('ez_welt_pos')); await c2.addInitScript(() => localStorage.removeItem('ez_welt_pos')); await p.goto('http://localhost:8765/echtzeit/' + S); await q.goto('http://localhost:8765/echtzeit/' + S);
+    /* 3D: Mitspieler (welt3d/mitspieler.ts) tragen ihr Aussehen als Schlüssel „g.frisur.bart.haar.haut.waffe“ und stehen als 3D-Modell */
+    const sieht = (seite, vorn) => seite.waitForFunction((v) => { const m = window.EZW && window.EZW.szene && window.EZW.szene.mit; return m && [...m.figuren.values()].some((x) => typeof x.a === 'string' && x.a.startsWith(v) && x.f && x.f.geladen); }, vorn, { timeout: 40000 }).then(() => true).catch(() => false);
+    await p.waitForTimeout(6000); console.log('  Mitspieler bei Anna:', JSON.stringify(await p.evaluate(() => { const m = window.EZW.szene.mit; return { mit: Boolean(m), n: m ? m.figuren.size : -1, ort: window.EZW.welt3d && window.EZW.welt3d.ort, fig: m ? [...m.figuren.values()].map((x) => [x.a, x.f && x.f.geladen, x.held]) : [], spieler: window.EZW.spieler && window.EZW.spieler(), ich: window.EZW.ich && window.EZW.ich() }; })));
+    check(await sieht(p, 'mann.zopf_eng.wikinger.schwarz.braun'), 'Anna (Frau) sieht Ben als Mann mit seinem Aussehen');
+    check(await sieht(q, 'frau.pixie.ohne.orange.oliv'), 'Ben sieht Anna als Frau mit ihrem Aussehen');
     if (BILD) { await p.waitForTimeout(1500); await p.screenshot({ path: BILD + 'held-mitspieler.png' }); }
   } finally { srv.kill(); }
   check(!fehler.length, 'Keine Fehler im Browser ' + fehler.slice(0, 3).join(' | '));
