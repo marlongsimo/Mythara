@@ -160,7 +160,8 @@ export const questStandB = (id: string): string => questB[id] || "";
 function questFortschritt(alt: Record<string, string>): void {
   /* Quests des Baukastens: erledigte Schritte und neue Quest im Chat (Questobjekte melden sich selbst mit ihrem Text) */
   for (const q of QUESTS_B) { const a = alt[q.id] || "", n = questStandB(q.id);
-    for (const x of neuErledigt(q, a, n)) if (x.ereignis.art !== "objekt") chatSystem(`Quest „${q.titel}“: ${x.text} – erledigt.`);
+    for (const x of neuErledigt(q, a, n)) if (x.ereignis.art !== "objekt") chatSystem(q.einsteiger ? `${x.text} – erledigt.` : `Quest „${q.titel}“: ${x.text} – erledigt.`);
+    if (q.einsteiger) continue; /* #190: zählt nicht als Quest – keine Meldung „Neue Quest“, kein Banner */
     if (laeuftB(q, n) && lageB(q, a).phase === "neu") chatSystem(`Neue Quest: „${q.titel}“ (Quest-Tab).`);
     if ((n === "fertig" || n === "abholbereit") && a !== "fertig" && a !== "abholbereit") stufenBanner(`Quest abgeschlossen: ${q.titel}`, "📜"); } }
 /** Quest verfolgen (im Quest-Tab abgehakt): Pfeil am Helden zum nächsten Ziel */
@@ -213,7 +214,7 @@ function belohnungBuchen(b: Record<string, number>) { const x = skillsLesen(); f
   xpDrops(skillsLesen()); skillsSchreiben(x); xpDrops(x); window.dispatchEvent(new CustomEvent("ez-skills"));
   chatSystem(`Belohnung: ${Object.entries(b).filter(([, n]) => n > 0).map(([k, n]) => `+${n} ${SKILL_NAME[k as keyof typeof SKILL_NAME] || k}`).join(", ")}.`); }
 /* ---------- Gegenstände am Boden (der Server schickt, was man sieht) ---------- */
-export interface BodenDing { i: number; g: string; n: number; x: number; y: number }
+export interface BodenDing { i: number; g: string; n: number; x: number; y: number; /** A3: gehört zu diesem Todeshaufen */ h?: number }
 let bodenJetzt: BodenDing[] = [];
 /** Was man in dieser Region am Boden sieht (Weltfelder) */
 export const bodenListe = (): BodenDing[] => bodenJetzt;

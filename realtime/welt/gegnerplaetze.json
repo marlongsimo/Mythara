@@ -56229,6 +56229,12 @@
    "grund": "Sammelstelle Bäume am Weg (Ockerlande 39)"
   },
   {
+   "x": 12238.1125,
+   "y": 9661.325,
+   "r": 16.309620810193152,
+   "grund": "Sammelstelle Kiefernhain auf Ankerholm"
+  },
+  {
    "x": 6438.5,
    "y": 6474.5,
    "r": 9.16227766016838,
@@ -56815,6 +56821,12 @@
    "y": 7333.7,
    "r": 8.912043955712432,
    "grund": "Sammelstelle Adern am Weg (Ockerlande 38)"
+  },
+  {
+   "x": 12284.0,
+   "y": 9662.0,
+   "r": 11.024937810560445,
+   "grund": "Sammelstelle Kupferadern auf Ankerholm"
   },
   {
    "x": 8018.5,
@@ -61275,6 +61287,48 @@
    "grund": "gebautes Lager (waldgolem)"
   },
   {
+   "x": 12206,
+   "y": 9648,
+   "r": 24,
+   "grund": "gebautes Lager (pluenderer)"
+  },
+  {
+   "x": 12219,
+   "y": 9648,
+   "r": 24,
+   "grund": "gebautes Lager (pluenderer)"
+  },
+  {
+   "x": 12212,
+   "y": 9651,
+   "r": 24,
+   "grund": "gebautes Lager (pluenderer)"
+  },
+  {
+   "x": 12214,
+   "y": 9644,
+   "r": 24,
+   "grund": "gebautes Lager (schwarzer_ole)"
+  },
+  {
+   "x": 12237,
+   "y": 9636,
+   "r": 24,
+   "grund": "gebautes Lager (puppe_nah)"
+  },
+  {
+   "x": 12243,
+   "y": 9636,
+   "r": 24,
+   "grund": "gebautes Lager (puppe_fern)"
+  },
+  {
+   "x": 12249,
+   "y": 9636,
+   "r": 24,
+   "grund": "gebautes Lager (puppe_magie)"
+  },
+  {
    "x": 6576,
    "y": 6418,
    "r": 24,
@@ -62739,8 +62793,50 @@
    "grund": "gebautes Lager (frostwitwe)"
   },
   {
+   "x": 12206.0,
+   "y": 9648.0,
+   "r": 24,
+   "grund": "gebautes Lager (pluenderer)"
+  },
+  {
+   "x": 12219.0,
+   "y": 9648.0,
+   "r": 24,
+   "grund": "gebautes Lager (pluenderer)"
+  },
+  {
+   "x": 12212.0,
+   "y": 9651.0,
+   "r": 24,
+   "grund": "gebautes Lager (pluenderer)"
+  },
+  {
+   "x": 12214.0,
+   "y": 9644.0,
+   "r": 24,
+   "grund": "gebautes Lager (schwarzer_ole)"
+  },
+  {
+   "x": 12237.0,
+   "y": 9636.0,
+   "r": 24,
+   "grund": "gebautes Lager (puppe_nah)"
+  },
+  {
+   "x": 12243.0,
+   "y": 9636.0,
+   "r": 24,
+   "grund": "gebautes Lager (puppe_fern)"
+  },
+  {
+   "x": 12249.0,
+   "y": 9636.0,
+   "r": 24,
+   "grund": "gebautes Lager (puppe_magie)"
+  },
+  {
    "grund": "Questorte/Lesestellen (r 6), Bedienstellen (r 8), Trödler (r 6)",
-   "anzahl": 726
+   "anzahl": 727
   },
   {
    "grund": "Wasser, Fels und Gebirge (nicht begehbar), Inselchen unter 400 Feldern, Untergrund (Dungeons mit eigenen Gegnern)"

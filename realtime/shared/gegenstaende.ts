@@ -879,9 +879,15 @@ for (const [id, b] of Object.entries(RUCKSACKBILDER)) if (GEGENSTAENDE[id]) { GE
 for (const P of Object.values(PETS)) GEGENSTAENDE[petGegenstand(P.id)] = { id: petGegenstand(P.id), name: P.name, art: "Begleiter", seltenheit: "legendaer", untauschbar: true, bild: P.bild,
   text: `Ein kleiner Begleiter, gefunden ${P.tat}. Aus dem Rucksack heraus folgt er dir – alle sehen ihn. Gebunden: nicht handelbar.` };
 
-/* ───────── A3 Tod (doku/konzepte/tod.md): interne Werte für „die 5 wertvollsten“, nur wo der Grundwert (laeden.ts grundwert) nicht passt ─────────
-   Barren: so viel wie die Erze dafür (handwerk.ts ERZ_JE_BARREN) plus ein Holz – sonst zählte ein Barren wie ein einzelnes Erz.
-   Federsiegel und Splitterkern: kauft kein Händler (Grundwert 0), sind aber begehrt (Eintritt zum Obersten Rabenpriester, Splitterbinden) – Wert wie ihre Seltenheit. */
-{ const TW: Record<string, number> = { barren_kupfer: 4, barren_eisen: 12, barren_schwarzeisen: 52, barren_sterneisen: 245, barren_splittereisen: 1025, barren_ureisen: 6120,
-    federsiegel: 25, splitterkern: 120 };
+/* ───────── A3 Tod (doku/konzepte/tod.md): interne Werte für „die 5 wertvollsten“ – Regel des Nutzers (KANON, gegnerbeute-berufe.md a1e651530):
+   Rohstoffe ohne Ladenwert ≈ 2 × Berufsstufe (Stämme, Erze, rohe Fische: Stufe zum Sammeln; Stoffe, ungespannte Bögen, Schäfte, Federsiegel: Stufe des Rezepts),
+   Barren und Leder das Doppelte ihres Rohstoffs (Barren: 2 × Erz; Leder: 2 × (2 × Gerbstufe)). Splitterkern: 2 × 55 (Drop des Obersten Rabenpriesters).
+   Gegenstände mit Ladenpreis oder eigenem „wert“ behalten diesen. Ausgerechnet aus BAEUME, ADERN, FISCHE und REZEPTE (Stand A3). */
+{ const TW: Record<string, number> = { stamm_eiche: 2, stamm_tanne: 20, stamm_eibe: 40, stamm_moorweide: 70, stamm_kernbaum: 90, stamm_weltenbaum: 130, barren_kupfer: 4, barren_eisen: 40, barren_schwarzeisen: 80, barren_sterneisen: 140, barren_splittereisen: 180, barren_ureisen: 260, bogensehne: 2, leder_weich: 40, leder_gehaertet: 80, leder_moor: 140, leder_splitter: 180, leder_ur: 260, stoff_hanf: 2, stoff_fein: 40, stoff_mond: 70, stoff_splitter: 90, stoff_welten: 130, erz_kupfer: 2, erz_eisen: 20, erz_schwarzeisen: 40, erz_sterneisen: 70, erz_splittereisen: 90, erz_ureisen: 130, fisch_bachling_roh: 2, fisch_muehlbarsch_roh: 20, fisch_moorhecht_roh: 40, ungespannt_mondkurzbogen_gewoehnlich: 22, ungespannt_mondkurzbogen: 42, ungespannt_mondkurzbogen_episch: 72, ungespannt_mondkurzbogen_legendaer: 92, ungespannt_mondkurzbogen_mythisch: 132, ungespannt_mondlangbogen_gewoehnlich: 28, ungespannt_mondlangbogen: 48, ungespannt_mondlangbogen_episch: 78, ungespannt_mondlangbogen_legendaer: 98, ungespannt_mondlangbogen_mythisch: 138, schaft_sternarmbrust_gewoehnlich: 32, schaft_sternarmbrust: 52, schaft_sternarmbrust_episch: 82, schaft_sternarmbrust_legendaer: 102, schaft_sternarmbrust_mythisch: 142, federsiegel: 60, fisch_wels_roh: 90, fisch_glutwels_roh: 130, fisch_klippenbarsch_roh: 70, fisch_seeaal_roh: 90, fisch_silberbarsch_roh: 140, fisch_sturmhecht_roh: 160, fisch_tiefseeaal_roh: 180, splitterkern: 110 };
   for (const [g, w] of Object.entries(TW)) if (GEGENSTAENDE[g]) GEGENSTAENDE[g].todWert = w; }
+
+/* #190 Ankerholm (Quest „Gestrandet auf Ankerholm“): Kiefernstamm für den Mast, Schiffsbeschläge vom Amboss – beides Questgegenstände (Bilder vorerst aus dem Bestand) */
+GEGENSTAENDE.stamm_kiefer = { id: "stamm_kiefer", name: "Kiefernstamm", art: "Questgegenstand", seltenheit: "anfaenger", untauschbar: true, stapel: 10, bild: "img/objekte3d/skilling/erzeugnisse/stamm_tanne.webp",
+  text: "Ein gerader Kiefernstamm von der Insel. Telse braucht drei davon für den neuen Mast der Seeschwalbe." };
+GEGENSTAENDE.schiffsbeschlaege = { id: "schiffsbeschlaege", name: "Schiffsbeschläge", art: "Questgegenstand", seltenheit: "anfaenger", untauschbar: true, bild: "img/objekte3d/skilling/erzeugnisse/barren_kupfer.webp",
+  text: "Kupferne Beschläge für Mast und Ruder der Seeschwalbe, frisch vom Amboss. Telse wartet darauf." };

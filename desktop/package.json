@@ -1,0 +1,14 @@
+{
+  "name": "riftmere-desktop",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Riftmere für Mac und Windows: Tauri-Hülle, die das Spiel von riftmere.de lädt",
+  "scripts": {
+    "icons": "python3 werkzeug/icons.py && tauri icon src-tauri/icons/quelle.png -o src-tauri/icons && cd src-tauri/icons && rm -rf android ios Square*.png StoreLogo.png 64x64.png",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

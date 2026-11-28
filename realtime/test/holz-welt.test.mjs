@@ -40,7 +40,7 @@ try {
   /* die Sammelstellen der Welt (#142) zählen extra – ALT sind die Stellen von vorher */
   /* Gruppen der Welt: an der ID oder am Namen (auch „am Weg“-Gruppen, die die Welt inzwischen ersetzt hat und die shared/ noch führt) */
   const SAMMEL = JSON.parse(readFileSync("welt/sammelstellen.json", "utf8")).lichtungen, NAMEN = new Set(SAMMEL.map((g) => g.name)), SHH = JSON.parse(readFileSync("shared/holz_standorte.json", "utf8")).lichtungen;
-  const NEU_IDS = new Set([...SAMMEL.flatMap((g) => g.baeume.map((p) => p.id)), ...SHH.filter((g) => NAMEN.has(g.name) || /am Weg \(Hochlande \d+\)$/.test(g.name)).flatMap((g) => g.baeume.map((p) => p.id))]), ALT = ST.filter((b) => !NEU_IDS.has(b.id));
+  const NEU_IDS = new Set([...SAMMEL.flatMap((g) => g.baeume.map((p) => p.id)), ...SHH.filter((g) => NAMEN.has(g.name) || /am Weg \(Hochlande \d+\)$/.test(g.name)).flatMap((g) => g.baeume.map((p) => p.id))]), ALT = ST.filter((b) => !NEU_IDS.has(b.id) && b.region !== "ankerholm" /* #190: Kiefernhain der Einsteiger-Insel zählt extra */);
   check(ALT.length === 33 && ALT.filter((b) => b.art === "linde_totholz").length === 1 && ALT.filter((b) => b.art === "eiche").length === 17 && ALT.filter((b) => b.art === "moorweide").length === 8, `33 Holzfäller-Bäume: 17 Eichen, 6 Tannen, 1 Eibe, 8 Moorweiden, 1 Linden-Totholz (B1) (${ALT.length}, dazu ${ST.length - ALT.length} Sammelstellen aus welt/sammelstellen.json, #142)`);
   await starten({ HOLZ_FALL: "0", HOLZ_KERN: "1" });
   const anna = await spieler(TA, EICHE.region), ben = await spieler(TB, EICHE.region); await warte(anna, (m) => m.t === "inventar"); await warte(ben, (m) => m.t === "inventar");
