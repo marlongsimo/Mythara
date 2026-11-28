@@ -202,7 +202,7 @@ for schritt in FREIGEGEBEN:
         if questnah(q['x'], q['y']): ausgelassen.append({'name': q['name'], 'grund': 'Quest-Stelle oder Questweg (Block I) zu nah'}); continue   # Quest-Stellen frei
         if any(math.hypot(q['x'] - a, q['y'] - b) < 40 for a, b in SIEDL): ausgelassen.append({'name': q['name'], 'grund': 'neue Siedlung zu nah'}); continue
         rng = random.Random(kid); x0, y0 = q['x'] + VERSATZ.get(q['name'], (0, 0))[0], q['y'] + VERSATZ.get(q['name'], (0, 0))[1]
-        LT = {} if q.get('schnee') else TEILE_LAND.get(q['land'], {}); teile = LT.get(q['art']) or TEILE.get(q['art'], TEILE['lager']); sonder_text = None
+        LT = {} if q.get('schnee') else TEILE_LAND.get(q['land'].replace(' (Nord)', ''), {}); teile = LT.get(q['art']) or TEILE.get(q['art'], TEILE['lager']); sonder_text = None
         if q['name'] in SONDER: teile, sonder_text = SONDER[q['name']]
         if q['art'] == 'muehle' and any(zeichen(x0 + dx, y0 + dy) in '~w' for dx in range(-8, 9, 2) for dy in range(-8, 9, 2)): teile = [('weidenhain_muehle_01', 0, 0, 1), ('dorf_holzstapel_01', 4, 2, 1)]
         voll = teile
@@ -235,7 +235,7 @@ for schritt in FREIGEGEBEN:
                 if region_bei(x, y) == n and begehbar(zeichen(x, y)) and not gesperrt(x, y): lx, ly = x, y; break
             if lx is not None: break
         if lx is None: lx, ly = hx, hy + 2.2
-        text = sonder_text or q.get('text') or ({} if q.get('schnee') else TEXT_LAND.get(q['land'], {})).get(q['art']) or TEXT.get(q['art'], TEXT['lager'])
+        text = sonder_text or q.get('text') or ({} if q.get('schnee') else TEXT_LAND.get(q['land'].replace(' (Nord)', ''), {})).get(q['art']) or TEXT.get(q['art'], TEXT['lager'])
         D['neu_ia'].append({'id': f'{kid}_l', 'art': 'lesen', 'x': round(lx - D['ux'], 2), 'y': round(ly - D['uy'], 2), 'radius': 1.8, 'abgleich': 'keiner', 'daten': {'text': f'{q["name"]}. {text}'}})
         # Feldweg zum nächsten Weg (wenn näher als 60): gerade Linie, nur über begehbares Land, nicht über Pflaster
         if q.get('feldweg'):
