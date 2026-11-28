@@ -1,4 +1,4 @@
-/* Mythara – der eigene Held: Spiel ohne Helden → Heldeneditor (Aussehen, Startwaffe) → zurück ins Spiel mit diesem Helden (Figur, Gesicht oben links).
+/* Mythara – der eigene Held: Spiel ohne Helden → Heldeneditor (nur Aussehen – die Waffe gibt es seit #190 auf Ankerholm) → zurück ins Spiel mit diesem Helden (Figur, Gesicht oben links).
    Danach zwei Gäste am Spielserver: jeder sieht das Aussehen des anderen. Dateien liefert Playwright aus, Supabase ist gesperrt (Gast).
    Aufruf: node test/heldeneditor.test.cjs */
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), { spawn } = require('child_process');
@@ -19,16 +19,18 @@ const BILD = process.env.BILD || '';
   const pixel = await p.evaluate(() => { const c = document.getElementById('nahbild'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
   check(pixel > 20000, `Nahansicht zeigt das Gesicht (${pixel} Bildpunkte)`);
   await p.click('#rechts'); check(await p.evaluate(() => window.EZH.richtung) === 3, 'Drehen in der Nahansicht');
-  await p.click('#weiter'); await p.waitForSelector('#schritt2:not([hidden])'); check(await p.locator('#waffen [data-w]').count() === 3, 'Drei Startwaffen: Schwert und Schild, Bogen, Stab');
-  await p.click('[data-w="stab"]'); await p.click('#beginnen');
+  /* #190 Ankerholm: keine Waffenwahl – ein Schritt, „Abenteuer beginnen“ speichert direkt */
+  { const e = await p.evaluate(() => ({ knopf: document.getElementById('weiter').textContent, schritte: getComputedStyle(document.querySelector('.schritte')).display, s2: document.getElementById('schritt2').hidden }));
+    check(e.knopf === 'Abenteuer beginnen' && e.schritte === 'none' && e.s2, `Nur Aussehen: Knopf „${e.knopf}“, keine Schrittanzeige, keine Waffenwahl`); }
+  await p.click('#weiter');
   await p.waitForFunction(() => window.EZW && window.EZW.szene && window.EZW.szene.figur, null, { timeout: 30000 }).catch(() => {});
   check(!/held\.html/.test(p.url()) && await p.evaluate(() => Boolean(window.EZW && window.EZW.szene)), 'Abenteuer beginnen: zurück im Spiel');
   await p.waitForTimeout(3000);
   const ich = await p.evaluate(() => { const f = window.EZW.szene.figur; return { figur: f.figur, teile: f.list ? f.list.length : 0, held: localStorage.getItem('ez_held'), bild: document.getElementById('ez-profil-bild').src.slice(0, 22), weg: document.getElementById('ez-profil-held').textContent }; });
   check(ich.figur === 'held.frau' && ich.teile >= 4, `Die Figur ist der eigene Held (${ich.figur}, ${ich.teile} Ebenen)`);
-  check(ich.held === 'elementarist', `Startwaffe Stab → Kampfwerte des Magie-Satzes (${ich.held})`);
+  check(ich.held === 'schildwaechter', `Ohne Waffenwahl: Grundwerte wie bisher (${ich.held})`);
   console.log('  Profil:', JSON.stringify(ich));
-  check(ich.bild.startsWith('data:image/png') && /Magie/.test(ich.weg), `Oben links: das Gesicht des Helden und „${ich.weg}“`);
+  check(ich.bild.startsWith('data:image/png'), `Oben links: das Gesicht des Helden (${ich.weg})`);
   if (BILD) await p.screenshot({ path: BILD + 'held-spiel.png' });
   /* 2. zwei Gäste am Spielserver sehen einander mit ihrem Aussehen */
   const port = 8811, srv = spawn('node', [path.join(__dirname, '..', 'server', 'dist', 'server.js')], { env: { ...process.env, PORT: String(port), SUPABASE_URL: 'http://localhost:1', SUPABASE_SERVICE_KEY: 'sb_secret_test', ERLAUBTE_HERKUNFT: 'http://localhost:8765' }, stdio: 'ignore' });
