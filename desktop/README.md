@@ -96,6 +96,7 @@ Dann startet unter **Actions → Desktop-Build** ein Lauf. Ist er grün, hängen
 - https://github.com/marlongsimo/Mythara/releases/latest/download/Riftmere-Mac.dmg
 - https://github.com/marlongsimo/Mythara/releases/latest/download/Riftmere-Windows-Setup.exe
 - https://github.com/marlongsimo/Mythara/releases/latest/download/Riftmere-Windows.msi
+- https://github.com/marlongsimo/Mythara/releases/latest/download/Riftmere-Android.apk (Android-App, siehe `app/ANDROID.md`)
 
 Auf diese Adressen zeigt die Download-Seite (Vorschlag in `download-seite/download.html`, Integration stellt sie als `echtzeit/download.html` live), sie muss also bei neuen Versionen nicht geändert werden.
 

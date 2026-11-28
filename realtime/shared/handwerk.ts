@@ -339,3 +339,7 @@ dazu({ id: "wachtsiegel", station: "bindestein", ergebnis: "wachtsiegel", level:
 for (const [sel, W] of Object.entries(WAFFE_LADEN))
   dazu({ id: `waffe_laden_${sel}_gruen`, station: "bindestein", ergebnis: "ladung:" + AN_WAFFE, fuer: sel, level: Math.max(55, W.level), zutaten: [{ g: ["splitter"], n: 1 }, { g: ["gruenlicht_kern"], n: 1 }],
     xp: W.xp + 3, ticks: 1, stufe: 0, gruppe: "Waffe laden", ladungArt: "gruen" });
+/* A3 (KANON „Schmieden ab Stufe 1“, Wunsch des Nutzers 28.11.): auf Schmieden 1 gab es außer Quest-Teilen nichts am Amboss –
+   Trainingsschwert und Trainingsschild aus je einem Kupferbarren, kleine XP; die Gegenstände bleiben, wie sie sind */
+dazu({ id: "ritterschwert", station: "amboss", ergebnis: "ritterschwert", level: 1, zutaten: [{ g: ["barren_kupfer"], n: 1 }], xp: 15, ticks: 4, stufe: 0, gruppe: "Training" });
+dazu({ id: "rundschild", station: "amboss", ergebnis: "rundschild", level: 1, zutaten: [{ g: ["barren_kupfer"], n: 1 }], xp: 15, ticks: 4, stufe: 0, gruppe: "Training" });

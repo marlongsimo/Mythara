@@ -1,5 +1,7 @@
 /* Mitspieler in der 3D-Welt (Stufe 2): Spielserver gegen nachgebildete Supabase, zwei Spieler in der Waldmark (?welt3d=1).
-   Anna sieht Ben als Figur mit Namen und Stufe, auf der Minikarte, er läuft – Anna sieht es; öffentlicher Chat als Sprechblase; Antippen öffnet die Spielerkarte. */
+   Anna sieht Ben als Figur mit Namen und Stufe, auf der Minikarte, er läuft – Anna sieht es; öffentlicher Chat als Sprechblase; Antippen öffnet die Spielerkarte.
+   Seit dem Südtor (21.11.) hat jede Weltregion eine Kampfwelt: angemeldete Helden zeigt dort die Kampfwelt (window.EZK, welt3d/kampf3d.ts), nicht mehr die
+   Mitspieler-Anzeige (welt3d.mit, die zeigt nur noch Gäste). Der Test prüft Ben deshalb in der Kampfwelt. */
 import fs from "node:fs"; import path from "node:path";
 import { createRequire } from "node:module"; import { createServer } from "node:http"; import { spawn } from "node:child_process";
 const require = createRequire(import.meta.url), { chromium } = require("playwright");
@@ -39,24 +41,29 @@ async function spieler(name, token, held) { const ctx = await br.newContext({ vi
   await ctx.route("http://localhost:8765/**", dateien); await ctx.route("**/vendor/supabase-js-*.js", (r) => r.fulfill({ contentType: "text/javascript", body: FAKE(name) }));
   await ctx.addInitScript(([t, h]) => { sessionStorage.setItem("fake_token", t); sessionStorage.setItem("ez__gefragt", "1"); localStorage.setItem("ez__alles", "1"); sessionStorage.setItem("ez__hilfe", "1"); localStorage.setItem("ez_team", JSON.stringify({ held: h, mit: [] })); localStorage.setItem("ez_mein_held", JSON.stringify({ aussehen: { g: t.includes("anna") ? "frau" : "mann", frisur: t.includes("anna") ? "dutt_hoch" : "scheitel", bart: "ohne", haar: "orange", haut: "hell" }, waffe: t.includes("anna") ? "bogen" : "schwert" })); localStorage.removeItem("ez_welt_pos"); localStorage.setItem("ez_ort_weidenhain", JSON.stringify({ ankunft: true })); }, [token, held]);
   await ctx.addInitScript(() => { const W = window.WebSocket; window.WebSocket = function (u, ...r) { const w = new W(u, ...r); console.warn("WS-NEU " + new Error().stack.split("\n").slice(2, 5).map((x) => x.trim().slice(0, 60)).join(" < ")); w.addEventListener("close", (e) => console.warn("WS-ZU " + e.code + " " + e.reason)); return w; }; window.WebSocket.prototype = W.prototype; Object.assign(window.WebSocket, { OPEN: 1, CLOSED: 3, CONNECTING: 0, CLOSING: 2 }); });
+  await ctx.addInitScript(() => { /* Ben in der Kampfwelt: Kennung, Schild, Stelle (Weltfelder), Bildschirmpunkt */
+    window.__ben = () => { const K = window.EZK; if (!K || !K.bereit || !K.namen) return null; for (const [i, n] of K.namen) if (n.name === "Ben" && i !== K.ichId) {
+      const f = K.figuren.get(i), b = f && K.bilder.get(f), p = K.stelle(i); if (!f) return null; const M = window.EZW.welt3d.motor, h = p ? M.hoehe(p.x, p.z) : 0, s = p ? M.bildschirm(p.x, h + 0.9, p.z) : null;
+      return { id: i, held: Boolean(f.held), schild: b ? b.nm.textContent : "", sichtbar: Boolean(b && !b.nm.hidden), x: p ? p.x : NaN, z: p ? p.z : NaN, schirm: s }; } return null; }; });
   return p; }
 const FAKE_GAST = `window.supabase = { createClient() { return { auth: { async getSession() { return { data: { session: null } }; }, onAuthStateChange() { return { data: { subscription: { unsubscribe() {} } } }; } }, async rpc() { return { data: null, error: { message: "anon" } }; } }; } };`;
 try {
   const anna = await spieler("Anna", "tok_anna_" + "x".repeat(30), "schildwaechter"), ben = await spieler("Ben", "tok_ben__" + "x".repeat(30), "kopfgeldjaeger");
   await anna.goto(B + "?welt3d=1&schatten=0&zeitraffer=1" + S); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.ich(), null, { timeout: 90000 }).catch(() => {}); /* nacheinander: zwei 3D-Seiten zugleich überlasten den Testbrowser ohne Grafikkarte */
   await ben.goto(B + "?welt3d=1&schatten=0&zeitraffer=1" + S);
-  for (const p of [anna, ben]) await p.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.ich() && window.EZW.spieler().length >= 1 && window.EZW.welt3d.mit && window.EZW.welt3d.mit.figuren.size >= 1, null, { timeout: 90000 }).catch(() => {});
+  await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.ich() && window.__ben && window.__ben() && /Ben/.test(window.__ben().schild), null, { timeout: 90000 }).catch(() => {});
   for (const [n, p] of [['Anna', anna], ['Ben', ben]]) console.log('    ' + n + ':', await p.evaluate(() => JSON.stringify({ url: location.search, w3d: !!(window.EZW && window.EZW.welt3d), ich: !!(window.EZW && window.EZW.ich && window.EZW.ich()), start: !document.getElementById('ez-start') || document.getElementById('ez-start').hidden, hier: window.EZW.welt3d && window.EZW.welt3d.hier, chat: window.EZW.chat && window.EZW.chat().map((m) => m.text).slice(-3) })));
-  const sicht = await anna.evaluate(() => { const W = window.EZW.welt3d, f = [...W.mit.figuren.values()][0]; return { spieler: window.EZW.spieler().map((d) => d.n), figuren: W.mit.figuren.size, schild: f && f.nm.textContent, sichtbar: f && !f.nm.hidden, geladen: f && f.f.geladen }; });
-  check(sicht.figuren === 1 && sicht.spieler.includes("Ben"), `Anna sieht Ben in der 3D-Welt (${sicht.spieler.join(", ")})`);
-  await anna.waitForFunction(() => { const f = [...window.EZW.welt3d.mit.figuren.values()][0]; return f && f.f.geladen; }, null, { timeout: 30000 }).catch(() => {});
-  check(/^Ben · Lv \d+$/.test(sicht.schild || "") , `Über Ben: „${sicht.schild}“`);
-  check(await anna.evaluate(() => document.querySelectorAll("#ez-karte u.freund").length) === 1, "Ben erscheint auf Annas Minikarte");
+  const sicht = await anna.evaluate(() => ({ ben: window.__ben(), spieler: window.EZW.spieler().map((d) => d.n), mit: window.EZW.welt3d.mit ? window.EZW.welt3d.mit.figuren.size : 0 }));
+  check(Boolean(sicht.ben && sicht.ben.held) && sicht.spieler.includes("Ben"), `Anna sieht Ben in der 3D-Welt – als Held der Kampfwelt (${sicht.spieler.join(", ")})`);
+  check(sicht.mit === 0, `… und nur dort, nicht doppelt über die Mitspieler-Anzeige (${sicht.mit})`);
+  /* Namensschilder über Figuren gibt es seit 25.11. nicht mehr (mitspieler.ts schildAn): Name und Level stehen im Menü beim Gedrückthalten – geprüft unten beim Antippen */
+  await anna.waitForFunction(() => { const b = window.__ben(); return b && document.querySelector(`#ez-karte u[data-k="${b.id}"].freund`); }, null, { timeout: 10000 }).catch(() => {});
+  check(await anna.evaluate(() => { const b = window.__ben(); return Boolean(b && document.querySelector(`#ez-karte u[data-k="${b.id}"].freund`)); }), "Ben erscheint auf Annas Minikarte");
   /* Ben läuft – Anna sieht seine Figur wandern */
-  const vor = await anna.evaluate(() => { const g = [...window.EZW.welt3d.mit.figuren.values()][0].f.bild.gruppe.position; return { x: g.x, z: g.z }; });
+  const vor = await anna.evaluate(() => { const b = window.__ben(); return { x: b.x, z: b.z }; });
   await ben.evaluate(() => window.EZW.gehe(window.EZW.welt3d.ort.x + 3, window.EZW.welt3d.ort.y - 4));
-  await anna.waitForFunction((v) => { const g = [...window.EZW.welt3d.mit.figuren.values()][0].f.bild.gruppe.position; return Math.hypot(g.x - v.x, g.z - v.z) > 2.5; }, vor, { timeout: 40000 }).catch(() => {});
-  const nach = await anna.evaluate(() => { const g = [...window.EZW.welt3d.mit.figuren.values()][0].f.bild.gruppe.position; return { x: g.x, z: g.z }; });
+  await anna.waitForFunction((v) => { const b = window.__ben(); return b && Math.hypot(b.x - v.x, b.z - v.z) > 2.5; }, vor, { timeout: 40000 }).catch(() => {});
+  const nach = await anna.evaluate(() => { const b = window.__ben(); return { x: b.x, z: b.z }; });
   check(Math.hypot(nach.x - vor.x, nach.z - vor.z) > 2.5, `Ben läuft – Anna sieht es (${Math.hypot(nach.x - vor.x, nach.z - vor.z).toFixed(1)} Felder)`);
   if (BILD) await anna.screenshot({ path: BILD + "mitspieler.png" });
   /* öffentlicher Chat als Sprechblase */
@@ -69,15 +76,19 @@ try {
   console.log("    Anna nach dem Senden:", await anna.evaluate(() => JSON.stringify({ chat: window.EZW.chat().slice(-2), ich: window.EZW.ich() && window.EZW.ich().id, blasen: document.querySelectorAll(".ez-blase3d").length })));
   check(await anna.evaluate(() => window.__eigeneBlase || [...document.querySelectorAll(".ez-blase3d")].some((b) => b.textContent === "Hallo in 3D")), "Anna sieht ihre eigene Sprechblase");
   if (BILD) await ben.screenshot({ path: BILD + "blase.png" });
-  /* Antippen öffnet die Spielerkarte */
+  /* Rechtsklick / Gedrückthalten auf Ben: Menü mit Name und Level, „Untersuchen“ öffnet die Spielerkarte */
   await anna.evaluate(() => document.activeElement && document.activeElement.blur());
-  const wo = await anna.evaluate(() => { const W = window.EZW.welt3d, f = [...W.mit.figuren.values()][0], g = f.f.bild.gruppe.position, p = W.motor.bildschirm(g.x, g.y + 0.9, g.z); return p; });
-  const frei = wo && await anna.evaluate((q) => { const e = document.elementFromPoint(q.x, q.y); return e ? e.tagName + (e.id ? '#' + e.id : '') : ''; }, wo); console.log('    Ben am Bildschirm:', wo && wo.x.toFixed(0), wo && wo.y.toFixed(0), 'dort liegt', frei);
-  if (wo) await anna.mouse.click(wo.x, wo.y); await anna.waitForSelector(".tafel.spieler", { timeout: 5000 }).catch(() => {});
-  check(await anna.evaluate(() => !!document.querySelector(".tafel.spieler") && /Ben/.test(document.querySelector(".tafel.spieler").textContent)), "Antippen öffnet Bens Spielerkarte");
+  const wo = await anna.evaluate(() => { const b = window.__ben(); return b && b.schirm; });
+  if (wo) await anna.mouse.click(wo.x, wo.y, { button: "right" }); await anna.waitForSelector(".ez-aktionen", { timeout: 5000 }).catch(() => {});
+  const menue = await anna.evaluate(() => { const m = document.querySelector(".ez-aktionen"); return m ? { text: m.textContent, knoepfe: [...m.querySelectorAll("button")].map((b) => b.textContent) } : null; });
+  check(Boolean(menue) && /Ben/.test(menue.text) && /Level \d+/.test(menue.text), `Menü an Ben: Name und Level (${menue ? menue.text.replace(/\s+/g, " ").slice(0, 80) : "kein Menü"})`);
+  if (menue) await anna.evaluate(() => { const k = [...document.querySelectorAll(".ez-aktionen button")].find((b) => /Untersuchen/.test(b.textContent)); if (k) k.click(); });
+  await anna.waitForSelector(".tafel.spieler", { timeout: 5000 }).catch(() => {});
+  check(await anna.evaluate(() => !!document.querySelector(".tafel.spieler") && /Ben/.test(document.querySelector(".tafel.spieler").textContent)), "„Untersuchen“ öffnet Bens Spielerkarte");
+  await anna.keyboard.press("Escape").catch(() => {});
   /* Ben geht */
-  await ben.close(); await anna.waitForFunction(() => window.EZW.welt3d.mit.figuren.size === 0, null, { timeout: 10000 }).catch(() => {});
-  check(await anna.evaluate(() => window.EZW.welt3d.mit.figuren.size === 0 && !document.querySelector(".ez-name3d.fremd")), "Geht Ben, verschwindet er samt Namensschild");
+  await ben.close(); await anna.waitForFunction(() => !window.__ben() && ![...document.querySelectorAll(".ez-name3d")].some((e) => /^Ben · /.test(e.textContent) && !e.hidden), null, { timeout: 30000 }).catch(() => {});
+  check(await anna.evaluate(() => !window.__ben() && ![...document.querySelectorAll(".ez-name3d")].some((e) => /^Ben · /.test(e.textContent) && !e.hidden)), "Geht Ben, verschwindet er samt Namensschild");
   check(fehlerSeite.length === 0, "Keine Fehler im Browser" + (fehlerSeite.length ? ": " + fehlerSeite.join(" | ") : ""));
 } catch (e) { console.error(e); fehler++; }
 await br.close(); srv.kill(); sb.close(); if (fehler) console.log(log.slice(-2500));
