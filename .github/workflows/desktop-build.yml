@@ -128,7 +128,7 @@ jobs:
           lipo -archs "$APP/Contents/MacOS/riftmere" | grep -q x86_64
           codesign --verify --deep --strict "$APP"
           if [ "${{ steps.zeichen.outputs.signiert }}" = "ja" ]; then
-            codesign --sign "$APPLE_SIGNING_IDENTITY" --timestamp "$DMG"
+            codesign --verify "$DMG" 2>/dev/null || codesign --sign "$APPLE_SIGNING_IDENTITY" --timestamp "$DMG"   # Tauri signiert die .dmg meist schon selbst
             if [ -n "${APPLE_API_KEY:-}" ]; then
               xcrun notarytool submit "$DMG" --key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY" --issuer "$APPLE_API_ISSUER" --wait
             else
