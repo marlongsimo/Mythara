@@ -42,7 +42,7 @@ export class SchiffWelt {
     const f = this.alle.find((x) => x.h.id === m.von) || this.wartet; if (!f) return; const k = f.h.kapitaen.name;
     if (m.tat === "ziele") { const Z = m.ziele || [];
       const gruss = m.neu ? `Willkommen in ${f.h.name}! Merk dir den Hafen – von jedem anderen Kapitän kommst du jetzt hierher.` : `Wohin soll's gehen?`;
-      const zeilen = [{ wer: k, text: gruss }, ...(Z.length ? [] : [{ wer: k, text: "Andere Häfen kennst du noch nicht. Reis erst einmal hin – Kielmund, Möwenbucht, Netzbucht und Grauwacht haben Kapitäne." }])];
+      const zeilen = [{ wer: k, text: gruss }, ...(Z.length ? [] : [{ wer: k, text: `Andere Häfen kennst du noch nicht. Reis erst einmal hin – ${HAEFEN.filter((h) => h.id !== f.h.id).map((h) => h.name).join(", ").replace(/, ([^,]*)$/, " und $1")} haben Kapitäne.` }])];
       lokalesGespraech(k, zeilen, [...Z.map((z) => ({ id: z.id, text: `Nach ${z.name} (${z.preis} Splitter)` })), { id: "nichts", text: "Nichts, danke." }],
         (id) => { if (id === "nichts") return [{ wer: k, text: "Gute Winde!" }]; schiffFragen("fahren", id); return "zu"; });
       return; }
