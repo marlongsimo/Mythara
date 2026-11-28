@@ -210,7 +210,8 @@ function dingAktionen(wo: string, g: string): { kopf: string; farbe?: string; a:
   if (g === REISEKARTE) a.push({ text: "Reisen", sym: "🗺", tat: () => setTimeout(() => wegsteinMenue(true), 0) }); /* Phase 9 (#102): einmal am Tag frei – der Server weiß, ob heute noch */
   if (imRucksack && g === "wegstein") a.push({ text: "Reiben", sym: "✨", tat: () => setTimeout(wegsteinMenue, 0) /* erst nach dem Schließen dieses Menüs */ });   /* Phase 3a: Ziele wählen, der Server reist */
   if (imRucksack && !G.platz && !G.trank && g !== "splitter" && g !== "wegstein" && !petAusGegenstand(g)) a.push({ text: "Benutzen", sym: "✋", tat: () => { benutzen({ wo, g }); chatSystem(`${G.name} benutzen mit … (Werkstatt oder Gegenstand antippen)`); } });
-  a.push({ text: "Untersuchen", sym: "🔍", tat: () => untersuchen(g, () => { /* zurück */ }, () => { /* zu */ }) });
+  { const d = imRucksack ? (inventar().daten || [])[Number(wo.slice(1))] : (inventar().angelegtD || {})[wo as Platz]; /* #197: Ladung und gebunden des Exemplars */
+    a.push({ text: "Untersuchen", sym: "🔍", tat: () => untersuchen(g, () => { /* zurück */ }, () => { /* zu */ }, d) }); }
   if (imRucksack && inventarAmServer()) a.push({ text: "Fallen lassen", sym: "⬇️", tat: () => fallenLassen(Number(wo.slice(1))) });
   return { kopf: G.name + (n > 1 ? ` ×${n}` : ""), farbe: SELTENHEITEN[G.seltenheit] ? SELTENHEITEN[G.seltenheit].farbe : undefined, a }; }
 /** Wegstein reiben: die freigeschalteten Ziele (shared/wegstein.ts) zur Wahl – oder warum es nicht geht */
@@ -278,10 +279,20 @@ function berufInfo(k: string): void {
 export function gegenstandUntersuchen(g: string, zurueck: () => void = () => { /* zurück */ }): void { untersuchen(g, zurueck, () => { /* zu */ }); }
 /** Bild eines Gegenstands auf eine Leinwand (Symbol oder Figurenebene/3D-Teil) – für das Ladenfenster */
 export function gegenstandMalen(c: HTMLCanvasElement, g: string): void { const G = GEGENSTAENDE[g]; if (!G) return; if (G.symbol) symbolMalen(c, G.symbol); else dingBild(c, G); }
-function untersuchen(g: string, zurueck: () => void, zu: () => void): void {
+/** #197: Besonderheiten eines Gegenstands, die werteVon nicht zeigt – aus den Effekt-Feldern gebaut (Schaden gegen Familien, Fähigkeit an Rüstung,
+ *  Ladung des Exemplars, nicht tauschbar/gebunden). d: Daten des Exemplars (Ladungen, gebunden), wenn bekannt */
+const FAMILIE_NAME: Record<string, string> = { wald: "Wesen des Waldes", untot: "Untote", wild: "wilde Tiere" };
+function besonderheiten(g: string, d?: { ladungen?: number; gebunden?: boolean; ladungArt?: string }): [string, string][] {
+  const G = GEGENSTAENDE[g]; if (!G) return []; const z: [string, string][] = [];
+  for (const [f, v] of Object.entries((G.waffe && G.waffe.gegen) || {})) z.push([`Gegen ${FAMILIE_NAME[f] || f}`, `+${Math.round(v * 100)} % Schaden`]);
+  if (G.passiv && !G.waffe) z.push(["Geladen", `${G.passiv.name}: ${Math.round(G.passiv.chance * 100)} % je Treffer – ${G.passiv.text}`]);
+  if (d && d.ladungen && d.ladungen > 0) z.push(["Ladung", d.ladungArt === "gruen" ? `${d.ladungen} / 1000 grün – Treffer heilen selten 1 LP` : `${d.ladungen} / 1000 (s)`]);
+  if (G.untauschbar) z.push(["Handel", "Nicht tauschbar"]); else if (d && d.gebunden) z.push(["Handel", "Gebunden – nicht handelbar"]);
+  return z; }
+function untersuchen(g: string, zurueck: () => void, zu: () => void, d?: { ladungen?: number; gebunden?: boolean }): void {
   const G = GEGENSTAENDE[g], f = $("#ez-konto"); f.hidden = true; f.innerHTML = "";
   const t = tafel("taschen eigen untersuchen", `<h2>${G.name}</h2><div class="zier"></div><p class="iart"><span class="isel s-${G.seltenheit}">${SELTENHEITEN[G.seltenheit].name}</span> · ${G.art}${G.platz ? " · " + PLAETZE.find((p) => p.id === G.platz)!.name : ""}</p>
-    <canvas class="igross" width="220" height="220" data-bild="${g}"></canvas><dl class="iwerte">${werteVon(G).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>${Object.values(SETS).filter((st) => st.teile.includes(g)).map((st) => { const an = aktiveSets(Object.values(inventar().angelegt)).includes(st), n = st.teile.filter((t) => Object.values(inventar().angelegt).includes(t)).length; return `<p class="iset${an ? " an" : ""}"><b>${st.name} (${n}/${st.teile.length})</b><br>${st.text}</p>`; }).join("")}
+    <canvas class="igross" width="220" height="220" data-bild="${g}"></canvas><dl class="iwerte">${werteVon(G).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}${besonderheiten(g, d).map(([k, v]) => `<dt class="ibes">${k}</dt><dd class="ibes">${v}</dd>`).join("")}</dl>${Object.values(SETS).filter((st) => st.teile.includes(g)).map((st) => { const an = aktiveSets(Object.values(inventar().angelegt)).includes(st), n = st.teile.filter((t) => Object.values(inventar().angelegt).includes(t)).length; return `<p class="iset${an ? " an" : ""}"><b>${st.name} (${n}/${st.teile.length})</b><br>${st.text}</p>`; }).join("")}
     <p class="klein">${G.text}</p><div class="reihe"><button type="button" class="haupt" data-t="zurueck">Zurück</button></div>`, zu); /* ✕ oder Esc: ganz schließen – das Spiel läuft weiter (früher blieb es gesperrt) */
   { const c = t.querySelector("canvas") as HTMLCanvasElement; if (G.symbol) symbolMalen(c, G.symbol); else dingBild(c, G); }
   (t.querySelector('[data-t="zurueck"]') as HTMLElement).addEventListener("click", (e) => { e.stopPropagation(); t.hidden = true; t.innerHTML = ""; zurueck(); });
@@ -468,7 +479,7 @@ function tabKlick(e: Event): void {
   if (a === "werte") { ausruestungsWerte(); return; }
   const w = tabWahl; if (!w) return; const G = GEGENSTAENDE[w.g];
   if (a === "weg") tabWahl = null;
-  else if (a === "untersuchen") { untersuchen(w.g, () => { /* zurück: der Tab bleibt offen */ }, () => { /* schließen */ }); return; }
+  else if (a === "untersuchen") { untersuchen(w.g, () => { /* zurück: der Tab bleibt offen */ }, () => { /* schließen */ }, w.wo.startsWith("r") ? (inventar().daten || [])[Number(w.wo.slice(1))] : (inventar().angelegtD || {})[w.wo as Platz]); return; }
   else if (a === "ablegen" && G && G.platz) { if (!ablegen(G.platz)) { chatHinweis("Der Rucksack ist voll."); return; } tabWahl = null; }
   else if (a === "anlegen") { anlegen(w.g); tabWahl = null; }
   else if (a === "fallen") { fallenLassen(Number(w.wo.slice(1))); tabWahl = null; }
@@ -506,7 +517,7 @@ function werteZeichnen(): void {
   const zeile = (k: string, v: number) => `<span>${k}</span><b class="${v < 0 ? "minus" : v === 0 ? "null" : ""}">${vz(v)}</b>`;
   const werte = `<dl class="wwerte"><dt>Angriff</dt><dd>${zeile("Geschick", sum.geschick)}${zeile("Stärke", sum.staerke)}${zeile("Fernkampf", sum.fernAngriff)}${sum.fernStaerke ? zeile("Fern-Stärke", sum.fernStaerke) : ""}${zeile("Magie", sum.genau)}${sum.magieStaerke ? zeile("Magie-Stärke", sum.magieStaerke) : ""}</dd>
     <dt>Abwehr</dt><dd>${zeile("Nahkampf", ab.nah)}${zeile("Fernkampf", ab.fern)}${zeile("Magie", ab.magie)}</dd>
-    <dt>Waffe</dt><dd>${W ? `<span>Tempo</span><b>${W.ticks} Ticks</b><span>Reichweite</span><b>${W.art === "nah" || !(W.reich > 0) ? 1 : z(W.reich)}</b>` : `<span>Fäuste</span><b class="null">–</b>`}</dd></dl>`;
+    <dt>Waffe</dt><dd>${W ? `<span>Tempo</span><b>${W.ticks} Ticks</b><span>Reichweite</span><b>${W.art === "nah" || !(W.reich > 0) ? 1 : z(W.reich)}</b>` : `<span>Fäuste</span><b class="null">–</b>`}</dd>${(() => { const b = PLAETZE.flatMap((p) => an[p.id] ? besonderheiten(an[p.id]!, (inventar().angelegtD || {})[p.id]).filter(([k]) => k !== "Handel").map(([k, v]) => `<span class="wbes"><i>${GEGENSTAENDE[an[p.id]!].name}</i> · ${k}: ${v}</span>`) : []), st = aktiveSets(Object.values(an)).map((x) => `<span class="wbes"><i>Satz ${x.name}</i> · ${x.text}</span>`); return b.length || st.length ? `<dt>Besonderheiten</dt><dd>${[...b, ...st].join("")}</dd>` : ""; })() /* #197 */}</dl>`;
   const feld = (g: string | undefined, p: Platz) => `<button type="button" class="ifeld${g ? " voll" : ""}" data-wo="${p}"${g ? ` data-g="${g}"` : ""} aria-label="${g ? GEGENSTAENDE[g].name : PLAETZE.find((x) => x.id === p)!.name + " (leer)"}">${g ? `<canvas width="96" height="96" data-bild="${g}"></canvas>` : `<span class="leer">${PLATZBILD[p]}</span>`}</button>`;
   const html = `<div class="kopf"><b>Werte der Ausrüstung</b><button type="button" class="tzu" data-wzu="1" aria-label="Schließen">✕</button></div>
     <div class="wrumpf"><div class="kreuz">${PLAETZE.map((p) => feld(an[p.id], p.id)).join("")}</div><div class="buehne"><img alt="" hidden><small>Held · Level ${heldenlevel(skillsLesen())}</small></div>${werte}</div>`;
