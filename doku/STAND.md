@@ -80,10 +80,11 @@ Fahrplan: `doku/quests/5-fahrplan.pdf` · Weltkonzept: `doku/quests/6-weltkonzep
 | Hotfixes 28.11. | Rucksack #188 (img-Fächer: e48078655; WebKit-Größe 188-3 folgt), Nachrichten geleert (d9f500370), Newsfeed Ausgabe 1 (8bb35c438) | 🟡 188-3 noch offen |
 | **1b** ✅ live 28.11. (main b85b2cfd0) | volle Verdichtung (Leistung feb2bce3), Kleinorte Schritt 1 (167), Ockerton C, Pechtann + 2 Aufgaben, Waffen-Quests + I3, Joris Ankunftsrede, Oberfläche (Ladebild, Bank #117, Pets, Grafik-Schalter, Boss-Eingang, neue Weltkarte), Kennungen, Modelle wieder komprimiert | ✅ **live** |
 | **2 – Reisen & Bosse** | Schiffslinien (5 Häfen inkl. Rotbucht), 7 Midgame-Bosse (#178, ohne Umhang-/Amulett-Drops), Ockerlande Schritt 2 (5 Siedlungen + 124 Kleinorte), 3D-Modelle Moor-Gegner, Karte ohne Ortsumrisse | ✅ **live** 28.11. (main 576990cfa) |
-| **3 – Neue Spieler** | Ankerholm (#190), Heldeneditor nur Aussehen, Einsteiger-Hilfen, Wege sind sicher (keine Aggro auf Wegen), Tod-Regeln (Konzept) | 🟡 in Arbeit (Welt/Figuren/Quests Entwurf fertig, Systeme folgt) |
-| **4 – Welt & Karte** | Kleinorte 3 (Skizze fertig) + 4, Fahle Weiten, Kochstellen + Symbolgröße auf der Karte | ⏳ |
+| **3 – Neue Spieler** | Ankerholm (#190, zählt nicht als Quest), Heldeneditor nur Aussehen, Einsteiger-Hilfen, Wege sind sicher, Tod-Regeln mit Boss-Einstufung, Download-Zeile | 🟡 in Arbeit (Welt/Figuren/Quests Entwurf fertig, Systeme folgt) |
+| **4 – Welt & Karte** | Kleinorte 3 + 4 (freigegeben, als Entwurf gebaut), Fahle Weiten lichter (Kochstellen/Symbolgröße schon mit 1b live) | 🟡 freigegeben, wartet auf A3 |
 | **5 – Handwerk & Skills** | Skilling-Orte 50 %, Gegnerbeute #180, Angeln/Bot-Schutz | ⏳ |
 | **6 – Geschichte** | Ockermutter (I4), Boss-Beute Hals/Ring/Umhang, ggf. Dorfaufgaben Ockerlande | ⏳ |
 | **danach** | Endgame-Inhalte | ⏳ |
+| Außerhalb der Ausgaben | Desktop-App Mac/Windows 1.0.1 (Mac signiert), Download-Seite, Startseite nur noch „Herunterladen“ (iOS/Android demnächst) | ✅ live 28.11. (main 6dbc7fe9c) |
 | läuft | Leere Flächen füllen (KANON 28.11.): Dorf Pechtann im Westwald, danach die größten Flächen der Reihe nach; Dichte nach MMO-Vorbild | 🟡 Welt baut |
 | später | übrige Midgame-Bosse, Block I I3/I4 (Ockermutter), Gegnerbeute #180, weitere Verdichtung | ⏳ |
