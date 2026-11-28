@@ -1,6 +1,6 @@
 # Was passiert beim Tod
 
-*Konzept-Chat, 28.11.2026. Die Regeln in Abschnitt 1 hat der **Nutzer vorgegeben** (28.11.). Die Ausarbeitung und die mit „Vorschlag“ markierten Punkte sind noch nicht abgesegnet.* Eigene Riftmere-Lösung.
+*Konzept-Chat, 28.11.2026. **Vom Nutzer abgesegnet (28.11.).** Eigene Riftmere-Lösung.*
 Heute (`realtime/client/src/welt/anschluss.ts`): Man wacht immer in der Waldmark auf, verliert nichts, und die Beute bis dahin wird gutgeschrieben. Kanon (26.11.): Eine Strafe beim Tod soll kommen.
 
 ## 1. Die Regeln (Nutzer, 28.11.)
