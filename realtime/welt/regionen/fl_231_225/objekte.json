@@ -144,7 +144,6 @@
  {"id":"rotbucht_steg_2","objekt":"dorf_bruecke_01","x":420.6,"y":187.5},
  {"id":"rotbucht_steg_3","objekt":"dorf_bruecke_01","x":414.2,"y":187.5},
  {"id":"rotbucht_steg_4","objekt":"dorf_bruecke_01","x":407.8,"y":187.5},
- {"id":"rotbucht_schiff","objekt":"kueste_segelschiff","x":406.2,"y":193.5,"dreh":90},
  {"id":"tonbrenn_haus_1","objekt":"ocker_lehmhaus_01","x":68.5,"y":5},
  {"id":"tonbrenn_haus_3","objekt":"ocker_lehmhaus_03","x":66,"y":19},
  {"id":"tonbrenn_haus_4","objekt":"ocker_lehmhaus_02","x":80.5,"y":20},
