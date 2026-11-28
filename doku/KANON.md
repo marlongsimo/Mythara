@@ -190,5 +190,7 @@ Zuletzt aktualisiert: 26.11.2026.
 
 - **Spielen nur noch über die Apps** (28.11.): Seit die Desktop-Downloads live sind, verlinkt die Webseite nicht mehr ins Spiel. Auf der Landing Page (riftmere.de) gibt es statt „Spielen“/„Anmelden“ einen **Download**: Mac und Windows, dazu **iOS und Android als „Demnächst“** (coming soon). Die Anmeldeseite und das Spiel bleiben unter ihrer Adresse erreichbar, für die Apps (iOS, Mac, Windows). Sie werden **nicht gesperrt**, aber nirgends mehr verlinkt (auch nicht in Impressum/Datenschutz „Zurück“ → stattdessen zur Startseite). In den Apps selbst bleibt „Ins Spiel“ natürlich.
 
+- **Ausgabe 4 – Welt & Karte freigegeben** (28.11.): Die Skizzen Kleinorte **Schritt 3** (Glutsande, Küste, Süden/Westen, 200 Orte) und **Schritt 4** (Hochlande, 125 Orte mit Adlerhorst, Eisernem Kreuz, Schlafendem Riesen) passen so. In den **Fahlen Weiten** wird der Bewuchs der Verdichtung **etwas lichter**, damit es am Handy beim Gehen flüssiger läuft. Das ist eine bewusste Ausnahme von Stärke 1, nur dort.
+
 ## Offen (Fragen an den Nutzer)
 
