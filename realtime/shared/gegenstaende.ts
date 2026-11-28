@@ -891,3 +891,23 @@ GEGENSTAENDE.stamm_kiefer = { id: "stamm_kiefer", name: "Kiefernstamm", art: "Qu
   text: "Ein gerader Kiefernstamm von der Insel. Telse braucht drei davon für den neuen Mast der Seeschwalbe." };
 GEGENSTAENDE.schiffsbeschlaege = { id: "schiffsbeschlaege", name: "Schiffsbeschläge", art: "Questgegenstand", seltenheit: "anfaenger", untauschbar: true, bild: "img/objekte3d/skilling/erzeugnisse/barren_kupfer.webp",
   text: "Kupferne Beschläge für Mast und Ruder der Seeschwalbe, frisch vom Amboss. Telse wartet darauf." };
+
+/* ───────── A5 (#180, gegnerbeute-berufe.md): Ergebnisse der neuen Rezepte aus Gegnerbeute – alle handelbar; Bilder und Modelle von Figuren (342b9fe40) ───────── */
+{ const KO = "img/objekte3d/skilling/kochen/", KR = "img/objekte3d/kraeuterkunde/", BE = "img/objekte3d/beute/";
+  GEGENSTAENDE.krebsscheren_salzkruste = { id: "krebsscheren_salzkruste", name: "Krebsscheren in Salzkruste", art: "Essen", seltenheit: "selten", bild: KO + "symbole/krebsscheren_salzkruste.webp", modell3d: KO + "krebsscheren_salzkruste.glb", trank: "krebsscheren_salzkruste",
+    text: "Krebsscheren, in Salz in der Glut gegart und mit dem Messerrücken geknackt. Heilt 11 Lebenspunkte." };
+  VERBRAUCH.krebsscheren_salzkruste = { id: "krebsscheren_salzkruste", name: "Krebsscheren in Salzkruste", art: "Essen", seltenheit: "selten", heilt: { fest: 11, anteil: 0 }, stapelbar: false, modell: "",
+    werte: [["Heilung", "11 (nicht über das maximale Leben)"], ["Stapelbar", "nein"]], text: "In der Glut gegart." };
+  GEGENSTAENDE.scherenragout = { id: "scherenragout", name: "Scherenragout", art: "Essen", seltenheit: "selten", bild: KO + "symbole/wolfsgulasch.webp" /* eigenes Bild folgt (Figuren) */, trank: "scherenragout",
+    text: "Krebsfleisch und Wolfsfleisch, lange im Kessel geschmort. Heilt 15 Lebenspunkte; Defense +3 für 5 Minuten." };
+  VERBRAUCH.scherenragout = { id: "scherenragout", name: "Scherenragout", art: "Essen", seltenheit: "selten", heilt: { fest: 15, anteil: 0 }, wirkung: "scherenragout", stapelbar: false, modell: "",
+    werte: [["Heilung", "15 (nicht über das maximale Leben)"], ["Wirkung", "Defense +3 für 5 Minuten (ersetzt anderes Essen)"], ["Stapelbar", "nein"]], text: "Lange im Kessel geschmort." };
+  for (const [id, name, selt, w, text] of [
+    ["panzersud", "Panzersud", "gewoehnlich", "Defense +3 für 5 Minuten", "Ein grauer Sud aus Eisenhut und gemahlener Krebsschere. Schmeckt nach Kalk und Meer."],
+    ["steinhaut_sehr_stark", "Steinhaut (sehr stark)", "episch", "Defense +6 für 5 Minuten", "Steinhaut mit Chitin statt Golemstein gebraut. Die Haut wird hart wie ein Panzer."]] as [string, string, Seltenheit, string, string][]) {
+    GEGENSTAENDE[id] = { id, name, art: "Trank", seltenheit: selt, bild: KR + "symbole/" + id + ".webp", modell3d: KR + id + ".glb", trank: id, text: `${text} ${w}.` };
+    VERBRAUCH[id] = { id, name, art: "Trank", seltenheit: selt, heilt: { fest: 0, anteil: 0 }, wirkung: id, flaeschchen: true, stapelbar: false, modell: KR + id + ".glb",
+      werte: [["Wirkung", w], ["Danach", "leeres Fläschchen"]], text: w }; }
+  GEGENSTAENDE.fellhaube = { id: "fellhaube", name: "Fellhaube", platz: "kopf", art: "Leichte Rüstung", seltenheit: "selten", ebenen: ["kopf.helm.fellhaube"], bild: BE + "symbole/fellhaube.webp", modell3d: BE + "fellhaube.glb",
+    anforderung: { skill: "defense", level: 40 }, abwehr: { nah: 9, fern: 10, magie: 6 }, bonus: { fernAngriff: 5, genau: -1 },
+    text: "Eine Haube aus grauem Wolfsfell, innen mit Garn gesteppt. Warm, leicht und leise – für Schützen." }; }

@@ -306,3 +306,12 @@ WERKSTAETTEN.push({ id: "werkbank_saegemuehle", station: "werkbank", x: 6395, y:
   { id: "esse_lehmfurt", station: "esse", x: 6468.5, y: 7242.6, ort: "fl_201_225" }, { id: "amboss_lehmfurt", station: "amboss", x: 6470.5, y: 7242.6, ort: "fl_201_225" });
 WERKSTAETTEN.push({ id: "werkbank_weidenhain", station: "werkbank", x: 6447, y: 6671.5, ort: "weidenhain", schalter: "werkstatt_weidenhain", gesperrt: "Tebbes Werkbank. Er lässt erst jemanden ran, wenn das Wehr wieder hält.",
   bereich: [6443.5, 6672.9, 6448.5, 6675] /* nur von vorn (Welt, #64): der Schuppen ist im Gehraster ein voller Block, hinten liegt die Rückwand */ });
+
+/* ───────── A5 (#180, doku/konzepte/gegnerbeute-berufe.md, vom Nutzer abgesegnet 27./28.11.): Gegnerbeute in die Berufe – nur neue Rezepte, keine neuen Rohstoffe.
+   Hier die fünf, die ohne neue Bausteine auskommen; Köder, Leichtfuß, Aufwertungen, Wachtsiegel und grüne Ladung folgen mit Systeme. Werte und XP: Integration (Staffel der Nachbarrezepte). ───────── */
+dazu({ id: "krebsscheren_salzkruste", station: "feuer", ergebnis: "krebsscheren_salzkruste", level: 38, zutaten: [{ g: ["krebsschere"], n: 1 }, { g: ["salz"], n: 1 }], xp: 120, ticks: 5, stufe: 0, gruppe: "Kruste", verbrannt: "fleisch_verbrannt" });
+dazu({ id: "scherenragout", station: "kessel", ergebnis: "scherenragout", level: 55, zutaten: [{ g: ["krebsschere"], n: 1 }, { g: ["wolfsfleisch"], n: 1 }, { g: ["krug_wasser"], n: 1 }], xp: 190, ticks: 6, stufe: 0, gruppe: "Suppe", verbrannt: "suppe_verbrannt" });
+for (const [id, level, xp, z] of [["panzersud", 42, 85, [["eisenhut", 1], ["krebsschere", 1]]], ["steinhaut_sehr_stark", 65, 150, [["eisenhut", 2], ["chitin", 1]]]] as [string, number, number, [string, number][]][])
+  dazu({ id: "brauen_" + id, station: "kessel", ergebnis: id, level, xp, ticks: 4, stufe: 0, gruppe: "Brauen", beruf: BERUF_KRAEUTER,
+    zutaten: [...z.map(([g, n]) => ({ g: [g], n })), { g: ["leeres_flaeschchen"], n: 1 }], verbrannt: "trueber_sud", brenn: SUD_FEHLSCHLAG });
+dazu({ id: "fellhaube", station: "werkbank", ergebnis: "fellhaube", level: 40, zutaten: [{ g: ["wolfsfell"], n: 3 }, { g: ["garn"], n: 1 }], xp: 200, ticks: 9, stufe: 0, gruppe: "Fell" });

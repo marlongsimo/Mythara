@@ -105,6 +105,7 @@ TESTS=(
   tod
   tod-welt
   tod-orte
+  gegnerbeute-berufe
   midgame-bosse
   zunft-rohstoffe
   zunft

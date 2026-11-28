@@ -32,6 +32,10 @@ export const WIRKUNGEN: Record<string, WirkDef> = {
   glutwurz_feuertrank: { id: "glutwurz_feuertrank", art: "trank", werte: { fernkampf: 7 }, ms: 5 * 60_000, name: "Glutwurz-Feuertrank", text: "Fernkampf +7", symbol: "img/objekte3d/kraeuterkunde/symbole/glutwurz_feuertrank.webp" },
   splittersicht: { id: "splittersicht", art: "trank", werte: { magieSchaden: 5 }, ms: 5 * 60_000, name: "Splittersicht", text: "Magieschaden +5 %", symbol: "img/objekte3d/kraeuterkunde/symbole/splittersicht.webp" },
   bauerneintopf: { id: "bauerneintopf", art: "essen", werte: { ausdauer: 0.25 }, ms: 10 * 60_000, name: "Bauerneintopf", text: "Ausdauer erholt sich 25 % schneller", symbol: B + "kochen_klein.webp" },
+  /* A5 (#180): Gegnerbeute in die Berufe – Scherenragout (Kochen 55), Panzersud (Kräuterkunde 42), Steinhaut sehr stark (Kräuterkunde 65) */
+  scherenragout: { id: "scherenragout", art: "essen", werte: { defense: 3 }, ms: 5 * 60_000, name: "Scherenragout", text: "Defense +3", symbol: B + "kochen_klein.webp" },
+  panzersud: { id: "panzersud", art: "trank", werte: { defense: 3 }, ms: 5 * 60_000, name: "Panzersud", text: "Defense +3", symbol: "img/objekte3d/kraeuterkunde/symbole/panzersud.webp" },
+  steinhaut_sehr_stark: { id: "steinhaut_sehr_stark", art: "trank", werte: { defense: 6 }, ms: 5 * 60_000, name: "Steinhaut (sehr stark)", text: "Defense +6", symbol: "img/objekte3d/kraeuterkunde/symbole/steinhaut_sehr_stark.webp" },
 };
 const SKILL_WERTE: Skill[] = ["geschick", "staerke", "fernkampf", "magie", "lp", "defense"];
 
