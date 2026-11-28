@@ -14,7 +14,7 @@ import { questGeladen, rede, questVerfolgt, questStandB, questDing, faehreFahren
 import { faehreBei, FAEHRE_NAH } from "../../../shared/faehre";
 import { QUESTS as QUESTS_B, questDef, schalterAn } from "../../../shared/quests";
 import { Folger } from "../../../shared/folgen";
-import { zeichenAlle, ziel as zielB, objektLage, gilt, frei, lage, figurDa, figurFolgt, type QuestObjekt, type QuestFigur, type QuestDeko, type QuestDef, type Schranke, ANGRIFF_FIGUR_MS } from "../../../shared/questbau";
+import { zeichenAlle, ziel as zielB, objektLage, gilt, frei, lage, figurDa, figurFolgt, type QuestObjekt, type QuestFigur, type QuestDeko, type QuestDef, type Schranke, type Kontext, ANGRIFF_FIGUR_MS } from "../../../shared/questbau";
 import { STATIONEN } from "../../../shared/handwerk";
 import { gltfLader } from "./gltf";
 import { TUEREN, INSTANZEN } from "../../../shared/bosse";
@@ -64,7 +64,7 @@ export class QuestWelt {
   private offenSchluessel = "";
   private stand() { const schl = SCHRANKEN.map(({ q, s }) => (offenFuer(q, s.id) ? 1 : 0)).join("") + "|" + this.tuerenZu().map((t) => t.id).join(",");
     if (schl !== this.offenSchluessel) { this.offenSchluessel = schl; for (const g of this.staemme) g.visible = !offenFuer(questDef(g.userData.q)!, g.userData.sperre); this.u.sperrenNeu(); }
-    for (const f of this.figuren) { const B = f.n.beiseite; if (!B) continue; const q = questDef(f.q)!, auf = gilt(q, questStandB(q.id), B.wenn); if (auf === Boolean(f.beiseite)) continue; f.beiseite = auf;
+    for (const f of this.figuren) { const B = f.n.beiseite; if (!B) continue; const q = questDef(f.q)!, auf = gilt(q, questStandB(q.id), B.wenn, this.kontext()); if (auf === Boolean(f.beiseite)) continue; f.beiseite = auf;
       f.x = f.n.x + (auf ? B.dx : 0); f.y = f.n.y + (auf ? B.dy : 0); if (f.npc) f.npc.blick(...(auf ? B.blick : f.n.blick)); } }
   /** Die gesperrten Felder für diesen Spieler (leer, sobald die Quest sie freigibt) */
   sperren(): number[][] { return [...SCHRANKEN.filter(({ q, s }) => !offenFuer(q, s.id)).map(({ s }) => [...s.feld]), ...this.tuerenZu().map((t) => [t.feld[0], t.feld[1], t.feld[2] + 1, t.feld[3] + 1])]; } /* Türen: Ecken eingeschlossen, das Raster sperrt bis ausschließlich x1/y1 */
@@ -78,9 +78,11 @@ export class QuestWelt {
   private wo(f: Figur): { x: number; y: number } | null { if (!this.da(f)) return null; if (!f.n.wandert) return { x: f.x, y: f.y };
     const w = this.u.motor.wandererMit(f.n.wandert); return w ? { x: w.x, y: w.z } : null; }
   /** Ist die Figur für diesen Spieler da (QuestFigur.sichtbar, #49)? Vor dem Laden der Stände: nur Figuren ohne Bedingung */
+  /** Kontext für Bedingungen (Rucksack, merker, andere Quests, Schalter) – auch für kommt und beiseite: ohne ihn ist z. B. „quest: ankerholm_gestrandet“ immer falsch (Jori kam nie, quest01-ui) */
+  private kontext(): Kontext { return { hat: (g: string) => inventar().rucksack.includes(g), verloren: () => false, merker: (m: string) => (inventar().merker || []).includes(m), quest: (id: string) => { const d = questDef(id); return d ? lage(d, questStandB(id)).phase : "neu"; }, schalter: (s: string) => schalterAn((id: string) => questStandB(id), s) }; }
   private da(f: Figur): boolean { if ((FORT.get(f.n.id) || 0) > performance.now()) return false; /* Folge.angriff: gerade Gegner */ if (!f.n.sichtbar && !f.n.ausbau && !f.n.ausbau_bis) return true; const q = questDef(f.q);
     if (!questGeladen()) return !f.n.sichtbar && Boolean(q) && figurDa(q!, f.n, "", { hat: () => false, verloren: () => false }); /* vor dem Laden: die erste Stadtstufe */
-    return Boolean(q && figurDa(q, f.n, questStandB(q.id), { hat: (g) => inventar().rucksack.includes(g), verloren: () => false, merker: (m: string) => (inventar().merker || []).includes(m), quest: (id) => { const d = questDef(id); return d ? lage(d, questStandB(id)).phase : "neu"; }, schalter: (s) => schalterAn((id) => questStandB(id), s) })); }
+    return Boolean(q && figurDa(q, f.n, questStandB(q.id), this.kontext())); }
   /** Befreite folgen (QuestFigur.folgt, #49): hinter dem Spieler her (shared/folgen.ts); hört es auf, steht die Figur wieder an ihrer Stelle */
   private folgen(f: Figur, dt: number) { const q = questDef(f.q), an = Boolean(q && questGeladen() && this.da(f) && figurFolgt(q, f.n, questStandB(q.id)));
     if (!an) { if (f.folger) { f.folger = undefined; const B = f.n.beiseite; f.x = f.n.x + (f.beiseite && B ? B.dx : 0); f.y = f.n.y + (f.beiseite && B ? B.dy : 0); f.zx = f.zy = undefined; if (f.npc) { f.npc.spiele("ruhe"); f.npc.blick(...(f.beiseite && B ? B.blick : f.n.blick)); } } return; }
@@ -108,7 +110,7 @@ export class QuestWelt {
     return { npc: false, x: A.x, y: A.y, text: `Übersetzen zum ${F.nach.name}`, tat: () => faehreFahren(F.f.id), da: () => Math.hypot(A.x - this.u.ort.x, A.y - this.u.ort.y) <= FAEHRE_NAH - 0.5 }; }
   /** Figuren mit „kommt“ (z. B. Jori beim ersten Besuch): laufen dem Spieler in ihrer Region entgegen und sprechen ihn an */
   private entgegen(f: Figur, dt: number) { const K = f.n.kommt!, q = questDef(f.q)!;
-    if (questGeladen() && gilt(q, questStandB(q.id), K.wenn) && this.u.hier === K.region && !f.fertig && !this.u.gesperrt) {
+    if (questGeladen() && gilt(q, questStandB(q.id), K.wenn, this.kontext()) && this.u.hier === K.region && !f.fertig && !this.u.gesperrt) {
       const dx = this.u.ort.x - f.x, dy = this.u.ort.y - f.y, d = Math.hypot(dx, dy);
       if (d >= 14) { /* der Spieler steht woanders in der Region: die Figur kommt aus seiner Nähe herbeigelaufen (gut 12 Felder vor ihm, von ihrem Platz her) */
         f.x = this.u.ort.x - dx / d * 12; f.y = this.u.ort.y - dy / d * 12; }
