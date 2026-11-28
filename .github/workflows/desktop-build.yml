@@ -1,0 +1,229 @@
+# Riftmere für Mac und Windows: baut die Desktop-Hülle aus desktop/ (Tauri).
+#  - Mac (Universal: Apple Silicon + Intel) → .dmg, signiert und notarisiert, sobald die Apple-Secrets da sind, sonst unsignierter Testbuild
+#  - Windows → Setup-.exe (NSIS) und .msi, bewusst ohne Zertifikat
+# Auslöser: Push auf claude/app-desktop (nur Testbuild als Artefakt), von Hand (Actions → „Desktop-Build“ → Run workflow)
+# und Tag desktop-v* (z. B. desktop-v1.0.0) → GitHub-Release mit beiden Dateien unter festen Namen,
+# damit die Download-Seite immer auf …/releases/latest/download/Riftmere-Mac.dmg bzw. Riftmere-Windows-Setup.exe zeigen kann.
+# Secrets (Settings → Secrets and variables → Actions), alle freiwillig – Anleitung in desktop/README.md:
+#   APPLE_CERTIFICATE (Developer-ID-Zertifikat als .p12, base64), APPLE_CERTIFICATE_PASSWORD
+#   Notarisierung entweder über den App-Store-Connect-Schlüssel der iOS-App (ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8)
+#   oder über APPLE_ID, APPLE_PASSWORD (App-spezifisches Passwort), APPLE_TEAM_ID.
+name: Desktop-Build
+
+on:
+  push:
+    branches: ["claude/app-desktop"]
+    paths: ["desktop/**", ".github/workflows/desktop-build.yml"]
+    tags: ["desktop-v*"]
+  workflow_dispatch:
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    name: Link-Regeln testen
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: desktop
+      - name: Linux-Pakete für Tauri
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libsoup-3.0-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+      - name: cargo test
+        working-directory: desktop/src-tauri
+        run: cargo test --locked
+
+  mac:
+    name: Mac (.dmg, Universal)
+    needs: pruefen
+    runs-on: macos-latest
+    timeout-minutes: 60
+    outputs:
+      signiert: ${{ steps.zeichen.outputs.signiert }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: desktop
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+      - name: Version
+        id: version
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/desktop-v* ]]; then V="${GITHUB_REF#refs/tags/desktop-v}"; else V=$(node -p "require('./desktop/src-tauri/tauri.conf.json').version"); fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+      - name: Signatur vorbereiten
+        id: zeichen
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "$APPLE_CERTIFICATE" ]; then
+            echo "Keine Apple-Secrets: unsignierter Testbuild (ad-hoc signiert, damit er auf Apple Silicon startet)."
+            echo "APPLE_SIGNING_IDENTITY=-" >> "$GITHUB_ENV"
+            echo "signiert=nein" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # Zertifikat in einen eigenen Schlüsselbund legen (bleibt bis zum Ende des Laufs, auch für die Signatur der .dmg)
+          KC="$RUNNER_TEMP/riftmere.keychain-db"; KCPW=$(openssl rand -hex 16)
+          echo "$APPLE_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/zert.p12"
+          security create-keychain -p "$KCPW" "$KC"
+          security set-keychain-settings -lut 3600 "$KC"
+          security unlock-keychain -p "$KCPW" "$KC"
+          security import "$RUNNER_TEMP/zert.p12" -k "$KC" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KCPW" "$KC" > /dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          rm -f "$RUNNER_TEMP/zert.p12"
+          IDENT=$(security find-identity -v -p codesigning "$KC" | grep -o '"Developer ID Application: [^"]*"' | head -1 | tr -d '"')
+          if [ -z "$IDENT" ]; then echo "::error::Im Zertifikat steckt keine „Developer ID Application“-Identität (oder das Passwort stimmt nicht)."; exit 1; fi
+          echo "Signiere als: $IDENT"
+          echo "APPLE_SIGNING_IDENTITY=$IDENT" >> "$GITHUB_ENV"
+          if [ -n "$ASC_KEY_P8" ] && [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ]; then
+            mkdir -p "$RUNNER_TEMP/keys"; printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
+            { echo "APPLE_API_KEY=$ASC_KEY_ID"; echo "APPLE_API_ISSUER=$ASC_ISSUER_ID"; echo "APPLE_API_KEY_PATH=$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"; } >> "$GITHUB_ENV"
+            echo "Notarisierung über den App-Store-Connect-Schlüssel."
+          elif [ -n "$APPLE_ID" ] && [ -n "$APPLE_PASSWORD" ] && [ -n "$APPLE_TEAM_ID" ]; then
+            { echo "APPLE_ID=$APPLE_ID"; echo "APPLE_PASSWORD=$APPLE_PASSWORD"; echo "APPLE_TEAM_ID=$APPLE_TEAM_ID"; } >> "$GITHUB_ENV"
+            echo "Notarisierung über Apple-ID."
+          else
+            echo "::error::Zertifikat ist da, aber kein Zugang zur Notarisierung (ASC_KEY_* oder APPLE_ID/APPLE_PASSWORD/APPLE_TEAM_ID)."; exit 1
+          fi
+          echo "signiert=ja" >> "$GITHUB_OUTPUT"
+      - name: Bauen
+        working-directory: desktop
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          npm ci --no-audit --no-fund
+          npx tauri build --target universal-apple-darwin --bundles app,dmg --config "{\"version\":\"$VERSION\"}"
+      - name: Prüfen (und DMG notarisieren)
+        working-directory: desktop/src-tauri/target/universal-apple-darwin/release/bundle
+        run: |
+          set -euo pipefail
+          APP="macos/Riftmere.app"; DMG=$(ls dmg/*.dmg | head -1)
+          lipo -archs "$APP/Contents/MacOS/riftmere" | tee /dev/stderr | grep -q arm64
+          lipo -archs "$APP/Contents/MacOS/riftmere" | grep -q x86_64
+          codesign --verify --deep --strict "$APP"
+          if [ "${{ steps.zeichen.outputs.signiert }}" = "ja" ]; then
+            codesign --verify "$DMG" 2>/dev/null || codesign --sign "$APPLE_SIGNING_IDENTITY" --timestamp "$DMG"   # Tauri signiert die .dmg meist schon selbst
+            if [ -n "${APPLE_API_KEY:-}" ]; then
+              xcrun notarytool submit "$DMG" --key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY" --issuer "$APPLE_API_ISSUER" --wait
+            else
+              xcrun notarytool submit "$DMG" --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID" --wait
+            fi
+            xcrun stapler staple "$DMG"
+            spctl --assess --type execute -vv "$APP"
+            spctl --assess --type open --context context:primary-signature -vv "$DMG"
+          fi
+          mkdir -p "$GITHUB_WORKSPACE/aus"; cp "$DMG" "$GITHUB_WORKSPACE/aus/Riftmere-Mac.dmg"
+          ls -l "$GITHUB_WORKSPACE/aus"
+      - name: Schlüssel entfernen
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/keys"
+          security delete-keychain "$RUNNER_TEMP/riftmere.keychain-db" 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Riftmere-Mac${{ steps.zeichen.outputs.signiert != 'ja' && '-unsigniert' || '' }}
+          path: aus/Riftmere-Mac.dmg
+          retention-days: 30
+
+  windows:
+    name: Windows (.exe und .msi)
+    needs: pruefen
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: desktop
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+      - name: Bauen
+        working-directory: desktop
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/desktop-v* ]]; then V="${GITHUB_REF#refs/tags/desktop-v}"; else V=$(node -p "require('./src-tauri/tauri.conf.json').version"); fi
+          npm ci --no-audit --no-fund
+          npx tauri build --bundles nsis,msi --config "{\"version\":\"$V\"}"
+      - name: Prüfen
+        shell: bash
+        run: |
+          set -euo pipefail
+          B=desktop/src-tauri/target/release/bundle
+          mkdir -p aus
+          cp "$(ls $B/nsis/*-setup.exe | head -1)" aus/Riftmere-Windows-Setup.exe
+          cp "$(ls $B/msi/*.msi | head -1)" aus/Riftmere-Windows.msi
+          ls -l aus
+          test "$(stat -c %s aus/Riftmere-Windows-Setup.exe)" -gt 1000000
+          test "$(stat -c %s aus/Riftmere-Windows.msi)" -gt 1000000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Riftmere-Windows
+          path: aus/*
+          retention-days: 30
+
+  release:
+    name: GitHub-Release
+    if: startsWith(github.ref, 'refs/tags/desktop-v')
+    needs: [mac, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: aus
+          merge-multiple: true
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          SIGNIERT: ${{ needs.mac.outputs.signiert }}
+        run: |
+          set -euo pipefail
+          ls -l aus
+          V="${TAG#desktop-v}"
+          HINWEIS=""; [ "$SIGNIERT" = "ja" ] || HINWEIS=$'\n\n**Achtung:** Die Mac-Datei dieser Version ist nicht signiert (Testbuild).'
+          NOTES="Riftmere zum Herunterladen. Das Programm lädt das Spiel von riftmere.de – Spiel-Updates kommen ohne neuen Download.
+
+          - **Mac** (Apple Silicon und Intel, ab macOS 10.15): Riftmere-Mac.dmg
+          - **Windows** (10 und 11): Riftmere-Windows-Setup.exe (empfohlen) oder Riftmere-Windows.msi
+
+          Windows zeigt beim ersten Start „Unbekannter Herausgeber“: auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.$HINWEIS"
+          DATEIEN="aus/Riftmere-Mac.dmg aus/Riftmere-Windows-Setup.exe aus/Riftmere-Windows.msi"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            # Release wurde schon auf GitHub von Hand angelegt (so entsteht der Tag ohne Kommandozeile): Dateien anhängen
+            gh release upload "$TAG" $DATEIEN --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --latest --draft=false --prerelease=false --title "Riftmere für Mac und Windows $V" --notes "$NOTES"
+          else
+            gh release create "$TAG" $DATEIEN --repo "$GITHUB_REPOSITORY" --latest --title "Riftmere für Mac und Windows $V" --notes "$NOTES"
+          fi
