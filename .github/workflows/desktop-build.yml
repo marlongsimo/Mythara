@@ -246,10 +246,16 @@ jobs:
       - name: Prüfen
         run: |
           set -euo pipefail
-          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$BT/apksigner" verify --print-certs "$RUNNER_TEMP/Riftmere-Android.apk" | grep -E "Signer #1 certificate (DN|SHA-256)"
-          "$BT/aapt2" dump badging "$RUNNER_TEMP/Riftmere-Android.apk" | grep -E "^package:|^application-label:"
-          "$BT/aapt2" dump badging "$RUNNER_TEMP/Riftmere-Android.apk" | grep -q "package: name='de.riftmere.app'"
+          APK="$RUNNER_TEMP/Riftmere-Android.apk"; ls -l "$APK"
+          echo "ANDROID_HOME=${ANDROID_HOME:-} ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-}"
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          ls "$SDK/build-tools"
+          BT=$(ls -d "$SDK"/build-tools/*/ | sort -V | tail -1)
+          "${BT}apksigner" verify --print-certs "$APK" | tee "$RUNNER_TEMP/zert.txt"
+          grep -q "certificate DN" "$RUNNER_TEMP/zert.txt"
+          "${BT}aapt2" dump badging "$APK" > "$RUNNER_TEMP/info.txt"
+          grep -E "^package:|^application-label:|sdkVersion" "$RUNNER_TEMP/info.txt"
+          grep -q "package: name='de.riftmere.app'" "$RUNNER_TEMP/info.txt"
           mkdir -p aus; mv "$RUNNER_TEMP"/Riftmere-Android.* aus/; ls -l aus
       - name: Schlüssel entfernen
         if: always()
