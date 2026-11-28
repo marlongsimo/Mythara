@@ -8,6 +8,7 @@
  * Die Grundkarte, das Ziehen und die Zoomstufen macht uebersicht.ts (Bugs); diese Ebene hängt in karteEbene() und läuft per transform mit.
  */
 import type { WeltkarteOpts } from "./uebersicht";
+import { todesorte, restzeit } from "./todesort";
 
 /** Symbolarten der Legende: ab welcher Stufe sichtbar (0 Welt, 1 Gegend, 2 Nah) */
 const ARTEN: { id: string; text: string; ab: number; sym: string[] }[] = [
@@ -53,6 +54,7 @@ export function kartenEbene(k: KartenZugang): void {
   const legende = () => { const st = k.stufe();
     leg.innerHTML = `<b class="wk-ltitel">Legende</b><div class="wk-such"><input type="search" placeholder="Ort suchen …" aria-label="Ort suchen"><ul class="wk-treffer" hidden></ul></div>`
       + ARTEN.map((a) => `<button type="button" class="wk-art${aus.has(a.id) || a.ab > st ? " aus" : ""}" data-art="${a.id}" aria-pressed="${!aus.has(a.id)}">${a.sym.length ? `<span class="wk-s"><img src="${o.symbolBild || ""}${a.sym[0]}.webp" alt=""></span>` : `<i class="wk-p"></i>`}<span>${a.text}</span><em>${a.ab > st ? "näher" : zahl(a.id, st)}</em></button>`).join("")
+      + todesorte().map((h, i) => { const r = restzeit(h); return `<button type="button" class="wk-todknopf${r.privat ? "" : " offen"}" data-tod="${i}" title="${esc(r.lang)}"><i>☠</i><span>Deine Sachen</span><em>${r.text}</em></button>`; }).join("") /* A3 Tod: eigene Todeshaufen, Antippen schiebt die Karte hin */
       + `<button type="button" class="wk-hierknopf">◎ Du bist hier</button>`;
     const feld = leg.querySelector("input") as HTMLInputElement, tl = leg.querySelector(".wk-treffer") as HTMLElement;
     feld.addEventListener("input", () => { const q = feld.value.trim().toLowerCase(); const t = q ? namen.filter((n) => n.name.toLowerCase().includes(q)).slice(0, 6) : [];
@@ -61,6 +63,7 @@ export function kartenEbene(k: KartenZugang): void {
     feld.addEventListener("keydown", (e) => { if (e.key === "Enter") (tl.querySelector("button") as HTMLElement | null)?.click(); e.stopPropagation(); }); };
   leg.addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>(".wk-art"); if (b) { const id = b.dataset.art!; if (aus.has(id)) aus.delete(id); else aus.add(id);
       try { localStorage.setItem(SPEICHER, JSON.stringify([...aus])); } catch { /* privat */ } bauen(true); return; }
+    { const t = (e.target as HTMLElement).closest<HTMLElement>(".wk-todknopf"); const h = t && todesorte()[Number(t.dataset.tod)]; if (h) { k.hin(h.x, h.y); return; } }
     if ((e.target as HTMLElement).closest(".wk-hierknopf")) { const i = o.ich(); if (i) k.hin(i.x, i.y); } });
   leg.addEventListener("pointerdown", (e) => e.stopPropagation());
   /* Stufenanzeige an den Zoomknöpfen und „Du bist hier“ am Punkt */
@@ -82,6 +85,7 @@ export function kartenEbene(k: KartenZugang): void {
     for (const q of symbole) { const A2 = ART_VON(q.s); if (A2.ab > st || aus.has(A2.id)) continue; const p = sch(q.x, q.y); if (!sichtbar(p.sx, p.sy)) continue;
       const g = gruppen.find((x) => Math.hypot(x.sx - p.sx, x.sy - p.sy) < R); if (g) { g.n++; if (!g.s.includes(q.s)) g.s.push(q.s); } else gruppen.push({ ...p, s: [q.s], n: 1, name: (o.symbolNamen || {})[q.s] || q.s }); }
     for (const g of gruppen) teile.push(`<div class="wk-sym${st === 0 ? " gross" : ""}" style="left:${g.sx}px;top:${g.sy}px" title="${esc(g.name)}"><img src="${o.symbolBild || ""}${g.s[0]}.webp" alt="" draggable="false">${g.s.length > 1 ? `<b>+${g.s.length - 1}</b>` : ""}</div>`);
+    for (const h of todesorte()) { const p = sch(h.x, h.y), r = restzeit(h); teile.push(`<div class="wk-tod${r.privat ? "" : " offen"}" style="left:${p.sx}px;top:${p.sy}px" title="${esc(r.lang)}"><i>☠</i><b>${r.text}</b></div>`); } /* A3 Tod: immer, in jeder Stufe */
     ebene.innerHTML = teile.join("");
     /* Namen: nach Rang setzen, Überdeckung prüfen (am Bildschirm) – was überdecken würde, entfällt */
     if (!aus.has("orte")) { const ord = { stadt: 0, land: st === 0 ? 1 : 2, dorf: st === 0 ? 3 : 1, klein: 4 } as Record<string, number>, belegt: DOMRect[] = [];
@@ -97,6 +101,9 @@ export function kartenEbene(k: KartenZugang): void {
   addEventListener("ez-karte-zoom", () => { ebene.style.opacity = "0"; setTimeout(() => { bauen(true); ebene.style.opacity = ""; }, 280); } /* nach dem Gleiten (uebersicht.ts: 260 ms) in der neuen Größe */);
   fl?.addEventListener("pointerup", () => setTimeout(() => { mit(); bauen(); }, 30));
   stil(); bauen(true);
+  /* Restzeit der Todeshaufen: jede halbe Minute neu (nur solange die Karte offen ist und einer liegt) */
+  const uhr = window.setInterval(() => { if (!huelle.isConnected) { clearInterval(uhr); return; } if (todesorte().length || leg.querySelector(".wk-todknopf")) bauen(true); }, 30_000);
+  addEventListener("ez-todesort", () => { if (huelle.isConnected) bauen(true); });
 }
 
 let stilDa = false;
@@ -124,5 +131,13 @@ function stil(): void { if (stilDa) return; stilDa = true; const s = document.cr
 #ez-uebersicht .wk-hierknopf{margin-top:auto;width:100%;box-sizing:border-box;white-space:nowrap;padding:5px;font:600 12px Inter,sans-serif;color:#fff;background:linear-gradient(#2e4f7a,#1a2f4c);border:1px solid #4fa3ff;border-radius:3px;cursor:pointer}
 #ez-uebersicht .wk-stufen{display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0} #ez-uebersicht .wk-stufen i{width:8px;height:8px;border-radius:50%;background:#4a3a22} #ez-uebersicht .wk-stufen i.an{background:#ffd36a;box-shadow:0 0 4px #ffd36a}
 #ez-uebersicht .wk-stufen span{font:600 10px Inter,sans-serif;color:#c9a24f}
-@media (max-height:500px){#ez-uebersicht .wk-legende{width:160px}#ez-uebersicht .wk-art{padding:2px 3px}}
+#ez-uebersicht .wk-tod{position:absolute;transform:translate(-50%,-50%) scale(var(--wkm,1));pointer-events:none;display:grid;justify-items:center}
+#ez-uebersicht .wk-tod i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:normal 21px "Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",sans-serif;color:#f4ead2;background:radial-gradient(#3a1a1a,#140808);box-shadow:0 0 0 2px #e0c37a,0 0 0 4px rgba(0,0,0,.5),0 0 14px rgba(255,200,120,.45)}
+#ez-uebersicht .wk-tod b{margin-top:3px;font:700 11px Inter,sans-serif;color:#ffe7a8;background:rgba(20,8,6,.85);border:1px solid #8a6a3a;border-radius:3px;padding:0 5px;white-space:nowrap}
+#ez-uebersicht .wk-tod.offen i{box-shadow:0 0 0 2px #ff6a5a,0 0 0 4px rgba(0,0,0,.5),0 0 14px rgba(255,90,70,.5)} #ez-uebersicht .wk-tod.offen b{color:#ffb0a6;border-color:#a04a3a}
+#ez-uebersicht .wk-todknopf{display:flex;align-items:center;gap:7px;width:100%;box-sizing:border-box;padding:4px 5px;font:600 12px Inter,sans-serif;color:#ffe7a8;background:rgba(60,20,16,.55);border:1px solid #8a6a3a;border-radius:3px;cursor:pointer;white-space:nowrap}
+#ez-uebersicht .wk-todknopf span{overflow:hidden;text-overflow:ellipsis} #ez-uebersicht .wk-todknopf em{flex:none}
+#ez-uebersicht .wk-todknopf i{font:normal 15px "Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",sans-serif;width:20px;text-align:center} #ez-uebersicht .wk-todknopf em{margin-left:auto;font-style:normal;font-weight:700}
+#ez-uebersicht .wk-todknopf.offen{color:#ffb0a6;border-color:#a04a3a}
+@media (max-height:500px){#ez-uebersicht .wk-legende{width:160px}#ez-uebersicht .wk-art{padding:2px 3px}#ez-uebersicht .wk-todknopf{gap:4px;padding:3px 4px;font-size:11.5px}}
 `; document.head.appendChild(s); }

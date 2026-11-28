@@ -41,6 +41,7 @@ TESTS=(
   sueden-welt
   welt-federmutter
   welt-gegnerdichte
+  welt-wegsicher
   welt-troedler
   welt-beleben
   welt-sammelstellen
@@ -98,6 +99,13 @@ TESTS=(
   kennungen
   schiffe
   schiffe-welt
+  ankerholm
+  ankerholm-welt
+  ankerholm-quest-welt
+  tod
+  tod-welt
+  tod-orte
+  schmieden-start
   midgame-bosse
   zunft-rohstoffe
   zunft

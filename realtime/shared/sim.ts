@@ -9,6 +9,8 @@ import { Ausdauer } from "./sprint";
 const UMWEG = 4; /* Felder: so viel länger darf der Umweg eines Gegners sein */
 import { GEHEN_TEMPO, SPRINT_TEMPO_FELDER, feldAbstand, schrittLaenge, nahkampfFeld, kreuzFelder, mitte, inMitte, richtungsSchritt, schrittFrei } from "./feld";
 /** Bis zu diesem Fernkampf-Level lehrt die Zielscheibe etwas (danach keine XP mehr) */
+/** #190: was eine Übungspuppe anzeigt, wenn die falsche Kampfart sie trifft */
+const NUR_ART = { nah: "spürt nur Nahkampf", fern: "spürt nur Fernkampf", magie: "spürt nur Magie" } as const;
 export const ZIELSCHEIBE_BIS = 10;
 import { Kampfwerte, SkillXp, Art, LP_XP_JE_SCHADEN, ERHOLUNG, LP_REGEN_SEK, levelAus, NULL_XP, SKILLS, schadenWurf, xpZiel, gegnerWerte, trefferChance, type GegnerV3, TICK as KAMPF_TICK } from "./kampfwerte";
 import { DT, HELDEN, MONSTER, type MonsterDef, K, HELDENREIHE, Modus, Schadensart, STAERKE, HELDENSTUFE, HELDENEP, STUFENBONUS, stufeAusEp } from "./config";
@@ -273,7 +275,9 @@ export class Sim {
     if (z.ansage && z.ansage.a.unterbrechen && von && von.held) { z.ansage.getroffen = (z.ansage.getroffen || 0) + menge; /* #178 Unterbrechen: genug Schaden während der Ansage bricht sie ab */
       if (z.ansage.getroffen >= z.ansage.a.unterbrechen) { z.ansage = undefined; this.ev.push({ a: "text", id: z.id, t: "unterbrochen!" }); if (z.boss) { z.boss.schwachBis = this.zeit + SCHWAECHE.sek; this.ev.push({ a: "text", id: z.id, t: "verwundbar!" }); } } } let m = Math.max(1, Math.round(menge)); /* #116: Quest-Fassung */
     if (!z.held && MONSTER[z.typ].zielscheibe) { /* Zielscheibe (Phase 2): unverwundbar, keine Beute – nur Fernkampf-XP bis Fernkampf-Level 10, Treffer zählen für Quests */
-      if (von && von.held && art !== "dauer") { const kampfart = von.kw ? von.kw.waffe.art : "nah"; this.ev.push({ a: "treffer", typ: z.typ, von: von.id, art: kampfart });
+      const nur = MONSTER[z.typ].nurArt, kampfartVon = von && von.kw ? von.kw.waffe.art : "nah";
+      if (nur && von && von.held && art !== "dauer" && kampfartVon !== nur) { this.ev.push({ a: "text", id: z.id, t: NUR_ART[nur] }); return; } /* #190 Übungspuppe: andere Kampfart geht ins Leere */
+      if (von && von.held && art !== "dauer") { const kampfart = kampfartVon; this.ev.push({ a: "treffer", typ: z.typ, von: von.id, art: kampfart });
         if (von.kw && von.xpNeu && von.zielscheibeFrei && kampfart === "fern" && levelAus(von.kw.skills.fernkampf || 0, "fernkampf") < ZIELSCHEIBE_BIS) { const ziel = xpZiel("fern", von.kw.stil), rest = von.xpRest || (von.xpRest = { ...NULL_XP });
           for (const k of SKILLS) { const rate = ziel[k] || 0; if (!rate) continue; rest[k] += m * rate; const n = Math.floor(rest[k] + 1e-9); if (n) { rest[k] -= n; von.xpNeu[k] += n; von.kw.skills[k] += n; } } } }
       this.ev.push({ a: "schaden", id: z.id, n: m }); z.lp = z.max; return; }

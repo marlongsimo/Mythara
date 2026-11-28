@@ -144,7 +144,8 @@ export interface MonsterDef { name: string; /** angezeigte Stufe – mit Werten 
   v2?: GegnerV3;
   /** Untersuchen (Bestiarium): kurzer Text über das Wesen */
   info?: string;
-  fest?: boolean; unsichtbar?: boolean; /** Zielscheibe: unverwundbar, greift nicht an, keine Beute; Treffer melden sich als Ereignis „treffer“ (Phase 2) */ zielscheibe?: boolean; brut?: { art: string; takt: number; max: number; gesamt: number };
+  fest?: boolean; unsichtbar?: boolean; /** Zielscheibe: unverwundbar, greift nicht an, keine Beute; Treffer melden sich als Ereignis „treffer“ (Phase 2) */ zielscheibe?: boolean;
+  /** #190 Übungspuppe (Ankerholm): eine Zielscheibe, die nur diese Kampfart trifft – andere Angriffe gehen ins Leere („spürt nur …“) */ nurArt?: "nah" | "fern" | "magie"; brut?: { art: string; takt: number; max: number; gesamt: number };
   spezial?: { name: string; laden: number; alle: number; radius: number; reich: number; schaden: [number, number]; art: Schadensart; bild?: string; mass?: [number, number, number] } }
 /* Stärke der Gegner: hängt an der Stufe der Aufgabe und an der Zahl der Helden. Die Grundwerte in MONSTER gelten für Stufe 1 … und werden hiermit malgenommen.
    Stufe 1 ist Einsteigerniveau (0,6-fach), je Stufe 0,15 mehr. Leben wächst je weiterem Helden um die Hälfte, der Schaden um ein Zehntel. Im Riss gilt 1. */
@@ -184,6 +185,18 @@ export const MONSTER: Record<string, MonsterDef> = {
       { wurf: [{ g: "splitter", chance: 95, anzahl: [1, 5] }, { g: "splitter", chance: 5, anzahl: [15, 20] }] },
       { wurf: [{ g: "ritterschwert", chance: 1 }, { g: "rundschild", chance: 1 }, { g: "jagdbogen", chance: 1 }, { g: "hirtenstab", chance: 1 }, { g: "lederpanzer", chance: 1 }, { g: "magiepanzer", chance: 1 }, { g: "kleiner_heiltrank", chance: 8 }] }, /* 2. Wurf: je 1 % Trainingsausrüstung, 8 % Kleiner Heiltrank */
       { nur: "einsteigerquest", wurf: [{ g: "hinweispergament", chance: 35 }] }] },
+  /* #190 Ankerholm (Einsteiger-Insel, Quest „Gestrandet auf Ankerholm“): Gegner für Helden mit 10 LP und Max Hit 1 – Stufe 2 und 3, wenige Treffer.
+     Modelle von Figuren (fcd9aac98): bandit3d_pluenderer (Axt), bandit3d_schwarzer_ole (Zweihänder, Rundumschlag angesagt, bosse.ts). Wer fällt, erwacht am Feuer (Systeme). */
+  pluenderer: { name: "Plünderer", stufe: 2, bild: "img/echtzeit/bandit.webp", hoehe: 86, lp: 8, tempo: 2.7, angriffswert: { nah: 5, fern: 0, magie: 0 }, abwehr: { nah: 4, fern: 3, magie: 2 }, r: 0.3,
+    angriff: { name: "Axt", art: "nah", schaden: [1, 1], takt: 2.4, reich: 1.5, aushol: 0 },
+    v2: { geschick: 2, staerke: 1, defense: 1, magie: 1, ticks: 5, abwehr: { nah: 0, fern: 0, magie: 0 } }, wiederkehr: 30,
+    info: "Seeräuber mit Äxten, die am Strand von Ankerholm nach Treibgut suchen – und nach Gestrandeten.",
+    drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [1, 3] }] }] },
+  schwarzer_ole: { name: "Der Schwarze Ole", stufe: 3, bild: "img/echtzeit/bandit.webp", hoehe: 98, lp: 20, tempo: 2.6, angriffswert: { nah: 6, fern: 0, magie: 0 }, abwehr: { nah: 5, fern: 4, magie: 3 }, r: 0.35, boss: true, wiederkehr: 60,
+    angriff: { name: "Zweihänder", art: "nah", schaden: [1, 1], takt: 2.6, reich: 1.8, aushol: 0 },
+    v2: { geschick: 3, staerke: 2, defense: 2, magie: 1, ticks: 5, abwehr: { nah: 0, fern: 0, magie: 0 } },
+    info: "Der Anführer der Plünderer. Er schwingt seinen Zweihänder im Kreis – wer seinen Ruf hört, tritt einen Schritt zurück.",
+    drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [5, 10] }] }] },
   /* Mooshocker (Quest „Der stille Rain“, Osthof, 23.11.2026): passiver Trainingsgegner wie die Sand Crab in OSRS – viel Leben, Max Hit 1, langsam, greift nie von selbst an.
      Für Helden um Kampflevel 5–6 gedacht (gut eine Minute je Mooshocker), ab Level 1 machbar. Modell img/figuren-echt3d/mooshocker3d.glb. */
   mooshocker: { name: "Mooshocker", familie: "wald", stufe: 1, bild: "img/echtzeit/bandit.webp", hoehe: 62, lp: 40, tempo: 1.5, angriffswert: { nah: 1, fern: 0, magie: 0 }, abwehr: { nah: 1, fern: 1, magie: 1 }, r: 0.4, aggressiv: false,
@@ -254,6 +267,13 @@ export const MONSTER: Record<string, MonsterDef> = {
   zielscheibe: { name: "Zielscheibe", bild: "img/echtzeit/bandit.webp", hoehe: 160, lp: 100, tempo: 0, fest: true, zielscheibe: true, aggressiv: false, angriffswert: { nah: 0, fern: 0, magie: 0 }, abwehr: { nah: 0, fern: 0, magie: 0 }, r: 0.5,
     angriff: { name: "–", art: "nah", schaden: [0, 0], takt: 99, reich: 0, aushol: 0 },
     info: "Eine Strohscheibe auf einem Holzgestell, bemalt mit drei Ringen. Hier üben die Wachen der Waldmark – bis Fernkampf 10 lernst du daran etwas, danach nicht mehr." },
+  /* #190 Übungspuppen auf Ankerholm (Haukes Übungsplatz): Zielscheiben, die je nur eine Kampfart spüren – an der Farbe zu erkennen */
+  puppe_nah: { name: "Rote Übungspuppe", bild: "img/echtzeit/bandit.webp", hoehe: 160, lp: 100, tempo: 0, fest: true, zielscheibe: true, nurArt: "nah", aggressiv: false, angriffswert: { nah: 0, fern: 0, magie: 0 }, abwehr: { nah: 0, fern: 0, magie: 0 }, r: 0.5,
+    angriff: { name: "–", art: "nah", schaden: [0, 0], takt: 99, reich: 0, aushol: 0 }, info: "Eine Strohpuppe mit rotem Tuch. Sie spürt nur das Schwert – Nahkampf." },
+  puppe_fern: { name: "Grüne Übungspuppe", bild: "img/echtzeit/bandit.webp", hoehe: 160, lp: 100, tempo: 0, fest: true, zielscheibe: true, nurArt: "fern", aggressiv: false, angriffswert: { nah: 0, fern: 0, magie: 0 }, abwehr: { nah: 0, fern: 0, magie: 0 }, r: 0.5,
+    angriff: { name: "–", art: "nah", schaden: [0, 0], takt: 99, reich: 0, aushol: 0 }, info: "Eine Strohpuppe mit grünem Tuch. Sie spürt nur den Bogen – Fernkampf." },
+  puppe_magie: { name: "Blaue Übungspuppe", bild: "img/echtzeit/bandit.webp", hoehe: 160, lp: 100, tempo: 0, fest: true, zielscheibe: true, nurArt: "magie", aggressiv: false, angriffswert: { nah: 0, fern: 0, magie: 0 }, abwehr: { nah: 0, fern: 0, magie: 0 }, r: 0.5,
+    angriff: { name: "–", art: "nah", schaden: [0, 0], takt: 99, reich: 0, aushol: 0 }, info: "Eine Strohpuppe mit blauem Tuch. Sie spürt nur den Stab – Magie." },
   laich: { name: "Krötenlaich", bild: "img/gegner/schlammkroete.jpg", fest: true, unsichtbar: true, lp: 170, tempo: 0, angriffswert: { nah: 0, fern: 0, magie: 0 }, abwehr: { nah: 20, fern: 35, magie: 30 }, r: 0.6,
     angriff: { name: "–", art: "nah", schaden: [0, 0], takt: 99, reich: 0, aushol: 0 }, brut: { art: "kroetchen", takt: 9, max: 2, gesamt: 3 } }, // liegt im Tümpel; solange er heil ist, schlüpfen Junge
   moorleiche: { name: "Moorleiche", bild: "img/gegner/moorleiche.jpg", figur: "img/echtzeit/moorleiche.webp", fuss: [0.433, 0.957], lauf: "img/echtzeit/moorleiche-lauf.webp", laufMass: [0.433, 0.957, 0.936], hieb: "img/echtzeit/moorleiche-hieb.webp", hiebMass: [0.438, 0.945, 0.912], ruhe: "img/echtzeit/moorleiche-ruhe.webp", ruheMass: [0.482, 0.979, 0.958], hoehe: 88, lp: 190, tempo: 1.9, angriffswert: { nah: 72, fern: 0, magie: 0 }, abwehr: { nah: 50, fern: 60, magie: 35 }, r: 0.38, untot: true, aufstehen: 0.5,

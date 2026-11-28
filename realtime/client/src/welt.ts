@@ -25,7 +25,7 @@ import { gruppe, serverAdresse } from "./gruppe";
 import { KanalWs } from "./kanal";
 import { kanalFabrikSetzen } from "./netz";
 
-export interface Fremder { /** #170: das Pet, das ihm folgt (shared/pets.ts) */ p?: string; /** arbeitet gerade (#67, shared/arbeit.ts) */ w?: Arbeit; i: number; n: string; h: string; /** gewähltes Aussehen (Heldeneditor) */ a?: Held; s: number; x: number; y: number; /** Weltfelder (offene Welt) – gilt vor x/y, auch über Regionsgrenzen */ wx?: number; wy?: number; b: number; l: number; lp?: number; max?: number }
+export interface Fremder { /** Gast (ohne Konto): nicht in der Kampfwelt */ g?: number; /** #170: das Pet, das ihm folgt (shared/pets.ts) */ p?: string; /** arbeitet gerade (#67, shared/arbeit.ts) */ w?: Arbeit; i: number; n: string; h: string; /** gewähltes Aussehen (Heldeneditor) */ a?: Held; s: number; x: number; y: number; /** Weltfelder (offene Welt) – gilt vor x/y, auch über Regionsgrenzen */ wx?: number; wy?: number; b: number; l: number; lp?: number; max?: number }
 export interface Ich { id: number; name: string; held: string; stufe: number; ort: string; festerHeld?: boolean; gast?: boolean; /** zuletzt gemerkte Stelle in der Welt (Weltfelder; null = Start der Region) */ pos?: { region: string; x: number | null; y: number | null } }
 type Kanal = "oeffentlich" | "gruppe" | "system" | "fluestern";
 export interface Hand { spieler?(l: Fremder[]): void; fort?(id: number): void; ich?(i: Ich): void; blase?(id: number, text: string, von?: string): void }
@@ -93,7 +93,7 @@ async function verbinden() { if (verbindet || ws) return; verbindet = true; /* n
       const b = (m.b && typeof m.b === "object" ? m.b : {}) as Record<string, unknown>; questB = {}; for (const q of QUESTS_B) questB[q.id] = gueltigB(q, b[q.id]);
       questPunkte = Math.max(0, Math.floor(Number(m.punkte)) || 0); questBekannt = true; if (alt) questFortschritt(alt); window.dispatchEvent(new CustomEvent("ez-quest"));
       for (const q of QUESTS_B) if (questB[q.id] === "abholbereit") window.dispatchEvent(new CustomEvent("ez-quest-abholen", { detail: q.id })); } /* #77: Lohn wartet (auch nach dem Einloggen) – das Abschlussfenster zeigen */
-    else if (m.t === "teleport") { const f = teleportWarten; teleportWarten = null; if (f) f(Boolean(m.ok), Number(m.rest) || 0, Boolean(m.gast)); }
+    else if (m.t === "teleport") { const f = teleportWarten; teleportWarten = null; if (m.text && !m.ok) { chatSystem(String(m.text)); return; } /* #190: Ankerholm – kein Teleport, ein Satz statt Restzeit */ if (f) f(Boolean(m.ok), Number(m.rest) || 0, Boolean(m.gast)); }
     else if (m.t === "qtext") { chatSystem(String(m.text || "")); window.dispatchEvent(new CustomEvent("ez-qtext", { detail: String(m.text || "") })); }
     else if (m.t === "dialog") { window.dispatchEvent(new CustomEvent("ez-dialog", { detail: m })); if (m.belohnung) belohnungBuchen(m.belohnung as Record<string, number>); if (m.splitter) chatSystem(`Belohnung: ${m.splitter} Splitter.`); if (m.abholen) window.dispatchEvent(new CustomEvent("ez-quest-abholen", { detail: String(m.abholen) })); }
     else if (m.t === "bosswahl") { if (m.ok && (m.wahl === "oeffentlich" || m.wahl === "instanz")) bossWahlen.set(String(m.id), m.wahl); if (m.text) chatSystem(String(m.text)); const f = bossWahlWarten; bossWahlWarten = null; if (f) f(Boolean(m.ok)); } /* #125 */
@@ -118,7 +118,8 @@ async function verbinden() { if (verbindet || ws) return; verbindet = true; /* n
     else if (m.t === "wurm") window.dispatchEvent(new CustomEvent("ez-wurm", { detail: m }));
     else if (m.t === "wurmacker") window.dispatchEvent(new CustomEvent("ez-wurmacker", { detail: m.weg || [] }));
     else if (m.t === "faehre") window.dispatchEvent(new CustomEvent("ez-faehre", { detail: m }));
-    else if (m.t === "schiff") window.dispatchEvent(new CustomEvent("ez-schiff", { detail: m })); /* Schiffslinien (Ausgabe 2): Ziele oder Überfahrt (welt3d/schiffe3d.ts) */ /* Fähre (#49): Antwort des Servers (welt/anschluss.ts) */
+    else if (m.t === "schiff") window.dispatchEvent(new CustomEvent("ez-schiff", { detail: m }));
+    else if (m.t === "todeshaufen") window.dispatchEvent(new CustomEvent("ez-todeshaufen", { detail: m })); /* A3 Tod: eigene Todeshaufen { liste: [{ id, x, y, region, offenAb, bis, n }], neu? } – Karte (Oberfläche) */ /* Schiffslinien (Ausgabe 2): Ziele oder Überfahrt (welt3d/schiffe3d.ts) */ /* Fähre (#49): Antwort des Servers (welt/anschluss.ts) */
     else if (m.t === "wegstein") window.dispatchEvent(new CustomEvent("ez-wegstein", { detail: m })); /* Wegstein: Antwort des Servers (welt/anschluss.ts) */
     else if (m.t === "handwerk") window.dispatchEvent(new CustomEvent("ez-handwerk", { detail: m })); /* Handwerk an den Werkstätten (welt3d/handwerk3d.ts) */
     else if (m.t === "gekauft") { const G = GEGENSTAENDE[String(m.g)]; chatSystem(`Gekauft: ${G ? G.name : m.g} für ${m.preis} Splitter.`); window.dispatchEvent(new CustomEvent("ez-gekauft", { detail: m })); }
@@ -159,7 +160,8 @@ export const questStandB = (id: string): string => questB[id] || "";
 function questFortschritt(alt: Record<string, string>): void {
   /* Quests des Baukastens: erledigte Schritte und neue Quest im Chat (Questobjekte melden sich selbst mit ihrem Text) */
   for (const q of QUESTS_B) { const a = alt[q.id] || "", n = questStandB(q.id);
-    for (const x of neuErledigt(q, a, n)) if (x.ereignis.art !== "objekt") chatSystem(`Quest „${q.titel}“: ${x.text} – erledigt.`);
+    for (const x of neuErledigt(q, a, n)) if (x.ereignis.art !== "objekt") chatSystem(q.einsteiger ? `${x.text} – erledigt.` : `Quest „${q.titel}“: ${x.text} – erledigt.`);
+    if (q.einsteiger) continue; /* #190: zählt nicht als Quest – keine Meldung „Neue Quest“, kein Banner */
     if (laeuftB(q, n) && lageB(q, a).phase === "neu") chatSystem(`Neue Quest: „${q.titel}“ (Quest-Tab).`);
     if ((n === "fertig" || n === "abholbereit") && a !== "fertig" && a !== "abholbereit") stufenBanner(`Quest abgeschlossen: ${q.titel}`, "📜"); } }
 /** Quest verfolgen (im Quest-Tab abgehakt): Pfeil am Helden zum nächsten Ziel */
@@ -212,7 +214,7 @@ function belohnungBuchen(b: Record<string, number>) { const x = skillsLesen(); f
   xpDrops(skillsLesen()); skillsSchreiben(x); xpDrops(x); window.dispatchEvent(new CustomEvent("ez-skills"));
   chatSystem(`Belohnung: ${Object.entries(b).filter(([, n]) => n > 0).map(([k, n]) => `+${n} ${SKILL_NAME[k as keyof typeof SKILL_NAME] || k}`).join(", ")}.`); }
 /* ---------- Gegenstände am Boden (der Server schickt, was man sieht) ---------- */
-export interface BodenDing { i: number; g: string; n: number; x: number; y: number }
+export interface BodenDing { i: number; g: string; n: number; x: number; y: number; /** A3: gehört zu diesem Todeshaufen */ h?: number }
 let bodenJetzt: BodenDing[] = [];
 /** Was man in dieser Region am Boden sieht (Weltfelder) */
 export const bodenListe = (): BodenDing[] => bodenJetzt;

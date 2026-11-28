@@ -28,6 +28,7 @@ jobs:
         with:
           # nur was die Tests brauchen – fabrik/ (1,5 GB Modellquellen) wird nicht geholt
           sparse-checkout: |
+            .github
             realtime
             echtzeit
             img
@@ -38,6 +39,8 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: realtime/package-lock.json
+      - name: Modelle Meshopt-komprimiert (alle .glb unter img/)
+        run: node .github/scripts/glb-pruefen.mjs
       - name: Abhängigkeiten
         working-directory: realtime
         run: npm ci --include=dev

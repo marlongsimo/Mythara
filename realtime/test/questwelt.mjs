@@ -32,7 +32,7 @@ export function starkerHeld({ berufe = {}, fertig = [], rucksack = [], staende =
   return { ...roh(), quests: Q, skill_geschick: STARK, skill_staerke: STARK, skill_lp: STARK, skill_defense: STARK, skill_fernkampf: STARK, skill_magie: STARK,
     inventar: { angelegt: { ...angelegt }, rucksack: [{ g: "splitter", n: 5000 }, ...rucksack], v: 2, berufe: B } }; }
 
-export async function starte({ sb: SB, srv: SRV, helden, env = {} }) {
+export async function starte({ sb: SB, srv: SRV, helden, env = {}, datei = "server/dist/server.js" /* eigener Server-Bau (tod-welt: Testdaten für Boss und Instanz) */ }) {
   let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; return ok; };
   const namen = Object.keys(helden), ID = {}, TOKEN = {}, NUTZER = {}, NAME = {}, HELD = {};
   namen.forEach((n, i) => { const id = `00000000-0000-0000-0000-${String(SRV).padStart(6, "0")}${String(i + 1).padStart(6, "0")}`, t = `tok_${n.slice(0, 4).padEnd(4, "x")}_` + "x".repeat(30);
@@ -51,9 +51,10 @@ export async function starte({ sb: SB, srv: SRV, helden, env = {} }) {
     if (req.url === "/rest/v1/rpc/rpg_held_quest_abschluss_v2") { const a = JSON.parse(b); const H = HELD[a.p_user]; if ((H.quests[a.p_quest] || {}).s === "fertig") return send(200, false); H.quests[a.p_quest] = { s: "fertig" }; H.questpunkte = (H.questpunkte || 0) + (a.p_punkte || 0); ABSCHLUSS.push(a); return send(200, true); }
     if (req.url.startsWith("/rest/v1/rpc/")) return send(200, true);
     send(404, {}); }); }).listen(SB);
-  const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: String(SRV), SUPABASE_URL: `http://localhost:${SB}`, SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765",
+  const srv = spawn(process.execPath, [datei], { env: { ...process.env, PORT: String(SRV), SUPABASE_URL: `http://localhost:${SB}`, SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765",
     BUCHUNG_RUHE_MS: "500", HAENGEN_MS: "2000", KAMPF_RUHE_MS: "2000", FISCH_KERN: "0", FISCH_FALL: "0", FISCH_WANDER_MS: "0", HANDWERK_GLUT: "0",
-    KRAUT_KERN: "0", KRAUT_FALL: "0", KRAUT_TAKT_MS: "200", HOLZ_KERN: "0", HOLZ_FALL: "0", BERG_KERN: "0", BERG_FALL: "0", LICHT_KERN: "0", LICHT_FALL: "0", ...env }, stdio: ["ignore", "pipe", "pipe"] });
+    KRAUT_KERN: "0", KRAUT_FALL: "0", KRAUT_TAKT_MS: "200", HOLZ_KERN: "0", HOLZ_FALL: "0", BERG_KERN: "0", BERG_FALL: "0", LICHT_KERN: "0", LICHT_FALL: "0",
+    TOD: "0" /* A3: der Tod kostet Sachen – fällt ein Testheld unterwegs (d-welt: Kai am Turmdach), fehlte danach z. B. die Angelrute; tod-welt schaltet ihn mit TOD=1 ein */, ...env }, stdio: ["ignore", "pipe", "pipe"] });
   let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
   await new Promise((r) => setTimeout(r, 1500));
   const geraet = (t) => "test-" + String(t).slice(4, 12).replace(/[^A-Za-z0-9]/g, "x");

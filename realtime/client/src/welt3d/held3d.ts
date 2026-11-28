@@ -232,6 +232,9 @@ const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string;
   alte_unke: { datei: "alte_unke3d", angriff: "zunge", ersatz: "gegner.bandit.v003" },
   kornsack: { datei: "kornsack3d", angriff: "treffer", ersatz: "gegner.bandit.v003" },
   alwine: { datei: "alwine3d", angriff: "zauber", ersatz: "gegner.bandit.v003" },
+  /* #190 Ankerholm (Figuren fcd9aac98): Plünderer mit Axt, der Schwarze Ole mit Zweihänder (Rundumschlag: Bewegung „rundumschlag“) */
+  pluenderer: { datei: "bandit3d_pluenderer", angriff: "angriff_axt", ersatz: "gegner.bandit.v003" },
+  schwarzer_ole: { datei: "bandit3d_schwarzer_ole", angriff: "hieb2h", ersatz: "gegner.bandit.v003" },
   waldgolem: { datei: "waldgolem3d", angriff: "faustschlag", ersatz: "gegner.bandit.v003" },
   /* Phase 4 (#24): Banditen-Varianten und Hauptmann Rotmantel – eigene Modelle der Figuren-Fabrik, mit echtzeit=1 exportiert (Tempo stimmt) */
   bandit_spaeher: { datei: "bandit3d_spaeher", angriff: "dolchwurf", ersatz: "gegner.bandit.v003" },
@@ -240,6 +243,9 @@ const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string;
   rotmantel: { datei: "banditenboss3d", angriff: "hieb2h", ersatz: "gegner.bandit.v003" },
   kuh: { datei: "kuh3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 },
   zielscheibe: { datei: "zielscheibe3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 },
+  /* #190 Übungspuppen (Ankerholm): die statischen Puppen-Modelle von Figuren (img/objekte3d/ankerholm/uebungspuppe_<farbe>.glb, ohne Bewegungen – sie stehen still; mass 1.8 = Maßstab 1 wie das Weltobjekt).
+     datei hängt an MODELLE ("../img/figuren-echt3d/"), ein relativer Pfad führt zu objekte3d; am Handy erst .mobil.glb, sonst diese Datei */
+  puppe_nah: { datei: "../objekte3d/ankerholm/uebungspuppe_rot", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 1.8 }, puppe_fern: { datei: "../objekte3d/ankerholm/uebungspuppe_gruen", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 1.8 }, puppe_magie: { datei: "../objekte3d/ankerholm/uebungspuppe_blau", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 1.8 },
   /* Phase 6 (#26): der Rabenorden (Figuren #20). Federmutter: Angriffsbewegung je Stil (MonsterDef.stile: Stab, Bogen, Speer) */
   moorrabe: { datei: "moorrabe3d", angriff: "sturz", ersatz: "gegner.bandit.v003" },
   rabenpriester_novize: { datei: "rabenpriester_novize3d", angriff: "zauber_stab", ersatz: "gegner.bandit.v003" },

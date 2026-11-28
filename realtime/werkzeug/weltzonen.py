@@ -40,10 +40,10 @@ BESONDERS = {
                                  ("riesenkrabbe", 11450, 9645), ("strandkrabbe", 11448, 9643)]},
     # Phase 10 (#92): Smaragdküste (Festland-Kacheln) – Krabben am Strand und Wrack, Seevögel an den Klippen, Strandräuber am Wrack, Lurche in den Mangroven.
     "fl_186_211": {"leine": 12, "wandern": 3,
-                   "lager": [("strandkrabbe", 6230, 7150), ("strandkrabbe", 6228, 7148), ("strandkrabbe", 6230, 7148),
+                   "lager": [("strandkrabbe", 6236, 7148), ("strandkrabbe", 6234, 7146), ("strandkrabbe", 6236, 7146),
                              ("seevogel", 6160, 7060), ("seevogel", 6158, 7058), ("seevogel", 6140, 7110)]},
     "fl_186_225": {"leine": 12, "wandern": 3,
-                   "lager": [("riesenkrabbe", 6290, 7262), ("strandraeuber_saebel", 6288, 7260), ("strandraeuber_armbrust", 6290, 7260), ("strandraeuber_saebel", 6292, 7260)]},
+                   "lager": [("riesenkrabbe", 6290, 7263), ("strandraeuber_saebel", 6288, 7261), ("strandraeuber_armbrust", 6290, 7261), ("strandraeuber_saebel", 6292, 7261)]},
     "fl_201_225": {"leine": 12, "wandern": 3, "lager": [("mangrovenlurch", 6500, 7580), ("mangrovenlurch", 6498, 7578), ("mangrovenlurch", 6500, 7578)]},
     # Phase 9 (#86): die Glutsande (Festland-Kacheln der Welt #79) – Sandkriecher in den Dünen, Glutskorpione an der Salzpfanne, Karawanenräuber am Kanal (F1).
     # #155: am Kanal standen zu viele Gegner (Sandkriecher, Skorpione, dazu die Gegnerplätze); die Skorpione stehen jetzt an der Salzpfanne, die Räuber für F1 unten in LAGER_ORT
@@ -56,18 +56,18 @@ BESONDERS = {
     # Wiedergänger bei den Hügelgräbern (friedlich beim Glockenschlag), Deserteure am Grenzposten (E3).
     # Festland-Kacheln: seit #122 Teil der Kampfwelt
     "fl_201_183": {"leine": 12, "wandern": 3,
-                   "lager": [("heidewolf", 6560, 5900), ("heidewolf", 6558, 5898), ("heidewolf", 6560, 5898),
+                   "lager": [("heidewolf", 6571, 5889), ("heidewolf", 6569, 5887), ("heidewolf", 6571, 5887),
                              ("deserteur_schwert", 6640, 6110), ("deserteur_schwert", 6638, 6108), ("deserteur_armbrust", 6640, 6108), ("deserteur_armbrust", 6630, 6122)]},
     "fl_201_169": {"leine": 12, "wandern": 3,
-                   "lager": [("rudelfuehrer", 6520, 5830), ("heidewolf", 6518, 5828), ("heidewolf", 6520, 5828),
-                             ("wiedergaenger", 6480, 5795), ("wiedergaenger", 6478, 5793), ("wiedergaenger", 6440, 5760)]},
+                   "lager": [("rudelfuehrer", 6508, 5837), ("heidewolf", 6506, 5835), ("heidewolf", 6508, 5835),
+                             ("wiedergaenger", 6479, 5795), ("wiedergaenger", 6477, 5793), ("wiedergaenger", 6440, 5760)]},
     # Phase 8 (#58): Grabkammern und das Grab des Grauen Hauptmanns (Untergrund, Welt #50) – Grabwächter und Wiedergänger; der Hauptmann in der Gruft (Instanz)
     "grabkammer_1": {"leine": 10, "wandern": 1, "lager": [("grabwaechter", 11088, 9614), ("wiedergaenger", 11086, 9612), ("wiedergaenger", 11088, 9612)]},
     "grabkammer_2": {"leine": 10, "wandern": 1, "lager": [("grabwaechter", 11120, 9614), ("wiedergaenger", 11118, 9612), ("wiedergaenger", 11120, 9612)]},
     "hauptmann_grab": {"leine": 10, "wandern": 1, "lager": [("grabwaechter", 11158, 9618), ("grabwaechter", 11162, 9618), ("wiedergaenger", 11160, 9618), ("wiedergaenger", 11180, 9640), ("wiedergaenger", 11182, 9638)]},
     # Phase 7 (#40): Ostufer – Schlickkrebse am Westufer, Splitterreiher auf den Wiesen (Stufe 45–60, nur über die Fähre)
     "ostufer": {"leine": 12, "wandern": 3,
-                "lager": [("schlickkrebs", 6800, 6520), ("schlickkrebs", 6798, 6518), ("schlickkrebs", 6800, 6560), ("schlickkrebs", 6802, 6558),
+                "lager": [("schlickkrebs", 6800, 6526), ("schlickkrebs", 6798, 6524), ("schlickkrebs", 6799, 6557), ("schlickkrebs", 6801, 6555),
                           ("splitterreiher", 6830, 6480), ("splitterreiher", 6828, 6478), ("splitterreiher", 6860, 6540), ("splitterreiher", 6870, 6600), ("splitterreiher", 6868, 6598)]},
     # Phase 7 (#40, D2): der Turm mit dem grünen Licht – Turmwächter auf den Ebenen, das Grünlicht mit einem Wächter auf dem Dach
     "turm_ebene1": {"leine": 10, "wandern": 1, "lager": [("turmwaechter", 10896, 9612), ("turmwaechter", 10894, 9610)]},
@@ -77,11 +77,11 @@ BESONDERS = {
     "turm_dach": {"leine": 10, "wandern": 1, "mehrkampf": [[10976, 9600, 11007, 9631]], "lager": [("gruenlicht", 10990, 9612), ("turmwaechter", 10988, 9614)]},
     # Phase 6 (#17, #26): Aschenwerth – drei Novizen am Steinkreis (friedlich mit Rabenkapuze), Akoluthen und die Federmutter im Heiligtum, Moorraben am Moor
     # dazu Phase 4 (#15): Banditenlager am Moorrand im Norden (Späher, Schläger, Armbrustschütze) – Mehrkampf, damit ein fliehender Späher Hilfe bekommt
-    "aschenwerth": {"leine": 12, "wandern": 2, "mehrkampf": [[6200, 6600, 6224, 6620]],
-                    "lager": [("bandit_spaeher", 6206, 6608), ("bandit_spaeher", 6218, 6608), ("bandit_schlaeger", 6212, 6609), ("bandit_armbrust", 6210, 6614), ("bandit_spaeher", 6216, 6614),
-                              ("rabenpriester_novize", 6240, 6728), ("rabenpriester_novize", 6244, 6728), ("rabenpriester_novize", 6242, 6730),
-                              ("rabenpriester_akoluth", 6212, 6714), ("rabenpriester_akoluth_speer", 6214, 6716),
-                              ("moorrabe", 6198, 6688), ("moorrabe", 6200, 6688), ("moorrabe", 6202, 6688)]},
+    "aschenwerth": {"leine": 12, "wandern": 2, "mehrkampf": [[6209, 6596, 6233, 6616]],
+                    "lager": [("bandit_spaeher", 6215, 6604), ("bandit_spaeher", 6227, 6604), ("bandit_schlaeger", 6221, 6605), ("bandit_armbrust", 6219, 6610), ("bandit_spaeher", 6225, 6610),
+                              ("rabenpriester_novize", 6243, 6730), ("rabenpriester_novize", 6247, 6730), ("rabenpriester_novize", 6245, 6732),
+                              ("rabenpriester_akoluth", 6204, 6731), ("rabenpriester_akoluth_speer", 6206, 6733),
+                              ("moorrabe", 6185, 6695), ("moorrabe", 6187, 6695), ("moorrabe", 6189, 6695)]},
     # Phase 6 (#17, #26): Rabengrund – Federgänge mit Moorrabenschwärmen und Akoluthen bis zum Kerker; der Oberste wartet im Thronsaal (Instanz, shared/bosse.ts)
     "rabengrund": {"leine": 10, "wandern": 2, "mehrkampf": [],
                    "lager": [("moorrabe", 10592, 9643), ("moorrabe", 10590, 9641), ("moorrabe", 10592, 9641),
@@ -93,18 +93,21 @@ BESONDERS = {
     "unterschlupf": {"karte": "unterschlupf", "stufe": 4, "aggro": 4, "leine": 10, "wandern": 2, "mehrkampf": US["mehrkampf"],
                      "lager": [(art, l[1], l[2]) for art, l in zip(["bandit_schlaeger", "bandit_armbrust", "bandit_schlaeger", "bandit_spaeher", "bandit_schlaeger", "bandit_armbrust", "bandit_schlaeger", "bandit_spaeher"], US["lager"])]},
     # Phase 4 (#15): Späher-Lager in der Westmark (Zelte der Welt-Pipeline, #21) – Mehrkampf, damit ein fliehender Späher beim Kumpan wirklich Hilfe bekommt
-    "westmark": {"aggro": 4, "leine": 10, "wandern": 2, "mehrkampf": [[6272, 6544, 6298, 6564]],
-                 "lager": [("bandit_spaeher", 6280, 6552), ("bandit_spaeher", 6285, 6550), ("bandit_spaeher", 6290, 6554), ("bandit_spaeher", 6282, 6558), ("bandit_spaeher", 6288, 6558), ("bandit_spaeher", 6278, 6555)]},
+    "westmark": {"aggro": 4, "leine": 10, "wandern": 2, "mehrkampf": [[6273, 6566, 6299, 6586]],
+                 "lager": [("bandit_spaeher", 6281, 6574), ("bandit_spaeher", 6286, 6572), ("bandit_spaeher", 6291, 6576), ("bandit_spaeher", 6283, 6580), ("bandit_spaeher", 6289, 6580), ("bandit_spaeher", 6279, 6577)]},
     # Phase 4 (#16): Hauptmann Rotmantel als öffentlicher Mini-Boss (3 min Wiederkehr, config.ts) – wer B4 noch hat, ist in seiner eigenen Kopie der Kammer (shared/bosse.ts)
     "rotmantel_kammer": {"aggro": 3, "leine": 8, "wandern": 0, "mehrkampf": [[10432, 9600, 10463, 9631]], "lager": [("rotmantel", 10448, 9614)]},
     # Die Banditen-Lichtung im Kreuzwald: vier Dolch-Banditen, Einzelkampf (seit 22.11.2026, vorher Mehrkampf). Karte/Stufe wie bisher (Buchungen laufen als „kreuzwald“).
     "waldweg": {"karte": "kreuzwald", "stufe": 3, "aggro": 4,
-                "lager": [("bandit_dolch", 6544, 6578), ("bandit_dolch", 6556, 6575), ("bandit_dolch", 6548, 6589), ("bandit_dolch", 6561, 6586)]},
+                "lager": [("bandit_dolch", 6544, 6579), ("bandit_dolch", 6556, 6575), ("bandit_dolch", 6548, 6589), ("bandit_dolch", 6561, 6586)]},
     # Die verfallene Feste im Nordwald (24.11.2026): fünf Waldgolems im Innenhof, Aggro 4 Felder (nur gegen Helden unter Level 15, config.ts), Leine 10, Streifen 2
     "nordwald": {"aggro": 4, "leine": 10, "wandern": 2,
-                 "lager": [("waldgolem", 6314, 6360), ("waldgolem", 6328, 6355), ("waldgolem", 6342, 6366), ("waldgolem", 6322, 6370), ("waldgolem", 6336, 6378)]},
+                 "lager": [("waldgolem", 6286, 6371), ("waldgolem", 6300, 6366), ("waldgolem", 6359, 6376), ("waldgolem", 6294, 6381), ("waldgolem", 6353, 6388)]},
     # Zielscheiben am Südturm der Waldmark (Phase 2 „Waldland“, Quest A1, 26.11.2026): unverwundbare Strohscheiben, greifen nie an (config.ts zielscheibe)
     "waldmark": {"aggro": 0, "leine": 1, "wandern": 0, "lager": [("zielscheibe", 6436, 6460), ("zielscheibe", 6433, 6460)]},
+    # #190 Ankerholm (Einsteiger-Insel, Welt 0b38c32d): Plünderer und der Schwarze Ole in der Bucht, die drei Übungspuppen am Leuchtfeuer.
+    # Aggro 0: Einsteiger greifen selbst an, niemand wird überrascht. Stellen aus welt/ankerholm_orte.json (Welt 89393610: Ole auf Land, Puppen-Objekte entfernt – die Gegner stehen an ihrer Stelle).
+    "ankerholm": {"aggro": 0, "leine": 6, "wandern": 1, "lager": [("pluenderer", 12206, 9648), ("pluenderer", 12219, 9648), ("pluenderer", 12212, 9651), ("schwarzer_ole", 12214, 9644), ("puppe_nah", 12238, 9636), ("puppe_fern", 12244, 9636), ("puppe_magie", 12250, 9636)]},
     # Der Moosrain im Osthof (Quest „Der stille Rain“, 23.11.2026): zehn passive Mooshocker (#81: drei mehr) in lockeren Gruppen nordöstlich der Windmühle, Leine 8, Streifen 2
     "osthof": {"aggro": 0, "leine": 8, "wandern": 2,
                "lager": [("mooshocker", 6576, 6418), ("mooshocker", 6578, 6410), ("mooshocker", 6583, 6414), ("mooshocker", 6585, 6406), ("mooshocker", 6589, 6417), ("mooshocker", 6580, 6403), ("mooshocker", 6566, 6408), ("mooshocker", 6572, 6414), ("mooshocker", 6574, 6405), ("mooshocker", 6591, 6409)]  # +3 (#81)
@@ -121,7 +124,7 @@ SUEDEN = {
     "fl_186_211": [("wildbienen_schwarm", 6414, 6916), ("wildbienen_schwarm", 6412, 6914),
                    ("fuchs", 6366, 6998), ("fuchs", 6364, 6996), ("wildschwein", 6366, 6996), ("wildschwein", 6368, 6996),
                    ("graupelz", 6342, 6968), ("heidewolf", 6340, 6966), ("heidewolf", 6342, 6966)],
-    "fl_201_225": [("steinschlucker", 6500, 7237), ("steinschlucker", 6498, 7235), ("steinschlucker", 6500, 7235)],
+    "fl_201_225": [("steinschlucker", 6506, 7234), ("steinschlucker", 6504, 7232), ("steinschlucker", 6506, 7232)],
 }
 for rid, l in SUEDEN.items(): BESONDERS.setdefault(rid, {"leine": 12, "wandern": 3, "lager": []})["lager"] += l
 # Lager nach Weltkoordinaten (#155): sie kommen in das erste Gebiet der Oberwelt, das die Stelle enthält – unabhängig vom Zuschnitt der Kacheln
@@ -139,6 +142,11 @@ for (art_, lx, ly) in LAGER_ORT:
         ux_, uy_ = R_["ursprung"]; bw_, bh_ = R_["chunks"]
         if ux_ * C <= lx < (ux_ + bw_) * C and uy_ * C <= ly < (uy_ + bh_) * C:
             BESONDERS.setdefault(rid_, {"leine": 12, "wandern": 3, "lager": []}).setdefault("lager", []).append((art_, lx, ly)); break
+# KANON „Wege sind sicher“ (Nutzer 28.11.): Lager, die bewusst am Weg stehen (Quest-Szenen), bekommen eine kleinere Reichweite, damit sie den Weg nicht erreichen
+# (Wandern + Aggro + 2 ≤ Abstand zum Weg; Prüfung werkzeug/welt/wegsicher.py, test/welt-wegsicher.test.mjs). Mit Quests abgestimmt (28.11.). Die übrigen Lager am Weg
+# sind dafür verschoben (Westmark, Nordwald, Aschenwerth, Fahle Weiten, Ostufer, Glutsande, Küste; Mehrkampf-Bereiche mitverschoben).
+LAGER_REICH = {**{k: {"aggro": 2.5, "wandern": 0} for k in [("deserteur_schwert", 6640, 6110), ("deserteur_schwert", 6638, 6108), ("deserteur_armbrust", 6640, 6108), ("deserteur_armbrust", 6638, 6110)]},   # E3 „Fahnenflucht“: Grenzposten
+               **{k: {"wandern": 0} for k in [("kraehenschwarm", 6480, 6819), ("kraehenschwarm", 6482, 6819), ("kraehenschwarm", 6481, 6821)]}}   # S1 „Saat und Krähen“: über dem Acker (Aggro 4 der Gegnerart)
 # #130 Gegnerdichte (Welt, welt/gegnerplaetze.json): spätestens alle ~25 Felder ein Gegnerplatz. Plätze mit quelle „fehlt“ (Modell nötig: Ockerlande, Hochlande,
 # Frostkrone, Drachenarm) vorerst ausgelassen, die des Südens stehen schon oben. Namen der Welt → Gegner (abwechselnd bei Gruppen); unbekannte Gegner fallen weg.
 GP_DATEI = os.path.join(WURZEL, "realtime", "welt", "gegnerplaetze.json")
@@ -176,7 +184,7 @@ if os.path.exists(STREIF_DATEI):
         if not all(a in BEKANNT for a in arten): STREIF_AUS += 1; print(f"  Hinweis: Streifgebiet {s.get('id')}: Gegner {s['gegner']} unbekannt – übersprungen"); continue
         STREIF.setdefault(s.get("region"), []).append({**s, "arten": arten})
 aus = ["/* Erzeugt von werkzeug/weltzonen.py – nicht von Hand ändern. Kampfgebiete der offenen Welt (jede Region außer den sicheren): Gehraster, Start, Lager der Gegner, Mehrkampf-Bereiche. */",
-       "export interface WeltKampfGebiet { region: string; karte: string; name: string; x0: number; y0: number; b: number; h: number; stufe: number; /** Gehraster je Zeile in Lauflängen („12.3T.“ = 12 frei, 3 gesperrt, 1 frei; #122) */ lauf: string[]; /** dieselben Zeilen ausgeschrieben (erst beim ersten Gebrauch) */ zeilen: string[]; start: number[][]; lager: { art: string; x: number; y: number; gruppe: number; gp?: number; /** #143: Streifgebiet (Rechteck wie x/y) – das Tier wandert für sich darin */ streif?: number[] }[]; mehrkampf: number[][]; aggro: number; leine: number; wandern: number }",
+       "export interface WeltKampfGebiet { region: string; karte: string; name: string; x0: number; y0: number; b: number; h: number; stufe: number; /** Gehraster je Zeile in Lauflängen („12.3T.“ = 12 frei, 3 gesperrt, 1 frei; #122) */ lauf: string[]; /** dieselben Zeilen ausgeschrieben (erst beim ersten Gebrauch) */ zeilen: string[]; start: number[][]; lager: { art: string; x: number; y: number; gruppe: number; gp?: number; /** #143: Streifgebiet (Rechteck wie x/y) – das Tier wandert für sich darin */ streif?: number[]; /** je Lager (LAGER_REICH): eigene Aggro-Reichweite und Wandern */ aggro?: number; wandern?: number }[]; mehrkampf: number[][]; aggro: number; leine: number; wandern: number }",
        "const ROH: Omit<WeltKampfGebiet, \"zeilen\">[] = ["]
 # #122 (Entscheidung des Nutzers, 27.11.): die ganze Welt ist Kampfwelt, auch das Festland. Die Raster stehen in Lauflängen in der Datei (sonst rund 8 MB)
 FESTLAND: set = set()
@@ -217,7 +225,7 @@ for rid, eintrag in welt["regionen"].items():
         print(f"  {rid}: Streifgebiet {s.get('id')}: {n} × {'/'.join(s['arten'])} auf {X1 - X0 + 1} × {Y1 - Y0 + 1} Feldern (#143)")
     for (a, wx, wy) in alle:
         if (a, wx, wy) not in frei: print(f"  Hinweis: {rid}: Lager {a} bei {wx},{wy} liegt nicht auf freiem Feld – übersprungen")
-    lager = [{"art": l[0], "x": (l[1] - x0) / 2, "y": (l[2] - y0) / 2, "gruppe": n + 1, **({"gp": 1} if len(l) > 3 and l[3] else {}), **({"streif": l[4]} if len(l) > 4 else {})} for n, l in enumerate(frei)]  # gp: aus den Gegnerplätzen (#130)
+    lager = [{"art": l[0], "x": (l[1] - x0) / 2, "y": (l[2] - y0) / 2, "gruppe": n + 1, **({"gp": 1} if len(l) > 3 and l[3] else {}), **({"streif": l[4]} if len(l) > 4 else {}), **LAGER_REICH.get((l[0], l[1], l[2]), {})} for n, l in enumerate(frei)]  # gp: aus den Gegnerplätzen (#130)
     start = eintrag["start"][0]; karte = z.get("karte", "welt_" + rid)
     aus.append("  " + json.dumps({"region": rid, "karte": karte, "name": R.get("name", rid), "x0": x0, "y0": y0, "b": B, "h": H, "stufe": z.get("stufe", R.get("stufe", 1)),
         "lauf": [lauf("".join(r)) for r in raster], "start": [[(start[0] - x0) / 2 - 0.5, (start[1] - y0) / 2 - 0.5]], "lager": lager,

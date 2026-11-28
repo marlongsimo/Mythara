@@ -39,5 +39,6 @@
  {"id":"karren_24","objekt":"k_karren","x":30,"y":54.07},
  {"id":"flaschenzug_22","objekt":"k_flaschenzug","x":39,"y":57},
  {"id":"truhe_18","objekt":"hoehle_truhe_01","x":33,"y":57.6},
- {"id":"heuballen_23","objekt":"dorf_heuballen_01","x":27.5,"y":57.5}
+ {"id":"heuballen_23","objekt":"dorf_heuballen_01","x":27.5,"y":57.5},
+ {"id":"warn_kammer_tuer_stein","objekt":"moor_menhir_02","x":86.5,"y":32.5,"s":0.6}
 ]

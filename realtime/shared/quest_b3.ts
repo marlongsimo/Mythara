@@ -14,7 +14,7 @@ import type { QuestDef, Bed } from "./questbau";
 export const B3 = "obstwiesen_fallobst";
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
 const SPUREN = [[6550.5, 6700.5], [6541.5, 6711.5], [6533.5, 6722.5]] as const;
-const LAGER: [number, number] = [6284.5, 6553.5], KISTEN: [number, number] = [6305.6, 6586.6];
+const LAGER: [number, number] = [6285.5, 6575.5] /* Welt 929a784a: 22 Felder vom Weg (KANON „Wege sind sicher“) */, KISTEN: [number, number] = [6305.6, 6586.6];
 const SP = ["spur_stiefel", "spur_karren", "spur_apfel"];
 const HILFE = ["Drei Spuren hier bei den Kisten, Richtung Westen. Schau sie dir an.",
   "Dann in die Westmark. Da laufen Kerle mit Schleudern rum, die gehören da nicht hin. Einer von denen weiß, wo meine Äpfel sind.",

@@ -10,6 +10,8 @@
  *   Selbst fallen gelassen: 1 min nur für einen selbst, dann 10 min für alle. Danach verschwindet es.
  */
 import { PETS, petGegenstand } from "../../shared/pets";
+import { ANKERHOLM } from "../../shared/ankerholm";
+import { todAufteilen, type TodArt, type TodPlatz } from "../../shared/tod";
 import { Wirkung, wirkungenPruefen, wirkungenAktiv, wirkungDazu } from "../../shared/wirkungen";
 import { LADBAR, LADUNG_MAX, LADUNG_MAX_KERN, KERN_MERKER, WAFFE_LADEN, WAFFE_LADUNG_MAX } from "../../shared/splitterbinden";
 import { GEGENSTAENDE, Platz, PLAETZE, RUCKSACK_PLAETZE, startAusruestung, Fach, fachG, fachN, fachD, Daten, datenPruefen, datenGleich, geladen, ablegbar, handelbar, anzeigeName } from "../../shared/gegenstaende";
@@ -71,12 +73,23 @@ export function invPruefen(roh: unknown, waffe: Startwaffe): Inv {
     inv.v = INV_STAND; }
   return inv;
 }
+/** #190: Schalter Ankerholm (shared/ankerholm.ts); ANKERHOLM=1 schaltet ihn zum Testen ein, ANKERHOLM=0 aus (ältere Tests mit neuen Figuren ohne Insel) */
+export const ankerholmAn = (): boolean => process.env.ANKERHOLM === "0" ? false : ANKERHOLM.an || process.env.ANKERHOLM === "1";
+/** #190: wirklich neu – noch kein Inventar, keine Quests, keine Kampf-XP (ein alter Held ohne gespeichertes Inventar bleibt, wo er ist) */
+function ganzNeu(r: Record<string, unknown>): boolean { const q = r.quests; if (q && typeof q === "object" && Object.keys(q as object).length) return false;
+  return ["skill_geschick", "skill_staerke", "skill_fernkampf", "skill_magie", "skill_lp", "skill_defense"].every((k) => !Number(r[k])); }
+/** #190 (Quest „nehmen“): wie viele davon im Rucksack und angelegt */
+export function anzahlMitAngelegt(nutzer: string, g: string): number { const e = je.get(nutzer); return e ? anzahlVon(nutzer, g) + Object.values(e.inv.angelegt).filter((x) => x === g).length : 0; }
+/** #190: einen Gegenstand abgeben – aus dem Rucksack, sonst vom Körper (angelegt). Zurück: ob es ihn gab */
+export function abgebenAuchAngelegt(sb: Sb, nutzer: string, g: string): boolean { if (abgeben(sb, nutzer, g)) return true; const e = je.get(nutzer); if (!e) return false;
+  const p = (Object.keys(e.inv.angelegt) as Platz[]).find((k) => e.inv.angelegt[k] === g); if (!p) return false; delete e.inv.angelegt[p]; if (e.inv.angelegtD) delete e.inv.angelegtD[p]; geaendert(sb, nutzer, e); return true; }
 /** Das Inventar eines Kontos laden (einmal; danach aus dem Arbeitsspeicher). null: das Konto hat noch keinen eigenen Helden */
 export function inventarLaden(sb: Sb, nutzer: string): Promise<Eintrag | null> {
   const da = je.get(nutzer); if (da) return Promise.resolve(da); const l = laedt.get(nutzer); if (l) return l;
-  const p = (sb(`/rest/v1/rpg_held?user_id=eq.${nutzer}&select=*`) as Promise<{ waffe: string; inventar?: unknown }[]>).then((z) => {
+  const p = (sb(`/rest/v1/rpg_held?user_id=eq.${nutzer}&select=*`) as Promise<({ waffe: string; inventar?: unknown } & Record<string, unknown>)[]>).then((z) => {
     const r = z && z[0]; if (!r || !["schwert", "bogen", "stab"].includes(String(r.waffe))) return null; const waffe = r.waffe as Startwaffe;
-    const e: Eintrag = { inv: invPruefen(r.inventar, waffe), waffe, hoerer: new Set() }; je.set(nutzer, e); if (petNachreichen(e)) merken(sb, nutzer, e); /* #170: früher gefundene Pets als Gegenstand */ if (!r.inventar || (Number((r.inventar as { v?: unknown }).v) || 1) < INV_STAND) merken(sb, nutzer, e); return e; })
+    const e: Eintrag = { inv: invPruefen(r.inventar, waffe), waffe, hoerer: new Set() };
+    if (!r.inventar && ankerholmAn() && ganzNeu(r)) e.inv = { angelegt: {}, rucksack: [], v: INV_STAND, merker: [UMSTELLUNG_SCHMIEDEN, ANKERHOLM.merker] }; /* #190: neue Figur – Start auf Ankerholm, ohne Waffe */ je.set(nutzer, e); if (petNachreichen(e)) merken(sb, nutzer, e); /* #170: früher gefundene Pets als Gegenstand */ if (!r.inventar || (Number((r.inventar as { v?: unknown }).v) || 1) < INV_STAND) merken(sb, nutzer, e); return e; })
     .catch((x) => { console.error("Inventar laden:", (x as Error).message); return null; }).finally(() => laedt.delete(nutzer));
   laedt.set(nutzer, p); return p; }
 /** Das geladene Inventar (Kopie) oder null */
@@ -332,21 +345,21 @@ export function bankPlatzhalterEntfernen(sb: Sb, nutzer: string, fach?: number):
   reiterOrdnen(e.inv); geaendert(sb, nutzer, e); return null; }
 
 /* ───────── Boden ───────── */
-export interface BodenDing { id: number; g: string; n: number; ort: string; x: number; y: number; besitzer: string; offenAb: number; bis: number; /** Daten je Exemplar (Phase 5a) */ d?: Daten }
+export interface BodenDing { id: number; g: string; n: number; ort: string; x: number; y: number; besitzer: string; offenAb: number; bis: number; /** Daten je Exemplar (Phase 5a) */ d?: Daten; /** A3: gehört zu diesem Todeshaufen („Alles nehmen“) */ haufen?: number }
 const boden = new Map<number, BodenDing>(); let nr = 1;
 const FALLEN_ZEIT = { privat: 60_000, offen: 10 * 60_000 };
 export const LOOT = { privat: 30_000, offen: 5 * 60_000 }, FALLEN = FALLEN_ZEIT, /** Questlohn, der nicht mehr in den Rucksack passte (#77, Entscheidung des Nutzers): dieselben Zeiten wie Fallengelassenes; Gebundenes sieht dabei nie ein anderer (bodenDazu: nur für den Besitzer, verschwindet nach privat + offen) */ QUESTLOHN = { privat: FALLEN_ZEIT.privat, offen: FALLEN_ZEIT.offen }, AUFHEBEN_WEIT = 0; /* Feldabstand: man muss auf dem Feld des Gegenstands stehen */
 /** Etwas auf den Boden legen. besitzer "": sofort für alle sichtbar */
-export function bodenDazu(ort: string, x: number, y: number, g: string, n: number, besitzer: string, zeiten: { privat: number; offen: number }, jetzt = Date.now(), d?: Daten): BodenDing | null {
+export function bodenDazu(ort: string, x: number, y: number, g: string, n: number, besitzer: string, zeiten: { privat: number; offen: number }, jetzt = Date.now(), d?: Daten, haufen?: number): BodenDing | null {
   if (!GEGENSTAENDE[g] || n < 1 || !Number.isFinite(x) || !Number.isFinite(y)) return null; const nurSelbst = Boolean(besitzer && (GEGENSTAENDE[g].untauschbar || (d && d.gebunden))) /* nicht tauschbar (Quest): sieht nie jemand anderes, liegt aber genauso lange */, offenAb = nurSelbst ? Number.MAX_SAFE_INTEGER : besitzer ? jetzt + zeiten.privat : jetzt;
-  const dd = datenFuer(g, d), b: BodenDing = { id: nr++, g, n: Math.floor(n), ort, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, besitzer, offenAb, bis: nurSelbst ? jetzt + zeiten.privat + zeiten.offen : offenAb + zeiten.offen, ...(dd ? { d: dd } : {}) }; boden.set(b.id, b); return b; }
+  const dd = datenFuer(g, d), b: BodenDing = { id: nr++, g, n: Math.floor(n), ort, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, besitzer, offenAb, bis: nurSelbst ? jetzt + zeiten.privat + zeiten.offen : offenAb + zeiten.offen, ...(dd ? { d: dd } : {}), ...(haufen ? { haufen } : {}) }; boden.set(b.id, b); return b; }
 const sichtbar = (d: BodenDing, nutzer: string, jetzt: number) => jetzt < d.bis && (jetzt >= d.offenAb || (nutzer !== "" && d.besitzer === nutzer));
 /** So weit (Weltfelder) sieht man Gegenstände am Boden – unabhängig von Regionsgrenzen (seit 26.11.2026) */
 export const BODEN_SICHT = 40;
 /** Was dieser Spieler am Boden sieht: in der offenen Welt alles im Umkreis seiner Weltstelle (wo), sonst (ohne Stelle) in seiner Region */
-export function bodenSicht(ort: string, nutzer: string, jetzt = Date.now(), wo?: { x: number; y: number }): { i: number; g: string; n: number; x: number; y: number }[] {
-  const aus: { i: number; g: string; n: number; x: number; y: number }[] = [];
-  for (const d of boden.values()) if ((wo ? Math.max(Math.abs(d.x - wo.x), Math.abs(d.y - wo.y)) <= BODEN_SICHT : d.ort === ort) && sichtbar(d, nutzer, jetzt)) aus.push({ i: d.id, g: d.g, n: d.n, x: d.x, y: d.y }); return aus; }
+export function bodenSicht(ort: string, nutzer: string, jetzt = Date.now(), wo?: { x: number; y: number }): { i: number; g: string; n: number; x: number; y: number; h?: number }[] {
+  const aus: { i: number; g: string; n: number; x: number; y: number; h?: number }[] = [];
+  for (const d of boden.values()) if ((wo ? Math.max(Math.abs(d.x - wo.x), Math.abs(d.y - wo.y)) <= BODEN_SICHT : d.ort === ort) && sichtbar(d, nutzer, jetzt)) aus.push({ i: d.id, g: d.g, n: d.n, x: d.x, y: d.y, ...(d.haufen ? { h: d.haufen } : {}) /* A3: Todeshaufen */ }); return aus; }
 /** Aufheben: nur was man sieht und auf dessen Feld man steht (Feldabstand ≤ AUFHEBEN_WEIT). Zurück: Fehlertext oder null */
 export function bodenAufheben(sb: Sb, nutzer: string, ort: string, id: number, x: number | undefined, y: number | undefined, jetzt = Date.now()): string | null {
   const d = boden.get(id); if (!d || !sichtbar(d, nutzer, jetzt) || (x === undefined && d.ort !== ort)) return "Das liegt hier nicht (mehr)."; /* über Regionsgrenzen hinweg: es zählt nur der Abstand (unten) */
@@ -355,6 +368,21 @@ export function bodenAufheben(sb: Sb, nutzer: string, ort: string, id: number, x
   if (k < d.n) { d.n -= k; return "Der Rucksack ist voll – ein Teil bleibt liegen."; }
   if (k >= d.n) boden.delete(id); else d.n -= k; return null; }
 /** Abgelaufenes wegräumen (einmal je Sekunde) */
+/** A3 Tod (shared/tod.ts): Ladungen der „(s)“-Waffen leeren, dann aufteilen – was fällt, verlässt das Inventar und kommt zurück (für den Todeshaufen) */
+export function todAnwenden(sb: Sb, nutzer: string, art: TodArt): { g: string; n: number; d?: Daten }[] { const e = je.get(nutzer); if (!e || art === "sicher") return [];
+  const I = e.inv; let geaendertJa = false; /* die Ladung geht verloren, die Waffe bleibt (Kanon) */
+  for (const d of Object.values(I.angelegtD || {})) if (d && d.ladungen) { delete d.ladungen; geaendertJa = true; }
+  for (const f of I.rucksack) if (typeof f !== "string" && f.d && f.d.ladungen) { delete f.d.ladungen; geaendertJa = true; }
+  const plaetze: TodPlatz[] = [...(Object.keys(I.angelegt) as Platz[]).filter((p) => I.angelegt[p]).map((p) => ({ g: I.angelegt[p]!, n: 1, d: I.angelegtD && I.angelegtD[p], angelegt: p })),
+    ...I.rucksack.map((f, i) => ({ g: fachG(f), n: fachN(f), d: typeof f === "string" ? undefined : f.d, i }))];
+  const { faellt } = todAufteilen(plaetze, art); if (!faellt.length) { if (geaendertJa) geaendert(sb, nutzer, e); return []; }
+  for (const p of faellt) if (p.angelegt) { delete I.angelegt[p.angelegt as Platz]; if (I.angelegtD) delete I.angelegtD[p.angelegt as Platz]; }
+  const weg = new Set(faellt.filter((p) => p.i !== undefined).map((p) => p.i)); I.rucksack = I.rucksack.filter((_, i) => !weg.has(i));
+  geaendert(sb, nutzer, e); return faellt.map((p) => ({ g: p.g, n: p.n, ...(p.d && Object.keys(p.d).length ? { d: { ...p.d } } : {}) })); }
+/** A3: zu welchem Todeshaufen gehört dieses Boden-Ding (oder undefined)? */
+export const bodenHaufen = (id: number): number | undefined => { const d = boden.get(id); return d ? d.haufen : undefined; };
+/** A3: liegt von diesem Todeshaufen noch etwas? */
+export function haufenLiegt(h: number, jetzt = Date.now()): boolean { for (const d of boden.values()) if (d.haufen === h && jetzt < d.bis) return true; return false; }
 export function bodenAufraeumen(jetzt = Date.now()): void { for (const [id, d] of boden) if (jetzt >= d.bis) boden.delete(id); }
 /** Für Prüfungen */
 export const bodenAlle = (): BodenDing[] => [...boden.values()];

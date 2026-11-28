@@ -28,7 +28,7 @@ try {
 
   console.log("Mettes Schafe");
   check(await sprich(ida, SCHAFE, "mette", "annehmen") && stand(ida, SCHAFE).phase === "laeuft", "Mette: angenommen");
-  { const r = await kampfBis(ida, 6560, 5820, ["heidewolf"], () => erl(ida, SCHAFE, "woelfe"), 360000);
+  { const r = await kampfBis(ida, 6535, 5850, ["heidewolf"], () => erl(ida, SCHAFE, "woelfe"), 360000);
     check(erl(ida, SCHAFE, "woelfe"), `Fünf Heidewölfe besiegt (${r.siege} Siege, Zähler ${QB.zaehler(SCHAFE, ida.b[SCHAFE.id] || "", "woelfe")})`); }
   check(await sprich(ida, SCHAFE, "mette", "fleisch_nehmen") && anzahl(ida, "hammelfleisch") === 1, "Mette gibt das Hammelfleisch");
   { const r = await herstellen(ida, 6684.5 + 1.2, 5783.5, "hammeleintopf"); check(r === "ok" && anzahl(ida, "hammeleintopf") === 1 && erl(ida, SCHAFE, "eintopf"), `Hammeleintopf am Herd der Abtei (${r}, Eintopf ${anzahl(ida, "hammeleintopf")}, verbrannt ${anzahl(ida, "suppe_verbrannt")}, Krug ${anzahl(ida, "krug_wasser")})`); }

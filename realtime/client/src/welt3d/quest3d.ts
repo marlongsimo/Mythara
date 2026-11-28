@@ -10,16 +10,17 @@ import * as THREE from "three";
 import { bildnisseVon, dialogOffen, gespraechMit } from "../dialog"; /* Gesprächsfenster */
 import { kopfbild } from "./kopfbild";
 import { eigenesBildnis, aktiverHeld } from "../held";
-import { questGeladen, rede, questVerfolgt, questStandB, questDing, verfolgteQuest, faehreFahren } from "../welt";
+import { questGeladen, rede, questVerfolgt, questStandB, questDing, faehreFahren } from "../welt";
 import { faehreBei, FAEHRE_NAH } from "../../../shared/faehre";
 import { QUESTS as QUESTS_B, questDef, schalterAn } from "../../../shared/quests";
 import { Folger } from "../../../shared/folgen";
-import { zeichenAlle, ziel as zielB, objektLage, gilt, frei, lage, figurDa, figurFolgt, type QuestObjekt, type QuestFigur, type QuestDeko, type QuestDef, type Schranke, ANGRIFF_FIGUR_MS } from "../../../shared/questbau";
+import { zeichenAlle, ziel as zielB, objektLage, gilt, frei, lage, figurDa, figurFolgt, type QuestObjekt, type QuestFigur, type QuestDeko, type QuestDef, type Schranke, type Kontext, ANGRIFF_FIGUR_MS } from "../../../shared/questbau";
 import { STATIONEN } from "../../../shared/handwerk";
 import { gltfLader } from "./gltf";
 import { TUEREN, INSTANZEN } from "../../../shared/bosse";
 import { tuerenZu } from "../../../shared/boss";
 import { bossWahl } from "../welt";
+import { zielQuest, einsteigerHilfe } from "../einsteiger";
 import { inventar } from "../inventar";
 import { levelAus } from "../../../shared/kampfwerte";
 import { Npc3D } from "./npc3d";
@@ -41,7 +42,7 @@ const FORT = new Map<string, number>();
 addEventListener("ez-dialog", (e) => { const m = (e as CustomEvent).detail as { angriff?: string }; if (m && m.angriff) FORT.set(m.angriff, performance.now() + ANGRIFF_FIGUR_MS); });
 export class QuestWelt {
   private figuren: Figur[] = []; private staemme: THREE.Group[] = [];
-  constructor(private u: QuestUmgebung) {
+  constructor(private u: QuestUmgebung) { einsteigerHilfe(); /* #190: Tafel unten, solange Ankerholm läuft */
     const holz = new THREE.MeshStandardMaterial({ color: 0x6b4a2b, roughness: 0.95 }), schnitt = new THREE.MeshStandardMaterial({ color: 0xc9a46a, roughness: 0.8 });
     for (const { q, s: sp } of SCHRANKEN) for (const [x, y, l, w] of sp.staemme) { const g = new THREE.Group(), r = 0.32;
       const stamm = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.08, l, 12), [holz, schnitt, schnitt]); stamm.rotation.z = Math.PI / 2; stamm.position.y = r; g.add(stamm);
@@ -63,7 +64,7 @@ export class QuestWelt {
   private offenSchluessel = "";
   private stand() { const schl = SCHRANKEN.map(({ q, s }) => (offenFuer(q, s.id) ? 1 : 0)).join("") + "|" + this.tuerenZu().map((t) => t.id).join(",");
     if (schl !== this.offenSchluessel) { this.offenSchluessel = schl; for (const g of this.staemme) g.visible = !offenFuer(questDef(g.userData.q)!, g.userData.sperre); this.u.sperrenNeu(); }
-    for (const f of this.figuren) { const B = f.n.beiseite; if (!B) continue; const q = questDef(f.q)!, auf = gilt(q, questStandB(q.id), B.wenn); if (auf === Boolean(f.beiseite)) continue; f.beiseite = auf;
+    for (const f of this.figuren) { const B = f.n.beiseite; if (!B) continue; const q = questDef(f.q)!, auf = gilt(q, questStandB(q.id), B.wenn, this.kontext()); if (auf === Boolean(f.beiseite)) continue; f.beiseite = auf;
       f.x = f.n.x + (auf ? B.dx : 0); f.y = f.n.y + (auf ? B.dy : 0); if (f.npc) f.npc.blick(...(auf ? B.blick : f.n.blick)); } }
   /** Die gesperrten Felder für diesen Spieler (leer, sobald die Quest sie freigibt) */
   sperren(): number[][] { return [...SCHRANKEN.filter(({ q, s }) => !offenFuer(q, s.id)).map(({ s }) => [...s.feld]), ...this.tuerenZu().map((t) => [t.feld[0], t.feld[1], t.feld[2] + 1, t.feld[3] + 1])]; } /* Türen: Ecken eingeschlossen, das Raster sperrt bis ausschließlich x1/y1 */
@@ -77,9 +78,11 @@ export class QuestWelt {
   private wo(f: Figur): { x: number; y: number } | null { if (!this.da(f)) return null; if (!f.n.wandert) return { x: f.x, y: f.y };
     const w = this.u.motor.wandererMit(f.n.wandert); return w ? { x: w.x, y: w.z } : null; }
   /** Ist die Figur für diesen Spieler da (QuestFigur.sichtbar, #49)? Vor dem Laden der Stände: nur Figuren ohne Bedingung */
+  /** Kontext für Bedingungen (Rucksack, merker, andere Quests, Schalter) – auch für kommt und beiseite: ohne ihn ist z. B. „quest: ankerholm_gestrandet“ immer falsch (Jori kam nie, quest01-ui) */
+  private kontext(): Kontext { return { hat: (g: string) => inventar().rucksack.includes(g), verloren: () => false, merker: (m: string) => (inventar().merker || []).includes(m), quest: (id: string) => { const d = questDef(id); return d ? lage(d, questStandB(id)).phase : "neu"; }, schalter: (s: string) => schalterAn((id: string) => questStandB(id), s) }; }
   private da(f: Figur): boolean { if ((FORT.get(f.n.id) || 0) > performance.now()) return false; /* Folge.angriff: gerade Gegner */ if (!f.n.sichtbar && !f.n.ausbau && !f.n.ausbau_bis) return true; const q = questDef(f.q);
     if (!questGeladen()) return !f.n.sichtbar && Boolean(q) && figurDa(q!, f.n, "", { hat: () => false, verloren: () => false }); /* vor dem Laden: die erste Stadtstufe */
-    return Boolean(q && figurDa(q, f.n, questStandB(q.id), { hat: (g) => inventar().rucksack.includes(g), verloren: () => false, quest: (id) => { const d = questDef(id); return d ? lage(d, questStandB(id)).phase : "neu"; }, schalter: (s) => schalterAn((id) => questStandB(id), s) })); }
+    return Boolean(q && figurDa(q, f.n, questStandB(q.id), this.kontext())); }
   /** Befreite folgen (QuestFigur.folgt, #49): hinter dem Spieler her (shared/folgen.ts); hört es auf, steht die Figur wieder an ihrer Stelle */
   private folgen(f: Figur, dt: number) { const q = questDef(f.q), an = Boolean(q && questGeladen() && this.da(f) && figurFolgt(q, f.n, questStandB(q.id)));
     if (!an) { if (f.folger) { f.folger = undefined; const B = f.n.beiseite; f.x = f.n.x + (f.beiseite && B ? B.dx : 0); f.y = f.n.y + (f.beiseite && B ? B.dy : 0); f.zx = f.zy = undefined; if (f.npc) { f.npc.spiele("ruhe"); f.npc.blick(...(f.beiseite && B ? B.blick : f.n.blick)); } } return; }
@@ -107,7 +110,7 @@ export class QuestWelt {
     return { npc: false, x: A.x, y: A.y, text: `Übersetzen zum ${F.nach.name}`, tat: () => faehreFahren(F.f.id), da: () => Math.hypot(A.x - this.u.ort.x, A.y - this.u.ort.y) <= FAEHRE_NAH - 0.5 }; }
   /** Figuren mit „kommt“ (z. B. Jori beim ersten Besuch): laufen dem Spieler in ihrer Region entgegen und sprechen ihn an */
   private entgegen(f: Figur, dt: number) { const K = f.n.kommt!, q = questDef(f.q)!;
-    if (questGeladen() && gilt(q, questStandB(q.id), K.wenn) && this.u.hier === K.region && !f.fertig && !this.u.gesperrt) {
+    if (questGeladen() && gilt(q, questStandB(q.id), K.wenn, this.kontext()) && this.u.hier === K.region && !f.fertig && !this.u.gesperrt) {
       const dx = this.u.ort.x - f.x, dy = this.u.ort.y - f.y, d = Math.hypot(dx, dy);
       if (d >= 14) { /* der Spieler steht woanders in der Region: die Figur kommt aus seiner Nähe herbeigelaufen (gut 12 Felder vor ihm, von ihrem Platz her) */
         f.x = this.u.ort.x - dx / d * 12; f.y = this.u.ort.y - dy / d * 12; }
@@ -127,23 +130,23 @@ export class QuestWelt {
       /* wer im Haus umhergeht (der Bürgermeister im Rathaus): Name und Marker nur aus der Nähe – sonst schweben sie über dem Dach */
       const nah = !f.n.wandert || (!!p && Math.hypot(p.x - this.u.ort.x, p.y - this.u.ort.y) < 7), h = p ? M.hoehe(p.x, p.y) : 0; f.nm.hidden = !sichtbar || !nah || !schildAn(f.nm, M, p!.x, h + 2.35, p!.y);
       /* „!“ / „?“ aus den Quest-Daten, nur beim Verfolgen – eine Einführung zeigt ihren Geber auch vorher */
-      const z = questGeladen() ? zeichenAlle(QUESTS_B, questStandB, f.n.id, (q) => questVerfolgt(q.id) || Boolean(q.einfuehrung && lage(q, questStandB(q.id)).phase === "neu")) : null; /* mehrere Quests: „?“ vor „!“ */
+      const z = questGeladen() ? zeichenAlle(QUESTS_B, questStandB, f.n.id, (q) => questVerfolgt(q.id) || (Boolean(q.einsteiger) && zielQuest() === q.id) || Boolean(q.einfuehrung && lage(q, questStandB(q.id)).phase === "neu")) : null; /* mehrere Quests: „?“ vor „!“ */
       f.mk.hidden = !sichtbar || !nah || !z || !schildAn(f.mk, M, p!.x, h + 2.85, p!.y); if (z) f.mk.textContent = z; }
     this.pfeilSchritt(); }
   /** Das nächste Ziel (Figur oder Stelle) der verfolgten Quest; null: nichts zu tun */
   ziel(): { x: number; y: number } | null { if (!questGeladen()) return null;
-    const qb = questDef(verfolgteQuest()); if (!qb) return null; const z = zielB(qb, questStandB(qb.id), ORTE); if (!z) return null; if (Array.isArray(z)) return { x: z[0], y: z[1] };
+    const qb = questDef(zielQuest()); if (!qb) return null; /* #190: auf Ankerholm immer die Insel */ const z = zielB(qb, questStandB(qb.id), ORTE); if (!z) return null; if (Array.isArray(z)) return { x: z[0], y: z[1] };
     const f = this.figuren.find((x) => x.qs.includes(qb.id) && x.n.id === z); return f ? this.wo(f) || { x: f.n.x, y: f.n.y } : null; }
   /* Pfeil am Fuß des Helden (nur wenn die Quest im Quest-Tab abgehakt ist) */
   private pfeil: THREE.Mesh | null = null;
-  private pfeilSchritt() { const z = verfolgteQuest() ? this.ziel() : null, o = this.u.ort, d = z ? Math.hypot(z.x - o.x, z.y - o.y) : 0;
+  private pfeilSchritt() { const z = zielQuest() ? this.ziel() : null, o = this.u.ort, d = z ? Math.hypot(z.x - o.x, z.y - o.y) : 0;
     if (!this.pfeil) { const form = new THREE.Shape(); form.moveTo(0, 0.55); form.lineTo(0.32, 0.05); form.lineTo(0.12, 0.05); form.lineTo(0.12, -0.35); form.lineTo(-0.12, -0.35); form.lineTo(-0.12, 0.05); form.lineTo(-0.32, 0.05); form.closePath();
       const g = new THREE.ShapeGeometry(form); g.rotateX(-Math.PI / 2); this.pfeil = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: 0.92, depthWrite: false, side: THREE.DoubleSide })); this.pfeil.renderOrder = 5; this.u.motor.szene.add(this.pfeil); }
     const p = this.pfeil; p.visible = !!z && d > 2.5; if (!p.visible || !z) return;
     const w = Math.atan2(z.x - o.x, z.y - o.y), puls = 1.15 + 0.12 * Math.sin(performance.now() / 220); /* zeigt in Laufrichtung, ein wenig vor dem Helden */
     p.position.set(o.x + Math.sin(w) * puls, this.u.motor.hoehe(o.x, o.y) + 0.06, o.y + Math.cos(w) * puls); p.rotation.y = w + Math.PI; }
   /** Gelbes ! auf der Minikarte, nur wenn die Quest verfolgt wird (gezeichnet ins Kartenbild: mitte = Held, felder = Breite in Feldern, g = Drehung der Kamera beim Zeichnen) – nur, wenn das Ziel in ihrer Reichweite liegt */
-  karteMarke(c: HTMLCanvasElement, felder: number, o: { x: number; y: number }, g: number) { if (!verfolgteQuest()) return; /* nur beim Verfolgen */ const z = this.ziel(), x = c.getContext("2d"); if (!z || !x) return; const n = c.width, k = n / felder, dx = z.x - o.x, dy = z.y - o.y;
+  karteMarke(c: HTMLCanvasElement, felder: number, o: { x: number; y: number }, g: number) { if (!zielQuest()) return; /* nur beim Verfolgen */ const z = this.ziel(), x = c.getContext("2d"); if (!z || !x) return; const n = c.width, k = n / felder, dx = z.x - o.x, dy = z.y - o.y;
     let px = (dx * Math.cos(g) + dy * -Math.sin(g)) * k, py = -(dx * -Math.sin(g) + dy * -Math.cos(g)) * k; const gr0 = Math.max(18, n * 0.12), rand = n / 2 / 1.5 - gr0 * 0.75 /* der runde Ausschnitt zeigt nur die Mitte des Kartenbilds (KARTE_RAND 1,5) */, l = Math.hypot(px, py); if (l > rand) return; /* nur wenn das Ziel im Ausschnitt der Minikarte liegt */
     const sx = n / 2 + px, sy = n / 2 + py, gr = Math.max(18, n * 0.12); x.save(); x.font = `900 ${gr}px Georgia, serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.lineWidth = Math.max(3, gr * 0.22); x.strokeStyle = "#2a1a05"; x.strokeText("!", sx, sy); x.fillStyle = "#ffd23a"; x.fillText("!", sx, sy); x.restore(); }
   /* ───────── Questobjekte des Baukastens (QuestDef.objekte): Modelle „zaun“ (Bruchstelle, geflickt) und „ruten“ (Rutenbündel) ───────── */
@@ -154,7 +157,7 @@ export class QuestWelt {
     for (const q of QUESTS_B) for (const d of q.deko || []) { const g = new THREE.Group(); g.position.set(d.x, M.hoehe(d.x, d.y) + (d.h || 0), d.y); g.rotation.y = ((d.dreh || 0) * Math.PI) / 180; g.visible = false; M.szene.add(g);
       gltfLader().loadAsync("../" + d.glb).then((m) => { const o = m.scene; o.scale.setScalar(d.mass ?? 1); o.traverse((x) => { (x as THREE.Mesh).castShadow = true; }); g.add(o); }).catch((e) => console.warn("Quest-Schmuck:", d.id, e));
       this.deko.push({ d, q: q.id, g }); } }
-  private dekoSchritt() { if (!this.deko.length) return; const k = { hat: (g: string) => inventar().rucksack.includes(g), verloren: () => false, quest: (id: string) => { const d = questDef(id); return d ? lage(d, questStandB(id)).phase : "neu"; }, schalter: (s: string) => schalterAn((id) => questStandB(id), s) };
+  private dekoSchritt() { if (!this.deko.length) return; const k = { hat: (g: string) => inventar().rucksack.includes(g), verloren: () => false, merker: (m: string) => (inventar().merker || []).includes(m), quest: (id: string) => { const d = questDef(id); return d ? lage(d, questStandB(id)).phase : "neu"; }, schalter: (s: string) => schalterAn((id) => questStandB(id), s) };
     for (const o of this.deko) { const q = questDef(o.q), nah = Math.hypot(o.d.x - this.u.ort.x, o.d.y - this.u.ort.y) < 45; o.g.visible = nah && questGeladen() && Boolean(q) && gilt(q!, questStandB(o.q), o.d.sichtbar, k);
       if (o.g.visible) o.g.position.y = this.u.motor.hoehe(o.d.x, o.d.y) + (o.d.h || 0); } }
   private objekteBauen() { const M = this.u.motor, holz = new THREE.MeshStandardMaterial({ color: 0x7a5a3a, roughness: 0.95 }), moos = new THREE.MeshStandardMaterial({ color: 0x4f7a2e, roughness: 1 }),

@@ -10,7 +10,7 @@ export const MERIT: Feld = [6677.5, 6484.5];
 /** Heidrast: Mette Heider (mette_heider) */
 export const HEIDRAST = { mette: [6598.5, 5875] as Feld };
 /** Heidewolf-Rudel (Vorschlag der Welt): offene Heide */
-export const HEIDE: Feld = [6560, 5820], RUDEL: Feld = [6650, 5840];
+export const HEIDE: Feld = [6535, 5850] /* zwischen den zwei Wolfsgruppen (Welt 929a784a, „Wege sind sicher“) */, RUDEL: Feld = [6650, 5840];
 /** Abtei: Gunhild (aebtissin_gunhild), Küche mit Herd und Kessel (abtei_kueche), Glocke im Turm (Lesestelle glocke), Glockenseil daneben */
 export const ABTEI = { gunhild: [6669, 5765] as Feld, kueche: [6678, 5785.6] as Feld, glocke: [6680, 5762.4] as Feld, seil: [6682.5, 5763.5] as Feld };
 /** Burg: Wigand Fels (wigand_fels, ab Stufe „abtei“) vor dem Bergfried */

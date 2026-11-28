@@ -63,7 +63,8 @@ export interface BossPhase { /** gilt ab diesem Anteil des Lebens abwärts (erst
   /** Eingraben (#102, Sandmutter): so viele Sekunden ab Eintritt in die Phase für alles unangreifbar, dann taucht er wieder auf (Ansagen nach sek laufen weiter) */ eingraben?: number }
 export interface BossDef { /** Gegnerart in MONSTER */ typ: string; phasen: BossPhase[];
   /** #175 Boss-Regeln: Schläger (hoher Grundschaden, ein gemeisterter Großangriff macht 0 Schaden) oder Taktiker (schwächere Grundangriffe,
-   *  auch wer ausweicht, bekommt Streifschaden – STREIF_ANTEIL des vollen Treffers, durch Rüstung gemindert). Ohne Angabe wie Schläger. */ art?: "schlaeger" | "taktiker" }
+   *  auch wer ausweicht, bekommt Streifschaden – STREIF_ANTEIL des vollen Treffers, durch Rüstung gemindert). Ohne Angabe wie Schläger. */ art?: "schlaeger" | "taktiker";
+  /** A3 Tod (shared/tod.ts): sicher (man verliert nichts) oder gefährlich (alles außer dem Nicht-Handelbaren); ohne Angabe die normalen Regeln. Einstufung je Boss: Integration mit dem Nutzer */ tod?: "sicher" | "gefaehrlich" }
 /** #175: Streifschaden des Taktikers: höchstens dieser Anteil des vollen Treffers; gute Rüstung halbiert ihn (also etwa 7,5–15 %) */
 export const STREIF_ANTEIL = 0.15;
 /** #175: Schwächefenster – nach einem gemeisterten Großangriff (wer bei der Ansage in der Gefahrenzone stand, ist beim Einschlag draußen) nimmt der Boss so lange mehr Schaden */
@@ -81,7 +82,9 @@ export interface InstanzDef { id: string; name: string;
   /** Eintritt: dieser Gegenstand wird je Versuch verbraucht (Federsiegel); ohne ihn entsteht keine Kopie */ eintritt?: string; /** Text, wenn er fehlt */ ohne?: string;
   /** #116: Schalter nach der Quest – dann der Boss in der stärkeren Fassung, wählbar öffentlich (offene Welt, kein Eintritt) oder eigene Instanz (allein) */ danach?: string;
   /** #116: Stärke der Boss-Gegner in der Quest-Kopie (Anteil von Leben und Schaden, Standard QUEST_STAERKE) */ questStaerke?: { leben: number; schaden: number; /** #160: Abwehr mal (Trefferwurf gegen den Boss; Standard 1) */ abwehr?: number };
-  /** #116, später: so viele Spieler dürfen in eine Kopie (vorerst immer 1) */ gruppe?: number }
+  /** #116, später: so viele Spieler dürfen in eine Kopie (vorerst immer 1) */ gruppe?: number;
+  /** A3 Tod: Regel in dieser Instanz (Minispiele: „sicher“); ohne Angabe gilt die des Bosses darin. Die Quest-Fassung ist immer sicher */ tod?: "sicher" | "gefaehrlich";
+  /** A3 Tod: hier liegt der Todeshaufen (vor dem Eingang, Weltfelder); ohne Angabe am Todesort */ vor?: [number, number] }
 /** #116: In der Quest kämpft man den Boss allein und gegen eine schwächere Fassung */
 export const QUEST_STAERKE: { leben: number; schaden: number; abwehr?: number } = { leben: 0.7, schaden: 0.85 };
 /** #116: Fassung einer Kopie – quest (allein, schwächer) oder stark (nach der Quest, eigene Instanz, normale Werte) */

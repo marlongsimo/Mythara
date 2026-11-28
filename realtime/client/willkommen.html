@@ -39,6 +39,7 @@
     .liste { list-style: none; margin: 0; padding: 0 6px 0 0; max-height: clamp(150px, calc(100vh - 560px), 380px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--gold-dunkel) transparent; }
     .neu { display: grid; grid-template-columns: 124px minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 10px 0; border-bottom: 1px solid rgba(217,178,95,.18); }
     .neu:last-child { border-bottom: 0; }
+    .fuss.klein { margin-top: 2px; font-size: 13px; opacity: .85; }
     /* Wunsch des Nutzers (28.11.): Liste nur Titel + Aufhänger, Tipp öffnet den Artikel im Vollbild */
     .neu[data-i] { cursor: pointer; border-radius: 6px; } .neu[data-i]:hover h3, .neu[data-i]:focus-visible h3 { color: #fff3c8; } .neu[data-i]:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     .neu .mehr { display: inline-block; margin-top: 4px; font: 600 13px var(--klein, sans-serif); letter-spacing: .04em; color: var(--gold); }
@@ -135,6 +136,8 @@
       <p class="meldung" id="meldung" role="status"></p>
     </section>
     <p class="fuss"><a href="../">← Zur Startseite von Mythara</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
+    <p class="fuss klein" id="desktop-hinweis"><a href="download.html">Riftmere als Programm für Mac und Windows ›</a></p>
+    <script>if (window.riftmereDesktop) document.getElementById("desktop-hinweis").remove(); /* in der Desktop-App selbst nicht */</script>
   </main>
   <script src="../vendor/supabase-js-2.45.4.js"></script>
   <script src="../verbindung.js"></script>

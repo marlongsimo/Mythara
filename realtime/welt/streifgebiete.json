@@ -29,16 +29,16 @@
    "anzahl": 7,
    "stufe": 46,
    "land": "Die Hochlande",
-   "region": "fl_216_169",
+   "region": "fl_231_169",
    "mitte": [
-    7192.5,
-    5476.5
+    7612.5,
+    5674.5
    ],
    "rechteck": [
-    7132,
-    5416,
-    7251,
-    5535
+    7552,
+    5614,
+    7671,
+    5733
    ],
    "meiden": [],
    "modell": "vorhanden"
@@ -71,16 +71,16 @@
    "anzahl": 7,
    "stufe": 50,
    "land": "Die Glutsande",
-   "region": "fl_216_198",
+   "region": "fl_216_211",
    "mitte": [
-    7132.5,
-    6598.5
+    7332.5,
+    6904.5
    ],
    "rechteck": [
-    7072,
-    6538,
-    7191,
-    6657
+    7272,
+    6844,
+    7391,
+    6963
    ],
    "meiden": [],
    "modell": "vorhanden"
@@ -157,14 +157,14 @@
    "land": "Süden",
    "region": "fl_186_211",
    "mitte": [
-    6320,
-    6890
+    6300,
+    6850
    ],
    "rechteck": [
-    6260,
-    6830,
-    6379,
-    6949
+    6240,
+    6790,
+    6359,
+    6909
    ],
    "meiden": [],
    "modell": "vorhanden"
@@ -178,53 +178,16 @@
    "land": "Die Fahlen Weiten",
    "region": "fl_186_183",
    "mitte": [
-    6290,
-    6175
+    6280,
+    6165
    ],
    "rechteck": [
-    6230,
-    6115,
-    6349,
-    6234
+    6238,
+    6123,
+    6321,
+    6206
    ],
-   "meiden": [
-    {
-     "x": 6320,
-     "y": 6232,
-     "r": 12,
-     "grund": "Ruine Alte Wachruine"
-    },
-    {
-     "x": 6342.0,
-     "y": 6157.0,
-     "r": 18,
-     "grund": "Gehöft Krüppelhof"
-    },
-    {
-     "x": 6254.0,
-     "y": 6250.0,
-     "r": 16,
-     "grund": "Ort Föhrenau"
-    },
-    {
-     "x": 6320,
-     "y": 6232.8,
-     "r": 8,
-     "grund": "Questort/Lesestelle ruine"
-    },
-    {
-     "x": 6342.0,
-     "y": 6159.2,
-     "r": 8,
-     "grund": "Questort/Lesestelle ko_128_l"
-    },
-    {
-     "x": 6350.8,
-     "y": 6218.8,
-     "r": 10,
-     "grund": "Sammelstelle Adern am Weg (Fahle Weiten 38)"
-    }
-   ],
+   "meiden": [],
    "modell": "vorhanden"
   }
  ]

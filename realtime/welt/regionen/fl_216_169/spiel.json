@@ -802,6 +802,32 @@
    "daten": {
     "text": "Der Weg verschwindet im Weiß. Der Sturm heult so laut, dass man die eigenen Schritte nicht hört. Die Leute der Passwacht sagen: Wer jetzt hinaufgeht, den holt die Frostkrone."
    }
+  },
+  {
+   "id": "warn_horst_aufstieg",
+   "art": "lesen",
+   "x": 117.6,
+   "y": 141.3,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rotes Mal. Jemand hat das Zeichen der Wacht durchgestrichen, mit roter Farbe, die nicht trocknet. Hier schützt dich niemand mehr. Wer hier fällt, lässt alles zurück, was sich tauschen lässt – Splitter, Waffen, Beute.\nWas du nicht verlieren willst, bring vorher zur Bank.",
+    "warnung": "gefaehrlich",
+    "boss": "Sturmschwinge"
+   }
+  },
+  {
+   "id": "warn_eishoehle_eingang",
+   "art": "lesen",
+   "x": 39.6,
+   "y": 225.3,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rotes Mal. Jemand hat das Zeichen der Wacht durchgestrichen, mit roter Farbe, die nicht trocknet. Hier schützt dich niemand mehr. Wer hier fällt, lässt alles zurück, was sich tauschen lässt – Splitter, Waffen, Beute.\nWas du nicht verlieren willst, bring vorher zur Bank.",
+    "warnung": "gefaehrlich",
+    "boss": "Frostwitwe"
+   }
   }
  ],
  "senken": [
