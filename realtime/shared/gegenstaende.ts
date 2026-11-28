@@ -878,3 +878,10 @@ for (const [id, b] of Object.entries(RUCKSACKBILDER)) if (GEGENSTAENDE[id]) { GE
 /* ───────── #170 Pets als Gegenstände (KANON fd1014fd0): im Rucksack, „Folgen lassen“ oder „Wegschicken“, in die Bank – gebunden, festes Bild ───────── */
 for (const P of Object.values(PETS)) GEGENSTAENDE[petGegenstand(P.id)] = { id: petGegenstand(P.id), name: P.name, art: "Begleiter", seltenheit: "legendaer", untauschbar: true, bild: P.bild,
   text: `Ein kleiner Begleiter, gefunden ${P.tat}. Aus dem Rucksack heraus folgt er dir – alle sehen ihn. Gebunden: nicht handelbar.` };
+
+/* ───────── A3 Tod (doku/konzepte/tod.md): interne Werte für „die 5 wertvollsten“, nur wo der Grundwert (laeden.ts grundwert) nicht passt ─────────
+   Barren: so viel wie die Erze dafür (handwerk.ts ERZ_JE_BARREN) plus ein Holz – sonst zählte ein Barren wie ein einzelnes Erz.
+   Federsiegel und Splitterkern: kauft kein Händler (Grundwert 0), sind aber begehrt (Eintritt zum Obersten Rabenpriester, Splitterbinden) – Wert wie ihre Seltenheit. */
+{ const TW: Record<string, number> = { barren_kupfer: 4, barren_eisen: 12, barren_schwarzeisen: 52, barren_sterneisen: 245, barren_splittereisen: 1025, barren_ureisen: 6120,
+    federsiegel: 25, splitterkern: 120 };
+  for (const [g, w] of Object.entries(TW)) if (GEGENSTAENDE[g]) GEGENSTAENDE[g].todWert = w; }
