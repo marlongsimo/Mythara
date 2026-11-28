@@ -59,7 +59,10 @@ Nachgesehen: 221 Rezepte an Werkbank, Esse, Amboss, Feuer, Herd, Kessel, Räuche
 - Genaue Werte, XP und Stufen der Rezepte (Integration/Systeme).
 - Giftdrüse bleibt bis zu einem Gift-System ohne Verwendung.
 
-### Fragen an den Nutzer (Stand 28.11.)
-1. Wird das **Rabenküken** das Pet des **Splitterbindens**?
-2. Interne Werte der Rohstoffe ohne Ladenwert: passt **Wert ≈ 2 × Berufsstufe**, Barren und Leder doppelt?
-3. Soll das **Kochen** noch ein zweites Rezept bekommen (z. B. „Scherenragout“ im Kessel, Stufe 55, aus Krebsschere und Wolfsfleisch)? Bisher hat es nur eines.
+### Entschieden (Nutzer, 28.11.)
+1. Das **Rabenküken** wird das Pet des **Splitterbindens**.
+2. Rohstoffe ohne Ladenwert bekommen einen internen Wert von **etwa 2 × Berufsstufe**, Barren und Leder das Doppelte ihres Rohstoffs.
+3. **Kochen** bekommt ein zweites Rezept: **„Scherenragout“** (Kessel, Stufe 55, Krebsschere + Wolfsfleisch).
+
+### Noch offen
+- Das Rabenküken fällt heute beim **Obersten Rabenpriester** (1 : 2000), nicht bei der Federmutter Ravena. Soll es zur **Federmutter** wandern?
