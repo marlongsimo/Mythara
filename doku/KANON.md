@@ -174,5 +174,7 @@ Zuletzt aktualisiert: 26.11.2026.
 - **Wege sind sicher** (28.11.): Auf klaren Wegen (Straßen, Feldwege, Questwege) darf man **nicht von Gegnern angegriffen** werden. Gegnerplätze und Streifgebiete liegen so, dass weder ihre Laufwege (Streifen, Wandern, Leine) noch ihre Aggro-Reichweite einen Weg erreichen. Ausnahmen gibt es nur bewusst, z. B. Wegelagerer in einer Quest. Ein Test prüft die Regel für die ganze Welt.
 - **Alte Unke und Alwine** (28.11., vorgemerkt für Ausgabe 6 – Geschichte): Beide stammen aus den alten Kampagnen-Kampfkarten und kommen als Bosse in die offene Welt, etwa ins Rabenmoor. Ihre 3D-Modelle sind fertig.
 
+- **Desktop-Spieler für Mac und Windows** (28.11.): eine schlanke Hülle (Vorschlag Tauri), die riftmere.de lädt, sodass Spiel-Updates ohne neuen Download ankommen. GitHub baut die `.dmg` und die `.exe`/`.msi`, die Dateien liegen als GitHub-Release, dazu eine Download-Seite auf riftmere.de. **Mac signiert und notarisiert** (Developer ID aus dem Apple-Konto des Nutzers), **Windows vorerst ohne Zertifikat** (Hinweis „Unbekannter Herausgeber“ bewusst in Kauf genommen). Dafür gibt es eine eigene Rolle bzw. einen eigenen Chat „App & Desktop“.
+
 ## Offen (Fragen an den Nutzer)
 

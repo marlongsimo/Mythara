@@ -20,6 +20,7 @@ Diese Datei liest jede Sitzung beim Start. Ausführlich: `doku/ARBEITSWEISE.md`.
 | **Figuren & 3D** | `fabrik/`, `img/figuren-*`, `img/objekte3d/`, Animationslisten | Spiellogik, Gegnerwerte, Quests |
 | **Worldbuilding** | `realtime/welt/`, Weltkarte, Minikarten, Gelände, Kacheln | Quests, Server, Client-Code |
 | **Konzept & Review** | `doku/` (Konzepte, `STAND.md`, `KANON.md`) | Code |
+| **App & Desktop** | `app/` (iOS-Hülle), `desktop/` (Mac/Windows-Hülle), eigene Workflows `.github/workflows/desktop-*.yml`, Download-Seite (Vorschlag an Integration) | Spiel (`realtime/`), Inhalte, Live stellen, andere Workflows |
 
 Braucht eine Rolle etwas aus einem fremden Bereich (z. B. Gegnerwerte für ein neues Modell, ein neues Quest-Ereignis):
 **nicht selbst ändern**, sondern ein GitHub-Issue mit dem Label der zuständigen Rolle anlegen.
