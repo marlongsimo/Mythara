@@ -898,7 +898,7 @@ GEGENSTAENDE.schiffsbeschlaege = { id: "schiffsbeschlaege", name: "Schiffsbeschl
     text: "Krebsscheren, in Salz in der Glut gegart und mit dem Messerrücken geknackt. Heilt 11 Lebenspunkte." };
   VERBRAUCH.krebsscheren_salzkruste = { id: "krebsscheren_salzkruste", name: "Krebsscheren in Salzkruste", art: "Essen", seltenheit: "selten", heilt: { fest: 11, anteil: 0 }, stapelbar: false, modell: "",
     werte: [["Heilung", "11 (nicht über das maximale Leben)"], ["Stapelbar", "nein"]], text: "In der Glut gegart." };
-  GEGENSTAENDE.scherenragout = { id: "scherenragout", name: "Scherenragout", art: "Essen", seltenheit: "selten", bild: KO + "symbole/wolfsgulasch.webp" /* eigenes Bild folgt (Figuren) */, trank: "scherenragout",
+  GEGENSTAENDE.scherenragout = { id: "scherenragout", name: "Scherenragout", art: "Essen", seltenheit: "selten", bild: KO + "symbole/scherenragout.webp", modell3d: KO + "scherenragout.glb", trank: "scherenragout",
     text: "Krebsfleisch und Wolfsfleisch, lange im Kessel geschmort. Heilt 15 Lebenspunkte; Defense +3 für 5 Minuten." };
   VERBRAUCH.scherenragout = { id: "scherenragout", name: "Scherenragout", art: "Essen", seltenheit: "selten", heilt: { fest: 15, anteil: 0 }, wirkung: "scherenragout", stapelbar: false, modell: "",
     werte: [["Heilung", "15 (nicht über das maximale Leben)"], ["Wirkung", "Defense +3 für 5 Minuten (ersetzt anderes Essen)"], ["Stapelbar", "nein"]], text: "Lange im Kessel geschmort." };
