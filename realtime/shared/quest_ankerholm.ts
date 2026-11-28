@@ -4,17 +4,20 @@
  * vertreibt die Plünderer des „Schwarzen Ole“, wählt seinen Weg und legt mit Telse ab (Abschluss auf der Insel). Nach einem Bildwechsel steht man in der Waldmark,
  * ohne Begrüßung – Quest 1 spricht einen an wie heute (KANON d484b2d46, #191).
  * Acht Abschnitte (der achte ist der Abschluss bei Telse; im Questlog je ein Satz, Gruppen), etwa 12 Minuten. Jeder Abschnitt erklärt die Bedienung in einem Satz (HILFE, für die Oberfläche).
- * ENTWURF (shared/quest_entwuerfe.ts), bis die Insel steht: Welt (Insel, Steg der Waldmark), Figuren, Systeme (Start auf der Insel, Übungspuppen, Überfahrt nach dem Abschluss),
- * Integration (Kiefer und Kiefernstamm, Schiffsbeschläge, Plünderer und Schwarzer Ole). Die Stellen unten sind PLATZHALTER, bis Welt die Insel baut.
+ * ENTWURF bis Welts Insel und Integrations Gegenstände da sind; dann im Spiel, aber nur für neue Figuren mit dem Merker „ankerholm“ (Systeme, shared/ankerholm.ts; Schalter AUS bis A3). Alte Helden sehen die Quest nie.
+ * Die Wahl der Ausrüstung: als ganzer Satz im Abschlussfenster bei Telse (belohnung.wahl, KANON „Belohnung zur Auswahl“). Nach dem Abholen: QuestDef.ankunft (Bildwechsel in die Waldmark).
+ * Die Stellen unten sind PLATZHALTER auf Systemes Insel-Lage (ANKERHOLM.insel), bis Welt die Insel baut. Integration: Kiefer und Kiefernstamm, Schiffsbeschläge, Plünderer und Schwarzer Ole.
  */
-import type { QuestDef, Bed, QuestFigur, Geben } from "./questbau";
+import type { QuestDef, Bed, QuestFigur, Geben, WahlOption } from "./questbau";
+import { ANKERHOLM as INSEL } from "./ankerholm";
+import { HEIM } from "./wegstein";
 
 type Feld = [number, number];
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
 const L = (offen: string[], erledigt: string[] = []): Bed => ({ ...LAEUFT, offen, erledigt });
 
-/* ───── Stellen: PLATZHALTER (Insel etwa 120 × 90 Felder, linke obere Ecke AX | AY) – Welt ersetzt sie durch die gebauten ───── */
-const AX = 100, AY = 100, A = (dx: number, dy: number): Feld => [AX + dx, AY + dy];
+/* ───── Stellen: PLATZHALTER (Insel etwa 120 × 90 Felder ab Systemes ANKERHOLM.insel; feuer = ANKERHOLM.feuer) – Welt ersetzt sie durch die gebauten ───── */
+const AX = INSEL.insel[0], AY = INSEL.insel[1], A = (dx: number, dy: number): Feld => [AX + dx, AY + dy];
 export const ANKERHOLM = {
   wrack: A(60, 84), feuer: A(66, 80), kochplatz: A(72, 80), steg: A(80, 86),   /* Südstrand */
   hain: A(58, 46),                                                              /* Kiefernhain in der Mitte */
@@ -25,21 +28,22 @@ export const ANKERHOLM = {
 const O = ANKERHOLM;
 
 /* ───── Figuren ───── */
-const TELSE: QuestFigur = { id: "telse", name: "Kapitänin Telse Brack", modell: "npc.hafen_frau", x: O.feuer[0] - 1.5, y: O.feuer[1], blick: [1, 0] };
-const ARVID: QuestFigur = { id: "arvid", name: "Arvid Thorn", modell: "npc.schmied", x: O.schmiede[0], y: O.schmiede[1] + 1.5, blick: [0, 1] };
-const MERLE: QuestFigur = { id: "merle", name: "Merle Haff", modell: "npc.moewen_fischerin", x: O.kochplatz[0], y: O.kochplatz[1] - 1.5, blick: [0, 1] };
-const HAUKE: QuestFigur = { id: "hauke", name: "Hauke Morn", modell: "npc.passwaechter", x: O.leuchtfeuer[0] + 2, y: O.leuchtfeuer[1] + 2, blick: [0, 1] };
+const TELSE: QuestFigur = { id: "telse_brack", name: "Kapitänin Telse Brack", modell: "npc.hafen_frau", x: O.feuer[0] - 1.5, y: O.feuer[1], blick: [1, 0] };
+const ARVID: QuestFigur = { id: "arvid_thorn", name: "Arvid Thorn", modell: "npc.schmied", x: O.schmiede[0], y: O.schmiede[1] + 1.5, blick: [0, 1] };
+const MERLE: QuestFigur = { id: "merle_haff", name: "Merle Haff", modell: "npc.moewen_fischerin", x: O.kochplatz[0], y: O.kochplatz[1] - 1.5, blick: [0, 1] };
+const HAUKE: QuestFigur = { id: "hauke_morn", name: "Hauke Morn", modell: "npc.passwaechter", x: O.leuchtfeuer[0] + 2, y: O.leuchtfeuer[1] + 2, blick: [0, 1] };
 
 /* ───── Gegenstände ───── */
 const G = (g: string, name: string): Geben => ({ g, name, fehlt: true });
 /** n Würmer als Köder (der Motor gibt je Eintrag einen) */
 const WUERMER = (n: number): Geben[] => Array.from({ length: n }, () => ({ g: "wurm", name: "ein Wurm" }));
-const UEBUNG = [{ g: "ritterschwert" }, { g: "rundschild" }, { g: "jagdbogen" }, { g: "hirtenstab" }];   /* Haukes Leihwaffen, er nimmt sie vor der Wahl zurück */
-const WEGE = {
-  nah: { text: "der Weg des Schwerts", saetze: [G("ritterschwert", "Trainingsschwert"), G("rundschild", "Trainingsschild"), G("lederpanzer", "Trainings-Lederpanzer")] },
-  fern: { text: "der Weg des Bogens", saetze: [G("jagdbogen", "Trainingsbogen"), G("lederpanzer", "Trainings-Lederpanzer")] },
-  magie: { text: "der Weg des Stabs", saetze: [G("hirtenstab", "Trainingsstab"), G("magiepanzer", "Trainingsrobe")] },
-};
+const UEBUNG = [{ g: "ritterschwert" }, { g: "rundschild" }, { g: "jagdbogen" }, { g: "hirtenstab" }];   /* Haukes Leihwaffen, er nimmt sie zurück (auch aus der Hand) */
+/** Die eigene Ausrüstung: ein ganzer Satz zur Wahl im Abschlussfenster bei Telse (#190) */
+const SAETZE: WahlOption[] = [
+  { id: "nah", name: "Weg des Schwertes", g: "ritterschwert", mit: [{ g: "rundschild" }, { g: "lederpanzer" }] },
+  { id: "fern", name: "Weg des Bogens", g: "jagdbogen", mit: [{ g: "lederpanzer" }] },
+  { id: "magie", name: "Weg des Stabes", g: "hirtenstab", mit: [{ g: "magiepanzer" }] },
+];
 
 export const ANKERHOLM_QUEST = "ankerholm_gestrandet";
 
@@ -56,9 +60,9 @@ export const ANKERHOLM_HILFE: Record<string, { pc: string; handy: string }> = {
     handy: "Leg eine Waffe an, indem du sie im Rucksack antippst. Dann tippe eine Übungspuppe an. Jede Puppe zeigt mit ihrer Farbe, welche Kampfart sie spürt." },
   pluenderer: { pc: "Klick einen Gegner an, um ihn anzugreifen. Leuchtet der Boden rot, geh aus dem Kreis. Klick Beute am Boden an, um sie aufzuheben.",
     handy: "Tippe einen Gegner an, um ihn anzugreifen. Leuchtet der Boden rot, lauf aus dem Kreis. Tippe Beute am Boden an, um sie aufzuheben." },
-  wahl: { pc: "Leg Haukes Übungswaffen ab (im Fenster der Ausrüstung anklicken), dann gib sie ihm zurück und wähle deinen Weg.",
-    handy: "Leg Haukes Übungswaffen ab (im Fenster der Ausrüstung antippen), dann gib sie ihm zurück und wähle deinen Weg." },
-  ablegen: { pc: "Sprich mit Telse, wenn du bereit bist. Sie bringt dich in die Waldmark; nach Ankerholm kommst du nicht zurück.", handy: "Sprich mit Telse, wenn du bereit bist. Sie bringt dich in die Waldmark; nach Ankerholm kommst du nicht zurück." },
+  zurueck: { pc: "Sprich mit Hauke, um ihm die Übungswaffen zurückzugeben. Was du in der Hand hältst, nimmt er auch.", handy: "Sprich mit Hauke, um ihm die Übungswaffen zurückzugeben. Was du in der Hand hältst, nimmt er auch." },
+  ablegen: { pc: "Sprich mit Telse. Im Abschlussfenster wählst du deinen Weg: Schwert, Bogen oder Stab. Danach bringt dich die Seeschwalbe in die Waldmark.",
+    handy: "Sprich mit Telse. Im Abschlussfenster wählst du deinen Weg: Schwert, Bogen oder Stab. Danach bringt dich die Seeschwalbe in die Waldmark." },
 };
 
 /* Telse: rau, knapp, Seemannsflüche ohne Fluchworte, im Grunde fürsorglich. Arvid: ruhig, spricht über Werkstücke wie über Menschen.
@@ -69,33 +73,35 @@ export const QUEST_ANKERHOLM: QuestDef = {
   logAngeboten: "Kapitänin Telse Brack sitzt am Feuer der Mannschaft.",
   logAbgabe: "Die Seeschwalbe ist geflickt. Bring Telse die Beschläge und leg mit ihr ab: Sie bringt dich in die Waldmark.",
   logFertig: "Ankerholm liegt hinter dir. Die Seeschwalbe hat dich in die Waldmark gebracht, um die Splitterlande zu erkunden.",
-  geber: "telse",
+  geber: "telse_brack",
+  voraussetzungen: [{ text: "Neu in den Splitterlanden (Ankunft mit der Seeschwalbe)", wenn: { merker: INSEL.merker } }],
+  ankunft: { ...HEIM },
   figuren: [TELSE, ARVID, MERLE, HAUKE],
   schritte: [
     /* 1. Gestrandet */
-    { id: "telse", text: "Telse am Feuer der Mannschaft finden", ereignis: { art: "antwort" }, gruppe: "gestrandet", bei: "telse", wo: "telse",
+    { id: "telse_brack", text: "Telse am Feuer der Mannschaft finden", ereignis: { art: "antwort" }, gruppe: "gestrandet", bei: "telse_brack", wo: "telse_brack",
       log: "Die Seeschwalbe ist auf Grund gelaufen. Lauf zum Feuer der Mannschaft am Strand und sprich mit Kapitänin Telse Brack." },
     /* 2. Ein neuer Mast */
-    { id: "kiefern", text: "Drei Kiefernstämme fällen", ereignis: { art: "sammeln", ziel: "kiefer" }, anzahl: 3, nach: ["telse"], gruppe: "mast", wo: O.hain,
+    { id: "kiefern", text: "Drei Kiefernstämme fällen", ereignis: { art: "sammeln", ziel: "kiefer" }, anzahl: 3, nach: ["telse_brack"], gruppe: "mast", wo: O.hain,
       log: "Telse braucht einen neuen Mast. Fäll im Kiefernhain drei Kiefern ({n:kiefern})." },
-    { id: "mast", text: "Die Stämme zum Wrack bringen", ereignis: { art: "antwort" }, nach: ["kiefern"], gruppe: "mast", bei: "telse", wo: "telse",
+    { id: "mast", text: "Die Stämme zum Wrack bringen", ereignis: { art: "antwort" }, nach: ["kiefern"], gruppe: "mast", bei: "telse_brack", wo: "telse_brack",
       log: "Bring Telse die drei Kiefernstämme." },
     /* 3. Beschläge */
-    { id: "erz", text: "Zwei Kupfererz abbauen", ereignis: { art: "sammeln", ziel: "kupfer" }, anzahl: 2, nach: ["mast"], gruppe: "beschlaege", bei: "arvid", wo: O.adern,
+    { id: "erz", text: "Zwei Kupfererz abbauen", ereignis: { art: "sammeln", ziel: "kupfer" }, anzahl: 2, nach: ["mast"], gruppe: "beschlaege", bei: "arvid_thorn", wo: O.adern,
       log: "Für den Mast braucht es Beschläge. Hol dir bei Arvid Thorn in der Schmiede im Osten eine Spitzhacke und bau an den Kupferadern zwei Kupfererz ab ({n:erz})." },
     { id: "barren", text: "Einen Kupferbarren schmelzen", ereignis: { art: "herstellen", rezept: "barren_kupfer" }, nach: ["erz"], gruppe: "beschlaege", wo: O.schmiede,
       log: "Schmilz am Ofen einen Kupferbarren. Als Brennholz nimmst du Arvids Treibholz." },
     { id: "beschlaege", text: "Schiffsbeschläge schmieden", ereignis: { art: "herstellen", rezept: "schiffsbeschlaege" }, nach: ["barren"], gruppe: "beschlaege", wo: O.schmiede,
       log: "Schmiede am Amboss die Schiffsbeschläge." },
     /* 4. Proviant */
-    { id: "fische", text: "Zwei Bachlinge fangen", ereignis: { art: "sammeln", ziel: "bachling" }, anzahl: 2, nach: ["beschlaege"], gruppe: "proviant", bei: "merle", wo: O.steg,
+    { id: "fische", text: "Zwei Bachlinge fangen", ereignis: { art: "sammeln", ziel: "bachling" }, anzahl: 2, nach: ["beschlaege"], gruppe: "proviant", bei: "merle_haff", wo: O.steg,
       log: "Die Mannschaft hat Hunger. Hol dir bei Merle Haff am Kochplatz eine Angel und fang am Steg zwei Bachlinge ({n:fische})." },
     { id: "braten", text: "Zwei Bachlinge braten", ereignis: { art: "herstellen", rezept: "fisch_bachling_gebraten" }, anzahl: 2, nach: ["fische"], gruppe: "proviant", wo: O.feuer,
       log: "Brat die Bachlinge am Feuer der Mannschaft ({n:braten})." },
-    { id: "kosten", text: "Merle kosten lassen", ereignis: { art: "antwort" }, nach: ["braten"], gruppe: "proviant", bei: "merle", wo: "merle",
+    { id: "kosten", text: "Merle kosten lassen", ereignis: { art: "antwort" }, nach: ["braten"], gruppe: "proviant", bei: "merle_haff", wo: "merle_haff",
       log: "Lass Merle einen gebratenen Bachling kosten. Den anderen behältst du – Essen heilt." },
     /* 5. Haukes Lehre */
-    { id: "puppe_nah", text: "Die rote Puppe mit dem Schwert treffen", ereignis: { art: "treffen", ziel: "puppe_nah", waffe: "nah" }, nach: ["kosten"], gruppe: "lehre", bei: "hauke", wo: O.puppen,
+    { id: "puppe_nah", text: "Die rote Puppe mit dem Schwert treffen", ereignis: { art: "treffen", ziel: "puppe_nah", waffe: "nah" }, nach: ["kosten"], gruppe: "lehre", bei: "hauke_morn", wo: O.puppen,
       log: "Am alten Leuchtfeuer im Norden lebt Hauke Morn. Hol dir bei ihm Übungswaffen, leg das Trainingsschwert an und triff die rote Puppe." },
     { id: "puppe_fern", text: "Die grüne Puppe mit dem Bogen treffen", ereignis: { art: "treffen", ziel: "puppe_fern", waffe: "fern" }, nach: ["puppe_nah"], gruppe: "lehre", wo: O.puppen,
       log: "Leg den Trainingsbogen an und triff die grüne Puppe." },
@@ -106,43 +112,44 @@ export const QUEST_ANKERHOLM: QuestDef = {
       log: "Die Splitter des Sturms locken Plünderer an. Vertreib in der Bucht im Nordwesten drei von ihnen ({n:pluenderer})." },
     { id: "ole", text: "Den Schwarzen Ole besiegen", ereignis: { art: "erlegen", typ: "schwarzer_ole" }, nach: ["pluenderer"], gruppe: "pluenderer", wo: O.bucht,
       log: "Ihr Anführer, der Schwarze Ole, stellt sich dir. Wenn der Boden um ihn rot leuchtet, geh aus dem Kreis!" },
-    /* 7. Die Wahl */
-    { id: "wahl", text: "Bei Hauke den eigenen Weg wählen", ereignis: { art: "antwort" }, nach: ["ole"], gruppe: "wahl", bei: "hauke", wo: "hauke",
-      log: "Leg Haukes Übungswaffen ab, gib sie ihm zurück und wähle deinen Weg: Schwert, Bogen oder Stab." },
+    /* 7. Die Wahl (Haukes Rat; gewählt wird im Abschlussfenster bei Telse) */
+    { id: "zurueck", text: "Hauke die Übungswaffen zurückgeben", ereignis: { art: "antwort" }, nach: ["ole"], gruppe: "zurueck", bei: "hauke_morn", wo: "hauke_morn",
+      log: "Die Plünderer sind fort. Gib Hauke seine Übungswaffen zurück – und überleg dir, welcher Weg deiner ist: Schwert, Bogen oder Stab." },
   ],
   dialoge: {
-    telse: {
+    telse_brack: {
       reden: [
-        { wenn: NEU, zeilen: ["Telse zieht dich aus dem Wind ans Feuer. „Da bist du ja. Hab dich schon bei den Fischen gesehen.“",
+        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Telse zieht dich aus dem Wind ans Feuer. „Da bist du ja. Hab dich schon bei den Fischen gesehen.“",
           "Willkommen auf Ankerholm. Ein Stein mit einem Leuchtturm, mitten im Meer. Und wir sitzen drauf, mit einem Schiff ohne Mast."], antworten: ["annehmen"] },
-        { wenn: L(["telse"]), zeilen: ["Gut, du stehst. Das ist mehr, als ich vom Mast sagen kann."], antworten: ["telse_auftrag"] },
+        { wenn: L(["telse_brack"]), zeilen: ["Gut, du stehst. Das ist mehr, als ich vom Mast sagen kann."], antworten: ["telse_auftrag"] },
         { wenn: L(["mast"], ["kiefern"]), zeilen: ["Riecht nach Harz. Du warst im Hain."], antworten: ["staemme", "tschuess"] },
         { wenn: L(["kiefern"]), zeilen: ["Drei Kiefern aus dem Hain, gerade gewachsen. Mehr brauch ich nicht. Erstmal."], antworten: ["beil_neu", "tschuess"] },
         { wenn: { ...LAEUFT, alle: true }, zeilen: ["Der Mast steht, die Leute sind satt. Und du siehst aus, als wüsstest du jetzt, wohin.",
-          "Gib mir die Beschläge, dann legen wir ab. Wir bringen dich zum Festland, in die Waldmark. Dort fangen alle an, die neu in die Splitterlande kommen. Von da an gehört die Welt dir: erkunde sie."], antworten: ["ablegen", "noch_nicht"] },
-        { wenn: L(["wahl"], ["mast"]), zeilen: ["Arvid sagt, ohne Beschläge hält mir der Mast keine halbe Stunde. Hilf ihm. Und dann hilf, wem du sonst begegnest. So geht das auf See."], antworten: ["tschuess"] },
+          "Gib mir die Beschläge, dann legen wir ab. Wir bringen dich zum Festland, in die Waldmark. Dort fangen alle an, die neu in die Splitterlande kommen. Von da an gehört die Welt dir: erkunde sie.",
+          "Und in der Kiste da liegt Ausrüstung, die keiner mehr braucht. Such dir aus, was zu deinem Weg passt."], antworten: ["ablegen", "noch_nicht"] },
+        { wenn: L(["zurueck"], ["mast"]), zeilen: ["Arvid sagt, ohne Beschläge hält mir der Mast keine halbe Stunde. Hilf ihm. Und dann hilf, wem du sonst begegnest. So geht das auf See."], antworten: ["tschuess"] },
         { wenn: FERTIG, zeilen: ["Na, Landratte? Ist das Festland so, wie du dachtest?"], antworten: ["tschuess"] },
         { zeilen: ["Was ist?"], antworten: ["tschuess"] },
       ],
       optionen: [
-        { id: "annehmen", text: "Was ist passiert?", folge: [{ f: { start: true, erledige: ["telse"], geben: [G("holzbeil_training", "Trainings-Holzbeil")],
+        { id: "annehmen", text: "Was ist passiert?", folge: [{ f: { start: true, erledige: ["telse_brack"], geben: [G("holzbeil_training", "Trainings-Holzbeil")],
           zeilen: ["Ein Splittersturm. Blaues Licht vom Himmel, wie Hagel. Hat den Mast in zwei Stücke gehauen, und das Riff hat den Rest gemacht.",
             "Keiner tot. Das ist was. Aber ohne Mast kommen wir hier nicht weg.", "Hier, ein Holzbeil. Im Hain stehen Kiefern. Fäll mir drei, gerade gewachsen, und bring sie her."] } }] },
-        { id: "telse_auftrag", text: "Was soll ich tun?", folge: [{ f: { erledige: ["telse"], geben: [G("holzbeil_training", "Trainings-Holzbeil")],
+        { id: "telse_auftrag", text: "Was soll ich tun?", folge: [{ f: { erledige: ["telse_brack"], geben: [G("holzbeil_training", "Trainings-Holzbeil")],
           zeilen: ["Ein neuer Mast. Hier, ein Holzbeil. Im Hain stehen Kiefern. Fäll mir drei und bring sie her."] } }] },
         { id: "beil_neu", text: "Ich habe kein Holzbeil mehr.", folge: [{ f: { geben: [G("holzbeil_training", "Trainings-Holzbeil")], zeilen: ["Hier ist noch eins. Halt es fest, das hier ist kein Laden."],
           nichtsZuGeben: ["Du hast doch eins. Sieh in deinen Rucksack."] } }] },
         { id: "staemme", text: "Hier sind drei Kiefernstämme.", folge: [{ f: { erledige: ["mast"], nehmen: [{ g: "stamm_kiefer", n: 3 }],
           zeilen: ["Telse wiegt einen Stamm in der Hand. „Gut. Gerade und zäh.“", "Aber ein Mast ohne Beschläge ist ein Baum mit Ehrgeiz. Arvid hat in den Felsen im Osten eine Schmiede gebaut. Geh ihm zur Hand."] } }] },
         { id: "ablegen", text: "Hier sind die Beschläge. Ich bin bereit, legen wir ab.", folge: [{ f: { abschluss: true, nehmen: [{ g: "schiffsbeschlaege" }],
-          zeilen: ["Telse schlägt die Beschläge selbst an den Mast. „Alle Mann an Bord! Wir segeln!“",
+          zeilen: ["Telse schlägt die Beschläge selbst an den Mast. „Alle Mann an Bord! Wir segeln! Und du: Nimm dir aus der Kiste, was zu dir passt.“",
             "Die Seeschwalbe gleitet vom Riff. Ankerholm wird klein, dann ist es nur noch ein Licht hinter euch.",
             "„Wir legen an der Küste an. Von dort bringt dich ein Fuhrwerk in die Waldmark. Sieh dich um, hilf, wo du kannst – die Splitterlande warten auf dich.“"] } }] },
         { id: "noch_nicht", text: "Noch nicht.", folge: [{ f: { zeilen: ["Dann beeil dich. Der Wind wartet nicht ewig."] } }] },
         { id: "tschuess", text: "Bis später.", folge: [{ f: { zeilen: ["Mhm."] } }] },
       ],
     },
-    arvid: {
+    arvid_thorn: {
       reden: [
         { wenn: L(["erz"], ["mast"]), zeilen: ["Arvid sieht nicht auf. Er feilt an einer Schiene, die schon glatt ist.", "Telse schickt dich? Dann brauchen wir Beschläge. Kupfer. Hier wächst es aus dem Fels."], antworten: ["arvid_auftrag", "tschuess"] },
         { wenn: L(["beschlaege"], ["mast"]), zeilen: ["Das Kupfer ist weich. Man muss es nicht zwingen. Nur überreden."], antworten: ["arvid_auftrag", "tschuess"] },
@@ -158,7 +165,7 @@ export const QUEST_ANKERHOLM: QuestDef = {
         { id: "tschuess", text: "Bis später.", folge: [{ f: { zeilen: ["Mhm."] } }] },
       ],
     },
-    merle: {
+    merle_haff: {
       reden: [
         { wenn: L(["fische"], ["beschlaege"]), zeilen: ["Merle winkt mit einem Holzlöffel. „Du! Ja, du! Hast du Hunger? Ich auch. Alle haben Hunger. Und ich hab nichts im Topf.“"], antworten: ["merle_auftrag", "tschuess"] },
         { wenn: L(["kosten"], ["braten"]), zeilen: ["Das riecht ja! Gib her, gib her. Ich muss doch probieren, ob's taugt."], antworten: ["kosten", "tschuess"] },
@@ -177,16 +184,16 @@ export const QUEST_ANKERHOLM: QuestDef = {
         { id: "tschuess", text: "Bis später.", folge: [{ f: { zeilen: ["Bis gleich!"] } }] },
       ],
     },
-    hauke: {
+    hauke_morn: {
       reden: [
         { wenn: L(["puppe_nah"], ["kosten"]), zeilen: ["Ein alter Mann in einem Mantel der Wacht stützt sich auf einen Stock. „Besuch. Nach sieben Wintern. Und dann gleich ein ganzes Schiff.“",
           "Hauke Morn, Wacht von Ankerholm. Das Feuer hier hab ich am Brennen gehalten, damit keiner auf die Riffe läuft. Ihr seid trotzdem draufgelaufen."], antworten: ["hauke_auftrag", "tschuess"] },
         { wenn: L(["puppe_magie"], ["puppe_nah"]), zeilen: ["Drei Puppen, drei Wege. Rot für das Schwert, grün für den Bogen, blau für den Stab. Jede spürt nur ihre Art."], antworten: ["hauke_auftrag", "tschuess"] },
         { wenn: L(["ole"], ["puppe_magie"]), zeilen: ["Hörst du das? Rufe in der Bucht. Die Plünderer. Der Sturm hat Splitter auf die Insel geworfen, und die wollen sie haben.",
           "Ihr Anführer heißt Ole. Der Schwarze Ole. Er schlägt um sich, wenn man ihm zu nahe kommt. Dann tritt zurück."], antworten: ["tschuess"] },
-        { wenn: L(["wahl"], ["ole"]), zeilen: ["Der Schwarze Ole kommt nicht wieder. Das hab ich lange nicht gesehen.", "Du hast alle drei Wege versucht. Jetzt such dir einen aus. Gib mir meine Übungswaffen zurück, dann bekommst du deine eigenen."],
-          antworten: ["weg_nah", "weg_fern", "weg_magie", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["wahl"] }, zeilen: ["Geh zur Seeschwalbe. Und grüß das Festland von mir. Vielleicht komm ich irgendwann nach."], antworten: ["tschuess"] },
+        { wenn: L(["zurueck"], ["ole"]), zeilen: ["Der Schwarze Ole kommt nicht wieder. Das hab ich lange nicht gesehen.", "Du hast alle drei Wege versucht. Gib mir meine Übungswaffen zurück. Deine eigenen suchst du dir bei Telse aus."],
+          antworten: ["zurueckgeben", "tschuess"] },
+        { wenn: { ...LAEUFT, erledigt: ["zurueck"] }, zeilen: ["Geh zur Seeschwalbe. Und grüß das Festland von mir. Vielleicht komm ich irgendwann nach."], antworten: ["tschuess"] },
         { wenn: FERTIG, zeilen: ["Das Feuer brennt noch."], antworten: ["tschuess"] },
         { zeilen: ["Hauke schaut aufs Meer."], antworten: ["tschuess"] },
       ],
@@ -195,18 +202,16 @@ export const QUEST_ANKERHOLM: QuestDef = {
           geben: [G("ritterschwert", "Trainingsschwert"), G("rundschild", "Trainingsschild"), G("jagdbogen", "Trainingsbogen"), G("hirtenstab", "Trainingsstab")],
           zeilen: ["Kämpfen? Hm. Die Splitterlande sind kein Ort für Leute, die es nicht können.",
             "Hier. Schwert und Schild, ein Bogen, ein Stab. Alles geliehen. Drüben auf dem Platz stehen drei Puppen: Erst das Schwert an die rote, dann der Bogen an die grüne, dann der Stab an die blaue."] } }] },
-        ...(["nah", "fern", "magie"] as const).map((w) => ({ id: "weg_" + w, text: `Ich wähle ${WEGE[w].text}. (${WEGE[w].saetze.map((x) => x.name).join(", ")})`,
-          folge: [{ f: { erledige: ["wahl"], nehmen: UEBUNG, geben: WEGE[w].saetze.map((x) => ({ g: x.g, name: x.name })),
-            zeilen: [`Hauke nimmt die Übungswaffen zurück und legt dir dafür ${w === "nah" ? "ein Schwert, einen Schild und einen Lederpanzer" : w === "fern" ? "einen Bogen und einen Lederpanzer" : "einen Stab und eine Robe"} hin.`,
-              w === "nah" ? "Das Schwert also. Wer vorne steht, schützt die anderen. Vergiss das nicht." : w === "fern" ? "Der Bogen. Wer weit sieht, sieht die Gefahr zuerst. Halte Abstand, und halte Ruhe."
-                : "Der Stab. Die Splitter singen für die, die zuhören. Hör gut zu.",
-              "Die anderen Wege laufen dir nicht weg. Im Festland verkaufen sie solche Sachen für ein paar Splitter. Jetzt geh. Die Seeschwalbe wartet."] } }] })),
+        { id: "zurueckgeben", text: "Hier sind deine Übungswaffen zurück.", folge: [{ f: { erledige: ["zurueck"], nehmen: UEBUNG,
+          zeilen: ["Hauke nimmt Schwert, Schild, Bogen und Stab und hängt sie an die Wand, ordentlich, wie man es in der Wacht lernt.",
+            "Welcher Weg ist deiner? Das Schwert: Wer vorne steht, schützt die anderen. Der Bogen: Wer weit sieht, sieht die Gefahr zuerst. Der Stab: Die Splitter singen für die, die zuhören.",
+            "Telse hat eine Kiste an Bord, mit allem, was du für jeden Weg brauchst. Wähl dort. Und die anderen Wege laufen dir nicht weg – auf dem Festland verkaufen sie solche Sachen für ein paar Splitter."] } }] },
         { id: "tschuess", text: "Bis später.", folge: [{ f: { zeilen: ["Geh mit dem Wind."] } }] },
       ],
     },
   },
   glueckwunsch: "Gute Fahrt! Die Waldmark wartet – und mit ihr die ganzen Splitterlande.",
-  belohnungText: "Belohnung: kleine XP in allen gelernten Berufen und Kampfarten, 50 Splitter",
-  belohnung: { xp: { staerke: 100, defense: 100, fernkampf: 100, magie: 100 }, berufe: { holzfaellerei: 100, bergbau: 100, schmieden: 100, fischen: 100, kochen: 100 }, splitter: 50 },
+  belohnungText: "Belohnung: deine Ausrüstung zur Wahl (Schwert, Bogen oder Stab), kleine XP in allen gelernten Berufen und Kampfarten, 50 Splitter",
+  belohnung: { xp: { staerke: 100, defense: 100, fernkampf: 100, magie: 100 }, berufe: { holzfaellerei: 100, bergbau: 100, schmieden: 100, fischen: 100, kochen: 100 }, splitter: 50, wahl: SAETZE },
   punkte: 1,
 };
