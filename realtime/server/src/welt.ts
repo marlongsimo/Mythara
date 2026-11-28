@@ -26,6 +26,7 @@ import { schiffAnfrage } from "./schiffe";
 import { KENNUNG_MAX, TYP_MAX } from "../../shared/questbau";
 import { merkerHat, merkerDazu, bezahlen } from "./inventar";
 import { ANKERHOLM } from "../../shared/ankerholm";
+import { haufenVon, meldungNehmen } from "./tod";
 import { questDef } from "../../shared/quests";
 import { bossWahlSetzen } from "./bosse";
 import { anzahlVon as invAnzahl, ladungen as invLadungen, ladungAbziehen, reisekarteFrei, reisekarteNutzen , petAktiv, petAktivSetzen } from "./inventar";
@@ -62,7 +63,9 @@ const spieler = new Set<Spieler>(); let naechste = 1, holzBereit = false;
 /** Wie viele gerade in der Welt sind (Weltenwahl auf der Willkommensseite) */
 export const weltOnline = (): number => spieler.size;
 /** Eine Systemzeile an einen Spieler (z. B. aus der Kampfwelt) */
-export function systemAn(nutzer: string, text: string): void { for (const s of spieler) if (s.nutzer === nutzer) senden(s, { t: "chat", kanal: "system", text, zeit: Date.now() }); }
+/** A3: eine Nachricht an alle Welt-Verbindungen dieses Kontos (Todeshaufen für die Karte) */
+export function anNutzer(nutzer: string, m: object): void { for (const s of spieler) if (s.nutzer === nutzer) senden(s, m); }
+export function systemAn(nutzer: string, text: string): number { let n = 0; for (const s of spieler) if (s.nutzer === nutzer) { senden(s, { t: "chat", kanal: "system", text, zeit: Date.now() }); n++; } return n; }
 export const TELEPORT_PAUSE_MS = Number(process.env.TELEPORT_PAUSE_MS || 5 * 60 * 1000); const teleportZuletzt = new Map<string, number>();
 /* Wegstein (shared/wegstein.ts, Phase 3a): eigene Abklingzeit; das Ziel merkt sich der Server 2 min lang (bis die neue Kampfverbindung steht) – die Kampfwelt (index.ts zoneBetreten) setzt den Helden dorthin,
    nicht an die Stelle, die der Browser meldet */
@@ -170,6 +173,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       system(ort, `${s.name} ist da.`, s); console.log("Welt:", s.name, "in", ort, "·", spieler.size, "unterwegs");
       { const ich = s; void inventarLaden(H.sb, nutzer).then((iv) => { if (!iv || !spieler.has(ich)) return; senden(ich, { t: "inventar", inv: iv.inv }); ich.invAus = inventarHoeren(nutzer, (inv) => senden(ich, { t: "inventar", inv })); }); } /* das Inventar gehört dem Server (Migration 043) */
       senden(s, { t: "baeume", weg: gefaellte() }); /* Holzfällerei: welche Bäume gerade Stumpf sind */
+      { const l = haufenVon(nutzer); if (l.length) senden(s, { t: "todeshaufen", liste: l }); const m = meldungNehmen(nutzer); if (m) senden(s, { t: "chat", kanal: "system", text: m, zeit: jetzt }); } /* A3: eigene Todeshaufen (Karte) und die Todesmeldung, falls sie beim Neuladen nicht ankam */
       senden(s, { t: "adern", weg: leereAdern() }); /* Bergbau: welche Adern gerade leer sind */
       senden(s, { t: "pflanzen", weg: abgeerntete() }); senden(s, { t: "lichter", weg: verloschene() }); senden(s, { t: "fanggruende", weg: leereFangstellen() }); senden(s, { t: "kraeuter", weg: abgeschnittene() }); senden(s, { t: "wurmacker", weg: leereWurmstellen() }); /* Fischen: welche Stellen gerade ruhen */ /* Splitterbinden: verloschene Seelenlichter */ /* Handwerk: welche Flachs- und Hanfpflanzen abgeerntet sind */
       { const ich = s; void questsLaden(H.sb, nutzer).then((q) => { if (!spieler.has(ich)) return; senden(ich, { t: "quests", b: q, punkte: punkte(nutzer) }); ich.questAus = questHoeren(nutzer, (nb, p) => senden(ich, { t: "quests", b: nb, punkte: p }));
