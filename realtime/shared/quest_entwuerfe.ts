@@ -9,6 +9,6 @@ import { QUEST_ANKERHOLM } from "./quest_ankerholm";
 
 /** Entwurf → worauf er wartet (Issue) */
 export const ENTWUERFE: { q: QuestDef; wartet: string }[] = [
-  { q: QUEST_ANKERHOLM, wartet: "#190 (Systeme fertig, 7f148022b): Welt – die Insel Ankerholm (Figuren stehen noch auf Platzhaltern bei ANKERHOLM.insel); Integration – Baum kiefer und stamm_kiefer, Rezept und Gegenstand schiffsbeschlaege, Gegner pluenderer und schwarzer_ole in config" },
+  { q: QUEST_ANKERHOLM, wartet: "#190: Welt – Insel Ankerholm fertig gebaut (Region noch Entwurf, Kiefern-Standorte); Systeme – Kennzeichen einsteiger (9eb8098aa) auf ausgabe/naechste. Integrations Bausteine sind da (e2d4642bd)" },
   { q: QUEST_I4, wartet: "Block I: Gegner ockermutter (Systeme/Figuren), ihr Bau unter der Ockerkanzel als Instanz (Welt)" },
 ];
