@@ -69,6 +69,7 @@ Gute Spieler werden dadurch schneller, schwächere schaffen den Boss trotzdem, n
 - Großangriffe: Ankündigung, Wirkung, Gegenmittel
 - Schwächefenster: Auslöser, Dauer
 - allein, Gruppe oder beides
+- Tod: **sicher** (nichts verlieren) oder **gefährlich** (alles außer Nicht-Handelbarem verlieren), siehe `tod.md`
 - Beute
 
 ## Offen
