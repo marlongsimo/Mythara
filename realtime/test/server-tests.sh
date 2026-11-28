@@ -103,6 +103,7 @@ TESTS=(
   ankerholm-welt
   ankerholm-quest-welt
   tod
+  a5-bausteine
   tod-welt
   tod-orte
   gegnerbeute-berufe

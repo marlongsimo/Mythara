@@ -8,7 +8,7 @@ import type { Skill } from "./kampfwerte";
 
 export type WirkArt = "essen" | "trank";
 /** Was eine Wirkung verändert: Skill-Level (+n, wie ein Trank in anderen Spielen) oder die Erholung der Ausdauer (Anteil, 0.25 = 25 % schneller) */
-export type WirkWert = Skill | "ausdauer" | "bemerken" | "magieSchaden"; /* magieSchaden (#176, Splittersicht): Prozentpunkte auf den Max Hit der Magie */ /* bemerken (#133, Nebelschleier): Anteil der Weite, auf die Gegner einen bemerken (0,75 = ein Viertel später) */
+export type WirkWert = Skill | "ausdauer" | "bemerken" | "magieSchaden" | "tempo"; /* tempo (#180, Leichtfuß): Anteil schneller laufen (0,1 = 10 %) */ /* magieSchaden (#176, Splittersicht): Prozentpunkte auf den Max Hit der Magie */ /* bemerken (#133, Nebelschleier): Anteil der Weite, auf die Gegner einen bemerken (0,75 = ein Viertel später) */
 export interface Wirkung { id: string; art: WirkArt; werte: Partial<Record<WirkWert, number>>; bis: number }
 export interface WirkDef { id: string; art: WirkArt; werte: Partial<Record<WirkWert, number>>; ms: number; name: string; /** kurz, für Symbol und Rucksack */ text: string; symbol: string }
 
@@ -53,6 +53,8 @@ export function skillPlus(w: Wirkung[] | undefined, jetzt = Date.now()): Partial
 /** #176: Prozentpunkte Magieschaden aller laufenden Wirkungen (Splittersicht) */
 export const magieSchadenPlus = (w: Wirkung[] | undefined, jetzt = Date.now()): number => wirkungenAktiv(w, jetzt).reduce((s, x) => s + (x.werte.magieSchaden || 0), 0);
 /** Faktor auf die Erholung der Ausdauer (1 = normal) */
+/** #180: Laufen mal (Leichtfuß-Trank: tempo 0,1 → 1,1) */
+export const tempoMal = (w: Wirkung[] | undefined, jetzt = Date.now()): number => 1 + wirkungenAktiv(w, jetzt).reduce((s, x) => s + (x.werte.tempo || 0), 0);
 export const ausdauerMal = (w: Wirkung[] | undefined, jetzt = Date.now()): number => 1 + wirkungenAktiv(w, jetzt).reduce((s, x) => s + (x.werte.ausdauer || 0), 0);
 /** Gespeicherte Wirkungen prüfen (nur bekannte, mit Werten aus der Liste, höchstens eine je Art) */
 export function wirkungenPruefen(roh: unknown): Wirkung[] {

@@ -13,7 +13,8 @@ const TICK_MS = process.env.HANDWERK_TICK_MS !== undefined ? Number(process.env.
 import { berufAn, beruf } from "../../shared/berufe";
 import { levelAus } from "../../shared/kampfwerte";
 import "../../shared/zunft"; /* #167: Zunft-Stationen und -Türen eintragen */
-import { GEGENSTAENDE } from "../../shared/gegenstaende";
+import { GEGENSTAENDE, fachG, type Daten } from "../../shared/gegenstaende";
+import { inventarVon } from "./inventar";
 import { aufnehmen, abgeben, anzahlVon, berufXp, berufXpDazu, platzFuer, ladungen, ladungenDazu, waffeLadung, waffeLadenDazu, waffeEntladen, wartenVon, wartenSetzen, ladungMax, merkerHat, merkerDazu } from "./inventar";
 import { LADUNG_MAX, RESONANZ_MAL, AN_WAFFE, WAFFE_LADUNG_MAX } from "../../shared/splitterbinden";
 
@@ -49,7 +50,11 @@ const entladen = (r: Rezept): boolean => r.ergebnis === "entladen:" + AN_WAFFE;
 function waffePasst(nutzer: string, r: Rezept): string | null { const w = waffeLadung(nutzer), G = w && GEGENSTAENDE[w.g]; if (!w || !G || !G.waffe) return "Leg die Waffe an, die du laden willst.";
   if (entladen(r)) return w.n > 0 ? null : `${G.name} ist nicht geladen.`;
   if (r.fuer === "stufe70" || G.passiv) return r.fuer === "stufe70" && G.passiv ? null : G.passiv ? `${G.name} lädst du mit einem Splitter je Ladung (Waffe der Stufe 70).` : `Dieses Binden ist für Waffen der Stufe 70 – ${G.name} ist keine.`; /* #151 */
+  if (!entladen(r) && w.n > 0 && (w.art || undefined) !== (r.ladungArt || undefined)) return `${G.name} trägt noch ${w.art === "gruen" ? "grüne" : "gewöhnliche"} Ladungen – erst am Bindestein entladen.`; /* #180: eine Art je Waffe */
   if (r.fuer && G.seltenheit !== r.fuer) return `Dieses Binden ist für ${r.fuer === "selten" ? "seltene" : r.fuer === "episch" ? "epische" : r.fuer === "legendaer" ? "legendäre" : "mythische"} Waffen – ${G.name} ist das nicht.`; return null; }
+/** #180 Aufwertung: die Daten (gebunden) des ersten Stücks dieser Art im Rucksack – ohne Ladung (die gehört nicht zum neuen Stück) */
+function datenVonZutat(nutzer: string, g: string): Daten | undefined { const I = inventarVon(nutzer); if (!I) return undefined; const f = I.rucksack.find((x: Parameters<typeof fachG>[0]) => fachG(x) === g);
+  const d = f && typeof f !== "string" ? f.d : undefined; return d && d.gebunden ? { gebunden: true } : undefined; }
 /** Welche Sorte einer Zutat nehmen: die erste, von der genug da ist */
 const sorte = (nutzer: string, g: string[], n: number) => g.find((x) => anzahlVon(nutzer, x) >= n) || null;
 /** Was fehlt für ein Stück (null = alles da); spar: diese Zutat (Index) braucht eine Einheit weniger (Glut) */
@@ -116,6 +121,7 @@ function fertigStueck(a: Arbeit): boolean {
     senden(s, { t: "handwerk", tat: "fertig", rezept: r.id, g: w ? w.g : "", name: w && GEGENSTAENDE[w.g] ? GEGENSTAENDE[w.g].name : "Waffe", xp: 0, beruf: rezeptBeruf(r), glut: false, gespart: false, rest: 0, level: rezeptLevel(s.nutzer, r), aufstieg: 0, ladungen: 0, entladen: n });
     senden(s, { t: "handwerk", tat: "stop", rezept: r.id, grund: "fertig" }); return false; }
   { const w = WERKZEUG_AN[r.station]; if (w && anzahlVon(s.nutzer, w) <= 0) { handwerkStop(s, "werkzeug"); return false; } }   /* Hammer unterwegs abgelegt */
+  const altD = r.aufwertung ? datenVonZutat(s.nutzer, sorte(s.nutzer, r.zutaten[0].g, 1) || r.zutaten[0].g[0]) : undefined; /* #180 Aufwertung: gebunden bleibt gebunden */
   for (let i = 0; i < r.zutaten.length; i++) { const z = r.zutaten[i], n = Math.max(0, z.n - (i === spar ? 1 : 0)), g = sorte(s.nutzer, z.g, n); if (!g) continue; for (let k = 0; k < n; k++) abgeben(sb, s.nutzer, g); }
   let stueck = 1;
   /* Kochen: Anbrennen (sinkt mit dem Level, ab +30 nie; Garpunkt schützt) – dann der verbrannte Gegenstand, ohne XP, zählt nicht für Quests */
@@ -126,10 +132,10 @@ function fertigStueck(a: Arbeit): boolean {
     if (a.rest <= 0) { arbeiten.delete(s); senden(s, { t: "handwerk", tat: "stop", rezept: r.id, grund: "fertig" }); return false; }
     if (fehlt(s.nutzer, r)) { handwerkStop(s, "zutaten"); return false; }
     return true; }
-  if (laden === AN_WAFFE) { stueck = waffeLadenDazu(sb, s.nutzer, glut ? RESONANZ_MAL : 1); if (!stueck) { handwerkStop(s, "voll"); return false; } } /* Phase 5b: Ladungen an der angelegten Waffe */
+  if (laden === AN_WAFFE) { stueck = waffeLadenDazu(sb, s.nutzer, glut ? RESONANZ_MAL : 1, r.ladungArt); if (!stueck) { handwerkStop(s, "voll"); return false; } } /* #180: ladungArt (grün) */ /* Phase 5b: Ladungen an der angelegten Waffe */
   else if (laden) { if (anzahlVon(s.nutzer, laden) <= 0) { handwerkStop(s, "werkzeug"); return false; } stueck = ladungenDazu(sb, s.nutzer, laden, glut ? RESONANZ_MAL : 1); if (!stueck) { handwerkStop(s, "voll"); return false; } }
   else if (merkerZiel(r)) { if (!merkerDazu(sb, s.nutzer, merkerZiel(r)!)) { handwerkStop(s, "fertig"); return false; } a.rest = 1; } /* Splitterkern: einmal */
-  else if (!aufnehmen(sb, s.nutzer, r.ergebnis, r.menge || 1)) { handwerkStop(s, "voll"); return false; } else stueck = r.menge || 1;
+  else if (!aufnehmen(sb, s.nutzer, r.ergebnis, r.menge || 1, true, altD)) { handwerkStop(s, "voll"); return false; } else stueck = r.menge || 1;
   const vorher = rezeptLevel(s.nutzer, r), xp = Math.round(r.xp * (glut ? 1.5 : 1)), b = rezeptBeruf(r); berufXpDazu(sb, s.nutzer, b, xp); const nachher = rezeptLevel(s.nutzer, r);
   a.rest--; const G = GEGENSTAENDE[laden === AN_WAFFE ? (waffeLadung(s.nutzer) || { g: "" }).g : laden || r.ergebnis]; HANDWERK_QUEST.fertig(s.nutzer, r); /* jedes Stück zählt für Quests (2 Bogensehnen, 2 Kupferbarren …) */ if (r.quest && ![r.quest, ...(r.auchQuest || [])].some((id) => HANDWERK_QUEST.weiter(s.nutzer, { ...r, quest: id }))) a.rest = 0; /* Questrezept: nur so viele, wie die Quest noch braucht (B2: drei Tafeln) */
   senden(s, { t: "handwerk", tat: "fertig", rezept: r.id, g: r.ergebnis, name: G ? G.name : merkerZiel(r) ? "Splitterkern im Wegstein" : r.ergebnis, xp, beruf: b, glut, gespart: spar >= 0, rest: a.rest, level: nachher, aufstieg: nachher > vorher ? nachher : 0,
