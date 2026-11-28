@@ -1,7 +1,7 @@
 # Riftmere für Mac, Windows und Android: baut die Desktop-Hülle aus desktop/ (Tauri) und die Android-App aus app/ (Capacitor).
 #  - Mac (Universal: Apple Silicon + Intel) → .dmg, signiert und notarisiert, sobald die Apple-Secrets da sind, sonst unsignierter Testbuild
 #  - Windows → Setup-.exe (NSIS) und .msi, bewusst ohne Zertifikat
-#  - Android → Riftmere-Android.apk (zum direkten Installieren), dazu .aab als Artefakt (für einen späteren Play Store)
+#  - Android → Riftmere-Android.apk zum direkten Installieren (kein Play Store, Entscheidung des Nutzers 28.11.)
 # Auslöser: Push auf claude/app-desktop (nur Testbuild als Artefakt), von Hand (Actions → „Desktop-Build“ → Run workflow)
 # und Tag desktop-v* (z. B. desktop-v1.0.0) → GitHub-Release mit beiden Dateien unter festen Namen,
 # damit die Download-Seite immer auf …/releases/latest/download/Riftmere-Mac.dmg bzw. Riftmere-Windows-Setup.exe zeigen kann.
@@ -237,9 +237,8 @@ jobs:
           npx cap sync android
           cd android
           if [ "${{ steps.schluessel.outputs.signiert }}" = "ja" ]; then
-            ./gradlew --no-daemon assembleRelease bundleRelease
+            ./gradlew --no-daemon assembleRelease
             cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Riftmere-Android.apk"
-            cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/Riftmere-Android.aab"
           else
             ./gradlew --no-daemon assembleDebug
             cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/Riftmere-Android.apk"
@@ -285,7 +284,6 @@ jobs:
           V="${TAG#desktop-v}"
           HINWEIS=""; [ "$SIGNIERT" = "ja" ] || HINWEIS=$'\n\n**Achtung:** Die Mac-Datei dieser Version ist nicht signiert (Testbuild).'
           [ "$ANDROID_SIGNIERT" = "ja" ] || HINWEIS="$HINWEIS"$'\n\n**Achtung:** Die Android-Datei dieser Version ist nur mit einem Test-Schlüssel signiert.'
-          rm -f aus/Riftmere-Android.aab   # .aab nur als Artefakt (Play Store), nicht zum Herunterladen
           NOTES="Riftmere zum Herunterladen. Das Programm lädt das Spiel von riftmere.de – Spiel-Updates kommen ohne neuen Download.
 
           - **Mac** (Apple Silicon und Intel, ab macOS 10.15): Riftmere-Mac.dmg
