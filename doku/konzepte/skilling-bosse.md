@@ -1,6 +1,6 @@
 # Skilling-Bosse: Holzfällerei und Bergbau
 
-*Konzept-Chat, 28.11.2026. **Vom Nutzer bestätigt (28.11.):** Phasen, Orte und Pet-Chance 1 : 400 sind okay. Waffen und Ausrüstung folgen.* Eigener Riftmere-Entwurf.
+*Konzept-Chat, 28.11.2026. **Vom Nutzer abgesegnet (28.11.)**: Phasen, Orte, Pet-Chance 1 : 400, Beute beider Bosse.* Eigener Riftmere-Entwurf.
 
 ## Idee des Nutzers (28.11.)
 
@@ -21,7 +21,7 @@
 
 ## Holzfällerei: „Der Kranke Kernbaum“
 
-**Ort:** Kernbaum-Tal (Fahle Weiten) oder beim Holzfällerhof in Erlengrund (Zunfthaus).
+**Ort:** beim **Holzfällerhof in Erlengrund** (Zunfthaus), entschieden 28.11. Beide Skilling-Bosse liegen damit an ihrem Zunfthaus.
 **Geschichte:** Ein uralter Kernbaum hat einen Splitter in der Rinde. Er ist erwacht und wütet gegen alles, was eine Axt trägt.
 
 | Phase | Leben | Was passiert | Beruf |
@@ -67,7 +67,7 @@ Vorgabe: **kein Flächenschaden** (vorerst), alles trifft nur ein Ziel.
 | Teil | Was | Stufe | Kniff |
 |---|---|---|---|
 | **Lebendzweig** | Magie-Waffe, ein lebender Kernbaum-Ast, **einhändig** (Nebenhand frei, neue Waffenform) | 62 | **Wurzelgriff:** 10 % je Treffer, das Ziel wird 2 s festgehalten (kann nicht laufen, schlägt aber weiter) |
-| **Kernholzgewand** | Magie-Set aus **Oberteil und Unterteil** (Bast und Kernholz-Blätter) | 60 | mit beiden Teilen **Lebenssaft:** jeder Magie-Treffer heilt mit 8 % Chance 1–2 Leben |
+| **Kernholzgewand** | Magie-Set aus **Oberteil und Unterteil** (Bast und Kernholz-Blätter) | 60 | mit beiden Teilen **Lebenssaft:** jeder Magie-Treffer heilt mit 8 % Chance 1–2 Leben; dazu **+3 unsichtbare Stufen Holzfällerei** |
 
 Werte zwischen Mythisch (65) und Stufe 70 einordnen (Integration). Das Set liegt etwas unter Frostschleier.
 
@@ -76,7 +76,7 @@ Werte zwischen Mythisch (65) und Stufe 70 einordnen (Integration). Das Set liegt
 | Teil | Was | Stufe | Kniff |
 |---|---|---|---|
 | **Bohrbolzer** | Fernkampf-Waffe, kleine **Hand-Armbrust**, die Bolzen drehen sich wie Bohrer und wachsen nach (**ohne Munition**); langsam, hoher Max Hit | 62 | **Durchbohren:** jeder vierte Schuss ignoriert die Hälfte der Abwehr des Ziels |
-| **Stollengänger** | Fernkampf-Set aus **Oberteil und Unterteil** (Leder mit Erzplättchen) | 60 | mit beiden Teilen **Fester Stand:** nach 2 s Stillstehen +5 % Fernkampf-Trefferchance, beim Laufen weg |
+| **Stollengänger** | Fernkampf-Set aus **Oberteil und Unterteil** (Leder mit Erzplättchen) | 60 | mit beiden Teilen **Fester Stand:** nach 2 s Stillstehen +5 % Fernkampf-Trefferchance, beim Laufen weg; dazu **+3 unsichtbare Stufen Bergbau** |
 
 ## Wer was baut (wenn freigegeben)
 
@@ -89,5 +89,4 @@ Werte zwischen Mythisch (65) und Stufe 70 einordnen (Integration). Das Set liegt
 | Quests | kurze Freischalt-Quest je Boss (optional) |
 
 ## Offen
-- Kernbaum: Kernbaum-Tal oder Erlengrund (beides genannt, eins auswählen).
-- Unsichtbare Berufsstufen an den Sets (+3 Holzfällerei bzw. Bergbau): ja oder nein.
+- Genaue Werte der Waffen und Sets (Integration), Modelle (Figuren bzw. Nutzer).
