@@ -4,9 +4,11 @@
  * darunter links die aktive Quest mit ihren Schritten (zum Ein- und Ausklappen), unten links das Team, unten rechts die Menüknöpfe.
  * Nur was es im Spiel wirklich gibt; Händler, Schmiede, Taverne, Post und Taschen kommen, wenn sie gebaut sind.
  */
+import { bilderPruefen } from "./rahmen";
 import { blockieren, blockierteNamen } from "./welt";
 import { dropsAn, dropsSetzen, daecherAus, daecherAusSetzen } from "./skills";
 import { musikAus, musikAusSetzen } from "./musik";
+import { grafikStufe, GRAFIK_SCHLUESSEL, type Grafik } from "./welt3d/motor";
 import { eigenesLevel } from "./skills";
 import { profilZeigen } from "./held";
 import { HELDEN, stufeAusEp, EP_BIS, STUFE_MAX } from "../../shared/config";
@@ -180,17 +182,27 @@ export function menueTafel(zu: () => void) {
       <button type="button" data-t="drops" class="schalter${dropsAn() ? " an" : ""}" role="switch" aria-checked="${dropsAn()}"><span>XP-Drops anzeigen</span><i class="regler"></i></button>
       <button type="button" data-t="daecher" class="schalter${daecherAus() ? " an" : ""}" role="switch" aria-checked="${daecherAus()}"><span>Dächer immer ausblenden</span><i class="regler"></i></button>
       <button type="button" data-t="musik" class="schalter${musikAus() ? "" : " an"}" role="switch" aria-checked="${!musikAus()}"><span>Musik</span><i class="regler"></i></button>
+      <button type="button" data-t="grafik" class="schalter${grafikStufe() === "scharf" ? " an" : ""}" role="switch" aria-checked="${grafikStufe() === "scharf"}"><span>Grafik <small>${grafikStufe() === "scharf" ? "scharf" : "flüssig"}</small></span><i class="regler"></i></button>
+      <p class="ehinweis" hidden>Figurenbilder wechseln nach dem Neuladen.</p>
     </div><div class="erechts">
     <button type="button" class="weltknopf" data-t="welt"><span>Welt</span><b>Riftmere 1</b><i>›</i></button>
+    <button type="button" class="weltknopf" data-t="bilder"><span>Bilder prüfen</span><b></b><i>›</i></button>
     <button type="button" class="weltknopf" data-t="blockiert"><span>Blockierte Spieler</span><b>${blockierteNamen().length}</b><i>›</i></button>
     ${n ? `<button type="button" class="abmelden" data-t="ab">Abmelden <small>${n}</small></button>` : `<button type="button" class="abmelden" data-t="hin">Anmelden</button>`}</div></div>
     <p class="klein">Riftmere · <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a> · <a href="impressum.html" target="_blank" rel="noopener">Impressum</a></p></div>`;
   f.onpointerdown = (e) => e.stopPropagation(); f.onkeydown = (e) => e.stopPropagation(); f.onkeyup = (e) => e.stopPropagation();
   f.onclick = (e) => { const t = (e.target as HTMLElement).closest("[data-t]") as HTMLElement | null; if (e.target === f) { schliessen(); return; } if (!t) return; const w = t.dataset.t;
     if (w === "welt") { weltenFenster(f.querySelector(".tafel") as HTMLElement); return; }
+    if (w === "bilder") { const r = bilderPruefen(); (t.querySelector("b") as HTMLElement).textContent = `${r.ok} ok · ${r.fehler} Fehler · ${r.offen} offen`;
+      let p = f.querySelector<HTMLElement>(".bilderbericht"); if (!p) { p = document.createElement("p"); p.className = "klein bilderbericht"; t.after(p); }
+      p.textContent = (r.ok + r.fehler + r.offen === 0 ? "Noch keine Bilder geladen – erst den Rucksack öffnen. " : "") + (r.leinwand ? `${r.leinwand} Fächer ohne Bild. ` : "") + (r.ersteFehler ? `Erste fehlerhafte Adresse: ${r.ersteFehler}` : r.fehler ? "" : "Alle Bilder geladen.");
+      p.style.wordBreak = "break-all"; return; }
     if (w === "blockiert") { blockiertFenster(f.querySelector(".tafel") as HTMLElement); return; }
     if (w === "daecher") { daecherAusSetzen(!daecherAus()); t.classList.toggle("an", daecherAus()); t.setAttribute("aria-checked", String(daecherAus())); return; }
     if (w === "musik") { musikAusSetzen(!musikAus()); t.classList.toggle("an", !musikAus()); t.setAttribute("aria-checked", String(!musikAus())); return; }
+    if (w === "grafik") { const g: Grafik = grafikStufe() === "scharf" ? "fluessig" : "scharf"; /* #110: wirkt sofort (Pixelverhältnis, Bäume, Figuren); die Figurenbilder erst nach dem Neuladen */
+      const M = (window as unknown as { EZW?: { welt3d?: { motor?: { grafikSetzen?: (g: Grafik) => void } } } }).EZW?.welt3d?.motor; if (M && M.grafikSetzen) M.grafikSetzen(g); else { try { localStorage.setItem(GRAFIK_SCHLUESSEL, g); } catch { /* privat */ } }
+      t.classList.toggle("an", g === "scharf"); t.setAttribute("aria-checked", String(g === "scharf")); (t.querySelector("small") as HTMLElement).textContent = g === "scharf" ? "scharf" : "flüssig"; const h = f.querySelector(".ehinweis") as HTMLElement | null; if (h) h.hidden = false; return; }
     if (w === "drops") { dropsSetzen(!dropsAn()); t.classList.toggle("an", dropsAn()); t.setAttribute("aria-checked", String(dropsAn())); return; }
     if (w === "zu") schliessen(); else if (w === "koop") { removeEventListener("keydown", esc, true); f.innerHTML = ""; gruppenTafel(zu); } else if (w === "profil") { removeEventListener("keydown", esc, true); f.innerHTML = ""; kontoFenster(zu); } else if (w === "start") location.href = "../"; else if (w === "ab") { const n = wechselWarten(); /* wie beim Weltenwechsel: erst 10 s nach dem letzten Kampf (25.11.2026) */
       if (n > 0) { const alt = t.innerHTML; t.innerHTML = `Im Kampf <small>Abmelden in ${n} s möglich</small>`; t.classList.add("gesperrt"); setTimeout(() => { if (t.isConnected) { t.innerHTML = alt; t.classList.remove("gesperrt"); } }, 2200); }
