@@ -215,5 +215,7 @@ Zuletzt aktualisiert: 26.11.2026.
 
 - **Weiler aus Kleinorten** (28.11., A4, präzisiert): **Alle geeigneten Kleinorte** werden zu Weilern mit 3–4 Gebäuden: Höfe, Hirtenlager, Fischerhütten, Almen und Lager, grob 30–40 % aller Kleinorte. Passt die Handy-Leistung, geht es weiter Richtung 50 %. Steinkreise, Schreine, Ruinen und Besonderheiten bleiben, wie sie sind. Der Baustil richtet sich nach dem Land. „Wege sind sicher“ und „keine Gebäude auf Wegen“ (#198) gelten auch hier.
 
+- **Android nur als APK** (28.11.): Die Android-App gibt es nur als APK zum Herunterladen über die Download-Seite, nicht im Play Store. Sie ist mit dem dauerhaften Schlüssel des Nutzers signiert und nutzt dieselbe Hülle wie iOS (Capacitor, `?app=android`). Auf der Download-Seite steht dafür ein Android-Knopf statt „Demnächst“, mit einer Hilfe zu „unbekannten Quellen“.
+
 ## Offen (Fragen an den Nutzer)
 
