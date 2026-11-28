@@ -192,5 +192,12 @@ Zuletzt aktualisiert: 26.11.2026.
 
 - **Ausgabe 4 – Welt & Karte freigegeben** (28.11.): Die Skizzen Kleinorte **Schritt 3** (Glutsande, Küste, Süden/Westen, 200 Orte) und **Schritt 4** (Hochlande, 125 Orte mit Adlerhorst, Eisernem Kreuz, Schlafendem Riesen) passen so. In den **Fahlen Weiten** wird der Bewuchs der Verdichtung **etwas lichter**, damit es am Handy beim Gehen flüssiger läuft. Das ist eine bewusste Ausnahme von Stärke 1, nur dort.
 
+- **Gegnerbeute in die Berufe (#180, A5)** (28.11., bestätigt; `doku/konzepte/gegnerbeute-berufe.md`):
+  - Der Verteilungsvorschlag gilt. Wachtstahl wertet die Eisenwacht-Rüstung auf, der Federköder wird ein zweiter Köder für Hering, Klippenbarsch und Seeaal.
+  - Neues Kochrezept „Scherenragout“ (Kessel, Stufe 55, Krebsschere + Wolfsfleisch).
+  - Kein Gift, die Giftdrüse bleibt vorerst ungenutzt.
+  - **Rabenküken = Pet des Splitterbindens**, nur beim Obersten Rabenpriester (1:2000).
+  - **Interne Werte** für Rohstoffe ohne Ladenwert (für die Tod-Regel): Wert ≈ 2 × Berufsstufe, Barren und Leder doppelt so viel wie ihr Rohstoff.
+
 ## Offen (Fragen an den Nutzer)
 
