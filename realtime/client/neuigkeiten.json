@@ -2,6 +2,20 @@
   "hinweis": "Neuigkeiten und Nachrichten der Landing-Page (willkommen.html). Neueste zuerst. bild: Datei in img/echtzeit/start/ (kristall, rabe, lager, burg, insel). Nachrichten: art system (roter Punkt) oder info (goldener Punkt); jede id wird einmal als ungelesen gezählt.",
   "neuigkeiten": [
     {
+      "id": "n-ausgabe-1b",
+      "datum": "2026-11-28",
+      "bild": "kristall",
+      "titel": "Die Splitterlande rücken zusammen",
+      "aufhaenger": "Über 160 neue Orte, ein Dorf im Westwald und eine Weltkarte, die man gern aufklappt.",
+      "text": "Im Grenzland und in den Fahlen Weiten sind Höfe, Schreine, Türme, alte Steine, Ruinen und verlassene Brunnen aufgetaucht: über 160 kleine Orte. Dazu Pechtann im Westwald, zwei neue Quest-Waffen und eine neue Weltkarte.",
+      "artikel": [
+        "Wer durch die Splitterlande zieht, ist nicht mehr lange allein: Im Grenzland und in den Fahlen Weiten sind Höfe, Schreine, Türme, alte Steine, Ruinen und verlassene Brunnen aufgetaucht – über 160 kleine Orte mit eigenen Namen und Geschichten zum Nachlesen.",
+        "Im Westwald liegt nun Pechtann, ein Harzsiederdorf. Die Jägerin braucht Hilfe gegen die Wildschweine, und irgendwo im Wald sind die Harzeimer verschwunden.",
+        "Neue Aufgaben für Fernkämpfer und Magier: Förster Hartwig baut dir einen Eibenbogen, und an der alten Linde in Weidenhain wartet der Stab der Linde.",
+        "Die Weltkarte zeigt jetzt drei Zoomstufen, eine Legende mit Suche, Kochstellen und „Du bist hier“. Außerdem: neuer Ladebildschirm, Platzhalter in der Bank, Pets im Rucksack und ein Schalter für flüssige oder scharfe Grafik."
+      ]
+    },
+    {
       "id": "n-ausgabe-1",
       "datum": "2026-11-28",
       "bild": "lager",
@@ -9,10 +23,8 @@
       "text": "Südlich der Glutsande liegen die Ockerlande: In Rotlehm, Dornhag, Tafelrast und Brunnenkreis warten neue Aufträge. Gegner zeigen jetzt ihre echte Stufe samt Gefahrenfarbe, gefundene Begleiter landen in deinem Rucksack, die Weltkarte lässt sich zoomen, und starke Gegner lassen selten legendäre und mythische Ausrüstung fallen. Dazu: zwei neue Quest-Waffen für Fernkampf und Magie.",
       "aufhaenger": "Südlich der Glutsande öffnen sich die Ockerlande – mit neuen Aufträgen, echten Gegnerstufen und seltener Beute.",
       "artikel": [
-        "Südlich der Glutsande liegen die Ockerlande. In Rotlehm, Dornhag, Tafelrast und Brunnenkreis warten neue Aufträge auf dich. Auch in Pechtann gibt es Arbeit: Wildschweine plagen den Westwald, und die Harzeimer müssen gefüllt werden.",
-        "Gegner zeigen jetzt ihre echte Stufe. Eine Gefahrenfarbe verrät dir auf einen Blick, ob ein Kampf leicht wird oder ob du besser einen Bogen machst. Starke Gegner lassen selten legendäre und mythische Ausrüstung fallen.",
-        "Gefundene Begleiter landen in deinem Rucksack. Die Weltkarte lässt sich zoomen, ihre Symbole werden beim Herauszoomen kleiner, und Feuerstellen, Herde und Kessel stehen jetzt als Kochstellen darauf.",
-        "Dazu kommen zwei neue Quest-Waffen für Fernkampf und Magie. Und wer angelt, hat die Rute jetzt zuverlässig in der Hand."
+        "Südlich der Glutsande liegen die Ockerlande. In Rotlehm, Dornhag, Tafelrast und Brunnenkreis warten neue Aufträge auf dich.",
+        "Gegner zeigen jetzt ihre echte Stufe. Eine Gefahrenfarbe verrät dir auf einen Blick, ob ein Kampf leicht wird oder ob du besser einen Bogen machst. Starke Gegner lassen selten legendäre und mythische Ausrüstung fallen."
       ]
     },
     {
