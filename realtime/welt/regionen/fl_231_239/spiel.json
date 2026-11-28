@@ -12,5 +12,215 @@
   "sperren": [],
   "freigeben": []
  },
- "interaktionen": []
+ "interaktionen": [
+  {
+   "id": "ko_168_l",
+   "art": "lesen",
+   "x": 293.0,
+   "y": 258.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Rote Finger. Eine Felsnadel aus rotem Lehm, die wie ein Finger in den Himmel zeigt."
+   }
+  },
+  {
+   "id": "ko_175_l",
+   "art": "lesen",
+   "x": 97.0,
+   "y": 47.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Falkenstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_191_l",
+   "art": "lesen",
+   "x": 405.0,
+   "y": 152.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Skorpionkreuz. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_203_l",
+   "art": "lesen",
+   "x": 39.0,
+   "y": 242.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Winterschrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_205_l",
+   "art": "lesen",
+   "x": 31.0,
+   "y": 152.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Am Ausgedörrten Feld. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_217_l",
+   "art": "lesen",
+   "x": 168.0,
+   "y": 119.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Kupferfeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_228_l",
+   "art": "lesen",
+   "x": 307.0,
+   "y": 50.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Salznest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_231_l",
+   "art": "lesen",
+   "x": 426.0,
+   "y": 50.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Tonkreuz. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_235_l",
+   "art": "lesen",
+   "x": 102.0,
+   "y": 176.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hyänenbau. Ein dunkler Spalt im Fels. Kalte Luft weht heraus."
+   }
+  },
+  {
+   "id": "ko_238_l",
+   "art": "lesen",
+   "x": 75.0,
+   "y": 332.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Riffleuchte. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_239_l",
+   "art": "lesen",
+   "x": 321.0,
+   "y": 152.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ziegengrotte. Ein dunkler Spalt im Fels. Kalte Luft weht heraus."
+   }
+  },
+  {
+   "id": "ko_242_l",
+   "art": "lesen",
+   "x": 261.0,
+   "y": 140.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Salzhöhle. Ein dunkler Spalt im Fels. Kalte Luft weht heraus."
+   }
+  },
+  {
+   "id": "ko_256_l",
+   "art": "lesen",
+   "x": 453.0,
+   "y": 98.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Windloch. Ein dunkler Spalt im Fels. Kalte Luft weht heraus."
+   }
+  },
+  {
+   "id": "ko_257_l",
+   "art": "lesen",
+   "x": 393.0,
+   "y": 209.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sandkate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_264_l",
+   "art": "lesen",
+   "x": 363.0,
+   "y": 116.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Staubhöhle. Ein dunkler Spalt im Fels. Kalte Luft weht heraus."
+   }
+  },
+  {
+   "id": "ko_273_l",
+   "art": "lesen",
+   "x": 156.0,
+   "y": 59.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Dünenwacht. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_281_l",
+   "art": "lesen",
+   "x": 231.0,
+   "y": 200.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hirseleuchte. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_283_l",
+   "art": "lesen",
+   "x": 234.0,
+   "y": 92.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ockergrotte. Ein dunkler Spalt im Fels. Kalte Luft weht heraus."
+   }
+  },
+  {
+   "id": "ko_284_l",
+   "art": "lesen",
+   "x": 252.0,
+   "y": 305.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Saros Kate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  }
+ ]
 }

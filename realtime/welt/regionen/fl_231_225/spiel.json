@@ -96,6 +96,27 @@
    },
    {
     "art": "rechteck",
+    "x0": 97,
+    "y0": 31,
+    "x1": 98,
+    "y1": 32
+   },
+   {
+    "art": "rechteck",
+    "x0": 92,
+    "y0": 29,
+    "x1": 93,
+    "y1": 30
+   },
+   {
+    "art": "rechteck",
+    "x0": 96,
+    "y0": 25,
+    "x1": 97,
+    "y1": 26
+   },
+   {
+    "art": "rechteck",
     "x0": 123,
     "y0": 316,
     "x1": 124,
@@ -184,6 +205,27 @@
     "y0": 5,
     "x1": 45,
     "y1": 6
+   },
+   {
+    "art": "rechteck",
+    "x0": 449,
+    "y0": 218,
+    "x1": 450,
+    "y1": 219
+   },
+   {
+    "art": "rechteck",
+    "x0": 445,
+    "y0": 219,
+    "x1": 446,
+    "y1": 220
+   },
+   {
+    "art": "rechteck",
+    "x0": 447,
+    "y0": 215,
+    "x1": 448,
+    "y1": 216
    }
   ],
   "freigeben": [
@@ -348,6 +390,270 @@
     "fisch": "wels",
     "stufe": 45
    }
+  },
+  {
+   "id": "ko_172_l",
+   "art": "lesen",
+   "x": 85.0,
+   "y": 237.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Versteck am Dornbach. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_176_l",
+   "art": "lesen",
+   "x": 331.0,
+   "y": 441.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Krugnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_181_l",
+   "art": "lesen",
+   "x": 394.0,
+   "y": 426.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Skorpionruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_183_l",
+   "art": "lesen",
+   "x": 180.0,
+   "y": 363.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hirsehof. Ein Lehmhof hinter einer Dornenhecke. Ein Hund döst im Schatten."
+   }
+  },
+  {
+   "id": "ko_186_l",
+   "art": "lesen",
+   "x": 282.0,
+   "y": 156.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Schrein am Bitterquell. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_188_l",
+   "art": "lesen",
+   "x": 184.0,
+   "y": 255.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Unterm Felsdach. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_201_l",
+   "art": "lesen",
+   "x": 226.0,
+   "y": 132.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bei den Akazien. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_209_l",
+   "art": "lesen",
+   "x": 129.0,
+   "y": 138.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bitterkreuz. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_210_l",
+   "art": "lesen",
+   "x": 256.8,
+   "y": 268.0,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Am Glutbuckel. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_212_l",
+   "art": "lesen",
+   "x": 139.0,
+   "y": 189.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Zerfallener Hof. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_213_l",
+   "art": "lesen",
+   "x": 300.0,
+   "y": 246.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Krugkreuz. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_214_l",
+   "art": "lesen",
+   "x": 250.0,
+   "y": 420.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Am Dornhag. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_215_l",
+   "art": "lesen",
+   "x": 27.0,
+   "y": 225.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Tamirs Pferch. Ein Hirtenzelt hinter Dornen. Die Tiere grasen, wo das Gras noch grün ist."
+   }
+  },
+  {
+   "id": "ko_219_l",
+   "art": "lesen",
+   "x": 298.0,
+   "y": 378.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wüstenruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_220_l",
+   "art": "lesen",
+   "x": 477.0,
+   "y": 402.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Mittagkate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_227_l",
+   "art": "lesen",
+   "x": 31.0,
+   "y": 411.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Dattelnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_230_l",
+   "art": "lesen",
+   "x": 45.0,
+   "y": 321.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Windpferch. Ein Hirtenzelt hinter Dornen. Die Tiere grasen, wo das Gras noch grün ist."
+   }
+  },
+  {
+   "id": "ko_246_l",
+   "art": "lesen",
+   "x": 159.0,
+   "y": 315.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Pferch am Trockenbach. Ein Hirtenzelt hinter Dornen. Die Tiere grasen, wo das Gras noch grün ist."
+   }
+  },
+  {
+   "id": "ko_247_l",
+   "art": "lesen",
+   "x": 159.0,
+   "y": 435.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Brunnen am Roten Quell. Ein Ziehbrunnen in der Steppe. Das Seil ist neu, das Wasser kühl und ein wenig salzig."
+   }
+  },
+  {
+   "id": "ko_258_l",
+   "art": "lesen",
+   "x": 462.0,
+   "y": 342.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Geierkate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_261_l",
+   "art": "lesen",
+   "x": 120.0,
+   "y": 381.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Zafirs Brunnen. Ein Ziehbrunnen in der Steppe. Das Seil ist neu, das Wasser kühl und ein wenig salzig."
+   }
+  },
+  {
+   "id": "ko_279_l",
+   "art": "lesen",
+   "x": 460.87,
+   "y": 274.86,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Akazienturm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_280_l",
+   "art": "lesen",
+   "x": 414.0,
+   "y": 108.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Neemas Kate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_292_l",
+   "art": "lesen",
+   "x": 330.0,
+   "y": 162.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Mittagleuchte. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
   }
  ],
  "senken": [
@@ -372,6 +678,12 @@
   {
    "x": 44.4,
    "y": 8.5,
+   "r": 5,
+   "tiefe": 1.1
+  },
+  {
+   "x": 447.4,
+   "y": 217.9,
    "r": 5,
    "tiefe": 1.1
   }

@@ -367,7 +367,7 @@ if (SIEDLUNG.Karawanenlager) { const [cx, cy] = SIEDLUNG.Karawanenlager; raeumen
   npc.push({ id: "karawanenfuehrer_lager", rolle: "Karawanenführer", x: fe.x - 1.5, y: fe.y + 1.6 }, { id: "haendler_karawanenlager", rolle: "Händler (Laden)", x: st.x, y: st.y + 1.2 });
   lies("karawanenlager", cx + 1.5, cy + 2, "Ein Karawanenlager um einen alten Brunnen. Die Tiere sind getränkt, die Händler feilschen schon um den Preis für morgen.");
   anbinden(cx, cy, 22); SIEDLUNG.Karawanenlager.push(n); }
-orte.siedlungen_schritt2 = SIEDLUNG;
+orte.siedlungen_schritt2 = SIEDLUNG; orte.quest_frei = QUEST_FREI; orte.questwege = QUESTWEGE;   /* für kleinorte_bauen.py: Block I frei halten */
 
 /* ───── Fische und Kräuter an den übrigen Wasserlöchern ───── */
 for (const [i, [x, y]] of PLAN.wasserloecher.entries()) { if (Math.hypot(x - DH[0], y - DH[1]) < 30) continue;

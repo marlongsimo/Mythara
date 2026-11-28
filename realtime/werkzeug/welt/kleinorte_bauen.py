@@ -11,7 +11,7 @@ Aufruf (im Ordner realtime): python3 werkzeug/welt/kleinorte_bauen.py [--entfern
 import json, os, sys, math, random
 RT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); W = os.path.join(RT, 'welt'); C = 32
 lies = lambda *p: json.load(open(os.path.join(*p), encoding='utf8'))
-FREIGEGEBEN = ['schritt1']   # Schritte mit Freigabe des Nutzers (KANON; Schritt 1 für Ausgabe 1, Nutzer 28.11.)
+FREIGEGEBEN = ['schritt1', 'schritt2']   # Schritte mit Freigabe des Nutzers (KANON; Schritt 1 für Ausgabe 1b, Schritt 2 Ockerlande für Ausgabe 2, Nutzer 28.11.)
 BIB = {o['id']: o for o in lies(W, 'bibliothek', 'objekte.json')['objekte']}
 ARTEN = {a['zeichen']: a for a in lies(W, 'bibliothek', 'gelaende.json')['arten']}
 GRUND = os.path.join(W, 'festland', 'kleinorte_grund.json'); grund = lies(GRUND) if os.path.exists(GRUND) else {}
@@ -85,6 +85,14 @@ SONDER = {'Der Hängende Stein': ([('k_fels_klein', 0, 0.6, 1.3), ('k_fels_gross
           'Krähenbaum': ([('stil_tot_01', 0, 0, 1.4), ('k_grabstein_zerbrochen', 1.5, 1, 1), ('wz_seelenlicht_grablicht', -1.5, 1, 1)], None),
           'Der Versunkene Hof': ([('k_ruine_mauer', 0, 0, 1), ('k_truemmer', 2.5, 1, 1), ('stil_erle_tot_01', -3, 1, 1)], 'Ein Hof, halb im Moor versunken. Nur ein Stück Mauer schaut noch heraus.')}
 VERSATZ = {'Die Sieben Linden': (11, -16)}   # nach dem Augenschein: der Planpunkt liegt auf einer Sandzunge, der Kreis braucht freies Land
+# Ockerlande (Schritt 2): Zusammenstellungen aus Lehm, Zelt, Dornenhecke und Akazie (das Schneeland im Süden nimmt die üblichen)
+TEILE_LAND = {'Ockerlande': {'hof': [('ocker_lehmhaus_04', 0, 0, 1), ('ocker_dornenhecke', 4.5, 2, 1)], 'weiler': [('ocker_lehmhaus_01', -4, 0, 1), ('ocker_lehmhaus_03', 4, 1, 1), ('ocker_ziehbrunnen', 0, 4, 1)],
+                              'brunnen': [('ocker_ziehbrunnen', 0, 0, 1), ('ocker_akazie', 3, -1, 1)], 'hirten': [('ocker_zelt_rund', 0, 0, 1), ('ocker_dornenhecke', 4.5, 1, 1)],
+                              'lager': [('ocker_zelt_rund', 0, 0, 1), ('dorf_festfeuer_01', 3, 1, 1)], 'fischer': [('kielmund_fischerhaus_03', 0, 0, 1), ('kueste_netze', 4, 1, 1)],
+                              'muehle': [('ocker_lehmhaus_02', 0, 0, 1), ('dorf_holzstapel_01', 4, 2, 1)]}}
+TEXT_LAND = {'Ockerlande': {'hof': 'Ein Lehmhof hinter einer Dornenhecke. Ein Hund döst im Schatten.', 'weiler': 'Ein paar Lehmhäuser um einen Ziehbrunnen – Staub, Ziegen, Kinderlachen.',
+                            'brunnen': 'Ein Ziehbrunnen in der Steppe. Das Seil ist neu, das Wasser kühl und ein wenig salzig.', 'hirten': 'Ein Hirtenzelt hinter Dornen. Die Tiere grasen, wo das Gras noch grün ist.',
+                            'lager': 'Ein Rastplatz der Karawanen. Die Asche ist noch warm.', 'muehle': 'Ein Lehmhaus mit Mahlstein. Hier wird die Hirse der Steppe gemahlen.'}}
 ORTART = {'hof': 'Gehöft', 'ruine': 'Ruine', 'hoehle': 'Ruine', 'banditen': 'Lager'}   # für die Karte (sonst „Ort“); „Lager“ hat keinen gegnerfreien Kreis (Banditen)
 
 # ───── Gelände und Objekte der Gebiete (zum Prüfen) ─────
@@ -176,12 +184,25 @@ def gesperrt(x, y, rand=0.7):   # liegt (x, y) in einem Körper (Kollision der B
             if ox + a * s_ - rand < x < ox + c * s_ + rand and oy + b * s_ - rand < y < oy + d * s_ + rand: return True
     return False
 
-orte, namen = [], []; nr = 0
+OCK = lies(W, 'ockerlande_orte.json').get('orte', {}) if os.path.exists(os.path.join(W, 'ockerlande_orte.json')) else {}
+QFREI = OCK.get('quest_frei', []); QWEGE = OCK.get('questwege', []); SIEDL = [v[:2] for v in (OCK.get('siedlungen_schritt2') or {}).values()]
+def strecke(px, py, pts):
+    b = 9e9
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        dx, dy = bx - ax, by - ay; t = max(0, min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy or 1))); b = min(b, math.hypot(px - ax - t * dx, py - ay - t * dy))
+    return b
+def questnah(x, y, r=10):   # Block I (Quests, Nutzer 28.11.): Stellen mit Rand und die Questwege frei
+    return any(a - r < x < c + r and b - r < y < d + r for a, b, c, d in QFREI) or any(strecke(x, y, w) < r for w in QWEGE)
+
+orte, namen, ausgelassen = [], [], []; nr = 0
 for schritt in FREIGEGEBEN:
     P = lies(W, 'plaene', f'kleinorte_{schritt}.json')
     for q in P['orte']:
-        nr += 1; kid = f'ko_{nr}'; rng = random.Random(kid); x0, y0 = q['x'] + VERSATZ.get(q['name'], (0, 0))[0], q['y'] + VERSATZ.get(q['name'], (0, 0))[1]
-        teile = TEILE.get(q['art'], TEILE['lager']); sonder_text = None
+        nr += 1; kid = f'ko_{nr}'
+        if questnah(q['x'], q['y']): ausgelassen.append({'name': q['name'], 'grund': 'Quest-Stelle oder Questweg (Block I) zu nah'}); continue   # Quest-Stellen frei
+        if any(math.hypot(q['x'] - a, q['y'] - b) < 40 for a, b in SIEDL): ausgelassen.append({'name': q['name'], 'grund': 'neue Siedlung zu nah'}); continue
+        rng = random.Random(kid); x0, y0 = q['x'] + VERSATZ.get(q['name'], (0, 0))[0], q['y'] + VERSATZ.get(q['name'], (0, 0))[1]
+        LT = {} if q.get('schnee') else TEILE_LAND.get(q['land'], {}); teile = LT.get(q['art']) or TEILE.get(q['art'], TEILE['lager']); sonder_text = None
         if q['name'] in SONDER: teile, sonder_text = SONDER[q['name']]
         if q['art'] == 'muehle' and any(zeichen(x0 + dx, y0 + dy) in '~w' for dx in range(-8, 9, 2) for dy in range(-8, 9, 2)): teile = [('weidenhain_muehle_01', 0, 0, 1), ('dorf_holzstapel_01', 4, 2, 1)]
         voll = teile
@@ -214,7 +235,7 @@ for schritt in FREIGEGEBEN:
                 if region_bei(x, y) == n and begehbar(zeichen(x, y)) and not gesperrt(x, y): lx, ly = x, y; break
             if lx is not None: break
         if lx is None: lx, ly = hx, hy + 2.2
-        text = sonder_text or q.get('text') or TEXT.get(q['art'], TEXT['lager'])
+        text = sonder_text or q.get('text') or ({} if q.get('schnee') else TEXT_LAND.get(q['land'], {})).get(q['art']) or TEXT.get(q['art'], TEXT['lager'])
         D['neu_ia'].append({'id': f'{kid}_l', 'art': 'lesen', 'x': round(lx - D['ux'], 2), 'y': round(ly - D['uy'], 2), 'radius': 1.8, 'abgleich': 'keiner', 'daten': {'text': f'{q["name"]}. {text}'}})
         # Feldweg zum nächsten Weg (wenn näher als 60): gerade Linie, nur über begehbares Land, nicht über Pflaster
         if q.get('feldweg'):
@@ -250,6 +271,6 @@ json.dump(gr, open(GRUND, 'w', encoding='utf8'))
 json.dump({n: D['lichtung'] for n, D in DATEN.items() if D.get('lichtung')}, open(BAEUME, 'w', encoding='utf8'), ensure_ascii=False)
 on = lies(W, 'ortsnamen.json'); on['orte'] += [{'name': o['name'], 'art': ORTART.get(o['art'], 'Ort'), 'x': o['x'], 'y': o['y'], 'ko': o['id']} for o in orte]   # Karte und Schriftzug (Oberfläche); „ko“ = Kleinort
 json.dump(on, open(os.path.join(W, 'ortsnamen.json'), 'w', encoding='utf8'), indent=1, ensure_ascii=False); open(os.path.join(W, 'ortsnamen.json'), 'a').write('\n')
-json.dump({'hinweis': 'Kleinorte (kleinorte_bauen.py): gebaute Orte der freigegebenen Schritte – Namen (auch in ortsnamen.json mit „ko“), Lesestellen, Lage. Weltfelder.', 'schritte': FREIGEGEBEN, 'orte': orte, 'namen': namen},
+json.dump({'hinweis': 'Kleinorte (kleinorte_bauen.py): gebaute Orte der freigegebenen Schritte – Namen (auch in ortsnamen.json mit „ko“), Lesestellen, Lage. Weltfelder.', 'schritte': FREIGEGEBEN, 'orte': orte, 'namen': namen, 'ausgelassen': ausgelassen},
           open(os.path.join(W, 'kleinorte_orte.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
 print(f'Kleinorte: {len(orte)} gebaut ({sum(len(D.get("lichtung", [])) for D in DATEN.values())} Bäume für Lichtungen, {sum(len(D["neu_obj"]) for D in DATEN.values())} Objekte, {sum(len(D["neu_ia"]) for D in DATEN.values())} Lesestellen, {sum(len(g) for g in gr.values())} Feldweg-Felder)')
