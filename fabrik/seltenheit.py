@@ -60,10 +60,6 @@ if LEDER:
     elif stufe == "gewoehnlich":                                              # schlicht: ausgeblichenes, graubraunes Leder bzw. Stoff, Schnallen aus Eisen, mattes Metall
         N[leder, 0] = L[leder, 0] * 0.85; N[leder, 1] = 3 + (L[leder, 1] - L[leder, 1].mean()) * 0.15; N[leder, 2] = 8 + (L[leder, 2] - L[leder, 2].mean()) * 0.15
         setze(messing, fL=0.75, fC=0.15, b=3); setze(metall, fL=0.85, fC=0.3, a=2, b=4)
-        if STOFF:                                                            # Roben: noch schlichter – Borten fast wie der Stoff, Stoff einheitlich, Steine gedämpft
-            m_ = L[leder, 0].mean(); N[leder, 0] = m_ * 0.85 + (L[leder, 0] - m_) * 0.55; N[leder, 1] = 3 + (L[leder, 1] - L[leder, 1].mean()) * 0.05; N[leder, 2] = 7 + (L[leder, 2] - L[leder, 2].mean()) * 0.05
-            N[messing, 0] = m_ * 0.95 + (L[messing, 0] - L[messing, 0].mean()) * 0.35; N[messing, 1] = 3; N[messing, 2] = 8
-            bunt = C > np.percentile(C, 97); N[bunt, 1] *= 0.15; N[bunt, 2] *= 0.15; N[bunt, 0] = np.minimum(N[bunt, 0], m_ * 1.1)
     elif stufe != "training": sys.exit("Stufe unbekannt: " + stufe)
     if stufe in ("episch", "legendaer", "mythisch"):                       # Schnallen und Beschläge leuchten; bei mythisch zusätzlich die Nähte im Leder
         glut = (messing & (L[:, 0] > (np.percentile(L[messing, 0], 75) if messing.any() else 99))).astype(float); glutstaerke = {"episch": 0.35, "legendaer": 0.6, "mythisch": 0.8}[stufe]
