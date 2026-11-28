@@ -200,8 +200,8 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
         else { const f = herausnehmen(H.sb, s.nutzer, e.i as number); if (!f) fehler = "Diesen Gegenstand gibt es im Rucksack nicht."; else if ("fehler" in f) fehler = f.fehler; else bodenDazu(s.ort, s.wx, s.wy, f.g, f.n, s.nutzer, FALLEN, Date.now(), f.d); } }
       else if (e.tat === "reisen" && Number.isInteger(e.i)) { /* #180: einmalige Reise (Wachtsiegel) – prüfen, verbrauchen, versetzen wie Wegstein und Fähre */
         const inv = inventarVon(s.nutzer), f = inv ? inv.rucksack[e.i as number] : undefined, g = f !== undefined ? fachG(f) : "", R = g && GEGENSTAENDE[g] ? GEGENSTAENDE[g].reise : undefined;
-        if (!R) fehler = "Damit kann man nicht reisen.";
-        else if (ankerholmLaeuft(s.nutzer)) fehler = INSEL_TEXT;
+        if (ankerholmLaeuft(s.nutzer)) fehler = INSEL_TEXT; /* auf Ankerholm geht keine Reise */
+        else if (!R) fehler = "Damit kann man nicht reisen.";
         else if (kampfPruefer(s.nutzer)) fehler = "Mitten im Kampf geht das nicht.";
         else if (regionGesperrt(s.nutzer, R.region)) fehler = "Dorthin kannst du noch nicht.";
         else if (!abgeben(H.sb, s.nutzer, g)) fehler = "Das Siegel ist nicht mehr da.";

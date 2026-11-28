@@ -21,6 +21,7 @@ console.log("\nBesserer Köder (Federköder)");
 { const A = { koeder: "wurm", koederBesser: { g: "federkoeder", bonus: 0.15 } };
   check(JSON.stringify(koederFuer(A, (g) => (g === "federkoeder" ? 2 : 5))) === JSON.stringify({ g: "federkoeder", bonus: 0.15 }), "mit Federköder: der wird zuerst verbraucht, Fang × 1,15");
   check(JSON.stringify(koederFuer(A, (g) => (g === "wurm" ? 5 : 0))) === JSON.stringify({ g: "wurm", bonus: 0 }), "ohne Federköder: Wurm wie bisher");
+  { const S = { koederBesser: { g: "federkoeder", bonus: 0.15 } }; check(koederFuer(S, () => 0) === null && koederFuer(S, () => 1).g === "federkoeder", "ohne Pflicht-Köder (Seeaal mit der Reuse): der bessere ist freiwillig – ohne ihn wird gefangen, mit ihm mehr"); }
   check(koederFuer(A, () => 0) === "fehlt" && koederFuer({}, () => 0) === null && koederFuer({ koederBesser: { g: "federkoeder", bonus: 0.1 } }, (g) => (g === "federkoeder" ? 1 : 0)).g === "federkoeder", "ohne Köder: fehlt · ohne Köderpflicht: keiner"); }
 
 console.log("\nSchneller laufen (Leichtfuß)");
