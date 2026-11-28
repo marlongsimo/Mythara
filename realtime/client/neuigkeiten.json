@@ -2,6 +2,20 @@
   "hinweis": "Neuigkeiten und Nachrichten der Landing-Page (willkommen.html). Neueste zuerst. bild: Datei in img/echtzeit/start/ (kristall, rabe, lager, burg, insel). Nachrichten: art system (roter Punkt) oder info (goldener Punkt); jede id wird einmal als ungelesen gezählt.",
   "neuigkeiten": [
     {
+      "id": "n-ausgabe-2",
+      "datum": "2026-11-28",
+      "bild": "insel",
+      "titel": "Leinen los: Schiffe, Bosse und neue Siedlungen",
+      "aufhaenger": "Fünf Häfen, sieben Bosse mit neuen Tricks und fünf neue Siedlungen in den Ockerlanden.",
+      "text": "Schiffe fahren jetzt zwischen fünf Häfen, sieben Bosse kämpfen mit neuen Kernangriffen, und in den Ockerlanden sind fünf Siedlungen und 124 kleine Orte entstanden.",
+      "artikel": [
+        "Die Kapitäne legen ab: Von Kielmund, Möwenbucht, Netzbucht, Grauwacht und Rotbucht bringen dich Schiffe von Hafen zu Hafen. Die Überfahrt kostet 20 bis 60 Splitter, je nach Weg. Jeder Hafen steht erst zur Wahl, wenn du ihn einmal besucht hast.",
+        "Die bekannten Bosse kämpfen neu: Rotmantel, die Federmutter, der Wrackkapitän, Tjark Sölde, der Graue Hauptmann, der Oberste Rabenpriester und die Sandmutter haben eigene Kernangriffe, die sie vorher ansagen. Jeder hat eine Schwäche gegen einen Kampfstil. Wer sie kennt, gewinnt leichter.",
+        "In den Ockerlanden sind fünf Siedlungen entstanden: die Hafenstadt Rotbucht, das Töpferdorf Tonbrenn, Schneerast am Schneerand, die Ruine Wacht am Weißen Ende und ein Karawanenlager. Dazu kommen 124 kleine Orte mit Geschichten zum Nachlesen.",
+        "Riesenkröte, Junge Kröte, Irrlicht und Moorleiche zeigen sich jetzt in 3D. Und wer den Obersten Rabenpriester in seiner starken Fassung bezwingt, findet mit etwas Glück den Rabenfokus."
+      ]
+    },
+    {
       "id": "n-ausgabe-1b",
       "datum": "2026-11-28",
       "bild": "kristall",
