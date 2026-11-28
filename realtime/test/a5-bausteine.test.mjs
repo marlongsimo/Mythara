@@ -55,6 +55,8 @@ check(HW.handwerkStart({ ...BEI, nutzer: "auf" }, "test_aufwertung", 1) === null
 
 console.log("\nReise und Pet");
 check(Object.values(M.GEGENSTAENDE).every((G) => !G.reise || (Number.isFinite(G.reise.x) && Number.isFinite(G.reise.y) && G.reise.region)), "GegenstandDef.reise: Stelle und Region (der Server verbraucht und versetzt, inv tat „reisen“)");
-check(PETS.rabenkueken && PETS.rabenkueken.datei === "pet.rabenkueken" && petFuerBeruf("splitterbinden") === PETS.rabenkueken && M.GEGENSTAENDE.pet_rabenkueken, "Rabenküken: Pet des Splitterbindens (beim Einfangen der Seelenlichter), als Gegenstand pet_rabenkueken");
+check(PETS.rabenkueken && PETS.rabenkueken.datei === "pet.rabenkueken" && PETS.rabenkueken.beruf === "splitterbinden" && PETS.rabenkueken.nurBeute && !petFuerBeruf("splitterbinden") && petFuerBeruf("bergbau") === PETS.steinbert && M.GEGENSTAENDE.pet_rabenkueken, "Rabenküken: Pet des Splitterbindens, nur als Beute (Oberster Rabenpriester) – kein Wurf beim Einfangen; Gegenstand pet_rabenkueken");
+await laden("raben", { angelegt: {}, rucksack: ["pet_rabenkueken"], v: 2 });
+check(I.petAktivSetzen(sb, "raben", "rabenkueken") === null && (I.inventarVon("raben").pets || []).includes("rabenkueken"), "als Beute bekommen (Gegenstand im Rucksack): das Rabenküken lässt sich rufen und zählt als gefunden");
 console.log(f ? `\nA5-Bausteine: ${f} FEHLER` : "\nA5-Bausteine: alles in Ordnung");
 process.exit(f ? 1 : 0);
