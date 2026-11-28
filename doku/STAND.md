@@ -79,7 +79,7 @@ Fahrplan: `doku/quests/5-fahrplan.pdf` · Weltkonzept: `doku/quests/6-weltkonzep
 | **1 – App-Start** | Ockerlande, Kielmund-Quests, Gegnerstufe + Gefahrenfarbe, Pets als Gegenstände, Sperren + Schneesturm, Weltkarte mit Zoomstufen, Händler-Staffel, Legendär-/Mythisch-Drops, Quest-Waffen, Brücken, Kielmund-Mole, Grenzland-Verdichtung | ✅ **live** (28.11., main 9582f6a60) |
 | Hotfixes 28.11. | Rucksack #188 (img-Fächer: e48078655; WebKit-Größe 188-3 folgt), Nachrichten geleert (d9f500370), Newsfeed Ausgabe 1 (8bb35c438) | 🟡 188-3 noch offen |
 | **1b** ✅ live 28.11. (main b85b2cfd0) | volle Verdichtung (Leistung feb2bce3), Kleinorte Schritt 1 (167), Ockerton C, Pechtann + 2 Aufgaben, Waffen-Quests + I3, Joris Ankunftsrede, Oberfläche (Ladebild, Bank #117, Pets, Grafik-Schalter, Boss-Eingang, neue Weltkarte), Kennungen, Modelle wieder komprimiert | ✅ **live** |
-| **2 – Reisen & Bosse** | Schiffslinien, 2–3 Midgame-Bosse (#178), Ockerlande Schritt 2 (5 Siedlungen + 124 Kleinorte, fertig) | 🟡 vorbereitet |
+| **2 – Reisen & Bosse** | Schiffslinien (5 Häfen inkl. Rotbucht), 7 Midgame-Bosse (#178, ohne Umhang-/Amulett-Drops), Ockerlande Schritt 2 (5 Siedlungen + 124 Kleinorte), 3D-Modelle Moor-Gegner, Karte ohne Ortsumrisse | ✅ **live** 28.11. (main 576990cfa) |
 | **3 – Neue Spieler** | Ankerholm (#190), Heldeneditor nur Aussehen, Einsteiger-Hilfen, Wege sind sicher (keine Aggro auf Wegen), Tod-Regeln (Konzept) | 🟡 in Arbeit (Welt/Figuren/Quests Entwurf fertig, Systeme folgt) |
 | **4 – Welt & Karte** | Kleinorte 3 (Skizze fertig) + 4, Fahle Weiten, Kochstellen + Symbolgröße auf der Karte | ⏳ |
 | **5 – Handwerk & Skills** | Skilling-Orte 50 %, Gegnerbeute #180, Angeln/Bot-Schutz | ⏳ |
