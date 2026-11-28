@@ -15,7 +15,10 @@ const Q = QUESTS.find((q) => q.id === "ankerholm_gestrandet");
 async function anlegen(s, g) { const i = (s.inv && s.inv.rucksack || []).findIndex((f) => (f.g || f) === g); if (i < 0) return s.inv && s.inv.angelegt && Object.values(s.inv.angelegt).includes(g);
   sende(s, { t: "inv", tat: "anlegen", i }); await schlaf(1500); return Boolean(s.inv && s.inv.angelegt && Object.values(s.inv.angelegt).includes(g)); }
 /** eine Übungspuppe treffen, bis der Schritt erledigt ist */
-async function puppe(s, art, schritt) { const z = await kampf(s.name, 12243, 9640); if (!z) return; await schlaf(1500); const p = z.w.find((w) => w[2] === art);
+async function puppe(s, art, schritt) { const z = await kampf(s.name, 12243, 9640); if (!z) return; await schlaf(1500);
+  /* auf Ankerholm setzt der Server den Helden beim Betreten ans Feuer (Systeme #190): zum Übungsplatz laufen */
+  z.ws.send(JSON.stringify({ t: "lauf", x: 12244 - z.G.x0, y: 9641 - z.G.y0 })); { const t0 = Date.now(); while (!z.w.some((w) => w[2] === art) && Date.now() - t0 < 30000) await schlaf(300); }
+  const p = z.w.find((w) => w[2] === art);
   if (p) { z.ws.send(JSON.stringify({ t: "ziel", id: p[0] })); const t0 = Date.now(); while (!erl(s, Q, schritt) && Date.now() - t0 < 60000) await schlaf(300); }
   z.ws.send(JSON.stringify({ t: "ziel", id: 0 })); await schlaf(800); z.ws.close(); await schlaf(2500); }
 
