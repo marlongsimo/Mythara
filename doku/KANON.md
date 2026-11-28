@@ -176,5 +176,15 @@ Zuletzt aktualisiert: 26.11.2026.
 
 - **Desktop-Spieler für Mac und Windows** (28.11.): eine schlanke Hülle (Vorschlag Tauri), die riftmere.de lädt, sodass Spiel-Updates ohne neuen Download ankommen. GitHub baut die `.dmg` und die `.exe`/`.msi`, die Dateien liegen als GitHub-Release, dazu eine Download-Seite auf riftmere.de. **Mac signiert und notarisiert** (Developer ID aus dem Apple-Konto des Nutzers), **Windows vorerst ohne Zertifikat** (Hinweis „Unbekannter Herausgeber“ bewusst in Kauf genommen). Dafür gibt es eine eigene Rolle bzw. einen eigenen Chat „App & Desktop“.
 
+- **Tod** (28.11., abgesegnet; `doku/konzepte/tod.md`), kommt mit Ausgabe 3:
+  - Man wacht immer in der Waldmark auf. Es gibt keine Schonzeit und kein Todesfenster, nur eine Chatzeile mit dem Todesort.
+  - Man behält die **5 wertvollsten Gegenstände** (nach Ladenwert, Stapel zählen mit Gesamtwert; Rohstoffe ohne Wert bekommen einen internen Wert) und **immer alles Nicht-Handelbare**. Die Bank ist sicher.
+  - **Splitter fallen immer ab.** „(s)“-Waffen verlieren ihre Ladung, die Waffe selbst bleibt.
+  - Der Rest landet auf einem **Todeshaufen** am Todesort: 30 min nur für den Besitzer, danach 30 min für alle, dann ist er weg. Die Todesstelle steht mit Restzeit auf Minikarte und Weltkarte, am Haufen gibt es „Alles nehmen“.
+  - Stirbt man in einer Instanz, liegt der Haufen vor dem Eingang.
+  - **Bosse** sind je Boss „sicher“ (man verliert nichts) oder „gefährlich“ (man verliert alles außer Nicht-Handelbarem). Am Eingang steht ein Warnschild. Quest-Fassungen und Minispiele sind sicher.
+  - In der Gruppe hat jeder seinen eigenen Haufen, jeder Tod ergibt einen eigenen Haufen.
+  - Offen: die Einstufung je Boss.
+
 ## Offen (Fragen an den Nutzer)
 
