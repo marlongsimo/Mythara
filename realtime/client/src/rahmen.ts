@@ -235,7 +235,7 @@ const QART_TEXT: Record<QuestArt, string> = { neu: "nicht gestartet", aktiv: "ge
 let questReiter: "offen" | "fertig" = "offen";
 /** Alle Quests mit ihrem Stand – alles aus den Quest-Daten (shared/quests.ts, shared/questbau.ts) */
 function questListe(): QuestZeile[] {
-  return QUESTS_B.map((q) => { const st = questStandB(q.id), l = QB.lage(q, st);
+  return QUESTS_B.filter((q) => !q.einsteiger /* #190: Ankerholm zählt nicht als Quest – nicht im Questbuch */).map((q) => { const st = questStandB(q.id), l = QB.lage(q, st);
     return { id: q.id, titel: q.titel, ort: q.ort, art: l.phase === "fertig" ? "fertig" : questVerfolgt(q.id) ? "verfolgt" : l.phase === "laeuft" ? "aktiv" : "neu", voraussetzungen: (q.voraussetzungen || []).map((v) => v.text),
       start: q.start, erledigt: QB.erledigteSchritte(q, st), jetzt: QB.questlog(q, st), belohnung: q.belohnungText + (q.punkte ? ` · ${q.punkte} Questpunkt${q.punkte > 1 ? "e" : ""}` : "") }; }); }
 /** Aktionsmenü einer Quest (lange drücken / Rechtsklick): Details öffnen, Verfolgen */
