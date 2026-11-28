@@ -161,5 +161,14 @@ Zuletzt aktualisiert: 26.11.2026.
 
 - **Reine Anzeige-Hotfixes** (28.11., Freigabe des Nutzers): Ein Hotfix, der nur Client-Dateien ändert (Anzeige, keine Spiellogik, kein Server, nichts in shared), darf live gehen, wenn seine eigenen Tests grün sind (lokal und die dazugehörigen UI-Tests) und in der CI nur die bekannten wackelnden Welt-Durchspieltests rot sind. Integration nennt diese Tests beim Livegang. Alles andere bleibt bei „nur mit grünen Tests“. Bugs stabilisiert die wackelnden Welt-Tests mit Vorrang. Zusätzlich hat der Nutzer Integration direkt freigegeben, dass **f3-welt** (Glutgeister) bis zur Stabilisierung ein Wackelkandidat ist und kein Live-Stellen blockiert.
 
+- **Phasenplan nach Bereichen** (28.11.): Jede Ausgabe hat ein Thema, dazwischen gehen nur Bugfixes live.
+  - **Ausgabe 2 – Reisen & Bosse:** Schiffslinien, Midgame-Bosse (#178), Ockerlande-Siedlungen und Kleinorte Schritt 2. Die 4 kleinen Dorfaufgaben kommen **nicht** in Ausgabe 2.
+  - **Ausgabe 3 – Neue Spieler:** Einsteiger-Insel Ankerholm (#190), Heldeneditor nur für das Aussehen, Newsfeed-Artikel, Einsteiger-Hilfen.
+  - **Ausgabe 4 – Welt & Karte:** Kleinorte Schritt 3 und 4, Entscheidung zu den Fahlen Weiten, Kochstellen auf der Karte, kleinere Kartensymbole beim Herauszoomen.
+  - **Ausgabe 5 – Handwerk & Skills:** Skilling-Orte auf 50 %, Gegnerbeute in die Berufe (#180), Anglerplätze bzw. Bot-Schutz.
+  - **Ausgabe 6 – Geschichte:** Block I mit der Ockermutter, Boss-Beute für Hals, Ring und Umhang. Passend dazu eventuell die Dorfaufgaben der Ockerlande.
+  - **Danach Endgame-Inhalte.**
+  - Technik läuft dauerhaft nebenher.
+
 ## Offen (Fragen an den Nutzer)
 
