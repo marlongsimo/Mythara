@@ -12,7 +12,8 @@ import { bodenDazu, todAnwenden } from "./inventar";
 type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
 import { instanzAus } from "./bosse";
 
-export const todAn = (): boolean => TOD.an || process.env.TOD === "1";
+/** Schalter (shared/tod.ts); TOD=1 schaltet ihn zum Testen ein, TOD=0 aus */
+export const todAn = (): boolean => process.env.TOD === "0" ? false : TOD.an || process.env.TOD === "1";
 /** Ein Todeshaufen (für die Karte des Besitzers): Stelle, Region, ab wann ihn alle sehen, bis wann er liegt, wie viele Stücke */
 export interface Todeshaufen { id: number; x: number; y: number; region: string; offenAb: number; bis: number; n: number }
 const haufen = new Map<string, Todeshaufen[]>(); let nr = 1;
@@ -48,3 +49,5 @@ export function todBuchen(sb: Sb, nutzer: string, art: TodArt, x: number, y: num
 const meldungen = new Map<string, { text: string; zeit: number }>();
 export function meldungMerken(nutzer: string, text: string, jetzt = Date.now()): void { meldungen.set(nutzer, { text, zeit: jetzt }); }
 export function meldungNehmen(nutzer: string, jetzt = Date.now()): string | null { const m = meldungen.get(nutzer); meldungen.delete(nutzer); return m && jetzt - m.zeit < 5 * 60_000 ? m.text : null; }
+/** Ein Todeshaufen ist ganz aufgehoben: aus der Liste nehmen. Zurück: der Besitzer (für eine neue Liste an seine Karte) oder null */
+export function haufenLeer(id: number): string | null { for (const [nutzer, l] of haufen) { const r = l.filter((h) => h.id !== id); if (r.length !== l.length) { if (r.length) haufen.set(nutzer, r); else haufen.delete(nutzer); return nutzer; } } return null; }

@@ -246,6 +246,8 @@ WERKSTAETTEN.push({ id: "esse_haferstedt", station: "esse", x: 6201.4, y: 6992.8
   { id: "herd_haferstedt", station: "herd", x: 6209.2, y: 6967, ort: "fl_186_211" }, { id: "kessel_haferstedt", station: "kessel", x: 6211.5, y: 6967, ort: "fl_186_211" },
   { id: "backofen_haferstedt", station: "backofen", x: 6236.8, y: 6975.4, ort: "fl_186_211" }, { id: "brunnen_haferstedt", station: "brunnen", x: 6215, y: 6977.35, ort: "fl_186_211" },
   { id: "feuer_netzbucht", station: "feuer", x: 6147, y: 6933.25, ort: "fl_186_211" }, { id: "raeucherhuette_netzbucht", station: "raeucherhuette", x: 6132, y: 6932, ort: "fl_186_211" });
+/* #190 Ankerholm (Welt 0b38c32d): Esse und Amboss in der Schmiede der Insel (Bauplan dorf_schmiede_01 bei 12276|9674, gleiche Stellen wie in Haferstedt) */
+WERKSTAETTEN.push({ id: "esse_ankerholm", station: "esse", x: 12274.4, y: 9671.8, ort: "ankerholm" }, { id: "amboss_ankerholm", station: "amboss", x: 12277.4, y: 9671.6, ort: "ankerholm" });
 /* Phase 11: Stationen der Hochlande, wo die Welt sie gebaut hat – Steinhag: Esse und Amboss (Schmiede, Bauplan wie in der Waldmark), Werkbank, Herd und Kessel (Taverne),
    Bindestein und Brunnen; Hohe Alm: Kessel der Käserei, Herd und Brunnen; Bergwerk: Esse, Amboss und Feuer; Feuer an der Passwacht; Kessel an der Einsiedelei
    (Welt d344565a, hochlande_orte.json → stationen) */
