@@ -1,13 +1,13 @@
 {
  "hinweis": "Plan „Skilling-Orte ausdünnen“ (skilling_plan.py) – NUR PLAN. Je Gruppe: bleibt ja/nein. Quest-Stellen bleiben immer. Weltfelder.",
  "summe": {
-  "vorher": 343,
-  "nachher": 189,
-  "quest": 28
+  "vorher": 367,
+  "nachher": 197,
+  "quest": 70
  },
  "je_land": {
   "Fahle Weiten / erz": {
-   "vorher": 22,
+   "vorher": 30,
    "nachher": 10
   },
   "Fahle Weiten / fisch": {
@@ -15,16 +15,16 @@
    "nachher": 6
   },
   "Fahle Weiten / holz": {
-   "vorher": 23,
+   "vorher": 33,
    "nachher": 10
   },
   "Fahle Weiten / kraut": {
-   "vorher": 26,
-   "nachher": 17
+   "vorher": 24,
+   "nachher": 7
   },
   "Glutsande / erz": {
    "vorher": 23,
-   "nachher": 12
+   "nachher": 17
   },
   "Glutsande / fisch": {
    "vorher": 6,
@@ -32,7 +32,7 @@
   },
   "Glutsande / holz": {
    "vorher": 20,
-   "nachher": 12
+   "nachher": 17
   },
   "Glutsande / kraut": {
    "vorher": 1,
@@ -40,15 +40,15 @@
   },
   "Grenzland / erz": {
    "vorher": 4,
-   "nachher": 3
+   "nachher": 4
   },
   "Grenzland / fisch": {
    "vorher": 4,
-   "nachher": 2
+   "nachher": 3
   },
   "Grenzland / holz": {
    "vorher": 8,
-   "nachher": 5
+   "nachher": 8
   },
   "Grenzland / kraut": {
    "vorher": 29,
@@ -56,7 +56,7 @@
   },
   "Hochlande / erz": {
    "vorher": 21,
-   "nachher": 11
+   "nachher": 6
   },
   "Hochlande / fisch": {
    "vorher": 8,
@@ -64,15 +64,15 @@
   },
   "Hochlande / holz": {
    "vorher": 20,
-   "nachher": 11
+   "nachher": 9
   },
   "Hochlande / kraut": {
-   "vorher": 16,
-   "nachher": 8
+   "vorher": 18,
+   "nachher": 5
   },
   "Instanz / erz": {
    "vorher": 9,
-   "nachher": 6
+   "nachher": 9
   },
   "Instanz / fisch": {
    "vorher": 1,
@@ -84,7 +84,7 @@
   },
   "Küste / erz": {
    "vorher": 10,
-   "nachher": 5
+   "nachher": 8
   },
   "Küste / fisch": {
    "vorher": 10,
@@ -96,7 +96,7 @@
   },
   "Küste / kraut": {
    "vorher": 14,
-   "nachher": 8
+   "nachher": 12
   },
   "Moor & Ostufer / fisch": {
    "vorher": 2,
@@ -104,35 +104,35 @@
   },
   "Moor & Ostufer / holz": {
    "vorher": 3,
-   "nachher": 1
+   "nachher": 3
   },
   "Moor & Ostufer / kraut": {
    "vorher": 10,
-   "nachher": 3
+   "nachher": 2
   },
   "Ockerlande / erz": {
-   "vorher": 10,
-   "nachher": 4
+   "vorher": 13,
+   "nachher": 5
   },
   "Ockerlande / fisch": {
    "vorher": 4,
    "nachher": 3
   },
   "Ockerlande / holz": {
-   "vorher": 11,
-   "nachher": 4
+   "vorher": 14,
+   "nachher": 6
   },
   "Ockerlande / kraut": {
    "vorher": 5,
-   "nachher": 3
+   "nachher": 2
   }
  },
  "je_art": {
   "erz/eisen": {
    "stufe": 10,
-   "vorher": 22,
-   "nachher": 11,
-   "mindestabstand": 134.1
+   "vorher": 26,
+   "nachher": 14,
+   "mindestabstand": 263.7
   },
   "erz/kupfer": {
    "stufe": 1,
@@ -142,27 +142,27 @@
   },
   "erz/schwarzeisen": {
    "stufe": 20,
-   "vorher": 27,
-   "nachher": 14,
-   "mindestabstand": 170.5
+   "vorher": 31,
+   "nachher": 15,
+   "mindestabstand": 234.2
   },
   "erz/splittereisen": {
    "stufe": 45,
-   "vorher": 32,
-   "nachher": 16,
-   "mindestabstand": 159.8
+   "vorher": 35,
+   "nachher": 18,
+   "mindestabstand": 308.7
   },
   "erz/sterneisen": {
    "stufe": 35,
    "vorher": 9,
    "nachher": 4,
-   "mindestabstand": 314.0
+   "mindestabstand": 443.5
   },
   "erz/ureisen": {
    "stufe": 65,
    "vorher": 6,
-   "nachher": 3,
-   "mindestabstand": 60.8
+   "nachher": 5,
+   "mindestabstand": 600.0
   },
   "erz/waldstein": {
    "stufe": 1,
@@ -198,19 +198,19 @@
    "stufe": 20,
    "vorher": 6,
    "nachher": 4,
-   "mindestabstand": 545.9
+   "mindestabstand": 600.0
   },
   "fisch/muehlbarsch": {
    "stufe": 10,
    "vorher": 7,
-   "nachher": 4,
-   "mindestabstand": 322.1
+   "nachher": 5,
+   "mindestabstand": 600.0
   },
   "fisch/seeaal": {
    "stufe": 45,
    "vorher": 3,
    "nachher": 2,
-   "mindestabstand": 143.6
+   "mindestabstand": 405.6
   },
   "fisch/silberbarsch": {
    "stufe": 70,
@@ -238,21 +238,21 @@
   },
   "holz/eibe": {
    "stufe": 20,
-   "vorher": 26,
+   "vorher": 31,
    "nachher": 13,
-   "mindestabstand": 194.5
+   "mindestabstand": 226.8
   },
   "holz/eiche": {
    "stufe": 1,
    "vorher": 5,
-   "nachher": 3,
+   "nachher": 5,
    "mindestabstand": 327.9
   },
   "holz/kernbaum": {
    "stufe": 45,
-   "vorher": 25,
-   "nachher": 12,
-   "mindestabstand": 187.5
+   "vorher": 28,
+   "nachher": 16,
+   "mindestabstand": 297.3
   },
   "holz/kiefer": {
    "stufe": 1,
@@ -268,15 +268,15 @@
   },
   "holz/moorweide": {
    "stufe": 35,
-   "vorher": 9,
-   "nachher": 5,
-   "mindestabstand": 202.8
+   "vorher": 10,
+   "nachher": 8,
+   "mindestabstand": 247.3
   },
   "holz/tanne": {
    "stufe": 10,
-   "vorher": 28,
-   "nachher": 14,
-   "mindestabstand": 123.7
+   "vorher": 32,
+   "nachher": 15,
+   "mindestabstand": 187.4
   },
   "holz/waldgott": {
    "stufe": 1,
@@ -293,8 +293,8 @@
   "kraut/eisenhut": {
    "stufe": 35,
    "vorher": 17,
-   "nachher": 8,
-   "mindestabstand": 252.1
+   "nachher": 6,
+   "mindestabstand": 311.4
   },
   "kraut/glutwurz": {
    "stufe": 80,
@@ -317,20 +317,20 @@
   "kraut/moorgloeckchen": {
    "stufe": 20,
    "vorher": 12,
-   "nachher": 6,
-   "mindestabstand": 31.2
+   "nachher": 5,
+   "mindestabstand": 415.6
   },
   "kraut/nebelkraut": {
    "stufe": 45,
    "vorher": 17,
-   "nachher": 8,
-   "mindestabstand": 227.9
+   "nachher": 7,
+   "mindestabstand": 408.0
   },
   "kraut/ringelblume": {
    "stufe": 10,
    "vorher": 24,
-   "nachher": 12,
-   "mindestabstand": 146.7
+   "nachher": 9,
+   "mindestabstand": 347.6
   },
   "kraut/splitterlilie": {
    "stufe": 90,
@@ -341,8 +341,8 @@
   "kraut/wegerich": {
    "stufe": 1,
    "vorher": 24,
-   "nachher": 12,
-   "mindestabstand": 76.6
+   "nachher": 8,
+   "mindestabstand": 244.7
   }
  },
  "gruppen": [
@@ -364,13 +364,14 @@
    "x": 6371.5,
    "y": 6429.5,
    "stufe": 1,
-   "quest": false,
+   "quest": true,
    "region": "nordwald",
    "land": "Grenzland",
    "wegab": 7.3,
    "ortab": 76.5,
-   "bleibt": false,
-   "abstand": 327.9
+   "bleibt": true,
+   "abstand": 327.9,
+   "ort": null
   },
   {
    "kat": "holz",
@@ -389,13 +390,14 @@
    "x": 6442.8,
    "y": 6384.8,
    "stufe": 1,
-   "quest": false,
+   "quest": true,
    "region": "nordsaum",
    "land": "Grenzland",
    "wegab": 7.0,
    "ortab": 47.4,
-   "bleibt": false,
-   "abstand": 327.9
+   "bleibt": true,
+   "abstand": 327.9,
+   "ort": null
   },
   {
    "kat": "holz",
@@ -421,7 +423,8 @@
    "wegab": 5.1,
    "ortab": 60.1,
    "bleibt": true,
-   "abstand": 327.9
+   "abstand": 327.9,
+   "ort": null
   },
   {
    "kat": "holz",
@@ -443,13 +446,14 @@
    "x": 6501.5,
    "y": 6381.5,
    "stufe": 10,
-   "quest": false,
+   "quest": true,
    "region": "nordsaum",
    "land": "Grenzland",
    "wegab": 1.0,
    "ortab": 73.6,
    "bleibt": true,
-   "abstand": 123.7
+   "abstand": 187.4,
+   "ort": null
   },
   {
    "kat": "holz",
@@ -470,13 +474,14 @@
    "x": 6474.5,
    "y": 6502.0,
    "stufe": 10,
-   "quest": false,
+   "quest": true,
    "region": "waldweg",
    "land": "Grenzland",
    "wegab": 5.0,
    "ortab": 74.8,
-   "bleibt": false,
-   "abstand": 123.7
+   "bleibt": true,
+   "abstand": 187.4,
+   "ort": null
   },
   {
    "kat": "holz",
@@ -503,7 +508,8 @@
    "wegab": 6.0,
    "ortab": 109.2,
    "bleibt": true,
-   "abstand": 194.5
+   "abstand": 226.8,
+   "ort": null
   },
   {
    "kat": "holz",
@@ -528,7 +534,8 @@
    "wegab": 6.4,
    "ortab": 11.4,
    "bleibt": true,
-   "abstand": 202.8
+   "abstand": 247.3,
+   "ort": null
   },
   {
    "kat": "holz",
@@ -546,13 +553,14 @@
    "x": 6380.5,
    "y": 6742.5,
    "stufe": 35,
-   "quest": false,
+   "quest": true,
    "region": "rabenmoor",
    "land": "Moor & Ostufer",
    "wegab": 2.2,
    "ortab": 58.8,
-   "bleibt": false,
-   "abstand": 202.8
+   "bleibt": true,
+   "abstand": 247.3,
+   "ort": null
   },
   {
    "kat": "holz",
@@ -571,13 +579,14 @@
    "x": 6382.2,
    "y": 6661.5,
    "stufe": 35,
-   "quest": false,
+   "quest": true,
    "region": "rabenmoor",
    "land": "Moor & Ostufer",
    "wegab": 4.1,
    "ortab": 62.8,
-   "bleibt": false,
-   "abstand": 202.8
+   "bleibt": true,
+   "abstand": 247.3,
+   "ort": null
   },
   {
    "kat": "holz",
@@ -599,7 +608,8 @@
    "land": "Grenzland",
    "wegab": 3.0,
    "ortab": 98.1,
-   "bleibt": true
+   "bleibt": true,
+   "ort": null
   },
   {
    "kat": "holz",
@@ -621,7 +631,8 @@
    "land": "Grenzland",
    "wegab": 0.0,
    "ortab": 31.8,
-   "bleibt": true
+   "bleibt": true,
+   "ort": null
   },
   {
    "kat": "holz",
@@ -647,7 +658,8 @@
    "wegab": 5.7,
    "ortab": 96.4,
    "bleibt": true,
-   "abstand": 327.9
+   "abstand": 327.9,
+   "ort": "heckenhof"
   },
   {
    "kat": "holz",
@@ -674,7 +686,8 @@
    "wegab": 5.8,
    "ortab": 120.5,
    "bleibt": false,
-   "abstand": 123.7
+   "abstand": 187.4,
+   "ort": "summweide"
   },
   {
    "kat": "holz",
@@ -699,8 +712,9 @@
    "land": "Glutsande",
    "wegab": 6.0,
    "ortab": 81.1,
-   "bleibt": false,
-   "abstand": 123.7
+   "bleibt": true,
+   "abstand": 187.4,
+   "ort": "halber_weg"
   },
   {
    "kat": "holz",
@@ -727,7 +741,8 @@
    "wegab": 12.2,
    "ortab": 13.7,
    "bleibt": true,
-   "abstand": 123.7
+   "abstand": 187.4,
+   "ort": "erlengrund"
   },
   {
    "kat": "holz",
@@ -754,7 +769,8 @@
    "wegab": 6.0,
    "ortab": 18.1,
    "bleibt": true,
-   "abstand": 194.5
+   "abstand": 226.8,
+   "ort": "erlengrund"
   },
   {
    "kat": "holz",
@@ -780,7 +796,8 @@
    "wegab": 6.0,
    "ortab": 50.7,
    "bleibt": false,
-   "abstand": 194.5
+   "abstand": 226.8,
+   "ort": "kraeuterhof"
   },
   {
    "kat": "holz",
@@ -807,7 +824,8 @@
    "wegab": 6.0,
    "ortab": 21.9,
    "bleibt": true,
-   "abstand": 202.8
+   "abstand": 247.3,
+   "ort": "erlengrund"
   },
   {
    "kat": "holz",
@@ -834,7 +852,8 @@
    "wegab": 6.0,
    "ortab": 136.2,
    "bleibt": true,
-   "abstand": 123.7
+   "abstand": 187.4,
+   "ort": "kreuzstein"
   },
   {
    "kat": "holz",
@@ -859,7 +878,8 @@
    "wegab": 6.0,
    "ortab": 71.5,
    "bleibt": true,
-   "abstand": 202.8
+   "abstand": 247.3,
+   "ort": "schilfsee"
   },
   {
    "kat": "holz",
@@ -885,7 +905,8 @@
    "wegab": 5.4,
    "ortab": 17.9,
    "bleibt": true,
-   "abstand": 123.7
+   "abstand": 187.4,
+   "ort": "lehmfurt"
   },
   {
    "kat": "holz",
@@ -911,7 +932,8 @@
    "wegab": 6.0,
    "ortab": 179.2,
    "bleibt": true,
-   "abstand": 123.7
+   "abstand": 187.4,
+   "ort": "distelhof"
   },
   {
    "kat": "holz",
@@ -938,7 +960,8 @@
    "wegab": 3.6,
    "ortab": 205.3,
    "bleibt": true,
-   "abstand": 194.5
+   "abstand": 226.8,
+   "ort": "faehrtenlager"
   },
   {
    "kat": "holz",
@@ -963,7 +986,8 @@
    "wegab": 5.7,
    "ortab": 116.8,
    "bleibt": true,
-   "abstand": 327.9
+   "abstand": 327.9,
+   "ort": "laemmerhang"
   },
   {
    "kat": "holz",
@@ -991,7 +1015,8 @@
    "wegab": 5.7,
    "ortab": 72.0,
    "bleibt": true,
-   "abstand": 194.5
+   "abstand": 226.8,
+   "ort": "kielmund"
   },
   {
    "kat": "holz",
@@ -1017,7 +1042,8 @@
    "wegab": 5.0,
    "ortab": 18.3,
    "bleibt": true,
-   "abstand": 194.5
+   "abstand": 226.8,
+   "ort": "moewenbucht"
   },
   {
    "kat": "holz",
@@ -1043,8 +1069,9 @@
    "land": "Küste",
    "wegab": 5.7,
    "ortab": 45.9,
-   "bleibt": true,
-   "abstand": 123.7
+   "bleibt": false,
+   "abstand": 187.4,
+   "ort": "haferstedt"
   },
   {
    "kat": "holz",
@@ -1070,7 +1097,8 @@
    "wegab": 1.4,
    "ortab": 46.0,
    "bleibt": false,
-   "abstand": 194.5
+   "abstand": 226.8,
+   "ort": "haferstedt"
   },
   {
    "kat": "holz",
@@ -1096,7 +1124,8 @@
    "wegab": 6.0,
    "ortab": 81.1,
    "bleibt": true,
-   "abstand": 194.5
+   "abstand": 226.8,
+   "ort": "netzbucht"
   },
   {
    "kat": "holz",
@@ -1119,7 +1148,8 @@
    "wegab": 4.0,
    "ortab": 133.1,
    "bleibt": true,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": "oase"
   },
   {
    "kat": "holz",
@@ -1144,7 +1174,8 @@
    "wegab": 5.4,
    "ortab": 40.0,
    "bleibt": true,
-   "abstand": 187.5
+   "abstand": 297.3,
+   "ort": "sandquell"
   },
   {
    "kat": "holz",
@@ -1170,8 +1201,9 @@
    "land": "Glutsande",
    "wegab": 2.0,
    "ortab": 49.9,
-   "bleibt": false,
-   "abstand": 187.5
+   "bleibt": true,
+   "abstand": 297.3,
+   "ort": "glutbrunn"
   },
   {
    "kat": "holz",
@@ -1196,8 +1228,9 @@
    "land": "Glutsande",
    "wegab": 5.4,
    "ortab": 135.7,
-   "bleibt": false,
-   "abstand": 187.5
+   "bleibt": true,
+   "abstand": 297.3,
+   "ort": "salzpfanne"
   },
   {
    "kat": "holz",
@@ -1223,7 +1256,8 @@
    "wegab": 1.4,
    "ortab": 257.1,
    "bleibt": true,
-   "abstand": 187.5
+   "abstand": 297.3,
+   "ort": "nordstrand"
   },
   {
    "kat": "holz",
@@ -1240,13 +1274,14 @@
    "x": 6535.5,
    "y": 6803.5,
    "stufe": 20,
-   "quest": false,
+   "quest": true,
    "region": "fl_201_211",
    "land": "Glutsande",
    "wegab": 22.0,
    "ortab": 122.5,
-   "bleibt": false,
-   "abstand": 194.5
+   "bleibt": true,
+   "abstand": 226.8,
+   "ort": "heckenhof"
   },
   {
    "kat": "holz",
@@ -1263,13 +1298,14 @@
    "x": 6441.5,
    "y": 6864.5,
    "stufe": 35,
-   "quest": false,
+   "quest": true,
    "region": "fl_201_211",
    "land": "Glutsande",
    "wegab": 9.8,
    "ortab": 148.0,
-   "bleibt": false,
-   "abstand": 202.8
+   "bleibt": true,
+   "abstand": 247.3,
+   "ort": "summweide"
   },
   {
    "kat": "holz",
@@ -1286,13 +1322,14 @@
    "x": 6287.5,
    "y": 6965.5,
    "stufe": 45,
-   "quest": false,
+   "quest": true,
    "region": "fl_186_211",
    "land": "Küste",
    "wegab": 13.9,
    "ortab": 73.9,
    "bleibt": true,
-   "abstand": 187.5
+   "abstand": 297.3,
+   "ort": "haferstedt"
   },
   {
    "kat": "holz",
@@ -1318,8 +1355,9 @@
    "land": "Hochlande",
    "wegab": 5.0,
    "ortab": 73.9,
-   "bleibt": true,
-   "abstand": 187.5
+   "bleibt": false,
+   "abstand": 297.3,
+   "ort": "steinhag"
   },
   {
    "kat": "holz",
@@ -1346,7 +1384,8 @@
    "wegab": 6.0,
    "ortab": 249.5,
    "bleibt": true,
-   "abstand": 187.5
+   "abstand": 297.3,
+   "ort": "alm"
   },
   {
    "kat": "holz",
@@ -1372,7 +1411,8 @@
    "wegab": 5.0,
    "ortab": 434.2,
    "bleibt": true,
-   "abstand": 187.5
+   "abstand": 297.3,
+   "ort": "einsiedelei"
   },
   {
    "kat": "holz",
@@ -1395,7 +1435,8 @@
    "wegab": 11.0,
    "ortab": 463.5,
    "bleibt": true,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": "einsiedelei"
   },
   {
    "kat": "holz",
@@ -1422,7 +1463,8 @@
    "wegab": 5.7,
    "ortab": 83.9,
    "bleibt": true,
-   "abstand": 123.7
+   "abstand": 187.4,
+   "ort": "steinhag"
   },
   {
    "kat": "holz",
@@ -1448,7 +1490,8 @@
    "wegab": 5.0,
    "ortab": 84.1,
    "bleibt": true,
-   "abstand": 202.8
+   "abstand": 247.3,
+   "ort": "steinhag"
   },
   {
    "kat": "holz",
@@ -1474,7 +1517,8 @@
    "wegab": 6.7,
    "ortab": 68.6,
    "bleibt": false,
-   "abstand": 123.7
+   "abstand": 187.4,
+   "ort": "hlweg_1"
   },
   {
    "kat": "holz",
@@ -1500,7 +1544,8 @@
    "wegab": 5.0,
    "ortab": 68.3,
    "bleibt": true,
-   "abstand": 194.5
+   "abstand": 226.8,
+   "ort": "hlweg_3"
   },
   {
    "kat": "holz",
@@ -1526,7 +1571,8 @@
    "wegab": 6.4,
    "ortab": 147.8,
    "bleibt": true,
-   "abstand": 194.5
+   "abstand": 226.8,
+   "ort": "hlweg_7"
   },
   {
    "kat": "holz",
@@ -1552,7 +1598,8 @@
    "wegab": 5.0,
    "ortab": 83.2,
    "bleibt": false,
-   "abstand": 123.7
+   "abstand": 187.4,
+   "ort": "hlweg_9"
   },
   {
    "kat": "holz",
@@ -1578,7 +1625,8 @@
    "wegab": 5.8,
    "ortab": 135.7,
    "bleibt": false,
-   "abstand": 194.5
+   "abstand": 226.8,
+   "ort": "hlweg_11"
   },
   {
    "kat": "holz",
@@ -1603,8 +1651,9 @@
    "land": "Hochlande",
    "wegab": 5.7,
    "ortab": 113.1,
-   "bleibt": true,
-   "abstand": 123.7
+   "bleibt": false,
+   "abstand": 187.4,
+   "ort": "hlweg_13"
   },
   {
    "kat": "holz",
@@ -1630,7 +1679,8 @@
    "wegab": 2.8,
    "ortab": 180.0,
    "bleibt": false,
-   "abstand": 194.5
+   "abstand": 226.8,
+   "ort": "hlweg_15"
   },
   {
    "kat": "holz",
@@ -1656,7 +1706,8 @@
    "wegab": 6.3,
    "ortab": 146.2,
    "bleibt": false,
-   "abstand": 123.7
+   "abstand": 187.4,
+   "ort": "hlweg_17"
   },
   {
    "kat": "holz",
@@ -1682,7 +1733,8 @@
    "wegab": 6.0,
    "ortab": 245.4,
    "bleibt": false,
-   "abstand": 194.5
+   "abstand": 226.8,
+   "ort": "hlweg_19"
   },
   {
    "kat": "holz",
@@ -1708,7 +1760,8 @@
    "wegab": 7.2,
    "ortab": 233.7,
    "bleibt": true,
-   "abstand": 123.7
+   "abstand": 187.4,
+   "ort": "hlweg_21"
   },
   {
    "kat": "holz",
@@ -1734,7 +1787,8 @@
    "wegab": 5.7,
    "ortab": 343.0,
    "bleibt": true,
-   "abstand": 194.5
+   "abstand": 226.8,
+   "ort": "hlweg_23"
   },
   {
    "kat": "holz",
@@ -1760,7 +1814,8 @@
    "wegab": 3.2,
    "ortab": 345.3,
    "bleibt": false,
-   "abstand": 123.7
+   "abstand": 187.4,
+   "ort": "hlweg_25"
   },
   {
    "kat": "holz",
@@ -1786,7 +1841,8 @@
    "wegab": 5.0,
    "ortab": 435.1,
    "bleibt": false,
-   "abstand": 194.5
+   "abstand": 226.8,
+   "ort": "hlweg_27"
   },
   {
    "kat": "holz",
@@ -1812,7 +1868,8 @@
    "wegab": 5.0,
    "ortab": 542.1,
    "bleibt": true,
-   "abstand": 123.7
+   "abstand": 187.4,
+   "ort": "hlweg_29"
   },
   {
    "kat": "holz",
@@ -1838,7 +1895,8 @@
    "wegab": 5.8,
    "ortab": 106.6,
    "bleibt": false,
-   "abstand": 194.5
+   "abstand": 226.8,
+   "ort": "hlweg_31"
   },
   {
    "kat": "holz",
@@ -1864,7 +1922,8 @@
    "wegab": 6.0,
    "ortab": 88.3,
    "bleibt": false,
-   "abstand": 123.7
+   "abstand": 187.4,
+   "ort": "steinhag_westtor"
   },
   {
    "kat": "holz",
@@ -1885,13 +1944,14 @@
    "x": 6401.5,
    "y": 7015.0,
    "stufe": 45,
-   "quest": false,
+   "quest": true,
    "region": "fl_186_211",
    "land": "Küste",
    "wegab": 6.4,
    "ortab": 14.5,
-   "bleibt": false,
-   "abstand": 187.5
+   "bleibt": true,
+   "abstand": 297.3,
+   "ort": "erlengrund"
   },
   {
    "kat": "holz",
@@ -1917,7 +1977,8 @@
    "wegab": 7.2,
    "ortab": 18.6,
    "bleibt": true,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": "erlengrund"
   },
   {
    "kat": "holz",
@@ -1943,7 +2004,8 @@
    "wegab": 5.7,
    "ortab": 35.9,
    "bleibt": true,
-   "abstand": 123.7
+   "abstand": 187.4,
+   "ort": "huegelgrund"
   },
   {
    "kat": "holz",
@@ -1971,7 +2033,8 @@
    "wegab": 6.3,
    "ortab": 28.0,
    "bleibt": true,
-   "abstand": 194.5
+   "abstand": 226.8,
+   "ort": "kohlstatt"
   },
   {
    "kat": "holz",
@@ -1997,7 +2060,8 @@
    "wegab": 6.0,
    "ortab": 28.0,
    "bleibt": false,
-   "abstand": 202.8
+   "abstand": 247.3,
+   "ort": "kohlstatt"
   },
   {
    "kat": "holz",
@@ -2022,8 +2086,9 @@
    "land": "Fahle Weiten",
    "wegab": 5.7,
    "ortab": 108.7,
-   "bleibt": true,
-   "abstand": 123.7
+   "bleibt": false,
+   "abstand": 187.4,
+   "ort": "wollhag"
   },
   {
    "kat": "holz",
@@ -2048,8 +2113,9 @@
    "land": "Fahle Weiten",
    "wegab": 6.1,
    "ortab": 69.8,
-   "bleibt": true,
-   "abstand": 202.8
+   "bleibt": false,
+   "abstand": 247.3,
+   "ort": "weiherhof"
   },
   {
    "kat": "holz",
@@ -2075,7 +2141,8 @@
    "wegab": 5.7,
    "ortab": 25.7,
    "bleibt": true,
-   "abstand": 123.7
+   "abstand": 187.4,
+   "ort": "fwweg_alt_1"
   },
   {
    "kat": "holz",
@@ -2101,7 +2168,8 @@
    "wegab": 6.4,
    "ortab": 135.8,
    "bleibt": true,
-   "abstand": 194.5
+   "abstand": 226.8,
+   "ort": "fwweg_alt_3"
   },
   {
    "kat": "holz",
@@ -2127,7 +2195,8 @@
    "wegab": 5.7,
    "ortab": 197.1,
    "bleibt": true,
-   "abstand": 123.7
+   "abstand": 187.4,
+   "ort": "fwweg_alt_5"
   },
   {
    "kat": "holz",
@@ -2152,8 +2221,9 @@
    "land": "Fahle Weiten",
    "wegab": 6.4,
    "ortab": 250.3,
-   "bleibt": true,
-   "abstand": 194.5
+   "bleibt": false,
+   "abstand": 226.8,
+   "ort": "fwweg_alt_7"
   },
   {
    "kat": "holz",
@@ -2179,7 +2249,8 @@
    "wegab": 5.7,
    "ortab": 52.4,
    "bleibt": false,
-   "abstand": 123.7
+   "abstand": 187.4,
+   "ort": "fwweg_alt_9"
   },
   {
    "kat": "holz",
@@ -2205,7 +2276,8 @@
    "wegab": 6.0,
    "ortab": 37.5,
    "bleibt": false,
-   "abstand": 194.5
+   "abstand": 226.8,
+   "ort": "fwweg_alt_11"
   },
   {
    "kat": "holz",
@@ -2231,7 +2303,8 @@
    "wegab": 6.4,
    "ortab": 113.1,
    "bleibt": false,
-   "abstand": 123.7
+   "abstand": 187.4,
+   "ort": "fwweg_alt_13"
   },
   {
    "kat": "holz",
@@ -2257,7 +2330,8 @@
    "wegab": 2.8,
    "ortab": 107.2,
    "bleibt": false,
-   "abstand": 194.5
+   "abstand": 226.8,
+   "ort": "fwweg_alt_15"
   },
   {
    "kat": "holz",
@@ -2283,7 +2357,8 @@
    "wegab": 6.4,
    "ortab": 141.4,
    "bleibt": false,
-   "abstand": 123.7
+   "abstand": 187.4,
+   "ort": "fwweg_alt_17"
   },
   {
    "kat": "holz",
@@ -2309,7 +2384,8 @@
    "wegab": 5.7,
    "ortab": 102.5,
    "bleibt": false,
-   "abstand": 194.5
+   "abstand": 226.8,
+   "ort": "fwweg_alt_19"
   },
   {
    "kat": "holz",
@@ -2335,7 +2411,8 @@
    "wegab": 6.0,
    "ortab": 62.5,
    "bleibt": false,
-   "abstand": 123.7
+   "abstand": 187.4,
+   "ort": "fwweg_alt_21"
   },
   {
    "kat": "holz",
@@ -2360,8 +2437,9 @@
    "land": "Fahle Weiten",
    "wegab": 5.7,
    "ortab": 92.1,
-   "bleibt": true,
-   "abstand": 194.5
+   "bleibt": false,
+   "abstand": 226.8,
+   "ort": "fwweg_alt_23"
   },
   {
    "kat": "holz",
@@ -2387,7 +2465,8 @@
    "wegab": 6.4,
    "ortab": 106.3,
    "bleibt": false,
-   "abstand": 123.7
+   "abstand": 187.4,
+   "ort": "fwweg_alt_25"
   },
   {
    "kat": "holz",
@@ -2413,7 +2492,8 @@
    "wegab": 5.0,
    "ortab": 49.5,
    "bleibt": false,
-   "abstand": 194.5
+   "abstand": 226.8,
+   "ort": "fwweg_alt_27"
   },
   {
    "kat": "holz",
@@ -2439,7 +2519,8 @@
    "wegab": 5.8,
    "ortab": 163.8,
    "bleibt": false,
-   "abstand": 194.5
+   "abstand": 226.8,
+   "ort": "reifbach"
   },
   {
    "kat": "holz",
@@ -2465,7 +2546,8 @@
    "wegab": 6.4,
    "ortab": 86.1,
    "bleibt": true,
-   "abstand": 187.5
+   "abstand": 297.3,
+   "ort": "rotlehm"
   },
   {
    "kat": "holz",
@@ -2491,7 +2573,8 @@
    "wegab": 5.7,
    "ortab": 228.0,
    "bleibt": true,
-   "abstand": 187.5
+   "abstand": 297.3,
+   "ort": "brunnenkreis"
   },
   {
    "kat": "holz",
@@ -2516,8 +2599,9 @@
    "land": "Ockerlande",
    "wegab": 5.0,
    "ortab": 57.8,
-   "bleibt": false,
-   "abstand": 187.5
+   "bleibt": true,
+   "abstand": 297.3,
+   "ort": "dornhag"
   },
   {
    "kat": "holz",
@@ -2543,7 +2627,8 @@
    "wegab": 6.4,
    "ortab": 26.3,
    "bleibt": true,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": "tafelrast"
   },
   {
    "kat": "holz",
@@ -2569,7 +2654,8 @@
    "wegab": 5.7,
    "ortab": 169.9,
    "bleibt": false,
-   "abstand": 123.7
+   "abstand": 187.4,
+   "ort": "fwweg_alt_29"
   },
   {
    "kat": "holz",
@@ -2595,7 +2681,8 @@
    "wegab": 6.4,
    "ortab": 54.2,
    "bleibt": true,
-   "abstand": 187.5
+   "abstand": 297.3,
+   "ort": "okweg_alt_1"
   },
   {
    "kat": "holz",
@@ -2621,7 +2708,8 @@
    "wegab": 6.0,
    "ortab": 141.3,
    "bleibt": false,
-   "abstand": 187.5
+   "abstand": 297.3,
+   "ort": "okweg_alt_3"
   },
   {
    "kat": "holz",
@@ -2647,7 +2735,8 @@
    "wegab": 5.8,
    "ortab": 307.6,
    "bleibt": false,
-   "abstand": 187.5
+   "abstand": 297.3,
+   "ort": "okweg_alt_19"
   },
   {
    "kat": "holz",
@@ -2673,7 +2762,8 @@
    "wegab": 2.2,
    "ortab": 249.2,
    "bleibt": false,
-   "abstand": 187.5
+   "abstand": 297.3,
+   "ort": "okweg_alt_21"
   },
   {
    "kat": "holz",
@@ -2699,7 +2789,8 @@
    "wegab": 5.0,
    "ortab": 137.1,
    "bleibt": false,
-   "abstand": 187.5
+   "abstand": 297.3,
+   "ort": "okweg_alt_23"
   },
   {
    "kat": "holz",
@@ -2725,7 +2816,8 @@
    "wegab": 1.4,
    "ortab": 192.3,
    "bleibt": false,
-   "abstand": 187.5
+   "abstand": 297.3,
+   "ort": "okweg_alt_25"
   },
   {
    "kat": "holz",
@@ -2750,8 +2842,9 @@
    "land": "Ockerlande",
    "wegab": 5.8,
    "ortab": 82.4,
-   "bleibt": true,
-   "abstand": 187.5
+   "bleibt": false,
+   "abstand": 297.3,
+   "ort": "okweg_alt_27"
   },
   {
    "kat": "holz",
@@ -2777,7 +2870,8 @@
    "wegab": 5.7,
    "ortab": 102.2,
    "bleibt": false,
-   "abstand": 187.5
+   "abstand": 297.3,
+   "ort": "okweg_alt_29"
   },
   {
    "kat": "holz",
@@ -2803,7 +2897,8 @@
    "wegab": 5.8,
    "ortab": 95.5,
    "bleibt": false,
-   "abstand": 187.5
+   "abstand": 297.3,
+   "ort": "okweg_alt_31"
   },
   {
    "kat": "holz",
@@ -2828,8 +2923,9 @@
    "land": "Ockerlande",
    "wegab": 6.4,
    "ortab": 194.3,
-   "bleibt": true,
-   "abstand": 187.5
+   "bleibt": false,
+   "abstand": 297.3,
+   "ort": "okweg_alt_33"
   },
   {
    "kat": "holz",
@@ -2855,7 +2951,8 @@
    "wegab": 5.4,
    "ortab": 243.2,
    "bleibt": false,
-   "abstand": 187.5
+   "abstand": 297.3,
+   "ort": "okweg_alt_35"
   },
   {
    "kat": "holz",
@@ -2881,7 +2978,8 @@
    "wegab": 2.2,
    "ortab": 44.8,
    "bleibt": false,
-   "abstand": 187.5
+   "abstand": 297.3,
+   "ort": "okweg_alt_37"
   },
   {
    "kat": "holz",
@@ -2907,7 +3005,8 @@
    "wegab": 2.8,
    "ortab": 92.8,
    "bleibt": true,
-   "abstand": 187.5
+   "abstand": 297.3,
+   "ort": "okweg_alt_39"
   },
   {
    "kat": "holz",
@@ -2936,7 +3035,361 @@
    "land": "Instanz",
    "wegab": 99.0,
    "ortab": 4949.1,
-   "bleibt": true
+   "bleibt": true,
+   "ort": null
+  },
+  {
+   "kat": "holz",
+   "name": "Harzwald bei Pechtann",
+   "art": "eibe",
+   "arten": [
+    "eibe",
+    "tanne"
+   ],
+   "n": 4,
+   "ids": [
+    "harzwald_bei_pechtann_tanne_1",
+    "harzwald_bei_pechtann_tanne_2",
+    "harzwald_bei_pechtann_eibe_3",
+    "harzwald_bei_pechtann_eibe_4",
+    "Harzwald bei Pechtann"
+   ],
+   "x": 6497.5,
+   "y": 6083.2,
+   "stufe": 20,
+   "quest": false,
+   "region": "fl_201_183",
+   "land": "Fahle Weiten",
+   "wegab": 8.0,
+   "ortab": 29.9,
+   "bleibt": false,
+   "abstand": 226.8,
+   "ort": "pechtann"
+  },
+  {
+   "kat": "holz",
+   "name": "Bäume an der Harzlichtung",
+   "art": "moorweide",
+   "arten": [
+    "eibe",
+    "moorweide",
+    "tanne"
+   ],
+   "n": 3,
+   "ids": [
+    "baume_an_der_harzlichtung_tanne_1",
+    "baume_an_der_harzlichtung_eibe_2",
+    "baume_an_der_harzlichtung_moorweide_3",
+    "Bäume an der Harzlichtung"
+   ],
+   "x": 6247.5,
+   "y": 6041.8,
+   "stufe": 35,
+   "quest": false,
+   "region": "fl_186_183",
+   "land": "Fahle Weiten",
+   "wegab": 12.2,
+   "ortab": 228.8,
+   "bleibt": true,
+   "abstand": 247.3,
+   "ort": "harzlichtung"
+  },
+  {
+   "kat": "holz",
+   "name": "Bäume am Weg (Fahle Weiten 31)",
+   "art": "eibe",
+   "arten": [
+    "eibe",
+    "tanne"
+   ],
+   "n": 3,
+   "ids": [
+    "baume_am_weg_fahle_weiten_31_tanne_1",
+    "baume_am_weg_fahle_weiten_31_eibe_2",
+    "baume_am_weg_fahle_weiten_31_eibe_3",
+    "Bäume am Weg (Fahle Weiten 31)"
+   ],
+   "x": 6586.5,
+   "y": 6079.8,
+   "stufe": 20,
+   "quest": false,
+   "region": "fl_201_183",
+   "land": "Fahle Weiten",
+   "wegab": 5.0,
+   "ortab": 117.5,
+   "bleibt": false,
+   "abstand": 226.8,
+   "ort": "fwweg_alt_31"
+  },
+  {
+   "kat": "holz",
+   "name": "Bäume am Weg (Fahle Weiten 33)",
+   "art": "tanne",
+   "arten": [
+    "eiche",
+    "tanne"
+   ],
+   "n": 3,
+   "ids": [
+    "baume_am_weg_fahle_weiten_33_eiche_1",
+    "baume_am_weg_fahle_weiten_33_eiche_2",
+    "baume_am_weg_fahle_weiten_33_tanne_3",
+    "Bäume am Weg (Fahle Weiten 33)"
+   ],
+   "x": 6541.5,
+   "y": 6018.8,
+   "stufe": 10,
+   "quest": false,
+   "region": "fl_201_183",
+   "land": "Fahle Weiten",
+   "wegab": 6.4,
+   "ortab": 104.5,
+   "bleibt": false,
+   "abstand": 187.4,
+   "ort": "fwweg_alt_33"
+  },
+  {
+   "kat": "holz",
+   "name": "Bäume am Weg (Fahle Weiten 35)",
+   "art": "eibe",
+   "arten": [
+    "eibe",
+    "tanne"
+   ],
+   "n": 3,
+   "ids": [
+    "baume_am_weg_fahle_weiten_35_tanne_1",
+    "baume_am_weg_fahle_weiten_35_eibe_2",
+    "baume_am_weg_fahle_weiten_35_eibe_3",
+    "Bäume am Weg (Fahle Weiten 35)"
+   ],
+   "x": 6463.5,
+   "y": 6129.8,
+   "stufe": 20,
+   "quest": false,
+   "region": "fl_201_183",
+   "land": "Fahle Weiten",
+   "wegab": 11.3,
+   "ortab": 35.4,
+   "bleibt": false,
+   "abstand": 226.8,
+   "ort": "fwweg_alt_35"
+  },
+  {
+   "kat": "holz",
+   "name": "Bäume am Weg (Fahle Weiten 37)",
+   "art": "tanne",
+   "arten": [
+    "eiche",
+    "tanne"
+   ],
+   "n": 3,
+   "ids": [
+    "baume_am_weg_fahle_weiten_37_eiche_1",
+    "baume_am_weg_fahle_weiten_37_eiche_2",
+    "baume_am_weg_fahle_weiten_37_tanne_3",
+    "Bäume am Weg (Fahle Weiten 37)"
+   ],
+   "x": 6396.5,
+   "y": 6187.8,
+   "stufe": 10,
+   "quest": false,
+   "region": "fl_186_183",
+   "land": "Fahle Weiten",
+   "wegab": 5.0,
+   "ortab": 118.4,
+   "bleibt": true,
+   "abstand": 187.4,
+   "ort": "fwweg_alt_37"
+  },
+  {
+   "kat": "holz",
+   "name": "Bäume am Weg (Fahle Weiten 39)",
+   "art": "eibe",
+   "arten": [
+    "eibe",
+    "tanne"
+   ],
+   "n": 3,
+   "ids": [
+    "baume_am_weg_fahle_weiten_39_tanne_1",
+    "baume_am_weg_fahle_weiten_39_eibe_2",
+    "baume_am_weg_fahle_weiten_39_eibe_3",
+    "Bäume am Weg (Fahle Weiten 39)"
+   ],
+   "x": 6422.2,
+   "y": 6085.8,
+   "stufe": 20,
+   "quest": false,
+   "region": "fl_186_183",
+   "land": "Fahle Weiten",
+   "wegab": 17.1,
+   "ortab": 48.7,
+   "bleibt": false,
+   "abstand": 226.8,
+   "ort": "fwweg_alt_39"
+  },
+  {
+   "kat": "holz",
+   "name": "Bäume am Weg (Fahle Weiten 41)",
+   "art": "tanne",
+   "arten": [
+    "eiche",
+    "tanne"
+   ],
+   "n": 3,
+   "ids": [
+    "baume_am_weg_fahle_weiten_41_eiche_1",
+    "baume_am_weg_fahle_weiten_41_eiche_2",
+    "baume_am_weg_fahle_weiten_41_tanne_3",
+    "Bäume am Weg (Fahle Weiten 41)"
+   ],
+   "x": 6329.5,
+   "y": 6088.8,
+   "stufe": 10,
+   "quest": false,
+   "region": "fl_186_183",
+   "land": "Fahle Weiten",
+   "wegab": 8.5,
+   "ortab": 140.6,
+   "bleibt": false,
+   "abstand": 187.4,
+   "ort": "fwweg_alt_41"
+  },
+  {
+   "kat": "holz",
+   "name": "Bäume am Weg (Fahle Weiten 43)",
+   "art": "eibe",
+   "arten": [
+    "eibe",
+    "tanne"
+   ],
+   "n": 3,
+   "ids": [
+    "baume_am_weg_fahle_weiten_43_tanne_1",
+    "baume_am_weg_fahle_weiten_43_eibe_2",
+    "baume_am_weg_fahle_weiten_43_eibe_3",
+    "Bäume am Weg (Fahle Weiten 43)"
+   ],
+   "x": 6253.2,
+   "y": 6070.2,
+   "stufe": 20,
+   "quest": false,
+   "region": "fl_186_183",
+   "land": "Fahle Weiten",
+   "wegab": 5.7,
+   "ortab": 218.3,
+   "bleibt": true,
+   "abstand": 226.8,
+   "ort": "fwweg_alt_43"
+  },
+  {
+   "kat": "holz",
+   "name": "Bäume am Weg (Fahle Weiten 45)",
+   "art": "tanne",
+   "arten": [
+    "eiche",
+    "tanne"
+   ],
+   "n": 3,
+   "ids": [
+    "baume_am_weg_fahle_weiten_45_eiche_1",
+    "baume_am_weg_fahle_weiten_45_eiche_2",
+    "baume_am_weg_fahle_weiten_45_tanne_3",
+    "Bäume am Weg (Fahle Weiten 45)"
+   ],
+   "x": 6219.5,
+   "y": 6120.8,
+   "stufe": 10,
+   "quest": false,
+   "region": "fl_186_183",
+   "land": "Fahle Weiten",
+   "wegab": 5.7,
+   "ortab": 251.8,
+   "bleibt": true,
+   "abstand": 187.4,
+   "ort": "fwweg_alt_45"
+  },
+  {
+   "kat": "holz",
+   "name": "Bäume am Weg (Ockerlande 41)",
+   "art": "kernbaum",
+   "arten": [
+    "kernbaum",
+    "moorweide"
+   ],
+   "n": 3,
+   "ids": [
+    "baume_am_weg_ockerlande_41_moorweide_1",
+    "baume_am_weg_ockerlande_41_moorweide_2",
+    "baume_am_weg_ockerlande_41_kernbaum_3",
+    "Bäume am Weg (Ockerlande 41)"
+   ],
+   "x": 7854.2,
+   "y": 7357.8,
+   "stufe": 45,
+   "quest": false,
+   "region": "fl_231_225",
+   "land": "Ockerlande",
+   "wegab": 6.0,
+   "ortab": 32.5,
+   "bleibt": true,
+   "abstand": 297.3,
+   "ort": "okweg_alt_41"
+  },
+  {
+   "kat": "holz",
+   "name": "Bäume am Weg (Ockerlande 43)",
+   "art": "kernbaum",
+   "arten": [
+    "kernbaum",
+    "moorweide"
+   ],
+   "n": 3,
+   "ids": [
+    "baume_am_weg_ockerlande_43_kernbaum_1",
+    "baume_am_weg_ockerlande_43_kernbaum_2",
+    "baume_am_weg_ockerlande_43_moorweide_3",
+    "Bäume am Weg (Ockerlande 43)"
+   ],
+   "x": 7286.2,
+   "y": 7696.8,
+   "stufe": 45,
+   "quest": false,
+   "region": "fl_216_239",
+   "land": "Ockerlande",
+   "wegab": 6.0,
+   "ortab": 22.8,
+   "bleibt": true,
+   "abstand": 297.3,
+   "ort": "okweg_alt_43"
+  },
+  {
+   "kat": "holz",
+   "name": "Bäume am Weg (Ockerlande 45)",
+   "art": "kernbaum",
+   "arten": [
+    "kernbaum",
+    "moorweide"
+   ],
+   "n": 3,
+   "ids": [
+    "baume_am_weg_ockerlande_45_moorweide_1",
+    "baume_am_weg_ockerlande_45_moorweide_2",
+    "baume_am_weg_ockerlande_45_kernbaum_3",
+    "Bäume am Weg (Ockerlande 45)"
+   ],
+   "x": 7487.5,
+   "y": 7228.8,
+   "stufe": 45,
+   "quest": false,
+   "region": "fl_231_225",
+   "land": "Ockerlande",
+   "wegab": 16.0,
+   "ortab": 25.7,
+   "bleibt": true,
+   "abstand": 297.3,
+   "ort": "okweg_alt_45"
   },
   {
    "kat": "erz",
@@ -2964,7 +3417,8 @@
    "wegab": 4.0,
    "ortab": 43.7,
    "bleibt": true,
-   "abstand": 134.1
+   "abstand": 263.7,
+   "ort": null
   },
   {
    "kat": "erz",
@@ -2987,13 +3441,14 @@
    "x": 6380.5,
    "y": 6564.5,
    "stufe": 20,
-   "quest": false,
+   "quest": true,
    "region": "waldweg",
    "land": "Grenzland",
    "wegab": 4.0,
    "ortab": 146.4,
    "bleibt": true,
-   "abstand": 170.5
+   "abstand": 234.2,
+   "ort": null
   },
   {
    "kat": "erz",
@@ -3016,13 +3471,14 @@
    "x": 6508.5,
    "y": 6580.5,
    "stufe": 20,
-   "quest": false,
+   "quest": true,
    "region": "waldweg",
    "land": "Grenzland",
    "wegab": 4.0,
    "ortab": 131.3,
-   "bleibt": false,
-   "abstand": 170.5
+   "bleibt": true,
+   "abstand": 234.2,
+   "ort": null
   },
   {
    "kat": "erz",
@@ -3044,7 +3500,8 @@
    "land": "Grenzland",
    "wegab": 1.4,
    "ortab": 78.0,
-   "bleibt": true
+   "bleibt": true,
+   "ort": null
   },
   {
    "kat": "erz",
@@ -3068,7 +3525,8 @@
    "land": "Glutsande",
    "wegab": 4.1,
    "ortab": 114.2,
-   "bleibt": true
+   "bleibt": true,
+   "ort": "heckenhof"
   },
   {
    "kat": "erz",
@@ -3093,8 +3551,9 @@
    "land": "Küste",
    "wegab": 4.0,
    "ortab": 108.4,
-   "bleibt": false,
-   "abstand": 134.1
+   "bleibt": true,
+   "abstand": 263.7,
+   "ort": "summweide"
   },
   {
    "kat": "erz",
@@ -3120,8 +3579,9 @@
    "land": "Glutsande",
    "wegab": 4.0,
    "ortab": 96.8,
-   "bleibt": false,
-   "abstand": 134.1
+   "bleibt": true,
+   "abstand": 263.7,
+   "ort": "halber_weg"
   },
   {
    "kat": "erz",
@@ -3147,7 +3607,8 @@
    "wegab": 4.0,
    "ortab": 24.1,
    "bleibt": true,
-   "abstand": 134.1
+   "abstand": 263.7,
+   "ort": "erlengrund"
   },
   {
    "kat": "erz",
@@ -3172,8 +3633,9 @@
    "land": "Glutsande",
    "wegab": 4.0,
    "ortab": 116.1,
-   "bleibt": false,
-   "abstand": 134.1
+   "bleibt": true,
+   "abstand": 263.7,
+   "ort": "kreuzstein"
   },
   {
    "kat": "erz",
@@ -3198,8 +3660,9 @@
    "land": "Glutsande",
    "wegab": 2.2,
    "ortab": 76.0,
-   "bleibt": false,
-   "abstand": 170.5
+   "bleibt": true,
+   "abstand": 234.2,
+   "ort": "schilfsee"
   },
   {
    "kat": "erz",
@@ -3228,7 +3691,8 @@
    "wegab": 9.4,
    "ortab": 38.9,
    "bleibt": true,
-   "abstand": 170.5
+   "abstand": 234.2,
+   "ort": "lehmfurt"
   },
   {
    "kat": "erz",
@@ -3256,7 +3720,8 @@
    "wegab": 4.1,
    "ortab": 15.9,
    "bleibt": true,
-   "abstand": 314.0
+   "abstand": 443.5,
+   "ort": "lehmfurt"
   },
   {
    "kat": "erz",
@@ -3283,7 +3748,8 @@
    "wegab": 4.2,
    "ortab": 20.0,
    "bleibt": true,
-   "abstand": 134.1
+   "abstand": 263.7,
+   "ort": "lehmfurt"
   },
   {
    "kat": "erz",
@@ -3309,7 +3775,8 @@
    "wegab": 4.0,
    "ortab": 188.4,
    "bleibt": true,
-   "abstand": 170.5
+   "abstand": 234.2,
+   "ort": "distelhof"
   },
   {
    "kat": "erz",
@@ -3335,7 +3802,8 @@
    "wegab": 4.1,
    "ortab": 185.2,
    "bleibt": false,
-   "abstand": 170.5
+   "abstand": 234.2,
+   "ort": "faehrtenlager"
   },
   {
    "kat": "erz",
@@ -3361,7 +3829,8 @@
    "wegab": 3.6,
    "ortab": 107.8,
    "bleibt": false,
-   "abstand": 134.1
+   "abstand": 263.7,
+   "ort": "laemmerhang"
   },
   {
    "kat": "erz",
@@ -3386,8 +3855,9 @@
    "land": "Küste",
    "wegab": 3.6,
    "ortab": 75.9,
-   "bleibt": false,
-   "abstand": 170.5
+   "bleibt": true,
+   "abstand": 234.2,
+   "ort": "kielmund"
   },
   {
    "kat": "erz",
@@ -3413,7 +3883,8 @@
    "wegab": 4.2,
    "ortab": 15.8,
    "bleibt": true,
-   "abstand": 134.1
+   "abstand": 263.7,
+   "ort": "moewenbucht"
   },
   {
    "kat": "erz",
@@ -3440,7 +3911,8 @@
    "wegab": 5.0,
    "ortab": 50.8,
    "bleibt": true,
-   "abstand": 134.1
+   "abstand": 263.7,
+   "ort": "leuchtturm"
   },
   {
    "kat": "erz",
@@ -3468,7 +3940,8 @@
    "wegab": 4.0,
    "ortab": 44.1,
    "bleibt": true,
-   "abstand": 170.5
+   "abstand": 234.2,
+   "ort": "haferstedt"
   },
   {
    "kat": "erz",
@@ -3494,7 +3967,8 @@
    "wegab": 4.5,
    "ortab": 103.3,
    "bleibt": false,
-   "abstand": 134.1
+   "abstand": 263.7,
+   "ort": "netzbucht"
   },
   {
    "kat": "erz",
@@ -3517,7 +3991,8 @@
    "wegab": 3.0,
    "ortab": 284.6,
    "bleibt": false,
-   "abstand": 60.8
+   "abstand": 600.0,
+   "ort": "tempel"
   },
   {
    "kat": "erz",
@@ -3541,7 +4016,8 @@
    "wegab": 7.8,
    "ortab": 256.8,
    "bleibt": true,
-   "abstand": 60.8
+   "abstand": 600.0,
+   "ort": "tempel"
   },
   {
    "kat": "erz",
@@ -3567,8 +4043,9 @@
    "land": "Glutsande",
    "wegab": 4.1,
    "ortab": 38.1,
-   "bleibt": false,
-   "abstand": 159.8
+   "bleibt": true,
+   "abstand": 308.7,
+   "ort": "sandquell"
   },
   {
    "kat": "erz",
@@ -3594,7 +4071,8 @@
    "wegab": 4.1,
    "ortab": 45.8,
    "bleibt": true,
-   "abstand": 159.8
+   "abstand": 308.7,
+   "ort": "glutbrunn"
   },
   {
    "kat": "erz",
@@ -3620,7 +4098,8 @@
    "wegab": 4.5,
    "ortab": 117.5,
    "bleibt": true,
-   "abstand": 159.8
+   "abstand": 308.7,
+   "ort": "salzpfanne"
   },
   {
    "kat": "erz",
@@ -3646,7 +4125,8 @@
    "wegab": 4.0,
    "ortab": 264.7,
    "bleibt": true,
-   "abstand": 159.8
+   "abstand": 308.7,
+   "ort": "nordstrand"
   },
   {
    "kat": "erz",
@@ -3663,13 +4143,14 @@
    "x": 6653.5,
    "y": 6825.5,
    "stufe": 35,
-   "quest": false,
+   "quest": true,
    "region": "fl_201_211",
    "land": "Glutsande",
    "wegab": 26.2,
    "ortab": 225.1,
    "bleibt": true,
-   "abstand": 314.0
+   "abstand": 443.5,
+   "ort": "faehrtenlager"
   },
   {
    "kat": "erz",
@@ -3692,7 +4173,8 @@
    "wegab": 10.3,
    "ortab": 99.7,
    "bleibt": true,
-   "abstand": 159.8
+   "abstand": 308.7,
+   "ort": "laemmerhang"
   },
   {
    "kat": "erz",
@@ -3709,13 +4191,14 @@
    "x": 6193.5,
    "y": 6920.5,
    "stufe": 20,
-   "quest": false,
+   "quest": true,
    "region": "fl_186_211",
    "land": "Küste",
    "wegab": 14.9,
    "ortab": 63.3,
-   "bleibt": false,
-   "abstand": 170.5
+   "bleibt": true,
+   "abstand": 234.2,
+   "ort": "netzbucht"
   },
   {
    "kat": "erz",
@@ -3738,13 +4221,14 @@
    "x": 11630.8,
    "y": 9632.8,
    "stufe": 45,
-   "quest": false,
+   "quest": true,
    "region": "?",
    "land": "Instanz",
    "wegab": 99.0,
    "ortab": 4403.9,
    "bleibt": true,
-   "abstand": 159.8
+   "abstand": 308.7,
+   "ort": "bergwerk"
   },
   {
    "kat": "erz",
@@ -3763,13 +4247,14 @@
    "x": 11671.2,
    "y": 9612.5,
    "stufe": 65,
-   "quest": false,
+   "quest": true,
    "region": "?",
    "land": "Instanz",
    "wegab": 99.0,
    "ortab": 4428.4,
    "bleibt": true,
-   "abstand": 60.8
+   "abstand": 600.0,
+   "ort": "bergwerk"
   },
   {
    "kat": "erz",
@@ -3796,7 +4281,8 @@
    "wegab": 4.2,
    "ortab": 214.9,
    "bleibt": false,
-   "abstand": 159.8
+   "abstand": 308.7,
+   "ort": "erzberg"
   },
   {
    "kat": "erz",
@@ -3821,8 +4307,9 @@
    "land": "Hochlande",
    "wegab": 4.0,
    "ortab": 287.9,
-   "bleibt": true,
-   "abstand": 159.8
+   "bleibt": false,
+   "abstand": 308.7,
+   "ort": "hochpass"
   },
   {
    "kat": "erz",
@@ -3848,7 +4335,8 @@
    "wegab": 2.8,
    "ortab": 74.1,
    "bleibt": false,
-   "abstand": 159.8
+   "abstand": 308.7,
+   "ort": "steinhag"
   },
   {
    "kat": "erz",
@@ -3873,8 +4361,9 @@
    "land": "Hochlande",
    "wegab": 4.0,
    "ortab": 229.8,
-   "bleibt": true,
-   "abstand": 159.8
+   "bleibt": false,
+   "abstand": 308.7,
+   "ort": "alm"
   },
   {
    "kat": "erz",
@@ -3900,7 +4389,8 @@
    "wegab": 2.8,
    "ortab": 655.0,
    "bleibt": true,
-   "abstand": 159.8
+   "abstand": 308.7,
+   "ort": "nordklippen"
   },
   {
    "kat": "erz",
@@ -3927,7 +4417,8 @@
    "wegab": 4.0,
    "ortab": 82.2,
    "bleibt": true,
-   "abstand": 134.1
+   "abstand": 263.7,
+   "ort": "steinhag"
   },
   {
    "kat": "erz",
@@ -3952,8 +4443,9 @@
    "land": "Hochlande",
    "wegab": 2.8,
    "ortab": 83.9,
-   "bleibt": true,
-   "abstand": 170.5
+   "bleibt": false,
+   "abstand": 234.2,
+   "ort": "steinhag"
   },
   {
    "kat": "erz",
@@ -3981,7 +4473,8 @@
    "wegab": 4.2,
    "ortab": 150.3,
    "bleibt": true,
-   "abstand": 170.5
+   "abstand": 234.2,
+   "ort": "bergwerk"
   },
   {
    "kat": "erz",
@@ -3998,13 +4491,14 @@
    "x": 7037.5,
    "y": 5812.5,
    "stufe": 45,
-   "quest": false,
+   "quest": true,
    "region": "fl_216_169",
    "land": "Hochlande",
    "wegab": 16.0,
    "ortab": 92.6,
    "bleibt": true,
-   "abstand": 159.8
+   "abstand": 308.7,
+   "ort": "steinhag"
   },
   {
    "kat": "erz",
@@ -4030,7 +4524,8 @@
    "wegab": 2.2,
    "ortab": 319.0,
    "bleibt": false,
-   "abstand": 159.8
+   "abstand": 308.7,
+   "ort": "hinterpass"
   },
   {
    "kat": "erz",
@@ -4056,7 +4551,8 @@
    "wegab": 4.0,
    "ortab": 81.1,
    "bleibt": true,
-   "abstand": 170.5
+   "abstand": 234.2,
+   "ort": "hlweg_6"
   },
   {
    "kat": "erz",
@@ -4081,8 +4577,9 @@
    "land": "Fahle Weiten",
    "wegab": 3.6,
    "ortab": 120.9,
-   "bleibt": true,
-   "abstand": 314.0
+   "bleibt": false,
+   "abstand": 443.5,
+   "ort": "hlweg_8"
   },
   {
    "kat": "erz",
@@ -4107,8 +4604,9 @@
    "land": "Hochlande",
    "wegab": 1.0,
    "ortab": 151.8,
-   "bleibt": true,
-   "abstand": 170.5
+   "bleibt": false,
+   "abstand": 234.2,
+   "ort": "hlweg_14"
   },
   {
    "kat": "erz",
@@ -4134,7 +4632,8 @@
    "wegab": 4.0,
    "ortab": 93.3,
    "bleibt": false,
-   "abstand": 314.0
+   "abstand": 443.5,
+   "ort": "hlweg_16"
   },
   {
    "kat": "erz",
@@ -4160,7 +4659,8 @@
    "wegab": 4.5,
    "ortab": 185.1,
    "bleibt": false,
-   "abstand": 170.5
+   "abstand": 234.2,
+   "ort": "hlweg_18"
   },
   {
    "kat": "erz",
@@ -4186,7 +4686,8 @@
    "wegab": 4.0,
    "ortab": 314.6,
    "bleibt": false,
-   "abstand": 314.0
+   "abstand": 443.5,
+   "ort": "hlweg_20"
   },
   {
    "kat": "erz",
@@ -4212,7 +4713,8 @@
    "wegab": 3.6,
    "ortab": 283.2,
    "bleibt": false,
-   "abstand": 170.5
+   "abstand": 234.2,
+   "ort": "hlweg_22"
   },
   {
    "kat": "erz",
@@ -4238,7 +4740,8 @@
    "wegab": 4.5,
    "ortab": 296.6,
    "bleibt": true,
-   "abstand": 314.0
+   "abstand": 443.5,
+   "ort": "hlweg_24"
   },
   {
    "kat": "erz",
@@ -4264,7 +4767,8 @@
    "wegab": 1.0,
    "ortab": 397.8,
    "bleibt": true,
-   "abstand": 170.5
+   "abstand": 234.2,
+   "ort": "hlweg_26"
   },
   {
    "kat": "erz",
@@ -4290,7 +4794,8 @@
    "wegab": 4.0,
    "ortab": 486.9,
    "bleibt": false,
-   "abstand": 314.0
+   "abstand": 443.5,
+   "ort": "hlweg_28"
   },
   {
    "kat": "erz",
@@ -4315,8 +4820,9 @@
    "land": "Hochlande",
    "wegab": 4.2,
    "ortab": 599.3,
-   "bleibt": true,
-   "abstand": 170.5
+   "bleibt": false,
+   "abstand": 234.2,
+   "ort": "hlweg_30"
   },
   {
    "kat": "erz",
@@ -4335,13 +4841,14 @@
    "x": 11872.2,
    "y": 9646.5,
    "stufe": 10,
-   "quest": false,
+   "quest": true,
    "region": "?",
    "land": "Instanz",
    "wegab": 99.0,
    "ortab": 4619.9,
    "bleibt": true,
-   "abstand": 134.1
+   "abstand": 263.7,
+   "ort": "steinhag"
   },
   {
    "kat": "erz",
@@ -4364,13 +4871,14 @@
    "x": 11867.5,
    "y": 9622.7,
    "stufe": 45,
-   "quest": false,
+   "quest": true,
    "region": "?",
    "land": "Instanz",
    "wegab": 99.0,
    "ortab": 4604.2,
    "bleibt": true,
-   "abstand": 159.8
+   "abstand": 308.7,
+   "ort": "steinhag"
   },
   {
    "kat": "erz",
@@ -4393,13 +4901,14 @@
    "x": 11854.2,
    "y": 9627.5,
    "stufe": 45,
-   "quest": false,
+   "quest": true,
    "region": "?",
    "land": "Instanz",
    "wegab": 99.0,
    "ortab": 4594.9,
-   "bleibt": false,
-   "abstand": 159.8
+   "bleibt": true,
+   "abstand": 308.7,
+   "ort": "steinhag"
   },
   {
    "kat": "erz",
@@ -4422,13 +4931,14 @@
    "x": 11892.7,
    "y": 9619.2,
    "stufe": 65,
-   "quest": false,
+   "quest": true,
    "region": "?",
    "land": "Instanz",
    "wegab": 99.0,
    "ortab": 4624.5,
    "bleibt": true,
-   "abstand": 60.8
+   "abstand": 600.0,
+   "ort": "steinhag"
   },
   {
    "kat": "erz",
@@ -4448,13 +4958,14 @@
    "x": 11858.2,
    "y": 9605.5,
    "stufe": 65,
-   "quest": false,
+   "quest": true,
    "region": "?",
    "land": "Instanz",
    "wegab": 99.0,
    "ortab": 4587.7,
-   "bleibt": false,
-   "abstand": 60.8
+   "bleibt": true,
+   "abstand": 600.0,
+   "ort": "steinhag"
   },
   {
    "kat": "erz",
@@ -4480,7 +4991,8 @@
    "wegab": 0.0,
    "ortab": 115.8,
    "bleibt": false,
-   "abstand": 170.5
+   "abstand": 234.2,
+   "ort": "steinhag_osttor"
   },
   {
    "kat": "erz",
@@ -4506,7 +5018,8 @@
    "wegab": 2.0,
    "ortab": 34.0,
    "bleibt": true,
-   "abstand": 134.1
+   "abstand": 263.7,
+   "ort": "huegelgrund"
   },
   {
    "kat": "erz",
@@ -4532,7 +5045,8 @@
    "wegab": 2.0,
    "ortab": 108.4,
    "bleibt": true,
-   "abstand": 170.5
+   "abstand": 234.2,
+   "ort": "brechstein"
   },
   {
    "kat": "erz",
@@ -4557,8 +5071,9 @@
    "land": "Fahle Weiten",
    "wegab": 1.0,
    "ortab": 89.6,
-   "bleibt": false,
-   "abstand": 314.0
+   "bleibt": true,
+   "abstand": 443.5,
+   "ort": "brechstein"
   },
   {
    "kat": "erz",
@@ -4584,7 +5099,8 @@
    "wegab": 4.0,
    "ortab": 125.2,
    "bleibt": false,
-   "abstand": 134.1
+   "abstand": 263.7,
+   "ort": "wollhag"
   },
   {
    "kat": "erz",
@@ -4609,8 +5125,9 @@
    "land": "Fahle Weiten",
    "wegab": 3.6,
    "ortab": 88.7,
-   "bleibt": true,
-   "abstand": 134.1
+   "bleibt": false,
+   "abstand": 263.7,
+   "ort": "weiherhof"
   },
   {
    "kat": "erz",
@@ -4636,7 +5153,8 @@
    "wegab": 4.0,
    "ortab": 72.7,
    "bleibt": false,
-   "abstand": 134.1
+   "abstand": 263.7,
+   "ort": "fwweg_alt_2"
   },
   {
    "kat": "erz",
@@ -4662,7 +5180,8 @@
    "wegab": 2.0,
    "ortab": 189.1,
    "bleibt": false,
-   "abstand": 170.5
+   "abstand": 234.2,
+   "ort": "fwweg_alt_4"
   },
   {
    "kat": "erz",
@@ -4688,7 +5207,8 @@
    "wegab": 2.8,
    "ortab": 224.1,
    "bleibt": true,
-   "abstand": 134.1
+   "abstand": 263.7,
+   "ort": "fwweg_alt_6"
   },
   {
    "kat": "erz",
@@ -4714,7 +5234,8 @@
    "wegab": 2.8,
    "ortab": 294.0,
    "bleibt": true,
-   "abstand": 170.5
+   "abstand": 234.2,
+   "ort": "fwweg_alt_8"
   },
   {
    "kat": "erz",
@@ -4740,7 +5261,8 @@
    "wegab": 1.0,
    "ortab": 86.1,
    "bleibt": false,
-   "abstand": 134.1
+   "abstand": 263.7,
+   "ort": "fwweg_alt_10"
   },
   {
    "kat": "erz",
@@ -4765,8 +5287,9 @@
    "land": "Fahle Weiten",
    "wegab": 3.6,
    "ortab": 75.2,
-   "bleibt": true,
-   "abstand": 170.5
+   "bleibt": false,
+   "abstand": 234.2,
+   "ort": "fwweg_alt_12"
   },
   {
    "kat": "erz",
@@ -4792,7 +5315,8 @@
    "wegab": 3.6,
    "ortab": 122.9,
    "bleibt": false,
-   "abstand": 134.1
+   "abstand": 263.7,
+   "ort": "fwweg_alt_14"
   },
   {
    "kat": "erz",
@@ -4818,7 +5342,8 @@
    "wegab": 4.0,
    "ortab": 115.7,
    "bleibt": true,
-   "abstand": 170.5
+   "abstand": 234.2,
+   "ort": "fwweg_alt_16"
   },
   {
    "kat": "erz",
@@ -4844,7 +5369,8 @@
    "wegab": 3.6,
    "ortab": 63.9,
    "bleibt": false,
-   "abstand": 134.1
+   "abstand": 263.7,
+   "ort": "fwweg_alt_18"
   },
   {
    "kat": "erz",
@@ -4870,7 +5396,8 @@
    "wegab": 3.2,
    "ortab": 53.2,
    "bleibt": false,
-   "abstand": 170.5
+   "abstand": 234.2,
+   "ort": "fwweg_alt_20"
   },
   {
    "kat": "erz",
@@ -4896,7 +5423,8 @@
    "wegab": 3.6,
    "ortab": 84.3,
    "bleibt": false,
-   "abstand": 134.1
+   "abstand": 263.7,
+   "ort": "fwweg_alt_22"
   },
   {
    "kat": "erz",
@@ -4922,7 +5450,8 @@
    "wegab": 4.2,
    "ortab": 142.9,
    "bleibt": false,
-   "abstand": 170.5
+   "abstand": 234.2,
+   "ort": "fwweg_alt_24"
   },
   {
    "kat": "erz",
@@ -4948,7 +5477,8 @@
    "wegab": 2.8,
    "ortab": 28.8,
    "bleibt": true,
-   "abstand": 134.1
+   "abstand": 263.7,
+   "ort": "fwweg_alt_26"
   },
   {
    "kat": "erz",
@@ -4974,7 +5504,8 @@
    "wegab": 3.6,
    "ortab": 144.8,
    "bleibt": false,
-   "abstand": 170.5
+   "abstand": 234.2,
+   "ort": "fwweg_alt_28"
   },
   {
    "kat": "erz",
@@ -5000,7 +5531,8 @@
    "wegab": 4.5,
    "ortab": 116.3,
    "bleibt": false,
-   "abstand": 314.0
+   "abstand": 443.5,
+   "ort": "hlweg_32"
   },
   {
    "kat": "erz",
@@ -5025,8 +5557,9 @@
    "land": "Glutsande",
    "wegab": 4.0,
    "ortab": 203.7,
-   "bleibt": false,
-   "abstand": 159.8
+   "bleibt": true,
+   "abstand": 308.7,
+   "ort": "brunnenkreis"
   },
   {
    "kat": "erz",
@@ -5053,7 +5586,8 @@
    "wegab": 1.0,
    "ortab": 143.0,
    "bleibt": false,
-   "abstand": 170.5
+   "abstand": 234.2,
+   "ort": "reifbach"
   },
   {
    "kat": "erz",
@@ -5079,7 +5613,8 @@
    "wegab": 4.1,
    "ortab": 83.9,
    "bleibt": true,
-   "abstand": 159.8
+   "abstand": 308.7,
+   "ort": "rotlehm"
   },
   {
    "kat": "erz",
@@ -5104,8 +5639,9 @@
    "land": "Ockerlande",
    "wegab": 3.6,
    "ortab": 30.1,
-   "bleibt": false,
-   "abstand": 159.8
+   "bleibt": true,
+   "abstand": 308.7,
+   "ort": "dornhag"
   },
   {
    "kat": "erz",
@@ -5132,7 +5668,8 @@
    "wegab": 3.6,
    "ortab": 24.0,
    "bleibt": true,
-   "abstand": 159.8
+   "abstand": 308.7,
+   "ort": "tafelrast"
   },
   {
    "kat": "erz",
@@ -5154,13 +5691,14 @@
    "x": 11952.5,
    "y": 9608.3,
    "stufe": 65,
-   "quest": false,
+   "quest": true,
    "region": "?",
    "land": "Instanz",
    "wegab": 99.0,
    "ortab": 4671.8,
-   "bleibt": false,
-   "abstand": 60.8
+   "bleibt": true,
+   "abstand": 600.0,
+   "ort": "tafelrast"
   },
   {
    "kat": "erz",
@@ -5186,7 +5724,8 @@
    "wegab": 1.4,
    "ortab": 98.6,
    "bleibt": false,
-   "abstand": 159.8
+   "abstand": 308.7,
+   "ort": "okweg_alt_2"
   },
   {
    "kat": "erz",
@@ -5212,7 +5751,8 @@
    "wegab": 3.6,
    "ortab": 190.6,
    "bleibt": false,
-   "abstand": 159.8
+   "abstand": 308.7,
+   "ort": "okweg_alt_4"
   },
   {
    "kat": "erz",
@@ -5238,7 +5778,8 @@
    "wegab": 3.6,
    "ortab": 289.9,
    "bleibt": false,
-   "abstand": 159.8
+   "abstand": 308.7,
+   "ort": "okweg_alt_18"
   },
   {
    "kat": "erz",
@@ -5264,7 +5805,8 @@
    "wegab": 4.5,
    "ortab": 299.7,
    "bleibt": true,
-   "abstand": 159.8
+   "abstand": 308.7,
+   "ort": "okweg_alt_20"
   },
   {
    "kat": "erz",
@@ -5290,7 +5832,8 @@
    "wegab": 4.2,
    "ortab": 195.3,
    "bleibt": false,
-   "abstand": 159.8
+   "abstand": 308.7,
+   "ort": "okweg_alt_22"
   },
   {
    "kat": "erz",
@@ -5316,7 +5859,8 @@
    "wegab": 4.5,
    "ortab": 253.7,
    "bleibt": true,
-   "abstand": 159.8
+   "abstand": 308.7,
+   "ort": "okweg_alt_24"
   },
   {
    "kat": "erz",
@@ -5342,7 +5886,8 @@
    "wegab": 4.5,
    "ortab": 142.6,
    "bleibt": false,
-   "abstand": 159.8
+   "abstand": 308.7,
+   "ort": "okweg_alt_26"
   },
   {
    "kat": "erz",
@@ -5367,8 +5912,9 @@
    "land": "Ockerlande",
    "wegab": 4.5,
    "ortab": 71.3,
-   "bleibt": true,
-   "abstand": 159.8
+   "bleibt": false,
+   "abstand": 308.7,
+   "ort": "okweg_alt_28"
   },
   {
    "kat": "erz",
@@ -5394,7 +5940,8 @@
    "wegab": 3.6,
    "ortab": 61.5,
    "bleibt": false,
-   "abstand": 159.8
+   "abstand": 308.7,
+   "ort": "okweg_alt_30"
   },
   {
    "kat": "erz",
@@ -5419,8 +5966,9 @@
    "land": "Glutsande",
    "wegab": 0.0,
    "ortab": 134.1,
-   "bleibt": true,
-   "abstand": 159.8
+   "bleibt": false,
+   "abstand": 308.7,
+   "ort": "okweg_alt_32"
   },
   {
    "kat": "erz",
@@ -5446,7 +5994,8 @@
    "wegab": 4.1,
    "ortab": 253.5,
    "bleibt": false,
-   "abstand": 159.8
+   "abstand": 308.7,
+   "ort": "okweg_alt_34"
   },
   {
    "kat": "erz",
@@ -5472,7 +6021,8 @@
    "wegab": 3.0,
    "ortab": 92.9,
    "bleibt": false,
-   "abstand": 159.8
+   "abstand": 308.7,
+   "ort": "okweg_alt_36"
   },
   {
    "kat": "erz",
@@ -5497,8 +6047,9 @@
    "land": "Glutsande",
    "wegab": 4.0,
    "ortab": 115.3,
-   "bleibt": false,
-   "abstand": 159.8
+   "bleibt": true,
+   "abstand": 308.7,
+   "ort": "okweg_alt_38"
   },
   {
    "kat": "erz",
@@ -5516,12 +6067,310 @@
    "x": 12284.0,
    "y": 9662.0,
    "stufe": 1,
-   "quest": false,
+   "quest": true,
    "region": "?",
    "land": "Instanz",
    "wegab": 99.0,
    "ortab": 4990.2,
-   "bleibt": true
+   "bleibt": true,
+   "ort": null
+  },
+  {
+   "kat": "erz",
+   "name": "Adern am Weg (Fahle Weiten 30)",
+   "art": "eisen",
+   "arten": [
+    "eisen",
+    "kupfer"
+   ],
+   "n": 3,
+   "ids": [
+    "adern_am_weg_fahle_weiten_30_kupfer_1",
+    "adern_am_weg_fahle_weiten_30_kupfer_2",
+    "adern_am_weg_fahle_weiten_30_eisen_3",
+    "Adern am Weg (Fahle Weiten 30)"
+   ],
+   "x": 6534.8,
+   "y": 6084.8,
+   "stufe": 10,
+   "quest": false,
+   "region": "fl_201_183",
+   "land": "Fahle Weiten",
+   "wegab": 4.1,
+   "ortab": 65.6,
+   "bleibt": false,
+   "abstand": 263.7,
+   "ort": "fwweg_alt_30"
+  },
+  {
+   "kat": "erz",
+   "name": "Adern am Weg (Fahle Weiten 32)",
+   "art": "schwarzeisen",
+   "arten": [
+    "eisen",
+    "schwarzeisen"
+   ],
+   "n": 3,
+   "ids": [
+    "adern_am_weg_fahle_weiten_32_eisen_1",
+    "adern_am_weg_fahle_weiten_32_eisen_2",
+    "adern_am_weg_fahle_weiten_32_schwarzeisen_3",
+    "Adern am Weg (Fahle Weiten 32)"
+   ],
+   "x": 6506.8,
+   "y": 6051.8,
+   "stufe": 20,
+   "quest": false,
+   "region": "fl_201_183",
+   "land": "Fahle Weiten",
+   "wegab": 10.6,
+   "ortab": 56.7,
+   "bleibt": false,
+   "abstand": 234.2,
+   "ort": "fwweg_alt_32"
+  },
+  {
+   "kat": "erz",
+   "name": "Adern am Weg (Fahle Weiten 34)",
+   "art": "eisen",
+   "arten": [
+    "eisen",
+    "kupfer"
+   ],
+   "n": 3,
+   "ids": [
+    "adern_am_weg_fahle_weiten_34_kupfer_1",
+    "adern_am_weg_fahle_weiten_34_kupfer_2",
+    "adern_am_weg_fahle_weiten_34_eisen_3",
+    "Adern am Weg (Fahle Weiten 34)"
+   ],
+   "x": 6570.8,
+   "y": 5984.2,
+   "stufe": 10,
+   "quest": false,
+   "region": "fl_201_183",
+   "land": "Fahle Weiten",
+   "wegab": 2.2,
+   "ortab": 115.0,
+   "bleibt": false,
+   "abstand": 263.7,
+   "ort": "fwweg_alt_34"
+  },
+  {
+   "kat": "erz",
+   "name": "Adern am Weg (Fahle Weiten 36)",
+   "art": "schwarzeisen",
+   "arten": [
+    "eisen",
+    "schwarzeisen"
+   ],
+   "n": 3,
+   "ids": [
+    "adern_am_weg_fahle_weiten_36_eisen_1",
+    "adern_am_weg_fahle_weiten_36_eisen_2",
+    "adern_am_weg_fahle_weiten_36_schwarzeisen_3",
+    "Adern am Weg (Fahle Weiten 36)"
+   ],
+   "x": 6422.2,
+   "y": 6143.8,
+   "stufe": 20,
+   "quest": false,
+   "region": "fl_186_183",
+   "land": "Fahle Weiten",
+   "wegab": 4.2,
+   "ortab": 68.4,
+   "bleibt": true,
+   "abstand": 234.2,
+   "ort": "fwweg_alt_36"
+  },
+  {
+   "kat": "erz",
+   "name": "Adern am Weg (Fahle Weiten 38)",
+   "art": "eisen",
+   "arten": [
+    "eisen",
+    "kupfer"
+   ],
+   "n": 3,
+   "ids": [
+    "adern_am_weg_fahle_weiten_38_kupfer_1",
+    "adern_am_weg_fahle_weiten_38_kupfer_2",
+    "adern_am_weg_fahle_weiten_38_eisen_3",
+    "Adern am Weg (Fahle Weiten 38)"
+   ],
+   "x": 6350.8,
+   "y": 6218.8,
+   "stufe": 10,
+   "quest": false,
+   "region": "fl_186_183",
+   "land": "Fahle Weiten",
+   "wegab": 3.6,
+   "ortab": 171.9,
+   "bleibt": true,
+   "abstand": 263.7,
+   "ort": "fwweg_alt_38"
+  },
+  {
+   "kat": "erz",
+   "name": "Adern am Weg (Fahle Weiten 40)",
+   "art": "schwarzeisen",
+   "arten": [
+    "eisen",
+    "schwarzeisen"
+   ],
+   "n": 3,
+   "ids": [
+    "adern_am_weg_fahle_weiten_40_eisen_1",
+    "adern_am_weg_fahle_weiten_40_eisen_2",
+    "adern_am_weg_fahle_weiten_40_schwarzeisen_3",
+    "Adern am Weg (Fahle Weiten 40)"
+   ],
+   "x": 6374.8,
+   "y": 6096.8,
+   "stufe": 20,
+   "quest": false,
+   "region": "fl_186_183",
+   "land": "Fahle Weiten",
+   "wegab": 6.0,
+   "ortab": 95.2,
+   "bleibt": false,
+   "abstand": 234.2,
+   "ort": "fwweg_alt_40"
+  },
+  {
+   "kat": "erz",
+   "name": "Adern am Weg (Fahle Weiten 42)",
+   "art": "eisen",
+   "arten": [
+    "eisen",
+    "kupfer"
+   ],
+   "n": 3,
+   "ids": [
+    "adern_am_weg_fahle_weiten_42_kupfer_1",
+    "adern_am_weg_fahle_weiten_42_kupfer_2",
+    "adern_am_weg_fahle_weiten_42_eisen_3",
+    "Adern am Weg (Fahle Weiten 42)"
+   ],
+   "x": 6209.2,
+   "y": 6046.8,
+   "stufe": 10,
+   "quest": false,
+   "region": "fl_186_183",
+   "land": "Fahle Weiten",
+   "wegab": 4.5,
+   "ortab": 250.8,
+   "bleibt": false,
+   "abstand": 263.7,
+   "ort": "fwweg_alt_42"
+  },
+  {
+   "kat": "erz",
+   "name": "Adern am Weg (Fahle Weiten 44)",
+   "art": "schwarzeisen",
+   "arten": [
+    "eisen",
+    "schwarzeisen"
+   ],
+   "n": 3,
+   "ids": [
+    "adern_am_weg_fahle_weiten_44_eisen_1",
+    "adern_am_weg_fahle_weiten_44_eisen_2",
+    "adern_am_weg_fahle_weiten_44_schwarzeisen_3",
+    "Adern am Weg (Fahle Weiten 44)"
+   ],
+   "x": 6241.8,
+   "y": 6102.8,
+   "stufe": 20,
+   "quest": false,
+   "region": "fl_186_183",
+   "land": "Fahle Weiten",
+   "wegab": 4.1,
+   "ortab": 228.3,
+   "bleibt": false,
+   "abstand": 234.2,
+   "ort": "fwweg_alt_44"
+  },
+  {
+   "kat": "erz",
+   "name": "Adern am Weg (Ockerlande 40)",
+   "art": "splittereisen",
+   "arten": [
+    "splittereisen",
+    "sterneisen"
+   ],
+   "n": 3,
+   "ids": [
+    "adern_am_weg_ockerlande_40_splittereisen_1",
+    "adern_am_weg_ockerlande_40_splittereisen_2",
+    "adern_am_weg_ockerlande_40_sterneisen_3",
+    "Adern am Weg (Ockerlande 40)"
+   ],
+   "x": 7825.5,
+   "y": 7358.2,
+   "stufe": 45,
+   "quest": false,
+   "region": "fl_231_225",
+   "land": "Ockerlande",
+   "wegab": 4.0,
+   "ortab": 34.1,
+   "bleibt": false,
+   "abstand": 308.7,
+   "ort": "okweg_alt_40"
+  },
+  {
+   "kat": "erz",
+   "name": "Adern am Weg (Ockerlande 42)",
+   "art": "splittereisen",
+   "arten": [
+    "splittereisen",
+    "sterneisen"
+   ],
+   "n": 3,
+   "ids": [
+    "adern_am_weg_ockerlande_42_sterneisen_1",
+    "adern_am_weg_ockerlande_42_sterneisen_2",
+    "adern_am_weg_ockerlande_42_splittereisen_3",
+    "Adern am Weg (Ockerlande 42)"
+   ],
+   "x": 7436.5,
+   "y": 7208.5,
+   "stufe": 45,
+   "quest": false,
+   "region": "fl_231_225",
+   "land": "Ockerlande",
+   "wegab": 1.0,
+   "ortab": 33.5,
+   "bleibt": false,
+   "abstand": 308.7,
+   "ort": "okweg_alt_42"
+  },
+  {
+   "kat": "erz",
+   "name": "Adern am Weg (Ockerlande 44)",
+   "art": "splittereisen",
+   "arten": [
+    "splittereisen",
+    "sterneisen"
+   ],
+   "n": 3,
+   "ids": [
+    "adern_am_weg_ockerlande_44_splittereisen_1",
+    "adern_am_weg_ockerlande_44_splittereisen_2",
+    "adern_am_weg_ockerlande_44_sterneisen_3",
+    "Adern am Weg (Ockerlande 44)"
+   ],
+   "x": 7839.5,
+   "y": 7417.8,
+   "stufe": 45,
+   "quest": false,
+   "region": "fl_231_225",
+   "land": "Ockerlande",
+   "wegab": 5.4,
+   "ortab": 29.9,
+   "bleibt": true,
+   "abstand": 308.7,
+   "ort": "okweg_alt_44"
   },
   {
    "kat": "fisch",
@@ -5543,7 +6392,8 @@
    "wegab": 5.0,
    "ortab": 16.0,
    "bleibt": true,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -5559,13 +6409,14 @@
    "x": 6462.4,
    "y": 6699.1,
    "stufe": 10,
-   "quest": false,
+   "quest": true,
    "region": "weidenhain",
    "land": "Grenzland",
    "wegab": 3.6,
    "ortab": 5.1,
    "bleibt": true,
-   "abstand": 322.1
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -5587,7 +6438,8 @@
    "wegab": 5.7,
    "ortab": 107.5,
    "bleibt": false,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -5609,7 +6461,8 @@
    "wegab": 0.0,
    "ortab": 22.0,
    "bleibt": true,
-   "abstand": 545.9
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -5625,13 +6478,14 @@
    "x": 6444.0,
    "y": 6703.5,
    "stufe": 10,
-   "quest": false,
+   "quest": true,
    "region": "weidenhain",
    "land": "Grenzland",
    "wegab": 3.0,
    "ortab": 20.0,
-   "bleibt": false,
-   "abstand": 322.1
+   "bleibt": true,
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -5653,7 +6507,8 @@
    "wegab": 13.9,
    "ortab": 50.1,
    "bleibt": true,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -5674,7 +6529,8 @@
    "land": "Glutsande",
    "wegab": 6.3,
    "ortab": 61.6,
-   "bleibt": true
+   "bleibt": true,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -5696,7 +6552,8 @@
    "wegab": 1.0,
    "ortab": 42.6,
    "bleibt": true,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -5717,8 +6574,9 @@
    "land": "Küste",
    "wegab": 13.6,
    "ortab": 57.8,
-   "bleibt": false,
-   "abstand": 143.6
+   "bleibt": true,
+   "abstand": 405.6,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -5740,7 +6598,8 @@
    "wegab": 11.7,
    "ortab": 56.8,
    "bleibt": false,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -5762,7 +6621,8 @@
    "wegab": 14.0,
    "ortab": 62.5,
    "bleibt": false,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -5783,7 +6643,8 @@
    "land": "Küste",
    "wegab": 13.0,
    "ortab": 63.6,
-   "bleibt": true
+   "bleibt": true,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -5804,7 +6665,8 @@
    "land": "Küste",
    "wegab": 13.3,
    "ortab": 65.2,
-   "bleibt": true
+   "bleibt": true,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -5825,7 +6687,8 @@
    "land": "Küste",
    "wegab": 13.9,
    "ortab": 66.9,
-   "bleibt": true
+   "bleibt": true,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -5847,7 +6710,8 @@
    "wegab": 13.9,
    "ortab": 24.5,
    "bleibt": true,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -5869,7 +6733,8 @@
    "wegab": 53.7,
    "ortab": 83.7,
    "bleibt": true,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -5890,8 +6755,9 @@
    "land": "Küste",
    "wegab": 14.4,
    "ortab": 115.1,
-   "bleibt": true,
-   "abstand": 143.6
+   "bleibt": false,
+   "abstand": 405.6,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -5913,7 +6779,8 @@
    "wegab": 204.9,
    "ortab": 288.0,
    "bleibt": true,
-   "abstand": 143.6
+   "abstand": 405.6,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -5935,7 +6802,8 @@
    "wegab": 7.6,
    "ortab": 59.4,
    "bleibt": true,
-   "abstand": 322.1
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -5957,7 +6825,8 @@
    "wegab": 8.0,
    "ortab": 41.0,
    "bleibt": false,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -5979,7 +6848,8 @@
    "wegab": 11.2,
    "ortab": 415.1,
    "bleibt": true,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -6001,7 +6871,8 @@
    "wegab": 27.3,
    "ortab": 149.6,
    "bleibt": true,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -6023,7 +6894,8 @@
    "wegab": 17.2,
    "ortab": 93.1,
    "bleibt": true,
-   "abstand": 322.1
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -6045,7 +6917,8 @@
    "wegab": 24.7,
    "ortab": 165.9,
    "bleibt": false,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -6067,7 +6940,8 @@
    "wegab": 78.3,
    "ortab": 253.7,
    "bleibt": false,
-   "abstand": 322.1
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -6089,7 +6963,8 @@
    "wegab": 24.7,
    "ortab": 675.4,
    "bleibt": true,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -6111,7 +6986,8 @@
    "wegab": 24.7,
    "ortab": 676.3,
    "bleibt": true,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -6133,7 +7009,8 @@
    "wegab": 6.3,
    "ortab": 54.4,
    "bleibt": true,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -6155,7 +7032,8 @@
    "wegab": 21.5,
    "ortab": 95.4,
    "bleibt": true,
-   "abstand": 545.9
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -6177,7 +7055,8 @@
    "wegab": 21.6,
    "ortab": 74.5,
    "bleibt": true,
-   "abstand": 322.1
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -6199,7 +7078,8 @@
    "wegab": 27.2,
    "ortab": 81.6,
    "bleibt": true,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -6221,7 +7101,8 @@
    "wegab": 63.5,
    "ortab": 170.6,
    "bleibt": true,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -6243,7 +7124,8 @@
    "wegab": 11.7,
    "ortab": 81.6,
    "bleibt": true,
-   "abstand": 545.9
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -6265,7 +7147,8 @@
    "wegab": 16.0,
    "ortab": 79.2,
    "bleibt": true,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -6287,7 +7170,8 @@
    "wegab": 6.7,
    "ortab": 21.6,
    "bleibt": true,
-   "abstand": 545.9
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -6309,7 +7193,8 @@
    "wegab": 6.4,
    "ortab": 248.4,
    "bleibt": false,
-   "abstand": 545.9
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -6331,7 +7216,8 @@
    "wegab": 113.4,
    "ortab": 166.4,
    "bleibt": false,
-   "abstand": 545.9
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -6353,7 +7239,8 @@
    "wegab": 111.4,
    "ortab": 144.7,
    "bleibt": true,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -6374,7 +7261,8 @@
    "land": "Ockerlande",
    "wegab": 191.0,
    "ortab": 336.5,
-   "bleibt": true
+   "bleibt": true,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -6396,7 +7284,8 @@
    "wegab": 13.9,
    "ortab": 137.1,
    "bleibt": true,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -6418,7 +7307,8 @@
    "wegab": 3.6,
    "ortab": 156.5,
    "bleibt": false,
-   "abstand": 322.1
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -6440,7 +7330,8 @@
    "wegab": 20.6,
    "ortab": 173.7,
    "bleibt": false,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "fisch",
@@ -6456,13 +7347,14 @@
    "x": 12264.5,
    "y": 9716.1,
    "stufe": 1,
-   "quest": false,
+   "quest": true,
    "region": "?",
    "land": "Instanz",
    "wegab": 99.0,
    "ortab": 4997.9,
    "bleibt": true,
-   "abstand": 600.0
+   "abstand": 600.0,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -6484,7 +7376,8 @@
    "wegab": 1.0,
    "ortab": 10.8,
    "bleibt": true,
-   "abstand": 76.6
+   "abstand": 244.7,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -6506,7 +7399,8 @@
    "wegab": 1.0,
    "ortab": 29.5,
    "bleibt": false,
-   "abstand": 76.6
+   "abstand": 244.7,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -6528,7 +7422,8 @@
    "wegab": 1.0,
    "ortab": 7.8,
    "bleibt": true,
-   "abstand": 76.6
+   "abstand": 244.7,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -6544,13 +7439,14 @@
    "x": 6423.5,
    "y": 6431.5,
    "stufe": 1,
-   "quest": false,
+   "quest": true,
    "region": "waldmark",
    "land": "Grenzland",
    "wegab": 2.0,
    "ortab": 24.5,
-   "bleibt": false,
-   "abstand": 76.6
+   "bleibt": true,
+   "abstand": 244.7,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -6572,7 +7468,8 @@
    "wegab": 2.2,
    "ortab": 13.7,
    "bleibt": true,
-   "abstand": 76.6
+   "abstand": 244.7,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -6593,8 +7490,9 @@
    "land": "Grenzland",
    "wegab": 3.6,
    "ortab": 105.7,
-   "bleibt": true,
-   "abstand": 76.6
+   "bleibt": false,
+   "abstand": 244.7,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -6616,7 +7514,8 @@
    "wegab": 13.3,
    "ortab": 133.7,
    "bleibt": false,
-   "abstand": 76.6
+   "abstand": 244.7,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -6638,7 +7537,8 @@
    "wegab": 22.8,
    "ortab": 99.6,
    "bleibt": false,
-   "abstand": 76.6
+   "abstand": 244.7,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -6660,7 +7560,8 @@
    "wegab": 5.0,
    "ortab": 112.7,
    "bleibt": false,
-   "abstand": 76.6
+   "abstand": 244.7,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -6682,7 +7583,8 @@
    "wegab": 2.0,
    "ortab": 117.7,
    "bleibt": false,
-   "abstand": 76.6
+   "abstand": 244.7,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -6703,8 +7605,9 @@
    "land": "Grenzland",
    "wegab": 21.5,
    "ortab": 118.0,
-   "bleibt": true,
-   "abstand": 146.7
+   "bleibt": false,
+   "abstand": 347.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -6725,8 +7628,9 @@
    "land": "Grenzland",
    "wegab": 13.0,
    "ortab": 78.1,
-   "bleibt": false,
-   "abstand": 146.7
+   "bleibt": true,
+   "abstand": 347.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -6748,7 +7652,8 @@
    "wegab": 31.8,
    "ortab": 127.7,
    "bleibt": false,
-   "abstand": 146.7
+   "abstand": 347.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -6770,7 +7675,8 @@
    "wegab": 6.0,
    "ortab": 78.4,
    "bleibt": false,
-   "abstand": 146.7
+   "abstand": 347.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -6792,7 +7698,8 @@
    "wegab": 3.2,
    "ortab": 90.1,
    "bleibt": false,
-   "abstand": 146.7
+   "abstand": 347.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -6814,7 +7721,8 @@
    "wegab": 6.3,
    "ortab": 88.7,
    "bleibt": false,
-   "abstand": 146.7
+   "abstand": 347.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -6836,7 +7744,8 @@
    "wegab": 27.8,
    "ortab": 118.0,
    "bleibt": false,
-   "abstand": 146.7
+   "abstand": 347.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -6857,8 +7766,9 @@
    "land": "Moor & Ostufer",
    "wegab": 12.0,
    "ortab": 48.6,
-   "bleibt": true,
-   "abstand": 31.2
+   "bleibt": false,
+   "abstand": 415.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -6880,7 +7790,8 @@
    "wegab": 24.4,
    "ortab": 61.1,
    "bleibt": false,
-   "abstand": 31.2
+   "abstand": 415.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -6902,7 +7813,8 @@
    "wegab": 21.1,
    "ortab": 57.9,
    "bleibt": false,
-   "abstand": 31.2
+   "abstand": 415.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -6923,8 +7835,9 @@
    "land": "Moor & Ostufer",
    "wegab": 2.0,
    "ortab": 24.5,
-   "bleibt": false,
-   "abstand": 31.2
+   "bleibt": true,
+   "abstand": 415.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -6945,8 +7858,9 @@
    "land": "Moor & Ostufer",
    "wegab": 36.8,
    "ortab": 45.5,
-   "bleibt": true,
-   "abstand": 31.2
+   "bleibt": false,
+   "abstand": 415.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -6968,7 +7882,8 @@
    "wegab": 21.2,
    "ortab": 35.4,
    "bleibt": false,
-   "abstand": 31.2
+   "abstand": 415.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -6990,7 +7905,8 @@
    "wegab": 6.0,
    "ortab": 98.7,
    "bleibt": true,
-   "abstand": 252.1
+   "abstand": 311.4,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7012,7 +7928,8 @@
    "wegab": 1.0,
    "ortab": 109.7,
    "bleibt": false,
-   "abstand": 252.1
+   "abstand": 311.4,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7034,7 +7951,8 @@
    "wegab": 0.0,
    "ortab": 100.1,
    "bleibt": false,
-   "abstand": 252.1
+   "abstand": 311.4,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7056,7 +7974,8 @@
    "wegab": 0.0,
    "ortab": 120.6,
    "bleibt": false,
-   "abstand": 252.1
+   "abstand": 311.4,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7078,7 +7997,8 @@
    "wegab": 6.0,
    "ortab": 146.8,
    "bleibt": false,
-   "abstand": 252.1
+   "abstand": 311.4,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7100,7 +8020,8 @@
    "wegab": 2.0,
    "ortab": 37.8,
    "bleibt": false,
-   "abstand": 227.9
+   "abstand": 408.0,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7122,7 +8043,8 @@
    "wegab": 21.2,
    "ortab": 41.0,
    "bleibt": true,
-   "abstand": 227.9
+   "abstand": 408.0,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7144,7 +8066,8 @@
    "wegab": 12.0,
    "ortab": 41.6,
    "bleibt": false,
-   "abstand": 227.9
+   "abstand": 408.0,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7166,7 +8089,8 @@
    "wegab": 11.2,
    "ortab": 14.1,
    "bleibt": false,
-   "abstand": 227.9
+   "abstand": 408.0,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7187,7 +8111,8 @@
    "land": "Grenzland",
    "wegab": 0.0,
    "ortab": 26.3,
-   "bleibt": true
+   "bleibt": true,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7209,7 +8134,8 @@
    "wegab": 8.6,
    "ortab": 110.5,
    "bleibt": true,
-   "abstand": 76.6
+   "abstand": 244.7,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7231,7 +8157,8 @@
    "wegab": 10.4,
    "ortab": 91.4,
    "bleibt": true,
-   "abstand": 146.7
+   "abstand": 347.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7253,7 +8180,8 @@
    "wegab": 7.6,
    "ortab": 111.4,
    "bleibt": false,
-   "abstand": 76.6
+   "abstand": 244.7,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7275,7 +8203,8 @@
    "wegab": 10.6,
    "ortab": 92.8,
    "bleibt": true,
-   "abstand": 146.7
+   "abstand": 347.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7297,7 +8226,8 @@
    "wegab": 2.8,
    "ortab": 112.7,
    "bleibt": false,
-   "abstand": 76.6
+   "abstand": 244.7,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7319,183 +8249,146 @@
    "wegab": 8.1,
    "ortab": 94.6,
    "bleibt": true,
-   "abstand": 146.7
+   "abstand": 347.6,
+   "ort": null
   },
   {
    "kat": "kraut",
-   "name": "hochlande_eisenhut_1",
+   "name": "hochlande_eisenhut_2",
    "art": "eisenhut",
    "arten": [
     "eisenhut"
    ],
    "n": 1,
    "ids": [
-    "hochlande_eisenhut_1"
-   ],
-   "x": 6894.5,
-   "y": 5650.5,
-   "stufe": 35,
-   "quest": false,
-   "region": "fl_201_169",
-   "land": "Fahle Weiten",
-   "wegab": 39.6,
-   "ortab": 208.7,
-   "bleibt": true,
-   "abstand": 252.1
-  },
-  {
-   "kat": "kraut",
-   "name": "hochlande_nebelkraut_2",
-   "art": "nebelkraut",
-   "arten": [
-    "nebelkraut"
-   ],
-   "n": 1,
-   "ids": [
-    "hochlande_nebelkraut_2"
+    "hochlande_eisenhut_2"
    ],
    "x": 7003.5,
    "y": 5543.5,
-   "stufe": 45,
+   "stufe": 35,
    "quest": false,
    "region": "fl_216_169",
    "land": "Hochlande",
    "wegab": 41.8,
    "ortab": 348.8,
    "bleibt": false,
-   "abstand": 227.9
+   "abstand": 311.4,
+   "ort": null
   },
   {
    "kat": "kraut",
-   "name": "hochlande_eisenhut_3",
-   "art": "eisenhut",
-   "arten": [
-    "eisenhut"
-   ],
-   "n": 1,
-   "ids": [
-    "hochlande_eisenhut_3"
-   ],
-   "x": 7059.5,
-   "y": 5529.5,
-   "stufe": 35,
-   "quest": false,
-   "region": "fl_216_169",
-   "land": "Hochlande",
-   "wegab": 71.1,
-   "ortab": 369.1,
-   "bleibt": false,
-   "abstand": 252.1
-  },
-  {
-   "kat": "kraut",
-   "name": "hochlande_nebelkraut_4",
+   "name": "hochlande_nebelkraut_3",
    "art": "nebelkraut",
    "arten": [
     "nebelkraut"
    ],
    "n": 1,
    "ids": [
-    "hochlande_nebelkraut_4"
+    "hochlande_nebelkraut_3"
    ],
-   "x": 7156.5,
-   "y": 5796.5,
+   "x": 7107.5,
+   "y": 5799.5,
    "stufe": 45,
    "quest": false,
    "region": "fl_216_169",
    "land": "Hochlande",
-   "wegab": 3.6,
-   "ortab": 191.9,
-   "bleibt": true,
-   "abstand": 227.9
+   "wegab": 11.3,
+   "ortab": 149.5,
+   "bleibt": false,
+   "abstand": 408.0,
+   "ort": null
   },
   {
    "kat": "kraut",
-   "name": "hochlande_eisenhut_5",
+   "name": "hochlande_eisenhut_4",
    "art": "eisenhut",
    "arten": [
     "eisenhut"
    ],
    "n": 1,
    "ids": [
-    "hochlande_eisenhut_5"
+    "hochlande_eisenhut_4"
    ],
-   "x": 7139.5,
-   "y": 5767.5,
+   "x": 7036.5,
+   "y": 5519.5,
    "stufe": 35,
    "quest": false,
    "region": "fl_216_169",
    "land": "Hochlande",
-   "wegab": 8.1,
-   "ortab": 194.6,
-   "bleibt": true,
-   "abstand": 252.1
+   "wegab": 68.6,
+   "ortab": 375.4,
+   "bleibt": false,
+   "abstand": 311.4,
+   "ort": null
   },
   {
    "kat": "kraut",
-   "name": "hochlande_nebelkraut_6",
+   "name": "hochlande_nebelkraut_5",
    "art": "nebelkraut",
    "arten": [
     "nebelkraut"
    ],
    "n": 1,
    "ids": [
-    "hochlande_nebelkraut_6"
+    "hochlande_nebelkraut_5"
    ],
-   "x": 7020.5,
-   "y": 5520.5,
+   "x": 7016.5,
+   "y": 5527.5,
    "stufe": 45,
    "quest": false,
    "region": "fl_216_169",
    "land": "Hochlande",
-   "wegab": 64.3,
-   "ortab": 372.7,
-   "bleibt": true,
-   "abstand": 227.9
+   "wegab": 57.0,
+   "ortab": 365.5,
+   "bleibt": false,
+   "abstand": 408.0,
+   "ort": null
   },
   {
    "kat": "kraut",
-   "name": "hochlande_eisenhut_7",
+   "name": "hochlande_eisenhut_6",
    "art": "eisenhut",
    "arten": [
     "eisenhut"
    ],
    "n": 1,
    "ids": [
-    "hochlande_eisenhut_7"
+    "hochlande_eisenhut_6"
    ],
-   "x": 7167.5,
-   "y": 5782.5,
+   "x": 6991.5,
+   "y": 5554.5,
    "stufe": 35,
    "quest": false,
    "region": "fl_216_169",
    "land": "Hochlande",
-   "wegab": 6.4,
-   "ortab": 208.6,
+   "wegab": 34.1,
+   "ortab": 337.5,
    "bleibt": false,
-   "abstand": 252.1
+   "abstand": 311.4,
+   "ort": null
   },
   {
    "kat": "kraut",
-   "name": "hochlande_nebelkraut_8",
+   "name": "hochlande_nebelkraut_7",
    "art": "nebelkraut",
    "arten": [
     "nebelkraut"
    ],
    "n": 1,
    "ids": [
-    "hochlande_nebelkraut_8"
+    "hochlande_nebelkraut_7"
    ],
-   "x": 6866.5,
-   "y": 5688.5,
+   "x": 7030.5,
+   "y": 5505.5,
    "stufe": 45,
    "quest": false,
-   "region": "fl_201_169",
-   "land": "Fahle Weiten",
-   "wegab": 53.6,
-   "ortab": 168.6,
+   "region": "fl_216_169",
+   "land": "Hochlande",
+   "wegab": 80.6,
+   "ortab": 388.6,
    "bleibt": false,
-   "abstand": 227.9
+   "abstand": 408.0,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7517,7 +8410,8 @@
    "wegab": 136.5,
    "ortab": 428.0,
    "bleibt": true,
-   "abstand": 252.1
+   "abstand": 311.4,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7530,16 +8424,63 @@
    "ids": [
     "hochlande_nebelkraut_10"
    ],
-   "x": 6999.5,
-   "y": 5596.5,
+   "x": 7107.5,
+   "y": 5464.5,
    "stufe": 45,
    "quest": false,
    "region": "fl_216_169",
    "land": "Hochlande",
-   "wegab": 5.4,
-   "ortab": 295.7,
+   "wegab": 151.8,
+   "ortab": 443.4,
+   "bleibt": true,
+   "abstand": 408.0,
+   "ort": null
+  },
+  {
+   "kat": "kraut",
+   "name": "hochlande_eisenhut_1",
+   "art": "eisenhut",
+   "arten": [
+    "eisenhut"
+   ],
+   "n": 1,
+   "ids": [
+    "hochlande_eisenhut_1"
+   ],
+   "x": 6947.5,
+   "y": 5642.5,
+   "stufe": 35,
+   "quest": false,
+   "region": "fl_216_169",
+   "land": "Hochlande",
+   "wegab": 14.0,
+   "ortab": 253.1,
    "bleibt": false,
-   "abstand": 227.9
+   "abstand": 311.4,
+   "ort": null
+  },
+  {
+   "kat": "kraut",
+   "name": "hochlande_nebelkraut_8",
+   "art": "nebelkraut",
+   "arten": [
+    "nebelkraut"
+   ],
+   "n": 1,
+   "ids": [
+    "hochlande_nebelkraut_8"
+   ],
+   "x": 6929.5,
+   "y": 5664.5,
+   "stufe": 45,
+   "quest": false,
+   "region": "fl_216_169",
+   "land": "Hochlande",
+   "wegab": 14.9,
+   "ortab": 235.4,
+   "bleibt": false,
+   "abstand": 408.0,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7561,7 +8502,8 @@
    "wegab": 11.4,
    "ortab": 204.7,
    "bleibt": true,
-   "abstand": 76.6
+   "abstand": 244.7,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7583,7 +8525,8 @@
    "wegab": 12.0,
    "ortab": 207.3,
    "bleibt": false,
-   "abstand": 76.6
+   "abstand": 244.7,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7605,7 +8548,8 @@
    "wegab": 5.0,
    "ortab": 238.9,
    "bleibt": true,
-   "abstand": 146.7
+   "abstand": 347.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7627,7 +8571,8 @@
    "wegab": 3.2,
    "ortab": 243.7,
    "bleibt": false,
-   "abstand": 146.7
+   "abstand": 347.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7649,7 +8594,8 @@
    "wegab": 10.4,
    "ortab": 251.1,
    "bleibt": false,
-   "abstand": 76.6
+   "abstand": 244.7,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7671,7 +8617,8 @@
    "wegab": 3.6,
    "ortab": 417.7,
    "bleibt": true,
-   "abstand": 31.2
+   "abstand": 415.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7692,8 +8639,9 @@
    "land": "Hochlande",
    "wegab": 5.7,
    "ortab": 420.2,
-   "bleibt": true,
-   "abstand": 146.7
+   "bleibt": false,
+   "abstand": 347.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7715,7 +8663,8 @@
    "wegab": 6.4,
    "ortab": 418.3,
    "bleibt": false,
-   "abstand": 31.2
+   "abstand": 415.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7731,12 +8680,13 @@
    "x": 6464.3,
    "y": 6438.4,
    "stufe": 70,
-   "quest": false,
+   "quest": true,
    "region": "waldmark",
    "land": "Grenzland",
    "wegab": 6.0,
    "ortab": 17.5,
-   "bleibt": true
+   "bleibt": true,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7752,12 +8702,13 @@
    "x": 6466.3,
    "y": 6438.4,
    "stufe": 80,
-   "quest": false,
+   "quest": true,
    "region": "waldmark",
    "land": "Grenzland",
    "wegab": 6.0,
    "ortab": 19.4,
-   "bleibt": true
+   "bleibt": true,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7773,12 +8724,13 @@
    "x": 6468.3,
    "y": 6438.4,
    "stufe": 90,
-   "quest": false,
+   "quest": true,
    "region": "waldmark",
    "land": "Grenzland",
    "wegab": 5.4,
    "ortab": 21.3,
-   "bleibt": true
+   "bleibt": true,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7794,12 +8746,13 @@
    "x": 6464.3,
    "y": 6440.8,
    "stufe": 70,
-   "quest": false,
+   "quest": true,
    "region": "waldmark",
    "land": "Grenzland",
    "wegab": 5.4,
    "ortab": 18.5,
-   "bleibt": true
+   "bleibt": true,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7815,12 +8768,13 @@
    "x": 6466.3,
    "y": 6440.8,
    "stufe": 80,
-   "quest": false,
+   "quest": true,
    "region": "waldmark",
    "land": "Grenzland",
    "wegab": 7.2,
    "ortab": 20.3,
-   "bleibt": true
+   "bleibt": true,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7836,12 +8790,13 @@
    "x": 6468.3,
    "y": 6440.8,
    "stufe": 90,
-   "quest": false,
+   "quest": true,
    "region": "waldmark",
    "land": "Grenzland",
    "wegab": 7.3,
    "ortab": 22.1,
-   "bleibt": true
+   "bleibt": true,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7863,7 +8818,8 @@
    "wegab": 9.0,
    "ortab": 16.1,
    "bleibt": true,
-   "abstand": 76.6
+   "abstand": 244.7,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7885,7 +8841,8 @@
    "wegab": 9.0,
    "ortab": 15.7,
    "bleibt": true,
-   "abstand": 146.7
+   "abstand": 347.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7907,7 +8864,8 @@
    "wegab": 9.0,
    "ortab": 15.5,
    "bleibt": false,
-   "abstand": 76.6
+   "abstand": 244.7,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7929,7 +8887,8 @@
    "wegab": 9.0,
    "ortab": 15.6,
    "bleibt": false,
-   "abstand": 146.7
+   "abstand": 347.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7951,7 +8910,8 @@
    "wegab": 2.2,
    "ortab": 14.6,
    "bleibt": true,
-   "abstand": 76.6
+   "abstand": 244.7,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7973,7 +8933,8 @@
    "wegab": 4.5,
    "ortab": 15.1,
    "bleibt": true,
-   "abstand": 146.7
+   "abstand": 347.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -7994,8 +8955,9 @@
    "land": "Fahle Weiten",
    "wegab": 18.9,
    "ortab": 165.6,
-   "bleibt": true,
-   "abstand": 76.6
+   "bleibt": false,
+   "abstand": 244.7,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8016,8 +8978,9 @@
    "land": "Fahle Weiten",
    "wegab": 10.4,
    "ortab": 166.1,
-   "bleibt": true,
-   "abstand": 146.7
+   "bleibt": false,
+   "abstand": 347.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8038,8 +9001,9 @@
    "land": "Fahle Weiten",
    "wegab": 1.4,
    "ortab": 14.9,
-   "bleibt": true,
-   "abstand": 76.6
+   "bleibt": false,
+   "abstand": 244.7,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8060,8 +9024,9 @@
    "land": "Fahle Weiten",
    "wegab": 10.0,
    "ortab": 15.6,
-   "bleibt": true,
-   "abstand": 146.7
+   "bleibt": false,
+   "abstand": 347.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8083,7 +9048,8 @@
    "wegab": 5.0,
    "ortab": 80.4,
    "bleibt": false,
-   "abstand": 76.6
+   "abstand": 244.7,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8105,7 +9071,8 @@
    "wegab": 2.0,
    "ortab": 94.2,
    "bleibt": false,
-   "abstand": 146.7
+   "abstand": 347.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8126,8 +9093,9 @@
    "land": "Fahle Weiten",
    "wegab": 13.6,
    "ortab": 146.1,
-   "bleibt": true,
-   "abstand": 76.6
+   "bleibt": false,
+   "abstand": 244.7,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8149,7 +9117,8 @@
    "wegab": 3.0,
    "ortab": 126.2,
    "bleibt": false,
-   "abstand": 146.7
+   "abstand": 347.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8170,8 +9139,9 @@
    "land": "Fahle Weiten",
    "wegab": 9.0,
    "ortab": 105.3,
-   "bleibt": true,
-   "abstand": 76.6
+   "bleibt": false,
+   "abstand": 244.7,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8193,7 +9163,8 @@
    "wegab": 7.8,
    "ortab": 88.9,
    "bleibt": false,
-   "abstand": 146.7
+   "abstand": 347.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8215,7 +9186,8 @@
    "wegab": 12.2,
    "ortab": 176.9,
    "bleibt": false,
-   "abstand": 252.1
+   "abstand": 311.4,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8237,7 +9209,8 @@
    "wegab": 23.3,
    "ortab": 143.1,
    "bleibt": true,
-   "abstand": 227.9
+   "abstand": 408.0,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8259,7 +9232,8 @@
    "wegab": 37.2,
    "ortab": 79.8,
    "bleibt": true,
-   "abstand": 252.1
+   "abstand": 311.4,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8281,7 +9255,8 @@
    "wegab": 1.0,
    "ortab": 103.7,
    "bleibt": false,
-   "abstand": 227.9
+   "abstand": 408.0,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8303,7 +9278,8 @@
    "wegab": 7.2,
    "ortab": 17.8,
    "bleibt": true,
-   "abstand": 31.2
+   "abstand": 415.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8324,8 +9300,9 @@
    "land": "Fahle Weiten",
    "wegab": 10.0,
    "ortab": 20.4,
-   "bleibt": true,
-   "abstand": 252.1
+   "bleibt": false,
+   "abstand": 311.4,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8346,8 +9323,9 @@
    "land": "Fahle Weiten",
    "wegab": 1.0,
    "ortab": 249.1,
-   "bleibt": true,
-   "abstand": 146.7
+   "bleibt": false,
+   "abstand": 347.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8366,10 +9344,11 @@
    "quest": false,
    "region": "fl_186_183",
    "land": "Fahle Weiten",
-   "wegab": 6.4,
+   "wegab": 7.2,
    "ortab": 237.6,
-   "bleibt": true,
-   "abstand": 31.2
+   "bleibt": false,
+   "abstand": 415.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8391,7 +9370,8 @@
    "wegab": 9.2,
    "ortab": 25.0,
    "bleibt": false,
-   "abstand": 227.9
+   "abstand": 408.0,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8413,7 +9393,8 @@
    "wegab": 2.2,
    "ortab": 21.8,
    "bleibt": false,
-   "abstand": 252.1
+   "abstand": 311.4,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8435,7 +9416,8 @@
    "wegab": 10.6,
    "ortab": 14.6,
    "bleibt": true,
-   "abstand": 252.1
+   "abstand": 311.4,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8457,7 +9439,8 @@
    "wegab": 2.8,
    "ortab": 243.5,
    "bleibt": true,
-   "abstand": 227.9
+   "abstand": 408.0,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8478,8 +9461,9 @@
    "land": "Ockerlande",
    "wegab": 108.7,
    "ortab": 162.5,
-   "bleibt": true,
-   "abstand": 227.9
+   "bleibt": false,
+   "abstand": 408.0,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8501,7 +9485,8 @@
    "wegab": 114.2,
    "ortab": 147.2,
    "bleibt": true,
-   "abstand": 227.9
+   "abstand": 408.0,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8517,13 +9502,14 @@
    "x": 6411.5,
    "y": 7066.5,
    "stufe": 10,
-   "quest": false,
+   "quest": true,
    "region": "fl_186_211",
    "land": "Küste",
    "wegab": 7.8,
    "ortab": 65.5,
    "bleibt": true,
-   "abstand": 146.7
+   "abstand": 347.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8539,13 +9525,14 @@
    "x": 6415.5,
    "y": 7069.5,
    "stufe": 10,
-   "quest": false,
+   "quest": true,
    "region": "fl_186_211",
    "land": "Küste",
    "wegab": 2.8,
    "ortab": 69.6,
-   "bleibt": false,
-   "abstand": 146.7
+   "bleibt": true,
+   "abstand": 347.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8561,13 +9548,14 @@
    "x": 6415.5,
    "y": 7066.5,
    "stufe": 20,
-   "quest": false,
+   "quest": true,
    "region": "fl_186_211",
    "land": "Küste",
    "wegab": 4.0,
    "ortab": 66.8,
    "bleibt": true,
-   "abstand": 31.2
+   "abstand": 415.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8583,13 +9571,14 @@
    "x": 6419.5,
    "y": 7069.5,
    "stufe": 20,
-   "quest": false,
+   "quest": true,
    "region": "fl_186_211",
    "land": "Küste",
    "wegab": 0.0,
    "ortab": 71.0,
-   "bleibt": false,
-   "abstand": 31.2
+   "bleibt": true,
+   "abstand": 415.6,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8605,13 +9594,14 @@
    "x": 6419.5,
    "y": 7066.5,
    "stufe": 35,
-   "quest": false,
+   "quest": true,
    "region": "fl_186_211",
    "land": "Küste",
    "wegab": 0.0,
    "ortab": 68.3,
-   "bleibt": false,
-   "abstand": 252.1
+   "bleibt": true,
+   "abstand": 311.4,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8627,13 +9617,14 @@
    "x": 6423.5,
    "y": 7069.5,
    "stufe": 35,
-   "quest": false,
+   "quest": true,
    "region": "fl_186_211",
    "land": "Küste",
    "wegab": 4.0,
    "ortab": 72.7,
    "bleibt": true,
-   "abstand": 252.1
+   "abstand": 311.4,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8649,13 +9640,14 @@
    "x": 6423.5,
    "y": 7066.5,
    "stufe": 45,
-   "quest": false,
+   "quest": true,
    "region": "fl_186_211",
    "land": "Küste",
    "wegab": 4.0,
    "ortab": 70.0,
-   "bleibt": false,
-   "abstand": 227.9
+   "bleibt": true,
+   "abstand": 408.0,
+   "ort": null
   },
   {
    "kat": "kraut",
@@ -8671,13 +9663,14 @@
    "x": 6411.5,
    "y": 7069.5,
    "stufe": 45,
-   "quest": false,
+   "quest": true,
    "region": "fl_186_211",
    "land": "Küste",
    "wegab": 6.3,
    "ortab": 68.3,
    "bleibt": true,
-   "abstand": 227.9
+   "abstand": 408.0,
+   "ort": null
   }
  ]
 }
