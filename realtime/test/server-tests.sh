@@ -41,6 +41,7 @@ TESTS=(
   sueden-welt
   welt-federmutter
   welt-gegnerdichte
+  welt-wegsicher
   welt-troedler
   welt-beleben
   welt-sammelstellen
@@ -50,6 +51,7 @@ TESTS=(
   welt-fahleweiten
   welt-kielmund
   welt-kleinorte
+  welt-bruecken
   steinhag-welt
   kielmund-welt
   ockerlande-welt
@@ -95,6 +97,14 @@ TESTS=(
   gefahr
   sperren
   kennungen
+  schiffe
+  schiffe-welt
+  ankerholm
+  ankerholm-welt
+  tod
+  tod-welt
+  tod-orte
+  midgame-bosse
   zunft-rohstoffe
   zunft
   bank-orte

@@ -1,0 +1,28 @@
+# Riftmere – nur die Modelle: Sind alle .glb unter img/ Meshopt-komprimiert? Läuft bei jedem Push, der ein .glb ändert
+# (auch Zweige der Figuren-Fabrik ohne realtime/-Änderung, die den Workflow „Tests“ nicht auslösen). Abhilfe: cd realtime && node werkzeug/modelle_komprimieren.mjs
+name: Modelle
+
+on:
+  push:
+    branches: ["claude/**", "feature/realtime-engine", "ausgabe/**"]
+    paths: ["img/**/*.glb", ".github/scripts/glb-pruefen.mjs", ".github/workflows/modelle.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  meshopt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github
+            img
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Modelle Meshopt-komprimiert
+        run: node .github/scripts/glb-pruefen.mjs

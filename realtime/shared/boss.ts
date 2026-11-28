@@ -33,7 +33,7 @@
 import type { Schadensart } from "./config";
 
 /** Welche Felder eine Ansage trifft */
-export type AnsageFelder = "rundum" | "ziel" | "raum" | "ring" | [number, number][];
+export type AnsageFelder = "rundum" | "ziel" | "raum" | "ring" | "linie" | "keine" | [number, number][]; /* #178: linie = vom Boss zum Ziel (weite Felder lang, 3 breit); keine = nur der Name (Sammelruf) */
 /** #160: was eine Ansage bei jedem Getroffenen außer dem Schaden tut */
 export interface AnsageWirkung { /** so viele Felder vom Boss weg schieben (Sturmböe) */ schieben?: number; /** verlangsamen: [Anteil, Sekunden] (Eisfeld) */ langsam?: [number, number];
   /** wer schon verlangsamt ist, erstarrt so viele Sekunden (kann nicht laufen und nicht angreifen) */ erstarren?: number }
@@ -47,6 +47,9 @@ export interface Ansage {
   art?: Schadensart;
   /** Deckung: Felder, die vom Boss aus hinter Fels oder Säule liegen, bleiben frei (Windschatten) */ deckung?: boolean;
   /** #160: Wirkung auf die Getroffenen */ wirkung?: AnsageWirkung; /** #160: Bewegung des Modells beim Ansagen (Standard rundumschlag) */ bewegung?: string;
+  /** #178 Unterbrechen: trifft man den Boss während der Ansage mit so viel Schaden, bricht sie ab (gemeistert: Schwächefenster) */ unterbrechen?: number;
+  /** #178: statt Schaden (oder dazu) ruft die Ansage beim Einschlag Helfer (Sammelruf: Deserteure eilen herbei) */ ruf?: Ruf;
+  /** #178 Ansturm: nach dem Einschlag steht der Boss am Ende der angezeigten Linie */ ansturm?: boolean;
   /** #160: nach dieser Ansage landet ein fliegender Boss (BossPhase.flug) für so viele Sekunden (Sturzflug: 4 s am Boden) */ landen?: number;
 }
 export interface Ruf { /** Gegnerart (MONSTER) */ art: string; n: number; /** Abstand zum Boss in Feldern (Standard 2) */ weite?: number; text?: string }
@@ -60,7 +63,8 @@ export interface BossPhase { /** gilt ab diesem Anteil des Lebens abwärts (erst
   /** Eingraben (#102, Sandmutter): so viele Sekunden ab Eintritt in die Phase für alles unangreifbar, dann taucht er wieder auf (Ansagen nach sek laufen weiter) */ eingraben?: number }
 export interface BossDef { /** Gegnerart in MONSTER */ typ: string; phasen: BossPhase[];
   /** #175 Boss-Regeln: Schläger (hoher Grundschaden, ein gemeisterter Großangriff macht 0 Schaden) oder Taktiker (schwächere Grundangriffe,
-   *  auch wer ausweicht, bekommt Streifschaden – STREIF_ANTEIL des vollen Treffers, durch Rüstung gemindert). Ohne Angabe wie Schläger. */ art?: "schlaeger" | "taktiker" }
+   *  auch wer ausweicht, bekommt Streifschaden – STREIF_ANTEIL des vollen Treffers, durch Rüstung gemindert). Ohne Angabe wie Schläger. */ art?: "schlaeger" | "taktiker";
+  /** A3 Tod (shared/tod.ts): sicher (man verliert nichts) oder gefährlich (alles außer dem Nicht-Handelbaren); ohne Angabe die normalen Regeln. Einstufung je Boss: Integration mit dem Nutzer */ tod?: "sicher" | "gefaehrlich" }
 /** #175: Streifschaden des Taktikers: höchstens dieser Anteil des vollen Treffers; gute Rüstung halbiert ihn (also etwa 7,5–15 %) */
 export const STREIF_ANTEIL = 0.15;
 /** #175: Schwächefenster – nach einem gemeisterten Großangriff (wer bei der Ansage in der Gefahrenzone stand, ist beim Einschlag draußen) nimmt der Boss so lange mehr Schaden */
@@ -78,7 +82,9 @@ export interface InstanzDef { id: string; name: string;
   /** Eintritt: dieser Gegenstand wird je Versuch verbraucht (Federsiegel); ohne ihn entsteht keine Kopie */ eintritt?: string; /** Text, wenn er fehlt */ ohne?: string;
   /** #116: Schalter nach der Quest – dann der Boss in der stärkeren Fassung, wählbar öffentlich (offene Welt, kein Eintritt) oder eigene Instanz (allein) */ danach?: string;
   /** #116: Stärke der Boss-Gegner in der Quest-Kopie (Anteil von Leben und Schaden, Standard QUEST_STAERKE) */ questStaerke?: { leben: number; schaden: number; /** #160: Abwehr mal (Trefferwurf gegen den Boss; Standard 1) */ abwehr?: number };
-  /** #116, später: so viele Spieler dürfen in eine Kopie (vorerst immer 1) */ gruppe?: number }
+  /** #116, später: so viele Spieler dürfen in eine Kopie (vorerst immer 1) */ gruppe?: number;
+  /** A3 Tod: Regel in dieser Instanz (Minispiele: „sicher“); ohne Angabe gilt die des Bosses darin. Die Quest-Fassung ist immer sicher */ tod?: "sicher" | "gefaehrlich";
+  /** A3 Tod: hier liegt der Todeshaufen (vor dem Eingang, Weltfelder); ohne Angabe am Todesort */ vor?: [number, number] }
 /** #116: In der Quest kämpft man den Boss allein und gegen eine schwächere Fassung */
 export const QUEST_STAERKE: { leben: number; schaden: number; abwehr?: number } = { leben: 0.7, schaden: 0.85 };
 /** #116: Fassung einer Kopie – quest (allein, schwächer) oder stark (nach der Quest, eigene Instanz, normale Werte) */
@@ -114,6 +120,9 @@ export function ansageFelder(A: Ansage, bx: number, by: number, zx: number, zy: 
   if (A.felder === "rundum") { for (let dx = -w; dx <= w; dx++) for (let dy = -w; dy <= w; dy++) if (dx || dy) aus.push([bi + dx + 0.5, bj + dy + 0.5]); }
   else if (A.felder === "raum") { const R = raum || [bi - w, bj - w, bi + w, bj + w]; for (let i = R[0]; i <= R[2]; i++) for (let j = R[1]; j <= R[3]; j++) if (i !== bi || j !== bj) aus.push([i + 0.5, j + 0.5]); }
   else if (A.felder === "ring") { for (let dx = -w; dx <= w; dx++) for (let dy = -w; dy <= w; dy++) if (Math.max(Math.abs(dx), Math.abs(dy)) === w) aus.push([bi + dx + 0.5, bj + dy + 0.5]); } /* #160: Ring im Abstand weite */
+  else if (A.felder === "linie") { const l = Math.hypot(zx - bx, zy - by) || 1, ux = (zx - bx) / l, uy = (zy - by) / l, seen = new Set<string>();
+    for (let s = 1; s <= w; s += 0.5) for (const q of [-1, 0, 1]) { const i = Math.floor(bx + ux * s - uy * q), j = Math.floor(by + uy * s + ux * q), k = i + "," + j; if (!seen.has(k) && (i !== bi || j !== bj)) { seen.add(k); aus.push([i + 0.5, j + 0.5]); } } }
+  else if (A.felder === "keine") { /* nur der Name über dem Boss */ }
   else if (A.felder === "ziel") { const zi = Math.floor(zx), zj = Math.floor(zy); for (let dx = -w; dx <= w; dx++) for (let dy = -w; dy <= w; dy++) aus.push([zi + dx + 0.5, zj + dy + 0.5]); }
   else for (const [dx, dy] of A.felder) aus.push([bi + dx + 0.5, bj + dy + 0.5]);
   return aus; }

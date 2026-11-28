@@ -16,5 +16,6 @@
  {"id":"ruine_saeule_ganz_15","objekt":"k_ruine_saeule_ganz","x":66.5,"y":30.5},
  {"id":"ruine_saeule_ganz_16","objekt":"k_ruine_saeule_ganz","x":82.5,"y":30.5},
  {"id":"feuerkorb_17","objekt":"moor_feuerkorb_01","x":46.5,"y":8.5},
- {"id":"feuerkorb_18","objekt":"moor_feuerkorb_01","x":50.5,"y":8.5}
+ {"id":"feuerkorb_18","objekt":"moor_feuerkorb_01","x":50.5,"y":8.5},
+ {"id":"warn_kammer_tor_stein","objekt":"moor_menhir_01","x":49.5,"y":3.5,"s":0.6}
 ]

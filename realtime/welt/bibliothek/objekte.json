@@ -18524,6 +18524,31 @@
    }
   },
   {
+   "id": "samm_hanf_geerntet",
+   "name": "Hanf (geerntet)",
+   "kategorie": "bewuchs",
+   "bild": "img/welt/stil/samm_hanf_geerntet.webp",
+   "groesse": [
+    37,
+    21
+   ],
+   "anker": [
+    0.4865,
+    0.7619
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/pflanze.py (in Blender gebaut)",
+   "modell3d": {
+    "url": "img/objekte3d/skilling/sammeln/hanf-geerntet.glb",
+    "wind": 0
+   }
+  },
+  {
    "id": "ankerholm_seeschwalbe_wrack",
    "name": "Seeschwalbe (Wrack)",
    "kategorie": "sonderort",

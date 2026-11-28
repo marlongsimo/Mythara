@@ -57,6 +57,19 @@
      9627
     ]
    }
+  },
+  {
+   "id": "warn_hauptmann_gruft_tor",
+   "art": "lesen",
+   "x": 33.6,
+   "y": 5.3,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rotes Mal. Jemand hat das Zeichen der Wacht durchgestrichen, mit roter Farbe, die nicht trocknet. Hier schützt dich niemand mehr. Wer hier fällt, lässt alles zurück, was sich tauschen lässt – Splitter, Waffen, Beute.\nWas du nicht verlieren willst, bring vorher zur Bank.",
+    "warnung": "gefaehrlich",
+    "boss": "Grauer Hauptmann"
+   }
   }
  ]
 }

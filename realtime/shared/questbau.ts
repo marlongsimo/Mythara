@@ -98,6 +98,7 @@ export interface Bed {
   /** Skill-Level mindestens (Kampfskill oder Beruf) */ skill?: { k: string; min: number };
   /** Heldenlevel mindestens */ heldenlevel?: number;
   /** alle Voraussetzungen der Quest erfüllt */ voraussetzungen?: boolean;
+  /** #190: der Spieler trägt diesen Merker (Inventar, z. B. „ankerholm“ für neue Figuren) */ merker?: string;
 }
 export type Phase = "neu" | "laeuft" | "fertig";
 
@@ -131,7 +132,15 @@ export interface Voraussetzung { text: string; wenn: Bed }
 /** Lohn beim Abschluss – alles in einer Buchung, genau einmal (Kampf-XP über rpg_held_quest_abschluss, danach Splitter und Gegenstände) */
 export interface Belohnung { xp?: Partial<Record<"geschick" | "staerke" | "fernkampf" | "magie" | "lp" | "defense", number>>; /** Berufe-XP (shared/berufe.ts) */ berufe?: Record<string, number>; splitter?: number; gegenstaende?: { g: string; n?: number }[]; /** Ladungen (inventar.ladungen, shared/splitterbinden.ts) */ ladungen?: Record<string, number>;
   /** #146: Belohnung zur Auswahl – der Spieler wählt im Abschlussfenster genau einen dieser Gegenstände (Server prüft beim Abholen).
-   *  Regel des Nutzers (Kanon): nur Gegenstände, die man auch anders bekommt (Beute, Laden, Herstellen) – geprüft in shared/belohnungswahl.ts */ wahl?: { g: string; n?: number }[] }
+   *  Regel des Nutzers (Kanon): nur Gegenstände, die man auch anders bekommt (Beute, Laden, Herstellen) – geprüft in shared/belohnungswahl.ts
+   *  #190: eine Wahl kann ein ganzer SATZ sein – name (z. B. „Weg des Schwertes“), g = das Bild im Fenster, mit = die übrigen Teile; id unterscheidet Wahlen mit gleichem g */
+  wahl?: WahlOption[] }
+/** Eine Belohnung zur Auswahl (#146) oder ein ganzer Satz (#190: name, mit) */
+export interface WahlOption { g: string; n?: number; id?: string; name?: string; mit?: { g: string; n?: number }[] }
+/** Kennung einer Wahl (Server und Fenster): id, sonst der Gegenstand */
+export const wahlKennung = (w: WahlOption): string => w.id || w.g;
+/** Alle Teile einer Wahl (der Gegenstand und die übrigen Teile eines Satzes) */
+export const wahlTeile = (w: WahlOption): { g: string; n: number }[] => [{ g: w.g, n: w.n || 1 }, ...(w.mit || []).map((m) => ({ g: m.g, n: m.n || 1 }))];
 
 export interface QuestDef {
   id: string; titel: string; ort: string;
@@ -146,6 +155,9 @@ export interface QuestDef {
   sperren?: { sammeln?: Record<string, Sperre[]>; herstellen?: Record<string, Sperre[]> };
   /** bedingte Beute: Name der Bedingung in den Drop-Tabellen (config.ts „nur“) → wann sie gilt */ beute?: Record<string, Bed>;
   voraussetzungen?: Voraussetzung[];
+  /** #190 (Nutzer, KANON): nur wie eine Quest gebaut, zählt nirgends als Quest – keine Questpunkte, keine Meldungen „Neue Quest“/„Quest abgeschlossen“, nicht im Questbuch (Oberfläche) */ einsteiger?: boolean;
+  /** Überschrift des Abschlussfensters (Standard „Quest abgeschlossen!“; Einsteiger: „Bereit zum Ablegen“) */ abschlussTitel?: string;
+  /** #190 (Ankerholm): nach dem Abholen des Lohns steht man hier (Bildwechsel, Weltfelder; der Server setzt die Stelle) */ ankunft?: { x: number; y: number; region: string; text?: string };
   /** Questpunkte für den Abschluss */ punkte?: number;
   /** Text für das Questlog */ belohnungText: string;
   /** ein Satz für das Abschlussfenster, in der Stimme des Abgebers (#95; höchstens etwa 140 Zeichen) */ glueckwunsch?: string;
@@ -202,7 +214,8 @@ export function moeglich(q: QuestDef, s: string, id: string): boolean { const l 
 /** Was der Motor über den Spieler wissen muss (der Server weiß alles; der Browser kennt den Rest nicht – fehlt eine Angabe, gilt die Bedingung nicht) */
 export interface Kontext { hat(g: string): boolean; verloren(g: string): boolean; anzahl?(g: string): number; quest?(id: string): Phase; skill?(k: string): number; heldenlevel?(): number;
   /** Weltuhr in Sekunden (Server: Date.now() / 1000) – für hoerbar; fehlt sie, ist nie etwas hörbar */ zeit?(): number;
-  /** Schalter des Spielers (QuestDef.schalter) – für Stadtstufen; fehlt er, gilt die erste Stufe */ schalter?(id: string): boolean }
+  /** Schalter des Spielers (QuestDef.schalter) – für Stadtstufen; fehlt er, gilt die erste Stufe */ schalter?(id: string): boolean;
+  /** #190: Merker im Inventar (Bed.merker); fehlt er, gilt keiner */ merker?(m: string): boolean }
 const OHNE: Kontext = { hat: () => false, verloren: () => false };
 export function gilt(q: QuestDef, s: string, b: Bed | undefined, k: Kontext = OHNE): boolean { if (!b) return true; const l = lage(q, s);
   if (b.phase && !b.phase.includes(l.phase)) return false;
@@ -218,16 +231,21 @@ export function gilt(q: QuestDef, s: string, b: Bed | undefined, k: Kontext = OH
   if (b.skill && !(k.skill && k.skill(b.skill.k) >= b.skill.min)) return false;
   if (b.heldenlevel !== undefined && !(k.heldenlevel && k.heldenlevel() >= b.heldenlevel)) return false;
   if (b.voraussetzungen && !(q.voraussetzungen || []).every((v) => gilt(q, s, v.wenn, k))) return false;
+  if (b.merker && !(k.merker && k.merker(b.merker))) return false;
   return true; }
 
 /* ───────── Abschlussfenster (#77): was es als Lohn gibt ───────── */
-export type LohnZeile = { art: "xp"; k: string; n: number } | { art: "beruf"; k: string; n: number } | { art: "splitter"; n: number } | { art: "gegenstand"; g: string; n: number } | { art: "ladungen"; g: string; n: number } | { art: "punkte"; n: number } | { art: "wahl"; optionen: { g: string; n: number }[] };
+export type LohnZeile = { art: "xp"; k: string; n: number } | { art: "beruf"; k: string; n: number } | { art: "splitter"; n: number } | { art: "gegenstand"; g: string; n: number } | { art: "ladungen"; g: string; n: number } | { art: "punkte"; n: number } | { art: "wahl"; optionen: { g: string; n: number; id: string; name?: string; mit: { g: string; n: number }[] }[] };
 /** Die Belohnung einer Quest als Liste fürs Fenster (Reihenfolge: XP, Berufe, Splitter, Gegenstände, Auswahl (#146), Ladungen, Questpunkte) */
 export function lohnListe(q: QuestDef): LohnZeile[] { const B = q.belohnung || {}, aus: LohnZeile[] = [];
   for (const [k, n] of Object.entries(B.xp || {})) if (n) aus.push({ art: "xp", k, n }); for (const [k, n] of Object.entries(B.berufe || {})) if (n) aus.push({ art: "beruf", k, n });
   if (B.splitter) aus.push({ art: "splitter", n: B.splitter }); for (const G of B.gegenstaende || []) aus.push({ art: "gegenstand", g: G.g, n: G.n || 1 });
-  if (B.wahl && B.wahl.length) aus.push({ art: "wahl", optionen: B.wahl.map((W) => ({ g: W.g, n: W.n || 1 })) });
-  for (const [g, n] of Object.entries(B.ladungen || {})) if (n) aus.push({ art: "ladungen", g, n }); if (q.punkte) aus.push({ art: "punkte", n: Math.min(10, q.punkte) }); return aus; }
+  if (B.wahl && B.wahl.length) aus.push({ art: "wahl", optionen: B.wahl.map((W) => ({ g: W.g, n: W.n || 1, id: wahlKennung(W), ...(W.name ? { name: W.name } : {}), mit: wahlTeile(W).slice(1) })) });
+  for (const [g, n] of Object.entries(B.ladungen || {})) if (n) aus.push({ art: "ladungen", g, n }); if (q.punkte && !q.einsteiger) aus.push({ art: "punkte", n: Math.min(10, q.punkte) }); return aus; }
+/** Questpunkte, die diese Quest bringt (Einsteiger-Quests: keine) */
+export const questPunkteVon = (q: QuestDef): number => (q.einsteiger ? 0 : Math.min(10, q.punkte || 0));
+/** Überschrift des Abschlussfensters */
+export const abschlussTitel = (q: QuestDef): string => q.abschlussTitel || (q.einsteiger ? "Bereit zum Ablegen" : "Quest abgeschlossen!");
 
 /* ───────── Texte ───────── */
 /** Fortschritt eines Zählers oder einer Gruppe: „2/3“ */

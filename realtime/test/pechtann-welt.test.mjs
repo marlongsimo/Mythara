@@ -23,7 +23,7 @@ try {
     console.log("„Drei Wildschweine für die Jägerin“");
     check(await sprich(jo, SAU, "sigrun", "annehmen") && stand(jo, SAU).phase === "laeuft", "Jo nimmt die Quest bei der Jägerin Sigrun Fähr in Pechtann an");
     await objekt(jo, SAU, "pt_spuren"); check(erl(jo, SAU, "lager"), "Die Spuren am Jägerlager gelesen");
-    const r = await kampfBis(jo, 6280, 6175, ["wildschwein"], () => erl(jo, SAU, "schweine"));
+    const r = await kampfBis(jo, 6280, 6175, ["wildschwein"], () => erl(jo, SAU, "schweine"), 420000); /* unter Last (CI, 4–6 Tests) bis 211 s für drei: andere Gegner binden den Helden („Kämpft schon …“), die Schweine stehen 20–47 Felder weit – 240 s reichten nicht immer */
     check(erl(jo, SAU, "schweine"), `Drei Wildschweine im Westwald erlegt (${r.siege} Siege)`);
     check(await sprich(jo, SAU, "sigrun", "fertig") && fertig(jo, SAU), "Abgabe bei Sigrun, Lohn abgeholt");
   }

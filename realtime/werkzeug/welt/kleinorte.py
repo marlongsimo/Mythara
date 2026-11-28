@@ -18,7 +18,7 @@ except Exception: SCHRIFT = SCHRIFT_F = None
 
 RT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); W = os.path.join(RT, 'welt'); C = 32
 lies = lambda *p: json.load(open(os.path.join(*p), encoding='utf8'))
-SCHRITTE = {'schritt1': ['Grenzland', 'Fahle Weiten'], 'schritt2': ['Ockerlande'], 'schritt3': ['Glutsande', 'Küste', 'Süden/Westen'], 'schritt4': ['Hochlande']}
+SCHRITTE = {'schritt1': ['Grenzland', 'Fahle Weiten'], 'schritt2': ['Ockerlande'], 'schritt3': ['Glutsande', 'Ockerlande (Nord)', 'Küste', 'Süden/Westen'], 'schritt4': ['Hochlande']}   # Frostkrone und Drachenarm bleiben gesperrt (sperren.py), dort keine Kleinorte
 schritt = next((a for a in sys.argv[1:] if a in SCHRITTE), 'schritt1'); LAENDER = SCHRITTE[schritt]
 
 # ───── Welt lesen ─────
@@ -57,7 +57,7 @@ def land(x, y):   # wie bestandsaufnahme.py
     if y < 6300 and x < 6760: return 'Fahle Weiten'
     if y < 6300: return 'Frostkrone' if G[y - Y0, x - X0] in 'TS' and x < 7300 else 'Drachenarm' if x > 7700 else 'Hochlande'
     if name == 'Smaragdküste' or (x < 6640 and y >= 6780): return 'Küste' if meerab[y - Y0, x - X0] < 45 else 'Süden/Westen'
-    if x >= 6640 and y >= 6300: return 'Ockerlande' if y > 7300 else 'Glutsande'
+    if x >= 6640 and y >= 6300: return 'Ockerlande' if y > 7300 else 'Ockerlande (Nord)' if y > 7070 and G[y - Y0, x - X0] in 'lLgF' else 'Glutsande'   # Nord: der Lehmstreifen südlich des Glutflusses (Schritt 3)
     return name
 
 # ───── was frei bleibt ─────
@@ -94,13 +94,46 @@ for r in STREIF: verbot[max(0, r[1] - Y0):r[3] - Y0 + 1, max(0, r[0] - X0):r[2] 
 for x, y, rr in STADT + WEICH + [(x, y, 12) for x, y in IA]:
     a, b, c, d = int(max(0, y - Y0 - rr)), int(min(H, y - Y0 + rr + 1)), int(max(0, x - X0 - rr)), int(min(B, x - X0 + rr + 1))
     verbot[a:b, c:d] |= (xx[a:b, c:d] + X0 + 0.5 - x) ** 2 + (yy[a:b, c:d] + Y0 + 0.5 - y) ** 2 < rr * rr
+_ock = lies(W, 'ockerlande_orte.json').get('orte', {}) if os.path.exists(os.path.join(W, 'ockerlande_orte.json')) else {}
+for a_, b_, c_, d_ in _ock.get('quest_frei', []): verbot[max(0, int(b_ - Y0 - 10)):int(d_ - Y0 + 11), max(0, int(a_ - X0 - 10)):int(c_ - X0 + 11)] = True   # Block I (Quests): Stellen mit Rand
+_qw = np.zeros((H, B), bool)
+for w in _ock.get('questwege', []):
+    for (ax, ay), (bx, by) in zip(w, w[1:]):
+        for t in np.linspace(0, 1, int(math.hypot(bx - ax, by - ay)) + 2):
+            i, j = int(ax + (bx - ax) * t - X0), int(ay + (by - ay) * t - Y0)
+            if 0 <= i < B and 0 <= j < H: _qw[j, i] = True
+if _qw.any(): verbot |= ndimage.distance_transform_edt(~_qw) < 10   # Questwege frei
+for _s in (_ock.get('siedlungen_schritt2') or {}).values():
+    x, y = _s[0], _s[1]; a, b, c, d = int(max(0, y - Y0 - 45)), int(min(H, y - Y0 + 46)), int(max(0, x - X0 - 45)), int(min(B, x - X0 + 46))
+    verbot[a:b, c:d] |= (xx[a:b, c:d] + X0 + 0.5 - x) ** 2 + (yy[a:b, c:d] + Y0 + 0.5 - y) ** 2 < 45 * 45   # neue Siedlungen (Schritt 2)
 dweg = ndimage.distance_transform_edt(~weg); dmeer = meerab; dsee = ndimage.distance_transform_edt(~(np.isin(G, list('~w')))); dfels = ndimage.distance_transform_edt(~fels)
 LANDGRID = np.full((H, B), '', dtype=object)
 for y in range(0, H, 8):
     for x in range(0, B, 8):
         if REG[y, x]: LANDGRID[y:y + 8, x:x + 8] = land(x + X0, y + Y0)
 im_land = np.isin(LANDGRID, LAENDER)
-kand = im_land & ~verbot & ndimage.binary_erosion(geh, iterations=3)
+# Erreichbar: nur Land, das man vom Hauptland zu Fuß erreicht; die Sperrlinien (Frostkrone, Drachenarm, sperren.py) zählen als Wand – dahinter bis zur Freigabe keine Kleinorte
+_wand = np.zeros((H, B), bool)
+if os.path.exists(os.path.join(W, 'sperren.json')):
+    for _sp in lies(W, 'sperren.json').values():
+        if not isinstance(_sp, dict): continue
+        _l = _sp.get('linie') or _sp.get('kette') or []
+        for (ax, ay), (bx, by) in zip(_l, _l[1:]):
+            for t in np.linspace(0, 1, int(math.hypot(bx - ax, by - ay)) * 2 + 2):
+                i, j = int(ax + (bx - ax) * t - X0), int(ay + (by - ay) * t - Y0)
+                if 0 <= i < B and 0 <= j < H: _wand[max(0, j - 1):j + 2, max(0, i - 1):i + 2] = True
+_lab, _n = ndimage.label(geh & ~_wand)
+_groesse = np.bincount(_lab.ravel()); _groesse[0] = 0
+erreichbar = _lab == int(_groesse.argmax())
+_FK = (lies(W, 'sperren.json').get('frostkrone') or {}).get('linie') if os.path.exists(os.path.join(W, 'sperren.json')) else None
+def hinter_frostkrone(x, y):   # Seite der Frostkrone-Linie (Kreuzprodukt zum nächsten Stück), nur im Bergland nordwestlich
+    if not _FK or x > 7300 or y > 5800: return False
+    best = None
+    for (ax, ay), (bx, by) in zip(_FK, _FK[1:]):
+        t = max(0, min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2))); dd = (x - ax - t * (bx - ax)) ** 2 + (y - ay - t * (by - ay)) ** 2
+        if best is None or dd < best[0]: best = (dd, (bx - ax) * (y - ay) - (by - ay) * (x - ax))
+    return best[1] > 0
+kand = im_land & ~verbot & erreichbar & ndimage.binary_erosion(geh, iterations=3)
 
 # ───── Namen ─────
 NAMEN = {
@@ -110,7 +143,16 @@ NAMEN = {
                   'hof': 'hof', 'weiler': 'weiler', 'muehle': 'mühle', 'lager': 'lager', 'turm': 'warte', 'ruine': 'ruine', 'schrein': 'schrein', 'stein': 'stein', 'hoehle': 'grotte', 'fischer': 'kate', 'banditen': 'nest', 'brunnen': 'born'},
  'Ockerlande': {'vor': ['Rot', 'Lehm', 'Ocker', 'Dorn', 'Akazien', 'Sand', 'Hyänen', 'Staub', 'Dürr', 'Kamel', 'Salz', 'Ton'],
                 'hof': 'hof', 'weiler': 'rast', 'muehle': 'brunnen', 'lager': 'lager', 'turm': 'turm', 'ruine': 'ruine', 'schrein': 'schrein', 'stein': 'stein', 'hoehle': 'höhle', 'fischer': 'hütte', 'banditen': 'lager', 'brunnen': 'loch'},
+  'Glutsande': {'vor': ['Glut', 'Dünen', 'Sonnen', 'Skorpion', 'Salz', 'Asche', 'Durst', 'Geier', 'Feuer', 'Sand', 'Echsen', 'Brand'],
+                'hof': 'hof', 'weiler': 'rast', 'muehle': 'brunnen', 'lager': 'lager', 'turm': 'wacht', 'ruine': 'ruine', 'schrein': 'schrein', 'stein': 'stein', 'hoehle': 'höhle', 'fischer': 'hütte', 'banditen': 'nest', 'brunnen': 'quell'},
+  'Küste': {'vor': ['Möwen', 'Muschel', 'Tang', 'Riff', 'Brandungs', 'Salz', 'Perlen', 'Krabben', 'Smaragd', 'Mangroven', 'Gischt', 'Kiesel'],
+            'hof': 'hof', 'weiler': 'bucht', 'muehle': 'mühle', 'lager': 'lager', 'turm': 'wacht', 'ruine': 'ruine', 'schrein': 'schrein', 'stein': 'stein', 'hoehle': 'grotte', 'fischer': 'kate', 'banditen': 'nest', 'brunnen': 'born'},
+  'Süden/Westen': {'vor': ['Farn', 'Lianen', 'Schilf', 'Mangroven', 'Orchideen', 'Feigen', 'Papageien', 'Nebel', 'Moos', 'Kröten', 'Palmen', 'Ranken'],
+                   'hof': 'hof', 'weiler': 'au', 'muehle': 'mühle', 'lager': 'lager', 'turm': 'warte', 'ruine': 'ruine', 'schrein': 'schrein', 'stein': 'stein', 'hoehle': 'loch', 'fischer': 'hütte', 'banditen': 'versteck', 'brunnen': 'brunnen'},
+  'Hochlande': {'vor': ['Grat', 'Fels', 'Adler', 'Gams', 'Wolken', 'Firn', 'Kar', 'Lärchen', 'Schiefer', 'Sturm', 'Enzian', 'Murmel'],
+                'hof': 'hof', 'weiler': 'alm', 'muehle': 'mühle', 'lager': 'lager', 'turm': 'wacht', 'ruine': 'ruine', 'schrein': 'kreuz', 'stein': 'stein', 'hoehle': 'loch', 'fischer': 'hütte', 'banditen': 'nest', 'brunnen': 'quell'},
 }
+NAMEN['Ockerlande (Nord)'] = NAMEN['Ockerlande']
 for l in ('Glutsande', 'Küste', 'Süden/Westen', 'Hochlande'): NAMEN.setdefault(l, NAMEN['Fahle Weiten'])
 ARTNAME = {'hof': 'Hof', 'weiler': 'Weiler', 'muehle': 'Mühle', 'lager': 'Lager', 'turm': 'Wachturm', 'ruine': 'Ruine', 'schrein': 'Schrein', 'stein': 'Steinkreis', 'hoehle': 'Höhleneingang',
            'fischer': 'Fischerhütte', 'leuchtfeuer': 'Leuchtfeuer', 'banditen': 'Banditenlager', 'brunnen': 'Brunnen', 'jaeger': 'Jägerlager', 'koehler': 'Köhlerlager', 'hirten': 'Hirtenlager'}
@@ -131,6 +173,16 @@ BESONDERS = {
                   ('Die Windharfe', 'turm', 'Ein verlassener Turm, durch dessen Ritzen der Wind singt. In Sturmnächten hört man ihn bis Grauwacht.'),
                   ('Krähenbaum', 'schrein', 'Ein toter Baum voller Krähen. Die Heideleute hängen Knochen hinein – gegen den Frost.'),
                   ('Der Versunkene Hof', 'ruine', 'Ein Hof, halb im Moor versunken. Nur das Dach schaut noch heraus.')],
+ 'Hochlande': [('Der Adlerhorst', 'stein', 'Ein Felsturm, auf dem seit Menschengedenken dieselben Adler nisten. Wer hinaufsteigt, sieht bis Grauwacht.'),
+               ('Das Eiserne Kreuz', 'schrein', 'Ein Kreuz aus geschmiedetem Ureisen, von der Zunft für die verschütteten Bergleute gesetzt. Es rostet nie.'),
+               ('Der Schlafende Riese', 'stein', 'Ein Felsgrat, der von weitem wie ein liegender Riese aussieht. Die Hirten sagen, er dreht sich einmal im Jahrhundert um.')],
+ 'Glutsande': [('Das Gläserne Feld', 'stein', 'Sand, vom Blitz zu Glas geschmolzen. Bei Sonnenaufgang leuchtet das ganze Feld.'),
+               ('Der Versunkene Turm', 'ruine', 'Nur die Spitze eines Turms ragt aus der Düne – der Rest liegt tief im Sand begraben.'),
+               ('Das Skelett im Sand', 'stein', 'Die Rippen eines riesigen Tiers, gebleicht von der Sonne. Niemand weiß, was es war.')],
+ 'Küste': [('Der Seufzerfels', 'stein', 'Ein Fels in der Brandung, durch den bei Flut das Meer seufzt.'),
+           ('Das Strandgutlager', 'lager', 'Treibgut von hundert Wracks, ordentlich gestapelt. Wer es sammelt, hat man nie gesehen.')],
+ 'Süden/Westen': [('Der Uralte Feigenbaum', 'schrein', 'Ein Feigenbaum, so breit wie ein Haus, die Wurzeln voller Opfergaben.'),
+                  ('Die Steinernen Wächter', 'stein', 'Zwei überwucherte Statuen bewachen einen Pfad, der nirgendwohin führt.')],
  'Ockerlande': [('Der Rote Finger', 'stein', 'Eine Felsnadel aus rotem Lehm, die wie ein Finger in den Himmel zeigt.'), ('Karawanengrab', 'ruine', 'Gerippe von Wagen und Tieren im Sand – eine Karawane, die nie ankam.'),
                 ('Der Durstbrunnen', 'brunnen', 'Ein Brunnen ohne Wasser. Wer hineinruft, hört eine Antwort.')],
 }
@@ -142,14 +194,14 @@ def umgebung(x, y):
     return dict(wald=wald, heide=heide, wueste=wueste, schnee=schnee, meer=dmeer[j, i], see=dsee[j, i], fels=dfels[j, i], weg=dweg[j, i])
 def art_waehlen(u, l):
     if u['meer'] < 9: return rng.choice(['fischer', 'fischer', 'leuchtfeuer'])
-    if u['see'] < 7: return rng.choice(['muehle', 'fischer', 'muehle'])
+    if u['see'] < 7: return rng.choice(['fischer', 'brunnen', 'lager'] if l in ('Glutsande', 'Ockerlande', 'Ockerlande (Nord)') else ['muehle', 'fischer', 'muehle'])   # in der Wüste keine Mühlen am Wasser
     if u['fels'] < 6: return rng.choice(['hoehle', 'hoehle', 'turm'])
     if u['schnee'] > 0.4: return rng.choice(['hirten', 'stein', 'ruine', 'turm', 'schrein', 'jaeger'])   # Schneeland (Süden der Ockerlande)
     if u['weg'] > 55: return rng.choice(['banditen', 'ruine', 'schrein', 'stein'])
     if u['wald'] > 0.5: return rng.choice(['jaeger', 'koehler', 'ruine', 'schrein'])
     if u['wueste'] > 0.5: return rng.choice(['brunnen', 'hirten', 'ruine', 'lager', 'stein'])
     if u['heide'] > 0.4: return rng.choice(['hirten', 'stein', 'turm', 'hof'])
-    return rng.choice(['hof', 'weiler', 'hof', 'brunnen', 'muehle' if u['see'] < 25 else 'turm'])
+    return rng.choice(['hof', 'weiler', 'hof', 'brunnen', 'muehle' if u['see'] < 25 and l not in ('Glutsande', 'Ockerlande', 'Ockerlande (Nord)') else 'turm'])
 benutzt = {n for _, _, n in BENANNT}
 def name_fuer(art, l):
     N = NAMEN[l]; teil = N.get(art)
@@ -198,6 +250,7 @@ for l in LAENDER:
     for i, j in order:
         x, y = int(i + X0), int(j + Y0); mind = rng.uniform(*ABSTAND.get(schritt, (50, 78)))
         if not frei_von(x, y, mind): continue
+        if hinter_frostkrone(x, y): continue   # bis zur Freigabe gesperrt (sperren.py)
         u = umgebung(x, y); art = art_waehlen(u, l); name = name_fuer(art, l)
         if not name: continue
         punkte.append((x, y, art, name))
