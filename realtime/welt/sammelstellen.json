@@ -2733,7 +2733,7 @@
   },
   {
    "name": "Bäume am Weg (Ockerlande 45)",
-   "ort": "okweg_45",
+   "ort": "okweg_alt_45",
    "baeume": [
     {
      "id": "baume_am_weg_ockerlande_45_moorweide_1",
@@ -5992,7 +5992,7 @@
   },
   {
    "name": "Adern am Weg (Ockerlande 44)",
-   "ort": "okweg_44",
+   "ort": "okweg_alt_44",
    "x": 7839.4,
    "y": 7417.9,
    "r": 5,
