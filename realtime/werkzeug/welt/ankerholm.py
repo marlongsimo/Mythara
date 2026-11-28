@@ -126,6 +126,9 @@ OLE = {'id': 'schwarzer_ole', 'x': BUCHT[0] + 1, 'y': BUCHT[1] + 1}
 # ───── Plätze der Figuren und Ablauf (für Quests, Systeme, Integration) ─────
 FIGUREN = {'telse_brack': [LAGER[0] - 3, LAGER[1] + 3], 'arvid_thorn': [SCHMIEDE[0] - 3, SCHMIEDE[1] + 2.5], 'merle_haff': [88, 102.5], 'hauke_morn': [FEUER[0] + 3, 33]}
 START = [LAGER[0] - 8, LAGER[1] + 6]
+FEUER_PLATZ = [LAGER[0], LAGER[1] + 2.5]   # Start und Wiedererwachen am Feuer der Mannschaft (shared/ankerholm.ts: feuer), vor dem Feuer auf freiem Sand
+_wm = lies(W, 'regionen', 'waldmark', 'region.json'); _ws = lies(W, 'regionen', 'waldmark', 'spiel.json')['start'][0]
+ANKUNFT = [_wm['ursprung'][0] * C + _ws[0], _wm['ursprung'][1] * C + _ws[1]]   # #191: kein Steg – Ankunft am Startplatz neuer Figuren in der Waldmark (bei Jori und Hagan Voss)
 # Kollision: Wrack nach Figuren-Rolle ≈ 4,5 × 12 m (Bug −y, um 270° gedreht: liegt Ost–West)
 sperren = [{'art': 'rechteck', 'x0': 58, 'y0': round(WY - 2.25, 2), 'x1': 70, 'y1': round(WY + 2.25, 2), 'quelle': 'ankerholm_wrack'}]
 
@@ -136,12 +139,13 @@ if '--live' not in sys.argv: region['entwurf'] = True   # bis Ausgabe 2 (#190): 
 json.dump(region, open(os.path.join(d, 'region.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
 open(os.path.join(d, 'gelaende.txt'), 'w', encoding='utf8').write('\n'.join(''.join(z) for z in Z) + '\n')
 with open(os.path.join(d, 'objekte.json'), 'w', encoding='utf8') as f: f.write('[\n' + ',\n'.join(' ' + json.dumps(o, ensure_ascii=False, separators=(',', ':')) for o in objekte) + '\n]\n')
-json.dump({'start': [START], 'figuren': [], 'spawnzonen': [], 'interaktionen': ia, 'ausgaenge': [], 'kollision': {'sperren': sperren, 'freigeben': freigeben}},
+json.dump({'start': [FEUER_PLATZ], 'figuren': [], 'spawnzonen': [], 'interaktionen': ia, 'ausgaenge': [], 'kollision': {'sperren': sperren, 'freigeben': freigeben}},
           open(os.path.join(d, 'spiel.json'), 'w', encoding='utf8'), indent=1, ensure_ascii=False)
 ux, uy = URSPRUNG[0] * C, URSPRUNG[1] * C; welt = lambda p: [round(p[0] + ux, 1), round(p[1] + uy, 1)]
 json.dump({'hinweis': 'Einsteiger-Insel Ankerholm (#190, ankerholm.py). Stellen in Feldern der Region (lokal) und in Weltfeldern (welt). Für Quests (Stellen statt der Platzhalter ANKERHOLM), Systeme (Start, Puppen, Überfahrt) und Integration (Bäume, Adern, Fischstellen, Stationen, Gegner).',
            'region': 'ankerholm', 'ursprung_welt': [ux, uy], 'entwurf': 'entwurf' in region,
-           'start': {'lokal': START, 'welt': welt(START)}, 'figuren': {k: {'lokal': v, 'welt': welt(v)} for k, v in FIGUREN.items()},
+           'start': {'lokal': START, 'welt': welt(START)}, 'feuer': {'lokal': FEUER_PLATZ, 'welt': welt(FEUER_PLATZ)}, 'ankunft_waldmark': ANKUNFT,
+           'insel': [ux, uy, ux + B - 1, uy + H - 1],   # Weltfelder x0, y0, x1, y1 (die ganze Region samt Steg) 'figuren': {k: {'lokal': v, 'welt': welt(v)} for k, v in FIGUREN.items()},
            'orte': {k: {'lokal': list(v), 'welt': welt(v)} for k, v in {'lager': LAGER, 'wrack': (64, WY), 'kiefernhain': HAIN, 'schmiede': SCHMIEDE, 'leuchtfeuer': FEUER, 'uebungsplatz': (FEUER[0], 36.5), 'bucht': BUCHT, 'steg': (sx, steg_ende)}.items()},
            'kiefern': [{**k, 'welt': welt((k['x'], k['y']))} for k in KIEFERN], 'kupferadern': [{**a, 'welt': welt((a['x'], a['y']))} for a in ADERN],
            'stationen': {'feuer': {'lokal': list(LAGER), 'welt': welt(LAGER), 'objekt': 'ankerholm_feuer'}, 'kochplatz': {'lokal': [88, 100], 'welt': welt((88, 100)), 'objekt': 'ankerholm_kochplatz'},
