@@ -9,7 +9,7 @@
  */
 import { levelAus } from "../../shared/kampfwerte";
 import { GEGENSTAENDE } from "../../shared/gegenstaende";
-import { hiebChance, koederFuer, SammelArt, SammelWerkzeug, SPLITTER_CHANCE, SPLITTER_MIN, SPLITTER_MAX } from "../../shared/sammeln";
+import { hiebChance, koederFuer, wanderFaktor, MITTEN_CHANCE, SammelArt, SammelWerkzeug, SPLITTER_CHANCE, SPLITTER_MIN, SPLITTER_MAX } from "../../shared/sammeln";
 import { aufnehmen, abgeben, anzahlVon, berufXp, berufXpDazu, besitzt, freieFaecher, platzFuer, petsVon, petDazu } from "./inventar";
 import { petFuerBeruf, petChance, petAnsage } from "../../shared/pets";
 
@@ -30,7 +30,7 @@ export interface SammelBeruf {
   /** Seltener Fund je Stück (Süden #126, der alte Hecht): Gegenstand, Questziel („sammeln“) und Text – oder null */ selten?: (nutzer: string, zielId: string) => { g: string; ziel: string; text: string } | null;
   /** Darf dieser Spieler hier sammeln? (Fischen: Wehrkolk erst mit Quest-Schalter) Zurück: Fehlertext oder null */ erlaubt?: (nutzer: string, ziel: SammelZiel) => string | null;
 }
-interface Sitzung { s: SammelSpieler; ziel: SammelZiel; naechst: number; momentBis: number; stufe: number }
+interface Sitzung { s: SammelSpieler; ziel: SammelZiel; naechst: number; momentBis: number; stufe: number; /** #180-Nachtrag: Stücke in dieser Sitzung (mitten im Wurf weiter erst nach dem ersten) */ gefangen?: number }
 type Senden = (s: SammelSpieler, m: object) => void;
 
 /** Quest-Ziele (SammelArt.quest): quests.ts setzt, ob man darf und was ein Stück bewirkt */
@@ -43,6 +43,8 @@ export function sammelBeruf(B: SammelBeruf) {
   const leer = new Map<string, number>(), sitzungen = new Map<SammelSpieler, Sitzung>();
   /* Wandernde Stellen: ruhend = gerade nicht da (für alle); naechsterWechsel je Gruppe */
   const ruhend = new Set<string>(), wechselJe = new Map<string, number>(); let verteilt = false;
+  /** #180-Nachtrag: Faktor auf fall je Stelle (neu gewürfelt, wenn sie aktiv wird) – unregelmäßiges Weiterziehen */
+  const faktorJe = new Map<string, number>(), faktor = (id: string): number => { let f = faktorJe.get(id); if (f === undefined) { f = wanderFaktor(wuerfel()); faktorJe.set(id, f); } return f; };
   /* Takt für Tests einstellbar (<ENV>_TAKT_MS, #27) – im Spiel gilt der Wert des Berufs */
   const TAKT_MS = process.env[B.env + "_TAKT_MS"] !== undefined ? Number(process.env[B.env + "_TAKT_MS"]) : B.taktMs;
   const WANDER_MS = process.env[B.env + "_WANDER_MS"] !== undefined ? Number(process.env[B.env + "_WANDER_MS"]) : B.wandern ? B.wandern.ms : 0;
@@ -52,7 +54,7 @@ export function sammelBeruf(B: SammelBeruf) {
   /** Stelle id zieht weiter: sie ruht, eine ruhende derselben Gruppe kommt dafür */
   function weiterziehen(id: string, jetzt: number): void { if (!B.wandern) return; const W = B.wandern, g = W.gruppe(id);
     const frei = W.ziele().filter((z) => W.gruppe(z.id) === g && ruhend.has(z.id) && z.id !== id); ruhend.add(id);
-    if (frei.length) ruhend.delete(frei[Math.floor(wuerfel() * frei.length)].id); else ruhend.delete(id);
+    if (frei.length) { const neu = frei[Math.floor(wuerfel() * frei.length)].id; ruhend.delete(neu); faktorJe.delete(neu); } else { ruhend.delete(id); faktorJe.delete(id); } /* die neue Stelle würfelt ihren Faktor */
     wechselJe.set(g, jetzt + WANDER_MS * (0.5 + wuerfel()));
     for (const [o, w] of [...sitzungen]) if (ruhend.has(w.ziel.id)) stop(o, B.grundLeer); }
   const MOMENT = process.env[B.env + "_KERN"] !== undefined ? Number(process.env[B.env + "_KERN"]) : B.momentChance;
@@ -90,6 +92,7 @@ export function sammelBeruf(B: SammelBeruf) {
     for (let i = 0; i < (moment ? 2 : 1); i++) { const K = koederFuer(A, (g) => anzahlVon(s.nutzer, g)); if (K === "fehlt") break; if (!aufnehmen(sb, s.nutzer, A.ertrag, 1)) break; stuecke++; if (K) abgeben(sb, s.nutzer, K.g);
       if (!B.ohneSplitter && wuerfel() < SPLITTER_CHANCE) { const n = SPLITTER_MIN + Math.floor(wuerfel() * (SPLITTER_MAX - SPLITTER_MIN + 1)); if (platzFuer(s.nutzer, "splitter")) splitter += aufnehmen(sb, s.nutzer, "splitter", n); } }
     if (!stuecke) { stop(s, koederFuer(A, (g) => anzahlVon(s.nutzer, g)) === "fehlt" ? "koeder" : "voll"); return false; }
+    z.gefangen = (z.gefangen || 0) + stuecke;
     const vorher = level(s.nutzer), xp = A.xp * stuecke * (moment ? 1.5 : 1); berufXpDazu(sb, s.nutzer, B.beruf, xp); const nachher = level(s.nutzer);
     senden(s, { t: B.t, tat: B.tatErtrag, id: ziel.id, g: A.ertrag, name: G ? G.name : A.ertrag, n: stuecke, xp, splitter, [B.tatMoment]: moment, level: nachher, aufstieg: nachher > vorher ? nachher : 0 });
     { const P = petFuerBeruf(B.beruf); /* #170: Skilling-Pet – je abgebautem Stück ein Wurf, Chance nach der Stufe der Ressource; je Beruf nur eins */
@@ -98,8 +101,8 @@ export function sammelBeruf(B: SammelBeruf) {
     if (!A.quest) for (let i = 0; i < stuecke; i++) SAMMEL_QUEST.ertrag(s.nutzer, ziel.art, ""); /* Quests mit „anzahl“ (2 Flachs, 4 Kupfer …): jedes Stück zählt */
     if (B.selten) for (let i = 0; i < stuecke; i++) { const R = B.selten(s.nutzer, ziel.id); if (R && aufnehmen(sb, s.nutzer, R.g, 1)) { if (R.ziel) SAMMEL_QUEST.ertrag(s.nutzer, R.ziel, ""); senden(s, { t: "chat", kanal: "system", text: R.text, zeit: Date.now() }); break; } } /* #126: seltener Fang */
     if (A.quest) { SAMMEL_QUEST.ertrag(s.nutzer, ziel.art, A.quest); stop(s, "fertig"); return false; } /* Questziel: ein Stück, fertig – das Ziel bleibt für andere stehen */
-    if (B.wandern && wuerfel() < A.fall * FAKTOR) { weiterziehen(ziel.id, jetzt); allenMelden(); return false; }
-    if (wuerfel() < A.fall * FAKTOR) { leer.set(ziel.id, jetzt + A.nachwachsen * 1000); for (const [o, w] of [...sitzungen]) if (w.ziel.id === ziel.id) stop(o, B.grundLeer); allenMelden(); return false; }
+    if (B.wandern && wuerfel() < A.fall * faktor(ziel.id) * FAKTOR) { weiterziehen(ziel.id, jetzt); allenMelden(); return false; } /* #180-Nachtrag: je Stelle 6–20 % (bei fall 0,12) */
+    if (!B.wandern && wuerfel() < A.fall * FAKTOR) { leer.set(ziel.id, jetzt + A.nachwachsen * 1000); /* #180-Nachtrag: wandernde Stellen werden nicht leer, sie ziehen weiter (oben) – vorher kam hier ein zweiter Wurf dazu (≈ 23 % statt 12 %) */ for (const [o, w] of [...sitzungen]) if (w.ziel.id === ziel.id) stop(o, B.grundLeer); allenMelden(); return false; }
     if (freieFaecher(s.nutzer) <= 0) { stop(s, "voll"); return false; }
     if (koederFuer(A, (g) => anzahlVon(s.nutzer, g)) === "fehlt") { stop(s, "koeder"); return false; }
     return true;
@@ -120,7 +123,8 @@ export function sammelBeruf(B: SammelBeruf) {
       if (jetzt < z.naechst) continue; z.naechst = jetzt + TAKT_MS;
       const A = B.arten[z.ziel.art]; senden(s, { t: B.t, tat: "hieb", id: z.ziel.id });
       { const K = koederFuer(A, (g) => anzahlVon(s.nutzer, g)), bonus = K && K !== "fehlt" ? K.bonus : 0; /* #180: besserer Köder – etwas mehr Fang */
-        if (wuerfel() < Math.min(0.95, hiebChance(level(s.nutzer), A, z.stufe) * (1 + bonus))) { if (!ernten(z, false, jetzt)) continue; } }
+        if (wuerfel() < Math.min(0.95, hiebChance(level(s.nutzer), A, z.stufe) * (1 + bonus))) { if (!ernten(z, false, jetzt)) continue; }
+        else if (B.wandern && z.gefangen && wuerfel() < MITTEN_CHANCE * FAKTOR) { /* erst nach dem ersten Fang an dieser Stelle */ weiterziehen(z.ziel.id, jetzt); allenMelden(); continue; } } /* #180-Nachtrag: mitten im Wurf weiter */
       if (!z.momentBis && wuerfel() < MOMENT) { z.momentBis = jetzt + B.momentMs; senden(s, { t: B.t, tat: B.tatMoment, id: z.ziel.id, ms: B.momentMs }); }
     }
   }
@@ -131,5 +135,6 @@ export function sammelBeruf(B: SammelBeruf) {
     aktiv: (s: SammelSpieler): string | null => (sitzungen.get(s) ? sitzungen.get(s)!.ziel.id : null),
     zuruecksetzen: (): void => { leer.clear(); sitzungen.clear(); ruhend.clear(); wechselJe.clear(); verteilt = false; },
     /** nur Tests und Anzeige: die gerade ruhenden (nicht vorhandenen) Stellen */ ruhende: (): string[] => { verteilen(Date.now()); return [...ruhend]; },
+    /** nur Tests: Faktor der Weiterzieh-Chance dieser Stelle (#180-Nachtrag) */ faktor,
   };
 }

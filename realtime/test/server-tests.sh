@@ -104,6 +104,7 @@ TESTS=(
   ankerholm-quest-welt
   tod
   a5-bausteine
+  fang-wandern
   tod-welt
   tod-orte
   gegnerbeute-berufe
