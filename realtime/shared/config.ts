@@ -336,6 +336,7 @@ Object.assign(MONSTER, {
       { wurf: [{ g: "barren_sterneisen", chance: 18, anzahl: [3, 6] }, { g: "erz_splittereisen", chance: 12, anzahl: [5, 10] }, { g: "stamm_moorweide", chance: 15, anzahl: [10, 20] }, { g: "stamm_kernbaum", chance: 10, anzahl: [5, 10] },
         { g: "seelenlicht", chance: 15, anzahl: [10, 20] }, { g: "heiltrank", chance: 10, anzahl: [2, 4] }, { g: "federsiegel", chance: 10, anzahl: [1, 2] }] }, /* Kräuter 35–45 (10 %) und starke Tränke kommen mit Kräuterkunde (#29); bis dahin Heiltränke */
       { wurf: [{ g: "@selten", chance: 100 / 16 }, { g: "@episch", chance: 100 / 64 }, { g: "@legendaer", chance: 100 / 512 }] },
+      { stark: true, wurf: [{ g: "rabenfokus", chance: 1 }] }, /* #178: seltener Drop, etwa 1 : 100 je Sieg in der starken Fassung */
       { wurf: [{ g: "splitterkern", chance: 100 / 64 }, { g: "rabenschwinge", chance: 100 / 256 }, { g: "rabenkueken", chance: 100 / 2000 }] }] },
 } as Record<string, MonsterDef>);
 
