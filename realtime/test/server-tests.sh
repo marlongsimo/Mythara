@@ -105,6 +105,7 @@ TESTS=(
   tod
   a5-bausteine
   fang-wandern
+  wachtsiegel-welt
   tod-welt
   tod-orte
   gegnerbeute-berufe

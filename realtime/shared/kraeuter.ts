@@ -7,14 +7,14 @@
  *   · Tränke belegen den Trank-Platz (shared/wirkungen.ts): eine Trank- und eine Essens-Wirkung zugleich; nach dem Trinken kommt das Fläschchen zurück.
  */
 import ORTE from "../welt/kraeuter_standorte.json";
-import type { SammelArt, SammelWerkzeug } from "./sammeln";
+import type { SammelArt } from "./sammeln";
 
 export const BERUF_KRAEUTER = "kraeuterkunde";
 export type KrautArt = "wegerich" | "ringelblume" | "moorgloeckchen" | "eisenhut" | "nebelkraut" | "lindenbluete" | "mondsalbei" | "glutwurz" | "splitterlilie";
 export interface KrautDef extends SammelArt { art: KrautArt; modell: string; leer: string; hoehe: number }
 const M = "img/objekte3d/skilling/kraeuter/";
 const K = (art: KrautArt, name: string, level: number, xp: number, lo: number, hi: number, fall: number, nachwachsen: number, hoehe = 0.6): KrautDef =>
-  ({ art, name, level, xp, lo, hi, fall, nachwachsen, ertrag: art, werkzeug: "sichel", modell: M + art + ".glb", leer: M + art + "-geerntet.glb", hoehe });
+  ({ art, name, level, xp, lo, hi, fall, nachwachsen, ertrag: art, modell: M + art + ".glb", leer: M + art + "-geerntet.glb", hoehe });
 export const KRAEUTER: Record<KrautArt, KrautDef> = {
   wegerich: K("wegerich", "Wegerich", 1, 10, 120, 250, 0.25, 20),
   ringelblume: K("ringelblume", "Ringelblume", 10, 18, 90, 240, 0.25, 30),
@@ -40,7 +40,7 @@ export const krautSchalter = (id: string): { schalter: string; text: string } | 
 /** Die Kessel zum Brauen (Kräuterhaus Waldmark, Heddas Hütte) – als Werkstätten in shared/handwerk.ts */
 export const KESSEL: { id: string; x: number; y: number; region: string }[] = (ORTE as unknown as { kessel: { id: string; x: number; y: number; region: string }[] }).kessel;
 /** Die Sichel: ein Werkzeug ohne Stufen (Laden: Handwerker; Handwerk 1 an der Werkbank) */
-export const SICHELN: SammelWerkzeug[] = [{ g: "sichel", stufe: 0, level: 1 }];
+/* A5 (KANON „Kräuter mit der Hand“): Kräuter pflückt man ohne Werkzeug – die Sichel gibt es nicht mehr (vorhandene bleiben als Gegenstand, beim Trödler verkäuflich) */
 export const KRAUT_TAKT_MS = 1500, KRAUT_WEIT = 1.8, TAU_CHANCE = 0.12, TAU_MS = 1500;
 /** Fehlschlag beim Brauen: 25 % auf Rezeptstufe, 0 % ab Rezeptstufe + 20 */
 export const SUD_FEHLSCHLAG = { grund: 0.25, bis: 20 };
