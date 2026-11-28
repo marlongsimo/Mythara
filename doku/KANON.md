@@ -163,7 +163,7 @@ Zuletzt aktualisiert: 26.11.2026.
 
 - **Phasenplan nach Bereichen** (28.11.): Jede Ausgabe hat ein Thema, dazwischen gehen nur Bugfixes live.
   - **Ausgabe 2 – Reisen & Bosse:** Schiffslinien, Midgame-Bosse (#178), Ockerlande-Siedlungen und Kleinorte Schritt 2. Die 4 kleinen Dorfaufgaben kommen **nicht** in Ausgabe 2. **Umfang (28.11.):** Zur Ausgabe gehören alle 7 fertigen Midgame-Bosse (Empfehlung der Leitstelle, der Nutzer hat nicht widersprochen). **Rotbucht wird der 5. Halt der Schiffslinien.** Die Boss-Drops **Umhänge und Amulette werden bis zur Ausgabe mit den Plätzen Hals/Ring/Umhang zurückgehalten**, die übrigen seltenen Drops wie der Rabenfokus sind aktiv. Dazu kommen die 3D-Modelle für Riesenkröte, Irrlicht und Moorleiche und der Mira-Fix.
-  - **Ausgabe 3 – Neue Spieler:** Einsteiger-Insel Ankerholm (#190), Heldeneditor nur für das Aussehen, Newsfeed-Artikel, Einsteiger-Hilfen.
+  - **Ausgabe 3 – Neue Spieler:** Einsteiger-Insel Ankerholm (#190), Heldeneditor nur für das Aussehen, Einsteiger-Hilfen, **„Wege sind sicher“** und **was beim Tod passiert** (Konzept folgt). Die Newsfeed-Artikel sind schon mit 1b live.
   - **Ausgabe 4 – Welt & Karte:** Kleinorte Schritt 3 und 4, Entscheidung zu den Fahlen Weiten, Kochstellen auf der Karte, kleinere Kartensymbole beim Herauszoomen.
   - **Ausgabe 5 – Handwerk & Skills:** Skilling-Orte auf 50 %, Gegnerbeute in die Berufe (#180), Anglerplätze bzw. Bot-Schutz.
   - **Ausgabe 6 – Geschichte:** Block I mit der Ockermutter, Boss-Beute für Hals, Ring und Umhang. Passend dazu eventuell die Dorfaufgaben der Ockerlande.

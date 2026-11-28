@@ -80,7 +80,7 @@ Fahrplan: `doku/quests/5-fahrplan.pdf` · Weltkonzept: `doku/quests/6-weltkonzep
 | Hotfixes 28.11. | Rucksack #188 (img-Fächer: e48078655; WebKit-Größe 188-3 folgt), Nachrichten geleert (d9f500370), Newsfeed Ausgabe 1 (8bb35c438) | 🟡 188-3 noch offen |
 | **1b** ✅ live 28.11. (main b85b2cfd0) | volle Verdichtung (Leistung feb2bce3), Kleinorte Schritt 1 (167), Ockerton C, Pechtann + 2 Aufgaben, Waffen-Quests + I3, Joris Ankunftsrede, Oberfläche (Ladebild, Bank #117, Pets, Grafik-Schalter, Boss-Eingang, neue Weltkarte), Kennungen, Modelle wieder komprimiert | ✅ **live** |
 | **2 – Reisen & Bosse** | Schiffslinien, 2–3 Midgame-Bosse (#178), Ockerlande Schritt 2 (5 Siedlungen + 124 Kleinorte, fertig) | 🟡 vorbereitet |
-| **3 – Neue Spieler** | Ankerholm (#190), Heldeneditor nur Aussehen, Newsfeed-Artikel, Einsteiger-Hilfen | 🟡 in Arbeit (Welt/Figuren/Quests Entwurf fertig, Systeme folgt) |
+| **3 – Neue Spieler** | Ankerholm (#190), Heldeneditor nur Aussehen, Einsteiger-Hilfen, Wege sind sicher (keine Aggro auf Wegen), Tod-Regeln (Konzept) | 🟡 in Arbeit (Welt/Figuren/Quests Entwurf fertig, Systeme folgt) |
 | **4 – Welt & Karte** | Kleinorte 3 (Skizze fertig) + 4, Fahle Weiten, Kochstellen + Symbolgröße auf der Karte | ⏳ |
 | **5 – Handwerk & Skills** | Skilling-Orte 50 %, Gegnerbeute #180, Angeln/Bot-Schutz | ⏳ |
 | **6 – Geschichte** | Ockermutter (I4), Boss-Beute Hals/Ring/Umhang, ggf. Dorfaufgaben Ockerlande | ⏳ |
