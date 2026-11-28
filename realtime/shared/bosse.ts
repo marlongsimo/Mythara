@@ -168,7 +168,7 @@ const QUEST_MILDE: Record<string, { leben: number; schaden: number; abwehr?: num
 for (const D of INSTANZEN) if (QUEST_MILDE[D.id] && !D.questStaerke) D.questStaerke = QUEST_MILDE[D.id];
 
 /* ───────── A3 Tod (doku/konzepte/tod.md): sicher oder gefährlich je Boss, Todeshaufen vor dem Eingang – Inhalt der Integration ─────────
-   VORLÄUFIG nach dem Vorschlag an den Nutzer (28.11.): bis Stufe 46 sicher, ab 52 gefährlich, die Hüter des Endgames gefährlich.
+   Vom Nutzer bestätigt (28.11., KANON a149c0aea): sicher Rotmantel, Federmutter, Wrackkapitän, Tjark Sölde; gefährlich Grauer Hauptmann, Oberster Rabenpriester, Sandmutter, Grumhold, Sturmschwinge, Frostwitwe.
    Die Quest-Fassung jedes Bosses ist immer sicher (shared/tod.ts). vor: freies Feld am Eingang in der Welt (Interaktion „eingang“ mit Ziel in der Instanz). */
 const TOD_BOSS: Record<string, "sicher" | "gefaehrlich"> = {
   federmutter: "sicher", wrackkapitaen: "sicher", tjark: "sicher",
