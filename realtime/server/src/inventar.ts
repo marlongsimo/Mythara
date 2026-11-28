@@ -379,6 +379,10 @@ export function todAnwenden(sb: Sb, nutzer: string, art: TodArt): { g: string; n
   for (const p of faellt) if (p.angelegt) { delete I.angelegt[p.angelegt as Platz]; if (I.angelegtD) delete I.angelegtD[p.angelegt as Platz]; }
   const weg = new Set(faellt.filter((p) => p.i !== undefined).map((p) => p.i)); I.rucksack = I.rucksack.filter((_, i) => !weg.has(i));
   geaendert(sb, nutzer, e); return faellt.map((p) => ({ g: p.g, n: p.n, ...(p.d && Object.keys(p.d).length ? { d: { ...p.d } } : {}) })); }
+/** A3: zu welchem Todeshaufen gehört dieses Boden-Ding (oder undefined)? */
+export const bodenHaufen = (id: number): number | undefined => { const d = boden.get(id); return d ? d.haufen : undefined; };
+/** A3: liegt von diesem Todeshaufen noch etwas? */
+export function haufenLiegt(h: number, jetzt = Date.now()): boolean { for (const d of boden.values()) if (d.haufen === h && jetzt < d.bis) return true; return false; }
 export function bodenAufraeumen(jetzt = Date.now()): void { for (const [id, d] of boden) if (jetzt >= d.bis) boden.delete(id); }
 /** Für Prüfungen */
 export const bodenAlle = (): BodenDing[] => [...boden.values()];

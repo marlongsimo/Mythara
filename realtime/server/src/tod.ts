@@ -48,3 +48,5 @@ export function todBuchen(sb: Sb, nutzer: string, art: TodArt, x: number, y: num
 const meldungen = new Map<string, { text: string; zeit: number }>();
 export function meldungMerken(nutzer: string, text: string, jetzt = Date.now()): void { meldungen.set(nutzer, { text, zeit: jetzt }); }
 export function meldungNehmen(nutzer: string, jetzt = Date.now()): string | null { const m = meldungen.get(nutzer); meldungen.delete(nutzer); return m && jetzt - m.zeit < 5 * 60_000 ? m.text : null; }
+/** Ein Todeshaufen ist ganz aufgehoben: aus der Liste nehmen. Zurück: der Besitzer (für eine neue Liste an seine Karte) oder null */
+export function haufenLeer(id: number): string | null { for (const [nutzer, l] of haufen) { const r = l.filter((h) => h.id !== id); if (r.length !== l.length) { if (r.length) haufen.set(nutzer, r); else haufen.delete(nutzer); return nutzer; } } return null; }

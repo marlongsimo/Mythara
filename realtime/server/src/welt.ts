@@ -26,7 +26,8 @@ import { schiffAnfrage } from "./schiffe";
 import { KENNUNG_MAX, TYP_MAX } from "../../shared/questbau";
 import { merkerHat, merkerDazu, bezahlen } from "./inventar";
 import { ANKERHOLM } from "../../shared/ankerholm";
-import { haufenVon, meldungNehmen } from "./tod";
+import { haufenVon, meldungNehmen, haufenLeer } from "./tod";
+import { bodenHaufen, haufenLiegt } from "./inventar";
 import { questDef } from "../../shared/quests";
 import { bossWahlSetzen } from "./bosse";
 import { anzahlVon as invAnzahl, ladungen as invLadungen, ladungAbziehen, reisekarteFrei, reisekarteNutzen , petAktiv, petAktivSetzen } from "./inventar";
@@ -283,7 +284,9 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
     else if (e.t === "aufheben") { if (s.gast) { senden(s, { t: "chat", kanal: "system", text: "Zum Aufheben brauchst du ein Konto.", zeit: jetzt }); return; }
       { const x = e.x as number, y = e.y as number; if (zahl(x, 1e6) && zahl(y, 1e6) && s.wx !== undefined && s.wy !== undefined && Math.hypot(x - s.wx, y - s.wy) < 3) { s.wx = x; s.wy = y; } } /* die Stelle beim Aufheben (die letzte „pos“ kann einen Schritt alt sein) */
       const ids = Array.isArray(e.ids) ? e.ids.filter((i) => Number.isInteger(i)).slice(0, 50) : Number.isInteger(e.id) ? [e.id as number] : []; if (!ids.length) return; /* „Alles aufheben“: mehrere auf einmal */
+      const haufenIds = new Set(ids.map((id) => bodenHaufen(id as number)).filter((h): h is number => h !== undefined)); /* A3: Todeshaufen, die dabei leer werden */
       let fehler: string | null = null; for (const id of ids) { const f = bodenAufheben(H.sb, s.nutzer, s.ort, id, s.wx, s.wy); if (f) fehler = f; if (f && /voll/.test(f)) break; }
+      for (const h of haufenIds) if (!haufenLiegt(h)) { const wer = haufenLeer(h); if (wer) anNutzer(wer, { t: "todeshaufen", liste: haufenVon(wer), leer: h }); } /* ganz aufgehoben: weg von der Karte des Besitzers */
       if (fehler) senden(s, { t: "chat", kanal: "system", text: fehler, zeit: jetzt }); s.boden = ""; }
     else if (e.t === "rede" || e.t === "antwort") { /* Quests: Gespräche nur mit dem, der spricht */
       if (s.gast) { senden(s, { t: "chat", kanal: "system", text: "Aufträge gibt es mit Konto (Menü → Anmelden).", zeit: jetzt }); return; }
