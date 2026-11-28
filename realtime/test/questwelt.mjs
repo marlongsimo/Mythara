@@ -110,11 +110,19 @@ export async function starte({ sb: SB, srv: SRV, helden, env = {} }) {
     return siege; }
   /** Einzelkampf (#154): Wer gebunden ist, kann kein anderes Ziel nehmen („Kämpft schon mit jemand anderem“). Dann erst den nächsten anderen Gegner besiegen – wer bindet, steht nicht in den Daten. */
   async function binderBekaempfen(z, ohne, aus) { const ich = z.w.find((w) => w[1] === 1); if (!ich) return;
-    const andere = z.w.filter((w) => w[0] !== ohne && w[1] !== 1 && !w[10] && MONSTER[w[2]] && !((aus.get(w[0]) || 0) > Date.now())).sort((a, b) => Math.hypot(a[4] - ich[4], a[5] - ich[5]) - Math.hypot(b[4] - ich[4], b[5] - ich[5]));
-    for (const b of andere.slice(0, 3)) { const ab = z.ev.length; z.ws.send(JSON.stringify({ t: "ziel", id: b[0] }));
+    /* wer bindet, schlägt zu: zuerst die Gegner mit „hieb“ in den letzten Ereignissen (ohne Auslassliste, ohne Frist bis zum ersten Treffer – sie stehen nah),
+       danach die nächsten anderen (4 s ohne Kampf: nicht der Bindende). Früher fand sich unter Last oft niemand (alle ausgelassen), und kaempfen drehte sich 10× je Sekunde im Kreis (pechtann-welt) */
+    const nah = (a, b) => Math.hypot(a[4] - ich[4], a[5] - ich[5]) - Math.hypot(b[4] - ich[4], b[5] - ich[5]);
+    const schlaeger = new Map(); for (const e of z.ev.slice(-400)) if (e.a === "hieb" && e.id !== ich[0]) schlaeger.set(e.id, (schlaeger.get(e.id) || 0) + 1);
+    const feinde = z.w.filter((w) => w[0] !== ohne && w[1] !== 1 && !w[10] && MONSTER[w[2]]);
+    const zuerst = feinde.filter((w) => schlaeger.has(w[0])).sort((a, b) => schlaeger.get(b[0]) - schlaeger.get(a[0]) || nah(a, b));
+    const dann = feinde.filter((w) => !schlaeger.has(w[0]) && !((aus.get(w[0]) || 0) > Date.now())).sort(nah);
+    for (const [b, sicher] of [...zuerst.slice(0, 3).map((b) => [b, true]), ...dann.slice(0, 3).map((b) => [b, false])]) { const ab = z.ev.length; z.ws.send(JSON.stringify({ t: "ziel", id: b[0] }));
       for (let i = 0; i < 250; i++) { await schlaf(100); const neu = z.ev.slice(ab); if (neu.some((e) => e.a === "tot" && e.id === b[0])) return;
-        if (neu.some((e) => e.a === "text" && e.id === b[0] && /Kämpft schon/.test(e.t || ""))) break; } /* auch dieser bindet nicht: der nächste */
-      aus.set(b[0], Date.now() + 20000); } }
+        if (neu.some((e) => e.a === "text" && e.id === b[0] && /Kämpft schon/.test(e.t || ""))) break; /* auch dieser bindet nicht: der nächste */
+        if (!sicher && i === 40 && !neu.some((e) => e.id === b[0] && (e.a === "hieb" || e.a === "schaden" || e.a === "block"))) break; }
+      aus.set(b[0], Date.now() + 20000); }
+    await schlaf(1000); } /* niemand zu finden: kurz warten statt im Kreis zu drehen – die Bindung endet 6 s nach dem letzten Treffer (Sim.EINZEL_BINDUNG) */
   /** Gegner an dieser Stelle bekämpfen, bis die Bedingung stimmt; schließt die Verbindung danach */
   async function kampfBis(s, wx, wy, arten, bis, ms = 240000) { await stelle(s, wx, wy); const z = await kampf(s.name, wx, wy); if (!z) return { z: null, siege: 0 };
     const siege = await kaempfen(z, arten, bis, ms); await schlaf(800);
