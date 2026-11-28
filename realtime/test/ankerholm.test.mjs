@@ -70,5 +70,10 @@ QM.motorReden(sb, "anna", "telse", X0, Y0); { const r = await QM.motorAntworten(
 { const r = await QM.motorAbholen(sb, "anna", Q.id, { x: X0, y: Y0 }, "jagdbogen"); check(r.wahlFehlt, "die Kennung eines Satzes ist seine id, nicht der Gegenstand"); }
 { ROWS.anna = [{ waffe: "schwert", quests: {} }]; const r = await QM.motorAbholen(sb, "anna", Q.id, { x: X0, y: Y0 }, "nah"); const i = I.inventarVon("anna"), hat = (g) => i.rucksack.some((x) => (typeof x === "string" ? x : x.g) === g);
   check(!r.fehler && r.gewaehlt === "nah" && hat("ritterschwert") && hat("rundschild") && hat("lederpanzer") && !hat("jagdbogen") && !hat("hirtenstab"), `Satz „Weg des Schwertes“ gewählt: Schwert, Schild und Lederpanzer im Rucksack (${r.fehler || (r.gegenstaende || []).join(", ")})`); }
+console.log("\nEinsteiger-Quest zählt nicht als Quest (Nutzer, KANON)");
+{ const E = { ...Q, id: "test_einsteiger", einsteiger: true, punkte: 3 }, N = { ...Q, id: "test_normal", punkte: 3 }; QUESTS.push(E, N);
+  check(!QB.lohnListe(E).some((z) => z.art === "punkte") && QB.lohnListe(N).some((z) => z.art === "punkte"), "Abschlussfenster: keine Questpunkt-Zeile");
+  check(QB.abschlussTitel(E) === "Bereit zum Ablegen" && QB.abschlussTitel(N) === "Quest abgeschlossen!" && QB.abschlussTitel({ ...E, abschlussTitel: "X" }) === "X", "eigene Überschrift „Bereit zum Ablegen“");
+  QM.staendeLaden("bert", { test_einsteiger: { s: "fertig" }, test_normal: { s: "fertig" } }, sb); check(QM.questpunkte("bert") === 3, `Questpunkte zählen nur die normale Quest (${QM.questpunkte("bert")})`); }
 console.log(f ? `\nAnkerholm: ${f} FEHLER` : "\nAnkerholm: alles in Ordnung");
 process.exit(f ? 1 : 0);

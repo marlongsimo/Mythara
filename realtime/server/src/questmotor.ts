@@ -56,7 +56,7 @@ export const schalterAn = (nutzer: string, id: string): boolean => schalterAnB((
 /* ───────── Abschluss (genau einmal) ───────── */
 /** Questpunkte des Spielers: immer aus den Queststand-Daten abgeleitet (Σ punkte aller abgeschlossenen Quests) – auch für Abschlüsse vor Migration 048.
  *  rpg_held.questpunkte ist nur eine Kopie, die der Server nachführt (punkteAbgleichen). */
-export const questpunkte = (nutzer: string): number => QUESTS.reduce((n, q) => n + (qStand(nutzer, q.id) === "fertig" ? Math.min(10, q.punkte || 0) : 0), 0);
+export const questpunkte = (nutzer: string): number => QUESTS.reduce((n, q) => n + (qStand(nutzer, q.id) === "fertig" ? QB.questPunkteVon(q) : 0), 0); /* #190: Einsteiger zählen nicht */
 /** Die gespeicherte Kopie (rpg_held.questpunkte) an den abgeleiteten Wert angleichen – über rpg_held_questpunkte_setzen (Migration 049); fehlt sie, bleibt es beim Anzeigen */
 let ohne049 = false;
 export async function punkteAbgleichen(sb: Sb, nutzer: string, gespeichert: unknown): Promise<void> { const soll = questpunkte(nutzer);
@@ -67,7 +67,7 @@ let ohneV2 = false;
 /** Abschluss buchen: rpg_held_quest_abschluss_v2 (Migration 048: Kampf-XP, Berufe-XP, Questpunkte); fehlt sie noch, die alte Funktion (045: nur Kampf-XP).
  *  true = erster Abschluss (jetzt gibt es den Lohn), false = schon abgeschlossen, null = Fehler */
 async function buchen(sb: Sb, nutzer: string, q: QB.QuestDef): Promise<boolean | null> { const B = q.belohnung || {}, X = B.xp || {};
-  if (!ohneV2) try { return (await sb("/rest/v1/rpc/rpg_held_quest_abschluss_v2", { method: "POST", body: JSON.stringify({ p_user: nutzer, p_quest: q.id, p_xp: X, p_berufe: B.berufe || {}, p_punkte: q.punkte || 0 }) })) as boolean; }
+  if (!ohneV2) try { return (await sb("/rest/v1/rpc/rpg_held_quest_abschluss_v2", { method: "POST", body: JSON.stringify({ p_user: nutzer, p_quest: q.id, p_xp: X, p_berufe: B.berufe || {}, p_punkte: QB.questPunkteVon(q) }) })) as boolean; }
     catch (e) { const t = (e as Error).message; if (!/PGRST202|404|abschluss_v2/.test(t)) { console.error(`Questabschluss ${q.id}:`, t); return null; }
       ohneV2 = true; console.error("Migration 048 fehlt noch: Questabschluss über rpg_held_quest_abschluss (ohne Questpunkte; Berufe-XP nur über das Inventar)."); }
   return (await sb("/rest/v1/rpc/rpg_held_quest_abschluss", { method: "POST", body: JSON.stringify({ p_user: nutzer, p_quest: q.id, p_geschick: X.geschick || 0, p_staerke: X.staerke || 0, p_fernkampf: X.fernkampf || 0, p_magie: X.magie || 0, p_lp: X.lp || 0, p_defense: X.defense || 0 }) })
@@ -156,7 +156,7 @@ export async function motorAbholen(sb: Sb, nutzer: string, id: string, wo?: { x?
     for (const [b, n] of Object.entries(B.berufe || {})) if (n > 0) berufXpDazu(sb, nutzer, b, Math.min(QB.LOHN_JE_SKILL, n)); /* dieselbe Grenze wie in der Datenbank (Migration 051) */
     if (B.berufe) aus.berufe = { ...B.berufe };
     for (const [g, n] of Object.entries(B.ladungen || {})) if (n > 0) ladungenDazu(sb, nutzer, g, n);   /* B1: 10 Ladungen im Wegstein */
-    if (q.punkte) { aus.punkte = Math.min(10, q.punkte); if (ohneV2) void punkteAbgleichen(sb, nutzer, -1); /* ohne 048 hat die Buchung keine Punkte geschrieben */ }
+    if (QB.questPunkteVon(q)) { aus.punkte = QB.questPunkteVon(q); /* #190: Einsteiger ohne Questpunkte */ if (ohneV2) void punkteAbgleichen(sb, nutzer, -1); /* ohne 048 hat die Buchung keine Punkte geschrieben */ }
     aus.gesamtPunkte = questpunkte(nutzer); if (boden) aus.amBoden = boden; return aus; }
   finally { holt.delete(key); } }
 /** Quests, deren Lohn aufs Abholen wartet (nach dem Einloggen zeigt der Browser das Fenster wieder) */

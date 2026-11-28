@@ -160,7 +160,8 @@ export const questStandB = (id: string): string => questB[id] || "";
 function questFortschritt(alt: Record<string, string>): void {
   /* Quests des Baukastens: erledigte Schritte und neue Quest im Chat (Questobjekte melden sich selbst mit ihrem Text) */
   for (const q of QUESTS_B) { const a = alt[q.id] || "", n = questStandB(q.id);
-    for (const x of neuErledigt(q, a, n)) if (x.ereignis.art !== "objekt") chatSystem(`Quest „${q.titel}“: ${x.text} – erledigt.`);
+    for (const x of neuErledigt(q, a, n)) if (x.ereignis.art !== "objekt") chatSystem(q.einsteiger ? `${x.text} – erledigt.` : `Quest „${q.titel}“: ${x.text} – erledigt.`);
+    if (q.einsteiger) continue; /* #190: zählt nicht als Quest – keine Meldung „Neue Quest“, kein Banner */
     if (laeuftB(q, n) && lageB(q, a).phase === "neu") chatSystem(`Neue Quest: „${q.titel}“ (Quest-Tab).`);
     if ((n === "fertig" || n === "abholbereit") && a !== "fertig" && a !== "abholbereit") stufenBanner(`Quest abgeschlossen: ${q.titel}`, "📜"); } }
 /** Quest verfolgen (im Quest-Tab abgehakt): Pfeil am Helden zum nächsten Ziel */
