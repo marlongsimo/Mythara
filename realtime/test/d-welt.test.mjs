@@ -5,7 +5,7 @@
  */
 import { starte, starkerHeld, roh, LEGENDAER, QUESTS, QB } from "./questwelt.mjs";
 const D1 = QUESTS.find((q) => q.id === "graufurt_die_faehrkette"), D2 = QUESTS.find((q) => q.id === "ostufer_das_gruene_licht"), D3 = QUESTS.find((q) => q.id === "graufurt_wels_im_trueben");
-const kai = starkerHeld({ fertig: ["nordwald_das_wappen_mit_dem_turm"], berufe: { bergbau: 50, schmieden: 50, fischen: 50, kochen: 75 }, /* Kochen 75: Welspastete (ab 45) brennt nicht mehr an (brennChance 0) – bei 50 waren es 29 % je Stück, unter Last reichte das Nachangeln nicht immer */
+const kai = starkerHeld({ fertig: ["nordwald_das_wappen_mit_dem_turm"], berufe: { bergbau: 50, schmieden: 50, fischen: 99, kochen: 75 }, /* Fischen 99: der Wels (ab 45) beißt in ~74 % der Würfe statt ~19 % – unter Last (A3 mit Ankerholm und Tod) reichten 180 s für drei Welse nicht immer */ /* Kochen 75: Welspastete (ab 45) brennt nicht mehr an (brennChance 0) – bei 50 waren es 29 % je Stück, unter Last reichte das Nachangeln nicht immer */
   rucksack: ["hammer", "spitzhacke_legendaer", "angelrute", "wappenabrieb", { g: "wurm", n: 40 }, ...Array(3).fill("stamm_tanne"), ...Array(8).fill("barren_splittereisen"), { g: "mehl", n: 8 }] }); /* angebrannte Pasteten kosten auch Mehl (Rezept ab Kochen 45) */
 kai.inventar.angelegt = { ...LEGENDAER }; /* Ausrüstung in passender Stufe: mit dem Trainingsschwert heilt das Grünlicht den Turmwächter schneller, als man trifft */
 const W = await starte({ sb: 8811, srv: 8812, helden: { kai, lea: { ...roh(), inventar: { angelegt: { waffe: "trainingsschwert" }, rucksack: [{ g: "splitter", n: 20 }], v: 2 } } } });
