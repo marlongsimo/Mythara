@@ -185,6 +185,18 @@ export const MONSTER: Record<string, MonsterDef> = {
       { wurf: [{ g: "splitter", chance: 95, anzahl: [1, 5] }, { g: "splitter", chance: 5, anzahl: [15, 20] }] },
       { wurf: [{ g: "ritterschwert", chance: 1 }, { g: "rundschild", chance: 1 }, { g: "jagdbogen", chance: 1 }, { g: "hirtenstab", chance: 1 }, { g: "lederpanzer", chance: 1 }, { g: "magiepanzer", chance: 1 }, { g: "kleiner_heiltrank", chance: 8 }] }, /* 2. Wurf: je 1 % Trainingsausrüstung, 8 % Kleiner Heiltrank */
       { nur: "einsteigerquest", wurf: [{ g: "hinweispergament", chance: 35 }] }] },
+  /* #190 Ankerholm (Einsteiger-Insel, Quest „Gestrandet auf Ankerholm“): Gegner für Helden mit 10 LP und Max Hit 1 – Stufe 2 und 3, wenige Treffer.
+     Modelle von Figuren (fcd9aac98): bandit3d_pluenderer (Axt), bandit3d_schwarzer_ole (Zweihänder, Rundumschlag angesagt, bosse.ts). Wer fällt, erwacht am Feuer (Systeme). */
+  pluenderer: { name: "Plünderer", stufe: 2, bild: "img/echtzeit/bandit.webp", hoehe: 86, lp: 8, tempo: 2.7, angriffswert: { nah: 5, fern: 0, magie: 0 }, abwehr: { nah: 4, fern: 3, magie: 2 }, r: 0.3,
+    angriff: { name: "Axt", art: "nah", schaden: [1, 1], takt: 2.4, reich: 1.5, aushol: 0 },
+    v2: { geschick: 2, staerke: 1, defense: 1, magie: 1, ticks: 5, abwehr: { nah: 0, fern: 0, magie: 0 } }, wiederkehr: 30,
+    info: "Seeräuber mit Äxten, die am Strand von Ankerholm nach Treibgut suchen – und nach Gestrandeten.",
+    drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [1, 3] }] }] },
+  schwarzer_ole: { name: "Der Schwarze Ole", stufe: 3, bild: "img/echtzeit/bandit.webp", hoehe: 98, lp: 20, tempo: 2.6, angriffswert: { nah: 6, fern: 0, magie: 0 }, abwehr: { nah: 5, fern: 4, magie: 3 }, r: 0.35, boss: true, wiederkehr: 60,
+    angriff: { name: "Zweihänder", art: "nah", schaden: [1, 1], takt: 2.6, reich: 1.8, aushol: 0 },
+    v2: { geschick: 3, staerke: 2, defense: 2, magie: 1, ticks: 5, abwehr: { nah: 0, fern: 0, magie: 0 } },
+    info: "Der Anführer der Plünderer. Er schwingt seinen Zweihänder im Kreis – wer seinen Ruf hört, tritt einen Schritt zurück.",
+    drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [5, 10] }] }] },
   /* Mooshocker (Quest „Der stille Rain“, Osthof, 23.11.2026): passiver Trainingsgegner wie die Sand Crab in OSRS – viel Leben, Max Hit 1, langsam, greift nie von selbst an.
      Für Helden um Kampflevel 5–6 gedacht (gut eine Minute je Mooshocker), ab Level 1 machbar. Modell img/figuren-echt3d/mooshocker3d.glb. */
   mooshocker: { name: "Mooshocker", familie: "wald", stufe: 1, bild: "img/echtzeit/bandit.webp", hoehe: 62, lp: 40, tempo: 1.5, angriffswert: { nah: 1, fern: 0, magie: 0 }, abwehr: { nah: 1, fern: 1, magie: 1 }, r: 0.4, aggressiv: false,

@@ -169,15 +169,21 @@ for (const D of INSTANZEN) if (QUEST_MILDE[D.id] && !D.questStaerke) D.questStae
 
 /* ───────── A3 Tod (doku/konzepte/tod.md): sicher oder gefährlich je Boss, Todeshaufen vor dem Eingang – Inhalt der Integration ─────────
    Vom Nutzer bestätigt (28.11., KANON a149c0aea): sicher Rotmantel, Federmutter, Wrackkapitän, Tjark Sölde; gefährlich Grauer Hauptmann, Oberster Rabenpriester, Sandmutter, Grumhold, Sturmschwinge, Frostwitwe.
-   Die Quest-Fassung jedes Bosses ist immer sicher (shared/tod.ts). vor: freies Feld am Eingang in der Welt (Interaktion „eingang“ mit Ziel in der Instanz). */
+   Die Quest-Fassung jedes Bosses ist immer sicher (shared/tod.ts). vor: freies Feld am Eingang in der offenen Welt (Interaktionen „eingang“ bis nach oben verfolgt). */
 const TOD_BOSS: Record<string, "sicher" | "gefaehrlich"> = {
   federmutter: "sicher", wrackkapitaen: "sicher", tjark: "sicher",
   grauer_hauptmann: "gefaehrlich", oberster_rabenpriester: "gefaehrlich", sandmutter: "gefaehrlich",
   grumhold: "gefaehrlich", sturmschwinge: "gefaehrlich", frostwitwe: "gefaehrlich" };
 for (const [typ, t] of Object.entries(TOD_BOSS)) if (BOSSE[typ]) BOSSE[typ].tod = t;
 const TOD_INSTANZ: Record<string, { tod?: "sicher" | "gefaehrlich"; vor: [number, number] }> = {
-  rotmantel_kammer: { tod: "sicher", vor: [10328.5, 9632.5] } /* Rotmantel (Stufe 32) hat keinen Eintrag in BOSSE – Einstufung an der Kammer */,
-  federmutter_kammer: { vor: [6242.5, 6728.5] }, wrack_kajuete: { vor: [11474.5, 9613.5] }, tempel_kammer: { vor: [11312.5, 9603.5] },
-  hauptmann_gruft: { vor: [11168.5, 9604.5] }, thronsaal: { vor: [10675.5, 9662.5] }, trollhalle: { vor: [11599.5, 9625.5] } /* Gang südlich der Halle */,
+  /* vor: am Eingang in der OFFENEN Welt (Region ohne „ebene“) – liegt die Instanz in einem Untergrund, dort, wo man von oben hinabsteigt (Test tod-orte) */
+  rotmantel_kammer: { tod: "sicher", vor: [6302.5, 6582.5] } /* Westmark, Abstieg zum Unterschlupf; Rotmantel (Stufe 32) hat keinen Eintrag in BOSSE */,
+  federmutter_kammer: { vor: [6242.5, 6728.5] } /* Steinkreis von Aschenwerth */, wrack_kajuete: { vor: [6180.5, 7091.5] } /* Eingang der Klippenhöhlen an der Küste */,
+  tempel_kammer: { vor: [7112.5, 6694.5] } /* Tempeltor */, hauptmann_gruft: { vor: [6466.5, 5787.5] } /* Eingang zum Grab des Hauptmanns */,
+  thronsaal: { vor: [6188.5, 6726.5] } /* Gruft in Aschenwerth, Abstieg zum Rabengrund */, trollhalle: { vor: [7128.5, 5809.5] } /* Eingang des Bergwerks */,
   horst_grauhorn: { vor: [7028.5, 5548.5] }, eishoehle_hochpass: { vor: [6950.5, 5632.5] } };
 for (const D of INSTANZEN) { const T = TOD_INSTANZ[D.id]; if (!T) continue; D.vor = T.vor; if (T.tod) D.tod = T.tod; }
+
+/* #190 Ankerholm: der Schwarze Ole – Mini-Boss für Einsteiger. Rundumschlag alle 4 Angriffe, vorher angesagt (zurücktreten), höchstens 2 Schaden bei 10 LP. */
+BOSSE.schwarzer_ole = { typ: "schwarzer_ole", art: "schlaeger", tod: "sicher", phasen: [
+  { ab: 1, ansagen: [{ name: "Rundumschlag", alle: 4, felder: "rundum", schaden: [1, 2] }] } ] };

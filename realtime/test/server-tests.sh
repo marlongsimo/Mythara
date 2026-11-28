@@ -103,6 +103,7 @@ TESTS=(
   ankerholm-welt
   tod
   tod-welt
+  tod-orte
   midgame-bosse
   zunft-rohstoffe
   zunft
