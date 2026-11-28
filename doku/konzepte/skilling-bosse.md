@@ -1,6 +1,6 @@
 # Skilling-Bosse: Holzfällerei und Bergbau
 
-*Entwurf Konzept-Chat, 28.11.2026, noch nicht abgesegnet.* Eigener Riftmere-Entwurf.
+*Konzept-Chat, 28.11.2026. **Vom Nutzer bestätigt (28.11.):** Phasen, Orte und Pet-Chance 1 : 400 sind okay. Waffen und Ausrüstung folgen.* Eigener Riftmere-Entwurf.
 
 ## Idee des Nutzers (28.11.)
 
@@ -70,7 +70,6 @@ Schwäche: **Fernkampf** (Augen und Panzerfugen). Art: Schläger.
 | Integration | Werte, Beute, die Waffen und Ausrüstungsteile des Nutzers |
 | Quests | kurze Freischalt-Quest je Boss (optional) |
 
-## Offen (an den Nutzer)
-1. Passen die **Phasen** (je 2 Berufsphasen im Kampf)?
-2. **Orte:** Kernbaum-Tal oder Erlengrund? Stollen in Steinhag?
-3. **Pet-Chance** 1 : 400 je Sieg, oder etwas anderes?
+## Offen
+- Kernbaum: Kernbaum-Tal oder Erlengrund (beides genannt, eins auswählen).
+- Waffe und Ausrüstungsteil je Boss (Ideen im Konzept-Chat).
