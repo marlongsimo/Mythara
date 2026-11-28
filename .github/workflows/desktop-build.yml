@@ -213,11 +213,17 @@ jobs:
           ls -l aus
           V="${TAG#desktop-v}"
           HINWEIS=""; [ "$SIGNIERT" = "ja" ] || HINWEIS=$'\n\n**Achtung:** Die Mac-Datei dieser Version ist nicht signiert (Testbuild).'
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --latest --title "Riftmere für Mac und Windows $V" \
-            --notes "Riftmere zum Herunterladen. Das Programm lädt das Spiel von riftmere.de – Spiel-Updates kommen ohne neuen Download.
+          NOTES="Riftmere zum Herunterladen. Das Programm lädt das Spiel von riftmere.de – Spiel-Updates kommen ohne neuen Download.
 
           - **Mac** (Apple Silicon und Intel, ab macOS 10.15): Riftmere-Mac.dmg
           - **Windows** (10 und 11): Riftmere-Windows-Setup.exe (empfohlen) oder Riftmere-Windows.msi
 
-          Windows zeigt beim ersten Start „Unbekannter Herausgeber“: auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.$HINWEIS" \
-            aus/Riftmere-Mac.dmg aus/Riftmere-Windows-Setup.exe aus/Riftmere-Windows.msi
+          Windows zeigt beim ersten Start „Unbekannter Herausgeber“: auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.$HINWEIS"
+          DATEIEN="aus/Riftmere-Mac.dmg aus/Riftmere-Windows-Setup.exe aus/Riftmere-Windows.msi"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            # Release wurde schon auf GitHub von Hand angelegt (so entsteht der Tag ohne Kommandozeile): Dateien anhängen
+            gh release upload "$TAG" $DATEIEN --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --latest --draft=false --prerelease=false --title "Riftmere für Mac und Windows $V" --notes "$NOTES"
+          else
+            gh release create "$TAG" $DATEIEN --repo "$GITHUB_REPOSITORY" --latest --title "Riftmere für Mac und Windows $V" --notes "$NOTES"
+          fi

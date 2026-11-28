@@ -83,8 +83,15 @@ Fertig. Ab dem nächsten Build ist die Mac-Datei signiert und notarisiert. Ohne 
 
 ## Neue Version veröffentlichen
 
-Sag der Leitstelle z. B. „Desktop-Version 1.0.0 veröffentlichen“. Dann wird der Tag `desktop-v1.0.0` gesetzt,
-GitHub baut beide Dateien und legt sie als **Release** ab, immer unter denselben Namen:
+So geht es auf GitHub, ganz ohne Kommandozeile (etwa 1 Minute, danach baut GitHub etwa 10 Minuten):
+
+1. Repo auf GitHub öffnen → rechts **Releases** → **Draft a new release**.
+2. **Choose a tag** anklicken, `desktop-v1.0.0` eintippen (bei späteren Versionen die neue Nummer) → **Create new tag**.
+3. **Target:** den Zweig `claude/app-desktop` wählen (später den Zweig, auf dem `desktop/` liegt).
+4. Titel z. B. „Riftmere 1.0.0“. Text und Dateien leer lassen, die trägt GitHub selbst ein.
+5. **Publish release** klicken.
+
+Dann startet unter **Actions → Desktop-Build** ein Lauf. Ist er grün, hängen am Release die Dateien, immer unter denselben Namen:
 
 - https://github.com/marlongsimo/Mythara/releases/latest/download/Riftmere-Mac.dmg
 - https://github.com/marlongsimo/Mythara/releases/latest/download/Riftmere-Windows-Setup.exe
