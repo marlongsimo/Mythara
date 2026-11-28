@@ -217,5 +217,7 @@ Zuletzt aktualisiert: 26.11.2026.
 
 - **Android nur als APK** (28.11.): Die Android-App gibt es nur als APK zum Herunterladen über die Download-Seite, nicht im Play Store. Sie ist mit dem dauerhaften Schlüssel des Nutzers signiert und nutzt dieselbe Hülle wie iOS (Capacitor, `?app=android`). Auf der Download-Seite steht dafür ein Android-Knopf statt „Demnächst“, mit einer Hilfe zu „unbekannten Quellen“.
 
+- **Großes Update statt einzelner Ausgaben** (28.11., Entscheidung des Nutzers): **Ausgabe 3 + 4 + 5 gehen gemeinsam live**, zusammen mit der Heldenänderung, an der der Nutzer gerade arbeitet, und mit der Korrektur „Gebäude auf Wegen“ (#198). Danach kommen die **Weiler** als kleines eigenes Update, dann **Bosse/Endgame**. Das sind die Inhalte von Ausgabe 6: Ockermutter, Boss-Beute Hals/Ring/Umhang, Skilling-Bosse, Unke und Alwine, danach das Endgame. Live geht es weiterhin nur auf das „live“ des Nutzers.
+
 ## Offen (Fragen an den Nutzer)
 
