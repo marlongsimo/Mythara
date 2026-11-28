@@ -188,5 +188,7 @@ Zuletzt aktualisiert: 26.11.2026.
 
 - **Desktop-Version 1.0.0** (28.11.): vom Nutzer zur Veröffentlichung freigegeben.
 
+- **Spielen nur noch über die Apps** (28.11.): Seit die Desktop-Downloads live sind, verlinkt die Webseite nicht mehr ins Spiel. Auf der Landing Page (riftmere.de) gibt es statt „Spielen“/„Anmelden“ einen **Download**: Mac und Windows, dazu **iOS und Android als „Demnächst“** (coming soon). Die Anmeldeseite und das Spiel bleiben unter ihrer Adresse erreichbar, für die Apps (iOS, Mac, Windows). Sie werden **nicht gesperrt**, aber nirgends mehr verlinkt (auch nicht in Impressum/Datenschutz „Zurück“ → stattdessen zur Startseite). In den Apps selbst bleibt „Ins Spiel“ natürlich.
+
 ## Offen (Fragen an den Nutzer)
 
