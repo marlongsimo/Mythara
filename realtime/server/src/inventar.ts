@@ -73,8 +73,8 @@ export function invPruefen(roh: unknown, waffe: Startwaffe): Inv {
     inv.v = INV_STAND; }
   return inv;
 }
-/** #190: Schalter Ankerholm (shared/ankerholm.ts; zum Testen ANKERHOLM=1) */
-export const ankerholmAn = (): boolean => ANKERHOLM.an || process.env.ANKERHOLM === "1";
+/** #190: Schalter Ankerholm (shared/ankerholm.ts); ANKERHOLM=1 schaltet ihn zum Testen ein, ANKERHOLM=0 aus (ältere Tests mit neuen Figuren ohne Insel) */
+export const ankerholmAn = (): boolean => process.env.ANKERHOLM === "0" ? false : ANKERHOLM.an || process.env.ANKERHOLM === "1";
 /** #190: wirklich neu – noch kein Inventar, keine Quests, keine Kampf-XP (ein alter Held ohne gespeichertes Inventar bleibt, wo er ist) */
 function ganzNeu(r: Record<string, unknown>): boolean { const q = r.quests; if (q && typeof q === "object" && Object.keys(q as object).length) return false;
   return ["skill_geschick", "skill_staerke", "skill_fernkampf", "skill_magie", "skill_lp", "skill_defense"].every((k) => !Number(r[k])); }

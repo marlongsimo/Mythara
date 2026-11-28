@@ -12,7 +12,8 @@ import { bodenDazu, todAnwenden } from "./inventar";
 type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
 import { instanzAus } from "./bosse";
 
-export const todAn = (): boolean => TOD.an || process.env.TOD === "1";
+/** Schalter (shared/tod.ts); TOD=1 schaltet ihn zum Testen ein, TOD=0 aus */
+export const todAn = (): boolean => process.env.TOD === "0" ? false : TOD.an || process.env.TOD === "1";
 /** Ein Todeshaufen (für die Karte des Besitzers): Stelle, Region, ab wann ihn alle sehen, bis wann er liegt, wie viele Stücke */
 export interface Todeshaufen { id: number; x: number; y: number; region: string; offenAb: number; bis: number; n: number }
 const haufen = new Map<string, Todeshaufen[]>(); let nr = 1;

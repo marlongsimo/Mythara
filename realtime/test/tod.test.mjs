@@ -17,7 +17,7 @@ const ROWS = {}; const sb = async (pfad) => { if (pfad.includes("inventar_setzen
 const G = (g) => typeof g === "string" ? g : g.g, hat = (inv, g) => inv.rucksack.some((x) => G(x) === g) || Object.values(inv.angelegt).includes(g);
 
 console.log("\nRegeln");
-check(TOD.an === false && !T.todAn(), "Schalter AUS (bis A3) – ohne TOD=1 verliert man nichts");
+process.env.TOD = "0"; check(!T.todAn(), "TOD=0 schaltet ihn aus (ältere Tests)"); delete process.env.TOD; check(T.todAn() === TOD.an, `ohne Umgebung gilt der Schalter (TOD.an = ${TOD.an})`);
 check(TOD.behalten === 5 && TOD.zeiten.privat === 30 * 60_000 && TOD.zeiten.offen === 30 * 60_000, "5 Plätze behalten · Haufen 30 min privat, 30 min für alle");
 check(todWert("eidschwert_legendaer") > todWert("ritterschwert") && todWert("splitter") >= 0, `Wert aus dem Laden bzw. Grundwert (Eidschwert ${todWert("eidschwert_legendaer")}, Trainingsschwert ${todWert("ritterschwert")})`);
 { const roh = Object.keys(GEGENSTAENDE).find((g) => GEGENSTAENDE[g].art === "Rohstoff" || /erz/.test(g)); check(roh && todWert(roh) > 0, `Rohstoffe haben einen Wert (${roh}: ${roh ? todWert(roh) : "–"}) – todWert überschreibt ihn`); }
