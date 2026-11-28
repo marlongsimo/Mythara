@@ -5,7 +5,7 @@
  * Belohnung zur Auswahl (#146): die Gegenstände nebeneinander, antippen = groß ansehen mit Werten, „… nehmen?“ – erst dann ist „Okay“ frei.
  * Ereignisse: „ez-quest-abholen“ (detail: Quest-Id), „ez-quest-abgeholt“ (detail: Antwort des Servers).
  */
-import { lohnListe, type LohnZeile } from "../../shared/questbau";
+import { lohnListe, abschlussTitel, type LohnZeile } from "../../shared/questbau";
 import { questDef } from "../../shared/quests";
 import { GEGENSTAENDE, SELTENHEITEN, werteVon } from "../../shared/gegenstaende";
 import { SKILL_NAME, type Skill } from "../../shared/kampfwerte";
@@ -33,8 +33,8 @@ addEventListener("ez-quest-abholen", (e) => { const id = String((e as CustomEven
     W = (L.find((z) => z.art === "wahl") as { art: "wahl"; optionen: Opt[] } | undefined)?.optionen || [];
   let gewaehlt = ""; const danach = ((q.belohnungText || "").split(/·\s*danach:\s*/i)[1] || "").trim();
   const glueck = (q as { glueckwunsch?: string }).glueckwunsch || "";
-  const el = document.createElement("div"); el.className = "ez-abschluss"; el.dataset.quest = id; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Quest abgeschlossen");
-  el.innerHTML = `<div class="abkasten"><div class="abkopf"><span class="abstern" aria-hidden="true">★</span><div><h2>Quest abgeschlossen!</h2><p class="abtitel">${esc(q.titel)}</p></div></div>
+  const el = document.createElement("div"); el.className = "ez-abschluss"; el.dataset.quest = id; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", abschlussTitel(q));
+  el.innerHTML = `<div class="abkasten"><div class="abkopf"><span class="abstern" aria-hidden="true">★</span><div><h2>${esc(abschlussTitel(q))}</h2><p class="abtitel">${esc(q.titel)}</p></div></div>
     ${glueck ? `<p class="abglueck">„${esc(glueck)}“</p>` : ""}
     <div class="abrumpf"><ul class="ablohn">${felder.map(feld).join("")}</ul>
       ${P ? `<div class="abpunkte"><b>+${P.n}</b><small>Questpunkt${P.n === 1 ? "" : "e"}</small><em>Stand: <i class="abstand">${questpunkte() + P.n}</i></em></div>` : ""}</div>
