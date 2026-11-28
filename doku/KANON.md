@@ -184,7 +184,9 @@ Zuletzt aktualisiert: 26.11.2026.
   - Stirbt man in einer Instanz, liegt der Haufen vor dem Eingang.
   - **Bosse** sind je Boss „sicher“ (man verliert nichts) oder „gefährlich“ (man verliert alles außer Nicht-Handelbarem). Am Eingang steht ein Warnschild. Quest-Fassungen und Minispiele sind sicher.
   - In der Gruppe hat jeder seinen eigenen Haufen, jeder Tod ergibt einen eigenen Haufen.
-  - Offen: die Einstufung je Boss.
+  - **Einstufung (28.11., bestätigt):** sicher sind Rotmantel (32), Federmutter (40), Wrackkapitän (40) und Tjark Sölde (46). Gefährlich sind der Graue Hauptmann (52), der Oberste Rabenpriester (55), die Sandmutter (60) und die Endgame-Hüter Grumhold, Sturmschwinge und Frostwitwe. Neue Bosse werden einzeln eingestuft.
+
+- **Desktop-Version 1.0.0** (28.11.): vom Nutzer zur Veröffentlichung freigegeben.
 
 ## Offen (Fragen an den Nutzer)
 
