@@ -50,6 +50,7 @@ TESTS=(
   welt-fahleweiten
   welt-kielmund
   welt-kleinorte
+  welt-bruecken
   steinhag-welt
   kielmund-welt
   ockerlande-welt
@@ -95,6 +96,9 @@ TESTS=(
   gefahr
   sperren
   kennungen
+  schiffe
+  schiffe-welt
+  midgame-bosse
   zunft-rohstoffe
   zunft
   bank-orte

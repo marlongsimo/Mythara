@@ -18,7 +18,7 @@ except Exception: SCHRIFT = SCHRIFT_F = None
 
 RT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); W = os.path.join(RT, 'welt'); C = 32
 lies = lambda *p: json.load(open(os.path.join(*p), encoding='utf8'))
-SCHRITTE = {'schritt1': ['Grenzland', 'Fahle Weiten'], 'schritt2': ['Ockerlande'], 'schritt3': ['Glutsande', 'Küste', 'Süden/Westen'], 'schritt4': ['Hochlande']}
+SCHRITTE = {'schritt1': ['Grenzland', 'Fahle Weiten'], 'schritt2': ['Ockerlande'], 'schritt3': ['Glutsande', 'Ockerlande (Nord)', 'Küste', 'Süden/Westen'], 'schritt4': ['Hochlande']}
 schritt = next((a for a in sys.argv[1:] if a in SCHRITTE), 'schritt1'); LAENDER = SCHRITTE[schritt]
 
 # ───── Welt lesen ─────
@@ -57,7 +57,7 @@ def land(x, y):   # wie bestandsaufnahme.py
     if y < 6300 and x < 6760: return 'Fahle Weiten'
     if y < 6300: return 'Frostkrone' if G[y - Y0, x - X0] in 'TS' and x < 7300 else 'Drachenarm' if x > 7700 else 'Hochlande'
     if name == 'Smaragdküste' or (x < 6640 and y >= 6780): return 'Küste' if meerab[y - Y0, x - X0] < 45 else 'Süden/Westen'
-    if x >= 6640 and y >= 6300: return 'Ockerlande' if y > 7300 else 'Glutsande'
+    if x >= 6640 and y >= 6300: return 'Ockerlande' if y > 7300 else 'Ockerlande (Nord)' if y > 7070 and G[y - Y0, x - X0] in 'lLgF' else 'Glutsande'   # Nord: der Lehmstreifen südlich des Glutflusses (Schritt 3)
     return name
 
 # ───── was frei bleibt ─────
@@ -94,6 +94,18 @@ for r in STREIF: verbot[max(0, r[1] - Y0):r[3] - Y0 + 1, max(0, r[0] - X0):r[2] 
 for x, y, rr in STADT + WEICH + [(x, y, 12) for x, y in IA]:
     a, b, c, d = int(max(0, y - Y0 - rr)), int(min(H, y - Y0 + rr + 1)), int(max(0, x - X0 - rr)), int(min(B, x - X0 + rr + 1))
     verbot[a:b, c:d] |= (xx[a:b, c:d] + X0 + 0.5 - x) ** 2 + (yy[a:b, c:d] + Y0 + 0.5 - y) ** 2 < rr * rr
+_ock = lies(W, 'ockerlande_orte.json').get('orte', {}) if os.path.exists(os.path.join(W, 'ockerlande_orte.json')) else {}
+for a_, b_, c_, d_ in _ock.get('quest_frei', []): verbot[max(0, int(b_ - Y0 - 10)):int(d_ - Y0 + 11), max(0, int(a_ - X0 - 10)):int(c_ - X0 + 11)] = True   # Block I (Quests): Stellen mit Rand
+_qw = np.zeros((H, B), bool)
+for w in _ock.get('questwege', []):
+    for (ax, ay), (bx, by) in zip(w, w[1:]):
+        for t in np.linspace(0, 1, int(math.hypot(bx - ax, by - ay)) + 2):
+            i, j = int(ax + (bx - ax) * t - X0), int(ay + (by - ay) * t - Y0)
+            if 0 <= i < B and 0 <= j < H: _qw[j, i] = True
+if _qw.any(): verbot |= ndimage.distance_transform_edt(~_qw) < 10   # Questwege frei
+for _s in (_ock.get('siedlungen_schritt2') or {}).values():
+    x, y = _s[0], _s[1]; a, b, c, d = int(max(0, y - Y0 - 45)), int(min(H, y - Y0 + 46)), int(max(0, x - X0 - 45)), int(min(B, x - X0 + 46))
+    verbot[a:b, c:d] |= (xx[a:b, c:d] + X0 + 0.5 - x) ** 2 + (yy[a:b, c:d] + Y0 + 0.5 - y) ** 2 < 45 * 45   # neue Siedlungen (Schritt 2)
 dweg = ndimage.distance_transform_edt(~weg); dmeer = meerab; dsee = ndimage.distance_transform_edt(~(np.isin(G, list('~w')))); dfels = ndimage.distance_transform_edt(~fels)
 LANDGRID = np.full((H, B), '', dtype=object)
 for y in range(0, H, 8):
@@ -110,7 +122,14 @@ NAMEN = {
                   'hof': 'hof', 'weiler': 'weiler', 'muehle': 'mühle', 'lager': 'lager', 'turm': 'warte', 'ruine': 'ruine', 'schrein': 'schrein', 'stein': 'stein', 'hoehle': 'grotte', 'fischer': 'kate', 'banditen': 'nest', 'brunnen': 'born'},
  'Ockerlande': {'vor': ['Rot', 'Lehm', 'Ocker', 'Dorn', 'Akazien', 'Sand', 'Hyänen', 'Staub', 'Dürr', 'Kamel', 'Salz', 'Ton'],
                 'hof': 'hof', 'weiler': 'rast', 'muehle': 'brunnen', 'lager': 'lager', 'turm': 'turm', 'ruine': 'ruine', 'schrein': 'schrein', 'stein': 'stein', 'hoehle': 'höhle', 'fischer': 'hütte', 'banditen': 'lager', 'brunnen': 'loch'},
+  'Glutsande': {'vor': ['Glut', 'Dünen', 'Sonnen', 'Skorpion', 'Salz', 'Asche', 'Durst', 'Geier', 'Feuer', 'Sand', 'Echsen', 'Brand'],
+                'hof': 'hof', 'weiler': 'rast', 'muehle': 'brunnen', 'lager': 'lager', 'turm': 'wacht', 'ruine': 'ruine', 'schrein': 'schrein', 'stein': 'stein', 'hoehle': 'höhle', 'fischer': 'hütte', 'banditen': 'nest', 'brunnen': 'quell'},
+  'Küste': {'vor': ['Möwen', 'Muschel', 'Tang', 'Riff', 'Brandungs', 'Salz', 'Perlen', 'Krabben', 'Smaragd', 'Mangroven', 'Gischt', 'Kiesel'],
+            'hof': 'hof', 'weiler': 'bucht', 'muehle': 'mühle', 'lager': 'lager', 'turm': 'wacht', 'ruine': 'ruine', 'schrein': 'schrein', 'stein': 'stein', 'hoehle': 'grotte', 'fischer': 'kate', 'banditen': 'nest', 'brunnen': 'born'},
+  'Süden/Westen': {'vor': ['Farn', 'Lianen', 'Schilf', 'Mangroven', 'Orchideen', 'Feigen', 'Papageien', 'Nebel', 'Moos', 'Kröten', 'Palmen', 'Ranken'],
+                   'hof': 'hof', 'weiler': 'au', 'muehle': 'mühle', 'lager': 'lager', 'turm': 'warte', 'ruine': 'ruine', 'schrein': 'schrein', 'stein': 'stein', 'hoehle': 'loch', 'fischer': 'hütte', 'banditen': 'versteck', 'brunnen': 'brunnen'},
 }
+NAMEN['Ockerlande (Nord)'] = NAMEN['Ockerlande']
 for l in ('Glutsande', 'Küste', 'Süden/Westen', 'Hochlande'): NAMEN.setdefault(l, NAMEN['Fahle Weiten'])
 ARTNAME = {'hof': 'Hof', 'weiler': 'Weiler', 'muehle': 'Mühle', 'lager': 'Lager', 'turm': 'Wachturm', 'ruine': 'Ruine', 'schrein': 'Schrein', 'stein': 'Steinkreis', 'hoehle': 'Höhleneingang',
            'fischer': 'Fischerhütte', 'leuchtfeuer': 'Leuchtfeuer', 'banditen': 'Banditenlager', 'brunnen': 'Brunnen', 'jaeger': 'Jägerlager', 'koehler': 'Köhlerlager', 'hirten': 'Hirtenlager'}
@@ -131,6 +150,13 @@ BESONDERS = {
                   ('Die Windharfe', 'turm', 'Ein verlassener Turm, durch dessen Ritzen der Wind singt. In Sturmnächten hört man ihn bis Grauwacht.'),
                   ('Krähenbaum', 'schrein', 'Ein toter Baum voller Krähen. Die Heideleute hängen Knochen hinein – gegen den Frost.'),
                   ('Der Versunkene Hof', 'ruine', 'Ein Hof, halb im Moor versunken. Nur das Dach schaut noch heraus.')],
+ 'Glutsande': [('Das Gläserne Feld', 'stein', 'Sand, vom Blitz zu Glas geschmolzen. Bei Sonnenaufgang leuchtet das ganze Feld.'),
+               ('Der Versunkene Turm', 'ruine', 'Nur die Spitze eines Turms ragt aus der Düne – der Rest liegt tief im Sand begraben.'),
+               ('Das Skelett im Sand', 'stein', 'Die Rippen eines riesigen Tiers, gebleicht von der Sonne. Niemand weiß, was es war.')],
+ 'Küste': [('Der Seufzerfels', 'stein', 'Ein Fels in der Brandung, durch den bei Flut das Meer seufzt.'),
+           ('Das Strandgutlager', 'lager', 'Treibgut von hundert Wracks, ordentlich gestapelt. Wer es sammelt, hat man nie gesehen.')],
+ 'Süden/Westen': [('Der Uralte Feigenbaum', 'schrein', 'Ein Feigenbaum, so breit wie ein Haus, die Wurzeln voller Opfergaben.'),
+                  ('Die Steinernen Wächter', 'stein', 'Zwei überwucherte Statuen bewachen einen Pfad, der nirgendwohin führt.')],
  'Ockerlande': [('Der Rote Finger', 'stein', 'Eine Felsnadel aus rotem Lehm, die wie ein Finger in den Himmel zeigt.'), ('Karawanengrab', 'ruine', 'Gerippe von Wagen und Tieren im Sand – eine Karawane, die nie ankam.'),
                 ('Der Durstbrunnen', 'brunnen', 'Ein Brunnen ohne Wasser. Wer hineinruft, hört eine Antwort.')],
 }
@@ -138,17 +164,18 @@ BESONDERS = {
 rng = random.Random('kleinorte-' + schritt)
 def umgebung(x, y):
     i, j = x - X0, y - Y0; w = G[max(0, j - 8):j + 9, max(0, i - 8):i + 9]
-    wald = np.isin(w, list('ftj')).mean(); heide = np.isin(w, list('Tg,')).mean(); wueste = np.isin(w, list('uylL')).mean()
-    return dict(wald=wald, heide=heide, wueste=wueste, meer=dmeer[j, i], see=dsee[j, i], fels=dfels[j, i], weg=dweg[j, i])
+    wald = np.isin(w, list('ftj')).mean(); heide = np.isin(w, list('Tg,')).mean(); wueste = np.isin(w, list('uylL')).mean(); schnee = np.isin(w, list('S')).mean()
+    return dict(wald=wald, heide=heide, wueste=wueste, schnee=schnee, meer=dmeer[j, i], see=dsee[j, i], fels=dfels[j, i], weg=dweg[j, i])
 def art_waehlen(u, l):
     if u['meer'] < 9: return rng.choice(['fischer', 'fischer', 'leuchtfeuer'])
-    if u['see'] < 7: return rng.choice(['muehle', 'fischer', 'muehle'])
+    if u['see'] < 7: return rng.choice(['fischer', 'brunnen', 'lager'] if l in ('Glutsande', 'Ockerlande', 'Ockerlande (Nord)') else ['muehle', 'fischer', 'muehle'])   # in der Wüste keine Mühlen am Wasser
     if u['fels'] < 6: return rng.choice(['hoehle', 'hoehle', 'turm'])
+    if u['schnee'] > 0.4: return rng.choice(['hirten', 'stein', 'ruine', 'turm', 'schrein', 'jaeger'])   # Schneeland (Süden der Ockerlande)
     if u['weg'] > 55: return rng.choice(['banditen', 'ruine', 'schrein', 'stein'])
     if u['wald'] > 0.5: return rng.choice(['jaeger', 'koehler', 'ruine', 'schrein'])
     if u['wueste'] > 0.5: return rng.choice(['brunnen', 'hirten', 'ruine', 'lager', 'stein'])
     if u['heide'] > 0.4: return rng.choice(['hirten', 'stein', 'turm', 'hof'])
-    return rng.choice(['hof', 'weiler', 'hof', 'brunnen', 'muehle' if u['see'] < 25 else 'turm'])
+    return rng.choice(['hof', 'weiler', 'hof', 'brunnen', 'muehle' if u['see'] < 25 and l not in ('Glutsande', 'Ockerlande', 'Ockerlande (Nord)') else 'turm'])
 benutzt = {n for _, _, n in BENANNT}
 def name_fuer(art, l):
     N = NAMEN[l]; teil = N.get(art)
@@ -158,8 +185,24 @@ def name_fuer(art, l):
         if n not in benutzt: benutzt.add(n); return n
     return None
 
-# ───── 1. Besonderheiten, 2. Kleinorte (unregelmäßig) ─────
-punkte = [(x, y, 'benannt', n) for x, y, n in BENANNT]
+# ───── 0. Neue Siedlungen des Schritts (Skizze der Leitstelle; werden eigens gebaut), 1. Besonderheiten, 2. Kleinorte (unregelmäßig) ─────
+# fest: [Name, Art, x, y, Halbmesser frei]; „lücke“: in der größten Lücke des Gebiets [x0, y0, x1, y1]
+SIEDLUNGEN = {'schritt2': [('Rotbucht', 'Hafenstadt', 7800, 7390, 60), ('Tonbrenn', 'Dorf', 7470, 7210, 40), ('Schneerast', 'Dorf', 7300, 7715, 40),
+                           ('Wacht am Weißen Ende', 'Ruine', 'lücke', (6640, 7600, 8400, 8200), 25), ('Karawanenlager', 'Lager', 'lücke', (6640, 7300, 7250, 7750), 25)]}
+ABSTAND = {'schritt2': (44, 70)}   # Abstand der Kleinorte (Schritt 1: 50–78); die Ockerlande sind weit und leer
+punkte = [(x, y, 'benannt', n) for x, y, n in BENANNT]; siedlungen = []
+for name, art, x, y, *rest in SIEDLUNGEN.get(schritt, []):
+    if x == 'lücke':
+        bx = y; rr = rest[0]; mm = np.ones((H, B), bool)
+        for a, b, _, _ in punkte:
+            i, j = int(a - X0), int(b - Y0)
+            if 0 <= i < B and 0 <= j < H: mm[j, i] = False
+        dd = ndimage.distance_transform_edt(mm); dd[~kand] = 0; box = np.zeros((H, B), bool); box[max(0, bx[1] - Y0):bx[3] - Y0, max(0, bx[0] - X0):bx[2] - X0] = True; dd[~box] = 0
+        if art == 'Lager': dd[~ndimage.binary_erosion(np.isin(G, list('uylL')), iterations=4)] = 0   # Karawanenlager auf Lehm und Sand
+        j, i = np.unravel_index(int(dd.argmax()), dd.shape); x, y = int(i + X0), int(j + Y0)
+    else: rr = rest[0]
+    punkte.append((x, y, 'benannt', name)); siedlungen.append({'name': name, 'art': art, 'x': x, 'y': y, 'frei': rr})
+    kand &= ~((xx + X0 + 0.5 - x) ** 2 + (yy + Y0 + 0.5 - y) ** 2 < (rr + 20) ** 2)
 def frei_von(x, y, mind):
     return all((x - a) ** 2 + (y - b) ** 2 >= (mind if t != 'benannt' else max(45, mind - 10)) ** 2 for a, b, t, _ in punkte)
 neu = []
@@ -172,18 +215,19 @@ for l in LAENDER:
             i, j = int(a - X0), int(b - Y0)
             if 0 <= i < B and 0 <= j < H: mm[j, i] = False
         dd = ndimage.distance_transform_edt(mm); dd[~m] = 0
+        if l == 'Ockerlande': dd[ndimage.binary_dilation(np.isin(G, list('S')), iterations=10) | ~ndimage.binary_dilation(np.isin(G, list('uylL')), iterations=6)] = 0   # Besonderheiten der Wüste: auf Lehm und Sand, nicht im Schneeland
         j, i = np.unravel_index(int(dd.argmax()), dd.shape)
         if dd[j, i] < 40: continue
         x, y = int(i + X0), int(j + Y0); punkte.append((x, y, art, name)); u = umgebung(x, y)
-        neu.append({'name': name, 'art': art, 'artname': ARTNAME[art], 'land': l, 'x': x, 'y': y, 'besonders': True, 'text': text, 'feldweg': bool(u['weg'] < 60), 'abseits': bool(u['weg'] >= 60), 'region': REG[j, i]})
+        neu.append({'name': name, 'art': art, 'artname': ARTNAME[art], 'land': l, 'x': x, 'y': y, 'besonders': True, 'text': text, 'feldweg': bool(u['weg'] < 60), 'abseits': bool(u['weg'] >= 60), 'schnee': bool(u['schnee'] > 0.4), 'region': REG[j, i]})
     ys, xs = np.nonzero(m[::3, ::3]); order = list(zip(xs * 3, ys * 3)); rng.shuffle(order)
     for i, j in order:
-        x, y = int(i + X0), int(j + Y0); mind = rng.uniform(50, 78)
+        x, y = int(i + X0), int(j + Y0); mind = rng.uniform(*ABSTAND.get(schritt, (50, 78)))
         if not frei_von(x, y, mind): continue
         u = umgebung(x, y); art = art_waehlen(u, l); name = name_fuer(art, l)
         if not name: continue
         punkte.append((x, y, art, name))
-        neu.append({'name': name, 'art': art, 'artname': ARTNAME[art], 'land': l, 'x': x, 'y': y, 'besonders': False, 'feldweg': bool(u['weg'] < 60), 'abseits': bool(u['weg'] >= 60), 'region': REG[j, i]})
+        neu.append({'name': name, 'art': art, 'artname': ARTNAME[art], 'land': l, 'x': x, 'y': y, 'besonders': False, 'feldweg': bool(u['weg'] < 60), 'abseits': bool(u['weg'] >= 60), 'schnee': bool(u['schnee'] > 0.4), 'region': REG[j, i]})
 
 # ───── Messung: Abstand zum nächsten benannten Ort, vorher / nachher (nur in den Ländern des Schritts) ─────
 def messung(pts):
@@ -196,7 +240,7 @@ def messung(pts):
 vor = messung([(x, y) for x, y, _ in BENANNT]); nach = messung([(x, y) for x, y, _, _ in punkte])
 from collections import Counter
 erg = {'hinweis': f'Kleinorte {schritt} (kleinorte.py): PLAN zur Freigabe – noch nichts gebaut. Weltfelder.', 'schritt': schritt, 'laender': LAENDER, 'anzahl': len(neu),
-       'je_art': dict(Counter(q['artname'] for q in neu)), 'je_land': dict(Counter(q['land'] for q in neu)), 'messung': {'vorher': vor, 'nachher': nach}, 'objekte_je_art': OBJEKTE, 'orte': neu}
+       'je_art': dict(Counter(q['artname'] for q in neu)), 'je_land': dict(Counter(q['land'] for q in neu)), 'messung': {'vorher': vor, 'nachher': nach}, 'objekte_je_art': OBJEKTE, 'siedlungen': siedlungen, 'orte': neu}
 os.makedirs(os.path.join(W, 'plaene'), exist_ok=True)
 _alt = os.path.join(W, 'plaene', f'kleinorte_{schritt}.json')
 if '--namen-behalten' in sys.argv and os.path.exists(_alt):   # Namen aus kleinorte_namen.py behalten (Lage ist gleich: fester Zufall)
@@ -218,6 +262,9 @@ FARBE = {'hof': (230, 200, 60), 'weiler': (230, 160, 40), 'muehle': (90, 160, 23
          'stein': (220, 220, 220), 'hoehle': (80, 60, 50), 'banditen': (230, 40, 40), 'brunnen': (120, 200, 230), 'jaeger': (60, 200, 90), 'koehler': (40, 40, 40), 'hirten': (240, 240, 150), 'lager': (200, 160, 120)}
 for x, y, n in BENANNT:
     if x0 <= x - X0 < x1 and y0 <= y - Y0 < y1: c = P(x, y); dr.rectangle([c[0] - 4, c[1] - 4, c[0] + 4, c[1] + 4], fill=(255, 255, 255), outline=(0, 0, 0)); dr.text((c[0] + 6, c[1] - 7), n, fill=(255, 255, 255), font=SCHRIFT_F)
+for q in siedlungen:   # neue Siedlungen des Schritts: großes rotes Quadrat, Freiraum als Kreis
+    c = P(q['x'], q['y']); r = q['frei']; dr.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], outline=(255, 60, 40), width=2)
+    dr.rectangle([c[0] - 7, c[1] - 7, c[0] + 7, c[1] + 7], fill=(255, 60, 40), outline=(0, 0, 0)); dr.text((c[0] + 10, c[1] - 8), f"{q['name']} ({q['art']}, neu)", fill=(255, 240, 230), font=SCHRIFT_F)
 for q in neu:
     c = P(q['x'], q['y']); r = 6 if q['besonders'] else 4; dr.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], fill=FARBE.get(q['art'], (255, 0, 255)), outline=(255, 255, 0) if q['besonders'] else (0, 0, 0), width=2 if q['besonders'] else 1)
     dr.text((c[0] + 6, c[1] - 6), q['name'], fill=(255, 255, 160) if q['besonders'] else (20, 20, 20), font=SCHRIFT)
@@ -225,6 +272,6 @@ for q in neu:
 ly = 10
 for a, f in FARBE.items():
     if any(q['art'] == a for q in neu): dr.ellipse([10, ly, 20, ly + 10], fill=f, outline=(0, 0, 0)); dr.text((26, ly - 2), ARTNAME[a], fill=(255, 255, 255), font=SCHRIFT); ly += 14
-dr.text((10, ly + 4), f'Quadrat: vorhandene Orte · Kreis: neu ({len(neu)}) · gelb umrandet: Besonderheit', fill=(255, 255, 255), font=SCHRIFT)
+dr.text((10, ly + 4), f'Quadrat weiß: vorhandene Orte · rot: neue Siedlungen ({len(siedlungen)}) · Kreis: neu ({len(neu)}) · gelb umrandet: Besonderheit', fill=(255, 255, 255), font=SCHRIFT)
 bild.save(os.path.join(W, 'plaene', f'kleinorte_{schritt}.png'))
 print(f'{schritt} {LAENDER}: {len(neu)} Kleinorte {dict(Counter(q["artname"] for q in neu))} · vorher {vor} · nachher {nach}')
