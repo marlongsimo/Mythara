@@ -1,5 +1,5 @@
 [
- {"id":"ankerholm_wrack","objekt":"kueste_segelschiff","x":64,"y":106.5,"dreh":270},
+ {"id":"ankerholm_wrack","objekt":"ankerholm_seeschwalbe_wrack","x":64,"y":105.5,"dreh":270},
  {"id":"ankerholm_treibgut_1","objekt":"kueste_wrackkiste","x":58.5,"y":99.5},
  {"id":"ankerholm_treibgut_2","objekt":"k_kiste","x":61,"y":97.5},
  {"id":"ankerholm_treibgut_3","objekt":"k_faesser","x":69,"y":98.5},
@@ -37,9 +37,6 @@
  {"id":"ankerholm_schmiede_kiste","objekt":"k_kiste","x":120,"y":75},
  {"id":"ankerholm_leuchtfeuer","objekt":"kueste_leuchtturm","x":84,"y":24},
  {"id":"ankerholm_haukes_huette","objekt":"dorf_huette_holz_02","x":96,"y":30},
- {"id":"ankerholm_puppe_nah","objekt":"wegrand_wegkreuz_holz","x":78.5,"y":36.5},
- {"id":"ankerholm_puppe_fern","objekt":"wegrand_wegkreuz_holz","x":84.5,"y":36.5},
- {"id":"ankerholm_puppe_magie","objekt":"wegrand_wegkreuz_holz","x":90.5,"y":36.5},
  {"id":"ankerholm_pluenderer_zelt_1","objekt":"welt_zelt_01","x":49,"y":42},
  {"id":"ankerholm_pluenderer_zelt_2","objekt":"welt_zelt_01","x":56,"y":40,"spiegeln":true},
  {"id":"ankerholm_pluenderer_feuer","objekt":"dorf_festfeuer_01","x":53,"y":46.25},
