@@ -18,7 +18,8 @@ const feld = (x, y) => { const cx = Math.floor(x / C), cy = Math.floor(y / C), k
 const ids = HAEFEN.map((h) => h.id);
 
 console.log("\nHäfen");
-check(ids.join() === "kielmund,moewenbucht,netzbucht,grauwacht", `vier Häfen (${ids.join(", ")}) – Graufurt bleibt die Fähre`);
+check(["kielmund", "moewenbucht", "netzbucht", "grauwacht"].every((x) => ids.includes(x)) && !ids.includes("graufurt") && new Set(ids).size === ids.length, `${ids.length} Häfen (${ids.join(", ")}) – Graufurt bleibt die Fähre; weitere Häfen nur über shared/haefen.json`);
+check(HAEFEN.every((h) => h.kapitaen && h.kapitaen.name && h.schiff && Number.isFinite(h.schiff.dreh) && /^[a-z0-9_]+$/.test(h.id)), "jeder Hafen vollständig: Kapitän mit Name, Schiff mit Drehung, Kennung");
 check(HAEFEN.every((h) => h.region && h.ankunft && feld(h.ankunft[0], h.ankunft[1]) === "."), "jeder mit Region und Ankunft auf freiem Boden");
 check(HAEFEN.every((h) => Math.hypot(h.ankunft[0] - h.kapitaen.x, h.ankunft[1] - h.kapitaen.y) < 5), "die Ankunft liegt beim Kapitän");
 check(HAEFEN.every((h) => feld(h.schiff.x, h.schiff.y) === "~"), "jedes Schiff liegt im Wasser");
@@ -46,6 +47,6 @@ check(!schiffAnfrage(bei, { tat: "fahren", nach: "kielmund" }, P0).ok, "nicht zu
   check(r.ok && r.preis === 60 && kasse.n === 40 && r.x === G.ankunft[0] && r.y === G.ankunft[1] && r.region === G.region, "Überfahrt nach Grauwacht: 60 Splitter, Stelle und Region am Zielsteg"); }
 { const r = schiffAnfrage(bei, { tat: "fahren", nach: "grauwacht" }, P0); check(!r.ok && /fehlen dir 20/.test(r.text) && kasse.n === 40, "zu wenig Splitter: keine Fahrt"); }
 check(hafenBei(K.x, K.y)?.id === "kielmund" && hafenBei(K.x + 10, K.y) === null, "hafenBei: nur nah am Kapitän");
-check(fahrziele("kielmund", () => true).length === 3, "alle Häfen bekannt: drei Ziele");
+check(fahrziele("kielmund", () => true).length === ids.length - 1, "alle Häfen bekannt: alle anderen als Ziel");
 console.log(f ? `\nSchiffe: ${f} FEHLER` : "\nSchiffe: alles in Ordnung");
 process.exit(f ? 1 : 0);
