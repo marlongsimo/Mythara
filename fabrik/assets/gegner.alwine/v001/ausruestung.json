@@ -1,0 +1,14 @@
+{
+  "koerper_textur": true,
+  "stil": "gemalt",
+  "zeichenfolge": true,
+  "stuecke_behalten": true,
+  "luecken_schliessen": true,
+  "hinweis": "gegner.alwine – Alwine, die Stumme (Boss im versunkenen Schrein, #193): Ysoldes Körper und langes Haar (npc.ysolde v001, aus npcfrau3d), mit Kampfbewegungen neu geriggt und nach dem Export mit fabrik/geist.py blassblau durchscheinend. Angriff: zauber (beide Hände zum Ziel, Magie). Ersetzt das flache Bild img/echtzeit/alwine.webp.",
+  "haltung": "zivil",
+  "bewegungen": ["ruhe", "gehen", "zauber", "treffer", "tod"],
+  "starr": [],
+  "huelle": [],
+  "teilnetze": [{"id": "kopf.haar.lang", "platz": "haar", "glb": "npc.ysolde/v001/quelle/teile/kopf.haar.lang.glb"}],
+  "gangtempo": 0.7
+}

@@ -38,7 +38,7 @@ function beute(typ, n) { const s = Sim.welt(7, 99999, true); s.wesen = s.wesen.f
     for (const e of s.zustand().ev) if (e.a === "beute") { kills++; for (const [g0, k, nur] of e.g) { const g = nur ? nur : g0, x = zaehl[g] || (zaehl[g] = { mal: 0, n: 0 }); x.mal++; x.n += k; } } s.wesen = s.wesen.filter((w) => w.held); s["wiederkehr"] = []; }
   return { zaehl, n }; }
 const nahe = (ist, soll, rel = 0.35) => Math.abs(ist - soll) <= Math.max(3, soll * rel);
-{ const { zaehl: Z, n } = beute("oberster_rabenpriester", 4000);
+{ const { zaehl: Z, n } = beute("oberster_rabenpriester", 16000); /* 16 000 statt 4 000 Würfe: der Rabenfokus (#178) verschiebt die Zufallsfolge, bei 4 000 lag „@episch“ knapp außerhalb */
   check(Z.splitter.mal === n && Z.rabenfedern.mal === n && Math.abs(Z.splitter.n / n - 450) < 15 && Math.abs(Z.rabenfedern.n / n - 17.5) < 1.5, `Oberster: Splitter immer (Schnitt ${Math.round(Z.splitter.n / n)}, Ziel 450), Rabenfedern immer`);
   check(nahe(Z.splitterkern ? Z.splitterkern.mal : 0, n / 64) && nahe((Z["@selten"] || { mal: 0 }).mal, n / 16) && nahe((Z["@episch"] || { mal: 0 }).mal, n / 64), `Splitterkern ≈ 1/64 (${(Z.splitterkern || { mal: 0 }).mal} von ${n}), Selten ≈ 1/16, Episch ≈ 1/64`);
   check(nahe((Z.federsiegel || { mal: 0 }).mal, n * 0.1) && nahe((Z.barren_sterneisen || { mal: 0 }).mal, n * 0.18), "Ressourcen: Sterneisen 18 %, Federsiegel 10 %"); }

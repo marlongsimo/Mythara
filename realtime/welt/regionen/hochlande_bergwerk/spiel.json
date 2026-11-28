@@ -206,6 +206,19 @@
     "text": "Der Eingang zur Trollhalle. Knochen, abgenagte Grubenhölzer – und tiefe Kratzspuren im Fels.",
     "questobjekt": "trollhalle"
    }
+  },
+  {
+   "id": "warn_hochlande_bergwerk_15_26",
+   "art": "lesen",
+   "x": 16.6,
+   "y": 26.9,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rotes Mal. Jemand hat das Zeichen der Wacht durchgestrichen, mit roter Farbe, die nicht trocknet. Hier schützt dich niemand mehr. Wer hier fällt, lässt alles zurück, was sich tauschen lässt – Splitter, Waffen, Beute.\nWas du nicht verlieren willst, bring vorher zur Bank.",
+    "warnung": "gefaehrlich",
+    "boss": "Grumhold"
+   }
   }
  ],
  "senken": [

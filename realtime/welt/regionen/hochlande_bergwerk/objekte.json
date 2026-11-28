@@ -15,5 +15,6 @@
  {"id":"holzstapel_14","objekt":"dorf_holzstapel_01","x":40,"y":26},
  {"id":"bergwerk_geroell_1","objekt":"k_truemmer","x":80.5,"y":22.5},
  {"id":"bergwerk_geroell_2","objekt":"k_truemmer","x":83.5,"y":21.5,"spiegeln":true},
- {"id":"bergwerk_grubenholz_gebrochen","objekt":"hochland_grubenholz","x":75.5,"y":25.5}
+ {"id":"bergwerk_grubenholz_gebrochen","objekt":"hochland_grubenholz","x":75.5,"y":25.5},
+ {"id":"warn_hochlande_bergwerk_15_26_stein","objekt":"moor_menhir_01","x":16.5,"y":26.5,"s":0.6}
 ]

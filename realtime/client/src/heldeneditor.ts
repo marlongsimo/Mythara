@@ -5,6 +5,9 @@
  * dort beginnt man in der Waldmark oder an der gemerkten Stelle. ?weiter=… wird ans Spiel weitergegeben.
  */
 import { FRISUREN, BAERTE, HAARFARBEN, HAUTFARBEN, STARTWAFFEN, STANDARD, Held, Startwaffe } from "../../shared/aussehen";
+import { ANKERHOLM } from "../../shared/ankerholm";
+/** #190: mit Ankerholm wählt man im Editor nur das Aussehen – die Waffe gibt es am Ende der Insel-Quest (ez__ankerholm=1: zum Ansehen vorab) */
+const OHNE_WAFFENWAHL = ANKERHOLM.an || (() => { try { return localStorage.getItem("ez__ankerholm") === "1"; } catch { return false; } })();
 import { heldLaden, heldSpeichern, heldZeichnen, editorAngaben } from "./held";
 import { querformat } from "./quer";
 
@@ -55,6 +58,8 @@ async function start() {
   $("#weiter").onclick = () => schritt(2); $("#zurueck").onclick = () => schritt(1);
   $("#waffen").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>("[data-w]"); if (!b) return; held.waffe = b.dataset.w as Startwaffe;
     document.querySelectorAll<HTMLElement>("[data-w]").forEach((x) => { x.classList.toggle("ist-gewaehlt", x === b); x.setAttribute("aria-pressed", String(x === b)); }); });
+  if (OHNE_WAFFENWAHL) { const w = $<HTMLButtonElement>("#weiter"); w.textContent = "Abenteuer beginnen"; w.onclick = () => { schritt(2); $<HTMLButtonElement>("#beginnen").click(); }; /* gleich speichern, ohne Waffenwahl */
+    const s2 = document.querySelector<HTMLElement>("#s2"); if (s2) s2.hidden = true; }
   $("#beginnen").onclick = async () => { const k = $<HTMLButtonElement>("#beginnen"), m = $("#meldung"); k.disabled = true; m.textContent = "";
     try { await heldSpeichern(held); const weiter = new URLSearchParams(location.search).get("weiter") || ""; location.href = "./" + (weiter.startsWith("?") ? weiter : ""); }
     catch (e) { m.textContent = "Speichern hat nicht geklappt: " + ((e as Error).message || "unbekannt") + ". Bitte noch einmal versuchen."; k.disabled = false; } };
