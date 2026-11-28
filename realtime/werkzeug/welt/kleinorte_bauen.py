@@ -12,7 +12,7 @@ import json, os, sys, math, random
 RT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); W = os.path.join(RT, 'welt'); C = 32
 lies = lambda *p: json.load(open(os.path.join(*p), encoding='utf8'))
 FREIGEGEBEN = ['schritt1', 'schritt2']   # Schritte mit Freigabe des Nutzers (KANON; Schritt 1 für Ausgabe 1b, Schritt 2 Ockerlande für Ausgabe 2, Nutzer 28.11.)
-ENTWURF = ['schritt3']   # A4 (Phasenplan des Nutzers): fertig gebaut, aber abgeschaltet – zum Prüfen: KLEINORTE_ENTWURF=1 python3 werkzeug/welt/kleinorte_bauen.py
+ENTWURF = ['schritt3', 'schritt4']   # A4 (Phasenplan des Nutzers): fertig gebaut, aber abgeschaltet – zum Prüfen: KLEINORTE_ENTWURF=1 python3 werkzeug/welt/kleinorte_bauen.py
 if os.environ.get('KLEINORTE_ENTWURF'): FREIGEGEBEN = FREIGEGEBEN + ENTWURF
 BIB = {o['id']: o for o in lies(W, 'bibliothek', 'objekte.json')['objekte']}
 ARTEN = {a['zeichen']: a for a in lies(W, 'bibliothek', 'gelaende.json')['arten']}

@@ -416,7 +416,7 @@
    "region": "fl_216_155"
   },
   {
-   "name": "Moosnest",
+   "name": "Versteck am Schmelzwasser",
    "art": "banditen",
    "artname": "Banditenlager",
    "land": "Hochlande",
@@ -429,7 +429,7 @@
    "region": "fl_216_183"
   },
   {
-   "name": "Solveigs Schrein",
+   "name": "Mooskreuz",
    "art": "schrein",
    "artname": "Schrein",
    "land": "Hochlande",
@@ -442,7 +442,7 @@
    "region": "fl_231_155"
   },
   {
-   "name": "Arnes Mühle",
+   "name": "Bärenmahl",
    "art": "muehle",
    "artname": "Mühle",
    "land": "Hochlande",
@@ -481,7 +481,7 @@
    "region": "fl_216_183"
   },
   {
-   "name": "Moosstein",
+   "name": "Bei den Lärchen",
    "art": "stein",
    "artname": "Steinkreis",
    "land": "Hochlande",
@@ -494,7 +494,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Bärenturm",
+   "name": "Ragnas Turm",
    "art": "turm",
    "artname": "Wachturm",
    "land": "Hochlande",
@@ -507,7 +507,7 @@
    "region": "fl_216_183"
   },
   {
-   "name": "Erznest",
+   "name": "Murmelnest",
    "art": "banditen",
    "artname": "Banditenlager",
    "land": "Hochlande",
@@ -520,7 +520,7 @@
    "region": "fl_216_155"
   },
   {
-   "name": "Bei den Lärchen",
+   "name": "Gletscherstein",
    "art": "stein",
    "artname": "Steinkreis",
    "land": "Hochlande",
@@ -533,7 +533,7 @@
    "region": "fl_231_169"
   },
   {
-   "name": "Ragnas Hof",
+   "name": "Sturmhof",
    "art": "hof",
    "artname": "Hof",
    "land": "Hochlande",
@@ -546,7 +546,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Murmelnest",
+   "name": "Karnest",
    "art": "banditen",
    "artname": "Banditenlager",
    "land": "Hochlande",
@@ -559,7 +559,7 @@
    "region": "fl_216_183"
   },
   {
-   "name": "Wetterkreuz",
+   "name": "Ulfs Schrein",
    "art": "schrein",
    "artname": "Schrein",
    "land": "Hochlande",
@@ -572,7 +572,7 @@
    "region": "fl_231_169"
   },
   {
-   "name": "Gletscherstein",
+   "name": "Nebelstein",
    "art": "stein",
    "artname": "Steinkreis",
    "land": "Hochlande",
@@ -585,7 +585,7 @@
    "region": "fl_201_169"
   },
   {
-   "name": "Sturmstein",
+   "name": "Felsstein",
    "art": "stein",
    "artname": "Steinkreis",
    "land": "Hochlande",
@@ -598,7 +598,7 @@
    "region": "fl_231_169"
   },
   {
-   "name": "Hohennest",
+   "name": "Schiefernest",
    "art": "banditen",
    "artname": "Banditenlager",
    "land": "Hochlande",
@@ -611,7 +611,7 @@
    "region": "fl_231_169"
   },
   {
-   "name": "Drei Steine",
+   "name": "Am Grat",
    "art": "stein",
    "artname": "Steinkreis",
    "land": "Hochlande",
@@ -624,7 +624,7 @@
    "region": "fl_216_183"
   },
   {
-   "name": "Karruh",
+   "name": "Silberruh",
    "art": "ruine",
    "artname": "Ruine",
    "land": "Hochlande",
@@ -637,7 +637,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Versteck am Schmelzwasser",
+   "name": "Gamsnest",
    "art": "banditen",
    "artname": "Banditenlager",
    "land": "Hochlande",
@@ -650,7 +650,7 @@
    "region": "fl_231_169"
   },
   {
-   "name": "Nebelstein",
+   "name": "Unterm Gipfel",
    "art": "stein",
    "artname": "Steinkreis",
    "land": "Hochlande",
@@ -663,7 +663,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Felsruh",
+   "name": "Auf der Alm",
    "art": "ruine",
    "artname": "Ruine",
    "land": "Hochlande",
@@ -676,7 +676,7 @@
    "region": "fl_231_169"
   },
   {
-   "name": "Ingrids Kate",
+   "name": "Lawinenkate",
    "art": "fischer",
    "artname": "Fischerhütte",
    "land": "Hochlande",
@@ -689,7 +689,7 @@
    "region": "fl_231_183"
   },
   {
-   "name": "Versteck am Bergsee",
+   "name": "Gletschernest",
    "art": "banditen",
    "artname": "Banditenlager",
    "land": "Hochlande",
@@ -702,7 +702,7 @@
    "region": "fl_216_183"
   },
   {
-   "name": "Schieferschrein",
+   "name": "Lärchenschrein",
    "art": "schrein",
    "artname": "Schrein",
    "land": "Hochlande",
@@ -715,7 +715,7 @@
    "region": "fl_231_169"
   },
   {
-   "name": "Kalter Hof",
+   "name": "Hirschhof",
    "art": "hof",
    "artname": "Hof",
    "land": "Hochlande",
@@ -728,7 +728,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Silbernest",
+   "name": "Gratnest",
    "art": "banditen",
    "artname": "Banditenlager",
    "land": "Hochlande",
@@ -741,7 +741,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Gamsborn",
+   "name": "Arnes Brunnen",
    "art": "brunnen",
    "artname": "Brunnen",
    "land": "Hochlande",
@@ -767,7 +767,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Lawinenfeuer",
+   "name": "Gratfeuer",
    "art": "leuchtfeuer",
    "artname": "Leuchtfeuer",
    "land": "Hochlande",
@@ -780,7 +780,7 @@
    "region": "fl_216_183"
   },
   {
-   "name": "Klammhof",
+   "name": "Gamshof",
    "art": "hof",
    "artname": "Hof",
    "land": "Hochlande",
@@ -793,7 +793,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Gletscherkate",
+   "name": "Sturmkate",
    "art": "fischer",
    "artname": "Fischerhütte",
    "land": "Hochlande",
@@ -806,7 +806,7 @@
    "region": "fl_216_183"
   },
   {
-   "name": "Lärchenhof",
+   "name": "Gorms Hof",
    "art": "hof",
    "artname": "Hof",
    "land": "Hochlande",
@@ -819,7 +819,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Gratschrein",
+   "name": "Solveigs Schrein",
    "art": "schrein",
    "artname": "Schrein",
    "land": "Hochlande",
@@ -832,7 +832,7 @@
    "region": "fl_216_183"
   },
   {
-   "name": "Schlupfwinkel",
+   "name": "Nebelnest",
    "art": "banditen",
    "artname": "Banditenlager",
    "land": "Hochlande",
@@ -845,7 +845,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Am Grat",
+   "name": "Enzianruh",
    "art": "ruine",
    "artname": "Ruine",
    "land": "Hochlande",
@@ -858,7 +858,7 @@
    "region": "fl_231_169"
   },
   {
-   "name": "Sigruns Brunnen",
+   "name": "Eisenborn",
    "art": "brunnen",
    "artname": "Brunnen",
    "land": "Hochlande",
@@ -871,7 +871,7 @@
    "region": "fl_216_183"
   },
   {
-   "name": "Gratwarte",
+   "name": "Knuts Turm",
    "art": "turm",
    "artname": "Wachturm",
    "land": "Hochlande",
@@ -884,7 +884,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Gamsfeuer",
+   "name": "Enzianfeuer",
    "art": "leuchtfeuer",
    "artname": "Leuchtfeuer",
    "land": "Hochlande",
@@ -897,7 +897,7 @@
    "region": "fl_201_183"
   },
   {
-   "name": "Sturmhof",
+   "name": "Hof am Gletscherbach",
    "art": "hof",
    "artname": "Hof",
    "land": "Hochlande",
@@ -910,7 +910,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Auf der Alm",
+   "name": "Steinbockruh",
    "art": "ruine",
    "artname": "Ruine",
    "land": "Hochlande",
@@ -923,7 +923,7 @@
    "region": "fl_231_169"
   },
   {
-   "name": "Halvars Turm",
+   "name": "Erzturm",
    "art": "turm",
    "artname": "Wachturm",
    "land": "Hochlande",
@@ -936,7 +936,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Brynjas Kate",
+   "name": "Ingrids Kate",
    "art": "fischer",
    "artname": "Fischerhütte",
    "land": "Hochlande",
@@ -949,7 +949,7 @@
    "region": "fl_216_183"
   },
   {
-   "name": "Gorms Schrein",
+   "name": "Schrein am Bergsee",
    "art": "schrein",
    "artname": "Schrein",
    "land": "Hochlande",
@@ -962,7 +962,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Bärenhöhle",
+   "name": "Wettergrotte",
    "art": "hoehle",
    "artname": "Höhleneingang",
    "land": "Hochlande",
@@ -975,7 +975,7 @@
    "region": "fl_231_155"
   },
   {
-   "name": "Enzianruh",
+   "name": "Firnruh",
    "art": "ruine",
    "artname": "Ruine",
    "land": "Hochlande",
@@ -988,7 +988,7 @@
    "region": "fl_231_169"
   },
   {
-   "name": "Eisenruh",
+   "name": "Felsruh",
    "art": "ruine",
    "artname": "Ruine",
    "land": "Hochlande",
@@ -1001,7 +1001,7 @@
    "region": "fl_231_169"
   },
   {
-   "name": "Rabenruh",
+   "name": "Zirbenruh",
    "art": "ruine",
    "artname": "Ruine",
    "land": "Hochlande",
@@ -1014,7 +1014,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Unterm Gipfel",
+   "name": "Rabenruh",
    "art": "ruine",
    "artname": "Ruine",
    "land": "Hochlande",
@@ -1027,7 +1027,7 @@
    "region": "fl_231_169"
   },
   {
-   "name": "Letzter Hof",
+   "name": "Toves Hof",
    "art": "hof",
    "artname": "Hof",
    "land": "Hochlande",
@@ -1040,7 +1040,7 @@
    "region": "fl_216_183"
   },
   {
-   "name": "Wetterleuchte",
+   "name": "Klammfeuer",
    "art": "leuchtfeuer",
    "artname": "Leuchtfeuer",
    "land": "Hochlande",
@@ -1053,7 +1053,7 @@
    "region": "fl_216_183"
   },
   {
-   "name": "Enziankreuz",
+   "name": "Hildes Schrein",
    "art": "schrein",
    "artname": "Schrein",
    "land": "Hochlande",
@@ -1066,7 +1066,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Felsschrein",
+   "name": "Halvars Schrein",
    "art": "schrein",
    "artname": "Schrein",
    "land": "Hochlande",
@@ -1079,7 +1079,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Hildes Schrein",
+   "name": "Adlerkreuz",
    "art": "schrein",
    "artname": "Schrein",
    "land": "Hochlande",
@@ -1092,7 +1092,7 @@
    "region": "fl_231_169"
   },
   {
-   "name": "Eisenwarte",
+   "name": "Gratwacht",
    "art": "turm",
    "artname": "Wachturm",
    "land": "Hochlande",
@@ -1105,7 +1105,7 @@
    "region": "fl_216_183"
   },
   {
-   "name": "Nebelruh",
+   "name": "Eisenruh",
    "art": "ruine",
    "artname": "Ruine",
    "land": "Hochlande",
@@ -1118,7 +1118,7 @@
    "region": "fl_231_169"
   },
   {
-   "name": "Winterloch",
+   "name": "Frostloch",
    "art": "hoehle",
    "artname": "Höhleneingang",
    "land": "Hochlande",
@@ -1131,7 +1131,7 @@
    "region": "fl_216_155"
   },
   {
-   "name": "Firnruh",
+   "name": "Wetterruh",
    "art": "ruine",
    "artname": "Ruine",
    "land": "Hochlande",
@@ -1144,7 +1144,7 @@
    "region": "fl_231_183"
   },
   {
-   "name": "Knuts Pferch",
+   "name": "Lawinenpferch",
    "art": "hirten",
    "artname": "Hirtenlager",
    "land": "Hochlande",
@@ -1157,7 +1157,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Toves Pferch",
+   "name": "Hochalm",
    "art": "hirten",
    "artname": "Hirtenlager",
    "land": "Hochlande",
@@ -1170,7 +1170,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Wolkenfeuer",
+   "name": "Moosfeuer",
    "art": "leuchtfeuer",
    "artname": "Leuchtfeuer",
    "land": "Hochlande",
@@ -1183,7 +1183,7 @@
    "region": "fl_201_183"
   },
   {
-   "name": "Hof am Gletscherbach",
+   "name": "Wolkenhof",
    "art": "hof",
    "artname": "Hof",
    "land": "Hochlande",
@@ -1196,7 +1196,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Hirschwarte",
+   "name": "Wolkenturm",
    "art": "turm",
    "artname": "Wachturm",
    "land": "Hochlande",
@@ -1209,7 +1209,7 @@
    "region": "fl_216_155"
   },
   {
-   "name": "Lawinenhof",
+   "name": "Brynjas Hof",
    "art": "hof",
    "artname": "Hof",
    "land": "Hochlande",
@@ -1222,7 +1222,7 @@
    "region": "fl_201_183"
   },
   {
-   "name": "Wolkenhof",
+   "name": "Adlerhof",
    "art": "hof",
    "artname": "Hof",
    "land": "Hochlande",
@@ -1235,7 +1235,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Ulfs Kate",
+   "name": "Zirbenkate",
    "art": "fischer",
    "artname": "Fischerhütte",
    "land": "Hochlande",
@@ -1248,7 +1248,7 @@
    "region": "fl_231_183"
   },
   {
-   "name": "Alter Stollen",
+   "name": "Hohenloch",
    "art": "hoehle",
    "artname": "Höhleneingang",
    "land": "Hochlande",
@@ -1261,7 +1261,7 @@
    "region": "fl_216_155"
   },
   {
-   "name": "Gratwacht",
+   "name": "Sigruns Turm",
    "art": "turm",
    "artname": "Wachturm",
    "land": "Hochlande",
@@ -1274,7 +1274,7 @@
    "region": "fl_231_155"
   },
   {
-   "name": "Adlerkate",
+   "name": "Stens Kate",
    "art": "fischer",
    "artname": "Fischerhütte",
    "land": "Hochlande",
@@ -1287,7 +1287,7 @@
    "region": "fl_216_183"
   },
   {
-   "name": "Zirbenfeuer",
+   "name": "Rabenfeuer",
    "art": "leuchtfeuer",
    "artname": "Leuchtfeuer",
    "land": "Hochlande",
@@ -1300,7 +1300,7 @@
    "region": "fl_231_183"
   },
   {
-   "name": "Drei Almen",
+   "name": "Hochweiler",
    "art": "weiler",
    "artname": "Weiler",
    "land": "Hochlande",
@@ -1313,7 +1313,7 @@
    "region": "fl_231_169"
   },
   {
-   "name": "Zirbenwarte",
+   "name": "Rabenturm",
    "art": "turm",
    "artname": "Wachturm",
    "land": "Hochlande",
@@ -1326,7 +1326,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Stens Kate",
+   "name": "Enziankate",
    "art": "fischer",
    "artname": "Fischerhütte",
    "land": "Hochlande",
@@ -1339,7 +1339,7 @@
    "region": "fl_216_183"
   },
   {
-   "name": "Silberkate",
+   "name": "Wetterkate",
    "art": "fischer",
    "artname": "Fischerhütte",
    "land": "Hochlande",
@@ -1352,7 +1352,7 @@
    "region": "fl_201_183"
   },
   {
-   "name": "Hochweiler",
+   "name": "Drei Almen",
    "art": "weiler",
    "artname": "Weiler",
    "land": "Hochlande",
@@ -1365,7 +1365,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Rabenturm",
+   "name": "Schieferturm",
    "art": "turm",
    "artname": "Wachturm",
    "land": "Hochlande",
@@ -1378,7 +1378,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Adlerwarte",
+   "name": "Lärchenwarte",
    "art": "turm",
    "artname": "Wachturm",
    "land": "Hochlande",
@@ -1391,7 +1391,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Gamsbrunnen",
+   "name": "Gratbrunnen",
    "art": "brunnen",
    "artname": "Brunnen",
    "land": "Hochlande",
@@ -1404,7 +1404,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Adlerlager",
+   "name": "Wolkenlager",
    "art": "jaeger",
    "artname": "Jägerlager",
    "land": "Hochlande",
@@ -1417,7 +1417,7 @@
    "region": "fl_201_183"
   },
   {
-   "name": "Hirschleuchte",
+   "name": "Gamsleuchte",
    "art": "leuchtfeuer",
    "artname": "Leuchtfeuer",
    "land": "Hochlande",
@@ -1430,7 +1430,7 @@
    "region": "fl_201_169"
   },
   {
-   "name": "Steinbockwarte",
+   "name": "Lawinenturm",
    "art": "turm",
    "artname": "Wachturm",
    "land": "Hochlande",
@@ -1443,7 +1443,7 @@
    "region": "fl_231_169"
   },
   {
-   "name": "Firnwacht",
+   "name": "Sturmwarte",
    "art": "turm",
    "artname": "Wachturm",
    "land": "Hochlande",
@@ -1456,7 +1456,7 @@
    "region": "fl_201_169"
   },
   {
-   "name": "Rabenkate",
+   "name": "Adlerkate",
    "art": "fischer",
    "artname": "Fischerhütte",
    "land": "Hochlande",
@@ -1469,7 +1469,7 @@
    "region": "fl_216_183"
   },
   {
-   "name": "Mooskate",
+   "name": "Silberkate",
    "art": "fischer",
    "artname": "Fischerhütte",
    "land": "Hochlande",
@@ -1482,7 +1482,7 @@
    "region": "fl_231_183"
   },
   {
-   "name": "Bergkristallkate",
+   "name": "Hohenkate",
    "art": "fischer",
    "artname": "Fischerhütte",
    "land": "Hochlande",
@@ -1495,7 +1495,7 @@
    "region": "fl_231_183"
   },
   {
-   "name": "Murmelkate",
+   "name": "Felskate",
    "art": "fischer",
    "artname": "Fischerhütte",
    "land": "Hochlande",
@@ -1508,7 +1508,7 @@
    "region": "fl_231_183"
   },
   {
-   "name": "Lager am Frostquell",
+   "name": "Lager am Reifbach",
    "art": "jaeger",
    "artname": "Jägerlager",
    "land": "Hochlande",
@@ -1521,7 +1521,7 @@
    "region": "fl_216_155"
   },
   {
-   "name": "Lawinenwarte",
+   "name": "Erzwacht",
    "art": "turm",
    "artname": "Wachturm",
    "land": "Hochlande",
@@ -1534,7 +1534,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Eisenfeuer",
+   "name": "Gletscherfeuer",
    "art": "leuchtfeuer",
    "artname": "Leuchtfeuer",
    "land": "Hochlande",
@@ -1547,7 +1547,7 @@
    "region": "fl_216_183"
   },
   {
-   "name": "Gratloch",
+   "name": "Bärenhöhle",
    "art": "hoehle",
    "artname": "Höhleneingang",
    "land": "Hochlande",
@@ -1560,7 +1560,7 @@
    "region": "fl_216_155"
   },
   {
-   "name": "Felswinkel",
+   "name": "Firnfeld",
    "art": "weiler",
    "artname": "Weiler",
    "land": "Hochlande",
@@ -1573,7 +1573,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Enzianleuchte",
+   "name": "Nebelfeuer",
    "art": "leuchtfeuer",
    "artname": "Leuchtfeuer",
    "land": "Hochlande",
@@ -1586,7 +1586,7 @@
    "region": "fl_216_183"
   },
   {
-   "name": "Karleuchte",
+   "name": "Bärenfeuer",
    "art": "leuchtfeuer",
    "artname": "Leuchtfeuer",
    "land": "Hochlande",
@@ -1599,7 +1599,7 @@
    "region": "fl_201_169"
   },
   {
-   "name": "Weißlager",
+   "name": "Winterlager",
    "art": "jaeger",
    "artname": "Jägerlager",
    "land": "Hochlande",
@@ -1612,7 +1612,7 @@
    "region": "fl_216_155"
   },
   {
-   "name": "Hochalm",
+   "name": "Sennhütte",
    "art": "hirten",
    "artname": "Hirtenlager",
    "land": "Hochlande",
@@ -1625,7 +1625,7 @@
    "region": "fl_216_183"
   },
   {
-   "name": "Reiflager",
+   "name": "Sturmlager",
    "art": "jaeger",
    "artname": "Jägerlager",
    "land": "Hochlande",
@@ -1638,7 +1638,7 @@
    "region": "fl_216_155"
   },
   {
-   "name": "Gletscherau",
+   "name": "Murmelwinkel",
    "art": "weiler",
    "artname": "Weiler",
    "land": "Hochlande",
@@ -1651,7 +1651,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Nebelborn",
+   "name": "Zirbenborn",
    "art": "brunnen",
    "artname": "Brunnen",
    "land": "Hochlande",
@@ -1664,7 +1664,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Wolkenbrunnen",
+   "name": "Eisenbrunnen",
    "art": "brunnen",
    "artname": "Brunnen",
    "land": "Hochlande",
@@ -1677,7 +1677,7 @@
    "region": "fl_216_169"
   },
   {
-   "name": "Wetterfeuer",
+   "name": "Bergkristallleuchte",
    "art": "leuchtfeuer",
    "artname": "Leuchtfeuer",
    "land": "Hochlande",
@@ -1690,7 +1690,7 @@
    "region": "fl_216_183"
   },
   {
-   "name": "Sturmleuchte",
+   "name": "Steinbockfeuer",
    "art": "leuchtfeuer",
    "artname": "Leuchtfeuer",
    "land": "Hochlande",
@@ -1703,7 +1703,7 @@
    "region": "fl_231_183"
   },
   {
-   "name": "Zirbenhöhle",
+   "name": "Alter Stollen",
    "art": "hoehle",
    "artname": "Höhleneingang",
    "land": "Hochlande",
@@ -1716,7 +1716,7 @@
    "region": "fl_231_169"
   },
   {
-   "name": "Hohenloch",
+   "name": "Karloch",
    "art": "hoehle",
    "artname": "Höhleneingang",
    "land": "Hochlande",
@@ -1729,7 +1729,7 @@
    "region": "fl_231_169"
   },
   {
-   "name": "Schieferbrunnen",
+   "name": "Hirschbrunnen",
    "art": "brunnen",
    "artname": "Brunnen",
    "land": "Hochlande",

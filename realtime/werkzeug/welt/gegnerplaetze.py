@@ -73,10 +73,10 @@ for _m, _grund in _mauern:
         for _y in range(int(_m[1]) - 4, int(_m[3]) + 5, 12): ausnahmen.append({'x': _x, 'y': _y, 'r': 17, 'grund': _grund})
 AUS = np.zeros((H, B), bool); yy, xx = np.mgrid[0:H, 0:B]
 for a in ausnahmen:
-    cx, cy, r = int(a['x'] - X0), int(a['y'] - Y0), int(math.ceil(a['r']))
+    cx, cy, r = int(a['x'] - X0), int(a['y'] - Y0), int(math.ceil(a['r'])) + 1
     if not (0 <= cx < B and 0 <= cy < H): continue
     ys, xs = slice(max(0, cy - r), min(H, cy + r + 1)), slice(max(0, cx - r), min(B, cx + r + 1))
-    AUS[ys, xs] |= (xx[ys, xs] - cx) ** 2 + (yy[ys, xs] - cy) ** 2 <= a['r'] ** 2
+    AUS[ys, xs] |= (xx[ys, xs] + 0.5 - (a['x'] - X0)) ** 2 + (yy[ys, xs] + 0.5 - (a['y'] - Y0)) ** 2 <= (a['r'] + 0.5) ** 2   # Feldmitte gegen den echten Punkt (sonst rutscht ein Platz am Rand knapp hinein)
 # kleine Inselchen (Riedbulten, Felsen im Meer): keine Gegner nötig
 lab, nlab = ndimage.label(geh); groesse = ndimage.sum(np.ones_like(lab), lab, range(1, nlab + 1))
 gross = np.isin(lab, np.where(groesse >= 400)[0] + 1)

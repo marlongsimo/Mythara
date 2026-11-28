@@ -57,6 +57,8 @@ ENDE = {'hof': ['hof'], 'weiler': ['au', 'feld', 'winkel'], 'muehle': ['mühle',
 BESITZ = {'hof': 'Hof', 'weiler': 'Winkel', 'muehle': 'Mühle', 'fischer': 'Kate', 'koehler': 'Meiler', 'hirten': 'Pferch', 'brunnen': 'Brunnen', 'jaeger': 'Jagdhütte', 'schrein': 'Schrein', 'turm': 'Turm'}
 AM = {'muehle': 'Mühle am {g}', 'jaeger': 'Lager am {g}', 'fischer': 'Kate am {g}', 'hof': 'Hof am {g}', 'schrein': 'Schrein am {g}', 'banditen': 'Versteck am {g}', 'hirten': 'Pferch am {g}', 'brunnen': 'Brunnen am {g}', 'koehler': 'Meiler am {g}'}
 benutzt = {n for n, _, _ in VORH} | {q['name'] for q in D['orte'] if q['besonders']}
+for _f in os.listdir(os.path.join(W, 'plaene')):   # Namen der anderen Schritte: weltweit eindeutig
+    if _f.startswith('kleinorte_schritt') and _f.endswith('.json') and _f != f'kleinorte_{schritt}.json': benutzt |= {q['name'] for q in json.load(open(os.path.join(W, 'plaene', _f), encoding='utf8'))['orte']}
 stamm_n, person_n, ende_n = Counter(), Counter(), Counter()
 def verwechselbar(name, x, y):
     w = name.split()[-1].lower()[:5] if ' ' not in name else name.lower()
