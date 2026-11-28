@@ -2689,6 +2689,2281 @@
    "x": 7379.0,
    "y": 7810.0,
    "ko": "ko_293"
+  },
+  {
+   "name": "Das Gläserne Feld",
+   "art": "Ort",
+   "x": 6831.0,
+   "y": 7031.0,
+   "ko": "ko_294"
+  },
+  {
+   "name": "Der Versunkene Turm",
+   "art": "Ruine",
+   "x": 7597.0,
+   "y": 6899.0,
+   "ko": "ko_295"
+  },
+  {
+   "name": "Das Skelett im Sand",
+   "art": "Ort",
+   "x": 7385.0,
+   "y": 6994.0,
+   "ko": "ko_296"
+  },
+  {
+   "name": "Dattellager",
+   "art": "Ort",
+   "x": 6907.8,
+   "y": 6791.7,
+   "ko": "ko_297"
+  },
+  {
+   "name": "Schattenrast",
+   "art": "Ort",
+   "x": 7422.0,
+   "y": 6580.0,
+   "ko": "ko_298"
+  },
+  {
+   "name": "Ascheruh",
+   "art": "Ruine",
+   "x": 7519.0,
+   "y": 7051.0,
+   "ko": "ko_299"
+  },
+  {
+   "name": "Mittagruh",
+   "art": "Ruine",
+   "x": 6952.0,
+   "y": 7090.0,
+   "ko": "ko_300"
+  },
+  {
+   "name": "Hinter der Großen Düne",
+   "art": "Ruine",
+   "x": 7378.0,
+   "y": 6502.0,
+   "ko": "ko_301"
+  },
+  {
+   "name": "Farahs Brunnen",
+   "art": "Ort",
+   "x": 7029.0,
+   "y": 7057.0,
+   "ko": "ko_302"
+  },
+  {
+   "name": "Dünenbrunnen",
+   "art": "Ort",
+   "x": 7104.0,
+   "y": 7108.0,
+   "ko": "ko_303"
+  },
+  {
+   "name": "Saidas Pferch",
+   "art": "Ort",
+   "x": 7098.0,
+   "y": 6829.0,
+   "ko": "ko_304"
+  },
+  {
+   "name": "Bei den Drei Dünen",
+   "art": "Ruine",
+   "x": 6646.0,
+   "y": 6967.0,
+   "ko": "ko_305"
+  },
+  {
+   "name": "Plündererlager",
+   "art": "Lager",
+   "x": 7018.3,
+   "y": 6699.7,
+   "ko": "ko_306"
+  },
+  {
+   "name": "Am Rand der Glut",
+   "art": "Ort",
+   "x": 6757.0,
+   "y": 6952.0,
+   "ko": "ko_307"
+  },
+  {
+   "name": "Zahras Brunnen",
+   "art": "Ort",
+   "x": 7209.0,
+   "y": 6892.0,
+   "ko": "ko_308"
+  },
+  {
+   "name": "Im Dünental",
+   "art": "Ruine",
+   "x": 7181.9,
+   "y": 7061.2,
+   "ko": "ko_309"
+  },
+  {
+   "name": "Ziegenrast",
+   "art": "Ort",
+   "x": 7404.0,
+   "y": 6652.0,
+   "ko": "ko_310"
+  },
+  {
+   "name": "Rahims Brunnen",
+   "art": "Ort",
+   "x": 6672.0,
+   "y": 6802.0,
+   "ko": "ko_311"
+  },
+  {
+   "name": "Kamelrast",
+   "art": "Ort",
+   "x": 7233.0,
+   "y": 6721.0,
+   "ko": "ko_312"
+  },
+  {
+   "name": "Aschelager",
+   "art": "Ort",
+   "x": 6948.0,
+   "y": 6871.0,
+   "ko": "ko_313"
+  },
+  {
+   "name": "Am Glasfeld",
+   "art": "Ruine",
+   "x": 6772.0,
+   "y": 7189.0,
+   "ko": "ko_314"
+  },
+  {
+   "name": "Schrein am Glutbach",
+   "art": "Ort",
+   "x": 6858.0,
+   "y": 6934.0,
+   "ko": "ko_315"
+  },
+  {
+   "name": "Karawanenrast",
+   "art": "Ort",
+   "x": 7416.0,
+   "y": 7204.0,
+   "ko": "ko_316"
+  },
+  {
+   "name": "Am Schattenfels",
+   "art": "Ruine",
+   "x": 7114.0,
+   "y": 6520.0,
+   "ko": "ko_317"
+  },
+  {
+   "name": "Brandstein",
+   "art": "Ort",
+   "x": 7348.0,
+   "y": 6856.0,
+   "ko": "ko_318"
+  },
+  {
+   "name": "Salzruh",
+   "art": "Ruine",
+   "x": 6886.0,
+   "y": 7135.0,
+   "ko": "ko_319"
+  },
+  {
+   "name": "Skorpionstein",
+   "art": "Ort",
+   "x": 7204.0,
+   "y": 6628.0,
+   "ko": "ko_320"
+  },
+  {
+   "name": "Mittagkreuz",
+   "art": "Ort",
+   "x": 6663.0,
+   "y": 7036.0,
+   "ko": "ko_321"
+  },
+  {
+   "name": "Feuerkreuz",
+   "art": "Ort",
+   "x": 6996.0,
+   "y": 6997.0,
+   "ko": "ko_322"
+  },
+  {
+   "name": "Feuerruh",
+   "art": "Ruine",
+   "x": 6757.0,
+   "y": 7039.0,
+   "ko": "ko_323"
+  },
+  {
+   "name": "Geierstein",
+   "art": "Ort",
+   "x": 6940.4,
+   "y": 6683.9,
+   "ko": "ko_324"
+  },
+  {
+   "name": "Rastplatz",
+   "art": "Ort",
+   "x": 6804.0,
+   "y": 6850.0,
+   "ko": "ko_325"
+  },
+  {
+   "name": "Durstruh",
+   "art": "Ruine",
+   "x": 7012.0,
+   "y": 7174.0,
+   "ko": "ko_326"
+  },
+  {
+   "name": "Sonnenruh",
+   "art": "Ruine",
+   "x": 7138.9,
+   "y": 6858.4,
+   "ko": "ko_327"
+  },
+  {
+   "name": "Rußruh",
+   "art": "Ruine",
+   "x": 7285.0,
+   "y": 6565.0,
+   "ko": "ko_328"
+  },
+  {
+   "name": "Sonnennest",
+   "art": "Lager",
+   "x": 6730.0,
+   "y": 6874.0,
+   "ko": "ko_329"
+  },
+  {
+   "name": "Hannas Kate",
+   "art": "Ort",
+   "x": 7476.0,
+   "y": 6865.0,
+   "ko": "ko_330"
+  },
+  {
+   "name": "Echsenkate",
+   "art": "Ort",
+   "x": 7449.0,
+   "y": 7048.0,
+   "ko": "ko_331"
+  },
+  {
+   "name": "Geierkreuz",
+   "art": "Ort",
+   "x": 6972.0,
+   "y": 6613.0,
+   "ko": "ko_332"
+  },
+  {
+   "name": "Echsenhof",
+   "art": "Gehöft",
+   "x": 7503.0,
+   "y": 6508.0,
+   "ko": "ko_333"
+  },
+  {
+   "name": "Kahler Stein",
+   "art": "Ort",
+   "x": 7123.0,
+   "y": 6757.0,
+   "ko": "ko_334"
+  },
+  {
+   "name": "Schrein am Salzquell",
+   "art": "Ort",
+   "x": 6666.0,
+   "y": 7162.0,
+   "ko": "ko_335"
+  },
+  {
+   "name": "Wüstenstein",
+   "art": "Ort",
+   "x": 6691.0,
+   "y": 7093.0,
+   "ko": "ko_336"
+  },
+  {
+   "name": "Dattelstein",
+   "art": "Ort",
+   "x": 7297.0,
+   "y": 6997.0,
+   "ko": "ko_337"
+  },
+  {
+   "name": "Sonnensegel",
+   "art": "Ort",
+   "x": 7308.0,
+   "y": 6763.0,
+   "ko": "ko_338"
+  },
+  {
+   "name": "Drei Steine",
+   "art": "Ort",
+   "x": 7372.0,
+   "y": 6934.0,
+   "ko": "ko_339"
+  },
+  {
+   "name": "Nasirs Schrein",
+   "art": "Ort",
+   "x": 6918.0,
+   "y": 6976.0,
+   "ko": "ko_340"
+  },
+  {
+   "name": "Fährhütte",
+   "art": "Ort",
+   "x": 7470.0,
+   "y": 6967.0,
+   "ko": "ko_341"
+  },
+  {
+   "name": "Rußstein",
+   "art": "Ort",
+   "x": 7084.0,
+   "y": 6943.0,
+   "ko": "ko_342"
+  },
+  {
+   "name": "Versteck am Trockenquell",
+   "art": "Lager",
+   "x": 7021.0,
+   "y": 6802.0,
+   "ko": "ko_343"
+  },
+  {
+   "name": "Dünennest",
+   "art": "Lager",
+   "x": 7593.6,
+   "y": 7036.1,
+   "ko": "ko_344"
+  },
+  {
+   "name": "Durststein",
+   "art": "Ort",
+   "x": 7270.0,
+   "y": 6856.0,
+   "ko": "ko_345"
+  },
+  {
+   "name": "Skorpionlager",
+   "art": "Ort",
+   "x": 7044.0,
+   "y": 6904.0,
+   "ko": "ko_346"
+  },
+  {
+   "name": "Schlupfwinkel",
+   "art": "Lager",
+   "x": 7066.0,
+   "y": 6622.0,
+   "ko": "ko_347"
+  },
+  {
+   "name": "Sandnest",
+   "art": "Lager",
+   "x": 6694.0,
+   "y": 7243.0,
+   "ko": "ko_348"
+  },
+  {
+   "name": "Alte Zisterne",
+   "art": "Ort",
+   "x": 7080.0,
+   "y": 7042.0,
+   "ko": "ko_349"
+  },
+  {
+   "name": "Sandkreuz",
+   "art": "Ort",
+   "x": 6684.0,
+   "y": 6331.0,
+   "ko": "ko_350"
+  },
+  {
+   "name": "Schrein am Bitterborn",
+   "art": "Ort",
+   "x": 7293.0,
+   "y": 6919.0,
+   "ko": "ko_351"
+  },
+  {
+   "name": "Flusshütte",
+   "art": "Ort",
+   "x": 7368.0,
+   "y": 7084.0,
+   "ko": "ko_352"
+  },
+  {
+   "name": "Uferfeuer",
+   "art": "Ort",
+   "x": 7173.0,
+   "y": 6496.0,
+   "ko": "ko_353"
+  },
+  {
+   "name": "Jamils Schrein",
+   "art": "Ort",
+   "x": 6960.0,
+   "y": 7150.0,
+   "ko": "ko_354"
+  },
+  {
+   "name": "Schrein am Oasenteich",
+   "art": "Ort",
+   "x": 6999.0,
+   "y": 6535.0,
+   "ko": "ko_355"
+  },
+  {
+   "name": "Wüstenrast",
+   "art": "Ort",
+   "x": 7206.4,
+   "y": 6811.2,
+   "ko": "ko_356"
+  },
+  {
+   "name": "Letzter Quell",
+   "art": "Ort",
+   "x": 7242.0,
+   "y": 7285.0,
+   "ko": "ko_357"
+  },
+  {
+   "name": "Omars Schrein",
+   "art": "Ort",
+   "x": 7248.0,
+   "y": 7075.0,
+   "ko": "ko_358"
+  },
+  {
+   "name": "Brandlager",
+   "art": "Ort",
+   "x": 6972.0,
+   "y": 6763.0,
+   "ko": "ko_359"
+  },
+  {
+   "name": "Welshütte",
+   "art": "Ort",
+   "x": 7611.0,
+   "y": 7240.0,
+   "ko": "ko_360"
+  },
+  {
+   "name": "Dalias Schrein",
+   "art": "Ort",
+   "x": 6816.0,
+   "y": 7129.0,
+   "ko": "ko_361"
+  },
+  {
+   "name": "Idris Pferch",
+   "art": "Ort",
+   "x": 7365.0,
+   "y": 6790.0,
+   "ko": "ko_362"
+  },
+  {
+   "name": "Wüstenversteck",
+   "art": "Lager",
+   "x": 6799.0,
+   "y": 6910.0,
+   "ko": "ko_363"
+  },
+  {
+   "name": "Glutnest",
+   "art": "Lager",
+   "x": 7321.0,
+   "y": 6517.0,
+   "ko": "ko_364"
+  },
+  {
+   "name": "Salzrast",
+   "art": "Ort",
+   "x": 6876.0,
+   "y": 7255.0,
+   "ko": "ko_365"
+  },
+  {
+   "name": "Rußnest",
+   "art": "Lager",
+   "x": 6889.0,
+   "y": 7069.0,
+   "ko": "ko_366"
+  },
+  {
+   "name": "Laylas Brunnen",
+   "art": "Ort",
+   "x": 7170.0,
+   "y": 6679.0,
+   "ko": "ko_367"
+  },
+  {
+   "name": "Karims Kate",
+   "art": "Ort",
+   "x": 6567.0,
+   "y": 6756.4,
+   "ko": "ko_368"
+  },
+  {
+   "name": "Fährfeuer",
+   "art": "Ort",
+   "x": 7530.0,
+   "y": 6991.0,
+   "ko": "ko_369"
+  },
+  {
+   "name": "Durstrast",
+   "art": "Ort",
+   "x": 7287.0,
+   "y": 6694.0,
+   "ko": "ko_370"
+  },
+  {
+   "name": "Wüster Hof",
+   "art": "Gehöft",
+   "x": 7140.0,
+   "y": 7018.0,
+   "ko": "ko_371"
+  },
+  {
+   "name": "Skorpionnest",
+   "art": "Lager",
+   "x": 7543.0,
+   "y": 7102.0,
+   "ko": "ko_372"
+  },
+  {
+   "name": "Mittagwarte",
+   "art": "Ort",
+   "x": 6873.0,
+   "y": 6835.0,
+   "ko": "ko_373"
+  },
+  {
+   "name": "Glutborn",
+   "art": "Ort",
+   "x": 7365.0,
+   "y": 6604.0,
+   "ko": "ko_374"
+  },
+  {
+   "name": "Aschekate",
+   "art": "Ort",
+   "x": 7653.0,
+   "y": 7285.0,
+   "ko": "ko_375"
+  },
+  {
+   "name": "Salzbrunnen",
+   "art": "Ort",
+   "x": 7308.0,
+   "y": 7069.0,
+   "ko": "ko_376"
+  },
+  {
+   "name": "Brandkate",
+   "art": "Ort",
+   "x": 7620.0,
+   "y": 7084.0,
+   "ko": "ko_377"
+  },
+  {
+   "name": "Dattelpferch",
+   "art": "Ort",
+   "x": 7243.0,
+   "y": 6969.4,
+   "ko": "ko_378"
+  },
+  {
+   "name": "Wüstenwacht",
+   "art": "Ort",
+   "x": 6990.0,
+   "y": 6922.0,
+   "ko": "ko_379"
+  },
+  {
+   "name": "Witwenhof",
+   "art": "Gehöft",
+   "x": 6768.0,
+   "y": 6805.0,
+   "ko": "ko_380"
+  },
+  {
+   "name": "Geierpferch",
+   "art": "Ort",
+   "x": 7347.0,
+   "y": 6688.0,
+   "ko": "ko_381"
+  },
+  {
+   "name": "Feuerpferch",
+   "art": "Ort",
+   "x": 7053.0,
+   "y": 7243.0,
+   "ko": "ko_382"
+  },
+  {
+   "name": "Sonnenbrunnen",
+   "art": "Ort",
+   "x": 6747.0,
+   "y": 7120.0,
+   "ko": "ko_383"
+  },
+  {
+   "name": "Sandbrunnen",
+   "art": "Ort",
+   "x": 6724.1,
+   "y": 6757.7,
+   "ko": "ko_384"
+  },
+  {
+   "name": "Dünenpferch",
+   "art": "Ort",
+   "x": 7179.0,
+   "y": 6751.0,
+   "ko": "ko_385"
+  },
+  {
+   "name": "Dünenruh",
+   "art": "Ort",
+   "x": 7071.0,
+   "y": 6730.0,
+   "ko": "ko_386"
+  },
+  {
+   "name": "Salzpferch",
+   "art": "Ort",
+   "x": 7050.0,
+   "y": 7108.0,
+   "ko": "ko_387"
+  },
+  {
+   "name": "Echsenlager",
+   "art": "Ort",
+   "x": 6917.0,
+   "y": 6568.0,
+   "ko": "ko_388"
+  },
+  {
+   "name": "Dünenfeld",
+   "art": "Ort",
+   "x": 6976.7,
+   "y": 6814.7,
+   "ko": "ko_389"
+  },
+  {
+   "name": "Sonnenpferch",
+   "art": "Ort",
+   "x": 7272.0,
+   "y": 6625.0,
+   "ko": "ko_390"
+  },
+  {
+   "name": "Dünenfeuer",
+   "art": "Ort",
+   "x": 7536.0,
+   "y": 6916.0,
+   "ko": "ko_391"
+  },
+  {
+   "name": "Dünenkate",
+   "art": "Ort",
+   "x": 6750.0,
+   "y": 7258.0,
+   "ko": "ko_392"
+  },
+  {
+   "name": "Glutwacht",
+   "art": "Ort",
+   "x": 6654.0,
+   "y": 6868.0,
+   "ko": "ko_393"
+  },
+  {
+   "name": "Glutkate",
+   "art": "Ort",
+   "x": 6954.0,
+   "y": 6505.0,
+   "ko": "ko_394"
+  },
+  {
+   "name": "Glutruh",
+   "art": "Ort",
+   "x": 7239.0,
+   "y": 6514.0,
+   "ko": "ko_395"
+  },
+  {
+   "name": "Glutfeld",
+   "art": "Ort",
+   "x": 7590.0,
+   "y": 7174.0,
+   "ko": "ko_396"
+  },
+  {
+   "name": "Kohlstelle",
+   "art": "Ort",
+   "x": 6468.0,
+   "y": 6763.0,
+   "ko": "ko_397"
+  },
+  {
+   "name": "Sonnenfeld",
+   "art": "Ort",
+   "x": 7433.0,
+   "y": 6700.9,
+   "ko": "ko_398"
+  },
+  {
+   "name": "Skorpionloch",
+   "art": "Ruine",
+   "x": 7419.0,
+   "y": 6862.0,
+   "ko": "ko_399"
+  },
+  {
+   "name": "Glutfeuer",
+   "art": "Ort",
+   "x": 7062.0,
+   "y": 6490.0,
+   "ko": "ko_400"
+  },
+  {
+   "name": "Letzter Hof",
+   "art": "Gehöft",
+   "x": 7047.0,
+   "y": 6979.0,
+   "ko": "ko_401"
+  },
+  {
+   "name": "Glutleuchte",
+   "art": "Ort",
+   "x": 7476.0,
+   "y": 6463.0,
+   "ko": "ko_402"
+  },
+  {
+   "name": "Hinter den Dünen",
+   "art": "Ort",
+   "x": 6838.0,
+   "y": 7216.0,
+   "ko": "ko_403"
+  },
+  {
+   "name": "Tonnest",
+   "art": "Lager",
+   "x": 7465.0,
+   "y": 7141.0,
+   "ko": "ko_404"
+  },
+  {
+   "name": "Ziegenruh",
+   "art": "Ruine",
+   "x": 7405.0,
+   "y": 7297.0,
+   "ko": "ko_405"
+  },
+  {
+   "name": "Ziegennest",
+   "art": "Lager",
+   "x": 6916.0,
+   "y": 7198.0,
+   "ko": "ko_406"
+  },
+  {
+   "name": "Skorpionrast",
+   "art": "Ort",
+   "x": 7524.0,
+   "y": 7210.0,
+   "ko": "ko_407"
+  },
+  {
+   "name": "Belos Schrein",
+   "art": "Ort",
+   "x": 7218.0,
+   "y": 7162.0,
+   "ko": "ko_408"
+  },
+  {
+   "name": "Staubbrunnen",
+   "art": "Ort",
+   "x": 7119.0,
+   "y": 7213.0,
+   "ko": "ko_409"
+  },
+  {
+   "name": "Windstein",
+   "art": "Ort",
+   "x": 7159.0,
+   "y": 7132.0,
+   "ko": "ko_410"
+  },
+  {
+   "name": "Kupferstein",
+   "art": "Ort",
+   "x": 7324.0,
+   "y": 7153.0,
+   "ko": "ko_411"
+  },
+  {
+   "name": "Sandstein",
+   "art": "Ort",
+   "x": 7147.0,
+   "y": 7261.0,
+   "ko": "ko_412"
+  },
+  {
+   "name": "Feigennest",
+   "art": "Lager",
+   "x": 7312.0,
+   "y": 7243.0,
+   "ko": "ko_413"
+  },
+  {
+   "name": "Im Lehmgrund",
+   "art": "Ort",
+   "x": 7462.0,
+   "y": 7270.0,
+   "ko": "ko_414"
+  },
+  {
+   "name": "Kupfernest",
+   "art": "Lager",
+   "x": 7354.0,
+   "y": 7300.0,
+   "ko": "ko_415"
+  },
+  {
+   "name": "Sonnenrast",
+   "art": "Ort",
+   "x": 6983.9,
+   "y": 7264.3,
+   "ko": "ko_416"
+  },
+  {
+   "name": "Ockerruh",
+   "art": "Ruine",
+   "x": 7546.0,
+   "y": 7285.0,
+   "ko": "ko_417"
+  },
+  {
+   "name": "Imras Brunnen",
+   "art": "Ort",
+   "x": 7170.0,
+   "y": 7183.0,
+   "ko": "ko_418"
+  },
+  {
+   "name": "Feigenruh",
+   "art": "Ruine",
+   "x": 7246.0,
+   "y": 7219.0,
+   "ko": "ko_419"
+  },
+  {
+   "name": "Odais Pferch",
+   "art": "Ort",
+   "x": 6810.0,
+   "y": 7264.0,
+   "ko": "ko_420"
+  },
+  {
+   "name": "Die Neun Steine",
+   "art": "Ort",
+   "x": 7387.0,
+   "y": 7147.0,
+   "ko": "ko_421"
+  },
+  {
+   "name": "Rotnest",
+   "art": "Lager",
+   "x": 7366.0,
+   "y": 7231.0,
+   "ko": "ko_422"
+  },
+  {
+   "name": "Staubnest",
+   "art": "Lager",
+   "x": 7264.0,
+   "y": 7147.0,
+   "ko": "ko_423"
+  },
+  {
+   "name": "Hirsestein",
+   "art": "Ort",
+   "x": 7192.0,
+   "y": 7231.0,
+   "ko": "ko_424"
+  },
+  {
+   "name": "Salzstein",
+   "art": "Ort",
+   "x": 7111.0,
+   "y": 7159.0,
+   "ko": "ko_425"
+  },
+  {
+   "name": "Sonnenstein",
+   "art": "Ort",
+   "x": 7072.0,
+   "y": 7300.0,
+   "ko": "ko_426"
+  },
+  {
+   "name": "Tonbrunnen",
+   "art": "Ort",
+   "x": 6933.0,
+   "y": 7246.0,
+   "ko": "ko_427"
+  },
+  {
+   "name": "Selas Schrein",
+   "art": "Ort",
+   "x": 6642.0,
+   "y": 7102.0,
+   "ko": "ko_428"
+  },
+  {
+   "name": "Zimtkreuz",
+   "art": "Ort",
+   "x": 7296.0,
+   "y": 7294.0,
+   "ko": "ko_429"
+  },
+  {
+   "name": "Hirseschrein",
+   "art": "Ort",
+   "x": 7539.0,
+   "y": 7159.0,
+   "ko": "ko_430"
+  },
+  {
+   "name": "Ubars Brunnen",
+   "art": "Ort",
+   "x": 6681.0,
+   "y": 7300.0,
+   "ko": "ko_431"
+  },
+  {
+   "name": "Der Seufzerfels",
+   "art": "Ort",
+   "x": 6421.0,
+   "y": 7532.0,
+   "ko": "ko_432"
+  },
+  {
+   "name": "Das Strandgutlager",
+   "art": "Ort",
+   "x": 6030.0,
+   "y": 6823.0,
+   "ko": "ko_433"
+  },
+  {
+   "name": "Kieselwarte",
+   "art": "Ort",
+   "x": 6260.7,
+   "y": 7206.5,
+   "ko": "ko_434"
+  },
+  {
+   "name": "Versteck am Priel",
+   "art": "Lager",
+   "x": 6385.0,
+   "y": 7441.0,
+   "ko": "ko_435"
+  },
+  {
+   "name": "Tangnest",
+   "art": "Lager",
+   "x": 6487.0,
+   "y": 7546.0,
+   "ko": "ko_436"
+  },
+  {
+   "name": "An der Brandung",
+   "art": "Ruine",
+   "x": 6547.0,
+   "y": 7609.0,
+   "ko": "ko_437"
+  },
+  {
+   "name": "Muschelmühle",
+   "art": "Ort",
+   "x": 6166.3,
+   "y": 6870.7,
+   "ko": "ko_438"
+  },
+  {
+   "name": "Rifffeld",
+   "art": "Ort",
+   "x": 6335.0,
+   "y": 7291.0,
+   "ko": "ko_439"
+  },
+  {
+   "name": "Wellenschrein",
+   "art": "Ort",
+   "x": 6199.8,
+   "y": 6791.4,
+   "ko": "ko_440"
+  },
+  {
+   "name": "Kieselnest",
+   "art": "Lager",
+   "x": 6096.6,
+   "y": 6839.4,
+   "ko": "ko_441"
+  },
+  {
+   "name": "Kjells Hof",
+   "art": "Gehöft",
+   "x": 6123.7,
+   "y": 7009.8,
+   "ko": "ko_442"
+  },
+  {
+   "name": "Am Kliff",
+   "art": "Ruine",
+   "x": 6595.0,
+   "y": 7651.0,
+   "ko": "ko_443"
+  },
+  {
+   "name": "Mangrovenruh",
+   "art": "Ruine",
+   "x": 6117.6,
+   "y": 7096.7,
+   "ko": "ko_444"
+  },
+  {
+   "name": "Wellenmühle",
+   "art": "Ort",
+   "x": 6210.0,
+   "y": 7105.0,
+   "ko": "ko_445"
+  },
+  {
+   "name": "Unterm Leuchtfeuer",
+   "art": "Gehöft",
+   "x": 6207.0,
+   "y": 6922.3,
+   "ko": "ko_446"
+  },
+  {
+   "name": "Krabbenhof",
+   "art": "Gehöft",
+   "x": 6300.0,
+   "y": 7252.0,
+   "ko": "ko_447"
+  },
+  {
+   "name": "Am Strandhafer",
+   "art": "Ort",
+   "x": 6442.0,
+   "y": 7477.0,
+   "ko": "ko_448"
+  },
+  {
+   "name": "Gischtfeuer",
+   "art": "Ort",
+   "x": 6141.3,
+   "y": 6794.5,
+   "ko": "ko_449"
+  },
+  {
+   "name": "Hiddes Kate",
+   "art": "Ort",
+   "x": 6369.0,
+   "y": 7498.0,
+   "ko": "ko_450"
+  },
+  {
+   "name": "Der Uralte Feigenbaum",
+   "art": "Ort",
+   "x": 6536.0,
+   "y": 7384.0,
+   "ko": "ko_451"
+  },
+  {
+   "name": "Die Steinernen Wächter",
+   "art": "Ort",
+   "x": 6304.8,
+   "y": 6827.9,
+   "ko": "ko_452"
+  },
+  {
+   "name": "Rankenmeiler",
+   "art": "Ort",
+   "x": 6342.0,
+   "y": 7042.0,
+   "ko": "ko_453"
+  },
+  {
+   "name": "Am Mangrovenrand",
+   "art": "Ruine",
+   "x": 6580.0,
+   "y": 7297.0,
+   "ko": "ko_454"
+  },
+  {
+   "name": "Rankenruh",
+   "art": "Ruine",
+   "x": 6559.0,
+   "y": 7093.0,
+   "ko": "ko_455"
+  },
+  {
+   "name": "Am Nebelhang",
+   "art": "Ruine",
+   "x": 6310.0,
+   "y": 6958.0,
+   "ko": "ko_456"
+  },
+  {
+   "name": "Amaras Schrein",
+   "art": "Ort",
+   "x": 6295.3,
+   "y": 7005.0,
+   "ko": "ko_457"
+  },
+  {
+   "name": "Orchideennest",
+   "art": "Lager",
+   "x": 6622.0,
+   "y": 7396.0,
+   "ko": "ko_458"
+  },
+  {
+   "name": "Tias Turm",
+   "art": "Ort",
+   "x": 6417.9,
+   "y": 7137.8,
+   "ko": "ko_459"
+  },
+  {
+   "name": "Krötenhof",
+   "art": "Gehöft",
+   "x": 6504.0,
+   "y": 7210.0,
+   "ko": "ko_460"
+  },
+  {
+   "name": "Dunstruh",
+   "art": "Ruine",
+   "x": 6562.0,
+   "y": 7219.0,
+   "ko": "ko_461"
+  },
+  {
+   "name": "Echsennest",
+   "art": "Lager",
+   "x": 6604.0,
+   "y": 7171.0,
+   "ko": "ko_462"
+  },
+  {
+   "name": "Im Farngrund",
+   "art": "Ort",
+   "x": 6631.0,
+   "y": 7231.0,
+   "ko": "ko_463"
+  },
+  {
+   "name": "Orchideenkate",
+   "art": "Ort",
+   "x": 6374.4,
+   "y": 7212.0,
+   "ko": "ko_464"
+  },
+  {
+   "name": "Mooshof",
+   "art": "Gehöft",
+   "x": 6447.0,
+   "y": 6952.0,
+   "ko": "ko_465"
+  },
+  {
+   "name": "Unterm Blätterdach",
+   "art": "Ort",
+   "x": 6251.0,
+   "y": 7060.0,
+   "ko": "ko_466"
+  },
+  {
+   "name": "Kanoas Jagdhütte",
+   "art": "Ort",
+   "x": 6407.7,
+   "y": 6807.6,
+   "ko": "ko_467"
+  },
+  {
+   "name": "Bei den Hohen Farnen",
+   "art": "Ruine",
+   "x": 6553.0,
+   "y": 6835.0,
+   "ko": "ko_468"
+  },
+  {
+   "name": "Nalus Hof",
+   "art": "Gehöft",
+   "x": 6525.0,
+   "y": 6919.0,
+   "ko": "ko_469"
+  },
+  {
+   "name": "Im Lianenwald",
+   "art": "Ort",
+   "x": 6317.0,
+   "y": 7183.0,
+   "ko": "ko_470"
+  },
+  {
+   "name": "Regenkreuz",
+   "art": "Ort",
+   "x": 6534.0,
+   "y": 7159.0,
+   "ko": "ko_471"
+  },
+  {
+   "name": "Palmenruh",
+   "art": "Ruine",
+   "x": 6592.0,
+   "y": 6901.0,
+   "ko": "ko_472"
+  },
+  {
+   "name": "Lianennest",
+   "art": "Lager",
+   "x": 6574.0,
+   "y": 7546.0,
+   "ko": "ko_473"
+  },
+  {
+   "name": "Dunststein",
+   "art": "Ort",
+   "x": 6589.0,
+   "y": 7027.0,
+   "ko": "ko_474"
+  },
+  {
+   "name": "Versteck am Regenquell",
+   "art": "Lager",
+   "x": 6259.0,
+   "y": 6778.0,
+   "ko": "ko_475"
+  },
+  {
+   "name": "Moosnest",
+   "art": "Lager",
+   "x": 6592.0,
+   "y": 7483.0,
+   "ko": "ko_476"
+  },
+  {
+   "name": "Lianenruh",
+   "art": "Ruine",
+   "x": 6244.0,
+   "y": 6868.0,
+   "ko": "ko_477"
+  },
+  {
+   "name": "Lager am Nebelbach",
+   "art": "Ort",
+   "x": 6382.6,
+   "y": 6951.7,
+   "ko": "ko_478"
+  },
+  {
+   "name": "Mangohof",
+   "art": "Gehöft",
+   "x": 6477.0,
+   "y": 7147.0,
+   "ko": "ko_479"
+  },
+  {
+   "name": "Tukanlager",
+   "art": "Ort",
+   "x": 6422.1,
+   "y": 6853.1,
+   "ko": "ko_480"
+  },
+  {
+   "name": "Regenstein",
+   "art": "Ort",
+   "x": 6346.6,
+   "y": 6794.5,
+   "ko": "ko_481"
+  },
+  {
+   "name": "Mangobrunnen",
+   "art": "Ort",
+   "x": 6522.0,
+   "y": 7036.0,
+   "ko": "ko_482"
+  },
+  {
+   "name": "Samis Jagdhütte",
+   "art": "Ort",
+   "x": 6614.0,
+   "y": 6787.3,
+   "ko": "ko_483"
+  },
+  {
+   "name": "Brunnen am Krötenteich",
+   "art": "Ort",
+   "x": 6525.0,
+   "y": 7270.0,
+   "ko": "ko_484"
+  },
+  {
+   "name": "Meiler am Schwarzen Fluss",
+   "art": "Ort",
+   "x": 6480.0,
+   "y": 6880.0,
+   "ko": "ko_485"
+  },
+  {
+   "name": "Ruas Hof",
+   "art": "Gehöft",
+   "x": 6465.0,
+   "y": 7411.0,
+   "ko": "ko_486"
+  },
+  {
+   "name": "Lios Hof",
+   "art": "Gehöft",
+   "x": 6528.0,
+   "y": 7327.0,
+   "ko": "ko_487"
+  },
+  {
+   "name": "Farnhof",
+   "art": "Gehöft",
+   "x": 6423.0,
+   "y": 7228.0,
+   "ko": "ko_488"
+  },
+  {
+   "name": "Tukanwarte",
+   "art": "Ort",
+   "x": 6276.7,
+   "y": 7153.2,
+   "ko": "ko_489"
+  },
+  {
+   "name": "Feigenschrein",
+   "art": "Ort",
+   "x": 6357.0,
+   "y": 7114.0,
+   "ko": "ko_490"
+  },
+  {
+   "name": "Papageiennest",
+   "art": "Lager",
+   "x": 6604.0,
+   "y": 7594.0,
+   "ko": "ko_491"
+  },
+  {
+   "name": "Farnnest",
+   "art": "Lager",
+   "x": 6604.0,
+   "y": 7348.0,
+   "ko": "ko_492"
+  },
+  {
+   "name": "Kalter Hof",
+   "art": "Gehöft",
+   "x": 6513.0,
+   "y": 6973.0,
+   "ko": "ko_493"
+  },
+  {
+   "name": "Der Adlerhorst",
+   "art": "Ort",
+   "x": 7672.0,
+   "y": 6016.0,
+   "ko": "ko_494"
+  },
+  {
+   "name": "Das Eiserne Kreuz",
+   "art": "Ort",
+   "x": 7236.0,
+   "y": 5231.0,
+   "ko": "ko_495"
+  },
+  {
+   "name": "Der Schlafende Riese",
+   "art": "Ort",
+   "x": 7701.0,
+   "y": 5504.0,
+   "ko": "ko_496"
+  },
+  {
+   "name": "Klammnest",
+   "art": "Lager",
+   "x": 6912.1,
+   "y": 6117.1,
+   "ko": "ko_497"
+  },
+  {
+   "name": "Über der Klamm",
+   "art": "Gehöft",
+   "x": 6885.0,
+   "y": 5830.0,
+   "ko": "ko_498"
+  },
+  {
+   "name": "Erzwinkel",
+   "art": "Ort",
+   "x": 7277.0,
+   "y": 5599.0,
+   "ko": "ko_499"
+  },
+  {
+   "name": "Karschrein",
+   "art": "Ort",
+   "x": 7608.0,
+   "y": 5977.0,
+   "ko": "ko_500"
+  },
+  {
+   "name": "Lärchenruh",
+   "art": "Ruine",
+   "x": 7069.0,
+   "y": 5680.0,
+   "ko": "ko_501"
+  },
+  {
+   "name": "Am Geröllhang",
+   "art": "Ort",
+   "x": 7558.0,
+   "y": 5770.0,
+   "ko": "ko_502"
+  },
+  {
+   "name": "Schrein am Wildbach",
+   "art": "Ort",
+   "x": 7674.0,
+   "y": 6100.0,
+   "ko": "ko_503"
+  },
+  {
+   "name": "Im Kar",
+   "art": "Ort",
+   "x": 7171.0,
+   "y": 6079.0,
+   "ko": "ko_504"
+  },
+  {
+   "name": "Schieferkate",
+   "art": "Ort",
+   "x": 7548.0,
+   "y": 6085.0,
+   "ko": "ko_505"
+  },
+  {
+   "name": "Hirschstein",
+   "art": "Ort",
+   "x": 7414.0,
+   "y": 6019.0,
+   "ko": "ko_506"
+  },
+  {
+   "name": "Versteck am Klammbach",
+   "art": "Lager",
+   "x": 7249.0,
+   "y": 6148.0,
+   "ko": "ko_507"
+  },
+  {
+   "name": "Silberhof",
+   "art": "Gehöft",
+   "x": 7245.0,
+   "y": 5668.0,
+   "ko": "ko_508"
+  },
+  {
+   "name": "Bergkristallschrein",
+   "art": "Ort",
+   "x": 7575.0,
+   "y": 5557.0,
+   "ko": "ko_509"
+  },
+  {
+   "name": "Firnkreuz",
+   "art": "Ort",
+   "x": 7428.0,
+   "y": 5875.0,
+   "ko": "ko_510"
+  },
+  {
+   "name": "Steinbockhöhle",
+   "art": "Ruine",
+   "x": 7461.0,
+   "y": 5506.0,
+   "ko": "ko_511"
+  },
+  {
+   "name": "Bärennest",
+   "art": "Lager",
+   "x": 7495.0,
+   "y": 5974.0,
+   "ko": "ko_512"
+  },
+  {
+   "name": "Versteck am Grünen See",
+   "art": "Lager",
+   "x": 7591.0,
+   "y": 5905.0,
+   "ko": "ko_513"
+  },
+  {
+   "name": "Hohenruh",
+   "art": "Ruine",
+   "x": 7675.0,
+   "y": 5857.0,
+   "ko": "ko_514"
+  },
+  {
+   "name": "Einars Hof",
+   "art": "Gehöft",
+   "x": 7128.0,
+   "y": 5977.0,
+   "ko": "ko_515"
+  },
+  {
+   "name": "Murmelstein",
+   "art": "Ort",
+   "x": 7360.0,
+   "y": 5404.0,
+   "ko": "ko_516"
+  },
+  {
+   "name": "Versteck am Schmelzwasser",
+   "art": "Lager",
+   "x": 7348.0,
+   "y": 5926.0,
+   "ko": "ko_517"
+  },
+  {
+   "name": "Mooskreuz",
+   "art": "Ort",
+   "x": 7434.0,
+   "y": 5407.0,
+   "ko": "ko_518"
+  },
+  {
+   "name": "Bärenmahl",
+   "art": "Ort",
+   "x": 7167.0,
+   "y": 5845.0,
+   "ko": "ko_519"
+  },
+  {
+   "name": "Im Windschatten",
+   "art": "Ort",
+   "x": 7519.0,
+   "y": 5443.0,
+   "ko": "ko_520"
+  },
+  {
+   "name": "Bergkristallstein",
+   "art": "Ort",
+   "x": 7255.0,
+   "y": 6040.0,
+   "ko": "ko_521"
+  },
+  {
+   "name": "Bei den Lärchen",
+   "art": "Ort",
+   "x": 7189.0,
+   "y": 5548.0,
+   "ko": "ko_522"
+  },
+  {
+   "name": "Ragnas Turm",
+   "art": "Ort",
+   "x": 7239.0,
+   "y": 5947.0,
+   "ko": "ko_523"
+  },
+  {
+   "name": "Murmelnest",
+   "art": "Lager",
+   "x": 7192.0,
+   "y": 5395.0,
+   "ko": "ko_524"
+  },
+  {
+   "name": "Gletscherstein",
+   "art": "Ort",
+   "x": 7414.0,
+   "y": 5566.0,
+   "ko": "ko_525"
+  },
+  {
+   "name": "Sturmhof",
+   "art": "Gehöft",
+   "x": 7017.0,
+   "y": 5806.0,
+   "ko": "ko_526"
+  },
+  {
+   "name": "Karnest",
+   "art": "Lager",
+   "x": 7240.0,
+   "y": 5869.0,
+   "ko": "ko_527"
+  },
+  {
+   "name": "Ulfs Schrein",
+   "art": "Ort",
+   "x": 7596.0,
+   "y": 5629.0,
+   "ko": "ko_528"
+  },
+  {
+   "name": "Nebelstein",
+   "art": "Ort",
+   "x": 6817.0,
+   "y": 5644.0,
+   "ko": "ko_529"
+  },
+  {
+   "name": "Felsstein",
+   "art": "Ort",
+   "x": 7465.0,
+   "y": 5626.0,
+   "ko": "ko_530"
+  },
+  {
+   "name": "Schiefernest",
+   "art": "Lager",
+   "x": 7636.0,
+   "y": 5749.0,
+   "ko": "ko_531"
+  },
+  {
+   "name": "Am Grat",
+   "art": "Ort",
+   "x": 7321.0,
+   "y": 5983.0,
+   "ko": "ko_532"
+  },
+  {
+   "name": "Silberruh",
+   "art": "Ruine",
+   "x": 7072.0,
+   "y": 5749.0,
+   "ko": "ko_533"
+  },
+  {
+   "name": "Gamsnest",
+   "art": "Lager",
+   "x": 7432.0,
+   "y": 5782.0,
+   "ko": "ko_534"
+  },
+  {
+   "name": "Unterm Gipfel",
+   "art": "Ort",
+   "x": 7354.0,
+   "y": 5488.0,
+   "ko": "ko_535"
+  },
+  {
+   "name": "Auf der Alm",
+   "art": "Ruine",
+   "x": 7543.0,
+   "y": 5674.0,
+   "ko": "ko_536"
+  },
+  {
+   "name": "Lawinenkate",
+   "art": "Ort",
+   "x": 7584.0,
+   "y": 6160.0,
+   "ko": "ko_537"
+  },
+  {
+   "name": "Gletschernest",
+   "art": "Lager",
+   "x": 7372.0,
+   "y": 6094.0,
+   "ko": "ko_538"
+  },
+  {
+   "name": "Lärchenschrein",
+   "art": "Ort",
+   "x": 7593.0,
+   "y": 5836.0,
+   "ko": "ko_539"
+  },
+  {
+   "name": "Hirschhof",
+   "art": "Gehöft",
+   "x": 7191.0,
+   "y": 5713.0,
+   "ko": "ko_540"
+  },
+  {
+   "name": "Gratnest",
+   "art": "Lager",
+   "x": 7126.0,
+   "y": 5632.0,
+   "ko": "ko_541"
+  },
+  {
+   "name": "Arnes Brunnen",
+   "art": "Ort",
+   "x": 6915.0,
+   "y": 5746.0,
+   "ko": "ko_542"
+  },
+  {
+   "name": "Kristallgrotte",
+   "art": "Ruine",
+   "x": 7107.0,
+   "y": 5479.0,
+   "ko": "ko_543"
+  },
+  {
+   "name": "Gratfeuer",
+   "art": "Ort",
+   "x": 7032.0,
+   "y": 6157.0,
+   "ko": "ko_544"
+  },
+  {
+   "name": "Gamshof",
+   "art": "Gehöft",
+   "x": 7299.0,
+   "y": 5743.0,
+   "ko": "ko_545"
+  },
+  {
+   "name": "Sturmkate",
+   "art": "Ort",
+   "x": 6913.6,
+   "y": 5945.1,
+   "ko": "ko_546"
+  },
+  {
+   "name": "Gorms Hof",
+   "art": "Gehöft",
+   "x": 6993.0,
+   "y": 5668.0,
+   "ko": "ko_547"
+  },
+  {
+   "name": "Solveigs Schrein",
+   "art": "Ort",
+   "x": 7293.0,
+   "y": 6091.0,
+   "ko": "ko_548"
+  },
+  {
+   "name": "Nebelnest",
+   "art": "Lager",
+   "x": 6977.8,
+   "y": 5460.1,
+   "ko": "ko_549"
+  },
+  {
+   "name": "Enzianruh",
+   "art": "Ruine",
+   "x": 7495.0,
+   "y": 5770.0,
+   "ko": "ko_550"
+  },
+  {
+   "name": "Eisenborn",
+   "art": "Ort",
+   "x": 6975.0,
+   "y": 5989.0,
+   "ko": "ko_551"
+  },
+  {
+   "name": "Knuts Turm",
+   "art": "Ort",
+   "x": 7302.0,
+   "y": 5515.0,
+   "ko": "ko_552"
+  },
+  {
+   "name": "Enzianfeuer",
+   "art": "Ort",
+   "x": 6834.0,
+   "y": 5932.0,
+   "ko": "ko_553"
+  },
+  {
+   "name": "Hof am Gletscherbach",
+   "art": "Gehöft",
+   "x": 7302.0,
+   "y": 5425.0,
+   "ko": "ko_554"
+  },
+  {
+   "name": "Steinbockruh",
+   "art": "Ruine",
+   "x": 7405.0,
+   "y": 5722.0,
+   "ko": "ko_555"
+  },
+  {
+   "name": "Erzturm",
+   "art": "Ort",
+   "x": 7239.0,
+   "y": 5797.0,
+   "ko": "ko_556"
+  },
+  {
+   "name": "Ingrids Kate",
+   "art": "Ort",
+   "x": 7335.4,
+   "y": 6157.5,
+   "ko": "ko_557"
+  },
+  {
+   "name": "Schrein am Bergsee",
+   "art": "Ort",
+   "x": 7032.0,
+   "y": 5515.0,
+   "ko": "ko_558"
+  },
+  {
+   "name": "Wettergrotte",
+   "art": "Ruine",
+   "x": 7533.0,
+   "y": 5374.0,
+   "ko": "ko_559"
+  },
+  {
+   "name": "Firnruh",
+   "art": "Ruine",
+   "x": 7525.0,
+   "y": 5602.0,
+   "ko": "ko_560"
+  },
+  {
+   "name": "Felsruh",
+   "art": "Ruine",
+   "x": 7648.0,
+   "y": 5605.0,
+   "ko": "ko_561"
+  },
+  {
+   "name": "Zirbenruh",
+   "art": "Ruine",
+   "x": 7357.0,
+   "y": 5785.0,
+   "ko": "ko_562"
+  },
+  {
+   "name": "Rabenruh",
+   "art": "Ruine",
+   "x": 7633.0,
+   "y": 5521.0,
+   "ko": "ko_563"
+  },
+  {
+   "name": "Toves Hof",
+   "art": "Gehöft",
+   "x": 7110.0,
+   "y": 5890.0,
+   "ko": "ko_564"
+  },
+  {
+   "name": "Klammfeuer",
+   "art": "Ort",
+   "x": 6978.0,
+   "y": 6076.0,
+   "ko": "ko_565"
+  },
+  {
+   "name": "Hildes Schrein",
+   "art": "Ort",
+   "x": 7296.0,
+   "y": 5824.0,
+   "ko": "ko_566"
+  },
+  {
+   "name": "Halvars Schrein",
+   "art": "Ort",
+   "x": 7023.0,
+   "y": 5716.0,
+   "ko": "ko_567"
+  },
+  {
+   "name": "Adlerkreuz",
+   "art": "Ort",
+   "x": 7629.0,
+   "y": 5680.0,
+   "ko": "ko_568"
+  },
+  {
+   "name": "Gratwacht",
+   "art": "Ort",
+   "x": 7064.6,
+   "y": 5984.7,
+   "ko": "ko_569"
+  },
+  {
+   "name": "Eisenruh",
+   "art": "Ruine",
+   "x": 7678.0,
+   "y": 5659.0,
+   "ko": "ko_570"
+  },
+  {
+   "name": "Frostloch",
+   "art": "Ruine",
+   "x": 7116.0,
+   "y": 5341.0,
+   "ko": "ko_571"
+  },
+  {
+   "name": "Wetterruh",
+   "art": "Ruine",
+   "x": 7525.0,
+   "y": 5899.0,
+   "ko": "ko_572"
+  },
+  {
+   "name": "Lawinenpferch",
+   "art": "Ort",
+   "x": 7341.9,
+   "y": 5617.4,
+   "ko": "ko_573"
+  },
+  {
+   "name": "Hochalm",
+   "art": "Ort",
+   "x": 6981.0,
+   "y": 5758.0,
+   "ko": "ko_574"
+  },
+  {
+   "name": "Moosfeuer",
+   "art": "Ort",
+   "x": 6780.0,
+   "y": 5866.0,
+   "ko": "ko_575"
+  },
+  {
+   "name": "Wolkenhof",
+   "art": "Gehöft",
+   "x": 7257.0,
+   "y": 5485.0,
+   "ko": "ko_576"
+  },
+  {
+   "name": "Wolkenturm",
+   "art": "Ort",
+   "x": 7338.0,
+   "y": 5323.0,
+   "ko": "ko_577"
+  },
+  {
+   "name": "Brynjas Hof",
+   "art": "Gehöft",
+   "x": 6777.0,
+   "y": 6175.0,
+   "ko": "ko_578"
+  },
+  {
+   "name": "Adlerhof",
+   "art": "Gehöft",
+   "x": 7140.0,
+   "y": 5749.0,
+   "ko": "ko_579"
+  },
+  {
+   "name": "Zirbenkate",
+   "art": "Ort",
+   "x": 7407.0,
+   "y": 6217.0,
+   "ko": "ko_580"
+  },
+  {
+   "name": "Hohenloch",
+   "art": "Ruine",
+   "x": 7269.0,
+   "y": 5296.0,
+   "ko": "ko_581"
+  },
+  {
+   "name": "Sigruns Turm",
+   "art": "Ort",
+   "x": 7431.0,
+   "y": 5338.0,
+   "ko": "ko_582"
+  },
+  {
+   "name": "Stens Kate",
+   "art": "Ort",
+   "x": 7098.0,
+   "y": 6121.0,
+   "ko": "ko_583"
+  },
+  {
+   "name": "Rabenfeuer",
+   "art": "Ort",
+   "x": 7464.0,
+   "y": 6157.0,
+   "ko": "ko_584"
+  },
+  {
+   "name": "Hochweiler",
+   "art": "Ort",
+   "x": 7392.2,
+   "y": 5654.0,
+   "ko": "ko_585"
+  },
+  {
+   "name": "Rabenturm",
+   "art": "Ort",
+   "x": 6918.0,
+   "y": 5557.0,
+   "ko": "ko_586"
+  },
+  {
+   "name": "Enziankate",
+   "art": "Ort",
+   "x": 7167.0,
+   "y": 6142.0,
+   "ko": "ko_587"
+  },
+  {
+   "name": "Wetterkate",
+   "art": "Ort",
+   "x": 6870.0,
+   "y": 6049.0,
+   "ko": "ko_588"
+  },
+  {
+   "name": "Drei Almen",
+   "art": "Ort",
+   "x": 7346.0,
+   "y": 5719.0,
+   "ko": "ko_589"
+  },
+  {
+   "name": "Schieferturm",
+   "art": "Ort",
+   "x": 7014.0,
+   "y": 5581.0,
+   "ko": "ko_590"
+  },
+  {
+   "name": "Lärchenwarte",
+   "art": "Ort",
+   "x": 6921.0,
+   "y": 5677.0,
+   "ko": "ko_591"
+  },
+  {
+   "name": "Gratbrunnen",
+   "art": "Ort",
+   "x": 7224.0,
+   "y": 5599.0,
+   "ko": "ko_592"
+  },
+  {
+   "name": "Wolkenlager",
+   "art": "Ort",
+   "x": 6905.0,
+   "y": 5887.0,
+   "ko": "ko_593"
+  },
+  {
+   "name": "Gamsleuchte",
+   "art": "Ort",
+   "x": 6780.0,
+   "y": 5701.0,
+   "ko": "ko_594"
+  },
+  {
+   "name": "Lawinenturm",
+   "art": "Ort",
+   "x": 7597.3,
+   "y": 5454.9,
+   "ko": "ko_595"
+  },
+  {
+   "name": "Sturmwarte",
+   "art": "Ort",
+   "x": 6834.0,
+   "y": 5728.0,
+   "ko": "ko_596"
+  },
+  {
+   "name": "Adlerkate",
+   "art": "Ort",
+   "x": 7206.0,
+   "y": 6196.0,
+   "ko": "ko_597"
+  },
+  {
+   "name": "Silberkate",
+   "art": "Ort",
+   "x": 7674.0,
+   "y": 5923.0,
+   "ko": "ko_598"
+  },
+  {
+   "name": "Hohenkate",
+   "art": "Ort",
+   "x": 7611.0,
+   "y": 6109.0,
+   "ko": "ko_599"
+  },
+  {
+   "name": "Felskate",
+   "art": "Ort",
+   "x": 7521.0,
+   "y": 6133.0,
+   "ko": "ko_600"
+  },
+  {
+   "name": "Lager am Reifbach",
+   "art": "Ort",
+   "x": 7181.0,
+   "y": 5284.0,
+   "ko": "ko_601"
+  },
+  {
+   "name": "Erzwacht",
+   "art": "Ort",
+   "x": 6943.6,
+   "y": 5504.1,
+   "ko": "ko_602"
+  },
+  {
+   "name": "Gletscherfeuer",
+   "art": "Ort",
+   "x": 6954.0,
+   "y": 6148.0,
+   "ko": "ko_603"
+  },
+  {
+   "name": "Bärenhöhle",
+   "art": "Ruine",
+   "x": 7131.0,
+   "y": 5407.0,
+   "ko": "ko_604"
+  },
+  {
+   "name": "Firnfeld",
+   "art": "Ort",
+   "x": 7247.0,
+   "y": 5539.0,
+   "ko": "ko_605"
+  },
+  {
+   "name": "Nebelfeuer",
+   "art": "Ort",
+   "x": 7389.0,
+   "y": 6151.0,
+   "ko": "ko_606"
+  },
+  {
+   "name": "Bärenfeuer",
+   "art": "Ort",
+   "x": 6825.0,
+   "y": 5818.0,
+   "ko": "ko_607"
+  },
+  {
+   "name": "Winterlager",
+   "art": "Ort",
+   "x": 7223.0,
+   "y": 5338.0,
+   "ko": "ko_608"
+  },
+  {
+   "name": "Sennhütte",
+   "art": "Ort",
+   "x": 7167.0,
+   "y": 5938.0,
+   "ko": "ko_609"
+  },
+  {
+   "name": "Sturmlager",
+   "art": "Ort",
+   "x": 7292.0,
+   "y": 5356.0,
+   "ko": "ko_610"
+  },
+  {
+   "name": "Murmelwinkel",
+   "art": "Ort",
+   "x": 7170.8,
+   "y": 5654.1,
+   "ko": "ko_611"
+  },
+  {
+   "name": "Zirbenborn",
+   "art": "Ort",
+   "x": 6945.0,
+   "y": 5803.0,
+   "ko": "ko_612"
+  },
+  {
+   "name": "Eisenbrunnen",
+   "art": "Ort",
+   "x": 7182.0,
+   "y": 5794.0,
+   "ko": "ko_613"
+  },
+  {
+   "name": "Bergkristallleuchte",
+   "art": "Ort",
+   "x": 6936.0,
+   "y": 6031.0,
+   "ko": "ko_614"
+  },
+  {
+   "name": "Steinbockfeuer",
+   "art": "Ort",
+   "x": 7638.0,
+   "y": 6058.0,
+   "ko": "ko_615"
+  },
+  {
+   "name": "Alter Stollen",
+   "art": "Ruine",
+   "x": 7569.0,
+   "y": 5413.0,
+   "ko": "ko_616"
+  },
+  {
+   "name": "Karloch",
+   "art": "Ruine",
+   "x": 7473.0,
+   "y": 5560.0,
+   "ko": "ko_617"
+  },
+  {
+   "name": "Hirschbrunnen",
+   "art": "Ort",
+   "x": 7245.0,
+   "y": 5731.0,
+   "ko": "ko_618"
   }
  ]
 }

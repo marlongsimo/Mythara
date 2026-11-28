@@ -777,6 +777,149 @@
    "daten": {
     "text": "Bitterbrunnen. Ein Ziehbrunnen in der Steppe. Das Seil ist neu, das Wasser kühl und ein wenig salzig."
    }
+  },
+  {
+   "id": "ko_357_l",
+   "art": "lesen",
+   "x": 330.0,
+   "y": 87.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Letzter Quell. Ein Brunnen in den Dünen. Wer ihn findet, hat Glück – wer ihn verfehlt, nicht."
+   }
+  },
+  {
+   "id": "ko_382_l",
+   "art": "lesen",
+   "x": 141.0,
+   "y": 45.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Feuerpferch. Ein Hirtenzelt am Fels. Die Ziegen finden selbst in den Dünen noch etwas zu fressen."
+   }
+  },
+  {
+   "id": "ko_409_l",
+   "art": "lesen",
+   "x": 207.0,
+   "y": 15.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Staubbrunnen. Ein Ziehbrunnen in der Steppe. Das Seil ist neu, das Wasser kühl und ein wenig salzig."
+   }
+  },
+  {
+   "id": "ko_412_l",
+   "art": "lesen",
+   "x": 235.0,
+   "y": 63.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sandstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_413_l",
+   "art": "lesen",
+   "x": 400.0,
+   "y": 45.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Feigennest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_415_l",
+   "art": "lesen",
+   "x": 442.0,
+   "y": 102.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Kupfernest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_416_l",
+   "art": "lesen",
+   "x": 71.87,
+   "y": 67.07,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sonnenrast. Ein Rastplatz der Karawanen. Die Asche ist noch warm."
+   }
+  },
+  {
+   "id": "ko_419_l",
+   "art": "lesen",
+   "x": 334.0,
+   "y": 21.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Feigenruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_422_l",
+   "art": "lesen",
+   "x": 454.0,
+   "y": 33.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rotnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_424_l",
+   "art": "lesen",
+   "x": 280.0,
+   "y": 33.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hirsestein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_426_l",
+   "art": "lesen",
+   "x": 160.0,
+   "y": 102.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sonnenstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_427_l",
+   "art": "lesen",
+   "x": 21.0,
+   "y": 48.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Tonbrunnen. Ein Ziehbrunnen in der Steppe. Das Seil ist neu, das Wasser kühl und ein wenig salzig."
+   }
+  },
+  {
+   "id": "ko_429_l",
+   "art": "lesen",
+   "x": 384.0,
+   "y": 96.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Zimtkreuz. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
   }
  ],
  "senken": [

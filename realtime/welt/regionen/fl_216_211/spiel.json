@@ -407,6 +407,490 @@
    },
    "art": "lesen",
    "abgleich": "keiner"
+  },
+  {
+   "id": "ko_296_l",
+   "art": "lesen",
+   "x": 473.0,
+   "y": 244.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Das Skelett im Sand. Die Rippen eines riesigen Tiers, gebleicht von der Sonne. Niemand weiß, was es war."
+   }
+  },
+  {
+   "id": "ko_300_l",
+   "art": "lesen",
+   "x": 40.0,
+   "y": 340.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Mittagruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_302_l",
+   "art": "lesen",
+   "x": 117.0,
+   "y": 307.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Farahs Brunnen. Ein Brunnen in den Dünen. Wer ihn findet, hat Glück – wer ihn verfehlt, nicht."
+   }
+  },
+  {
+   "id": "ko_303_l",
+   "art": "lesen",
+   "x": 192.0,
+   "y": 358.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Dünenbrunnen. Ein Brunnen in den Dünen. Wer ihn findet, hat Glück – wer ihn verfehlt, nicht."
+   }
+  },
+  {
+   "id": "ko_304_l",
+   "art": "lesen",
+   "x": 186.0,
+   "y": 79.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Saidas Pferch. Ein Hirtenzelt am Fels. Die Ziegen finden selbst in den Dünen noch etwas zu fressen."
+   }
+  },
+  {
+   "id": "ko_308_l",
+   "art": "lesen",
+   "x": 297.0,
+   "y": 142.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Zahras Brunnen. Ein Brunnen in den Dünen. Wer ihn findet, hat Glück – wer ihn verfehlt, nicht."
+   }
+  },
+  {
+   "id": "ko_309_l",
+   "art": "lesen",
+   "x": 269.93,
+   "y": 311.39,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Im Dünental. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_313_l",
+   "art": "lesen",
+   "x": 36.0,
+   "y": 121.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Aschelager. Ein Rastplatz der Karawanen. Die Asche ist noch warm."
+   }
+  },
+  {
+   "id": "ko_318_l",
+   "art": "lesen",
+   "x": 436.0,
+   "y": 106.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Brandstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_322_l",
+   "art": "lesen",
+   "x": 84.0,
+   "y": 247.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Feuerkreuz. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_326_l",
+   "art": "lesen",
+   "x": 100.0,
+   "y": 424.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Durstruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_327_l",
+   "art": "lesen",
+   "x": 226.91,
+   "y": 108.59,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sonnenruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_334_l",
+   "art": "lesen",
+   "x": 211.0,
+   "y": 7.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Kahler Stein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_337_l",
+   "art": "lesen",
+   "x": 385.0,
+   "y": 247.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Dattelstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_338_l",
+   "art": "lesen",
+   "x": 396.0,
+   "y": 13.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sonnensegel. Ein Rastplatz der Karawanen. Die Asche ist noch warm."
+   }
+  },
+  {
+   "id": "ko_339_l",
+   "art": "lesen",
+   "x": 460.0,
+   "y": 184.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Drei Steine. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_340_l",
+   "art": "lesen",
+   "x": 6.0,
+   "y": 226.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Nasirs Schrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_342_l",
+   "art": "lesen",
+   "x": 172.0,
+   "y": 193.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rußstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_343_l",
+   "art": "lesen",
+   "x": 109.0,
+   "y": 52.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Versteck am Trockenquell. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_345_l",
+   "art": "lesen",
+   "x": 358.0,
+   "y": 106.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Durststein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_346_l",
+   "art": "lesen",
+   "x": 132.0,
+   "y": 154.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Skorpionlager. Ein Rastplatz der Karawanen. Die Asche ist noch warm."
+   }
+  },
+  {
+   "id": "ko_349_l",
+   "art": "lesen",
+   "x": 168.0,
+   "y": 292.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Alte Zisterne. Ein Brunnen in den Dünen. Wer ihn findet, hat Glück – wer ihn verfehlt, nicht."
+   }
+  },
+  {
+   "id": "ko_351_l",
+   "art": "lesen",
+   "x": 381.0,
+   "y": 169.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Schrein am Bitterborn. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_352_l",
+   "art": "lesen",
+   "x": 456.0,
+   "y": 334.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Flusshütte. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_354_l",
+   "art": "lesen",
+   "x": 48.0,
+   "y": 400.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Jamils Schrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_356_l",
+   "art": "lesen",
+   "x": 294.37,
+   "y": 61.96,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wüstenrast. Ein Rastplatz der Karawanen. Die Asche ist noch warm."
+   }
+  },
+  {
+   "id": "ko_358_l",
+   "art": "lesen",
+   "x": 336.0,
+   "y": 325.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Omars Schrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_359_l",
+   "art": "lesen",
+   "x": 60.0,
+   "y": 13.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Brandlager. Ein Rastplatz der Karawanen. Die Asche ist noch warm."
+   }
+  },
+  {
+   "id": "ko_362_l",
+   "art": "lesen",
+   "x": 453.0,
+   "y": 40.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Idris Pferch. Ein Hirtenzelt am Fels. Die Ziegen finden selbst in den Dünen noch etwas zu fressen."
+   }
+  },
+  {
+   "id": "ko_371_l",
+   "art": "lesen",
+   "x": 228.0,
+   "y": 268.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wüster Hof. Ein Lehmhaus im Schatten einer Akazie. Hier wohnt, wer die Hitze nicht fürchtet."
+   }
+  },
+  {
+   "id": "ko_376_l",
+   "art": "lesen",
+   "x": 396.0,
+   "y": 319.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Salzbrunnen. Ein Brunnen in den Dünen. Wer ihn findet, hat Glück – wer ihn verfehlt, nicht."
+   }
+  },
+  {
+   "id": "ko_378_l",
+   "art": "lesen",
+   "x": 331.02,
+   "y": 220.18,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Dattelpferch. Ein Hirtenzelt am Fels. Die Ziegen finden selbst in den Dünen noch etwas zu fressen."
+   }
+  },
+  {
+   "id": "ko_379_l",
+   "art": "lesen",
+   "x": 78.0,
+   "y": 172.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wüstenwacht. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_387_l",
+   "art": "lesen",
+   "x": 138.0,
+   "y": 358.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Salzpferch. Ein Hirtenzelt am Fels. Die Ziegen finden selbst in den Dünen noch etwas zu fressen."
+   }
+  },
+  {
+   "id": "ko_389_l",
+   "art": "lesen",
+   "x": 66.09,
+   "y": 65.17,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Dünenfeld. Ein Hirtenzelt am Fels. Die Ziegen finden selbst in den Dünen noch etwas zu fressen."
+   }
+  },
+  {
+   "id": "ko_401_l",
+   "art": "lesen",
+   "x": 135.0,
+   "y": 229.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Letzter Hof. Ein Lehmhaus im Schatten einer Akazie. Hier wohnt, wer die Hitze nicht fürchtet."
+   }
+  },
+  {
+   "id": "ko_406_l",
+   "art": "lesen",
+   "x": 5.1,
+   "y": 447.91,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ziegennest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_408_l",
+   "art": "lesen",
+   "x": 306.0,
+   "y": 412.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Belos Schrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_410_l",
+   "art": "lesen",
+   "x": 247.0,
+   "y": 382.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Windstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_411_l",
+   "art": "lesen",
+   "x": 412.0,
+   "y": 403.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Kupferstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_418_l",
+   "art": "lesen",
+   "x": 258.0,
+   "y": 433.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Imras Brunnen. Ein Ziehbrunnen in der Steppe. Das Seil ist neu, das Wasser kühl und ein wenig salzig."
+   }
+  },
+  {
+   "id": "ko_421_l",
+   "art": "lesen",
+   "x": 475.0,
+   "y": 397.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Neun Steine. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_423_l",
+   "art": "lesen",
+   "x": 352.0,
+   "y": 397.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Staubnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_425_l",
+   "art": "lesen",
+   "x": 199.0,
+   "y": 409.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Salzstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
   }
  ],
  "senken": [

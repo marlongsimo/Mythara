@@ -1007,6 +1007,61 @@
    "daten": {
     "text": "Eddas Turm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
    }
+  },
+  {
+   "id": "ko_498_l",
+   "art": "lesen",
+   "x": 453.0,
+   "y": 424.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Über der Klamm. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+   }
+  },
+  {
+   "id": "ko_529_l",
+   "art": "lesen",
+   "x": 385.0,
+   "y": 238.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Nebelstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_594_l",
+   "art": "lesen",
+   "x": 348.0,
+   "y": 295.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Gamsleuchte. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_596_l",
+   "art": "lesen",
+   "x": 402.0,
+   "y": 322.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sturmwarte. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_607_l",
+   "art": "lesen",
+   "x": 393.0,
+   "y": 412.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bärenfeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
   }
  ],
  "senken": [

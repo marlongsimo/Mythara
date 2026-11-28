@@ -681,6 +681,248 @@
    "daten": {
     "text": "Sonnenmühle. Ein Lehmhaus mit Mahlstein. Hier wird die Hirse der Steppe gemahlen."
    }
+  },
+  {
+   "id": "ko_348_l",
+   "art": "lesen",
+   "x": 262.0,
+   "y": 45.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sandnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_365_l",
+   "art": "lesen",
+   "x": 444.0,
+   "y": 57.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Salzrast. Ein Rastplatz der Karawanen. Die Asche ist noch warm."
+   }
+  },
+  {
+   "id": "ko_392_l",
+   "art": "lesen",
+   "x": 318.0,
+   "y": 60.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Dünenkate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_403_l",
+   "art": "lesen",
+   "x": 406.0,
+   "y": 18.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hinter den Dünen. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_420_l",
+   "art": "lesen",
+   "x": 378.0,
+   "y": 66.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Odais Pferch. Ein Hirtenzelt hinter Dornen. Die Tiere grasen, wo das Gras noch grün ist."
+   }
+  },
+  {
+   "id": "ko_431_l",
+   "art": "lesen",
+   "x": 249.0,
+   "y": 102.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ubars Brunnen. Ein Ziehbrunnen in der Steppe. Das Seil ist neu, das Wasser kühl und ein wenig salzig."
+   }
+  },
+  {
+   "id": "ko_436_l",
+   "art": "lesen",
+   "x": 55.0,
+   "y": 348.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Tangnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_437_l",
+   "art": "lesen",
+   "x": 115.0,
+   "y": 411.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "An der Brandung. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_448_l",
+   "art": "lesen",
+   "x": 10.0,
+   "y": 279.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Am Strandhafer. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_451_l",
+   "art": "lesen",
+   "x": 104.0,
+   "y": 186.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Uralte Feigenbaum. Ein Feigenbaum, so breit wie ein Haus, die Wurzeln voller Opfergaben."
+   }
+  },
+  {
+   "id": "ko_454_l",
+   "art": "lesen",
+   "x": 148.0,
+   "y": 99.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Am Mangrovenrand. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_458_l",
+   "art": "lesen",
+   "x": 190.0,
+   "y": 198.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Orchideennest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_460_l",
+   "art": "lesen",
+   "x": 72.0,
+   "y": 12.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Krötenhof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+   }
+  },
+  {
+   "id": "ko_461_l",
+   "art": "lesen",
+   "x": 130.0,
+   "y": 21.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Dunstruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_463_l",
+   "art": "lesen",
+   "x": 199.0,
+   "y": 33.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Im Farngrund. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_473_l",
+   "art": "lesen",
+   "x": 142.0,
+   "y": 348.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Lianennest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_476_l",
+   "art": "lesen",
+   "x": 160.0,
+   "y": 285.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Moosnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_484_l",
+   "art": "lesen",
+   "x": 93.0,
+   "y": 72.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Brunnen am Krötenteich. Ein Brunnen am Wegrand. Das Wasser ist klar und kalt."
+   }
+  },
+  {
+   "id": "ko_486_l",
+   "art": "lesen",
+   "x": 33.0,
+   "y": 213.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ruas Hof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+   }
+  },
+  {
+   "id": "ko_487_l",
+   "art": "lesen",
+   "x": 96.0,
+   "y": 129.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Lios Hof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+   }
+  },
+  {
+   "id": "ko_491_l",
+   "art": "lesen",
+   "x": 172.0,
+   "y": 396.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Papageiennest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_492_l",
+   "art": "lesen",
+   "x": 172.0,
+   "y": 150.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Farnnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
   }
  ],
  "senken": [

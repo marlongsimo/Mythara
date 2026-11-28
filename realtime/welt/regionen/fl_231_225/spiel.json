@@ -654,6 +654,83 @@
    "daten": {
     "text": "Mittagleuchte. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
    }
+  },
+  {
+   "id": "ko_316_l",
+   "art": "lesen",
+   "x": 24.0,
+   "y": 6.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Karawanenrast. Ein Rastplatz der Karawanen. Die Asche ist noch warm."
+   }
+  },
+  {
+   "id": "ko_360_l",
+   "art": "lesen",
+   "x": 219.0,
+   "y": 42.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Welshütte. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_375_l",
+   "art": "lesen",
+   "x": 261.0,
+   "y": 87.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Aschekate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_405_l",
+   "art": "lesen",
+   "x": 13.0,
+   "y": 99.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ziegenruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_407_l",
+   "art": "lesen",
+   "x": 132.0,
+   "y": 12.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Skorpionrast. Ein Rastplatz der Karawanen. Die Asche ist noch warm."
+   }
+  },
+  {
+   "id": "ko_414_l",
+   "art": "lesen",
+   "x": 70.0,
+   "y": 72.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Im Lehmgrund. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_417_l",
+   "art": "lesen",
+   "x": 154.0,
+   "y": 87.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ockerruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
   }
  ],
  "senken": [

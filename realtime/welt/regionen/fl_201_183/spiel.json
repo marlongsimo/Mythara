@@ -1056,6 +1056,72 @@
    "daten": {
     "text": "Aalkate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
    }
+  },
+  {
+   "id": "ko_350_l",
+   "art": "lesen",
+   "x": 252.0,
+   "y": 477.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sandkreuz. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_553_l",
+   "art": "lesen",
+   "x": 402.0,
+   "y": 78.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Enzianfeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_575_l",
+   "art": "lesen",
+   "x": 348.0,
+   "y": 12.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Moosfeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_578_l",
+   "art": "lesen",
+   "x": 345.0,
+   "y": 321.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Brynjas Hof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+   }
+  },
+  {
+   "id": "ko_588_l",
+   "art": "lesen",
+   "x": 438.0,
+   "y": 195.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wetterkate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_593_l",
+   "art": "lesen",
+   "x": 473.0,
+   "y": 33.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wolkenlager. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
+   }
   }
  ],
  "senken": [

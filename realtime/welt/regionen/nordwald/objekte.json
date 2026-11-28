@@ -702,6 +702,5 @@
  {"id":"ko_51_0","objekt":"welt_zelt_01","x":111,"y":103},
  {"id":"ko_53_0","objekt":"moor_schrein_01","x":58,"y":108.95,"spiegeln":true},
  {"id":"vd_nordwald_k1","objekt":"wegrand_feldstein_1","x":95.5,"y":108.5,"spiegeln":true},
- {"id":"vd_nordwald_k2","objekt":"wegrand_feldstein_1","x":77.5,"y":112.5},
- {"id":"vd_nordwald_k3","objekt":"wegrand_bildstock","x":90.5,"y":115.5}
+ {"id":"vd_nordwald_k2","objekt":"wegrand_feldstein_1","x":78.5,"y":112.5,"spiegeln":true}
 ]

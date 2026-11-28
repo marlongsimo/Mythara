@@ -826,6 +826,270 @@
    "daten": {
     "text": "Die Bankkiste der Kochzunft. Was du hier einlegst, liegt auf deinem Konto."
    }
+  },
+  {
+   "id": "ko_433_l",
+   "art": "lesen",
+   "x": 78.0,
+   "y": 73.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Das Strandgutlager. Treibgut von hundert Wracks, ordentlich gestapelt. Wer es sammelt, hat man nie gesehen."
+   }
+  },
+  {
+   "id": "ko_438_l",
+   "art": "lesen",
+   "x": 214.26,
+   "y": 120.89,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Muschelmühle. Eine Windmühle. Die Flügel knarren, auch wenn kaum Wind geht."
+   }
+  },
+  {
+   "id": "ko_440_l",
+   "art": "lesen",
+   "x": 247.77,
+   "y": 41.62,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wellenschrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_441_l",
+   "art": "lesen",
+   "x": 144.63,
+   "y": 89.55,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Kieselnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_442_l",
+   "art": "lesen",
+   "x": 171.74,
+   "y": 260.02,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Kjells Hof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+   }
+  },
+  {
+   "id": "ko_444_l",
+   "art": "lesen",
+   "x": 165.64,
+   "y": 346.91,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Mangrovenruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_445_l",
+   "art": "lesen",
+   "x": 258.0,
+   "y": 355.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wellenmühle. Eine Windmühle. Die Flügel knarren, auch wenn kaum Wind geht."
+   }
+  },
+  {
+   "id": "ko_446_l",
+   "art": "lesen",
+   "x": 255.01,
+   "y": 172.5,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Unterm Leuchtfeuer. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+   }
+  },
+  {
+   "id": "ko_449_l",
+   "art": "lesen",
+   "x": 189.32,
+   "y": 44.74,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Gischtfeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_452_l",
+   "art": "lesen",
+   "x": 353.95,
+   "y": 77.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Steinernen Wächter. Zwei überwucherte Statuen bewachen einen Pfad, der nirgendwohin führt."
+   }
+  },
+  {
+   "id": "ko_453_l",
+   "art": "lesen",
+   "x": 390.0,
+   "y": 292.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rankenmeiler. Ein Kohlenmeiler qualmt still vor sich hin."
+   }
+  },
+  {
+   "id": "ko_456_l",
+   "art": "lesen",
+   "x": 358.0,
+   "y": 208.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Am Nebelhang. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_457_l",
+   "art": "lesen",
+   "x": 343.33,
+   "y": 255.22,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Amaras Schrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_459_l",
+   "art": "lesen",
+   "x": 465.93,
+   "y": 387.96,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Tias Turm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_466_l",
+   "art": "lesen",
+   "x": 299.0,
+   "y": 310.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Unterm Blätterdach. Ein paar Hütten um einen Brunnen – hier kennt jeder jeden."
+   }
+  },
+  {
+   "id": "ko_467_l",
+   "art": "lesen",
+   "x": 455.75,
+   "y": 57.75,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Kanoas Jagdhütte. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
+   }
+  },
+  {
+   "id": "ko_470_l",
+   "art": "lesen",
+   "x": 365.0,
+   "y": 433.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Im Lianenwald. Ein paar Hütten um einen Brunnen – hier kennt jeder jeden."
+   }
+  },
+  {
+   "id": "ko_475_l",
+   "art": "lesen",
+   "x": 307.0,
+   "y": 28.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Versteck am Regenquell. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_477_l",
+   "art": "lesen",
+   "x": 292.0,
+   "y": 118.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Lianenruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_478_l",
+   "art": "lesen",
+   "x": 430.58,
+   "y": 201.87,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Lager am Nebelbach. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
+   }
+  },
+  {
+   "id": "ko_480_l",
+   "art": "lesen",
+   "x": 470.05,
+   "y": 103.28,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Tukanlager. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
+   }
+  },
+  {
+   "id": "ko_481_l",
+   "art": "lesen",
+   "x": 394.58,
+   "y": 44.75,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Regenstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_489_l",
+   "art": "lesen",
+   "x": 324.73,
+   "y": 403.38,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Tukanwarte. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_490_l",
+   "art": "lesen",
+   "x": 405.0,
+   "y": 364.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Feigenschrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
   }
  ],
  "senken": [

@@ -804,6 +804,413 @@
    }
   },
   {
+   "id": "ko_499_l",
+   "art": "lesen",
+   "x": 365.0,
+   "y": 193.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Erzwinkel. Ein paar Hütten um einen Brunnen – hier kennt jeder jeden."
+   }
+  },
+  {
+   "id": "ko_501_l",
+   "art": "lesen",
+   "x": 157.0,
+   "y": 274.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Lärchenruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_508_l",
+   "art": "lesen",
+   "x": 333.0,
+   "y": 262.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Silberhof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+   }
+  },
+  {
+   "id": "ko_519_l",
+   "art": "lesen",
+   "x": 255.0,
+   "y": 439.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bärenmahl. Eine Windmühle. Die Flügel knarren, auch wenn kaum Wind geht."
+   }
+  },
+  {
+   "id": "ko_522_l",
+   "art": "lesen",
+   "x": 277.0,
+   "y": 142.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bei den Lärchen. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_526_l",
+   "art": "lesen",
+   "x": 105.0,
+   "y": 400.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sturmhof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+   }
+  },
+  {
+   "id": "ko_533_l",
+   "art": "lesen",
+   "x": 158.9,
+   "y": 342.91,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Silberruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_535_l",
+   "art": "lesen",
+   "x": 442.0,
+   "y": 82.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Unterm Gipfel. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_540_l",
+   "art": "lesen",
+   "x": 279.0,
+   "y": 307.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hirschhof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+   }
+  },
+  {
+   "id": "ko_541_l",
+   "art": "lesen",
+   "x": 214.0,
+   "y": 226.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Gratnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_542_l",
+   "art": "lesen",
+   "x": 3.0,
+   "y": 340.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Arnes Brunnen. Ein Brunnen am Wegrand. Das Wasser ist klar und kalt."
+   }
+  },
+  {
+   "id": "ko_543_l",
+   "art": "lesen",
+   "x": 195.0,
+   "y": 73.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Kristallgrotte. Ein dunkler Spalt im Fels. Kalte Luft weht heraus."
+   }
+  },
+  {
+   "id": "ko_545_l",
+   "art": "lesen",
+   "x": 387.0,
+   "y": 337.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Gamshof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+   }
+  },
+  {
+   "id": "ko_547_l",
+   "art": "lesen",
+   "x": 81.0,
+   "y": 262.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Gorms Hof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+   }
+  },
+  {
+   "id": "ko_549_l",
+   "art": "lesen",
+   "x": 65.79,
+   "y": 54.31,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Nebelnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_552_l",
+   "art": "lesen",
+   "x": 390.0,
+   "y": 109.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Knuts Turm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_554_l",
+   "art": "lesen",
+   "x": 390.0,
+   "y": 19.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hof am Gletscherbach. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+   }
+  },
+  {
+   "id": "ko_556_l",
+   "art": "lesen",
+   "x": 327.0,
+   "y": 391.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Erzturm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_558_l",
+   "art": "lesen",
+   "x": 120.0,
+   "y": 109.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Schrein am Bergsee. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_562_l",
+   "art": "lesen",
+   "x": 443.9,
+   "y": 378.91,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Zirbenruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_566_l",
+   "art": "lesen",
+   "x": 384.0,
+   "y": 418.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hildes Schrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_567_l",
+   "art": "lesen",
+   "x": 111.0,
+   "y": 310.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Halvars Schrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_573_l",
+   "art": "lesen",
+   "x": 429.92,
+   "y": 211.59,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Lawinenpferch. Ein Hirtenlager mit Pferch. Die Tiere grasen nicht weit."
+   }
+  },
+  {
+   "id": "ko_574_l",
+   "art": "lesen",
+   "x": 69.0,
+   "y": 352.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hochalm. Ein Hirtenlager mit Pferch. Die Tiere grasen nicht weit."
+   }
+  },
+  {
+   "id": "ko_576_l",
+   "art": "lesen",
+   "x": 345.0,
+   "y": 79.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wolkenhof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+   }
+  },
+  {
+   "id": "ko_579_l",
+   "art": "lesen",
+   "x": 228.0,
+   "y": 343.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Adlerhof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+   }
+  },
+  {
+   "id": "ko_586_l",
+   "art": "lesen",
+   "x": 6.0,
+   "y": 151.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rabenturm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_589_l",
+   "art": "lesen",
+   "x": 434.0,
+   "y": 313.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Drei Almen. Ein paar Hütten um einen Brunnen – hier kennt jeder jeden."
+   }
+  },
+  {
+   "id": "ko_590_l",
+   "art": "lesen",
+   "x": 102.0,
+   "y": 175.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Schieferturm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_591_l",
+   "art": "lesen",
+   "x": 9.0,
+   "y": 271.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Lärchenwarte. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_592_l",
+   "art": "lesen",
+   "x": 312.0,
+   "y": 193.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Gratbrunnen. Ein Brunnen am Wegrand. Das Wasser ist klar und kalt."
+   }
+  },
+  {
+   "id": "ko_602_l",
+   "art": "lesen",
+   "x": 31.56,
+   "y": 98.28,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Erzwacht. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_605_l",
+   "art": "lesen",
+   "x": 335.0,
+   "y": 133.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Firnfeld. Ein paar Hütten um einen Brunnen – hier kennt jeder jeden."
+   }
+  },
+  {
+   "id": "ko_611_l",
+   "art": "lesen",
+   "x": 258.84,
+   "y": 248.33,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Murmelwinkel. Ein paar Hütten um einen Brunnen – hier kennt jeder jeden."
+   }
+  },
+  {
+   "id": "ko_612_l",
+   "art": "lesen",
+   "x": 33.0,
+   "y": 397.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Zirbenborn. Ein Brunnen am Wegrand. Das Wasser ist klar und kalt."
+   }
+  },
+  {
+   "id": "ko_613_l",
+   "art": "lesen",
+   "x": 270.0,
+   "y": 388.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Eisenbrunnen. Ein Brunnen am Wegrand. Das Wasser ist klar und kalt."
+   }
+  },
+  {
+   "id": "ko_618_l",
+   "art": "lesen",
+   "x": 333.0,
+   "y": 325.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hirschbrunnen. Ein Brunnen am Wegrand. Das Wasser ist klar und kalt."
+   }
+  },
+  {
    "id": "warn_horst_aufstieg",
    "art": "lesen",
    "x": 117.6,
