@@ -19,7 +19,7 @@
    "schritt": "grenzland",
    "bewuchs": 0,
    "gruppen": 0,
-   "kleinigkeiten": 3,
+   "kleinigkeiten": 2,
    "tiere": 0
   },
   "nordsaum": {
@@ -94,10 +94,10 @@
   },
   "ostufer": {
    "schritt": "moor",
-   "bewuchs": 23,
-   "gruppen": 12,
-   "kleinigkeiten": 32,
-   "tiere": 0
+   "bewuchs": 13,
+   "gruppen": 7,
+   "kleinigkeiten": 23,
+   "tiere": 7
   },
   "graufurt": {
    "schritt": "moor",
@@ -108,80 +108,80 @@
   },
   "fl_186_169": {
    "schritt": "fahleweiten",
-   "bewuchs": 505,
-   "gruppen": 239,
-   "kleinigkeiten": 45,
-   "tiere": 2
+   "bewuchs": 301,
+   "gruppen": 139,
+   "kleinigkeiten": 28,
+   "tiere": 0
   },
   "fl_186_183": {
    "schritt": "fahleweiten",
-   "bewuchs": 634,
-   "gruppen": 290,
-   "kleinigkeiten": 84,
-   "tiere": 0
+   "bewuchs": 624,
+   "gruppen": 288,
+   "kleinigkeiten": 44,
+   "tiere": 2
   },
   "fl_201_183": {
    "schritt": "fahleweiten",
-   "bewuchs": 1113,
-   "gruppen": 485,
-   "kleinigkeiten": 118,
-   "tiere": 24
+   "bewuchs": 751,
+   "gruppen": 339,
+   "kleinigkeiten": 62,
+   "tiere": 0
   },
   "fl_201_169": {
    "schritt": "fahleweiten",
-   "bewuchs": 999,
-   "gruppen": 446,
-   "kleinigkeiten": 52,
-   "tiere": 2
+   "bewuchs": 590,
+   "gruppen": 258,
+   "kleinigkeiten": 30,
+   "tiere": 1
   },
   "fl_201_211": {
    "schritt": "glutsande",
-   "bewuchs": 1293,
-   "gruppen": 580,
-   "kleinigkeiten": 73,
-   "tiere": 11
+   "bewuchs": 1325,
+   "gruppen": 581,
+   "kleinigkeiten": 92,
+   "tiere": 3
   },
   "fl_216_198": {
    "schritt": "glutsande",
-   "bewuchs": 521,
-   "gruppen": 253,
-   "kleinigkeiten": 28,
+   "bewuchs": 529,
+   "gruppen": 258,
+   "kleinigkeiten": 44,
    "tiere": 0
   },
   "fl_216_211": {
    "schritt": "glutsande",
-   "bewuchs": 1087,
-   "gruppen": 520,
-   "kleinigkeiten": 84,
-   "tiere": 2
+   "bewuchs": 913,
+   "gruppen": 440,
+   "kleinigkeiten": 112,
+   "tiere": 1
   },
   "fl_231_198": {
    "schritt": "glutsande",
-   "bewuchs": 232,
-   "gruppen": 109,
-   "kleinigkeiten": 18,
-   "tiere": 1
+   "bewuchs": 238,
+   "gruppen": 117,
+   "kleinigkeiten": 20,
+   "tiere": 2
   },
   "fl_201_225": {
    "schritt": "glutsande",
-   "bewuchs": 1506,
-   "gruppen": 689,
-   "kleinigkeiten": 34,
-   "tiere": 0
+   "bewuchs": 1455,
+   "gruppen": 646,
+   "kleinigkeiten": 48,
+   "tiere": 1
   },
   "fl_186_211": {
    "schritt": "kueste",
-   "bewuchs": 160,
-   "gruppen": 81,
-   "kleinigkeiten": 60,
-   "tiere": 6
+   "bewuchs": 97,
+   "gruppen": 48,
+   "kleinigkeiten": 66,
+   "tiere": 20
   },
   "fl_186_225": {
    "schritt": "kueste",
-   "bewuchs": 77,
+   "bewuchs": 78,
    "gruppen": 40,
-   "kleinigkeiten": 16,
-   "tiere": 6
+   "kleinigkeiten": 17,
+   "tiere": 0
   },
   "fl_212_198": {
    "schritt": "kueste",
@@ -192,44 +192,44 @@
   },
   "fl_216_169": {
    "schritt": "hochlande",
-   "bewuchs": 1238,
-   "gruppen": 540,
-   "kleinigkeiten": 84,
-   "tiere": 3
+   "bewuchs": 1207,
+   "gruppen": 520,
+   "kleinigkeiten": 116,
+   "tiere": 0
   },
   "fl_216_183": {
    "schritt": "hochlande",
-   "bewuchs": 960,
-   "gruppen": 420,
-   "kleinigkeiten": 28,
-   "tiere": 11
+   "bewuchs": 886,
+   "gruppen": 399,
+   "kleinigkeiten": 29,
+   "tiere": 0
   },
   "fl_231_169": {
    "schritt": "hochlande",
-   "bewuchs": 1212,
+   "bewuchs": 1198,
    "gruppen": 520,
    "kleinigkeiten": 0,
    "tiere": 0
   },
   "fl_231_183": {
    "schritt": "hochlande",
-   "bewuchs": 539,
+   "bewuchs": 527,
    "gruppen": 241,
    "kleinigkeiten": 0,
    "tiere": 0
   },
   "fl_231_155": {
    "schritt": "hochlande",
-   "bewuchs": 123,
-   "gruppen": 60,
+   "bewuchs": 147,
+   "gruppen": 80,
    "kleinigkeiten": 0,
    "tiere": 0
   },
   "fl_216_155": {
    "schritt": "hochlande",
-   "bewuchs": 700,
-   "gruppen": 410,
-   "kleinigkeiten": 10,
+   "bewuchs": 657,
+   "gruppen": 412,
+   "kleinigkeiten": 13,
    "tiere": 0
   },
   "fl_246_169": {
@@ -248,29 +248,29 @@
   },
   "fl_216_225": {
    "schritt": "ockerlande",
-   "bewuchs": 1171,
-   "gruppen": 540,
-   "kleinigkeiten": 68,
+   "bewuchs": 1121,
+   "gruppen": 520,
+   "kleinigkeiten": 69,
    "tiere": 0
   },
   "fl_231_225": {
    "schritt": "ockerlande",
-   "bewuchs": 1202,
+   "bewuchs": 1183,
    "gruppen": 540,
-   "kleinigkeiten": 23,
+   "kleinigkeiten": 28,
    "tiere": 0
   },
   "fl_231_211": {
    "schritt": "ockerlande",
-   "bewuchs": 737,
-   "gruppen": 351,
+   "bewuchs": 706,
+   "gruppen": 331,
    "kleinigkeiten": 0,
    "tiere": 0
   },
   "fl_201_239": {
    "schritt": "ockerlande",
-   "bewuchs": 171,
-   "gruppen": 120,
+   "bewuchs": 156,
+   "gruppen": 118,
    "kleinigkeiten": 0,
    "tiere": 0
   },
@@ -283,8 +283,8 @@
   },
   "fl_231_239": {
    "schritt": "ockerlande",
-   "bewuchs": 563,
-   "gruppen": 300,
+   "bewuchs": 521,
+   "gruppen": 280,
    "kleinigkeiten": 0,
    "tiere": 0
   },
@@ -389,6 +389,55 @@
    "region": "aschenwerth"
   },
   {
+   "id": "vd_tier_ostufer_1",
+   "tier": "Ziege",
+   "x": 6818.5,
+   "y": 6520.6,
+   "region": "ostufer"
+  },
+  {
+   "id": "vd_tier_ostufer_2",
+   "tier": "Huhn",
+   "x": 6837.1,
+   "y": 6541.2,
+   "region": "ostufer"
+  },
+  {
+   "id": "vd_tier_ostufer_3",
+   "tier": "Rind",
+   "x": 6846.3,
+   "y": 6618.7,
+   "region": "ostufer"
+  },
+  {
+   "id": "vd_tier_ostufer_4",
+   "tier": "Ziege",
+   "x": 6871.2,
+   "y": 6630.0,
+   "region": "ostufer"
+  },
+  {
+   "id": "vd_tier_ostufer_5",
+   "tier": "Ziege",
+   "x": 6864.5,
+   "y": 6645.3,
+   "region": "ostufer"
+  },
+  {
+   "id": "vd_tier_ostufer_6",
+   "tier": "Schaf",
+   "x": 6828.6,
+   "y": 6682.2,
+   "region": "ostufer"
+  },
+  {
+   "id": "vd_tier_ostufer_7",
+   "tier": "Rind",
+   "x": 6820.2,
+   "y": 6685.5,
+   "region": "ostufer"
+  },
+  {
    "id": "vd_tier_graufurt_1",
    "tier": "Huhn",
    "x": 6681.6,
@@ -396,480 +445,214 @@
    "region": "graufurt"
   },
   {
-   "id": "vd_tier_fl_186_169_1",
+   "id": "vd_tier_fl_186_183_1",
    "tier": "Schaf",
-   "x": 6254.8,
-   "y": 5775.2,
-   "region": "fl_186_169"
+   "x": 6398.1,
+   "y": 5886.0,
+   "region": "fl_186_183"
   },
   {
-   "id": "vd_tier_fl_186_169_2",
-   "tier": "Rind",
-   "x": 6244.2,
-   "y": 5795.2,
-   "region": "fl_186_169"
-  },
-  {
-   "id": "vd_tier_fl_201_183_1",
-   "tier": "Ziege",
-   "x": 6559.2,
-   "y": 5869.4,
-   "region": "fl_201_183"
-  },
-  {
-   "id": "vd_tier_fl_201_183_2",
-   "tier": "Ziege",
-   "x": 6556.1,
-   "y": 5883.1,
-   "region": "fl_201_183"
-  },
-  {
-   "id": "vd_tier_fl_201_183_3",
-   "tier": "Schaf",
-   "x": 6594.8,
-   "y": 5900.9,
-   "region": "fl_201_183"
-  },
-  {
-   "id": "vd_tier_fl_201_183_4",
+   "id": "vd_tier_fl_186_183_2",
    "tier": "Huhn",
-   "x": 6595.0,
-   "y": 5907.5,
-   "region": "fl_201_183"
-  },
-  {
-   "id": "vd_tier_fl_201_183_5",
-   "tier": "Huhn",
-   "x": 6677.4,
-   "y": 5915.7,
-   "region": "fl_201_183"
-  },
-  {
-   "id": "vd_tier_fl_201_183_6",
-   "tier": "Schaf",
-   "x": 6606.7,
-   "y": 5941.2,
-   "region": "fl_201_183"
-  },
-  {
-   "id": "vd_tier_fl_201_183_7",
-   "tier": "Rind",
-   "x": 6675.6,
-   "y": 5933.0,
-   "region": "fl_201_183"
-  },
-  {
-   "id": "vd_tier_fl_201_183_8",
-   "tier": "Schaf",
-   "x": 6604.7,
-   "y": 5943.5,
-   "region": "fl_201_183"
-  },
-  {
-   "id": "vd_tier_fl_201_183_9",
-   "tier": "Schaf",
-   "x": 6593.2,
-   "y": 5975.9,
-   "region": "fl_201_183"
-  },
-  {
-   "id": "vd_tier_fl_201_183_10",
-   "tier": "Rind",
-   "x": 6561.7,
-   "y": 5985.5,
-   "region": "fl_201_183"
-  },
-  {
-   "id": "vd_tier_fl_201_183_11",
-   "tier": "Ziege",
-   "x": 6551.9,
-   "y": 5993.1,
-   "region": "fl_201_183"
-  },
-  {
-   "id": "vd_tier_fl_201_183_12",
-   "tier": "Ziege",
-   "x": 6526.3,
-   "y": 6029.3,
-   "region": "fl_201_183"
-  },
-  {
-   "id": "vd_tier_fl_201_183_13",
-   "tier": "Ziege",
-   "x": 6479.9,
-   "y": 6039.7,
-   "region": "fl_201_183"
-  },
-  {
-   "id": "vd_tier_fl_201_183_14",
-   "tier": "Schaf",
-   "x": 6649.5,
-   "y": 6069.7,
-   "region": "fl_201_183"
-  },
-  {
-   "id": "vd_tier_fl_201_183_15",
-   "tier": "Huhn",
-   "x": 6632.2,
-   "y": 6084.7,
-   "region": "fl_201_183"
-  },
-  {
-   "id": "vd_tier_fl_201_183_16",
-   "tier": "Huhn",
-   "x": 6444.0,
-   "y": 6093.1,
-   "region": "fl_201_183"
-  },
-  {
-   "id": "vd_tier_fl_201_183_17",
-   "tier": "Ziege",
-   "x": 6527.4,
-   "y": 6127.0,
-   "region": "fl_201_183"
-  },
-  {
-   "id": "vd_tier_fl_201_183_18",
-   "tier": "Huhn",
-   "x": 6446.3,
-   "y": 6126.7,
-   "region": "fl_201_183"
-  },
-  {
-   "id": "vd_tier_fl_201_183_19",
-   "tier": "Schaf",
-   "x": 6676.7,
-   "y": 6124.9,
-   "region": "fl_201_183"
-  },
-  {
-   "id": "vd_tier_fl_201_183_20",
-   "tier": "Huhn",
-   "x": 6661.5,
-   "y": 6136.4,
-   "region": "fl_201_183"
-  },
-  {
-   "id": "vd_tier_fl_201_183_21",
-   "tier": "Schaf",
-   "x": 6630.3,
-   "y": 6157.0,
-   "region": "fl_201_183"
-  },
-  {
-   "id": "vd_tier_fl_201_183_22",
-   "tier": "Schaf",
-   "x": 6723.5,
-   "y": 6163.5,
-   "region": "fl_201_183"
-  },
-  {
-   "id": "vd_tier_fl_201_183_23",
-   "tier": "Huhn",
-   "x": 6671.6,
-   "y": 6172.1,
-   "region": "fl_201_183"
-  },
-  {
-   "id": "vd_tier_fl_201_183_24",
-   "tier": "Ziege",
-   "x": 6654.3,
-   "y": 6180.8,
-   "region": "fl_201_183"
+   "x": 6381.2,
+   "y": 6313.9,
+   "region": "fl_186_183"
   },
   {
    "id": "vd_tier_fl_201_169_1",
-   "tier": "Ziege",
-   "x": 6857.4,
-   "y": 5803.8,
-   "region": "fl_201_169"
-  },
-  {
-   "id": "vd_tier_fl_201_169_2",
    "tier": "Schaf",
-   "x": 6880.6,
-   "y": 5821.1,
+   "x": 6770.5,
+   "y": 5840.2,
    "region": "fl_201_169"
   },
   {
    "id": "vd_tier_fl_201_211_1",
-   "tier": "Rind",
-   "x": 6453.7,
-   "y": 6924.4,
+   "tier": "Schaf",
+   "x": 6538.4,
+   "y": 6958.2,
    "region": "fl_201_211"
   },
   {
    "id": "vd_tier_fl_201_211_2",
    "tier": "Huhn",
-   "x": 6469.8,
-   "y": 6950.8,
+   "x": 6465.4,
+   "y": 7112.5,
    "region": "fl_201_211"
   },
   {
    "id": "vd_tier_fl_201_211_3",
-   "tier": "Huhn",
-   "x": 6468.5,
-   "y": 6959.4,
-   "region": "fl_201_211"
-  },
-  {
-   "id": "vd_tier_fl_201_211_4",
    "tier": "Ziege",
-   "x": 6540.4,
-   "y": 6958.0,
-   "region": "fl_201_211"
-  },
-  {
-   "id": "vd_tier_fl_201_211_5",
-   "tier": "Rind",
-   "x": 6458.7,
-   "y": 6976.5,
-   "region": "fl_201_211"
-  },
-  {
-   "id": "vd_tier_fl_201_211_6",
-   "tier": "Huhn",
-   "x": 6462.4,
-   "y": 7022.5,
-   "region": "fl_201_211"
-  },
-  {
-   "id": "vd_tier_fl_201_211_7",
-   "tier": "Schaf",
-   "x": 6459.9,
-   "y": 7041.4,
-   "region": "fl_201_211"
-  },
-  {
-   "id": "vd_tier_fl_201_211_8",
-   "tier": "Schaf",
-   "x": 6462.3,
-   "y": 7071.5,
-   "region": "fl_201_211"
-  },
-  {
-   "id": "vd_tier_fl_201_211_9",
-   "tier": "Huhn",
-   "x": 6458.6,
-   "y": 7083.8,
-   "region": "fl_201_211"
-  },
-  {
-   "id": "vd_tier_fl_201_211_10",
-   "tier": "Schaf",
-   "x": 6460.6,
-   "y": 7139.0,
-   "region": "fl_201_211"
-  },
-  {
-   "id": "vd_tier_fl_201_211_11",
-   "tier": "Ziege",
-   "x": 6459.1,
-   "y": 7181.3,
+   "x": 6473.8,
+   "y": 7175.1,
    "region": "fl_201_211"
   },
   {
    "id": "vd_tier_fl_216_211_1",
    "tier": "Schaf",
-   "x": 7122.0,
-   "y": 6979.9,
-   "region": "fl_216_211"
-  },
-  {
-   "id": "vd_tier_fl_216_211_2",
-   "tier": "Rind",
-   "x": 7078.0,
-   "y": 6998.8,
+   "x": 7137.0,
+   "y": 6973.0,
    "region": "fl_216_211"
   },
   {
    "id": "vd_tier_fl_231_198_1",
-   "tier": "Schaf",
-   "x": 7442.7,
-   "y": 6511.2,
+   "tier": "Huhn",
+   "x": 7468.2,
+   "y": 6476.7,
    "region": "fl_231_198"
   },
   {
+   "id": "vd_tier_fl_231_198_2",
+   "tier": "Huhn",
+   "x": 7429.2,
+   "y": 6546.6,
+   "region": "fl_231_198"
+  },
+  {
+   "id": "vd_tier_fl_201_225_1",
+   "tier": "Schaf",
+   "x": 6517.7,
+   "y": 7318.6,
+   "region": "fl_201_225"
+  },
+  {
    "id": "vd_tier_fl_186_211_1",
-   "tier": "Ziege",
-   "x": 6171.5,
-   "y": 6951.3,
+   "tier": "Schaf",
+   "x": 6403.6,
+   "y": 6903.7,
    "region": "fl_186_211"
   },
   {
    "id": "vd_tier_fl_186_211_2",
-   "tier": "Rind",
-   "x": 6261.6,
-   "y": 6968.2,
+   "tier": "Huhn",
+   "x": 6227.0,
+   "y": 6927.0,
    "region": "fl_186_211"
   },
   {
    "id": "vd_tier_fl_186_211_3",
-   "tier": "Schaf",
-   "x": 6288.5,
-   "y": 6981.4,
+   "tier": "Rind",
+   "x": 6155.6,
+   "y": 6949.5,
    "region": "fl_186_211"
   },
   {
    "id": "vd_tier_fl_186_211_4",
-   "tier": "Ziege",
-   "x": 6244.1,
-   "y": 7027.8,
+   "tier": "Schaf",
+   "x": 6185.3,
+   "y": 6954.0,
    "region": "fl_186_211"
   },
   {
    "id": "vd_tier_fl_186_211_5",
-   "tier": "Rind",
-   "x": 6270.5,
-   "y": 7039.2,
+   "tier": "Ziege",
+   "x": 6262.2,
+   "y": 6968.9,
    "region": "fl_186_211"
   },
   {
    "id": "vd_tier_fl_186_211_6",
-   "tier": "Rind",
-   "x": 6316.2,
-   "y": 7068.9,
+   "tier": "Huhn",
+   "x": 6161.1,
+   "y": 6973.3,
    "region": "fl_186_211"
   },
   {
-   "id": "vd_tier_fl_186_225_1",
+   "id": "vd_tier_fl_186_211_7",
    "tier": "Huhn",
-   "x": 6282.7,
-   "y": 7249.7,
-   "region": "fl_186_225"
+   "x": 6156.5,
+   "y": 6980.1,
+   "region": "fl_186_211"
   },
   {
-   "id": "vd_tier_fl_186_225_2",
+   "id": "vd_tier_fl_186_211_8",
    "tier": "Schaf",
-   "x": 6321.9,
-   "y": 7248.2,
-   "region": "fl_186_225"
+   "x": 6287.6,
+   "y": 6984.6,
+   "region": "fl_186_211"
   },
   {
-   "id": "vd_tier_fl_186_225_3",
-   "tier": "Rind",
-   "x": 6345.6,
-   "y": 7265.8,
-   "region": "fl_186_225"
-  },
-  {
-   "id": "vd_tier_fl_186_225_4",
-   "tier": "Schaf",
-   "x": 6369.4,
-   "y": 7284.2,
-   "region": "fl_186_225"
-  },
-  {
-   "id": "vd_tier_fl_186_225_5",
-   "tier": "Rind",
-   "x": 6363.1,
-   "y": 7297.0,
-   "region": "fl_186_225"
-  },
-  {
-   "id": "vd_tier_fl_186_225_6",
-   "tier": "Rind",
-   "x": 6357.1,
-   "y": 7298.7,
-   "region": "fl_186_225"
-  },
-  {
-   "id": "vd_tier_fl_216_169_1",
-   "tier": "Schaf",
-   "x": 7266.3,
-   "y": 5487.9,
-   "region": "fl_216_169"
-  },
-  {
-   "id": "vd_tier_fl_216_169_2",
+   "id": "vd_tier_fl_186_211_9",
    "tier": "Huhn",
-   "x": 7255.8,
-   "y": 5584.4,
-   "region": "fl_216_169"
+   "x": 6416.4,
+   "y": 7000.1,
+   "region": "fl_186_211"
   },
   {
-   "id": "vd_tier_fl_216_169_3",
-   "tier": "Rind",
-   "x": 7233.8,
-   "y": 5625.4,
-   "region": "fl_216_169"
-  },
-  {
-   "id": "vd_tier_fl_216_183_1",
-   "tier": "Huhn",
-   "x": 7090.4,
-   "y": 5867.7,
-   "region": "fl_216_183"
-  },
-  {
-   "id": "vd_tier_fl_216_183_2",
-   "tier": "Ziege",
-   "x": 7103.2,
-   "y": 5880.3,
-   "region": "fl_216_183"
-  },
-  {
-   "id": "vd_tier_fl_216_183_3",
-   "tier": "Rind",
-   "x": 7044.4,
-   "y": 5882.4,
-   "region": "fl_216_183"
-  },
-  {
-   "id": "vd_tier_fl_216_183_4",
-   "tier": "Huhn",
-   "x": 7097.1,
-   "y": 5921.9,
-   "region": "fl_216_183"
-  },
-  {
-   "id": "vd_tier_fl_216_183_5",
-   "tier": "Rind",
-   "x": 7089.7,
-   "y": 5933.5,
-   "region": "fl_216_183"
-  },
-  {
-   "id": "vd_tier_fl_216_183_6",
-   "tier": "Ziege",
-   "x": 7087.8,
-   "y": 5943.2,
-   "region": "fl_216_183"
-  },
-  {
-   "id": "vd_tier_fl_216_183_7",
+   "id": "vd_tier_fl_186_211_10",
    "tier": "Schaf",
-   "x": 6996.1,
-   "y": 5969.7,
-   "region": "fl_216_183"
+   "x": 6235.6,
+   "y": 7018.6,
+   "region": "fl_186_211"
   },
   {
-   "id": "vd_tier_fl_216_183_8",
-   "tier": "Rind",
-   "x": 7104.6,
-   "y": 5955.6,
-   "region": "fl_216_183"
+   "id": "vd_tier_fl_186_211_11",
+   "tier": "Huhn",
+   "x": 6253.5,
+   "y": 7031.3,
+   "region": "fl_186_211"
   },
   {
-   "id": "vd_tier_fl_216_183_9",
+   "id": "vd_tier_fl_186_211_12",
+   "tier": "Schaf",
+   "x": 6263.9,
+   "y": 7039.6,
+   "region": "fl_186_211"
+  },
+  {
+   "id": "vd_tier_fl_186_211_13",
    "tier": "Ziege",
-   "x": 7112.8,
-   "y": 5965.2,
-   "region": "fl_216_183"
+   "x": 6194.7,
+   "y": 7050.9,
+   "region": "fl_186_211"
   },
   {
-   "id": "vd_tier_fl_216_183_10",
-   "tier": "Ziege",
-   "x": 7211.8,
-   "y": 5985.0,
-   "region": "fl_216_183"
+   "id": "vd_tier_fl_186_211_14",
+   "tier": "Schaf",
+   "x": 6323.6,
+   "y": 7054.8,
+   "region": "fl_186_211"
   },
   {
-   "id": "vd_tier_fl_216_183_11",
-   "tier": "Ziege",
-   "x": 7127.2,
-   "y": 5983.9,
-   "region": "fl_216_183"
+   "id": "vd_tier_fl_186_211_15",
+   "tier": "Schaf",
+   "x": 6205.7,
+   "y": 7059.1,
+   "region": "fl_186_211"
+  },
+  {
+   "id": "vd_tier_fl_186_211_16",
+   "tier": "Huhn",
+   "x": 6317.6,
+   "y": 7062.9,
+   "region": "fl_186_211"
+  },
+  {
+   "id": "vd_tier_fl_186_211_17",
+   "tier": "Huhn",
+   "x": 6285.6,
+   "y": 7063.0,
+   "region": "fl_186_211"
+  },
+  {
+   "id": "vd_tier_fl_186_211_18",
+   "tier": "Huhn",
+   "x": 6293.8,
+   "y": 7071.0,
+   "region": "fl_186_211"
+  },
+  {
+   "id": "vd_tier_fl_186_211_19",
+   "tier": "Schaf",
+   "x": 6191.4,
+   "y": 7084.4,
+   "region": "fl_186_211"
+  },
+  {
+   "id": "vd_tier_fl_186_211_20",
+   "tier": "Huhn",
+   "x": 6213.5,
+   "y": 7132.4,
+   "region": "fl_186_211"
   }
  ]
 }

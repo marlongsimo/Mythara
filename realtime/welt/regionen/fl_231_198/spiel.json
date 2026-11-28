@@ -105,6 +105,61 @@
    "daten": {
     "text": "Der Nordstrand. Nach den Dünen ein Streifen grünes Gras und Meer, so weit man sieht. Die Karawanen rasten hier, bevor sie umkehren."
    }
+  },
+  {
+   "id": "ko_298_l",
+   "art": "lesen",
+   "x": 30.0,
+   "y": 246.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Schattenrast. Ein Rastplatz der Karawanen. Die Asche ist noch warm."
+   }
+  },
+  {
+   "id": "ko_310_l",
+   "art": "lesen",
+   "x": 12.0,
+   "y": 318.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ziegenrast. Ein Hirtenzelt am Fels. Die Ziegen finden selbst in den Dünen noch etwas zu fressen."
+   }
+  },
+  {
+   "id": "ko_333_l",
+   "art": "lesen",
+   "x": 111.0,
+   "y": 174.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Echsenhof. Ein Lehmhaus im Schatten einer Akazie. Hier wohnt, wer die Hitze nicht fürchtet."
+   }
+  },
+  {
+   "id": "ko_398_l",
+   "art": "lesen",
+   "x": 41.0,
+   "y": 367.73,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sonnenfeld. Ein Hirtenzelt am Fels. Die Ziegen finden selbst in den Dünen noch etwas zu fressen."
+   }
+  },
+  {
+   "id": "ko_402_l",
+   "art": "lesen",
+   "x": 84.0,
+   "y": 129.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Glutleuchte. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
   }
  ],
  "senken": [

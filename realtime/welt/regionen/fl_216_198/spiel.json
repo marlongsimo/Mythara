@@ -184,6 +184,259 @@
    },
    "art": "lesen",
    "abgleich": "keiner"
+  },
+  {
+   "id": "ko_301_l",
+   "art": "lesen",
+   "x": 466.0,
+   "y": 168.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hinter der Großen Düne. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_306_l",
+   "art": "lesen",
+   "x": 106.0,
+   "y": 366.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Plündererlager. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_312_l",
+   "art": "lesen",
+   "x": 321.0,
+   "y": 387.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Kamelrast. Ein Rastplatz der Karawanen. Die Asche ist noch warm."
+   }
+  },
+  {
+   "id": "ko_317_l",
+   "art": "lesen",
+   "x": 202.0,
+   "y": 186.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Am Schattenfels. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_320_l",
+   "art": "lesen",
+   "x": 292.0,
+   "y": 294.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Skorpionstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_324_l",
+   "art": "lesen",
+   "x": 27.32,
+   "y": 349.78,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Geierstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_328_l",
+   "art": "lesen",
+   "x": 373.0,
+   "y": 231.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rußruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_332_l",
+   "art": "lesen",
+   "x": 60.0,
+   "y": 279.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Geierkreuz. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_347_l",
+   "art": "lesen",
+   "x": 154.0,
+   "y": 288.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Schlupfwinkel. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_353_l",
+   "art": "lesen",
+   "x": 261.0,
+   "y": 162.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Uferfeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_355_l",
+   "art": "lesen",
+   "x": 87.0,
+   "y": 201.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Schrein am Oasenteich. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_364_l",
+   "art": "lesen",
+   "x": 411.2,
+   "y": 181.0,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Glutnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_367_l",
+   "art": "lesen",
+   "x": 258.0,
+   "y": 345.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Laylas Brunnen. Ein Brunnen in den Dünen. Wer ihn findet, hat Glück – wer ihn verfehlt, nicht."
+   }
+  },
+  {
+   "id": "ko_370_l",
+   "art": "lesen",
+   "x": 375.0,
+   "y": 360.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Durstrast. Ein Rastplatz der Karawanen. Die Asche ist noch warm."
+   }
+  },
+  {
+   "id": "ko_374_l",
+   "art": "lesen",
+   "x": 453.0,
+   "y": 270.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Glutborn. Ein Brunnen in den Dünen. Wer ihn findet, hat Glück – wer ihn verfehlt, nicht."
+   }
+  },
+  {
+   "id": "ko_381_l",
+   "art": "lesen",
+   "x": 435.0,
+   "y": 354.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Geierpferch. Ein Hirtenzelt am Fels. Die Ziegen finden selbst in den Dünen noch etwas zu fressen."
+   }
+  },
+  {
+   "id": "ko_385_l",
+   "art": "lesen",
+   "x": 264.2,
+   "y": 415.0,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Dünenpferch. Ein Hirtenzelt am Fels. Die Ziegen finden selbst in den Dünen noch etwas zu fressen."
+   }
+  },
+  {
+   "id": "ko_386_l",
+   "art": "lesen",
+   "x": 159.0,
+   "y": 396.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Dünenruh. Ein Hirtenzelt am Fels. Die Ziegen finden selbst in den Dünen noch etwas zu fressen."
+   }
+  },
+  {
+   "id": "ko_388_l",
+   "art": "lesen",
+   "x": 5.0,
+   "y": 234.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Echsenlager. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
+   }
+  },
+  {
+   "id": "ko_390_l",
+   "art": "lesen",
+   "x": 360.0,
+   "y": 291.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sonnenpferch. Ein Hirtenzelt am Fels. Die Ziegen finden selbst in den Dünen noch etwas zu fressen."
+   }
+  },
+  {
+   "id": "ko_394_l",
+   "art": "lesen",
+   "x": 42.0,
+   "y": 171.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Glutkate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_395_l",
+   "art": "lesen",
+   "x": 327.0,
+   "y": 180.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Glutruh. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_400_l",
+   "art": "lesen",
+   "x": 150.0,
+   "y": 156.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Glutfeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
   }
  ],
  "senken": [

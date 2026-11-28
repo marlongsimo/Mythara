@@ -12,27 +12,6 @@
   "sperren": [
    {
     "art": "rechteck",
-    "x0": 418,
-    "y0": 249,
-    "x1": 419,
-    "y1": 250
-   },
-   {
-    "art": "rechteck",
-    "x0": 413,
-    "y0": 247,
-    "x1": 414,
-    "y1": 248
-   },
-   {
-    "art": "rechteck",
-    "x0": 417,
-    "y0": 244,
-    "x1": 418,
-    "y1": 245
-   },
-   {
-    "art": "rechteck",
     "x0": 98,
     "y0": 393,
     "x1": 99,
@@ -180,24 +159,24 @@
    },
    {
     "art": "rechteck",
-    "x0": 409,
-    "y0": 199,
-    "x1": 410,
-    "y1": 200
+    "x0": 418,
+    "y0": 249,
+    "x1": 419,
+    "y1": 250
    },
    {
     "art": "rechteck",
-    "x0": 405,
-    "y0": 199,
-    "x1": 406,
-    "y1": 200
+    "x0": 413,
+    "y0": 247,
+    "x1": 414,
+    "y1": 248
    },
    {
     "art": "rechteck",
-    "x0": 407,
-    "y0": 195,
-    "x1": 408,
-    "y1": 196
+    "x0": 417,
+    "y0": 244,
+    "x1": 418,
+    "y1": 245
    },
    {
     "art": "rechteck",
@@ -222,27 +201,6 @@
    },
    {
     "art": "rechteck",
-    "x0": 117,
-    "y0": 391,
-    "x1": 118,
-    "y1": 392
-   },
-   {
-    "art": "rechteck",
-    "x0": 113,
-    "y0": 391,
-    "x1": 114,
-    "y1": 392
-   },
-   {
-    "art": "rechteck",
-    "x0": 115,
-    "y0": 387,
-    "x1": 116,
-    "y1": 388
-   },
-   {
-    "art": "rechteck",
     "x0": 86,
     "y0": 37,
     "x1": 87,
@@ -261,27 +219,6 @@
     "y0": 34,
     "x1": 84,
     "y1": 35
-   },
-   {
-    "art": "rechteck",
-    "x0": 218,
-    "y0": 9,
-    "x1": 219,
-    "y1": 10
-   },
-   {
-    "art": "rechteck",
-    "x0": 213,
-    "y0": 10,
-    "x1": 214,
-    "y1": 11
-   },
-   {
-    "art": "rechteck",
-    "x0": 215,
-    "y0": 6,
-    "x1": 216,
-    "y1": 7
    },
    {
     "art": "rechteck",
@@ -345,6 +282,69 @@
     "y0": 348,
     "x1": 59,
     "y1": 349
+   },
+   {
+    "art": "rechteck",
+    "x0": 409,
+    "y0": 199,
+    "x1": 410,
+    "y1": 200
+   },
+   {
+    "art": "rechteck",
+    "x0": 405,
+    "y0": 199,
+    "x1": 406,
+    "y1": 200
+   },
+   {
+    "art": "rechteck",
+    "x0": 407,
+    "y0": 195,
+    "x1": 408,
+    "y1": 196
+   },
+   {
+    "art": "rechteck",
+    "x0": 117,
+    "y0": 391,
+    "x1": 118,
+    "y1": 392
+   },
+   {
+    "art": "rechteck",
+    "x0": 113,
+    "y0": 391,
+    "x1": 114,
+    "y1": 392
+   },
+   {
+    "art": "rechteck",
+    "x0": 115,
+    "y0": 387,
+    "x1": 116,
+    "y1": 388
+   },
+   {
+    "art": "rechteck",
+    "x0": 218,
+    "y0": 9,
+    "x1": 219,
+    "y1": 10
+   },
+   {
+    "art": "rechteck",
+    "x0": 213,
+    "y0": 10,
+    "x1": 214,
+    "y1": 11
+   },
+   {
+    "art": "rechteck",
+    "x0": 215,
+    "y0": 6,
+    "x1": 216,
+    "y1": 7
    }
   ],
   "freigeben": []
@@ -777,15 +777,152 @@
    "daten": {
     "text": "Bitterbrunnen. Ein Ziehbrunnen in der Steppe. Das Seil ist neu, das Wasser kühl und ein wenig salzig."
    }
+  },
+  {
+   "id": "ko_357_l",
+   "art": "lesen",
+   "x": 330.0,
+   "y": 87.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Letzter Quell. Ein Brunnen in den Dünen. Wer ihn findet, hat Glück – wer ihn verfehlt, nicht."
+   }
+  },
+  {
+   "id": "ko_382_l",
+   "art": "lesen",
+   "x": 141.0,
+   "y": 45.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Feuerpferch. Ein Hirtenzelt am Fels. Die Ziegen finden selbst in den Dünen noch etwas zu fressen."
+   }
+  },
+  {
+   "id": "ko_409_l",
+   "art": "lesen",
+   "x": 207.0,
+   "y": 15.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Staubbrunnen. Ein Ziehbrunnen in der Steppe. Das Seil ist neu, das Wasser kühl und ein wenig salzig."
+   }
+  },
+  {
+   "id": "ko_412_l",
+   "art": "lesen",
+   "x": 235.0,
+   "y": 63.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sandstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_413_l",
+   "art": "lesen",
+   "x": 400.0,
+   "y": 45.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Feigennest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_415_l",
+   "art": "lesen",
+   "x": 442.0,
+   "y": 102.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Kupfernest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_416_l",
+   "art": "lesen",
+   "x": 71.87,
+   "y": 67.07,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sonnenrast. Ein Rastplatz der Karawanen. Die Asche ist noch warm."
+   }
+  },
+  {
+   "id": "ko_419_l",
+   "art": "lesen",
+   "x": 334.0,
+   "y": 21.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Feigenruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_422_l",
+   "art": "lesen",
+   "x": 454.0,
+   "y": 33.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rotnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_424_l",
+   "art": "lesen",
+   "x": 280.0,
+   "y": 33.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hirsestein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_426_l",
+   "art": "lesen",
+   "x": 160.0,
+   "y": 102.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sonnenstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_427_l",
+   "art": "lesen",
+   "x": 21.0,
+   "y": 48.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Tonbrunnen. Ein Ziehbrunnen in der Steppe. Das Seil ist neu, das Wasser kühl und ein wenig salzig."
+   }
+  },
+  {
+   "id": "ko_429_l",
+   "art": "lesen",
+   "x": 384.0,
+   "y": 96.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Zimtkreuz. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
   }
  ],
  "senken": [
-  {
-   "x": 407.4,
-   "y": 198.2,
-   "r": 5,
-   "tiefe": 1.1
-  },
   {
    "x": 88.7,
    "y": 374.4,
@@ -793,20 +930,8 @@
    "tiefe": 1.1
   },
   {
-   "x": 115.6,
-   "y": 390.1,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
    "x": 83.7,
    "y": 36.9,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
-   "x": 215.7,
-   "y": 8.9,
    "r": 5,
    "tiefe": 1.1
   },
@@ -825,6 +950,24 @@
   {
    "x": 58.7,
    "y": 350.9,
+   "r": 5,
+   "tiefe": 1.1
+  },
+  {
+   "x": 407.4,
+   "y": 198.2,
+   "r": 5,
+   "tiefe": 1.1
+  },
+  {
+   "x": 115.6,
+   "y": 390.1,
+   "r": 5,
+   "tiefe": 1.1
+  },
+  {
+   "x": 215.7,
+   "y": 8.9,
    "r": 5,
    "tiefe": 1.1
   }

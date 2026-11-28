@@ -40,55 +40,6 @@
    },
    {
     "art": "rechteck",
-    "x0": 307,
-    "y0": 141,
-    "x1": 308,
-    "y1": 142
-   },
-   {
-    "art": "rechteck",
-    "x0": 302,
-    "y0": 140,
-    "x1": 303,
-    "y1": 141
-   },
-   {
-    "art": "rechteck",
-    "x0": 303,
-    "y0": 135,
-    "x1": 304,
-    "y1": 136
-   },
-   {
-    "art": "rechteck",
-    "x0": 308,
-    "y0": 136,
-    "x1": 309,
-    "y1": 137
-   },
-   {
-    "art": "rechteck",
-    "x0": 53,
-    "y0": 118,
-    "x1": 54,
-    "y1": 119
-   },
-   {
-    "art": "rechteck",
-    "x0": 48,
-    "y0": 116,
-    "x1": 49,
-    "y1": 117
-   },
-   {
-    "art": "rechteck",
-    "x0": 52,
-    "y0": 112,
-    "x1": 53,
-    "y1": 113
-   },
-   {
-    "art": "rechteck",
     "x0": 14,
     "y0": 19,
     "x1": 15,
@@ -107,27 +58,6 @@
     "y0": 13,
     "x1": 14,
     "y1": 14
-   },
-   {
-    "art": "rechteck",
-    "x0": 90,
-    "y0": 106,
-    "x1": 91,
-    "y1": 107
-   },
-   {
-    "art": "rechteck",
-    "x0": 85,
-    "y0": 103,
-    "x1": 86,
-    "y1": 104
-   },
-   {
-    "art": "rechteck",
-    "x0": 89,
-    "y0": 100,
-    "x1": 90,
-    "y1": 101
    },
    {
     "art": "rechteck",
@@ -194,6 +124,76 @@
    },
    {
     "art": "rechteck",
+    "x0": 307,
+    "y0": 141,
+    "x1": 308,
+    "y1": 142
+   },
+   {
+    "art": "rechteck",
+    "x0": 302,
+    "y0": 140,
+    "x1": 303,
+    "y1": 141
+   },
+   {
+    "art": "rechteck",
+    "x0": 303,
+    "y0": 135,
+    "x1": 304,
+    "y1": 136
+   },
+   {
+    "art": "rechteck",
+    "x0": 308,
+    "y0": 136,
+    "x1": 309,
+    "y1": 137
+   },
+   {
+    "art": "rechteck",
+    "x0": 53,
+    "y0": 118,
+    "x1": 54,
+    "y1": 119
+   },
+   {
+    "art": "rechteck",
+    "x0": 48,
+    "y0": 116,
+    "x1": 49,
+    "y1": 117
+   },
+   {
+    "art": "rechteck",
+    "x0": 52,
+    "y0": 112,
+    "x1": 53,
+    "y1": 113
+   },
+   {
+    "art": "rechteck",
+    "x0": 90,
+    "y0": 106,
+    "x1": 91,
+    "y1": 107
+   },
+   {
+    "art": "rechteck",
+    "x0": 85,
+    "y0": 103,
+    "x1": 86,
+    "y1": 104
+   },
+   {
+    "art": "rechteck",
+    "x0": 89,
+    "y0": 100,
+    "x1": 90,
+    "y1": 101
+   },
+   {
+    "art": "rechteck",
     "x0": 12,
     "y0": 66,
     "x1": 13,
@@ -233,34 +233,6 @@
     "y0": 119,
     "x1": 291,
     "y1": 120
-   },
-   {
-    "art": "rechteck",
-    "x0": 105,
-    "y0": 115,
-    "x1": 106,
-    "y1": 116
-   },
-   {
-    "art": "rechteck",
-    "x0": 102,
-    "y0": 116,
-    "x1": 103,
-    "y1": 117
-   },
-   {
-    "art": "rechteck",
-    "x0": 100,
-    "y0": 113,
-    "x1": 101,
-    "y1": 114
-   },
-   {
-    "art": "rechteck",
-    "x0": 104,
-    "y0": 111,
-    "x1": 105,
-    "y1": 112
    },
    {
     "art": "rechteck",
@@ -306,6 +278,27 @@
    },
    {
     "art": "rechteck",
+    "x0": 196,
+    "y0": 36,
+    "x1": 197,
+    "y1": 37
+   },
+   {
+    "art": "rechteck",
+    "x0": 191,
+    "y0": 37,
+    "x1": 192,
+    "y1": 38
+   },
+   {
+    "art": "rechteck",
+    "x0": 193,
+    "y0": 33,
+    "x1": 194,
+    "y1": 34
+   },
+   {
+    "art": "rechteck",
     "x0": 195,
     "y0": 18,
     "x1": 196,
@@ -327,24 +320,31 @@
    },
    {
     "art": "rechteck",
-    "x0": 196,
-    "y0": 36,
-    "x1": 197,
-    "y1": 37
+    "x0": 105,
+    "y0": 115,
+    "x1": 106,
+    "y1": 116
    },
    {
     "art": "rechteck",
-    "x0": 191,
-    "y0": 37,
-    "x1": 192,
-    "y1": 38
+    "x0": 102,
+    "y0": 116,
+    "x1": 103,
+    "y1": 117
    },
    {
     "art": "rechteck",
-    "x0": 193,
-    "y0": 33,
-    "x1": 194,
-    "y1": 34
+    "x0": 100,
+    "y0": 113,
+    "x1": 101,
+    "y1": 114
+   },
+   {
+    "art": "rechteck",
+    "x0": 104,
+    "y0": 111,
+    "x1": 105,
+    "y1": 112
    }
   ],
   "freigeben": [
@@ -672,6 +672,281 @@
     "text": "Hier hat sich eine Ziege verkrochen und meckert dich an.",
     "questobjekt": "ziege_3"
    }
+  },
+  {
+   "id": "ko_497_l",
+   "art": "lesen",
+   "x": 0.12,
+   "y": 263.3,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Klammnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_504_l",
+   "art": "lesen",
+   "x": 259.0,
+   "y": 225.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Im Kar. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_507_l",
+   "art": "lesen",
+   "x": 337.0,
+   "y": 294.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Versteck am Klammbach. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_515_l",
+   "art": "lesen",
+   "x": 216.0,
+   "y": 123.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Einars Hof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+   }
+  },
+  {
+   "id": "ko_517_l",
+   "art": "lesen",
+   "x": 436.0,
+   "y": 72.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Versteck am Schmelzwasser. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_521_l",
+   "art": "lesen",
+   "x": 343.0,
+   "y": 186.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bergkristallstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_523_l",
+   "art": "lesen",
+   "x": 327.0,
+   "y": 93.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ragnas Turm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_527_l",
+   "art": "lesen",
+   "x": 330.2,
+   "y": 13.0,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Karnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_532_l",
+   "art": "lesen",
+   "x": 409.0,
+   "y": 129.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Am Grat. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_538_l",
+   "art": "lesen",
+   "x": 460.0,
+   "y": 240.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Gletschernest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_544_l",
+   "art": "lesen",
+   "x": 120.0,
+   "y": 303.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Gratfeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_546_l",
+   "art": "lesen",
+   "x": 1.64,
+   "y": 91.27,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sturmkate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_548_l",
+   "art": "lesen",
+   "x": 381.0,
+   "y": 237.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Solveigs Schrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_551_l",
+   "art": "lesen",
+   "x": 63.0,
+   "y": 135.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Eisenborn. Ein Brunnen am Wegrand. Das Wasser ist klar und kalt."
+   }
+  },
+  {
+   "id": "ko_557_l",
+   "art": "lesen",
+   "x": 423.45,
+   "y": 303.7,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ingrids Kate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_564_l",
+   "art": "lesen",
+   "x": 198.0,
+   "y": 36.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Toves Hof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+   }
+  },
+  {
+   "id": "ko_565_l",
+   "art": "lesen",
+   "x": 66.0,
+   "y": 222.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Klammfeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_569_l",
+   "art": "lesen",
+   "x": 152.59,
+   "y": 130.86,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Gratwacht. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_583_l",
+   "art": "lesen",
+   "x": 186.0,
+   "y": 267.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Stens Kate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_587_l",
+   "art": "lesen",
+   "x": 255.0,
+   "y": 288.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Enziankate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_597_l",
+   "art": "lesen",
+   "x": 294.0,
+   "y": 342.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Adlerkate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_603_l",
+   "art": "lesen",
+   "x": 42.0,
+   "y": 294.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Gletscherfeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_606_l",
+   "art": "lesen",
+   "x": 477.0,
+   "y": 297.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Nebelfeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_609_l",
+   "art": "lesen",
+   "x": 255.0,
+   "y": 84.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sennhütte. Ein Hirtenlager mit Pferch. Die Tiere grasen nicht weit."
+   }
+  },
+  {
+   "id": "ko_614_l",
+   "art": "lesen",
+   "x": 24.0,
+   "y": 177.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bergkristallleuchte. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
   }
  ],
  "senken": [
@@ -688,12 +963,6 @@
    "tiefe": 1.1
   },
   {
-   "x": 103.1,
-   "y": 114.1,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
    "x": 9.7,
    "y": 84.9,
    "r": 5,
@@ -706,14 +975,20 @@
    "tiefe": 1.1
   },
   {
+   "x": 193.7,
+   "y": 35.9,
+   "r": 5,
+   "tiefe": 1.1
+  },
+  {
    "x": 192.7,
    "y": 17.7,
    "r": 5,
    "tiefe": 1.1
   },
   {
-   "x": 193.7,
-   "y": 35.9,
+   "x": 103.1,
+   "y": 114.1,
    "r": 5,
    "tiefe": 1.1
   }

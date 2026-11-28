@@ -520,6 +520,94 @@
     "text": "Ein Rastplatz am Weg. Die Glut im Feuer ist noch warm – hier kann man kochen.",
     "station": "feuer"
    }
+  },
+  {
+   "id": "ko_432_l",
+   "art": "lesen",
+   "x": 470.1,
+   "y": 333.91,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Seufzerfels. Ein Fels in der Brandung, durch den bei Flut das Meer seufzt."
+   }
+  },
+  {
+   "id": "ko_434_l",
+   "art": "lesen",
+   "x": 309.0,
+   "y": 9.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Kieselwarte. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_435_l",
+   "art": "lesen",
+   "x": 433.0,
+   "y": 243.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Versteck am Priel. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_439_l",
+   "art": "lesen",
+   "x": 383.0,
+   "y": 93.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rifffeld. Ein paar Hütten um einen Brunnen – hier kennt jeder jeden."
+   }
+  },
+  {
+   "id": "ko_447_l",
+   "art": "lesen",
+   "x": 348.0,
+   "y": 54.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Krabbenhof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+   }
+  },
+  {
+   "id": "ko_450_l",
+   "art": "lesen",
+   "x": 417.0,
+   "y": 300.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hiddes Kate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_464_l",
+   "art": "lesen",
+   "x": 422.39,
+   "y": 14.15,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Orchideenkate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_488_l",
+   "art": "lesen",
+   "x": 471.0,
+   "y": 30.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Farnhof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+   }
   }
  ],
  "senken": [
