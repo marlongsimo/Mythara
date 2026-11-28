@@ -2,7 +2,7 @@
 
   python3 fabrik/seltenheit.py <teil.glb> <ziel.glb> <stufe> [metall_c=9]
   teil.glb: am besten die fertige, ans Skelett gebundene Teil-Datei aus export3d.py auslagern=… (img/figuren-echt3d/<figur>.teile/<id>.glb)
-  stufe: training | gewoehnlich | selten | episch | legendaer | mythisch    [art=leder]: Ledersets – Lederfarbe je Stufe (waldgrün, nachtblau, ochsenblut, schillerndes Violett)
+  stufe: training | gewoehnlich | selten | episch | legendaer | mythisch    [art=leder]: Ledersets – Lederfarbe je Stufe (gewöhnlich ausgeblichen graubraun, waldgrün, nachtblau, ochsenblut, schillerndes Violett)
 [holz=1]: Werkzeuge – der Holzstiel bleibt Holz (je Stufe gebeizt), Leuchten an den Metallkanten statt an den Beschlägen
 Die Textur wird in drei Bereiche geteilt (Lab-Farbraum): Metall (grau, wenig Farbe), Beschläge (Messing: farbig und hell) und Leder (farbig und dunkel).
 Jede Stufe färbt sie eigen und legt bei episch/legendär eine Leuchtkarte auf die Beschläge (glTF emissive – three.js zeigt sie direkt):
@@ -57,7 +57,10 @@ if LEDER:
         v_, u_ = np.divmod(np.arange(len(L)), B_); u_ = u_ / B_; v_ = v_ / H_; sch = np.stack([np.sin(u_ * 9 + v_ * 5), np.cos(u_ * 7 - v_ * 8)], 1)
         N[leder, 0] = L[leder, 0] * 0.75; N[leder, 1] = 26 + 14 * sch[leder, 0]; N[leder, 2] = -30 + 16 * sch[leder, 1]    # schillerndes Violett
         setze(metall, fL=0.6, fC=0.3, a=8, b=-10); N[messing, 0] = np.clip(L[messing, 0] * 1.05 + 20, 0, 96); N[messing, 1] *= 0.2; N[messing, 2] *= 0.3
-    elif stufe != "gewoehnlich": sys.exit("Stufe unbekannt: " + stufe)
+    elif stufe == "gewoehnlich":                                              # schlicht: ausgeblichenes, graubraunes Leder bzw. Stoff, Schnallen aus Eisen, mattes Metall
+        N[leder, 0] = L[leder, 0] * 0.85; N[leder, 1] = 3 + (L[leder, 1] - L[leder, 1].mean()) * 0.15; N[leder, 2] = 8 + (L[leder, 2] - L[leder, 2].mean()) * 0.15
+        setze(messing, fL=0.75, fC=0.15, b=3); setze(metall, fL=0.85, fC=0.3, a=2, b=4)
+    elif stufe != "training": sys.exit("Stufe unbekannt: " + stufe)
     if stufe in ("episch", "legendaer", "mythisch"):                       # Schnallen und Beschläge leuchten; bei mythisch zusätzlich die Nähte im Leder
         glut = (messing & (L[:, 0] > (np.percentile(L[messing, 0], 75) if messing.any() else 99))).astype(float); glutstaerke = {"episch": 0.35, "legendaer": 0.6, "mythisch": 0.8}[stufe]
         glutfarbe = {"episch": (0.4, 0.6, 1.0), "legendaer": (1.0, 0.55, 0.15), "mythisch": None}[stufe]
