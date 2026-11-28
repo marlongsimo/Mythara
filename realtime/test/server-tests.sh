@@ -101,6 +101,7 @@ TESTS=(
   schiffe-welt
   ankerholm
   ankerholm-welt
+  ankerholm-quest-welt
   tod
   tod-welt
   tod-orte
