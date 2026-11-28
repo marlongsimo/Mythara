@@ -71,6 +71,13 @@ Vorgabe: **kein Flächenschaden** (vorerst), alles trifft nur ein Ziel.
 
 Werte zwischen Mythisch (65) und Stufe 70 einordnen (Integration). Das Set liegt etwas unter Frostschleier.
 
+## Beute des Bohrwurms (Nutzer, 28.11.)
+
+| Teil | Was | Stufe | Kniff |
+|---|---|---|---|
+| **Bohrbolzer** | Fernkampf-Waffe, kleine **Hand-Armbrust**, die Bolzen drehen sich wie Bohrer und wachsen nach (**ohne Munition**); langsam, hoher Max Hit | 62 | **Durchbohren:** jeder vierte Schuss ignoriert die Hälfte der Abwehr des Ziels |
+| **Stollengänger** | Fernkampf-Set aus **Oberteil und Unterteil** (Leder mit Erzplättchen) | 60 | mit beiden Teilen **Fester Stand:** nach 2 s Stillstehen +5 % Fernkampf-Trefferchance, beim Laufen weg |
+
 ## Wer was baut (wenn freigegeben)
 
 | Rolle | Aufgabe |
@@ -83,4 +90,4 @@ Werte zwischen Mythisch (65) und Stufe 70 einordnen (Integration). Das Set liegt
 
 ## Offen
 - Kernbaum: Kernbaum-Tal oder Erlengrund (beides genannt, eins auswählen).
-- Waffe und Ausrüstungsteil je Boss (Ideen im Konzept-Chat).
+- Unsichtbare Berufsstufen an den Sets (+3 Holzfällerei bzw. Bergbau): ja oder nein.
