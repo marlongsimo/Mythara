@@ -169,6 +169,7 @@ Zuletzt aktualisiert: 26.11.2026.
   - **Ausgabe 6 – Geschichte:** Block I mit der Ockermutter, Boss-Beute für Hals, Ring und Umhang. Passend dazu eventuell die Dorfaufgaben der Ockerlande.
   - **Danach Endgame-Inhalte.**
   - Technik läuft dauerhaft nebenher.
+  - **Rhythmus:** Ausgaben gehen nur live, wenn der Nutzer es sagt. Ist eine Ausgabe fertig und geprüft, meldet die Leitstelle das, und Integration wartet auf sein „live“. Bugfixes gehen weiter sofort live.
 
 ## Offen (Fragen an den Nutzer)
 
