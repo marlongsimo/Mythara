@@ -5,7 +5,7 @@
   12160,
   9600
  ],
- "entwurf": true,
+ "entwurf": false,
  "start": {
   "lokal": [
    72,
@@ -16,48 +16,26 @@
    9706
   ]
  },
- "figuren": {
-  "telse_brack": {
-   "lokal": [
-    77,
-    103
-   ],
-   "welt": [
-    12237,
-    9703
-   ]
-  },
-  "arvid_thorn": {
-   "lokal": [
-    113,
-    76.5
-   ],
-   "welt": [
-    12273,
-    9676.5
-   ]
-  },
-  "merle_haff": {
-   "lokal": [
-    88,
-    102.5
-   ],
-   "welt": [
-    12248,
-    9702.5
-   ]
-  },
-  "hauke_morn": {
-   "lokal": [
-    87,
-    33
-   ],
-   "welt": [
-    12247,
-    9633
-   ]
-  }
+ "feuer": {
+  "lokal": [
+   80,
+   102.5
+  ],
+  "welt": [
+   12240,
+   9702.5
+  ]
  },
+ "ankunft_waldmark": [
+  6448,
+  6437.5
+ ],
+ "insel": [
+  12160,
+  9600,
+  12319,
+  9727
+ ],
  "orte": {
   "lager": {
    "lokal": [
