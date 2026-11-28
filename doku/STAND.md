@@ -82,9 +82,9 @@ Fahrplan: `doku/quests/5-fahrplan.pdf` · Weltkonzept: `doku/quests/6-weltkonzep
 | **2 – Reisen & Bosse** | Schiffslinien (5 Häfen inkl. Rotbucht), 7 Midgame-Bosse (#178, ohne Umhang-/Amulett-Drops), Ockerlande Schritt 2 (5 Siedlungen + 124 Kleinorte), 3D-Modelle Moor-Gegner, Karte ohne Ortsumrisse | ✅ **live** 28.11. (main 576990cfa) |
 | **3 – Neue Spieler** | Ankerholm (#190, zählt nicht als Quest), Heldeneditor nur Aussehen, Einsteiger-Hilfen, Wege sind sicher, Tod-Regeln mit Boss-Einstufung, Download-Zeile | 🟡 in Arbeit (Welt/Figuren/Quests Entwurf fertig, Systeme folgt) |
 | **4 – Welt & Karte** | Kleinorte 3 + 4 (freigegeben, als Entwurf gebaut), Fahle Weiten lichter (Kochstellen/Symbolgröße schon mit 1b live) | 🟡 freigegeben, wartet auf A3 |
-| **5 – Handwerk & Skills** | Skilling-Orte 50 %, Gegnerbeute #180, Angeln/Bot-Schutz | ⏳ |
+| **5 – Handwerk & Skills** | Skilling-Orte ausgedünnt (203 von 367), Gegnerbeute #180 komplett, Rabenküken-Pet, Kräuter ohne Sichel, Angeln unregelmäßig, Wachtsiegel | 🟡 weit, auf claude/ausgabe-5 |
 | **6 – Geschichte** | Ockermutter (I4), Boss-Beute Hals/Ring/Umhang, ggf. Dorfaufgaben Ockerlande | ⏳ |
 | **danach** | Endgame-Inhalte | ⏳ |
-| Außerhalb der Ausgaben | Desktop-App Mac/Windows 1.0.1 (Mac signiert), Download-Seite, Startseite nur noch „Herunterladen“ (iOS/Android demnächst) | ✅ live 28.11. (main 6dbc7fe9c) |
+| Außerhalb der Ausgaben | Apps 1.0.3: Mac (signiert), Windows, Android-APK; Download-Seite; Startseite nur „Herunterladen“ (iPhone folgt); Hotfixes Rucksack #188, Gäste sichtbar, Boden-Bilder #196, Besonderheiten im Infofenster #197 | ✅ live 28.11. (main b3e47e0fa) |
 | läuft | Leere Flächen füllen (KANON 28.11.): Dorf Pechtann im Westwald, danach die größten Flächen der Reihe nach; Dichte nach MMO-Vorbild | 🟡 Welt baut |
 | später | übrige Midgame-Bosse, Block I I3/I4 (Ockermutter), Gegnerbeute #180, weitere Verdichtung | ⏳ |
