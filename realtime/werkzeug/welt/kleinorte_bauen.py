@@ -12,6 +12,8 @@ import json, os, sys, math, random
 RT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); W = os.path.join(RT, 'welt'); C = 32
 lies = lambda *p: json.load(open(os.path.join(*p), encoding='utf8'))
 FREIGEGEBEN = ['schritt1', 'schritt2']   # Schritte mit Freigabe des Nutzers (KANON; Schritt 1 für Ausgabe 1b, Schritt 2 Ockerlande für Ausgabe 2, Nutzer 28.11.)
+ENTWURF = ['schritt3']   # A4 (Phasenplan des Nutzers): fertig gebaut, aber abgeschaltet – zum Prüfen: KLEINORTE_ENTWURF=1 python3 werkzeug/welt/kleinorte_bauen.py
+if os.environ.get('KLEINORTE_ENTWURF'): FREIGEGEBEN = FREIGEGEBEN + ENTWURF
 BIB = {o['id']: o for o in lies(W, 'bibliothek', 'objekte.json')['objekte']}
 ARTEN = {a['zeichen']: a for a in lies(W, 'bibliothek', 'gelaende.json')['arten']}
 GRUND = os.path.join(W, 'festland', 'kleinorte_grund.json'); grund = lies(GRUND) if os.path.exists(GRUND) else {}
@@ -90,9 +92,12 @@ TEILE_LAND = {'Ockerlande': {'hof': [('ocker_lehmhaus_04', 0, 0, 1), ('ocker_dor
                               'brunnen': [('ocker_ziehbrunnen', 0, 0, 1), ('ocker_akazie', 3, -1, 1)], 'hirten': [('ocker_zelt_rund', 0, 0, 1), ('ocker_dornenhecke', 4.5, 1, 1)],
                               'lager': [('ocker_zelt_rund', 0, 0, 1), ('dorf_festfeuer_01', 3, 1, 1)], 'fischer': [('kielmund_fischerhaus_03', 0, 0, 1), ('kueste_netze', 4, 1, 1)],
                               'muehle': [('ocker_lehmhaus_02', 0, 0, 1), ('dorf_holzstapel_01', 4, 2, 1)]}}
+TEILE_LAND['Glutsande'] = {**TEILE_LAND['Ockerlande'], 'hof': [('ocker_lehmhaus_03', 0, 0, 1), ('ocker_akazie', 4, 1, 1)], 'hirten': [('ocker_zelt_rund', 0, 0, 1), ('k_fels_klein', 4, 1, 1)]}   # Wüste: Lehm und Zelt, keine Hecke
 TEXT_LAND = {'Ockerlande': {'hof': 'Ein Lehmhof hinter einer Dornenhecke. Ein Hund döst im Schatten.', 'weiler': 'Ein paar Lehmhäuser um einen Ziehbrunnen – Staub, Ziegen, Kinderlachen.',
                             'brunnen': 'Ein Ziehbrunnen in der Steppe. Das Seil ist neu, das Wasser kühl und ein wenig salzig.', 'hirten': 'Ein Hirtenzelt hinter Dornen. Die Tiere grasen, wo das Gras noch grün ist.',
                             'lager': 'Ein Rastplatz der Karawanen. Die Asche ist noch warm.', 'muehle': 'Ein Lehmhaus mit Mahlstein. Hier wird die Hirse der Steppe gemahlen.'}}
+TEXT_LAND['Glutsande'] = {**TEXT_LAND['Ockerlande'], 'hof': 'Ein Lehmhaus im Schatten einer Akazie. Hier wohnt, wer die Hitze nicht fürchtet.', 'hirten': 'Ein Hirtenzelt am Fels. Die Ziegen finden selbst in den Dünen noch etwas zu fressen.',
+                          'brunnen': 'Ein Brunnen in den Dünen. Wer ihn findet, hat Glück – wer ihn verfehlt, nicht.'}
 ORTART = {'hof': 'Gehöft', 'ruine': 'Ruine', 'hoehle': 'Ruine', 'banditen': 'Lager'}   # für die Karte (sonst „Ort“); „Lager“ hat keinen gegnerfreien Kreis (Banditen)
 
 # ───── Gelände und Objekte der Gebiete (zum Prüfen) ─────
