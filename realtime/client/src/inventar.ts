@@ -38,6 +38,8 @@ const bitten = (m: object): boolean => { if (!vomServer || !sender) return false
 export function petBitten(id: string | null): boolean { return bitten(id ? { t: "pet", tat: "rufen", id } : { t: "pet", tat: "weg" }); }
 /** Trinken: einen Trank aus Fach i (nur mit Server-Inventar; der Server heilt und schickt „getrunken“) */
 export function trinken(i: number): boolean { return bitten({ t: "inv", tat: "trinken", i }); }
+/** #180: einmalige Reise (Gegenstand mit reise, z. B. Wachtsiegel) – der Server verbraucht ihn und versetzt (Antwort „zurueck“) */
+export function reisen(i: number): boolean { return bitten({ t: "inv", tat: "reisen", i }); }
 /** Kaufen am Marktplatz (der Server prüft Preis, Nähe und Platz) */
 export function kaufenBitten(laden: string, g: string): boolean { return bitten({ t: "kaufen", laden, g }); }
 /** #87/#88: an einen Händler verkaufen – n Stück aus Rucksackfach i (der Server prüft Nähe, Ware und Preis: shared/laeden.ts ankaufPreis; Antwort „verkauft“) */

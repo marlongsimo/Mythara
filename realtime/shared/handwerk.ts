@@ -7,6 +7,7 @@
  *   · XP fürs Verarbeiten = 50 % der Sammel-XP, die in den Zutaten steckt; Schmelzen 30 % der Erz-XP. Nur Garn stapelt.
  * Die XP stehen im Inventar des Helden (Feld „berufe“, Schlüssel „handwerk“) – keine neue Tabelle.
  */
+import type { LadungArt } from "./gegenstaende";
 import { berufAn } from "./berufe";
 import { BERUF_KRAEUTER, KESSEL, SUD_FEHLSCHLAG } from "./kraeuter";
 import { H_QUESTS } from "./hochlande";
@@ -88,6 +89,8 @@ export interface Rezept { id: string; station: StationId; ergebnis: string; leve
   /** Kräuterkunde (#133): XP und Level dieses Berufs statt des Berufs der Werkstatt (Brauen am Kessel) */ beruf?: string;
   /** Fehlschlag statt Anbrennen: Grundchance auf Rezeptstufe und ab wie vielen Leveln darüber nie (Trüber Sud: 25 %, 20) */ brenn?: { grund: number; bis: number };
   /** so viele Stück je Herstellen (Standard 1; Eisenbänder: 2 je Barren) */ menge?: number;
+  /** #180: Laden an der Waffe (ergebnis „ladung:@waffe“) mit dieser Art – z. B. „gruen“ (Grünlicht-Kern) */ ladungArt?: LadungArt;
+  /** #180 Aufwertung (Fellfutter, Chitinplatten, Wachtstahl): das Ergebnis übernimmt die Daten (gebunden) der ersten Zutat – dem Stück, das aufgewertet wird */ aufwertung?: boolean;
   /** Waffe laden (ergebnis „ladung:@waffe“ / „entladen:@waffe“): nur für eine angelegte Waffe dieser Seltenheit (Phase 5b) */ fuer?: string;
   /** Station mit Wartezeit (Räucherhütte, #102): die Zutaten gehen sofort hinein, nach so vielen Sekunden holt man alles ab (XP beim Abholen, brennt nicht an); ein Auftrag je Spieler */ warten?: number }
 export const REZEPTE: Rezept[] = [];

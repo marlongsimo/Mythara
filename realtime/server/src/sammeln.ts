@@ -9,7 +9,7 @@
  */
 import { levelAus } from "../../shared/kampfwerte";
 import { GEGENSTAENDE } from "../../shared/gegenstaende";
-import { hiebChance, SammelArt, SammelWerkzeug, SPLITTER_CHANCE, SPLITTER_MIN, SPLITTER_MAX } from "../../shared/sammeln";
+import { hiebChance, koederFuer, SammelArt, SammelWerkzeug, SPLITTER_CHANCE, SPLITTER_MIN, SPLITTER_MAX } from "../../shared/sammeln";
 import { aufnehmen, abgeben, anzahlVon, berufXp, berufXpDazu, besitzt, freieFaecher, platzFuer, petsVon, petDazu } from "./inventar";
 import { petFuerBeruf, petChance, petAnsage } from "../../shared/pets";
 
@@ -79,7 +79,7 @@ export function sammelBeruf(B: SammelBeruf) {
     if (A.quest) { const f = SAMMEL_QUEST.pruefen(s.nutzer, z.art, A.quest); if (f) return f; } /* Questziel: nur mit dem Auftrag */
     const st = B.ohneWerkzeug ? 0 : bestes(s.nutzer, L, A);
     if (st < 0) { const passend = B.werkzeuge.filter((w) => !A.werkzeug || w.g === A.werkzeug), hat = passend.filter((w) => besitzt(s.nutzer).includes(w.g)); return hat.length ? B.texte.werkzeugLevel(Math.min(...hat.map((w) => w.level))) : B.texte.ohneWerkzeug; }
-    if (A.koeder && anzahlVon(s.nutzer, A.koeder) <= 0) return B.ohneKoeder ? B.ohneKoeder(A) : "Dir fehlt der Köder.";
+    if (koederFuer(A, (g) => anzahlVon(s.nutzer, g)) === "fehlt") return B.ohneKoeder ? B.ohneKoeder(A) : "Dir fehlt der Köder.";
     if (freieFaecher(s.nutzer) <= 0) return "Dein Rucksack ist voll.";
     sitzungen.set(s, { s, ziel: z, naechst: Date.now() + TAKT_MS, momentBis: 0, stufe: st });
     senden(s, { t: B.t, tat: "start", id, werkzeug: B.ohneWerkzeug ? undefined : B.werkzeuge.find((w) => w.stufe === st && (!A.werkzeug || w.g === A.werkzeug))!.g }); return null;
@@ -87,9 +87,9 @@ export function sammelBeruf(B: SammelBeruf) {
   /** Ein Stück (beim Moment zwei): Rucksack, XP, Splitter-Wurf, Erschöpfung. Zurück: ob es weitergeht */
   function ernten(z: Sitzung, moment: boolean, jetzt: number): boolean {
     const { s, ziel } = z, A = B.arten[ziel.art], G = GEGENSTAENDE[A.ertrag]; let stuecke = 0, splitter = 0;
-    for (let i = 0; i < (moment ? 2 : 1); i++) { if (A.koeder && anzahlVon(s.nutzer, A.koeder) <= 0) break; if (!aufnehmen(sb, s.nutzer, A.ertrag, 1)) break; stuecke++; if (A.koeder) abgeben(sb, s.nutzer, A.koeder);
+    for (let i = 0; i < (moment ? 2 : 1); i++) { const K = koederFuer(A, (g) => anzahlVon(s.nutzer, g)); if (K === "fehlt") break; if (!aufnehmen(sb, s.nutzer, A.ertrag, 1)) break; stuecke++; if (K) abgeben(sb, s.nutzer, K.g);
       if (!B.ohneSplitter && wuerfel() < SPLITTER_CHANCE) { const n = SPLITTER_MIN + Math.floor(wuerfel() * (SPLITTER_MAX - SPLITTER_MIN + 1)); if (platzFuer(s.nutzer, "splitter")) splitter += aufnehmen(sb, s.nutzer, "splitter", n); } }
-    if (!stuecke) { stop(s, A.koeder && anzahlVon(s.nutzer, A.koeder) <= 0 ? "koeder" : "voll"); return false; }
+    if (!stuecke) { stop(s, koederFuer(A, (g) => anzahlVon(s.nutzer, g)) === "fehlt" ? "koeder" : "voll"); return false; }
     const vorher = level(s.nutzer), xp = A.xp * stuecke * (moment ? 1.5 : 1); berufXpDazu(sb, s.nutzer, B.beruf, xp); const nachher = level(s.nutzer);
     senden(s, { t: B.t, tat: B.tatErtrag, id: ziel.id, g: A.ertrag, name: G ? G.name : A.ertrag, n: stuecke, xp, splitter, [B.tatMoment]: moment, level: nachher, aufstieg: nachher > vorher ? nachher : 0 });
     { const P = petFuerBeruf(B.beruf); /* #170: Skilling-Pet – je abgebautem Stück ein Wurf, Chance nach der Stufe der Ressource; je Beruf nur eins */
@@ -101,7 +101,7 @@ export function sammelBeruf(B: SammelBeruf) {
     if (B.wandern && wuerfel() < A.fall * FAKTOR) { weiterziehen(ziel.id, jetzt); allenMelden(); return false; }
     if (wuerfel() < A.fall * FAKTOR) { leer.set(ziel.id, jetzt + A.nachwachsen * 1000); for (const [o, w] of [...sitzungen]) if (w.ziel.id === ziel.id) stop(o, B.grundLeer); allenMelden(); return false; }
     if (freieFaecher(s.nutzer) <= 0) { stop(s, "voll"); return false; }
-    if (A.koeder && anzahlVon(s.nutzer, A.koeder) <= 0) { stop(s, "koeder"); return false; }
+    if (koederFuer(A, (g) => anzahlVon(s.nutzer, g)) === "fehlt") { stop(s, "koeder"); return false; }
     return true;
   }
   /** Der aktive Moment (Kernschlag / Riss) wurde angetippt */
@@ -119,7 +119,8 @@ export function sammelBeruf(B: SammelBeruf) {
       if (z.momentBis && jetzt > z.momentBis + 300) z.momentBis = 0;
       if (jetzt < z.naechst) continue; z.naechst = jetzt + TAKT_MS;
       const A = B.arten[z.ziel.art]; senden(s, { t: B.t, tat: "hieb", id: z.ziel.id });
-      if (wuerfel() < hiebChance(level(s.nutzer), A, z.stufe)) { if (!ernten(z, false, jetzt)) continue; }
+      { const K = koederFuer(A, (g) => anzahlVon(s.nutzer, g)), bonus = K && K !== "fehlt" ? K.bonus : 0; /* #180: besserer Köder – etwas mehr Fang */
+        if (wuerfel() < Math.min(0.95, hiebChance(level(s.nutzer), A, z.stufe) * (1 + bonus))) { if (!ernten(z, false, jetzt)) continue; } }
       if (!z.momentBis && wuerfel() < MOMENT) { z.momentBis = jetzt + B.momentMs; senden(s, { t: B.t, tat: B.tatMoment, id: z.ziel.id, ms: B.momentMs }); }
     }
   }

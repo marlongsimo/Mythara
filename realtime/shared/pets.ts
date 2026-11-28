@@ -9,6 +9,8 @@ export interface PetDef { id: string; name: string; /** Beruf (shared/berufe.ts)
 export const PETS: Record<string, PetDef> = {
   nagbert: { id: "nagbert", name: "Nagbert", beruf: "holzfaellerei", datei: "pet.nagbert", bild: "img/objekte3d/pets/pet.nagbert.webp", tat: "beim Holzfällen" },
   steinbert: { id: "steinbert", name: "Steinbert", beruf: "bergbau", datei: "pet.steinbert", bild: "img/objekte3d/pets/pet.steinbert.webp", tat: "beim Bergbau" },
+  /* #180 (Entscheidung des Nutzers 28.11.): das Pet des Splitterbindens – beim Einfangen von Seelenlichtern (Modell Figuren df9c8e87e) */
+  rabenkueken: { id: "rabenkueken", name: "Rabenküken", beruf: "splitterbinden", datei: "pet.rabenkueken", bild: "img/objekte3d/pets/pet.rabenkueken.webp", tat: "beim Splitterbinden" },
 };
 /** #170 (Entscheidung des Nutzers, KANON fd1014fd0): jedes Pet ist ein Gegenstand – im Rucksack, folgt von dort aus, darf in die Bank (gebunden: nicht handelbar) */
 export const petGegenstand = (id: string): string => "pet_" + id;
