@@ -18,3 +18,7 @@ export function hiebChance(level: number, a: { lo: number; hi: number }, stufe: 
 export function koederFuer(a: { koeder?: string; koederBesser?: { g: string; bonus: number } }, hat: (g: string) => number): { g: string; bonus: number } | null | "fehlt" {
   if (!a.koeder && !a.koederBesser) return null; if (a.koederBesser && hat(a.koederBesser.g) > 0) return { g: a.koederBesser.g, bonus: a.koederBesser.bonus };
   if (a.koeder && hat(a.koeder) > 0) return { g: a.koeder, bonus: 0 }; return "fehlt"; }
+/** #180-Nachtrag (Nutzer, gegen Bot-Angeln): wandernde Stellen (Fischen) ziehen unregelmäßig weiter – jede aktiv gewordene Stelle würfelt ihren Faktor auf fall
+ *  (0,5 … 1,67 → bei fall 0,12: 6–20 % je Fang), und mitten im Wurf (Versuch ohne Fang, nach dem ersten Fang der Sitzung) zieht sie mit MITTEN_CHANCE weiter */
+export const WANDER_STREUUNG = { min: 0.5, max: 1.67 }, MITTEN_CHANCE = 0.02;
+export const wanderFaktor = (zufall: number): number => WANDER_STREUUNG.min + zufall * (WANDER_STREUUNG.max - WANDER_STREUUNG.min);
