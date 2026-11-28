@@ -306,3 +306,8 @@ WERKSTAETTEN.push({ id: "werkbank_saegemuehle", station: "werkbank", x: 6395, y:
   { id: "esse_lehmfurt", station: "esse", x: 6468.5, y: 7242.6, ort: "fl_201_225" }, { id: "amboss_lehmfurt", station: "amboss", x: 6470.5, y: 7242.6, ort: "fl_201_225" });
 WERKSTAETTEN.push({ id: "werkbank_weidenhain", station: "werkbank", x: 6447, y: 6671.5, ort: "weidenhain", schalter: "werkstatt_weidenhain", gesperrt: "Tebbes Werkbank. Er lässt erst jemanden ran, wenn das Wehr wieder hält.",
   bereich: [6443.5, 6672.9, 6448.5, 6675] /* nur von vorn (Welt, #64): der Schuppen ist im Gehraster ein voller Block, hinten liegt die Rückwand */ });
+
+/* A3 (KANON „Schmieden ab Stufe 1“, Wunsch des Nutzers 28.11.): auf Schmieden 1 gab es außer Quest-Teilen nichts am Amboss –
+   Trainingsschwert und Trainingsschild aus je einem Kupferbarren, kleine XP; die Gegenstände bleiben, wie sie sind */
+dazu({ id: "ritterschwert", station: "amboss", ergebnis: "ritterschwert", level: 1, zutaten: [{ g: ["barren_kupfer"], n: 1 }], xp: 15, ticks: 4, stufe: 0, gruppe: "Training" });
+dazu({ id: "rundschild", station: "amboss", ergebnis: "rundschild", level: 1, zutaten: [{ g: ["barren_kupfer"], n: 1 }], xp: 15, ticks: 4, stufe: 0, gruppe: "Training" });

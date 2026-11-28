@@ -105,6 +105,7 @@ TESTS=(
   tod
   tod-welt
   tod-orte
+  schmieden-start
   midgame-bosse
   zunft-rohstoffe
   zunft
