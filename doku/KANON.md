@@ -199,5 +199,7 @@ Zuletzt aktualisiert: 26.11.2026.
   - **Rabenküken = Pet des Splitterbindens**, nur beim Obersten Rabenpriester (1:2000).
   - **Interne Werte** für Rohstoffe ohne Ladenwert (für die Tod-Regel): Wert ≈ 2 × Berufsstufe, Barren und Leder doppelt so viel wie ihr Rohstoff.
 
+- **Skilling-Orte ausdünnen – Plan freigegeben** (28.11., A5): Welts Plan (Karte `realtime/welt/plaene/skilling_ausduennen.png`, cf645c3e) gilt. Von 343 Arbeitsstellen bleiben 189 (55 %), 28 Quest-Stellen bleiben fest. Anfängerstellen bleiben nahe an den Orten, hohe Stufen bevorzugt abseits, je Art gibt es einen Mindestabstand, und jedes Land behält jede Art mindestens einmal.
+
 ## Offen (Fragen an den Nutzer)
 
