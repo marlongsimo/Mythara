@@ -36,6 +36,7 @@ export const WIRKUNGEN: Record<string, WirkDef> = {
   scherenragout: { id: "scherenragout", art: "essen", werte: { defense: 3 }, ms: 5 * 60_000, name: "Scherenragout", text: "Defense +3", symbol: B + "kochen_klein.webp" },
   panzersud: { id: "panzersud", art: "trank", werte: { defense: 3 }, ms: 5 * 60_000, name: "Panzersud", text: "Defense +3", symbol: "img/objekte3d/kraeuterkunde/symbole/panzersud.webp" },
   steinhaut_sehr_stark: { id: "steinhaut_sehr_stark", art: "trank", werte: { defense: 6 }, ms: 5 * 60_000, name: "Steinhaut (sehr stark)", text: "Defense +6", symbol: "img/objekte3d/kraeuterkunde/symbole/steinhaut_sehr_stark.webp" },
+  leichtfuss_trank: { id: "leichtfuss_trank", art: "trank", werte: { tempo: 0.1 }, ms: 3 * 60_000, name: "Leichtfuß", text: "10 % schneller laufen", symbol: "img/objekte3d/kraeuterkunde/symbole/leichtfuss_trank.webp" },
 };
 const SKILL_WERTE: Skill[] = ["geschick", "staerke", "fernkampf", "magie", "lp", "defense"];
 
