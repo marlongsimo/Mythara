@@ -206,5 +206,12 @@ Zuletzt aktualisiert: 26.11.2026.
 
 - **Kräuter mit der Hand** (28.11., A5): Kräuter werden **ohne Werkzeug** gepflückt. Die **Sichel fällt ganz weg**: kein Rezept mehr an der Werkbank, nicht mehr im Laden. Vorhandene Sicheln bleiben im Inventar und lassen sich verkaufen. Texte wie „Ohne sie reißt man die Pflanzen nur aus“ werden angepasst, ebenso die Beschreibung in berufe.ts.
 
+- **Skilling-Bosse** (28.11., bestätigt, **vorgemerkt für Ausgabe 6**, noch nicht verteilen; `doku/konzepte/skilling-bosse.md`):
+  - Normaler Bosskampf mit zwei Berufsphasen, in denen der Boss unverwundbar ist, bis man mit dem Werkzeug die Aufgabe erledigt. Das Berufslevel senkt die Zahl der Schläge, es gibt kein Mindestlevel.
+  - Lohn: Kampf- und Berufs-XP, Pet-Chance 1:400. Allein oder 2–4 Spieler, Tod sicher.
+  - **„Der Kranke Kernbaum“** (Holzfällerei, Erlengrund, schwach gegen Magie): Lebendzweig und Kernholzgewand.
+  - **„Der Bohrwurm“** (Bergbau, Steinhag, schwach gegen Fernkampf): Bohrbolzer und Stollengänger.
+  - Grundsatz: **vorerst kein Flächenschaden** bei Waffen.
+
 ## Offen (Fragen an den Nutzer)
 
