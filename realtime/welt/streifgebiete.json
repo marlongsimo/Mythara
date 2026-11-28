@@ -94,14 +94,14 @@
    "land": "Die Ockerlande",
    "region": "fl_231_225",
    "mitte": [
-    7752.5,
-    7516.5
+    7772.5,
+    7510.5
    ],
    "rechteck": [
-    7692,
-    7456,
-    7811,
-    7575
+    7712,
+    7450,
+    7831,
+    7569
    ],
    "meiden": [],
    "modell": "vorhanden"

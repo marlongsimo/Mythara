@@ -17,16 +17,29 @@ PERSONEN = ['Otto', 'Mette', 'Hinnerk', 'Grete', 'Ansgar', 'Wiebke', 'Jost', 'Al
 # Ockerlande (Schritt 2): eigene, warme Namen statt der nördlichen (Personen weltweit einmal; Gewässer, Lage und Höhlen passend zu Lehm, Dünen und Akazien)
 SCHNEE = {'stamm': ['Frost', 'Schnee', 'Eis', 'Reif', 'Weiß', 'Kalt', 'Winter', 'Firn', 'Graupel', 'Silber', 'Sturm', 'Hagel'], 'gew': ['Eisbach', 'Frostquell', 'Schmelzbach', 'Kaltbach', 'Reifbach'],
           'lage': ['Am Weißen Hang', 'Hinter den Schneewehen', 'Im Eisgrund', 'Am Frostbuckel', 'Unterm Gletscher', 'Bei den Kalten Steinen', 'Am Windbruch']}   # Schneeland (Plan „schnee“)
-PERSONEN_LAND = {'Ockerlande': ['Asra', 'Kadir', 'Sela', 'Tamir', 'Neema', 'Doran', 'Yara', 'Saro', 'Imra', 'Belo', 'Zafir', 'Lavi', 'Ronah', 'Esmé', 'Tarik', 'Noor', 'Haddo', 'Mirsa', 'Ubar', 'Kesh', 'Alun', 'Ziva', 'Rabe', 'Odai']}
-GEWAESSER_LAND = {'Ockerlande': ['Bitterquell', 'Trockenbach', 'Salzsumpf', 'Lehmgraben', 'Dornbach', 'Roten Quell', 'Warmbach', 'Sandbach', 'Salzsee', 'Krugbach']}
-LAGE_LAND = {'Ockerlande': ['Am Roten Hang', 'Hinter den Dünen', 'Im Trockental', 'Unterm Felsdach', 'Bei den Akazien', 'Am Salzrand', 'Langes Geröll', 'Am Dornhag', 'Im Lehmgrund', 'Am Glutbuckel', 'Bei den Drei Palmen', 'Am Ausgedörrten Feld']}
-GESCHICHTE_LAND = {'Ockerlande': {'hoehle': ['Hyänenbau', 'Schlangenloch', 'Kühle Grotte', 'Schattenloch'], 'fischer': ['Netzhütte', 'Salzkate', 'Krabbenhütte'], 'hof': ['Dürrer Hof', 'Lehmhof', 'Letzter Hof', 'Durstiger Hof'],
+PERSONEN_LAND = {'Glutsande': ['Rahim', 'Saida', 'Jamil', 'Hanna', 'Idris', 'Layla', 'Nasir', 'Farah', 'Omar', 'Dalia', 'Karim', 'Zahra'],
+                 'Küste': ['Brigg', 'Marlen', 'Kjell', 'Inken', 'Tjark', 'Swaantje', 'Okko', 'Frauke', 'Jelle', 'Ebba', 'Hidde', 'Anke'],
+                 'Süden/Westen': ['Tiko', 'Mela', 'Rua', 'Kanoa', 'Lio', 'Amara', 'Nalu', 'Tia', 'Koa', 'Ilani', 'Pele', 'Sami'],
+                 'Ockerlande': ['Asra', 'Kadir', 'Sela', 'Tamir', 'Neema', 'Doran', 'Yara', 'Saro', 'Imra', 'Belo', 'Zafir', 'Lavi', 'Ronah', 'Esmé', 'Tarik', 'Noor', 'Haddo', 'Mirsa', 'Ubar', 'Kesh', 'Alun', 'Ziva', 'Rabe', 'Odai']}
+GEWAESSER_LAND = {'Glutsande': ['Salzquell', 'Bitterborn', 'Glutbach', 'Trockenquell', 'Oasenteich'], 'Küste': ['Priel', 'Lagune', 'Tangbucht', 'Brackwasser', 'Muschelbank'],
+                  'Süden/Westen': ['Schwarzen Fluss', 'Lianenbach', 'Krötenteich', 'Nebelbach', 'Regenquell'], 'Ockerlande': ['Bitterquell', 'Trockenbach', 'Salzsumpf', 'Lehmgraben', 'Dornbach', 'Roten Quell', 'Warmbach', 'Sandbach', 'Salzsee', 'Krugbach']}
+LAGE_LAND = {'Glutsande': ['Hinter der Großen Düne', 'Am Glasfeld', 'Im Dünental', 'Am Schattenfels', 'Bei den Drei Dünen', 'Am Rand der Glut'], 'Küste': ['Am Kliff', 'Hinterm Deich', 'Auf der Nehrung', 'An der Brandung', 'Am Strandhafer', 'Unterm Leuchtfeuer'],
+             'Süden/Westen': ['Im Farngrund', 'Unterm Blätterdach', 'Am Mangrovenrand', 'Im Lianenwald', 'Am Nebelhang', 'Bei den Hohen Farnen'], 'Ockerlande': ['Am Roten Hang', 'Hinter den Dünen', 'Im Trockental', 'Unterm Felsdach', 'Bei den Akazien', 'Am Salzrand', 'Langes Geröll', 'Am Dornhag', 'Im Lehmgrund', 'Am Glutbuckel', 'Bei den Drei Palmen', 'Am Ausgedörrten Feld']}
+GESCHICHTE_LAND = {'Glutsande': {'fischer': ['Salzkate', 'Flusshütte', 'Reusenhütte', 'Welshütte', 'Fährhütte'], 'hoehle': ['Sandloch', 'Kühle Grotte', 'Skorpionloch', 'Schattenhöhle'],
+                                 'turm': ['Dünenwacht', 'Alte Warte', 'Glutwacht', 'Leerer Turm'], 'brunnen': ['Letzter Quell', 'Salzbrunnen', 'Tiefer Brunnen', 'Alte Zisterne'], 'leuchtfeuer': ['Uferfeuer', 'Fährfeuer'],
+                                 'hirten': ['Kamelpferch', 'Ziegenrast', 'Hirtenrast'], 'lager': ['Karawanenrast', 'Oasenlager', 'Rastplatz', 'Kamelrast', 'Sonnensegel', 'Schattenrast'], 'banditen': ['Räubernest', 'Diebeslager', 'Schlupfwinkel', 'Wüstenversteck', 'Plündererlager']},
+                   'Küste': {'fischer': ['Netzhütte', 'Reusenhütte', 'Krabbenkate', 'Austernhütte'], 'leuchtfeuer': ['Feuer am Kap', 'Strandfeuer', 'Klippenfeuer', 'Riffleuchte']},
+                   'Süden/Westen': {'fischer': ['Pfahlhütte', 'Reusenhütte', 'Krötenkate'], 'hoehle': ['Lianengrotte', 'Moosloch', 'Feuchte Höhle']},
+                   'Ockerlande': {'hoehle': ['Hyänenbau', 'Schlangenloch', 'Kühle Grotte', 'Schattenloch'], 'fischer': ['Netzhütte', 'Salzkate', 'Krabbenhütte'], 'hof': ['Dürrer Hof', 'Lehmhof', 'Letzter Hof', 'Durstiger Hof'],
                                    'turm': ['Geierhorst', 'Dünenwacht', 'Späherturm', 'Hohe Warte', 'Krummer Turm', 'Brandwacht', 'Alte Warte', 'Leerer Turm', 'Windturm'], 'leuchtfeuer': ['Feuer am Kap', 'Strandfeuer', 'Klippenfeuer', 'Riffleuchte'],
                                    'hirten': ['Schäferlager', 'Hirtenrast', 'Ziegenpferch', 'Kamelpferch'],
                                    'brunnen': ['Bitterbrunnen', 'Tiefer Brunnen', 'Letzter Brunnen', 'Alte Zisterne', 'Kalter Brunnen', 'Durstloch']}}
 def gen(n): return n + ('' if n.endswith('s') else 's')
 STAEMME = {'Grenzland': ['Distel', 'Eichen', 'Linden', 'Erlen', 'Moos', 'Weiden', 'Hasel', 'Nessel', 'Birken', 'Lerchen', 'Schlehen', 'Hopfen', 'Ahorn', 'Eschen', 'Mohn', 'Holunder', 'Rüben', 'Gersten', 'Hafer', 'Flachs', 'Bienen', 'Tauben', 'Igel', 'Kiefern'],
            'Fahle Weiten': ['Heide', 'Ginster', 'Wacholder', 'Nebel', 'Asch', 'Wolfs', 'Moor', 'Dorn', 'Torf', 'Schwarz', 'Bleich', 'Krüppel', 'Föhren', 'Elster', 'Raben', 'Kranich', 'Binsen', 'Borst', 'Sumpf', 'Lerchen', 'Pfeifen', 'Erika'],
+           'Glutsande': ['Glut', 'Dünen', 'Sonnen', 'Skorpion', 'Salz', 'Asche', 'Durst', 'Geier', 'Feuer', 'Sand', 'Echsen', 'Brand', 'Wüsten', 'Mittag', 'Dattel', 'Ruß'],
+           'Küste': ['Möwen', 'Muschel', 'Tang', 'Riff', 'Gischt', 'Perlen', 'Krabben', 'Smaragd', 'Mangroven', 'Kiesel', 'Austern', 'Flut', 'Ebbe', 'Wellen', 'Seetang', 'Kormoran'],
+           'Süden/Westen': ['Farn', 'Lianen', 'Schilf', 'Orchideen', 'Feigen', 'Papageien', 'Moos', 'Kröten', 'Palmen', 'Ranken', 'Bambus', 'Mango', 'Tukan', 'Regen', 'Dunst', 'Echsen'],
            'Ockerlande': ['Rot', 'Lehm', 'Ocker', 'Akazien', 'Sand', 'Staub', 'Dürr', 'Kamel', 'Salz', 'Ton', 'Dattel', 'Glut', 'Geier', 'Skorpion', 'Wüsten', 'Sonnen', 'Kupfer', 'Bitter', 'Hirse', 'Feigen', 'Ziegen', 'Echsen', 'Krug', 'Zimt', 'Wind', 'Brand', 'Mittag', 'Falken']}
 GEWAESSER = ['Kreuzbach', 'Krähenbach', 'Erlenbach', 'Mühlbach', 'Schwarzwasser', 'Moorgraben', 'Eulenbach', 'Weidengraben', 'Steinbach', 'Rotbach', 'Hasenbach', 'Ententeich', 'Dorfteich']
 LAGE = ['Hinterm Moor', 'Ödes Feld', 'Am Hohlweg', 'Unterm Hang', 'Am Dornbusch', 'Hinter den Birken', 'Am Kahlen Berg', 'Im Grund', 'Am Wolfsbuckel', 'Hohe Heide', 'Am Krummen Pfad', 'Hinterm Wald', 'Langes Feld', 'Am Stillen Teich', 'Bei den Steinen']
@@ -36,8 +49,8 @@ GESCHICHTE = {'hof': ['Brandhof', 'Hungerhof', 'Wüster Hof', 'Kalter Hof', 'Spu
               'hoehle': ['Dachsbau', 'Fuchsloch', 'Kalte Höhle', 'Bärenloch'], 'fischer': ['Netzhütte', 'Reusenhütte', 'Aalkate'], 'leuchtfeuer': ['Feuer am Kap', 'Strandfeuer', 'Klippenfeuer'],
               'brunnen': ['Durstbrunnen', 'Kalter Brunnen', 'Tiefer Brunnen'], 'jaeger': ['Jagdlager', 'Fallenstellerlager', 'Hirschlager'], 'koehler': ['Kohlstelle', 'Rußiger Meiler'],
               'hirten': ['Schäferlager', 'Hirtenrast'], 'weiler': ['Kleindorf', 'Drei Höfe', 'Neusiedel'], 'lager': ['Rastlager']}
-ENDE = {'hof': ['hof'], 'weiler': ['au', 'feld', 'winkel'], 'muehle': ['mühle'], 'turm': ['warte', 'turm', 'wacht'], 'ruine': ['ruh'], 'schrein': ['schrein', 'kreuz'], 'stein': ['stein'], 'hoehle': ['loch', 'grotte', 'höhle'],
-        'fischer': ['kate'], 'leuchtfeuer': ['feuer', 'leuchte'], 'banditen': ['nest'], 'brunnen': ['brunnen', 'born'], 'jaeger': ['lager'], 'koehler': ['meiler'], 'hirten': ['pferch'], 'lager': ['lager']}
+ENDE = {'hof': ['hof'], 'weiler': ['au', 'feld', 'winkel'], 'muehle': ['mühle', 'mahl'], 'turm': ['warte', 'turm', 'wacht'], 'ruine': ['ruh'], 'schrein': ['schrein', 'kreuz'], 'stein': ['stein'], 'hoehle': ['loch', 'grotte', 'höhle'],
+        'fischer': ['kate'], 'leuchtfeuer': ['feuer', 'leuchte'], 'banditen': ['nest'], 'brunnen': ['brunnen', 'born'], 'jaeger': ['lager'], 'koehler': ['meiler'], 'hirten': ['pferch'], 'lager': ['lager', 'rast']}
 BESITZ = {'hof': 'Hof', 'weiler': 'Winkel', 'muehle': 'Mühle', 'fischer': 'Kate', 'koehler': 'Meiler', 'hirten': 'Pferch', 'brunnen': 'Brunnen', 'jaeger': 'Jagdhütte', 'schrein': 'Schrein', 'turm': 'Turm'}
 AM = {'muehle': 'Mühle am {g}', 'jaeger': 'Lager am {g}', 'fischer': 'Kate am {g}', 'hof': 'Hof am {g}', 'schrein': 'Schrein am {g}', 'banditen': 'Versteck am {g}', 'hirten': 'Pferch am {g}', 'brunnen': 'Brunnen am {g}', 'koehler': 'Meiler am {g}'}
 benutzt = {n for n, _, _ in VORH} | {q['name'] for q in D['orte'] if q['besonders']}
@@ -48,7 +61,7 @@ def verwechselbar(name, x, y):
         if math.hypot(a - x, b - y) < 400 and (n.lower()[:4] == name.lower()[:4] or (len(w) >= 4 and n.lower().startswith(w[:4]))): return True
     return False
 def neu_name(q):
-    art, l, x, y = q['art'], q['land'], q['x'], q['y']; st = STAEMME.get(l, STAEMME['Fahle Weiten'])
+    art, l, x, y = q['art'], q['land'].replace(' (Nord)', ''), q['x'], q['y']; st = STAEMME.get(l, STAEMME['Fahle Weiten'])
     PERS, GEW, LG = PERSONEN_LAND.get(l, PERSONEN), GEWAESSER_LAND.get(l, GEWAESSER), LAGE_LAND.get(l, LAGE); GES = {**GESCHICHTE, **GESCHICHTE_LAND.get(l, {})}
     if q.get('schnee'): st, GEW, LG = SCHNEE['stamm'], SCHNEE['gew'], SCHNEE['lage']; GES = {**GESCHICHTE, 'hoehle': ['Eisgrotte', 'Kalte Höhle', 'Frostloch']}; l = l + ' (Schnee)'
     for _ in range(400):
@@ -73,6 +86,11 @@ def neu_name(q):
         benutzt.add(n); stamm_n[key] += 1
         if key[0] == 'p': person_n[key[2]] += 1
         return n
+    for s_ in st + [s for v in STAEMME.values() for s in v]:   # letzte Stufe: jeder Stamm (auch anderer Länder) mit jeder Endung, eindeutig und nicht verwechselbar
+        for e in ENDE.get(art, ['hof']) + ['ruh', 'feld']:
+            n = s_ + e; ohne = lambda t: t.lower().replace('der ', '').replace('die ', '').replace('das ', '')
+            if e.lower() in s_.lower() or n in benutzt or any(ohne(n) == ohne(b) for b in benutzt) or verwechselbar(n, x, y): continue
+            benutzt.add(n); return n
     raise SystemExit(f'kein Name für {art} in {l} bei {x}|{y} – Wortlisten erweitern')
 for q in D['orte']:
     if not q['besonders']: q['name'] = neu_name(q)

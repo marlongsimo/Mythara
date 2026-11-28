@@ -494,6 +494,193 @@
    },
    "art": "lesen",
    "abgleich": "keiner"
+  },
+  {
+   "id": "ko_170_l",
+   "art": "lesen",
+   "x": 226.0,
+   "y": 380.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Durstbrunnen. Ein Brunnen ohne Wasser. Wer hineinruft, hört eine Antwort."
+   }
+  },
+  {
+   "id": "ko_171_l",
+   "art": "lesen",
+   "x": 373.0,
+   "y": 312.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Versteck am Warmbach. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_185_l",
+   "art": "lesen",
+   "x": 297.0,
+   "y": 111.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ockerlager. Ein Rastplatz der Karawanen. Die Asche ist noch warm."
+   }
+  },
+  {
+   "id": "ko_192_l",
+   "art": "lesen",
+   "x": 349.0,
+   "y": 408.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Verfallene Kate. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_195_l",
+   "art": "lesen",
+   "x": 214.0,
+   "y": 264.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Zimtstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_202_l",
+   "art": "lesen",
+   "x": 384.0,
+   "y": 228.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rotbrunnen. Ein Ziehbrunnen in der Steppe. Das Seil ist neu, das Wasser kühl und ein wenig salzig."
+   }
+  },
+  {
+   "id": "ko_204_l",
+   "art": "lesen",
+   "x": 403.0,
+   "y": 444.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sandruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_206_l",
+   "art": "lesen",
+   "x": 471.0,
+   "y": 249.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Geierbrunnen. Ein Ziehbrunnen in der Steppe. Das Seil ist neu, das Wasser kühl und ein wenig salzig."
+   }
+  },
+  {
+   "id": "ko_224_l",
+   "art": "lesen",
+   "x": 228.0,
+   "y": 144.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hof am Lehmgraben. Ein Lehmhof hinter einer Dornenhecke. Ein Hund döst im Schatten."
+   }
+  },
+  {
+   "id": "ko_249_l",
+   "art": "lesen",
+   "x": 300.0,
+   "y": 423.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Kühle Grotte. Ein dunkler Spalt im Fels. Kalte Luft weht heraus."
+   }
+  },
+  {
+   "id": "ko_250_l",
+   "art": "lesen",
+   "x": 306.0,
+   "y": 234.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ronahs Kate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_252_l",
+   "art": "lesen",
+   "x": 276.0,
+   "y": 168.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bei den Drei Palmen. Ein Hirtenzelt hinter Dornen. Die Tiere grasen, wo das Gras noch grün ist."
+   }
+  },
+  {
+   "id": "ko_263_l",
+   "art": "lesen",
+   "x": 429.0,
+   "y": 192.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Glutbrunnen. Ein Ziehbrunnen in der Steppe. Das Seil ist neu, das Wasser kühl und ein wenig salzig."
+   }
+  },
+  {
+   "id": "ko_269_l",
+   "art": "lesen",
+   "x": 408.0,
+   "y": 273.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Asras Brunnen. Ein Ziehbrunnen in der Steppe. Das Seil ist neu, das Wasser kühl und ein wenig salzig."
+   }
+  },
+  {
+   "id": "ko_274_l",
+   "art": "lesen",
+   "x": 303.0,
+   "y": 294.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Mühle am Salzsumpf. Ein Lehmhaus mit Mahlstein. Hier wird die Hirse der Steppe gemahlen."
+   }
+  },
+  {
+   "id": "ko_287_l",
+   "art": "lesen",
+   "x": 312.0,
+   "y": 348.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Schwarze Mühle. Ein Lehmhaus mit Mahlstein. Hier wird die Hirse der Steppe gemahlen."
+   }
+  },
+  {
+   "id": "ko_288_l",
+   "art": "lesen",
+   "x": 213.0,
+   "y": 327.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sonnenmühle. Ein Lehmhaus mit Mahlstein. Hier wird die Hirse der Steppe gemahlen."
+   }
   }
  ],
  "senken": [
