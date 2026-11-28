@@ -202,7 +202,7 @@ Zuletzt aktualisiert: 26.11.2026.
 - **Skilling-Orte ausdünnen – Plan freigegeben** (28.11., A5): Welts Plan (Karte `realtime/welt/plaene/skilling_ausduennen.png`, cf645c3e) gilt. Von 343 Arbeitsstellen bleiben 189 (55 %), 28 Quest-Stellen bleiben fest. Anfängerstellen bleiben nahe an den Orten, hohe Stufen bevorzugt abseits, je Art gibt es einen Mindestabstand, und jedes Land behält jede Art mindestens einmal.
 
 - **Angeln gegen Bots** (28.11., A5): Vorerst nur ein **unregelmäßiger Wechsel**. Die Weiterzieh-Chance streut je Stelle, und gelegentlich wechselt eine Stelle mitten im Wurf. Mehr Abstand zwischen den Stellen und ein Protokoll auffälliger Konten sind zurückgestellt.
-- **Schmieden ab Stufe 1** (28.11., A5): Auf Stufe 1 gibt es bisher außer Quest-Teilen nichts zu schmieden. Die **Trainingsstücke aus Metall** (Trainingsschwert, Trainingsschild, dazu Trainings-Spitzhacke und Trainings-Holzbeil) werden am Amboss aus Kupferbarren schmiedbar, ab Schmieden 1, als erster Weg zum Leveln.
+- **Schmieden ab Stufe 1** (28.11., kommt schon mit **Ausgabe 3**, passend zu Ankerholm): **Trainingsschwert** und **Trainingsschild** sind am Amboss ab Schmieden 1 schmiedbar, je aus **1 Kupferbarren**. So gibt es auf Stufe 1 etwas zum Leveln.
 
 ## Offen (Fragen an den Nutzer)
 
