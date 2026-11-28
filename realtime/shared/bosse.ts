@@ -166,3 +166,18 @@ const QUEST_MILDE: Record<string, { leben: number; schaden: number; abwehr?: num
   federmutter_kammer: { leben: 0.5, schaden: 0.45 } /* #178: Federsturm und heilende Moorraben – C2 bleibt gut machbar */, thronsaal: { leben: 0.25, schaden: 0.2 }, trollhalle: { leben: 0.2, schaden: 0.2, abwehr: 0.5 } /* H4, Grumhold: auch mit Nahkampf (gegen den er stark ist) in rund 3,5 Minuten; #175: Großangriffe der starken Fassung härter, daher Schaden 20 % */,
   horst_grauhorn: { leben: 0.25, schaden: 0.3, abwehr: 0.5 }, eishoehle_hochpass: { leben: 0.25, schaden: 0.3, abwehr: 0.5 }, hauptmann_gruft: { leben: 0.4, schaden: 0.5 }, tempel_kammer: { leben: 0.35, schaden: 0.4 }, wrack_kajuete: { leben: 0.4, schaden: 0.4 } };
 for (const D of INSTANZEN) if (QUEST_MILDE[D.id] && !D.questStaerke) D.questStaerke = QUEST_MILDE[D.id];
+
+/* ───────── A3 Tod (doku/konzepte/tod.md): sicher oder gefährlich je Boss, Todeshaufen vor dem Eingang – Inhalt der Integration ─────────
+   VORLÄUFIG nach dem Vorschlag an den Nutzer (28.11.): bis Stufe 46 sicher, ab 52 gefährlich, die Hüter des Endgames gefährlich.
+   Die Quest-Fassung jedes Bosses ist immer sicher (shared/tod.ts). vor: freies Feld am Eingang in der Welt (Interaktion „eingang“ mit Ziel in der Instanz). */
+const TOD_BOSS: Record<string, "sicher" | "gefaehrlich"> = {
+  federmutter: "sicher", wrackkapitaen: "sicher", tjark: "sicher",
+  grauer_hauptmann: "gefaehrlich", oberster_rabenpriester: "gefaehrlich", sandmutter: "gefaehrlich",
+  grumhold: "gefaehrlich", sturmschwinge: "gefaehrlich", frostwitwe: "gefaehrlich" };
+for (const [typ, t] of Object.entries(TOD_BOSS)) if (BOSSE[typ]) BOSSE[typ].tod = t;
+const TOD_INSTANZ: Record<string, { tod?: "sicher" | "gefaehrlich"; vor: [number, number] }> = {
+  rotmantel_kammer: { tod: "sicher", vor: [10328.5, 9632.5] } /* Rotmantel (Stufe 32) hat keinen Eintrag in BOSSE – Einstufung an der Kammer */,
+  federmutter_kammer: { vor: [6242.5, 6728.5] }, wrack_kajuete: { vor: [11474.5, 9613.5] }, tempel_kammer: { vor: [11312.5, 9603.5] },
+  hauptmann_gruft: { vor: [11168.5, 9604.5] }, thronsaal: { vor: [10675.5, 9662.5] }, trollhalle: { vor: [11599.5, 9625.5] } /* Gang südlich der Halle */,
+  horst_grauhorn: { vor: [7028.5, 5548.5] }, eishoehle_hochpass: { vor: [6950.5, 5632.5] } };
+for (const D of INSTANZEN) { const T = TOD_INSTANZ[D.id]; if (!T) continue; D.vor = T.vor; if (T.tod) D.tod = T.tod; }
