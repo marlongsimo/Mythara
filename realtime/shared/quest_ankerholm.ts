@@ -3,7 +3,7 @@
  * Die Auswanderer-Seeschwalbe läuft im Splittersturm vor Ankerholm auf Grund. Man flickt sie (Mast, Beschläge, Proviant), lernt bei Hauke Morn kämpfen,
  * vertreibt die Plünderer des „Schwarzen Ole“, wählt seinen Weg und legt mit Telse ab (Abschluss auf der Insel). Nach einem Bildwechsel steht man in der Waldmark,
  * ohne Begrüßung – Quest 1 spricht einen an wie heute (KANON d484b2d46, #191).
- * NUR WIE EINE QUEST GEBAUT (Nutzer, 28.11.): zählt nirgends als Quest – keine Questpunkte, nicht im Questbuch, nicht in Quest-Zählern (Kennzeichen von Systeme/Oberfläche).
+ * NUR WIE EINE QUEST GEBAUT (Nutzer, 28.11.): zählt nirgends als Quest – keine Questpunkte, nicht im Questbuch, nicht in Quest-Zählern (QuestDef.einsteiger, Systeme 9eb8098aa).
  * Acht Abschnitte (der achte ist der Abschluss bei Telse; im Questlog je ein Satz, Gruppen), etwa 12 Minuten. Jeder Abschnitt erklärt die Bedienung in einem Satz (HILFE, für die Oberfläche).
  * ENTWURF bis Welts Insel und Integrations Gegenstände da sind; dann im Spiel, aber nur für neue Figuren mit dem Merker „ankerholm“ (Systeme, shared/ankerholm.ts; Schalter AUS bis A3). Alte Helden sehen die Quest nie.
  * Die Wahl der Ausrüstung: als ganzer Satz im Abschlussfenster bei Telse (belohnung.wahl, KANON „Belohnung zur Auswahl“). Nach dem Abholen: QuestDef.ankunft (Bildwechsel in die Waldmark).
@@ -74,6 +74,7 @@ export const QUEST_ANKERHOLM: QuestDef = {
   logAbgabe: "Die Seeschwalbe ist geflickt. Bring Telse die Beschläge und leg mit ihr ab: Sie bringt dich in die Waldmark.",
   logFertig: "Ankerholm liegt hinter dir. Die Seeschwalbe hat dich in die Waldmark gebracht, um die Splitterlande zu erkunden.",
   geber: "telse_brack",
+  einsteiger: true, /* zählt nirgends als Quest (Nutzer, KANON): keine Questpunkte, keine Meldungen „Neue Quest“/„Quest abgeschlossen“, Abschlussfenster „Bereit zum Ablegen“ */
   voraussetzungen: [{ text: "Neu in den Splitterlanden (Ankunft mit der Seeschwalbe)", wenn: { merker: INSEL.merker } }],
   ankunft: { ...HEIM },
   figuren: [TELSE, ARVID, MERLE, HAUKE],

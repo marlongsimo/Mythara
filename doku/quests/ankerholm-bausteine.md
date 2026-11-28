@@ -2,7 +2,7 @@
 
 Rolle Quests, 28.11.2026. Grundlage: `doku/konzepte/einsteiger-insel.md`, vom Nutzer abgesegnet.
 
-**Entscheidung des Nutzers (28.11.):** Ankerholm ist nur **wie** eine Quest gebaut und zählt nirgends als Quest. Es gibt keine Questpunkte, es steht nicht im Questbuch und in keinem Quest-Zähler. Die Quest-Datei hat deshalb kein `punkte`. Für Questbuch, Zähler und Abschlussfenster braucht es ein Kennzeichen an der QuestDef (Systeme und Oberfläche).
+**Entscheidung des Nutzers (28.11.):** Ankerholm ist nur **wie** eine Quest gebaut und zählt nirgends als Quest. Es gibt keine Questpunkte, es steht nicht im Questbuch und in keinem Quest-Zähler. Die Quest-Datei hat deshalb kein `punkte`. Dafür steht `einsteiger: true` an der QuestDef (Systeme 9eb8098aa): keine Questpunkte, keine Meldungen „Neue Quest“ und „Quest abgeschlossen“, Abschlussfenster „Bereit zum Ablegen“.
 
 - **Datei:** `realtime/shared/quest_ankerholm.ts`, Kennung `ankerholm_gestrandet`
 - **Stand (28.11., auf Systemes 7f148022b umgestellt):** Entwurf in `shared/quest_entwuerfe.ts`, bis Welts Insel und Integrations Gegenstände da sind. Dann eine Zeile in `shared/quests.ts`.
