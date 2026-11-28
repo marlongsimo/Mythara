@@ -1,6 +1,7 @@
-# Riftmere für Mac und Windows: baut die Desktop-Hülle aus desktop/ (Tauri).
+# Riftmere für Mac, Windows und Android: baut die Desktop-Hülle aus desktop/ (Tauri) und die Android-App aus app/ (Capacitor).
 #  - Mac (Universal: Apple Silicon + Intel) → .dmg, signiert und notarisiert, sobald die Apple-Secrets da sind, sonst unsignierter Testbuild
 #  - Windows → Setup-.exe (NSIS) und .msi, bewusst ohne Zertifikat
+#  - Android → Riftmere-Android.apk (zum direkten Installieren), dazu .aab als Artefakt (für einen späteren Play Store)
 # Auslöser: Push auf claude/app-desktop (nur Testbuild als Artefakt), von Hand (Actions → „Desktop-Build“ → Run workflow)
 # und Tag desktop-v* (z. B. desktop-v1.0.0) → GitHub-Release mit beiden Dateien unter festen Namen,
 # damit die Download-Seite immer auf …/releases/latest/download/Riftmere-Mac.dmg bzw. Riftmere-Windows-Setup.exe zeigen kann.
@@ -8,12 +9,14 @@
 #   APPLE_CERTIFICATE (Developer-ID-Zertifikat als .p12, base64), APPLE_CERTIFICATE_PASSWORD
 #   Notarisierung entweder über den App-Store-Connect-Schlüssel der iOS-App (ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8)
 #   oder über APPLE_ID, APPLE_PASSWORD (App-spezifisches Passwort), APPLE_TEAM_ID.
+#   ANDROID_KEYSTORE (Schlüsseldatei .jks, base64), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS (sonst „riftmere“) –
+#   ohne sie wird die APK nur mit einem Test-Schlüssel signiert (installierbar, aber spätere Updates gehen dann nicht darüber).
 name: Desktop-Build
 
 on:
   push:
     branches: ["claude/app-desktop"]
-    paths: ["desktop/**", ".github/workflows/desktop-build.yml"]
+    paths: ["desktop/**", "app/**", ".github/workflows/desktop-build.yml"]
     tags: ["desktop-v*"]
   workflow_dispatch:
 
@@ -191,10 +194,77 @@ jobs:
           path: aus/*
           retention-days: 30
 
+  android:
+    name: Android (.apk)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      signiert: ${{ steps.schluessel.outputs.signiert }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: app
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+          cache-dependency-path: app/android/**/*.gradle*
+      - name: Version
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/desktop-v* ]]; then V="${GITHUB_REF#refs/tags/desktop-v}"; else V="1.0-test.${{ github.run_number }}"; fi
+          # versionCode muss bei jedem Update steigen: die Laufnummer dieses Workflows tut das
+          { echo "RIFTMERE_VERSION_NAME=$V"; echo "RIFTMERE_VERSION_CODE=$(( 100 + ${{ github.run_number }} ))"; } >> "$GITHUB_ENV"
+      - name: Schlüssel
+        id: schluessel
+        env:
+          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE" ]; then echo "Kein Android-Schlüssel: Testbuild mit Test-Schlüssel."; echo "signiert=nein" >> "$GITHUB_OUTPUT"; exit 0; fi
+          mkdir -p "$RUNNER_TEMP/keys"; echo "$ANDROID_KEYSTORE" | base64 --decode > "$RUNNER_TEMP/keys/riftmere.jks"
+          { echo "ANDROID_KEYSTORE_PFAD=$RUNNER_TEMP/keys/riftmere.jks"; echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"; echo "ANDROID_KEY_ALIAS=${ANDROID_KEY_ALIAS:-riftmere}"; } >> "$GITHUB_ENV"
+          echo "signiert=ja" >> "$GITHUB_OUTPUT"
+      - name: Bauen
+        working-directory: app
+        run: |
+          npm ci --no-audit --no-fund
+          npx cap sync android
+          cd android
+          if [ "${{ steps.schluessel.outputs.signiert }}" = "ja" ]; then
+            ./gradlew --no-daemon assembleRelease bundleRelease
+            cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Riftmere-Android.apk"
+            cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/Riftmere-Android.aab"
+          else
+            ./gradlew --no-daemon assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/Riftmere-Android.apk"
+          fi
+      - name: Prüfen
+        run: |
+          set -euo pipefail
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs "$RUNNER_TEMP/Riftmere-Android.apk" | grep -E "Signer #1 certificate (DN|SHA-256)"
+          "$BT/aapt2" dump badging "$RUNNER_TEMP/Riftmere-Android.apk" | grep -E "^package:|^application-label:"
+          "$BT/aapt2" dump badging "$RUNNER_TEMP/Riftmere-Android.apk" | grep -q "package: name='de.riftmere.app'"
+          mkdir -p aus; mv "$RUNNER_TEMP"/Riftmere-Android.* aus/; ls -l aus
+      - name: Schlüssel entfernen
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Riftmere-Android${{ steps.schluessel.outputs.signiert != 'ja' && '-test' || '' }}
+          path: aus/*
+          retention-days: 30
+
   release:
     name: GitHub-Release
     if: startsWith(github.ref, 'refs/tags/desktop-v')
-    needs: [mac, windows]
+    needs: [mac, windows, android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -208,18 +278,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
           SIGNIERT: ${{ needs.mac.outputs.signiert }}
+          ANDROID_SIGNIERT: ${{ needs.android.outputs.signiert }}
         run: |
           set -euo pipefail
           ls -l aus
           V="${TAG#desktop-v}"
           HINWEIS=""; [ "$SIGNIERT" = "ja" ] || HINWEIS=$'\n\n**Achtung:** Die Mac-Datei dieser Version ist nicht signiert (Testbuild).'
+          [ "$ANDROID_SIGNIERT" = "ja" ] || HINWEIS="$HINWEIS"$'\n\n**Achtung:** Die Android-Datei dieser Version ist nur mit einem Test-Schlüssel signiert.'
+          rm -f aus/Riftmere-Android.aab   # .aab nur als Artefakt (Play Store), nicht zum Herunterladen
           NOTES="Riftmere zum Herunterladen. Das Programm lädt das Spiel von riftmere.de – Spiel-Updates kommen ohne neuen Download.
 
           - **Mac** (Apple Silicon und Intel, ab macOS 10.15): Riftmere-Mac.dmg
           - **Windows** (10 und 11): Riftmere-Windows-Setup.exe (empfohlen) oder Riftmere-Windows.msi
+          - **Android** (ab Android 7): Riftmere-Android.apk – auf dem Handy öffnen und „Installation aus unbekannten Quellen“ für den Browser erlauben
 
           Windows zeigt beim ersten Start „Unbekannter Herausgeber“: auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.$HINWEIS"
-          DATEIEN="aus/Riftmere-Mac.dmg aus/Riftmere-Windows-Setup.exe aus/Riftmere-Windows.msi"
+          DATEIEN="aus/Riftmere-Mac.dmg aus/Riftmere-Windows-Setup.exe aus/Riftmere-Windows.msi aus/Riftmere-Android.apk"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             # Release wurde schon auf GitHub von Hand angelegt (so entsteht der Tag ohne Kommandozeile): Dateien anhängen
             gh release upload "$TAG" $DATEIEN --repo "$GITHUB_REPOSITORY" --clobber
