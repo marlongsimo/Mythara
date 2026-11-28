@@ -282,6 +282,7 @@ export function petDazu(sb: Sb, nutzer: string, id: string): "rucksack" | "bank"
   const wo = petGeben(e, id); if (!wo) return null; l.push(id); if (wo === "rucksack") e.inv.petAktiv = id; geaendert(sb, nutzer, e); return wo; }
 /** Folgen lassen (id) oder wegschicken (null) – folgen geht nur aus dem Rucksack. Zurück: Fehlertext oder null */
 export function petAktivSetzen(sb: Sb, nutzer: string, id: string | null): string | null { const e = je.get(nutzer); if (!e) return "Ohne Konto keine Begleiter.";
+  if (id !== null && !(e.inv.pets || []).includes(id) && petImRucksack(e, id)) e.inv.pets = [...(e.inv.pets || []), id]; /* #180: als Beute bekommen (Rabenküken) – der Gegenstand ist untauschbar, wer ihn trägt, hat das Pet gefunden */
   if (id !== null && !(e.inv.pets || []).includes(id)) return "Diesen Begleiter hast du noch nicht gefunden.";
   if (id !== null && !petImRucksack(e, id)) return "Der Begleiter muss in deinem Rucksack sein, damit er dir folgt.";
   if (id === null) delete e.inv.petAktiv; else e.inv.petAktiv = id; geaendert(sb, nutzer, e); return null; }
