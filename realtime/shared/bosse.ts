@@ -183,3 +183,7 @@ const TOD_INSTANZ: Record<string, { tod?: "sicher" | "gefaehrlich"; vor: [number
   thronsaal: { vor: [6188.5, 6726.5] } /* Gruft in Aschenwerth, Abstieg zum Rabengrund */, trollhalle: { vor: [7128.5, 5809.5] } /* Eingang des Bergwerks */,
   horst_grauhorn: { vor: [7028.5, 5548.5] }, eishoehle_hochpass: { vor: [6950.5, 5632.5] } };
 for (const D of INSTANZEN) { const T = TOD_INSTANZ[D.id]; if (!T) continue; D.vor = T.vor; if (T.tod) D.tod = T.tod; }
+
+/* #190 Ankerholm: der Schwarze Ole – Mini-Boss für Einsteiger. Rundumschlag alle 4 Angriffe, vorher angesagt (zurücktreten), höchstens 2 Schaden bei 10 LP. */
+BOSSE.schwarzer_ole = { typ: "schwarzer_ole", art: "schlaeger", tod: "sicher", phasen: [
+  { ab: 1, ansagen: [{ name: "Rundumschlag", alle: 4, felder: "rundum", schaden: [1, 2] }] } ] };
