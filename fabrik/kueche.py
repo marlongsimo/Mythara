@@ -1,7 +1,7 @@
 """Mythara Fabrik – Gegenstände für Fischen und Kochen in Blender bauen (als glb; Rucksackbilder danach mit fabrik/symbol.py).
 
   python3 fabrik/kueche.py -- <art> <ziel.glb>
-  art: wuermer | fischsuppe | bauerneintopf | kuhfleisch | mehl | krug_wasser | kessel | krug | suppe_verbrannt | brot_verbrannt | salz | glutwels_salzkruste | raeucherhering | barsch_salzkruste | aalsuppe | hasenfleisch | wildschweinfleisch | wolfsfleisch | hasenbraten | rinderbraten | wildschweinbraten | wolfsgulasch | fleisch_verbrannt | wildbret | wildbretbraten | krebsscheren_salzkruste | silberbarsch_gebraten | sturmhecht_kraeuterkruste | tiefseeaal_suppe
+  art: wuermer | fischsuppe | bauerneintopf | kuhfleisch | mehl | krug_wasser | kessel | krug | suppe_verbrannt | brot_verbrannt | salz | glutwels_salzkruste | raeucherhering | barsch_salzkruste | aal | scherenragoutsuppe | hasenfleisch | wildschweinfleisch | wolfsfleisch | hasenbraten | rinderbraten | wildschweinbraten | wolfsgulasch | fleisch_verbrannt | wildbret | wildbretbraten | krebsscheren_salzkruste | silberbarsch_gebraten | sturmhecht_kraeuterkruste | tiefseeaal_suppe
 
 wuermer: Holzschälchen mit Erde und rosa Würmern · fischsuppe: Holzschale, helle Brühe, Fischstücke, Kräuter, Löffel ·
 bauerneintopf: Tonschale, braune Soße, Fleisch, Möhren, Kartoffeln · kuhfleisch: rotes Stück mit Fettrand und Knochen ·
@@ -10,6 +10,7 @@ Phase 9: salz (offener Beutel Salz mit Kristallen) · glutwels_salzkruste (Glutw
 Süden (#121): hasenfleisch · wildschweinfleisch · wolfsfleisch (Form des Kuhfleischs) · hasenbraten · rinderbraten · wildschweinbraten (auf dem Tonteller) · wolfsgulasch (Schale des Bauerneintopfs)
 Zunft (#176): silberbarsch_gebraten (ganzer Fisch, Grillstreifen, Zitrone) · sturmhecht_kraeuterkruste (wie die Salzkruste, grün) · tiefseeaal_suppe (wie die Aalsuppe, dunkelblau)
 Rucksackbilder (#166): wildbret (mageres, dunkelrotes Stück mit Knochen) · wildbretbraten (Scheiben wie der Rinderbraten, dunkler, mit Preiselbeeren)
+Kochen (28.11.): scherenragout (Schale wie das Wolfsgulasch, Wolfsfleisch, zwei rote Krebsscheren ragen aus der Schmorsoße)
 Phase 10: raeucherhering (zwei Räucherheringe auf dem Brett) · barsch_salzkruste (Klippenbarsch in Salzkruste) · aalsuppe (Holzschale mit Aalstücken).
 """
 import math, os, random, sys
@@ -59,8 +60,9 @@ if ART == "wuermer":
         for t in range(7): pts.append((x, y, 0.047 + 0.005 * math.sin(t * 1.7 + a))); w += b * random.uniform(0.3, 0.9); x += 0.011 * math.cos(w); y += 0.011 * math.sin(w)
         rohr(pts, 0.0065, ROSA)
     for i in range(10): kugel((random.uniform(-.06, .06), random.uniform(-.06, .06), 0.04), 0.008, mat("erde", (70, 48, 30)), (1, 1, 0.6), 8)
-elif ART in ("fischsuppe", "bauerneintopf", "wolfsgulasch"):
+elif ART in ("fischsuppe", "bauerneintopf", "wolfsgulasch", "scherenragout"):
     if ART == "fischsuppe": inh = schale(mat("holz", (140, 95, 58), 0.8), mat("bruehe", (225, 195, 120), 0.25))
+    elif ART == "scherenragout": inh = schale(mat("holz_dunkel", (100, 66, 40), 0.8), mat("schmorsosse", (128, 52, 26), 0.35))      # Krebsschere und Wolfsfleisch im Kessel geschmort
     elif ART == "wolfsgulasch": inh = schale(mat("holz_dunkel", (100, 66, 40), 0.8), mat("gulaschsosse", (110, 34, 20), 0.35))      # Süden #121: dunkle Paprikasoße, Holzschale
     else: inh = schale(mat("ton", (160, 90, 55), 0.7), mat("sosse", (120, 62, 30), 0.35))
     z = 0.042
@@ -70,7 +72,13 @@ elif ART in ("fischsuppe", "bauerneintopf", "wolfsgulasch"):
         rohr([(0.03, 0.0, z), (0.09, 0.02, 0.07), (0.15, 0.04, 0.1)], 0.005, mat("holz", (140, 95, 58)))
         kugel((0.03, 0.0, z + 0.003), 0.017, mat("holz", (140, 95, 58)), (1.2, 0.9, 0.35), 10)
     else:
-        for i in range(4 if ART == "bauerneintopf" else 7): wuerfel((random.uniform(-.045, .045), random.uniform(-.045, .045), z + 0.004), 0.024, mat("fleisch", (110, 50, 30), 0.55) if ART == "bauerneintopf" else mat("wolfsfleisch_gar", (80, 34, 24), 0.55), (random.random(), random.random(), random.random()))
+        if ART == "scherenragout":                                                                 # zwei gegarte Krebsscheren ragen schräg aus der Soße
+            ROT = mat("schere_gegart", (214, 70, 40), 0.4); HELL = mat("schere_hell", (240, 160, 120), 0.5)
+            for sx, a in ((-1, 0.6), (1, -0.5)):
+                kugel((sx * 0.02, 0.012 * sx, z + 0.006), 0.014, ROT, (1.6, 0.8, 0.7), 12).rotation_euler = (0, -sx * 0.25, a)
+                kugel((sx * 0.045, 0.02 * sx, z + 0.014), 0.016, ROT, (1.5, 1.0, 0.75), 12).rotation_euler = (0, -sx * 0.25, a)
+                for f in (-1, 1): kugel((sx * 0.066, 0.02 * sx + f * 0.008, z + 0.022), 0.009, ROT if f > 0 else HELL, (2.2, 0.6, 0.6), 10).rotation_euler = (0, -sx * 0.25, a + f * 0.25)
+        for i in range(4 if ART == "bauerneintopf" else 5 if ART == "scherenragout" else 7): wuerfel((random.uniform(-.045, .045), random.uniform(-.045, .045), z + 0.004), 0.024, mat("fleisch", (110, 50, 30), 0.55) if ART == "bauerneintopf" else mat("wolfsfleisch_gar", (80, 34, 24), 0.55), (random.random(), random.random(), random.random()))
         for i in range(4): kugel((random.uniform(-.05, .05), random.uniform(-.05, .05), z + 0.004), 0.011, mat("moehre", (225, 120, 35), 0.5), (1.6, 0.9, 0.9), 8)
         for i in range(4): kugel((random.uniform(-.05, .05), random.uniform(-.05, .05), z + 0.004), 0.014, mat("kartoffel", (225, 200, 130), 0.6), (1, 1, 0.8), 10)
         for i in range(6): kugel((random.uniform(-.06, .06), random.uniform(-.06, .06), z + 0.006), 0.005, mat("kraut", (60, 130, 40), 0.6), (1.6, 0.7, 0.3), 6)

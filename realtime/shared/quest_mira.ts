@@ -13,7 +13,7 @@ export const MIRA = "waldmark_miras_rezeptbuch";
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
 /** Mira am Trankladen (laeden.ts traenke), Wegerich vor der Waldmark (welt/kraeuter_standorte.json), Kessel im Kräuterhaus, Hedda vor ihrer Hütte (rabenmoor 17,4 | 21,4) */
 const MIRA_XY: [number, number] = [6456, 6441], WEGERICH: [number, number] = [6453.5, 6437.5], KESSEL: [number, number] = [6420.9, 6438.6], HEDDA: [number, number] = [6289.4, 6677.4];
-const HILFE = ["Fünf Wegerich. Wächst überall vor der Waldmark, die breiten Blätter am Wegrand. Mit der Sichel, nicht mit den Fingern.",
+const HILFE = ["Fünf Wegerich. Wächst überall vor der Waldmark, die breiten Blätter am Wegrand. Pflück sie mit der Hand, dicht am Boden, dann wachsen sie nach.",
   "Dann an den Kessel im Kräuterhaus, ein Kleiner Heiltrank. Damit Hedda sieht, dass du weißt, was du tust.",
   "Und dann nach Rabenmoor, zu Mutter Hedda auf ihre Insel. Sie hat mein Heft. Sie wird dich prüfen – sie prüft jeden."];
 
@@ -31,7 +31,7 @@ export const QUEST_MIRA: QuestDef = {
   voraussetzungen: [{ text: "„Die gesperrte Straße“ abgeschlossen (Rabenmoor)", wenn: { quest: { id: "die_gesperrte_strasse", phase: ["fertig"] } } }],
   schritte: [
     { id: "wegerich", text: "Fünf Wegerich sammeln", ereignis: { art: "sammeln", ziel: "wegerich" }, anzahl: 5, wo: WEGERICH,
-      log: "Sammel vor der Waldmark fünf Wegerich – mit einer Sichel ({n:wegerich})." },
+      log: "Pflück vor der Waldmark fünf Wegerich ({n:wegerich})." },
     { id: "trank", text: "Einen Kleinen Heiltrank brauen", ereignis: { art: "herstellen", rezept: "brauen_kleiner_heiltrank" }, nach: ["wegerich"], wo: KESSEL,
       log: "Brau am Kessel im Kräuterhaus der Waldmark einen Kleinen Heiltrank – Wegerich und ein leeres Fläschchen." },
     { id: "hedda", text: "Mutter Hedda in Rabenmoor um das Heft bitten", ereignis: { art: "antwort" }, nach: ["trank"], bei: "hedda",
@@ -54,7 +54,7 @@ export const QUEST_MIRA: QuestDef = {
       optionen: [
         { id: "annehmen", text: "Ich hole dein Heft. (Quest annehmen)", folge: [{ f: { start: true, geben: [{ g: "leeres_flaeschchen", name: "ein leeres Fläschchen" }], zeilen: ["Wirklich? Oh, du bist ein Schatz.",
           "Aber Hedda gibt nichts her, ohne zu prüfen, wer fragt. Zeig ihr, dass du mit Kräutern umgehen kannst: Sammel fünf Wegerich, brau einen Kleinen Heiltrank im Kräuterhaus.",
-          "Hier, ein Fläschchen für den Trank. Und dann ab nach Rabenmoor. Eine Sichel hat der Handwerker vor der Schmiede."] } }] },
+          "Hier, ein Fläschchen für den Trank. Und dann ab nach Rabenmoor. Kräuter pflückst du mit der Hand – mehr brauchst du nicht."] } }] },
         { id: "hedda_wer", text: "Wer ist Mutter Hedda?", folge: [{ f: { weiter: true, zeilen: ["Die beste Kräuterfrau zwischen hier und dem Meer. Und die mürrischste.",
           "Sie wohnt draußen in Rabenmoor, auf der letzten trockenen Insel. Was ich kann, hab ich von ihr. Das sag ich ihr aber nicht."] } }] },
         { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Schon gut. Ich such weiter in meinem Kopf. Irgendwo da drin muss es ja sein."] } }] },

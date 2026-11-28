@@ -781,7 +781,7 @@ GEGENSTAENDE.splitterkern_gruen.wert = 40; GEGENSTAENDE.rabenfedern.wert = 3; /*
   GEGENSTAENDE.moorgloeckchen_ableger = { id: "moorgloeckchen_ableger", name: "Moorglöckchen-Ableger", art: "Questgegenstand", seltenheit: "gewoehnlich", untauschbar: true, bild: KS + "moorgloeckchen.webp",
     text: "Drei kleine Pflanzen mit Moorerde an den Wurzeln, in ein feuchtes Tuch geschlagen." };
   GEGENSTAENDE.sichel = { id: "sichel", name: "Sichel", art: "Werkzeug", seltenheit: "anfaenger", bild: TS + "sichel.webp", modell3d: "img/figuren-echt3d/basemann3d.teile/waffe.sichel.glb", wert: 10,
-    text: "Eine kleine Sichel für Kräuter. Ohne sie reißt man die Pflanzen nur aus." };
+    text: "Eine kleine Sichel. Kräuter pflückt man inzwischen mit der Hand – beim Trödler bekommt man noch ein paar Münzen dafür." };
   GEGENSTAENDE.leeres_flaeschchen = { id: "leeres_flaeschchen", name: "Leeres Fläschchen", art: "Rohstoff", seltenheit: "anfaenger", stapel: 1000, bild: TS + "leeres_flaeschchen.webp", modell3d: TM + "leeres_flaeschchen.glb", wert: 2,
     text: "Ein Fläschchen aus grünem Glas. Am Kessel wird ein Trank daraus; getrunken bekommt man es zurück." };
   GEGENSTAENDE.trueber_sud = { id: "trueber_sud", name: "Trüber Sud", art: "Abfall", seltenheit: "anfaenger", bild: TS + "trueber_sud.webp", modell3d: TM + "trueber_sud.glb", text: "Ein Fläschchen grauer Brühe. Nicht trinkbar." };
@@ -903,7 +903,7 @@ GEGENSTAENDE.schiffsbeschlaege = { id: "schiffsbeschlaege", name: "Schiffsbeschl
     text: "Krebsscheren, in Salz in der Glut gegart und mit dem Messerrücken geknackt. Heilt 11 Lebenspunkte." };
   VERBRAUCH.krebsscheren_salzkruste = { id: "krebsscheren_salzkruste", name: "Krebsscheren in Salzkruste", art: "Essen", seltenheit: "selten", heilt: { fest: 11, anteil: 0 }, stapelbar: false, modell: "",
     werte: [["Heilung", "11 (nicht über das maximale Leben)"], ["Stapelbar", "nein"]], text: "In der Glut gegart." };
-  GEGENSTAENDE.scherenragout = { id: "scherenragout", name: "Scherenragout", art: "Essen", seltenheit: "selten", bild: KO + "symbole/wolfsgulasch.webp" /* eigenes Bild folgt (Figuren) */, trank: "scherenragout",
+  GEGENSTAENDE.scherenragout = { id: "scherenragout", name: "Scherenragout", art: "Essen", seltenheit: "selten", bild: KO + "symbole/scherenragout.webp", modell3d: KO + "scherenragout.glb", trank: "scherenragout",
     text: "Krebsfleisch und Wolfsfleisch, lange im Kessel geschmort. Heilt 15 Lebenspunkte; Defense +3 für 5 Minuten." };
   VERBRAUCH.scherenragout = { id: "scherenragout", name: "Scherenragout", art: "Essen", seltenheit: "selten", heilt: { fest: 15, anteil: 0 }, wirkung: "scherenragout", stapelbar: false, modell: "",
     werte: [["Heilung", "15 (nicht über das maximale Leben)"], ["Wirkung", "Defense +3 für 5 Minuten (ersetzt anderes Essen)"], ["Stapelbar", "nein"]], text: "Lange im Kessel geschmort." };
@@ -916,3 +916,29 @@ GEGENSTAENDE.schiffsbeschlaege = { id: "schiffsbeschlaege", name: "Schiffsbeschl
   GEGENSTAENDE.fellhaube = { id: "fellhaube", name: "Fellhaube", platz: "kopf", art: "Leichte Rüstung", seltenheit: "selten", ebenen: ["kopf.helm.fellhaube"], bild: BE + "symbole/fellhaube.webp", modell3d: BE + "fellhaube.glb",
     anforderung: { skill: "defense", level: 40 }, abwehr: { nah: 9, fern: 10, magie: 6 }, bonus: { fernAngriff: 5, genau: -1 },
     text: "Eine Haube aus grauem Wolfsfell, innen mit Garn gesteppt. Warm, leicht und leise – für Schützen." }; }
+
+/* ───────── A5 (#180) mit den Bausteinen von Systeme: Federköder, Leichtfuß-Trank, Aufwertungsmittel und aufgewertete Stücke, Wachtsiegel, Grünlicht-Kern.
+   Aufwertung „+1 Stufe“ (Konzept): das legendäre Stück bekommt die Abwehr der mythischen Stufe (Chitinplatten nur die Fernkampf-Abwehr),
+   Anforderung = Stufe des Rezepts; Boni, Modell und Bild bleiben. Liste deckungsgleich mit AUFWERTUNGEN in handwerk.ts (Test gegnerbeute-berufe). ───────── */
+{ const BE = "img/objekte3d/beute/", KR = "img/objekte3d/kraeuterkunde/";
+  const M = (id: string, name: string, art: string, selt: Seltenheit, text: string, mehr: Partial<Gegenstand> = {}) => {
+    GEGENSTAENDE[id] = { id, name, art, seltenheit: selt, bild: BE + "symbole/" + id + ".webp", modell3d: BE + id + ".glb", text, ...mehr }; };
+  M("federkoeder", "Federköder", "Köder", "gewoehnlich", "Ein bunter Köder aus Federn und Garn. Hering und Klippenbarsch beißen darauf öfter als auf den Wurm – er wird zuerst verbraucht.", { stapel: 1000 });
+  M("fellfutter", "Fellfutter", "Rohstoff", "selten", "Wolfsfell, zugeschnitten und mit Garn gesteppt. An der Werkbank unter eine legendäre Jägerrüstung genäht, hält sie mehr aus.", { stapel: 1000 });
+  M("chitinplatten", "Chitinplatten", "Rohstoff", "selten", "Chitin, auf Splittereisen genietet. Auf einen legendären Sternenschild geschmiedet, fängt er Pfeile besser ab.", { stapel: 1000 });
+  M("wachtstahl", "Wachtstahl", "Rohstoff", "selten", "Eisen, mit dem Staub eines Wachtsteins geschmolzen. Damit wird legendäre Eisenwacht-Rüstung härter.", { stapel: 1000 });
+  M("wachtsiegel", "Wachtsiegel", "Siegel", "selten", "Ein Wachtstein, mit Splittern gebunden. Einmal benutzt, bringt er dich zum Hafen von Grauwacht – dann zerfällt er.",
+    { stapel: 100, reise: { x: 6741.5, y: 5754.5, region: "fl_201_169", text: "Das Siegel zerfällt. Du stehst am Hafen von Grauwacht." } });
+  M("gruenlicht_kern", "Grünlicht-Kern", "Rohstoff", "selten", "Ein kleiner, warmer Kern aus einem Grünlicht. Am Bindestein lädt er eine Waffe grün: Treffer heilen dann manchmal.", { stapel: 1000, bild: BE + "symbole/gruene_ladung.webp", modell3d: BE + "gruene_ladung.glb" });
+  GEGENSTAENDE.leichtfuss_trank = { id: "leichtfuss_trank", name: "Leichtfuß-Trank", art: "Trank", seltenheit: "gewoehnlich", bild: KR + "symbole/leichtfuss_trank.webp", modell3d: KR + "leichtfuss_trank.glb", trank: "leichtfuss_trank",
+    text: "Federn und Wegerich, hell und prickelnd. 10 % schneller laufen für 3 Minuten." };
+  VERBRAUCH.leichtfuss_trank = { id: "leichtfuss_trank", name: "Leichtfuß-Trank", art: "Trank", seltenheit: "gewoehnlich", heilt: { fest: 0, anteil: 0 }, wirkung: "leichtfuss_trank", flaeschchen: true, stapelbar: false, modell: KR + "leichtfuss_trank.glb",
+    werte: [["Wirkung", "10 % schneller laufen für 3 Minuten"], ["Danach", "leeres Fläschchen"]], text: "10 % schneller laufen für 3 Minuten" };
+  const AUF: [string, string, number, string, boolean][] = [ /* Stück, Endung, Stufe, Zusatz im Namen, nur Fernkampf-Abwehr */
+    ["jaegerkapuze_legendaer", "_fell", 55, "mit Fellfutter", false], ["jaegerwams_legendaer", "_fell", 55, "mit Fellfutter", false], ["jaegerhose_legendaer", "_fell", 55, "mit Fellfutter", false],
+    ["sternenschild_legendaer", "_chitin", 60, "mit Chitinplatten", true],
+    ["eisenwachthelm_legendaer", "_wachtstahl", 60, "aus Wachtstahl", false], ["eisenwacht_legendaer", "_wachtstahl", 60, "aus Wachtstahl", false], ["eisenbeinschienen_legendaer", "_wachtstahl", 60, "aus Wachtstahl", false]];
+  for (const [basis, endung, level, zusatz, nurFern] of AUF) { const B = GEGENSTAENDE[basis], Y = GEGENSTAENDE[basis.replace("_legendaer", "_mythisch")]; if (!B || !B.abwehr || !Y || !Y.abwehr) continue;
+    const abwehr = nurFern ? { ...B.abwehr, fern: Y.abwehr.fern } : { ...Y.abwehr };
+    GEGENSTAENDE[basis + endung] = { ...B, id: basis + endung, name: `${B.name} ${zusatz}`, anforderung: { skill: "defense", level }, abwehr,
+      text: `${B.text} Aufgewertet ${zusatz} – ${nurFern ? "hält Pfeile so gut ab wie die mythische Stufe" : "Abwehr wie die mythische Stufe"}.` }; } }

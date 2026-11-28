@@ -220,7 +220,7 @@ fisch("glutwels", 65, 220, "Fisch"); /* Phase 9 (#86): Kochen 65 */
   B("glutwurz_feuertrank", 80, 240, [["glutwurz", 1], ["nebelkraut", 1]]); B("splittersicht", 85, 270, [["glutwurz", 1], ["seelenlicht", 1]]);
   B("splitterlilien_trank", 90, 300, [["splitterlilie", 1], ["mondsalbei", 1]]);
   for (const K of KESSEL) WERKSTAETTEN.push({ id: K.id, station: "kessel", x: K.x, y: K.y, ort: K.region }); /* Kräuterhaus Waldmark, Heddas Hütte (Welt #35, #45) */
-  dazu({ id: "sichel", station: "werkbank", ergebnis: "sichel", level: 1, zutaten: [{ g: ["stamm_eiche"], n: 1 }, { g: ["barren_kupfer"], n: 1 }], xp: 20, ticks: 4, stufe: 0, gruppe: "Werkzeug" }); }
+  /* A5 (KANON „Kräuter mit der Hand“): die Sichel fällt weg – kein Rezept mehr; vorhandene Sicheln bleiben als Gegenstand und lassen sich verkaufen */ }
 /* Süden (#126): Fleisch und Gerichte (Heil-Staffel wie die Fische: 3 · 5 · 7 · 9) */
 dazu({ id: "hasenbraten", station: "feuer", ergebnis: "hasenbraten", level: 5, zutaten: [{ g: ["hasenfleisch"], n: 1 }], xp: 30, ticks: 4, stufe: 0, gruppe: "Braten", verbrannt: "fleisch_verbrannt" });
 dazu({ id: "rinderbraten", station: "herd", ergebnis: "rinderbraten", level: 12, zutaten: [{ g: ["kuhfleisch"], n: 1 }], xp: 50, ticks: 5, stufe: 0, gruppe: "Braten", verbrannt: "fleisch_verbrannt" });
@@ -318,3 +318,24 @@ for (const [id, level, xp, z] of [["panzersud", 42, 85, [["eisenhut", 1], ["kreb
   dazu({ id: "brauen_" + id, station: "kessel", ergebnis: id, level, xp, ticks: 4, stufe: 0, gruppe: "Brauen", beruf: BERUF_KRAEUTER,
     zutaten: [...z.map(([g, n]) => ({ g: [g], n })), { g: ["leeres_flaeschchen"], n: 1 }], verbrannt: "trueber_sud", brenn: SUD_FEHLSCHLAG });
 dazu({ id: "fellhaube", station: "werkbank", ergebnis: "fellhaube", level: 40, zutaten: [{ g: ["wolfsfell"], n: 3 }, { g: ["garn"], n: 1 }], xp: 200, ticks: 9, stufe: 0, gruppe: "Fell" });
+
+/* ───────── A5 (#180) mit den Bausteinen von Systeme (351fcc2ed): Federköder, Leichtfuß-Trank, Aufwertungen (Fellfutter, Chitinplatten, Wachtstahl),
+   Wachtsiegel (einmalige Reise nach Grauwacht) und grüne Ladung. Aufwertung „+1 Stufe“: legendäre Stücke bekommen die Abwehr der mythischen Stufe
+   (Chitin nur die Fernkampf-Abwehr), Anforderung = Rezeptstufe – Werte in gegenstaende.ts (A5-Block) ───────── */
+export const AUFWERTUNGEN: { mittel: string; station: StationId; level: number; stuecke: [string, number][]; endung: string }[] = [
+  { mittel: "fellfutter", station: "werkbank", level: 55, stuecke: [["jaegerkapuze_legendaer", 1], ["jaegerwams_legendaer", 2], ["jaegerhose_legendaer", 1]], endung: "_fell" },
+  { mittel: "chitinplatten", station: "amboss", level: 60, stuecke: [["sternenschild_legendaer", 2]], endung: "_chitin" },
+  { mittel: "wachtstahl", station: "amboss", level: 60, stuecke: [["eisenwachthelm_legendaer", 1], ["eisenwacht_legendaer", 2], ["eisenbeinschienen_legendaer", 2]], endung: "_wachtstahl" },
+];
+dazu({ id: "fellfutter", station: "werkbank", ergebnis: "fellfutter", level: 55, zutaten: [{ g: ["wolfsfell"], n: 2 }, { g: ["garn"], n: 1 }], xp: 150, ticks: 5, stufe: 0, gruppe: "Fell" });
+dazu({ id: "chitinplatten", station: "amboss", ergebnis: "chitinplatten", level: 60, zutaten: [{ g: ["chitin"], n: 2 }, { g: ["barren_splittereisen"], n: 1 }], xp: 170, ticks: 5, stufe: 0, gruppe: "Beschläge" });
+dazu({ id: "wachtstahl", station: "esse", ergebnis: "wachtstahl", level: 60, zutaten: [{ g: ["barren_eisen"], n: 1 }, { g: ["wachtstein"], n: 1 }], xp: 140, ticks: 3, stufe: 0, gruppe: "Barren" });
+for (const A of AUFWERTUNGEN) for (const [stueck, n] of A.stuecke)
+  dazu({ id: stueck + A.endung, station: A.station, ergebnis: stueck + A.endung, level: A.level, zutaten: [{ g: [stueck], n: 1 }, { g: [A.mittel], n }], xp: 60 * n, ticks: 4, stufe: 0, gruppe: "Aufwertung", aufwertung: true });
+dazu({ id: "federkoeder", station: "werkbank", ergebnis: "federkoeder", level: 25, zutaten: [{ g: ["federn"], n: 1 }, { g: ["garn"], n: 1 }], xp: 30, ticks: 2, stufe: 0, gruppe: "Köder", beruf: "fischen", menge: 5 });
+dazu({ id: "brauen_leichtfuss_trank", station: "kessel", ergebnis: "leichtfuss_trank", level: 30, xp: 60, ticks: 4, stufe: 0, gruppe: "Brauen", beruf: BERUF_KRAEUTER,
+  zutaten: [{ g: ["federn"], n: 1 }, { g: ["wegerich"], n: 1 }, { g: ["leeres_flaeschchen"], n: 1 }], verbrannt: "trueber_sud", brenn: SUD_FEHLSCHLAG });
+dazu({ id: "wachtsiegel", station: "bindestein", ergebnis: "wachtsiegel", level: 50, zutaten: [{ g: ["wachtstein"], n: 1 }, { g: ["splitter"], n: 25 }], xp: 40, ticks: 2, stufe: 0, gruppe: "Siegel" });
+for (const [sel, W] of Object.entries(WAFFE_LADEN))
+  dazu({ id: `waffe_laden_${sel}_gruen`, station: "bindestein", ergebnis: "ladung:" + AN_WAFFE, fuer: sel, level: Math.max(55, W.level), zutaten: [{ g: ["splitter"], n: 1 }, { g: ["gruenlicht_kern"], n: 1 }],
+    xp: W.xp + 3, ticks: 1, stufe: 0, gruppe: "Waffe laden", ladungArt: "gruen" });

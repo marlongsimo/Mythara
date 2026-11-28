@@ -20,7 +20,7 @@ const laden = async (n, inv) => { ROW = [{ waffe: "schwert", inventar: { angeleg
 console.log("\nKräuter, Beruf, Gegenstände");
 check(["wegerich", "ringelblume", "moorgloeckchen", "eisenhut", "nebelkraut", "lindenbluete"].map((k) => KRAEUTER[k].level).join("/") === "1/10/20/35/45/65", "Kräuter-Stufen 1/10/20/35/45/65");
 check(KRAUTSTELLEN.length >= 30 && KRAUTSTELLEN.every((s) => KRAEUTER[s.art] && GEGENSTAENDE[s.art]), `${KRAUTSTELLEN.length} Fundstellen aus der Welt (#35), jedes Kraut als Gegenstand`);
-check(BERUFE.some((b) => b.id === "kraeuterkunde") && GEGENSTAENDE.sichel && LAEDEN.handwerker.waren.some((w) => w.g === "sichel") && LAEDEN.traenke.waren.some((w) => w.g === "leeres_flaeschchen" && w.preis === 2) && rezept("sichel")?.station === "werkbank", "Beruf im Skill-Tab · Sichel beim Handwerker und an der Werkbank · Fläschchen bei Mira für 2 Splitter");
+check(BERUFE.some((b) => b.id === "kraeuterkunde") && GEGENSTAENDE.sichel && !GEGENSTAENDE.sichel.untauschbar && GEGENSTAENDE.sichel.wert > 0 && !Object.values(LAEDEN).some((L) => L.waren.some((w) => w.g === "sichel")) && LAEDEN.traenke.waren.some((w) => w.g === "leeres_flaeschchen" && w.preis === 2) && !rezept("sichel"), "Beruf im Skill-Tab · Sichel fällt weg (A5, „Kräuter mit der Hand“): kein Laden, kein Rezept, vorhandene bleiben verkäuflich · Fläschchen bei Mira für 2 Splitter");
 
 console.log("\nSammeln mit der Sichel");
 KR.krautEinrichten({ sb, senden: (_s, m) => NACHR.push(m), alle: () => [] }); wuerfelSetzen(() => 0.3);
@@ -34,7 +34,7 @@ KR.krautEinrichten({ sb, senden: (_s, m) => NACHR.push(m), alle: () => [] }); wu
 
 console.log("\nBrauen am Kessel");
 const BR = REZEPTE.filter((r) => r.beruf === "kraeuterkunde");
-check(BR.length === 19 /* zwölf + fünf Zunft-Tränke (#176) + Panzersud und Steinhaut sehr stark (A5, #180) */ && BR.every((r) => r.station === "kessel" && r.zutaten.some((z) => z.g.includes("leeres_flaeschchen")) && r.verbrannt === "trueber_sud"), "zwölf feste Rezepte am Kessel (dazu fünf Zunft-Tränke, #176, und zwei aus Gegnerbeute, #180), jedes mit leerem Fläschchen, Fehlschlag Trüber Sud");
+check(BR.length === 20 /* zwölf + fünf Zunft-Tränke (#176) + Panzersud, Steinhaut sehr stark und Leichtfuß (A5, #180) */ && BR.every((r) => r.station === "kessel" && r.zutaten.some((z) => z.g.includes("leeres_flaeschchen")) && r.verbrannt === "trueber_sud"), "zwölf feste Rezepte am Kessel (dazu fünf Zunft-Tränke, #176, und drei aus Gegnerbeute, #180), jedes mit leerem Fläschchen, Fehlschlag Trüber Sud");
 check(rezeptBeruf(rezept("brauen_heiltrank")) === "kraeuterkunde" && rezeptBeruf(rezept("fischsuppe")) === "kochen", "Brauen zählt zur Kräuterkunde, die Fischsuppe im selben Kessel zum Kochen");
 check(KESSEL.every((k) => WERKSTAETTEN.some((w) => w.id === k.id && w.station === "kessel")), "Kessel im Kräuterhaus der Waldmark und bei Hedda");
 const L = (id) => rezept("brauen_" + id).level;
