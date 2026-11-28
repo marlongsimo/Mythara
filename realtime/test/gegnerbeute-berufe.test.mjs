@@ -8,9 +8,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { existsSync } from "node:fs";
 const datei = join(tmpdir(), `riftmere-gegnerbeute-${process.pid}.mjs`);
-await build({ stdin: { contents: 'export { REZEPTE, rezept, rezeptBeruf, AUFWERTUNGEN } from "./shared/handwerk"; export { FISCHE } from "./shared/fischen"; export { koederFuer } from "./shared/sammeln"; export { WAFFE_LADEN } from "./shared/splitterbinden"; export { GEGENSTAENDE, VERBRAUCH } from "./shared/gegenstaende"; export { WIRKUNGEN, wirkungDazu, skillPlus, tempoMal } from "./shared/wirkungen"; export { MONSTER } from "./shared/config";',
+await build({ stdin: { contents: 'export { REZEPTE, rezept, rezeptBeruf, AUFWERTUNGEN } from "./shared/handwerk"; export { FISCHE } from "./shared/fischen"; export { koederFuer } from "./shared/sammeln"; export { WAFFE_LADEN } from "./shared/splitterbinden"; export { GEGENSTAENDE, VERBRAUCH } from "./shared/gegenstaende"; export { WIRKUNGEN, wirkungDazu, skillPlus, tempoMal } from "./shared/wirkungen"; export { MONSTER } from "./shared/config"; export { PETS } from "./shared/pets";',
   resolveDir: new URL("..", import.meta.url).pathname, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
-const { REZEPTE, rezept, rezeptBeruf, AUFWERTUNGEN, FISCHE, koederFuer, WAFFE_LADEN, tempoMal, GEGENSTAENDE: G, VERBRAUCH: V, WIRKUNGEN, wirkungDazu, skillPlus, MONSTER } = await import(datei);
+const { REZEPTE, rezept, rezeptBeruf, AUFWERTUNGEN, FISCHE, koederFuer, WAFFE_LADEN, tempoMal, GEGENSTAENDE: G, VERBRAUCH: V, WIRKUNGEN, wirkungDazu, skillPlus, MONSTER, PETS } = await import(datei);
 const wurzel = new URL("../../", import.meta.url).pathname;
 let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t); if (!ok) f++; };
 
@@ -82,6 +82,12 @@ console.log("\nWachtsiegel und grüne Ladung");
 check(G.wachtsiegel.reise && G.wachtsiegel.reise.region === "fl_201_169" && !G.wachtsiegel.untauschbar, "Wachtsiegel: einmalige Reise zum Hafen von Grauwacht, handelbar");
 check(Object.keys(WAFFE_LADEN).every((sel) => { const r = rezept(`waffe_laden_${sel}_gruen`); return r && r.ladungArt === "gruen" && r.fuer === sel && r.level >= 55 && r.zutaten.some((z) => z.g.includes("gruenlicht_kern")); }), "grüne Ladung für jede Seltenheit ab selten, ab Splitterbinden 55, mit Grünlicht-Kern");
 check(G.gruenlicht_kern && !G.gruenlicht_kern.untauschbar && G.splitterkern_gruen.untauschbar, "Grünlicht-Kern handelbar; der Splitterkern für D2 bleibt untauschbar");
+
+console.log("\nRabenküken: Pet des Splitterbindens, nur beim Obersten Rabenpriester (1 : 2000)");
+const rabenWurf = (MONSTER.oberster_rabenpriester.drops || []).flatMap((d) => d.wurf || []);
+check(rabenWurf.some((w) => w.g === "pet_rabenkueken" && Math.abs(w.chance - 100 / 2000) < 1e-9) && !rabenWurf.some((w) => w.g === "rabenkueken") && G.pet_rabenkueken && PETS.rabenkueken.nurBeute,
+  "der Rabenpriester gibt den Pet-Gegenstand (1 : 2000), beim Seelenlicht-Fangen gibt es ihn nicht");
+check(Object.entries(MONSTER).filter(([id]) => id !== "oberster_rabenpriester").every(([, m]) => !(m.drops || []).some((d) => (d.wurf || []).some((w) => /rabenkueken/.test(w.g)))), "kein anderer Gegner lässt ihn fallen");
 
 console.log(f ? `\n${f} FEHLER` : "\nGegnerbeute in die Berufe (A5): alles in Ordnung");
 process.exit(f ? 1 : 0);

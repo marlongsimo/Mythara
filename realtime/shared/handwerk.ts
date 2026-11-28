@@ -220,7 +220,7 @@ fisch("glutwels", 65, 220, "Fisch"); /* Phase 9 (#86): Kochen 65 */
   B("glutwurz_feuertrank", 80, 240, [["glutwurz", 1], ["nebelkraut", 1]]); B("splittersicht", 85, 270, [["glutwurz", 1], ["seelenlicht", 1]]);
   B("splitterlilien_trank", 90, 300, [["splitterlilie", 1], ["mondsalbei", 1]]);
   for (const K of KESSEL) WERKSTAETTEN.push({ id: K.id, station: "kessel", x: K.x, y: K.y, ort: K.region }); /* Kräuterhaus Waldmark, Heddas Hütte (Welt #35, #45) */
-  dazu({ id: "sichel", station: "werkbank", ergebnis: "sichel", level: 1, zutaten: [{ g: ["stamm_eiche"], n: 1 }, { g: ["barren_kupfer"], n: 1 }], xp: 20, ticks: 4, stufe: 0, gruppe: "Werkzeug" }); }
+  /* A5 (KANON „Kräuter mit der Hand“): die Sichel fällt weg – kein Rezept mehr; vorhandene Sicheln bleiben als Gegenstand und lassen sich verkaufen */ }
 /* Süden (#126): Fleisch und Gerichte (Heil-Staffel wie die Fische: 3 · 5 · 7 · 9) */
 dazu({ id: "hasenbraten", station: "feuer", ergebnis: "hasenbraten", level: 5, zutaten: [{ g: ["hasenfleisch"], n: 1 }], xp: 30, ticks: 4, stufe: 0, gruppe: "Braten", verbrannt: "fleisch_verbrannt" });
 dazu({ id: "rinderbraten", station: "herd", ergebnis: "rinderbraten", level: 12, zutaten: [{ g: ["kuhfleisch"], n: 1 }], xp: 50, ticks: 5, stufe: 0, gruppe: "Braten", verbrannt: "fleisch_verbrannt" });
