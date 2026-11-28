@@ -213,5 +213,7 @@ Zuletzt aktualisiert: 26.11.2026.
   - **„Der Bohrwurm“** (Bergbau, Steinhag, schwach gegen Fernkampf): Bohrbolzer und Stollengänger.
   - Grundsatz: **vorerst kein Flächenschaden** bei Waffen.
 
+- **Weiler aus Kleinorten** (28.11., A4): Etwa 10–20 % der Kleinorte je Land wachsen um 3–4 Gebäude zu kleinen Weilern. Geeignet sind Höfe, Hirtenlager, Fischerhütten und Almen, eher an Wegen. Steinkreise, Schreine und Ruinen bleiben, wie sie sind. Der Baustil richtet sich nach dem Land (Lehm/Zelt, Fachwerk, Stein). „Wege sind sicher“ und „keine Gebäude auf Wegen“ (#198) gelten auch hier, und die Handy-Leistung wird gemessen.
+
 ## Offen (Fragen an den Nutzer)
 
