@@ -14,15 +14,13 @@
  */
 import type { BossDef, InstanzDef, Tuer } from "./boss";
 
-/* Phase 4 (#16, #60): Hauptmann Rotmantel laut doku/konzepte/phase-4.md – Rundumschlag alle 5 Angriffe, bei 50 % ruft er zwei Schläger,
-   danach Rundumschlag alle 3 Angriffe und einmal je Leben ein Heiltrank am Thron (ohne hingehen: man kann ihn vom Thron weglocken). */
-const THRON: [number, number] = [10448, 9607.5];
+/* Phase 4 (#16, #60): Hauptmann Rotmantel laut doku/konzepte/phase-4.md – Rundumschlag alle 5 Angriffe, bei 50 % ruft er zwei Schläger, danach Rundumschlag alle 3 Angriffe.
+   #178 (midgame-bosse.md): Schläger, schwach gegen Magie; eine Kernmechanik (Diener) – der Heiltrank am Thron fällt weg. */
 export const BOSSE: Record<string, BossDef> = {
-  rotmantel: { typ: "rotmantel", phasen: [
+  rotmantel: { typ: "rotmantel", art: "schlaeger", phasen: [
     { ab: 1, ansagen: [{ name: "Rundumschlag", alle: 5, felder: "rundum", schaden: [8, 14] }] },
     { ab: 0.5, text: "Rotmantel ruft nach seinen Leuten!", ruf: { art: "bandit_schlaeger", n: 2, text: "Zwei Schläger stürmen aus dem Gang!" },
-      ansagen: [{ name: "Rundumschlag", alle: 3, felder: "rundum", schaden: [8, 14] }],
-      heilorte: [{ x: THRON[0], y: THRON[1], r: 2, menge: 0.3, unter: 0.5, text: "Rotmantel greift hinter den Thron und trinkt einen Heiltrank." }] } ] },
+      ansagen: [{ name: "Rundumschlag", alle: 3, felder: "rundum", schaden: [8, 14] }] } ] },
 };
 /* Die Versammlungshalle des Unterschlupfs (Raum halle in werkzeug/welt/unterschlupf.mjs) und die Kammer des Anführers (eigenes Gebiet rotmantel_kammer) */
 const H: [number, number] = [10302.5, 9632.5];
@@ -58,21 +56,35 @@ TUEREN.push({ id: "turm_wappentuer", feld: [6840, 6519, 6840, 6519], schalter: "
 
 /* ───────── Federmutter (#116/#132): ihr Nest unter dem Steinkreis von Aschenwerth (Region federmutter_kammer, Weltfelder 11520…11551 × 9600…9631) ─────────
    Einstieg federmutter_abstieg im Steinkreis (6242|6728.4). Vor der Quest leer, in der Quest allein und schwächer (Schalter federmutter_kammer), danach öffentlich oder eigene Instanz (federmutter_danach) */
+/* #178 (midgame-bosse.md): Taktikerin, schwach gegen Fernkampf – Federsturm (angezeigte Fläche am Ziel, ausweichen), ab halbem Leben drei Moorraben aus dem Nest, die sie heilen */
+BOSSE.federmutter = { typ: "federmutter", art: "taktiker", phasen: [
+  { ab: 1, ansagen: [{ name: "Federsturm", bewegung: "zauber", sek: 7, felder: "ziel", weite: 1, vorlauf: 3, schaden: [8, 14], art: "fern" }] },
+  { ab: 0.5, text: "Ravena kreischt – das Nest antwortet!", ruf: { art: "moorrabe", n: 3, weite: 3, text: "Drei Moorraben stürzen aus dem Nest!" },
+    ansagen: [{ name: "Federsturm", bewegung: "zauber", sek: 6, felder: "ziel", weite: 1, vorlauf: 3, schaden: [8, 14], art: "fern" }] } ] };
 INSTANZEN.push({ id: "federmutter_kammer", name: "Das Nest der Federmutter", feld: [11520, 9600, 11551, 9631], schalter: "federmutter_kammer", danach: "federmutter_danach",
   gegner: [{ art: "federmutter", x: 11536.5, y: 9611.5 }], text: "Federn liegen knöcheltief. Über dem Nest hebt Ravena den Kopf." });
 
 /* ───────── Phase 10 (#92, G3): der Wrackkapitän in seiner Kajüte (Region wrack_kajuete, Weltfelder 11488…11519 × 9600…9631) ─────────
    Geist eines Kapitäns: Säbelwirbel rundum, ruft unter 60 % zwei Strandräuber, unter 30 % schwappt Geisterwasser durch die Kajüte (Deckung hinter Kisten). Instanz je Spieler (Schalter aus G3). */
-BOSSE.wrackkapitaen = { typ: "wrackkapitaen", phasen: [
+/* #178: Schläger, schwach gegen Magie – Kernmechaniken Deckung (Geisterflut) und Diener (zwei Strandräuber), Säbelwirbel als Rundumschlag */
+BOSSE.wrackkapitaen = { typ: "wrackkapitaen", art: "schlaeger", phasen: [
   { ab: 1, ansagen: [{ name: "Säbelwirbel", alle: 4, felder: "rundum", schaden: [6, 11] }] },
   { ab: 0.6, text: "Der Wrackkapitän ruft seine Mannschaft!", ruf: { art: "strandraeuber_saebel", n: 2, text: "Alle Mann an Deck!" }, ansagen: [{ name: "Säbelwirbel", alle: 3, felder: "rundum", schaden: [6, 11] }] },
   { ab: 0.3, text: "Geisterwasser flutet die Kajüte!", ansagen: [{ name: "Geisterflut", sek: 4, felder: "raum", deckung: true, vorlauf: 2, schaden: [9, 15] }] } ] };
 INSTANZEN.push({ id: "wrack_kajuete", name: "Die Kajüte des Kapitäns", feld: [11488, 9600, 11519, 9631], schalter: "wrackkapitaen_kajuete", danach: "wrackkapitaen_danach",
   gegner: [{ art: "wrackkapitaen", x: 11504.5, y: 9614.5 }], text: "Die Tür der Kajüte fällt ins Schloss. Am Kartentisch sitzt jemand, durch den man hindurchsieht." });
 
+/* ───────── #178 (midgame-bosse.md): Tjark Sölde am Grenzposten (E3) – Schläger, schwach gegen Nahkampf. Ansturm in angezeigter Linie (ausweichen: zur Seite; er bleibt dabei stehen – am Grenzposten trüge ihn der Sprung sonst mitten ins Lager),
+   ab 60 % der Sammelruf: angezeigt geladen (4 s) – wer ihn mit genug Schaden unterbricht, bekommt das Schwächefenster; sonst eilt ein Deserteur herbei (E3 ist offene Welt ohne Quest-Fassung – daher milder als die Instanz-Bosse). ───────── */
+BOSSE.tjark = { typ: "tjark", art: "schlaeger", phasen: [
+  { ab: 1, ansagen: [{ name: "Ansturm", sek: 12, felder: "linie", weite: 6, vorlauf: 3, schaden: [4, 8] }] },
+  { ab: 0.6, text: "Tjark reißt das Horn an die Lippen!", ansagen: [{ name: "Ansturm", sek: 12, felder: "linie", weite: 6, vorlauf: 3, schaden: [4, 8] },
+    { name: "Sammelruf", sek: 18, felder: "keine", vorlauf: 8, schaden: [0, 0], unterbrechen: 8, ruf: { art: "deserteur_schwert", n: 1, weite: 3, text: "Ein Deserteur eilt herbei!" } }] } ] };
+
 /* ───────── Phase 9 (#86, F3): die Sandmutter in ihrer Kammer unter dem Tempel (Region tempel_kammer, Weltfelder 11360…11391 × 9600…9631) ─────────
    Gräbt sich ein (unangreifbar), ruft Sandkriecher, Treibsand auf angesagten Feldern. Instanz je Spieler, solange „sandmutter_kammer“ an ist (F3). */
-BOSSE.sandmutter = { typ: "sandmutter", phasen: [
+/* #178: Schläger, schwach gegen Fernkampf – Kernmechaniken Gelände (Treibsand auf angezeigten Feldern) und Diener (Sandkriecher beim Eingraben); Sandschlag als Rundumschlag */
+BOSSE.sandmutter = { typ: "sandmutter", art: "schlaeger", phasen: [
   { ab: 1, ansagen: [{ name: "Sandschlag", alle: 4, felder: "rundum", schaden: [9, 15] }] },
   { ab: 0.6, text: "Die Sandmutter gräbt sich ein!", eingraben: 5, ruf: { art: "sandkriecher", n: 2, text: "Der Sand bebt überall!" },
     ansagen: [{ name: "Treibsand", sek: 3, felder: "ziel", weite: 1, vorlauf: 2, schaden: [10, 16] }] },
@@ -82,10 +94,11 @@ INSTANZEN.push({ id: "tempel_kammer", name: "Die Kammer der Sandmutter", feld: [
 
 /* ───────── Phase 8 (#58, E4): der Graue Hauptmann in seiner Gruft (Region hauptmann_gruft, Weltfelder 11200…11231 × 9600…9631) ─────────
    Ruft Wiedergänger, später Ansage über die Gruft mit Deckung hinter den Grabsteinen. Instanz je Spieler, solange „hauptmann_gruft“ an ist (E4). */
-BOSSE.grauer_hauptmann = { typ: "grauer_hauptmann", phasen: [
+/* #178: Schläger, schwach gegen Magie – Kernmechaniken Deckung (Grabessturm hinter Grabsteinen) und Diener (zwei Wiedergänger) */
+BOSSE.grauer_hauptmann = { typ: "grauer_hauptmann", art: "schlaeger", phasen: [
   { ab: 1, ansagen: [{ name: "Rundumschlag", alle: 4, felder: "rundum", schaden: [8, 14] }] },
   { ab: 0.6, text: "Der Graue Hauptmann ruft seine Wacht!", ruf: { art: "wiedergaenger", n: 2, text: "Steht auf, Wacht!" }, ansagen: [{ name: "Rundumschlag", alle: 3, felder: "rundum", schaden: [8, 14] }] },
-  { ab: 0.3, text: "Ein eisiger Sturm fegt durch die Gruft!", ansagen: [{ name: "Grabessturm", sek: 4, felder: "raum", deckung: true, vorlauf: 2, schaden: [12, 20] }] } ] };
+  { ab: 0.3, text: "Ein eisiger Sturm fegt durch die Gruft!", ansagen: [{ name: "Grabessturm", sek: 4, felder: "raum", deckung: true, vorlauf: 2, schaden: [12, 20], ansturm: true }] } ] };
 INSTANZEN.push({ id: "hauptmann_gruft", name: "Die Gruft des Grauen Hauptmanns", feld: [11200, 9600, 11231, 9631], schalter: "hauptmann_gruft", danach: "hauptmann_danach",
   gegner: [{ art: "grauer_hauptmann", x: 11216.5, y: 9619.5 }], text: "Hinter dir schließt sich die Gruft. Am Sarkophag regt sich etwas Graues." });
 
@@ -93,12 +106,12 @@ INSTANZEN.push({ id: "hauptmann_gruft", name: "Die Gruft des Grauen Hauptmanns",
    Thronsaal = Region rabengrund_thronsaal (Weltfelder 10752…10783 × 9600…9631): Becken (10768, 9615), vier Säulen (±6 Felder), Altar im Norden.
    Instanz je Versuch mit Federsiegel; offen, solange der Schalter „rabenpriester_thronsaal“ an ist (C3 im Schritt Thronsaal, danach Bossing). */
 const BECKEN = { x: 10768, y: 9615, r: 4.2, menge: 0.12, unter: 0.55, mal: 2, hingehen: true, dauer: 2, text: "trinkt aus dem Splitterbecken", ausser: "becken_getruebt" };
-BOSSE.oberster_rabenpriester = { typ: "oberster_rabenpriester", phasen: [
-  { ab: 1, hiebe: 2, heilorte: [BECKEN] },                                                                               /* zwei Schwerter: Doppelhieb */
-  { ab: 0.6, text: "Der Oberste erhebt sich über das Becken!", schweben: 15, landen: "landet zwischen den Säulen", ruf: { art: "rabenpriester_akoluth", n: 2, text: "ruft seine Akoluthen!" },
-    ansagen: [{ name: "Sturzraben", sek: 3, felder: "ziel", weite: 1, vorlauf: 2, schaden: [8, 14] }], heilorte: [BECKEN] },
-  { ab: 0.3, text: "Schwarze Flügel breiten sich über den Saal!", hiebe: 2,
-    ansagen: [{ name: "Schwarzer Flügelschlag", sek: 3, felder: "raum", deckung: true, vorlauf: 2, schaden: [15, 25] }], heilorte: [BECKEN] } ] };
+/* #178 (midgame-bosse.md): Taktiker, schwach gegen Nahkampf (Robe). Kernmechaniken Stilwechsel (Schweben: in der Luft nur mit Fernkampf oder Magie zu treffen)
+   und Gelände (das Splitterbecken heilt ihn, bis man es trübt – C3 „becken_getruebt“). Doppelhieb, Akoluthen, Sturzraben und Flügelschlag fallen weg. */
+BOSSE.oberster_rabenpriester = { typ: "oberster_rabenpriester", art: "taktiker", phasen: [
+  { ab: 1, ansagen: [{ name: "Rundumschlag", alle: 4, felder: "rundum", schaden: [8, 14] }], heilorte: [BECKEN] },
+  { ab: 0.6, text: "Der Oberste erhebt sich über das Becken!", schweben: 15, landen: "landet zwischen den Säulen", ansagen: [{ name: "Rundumschlag", alle: 4, felder: "rundum", schaden: [8, 14] }], heilorte: [BECKEN] },
+  { ab: 0.3, text: "Schwarze Flügel tragen ihn wieder empor!", schweben: 12, landen: "landet vor dem Altar", ansagen: [{ name: "Rundumschlag", alle: 3, felder: "rundum", schaden: [8, 14] }], heilorte: [BECKEN] } ] };
 INSTANZEN.push({ id: "thronsaal", name: "Der Thronsaal", feld: [10752, 9600, 10783, 9631], schalter: "rabenpriester_thronsaal", danach: "rabenpriester_danach",
   gegner: [{ art: "oberster_rabenpriester", x: 10768.5, y: 9607.5 }], eintritt: "federsiegel",
   ohne: "Der Altar am Tor bleibt kalt – ohne Federsiegel öffnet sich der Thronsaal nicht.", text: "Das Federsiegel zerfällt zu Asche. Der Thronsaal gehört dir – für diesen Versuch." });
@@ -150,6 +163,21 @@ INSTANZEN.push({ id: "eishoehle_hochpass", name: "Die Eishöhle der Frostwitwe",
    (Standard QUEST_STAERKE). Der Rabenpriester ist Stufe 55 bei empfohlenem Heldenlevel 40, daher am stärksten gemindert. Die gerufenen Helfer teilen die
    Schadensminderung (shared/sim.ts rufen). Die starke Fassung danach bleibt unverändert. */
 const QUEST_MILDE: Record<string, { leben: number; schaden: number; abwehr?: number }> = {
-  thronsaal: { leben: 0.25, schaden: 0.2 }, trollhalle: { leben: 0.2, schaden: 0.2, abwehr: 0.5 } /* H4, Grumhold: auch mit Nahkampf (gegen den er stark ist) in rund 3,5 Minuten; #175: Großangriffe der starken Fassung härter, daher Schaden 20 % */,
+  federmutter_kammer: { leben: 0.5, schaden: 0.45 } /* #178: Federsturm und heilende Moorraben – C2 bleibt gut machbar */, thronsaal: { leben: 0.25, schaden: 0.2 }, trollhalle: { leben: 0.2, schaden: 0.2, abwehr: 0.5 } /* H4, Grumhold: auch mit Nahkampf (gegen den er stark ist) in rund 3,5 Minuten; #175: Großangriffe der starken Fassung härter, daher Schaden 20 % */,
   horst_grauhorn: { leben: 0.25, schaden: 0.3, abwehr: 0.5 }, eishoehle_hochpass: { leben: 0.25, schaden: 0.3, abwehr: 0.5 }, hauptmann_gruft: { leben: 0.4, schaden: 0.5 }, tempel_kammer: { leben: 0.35, schaden: 0.4 }, wrack_kajuete: { leben: 0.4, schaden: 0.4 } };
 for (const D of INSTANZEN) if (QUEST_MILDE[D.id] && !D.questStaerke) D.questStaerke = QUEST_MILDE[D.id];
+
+/* ───────── A3 Tod (doku/konzepte/tod.md): sicher oder gefährlich je Boss, Todeshaufen vor dem Eingang – Inhalt der Integration ─────────
+   Vom Nutzer bestätigt (28.11., KANON a149c0aea): sicher Rotmantel, Federmutter, Wrackkapitän, Tjark Sölde; gefährlich Grauer Hauptmann, Oberster Rabenpriester, Sandmutter, Grumhold, Sturmschwinge, Frostwitwe.
+   Die Quest-Fassung jedes Bosses ist immer sicher (shared/tod.ts). vor: freies Feld am Eingang in der Welt (Interaktion „eingang“ mit Ziel in der Instanz). */
+const TOD_BOSS: Record<string, "sicher" | "gefaehrlich"> = {
+  federmutter: "sicher", wrackkapitaen: "sicher", tjark: "sicher",
+  grauer_hauptmann: "gefaehrlich", oberster_rabenpriester: "gefaehrlich", sandmutter: "gefaehrlich",
+  grumhold: "gefaehrlich", sturmschwinge: "gefaehrlich", frostwitwe: "gefaehrlich" };
+for (const [typ, t] of Object.entries(TOD_BOSS)) if (BOSSE[typ]) BOSSE[typ].tod = t;
+const TOD_INSTANZ: Record<string, { tod?: "sicher" | "gefaehrlich"; vor: [number, number] }> = {
+  rotmantel_kammer: { tod: "sicher", vor: [10328.5, 9632.5] } /* Rotmantel (Stufe 32) hat keinen Eintrag in BOSSE – Einstufung an der Kammer */,
+  federmutter_kammer: { vor: [6242.5, 6728.5] }, wrack_kajuete: { vor: [11474.5, 9613.5] }, tempel_kammer: { vor: [11312.5, 9603.5] },
+  hauptmann_gruft: { vor: [11168.5, 9604.5] }, thronsaal: { vor: [10675.5, 9662.5] }, trollhalle: { vor: [11599.5, 9625.5] } /* Gang südlich der Halle */,
+  horst_grauhorn: { vor: [7028.5, 5548.5] }, eishoehle_hochpass: { vor: [6950.5, 5632.5] } };
+for (const D of INSTANZEN) { const T = TOD_INSTANZ[D.id]; if (!T) continue; D.vor = T.vor; if (T.tod) D.tod = T.tod; }

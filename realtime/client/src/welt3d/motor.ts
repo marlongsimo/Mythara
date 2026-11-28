@@ -177,6 +177,8 @@ export class Welt3D {
     return 0; }
   /** Bodenhöhe (Weltfelder) – auf einer Brücke die Höhe des Decks */
   hoehe(x: number, z: number) { return this.stehHoehe(x, z); }
+  /** Wasserspiegel an dieser Stelle (wie die Wasserflächen: höchster Boden ringsum + 0,06) – für die Schiffe am Steg */
+  wasserHoehe(x: number, z: number) { let m = -9; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) m = Math.max(m, this.gelaendeHoehe(Math.floor(x) + dx, Math.floor(z) + dy)); return m + 0.06; }
   gelaendeHoehe(x: number, z: number) { const xi = Math.floor(x), zi = Math.floor(z), fx = x - xi, fz = z - zi;
     const a = this.eck(xi, zi), b = this.eck(xi + 1, zi), c = this.eck(xi, zi + 1), e = this.eck(xi + 1, zi + 1);
     return fx + fz < 1 ? a + (b - a) * fx + (c - a) * fz : e + (c - e) * (1 - fx) + (b - e) * (1 - fz); }

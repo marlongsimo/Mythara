@@ -93,9 +93,10 @@ async function verbinden() { if (verbindet || ws) return; verbindet = true; /* n
       const b = (m.b && typeof m.b === "object" ? m.b : {}) as Record<string, unknown>; questB = {}; for (const q of QUESTS_B) questB[q.id] = gueltigB(q, b[q.id]);
       questPunkte = Math.max(0, Math.floor(Number(m.punkte)) || 0); questBekannt = true; if (alt) questFortschritt(alt); window.dispatchEvent(new CustomEvent("ez-quest"));
       for (const q of QUESTS_B) if (questB[q.id] === "abholbereit") window.dispatchEvent(new CustomEvent("ez-quest-abholen", { detail: q.id })); } /* #77: Lohn wartet (auch nach dem Einloggen) – das Abschlussfenster zeigen */
-    else if (m.t === "teleport") { const f = teleportWarten; teleportWarten = null; if (f) f(Boolean(m.ok), Number(m.rest) || 0, Boolean(m.gast)); }
+    else if (m.t === "teleport") { const f = teleportWarten; teleportWarten = null; if (m.text && !m.ok) { chatSystem(String(m.text)); return; } /* #190: Ankerholm – kein Teleport, ein Satz statt Restzeit */ if (f) f(Boolean(m.ok), Number(m.rest) || 0, Boolean(m.gast)); }
     else if (m.t === "qtext") { chatSystem(String(m.text || "")); window.dispatchEvent(new CustomEvent("ez-qtext", { detail: String(m.text || "") })); }
     else if (m.t === "dialog") { window.dispatchEvent(new CustomEvent("ez-dialog", { detail: m })); if (m.belohnung) belohnungBuchen(m.belohnung as Record<string, number>); if (m.splitter) chatSystem(`Belohnung: ${m.splitter} Splitter.`); if (m.abholen) window.dispatchEvent(new CustomEvent("ez-quest-abholen", { detail: String(m.abholen) })); }
+    else if (m.t === "bosswahl") { if (m.ok && (m.wahl === "oeffentlich" || m.wahl === "instanz")) bossWahlen.set(String(m.id), m.wahl); if (m.text) chatSystem(String(m.text)); const f = bossWahlWarten; bossWahlWarten = null; if (f) f(Boolean(m.ok)); } /* #125 */
     else if (m.t === "pet") window.dispatchEvent(new CustomEvent("ez-pet", { detail: m })); /* #170: Pet gefunden (Freude) */
     else if (m.t === "handel") window.dispatchEvent(new CustomEvent("ez-handel", { detail: m })); /* #65: Handel (client/src/handel.ts) */
     else if (m.t === "abgeholt") { /* #77: der Server hat den Lohn gebucht (genau einmal) */ if (m.belohnung) belohnungBuchen(m.belohnung as Record<string, number>);
@@ -116,7 +117,9 @@ async function verbinden() { if (verbindet || ws) return; verbindet = true; /* n
     else if (m.t === "kraeuter") window.dispatchEvent(new CustomEvent("ez-kraeuter", { detail: m.weg || [] }));
     else if (m.t === "wurm") window.dispatchEvent(new CustomEvent("ez-wurm", { detail: m }));
     else if (m.t === "wurmacker") window.dispatchEvent(new CustomEvent("ez-wurmacker", { detail: m.weg || [] }));
-    else if (m.t === "faehre") window.dispatchEvent(new CustomEvent("ez-faehre", { detail: m })); /* Fähre (#49): Antwort des Servers (welt/anschluss.ts) */
+    else if (m.t === "faehre") window.dispatchEvent(new CustomEvent("ez-faehre", { detail: m }));
+    else if (m.t === "schiff") window.dispatchEvent(new CustomEvent("ez-schiff", { detail: m }));
+    else if (m.t === "todeshaufen") window.dispatchEvent(new CustomEvent("ez-todeshaufen", { detail: m })); /* A3 Tod: eigene Todeshaufen { liste: [{ id, x, y, region, offenAb, bis, n }], neu? } – Karte (Oberfläche) */ /* Schiffslinien (Ausgabe 2): Ziele oder Überfahrt (welt3d/schiffe3d.ts) */ /* Fähre (#49): Antwort des Servers (welt/anschluss.ts) */
     else if (m.t === "wegstein") window.dispatchEvent(new CustomEvent("ez-wegstein", { detail: m })); /* Wegstein: Antwort des Servers (welt/anschluss.ts) */
     else if (m.t === "handwerk") window.dispatchEvent(new CustomEvent("ez-handwerk", { detail: m })); /* Handwerk an den Werkstätten (welt3d/handwerk3d.ts) */
     else if (m.t === "gekauft") { const G = GEGENSTAENDE[String(m.g)]; chatSystem(`Gekauft: ${G ? G.name : m.g} für ${m.preis} Splitter.`); window.dispatchEvent(new CustomEvent("ez-gekauft", { detail: m })); }
@@ -169,6 +172,10 @@ export function questVerfolgen(an: boolean, id: string): void { try { localStora
 /** Holzfällerei: fällen („start“ mit Baum-id), Kernschlag („kern“), aufhören („stop“) – der Server prüft alles */
 /** Heim-Teleport beim Server anfragen: antwort(ok, Restzeit in ms, gast). Ohne Verbindung (oder ohne Antwort nach 3 s): null */
 let teleportWarten: ((ok: boolean, rest: number, gast: boolean) => void) | null = null;
+/* #125: Wahl am Boss-Eingang (öffentlich / eigene Instanz) – je Instanz gemerkt, sobald der Server sie bestätigt hat */
+const bossWahlen = new Map<string, "oeffentlich" | "instanz">(); let bossWahlWarten: ((ok: boolean) => void) | null = null;
+export const bossWahl = (id: string): "oeffentlich" | "instanz" => bossWahlen.get(id) || "oeffentlich";
+export function bossWahlBitten(id: string, wahl: "oeffentlich" | "instanz"): Promise<boolean> { return new Promise((ok) => { if (!ws || ws.readyState !== 1) { ok(false); return; } bossWahlWarten = ok; senden({ t: "bosswahl", id, wahl }); setTimeout(() => { if (bossWahlWarten === ok) { bossWahlWarten = null; ok(false); } }, 8000); }); }
 export function teleportFragen(antwort: (ok: boolean, rest: number, gast: boolean) => void, ohne: () => void): void {
   if (!ws || ws.readyState !== 1) { ohne(); return; } teleportWarten = antwort; senden({ t: "teleport" });
   setTimeout(() => { if (teleportWarten === antwort) { teleportWarten = null; ohne(); } }, 3000); }
@@ -181,6 +188,8 @@ export function wurmBitten(tat: "start" | "stop", id?: string): void { if (tat =
 export function wegsteinReiben(ziel: string): void { stelleMelden(); senden({ t: "wegstein", ziel }); }
 /** Fähre (#49): übersetzen – der Server prüft Anleger und Schalter und antwortet mit { t: "faehre", ok, … } */
 export function faehreFahren(id: string): void { stelleMelden(); senden({ t: "faehre", id }); }
+/** Schiffslinien (Ausgabe 2): am Kapitän die Ziele erfragen (der Hafen gilt dann als besucht) oder zu einem Hafen fahren */
+export function schiffFragen(tat: "ziele" | "fahren", nach?: string): void { stelleMelden(); senden({ t: "schiff", tat, ...(nach ? { nach } : {}) }); }
 export function krautBitten(tat: "start" | "stop" | "tau", id?: string): void { if (tat === "start") stelleMelden(); senden({ t: "kraut", tat, ...(id ? { id } : {}) }); }
 export function pflanzeBitten(tat: "start" | "stop", id?: string): void { if (tat === "start") stelleMelden(); senden({ t: "pflanze", tat, ...(id ? { id } : {}) }); }
 export function handwerkBitten(tat: "start" | "glut" | "stop", rezept?: string, menge?: number): void { if (tat === "start") stelleMelden(); senden({ t: "handwerk", tat, ...(rezept ? { rezept } : {}), ...(menge ? { menge } : {}) }); }

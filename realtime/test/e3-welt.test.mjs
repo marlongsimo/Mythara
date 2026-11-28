@@ -52,7 +52,7 @@ try {
         await stelle(tom, T.x + 1, T.y); for (let i = 0; i < 120 && !nah(); i++) { if (i % 10 === 9) await stelle(tom, T.x + 1, T.y); await schlaf(500); } /* nach dem Wiederaufstehen läuft er zurück */
         await sprich(tom, E3, "tjark", "kampf"); await schlaf(1500); }
       s += await kaempfen(z, ["tjark"], () => erl(tom, E3, "tjark") || !tj(), 120000);
-      for (let i = 0; i < 50 && !erl(tom, E3, "tjark"); i++) await schlaf(100); }
+      { const t0 = Date.now(); while (!erl(tom, E3, "tjark") && Date.now() - t0 < 10000) await schlaf(250); } } /* #178: als Boss bucht der Server erst den Bosszähler – der Schritt kommt ein paar Sekunden später */
     await schlaf(1500);
     check(erl(tom, E3, "tjark") && anzahl(tom, "tjarks_eid") === 0, `Tjark besiegt, sein Tod erledigt den Schritt (${s} Siege${weg ? `, ${weg}× war Tjark wieder fort und wurde neu angesprochen` : ""})`);
     if (z) { z.ws.close(); await schlaf(2500); } }

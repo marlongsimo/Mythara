@@ -1,0 +1,19 @@
+{
+  "koerper_textur": true,
+  "stil": "gemalt",
+  "zeichenfolge": true,
+  "stuecke_behalten": true,
+  "luecken_schliessen": true,
+  "hinweis": "gegner.moorleiche – Moorleiche (Rabenmoor u. a., #193): der Alte Bauer (npc.alter_bauer v001) als Ertrunkener aus dem Moor, mit fabrik/stein.py schlammbraun und moosig umgefärbt, fahl glimmende Augen; schlurft halb so schnell, schlägt mit der Klaue (faustschlag). Ersetzt das flache Bild img/echtzeit/moorleiche.webp.",
+  "haltung": "zivil",
+  "bewegungen": ["ruhe", "gehen", "faustschlag", "treffer", "tod"],
+  "starr": [],
+  "huelle": [],
+  "teilnetze": [
+    {"id": "kopf.haar.scheitel", "platz": "haar", "glb": "npc.alter_bauer/v001/quelle/teile/kopf.haar.scheitel.glb"},
+    {"id": "kopf.bart.wikinger", "platz": "bart", "glb": "npc.alter_bauer/v001/quelle/teile/kopf.bart.wikinger.glb"}
+  ],
+  "arme_eng": 6,
+  "gangtempo": 0.5,
+  "kampftempo": 0.7
+}

@@ -32,7 +32,7 @@ export function starkerHeld({ berufe = {}, fertig = [], rucksack = [], staende =
   return { ...roh(), quests: Q, skill_geschick: STARK, skill_staerke: STARK, skill_lp: STARK, skill_defense: STARK, skill_fernkampf: STARK, skill_magie: STARK,
     inventar: { angelegt: { ...angelegt }, rucksack: [{ g: "splitter", n: 5000 }, ...rucksack], v: 2, berufe: B } }; }
 
-export async function starte({ sb: SB, srv: SRV, helden, env = {} }) {
+export async function starte({ sb: SB, srv: SRV, helden, env = {}, datei = "server/dist/server.js" /* eigener Server-Bau (tod-welt: Testdaten für Boss und Instanz) */ }) {
   let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; return ok; };
   const namen = Object.keys(helden), ID = {}, TOKEN = {}, NUTZER = {}, NAME = {}, HELD = {};
   namen.forEach((n, i) => { const id = `00000000-0000-0000-0000-${String(SRV).padStart(6, "0")}${String(i + 1).padStart(6, "0")}`, t = `tok_${n.slice(0, 4).padEnd(4, "x")}_` + "x".repeat(30);
@@ -51,7 +51,7 @@ export async function starte({ sb: SB, srv: SRV, helden, env = {} }) {
     if (req.url === "/rest/v1/rpc/rpg_held_quest_abschluss_v2") { const a = JSON.parse(b); const H = HELD[a.p_user]; if ((H.quests[a.p_quest] || {}).s === "fertig") return send(200, false); H.quests[a.p_quest] = { s: "fertig" }; H.questpunkte = (H.questpunkte || 0) + (a.p_punkte || 0); ABSCHLUSS.push(a); return send(200, true); }
     if (req.url.startsWith("/rest/v1/rpc/")) return send(200, true);
     send(404, {}); }); }).listen(SB);
-  const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: String(SRV), SUPABASE_URL: `http://localhost:${SB}`, SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765",
+  const srv = spawn(process.execPath, [datei], { env: { ...process.env, PORT: String(SRV), SUPABASE_URL: `http://localhost:${SB}`, SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765",
     BUCHUNG_RUHE_MS: "500", HAENGEN_MS: "2000", KAMPF_RUHE_MS: "2000", FISCH_KERN: "0", FISCH_FALL: "0", FISCH_WANDER_MS: "0", HANDWERK_GLUT: "0",
     KRAUT_KERN: "0", KRAUT_FALL: "0", KRAUT_TAKT_MS: "200", HOLZ_KERN: "0", HOLZ_FALL: "0", BERG_KERN: "0", BERG_FALL: "0", LICHT_KERN: "0", LICHT_FALL: "0", ...env }, stdio: ["ignore", "pipe", "pipe"] });
   let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
@@ -99,18 +99,30 @@ export async function starte({ sb: SB, srv: SRV, helden, env = {} }) {
         if (neu.some((e) => e.a === "text" && e.id === ziel[0] && /Kämpft schon/.test(e.t || ""))) { gebunden = true; break; }
         const jetztW = z.w.find((w) => w[0] === ziel[0]); if (jetztW && jetztW[7] < lpZuletzt) { lpZuletzt = jetztW[7]; getroffen = Date.now(); }
         if (z.ev.slice(gesehen).some((e) => e.id === ziel[0] && (e.a === "schaden" || e.a === "block" || e.a === "hieb"))) getroffen = Date.now(); gesehen = z.ev.length;
+        /* unter Last ging „ziel“ manchmal verloren (kein Hieb, kein Schaden, volles Leben – der Held stand daneben, 35 s lang): nach 4 s ohne Kampf am Ziel neu setzen */
+        if (i % 40 === 39 && Date.now() - getroffen > 4000 && !z.ev.slice(ab).some((e) => e.id === ziel[0] && (e.a === "hieb" || e.a === "schaden" || e.a === "block"))) z.ws.send(JSON.stringify({ t: "ziel", id: ziel[0] }));
         if (i >= 250 && Date.now() - getroffen > 10000) break; }
+      if (process.env.KDIAG) { const neu = z.ev.slice(ab); const zahl = {}; for (const e of neu) if (e.id === ziel[0]) zahl[e.a] = (zahl[e.a] || 0) + 1; const ich2 = z.w.find((w) => w[1] === 1), zw = z.w.find((w) => w[0] === ziel[0]);
+        console.log(`  KDIAG ${ziel[2]}#${ziel[0]} ${((Date.now() - t0) / 1000).toFixed(0)}s fiel=${fiel} gebunden=${gebunden} lp=${zw ? zw[7] + "/" + zw[8] : "weg"} abst=${zw && ich2 ? Math.hypot(zw[4] - ich2[4], zw[5] - ich2[5]).toFixed(1) : "?"} ev=${JSON.stringify(zahl)} texte=${JSON.stringify(neu.filter((e) => e.a === "text").map((e) => e.t).slice(-3))}`); }
       if (fiel) for (let i = 0; i < 50 && !bis(siege); i++) await schlaf(100); /* der Questschritt kommt über die Weltverbindung, unter Last etwas später als der Tod im Kampf */
       if (gebunden) { await binderBekaempfen(z, ziel[0], aus); continue; } /* #154: ein anderer Gegner (oft ein Fernkämpfer) bindet den Helden im Einzelkampf */
       if (!fiel) aus.set(ziel[0], Date.now() + 20000); }
     return siege; }
   /** Einzelkampf (#154): Wer gebunden ist, kann kein anderes Ziel nehmen („Kämpft schon mit jemand anderem“). Dann erst den nächsten anderen Gegner besiegen – wer bindet, steht nicht in den Daten. */
   async function binderBekaempfen(z, ohne, aus) { const ich = z.w.find((w) => w[1] === 1); if (!ich) return;
-    const andere = z.w.filter((w) => w[0] !== ohne && w[1] !== 1 && !w[10] && MONSTER[w[2]] && !((aus.get(w[0]) || 0) > Date.now())).sort((a, b) => Math.hypot(a[4] - ich[4], a[5] - ich[5]) - Math.hypot(b[4] - ich[4], b[5] - ich[5]));
-    for (const b of andere.slice(0, 3)) { const ab = z.ev.length; z.ws.send(JSON.stringify({ t: "ziel", id: b[0] }));
+    /* wer bindet, schlägt zu: zuerst die Gegner mit „hieb“ in den letzten Ereignissen (ohne Auslassliste, ohne Frist bis zum ersten Treffer – sie stehen nah),
+       danach die nächsten anderen (4 s ohne Kampf: nicht der Bindende). Früher fand sich unter Last oft niemand (alle ausgelassen), und kaempfen drehte sich 10× je Sekunde im Kreis (pechtann-welt) */
+    const nah = (a, b) => Math.hypot(a[4] - ich[4], a[5] - ich[5]) - Math.hypot(b[4] - ich[4], b[5] - ich[5]);
+    const schlaeger = new Map(); for (const e of z.ev.slice(-400)) if (e.a === "hieb" && e.id !== ich[0]) schlaeger.set(e.id, (schlaeger.get(e.id) || 0) + 1);
+    const feinde = z.w.filter((w) => w[0] !== ohne && w[1] !== 1 && !w[10] && MONSTER[w[2]]);
+    const zuerst = feinde.filter((w) => schlaeger.has(w[0])).sort((a, b) => schlaeger.get(b[0]) - schlaeger.get(a[0]) || nah(a, b));
+    const dann = feinde.filter((w) => !schlaeger.has(w[0]) && !((aus.get(w[0]) || 0) > Date.now())).sort(nah);
+    for (const [b, sicher] of [...zuerst.slice(0, 3).map((b) => [b, true]), ...dann.slice(0, 3).map((b) => [b, false])]) { const ab = z.ev.length; z.ws.send(JSON.stringify({ t: "ziel", id: b[0] }));
       for (let i = 0; i < 250; i++) { await schlaf(100); const neu = z.ev.slice(ab); if (neu.some((e) => e.a === "tot" && e.id === b[0])) return;
-        if (neu.some((e) => e.a === "text" && e.id === b[0] && /Kämpft schon/.test(e.t || ""))) break; } /* auch dieser bindet nicht: der nächste */
-      aus.set(b[0], Date.now() + 20000); } }
+        if (neu.some((e) => e.a === "text" && e.id === b[0] && /Kämpft schon/.test(e.t || ""))) break; /* auch dieser bindet nicht: der nächste */
+        if (!sicher && i === 40 && !neu.some((e) => e.id === b[0] && (e.a === "hieb" || e.a === "schaden" || e.a === "block"))) break; }
+      aus.set(b[0], Date.now() + 20000); }
+    await schlaf(1000); } /* niemand zu finden: kurz warten statt im Kreis zu drehen – die Bindung endet 6 s nach dem letzten Treffer (Sim.EINZEL_BINDUNG) */
   /** Gegner an dieser Stelle bekämpfen, bis die Bedingung stimmt; schließt die Verbindung danach */
   async function kampfBis(s, wx, wy, arten, bis, ms = 240000) { await stelle(s, wx, wy); const z = await kampf(s.name, wx, wy); if (!z) return { z: null, siege: 0 };
     const siege = await kaempfen(z, arten, bis, ms); await schlaf(800);

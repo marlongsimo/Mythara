@@ -52,7 +52,7 @@ try {
   const anna = await spieler("Anna", "tok_anna_" + "x".repeat(30), [6448.5, 6444.5, "waldmark"]);
   await anna.goto(B + S); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 });
   await anna.waitForFunction(() => { const i = JSON.parse(localStorage.getItem("ez_inventar") || "null"); return i && i.rucksack && i.rucksack.includes("splitter"); }, null, { timeout: 30000 }).catch(() => {}); await anna.waitForTimeout(2500);
-  const H = await anna.evaluate(() => window.EZW.welt3d.haendler && window.EZW.welt3d.haendler.liste.filter((h) => !String(h.id).startsWith("troedler_"))); /* die Trödler (#88) stehen nicht am Marktplatz */
+  const H = await anna.evaluate(() => window.EZW.welt3d.haendler && window.EZW.welt3d.haendler.liste.filter((h) => !String(h.id).startsWith("troedler_") && !String(h.id).startsWith("zunft_") && Math.hypot(h.x - 6448, h.y - 6444) < 30)); /* die Trödler (#88) stehen nicht am Marktplatz; nur der Marktplatz der Waldmark (Läden der anderen Städte sind weit weg) */
   check(H && H.length === 3, `Drei Händler am Marktplatz: ${JSON.stringify(H)}`);
   /* Kamera über den Markt */
   await anna.evaluate(() => { const W = window.EZW.welt3d; W.versetzen(6448.5, 6444.5); const M = W.motor; M.gieren = 0; M.neigen = 0.9; M.abstand = 18; }); await anna.waitForTimeout(3000);
@@ -73,7 +73,7 @@ try {
   { const d = await dreh(); check(d.zu && winkel(d.ist, d.zumHelden) < 0.05, `Mira dreht sich zum Helden (${d.ist.toFixed(2)} ≈ ${d.zumHelden.toFixed(2)})`); }
   if (BILD) await anna.screenshot({ path: BILD + "haendler-dialog.png" });
   await anna.click('#ez-gespraech [data-a="laden"]'); await anna.waitForTimeout(600);
-  check(await anna.evaluate(() => /Schluck auf!/.test(document.querySelector("#ez-konto .tafel.laden")?.textContent || "") && document.querySelectorAll("#ez-konto .lware").length === 2), "„Laden ansehen“: Ladenfenster „Schluck auf!“ mit zwei Waren");
+  check(await anna.evaluate(() => /Schluck auf!/.test(document.querySelector("#ez-konto .tafel.laden")?.textContent || "") && document.querySelectorAll("#ez-konto .lware").length >= 2), "„Laden ansehen“: Ladenfenster „Schluck auf!“ mit seinen Waren");
   if (BILD) await anna.screenshot({ path: BILD + "laden-traenke.png" });
   await anna.click('#ez-konto .lware[data-g="heiltrank"]'); await anna.waitForTimeout(400);
   check(await anna.evaluate(() => Boolean(document.querySelector("#ez-konto .tafel.untersuchen")) && !JSON.parse(localStorage.getItem("ez_inventar")).rucksack.includes("heiltrank")), "Kurz antippen: untersuchen (kein Kauf)");

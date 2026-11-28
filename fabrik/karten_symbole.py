@@ -86,6 +86,22 @@ def faehre(d):                                                                  
     for y in (370, 410):
         pts = [(x, y + 14 * math.sin((x - 130) / 40)) for x in range(130, 386, 4)]; d.line(pts, fill=255, width=18, joint="curve")
 neu("taverne", taverne); neu_dick("faehre", faehre, 5); neu("fanggrund", fanggrund); neu_dick("bindestein", bindestein, DICKER["bindestein"])
+def todesstelle_schaedel(d):                                                                        # A3 Tod: Schädel (Stirn mit Aussparung für den Splitter), Kiefer, Zähne
+    d.ellipse((150, 120, 362, 330), fill=255); d.rounded_rectangle((192, 280, 320, 392), 30, fill=255)
+    d.ellipse((184, 228, 244, 290), fill=0); d.ellipse((268, 228, 328, 290), fill=0)               # Augenhöhlen
+    d.polygon([(256, 296), (240, 330), (272, 330)], fill=0)                                           # Nase
+    for x in (220, 244, 268, 292): d.rectangle((x - 5, 352, x + 5, 392), fill=0)                     # Zahnlücken
+    d.polygon([(256, 128), (284, 176), (256, 222), (228, 176)], fill=0)                               # Platz für den Splitter
+def todesstelle():
+    """Todesstelle (doku/konzepte/tod.md): Goldschädel mit einem türkis leuchtenden Splitter auf der Stirn – Riftmere statt Grabstein"""
+    m = Image.new("L", (N, N), 0); todesstelle_schaedel(ImageDraw.Draw(m)); b = kraeftiger(gold(m), 5)
+    sp = Image.new("L", (N, N), 0); ds = ImageDraw.Draw(sp); ds.polygon([(256, 118), (290, 176), (256, 232), (222, 176)], fill=255)
+    schein = sp.filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.GaussianBlur(10))
+    A = np.array(b, np.float32); g_ = np.array(schein, np.float32)[..., None] / 255 * 0.65; A[..., :3] = A[..., :3] * (1 - g_) + np.array([60, 220, 230]) * g_
+    k = np.array(sp.filter(ImageFilter.GaussianBlur(1.0)), np.float32)[..., None] / 255
+    yy = np.arange(N)[:, None, None]; farbe = np.where(yy < 176, np.array([190, 255, 250]), np.array([70, 205, 220]))   # oben hell, unten tiefer
+    A[..., :3] = A[..., :3] * (1 - k) + farbe * k; fertig["todesstelle"] = speichern(Image.fromarray(A.clip(0, 255).astype(np.uint8), "RGBA"), "todesstelle"); print("Kartensymbol (neu): todesstelle")
+todesstelle()
 # ---- Übersicht: 143 px und 30 px
 alle = list(fertig); U = Image.new("RGBA", (len(alle) * 150, 210), (52, 70, 52, 255))
 for j, n in enumerate(alle): U.alpha_composite(fertig[n], (j * 150 + 3, 2)); U.alpha_composite(fertig[n].resize((27, 30), Image.LANCZOS), (j * 150 + 60, 172))

@@ -28,6 +28,9 @@ for n in sorted(os.listdir(os.path.join(W, 'regionen'))):
     sp = json.load(open(os.path.join(W, 'regionen', n, 'spiel.json'), encoding='utf8'))
     for i in sp.get('interaktionen', []): IA.append((x0 + X0 + i['x'], y0 + Y0 + i['y'], 8, f"Questort/Lesestelle {i['id']}"))
 geh = np.vectorize(lambda c: bool(arten.get(c, False)))(G)
+# KANON „Wege sind sicher“ (Nutzer 28.11.): Streifgebiete samt Aggro (bis 7) + Reserve (2) erreichen keinen Weg; dafür werden sie notfalls kleiner (SEITEN)
+WEGNAH = ndimage.distance_transform_edt(~np.isin(G, list('ekp'))) <= 9
+SEITEN = (120, 100, 84, 70, 56)
 lies = lambda f: json.load(open(os.path.join(W, f), encoding='utf8')) if os.path.exists(os.path.join(W, f)) else {}
 
 # ───── zu meidende Kreise: Orte (wie gegnerplaetze.py), Questorte, Sammelstellen, Bedienstellen ─────
@@ -73,6 +76,7 @@ def bewerte(cx, cy, art, plaetze):
     if len({REG[y0, x0], REG[y0, x0 + SEITE - 1], REG[y0 + SEITE - 1, x0], REG[y0 + SEITE - 1, x0 + SEITE - 1], REG[y0 + SEITE // 2, x0 + SEITE // 2]}) != 1: return None   # ganz in einem Gebiet (Systeme schneidet sonst ab)
     g = geh[y0:y0 + SEITE, x0:x0 + SEITE]
     if not g[SEITE // 2, SEITE // 2]: return None
+    if WEGNAH[y0:y0 + SEITE, x0:x0 + SEITE].any(): return None   # Wege sind sicher
     lab, _ = ndimage.label(g); k = lab[SEITE // 2, SEITE // 2]; zus = lab == k
     if zus.mean() < 0.6: return None
     mz = [m for m in meiden if abs(m[0] - cx) < SEITE / 2 + m[2] and abs(m[1] - cy) < SEITE / 2 + m[2]]
@@ -94,11 +98,13 @@ for art, land, name, anzahl in WUNSCH:
     if land == 'Süden': plaetze = [dict(p, x=x, y=y) for p in GP if (art in p['gegner'] or 'graupelz' in p['gegner']) and p['x'] < 6500 and p['y'] > 6800 for x, y in SUEDEN_MITTEN][:len(SUEDEN_MITTEN)]   # die Wölfe des Graupelz (Lager in der Waldsenke)
     if not plaetze: print(f'{name}: keine Plätze'); continue
     best = None
-    for p in plaetze:
-        for dx in (-20, 0, 20):
-            for dy in (-20, 0, 20):
-                b = bewerte(p['x'] + dx, p['y'] + dy, art, plaetze)
-                if b and (best is None or b[0] > best[0][0]): best = (b, p['x'] + dx, p['y'] + dy)
+    for SEITE in SEITEN:   # so groß wie möglich, ohne Weg
+        for p in plaetze:
+            for dx in (-20, 0, 20):
+                for dy in (-20, 0, 20):
+                    b = bewerte(p['x'] + dx, p['y'] + dy, art, plaetze)
+                    if b and (best is None or b[0] > best[0][0]): best = (b, p['x'] + dx, p['y'] + dy)
+        if best: break
     if not best: print(f'{name}: kein Gebiet'); continue
     (wert, haupt, mz, (x0, y0)), cx, cy = best
     # (Ziele wählt Systeme selbst; hier nur zur Prüfung, dass die Fläche zusammenhängt)
@@ -115,6 +121,21 @@ for art, land, name, anzahl in WUNSCH:
                     'rechteck': [int(x0 + X0), int(y0 + Y0), int(x0 + X0 + SEITE - 1), int(y0 + Y0 + SEITE - 1)], 'meiden': [{'x': round(m[0], 1), 'y': round(m[1], 1), 'r': m[2], 'grund': m[3]} for m in mz],
                     'modell': 'vorhanden' if art in MONSTER else 'fehlt'})
     print(f"{name}: Mitte {cx:.0f}|{cy:.0f}, Stufe {stufe}, {len(mz)} Meidekreise, Platzdichte {wert:.1f}")
+# feste Gebiete ohne vorhandene Gegnerplätze (Leitstelle 28.11.: Wildschweine im Westwald bei Pechtann, Stufe 18)
+FEST = [('wildschwein', 'Die Fahlen Weiten', 'Wildschweine im Westwald', 7, (6280, 6165), 18)]
+for art, land, name, anzahl, (fx, fy), stufe in FEST:
+    best = None
+    for SEITE in SEITEN:
+        for dx in (0, -10, 10, -20, 20):
+            for dy in (0, -10, 10):
+                b = bewerte(fx + dx, fy + dy, art, [{'x': fx, 'y': fy, 'land': land}])
+                if b and (best is None or b[0] > best[0][0]): best = (b, fx + dx, fy + dy)
+        if best: break
+    if not best: print(f'{name}: kein Gebiet'); continue
+    (wert, haupt, mz, (x0, y0)), cx, cy = best
+    gebiete.append({'id': 'streifgebiet_' + art + '_westwald', 'name': name, 'gegner': art, 'anzahl': anzahl, 'stufe': stufe, 'land': land, 'region': REG[int(cy) - Y0, int(cx) - X0], 'mitte': [round(cx, 1), round(cy, 1)],
+                    'rechteck': [int(x0 + X0), int(y0 + Y0), int(x0 + X0 + SEITE - 1), int(y0 + Y0 + SEITE - 1)], 'meiden': [{'x': round(m[0], 1), 'y': round(m[1], 1), 'r': m[2], 'grund': m[3]} for m in mz], 'modell': 'vorhanden' if art in MONSTER else 'fehlt'})
+    print(f"{name}: Mitte {cx:.0f}|{cy:.0f}, Stufe {stufe}, {len(mz)} Meidekreise")
 json.dump({'hinweis': 'Streifgebiete (#143), erzeugt von werkzeug/welt/streifgebiete.py, gelesen von werkzeug/weltzonen.py (Systeme, 25ac9794). KEIN Rudel: jedes Tier streift einzeln. '
            'Je Gebiet: id, gegner (Name aus config.ts), anzahl (Tiere), rechteck [x0, y0, x1, y1] in Weltfeldern einschließlich, ganz in region; '
            'zur Auskunft: name, stufe, land, mitte, modell, meiden (Orte/Questorte/Sammelstellen in der Fläche, Kreise).', 'gebiete': gebiete}, open(os.path.join(W, 'streifgebiete.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)

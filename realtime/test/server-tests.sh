@@ -41,6 +41,7 @@ TESTS=(
   sueden-welt
   welt-federmutter
   welt-gegnerdichte
+  welt-wegsicher
   welt-troedler
   welt-beleben
   welt-sammelstellen
@@ -49,11 +50,14 @@ TESTS=(
   welt-zunft
   welt-fahleweiten
   welt-kielmund
+  welt-kleinorte
+  welt-bruecken
   steinhag-welt
   kielmund-welt
   ockerlande-welt
   drops-selten
   waffen-welt
+  pechtann-welt
   phase5
   phase8-10
   abholen
@@ -92,6 +96,14 @@ TESTS=(
   gegner-stufe
   gefahr
   sperren
+  kennungen
+  schiffe
+  schiffe-welt
+  ankerholm
+  ankerholm-welt
+  tod
+  tod-welt
+  midgame-bosse
   zunft-rohstoffe
   zunft
   bank-orte
