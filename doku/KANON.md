@@ -204,5 +204,7 @@ Zuletzt aktualisiert: 26.11.2026.
 - **Angeln gegen Bots** (28.11., A5): Vorerst nur ein **unregelmäßiger Wechsel**. Die Weiterzieh-Chance streut je Stelle, und gelegentlich wechselt eine Stelle mitten im Wurf. Mehr Abstand zwischen den Stellen und ein Protokoll auffälliger Konten sind zurückgestellt.
 - **Schmieden ab Stufe 1** (28.11., kommt schon mit **Ausgabe 3**, passend zu Ankerholm): **Trainingsschwert** und **Trainingsschild** sind am Amboss ab Schmieden 1 schmiedbar, je aus **1 Kupferbarren**. So gibt es auf Stufe 1 etwas zum Leveln.
 
+- **Kräuter mit der Hand** (28.11., A5): Kräuter werden **ohne Werkzeug** gepflückt. Die **Sichel fällt ganz weg**: kein Rezept mehr an der Werkbank, nicht mehr im Laden. Vorhandene Sicheln bleiben im Inventar und lassen sich verkaufen. Texte wie „Ohne sie reißt man die Pflanzen nur aus“ werden angepasst, ebenso die Beschreibung in berufe.ts.
+
 ## Offen (Fragen an den Nutzer)
 
