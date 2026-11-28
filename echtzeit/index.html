@@ -7,7 +7,7 @@
   if (/RiftmereApp/.test(navigator.userAgent)) { document.documentElement.classList.add("app"); document.querySelector('meta[name="viewport"]').content += ", viewport-fit=cover"; }</script>
   <meta name="robots" content="noindex">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="manifest" href="mythara.webmanifest?v=mx0vza2b">
+  <link rel="manifest" href="mythara.webmanifest?v=mx10j4w1">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Riftmere">
@@ -963,6 +963,8 @@
     .wertefenster dl { margin: 0; display: grid; grid-template-columns: auto auto; gap: 1px 12px; align-content: center; }
     .wertefenster dt { grid-column: 1 / -1; font: 600 11.5px Cinzel, Georgia, serif; color: #e9cf8e; margin-top: 7px; } .wertefenster dt:first-child { margin-top: 0; }
     .wertefenster dd { display: contents; } .wertefenster dd span { color: #cdb98a; white-space: nowrap; } .wertefenster dd b { font: 700 12.5px Inter, sans-serif; color: #fff3cf; text-align: right; white-space: nowrap; } .wertefenster dd b.minus { color: #e48a7a; } .wertefenster dd b.null { color: #8a7a5a; font-weight: 400; }
+    .wertefenster dl { max-height: 100%; overflow-y: auto; } .wertefenster dd span.wbes { grid-column: 1 / -1; white-space: normal; font-size: 11.5px; line-height: 1.35; color: #d8f0c8; } .wertefenster dd span.wbes i { font-style: normal; color: #e9cf8e; } /* #197 */
+    .tafel.untersuchen .iwerte .ibes { color: #c8f0b8; } /* #197: Besonderheiten */
     .wertefenster.eng { padding: 8px 9px; gap: 6px; font-size: 11.5px; } .wertefenster.eng dd b { font-size: 11.5px; } .wertefenster.eng .wrumpf { gap: 7px; } .wertefenster.eng dl { gap: 0 7px; } .wertefenster.eng dt { margin-top: 4px; }
     .seitentab .tleer { flex: 1; display: grid; place-content: center; justify-items: center; gap: 4px; text-align: center; color: #cdb98a; } .seitentab .tleer span svg { width: 38px; height: 38px; opacity: .5; } .seitentab .tleer p { margin: 0; font: 600 14px Cinzel, Georgia, serif; color: #ffe7b0; } .seitentab .tleer small { font-size: 12px; max-width: 260px; }
     .seitentab .tquest .kipp.verfolgen { margin-top: 8px; } .seitentab .tquest .kipp.verfolgen b::after { content: none; }
@@ -1163,6 +1165,6 @@
   <div id="ez-laden" class="vorhang" hidden><div class="mitte"><div class="lzeile"><span class="lsplitter" aria-hidden="true"></span><p class="zeit">Verbinde mit dem Spielserver …</p></div><div class="balken"><i></i></div><p class="tipp"></p></div></div>
   <script src="../vendor/supabase-js-2.45.4.js"></script>
   <script src="../verbindung.js"></script>
-  <script src="spiel.js?v=mx0vza2b"></script>
+  <script src="spiel.js?v=mx10j4w1"></script>
 </body>
 </html>
