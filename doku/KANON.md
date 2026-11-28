@@ -171,5 +171,8 @@ Zuletzt aktualisiert: 26.11.2026.
   - Technik läuft dauerhaft nebenher.
   - **Rhythmus:** Ausgaben gehen nur live, wenn der Nutzer es sagt. Ist eine Ausgabe fertig und geprüft, meldet die Leitstelle das, und Integration wartet auf sein „live“. Bugfixes gehen weiter sofort live.
 
+- **Wege sind sicher** (28.11.): Auf klaren Wegen (Straßen, Feldwege, Questwege) darf man **nicht von Gegnern angegriffen** werden. Gegnerplätze und Streifgebiete liegen so, dass weder ihre Laufwege (Streifen, Wandern, Leine) noch ihre Aggro-Reichweite einen Weg erreichen. Ausnahmen gibt es nur bewusst, z. B. Wegelagerer in einer Quest. Ein Test prüft die Regel für die ganze Welt.
+- **Alte Unke und Alwine** (28.11., vorgemerkt für Ausgabe 6 – Geschichte): Beide stammen aus den alten Kampagnen-Kampfkarten und kommen als Bosse in die offene Welt, etwa ins Rabenmoor. Ihre 3D-Modelle sind fertig.
+
 ## Offen (Fragen an den Nutzer)
 
