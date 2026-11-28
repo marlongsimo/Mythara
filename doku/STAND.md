@@ -77,7 +77,8 @@ Fahrplan: `doku/quests/5-fahrplan.pdf` · Weltkonzept: `doku/quests/6-weltkonzep
 | Ausgabe | Inhalt | Stand |
 |---|---|---|
 | **1 – App-Start** | Ockerlande, Kielmund-Quests, Gegnerstufe + Gefahrenfarbe, Pets als Gegenstände, Sperren + Schneesturm, Weltkarte mit Zoomstufen, Händler-Staffel, Legendär-/Mythisch-Drops, Quest-Waffen, Brücken, Kielmund-Mole, Grenzland-Verdichtung | ✅ **live** (28.11., main 9582f6a60) |
-| **1b** | volle Verdichtung aller Länder, Kleinorte Schritt 1 (167), Ockerton C, Pechtann + 2 Aufgaben | 🟡 Welt/Quests bauen, live direkt nach Fertigstellung |
-| **2** | 2–3 Midgame-Bosse (#178), Schiffslinien (Schiff + Kapitän fertig) | 🟡 vorbereitet |
+| Hotfixes 28.11. | Rucksack #188 (img-Fächer: e48078655; WebKit-Größe 188-3 folgt), Nachrichten geleert (d9f500370), Newsfeed Ausgabe 1 (8bb35c438) | 🟡 188-3 noch offen |
+| **1b** | volle Verdichtung aller Länder (Leistung feb2bce3), Kleinorte Schritt 1 (167), Ockerton C, Pechtann + 2 Aufgaben, Waffen-Quests + I3, Joris Ankunftsrede, Oberfläche (Ladebild, Bank #117, Pets, Grafik-Schalter, Boss-Eingang, neue Weltkarte), Kennungen, Modelle wieder komprimiert | 🟡 auf ausgabe/naechste, Testläufe; blockiert durch #192 (Brücken) |
+| **2** | 2–3 Midgame-Bosse (#178), Schiffslinien, Ockerlande Schritt 2 (5 Siedlungen + 124 Kleinorte, fertig), Einsteiger-Insel Ankerholm (#190, in Arbeit) | 🟡 vorbereitet – Zuschnitt der Phasen plant der Nutzer gerade neu (nach Bereichen) |
 | läuft | Leere Flächen füllen (KANON 28.11.): Dorf Pechtann im Westwald, danach die größten Flächen der Reihe nach; Dichte nach MMO-Vorbild | 🟡 Welt baut |
 | später | übrige Midgame-Bosse, Block I I3/I4 (Ockermutter), Gegnerbeute #180, weitere Verdichtung | ⏳ |
