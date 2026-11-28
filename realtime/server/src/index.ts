@@ -18,6 +18,8 @@ import { TICK, ZUSTAND_JE, PROTOKOLL, HELDEN, MONSTER, K, setzeStaerke, STAERKE,
 import { Sim, Eingabe } from "../../shared/sim";
 import { setzeKarte, karteNehmen, GRUNDKARTE } from "../../shared/karte";
 import { KARTEN, FEIN, darfKaempfen, ORTSTUFE, STRECKEN, WELTZONEN, WELTZONE, weltRegionBei } from "../../shared/karten";
+import { anNutzer } from "./welt";
+import { todAn, todArtBei, todBuchen, haufenVon, meldungMerken } from "./tod";
 import { weltVerbindung, wegsteinZielNehmen, stelleMerken , aussehenJe, imKampfPruefer, heilenMit, trankExtraMit, weltOnline, stufeSetzen, belegtAbweisen, systemAn, VOLLES_LEBEN } from "./welt";
 import * as Sitz from "./sitz";
 import { trankHeilungBei } from "../../shared/gegenstaende";
@@ -57,7 +59,7 @@ interface Kampf { karte: string; ort: string; team: string[]; nutzer: string; ep
 const neuerKampf = (karte: string, ort: string, team: string[]): Kampf => ({ karte, ort, team, nutzer: "", ep: 0, fertig: false, gesiegt: false, gebuchtEp: 0, gebuchtS: 0, bucht: false, nochmal: false, ende: false, seit: Date.now(), geaendert: 0, letzterEp: 0, letzterS: 0, stand: null, wartende: [] });
 /** Zwischenbuchung: so lange nach der letzten neuen Beute Ruhe, spätestens so lange nach der letzten Buchung (Millisekunden) */
 const BUCHUNG_RUHE = Number(process.env.BUCHUNG_RUHE_MS) || 5000, BUCHUNG_SPAETESTENS = Number(process.env.BUCHUNG_SPAETESTENS_MS) || 30000;
-interface Platz { /** Zielscheibe: letzter Hinweis */ zielHinweis?: number; ws: WebSocket; sim: Sim | null; zuletzt: number; /** absichtlich abgereist: tp = Teleport (neu in der Waldmark), tor = Tür/Untergrund (neu am Ziel) – der Held ist sofort weg */ abreise?: "tp" | "tor"; /** zuletzt an alle gemeldete Heldenstufe (Namensschild) */ lvGemeldet?: number; fenster: number; zahl: number; kampf?: Kampf;
+interface Platz { /** Zielscheibe: letzter Hinweis */ zielHinweis?: number; /** A3 Tod: für diesen Helden (heldId) schon gebucht */ todFuer?: number; ws: WebSocket; sim: Sim | null; zuletzt: number; /** absichtlich abgereist: tp = Teleport (neu in der Waldmark), tor = Tür/Untergrund (neu am Ziel) – der Held ist sofort weg */ abreise?: "tp" | "tor"; /** zuletzt an alle gemeldete Heldenstufe (Namensschild) */ lvGemeldet?: number; fenster: number; zahl: number; kampf?: Kampf;
   /* Koop: beim Anführer die Mitspieler, beim Mitspieler der Platz des Anführers und die Kennung seines Helden */ mit?: Set<Platz>; haupt?: Platz; heldId?: number; raum?: string;
   /* gemeinsamer Start: warten, bis die erwarteten Mitspieler da sind (höchstens bis „bis“), dann ab „los“ herunterzählen */ start?: { bis: number; erwartet: number; los: number; zuletzt: string };
   /* gemeinsame Kampfwelt (Strecken wie der Waldweg): die Zone, in der sein Held steht */ zone?: Zone; name?: string; zoneWeg?: boolean; /** Inventar-Hörer abmelden */ invAus?: () => void; /** vorverbunden, noch nicht im Gebiet */ vorbereitet?: { typ: string; ep: number; name: string };
@@ -403,6 +405,9 @@ setInterval(() => {
     for (const ev of z.ev) if (ev.a === "boss") for (const id of ev.ids) { const q = [...Z.spieler].find((o) => o.heldId === id), nutzer = q && q.kampf && q.kampf.nutzer; /* Bosszähler und Bestzeit je Konto (Migration 050) */
       if (nutzer) void bossSieg(sb, nutzer, ev.typ, ev.sek).then((t) => systemAn(nutzer, t)).catch((e) => console.error("Bosszähler:", (e as Error).message)); }
     for (const q of [...Z.spieler]) { if (q.heldId && Z.sim.imKampf(q.heldId)) q.kampfZ = jetzt;
+      if (q.heldId && q.todFuer !== q.heldId && q.kampf && q.kampf.nutzer && todAn()) { const h = Z.sim.nach(q.heldId), K0 = KARTEN[Z.karte], nu = q.kampf.nutzer; /* A3 Tod: einmal je gefallenem Helden */
+        if (h && h.tot && K0 && K0.ursprung && inventarVon(nu)) { q.todFuer = q.heldId; const r = todArtBei(h, Z.sim.wesen, [K0.ursprung[0], K0.ursprung[1]]), b = todBuchen(sb, nu, r.art, r.x, r.y);
+          if (!systemAn(nu, b.text)) meldungMerken(nu, b.text); anNutzer(nu, { t: "todeshaufen", liste: haufenVon(nu), ...(b.haufen ? { neu: b.haufen.id } : {}) }); } }
       if (n % 10 === 0 && q.heldId && q.kampf) { const h = Z.sim.nach(q.heldId); if (h) { h.zielscheibeFrei = zielscheibeFrei(q.kampf.nutzer); { const nu = q.kampf.nutzer, gl = glockeLaeutet(Date.now()) && schalter(nu, GLOCKE.schalter); if (SCHALTER_GEGNER.length || gl || h.schalterAn) h.schalterAn = [...SCHALTER_GEGNER.filter((s) => schalter(nu, s)), ...(gl ? [GLOCKE.friedlich] : [])]; /* Glocke (#102): eine Minute friedlich */
           if (gl && glockeGehoert.get(nu) !== glockeStunde(Date.now())) { glockeGehoert.set(nu, glockeStunde(Date.now())); const K1 = KARTEN[Z.karte], wr = K1 && K1.ursprung ? weltRegionBei(K1.ursprung[0] + h.x, K1.ursprung[1] + h.y) : ""; if (GLOCKE.regionen.includes(wr)) systemAn(nu, GLOCKE.text); } }
         if (VERKLEIDUNG.size) { const I = inventarVon(q.kampf.nutzer); h.angelegt = I ? Object.values(I.angelegt).filter((g): g is string => Boolean(g) && VERKLEIDUNG.has(g!)) : []; } } } /* Verkleidung (#49): was der Held angelegt hat (nur, was Gegner kennen) */ /* Zielscheibe und Gegner-Schalter (#81): alle 1 s nach dem Queststand */

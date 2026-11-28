@@ -11,5 +11,6 @@
  {"id":"splitter_obelisk_10","objekt":"wz_splitter_obelisk","x":37.5,"y":9.5},
  {"id":"grabstein_kreuz_11","objekt":"k_grabstein_kreuz","x":22.5,"y":43.5},
  {"id":"grabstein_breit_12","objekt":"k_grabstein_breit","x":42.5,"y":43.5},
- {"id":"truemmer_13","objekt":"k_truemmer","x":31.5,"y":44.5,"spiegeln":true}
+ {"id":"truemmer_13","objekt":"k_truemmer","x":31.5,"y":44.5,"spiegeln":true},
+ {"id":"warn_hauptmann_gruft_tor_stein","objekt":"moor_menhir_01","x":33.5,"y":4.5,"s":0.6}
 ]

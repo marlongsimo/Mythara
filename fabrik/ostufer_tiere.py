@@ -1,6 +1,6 @@
 """Mythara Fabrik – Gegner des Ostufers aus einfachen Formen (wenige Flächen), mit Skelett und Bewegungen (wie fabrik/rabe.py).
 
-  <blender-python> fabrik/ostufer_tiere.py -- <art> <ziel.blend>      art: krebs | reiher | gruenlicht | wolf | rudelfuehrer | fuchs | graupelz | wildschwein | feldhase | schaf | ziege | murmeltier | bienen
+  <blender-python> fabrik/ostufer_tiere.py -- <art> <ziel.blend>      art: krebs | reiher | gruenlicht | wolf | rudelfuehrer | fuchs | graupelz | wildschwein | feldhase | schaf | ziege | murmeltier | bienen | irrlicht
 Danach: fabrik/export3d.py <ziel.blend> <spiel.glb> echtzeit=1
 
 krebs      – Schlickkrebs (St. 45): flacher schlammbrauner Panzer (≈ 0,9 m breit), zwei große Scheren, acht Beine, Stielaugen.
@@ -9,6 +9,8 @@ reiher     – Splitterreiher (St. 50): grauer Stelzvogel (≈ 1,5 m), blaue Spl
              ruhe · gehen (staksen) · angriff (Splitter-Stoß: Hals zurück, nach vorn stoßen, Schnabel öffnet – Geschoss ab Bild 6) · treffer · tod
 gruenlicht – Grünlicht (St. 60): Irrlicht, leuchtender grüner Kern mit Flammenzungen und kreisenden Funken, schwebt (1,2 m).
              ruhe (schweben, flackern) · angriff (zusammenziehen, aufblähen – Treffer Bild 5) · heilen (ausdehnen, Funken weit) · treffer · tod (verlöscht)
+irrlicht   – Irrlicht (Rabenmoor, Westmark, Aschenwerth): Gerüst und Bewegungen des Grünlichts, aber blassblau-weiß, mit dunklem Gesicht
+             (Augen, offener Mund) und einem gewundenen Schweif nach unten (ohne heilen). Ersetzt das flache Bild img/echtzeit/irrlicht.webp.
 wolf       – Heidewolf (Fahle Weiten): graubraun · ruhe, gehen, laufen, angriff (Sprungbiss, Treffer Bild 6), treffer, tod
 rudelfuehrer – Rudelführer: ×1,22, dunkler, Nackenmähne, gelb glimmende Augen · dazu heulen (ruft das Rudel)
 Süden (#121), aus der Wolfsform abgeleitet (gleiche Knochen und Bewegungen wie der Wolf):
@@ -179,11 +181,23 @@ elif ART == "bienen":                                                           
     for k in range(9): a = k / 9 * 2 * math.pi; biene((0.36 * math.cos(a), 0.36 * math.sin(a), Z + 0.06 * math.sin(3 * a)), "funken")
     knochen("wurzel", (0, 0, 0), (0, 0, 0.1)); knochen("kern", (0, 0, Z - 0.15), (0, 0, Z + 0.15), "wurzel"); knochen("flamme", (0, 0, Z + 0.05), (0, 0, Z + 0.4), "kern"); knochen("funken", (0, 0, Z), (0, 0, Z + 0.2), "kern")
 else:
-    KE = mat("kern", (230, 255, 200), 0.2, 0, 4.0); FL = mat("flamme", (90, 255, 140), 0.3, 0, 2.6); FU = mat("funke", (170, 255, 190), 0.3, 0, 3.0)
+    if ART == "irrlicht": KE = mat("kern", (225, 240, 255), 0.2, 0, 1.6); FL = mat("flamme", (140, 190, 240), 0.3, 0, 0.9); FU = mat("funke", (200, 230, 255), 0.3, 0, 3.0)
+    else: KE = mat("kern", (230, 255, 200), 0.2, 0, 4.0); FL = mat("flamme", (90, 255, 140), 0.3, 0, 2.6); FU = mat("funke", (170, 255, 190), 0.3, 0, 3.0)
     Z = 1.2
-    kugel((0, 0, Z), (0.1, 0.1, 0.11), KE, "kern", 12, 7); kugel((0, 0, Z - 0.02), (0.16, 0.16, 0.13), FL, "kern", 10, 6)
-    kristall((0, 0, Z + 0.3), 0.07, 0.6, FL, "flamme")
-    for k in range(7):
+    if ART == "irrlicht":                                                                         # Gesicht (dunkle Höhlen, blau glimmende Augen) und Schleier nach unten
+        GE = mat("gesicht", (20, 30, 60), 0.5); AU = mat("auge", (120, 220, 255), 0.2, 0, 6.0)
+        for sx in (-1, 1): kugel((sx * 0.07, -0.168, Z + 0.035), (0.04, 0.025, 0.034), GE, "kern", 10, 6); kugel((sx * 0.07, -0.188, Z + 0.035), (0.017, 0.01, 0.015), AU, "kern", 8, 5)
+        kugel((0, -0.17, Z - 0.065), (0.04, 0.025, 0.055), GE, "kern", 10, 6)
+        p = (0, 0.03, Z - 0.1); r = 0.16                                                         # ein gewundener Schweif nach unten, immer dünner
+        for j in range(12):
+            q = (0.07 * math.sin(j * 0.55), 0.03 + 0.012 * j * j / 2, Z - 0.1 - 0.075 * (j + 1)); rohr(p, q, r, FL, "flamme", r * 0.84, 12); p = q; r *= 0.84
+    if ART == "irrlicht":                                                                         # großer runder Geisterkopf, drei kleine Flämmchen
+        kugel((0, 0, Z), (0.13, 0.13, 0.14), KE, "kern", 16, 10); kugel((0, 0.01, Z - 0.01), (0.19, 0.18, 0.19), FL, "kern", 16, 10)
+        for k, x in enumerate((-0.07, 0.0, 0.07)): rohr((x, 0.02, Z + 0.12), (x * 1.6, 0.05, Z + 0.3 - 0.06 * abs(k - 1)), 0.045, FL, "flamme", 0.0, 8)
+    else:
+        kugel((0, 0, Z), (0.1, 0.1, 0.11), KE, "kern", 12, 7); kugel((0, 0, Z - 0.02), (0.16, 0.16, 0.13), FL, "kern", 10, 6)
+        kristall((0, 0, Z + 0.3), 0.07, 0.6, FL, "flamme")
+    for k in range(7 if ART != "irrlicht" else 0):
         a = k / 7 * 2 * math.pi; kristall((0.08 * math.cos(a), 0.08 * math.sin(a), Z + 0.2), 0.075, 0.48 - 0.08 * (k % 3), FL, "flamme", (0.3 * math.sin(a), -0.3 * math.cos(a), 0))
     for k in range(6):
         a = k / 6 * 2 * math.pi; kugel((0.32 * math.cos(a), 0.32 * math.sin(a), Z + 0.05 * math.sin(3 * a)), (0.025, 0.025, 0.025), FU, "funken", 6, 4)
@@ -285,7 +299,7 @@ else:
     def treffer(t): w = math.sin(math.pi * t); gross("kern", 1 - 0.25 * w); flackern(t, 1 - 0.5 * w); ort((0, 0.12 * w, 0))
     def tod(t): f = glatt(min(1.0, t / 0.8)); gross("kern", max(0.01, 1 - f)); gross("flamme", max(0.01, 1 - f * 1.2)); gross("funken", 1 + 1.5 * f); ort((0, 0, -0.9 * f))
     BW = {"ruhe": (ruhe, 16, 10, True, {}), "angriff": (angriff, 10, 12, False, {"treffer": 5}), "heilen": (heilen, 14, 10, False, {}), "treffer": (treffer, 6, 14, False, {}), "tod": (tod, 12, 10, False, {"halten": 11})}
-    if ART == "bienen": del BW["heilen"]
+    if ART in ("bienen", "irrlicht"): del BW["heilen"]
 arm.animation_data_create()
 for name, (fn, n, rate, schleife, mehr) in BW.items():
     a = bpy.data.actions.new(name); a.use_fake_user = True; arm.animation_data.action = a; k = n + 1 if schleife else n

@@ -23,8 +23,9 @@ for (const n of readdirSync(join(WELT, "regionen"))) { const rp = join(WELT, "re
   for (const o of [...ko, ...ia]) ids.set(o.id, (ids.get(o.id) || 0) + 1);
   for (const i of ia) lesen.set(i.id, { x: i.x + ux, y: i.y + uy, text: i.daten?.text || "" }); }
 
-const fehlt = geplant.filter((q) => !K.orte.some((o) => o.name === q.name)).map((q) => `${q.name} (${q.x}|${q.y})`);
-check(!fehlt.length, "jeder geplante Ort ist gebaut", fehlt);
+const aus = new Set((K.ausgelassen || []).map((a) => a.name)), fehlt = geplant.filter((q) => !K.orte.some((o) => o.name === q.name) && !aus.has(q.name)).map((q) => `${q.name} (${q.x}|${q.y})`);
+check(!fehlt.length, `jeder geplante Ort ist gebaut (bewusst ausgelassen: ${aus.size}, mit Grund in kleinorte_orte.json)`, fehlt);
+check(aus.size <= geplant.length * 0.05, "höchstens 5 % der Orte ausgelassen", [...aus]);
 const on = lies("ortsnamen.json").orte, ohneName = K.orte.filter((o) => !on.some((p) => p.ko === o.id && p.name === o.name)).map((o) => o.name);
 check(!ohneName.length, "jeder Kleinort steht mit Namen auf der Karte", ohneName);
 const namen = new Map(); for (const p of on) namen.set(p.name, (namen.get(p.name) || 0) + 1);

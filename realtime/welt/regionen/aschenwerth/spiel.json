@@ -270,6 +270,19 @@
    "daten": {
     "text": "Kleindorf. Ein paar Hütten um einen Brunnen – hier kennt jeder jeden."
    }
+  },
+  {
+   "id": "warn_federmutter_abstieg",
+   "art": "lesen",
+   "x": 99.6,
+   "y": 137.3,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Stein der Wacht. In diesen Stein ist das Zeichen der Wacht geschlagen. Wer hier fällt, erwacht in der Waldmark – und behält alles, was er trug.",
+    "warnung": "sicher",
+    "boss": "Federmutter"
+   }
   }
  ]
 }

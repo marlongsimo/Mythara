@@ -28,9 +28,14 @@ const naechster = (x, y) => { let best = Infinity; for (let dy = -1; dy <= 1; dy
 /* kleine Inselchen wie im Werkzeug ausnehmen: Größe der Landstücke (begehbar, 4er-Nachbarschaft) */
 const LAB = new Int32Array(B * H), GR = [0]; let n = 0; const st = new Int32Array(B * H);
 for (let k = 0; k < B * H; k++) if (GEL[k] && !LAB[k]) { n++; let s = 0, e = 0; st[e++] = k; LAB[k] = n; let z = 0; while (s < e) { const m = st[s++]; z++; for (const d of [1, -1, B, -B]) { const q = m + d; if (q >= 0 && q < B * H && GEL[q] && !LAB[q] && !(d === 1 && q % B === 0) && !(d === -1 && m % B === 0)) { LAB[q] = n; st[e++] = q; } } } GR.push(z); }
+/* KANON „Wege sind sicher“ (28.11.): bis 14 Felder an Wegen (Erdweg, Steinweg, Pflaster) stehen absichtlich keine Gegner – dort muss keiner in Reichweite sein
+   (Wegnähe als Quadrat ±14 um jedes Wegfeld, getrennt nach Zeilen und Spalten) */
+const WN = 14, NAH = new Uint8Array(B * H), ZW = new Uint8Array(B * H);
+for (let y = 0; y < H; y++) { let last = -1e9; for (let x = 0; x < B; x++) { if (WEG[y * B + x]) last = x; if (x - last <= WN) ZW[y * B + x] = 1; } last = 1e9; for (let x = B - 1; x >= 0; x--) { if (WEG[y * B + x]) last = x; if (last - x <= WN) ZW[y * B + x] = 1; } }
+for (let x = 0; x < B; x++) { let last = -1e9; for (let y = 0; y < H; y++) { if (ZW[y * B + x]) last = y; if (y - last <= WN) NAH[y * B + x] = 1; } last = 1e9; for (let y = H - 1; y >= 0; y--) { if (ZW[y * B + x]) last = y; if (last - y <= WN) NAH[y * B + x] = 1; } }
 console.log("\nGegnerdichte");
 let geprueft = 0; const zuweit = [];
-for (let y = 1; y < H; y += 3) for (let x = 1; x < B; x += 3) { const k = y * B + x; if (!GEL[k] || GR[LAB[k]] < 400) continue; const wx = x + X0 + 0.5, wy = y + Y0 + 0.5; if (ausgenommen(wx, wy)) continue; geprueft++;
+for (let y = 1; y < H; y += 3) for (let x = 1; x < B; x += 3) { const k = y * B + x; if (!GEL[k] || GR[LAB[k]] < 400) continue; const wx = x + X0 + 0.5, wy = y + Y0 + 0.5; if (ausgenommen(wx, wy) || NAH[k]) continue; geprueft++;
   const d = naechster(wx, wy); if (d > D.reichweite + 1) zuweit.push(`${Math.round(wx)}|${Math.round(wy)}: ${d === Infinity ? "> 32" : d.toFixed(1)} Felder`); }
 check(!zuweit.length, `von ${geprueft} geprüften Feldern (jedes 3.) ist der nächste Gegnerplatz höchstens ${D.reichweite + 1} Felder entfernt`, zuweit);
 const aufWeg = D.plaetze.filter((p) => WEG[(Math.floor(p.y) - Y0) * B + Math.floor(p.x) - X0]); check(aufWeg.length <= D.plaetze.length * 0.01, `Gegnerplätze nicht auf Wegen (${aufWeg.length} von ${D.plaetze.length})`, aufWeg.map((p) => p.id));

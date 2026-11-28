@@ -1060,8 +1060,8 @@
  {"id":"ko_54_0","objekt":"wald_meiler_01","x":188,"y":61},
  {"id":"vd_nordsaum_k1","objekt":"wegrand_wegkreuz_stein","x":100.5,"y":27.5,"spiegeln":true},
  {"id":"vd_nordsaum_k2","objekt":"wegrand_wegkreuz_stein","x":163.5,"y":27.5},
- {"id":"vd_nordsaum_k3","objekt":"wegrand_wegkreuz_stein","x":211.5,"y":27.5},
- {"id":"vd_nordsaum_k4","objekt":"wegrand_wegkreuz_stein","x":222.5,"y":25.5},
+ {"id":"vd_nordsaum_k3","objekt":"wegrand_wegkreuz_stein","x":210.5,"y":27.5,"spiegeln":true},
+ {"id":"vd_nordsaum_k4","objekt":"wegrand_wegkreuz_stein","x":221.5,"y":26.5,"spiegeln":true},
  {"id":"vd_nordsaum_k5","objekt":"wegrand_wegkreuz_stein","x":233.5,"y":34.5,"spiegeln":true},
- {"id":"vd_nordsaum_k6","objekt":"wegrand_feldstein_2","x":42.5,"y":43.5}
+ {"id":"vd_nordsaum_k6","objekt":"wegrand_ruine_bogen","x":46.35,"y":42.14,"dreh":90,"spiegeln":true}
 ]

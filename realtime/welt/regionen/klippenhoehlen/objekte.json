@@ -6,5 +6,6 @@
  {"id":"truemmer_5","objekt":"k_truemmer","x":44.5,"y":20.5,"spiegeln":true},
  {"id":"steinsaeule_6","objekt":"hoehle_steinsaeule_01","x":42.5,"y":14.5},
  {"id":"steinsaeule_7","objekt":"hoehle_steinsaeule_01","x":50.5,"y":22.5},
- {"id":"hoehle_rettungsboot","objekt":"graufurt_faehre_01","x":46,"y":18.5}
+ {"id":"hoehle_rettungsboot","objekt":"graufurt_faehre_01","x":46,"y":18.5},
+ {"id":"warn_kajuete_tuer_stein","objekt":"moor_menhir_02","x":51.5,"y":13.5,"s":0.6}
 ]
