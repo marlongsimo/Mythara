@@ -2,6 +2,8 @@
 
 Rolle Quests, 28.11.2026. Grundlage: `doku/konzepte/einsteiger-insel.md`, vom Nutzer abgesegnet.
 
+**Entscheidung des Nutzers (28.11.):** Ankerholm ist nur **wie** eine Quest gebaut und zählt nirgends als Quest. Es gibt keine Questpunkte, es steht nicht im Questbuch und in keinem Quest-Zähler. Die Quest-Datei hat deshalb kein `punkte`. Für Questbuch, Zähler und Abschlussfenster braucht es ein Kennzeichen an der QuestDef (Systeme und Oberfläche).
+
 - **Datei:** `realtime/shared/quest_ankerholm.ts`, Kennung `ankerholm_gestrandet`
 - **Stand (28.11., auf Systemes 7f148022b umgestellt):** Entwurf in `shared/quest_entwuerfe.ts`, bis Welts Insel und Integrations Gegenstände da sind. Dann eine Zeile in `shared/quests.ts`.
   - Die Quest hängt am Merker „ankerholm“ (Voraussetzung). Nur neue Figuren bekommen ihn, und nur bei eingeschaltetem Schalter (`shared/ankerholm.ts`, aus bis A3). Alte Helden sehen sie nie.
@@ -24,7 +26,7 @@ Rolle Quests, 28.11.2026. Grundlage: `doku/konzepte/einsteiger-insel.md`, vom Nu
 | 7. Die Wahl | Hauke die Übungswaffen zurückgeben (er nimmt sie auch aus der Hand); er beschreibt die drei Wege | Hauke |
 | 8. Ablegen | Telse die Beschläge geben, ablegen = **Abschluss der Quest auf der Insel**, im Abschlussfenster **ein Satz zur Wahl**: Weg des Schwertes (Schwert, Schild, Lederpanzer), Weg des Bogens (Bogen, Lederpanzer), Weg des Stabes (Stab, Robe). Telse sagt klar: Die Seeschwalbe bringt dich in die Waldmark, um die Welt zu erkunden. | Telse |
 
-**Lohn:** je 100 XP in Stärke, Defense, Fernkampf, Magie, Holzfällerei, Bergbau, Schmieden, Fischen und Kochen, 50 Splitter, 1 Questpunkt. Werte nach Wunsch von Integration.
+**Lohn:** je 100 XP in Stärke, Defense, Fernkampf, Magie, Holzfällerei, Bergbau, Schmieden, Fischen und Kochen, 50 Splitter, **keine Questpunkte**. Werte nach Wunsch von Integration.
 
 **Ankunft (Nutzer, KANON d484b2d46, #191):** Nach dem Abschluss folgt ein Bildwechsel, dann steht man direkt an einem festen Ankunftspunkt in der Waldmark. Es gibt keinen Steg, keine Begrüßung und keine Erklärung dort. Quest 1 spricht einen an wie heute (Jori kommt gelaufen).
 

@@ -3,6 +3,7 @@
  * Die Auswanderer-Seeschwalbe läuft im Splittersturm vor Ankerholm auf Grund. Man flickt sie (Mast, Beschläge, Proviant), lernt bei Hauke Morn kämpfen,
  * vertreibt die Plünderer des „Schwarzen Ole“, wählt seinen Weg und legt mit Telse ab (Abschluss auf der Insel). Nach einem Bildwechsel steht man in der Waldmark,
  * ohne Begrüßung – Quest 1 spricht einen an wie heute (KANON d484b2d46, #191).
+ * NUR WIE EINE QUEST GEBAUT (Nutzer, 28.11.): zählt nirgends als Quest – keine Questpunkte, nicht im Questbuch, nicht in Quest-Zählern (Kennzeichen von Systeme/Oberfläche).
  * Acht Abschnitte (der achte ist der Abschluss bei Telse; im Questlog je ein Satz, Gruppen), etwa 12 Minuten. Jeder Abschnitt erklärt die Bedienung in einem Satz (HILFE, für die Oberfläche).
  * ENTWURF bis Welts Insel und Integrations Gegenstände da sind; dann im Spiel, aber nur für neue Figuren mit dem Merker „ankerholm“ (Systeme, shared/ankerholm.ts; Schalter AUS bis A3). Alte Helden sehen die Quest nie.
  * Die Wahl der Ausrüstung: als ganzer Satz im Abschlussfenster bei Telse (belohnung.wahl, KANON „Belohnung zur Auswahl“). Nach dem Abholen: QuestDef.ankunft (Bildwechsel in die Waldmark).
@@ -212,5 +213,5 @@ export const QUEST_ANKERHOLM: QuestDef = {
   glueckwunsch: "Gute Fahrt! Die Waldmark wartet – und mit ihr die ganzen Splitterlande.",
   belohnungText: "Belohnung: deine Ausrüstung zur Wahl (Schwert, Bogen oder Stab), kleine XP in allen gelernten Berufen und Kampfarten, 50 Splitter",
   belohnung: { xp: { staerke: 100, defense: 100, fernkampf: 100, magie: 100 }, berufe: { holzfaellerei: 100, bergbau: 100, schmieden: 100, fischen: 100, kochen: 100 }, splitter: 50, wahl: SAETZE },
-  punkte: 1,
+  /* keine Questpunkte: Ankerholm ist nur wie eine Quest gebaut und zählt nirgends als Quest (Nutzer, 28.11.) */
 };
