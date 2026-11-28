@@ -1,0 +1,26 @@
+{
+ "teile": {
+  "koerper": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  }
+ },
+ "aktionen": {
+  "ruhe": {
+   "bilder": 17,
+   "rate": 8,
+   "schleife": true
+  },
+  "tod": {
+   "bilder": 12,
+   "rate": 12,
+   "schleife": false
+  },
+  "treffer": {
+   "bilder": 8,
+   "rate": 14,
+   "schleife": false
+  }
+ }
+}
