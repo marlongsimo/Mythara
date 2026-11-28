@@ -25,6 +25,8 @@ import { faehreAnfrage } from "./faehre";
 import { schiffAnfrage } from "./schiffe";
 import { KENNUNG_MAX, TYP_MAX } from "../../shared/questbau";
 import { merkerHat, merkerDazu, bezahlen } from "./inventar";
+import { ANKERHOLM } from "../../shared/ankerholm";
+import { questDef } from "../../shared/quests";
 import { bossWahlSetzen } from "./bosse";
 import { anzahlVon as invAnzahl, ladungen as invLadungen, ladungAbziehen, reisekarteFrei, reisekarteNutzen , petAktiv, petAktivSetzen } from "./inventar";
 import { aufnehmen, trankWirkungWeg, inventarLaden, inventarHoeren, inventarSichern, inventarVon, anlegen, ablegen, herausnehmen, tauschen, bodenDazu, bodenAufheben, bodenSicht, bodenAufraeumen, FALLEN, kaufen, trankNehmen, wirkungSetzen, bankEinzahlen, bankReiter, bankAbheben, bankAlles, bankTauschen, bankPlatzhalterSetzen, bankPlatzhalterEntfernen } from "./inventar";
@@ -67,6 +69,9 @@ export const TELEPORT_PAUSE_MS = Number(process.env.TELEPORT_PAUSE_MS || 5 * 60 
 export const WEGSTEIN_PAUSE = Number(process.env.WEGSTEIN_PAUSE_MS || WEGSTEIN_PAUSE_MS); const wegsteinZuletzt = new Map<string, number>();
 const wegsteinZiele = new Map<string, { x: number; y: number; region: string; bis: number }>();
 /** Ziel eines Teleports (Wegstein, Freund, Heim) setzen: die Kampfwelt setzt den Helden dorthin, die Stelle ist gemerkt */
+/** #190 Ankerholm: läuft die Insel-Quest noch (neue Figur mit Merker, Lohn noch nicht abgeholt)? Dann kein Teleport, Wegstein, „zu Freund“, und beim Anmelden ans Feuer */
+export function ankerholmLaeuft(nutzer: string): boolean { return merkerHat(nutzer, ANKERHOLM.merker) && questStand(nutzer, ANKERHOLM.quest) !== "fertig"; }
+const INSEL_TEXT = "Von Ankerholm kommst du nur mit der Seeschwalbe weg – hilf erst der Mannschaft.";
 function teleportZiel(H: Pick<WeltHilfen, "sb">, nutzer: string, x: number, y: number, region: string): void { wegsteinZiele.set(nutzer, { x, y, region, bis: Date.now() + 120_000 }); void stelleMerken(H, nutzer, region, x, y); }
 /** Teleport-Ziel dieses Kontos abholen (einmal, höchstens 2 min alt) */
 export function wegsteinZielNehmen(nutzer: string): { x: number; y: number; region: string } | null { const z = wegsteinZiele.get(nutzer); wegsteinZiele.delete(nutzer); return z && z.bis > Date.now() ? z : null; }
@@ -168,7 +173,9 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       senden(s, { t: "adern", weg: leereAdern() }); /* Bergbau: welche Adern gerade leer sind */
       senden(s, { t: "pflanzen", weg: abgeerntete() }); senden(s, { t: "lichter", weg: verloschene() }); senden(s, { t: "fanggruende", weg: leereFangstellen() }); senden(s, { t: "kraeuter", weg: abgeschnittene() }); senden(s, { t: "wurmacker", weg: leereWurmstellen() }); /* Fischen: welche Stellen gerade ruhen */ /* Splitterbinden: verloschene Seelenlichter */ /* Handwerk: welche Flachs- und Hanfpflanzen abgeerntet sind */
       { const ich = s; void questsLaden(H.sb, nutzer).then((q) => { if (!spieler.has(ich)) return; senden(ich, { t: "quests", b: q, punkte: punkte(nutzer) }); ich.questAus = questHoeren(nutzer, (nb, p) => senden(ich, { t: "quests", b: nb, punkte: p }));
-        const sp = regionGesperrt(nutzer, ich.ort); if (sp && sp.zurueck) senden(ich, { t: "zurueck", x: sp.zurueck.x, y: sp.zurueck.y, text: sp.zurueck.text }); }); } /* Quests (Migration 045); gesperrte Regionen nur mit Freigabe (QuestDef.freigaben) */
+        const sp = regionGesperrt(nutzer, ich.ort); if (sp && sp.zurueck) senden(ich, { t: "zurueck", x: sp.zurueck.x, y: sp.zurueck.y, text: sp.zurueck.text });
+        void inventarLaden(H.sb, nutzer).then(() => { if (!spieler.has(ich) || !ankerholmLaeuft(nutzer)) return; const [fx, fy] = ANKERHOLM.feuer; /* #190: neue Figur – auf Ankerholm am Feuer der Mannschaft (auch nach dem Tod) */
+          teleportZiel(H, nutzer, fx, fy, ANKERHOLM.region); ich.wx = fx; ich.wy = fy; senden(ich, { t: "zurueck", x: fx, y: fy }); }); }); } /* Quests (Migration 045); gesperrte Regionen nur mit Freigabe (QuestDef.freigaben) */
       return; }
     s.zuletzt = jetzt;
     if (e.t === "pos") { if (!zahl(e.x) || !zahl(e.y)) return; s.x = Math.round(e.x as number); s.y = Math.round(e.y as number); if (zahl(e.wx, 1e5) && zahl(e.wy, 1e5) && (e.wx as number) >= 0 && (e.wy as number) >= 0) { s.wx = Math.round((e.wx as number) * 100) / 100; s.wy = Math.round((e.wy as number) * 100) / 100; } s.b = zahl(e.b, 10) ? Math.round((e.b as number) * 100) / 100 : 0; s.l = e.l ? 1 : 0; s.w = s.l ? undefined : arbeitPruefen((e as { w?: unknown }).w); s.geaendert = true; /* #67: Arbeit (geprüft), wer läuft, arbeitet nicht */
@@ -281,13 +288,16 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       senden(s, { t: "dialog", npc, ...aw }); }
     else if (e.t === "teleport") { /* fragt vor dem Teleport: erlaubt (und ab jetzt 5 Minuten Pause) oder die Restzeit */
       if (s.gast) { senden(s, { t: "teleport", ok: true, gast: true }); return; }
+      if (ankerholmLaeuft(s.nutzer)) { senden(s, { t: "teleport", ok: false, rest: 0, text: INSEL_TEXT }); return; } /* #190 */
       const rest = (teleportZuletzt.get(s.nutzer) || 0) + TELEPORT_PAUSE_MS - jetzt; if (rest > 0) { senden(s, { t: "teleport", ok: false, rest }); return; }
       teleportZuletzt.set(s.nutzer, jetzt); alleStop(s); teleportZiel(H, s.nutzer, HEIM.x, HEIM.y, HEIM.region); /* der Server setzt die Position, nicht der Browser */ senden(s, { t: "teleport", ok: true }); }
     else if (e.t === "dialogzu") gespraechEnde(s.nutzer);
     else if (e.t === "handel") handelNachricht(H.sb, s, e as Record<string, unknown>); /* #65: Handel zwischen Spielern (handel.ts) */
     else if (e.t === "abholen") { /* #77: „Okay“ im Abschlussfenster – der Server bucht den Lohn genau einmal */
       if (s.gast) return; const r = await abholen(H.sb, s.nutzer, String((e as { id?: unknown }).id || "").slice(0, KENNUNG_MAX), { x: s.wx, y: s.wy }, String((e as { wahl?: unknown }).wahl || "").slice(0, 40)); /* #146: { t: "abholen", id, wahl: g } */
-      if (r.fehler) senden(s, { t: "chat", kanal: "system", text: r.fehler, zeit: jetzt }); senden(s, { t: "abgeholt", ...r }); }
+      if (r.fehler) senden(s, { t: "chat", kanal: "system", text: r.fehler, zeit: jetzt }); senden(s, { t: "abgeholt", ...r });
+      { const q = r.abgeholt ? questDef(r.abgeholt) : undefined, A = q && q.ankunft; /* #190: nach dem Abholen an einen festen Punkt (Ankerholm → Waldmark; Bildwechsel im Browser) */
+        if (A && !r.schon) { alleStop(s); teleportZiel(H, s.nutzer, A.x, A.y, A.region); s.wx = A.x; s.wy = A.y; senden(s, { t: "zurueck", x: A.x, y: A.y, ...(A.text ? { text: A.text } : {}) }); } } }
     else if (e.t === "qding" || e.t === "untersucht") { /* Questobjekt benutzen (Bruchstelle, Rutenbündel …), Gegner untersuchen – der Server prüft Ort und Entfernung */
       if (s.gast) { senden(s, { t: "chat", kanal: "system", text: "Aufträge gibt es mit Konto (Menü → Anmelden).", zeit: jetzt }); return; }
       { const x = e.x as number, y = e.y as number; if (zahl(x, 1e6) && zahl(y, 1e6) && s.wx !== undefined && s.wy !== undefined && Math.hypot(x - s.wx, y - s.wy) < 3) { s.wx = x; s.wy = y; } } /* die Stelle jetzt (die letzte „pos“ kann einen Schritt alt sein) */
@@ -300,6 +310,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
     else if (e.t === "wegstein") { /* Phase 3a: Reiben → Ziel prüfen, Ladung abziehen, Stelle merken, Position vom Server (der Browser springt nur noch hin) */
       const ziel = String(e.ziel || "").slice(0, 40), nein = (text: string, rest = 0) => { if (s) senden(s, { t: "wegstein", ok: false, ziel, text, rest }); };
       if (s.gast) { nein("Der Wegstein geht mit Konto (Menü → Anmelden)."); return; }
+      if (ankerholmLaeuft(s.nutzer)) { nein(INSEL_TEXT); return; } /* #190 */
       const karte = reisekarteFrei(s.nutzer); /* Reisekarte (#102): einmal am Tag ohne Ladung, auch ohne Wegstein */
       if (!karte && invAnzahl(s.nutzer, "wegstein") <= 0) { nein("Du hast keinen Wegstein im Rucksack."); return; }
       const z = wegZiel(ziel); if (!z) { nein("Diesen Ort kennt der Stein nicht."); return; }
@@ -325,6 +336,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       senden(s, { t: "schiff", ok: true, tat: "fahren", von: r.von.id, nach: r.nach.id, name: r.nach.name, preis: r.preis, x: r.x, y: r.y, region: r.region }); }
     else if (e.t === "zufreund") { const n = String(e.n || "").slice(0, 40), nein = (text: string) => { if (s) senden(s, { t: "zufreund", ok: false, n, text }); };
       if (s.gast) { nein("Freunde gibt es mit Konto."); return; }
+      if (ankerholmLaeuft(s.nutzer)) { nein(INSEL_TEXT); return; } /* #190 */
       const f = (await freundeVon(H, s.nutzer)).find((x) => x.handle === n); if (!s) return; if (!f) { nein(`${n} ist nicht in deiner Freundesliste.`); return; }
       const z = onlineKonto(f.user_id); if (!z) { nein(`${n} ist gerade nicht online.`); return; }
       if (!WELTREGIONEN.includes(z.ort) || z.wx === undefined || z.wy === undefined) { nein(`${n} ist gerade an einem Ort, an den kein Teleport führt.`); return; }

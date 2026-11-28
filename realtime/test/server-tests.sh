@@ -95,6 +95,8 @@ TESTS=(
   kennungen
   schiffe
   schiffe-welt
+  ankerholm
+  ankerholm-welt
   midgame-bosse
   zunft-rohstoffe
   zunft

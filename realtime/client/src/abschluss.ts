@@ -14,6 +14,10 @@ import { SKILL_ZEICHEN, BERUF_ZEICHEN, BERUF_NAME } from "./skills";
 import { gegenstandMalen } from "./rahmen";
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const zahl = (n: number) => n.toLocaleString("de-DE");
+/** Eine Wahl im Fenster (#146), auch ein ganzer Satz (#190: name, mit) */
+type Opt = { g: string; n: number; id: string; name?: string; mit: { g: string; n: number }[] };
+/** Die Teile eines Satzes in einer Zeile („Trainingsschwert, Trainingsschild, Trainings-Lederpanzer“) */
+const teileText = (o: Opt): string => [{ g: o.g, n: o.n }, ...o.mit].map((x) => (x.n > 1 ? x.n + " × " : "") + (GEGENSTAENDE[x.g] ? GEGENSTAENDE[x.g].name : x.g)).join(", ");
 /** Ein Feld je Belohnung: Bild, Menge, Name */
 function feld(z: LohnZeile): string {
   if (z.art === "xp") return `<li class="lohn"><span class="lbild">${SKILL_ZEICHEN[z.k as Skill] || ""}</span><b>+${zahl(z.n)} XP</b><small>${esc(z.k === "lp" ? "Lebenspunkte" : SKILL_NAME[z.k as Skill] || z.k)}</small></li>`;
@@ -26,7 +30,7 @@ function feld(z: LohnZeile): string {
 const offen = new Map<string, HTMLElement>();
 addEventListener("ez-quest-abholen", (e) => { const id = String((e as CustomEvent).detail || ""), q = questDef(id); if (!q || offen.has(id)) return;
   const L = lohnListe(q), P = L.find((z) => z.art === "punkte"), felder = L.filter((z) => z.art !== "punkte" && z.art !== "wahl"),
-    W = (L.find((z) => z.art === "wahl") as { art: "wahl"; optionen: { g: string; n: number }[] } | undefined)?.optionen || [];
+    W = (L.find((z) => z.art === "wahl") as { art: "wahl"; optionen: Opt[] } | undefined)?.optionen || [];
   let gewaehlt = ""; const danach = ((q.belohnungText || "").split(/·\s*danach:\s*/i)[1] || "").trim();
   const glueck = (q as { glueckwunsch?: string }).glueckwunsch || "";
   const el = document.createElement("div"); el.className = "ez-abschluss"; el.dataset.quest = id; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Quest abgeschlossen");
@@ -34,8 +38,8 @@ addEventListener("ez-quest-abholen", (e) => { const id = String((e as CustomEven
     ${glueck ? `<p class="abglueck">„${esc(glueck)}“</p>` : ""}
     <div class="abrumpf"><ul class="ablohn">${felder.map(feld).join("")}</ul>
       ${P ? `<div class="abpunkte"><b>+${P.n}</b><small>Questpunkt${P.n === 1 ? "" : "e"}</small><em>Stand: <i class="abstand">${questpunkte() + P.n}</i></em></div>` : ""}</div>
-    ${W.length ? `<div class="abwahl"><h3>Wähle eine Belohnung <small>antippen zum Ansehen</small></h3><ul>${W.map((o) => { const G = GEGENSTAENDE[o.g];
-      return `<li><button type="button" class="wopt s-${G ? G.seltenheit : ""}" data-wahl="${esc(o.g)}"><span class="lbild"><canvas width="96" height="96" data-bild="${esc(o.g)}"></canvas></span><b>${o.n > 1 ? o.n + " × " : ""}${esc(G ? G.name : o.g)}</b><small>${esc(G ? G.art : "")}</small><i class="haken" aria-hidden="true">✓</i></button></li>`; }).join("")}</ul></div>` : ""}
+    ${W.length ? `<div class="abwahl"><h3>Wähle eine Belohnung <small>antippen zum Ansehen</small></h3><ul>${W.map((o) => { const G = GEGENSTAENDE[o.g], satz = o.mit.length > 0; /* #190: ein ganzer Satz – Name und Teile */
+      return `<li><button type="button" class="wopt s-${G ? G.seltenheit : ""}${satz ? " satz" : ""}" data-wahl="${esc(o.id)}"><span class="lbild"><canvas width="96" height="96" data-bild="${esc(o.g)}"></canvas></span><b>${o.n > 1 ? o.n + " × " : ""}${esc(o.name || (G ? G.name : o.g))}</b><small>${esc(satz ? teileText(o) : G ? G.art : "")}</small><i class="haken" aria-hidden="true">✓</i></button></li>`; }).join("")}</ul></div>` : ""}
     ${danach ? `<p class="abdanach"><b>Neu:</b> ${esc(danach)}</p>` : ""}
     <p class="abboden" hidden></p>
     <button type="button" class="okay"${W.length ? " disabled" : ""}>${W.length ? "Erst wählen" : "Okay"}</button>
@@ -45,9 +49,11 @@ addEventListener("ez-quest-abholen", (e) => { const id = String((e as CustomEven
   const knopf = el.querySelector(".okay") as HTMLButtonElement; knopf.onclick = () => { if (W.length && !gewaehlt) return; knopf.disabled = true; knopf.textContent = "…"; questAbholen(id, gewaehlt || undefined); };
   /* Auswahl: antippen → groß mit Werten, „… nehmen?“ → gewählt (Haken), dann ist „Okay“ frei; erneut antippen und anders wählen geht bis „Okay“ */
   const gross = el.querySelector(".abgross") as HTMLElement;
-  el.addEventListener("click", (ev) => { const t = ev.target as HTMLElement, o = t.closest<HTMLElement>("[data-wahl]"); if (o) { const g = o.dataset.wahl!, G = GEGENSTAENDE[g]; if (!G) return;
-      gross.innerHTML = `<div class="grosskasten"><canvas width="220" height="220" data-bild="${esc(g)}"></canvas><div class="grosstext"><h3 style="color:${SELTENHEITEN[G.seltenheit].farbe}">${esc(G.name)}</h3><p class="gart">${esc(SELTENHEITEN[G.seltenheit].name)} · ${esc(G.art)}</p>
-        <dl>${werteVon(G).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl><div class="greihe"><button type="button" class="zurueck" data-gross="zu">Zurück</button><button type="button" class="nehmen" data-nehmen="${esc(g)}">${esc(G.name)} nehmen?</button></div></div></div>`;
+  el.addEventListener("click", (ev) => { const t = ev.target as HTMLElement, o = t.closest<HTMLElement>("[data-wahl]"); if (o) { const k = o.dataset.wahl!, O = W.find((x) => x.id === k); if (!O) return; const g = O.g, G = GEGENSTAENDE[g]; if (!G) return;
+      const teile = [{ g: O.g, n: O.n }, ...O.mit].filter((x) => GEGENSTAENDE[x.g]), titel = O.name || G.name; /* #190: bei einem Satz jedes Teil mit seinen Werten */
+      gross.innerHTML = `<div class="grosskasten"><canvas width="220" height="220" data-bild="${esc(g)}"></canvas><div class="grosstext"><h3 style="color:${SELTENHEITEN[G.seltenheit].farbe}">${esc(titel)}</h3>${teile.map((x) => { const T = GEGENSTAENDE[x.g];
+        return `${teile.length > 1 ? `<h4>${x.n > 1 ? x.n + " × " : ""}${esc(T.name)}</h4>` : ""}<p class="gart">${esc(SELTENHEITEN[T.seltenheit].name)} · ${esc(T.art)}</p><dl>${werteVon(T).map(([a, v]) => `<dt>${esc(a)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`; }).join("")}
+        <div class="greihe"><button type="button" class="zurueck" data-gross="zu">Zurück</button><button type="button" class="nehmen" data-nehmen="${esc(k)}">${esc(titel)} nehmen?</button></div></div></div>`;
       gross.querySelectorAll<HTMLCanvasElement>("canvas[data-bild]").forEach((c) => gegenstandMalen(c, c.dataset.bild!)); gross.hidden = false; return; }
     if (t.closest("[data-gross]")) { gross.hidden = true; return; }
     const n = t.closest<HTMLElement>("[data-nehmen]"); if (n) { gewaehlt = n.dataset.nehmen!; gross.hidden = true;
