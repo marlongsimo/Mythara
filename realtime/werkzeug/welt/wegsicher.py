@@ -40,20 +40,26 @@ for n, r in REG.items():
         for i, c in enumerate(z):
             if c in WEG: weg[uy + j, ux + i] = True
 dweg = ndimage.distance_transform_edt(~weg)
-def wegab(x, y):
+def wegab(x, y):   # genau: vom Punkt zur Mitte des nächsten Wegfelds (wie test/welt-wegsicher.test.mjs)
     i, j = int(x - X0), int(y - Y0)
-    return float(dweg[j, i]) if 0 <= i < weg.shape[1] and 0 <= j < weg.shape[0] else 999.0
+    if not (0 <= i < weg.shape[1] and 0 <= j < weg.shape[0]): return 999.0
+    d0 = float(dweg[j, i])
+    if d0 > 40: return d0
+    r = int(d0) + 2; ys, xs = np.nonzero(weg[max(0, j - r):j + r + 1, max(0, i - r):i + r + 1])
+    if not len(xs): return d0
+    return float(np.min(np.hypot(xs + max(0, i - r) + X0 + 0.5 - x, ys + max(0, j - r) + Y0 + 0.5 - y)))
 
 # Land je Punkt (für die Übersicht): Name des Kampfgebiets bzw. der Region
 verstoesse, geprueft = [], 0
 for z in ZONEN:
     if z['region'] not in REG: continue   # Instanzen und Untergrund: dort gibt es keine Wege der Oberwelt
-    za = z.get('aggro'); wd = z.get('wandern', 4) or 0
+    za = z.get('aggro')
     for l in z['lager']:
         a = ART.get(l['art'], {})
         if a.get('friedlich') or (za == 0 and a.get('aggro') is None): continue
         if l['art'] in AUSNAHMEN: continue
-        aggro = a.get('aggro') if a.get('aggro') is not None else (za if za is not None else K_AGGRO)
+        aggro = a.get('aggro') if a.get('aggro') is not None else l['aggro'] if 'aggro' in l else (za if za is not None else K_AGGRO)   # wie sim.ts: Gegnerart, dann Lager, dann Zone
+        wd = l.get('wandern', z.get('wandern', 4) or 0)
         hx, hy = z['x0'] + l['x'] * 2, z['y0'] + l['y'] * 2; geprueft += 1
         if l.get('streif'):
             s = l['streif']; rx0, ry0, rx1, ry1 = z['x0'] + s[0] * 2, z['y0'] + s[1] * 2, z['x0'] + s[2] * 2, z['y0'] + s[3] * 2

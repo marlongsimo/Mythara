@@ -157,14 +157,14 @@
    "land": "Süden",
    "region": "fl_186_211",
    "mitte": [
-    6320,
-    6890
+    6300,
+    6850
    ],
    "rechteck": [
-    6260,
-    6830,
-    6379,
-    6949
+    6240,
+    6790,
+    6359,
+    6909
    ],
    "meiden": [],
    "modell": "vorhanden"
@@ -178,53 +178,16 @@
    "land": "Die Fahlen Weiten",
    "region": "fl_186_183",
    "mitte": [
-    6290,
-    6175
+    6280,
+    6165
    ],
    "rechteck": [
-    6230,
-    6115,
-    6349,
-    6234
+    6238,
+    6123,
+    6321,
+    6206
    ],
-   "meiden": [
-    {
-     "x": 6320,
-     "y": 6232,
-     "r": 12,
-     "grund": "Ruine Alte Wachruine"
-    },
-    {
-     "x": 6342.0,
-     "y": 6157.0,
-     "r": 18,
-     "grund": "Gehöft Krüppelhof"
-    },
-    {
-     "x": 6254.0,
-     "y": 6250.0,
-     "r": 16,
-     "grund": "Ort Föhrenau"
-    },
-    {
-     "x": 6320,
-     "y": 6232.8,
-     "r": 8,
-     "grund": "Questort/Lesestelle ruine"
-    },
-    {
-     "x": 6342.0,
-     "y": 6159.2,
-     "r": 8,
-     "grund": "Questort/Lesestelle ko_128_l"
-    },
-    {
-     "x": 6350.8,
-     "y": 6218.8,
-     "r": 10,
-     "grund": "Sammelstelle Adern am Weg (Fahle Weiten 38)"
-    }
-   ],
+   "meiden": [],
    "modell": "vorhanden"
   }
  ]
