@@ -99,7 +99,11 @@ export async function starte({ sb: SB, srv: SRV, helden, env = {} }) {
         if (neu.some((e) => e.a === "text" && e.id === ziel[0] && /Kämpft schon/.test(e.t || ""))) { gebunden = true; break; }
         const jetztW = z.w.find((w) => w[0] === ziel[0]); if (jetztW && jetztW[7] < lpZuletzt) { lpZuletzt = jetztW[7]; getroffen = Date.now(); }
         if (z.ev.slice(gesehen).some((e) => e.id === ziel[0] && (e.a === "schaden" || e.a === "block" || e.a === "hieb"))) getroffen = Date.now(); gesehen = z.ev.length;
+        /* unter Last ging „ziel“ manchmal verloren (kein Hieb, kein Schaden, volles Leben – der Held stand daneben, 35 s lang): nach 4 s ohne Kampf am Ziel neu setzen */
+        if (i % 40 === 39 && Date.now() - getroffen > 4000 && !z.ev.slice(ab).some((e) => e.id === ziel[0] && (e.a === "hieb" || e.a === "schaden" || e.a === "block"))) z.ws.send(JSON.stringify({ t: "ziel", id: ziel[0] }));
         if (i >= 250 && Date.now() - getroffen > 10000) break; }
+      if (process.env.KDIAG) { const neu = z.ev.slice(ab); const zahl = {}; for (const e of neu) if (e.id === ziel[0]) zahl[e.a] = (zahl[e.a] || 0) + 1; const ich2 = z.w.find((w) => w[1] === 1), zw = z.w.find((w) => w[0] === ziel[0]);
+        console.log(`  KDIAG ${ziel[2]}#${ziel[0]} ${((Date.now() - t0) / 1000).toFixed(0)}s fiel=${fiel} gebunden=${gebunden} lp=${zw ? zw[7] + "/" + zw[8] : "weg"} abst=${zw && ich2 ? Math.hypot(zw[4] - ich2[4], zw[5] - ich2[5]).toFixed(1) : "?"} ev=${JSON.stringify(zahl)} texte=${JSON.stringify(neu.filter((e) => e.a === "text").map((e) => e.t).slice(-3))}`); }
       if (fiel) for (let i = 0; i < 50 && !bis(siege); i++) await schlaf(100); /* der Questschritt kommt über die Weltverbindung, unter Last etwas später als der Tod im Kampf */
       if (gebunden) { await binderBekaempfen(z, ziel[0], aus); continue; } /* #154: ein anderer Gegner (oft ein Fernkämpfer) bindet den Helden im Einzelkampf */
       if (!fiel) aus.set(ziel[0], Date.now() + 20000); }
