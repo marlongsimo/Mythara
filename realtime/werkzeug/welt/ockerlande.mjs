@@ -320,7 +320,7 @@ if (SIEDLUNG.Rotbucht) { const [cx, cy] = SIEDLUNG.Rotbucht; raeumen(cx, cy, 46,
     ["kielmund_kontor_01", 12, -6], ["ocker_lehmhaus_02", 28, -14], ["ocker_lehmhaus_01", 28, 14]], cx, cy, "rotbucht_haus");
   /* Steg nach Westen in die Bucht: Stücke 6,4 lang (dorf_bruecke_01), das Segelschiff liegt an der Südseite */
   const sy = cy - 0.5; let k = 0; for (; k < 4; k++) { const x = ux - 2.6 - 6.4 * k; if (!nass(jetzt(x - 3, sy)) && k) break; bau("dorf_bruecke_01", x + 0.6, sy, { id: "rotbucht_steg_" + (k + 1) }); freigeben.push({ art: "rechteck", x0: +(x - 2.6).toFixed(2), y0: +(sy - 2.6).toFixed(2), x1: +(x + 3.8).toFixed(2), y1: sy }); }
-  const sx = ux - 2.6 - 6.4 * (k - 1); try { bau("kueste_segelschiff", sx - 1, sy + 6, { id: "rotbucht_schiff", dreh: 90 }); } catch { }
+  const sx = ux - 2.6 - 6.4 * (k - 1);   /* kein eigenes Schiff: die Schiffslinien (Systeme, shared/haefen.json) stellen es selbst an den Steg */
   lies("rotbucht_steg", ux - 1, sy - 1.2, "Der Steg von Rotbucht. Bald legen hier die Schiffe aus Kielmund an.", {}); npc.push({ id: "kapitaen_rotbucht", rolle: "Kapitän (Schiffslinie, Ausgabe 2)", x: +(sx + 1).toFixed(1), y: +(sy - 1.3).toFixed(1) });
   uferplatz("fischplatz_rotbucht", "hering", 20, ux + 1, cy + 14, "Vom Steg der Rotbucht aus: Heringe ziehen in Schwärmen durch die stille Bucht.");
   anbinden(cx, cy, 56, 2.2); SIEDLUNG.Rotbucht.push(n); }
