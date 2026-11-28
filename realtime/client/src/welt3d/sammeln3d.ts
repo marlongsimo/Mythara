@@ -55,7 +55,7 @@ function shaderAn(o: THREE.Object3D, u: Bild["u"], mats?: THREE.Material[]) {
 export class SammelWelt {
   private alle = new Map<string, Bild>(); private weg = new Set<string>(); private zeit = 0;
   /** gerade am Sammeln (Ziel-id), Werkzeug (Modell), aktiver Moment bis (performance.now) */
-  aktiv: string | null = null; private werkzeug = ""; private angelUrl = ""; private moment: { id: string; bis: number } | null = null;
+  aktiv: string | null = null; private werkzeug = ""; private angelUrl = ""; private angelt = false; private angelNochmal = 0; private moment: { id: string; bis: number } | null = null;
   constructor(private u: Umgebung, private E: SammelEinstellung) {
     for (const z of E.ziele) { const g = new THREE.Group(); g.visible = false; this.u.motor.szene.add(g);
       this.alle.set(z.id, { z, gruppe: g, voll: null, leer: null, laedt: false, u: { uZeit: { value: 0 }, uPhase: { value: zufall(z.id) * 6.28 }, uKern: { value: 0 }, uHoehe: { value: 6 }, uWind: { value: E.massArt === "hoehe" ? 0.1 : 0 }, uDurch: { value: 1 } } }); }
@@ -83,11 +83,15 @@ export class SammelWelt {
     const E = this.E, a = m.id ? this.alle.get(m.id) : undefined, D = a ? E.def(a.z.art) : null, art = D ? artikel(D.weiblich) : artikel(true), f = this.figur;
     if (m.tat === "start") { this.aktiv = m.id || null; this.werkzeug = E.werkzeugStandard ? E.werkzeugUrl(m.werkzeug || E.werkzeugStandard) : ""; if (D) chatSystem(E.texte.start(D, art));
       this.angelUrl = E.angelnMit && m.werkzeug === E.angelnMit ? E.werkzeugUrl(E.angelnMit) : "";
-      if (this.angelUrl && f && a) { f.blick(a.z.x - this.u.ort.x, a.z.y - this.u.ort.y); if (!f.angeln || !f.angeln(this.angelUrl, "auswerfen")) this.angelUrl = ""; }
+      /* die Angel-Bewegungen (angeln_*.glb) laden nach dem Heldenmodell nach – auf langsamen Geräten sind sie beim ersten Auswerfen noch nicht da: dann bei jedem Takt erneut versuchen, statt ohne Rute weiterzuangeln */
+      this.angelt = false; if (this.angelNochmal) { clearInterval(this.angelNochmal); this.angelNochmal = 0; }
+      if (this.angelUrl && f && a) { f.blick(a.z.x - this.u.ort.x, a.z.y - this.u.ort.y); if (!f.angeln) this.angelUrl = ""; else this.angelt = f.angeln(this.angelUrl, "auswerfen"); }
+      if (this.angelUrl && !this.angelt) { const url = this.angelUrl; this.angelNochmal = window.setInterval(() => { const g = this.figur;
+        if (this.angelUrl !== url || this.angelt) { clearInterval(this.angelNochmal); this.angelNochmal = 0; return; } if (g && g.angeln) this.angelt = g.angeln(url, "auswerfen"); }, 500); }
       if (this.angelUrl && a) arbeitMelden({ a: "angeln", u: this.angelUrl, x: a.z.x, y: a.z.y }); } /* #67: die anderen sehen es */
     else if (m.tat === "hieb" && this.angelUrl) { /* angeln: die Rute bleibt draußen, kein Schlag */ }
     else if (m.tat === "hieb" && a && f) { f.blick(a.z.x - this.u.ort.x, a.z.y - this.u.ort.y); if (this.werkzeug) { f.beilHieb(this.werkzeug, E.clip); arbeitMelden({ a: "hieb", u: this.werkzeug, ...(E.clip ? { c: E.clip } : {}), x: a.z.x, y: a.z.y }); } this.spaene(a); } /* ohne Werkzeug (Pflücken): nur hinschauen */
-    else if (m.tat === E.tatErtrag) { const mom = Boolean(m[E.tatMoment]); if (this.angelUrl && f && f.angeln) f.angeln(this.angelUrl, "einholen"); if (this.angelUrl && a) arbeitMelden({ a: "angeln", u: this.angelUrl, x: a.z.x, y: a.z.y });
+    else if (m.tat === E.tatErtrag) { const mom = Boolean(m[E.tatMoment]); if (this.angelUrl && f && f.angeln) this.angelt = f.angeln(this.angelUrl, this.angelt ? "einholen" : "auswerfen"); if (this.angelUrl && a) arbeitMelden({ a: "angeln", u: this.angelUrl, x: a.z.x, y: a.z.y });
       chatSystem(`Du bekommst ${(m.n || 1) > 1 ? m.n + " × " : ""}${m.name || E.texte.einStueck}${mom ? ` – ${E.texte.momentKnopf}` : "."}${m.splitter ? ` Dazu ${m.splitter} Splitter.` : ""}`);
       berufDrop(E.beruf, m.xp || 0); if (m.aufstieg) chatSystem(`Glückwunsch! ${E.berufName} ist jetzt Level ${m.aufstieg}.`); /* Banner oben: skills.ts stufenPruefen */ }
     else if (m.tat === E.tatMoment && a) { this.moment = { id: a.z.id, bis: performance.now() + (m.ms || 1500) }; this.hinweis(E.texte.moment, m.ms || 1500); }
