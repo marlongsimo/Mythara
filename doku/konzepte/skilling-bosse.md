@@ -60,6 +60,17 @@ Schwäche: **Fernkampf** (Augen und Panzerfugen). Art: Schläger.
 | immer | Kampf-XP, Holzfällerei-XP, Stämme | Kampf-XP, Bergbau-XP, Erz |
 | Pet | Nagbert, höhere Chance | Steinbert, höhere Chance |
 
+## Beute des Kranken Kernbaums (Nutzer, 28.11.)
+
+Vorgabe: **kein Flächenschaden** (vorerst), alles trifft nur ein Ziel.
+
+| Teil | Was | Stufe | Kniff |
+|---|---|---|---|
+| **Lebendzweig** | Magie-Waffe, ein lebender Kernbaum-Ast, **einhändig** (Nebenhand frei, neue Waffenform) | 62 | **Wurzelgriff:** 10 % je Treffer, das Ziel wird 2 s festgehalten (kann nicht laufen, schlägt aber weiter) |
+| **Kernholzgewand** | Magie-Set aus **Oberteil und Unterteil** (Bast und Kernholz-Blätter) | 60 | mit beiden Teilen **Lebenssaft:** jeder Magie-Treffer heilt mit 8 % Chance 1–2 Leben |
+
+Werte zwischen Mythisch (65) und Stufe 70 einordnen (Integration). Das Set liegt etwas unter Frostschleier.
+
 ## Wer was baut (wenn freigegeben)
 
 | Rolle | Aufgabe |
