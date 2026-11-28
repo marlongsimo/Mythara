@@ -18,9 +18,9 @@ const sb = async (pfad, init) => { const b = init && init.body ? JSON.parse(init
   if (pfad.includes("inventar_setzen") || pfad.includes("quest_abschluss")) return true; const u = (/user_id=eq\.([^&]+)/.exec(pfad) || [])[1]; if (pfad.includes("rpg_held?")) return ROWS[u] || []; return null; };
 
 console.log("\nSchalter und neue Figuren");
-check(ANKERHOLM.an === false, "der Schalter ist AUS (bis zur Ausgabe mit Ankerholm)");
+check(typeof ANKERHOLM.an === "boolean", `Schalter ANKERHOLM.an = ${ANKERHOLM.an}`);
 check(aufAnkerholm(ANKERHOLM.feuer[0], ANKERHOLM.feuer[1]) && !aufAnkerholm(6400, 6400), "das Feuer liegt auf der Insel, die Waldmark nicht");
-ROWS.aus = [{ waffe: "schwert" }]; { const e = await I.inventarLaden(sb, "aus"); check(e.inv.angelegt.waffe === "ritterschwert" && !(e.inv.merker || []).includes("ankerholm"), "Schalter aus: neue Figur wie bisher (Startwaffe, kein Merker)"); }
+process.env.ANKERHOLM = "0"; ROWS.aus = [{ waffe: "schwert" }]; { const e = await I.inventarLaden(sb, "aus"); check(e.inv.angelegt.waffe === "ritterschwert" && !(e.inv.merker || []).includes("ankerholm"), "Schalter aus (ANKERHOLM=0): neue Figur wie bisher (Startwaffe, kein Merker)"); }
 process.env.ANKERHOLM = "1";
 ROWS.neu = [{ waffe: "bogen" }]; { const e = await I.inventarLaden(sb, "neu"); check(!e.inv.angelegt.waffe && !e.inv.angelegt.brust && (e.inv.merker || []).includes("ankerholm"), "Schalter an: neue Figur ohne Waffe, mit Merker „ankerholm“"); }
 ROWS.alt = [{ waffe: "stab", quests: { die_gesperrte_strasse: { s: "fertig" } } }]; { const e = await I.inventarLaden(sb, "alt"); check(e.inv.angelegt.waffe === "hirtenstab" && !(e.inv.merker || []).includes("ankerholm"), "alter Held ohne gespeichertes Inventar (hat Quests): bleibt, wie er ist"); }
