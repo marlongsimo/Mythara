@@ -223,6 +223,18 @@ export type FigurArt = FigurLeinwand | Held3D;
 const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string; mass?: number; /** Angriffsbewegung je Stil (Stilwechsel) */ stile?: string[]; /** #160: Bewegung unter anderem Namen, z. B. { ruhe: "kreisen" } */ namen?: Record<string, string> }> = { bandit_dolch: { datei: "bandit3d", angriff: "stich", ersatz: "gegner.bandit.v003" },
   /* Mooshocker: Modell in echter Größe (0,7 m hoch) im Maßstab der Helden (2,0 m statt 1,8 m); die Gegnerhöhe (Name, Lebensbalken) kommt aus MONSTER.hoehe */
   mooshocker: { datei: "mooshocker3d", angriff: "kopfstoss", ersatz: "gegner.bandit.v003", mass: 2.0 },
+  /* #193 (Figuren ce2698f22, 59bc605bd, 18420751a): live sichtbare Gegner, bisher nur als 2D-Bild – die Junge Kröte nutzt das Modell der Riesenkröte (Höhe aus MONSTER.hoehe) */
+  schlammkroete: { datei: "schlammkroete3d", angriff: "zunge", ersatz: "gegner.bandit.v003" },
+  kroetchen: { datei: "schlammkroete3d", angriff: "zunge", ersatz: "gegner.bandit.v003" },
+  irrlicht: { datei: "irrlicht3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
+  moorleiche: { datei: "moorleiche3d", angriff: "faustschlag", ersatz: "gegner.bandit.v003" },
+  /* #193 Kampfkarten-Gegner (Figuren a55ccf063, ee75623d2, 137ab6847) – der Kornsack greift nicht an */
+  alte_unke: { datei: "alte_unke3d", angriff: "zunge", ersatz: "gegner.bandit.v003" },
+  kornsack: { datei: "kornsack3d", angriff: "treffer", ersatz: "gegner.bandit.v003" },
+  alwine: { datei: "alwine3d", angriff: "zauber", ersatz: "gegner.bandit.v003" },
+  /* #190 Ankerholm (Figuren fcd9aac98): Plünderer mit Axt, der Schwarze Ole mit Zweihänder (Rundumschlag: Bewegung „rundumschlag“) */
+  pluenderer: { datei: "bandit3d_pluenderer", angriff: "angriff_axt", ersatz: "gegner.bandit.v003" },
+  schwarzer_ole: { datei: "bandit3d_schwarzer_ole", angriff: "hieb2h", ersatz: "gegner.bandit.v003" },
   waldgolem: { datei: "waldgolem3d", angriff: "faustschlag", ersatz: "gegner.bandit.v003" },
   /* Phase 4 (#24): Banditen-Varianten und Hauptmann Rotmantel – eigene Modelle der Figuren-Fabrik, mit echtzeit=1 exportiert (Tempo stimmt) */
   bandit_spaeher: { datei: "bandit3d_spaeher", angriff: "dolchwurf", ersatz: "gegner.bandit.v003" },

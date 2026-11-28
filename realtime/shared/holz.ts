@@ -10,7 +10,7 @@ import STANDORTE_JSON from "./holz_standorte.json";
 import { SammelArt, SammelWerkzeug } from "./sammeln";
 export { hiebChance, SPLITTER_CHANCE, SPLITTER_MIN, SPLITTER_MAX } from "./sammeln";
 
-export type BaumArt = "eiche" | "tanne" | "eibe" | "moorweide" | "kernbaum" | "weltenbaum" | "waldgott" | "linde_totholz";
+export type BaumArt = "eiche" | "tanne" | "eibe" | "moorweide" | "kernbaum" | "weltenbaum" | "waldgott" | "linde_totholz" | "kiefer";
 export interface BaumDef extends SammelArt { art: BaumArt; /** = ertrag */ stamm: string; modell: string; stumpf: string; /** Höhe im Spiel (Felder) */ hoehe: number }
 const M = "img/objekte3d/skilling/holzfaellerei/";
 const B = (d: Omit<BaumDef, "ertrag">): BaumDef => ({ ...d, ertrag: d.stamm });
@@ -25,6 +25,9 @@ export const BAEUME: Record<BaumArt, BaumDef> = {
   waldgott: B({ art: "waldgott", name: "Baum des Waldgottes", level: 1, xp: 30, lo: 140, hi: 220, fall: 0, nachwachsen: 1, stamm: "holz_waldgott", modell: M + "weltenbaum_setzling.glb", stumpf: M + "weltenbaum_setzling-stumpf.glb", hoehe: 8.5, quest: "nordwald_waldsaebel" }),
   /* B1 „Der Wegstein“ (shared/quest_b1.ts): Totholz der alten Linde in Weidenhain – ein Span je Held, Holzfällerei 15, nur mit dem Auftrag von Agnes; fällt nie */
   linde_totholz: B({ art: "linde_totholz", name: "Totholz der Linde", level: 15, xp: 60, lo: 120, hi: 220, fall: 0, nachwachsen: 1, stamm: "lindenspan", modell: "img/objekte3d/baum-tot.glb", stumpf: "img/objekte3d/baum-tot.glb", hoehe: 4.5, quest: "weidenhain_der_wegstein" }),
+  /* #190 Ankerholm (Einsteiger-Insel): Kiefern für den neuen Mast der Seeschwalbe – Holzfällerei 1, nur mit der Quest „Gestrandet auf Ankerholm“; fällt nie
+     (jeder Neue braucht drei Stämme). Modell vorerst die Tanne. */
+  kiefer: B({ art: "kiefer", name: "Kiefer", level: 1, xp: 15, lo: 160, hi: 230, fall: 0, nachwachsen: 1, stamm: "stamm_kiefer", modell: M + "tanne.glb", stumpf: M + "tanne-stumpf.glb", hoehe: 6, quest: "ankerholm_gestrandet" }),
 };
 /** Ein Holzfäller-Baum in der Welt (Weltfelder; die Lichtungen und Feldwege trägt werkzeug/welt/lichtungen.mjs in die Gebiete ein) */
 export interface Holzbaum { id: string; art: BaumArt; x: number; y: number; region: string }

@@ -40,5 +40,6 @@
  {"id":"federn_39","objekt":"hoehle_federn_01","x":84,"y":70},
  {"id":"federn_40","objekt":"hoehle_federn_01","x":100,"y":55,"spiegeln":true},
  {"id":"feuerkorb_41","objekt":"moor_feuerkorb_01","x":104.5,"y":58.5},
- {"id":"feuerkorb_42","objekt":"moor_feuerkorb_01","x":104.5,"y":66.5}
+ {"id":"feuerkorb_42","objekt":"moor_feuerkorb_01","x":104.5,"y":66.5},
+ {"id":"warn_thronsaal_tor_stein","objekt":"moor_menhir_01","x":116.5,"y":62.5,"s":0.6}
 ]

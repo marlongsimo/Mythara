@@ -608,6 +608,11 @@ export const RUESTUNG_STUFE70: Record<"steinvogt" | "sturmfeder" | "frostschleie
 GEGENSTAENDE.glutsteinschild = { id: "glutsteinschild", name: "Glutsteinschild", platz: "nebenhand", art: "Schild", seltenheit: "selten", ebenen: ["schild.glutstein"],
   bild: "img/objekte3d/ausruestung/stufe40/schild.glutstein.webp", anforderung: { skill: "defense", level: 40 }, abwehr: { nah: 34, fern: 34, magie: -1 }, bonus: { geschick: 5, staerke: 3 },
   text: "Ein Schild aus Glutstein, in dem noch die Hitze des Tempels glimmt. Er schützt – und er treibt den Arm nach vorn." };
+/* #178: seltener Drop des Obersten Rabenpriesters (Rabenfokus, Modell von Figuren 3d4383bac), nur in der starken Fassung, etwa 1 : 100 je Sieg (config.ts).
+   Die übrigen Boss-Drops (Umhänge, Federamulett, Söldnerring, Kompass) warten auf die Plätze Hals/Ring/Umhang (A6). */
+GEGENSTAENDE.rabenfokus = { id: "rabenfokus", name: "Rabenfokus", platz: "nebenhand", art: "Fokus", seltenheit: "selten", ebenen: ["waffe.rabenfokus"],
+  bild: "img/objekte3d/beute/symbole/rabenfokus.webp", anforderung: { skill: "magie", level: 45 }, abwehr: { nah: 0, fern: 0, magie: 6 }, bonus: { genau: 6, magieStaerke: 4 },
+  text: "Eine schwarze Feder in einem Ring aus Splitterglas. Der Oberste Rabenpriester hat ihn nie aus der Hand gelegt." };
 
 /* #160 (Block H): Bausteine der Hochlande-Quests (shared/hochlande.ts, Kennungen nach doku/quests/h-bausteine.md) – Bilder vorerst aus dem Bestand */
 { const E = "img/objekte3d/skilling/erzeugnisse/", K = "img/objekte3d/skilling/kochen/symbole/", P = (g: string, f: string) => (GEGENSTAENDE[g] && GEGENSTAENDE[g].bild) || f;
@@ -873,3 +878,16 @@ for (const [id, b] of Object.entries(RUCKSACKBILDER)) if (GEGENSTAENDE[id]) { GE
 /* ───────── #170 Pets als Gegenstände (KANON fd1014fd0): im Rucksack, „Folgen lassen“ oder „Wegschicken“, in die Bank – gebunden, festes Bild ───────── */
 for (const P of Object.values(PETS)) GEGENSTAENDE[petGegenstand(P.id)] = { id: petGegenstand(P.id), name: P.name, art: "Begleiter", seltenheit: "legendaer", untauschbar: true, bild: P.bild,
   text: `Ein kleiner Begleiter, gefunden ${P.tat}. Aus dem Rucksack heraus folgt er dir – alle sehen ihn. Gebunden: nicht handelbar.` };
+
+/* ───────── A3 Tod (doku/konzepte/tod.md): interne Werte für „die 5 wertvollsten“, nur wo der Grundwert (laeden.ts grundwert) nicht passt ─────────
+   Barren: so viel wie die Erze dafür (handwerk.ts ERZ_JE_BARREN) plus ein Holz – sonst zählte ein Barren wie ein einzelnes Erz.
+   Federsiegel und Splitterkern: kauft kein Händler (Grundwert 0), sind aber begehrt (Eintritt zum Obersten Rabenpriester, Splitterbinden) – Wert wie ihre Seltenheit. */
+{ const TW: Record<string, number> = { barren_kupfer: 4, barren_eisen: 12, barren_schwarzeisen: 52, barren_sterneisen: 245, barren_splittereisen: 1025, barren_ureisen: 6120,
+    federsiegel: 25, splitterkern: 120 };
+  for (const [g, w] of Object.entries(TW)) if (GEGENSTAENDE[g]) GEGENSTAENDE[g].todWert = w; }
+
+/* #190 Ankerholm (Quest „Gestrandet auf Ankerholm“): Kiefernstamm für den Mast, Schiffsbeschläge vom Amboss – beides Questgegenstände (Bilder vorerst aus dem Bestand) */
+GEGENSTAENDE.stamm_kiefer = { id: "stamm_kiefer", name: "Kiefernstamm", art: "Questgegenstand", seltenheit: "anfaenger", untauschbar: true, stapel: 10, bild: "img/objekte3d/skilling/erzeugnisse/stamm_tanne.webp",
+  text: "Ein gerader Kiefernstamm von der Insel. Telse braucht drei davon für den neuen Mast der Seeschwalbe." };
+GEGENSTAENDE.schiffsbeschlaege = { id: "schiffsbeschlaege", name: "Schiffsbeschläge", art: "Questgegenstand", seltenheit: "anfaenger", untauschbar: true, bild: "img/objekte3d/skilling/erzeugnisse/barren_kupfer.webp",
+  text: "Kupferne Beschläge für Mast und Ruder der Seeschwalbe, frisch vom Amboss. Telse wartet darauf." };

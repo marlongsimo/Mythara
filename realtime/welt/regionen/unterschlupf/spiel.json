@@ -74,6 +74,19 @@
      9626.5
     ]
    }
+  },
+  {
+   "id": "warn_kammer_tuer",
+   "art": "lesen",
+   "x": 86.8,
+   "y": 32.9,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Stein der Wacht. In diesen Stein ist das Zeichen der Wacht geschlagen. Wer hier fällt, erwacht in der Waldmark – und behält alles, was er trug.",
+    "warnung": "sicher",
+    "boss": "Rotmantel"
+   }
   }
  ],
  "ausgaenge": [],

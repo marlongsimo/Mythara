@@ -1,0 +1,5259 @@
+{
+ "hinweis": "Kleinorte (kleinorte_bauen.py): gebaute Orte der freigegebenen Schritte – Namen (auch in ortsnamen.json mit „ko“), Lesestellen, Lage. Weltfelder.",
+ "schritte": [
+  "schritt1",
+  "schritt2"
+ ],
+ "orte": [
+  {
+   "id": "ko_1",
+   "name": "Der Hängende Stein",
+   "art": "stein",
+   "land": "Grenzland",
+   "x": 6095.0,
+   "y": 6542.6,
+   "lesestelle": "ko_1_l",
+   "besonders": true,
+   "abseits": true,
+   "region": "fl_186_198"
+  },
+  {
+   "id": "ko_2",
+   "name": "Galgenhügel",
+   "art": "ruine",
+   "land": "Grenzland",
+   "x": 6283.0,
+   "y": 6523.0,
+   "lesestelle": "ko_2_l",
+   "besonders": true,
+   "abseits": false,
+   "region": "westmark"
+  },
+  {
+   "id": "ko_3",
+   "name": "Die Sieben Linden",
+   "art": "schrein",
+   "land": "Grenzland",
+   "x": 6052.0,
+   "y": 6358.0,
+   "lesestelle": "ko_3_l",
+   "besonders": true,
+   "abseits": true,
+   "region": "fl_186_198"
+  },
+  {
+   "id": "ko_4",
+   "name": "Hohe Heide",
+   "art": "hof",
+   "land": "Grenzland",
+   "x": 6207.0,
+   "y": 6469.0,
+   "lesestelle": "ko_4_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "westried"
+  },
+  {
+   "id": "ko_5",
+   "name": "Brandstätte",
+   "art": "ruine",
+   "land": "Grenzland",
+   "x": 6568.0,
+   "y": 6559.0,
+   "lesestelle": "ko_5_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "waldweg"
+  },
+  {
+   "id": "ko_6",
+   "name": "Moosschrein",
+   "art": "schrein",
+   "land": "Grenzland",
+   "x": 6578.1,
+   "y": 6448.9,
+   "lesestelle": "ko_6_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "osthof"
+  },
+  {
+   "id": "ko_7",
+   "name": "Rübenkreuz",
+   "art": "schrein",
+   "land": "Grenzland",
+   "x": 6377.6,
+   "y": 6500.4,
+   "lesestelle": "ko_7_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "waldweg"
+  },
+  {
+   "id": "ko_8",
+   "name": "Kiefernwarte",
+   "art": "turm",
+   "land": "Grenzland",
+   "x": 6657.5,
+   "y": 6617.1,
+   "lesestelle": "ko_8_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "graufurt"
+  },
+  {
+   "id": "ko_9",
+   "name": "Hof am Dorfteich",
+   "art": "hof",
+   "land": "Grenzland",
+   "x": 6381.7,
+   "y": 6567.4,
+   "lesestelle": "ko_9_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "waldweg"
+  },
+  {
+   "id": "ko_10",
+   "name": "Nesselnest",
+   "art": "banditen",
+   "land": "Grenzland",
+   "x": 6118.0,
+   "y": 6382.0,
+   "lesestelle": "ko_10_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_198"
+  },
+  {
+   "id": "ko_11",
+   "name": "Versteck am Schwarzwasser",
+   "art": "banditen",
+   "land": "Grenzland",
+   "x": 6762.9,
+   "y": 6448.3,
+   "lesestelle": "ko_11_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "graufurt"
+  },
+  {
+   "id": "ko_12",
+   "name": "Krummer Turm",
+   "art": "turm",
+   "land": "Grenzland",
+   "x": 6129.0,
+   "y": 6598.0,
+   "lesestelle": "ko_12_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_198"
+  },
+  {
+   "id": "ko_13",
+   "name": "Eschenau",
+   "art": "weiler",
+   "land": "Grenzland",
+   "x": 6502.7,
+   "y": 6384.1,
+   "lesestelle": "ko_13_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "nordsaum"
+  },
+  {
+   "id": "ko_14",
+   "name": "Hopfenhof",
+   "art": "hof",
+   "land": "Grenzland",
+   "x": 6184.4,
+   "y": 6632.2,
+   "lesestelle": "ko_14_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "aschenwerth"
+  },
+  {
+   "id": "ko_15",
+   "name": "Rübenschrein",
+   "art": "schrein",
+   "land": "Grenzland",
+   "x": 6309.0,
+   "y": 6397.0,
+   "lesestelle": "ko_15_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "nordwald"
+  },
+  {
+   "id": "ko_16",
+   "name": "Stiller Schrein",
+   "art": "schrein",
+   "land": "Grenzland",
+   "x": 6693.0,
+   "y": 6376.0,
+   "lesestelle": "ko_16_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "nordsaum"
+  },
+  {
+   "id": "ko_17",
+   "name": "Hinterm Moor",
+   "art": "brunnen",
+   "land": "Grenzland",
+   "x": 6706.5,
+   "y": 6705.5,
+   "lesestelle": "ko_17_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "graufurt"
+  },
+  {
+   "id": "ko_18",
+   "name": "Leere Mauern",
+   "art": "ruine",
+   "land": "Grenzland",
+   "x": 6376.0,
+   "y": 6655.0,
+   "lesestelle": "ko_18_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "waldweg"
+  },
+  {
+   "id": "ko_19",
+   "name": "Distelbrunnen",
+   "art": "brunnen",
+   "land": "Grenzland",
+   "x": 6779.9,
+   "y": 6573.6,
+   "lesestelle": "ko_19_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "graufurt"
+  },
+  {
+   "id": "ko_20",
+   "name": "Bruns Meiler",
+   "art": "koehler",
+   "land": "Grenzland",
+   "x": 6543.0,
+   "y": 6646.0,
+   "lesestelle": "ko_20_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "waldweg"
+  },
+  {
+   "id": "ko_21",
+   "name": "Hungerhof",
+   "art": "hof",
+   "land": "Grenzland",
+   "x": 6635.0,
+   "y": 6488.4,
+   "lesestelle": "ko_21_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "osthang"
+  },
+  {
+   "id": "ko_22",
+   "name": "Hilles Turm",
+   "art": "turm",
+   "land": "Grenzland",
+   "x": 6645.1,
+   "y": 6744.9,
+   "lesestelle": "ko_22_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "osthang"
+  },
+  {
+   "id": "ko_23",
+   "name": "Igelwarte",
+   "art": "turm",
+   "land": "Grenzland",
+   "x": 6450.8,
+   "y": 6575.1,
+   "lesestelle": "ko_23_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "waldweg"
+  },
+  {
+   "id": "ko_24",
+   "name": "Alkes Schrein",
+   "art": "schrein",
+   "land": "Grenzland",
+   "x": 6399.0,
+   "y": 6388.0,
+   "lesestelle": "ko_24_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "nordwald"
+  },
+  {
+   "id": "ko_25",
+   "name": "Spukhof",
+   "art": "hof",
+   "land": "Grenzland",
+   "x": 6444.9,
+   "y": 6498.0,
+   "lesestelle": "ko_25_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "waldweg"
+  },
+  {
+   "id": "ko_26",
+   "name": "Telses Schrein",
+   "art": "schrein",
+   "land": "Grenzland",
+   "x": 6195.0,
+   "y": 6358.0,
+   "lesestelle": "ko_26_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "westried"
+  },
+  {
+   "id": "ko_27",
+   "name": "Neusiedel",
+   "art": "weiler",
+   "land": "Grenzland",
+   "x": 6197.0,
+   "y": 6547.0,
+   "lesestelle": "ko_27_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "westried"
+  },
+  {
+   "id": "ko_28",
+   "name": "Eilerts Meiler",
+   "art": "koehler",
+   "land": "Grenzland",
+   "x": 6627.0,
+   "y": 6352.0,
+   "lesestelle": "ko_28_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "nordsaum"
+  },
+  {
+   "id": "ko_29",
+   "name": "Gerstenhof",
+   "art": "hof",
+   "land": "Grenzland",
+   "x": 6120.0,
+   "y": 6472.0,
+   "lesestelle": "ko_29_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_198"
+  },
+  {
+   "id": "ko_30",
+   "name": "Erlenbrunnen",
+   "art": "brunnen",
+   "land": "Grenzland",
+   "x": 6635.0,
+   "y": 6567.2,
+   "lesestelle": "ko_30_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "osthang"
+  },
+  {
+   "id": "ko_31",
+   "name": "Jagdlager",
+   "art": "jaeger",
+   "land": "Grenzland",
+   "x": 6519.8,
+   "y": 6742.7,
+   "lesestelle": "ko_31_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "weidenhain"
+  },
+  {
+   "id": "ko_32",
+   "name": "Eschenhof",
+   "art": "hof",
+   "land": "Grenzland",
+   "x": 6601.7,
+   "y": 6714.5,
+   "lesestelle": "ko_32_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "osthang"
+  },
+  {
+   "id": "ko_33",
+   "name": "Lerchenhof",
+   "art": "hof",
+   "land": "Grenzland",
+   "x": 6264.0,
+   "y": 6577.0,
+   "lesestelle": "ko_33_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "westried"
+  },
+  {
+   "id": "ko_34",
+   "name": "Bettlerschrein",
+   "art": "schrein",
+   "land": "Grenzland",
+   "x": 6388.9,
+   "y": 6750.5,
+   "lesestelle": "ko_34_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "rabenmoor"
+  },
+  {
+   "id": "ko_35",
+   "name": "Immes Turm",
+   "art": "turm",
+   "land": "Grenzland",
+   "x": 6165.0,
+   "y": 6508.0,
+   "lesestelle": "ko_35_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "westried"
+  },
+  {
+   "id": "ko_36",
+   "name": "Kleindorf",
+   "art": "weiler",
+   "land": "Grenzland",
+   "x": 6230.3,
+   "y": 6726.7,
+   "lesestelle": "ko_36_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "aschenwerth"
+  },
+  {
+   "id": "ko_37",
+   "name": "Bienenschrein",
+   "art": "schrein",
+   "land": "Grenzland",
+   "x": 6471.0,
+   "y": 6340.0,
+   "lesestelle": "ko_37_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "nordsaum"
+  },
+  {
+   "id": "ko_38",
+   "name": "Ruprechts Schrein",
+   "art": "schrein",
+   "land": "Grenzland",
+   "x": 6777.1,
+   "y": 6751.7,
+   "lesestelle": "ko_38_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "graufurt"
+  },
+  {
+   "id": "ko_39",
+   "name": "Birkennest",
+   "art": "banditen",
+   "land": "Grenzland",
+   "x": 6762.7,
+   "y": 6671.1,
+   "lesestelle": "ko_39_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "graufurt"
+  },
+  {
+   "id": "ko_40",
+   "name": "Martens Schrein",
+   "art": "schrein",
+   "land": "Grenzland",
+   "x": 6237.0,
+   "y": 6418.0,
+   "lesestelle": "ko_40_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "westried"
+  },
+  {
+   "id": "ko_41",
+   "name": "Rußiger Meiler",
+   "art": "koehler",
+   "land": "Grenzland",
+   "x": 6273.0,
+   "y": 6466.0,
+   "lesestelle": "ko_41_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "westmark"
+  },
+  {
+   "id": "ko_42",
+   "name": "Tinis Hof",
+   "art": "hof",
+   "land": "Grenzland",
+   "x": 6320.0,
+   "y": 6613.0,
+   "lesestelle": "ko_42_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "westmark"
+  },
+  {
+   "id": "ko_43",
+   "name": "Flachskreuz",
+   "art": "schrein",
+   "land": "Grenzland",
+   "x": 6171.0,
+   "y": 6412.0,
+   "lesestelle": "ko_43_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "westried"
+  },
+  {
+   "id": "ko_44",
+   "name": "Hinter den Birken",
+   "art": "hof",
+   "land": "Grenzland",
+   "x": 6273.0,
+   "y": 6349.0,
+   "lesestelle": "ko_44_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "nordwald"
+  },
+  {
+   "id": "ko_45",
+   "name": "Hasellager",
+   "art": "jaeger",
+   "land": "Grenzland",
+   "x": 6479.0,
+   "y": 6634.0,
+   "lesestelle": "ko_45_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "waldweg"
+  },
+  {
+   "id": "ko_46",
+   "name": "Gretes Turm",
+   "art": "turm",
+   "land": "Grenzland",
+   "x": 6507.0,
+   "y": 6583.0,
+   "lesestelle": "ko_46_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "waldweg"
+  },
+  {
+   "id": "ko_47",
+   "name": "Hof am Rotbach",
+   "art": "hof",
+   "land": "Grenzland",
+   "x": 6616.1,
+   "y": 6655.3,
+   "lesestelle": "ko_47_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "osthang"
+  },
+  {
+   "id": "ko_48",
+   "name": "Bernds Hof",
+   "art": "hof",
+   "land": "Grenzland",
+   "x": 6646.3,
+   "y": 6412.6,
+   "lesestelle": "ko_48_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "osthang"
+  },
+  {
+   "id": "ko_49",
+   "name": "Schlehenlager",
+   "art": "jaeger",
+   "land": "Grenzland",
+   "x": 6337.2,
+   "y": 6347.6,
+   "lesestelle": "ko_49_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "nordwald"
+  },
+  {
+   "id": "ko_50",
+   "name": "Hirschlager",
+   "art": "jaeger",
+   "land": "Grenzland",
+   "x": 6551.0,
+   "y": 6340.0,
+   "lesestelle": "ko_50_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "nordsaum"
+  },
+  {
+   "id": "ko_51",
+   "name": "Fallenstellerlager",
+   "art": "jaeger",
+   "land": "Grenzland",
+   "x": 6383.0,
+   "y": 6439.0,
+   "lesestelle": "ko_51_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "nordwald"
+  },
+  {
+   "id": "ko_52",
+   "name": "Kiefernmeiler",
+   "art": "koehler",
+   "land": "Grenzland",
+   "x": 6420.0,
+   "y": 6619.0,
+   "lesestelle": "ko_52_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "waldweg"
+  },
+  {
+   "id": "ko_53",
+   "name": "Holunderschrein",
+   "art": "schrein",
+   "land": "Grenzland",
+   "x": 6330.0,
+   "y": 6445.0,
+   "lesestelle": "ko_53_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "nordwald"
+  },
+  {
+   "id": "ko_54",
+   "name": "Tammes Meiler",
+   "art": "koehler",
+   "land": "Grenzland",
+   "x": 6588.0,
+   "y": 6397.0,
+   "lesestelle": "ko_54_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "nordsaum"
+  },
+  {
+   "id": "ko_55",
+   "name": "Holunderhof",
+   "art": "hof",
+   "land": "Grenzland",
+   "x": 6759.1,
+   "y": 6509.5,
+   "lesestelle": "ko_55_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "graufurt"
+  },
+  {
+   "id": "ko_56",
+   "name": "Leerer Turm",
+   "art": "turm",
+   "land": "Grenzland",
+   "x": 6322.9,
+   "y": 6559.9,
+   "lesestelle": "ko_56_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "westmark"
+  },
+  {
+   "id": "ko_57",
+   "name": "Birkenwinkel",
+   "art": "weiler",
+   "land": "Grenzland",
+   "x": 6709.4,
+   "y": 6646.7,
+   "lesestelle": "ko_57_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "graufurt"
+  },
+  {
+   "id": "ko_58",
+   "name": "Altes Gemäuer",
+   "art": "ruine",
+   "land": "Grenzland",
+   "x": 6598.0,
+   "y": 6601.0,
+   "lesestelle": "ko_58_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "osthang"
+  },
+  {
+   "id": "ko_59",
+   "name": "Schlehenkate",
+   "art": "fischer",
+   "land": "Grenzland",
+   "x": 6078.0,
+   "y": 6427.0,
+   "lesestelle": "ko_59_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_198"
+  },
+  {
+   "id": "ko_60",
+   "name": "Grenzstein",
+   "art": "stein",
+   "land": "Grenzland",
+   "x": 6082.0,
+   "y": 6340.0,
+   "lesestelle": "ko_60_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_198"
+  },
+  {
+   "id": "ko_61",
+   "name": "Ansgars Brunnen",
+   "art": "brunnen",
+   "land": "Grenzland",
+   "x": 6273.0,
+   "y": 6634.0,
+   "lesestelle": "ko_61_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "westmark"
+  },
+  {
+   "id": "ko_62",
+   "name": "Hünengrab",
+   "art": "stein",
+   "land": "Fahle Weiten",
+   "x": 6298.0,
+   "y": 5415.0,
+   "lesestelle": "ko_62_l",
+   "besonders": true,
+   "abseits": true,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "ko_63",
+   "name": "Die Windharfe",
+   "art": "turm",
+   "land": "Fahle Weiten",
+   "x": 6184.0,
+   "y": 5582.0,
+   "lesestelle": "ko_63_l",
+   "besonders": true,
+   "abseits": true,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "ko_64",
+   "name": "Krähenbaum",
+   "art": "schrein",
+   "land": "Fahle Weiten",
+   "x": 5998.0,
+   "y": 5754.0,
+   "lesestelle": "ko_64_l",
+   "besonders": true,
+   "abseits": true,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "ko_65",
+   "name": "Der Versunkene Hof",
+   "art": "ruine",
+   "land": "Fahle Weiten",
+   "x": 6759.0,
+   "y": 6225.0,
+   "lesestelle": "ko_65_l",
+   "besonders": true,
+   "abseits": true,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_66",
+   "name": "Hirtenrast",
+   "art": "hirten",
+   "land": "Fahle Weiten",
+   "x": 6699.0,
+   "y": 5851.0,
+   "lesestelle": "ko_66_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_169"
+  },
+  {
+   "id": "ko_67",
+   "name": "Binsenruh",
+   "art": "ruine",
+   "land": "Fahle Weiten",
+   "x": 6292.0,
+   "y": 5884.0,
+   "lesestelle": "ko_67_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_68",
+   "name": "Ottos Kate",
+   "art": "fischer",
+   "land": "Fahle Weiten",
+   "x": 6552.0,
+   "y": 6049.0,
+   "lesestelle": "ko_68_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_69",
+   "name": "Stille Mühle",
+   "art": "muehle",
+   "land": "Fahle Weiten",
+   "x": 6675.0,
+   "y": 6187.0,
+   "lesestelle": "ko_69_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_70",
+   "name": "Kate am Ententeich",
+   "art": "fischer",
+   "land": "Fahle Weiten",
+   "x": 6171.0,
+   "y": 5947.0,
+   "lesestelle": "ko_70_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_71",
+   "name": "Volkers Hof",
+   "art": "hof",
+   "land": "Fahle Weiten",
+   "x": 6369.0,
+   "y": 6286.0,
+   "lesestelle": "ko_71_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_72",
+   "name": "Schwarzhof",
+   "art": "hof",
+   "land": "Fahle Weiten",
+   "x": 6402.0,
+   "y": 5782.0,
+   "lesestelle": "ko_72_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "ko_73",
+   "name": "Ödes Feld",
+   "art": "stein",
+   "land": "Fahle Weiten",
+   "x": 6595.0,
+   "y": 6220.0,
+   "lesestelle": "ko_73_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_74",
+   "name": "Wolfsnest",
+   "art": "banditen",
+   "land": "Fahle Weiten",
+   "x": 6229.0,
+   "y": 5719.0,
+   "lesestelle": "ko_74_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "ko_75",
+   "name": "Borstkreuz",
+   "art": "schrein",
+   "land": "Fahle Weiten",
+   "x": 6759.0,
+   "y": 6028.0,
+   "lesestelle": "ko_75_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_76",
+   "name": "Elsternest",
+   "art": "banditen",
+   "land": "Fahle Weiten",
+   "x": 6121.0,
+   "y": 5893.0,
+   "lesestelle": "ko_76_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_77",
+   "name": "Mettes Kate",
+   "art": "fischer",
+   "land": "Fahle Weiten",
+   "x": 6153.0,
+   "y": 6082.0,
+   "lesestelle": "ko_77_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_78",
+   "name": "Hirtenschrein",
+   "art": "schrein",
+   "land": "Fahle Weiten",
+   "x": 6513.0,
+   "y": 6250.0,
+   "lesestelle": "ko_78_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_79",
+   "name": "Lager am Moorgraben",
+   "art": "jaeger",
+   "land": "Fahle Weiten",
+   "x": 6900.0,
+   "y": 6629.0,
+   "lesestelle": "ko_79_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "ostufer"
+  },
+  {
+   "id": "ko_80",
+   "name": "Moornest",
+   "art": "banditen",
+   "land": "Fahle Weiten",
+   "x": 6463.0,
+   "y": 5971.0,
+   "lesestelle": "ko_80_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_81",
+   "name": "Wiebkes Hof",
+   "art": "hof",
+   "land": "Fahle Weiten",
+   "x": 6681.0,
+   "y": 6061.0,
+   "lesestelle": "ko_81_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_82",
+   "name": "Hinterm Wald",
+   "art": "stein",
+   "land": "Fahle Weiten",
+   "x": 6139.0,
+   "y": 5728.0,
+   "lesestelle": "ko_82_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "ko_83",
+   "name": "Wolfswarte",
+   "art": "turm",
+   "land": "Fahle Weiten",
+   "x": 6627.0,
+   "y": 5680.0,
+   "lesestelle": "ko_83_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_169"
+  },
+  {
+   "id": "ko_84",
+   "name": "Torfkate",
+   "art": "fischer",
+   "land": "Fahle Weiten",
+   "x": 6225.0,
+   "y": 5494.0,
+   "lesestelle": "ko_84_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "ko_85",
+   "name": "Sumpfschrein",
+   "art": "schrein",
+   "land": "Fahle Weiten",
+   "x": 6288.0,
+   "y": 5959.0,
+   "lesestelle": "ko_85_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_86",
+   "name": "Rabenhof",
+   "art": "hof",
+   "land": "Fahle Weiten",
+   "x": 6537.0,
+   "y": 5803.0,
+   "lesestelle": "ko_86_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_169"
+  },
+  {
+   "id": "ko_87",
+   "name": "Fennas Jagdhütte",
+   "art": "jaeger",
+   "land": "Fahle Weiten",
+   "x": 6344.0,
+   "y": 6091.0,
+   "lesestelle": "ko_87_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_88",
+   "name": "Föhrenfeld",
+   "art": "weiler",
+   "land": "Fahle Weiten",
+   "x": 6539.0,
+   "y": 6136.0,
+   "lesestelle": "ko_88_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_89",
+   "name": "Pfeifenhof",
+   "art": "hof",
+   "land": "Fahle Weiten",
+   "x": 6210.0,
+   "y": 6208.0,
+   "lesestelle": "ko_89_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_90",
+   "name": "Ginsterwarte",
+   "art": "turm",
+   "land": "Fahle Weiten",
+   "x": 6450.0,
+   "y": 6031.0,
+   "lesestelle": "ko_90_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_91",
+   "name": "Dörtes Turm",
+   "art": "turm",
+   "land": "Fahle Weiten",
+   "x": 6864.0,
+   "y": 6703.0,
+   "lesestelle": "ko_91_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "ostufer"
+  },
+  {
+   "id": "ko_92",
+   "name": "Binsenstein",
+   "art": "stein",
+   "land": "Fahle Weiten",
+   "x": 6457.0,
+   "y": 6232.0,
+   "lesestelle": "ko_92_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_93",
+   "name": "Elsterstein",
+   "art": "stein",
+   "land": "Fahle Weiten",
+   "x": 6331.0,
+   "y": 5722.0,
+   "lesestelle": "ko_93_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "ko_94",
+   "name": "Tiefer Brunnen",
+   "art": "brunnen",
+   "land": "Fahle Weiten",
+   "x": 6558.0,
+   "y": 5911.0,
+   "lesestelle": "ko_94_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_95",
+   "name": "Lerchenbrunnen",
+   "art": "brunnen",
+   "land": "Fahle Weiten",
+   "x": 6839.5,
+   "y": 6625.5,
+   "lesestelle": "ko_95_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "ostufer"
+  },
+  {
+   "id": "ko_96",
+   "name": "Bei den Steinen",
+   "art": "stein",
+   "land": "Fahle Weiten",
+   "x": 6748.0,
+   "y": 5902.0,
+   "lesestelle": "ko_96_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_97",
+   "name": "Rolfs Schrein",
+   "art": "schrein",
+   "land": "Fahle Weiten",
+   "x": 6261.0,
+   "y": 6088.0,
+   "lesestelle": "ko_97_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_98",
+   "name": "Konrads Schrein",
+   "art": "schrein",
+   "land": "Fahle Weiten",
+   "x": 6486.0,
+   "y": 5902.0,
+   "lesestelle": "ko_98_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_99",
+   "name": "Bleichruh",
+   "art": "ruine",
+   "land": "Fahle Weiten",
+   "x": 6754.0,
+   "y": 6097.0,
+   "lesestelle": "ko_99_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_100",
+   "name": "Harms Jagdhütte",
+   "art": "jaeger",
+   "land": "Fahle Weiten",
+   "x": 6386.0,
+   "y": 6052.0,
+   "lesestelle": "ko_100_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_101",
+   "name": "Am Dornbusch",
+   "art": "stein",
+   "land": "Fahle Weiten",
+   "x": 6847.0,
+   "y": 6466.0,
+   "lesestelle": "ko_101_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "ostufer"
+  },
+  {
+   "id": "ko_102",
+   "name": "Meiler am Eulenbach",
+   "art": "koehler",
+   "land": "Fahle Weiten",
+   "x": 6708.0,
+   "y": 5965.0,
+   "lesestelle": "ko_102_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_103",
+   "name": "Josts Turm",
+   "art": "turm",
+   "land": "Fahle Weiten",
+   "x": 6681.0,
+   "y": 5650.0,
+   "lesestelle": "ko_103_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_169"
+  },
+  {
+   "id": "ko_104",
+   "name": "Alte Warte",
+   "art": "turm",
+   "land": "Fahle Weiten",
+   "x": 6516.0,
+   "y": 5725.0,
+   "lesestelle": "ko_104_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_169"
+  },
+  {
+   "id": "ko_105",
+   "name": "Nebelau",
+   "art": "weiler",
+   "land": "Fahle Weiten",
+   "x": 6614.0,
+   "y": 6163.0,
+   "lesestelle": "ko_105_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_106",
+   "name": "Am Stillen Teich",
+   "art": "ruine",
+   "land": "Fahle Weiten",
+   "x": 6226.0,
+   "y": 5917.0,
+   "lesestelle": "ko_106_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_107",
+   "name": "Erikalager",
+   "art": "jaeger",
+   "land": "Fahle Weiten",
+   "x": 6680.0,
+   "y": 6259.0,
+   "lesestelle": "ko_107_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_108",
+   "name": "Diebeslager",
+   "art": "banditen",
+   "land": "Fahle Weiten",
+   "x": 6232.0,
+   "y": 5986.0,
+   "lesestelle": "ko_108_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_109",
+   "name": "Am Krummen Pfad",
+   "art": "stein",
+   "land": "Fahle Weiten",
+   "x": 6292.0,
+   "y": 5782.0,
+   "lesestelle": "ko_109_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "ko_110",
+   "name": "Kranichhof",
+   "art": "hof",
+   "land": "Fahle Weiten",
+   "x": 6570.0,
+   "y": 5977.0,
+   "lesestelle": "ko_110_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_111",
+   "name": "Ginsterturm",
+   "art": "turm",
+   "land": "Fahle Weiten",
+   "x": 6207.0,
+   "y": 5857.0,
+   "lesestelle": "ko_111_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_112",
+   "name": "Borstschrein",
+   "art": "schrein",
+   "land": "Fahle Weiten",
+   "x": 6078.0,
+   "y": 5845.0,
+   "lesestelle": "ko_112_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "ko_113",
+   "name": "Wacholderstein",
+   "art": "stein",
+   "land": "Fahle Weiten",
+   "x": 6157.0,
+   "y": 6307.0,
+   "lesestelle": "ko_113_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_114",
+   "name": "Schrein der Ertrunkenen",
+   "art": "schrein",
+   "land": "Fahle Weiten",
+   "x": 6078.0,
+   "y": 5713.0,
+   "lesestelle": "ko_114_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "ko_115",
+   "name": "Kranichnest",
+   "art": "banditen",
+   "land": "Fahle Weiten",
+   "x": 6907.0,
+   "y": 6523.0,
+   "lesestelle": "ko_115_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "ostufer"
+  },
+  {
+   "id": "ko_116",
+   "name": "Dornwarte",
+   "art": "turm",
+   "land": "Fahle Weiten",
+   "x": 6399.0,
+   "y": 6229.0,
+   "lesestelle": "ko_116_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_117",
+   "name": "Rabenau",
+   "art": "weiler",
+   "land": "Fahle Weiten",
+   "x": 6653.0,
+   "y": 6007.0,
+   "lesestelle": "ko_117_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_118",
+   "name": "Langes Feld",
+   "art": "ruine",
+   "land": "Fahle Weiten",
+   "x": 6151.0,
+   "y": 6151.0,
+   "lesestelle": "ko_118_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_119",
+   "name": "Drei Höfe",
+   "art": "weiler",
+   "land": "Fahle Weiten",
+   "x": 6455.0,
+   "y": 6157.0,
+   "lesestelle": "ko_119_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_120",
+   "name": "Hof am Kreuzbach",
+   "art": "hof",
+   "land": "Fahle Weiten",
+   "x": 6297.0,
+   "y": 6298.0,
+   "lesestelle": "ko_120_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_121",
+   "name": "Hof am Weidengraben",
+   "art": "hof",
+   "land": "Fahle Weiten",
+   "x": 6507.0,
+   "y": 6004.0,
+   "lesestelle": "ko_121_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_122",
+   "name": "Hof am Hasenbach",
+   "art": "hof",
+   "land": "Fahle Weiten",
+   "x": 6618.0,
+   "y": 6058.0,
+   "lesestelle": "ko_122_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_123",
+   "name": "Lerchenlager",
+   "art": "jaeger",
+   "land": "Fahle Weiten",
+   "x": 6281.0,
+   "y": 6037.0,
+   "lesestelle": "ko_123_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_124",
+   "name": "Versteck am Erlenbach",
+   "art": "banditen",
+   "land": "Fahle Weiten",
+   "x": 6094.0,
+   "y": 6265.0,
+   "lesestelle": "ko_124_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_125",
+   "name": "Torfturm",
+   "art": "turm",
+   "land": "Fahle Weiten",
+   "x": 6423.0,
+   "y": 6112.0,
+   "lesestelle": "ko_125_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_126",
+   "name": "Krüppelstein",
+   "art": "stein",
+   "land": "Fahle Weiten",
+   "x": 6625.0,
+   "y": 5770.0,
+   "lesestelle": "ko_126_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_169"
+  },
+  {
+   "id": "ko_127",
+   "name": "Wegelagerer",
+   "art": "banditen",
+   "land": "Fahle Weiten",
+   "x": 6175.0,
+   "y": 5674.0,
+   "lesestelle": "ko_127_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "ko_128",
+   "name": "Krüppelhof",
+   "art": "hof",
+   "land": "Fahle Weiten",
+   "x": 6342.0,
+   "y": 6157.0,
+   "lesestelle": "ko_128_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_129",
+   "name": "Alter Turm",
+   "art": "turm",
+   "land": "Fahle Weiten",
+   "x": 6114.0,
+   "y": 5797.0,
+   "lesestelle": "ko_129_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "ko_130",
+   "name": "Föhrenau",
+   "art": "weiler",
+   "land": "Fahle Weiten",
+   "x": 6254.0,
+   "y": 6250.0,
+   "lesestelle": "ko_130_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_131",
+   "name": "Riekes Turm",
+   "art": "turm",
+   "land": "Fahle Weiten",
+   "x": 6483.0,
+   "y": 5827.0,
+   "lesestelle": "ko_131_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_169"
+  },
+  {
+   "id": "ko_132",
+   "name": "Erikahof",
+   "art": "hof",
+   "land": "Fahle Weiten",
+   "x": 6189.0,
+   "y": 5761.0,
+   "lesestelle": "ko_132_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "ko_133",
+   "name": "Totenstein",
+   "art": "stein",
+   "land": "Fahle Weiten",
+   "x": 6598.0,
+   "y": 6289.0,
+   "lesestelle": "ko_133_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_134",
+   "name": "Bleichschrein",
+   "art": "schrein",
+   "land": "Fahle Weiten",
+   "x": 6366.0,
+   "y": 5911.0,
+   "lesestelle": "ko_134_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_135",
+   "name": "Galgenvogelnest",
+   "art": "banditen",
+   "land": "Fahle Weiten",
+   "x": 6532.0,
+   "y": 6193.0,
+   "lesestelle": "ko_135_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_136",
+   "name": "Am Kahlen Berg",
+   "art": "hof",
+   "land": "Fahle Weiten",
+   "x": 6627.0,
+   "y": 5830.0,
+   "lesestelle": "ko_136_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_169"
+  },
+  {
+   "id": "ko_137",
+   "name": "Hohe Wacht",
+   "art": "turm",
+   "land": "Fahle Weiten",
+   "x": 6868.3,
+   "y": 6566.1,
+   "lesestelle": "ko_137_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "ostufer"
+  },
+  {
+   "id": "ko_138",
+   "name": "Wacholderwarte",
+   "art": "turm",
+   "land": "Fahle Weiten",
+   "x": 6153.0,
+   "y": 5848.0,
+   "lesestelle": "ko_138_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "ko_139",
+   "name": "Sumpfkreuz",
+   "art": "schrein",
+   "land": "Fahle Weiten",
+   "x": 6531.0,
+   "y": 5860.0,
+   "lesestelle": "ko_139_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_140",
+   "name": "Schwarzkate",
+   "art": "fischer",
+   "land": "Fahle Weiten",
+   "x": 6174.0,
+   "y": 6025.0,
+   "lesestelle": "ko_140_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_141",
+   "name": "Pfeifenstein",
+   "art": "stein",
+   "land": "Fahle Weiten",
+   "x": 6037.0,
+   "y": 5794.0,
+   "lesestelle": "ko_141_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "ko_142",
+   "name": "Netzhütte",
+   "art": "fischer",
+   "land": "Fahle Weiten",
+   "x": 6633.0,
+   "y": 5596.0,
+   "lesestelle": "ko_142_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_169"
+  },
+  {
+   "id": "ko_143",
+   "name": "Heideturm",
+   "art": "turm",
+   "land": "Fahle Weiten",
+   "x": 6807.0,
+   "y": 6697.0,
+   "lesestelle": "ko_143_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "ostufer"
+  },
+  {
+   "id": "ko_144",
+   "name": "Am Wolfsbuckel",
+   "art": "weiler",
+   "land": "Fahle Weiten",
+   "x": 6686.0,
+   "y": 6130.0,
+   "lesestelle": "ko_144_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_145",
+   "name": "Im Grund",
+   "art": "stein",
+   "land": "Fahle Weiten",
+   "x": 6412.0,
+   "y": 5956.0,
+   "lesestelle": "ko_145_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_146",
+   "name": "Witwenschrein",
+   "art": "schrein",
+   "land": "Fahle Weiten",
+   "x": 6534.0,
+   "y": 5674.0,
+   "lesestelle": "ko_146_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_169"
+  },
+  {
+   "id": "ko_147",
+   "name": "Fuchsloch",
+   "art": "hoehle",
+   "land": "Fahle Weiten",
+   "x": 6117.0,
+   "y": 5665.0,
+   "lesestelle": "ko_147_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "ko_148",
+   "name": "Räubernest",
+   "art": "banditen",
+   "land": "Fahle Weiten",
+   "x": 6826.0,
+   "y": 6751.0,
+   "lesestelle": "ko_148_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "ostufer"
+  },
+  {
+   "id": "ko_149",
+   "name": "Alte Schanze",
+   "art": "ruine",
+   "land": "Fahle Weiten",
+   "x": 6706.0,
+   "y": 6016.0,
+   "lesestelle": "ko_149_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_150",
+   "name": "Kalte Höhle",
+   "art": "hoehle",
+   "land": "Fahle Weiten",
+   "x": 6756.0,
+   "y": 5824.0,
+   "lesestelle": "ko_150_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_169"
+  },
+  {
+   "id": "ko_151",
+   "name": "Versteck am Steinbach",
+   "art": "banditen",
+   "land": "Fahle Weiten",
+   "x": 6109.0,
+   "y": 6205.0,
+   "lesestelle": "ko_151_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_152",
+   "name": "Hof am Mühlbach",
+   "art": "hof",
+   "land": "Fahle Weiten",
+   "x": 6732.0,
+   "y": 6169.0,
+   "lesestelle": "ko_152_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_153",
+   "name": "Blutstein",
+   "art": "stein",
+   "land": "Fahle Weiten",
+   "x": 6259.0,
+   "y": 5839.0,
+   "lesestelle": "ko_153_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "ko_154",
+   "name": "Hof am Schwarzwasser",
+   "art": "hof",
+   "land": "Fahle Weiten",
+   "x": 6672.0,
+   "y": 5902.0,
+   "lesestelle": "ko_154_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_155",
+   "name": "Brandhof",
+   "art": "hof",
+   "land": "Fahle Weiten",
+   "x": 6468.0,
+   "y": 5695.0,
+   "lesestelle": "ko_155_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_169"
+  },
+  {
+   "id": "ko_156",
+   "name": "Reusenhütte",
+   "art": "fischer",
+   "land": "Fahle Weiten",
+   "x": 6234.0,
+   "y": 5572.0,
+   "lesestelle": "ko_156_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "ko_157",
+   "name": "Ilsabes Schrein",
+   "art": "schrein",
+   "land": "Fahle Weiten",
+   "x": 6519.0,
+   "y": 5950.0,
+   "lesestelle": "ko_157_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_158",
+   "name": "Heidefeuer",
+   "art": "leuchtfeuer",
+   "land": "Fahle Weiten",
+   "x": 6264.0,
+   "y": 5458.0,
+   "lesestelle": "ko_158_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "ko_159",
+   "name": "Nebelkate",
+   "art": "fischer",
+   "land": "Fahle Weiten",
+   "x": 6384.0,
+   "y": 5698.0,
+   "lesestelle": "ko_159_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "ko_160",
+   "name": "Strandfeuer",
+   "art": "leuchtfeuer",
+   "land": "Fahle Weiten",
+   "x": 6030.0,
+   "y": 5881.0,
+   "lesestelle": "ko_160_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_183"
+  },
+  {
+   "id": "ko_161",
+   "name": "Feuer am Kap",
+   "art": "leuchtfeuer",
+   "land": "Fahle Weiten",
+   "x": 6285.0,
+   "y": 5701.0,
+   "lesestelle": "ko_161_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "ko_162",
+   "name": "Pilgerschrein",
+   "art": "schrein",
+   "land": "Fahle Weiten",
+   "x": 6800.6,
+   "y": 6492.8,
+   "lesestelle": "ko_162_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "ostufer"
+  },
+  {
+   "id": "ko_163",
+   "name": "Moorschrein",
+   "art": "schrein",
+   "land": "Fahle Weiten",
+   "x": 6759.0,
+   "y": 5974.0,
+   "lesestelle": "ko_163_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_164",
+   "name": "Eddas Turm",
+   "art": "turm",
+   "land": "Fahle Weiten",
+   "x": 6432.0,
+   "y": 5827.0,
+   "lesestelle": "ko_164_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_169"
+  },
+  {
+   "id": "ko_165",
+   "name": "Dornlager",
+   "art": "jaeger",
+   "land": "Fahle Weiten",
+   "x": 6581.0,
+   "y": 6094.0,
+   "lesestelle": "ko_165_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_166",
+   "name": "Alte Mühle",
+   "art": "muehle",
+   "land": "Fahle Weiten",
+   "x": 6605.0,
+   "y": 5927.2,
+   "lesestelle": "ko_166_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_167",
+   "name": "Aalkate",
+   "art": "fischer",
+   "land": "Fahle Weiten",
+   "x": 6732.0,
+   "y": 6280.0,
+   "lesestelle": "ko_167_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "ko_168",
+   "name": "Der Rote Finger",
+   "art": "stein",
+   "land": "Ockerlande",
+   "x": 7685.0,
+   "y": 7904.0,
+   "lesestelle": "ko_168_l",
+   "besonders": true,
+   "abseits": true,
+   "region": "fl_231_239"
+  },
+  {
+   "id": "ko_169",
+   "name": "Karawanengrab",
+   "art": "ruine",
+   "land": "Ockerlande",
+   "x": 7245.0,
+   "y": 8036.0,
+   "lesestelle": "ko_169_l",
+   "besonders": true,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_170",
+   "name": "Der Durstbrunnen",
+   "art": "brunnen",
+   "land": "Ockerlande",
+   "x": 6658.0,
+   "y": 7578.0,
+   "lesestelle": "ko_170_l",
+   "besonders": true,
+   "abseits": true,
+   "region": "fl_201_225"
+  },
+  {
+   "id": "ko_171",
+   "name": "Versteck am Warmbach",
+   "art": "banditen",
+   "land": "Ockerlande",
+   "x": 6805.0,
+   "y": 7510.0,
+   "lesestelle": "ko_171_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_225"
+  },
+  {
+   "id": "ko_172",
+   "name": "Versteck am Dornbach",
+   "art": "banditen",
+   "land": "Ockerlande",
+   "x": 7477.0,
+   "y": 7435.0,
+   "lesestelle": "ko_172_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ko_173",
+   "name": "Eisstein",
+   "art": "stein",
+   "land": "Ockerlande",
+   "x": 7255.0,
+   "y": 7885.0,
+   "lesestelle": "ko_173_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_174",
+   "name": "Brandnest",
+   "art": "banditen",
+   "land": "Ockerlande",
+   "x": 7111.0,
+   "y": 7681.0,
+   "lesestelle": "ko_174_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_175",
+   "name": "Falkenstein",
+   "art": "stein",
+   "land": "Ockerlande",
+   "x": 7489.0,
+   "y": 7693.0,
+   "lesestelle": "ko_175_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_239"
+  },
+  {
+   "id": "ko_176",
+   "name": "Krugnest",
+   "art": "banditen",
+   "land": "Ockerlande",
+   "x": 7723.0,
+   "y": 7639.0,
+   "lesestelle": "ko_176_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ko_177",
+   "name": "Wetterstein",
+   "art": "stein",
+   "land": "Ockerlande",
+   "x": 7357.0,
+   "y": 7546.0,
+   "lesestelle": "ko_177_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_178",
+   "name": "Versteck am Salzsee",
+   "art": "banditen",
+   "land": "Ockerlande",
+   "x": 7024.0,
+   "y": 7321.0,
+   "lesestelle": "ko_178_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_179",
+   "name": "Kamelkreuz",
+   "art": "schrein",
+   "land": "Ockerlande",
+   "x": 7197.0,
+   "y": 7390.0,
+   "lesestelle": "ko_179_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_181",
+   "name": "Skorpionruh",
+   "art": "ruine",
+   "land": "Ockerlande",
+   "x": 7786.0,
+   "y": 7624.0,
+   "lesestelle": "ko_181_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ko_182",
+   "name": "Glutstein",
+   "art": "stein",
+   "land": "Ockerlande",
+   "x": 7378.0,
+   "y": 7666.0,
+   "lesestelle": "ko_182_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_183",
+   "name": "Hirsehof",
+   "art": "hof",
+   "land": "Ockerlande",
+   "x": 7572.0,
+   "y": 7561.0,
+   "lesestelle": "ko_183_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ko_184",
+   "name": "Schlangenloch",
+   "art": "hoehle",
+   "land": "Ockerlande",
+   "x": 6657.0,
+   "y": 7663.0,
+   "lesestelle": "ko_184_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_239"
+  },
+  {
+   "id": "ko_185",
+   "name": "Ockerlager",
+   "art": "lager",
+   "land": "Ockerlande",
+   "x": 6729.0,
+   "y": 7309.0,
+   "lesestelle": "ko_185_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_225"
+  },
+  {
+   "id": "ko_186",
+   "name": "Schrein am Bitterquell",
+   "art": "schrein",
+   "land": "Ockerlande",
+   "x": 7674.0,
+   "y": 7354.0,
+   "lesestelle": "ko_186_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ko_187",
+   "name": "Brandruh",
+   "art": "ruine",
+   "land": "Ockerlande",
+   "x": 7096.0,
+   "y": 7372.0,
+   "lesestelle": "ko_187_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_188",
+   "name": "Unterm Felsdach",
+   "art": "ruine",
+   "land": "Ockerlande",
+   "x": 7576.0,
+   "y": 7453.0,
+   "lesestelle": "ko_188_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ko_189",
+   "name": "Rotstein",
+   "art": "stein",
+   "land": "Ockerlande",
+   "x": 7087.0,
+   "y": 7444.0,
+   "lesestelle": "ko_189_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_190",
+   "name": "Haddos Turm",
+   "art": "turm",
+   "land": "Ockerlande",
+   "x": 7275.0,
+   "y": 7975.0,
+   "lesestelle": "ko_190_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_191",
+   "name": "Skorpionkreuz",
+   "art": "schrein",
+   "land": "Ockerlande",
+   "x": 7797.0,
+   "y": 7798.0,
+   "lesestelle": "ko_191_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_239"
+  },
+  {
+   "id": "ko_192",
+   "name": "Verfallene Kate",
+   "art": "ruine",
+   "land": "Ockerlande",
+   "x": 6781.0,
+   "y": 7606.0,
+   "lesestelle": "ko_192_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_225"
+  },
+  {
+   "id": "ko_193",
+   "name": "Im Trockental",
+   "art": "stein",
+   "land": "Ockerlande",
+   "x": 7006.0,
+   "y": 7489.0,
+   "lesestelle": "ko_193_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_194",
+   "name": "Zimtpferch",
+   "art": "hirten",
+   "land": "Ockerlande",
+   "x": 6927.0,
+   "y": 7528.0,
+   "lesestelle": "ko_194_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_195",
+   "name": "Zimtstein",
+   "art": "stein",
+   "land": "Ockerlande",
+   "x": 6646.0,
+   "y": 7462.0,
+   "lesestelle": "ko_195_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_225"
+  },
+  {
+   "id": "ko_196",
+   "name": "Schrein am Reifbach",
+   "art": "schrein",
+   "land": "Ockerlande",
+   "x": 7377.0,
+   "y": 7864.0,
+   "lesestelle": "ko_196_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_197",
+   "name": "Graupellager",
+   "art": "jaeger",
+   "land": "Ockerlande",
+   "x": 7211.0,
+   "y": 7933.0,
+   "lesestelle": "ko_197_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_198",
+   "name": "Am Roten Hang",
+   "art": "ruine",
+   "land": "Ockerlande",
+   "x": 7342.0,
+   "y": 7423.0,
+   "lesestelle": "ko_198_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_199",
+   "name": "Yaras Pferch",
+   "art": "hirten",
+   "land": "Ockerlande",
+   "x": 7056.0,
+   "y": 7636.0,
+   "lesestelle": "ko_199_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_200",
+   "name": "Dattelruh",
+   "art": "ruine",
+   "land": "Ockerlande",
+   "x": 7228.0,
+   "y": 7771.0,
+   "lesestelle": "ko_200_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_201",
+   "name": "Bei den Akazien",
+   "art": "stein",
+   "land": "Ockerlande",
+   "x": 7618.0,
+   "y": 7330.0,
+   "lesestelle": "ko_201_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ko_202",
+   "name": "Rotbrunnen",
+   "art": "brunnen",
+   "land": "Ockerlande",
+   "x": 6816.0,
+   "y": 7426.0,
+   "lesestelle": "ko_202_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_225"
+  },
+  {
+   "id": "ko_203",
+   "name": "Winterschrein",
+   "art": "schrein",
+   "land": "Ockerlande",
+   "x": 7431.0,
+   "y": 7888.0,
+   "lesestelle": "ko_203_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_239"
+  },
+  {
+   "id": "ko_204",
+   "name": "Sandruh",
+   "art": "ruine",
+   "land": "Ockerlande",
+   "x": 6835.0,
+   "y": 7642.0,
+   "lesestelle": "ko_204_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_225"
+  },
+  {
+   "id": "ko_205",
+   "name": "Am Ausgedörrten Feld",
+   "art": "ruine",
+   "land": "Ockerlande",
+   "x": 7423.0,
+   "y": 7798.0,
+   "lesestelle": "ko_205_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_239"
+  },
+  {
+   "id": "ko_206",
+   "name": "Geierbrunnen",
+   "art": "brunnen",
+   "land": "Ockerlande",
+   "x": 6903.0,
+   "y": 7447.0,
+   "lesestelle": "ko_206_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_225"
+  },
+  {
+   "id": "ko_207",
+   "name": "Langes Geröll",
+   "art": "stein",
+   "land": "Ockerlande",
+   "x": 7372.0,
+   "y": 7348.0,
+   "lesestelle": "ko_207_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_208",
+   "name": "Pferch am Kaltbach",
+   "art": "hirten",
+   "land": "Ockerlande",
+   "x": 6972.0,
+   "y": 7816.0,
+   "lesestelle": "ko_208_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_209",
+   "name": "Bitterkreuz",
+   "art": "schrein",
+   "land": "Ockerlande",
+   "x": 7521.0,
+   "y": 7336.0,
+   "lesestelle": "ko_209_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ko_210",
+   "name": "Am Glutbuckel",
+   "art": "ruine",
+   "land": "Ockerlande",
+   "x": 7651.0,
+   "y": 7468.0,
+   "lesestelle": "ko_210_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ko_211",
+   "name": "Am Salzrand",
+   "art": "stein",
+   "land": "Ockerlande",
+   "x": 7021.0,
+   "y": 7732.0,
+   "lesestelle": "ko_211_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_212",
+   "name": "Zerfallener Hof",
+   "art": "ruine",
+   "land": "Ockerlande",
+   "x": 7531.0,
+   "y": 7387.0,
+   "lesestelle": "ko_212_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ko_213",
+   "name": "Krugkreuz",
+   "art": "schrein",
+   "land": "Ockerlande",
+   "x": 7692.0,
+   "y": 7444.0,
+   "lesestelle": "ko_213_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ko_214",
+   "name": "Am Dornhag",
+   "art": "stein",
+   "land": "Ockerlande",
+   "x": 7642.0,
+   "y": 7618.0,
+   "lesestelle": "ko_214_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ko_215",
+   "name": "Tamirs Pferch",
+   "art": "hirten",
+   "land": "Ockerlande",
+   "x": 7419.0,
+   "y": 7423.0,
+   "lesestelle": "ko_215_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ko_216",
+   "name": "Echsenstein",
+   "art": "stein",
+   "land": "Ockerlande",
+   "x": 6952.0,
+   "y": 7759.0,
+   "lesestelle": "ko_216_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_217",
+   "name": "Kupferfeuer",
+   "art": "leuchtfeuer",
+   "land": "Ockerlande",
+   "x": 7560.0,
+   "y": 7765.0,
+   "lesestelle": "ko_217_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_239"
+  },
+  {
+   "id": "ko_218",
+   "name": "Pferch am Sandbach",
+   "art": "hirten",
+   "land": "Ockerlande",
+   "x": 7008.0,
+   "y": 7609.0,
+   "lesestelle": "ko_218_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_219",
+   "name": "Wüstenruh",
+   "art": "ruine",
+   "land": "Ockerlande",
+   "x": 7690.0,
+   "y": 7576.0,
+   "lesestelle": "ko_219_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ko_220",
+   "name": "Mittagkate",
+   "art": "fischer",
+   "land": "Ockerlande",
+   "x": 7869.0,
+   "y": 7600.0,
+   "lesestelle": "ko_220_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ko_221",
+   "name": "Firnlager",
+   "art": "jaeger",
+   "land": "Ockerlande",
+   "x": 7184.0,
+   "y": 7882.0,
+   "lesestelle": "ko_221_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_222",
+   "name": "Wüstenschrein",
+   "art": "schrein",
+   "land": "Ockerlande",
+   "x": 7266.0,
+   "y": 7570.0,
+   "lesestelle": "ko_222_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_223",
+   "name": "Tonruh",
+   "art": "ruine",
+   "land": "Ockerlande",
+   "x": 7942.0,
+   "y": 7441.0,
+   "lesestelle": "ko_223_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_246_225"
+  },
+  {
+   "id": "ko_224",
+   "name": "Hof am Lehmgraben",
+   "art": "hof",
+   "land": "Ockerlande",
+   "x": 6660.0,
+   "y": 7342.0,
+   "lesestelle": "ko_224_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_225"
+  },
+  {
+   "id": "ko_225",
+   "name": "Esmés Schrein",
+   "art": "schrein",
+   "land": "Ockerlande",
+   "x": 7203.0,
+   "y": 7528.0,
+   "lesestelle": "ko_225_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_226",
+   "name": "Hagellager",
+   "art": "jaeger",
+   "land": "Ockerlande",
+   "x": 7322.0,
+   "y": 7915.0,
+   "lesestelle": "ko_226_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_227",
+   "name": "Dattelnest",
+   "art": "banditen",
+   "land": "Ockerlande",
+   "x": 7423.0,
+   "y": 7609.0,
+   "lesestelle": "ko_227_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ko_228",
+   "name": "Salznest",
+   "art": "banditen",
+   "land": "Ockerlande",
+   "x": 7699.0,
+   "y": 7696.0,
+   "lesestelle": "ko_228_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_239"
+  },
+  {
+   "id": "ko_229",
+   "name": "Kupferschrein",
+   "art": "schrein",
+   "land": "Ockerlande",
+   "x": 6966.0,
+   "y": 7657.0,
+   "lesestelle": "ko_229_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_230",
+   "name": "Windpferch",
+   "art": "hirten",
+   "land": "Ockerlande",
+   "x": 7437.0,
+   "y": 7519.0,
+   "lesestelle": "ko_230_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ko_231",
+   "name": "Tonkreuz",
+   "art": "schrein",
+   "land": "Ockerlande",
+   "x": 7818.0,
+   "y": 7696.0,
+   "lesestelle": "ko_231_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_239"
+  },
+  {
+   "id": "ko_232",
+   "name": "Versteck am Krugbach",
+   "art": "banditen",
+   "land": "Ockerlande",
+   "x": 7036.0,
+   "y": 7399.0,
+   "lesestelle": "ko_232_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_233",
+   "name": "Rastlager",
+   "art": "lager",
+   "land": "Ockerlande",
+   "x": 6957.0,
+   "y": 7573.0,
+   "lesestelle": "ko_233_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_234",
+   "name": "Lehmnest",
+   "art": "banditen",
+   "land": "Ockerlande",
+   "x": 7171.0,
+   "y": 7450.0,
+   "lesestelle": "ko_234_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_235",
+   "name": "Hyänenbau",
+   "art": "hoehle",
+   "land": "Ockerlande",
+   "x": 7494.0,
+   "y": 7822.0,
+   "lesestelle": "ko_235_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_239"
+  },
+  {
+   "id": "ko_236",
+   "name": "Ubars Turm",
+   "art": "turm",
+   "land": "Ockerlande",
+   "x": 7296.0,
+   "y": 7843.0,
+   "lesestelle": "ko_236_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_237",
+   "name": "Staubgrotte",
+   "art": "hoehle",
+   "land": "Ockerlande",
+   "x": 6645.0,
+   "y": 7726.0,
+   "lesestelle": "ko_237_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_239"
+  },
+  {
+   "id": "ko_238",
+   "name": "Riffleuchte",
+   "art": "leuchtfeuer",
+   "land": "Ockerlande",
+   "x": 7467.0,
+   "y": 7978.0,
+   "lesestelle": "ko_238_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_239"
+  },
+  {
+   "id": "ko_239",
+   "name": "Ziegengrotte",
+   "art": "hoehle",
+   "land": "Ockerlande",
+   "x": 7713.0,
+   "y": 7798.0,
+   "lesestelle": "ko_239_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_239"
+  },
+  {
+   "id": "ko_240",
+   "name": "Kadirs Brunnen",
+   "art": "brunnen",
+   "land": "Ockerlande",
+   "x": 6936.0,
+   "y": 7312.0,
+   "lesestelle": "ko_240_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_241",
+   "name": "Echsenpferch",
+   "art": "hirten",
+   "land": "Ockerlande",
+   "x": 7128.0,
+   "y": 7306.0,
+   "lesestelle": "ko_241_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_242",
+   "name": "Salzhöhle",
+   "art": "hoehle",
+   "land": "Ockerlande",
+   "x": 7653.0,
+   "y": 7786.0,
+   "lesestelle": "ko_242_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_239"
+  },
+  {
+   "id": "ko_243",
+   "name": "Reifwacht",
+   "art": "turm",
+   "land": "Ockerlande",
+   "x": 7104.0,
+   "y": 7801.0,
+   "lesestelle": "ko_243_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_245",
+   "name": "Tariks Kate",
+   "art": "fischer",
+   "land": "Ockerlande",
+   "x": 7122.0,
+   "y": 7867.0,
+   "lesestelle": "ko_245_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_246",
+   "name": "Pferch am Trockenbach",
+   "art": "hirten",
+   "land": "Ockerlande",
+   "x": 7551.0,
+   "y": 7513.0,
+   "lesestelle": "ko_246_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ko_247",
+   "name": "Brunnen am Roten Quell",
+   "art": "brunnen",
+   "land": "Ockerlande",
+   "x": 7551.0,
+   "y": 7633.0,
+   "lesestelle": "ko_247_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ko_248",
+   "name": "Schäferlager",
+   "art": "hirten",
+   "land": "Ockerlande",
+   "x": 7323.0,
+   "y": 7792.0,
+   "lesestelle": "ko_248_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_249",
+   "name": "Kühle Grotte",
+   "art": "hoehle",
+   "land": "Ockerlande",
+   "x": 6732.0,
+   "y": 7621.0,
+   "lesestelle": "ko_249_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_225"
+  },
+  {
+   "id": "ko_250",
+   "name": "Ronahs Kate",
+   "art": "fischer",
+   "land": "Ockerlande",
+   "x": 6738.0,
+   "y": 7432.0,
+   "lesestelle": "ko_250_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_225"
+  },
+  {
+   "id": "ko_251",
+   "name": "Kamelwarte",
+   "art": "turm",
+   "land": "Ockerlande",
+   "x": 6834.0,
+   "y": 7699.0,
+   "lesestelle": "ko_251_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_239"
+  },
+  {
+   "id": "ko_252",
+   "name": "Bei den Drei Palmen",
+   "art": "hirten",
+   "land": "Ockerlande",
+   "x": 6708.0,
+   "y": 7366.0,
+   "lesestelle": "ko_252_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_225"
+  },
+  {
+   "id": "ko_253",
+   "name": "Kamelpferch",
+   "art": "hirten",
+   "land": "Ockerlande",
+   "x": 7305.0,
+   "y": 7357.0,
+   "lesestelle": "ko_253_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_254",
+   "name": "Sonnenloch",
+   "art": "hoehle",
+   "land": "Ockerlande",
+   "x": 7155.0,
+   "y": 7711.0,
+   "lesestelle": "ko_254_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_255",
+   "name": "Salzkate",
+   "art": "fischer",
+   "land": "Ockerlande",
+   "x": 7188.0,
+   "y": 8023.0,
+   "lesestelle": "ko_255_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_256",
+   "name": "Windloch",
+   "art": "hoehle",
+   "land": "Ockerlande",
+   "x": 7845.0,
+   "y": 7744.0,
+   "lesestelle": "ko_256_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_239"
+  },
+  {
+   "id": "ko_257",
+   "name": "Sandkate",
+   "art": "fischer",
+   "land": "Ockerlande",
+   "x": 7785.0,
+   "y": 7855.0,
+   "lesestelle": "ko_257_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_239"
+  },
+  {
+   "id": "ko_258",
+   "name": "Geierkate",
+   "art": "fischer",
+   "land": "Ockerlande",
+   "x": 7854.0,
+   "y": 7540.0,
+   "lesestelle": "ko_258_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ko_259",
+   "name": "Falkenpferch",
+   "art": "hirten",
+   "land": "Ockerlande",
+   "x": 7206.0,
+   "y": 7318.0,
+   "lesestelle": "ko_259_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_260",
+   "name": "Krabbenhütte",
+   "art": "fischer",
+   "land": "Ockerlande",
+   "x": 6777.0,
+   "y": 7669.0,
+   "lesestelle": "ko_260_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_239"
+  },
+  {
+   "id": "ko_261",
+   "name": "Zafirs Brunnen",
+   "art": "brunnen",
+   "land": "Ockerlande",
+   "x": 7512.0,
+   "y": 7579.0,
+   "lesestelle": "ko_261_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ko_262",
+   "name": "Akazienloch",
+   "art": "hoehle",
+   "land": "Ockerlande",
+   "x": 7290.0,
+   "y": 7459.0,
+   "lesestelle": "ko_262_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_263",
+   "name": "Glutbrunnen",
+   "art": "brunnen",
+   "land": "Ockerlande",
+   "x": 6861.0,
+   "y": 7390.0,
+   "lesestelle": "ko_263_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_225"
+  },
+  {
+   "id": "ko_264",
+   "name": "Staubhöhle",
+   "art": "hoehle",
+   "land": "Ockerlande",
+   "x": 7755.0,
+   "y": 7762.0,
+   "lesestelle": "ko_264_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_239"
+  },
+  {
+   "id": "ko_265",
+   "name": "Lehmturm",
+   "art": "turm",
+   "land": "Ockerlande",
+   "x": 7026.0,
+   "y": 7846.0,
+   "lesestelle": "ko_265_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_266",
+   "name": "Dürrborn",
+   "art": "brunnen",
+   "land": "Ockerlande",
+   "x": 7359.0,
+   "y": 7486.0,
+   "lesestelle": "ko_266_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_267",
+   "name": "Kalter Brunnen",
+   "art": "brunnen",
+   "land": "Ockerlande",
+   "x": 7254.0,
+   "y": 7357.0,
+   "lesestelle": "ko_267_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_268",
+   "name": "Feigenkate",
+   "art": "fischer",
+   "land": "Ockerlande",
+   "x": 7881.0,
+   "y": 7315.0,
+   "lesestelle": "ko_268_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_246_225"
+  },
+  {
+   "id": "ko_269",
+   "name": "Asras Brunnen",
+   "art": "brunnen",
+   "land": "Ockerlande",
+   "x": 6840.0,
+   "y": 7471.0,
+   "lesestelle": "ko_269_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_201_225"
+  },
+  {
+   "id": "ko_270",
+   "name": "Eiswacht",
+   "art": "turm",
+   "land": "Ockerlande",
+   "x": 7368.0,
+   "y": 7936.0,
+   "lesestelle": "ko_270_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_271",
+   "name": "Brandwacht",
+   "art": "turm",
+   "land": "Ockerlande",
+   "x": 7941.0,
+   "y": 7381.0,
+   "lesestelle": "ko_271_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_246_225"
+  },
+  {
+   "id": "ko_272",
+   "name": "Feigenbrunnen",
+   "art": "brunnen",
+   "land": "Ockerlande",
+   "x": 7113.0,
+   "y": 7621.0,
+   "lesestelle": "ko_272_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_273",
+   "name": "Dünenwacht",
+   "art": "turm",
+   "land": "Ockerlande",
+   "x": 7548.0,
+   "y": 7705.0,
+   "lesestelle": "ko_273_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_239"
+  },
+  {
+   "id": "ko_274",
+   "name": "Mühle am Salzsumpf",
+   "art": "muehle",
+   "land": "Ockerlande",
+   "x": 6735.0,
+   "y": 7492.0,
+   "lesestelle": "ko_274_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_225"
+  },
+  {
+   "id": "ko_275",
+   "name": "Ziegenleuchte",
+   "art": "leuchtfeuer",
+   "land": "Ockerlande",
+   "x": 7149.0,
+   "y": 7957.0,
+   "lesestelle": "ko_275_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_276",
+   "name": "Aluns Brunnen",
+   "art": "brunnen",
+   "land": "Ockerlande",
+   "x": 6948.0,
+   "y": 7378.0,
+   "lesestelle": "ko_276_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_277",
+   "name": "Klippenfeuer",
+   "art": "leuchtfeuer",
+   "land": "Ockerlande",
+   "x": 6699.0,
+   "y": 7711.0,
+   "lesestelle": "ko_277_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_239"
+  },
+  {
+   "id": "ko_278",
+   "name": "Zivas Kate",
+   "art": "fischer",
+   "land": "Ockerlande",
+   "x": 7878.0,
+   "y": 7690.0,
+   "lesestelle": "ko_278_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_246_239"
+  },
+  {
+   "id": "ko_279",
+   "name": "Akazienturm",
+   "art": "turm",
+   "land": "Ockerlande",
+   "x": 7852.9,
+   "y": 7472.7,
+   "lesestelle": "ko_279_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ko_280",
+   "name": "Neemas Kate",
+   "art": "fischer",
+   "land": "Ockerlande",
+   "x": 7806.0,
+   "y": 7306.0,
+   "lesestelle": "ko_280_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ko_281",
+   "name": "Hirseleuchte",
+   "art": "leuchtfeuer",
+   "land": "Ockerlande",
+   "x": 7623.0,
+   "y": 7846.0,
+   "lesestelle": "ko_281_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_239"
+  },
+  {
+   "id": "ko_282",
+   "name": "Imras Kate",
+   "art": "fischer",
+   "land": "Ockerlande",
+   "x": 7908.0,
+   "y": 7501.0,
+   "lesestelle": "ko_282_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_246_225"
+  },
+  {
+   "id": "ko_283",
+   "name": "Ockergrotte",
+   "art": "hoehle",
+   "land": "Ockerlande",
+   "x": 7626.0,
+   "y": 7738.0,
+   "lesestelle": "ko_283_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_239"
+  },
+  {
+   "id": "ko_284",
+   "name": "Saros Kate",
+   "art": "fischer",
+   "land": "Ockerlande",
+   "x": 7644.0,
+   "y": 7951.0,
+   "lesestelle": "ko_284_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_239"
+  },
+  {
+   "id": "ko_285",
+   "name": "Bitterbrunnen",
+   "art": "brunnen",
+   "land": "Ockerlande",
+   "x": 7236.0,
+   "y": 7426.0,
+   "lesestelle": "ko_285_l",
+   "besonders": false,
+   "abseits": false,
+   "region": "fl_216_225"
+  },
+  {
+   "id": "ko_286",
+   "name": "Bitterwarte",
+   "art": "turm",
+   "land": "Ockerlande",
+   "x": 7173.0,
+   "y": 7816.0,
+   "lesestelle": "ko_286_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_287",
+   "name": "Schwarze Mühle",
+   "art": "muehle",
+   "land": "Ockerlande",
+   "x": 6744.0,
+   "y": 7546.0,
+   "lesestelle": "ko_287_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_225"
+  },
+  {
+   "id": "ko_288",
+   "name": "Sonnenmühle",
+   "art": "muehle",
+   "land": "Ockerlande",
+   "x": 6645.0,
+   "y": 7525.0,
+   "lesestelle": "ko_288_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_201_225"
+  },
+  {
+   "id": "ko_289",
+   "name": "Silberturm",
+   "art": "turm",
+   "land": "Ockerlande",
+   "x": 7224.0,
+   "y": 7978.0,
+   "lesestelle": "ko_289_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_290",
+   "name": "Dürrwacht",
+   "art": "turm",
+   "land": "Ockerlande",
+   "x": 7311.0,
+   "y": 8011.0,
+   "lesestelle": "ko_290_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_291",
+   "name": "Kaltlager",
+   "art": "jaeger",
+   "land": "Ockerlande",
+   "x": 7049.0,
+   "y": 7780.0,
+   "lesestelle": "ko_291_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  },
+  {
+   "id": "ko_292",
+   "name": "Mittagleuchte",
+   "art": "leuchtfeuer",
+   "land": "Ockerlande",
+   "x": 7722.0,
+   "y": 7360.0,
+   "lesestelle": "ko_292_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ko_293",
+   "name": "Lager am Eisbach",
+   "art": "jaeger",
+   "land": "Ockerlande",
+   "x": 7379.0,
+   "y": 7810.0,
+   "lesestelle": "ko_293_l",
+   "besonders": false,
+   "abseits": true,
+   "region": "fl_216_239"
+  }
+ ],
+ "namen": [
+  [
+   "Der Hängende Stein",
+   "Ort",
+   6095.0,
+   6542.6
+  ],
+  [
+   "Galgenhügel",
+   "Ruine",
+   6283.0,
+   6523.0
+  ],
+  [
+   "Die Sieben Linden",
+   "Ort",
+   6052.0,
+   6358.0
+  ],
+  [
+   "Hohe Heide",
+   "Gehöft",
+   6207.0,
+   6469.0
+  ],
+  [
+   "Brandstätte",
+   "Ruine",
+   6568.0,
+   6559.0
+  ],
+  [
+   "Moosschrein",
+   "Ort",
+   6578.1,
+   6448.9
+  ],
+  [
+   "Rübenkreuz",
+   "Ort",
+   6377.6,
+   6500.4
+  ],
+  [
+   "Kiefernwarte",
+   "Ort",
+   6657.5,
+   6617.1
+  ],
+  [
+   "Hof am Dorfteich",
+   "Gehöft",
+   6381.7,
+   6567.4
+  ],
+  [
+   "Nesselnest",
+   "Lager",
+   6118.0,
+   6382.0
+  ],
+  [
+   "Versteck am Schwarzwasser",
+   "Lager",
+   6762.9,
+   6448.3
+  ],
+  [
+   "Krummer Turm",
+   "Ort",
+   6129.0,
+   6598.0
+  ],
+  [
+   "Eschenau",
+   "Ort",
+   6502.7,
+   6384.1
+  ],
+  [
+   "Hopfenhof",
+   "Gehöft",
+   6184.4,
+   6632.2
+  ],
+  [
+   "Rübenschrein",
+   "Ort",
+   6309.0,
+   6397.0
+  ],
+  [
+   "Stiller Schrein",
+   "Ort",
+   6693.0,
+   6376.0
+  ],
+  [
+   "Hinterm Moor",
+   "Ort",
+   6706.5,
+   6705.5
+  ],
+  [
+   "Leere Mauern",
+   "Ruine",
+   6376.0,
+   6655.0
+  ],
+  [
+   "Distelbrunnen",
+   "Ort",
+   6779.9,
+   6573.6
+  ],
+  [
+   "Bruns Meiler",
+   "Ort",
+   6543.0,
+   6646.0
+  ],
+  [
+   "Hungerhof",
+   "Gehöft",
+   6635.0,
+   6488.4
+  ],
+  [
+   "Hilles Turm",
+   "Ort",
+   6645.1,
+   6744.9
+  ],
+  [
+   "Igelwarte",
+   "Ort",
+   6450.8,
+   6575.1
+  ],
+  [
+   "Alkes Schrein",
+   "Ort",
+   6399.0,
+   6388.0
+  ],
+  [
+   "Spukhof",
+   "Gehöft",
+   6444.9,
+   6498.0
+  ],
+  [
+   "Telses Schrein",
+   "Ort",
+   6195.0,
+   6358.0
+  ],
+  [
+   "Neusiedel",
+   "Ort",
+   6197.0,
+   6547.0
+  ],
+  [
+   "Eilerts Meiler",
+   "Ort",
+   6627.0,
+   6352.0
+  ],
+  [
+   "Gerstenhof",
+   "Gehöft",
+   6120.0,
+   6472.0
+  ],
+  [
+   "Erlenbrunnen",
+   "Ort",
+   6635.0,
+   6567.2
+  ],
+  [
+   "Jagdlager",
+   "Ort",
+   6519.8,
+   6742.7
+  ],
+  [
+   "Eschenhof",
+   "Gehöft",
+   6601.7,
+   6714.5
+  ],
+  [
+   "Lerchenhof",
+   "Gehöft",
+   6264.0,
+   6577.0
+  ],
+  [
+   "Bettlerschrein",
+   "Ort",
+   6388.9,
+   6750.5
+  ],
+  [
+   "Immes Turm",
+   "Ort",
+   6165.0,
+   6508.0
+  ],
+  [
+   "Kleindorf",
+   "Ort",
+   6230.3,
+   6726.7
+  ],
+  [
+   "Bienenschrein",
+   "Ort",
+   6471.0,
+   6340.0
+  ],
+  [
+   "Ruprechts Schrein",
+   "Ort",
+   6777.1,
+   6751.7
+  ],
+  [
+   "Birkennest",
+   "Lager",
+   6762.7,
+   6671.1
+  ],
+  [
+   "Martens Schrein",
+   "Ort",
+   6237.0,
+   6418.0
+  ],
+  [
+   "Rußiger Meiler",
+   "Ort",
+   6273.0,
+   6466.0
+  ],
+  [
+   "Tinis Hof",
+   "Gehöft",
+   6320.0,
+   6613.0
+  ],
+  [
+   "Flachskreuz",
+   "Ort",
+   6171.0,
+   6412.0
+  ],
+  [
+   "Hinter den Birken",
+   "Gehöft",
+   6273.0,
+   6349.0
+  ],
+  [
+   "Hasellager",
+   "Ort",
+   6479.0,
+   6634.0
+  ],
+  [
+   "Gretes Turm",
+   "Ort",
+   6507.0,
+   6583.0
+  ],
+  [
+   "Hof am Rotbach",
+   "Gehöft",
+   6616.1,
+   6655.3
+  ],
+  [
+   "Bernds Hof",
+   "Gehöft",
+   6646.3,
+   6412.6
+  ],
+  [
+   "Schlehenlager",
+   "Ort",
+   6337.2,
+   6347.6
+  ],
+  [
+   "Hirschlager",
+   "Ort",
+   6551.0,
+   6340.0
+  ],
+  [
+   "Fallenstellerlager",
+   "Ort",
+   6383.0,
+   6439.0
+  ],
+  [
+   "Kiefernmeiler",
+   "Ort",
+   6420.0,
+   6619.0
+  ],
+  [
+   "Holunderschrein",
+   "Ort",
+   6330.0,
+   6445.0
+  ],
+  [
+   "Tammes Meiler",
+   "Ort",
+   6588.0,
+   6397.0
+  ],
+  [
+   "Holunderhof",
+   "Gehöft",
+   6759.1,
+   6509.5
+  ],
+  [
+   "Leerer Turm",
+   "Ort",
+   6322.9,
+   6559.9
+  ],
+  [
+   "Birkenwinkel",
+   "Ort",
+   6709.4,
+   6646.7
+  ],
+  [
+   "Altes Gemäuer",
+   "Ruine",
+   6598.0,
+   6601.0
+  ],
+  [
+   "Schlehenkate",
+   "Ort",
+   6078.0,
+   6427.0
+  ],
+  [
+   "Grenzstein",
+   "Ort",
+   6082.0,
+   6340.0
+  ],
+  [
+   "Ansgars Brunnen",
+   "Ort",
+   6273.0,
+   6634.0
+  ],
+  [
+   "Hünengrab",
+   "Ort",
+   6298.0,
+   5415.0
+  ],
+  [
+   "Die Windharfe",
+   "Ort",
+   6184.0,
+   5582.0
+  ],
+  [
+   "Krähenbaum",
+   "Ort",
+   5998.0,
+   5754.0
+  ],
+  [
+   "Der Versunkene Hof",
+   "Ruine",
+   6759.0,
+   6225.0
+  ],
+  [
+   "Hirtenrast",
+   "Ort",
+   6699.0,
+   5851.0
+  ],
+  [
+   "Binsenruh",
+   "Ruine",
+   6292.0,
+   5884.0
+  ],
+  [
+   "Ottos Kate",
+   "Ort",
+   6552.0,
+   6049.0
+  ],
+  [
+   "Stille Mühle",
+   "Ort",
+   6675.0,
+   6187.0
+  ],
+  [
+   "Kate am Ententeich",
+   "Ort",
+   6171.0,
+   5947.0
+  ],
+  [
+   "Volkers Hof",
+   "Gehöft",
+   6369.0,
+   6286.0
+  ],
+  [
+   "Schwarzhof",
+   "Gehöft",
+   6402.0,
+   5782.0
+  ],
+  [
+   "Ödes Feld",
+   "Ort",
+   6595.0,
+   6220.0
+  ],
+  [
+   "Wolfsnest",
+   "Lager",
+   6229.0,
+   5719.0
+  ],
+  [
+   "Borstkreuz",
+   "Ort",
+   6759.0,
+   6028.0
+  ],
+  [
+   "Elsternest",
+   "Lager",
+   6121.0,
+   5893.0
+  ],
+  [
+   "Mettes Kate",
+   "Ort",
+   6153.0,
+   6082.0
+  ],
+  [
+   "Hirtenschrein",
+   "Ort",
+   6513.0,
+   6250.0
+  ],
+  [
+   "Lager am Moorgraben",
+   "Ort",
+   6900.0,
+   6629.0
+  ],
+  [
+   "Moornest",
+   "Lager",
+   6463.0,
+   5971.0
+  ],
+  [
+   "Wiebkes Hof",
+   "Gehöft",
+   6681.0,
+   6061.0
+  ],
+  [
+   "Hinterm Wald",
+   "Ort",
+   6139.0,
+   5728.0
+  ],
+  [
+   "Wolfswarte",
+   "Ort",
+   6627.0,
+   5680.0
+  ],
+  [
+   "Torfkate",
+   "Ort",
+   6225.0,
+   5494.0
+  ],
+  [
+   "Sumpfschrein",
+   "Ort",
+   6288.0,
+   5959.0
+  ],
+  [
+   "Rabenhof",
+   "Gehöft",
+   6537.0,
+   5803.0
+  ],
+  [
+   "Fennas Jagdhütte",
+   "Ort",
+   6344.0,
+   6091.0
+  ],
+  [
+   "Föhrenfeld",
+   "Ort",
+   6539.0,
+   6136.0
+  ],
+  [
+   "Pfeifenhof",
+   "Gehöft",
+   6210.0,
+   6208.0
+  ],
+  [
+   "Ginsterwarte",
+   "Ort",
+   6450.0,
+   6031.0
+  ],
+  [
+   "Dörtes Turm",
+   "Ort",
+   6864.0,
+   6703.0
+  ],
+  [
+   "Binsenstein",
+   "Ort",
+   6457.0,
+   6232.0
+  ],
+  [
+   "Elsterstein",
+   "Ort",
+   6331.0,
+   5722.0
+  ],
+  [
+   "Tiefer Brunnen",
+   "Ort",
+   6558.0,
+   5911.0
+  ],
+  [
+   "Lerchenbrunnen",
+   "Ort",
+   6839.5,
+   6625.5
+  ],
+  [
+   "Bei den Steinen",
+   "Ort",
+   6748.0,
+   5902.0
+  ],
+  [
+   "Rolfs Schrein",
+   "Ort",
+   6261.0,
+   6088.0
+  ],
+  [
+   "Konrads Schrein",
+   "Ort",
+   6486.0,
+   5902.0
+  ],
+  [
+   "Bleichruh",
+   "Ruine",
+   6754.0,
+   6097.0
+  ],
+  [
+   "Harms Jagdhütte",
+   "Ort",
+   6386.0,
+   6052.0
+  ],
+  [
+   "Am Dornbusch",
+   "Ort",
+   6847.0,
+   6466.0
+  ],
+  [
+   "Meiler am Eulenbach",
+   "Ort",
+   6708.0,
+   5965.0
+  ],
+  [
+   "Josts Turm",
+   "Ort",
+   6681.0,
+   5650.0
+  ],
+  [
+   "Alte Warte",
+   "Ort",
+   6516.0,
+   5725.0
+  ],
+  [
+   "Nebelau",
+   "Ort",
+   6614.0,
+   6163.0
+  ],
+  [
+   "Am Stillen Teich",
+   "Ruine",
+   6226.0,
+   5917.0
+  ],
+  [
+   "Erikalager",
+   "Ort",
+   6680.0,
+   6259.0
+  ],
+  [
+   "Diebeslager",
+   "Lager",
+   6232.0,
+   5986.0
+  ],
+  [
+   "Am Krummen Pfad",
+   "Ort",
+   6292.0,
+   5782.0
+  ],
+  [
+   "Kranichhof",
+   "Gehöft",
+   6570.0,
+   5977.0
+  ],
+  [
+   "Ginsterturm",
+   "Ort",
+   6207.0,
+   5857.0
+  ],
+  [
+   "Borstschrein",
+   "Ort",
+   6078.0,
+   5845.0
+  ],
+  [
+   "Wacholderstein",
+   "Ort",
+   6157.0,
+   6307.0
+  ],
+  [
+   "Schrein der Ertrunkenen",
+   "Ort",
+   6078.0,
+   5713.0
+  ],
+  [
+   "Kranichnest",
+   "Lager",
+   6907.0,
+   6523.0
+  ],
+  [
+   "Dornwarte",
+   "Ort",
+   6399.0,
+   6229.0
+  ],
+  [
+   "Rabenau",
+   "Ort",
+   6653.0,
+   6007.0
+  ],
+  [
+   "Langes Feld",
+   "Ruine",
+   6151.0,
+   6151.0
+  ],
+  [
+   "Drei Höfe",
+   "Ort",
+   6455.0,
+   6157.0
+  ],
+  [
+   "Hof am Kreuzbach",
+   "Gehöft",
+   6297.0,
+   6298.0
+  ],
+  [
+   "Hof am Weidengraben",
+   "Gehöft",
+   6507.0,
+   6004.0
+  ],
+  [
+   "Hof am Hasenbach",
+   "Gehöft",
+   6618.0,
+   6058.0
+  ],
+  [
+   "Lerchenlager",
+   "Ort",
+   6281.0,
+   6037.0
+  ],
+  [
+   "Versteck am Erlenbach",
+   "Lager",
+   6094.0,
+   6265.0
+  ],
+  [
+   "Torfturm",
+   "Ort",
+   6423.0,
+   6112.0
+  ],
+  [
+   "Krüppelstein",
+   "Ort",
+   6625.0,
+   5770.0
+  ],
+  [
+   "Wegelagerer",
+   "Lager",
+   6175.0,
+   5674.0
+  ],
+  [
+   "Krüppelhof",
+   "Gehöft",
+   6342.0,
+   6157.0
+  ],
+  [
+   "Alter Turm",
+   "Ort",
+   6114.0,
+   5797.0
+  ],
+  [
+   "Föhrenau",
+   "Ort",
+   6254.0,
+   6250.0
+  ],
+  [
+   "Riekes Turm",
+   "Ort",
+   6483.0,
+   5827.0
+  ],
+  [
+   "Erikahof",
+   "Gehöft",
+   6189.0,
+   5761.0
+  ],
+  [
+   "Totenstein",
+   "Ort",
+   6598.0,
+   6289.0
+  ],
+  [
+   "Bleichschrein",
+   "Ort",
+   6366.0,
+   5911.0
+  ],
+  [
+   "Galgenvogelnest",
+   "Lager",
+   6532.0,
+   6193.0
+  ],
+  [
+   "Am Kahlen Berg",
+   "Gehöft",
+   6627.0,
+   5830.0
+  ],
+  [
+   "Hohe Wacht",
+   "Ort",
+   6868.3,
+   6566.1
+  ],
+  [
+   "Wacholderwarte",
+   "Ort",
+   6153.0,
+   5848.0
+  ],
+  [
+   "Sumpfkreuz",
+   "Ort",
+   6531.0,
+   5860.0
+  ],
+  [
+   "Schwarzkate",
+   "Ort",
+   6174.0,
+   6025.0
+  ],
+  [
+   "Pfeifenstein",
+   "Ort",
+   6037.0,
+   5794.0
+  ],
+  [
+   "Netzhütte",
+   "Ort",
+   6633.0,
+   5596.0
+  ],
+  [
+   "Heideturm",
+   "Ort",
+   6807.0,
+   6697.0
+  ],
+  [
+   "Am Wolfsbuckel",
+   "Ort",
+   6686.0,
+   6130.0
+  ],
+  [
+   "Im Grund",
+   "Ort",
+   6412.0,
+   5956.0
+  ],
+  [
+   "Witwenschrein",
+   "Ort",
+   6534.0,
+   5674.0
+  ],
+  [
+   "Fuchsloch",
+   "Ruine",
+   6117.0,
+   5665.0
+  ],
+  [
+   "Räubernest",
+   "Lager",
+   6826.0,
+   6751.0
+  ],
+  [
+   "Alte Schanze",
+   "Ruine",
+   6706.0,
+   6016.0
+  ],
+  [
+   "Kalte Höhle",
+   "Ruine",
+   6756.0,
+   5824.0
+  ],
+  [
+   "Versteck am Steinbach",
+   "Lager",
+   6109.0,
+   6205.0
+  ],
+  [
+   "Hof am Mühlbach",
+   "Gehöft",
+   6732.0,
+   6169.0
+  ],
+  [
+   "Blutstein",
+   "Ort",
+   6259.0,
+   5839.0
+  ],
+  [
+   "Hof am Schwarzwasser",
+   "Gehöft",
+   6672.0,
+   5902.0
+  ],
+  [
+   "Brandhof",
+   "Gehöft",
+   6468.0,
+   5695.0
+  ],
+  [
+   "Reusenhütte",
+   "Ort",
+   6234.0,
+   5572.0
+  ],
+  [
+   "Ilsabes Schrein",
+   "Ort",
+   6519.0,
+   5950.0
+  ],
+  [
+   "Heidefeuer",
+   "Ort",
+   6264.0,
+   5458.0
+  ],
+  [
+   "Nebelkate",
+   "Ort",
+   6384.0,
+   5698.0
+  ],
+  [
+   "Strandfeuer",
+   "Ort",
+   6030.0,
+   5881.0
+  ],
+  [
+   "Feuer am Kap",
+   "Ort",
+   6285.0,
+   5701.0
+  ],
+  [
+   "Pilgerschrein",
+   "Ort",
+   6800.6,
+   6492.8
+  ],
+  [
+   "Moorschrein",
+   "Ort",
+   6759.0,
+   5974.0
+  ],
+  [
+   "Eddas Turm",
+   "Ort",
+   6432.0,
+   5827.0
+  ],
+  [
+   "Dornlager",
+   "Ort",
+   6581.0,
+   6094.0
+  ],
+  [
+   "Alte Mühle",
+   "Ort",
+   6605.0,
+   5927.2
+  ],
+  [
+   "Aalkate",
+   "Ort",
+   6732.0,
+   6280.0
+  ],
+  [
+   "Der Rote Finger",
+   "Ort",
+   7685.0,
+   7904.0
+  ],
+  [
+   "Karawanengrab",
+   "Ruine",
+   7245.0,
+   8036.0
+  ],
+  [
+   "Der Durstbrunnen",
+   "Ort",
+   6658.0,
+   7578.0
+  ],
+  [
+   "Versteck am Warmbach",
+   "Lager",
+   6805.0,
+   7510.0
+  ],
+  [
+   "Versteck am Dornbach",
+   "Lager",
+   7477.0,
+   7435.0
+  ],
+  [
+   "Eisstein",
+   "Ort",
+   7255.0,
+   7885.0
+  ],
+  [
+   "Brandnest",
+   "Lager",
+   7111.0,
+   7681.0
+  ],
+  [
+   "Falkenstein",
+   "Ort",
+   7489.0,
+   7693.0
+  ],
+  [
+   "Krugnest",
+   "Lager",
+   7723.0,
+   7639.0
+  ],
+  [
+   "Wetterstein",
+   "Ort",
+   7357.0,
+   7546.0
+  ],
+  [
+   "Versteck am Salzsee",
+   "Lager",
+   7024.0,
+   7321.0
+  ],
+  [
+   "Kamelkreuz",
+   "Ort",
+   7197.0,
+   7390.0
+  ],
+  [
+   "Skorpionruh",
+   "Ruine",
+   7786.0,
+   7624.0
+  ],
+  [
+   "Glutstein",
+   "Ort",
+   7378.0,
+   7666.0
+  ],
+  [
+   "Hirsehof",
+   "Gehöft",
+   7572.0,
+   7561.0
+  ],
+  [
+   "Schlangenloch",
+   "Ruine",
+   6657.0,
+   7663.0
+  ],
+  [
+   "Ockerlager",
+   "Ort",
+   6729.0,
+   7309.0
+  ],
+  [
+   "Schrein am Bitterquell",
+   "Ort",
+   7674.0,
+   7354.0
+  ],
+  [
+   "Brandruh",
+   "Ruine",
+   7096.0,
+   7372.0
+  ],
+  [
+   "Unterm Felsdach",
+   "Ruine",
+   7576.0,
+   7453.0
+  ],
+  [
+   "Rotstein",
+   "Ort",
+   7087.0,
+   7444.0
+  ],
+  [
+   "Haddos Turm",
+   "Ort",
+   7275.0,
+   7975.0
+  ],
+  [
+   "Skorpionkreuz",
+   "Ort",
+   7797.0,
+   7798.0
+  ],
+  [
+   "Verfallene Kate",
+   "Ruine",
+   6781.0,
+   7606.0
+  ],
+  [
+   "Im Trockental",
+   "Ort",
+   7006.0,
+   7489.0
+  ],
+  [
+   "Zimtpferch",
+   "Ort",
+   6927.0,
+   7528.0
+  ],
+  [
+   "Zimtstein",
+   "Ort",
+   6646.0,
+   7462.0
+  ],
+  [
+   "Schrein am Reifbach",
+   "Ort",
+   7377.0,
+   7864.0
+  ],
+  [
+   "Graupellager",
+   "Ort",
+   7211.0,
+   7933.0
+  ],
+  [
+   "Am Roten Hang",
+   "Ruine",
+   7342.0,
+   7423.0
+  ],
+  [
+   "Yaras Pferch",
+   "Ort",
+   7056.0,
+   7636.0
+  ],
+  [
+   "Dattelruh",
+   "Ruine",
+   7228.0,
+   7771.0
+  ],
+  [
+   "Bei den Akazien",
+   "Ort",
+   7618.0,
+   7330.0
+  ],
+  [
+   "Rotbrunnen",
+   "Ort",
+   6816.0,
+   7426.0
+  ],
+  [
+   "Winterschrein",
+   "Ort",
+   7431.0,
+   7888.0
+  ],
+  [
+   "Sandruh",
+   "Ruine",
+   6835.0,
+   7642.0
+  ],
+  [
+   "Am Ausgedörrten Feld",
+   "Ruine",
+   7423.0,
+   7798.0
+  ],
+  [
+   "Geierbrunnen",
+   "Ort",
+   6903.0,
+   7447.0
+  ],
+  [
+   "Langes Geröll",
+   "Ort",
+   7372.0,
+   7348.0
+  ],
+  [
+   "Pferch am Kaltbach",
+   "Ort",
+   6972.0,
+   7816.0
+  ],
+  [
+   "Bitterkreuz",
+   "Ort",
+   7521.0,
+   7336.0
+  ],
+  [
+   "Am Glutbuckel",
+   "Ruine",
+   7651.0,
+   7468.0
+  ],
+  [
+   "Am Salzrand",
+   "Ort",
+   7021.0,
+   7732.0
+  ],
+  [
+   "Zerfallener Hof",
+   "Ruine",
+   7531.0,
+   7387.0
+  ],
+  [
+   "Krugkreuz",
+   "Ort",
+   7692.0,
+   7444.0
+  ],
+  [
+   "Am Dornhag",
+   "Ort",
+   7642.0,
+   7618.0
+  ],
+  [
+   "Tamirs Pferch",
+   "Ort",
+   7419.0,
+   7423.0
+  ],
+  [
+   "Echsenstein",
+   "Ort",
+   6952.0,
+   7759.0
+  ],
+  [
+   "Kupferfeuer",
+   "Ort",
+   7560.0,
+   7765.0
+  ],
+  [
+   "Pferch am Sandbach",
+   "Ort",
+   7008.0,
+   7609.0
+  ],
+  [
+   "Wüstenruh",
+   "Ruine",
+   7690.0,
+   7576.0
+  ],
+  [
+   "Mittagkate",
+   "Ort",
+   7869.0,
+   7600.0
+  ],
+  [
+   "Firnlager",
+   "Ort",
+   7184.0,
+   7882.0
+  ],
+  [
+   "Wüstenschrein",
+   "Ort",
+   7266.0,
+   7570.0
+  ],
+  [
+   "Tonruh",
+   "Ruine",
+   7942.0,
+   7441.0
+  ],
+  [
+   "Hof am Lehmgraben",
+   "Gehöft",
+   6660.0,
+   7342.0
+  ],
+  [
+   "Esmés Schrein",
+   "Ort",
+   7203.0,
+   7528.0
+  ],
+  [
+   "Hagellager",
+   "Ort",
+   7322.0,
+   7915.0
+  ],
+  [
+   "Dattelnest",
+   "Lager",
+   7423.0,
+   7609.0
+  ],
+  [
+   "Salznest",
+   "Lager",
+   7699.0,
+   7696.0
+  ],
+  [
+   "Kupferschrein",
+   "Ort",
+   6966.0,
+   7657.0
+  ],
+  [
+   "Windpferch",
+   "Ort",
+   7437.0,
+   7519.0
+  ],
+  [
+   "Tonkreuz",
+   "Ort",
+   7818.0,
+   7696.0
+  ],
+  [
+   "Versteck am Krugbach",
+   "Lager",
+   7036.0,
+   7399.0
+  ],
+  [
+   "Rastlager",
+   "Ort",
+   6957.0,
+   7573.0
+  ],
+  [
+   "Lehmnest",
+   "Lager",
+   7171.0,
+   7450.0
+  ],
+  [
+   "Hyänenbau",
+   "Ruine",
+   7494.0,
+   7822.0
+  ],
+  [
+   "Ubars Turm",
+   "Ort",
+   7296.0,
+   7843.0
+  ],
+  [
+   "Staubgrotte",
+   "Ruine",
+   6645.0,
+   7726.0
+  ],
+  [
+   "Riffleuchte",
+   "Ort",
+   7467.0,
+   7978.0
+  ],
+  [
+   "Ziegengrotte",
+   "Ruine",
+   7713.0,
+   7798.0
+  ],
+  [
+   "Kadirs Brunnen",
+   "Ort",
+   6936.0,
+   7312.0
+  ],
+  [
+   "Echsenpferch",
+   "Ort",
+   7128.0,
+   7306.0
+  ],
+  [
+   "Salzhöhle",
+   "Ruine",
+   7653.0,
+   7786.0
+  ],
+  [
+   "Reifwacht",
+   "Ort",
+   7104.0,
+   7801.0
+  ],
+  [
+   "Tariks Kate",
+   "Ort",
+   7122.0,
+   7867.0
+  ],
+  [
+   "Pferch am Trockenbach",
+   "Ort",
+   7551.0,
+   7513.0
+  ],
+  [
+   "Brunnen am Roten Quell",
+   "Ort",
+   7551.0,
+   7633.0
+  ],
+  [
+   "Schäferlager",
+   "Ort",
+   7323.0,
+   7792.0
+  ],
+  [
+   "Kühle Grotte",
+   "Ruine",
+   6732.0,
+   7621.0
+  ],
+  [
+   "Ronahs Kate",
+   "Ort",
+   6738.0,
+   7432.0
+  ],
+  [
+   "Kamelwarte",
+   "Ort",
+   6834.0,
+   7699.0
+  ],
+  [
+   "Bei den Drei Palmen",
+   "Ort",
+   6708.0,
+   7366.0
+  ],
+  [
+   "Kamelpferch",
+   "Ort",
+   7305.0,
+   7357.0
+  ],
+  [
+   "Sonnenloch",
+   "Ruine",
+   7155.0,
+   7711.0
+  ],
+  [
+   "Salzkate",
+   "Ort",
+   7188.0,
+   8023.0
+  ],
+  [
+   "Windloch",
+   "Ruine",
+   7845.0,
+   7744.0
+  ],
+  [
+   "Sandkate",
+   "Ort",
+   7785.0,
+   7855.0
+  ],
+  [
+   "Geierkate",
+   "Ort",
+   7854.0,
+   7540.0
+  ],
+  [
+   "Falkenpferch",
+   "Ort",
+   7206.0,
+   7318.0
+  ],
+  [
+   "Krabbenhütte",
+   "Ort",
+   6777.0,
+   7669.0
+  ],
+  [
+   "Zafirs Brunnen",
+   "Ort",
+   7512.0,
+   7579.0
+  ],
+  [
+   "Akazienloch",
+   "Ruine",
+   7290.0,
+   7459.0
+  ],
+  [
+   "Glutbrunnen",
+   "Ort",
+   6861.0,
+   7390.0
+  ],
+  [
+   "Staubhöhle",
+   "Ruine",
+   7755.0,
+   7762.0
+  ],
+  [
+   "Lehmturm",
+   "Ort",
+   7026.0,
+   7846.0
+  ],
+  [
+   "Dürrborn",
+   "Ort",
+   7359.0,
+   7486.0
+  ],
+  [
+   "Kalter Brunnen",
+   "Ort",
+   7254.0,
+   7357.0
+  ],
+  [
+   "Feigenkate",
+   "Ort",
+   7881.0,
+   7315.0
+  ],
+  [
+   "Asras Brunnen",
+   "Ort",
+   6840.0,
+   7471.0
+  ],
+  [
+   "Eiswacht",
+   "Ort",
+   7368.0,
+   7936.0
+  ],
+  [
+   "Brandwacht",
+   "Ort",
+   7941.0,
+   7381.0
+  ],
+  [
+   "Feigenbrunnen",
+   "Ort",
+   7113.0,
+   7621.0
+  ],
+  [
+   "Dünenwacht",
+   "Ort",
+   7548.0,
+   7705.0
+  ],
+  [
+   "Mühle am Salzsumpf",
+   "Ort",
+   6735.0,
+   7492.0
+  ],
+  [
+   "Ziegenleuchte",
+   "Ort",
+   7149.0,
+   7957.0
+  ],
+  [
+   "Aluns Brunnen",
+   "Ort",
+   6948.0,
+   7378.0
+  ],
+  [
+   "Klippenfeuer",
+   "Ort",
+   6699.0,
+   7711.0
+  ],
+  [
+   "Zivas Kate",
+   "Ort",
+   7878.0,
+   7690.0
+  ],
+  [
+   "Akazienturm",
+   "Ort",
+   7852.9,
+   7472.7
+  ],
+  [
+   "Neemas Kate",
+   "Ort",
+   7806.0,
+   7306.0
+  ],
+  [
+   "Hirseleuchte",
+   "Ort",
+   7623.0,
+   7846.0
+  ],
+  [
+   "Imras Kate",
+   "Ort",
+   7908.0,
+   7501.0
+  ],
+  [
+   "Ockergrotte",
+   "Ruine",
+   7626.0,
+   7738.0
+  ],
+  [
+   "Saros Kate",
+   "Ort",
+   7644.0,
+   7951.0
+  ],
+  [
+   "Bitterbrunnen",
+   "Ort",
+   7236.0,
+   7426.0
+  ],
+  [
+   "Bitterwarte",
+   "Ort",
+   7173.0,
+   7816.0
+  ],
+  [
+   "Schwarze Mühle",
+   "Ort",
+   6744.0,
+   7546.0
+  ],
+  [
+   "Sonnenmühle",
+   "Ort",
+   6645.0,
+   7525.0
+  ],
+  [
+   "Silberturm",
+   "Ort",
+   7224.0,
+   7978.0
+  ],
+  [
+   "Dürrwacht",
+   "Ort",
+   7311.0,
+   8011.0
+  ],
+  [
+   "Kaltlager",
+   "Ort",
+   7049.0,
+   7780.0
+  ],
+  [
+   "Mittagleuchte",
+   "Ort",
+   7722.0,
+   7360.0
+  ],
+  [
+   "Lager am Eisbach",
+   "Ort",
+   7379.0,
+   7810.0
+  ]
+ ],
+ "ausgelassen": [
+  {
+   "name": "Reifkreuz",
+   "grund": "neue Siedlung zu nah"
+  },
+  {
+   "name": "Schattenloch",
+   "grund": "Quest-Stelle oder Questweg (Block I) zu nah"
+  }
+ ]
+}

@@ -2,7 +2,7 @@
    Zeitüberschreitung), danach wieder. Öffnet man dann den Rucksack, sind alle Bilder da (vorher blieb der Fehlschlag gemerkt: nur die Mengen). Gerüst aus inventar-ui.test.mjs.
    Aufruf: node test/rucksack-bilder-ui.test.mjs */
 import { createRequire } from "node:module"; import { createServer } from "node:http"; import { spawn } from "node:child_process";
-const require = createRequire(import.meta.url), { chromium } = require("playwright");
+const require = createRequire(import.meta.url), { chromium, webkit, devices } = require("playwright"), WK = Boolean(process.env.WEBKIT); /* WEBKIT=1: WebKit mit iPhone-Profil (wie Safari/App auf dem iPhone, #188) */
 let fehler = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) fehler++; };
 /* #166: kein Gegenstand wird mehr zur Laufzeit gezeichnet (symbol) – jeder hat ein festes Bild, und die Datei gibt es */
 { const { build } = await import("esbuild"), AUS = new URL("./gegenstaende.gebaut.mjs", import.meta.url).pathname;
@@ -47,8 +47,8 @@ const FAKE = (name) => `window.supabase = { createClient() { return { auth: { as
 const fs = require("fs"), path = require("path"), WURZEL = path.resolve(process.cwd(), ".."), TYP = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".css": "text/css", ".woff2": "font/woff2", ".svg": "image/svg+xml" };
 const dateien = (r) => { let u = new URL(r.request().url()).pathname; if (u.endsWith("/")) u += "index.html"; const f = path.join(WURZEL, decodeURIComponent(u)); if (!f.startsWith(WURZEL) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: "" }); r.fulfill({ status: 200, body: fs.readFileSync(f), contentType: TYP[path.extname(f)] || "application/octet-stream" }); };
 const FAKE_GAST = `window.supabase = { createClient() { return { auth: { async getSession() { return { data: { session: null } }; }, onAuthStateChange() { return { data: { subscription: { unsubscribe() {} } } }; } }, async rpc() { return { data: null, error: { message: "anon" } }; } }; } };`;
-const br = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessPermissionPrompt"] }), S = "?welt3d=1&schatten=0&zeitraffer=1&aufloesung=0.5&vorwaermen=0&server=ws://localhost:8785" /* langsame Testrechner (SwiftShader): halbe Auflösung, nicht vorwärmen – sonst kommt die Antwort des Servers erst nach 10–17 s an (#136) */, B = "http://localhost:8765/echtzeit/", fehlerSeite = [];
-async function spieler(name, token, stelle) { const ctx = await br.newContext({ viewport: process.env.VIEW ? { width: +process.env.VIEW.split("x")[0], height: +process.env.VIEW.split("x")[1] } : { width: 1280, height: 720 } }), p = await ctx.newPage(); p.on("pageerror", (e) => fehlerSeite.push(name + ": " + e));
+const br = WK ? await webkit.launch() : await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessPermissionPrompt"] }), S = "?welt3d=1&schatten=0&zeitraffer=1&aufloesung=0.5&vorwaermen=0&server=ws://localhost:8785" /* langsame Testrechner (SwiftShader): halbe Auflösung, nicht vorwärmen – sonst kommt die Antwort des Servers erst nach 10–17 s an (#136) */, B = "http://localhost:8765/echtzeit/", fehlerSeite = [];
+async function spieler(name, token, stelle) { const ctx = await br.newContext(WK ? { ...devices["iPhone 13 landscape"] } : { viewport: process.env.VIEW ? { width: +process.env.VIEW.split("x")[0], height: +process.env.VIEW.split("x")[1] } : { width: 1280, height: 720 } }), p = await ctx.newPage(); p.on("pageerror", (e) => fehlerSeite.push(name + ": " + e));
   await ctx.route("http://localhost:8765/**", dateien); await ctx.route("**/vendor/supabase-js-*.js", (r) => r.fulfill({ contentType: "text/javascript", body: token ? FAKE(name) : FAKE_GAST }));
   await ctx.addInitScript(() => { const t = setInterval(() => { const f = window.EZ_UNTAETIG; if (f) { f(-864e5); clearInterval(t); } }, 200); }); /* wach halten (#109): mit ?server= läuft der Untätigkeitswächter nicht, die letzte Eingabe bliebe beim Laden stehen – nach 70 s kein Lebenszeichen „da“ mehr, und der Server meldet nach 5½ Minuten ab. Unter Last dauert der Test länger. */ await ctx.addInitScript(([t, st]) => { if (t) sessionStorage.setItem("fake_token", t); sessionStorage.setItem("ez__gefragt", "1"); if (!localStorage.getItem("ez_mein_held")) localStorage.setItem("ez_mein_held", JSON.stringify({ aussehen: { g: "mann", frisur: "scheitel", bart: "vollbart", haar: "dunkelbraun", haut: "mittel" }, waffe: "schwert" })); sessionStorage.setItem("ez__hilfe", "1"); if (st && !sessionStorage.getItem("st")) { localStorage.setItem("ez_welt_pos", JSON.stringify(st)); sessionStorage.setItem("st", "1"); } }, [token, stelle]);
   return p; }
@@ -66,16 +66,20 @@ try {
   await anna.click('#ez-leiste [data-l="rucksack"]');
   /* #166 (Nutzer): Rucksack öffnen, während die Bilder noch laden – danach müssen sie ohne weitere Aktion erscheinen (vorher blieben die Fächer leer, bis man etwas anlegte) */
   const fertig = new Set(); anna.on("requestfinished", (q) => fertig.add(q.url())); /* Bild beim Browser angekommen (performance-Puffer ist bei dieser Seite längst voll) */
-  const geladen = async () => (await anna.evaluate(() => [...document.querySelectorAll("#ez-rucksacktab canvas[data-bild]")].map((c) => ({ g: c.dataset.bild, u: c.dataset.url ? new URL(c.dataset.url, location.href).href : "", bg: /url\(/.test(c.style.backgroundImage) }))))
-    .map((x) => ({ ...x, da: Boolean(x.u) && x.bg && fertig.has(x.u) }));
+  /* #190: jedes Fach ist ein echtes <img> – geladen heißt: complete und naturalWidth > 0 */
+  const geladen = () => anna.evaluate(() => [...document.querySelectorAll("#ez-rucksacktab [data-bild]")].map((c) => ({ g: c.dataset.bild, img: c.tagName === "IMG", da: c.tagName === "IMG" && c.complete && c.naturalWidth > 0 })));
   const frueh = await geladen(); await anna.waitForTimeout(12000); const spaet = await geladen(); langsam = false;
   check(frueh.length >= 8 && frueh.filter((x) => x.da).length < frueh.length, `Beim Öffnen laden die Bilder noch (${frueh.filter((x) => x.da).length}/${frueh.length} da)`);
   check(spaet.length >= 8 && spaet.every((x) => x.da), `Ohne weitere Aktion erscheinen danach alle Bilder im Rucksack (${spaet.filter((x) => !x.da).map((x) => x.g).join(", ") || spaet.length + " Fächer"})`);
-  await anna.waitForFunction(() => [...document.querySelectorAll("#ez-rucksacktab canvas[data-bild]")].every((c) => c.dataset.url), null, { timeout: 30000, polling: 500 }).catch(() => {});
-  /* #166: je Gegenstand ein festes Bild mit echtem Pfad (kein Zeichnen zur Laufzeit, kein WebGL); es lädt */
-  const r = await anna.evaluate(async () => Promise.all([...document.querySelectorAll("#ez-rucksacktab canvas[data-bild]")].map(async (c) => { const u = c.dataset.url || "";
-    const ok = /^\.\.\/img\/.+\.(webp|png)$/.test(u) && /url\(/.test(c.style.backgroundImage) ? await new Promise((fertig) => { const i = new Image(); i.onload = () => fertig(i.naturalWidth > 0); i.onerror = () => fertig(false); i.src = u; }) : false;
-    return c.dataset.bild + ":" + (ok ? 1 : 0) + ":" + u; })));
+  check(spaet.every((x) => x.img), `Jedes Rucksackfach ist ein echtes <img> (keine Leinwand, kein Hintergrundbild)`);
+  /* #166/#190: je Gegenstand ein festes Bild mit absoluter Adresse, eager + sync (kein Zeichnen zur Laufzeit, kein WebGL); es lädt */
+  const r = await anna.evaluate(() => [...document.querySelectorAll("#ez-rucksacktab img.dbild")].map((c) => { const u = c.dataset.url || "";
+    const ok = /^https?:\/\/[^/]+\/img\/.+\.(webp|png)$/.test(u) && c.src.startsWith(u) && c.loading === "eager" && c.decoding === "async" && !c.style.backgroundImage && c.complete && c.naturalWidth > 0;
+    return c.dataset.bild + ":" + (ok ? 1 : 0) + ":" + u; }));
+  /* #188 (iPhone): geladen allein reicht nicht – das Bild muss das Fach füllen und in der Fachmitte oben liegen */
+  const gross = await anna.evaluate(() => [...document.querySelectorAll("#ez-rucksacktab img.dbild")].map((im) => { const b = im.getBoundingClientRect(), f = im.parentElement.getBoundingClientRect(), o = document.elementFromPoint(f.x + f.width / 2, f.y + f.height / 2);
+    const m = Math.min(f.width, f.height) * 0.6; return { g: im.dataset.bild, ok: b.width >= m && b.height >= m && (o === im || im.contains(o)), t: `${Math.round(b.width)}×${Math.round(b.height)} in ${Math.round(f.width)}×${Math.round(f.height)}` }; }));
+  check(gross.length >= 8 && gross.every((x) => x.ok), `Jedes Rucksackbild füllt sein Fach und liegt oben (${gross.filter((x) => !x.ok).map((x) => x.g + " " + x.t).join(", ") || gross[0]?.t})`);
   const gl1 = await anna.evaluate(() => window.__gl || 0);
   const leer = r.filter((x) => x.split(":")[1] !== "1");
   check(gl1 === gl0, `Der Rucksack legt keine WebGL-Fläche an (${gl0} → ${gl1})`);
@@ -88,10 +92,21 @@ try {
     await ben.goto(B + S + "&vorwaermen=0"); await ben.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 });
     await ben.waitForFunction(() => { const i = JSON.parse(localStorage.getItem("ez_inventar") || "null"); return i && i.rucksack && i.rucksack.length; }, null, { timeout: 30000 }).catch(() => {});
     await ben.click('#ez-leiste [data-l="rucksack"]'); await ben.waitForTimeout(3000); zu = false;
-    const zeigt = async () => (await ben.evaluate(() => [...document.querySelectorAll("#ez-rucksacktab canvas[data-bild]")].map((c) => ({ g: c.dataset.bild, bg: ((/url\("?([^")]+)"?\)/.exec(c.style.backgroundImage) || [])[1] || "") }))))
-      .map((x) => ({ ...x, da: Boolean(x.bg) && (x.bg.startsWith("data:") || [...fertigB].some((u) => u.endsWith(x.bg.replace(/^\.\.\//, "")))) }));
+    const zeigt = () => ben.evaluate(() => [...document.querySelectorAll("#ez-rucksacktab [data-bild]")].map((c) => ({ g: c.dataset.bild, da: c.tagName === "IMG" && c.complete && c.naturalWidth > 0, r: /[?&]r=\d/.test(c.src || "") })));
+    const vorher = await zeigt(); check(vorher.length >= 8 && vorher.every((x) => !x.da), `Solange das Netz die Bilder abweist, ist kein Fach geladen (${vorher.filter((x) => x.da).length}/${vorher.length})`);
     let f = await zeigt(); for (let i = 0; i < 30 && !(f.length && f.every((x) => x.da)); i++) { await ben.waitForTimeout(1000); f = await zeigt(); }
-    check(f.length >= 8 && f.every((x) => x.da), `Frisch angemeldet, Rucksack offen während die Bilder scheitern: danach erscheinen alle ohne weitere Aktion (${f.filter((x) => !x.da).map((x) => x.g).join(", ") || f.length + " Fächer"})`); }
+    check(f.length >= 8 && f.every((x) => x.da), `Frisch angemeldet, Rucksack offen während die Bilder scheitern: danach erscheinen alle ohne weitere Aktion (${f.filter((x) => !x.da).map((x) => x.g).join(", ") || f.length + " Fächer"})`);
+    check(f.some((x) => x.r), `Gescheiterte Bilder werden neu gesetzt (src mit ?r=n)`);
+    /* #190: Diagnose in den Einstellungen – „Bilder prüfen“ zählt geladene, gescheiterte und offene Bilder */
+    await ben.click('#ez-leiste-r [data-l="einstellungen"]'); await ben.click('#ez-konto [data-t="bilder"]');
+    const bericht = await ben.evaluate(() => ({ b: document.querySelector('#ez-konto [data-t="bilder"] b').textContent, p: (document.querySelector("#ez-konto .bilderbericht") || {}).textContent || "" }));
+    const zahl = /(\d+) ok · (\d+) Fehler · (\d+) offen/.exec(bericht.b) || [];
+    check(+zahl[1] >= 8 && zahl[2] === "0" && zahl[3] === "0" && /Alle Bilder geladen/.test(bericht.p), `„Bilder prüfen“ meldet alle Rucksackbilder geladen (${bericht.b} – ${bericht.p})`);
+    /* und nennt die erste gescheiterte Adresse */
+    await ben.evaluate(() => { const i = document.createElement("img"); i.className = "dbild"; i.dataset.status = "fehler"; i.src = location.origin + "/img/gibtsnicht.webp"; i.hidden = true; document.body.append(i); });
+    await ben.waitForTimeout(500); await ben.click('#ez-konto [data-t="bilder"]');
+    const b2 = await ben.evaluate(() => document.querySelector("#ez-konto .bilderbericht").textContent);
+    check(/1 Fehler/.test(await ben.evaluate(() => document.querySelector('#ez-konto [data-t="bilder"] b').textContent)) && /gibtsnicht\.webp/.test(b2), `„Bilder prüfen“ nennt die erste fehlerhafte Adresse (${b2})`); }
 } catch (e) { check(false, "Abbruch: " + (e && e.stack || e)); }
 await br.close(); srv.kill(); sb.close(); if (fehler) console.log(log.slice(-2500));
 console.log(fehler ? fehler + " Fehler" : "Rucksackbilder: alles in Ordnung"); process.exit(fehler ? 1 : 0);
