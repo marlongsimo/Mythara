@@ -72,6 +72,7 @@ interface Stelle { /** eine Figur zum Reden (kurz antippen: nur hingehen, reden 
 import type { ChunkDaten, Region, Ausgang, Spawnzone, Interaktion } from "../../../shared/welt/typen";
 import { aktiverHeld } from "../held";
 import { angelegteEbenen, inventarVomServerDa, inventar, petBitten } from "../inventar";
+import { tempoMal } from "../../../shared/wirkungen";
 import { PetFigur } from "./npc3d";
 import { PETS, petGegenstand } from "../../../shared/pets";
 /* angelegtes Beil / angelegte Spitzhacke: in der Hand zeigen */
@@ -522,7 +523,7 @@ export class Spielwelt3D implements WeltKern {
   schrittZiel: { x: number; y: number } | null = null; private schrittOrt: { x: number; y: number } | null = null;
   private feldSchritte(dt: number, richtung: [number, number] | null): boolean {
     const o = this.ort; if (this.schrittOrt !== o) { this.schrittZiel = null; this.schrittOrt = o; } /* versetzt (Teleport, Ausgang, Kampfgebiet): neu anfangen */
-    const fels = (i: number, j: number) => this.raster.fels(i, j); let rest = GEHEN_TEMPO * this.ausdauer.faktor * dt, bewegt = false;
+    const fels = (i: number, j: number) => this.raster.fels(i, j); let rest = GEHEN_TEMPO * this.ausdauer.faktor * tempoMal(inventar().wirkungen) * dt, bewegt = false; /* #180 Leichtfuß */
     for (let n = 0; n < 6 && rest > 1e-9; n++) {
       if (!this.schrittZiel) { const i = Math.floor(o.x), j = Math.floor(o.y);
         if (richtung) { const r = richtungsSchritt(richtung[0], richtung[1]); let z: { x: number; y: number } | null = null;

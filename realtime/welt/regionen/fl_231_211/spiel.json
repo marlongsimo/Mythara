@@ -12,5 +12,160 @@
   "sperren": [],
   "freigeben": []
  },
- "interaktionen": []
+ "interaktionen": [
+  {
+   "id": "ko_295_l",
+   "art": "lesen",
+   "x": 205.0,
+   "y": 149.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Versunkene Turm. Nur die Spitze eines Turms ragt aus der Düne – der Rest liegt tief im Sand begraben."
+   }
+  },
+  {
+   "id": "ko_299_l",
+   "art": "lesen",
+   "x": 127.0,
+   "y": 301.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ascheruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_330_l",
+   "art": "lesen",
+   "x": 84.0,
+   "y": 115.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hannas Kate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_331_l",
+   "art": "lesen",
+   "x": 57.0,
+   "y": 298.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Echsenkate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_341_l",
+   "art": "lesen",
+   "x": 78.0,
+   "y": 217.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Fährhütte. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_344_l",
+   "art": "lesen",
+   "x": 201.62,
+   "y": 286.32,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Dünennest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_369_l",
+   "art": "lesen",
+   "x": 138.0,
+   "y": 241.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Fährfeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_372_l",
+   "art": "lesen",
+   "x": 151.0,
+   "y": 352.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Skorpionnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_377_l",
+   "art": "lesen",
+   "x": 228.0,
+   "y": 334.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Brandkate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_391_l",
+   "art": "lesen",
+   "x": 144.0,
+   "y": 166.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Dünenfeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_396_l",
+   "art": "lesen",
+   "x": 198.0,
+   "y": 424.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Glutfeld. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_399_l",
+   "art": "lesen",
+   "x": 27.0,
+   "y": 112.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Skorpionloch. Ein dunkler Spalt im Fels. Kalte Luft weht heraus."
+   }
+  },
+  {
+   "id": "ko_404_l",
+   "art": "lesen",
+   "x": 73.0,
+   "y": 391.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Tonnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_430_l",
+   "art": "lesen",
+   "x": 147.0,
+   "y": 409.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hirseschrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  }
+ ]
 }

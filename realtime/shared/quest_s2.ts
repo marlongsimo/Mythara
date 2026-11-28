@@ -13,7 +13,7 @@ export const S2 = "summweide_der_verschwundene_stock";
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
 const SUMMEN = ["summen_1", "summen_2", "summen_3"];
 const HILFE = ["Hör hin. Die Damen summen, wo ihr Stock liegt. Erst leise, dann lauter. Drei Mal bleibst du stehen und lauschst.",
-  "Den Stock richtest du auf. Vorsichtig. Sie sind beleidigt.", "Dann Ringelblumen, sechs, mit der Sichel. Drei für mich, drei für Mira in der Waldmark – sie wartet seit dem Frühjahr."];
+  "Den Stock richtest du auf. Vorsichtig. Sie sind beleidigt.", "Dann Ringelblumen, sechs, vorsichtig mit der Hand gepflückt. Drei für mich, drei für Mira in der Waldmark – sie wartet seit dem Frühjahr."];
 
 export const QUEST_S2: QuestDef = {
   id: S2, titel: "Der verschwundene Stock", ort: "Summweide · Waldmark", start: "Sprich mit Imme Sommer bei den Bienenstöcken in Summweide.",
@@ -33,7 +33,7 @@ export const QUEST_S2: QuestDef = {
     { id: "stock", text: "Den Bienenstock aufrichten", ereignis: { art: "objekt", id: "s2_stock" }, nach: SUMMEN, wo: SUMMWEIDE.stock,
       log: "Am Ende des Summens liegt der Bienenstock im Gras. Richte ihn auf." },
     { id: "blumen", text: "Sechs Ringelblumen pflücken", ereignis: { art: "sammeln", ziel: "ringelblume" }, anzahl: 6, nach: ["stock"], wo: SUMMWEIDE.wiese,
-      log: "Schneid auf der Wiese von Summweide mit der Sichel sechs Ringelblumen ({n:blumen})." },
+      log: "Pflück auf der Wiese von Summweide sechs Ringelblumen ({n:blumen})." },
     { id: "mira", text: "Mira drei Ringelblumen bringen", ereignis: { art: "antwort" }, nach: ["blumen"], bei: "mira", wo: "mira",
       log: "Bring drei Ringelblumen zu Mira Kräuterlieb in der Waldmark." },
   ],
@@ -53,7 +53,7 @@ export const QUEST_S2: QuestDef = {
       reden: [
         { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Mmm. Elf. Zwölf. …Elf.", "Der Sturm vorgestern. Er hat mir einen Stock fortgetragen. Die Damen darin sind sicher furchtbar wütend."],
           antworten: ["annehmen", "spaeter"] },
-        { wenn: NEU, zeilen: ["Leise, bitte. Die Damen schlafen.", "Kennst du dich mit Blumen aus? Ringelblumen? Nein? Dann komm wieder, wenn du es tust. Kräuterkunde 10, mit einer Sichel."], antworten: ["tschuess"] },
+        { wenn: NEU, zeilen: ["Leise, bitte. Die Damen schlafen.", "Kennst du dich mit Blumen aus? Ringelblumen? Nein? Dann komm wieder, wenn du es tust. Kräuterkunde 10, mindestens."], antworten: ["tschuess"] },
         { wenn: FERTIG, zeilen: ["Zwölf. Zwölf! Jeden Morgen zähle ich und lächle.", "Brauchst du etwas? Heiltränke, mit Honig. Für dich zum guten Preis."], antworten: ["tschuess"] },
         { wenn: { ...LAEUFT, alle: true, anzahl: { g: "ringelblume", min: 3 } }, zeilen: ["Riecht nach Sommer. Gib her."], antworten: ["abgeben", "tschuess"] },
         { wenn: { ...LAEUFT, alle: true }, zeilen: ["Mira hat ihre? Gut. Und meine drei?"], antworten: ["hilfe", "tschuess"] },

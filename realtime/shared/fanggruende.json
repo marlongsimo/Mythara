@@ -84,47 +84,6 @@
       ]
     },
     {
-      "id": "obstwiesen_bach",
-      "name": "Bach der Obstwiesen",
-      "art": "bachling",
-      "region": "obstwiesen",
-      "aktiv": 2,
-      "felder": [
-        [
-          6570.5,
-          6700.5
-        ],
-        [
-          6572.5,
-          6701.5
-        ],
-        [
-          6570.5,
-          6703.5
-        ],
-        [
-          6572.5,
-          6703.5
-        ],
-        [
-          6571.5,
-          6705.5
-        ],
-        [
-          6570.5,
-          6707.5
-        ],
-        [
-          6571.5,
-          6709.5
-        ],
-        [
-          6572.5,
-          6710.5
-        ]
-      ]
-    },
-    {
       "id": "rabenmoor_steg",
       "name": "Moorwasser am Steg",
       "art": "moorhecht",
@@ -340,32 +299,6 @@
       ]
     },
     {
-      "id": "fischerzunft_klippenbarsch",
-      "name": "Fischerzunft: Klippenbarsch am Steg",
-      "art": "klippenbarsch",
-      "region": "fl_186_225",
-      "aktiv": 1,
-      "felder": [
-        [
-          6382.5,
-          7350.5
-        ]
-      ]
-    },
-    {
-      "id": "fischerzunft_hering",
-      "name": "Fischerzunft: Heringsplatz",
-      "art": "hering",
-      "region": "fl_186_225",
-      "aktiv": 1,
-      "felder": [
-        [
-          6377.5,
-          7353.5
-        ]
-      ]
-    },
-    {
       "id": "fischerzunft_silberbarsch",
       "name": "Fischerzunft: Silberbarsch",
       "art": "silberbarsch",
@@ -459,27 +392,6 @@
       ]
     },
     {
-      "id": "wrack_strand",
-      "name": "Am Wrack",
-      "art": "seeaal",
-      "region": "fl_186_225",
-      "aktiv": 2,
-      "felder": [
-        [
-          6273.5,
-          7258.5
-        ],
-        [
-          6272.5,
-          7258.5
-        ],
-        [
-          6274.5,
-          7258.5
-        ]
-      ]
-    },
-    {
       "id": "mangroven_wasser",
       "name": "Wasserwege der Mangroven",
       "art": "seeaal",
@@ -518,55 +430,6 @@
         [
           6459,
           7188.5
-        ]
-      ]
-    },
-    {
-      "id": "steinhagsee",
-      "name": "Steinhagsee",
-      "art": "wels",
-      "region": "fl_216_183",
-      "aktiv": 3,
-      "felder": [
-        [
-          7013.5,
-          5858.5
-        ],
-        [
-          7013.5,
-          5859.5
-        ],
-        [
-          7014.5,
-          5858.5
-        ],
-        [
-          7012.5,
-          5858.5
-        ],
-        [
-          7012.5,
-          5859.5
-        ],
-        [
-          7013.5,
-          5857.5
-        ],
-        [
-          7014.5,
-          5857.5
-        ],
-        [
-          7012.5,
-          5857.5
-        ],
-        [
-          7015.5,
-          5857.5
-        ],
-        [
-          7011.5,
-          5858.5
         ]
       ]
     },
@@ -714,104 +577,6 @@
         [
           7003.5,
           5797.5
-        ]
-      ]
-    },
-    {
-      "id": "almbach",
-      "name": "Almbach",
-      "art": "bachling",
-      "region": "fl_216_183",
-      "aktiv": 3,
-      "felder": [
-        [
-          7153.5,
-          5920.5
-        ],
-        [
-          7154.5,
-          5921.5
-        ],
-        [
-          7153.5,
-          5919.5
-        ],
-        [
-          7153.5,
-          5921.5
-        ],
-        [
-          7152.5,
-          5920.5
-        ],
-        [
-          7154.5,
-          5922.5
-        ],
-        [
-          7152.5,
-          5919.5
-        ],
-        [
-          7152.5,
-          5921.5
-        ],
-        [
-          7153.5,
-          5918.5
-        ],
-        [
-          7153.5,
-          5922.5
-        ]
-      ]
-    },
-    {
-      "id": "almbach_unten",
-      "name": "Almbach, unterer Lauf",
-      "art": "muehlbarsch",
-      "region": "fl_216_183",
-      "aktiv": 3,
-      "felder": [
-        [
-          7159.5,
-          6080.5
-        ],
-        [
-          7160.5,
-          6081.5
-        ],
-        [
-          7159.5,
-          6079.5
-        ],
-        [
-          7159.5,
-          6081.5
-        ],
-        [
-          7158.5,
-          6080.5
-        ],
-        [
-          7160.5,
-          6082.5
-        ],
-        [
-          7158.5,
-          6079.5
-        ],
-        [
-          7158.5,
-          6081.5
-        ],
-        [
-          7159.5,
-          6078.5
-        ],
-        [
-          7159.5,
-          6082.5
         ]
       ]
     },
@@ -1018,32 +783,6 @@
       ]
     },
     {
-      "id": "fischplatz_wasserloch_1",
-      "name": "Wasserloch am Brunnenkreis",
-      "art": "moorhecht",
-      "region": "fl_216_211",
-      "aktiv": 1,
-      "felder": [
-        [
-          7072.5,
-          7182.5
-        ]
-      ]
-    },
-    {
-      "id": "fischplatz_wasserloch_3",
-      "name": "Wasserloch im Süden",
-      "art": "moorhecht",
-      "region": "fl_216_225",
-      "aktiv": 1,
-      "felder": [
-        [
-          7233.5,
-          7560.5
-        ]
-      ]
-    },
-    {
       "id": "fischplatz_wasserloch_4",
       "name": "Wasserloch im Osten",
       "art": "wels",
@@ -1079,32 +818,6 @@
         [
           6393.5,
           5743.5
-        ]
-      ]
-    },
-    {
-      "id": "fischplatz_reifbach_bach_unten",
-      "name": "Reifbach: unterer Bach",
-      "art": "muehlbarsch",
-      "region": "fl_186_169",
-      "aktiv": 1,
-      "felder": [
-        [
-          6402.5,
-          5722.5
-        ]
-      ]
-    },
-    {
-      "id": "fischplatz_reifbach_bucht",
-      "name": "Reifbach: Bucht",
-      "art": "hering",
-      "region": "fl_186_169",
-      "aktiv": 1,
-      "felder": [
-        [
-          6411.5,
-          5704.5
         ]
       ]
     },

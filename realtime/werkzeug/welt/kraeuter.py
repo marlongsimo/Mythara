@@ -33,7 +33,8 @@ WEG = set('ekpd')
 nahWeg = lambda p, r: any(Z.get((p[0] + dx, p[1] + dy)) in WEG for dx in range(-r, r + 1) for dy in range(-r, r + 1))
 rng = random.Random(3505); gewaehlt = []
 # Stabil (27.11.): Stellen aus dem letzten Lauf behalten ihren Platz, solange er noch passt – Quests und Tests nennen sie beim Namen (z. B. wegerich_1 bei Mira)
-_alt_datei = os.path.join(RT, 'welt', 'kraeuter_standorte.json')
+_alle_datei = os.path.join(RT, 'welt', 'festland', 'kraeuter_alle.json')   # A5: vollständige Liste (stabile Kennungen), die Spieldatei ist ausgedünnt
+_alt_datei = _alle_datei if os.path.exists(_alle_datei) else os.path.join(RT, 'welt', 'kraeuter_standorte.json')
 ALT = {}
 if os.path.exists(_alt_datei):
     for _s in json.load(open(_alt_datei, encoding='utf8')).get('stellen', []):
@@ -94,5 +95,11 @@ aus = {'_hinweis': 'Kräuter-Fundstellen (Phase 5, Issue #35). Erzeugt von werkz
        'kessel': [{'id': 'kessel_kraeuterhaus', 'ort': 'Kräuterhaus der Waldmark (Möbel im Bauplan)', 'x': 6420.9, 'y': 6437.5, 'stehen': [6420.9, 6438.6], 'region': 'waldmark'},
                   {'id': 'kessel_hedda', 'ort': 'vor Heddas Hütte (Objekt ort_p5_kessel_hedda)', 'x': 6291.6, 'y': 6677.8, 'stehen': [6291.6, 6679.2], 'region': 'rabenmoor'},
                   {'id': 'kessel_kraeuterhof', 'ort': 'vor dem Kräuterhaus am Kräuterhof (Objekt kraeuterhof_kessel)', 'x': 6422.0, 'y': 7062.0, 'stehen': [6422.0, 7063.4], 'region': 'fl_186_211'}]}
+json.dump(aus, open(_alle_datei, 'w', encoding='utf8'), ensure_ascii=False, indent=1)
+# Skilling-Orte ausdünnen (KANON, Freigabe 28.11., A5): Stellen aus welt/skilling_auswahl.json („weg“, Kennung) fallen weg
+_aw = os.path.join(RT, 'welt', 'skilling_auswahl.json')
+WEG = set(json.load(open(_aw, encoding='utf8'))['weg']['kraut']) if os.path.exists(_aw) else set()
+aus = {**aus, 'stellen': [s for s in stellen if s['id'] not in WEG]}
 json.dump(aus, open(os.path.join(RT, 'welt', 'kraeuter_standorte.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
+print(f'Kräuter: {len(stellen)} Stellen, {len(stellen) - len(aus["stellen"])} ausgedünnt (skilling_auswahl.json)')
 from collections import Counter; print('Kräuter-Fundstellen:', dict(Counter(s['art'] for s in stellen)))

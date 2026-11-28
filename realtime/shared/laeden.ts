@@ -47,7 +47,7 @@ export const LAEDEN: Record<LadenId, Laden> = {
   /* Der Handwerker lehnt vor der Schmiede (Figur aus den Weltdaten, waldmark.mjs „handwerker“): Werkzeug fürs Holzfällen, den Bergbau und den Amboss */
   handwerker: { id: "handwerker", name: "Werkzeug des Handwerkers", spruch: "Gutes Werkzeug ist die halbe Arbeit.", haendler: "Der Handwerker", modell: "npc.schmied", x: 6471.6, y: 6431.3, blick: [0, 1], vor: [6471.6, 6432.9], figurInWelt: true,
     gruss: "Gutes Werkzeug ist die halbe Arbeit. Was brauchst du?", tschuess: "Dann eben ein andermal. Pass auf deine Daumen auf.",
-    waren: [ware("holzbeil_training"), ware("holzbeil_einfach"), ware("spitzhacke_training"), ware("spitzhacke_einfach"), ware("hammer"), ware("angelrute"), { g: "krug", preis: 5 }, { g: "sichel", preis: 10 }] /* die besseren über das Handwerk; Angelrute und Krug fürs Fischen und Kochen (Phase 3b) */ },
+    waren: [ware("holzbeil_training"), ware("holzbeil_einfach"), ware("spitzhacke_training"), ware("spitzhacke_einfach"), ware("hammer"), ware("angelrute"), { g: "krug", preis: 5 }] /* die besseren über das Handwerk; Angelrute und Krug fürs Fischen und Kochen (Phase 3b) */ },
   /* Die Bäckerei der Waldmark (Phase 2): Grete Korn verkauft Brot – erst, wenn die Mühle wieder mahlt (Quest A3 „Die Mühle steht still“) */
   baeckerei: { id: "baeckerei", name: "Gretes Backstube", spruch: "Frisch aus dem Ofen – solange das Mehl reicht.", haendler: "Grete Korn", modell: "npcfrau3d", x: 6454, y: 6450.1, blick: [0, 1], vor: [6454, 6451.5], figurInWelt: true,
     gruss: "Brot? Heute wieder, dank dir. Nimm, solange es warm ist.", tschuess: "Komm wieder, wenn der Magen knurrt.", waren: [{ g: "brot", preis: 8 }, { g: "mehl", preis: 3 }] /* Mehl für Brot und Eintopf (Phase 3b) */,
@@ -94,7 +94,7 @@ ort("haferstedt_baecker", { name: "Laibs Backstube", spruch: "Brot aus Hafersted
   waren: [W("brot", 8), W("mehl", 3)] });
 ort("haferstedt_schmiede", { name: "Esse am Markt", spruch: "Werkzeug, das hält.", haendler: "Frauke Esser", modell: "npc.schmiedin", x: 6203, y: 6996.5,
   gruss: "Ein Beil, eine Hacke, ein Hammer? Oder willst du selbst an die Esse? Nur zu.", tschuess: "Halt die Schneide sauber.", zeilen: ["Esse und Amboss stehen jedem offen, der einen Hammer mitbringt."],
-  waren: [W("holzbeil_training", 10), W("holzbeil_einfach", 350), W("spitzhacke_training", 10), W("spitzhacke_einfach", 350), W("hammer", 10), W("sichel", 10)] /* wie der Handwerker der Waldmark */ });
+  waren: [W("holzbeil_training", 10), W("holzbeil_einfach", 350), W("spitzhacke_training", 10), W("spitzhacke_einfach", 350), W("hammer", 10)] /* wie der Handwerker der Waldmark */ });
 ort("haferstedt_muehle", { name: "Windmühle Haferstedt", spruch: "Mehl, frisch gemahlen.", haendler: "Mattes Mahler", modell: "npc.alter_bauer", x: 6245, y: 6951.5,
   gruss: "Solange der Wind weht, mahlt sie. Und hier weht er immer.", tschuess: "Grüß Jost von mir.", waren: [W("mehl", 3)] });
 ort("haferstedt_allerlei", { name: "Allerlei vom Markt", spruch: "Von allem etwas.", haendler: "Ludger Krämer", modell: "npc.kaufmann", x: 6207, y: 6987.4, blick: [0, -1], vor: [6207, 6984.6],
@@ -137,9 +137,9 @@ ort("steinhag_taverne", { name: "Zum Grubenlicht", spruch: "Warm, laut und volle
   waren: [W("brot", 8), W("bauerneintopf", 20), W("wildbretbraten", 20), W("fischsuppe", 15), W("krug", 5)] });
 ort("steinhag_schmiede", { name: "Hammer und Stollen", spruch: "Werkzeug für Berg und Wald.", haendler: "Konrad Hauer", modell: "npc.schmied", x: 7006, y: 5917.6,
   gruss: "Eine Hacke, die durch Sterneisen geht? Die schmiedest du selbst. Für den Anfang hab ich das hier.", tschuess: "Glück auf – und pass auf die Trolle auf.",
-  zeilen: ["Esse und Amboss stehen dir offen. Hammer nicht vergessen."], waren: [W("holzbeil_training", 10), W("holzbeil_einfach", 350), W("spitzhacke_training", 10), W("spitzhacke_einfach", 350), W("hammer", 10), W("sichel", 10)] });
+  zeilen: ["Esse und Amboss stehen dir offen. Hammer nicht vergessen."], waren: [W("holzbeil_training", 10), W("holzbeil_einfach", 350), W("spitzhacke_training", 10), W("spitzhacke_einfach", 350), W("hammer", 10)] });
 ort("steinhag_allerlei", { name: "Bergmarkt", spruch: "Was man in den Bergen braucht.", haendler: "Jakob Kiesel", modell: "npc.haendler_sued", x: 6982, y: 5897.4, blick: [0, -1], vor: [6982, 5894.6],
-  gruss: "Krüge, Angeln, Würmer, Äpfel aus dem Tal – alles den Pass herauf getragen.", tschuess: "Komm wieder, wenn die Wagen fahren.", waren: [W("apfel", 3), W("krug", 6), W("angelrute", 10), W("wurm", 2), W("sichel", 10), W("leeres_flaeschchen", 2)] });
+  gruss: "Krüge, Angeln, Würmer, Äpfel aus dem Tal – alles den Pass herauf getragen.", tschuess: "Komm wieder, wenn die Wagen fahren.", waren: [W("apfel", 3), W("krug", 6), W("angelrute", 10), W("wurm", 2), W("leeres_flaeschchen", 2)] });
 ort("steinhag_kraeuter", { name: "Bergkräuter und Tränke", spruch: "Gegen Kälte und Wunden.", haendler: "Edda Moos", modell: "npc.kauffrau", x: 6998, y: 5897.4, blick: [0, -1], vor: [6998, 5894.6],
   gruss: "Oben am Pass wird's kalt. Ein Trank wärmt – von innen.", tschuess: "Bleib warm.", waren: [W("kleiner_heiltrank", 35), W("heiltrank", 150), W("leeres_flaeschchen", 2)] });
 ort("troedler_steinhag", { name: "Trödelstand", spruch: "Ich nehm alles – fast alles.", haendler: "Die Trödlerin", modell: "npc.troedlerin", x: 6974, y: 5894, blick: [1, 0], troedler: true,
@@ -212,8 +212,8 @@ ort("kielmund_waffen", { name: "Klingen der Küste", spruch: "Scharf wie der Win
 ort("kielmund_ruestung", { name: "Panzer und Planken", spruch: "Hält Salzwasser und Säbel.", haendler: "Greta Niet", modell: "npc.schmiedin", ...stand(6488, 7307.2),
   gruss: "Rüstung, die nicht rostet – fast nicht. Probier an.", tschuess: "Bleib heil.", waren: ruestung.map(ware) });
 ort("kielmund_werkzeug", { name: "Werkzeug vom Hafen", spruch: "Gut geschmiedet, gut geölt.", haendler: "Ole Hammer", modell: "npc.hafen_mann", x: 6407, y: 7359.2,
-  gruss: "Beil, Hacke, Hammer, Sichel. Für das Feine geh in die Werkstatt am Markt.", tschuess: "Glück zu.",
-  waren: [W("holzbeil_training", 10), W("holzbeil_einfach", 350), W("spitzhacke_training", 10), W("spitzhacke_einfach", 350), W("hammer", 10), W("sichel", 10)] });
+  gruss: "Beil, Hacke, Hammer. Für das Feine geh in die Werkstatt am Markt.", tschuess: "Glück zu.",
+  waren: [W("holzbeil_training", 10), W("holzbeil_einfach", 350), W("spitzhacke_training", 10), W("spitzhacke_einfach", 350), W("hammer", 10)] });
 ort("troedler_kielmund", { name: "Strandgut", spruch: "Ich nehm alles – fast alles.", haendler: "Der Trödler vom Kai", modell: "npc.troedler", x: 6412, y: 7358.2, troedler: true,
   gruss: "Was das Meer anspült und die Leute nicht mehr brauchen – ich kauf's.", tschuess: "Komm wieder, wenn der Rucksack drückt." });
 ort("kielmund_traenke", { name: "Salbe und Sud", spruch: "Gegen Salzwunden und Seekrankheit.", haendler: "Imke Salbei", modell: "npc.kraeuterfrau", x: 6424, y: 7276.2,
@@ -273,7 +273,7 @@ ort("grauwacht_stand_3", { ...BURG, name: "Harnische der Wacht", spruch: "Hält 
   gruss: "Leder für die Weiten, Platten für die Mauer. Probier an.", tschuess: "Bleib heil.", waren: ruestung.map(ware) });
 ort("grauwacht_stand_4", { ...BURG, name: "Werkzeug und Gerät", spruch: "Beil, Hacke, Hammer.", haendler: "Gerold Eisen", modell: "npc.kaufmann", x: 6714.5, y: 5757.7, blick: [0, -1],
   gruss: "Wer die Weiten bewirtschaften will, braucht gutes Gerät.", tschuess: "Gib auf die Schneide acht.",
-  waren: [W("holzbeil_training", 10), W("holzbeil_einfach", 350), W("spitzhacke_training", 10), W("spitzhacke_einfach", 350), W("hammer", 10), W("sichel", 10)] });
+  waren: [W("holzbeil_training", 10), W("holzbeil_einfach", 350), W("spitzhacke_training", 10), W("spitzhacke_einfach", 350), W("hammer", 10)] });
 ort("grauwacht_gerberei", { ...BURG, name: "Gerberei", spruch: "Leder aus den Fahlen Weiten.", haendler: "Gerber Wido", modell: "npc.bauer", x: 6722, y: 5798.2, blick: [0, 1],
   gruss: "Raues Leder, frisch gegerbt. Riecht streng, hält aber.", tschuess: "Und wasch dir die Hände.", waren: [W("leder_rau", 8)] });
 ort("grauwacht_tischlerei", { ...BURG, name: "Tischlerei", spruch: "Holz in Form gebracht.", haendler: "Tischler Benno", modell: "npc.alter_bauer", x: 6731, y: 5798.2, blick: [0, 1],

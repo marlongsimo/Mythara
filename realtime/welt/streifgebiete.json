@@ -19,7 +19,20 @@
     6911,
     6209
    ],
-   "meiden": [],
+   "meiden": [
+    {
+     "x": 6777.0,
+     "y": 6175.0,
+     "r": 18,
+     "grund": "Gehöft Brynjas Hof"
+    },
+    {
+     "x": 6912.1,
+     "y": 6119.3,
+     "r": 8,
+     "grund": "Questort/Lesestelle ko_497_l"
+    }
+   ],
    "modell": "vorhanden"
   },
   {
@@ -31,14 +44,14 @@
    "land": "Die Hochlande",
    "region": "fl_231_169",
    "mitte": [
-    7612.5,
-    5674.5
+    7772.5,
+    5748.5
    ],
    "rechteck": [
-    7552,
-    5614,
-    7671,
-    5733
+    7712,
+    5688,
+    7831,
+    5807
    ],
    "meiden": [],
    "modell": "vorhanden"
@@ -52,16 +65,35 @@
    "land": "Die Glutsande",
    "region": "fl_201_225",
    "mitte": [
-    6532.5,
-    7482.5
+    6512.5,
+    7476.5
    ],
    "rechteck": [
-    6472,
-    7422,
-    6591,
-    7541
+    6452,
+    7416,
+    6571,
+    7535
    ],
-   "meiden": [],
+   "meiden": [
+    {
+     "x": 6442.0,
+     "y": 7477.0,
+     "r": 16,
+     "grund": "Ort Am Strandhafer"
+    },
+    {
+     "x": 6465.0,
+     "y": 7411.0,
+     "r": 18,
+     "grund": "Gehöft Ruas Hof"
+    },
+    {
+     "x": 6465.0,
+     "y": 7413.2,
+     "r": 8,
+     "grund": "Questort/Lesestelle ko_486_l"
+    }
+   ],
    "modell": "vorhanden"
   },
   {
@@ -71,18 +103,25 @@
    "anzahl": 7,
    "stufe": 50,
    "land": "Die Glutsande",
-   "region": "fl_216_211",
+   "region": "fl_216_198",
    "mitte": [
-    7332.5,
-    6904.5
+    7112.5,
+    6592.5
    ],
    "rechteck": [
-    7272,
-    6844,
-    7391,
-    6963
+    7052,
+    6532,
+    7171,
+    6651
    ],
-   "meiden": [],
+   "meiden": [
+    {
+     "x": 7066.0,
+     "y": 6624.2,
+     "r": 8,
+     "grund": "Questort/Lesestelle ko_347_l"
+    }
+   ],
    "modell": "vorhanden"
   },
   {
@@ -115,16 +154,35 @@
    "land": "Die Hochlande",
    "region": "fl_216_183",
    "mitte": [
-    7052.5,
-    6054.5
+    7072.5,
+    6068.5
    ],
    "rechteck": [
-    6992,
-    5994,
-    7111,
-    6113
+    7012,
+    6008,
+    7131,
+    6127
    ],
-   "meiden": [],
+   "meiden": [
+    {
+     "x": 7098.0,
+     "y": 6121.0,
+     "r": 16,
+     "grund": "Ort Stens Kate"
+    },
+    {
+     "x": 7130,
+     "y": 6036,
+     "r": 8,
+     "grund": "Questort/Lesestelle ziege_versteck_1"
+    },
+    {
+     "x": 7098.0,
+     "y": 6123.2,
+     "r": 8,
+     "grund": "Questort/Lesestelle ko_583_l"
+    }
+   ],
    "modell": "vorhanden"
   },
   {
@@ -157,16 +215,47 @@
    "land": "Süden",
    "region": "fl_186_211",
    "mitte": [
-    6300,
-    6850
+    6320,
+    6840
    ],
    "rechteck": [
-    6240,
-    6790,
-    6359,
-    6909
+    6260,
+    6780,
+    6379,
+    6899
    ],
-   "meiden": [],
+   "meiden": [
+    {
+     "x": 6304.5,
+     "y": 6830.7,
+     "r": 16,
+     "grund": "Ort Die Steinernen Wächter"
+    },
+    {
+     "x": 6346.6,
+     "y": 6794.5,
+     "r": 16,
+     "grund": "Ort Regenstein"
+    },
+    {
+     "x": 6304.5,
+     "y": 6832.9,
+     "r": 8,
+     "grund": "Questort/Lesestelle ko_452_l"
+    },
+    {
+     "x": 6259.0,
+     "y": 6780.2,
+     "r": 8,
+     "grund": "Questort/Lesestelle ko_475_l"
+    },
+    {
+     "x": 6346.6,
+     "y": 6796.8,
+     "r": 8,
+     "grund": "Questort/Lesestelle ko_481_l"
+    }
+   ],
    "modell": "vorhanden"
   },
   {

@@ -27,7 +27,7 @@ const F = sammelBeruf({
 /** Seltener Fang (#126, der alte Hecht): an dieser Fangstelle, mit erfüllter Beute-Bedingung, mit der Chance je Fisch */
 export function seltenerFang(nutzer: string, stelle: string): (typeof SELTENE_FAENGE)[number] | null { const grund = (fangstelle(stelle) || { grund: "" }).grund;
   for (const R of SELTENE_FAENGE) if (R.grund === grund && bedingungErfuellt(nutzer, R.nur) && wuerfel() < R.chance) return R; return null; }
-export const fischEinrichten = F.einrichten, fischStart = F.start, fischStop = F.stop, fischTakt = F.takt, fischWeg = F.weg, fischMoment = F.moment, leereFangstellen = F.erschoepfte, fischRuhend = F.ruhende, fischZuruecksetzen = F.zuruecksetzen;
+export const fischEinrichten = F.einrichten, fischStart = F.start, fischStop = F.stop, fischTakt = F.takt, fischWeg = F.weg, fischMoment = F.moment, leereFangstellen = F.erschoepfte, fischRuhend = F.ruhende, fischFaktor = F.faktor, fischZuruecksetzen = F.zuruecksetzen;
 
 const W = sammelBeruf({
   beruf: BERUF_FISCHEN, t: "wurm", liste: "wurmacker", arten: { wurmacker: WURMACKER_ART }, ziel: wurmstelle, werkzeuge: [], env: "WURM", ohneWerkzeug: true, ohneSplitter: true,
