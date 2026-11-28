@@ -28,6 +28,11 @@ for m in re.finditer(r'A\("(\w+)", "[^"]*", "[^"]*", (\d+)', txt('bergbau.ts')):
 for m in re.finditer(r'^\s+(\w+): \{ art: "\w+", name: "[^"]*", level: (\d+)', txt('fischen.ts'), re.M): STUFE[('fisch', m.group(1))] = int(m.group(2))
 for m in re.finditer(r'K\("(\w+)", "[^"]*", (\d+)', txt('kraeuter.ts')): STUFE[('kraut', m.group(1))] = int(m.group(2))
 QUEST_ARTEN = {('holz', 'waldgott'), ('holz', 'linde_totholz'), ('holz', 'kiefer'), ('holz', 'weltenbaum'), ('erz', 'waldstein')}
+# Mit Quests abgeglichen (28.11.): hier zeigt ein Questpfeil hin oder ein Welt-Test fällt/sammelt dort – bleibt immer
+QUEST_NAMEN = {'Lichtung am Kreuzwald', 'Die Möwenbucht', 'Senke vor der Waldmark', 'Mühlgraben', 'Moorweiden im Rabenmoor 1', 'Fährhafen', 'Der Strom bei Glutbrunn', 'Am Kai von Kielmund',
+               'Am Steg des Schilfsees', 'Holzfällerschlag am Erlengrund', 'Steinbruch am Roten Tisch', 'Tannenlichtung im Kreuzwald', 'Splitterfels am Lämmerhang', 'Moorwasser am Steg'}
+QUEST_IDS = {'wegerich_3', 'sueden_ringelblume_1', 'sueden_ringelblume_2', 'sueden_ringelblume_3'}
+QUEST_NAEHE = [('kraut', 'wegerich', (6453.5, 6437.5), 40, 3)]   # Miras Rezeptbuch: mindestens 3 Wegerich in 40 Feldern um den Pfeil
 QTEXT = ''.join(open(f, encoding='utf8').read() for f in glob.glob(os.path.join(SH, 'quest*.ts')))
 
 # ───── Gruppen ─────
@@ -44,8 +49,10 @@ for k in lies(W, 'kraeuter_standorte.json')['stellen']:
     G.append({'kat': 'kraut', 'name': k['id'], 'art': k['art'], 'arten': [k['art']], 'n': 1, 'ids': [k['id']], 'pts': [(k['x'], k['y'])]})
 for g in G:
     g['x'], g['y'] = sum(p[0] for p in g['pts']) / len(g['pts']), sum(p[1] for p in g['pts']) / len(g['pts']); g['stufe'] = STUFE.get((g['kat'], g['art']), 1)
-    g['quest'] = (g['kat'], g['art']) in QUEST_ARTEN or any(i and re.search(r'["\']' + re.escape(i) + r'["\']', QTEXT) for i in g['ids'])
+    g['quest'] = (g['kat'], g['art']) in QUEST_ARTEN or g['name'] in QUEST_NAMEN or any(i in QUEST_IDS for i in g['ids']) or any(i and re.search(r'["\']' + re.escape(i) + r'["\']', QTEXT) for i in g['ids'])
 
+for kat, art, (px, py), r, n in QUEST_NAEHE:   # Mindestzahl um einen Questpfeil: die nächsten n Stellen der Art bleiben
+    for g in sorted([g for g in G if g['kat'] == kat and g['art'] == art and math.hypot(g['x'] - px, g['y'] - py) <= r], key=lambda g: math.hypot(g['x'] - px, g['y'] - py))[:n]: g['quest'] = True
 # ───── Land, Wege, Orte ─────
 REG = {}
 for n in os.listdir(os.path.join(W, 'regionen')):

@@ -3,7 +3,7 @@
  "summe": {
   "vorher": 343,
   "nachher": 189,
-  "quest": 8
+  "quest": 28
  },
  "je_land": {
   "Fahle Weiten / erz": {
@@ -20,7 +20,7 @@
   },
   "Fahle Weiten / kraut": {
    "vorher": 26,
-   "nachher": 20
+   "nachher": 17
   },
   "Glutsande / erz": {
    "vorher": 23,
@@ -32,7 +32,7 @@
   },
   "Glutsande / holz": {
    "vorher": 20,
-   "nachher": 13
+   "nachher": 12
   },
   "Glutsande / kraut": {
    "vorher": 1,
@@ -52,7 +52,7 @@
   },
   "Grenzland / kraut": {
    "vorher": 29,
-   "nachher": 11
+   "nachher": 13
   },
   "Hochlande / erz": {
    "vorher": 21,
@@ -68,7 +68,7 @@
   },
   "Hochlande / kraut": {
    "vorher": 16,
-   "nachher": 9
+   "nachher": 8
   },
   "Instanz / erz": {
    "vorher": 9,
@@ -88,7 +88,7 @@
   },
   "Küste / fisch": {
    "vorher": 10,
-   "nachher": 6
+   "nachher": 7
   },
   "Küste / holz": {
    "vorher": 14,
@@ -96,7 +96,7 @@
   },
   "Küste / kraut": {
    "vorher": 14,
-   "nachher": 6
+   "nachher": 8
   },
   "Moor & Ostufer / fisch": {
    "vorher": 2,
@@ -185,8 +185,8 @@
   "fisch/hering": {
    "stufe": 20,
    "vorher": 6,
-   "nachher": 3,
-   "mindestabstand": 341.1
+   "nachher": 4,
+   "mindestabstand": 600.0
   },
   "fisch/klippenbarsch": {
    "stufe": 35,
@@ -246,7 +246,7 @@
    "stufe": 1,
    "vorher": 5,
    "nachher": 3,
-   "mindestabstand": 351.3
+   "mindestabstand": 327.9
   },
   "holz/kernbaum": {
    "stufe": 45,
@@ -269,8 +269,8 @@
   "holz/moorweide": {
    "stufe": 35,
    "vorher": 9,
-   "nachher": 6,
-   "mindestabstand": 211.5
+   "nachher": 5,
+   "mindestabstand": 202.8
   },
   "holz/tanne": {
    "stufe": 10,
@@ -330,7 +330,7 @@
    "stufe": 10,
    "vorher": 24,
    "nachher": 12,
-   "mindestabstand": 79.6
+   "mindestabstand": 146.7
   },
   "kraut/splitterlilie": {
    "stufe": 90,
@@ -342,7 +342,7 @@
    "stufe": 1,
    "vorher": 24,
    "nachher": 12,
-   "mindestabstand": 35.1
+   "mindestabstand": 76.6
   }
  },
  "gruppen": [
@@ -369,8 +369,8 @@
    "land": "Grenzland",
    "wegab": 7.3,
    "ortab": 76.5,
-   "bleibt": true,
-   "abstand": 351.3
+   "bleibt": false,
+   "abstand": 327.9
   },
   {
    "kat": "holz",
@@ -395,7 +395,7 @@
    "wegab": 7.0,
    "ortab": 47.4,
    "bleibt": false,
-   "abstand": 351.3
+   "abstand": 327.9
   },
   {
    "kat": "holz",
@@ -415,13 +415,13 @@
    "x": 6410.0,
    "y": 6478.5,
    "stufe": 1,
-   "quest": false,
+   "quest": true,
    "region": "waldweg",
    "land": "Grenzland",
    "wegab": 5.1,
    "ortab": 60.1,
-   "bleibt": false,
-   "abstand": 351.3
+   "bleibt": true,
+   "abstand": 327.9
   },
   {
    "kat": "holz",
@@ -497,7 +497,7 @@
    "x": 6501.0,
    "y": 6527.5,
    "stufe": 20,
-   "quest": false,
+   "quest": true,
    "region": "waldweg",
    "land": "Grenzland",
    "wegab": 6.0,
@@ -522,13 +522,13 @@
    "x": 6333.5,
    "y": 6692.8,
    "stufe": 35,
-   "quest": false,
+   "quest": true,
    "region": "rabenmoor",
    "land": "Moor & Ostufer",
    "wegab": 6.4,
    "ortab": 11.4,
    "bleibt": true,
-   "abstand": 211.5
+   "abstand": 202.8
   },
   {
    "kat": "holz",
@@ -552,7 +552,7 @@
    "wegab": 2.2,
    "ortab": 58.8,
    "bleibt": false,
-   "abstand": 211.5
+   "abstand": 202.8
   },
   {
    "kat": "holz",
@@ -577,7 +577,7 @@
    "wegab": 4.1,
    "ortab": 62.8,
    "bleibt": false,
-   "abstand": 211.5
+   "abstand": 202.8
   },
   {
    "kat": "holz",
@@ -647,7 +647,7 @@
    "wegab": 5.7,
    "ortab": 96.4,
    "bleibt": true,
-   "abstand": 351.3
+   "abstand": 327.9
   },
   {
    "kat": "holz",
@@ -721,7 +721,7 @@
    "x": 6388.5,
    "y": 6990.8,
    "stufe": 10,
-   "quest": false,
+   "quest": true,
    "region": "fl_186_211",
    "land": "Küste",
    "wegab": 12.2,
@@ -807,7 +807,7 @@
    "wegab": 6.0,
    "ortab": 21.9,
    "bleibt": true,
-   "abstand": 211.5
+   "abstand": 202.8
   },
   {
    "kat": "holz",
@@ -859,7 +859,7 @@
    "wegab": 6.0,
    "ortab": 71.5,
    "bleibt": true,
-   "abstand": 211.5
+   "abstand": 202.8
   },
   {
    "kat": "holz",
@@ -963,7 +963,7 @@
    "wegab": 5.7,
    "ortab": 116.8,
    "bleibt": true,
-   "abstand": 351.3
+   "abstand": 327.9
   },
   {
    "kat": "holz",
@@ -1268,8 +1268,8 @@
    "land": "Glutsande",
    "wegab": 9.8,
    "ortab": 148.0,
-   "bleibt": true,
-   "abstand": 211.5
+   "bleibt": false,
+   "abstand": 202.8
   },
   {
    "kat": "holz",
@@ -1448,7 +1448,7 @@
    "wegab": 5.0,
    "ortab": 84.1,
    "bleibt": true,
-   "abstand": 211.5
+   "abstand": 202.8
   },
   {
    "kat": "holz",
@@ -1997,7 +1997,7 @@
    "wegab": 6.0,
    "ortab": 28.0,
    "bleibt": false,
-   "abstand": 211.5
+   "abstand": 202.8
   },
   {
    "kat": "holz",
@@ -2049,7 +2049,7 @@
    "wegab": 6.1,
    "ortab": 69.8,
    "bleibt": true,
-   "abstand": 211.5
+   "abstand": 202.8
   },
   {
    "kat": "holz",
@@ -2958,7 +2958,7 @@
    "x": 6438.7,
    "y": 6474.7,
    "stufe": 10,
-   "quest": false,
+   "quest": true,
    "region": "waldweg",
    "land": "Grenzland",
    "wegab": 4.0,
@@ -3686,7 +3686,7 @@
    "x": 6337.5,
    "y": 7087.5,
    "stufe": 45,
-   "quest": false,
+   "quest": true,
    "region": "fl_186_211",
    "land": "Küste",
    "wegab": 10.3,
@@ -5126,7 +5126,7 @@
    "x": 7513.5,
    "y": 7515.2,
    "stufe": 45,
-   "quest": false,
+   "quest": true,
    "region": "fl_231_225",
    "land": "Ockerlande",
    "wegab": 3.6,
@@ -5537,7 +5537,7 @@
    "x": 6465.1,
    "y": 6688.0,
    "stufe": 1,
-   "quest": false,
+   "quest": true,
    "region": "weidenhain",
    "land": "Grenzland",
    "wegab": 5.0,
@@ -5603,7 +5603,7 @@
    "x": 6325.6,
    "y": 6723.4,
    "stufe": 20,
-   "quest": false,
+   "quest": true,
    "region": "rabenmoor",
    "land": "Moor & Ostufer",
    "wegab": 0.0,
@@ -5647,7 +5647,7 @@
    "x": 6722.4,
    "y": 6526.0,
    "stufe": 45,
-   "quest": false,
+   "quest": true,
    "region": "graufurt",
    "land": "Moor & Ostufer",
    "wegab": 13.9,
@@ -5669,7 +5669,7 @@
    "x": 7112.5,
    "y": 6989.3,
    "stufe": 65,
-   "quest": false,
+   "quest": true,
    "region": "fl_216_211",
    "land": "Glutsande",
    "wegab": 6.3,
@@ -5690,13 +5690,13 @@
    "x": 6383.5,
    "y": 7310.5,
    "stufe": 20,
-   "quest": false,
+   "quest": true,
    "region": "fl_186_225",
    "land": "Küste",
    "wegab": 1.0,
    "ortab": 42.6,
    "bleibt": true,
-   "abstand": 341.1
+   "abstand": 600.0
   },
   {
    "kat": "fisch",
@@ -5762,7 +5762,7 @@
    "wegab": 14.0,
    "ortab": 62.5,
    "bleibt": false,
-   "abstand": 341.1
+   "abstand": 600.0
   },
   {
    "kat": "fisch",
@@ -5841,13 +5841,13 @@
    "x": 6189.5,
    "y": 7158.5,
    "stufe": 20,
-   "quest": false,
+   "quest": true,
    "region": "fl_186_211",
    "land": "Küste",
    "wegab": 13.9,
    "ortab": 24.5,
-   "bleibt": false,
-   "abstand": 341.1
+   "bleibt": true,
+   "abstand": 600.0
   },
   {
    "kat": "fisch",
@@ -5929,7 +5929,7 @@
    "x": 6453.2,
    "y": 7186.0,
    "stufe": 10,
-   "quest": false,
+   "quest": true,
    "region": "fl_201_211",
    "land": "Glutsande",
    "wegab": 7.6,
@@ -6111,7 +6111,7 @@
    "wegab": 24.7,
    "ortab": 676.3,
    "bleibt": true,
-   "abstand": 341.1
+   "abstand": 600.0
   },
   {
    "kat": "fisch",
@@ -6133,7 +6133,7 @@
    "wegab": 6.3,
    "ortab": 54.4,
    "bleibt": true,
-   "abstand": 341.1
+   "abstand": 600.0
   },
   {
    "kat": "fisch",
@@ -6440,7 +6440,7 @@
    "wegab": 20.6,
    "ortab": 173.7,
    "bleibt": false,
-   "abstand": 341.1
+   "abstand": 600.0
   },
   {
    "kat": "fisch",
@@ -6478,13 +6478,13 @@
    "x": 6458.5,
    "y": 6429.5,
    "stufe": 1,
-   "quest": false,
+   "quest": true,
    "region": "waldmark",
    "land": "Grenzland",
    "wegab": 1.0,
    "ortab": 10.8,
    "bleibt": true,
-   "abstand": 35.1
+   "abstand": 76.6
   },
   {
    "kat": "kraut",
@@ -6506,7 +6506,7 @@
    "wegab": 1.0,
    "ortab": 29.5,
    "bleibt": false,
-   "abstand": 35.1
+   "abstand": 76.6
   },
   {
    "kat": "kraut",
@@ -6522,13 +6522,13 @@
    "x": 6453.5,
    "y": 6437.5,
    "stufe": 1,
-   "quest": false,
+   "quest": true,
    "region": "waldmark",
    "land": "Grenzland",
    "wegab": 1.0,
    "ortab": 7.8,
-   "bleibt": false,
-   "abstand": 35.1
+   "bleibt": true,
+   "abstand": 76.6
   },
   {
    "kat": "kraut",
@@ -6550,7 +6550,7 @@
    "wegab": 2.0,
    "ortab": 24.5,
    "bleibt": false,
-   "abstand": 35.1
+   "abstand": 76.6
   },
   {
    "kat": "kraut",
@@ -6566,13 +6566,13 @@
    "x": 6435.5,
    "y": 6437.5,
    "stufe": 1,
-   "quest": false,
+   "quest": true,
    "region": "waldmark",
    "land": "Grenzland",
    "wegab": 2.2,
    "ortab": 13.7,
-   "bleibt": false,
-   "abstand": 35.1
+   "bleibt": true,
+   "abstand": 76.6
   },
   {
    "kat": "kraut",
@@ -6594,7 +6594,7 @@
    "wegab": 3.6,
    "ortab": 105.7,
    "bleibt": true,
-   "abstand": 35.1
+   "abstand": 76.6
   },
   {
    "kat": "kraut",
@@ -6616,7 +6616,7 @@
    "wegab": 13.3,
    "ortab": 133.7,
    "bleibt": false,
-   "abstand": 35.1
+   "abstand": 76.6
   },
   {
    "kat": "kraut",
@@ -6638,7 +6638,7 @@
    "wegab": 22.8,
    "ortab": 99.6,
    "bleibt": false,
-   "abstand": 35.1
+   "abstand": 76.6
   },
   {
    "kat": "kraut",
@@ -6660,7 +6660,7 @@
    "wegab": 5.0,
    "ortab": 112.7,
    "bleibt": false,
-   "abstand": 35.1
+   "abstand": 76.6
   },
   {
    "kat": "kraut",
@@ -6682,7 +6682,7 @@
    "wegab": 2.0,
    "ortab": 117.7,
    "bleibt": false,
-   "abstand": 35.1
+   "abstand": 76.6
   },
   {
    "kat": "kraut",
@@ -6704,7 +6704,7 @@
    "wegab": 21.5,
    "ortab": 118.0,
    "bleibt": true,
-   "abstand": 79.6
+   "abstand": 146.7
   },
   {
    "kat": "kraut",
@@ -6726,7 +6726,7 @@
    "wegab": 13.0,
    "ortab": 78.1,
    "bleibt": false,
-   "abstand": 79.6
+   "abstand": 146.7
   },
   {
    "kat": "kraut",
@@ -6748,7 +6748,7 @@
    "wegab": 31.8,
    "ortab": 127.7,
    "bleibt": false,
-   "abstand": 79.6
+   "abstand": 146.7
   },
   {
    "kat": "kraut",
@@ -6770,7 +6770,7 @@
    "wegab": 6.0,
    "ortab": 78.4,
    "bleibt": false,
-   "abstand": 79.6
+   "abstand": 146.7
   },
   {
    "kat": "kraut",
@@ -6792,7 +6792,7 @@
    "wegab": 3.2,
    "ortab": 90.1,
    "bleibt": false,
-   "abstand": 79.6
+   "abstand": 146.7
   },
   {
    "kat": "kraut",
@@ -6814,7 +6814,7 @@
    "wegab": 6.3,
    "ortab": 88.7,
    "bleibt": false,
-   "abstand": 79.6
+   "abstand": 146.7
   },
   {
    "kat": "kraut",
@@ -6836,7 +6836,7 @@
    "wegab": 27.8,
    "ortab": 118.0,
    "bleibt": false,
-   "abstand": 79.6
+   "abstand": 146.7
   },
   {
    "kat": "kraut",
@@ -7209,7 +7209,7 @@
    "wegab": 8.6,
    "ortab": 110.5,
    "bleibt": true,
-   "abstand": 35.1
+   "abstand": 76.6
   },
   {
    "kat": "kraut",
@@ -7225,13 +7225,13 @@
    "x": 6410.5,
    "y": 6914.5,
    "stufe": 10,
-   "quest": false,
+   "quest": true,
    "region": "fl_186_211",
    "land": "Küste",
    "wegab": 10.4,
    "ortab": 91.4,
    "bleibt": true,
-   "abstand": 79.6
+   "abstand": 146.7
   },
   {
    "kat": "kraut",
@@ -7253,7 +7253,7 @@
    "wegab": 7.6,
    "ortab": 111.4,
    "bleibt": false,
-   "abstand": 35.1
+   "abstand": 76.6
   },
   {
    "kat": "kraut",
@@ -7269,13 +7269,13 @@
    "x": 6416.5,
    "y": 6914.5,
    "stufe": 10,
-   "quest": false,
+   "quest": true,
    "region": "fl_186_211",
    "land": "Küste",
    "wegab": 10.6,
    "ortab": 92.8,
-   "bleibt": false,
-   "abstand": 79.6
+   "bleibt": true,
+   "abstand": 146.7
   },
   {
    "kat": "kraut",
@@ -7297,7 +7297,7 @@
    "wegab": 2.8,
    "ortab": 112.7,
    "bleibt": false,
-   "abstand": 35.1
+   "abstand": 76.6
   },
   {
    "kat": "kraut",
@@ -7313,13 +7313,13 @@
    "x": 6422.5,
    "y": 6914.5,
    "stufe": 10,
-   "quest": false,
+   "quest": true,
    "region": "fl_186_211",
    "land": "Küste",
    "wegab": 8.1,
    "ortab": 94.6,
-   "bleibt": false,
-   "abstand": 79.6
+   "bleibt": true,
+   "abstand": 146.7
   },
   {
    "kat": "kraut",
@@ -7561,7 +7561,7 @@
    "wegab": 11.4,
    "ortab": 204.7,
    "bleibt": true,
-   "abstand": 35.1
+   "abstand": 76.6
   },
   {
    "kat": "kraut",
@@ -7583,7 +7583,7 @@
    "wegab": 12.0,
    "ortab": 207.3,
    "bleibt": false,
-   "abstand": 35.1
+   "abstand": 76.6
   },
   {
    "kat": "kraut",
@@ -7605,7 +7605,7 @@
    "wegab": 5.0,
    "ortab": 238.9,
    "bleibt": true,
-   "abstand": 79.6
+   "abstand": 146.7
   },
   {
    "kat": "kraut",
@@ -7627,7 +7627,7 @@
    "wegab": 3.2,
    "ortab": 243.7,
    "bleibt": false,
-   "abstand": 79.6
+   "abstand": 146.7
   },
   {
    "kat": "kraut",
@@ -7648,8 +7648,8 @@
    "land": "Hochlande",
    "wegab": 10.4,
    "ortab": 251.1,
-   "bleibt": true,
-   "abstand": 35.1
+   "bleibt": false,
+   "abstand": 76.6
   },
   {
    "kat": "kraut",
@@ -7693,7 +7693,7 @@
    "wegab": 5.7,
    "ortab": 420.2,
    "bleibt": true,
-   "abstand": 79.6
+   "abstand": 146.7
   },
   {
    "kat": "kraut",
@@ -7863,7 +7863,7 @@
    "wegab": 9.0,
    "ortab": 16.1,
    "bleibt": true,
-   "abstand": 35.1
+   "abstand": 76.6
   },
   {
    "kat": "kraut",
@@ -7885,7 +7885,7 @@
    "wegab": 9.0,
    "ortab": 15.7,
    "bleibt": true,
-   "abstand": 79.6
+   "abstand": 146.7
   },
   {
    "kat": "kraut",
@@ -7907,7 +7907,7 @@
    "wegab": 9.0,
    "ortab": 15.5,
    "bleibt": false,
-   "abstand": 35.1
+   "abstand": 76.6
   },
   {
    "kat": "kraut",
@@ -7929,7 +7929,7 @@
    "wegab": 9.0,
    "ortab": 15.6,
    "bleibt": false,
-   "abstand": 79.6
+   "abstand": 146.7
   },
   {
    "kat": "kraut",
@@ -7951,7 +7951,7 @@
    "wegab": 2.2,
    "ortab": 14.6,
    "bleibt": true,
-   "abstand": 35.1
+   "abstand": 76.6
   },
   {
    "kat": "kraut",
@@ -7973,7 +7973,7 @@
    "wegab": 4.5,
    "ortab": 15.1,
    "bleibt": true,
-   "abstand": 79.6
+   "abstand": 146.7
   },
   {
    "kat": "kraut",
@@ -7995,7 +7995,7 @@
    "wegab": 18.9,
    "ortab": 165.6,
    "bleibt": true,
-   "abstand": 35.1
+   "abstand": 76.6
   },
   {
    "kat": "kraut",
@@ -8017,7 +8017,7 @@
    "wegab": 10.4,
    "ortab": 166.1,
    "bleibt": true,
-   "abstand": 79.6
+   "abstand": 146.7
   },
   {
    "kat": "kraut",
@@ -8039,7 +8039,7 @@
    "wegab": 1.4,
    "ortab": 14.9,
    "bleibt": true,
-   "abstand": 35.1
+   "abstand": 76.6
   },
   {
    "kat": "kraut",
@@ -8061,7 +8061,7 @@
    "wegab": 10.0,
    "ortab": 15.6,
    "bleibt": true,
-   "abstand": 79.6
+   "abstand": 146.7
   },
   {
    "kat": "kraut",
@@ -8082,8 +8082,8 @@
    "land": "Fahle Weiten",
    "wegab": 5.0,
    "ortab": 80.4,
-   "bleibt": true,
-   "abstand": 35.1
+   "bleibt": false,
+   "abstand": 76.6
   },
   {
    "kat": "kraut",
@@ -8105,7 +8105,7 @@
    "wegab": 2.0,
    "ortab": 94.2,
    "bleibt": false,
-   "abstand": 79.6
+   "abstand": 146.7
   },
   {
    "kat": "kraut",
@@ -8127,7 +8127,7 @@
    "wegab": 13.6,
    "ortab": 146.1,
    "bleibt": true,
-   "abstand": 35.1
+   "abstand": 76.6
   },
   {
    "kat": "kraut",
@@ -8148,8 +8148,8 @@
    "land": "Fahle Weiten",
    "wegab": 3.0,
    "ortab": 126.2,
-   "bleibt": true,
-   "abstand": 79.6
+   "bleibt": false,
+   "abstand": 146.7
   },
   {
    "kat": "kraut",
@@ -8171,7 +8171,7 @@
    "wegab": 9.0,
    "ortab": 105.3,
    "bleibt": true,
-   "abstand": 35.1
+   "abstand": 76.6
   },
   {
    "kat": "kraut",
@@ -8192,8 +8192,8 @@
    "land": "Fahle Weiten",
    "wegab": 7.8,
    "ortab": 88.9,
-   "bleibt": true,
-   "abstand": 79.6
+   "bleibt": false,
+   "abstand": 146.7
   },
   {
    "kat": "kraut",
@@ -8347,7 +8347,7 @@
    "wegab": 1.0,
    "ortab": 249.1,
    "bleibt": true,
-   "abstand": 79.6
+   "abstand": 146.7
   },
   {
    "kat": "kraut",
@@ -8523,7 +8523,7 @@
    "wegab": 7.8,
    "ortab": 65.5,
    "bleibt": true,
-   "abstand": 79.6
+   "abstand": 146.7
   },
   {
    "kat": "kraut",
@@ -8545,7 +8545,7 @@
    "wegab": 2.8,
    "ortab": 69.6,
    "bleibt": false,
-   "abstand": 79.6
+   "abstand": 146.7
   },
   {
    "kat": "kraut",
