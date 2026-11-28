@@ -64,5 +64,4 @@ Nachgesehen: 221 Rezepte an Werkbank, Esse, Amboss, Feuer, Herd, Kessel, Räuche
 2. Rohstoffe ohne Ladenwert bekommen einen internen Wert von **etwa 2 × Berufsstufe**, Barren und Leder das Doppelte ihres Rohstoffs.
 3. **Kochen** bekommt ein zweites Rezept: **„Scherenragout“** (Kessel, Stufe 55, Krebsschere + Wolfsfleisch).
 
-### Noch offen
-- Das Rabenküken fällt heute beim **Obersten Rabenpriester** (1 : 2000), nicht bei der Federmutter Ravena. Soll es zur **Federmutter** wandern?
+4. Das Rabenküken bleibt **nur beim Obersten Rabenpriester** (1 : 2000), es wandert nicht zur Federmutter.
