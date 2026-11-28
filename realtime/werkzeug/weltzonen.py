@@ -105,6 +105,9 @@ BESONDERS = {
                  "lager": [("waldgolem", 6286, 6371), ("waldgolem", 6300, 6366), ("waldgolem", 6359, 6376), ("waldgolem", 6294, 6381), ("waldgolem", 6353, 6388)]},
     # Zielscheiben am Südturm der Waldmark (Phase 2 „Waldland“, Quest A1, 26.11.2026): unverwundbare Strohscheiben, greifen nie an (config.ts zielscheibe)
     "waldmark": {"aggro": 0, "leine": 1, "wandern": 0, "lager": [("zielscheibe", 6436, 6460), ("zielscheibe", 6433, 6460)]},
+    # #190 Ankerholm (Einsteiger-Insel, Welt 0b38c32d): Plünderer und der Schwarze Ole in der Bucht, die drei Übungspuppen am Leuchtfeuer.
+    # Aggro 0: Einsteiger greifen selbst an, niemand wird überrascht. Stellen aus welt/ankerholm_orte.json, auf das nächste freie Feld gerückt (Ole stand im Wasser, die Puppen auf ihren Platzhaltern).
+    "ankerholm": {"aggro": 0, "leine": 6, "wandern": 1, "lager": [("pluenderer", 12206, 9648), ("pluenderer", 12219, 9648), ("pluenderer", 12212, 9651), ("schwarzer_ole", 12214, 9644), ("puppe_nah", 12237, 9636), ("puppe_fern", 12243, 9636), ("puppe_magie", 12249, 9636)]},
     # Der Moosrain im Osthof (Quest „Der stille Rain“, 23.11.2026): zehn passive Mooshocker (#81: drei mehr) in lockeren Gruppen nordöstlich der Windmühle, Leine 8, Streifen 2
     "osthof": {"aggro": 0, "leine": 8, "wandern": 2,
                "lager": [("mooshocker", 6576, 6418), ("mooshocker", 6578, 6410), ("mooshocker", 6583, 6414), ("mooshocker", 6585, 6406), ("mooshocker", 6589, 6417), ("mooshocker", 6580, 6403), ("mooshocker", 6566, 6408), ("mooshocker", 6572, 6414), ("mooshocker", 6574, 6405), ("mooshocker", 6591, 6409)]  # +3 (#81)
