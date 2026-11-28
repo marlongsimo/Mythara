@@ -1,6 +1,6 @@
 # Skilling-Bosse: Holzfällerei und Bergbau
 
-*Konzept-Chat, 28.11.2026. **Vom Nutzer abgesegnet (28.11.)**: Phasen, Orte, Pet-Chance 1 : 400, Beute beider Bosse.* Eigener Riftmere-Entwurf.
+*Konzept-Chat, 28.11.2026. Alle Punkte vom Nutzer bestätigt (Phasen, Orte, Pet-Chance 1 : 400, Beute beider Bosse). **Vorgemerkt für Ausgabe 6** (Nutzer: „merken wir uns für Phase 6“).* Eigener Riftmere-Entwurf.
 
 ## Idee des Nutzers (28.11.)
 
