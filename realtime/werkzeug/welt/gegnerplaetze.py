@@ -72,16 +72,31 @@ for _m, _grund in _mauern:
     for _x in range(int(_m[0]) - 4, int(_m[2]) + 5, 12):
         for _y in range(int(_m[1]) - 4, int(_m[3]) + 5, 12): ausnahmen.append({'x': _x, 'y': _y, 'r': 17, 'grund': _grund})
 AUS = np.zeros((H, B), bool); yy, xx = np.mgrid[0:H, 0:B]
+# gebaute Lager (Quest- und Trainingsplätze aus weltzonen.py): rundum frei, damit dort nur die geplanten Gegner stehen (weltzonen.py filtert nur 20 Felder je Achse)
+for _art, _x, _y in re.findall(r'\("(\w+)",\s*(\d{4,5}),\s*(\d{4,5})\)', open(os.path.join(RT, 'werkzeug', 'weltzonen.py'), encoding='utf8').read()):
+    if _art != 'zielscheibe': ausnahmen.append({'x': int(_x), 'y': int(_y), 'r': 24, 'grund': f'gebautes Lager ({_art})'})
+ausnahmen.append({'x': 6552.5, 'y': 6582.5, 'r': 42, 'grund': 'Lichtung im Kreuzwald (Quest: genau vier Dolch-Banditen, test/kreuzwald-server)'})
+_zt = os.path.join(RT, 'shared', 'weltzonen.ts')   # dazu alle gebauten Lager aus dem letzten Lauf (auch aus anderen Quellen, z. B. die Lichtung im Kreuzwald)
+if os.path.exists(_zt):
+    for _l in open(_zt, encoding='utf8'):
+        if not _l.strip().startswith('{"region"'): continue
+        _z = json.loads(_l.strip().rstrip(','))
+        for _g in _z['lager']:
+            if not _g.get('gp') and not _g.get('streif') and _g['art'] != 'zielscheibe': ausnahmen.append({'x': _z['x0'] + _g['x'] * 2, 'y': _z['y0'] + _g['y'] * 2, 'r': 24, 'grund': f"gebautes Lager ({_g['art']})"})
 for a in ausnahmen:
-    cx, cy, r = int(a['x'] - X0), int(a['y'] - Y0), int(math.ceil(a['r']))
+    cx, cy, r = int(a['x'] - X0), int(a['y'] - Y0), int(math.ceil(a['r'])) + 1
     if not (0 <= cx < B and 0 <= cy < H): continue
     ys, xs = slice(max(0, cy - r), min(H, cy + r + 1)), slice(max(0, cx - r), min(B, cx + r + 1))
-    AUS[ys, xs] |= (xx[ys, xs] - cx) ** 2 + (yy[ys, xs] - cy) ** 2 <= a['r'] ** 2
+    AUS[ys, xs] |= (xx[ys, xs] + 0.5 - (a['x'] - X0)) ** 2 + (yy[ys, xs] + 0.5 - (a['y'] - Y0)) ** 2 <= (a['r'] + 0.5) ** 2   # Feldmitte gegen den echten Punkt (sonst rutscht ein Platz am Rand knapp hinein)
 # kleine Inselchen (Riedbulten, Felsen im Meer): keine Gegner nötig
 lab, nlab = ndimage.label(geh); groesse = ndimage.sum(np.ones_like(lab), lab, range(1, nlab + 1))
 gross = np.isin(lab, np.where(groesse >= 400)[0] + 1)
 BEREICH = geh & ~AUS & gross            # hier muss ein Gegnerplatz in Reichweite sein
-frei_wegrand = ndimage.distance_transform_edt(~weg) > 2.5
+# KANON „Wege sind sicher“ (Nutzer 28.11.): kein Gegner greift auf einem Weg an – Plätze nur, wo der nächste Weg weiter weg ist als Wandern (4) + Aggro (bis 7)
+# + Reserve (2) + Versatz der Gruppe (1). Prüfung: werkzeug/welt/wegsicher.py, test/welt-wegsicher.test.mjs
+WEGABSTAND = 14
+DWEG = ndimage.distance_transform_edt(~np.isin(G, list('ekp')))
+frei_wegrand = DWEG > WEGABSTAND
 PLATZ = BEREICH & frei_wegrand & ~ndimage.binary_dilation(AUS, iterations=2)   # hier darf ein Gegnerplatz stehen (2 Felder Abstand zu den Ausnahmen)
 print(f'begehbar {int(geh.sum())}, abzudecken {int(BEREICH.sum())} Felder; {len(ausnahmen)} Ausnahmen')
 
@@ -169,8 +184,8 @@ for runde in range(12):
     for i, (sy, sx) in enumerate(ndimage.center_of_mass(offen, l2, range(1, n2 + 1))):
         cy, cx = int(sy), int(sx); py, px = naechster[0][cy, cx], naechster[1][cy, cx]
         if not PLATZ[py, px] or math.hypot(px - cx, py - cy) > 20:   # kein Platz nah genug: ein Feld des Lochs selbst nehmen (abseits der Wege, wenn möglich)
-            ys, xs = np.where((l2 == i + 1) & AUSRAND_FREI)
-            if not len(ys): ys, xs = np.where(l2 == i + 1)
+            ys, xs = np.where((l2 == i + 1) & AUSRAND_FREI & frei_wegrand)
+            if not len(ys): continue   # nur Wegnähe frei: das Loch bleibt (Wege sind sicher)
             k = len(ys) // 2; py, px = ys[k], xs[k]
         neu_pkt.append((px, py))
 

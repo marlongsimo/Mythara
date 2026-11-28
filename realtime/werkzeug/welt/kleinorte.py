@@ -18,7 +18,7 @@ except Exception: SCHRIFT = SCHRIFT_F = None
 
 RT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); W = os.path.join(RT, 'welt'); C = 32
 lies = lambda *p: json.load(open(os.path.join(*p), encoding='utf8'))
-SCHRITTE = {'schritt1': ['Grenzland', 'Fahle Weiten'], 'schritt2': ['Ockerlande'], 'schritt3': ['Glutsande', 'Ockerlande (Nord)', 'Küste', 'Süden/Westen'], 'schritt4': ['Hochlande']}
+SCHRITTE = {'schritt1': ['Grenzland', 'Fahle Weiten'], 'schritt2': ['Ockerlande'], 'schritt3': ['Glutsande', 'Ockerlande (Nord)', 'Küste', 'Süden/Westen'], 'schritt4': ['Hochlande']}   # Frostkrone und Drachenarm bleiben gesperrt (sperren.py), dort keine Kleinorte
 schritt = next((a for a in sys.argv[1:] if a in SCHRITTE), 'schritt1'); LAENDER = SCHRITTE[schritt]
 
 # ───── Welt lesen ─────
@@ -112,7 +112,28 @@ for y in range(0, H, 8):
     for x in range(0, B, 8):
         if REG[y, x]: LANDGRID[y:y + 8, x:x + 8] = land(x + X0, y + Y0)
 im_land = np.isin(LANDGRID, LAENDER)
-kand = im_land & ~verbot & ndimage.binary_erosion(geh, iterations=3)
+# Erreichbar: nur Land, das man vom Hauptland zu Fuß erreicht; die Sperrlinien (Frostkrone, Drachenarm, sperren.py) zählen als Wand – dahinter bis zur Freigabe keine Kleinorte
+_wand = np.zeros((H, B), bool)
+if os.path.exists(os.path.join(W, 'sperren.json')):
+    for _sp in lies(W, 'sperren.json').values():
+        if not isinstance(_sp, dict): continue
+        _l = _sp.get('linie') or _sp.get('kette') or []
+        for (ax, ay), (bx, by) in zip(_l, _l[1:]):
+            for t in np.linspace(0, 1, int(math.hypot(bx - ax, by - ay)) * 2 + 2):
+                i, j = int(ax + (bx - ax) * t - X0), int(ay + (by - ay) * t - Y0)
+                if 0 <= i < B and 0 <= j < H: _wand[max(0, j - 1):j + 2, max(0, i - 1):i + 2] = True
+_lab, _n = ndimage.label(geh & ~_wand)
+_groesse = np.bincount(_lab.ravel()); _groesse[0] = 0
+erreichbar = _lab == int(_groesse.argmax())
+_FK = (lies(W, 'sperren.json').get('frostkrone') or {}).get('linie') if os.path.exists(os.path.join(W, 'sperren.json')) else None
+def hinter_frostkrone(x, y):   # Seite der Frostkrone-Linie (Kreuzprodukt zum nächsten Stück), nur im Bergland nordwestlich
+    if not _FK or x > 7300 or y > 5800: return False
+    best = None
+    for (ax, ay), (bx, by) in zip(_FK, _FK[1:]):
+        t = max(0, min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2))); dd = (x - ax - t * (bx - ax)) ** 2 + (y - ay - t * (by - ay)) ** 2
+        if best is None or dd < best[0]: best = (dd, (bx - ax) * (y - ay) - (by - ay) * (x - ax))
+    return best[1] > 0
+kand = im_land & ~verbot & erreichbar & ndimage.binary_erosion(geh, iterations=3)
 
 # ───── Namen ─────
 NAMEN = {
@@ -128,6 +149,8 @@ NAMEN = {
             'hof': 'hof', 'weiler': 'bucht', 'muehle': 'mühle', 'lager': 'lager', 'turm': 'wacht', 'ruine': 'ruine', 'schrein': 'schrein', 'stein': 'stein', 'hoehle': 'grotte', 'fischer': 'kate', 'banditen': 'nest', 'brunnen': 'born'},
   'Süden/Westen': {'vor': ['Farn', 'Lianen', 'Schilf', 'Mangroven', 'Orchideen', 'Feigen', 'Papageien', 'Nebel', 'Moos', 'Kröten', 'Palmen', 'Ranken'],
                    'hof': 'hof', 'weiler': 'au', 'muehle': 'mühle', 'lager': 'lager', 'turm': 'warte', 'ruine': 'ruine', 'schrein': 'schrein', 'stein': 'stein', 'hoehle': 'loch', 'fischer': 'hütte', 'banditen': 'versteck', 'brunnen': 'brunnen'},
+  'Hochlande': {'vor': ['Grat', 'Fels', 'Adler', 'Gams', 'Wolken', 'Firn', 'Kar', 'Lärchen', 'Schiefer', 'Sturm', 'Enzian', 'Murmel'],
+                'hof': 'hof', 'weiler': 'alm', 'muehle': 'mühle', 'lager': 'lager', 'turm': 'wacht', 'ruine': 'ruine', 'schrein': 'kreuz', 'stein': 'stein', 'hoehle': 'loch', 'fischer': 'hütte', 'banditen': 'nest', 'brunnen': 'quell'},
 }
 NAMEN['Ockerlande (Nord)'] = NAMEN['Ockerlande']
 for l in ('Glutsande', 'Küste', 'Süden/Westen', 'Hochlande'): NAMEN.setdefault(l, NAMEN['Fahle Weiten'])
@@ -150,6 +173,9 @@ BESONDERS = {
                   ('Die Windharfe', 'turm', 'Ein verlassener Turm, durch dessen Ritzen der Wind singt. In Sturmnächten hört man ihn bis Grauwacht.'),
                   ('Krähenbaum', 'schrein', 'Ein toter Baum voller Krähen. Die Heideleute hängen Knochen hinein – gegen den Frost.'),
                   ('Der Versunkene Hof', 'ruine', 'Ein Hof, halb im Moor versunken. Nur das Dach schaut noch heraus.')],
+ 'Hochlande': [('Der Adlerhorst', 'stein', 'Ein Felsturm, auf dem seit Menschengedenken dieselben Adler nisten. Wer hinaufsteigt, sieht bis Grauwacht.'),
+               ('Das Eiserne Kreuz', 'schrein', 'Ein Kreuz aus geschmiedetem Ureisen, von der Zunft für die verschütteten Bergleute gesetzt. Es rostet nie.'),
+               ('Der Schlafende Riese', 'stein', 'Ein Felsgrat, der von weitem wie ein liegender Riese aussieht. Die Hirten sagen, er dreht sich einmal im Jahrhundert um.')],
  'Glutsande': [('Das Gläserne Feld', 'stein', 'Sand, vom Blitz zu Glas geschmolzen. Bei Sonnenaufgang leuchtet das ganze Feld.'),
                ('Der Versunkene Turm', 'ruine', 'Nur die Spitze eines Turms ragt aus der Düne – der Rest liegt tief im Sand begraben.'),
                ('Das Skelett im Sand', 'stein', 'Die Rippen eines riesigen Tiers, gebleicht von der Sonne. Niemand weiß, was es war.')],
@@ -224,6 +250,7 @@ for l in LAENDER:
     for i, j in order:
         x, y = int(i + X0), int(j + Y0); mind = rng.uniform(*ABSTAND.get(schritt, (50, 78)))
         if not frei_von(x, y, mind): continue
+        if hinter_frostkrone(x, y): continue   # bis zur Freigabe gesperrt (sperren.py)
         u = umgebung(x, y); art = art_waehlen(u, l); name = name_fuer(art, l)
         if not name: continue
         punkte.append((x, y, art, name))
