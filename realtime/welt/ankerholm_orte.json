@@ -36,6 +36,48 @@
   12319,
   9727
  ],
+ "figuren": {
+  "telse_brack": {
+   "lokal": [
+    77.5,
+    103.5
+   ],
+   "welt": [
+    12237.5,
+    9703.5
+   ]
+  },
+  "arvid_thorn": {
+   "lokal": [
+    113.5,
+    76.5
+   ],
+   "welt": [
+    12273.5,
+    9676.5
+   ]
+  },
+  "merle_haff": {
+   "lokal": [
+    88.5,
+    102.5
+   ],
+   "welt": [
+    12248.5,
+    9702.5
+   ]
+  },
+  "hauke_morn": {
+   "lokal": [
+    87.5,
+    33.5
+   ],
+   "welt": [
+    12247.5,
+    9633.5
+   ]
+  }
+ },
  "orte": {
   "lager": {
    "lokal": [
@@ -290,10 +332,11 @@
    "id": "puppe_nah",
    "farbe": "rot",
    "kampfart": "nah",
-   "x": 78,
+   "modell": "ankerholm_uebungspuppe_rot",
+   "x": 78.5,
    "y": 36.5,
    "welt": [
-    12238,
+    12238.5,
     9636.5
    ]
   },
@@ -301,10 +344,11 @@
    "id": "puppe_fern",
    "farbe": "gruen",
    "kampfart": "fern",
-   "x": 84,
+   "modell": "ankerholm_uebungspuppe_gruen",
+   "x": 84.5,
    "y": 36.5,
    "welt": [
-    12244,
+    12244.5,
     9636.5
    ]
   },
@@ -312,10 +356,11 @@
    "id": "puppe_magie",
    "farbe": "blau",
    "kampfart": "magie",
-   "x": 90,
+   "modell": "ankerholm_uebungspuppe_blau",
+   "x": 90.5,
    "y": 36.5,
    "welt": [
-    12250,
+    12250.5,
     9636.5
    ]
   }
@@ -323,39 +368,39 @@
  "pluenderer": [
   {
    "id": "pluenderer_1",
-   "x": 46,
-   "y": 48,
+   "x": 46.5,
+   "y": 48.5,
    "welt": [
-    12206,
-    9648
+    12206.5,
+    9648.5
    ]
   },
   {
    "id": "pluenderer_2",
-   "x": 59,
-   "y": 48,
+   "x": 59.5,
+   "y": 48.5,
    "welt": [
-    12219,
-    9648
+    12219.5,
+    9648.5
    ]
   },
   {
    "id": "pluenderer_3",
-   "x": 52,
-   "y": 51,
+   "x": 52.5,
+   "y": 51.5,
    "welt": [
-    12212,
-    9651
+    12212.5,
+    9651.5
    ]
   }
  ],
  "schwarzer_ole": {
   "id": "schwarzer_ole",
-  "x": 53,
-  "y": 43,
+  "x": 54.5,
+  "y": 44.5,
   "welt": [
-   12213,
-   9643
+   12214.5,
+   9644.5
   ]
  }
 }
