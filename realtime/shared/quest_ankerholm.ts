@@ -6,32 +6,31 @@
  * Acht Abschnitte (der achte ist der Abschluss bei Telse; im Questlog je ein Satz, Gruppen), etwa 12 Minuten. Jeder Abschnitt erklärt die Bedienung in einem Satz (HILFE, für die Oberfläche).
  * ENTWURF bis Welts Insel und Integrations Gegenstände da sind; dann im Spiel, aber nur für neue Figuren mit dem Merker „ankerholm“ (Systeme, shared/ankerholm.ts; Schalter AUS bis A3). Alte Helden sehen die Quest nie.
  * Die Wahl der Ausrüstung: als ganzer Satz im Abschlussfenster bei Telse (belohnung.wahl, KANON „Belohnung zur Auswahl“). Nach dem Abholen: QuestDef.ankunft (Bildwechsel in die Waldmark).
- * Die Stellen unten sind PLATZHALTER auf Systemes Insel-Lage (ANKERHOLM.insel), bis Welt die Insel baut. Integration: Kiefer und Kiefernstamm, Schiffsbeschläge, Plünderer und Schwarzer Ole.
+ * Die Stellen sind Welts gebaute Insel (welt/ankerholm_orte.json). Integration: Kiefer und Kiefernstamm, Schiffsbeschläge, Plünderer und Schwarzer Ole.
  */
 import type { QuestDef, Bed, QuestFigur, Geben, WahlOption } from "./questbau";
-import { ANKERHOLM as INSEL } from "./ankerholm";
+import { ANKERHOLM as INSEL } from "./ankerholm";  /* Merker; die Insel-Lage selbst trägt Integration ein */
 import { HEIM } from "./wegstein";
 
 type Feld = [number, number];
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
 const L = (offen: string[], erledigt: string[] = []): Bed => ({ ...LAEUFT, offen, erledigt });
 
-/* ───── Stellen: PLATZHALTER (Insel etwa 120 × 90 Felder ab Systemes ANKERHOLM.insel; feuer = ANKERHOLM.feuer) – Welt ersetzt sie durch die gebauten ───── */
-const AX = INSEL.insel[0], AY = INSEL.insel[1], A = (dx: number, dy: number): Feld => [AX + dx, AY + dy];
+/* ───── Stellen: Welts gebaute Insel (welt/ankerholm_orte.json, Region „ankerholm“, Ursprung 12160 | 9600) ───── */
 export const ANKERHOLM = {
-  wrack: A(60, 84), feuer: A(66, 80), kochplatz: A(72, 80), steg: A(80, 86),   /* Südstrand */
-  hain: A(58, 46),                                                              /* Kiefernhain in der Mitte */
-  adern: A(100, 48), schmiede: A(106, 44),                                      /* Felsen im Osten: Kupferadern, Behelfsschmiede (Ofen, Amboss) */
-  leuchtfeuer: A(60, 10), puppen: A(66, 14),                                    /* Nordspitze: Leuchtfeuer der Wacht, Übungsplatz */
-  bucht: A(22, 14),                                                             /* Bucht der Plünderer */
+  wrack: [12224, 9705.5] as Feld, feuer: [12240, 9700] as Feld, kochplatz: [12248, 9700] as Feld, steg: [12264.5, 9716.9] as Feld,   /* Südstrand */
+  hain: [12238, 9662] as Feld,                                                  /* Kiefernhain in der Mitte (8 Kiefern) */
+  adern: [12284, 9662] as Feld, schmiede: [12276, 9674] as Feld,                /* Felsen im Osten: 2 Kupferadern, Schmiede (Esse, Amboss) */
+  leuchtfeuer: [12244, 9624] as Feld, puppen: [12244, 9636.5] as Feld,          /* Nordspitze: Leuchtfeuer der Wacht, Übungsplatz */
+  bucht: [12212, 9642] as Feld,                                                 /* Bucht der Plünderer */
 };
 const O = ANKERHOLM;
 
 /* ───── Figuren ───── */
-const TELSE: QuestFigur = { id: "telse_brack", name: "Kapitänin Telse Brack", modell: "npc.hafen_frau", x: O.feuer[0] - 1.5, y: O.feuer[1], blick: [1, 0] };
-const ARVID: QuestFigur = { id: "arvid_thorn", name: "Arvid Thorn", modell: "npc.schmied", x: O.schmiede[0], y: O.schmiede[1] + 1.5, blick: [0, 1] };
-const MERLE: QuestFigur = { id: "merle_haff", name: "Merle Haff", modell: "npc.moewen_fischerin", x: O.kochplatz[0], y: O.kochplatz[1] - 1.5, blick: [0, 1] };
-const HAUKE: QuestFigur = { id: "hauke_morn", name: "Hauke Morn", modell: "npc.passwaechter", x: O.leuchtfeuer[0] + 2, y: O.leuchtfeuer[1] + 2, blick: [0, 1] };
+const TELSE: QuestFigur = { id: "telse_brack", name: "Kapitänin Telse Brack", modell: "npc.hafen_frau", x: 12237, y: 9703, blick: [1, 0] };
+const ARVID: QuestFigur = { id: "arvid_thorn", name: "Arvid Thorn", modell: "npc.schmied", x: 12273, y: 9676.5, blick: [0, 1] };
+const MERLE: QuestFigur = { id: "merle_haff", name: "Merle Haff", modell: "npc.moewen_fischerin", x: 12248, y: 9702.5, blick: [0, -1] };
+const HAUKE: QuestFigur = { id: "hauke_morn", name: "Hauke Morn", modell: "npc.passwaechter", x: 12247, y: 9633, blick: [0, 1] };
 
 /* ───── Gegenstände ───── */
 const G = (g: string, name: string): Geben => ({ g, name, fehlt: true });

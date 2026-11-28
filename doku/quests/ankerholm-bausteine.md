@@ -7,7 +7,7 @@ Rolle Quests, 28.11.2026. Grundlage: `doku/konzepte/einsteiger-insel.md`, vom Nu
   - Die Quest hängt am Merker „ankerholm“ (Voraussetzung). Nur neue Figuren bekommen ihn, und nur bei eingeschaltetem Schalter (`shared/ankerholm.ts`, aus bis A3). Alte Helden sehen sie nie.
   - Nach dem Abholen bringt `ankunft` einen zum Heim-Startpunkt der Waldmark (`HEIM` aus `shared/wegstein.ts`, 6448 | 6437.5).
   - Figuren-Kennungen: `telse_brack`, `arvid_thorn`, `merle_haff`, `hauke_morn`.
-- **Stellen:** Platzhalter in `ANKERHOLM` (oben in der Datei), auf Systemes Insel-Lage `ANKERHOLM.insel` (8000–8120 | 8000–8090, Feuer 8066 | 8080). Ich setze die echten ein, sobald Welt die Insel gebaut hat.
+- **Stellen:** Welts gebaute Insel (`welt/ankerholm_orte.json`, Region „ankerholm“, 12160–12319 | 9600–9727, Feuer 12240 | 9700). Figuren auf Welts Plätzen.
 - **Hilfetexte:** `ANKERHOLM_HILFE`, je ein Satz Bedienung pro Abschnitt, am Rechner und am Handy. Die Oberfläche zeigt ihn unter dem Zielpfeil.
 - **Zielpfeil:** Jeder Schritt hat `wo` (Stelle oder Figur).
 
