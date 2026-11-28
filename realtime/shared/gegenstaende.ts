@@ -885,3 +885,9 @@ for (const P of Object.values(PETS)) GEGENSTAENDE[petGegenstand(P.id)] = { id: p
 { const TW: Record<string, number> = { barren_kupfer: 4, barren_eisen: 12, barren_schwarzeisen: 52, barren_sterneisen: 245, barren_splittereisen: 1025, barren_ureisen: 6120,
     federsiegel: 25, splitterkern: 120 };
   for (const [g, w] of Object.entries(TW)) if (GEGENSTAENDE[g]) GEGENSTAENDE[g].todWert = w; }
+
+/* #190 Ankerholm (Quest „Gestrandet auf Ankerholm“): Kiefernstamm für den Mast, Schiffsbeschläge vom Amboss – beides Questgegenstände (Bilder vorerst aus dem Bestand) */
+GEGENSTAENDE.stamm_kiefer = { id: "stamm_kiefer", name: "Kiefernstamm", art: "Questgegenstand", seltenheit: "anfaenger", untauschbar: true, stapel: 10, bild: "img/objekte3d/skilling/erzeugnisse/stamm_tanne.webp",
+  text: "Ein gerader Kiefernstamm von der Insel. Telse braucht drei davon für den neuen Mast der Seeschwalbe." };
+GEGENSTAENDE.schiffsbeschlaege = { id: "schiffsbeschlaege", name: "Schiffsbeschläge", art: "Questgegenstand", seltenheit: "anfaenger", untauschbar: true, bild: "img/objekte3d/skilling/erzeugnisse/barren_kupfer.webp",
+  text: "Kupferne Beschläge für Mast und Ruder der Seeschwalbe, frisch vom Amboss. Telse wartet darauf." };

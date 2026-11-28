@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Riftmere</title>
+  <style>
+    /* Startseite der Desktop-Hülle (liegt im Programm, geht also auch ohne Internet). Ist riftmere.de erreichbar,
+       geht es sofort ins Spiel; sonst steht hier ein Hinweis, und es wird alle paar Sekunden neu versucht. */
+    @font-face { font-family: "Cinzel"; src: url("fonts/cinzel-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+    @font-face { font-family: "Cormorant Garamond"; src: url("fonts/cormorant-garamond-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+    :root { --gold: #d9b25f; --gold-hell: #f3d58e; --pergament: #efe5cf; --leise: #c2b596; --violett: #4b2a78; --violett-hell: #7a4fb4; --violett-dunkel: #2a1546; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0b0a; color: var(--pergament); user-select: none; cursor: default; }
+    body { background: url("bilder/hintergrund.webp") center / cover no-repeat, #0d0b0a; font: 600 20px/1.35 "Cormorant Garamond", Georgia, serif; }
+    .buehne { height: 100%; display: flex; align-items: flex-end; justify-content: center; padding: 24px; }
+    .tafel { position: relative; width: min(560px, 90vw); margin-bottom: 6vh; padding: 28px 56px 22px; display: flex; flex-direction: column; align-items: center; gap: 14px;
+      background: linear-gradient(rgba(20,17,15,.55), rgba(14,12,11,.72)), url("bilder/stein.webp") center / cover, #1c1916;
+      border: 2px solid #4a3f33; border-radius: 22px; outline: 1px solid rgba(217,178,95,.55); outline-offset: -9px;
+      box-shadow: 0 0 0 4px #2b241d, 0 0 0 6px rgba(217,178,95,.35), 0 26px 60px rgba(0,0,0,.65), inset 0 0 40px rgba(0,0,0,.6); }
+    .ranke { position: absolute; width: 80px; height: 72px; background: url("bilder/ranken.webp") left top / contain no-repeat; pointer-events: none; }
+    .ranke.lo { left: -12px; top: -10px; } .ranke.ro { right: -12px; top: -10px; transform: scaleX(-1); } .ranke.lu { left: -12px; bottom: -10px; transform: scaleY(-1); } .ranke.ru { right: -12px; bottom: -10px; transform: scale(-1, -1); }
+    .titel { font: 600 22px "Cinzel", Georgia, serif; letter-spacing: .1em; color: var(--gold-hell); text-shadow: 0 2px 6px #000; text-align: center; }
+    .status { display: flex; align-items: center; gap: 10px; color: var(--leise); text-align: center; }
+    .punkt { width: 10px; height: 10px; border-radius: 50%; background: #777; flex: none; } .aus .punkt { background: #d9534f; }
+    .knopf { display: none; height: 54px; padding: 0 34px; font: 600 22px/1 "Cinzel", Georgia, serif; letter-spacing: .06em; color: var(--pergament); cursor: pointer;
+      border-radius: 10px; border: 2px solid var(--gold); background: radial-gradient(120% 140% at 50% 0%, var(--violett-hell), var(--violett) 45%, var(--violett-dunkel));
+      box-shadow: 0 0 0 3px #2a1f12, 0 0 0 4px rgba(217,178,95,.6), 0 10px 26px rgba(0,0,0,.55); text-shadow: 0 2px 3px rgba(0,0,0,.6); }
+    .aus ~ .knopf, .knopf.an { display: block; } .knopf:hover { filter: brightness(1.12); }
+  </style>
+</head>
+<body>
+  <main class="buehne">
+    <section class="tafel" aria-label="Riftmere starten">
+      <i class="ranke lo"></i><i class="ranke ro"></i><i class="ranke lu"></i><i class="ranke ru"></i>
+      <div class="titel" id="titel">Betrete die Splitterlande …</div>
+      <div class="status" id="status" role="status"><span class="punkt"></span><span id="status-text">Verbinde …</span></div>
+      <button type="button" class="knopf" id="nochmal">Erneut versuchen</button>
+    </section>
+  </main>
+  <script>
+  (() => {
+    "use strict";
+    const SPIEL = "https://riftmere.de/echtzeit/?app=desktop";
+    const $ = (s) => document.querySelector(s); let warte = 0;
+    async function pruefen() {
+      clearTimeout(warte);
+      $("#status").className = "status"; $("#status-text").textContent = "Verbinde …";
+      try {
+        const st = new AbortController(), t = setTimeout(() => st.abort(), 10000);
+        await fetch("https://riftmere.de/echtzeit/neuigkeiten.json?t=" + Date.now(), { cache: "no-store", mode: "no-cors", signal: st.signal }); clearTimeout(t);
+        location.replace(SPIEL);
+      } catch (e) {
+        $("#titel").textContent = "Keine Verbindung";
+        $("#status").className = "status aus";
+        $("#status-text").textContent = navigator.onLine ? "riftmere.de ist gerade nicht erreichbar. Neuer Versuch in wenigen Sekunden …" : "Dein Computer ist nicht mit dem Internet verbunden.";
+        warte = setTimeout(pruefen, 5000);
+      }
+    }
+    $("#nochmal").onclick = pruefen;
+    addEventListener("online", pruefen);
+    pruefen();
+  })();
+  </script>
+</body>
+</html>

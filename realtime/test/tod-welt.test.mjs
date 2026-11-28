@@ -2,28 +2,25 @@
  * Riftmere – Tod (A3) Ende zu Ende im echten Kampf: echter Spielserver mit TOD=1 (localhost:8896), nachgebildete Supabase (localhost:8895).
  *  – Anna (schwach) fällt in der offenen Welt am Karawanenlager: sie behält die 5 wertvollsten Plätze und alles Nicht-Handelbare, die Splitter fallen,
  *    die Ladung ihrer „(s)“-Waffe ist weg. Der Haufen liegt am Todesort: 30 min nur für Anna, dann 30 min für alle (Dora sieht ihn), dann ist er weg.
- *  – Bert fällt in seiner Kajüte (stärkere Fassung, eigene Instanz) gegen den Wrackkapitän, hier als gefährlicher Boss eingestuft: nur das Nicht-Handelbare
- *    bleibt, der Haufen liegt vor dem Eingang (InstanzDef.vor).
- *  – Cleo fällt in der Quest-Fassung derselben Kajüte: sicher, nichts verloren, kein Haufen.
- * Die Zeit läuft im Server über test/tod-uhr.cjs (Date.now + Versatz aus einer Datei). Die Einstufung des Bosses und der Eingang sind Inhalt (Integration);
- * dafür baut der Test einen eigenen Server, der vor dem Start BOSSE.wrackkapitaen.tod und wrack_kajuete.vor setzt – sonst ist es der unveränderte Server.
+ *  – Bert fällt in der Gruft des Grauen Hauptmanns (stärkere Fassung, eigene Instanz) – ein gefährlicher Boss (shared/bosse.ts, Block „A3 Tod“, vom Nutzer bestätigt):
+ *    nur das Nicht-Handelbare bleibt, der Haufen liegt vor dem Eingang (InstanzDef.vor) im Grab des Hauptmanns.
+ *  – Cleo fällt in der Quest-Fassung der Kajüte des Wrackkapitäns: sicher, nichts verloren, kein Haufen.
+ * Die Zeit läuft im Server über test/tod-uhr.cjs (Date.now + Versatz aus einer Datei); sonst der unveränderte Server mit den echten Daten.
  * Aufruf (im Ordner realtime): node test/tod-welt.test.mjs   (nach node build.mjs)
  */
 import { build } from "esbuild";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { writeFileSync, unlinkSync } from "node:fs";
-import { starte, starkerHeld, roh, QUESTS, standNach } from "./questwelt.mjs";
+import { starte, starkerHeld, roh, QUESTS, INSTANZEN, standNach } from "./questwelt.mjs";
 
-const G3_ = QUESTS.find((q) => q.id === "kueste_was_das_wrack_verschweigt"), KISTE = G3_.objekte.find((o) => o.id === "g3_kiste");
-const VOR = [Math.floor(KISTE.x) + 0.5, Math.floor(KISTE.y) + 2.5]; /* Eingang der Kajüte: am Wrack an der Küste (Testwert; den echten trägt Integration ein) */
-const SERVER = join(tmpdir(), `riftmere-tod-server-${process.pid}.cjs`), UHR = join(tmpdir(), `riftmere-tod-uhr-${process.pid}`);
-await build({ stdin: { contents: `import { BOSSE, INSTANZEN } from "./shared/bosse"; import "./server/src/index";
-    BOSSE.wrackkapitaen.tod = "gefaehrlich"; const I = INSTANZEN.find((d) => d.id === "wrack_kajuete"); I.vor = ${JSON.stringify(VOR)};`,
-  resolveDir: new URL("..", import.meta.url).pathname, loader: "ts" }, bundle: true, platform: "node", format: "cjs", target: "node20", outfile: SERVER, external: ["bufferutil", "utf-8-validate"], logLevel: "error" });
+const GRUFT = INSTANZEN.find((d) => d.id === "hauptmann_gruft"), HAUPTMANN = GRUFT && GRUFT.gegner[0], VOR = GRUFT && GRUFT.vor;
+const UHR = join(tmpdir(), `riftmere-tod-uhr-${process.pid}`), BOSSDATEI = join(tmpdir(), `riftmere-tod-bosse-${process.pid}.mjs`);
+await build({ stdin: { contents: 'export { BOSSE } from "./shared/bosse";', resolveDir: new URL("..", import.meta.url).pathname, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: BOSSDATEI, logLevel: "error" });
+const { BOSSE } = await import(BOSSDATEI);
 const vorspulen = (ms) => writeFileSync(UHR, String(ms)); vorspulen(0);
 
-const F1 = QUESTS.find((q) => q.id === "glutsande_ende_des_grases"), G3 = QUESTS.find((q) => q.id === "kueste_was_das_wrack_verschweigt");
+const F1 = QUESTS.find((q) => q.id === "glutsande_ende_des_grases"), G3 = QUESTS.find((q) => q.id === "kueste_was_das_wrack_verschweigt"), E4 = QUESTS.find((q) => q.id === "grauwacht_grab_des_hauptmanns");
 const ZEUGEN = standNach(G3, [...Array(2).fill({ art: "erlegen", typ: "strandraeuber_saebel" }), ...Array(2).fill({ art: "erlegen", typ: "strandraeuber_armbrust" }), { art: "objekt", id: "g3_kiste" }], ["bertold", "merit"]);
 const QUESTDING = "holz_waldgott"; /* untauschbar */
 /** ein schwacher Held (Kampfskills 0) mit diesem Inventar */
@@ -32,10 +29,10 @@ const TEUER = ["eidschwert_legendaer", "eisenwacht_legendaer", "sternenschild_le
 const BILLIG = ["rundschild", "lederpanzer", "jagdbogen", "brot"];
 const anna = schwach({ angelegt: { waffe: "eidschwert_legendaer", brust: "eisenwacht_legendaer" }, angelegtD: { waffe: { ladungen: 40 } },
   rucksack: [...TEUER.slice(2), ...BILLIG, { g: "splitter", n: 500 }, QUESTDING, { g: "ritterschwert", n: 1, d: { gebunden: true } }] });
-const bert = schwach({ angelegt: { waffe: "eidschwert_legendaer" }, rucksack: [...TEUER.slice(1), "rundschild", { g: "splitter", n: 200 }, QUESTDING] }, { [G3.id]: { s: "fertig" } });
+const bert = schwach({ angelegt: { waffe: "eidschwert_legendaer" }, rucksack: [...TEUER.slice(1), "rundschild", { g: "splitter", n: 200 }, QUESTDING] }, { [E4.id]: { s: "fertig" } }); /* danach: die stärkere Fassung als eigene Instanz */
 const cleo = schwach({ angelegt: { waffe: "eidschwert_legendaer" }, rucksack: ["rundschild", { g: "splitter", n: 100 }] }, { [G3.id]: { s: ZEUGEN } });
 
-const W = await starte({ sb: 8895, srv: 8896, datei: SERVER, env: { TOD: "1", TOD_UHR: UHR, NODE_OPTIONS: `--require ${new URL("./tod-uhr.cjs", import.meta.url).pathname}` },
+const W = await starte({ sb: 8895, srv: 8896, env: { TOD: "1", TOD_UHR: UHR, NODE_OPTIONS: `--require ${new URL("./tod-uhr.cjs", import.meta.url).pathname}` },
   helden: { anna, bert, cleo, dora: starkerHeld({}) } }); /* localhost:8895 · localhost:8896 */
 const { check, spieler, sende, schlaf, anzahl, stelle, kampf, warte } = W;
 const alle = (s) => [...Object.values(s.inv.angelegt || {}).filter(Boolean), ...(s.inv.rucksack || []).map((x) => (typeof x === "string" ? x : x.g))];
@@ -55,7 +52,8 @@ async function bodenBei(s, x, y, region) { s.boden = []; sende(s, { t: "ort", or
 try {
   let annasHaufen = null, annaSah = 0; const meins = (l, H) => l.filter((b) => b.h === H.id);
   const [A, B, C, D] = await Promise.all(["anna", "bert", "cleo", "dora"].map((n) => spieler(n)));
-  check(Boolean(F1 && G3), "F1 und G3 sind im Spiel");
+  check(Boolean(F1 && G3 && E4 && HAUPTMANN), "F1, G3 und E4 sind im Spiel, die Gruft hat ihren Hauptmann");
+  check(Boolean(VOR) && BOSSE.grauer_hauptmann && BOSSE.grauer_hauptmann.tod === "gefaehrlich", `Daten (A3): der Graue Hauptmann ist gefährlich, die Gruft hat einen Eingang (${VOR && VOR.join(", ")})`);
 
   console.log("Tod in der offenen Welt (Anna, Karawanenlager)");
   { const [x, y] = F1.schritte.find((q) => q.id === "raeuber_saebel").wo, vorher = alle(A);
@@ -73,9 +71,9 @@ try {
       check(d0.length === 0, "Dora sieht ihn die ersten 30 Minuten nicht"); }
     if (r.z) r.z.ws.close(); await schlaf(2500); }
 
-  console.log("Tod in der Instanz gegen einen gefährlichen Boss (Bert, Kajüte, eigene Instanz)");
-  { const P = G3.schritte.find((q) => q.id === "kapitaen").wo; sende(B, { t: "bosswahl", id: "wrack_kajuete", wahl: "instanz" }); await schlaf(500);
-    const r = await sterben(B, P[0], P[1] + 4, ["wrackkapitaen", "strandraeuber_saebel", "strandraeuber_armbrust"]); check(r.tot, "Bert fällt in seiner Kajüte (stärkere Fassung)");
+  console.log("Tod in der Instanz gegen einen gefährlichen Boss (Bert, Gruft des Grauen Hauptmanns, eigene Instanz)");
+  { sende(B, { t: "bosswahl", id: "hauptmann_gruft", wahl: "instanz" }); await schlaf(500);
+    const r = await sterben(B, HAUPTMANN.x, HAUPTMANN.y + 4, ["grauer_hauptmann"]); check(r.tot, "Bert fällt in seiner Gruft (stärkere Fassung)");
     const nachher = alle(B), H = haufenListe(B)[0];
     check(nachher.length === 1 && nachher[0] === QUESTDING && anzahl(B, "splitter") === 0, `gefährlicher Boss: nur das Nicht-Handelbare bleibt (${nachher.join(", ") || "nichts"})`);
     check(B.chat.some((t) => /Gefährlicher Boss/.test(t)), "Chat nennt den gefährlichen Boss");
@@ -98,5 +96,5 @@ try {
     const a2 = meins(await bodenBei(A2, H.x, H.y, H.region), H), d2 = meins(await bodenBei(D2, H.x, H.y, H.region), H); check(a2.length === 0 && d2.length === 0, `nach 61 min ist er weg (Anna ${a2.length}, Dora ${d2.length})`);
     vorspulen(0); }
 } catch (e) { console.error(e); check(false, "Ausnahme: " + e.message); }
-try { unlinkSync(SERVER); unlinkSync(UHR); } catch { /* schon weg */ }
+try { unlinkSync(BOSSDATEI); unlinkSync(UHR); } catch { /* schon weg */ }
 W.ende("Tod (A3) im echten Kampf");

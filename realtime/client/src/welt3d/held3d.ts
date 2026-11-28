@@ -232,6 +232,9 @@ const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string;
   alte_unke: { datei: "alte_unke3d", angriff: "zunge", ersatz: "gegner.bandit.v003" },
   kornsack: { datei: "kornsack3d", angriff: "treffer", ersatz: "gegner.bandit.v003" },
   alwine: { datei: "alwine3d", angriff: "zauber", ersatz: "gegner.bandit.v003" },
+  /* #190 Ankerholm (Figuren fcd9aac98): Plünderer mit Axt, der Schwarze Ole mit Zweihänder (Rundumschlag: Bewegung „rundumschlag“) */
+  pluenderer: { datei: "bandit3d_pluenderer", angriff: "angriff_axt", ersatz: "gegner.bandit.v003" },
+  schwarzer_ole: { datei: "bandit3d_schwarzer_ole", angriff: "hieb2h", ersatz: "gegner.bandit.v003" },
   waldgolem: { datei: "waldgolem3d", angriff: "faustschlag", ersatz: "gegner.bandit.v003" },
   /* Phase 4 (#24): Banditen-Varianten und Hauptmann Rotmantel – eigene Modelle der Figuren-Fabrik, mit echtzeit=1 exportiert (Tempo stimmt) */
   bandit_spaeher: { datei: "bandit3d_spaeher", angriff: "dolchwurf", ersatz: "gegner.bandit.v003" },

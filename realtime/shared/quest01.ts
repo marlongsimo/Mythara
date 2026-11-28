@@ -62,7 +62,7 @@ export const QUEST1: QuestDef = {
   logFertig: "Die Sperre ist für dich aufgehoben. Weidenhain und Rabenmoor sind erreichbar. Das Schriftstück deutet auf einen Unterschlupf unter einem Haus hin – die Spur führt weiter nach Rabenmoor.",
   geber: "jori", abgabe: "othmar",
   figuren: [
-    { id: "jori", name: "Jori", modell: "npc.maedchen", x: 6452.5, y: 6444.5, blick: [0, -1], weit: 40, kommt: { region: "waldmark", wenn: { phase: ["neu"], angeboten: false } } },
+    { id: "jori", name: "Jori", modell: "npc.maedchen", x: 6452.5, y: 6444.5, blick: [0, -1], weit: 40, kommt: { region: "waldmark", wenn: { phase: ["neu"], angeboten: false, quest: { id: "ankerholm_gestrandet", phase: ["neu", "fertig"] } } } }, /* #190: nicht, solange die Insel-Quest läuft */
     { id: "hagan", name: "Hagan Voss", modell: "npc.buergermeister_waldmark", x: 6438.5, y: 6423.5, blick: [0, 1], wandert: "npc.buergermeister_waldmark", weit: 9 },
     { id: "fenna", name: "Fenna Ried", modell: "npc.marktfrau", x: 6534.5, y: 6438.5, blick: [0, 1] },
     /* vor der Straßensperre (Stämme ab 6648); mit Freigabe treten sie zur Seite */

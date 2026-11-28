@@ -155,6 +155,8 @@ export interface QuestDef {
   sperren?: { sammeln?: Record<string, Sperre[]>; herstellen?: Record<string, Sperre[]> };
   /** bedingte Beute: Name der Bedingung in den Drop-Tabellen (config.ts „nur“) → wann sie gilt */ beute?: Record<string, Bed>;
   voraussetzungen?: Voraussetzung[];
+  /** #190 (Nutzer, KANON): nur wie eine Quest gebaut, zählt nirgends als Quest – keine Questpunkte, keine Meldungen „Neue Quest“/„Quest abgeschlossen“, nicht im Questbuch (Oberfläche) */ einsteiger?: boolean;
+  /** Überschrift des Abschlussfensters (Standard „Quest abgeschlossen!“; Einsteiger: „Bereit zum Ablegen“) */ abschlussTitel?: string;
   /** #190 (Ankerholm): nach dem Abholen des Lohns steht man hier (Bildwechsel, Weltfelder; der Server setzt die Stelle) */ ankunft?: { x: number; y: number; region: string; text?: string };
   /** Questpunkte für den Abschluss */ punkte?: number;
   /** Text für das Questlog */ belohnungText: string;
@@ -239,7 +241,11 @@ export function lohnListe(q: QuestDef): LohnZeile[] { const B = q.belohnung || {
   for (const [k, n] of Object.entries(B.xp || {})) if (n) aus.push({ art: "xp", k, n }); for (const [k, n] of Object.entries(B.berufe || {})) if (n) aus.push({ art: "beruf", k, n });
   if (B.splitter) aus.push({ art: "splitter", n: B.splitter }); for (const G of B.gegenstaende || []) aus.push({ art: "gegenstand", g: G.g, n: G.n || 1 });
   if (B.wahl && B.wahl.length) aus.push({ art: "wahl", optionen: B.wahl.map((W) => ({ g: W.g, n: W.n || 1, id: wahlKennung(W), ...(W.name ? { name: W.name } : {}), mit: wahlTeile(W).slice(1) })) });
-  for (const [g, n] of Object.entries(B.ladungen || {})) if (n) aus.push({ art: "ladungen", g, n }); if (q.punkte) aus.push({ art: "punkte", n: Math.min(10, q.punkte) }); return aus; }
+  for (const [g, n] of Object.entries(B.ladungen || {})) if (n) aus.push({ art: "ladungen", g, n }); if (q.punkte && !q.einsteiger) aus.push({ art: "punkte", n: Math.min(10, q.punkte) }); return aus; }
+/** Questpunkte, die diese Quest bringt (Einsteiger-Quests: keine) */
+export const questPunkteVon = (q: QuestDef): number => (q.einsteiger ? 0 : Math.min(10, q.punkte || 0));
+/** Überschrift des Abschlussfensters */
+export const abschlussTitel = (q: QuestDef): string => q.abschlussTitel || (q.einsteiger ? "Bereit zum Ablegen" : "Quest abgeschlossen!");
 
 /* ───────── Texte ───────── */
 /** Fortschritt eines Zählers oder einer Gruppe: „2/3“ */

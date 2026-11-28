@@ -296,6 +296,7 @@ dazu({ id: "reuse", station: "werkbank", ergebnis: "reuse", level: 20, zutaten: 
 const B2 = "weidenhain_wasser_auf_die_muehle";
 dazu({ id: "schuetztafel", station: "werkbank", ergebnis: "schuetztafel", level: 15, zutaten: [{ g: ["stamm_tanne"], n: 2 }], xp: 50, ticks: 4, stufe: 0, gruppe: "Auftrag des Müllers", quest: B2 });
 dazu({ id: "eisenbaender", station: "amboss", ergebnis: "eisenband", menge: 2, level: 10, zutaten: [{ g: ["barren_eisen"], n: 1 }], xp: 35, ticks: 4, stufe: 0, gruppe: "Auftrag des Müllers", quest: B2, auchQuest: ["erlengrund_klemmende_saege"] }); /* S4 (#126): Eisenbänder für das Wasserrad der Sägemühle */
+dazu({ id: "schiffsbeschlaege", station: "amboss", ergebnis: "schiffsbeschlaege", level: 1, zutaten: [{ g: ["barren_kupfer"], n: 1 }], xp: 20, ticks: 4, stufe: 0, gruppe: "Auftrag von Telse", quest: "ankerholm_gestrandet" }); /* #190 Ankerholm: Beschläge für die Seeschwalbe */
 dazu({ id: "hanftau", station: "werkbank", ergebnis: "hanftau", level: 15, zutaten: [{ g: ["garn"], n: 4 }], xp: 30, ticks: 4, stufe: 0, gruppe: "Auftrag des Müllers", quest: B2 });
 /* Werkstatt Weidenhain in Tebbes Schuppen: erst nach B2 (Schalter werkstatt_weidenhain); Esse und Amboss folgen, sobald die Welt sie aufstellt (#64) */
 /* Süden (#126): Werkbank in der Sägemühle (nach S4: saegemuehle_frei), Esse und Amboss in der Schmiede von Lehmfurt (Stellen aus welt/festland/plan_sueden.json) */
