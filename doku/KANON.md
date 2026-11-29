@@ -233,6 +233,8 @@ Zuletzt aktualisiert: 26.11.2026.
     - `haende` und `fuesse` bleiben eigene Körperstellen des Grundkörpers.
     - Oberteile verdecken nie die Hände, Unterteile nie die Füße.
     - Später verdecken nur Handschuhe und Schuhe diese Stellen und überlappen die Ärmel- bzw. Hosenkante leicht.
+  - **Grundhaltung in allen Bewegungen** (Entscheidung des Nutzers): Die Beine stehen wie im Idle des v4-Modells, Oberschenkel etwa 7° nach außen, Füße 35 cm auseinander. Die Arme stehen 12° weiter vom Körper weg als im Modell. Beim Übertragen bleibt diese Haltung, die Bewegung kommt dazu.
+  - Quellen und alle v4-Entscheidungen liegen in `fabrik/assets/helden.v4/` (README, inhalt.json), Figuren ab ca55a9087 auf claude/tender-heisenberg-bruby2.
   - Alle Sets werden auf diesem Körper neu erzeugt.
 
 ## Offen (Fragen an den Nutzer)
