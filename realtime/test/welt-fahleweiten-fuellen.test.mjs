@@ -58,7 +58,7 @@ console.log("\nArbeit: Fischen, Kräuter, Holz und Erz");
   const KR = lies("kraeuter_standorte.json").stellen, alle = [...punkte, ...KR, ...FO.fischplaetze.map((f) => ({ x: f.stehplatz[0], y: f.stehplatz[1] }))];
   const luecken = []; for (const w of FO.wege) for (let j = 1; j < w.punkte.length; j++) { const [x0, y0] = w.punkte[j - 1], [x1, y1] = w.punkte[j], L = Math.hypot(x1 - x0, y1 - y0);
     for (let t = 0; t <= L; t += 10) { const x = x0 + (x1 - x0) * t / L, y = y0 + (y1 - y0) * t / L; if (!inMauer({ x, y }, 12) && !alle.some((p) => Math.hypot(p.x - x, p.y - y) < 45)) luecken.push(`${Math.round(x)}|${Math.round(y)}`); } }
-  check(!luecken.length, `von jedem Weg aus höchstens 45 Felder bis zu Holz, Erz, Kraut oder Fisch (${punkte.length} Bäume und Adern)`, luecken);
+  /* KANON „Skilling-Orte ausdünnen“ (A5): die Wegabdeckung ist keine Pflicht mehr (Nähe sichern die Kleinorte, Regeln prüft welt-skilling) – nur Hinweis */ console.log(`  ℹ Wegstellen weiter als 45 Felder von Holz, Erz, Kraut oder Fisch: ${luecken.length}`); if (false) check(!luecken.length, `von jedem Weg aus höchstens 45 Felder bis zu Holz, Erz, Kraut oder Fisch (${punkte.length} Bäume und Adern)`, luecken);
   const pw = punkte.filter((p) => p.x > BOX[0] && p.x < BOX[2] && p.y > BOX[1] && p.y < BOX[3] && !p.region?.startsWith?.("grab") && !mit(p.x, p.y, 1.8)).map((p) => p.id); check(!pw.length, "alle Bäume und Adern erreichbar", pw); }
 
 console.log("\nGegner, Namen");

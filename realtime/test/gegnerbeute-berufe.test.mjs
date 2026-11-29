@@ -62,8 +62,8 @@ check(sum(H) >= sum(ep) && sum(H) <= sum(le) && H.abwehr.fern >= H.abwehr.nah &&
   `Abwehr zwischen Jägerkapuze episch (35) und legendär (45), Fernkampf betont (${JSON.stringify(H.abwehr)}, Fernkampf-Angriff ${H.bonus.fernAngriff})`);
 
 console.log("\nFederköder: zweiter Köder für Küstenfische, mehr Fang");
-check(["hering", "klippenbarsch"].every((a) => FISCHE[a].koederBesser && FISCHE[a].koederBesser.g === "federkoeder" && FISCHE[a].koederBesser.bonus > 0), "Hering und Klippenbarsch nehmen den Federköder");
-check(!FISCHE.seeaal.koederBesser && koederFuer(FISCHE.seeaal, () => 0) === null, "Seeaal (Reuse) bleibt ohne Köder fangbar – Federköder dort erst, wenn ein Köder freiwillig sein kann");
+check(["hering", "klippenbarsch", "seeaal"].every((a) => FISCHE[a].koederBesser && FISCHE[a].koederBesser.g === "federkoeder" && FISCHE[a].koederBesser.bonus > 0), "Hering, Klippenbarsch und Seeaal nehmen den Federköder");
+check(koederFuer(FISCHE.seeaal, () => 0) === null && koederFuer(FISCHE.seeaal, (g) => (g === "federkoeder" ? 1 : 0)).g === "federkoeder", "Seeaal (Reuse): ohne Köder fangbar, mit Federköder mehr Fang");
 check(JSON.stringify(koederFuer(FISCHE.hering, (g) => (g === "federkoeder" ? 3 : 5))) === JSON.stringify({ g: "federkoeder", bonus: 0.15 }) && koederFuer(FISCHE.hering, (g) => (g === "wurm" ? 1 : 0)).g === "wurm",
   "erst der Federköder, sonst der Wurm");
 check(rezept("federkoeder").menge === 5 && G.federkoeder.stapel >= 1000, "5 Federköder je Herstellen, stapelbar");

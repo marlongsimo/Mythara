@@ -29,7 +29,7 @@ for n in sorted(os.listdir(os.path.join(W, 'regionen'))):
     for i in sp.get('interaktionen', []): IA.append((x0 + X0 + i['x'], y0 + Y0 + i['y'], 8, f"Questort/Lesestelle {i['id']}"))
 geh = np.vectorize(lambda c: bool(arten.get(c, False)))(G)
 # KANON „Wege sind sicher“ (Nutzer 28.11.): Streifgebiete samt Aggro (bis 7) + Reserve (2) erreichen keinen Weg; dafür werden sie notfalls kleiner (SEITEN)
-WEGNAH = ndimage.distance_transform_edt(~np.isin(G, list('ekp'))) <= 9
+WEGNAH = ndimage.distance_transform_edt(~np.isin(G, list('ekp'))) <= 10.5   # Aggro bis 7 + Reserve 2 + Rand (der Test misst bis zur Feldmitte)
 SEITEN = (120, 100, 84, 70, 56)
 lies = lambda f: json.load(open(os.path.join(W, f), encoding='utf8')) if os.path.exists(os.path.join(W, f)) else {}
 

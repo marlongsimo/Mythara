@@ -94,6 +94,9 @@ import { GEGENSTAENDE, SELTENHEITEN } from "../../../shared/gegenstaende";
 import { gltfLader } from "./gltf";
 /** 3D-Modelle für Gegenstände am Boden (einmal laden, dann klonen) */
 const modelle = new Map<string, Promise<THREE.Object3D>>();
+/** #196: Bilder der Gegenstände als Textur (einmal laden, für alle Haufen derselben Art) */
+const texturen = new Map<string, THREE.Texture>();
+const bodenTextur = (bild: string): THREE.Texture => { let t = texturen.get(bild); if (!t) { t = new THREE.TextureLoader().load("../" + bild); t.colorSpace = THREE.SRGBColorSpace; texturen.set(bild, t); } return t; };
 const modellLaden = (pfad: string): Promise<THREE.Object3D> => { let p = modelle.get(pfad); if (!p) { p = gltfLader().loadAsync("../" + pfad).then((g) => g.scene); modelle.set(pfad, p); p.catch(() => modelle.delete(pfad)); } return p; };
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement, P = new URLSearchParams(location.search);
@@ -465,6 +468,9 @@ export class Spielwelt3D implements WeltKern {
       if (!b && GEGENSTAENDE[d.g] && GEGENSTAENDE[d.g].modell3d) { const g = new THREE.Group(); this.motor.szene.add(g); const nm = document.createElement("div"), G = GEGENSTAENDE[d.g]; nm.className = "ez-name3d boden"; nm.textContent = G.name + (d.n > 1 ? " ×" + d.n : "");
         modellLaden(G.modell3d!).then((m) => { const c = m.clone(true); const box = new THREE.Box3().setFromObject(c), gr = Math.max(0.001, box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z); c.scale.setScalar(0.6 / gr); /* nach der größten Ausdehnung: flache Dinge (Kuhhaut) werden sonst riesig */ c.traverse((o) => { o.castShadow = true; }); g.add(c); }).catch(() => { /* ohne Modell: nur der Name */ });
         b = { g, nm, d }; this.bodenBild.set(d.i, b); }
+      if (!b && GEGENSTAENDE[d.g] && GEGENSTAENDE[d.g].bild) { /* #196: ohne 3D-Modell das Bild des Gegenstands (wie im Rucksack), stehend – vorher ein Beutel, der wie ein Krug aussah (Kupfererz, 310 von 361 Gegenständen) */
+        const G = GEGENSTAENDE[d.g], g = new THREE.Group(), sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: bodenTextur(G.bild!), transparent: true, alphaTest: 0.05 })); sp.scale.set(0.6, 0.6, 1); sp.position.y = 0.32; sp.userData.bodenBild = G.bild; g.add(sp); this.motor.szene.add(g);
+        const nm = document.createElement("div"); nm.className = "ez-name3d boden"; nm.textContent = G.name + (d.n > 1 ? " ×" + d.n : ""); b = { g, nm, d }; this.bodenBild.set(d.i, b); }
       if (!b) { const g = new THREE.Group(), stoff = new THREE.MeshStandardMaterial({ color: 0x8a6236, roughness: 0.9 }), schnur = new THREE.MeshStandardMaterial({ color: 0xd8b25a, roughness: 0.5, metalness: 0.4 });
         const sack = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 10), stoff); sack.scale.set(1, 0.85, 1); sack.position.y = 0.2; const hals = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.12, 0.14, 10), stoff); hals.position.y = 0.43;
         const band = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 6, 14), schnur); band.rotation.x = Math.PI / 2; band.position.y = 0.42; g.add(sack, hals, band); g.traverse((o) => { o.castShadow = true; }); this.motor.szene.add(g);
@@ -472,7 +478,7 @@ export class Spielwelt3D implements WeltKern {
       b.d = d; const h = this.motor.hoehe(d.x, d.y); b.g.position.set(d.x, h, d.y); b.g.rotation.y = performance.now() / 1600 + d.i; schildAn(b.nm, this.motor, d.x, h + 0.75, d.y);
       if (d.h) { const teile = haufen.get(d.h) || [], erster = teile[0] === d.i; b.nm.style.display = erster ? "" : "none";
         if (erster) { const t = `${todesorte().some((x) => x.id === d.h) ? "Deine Sachen" : "Habseligkeiten"}${teile.length > 1 ? ` (${teile.length})` : ""}`; if (b.nm.textContent !== t) b.nm.textContent = t; } } }
-    for (const [i, b] of this.bodenBild) if (!da.has(i)) { this.motor.szene.remove(b.g); b.g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } }); b.nm.remove(); this.bodenBild.delete(i); } }
+    for (const [i, b] of this.bodenBild) if (!da.has(i)) { this.motor.szene.remove(b.g); b.g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } else if ((o as THREE.Sprite).isSprite) (o as THREE.Sprite).material.dispose(); /* die Textur bleibt im Zwischenspeicher */ }); b.nm.remove(); this.bodenBild.delete(i); } }
   private wahlFolgen() { const w = this.wahl; if (w) schildAn(w.el, this.motor, w.x, this.motor.hoehe(w.x, w.z) + 1.3, w.z); }
   reisen(a: Ausgang) {
     if (WELT.ausgang && WELT.ausgang(a)) return;

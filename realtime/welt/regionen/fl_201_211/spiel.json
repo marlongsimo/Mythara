@@ -173,6 +173,27 @@
    },
    {
     "art": "rechteck",
+    "x0": 180,
+    "y0": 67,
+    "x1": 181,
+    "y1": 68
+   },
+   {
+    "art": "rechteck",
+    "x0": 175,
+    "y0": 67,
+    "x1": 176,
+    "y1": 68
+   },
+   {
+    "art": "rechteck",
+    "x0": 177,
+    "y0": 63,
+    "x1": 178,
+    "y1": 64
+   },
+   {
+    "art": "rechteck",
     "x0": 81,
     "y0": 56,
     "x1": 82,
@@ -282,27 +303,6 @@
     "y0": 208,
     "x1": 144,
     "y1": 209
-   },
-   {
-    "art": "rechteck",
-    "x0": 180,
-    "y0": 67,
-    "x1": 181,
-    "y1": 68
-   },
-   {
-    "art": "rechteck",
-    "x0": 175,
-    "y0": 67,
-    "x1": 176,
-    "y1": 68
-   },
-   {
-    "art": "rechteck",
-    "x0": 177,
-    "y0": 63,
-    "x1": 178,
-    "y1": 64
    },
    {
     "art": "rechteck",
@@ -555,9 +555,433 @@
     "text": "Ein Rastplatz am Weg. Die Glut im Feuer ist noch warm – hier kann man kochen.",
     "station": "feuer"
    }
+  },
+  {
+   "id": "ko_294_l",
+   "art": "lesen",
+   "x": 399.0,
+   "y": 281.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Das Gläserne Feld. Sand, vom Blitz zu Glas geschmolzen. Bei Sonnenaufgang leuchtet das ganze Feld."
+   }
+  },
+  {
+   "id": "ko_297_l",
+   "art": "lesen",
+   "x": 475.79,
+   "y": 42.52,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Dattellager. Ein Rastplatz der Karawanen. Die Asche ist noch warm."
+   }
+  },
+  {
+   "id": "ko_305_l",
+   "art": "lesen",
+   "x": 214.0,
+   "y": 217.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bei den Drei Dünen. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_307_l",
+   "art": "lesen",
+   "x": 325.0,
+   "y": 202.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Am Rand der Glut. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_311_l",
+   "art": "lesen",
+   "x": 240.0,
+   "y": 52.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rahims Brunnen. Ein Brunnen in den Dünen. Wer ihn findet, hat Glück – wer ihn verfehlt, nicht."
+   }
+  },
+  {
+   "id": "ko_314_l",
+   "art": "lesen",
+   "x": 340.0,
+   "y": 439.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Am Glasfeld. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_315_l",
+   "art": "lesen",
+   "x": 426.0,
+   "y": 184.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Schrein am Glutbach. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_319_l",
+   "art": "lesen",
+   "x": 454.0,
+   "y": 385.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Salzruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_321_l",
+   "art": "lesen",
+   "x": 231.0,
+   "y": 286.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Mittagkreuz. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_323_l",
+   "art": "lesen",
+   "x": 323.9,
+   "y": 288.91,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Feuerruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_325_l",
+   "art": "lesen",
+   "x": 372.0,
+   "y": 100.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rastplatz. Ein Rastplatz der Karawanen. Die Asche ist noch warm."
+   }
+  },
+  {
+   "id": "ko_329_l",
+   "art": "lesen",
+   "x": 298.0,
+   "y": 124.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sonnennest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_335_l",
+   "art": "lesen",
+   "x": 234.0,
+   "y": 412.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Schrein am Salzquell. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_336_l",
+   "art": "lesen",
+   "x": 259.0,
+   "y": 343.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wüstenstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_361_l",
+   "art": "lesen",
+   "x": 384.0,
+   "y": 379.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Dalias Schrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_363_l",
+   "art": "lesen",
+   "x": 367.0,
+   "y": 160.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wüstenversteck. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_366_l",
+   "art": "lesen",
+   "x": 457.0,
+   "y": 319.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rußnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_368_l",
+   "art": "lesen",
+   "x": 135.04,
+   "y": 6.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Karims Kate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+   }
+  },
+  {
+   "id": "ko_373_l",
+   "art": "lesen",
+   "x": 441.0,
+   "y": 85.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Mittagwarte. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_380_l",
+   "art": "lesen",
+   "x": 336.0,
+   "y": 55.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Witwenhof. Ein Lehmhaus im Schatten einer Akazie. Hier wohnt, wer die Hitze nicht fürchtet."
+   }
+  },
+  {
+   "id": "ko_383_l",
+   "art": "lesen",
+   "x": 315.0,
+   "y": 370.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sonnenbrunnen. Ein Brunnen in den Dünen. Wer ihn findet, hat Glück – wer ihn verfehlt, nicht."
+   }
+  },
+  {
+   "id": "ko_384_l",
+   "art": "lesen",
+   "x": 292.07,
+   "y": 7.85,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sandbrunnen. Ein Brunnen in den Dünen. Wer ihn findet, hat Glück – wer ihn verfehlt, nicht."
+   }
+  },
+  {
+   "id": "ko_393_l",
+   "art": "lesen",
+   "x": 222.0,
+   "y": 118.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Glutwacht. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_397_l",
+   "art": "lesen",
+   "x": 36.0,
+   "y": 13.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Kohlstelle. Ein Kohlenmeiler qualmt still vor sich hin."
+   }
+  },
+  {
+   "id": "ko_428_l",
+   "art": "lesen",
+   "x": 210.0,
+   "y": 352.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Selas Schrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_455_l",
+   "art": "lesen",
+   "x": 127.0,
+   "y": 343.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rankenruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_462_l",
+   "art": "lesen",
+   "x": 172.0,
+   "y": 421.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Echsennest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_465_l",
+   "art": "lesen",
+   "x": 15.0,
+   "y": 202.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Mooshof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+   }
+  },
+  {
+   "id": "ko_468_l",
+   "art": "lesen",
+   "x": 121.0,
+   "y": 85.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bei den Hohen Farnen. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_469_l",
+   "art": "lesen",
+   "x": 93.0,
+   "y": 169.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Nalus Hof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+   }
+  },
+  {
+   "id": "ko_471_l",
+   "art": "lesen",
+   "x": 102.0,
+   "y": 409.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Regenkreuz. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_472_l",
+   "art": "lesen",
+   "x": 160.0,
+   "y": 151.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Palmenruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_474_l",
+   "art": "lesen",
+   "x": 157.0,
+   "y": 277.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Dunststein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_479_l",
+   "art": "lesen",
+   "x": 45.0,
+   "y": 397.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Mangohof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+   }
+  },
+  {
+   "id": "ko_482_l",
+   "art": "lesen",
+   "x": 90.0,
+   "y": 286.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Mangobrunnen. Ein Brunnen am Wegrand. Das Wasser ist klar und kalt."
+   }
+  },
+  {
+   "id": "ko_483_l",
+   "art": "lesen",
+   "x": 182.0,
+   "y": 37.5,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Samis Jagdhütte. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
+   }
+  },
+  {
+   "id": "ko_485_l",
+   "art": "lesen",
+   "x": 48.0,
+   "y": 130.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Meiler am Schwarzen Fluss. Ein Kohlenmeiler qualmt still vor sich hin."
+   }
+  },
+  {
+   "id": "ko_493_l",
+   "art": "lesen",
+   "x": 81.0,
+   "y": 223.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Kalter Hof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+   }
   }
  ],
  "senken": [
+  {
+   "x": 177.9,
+   "y": 66.1,
+   "r": 5,
+   "tiefe": 1.1
+  },
   {
    "x": 79.6,
    "y": 55.8,
@@ -585,12 +1009,6 @@
   {
    "x": 143.7,
    "y": 210.9,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
-   "x": 177.9,
-   "y": 66.1,
    "r": 5,
    "tiefe": 1.1
   },
