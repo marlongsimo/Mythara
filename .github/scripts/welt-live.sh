@@ -111,7 +111,7 @@ if [ -n "$ALT_MOBIL" ]; then
 fi
 export GIT_INDEX_FILE="$ARBEIT/main.index"
 git read-tree origin/main
-AENDERUNG="$(git diff --name-only --diff-filter=AM origin/main "$STAND" -- $MAIN_PFADE)"; n=0
+AENDERUNG="$(git diff --no-renames --name-only --diff-filter=AM origin/main "$STAND" -- $MAIN_PFADE)"; n=0
 if [ -n "$AENDERUNG" ]; then
   printf '%s\n' "$AENDERUNG" > "$ARBEIT/liste"; n=$(printf '%s\n' "$AENDERUNG" | wc -l)
   git ls-tree -r "$STAND" -- $MAIN_PFADE | python3 -c '
