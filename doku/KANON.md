@@ -221,5 +221,14 @@ Zuletzt aktualisiert: 26.11.2026.
 
 - **Helden-Baukasten** (29.11., vom Nutzer abgenommen): Die Grundfiguren sind Tripo-Körper (Mann mit Glatzkopf, Frau „plainfemale“). Rüstungen werden als Module für Kopf, Oberteil und Beine gebaut. Jedes Teil gibt an, welche Körperstellen es verdeckt. Helme blenden Haare und Bart nach Regel aus, der Hals steckt 5 cm im Kragen. Helden aus dem Editor behalten Frisur, Bart, Haar- und Hautfarbe. Der Baukasten kommt als eigener Stand nach dem großen Update. **Nachbesserung (29.11., Entscheidungen des Nutzers):** Der Tripo-Körper besteht aus drei Modulen: Kopf, Oberteil und Hose. Die Frau hat Kopf 62 %, Oberkörper 82 % und 4 cm weiter vorn, Beine 112 %. Der Hüftschnitt liegt bei allen Rüstungen und Körpern bei 1,05 m. Das Oberteil überlappt die Hose um 2 cm, Helme reichen über den Kragen. Unter Helmen ist der Hals sichtbar, wo Platz ist. Zuerst war eine Hautfarbe für alle vorgesehen. **Auf Wunsch des Nutzers sind die 5 Hautfarben wieder da** (Figuren 9dc032b1a, Client #202: Haut nur färben, wo `userData.haut === true`).
 
+- **Helden v3 live** (29.11., main 67c0c0119, Figuren a76ef7398): Alle Rüstungsteile hängen direkt am Skelett, es gibt keine Löcher mehr. Es gibt Halsansatz und Kragen, die Frau hat eine eigene Löwenwacht, und Waffen greifen in die Hand, auch mit Handschuhen. Bis zu Helden v4 ist v3 der Stand.
+- **Helden v4 „Helden-Remake“ – aufgehoben für später** (29.11., Entscheidung des Nutzers, Aufgabe für Konzept & Review, im Fahrplan nach Bosse/Endgame einplanen):
+  - Grundlage ist der Baukasten PlainMale_Modular des Nutzers: ein Skelett mit 43 Knochen samt Fingern.
+  - Körper und Rüstung belegen 5 Plätze: Kopf/Helm, Oberkörper, Unterkörper, Hände, Füße. Alles ist gemeinsam verwogen, Stufen unterscheiden sich nur über die Textur (gleiches Netz).
+  - Die 26 Bewegungen werden übertragen, mit Griff-Faust; Figuren hat das getestet. Waffen sitzen an einem festen Griffpunkt.
+  - Die Frau steht auf demselben Skelett. Frisuren, Bärte und Hautregeln werden übernommen.
+  - Hände und Füße als eigene Plätze brauchen zwei neue Ausrüstungsplätze, das ist ein Auftrag an Systeme. Bis dahin hängen sie an Oberteil und Unterteil.
+  - Alle Sets werden auf diesem Körper neu erzeugt.
+
 ## Offen (Fragen an den Nutzer)
 
