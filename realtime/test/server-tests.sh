@@ -14,6 +14,7 @@ TESTS=(
   ein-geraet
   einzelkampf
   figuren3d
+  deckung
   freunde-welt
   handwerk-welt
   holz-welt
