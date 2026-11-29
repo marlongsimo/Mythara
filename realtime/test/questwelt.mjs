@@ -125,8 +125,9 @@ export async function starte({ sb: SB, srv: SRV, helden, env = {}, datei = "serv
       aus.set(b[0], Date.now() + 20000); }
     await schlaf(1000); } /* niemand zu finden: kurz warten statt im Kreis zu drehen – die Bindung endet 6 s nach dem letzten Treffer (Sim.EINZEL_BINDUNG) */
   /** Gegner an dieser Stelle bekämpfen, bis die Bedingung stimmt; schließt die Verbindung danach */
-  async function kampfBis(s, wx, wy, arten, bis, ms = 240000) { await stelle(s, wx, wy); const z = await kampf(s.name, wx, wy); if (!z) return { z: null, siege: 0 };
-    const siege = await kaempfen(z, arten, bis, ms); await schlaf(800);
+  async function kampfBis(s, wx, wy, arten, bis, ms = 240000, umkreis = 0) { await stelle(s, wx, wy); const z = await kampf(s.name, wx, wy); if (!z) return { z: null, siege: 0 };
+    let start = null; const nur = umkreis ? (w) => { start = start || z.w.find((o) => o[1] === 1) || null; return Boolean(start) && Math.hypot(w[4] - start[4], w[5] - start[5]) <= umkreis; } : undefined; /* nur Ziele im Umkreis der Stelle (nicht quer durchs Gebiet laufen) */
+    const siege = await kaempfen(z, arten, bis, ms, nur); await schlaf(800);
     if (!bis(siege)) console.log(`  (kampfBis ${z.G.karte}: ${siege} Siege, sichtbar ${[...new Set(z.w.map((w) => w[2]))].join(",")}, ich ${JSON.stringify(z.w.find((w) => w[1] === 1))}, Ereignisse ${z.ev.slice(-5).map((e) => e.a).join(",")})`);
     z.ws.close(); await schlaf(2500); return { z, siege }; }
   /** einen Gegenstand vom Boden aufheben (in der Nähe) */
