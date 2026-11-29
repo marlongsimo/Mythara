@@ -14,6 +14,7 @@ TESTS=(
   ein-geraet
   einzelkampf
   figuren3d
+  deckung
   freunde-welt
   handwerk-welt
   holz-welt
@@ -110,6 +111,7 @@ TESTS=(
   tod-orte
   gegnerbeute-berufe
   welt-skilling
+  welt-wegfrei
   schmieden-start
   midgame-bosse
   zunft-rohstoffe
