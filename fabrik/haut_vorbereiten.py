@@ -45,7 +45,7 @@ def maske_stelle(namen, auswahl=None):
 mx, mn = rgb.max(-1), rgb.min(-1); sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
 haut = ((rgb[..., 0] - rgb[..., 1]) > 0.15) & ((rgb[..., 0] - rgb[..., 2]) > 0.2) & (sat > 0.36)
 lum = rgb @ np.array([0.299, 0.587, 0.114], np.float32)
-rein = maske_stelle({"gesicht", "arme", "haende"}) & haut
+rein = maske_stelle({"gesicht", "ausschnitt", "arme", "haende"}) & haut
 bezug = float(np.median(lum[rein]) * 255); print(f"haut_vorbereiten: HAUT_BEZUG = {bezug:.1f} (aus {int(rein.sum())} Hautpixeln)")
 def maske_quelle(teile, v_ausnehmen=None):
     """Pixel der UV-Bereiche dieser Teile der Tripo-Quelle (gleiche Textur): quelle=<tripo.glb>"""
@@ -89,7 +89,7 @@ if opt.get("eine_haut") == "1":                                                 
     HAUTMASKE = None
 elif opt.get("nur_haut") == "1":                                                                     # Baukasten: Kleidung bleibt unverändert (Stellen mit haut false färbt das Spiel nicht)
     rgb[:] = np.array(im.pixels[:], np.float32).reshape(H, W, 4)[..., :3]
-    HAUTMASKE = maske_stelle({"schaedel", "gesicht", "hals", "arme", "haende"})
+    HAUTMASKE = maske_stelle({"schaedel", "gesicht", "hals", "ausschnitt", "arme", "haende"})
 else: HAUTMASKE = None
 if HAUTMASKE is not None:                                                                          # Hautstellen: Hautpixel, die die Spielfärbung verfehlen würde (eingebackenes Licht → zu blass), sanft sättigen – Helligkeit bleibt
     L_ = (rgb @ np.array([0.299, 0.587, 0.114], np.float32))[..., None]; mx_, mn_ = rgb.max(-1), rgb.min(-1); sat_ = np.where(mx_ > 0, (mx_ - mn_) / np.maximum(mx_, 1e-6), 0)
@@ -101,6 +101,17 @@ if HAUTMASKE is not None:                                                       
         gut = ((c_[..., 0] - c_[..., 1]) > 0.17) & ((c_[..., 0] - c_[..., 2]) > 0.22) & (s_ > 0.39) & ziel_ & ~ok_
         neu_[gut] = c_[gut]; ok_ = ok_ | gut
     rgb[ziel_] = neu_[ziel_]; print(f"haut_vorbereiten: {int(ziel_.sum())} blasse Hautpixel gesichert, davon {int((ziel_ & ok_).sum())} erreicht")
+    # alle übrigen Pixel der Hautstellen (Lichtflecken, Schatten) erkennbar machen – gleiche Helligkeit, Hautton; das Spiel färbt nach Helligkeit × Hautfarbe
+    mx_, mn_ = rgb.max(-1), rgb.min(-1); sat_ = np.where(mx_ > 0, (mx_ - mn_) / np.maximum(mx_, 1e-6), 0); L1 = rgb @ np.array([0.299, 0.587, 0.114], np.float32)
+    ok2 = ((rgb[..., 0] - rgb[..., 1]) > 0.17) & ((rgb[..., 0] - rgb[..., 2]) > 0.22) & (sat_ > 0.39)
+    auge = (rgb[..., 2] > rgb[..., 0] + 0.02) | (rgb[..., 1] > rgb[..., 0] + 0.02)                  # Augen, Brauen-/Lidfarben, die nicht warm sind
+    rest = HAUTMASKE & ~ok2 & ~auge & (L1 > float(opt.get("dunkel_rest", 0.14)))
+    ref = np.median(rgb[HAUTMASKE & ok2], 0); ref = ref / max(1e-6, float(ref @ np.array([0.299, 0.587, 0.114])))   # Hautton je Helligkeit 1
+    A = np.clip(L1[..., None] * ref, 0, 1)                                                          # gleicher Ton (hell)
+    Bv = np.stack([L1 + 0.141, np.maximum(0, L1 - 0.049), np.maximum(0, L1 - 0.119)], -1)               # feste Abstände (dunkel)
+    def gut(c): m, n = c.max(-1), c.min(-1); return ((c[..., 0] - c[..., 1]) > 0.17) & ((c[..., 0] - c[..., 2]) > 0.22) & ((m - n) / np.maximum(m, 1e-6) > 0.39)
+    gA, gB = gut(A), gut(np.clip(Bv, 0, 1)); neu2 = np.where(gA[..., None], A, np.clip(Bv, 0, 1))
+    w2 = rest & (gA | gB); rgb[w2] = neu2[w2]; print(f"haut_vorbereiten: {int(w2.sum())} weitere Hautpixel (Licht/Schatten) erkennbar gemacht, {int((rest & ~(gA | gB)).sum())} nicht möglich")
 if "probe" in opt:                                                                                     # Ansicht: wie das Spiel umfärbt
     f = np.array([float(x) for x in opt["probe"].split(",")], np.float32) / bezug
     mx, mn = rgb.max(-1), rgb.min(-1); sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)

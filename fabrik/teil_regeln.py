@@ -11,7 +11,7 @@ Mit Grundfigur: deren Knoten koerper.<stelle> bekommen extras {"stelle": "<stell
 """
 import json, os, struct, sys
 
-HAUT = {"schaedel", "gesicht", "hals", "arme", "haende"}                                         # Stellen aus Haut; Hemd (rumpf), Hose (becken, beine), Schuhe (fuesse): haut false → nicht umfärben
+HAUT = {"schaedel", "gesicht", "hals", "ausschnitt", "arme", "haende"}                                         # Stellen aus Haut; Hemd (rumpf), Hose (becken, beine), Schuhe (fuesse): haut false → nicht umfärben
 STUFEN = ("training", "gewoehnlich", "selten", "episch", "legendaer", "mythisch")
 def lesen(p):
     b = open(p, "rb").read(); n = struct.unpack("<I", b[12:16])[0]; return b, json.loads(b[20:20 + n]), 20 + n
@@ -27,7 +27,8 @@ for f in sorted(os.listdir(ordner)):
     if tid not in regeln: continue
     p = os.path.join(ordner, f); b, j, ende = lesen(p); r = regeln[tid]
     for nd in j.get("nodes", []):
-        if "mesh" in nd: nd["extras"] = {**nd.get("extras", {}), "verdeckt": r["verdeckt"], "haar": r["haar"], "bart": r["bart"]}
+        ver = list(r["verdeckt"]) + (["ausschnitt"] if "rumpf" in r["verdeckt"] and "ausschnitt" not in r["verdeckt"] else [])   # Ausschnitt-Haut liegt unter jedem Oberteil
+        if "mesh" in nd: nd["extras"] = {**nd.get("extras", {}), "verdeckt": ver, "haar": r["haar"], "bart": r["bart"]}
     for m in j.get("materials", []): m["doubleSided"] = True                                      # Rüstungsschalen sind offen: von innen sichtbar (Ärmel, Kragen), sonst Löcher
     schreiben(p, b, j, ende); n_ += 1
 print(f"teil_regeln: {n_} Dateien in {ordner}")

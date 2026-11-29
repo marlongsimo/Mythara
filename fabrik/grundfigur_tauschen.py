@@ -143,6 +143,18 @@ if _tex is not None:
         _gesehen.add(i); kl[i] = "rumpf"; n_ae += 1
         _st += [j for v in k.data.polygons[i].vertices for j in _vf[v] if j in _nicht and j not in _gesehen]
     print(f"grundfigur_tauschen: {n_ae} Ärmel-/Bündchenflächen der Arme zum Hemd (rumpf)")
+    # Haut im Oberteil-Modul (Ausschnitt, Oberarm unter dem Ärmelrand): außen → arme, mittig → eigene Stelle „ausschnitt“ (färbt mit, Brustrüstungen verdecken sie)
+    _sx = abs((arm.matrix_world @ arm.data.bones["oberarm.L"].head_local).x); n_h = n_a2 = 0
+    _hb = arm.matrix_world @ arm.data.bones["hals"].head_local; _hz0, _hy0 = _hb.z, _hb.y
+    def _echt(c): mx, mn = c.max(), c.min(); return (c[0] - c[1]) > float(opt.get("haut_rg", 0.22)) and mx > 0 and (mx - mn) / mx > float(opt.get("haut_sat", 0.45))   # Haut deutlich gesättigter/röter als das beige Hemd
+    def _haut_mehr(p):
+        cs = [_px[int(_uv[l].uv[1] % 1 * (_H - 1)), int(_uv[l].uv[0] % 1 * (_W - 1))] for l in p.loop_indices]; cs.append(np.mean(cs, 0)); return sum(_echt(c) for c in cs) * 2 > len(cs)
+    for p in k.data.polygons:
+        if kl[p.index] != "rumpf" or not _haut_mehr(p): continue
+        c = k.matrix_world @ p.center
+        if abs(c.x) > _sx * 0.85: kl[p.index] = "arme"; n_a2 += 1
+        elif abs(c.x) < float(opt.get("ausschnitt_x", 0.0)) and c.z > _hz0 - float(opt.get("ausschnitt_tief", 0.14)) and c.y < _hy0: kl[p.index] = "ausschnitt"; n_h += 1   # nur vorn am Kragen
+    print(f"grundfigur_tauschen: Hautflächen im Oberteil: {n_a2} zu arme, {n_h} zu ausschnitt")
 for s_ in sorted(set(kl)):
     o = k.copy(); o.data = k.data.copy(); bpy.context.collection.objects.link(o); o.name = "koerper." + s_; o.data.name = o.name
     bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
