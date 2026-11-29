@@ -219,5 +219,7 @@ Zuletzt aktualisiert: 26.11.2026.
 
 - **Großes Update statt einzelner Ausgaben** (28.11., Entscheidung des Nutzers): **Ausgabe 3 + 4 + 5 gehen gemeinsam live**, zusammen mit der Heldenänderung, an der der Nutzer gerade arbeitet, und mit der Korrektur „Gebäude auf Wegen“ (#198). Danach kommen die **Weiler** als kleines eigenes Update, dann **Bosse/Endgame**. Das sind die Inhalte von Ausgabe 6: Ockermutter, Boss-Beute Hals/Ring/Umhang, Skilling-Bosse, Unke und Alwine, danach das Endgame. Live geht es weiterhin nur auf das „live“ des Nutzers.
 
+- **Helden-Baukasten** (29.11., vom Nutzer abgenommen): Die Grundfiguren sind Tripo-Körper (Mann mit Glatzkopf, Frau „plainfemale“). Rüstungen werden als Module für Kopf, Oberteil und Beine gebaut. Jedes Teil gibt an, welche Körperstellen es verdeckt. Helme blenden Haare und Bart nach Regel aus, der Hals steckt 5 cm im Kragen. Helden aus dem Editor behalten Frisur, Bart, Haar- und Hautfarbe. Der Baukasten kommt als eigener Stand nach dem großen Update.
+
 ## Offen (Fragen an den Nutzer)
 
