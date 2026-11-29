@@ -164,7 +164,9 @@ if _tex is not None:
             hautig = sum(_echt(c_) for c_ in cs) * 2 > len(cs)
             if (abs(c.x) < _sx * 0.95 or c.z > _schz - float(opt.get("aermel_lang", 0.11))) and kl[p.index] != "haende": neu_ = "rumpf"   # Rumpf und kurzer Ärmel
             elif kl[p.index] == "rumpf": neu_ = "arme" if hautig and abs(c.x) >= _sx * 0.95 else "rumpf"
-            else: neu_ = kl[p.index] if hautig else "rumpf"
+            else:                                                                                  # Armfläche: nur Hemd, wenn überwiegend beige (wenig gesättigt) – Hautschatten bleiben Haut
+                beige = sum(((c_.max() - c_.min()) / max(c_.max(), 1e-6)) < float(opt.get("beige_sat", 0.36)) for c_ in cs) * 2 > len(cs)
+                neu_ = "rumpf" if beige else kl[p.index]
             if neu_ != kl[p.index]: kl[p.index] = neu_; n_r += 1
         print(f"grundfigur_tauschen: Oberteil nach Lage und Textur: {n_r} Flächen umgestellt")
 for s_ in sorted(set(kl)):
