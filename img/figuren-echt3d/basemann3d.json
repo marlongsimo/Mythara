@@ -1,45 +1,5 @@
 {
  "teile": {
-  "koerper.schaedel": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.gesicht": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.rumpf": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.arme": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.haende": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.becken": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.beine": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.fuesse": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
   "kopf.bart.hufeisen": {
    "art": "huelle",
    "platz": "bart",
@@ -789,7 +749,9 @@
    "bewegungen": [],
    "datei": "basemann3d.teile/ruestung.brust.steinvogt.glb",
    "verdeckt": [
-    "rumpf"
+    "rumpf",
+    "arme",
+    "haende"
    ],
    "haar": true,
    "bart": true
@@ -801,6 +763,7 @@
    "datei": "basemann3d.teile/ruestung.beine.steinvogt.glb",
    "verdeckt": [
     "becken",
+    "beine",
     "fuesse"
    ],
    "haar": true,
@@ -977,6 +940,51 @@
     "zauber_stab"
    ],
    "datei": "basemann3d.teile/waffe.lindenstab.glb"
+  },
+  "koerper.schaedel": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.gesicht": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.hals": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.rumpf": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.arme": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.haende": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.becken": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.beine": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.fuesse": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
   }
  },
  "aktionen": {
@@ -1071,6 +1079,6 @@
    "schleife": false
   }
  },
- "haut_bezug": 135.1,
+ "haut_bezug": 129.2,
  "baukasten": "Körperstellen koerper.<stelle>; Teile verdecken Stellen (verdeckt), haar/bart false blendet Frisur/Bart aus"
 }
