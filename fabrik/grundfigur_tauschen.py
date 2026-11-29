@@ -1,6 +1,6 @@
 """Mythara Fabrik – Körper einer Grundfigur (basemann3d/basefrau3d) gegen einen neuen tauschen (modularer Baukasten, „wie RuneScape“).
 
-  <blender-python> fabrik/grundfigur_tauschen.py -- <alt.glb> <neu_koerper.glb> <ziel.glb> [gesicht=0.09] [gesicht_oben=0.12]
+  <blender-python> fabrik/grundfigur_tauschen.py -- <alt.glb> <neu_koerper.glb> <ziel.glb> [gesicht=0.09] [gesicht_oben=0.12] [hals_r=0.075] [quelle=<tripo.glb> teile=3:rumpf,2:kopf]
 
 alt.glb          heutige Grundfigur, entpackt (fabrik/entpacken.sh): Skelett, alle Bewegungen, Körper, Frisuren und Bärte
 neu_koerper.glb  neuer Körper, schon an dasselbe Skelett gehängt (gleiche Knochennamen und Grundhaltung), Netz „koerper“
@@ -9,6 +9,7 @@ neu_koerper.glb  neuer Körper, schon an dasselbe Skelett gehängt (gleiche Knoc
 2. Der neue Körper ersetzt den alten und wird in Körperstellen zerlegt (je Fläche der Knochen mit dem größten Gewicht):
      koerper.schaedel · koerper.gesicht (vorn, mittig: bleibt unter Hauben frei) · koerper.hals · koerper.rumpf (brust, bauch)
      koerper.becken · koerper.arme · koerper.haende · koerper.beine · koerper.fuesse
+   Flächen unter dem Halsansatz (hals + hals_rand) zählen immer zum Rumpf – sonst ragt der Hemdkragen des Körpers über Rüstungen.
    Eine Rüstung blendet die Stellen aus, die sie verdeckt (Angabe „verdeckt“ in der .json der Teile).
 3. Frisuren und Bärte (kopf.haar.* / kopf.bart.*) werden auf den neuen Kopf übertragen (wie haar_anpassen.py): grob über den Kopfrahmen,
    fein per Strahl aus der Kopfmitte, mindestens 3 mm über der Haut. Die Kennungen bleiben – gewählte Frisuren und Bärte gelten weiter.
@@ -80,6 +81,7 @@ bpy.data.objects.remove(k_alt)
 # ── Körper in Stellen zerlegen ──
 nm = {g.index: g.name for g in k.vertex_groups}
 kz = (arm.matrix_world @ arm.data.bones["kopf"].head_local).z; nmat = k.matrix_world.to_3x3()
+hz = (arm.matrix_world @ arm.data.bones["hals"].head_local).z + float(opt.get("hals_rand", 0.03))     # unterhalb des Halsansatzes gehört alles zum Rumpf (Kragen des Körpers)
 def stelle(p):
     st = {}
     for vi in p.vertices:
@@ -89,7 +91,35 @@ def stelle(p):
         n_ = (nmat @ p.normal).normalized(); c_ = k.matrix_world @ p.center
         if n_.y < -0.35 and abs(c_.x) < GES and c_.z < kz + GES_OBEN: s_ = "gesicht"
     return s_
-kl = [stelle(p) for p in k.data.polygons]; teile = []
+# quelle=<tripo.glb> teile=<nr>:<stelle>,…: Zuordnung nach dem nächsten Tripo-Teil (gleiche Lage wie fabrik-Normierung: Füße 0, Mitte x/y, Höhe hoehe)
+TEILSTELLE = None
+if opt.get("quelle") and opt.get("teile"):
+    from mathutils.bvhtree import BVHTree as _BV
+    karte = dict(x.split(":") for x in opt["teile"].split(",")); vor_ = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=opt["quelle"])
+    qs = [o for o in bpy.data.objects if o not in vor_ and o.type == "MESH"]; ps_ = [o.matrix_world @ v.co for o in qs for v in o.data.vertices]
+    z0 = min(p.z for p in ps_); sk_ = float(opt.get("hoehe", 1.8)) / (max(p.z for p in ps_) - z0); cx = (max(p.x for p in ps_) + min(p.x for p in ps_)) / 2; cy = (max(p.y for p in ps_) + min(p.y for p in ps_)) / 2
+    bvs_ = []
+    for o in qs:
+        vv = [Vector(((p.x - cx) * sk_, (p.y - cy) * sk_, (p.z - z0) * sk_)) for p in (o.matrix_world @ v.co for v in o.data.vertices)]
+        bvs_.append((o.name.split("_")[-1], BVHTree.FromPolygons(vv, [p.vertices[:] for p in o.data.polygons])))
+    for o in [o for o in bpy.data.objects if o not in vor_]: bpy.data.objects.remove(o)
+    def TEILSTELLE(p):
+        c = k.matrix_world @ p.center; best = min(((bv.find_nearest(c)[3] or 9, nr) for nr, bv in bvs_)); return karte.get(best[1])
+_ha = arm.matrix_world @ arm.data.bones["hals"].head_local
+# Halsachse aus dem Netz: Mitte und Radius der Punkte am Hals (Schicht hals.z +5 … +8 cm, nur mittig); Hals = darüber bis zum Kopfknochen, ab 2 cm über dem Ansatz
+_sch = [k.matrix_world @ v.co for v in k.data.vertices]; _sch = [p for p in _sch if _ha.z + 0.05 < p.z < _ha.z + 0.08 and abs(p.x) < 0.12]
+_hx = sum(p.x for p in _sch) / len(_sch); _hy = sum(p.y for p in _sch) / len(_sch)
+_hr = sorted(((p.x - _hx) ** 2 + (p.y - _hy) ** 2) ** 0.5 for p in _sch); HALS_R = _hr[int(len(_hr) * 0.5)] + float(opt.get("hals_r", 0.0))
+print(f"grundfigur_tauschen: Hals Mitte ({_hx:.3f}, {_hy:.3f}), Radius {HALS_R:.3f}")
+def stelle2(p):
+    s_ = stelle(p); c = k.matrix_world @ p.center
+    if s_ in ("rumpf", "schaedel") and _ha.z + 0.035 < c.z < kz and ((c.x - _hx) ** 2 + (c.y - _hy) ** 2) ** 0.5 < HALS_R: return "hals"   # Hals (auch wenn Tripo ihn zum Hemd zählt): nie ausgeblendet   # Hals: nie von Rüstungen ausgeblendet
+    if TEILSTELLE is None: return s_
+    t_ = TEILSTELLE(p)
+    if t_ == "rumpf" and s_ in ("schaedel", "gesicht") and c.z < kz: return "rumpf"           # Hemdkragen gehört zum Hemd
+    if t_ == "kopf" and s_ == "rumpf": return "schaedel"                         # Hals gehört zum Kopf
+    return s_
+kl = [stelle2(p) for p in k.data.polygons]; teile = []
 for s_ in sorted(set(kl)):
     o = k.copy(); o.data = k.data.copy(); bpy.context.collection.objects.link(o); o.name = "koerper." + s_; o.data.name = o.name
     bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()

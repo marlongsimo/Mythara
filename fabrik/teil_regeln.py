@@ -5,6 +5,7 @@
 regeln.json: { "<id>": {"verdeckt": [Körperstellen], "haar": bool, "bart": bool} } (fabrik/teil_verdeckt.py, Regeln je Platz).
 Jede Datei <id>.glb und <id>.<stufe>.glb im Ordner bekommt am Netz-Knoten extras {"verdeckt", "haar", "bart"}: das Spiel blendet die
 verdeckten Körperstellen (Knoten koerper.<stelle> der Grundfigur) aus, solange das Teil angelegt ist; haar/bart false: Frisur bzw. Bart aus.
+Alle Materialien dieser Teile werden doppelseitig (offene Schalen wären von innen unsichtbar → Löcher).
 Mit Grundfigur: deren Knoten koerper.<stelle> bekommen extras {"stelle": "<stelle>", "haut_bezug": <wert>} (Bezugshelligkeit der Hautfärbung).
 """
 import json, os, struct, sys
@@ -25,6 +26,7 @@ for f in sorted(os.listdir(ordner)):
     p = os.path.join(ordner, f); b, j, ende = lesen(p); r = regeln[tid]
     for nd in j.get("nodes", []):
         if "mesh" in nd: nd["extras"] = {**nd.get("extras", {}), "verdeckt": r["verdeckt"], "haar": r["haar"], "bart": r["bart"]}
+    for m in j.get("materials", []): m["doubleSided"] = True                                      # Rüstungsschalen sind offen: von innen sichtbar (Ärmel, Kragen), sonst Löcher
     schreiben(p, b, j, ende); n_ += 1
 print(f"teil_regeln: {n_} Dateien in {ordner}")
 if len(sys.argv) > 3:
