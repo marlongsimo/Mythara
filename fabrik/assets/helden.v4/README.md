@@ -1,0 +1,68 @@
+# Helden v4 – Helden-Remake (in Arbeit)
+
+Ziel: Helden und Rüstungen als echter Baukasten. Alle Teile liegen auf **einem** Skelett und sind gemeinsam verwogen,
+statt wie in v3 nachträglich an unser altes Skelett angepasst zu werden. Live ist weiterhin **Helden v3**
+(`img/figuren-echt3d/base{mann,frau}3d*`).
+
+![Grundkörper und die drei Grundsets](vorschau/mann_grundsets.png)
+
+## Ordner
+
+```
+helden.v4/
+  README.md                     diese Datei
+  inhalt.json                   alle Dateien mit Rolle, Netznamen und Stand (für Werkzeuge)
+  skelett/
+    skelett_humanoid.glb        Skelett (43 Knochen mit Fingern) und die Bewegungen Idle, Walk, Run
+  mann/
+    grundkoerper/
+      grundkoerper.glb          Grundkörper in 5 Teilen: Head, UpperBody, LowerBody, Hands, Feet
+      quelle/plainmale_modular.blend   Arbeitsdatei: Körper, Skelett, Plattenpanzer und Schwarzeisen in Slot-Sammlungen
+    ruestung/
+      nahkampf/plattenpanzer/quelle.glb   Grundset Nahkampf (Tripo-Name M_PlateIron)
+      fernkampf/waldlaeufer/quelle.glb    Grundset Fernkampf (M_Rangerplain)
+      magie/magier/quelle.glb             Grundset Magie (M_plainMage)
+    entwuerfe/                  ältere Stände und Ideen, nicht für den Einbau
+      plattenpanzer_alt.glb     erste Platte (Brust in zwei Farbhälften geteilt, ersetzt durch nahkampf/plattenpanzer)
+      schwarzeisen.glb          Platte als dunkle Farbvariante (gleiches Netz)
+      rabenplatte.glb           Rabenset-Entwurf (eigener Oberkörper und Helm)
+      prototyp/                 erster Test: Körper und Platte auf 23-Knochen-Skelett, ohne Finger
+  frau/                         noch leer – Frau auf demselben Skelett folgt
+  vorschau/                     Prüfbilder (Stufen, Mattheit, Faust um den Schwertgriff)
+```
+
+Jede Rüstungsdatei (`quelle.glb`) enthält das Skelett und die Netze `Helmet_*`, `UpperBody_*`, `LowerBody_*`, `Hands_*`, `Feet_*`,
+jedes mit eigener Textur (BaseColor, ORM, beim Waldläufer auch Normal).
+
+## Regeln (Entscheidungen des Nutzers)
+
+- **Ein Skelett für alles** (`skelett/skelett_humanoid.glb`, Knochennamen Hips, Spine, Chest, UpperChest, Neck, Head,
+  Left/Right Shoulder, UpperArm, LowerArm, Hand, Finger 1–2, UpperLeg, LowerLeg, Foot, Toes). Neue Sets werden auf genau diesem Körper
+  und Skelett erzeugt und mit ihm verwogen.
+- **3 Rüstungsplätze: Kopf, Brust, Beine.** Vorerst keine Handschuhe und keine Schuhe als eigene Plätze. Für den Übergang gilt:
+  - Oberteile ohne Hände, Unterteile ohne Füße. Die Netze `Hands_*` und `Feet_*` der Sets bleiben für später liegen.
+  - Hände und Füße kommen immer vom Grundkörper und werden nie ausgeblendet.
+- **Damit Handschuhe und Schuhe später nahtlos kommen können:**
+  - Alle Oberteile enden an derselben Handgelenk-Linie, alle Unterteile an derselben Knöchel-Linie (wie der Grundkörper).
+  - Oberteile verdecken nie die Hände, Unterteile nie die Füße.
+- **Stufen nur über die Textur:** dasselbe Netz, neu eingefärbt (`fabrik/seltenheit.py … bild=<BaseColor-Textur>`).
+  Für reine Metallsets wirkt `stark=1` deutlich besser (siehe `vorschau/stufen_test.png`).
+- **Mattheit** (`fabrik/matt.py`):
+  - Metall: nur die Rauheit anheben (`rau=0.25 metall=1.0`). Den Metallanteil zu senken lässt Metall wie Gips aussehen.
+  - Leder und Stoff vertragen deutlich mehr (`rau=0.7`).
+  - Die Werte werden noch im Spiel-Licht geprüft.
+- **Waffen** sitzen später an einem festen Griffpunkt in der rechten Hand. Die Fingerknochen schließen sich in den Bewegungen zur Faust
+  (getestet: `vorschau/faust_test.png`).
+
+## Stand und offene Punkte
+
+| Teil | Stand |
+|---|---|
+| Skelett, Grundkörper Mann | da |
+| Grundsets Mann: Nahkampf, Fernkampf, Magie | da, alle auf demselben Skelett (geprüft, 0 mm Abweichung) |
+| Frau auf demselben Skelett | fehlt |
+| Frisuren und Bärte für den neuen Kopf | fehlt |
+| unsere 26 Bewegungen auf das neue Skelett übertragen (+ `schild_laufen`) | fehlt (Liste der Bewegungen: Grundfigur v3, `img/figuren-echt3d/basemann3d.glb` + `werk_`/`angeln_`) |
+| Stufen-Skala: Waldläufer-Kapuze und Schal (grüner Stoff) werden als Beschlag erkannt und silbrig | offen – Stoff eigens färben |
+| Mattheit im Spiel-Licht prüfen | offen |
+| Ins Spiel: Knochennamen, Teil-Dateien, Regeln (`verdeckt`, Haut), Handy-Fassungen | später |

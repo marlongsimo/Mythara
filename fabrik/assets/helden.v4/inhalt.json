@@ -1,0 +1,23 @@
+{
+  "version": "helden.v4",
+  "stand": "in Arbeit – live ist helden v3",
+  "skelett": { "datei": "skelett/skelett_humanoid.glb", "knochen": 43, "bewegungen": ["Idle", "Walk", "Run"] },
+  "plaetze": { "aktiv": ["kopf", "brust", "beine"], "spaeter": ["haende", "fuesse"] },
+  "netze": { "kopf": "Helmet_*", "brust": "UpperBody_*", "beine": "LowerBody_*", "haende": "Hands_*", "fuesse": "Feet_*" },
+  "mann": {
+    "grundkoerper": { "datei": "mann/grundkoerper/grundkoerper.glb", "quelle": "mann/grundkoerper/quelle/plainmale_modular.blend",
+      "netze": ["Base_PlainMale_Head", "Base_PlainMale_UpperBody", "Base_PlainMale_LowerBody", "Base_PlainMale_Hands", "Base_PlainMale_Feet"] },
+    "ruestung": [
+      { "weg": "nahkampf", "set": "plattenpanzer", "datei": "mann/ruestung/nahkampf/plattenpanzer/quelle.glb", "tripo_name": "M_PlateIron", "art": "metall", "netz_endung": "PlateIron" },
+      { "weg": "fernkampf", "set": "waldlaeufer", "datei": "mann/ruestung/fernkampf/waldlaeufer/quelle.glb", "tripo_name": "M_Rangerplain", "art": "leder", "netz_endung": "Ranger" },
+      { "weg": "magie", "set": "magier", "datei": "mann/ruestung/magie/magier/quelle.glb", "tripo_name": "M_plainMage", "art": "stoff", "netz_endung": "Magier" }
+    ],
+    "entwuerfe": [
+      { "datei": "mann/entwuerfe/plattenpanzer_alt.glb", "tripo_name": "M_PlainIron", "hinweis": "ersetzt durch nahkampf/plattenpanzer" },
+      { "datei": "mann/entwuerfe/schwarzeisen.glb", "tripo_name": "M_Blackiron", "hinweis": "Farbvariante der alten Platte" },
+      { "datei": "mann/entwuerfe/rabenplatte.glb", "tripo_name": "M_Ravenplate", "hinweis": "Rabenset-Entwurf" },
+      { "datei": "mann/entwuerfe/prototyp/", "hinweis": "erster Test auf 23-Knochen-Skelett" }
+    ]
+  },
+  "frau": null
+}
