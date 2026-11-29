@@ -228,6 +228,11 @@ Zuletzt aktualisiert: 26.11.2026.
   - Die 26 Bewegungen werden übertragen, mit Griff-Faust; Figuren hat das getestet. Waffen sitzen an einem festen Griffpunkt.
   - Die Frau steht auf demselben Skelett. Frisuren, Bärte und Hautregeln werden übernommen.
   - **Vorerst keine Handschuhe und Schuhe als eigene Plätze** (Entscheidung des Nutzers): Oberteile werden ohne Handteile gebaut, Unterteile ohne Schuhe. Hände und Füße kommen immer vom Grundkörper und werden nie ausgeblendet. Es bleibt bei den 3 Rüstungsplätzen Kopf, Brust und Beine, ein Auftrag an Systeme ist nicht nötig.
+  - **Bauregeln, damit Handschuhe und Schuhe später nahtlos dazukommen:**
+    - Alle Oberteile enden an derselben Handgelenk-Linie, alle Unterteile an derselben Knöchel-Linie wie der Grundkörper.
+    - `haende` und `fuesse` bleiben eigene Körperstellen des Grundkörpers.
+    - Oberteile verdecken nie die Hände, Unterteile nie die Füße.
+    - Später verdecken nur Handschuhe und Schuhe diese Stellen und überlappen die Ärmel- bzw. Hosenkante leicht.
   - Alle Sets werden auf diesem Körper neu erzeugt.
 
 ## Offen (Fragen an den Nutzer)
