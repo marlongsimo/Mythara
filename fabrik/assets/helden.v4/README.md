@@ -51,6 +51,12 @@ jedes mit eigener Textur (BaseColor, ORM, beim Waldläufer auch Normal).
   - Metall: nur die Rauheit anheben (`rau=0.25 metall=1.0`). Den Metallanteil zu senken lässt Metall wie Gips aussehen.
   - Leder und Stoff vertragen deutlich mehr (`rau=0.7`).
   - Die Werte werden noch im Spiel-Licht geprüft.
+- **Grundhaltung in allen Bewegungen** (Entscheidung des Nutzers):
+  - Beine wie im Idle des Modells: Oberschenkel etwa 7° nach außen (gegen die Senkrechte), Unterschenkel etwa 5°,
+    Hüftgelenke 19 cm und Füße 35 cm auseinander (Mitte zu Mitte).
+  - Arme 12° weiter vom Körper weg als im Idle des Modells (Drehung an der Schulter, Oberarm dann etwa 15° von der Senkrechten).
+  Beim Übertragen bleibt diese Grundhaltung bestehen, die Bewegung kommt dazu. Geprüft von vorn, Seite und hinten: keine Risse an Achsel und Schritt
+  (`vorschau/grundhaltung.png`).
 - **Waffen** sitzen später an einem festen Griffpunkt in der rechten Hand. Die Fingerknochen schließen sich in den Bewegungen zur Faust
   (getestet: `vorschau/faust_test.png`).
 
