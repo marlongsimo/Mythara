@@ -583,8 +583,8 @@
   {
    "id": "ko_199_l",
    "art": "lesen",
-   "x": 144.0,
-   "y": 438.8,
+   "x": 142.99,
+   "y": 432.68,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -737,8 +737,8 @@
   {
    "id": "ko_267_l",
    "art": "lesen",
-   "x": 342.0,
-   "y": 159.2,
+   "x": 342.58,
+   "y": 159.35,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -803,8 +803,8 @@
   {
    "id": "ko_409_l",
    "art": "lesen",
-   "x": 207.0,
-   "y": 15.2,
+   "x": 206.39,
+   "y": 13.72,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {

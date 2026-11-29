@@ -165,6 +165,18 @@ def lichtung(x0, y0):   # Bäume am Ort (r 5) und davor (südlich, die Kronen ve
         if math.hypot(x - x0, y - y0) < 5 or (y0 - 1 < y < y0 + 11 and abs(x - x0) < 6): weg.append(o)
     if weg: D['obj'] = [o for o in D['obj'] if o not in weg]; D['lichtung'] = D.get('lichtung', []) + weg
 
+def koerper_von(o, D):   # Körper in Weltfeldern (Kollision der Bibliothek, Maßstab, Spiegeln)
+    k = (BIB.get(o['objekt']) or {}).get('kollision') or {}; s_ = o.get('s', 1); f = -1 if o.get('spiegeln') else 1; ox, oy = o['x'] + D['ux'], o['y'] + D['uy']
+    if k.get('art') == 'kreis': return [(ox - k['r'] * s_, oy - k['r'] * s_, ox + k['r'] * s_, oy + k['r'] * s_)]
+    rs = [(k['x'], k['y'], k['x'] + k['b'], k['y'] + k['h'])] if k.get('art') == 'rechteck' else [(c['x0'], c['y0'], c['x1'], c['y1']) for c in k.get('koerper', [])]
+    return [(ox + min(a * f, c * f) * s_, oy + b * s_, ox + max(a * f, c * f) * s_, oy + d * s_) for a, b, c, d in rs]
+def auf_weg(o, D, rand=0.5):   # überdeckt der Körper (mit Rand) ein Wegfeld?
+    for a, b, c, d in koerper_von(o, D):
+        for y in range(math.floor(b - rand), math.ceil(d + rand)):
+            for x in range(math.floor(a - rand), math.ceil(c + rand)):
+                if zeichen(x + 0.5, y + 0.5) in 'ekp': return True
+    return False
+
 def frei(x, y, r):   # nichts im Umkreis r (Objekte der Region und schon gesetzte)
     n = region_bei(x, y); D = daten(n)
     for o in D['obj'] + D['neu_obj']:
@@ -223,11 +235,11 @@ for schritt in FREIGEGEBEN:
         if q['art'] == 'muehle' and any(zeichen(x0 + dx, y0 + dy) in '~w' for dx in range(-8, 9, 2) for dy in range(-8, 9, 2)): teile = [('weidenhain_muehle_01', 0, 0, 1), ('dorf_holzstapel_01', 4, 2, 1)]
         voll = teile
         if q['name'] not in SONDER: teile = sparsam(teile, x0, y0)
-        def versuch():
+        def versuch(weit=120):
             gesetzt = []
             for k, (ob, dx, dy, s) in enumerate(teile):
                 if ob not in BIB: continue
-                for v in range(30 if gesetzt else 120):   # Platz suchen: begehbar, frei, nicht hinter Kronen, gleiche Region wie der Ort (Hauptstück bis 12 Felder weit)
+                for v in range(30 if gesetzt else weit):   # Platz suchen: begehbar, frei, nicht hinter Kronen, gleiche Region wie der Ort (Hauptstück bis 12 Felder weit)
                     a, rr = rng.random() * 6.283, (v / 10)
                     x, y = x0 + dx + math.cos(a) * rr, y0 + dy + math.sin(a) * rr
                     n = region_bei(x, y)
@@ -236,12 +248,14 @@ for schritt in FREIGEGEBEN:
                     if s != 1: o['s'] = s
                     if rng.random() < 0.5 and BIB[ob].get('spiegelbar', True) and BIB[ob]['kategorie'] != 'gebaeude': o['spiegeln'] = True
                     if verdeckt(o, D): continue
+                    if auf_weg(o, D): continue   # #198: kein Stück auf einem Weg
                     D['neu_obj'].append(o); gesetzt.append((x, y)); break
             return gesetzt
         gesetzt = versuch()
         if not gesetzt: lichtung(x0, y0); gesetzt = versuch()   # im dichten Wald: kleine Lichtung schlagen
         if not gesetzt and teile != voll: teile = voll; gesetzt = versuch()   # die sparsame Art passt nicht hin: die eigene Zusammenstellung
-        if not gesetzt: continue
+        if not gesetzt: gesetzt = versuch(200)   # #198: am alten Platz liegt jetzt ein Weg – das Hauptstück bis 20 Felder weit suchen
+        if not gesetzt: ausgelassen.append({'name': q['name'], 'grund': 'kein freier Platz (Weg, Wald, Wasser)'}); continue
         hx, hy = gesetzt[0]; n = region_bei(hx, hy); D = daten(n)
         # Lesestelle vor dem Hauptstück: das nächste begehbare, von keinem Körper verdeckte Feld (vorn/südlich zuerst)
         lx = ly = None
@@ -263,10 +277,15 @@ for schritt in FREIGEGEBEN:
                 if best: break
             if best:
                 L = math.hypot(best[0] - hx, best[1] - hy)
-                if any(gegnernah(hx + (best[0] - hx) * s_ / (L * 2), hy + 3 + (best[1] - hy - 3) * s_ / (L * 2)) for s_ in range(int(L * 2))): best = None   # Wege sind sicher: kein Feldweg an Lagern und Streifgebieten
+                eigene = [r for o_ in D['neu_obj'] if str(o_['id']).startswith(kid + '_') for r in koerper_von(o_, D)]
+                R = max([max(abs(r[0] - hx), abs(r[2] - hx), abs(r[1] - hy), abs(r[3] - hy)) for r in eigene] + [1.5]) + 1.2   # #198: Start vor dem Haus, auf der Seite des Ziels
+                sx0, sy0 = hx + (best[0] - hx) / L * R, hy + (best[1] - hy) / L * R
+                im_koerper = lambda x, y: any(r[0] - 0.6 < x < r[2] + 0.6 and r[1] - 0.6 < y < r[3] + 0.6 for r in eigene)
+                if any(gegnernah(hx + (best[0] - hx) * s_ / (L * 2), hy + (best[1] - hy) * s_ / (L * 2)) for s_ in range(int(L * 2))): best = None   # Wege sind sicher: kein Feldweg an Lagern und Streifgebieten
             if best:
                 for s_ in range(int(L * 2)):
-                    x, y = hx + (best[0] - hx) * s_ / (L * 2), hy + 3 + (best[1] - hy - 3) * s_ / (L * 2)
+                    x, y = sx0 + (best[0] - sx0) * s_ / (L * 2), sy0 + (best[1] - sy0) * s_ / (L * 2)
+                    if im_koerper(x, y) or gesperrt(x, y, 0.4): continue   # nie unter einen Körper (eigene Stücke, Häuser, Felsen …)
                     for ox, oy in ((0, 0), (0.6, 0), (0, 0.6)):
                         m = region_bei(x + ox, y + oy)
                         if not m: continue
