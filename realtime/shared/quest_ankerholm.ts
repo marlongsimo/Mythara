@@ -5,7 +5,7 @@
  * ohne Begrüßung – Quest 1 spricht einen an wie heute (KANON d484b2d46, #191).
  * NUR WIE EINE QUEST GEBAUT (Nutzer, 28.11.): zählt nirgends als Quest – keine Questpunkte, nicht im Questbuch, nicht in Quest-Zählern (QuestDef.einsteiger, Systeme 9eb8098aa).
  * Acht Abschnitte (der achte ist der Abschluss bei Telse; im Questlog je ein Satz, Gruppen), etwa 12 Minuten. Jeder Abschnitt erklärt die Bedienung in einem Satz (HILFE, für die Oberfläche).
- * ENTWURF bis Welts Insel und Integrations Gegenstände da sind; dann im Spiel, aber nur für neue Figuren mit dem Merker „ankerholm“ (Systeme, shared/ankerholm.ts; Schalter AUS bis A3). Alte Helden sehen die Quest nie.
+ * Im Spiel (A3), aber nur für neue Figuren mit dem Merker „ankerholm“ (Systeme, shared/ankerholm.ts; Schalter AUS bis A3). Alte Helden sehen die Quest nie.
  * Die Wahl der Ausrüstung: als ganzer Satz im Abschlussfenster bei Telse (belohnung.wahl, KANON „Belohnung zur Auswahl“). Nach dem Abholen: QuestDef.ankunft (Bildwechsel in die Waldmark).
  * Die Stellen sind Welts gebaute Insel (welt/ankerholm_orte.json). Integration: Kiefer und Kiefernstamm, Schiffsbeschläge, Plünderer und Schwarzer Ole.
  */
@@ -117,6 +117,13 @@ export const QUEST_ANKERHOLM: QuestDef = {
     { id: "zurueck", text: "Hauke die Übungswaffen zurückgeben", ereignis: { art: "antwort" }, nach: ["ole"], gruppe: "zurueck", bei: "hauke_morn", wo: "hauke_morn",
       log: "Die Plünderer sind fort. Gib Hauke seine Übungswaffen zurück – und überleg dir, welcher Weg deiner ist: Schwert, Bogen oder Stab." },
   ],
+  /* Kiefer und Schiffsbeschläge gehören zur Insel (Integration: quest „ankerholm_gestrandet“) – erlaubt, solange die Aufgabe sie braucht */
+  sperren: {
+    sammeln: { kiefer: [{ wenn: NEU, text: "Eine gerade gewachsene Kiefer. Telse wird wissen, wofür man sie braucht." },
+      { wenn: FERTIG, text: "Die Kiefern von Ankerholm haben genug gegeben." }, { wenn: { offen: ["telse_brack"] }, text: "Erst einmal zu Telse ans Feuer." }] },
+    herstellen: { schiffsbeschlaege: [{ wenn: NEU, text: "Dafür fehlt dir noch der Auftrag." }, { wenn: FERTIG, text: "Die Seeschwalbe hat ihre Beschläge." },
+      { wenn: { offen: ["mast"] }, text: "Erst der Mast, dann die Beschläge." }] },
+  },
   dialoge: {
     telse_brack: {
       reden: [
@@ -159,10 +166,10 @@ export const QUEST_ANKERHOLM: QuestDef = {
         { zeilen: ["Arvid hämmert. Er hört dich nicht."], antworten: ["tschuess"] },
       ],
       optionen: [
-        { id: "arvid_auftrag", text: "Wie mache ich Beschläge?", folge: [{ f: { geben: [G("spitzhacke_training", "Trainings-Spitzhacke"), { ...G("stamm_eiche", "Treibholz (Eichenstamm)"), gleich: "^stamm_" }],
+        { id: "arvid_auftrag", text: "Wie mache ich Beschläge?", folge: [{ f: { geben: [G("spitzhacke_training", "Trainings-Spitzhacke"), G("hammer", "Hammer"), { ...G("stamm_eiche", "Treibholz (Eichenstamm)"), gleich: "^stamm_" }],
           nichtsZuGeben: ["Du hast alles, was du brauchst. Erz von den grünen Adern, ein Scheit in den Ofen, dann auf den Amboss."],
           zeilen: ["Erst das Erz. Zwei Brocken von den grünen Adern da drüben. Dann in den Ofen damit, mit einem Scheit Treibholz. Daraus wird ein Barren.",
-            "Den Barren auf den Amboss. Dann hämmerst du ihn zu Beschlägen. Ich zeig's dir nicht, du siehst es ja."] } }] },
+            "Den Barren auf den Amboss, mit dem Hammer hier. Dann hämmerst du ihn zu Beschlägen. Ich zeig's dir nicht, du siehst es ja."] } }] },
         { id: "tschuess", text: "Bis später.", folge: [{ f: { zeilen: ["Mhm."] } }] },
       ],
     },

@@ -57,7 +57,13 @@ try {
   await anna.click('#ez-rucksacktab .ifeld.voll[data-g="rundschild"]', { button: 'right' }); check(await anna.isVisible('.ez-aktionen button:has-text("Fallen lassen")'), "Rucksack-Tab: „Fallen lassen“ ist da");
   await anna.click('.ez-aktionen button:has-text("Fallen lassen")'); await anna.waitForTimeout(800); await anna.click('#ez-leiste [data-l="rucksack"]');
   await anna.waitForFunction(() => document.querySelectorAll(".ez-name3d.boden").length === 1, null, { timeout: 8000 }).catch(() => {});
-  check(await anna.evaluate(() => [...document.querySelectorAll(".ez-name3d.boden")].map((e) => e.textContent).join() === "Trainingsschild"), "Der Schild liegt als Beutel mit Namen am Boden");
+  check(await anna.evaluate(() => [...document.querySelectorAll(".ez-name3d.boden")].map((e) => e.textContent).join() === "Trainingsschild"), "Der Schild liegt mit Namen am Boden");
+  /* #196: ohne 3D-Modell steht das Bild des Gegenstands am Boden (vorher ein Beutel, der wie ein Krug aussah – Kupfererz) */
+  { const r = await anna.evaluate(async () => { const W = window.EZW.welt3d, d = [...W.bodenBild.values()].find((b) => b.d.g === "rundschild"); if (!d) return null; let bild = "", beutel = false, tex = null;
+      d.g.traverse((o) => { if (o.isSprite) { bild = o.userData.bodenBild || ""; tex = o.material.map; } if (o.isMesh && o.geometry && o.geometry.type === "SphereGeometry") beutel = true; });
+      for (let i = 0; i < 40 && tex && !(tex.image && tex.image.complete !== false && (tex.image.naturalWidth || tex.image.width)); i++) await new Promise((w) => setTimeout(w, 250));
+      return { bild, beutel, geladen: Boolean(tex && tex.image && (tex.image.naturalWidth || tex.image.width)) }; });
+    check(Boolean(r) && /rundschild/.test(r.bild) && !r.beutel && r.geladen, `Ohne 3D-Modell: das Bild des Gegenstands steht am Boden, kein Beutel (${JSON.stringify(r)})`); }
   if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "boden.png" });
   { const q = await anna.evaluate(() => { const W = window.EZW.welt3d, d = W.bodenBild && [...W.bodenBild.values()][0]; if (!d) return null; return W.motor.bildschirm(d.d.x, W.motor.hoehe(d.d.x, d.d.y), d.d.y); });
     if (q) await anna.mouse.click(q.x, q.y); await anna.waitForTimeout(500); }

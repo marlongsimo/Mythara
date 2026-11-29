@@ -9,7 +9,7 @@
  * Die Stellen stammen aus Welts gebauter Insel (welt/ankerholm_orte.json, Welt 0b38c32d); der Test ankerholm prüft die Form.
  */
 export const ANKERHOLM = {
-  /** der Schalter (bis zur Ausgabe mit Ankerholm AUS) */ an: false,
+  /** der Schalter: AN seit A3 (KANON: Ankerholm Pflicht für neue Figuren; Tests schalten mit ANKERHOLM=0 aus) */ an: true,
   /** Kennung der Quest (shared/quest_ankerholm.ts) */ quest: "ankerholm_gestrandet",
   /** Merker neuer Figuren im Inventar */ merker: "ankerholm",
   /** die Insel (Weltfelder: x0, y0, x1, y1; Welt 0b38c32d, welt/ankerholm_orte.json) */ insel: [12160, 9600, 12319, 9727] as [number, number, number, number],

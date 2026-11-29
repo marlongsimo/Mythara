@@ -1,5 +1,5 @@
 /*
- * Riftmere – Kräuterkunde (Phase 5c, #133): Sammeln nur mit Sichel und Stufe, Tau, Brauen nur am Kessel nach dem Kräuterkunde-Level, schwach/stark nach Level,
+ * Riftmere – Kräuterkunde (Phase 5c, #133): Pflücken mit der Hand (A5, ohne Sichel) und nach Stufe, Tau, Brauen nur am Kessel nach dem Kräuterkunde-Level, schwach/stark nach Level,
  * Nebenwirkungen nur bei den starken ab 45, Fehlschlag „Trüber Sud“ sinkt mit dem Level, Trank ersetzt Trank und das Essen bleibt, Nebelschleier im Kampf,
  * Lindentau hebt Nebenwirkungen auf, das leere Fläschchen kommt zurück. Ohne Server-Prozess (server/src mit nachgebildeter Supabase).
  * Aufruf (im Ordner realtime): node test/kraeuterkunde.test.mjs
@@ -20,13 +20,13 @@ const laden = async (n, inv) => { ROW = [{ waffe: "schwert", inventar: { angeleg
 console.log("\nKräuter, Beruf, Gegenstände");
 check(["wegerich", "ringelblume", "moorgloeckchen", "eisenhut", "nebelkraut", "lindenbluete"].map((k) => KRAEUTER[k].level).join("/") === "1/10/20/35/45/65", "Kräuter-Stufen 1/10/20/35/45/65");
 check(KRAUTSTELLEN.length >= 30 && KRAUTSTELLEN.every((s) => KRAEUTER[s.art] && GEGENSTAENDE[s.art]), `${KRAUTSTELLEN.length} Fundstellen aus der Welt (#35), jedes Kraut als Gegenstand`);
-check(BERUFE.some((b) => b.id === "kraeuterkunde") && GEGENSTAENDE.sichel && LAEDEN.handwerker.waren.some((w) => w.g === "sichel") && LAEDEN.traenke.waren.some((w) => w.g === "leeres_flaeschchen" && w.preis === 2) && rezept("sichel")?.station === "werkbank", "Beruf im Skill-Tab · Sichel beim Handwerker und an der Werkbank · Fläschchen bei Mira für 2 Splitter");
+check(BERUFE.some((b) => b.id === "kraeuterkunde") && GEGENSTAENDE.sichel && !GEGENSTAENDE.sichel.untauschbar && GEGENSTAENDE.sichel.wert > 0 && !Object.values(LAEDEN).some((L) => L.waren.some((w) => w.g === "sichel")) && LAEDEN.traenke.waren.some((w) => w.g === "leeres_flaeschchen" && w.preis === 2) && !rezept("sichel"), "Beruf im Skill-Tab · Sichel fällt weg (A5, „Kräuter mit der Hand“): kein Laden, kein Rezept, vorhandene bleiben verkäuflich · Fläschchen bei Mira für 2 Splitter");
 
-console.log("\nSammeln mit der Sichel");
+console.log("\nPflücken mit der Hand (A5, KANON „Kräuter mit der Hand“: ohne Sichel)");
 KR.krautEinrichten({ sb, senden: (_s, m) => NACHR.push(m), alle: () => [] }); wuerfelSetzen(() => 0.3);
 { const W = KRAUTSTELLEN.find((s) => s.art === "wegerich"), E = KRAUTSTELLEN.find((s) => s.art === "eisenhut"), S = { nutzer: "kira", gast: false, wx: W.x, wy: W.y };
-  await laden("kira", { rucksack: [] }); check(/Sichel/.test(KR.krautStart(S, W.id) || ""), "ohne Sichel: nein");
-  await laden("kira2", { rucksack: ["sichel"] }); const S2 = { ...S, nutzer: "kira2" }; { const r = KR.krautStart(S2, W.id); check(r === null, `mit Sichel: Wegerich schneiden beginnt (${r})`); }
+  await laden("kira", { rucksack: [] }); { const r = KR.krautStart(S, W.id); check(r === null, `ohne Werkzeug: Wegerich pflücken beginnt (${r})`); } KR.krautStop(S);
+  await laden("kira2", { rucksack: [] }); const S2 = { ...S, nutzer: "kira2" }; { const r = KR.krautStart(S2, W.id); check(r === null && !/Sichel/.test(String(r)), `mit leerem Rucksack: kein Hinweis auf eine Sichel (${r})`); }
   for (let i = 1; i <= 8; i++) KR.krautTakt(Date.now() + i * 1600); KR.krautStop(S);
   check(I.anzahlVon("kira2", "wegerich") >= 1 && (I.inventarVon("kira2").berufe || {}).kraeuterkunde >= 10, `Wegerich im Rucksack (${I.anzahlVon("kira2", "wegerich")}), Kräuterkunde-XP (${(I.inventarVon("kira2").berufe || {}).kraeuterkunde})`);
   check(/Kräuterkunde 35/.test(KR.krautStart({ ...S2, wx: E.x, wy: E.y }, E.id) || ""), "Eisenhut erst ab Kräuterkunde 35");
@@ -34,7 +34,7 @@ KR.krautEinrichten({ sb, senden: (_s, m) => NACHR.push(m), alle: () => [] }); wu
 
 console.log("\nBrauen am Kessel");
 const BR = REZEPTE.filter((r) => r.beruf === "kraeuterkunde");
-check(BR.length === 17 /* zwölf + fünf Zunft-Tränke (#176) */ && BR.every((r) => r.station === "kessel" && r.zutaten.some((z) => z.g.includes("leeres_flaeschchen")) && r.verbrannt === "trueber_sud"), "zwölf feste Rezepte am Kessel (dazu fünf Zunft-Tränke, #176), jedes mit leerem Fläschchen, Fehlschlag Trüber Sud");
+check(BR.length === 20 /* zwölf + fünf Zunft-Tränke (#176) + Panzersud, Steinhaut sehr stark und Leichtfuß (A5, #180) */ && BR.every((r) => r.station === "kessel" && r.zutaten.some((z) => z.g.includes("leeres_flaeschchen")) && r.verbrannt === "trueber_sud"), "zwölf feste Rezepte am Kessel (dazu fünf Zunft-Tränke, #176, und drei aus Gegnerbeute, #180), jedes mit leerem Fläschchen, Fehlschlag Trüber Sud");
 check(rezeptBeruf(rezept("brauen_heiltrank")) === "kraeuterkunde" && rezeptBeruf(rezept("fischsuppe")) === "kochen", "Brauen zählt zur Kräuterkunde, die Fischsuppe im selben Kessel zum Kochen");
 check(KESSEL.every((k) => WERKSTAETTEN.some((w) => w.id === k.id && w.station === "kessel")), "Kessel im Kräuterhaus der Waldmark und bei Hedda");
 const L = (id) => rezept("brauen_" + id).level;
@@ -70,9 +70,9 @@ for (const [bem, soll, t] of [[undefined, true, "ohne Trank: der Heidewolf bemer
 console.log("\nKräuterhof: Beete erst mit dem Schalter kraeuterhof_beete");
 { const { krautSchalter } = M, HOF = KRAUTSTELLEN.filter((s) => s.id.startsWith("kraeuterhof_"));
   check(HOF.length === 8 && HOF.every((s) => krautSchalter(s.id)?.schalter === "kraeuterhof_beete") && KRAUTSTELLEN.filter((s) => !s.id.startsWith("kraeuterhof_")).every((s) => !krautSchalter(s.id)), `acht Stellen auf den Beeten hängen am Schalter, alle anderen nicht (${HOF.length})`);
-  const R = HOF.find((s) => s.art === "ringelblume"), alt = HW.HANDWERK_QUEST.schalter; await laden("frieda", { rucksack: ["sichel"], berufe: { kraeuterkunde: 1e6 } }); const S = { nutzer: "frieda", gast: false, wx: R.x, wy: R.y };
+  const R = HOF.find((s) => s.art === "ringelblume"), alt = HW.HANDWERK_QUEST.schalter; await laden("frieda", { rucksack: [], berufe: { kraeuterkunde: 1e6 } }); const S = { nutzer: "frieda", gast: false, wx: R.x, wy: R.y };
   HW.HANDWERK_QUEST.schalter = () => false; check(/brach/.test(KR.krautStart(S, R.id) || ""), "vor der Quest: das Beet liegt brach");
-  HW.HANDWERK_QUEST.schalter = (_n, sch) => sch === "kraeuterhof_beete"; { const r = KR.krautStart(S, R.id); check(r === null, `nach der Quest: Ringelblume schneiden beginnt (${r})`); } KR.krautStop(S); HW.HANDWERK_QUEST.schalter = alt; }
+  HW.HANDWERK_QUEST.schalter = (_n, sch) => sch === "kraeuterhof_beete"; { const r = KR.krautStart(S, R.id); check(r === null, `nach der Quest: Ringelblume pflücken beginnt (${r})`); } KR.krautStop(S); HW.HANDWERK_QUEST.schalter = alt; }
 
 console.log(f ? `\nKräuterkunde: ${f} FEHLER` : "\nKräuterkunde: alles in Ordnung");
 process.exit(f ? 1 : 0);

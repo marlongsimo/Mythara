@@ -11,7 +11,7 @@ import { GEGENSTAENDE, type Daten } from "./gegenstaende";
 import { grundwert } from "./laeden";
 
 export const TOD = {
-  /** der Schalter (bis A3 AUS – dann wie bisher: man verliert nichts) */ an: false,
+  /** der Schalter: AN seit A3 (Tod-Konzept; Tests schalten mit TOD=0 aus) */ an: true,
   /** so viele Plätze behält man */ behalten: 5,
   /** Todeshaufen: so lange nur für den Besitzer, dann so lange für alle (ms) */ zeiten: { privat: 30 * 60_000, offen: 30 * 60_000 },
   /** fällt immer ab */ waehrung: "splitter",

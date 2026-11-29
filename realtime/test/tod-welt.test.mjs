@@ -38,13 +38,14 @@ const { check, spieler, sende, schlaf, anzahl, stelle, kampf, warte } = W;
 const alle = (s) => [...Object.values(s.inv.angelegt || {}).filter(Boolean), ...(s.inv.rucksack || []).map((x) => (typeof x === "string" ? x : x.g))];
 const haufenListe = (s) => { const m = (s.msgs.todeshaufen || []).slice(-1)[0]; return m ? m.liste : []; };
 /** Held in den Kampf schicken und warten, bis er fällt (er greift den nächsten Gegner dieser Arten an) */
-async function sterben(s, wx, wy, arten, ms = 240000) { await stelle(s, wx, wy); const z = await kampf(s.name, wx, wy); if (!z) return { z: null, tot: false };
+async function sterben(s, wx, wy, arten, ms = 420000 /* unter Last (6 Tests gleichzeitig) fiel Bert gegen den Grauen Hauptmann erst nach 240 s */) { await stelle(s, wx, wy); const z = await kampf(s.name, wx, wy); if (!z) return { z: null, tot: false };
   const t0 = Date.now(), chat0 = s.chat.length, gefallen = () => s.chat.slice(chat0).some((t) => /Du bist gefallen/.test(t)); let tot = false, zuletzt = "";
   while (!tot && Date.now() - t0 < ms) { const ich = z.w.find((w) => w[1] === 1);
     const g = z.w.filter((w) => arten.includes(w[2]) && !w[10]).sort((a, b) => Math.hypot(a[4] - wx, a[5] - wy) - Math.hypot(b[4] - wx, b[5] - wy))[0]; if (g) z.ws.send(JSON.stringify({ t: "ziel", id: g[0] }));
     zuletzt = `ich ${ich ? `${ich[7]}/${ich[8]} LP bei ${ich[4]}, ${ich[5]}` : "–"}, Gegner ${g ? `${g[2]} ${g[7]}/${g[8]} LP, ${ich ? Math.hypot(g[4] - ich[4], g[5] - ich[5]).toFixed(1) : "?"} Felder` : "keiner"} (sichtbar: ${[...new Set(z.w.map((w) => w[2]))].join(",")})`;
     await schlaf(1000); tot = gefallen(); }
-  if (!tot) console.log("  (nicht gefallen: " + zuletzt + "; Texte " + JSON.stringify([...new Set(z.ev.filter((e) => e.a === "text").map((e) => e.t))].slice(0, 6)) + ", Ereignisse " + JSON.stringify(Object.entries(z.ev.reduce((m, e) => ((m[e.a] = (m[e.a] || 0) + 1), m), {}))) + ", Welt-Chat " + JSON.stringify(s.chat.slice(chat0).slice(-3)) + ")");
+  for (let i = 0; i < 30 && !tot; i++) { await schlaf(1000); tot = gefallen(); } /* die Chatzeile kommt über die Weltverbindung – unter Last etwas später als der Tod */
+  if (!tot) console.log("  (nicht gefallen: " + zuletzt + "; Texte " + JSON.stringify([...new Set(z.ev.filter((e) => e.a === "text").map((e) => e.t))].slice(0, 6)) + ", Ereignisse " + JSON.stringify(Object.entries(z.ev.reduce((m, e) => ((m[e.a] = (m[e.a] || 0) + 1), m), {}))) + ", Welt-Chat " + JSON.stringify(s.chat.slice(chat0).slice(-3)) + ", Weltverbindung " + ["verbindet", "offen", "schließt", "zu"][s.ws.readyState] + ", letzte Weltnachrichten " + JSON.stringify(Object.entries(s.msgs).map(([t, l]) => t + "×" + l.length)) + ")"); /* Verdacht (Bert unter Last, ohne Buchung): ohne Weltverbindung kein geladenes Inventar → kein Tod gebucht, keine Chatzeile */
   await schlaf(1500); /* Inventar und Haufen kommen über die Weltverbindung */ return { z, tot }; }
 /** Boden an einer Stelle ansehen (die Weltverbindung meldet, was dort liegt) */
 async function bodenBei(s, x, y, region) { s.boden = []; sende(s, { t: "ort", ort: region }); await schlaf(300); await stelle(s, x, y); await warte(s, (m) => m.t === "boden", 4000); await schlaf(1500); return s.boden; }

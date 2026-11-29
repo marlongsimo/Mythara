@@ -8,7 +8,7 @@ import type { Skill } from "./kampfwerte";
 
 export type WirkArt = "essen" | "trank";
 /** Was eine Wirkung verändert: Skill-Level (+n, wie ein Trank in anderen Spielen) oder die Erholung der Ausdauer (Anteil, 0.25 = 25 % schneller) */
-export type WirkWert = Skill | "ausdauer" | "bemerken" | "magieSchaden"; /* magieSchaden (#176, Splittersicht): Prozentpunkte auf den Max Hit der Magie */ /* bemerken (#133, Nebelschleier): Anteil der Weite, auf die Gegner einen bemerken (0,75 = ein Viertel später) */
+export type WirkWert = Skill | "ausdauer" | "bemerken" | "magieSchaden" | "tempo"; /* tempo (#180, Leichtfuß): Anteil schneller laufen (0,1 = 10 %) */ /* magieSchaden (#176, Splittersicht): Prozentpunkte auf den Max Hit der Magie */ /* bemerken (#133, Nebelschleier): Anteil der Weite, auf die Gegner einen bemerken (0,75 = ein Viertel später) */
 export interface Wirkung { id: string; art: WirkArt; werte: Partial<Record<WirkWert, number>>; bis: number }
 export interface WirkDef { id: string; art: WirkArt; werte: Partial<Record<WirkWert, number>>; ms: number; name: string; /** kurz, für Symbol und Rucksack */ text: string; symbol: string }
 
@@ -32,6 +32,11 @@ export const WIRKUNGEN: Record<string, WirkDef> = {
   glutwurz_feuertrank: { id: "glutwurz_feuertrank", art: "trank", werte: { fernkampf: 7 }, ms: 5 * 60_000, name: "Glutwurz-Feuertrank", text: "Fernkampf +7", symbol: "img/objekte3d/kraeuterkunde/symbole/glutwurz_feuertrank.webp" },
   splittersicht: { id: "splittersicht", art: "trank", werte: { magieSchaden: 5 }, ms: 5 * 60_000, name: "Splittersicht", text: "Magieschaden +5 %", symbol: "img/objekte3d/kraeuterkunde/symbole/splittersicht.webp" },
   bauerneintopf: { id: "bauerneintopf", art: "essen", werte: { ausdauer: 0.25 }, ms: 10 * 60_000, name: "Bauerneintopf", text: "Ausdauer erholt sich 25 % schneller", symbol: B + "kochen_klein.webp" },
+  /* A5 (#180): Gegnerbeute in die Berufe – Scherenragout (Kochen 55), Panzersud (Kräuterkunde 42), Steinhaut sehr stark (Kräuterkunde 65) */
+  scherenragout: { id: "scherenragout", art: "essen", werte: { defense: 3 }, ms: 5 * 60_000, name: "Scherenragout", text: "Defense +3", symbol: B + "kochen_klein.webp" },
+  panzersud: { id: "panzersud", art: "trank", werte: { defense: 3 }, ms: 5 * 60_000, name: "Panzersud", text: "Defense +3", symbol: "img/objekte3d/kraeuterkunde/symbole/panzersud.webp" },
+  steinhaut_sehr_stark: { id: "steinhaut_sehr_stark", art: "trank", werte: { defense: 6 }, ms: 5 * 60_000, name: "Steinhaut (sehr stark)", text: "Defense +6", symbol: "img/objekte3d/kraeuterkunde/symbole/steinhaut_sehr_stark.webp" },
+  leichtfuss_trank: { id: "leichtfuss_trank", art: "trank", werte: { tempo: 0.1 }, ms: 3 * 60_000, name: "Leichtfuß", text: "10 % schneller laufen", symbol: "img/objekte3d/kraeuterkunde/symbole/leichtfuss_trank.webp" },
 };
 const SKILL_WERTE: Skill[] = ["geschick", "staerke", "fernkampf", "magie", "lp", "defense"];
 
@@ -49,6 +54,8 @@ export function skillPlus(w: Wirkung[] | undefined, jetzt = Date.now()): Partial
 /** #176: Prozentpunkte Magieschaden aller laufenden Wirkungen (Splittersicht) */
 export const magieSchadenPlus = (w: Wirkung[] | undefined, jetzt = Date.now()): number => wirkungenAktiv(w, jetzt).reduce((s, x) => s + (x.werte.magieSchaden || 0), 0);
 /** Faktor auf die Erholung der Ausdauer (1 = normal) */
+/** #180: Laufen mal (Leichtfuß-Trank: tempo 0,1 → 1,1) */
+export const tempoMal = (w: Wirkung[] | undefined, jetzt = Date.now()): number => 1 + wirkungenAktiv(w, jetzt).reduce((s, x) => s + (x.werte.tempo || 0), 0);
 export const ausdauerMal = (w: Wirkung[] | undefined, jetzt = Date.now()): number => 1 + wirkungenAktiv(w, jetzt).reduce((s, x) => s + (x.werte.ausdauer || 0), 0);
 /** Gespeicherte Wirkungen prüfen (nur bekannte, mit Werten aus der Liste, höchstens eine je Art) */
 export function wirkungenPruefen(roh: unknown): Wirkung[] {
