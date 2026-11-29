@@ -197,6 +197,17 @@ fehlend, je_region = {}, {}
 # neue Plätze wählen nach einer festen Zahl aus ihrer Lage statt nach ihrer Nummer – so verschiebt ein neuer Ort nicht die Gegner der ganzen Welt
 _alt = os.path.join(W, 'gegnerplaetze.json')
 ALT_GP = {(p['x'], p['y']): p for p in (json.load(open(_alt, encoding='utf8')).get('plaetze', []) if os.path.exists(_alt) else []) if p['id'].startswith('gp_')}
+# Kampforte der Quests (welt/questkampforte.json, questkampforte.mjs): im Umkreis QKAMPF_R nur Gegner der Quest selbst – fremde mischen sich sonst in den Kampf (f-welt)
+QKAMPF_R = 20
+_qk = os.path.join(W, 'questkampforte.json'); QKAMPF = json.load(open(_qk, encoding='utf8'))['orte'] if os.path.exists(_qk) else []
+passt = lambda g, typ: g == typ or typ.startswith(g + '_') or g.startswith(typ + '_') or typ.endswith('_' + g) or g.endswith('_' + typ)
+import re as _re
+_cfgt = open(os.path.join(RT, 'shared', 'config.ts'), encoding='utf8').read()
+FRIEDLICH = {m.group(1) for m in _re.finditer(r'^  ([a-z_0-9]+): \{ name:(.*?)(?=^  [a-z_0-9]+: \{ name:|\Z)', _cfgt, _re.M | _re.S) if _re.search(r'aggressiv:\s*false', m.group(2))}
+def fremd_am_questkampf(g, wx, wy):   # aggressiver Gegner einer anderen Art nah an einem Quest-Kampfort (friedliche wie Feldhasen stören nicht)
+    nah = [o for o in QKAMPF if math.hypot(o['x'] - wx, o['y'] - wy) < QKAMPF_R]
+    return bool(nah) and g not in FRIEDLICH and not any(passt(g, o['gegner']) for o in nah)
+qk_weg = 0
 GLIED = [(0, 0), (2, 0), (0, 2), (2, 2), (-2, 0), (0, -2)]   # Versatz der Glieder wie in weltzonen.py (GP)
 for k, (x, y) in enumerate(neu_pkt):
     n = REG[y, x] or '?'; land, (lo, hi) = land_von(n, x, y) if n != '?' else ('?', (5, 20)); gel = gelaende_von(x, y)
@@ -204,6 +215,7 @@ for k, (x, y) in enumerate(neu_pkt):
     if a and a.get('land') == land: g, anzahl = a['gegner'][0], a.get('anzahl', 1)
     else: g = waehle(gel, lo, hi, h % 997, land); anzahl = 3 if h % 6 == 0 else 2 if h % 3 == 0 else 1
     while anzahl > 1 and DWEG[y + GLIED[anzahl - 1][1], x + GLIED[anzahl - 1][0]] <= WEGABSTAND + 0.75: anzahl -= 1   # „Wege sind sicher“: kein Glied der Gruppe näher am Weg (Lagerpunkt ist die Feldecke)
+    if fremd_am_questkampf(g, int(x + X0) + 0.5, int(y + Y0) + 0.5): qk_weg += 1; continue
     modell = UMBENANNT[g][0] if g in UMBENANNT else g
     quelle = 'vorhanden' if g in VORHANDEN else ('vorhanden (' + UMBENANNT[g][0] + ')') if g in UMBENANNT else 'vorhanden (Systeme)' if g in IN_CONFIG and NEU[g][2].startswith('neu') else 'fehlt' if NEU[g][2].startswith('neu') else 'vorhanden (Figuren)'   # Figuren hat die Gegner der Konzepte gebaut (Zweig claude/tender-heisenberg-bruby2, Leitstelle 27.11.)
     if quelle == 'fehlt': f = fehlend.setdefault(g, {'gegner': g, 'stufe': NEU[g][0], 'gelaende': NEU[g][1], 'herkunft': NEU[g][2], 'plaetze': 0}); f['plaetze'] += 1
@@ -213,7 +225,7 @@ aus = {'hinweis': 'Gegnerdichte (#130): Gegnerplätze der ganzen Oberwelt (Weltf
                   '(vorhandene Lager aus weltzonen.py zählen mit). quelle: vorhanden | vorhanden (Modell in neuer Rolle) | vorhanden (Figuren, noch nicht auf feature) | fehlt (Modell nötig, Entscheidung des Nutzers). Erzeugt von werkzeug/welt/gegnerplaetze.py.',
        'reichweite': REICHWEITE, 'vorhandene_lager': vorhandene, 'plaetze': plaetze, 'fehlend': sorted(fehlend.values(), key=lambda f: f['stufe']),
        'je_region': dict(sorted(je_region.items(), key=lambda kv: -kv[1]['gegner'])),
-       'ausnahmen': [a for a in ausnahmen if not a['grund'].startswith(('Questort', 'Bedienstelle', 'Trödler'))] + [{'grund': 'Questorte/Lesestellen (r 6), Bedienstellen (r 8), Trödler (r 6)', 'anzahl': sum(a['grund'].startswith(('Questort', 'Bedienstelle', 'Trödler')) for a in ausnahmen)},
+       'ausnahmen': [a for a in ausnahmen if not a['grund'].startswith(('Questort', 'Bedienstelle', 'Trödler'))] + [{'x': o['x'], 'y': o['y'], 'r': QKAMPF_R + 12, 'r_kampf': QKAMPF_R, 'grund': f"Questkampf {o['quest']}/{o['schritt']} (Dichte: Kampfort mit Rand)", 'nur': o['gegner']} for o in QKAMPF] + [{'grund': 'Questorte/Lesestellen (r 6), Bedienstellen (r 8), Trödler (r 6)', 'anzahl': sum(a['grund'].startswith(('Questort', 'Bedienstelle', 'Trödler')) for a in ausnahmen)},
                      {'grund': 'Wasser, Fels und Gebirge (nicht begehbar), Inselchen unter 400 Feldern, Untergrund (Dungeons mit eigenen Gegnern)'}]}
 json.dump(aus, open(os.path.join(W, 'gegnerplaetze.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
-print(f'Gegnerplätze: {len(plaetze)} ({len(neu_pkt)} neu), {sum(p.get("anzahl", 1) for p in plaetze)} Gegner; fehlende Modelle: {len(fehlend)}')
+print(f'Gegnerplätze: {len(plaetze)} ({len(neu_pkt)} neu, {qk_weg} fremde an Quest-Kampforten weggelassen), {sum(p.get("anzahl", 1) for p in plaetze)} Gegner; fehlende Modelle: {len(fehlend)}')

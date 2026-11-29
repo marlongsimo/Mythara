@@ -39,7 +39,14 @@ for (let y = 1; y < H; y += 3) for (let x = 1; x < B; x += 3) { const k = y * B 
   const d = naechster(wx, wy); if (d > D.reichweite + 1) zuweit.push(`${Math.round(wx)}|${Math.round(wy)}: ${d === Infinity ? "> 32" : d.toFixed(1)} Felder`); }
 check(!zuweit.length, `von ${geprueft} geprüften Feldern (jedes 3.) ist der nächste Gegnerplatz höchstens ${D.reichweite + 1} Felder entfernt`, zuweit);
 const aufWeg = D.plaetze.filter((p) => WEG[(Math.floor(p.y) - Y0) * B + Math.floor(p.x) - X0]); check(aufWeg.length <= D.plaetze.length * 0.01, `Gegnerplätze nicht auf Wegen (${aufWeg.length} von ${D.plaetze.length})`, aufWeg.map((p) => p.id));
-const inOrt = D.plaetze.filter((p) => p.quelle !== "Süden #120" && ausgenommen(p.x, p.y));   /* die Plätze aus #120 liegen absichtlich am Ortsrand (Felder, Ufer, Steinbruch) */ check(!inOrt.length, "kein Gegnerplatz in Städten, Dörfern, Orten, an Questorten oder Bedienstellen", inOrt.map((p) => p.id));
+const ortKreise = D.ausnahmen.filter((a) => a.x !== undefined && !String(a.grund).startsWith("Questkampf")).map((a) => [a.x, a.y, a.r]);   /* Quest-Kampforte: dort stehen die Gegner der Quest selbst (gegnerplaetze.py QKAMPF) */
+const inOrt = D.plaetze.filter((p) => p.quelle !== "Süden #120" && ortKreise.some(([x, y, r]) => Math.hypot(p.x - x, p.y - y) <= r));   /* die Plätze aus #120 liegen absichtlich am Ortsrand (Felder, Ufer, Steinbruch) */ check(!inOrt.length, "kein Gegnerplatz in Städten, Dörfern, Orten, an Questorten oder Bedienstellen", inOrt.map((p) => p.id));
 { const fehltPlatz = new Set(D.plaetze.filter((p) => p.quelle === "fehlt").flatMap((p) => p.gegner)), gelistet = new Set(D.fehlend.map((f) => f.gegner));   /* seit fab2fde5 haben alle neuen Gegner Werte – die Liste darf leer sein */
   check(D.fehlend.every((f) => f.gegner && f.stufe && f.gelaende) && [...fehltPlatz].every((g) => gelistet.has(g)), `${D.fehlend.length} fehlende Modelle mit Stufe und Gelände gelistet (jeder Platz ohne Modell steht in der Liste)`); }
+/* Quest-Kampforte (welt/questkampforte.json): kein fremder aggressiver Gegnerplatz im Umkreis – er mischte sich in den Kampf der Quest (f-welt, Kanal) */
+const CFG = readFileSync(join(WELT, "..", "shared", "config.ts"), "utf8"), FRIEDLICH = new Set([...CFG.matchAll(/^ {2}([a-z_0-9]+): \{ name:([\s\S]*?)(?=^ {2}[a-z_0-9]+: \{ name:|$(?![\s\S]))/gm)].filter((m) => /aggressiv:\s*false/.test(m[2])).map((m) => m[1]));
+const passt = (g, t) => g === t || t.startsWith(g + "_") || g.startsWith(t + "_") || t.endsWith("_" + g) || g.endsWith("_" + t);
+const QK = D.ausnahmen.filter((a) => String(a.grund).startsWith("Questkampf"));
+const fremd = D.plaetze.filter((p) => !FRIEDLICH.has(p.gegner[0])).flatMap((p) => { const nah = QK.filter((a) => Math.hypot(p.x - a.x, p.y - a.y) < (a.r_kampf ?? a.r)); return nah.length && !nah.some((a) => passt(p.gegner[0], a.nur)) ? [`${p.id} (${p.gegner[0]}) bei ${nah[0].grund}`] : []; });
+check(QK.length > 0 && !fremd.length, `kein fremder Gegner an den ${QK.length} Quest-Kampforten`, fremd);
 console.log(ok ? "\nGegnerdichte: alles in Ordnung" : "\nGegnerdichte: FEHLER"); process.exit(ok ? 0 : 1);
