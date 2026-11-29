@@ -227,7 +227,7 @@ Zuletzt aktualisiert: 26.11.2026.
   - Körper und Rüstung belegen 5 Plätze: Kopf/Helm, Oberkörper, Unterkörper, Hände, Füße. Alles ist gemeinsam verwogen, Stufen unterscheiden sich nur über die Textur (gleiches Netz).
   - Die 26 Bewegungen werden übertragen, mit Griff-Faust; Figuren hat das getestet. Waffen sitzen an einem festen Griffpunkt.
   - Die Frau steht auf demselben Skelett. Frisuren, Bärte und Hautregeln werden übernommen.
-  - Hände und Füße als eigene Plätze brauchen zwei neue Ausrüstungsplätze, das ist ein Auftrag an Systeme. Bis dahin hängen sie an Oberteil und Unterteil.
+  - **Vorerst keine Handschuhe und Schuhe als eigene Plätze** (Entscheidung des Nutzers): Oberteile werden ohne Handteile gebaut, Unterteile ohne Schuhe. Hände und Füße kommen immer vom Grundkörper und werden nie ausgeblendet. Es bleibt bei den 3 Rüstungsplätzen Kopf, Brust und Beine, ein Auftrag an Systeme ist nicht nötig.
   - Alle Sets werden auf diesem Körper neu erzeugt.
 
 ## Offen (Fragen an den Nutzer)
