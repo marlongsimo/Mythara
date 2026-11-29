@@ -7,6 +7,7 @@ Das Spiel färbt Pixel um, die wie Haut aussehen (sRGB: r−g > 0,15, r−b > 0,
 2. Kleidung, die wie Haut aussieht, aus dem Hautbereich schieben – Sättigung knapp unter die Schwelle, Farbton bleibt fast gleich:
    unter koerper.fuesse alles; überall dunkles Leder (Helligkeit < dunkel=0,30); mit quelle=<tripo.glb> (gleiche Textur)
    die UV-Bereiche ganzer Kleidungsteile kleid=6,7 und das Hemd hemd=3 ganz, ohne V-Ausschnitt vorn oben (hemd_v=Breite,Tiefe relativ zur Quelle, 0.06,0.1).
+eine_haut=1: eine feste Hautfarbe für alle Spieler (Textur unverändert sichtbar, die Spielfärbung greift nirgends).
 nur_haut=1: Baukasten-Körper – Kleidung nicht verändern; probe/bild färben nur die Hautstellen (schaedel, gesicht, hals, arme, haende).
 bild=<ziel.webp>: nur die (mit probe umgefärbte) Körpertextur speichern – die Hauttexturen img/figuren-echt3d/haut/<figur>.<haut>.webp.
 probe=r,g,b: zusätzlich alle Hautpixel so umfärben, wie das Spiel es mit dieser Hautfarbe täte (nur zur Ansicht, nicht fürs Spiel).
@@ -76,7 +77,17 @@ k = np.clip(0.33 / np.maximum(sat, 1e-6), 0, 1)[..., None]; neu_s = mx[..., None
 neu_g = rgb.copy(); neu_g[..., 1] = np.maximum(rgb[..., 1], rgb[..., 0] - 0.12)
 neu = np.where((np.abs(neu_g - rgb).sum(-1) <= np.abs(neu_s - rgb).sum(-1))[..., None], neu_g, neu_s)
 rgb[kleid] = neu[kleid]; print(f"haut_vorbereiten: {int(kleid.sum())} Kleidungspixel aus dem Hautbereich geschoben")
-if opt.get("nur_haut") == "1":                                                                     # Baukasten: Kleidung bleibt unverändert (Stellen mit haut false färbt das Spiel nicht)
+if opt.get("eine_haut") == "1":                                                                    # eine Hautfarbe für alle: alle Pixel aus der Hauterkennung des Spiels schieben (kleinste Änderung je Pixel) → das Spiel färbt nichts um
+    o_ = np.array(im.pixels[:], np.float32).reshape(H, W, 4)[..., :3]; mx_, mn_ = o_.max(-1), o_.min(-1); sa_ = np.where(mx_ > 0, (mx_ - mn_) / np.maximum(mx_, 1e-6), 0)
+    trifft = ((o_[..., 0] - o_[..., 1]) > 0.125) & ((o_[..., 0] - o_[..., 2]) > 0.175) & (sa_ > 0.335)
+    a_ = o_.copy(); a_[..., 1] = np.maximum(o_[..., 1], o_[..., 0] - 0.125)                         # Grün anheben (r−g ≤ 0,125)
+    b_ = o_.copy(); b_[..., 2] = np.maximum(o_[..., 2], o_[..., 0] - 0.175)                         # Blau anheben (r−b ≤ 0,175)
+    k_ = np.clip(0.33 / np.maximum(sa_, 1e-6), 0, 1)[..., None]; c_ = mx_[..., None] - (mx_[..., None] - o_) * k_   # Sättigung senken
+    d = [np.abs(x - o_).sum(-1) for x in (a_, b_, c_)]; wahl = np.argmin(np.stack(d, -1), -1)
+    neu_ = np.where((wahl == 0)[..., None], a_, np.where((wahl == 1)[..., None], b_, c_))
+    rgb[:] = np.where(trifft[..., None], neu_, o_); print(f"haut_vorbereiten: eine Hautfarbe – {int(trifft.sum())} Pixel aus der Hauterkennung geschoben")
+    HAUTMASKE = None
+elif opt.get("nur_haut") == "1":                                                                     # Baukasten: Kleidung bleibt unverändert (Stellen mit haut false färbt das Spiel nicht)
     rgb[:] = np.array(im.pixels[:], np.float32).reshape(H, W, 4)[..., :3]
     HAUTMASKE = maske_stelle({"schaedel", "gesicht", "hals", "arme", "haende"})
 else: HAUTMASKE = None
