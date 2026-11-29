@@ -76,7 +76,7 @@ Fahrplan: `doku/quests/5-fahrplan.pdf` · Weltkonzept: `doku/quests/6-weltkonzep
 
 **29.11.: Großes Update live** (main 53b5fc03f): Ausgabe 3 + 4 + 5 und der Helden-Baukasten in einem Livegang. Als Nächstes kommen die Weiler (kleines Update), danach Bosse/Endgame.
 
-**29.11.: Helden-Hotfix live** (main 648920e62 + b64b1177a): 5 Hautfarben (nur Hautstellen, #202), keine Löcher/losen Ärmel, Hemd färbt nicht mit. Weiler (claude/ausgabe-weiler fdce9e2a7) in Prüfung, warten auf „live“.
+**29.11.: Helden-Hotfixe 1–4 live** (zuletzt Helden v3, main 67c0c0119). **Weiler live** (main d611750f2, Newsfeed „Weiler am Wegesrand“); danach Pipeline-Fix --no-renames, 7 fehlende Minikarten-Kacheln nachgeliefert (main e4ce22347). Alle Chats pausieren auf Wunsch des Nutzers. Nächstes: Bosse/Endgame (A6), später Helden v4.
 
 | Ausgabe | Inhalt | Stand |
 |---|---|---|
