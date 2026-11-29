@@ -93,7 +93,7 @@ lab, nlab = ndimage.label(geh); groesse = ndimage.sum(np.ones_like(lab), lab, ra
 gross = np.isin(lab, np.where(groesse >= 400)[0] + 1)
 BEREICH = geh & ~AUS & gross            # hier muss ein Gegnerplatz in Reichweite sein
 # KANON „Wege sind sicher“ (Nutzer 28.11.): kein Gegner greift auf einem Weg an – Plätze nur, wo der nächste Weg weiter weg ist als Wandern (4) + Aggro (bis 7)
-# + Reserve (2) + Versatz der Gruppe (1). Prüfung: werkzeug/welt/wegsicher.py, test/welt-wegsicher.test.mjs
+# + Reserve (2) + Versatz der Gruppe (1); die weiteren Glieder einer Gruppe (weltzonen.py: 2 Felder versetzt) prüft unten GLIED. Prüfung: werkzeug/welt/wegsicher.py, test/welt-wegsicher.test.mjs
 WEGABSTAND = 14
 DWEG = ndimage.distance_transform_edt(~np.isin(G, list('ekp')))
 frei_wegrand = DWEG > WEGABSTAND
@@ -197,11 +197,13 @@ fehlend, je_region = {}, {}
 # neue Plätze wählen nach einer festen Zahl aus ihrer Lage statt nach ihrer Nummer – so verschiebt ein neuer Ort nicht die Gegner der ganzen Welt
 _alt = os.path.join(W, 'gegnerplaetze.json')
 ALT_GP = {(p['x'], p['y']): p for p in (json.load(open(_alt, encoding='utf8')).get('plaetze', []) if os.path.exists(_alt) else []) if p['id'].startswith('gp_')}
+GLIED = [(0, 0), (2, 0), (0, 2), (2, 2), (-2, 0), (0, -2)]   # Versatz der Glieder wie in weltzonen.py (GP)
 for k, (x, y) in enumerate(neu_pkt):
     n = REG[y, x] or '?'; land, (lo, hi) = land_von(n, x, y) if n != '?' else ('?', (5, 20)); gel = gelaende_von(x, y)
     h = (int(x + X0) * 73856093 ^ int(y + Y0) * 19349663) & 0x7fffffff; a = ALT_GP.get((int(x + X0) + 0.5, int(y + Y0) + 0.5))
     if a and a.get('land') == land: g, anzahl = a['gegner'][0], a.get('anzahl', 1)
     else: g = waehle(gel, lo, hi, h % 997, land); anzahl = 3 if h % 6 == 0 else 2 if h % 3 == 0 else 1
+    while anzahl > 1 and DWEG[y + GLIED[anzahl - 1][1], x + GLIED[anzahl - 1][0]] <= WEGABSTAND + 0.75: anzahl -= 1   # „Wege sind sicher“: kein Glied der Gruppe näher am Weg (Lagerpunkt ist die Feldecke)
     modell = UMBENANNT[g][0] if g in UMBENANNT else g
     quelle = 'vorhanden' if g in VORHANDEN else ('vorhanden (' + UMBENANNT[g][0] + ')') if g in UMBENANNT else 'vorhanden (Systeme)' if g in IN_CONFIG and NEU[g][2].startswith('neu') else 'fehlt' if NEU[g][2].startswith('neu') else 'vorhanden (Figuren)'   # Figuren hat die Gegner der Konzepte gebaut (Zweig claude/tender-heisenberg-bruby2, Leitstelle 27.11.)
     if quelle == 'fehlt': f = fehlend.setdefault(g, {'gegner': g, 'stufe': NEU[g][0], 'gelaende': NEU[g][1], 'herkunft': NEU[g][2], 'plaetze': 0}); f['plaetze'] += 1
