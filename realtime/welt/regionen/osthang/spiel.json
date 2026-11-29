@@ -22,12 +22,12 @@
   {
    "id": "ko_21_l",
    "art": "lesen",
-   "x": 44.93,
-   "y": 89.46,
+   "x": 52.15,
+   "y": 100.4,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Hungerhof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Hungerhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -55,23 +55,23 @@
   {
    "id": "ko_32_l",
    "art": "lesen",
-   "x": 9.72,
-   "y": 316.7,
+   "x": 12.0,
+   "y": 315.7,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Eschenhof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Eschenhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
    "id": "ko_47_l",
    "art": "lesen",
-   "x": 26.03,
-   "y": 256.39,
+   "x": 25.94,
+   "y": 257.86,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Hof am Rotbach. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Hof am Rotbach. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -82,7 +82,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Bernds Hof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Bernds Hof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {

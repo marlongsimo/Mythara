@@ -12,6 +12,13 @@
   "sperren": [
    {
     "art": "rechteck",
+    "x0": 176,
+    "y0": 338,
+    "x1": 177,
+    "y1": 339
+   },
+   {
+    "art": "rechteck",
     "x0": 470,
     "y0": 366,
     "x1": 471,
@@ -51,13 +58,6 @@
     "y0": 287,
     "x1": 399,
     "y1": 288
-   },
-   {
-    "art": "rechteck",
-    "x0": 176,
-    "y0": 338,
-    "x1": 177,
-    "y1": 339
    },
    {
     "art": "rechteck",
@@ -199,8 +199,8 @@
   {
    "id": "ko_306_l",
    "art": "lesen",
-   "x": 106.0,
-   "y": 366.2,
+   "x": 106.28,
+   "y": 365.92,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -413,7 +413,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Glutkate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+    "text": "Glutkate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
    }
   },
   {
@@ -424,7 +424,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Glutruh. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+    "text": "Glutruh. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
    }
   },
   {
@@ -440,12 +440,6 @@
   }
  ],
  "senken": [
-  {
-   "x": 176.5,
-   "y": 338.5,
-   "r": 4,
-   "tiefe": 1.1
-  },
   {
    "x": 222.5,
    "y": 343,

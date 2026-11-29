@@ -17,7 +17,7 @@ if os.environ.get('KLEINORTE_ENTWURF'): FREIGEGEBEN = FREIGEGEBEN + ENTWURF
 # Weiler aus Kleinorten (KANON, Leitstelle 28.11.; eigenes kleines Update nach A3–A5): geeignete Kleinorte werden zu Weilern mit 3–4 Gebäuden im Stil des Landes.
 # Stufenweise, nach jeder Stufe Handy-Messung (mindestens 85 % der Bilder ohne Weiler). Steinkreise, Schreine, Ruinen, Höhlen, Banditen und Besonderheiten bleiben.
 WEILER_STUFEN = {'weiler1': ['hof', 'fischer'], 'weiler2': ['hirten', 'lager', 'jaeger', 'koehler', 'muehle'], 'weiler3': ['turm', 'leuchtfeuer']}
-WEILER_FREI = []   # freigegebene Stufen; Probe ohne Freigabe: KLEINORTE_WEILER=weiler1,weiler2
+WEILER_FREI = ['weiler1']   # freigegebene Stufen (Nutzer 29.11., #200: Variante a – Stufe 1, Höfe und Fischer, verschiedene Häuser); Probe weiterer: KLEINORTE_WEILER=weiler1,weiler2
 if os.environ.get('KLEINORTE_WEILER'): WEILER_FREI = [w for w in os.environ['KLEINORTE_WEILER'].split(',') if w in WEILER_STUFEN]
 WEILER_ARTEN = {a for w in WEILER_FREI for a in WEILER_STUFEN[w]}
 BIB = {o['id']: o for o in lies(W, 'bibliothek', 'objekte.json')['objekte']}

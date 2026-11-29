@@ -108,8 +108,8 @@
    "name": "Hof am Dorfteich",
    "art": "hof",
    "land": "Grenzland",
-   "x": 6384.3,
-   "y": 6570.8,
+   "x": 6381.0,
+   "y": 6565.0,
    "lesestelle": "ko_9_l",
    "besonders": false,
    "abseits": false,
@@ -252,8 +252,8 @@
    "name": "Hungerhof",
    "art": "hof",
    "land": "Grenzland",
-   "x": 6635.0,
-   "y": 6488.4,
+   "x": 6644.1,
+   "y": 6498.2,
    "lesestelle": "ko_21_l",
    "besonders": false,
    "abseits": false,
@@ -300,8 +300,8 @@
    "name": "Spukhof",
    "art": "hof",
    "land": "Grenzland",
-   "x": 6444.9,
-   "y": 6491.0,
+   "x": 6441.1,
+   "y": 6501.8,
    "lesestelle": "ko_25_l",
    "besonders": false,
    "abseits": false,
@@ -384,8 +384,8 @@
    "name": "Eschenhof",
    "art": "hof",
    "land": "Grenzland",
-   "x": 6601.7,
-   "y": 6714.5,
+   "x": 6604.0,
+   "y": 6713.5,
    "lesestelle": "ko_32_l",
    "besonders": false,
    "abseits": false,
@@ -528,8 +528,8 @@
    "name": "Hinter den Birken",
    "art": "hof",
    "land": "Grenzland",
-   "x": 6273.0,
-   "y": 6349.0,
+   "x": 6283.7,
+   "y": 6340.2,
    "lesestelle": "ko_44_l",
    "besonders": false,
    "abseits": false,
@@ -564,8 +564,8 @@
    "name": "Hof am Rotbach",
    "art": "hof",
    "land": "Grenzland",
-   "x": 6616.1,
-   "y": 6655.3,
+   "x": 6616.8,
+   "y": 6656.0,
    "lesestelle": "ko_47_l",
    "besonders": false,
    "abseits": false,
@@ -852,8 +852,8 @@
    "name": "Volkers Hof",
    "art": "hof",
    "land": "Fahle Weiten",
-   "x": 6366.2,
-   "y": 6286.6,
+   "x": 6367.8,
+   "y": 6286.8,
    "lesestelle": "ko_71_l",
    "besonders": false,
    "abseits": false,
@@ -3528,8 +3528,8 @@
    "name": "Das Skelett im Sand",
    "art": "stein",
    "land": "Glutsande",
-   "x": 7385.5,
-   "y": 6994.8,
+   "x": 7385.0,
+   "y": 6994.0,
    "lesestelle": "ko_296_l",
    "besonders": true,
    "abseits": true,
@@ -3648,8 +3648,8 @@
    "name": "Plündererlager",
    "art": "banditen",
    "land": "Glutsande",
-   "x": 7018.0,
-   "y": 6700.0,
+   "x": 7018.3,
+   "y": 6699.7,
    "lesestelle": "ko_306_l",
    "besonders": false,
    "abseits": true,
@@ -3696,8 +3696,8 @@
    "name": "Ziegenrast",
    "art": "hirten",
    "land": "Glutsande",
-   "x": 7402.2,
-   "y": 6651.5,
+   "x": 7400.1,
+   "y": 6656.3,
    "lesestelle": "ko_310_l",
    "besonders": false,
    "abseits": false,
@@ -3732,8 +3732,8 @@
    "name": "Aschelager",
    "art": "lager",
    "land": "Glutsande",
-   "x": 6951.3,
-   "y": 6874.0,
+   "x": 6948.0,
+   "y": 6871.0,
    "lesestelle": "ko_313_l",
    "besonders": false,
    "abseits": false,
@@ -4536,8 +4536,8 @@
    "name": "Witwenhof",
    "art": "hof",
    "land": "Glutsande",
-   "x": 6763.9,
-   "y": 6810.1,
+   "x": 6764.8,
+   "y": 6808.6,
    "lesestelle": "ko_380_l",
    "besonders": false,
    "abseits": false,
@@ -4644,8 +4644,8 @@
    "name": "Dünenfeld",
    "art": "hirten",
    "land": "Glutsande",
-   "x": 6975.8,
-   "y": 6813.6,
+   "x": 6976.7,
+   "y": 6814.7,
    "lesestelle": "ko_389_l",
    "besonders": false,
    "abseits": false,
@@ -5268,8 +5268,8 @@
    "name": "Kieselnest",
    "art": "banditen",
    "land": "Küste",
-   "x": 6091.0,
-   "y": 6844.0,
+   "x": 6096.6,
+   "y": 6839.4,
    "lesestelle": "ko_441_l",
    "besonders": false,
    "abseits": true,
@@ -5304,8 +5304,8 @@
    "name": "Mangrovenruh",
    "art": "ruine",
    "land": "Küste",
-   "x": 6118.9,
-   "y": 7094.8,
+   "x": 6117.6,
+   "y": 7096.7,
    "lesestelle": "ko_444_l",
    "besonders": false,
    "abseits": true,
@@ -5400,8 +5400,8 @@
    "name": "Die Steinernen Wächter",
    "art": "stein",
    "land": "Süden/Westen",
-   "x": 6304.5,
-   "y": 6830.7,
+   "x": 6304.8,
+   "y": 6827.9,
    "lesestelle": "ko_452_l",
    "besonders": true,
    "abseits": true,
@@ -5568,8 +5568,8 @@
    "name": "Unterm Blätterdach",
    "art": "weiler",
    "land": "Süden/Westen",
-   "x": 6257.7,
-   "y": 7061.1,
+   "x": 6251.0,
+   "y": 7060.0,
    "lesestelle": "ko_466_l",
    "besonders": false,
    "abseits": false,
@@ -5736,7 +5736,7 @@
    "name": "Tukanlager",
    "art": "jaeger",
    "land": "Süden/Westen",
-   "x": 6422.1,
+   "x": 6424.6,
    "y": 6853.1,
    "lesestelle": "ko_480_l",
    "besonders": false,
@@ -5844,8 +5844,8 @@
    "name": "Tukanwarte",
    "art": "turm",
    "land": "Süden/Westen",
-   "x": 6271.2,
-   "y": 7146.7,
+   "x": 6276.7,
+   "y": 7153.2,
    "lesestelle": "ko_489_l",
    "besonders": false,
    "abseits": false,
@@ -5952,8 +5952,8 @@
    "name": "Über der Klamm",
    "art": "hof",
    "land": "Hochlande",
-   "x": 6887.6,
-   "y": 5832.5,
+   "x": 6885.0,
+   "y": 5829.4,
    "lesestelle": "ko_498_l",
    "besonders": false,
    "abseits": false,
@@ -6528,8 +6528,8 @@
    "name": "Sturmkate",
    "art": "fischer",
    "land": "Hochlande",
-   "x": 6912.0,
-   "y": 5953.0,
+   "x": 6913.6,
+   "y": 5945.1,
    "lesestelle": "ko_546_l",
    "besonders": false,
    "abseits": false,
@@ -7320,8 +7320,8 @@
    "name": "Zirbenborn",
    "art": "brunnen",
    "land": "Hochlande",
-   "x": 6947.2,
-   "y": 5802.6,
+   "x": 6947.1,
+   "y": 5802.1,
    "lesestelle": "ko_612_l",
    "besonders": false,
    "abseits": false,
@@ -7452,8 +7452,8 @@
   [
    "Hof am Dorfteich",
    "Gehöft",
-   6384.3,
-   6570.8
+   6381.0,
+   6565.0
   ],
   [
    "Nesselnest",
@@ -7524,8 +7524,8 @@
   [
    "Hungerhof",
    "Gehöft",
-   6635.0,
-   6488.4
+   6644.1,
+   6498.2
   ],
   [
    "Hilles Turm",
@@ -7548,8 +7548,8 @@
   [
    "Spukhof",
    "Gehöft",
-   6444.9,
-   6491.0
+   6441.1,
+   6501.8
   ],
   [
    "Telses Schrein",
@@ -7590,8 +7590,8 @@
   [
    "Eschenhof",
    "Gehöft",
-   6601.7,
-   6714.5
+   6604.0,
+   6713.5
   ],
   [
    "Lerchenhof",
@@ -7662,8 +7662,8 @@
   [
    "Hinter den Birken",
    "Gehöft",
-   6273.0,
-   6349.0
+   6283.7,
+   6340.2
   ],
   [
    "Hasellager",
@@ -7680,8 +7680,8 @@
   [
    "Hof am Rotbach",
    "Gehöft",
-   6616.1,
-   6655.3
+   6616.8,
+   6656.0
   ],
   [
    "Bernds Hof",
@@ -7824,8 +7824,8 @@
   [
    "Volkers Hof",
    "Gehöft",
-   6366.2,
-   6286.6
+   6367.8,
+   6286.8
   ],
   [
    "Schwarzhof",
@@ -9162,8 +9162,8 @@
   [
    "Das Skelett im Sand",
    "Ort",
-   7385.5,
-   6994.8
+   7385.0,
+   6994.0
   ],
   [
    "Dattellager",
@@ -9222,8 +9222,8 @@
   [
    "Plündererlager",
    "Lager",
-   7018.0,
-   6700.0
+   7018.3,
+   6699.7
   ],
   [
    "Am Rand der Glut",
@@ -9246,8 +9246,8 @@
   [
    "Ziegenrast",
    "Ort",
-   7402.2,
-   6651.5
+   7400.1,
+   6656.3
   ],
   [
    "Rahims Brunnen",
@@ -9264,8 +9264,8 @@
   [
    "Aschelager",
    "Ort",
-   6951.3,
-   6874.0
+   6948.0,
+   6871.0
   ],
   [
    "Am Glasfeld",
@@ -9666,8 +9666,8 @@
   [
    "Witwenhof",
    "Gehöft",
-   6763.9,
-   6810.1
+   6764.8,
+   6808.6
   ],
   [
    "Geierpferch",
@@ -9720,8 +9720,8 @@
   [
    "Dünenfeld",
    "Ort",
-   6975.8,
-   6813.6
+   6976.7,
+   6814.7
   ],
   [
    "Sonnenpferch",
@@ -10032,8 +10032,8 @@
   [
    "Kieselnest",
    "Lager",
-   6091.0,
-   6844.0
+   6096.6,
+   6839.4
   ],
   [
    "Kjells Hof",
@@ -10050,8 +10050,8 @@
   [
    "Mangrovenruh",
    "Ruine",
-   6118.9,
-   7094.8
+   6117.6,
+   7096.7
   ],
   [
    "Wellenmühle",
@@ -10098,8 +10098,8 @@
   [
    "Die Steinernen Wächter",
    "Ort",
-   6304.5,
-   6830.7
+   6304.8,
+   6827.9
   ],
   [
    "Rankenmeiler",
@@ -10182,8 +10182,8 @@
   [
    "Unterm Blätterdach",
    "Ort",
-   6257.7,
-   7061.1
+   6251.0,
+   7060.0
   ],
   [
    "Kanoas Jagdhütte",
@@ -10266,7 +10266,7 @@
   [
    "Tukanlager",
    "Ort",
-   6422.1,
+   6424.6,
    6853.1
   ],
   [
@@ -10320,8 +10320,8 @@
   [
    "Tukanwarte",
    "Ort",
-   6271.2,
-   7146.7
+   6276.7,
+   7153.2
   ],
   [
    "Feigenschrein",
@@ -10374,8 +10374,8 @@
   [
    "Über der Klamm",
    "Gehöft",
-   6887.6,
-   5832.5
+   6885.0,
+   5829.4
   ],
   [
    "Erzwinkel",
@@ -10662,8 +10662,8 @@
   [
    "Sturmkate",
    "Ort",
-   6912.0,
-   5953.0
+   6913.6,
+   5945.1
   ],
   [
    "Gorms Hof",
@@ -11058,8 +11058,8 @@
   [
    "Zirbenborn",
    "Ort",
-   6947.2,
-   5802.6
+   6947.1,
+   5802.1
   ],
   [
    "Eisenbrunnen",

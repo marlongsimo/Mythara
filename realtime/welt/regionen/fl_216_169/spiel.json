@@ -12,132 +12,6 @@
   "sperren": [
    {
     "art": "rechteck",
-    "x0": 11,
-    "y0": 439,
-    "x1": 12,
-    "y1": 440
-   },
-   {
-    "art": "rechteck",
-    "x0": 6,
-    "y0": 437,
-    "x1": 7,
-    "y1": 438
-   },
-   {
-    "art": "rechteck",
-    "x0": 10,
-    "y0": 433,
-    "x1": 11,
-    "y1": 434
-   },
-   {
-    "art": "rechteck",
-    "x0": 206,
-    "y0": 437,
-    "x1": 207,
-    "y1": 438
-   },
-   {
-    "art": "rechteck",
-    "x0": 201,
-    "y0": 435,
-    "x1": 202,
-    "y1": 436
-   },
-   {
-    "art": "rechteck",
-    "x0": 205,
-    "y0": 431,
-    "x1": 206,
-    "y1": 432
-   },
-   {
-    "art": "rechteck",
-    "x0": 55,
-    "y0": 342,
-    "x1": 56,
-    "y1": 343
-   },
-   {
-    "art": "rechteck",
-    "x0": 50,
-    "y0": 340,
-    "x1": 51,
-    "y1": 341
-   },
-   {
-    "art": "rechteck",
-    "x0": 54,
-    "y0": 336,
-    "x1": 55,
-    "y1": 337
-   },
-   {
-    "art": "rechteck",
-    "x0": 69,
-    "y0": 241,
-    "x1": 70,
-    "y1": 242
-   },
-   {
-    "art": "rechteck",
-    "x0": 64,
-    "y0": 239,
-    "x1": 65,
-    "y1": 240
-   },
-   {
-    "art": "rechteck",
-    "x0": 68,
-    "y0": 235,
-    "x1": 69,
-    "y1": 236
-   },
-   {
-    "art": "rechteck",
-    "x0": 336,
-    "y0": 255,
-    "x1": 337,
-    "y1": 256
-   },
-   {
-    "art": "rechteck",
-    "x0": 331,
-    "y0": 253,
-    "x1": 332,
-    "y1": 254
-   },
-   {
-    "art": "rechteck",
-    "x0": 335,
-    "y0": 249,
-    "x1": 336,
-    "y1": 250
-   },
-   {
-    "art": "rechteck",
-    "x0": 357,
-    "y0": 151,
-    "x1": 358,
-    "y1": 152
-   },
-   {
-    "art": "rechteck",
-    "x0": 352,
-    "y0": 149,
-    "x1": 353,
-    "y1": 150
-   },
-   {
-    "art": "rechteck",
-    "x0": 356,
-    "y0": 145,
-    "x1": 357,
-    "y1": 146
-   },
-   {
-    "art": "rechteck",
     "x0": 447,
     "y0": 255,
     "x1": 448,
@@ -254,181 +128,6 @@
     "y0": 27,
     "x1": 377,
     "y1": 28
-   },
-   {
-    "art": "rechteck",
-    "x0": 264,
-    "y0": 373,
-    "x1": 265,
-    "y1": 374
-   },
-   {
-    "art": "rechteck",
-    "x0": 260,
-    "y0": 374,
-    "x1": 261,
-    "y1": 375
-   },
-   {
-    "art": "rechteck",
-    "x0": 259,
-    "y0": 371,
-    "x1": 260,
-    "y1": 372
-   },
-   {
-    "art": "rechteck",
-    "x0": 262,
-    "y0": 370,
-    "x1": 263,
-    "y1": 371
-   },
-   {
-    "art": "rechteck",
-    "x0": 72,
-    "y0": 197,
-    "x1": 73,
-    "y1": 198
-   },
-   {
-    "art": "rechteck",
-    "x0": 67,
-    "y0": 197,
-    "x1": 68,
-    "y1": 198
-   },
-   {
-    "art": "rechteck",
-    "x0": 69,
-    "y0": 193,
-    "x1": 70,
-    "y1": 194
-   },
-   {
-    "art": "rechteck",
-    "x0": 28,
-    "y0": 113,
-    "x1": 29,
-    "y1": 114
-   },
-   {
-    "art": "rechteck",
-    "x0": 23,
-    "y0": 114,
-    "x1": 24,
-    "y1": 115
-   },
-   {
-    "art": "rechteck",
-    "x0": 25,
-    "y0": 110,
-    "x1": 26,
-    "y1": 111
-   },
-   {
-    "art": "rechteck",
-    "x0": 42,
-    "y0": 399,
-    "x1": 43,
-    "y1": 400
-   },
-   {
-    "art": "rechteck",
-    "x0": 37,
-    "y0": 400,
-    "x1": 38,
-    "y1": 401
-   },
-   {
-    "art": "rechteck",
-    "x0": 39,
-    "y0": 396,
-    "x1": 40,
-    "y1": 397
-   },
-   {
-    "art": "rechteck",
-    "x0": 62,
-    "y0": 300,
-    "x1": 63,
-    "y1": 301
-   },
-   {
-    "art": "rechteck",
-    "x0": 57,
-    "y0": 301,
-    "x1": 58,
-    "y1": 302
-   },
-   {
-    "art": "rechteck",
-    "x0": 59,
-    "y0": 297,
-    "x1": 60,
-    "y1": 298
-   },
-   {
-    "art": "rechteck",
-    "x0": 52,
-    "y0": 149,
-    "x1": 53,
-    "y1": 150
-   },
-   {
-    "art": "rechteck",
-    "x0": 47,
-    "y0": 150,
-    "x1": 48,
-    "y1": 151
-   },
-   {
-    "art": "rechteck",
-    "x0": 49,
-    "y0": 146,
-    "x1": 50,
-    "y1": 147
-   },
-   {
-    "art": "rechteck",
-    "x0": 329,
-    "y0": 349,
-    "x1": 330,
-    "y1": 350
-   },
-   {
-    "art": "rechteck",
-    "x0": 324,
-    "y0": 350,
-    "x1": 325,
-    "y1": 351
-   },
-   {
-    "art": "rechteck",
-    "x0": 326,
-    "y0": 346,
-    "x1": 327,
-    "y1": 347
-   },
-   {
-    "art": "rechteck",
-    "x0": 366,
-    "y0": 90,
-    "x1": 367,
-    "y1": 91
-   },
-   {
-    "art": "rechteck",
-    "x0": 361,
-    "y0": 91,
-    "x1": 362,
-    "y1": 92
-   },
-   {
-    "art": "rechteck",
-    "x0": 363,
-    "y0": 87,
-    "x1": 364,
-    "y1": 88
    },
    {
     "art": "rechteck",
@@ -833,7 +532,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Silberhof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Silberhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -866,7 +565,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Sturmhof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Sturmhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -899,7 +598,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Hirschhof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Hirschhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -943,7 +642,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Gamshof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Gamshof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -954,7 +653,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Gorms Hof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Gorms Hof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -987,7 +686,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Hof am Gletscherbach. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Hof am Gletscherbach. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -1075,7 +774,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Wolkenhof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Wolkenhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -1086,7 +785,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Adlerhof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Adlerhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -1180,8 +879,8 @@
   {
    "id": "ko_612_l",
    "art": "lesen",
-   "x": 35.17,
-   "y": 396.83,
+   "x": 35.12,
+   "y": 396.3,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -1238,54 +937,6 @@
   }
  ],
  "senken": [
-  {
-   "x": 261.8,
-   "y": 372.4,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
-   "x": 69.6,
-   "y": 196.2,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
-   "x": 25.7,
-   "y": 112.9,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
-   "x": 39.7,
-   "y": 398.9,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
-   "x": 59.7,
-   "y": 299.9,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
-   "x": 49.7,
-   "y": 148.9,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
-   "x": 326.7,
-   "y": 348.9,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
-   "x": 363.7,
-   "y": 89.9,
-   "r": 5,
-   "tiefe": 1.1
-  },
   {
    "x": 200.4,
    "y": 396.5,

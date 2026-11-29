@@ -12,90 +12,6 @@
   "sperren": [
    {
     "art": "rechteck",
-    "x0": 421,
-    "y0": 422,
-    "x1": 422,
-    "y1": 423
-   },
-   {
-    "art": "rechteck",
-    "x0": 416,
-    "y0": 420,
-    "x1": 417,
-    "y1": 421
-   },
-   {
-    "art": "rechteck",
-    "x0": 420,
-    "y0": 416,
-    "x1": 421,
-    "y1": 417
-   },
-   {
-    "art": "rechteck",
-    "x0": 466,
-    "y0": 365,
-    "x1": 467,
-    "y1": 366
-   },
-   {
-    "art": "rechteck",
-    "x0": 461,
-    "y0": 363,
-    "x1": 462,
-    "y1": 364
-   },
-   {
-    "art": "rechteck",
-    "x0": 465,
-    "y0": 359,
-    "x1": 466,
-    "y1": 360
-   },
-   {
-    "art": "rechteck",
-    "x0": 354,
-    "y0": 371,
-    "x1": 355,
-    "y1": 372
-   },
-   {
-    "art": "rechteck",
-    "x0": 349,
-    "y0": 369,
-    "x1": 350,
-    "y1": 370
-   },
-   {
-    "art": "rechteck",
-    "x0": 353,
-    "y0": 365,
-    "x1": 354,
-    "y1": 366
-   },
-   {
-    "art": "rechteck",
-    "x0": 317,
-    "y0": 393,
-    "x1": 318,
-    "y1": 394
-   },
-   {
-    "art": "rechteck",
-    "x0": 312,
-    "y0": 391,
-    "x1": 313,
-    "y1": 392
-   },
-   {
-    "art": "rechteck",
-    "x0": 316,
-    "y0": 387,
-    "x1": 317,
-    "y1": 388
-   },
-   {
-    "art": "rechteck",
     "x0": 250,
     "y0": 387,
     "x1": 251,
@@ -114,90 +30,6 @@
     "y0": 381,
     "x1": 250,
     "y1": 382
-   },
-   {
-    "art": "rechteck",
-    "x0": 410,
-    "y0": 405,
-    "x1": 411,
-    "y1": 406
-   },
-   {
-    "art": "rechteck",
-    "x0": 406,
-    "y0": 405,
-    "x1": 407,
-    "y1": 406
-   },
-   {
-    "art": "rechteck",
-    "x0": 408,
-    "y0": 401,
-    "x1": 409,
-    "y1": 402
-   },
-   {
-    "art": "rechteck",
-    "x0": 279,
-    "y0": 394,
-    "x1": 280,
-    "y1": 395
-   },
-   {
-    "art": "rechteck",
-    "x0": 274,
-    "y0": 395,
-    "x1": 275,
-    "y1": 396
-   },
-   {
-    "art": "rechteck",
-    "x0": 276,
-    "y0": 391,
-    "x1": 277,
-    "y1": 392
-   },
-   {
-    "art": "rechteck",
-    "x0": 471,
-    "y0": 417,
-    "x1": 472,
-    "y1": 418
-   },
-   {
-    "art": "rechteck",
-    "x0": 467,
-    "y0": 418,
-    "x1": 468,
-    "y1": 419
-   },
-   {
-    "art": "rechteck",
-    "x0": 468,
-    "y0": 414,
-    "x1": 469,
-    "y1": 415
-   },
-   {
-    "art": "rechteck",
-    "x0": 454,
-    "y0": 328,
-    "x1": 455,
-    "y1": 329
-   },
-   {
-    "art": "rechteck",
-    "x0": 450,
-    "y0": 329,
-    "x1": 451,
-    "y1": 330
-   },
-   {
-    "art": "rechteck",
-    "x0": 452,
-    "y0": 325,
-    "x1": 453,
-    "y1": 326
    },
    {
     "art": "rechteck",
@@ -471,7 +303,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Schwarzhof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Schwarzhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -504,7 +336,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Torfkate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+    "text": "Torfkate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
    }
   },
   {
@@ -581,7 +413,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Erikahof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Erikahof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -636,7 +468,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Reusenhütte. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+    "text": "Reusenhütte. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
    }
   },
   {
@@ -658,7 +490,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Nebelkate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+    "text": "Nebelkate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
    }
   },
   {
@@ -674,30 +506,6 @@
   }
  ],
  "senken": [
-  {
-   "x": 408.4,
-   "y": 404,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
-   "x": 276.7,
-   "y": 393.7,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
-   "x": 469.1,
-   "y": 416.9,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
-   "x": 452.5,
-   "y": 328,
-   "r": 5,
-   "tiefe": 1.1
-  },
   {
    "x": 236.1,
    "y": 367.1,
