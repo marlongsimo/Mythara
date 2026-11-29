@@ -133,7 +133,6 @@
  {"id":"bruecke_10","objekt":"dorf_bruecke_01","x":83,"y":43.6},
  {"id":"bruecke_11","objekt":"dorf_bruecke_01","x":77,"y":43.6},
  {"id":"fass_24","objekt":"dorf_fass_01","x":34.5,"y":43.5},
- {"id":"holzstapel_25","objekt":"dorf_holzstapel_01","x":67.6,"y":44.2},
  {"id":"b0059","objekt":"stil_eiche_02","x":122.5,"y":44.5,"s":1.03,"spiegeln":true},
  {"id":"b0128","objekt":"stil_tanne_01","x":96.5,"y":45.5,"s":1.07},
  {"id":"b0052","objekt":"stil_eiche_02","x":116.5,"y":45.5,"s":1.23},

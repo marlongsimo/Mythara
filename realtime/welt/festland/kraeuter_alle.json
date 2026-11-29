@@ -18,22 +18,22 @@
   {
    "id": "wegerich_3",
    "art": "wegerich",
-   "x": 6453.5,
-   "y": 6437.5,
+   "x": 6423.5,
+   "y": 6431.5,
    "region": "waldmark"
   },
   {
    "id": "wegerich_4",
    "art": "wegerich",
-   "x": 6423.5,
-   "y": 6431.5,
+   "x": 6435.5,
+   "y": 6437.5,
    "region": "waldmark"
   },
   {
    "id": "wegerich_5",
    "art": "wegerich",
    "x": 6435.5,
-   "y": 6437.5,
+   "y": 6428.5,
    "region": "waldmark"
   },
   {
@@ -275,27 +275,6 @@
    "region": "fl_186_211"
   },
   {
-   "id": "hochlande_eisenhut_9",
-   "art": "eisenhut",
-   "x": 7100.5,
-   "y": 5478.5,
-   "region": "fl_216_169"
-  },
-  {
-   "id": "hochlande_nebelkraut_10",
-   "art": "nebelkraut",
-   "x": 7107.5,
-   "y": 5464.5,
-   "region": "fl_216_169"
-  },
-  {
-   "id": "hochlande_eisenhut_1",
-   "art": "eisenhut",
-   "x": 7003.5,
-   "y": 5543.5,
-   "region": "fl_216_169"
-  },
-  {
    "id": "hochlande_nebelkraut_2",
    "art": "nebelkraut",
    "x": 7107.5,
@@ -335,6 +314,27 @@
    "art": "eisenhut",
    "x": 6947.5,
    "y": 5642.5,
+   "region": "fl_216_169"
+  },
+  {
+   "id": "hochlande_eisenhut_9",
+   "art": "eisenhut",
+   "x": 7100.5,
+   "y": 5478.5,
+   "region": "fl_216_169"
+  },
+  {
+   "id": "hochlande_nebelkraut_10",
+   "art": "nebelkraut",
+   "x": 7107.5,
+   "y": 5464.5,
+   "region": "fl_216_169"
+  },
+  {
+   "id": "hochlande_eisenhut_1",
+   "art": "eisenhut",
+   "x": 7003.5,
+   "y": 5543.5,
    "region": "fl_216_169"
   },
   {
