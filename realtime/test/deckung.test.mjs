@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { readFileSync, existsSync, unlinkSync } from "node:fs";
 const WURZEL = new URL("..", import.meta.url).pathname, DATEI = join(tmpdir(), `riftmere-deckung-${process.pid}.mjs`);
 await build({ entryPoints: [join(WURZEL, "client/src/welt3d/deckung.ts")], bundle: true, platform: "node", format: "esm", outfile: DATEI, logLevel: "error" });
-const { datenAn, deckungAn, hautBezug, verdecktDurch } = await import(DATEI); unlinkSync(DATEI);
+const { datenAn, deckungAn, deckungIn, hautBezug, verdecktDurch } = await import(DATEI); unlinkSync(DATEI);
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
 const teil = (id) => id.replace(/[.[\]:/]/g, ""); /* wie held3d.ts */
 
@@ -30,6 +30,10 @@ console.log("Regeln");
 { const eltern = { userData: { verdeckt: ["rumpf", 3], haar: false } }, kind = { userData: {}, parent: eltern };
   const d = deckungAn(kind); check(d && d.verdeckt.join() === "rumpf" && d.haar === false && d.bart === true, "Deckung vom Elternknoten, fehlender Bart = bleibt, ungültige Stellen fallen weg");
   check(deckungAn({ userData: { stelle: "rumpf" } }) === null && datenAn(null, "x") === null, "Knoten ohne Deckung: keine");
+  const netze = [{ isMesh: true, userData: { verdeckt: ["rumpf"], haar: true, bart: true } }, { isMesh: true, userData: { verdeckt: ["arme", "rumpf"], haar: true, bart: false } }, { isMesh: false, userData: { verdeckt: ["beine"] } }, { isMesh: true, userData: {} }];
+  const ganz = deckungIn({ traverse: (fn) => netze.forEach(fn) });
+  check(ganz && ganz.verdeckt.join() === "rumpf,arme" && ganz.haar && !ganz.bart, `Teil aus mehreren Netzen: Deckung aus allen Netzen (${ganz && ganz.verdeckt.join(", ")}; Bart aus, sobald ein Netz ihn verdeckt)`);
+  check(deckungIn({ traverse: (fn) => [{ isMesh: true, userData: {} }].forEach(fn) }) === null, "Teil ohne Angabe an allen Netzen: keine Deckung");
   check(hautBezug({ userData: { stelle: "arme", haut_bezug: 135.1 } }) === 135.1 && hautBezug({ userData: { haut_bezug: 0 } }) === null && hautBezug({ userData: {} }) === null, "Hautbezug aus der Grundfigur, sonst keiner"); }
 
 /** glTF-JSON einer .glb (nur der JSON-Block) */
