@@ -132,8 +132,9 @@ for rid, l in SUEDEN.items(): BESONDERS.setdefault(rid, {"leine": 12, "wandern":
 LAGER_ORT = [
     # F2 „Fünf Glutskorpione vertreiben“ (SALZPFANNE.skorpione 7330|6646 in shared/quest_f_orte.ts): südlich der Salzbecken
     ("glutskorpion", 7330, 6648), ("glutskorpion", 7327, 6650), ("glutskorpion", 7333, 6650), ("glutskorpion", 7325, 6647), ("glutskorpion", 7335, 6647),
-    # F1 „Ende des Grases“ (KANAL 7046|6852 in shared/quest_f_orte.ts): zwei Säbel- und ein Bogenräuber am ausgetrockneten Kanal – fest, unabhängig von den Gegnerplätzen der Welt
-    ("karawanenraeuber_saebel", 7044, 6846), ("karawanenraeuber_saebel", 7048, 6846), ("karawanenraeuber_bogen", 7046, 6844),
+    # F1 „Ende des Grases“ (KANAL 7114|6852 in shared/quest_f_orte.ts, seit #155; vorher 7046|6852): zwei Säbel- und ein Bogenräuber am ausgetrockneten Kanal –
+    # fest, unabhängig von den Gegnerplätzen der Welt (sonst stand dort, je nach Lauf, eine Hyäne oder eine Dreiergruppe der Gegnerplätze)
+    ("karawanenraeuber_saebel", 7112, 6846), ("karawanenraeuber_saebel", 7116, 6846), ("karawanenraeuber_bogen", 7114, 6844),
 ]
 for (art_, lx, ly) in LAGER_ORT:
     for rid_, e_ in welt["regionen"].items():

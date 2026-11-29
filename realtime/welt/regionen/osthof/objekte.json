@@ -20,7 +20,6 @@
  {"id":"brunnen_12","objekt":"dorf_brunnen_01","x":33.6,"y":31.2},
  {"id":"b0180","objekt":"stil_eiche_01","x":90.5,"y":31.5,"s":0.99,"spiegeln":true},
  {"id":"b0043","objekt":"stil_eiche_02","x":94.5,"y":31.5,"s":1.16},
- {"id":"karren_hoch_4","objekt":"k_karren_hoch","x":36,"y":34.67},
  {"id":"kuerbisse_9","objekt":"dorf_kuerbisse_01","x":31,"y":34.6},
  {"id":"b0147","objekt":"stil_tanne_01","x":93.5,"y":35.5,"s":1.05},
  {"id":"zaun_13","objekt":"dorf_zaun_01","x":51,"y":39.6},

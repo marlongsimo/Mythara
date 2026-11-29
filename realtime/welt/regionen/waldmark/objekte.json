@@ -54,7 +54,6 @@
  {"id":"taverne_fass_1","objekt":"dorf_fass_01","x":24.5,"y":30.5},
  {"id":"taverne_bank","objekt":"dorf_bank_01","x":31.6,"y":30.9},
  {"id":"bank","objekt":"waldmark_bank_01","x":78,"y":31},
- {"id":"taverne_fass_2","objekt":"dorf_fass_01","x":25.5,"y":31.5},
  {"id":"schmiede_kiste","objekt":"dorf_kiste_01","x":72.6,"y":31.3},
  {"id":"b0042","objekt":"stil_tanne_01","x":89.5,"y":32.5,"s":1.12},
  {"id":"b0004","objekt":"stil_eiche_02","x":9.5,"y":32.5,"s":1.06},

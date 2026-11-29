@@ -2,6 +2,21 @@
   "hinweis": "Neuigkeiten und Nachrichten der Landing-Page (willkommen.html). Neueste zuerst. bild: Datei in img/echtzeit/start/ (kristall, rabe, lager, burg, insel). Nachrichten: art system (roter Punkt) oder info (goldener Punkt); jede id wird einmal als ungelesen gezählt.",
   "neuigkeiten": [
     {
+      "id": "n-ausgabe-3-5",
+      "datum": "2026-11-29",
+      "bild": "insel",
+      "titel": "Großes Update: Ankerholm, Tod und Handwerk",
+      "aufhaenger": "Eine Einsteiger-Insel, über 300 neue Orte, ein Tod mit Folgen und viel Neues für das Handwerk.",
+      "text": "Neue Heldinnen und Helden beginnen auf Ankerholm, die Welt wird dichter und sicherer, der Tod hat Folgen, und Gegnerbeute fließt in die Berufe.",
+      "artikel": [
+        "Gestrandet auf Ankerholm: Neue Heldinnen und Helden beginnen auf Ankerholm, einer kleinen Insel vor der Küste. In rund zwölf Minuten lernst du dort Holz fällen, Erz schürfen, schmelzen und schmieden, fischen und kochen und probierst an drei Übungspuppen Nahkampf, Fernkampf und Magie aus. Zum Schluss stellst du dich den Plünderern und dem Schwarzen Ole, suchst dir einen Trainingssatz aus und setzt zur Waldmark über. Eine Tafel mit Zielpfeil zeigt dir jederzeit den nächsten Schritt. Im Heldeneditor wählst du jetzt nur noch dein Aussehen. Wer schon unterwegs ist, muss nicht zurück auf die Insel.",
+        "Die Welt wird dichter: Über 300 neue kleine Orte sind in den Glutsanden, an der Küste, im Süden, im Westen und in den Hochlanden entstanden, darunter der Adlerhorst, das Eiserne Kreuz, der Schlafende Riese und das Gläserne Feld. Die Wege sind jetzt sicher: Auf Straßen und Pfaden greift dich kein Gegner mehr an. Gebäude stehen nicht mehr mitten im Weg. Die Fahlen Weiten sind lichter und laufen flüssiger.",
+        "Der Tod hat Folgen: Wer fällt, erwacht in der Waldmark und behält seine fünf wertvollsten Plätze, dazu alles Gebundene und alle Questgegenstände. Splitter fallen immer. Der Rest bleibt auf einem Todeshaufen: 30 Minuten nur für dich, danach 30 Minuten für alle. Deine Bank ist immer sicher. Federmutter, Wrackkapitän, Tjark und die Kammer des Rotmantels sind sichere Bosse. Grauer Hauptmann, Oberster Rabenpriester, Sandmutter, Grumhold, Sturmschwinge und Frostwitwe sind gefährlich: Dort verlierst du alles außer dem Nicht-Handelbaren. Ein Warnschild am Eingang und eine Rückfrage zeigen dir, worauf du dich einlässt.",
+        "Handwerk mit Gegnerbeute: Krebsscheren, Federn, Wolfsfell, Chitin, Wachtstein und Grünlicht-Kerne haben endlich eine Verwendung. Kochen: Krebsscheren in Salzkruste und Scherenragout. Kräuterkunde: Panzersud, Steinhaut (sehr stark) und der Leichtfuß-Trank (10 % schneller laufen). Fischen: Federköder für Hering, Klippenbarsch und Seeaal. Handwerk: die Fellhaube und Fellfutter für legendäre Jägerrüstung. Schmieden: Chitinplatten für den Sternenschild und Wachtstahl für Eisenwacht. Splitterbinden: das Wachtsiegel (einmal zum Hafen von Grauwacht) und die grüne Ladung, deren Treffer manchmal heilen. Mit sehr viel Glück schenkt dir der Oberste Rabenpriester ein Rabenküken, den Begleiter der Splitterbinder.",
+        "Kleiner, aber feiner: Schmieden ab Stufe 1 mit Trainingsschwert und Trainingsschild aus einem Kupferbarren. Kräuter pflückst du jetzt mit der Hand, die Sichel brauchst du nicht mehr. Fischschwärme ziehen unregelmäßig weiter. Holz-, Erz-, Kräuter- und Fischplätze sind weniger, aber besser verteilt."
+      ]
+    },
+    {
       "id": "n-ausgabe-2",
       "datum": "2026-11-28",
       "bild": "insel",
