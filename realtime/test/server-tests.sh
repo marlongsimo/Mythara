@@ -14,6 +14,7 @@ TESTS=(
   ein-geraet
   einzelkampf
   figuren3d
+  modelle-mobil
   deckung
   freunde-welt
   handwerk-welt
