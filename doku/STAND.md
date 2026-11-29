@@ -74,6 +74,8 @@ Fahrplan: `doku/quests/5-fahrplan.pdf` · Weltkonzept: `doku/quests/6-weltkonzep
 
 ## Ausgaben (ab 27.11.: gesammelt live, nur Bugfixes einzeln)
 
+**29.11.: Großes Update live** (main 53b5fc03f): Ausgabe 3 + 4 + 5 und der Helden-Baukasten in einem Livegang. Als Nächstes kommen die Weiler (kleines Update), danach Bosse/Endgame.
+
 | Ausgabe | Inhalt | Stand |
 |---|---|---|
 | **1 – App-Start** | Ockerlande, Kielmund-Quests, Gegnerstufe + Gefahrenfarbe, Pets als Gegenstände, Sperren + Schneesturm, Weltkarte mit Zoomstufen, Händler-Staffel, Legendär-/Mythisch-Drops, Quest-Waffen, Brücken, Kielmund-Mole, Grenzland-Verdichtung | ✅ **live** (28.11., main 9582f6a60) |
