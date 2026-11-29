@@ -1,6 +1,6 @@
 """Mythara Fabrik – Körper einer Grundfigur (basemann3d/basefrau3d) gegen einen neuen tauschen (modularer Baukasten, „wie RuneScape“).
 
-  <blender-python> fabrik/grundfigur_tauschen.py -- <alt.glb> <neu_koerper.glb> <ziel.glb> [gesicht=0.09] [gesicht_oben=0.12] [hals_r=0.075] [quelle=<module.glb> teile=0:kopf,1:rumpf,2:becken]
+  <blender-python> fabrik/grundfigur_tauschen.py -- <alt.glb> <neu_koerper.glb> <ziel.glb> [gesicht=0.09] [gesicht_oben=0.12] [hals_r=0.075] [quelle=<module.glb> teile=0:kopf,1:rumpf,2:becken] – oder Modulfarbe am Körper (R 0/0,5/1)
 
 alt.glb          heutige Grundfigur, entpackt (fabrik/entpacken.sh): Skelett, alle Bewegungen, Körper, Frisuren und Bärte
 neu_koerper.glb  neuer Körper, schon an dasselbe Skelett gehängt (gleiche Knochennamen und Grundhaltung), Netz „koerper“
@@ -105,16 +105,44 @@ if opt.get("quelle") and opt.get("teile"):
     for o in [o for o in bpy.data.objects if o not in vor_]: bpy.data.objects.remove(o)
     def TEILSTELLE(p):
         c = k.matrix_world @ p.center; best = min(((bv.find_nearest(c)[3] or 9, nr) for nr, bv in bvs_)); return karte.get(best[1])
+# Modul je Punkt als Farbe (R = 0 Kopf, 0,5 Oberteil, 1 Hose), beim Zusammenfügen der Tripo-Module gesetzt – überlebt das Riggen
+MODFARBE = k.data.color_attributes[0] if len(k.data.color_attributes) else None
+def modul_aus_farbe(p):
+    if MODFARBE is None: return None
+    if MODFARBE.domain == "CORNER": r = sum(MODFARBE.data[l].color[0] for l in p.loop_indices) / len(p.loop_indices)
+    else: r = sum(MODFARBE.data[i].color[0] for i in p.vertices) / len(p.vertices)
+    return ("kopf", "rumpf", "becken")[min(2, max(0, round(r * 2)))]
 def stelle2(p):
-    """Grobe Stelle = Modul (nächstes Teil der Quelle: kopf / rumpf / becken), feine Stelle nach Knochen innerhalb des Moduls"""
+    """Grobe Stelle = Modul (Kopf / Oberteil / Hose), feine Stelle nach Knochen innerhalb des Moduls"""
     s_ = stelle(p)
-    if TEILSTELLE is None: return s_
-    t_ = TEILSTELLE(p)
+    t_ = modul_aus_farbe(p) or (TEILSTELLE(p) if TEILSTELLE else None)
+    if t_ is None: return s_
     if t_ == "kopf": return s_ if s_ in ("schaedel", "gesicht") else "hals"
     if t_ == "rumpf": return s_ if s_ in ("arme", "haende") else "rumpf"
     if t_ == "becken": return s_ if s_ in ("beine", "fuesse") else "becken"
     return s_
 kl = [stelle2(p) for p in k.data.polygons]; teile = []
+# Ärmel und Bündchen an den Armen gehören zum Hemd: Flächen der Stelle „arme“, deren Texturfarbe keine Haut ist, zur Stelle „rumpf“
+_tex = next((n.image for m in k.data.materials for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image), None)
+if _tex is not None:
+    _W, _H = _tex.size; _px = np.array(_tex.pixels[:], np.float32).reshape(_H, _W, 4)[..., :3]; _uv = k.data.uv_layers.active.data
+    def _farbe(p): return np.mean([_px[int(_uv[l].uv[1] % 1 * (_H - 1)), int(_uv[l].uv[0] % 1 * (_W - 1))] for l in p.loop_indices], 0)
+    _arm = [i for i, x in enumerate(kl) if x == "arme"]; _fa = {i: _farbe(k.data.polygons[i]) for i in _arm}
+    def _haut(c): mx, mn = c.max(), c.min(); return (c[0] - c[1]) > 0.15 and (c[0] - c[2]) > 0.2 and mx > 0 and (mx - mn) / mx > 0.36
+    _lum = {i: float(c @ np.array([0.299, 0.587, 0.114])) for i, c in _fa.items()}; _hl = [l for i, l in _lum.items() if _haut(_fa[i])]
+    _med = float(np.median(_hl)) if _hl else 1.0; n_ae = 0
+    _nicht = {i for i in _arm if not _haut(_fa[i]) or _lum[i] > float(opt.get("aermel", 1.2)) * _med}
+    _vf = {}                                                                                       # Fläche je Punkt (Nachbarschaft über gemeinsame Punkte)
+    for p in k.data.polygons:
+        for v in p.vertices: _vf.setdefault(v, []).append(p.index)
+    _rand = [i for i in _nicht if any(kl[j] == "rumpf" for v in k.data.polygons[i].vertices for j in _vf[v])]   # Start: am Hemd anliegend
+    _gesehen = set(); _st = list(_rand)
+    while _st:                                                                                     # nur zusammenhängend am Hemd: Ärmel, nicht Lichtflecken am Unterarm
+        i = _st.pop()
+        if i in _gesehen: continue
+        _gesehen.add(i); kl[i] = "rumpf"; n_ae += 1
+        _st += [j for v in k.data.polygons[i].vertices for j in _vf[v] if j in _nicht and j not in _gesehen]
+    print(f"grundfigur_tauschen: {n_ae} Ärmel-/Bündchenflächen der Arme zum Hemd (rumpf)")
 for s_ in sorted(set(kl)):
     o = k.copy(); o.data = k.data.copy(); bpy.context.collection.objects.link(o); o.name = "koerper." + s_; o.data.name = o.name
     bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
@@ -123,6 +151,8 @@ for s_ in sorted(set(kl)):
         if m.type == "ARMATURE": m.object = arm
     teile.append(o); print(f"grundfigur_tauschen: {o.name} · {len(o.data.polygons)} Flächen")
 bpy.data.objects.remove(k)
+for o in teile:                                                                                    # Modul-Farbe nicht mit ausliefern (three.js würde sonst Punktfarben nutzen)
+    for ca in list(o.data.color_attributes): o.data.color_attributes.remove(ca)
 
 for x in bpy.data.actions: x.use_fake_user = True
 arm.animation_data_create(); arm.animation_data.action = bpy.data.actions.get("ruhe")

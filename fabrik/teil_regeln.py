@@ -6,10 +6,11 @@ regeln.json: { "<id>": {"verdeckt": [Körperstellen], "haar": bool, "bart": bool
 Jede Datei <id>.glb und <id>.<stufe>.glb im Ordner bekommt am Netz-Knoten extras {"verdeckt", "haar", "bart"}: das Spiel blendet die
 verdeckten Körperstellen (Knoten koerper.<stelle> der Grundfigur) aus, solange das Teil angelegt ist; haar/bart false: Frisur bzw. Bart aus.
 Alle Materialien dieser Teile werden doppelseitig (offene Schalen wären von innen unsichtbar → Löcher).
-Mit Grundfigur: deren Knoten koerper.<stelle> bekommen extras {"stelle": "<stelle>", "haut_bezug": <wert>} (Bezugshelligkeit der Hautfärbung).
+Mit Grundfigur: deren Knoten koerper.<stelle> bekommen extras {"stelle": "<stelle>", "haut": bool, "haut_bezug": <wert>} (Bezugshelligkeit der Hautfärbung).
 """
 import json, os, struct, sys
 
+HAUT = {"schaedel", "gesicht", "hals", "arme", "haende"}                                         # Stellen aus Haut; Hemd (rumpf), Hose (becken, beine), Schuhe (fuesse): haut false → nicht umfärben
 STUFEN = ("training", "gewoehnlich", "selten", "episch", "legendaer", "mythisch")
 def lesen(p):
     b = open(p, "rb").read(); n = struct.unpack("<I", b[12:16])[0]; return b, json.loads(b[20:20 + n]), 20 + n
@@ -33,5 +34,6 @@ if len(sys.argv) > 3:
     p = sys.argv[3]; hb = float(dict(x.split("=") for x in sys.argv[4:]).get("haut_bezug", 0)); b, j, ende = lesen(p); k = 0
     for nd in j.get("nodes", []):
         if "mesh" in nd and nd.get("name", "").startswith("koerper."):
-            nd["extras"] = {**nd.get("extras", {}), "stelle": nd["name"].split(".", 1)[1], **({"haut_bezug": hb} if hb else {})}; k += 1
+            st = nd["name"].split(".", 1)[1]
+            nd["extras"] = {**nd.get("extras", {}), "stelle": st, "haut": st in HAUT, **({"haut_bezug": hb} if hb else {})}; k += 1
     schreiben(p, b, j, ende); print(f"teil_regeln: {k} Körperstellen in {p} (haut_bezug {hb})")
