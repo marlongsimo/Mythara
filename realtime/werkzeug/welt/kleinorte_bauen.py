@@ -152,8 +152,8 @@ ERSATZ = {'weidenhain_bauernhaus_01': ['weidenhain_bauernhaus_01', 'dorf_huette_
           'wz_seelenlicht_grablicht': ['wz_seelenlicht_grablicht', 'wegrand_wegkreuz_holz', 'k_grabstein_rund'], 'wegrand_wegkreuz_holz': ['wegrand_wegkreuz_holz', 'wz_seelenlicht_grablicht'],
           'k_ruine_mauer': ['k_ruine_mauer', 'k_ruine_turmstumpf', 'k_truemmer'], 'k_ruine_turmstumpf': ['k_ruine_turmstumpf', 'k_ruine_mauer', 'k_truemmer'], 'k_truemmer': ['k_truemmer', 'k_ruine_mauer', 'k_fels_klein'],
           'kueste_netze': ['kueste_netze', 'kueste_fischkisten', 'k_kiste'], 'welt_spuren_01': ['welt_spuren_01'], 'dorf_brunnen_01': ['dorf_brunnen_01']}
-# Weiler je Land: Hauptstück wie bisher (0|0), dazu 2–3 Häuser auf einem Ring (~7 Felder) und 1–2 Kleinteile; Arten möglichst aus dem Land (sparsam weicht auf Vorhandenes aus)
-_H = lambda haupt, *haeuser, klein=(): [(haupt, 0, 0, 1)] + [(h, dx, dy, 1) for h, (dx, dy) in zip(haeuser, [(7, 1), (-7, 1.5), (1, 7.5)])] + [(k, dx, dy, 1) for k, (dx, dy) in zip(klein, [(4, 4.5), (-3.5, 5)])]
+# Weiler je Land: Hauptstück wie bisher (0|0), dazu 2–3 Häuser versetzt um einen Hof (eins zurück, eins vor, eins südlich; keine Reihe) und 1–2 Kleinteile; Arten möglichst aus dem Land (sparsam weicht auf Vorhandenes aus)
+_H = lambda haupt, *haeuser, klein=(): [(haupt, 0, 0, 1)] + [(h, dx, dy, 1) for h, (dx, dy) in zip(haeuser, [(7.5, -2.5), (-6.5, 3), (2.5, 8.5)])] + [(k, dx, dy, 1) for k, (dx, dy) in zip(klein, [(4, 4.5), (-3.5, 5)])]
 WEILER_HOLZ = {'hof': _H('weidenhain_bauernhaus_01', 'dorf_scheune_holz_01', 'dorf_schuppen_holz_01', klein=('wegrand_heuhaufen', 'k_zaun')),
                'fischer': _H('moor_fischer_01', 'kielmund_fischerhaus_01', 'dorf_huette_holz_02', klein=('kueste_netze', 'kueste_fischkisten')),
                'hirten': _H('dorf_huette_holz_02', 'dorf_scheune_holz_01', 'dorf_huette_holz_01', klein=('k_zaun', 'wegrand_heuhaufen')),
@@ -188,10 +188,12 @@ def sparsam(teile, x0, y0, weiler=False):   # Zusammenstellung auf vorhandene Ar
     da = arten_nah(x0, y0); neu = []
     for k, (ob, dx, dy, s) in enumerate(teile):
         alt = [a for a in ERSATZ.get(ob, [ob]) if a in BIB]; hier = [a for a in alt if a in da]
-        if not hier and weiler and k: hier = [a for a in alt if a in {t[0] for t in neu}]   # Weiler: lieber eine Art, die der Ort schon mitbringt
+        if not hier and weiler and k == 1 and BIB.get(ob, {}).get('kategorie') == 'gebaeude': hier = [ob]   # Weiler: das zweite Haus darf eine eigene Art mitbringen (Abwechslung, höchstens eine Zeichenart mehr)
+        if not hier and weiler and k: hier = [a for a in alt if a in {t[0] for t in neu}]   # sonst lieber eine Art, die der Ort schon mitbringt
         if hier: neu.append((hier[0], dx, dy, s))
         elif k == 0: neu.append((ob, dx, dy, s))   # Hauptstück: die eigene Art, wenn nichts Passendes in der Nähe steht
-        elif weiler and BIB.get(ob, {}).get('kategorie') == 'gebaeude': neu.append((neu[0][0] if BIB.get(neu[0][0], {}).get('kategorie') == 'gebaeude' else ob, dx, dy, s))   # Weiler: Haus wie das Hauptstück (keine neue Art)
+        elif weiler and BIB.get(ob, {}).get('kategorie') == 'gebaeude':   # Weiler: Haus wie eins, das der Ort schon hat (abwechselnd; keine neue Art)
+            schon = [t[0] for t in neu if BIB.get(t[0], {}).get('kategorie') == 'gebaeude']; neu.append((schon[k % len(schon)] if schon else ob, dx, dy, s))
     return neu
 
 def lichtung(x0, y0):   # Bäume am Ort (r 5) und davor (südlich, die Kronen verdecken sonst den Ort) herausnehmen, merken
@@ -301,7 +303,7 @@ for schritt in FREIGEGEBEN:
         for rr in (2.2, 2.8, 3.5, 4.5, 5.5, 7):
             for t in (90, 60, 120, 30, 150, 0, 180, 210, 330, 270):
                 x, y = hx + math.cos(math.radians(t)) * rr, hy + math.sin(math.radians(t)) * rr
-                if region_bei(x, y) == n and begehbar(zeichen(x, y)) and not gesperrt(x, y): lx, ly = x, y; break
+                if region_bei(x, y) == n and begehbar(zeichen(x, y)) and zeichen(x, y) not in 'dhX' and not gesperrt(x, y): lx, ly = x, y; break   # dhX: im Gehraster gesperrt
             if lx is not None: break
         if lx is None: lx, ly = hx, hy + 2.2
         text = sonder_text or (WEILER_TEXT.get(q['art']) if weiler else None) or q.get('text') or ({} if q.get('schnee') else TEXT_LAND.get(q['land'].replace(' (Nord)', ''), {})).get(q['art']) or TEXT.get(q['art'], TEXT['lager'])
@@ -333,6 +335,30 @@ for schritt in FREIGEGEBEN:
                             E['grund'].setdefault(f'{i},{j}', E['z'][j][i]); E['z'][j][i] = 'e'
         orte.append({'id': kid, 'name': q['name'], 'art': q['art'], 'land': q['land'], 'x': round(hx, 1), 'y': round(hy, 1), 'lesestelle': f'{kid}_l', 'besonders': q['besonders'], 'abseits': q.get('abseits', False), 'region': n})
         namen.append([q['name'], ORTART.get(q['art'], 'Ort'), round(hx, 1), round(hy, 1)])
+
+# ───── Nachlauf: spätere Orte (Weiler sind größer) dürfen frühere nicht stören ─────
+# Feldweg-Felder unter dem Körper eines Kleinort-Stücks gehen zurück (Wege frei, #198); Lesestellen unter einem später gesetzten Stück rücken zum nächsten freien Feld
+nach_weg = nach_lese = 0
+for n, D in DATEN.items():
+    for o in D['neu_obj']:
+        if BIB.get(o['objekt'], {}).get('kategorie') == 'bewuchs': continue
+        for a_, b_, c_, d_ in koerper_von(o, D):
+            for y in range(math.floor(b_ - 0.5), math.ceil(d_ + 0.5)):
+                for x in range(math.floor(a_ - 0.5), math.ceil(c_ + 0.5)):
+                    m = region_bei(x + 0.5, y + 0.5)
+                    if not m: continue
+                    E = daten(m); k = f'{x - E["ux"]},{y - E["uy"]}'
+                    if k in E['grund'] and E['z'][y - E['uy']][x - E['ux']] == 'e': E['z'][y - E['uy']][x - E['ux']] = E['grund'].pop(k); nach_weg += 1
+for n, D in DATEN.items():
+    for i in D['neu_ia']:
+        x0_, y0_ = i['x'] + D['ux'], i['y'] + D['uy']
+        if begehbar(zeichen(x0_, y0_)) and zeichen(x0_, y0_) not in 'dhX' and not gesperrt(x0_, y0_): continue
+        for rr in (1, 1.6, 2.2, 3, 4, 5):
+            ziel = next(((x0_ + math.cos(math.radians(t)) * rr, y0_ + math.sin(math.radians(t)) * rr) for t in range(0, 360, 30)
+                         if region_bei(x0_ + math.cos(math.radians(t)) * rr, y0_ + math.sin(math.radians(t)) * rr) == n and begehbar(zeichen(x0_ + math.cos(math.radians(t)) * rr, y0_ + math.sin(math.radians(t)) * rr)) and zeichen(x0_ + math.cos(math.radians(t)) * rr, y0_ + math.sin(math.radians(t)) * rr) not in 'dhX'
+                         and not gesperrt(x0_ + math.cos(math.radians(t)) * rr, y0_ + math.sin(math.radians(t)) * rr)), None)
+            if ziel: i['x'], i['y'] = round(ziel[0] - D['ux'], 2), round(ziel[1] - D['uy'], 2); nach_lese += 1; break
+if nach_weg or nach_lese: print(f'Nachlauf: {nach_weg} Feldweg-Felder unter Stücken zurück, {nach_lese} Lesestellen verrückt')
 
 # ───── schreiben ─────
 gr = {}
