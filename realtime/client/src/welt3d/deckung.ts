@@ -28,6 +28,9 @@ export function deckungIn(quelle: { traverse(f: (o: MitDaten & { isMesh?: boolea
 /** #202: die Grundfigur hat eine feste Hautfarbe (userData.haut_fest) – nicht umfärben */
 export function hautFest(o: MitDaten): boolean { const d = datenAn(o, "haut_fest"); return Boolean(d && d.haut_fest === true); }
 
+/** #202: wird dieses Körpernetz nach der Hautfarbe gefärbt? Nein nur bei userData.haut === false (Kleidung am Körper); ohne Angabe ja (alte Grundfiguren) */
+export function hautStelle(o: MitDaten): boolean { const d = datenAn(o, "haut"); return !(d && d.haut === false); }
+
 /** Bezugshelligkeit der Haut aus der Grundfigur (userData.haut_bezug), sonst null */
 export function hautBezug(o: MitDaten): number | null { const d = datenAn(o, "haut_bezug"); return d && typeof d.haut_bezug === "number" && d.haut_bezug > 0 ? d.haut_bezug : null; }
 
