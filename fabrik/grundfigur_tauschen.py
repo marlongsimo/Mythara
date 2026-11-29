@@ -38,6 +38,7 @@ neu = laden(NEU); k = next(o for o in neu if o.type == "MESH" and o.name.startsw
 for o in neu:
     if o is not k: bpy.data.objects.remove(o)
 for x in [x for x in bpy.data.actions if x.name not in BEW]: bpy.data.actions.remove(x)               # nur die Bewegungen der alten Figur
+_b = bmesh.new(); _b.from_mesh(k.data); bmesh.ops.recalc_face_normals(_b, faces=_b.faces); _b.to_mesh(k.data); _b.free()   # Flächen nach außen (Tripo-Netze teils verdreht)
 mw = k.matrix_world.copy(); k.parent = arm; k.matrix_parent_inverse.identity(); k.matrix_world = mw
 for m in k.modifiers:
     if m.type == "ARMATURE": m.object = arm

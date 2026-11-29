@@ -1,0 +1,86 @@
+"""Mythara Fabrik – Körpertextur einer Grundfigur für die Hautfärbung im Spiel vorbereiten (welt3d/held3d.ts hautFaerben).
+
+  <blender-python> fabrik/haut_vorbereiten.py -- <grundfigur.glb> <ziel.glb> [quelle=tripo.glb kleid=6,7 hemd=3] [probe=r,g,b]
+
+Das Spiel färbt Pixel um, die wie Haut aussehen (sRGB: r−g > 0,15, r−b > 0,2, Sättigung > 0,36): Zielfarbe × Helligkeit / HAUT_BEZUG.
+1. HAUT_BEZUG messen: mittlere Helligkeit (0–255) der Hautpixel unter koerper.gesicht, koerper.arme, koerper.haende.
+2. Kleidung, die wie Haut aussieht, aus dem Hautbereich schieben – Sättigung knapp unter die Schwelle, Farbton bleibt fast gleich:
+   unter koerper.fuesse alles; überall dunkles Leder (Helligkeit < dunkel=0,30); mit quelle=<tripo.glb> (gleiche Textur)
+   die UV-Bereiche ganzer Kleidungsteile kleid=6,7 und das Hemd hemd=3 ganz, ohne V-Ausschnitt vorn oben (hemd_v=Breite,Tiefe relativ zur Quelle, 0.06,0.1).
+bild=<ziel.webp>: nur die (mit probe umgefärbte) Körpertextur speichern – die Hauttexturen img/figuren-echt3d/haut/<figur>.<haut>.webp.
+probe=r,g,b: zusätzlich alle Hautpixel so umfärben, wie das Spiel es mit dieser Hautfarbe täte (nur zur Ansicht, nicht fürs Spiel).
+"""
+import os, sys
+import bpy
+import numpy as np
+
+a = sys.argv[sys.argv.index("--") + 1:]; Q, Z = a[0], a[1]; opt = dict(x.split("=", 1) for x in a[2:] if "=" in x)
+bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=Q)
+koerper = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("koerper.")]
+bilder = {n.image for o in koerper for m in o.data.materials for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image}
+assert len(bilder) == 1, f"erwartet eine Körpertextur, gefunden {len(bilder)}"
+im = bilder.pop(); W, H = im.size; px = np.array(im.pixels[:], np.float32).reshape(H, W, 4); rgb = px[..., :3]   # Bildpixel wie gespeichert (sRGB)
+
+def maske_stelle(namen, auswahl=None):
+    """Pixel, die die UV-Dreiecke dieser Körperstellen bedecken (auswahl: nur Flächen, für die auswahl(o, polygon) wahr ist)"""
+    m = np.zeros((H, W), bool); yy, xx = np.mgrid[0:H, 0:W]; P = np.stack([xx + 0.5, yy + 0.5], -1)
+    for o in koerper:
+        if o.name.split(".", 1)[1] not in namen: continue
+        uv = o.data.uv_layers.active.data
+        for p in o.data.polygons:
+            if auswahl and not auswahl(o, p): continue
+            pts = [np.array([uv[l].uv[0] % 1 * W, uv[l].uv[1] % 1 * H]) for l in p.loop_indices]
+            for i in range(1, len(pts) - 1):
+                A, B, C = pts[0], pts[i], pts[i + 1]; x0, x1 = int(max(0, min(A[0], B[0], C[0]))), int(min(W - 1, max(A[0], B[0], C[0])) + 1)
+                y0, y1 = int(max(0, min(A[1], B[1], C[1]))), int(min(H - 1, max(A[1], B[1], C[1])) + 1)
+                if x1 <= x0 or y1 <= y0: continue
+                q = P[y0:y1, x0:x1]; v0, v1, v2 = C - A, B - A, q - A; d00, d01, d11 = v0 @ v0, v0 @ v1, v1 @ v1
+                d20 = v2 @ v0; d21 = v2 @ v1; den = d00 * d11 - d01 * d01
+                if abs(den) < 1e-9: continue
+                u = (d11 * d20 - d01 * d21) / den; v = (d00 * d21 - d01 * d20) / den
+                m[y0:y1, x0:x1] |= (u >= -0.01) & (v >= -0.01) & (u + v <= 1.02)
+    return m
+mx, mn = rgb.max(-1), rgb.min(-1); sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
+haut = ((rgb[..., 0] - rgb[..., 1]) > 0.15) & ((rgb[..., 0] - rgb[..., 2]) > 0.2) & (sat > 0.36)
+lum = rgb @ np.array([0.299, 0.587, 0.114], np.float32)
+rein = maske_stelle({"gesicht", "arme", "haende"}) & haut
+bezug = float(np.median(lum[rein]) * 255); print(f"haut_vorbereiten: HAUT_BEZUG = {bezug:.1f} (aus {int(rein.sum())} Hautpixeln)")
+def maske_quelle(teile, v_ausnehmen=None):
+    """Pixel der UV-Bereiche dieser Teile der Tripo-Quelle (gleiche Textur): quelle=<tripo.glb>"""
+    m = np.zeros((H, W), bool)
+    if "quelle" not in opt or not teile: return m
+    vor = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=opt["quelle"]); neu = [o for o in bpy.data.objects if o not in vor]
+    global koerper; alt = koerper; koerper = [o for o in neu if o.type == "MESH"]
+    for o in koerper: o.name = "koerper." + o.name.split("_")[-1]
+    aus = None
+    if v_ausnehmen:                                                                                  # V-Ausschnitt (Haut) vorn oben im Hemd ausnehmen
+        dx, dz = v_ausnehmen; ps = [o.matrix_world @ v.co for o in koerper for v in o.data.vertices]; zt = max(p.z for p in ps); ym = sum(p.y for p in ps) / len(ps)
+        def aus(o, p):
+            c = o.matrix_world @ p.center; v = abs(c.x) < dx * (c.z - (zt - dz)) / dz and c.z > zt - dz and c.y < ym + 0.02
+            return not (v or c.z > zt - float(opt.get("hals", 0.045)))                                  # V vorn oder Hals rundum (oberer Rand des Hemdteils)
+    m = maske_stelle(set(teile), aus); koerper = alt
+    for o in neu: bpy.data.objects.remove(o)
+    return m
+rg = rgb[..., 0] - rgb[..., 1]
+kleid = (maske_stelle({"fuesse"}) & haut) | (haut & (lum < float(opt.get("dunkel", 0.30))))                      # Schuhe; dunkles Leder überall
+kleid |= maske_quelle([x for x in opt.get("kleid", "").split(",") if x]) & haut                                      # ganze Kleidungsteile (Hose, Gürtel)
+VA = tuple(float(x) for x in opt.get("hemd_v", "0.06,0.1").split(","))
+kleid |= maske_quelle([x for x in opt.get("hemd", "").split(",") if x], VA) & haut                                    # Hemd ganz, ohne den V-Ausschnitt
+# Sättigung knapp unter 0,34 bringen (Farbton und Helligkeit bleiben): s' = mx − (mx − c)·k
+k = np.clip(0.33 / np.maximum(sat, 1e-6), 0, 1)[..., None]; neu = mx[..., None] - (mx[..., None] - rgb) * k
+rgb[kleid] = neu[kleid]; print(f"haut_vorbereiten: {int(kleid.sum())} Kleidungspixel aus dem Hautbereich geschoben")
+if "probe" in opt:                                                                                     # Ansicht: wie das Spiel umfärbt
+    f = np.array([float(x) for x in opt["probe"].split(",")], np.float32) / bezug
+    mx, mn = rgb.max(-1), rgb.min(-1); sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
+    w = np.clip(((rgb[..., 0] - rgb[..., 1]) - 0.13) / 0.04, 0, 1) * np.clip(((rgb[..., 0] - rgb[..., 2]) - 0.18) / 0.04, 0, 1) * np.clip((sat - 0.34) / 0.04, 0, 1)
+    t = np.clip((rgb @ np.array([0.299, 0.587, 0.114], np.float32))[..., None] * f, 0, 1); rgb[:] = rgb * (1 - w[..., None]) + t * w[..., None]
+px[..., :3] = rgb; im.pixels[:] = px.ravel(); im.update()
+if "bild" in opt:                                                                                      # nur die Körpertextur speichern (Hauttexturen des Heldeneditors, echt3d/darsteller.ts haut())
+    im.filepath_raw = os.path.abspath(opt["bild"]); im.file_format = "WEBP"; bpy.context.scene.render.image_settings.quality = 85; im.save(); print("haut_vorbereiten: Bild", opt["bild"]); sys.exit(0)
+im.pack()
+for x in bpy.data.actions: x.use_fake_user = True
+arm = next(o for o in bpy.data.objects if o.type == "ARMATURE"); arm.animation_data_create(); arm.animation_data.action = bpy.data.actions.get("ruhe")
+bpy.ops.object.select_all(action="SELECT")
+bpy.ops.export_scene.gltf(filepath=os.path.abspath(Z), export_format="GLB", use_selection=True, export_animations=True, export_animation_mode="ACTIONS",
+                          export_force_sampling=True, export_frame_range=False, export_skins=True, export_yup=True, export_image_format="WEBP")
+print("haut_vorbereiten:", Z)

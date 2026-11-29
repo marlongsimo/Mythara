@@ -1,6 +1,41 @@
 {
  "teile": {
-  "koerper": {
+  "koerper.schaedel": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.gesicht": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.rumpf": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.arme": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.haende": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.becken": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.beine": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.fuesse": {
    "art": "koerper",
    "platz": null,
    "bewegungen": []
@@ -59,85 +94,179 @@
    "art": "huelle",
    "platz": "helm",
    "bewegungen": [],
-   "datei": "basemann3d.teile/kopf.helm.eisenwacht.glb"
+   "datei": "basemann3d.teile/kopf.helm.eisenwacht.glb",
+   "verdeckt": [
+    "schaedel",
+    "gesicht"
+   ],
+   "haar": false,
+   "bart": false
   },
   "kopf.helm.jaegerkapuze": {
    "art": "huelle",
    "platz": "helm",
    "bewegungen": [],
-   "datei": "basemann3d.teile/kopf.helm.jaegerkapuze.glb"
+   "datei": "basemann3d.teile/kopf.helm.jaegerkapuze.glb",
+   "verdeckt": [
+    "schaedel",
+    "gesicht"
+   ],
+   "haar": false,
+   "bart": false
   },
   "kopf.helm.magierkapuze": {
    "art": "huelle",
    "platz": "helm",
    "bewegungen": [],
-   "datei": "basemann3d.teile/kopf.helm.magierkapuze.glb"
+   "datei": "basemann3d.teile/kopf.helm.magierkapuze.glb",
+   "verdeckt": [
+    "schaedel",
+    "gesicht"
+   ],
+   "haar": false,
+   "bart": false
   },
   "kopf.helm.rabe": {
    "art": "huelle",
    "platz": "helm",
    "bewegungen": [],
-   "datei": "basemann3d.teile/kopf.helm.rabe.glb"
+   "datei": "basemann3d.teile/kopf.helm.rabe.glb",
+   "verdeckt": [
+    "schaedel",
+    "gesicht"
+   ],
+   "haar": false,
+   "bart": false
   },
   "ruestung.beine.eisenschienen": {
    "art": "huelle",
    "platz": "beine",
    "bewegungen": [],
-   "datei": "basemann3d.teile/ruestung.beine.eisenschienen.glb"
+   "datei": "basemann3d.teile/ruestung.beine.eisenschienen.glb",
+   "verdeckt": [
+    "becken",
+    "beine",
+    "fuesse"
+   ],
+   "haar": true,
+   "bart": true
   },
   "ruestung.beine.jaeger": {
    "art": "huelle",
    "platz": "beine",
    "bewegungen": [],
-   "datei": "basemann3d.teile/ruestung.beine.jaeger.glb"
+   "datei": "basemann3d.teile/ruestung.beine.jaeger.glb",
+   "verdeckt": [
+    "becken",
+    "beine",
+    "fuesse"
+   ],
+   "haar": true,
+   "bart": true
   },
   "ruestung.beine.magierrock": {
    "art": "huelle",
    "platz": "beine",
    "bewegungen": [],
-   "datei": "basemann3d.teile/ruestung.beine.magierrock.glb"
+   "datei": "basemann3d.teile/ruestung.beine.magierrock.glb",
+   "verdeckt": [
+    "becken",
+    "beine",
+    "fuesse"
+   ],
+   "haar": true,
+   "bart": true
   },
   "ruestung.beine.rabe": {
    "art": "huelle",
    "platz": "beine",
    "bewegungen": [],
-   "datei": "basemann3d.teile/ruestung.beine.rabe.glb"
+   "datei": "basemann3d.teile/ruestung.beine.rabe.glb",
+   "verdeckt": [
+    "becken",
+    "beine",
+    "fuesse"
+   ],
+   "haar": true,
+   "bart": true
   },
   "ruestung.brust.eisenwacht": {
    "art": "huelle",
    "platz": "brust",
    "bewegungen": [],
-   "datei": "basemann3d.teile/ruestung.brust.eisenwacht.glb"
+   "datei": "basemann3d.teile/ruestung.brust.eisenwacht.glb",
+   "verdeckt": [
+    "rumpf",
+    "arme",
+    "haende"
+   ],
+   "haar": true,
+   "bart": true
   },
   "ruestung.brust.jaeger": {
    "art": "huelle",
    "platz": "brust",
    "bewegungen": [],
-   "datei": "basemann3d.teile/ruestung.brust.jaeger.glb"
+   "datei": "basemann3d.teile/ruestung.brust.jaeger.glb",
+   "verdeckt": [
+    "rumpf",
+    "arme",
+    "haende"
+   ],
+   "haar": true,
+   "bart": true
   },
   "ruestung.brust.lederpanzer": {
    "art": "huelle",
    "platz": "brust",
    "bewegungen": [],
-   "datei": "basemann3d.teile/ruestung.brust.lederpanzer.glb"
+   "datei": "basemann3d.teile/ruestung.brust.lederpanzer.glb",
+   "verdeckt": [
+    "rumpf",
+    "arme",
+    "haende"
+   ],
+   "haar": true,
+   "bart": true
   },
   "ruestung.brust.magiepanzer": {
    "art": "huelle",
    "platz": "brust",
    "bewegungen": [],
-   "datei": "basemann3d.teile/ruestung.brust.magiepanzer.glb"
+   "datei": "basemann3d.teile/ruestung.brust.magiepanzer.glb",
+   "verdeckt": [
+    "rumpf",
+    "arme",
+    "haende"
+   ],
+   "haar": true,
+   "bart": true
   },
   "ruestung.brust.magier": {
    "art": "huelle",
    "platz": "brust",
    "bewegungen": [],
-   "datei": "basemann3d.teile/ruestung.brust.magier.glb"
+   "datei": "basemann3d.teile/ruestung.brust.magier.glb",
+   "verdeckt": [
+    "rumpf",
+    "arme",
+    "haende"
+   ],
+   "haar": true,
+   "bart": true
   },
   "ruestung.brust.rabe": {
    "art": "huelle",
    "platz": "brust",
    "bewegungen": [],
-   "datei": "basemann3d.teile/ruestung.brust.rabe.glb"
+   "datei": "basemann3d.teile/ruestung.brust.rabe.glb",
+   "verdeckt": [
+    "rumpf",
+    "arme",
+    "haende"
+   ],
+   "haar": true,
+   "bart": true
   },
   "ruestung.brust.sternplatte": {
    "art": "huelle",
@@ -622,19 +751,36 @@
    "art": "huelle",
    "platz": "helm",
    "bewegungen": [],
-   "datei": "basemann3d.teile/kopf.helm.steinvogt.glb"
+   "datei": "basemann3d.teile/kopf.helm.steinvogt.glb",
+   "verdeckt": [
+    "schaedel",
+    "gesicht"
+   ],
+   "haar": false,
+   "bart": false
   },
   "ruestung.brust.steinvogt": {
    "art": "huelle",
    "platz": "brust",
    "bewegungen": [],
-   "datei": "basemann3d.teile/ruestung.brust.steinvogt.glb"
+   "datei": "basemann3d.teile/ruestung.brust.steinvogt.glb",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true
   },
   "ruestung.beine.steinvogt": {
    "art": "huelle",
    "platz": "beine",
    "bewegungen": [],
-   "datei": "basemann3d.teile/ruestung.beine.steinvogt.glb"
+   "datei": "basemann3d.teile/ruestung.beine.steinvogt.glb",
+   "verdeckt": [
+    "becken",
+    "fuesse"
+   ],
+   "haar": true,
+   "bart": true
   },
   "schild.turm.steinvogt": {
    "art": "starr",
@@ -656,37 +802,77 @@
    "art": "huelle",
    "platz": "helm",
    "bewegungen": [],
-   "datei": "basemann3d.teile/kopf.helm.sturmfeder.glb"
+   "datei": "basemann3d.teile/kopf.helm.sturmfeder.glb",
+   "verdeckt": [
+    "schaedel",
+    "gesicht"
+   ],
+   "haar": false,
+   "bart": false
   },
   "ruestung.brust.sturmfeder": {
    "art": "huelle",
    "platz": "brust",
    "bewegungen": [],
-   "datei": "basemann3d.teile/ruestung.brust.sturmfeder.glb"
+   "datei": "basemann3d.teile/ruestung.brust.sturmfeder.glb",
+   "verdeckt": [
+    "rumpf",
+    "arme",
+    "haende"
+   ],
+   "haar": true,
+   "bart": true
   },
   "ruestung.beine.sturmfeder": {
    "art": "huelle",
    "platz": "beine",
    "bewegungen": [],
-   "datei": "basemann3d.teile/ruestung.beine.sturmfeder.glb"
+   "datei": "basemann3d.teile/ruestung.beine.sturmfeder.glb",
+   "verdeckt": [
+    "becken",
+    "beine",
+    "fuesse"
+   ],
+   "haar": true,
+   "bart": true
   },
   "kopf.helm.frostschleier": {
    "art": "huelle",
    "platz": "helm",
    "bewegungen": [],
-   "datei": "basemann3d.teile/kopf.helm.frostschleier.glb"
+   "datei": "basemann3d.teile/kopf.helm.frostschleier.glb",
+   "verdeckt": [
+    "schaedel",
+    "gesicht"
+   ],
+   "haar": false,
+   "bart": false
   },
   "ruestung.brust.frostschleier": {
    "art": "huelle",
    "platz": "brust",
    "bewegungen": [],
-   "datei": "basemann3d.teile/ruestung.brust.frostschleier.glb"
+   "datei": "basemann3d.teile/ruestung.brust.frostschleier.glb",
+   "verdeckt": [
+    "rumpf",
+    "arme",
+    "haende"
+   ],
+   "haar": true,
+   "bart": true
   },
   "ruestung.beine.frostschleier": {
    "art": "huelle",
    "platz": "beine",
    "bewegungen": [],
-   "datei": "basemann3d.teile/ruestung.beine.frostschleier.glb"
+   "datei": "basemann3d.teile/ruestung.beine.frostschleier.glb",
+   "verdeckt": [
+    "becken",
+    "beine",
+    "fuesse"
+   ],
+   "haar": true,
+   "bart": true
   },
   "schild.glutstein": {
    "art": "starr",
@@ -851,5 +1037,7 @@
    "rate": 6,
    "schleife": false
   }
- }
+ },
+ "haut_bezug": 135.1,
+ "baukasten": "Körperstellen koerper.<stelle>; Teile verdecken Stellen (verdeckt), haar/bart false blendet Frisur/Bart aus"
 }
