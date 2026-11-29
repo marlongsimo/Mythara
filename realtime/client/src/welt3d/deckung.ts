@@ -16,6 +16,15 @@ export function datenAn(o: MitDaten | null | undefined, schluessel: string): Rec
 export function deckungAn(o: MitDaten): Deckung | null { const d = datenAn(o, "verdeckt"); if (!d) return null;
   return { verdeckt: Array.isArray(d.verdeckt) ? d.verdeckt.filter((s): s is string => typeof s === "string") : [], haar: d.haar !== false, bart: d.bart !== false }; }
 
+/** Deckung eines ganzen Teils aus allen seinen Netzen (ein Teil kann mehrere haben, welt3d/teilanhaengen.ts): Stellen vereint,
+ *  Haar und Bart aus, sobald ein Netz sie verdeckt; null, wenn kein Netz etwas angibt */
+export function deckungIn(quelle: { traverse(f: (o: MitDaten & { isMesh?: boolean }) => void): void }): Deckung | null {
+  let alle: Deckung | null = null;
+  quelle.traverse((o) => { if (!o.isMesh) return; const d = deckungAn(o); if (!d) return;
+    if (!alle) alle = { verdeckt: [], haar: true, bart: true }; const a: Deckung = alle;
+    for (const s of d.verdeckt) if (!a.verdeckt.includes(s)) a.verdeckt.push(s); a.haar = a.haar && d.haar; a.bart = a.bart && d.bart; });
+  return alle; }
+
 /** Bezugshelligkeit der Haut aus der Grundfigur (userData.haut_bezug), sonst null */
 export function hautBezug(o: MitDaten): number | null { const d = datenAn(o, "haut_bezug"); return d && typeof d.haut_bezug === "number" && d.haut_bezug > 0 ? d.haut_bezug : null; }
 
