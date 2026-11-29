@@ -11,8 +11,8 @@ Aufruf (im Ordner realtime): python3 werkzeug/welt/kleinorte_bauen.py [--entfern
 import json, os, sys, math, random
 RT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); W = os.path.join(RT, 'welt'); C = 32
 lies = lambda *p: json.load(open(os.path.join(*p), encoding='utf8'))
-FREIGEGEBEN = ['schritt1', 'schritt2']   # Schritte mit Freigabe des Nutzers (KANON; Schritt 1 für Ausgabe 1b, Schritt 2 Ockerlande für Ausgabe 2, Nutzer 28.11.)
-ENTWURF = ['schritt3', 'schritt4']   # A4 (Phasenplan des Nutzers): fertig gebaut, aber abgeschaltet – zum Prüfen: KLEINORTE_ENTWURF=1 python3 werkzeug/welt/kleinorte_bauen.py
+FREIGEGEBEN = ['schritt1', 'schritt2', 'schritt3', 'schritt4']   # Schritte mit Freigabe des Nutzers (KANON; 1 für Ausgabe 1b, 2 Ockerlande für A2, 3 und 4 für A4)
+ENTWURF = []   # abgeschaltet gebaute Schritte (Probe: KLEINORTE_ENTWURF=1); derzeit keiner
 if os.environ.get('KLEINORTE_ENTWURF'): FREIGEGEBEN = FREIGEGEBEN + ENTWURF
 BIB = {o['id']: o for o in lies(W, 'bibliothek', 'objekte.json')['objekte']}
 ARTEN = {a['zeichen']: a for a in lies(W, 'bibliothek', 'gelaende.json')['arten']}
@@ -199,6 +199,17 @@ def strecke(px, py, pts):
 def questnah(x, y, r=10):   # Block I (Quests, Nutzer 28.11.): Stellen mit Rand und die Questwege frei
     return any(a - r < x < c + r and b - r < y < d + r for a, b, c, d in QFREI) or any(strecke(x, y, w) < r for w in QWEGE)
 
+# KANON „Wege sind sicher“: Feldwege nicht in die Reichweite gebauter Lager (weltzonen.ts, ohne Gegnerplätze – die rückt gegnerplaetze.py danach weg) und nicht in Streifgebiete
+_LAGER, _STREIF = [], []
+_zt = os.path.join(RT, 'shared', 'weltzonen.ts')
+if os.path.exists(_zt):
+    for _l in open(_zt, encoding='utf8'):
+        if _l.strip().startswith('{"region"'):
+            _z = json.loads(_l.strip().rstrip(','))
+            _LAGER += [(_z['x0'] + g['x'] * 2, _z['y0'] + g['y'] * 2) for g in _z['lager'] if not g.get('gp') and not g.get('streif')]
+if os.path.exists(os.path.join(W, 'streifgebiete.json')): _STREIF = [g['rechteck'] for g in lies(W, 'streifgebiete.json')['gebiete']]
+def gegnernah(x, y):
+    return any(abs(x - a) < 14 and abs(y - b) < 14 and math.hypot(x - a, y - b) < 14 for a, b in _LAGER) or any(r[0] - 12 < x < r[2] + 12 and r[1] - 12 < y < r[3] + 12 for r in _STREIF)
 orte, namen, ausgelassen = [], [], []; nr = 0
 for schritt in FREIGEGEBEN:
     P = lies(W, 'plaene', f'kleinorte_{schritt}.json')
@@ -252,6 +263,8 @@ for schritt in FREIGEGEBEN:
                 if best: break
             if best:
                 L = math.hypot(best[0] - hx, best[1] - hy)
+                if any(gegnernah(hx + (best[0] - hx) * s_ / (L * 2), hy + 3 + (best[1] - hy - 3) * s_ / (L * 2)) for s_ in range(int(L * 2))): best = None   # Wege sind sicher: kein Feldweg an Lagern und Streifgebieten
+            if best:
                 for s_ in range(int(L * 2)):
                     x, y = hx + (best[0] - hx) * s_ / (L * 2), hy + 3 + (best[1] - hy - 3) * s_ / (L * 2)
                     for ox, oy in ((0, 0), (0.6, 0), (0, 0.6)):

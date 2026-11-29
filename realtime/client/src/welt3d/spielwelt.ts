@@ -72,6 +72,7 @@ interface Stelle { /** eine Figur zum Reden (kurz antippen: nur hingehen, reden 
 import type { ChunkDaten, Region, Ausgang, Spawnzone, Interaktion } from "../../../shared/welt/typen";
 import { aktiverHeld } from "../held";
 import { angelegteEbenen, inventarVomServerDa, inventar, petBitten } from "../inventar";
+import { tempoMal } from "../../../shared/wirkungen";
 import { PetFigur } from "./npc3d";
 import { PETS, petGegenstand } from "../../../shared/pets";
 /* angelegtes Beil / angelegte Spitzhacke: in der Hand zeigen */
@@ -83,6 +84,7 @@ import { Mitspieler3D, blase3d, schildAn } from "./mitspieler";
 import { WeltKampf3D, levelFarbe } from "./kampf3d";
 import { gegnerLv } from "../gefahranzeige";
 import { bodenListe as bodenAlle, aufheben, BodenDing } from "../welt";
+import { todMalen, todesorte } from "../todesort";
 import { unterLeiche } from "./leichen";
 /** Beute am Boden, die man schon sehen darf (unter einer Leiche erst, wenn sie verschwunden ist) */
 const gesehen = new Map<number, number>();
@@ -92,6 +94,9 @@ import { GEGENSTAENDE, SELTENHEITEN } from "../../../shared/gegenstaende";
 import { gltfLader } from "./gltf";
 /** 3D-Modelle für Gegenstände am Boden (einmal laden, dann klonen) */
 const modelle = new Map<string, Promise<THREE.Object3D>>();
+/** #196: Bilder der Gegenstände als Textur (einmal laden, für alle Haufen derselben Art) */
+const texturen = new Map<string, THREE.Texture>();
+const bodenTextur = (bild: string): THREE.Texture => { let t = texturen.get(bild); if (!t) { t = new THREE.TextureLoader().load("../" + bild); t.colorSpace = THREE.SRGBColorSpace; texturen.set(bild, t); } return t; };
 const modellLaden = (pfad: string): Promise<THREE.Object3D> => { let p = modelle.get(pfad); if (!p) { p = gltfLader().loadAsync("../" + pfad).then((g) => g.scene); modelle.set(pfad, p); p.catch(() => modelle.delete(pfad)); } return p; };
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement, P = new URLSearchParams(location.search);
@@ -380,7 +385,7 @@ export class Spielwelt3D implements WeltKern {
         const da = () => Math.floor(d0.x) === Math.floor(this.ort.x) && Math.floor(d0.y) === Math.floor(this.ort.y) && !this.schrittZiel; /* auf dem Feld des Gegenstands stehen */
         if (hier.length === 1) return { x: d0.x, y: d0.y, text: name(d0), tat: () => aufheben(d0.i, this.ort), da };
         /* mehrere an derselben Stelle: je Gegenstand ein Knopf, ganz unten „Alles aufheben“ */
-        return { x: d0.x, y: d0.y, text: "", tat: () => {}, da, knoepfe: [...hier.map((d) => ({ text: name(d), tat: () => aufheben(d.i, this.ort) })), { text: "Alles aufheben", tat: () => aufheben(hier.map((d) => d.i), this.ort) }] }; } }
+        return { x: d0.x, y: d0.y, text: "", tat: () => {}, da, knoepfe: [...hier.map((d) => ({ text: name(d), tat: () => aufheben(d.i, this.ort) })), { text: hier.some((d) => d.h) ? "Alles nehmen" : "Alles aufheben", tat: () => aufheben(hier.map((d) => d.i), this.ort) } /* A3: am Todeshaufen „Alles nehmen“ */] }; } }
     const cx = Math.floor(x / C), cy = Math.floor(y / C); let best: Stelle | null = null, bd = Infinity;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const d = this.daten.get(chunkName(cx + dx, cy + dy)); if (!d || d === "holt") continue;
       for (const a of d.interaktionen) { const w = Math.hypot(a.x - x, a.y - y); if (w > (istBankschalter(a.id) ? 0.6 : Math.max(1.2, a.radius)) || w >= bd) continue; /* Bankschalter: nur der Schalter selbst, nicht der Boden davor (sonst öffnet die Bank beim Hinlaufen) */ const i = this.interaktion(a); if (!i) continue;
@@ -434,9 +439,9 @@ export class Spielwelt3D implements WeltKern {
     if (b) {
       const stBoden = this.stelleAmSchirm(px, py, true) || this.anStelle(b.x, b.z), st = stBoden || this.stelleAmSchirm(px, py), gehenZuerst = !stBoden && Boolean(st); /* ganze Figur; Treppe/Tür auch über ihrer Höhe – dann aber „Hierhin gehen“ zuerst */
       if (st) { const boden = this.bodenHier(b.x, b.z);
-        if (boden) gr.push({ kopf: boden.hier.length > 1 ? `Am Boden · ${boden.hier.length} Gegenstände` : (GEGENSTAENDE[boden.d0.g] ? GEGENSTAENDE[boden.d0.g].name : boden.d0.g), farbe: FARBE.ding, liste: true, aktionen: [
+        if (boden) gr.push({ kopf: boden.hier.some((x) => x.h && todesorte().some((t) => t.id === x.h)) ? `Deine Sachen · ${boden.hier.length} ${boden.hier.length > 1 ? "Gegenstände" : "Gegenstand"}` /* A3: eigener Todeshaufen */ : boden.hier.length > 1 ? `Am Boden · ${boden.hier.length} Gegenstände` : (GEGENSTAENDE[boden.d0.g] ? GEGENSTAENDE[boden.d0.g].name : boden.d0.g), farbe: FARBE.ding, liste: true, aktionen: [
           ...boden.hier.map((x) => { const G = GEGENSTAENDE[x.g]; return { text: G ? G.name : x.g, sym: "✋", anzahl: x.n, farbe: G && SELTENHEITEN[G.seltenheit] ? SELTENHEITEN[G.seltenheit].farbe : undefined, tat: () => this.ausfuehren(st, () => aufheben(x.i, this.ort), `Aufheben: ${G ? G.name : x.g}`), lupe: () => gegenstandUntersuchen(x.g) }; }),
-          ...(boden.hier.length > 1 ? [{ text: "Alles aufheben", sym: "✋", haupt: true, tat: () => this.ausfuehren(st, () => aufheben(boden.hier.map((x) => x.i), this.ort), "Aufheben: alles") }] : [])] });
+          ...(boden.hier.length > 1 ? [{ text: boden.hier.some((x) => x.h) ? "Alles nehmen" : "Alles aufheben" /* A3: am Todeshaufen */, sym: "✋", haupt: true, tat: () => this.ausfuehren(st, () => aufheben(boden.hier.map((x) => x.i), this.ort), "Aufheben: alles") }] : [])] });
         else { const n = /^Mit (.+) sprechen$/.exec(st.text);
           gr.push(n ? { kopf: n[1], farbe: FARBE.figur, aktionen: [{ text: "Sprechen", sym: "💬", tat: () => this.ausfuehren(st, st.reden || st.tat) }, ...(st.mehr || []).map((m) => ({ text: m.text, sym: m.sym, tat: () => this.ausfuehren(st, m.tat, `${m.text}: ${n[1]}`) }))] } : { kopf: st.text, farbe: FARBE.objekt, aktionen: [{ text: st.text, sym: "➜", tat: () => this.ausfuehren(st, st.tat) }] }); } }
       const gehen = { text: "Hierhin gehen", sym: "👣", tat: () => { this.wahlWeg(); this.gehe(b.x, b.z); } };
@@ -457,17 +462,23 @@ export class Spielwelt3D implements WeltKern {
   wahlWeg() { if (this.wahl) { this.wahl.el.remove(); this.wahl = null; } }
   /* ───────────── Gegenstände am Boden: ein kleiner Beutel mit Namen ───────────── */
   private bodenBild = new Map<number, { g: THREE.Group; nm: HTMLElement; d: BodenDing }>();
-  private bodenZeichnen() { const da = new Set<number>();
+  private bodenZeichnen() { const da = new Set<number>(), haufen = new Map<number, number[]>(); /* A3 Tod: Teile eines Todeshaufens tragen ein gemeinsames Schild */
+    for (const d of bodenListe()) if (d.h) haufen.set(d.h, [...(haufen.get(d.h) || []), d.i]);
     for (const d of bodenListe()) { da.add(d.i); let b = this.bodenBild.get(d.i);
       if (!b && GEGENSTAENDE[d.g] && GEGENSTAENDE[d.g].modell3d) { const g = new THREE.Group(); this.motor.szene.add(g); const nm = document.createElement("div"), G = GEGENSTAENDE[d.g]; nm.className = "ez-name3d boden"; nm.textContent = G.name + (d.n > 1 ? " ×" + d.n : "");
         modellLaden(G.modell3d!).then((m) => { const c = m.clone(true); const box = new THREE.Box3().setFromObject(c), gr = Math.max(0.001, box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z); c.scale.setScalar(0.6 / gr); /* nach der größten Ausdehnung: flache Dinge (Kuhhaut) werden sonst riesig */ c.traverse((o) => { o.castShadow = true; }); g.add(c); }).catch(() => { /* ohne Modell: nur der Name */ });
         b = { g, nm, d }; this.bodenBild.set(d.i, b); }
+      if (!b && GEGENSTAENDE[d.g] && GEGENSTAENDE[d.g].bild) { /* #196: ohne 3D-Modell das Bild des Gegenstands (wie im Rucksack), stehend – vorher ein Beutel, der wie ein Krug aussah (Kupfererz, 310 von 361 Gegenständen) */
+        const G = GEGENSTAENDE[d.g], g = new THREE.Group(), sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: bodenTextur(G.bild!), transparent: true, alphaTest: 0.05 })); sp.scale.set(0.6, 0.6, 1); sp.position.y = 0.32; sp.userData.bodenBild = G.bild; g.add(sp); this.motor.szene.add(g);
+        const nm = document.createElement("div"); nm.className = "ez-name3d boden"; nm.textContent = G.name + (d.n > 1 ? " ×" + d.n : ""); b = { g, nm, d }; this.bodenBild.set(d.i, b); }
       if (!b) { const g = new THREE.Group(), stoff = new THREE.MeshStandardMaterial({ color: 0x8a6236, roughness: 0.9 }), schnur = new THREE.MeshStandardMaterial({ color: 0xd8b25a, roughness: 0.5, metalness: 0.4 });
         const sack = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 10), stoff); sack.scale.set(1, 0.85, 1); sack.position.y = 0.2; const hals = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.12, 0.14, 10), stoff); hals.position.y = 0.43;
         const band = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 6, 14), schnur); band.rotation.x = Math.PI / 2; band.position.y = 0.42; g.add(sack, hals, band); g.traverse((o) => { o.castShadow = true; }); this.motor.szene.add(g);
         const nm = document.createElement("div"), G = GEGENSTAENDE[d.g]; nm.className = "ez-name3d boden"; nm.textContent = (G ? G.name : d.g) + (d.n > 1 ? " ×" + d.n : ""); b = { g, nm, d }; this.bodenBild.set(d.i, b); }
-      b.d = d; const h = this.motor.hoehe(d.x, d.y); b.g.position.set(d.x, h, d.y); b.g.rotation.y = performance.now() / 1600 + d.i; schildAn(b.nm, this.motor, d.x, h + 0.75, d.y); }
-    for (const [i, b] of this.bodenBild) if (!da.has(i)) { this.motor.szene.remove(b.g); b.g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } }); b.nm.remove(); this.bodenBild.delete(i); } }
+      b.d = d; const h = this.motor.hoehe(d.x, d.y); b.g.position.set(d.x, h, d.y); b.g.rotation.y = performance.now() / 1600 + d.i; schildAn(b.nm, this.motor, d.x, h + 0.75, d.y);
+      if (d.h) { const teile = haufen.get(d.h) || [], erster = teile[0] === d.i; b.nm.style.display = erster ? "" : "none";
+        if (erster) { const t = `${todesorte().some((x) => x.id === d.h) ? "Deine Sachen" : "Habseligkeiten"}${teile.length > 1 ? ` (${teile.length})` : ""}`; if (b.nm.textContent !== t) b.nm.textContent = t; } } }
+    for (const [i, b] of this.bodenBild) if (!da.has(i)) { this.motor.szene.remove(b.g); b.g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } else if ((o as THREE.Sprite).isSprite) (o as THREE.Sprite).material.dispose(); /* die Textur bleibt im Zwischenspeicher */ }); b.nm.remove(); this.bodenBild.delete(i); } }
   private wahlFolgen() { const w = this.wahl; if (w) schildAn(w.el, this.motor, w.x, this.motor.hoehe(w.x, w.z) + 1.3, w.z); }
   reisen(a: Ausgang) {
     if (WELT.ausgang && WELT.ausgang(a)) return;
@@ -489,7 +500,7 @@ export class Spielwelt3D implements WeltKern {
     if (!alt || (bewegt && seit > (HANDY_KARTE ? 1200 : 500)) || seit > (HANDY_KARTE ? 4000 : 2000)) { this.karteZeit = performance.now(); /* #103: auf dem Handy seltener (ein zweites Bild der ganzen Szene kostet) */
       const n = Math.min(HANDY_KARTE ? 200 : 320, Math.round(R * KARTE_RAND * Math.min(HANDY_KARTE ? 1 : 1.5, devicePixelRatio || 1))); if (c.width !== n) { c.width = n; c.height = n; }
       const stand = { x: this.ort.x, y: this.ort.y, g, massstab: f }, felder = (R * KARTE_RAND) / f;
-      this.motor.karteZeichnen(c, felder, () => { this.symboleMalen(c, felder, stand, g); if (this.quest) this.quest.karteMarke(c, felder, stand, g); this.karteStand = stand; }); }
+      this.motor.karteZeichnen(c, felder, () => { this.symboleMalen(c, felder, stand, g); todMalen(c, felder, stand, g); if (this.quest) this.quest.karteMarke(c, felder, stand, g); this.karteStand = stand; }); }
     if (!this.karteStand) return;
     /* Verschiebung seit dem Zeichnen in Bildpunkten des gezeichneten Bilds (oben = Blickrichtung beim Zeichnen) und Drehung um den Unterschied der Kamera */
     const S = this.karteStand, dx = this.ort.x - S.x, dy = this.ort.y - S.y, rx = Math.cos(S.g), rz = -Math.sin(S.g), ux = -Math.sin(S.g), uz = -Math.cos(S.g);
@@ -512,7 +523,7 @@ export class Spielwelt3D implements WeltKern {
   schrittZiel: { x: number; y: number } | null = null; private schrittOrt: { x: number; y: number } | null = null;
   private feldSchritte(dt: number, richtung: [number, number] | null): boolean {
     const o = this.ort; if (this.schrittOrt !== o) { this.schrittZiel = null; this.schrittOrt = o; } /* versetzt (Teleport, Ausgang, Kampfgebiet): neu anfangen */
-    const fels = (i: number, j: number) => this.raster.fels(i, j); let rest = GEHEN_TEMPO * this.ausdauer.faktor * dt, bewegt = false;
+    const fels = (i: number, j: number) => this.raster.fels(i, j); let rest = GEHEN_TEMPO * this.ausdauer.faktor * tempoMal(inventar().wirkungen) * dt, bewegt = false; /* #180 Leichtfuß */
     for (let n = 0; n < 6 && rest > 1e-9; n++) {
       if (!this.schrittZiel) { const i = Math.floor(o.x), j = Math.floor(o.y);
         if (richtung) { const r = richtungsSchritt(richtung[0], richtung[1]); let z: { x: number; y: number } | null = null;

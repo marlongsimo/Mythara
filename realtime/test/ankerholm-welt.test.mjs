@@ -8,7 +8,7 @@ import { createServer } from "node:http"; import { spawn } from "node:child_proc
 const require = createRequire(import.meta.url), WebSocket = require("ws");
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
 const N = "00000000-0000-0000-0000-00000000c003", O = "00000000-0000-0000-0000-00000000d004", TN = "tok_nina_" + "x".repeat(30), TO = "tok_otto_" + "x".repeat(30), NUTZER = { [TN]: N, [TO]: O }, NAME = { [N]: "Nina", [O]: "Otto" };
-const FEUER = (/feuer: \[(\d+), (\d+)\]/.exec(readFileSync("shared/ankerholm.ts", "utf8")) || []).slice(1).map(Number);
+const FEUER = (/feuer: \[([\d.]+), ([\d.]+)\]/.exec(readFileSync("shared/ankerholm.ts", "utf8")) || []).slice(1).map(Number);
 const roh = () => ({ geschlecht: "frau", frisur: "zopf", bart: "ohne", haarfarbe: "dunkelbraun", hautfarbe: "mittel", waffe: "schwert" });
 const HELD = { [N]: { ...roh() }, [O]: { ...roh(), quests: { die_gesperrte_strasse: { s: "fertig" } }, inventar: { angelegt: { waffe: "ritterschwert" }, rucksack: [], v: 2 } } };
 const wer = (u) => (/user_id=eq\.([^&]+)/.exec(u) || [])[1];

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Riftmere",
+  "version": "1.0.0",
+  "identifier": "de.riftmere.desktop",
+  "build": {
+    "frontendDist": "../www"
+  },
+  "app": {
+    "windows": [],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg", "nsis", "msi"],
+    "publisher": "Riftmere",
+    "copyright": "© 2026 Riftmere",
+    "category": "RolePlayingGame",
+    "shortDescription": "Riftmere – das Online-Rollenspiel der Splitterlande",
+    "longDescription": "Riftmere für Mac und Windows. Das Programm lädt das Spiel von riftmere.de, Updates kommen also ohne neuen Download.",
+    "homepage": "https://riftmere.de/echtzeit/",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "10.15",
+      "dmg": {
+        "windowSize": { "width": 540, "height": 340 },
+        "appPosition": { "x": 140, "y": 160 },
+        "applicationFolderPosition": { "x": 400, "y": 160 }
+      }
+    },
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper" },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["German"],
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico"
+      },
+      "wix": {
+        "language": "de-DE"
+      }
+    }
+  }
+}

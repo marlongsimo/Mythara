@@ -5,7 +5,7 @@ Rolle Quests, 28.11.2026. Grundlage: `doku/konzepte/einsteiger-insel.md`, vom Nu
 **Entscheidung des Nutzers (28.11.):** Ankerholm ist nur **wie** eine Quest gebaut und zählt nirgends als Quest. Es gibt keine Questpunkte, es steht nicht im Questbuch und in keinem Quest-Zähler. Die Quest-Datei hat deshalb kein `punkte`. Dafür steht `einsteiger: true` an der QuestDef (Systeme 9eb8098aa): keine Questpunkte, keine Meldungen „Neue Quest“ und „Quest abgeschlossen“, Abschlussfenster „Bereit zum Ablegen“.
 
 - **Datei:** `realtime/shared/quest_ankerholm.ts`, Kennung `ankerholm_gestrandet`
-- **Stand (28.11., auf Systemes 7f148022b umgestellt):** Entwurf in `shared/quest_entwuerfe.ts`, bis Welts Insel und Integrations Gegenstände da sind. Dann eine Zeile in `shared/quests.ts`.
+- **Stand (28.11.):** **im Spiel** (A3), hinter dem Schalter `ANKERHOLM.an`. Welt-Test `realtime/test/ankerholm-quest-welt.test.mjs` (Ports 8885/8886, etwa 155 s) spielt die ganze Insel durch.
   - Die Quest hängt am Merker „ankerholm“ (Voraussetzung). Nur neue Figuren bekommen ihn, und nur bei eingeschaltetem Schalter (`shared/ankerholm.ts`, aus bis A3). Alte Helden sehen sie nie.
   - Nach dem Abholen bringt `ankunft` einen zum Heim-Startpunkt der Waldmark (`HEIM` aus `shared/wegstein.ts`, 6448 | 6437.5).
   - Figuren-Kennungen: `telse_brack`, `arvid_thorn`, `merle_haff`, `hauke_morn`.
@@ -19,7 +19,7 @@ Rolle Quests, 28.11.2026. Grundlage: `doku/konzepte/einsteiger-insel.md`, vom Nu
 |---|---|---|
 | 1. Gestrandet | Telse am Feuer ansprechen, sie gibt das Trainings-Holzbeil | Kapitänin Telse Brack |
 | 2. Ein neuer Mast | 3 Kiefern fällen (`sammeln kiefer`), Stämme zu Telse bringen | Telse |
-| 3. Beschläge | bei Arvid Spitzhacke und Treibholz holen, 2 Kupfererz abbauen, 1 Kupferbarren schmelzen, Schiffsbeschläge schmieden | Arvid Thorn |
+| 3. Beschläge | bei Arvid Spitzhacke, Hammer und Treibholz holen, 2 Kupfererz abbauen, 1 Kupferbarren schmelzen, Schiffsbeschläge schmieden | Arvid Thorn |
 | 4. Proviant | bei Merle Angel und Würmer holen, 2 Bachlinge fangen, 2 braten, Merle kosten lassen | Merle Haff |
 | 5. Haukes Lehre | bei Hauke Schwert, Schild, Bogen und Stab leihen; rote Puppe mit Nahkampf, grüne mit Fernkampf, blaue mit Magie treffen | Hauke Morn |
 | 6. Die Plünderer | 3 Plünderer, dann der Schwarze Ole | – |

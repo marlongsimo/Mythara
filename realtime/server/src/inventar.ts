@@ -11,6 +11,7 @@
  */
 import { PETS, petGegenstand } from "../../shared/pets";
 import { ANKERHOLM } from "../../shared/ankerholm";
+import type { LadungArt } from "../../shared/gegenstaende";
 import { todAufteilen, type TodArt, type TodPlatz } from "../../shared/tod";
 import { Wirkung, wirkungenPruefen, wirkungenAktiv, wirkungDazu } from "../../shared/wirkungen";
 import { LADBAR, LADUNG_MAX, LADUNG_MAX_KERN, KERN_MERKER, WAFFE_LADEN, WAFFE_LADUNG_MAX } from "../../shared/splitterbinden";
@@ -31,7 +32,7 @@ const INV_STAND = 2;
 export type BankFach = [string, number] | [string, number, Daten];
 const dKopie = (d?: Daten): Daten | undefined => (d ? { ...d } : undefined);
 /** Ladungen nur an Waffen ab Selten (Phase 5b) – sonst fallen sie weg */
-const datenFuer = (g: string, d?: Daten): Daten | undefined => { if (!d) return undefined; const G = GEGENSTAENDE[g], x: Daten = { ...d }; if (x.ladungen && !(G && G.waffe && WAFFE_LADEN[G.seltenheit])) delete x.ladungen; return Object.keys(x).length ? x : undefined; };
+const datenFuer = (g: string, d?: Daten): Daten | undefined => { if (!d) return undefined; const G = GEGENSTAENDE[g], x: Daten = { ...d }; if (x.ladungen && !(G && G.waffe && WAFFE_LADEN[G.seltenheit])) delete x.ladungen; if (!x.ladungen) delete x.ladungArt; /* #180: die Art geht mit der Ladung */ return Object.keys(x).length ? x : undefined; };
 interface Eintrag { inv: Inv; waffe: Startwaffe; uhr?: ReturnType<typeof setTimeout>; hoerer: Set<(inv: Inv) => void> }
 const je = new Map<string, Eintrag>(), laedt = new Map<string, Promise<Eintrag | null>>();
 const kopie = (i: Inv): Inv => ({ angelegt: { ...i.angelegt }, ...(i.angelegtD ? { angelegtD: Object.fromEntries(Object.entries(i.angelegtD).map(([k, d]) => [k, { ...d }])) } : {}), rucksack: i.rucksack.map((f) => (typeof f === "string" ? f : f.d ? { ...f, d: { ...f.d } } : { ...f })), v: i.v, ...(i.bank ? { bank: i.bank.map((b) => (b[2] ? [b[0], b[1], { ...b[2] }] : [b[0], b[1]]) as BankFach) } : {}), ...(i.bankTabs ? { bankTabs: { ...i.bankTabs } } : {}), ...(i.bankPlatzhalter ? { bankPlatzhalter: true } : {}), ...(i.berufe ? { berufe: { ...i.berufe } } : {}), ...(i.ladungen ? { ladungen: { ...i.ladungen } } : {}), ...(i.wirkungen ? { wirkungen: i.wirkungen.map((w) => ({ ...w, werte: { ...w.werte } })) } : {}), ...(i.merker ? { merker: [...i.merker] } : {}), ...(i.warten ? { warten: { ...i.warten } } : {}), ...(i.pets ? { pets: [...i.pets] } : {}), ...(i.petAktiv ? { petAktiv: i.petAktiv } : {}) });
@@ -73,8 +74,8 @@ export function invPruefen(roh: unknown, waffe: Startwaffe): Inv {
     inv.v = INV_STAND; }
   return inv;
 }
-/** #190: Schalter Ankerholm (shared/ankerholm.ts; zum Testen ANKERHOLM=1) */
-export const ankerholmAn = (): boolean => ANKERHOLM.an || process.env.ANKERHOLM === "1";
+/** #190: Schalter Ankerholm (shared/ankerholm.ts); ANKERHOLM=1 schaltet ihn zum Testen ein, ANKERHOLM=0 aus (ältere Tests mit neuen Figuren ohne Insel) */
+export const ankerholmAn = (): boolean => process.env.ANKERHOLM === "0" ? false : ANKERHOLM.an || process.env.ANKERHOLM === "1";
 /** #190: wirklich neu – noch kein Inventar, keine Quests, keine Kampf-XP (ein alter Held ohne gespeichertes Inventar bleibt, wo er ist) */
 function ganzNeu(r: Record<string, unknown>): boolean { const q = r.quests; if (q && typeof q === "object" && Object.keys(q as object).length) return false;
   return ["skill_geschick", "skill_staerke", "skill_fernkampf", "skill_magie", "skill_lp", "skill_defense"].every((k) => !Number(r[k])); }
@@ -244,19 +245,21 @@ export function trankWirkungWeg(sb: Sb, nutzer: string): Wirkung[] { const e = j
   if (w.length) e.inv.wirkungen = w; else delete e.inv.wirkungen; geaendert(sb, nutzer, e); return w; }
 /* ───────── Geladene Waffen (Phase 5b): Ladungen an der angelegten Waffe (angelegtD.waffe.ladungen) ───────── */
 /** Die angelegte Waffe und ihre Ladungen (null: keine Waffe) */
-export function waffeLadung(nutzer: string): { g: string; n: number } | null { const e = je.get(nutzer); const g = e && e.inv.angelegt.waffe; if (!e || !g) return null; return { g, n: (e.inv.angelegtD && e.inv.angelegtD.waffe && e.inv.angelegtD.waffe.ladungen) || 0 }; }
+export function waffeLadung(nutzer: string): { g: string; n: number; art?: LadungArt } | null { const e = je.get(nutzer); const g = e && e.inv.angelegt.waffe; if (!e || !g) return null; const d = e.inv.angelegtD && e.inv.angelegtD.waffe;
+  return { g, n: (d && d.ladungen) || 0, ...(d && d.ladungen && d.ladungArt ? { art: d.ladungArt } : {}) }; }
 /** n Ladungen dazu (höchstens WAFFE_LADUNG_MAX). Zurück: wie viele wirklich dazukamen */
-export function waffeLadenDazu(sb: Sb, nutzer: string, n: number): number { const e = je.get(nutzer); if (!e || !e.inv.angelegt.waffe || !(n > 0)) return 0;
-  const D = e.inv.angelegtD || (e.inv.angelegtD = {}), d = D.waffe || (D.waffe = {}), vorher = d.ladungen || 0, neu = Math.min(WAFFE_LADUNG_MAX, vorher + Math.floor(n)); d.ladungen = neu;
+export function waffeLadenDazu(sb: Sb, nutzer: string, n: number, art?: LadungArt): number { const e = je.get(nutzer); if (!e || !e.inv.angelegt.waffe || !(n > 0)) return 0;
+  const D = e.inv.angelegtD || (e.inv.angelegtD = {}), d = D.waffe || (D.waffe = {}), vorher = d.ladungen || 0; if (vorher > 0 && (d.ladungArt || undefined) !== art) return 0; /* #180: eine Art je Waffe – erst entladen */
+  const neu = Math.min(WAFFE_LADUNG_MAX, vorher + Math.floor(n)); d.ladungen = neu; if (art) d.ladungArt = art; else delete d.ladungArt;
   { const G = GEGENSTAENDE[e.inv.angelegt.waffe]; if (G && G.passiv && neu > vorher) d.gebunden = true; } /* #151: Laden bindet die Waffe der Stufe 70 – auch leer bleibt sie gebunden */
   geaendert(sb, nutzer, e); return neu - vorher; }
 /** Entladen (nur am Bindestein): die Ladungen verfallen. Zurück: wie viele es waren */
 export function waffeEntladen(sb: Sb, nutzer: string): number { const e = je.get(nutzer), d = e && e.inv.angelegtD && e.inv.angelegtD.waffe; if (!e || !d || !d.ladungen) return 0;
-  const n = d.ladungen; delete d.ladungen; if (!Object.keys(d).length) delete e.inv.angelegtD!.waffe; if (e.inv.angelegtD && !Object.keys(e.inv.angelegtD).length) delete e.inv.angelegtD; geaendert(sb, nutzer, e); return n; }
+  const n = d.ladungen; delete d.ladungen; delete d.ladungArt; if (!Object.keys(d).length) delete e.inv.angelegtD!.waffe; if (e.inv.angelegtD && !Object.keys(e.inv.angelegtD).length) delete e.inv.angelegtD; geaendert(sb, nutzer, e); return n; }
 /** Ein Angriff mit der geladenen Waffe: eine Ladung weg (auch bei einem Fehlschlag). Zurück: übrige Ladungen (-1: war nicht geladen).
  *  Gemeldet (Kampfwerte, Browser) wird nur, wenn die letzte Ladung verbraucht ist – gespeichert wird immer */
 export function waffeLadungVerbrauchen(sb: Sb, nutzer: string): number { const e = je.get(nutzer), d = e && e.inv.angelegtD && e.inv.angelegtD.waffe; if (!e || !d || !d.ladungen) return -1;
-  d.ladungen--; if (d.ladungen > 0) { merken(sb, nutzer, e); return d.ladungen; } delete d.ladungen; if (!Object.keys(d).length) delete e.inv.angelegtD!.waffe; if (e.inv.angelegtD && !Object.keys(e.inv.angelegtD).length) delete e.inv.angelegtD; geaendert(sb, nutzer, e); return 0; }
+  d.ladungen--; if (d.ladungen > 0) { merken(sb, nutzer, e); return d.ladungen; } delete d.ladungen; delete d.ladungArt; if (!Object.keys(d).length) delete e.inv.angelegtD!.waffe; if (e.inv.angelegtD && !Object.keys(e.inv.angelegtD).length) delete e.inv.angelegtD; geaendert(sb, nutzer, e); return 0; }
 export function ladungAbziehen(sb: Sb, nutzer: string, g: string): boolean { const e = je.get(nutzer); if (!e || !e.inv.ladungen || !(e.inv.ladungen[g] > 0)) return false;
   e.inv.ladungen[g]--; if (!e.inv.ladungen[g]) delete e.inv.ladungen[g]; geaendert(sb, nutzer, e); return true; }
 export function berufXp(nutzer: string, beruf: string): number { const e = je.get(nutzer); return (e && e.inv.berufe && e.inv.berufe[beruf]) || 0; }
@@ -279,6 +282,7 @@ export function petDazu(sb: Sb, nutzer: string, id: string): "rucksack" | "bank"
   const wo = petGeben(e, id); if (!wo) return null; l.push(id); if (wo === "rucksack") e.inv.petAktiv = id; geaendert(sb, nutzer, e); return wo; }
 /** Folgen lassen (id) oder wegschicken (null) – folgen geht nur aus dem Rucksack. Zurück: Fehlertext oder null */
 export function petAktivSetzen(sb: Sb, nutzer: string, id: string | null): string | null { const e = je.get(nutzer); if (!e) return "Ohne Konto keine Begleiter.";
+  if (id !== null && !(e.inv.pets || []).includes(id) && petImRucksack(e, id)) e.inv.pets = [...(e.inv.pets || []), id]; /* #180: als Beute bekommen (Rabenküken) – der Gegenstand ist untauschbar, wer ihn trägt, hat das Pet gefunden */
   if (id !== null && !(e.inv.pets || []).includes(id)) return "Diesen Begleiter hast du noch nicht gefunden.";
   if (id !== null && !petImRucksack(e, id)) return "Der Begleiter muss in deinem Rucksack sein, damit er dir folgt.";
   if (id === null) delete e.inv.petAktiv; else e.inv.petAktiv = id; geaendert(sb, nutzer, e); return null; }
@@ -379,6 +383,10 @@ export function todAnwenden(sb: Sb, nutzer: string, art: TodArt): { g: string; n
   for (const p of faellt) if (p.angelegt) { delete I.angelegt[p.angelegt as Platz]; if (I.angelegtD) delete I.angelegtD[p.angelegt as Platz]; }
   const weg = new Set(faellt.filter((p) => p.i !== undefined).map((p) => p.i)); I.rucksack = I.rucksack.filter((_, i) => !weg.has(i));
   geaendert(sb, nutzer, e); return faellt.map((p) => ({ g: p.g, n: p.n, ...(p.d && Object.keys(p.d).length ? { d: { ...p.d } } : {}) })); }
+/** A3: zu welchem Todeshaufen gehört dieses Boden-Ding (oder undefined)? */
+export const bodenHaufen = (id: number): number | undefined => { const d = boden.get(id); return d ? d.haufen : undefined; };
+/** A3: liegt von diesem Todeshaufen noch etwas? */
+export function haufenLiegt(h: number, jetzt = Date.now()): boolean { for (const d of boden.values()) if (d.haufen === h && jetzt < d.bis) return true; return false; }
 export function bodenAufraeumen(jetzt = Date.now()): void { for (const [id, d] of boden) if (jetzt >= d.bis) boden.delete(id); }
 /** Für Prüfungen */
 export const bodenAlle = (): BodenDing[] => [...boden.values()];

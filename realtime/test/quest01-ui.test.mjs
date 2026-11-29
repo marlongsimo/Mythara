@@ -31,8 +31,10 @@ const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += 
   if (req.url === "/rest/v1/rpc/rpg_held_inventar_setzen") { const a = JSON.parse(b); if (HELD[a.p_user]) HELD[a.p_user].inventar = a.p_inventar; return send(200, true); }
   if (req.url === "/rest/v1/rpc/rpg_held_skill_gutschrift") { const a = JSON.parse(b); XPBUCH.push(a); const H = HELD[a.p_user]; if (!H) return send(200, null); for (const k of ["geschick", "staerke", "fernkampf", "magie"]) H["skill_" + k] += a["p_" + k]; return send(200, { geschick: H.skill_geschick, staerke: H.skill_staerke, fernkampf: H.skill_fernkampf, magie: H.skill_magie }); }
   send(404, {}); }); }).listen(8799);
-const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8789", SUPABASE_URL: "http://localhost:8799", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765", BUCHUNG_RUHE_MS: "800", BUCHUNG_SPAETESTENS_MS: "3000" }, stdio: ["ignore", "pipe", "pipe"] }); let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
+const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8789", SUPABASE_URL: "http://localhost:8799", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765", BUCHUNG_RUHE_MS: "800", BUCHUNG_SPAETESTENS_MS: "3000", ANKERHOLM: "0" /* neue Figuren starten sonst auf Ankerholm – dann kommt Jori (zu Recht) nicht */ }, stdio: ["ignore", "pipe", "pipe"] }); let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
+let srvWeg = ""; srv.on("exit", (c) => { srvWeg = `Code ${c}`; });
 await new Promise((r) => setTimeout(r, 1200));
+if (srvWeg || /EADDRINUSE/.test(log)) { console.log(`✗ Der eigene Spielserver startet nicht (${srvWeg || "EADDRINUSE"}) – Port 8789 belegt? Ein übrig gebliebener Server (abgebrochener Lauf) antwortet sonst mit altem Stand:\n${log.slice(-600)}`); process.exit(1); }
 const FAKE = (name) => `window.supabase = { createClient() { return { auth: { async getSession() { return { data: { session: { access_token: sessionStorage.getItem("fake_token") || "", user: { is_anonymous: false } } } }; } },
   async rpc(fn, a) { if (fn === "rpg_held_lesen") return { data: JSON.parse(localStorage.getItem("ez_mein_held") || "null"), error: null }; if (fn === "rpg_my_profile") return { data: { handle: "${name}", konto: true }, error: null };
     if (fn === "rpg_my_friends") return { data: { freunde: [{ handle: "${name}" === "Anna" ? "Ben" : "Anna" }], an_mich: [], von_mir: [] }, error: null };
@@ -67,6 +69,8 @@ try {
     check(gesehen.some((g) => g.art === "ich" && g.name === "Du") && o && o.antworten.includes("annehmen") && o.passt, `Aussage für Aussage (${gesehen.map((g) => g.name).join(" → ")}), dann „Wähle eine Antwort“: ${o && o.antworten.join(", ")}`); }
   await klick(anna, '#ez-gespraech [data-a="annehmen"]'); await anna.waitForTimeout(800);
   { const a = await offen(anna); check(a && a.art === "ich", "Die gewählte Antwort sagt der eigene Held (Bildnis rechts)"); if (BILD) await anna.screenshot({ path: BILD + "quest-ich.png" }); }
+  /* erst weiter, wenn die Antwort des Servers da ist („…“ → „Weiter“) – solange wartet, nimmt das Gespräch absichtlich keine Taste an */
+  await anna.waitForFunction(() => (document.querySelector("#ez-gespraech .weiter") || {}).textContent === "Weiter", null, { timeout: 20000 }).catch(() => {});
   await anna.keyboard.press(" "); await anna.waitForTimeout(500);
   { const a = await offen(anna); check(a && a.name === "Jori" && /Rathaus/.test(a.text), `Jori: „${a && a.text}“`); }
   await anna.keyboard.press(" "); await anna.waitForTimeout(400); check(!(await offen(anna)), "Nach der letzten Aussage schließt sich das Gespräch");
@@ -137,7 +141,7 @@ try {
     const m = await ben.evaluate(() => [...document.querySelectorAll(".ez-aktionen button")].map((b) => b.textContent)); check(m[0] === "💬Sprechen", `Rechtsklick auf Raban (ganze Figur, Brusthöhe): ${JSON.stringify(m)}`);
     await menueKlick(ben, "Sprechen"); } /* kurz antippen läuft nur hin; reden über lange drücken / Rechtsklick */
   await ben.waitForFunction(() => { const d = document.getElementById("ez-gespraech"); return d && d.offsetHeight > 0; }, null, { timeout: 60000 }).catch(() => {});
-  { const { gesehen, o } = await bisWahl(ben); check(gesehen.some((g) => /Bestätigung/.test(g.text)) && o && o.antworten.includes("durch"), "Raban: „Der Bote aus Waldmark hat uns die Bestätigung gebracht“ – Antwort „Nach Weidenhain weitergehen“");
+  { const { gesehen, o } = await bisWahl(ben); check(gesehen.some((g) => /Bestätigung/.test(g.text)) && o && o.antworten.includes("durch"), `Raban: „Der Bote aus Waldmark hat uns die Bestätigung gebracht“ – Antwort „Nach Weidenhain weitergehen“${o && o.antworten.includes("durch") ? "" : " (" + JSON.stringify({ gesehen: gesehen.map((g) => g.name + ": " + g.text.slice(0, 40)), o }) + ")"}`);
     if (o) await ben.keyboard.press(String(o.antworten.indexOf("durch") + 1)); }
   await ben.waitForFunction(() => !window.EZW.welt3d.quest.sperreZu, null, { timeout: 60000, polling: 250 }).catch(() => {}); /* die Antwort braucht unter Last (zwei Browser mit Software-Grafik) bis über 20 s (#99) */ await ben.waitForTimeout(500);
   check(await durch(ben) && await kreuzung(ben) && await ben.evaluate(() => !window.EZW.welt3d.quest.sperreZu), "Danach sind beide Wege für Ben frei (Baumstämme weg, Gehraster offen)");

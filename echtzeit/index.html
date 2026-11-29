@@ -7,7 +7,7 @@
   if (/RiftmereApp/.test(navigator.userAgent)) { document.documentElement.classList.add("app"); document.querySelector('meta[name="viewport"]').content += ", viewport-fit=cover"; }</script>
   <meta name="robots" content="noindex">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="manifest" href="mythara.webmanifest?v=mx0ohpbg">
+  <link rel="manifest" href="mythara.webmanifest?v=mx12qgvs">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Riftmere">
@@ -876,6 +876,17 @@
     #ez-konto .tafel.bosswahl .bwahl small { font: 12.5px/1.35 Inter, sans-serif; color: #cdb98a; min-height: 2.7em; }
     #ez-konto .tafel.bosswahl .bwahl em { font: 600 12.5px Inter, sans-serif; font-style: normal; color: #ffd36a; } #ez-konto .tafel.bosswahl .bwahl em i { font-style: normal; color: #b9a57c; font-weight: 500; }
     #ez-konto .tafel.bosswahl .bwahl.fehlt em { color: #ff8a6a; }
+    /* A3 Tod: sicher / gefährlich (Warnschild-Texte von Quests) */
+    #ez-konto .tafel.bosswahl .btodband { display: grid; gap: 2px; margin: 8px 0 2px; padding: 7px 12px; text-align: center; border: 1px solid; border-radius: 3px; font: 13px/1.35 Inter, sans-serif; }
+    #ez-konto .tafel.bosswahl .btodband b { font: 700 14px Cinzel, Georgia, serif; letter-spacing: .04em; } #ez-konto .tafel.bosswahl .btodband small { font-size: 12px; opacity: .85; }
+    #ez-konto .tafel.bosswahl .btodband.sicher { color: #cdeec0; background: rgba(40, 80, 40, .35); border-color: #5e9a4e; } #ez-konto .tafel.bosswahl .btodband.sicher b { color: #a8e890; }
+    #ez-konto .tafel.bosswahl .btodband.gefaehrlich { color: #f6d0c8; background: rgba(110, 24, 18, .45); border-color: #c0483a; } #ez-konto .tafel.bosswahl .btodband.gefaehrlich b { color: #ff8a76; }
+    #ez-konto .tafel.bosswahl .btodband.gross { padding: 12px 14px; font-size: 14px; } #ez-konto .tafel.bosswahl .btodband.gross b { font-size: 17px; }
+    #ez-konto .tafel.bosswahl .btod { font: 700 11.5px Inter, sans-serif; padding: 1px 7px; border-radius: 3px; border: 1px solid; } #ez-konto .tafel.bosswahl .btod.sicher { color: #a8e890; border-color: #5e9a4e; } #ez-konto .tafel.bosswahl .btod.gefaehrlich { color: #ff8a76; border-color: #c0483a; }
+    #ez-konto .tafel.bosswahl .bmerk { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 9px; font: 12.5px Inter, sans-serif; color: #cdb98a; cursor: pointer; } #ez-konto .tafel.bosswahl .bmerk input { width: 16px; height: 16px; margin: 0; accent-color: #c99a3c; }
+    #ez-konto .tafel.bosswahl .bfrage { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    #ez-konto .tafel.bosswahl .bfrage button { padding: 10px 8px; font: 700 14px Cinzel, Georgia, serif; letter-spacing: .03em; cursor: pointer; border-radius: 3px; }
+    #ez-konto .tafel.bosswahl .bja { color: #ffe0d8; background: linear-gradient(#8a2a20, #5a1510); border: 1px solid #d05a48; } #ez-konto .tafel.bosswahl .bnein { color: #ffe7b0; background: linear-gradient(#4a3a22, #2a1f12); border: 1px solid #c99a3c; }
     #ez-konto .tafel.menue .einst, #ez-konto .tafel.menue .erechts { display: grid; gap: 6px; margin: 0; align-content: start; }
     #ez-konto .tafel.menue .schalter, #ez-konto .tafel.menue .weltknopf, #ez-konto .tafel.menue .abmelden, #ez-konto .tafel.menue .weltzeile, #ez-konto .tafel.freunde .fliste li, #ez-konto .tafel.freunde .fanfrage {
       position: relative; isolation: isolate; margin: 0; min-height: 40px; padding: 7px 12px; border: 0 !important; border-radius: 0 !important; background: #6d5632 !important; box-shadow: none !important; color: #e9dcb8; font: 13.5px Inter, sans-serif; clip-path: polygon(var(--f) 0, calc(100% - var(--f)) 0, 100% var(--f), 100% calc(100% - var(--f)), calc(100% - var(--f)) 100%, var(--f) 100%, 0 calc(100% - var(--f)), 0 var(--f)); }
@@ -963,6 +974,8 @@
     .wertefenster dl { margin: 0; display: grid; grid-template-columns: auto auto; gap: 1px 12px; align-content: center; }
     .wertefenster dt { grid-column: 1 / -1; font: 600 11.5px Cinzel, Georgia, serif; color: #e9cf8e; margin-top: 7px; } .wertefenster dt:first-child { margin-top: 0; }
     .wertefenster dd { display: contents; } .wertefenster dd span { color: #cdb98a; white-space: nowrap; } .wertefenster dd b { font: 700 12.5px Inter, sans-serif; color: #fff3cf; text-align: right; white-space: nowrap; } .wertefenster dd b.minus { color: #e48a7a; } .wertefenster dd b.null { color: #8a7a5a; font-weight: 400; }
+    .wertefenster dl { max-height: 100%; overflow-y: auto; } .wertefenster dd span.wbes { grid-column: 1 / -1; white-space: normal; font-size: 11.5px; line-height: 1.35; color: #d8f0c8; } .wertefenster dd span.wbes i { font-style: normal; color: #e9cf8e; } /* #197 */
+    .tafel.untersuchen .iwerte .ibes { color: #c8f0b8; } /* #197: Besonderheiten */
     .wertefenster.eng { padding: 8px 9px; gap: 6px; font-size: 11.5px; } .wertefenster.eng dd b { font-size: 11.5px; } .wertefenster.eng .wrumpf { gap: 7px; } .wertefenster.eng dl { gap: 0 7px; } .wertefenster.eng dt { margin-top: 4px; }
     .seitentab .tleer { flex: 1; display: grid; place-content: center; justify-items: center; gap: 4px; text-align: center; color: #cdb98a; } .seitentab .tleer span svg { width: 38px; height: 38px; opacity: .5; } .seitentab .tleer p { margin: 0; font: 600 14px Cinzel, Georgia, serif; color: #ffe7b0; } .seitentab .tleer small { font-size: 12px; max-width: 260px; }
     .seitentab .tquest .kipp.verfolgen { margin-top: 8px; } .seitentab .tquest .kipp.verfolgen b::after { content: none; }
@@ -1121,6 +1134,12 @@
     /* Werte-Balken links neben der Minikarte: Leben breit, Laufenergie schmal */
     body.welt3d #ez-kartenrahmen .ez-werte { position: absolute; z-index: 3; display: flex; gap: 6px; pointer-events: auto; padding-top: 14px; padding-bottom: 8px; box-sizing: border-box; }
     /* Rahmen: Goldfassung wie die Leisten, innen eine dunkle Rinne aus Stein */
+    /* #79: Set aktiv – kleine Marke unter dem Lebensbalken; geladene Waffe – Abzeichen mit Ladungen unten rechts im Fach */
+    body.welt3d #ez-kartenrahmen .ez-werte .ez-setmarke { position: absolute; left: 3px; bottom: -16px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; font: 13px/1 Georgia, serif; color: #2a1d08; background: radial-gradient(#ffe7a8, #c99a3c); box-shadow: 0 0 0 1.5px #3a2a12, 0 0 8px rgba(255,211,106,.7); cursor: help; }
+    body.welt3d #ez-kartenrahmen .ez-werte .ez-setmarke[hidden] { display: none; }
+    .ifeld .iladung { position: absolute !important; z-index: 2; right: 2px; bottom: 2px; display: flex; align-items: center; gap: 1px; pointer-events: none; }
+    .ifeld .iladung img { width: 16px; height: 16px; filter: drop-shadow(0 0 3px rgba(170,110,255,.9)); } .ifeld .iladung i { font: 700 10px Inter, sans-serif; font-style: normal; color: #e7d4ff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+    .ifeld .iladung.gruen img { filter: hue-rotate(-150deg) saturate(1.3) drop-shadow(0 0 3px rgba(90,230,110,.95)); } .ifeld .iladung.gruen i { color: #c8ffcf; } /* #180: grüne Ladung */
     body.welt3d #ez-kartenrahmen .ez-werte .bal { position: relative; height: 100%; padding: 3px; border-radius: 12px; box-sizing: border-box;
       background: linear-gradient(90deg, #6a4c18, #f3d58e 30%, #b08a3c 55%, #f0cf78 75%, #5a3e12); box-shadow: 0 0 0 1px #000, 0 4px 10px rgba(0,0,0,.65); }
     body.welt3d #ez-kartenrahmen .ez-werte .leben { width: 26px; } body.welt3d #ez-kartenrahmen .ez-werte .lauf { width: 15px; padding: 2.5px; border-radius: 9px; }
@@ -1163,6 +1182,6 @@
   <div id="ez-laden" class="vorhang" hidden><div class="mitte"><div class="lzeile"><span class="lsplitter" aria-hidden="true"></span><p class="zeit">Verbinde mit dem Spielserver …</p></div><div class="balken"><i></i></div><p class="tipp"></p></div></div>
   <script src="../vendor/supabase-js-2.45.4.js"></script>
   <script src="../verbindung.js"></script>
-  <script src="spiel.js?v=mx0ohpbg"></script>
+  <script src="spiel.js?v=mx12qgvs"></script>
 </body>
 </html>

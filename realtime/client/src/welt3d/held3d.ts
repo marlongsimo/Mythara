@@ -243,8 +243,9 @@ const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string;
   rotmantel: { datei: "banditenboss3d", angriff: "hieb2h", ersatz: "gegner.bandit.v003" },
   kuh: { datei: "kuh3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 },
   zielscheibe: { datei: "zielscheibe3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 },
-  /* #190 Übungspuppen (Ankerholm): bis Figuren die drei Puppen liefert, die Zielscheibe */
-  puppe_nah: { datei: "zielscheibe3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 }, puppe_fern: { datei: "zielscheibe3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 }, puppe_magie: { datei: "zielscheibe3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 },
+  /* #190 Übungspuppen (Ankerholm): die statischen Puppen-Modelle von Figuren (img/objekte3d/ankerholm/uebungspuppe_<farbe>.glb, ohne Bewegungen – sie stehen still; mass 1.8 = Maßstab 1 wie das Weltobjekt).
+     datei hängt an MODELLE ("../img/figuren-echt3d/"), ein relativer Pfad führt zu objekte3d; am Handy erst .mobil.glb, sonst diese Datei */
+  puppe_nah: { datei: "../objekte3d/ankerholm/uebungspuppe_rot", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 1.8 }, puppe_fern: { datei: "../objekte3d/ankerholm/uebungspuppe_gruen", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 1.8 }, puppe_magie: { datei: "../objekte3d/ankerholm/uebungspuppe_blau", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 1.8 },
   /* Phase 6 (#26): der Rabenorden (Figuren #20). Federmutter: Angriffsbewegung je Stil (MonsterDef.stile: Stab, Bogen, Speer) */
   moorrabe: { datei: "moorrabe3d", angriff: "sturz", ersatz: "gegner.bandit.v003" },
   rabenpriester_novize: { datei: "rabenpriester_novize3d", angriff: "zauber_stab", ersatz: "gegner.bandit.v003" },

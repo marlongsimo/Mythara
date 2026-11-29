@@ -4,6 +4,7 @@
  * Aufheben (nur Sichtbares, nur nah, voller Rucksack), Inventar-Aktionen und Speichern (server/src/inventar.ts).
  * Aufruf: node test/inventar.test.mjs   (nach node build.mjs)
  */
+process.env.ANKERHOLM = "0"; /* neue Testfiguren ohne Einsteiger-Insel (#190) */
 import { build } from "esbuild"; import { fileURLToPath } from "node:url"; import path from "node:path"; import fs from "node:fs";
 import { Sim, KARTEN, FEIN, setzeKarte, MONSTER, kampfwerte, startAusruestung, NULL_XP } from "./sim.gebaut.mjs";
 const HIER = path.dirname(fileURLToPath(import.meta.url)), AUS = path.join(HIER, "inventar.gebaut.mjs");

@@ -22,7 +22,7 @@ const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += 
   if (req.url === "/rest/v1/rpc/rpg_held_inventar_setzen") return send(200, true);
   if (req.url === "/rest/v1/rpc/rpg_freunde_von") { const a = JSON.parse(b); return send(200, (FREUNDE[a.p_user] || []).map((u) => ({ user_id: u, handle: NAME[u], zuletzt: ZULETZT[u] || null }))); }
   send(404, {}); }); }).listen(8795);
-const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8785", SUPABASE_URL: "http://localhost:8795", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
+const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, ANKERHOLM: "0" /* neue Testfiguren ohne Einsteiger-Insel (#190) */, PORT: "8785", SUPABASE_URL: "http://localhost:8795", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
 await new Promise((r) => setTimeout(r, 1200));
 function spieler(token, ort) { return new Promise((fertig) => { const ws = new WebSocket(`ws://localhost:8785/?welt=1&ort=${ort}`, { origin: "http://localhost:8765" }), s = { ws, chat: [], alle: [], warte: [] };

@@ -235,6 +235,15 @@
    "region": null
   },
   {
+   "id": "feuer_ankerholm",
+   "station": "feuer",
+   "x": 12240,
+   "y": 9700,
+   "quelle": "shared/kochstellen.json",
+   "innen": false,
+   "region": null
+  },
+  {
    "id": "ko_14_0_ofen",
    "station": "backofen",
    "x": 6182.2,

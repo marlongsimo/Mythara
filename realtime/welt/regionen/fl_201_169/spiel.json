@@ -82,48 +82,6 @@
    },
    {
     "art": "rechteck",
-    "x0": 19,
-    "y0": 311,
-    "x1": 20,
-    "y1": 312
-   },
-   {
-    "art": "rechteck",
-    "x0": 14,
-    "y0": 309,
-    "x1": 15,
-    "y1": 310
-   },
-   {
-    "art": "rechteck",
-    "x0": 18,
-    "y0": 305,
-    "x1": 19,
-    "y1": 306
-   },
-   {
-    "art": "rechteck",
-    "x0": 417,
-    "y0": 377,
-    "x1": 418,
-    "y1": 378
-   },
-   {
-    "art": "rechteck",
-    "x0": 412,
-    "y0": 375,
-    "x1": 413,
-    "y1": 376
-   },
-   {
-    "art": "rechteck",
-    "x0": 416,
-    "y0": 371,
-    "x1": 417,
-    "y1": 372
-   },
-   {
-    "art": "rechteck",
     "x0": 209,
     "y0": 437,
     "x1": 210,
@@ -208,6 +166,27 @@
    },
    {
     "art": "rechteck",
+    "x0": 19,
+    "y0": 311,
+    "x1": 20,
+    "y1": 312
+   },
+   {
+    "art": "rechteck",
+    "x0": 14,
+    "y0": 309,
+    "x1": 15,
+    "y1": 310
+   },
+   {
+    "art": "rechteck",
+    "x0": 18,
+    "y0": 305,
+    "x1": 19,
+    "y1": 306
+   },
+   {
+    "art": "rechteck",
     "x0": 67,
     "y0": 321,
     "x1": 68,
@@ -229,45 +208,24 @@
    },
    {
     "art": "rechteck",
-    "x0": 153,
-    "y0": 308,
-    "x1": 154,
-    "y1": 309
+    "x0": 417,
+    "y0": 377,
+    "x1": 418,
+    "y1": 378
    },
    {
     "art": "rechteck",
-    "x0": 149,
-    "y0": 309,
-    "x1": 150,
-    "y1": 310
+    "x0": 412,
+    "y0": 375,
+    "x1": 413,
+    "y1": 376
    },
    {
     "art": "rechteck",
-    "x0": 150,
-    "y0": 305,
-    "x1": 151,
-    "y1": 306
-   },
-   {
-    "art": "rechteck",
-    "x0": 356,
-    "y0": 323,
-    "x1": 357,
-    "y1": 324
-   },
-   {
-    "art": "rechteck",
-    "x0": 352,
-    "y0": 324,
-    "x1": 353,
-    "y1": 325
-   },
-   {
-    "art": "rechteck",
-    "x0": 354,
-    "y0": 319,
-    "x1": 355,
-    "y1": 320
+    "x0": 416,
+    "y0": 371,
+    "x1": 417,
+    "y1": 372
    },
    {
     "art": "rechteck",
@@ -289,6 +247,27 @@
     "y0": 412,
     "x1": 459,
     "y1": 413
+   },
+   {
+    "art": "rechteck",
+    "x0": 153,
+    "y0": 308,
+    "x1": 154,
+    "y1": 309
+   },
+   {
+    "art": "rechteck",
+    "x0": 149,
+    "y0": 309,
+    "x1": 150,
+    "y1": 310
+   },
+   {
+    "art": "rechteck",
+    "x0": 150,
+    "y0": 305,
+    "x1": 151,
+    "y1": 306
    },
    {
     "art": "rechteck",
@@ -397,27 +376,6 @@
    },
    {
     "art": "rechteck",
-    "x0": 180,
-    "y0": 440,
-    "x1": 181,
-    "y1": 441
-   },
-   {
-    "art": "rechteck",
-    "x0": 176,
-    "y0": 440,
-    "x1": 177,
-    "y1": 441
-   },
-   {
-    "art": "rechteck",
-    "x0": 178,
-    "y0": 436,
-    "x1": 179,
-    "y1": 437
-   },
-   {
-    "art": "rechteck",
     "x0": 85,
     "y0": 344,
     "x1": 86,
@@ -436,6 +394,48 @@
     "y0": 341,
     "x1": 83,
     "y1": 342
+   },
+   {
+    "art": "rechteck",
+    "x0": 356,
+    "y0": 323,
+    "x1": 357,
+    "y1": 324
+   },
+   {
+    "art": "rechteck",
+    "x0": 352,
+    "y0": 324,
+    "x1": 353,
+    "y1": 325
+   },
+   {
+    "art": "rechteck",
+    "x0": 354,
+    "y0": 319,
+    "x1": 355,
+    "y1": 320
+   },
+   {
+    "art": "rechteck",
+    "x0": 180,
+    "y0": 440,
+    "x1": 181,
+    "y1": 441
+   },
+   {
+    "art": "rechteck",
+    "x0": 176,
+    "y0": 440,
+    "x1": 177,
+    "y1": 441
+   },
+   {
+    "art": "rechteck",
+    "x0": 178,
+    "y0": 436,
+    "x1": 179,
+    "y1": 437
    }
   ],
   "freigeben": [
@@ -1007,24 +1007,73 @@
    "daten": {
     "text": "Eddas Turm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
    }
+  },
+  {
+   "id": "ko_498_l",
+   "art": "lesen",
+   "x": 453.0,
+   "y": 424.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Über der Klamm. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+   }
+  },
+  {
+   "id": "ko_529_l",
+   "art": "lesen",
+   "x": 385.0,
+   "y": 238.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Nebelstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_594_l",
+   "art": "lesen",
+   "x": 348.0,
+   "y": 295.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Gamsleuchte. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_596_l",
+   "art": "lesen",
+   "x": 402.0,
+   "y": 322.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sturmwarte. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_607_l",
+   "art": "lesen",
+   "x": 393.0,
+   "y": 412.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bärenfeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
   }
  ],
  "senken": [
   {
-   "x": 151.3,
-   "y": 307.7,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
-   "x": 354.5,
-   "y": 322.5,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
    "x": 458.7,
    "y": 414.9,
+   "r": 5,
+   "tiefe": 1.1
+  },
+  {
+   "x": 151.3,
+   "y": 307.7,
    "r": 5,
    "tiefe": 1.1
   },
@@ -1059,14 +1108,20 @@
    "tiefe": 1.1
   },
   {
-   "x": 178.4,
-   "y": 439.1,
+   "x": 83.1,
+   "y": 343.8,
    "r": 5,
    "tiefe": 1.1
   },
   {
-   "x": 83.1,
-   "y": 343.8,
+   "x": 354.5,
+   "y": 322.5,
+   "r": 5,
+   "tiefe": 1.1
+  },
+  {
+   "x": 178.4,
+   "y": 439.1,
    "r": 5,
    "tiefe": 1.1
   }

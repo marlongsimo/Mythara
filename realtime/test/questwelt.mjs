@@ -53,7 +53,8 @@ export async function starte({ sb: SB, srv: SRV, helden, env = {}, datei = "serv
     send(404, {}); }); }).listen(SB);
   const srv = spawn(process.execPath, [datei], { env: { ...process.env, PORT: String(SRV), SUPABASE_URL: `http://localhost:${SB}`, SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765",
     BUCHUNG_RUHE_MS: "500", HAENGEN_MS: "2000", KAMPF_RUHE_MS: "2000", FISCH_KERN: "0", FISCH_FALL: "0", FISCH_WANDER_MS: "0", HANDWERK_GLUT: "0",
-    KRAUT_KERN: "0", KRAUT_FALL: "0", KRAUT_TAKT_MS: "200", HOLZ_KERN: "0", HOLZ_FALL: "0", BERG_KERN: "0", BERG_FALL: "0", LICHT_KERN: "0", LICHT_FALL: "0", ...env }, stdio: ["ignore", "pipe", "pipe"] });
+    KRAUT_KERN: "0", KRAUT_FALL: "0", KRAUT_TAKT_MS: "200", HOLZ_KERN: "0", HOLZ_FALL: "0", BERG_KERN: "0", BERG_FALL: "0", LICHT_KERN: "0", LICHT_FALL: "0",
+    TOD: "0" /* A3: der Tod kostet Sachen – fällt ein Testheld unterwegs (d-welt: Kai am Turmdach), fehlte danach z. B. die Angelrute; tod-welt schaltet ihn mit TOD=1 ein */, ...env }, stdio: ["ignore", "pipe", "pipe"] });
   let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
   await new Promise((r) => setTimeout(r, 1500));
   const geraet = (t) => "test-" + String(t).slice(4, 12).replace(/[^A-Za-z0-9]/g, "x");
