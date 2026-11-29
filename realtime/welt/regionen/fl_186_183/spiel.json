@@ -12,27 +12,6 @@
   "sperren": [
    {
     "art": "rechteck",
-    "x0": 444,
-    "y0": 13,
-    "x1": 445,
-    "y1": 14
-   },
-   {
-    "art": "rechteck",
-    "x0": 439,
-    "y0": 10,
-    "x1": 440,
-    "y1": 11
-   },
-   {
-    "art": "rechteck",
-    "x0": 443,
-    "y0": 7,
-    "x1": 444,
-    "y1": 8
-   },
-   {
-    "art": "rechteck",
     "x0": 297,
     "y0": 188,
     "x1": 298,
@@ -290,18 +269,18 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Kate am Ententeich. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+    "text": "Kate am Ententeich. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
    }
   },
   {
    "id": "ko_71_l",
    "art": "lesen",
-   "x": 414.17,
-   "y": 432.84,
+   "x": 415.83,
+   "y": 432.97,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Volkers Hof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Volkers Hof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -323,7 +302,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Mettes Kate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+    "text": "Mettes Kate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
    }
   },
   {
@@ -356,7 +335,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Pfeifenhof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Pfeifenhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -455,7 +434,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Hof am Kreuzbach. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Hof am Kreuzbach. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -499,7 +478,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Krüppelhof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Krüppelhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -532,7 +511,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Schwarzkate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+    "text": "Schwarzkate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
    }
   },
   {

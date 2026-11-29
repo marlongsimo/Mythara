@@ -68,12 +68,12 @@
   {
    "id": "ko_9_l",
    "art": "lesen",
-   "x": 48.26,
-   "y": 108.96,
+   "x": 44.99,
+   "y": 104.55,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Hof am Dorfteich. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Hof am Dorfteich. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -112,12 +112,12 @@
   {
    "id": "ko_25_l",
    "art": "lesen",
-   "x": 109.95,
-   "y": 28.87,
+   "x": 105.12,
+   "y": 39.98,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Spukhof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Spukhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -134,8 +134,8 @@
   {
    "id": "ko_46_l",
    "art": "lesen",
-   "x": 171.12,
-   "y": 120.51,
+   "x": 172.22,
+   "y": 120.21,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {

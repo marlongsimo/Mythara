@@ -12,27 +12,6 @@
   "sperren": [
    {
     "art": "rechteck",
-    "x0": 121,
-    "y0": 361,
-    "x1": 122,
-    "y1": 362
-   },
-   {
-    "art": "rechteck",
-    "x0": 116,
-    "y0": 359,
-    "x1": 117,
-    "y1": 360
-   },
-   {
-    "art": "rechteck",
-    "x0": 121,
-    "y0": 356,
-    "x1": 122,
-    "y1": 357
-   },
-   {
-    "art": "rechteck",
     "x0": 97,
     "y0": 296,
     "x1": 98,
@@ -114,27 +93,6 @@
     "y0": 25,
     "x1": 97,
     "y1": 26
-   },
-   {
-    "art": "rechteck",
-    "x0": 52,
-    "y0": 282,
-    "x1": 53,
-    "y1": 283
-   },
-   {
-    "art": "rechteck",
-    "x0": 47,
-    "y0": 283,
-    "x1": 48,
-    "y1": 284
-   },
-   {
-    "art": "rechteck",
-    "x0": 49,
-    "y0": 279,
-    "x1": 50,
-    "y1": 280
    },
    {
     "art": "rechteck",
@@ -390,7 +348,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Hirsehof. Ein Lehmhof hinter einer Dornenhecke. Ein Hund döst im Schatten."
+    "text": "Hirsehof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -511,7 +469,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Mittagkate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+    "text": "Mittagkate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
    }
   },
   {
@@ -566,7 +524,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Geierkate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+    "text": "Geierkate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
    }
   },
   {
@@ -599,7 +557,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Neemas Kate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+    "text": "Neemas Kate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
    }
   },
   {
@@ -632,7 +590,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Welshütte. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+    "text": "Welshütte. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
    }
   },
   {
@@ -643,7 +601,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Aschekate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+    "text": "Aschekate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
    }
   },
   {
@@ -692,12 +650,6 @@
   }
  ],
  "senken": [
-  {
-   "x": 49.7,
-   "y": 281.9,
-   "r": 5,
-   "tiefe": 1.1
-  },
   {
    "x": 121.6,
    "y": 315.4,

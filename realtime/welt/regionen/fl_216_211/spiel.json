@@ -12,48 +12,6 @@
   "sperren": [
    {
     "art": "rechteck",
-    "x0": 170,
-    "y0": 317,
-    "x1": 171,
-    "y1": 318
-   },
-   {
-    "art": "rechteck",
-    "x0": 165,
-    "y0": 315,
-    "x1": 166,
-    "y1": 316
-   },
-   {
-    "art": "rechteck",
-    "x0": 169,
-    "y0": 311,
-    "x1": 170,
-    "y1": 312
-   },
-   {
-    "art": "rechteck",
-    "x0": 118,
-    "y0": 440,
-    "x1": 119,
-    "y1": 441
-   },
-   {
-    "art": "rechteck",
-    "x0": 113,
-    "y0": 438,
-    "x1": 114,
-    "y1": 439
-   },
-   {
-    "art": "rechteck",
-    "x0": 118,
-    "y0": 434,
-    "x1": 119,
-    "y1": 435
-   },
-   {
-    "art": "rechteck",
     "x0": 351,
     "y0": 44,
     "x1": 352,
@@ -128,48 +86,6 @@
     "y0": 218,
     "x1": 201,
     "y1": 219
-   },
-   {
-    "art": "rechteck",
-    "x0": 162,
-    "y0": 243,
-    "x1": 163,
-    "y1": 244
-   },
-   {
-    "art": "rechteck",
-    "x0": 157,
-    "y0": 243,
-    "x1": 158,
-    "y1": 244
-   },
-   {
-    "art": "rechteck",
-    "x0": 159,
-    "y0": 239,
-    "x1": 160,
-    "y1": 240
-   },
-   {
-    "art": "rechteck",
-    "x0": 140,
-    "y0": 354,
-    "x1": 141,
-    "y1": 355
-   },
-   {
-    "art": "rechteck",
-    "x0": 136,
-    "y0": 355,
-    "x1": 137,
-    "y1": 356
-   },
-   {
-    "art": "rechteck",
-    "x0": 137,
-    "y0": 351,
-    "x1": 138,
-    "y1": 352
    },
    {
     "art": "rechteck",
@@ -411,8 +327,8 @@
   {
    "id": "ko_296_l",
    "art": "lesen",
-   "x": 473.49,
-   "y": 244.96,
+   "x": 473.0,
+   "y": 244.2,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -488,8 +404,8 @@
   {
    "id": "ko_313_l",
    "art": "lesen",
-   "x": 39.34,
-   "y": 124.82,
+   "x": 36.0,
+   "y": 121.8,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -669,7 +585,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Flusshütte. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+    "text": "Flusshütte. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
    }
   },
   {
@@ -735,7 +651,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Wüster Hof. Ein Lehmhaus im Schatten einer Akazie. Hier wohnt, wer die Hitze nicht fürchtet."
+    "text": "Wüster Hof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -785,8 +701,8 @@
   {
    "id": "ko_389_l",
    "art": "lesen",
-   "x": 66.21,
-   "y": 62.98,
+   "x": 66.09,
+   "y": 65.17,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -801,7 +717,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Letzter Hof. Ein Lehmhaus im Schatten einer Akazie. Hier wohnt, wer die Hitze nicht fürchtet."
+    "text": "Letzter Hof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -894,18 +810,6 @@
   }
  ],
  "senken": [
-  {
-   "x": 159.9,
-   "y": 242.1,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
-   "x": 138.3,
-   "y": 353.6,
-   "r": 5,
-   "tiefe": 1.1
-  },
   {
    "x": 282,
    "y": 167.3,

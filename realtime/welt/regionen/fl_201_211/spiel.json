@@ -173,27 +173,6 @@
    },
    {
     "art": "rechteck",
-    "x0": 180,
-    "y0": 67,
-    "x1": 181,
-    "y1": 68
-   },
-   {
-    "art": "rechteck",
-    "x0": 175,
-    "y0": 67,
-    "x1": 176,
-    "y1": 68
-   },
-   {
-    "art": "rechteck",
-    "x0": 177,
-    "y0": 63,
-    "x1": 178,
-    "y1": 64
-   },
-   {
-    "art": "rechteck",
     "x0": 81,
     "y0": 56,
     "x1": 82,
@@ -751,7 +730,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Karims Kate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+    "text": "Karims Kate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
    }
   },
   {
@@ -768,12 +747,12 @@
   {
    "id": "ko_380_l",
    "art": "lesen",
-   "x": 331.93,
-   "y": 60.27,
+   "x": 332.83,
+   "y": 58.8,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Witwenhof. Ein Lehmhaus im Schatten einer Akazie. Hier wohnt, wer die Hitze nicht fürchtet."
+    "text": "Witwenhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -861,7 +840,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Mooshof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Mooshof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -883,7 +862,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Nalus Hof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Nalus Hof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -927,7 +906,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Mangohof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Mangohof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -971,17 +950,11 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Kalter Hof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Kalter Hof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   }
  ],
  "senken": [
-  {
-   "x": 177.9,
-   "y": 66.1,
-   "r": 5,
-   "tiefe": 1.1
-  },
   {
    "x": 79.6,
    "y": 55.8,
