@@ -272,13 +272,23 @@
    "art": "huelle",
    "platz": "brust",
    "bewegungen": [],
-   "datei": "basemann3d.teile/ruestung.brust.sternplatte.glb"
+   "datei": "basemann3d.teile/ruestung.brust.sternplatte.glb",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true
   },
   "ruestung.brust.sturmzahn": {
    "art": "huelle",
    "platz": "brust",
    "bewegungen": [],
-   "datei": "basemann3d.teile/ruestung.brust.sturmzahn.glb"
+   "datei": "basemann3d.teile/ruestung.brust.sturmzahn.glb",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true
   },
   "schild.kreuz": {
    "art": "starr",
@@ -683,19 +693,33 @@
    "art": "huelle",
    "platz": "brust",
    "bewegungen": [],
-   "datei": "basemann3d.teile/ruestung.brust.wacht.glb"
+   "datei": "basemann3d.teile/ruestung.brust.wacht.glb",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true
   },
   "kopf.helm.wacht": {
    "art": "huelle",
    "platz": "helm",
    "bewegungen": [],
-   "datei": "basemann3d.teile/kopf.helm.wacht.glb"
+   "datei": "basemann3d.teile/kopf.helm.wacht.glb",
+   "verdeckt": [],
+   "haar": false,
+   "bart": true
   },
   "ruestung.beine.wacht": {
    "art": "huelle",
    "platz": "beine",
    "bewegungen": [],
-   "datei": "basemann3d.teile/ruestung.beine.wacht.glb"
+   "datei": "basemann3d.teile/ruestung.beine.wacht.glb",
+   "verdeckt": [
+    "becken",
+    "beine"
+   ],
+   "haar": true,
+   "bart": true
   },
   "waffe.klinge_hauptmann": {
    "art": "starr",
@@ -894,13 +918,19 @@
    "art": "starr",
    "platz": "umhang",
    "bewegungen": [],
-   "datei": "basemann3d.teile/ruestung.umhang.rotmantel.glb"
+   "datei": "basemann3d.teile/ruestung.umhang.rotmantel.glb",
+   "verdeckt": [],
+   "haar": true,
+   "bart": true
   },
   "ruestung.umhang.wacht_grau": {
    "art": "starr",
    "platz": "umhang",
    "bewegungen": [],
-   "datei": "basemann3d.teile/ruestung.umhang.wacht_grau.glb"
+   "datei": "basemann3d.teile/ruestung.umhang.wacht_grau.glb",
+   "verdeckt": [],
+   "haar": true,
+   "bart": true
   },
   "waffe.rabenfokus": {
    "art": "starr",
@@ -919,7 +949,10 @@
    "art": "huelle",
    "platz": "helm",
    "bewegungen": [],
-   "datei": "basemann3d.teile/kopf.helm.fellhaube.glb"
+   "datei": "basemann3d.teile/kopf.helm.fellhaube.glb",
+   "verdeckt": [],
+   "haar": false,
+   "bart": true
   },
   "waffe.bogen.hartwig": {
    "art": "starr",

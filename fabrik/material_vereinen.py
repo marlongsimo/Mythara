@@ -20,7 +20,10 @@ def bild(m):
     return next((x.image for x in m.node_tree.nodes if x.type == "TEX_IMAGE" and x.image), None) if m and m.use_nodes else None
 for i, m in enumerate(mats):
     im = bild(m); cx, cy = i % k, i // k
-    if im is None: continue
+    if im is None:                                                                                   # Material ohne Textur: Zelle in seiner Grundfarbe (linear → sRGB)
+        b = next((x for x in m.node_tree.nodes if x.type == "BSDF_PRINCIPLED"), None) if m and m.use_nodes else None
+        c = np.array(b.inputs["Base Color"].default_value[:3] if b else (0.8, 0.8, 0.8), np.float32) ** (1 / 2.2)
+        atlas[cy * zelle:(cy + 1) * zelle, cx * zelle:(cx + 1) * zelle, :3] = c; continue
     im2 = im.copy(); im2.scale(zelle, zelle); px = np.array(im2.pixels[:], np.float32).reshape(zelle, zelle, 4)
     atlas[cy * zelle:(cy + 1) * zelle, cx * zelle:(cx + 1) * zelle] = px                                  # Blender-Bilder: Zeile 0 unten, wie die UVs
 uv = t.data.uv_layers.active.data
@@ -31,7 +34,12 @@ for p in t.data.polygons:
         uv[l].uv = ((cx + u) * zelle / G, (cy + v) * zelle / G)
     p.material_index = 0
 neu = bpy.data.images.new("atlas", G, G); neu.pixels[:] = atlas.ravel(); neu.pack()
-m0 = mats[0]; tex = next(x for x in m0.node_tree.nodes if x.type == "TEX_IMAGE"); tex.image = neu
+m0 = mats[0]; tex = next((x for x in m0.node_tree.nodes if x.type == "TEX_IMAGE"), None)
+if tex is None:
+    tex = m0.node_tree.nodes.new("ShaderNodeTexImage"); b0 = next(x for x in m0.node_tree.nodes if x.type == "BSDF_PRINCIPLED")
+    for l in list(b0.inputs["Base Color"].links): m0.node_tree.links.remove(l)
+    m0.node_tree.links.new(tex.outputs["Color"], b0.inputs["Base Color"])
+tex.image = neu
 while len(t.data.materials) > 1: t.data.materials.pop()
 bpy.ops.object.select_all(action="DESELECT"); arm.select_set(True); t.select_set(True)
 bpy.ops.export_scene.gltf(filepath=os.path.abspath(Z), export_format="GLB", use_selection=True, export_animations=False, export_skins=True, export_yup=True, export_image_format="WEBP")
