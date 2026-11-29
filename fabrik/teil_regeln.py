@@ -27,7 +27,7 @@ for f in sorted(os.listdir(ordner)):
     if tid not in regeln: continue
     p = os.path.join(ordner, f); b, j, ende = lesen(p); r = regeln[tid]
     for nd in j.get("nodes", []):
-        ver = list(r["verdeckt"]) + (["ausschnitt"] if "rumpf" in r["verdeckt"] and "ausschnitt" not in r["verdeckt"] else [])   # Ausschnitt-Haut liegt unter jedem Oberteil
+        ver = [x for x in r["verdeckt"] if x != "ausschnitt"]
         if "mesh" in nd: nd["extras"] = {**nd.get("extras", {}), "verdeckt": ver, "haar": r["haar"], "bart": r["bart"]}
     for m in j.get("materials", []): m["doubleSided"] = True                                      # Rüstungsschalen sind offen: von innen sichtbar (Ärmel, Kragen), sonst Löcher
     schreiben(p, b, j, ende); n_ += 1

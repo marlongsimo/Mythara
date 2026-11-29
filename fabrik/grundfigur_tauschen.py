@@ -145,7 +145,7 @@ if _tex is not None:
     print(f"grundfigur_tauschen: {n_ae} Ärmel-/Bündchenflächen der Arme zum Hemd (rumpf)")
     # Haut im Oberteil-Modul (Ausschnitt, Oberarm unter dem Ärmelrand): außen → arme, mittig → eigene Stelle „ausschnitt“ (färbt mit, Brustrüstungen verdecken sie)
     _sx = abs((arm.matrix_world @ arm.data.bones["oberarm.L"].head_local).x); n_h = n_a2 = 0
-    _hb = arm.matrix_world @ arm.data.bones["hals"].head_local; _hz0, _hy0 = _hb.z, _hb.y
+    _hb = arm.matrix_world @ arm.data.bones["hals"].head_local; _hz0, _hy0 = _hb.z, _hb.y; _schz = (arm.matrix_world @ arm.data.bones["oberarm.L"].head_local).z
     def _echt(c): mx, mn = c.max(), c.min(); return (c[0] - c[1]) > float(opt.get("haut_rg", 0.22)) and mx > 0 and (mx - mn) / mx > float(opt.get("haut_sat", 0.45))   # Haut deutlich gesättigter/röter als das beige Hemd
     def _haut_mehr(p):
         cs = [_px[int(_uv[l].uv[1] % 1 * (_H - 1)), int(_uv[l].uv[0] % 1 * (_W - 1))] for l in p.loop_indices]; cs.append(np.mean(cs, 0)); return sum(_echt(c) for c in cs) * 2 > len(cs)
@@ -155,6 +155,18 @@ if _tex is not None:
         if abs(c.x) > _sx * 0.85: kl[p.index] = "arme"; n_a2 += 1
         elif abs(c.x) < float(opt.get("ausschnitt_x", 0.0)) and c.z > _hz0 - float(opt.get("ausschnitt_tief", 0.14)) and c.y < _hy0: kl[p.index] = "ausschnitt"; n_h += 1   # nur vorn am Kragen
     print(f"grundfigur_tauschen: Hautflächen im Oberteil: {n_a2} zu arme, {n_h} zu ausschnitt")
+    # Oberteil-Modul: innerhalb der Schultern immer Hemd (rumpf); außerhalb nur Hautflächen (Textur) als arme/haende, Ärmelstoff zum Hemd
+    if MODFARBE is not None:
+        n_r = 0
+        for p in k.data.polygons:
+            if modul_aus_farbe(p) != "rumpf" or kl[p.index] not in ("arme", "haende", "rumpf"): continue
+            c = k.matrix_world @ p.center; cs = [_px[int(_uv[l].uv[1] % 1 * (_H - 1)), int(_uv[l].uv[0] % 1 * (_W - 1))] for l in p.loop_indices]; cs.append(np.mean(cs, 0))
+            hautig = sum(_echt(c_) for c_ in cs) * 2 > len(cs)
+            if (abs(c.x) < _sx * 0.95 or c.z > _schz - float(opt.get("aermel_lang", 0.11))) and kl[p.index] != "haende": neu_ = "rumpf"   # Rumpf und kurzer Ärmel
+            elif kl[p.index] == "rumpf": neu_ = "arme" if hautig and abs(c.x) >= _sx * 0.95 else "rumpf"
+            else: neu_ = kl[p.index] if hautig else "rumpf"
+            if neu_ != kl[p.index]: kl[p.index] = neu_; n_r += 1
+        print(f"grundfigur_tauschen: Oberteil nach Lage und Textur: {n_r} Flächen umgestellt")
 for s_ in sorted(set(kl)):
     o = k.copy(); o.data = k.data.copy(); bpy.context.collection.objects.link(o); o.name = "koerper." + s_; o.data.name = o.name
     bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
