@@ -17,7 +17,7 @@ helden.v4/
   mann/
     grundkoerper/
       grundkoerper.glb          Grundkörper in 5 Teilen: Head, UpperBody, LowerBody, Hands, Feet
-      quelle/plainmale_modular.blend   Arbeitsdatei: Körper, Skelett, Plattenpanzer und Schwarzeisen in Slot-Sammlungen
+      quelle/plainmale_modular.blend   Arbeitsdatei (Slot-Sammlungen) – nur lokal, *.blend ist in fabrik/.gitignore
     ruestung/
       nahkampf/plattenpanzer/quelle.glb   Grundset Nahkampf (Tripo-Name M_PlateIron)
       fernkampf/waldlaeufer/quelle.glb    Grundset Fernkampf (M_Rangerplain)
@@ -26,7 +26,7 @@ helden.v4/
       plattenpanzer_alt.glb     erste Platte (Brust in zwei Farbhälften geteilt, ersetzt durch nahkampf/plattenpanzer)
       schwarzeisen.glb          Platte als dunkle Farbvariante (gleiches Netz)
       rabenplatte.glb           Rabenset-Entwurf (eigener Oberkörper und Helm)
-      prototyp/                 erster Test: Körper und Platte auf 23-Knochen-Skelett, ohne Finger
+      prototyp/                 erster Test: Körper und Platte auf 23-Knochen-Skelett, ohne Finger (rig.blend nur lokal)
   frau/                         noch leer – Frau auf demselben Skelett folgt
   vorschau/                     Prüfbilder (Stufen, Mattheit, Faust um den Schwertgriff)
 ```
