@@ -163,7 +163,9 @@ if _tex is not None:
             c = k.matrix_world @ p.center; cs = [_px[int(_uv[l].uv[1] % 1 * (_H - 1)), int(_uv[l].uv[0] % 1 * (_W - 1))] for l in p.loop_indices]; cs.append(np.mean(cs, 0))
             hautig = sum(_echt(c_) for c_ in cs) * 2 > len(cs)
             if (abs(c.x) < _sx * 0.95 or c.z > _schz - float(opt.get("aermel_lang", 0.11))) and kl[p.index] != "haende": neu_ = "rumpf"   # Rumpf und kurzer Ärmel
-            elif kl[p.index] == "rumpf": neu_ = "arme" if hautig and abs(c.x) >= _sx * 0.95 else "rumpf"
+            elif kl[p.index] == "rumpf":                                                           # außen und unter dem Ärmelrand: Haut, wenn nicht beige
+                beige = sum(((c_.max() - c_.min()) / max(c_.max(), 1e-6)) < float(opt.get("beige_sat", 0.36)) for c_ in cs) * 2 > len(cs)
+                neu_ = "arme" if (hautig or not beige) and abs(c.x) >= _sx * 0.95 else "rumpf"
             else:                                                                                  # Armfläche: nur Hemd, wenn überwiegend beige (wenig gesättigt) – Hautschatten bleiben Haut
                 beige = sum(((c_.max() - c_.min()) / max(c_.max(), 1e-6)) < float(opt.get("beige_sat", 0.36)) for c_ in cs) * 2 > len(cs)
                 neu_ = "rumpf" if beige else kl[p.index]
