@@ -22,7 +22,7 @@ import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { FigurLeinwand } from "./figurleinwand";
 import { Held, HAARFARBEN, HAUTFARBEN, STARTWAFFEN, STANDARD } from "../../../shared/aussehen";
 import { FIGUR_MOBIL } from "../figurstufe";
-import { Deckung, datenAn, deckungIn, hautBezug, hautFest, verdecktDurch } from "./deckung";
+import { Deckung, datenAn, deckungIn, hautBezug, hautFest, hautStelle, verdecktDurch } from "./deckung";
 import { teilAnhaengen } from "./teilanhaengen";
 
 const MODELLE = "../img/figuren-echt3d/", P = new URLSearchParams(location.search);
@@ -94,7 +94,7 @@ export class Held3D {
       const st = m.isMesh && /^koerper/.test(n) ? datenAn(o, "stelle") : null; if (st && typeof st.stelle === "string") this.stellen.push([st.stelle, o]); }); /* #201: Körperstellen (koerper.<stelle>) */
     w.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const zuTeil = (() => { let q: THREE.Object3D | null = o; while (q) { if (/^kopf(haar|bart)/.test(q.name)) return "haar"; if (/^(waffe|schild|ruestung)/.test(q.name)) return "waffe"; q = q.parent; } return "koerper"; })();
       if (zuTeil === "waffe") return; const mat = (m.material as THREE.MeshStandardMaterial).clone(); this.mats.push(mat); m.material = mat;
-      if (zuTeil === "haar") mat.color.copy(haar); else if (!fest) hautFaerben(mat, faktor); });
+      if (zuTeil === "haar") mat.color.copy(haar); else if (!fest && hautStelle(o)) hautFaerben(mat, faktor); }); /* #202: nur Hautstellen färben – Hemd, Hose, Schuhe (haut: false) behalten ihre Farbe */
     this.fertigBauen(w); }
   private fertigBauen(w: THREE.Object3D) {
     const s = ((this.gegner && this.gegner.mass) || this.hoehe) / 1.8; w.scale.setScalar(s); this.wurzel = w; this.bild.gruppe.add(w); this.mixer = new THREE.AnimationMixer(w);
