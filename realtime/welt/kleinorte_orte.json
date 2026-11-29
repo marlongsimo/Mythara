@@ -96,8 +96,8 @@
    "name": "Kiefernwarte",
    "art": "turm",
    "land": "Grenzland",
-   "x": 6657.5,
-   "y": 6617.1,
+   "x": 6666.0,
+   "y": 6619.0,
    "lesestelle": "ko_8_l",
    "besonders": false,
    "abseits": false,
@@ -108,8 +108,8 @@
    "name": "Hof am Dorfteich",
    "art": "hof",
    "land": "Grenzland",
-   "x": 6381.7,
-   "y": 6567.4,
+   "x": 6384.3,
+   "y": 6570.8,
    "lesestelle": "ko_9_l",
    "besonders": false,
    "abseits": false,
@@ -192,8 +192,8 @@
    "name": "Stiller Schrein",
    "art": "schrein",
    "land": "Grenzland",
-   "x": 6693.0,
-   "y": 6376.0,
+   "x": 6692.5,
+   "y": 6376.9,
    "lesestelle": "ko_16_l",
    "besonders": false,
    "abseits": false,
@@ -276,8 +276,8 @@
    "name": "Igelwarte",
    "art": "turm",
    "land": "Grenzland",
-   "x": 6450.8,
-   "y": 6575.1,
+   "x": 6454.0,
+   "y": 6580.2,
    "lesestelle": "ko_23_l",
    "besonders": false,
    "abseits": false,
@@ -301,7 +301,7 @@
    "art": "hof",
    "land": "Grenzland",
    "x": 6444.9,
-   "y": 6498.0,
+   "y": 6491.0,
    "lesestelle": "ko_25_l",
    "besonders": false,
    "abseits": false,
@@ -432,8 +432,8 @@
    "name": "Kleindorf",
    "art": "weiler",
    "land": "Grenzland",
-   "x": 6230.3,
-   "y": 6726.7,
+   "x": 6228.1,
+   "y": 6731.5,
    "lesestelle": "ko_36_l",
    "besonders": false,
    "abseits": false,
@@ -552,8 +552,8 @@
    "name": "Gretes Turm",
    "art": "turm",
    "land": "Grenzland",
-   "x": 6507.0,
-   "y": 6583.0,
+   "x": 6507.1,
+   "y": 6582.3,
    "lesestelle": "ko_46_l",
    "besonders": false,
    "abseits": false,
@@ -576,8 +576,8 @@
    "name": "Bernds Hof",
    "art": "hof",
    "land": "Grenzland",
-   "x": 6646.3,
-   "y": 6412.6,
+   "x": 6646.5,
+   "y": 6412.4,
    "lesestelle": "ko_48_l",
    "besonders": false,
    "abseits": false,
@@ -828,8 +828,8 @@
    "name": "Stille Mühle",
    "art": "muehle",
    "land": "Fahle Weiten",
-   "x": 6675.0,
-   "y": 6187.0,
+   "x": 6674.3,
+   "y": 6189.0,
    "lesestelle": "ko_69_l",
    "besonders": false,
    "abseits": false,
@@ -852,8 +852,8 @@
    "name": "Volkers Hof",
    "art": "hof",
    "land": "Fahle Weiten",
-   "x": 6369.0,
-   "y": 6286.0,
+   "x": 6366.2,
+   "y": 6286.6,
    "lesestelle": "ko_71_l",
    "besonders": false,
    "abseits": false,
@@ -864,8 +864,8 @@
    "name": "Schwarzhof",
    "art": "hof",
    "land": "Fahle Weiten",
-   "x": 6402.0,
-   "y": 5782.0,
+   "x": 6399.9,
+   "y": 5776.5,
    "lesestelle": "ko_72_l",
    "besonders": false,
    "abseits": false,
@@ -1164,8 +1164,8 @@
    "name": "Rolfs Schrein",
    "art": "schrein",
    "land": "Fahle Weiten",
-   "x": 6261.0,
-   "y": 6088.0,
+   "x": 6262.1,
+   "y": 6088.7,
    "lesestelle": "ko_97_l",
    "besonders": false,
    "abseits": false,
@@ -1992,8 +1992,8 @@
    "name": "Alte Mühle",
    "art": "muehle",
    "land": "Fahle Weiten",
-   "x": 6605.0,
-   "y": 5927.2,
+   "x": 6604.0,
+   "y": 5936.7,
    "lesestelle": "ko_166_l",
    "besonders": false,
    "abseits": false,
@@ -2376,8 +2376,8 @@
    "name": "Yaras Pferch",
    "art": "hirten",
    "land": "Ockerlande",
-   "x": 7056.0,
-   "y": 7636.0,
+   "x": 7055.0,
+   "y": 7629.9,
    "lesestelle": "ko_199_l",
    "besonders": false,
    "abseits": false,
@@ -3180,8 +3180,8 @@
    "name": "Kalter Brunnen",
    "art": "brunnen",
    "land": "Ockerlande",
-   "x": 7254.0,
-   "y": 7357.0,
+   "x": 7254.6,
+   "y": 7357.2,
    "lesestelle": "ko_267_l",
    "besonders": false,
    "abseits": false,
@@ -3696,8 +3696,8 @@
    "name": "Ziegenrast",
    "art": "hirten",
    "land": "Glutsande",
-   "x": 7404.0,
-   "y": 6652.0,
+   "x": 7402.2,
+   "y": 6651.5,
    "lesestelle": "ko_310_l",
    "besonders": false,
    "abseits": false,
@@ -3984,8 +3984,8 @@
    "name": "Kahler Stein",
    "art": "stein",
    "land": "Glutsande",
-   "x": 7123.0,
-   "y": 6757.0,
+   "x": 7122.0,
+   "y": 6758.0,
    "lesestelle": "ko_334_l",
    "besonders": false,
    "abseits": false,
@@ -4128,8 +4128,8 @@
    "name": "Skorpionlager",
    "art": "lager",
    "land": "Glutsande",
-   "x": 7044.0,
-   "y": 6904.0,
+   "x": 7042.5,
+   "y": 6905.1,
    "lesestelle": "ko_346_l",
    "besonders": false,
    "abseits": false,
@@ -4536,8 +4536,8 @@
    "name": "Witwenhof",
    "art": "hof",
    "land": "Glutsande",
-   "x": 6768.0,
-   "y": 6805.0,
+   "x": 6763.9,
+   "y": 6810.1,
    "lesestelle": "ko_380_l",
    "besonders": false,
    "abseits": false,
@@ -4752,8 +4752,8 @@
    "name": "Sonnenfeld",
    "art": "hirten",
    "land": "Glutsande",
-   "x": 7433.0,
-   "y": 6700.9,
+   "x": 7431.0,
+   "y": 6700.0,
    "lesestelle": "ko_398_l",
    "besonders": false,
    "abseits": false,
@@ -4884,8 +4884,8 @@
    "name": "Staubbrunnen",
    "art": "brunnen",
    "land": "Ockerlande (Nord)",
-   "x": 7119.0,
-   "y": 7213.0,
+   "x": 7118.4,
+   "y": 7211.5,
    "lesestelle": "ko_409_l",
    "besonders": false,
    "abseits": false,
@@ -5256,8 +5256,8 @@
    "name": "Wellenschrein",
    "art": "schrein",
    "land": "Küste",
-   "x": 6192.0,
-   "y": 6786.3,
+   "x": 6199.8,
+   "y": 6791.4,
    "lesestelle": "ko_440_l",
    "besonders": false,
    "abseits": true,
@@ -5316,8 +5316,8 @@
    "name": "Wellenmühle",
    "art": "muehle",
    "land": "Küste",
-   "x": 6210.0,
-   "y": 7105.0,
+   "x": 6212.1,
+   "y": 7104.4,
    "lesestelle": "ko_445_l",
    "besonders": false,
    "abseits": false,
@@ -5484,8 +5484,8 @@
    "name": "Tias Turm",
    "art": "turm",
    "land": "Süden/Westen",
-   "x": 6414.8,
-   "y": 7135.9,
+   "x": 6417.9,
+   "y": 7137.8,
    "lesestelle": "ko_459_l",
    "besonders": false,
    "abseits": false,
@@ -5568,7 +5568,7 @@
    "name": "Unterm Blätterdach",
    "art": "weiler",
    "land": "Süden/Westen",
-   "x": 6257.8,
+   "x": 6257.7,
    "y": 7061.1,
    "lesestelle": "ko_466_l",
    "besonders": false,
@@ -5844,7 +5844,7 @@
    "name": "Tukanwarte",
    "art": "turm",
    "land": "Süden/Westen",
-   "x": 6273.5,
+   "x": 6271.2,
    "y": 7146.7,
    "lesestelle": "ko_489_l",
    "besonders": false,
@@ -5952,8 +5952,8 @@
    "name": "Über der Klamm",
    "art": "hof",
    "land": "Hochlande",
-   "x": 6885.0,
-   "y": 5830.0,
+   "x": 6887.6,
+   "y": 5832.5,
    "lesestelle": "ko_498_l",
    "besonders": false,
    "abseits": false,
@@ -6528,8 +6528,8 @@
    "name": "Sturmkate",
    "art": "fischer",
    "land": "Hochlande",
-   "x": 6913.6,
-   "y": 5945.1,
+   "x": 6912.0,
+   "y": 5953.0,
    "lesestelle": "ko_546_l",
    "besonders": false,
    "abseits": false,
@@ -7320,8 +7320,8 @@
    "name": "Zirbenborn",
    "art": "brunnen",
    "land": "Hochlande",
-   "x": 6945.0,
-   "y": 5803.0,
+   "x": 6947.2,
+   "y": 5802.6,
    "lesestelle": "ko_612_l",
    "besonders": false,
    "abseits": false,
@@ -7446,14 +7446,14 @@
   [
    "Kiefernwarte",
    "Ort",
-   6657.5,
-   6617.1
+   6666.0,
+   6619.0
   ],
   [
    "Hof am Dorfteich",
    "Gehöft",
-   6381.7,
-   6567.4
+   6384.3,
+   6570.8
   ],
   [
    "Nesselnest",
@@ -7494,8 +7494,8 @@
   [
    "Stiller Schrein",
    "Ort",
-   6693.0,
-   6376.0
+   6692.5,
+   6376.9
   ],
   [
    "Hinterm Moor",
@@ -7536,8 +7536,8 @@
   [
    "Igelwarte",
    "Ort",
-   6450.8,
-   6575.1
+   6454.0,
+   6580.2
   ],
   [
    "Alkes Schrein",
@@ -7549,7 +7549,7 @@
    "Spukhof",
    "Gehöft",
    6444.9,
-   6498.0
+   6491.0
   ],
   [
    "Telses Schrein",
@@ -7614,8 +7614,8 @@
   [
    "Kleindorf",
    "Ort",
-   6230.3,
-   6726.7
+   6228.1,
+   6731.5
   ],
   [
    "Bienenschrein",
@@ -7674,8 +7674,8 @@
   [
    "Gretes Turm",
    "Ort",
-   6507.0,
-   6583.0
+   6507.1,
+   6582.3
   ],
   [
    "Hof am Rotbach",
@@ -7686,8 +7686,8 @@
   [
    "Bernds Hof",
    "Gehöft",
-   6646.3,
-   6412.6
+   6646.5,
+   6412.4
   ],
   [
    "Schlehenlager",
@@ -7812,8 +7812,8 @@
   [
    "Stille Mühle",
    "Ort",
-   6675.0,
-   6187.0
+   6674.3,
+   6189.0
   ],
   [
    "Kate am Ententeich",
@@ -7824,14 +7824,14 @@
   [
    "Volkers Hof",
    "Gehöft",
-   6369.0,
-   6286.0
+   6366.2,
+   6286.6
   ],
   [
    "Schwarzhof",
    "Gehöft",
-   6402.0,
-   5782.0
+   6399.9,
+   5776.5
   ],
   [
    "Ödes Feld",
@@ -7980,8 +7980,8 @@
   [
    "Rolfs Schrein",
    "Ort",
-   6261.0,
-   6088.0
+   6262.1,
+   6088.7
   ],
   [
    "Konrads Schrein",
@@ -8394,8 +8394,8 @@
   [
    "Alte Mühle",
    "Ort",
-   6605.0,
-   5927.2
+   6604.0,
+   5936.7
   ],
   [
    "Aalkate",
@@ -8586,8 +8586,8 @@
   [
    "Yaras Pferch",
    "Ort",
-   7056.0,
-   7636.0
+   7055.0,
+   7629.9
   ],
   [
    "Dattelruh",
@@ -8988,8 +8988,8 @@
   [
    "Kalter Brunnen",
    "Ort",
-   7254.0,
-   7357.0
+   7254.6,
+   7357.2
   ],
   [
    "Feigenkate",
@@ -9246,8 +9246,8 @@
   [
    "Ziegenrast",
    "Ort",
-   7404.0,
-   6652.0
+   7402.2,
+   6651.5
   ],
   [
    "Rahims Brunnen",
@@ -9390,8 +9390,8 @@
   [
    "Kahler Stein",
    "Ort",
-   7123.0,
-   6757.0
+   7122.0,
+   6758.0
   ],
   [
    "Schrein am Salzquell",
@@ -9462,8 +9462,8 @@
   [
    "Skorpionlager",
    "Ort",
-   7044.0,
-   6904.0
+   7042.5,
+   6905.1
   ],
   [
    "Schlupfwinkel",
@@ -9666,8 +9666,8 @@
   [
    "Witwenhof",
    "Gehöft",
-   6768.0,
-   6805.0
+   6763.9,
+   6810.1
   ],
   [
    "Geierpferch",
@@ -9774,8 +9774,8 @@
   [
    "Sonnenfeld",
    "Ort",
-   7433.0,
-   6700.9
+   7431.0,
+   6700.0
   ],
   [
    "Skorpionloch",
@@ -9840,8 +9840,8 @@
   [
    "Staubbrunnen",
    "Ort",
-   7119.0,
-   7213.0
+   7118.4,
+   7211.5
   ],
   [
    "Windstein",
@@ -10026,8 +10026,8 @@
   [
    "Wellenschrein",
    "Ort",
-   6192.0,
-   6786.3
+   6199.8,
+   6791.4
   ],
   [
    "Kieselnest",
@@ -10056,8 +10056,8 @@
   [
    "Wellenmühle",
    "Ort",
-   6210.0,
-   7105.0
+   6212.1,
+   7104.4
   ],
   [
    "Unterm Leuchtfeuer",
@@ -10140,8 +10140,8 @@
   [
    "Tias Turm",
    "Ort",
-   6414.8,
-   7135.9
+   6417.9,
+   7137.8
   ],
   [
    "Krötenhof",
@@ -10182,7 +10182,7 @@
   [
    "Unterm Blätterdach",
    "Ort",
-   6257.8,
+   6257.7,
    7061.1
   ],
   [
@@ -10320,7 +10320,7 @@
   [
    "Tukanwarte",
    "Ort",
-   6273.5,
+   6271.2,
    7146.7
   ],
   [
@@ -10374,8 +10374,8 @@
   [
    "Über der Klamm",
    "Gehöft",
-   6885.0,
-   5830.0
+   6887.6,
+   5832.5
   ],
   [
    "Erzwinkel",
@@ -10662,8 +10662,8 @@
   [
    "Sturmkate",
    "Ort",
-   6913.6,
-   5945.1
+   6912.0,
+   5953.0
   ],
   [
    "Gorms Hof",
@@ -11058,8 +11058,8 @@
   [
    "Zirbenborn",
    "Ort",
-   6945.0,
-   5803.0
+   6947.2,
+   5802.6
   ],
   [
    "Eisenbrunnen",

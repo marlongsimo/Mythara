@@ -392,10 +392,8 @@
  {"id":"b0084","objekt":"stil_linde_01","x":110.5,"y":87.5,"s":1.02,"spiegeln":true},
  {"id":"meiler_3","objekt":"wald_meiler_01","x":94,"y":87.5,"s":0.8},
  {"id":"b0474","objekt":"stil_tanne_01","x":48.5,"y":87.5,"s":1.13,"spiegeln":true},
- {"id":"holzstapel_4","objekt":"dorf_holzstapel_01","x":87.5,"y":88.2},
  {"id":"b0410","objekt":"stil_eiche_01","x":75.5,"y":88.5,"spiegeln":true,"s":1.15},
  {"id":"b0195","objekt":"stil_eiche_01","x":13.5,"y":88.5,"s":1.16},
- {"id":"holzstapel_5","objekt":"dorf_holzstapel_01","x":89.5,"y":88.4},
  {"id":"b1176","objekt":"stil_eiche_01","x":106.5,"y":88.5,"s":1.15},
  {"id":"b0672","objekt":"stil_tanne_01","x":25.5,"y":88.5,"s":1.06},
  {"id":"b0058","objekt":"stil_tanne_01","x":21.5,"y":89.5,"s":1.2,"spiegeln":true},
@@ -701,6 +699,7 @@
  {"id":"ko_49_0","objekt":"welt_zelt_01","x":65.5,"y":11.5,"spiegeln":true},
  {"id":"ko_51_0","objekt":"welt_zelt_01","x":111,"y":103},
  {"id":"ko_53_0","objekt":"moor_schrein_01","x":58,"y":108.95,"spiegeln":true},
- {"id":"vd_nordwald_k1","objekt":"wegrand_feldstein_1","x":95.5,"y":108.5,"spiegeln":true},
- {"id":"vd_nordwald_k2","objekt":"wegrand_feldstein_1","x":78.5,"y":112.5,"spiegeln":true}
+ {"id":"vd_nordwald_k1","objekt":"wegrand_feldstein_1","x":97.5,"y":109.5,"spiegeln":true},
+ {"id":"vd_nordwald_k2","objekt":"wegrand_feldstein_1","x":77.5,"y":112.5},
+ {"id":"vd_nordwald_k3","objekt":"wegrand_feldstein_1","x":89.5,"y":116.5,"spiegeln":true}
 ]
