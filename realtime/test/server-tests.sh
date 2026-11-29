@@ -110,6 +110,7 @@ TESTS=(
   tod-orte
   gegnerbeute-berufe
   welt-skilling
+  welt-wegfrei
   schmieden-start
   midgame-bosse
   zunft-rohstoffe
