@@ -90,7 +90,7 @@
         "tripo_name": "M_Löwenwacht",
         "art": "metall",
         "netz_endung": "Gladiator",
-        "hinweis": "Set des Nahkampf-Bosses der drei Bosse; Datei des Nutzers heißt Löwenwacht, Netze heißen Gladiator"
+        "hinweis": "Set des Nahkampf-Bosses der drei Bosse; heißt Gladiator (Entscheidung des Nutzers, auch wenn die Datei des Mannes M_Löwenwacht hieß)"
       },
       {
         "weg": "nahkampf",
@@ -109,6 +109,15 @@
         "art": "stoff",
         "netz_endung": "Frostmagier",
         "hinweis": "Set des Magie-Bosses der drei Bosse; mit Leucht-Textur (Emissive)"
+      },
+      {
+        "weg": "fernkampf",
+        "set": "goldadler",
+        "datei": "mann/ruestung/fernkampf/goldadler/quelle.glb",
+        "tripo_name": "M_adlerranger",
+        "art": "leder",
+        "netz_endung": "Goldadler",
+        "hinweis": "Set des Fernkampf-Bosses der drei Bosse"
       }
     ],
     "entwuerfe": [
@@ -207,7 +216,7 @@
         "tripo_name": "ArmorSet_Gladiator_PlainFemale",
         "art": "metall",
         "netz_endung": "Gladiator_F",
-        "hinweis": "Set des Nahkampf-Bosses der drei Bosse (Angabe des Nutzers)"
+        "hinweis": "Set des Nahkampf-Bosses der drei Bosse; heißt Gladiator (Entscheidung des Nutzers, auch wenn die Datei des Mannes M_Löwenwacht hieß)"
       },
       {
         "weg": "fernkampf",

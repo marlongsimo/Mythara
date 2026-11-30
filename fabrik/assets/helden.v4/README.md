@@ -25,6 +25,7 @@ helden.v4/
       nahkampf/gladiator/quelle.glb       Set des Nahkampf-Bosses (M_Löwenwacht, Netze heißen Gladiator)
       nahkampf/rabenmoor/quelle.glb       Quest-Rüstung aus Rabenmoor (M_Ravenplate)
       magie/frostmagier/quelle.glb        Set des Magie-Bosses (M_MageFrost), mit Leucht-Textur
+      fernkampf/goldadler/quelle.glb      Set des Fernkampf-Bosses (M_adlerranger)
       fernkampf/trainingsleder/quelle.glb nur Oberteil (M_TrainingRange)
       magie/trainingsrobe/quelle.glb      nur Oberteil (M_Trainingsrobe)
     baerte/quelle.glb           5 Bärte (Beard_Short, Beard_Goatee, Beard_Full, Beard_Long, Beard_Braided)
@@ -87,7 +88,7 @@ jedes mit eigener Textur (BaseColor, ORM, beim Waldläufer auch Normal).
 | Skelett, Grundkörper Mann | da |
 | Grundsets Mann: Nahkampf, Fernkampf, Magie | da, alle auf demselben Skelett (geprüft, 0 mm Abweichung) |
 | Frau: Grundkörper und 5 Frisuren | da, gleiches Skelett (43 Knochen, gleiche Namen), kleiner und schmaler als der Mann |
-| Frau: Rüstungen | 7 Sets und 2 einzelne Oberteile da (`frau/ruestung/`), alle auf dem Skelett der Frau (geprüft, 0 mm Abweichung). Beim Mann fehlt als Pendant nur noch Goldadler (Fernkampf-Boss) |
+| Frau: Rüstungen | 7 Sets und 2 einzelne Oberteile da (`frau/ruestung/`), alle auf dem Skelett der Frau (geprüft, 0 mm Abweichung). Der Mann hat dieselben 7 Sets und 2 Oberteile |
 | Frisuren Mann | 5 da (`mann/frisuren/`), sitzen ohne Durchstechen; Textur grau → Haarfarbe per Multiplikation, getestet (`vorschau/haarfarben_test.png`). Grau wirkt zu hell, Zopf (LongBraid) mit Rüstung und Kapuzen noch prüfen |
 | Bärte Mann | 5 da (`mann/baerte/`), Farbe wie Frisuren getestet. Lange Bärte (Long, Braided) liegen über Platte und Waldläufer; im hohen Kragen der Magierrobe stecken sie – **so gewollt** (Entscheidung des Nutzers), keine eigene Regel, Kragen bleibt |
 | unsere 26 Bewegungen (+ `schild_laufen`) | neu gebaut für dieses Skelett, nicht übertragen: `fabrik/v4_bewegungen.py` beschreibt jede Bewegung einmal und rechnet sie für Mann und Frau aus (Aufruf steht im Kopf der Datei). In Abnahme durch den Nutzer – abgenommen ist bisher `hieb2h`; die fertigen Dateien liegen noch nicht im Repo |
