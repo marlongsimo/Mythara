@@ -27,34 +27,33 @@ ARM_AUSSEN = 12.0                                                           # Gr
 # ───────────────────────── Bewegungen ─────────────────────────
 # (name, dauer in s, schleife, basis, [Schlüsselbilder (t, {werte})]) – Werte bleiben bis zur nächsten Änderung stehen
 def K(t, **w): return (t, w)
-BEREIT = dict(armR=(18, 4, 0), ellR=(55, 0), handR=(0, 18, 0), faustR=1)   # Einhandwaffe locker vor der Hüfte
+BEREIT = dict(waffeR=(-0.25, -0.22, -0.14, 0, -0.8, 0.6), faustR=1)          # Einhandwaffe locker vor der rechten Hüfte, Spitze schräg nach vorn oben
+NULL = dict(becken=(0, 0, 0), becken_pos=(0, 0, 0), ruecken=(0, 0, 0), kopf=(0, 0, 0), fussL=(0, 0, 0, 0, 0), fussR=(0, 0, 0, 0, 0))
 BEWEGUNGEN = [
     ("ruhe", None, True, "Idle", []),
     ("gehen", None, True, "Walk", []),
     ("laufen", None, True, "Run", []),
-    # Einhandschwert: kurzer Ausfallschritt, Stoß aus der Hüfte nach vorn, zurück
+    # Einhandschwert: Hand an die rechte Seite zurück, Ausfallschritt, gerader Stoß nach vorn, zurück
     ("stich", 1.0, False, None, [
-        K(0.00, **BEREIT),
-        K(0.22, becken=(0, 0, -18), becken_pos=(0, 0.03, -0.02), ruecken=(4, 0, -22), kopf=(0, 0, 30), armR=(-28, 10, 10), ellR=(95, 0), handR=(0, 30, 0), armL=(22, 8, 0), ellL=(45, 0), fussL=(0, -0.06, 0, 0, 0)),
-        K(0.42, becken=(6, 0, 22), becken_pos=(0, -0.16, -0.07), ruecken=(10, 0, 26), kopf=(-4, 0, -30), armR=(78, 4, -20), ellR=(8, 0), handR=(0, 38, 0), armL=(-30, 16, 0), ellL=(35, 0), fussL=(0, -0.34, 0, 0, 0), fussR=(0, 0.04, 0, 12, 18)),
-        K(0.56, becken=(6, 0, 22), becken_pos=(0, -0.16, -0.07), ruecken=(10, 0, 26), kopf=(-4, 0, -30), armR=(80, 4, -20), ellR=(4, 0), handR=(0, 38, 0), armL=(-30, 16, 0), ellL=(35, 0), fussL=(0, -0.34, 0, 0, 0), fussR=(0, 0.04, 0, 12, 18)),
-        K(1.00, becken=(0, 0, 0), becken_pos=(0, 0, 0), ruecken=(0, 0, 0), kopf=(0, 0, 0), armL=(0, 0, 0), ellL=(0, 0), fussL=(0, 0, 0, 0, 0), fussR=(0, 0, 0, 0, 0), **BEREIT),
+        K(0.00, **BEREIT, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
+        K(0.24, becken=(0, 0, -16), becken_pos=(0, 0.03, -0.02), ruecken=(3, 0, -20), kopf=(0, 0, 28), waffeR=(-0.30, -0.08, -0.08, 0, -1, 0.08), armL=(24, 8, 0), ellL=(45, 0), fussL=(0, -0.06, 0, 0, 0)),
+        K(0.42, becken=(6, 0, 20), becken_pos=(0, -0.16, -0.07), ruecken=(10, 0, 24), kopf=(-4, 0, -30), waffeR=(-0.17, -0.44, 0.04, 0, -1, 0.04), armL=(-28, 16, 0), ellL=(35, 0), fussL=(0, -0.34, 0, 0, 0), fussR=(0, 0.04, 0, 12, 18)),
+        K(0.56, waffeR=(-0.17, -0.45, 0.04, 0, -1, 0.04)),
+        K(1.00, **BEREIT, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
     ]),
-    # Beil, Spitzhacke, Streitkolben: ausholen über die rechte Schulter, schräg nach vorn unten schlagen
+    # Beil, Spitzhacke, Streitkolben: rechts neben dem Kopf ausholen, schräg nach vorn unten schlagen
     ("angriff", 1.0, False, None, [
-        K(0.00, **BEREIT),
-        K(0.30, becken=(-3, 0, -14), becken_pos=(0, 0.03, 0), ruecken=(-8, -4, -18), kopf=(4, 0, 22), armR=(150, 22, 0), ellR=(105, 0), handR=(0, -12, 0), faustR=1, armL=(30, 10, 0), ellL=(50, 0), fussL=(0, -0.05, 0, 0, 0)),
-        K(0.50, becken=(10, 0, 16), becken_pos=(0, -0.10, -0.08), ruecken=(22, 3, 20), kopf=(-12, 0, -20), armR=(52, 6, -10), ellR=(22, 0), handR=(0, 30, 0), armL=(-22, 14, 0), ellL=(40, 0), fussL=(0, -0.24, 0, 0, 0), fussR=(0, 0.03, 0, 10, 12)),
-        K(0.62, becken=(12, 0, 18), becken_pos=(0, -0.10, -0.10), ruecken=(26, 3, 22), kopf=(-14, 0, -22), armR=(40, 4, -10), ellR=(14, 0), handR=(0, 36, 0), armL=(-22, 14, 0), ellL=(40, 0), fussL=(0, -0.24, 0, 0, 0), fussR=(0, 0.03, 0, 10, 12)),
-        K(1.00, becken=(0, 0, 0), becken_pos=(0, 0, 0), ruecken=(0, 0, 0), kopf=(0, 0, 0), armL=(0, 0, 0), ellL=(0, 0), fussL=(0, 0, 0, 0, 0), fussR=(0, 0, 0, 0, 0), **BEREIT),
+        K(0.00, **BEREIT, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
+        K(0.30, becken=(-3, 0, -12), becken_pos=(0, 0.03, 0), ruecken=(-6, -3, -16), kopf=(4, 0, 20), waffeR=(-0.30, -0.06, 0.34, 0, 0.45, 0.9), armL=(28, 10, 0), ellL=(50, 0), fussL=(0, -0.05, 0, 0, 0)),
+        K(0.50, becken=(9, 0, 14), becken_pos=(0, -0.10, -0.07), ruecken=(18, 2, 18), kopf=(-10, 0, -18), waffeR=(-0.19, -0.42, 0.08, 0, -0.75, 0.65), armL=(-22, 14, 0), ellL=(40, 0), fussL=(0, -0.24, 0, 0, 0), fussR=(0, 0.03, 0, 10, 12)),
+        K(0.62, becken=(12, 0, 16), becken_pos=(0, -0.10, -0.10), ruecken=(24, 2, 20), kopf=(-12, 0, -20), waffeR=(-0.17, -0.40, -0.12, 0, -0.9, -0.45)),
+        K(1.00, **BEREIT, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
     ]),
 ]
-
 LOCKER = dict(faustR=0.85, faustL=0.45, handR=(0, 22, 0))                   # Grundbewegungen des Modells: rechte Hand hält, linke locker, Klinge leicht gesenkt
 for i_, b_ in enumerate(BEWEGUNGEN):
     if b_[3] and not b_[4]: BEWEGUNGEN[i_] = (b_[0], b_[1], b_[2], b_[3], [K(0, **LOCKER)])
 ZWEIHAND = dict(waffeR=(0, -0.42, 0.02, 0, -0.35, 1.0), faustR=1, faustL=1, greifL=0.09)   # Zweihänder vor dem Körper, Spitze schräg nach oben
-NULL = dict(becken=(0, 0, 0), becken_pos=(0, 0, 0), ruecken=(0, 0, 0), kopf=(0, 0, 0), fussL=(0, 0, 0, 0, 0), fussR=(0, 0, 0, 0, 0))
 BEWEGUNGEN += [
     # Zweihandschwert: das Schwert leicht rechts am Kopf vorbei nach oben, dann nach vorn unten schlagen (beide Arme bleiben vor dem Körper)
     ("hieb2h", 1.0, False, None, [
@@ -67,12 +66,12 @@ BEWEGUNGEN += [
     # Schild heben und halten (bleibt am Ende stehen)
     ("block", 0.35, False, None, [
         K(0.00, **BEREIT),
-        K(0.35, becken=(4, 0, 12), becken_pos=(0, 0.02, -0.07), ruecken=(8, 0, 10), kopf=(-4, 0, -18), armL=(62, 6, 38), ellL=(95, 0), handL=(0, 0, 0), faustL=1, armR=(-10, 12, 0), ellR=(70, 0), fussL=(0, -0.12, 0, 0, 0), fussR=(0, 0.06, 0, 14, 0)),
+        K(0.35, becken=(4, 0, 12), becken_pos=(0, 0.02, -0.07), ruecken=(8, 0, 10), kopf=(-4, 0, -18), armL=(62, 6, 38), ellL=(95, 0), handL=(0, 0, 0), faustL=1, waffeR=(-0.30, -0.14, -0.14, 0, -0.6, 0.8), fussL=(0, -0.12, 0, 0, 0), fussR=(0, 0.06, 0, 14, 0)),
     ]),
     # Bogen: seitlich drehen, Bogenarm heben, Sehne zur Wange ziehen, lösen, senken
     ("bogen", 1.0, False, None, [
         K(0.00, faustL=1, faustR=0.6, armL=(20, 4, 0), ellL=(30, 0)),
-        K(0.28, becken=(0, 0, -6), ruecken=(-2, 0, -6), kopf=(0, 0, 8), armL=(84, 2, 0), ellL=(4, 0), handL=(0, 0, 0), fussR=(0, 0.16, 0, 30, 0), fussL=(0, -0.10, 0, 0, 0), armR=(60, 20, 0), ellR=(110, 0), zugR=0.34),
+        K(0.28, becken=(0, 0, -6), ruecken=(-2, 0, -6), kopf=(0, 0, 8), armL=(84, 2, 0), ellL=(4, 0), handL=(0, 0, 0), fussR=(0, 0.16, 0, 30, 0), fussL=(0, -0.10, 0, 0, 0), armR=(60, 20, 0), ellR=(110, 0), zugR=0.44),
         K(0.55, ruecken=(-4, 0, -8), zugR=0.9),
         K(0.66, zugR=0.9),
         K(0.72, zugR=None, armR=(40, 40, -10), ellR=(115, 0), faustR=0.2),
