@@ -64,7 +64,10 @@ Teile von v3 ohne Gegenstück, die es als Dateien noch gibt (`wacht`, `sternplat
 
 ## Geprüft und nicht geprüft
 
-- Geprüft im Bild (Zusammenbau wie im Spiel, `fabrik/assets/helden.v4/vorschau/`): Plattenpanzer mit Umhang, Schild und Schwert in Bewegung;
-  alle Waffen, Schilde und Umhänge je einmal an Mann und Frau (`waffen_mann.png`, `waffen_frau.png`); Kapuzen mit Hautfarbe.
-- Nicht geprüft: im echten Client geladen; Handy-Fassungen im Bild; Feinheit einzelner Griffe (Übersicht ist klein); Leuchten der Stufen im Spiel-Licht.
+- **Haltepunkt der starren Teile:** Am 30.11. hingen Waffen, Schilde und Umhänge um 90° verdreht (Fehler im Bau-Werkzeug, behoben). Seitdem ist für alle
+  starren Dateien beider Figuren (auch die Handy-Fassungen) nachgerechnet, dass der Knoten genau wie der Knochen der Grundfigur liegt.
+- Geprüft im Browser mit three.js (Heldengenerator, `generator/`): je zehn Fälle für Mann und Frau – Schwert mit Schild, Zweihänder, Trainingsbogen
+  (Schuss und Ruhe), Block, Speer, Stab, Armbrust, Gehen mit Schild und Umhang.
+- Die Bilder `vorschau/waffen_mann.png`, `waffen_frau.png`, `spielaufbau.png` stammen aus Blender und haben den Fehler nicht gezeigt – als Beleg taugen sie nicht.
+- Nicht geprüft: im echten Client geladen; Handy-Fassungen im Bild; die übrigen etwa 40 Waffen und Schilde einzeln; Leuchten der Stufen im Spiel-Licht.
 - Bekannt: Die Rüstungsteile sind dichter als bei v3 (bis etwa 7.000 Flächen je Teil in voller Fassung, v3 um 1.500 Punkte).
