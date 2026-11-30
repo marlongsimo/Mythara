@@ -303,6 +303,26 @@ Zuletzt aktualisiert: 26.11.2026.
   5. **Endgame Stufe 80:** Raid-Konzept festlegen (Ablauf, Bosse, T80-Beute des Nutzers, Ort: Drachenarm öffnen oder anderswo) und dann bauen.
 
   **Start:** noch Pause (Nutzer 30.11.). Etappe 1 beginnt erst auf sein Wort.
+  **Zeitrahmen, „relativ verbindlich“** (Nutzer 30.11.):
+
+  | Etappe | Zeitraum |
+  |---|---|
+  | 1 | 8.–14. Dez. |
+  | 2 (mit Ausgabe 6) | 15. Dez.–4. Jan. |
+  | 3 | 5.–25. Jan. |
+  | 4 | 26. Jan.–8. Feb. |
+  | 5 | 9. Feb.–Mitte März |
+
+  Die Pause dauert bis etwa 7. Dez.
+
+- **Neuer Ablauf für Updates** (Nutzer 30.11., Ausarbeitung in `doku/konzepte/update-ablauf.md`):
+  - Updates (alles außer Bugfixes) gehen zu einem **vorher vom Nutzer genannten Zeitpunkt** automatisch live.
+  - Davor läuft für alle Spieler ein 15-Minuten-Countdown.
+  - Beim Livegang werden alle hinausgeworfen und landen auf der Willkommensseite.
+  - Bugfixes gehen weiter einzeln und sofort live.
+  - Damit gilt: Der Nutzer gibt das „live“, indem er den Zeitpunkt nennt.
+  - Offen: feste Uhrzeit (Vorschlag 19:00) und die Vorschläge im Konzept (Erinnerungen bei 10/5/1 min, ab 10 min keine neuen Instanzen, Erstattung angefangener Durchgänge, offener Handel wird abgebrochen).
+  - Ein Newsfeed-Entwurf zum Fahrplan (`fahrplan-newsfeed.png`) ist noch nicht freigegeben.
 
   **Der Umhang als Boss-Drop entfällt vorerst**, auch in A6. Er kommt erst mit dem Rücken-Platz in Etappe 3.
 
