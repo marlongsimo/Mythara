@@ -427,19 +427,12 @@
     "laufen_bogen"
    ],
    "datei": "held4frau.teile/waffe.bogen.jagd.glb",
-   "stufen": [
-    "gewoehnlich",
-    "selten",
-    "episch",
-    "legendaer",
-    "mythisch"
-   ],
    "sehne": {
     "form": "Draw",
     "ruhe_m": 0.166,
     "weg_m": 0.62
    },
-   "hinweis": "Trainingsbogen des Nutzers ersetzt den Einsteigerbogen; Datei ohne Stufe = Einsteiger, dazu alle fünf Stufen (alle mit Spann-Form)"
+   "hinweis": "Trainingsbogen des Nutzers ersetzt den Einsteigerbogen; keine Stufen (Entscheidung des Nutzers: Kurz- und Langbogen lösen sie ab)"
   },
   "waffe.dolch": {
    "art": "starr",
