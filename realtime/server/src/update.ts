@@ -39,6 +39,9 @@ export const chatText = (min: number, p: UpdatePlan): string => min >= COUNTDOWN
   ? `Update um ${uhrzeit(p.um)} Uhr – in ${min} Minuten wird Riftmere aktualisiert. Bring deine Sachen in Sicherheit.${p.text ? " Neu: " + p.text : ""}`
   : min === 1 ? "Update in 1 Minute – gleich wirst du abgemeldet. Deine Sachen sind gespeichert." : `Update in ${min} Minuten.${min <= SPERRE_MIN ? " Neue Instanzen und Durchgänge sind jetzt gesperrt." : ""}`;
 
+/** Für wen sich mitten im Countdown anmeldet: dieselbe Ankündigung als Chatzeile (die Minuten aufgerundet) – oder null */
+export function ankuendigung(jetzt = Date.now()): string | null { const s = updateStand(jetzt); if (!s || s.stufe !== "countdown" || !plan) return null;
+  const min = Math.max(1, Math.ceil(s.rest / MIN)); return `Update um ${uhrzeit(plan.um)} Uhr – in ${min === 1 ? "1 Minute" : min + " Minuten"} wird Riftmere aktualisiert. Bring deine Sachen in Sicherheit.${plan.text ? " Neu: " + plan.text : ""}${min <= SPERRE_MIN ? " Neue Instanzen und Durchgänge sind schon gesperrt." : ""}`; }
 export interface UpdateHaken { /** an alle verbundenen Browser */ anAlle: (m: UpdateNachricht) => void; /** Chatzeile an alle */ chatAlle: (text: string) => void;
   /** der Live-Gang: erstatten, Handel abbrechen, speichern, trennen */ liveGehen: () => void }
 /** Jede Sekunde: Countdown, Erinnerungen, Live-Gang. Zurück: was passiert ist (für Tests) */
