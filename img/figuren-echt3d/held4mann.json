@@ -25,7 +25,8 @@
    "art": "huelle",
    "platz": "beine",
    "verdeckt": [
-    "beine"
+    "beine",
+    "hose"
    ],
    "haar": true,
    "bart": true,
@@ -74,7 +75,8 @@
    "art": "huelle",
    "platz": "beine",
    "verdeckt": [
-    "beine"
+    "beine",
+    "hose"
    ],
    "haar": true,
    "bart": true,
@@ -109,7 +111,7 @@
    "art": "huelle",
    "platz": "beine",
    "verdeckt": [
-    "schaedel"
+    "beine"
    ],
    "haar": true,
    "bart": true,
@@ -151,7 +153,8 @@
    "art": "huelle",
    "platz": "beine",
    "verdeckt": [
-    "beine"
+    "beine",
+    "hose"
    ],
    "haar": true,
    "bart": true,
@@ -200,7 +203,8 @@
    "art": "huelle",
    "platz": "beine",
    "verdeckt": [
-    "beine"
+    "beine",
+    "hose"
    ],
    "haar": true,
    "bart": true,
@@ -252,7 +256,8 @@
    "art": "huelle",
    "platz": "beine",
    "verdeckt": [
-    "beine"
+    "beine",
+    "hose"
    ],
    "haar": true,
    "bart": true,
@@ -300,7 +305,8 @@
    "art": "huelle",
    "platz": "beine",
    "verdeckt": [
-    "beine"
+    "beine",
+    "hose"
    ],
    "haar": true,
    "bart": true,
@@ -1097,6 +1103,11 @@
    "bewegungen": []
   },
   "koerper.hals": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.hose": {
    "art": "koerper",
    "platz": null,
    "bewegungen": []

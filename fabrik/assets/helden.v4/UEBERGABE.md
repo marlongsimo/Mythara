@@ -28,9 +28,12 @@ Gebaut mit `fabrik/v4_spiel.sh` (ein Lauf: Bewegungen, Stufen, Teile, Hauttextur
 - **Knochennamen:** `Hips, Spine, Chest, UpperChest, Neck, Head, Left/Right Shoulder, UpperArm, LowerArm, Hand, UpperLeg, LowerLeg, Foot, Toes`
   und je Hand `Thumb1–2, Index1–2, Middle1–2, Ring1–2, Little1–2`. Starre Teile hängen an `RightHand`, `LeftHand`, `LeftLowerArm` (Schild), `UpperChest` (Umhang)
   statt `hand.R`, `hand.L`, `unterarm.L`, `brust`.
-- **Körperstellen:** `koerper.schaedel`, `koerper.gesicht`, `koerper.hals`, `koerper.rumpf`, `koerper.beine`, `koerper.haende`, `koerper.fuesse` (v3 hatte neun).
-  Geschlossene Helme verdecken `schaedel`, `gesicht` und `hals`; die Kapuzen von Magier und Frostmagier `schaedel` und `hals` (Gesicht schaut heraus);
-  die Fellhaube nur `schaedel` (Gesicht, Kinn und Hals schauen heraus; `bart` bleibt sichtbar – Entscheidung des Nutzers: Bart überall, wo man das ganze Gesicht sieht). Brust verdeckt `rumpf`, Beine `beine`.
+- **Körperstellen:** `koerper.schaedel`, `koerper.gesicht`, `koerper.hals`, `koerper.rumpf`, `koerper.beine`, `koerper.hose`, `koerper.haende`, `koerper.fuesse` (v3 hatte neun).
+  Welche es gibt und was ein Teil verdeckt, immer aus den Dateien lesen (`extras.stelle`, `extras.verdeckt`) – nicht fest im Client hinterlegen.
+  Kopf: geschlossene Helme verdecken `schaedel`, `gesicht`, `hals`; die Kapuzen von Magier und Frostmagier `schaedel` und `hals` (Gesicht schaut heraus);
+  die Fellhaube nur `schaedel` (Gesicht, Kinn und Hals schauen heraus; `bart` bleibt sichtbar – Entscheidung des Nutzers: Bart überall, wo man das ganze Gesicht sieht).
+  Beine: alle Beinteile verdecken `beine` und `hose`; nur die Rabenmoor-Beine verdecken allein `beine` – sie werden über der Hose getragen.
+  Beim Mann ist `koerper.beine` leer und fehlt in der Datei (seine Hose ist ganz `koerper.hose`). Brust verdeckt `rumpf`.
   Hände und Füße werden nie verdeckt (Entscheidung des Nutzers: vorerst keine Handschuhe und Schuhe).
 - **Drei Rüstungsplätze:** Kopf, Brust, Beine. Jedes Set ist in genau diese drei Dateien zerlegt.
 - **Stufen der Grundsets:** `plattenpanzer`, `waldlaeufer`, `magier` gibt es nur je Stufe (`<id>.gewoehnlich|selten|episch|legendaer|mythisch.glb`), keine Datei ohne Stufe.
@@ -46,6 +49,8 @@ Gebaut mit `fabrik/v4_spiel.sh` (ein Lauf: Bewegungen, Stufen, Teile, Hauttextur
   **Kurz- und Langbogen** (`waffe.mondbogen.kurz`, `waffe.mondbogen.lang`, je ohne Stufe = selten und gewoehnlich, episch, legendaer, mythisch) sind ebenfalls
   aus dem Trainingsbogen gebaut (Länge × 0,85 bzw. × 1,3; Entscheidung des Nutzers: lösen die bisherigen Stufen ab) – gleiche Kennungen wie in v3, eigene Werte in `extras.sehne`.
   Die übrigen Bögen (`waffe.bogen`, `waffe.bogen.hartwig`, `waffe.seelenbogen`) sind die Modelle aus v3 ohne Spann-Form und bleiben starr.
+  Die Sehne nur spannen, solange die Zughand in der Bewegung `bogen` an der Sehne ist (etwa 27 % bis 69 % der Dauer); sonst Wert 0. In `ruhe_bogen` und beim Gehen
+  liegen die Hände zufällig in ähnlichem Abstand, die Formel allein würde die Sehne dort spannen.
   Die Handy-Fassungen dieser Bögen sind dieselben Dateien (765 Punkte; Ausdünnen würde die Form zerstören).
 
 ## Zuordnung der Rüstungen v3 → v4 (Vorschlag, json `ersetzt`)
