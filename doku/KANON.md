@@ -239,5 +239,25 @@ Zuletzt aktualisiert: 26.11.2026.
 
 - **iOS-App freigegeben** (30.11.): Apple hat die iOS-App im ersten Durchgang freigegeben. Auf der Download-Seite soll „demnächst“ bei iOS durch den App-Store-Link ersetzt werden, sobald der Nutzer ihn nennt.
 
+- **8 neue Modelle über bestehende Gegner** (30.11., vom Nutzer abgesegnet; Details: `doku/konzepte/neue-modelle-30-11.md`). Alle sind handelbar und machen keinen Flächenschaden.
+
+  | Gegenstand | Art, Voraussetzung | Wirkung | Quelle | Chance |
+  |---|---|---|---|---|
+  | Hörnerhelm | Kopf, Stufe 45 | +4 Stärke | Tjark Sölde | 1:150 |
+  | Federhut | Kopf, Stufe 40 | +4 Fernkampf-Stärke | Federmutter Ravena | 1:150 |
+  | Sternenhut | Kopf, Stufe 45 | +3 % Magieschaden | Kerkermeister | 1:400 |
+  | Wüstenwind | Speer, Stufe 50 | 2 Felder Reichweite | Karawanenräuber | 1:500 |
+  | Seelenschnitter | Glefe, zweihändig, Stufe 55 | beim Töten +2 Leben | Grauer Hauptmann | 1:200 |
+  | Mondsichel | Sense, Geschick 40 | +10 % Max Hit gegen Untote und Rabenkult | normale Rabensoldaten (Novize, beide Akoluthen) | 1:250 |
+  | Arkanum | Zauberbuch, einhändig, Stufe 55 | jeder 5. Zauber kommt sofort | Turmwächter | 1:400 |
+  | Donnerrad | Chakram, Stufe 65 | kehrt zurück, braucht keine Munition; gegenüber dem Kurzbogen 3 statt 4 Ticks, 4 statt 6 Felder, etwa 90 % Max Hit, keine Betäubung | Sturmschwinge | 1:150 |
+
+  Dafür nötig:
+  - Figuren: Hüte für Mann und Frau nach den Helm-Regeln, Animationen für Stangenwaffe, Wurf und Buch-Zaubern.
+  - Systeme: die Waffenarten Stangenwaffe, Wurfring und Zauberbuch sowie die Kniffe.
+  - Integration: Werte und Drops.
+
+  Die Quelldateien hat der Nutzer hochgeladen. Wann die Arbeit beginnt, entscheidet der Nutzer.
+
 ## Offen (Fragen an den Nutzer)
 
