@@ -287,6 +287,7 @@ Zuletzt aktualisiert: 26.11.2026.
     - Auswahl: „Zeig mir den Spiegel.“ öffnet den Heldeneditor, nur das Aussehen. Oder: „Ein andermal.“
     - Danach: „Steht dir. Und falls nicht: Ich bin jeden Tag hier.“
   - Die Figur „Lene Spiegel“ aus Konzepts Vorschlag entfällt.
+  - **Migration 053** (Nutzer 30.11. freigegeben): Ein bestehender Held lässt sich nicht mehr kostenlos im Heldeneditor ändern, die freie Taste H fällt weg. Änderungen gibt es nur noch bei Nia. Gebaut: Systeme a9374c9ff.
 
 - **Fahrplan der Konzepte – verbindlich** (Entscheidung des Nutzers 30.11.; Bild `doku/konzepte/fahrplan-konzepte.png`): Er gilt nach dem großen Update (A3+A4+A5), und an ihn wird sich gehalten. Er ersetzt die frühere Reihenfolge „Bosse/Endgame (A6)“.
   1. **Grundlagen:**
