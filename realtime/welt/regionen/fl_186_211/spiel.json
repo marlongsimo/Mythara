@@ -40,111 +40,6 @@
    },
    {
     "art": "rechteck",
-    "x0": 466,
-    "y0": 136,
-    "x1": 467,
-    "y1": 137
-   },
-   {
-    "art": "rechteck",
-    "x0": 461,
-    "y0": 136,
-    "x1": 462,
-    "y1": 137
-   },
-   {
-    "art": "rechteck",
-    "x0": 462,
-    "y0": 131,
-    "x1": 463,
-    "y1": 132
-   },
-   {
-    "art": "rechteck",
-    "x0": 467,
-    "y0": 131,
-    "x1": 468,
-    "y1": 132
-   },
-   {
-    "art": "rechteck",
-    "x0": 470,
-    "y0": 296,
-    "x1": 471,
-    "y1": 297
-   },
-   {
-    "art": "rechteck",
-    "x0": 465,
-    "y0": 296,
-    "x1": 466,
-    "y1": 297
-   },
-   {
-    "art": "rechteck",
-    "x0": 465,
-    "y0": 291,
-    "x1": 466,
-    "y1": 292
-   },
-   {
-    "art": "rechteck",
-    "x0": 470,
-    "y0": 292,
-    "x1": 471,
-    "y1": 293
-   },
-   {
-    "art": "rechteck",
-    "x0": 307,
-    "y0": 212,
-    "x1": 308,
-    "y1": 213
-   },
-   {
-    "art": "rechteck",
-    "x0": 302,
-    "y0": 212,
-    "x1": 303,
-    "y1": 213
-   },
-   {
-    "art": "rechteck",
-    "x0": 303,
-    "y0": 207,
-    "x1": 304,
-    "y1": 208
-   },
-   {
-    "art": "rechteck",
-    "x0": 307,
-    "y0": 207,
-    "x1": 308,
-    "y1": 208
-   },
-   {
-    "art": "rechteck",
-    "x0": 279,
-    "y0": 187,
-    "x1": 280,
-    "y1": 188
-   },
-   {
-    "art": "rechteck",
-    "x0": 274,
-    "y0": 184,
-    "x1": 275,
-    "y1": 185
-   },
-   {
-    "art": "rechteck",
-    "x0": 279,
-    "y0": 181,
-    "x1": 280,
-    "y1": 182
-   },
-   {
-    "art": "rechteck",
     "x0": 426,
     "y0": 240,
     "x1": 427,
@@ -345,48 +240,6 @@
     "y0": 213,
     "x1": 336,
     "y1": 214
-   },
-   {
-    "art": "rechteck",
-    "x0": 337,
-    "y0": 329,
-    "x1": 338,
-    "y1": 330
-   },
-   {
-    "art": "rechteck",
-    "x0": 333,
-    "y0": 330,
-    "x1": 334,
-    "y1": 331
-   },
-   {
-    "art": "rechteck",
-    "x0": 334,
-    "y0": 326,
-    "x1": 335,
-    "y1": 327
-   },
-   {
-    "art": "rechteck",
-    "x0": 181,
-    "y0": 168,
-    "x1": 182,
-    "y1": 169
-   },
-   {
-    "art": "rechteck",
-    "x0": 177,
-    "y0": 168,
-    "x1": 178,
-    "y1": 169
-   },
-   {
-    "art": "rechteck",
-    "x0": 179,
-    "y0": 164,
-    "x1": 180,
-    "y1": 165
    },
    {
     "art": "rechteck",
@@ -863,8 +716,8 @@
   {
    "id": "ko_441_l",
    "art": "lesen",
-   "x": 139.0,
-   "y": 94.2,
+   "x": 144.63,
+   "y": 89.55,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -879,14 +732,14 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Kjells Hof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Kjells Hof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
    "id": "ko_444_l",
    "art": "lesen",
-   "x": 165.83,
-   "y": 344.73,
+   "x": 165.64,
+   "y": 346.91,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -912,7 +765,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Unterm Leuchtfeuer. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Unterm Leuchtfeuer. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -929,8 +782,8 @@
   {
    "id": "ko_452_l",
    "art": "lesen",
-   "x": 352.51,
-   "y": 80.9,
+   "x": 353.95,
+   "y": 77.8,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -984,8 +837,8 @@
   {
    "id": "ko_466_l",
    "art": "lesen",
-   "x": 305.72,
-   "y": 311.26,
+   "x": 299.0,
+   "y": 310.2,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -1050,8 +903,8 @@
   {
    "id": "ko_480_l",
    "art": "lesen",
-   "x": 470.05,
-   "y": 103.28,
+   "x": 472.6,
+   "y": 103.31,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -1072,8 +925,8 @@
   {
    "id": "ko_489_l",
    "art": "lesen",
-   "x": 319.18,
-   "y": 396.86,
+   "x": 324.73,
+   "y": 403.38,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -1093,18 +946,6 @@
   }
  ],
  "senken": [
-  {
-   "x": 335.2,
-   "y": 328.7,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
-   "x": 179.5,
-   "y": 167.3,
-   "r": 5,
-   "tiefe": 1.1
-  },
   {
    "x": 447.8,
    "y": 143.7,

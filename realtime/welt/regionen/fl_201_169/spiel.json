@@ -61,153 +61,6 @@
    },
    {
     "art": "rechteck",
-    "x0": 167,
-    "y0": 327,
-    "x1": 168,
-    "y1": 328
-   },
-   {
-    "art": "rechteck",
-    "x0": 162,
-    "y0": 325,
-    "x1": 163,
-    "y1": 326
-   },
-   {
-    "art": "rechteck",
-    "x0": 166,
-    "y0": 321,
-    "x1": 167,
-    "y1": 322
-   },
-   {
-    "art": "rechteck",
-    "x0": 209,
-    "y0": 437,
-    "x1": 210,
-    "y1": 438
-   },
-   {
-    "art": "rechteck",
-    "x0": 204,
-    "y0": 435,
-    "x1": 205,
-    "y1": 436
-   },
-   {
-    "art": "rechteck",
-    "x0": 208,
-    "y0": 431,
-    "x1": 209,
-    "y1": 432
-   },
-   {
-    "art": "rechteck",
-    "x0": 139,
-    "y0": 440,
-    "x1": 140,
-    "y1": 441
-   },
-   {
-    "art": "rechteck",
-    "x0": 133,
-    "y0": 438,
-    "x1": 134,
-    "y1": 439
-   },
-   {
-    "art": "rechteck",
-    "x0": 138,
-    "y0": 434,
-    "x1": 139,
-    "y1": 435
-   },
-   {
-    "art": "rechteck",
-    "x0": 81,
-    "y0": 391,
-    "x1": 82,
-    "y1": 392
-   },
-   {
-    "art": "rechteck",
-    "x0": 76,
-    "y0": 389,
-    "x1": 77,
-    "y1": 390
-   },
-   {
-    "art": "rechteck",
-    "x0": 80,
-    "y0": 385,
-    "x1": 81,
-    "y1": 386
-   },
-   {
-    "art": "rechteck",
-    "x0": 190,
-    "y0": 377,
-    "x1": 191,
-    "y1": 378
-   },
-   {
-    "art": "rechteck",
-    "x0": 185,
-    "y0": 375,
-    "x1": 186,
-    "y1": 376
-   },
-   {
-    "art": "rechteck",
-    "x0": 189,
-    "y0": 372,
-    "x1": 190,
-    "y1": 373
-   },
-   {
-    "art": "rechteck",
-    "x0": 19,
-    "y0": 311,
-    "x1": 20,
-    "y1": 312
-   },
-   {
-    "art": "rechteck",
-    "x0": 14,
-    "y0": 309,
-    "x1": 15,
-    "y1": 310
-   },
-   {
-    "art": "rechteck",
-    "x0": 18,
-    "y0": 305,
-    "x1": 19,
-    "y1": 306
-   },
-   {
-    "art": "rechteck",
-    "x0": 67,
-    "y0": 321,
-    "x1": 68,
-    "y1": 322
-   },
-   {
-    "art": "rechteck",
-    "x0": 62,
-    "y0": 319,
-    "x1": 63,
-    "y1": 320
-   },
-   {
-    "art": "rechteck",
-    "x0": 66,
-    "y0": 315,
-    "x1": 67,
-    "y1": 316
-   },
-   {
-    "art": "rechteck",
     "x0": 417,
     "y0": 377,
     "x1": 418,
@@ -226,174 +79,6 @@
     "y0": 371,
     "x1": 417,
     "y1": 372
-   },
-   {
-    "art": "rechteck",
-    "x0": 461,
-    "y0": 415,
-    "x1": 462,
-    "y1": 416
-   },
-   {
-    "art": "rechteck",
-    "x0": 456,
-    "y0": 416,
-    "x1": 457,
-    "y1": 417
-   },
-   {
-    "art": "rechteck",
-    "x0": 458,
-    "y0": 412,
-    "x1": 459,
-    "y1": 413
-   },
-   {
-    "art": "rechteck",
-    "x0": 153,
-    "y0": 308,
-    "x1": 154,
-    "y1": 309
-   },
-   {
-    "art": "rechteck",
-    "x0": 149,
-    "y0": 309,
-    "x1": 150,
-    "y1": 310
-   },
-   {
-    "art": "rechteck",
-    "x0": 150,
-    "y0": 305,
-    "x1": 151,
-    "y1": 306
-   },
-   {
-    "art": "rechteck",
-    "x0": 243,
-    "y0": 426,
-    "x1": 244,
-    "y1": 427
-   },
-   {
-    "art": "rechteck",
-    "x0": 238,
-    "y0": 426,
-    "x1": 239,
-    "y1": 427
-   },
-   {
-    "art": "rechteck",
-    "x0": 240,
-    "y0": 422,
-    "x1": 241,
-    "y1": 423
-   },
-   {
-    "art": "rechteck",
-    "x0": 106,
-    "y0": 419,
-    "x1": 107,
-    "y1": 420
-   },
-   {
-    "art": "rechteck",
-    "x0": 101,
-    "y0": 420,
-    "x1": 102,
-    "y1": 421
-   },
-   {
-    "art": "rechteck",
-    "x0": 103,
-    "y0": 416,
-    "x1": 104,
-    "y1": 417
-   },
-   {
-    "art": "rechteck",
-    "x0": 27,
-    "y0": 353,
-    "x1": 28,
-    "y1": 354
-   },
-   {
-    "art": "rechteck",
-    "x0": 23,
-    "y0": 354,
-    "x1": 24,
-    "y1": 355
-   },
-   {
-    "art": "rechteck",
-    "x0": 24,
-    "y0": 350,
-    "x1": 25,
-    "y1": 351
-   },
-   {
-    "art": "rechteck",
-    "x0": 193,
-    "y0": 346,
-    "x1": 194,
-    "y1": 347
-   },
-   {
-    "art": "rechteck",
-    "x0": 188,
-    "y0": 347,
-    "x1": 189,
-    "y1": 348
-   },
-   {
-    "art": "rechteck",
-    "x0": 190,
-    "y0": 343,
-    "x1": 191,
-    "y1": 344
-   },
-   {
-    "art": "rechteck",
-    "x0": 111,
-    "y0": 333,
-    "x1": 112,
-    "y1": 334
-   },
-   {
-    "art": "rechteck",
-    "x0": 106,
-    "y0": 333,
-    "x1": 107,
-    "y1": 334
-   },
-   {
-    "art": "rechteck",
-    "x0": 108,
-    "y0": 329,
-    "x1": 109,
-    "y1": 330
-   },
-   {
-    "art": "rechteck",
-    "x0": 85,
-    "y0": 344,
-    "x1": 86,
-    "y1": 345
-   },
-   {
-    "art": "rechteck",
-    "x0": 81,
-    "y0": 345,
-    "x1": 82,
-    "y1": 346
-   },
-   {
-    "art": "rechteck",
-    "x0": 82,
-    "y0": 341,
-    "x1": 83,
-    "y1": 342
    },
    {
     "art": "rechteck",
@@ -895,7 +580,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Rabenhof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Rabenhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -950,18 +635,18 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Am Kahlen Berg. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Am Kahlen Berg. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
    "id": "ko_142_l",
    "art": "lesen",
-   "x": 201.0,
-   "y": 190.2,
+   "x": 203.42,
+   "y": 189.4,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Netzhütte. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+    "text": "Netzhütte. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
    }
   },
   {
@@ -994,7 +679,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Brandhof. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Brandhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -1011,12 +696,12 @@
   {
    "id": "ko_498_l",
    "art": "lesen",
-   "x": 455.57,
-   "y": 426.72,
+   "x": 453.02,
+   "y": 423.6,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Über der Klamm. Ein einsamer Hof. Der Bauer hebt kurz die Hand und arbeitet weiter."
+    "text": "Über der Klamm. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
    }
   },
   {
@@ -1065,54 +750,6 @@
   }
  ],
  "senken": [
-  {
-   "x": 458.7,
-   "y": 414.9,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
-   "x": 151.3,
-   "y": 307.7,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
-   "x": 240.9,
-   "y": 425.2,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
-   "x": 103.7,
-   "y": 418.9,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
-   "x": 25.1,
-   "y": 352.8,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
-   "x": 190.7,
-   "y": 345.9,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
-   "x": 108.9,
-   "y": 332.3,
-   "r": 5,
-   "tiefe": 1.1
-  },
-  {
-   "x": 83.1,
-   "y": 343.8,
-   "r": 5,
-   "tiefe": 1.1
-  },
   {
    "x": 354.5,
    "y": 322.5,

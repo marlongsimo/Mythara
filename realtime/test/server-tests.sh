@@ -14,6 +14,8 @@ TESTS=(
   ein-geraet
   einzelkampf
   figuren3d
+  modelle-mobil
+  held4-teile
   deckung
   held4
   freunde-welt

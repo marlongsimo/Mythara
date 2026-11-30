@@ -52,8 +52,8 @@ try {
     { const [x, y] = F2.schritte.find((x) => x.id === "skorpione").wo, z = await kampf("bea", x, y); await schlaf(1500);
       const n = z ? z.w.filter((w) => w[2] === "glutskorpion").length : 0; if (z) { z.ws.close(); await schlaf(2500); }
       check(n > 0, `An der Salzpfanne stehen Glutskorpione (${n}) – sonst lässt sich F2 dort nicht spielen`);
-      /* Ersatz, solange die Salzpfanne leer ist: Glutskorpione am Kanal (zählt überall) */
-      const r = await kampfBis(bea, 7046, 6855, ["glutskorpion"], () => erl(bea, F2, "skorpione"), 360000);
+      /* an der Salzpfanne selbst, nur Skorpione im Umkreis: am Kanal (früherer Ersatz, als die Pfanne leer war) banden andere Gegner Bea ständig – unter CI-Last nur 3 Siege in 360 s */
+      const r = await kampfBis(bea, x, y, ["glutskorpion"], () => erl(bea, F2, "skorpione"), 480000, 30);
       check(erl(bea, F2, "skorpione"), `Fünf Glutskorpione vertrieben (${r.siege} Siege)`); }
     { const r = await herstellen(bea, 7116.2, 6947.6, "pfannenblech"); check(r === "ok" && anzahl(bea, "pfannenblech") === 1 && erl(bea, F2, "blech"), `Pfannenblech am Amboss in Glutbrunn (${r})`); }
     await objekt(bea, F2, "f2_pfanne"); await objekt(bea, F2, "f2_sieden");

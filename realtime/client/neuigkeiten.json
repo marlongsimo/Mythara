@@ -2,6 +2,17 @@
   "hinweis": "Neuigkeiten und Nachrichten der Landing-Page (willkommen.html). Neueste zuerst. bild: Datei in img/echtzeit/start/ (kristall, rabe, lager, burg, insel). Nachrichten: art system (roter Punkt) oder info (goldener Punkt); jede id wird einmal als ungelesen gezählt.",
   "neuigkeiten": [
     {
+      "id": "n-weiler-1",
+      "datum": "2026-11-29",
+      "bild": "lager",
+      "titel": "Weiler am Wegesrand",
+      "aufhaenger": "Höfe und Fischerorte sind zu kleinen Weilern gewachsen.",
+      "text": "Wo früher ein einzelnes Gehöft oder eine Fischerhütte stand, liegen jetzt kleine Weiler: 47 Höfe und 44 Fischerorte haben je drei Gebäude im Stil ihres Landes bekommen, mit Scheune, Wohnhaus und Hütte. Unterwegs wirkt die Welt dadurch belebter, und an den Küsten siehst du schon von Weitem, wo Fischer wohnen.",
+      "artikel": [
+        "Wo früher ein einzelnes Gehöft oder eine Fischerhütte stand, liegen jetzt kleine Weiler: 47 Höfe und 44 Fischerorte haben je drei Gebäude im Stil ihres Landes bekommen, mit Scheune, Wohnhaus und Hütte. Unterwegs wirkt die Welt dadurch belebter, und an den Küsten siehst du schon von Weitem, wo Fischer wohnen."
+      ]
+    },
+    {
       "id": "n-ausgabe-3-5",
       "datum": "2026-11-29",
       "bild": "insel",
