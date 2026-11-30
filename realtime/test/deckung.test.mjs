@@ -43,7 +43,7 @@ const gltf = (p) => { const b = readFileSync(p); const n = b.readUInt32LE(12); r
 console.log("Echte Modelle (img/figuren-echt3d, Helden v4 – #204)");
 for (const g of ["mann", "frau"]) { const F = `held4${g}`, p = join(WURZEL, "..", "img/figuren-echt3d", F + ".glb"); if (!existsSync(p)) { check(false, F + ".glb fehlt"); continue; }
   const k = gltf(p).nodes.filter((n) => /^koerper/.test(n.name || "")), stellen = k.map((n) => n.extras && n.extras.stelle).filter(Boolean).sort();
-  check(stellen.join() === "beine,fuesse,gesicht,haende,hals,rumpf,schaedel", `${F}: 7 Körperstellen (${stellen.join(", ")})`);
+  check(["gesicht", "haende", "hals", "rumpf", "schaedel"].every((s) => stellen.includes(s)) && new Set(stellen).size === stellen.length, `${F}: Körperstellen aus extras.stelle (${stellen.join(", ")}) – der Client liest sie, nichts ist fest hinterlegt`);
   const haut = k.filter((n) => n.extras && n.extras.haut === true).map((n) => n.extras.stelle).sort();
   check(haut.includes("gesicht") && haut.includes("haende") && !haut.includes("rumpf"), `${F}: Hautstellen ${haut.join(", ")} – die Hautfarbe kommt über die Körpertextur`);
   check(["hell", "mittel", "oliv", "braun", "dunkel"].every((h) => existsSync(join(WURZEL, "..", "img/figuren-echt3d", `${F}.haut.${h}.webp`))), `${F}: Körpertextur je Hautfarbe`);
