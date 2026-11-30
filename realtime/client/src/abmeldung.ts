@@ -21,7 +21,7 @@ export function beimAbmelden(f: () => void): () => void { freigeber.add(f); retu
 export function kontoFreigeben(): void { for (const f of [...freigeber]) try { f(); } catch { /* schon zu */ } freigeber.clear(); }
 /** Aus dem Spiel abmelden: grund "ruhe" (untätig – gibt das Konto frei), "anderes" (dieselbe Seite neu verbunden) oder "bereits" (Konto auf einem anderen Gerät;
  *  rest: Sekunden, bis es nach einem Verbindungsabbruch dort frei wird). Die übrigen Verbindungen schließen beim Seitenwechsel. */
-export function abmelden(grund: "ruhe" | "anderes" | "bereits", rest?: number): void {
+export function abmelden(grund: "ruhe" | "anderes" | "bereits" | "update", rest?: number): void { /* #209 „update“: Riftmere wird aktualisiert (Willkommensseite) */
   if (weg) return; weg = true;
   if (grund === "ruhe") kontoFreigeben();
   try { sessionStorage.removeItem("ez__lager"); } catch { /* privat */ } /* zurück ins Spiel nur über „Ins Spiel“ */

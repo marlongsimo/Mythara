@@ -104,6 +104,9 @@ async function speichern(sb: Sb, nutzer: string, e: Eintrag) {
   try { await sb("/rest/v1/rpc/rpg_held_inventar_setzen", { method: "POST", body: JSON.stringify({ p_user: nutzer, p_inventar: e.inv }) }); }
   catch (x) { console.error("Inventar nicht gespeichert (Migration 043 eingespielt?):", (x as Error).message); } }
 /** Jetzt speichern (beim Gehen) */
+/** #209 Update: alle gemerkten Inventare sofort speichern (vor dem Trennen). Zurück: wie viele */
+export async function inventareAlleSichern(sb: Sb): Promise<number> { const offen = [...je.entries()].filter(([, e]) => e.uhr); for (const [, e] of offen) { clearTimeout(e.uhr); e.uhr = undefined; }
+  await Promise.all(offen.map(([n, e]) => speichern(sb, n, e).catch((x) => console.error("Inventar sichern (Update):", (x as Error).message)))); return offen.length; }
 export function inventarSichern(sb: Sb, nutzer: string): void { const e = je.get(nutzer); if (!e || !e.uhr) return; clearTimeout(e.uhr); e.uhr = undefined; void speichern(sb, nutzer, e); }
 
 /* ───────── Aktionen (Rückgabe: Fehlertext für den Spieler oder null) ───────── */

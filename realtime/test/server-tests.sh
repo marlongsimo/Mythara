@@ -112,6 +112,8 @@ TESTS=(
   wachtsiegel-welt
   salon-welt
   salon-ui
+  update
+  update-welt
   tod-welt
   tod-orte
   gegnerbeute-berufe

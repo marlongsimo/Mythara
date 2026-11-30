@@ -67,5 +67,7 @@ export function handelTakt(jetzt = Date.now()): void { for (const [k, a] of anfr
   for (const h of new Set(laufend.values())) { if (!istDa(h.a.s) || !istDa(h.b.s)) { abbrechen(h, "Der Handel ist abgebrochen – der andere ist nicht mehr da."); continue; }
     if (abstand(h.a.s, h.b.s) > HANDEL_WEG) { abbrechen(h, "Der Handel ist abgebrochen – ihr seid zu weit auseinander."); continue; }
     if (imKampf(h.a.s.nutzer) || imKampf(h.b.s.nutzer)) abbrechen(h, "Der Handel ist abgebrochen – im Kampf wird nicht gehandelt."); } }
+/** #209 Update: jeden offenen Handel abbrechen (beide behalten ihre Sachen), Anfragen verfallen */
+export function handelAlleAbbrechen(grund: string): number { anfragen.clear(); const alle = new Set(laufend.values()); for (const h of alle) abbrechen(h, grund); return alle.size; }
 /** Verbindung weg: laufender Handel bricht ab, Anfragen verfallen */
 export function handelWeg(s: HandelSpieler): void { anfragen.delete(s.nutzer); const h = laufend.get(s.nutzer); if (h && (h.a.s === s || h.b.s === s)) abbrechen(h, `Der Handel ist abgebrochen – ${s.name} ist nicht mehr da.`); }
