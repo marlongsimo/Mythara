@@ -286,7 +286,7 @@ for (const [id, b] of Object.entries(BILDER_AUS_FABRIK)) if (GEGENSTAENDE[id] &&
 /* Phase 2 „Waldland“ (26.11.2026): Gegenstände der Einsteigerquests A1–A3, Essen und Golem-Beute (Bilder: fabrik/waldland_dinge.py) */
 { const Q = "img/objekte3d/skilling/erzeugnisse/";
   /* A1 „Sehnen für den Wachturm“: Wachbogen – zwischen Training und Einfach, nicht tauschbar */
-  GEGENSTAENDE.wachbogen = { id: "wachbogen", name: "Wachbogen", platz: "waffe", art: "Kurzbogen", seltenheit: "anfaenger", ebenen: ["waffe.bogen.jagd"], untauschbar: true, bild: "img/objekte3d/ausruestung/bilder/jagdbogen.webp",
+  GEGENSTAENDE.wachbogen = { id: "wachbogen", name: "Wachbogen", platz: "waffe", art: "Kurzbogen", seltenheit: "anfaenger", ebenen: ["waffe.bogen.wache"] /* Helden v4 (#205): eigenes Teil in den Farben der Wacht */, untauschbar: true, bild: "img/objekte3d/ausruestung/bilder/jagdbogen.webp",
     waffe: { art: "fern", ticks: 4, reich: 6, flug: 18, fernAngriff: 11, fernStaerke: 11 },
     text: "Der erste selbst gebaute Bogen: Eiche, Flachssehne und Gesas strenger Blick. Etwas besser als ein Trainingsbogen. Nicht tauschbar." };
   GEGENSTAENDE.wachbogen_ungespannt = { id: "wachbogen_ungespannt", name: "Wachbogen (ungespannt)", art: "Questgegenstand", seltenheit: "anfaenger", untauschbar: true, bild: Q + "wachbogen_ungespannt.webp",
@@ -942,28 +942,3 @@ GEGENSTAENDE.schiffsbeschlaege = { id: "schiffsbeschlaege", name: "Schiffsbeschl
     const abwehr = nurFern ? { ...B.abwehr, fern: Y.abwehr.fern } : { ...Y.abwehr };
     GEGENSTAENDE[basis + endung] = { ...B, id: basis + endung, name: `${B.name} ${zusatz}`, anforderung: { skill: "defense", level }, abwehr,
       text: `${B.text} Aufgewertet ${zusatz} – ${nurFern ? "hält Pfeile so gut ab wie die mythische Stufe" : "Abwehr wie die mythische Stufe"}.` }; } }
-
-/* Helden v4 (#205, Figuren ed9ebd920): die Rüstungsteile heißen in held4<g>.teile anders als in v3 (Zuordnung aus held4<g>.json „ersetzt“).
-   Die Spielnamen bleiben (Löwenwacht, Sturmfeder, Frostschleier …) – Gladiator, Goldadler, Frostmagier sind nur die Modellnamen.
-   Die drei Grundsets (plattenpanzer, waldlaeufer, magier) gibt es nur je Stufe: ein Teil ohne Stufe zeigt die Stufe seines Gegenstands
-   (Eisenwacht „selten“, Jäger/Magier „gewöhnlich“). Der Wachbogen hat ein eigenes Teil in den Farben der Wacht. */
-export const V4_TEIL: Record<string, string> = {
-  "kopf.helm.eisenwacht": "kopf.helm.plattenpanzer", "ruestung.brust.eisenwacht": "ruestung.brust.plattenpanzer", "ruestung.beine.eisenschienen": "ruestung.beine.plattenpanzer",
-  "kopf.helm.jaegerkapuze": "kopf.helm.waldlaeufer", "ruestung.brust.jaeger": "ruestung.brust.waldlaeufer", "ruestung.beine.jaeger": "ruestung.beine.waldlaeufer",
-  "kopf.helm.magierkapuze": "kopf.helm.magier", "ruestung.brust.magier": "ruestung.brust.magier", "ruestung.beine.magierrock": "ruestung.beine.magier",
-  "kopf.helm.rabe": "kopf.helm.rabenmoor", "ruestung.brust.rabe": "ruestung.brust.rabenmoor", "ruestung.beine.rabe": "ruestung.beine.rabenmoor",
-  "kopf.helm.steinvogt": "kopf.helm.gladiator", "ruestung.brust.steinvogt": "ruestung.brust.gladiator", "ruestung.beine.steinvogt": "ruestung.beine.gladiator",
-  "kopf.helm.sturmfeder": "kopf.helm.goldadler", "ruestung.brust.sturmfeder": "ruestung.brust.goldadler", "ruestung.beine.sturmfeder": "ruestung.beine.goldadler",
-  "kopf.helm.frostschleier": "kopf.helm.frostmagier", "ruestung.brust.frostschleier": "ruestung.brust.frostmagier", "ruestung.beine.frostschleier": "ruestung.beine.frostmagier",
-  "ruestung.brust.lederpanzer": "ruestung.brust.trainingsleder", "ruestung.brust.magiepanzer": "ruestung.brust.trainingsrobe",
-};
-const V4_NUR_STUFEN = ["plattenpanzer", "waldlaeufer", "magier"], V4_STUFEN = ["gewoehnlich", "selten", "episch", "legendaer", "mythisch"];
-export function v4Teil(e: string, seltenheit?: string): string {
-  const m = /^(.*?)(?:\.(gewoehnlich|selten|episch|legendaer|mythisch))?$/.exec(e)!, basis = V4_TEIL[m[1]];
-  if (!basis) return e;
-  if (!V4_NUR_STUFEN.includes(basis.split(".").pop()!)) return basis;
-  const st = m[2] || (seltenheit && V4_STUFEN.includes(seltenheit) ? seltenheit : "gewoehnlich");
-  return basis + "." + st;
-}
-for (const G of Object.values(GEGENSTAENDE)) if (G.ebenen) G.ebenen = G.ebenen.map((e) => v4Teil(e, G.seltenheit));
-if (GEGENSTAENDE.wachbogen && GEGENSTAENDE.wachbogen.ebenen) GEGENSTAENDE.wachbogen.ebenen = GEGENSTAENDE.wachbogen.ebenen.map((e) => (e === "waffe.bogen.jagd" ? "waffe.bogen.wache" : e));
