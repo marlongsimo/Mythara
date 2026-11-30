@@ -7,6 +7,7 @@
 - Davor läuft für **alle Spieler ein 15-Minuten-Countdown**.
 - **Beim Live-Gang werden alle hinausgeworfen** und landen auf der **Willkommensseite**.
 - **Fehlerbehebungen** gehen weiter einzeln und ohne Countdown live.
+- **Feste Uhrzeit: 19:00 Uhr** (Nutzer, 30.11.).
 
 ## Ablauf (Vorschlag)
 1. **Ankündigung im Newsfeed** mit Datum und Uhrzeit, möglichst einen Tag vorher.
@@ -30,4 +31,4 @@
 | Leitstelle | Ankündigung im Newsfeed |
 
 ## Offen
-- Feste Uhrzeit für Updates (Vorschlag: abends, z. B. 19:00 Uhr, wenn viele online sind und es jemand beobachten kann)?
+- nichts Grundsätzliches.
