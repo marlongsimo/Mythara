@@ -48,7 +48,7 @@ helden.v4/
       magie/frostmagier/quelle.glb        Set des Magie-Bosses (der drei Bosse), mit Leucht-Textur
       magie/trainingsrobe/quelle.glb      nur Oberteil (F_Trainingsrobe)
   waffen/
-    fernkampf/trainingsbogen/quelle.glb   Trainingsbogen (Weapon_Bow_Training, 1,26 m, starr mit Sehne)
+    fernkampf/trainingsbogen/quelle.glb   Trainingsbogen (Weapon_Bow_Training, 1,26 m, mit Spann-Form Draw für die Sehne)
   vorschau/                     Prüfbilder (Stufen, Mattheit, Faust um den Schwertgriff)
 ```
 
@@ -80,6 +80,9 @@ jedes mit eigener Textur (BaseColor, ORM, beim Waldläufer auch Normal).
   (`vorschau/grundhaltung.png`).
 - **Schild:** hängt am linken Unterarm. Die Schildmitte liegt am Handgelenk auf der Außenseite des Unterarms (Handrücken-Seite), 8,5 cm vom Knochen ab,
   damit der Rand nicht in die Schulterplatte schneidet. Der Buckel zeigt nach außen.
+- **Bogen** (Entscheidung des Nutzers): liegt starr in der linken Hand. Im Stehen, Gehen und Laufen hängt der Arm und der Bogen liegt parallel zum Boden
+  (`ruhe_bogen`, `gehen_bogen`, `laufen_bogen`). Zum Schießen hebt sich der gestreckte Arm gerade nach vorn bis in die Waagerechte, der Bogen steht dann senkrecht.
+  Die Sehne spannt über die Form `Draw` des Bogens (siehe `inhalt.json`), Prüfbild `vorschau/trainingsbogen.png`.
 - **Waffen** sitzen später an einem festen Griffpunkt in der rechten Hand. Die Fingerknochen schließen sich in den Bewegungen zur Faust
   (getestet: `vorschau/faust_test.png`).
 

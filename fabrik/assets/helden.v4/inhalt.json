@@ -296,7 +296,7 @@
       "tripo_name": "Trainingsbogen",
       "netz": "Weapon_Bow_Training",
       "laenge_m": 1.26,
-      "hinweis": "starr, ohne Skelett; Sehne ist Teil des Netzes; steht aufrecht (y), Griff in der Mitte"
+      "hinweis": "starr, ohne Skelett; Spann-Form (Morph-Target) 'Draw': Sehnenmitte 16,6 cm hinter dem Griff, bei Draw=1 62 cm weiter zurück, Wurfarme biegen sich. Draw = (Abstand Zughand–Bogenfaust − 0,166) / 0,62"
     }
   ]
 }
