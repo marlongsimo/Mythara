@@ -3,6 +3,7 @@
   python3 fabrik/seltenheit.py <teil.glb> <ziel.glb> <stufe> [metall_c=9]
   teil.glb: am besten die fertige, ans Skelett gebundene Teil-Datei aus export3d.py auslagern=… (img/figuren-echt3d/<figur>.teile/<id>.glb)
   stufe: training | gewoehnlich | selten | episch | legendaer | mythisch    [art=leder]: Ledersets – Lederfarbe je Stufe (gewöhnlich ausgeblichen graubraun, waldgrün, nachtblau, ochsenblut, schillerndes Violett)
+[beschlag_l=30]: ab dieser Helligkeit zählt Farbiges als Beschlag (heller Stoff: höher setzen)
 [bild=<Name>]: diese Textur färben (sonst die größte Farbtextur, ohne ORM/Normal)
 [holz=1]: Werkzeuge – der Holzstiel bleibt Holz (je Stufe gebeizt), Leuchten an den Metallkanten statt an den Beschlägen
 Die Textur wird in drei Bereiche geteilt (Lab-Farbraum): Metall (grau, wenig Farbe), Beschläge (Messing: farbig und hell) und Leder (farbig und dunkel).
@@ -35,7 +36,8 @@ else:
 B_, H_ = img.size
 a = np.array(img.pixels[:], dtype=np.float32).reshape(-1, 4); L = lab(a[:, :3]); C = np.hypot(L[:, 1], L[:, 2])
 MC = float(opt.get("metall_c", 9))   # Farbsättigung, bis zu der etwas als Metall zählt (Beinschienen mit beige-olivgrauen Platten: 17)
-metall = C < MC; messing = (C >= MC) & (L[:, 0] > 30); leder = (C >= MC) & ~messing
+ML = float(opt.get("beschlag_l", 30))   # Helligkeit, ab der Farbiges als Beschlag (Messing) zählt; heller Stoff wie eine grüne Kapuze: höher setzen (z. B. 70), dann wird er wie Leder/Stoff gefärbt
+metall = C < MC; messing = (C >= MC) & (L[:, 0] > ML); leder = (C >= MC) & ~messing
 FELD = (C >= MC) & (L[:, 2] < -6) if opt.get("feld") == "1" else np.zeros(len(L), bool)   # feld=1: farbiges Wappenfeld (Schild) eigens färben, nicht als Beschlag
 messing &= ~FELD; leder &= ~FELD
 kanten = messing & (L[:, 0] > max(45.0, float(np.percentile(L[messing, 0], 60)) if messing.any() else 45.0))   # nur die hellsten Beschläge leuchten (je Teil gemessen – helle Platten wie bei den Beinschienen nicht)
