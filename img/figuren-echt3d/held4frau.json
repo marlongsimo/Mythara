@@ -6,7 +6,8 @@
    "platz": "helm",
    "verdeckt": [
     "schaedel",
-    "gesicht"
+    "gesicht",
+    "hals"
    ],
    "haar": false,
    "bart": false,
@@ -61,7 +62,8 @@
    "platz": "helm",
    "verdeckt": [
     "schaedel",
-    "gesicht"
+    "gesicht",
+    "hals"
    ],
    "haar": false,
    "bart": false,
@@ -95,7 +97,8 @@
    "platz": "helm",
    "verdeckt": [
     "schaedel",
-    "gesicht"
+    "gesicht",
+    "hals"
    ],
    "haar": false,
    "bart": false,
@@ -129,7 +132,8 @@
    "platz": "helm",
    "verdeckt": [
     "schaedel",
-    "gesicht"
+    "gesicht",
+    "hals"
    ],
    "haar": false,
    "bart": false,
@@ -184,7 +188,8 @@
    "platz": "helm",
    "verdeckt": [
     "schaedel",
-    "gesicht"
+    "gesicht",
+    "hals"
    ],
    "haar": false,
    "bart": false,
@@ -228,7 +233,8 @@
    "art": "huelle",
    "platz": "helm",
    "verdeckt": [
-    "schaedel"
+    "schaedel",
+    "hals"
    ],
    "haar": false,
    "bart": false,
@@ -282,7 +288,8 @@
    "art": "huelle",
    "platz": "helm",
    "verdeckt": [
-    "schaedel"
+    "schaedel",
+    "hals"
    ],
    "haar": false,
    "bart": false,
@@ -321,61 +328,6 @@
    "bart": true,
    "bewegungen": [],
    "datei": "held4frau.teile/ruestung.brust.trainingsrobe.glb"
-  },
-  "kopf.haar.bob": {
-   "art": "huelle",
-   "platz": "haar",
-   "bewegungen": []
-  },
-  "kopf.haar.dutt": {
-   "art": "huelle",
-   "platz": "haar",
-   "bewegungen": []
-  },
-  "kopf.haar.pferdeschwanz": {
-   "art": "huelle",
-   "platz": "haar",
-   "bewegungen": []
-  },
-  "kopf.haar.seitenzopf": {
-   "art": "huelle",
-   "platz": "haar",
-   "bewegungen": []
-  },
-  "kopf.haar.wellen": {
-   "art": "huelle",
-   "platz": "haar",
-   "bewegungen": []
-  },
-  "koerper.schaedel": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.rumpf": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.beine": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.haende": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.fuesse": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.gesicht": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
   },
   "schild.kreuz": {
    "art": "starr",
@@ -1015,6 +967,77 @@
     "weg_m": 0.62
    },
    "hinweis": "Wachbogen: Trainingsbogen in den Farben der Wacht (neu in v4; v3 zeigte dafür waffe.bogen.jagd)"
+  },
+  "kopf.helm.fellhaube": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [
+    "schaedel"
+   ],
+   "haar": false,
+   "bart": false,
+   "bewegungen": [],
+   "datei": "held4frau.teile/kopf.helm.fellhaube.glb"
+  },
+  "kopf.haar.bob": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "kopf.haar.dutt": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "kopf.haar.pferdeschwanz": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "kopf.haar.seitenzopf": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "kopf.haar.wellen": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "koerper.schaedel": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.rumpf": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.beine": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.haende": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.fuesse": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.gesicht": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.hals": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
   }
  },
  "aktionen": {
@@ -1224,6 +1247,6 @@
   "ruestung.beine.frostschleier": "ruestung.beine.frostmagier",
   "ruestung.brust.lederpanzer": "ruestung.brust.trainingsleder",
   "ruestung.brust.magiepanzer": "ruestung.brust.trainingsrobe",
-  "kopf.helm.fellhaube": null
+  "kopf.helm.fellhaube": "kopf.helm.fellhaube"
  }
 }

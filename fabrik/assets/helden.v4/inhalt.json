@@ -118,6 +118,15 @@
         "art": "leder",
         "netz_endung": "Goldadler",
         "hinweis": "Set des Fernkampf-Bosses der drei Bosse"
+      },
+      {
+        "weg": "fernkampf",
+        "set": "fellhaube",
+        "datei": "mann/ruestung/fernkampf/fellhaube/quelle.glb",
+        "tripo_name": "ArmorSet_Fellhaube",
+        "art": "leder",
+        "netz_endung": "Fellhaube",
+        "hinweis": "nur Helm (Helmet_Fellhaube): Fellkapuze mit offenem Gesicht; ersetzt die Fellhaube aus v3 (leichte Rüstung, Werkbank)"
       }
     ],
     "entwuerfe": [
@@ -271,6 +280,15 @@
         "art": "stoff",
         "netz_endung": "Robe_F",
         "hinweis": "nur Oberteil (UpperBody_Robe_F)"
+      },
+      {
+        "weg": "fernkampf",
+        "set": "fellhaube",
+        "datei": "frau/ruestung/fernkampf/fellhaube/quelle.glb",
+        "tripo_name": "ArmorSet_Fellhaube_PlainFemale",
+        "art": "leder",
+        "netz_endung": "Fellhaube_F",
+        "hinweis": "nur Helm (Helmet_Fellhaube): Fellkapuze mit offenem Gesicht; ersetzt die Fellhaube aus v3 (leichte Rüstung, Werkbank)"
       }
     ]
   },

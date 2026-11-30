@@ -28,8 +28,9 @@ Gebaut mit `fabrik/v4_spiel.sh` (ein Lauf: Bewegungen, Stufen, Teile, Hauttextur
 - **Knochennamen:** `Hips, Spine, Chest, UpperChest, Neck, Head, Left/Right Shoulder, UpperArm, LowerArm, Hand, UpperLeg, LowerLeg, Foot, Toes`
   und je Hand `Thumb1–2, Index1–2, Middle1–2, Ring1–2, Little1–2`. Starre Teile hängen an `RightHand`, `LeftHand`, `LeftLowerArm` (Schild), `UpperChest` (Umhang)
   statt `hand.R`, `hand.L`, `unterarm.L`, `brust`.
-- **Körperstellen:** `koerper.schaedel`, `koerper.gesicht`, `koerper.rumpf`, `koerper.beine`, `koerper.haende`, `koerper.fuesse` (v3 hatte neun).
-  Helme verdecken `schaedel` und `gesicht`, Kapuzen mit offener Gesichtsöffnung (Magier, Frostmagier) nur `schaedel`; Brust verdeckt `rumpf`, Beine `beine`.
+- **Körperstellen:** `koerper.schaedel`, `koerper.gesicht`, `koerper.hals`, `koerper.rumpf`, `koerper.beine`, `koerper.haende`, `koerper.fuesse` (v3 hatte neun).
+  Geschlossene Helme verdecken `schaedel`, `gesicht` und `hals`; die Kapuzen von Magier und Frostmagier `schaedel` und `hals` (Gesicht schaut heraus);
+  die Fellhaube nur `schaedel` (Gesicht, Kinn und Hals schauen heraus). Brust verdeckt `rumpf`, Beine `beine`.
   Hände und Füße werden nie verdeckt (Entscheidung des Nutzers: vorerst keine Handschuhe und Schuhe).
 - **Drei Rüstungsplätze:** Kopf, Brust, Beine. Jedes Set ist in genau diese drei Dateien zerlegt.
 - **Stufen der Grundsets:** `plattenpanzer`, `waldlaeufer`, `magier` gibt es nur je Stufe (`<id>.gewoehnlich|selten|episch|legendaer|mythisch.glb`), keine Datei ohne Stufe.
@@ -57,7 +58,7 @@ Gebaut mit `fabrik/v4_spiel.sh` (ein Lauf: Bewegungen, Stufen, Teile, Hauttextur
 | Frostschleier | `…frostmagier` |
 | `ruestung.brust.lederpanzer` | `ruestung.brust.trainingsleder` |
 | `ruestung.brust.magiepanzer` | `ruestung.brust.trainingsrobe` |
-| `kopf.helm.fellhaube` | **kein v4-Modell** (Entscheidung des Nutzers offen) |
+| `kopf.helm.fellhaube` | `kopf.helm.fellhaube` (neues Modell des Nutzers, nur Helm) |
 
 Teile von v3 ohne Gegenstück, die es als Dateien noch gibt (`wacht`, `sternplatte`, `sturmzahn`), sind nicht umgesetzt.
 

@@ -6,7 +6,8 @@
    "platz": "helm",
    "verdeckt": [
     "schaedel",
-    "gesicht"
+    "gesicht",
+    "hals"
    ],
    "haar": false,
    "bart": false,
@@ -61,7 +62,8 @@
    "platz": "helm",
    "verdeckt": [
     "schaedel",
-    "gesicht"
+    "gesicht",
+    "hals"
    ],
    "haar": false,
    "bart": false,
@@ -95,7 +97,8 @@
    "platz": "helm",
    "verdeckt": [
     "schaedel",
-    "gesicht"
+    "gesicht",
+    "hals"
    ],
    "haar": false,
    "bart": false,
@@ -129,7 +132,8 @@
    "platz": "helm",
    "verdeckt": [
     "schaedel",
-    "gesicht"
+    "gesicht",
+    "hals"
    ],
    "haar": false,
    "bart": false,
@@ -184,7 +188,8 @@
    "platz": "helm",
    "verdeckt": [
     "schaedel",
-    "gesicht"
+    "gesicht",
+    "hals"
    ],
    "haar": false,
    "bart": false,
@@ -228,7 +233,8 @@
    "art": "huelle",
    "platz": "helm",
    "verdeckt": [
-    "schaedel"
+    "schaedel",
+    "hals"
    ],
    "haar": false,
    "bart": false,
@@ -282,7 +288,8 @@
    "art": "huelle",
    "platz": "helm",
    "verdeckt": [
-    "schaedel"
+    "schaedel",
+    "hals"
    ],
    "haar": false,
    "bart": false,
@@ -321,86 +328,6 @@
    "bart": true,
    "bewegungen": [],
    "datei": "held4mann.teile/ruestung.brust.trainingsrobe.glb"
-  },
-  "kopf.haar.offen": {
-   "art": "huelle",
-   "platz": "haar",
-   "bewegungen": []
-  },
-  "kopf.haar.langzopf": {
-   "art": "huelle",
-   "platz": "haar",
-   "bewegungen": []
-  },
-  "kopf.haar.stachel": {
-   "art": "huelle",
-   "platz": "haar",
-   "bewegungen": []
-  },
-  "kopf.haar.knoten": {
-   "art": "huelle",
-   "platz": "haar",
-   "bewegungen": []
-  },
-  "kopf.haar.undercut": {
-   "art": "huelle",
-   "platz": "haar",
-   "bewegungen": []
-  },
-  "kopf.bart.zoepfe": {
-   "art": "huelle",
-   "platz": "bart",
-   "bewegungen": []
-  },
-  "kopf.bart.vollbart": {
-   "art": "huelle",
-   "platz": "bart",
-   "bewegungen": []
-  },
-  "kopf.bart.spitzbart": {
-   "art": "huelle",
-   "platz": "bart",
-   "bewegungen": []
-  },
-  "kopf.bart.lang": {
-   "art": "huelle",
-   "platz": "bart",
-   "bewegungen": []
-  },
-  "kopf.bart.kurz": {
-   "art": "huelle",
-   "platz": "bart",
-   "bewegungen": []
-  },
-  "koerper.schaedel": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.rumpf": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.beine": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.haende": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.fuesse": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.gesicht": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
   },
   "schild.kreuz": {
    "art": "starr",
@@ -1066,6 +993,102 @@
     "weg_m": 0.62
    },
    "hinweis": "Wachbogen: Trainingsbogen in den Farben der Wacht (neu in v4; v3 zeigte dafür waffe.bogen.jagd)"
+  },
+  "kopf.helm.fellhaube": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [
+    "schaedel"
+   ],
+   "haar": false,
+   "bart": false,
+   "bewegungen": [],
+   "datei": "held4mann.teile/kopf.helm.fellhaube.glb"
+  },
+  "kopf.haar.offen": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "kopf.haar.langzopf": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "kopf.haar.stachel": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "kopf.haar.knoten": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "kopf.haar.undercut": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "kopf.bart.zoepfe": {
+   "art": "huelle",
+   "platz": "bart",
+   "bewegungen": []
+  },
+  "kopf.bart.vollbart": {
+   "art": "huelle",
+   "platz": "bart",
+   "bewegungen": []
+  },
+  "kopf.bart.spitzbart": {
+   "art": "huelle",
+   "platz": "bart",
+   "bewegungen": []
+  },
+  "kopf.bart.lang": {
+   "art": "huelle",
+   "platz": "bart",
+   "bewegungen": []
+  },
+  "kopf.bart.kurz": {
+   "art": "huelle",
+   "platz": "bart",
+   "bewegungen": []
+  },
+  "koerper.schaedel": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.rumpf": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.beine": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.haende": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.fuesse": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.gesicht": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.hals": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
   }
  },
  "aktionen": {
@@ -1326,6 +1349,6 @@
   "ruestung.beine.frostschleier": "ruestung.beine.frostmagier",
   "ruestung.brust.lederpanzer": "ruestung.brust.trainingsleder",
   "ruestung.brust.magiepanzer": "ruestung.brust.trainingsrobe",
-  "kopf.helm.fellhaube": null
+  "kopf.helm.fellhaube": "kopf.helm.fellhaube"
  }
 }
