@@ -32,6 +32,10 @@ Ein **Durchgang** dauert etwa **10 Minuten**. Drei Schritte im Kreislauf (eigene
 
 **Störung:** Ein **Irrwisch** zieht zu einer Laterne und lässt sie schneller verlöschen. Antippen verscheucht ihn.
 
+### Gewonnen oder verloren (Nutzer 30.11.)
+- **Erfolgreich** ist ein Durchgang, wenn **nach Ablauf der Zeit noch mindestens eine Laterne brennt**. Dann gibt es End-XP, Lichtmarken und eine **Lootchance**.
+- **Sind alle Laternen aus, ist der Durchgang verloren**, und man **fliegt sofort hinaus** vor die Grotte. Vorschlag: Die XP aus den Aktionen bleiben, aber es gibt keine End-XP, keine Marken und keine Lootchance.
+
 ### XP: für einzelne Aktionen und am Ende (Nutzer 30.11.)
 - **Je Aktion:** kleine XP fürs Sammeln, mehr fürs Binden, dazu XP fürs Bringen und fürs Verscheuchen.
 - **Am Ende des Durchgangs:** XP nach **Punkten × Level** und danach, **wie viele Laternen noch brennen**.
@@ -76,16 +80,17 @@ Also etwa **10–15 Durchgänge** für ein Teil (zwei bis drei Stunden Spiel).
 
 | Wurf | Chance je Wurf | Menge | richtet sich nach |
 |---|---|---|---|
-| **Erz** | 22 % | 3–8 | Bergbau: Kupfer (1), Eisen (10), Schwarzeisen (20), Sterneisen (35), Splittereisen (45), Ureisen (65) |
-| **Holz** | 22 % | 3–8 | Holzfällerei: Eiche (1), Tanne (10), Eibe (20), Moorweide (35), Kernbaum (45), Weltenbaum (65) |
-| **Fisch (roh)** | 20 % | 2–6 | Fischen: Bachling (1), Mühlbarsch (10), Hering (20), Klippenbarsch (35), Seeaal (45), Glutwels (65) |
-| **Kräuter** | 16 % | 2–5 | Kräuterkunde: Wegerich (1), Ringelblume (10), Moorglöckchen (20), Eisenhut (35), Nebelkraut (45), Lindenblüte (65) |
-| **Seelenlichter** | 10 % | 2–5 | Splitterbinden-Level (mehr bei höherem Level) |
-| **Splitter** | 8 % | 20–60 | – |
+| **Erz** | 20 % | 3–8 | Bergbau: Kupfer (1), Eisen (10), Schwarzeisen (20), Sterneisen (35), Splittereisen (45), Ureisen (65) |
+| **Holz** | 20 % | 3–8 | Holzfällerei: Eiche (1), Tanne (10), Eibe (20), Moorweide (35), Kernbaum (45), Weltenbaum (65) |
+| **Fisch (roh)** | 18 % | 2–6 | Fischen: Bachling (1), Mühlbarsch (10), Hering (20), Klippenbarsch (35), Seeaal (45), Glutwels (65) |
+| **Kräuter** | 14 % | 2–5 | Kräuterkunde: Wegerich (1), Ringelblume (10), Moorglöckchen (20), Eisenhut (35), Nebelkraut (45), Lindenblüte (65) |
+| **Lichtmarken** (Nutzer 30.11.) | 12 % | 5–15 | – damit man nicht nur über das Grinden an die Handschuhe und Schuhe kommt |
+| **Seelenlichter** | 8 % | 2–5 | Splitterbinden-Level (mehr bei höherem Level) |
+| **Splitter** | 6 % | 20–60 | – |
 | **Splitterkern** | 1,8 % | 1 | – |
 | **Lichtschweif** (kosmetisch, ein Leuchten folgt dem Helden) | 0,2 % | 1 | einmalig, danach statt dessen Splitter |
 
-Die Ausrüstung (Handschuhe, Schuhe) gibt es **nur** über die Marken. Kein Pet aus der Kiste.
+Die Ausrüstung (Handschuhe, Schuhe) gibt es **nur** über die Marken (die Kiste kann aber Marken geben). Kein Pet aus der Kiste.
 
 ## Andere Varianten (zurückgestellt)
 
@@ -98,6 +103,6 @@ Die Ausrüstung (Handschuhe, Schuhe) gibt es **nur** über die Marken. Kein Pet 
 - Handschuhe und Schuhe setzen die **neuen Plätze Hände und Füße** voraus (Systeme, Oberfläche, Figuren; siehe Gesprächsstand 30.11.).
 
 ## Offen
-- Was zählt als **erfolgreicher Durchgang**? Vorschlag: der Durchgang ist zu Ende gespielt und **mindestens eine Laterne brennt noch**.
+- Verlorener Durchgang: Bleiben die XP aus den Aktionen (Vorschlag), oder geht alles verloren?
 - Handschuhe und Schuhe: Ideen und Werte des Nutzers.
 - Name des Lichterhüters, Punktepreise, genauer Eintritt.
