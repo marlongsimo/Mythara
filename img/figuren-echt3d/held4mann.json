@@ -1350,5 +1350,21 @@
   "ruestung.brust.lederpanzer": "ruestung.brust.trainingsleder",
   "ruestung.brust.magiepanzer": "ruestung.brust.trainingsrobe",
   "kopf.helm.fellhaube": "kopf.helm.fellhaube"
+ },
+ "frisur_ersetzt": {
+  "glatze": "glatze",
+  "militaer": "undercut",
+  "undercut_bun": "knoten",
+  "zerzaust": "stachel",
+  "zopf_eng": "langzopf",
+  "scheitel": "offen"
+ },
+ "bart_ersetzt": {
+  "ohne": "ohne",
+  "stoppeln": "kurz",
+  "vollbart": "vollbart",
+  "hufeisen": "spitzbart",
+  "schnurrbart": "spitzbart",
+  "wikinger": "lang"
  }
 }

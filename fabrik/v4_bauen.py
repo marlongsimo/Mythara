@@ -137,6 +137,10 @@ verzeichnis["ersetzt"] = {"kopf.helm.eisenwacht": "kopf.helm.plattenpanzer", "ru
     "kopf.helm.sturmfeder": "kopf.helm.goldadler", "ruestung.brust.sturmfeder": "ruestung.brust.goldadler", "ruestung.beine.sturmfeder": "ruestung.beine.goldadler",
     "kopf.helm.frostschleier": "kopf.helm.frostmagier", "ruestung.brust.frostschleier": "ruestung.brust.frostmagier", "ruestung.beine.frostschleier": "ruestung.beine.frostmagier",
     "ruestung.brust.lederpanzer": "ruestung.brust.trainingsleder", "ruestung.brust.magiepanzer": "ruestung.brust.trainingsrobe", "kopf.helm.fellhaube": "kopf.helm.fellhaube"}
+# Vorschlag für gespeicherte Helden: alte Frisur/alter Bart (shared/aussehen.ts) → neue Kennung. Nicht in der Datenbank ändern, sondern beim Laden im Client übersetzen.
+verzeichnis["frisur_ersetzt"] = {"mann": {"glatze": "glatze", "militaer": "undercut", "undercut_bun": "knoten", "zerzaust": "stachel", "zopf_eng": "langzopf", "scheitel": "offen"},
+                                 "frau": {"glatze": "glatze", "dutt_hoch": "dutt", "wuschel_hoch": "wellen", "pixie": "bob", "zopf_wild": "seitenzopf", "seitenbob": "bob"}}[G]
+if G == "mann": verzeichnis["bart_ersetzt"] = {"ohne": "ohne", "stoppeln": "kurz", "vollbart": "vollbart", "hufeisen": "spitzbart", "schnurrbart": "spitzbart", "wikinger": "lang"}
 alt = {}
 if NUR and os.path.exists(os.path.join(ZIEL, FIGUR + ".json")): alt = json.load(open(os.path.join(ZIEL, FIGUR + ".json")))
 if opt.get("set"): alt = json.load(open(os.path.join(ZIEL, FIGUR + ".json"))); alt["teile"].update({k: v for k, v in verzeichnis["teile"].items() if v.get("datei")}); alt["ersetzt"] = verzeichnis["ersetzt"]; verzeichnis = alt

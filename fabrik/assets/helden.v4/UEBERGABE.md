@@ -62,6 +62,31 @@ Gebaut mit `fabrik/v4_spiel.sh` (ein Lauf: Bewegungen, Stufen, Teile, Hauttextur
 
 Teile von v3 ohne Gegenstück, die es als Dateien noch gibt (`wacht`, `sternplatte`, `sturmzahn`), sind nicht umgesetzt.
 
+## Gespeicherte Helden: alte Frisuren und Bärte → neue (Vorschlag, json `frisur_ersetzt`, `bart_ersetzt`)
+
+Bestehende Spielstände werden nicht verändert (Vorgabe des Nutzers). Der Client übersetzt die gespeicherte Kennung beim Laden.
+
+| Mann, alt | neu | | Frau, alt | neu |
+|---|---|---|---|---|
+| Glatze `glatze` | Glatze `glatze` | | Glatze `glatze` | Glatze `glatze` |
+| Kurz (Militär) `militaer` | Undercut `undercut` | | Dutt `dutt_hoch` | Dutt `dutt` |
+| Undercut mit Knoten `undercut_bun` | Haarknoten `knoten` | | Hochgesteckt `wuschel_hoch` | Gewellt `wellen` |
+| Zerzaust `zerzaust` | Stachelig `stachel` | | Pixie `pixie` | Bob `bob` |
+| Zopf `zopf_eng` | Langer Zopf `langzopf` | | Zopf `zopf_wild` | Seitenzopf `seitenzopf` |
+| Scheitel `scheitel` | Schulterlang `offen` | | Seitenbob `seitenbob` | Bob `bob` |
+
+| Bart, alt | neu |
+|---|---|
+| Ohne `ohne` | Ohne `ohne` |
+| Dreitagebart `stoppeln` | Kurzer Bart `kurz` |
+| Vollbart `vollbart` | Vollbart `vollbart` |
+| Hufeisen `hufeisen` | Spitzbart `spitzbart` |
+| Schnurrbart `schnurrbart` | Spitzbart `spitzbart` |
+| Langer Bart `wikinger` | Langer Bart `lang` |
+
+Ohne altes Gegenstück (nur neu wählbar): Frau Pferdeschwanz; Bart Bartzöpfe. Hufeisen und Schnurrbart fallen beide auf den Spitzbart, Pixie und Seitenbob auf den Bob.
+Haar- und Hautfarben behalten ihre Kennungen.
+
 ## Geprüft und nicht geprüft
 
 - **Haltepunkt der starren Teile:** Am 30.11. hingen Waffen, Schilde und Umhänge um 90° verdreht (Fehler im Bau-Werkzeug, behoben). Seitdem ist für alle

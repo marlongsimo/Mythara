@@ -1248,5 +1248,13 @@
   "ruestung.brust.lederpanzer": "ruestung.brust.trainingsleder",
   "ruestung.brust.magiepanzer": "ruestung.brust.trainingsrobe",
   "kopf.helm.fellhaube": "kopf.helm.fellhaube"
+ },
+ "frisur_ersetzt": {
+  "glatze": "glatze",
+  "dutt_hoch": "dutt",
+  "wuschel_hoch": "wellen",
+  "pixie": "bob",
+  "zopf_wild": "seitenzopf",
+  "seitenbob": "bob"
  }
 }
