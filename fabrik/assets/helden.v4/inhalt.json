@@ -82,6 +82,33 @@
         "art": "stoff",
         "netz_endung": "Robe",
         "hinweis": "nur Oberteil (UpperBody_Robe)"
+      },
+      {
+        "weg": "nahkampf",
+        "set": "gladiator",
+        "datei": "mann/ruestung/nahkampf/gladiator/quelle.glb",
+        "tripo_name": "M_Löwenwacht",
+        "art": "metall",
+        "netz_endung": "Gladiator",
+        "hinweis": "Set des Nahkampf-Bosses der drei Bosse; Datei des Nutzers heißt Löwenwacht, Netze heißen Gladiator"
+      },
+      {
+        "weg": "nahkampf",
+        "set": "rabenmoor",
+        "datei": "mann/ruestung/nahkampf/rabenmoor/quelle.glb",
+        "tripo_name": "M_Ravenplate",
+        "art": "metall",
+        "netz_endung": "Rabenmoor",
+        "hinweis": "Quest-Rüstung: Belohnung der Quest in Rabenmoor (war vorher unter entwuerfe/rabenplatte.glb)"
+      },
+      {
+        "weg": "magie",
+        "set": "frostmagier",
+        "datei": "mann/ruestung/magie/frostmagier/quelle.glb",
+        "tripo_name": "M_MageFrost",
+        "art": "stoff",
+        "netz_endung": "Frostmagier",
+        "hinweis": "Set des Magie-Bosses der drei Bosse; mit Leucht-Textur (Emissive)"
       }
     ],
     "entwuerfe": [
@@ -94,11 +121,6 @@
         "datei": "mann/entwuerfe/schwarzeisen.glb",
         "tripo_name": "M_Blackiron",
         "hinweis": "Farbvariante der alten Platte"
-      },
-      {
-        "datei": "mann/entwuerfe/rabenplatte.glb",
-        "tripo_name": "M_Ravenplate",
-        "hinweis": "Rabenset-Entwurf"
       },
       {
         "datei": "mann/entwuerfe/prototyp/",
