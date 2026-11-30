@@ -9,7 +9,7 @@ const DATEI = join(tmpdir(), `riftmere-rezepte-${process.pid}.mjs`);
 await build({ entryPoints: [new URL("../shared/handwerk.ts", import.meta.url).pathname], bundle: true, platform: "node", format: "esm", outfile: DATEI, logLevel: "error" });
 const { REZEPTE } = await import(DATEI); unlinkSync(DATEI);
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
-const art = (g) => /^barren_/.test(g) ? "B" : /^stamm_/.test(g) ? "S" : g === "bogensehne" ? "N" : /^leder_/.test(g) ? "L" : g === "garn" ? "G" : /^stoff_/.test(g) ? "T" : /_ungespannt$|^schaft_/.test(g) ? "teil" : g;
+const art = (g) => /^barren_/.test(g) ? "B" : /^stamm_/.test(g) ? "S" : g === "bogensehne" ? "N" : /^leder_/.test(g) ? "L" : g === "garn" ? "G" : /^stoff_/.test(g) ? "T" : /_ungespannt$|^ungespannt_|^schaft_/.test(g) ? "teil" : g;
 /** Zutaten eines Endprodukts, zweistufige (Bogen, Armbrust) zusammengezählt: Teil an der Werkbank + Sehne im Rucksack */
 function zutaten(gruppe) { const l = REZEPTE.filter((r) => r.gruppe === gruppe && r.stufe >= 1), out = {};
   for (const t of [1, 2, 3, 4, 5]) { const z = {}, st = new Set(); for (const r of l.filter((x) => x.stufe === t)) { st.add(r.station); for (const x of r.zutaten) { const a = art(x.g[0]); if (a !== "teil") z[a] = (z[a] || 0) + x.n; } }
