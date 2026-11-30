@@ -48,6 +48,8 @@ function glbStufe(url: string): Promise<{ scene: THREE.Object3D; animations: THR
 const GEBAUT: Record<string, [number, number, number]> = { mann: [59, 38, 24], frau: [110, 69, 41] }, HAUT_BEZUG: Record<string, number> = { mann: 203, frau: 210.3 }; /* nur für Grundfiguren ohne userData.haut_bezug (vor dem Baukasten, #201) */
 const teil = (id: string) => id.replace(/[.[\]:/]/g, ""); /* three.js entfernt diese Zeichen aus Knotennamen */
 /** Handknochen: v3 hand.R/hand.L, v4 RightHand/LeftHand (#204) */
+/** #204: Zughand an der Sehne (Anteil der Bewegung „bogen“) */
+const SEHNE_VON = 0.27, SEHNE_BIS = 0.69;
 const RECHTE_HAND = /^hand\.?R$|^right.?hand$/i, LINKE_HAND = /^hand\.?L$|^left.?hand$/i;
 const linear = (c: number) => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
 
@@ -234,7 +236,8 @@ export class Held3D {
   private sehneSpannen(): void { const w = this.wurzel; if (!w || !this.sehnen.length) return; let r: THREE.Object3D | null = null, l: THREE.Object3D | null = null;
     w.traverse((o) => { if (!(o as THREE.Bone).isBone) return; if (!r && RECHTE_HAND.test(o.name)) r = o; else if (!l && LINKE_HAND.test(o.name)) l = o; }); if (!r || !l) return;
     const a = new THREE.Vector3(), b = new THREE.Vector3(); (r as THREE.Object3D).getWorldPosition(a); (l as THREE.Object3D).getWorldPosition(b); const abstand = a.distanceTo(b) / Math.max(1e-6, w.scale.x);
-    const schuss = this.name === "bogen"; /* nur beim Schuss – in Ruhe und beim Gehen liegt die Zughand woanders, die Sehne bleibt entspannt */
+    /* nur beim Schuss, solange die Zughand an der Sehne ist (UEBERGABE.md: etwa 27 % bis 69 % der Bewegung „bogen“) – in Ruhe, beim Gehen und nach dem Lösen bleibt sie entspannt */
+    const ak = this.aktion, anteil = ak && this.name === "bogen" ? ak.time / Math.max(1e-6, ak.getClip().duration) : -1, schuss = anteil >= SEHNE_VON && anteil <= SEHNE_BIS;
     for (const s of this.sehnen) { const wert = schuss ? Math.min(1, Math.max(0, (abstand - s.ruhe) / s.weg)) : 0; for (const m of s.netze) m.morphTargetInfluences![s.i] = wert; } }
   private spiele(name: string, einmal: boolean, halten = einmal, tempo = 1) { const c = this.clips.get(name), m = this.mixer; if (!c || !m) return; if (this.name === name && !einmal) { if (this.aktion) this.aktion.timeScale = tempo; return; }
     const neu = m.clipAction(c); neu.reset(); neu.setLoop(einmal ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); neu.clampWhenFinished = halten; neu.timeScale = tempo;
