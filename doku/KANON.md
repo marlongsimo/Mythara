@@ -302,6 +302,8 @@ Zuletzt aktualisiert: 26.11.2026.
   4. **Wirtschaft:** Sandwaage und Handelskontor (`handelskontor.md`).
   5. **Endgame Stufe 80:** Raid-Konzept festlegen (Ablauf, Bosse, T80-Beute des Nutzers, Ort: Drachenarm öffnen oder anderswo) und dann bauen.
 
+  **Start:** noch Pause (Nutzer 30.11.). Etappe 1 beginnt erst auf sein Wort.
+
   **Der Umhang als Boss-Drop entfällt vorerst**, auch in A6. Er kommt erst mit dem Rücken-Platz in Etappe 3.
 
   Die Einzelentscheidungen stehen in den Konzeptdateien:
