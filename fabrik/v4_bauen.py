@@ -53,6 +53,8 @@ verzeichnis = {"figur": FIGUR, "teile": {}, "aktionen": {}, "frisuren": [], "bae
 def teile_aus(quelle, setname, stufe=None):
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=quelle); arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
     bilder_verkleinern(TEX)
+    for pb in arm.pose.bones: pb.custom_shape = None                          # Knochenformen (Hilfsnetz „Icosphere“) gehören nicht ins Spiel
+    for o in [o for o in bpy.data.objects if o.type == "MESH" and o.name.split("_")[0] not in PLATZ]: bpy.data.objects.remove(o)
     for o in [o for o in bpy.data.objects if o.type == "MESH"]:
         art = o.name.split("_")[0]
         if art not in PLATZ: continue
@@ -78,6 +80,7 @@ if NUR != "grund":
 # ───────────── Grundfigur ─────────────
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=BEW); arm = next(o for o in bpy.data.objects if o.type == "ARMATURE"); sc = bpy.context.scene
 eigene = set(bpy.data.actions)
+for pb in arm.pose.bones: pb.custom_shape = None
 for o in [o for o in bpy.data.objects if o.type == "MESH"]:
     if o.name.split("_")[-1] not in KOERPER: bpy.data.objects.remove(o); continue   # Hilfsnetze (Knochenform)
     st = KOERPER[o.name.split("_")[-1]]; o.name = "koerper." + st; o.data.name = o.name; o["stelle"] = st
