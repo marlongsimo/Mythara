@@ -100,7 +100,8 @@ jedes mit eigener Textur (BaseColor, ORM, beim Waldläufer auch Normal).
 | Frau: Rüstungen | 7 Sets und 2 einzelne Oberteile da (`frau/ruestung/`), alle auf dem Skelett der Frau (geprüft, 0 mm Abweichung). Der Mann hat dieselben 7 Sets und 2 Oberteile |
 | Frisuren Mann | 5 da (`mann/frisuren/`), sitzen ohne Durchstechen; Textur grau → Haarfarbe per Multiplikation, getestet (`vorschau/haarfarben_test.png`). Grau wirkt zu hell, Zopf (LongBraid) mit Rüstung und Kapuzen noch prüfen |
 | Bärte Mann | 5 da (`mann/baerte/`), Farbe wie Frisuren getestet. Lange Bärte (Long, Braided) liegen über Platte und Waldläufer; im hohen Kragen der Magierrobe stecken sie – **so gewollt** (Entscheidung des Nutzers), keine eigene Regel, Kragen bleibt |
-| unsere 26 Bewegungen (+ `schild_laufen`) | neu gebaut für dieses Skelett, nicht übertragen: `fabrik/v4_bewegungen.py` beschreibt jede Bewegung einmal und rechnet sie für Mann und Frau aus (Aufruf steht im Kopf der Datei). In Abnahme durch den Nutzer – abgenommen sind bisher `hieb2h` und der Bogen (`bogen`, `ruhe_bogen`, `gehen_bogen`, `laufen_bogen`); die fertigen Dateien liegen noch nicht im Repo |
+| unsere 26 Bewegungen (+ `schild_laufen`, `ruhe_bogen`, `gehen_bogen`, `laufen_bogen`) | neu gebaut für dieses Skelett: `fabrik/v4_bewegungen.py` beschreibt jede Bewegung einmal und rechnet sie für Mann und Frau aus. **Alle vom Nutzer abgenommen (30.11.)** |
+| Hautfarben | die 5 Hautfarben des Heldeneditors für beide Körper: `fabrik/hautfarben.py <grundkoerper.glb> <ziel> <name> groesse=2048 bezug=85` (eine Körpertextur je Hautfarbe, Kleidung bleibt), Bild `vorschau/hautfarben.png` |
 | Stufen-Skala für die drei Grundsets | gebaut (`fabrik/v4_stufe.py`), Abnahme durch den Nutzer offen; Boss-Sets, Rabenmoor und Trainings-Oberteile bleiben wie geliefert |
 | Mattheit im Spiel-Licht prüfen | offen |
 | Ins Spiel: Knochennamen, Teil-Dateien, Regeln (`verdeckt`, Haut), Handy-Fassungen | später |
