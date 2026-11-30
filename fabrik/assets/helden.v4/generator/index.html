@@ -215,7 +215,7 @@ function zeigen() { const f = F, ids = angelegt(), soll = new Set(ids.map(teilNa
   const frisur = Z.frisur !== "glatze" && !haarAus ? teilName("kopf.haar." + Z.frisur) : null, bart = f.g === "mann" && Z.bart !== "ohne" && !bartAus ? teilName("kopf.bart." + Z.bart) : null;
   for (const [n, o] of f.eigene) o.visible = n === frisur || n === bart;
   for (const [n, t] of f.teile) t.obj.visible = soll.has(n);
-  const NAME = { schaedel: "Schädel", gesicht: "Gesicht", hals: "Hals", rumpf: "Rumpf", beine: "Beine" }, aus = [...stellen].map((s) => NAME[s] || s).join(", ");
+  const NAME = { schaedel: "Schädel", gesicht: "Gesicht", hals: "Hals", rumpf: "Rumpf", beine: "Beine", hose: "Hose" }, aus = [...stellen].map((s) => NAME[s] || s).join(", ");
   $("deckung").textContent = (aus ? "Am Körper ausgeblendet: " + aus + "." : "Kein Körperteil ausgeblendet.") + (haarAus && Z.frisur !== "glatze" ? " Frisur unter dem Helm aus." : "") + (bartAus && f.g === "mann" && Z.bart !== "ohne" ? " Bart unter dem Helm aus." : "");
   status(`${f.g === "mann" ? "Mann" : "Frau"} · ${ids.length} Teile angelegt`); merken(); }
 
