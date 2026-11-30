@@ -15,6 +15,7 @@ TESTS=(
   einzelkampf
   figuren3d
   modelle-mobil
+  held4-teile
   deckung
   freunde-welt
   handwerk-welt
