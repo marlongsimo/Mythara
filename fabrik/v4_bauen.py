@@ -68,7 +68,7 @@ def teile_aus(quelle, setname, stufe=None):
             if m: m.use_backface_culling = False                              # offene Schalen wären von innen unsichtbar
         datei = tid + ("." + stufe if stufe else "") + ".glb"; ausgeben(os.path.join(TEILE, datei), [arm, o])
         v, haar, bart = VERDECKT[platz]
-        if platz == "beine": v = [] if offen else ["beine", "hose"]             # alle Beinteile verdecken Beine und Hose; Rabenmoor wird über der Hose getragen und verdeckt nichts (sonst fehlt der Hosenbund)
+        if platz == "beine": v = ["beine"] if offen else ["beine", "hose"]      # alle Beinteile verdecken Beine und Hose; Rabenmoor lässt die Hose sichtbar
         offen = offen and platz == "helm"
         if offen and weit: bart = True                                          # ganzes Gesicht sichtbar (Fellhaube): Bart bleibt (Entscheidung des Nutzers); Magierkapuzen haben ein Tuch vor dem Mund
         if offen: v = ["schaedel"] if weit else ["schaedel", "hals"]            # enge Kapuzen (Magier) verdecken auch Kinn und Hals, die Fellhaube nur den Schädel
