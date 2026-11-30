@@ -20,3 +20,21 @@ Nach dem Handel zwischen Spielern (#65) und nach Phase 10 (Kielmund) – oder fr
 ## Offen
 
 Name, Gebühr, Anzahl gleichzeitiger Aufträge je Spieler, Startort.
+
+## Ausarbeitung mit dem Nutzer (Konzept-Chat, 30.11.)
+
+**Entschieden (Nutzer, 30.11.):**
+- **Keine Gebühr** auf Verkäufe (die Splitter-Senke kommt aus Wegstein, Schiffslinien, Lichtergrotte, Händlern).
+- **Eigene, neue Handelssiedlung in der Wüste** (Glutsande), nicht in einer bestehenden Stadt. In der Nähe ein **Splitterstein** (Teleport-Ziel), von dort ein kurzes Stück zu Fuß; in der Mitte der Siedlung das **Handelskontor**.
+- **Keine Kaufgrenzen** (vorerst).
+- **Handeln und Ansehen nur am Kontor selbst.**
+- **Meldungen im Chat:** Wird etwas gekauft, verkauft oder teilweise erfüllt, erscheint sofort eine Zeile im Chat mit **farbiger Markierung**. Wer nicht eingeloggt war, bekommt **beim Login alle Meldungen seit dem letzten Logout** gesammelt im Chat.
+
+**Vorschlag (noch offen):**
+- **Siedlung:** klein, eine Karawanen-Raststätte zwischen den Dünen, abseits von Glutbrunn. Rund um einen Platz: das Kontor mit Kuppel in der Mitte, eine **Bank** (für Lagerscheine und „Alles in die Bank“), ein Brunnen, Stellplatz für Karawanen, eine Herberge, zwei, drei Stände. Passt zu den Karawanen und Karawanenräubern der Glutsande.
+- **Splitterstein:** etwa 30–40 Felder vor der Siedlung, an der Karawanenstraße. Neues Wegstein-Ziel.
+- **Aufträge:** 6 Plätze je Spieler; Kauf oder Verkauf mit Menge und Preis je Stück; Splitter bzw. Ware werden beim Einstellen zurückgehalten; automatischer Abgleich zum Preis des älteren Auftrags; Teilerfüllung möglich.
+- **Abholen:** in den Rucksack (große Mengen als **Lagerscheine**) oder **„Alles in die Bank“**.
+- **Richtpreis** aus den letzten Verkäufen, Knöpfe „Richtpreis / +5 % / −5 %“, kleiner Preisverlauf.
+- **Nicht handelbar:** Gebundenes, geladene „(s)“-Ausrüstung, Questgegenstände, Lichtmarken, Pets.
+- **Anonym.**
