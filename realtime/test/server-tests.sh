@@ -18,6 +18,7 @@ TESTS=(
   held4-teile
   deckung
   held4
+  rezepte-waffen
   freunde-welt
   handwerk-welt
   holz-welt

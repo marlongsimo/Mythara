@@ -19,9 +19,11 @@ function kaufen(id: LadenId, g: string): void { const w = LAEDEN[id].waren.find(
   if (!kaufenBitten(id, g)) chatSystem("Einkaufen geht mit Konto (Menü → Anmelden)."); }
 /* Verkaufen (#87): Rucksack neben den Waren. Antippen = Preis zeigen (oder „Kauft er nicht“), lange drücken = „Verkaufen“ mit Menge */
 let xWert = (() => { try { return Math.max(1, Number(localStorage.getItem("ez_laden_x")) || 10); } catch { return 10; } })();
-function verkaufen(id: LadenId, i: number, n: number | "x"): void { let k = n;
-  if (k === "x") { const ein = prompt("Wie viele?", String(xWert)); if (ein === null) return; const z = Math.floor(Number(ein.replace(/[^\d]/g, ""))); if (!(z >= 1)) return; xWert = z; try { localStorage.setItem("ez_laden_x", String(z)); } catch { /* privat */ } k = z; }
-  if (!verkaufenBitten(id, i, k)) chatSystem("Verkaufen geht mit Konto (Menü → Anmelden)."); }
+/** #208: eigene Anzahl im Ladenfenster eingeben statt mit prompt() – das gibt es in der Desktop-App (Electron) nicht (Zifferntastatur auf dem Handy; Enter/OK übernimmt, Esc bricht ab) */
+let xFragen: (dann: (z: number) => void) => void = () => { /* Laden zu */ };
+function verkaufen(id: LadenId, i: number, n: number | "x"): void {
+  if (n === "x") { xFragen((z) => verkaufen(id, i, z)); return; }
+  if (!verkaufenBitten(id, i, n)) chatSystem("Verkaufen geht mit Konto (Menü → Anmelden)."); }
 /** Den Laden in der Bildschirmmitte zeigen */
 export function ladenZeigen(id: LadenId): void {
   const L = LAEDEN[id]; offen = id; let aus = () => { /* abmelden */ };
@@ -32,7 +34,16 @@ export function ladenZeigen(id: LadenId): void {
       return `<button type="button" class="lware s-${G.seltenheit}" data-g="${w.g}" title="${esc(G.name)} – ${w.preis} Splitter (antippen: untersuchen · lang drücken: kaufen)"><canvas width="96" height="96" data-bild="${w.g}"></canvas>
         <span class="lname" style="color:${S.farbe}">${esc(G.name)}</span><span class="lpreis${geld() < w.preis ? " zuteuer" : ""}">◆ ${w.preis}</span></button>`; }).join("")}</div>
     <div class="lrechts"><h3 class="lrs">Rucksack <small class="lrzahl"></small></h3><div class="lrucksack" role="list" aria-label="Rucksack"></div></div></div>
-    <p class="lpreiszeile" aria-live="polite">Tippe im Rucksack auf einen Gegenstand: ${esc(vorname)} sagt dir, was er zahlt.</p>`, () => { offen = null; aus(); });
+    <p class="lpreiszeile" aria-live="polite">Tippe im Rucksack auf einen Gegenstand: ${esc(vorname)} sagt dir, was er zahlt.</p>
+    <form class="lxein" hidden><label>Wie viele verkaufen? <input class="lxzahl" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="9" autocomplete="off" enterkeyhint="done"></label><button type="submit" class="lxok">OK</button></form>`, () => { offen = null; xFragen = () => { /* Laden zu */ }; aus(); });
+  { const form = f.querySelector(".lxein") as HTMLFormElement, feld = form.querySelector(".lxzahl") as HTMLInputElement; let danach: ((z: number) => void) | null = null;
+    const zu = () => { form.hidden = true; danach = null; };
+    xFragen = (dann) => { danach = dann; feld.value = String(xWert); form.hidden = false; feld.focus(); feld.select(); };
+    feld.addEventListener("input", () => { const z = feld.value.replace(/[^\d]/g, ""); if (z !== feld.value) feld.value = z; });
+    feld.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); zu(); } }); /* Tasten gehören dem Feld, nicht dem Spiel */
+    form.addEventListener("click", (e) => e.stopPropagation());
+    form.addEventListener("submit", (e) => { e.preventDefault(); const z = Math.min(999_999_999, Math.floor(Number(feld.value))); if (!(z >= 1)) { feld.focus(); return; }
+      xWert = z; try { localStorage.setItem("ez_laden_x", String(z)); } catch { /* privat */ } const d = danach; zu(); if (d) d(z); }); }
   const rs = f.querySelector(".lrucksack") as HTMLElement, zeile = f.querySelector(".lpreiszeile") as HTMLElement; let gewaehlt = -1;
   const rucksackZeichnen = () => { const inv = inventar(), an = inv.anzahl || [], da = (inv as { daten?: (Record<string, unknown> | undefined)[] }).daten || [];
     (f.querySelector(".lrzahl") as HTMLElement).textContent = `${inv.rucksack.length} / ${RUCKSACK_PLAETZE}`;
