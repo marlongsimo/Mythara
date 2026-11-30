@@ -1,6 +1,7 @@
 """Mythara Fabrik – Hautfarben für einen Grundkörper mit Textur: Hautmaske aus der Textur und je Hautfarbe eine eigene Körpertextur.
 
-  python3 fabrik/hautfarben.py <koerper.glb> <ziel-ordner> <name> [groesse=1024] [maske=bild.png]
+  python3 fabrik/hautfarben.py <koerper.glb> <ziel-ordner> <name> [groesse=1024] [maske=bild.png] [bezug=50]
+  bezug: Perzentil der Hauthelligkeit, das genau die Zielfarbe bekommt (höher = insgesamt dunkler; Helden v4: 85, sonst wirkt „hell“ kalkig)
 
 Haut = Bildpunkte im Orange-Bereich (Farbton 8–38°), mittel gesättigt und hell genug – dunkles Leder, Metall und Stoff bleiben.
 Neue Farbe: Zielfarbe × (Helligkeit / Bezugshelligkeit der Haut) – Schatten, Falten und Gesichtszüge bleiben erhalten; der Rand der Maske ist weich.
@@ -24,7 +25,7 @@ maske = ndimage.binary_opening(maske, iterations=1); maske = ndimage.binary_clos
 lab, n = ndimage.label(maske); gr = ndimage.sum(maske, lab, range(1, n + 1)); maske = np.isin(lab, [i + 1 for i in range(n) if gr[i] > G * G * 0.0004])
 weich = ndimage.gaussian_filter(maske.astype(np.float32), 1.2)[..., None]
 lin = lambda x: np.where(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055) ** 2.4); srgb = lambda x: np.where(x <= 0.0031308, x * 12.92, 1.055 * np.clip(x, 0, None) ** (1 / 2.4) - 0.055)
-L = lin(c) @ np.array([0.2126, 0.7152, 0.0722]); ref = float(np.median(L[maske])); os.makedirs(ziel, exist_ok=True)
+L = lin(c) @ np.array([0.2126, 0.7152, 0.0722]); ref = float(np.percentile(L[maske], float(opt.get("bezug", 50)))); os.makedirs(ziel, exist_ok=True)
 if "maske" in opt: Image.fromarray(np.where(maske[..., None], (c * 255).astype(np.uint8), (c * 60).astype(np.uint8))).save(opt["maske"])
 for fn, rgb in HAUT.items():
     z = lin(np.array(rgb) / 255); neu = srgb(np.clip(z[None, None, :] * (L / ref)[..., None], 0, 1))
