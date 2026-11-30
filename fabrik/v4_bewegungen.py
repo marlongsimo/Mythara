@@ -56,10 +56,10 @@ for i_, b_ in enumerate(BEWEGUNGEN):
 ZWEIHAND = dict(waffeR=(0, -0.42, 0.02, 0, -0.35, 1.0), faustR=1, faustL=1, greifL=0.09)   # Zweihänder vor dem Körper, Spitze schräg nach oben
 NULL = dict(becken=(0, 0, 0), becken_pos=(0, 0, 0), ruecken=(0, 0, 0), kopf=(0, 0, 0), fussL=(0, 0, 0, 0, 0), fussR=(0, 0, 0, 0, 0))
 BEWEGUNGEN += [
-    # Zweihandschwert: mit beiden Armen mittig über den Kopf, dann nach vorn unten schlagen (beide Arme bleiben vor dem Körper)
+    # Zweihandschwert: das Schwert leicht rechts am Kopf vorbei nach oben, dann nach vorn unten schlagen (beide Arme bleiben vor dem Körper)
     ("hieb2h", 1.0, False, None, [
         K(0.00, **ZWEIHAND, **NULL),
-        K(0.32, becken=(-3, 0, 0), becken_pos=(0, 0.03, 0.01), ruecken=(-8, 0, 0), kopf=(4, 0, 0), waffeR=(0, -0.14, 0.42, 0, 0.55, 0.85), fussL=(0, -0.05, 0, 0, 0)),
+        K(0.32, becken=(-3, 0, 0), becken_pos=(0, 0.03, 0.01), ruecken=(-8, 0, 0), kopf=(4, 0, 0), waffeR=(-0.16, -0.16, 0.34, -0.12, 0.5, 0.86), fussL=(0, -0.05, 0, 0, 0)),
         K(0.50, becken=(8, 0, 0), becken_pos=(0, -0.10, -0.07), ruecken=(16, 0, 0), kopf=(-8, 0, 0), waffeR=(0, -0.45, 0.10, 0, -0.9, 0.45), fussL=(0, -0.26, 0, 0, 0), fussR=(0, 0.03, 0, 8, 14)),
         K(0.62, becken=(12, 0, 0), becken_pos=(0, -0.10, -0.10), ruecken=(24, 0, 0), kopf=(-12, 0, 0), waffeR=(0, -0.45, -0.02, 0, -0.95, -0.3), fussL=(0, -0.26, 0, 0, 0), fussR=(0, 0.03, 0, 8, 14)),
         K(1.00, **ZWEIHAND, **NULL),
@@ -187,26 +187,37 @@ def auswerten(werte, B):
             if abs(unterarm.dot(a_w)) > 0.98: unterarm = (unterarm + pol * 0.3).normalized()
             Rh = (rahmen(a_w, unterarm) @ rahmen(a_l, l_l).transposed()).to_4x4(); arm_ik("Right", Rh, P, pol)
             unterarm = (M["RightHand"].to_translation() - M["RightLowerArm"].to_translation()).normalized()
-    if "greifL" in werte:                                                    # linke Hand an die Waffe der rechten
-        PR = M["RightHand"] @ GRIFF["Right"][0]; achse = (M["RightHand"].to_3x3() @ GRIFF["Right"][1]).normalized()
-        jetzt = (M["LeftHand"].to_3x3() @ GRIFF["Left"][1]).normalized()
-        dreh = jetzt.rotation_difference(achse).to_matrix().to_4x4() @ rot(M["LeftHand"])
-        arm_ik("Left", dreh, PR + achse * werte["greifL"] * MASS, W["UpperChest"].to_3x3() @ Vector((0.9, -0.35, -0.7)))   # linker Ellbogen nach außen, nie in den Körper
+    if "greifL" in werte:                                                    # linke Hand an die Waffe der rechten: fester Punkt am Griff, Hand in Verlängerung des Unterarms
+        PR = M["RightHand"] @ GRIFF["Right"][0]; achse = (M["RightHand"].to_3x3() @ GRIFF["Right"][1]).normalized(); PL = PR + achse * werte["greifL"] * MASS
+        a_l, l_l = GRIFF["Left"][1].normalized(), GRIFF["Left"][2]; polL = W["UpperChest"].to_3x3() @ Vector((0.9, -0.35, -0.7))
+        def rahmenL(a_, l_):
+            l2 = (l_ - a_ * l_.dot(a_)).normalized(); return Matrix((a_, l2, a_.cross(l2))).transposed()
+        ua = (PL - M["LeftUpperArm"].to_translation()).normalized()
+        for _ in range(3):
+            if abs(ua.dot(achse)) > 0.98: ua = (ua + polL * 0.3).normalized()
+            arm_ik("Left", (rahmenL(achse, ua) @ rahmenL(a_l, l_l).transposed()).to_4x4(), PL, polL)
+            ua = (M["LeftHand"].to_translation() - M["LeftLowerArm"].to_translation()).normalized()
     if "zugR" in werte:                                                      # rechte Hand zieht die Sehne: hinter die Bogenfaust, entlang des linken Unterarms
         PL = M["LeftHand"] @ GRIFF["Left"][0]; anker = M["Head"].to_translation() + W["Head"].to_3x3() @ Vector((-0.07, -0.04, 0.02)) * MASS   # Ankerpunkt an der rechten Wange
         weg = anker - PL; d_ = min(werte["zugR"] * MASS, weg.length)
         arm_ik("Right", rot(M["RightHand"]), PL + weg.normalized() * d_, W["UpperChest"].to_3x3() @ Vector((-0.5, 0.8, 0.3)))
-    for seite, kz in (("Right", "R"), ("Left", "L")):                        # Finger schließen (um die lokale z-Achse), Daumen legt sich an
-        fz = g("faust" + kz, None); vzd = 1 if kz == "R" else float(os.environ.get("DAUMEN_L", "1"))
+    SP = Matrix.Diagonal((-1, 1, 1, 1))                                       # Spiegelung links ↔ rechts
+    for seite, kz in (("Right", "R"), ("Left", "L")):                        # Finger schließen: an der rechten Hand eingestellt, links gespiegelt
+        fz = g("faust" + kz, None)
         if fz is None: continue
+        Hrel = rot(M[seite + "Hand"]) @ GR[seite + "Hand"].inverted()        # Drehung der Hand gegenüber der Grundhaltung
+        def delta(nr):                                                       # Drehung des rechten Fingerknochens gegenüber der Grundhaltung, im Raum der Figur
+            finger = any(x in nr for x in ("Index", "Middle", "Ring", "Little"))
+            if finger: D_ = R("Z", (80 if nr.endswith("1") else 95) * fz)
+            elif nr.endswith("1"): D_ = Euler((math.radians(-40 * fz), math.radians(-40 * fz), math.radians(30 * fz))).to_matrix().to_4x4()   # Daumen legt sich über die Finger
+            else: D_ = R("Z", 70 * fz)
+            eigen = GR[nr] @ D_ @ GR[nr].inverted()
+            return eigen if nr.endswith("1") else delta(nr[:-1] + "1") @ eigen
         for n in KNOCHEN:
-            if not n.startswith(seite) or ELTERN[n] is None: continue
-            finger = any(x in n for x in ("Index", "Middle", "Ring", "Little")); daumen = "Thumb" in n
-            if not (finger or daumen): continue
-            if finger: D_ = R("Z", (80 if n.endswith("1") else 95) * fz)
-            elif n.endswith("1"): D_ = Euler((math.radians(-40 * fz), math.radians(-40 * fz * vzd), math.radians(30 * fz * vzd))).to_matrix().to_4x4()   # Daumen legt sich über die Finger (in der Nahaufnahme eingestellt)
-            else: D_ = R("Z", 70 * fz * vzd)
-            M[n] = M[ELTERN[n]] @ lokal(n) @ D_
+            if not n.startswith(seite) or not any(x in n for x in ("Index", "Middle", "Ring", "Little", "Thumb")): continue
+            d_ = delta("Right" + n[len(seite):])
+            if seite == "Left": d_ = SP @ d_ @ SP
+            M[n] = Matrix.Translation((M[ELTERN[n]] @ lokal(n)).to_translation()) @ Hrel @ d_ @ GR[n]
     return M
 def basis_matrizen(M):
     """Armaturraum-Matrizen → matrix_basis je Knochen"""
