@@ -42,6 +42,23 @@ Prototyp zum Ausprobieren: https://claude.ai/artifact/2kCbWbVvKsCFhQ2aBoRdhE
 - **XP:** etwa **60–70 %** des Waffenladens in derselben Zeit.
 - **Bot-Schutz:** Lichter entstehen an wechselnden Stellen und verlöschen, der Bindestein wandert, und Irrwische wählen zufällige Laternen.
 
+## Belohnung: Lichtmarken zum Eintauschen (Nutzer 30.11.)
+
+Am Ende jedes Durchgangs bekommt man neben den XP **Lichtmarken** (Name-Vorschlag): etwa **1 Marke je 4 Punkte**, dazu **+1 je Laterne**, die am Ende noch brennt. Ein guter Durchgang bringt etwa **15–25 Marken**.
+Die Marken sind **gebunden** (nicht handelbar), damit man sie selbst erspielt.
+
+Eintauschen beim **Lichterhüter** vor der Grotte (Preise sind Richtwerte):
+
+| Lohn | Marken | Hinweis |
+|---|---|---|
+| **Handschuhe** | etwa 250 | Ideen kommen vom Nutzer, braucht den Platz **Hände** |
+| **Schuhe** | etwa 250 | Ideen kommen vom Nutzer, braucht den Platz **Füße** |
+| 10 Seelenlichter | 5 | für Wegstein und Waffenladen |
+| Laterne als Wohnschmuck | 60 | kosmetisch |
+| **Rabenküken** (Pet des Splitterbindens) | – | nicht kaufbar; stattdessen kleine Chance je Durchgang |
+
+Also etwa **10–15 Durchgänge** für ein Teil (zwei bis drei Stunden Spiel).
+
 ## Andere Varianten (zurückgestellt)
 
 - **„Lichterfang“ in der offenen Welt:** Lichter im Moor einfangen, ohne Instanz. Ersetzt durch die Grotte.
