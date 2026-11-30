@@ -20,7 +20,7 @@ PY
   for f in img/figuren-echt3d/base${g}3d.teile/*.glb; do n=$(basename $f)
     case $n in *.mobil.glb) continue;; waffe.*|schild.*|ruestung.umhang.*) [ -f $W/v3teile/$g/$n ] || npx -y @gltf-transform/cli@4 dequantize $f $W/v3teile/$g/$n >/dev/null 2>&1;; esac
   done
-  $BL fabrik/v4_waffen.py -- $g $Z/held4$g.glb $W/v3teile/$g $Z/held4$g.teile 2>&1 | grep -E "^v4_waffen|Traceback" -A6
+  $BL fabrik/v4_waffen.py -- $g $Z/held4$g.glb $W/v3teile/$g $Z/held4$g.teile bogen=$A/waffen/fernkampf/trainingsbogen/quelle.glb:waffe.bogen.jagd 2>&1 | grep -E "^v4_waffen|Traceback" -A6
   python3 - $Z held4$g img/figuren-echt3d/base${g}3d.json <<'PY'
 import json, os, sys
 z, f, alt = sys.argv[1:4]; j = json.load(open(f"{z}/{f}.json")); a = json.load(open(alt))["teile"]; n = 0
@@ -32,4 +32,5 @@ for tid, e in a.items():
 json.dump(j, open(f"{z}/{f}.json", "w"), ensure_ascii=False, indent=1); print("v4_spiel:", n, "starre Teile aus v3 ins Verzeichnis von", f)
 PY
   $BL fabrik/mobil_figuren.py -- $Z/held4$g.glb $Z/held4$g.teile/*.glb 2>&1 | leise | tail -3
+  cp $Z/held4$g.teile/waffe.bogen.jagd.glb $Z/held4$g.teile/waffe.bogen.jagd.mobil.glb   # Bogen mit Spann-Form: klein genug, nicht ausdünnen (die Form ginge verloren)
 done

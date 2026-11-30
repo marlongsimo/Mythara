@@ -507,7 +507,10 @@
     "gehen",
     "laufen",
     "tod",
-    "bogen"
+    "bogen",
+    "ruhe_bogen",
+    "gehen_bogen",
+    "laufen_bogen"
    ],
    "datei": "held4mann.teile/waffe.bogen.jagd.glb",
    "stufen": [
@@ -515,7 +518,13 @@
     "episch",
     "legendaer",
     "mythisch"
-   ]
+   ],
+   "sehne": {
+    "form": "Draw",
+    "ruhe_m": 0.166,
+    "weg_m": 0.62
+   },
+   "hinweis": "Trainingsbogen des Nutzers ersetzt den Einsteigerbogen (nur die Datei ohne Stufe; die Stufen-Dateien sind noch das alte Modell)"
   },
   "waffe.dolch": {
    "art": "starr",

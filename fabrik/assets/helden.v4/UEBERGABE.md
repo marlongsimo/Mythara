@@ -38,8 +38,10 @@ Gebaut mit `fabrik/v4_spiel.sh` (ein Lauf: Bewegungen, Stufen, Teile, Hauttextur
 - **Frisuren und Bärte:** neue ids (json `frisuren`, `baerte` mit Anzeigenamen). Die Texturen sind grau; je Eintrag steht `gebaut` (mittlere Farbe) als Bezug
   für das Einfärben mit der Haarfarbe (wie `faerben()` bei v3). Die Frau hat keine Bärte.
 - **Haut:** keine Bezugshelligkeit mehr (`haut_bezug` 0) – die Hautfarbe kommt nur über die Körpertextur.
-- **Sehne des Bogens:** nur das neue Modell `fabrik/assets/helden.v4/waffen/fernkampf/trainingsbogen` hat die Spann-Form `Draw` (Morph-Target);
-  Wert = (Abstand Zughand–Bogenfaust − 0,166 m) / 0,62 m. Die Bögen aus v3 haben keine und bleiben starr. Der Trainingsbogen ist noch nicht als Spielteil gebaut.
+- **Einsteigerbogen:** `waffe.bogen.jagd.glb` ist jetzt der neue Trainingsbogen des Nutzers (Entscheidung des Nutzers: ersetzt den Einsteigerbogen zu Beginn).
+  Er hat die Spann-Form `Draw` (Morph-Target); `extras.sehne` am Netz und im json: Wert = (Abstand Zughand–Bogenfaust − `ruhe_m` 0,166) / `weg_m` 0,62, begrenzt auf 0…1.
+  Die Stufen-Dateien `waffe.bogen.jagd.<stufe>.glb` und alle anderen Bögen sind die Modelle aus v3 ohne Spann-Form und bleiben starr.
+  Die Handy-Fassung des Trainingsbogens ist dieselbe Datei (765 Punkte; Ausdünnen würde die Form zerstören).
 
 ## Zuordnung der Rüstungen v3 → v4 (Vorschlag, json `ersetzt`)
 
