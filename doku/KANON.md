@@ -381,5 +381,16 @@ Zuletzt aktualisiert: 26.11.2026.
   - Echte Fehler werden als Issue an Bugs gegeben, **ohne Spielernamen oder persönliche Angaben, weil das Repository öffentlich ist.**
   - Die Spielerstatistik fürs Balancing kommt auf die Admin-Seite „Wache“ (Planung am 1.12.).
 
+- **Plan für den 1.12.** (Nutzer 30.11.):
+  - Sichtbarkeit bei Google
+  - Werbemaßnahmen
+  - Spielerstatistik auf der Wache
+  - **Erst-Download wie bei OSRS:**
+    - Beim ersten Start lädt die App alle Spieldaten einmal mit Fortschrittsbalken und speichert sie auf dem Gerät.
+    - Danach kommt alles vom Gerät, nach Updates werden nur geänderte Dateien nachgeladen.
+    - Beteiligt: Systeme (Zwischenspeicher mit Versionsliste), Oberfläche (Ladefenster), App & Desktop (iPhone: App-Bound Domains, neue App-Version).
+    - Vorher die Messung von Bugs zur Ladezeit abwarten.
+  - Der Render-Server läuft im bezahlten Tarif und schläft nicht.
+
 ## Offen (Fragen an den Nutzer)
 
