@@ -323,7 +323,12 @@ Zuletzt aktualisiert: 26.11.2026.
   - Bugfixes gehen weiter einzeln und sofort live.
   - Damit gilt: Der Nutzer gibt das „live“, indem er den Zeitpunkt nennt.
   - **Updates gehen fest um 19:00 Uhr live** (Nutzer 30.11.). Die Einzelheiten stehen ohne offene Punkte in `update-ablauf.md`.
-  - **Fahrplan-Newsfeed** (`fahrplan-newsfeed.png`, Spieler-Fassung mit groben Zeiten) ist freigegeben. Wann er erscheint, legen Leitstelle und Nutzer fest.
+  - **Fahrplan-Newsfeed:** Die Zeile „Anfang Dezember – Das große Update“ ist entfernt, weil das große Update schon live ist. Seit 30.11. steht er im Newsfeed (main 833f767bd).
+  - **Umsetzung (#209, Nutzer 30.11.):**
+    - Migration 054 (Tabelle für den Update-Plan) ist freigegeben.
+    - Integration erzeugt den Schlüssel `UPDATE_SCHLUESSEL` selbst und setzt ihn direkt auf Render und als GitHub-Secret. Er steht nie in einer Datei oder im Chat.
+    - Die Pipeline wird umgebaut: Workflow „Update planen“ und Workflow „Ausgabe live“, der jeden Abend um 19:01 selbst prüft und ohne Plan nichts tut.
+    - Server: Systeme 3c54691f7. Countdown-Band: Oberfläche, mit Abnahme durch den Nutzer.
 
   **Der Umhang als Boss-Drop entfällt vorerst**, auch in A6. Er kommt erst mit dem Rücken-Platz in Etappe 3.
 
