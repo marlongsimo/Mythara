@@ -58,6 +58,24 @@ Eintauschen beim **Lichterhüter** vor der Grotte (Preise sind Richtwerte):
 
 Also etwa **10–15 Durchgänge** für ein Teil (zwei bis drei Stunden Spiel).
 
+## Lichtkiste: Rohstoffe nach den eigenen Berufen (Vorschlag, Nutzer 30.11.)
+
+Neben XP und Marken öffnet man am Ende jedes Durchgangs die **Lichtkiste**. Sie würfelt **1 Mal je 10 Punkte** (höchstens 8 Würfe).
+**Die Rohstoffe richten sich nach den anderen Berufen des Helden:** Man bekommt die **höchste Stufe, die man selbst abbauen könnte**, in 25 % der Fälle eine Stufe darunter. Zunft-Rohstoffe (Mondsalbei, Silberbarsch und höher) gibt es hier nicht, die bleiben den Zunfthäusern.
+
+| Wurf | Chance je Wurf | Menge | richtet sich nach |
+|---|---|---|---|
+| **Erz** | 22 % | 3–8 | Bergbau: Kupfer (1), Eisen (10), Schwarzeisen (20), Sterneisen (35), Splittereisen (45), Ureisen (65) |
+| **Holz** | 22 % | 3–8 | Holzfällerei: Eiche (1), Tanne (10), Eibe (20), Moorweide (35), Kernbaum (45), Weltenbaum (65) |
+| **Fisch (roh)** | 20 % | 2–6 | Fischen: Bachling (1), Mühlbarsch (10), Hering (20), Klippenbarsch (35), Seeaal (45), Glutwels (65) |
+| **Kräuter** | 16 % | 2–5 | Kräuterkunde: Wegerich (1), Ringelblume (10), Moorglöckchen (20), Eisenhut (35), Nebelkraut (45), Lindenblüte (65) |
+| **Seelenlichter** | 10 % | 2–5 | Splitterbinden-Level (mehr bei höherem Level) |
+| **Splitter** | 8 % | 20–60 | – |
+| **Splitterkern** | 1,8 % | 1 | – |
+| **Lichtschweif** (kosmetisch, ein Leuchten folgt dem Helden) | 0,2 % | 1 | einmalig, danach statt dessen Splitter |
+
+Die Ausrüstung (Handschuhe, Schuhe) gibt es **nur** über die Marken. Kein Pet aus der Kiste.
+
 ## Andere Varianten (zurückgestellt)
 
 - **„Lichterfang“ in der offenen Welt:** Lichter im Moor einfangen, ohne Instanz. Ersetzt durch die Grotte.
