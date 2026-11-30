@@ -9,7 +9,7 @@ Wunsch des Nutzers: ein Weg **ohne Aufladen**, ein **Minispiel**, das **langsame
 
 ## Die Lichtergrotte (Hauptvorschlag, Nutzer 30.11.)
 
-Vorgaben des Nutzers: **eine Instanz**, davor ein **Wächter, bei dem man handelt**. Der Eintritt **kostet etwas, aber wenig** (immer noch weniger als das Waffenladen). Die Tätigkeit ist **halb AFK**.
+Vorgaben des Nutzers: **eine Instanz**, davor ein **Wächter, bei dem man handelt**. Der Eintritt **kostet etwas, aber wenig** (immer noch weniger als das Waffenladen). Die Tätigkeit ist **ruhig, aber mit etwas Aktivität** (nicht zu AFK, Nutzer 30.11.).
 
 ### Ort und Wächter
 - Eine Grotte am Rand des **Rabenmoors**, in der sich Seelenlichter sammeln, still, mit Wasser und leuchtendem Moos.
@@ -22,11 +22,15 @@ Vorgaben des Nutzers: **eine Instanz**, davor ein **Wächter, bei dem man handel
 - Man kann jederzeit gehen. Die Zeit läuft dann ab, ohne Erstattung.
 - Jeder bekommt **seine eigene Instanz** (Vorschlag; gemeinsam auf Wunsch möglich).
 
-### Die Tätigkeit (halb AFK)
-- In der Grotte gibt es mehrere **Bindekreise** am Wasser. Man stellt sich in einen Kreis und beginnt zu binden.
-- Solange der Kreis leuchtet, **treiben Seelenlichter von selbst heran** und werden **automatisch gebunden**: laufend XP und Punkte, ohne Tippen.
-- Der Kreis **verblasst nach 1–2 Minuten**. Ein Tippen erneuert ihn. Das ist der halbe AFK-Teil: ab und zu hinschauen genügt.
-- Ab und zu erscheint ein **seltenes Licht** am anderen Ufer. Wer es aktiv antippt, bevor es verlischt (etwa 20 s), bekommt einen Bonus an XP und Punkten. Wer es verpasst, verliert nichts.
+### Die Tätigkeit (etwas Aktivität, Nutzer 30.11.)
+- In der Grotte leuchtet ein **Bindekreis** am Boden. Wer darin steht, bindet die heranschwebenden Seelenlichter **von selbst** und bekommt laufend XP und Punkte.
+- **Der Kreis wandert:** Nach **20–40 Sekunden** erlischt er und taucht **an einer anderen Stelle** der Grotte wieder auf, angekündigt durch ein Glimmen am Boden etwa 3 s vorher. Man **läuft hinterher**.
+  - Wer schnell im neuen Kreis steht, bekommt einen kleinen **Anschlussbonus** (Punkte ×1,5 für diesen Kreis).
+  - Wer trödelt, bekommt bis dahin nichts. Es gibt aber keine Strafe.
+- **Kleine Störungen** zwischendurch (Vorschlag):
+  - Ein **Irrwisch** zieht Lichter aus dem Kreis ab. Einmal antippen verscheucht ihn.
+  - Ein **seltenes Licht** taucht abseits auf. Wer hinläuft und es antippt, bevor es verlischt (etwa 15 s), bekommt einen Bonus. Dann muss man sich entscheiden: Kreis halten oder dem seltenen Licht nach?
+- So ist man regelmäßig in Bewegung, aber ohne Hektik und ohne Kampf.
 - **Stufen:** Höhere Level öffnen tiefere Kreise in der Grotte mit wertvolleren Lichtern:
 
 | Kreis | ab Level | Licht |
@@ -37,7 +41,7 @@ Vorgaben des Nutzers: **eine Instanz**, davor ein **Wächter, bei dem man handel
 | Sternkreis | 70 | Sternlicht |
 
 - **XP:** etwa **60–70 %** des Waffenladens in derselben Zeit.
-- **Bot-Schutz:** Der Kreis muss regelmäßig von Hand erneuert werden, und die seltenen Lichter erscheinen an wechselnden Stellen.
+- **Bot-Schutz:** Der Kreis wechselt laufend den Ort, und Irrwische und seltene Lichter erscheinen an wechselnden Stellen.
 
 ## Andere Varianten (zurückgestellt)
 
