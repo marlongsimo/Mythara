@@ -7,7 +7,7 @@
   if (/RiftmereApp/.test(navigator.userAgent)) { document.documentElement.classList.add("app"); document.querySelector('meta[name="viewport"]').content += ", viewport-fit=cover"; }</script>
   <meta name="robots" content="noindex">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="manifest" href="mythara.webmanifest?v=mx3hnx15">
+  <link rel="manifest" href="mythara.webmanifest?v=mx3hsfpb">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Riftmere">
@@ -562,7 +562,9 @@
     #ez-konto .tafel.bank .bleer { grid-column: 1 / -1; margin: 18px 6px; text-align: center; color: #b9a57c; font-size: 13px; }
     #ez-konto .tafel.bank .bleiste { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 9px 2px 4px; font: 600 12.5px Inter, sans-serif; color: #d8c59a; }
     #ez-konto .tafel.bank .bleiste button { width: auto; margin: 0; padding: 5px 9px; border-radius: 7px; border: 1px solid #6d5632; background: #241b11; color: #f1e3c2; font: 700 12px Inter, sans-serif; cursor: pointer; }
-    #ez-konto .tafel.bank .bleiste .bmenge.an { background: #6b4e1f; border-color: #e9c46a; color: #fff3cf; } #ez-konto .tafel.bank .bluecke { flex: 1; }
+    #ez-konto .tafel.bank .bleiste .bmenge.an { background: #6b4e1f; border-color: #e9c46a; color: #fff3cf; }
+    #ez-konto .tafel.bank .bxein { display: inline-flex; gap: 4px; align-items: center; margin: 0; } #ez-konto .tafel.bank .bxein[hidden] { display: none; } /* #208: eigene Anzahl */
+    #ez-konto .tafel.bank .bxzahl { width: 86px; height: 30px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; border: 1px solid #e9c46a; background: #120d07; color: #fff3cf; font: 700 16px Inter, sans-serif; } /* 16px: iOS zoomt sonst beim Fokus */ #ez-konto .tafel.bank .bluecke { flex: 1; }
     #ez-konto .tafel.bank .brs { margin: 8px 2px 5px; font: 600 13px Cinzel, Georgia, serif; color: #e9c46a; } #ez-konto .tafel.bank .brucksack { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 360px; }
     /* wie in OSRS: Bank links, Rucksack rechts daneben (4 × 7), kompakt; im schmalen Hochformat untereinander */
     #ez-konto .tafel.bank .breiter { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 2px 5px; } /* nie seitlich scrollen (hud.md): Reiter brechen um */ #ez-konto .tafel.bank .breiter::-webkit-scrollbar { display: none; }
@@ -1182,6 +1184,6 @@
   <div id="ez-laden" class="vorhang" hidden><div class="mitte"><div class="lzeile"><span class="lsplitter" aria-hidden="true"></span><p class="zeit">Verbinde mit dem Spielserver …</p></div><div class="balken"><i></i></div><p class="tipp"></p></div></div>
   <script src="../vendor/supabase-js-2.45.4.js"></script>
   <script src="../verbindung.js"></script>
-  <script src="spiel.js?v=mx3hnx15"></script>
+  <script src="spiel.js?v=mx3hsfpb"></script>
 </body>
 </html>
