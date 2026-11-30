@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <link rel="manifest" href="mythara.webmanifest?v=mx3hnx15">
+  <link rel="manifest" href="mythara.webmanifest?v=mx3kpi2i">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,9 +12,9 @@
   <title>Riftmere – Willkommen</title>
   <meta name="robots" content="noindex">
   <link rel="icon" href="../img/favicon.png" type="image/png">
-  <link rel="stylesheet" href="start.css?v=mx3hnx15">
-  <script src="start-passen.js?v=mx3hnx15"></script>
-  <script src="quer.js?v=mx3hnx15" defer></script>
+  <link rel="stylesheet" href="start.css?v=mx3kpi2i">
+  <script src="start-passen.js?v=mx3kpi2i"></script>
+  <script src="quer.js?v=mx3kpi2i" defer></script>
   <style>
     /* Landing-Page: kommt bei jedem Besuch vor dem Spiel – Neuigkeiten, Nachrichten, „Ins Spiel“ */
     .lager { width: min(1120px, 96vw); padding: 56px clamp(16px, 3vw, 40px) 30px;
@@ -47,6 +47,7 @@
     #artikel[hidden] { display: none; } body.liest { overflow: hidden; }
     #artikel article { width: min(760px, 100%); margin: 0 auto; padding: 0 0 48px; box-sizing: border-box; }
     #ar-banner { display: block; width: 100%; aspect-ratio: 16 / 6; object-fit: cover; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); } #ar-banner[hidden] { display: none; }
+    #ar-banner.ganz { aspect-ratio: auto; height: auto; object-fit: contain; -webkit-mask-image: none; mask-image: none; }
     #artikel .ar-kopf { display: flex; align-items: center; gap: 18px; margin: 0 22px; padding-top: 22px; padding-right: 48px; } #artikel .ar-kopf > div { min-width: 0; }
     #ar-bild { flex: none; width: 168px; height: 140px; object-fit: cover; border-radius: 8px; border: 1px solid var(--gold-dunkel); box-shadow: 0 4px 14px rgba(0,0,0,.6); }
     #ar-titel { margin: 0 0 6px; font: 600 clamp(22px, 3.4vw, 32px)/1.2 var(--titel); color: var(--gold-hell); }
@@ -178,7 +179,7 @@
       /* Liste: Titel und ein Aufhänger-Satz (aufhaenger, sonst der erste Satz von text); ein Tipp öffnet den ganzen Artikel (artikel: Absätze, sonst text) */
       const neuig = d.neuigkeiten || [], satz = (n) => n.aufhaenger || String(n.text || "").split(/(?<=[.!?])\s/)[0];
       $("#neuigkeiten").innerHTML = neuig.map((n, i) => `<li class="neu" role="button" tabindex="0" data-i="${i}"><img src="../img/echtzeit/start/${esc(n.bild || "kristall")}.webp" alt="" loading="lazy"><div><h3>${esc(n.titel)}</h3><p>${esc(satz(n))}</p><span class="mehr">Weiterlesen ›</span></div><time datetime="${esc(n.datum)}">${datum(n.datum)}</time></li>`).join("");
-      const ar = $("#artikel"), oeffnen = (n, merken) => { $("#ar-bild").src = `../img/echtzeit/start/${n.bild || "kristall"}.webp`; const bn = $("#ar-banner"); bn.hidden = !n.artikelbild; if (n.artikelbild) bn.src = "../" + n.artikelbild; /* artikelbild: großes Bild über die ganze Breite (optional), sonst das kleine Bild neben dem Titel */ $("#ar-titel").textContent = n.titel; const t = $("#ar-datum"); t.dateTime = n.datum; t.textContent = datum(n.datum);
+      const ar = $("#artikel"), oeffnen = (n, merken) => { $("#ar-bild").src = `../img/echtzeit/start/${n.bild || "kristall"}.webp`; const bn = $("#ar-banner"); bn.hidden = !n.artikelbild; if (n.artikelbild) bn.src = "../" + n.artikelbild; bn.classList.toggle("ganz", Boolean(n.artikelbildGanz)); /* artikelbildGanz: das ganze Bild ohne Zuschnitt (z. B. ein Fahrplan) */ /* artikelbild: großes Bild über die ganze Breite (optional), sonst das kleine Bild neben dem Titel */ $("#ar-titel").textContent = n.titel; const t = $("#ar-datum"); t.dateTime = n.datum; t.textContent = datum(n.datum);
           $("#ar-text").innerHTML = (Array.isArray(n.artikel) && n.artikel.length ? n.artikel : [n.text || ""]).map((x) => `<p>${esc(x)}</p>`).join(""); ar.hidden = false; ar.scrollTop = 0; document.body.classList.add("liest"); $("#ar-zu").focus();
           if (merken) try { history.pushState({ artikel: n.id }, ""); } catch (e) { /* egal */ } },
         schliessen = (zurueck) => { if (ar.hidden) return; ar.hidden = true; document.body.classList.remove("liest"); if (zurueck && history.state && history.state.artikel) history.back(); };
