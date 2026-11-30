@@ -320,6 +320,24 @@ Zuletzt aktualisiert: 26.11.2026.
 
   Die Pause dauert bis etwa 7. Dez.
 
+  **Feste Live-Termine** (Nutzer 30.11., jeweils 19:00 Uhr mit Countdown):
+
+  | Etappe | Teaser im Newsfeed (ca. 1 Woche vorher) | Live |
+  |---|---|---|
+  | 1 | Mo 7.12. | Mo 14.12. |
+  | 2 | Mi 23.12. | Mi 30.12. |
+  | 3 | Mo 11.1. | Mo 18.1. |
+  | 4 | Mo 1.2. | Mo 8.2. |
+  | 5 | Mo 8.3. | Mo 15.3. |
+
+  Die Etappe 3 ist damit eine Woche kürzer als ihr Fenster, dafür passt sie zu „Mitte Januar“ im Spieler-Fahrplan.
+
+  **Newsfeed je Update** (Nutzer 30.11.):
+  - Etwa eine Woche vor jedem Termin erscheint ein Teaser zum geplanten Update.
+  - Beim Livegang wird der Teaser gelöscht und durch den Update-Newsfeed ersetzt.
+  - Den Text schlägt Konzept vor, der Nutzer gibt ihn frei, Integration trägt ihn ein.
+  - Integration plant jeden Termin kurz vorher in „Update planen“ ein.
+
 - **Neuer Ablauf für Updates** (Nutzer 30.11., Ausarbeitung in `doku/konzepte/update-ablauf.md`):
   - Updates (alles außer Bugfixes) gehen zu einem **vorher vom Nutzer genannten Zeitpunkt** automatisch live.
   - Davor läuft für alle Spieler ein 15-Minuten-Countdown.
