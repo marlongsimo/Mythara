@@ -116,6 +116,15 @@ for st in list(KOERPER.values()) + ["gesicht"]: verzeichnis["teile"]["koerper." 
 if NUR != "teile":
     arm.animation_data.action = bpy.data.actions.get("ruhe")
     ausgeben(os.path.join(ZIEL, FIGUR + ".glb"), [arm] + [o for o in bpy.data.objects if o.type == "MESH"], bewegungen=True)
+# Vorschlag, welches Teil von Helden v3 durch welches v4-Teil ersetzt wird (Gegenstände zuordnen: Integration)
+verzeichnis["ersetzt"] = {"kopf.helm.eisenwacht": "kopf.helm.plattenpanzer", "ruestung.brust.eisenwacht": "ruestung.brust.plattenpanzer", "ruestung.beine.eisenschienen": "ruestung.beine.plattenpanzer",
+    "kopf.helm.jaegerkapuze": "kopf.helm.waldlaeufer", "ruestung.brust.jaeger": "ruestung.brust.waldlaeufer", "ruestung.beine.jaeger": "ruestung.beine.waldlaeufer",
+    "kopf.helm.magierkapuze": "kopf.helm.magier", "ruestung.brust.magier": "ruestung.brust.magier", "ruestung.beine.magierrock": "ruestung.beine.magier",
+    "kopf.helm.rabe": "kopf.helm.rabenmoor", "ruestung.brust.rabe": "ruestung.brust.rabenmoor", "ruestung.beine.rabe": "ruestung.beine.rabenmoor",
+    "kopf.helm.steinvogt": "kopf.helm.gladiator", "ruestung.brust.steinvogt": "ruestung.brust.gladiator", "ruestung.beine.steinvogt": "ruestung.beine.gladiator",
+    "kopf.helm.sturmfeder": "kopf.helm.goldadler", "ruestung.brust.sturmfeder": "ruestung.brust.goldadler", "ruestung.beine.sturmfeder": "ruestung.beine.goldadler",
+    "kopf.helm.frostschleier": "kopf.helm.frostmagier", "ruestung.brust.frostschleier": "ruestung.brust.frostmagier", "ruestung.beine.frostschleier": "ruestung.beine.frostmagier",
+    "ruestung.brust.lederpanzer": "ruestung.brust.trainingsleder", "ruestung.brust.magiepanzer": "ruestung.brust.trainingsrobe", "kopf.helm.fellhaube": None}
 alt = {}
 if NUR and os.path.exists(os.path.join(ZIEL, FIGUR + ".json")): alt = json.load(open(os.path.join(ZIEL, FIGUR + ".json")))
 if NUR == "grund": verzeichnis["teile"] = {**{k: v for k, v in alt.get("teile", {}).items() if v.get("datei")}, **verzeichnis["teile"]}
