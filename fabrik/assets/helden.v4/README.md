@@ -96,7 +96,7 @@ jedes mit eigener Textur (BaseColor, ORM, beim Waldläufer auch Normal).
 |---|---|
 | Skelett, Grundkörper Mann | da |
 | Grundsets Mann: Nahkampf, Fernkampf, Magie | da, alle auf demselben Skelett (geprüft, 0 mm Abweichung) |
-| Frau: Grundkörper und 5 Frisuren | da, gleiches Skelett (43 Knochen, gleiche Namen), kleiner und schmaler als der Mann |
+| Frau: Grundkörper und 5 Frisuren | Grundkörper am 30.11. durch die richtige Fassung des Nutzers ersetzt (`PlainFemale_Base`, gleiches Skelett, anderer Ober- und Unterkörper – mit der ersten fehlte unter den Rabenmoor-Beinen der Hosenbund); da, gleiches Skelett (43 Knochen, gleiche Namen), kleiner und schmaler als der Mann |
 | Frau: Rüstungen | 7 Sets und 2 einzelne Oberteile da (`frau/ruestung/`), alle auf dem Skelett der Frau (geprüft, 0 mm Abweichung). Der Mann hat dieselben 7 Sets und 2 Oberteile |
 | Frisuren Mann | 5 da (`mann/frisuren/`), sitzen ohne Durchstechen; Textur grau → Haarfarbe per Multiplikation, getestet (`vorschau/haarfarben_test.png`). Grau wirkt zu hell, Zopf (LongBraid) mit Rüstung und Kapuzen noch prüfen |
 | Bärte Mann | 5 da (`mann/baerte/`), Farbe wie Frisuren getestet. Lange Bärte (Long, Braided) liegen über Platte und Waldläufer; im hohen Kragen der Magierrobe stecken sie – **so gewollt** (Entscheidung des Nutzers), keine eigene Regel, Kragen bleibt |

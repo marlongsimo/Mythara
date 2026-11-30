@@ -33,7 +33,7 @@ Gebaut mit `fabrik/v4_spiel.sh` (ein Lauf: Bewegungen, Stufen, Teile, Hauttextur
   Kopf: geschlossene Helme verdecken `schaedel`, `gesicht`, `hals`; die Kapuzen von Magier und Frostmagier `schaedel` und `hals` (Gesicht schaut heraus);
   die Fellhaube nur `schaedel` (Gesicht, Kinn und Hals schauen heraus; `bart` bleibt sichtbar – Entscheidung des Nutzers: Bart überall, wo man das ganze Gesicht sieht).
   Beine: alle Beinteile verdecken `beine` und `hose`; nur die Rabenmoor-Beine verdecken allein `beine` – sie werden über der Hose getragen.
-  Beim Mann ist `koerper.beine` leer und fehlt in der Datei (seine Hose ist ganz `koerper.hose`). Brust verdeckt `rumpf`.
+  Beim Mann ist `koerper.beine` leer und fehlt in der Datei (seine Hose ist ganz `koerper.hose`); bei der Frau bleiben dort nur zwei Flächen. Brust verdeckt `rumpf`.
   Hände und Füße werden nie verdeckt (Entscheidung des Nutzers: vorerst keine Handschuhe und Schuhe).
 - **Drei Rüstungsplätze:** Kopf, Brust, Beine. Jedes Set ist in genau diese drei Dateien zerlegt.
 - **Stufen der Grundsets:** `plattenpanzer`, `waldlaeufer`, `magier` gibt es nur je Stufe (`<id>.gewoehnlich|selten|episch|legendaer|mythisch.glb`), keine Datei ohne Stufe.
