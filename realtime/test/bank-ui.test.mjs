@@ -85,6 +85,22 @@ try {
   await anna.click('.tafel.bank .breiter .breit[data-r="0"]'); await anna.waitForTimeout(200);
   await anna.click('.tafel.bank .bmenge[data-m="5"]'); await anna.click('.tafel.bank .braster .bfach[data-g="splitter"]'); await anna.waitForTimeout(800);
   check(await inBank(anna, "splitter") === 7 && await imRucksack(anna, "splitter") === 5, "Menge 5 in der Bank angetippt: 5 abgehoben (Bank 7)");
+  { /* #208: „X“ – eigene Anzahl im Fenster eingeben (prompt() gab es in der Desktop-App nicht; Handy: Zifferntastatur) */
+    let dialoge = 0; const zaehle = (d) => { dialoge++; void d.dismiss(); }; anna.on("dialog", zaehle);
+    await anna.click('.tafel.bank .bmenge[data-m="x"]'); await anna.waitForTimeout(300);
+    const feld = await anna.evaluate(() => { const i = document.querySelector(".tafel.bank .bxein:not([hidden]) .bxzahl"); return i ? { fokus: document.activeElement === i, modus: i.inputMode, wert: i.value } : null; });
+    check(feld && feld.fokus && feld.modus === "numeric", `X: Eingabefeld erscheint mit Fokus und Zifferntastatur (${JSON.stringify(feld)})`);
+    await anna.keyboard.type("3a"); check(await anna.evaluate(() => document.querySelector(".tafel.bank .bxzahl").value) === "3", "X: nur Ziffern (getippt „3a“ → „3“)");
+    await anna.keyboard.press("Enter"); await anna.waitForTimeout(300);
+    check(await anna.evaluate(() => document.querySelector(".tafel.bank .bxein").hidden && document.querySelector('.tafel.bank .bmenge[data-m="x"]').textContent === "X (3)" && document.querySelector('.tafel.bank .bmenge[data-m="x"]').classList.contains("an")), "X: Enter übernimmt – Knopf „X (3)“ gewählt, Feld zu");
+    await anna.click('.tafel.bank .braster .bfach[data-g="splitter"]'); await anna.waitForTimeout(800);
+    check(await inBank(anna, "splitter") === 4 && await imRucksack(anna, "splitter") === 8, `X (3) in der Bank angetippt: 3 abgehoben (Bank ${await inBank(anna, "splitter")}, Rucksack ${await imRucksack(anna, "splitter")})`);
+    await anna.click('.tafel.bank .brucksack .bfach[data-g="splitter"]'); await anna.waitForTimeout(800);
+    check(await inBank(anna, "splitter") === 7 && await imRucksack(anna, "splitter") === 5, "X (3) im Rucksack angetippt: 3 eingezahlt, ohne erneute Frage");
+    await anna.click('.tafel.bank .brucksack .bfach[data-g="splitter"]', { button: "right" }); await anna.waitForTimeout(300); await anna.click('.ez-aktionen button:has-text("X (3)")'); await anna.waitForTimeout(300);
+    await anna.fill(".tafel.bank .bxzahl", "2"); await anna.click(".tafel.bank .bxok"); await anna.waitForTimeout(800);
+    check(await inBank(anna, "splitter") === 9 && await imRucksack(anna, "splitter") === 3, `Menü „X“: Feld, 2 eingegeben, OK – 2 eingezahlt (Bank ${await inBank(anna, "splitter")})`);
+    check(dialoge === 0, `X öffnet keinen Browser-Dialog (prompt) (${dialoge})`); anna.off("dialog", zaehle); }
   await anna.click('.tafel.bank .balles[data-was="ausruestung"]'); await anna.waitForFunction(() => /rundschild/.test(JSON.stringify(JSON.parse(localStorage.getItem("ez_inventar") || "{}").bank || [])), null, { timeout: 30000 }).catch(() => {});
   check(await inBank(anna, "ritterschwert") === 1 && await inBank(anna, "rundschild") === 1, "„Ausrüstung einzahlen“: Schwert und Schild in der Bank");
   if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "bank-fenster.png" });
