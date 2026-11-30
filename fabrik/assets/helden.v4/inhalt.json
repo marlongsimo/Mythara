@@ -64,6 +64,24 @@
         "tripo_name": "M_plainMage",
         "art": "stoff",
         "netz_endung": "Magier"
+      },
+      {
+        "weg": "fernkampf",
+        "set": "trainingsleder",
+        "datei": "mann/ruestung/fernkampf/trainingsleder/quelle.glb",
+        "tripo_name": "M_TrainingRange",
+        "art": "leder",
+        "netz_endung": "Leather",
+        "hinweis": "nur Oberteil (UpperBody_Leather)"
+      },
+      {
+        "weg": "magie",
+        "set": "trainingsrobe",
+        "datei": "mann/ruestung/magie/trainingsrobe/quelle.glb",
+        "tripo_name": "M_Trainingsrobe",
+        "art": "stoff",
+        "netz_endung": "Robe",
+        "hinweis": "nur Oberteil (UpperBody_Robe)"
       }
     ],
     "entwuerfe": [

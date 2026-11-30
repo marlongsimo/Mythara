@@ -22,6 +22,8 @@ helden.v4/
       nahkampf/plattenpanzer/quelle.glb   Grundset Nahkampf (Tripo-Name M_PlateIron)
       fernkampf/waldlaeufer/quelle.glb    Grundset Fernkampf (M_Rangerplain)
       magie/magier/quelle.glb             Grundset Magie (M_plainMage)
+      fernkampf/trainingsleder/quelle.glb nur Oberteil (M_TrainingRange)
+      magie/trainingsrobe/quelle.glb      nur Oberteil (M_Trainingsrobe)
     baerte/quelle.glb           5 Bärte (Beard_Short, Beard_Goatee, Beard_Full, Beard_Long, Beard_Braided)
     frisuren/quelle.glb         5 Frisuren (Hair_Flow, Hair_LongBraid, Hair_Spiky, Hair_TopKnot, Hair_Undercut), am Knochen Head
     entwuerfe/                  ältere Stände und Ideen, nicht für den Einbau
@@ -81,7 +83,7 @@ jedes mit eigener Textur (BaseColor, ORM, beim Waldläufer auch Normal).
 | Skelett, Grundkörper Mann | da |
 | Grundsets Mann: Nahkampf, Fernkampf, Magie | da, alle auf demselben Skelett (geprüft, 0 mm Abweichung) |
 | Frau: Grundkörper und 5 Frisuren | da, gleiches Skelett (43 Knochen, gleiche Namen), kleiner und schmaler als der Mann |
-| Frau: Rüstungen | 7 Sets und 2 einzelne Oberteile da (`frau/ruestung/`), alle auf dem Skelett der Frau (geprüft, 0 mm Abweichung). Rabenmoor, Gladiator, Goldadler, Frostmagier und die beiden Trainings-Oberteile gibt es beim Mann in v4 noch nicht |
+| Frau: Rüstungen | 7 Sets und 2 einzelne Oberteile da (`frau/ruestung/`), alle auf dem Skelett der Frau (geprüft, 0 mm Abweichung). Rabenmoor, Gladiator, Goldadler und Frostmagier gibt es beim Mann in v4 noch nicht (Trainings-Oberteile bei beiden) |
 | Frisuren Mann | 5 da (`mann/frisuren/`), sitzen ohne Durchstechen; Textur grau → Haarfarbe per Multiplikation, getestet (`vorschau/haarfarben_test.png`). Grau wirkt zu hell, Zopf (LongBraid) mit Rüstung und Kapuzen noch prüfen |
 | Bärte Mann | 5 da (`mann/baerte/`), Farbe wie Frisuren getestet. Lange Bärte (Long, Braided) liegen über Platte und Waldläufer; im hohen Kragen der Magierrobe stecken sie – **so gewollt** (Entscheidung des Nutzers), keine eigene Regel, Kragen bleibt |
 | unsere 26 Bewegungen (+ `schild_laufen`) | neu gebaut für dieses Skelett, nicht übertragen: `fabrik/v4_bewegungen.py` beschreibt jede Bewegung einmal und rechnet sie für Mann und Frau aus (Aufruf steht im Kopf der Datei). In Abnahme durch den Nutzer – abgenommen ist bisher `hieb2h`; die fertigen Dateien liegen noch nicht im Repo |
