@@ -235,6 +235,16 @@ Zuletzt aktualisiert: 26.11.2026.
     - Später verdecken nur Handschuhe und Schuhe diese Stellen und überlappen die Ärmel- bzw. Hosenkante leicht.
   - **Grundhaltung in allen Bewegungen** (Entscheidung des Nutzers): Die Beine stehen wie im Idle des v4-Modells, Oberschenkel etwa 7° nach außen, Füße 35 cm auseinander. Die Arme stehen 12° weiter vom Körper weg als im Modell. Beim Übertragen bleibt diese Haltung, die Bewegung kommt dazu.
   - Quellen und alle v4-Entscheidungen liegen in `fabrik/assets/helden.v4/` (README, inhalt.json), Figuren ab ca55a9087 auf claude/tender-heisenberg-bruby2.
+  - **Stand 30.11.:** Die Spieldateien sind fertig (Figuren ed9ebd920, nur ab e2b1c040b verwenden, davor waren die Waffen um 90° verdreht). Sie liegen neben v3, laden aber noch nichts und sind noch nicht live-fähig. Übergabe: `fabrik/assets/helden.v4/UEBERGABE.md`. Es fehlen noch: Systeme #204 (Client auf held4, dazu #203), Integration #205 (Gegenstände zuordnen), ein Probelauf im echten Client und danach eine Ausgabe. Gespeicherte Helden bleiben unverändert, der Client übersetzt Frisuren und Bärte beim Laden.
+  - **Abgenommen (Nutzer 30.11.):**
+    - Alle 30 Bewegungen.
+    - Bogen: starr in der linken Hand. Im Stehen, Gehen und Laufen hängt er waagerecht am Arm, beim Schießen hebt sich der gestreckte Arm und der Bogen steht senkrecht.
+    - Ein neuer Trainingsbogen ersetzt den Einsteigerbogen zu Beginn. Es gibt ihn als Wachbogen und in 5 Stufen.
+    - Stufenfärbung der Grundsets Plattenpanzer, Waldläufer und Magier.
+    - Fellhaube: neues v4-Modell. Der Bart bleibt sichtbar, wo man das ganze Gesicht sieht.
+    - Weiter drei Rüstungsplätze.
+  - **Einordnung der Sets:** Gladiator ist das Nahkampf-Boss-Set, Goldadler das Fernkampf-Boss-Set, Frostmagier das Magie-Boss-Set, Rabenmoor die Quest-Rüstung aus Rabenmoor. (Bisher hießen die Boss-Rüstungen im Spiel Löwenwacht, Sturmfeder und Frostschleier; offen, ob nur die Modelle oder auch die Spielnamen wechseln.)
+  - **Wann v4 eingebaut wird:** erst nach der Pause, auf das Wort des Nutzers.
   - Alle Sets werden auf diesem Körper neu erzeugt.
 
 - **iOS-App freigegeben** (30.11.): Apple hat die iOS-App im ersten Durchgang freigegeben. Auf der Download-Seite soll „demnächst“ bei iOS durch den App-Store-Link ersetzt werden, sobald der Nutzer ihn nennt.
