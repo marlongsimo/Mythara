@@ -122,6 +122,7 @@ async function verbinden() { if (verbindet || ws) return; verbindet = true; /* n
     else if (m.t === "todeshaufen") window.dispatchEvent(new CustomEvent("ez-todeshaufen", { detail: m })); /* A3 Tod: eigene Todeshaufen { liste: [{ id, x, y, region, offenAb, bis, n }], neu? } – Karte (Oberfläche) */ /* Schiffslinien (Ausgabe 2): Ziele oder Überfahrt (welt3d/schiffe3d.ts) */ /* Fähre (#49): Antwort des Servers (welt/anschluss.ts) */
     else if (m.t === "wegstein") window.dispatchEvent(new CustomEvent("ez-wegstein", { detail: m })); /* Wegstein: Antwort des Servers (welt/anschluss.ts) */
     else if (m.t === "handwerk") window.dispatchEvent(new CustomEvent("ez-handwerk", { detail: m })); /* Handwerk an den Werkstätten (welt3d/handwerk3d.ts) */
+    else if (m.t === "salon") window.dispatchEvent(new CustomEvent("ez-salon", { detail: m })); /* #207 Nias Salon: ok (neues Aussehen) oder nein (Grund) */
     else if (m.t === "gekauft") { const G = GEGENSTAENDE[String(m.g)]; chatSystem(`Gekauft: ${G ? G.name : m.g} für ${m.preis} Splitter.`); window.dispatchEvent(new CustomEvent("ez-gekauft", { detail: m })); }
     else if (m.t === "freunde") window.dispatchEvent(new CustomEvent("ez-freunde", { detail: Array.isArray(m.liste) ? m.liste : [] }));
     else if (m.t === "zufreund") { if (m.ok && typeof m.x === "number" && typeof m.y === "number") window.dispatchEvent(new CustomEvent("ez-zufreund", { detail: m })); else chatSystem(String(m.text || "Teleport nicht möglich.")); }
@@ -188,6 +189,8 @@ export function wurmBitten(tat: "start" | "stop", id?: string): void { if (tat =
 /** Wegstein reiben: der Server prüft Ziel, Ladung, Kampf und Abklingzeit und antwortet mit „wegstein“ */
 export function wegsteinReiben(ziel: string): void { stelleMelden(); senden({ t: "wegstein", ziel }); }
 /** Fähre (#49): übersetzen – der Server prüft Anleger und Schalter und antwortet mit { t: "faehre", ok, … } */
+/** #207 Nias Salon: neues Aussehen gegen Splitter (der Server prüft Nähe, Preis und Aussehen) */
+export function salonBitten(aussehen: unknown): void { stelleMelden(); senden({ t: "salon", aussehen }); }
 export function faehreFahren(id: string): void { stelleMelden(); senden({ t: "faehre", id }); }
 /** Schiffslinien (Ausgabe 2): am Kapitän die Ziele erfragen (der Hafen gilt dann als besucht) oder zu einem Hafen fahren */
 export function schiffFragen(tat: "ziele" | "fahren", nach?: string): void { stelleMelden(); senden({ t: "schiff", tat, ...(nach ? { nach } : {}) }); }

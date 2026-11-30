@@ -28,6 +28,8 @@ import type { Fremder } from "../welt";
 import { weltBetreten, weltPos, heldenLaden, Mitspieler, lokalerHeld, chatSystem, weltHeld, weltIch, spielerKarte, spielerListe, sprechblase, weltOnline, teleportFragen, betenBitten, questStandB } from "../welt";
 import { heldenFigur, richten, blickVon, eigeneWaffenQuelle } from "../modulfigur";
 import { CHUNK_PX, FELD_PX, HELD_PX } from "../../../shared/welt/typen";
+import { salonOeffnen } from "../salon";
+import { SALON, SALON_TAT } from "../../../shared/salon";
 import { stufeAusEp } from "../../../shared/config";
 import { kontoName } from "../konto";
 import { freundeTafel } from "../freunde";
@@ -69,6 +71,7 @@ export function oeffne(art: string, s: WeltKern) {
   else if (art === "welt") { if (!torOffen()) { $("#ez-dorf-knopf").classList.add("bald"); return; }
     tafel(s, (zu) => weltkarte(() => { zu(); if (lokalerHeld() !== s.held) { location.reload(); return; } s.profil(); })); }
   else if (art === "menue") tafel(s, (zu) => menueTafel(() => { zu(); s.profil(); }));
+  else if (art === SALON_TAT) salonOeffnen();   /* #207 Nias Salon: Gespräch mit Nia, dann der Spiegel */
   else if (art === "beten") betenBitten();   /* heilende Stelle (Kapelle): der Server antwortet im Chat */
   else if (art.startsWith("laden:") && art.slice(6) in LAEDEN_ECHT && !ladenOffenB(LAEDEN_ECHT[art.slice(6) as LadenId], (id) => questStandB(id), (x) => schalterAnB((id) => questStandB(id), x))) chatSystem(LAEDEN_ECHT[art.slice(6) as LadenId].zu || "Hier ist zu.");   /* Laden mit Bedingung (Bäckerei nach Quest A3) */
   else if (art.startsWith("laden:") && art.slice(6) in LAEDEN_ECHT) ladenZeigen(art.slice(6) as LadenId);   /* echter Laden mit Kauf auf dem Server (shared/laeden.ts) */
@@ -80,7 +83,7 @@ export function oeffne(art: string, s: WeltKern) {
 const nurWaldmark = (s: WeltKern) => { if (s.hier === "waldmark") return true; const t = $("#ez-dorf-hilfe"); t.textContent = "Den Helden wechselst du nur in der Waldmark."; t.style.display = ""; chatSystem("Den Helden wechselst du nur in der Waldmark."); return false; };
 /* Nach dem Wechsel lädt die Seite erst, wenn der Server den neuen Helden bestätigt („ich“) – sonst käme er beim Neuladen mit dem alten zurück; notfalls nach 3 s */
 /** Aussehen und Startwaffe ändern: im Heldeneditor (nur in der Waldmark, wie früher der Heldenwechsel) */
-function aussehenAendern(s: WeltKern) { if (s.gesperrt || !nurWaldmark(s)) return; s.halt(); s.gesperrt = true; location.href = "held.html?weiter=" + encodeURIComponent(location.search); }
+function aussehenAendern(s: WeltKern) { void s; chatSystem(`Dein Aussehen änderst du in Nias Salon am Markt der Waldmark (◈ ${SALON.preis} Splitter).`); } /* #207: nicht mehr frei im Heldeneditor */
 function heldWaehlen(s: WeltKern) { if (s.gesperrt || !nurWaldmark(s)) return; s.halt(); s.gesperrt = true; const wahl = (window as unknown as { EZ_WAHL: Wahl }).EZ_WAHL;
   wahl((held) => { s.gesperrt = false; if (held === s.held) return; s.gesperrt = true; weltHeld(held); setTimeout(() => location.reload(), 3000); }, () => { s.gesperrt = false; }, { los: "Mit diesem Helden ziehen", zurueck: "Zurück" }); }
 /** Teleport: von überall in der Welt zurück an den Start der Waldmark (die gemerkte Stelle gilt dann nicht mehr) */
@@ -265,7 +268,7 @@ function menue3D(s: WeltKern) { zuFreundS = s;
       rechteLeiste([{ id: "karte", ...knoepfe[0] }, { id: "sprint", ...knoepfe[1] }, ...links]); onlineZeigen(); };
     karteKnoepfe(); if (!karteMedien) { karteMedien = true; GROSS.addEventListener("change", karteKnoepfe); }
     boegenAufbauen(); tastenFuellen(s.held);
-    const tasten: Record<string, () => void> = { b: rucksack, i: rucksack, c: ausruestung, p: () => tafel(s, spielerListe), t: () => teleport(s), h: () => aussehenAendern(s) };
+    const tasten: Record<string, () => void> = { b: rucksack, i: rucksack, c: ausruestung, p: () => tafel(s, spielerListe), t: () => teleport(s) }; /* #207: das Aussehen ändert man jetzt in Nias Salon (gegen Splitter), nicht mehr frei mit H */
     if (torOffen()) tasten.m = () => oeffne("welt", s); else tasten.m = () => karteZeigen(s);
     if (freigabe("kampagnen")) tasten.l = () => tafel(s, questTafel);
     rahmenTasten(tasten);

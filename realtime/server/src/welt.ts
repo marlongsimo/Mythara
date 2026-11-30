@@ -25,6 +25,9 @@ import { faehreAnfrage } from "./faehre";
 import { schiffAnfrage } from "./schiffe";
 import { KENNUNG_MAX, TYP_MAX } from "../../shared/questbau";
 import { merkerHat, merkerDazu, bezahlen, abgeben } from "./inventar";
+import { SALON, salonPruefen, amSalon } from "../../shared/salon";
+/** #207: wer gerade im Salon bezahlt (nicht zweimal gleichzeitig) */
+const salonLaeuft = new Set<string>();
 import { ANKERHOLM } from "../../shared/ankerholm";
 import { haufenVon, meldungNehmen, haufenLeer } from "./tod";
 import { bodenHaufen, haufenLiegt } from "./inventar";
@@ -232,6 +235,20 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
         else { const r = await heiler(s.nutzer, { id: St.id, name: St.name, art: "Gebet", seltenheit: "gewoehnlich", heilt: { fest: 10_000, anteil: 0 }, stapelbar: false, modell: "", werte: [], text: "" });
           if ("fehler" in r) text = St.voll; else { r.anwenden(); gebetet.set(k, jetzt); text = St.geheilt; senden(ich, { t: "getrunken", g: "", n: r.n, lp: r.lp, max: r.max, gebet: true }); } } }
       senden(ich, { t: "chat", kanal: "system", text, zeit: jetzt }); }
+    else if (e.t === "salon") { /* #207 Nias Salon (shared/salon.ts): neues Aussehen gegen Splitter – Werte, Klasse, Fortschritt und Startwaffe bleiben */
+      const nein = (text: string) => senden(s!, { t: "salon", tat: "nein", text }); const ich = s;
+      if (s.gast) { nein("Nias Salon gibt es mit Konto (Menü → Anmelden)."); return; }
+      const jetztH = aussehenJe.get(s.nutzer) || s.a; if (!jetztH) { nein("Dein Held ist noch nicht geladen."); return; }
+      const p = salonPruefen(jetztH, e.aussehen); if ("fehler" in p) { nein(p.fehler); return; }
+      if (!amSalon(s.ort, s.wx, s.wy)) { nein("Geh näher an Nias Salon."); return; }
+      if (salonLaeuft.has(s.nutzer)) return; salonLaeuft.add(s.nutzer); const nutzerS = s.nutzer;
+      try { const f = bezahlen(H.sb, nutzerS, SALON.waehrung, SALON.preis); if (f) { nein(f); return; } /* der Preis erst beim Bestätigen */
+        try { await H.sb("/rest/v1/rpc/rpg_held_aussehen_setzen", { method: "POST", body: JSON.stringify({ p_user: nutzerS, p_aussehen: p.held.aussehen }) }); }
+        catch (x) { aufnehmen(H.sb, nutzerS, SALON.waehrung, SALON.preis); /* zurück und melden (speichern, Inventar an den Browser) */ console.error("Salon speichern (Migration 053 eingespielt?):", (x as Error).message);
+          nein("Nia kommt gerade nicht an ihren Spiegel – nichts geändert, deine Splitter hast du zurück."); return; }
+        aussehenJe.set(nutzerS, p.held); ich.a = p.held; ich.geaendert = true; /* die anderen sehen das neue Aussehen mit der nächsten Runde */
+        senden(ich, { t: "salon", tat: "ok", held: p.held, preis: SALON.preis, text: SALON.danach });
+      } finally { salonLaeuft.delete(nutzerS); } }
     else if (e.t === "kaufen") { /* Laden am Marktplatz: nur in der Waldmark, nah am Händler, nur was er führt, zum Preis aus shared/laeden.ts */
       if (s.gast) { senden(s, { t: "chat", kanal: "system", text: "Einkaufen geht mit Konto (Menü → Anmelden).", zeit: jetzt }); return; }
       const L = LAEDEN[String(e.laden) as LadenId], w = L && L.waren.find((x) => x.g === e.g), nutzerK = s.nutzer; let fehler: string | null = null;
