@@ -36,9 +36,9 @@ BEWEGUNGEN = [
     # Einhandschwert: Hand an die rechte Seite zurück, Ausfallschritt, gerader Stoß nach vorn, zurück
     ("stich", 1.0, False, None, [
         K(0.00, **BEREIT, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
-        K(0.24, becken=(0, 0, -16), becken_pos=(0, 0.03, -0.02), ruecken=(3, 0, -20), kopf=(0, 0, 28), waffeR=(-0.30, -0.08, -0.08, 0, -1, 0.08), armL=(24, 8, 0), ellL=(45, 0), fussL=(0, -0.06, 0, 0, 0)),
-        K(0.42, becken=(6, 0, 20), becken_pos=(0, -0.16, -0.07), ruecken=(10, 0, 24), kopf=(-4, 0, -30), waffeR=(-0.17, -0.44, 0.04, 0, -1, 0.04), armL=(-28, 16, 0), ellL=(35, 0), fussL=(0, -0.34, 0, 0, 0), fussR=(0, 0.04, 0, 12, 18)),
-        K(0.56, waffeR=(-0.17, -0.45, 0.04, 0, -1, 0.04)),
+        K(0.24, becken=(0, 0, -16), becken_pos=(0, 0.03, -0.02), ruecken=(3, 0, -20), kopf=(0, 0, 28), waffeR=(-0.30, -0.08, -0.04, 0, -1, 0.2), armL=(24, 8, 0), ellL=(45, 0), fussL=(0, -0.06, 0, 0, 0)),
+        K(0.42, becken=(6, 0, 20), becken_pos=(0, -0.16, -0.07), ruecken=(10, 0, 24), kopf=(-4, 0, -30), waffeR=(-0.17, -0.44, 0.10, 0, -1, 0.42), armL=(-28, 16, 0), ellL=(35, 0), fussL=(0, -0.34, 0, 0, 0), fussR=(0, 0.04, 0, 12, 18)),
+        K(0.56, waffeR=(-0.17, -0.45, 0.10, 0, -1, 0.42)),
         K(1.00, **BEREIT, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
     ]),
     # Beil, Spitzhacke, Streitkolben: rechts neben dem Kopf ausholen, schräg nach vorn unten schlagen
@@ -66,7 +66,7 @@ BEWEGUNGEN += [
     # Schild heben und halten (bleibt am Ende stehen)
     ("block", 0.35, False, None, [
         K(0.00, **BEREIT),
-        K(0.35, becken=(4, 0, 12), becken_pos=(0, 0.02, -0.07), ruecken=(8, 0, 10), kopf=(-4, 0, -18), armL=(62, 6, 38), ellL=(95, 0), handL=(0, 0, 0), faustL=1, waffeR=(-0.30, -0.14, -0.14, 0, -0.6, 0.8), fussL=(0, -0.12, 0, 0, 0), fussR=(0, 0.06, 0, 14, 0)),
+        K(0.35, becken=(4, 0, 12), becken_pos=(0, 0.02, -0.07), ruecken=(8, 0, 10), kopf=(-4, 0, -18), armL=(32, 4, 22), ellL=(78, 0), handL=(0, 0, 0), faustL=1, waffeR=(-0.30, -0.14, -0.14, 0, -0.6, 0.8), fussL=(0, -0.12, 0, 0, 0), fussR=(0, 0.06, 0, 14, 0)),
     ]),
     # Bogen: seitlich drehen, Bogenarm heben, Sehne zur Wange ziehen, lösen, senken
     ("bogen", 1.0, False, None, [
