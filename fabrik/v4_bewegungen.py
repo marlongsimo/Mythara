@@ -28,7 +28,7 @@ ARM_AUSSEN = 12.0                                                           # Gr
 # ───────────────────────── Bewegungen ─────────────────────────
 # (name, dauer in s, schleife, basis, [Schlüsselbilder (t, {werte})]) – Werte bleiben bis zur nächsten Änderung stehen
 def K(t, **w): return (t, w)
-BEREIT = dict(waffeR=(-0.25, -0.22, -0.14, 0, -0.8, 0.6), faustR=1)          # Einhandwaffe locker vor der rechten Hüfte, Spitze schräg nach vorn oben
+BEREIT = dict(waffeR=(-0.25, -0.22, -0.14, 0, -0.8, 0.6), faustR=1, ellbogenR=(-0.5, 0.5, -0.8))          # Einhandwaffe locker vor der rechten Hüfte, Spitze schräg nach vorn oben
 NULL = dict(becken=(0, 0, 0), becken_pos=(0, 0, 0), ruecken=(0, 0, 0), kopf=(0, 0, 0), fussL=(0, 0, 0, 0, 0), fussR=(0, 0, 0, 0, 0))
 BEWEGUNGEN = [
     ("ruhe", None, True, "Idle", []),
@@ -36,11 +36,11 @@ BEWEGUNGEN = [
     ("laufen", None, True, "Run", []),
     # Einhandschwert: Hand an die rechte Seite zurück, Ausfallschritt, gerader Stoß nach vorn, zurück
     ("stich", 1.0, False, None, [
-        K(0.00, **BEREIT, **NULL, armL=(0, 0, 0), ellL=(0, 0), ellbogenR=(-0.9, -0.35, -0.7)),
+        K(0.00, **BEREIT, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
         K(0.24, ellbogenR=(-0.5, 0.8, -0.5), becken=(0, 0, -16), becken_pos=(0, 0.03, -0.02), ruecken=(3, 0, -20), kopf=(0, 0, 28), waffeR=(-0.30, -0.08, -0.04, 0, -1, 0.2), armL=(24, 8, 0), ellL=(45, 0), fussL=(0, -0.06, 0, 0, 0)),
         K(0.42, becken=(6, 0, 20), becken_pos=(0, -0.16, -0.07), ruecken=(10, 0, 24), kopf=(-4, 0, -30), ellbogenR=(-0.7, 0.2, -0.8), waffeR=(-0.17, -0.44, 0.10, 0, -1, 0.42), armL=(-28, 16, 0), ellL=(35, 0), fussL=(0, -0.34, 0, 0, 0), fussR=(0, 0.04, 0, 12, 18)),
         K(0.56, waffeR=(-0.17, -0.45, 0.10, 0, -1, 0.42)),
-        K(1.00, **BEREIT, **NULL, armL=(0, 0, 0), ellL=(0, 0), ellbogenR=(-0.9, -0.35, -0.7)),
+        K(1.00, **BEREIT, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
     ]),
     # Beil, Spitzhacke, Streitkolben: rechts neben dem Kopf ausholen, schräg nach vorn unten schlagen
     ("angriff", 1.0, False, None, [
@@ -90,11 +90,11 @@ BEWEGUNGEN += [
     ("schild_laufen", None, True, "Walk", [K(0, **SCHILD, faustR=0.85, handR=(0, 22, 0))]),
     # Speer: beide Hände am Schaft (linke vorn), zurückziehen, gerade nach vorn stoßen
     ("stich2h", 1.0, False, None, [
-        K(0.00, waffeR=(-0.18, -0.16, -0.14, 0.45, -0.85, 0.2), ellbogenR=(-0.6, 0.7, 0.3), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.24, faustR=1, faustL=1, **NULL),
-        K(0.26, becken=(0, 0, -12), becken_pos=(0, 0.03, -0.02), ruecken=(2, 0, -12), kopf=(0, 0, 20), waffeR=(-0.22, -0.09, -0.14, 0.45, -0.85, 0.2), ellbogenR=(-0.6, 0.7, 0.3), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.24, fussL=(0, -0.06, 0, 0, 0)),
-        K(0.44, becken=(6, 0, 14), becken_pos=(0, -0.16, -0.07), ruecken=(10, 0, 16), kopf=(-4, 0, -20), waffeR=(-0.06, -0.24, -0.08, -0.1, -0.93, 0.3), ellbogenR=(-0.6, 0.7, 0.3), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.12, fussL=(0, -0.34, 0, 0, 0), fussR=(0, 0.04, 0, 12, 18)),
-        K(0.58, waffeR=(-0.06, -0.25, -0.08, -0.1, -0.93, 0.3), ellbogenR=(-0.6, 0.7, 0.3), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.12),
-        K(1.00, waffeR=(-0.18, -0.16, -0.14, 0.45, -0.85, 0.2), ellbogenR=(-0.6, 0.7, 0.3), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.24, **NULL),
+        K(0.00, waffeR=(-0.18, -0.16, -0.14, 0.45, -0.85, 0.2), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.24, faustR=1, faustL=1, **NULL),
+        K(0.26, becken=(0, 0, -12), becken_pos=(0, 0.03, -0.02), ruecken=(2, 0, -12), kopf=(0, 0, 20), waffeR=(-0.22, -0.09, -0.14, 0.45, -0.85, 0.2), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.24, fussL=(0, -0.06, 0, 0, 0)),
+        K(0.44, becken=(6, 0, 14), becken_pos=(0, -0.16, -0.07), ruecken=(10, 0, 16), kopf=(-4, 0, -20), waffeR=(-0.06, -0.24, -0.08, -0.1, -0.93, 0.3), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.12, fussL=(0, -0.34, 0, 0, 0), fussR=(0, 0.04, 0, 12, 18)),
+        K(0.58, waffeR=(-0.06, -0.25, -0.08, -0.1, -0.93, 0.3), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.12),
+        K(1.00, waffeR=(-0.18, -0.16, -0.14, 0.45, -0.85, 0.2), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.24, **NULL),
     ]),
     # Armbrust: mit der rechten Hand heben, linke stützt, Schuss mit kleinem Rückstoß, senken
     ("armbrust1h", 1.0, False, None, [
@@ -107,11 +107,11 @@ BEWEGUNGEN += [
     ]),
     # Zauber mit Stab: Stab anheben, mit der freien Hand nach vorn stoßen, Stab folgt
     ("zauber_stab", 1.0, False, None, [
-        K(0.00, waffeR=(-0.28, -0.18, -0.08, 0, -0.12, 1), faustR=1, faustL=0.2, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
+        K(0.00, waffeR=(-0.28, -0.18, -0.08, 0, -0.12, 1), ellbogenR=(-0.5, 0.5, -0.8), faustR=1, faustL=0.2, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
         K(0.30, becken_pos=(0, 0.02, 0.0), ruecken=(-6, 0, -10), kopf=(4, 0, 10), waffeR=(-0.30, -0.08, 0.22, 0, 0.25, 1), armL=(30, 20, 0), ellL=(80, 0), fussL=(0, -0.05, 0, 0, 0)),
         K(0.48, becken_pos=(0, -0.08, -0.04), ruecken=(10, 0, 12), kopf=(-6, 0, -12), waffeR=(-0.20, -0.38, 0.14, 0, -0.7, 0.7), armL=(82, 6, 0), ellL=(8, 0), faustL=0, fussL=(0, -0.22, 0, 0, 0), fussR=(0, 0.03, 0, 8, 10)),
         K(0.66, waffeR=(-0.20, -0.39, 0.14, 0, -0.7, 0.7), armL=(84, 6, 0), ellL=(6, 0)),
-        K(1.00, waffeR=(-0.28, -0.18, -0.08, 0, -0.12, 1), faustL=0.2, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
+        K(1.00, waffeR=(-0.28, -0.18, -0.08, 0, -0.12, 1), ellbogenR=(-0.5, 0.5, -0.8), faustL=0.2, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
     ]),
     # Dolchwurf: Hand neben den Kopf, nach vorn werfen und loslassen
     ("dolchwurf", 1.0, False, None, [
