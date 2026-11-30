@@ -55,7 +55,6 @@ Eintauschen beim **Lichterhüter** vor der Grotte (Preise sind Richtwerte):
 | **Schuhe** | etwa 250 | Ideen kommen vom Nutzer, braucht den Platz **Füße** |
 | 10 Seelenlichter | 5 | für Wegstein und Waffenladen |
 | Laterne als Wohnschmuck | 60 | kosmetisch |
-| **Rabenküken** (Pet des Splitterbindens) | – | nicht kaufbar; stattdessen kleine Chance je Durchgang |
 
 Also etwa **10–15 Durchgänge** für ein Teil (zwei bis drei Stunden Spiel).
 
