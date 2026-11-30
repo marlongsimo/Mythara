@@ -30,7 +30,9 @@ Name, Gebühr, Anzahl gleichzeitiger Aufträge je Spieler, Startort.
 - **Handeln und Ansehen nur am Kontor selbst.**
 - **Meldungen im Chat:** Wird etwas gekauft, verkauft oder teilweise erfüllt, erscheint sofort eine Zeile im Chat mit **farbiger Markierung**. Wer nicht eingeloggt war, bekommt **beim Login alle Meldungen seit dem letzten Logout** gesammelt im Chat.
 
-**Vorschlag (noch offen):**
+**Ebenfalls entschieden (Nutzer, 30.11.):** Name der Siedlung **Sandwaage**; **6 Auftrags-Plätze** je Spieler; **Splitterstein etwa 30–40 Felder** vor der Siedlung. Das Konzept ist damit **ausgearbeitet und für später aufgehoben**.
+
+**Weitere Punkte (vorgeschlagen, ohne Einwand):**
 - **Siedlung:** klein, eine Karawanen-Raststätte zwischen den Dünen, abseits von Glutbrunn. Rund um einen Platz: das Kontor mit Kuppel in der Mitte, eine **Bank** (für Lagerscheine und „Alles in die Bank“), ein Brunnen, Stellplatz für Karawanen, eine Herberge, zwei, drei Stände. Passt zu den Karawanen und Karawanenräubern der Glutsande.
 - **Splitterstein:** etwa 30–40 Felder vor der Siedlung, an der Karawanenstraße. Neues Wegstein-Ziel.
 - **Aufträge:** 6 Plätze je Spieler; Kauf oder Verkauf mit Menge und Preis je Stück; Splitter bzw. Ware werden beim Einstellen zurückgehalten; automatischer Abgleich zum Preis des älteren Auftrags; Teilerfüllung möglich.
