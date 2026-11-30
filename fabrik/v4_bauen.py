@@ -67,6 +67,7 @@ def teile_aus(quelle, setname, stufe=None):
             if m: m.use_backface_culling = False                              # offene Schalen wären von innen unsichtbar
         datei = tid + ("." + stufe if stufe else "") + ".glb"; ausgeben(os.path.join(TEILE, datei), [arm, o])
         v, haar, bart = VERDECKT[platz]
+        if offen and weit: bart = True                                          # ganzes Gesicht sichtbar (Fellhaube): Bart bleibt (Entscheidung des Nutzers); Magierkapuzen haben ein Tuch vor dem Mund
         if offen: v = ["schaedel"] if weit else ["schaedel", "hals"]            # enge Kapuzen (Magier) verdecken auch Kinn und Hals, die Fellhaube nur den Schädel
         e = verzeichnis["teile"].setdefault(tid, {"art": "huelle", "platz": platz, "verdeckt": v, "haar": haar, "bart": bart, "bewegungen": []})
         if stufe: e.setdefault("stufen", []).append(stufe); e["datei"] = f"{FIGUR}.teile/{tid}.<stufe>.glb"

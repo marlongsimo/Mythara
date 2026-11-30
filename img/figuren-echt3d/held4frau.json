@@ -975,7 +975,7 @@
     "schaedel"
    ],
    "haar": false,
-   "bart": false,
+   "bart": true,
    "bewegungen": [],
    "datei": "held4frau.teile/kopf.helm.fellhaube.glb"
   },
