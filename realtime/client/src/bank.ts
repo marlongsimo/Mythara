@@ -37,10 +37,12 @@ export function mengeText(n: number): { t: string; farbe: string } {
 /** Die gewählte Menge in eine Zahl für den Server (0 = alle) */
 function stueck(m: Menge): number | null {
   if (m === "alle") return 0;
-  if (m === "x") { const ein = prompt("Wie viele?", String(xWert)); if (ein === null) return null; const n = Math.floor(Number(ein.replace(/[^\d]/g, ""))); if (!(n >= 1)) return null;
-    xWert = n; try { localStorage.setItem(SPEICHER + "_x", String(n)); } catch { /* privat */ } return n; }
+  if (m === "x") return xWert; /* #208: die Anzahl wird vorher im Feld neben „X“ eingegeben (xFragen), nicht bei jedem Klick */
   return m;
 }
+/** #208: eigene Anzahl im Fenster eingeben statt mit prompt() – das gibt es in der Desktop-App (Electron) nicht und wird in eingebetteten Browsern oft blockiert.
+ *  Zifferntastatur auf dem Handy (inputmode numeric); Enter oder OK übernimmt, Esc bricht ab. dann: nach der Eingabe ausführen (Rechtsklick-Menü „X“) */
+let xFragen: (dann?: (n: number) => void) => void = () => { /* Bank zu */ };
 function bitte(tat: "ein" | "ab", g: string, m: Menge) { const n = stueck(m); if (n === null) return; if (!bankBitten({ tat, g, menge: n, ...(tat === "ein" && reiter ? { tab: reiter } : {}) })) chatSystem(keineBank()); }
 const mengeName = (m: Menge) => (m === "alle" ? "Alle" : m === "x" ? `X (${xWert})` : String(m));
 
@@ -52,9 +54,9 @@ export function bankZeigen(ort = "Bank der Splitterlande", kiste = false /* #167
     <div class="bkoerper"><div class="blinks">
     <div class="bkopf"><div class="breiter" role="tablist" aria-label="Reiter der Bank"></div><input type="search" class="bsuche" placeholder="Suchen …" aria-label="In der Bank suchen"><span class="bplatz"></span><button type="button" class="bsuchknopf" aria-label="Suchen" title="Suchen">${LUPE}</button></div>
     <div class="braster" role="list" aria-label="Bank"></div>
-    <div class="bleiste"><span class="bmengen" role="group" aria-label="Menge">${([1, 5, 10, "x", "alle"] as Menge[]).map((m) => `<button type="button" class="bmenge" data-m="${m}">${m === "x" ? "X" : m === "alle" ? "Alle" : m}</button>`).join("")}</span>
+    <div class="bleiste"><span class="bmengen" role="group" aria-label="Menge">${([1, 5, 10, "x", "alle"] as Menge[]).map((m) => `<button type="button" class="bmenge" data-m="${m}">${m === "x" ? "X" : m === "alle" ? "Alle" : m}</button>`).join("")}</span><form class="bxein" hidden><input class="bxzahl" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="9" autocomplete="off" enterkeyhint="done" aria-label="Eigene Anzahl"><button type="submit" class="bxok">OK</button></form>
       <span class="bluecke"></span><button type="button" class="bplatzh" aria-pressed="false" title="Platzhalter an/aus: Hebst du alles ab, bleibt das Feld stehen" aria-label="Platzhalter"><span class="bpsym" aria-hidden="true"></span><span class="bptext">Platzhalter</span></button><button type="button" class="balles" data-was="rucksack" title="Den ganzen Rucksack einzahlen" aria-label="Rucksack einzahlen"><img src="../img/echtzeit/leiste/rucksack.webp" alt=""><i>⬆</i></button><button type="button" class="balles" data-was="ausruestung" title="Alles Angelegte einzahlen" aria-label="Ausrüstung einzahlen"><img src="../img/echtzeit/leiste/ausruestung.webp" alt=""><i>⬆</i></button></div>
-    </div><div class="brechts"><h3 class="brs">Rucksack <small class="brzahl"></small></h3><div class="brucksack" role="list" aria-label="Rucksack"></div></div></div>`, () => { offen = false; aus(); });
+    </div><div class="brechts"><h3 class="brs">Rucksack <small class="brzahl"></small></h3><div class="brucksack" role="list" aria-label="Rucksack"></div></div></div>`, () => { offen = false; xFragen = () => { /* Bank zu */ }; aus(); });
   /* Suche: hinter der Lupe (wie in OSRS), damit die Reiter Platz haben; Esc oder leer + Lupe schließt sie */
   { const kopf = f.querySelector(".bkopf") as HTMLElement, feld = f.querySelector(".bsuche") as HTMLInputElement;
     (f.querySelector(".bsuchknopf") as HTMLElement).addEventListener("click", (e) => { e.stopPropagation(); const an = !kopf.classList.contains("sucht"); kopf.classList.toggle("sucht", an);
@@ -84,7 +86,15 @@ export function bankZeigen(ort = "Bank der Splitterlande", kiste = false /* #167
   zeichnen();
   (f.querySelector(".bsuche") as HTMLInputElement).addEventListener("input", (e) => { suche = (e.target as HTMLInputElement).value; zeichnen(); });
   f.querySelectorAll<HTMLElement>(".bmenge").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); const m = b.dataset.m!; menge = m === "x" ? "x" : m === "alle" ? "alle" : (Number(m) as 1 | 5 | 10);
-    if (menge === "x" && stueck("x") === null) menge = 1; try { localStorage.setItem(SPEICHER, String(menge)); } catch { /* privat */ } zeichnen(); }));
+    if (menge === "x") { xFragen(); return; } try { localStorage.setItem(SPEICHER, String(menge)); } catch { /* privat */ } zeichnen(); }));
+  { const form = f.querySelector(".bxein") as HTMLFormElement, feld = form.querySelector(".bxzahl") as HTMLInputElement; let danach: ((n: number) => void) | undefined, vorher: Menge = menge;
+    const zu = () => { form.hidden = true; danach = undefined; };
+    xFragen = (dann) => { vorher = menge === "x" ? vorher : menge; danach = dann; feld.value = String(xWert); form.hidden = false; feld.focus(); feld.select(); };
+    feld.addEventListener("input", () => { const z = feld.value.replace(/[^\d]/g, ""); if (z !== feld.value) feld.value = z; });
+    feld.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); if (menge === "x" && !danach) { menge = vorher; zeichnen(); } zu(); } }); /* Tasten gehören dem Feld, nicht dem Spiel */
+    form.addEventListener("click", (e) => e.stopPropagation());
+    form.addEventListener("submit", (e) => { e.preventDefault(); const n = Math.min(999_999_999, Math.floor(Number(feld.value))); if (!(n >= 1)) { feld.focus(); return; }
+      xWert = n; menge = "x"; const d = danach; zu(); try { localStorage.setItem(SPEICHER + "_x", String(n)); localStorage.setItem(SPEICHER, "x"); } catch { /* privat */ } zeichnen(); if (d) d(n); }); }
   f.querySelectorAll<HTMLElement>(".balles").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); bankBitten({ tat: "alles", was: b.dataset.was as "rucksack" | "ausruestung" }); }));
   raster.addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>(".bfach[data-g]"); if (!b) return; e.stopPropagation(); if (b.classList.contains("platz")) return; /* Platzhalter: nichts abzuheben */ bitte("ab", b.dataset.g!, menge); });
   (f.querySelector(".bplatzh") as HTMLElement).addEventListener("click", (e) => { e.stopPropagation(); bankBitten({ tat: "platzhalter", platzhalter: !inventar().bankPlatzhalter }); }); /* #117 */
@@ -96,7 +106,7 @@ export function bankZeigen(ort = "Bank der Splitterlande", kiste = false /* #167
       { text: "Alle Platzhalter entfernen", sym: "🧹", tat: () => bankBitten({ tat: "platzhalter_entfernen", alle: true }) },
       { text: "Untersuchen", sym: "🔍", tat: () => gegenstandUntersuchen(g, () => bankZeigen(ort)) }] }]); return true; }
     aktionsMenue(e.clientX, e.clientY, [{ kopf: G.name, farbe: SELTENHEITEN[G.seltenheit].farbe, aktionen: [
-      ...([1, 5, 10, "x", "alle"] as Menge[]).map((m) => ({ text: `${wort}: ${mengeName(m)}`, sym: tat === "ab" ? "⬇" : "⬆", tat: () => bitte(tat, g, m) })),
+      ...([1, 5, 10, "x", "alle"] as Menge[]).map((m) => ({ text: `${wort}: ${mengeName(m)}`, sym: tat === "ab" ? "⬇" : "⬆", tat: () => (m === "x" ? xFragen(() => bitte(tat, g, "x")) : bitte(tat, g, m)) })),
       ...(tat === "ab" ? reiterAktionen(g) : []),
       { text: "Untersuchen", sym: "🔍", tat: () => gegenstandUntersuchen(g, () => bankZeigen(ort)) }] }]); return true; };
   /* Reiter: per Menü (Handy) oder Ziehen auf einen Reiter (Maus) */
