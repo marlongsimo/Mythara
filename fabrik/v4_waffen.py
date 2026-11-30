@@ -62,6 +62,9 @@ def waffenachse(P, bezug):
     c = (P.max(0) + P.min(0)) / 2; _, _, Vt = np.linalg.svd(P - P.mean(0)); ax = Vt[0]; t = (P - c) @ ax
     if abs((np.array(bezug) - c) @ ax - t.max()) < abs((np.array(bezug) - c) @ ax - t.min()): ax = -ax; t = -t
     return c, ax, t
+# Der glTF-Export dreht die Achsen eines Leerobjekts anders als die eines Knochens (Objekt: C·M·C⁻¹, Knochen: C·M). Damit der Knoten in der Teil-Datei
+# genau so liegt wie der Knochen der Grundfigur, bekommt er die Drehung C (−90° um x) mit – sonst hängt das Teil im Spiel um 90° verdreht an der Hand.
+ACHSEN = Matrix.Rotation(math.radians(-90), 4, "X")
 F3 = {}
 def bezug_rechts():
     netz, _ = laden("waffe.schwert.ritter.glb"); P = punkte(netz); hand = ort("hand.R"); c, ax, t = waffenachse(P, hand)
@@ -96,7 +99,7 @@ for datei in sorted(os.listdir(QUELLE)):
         W4 = Matrix.Translation(KOPF4["Neck"] + Vector((0, 0.085, -0.02))) @ Matrix.Scale(k, 4) @ Matrix.Translation(-anker) @ W3      # Oberkante an den Nacken (hinten am Halsansatz)
     netz.parent = None; netz.matrix_world = W4
     for o in [o for o in bpy.data.objects if o is not netz]: bpy.data.objects.remove(o)
-    kn = bpy.data.objects.new(KNOCHEN[alt], None); sc.collection.objects.link(kn); kn.matrix_world = RUHE[KNOCHEN[alt]]; bpy.context.view_layer.update()
+    kn = bpy.data.objects.new(KNOCHEN[alt], None); sc.collection.objects.link(kn); kn.matrix_world = RUHE[KNOCHEN[alt]] @ ACHSEN; bpy.context.view_layer.update()
     netz.parent = kn; netz.matrix_world = W4; netz.name = tid.split(".mobil")[0]
     for st in ("training", "gewoehnlich", "selten", "episch", "legendaer", "mythisch"):
         if netz.name.endswith("." + st): netz.name = netz.name[:-len(st) - 1]
@@ -118,7 +121,7 @@ if opt.get("bogen"):                                                         # b
     W4 = F4["hand.L"] @ rahmen(griff, hoch, -zug).inverted() @ netz.matrix_world                           # Griff in die Faust, Bogen entlang der Waffenachse, Sehne zum Unterarm hin
     netz.parent = None; netz.matrix_world = W4
     for o in [o for o in bpy.data.objects if o is not netz]: bpy.data.objects.remove(o)
-    kn = bpy.data.objects.new("LeftHand", None); sc.collection.objects.link(kn); kn.matrix_world = RUHE["LeftHand"]; bpy.context.view_layer.update(); netz.parent = kn; netz.matrix_world = W4; netz.name = netzname
+    kn = bpy.data.objects.new("LeftHand", None); sc.collection.objects.link(kn); kn.matrix_world = RUHE["LeftHand"] @ ACHSEN; bpy.context.view_layer.update(); netz.parent = kn; netz.matrix_world = W4; netz.name = netzname
     netz["sehne"] = {"form": "Draw", "ruhe_m": round(float((Vector(A_[i]) - griff).dot(zug)), 3), "weg_m": round(float(np.linalg.norm(weg[i])), 3)}   # Draw = (Abstand Zughand–Bogenfaust − ruhe_m) / weg_m
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.export_scene.gltf(filepath=os.path.join(ZIEL, tid + ".glb"), export_format="GLB", use_selection=True, export_animations=False, export_morph=True, export_image_format="WEBP", export_extras=True, export_yup=True)
