@@ -203,9 +203,9 @@
    "objekt": "salon",
    "abgleich": "keiner",
    "daten": {
-    "text": "Nias Salon. Hinter violettem Glas funkeln Fläschchen, Kämme und ein Spiegel mit goldenem Rahmen. Hier verändert die Wandlerin gegen Gold Frisur, Haarfarbe, Bart und Gesichtszüge – Werte, Klasse und Fortschritt bleiben unberührt.",
-    "tat": "bald",
-    "knopf": "Nias Salon – öffnet bald"
+    "text": "Nias Salon. Hinter violettem Glas funkeln Fläschchen, Kämme und ein Spiegel mit goldenem Rahmen. Hier verändert die Wandlerin für 500 Splitter Frisur, Haarfarbe, Bart und Gesichtszüge – Werte, Klasse und Fortschritt bleiben unberührt.",
+    "tat": "salon",
+    "knopf": "Nias Salon"
    }
   },
   {
