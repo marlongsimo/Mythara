@@ -33,7 +33,7 @@ Die Hüte passen genau zur Idee des Nutzers vom 27.11.: Teile mit Zusatzbonus je
 |---|---|---|---|---|
 | **Wüstenwind** (Speer) | **Karawanenräuber** in den Glutsanden (normale Gegner) | 50 | Reichweite **2 Felder** (wie ein Speer); in den Glutsanden 5 % schneller | 1 : 500 je Kill |
 | **Seelenschnitter** (Glefe) | **Der Graue Hauptmann** (untot, alte Wacht; Boss „gefährlich“) | 55 | **Seelenernte:** wer mit ihm einen Gegner tötet, heilt 2 Leben | 1 : 200 je Sieg |
-| **Mondsichel** (Sense) | **die normalen Rabensoldaten**: Novize und Akoluthen des Rabenordens (Rabenmoor, Rabengrund) – Nutzer 30.11. | **40** (Vorschlag, passend zu Gegnern der alten Stufe 28–35) | **Nachtschnitt:** +10 % Max Hit gegen Untote und Rabenkult | **1 : 250** je Kill (Nutzer) |
+| **Mondsichel** (Sense) | **die normalen Rabensoldaten**: Novize und Akoluthen des Rabenordens (Rabenmoor, Rabengrund) – Nutzer 30.11. | **40** (Voraussetzung **Geschick 40**, Nutzer 30.11.) | **Nachtschnitt:** +10 % Max Hit gegen Untote und Rabenkult | **1 : 250** je Kill (Nutzer) |
 | **Arkanum** (Zauberbuch) | **Turmwächter** im Grünen Turm (Ostufer, normaler Gegner) | 55 | einhändig, **Nebenhand frei**; jeder 5. Zauber kostet keine Zeit (sofort der nächste) | 1 : 400 je Kill |
 | **Donnerrad** (Chakram) | **Die Sturmschwinge** (Hüterin des Grauhorns; „gefährlich“) | 65 | fliegt hin und **kehrt zurück**, **ohne Munition**. Nutzer 30.11.: **schneller als ein Kurzbogen** (3 Ticks statt 4), **kürzere Reichweite** (4 statt 6 Felder), **leicht schwächer** (Max Hit etwa 90 % eines Kurzbogens gleicher Stufe). Dazu 10 % je Treffer Betäubung 1 s (Vorschlag) | 1 : 150 je Sieg (zusätzlich zur Rüstung) |
 
@@ -50,6 +50,7 @@ Alle Teile: **handelbar**, Seltenheit „episch“ (Hüte „selten“).
 | Oberfläche | Bilder im Rucksack, Werte im Tooltip |
 
 ## Offen (an den Nutzer)
-1. ~~Mondsichel~~ entschieden: Rabensoldaten, 1 : 250. Stufe 40 passend?
+1. ~~Mondsichel~~ entschieden: Rabensoldaten, 1 : 250, Geschick 40. Gewollt: gegen den Obersten Rabenpriester (schwach gegen Nahkampf, Rabenkult) ist sie für Helden um Stufe 40–55 fast die beste Waffe, eine Nahkampf-Schwester zum Lindenstab (+15 % gegen Untote und Rabenkult).
+- Donnerrad: Betäubung behalten oder nur Tempo?
 2. Passen die **Namen** (Hörnerhelm, Federhut, Sternenhut; die Waffen behalten deine Namen)?
 3. **Stufen und Chancen** so, oder sollen die Teile höher liegen?
