@@ -141,7 +141,89 @@
         "Hair_Wavy": "gewellt, schulterlang"
       }
     },
-    "ruestung": []
+    "ruestung": [
+      {
+        "weg": "nahkampf",
+        "set": "plattenpanzer",
+        "datei": "frau/ruestung/nahkampf/plattenpanzer/quelle.glb",
+        "tripo_name": "ArmorSet_PlateIron_PlainFemale",
+        "art": "metall",
+        "netz_endung": "PlateIron_F",
+        "hinweis": "Grundset, Pendant zum Mann"
+      },
+      {
+        "weg": "nahkampf",
+        "set": "rabenmoor",
+        "datei": "frau/ruestung/nahkampf/rabenmoor/quelle.glb",
+        "tripo_name": "ArmorSet_Rabenmoor_PlainFemale",
+        "art": "metall",
+        "netz_endung": "Rabenmoor_F",
+        "hinweis": "Einordnung Nahkampf vorläufig"
+      },
+      {
+        "weg": "nahkampf",
+        "set": "gladiator",
+        "datei": "frau/ruestung/nahkampf/gladiator/quelle.glb",
+        "tripo_name": "ArmorSet_Gladiator_PlainFemale",
+        "art": "metall",
+        "netz_endung": "Gladiator_F",
+        "hinweis": "Einordnung Nahkampf vorläufig"
+      },
+      {
+        "weg": "nahkampf",
+        "set": "goldadler",
+        "datei": "frau/ruestung/nahkampf/goldadler/quelle.glb",
+        "tripo_name": "ArmorSet_Goldadler_PlainFemale",
+        "art": "metall",
+        "netz_endung": "Goldadler_F",
+        "hinweis": "Einordnung Nahkampf vorläufig"
+      },
+      {
+        "weg": "fernkampf",
+        "set": "waldlaeufer",
+        "datei": "frau/ruestung/fernkampf/waldlaeufer/quelle.glb",
+        "tripo_name": "ArmorSet_Ranger_PlainFemale",
+        "art": "leder",
+        "netz_endung": "Ranger_F",
+        "hinweis": "Grundset, Pendant zum Mann"
+      },
+      {
+        "weg": "fernkampf",
+        "set": "trainingsleder",
+        "datei": "frau/ruestung/fernkampf/trainingsleder/quelle.glb",
+        "tripo_name": "F_TrainingsRange",
+        "art": "leder",
+        "netz_endung": "Leather_F",
+        "hinweis": "nur Oberteil (UpperBody_Leather_F)"
+      },
+      {
+        "weg": "magie",
+        "set": "magier",
+        "datei": "frau/ruestung/magie/magier/quelle.glb",
+        "tripo_name": "ArmorSet_Magier_PlainFemale",
+        "art": "stoff",
+        "netz_endung": "Magier_F",
+        "hinweis": "Grundset, Pendant zum Mann"
+      },
+      {
+        "weg": "magie",
+        "set": "frostmagier",
+        "datei": "frau/ruestung/magie/frostmagier/quelle.glb",
+        "tripo_name": "ArmorSet_Frostmagier_PlainFemale",
+        "art": "stoff",
+        "netz_endung": "Frostmagier_F",
+        "hinweis": "mit Leucht-Textur (Emissive)"
+      },
+      {
+        "weg": "magie",
+        "set": "trainingsrobe",
+        "datei": "frau/ruestung/magie/trainingsrobe/quelle.glb",
+        "tripo_name": "F_Trainingsrobe",
+        "art": "stoff",
+        "netz_endung": "Robe_F",
+        "hinweis": "nur Oberteil (UpperBody_Robe_F)"
+      }
+    ]
   },
   "grundhaltung": {
     "beine": {

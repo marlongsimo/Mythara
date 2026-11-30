@@ -32,6 +32,14 @@ helden.v4/
   frau/
     grundkoerper/grundkoerper.glb   Grundkörper Frau (1,70 m), gleiches Skelett und gleiche Knochennamen, eigene Idle/Walk/Run
     frisuren/quelle.glb             5 Frisuren (Hair_Bob, Hair_Bun, Hair_Ponytail, Hair_SideBraid, Hair_Wavy)
+    ruestung/                       wie beim Mann nach Weg sortiert; Netznamen enden auf _F (z. B. UpperBody_Ranger_F)
+      nahkampf/plattenpanzer/quelle.glb   Grundset Nahkampf (ArmorSet_PlateIron_PlainFemale) – Pendant zum Mann
+      nahkampf/rabenmoor/, gladiator/, goldadler/   weitere Sets (Einordnung in den Weg vorläufig)
+      fernkampf/waldlaeufer/quelle.glb    Grundset Fernkampf (ArmorSet_Ranger_PlainFemale) – Pendant zum Mann
+      fernkampf/trainingsleder/quelle.glb nur Oberteil (F_TrainingsRange)
+      magie/magier/quelle.glb             Grundset Magie (ArmorSet_Magier_PlainFemale) – Pendant zum Mann
+      magie/frostmagier/quelle.glb        weiteres Set, mit Leucht-Textur
+      magie/trainingsrobe/quelle.glb      nur Oberteil (F_Trainingsrobe)
   vorschau/                     Prüfbilder (Stufen, Mattheit, Faust um den Schwertgriff)
 ```
 
@@ -73,7 +81,7 @@ jedes mit eigener Textur (BaseColor, ORM, beim Waldläufer auch Normal).
 | Skelett, Grundkörper Mann | da |
 | Grundsets Mann: Nahkampf, Fernkampf, Magie | da, alle auf demselben Skelett (geprüft, 0 mm Abweichung) |
 | Frau: Grundkörper und 5 Frisuren | da, gleiches Skelett (43 Knochen, gleiche Namen), kleiner und schmaler als der Mann |
-| Frau: Rüstungen | fehlen – die Sets des Mannes passen nicht direkt (andere Proportionen) |
+| Frau: Rüstungen | 7 Sets und 2 einzelne Oberteile da (`frau/ruestung/`), alle auf dem Skelett der Frau (geprüft, 0 mm Abweichung). Rabenmoor, Gladiator, Goldadler, Frostmagier und die beiden Trainings-Oberteile gibt es beim Mann in v4 noch nicht |
 | Frisuren Mann | 5 da (`mann/frisuren/`), sitzen ohne Durchstechen; Textur grau → Haarfarbe per Multiplikation, getestet (`vorschau/haarfarben_test.png`). Grau wirkt zu hell, Zopf (LongBraid) mit Rüstung und Kapuzen noch prüfen |
 | Bärte Mann | 5 da (`mann/baerte/`), Farbe wie Frisuren getestet. Lange Bärte (Long, Braided) liegen über Platte und Waldläufer; im hohen Kragen der Magierrobe stecken sie – **so gewollt** (Entscheidung des Nutzers), keine eigene Regel, Kragen bleibt |
 | unsere 26 Bewegungen (+ `schild_laufen`) | neu gebaut für dieses Skelett, nicht übertragen: `fabrik/v4_bewegungen.py` beschreibt jede Bewegung einmal und rechnet sie für Mann und Frau aus (Aufruf steht im Kopf der Datei). In Abnahme durch den Nutzer – abgenommen ist bisher `hieb2h`; die fertigen Dateien liegen noch nicht im Repo |
