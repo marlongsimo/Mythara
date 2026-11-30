@@ -1,0 +1,1392 @@
+{
+ "figur": "held4mann",
+ "teile": {
+  "kopf.helm.plattenpanzer": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [
+    "schaedel",
+    "gesicht",
+    "hals"
+   ],
+   "haar": false,
+   "bart": false,
+   "bewegungen": [],
+   "stufen": [
+    "gewoehnlich",
+    "selten",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ],
+   "datei": "held4mann.teile/kopf.helm.plattenpanzer.<stufe>.glb"
+  },
+  "ruestung.beine.plattenpanzer": {
+   "art": "huelle",
+   "platz": "beine",
+   "verdeckt": [
+    "beine",
+    "hose"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "stufen": [
+    "gewoehnlich",
+    "selten",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ],
+   "datei": "held4mann.teile/ruestung.beine.plattenpanzer.<stufe>.glb"
+  },
+  "ruestung.brust.plattenpanzer": {
+   "art": "huelle",
+   "platz": "brust",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "stufen": [
+    "gewoehnlich",
+    "selten",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ],
+   "datei": "held4mann.teile/ruestung.brust.plattenpanzer.<stufe>.glb"
+  },
+  "kopf.helm.gladiator": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [
+    "schaedel",
+    "gesicht",
+    "hals"
+   ],
+   "haar": false,
+   "bart": false,
+   "bewegungen": [],
+   "datei": "held4mann.teile/kopf.helm.gladiator.glb"
+  },
+  "ruestung.beine.gladiator": {
+   "art": "huelle",
+   "platz": "beine",
+   "verdeckt": [
+    "beine",
+    "hose"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4mann.teile/ruestung.beine.gladiator.glb"
+  },
+  "ruestung.brust.gladiator": {
+   "art": "huelle",
+   "platz": "brust",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4mann.teile/ruestung.brust.gladiator.glb"
+  },
+  "kopf.helm.rabenmoor": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [
+    "schaedel",
+    "gesicht",
+    "hals"
+   ],
+   "haar": false,
+   "bart": false,
+   "bewegungen": [],
+   "datei": "held4mann.teile/kopf.helm.rabenmoor.glb"
+  },
+  "ruestung.beine.rabenmoor": {
+   "art": "huelle",
+   "platz": "beine",
+   "verdeckt": [
+    "beine"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4mann.teile/ruestung.beine.rabenmoor.glb"
+  },
+  "ruestung.brust.rabenmoor": {
+   "art": "huelle",
+   "platz": "brust",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4mann.teile/ruestung.brust.rabenmoor.glb"
+  },
+  "kopf.helm.waldlaeufer": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [
+    "schaedel",
+    "gesicht",
+    "hals"
+   ],
+   "haar": false,
+   "bart": false,
+   "bewegungen": [],
+   "stufen": [
+    "gewoehnlich",
+    "selten",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ],
+   "datei": "held4mann.teile/kopf.helm.waldlaeufer.<stufe>.glb"
+  },
+  "ruestung.beine.waldlaeufer": {
+   "art": "huelle",
+   "platz": "beine",
+   "verdeckt": [
+    "beine",
+    "hose"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "stufen": [
+    "gewoehnlich",
+    "selten",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ],
+   "datei": "held4mann.teile/ruestung.beine.waldlaeufer.<stufe>.glb"
+  },
+  "ruestung.brust.waldlaeufer": {
+   "art": "huelle",
+   "platz": "brust",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "stufen": [
+    "gewoehnlich",
+    "selten",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ],
+   "datei": "held4mann.teile/ruestung.brust.waldlaeufer.<stufe>.glb"
+  },
+  "kopf.helm.goldadler": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [
+    "schaedel",
+    "gesicht",
+    "hals"
+   ],
+   "haar": false,
+   "bart": false,
+   "bewegungen": [],
+   "datei": "held4mann.teile/kopf.helm.goldadler.glb"
+  },
+  "ruestung.beine.goldadler": {
+   "art": "huelle",
+   "platz": "beine",
+   "verdeckt": [
+    "beine",
+    "hose"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4mann.teile/ruestung.beine.goldadler.glb"
+  },
+  "ruestung.brust.goldadler": {
+   "art": "huelle",
+   "platz": "brust",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4mann.teile/ruestung.brust.goldadler.glb"
+  },
+  "ruestung.brust.trainingsleder": {
+   "art": "huelle",
+   "platz": "brust",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4mann.teile/ruestung.brust.trainingsleder.glb"
+  },
+  "kopf.helm.magier": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [
+    "schaedel",
+    "hals"
+   ],
+   "haar": false,
+   "bart": false,
+   "bewegungen": [],
+   "stufen": [
+    "gewoehnlich",
+    "selten",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ],
+   "datei": "held4mann.teile/kopf.helm.magier.<stufe>.glb"
+  },
+  "ruestung.beine.magier": {
+   "art": "huelle",
+   "platz": "beine",
+   "verdeckt": [
+    "beine",
+    "hose"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "stufen": [
+    "gewoehnlich",
+    "selten",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ],
+   "datei": "held4mann.teile/ruestung.beine.magier.<stufe>.glb"
+  },
+  "ruestung.brust.magier": {
+   "art": "huelle",
+   "platz": "brust",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "stufen": [
+    "gewoehnlich",
+    "selten",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ],
+   "datei": "held4mann.teile/ruestung.brust.magier.<stufe>.glb"
+  },
+  "kopf.helm.frostmagier": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [
+    "schaedel",
+    "hals"
+   ],
+   "haar": false,
+   "bart": false,
+   "bewegungen": [],
+   "datei": "held4mann.teile/kopf.helm.frostmagier.glb"
+  },
+  "ruestung.beine.frostmagier": {
+   "art": "huelle",
+   "platz": "beine",
+   "verdeckt": [
+    "beine",
+    "hose"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4mann.teile/ruestung.beine.frostmagier.glb"
+  },
+  "ruestung.brust.frostmagier": {
+   "art": "huelle",
+   "platz": "brust",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4mann.teile/ruestung.brust.frostmagier.glb"
+  },
+  "ruestung.brust.trainingsrobe": {
+   "art": "huelle",
+   "platz": "brust",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4mann.teile/ruestung.brust.trainingsrobe.glb"
+  },
+  "schild.kreuz": {
+   "art": "starr",
+   "platz": "arm_l",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "stich",
+    "block",
+    "zauber_stab",
+    "armbrust1h",
+    "dolchwurf"
+   ],
+   "datei": "held4mann.teile/schild.kreuz.glb"
+  },
+  "schild.rund": {
+   "art": "starr",
+   "platz": "arm_l",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "stich",
+    "block",
+    "zauber_stab",
+    "armbrust1h",
+    "dolchwurf"
+   ],
+   "datei": "held4mann.teile/schild.rund.glb",
+   "stufen": [
+    "selten",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ]
+  },
+  "schild.sternen": {
+   "art": "starr",
+   "platz": "arm_l",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "stich",
+    "block",
+    "zauber_stab",
+    "armbrust1h",
+    "dolchwurf"
+   ],
+   "datei": "held4mann.teile/schild.sternen.glb",
+   "stufen": [
+    "gewoehnlich",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ]
+  },
+  "schild.wache": {
+   "art": "starr",
+   "platz": "arm_l",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "stich",
+    "block"
+   ],
+   "datei": "held4mann.teile/schild.wache.glb"
+  },
+  "waffe.armbrust": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "armbrust1h"
+   ],
+   "datei": "held4mann.teile/waffe.armbrust.glb"
+  },
+  "waffe.bogen": {
+   "art": "starr",
+   "platz": "hand_l",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "bogen"
+   ],
+   "datei": "held4mann.teile/waffe.bogen.glb"
+  },
+  "waffe.bogen.jagd": {
+   "art": "starr",
+   "platz": "hand_l",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "bogen",
+    "ruhe_bogen",
+    "gehen_bogen",
+    "laufen_bogen"
+   ],
+   "datei": "held4mann.teile/waffe.bogen.jagd.glb",
+   "sehne": {
+    "form": "Draw",
+    "ruhe_m": 0.166,
+    "weg_m": 0.62
+   },
+   "hinweis": "Trainingsbogen des Nutzers ersetzt den Einsteigerbogen; keine Stufen (Entscheidung des Nutzers: Kurz- und Langbogen lösen sie ab)"
+  },
+  "waffe.dolch": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "dolchwurf",
+    "stich"
+   ],
+   "datei": "held4mann.teile/waffe.dolch.glb"
+  },
+  "waffe.eiddolch": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "dolchwurf",
+    "stich"
+   ],
+   "datei": "held4mann.teile/waffe.eiddolch.glb",
+   "stufen": [
+    "gewoehnlich",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ]
+  },
+  "waffe.eidschwert": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "stich",
+    "block"
+   ],
+   "datei": "held4mann.teile/waffe.eidschwert.glb",
+   "stufen": [
+    "gewoehnlich",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ]
+  },
+  "waffe.eidzweihaender": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "gehen",
+    "gehen_2h",
+    "hieb2h",
+    "laufen",
+    "laufen_2h",
+    "ruhe",
+    "ruhe_2h",
+    "tod"
+   ],
+   "datei": "held4mann.teile/waffe.eidzweihaender.glb",
+   "stufen": [
+    "gewoehnlich",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ]
+  },
+  "waffe.langschwert": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "gehen",
+    "gehen_2h",
+    "hieb2h",
+    "laufen",
+    "laufen_2h",
+    "ruhe",
+    "ruhe_2h",
+    "tod"
+   ],
+   "datei": "held4mann.teile/waffe.langschwert.glb"
+  },
+  "waffe.mondbogen.kurz": {
+   "art": "starr",
+   "platz": "hand_l",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "bogen",
+    "ruhe_bogen",
+    "gehen_bogen",
+    "laufen_bogen"
+   ],
+   "datei": "held4mann.teile/waffe.mondbogen.kurz.glb",
+   "stufen": [
+    "gewoehnlich",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ],
+   "sehne": {
+    "form": "Draw",
+    "ruhe_m": 0.141,
+    "weg_m": 0.527
+   },
+   "hinweis": "Kurzbogen aus dem Trainingsbogen des Nutzers (Länge × 0,85), ersetzt das Modell aus v3; Datei ohne Stufe = selten"
+  },
+  "waffe.mondbogen.lang": {
+   "art": "starr",
+   "platz": "hand_l",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "bogen",
+    "ruhe_bogen",
+    "gehen_bogen",
+    "laufen_bogen"
+   ],
+   "datei": "held4mann.teile/waffe.mondbogen.lang.glb",
+   "stufen": [
+    "gewoehnlich",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ],
+   "sehne": {
+    "form": "Draw",
+    "ruhe_m": 0.215,
+    "weg_m": 0.806
+   },
+   "hinweis": "Langbogen aus dem Trainingsbogen des Nutzers (Länge × 1,3), ersetzt das Modell aus v3; Datei ohne Stufe = selten"
+  },
+  "waffe.schwert.ritter": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "stich",
+    "block"
+   ],
+   "datei": "held4mann.teile/waffe.schwert.ritter.glb",
+   "stufen": [
+    "selten",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ]
+  },
+  "waffe.schwert.schildwahrer": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "stich",
+    "block"
+   ],
+   "datei": "held4mann.teile/waffe.schwert.schildwahrer.glb"
+  },
+  "waffe.speer": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "stich2h"
+   ],
+   "datei": "held4mann.teile/waffe.speer.glb"
+  },
+  "waffe.speer.wache": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "stich",
+    "block"
+   ],
+   "datei": "held4mann.teile/waffe.speer.wache.glb"
+  },
+  "waffe.stab.hirte": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "zauber_stab"
+   ],
+   "datei": "held4mann.teile/waffe.stab.hirte.glb",
+   "stufen": [
+    "selten",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ]
+  },
+  "waffe.sternarmbrust": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "armbrust1h"
+   ],
+   "datei": "held4mann.teile/waffe.sternarmbrust.glb",
+   "stufen": [
+    "gewoehnlich",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ]
+  },
+  "waffe.sternbrecher": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "angriff",
+    "block"
+   ],
+   "datei": "held4mann.teile/waffe.sternbrecher.glb",
+   "stufen": [
+    "gewoehnlich",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ]
+  },
+  "waffe.sterndorn": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "stich2h"
+   ],
+   "datei": "held4mann.teile/waffe.sterndorn.glb",
+   "stufen": [
+    "gewoehnlich",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ]
+  },
+  "waffe.sternenszepter": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "zauber_stab"
+   ],
+   "datei": "held4mann.teile/waffe.sternenszepter.glb",
+   "stufen": [
+    "gewoehnlich",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ]
+  },
+  "waffe.waldsaebel": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "stich",
+    "block"
+   ],
+   "datei": "held4mann.teile/waffe.waldsaebel.glb"
+  },
+  "waffe.zeremonienstab": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "zauber_stab"
+   ],
+   "datei": "held4mann.teile/waffe.zeremonienstab.glb"
+  },
+  "waffe.holzbeil": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "angriff"
+   ],
+   "datei": "held4mann.teile/waffe.holzbeil.glb",
+   "stufen": [
+    "training",
+    "gewoehnlich",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ]
+  },
+  "waffe.spitzhacke": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "angriff"
+   ],
+   "datei": "held4mann.teile/waffe.spitzhacke.glb",
+   "stufen": [
+    "training",
+    "gewoehnlich",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ]
+  },
+  "waffe.hammer": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "angriff"
+   ],
+   "datei": "held4mann.teile/waffe.hammer.glb"
+  },
+  "waffe.angelrute": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "angriff"
+   ],
+   "datei": "held4mann.teile/waffe.angelrute.glb"
+  },
+  "waffe.fischreuse": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "angriff"
+   ],
+   "datei": "held4mann.teile/waffe.fischreuse.glb"
+  },
+  "waffe.sichel": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "angriff"
+   ],
+   "datei": "held4mann.teile/waffe.sichel.glb"
+  },
+  "waffe.klinge_hauptmann": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "stich",
+    "block"
+   ],
+   "datei": "held4mann.teile/waffe.klinge_hauptmann.glb"
+  },
+  "waffe.echoschneide": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "stich",
+    "block"
+   ],
+   "datei": "held4mann.teile/waffe.echoschneide.glb"
+  },
+  "waffe.seelenbogen": {
+   "art": "starr",
+   "platz": "hand_l",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "bogen"
+   ],
+   "datei": "held4mann.teile/waffe.seelenbogen.glb"
+  },
+  "waffe.seelenfokus": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "zauber_stab"
+   ],
+   "datei": "held4mann.teile/waffe.seelenfokus.glb"
+  },
+  "schild.turm.steinvogt": {
+   "art": "starr",
+   "platz": "arm_l",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "stich",
+    "block",
+    "zauber_stab",
+    "armbrust1h",
+    "dolchwurf"
+   ],
+   "datei": "held4mann.teile/schild.turm.steinvogt.glb"
+  },
+  "schild.glutstein": {
+   "art": "starr",
+   "platz": "arm_l",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "stich",
+    "block",
+    "zauber_stab",
+    "armbrust1h",
+    "dolchwurf"
+   ],
+   "datei": "held4mann.teile/schild.glutstein.glb"
+  },
+  "ruestung.umhang.rotmantel": {
+   "art": "starr",
+   "platz": "umhang",
+   "bewegungen": [],
+   "datei": "held4mann.teile/ruestung.umhang.rotmantel.glb",
+   "verdeckt": [],
+   "haar": true,
+   "bart": true
+  },
+  "ruestung.umhang.wacht_grau": {
+   "art": "starr",
+   "platz": "umhang",
+   "bewegungen": [],
+   "datei": "held4mann.teile/ruestung.umhang.wacht_grau.glb",
+   "verdeckt": [],
+   "haar": true,
+   "bart": true
+  },
+  "waffe.rabenfokus": {
+   "art": "starr",
+   "platz": "hand_l",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "zauber_stab",
+    "stich"
+   ],
+   "datei": "held4mann.teile/waffe.rabenfokus.glb"
+  },
+  "waffe.bogen.hartwig": {
+   "art": "starr",
+   "platz": "hand_l",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "bogen"
+   ],
+   "datei": "held4mann.teile/waffe.bogen.hartwig.glb"
+  },
+  "waffe.lindenstab": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "zauber_stab"
+   ],
+   "datei": "held4mann.teile/waffe.lindenstab.glb"
+  },
+  "waffe.bogen.wache": {
+   "art": "starr",
+   "platz": "hand_l",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "bogen",
+    "ruhe_bogen",
+    "gehen_bogen",
+    "laufen_bogen"
+   ],
+   "datei": "held4mann.teile/waffe.bogen.wache.glb",
+   "sehne": {
+    "form": "Draw",
+    "ruhe_m": 0.166,
+    "weg_m": 0.62
+   },
+   "hinweis": "Wachbogen: Trainingsbogen in den Farben der Wacht (neu in v4; v3 zeigte dafür waffe.bogen.jagd)"
+  },
+  "kopf.helm.fellhaube": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [
+    "schaedel"
+   ],
+   "haar": false,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4mann.teile/kopf.helm.fellhaube.glb"
+  },
+  "kopf.haar.offen": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "kopf.haar.langzopf": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "kopf.haar.stachel": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "kopf.haar.knoten": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "kopf.haar.undercut": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "kopf.bart.zoepfe": {
+   "art": "huelle",
+   "platz": "bart",
+   "bewegungen": []
+  },
+  "kopf.bart.vollbart": {
+   "art": "huelle",
+   "platz": "bart",
+   "bewegungen": []
+  },
+  "kopf.bart.spitzbart": {
+   "art": "huelle",
+   "platz": "bart",
+   "bewegungen": []
+  },
+  "kopf.bart.lang": {
+   "art": "huelle",
+   "platz": "bart",
+   "bewegungen": []
+  },
+  "kopf.bart.kurz": {
+   "art": "huelle",
+   "platz": "bart",
+   "bewegungen": []
+  },
+  "koerper.schaedel": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.rumpf": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.beine": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.haende": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.fuesse": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.gesicht": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.hals": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.hose": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  }
+ },
+ "aktionen": {
+  "angeln": {
+   "dauer": 2.5,
+   "schleife": false
+  },
+  "angeln_einholen": {
+   "dauer": 1.0,
+   "schleife": true
+  },
+  "angeln_warten": {
+   "dauer": 2.0,
+   "schleife": true
+  },
+  "angriff": {
+   "dauer": 1.0,
+   "schleife": false
+  },
+  "armbrust1h": {
+   "dauer": 1.0,
+   "schleife": false
+  },
+  "block": {
+   "dauer": 0.333,
+   "schleife": false
+  },
+  "bogen": {
+   "dauer": 1.0,
+   "schleife": false
+  },
+  "dolchwurf": {
+   "dauer": 1.0,
+   "schleife": false
+  },
+  "gehen": {
+   "dauer": 1.067,
+   "schleife": true
+  },
+  "gehen_2h": {
+   "dauer": 1.067,
+   "schleife": true
+  },
+  "gehen_bogen": {
+   "dauer": 1.067,
+   "schleife": true
+  },
+  "hieb2h": {
+   "dauer": 1.0,
+   "schleife": false
+  },
+  "laufen": {
+   "dauer": 0.667,
+   "schleife": true
+  },
+  "laufen_2h": {
+   "dauer": 0.667,
+   "schleife": true
+  },
+  "laufen_bogen": {
+   "dauer": 0.667,
+   "schleife": true
+  },
+  "ruhe": {
+   "dauer": 8.0,
+   "schleife": true
+  },
+  "ruhe_2h": {
+   "dauer": 8.0,
+   "schleife": true
+  },
+  "ruhe_bogen": {
+   "dauer": 8.0,
+   "schleife": true
+  },
+  "schild_laufen": {
+   "dauer": 1.067,
+   "schleife": true
+  },
+  "stich": {
+   "dauer": 1.0,
+   "schleife": false
+  },
+  "stich2h": {
+   "dauer": 1.0,
+   "schleife": false
+  },
+  "teleport_weg": {
+   "dauer": 0.9,
+   "schleife": false
+  },
+  "tod": {
+   "dauer": 1.3,
+   "schleife": false
+  },
+  "trinken": {
+   "dauer": 1.5,
+   "schleife": false
+  },
+  "werk_fuegen": {
+   "dauer": 1.4,
+   "schleife": true
+  },
+  "werk_hammer": {
+   "dauer": 1.1,
+   "schleife": true
+  },
+  "werk_ofen": {
+   "dauer": 2.0,
+   "schleife": true
+  },
+  "werk_schnitzen": {
+   "dauer": 1.2,
+   "schleife": true
+  },
+  "werk_weben": {
+   "dauer": 1.6,
+   "schleife": true
+  },
+  "zauber_stab": {
+   "dauer": 1.0,
+   "schleife": false
+  }
+ },
+ "frisuren": [
+  {
+   "id": "offen",
+   "name": "Schulterlang",
+   "teil": "kopf.haar.offen",
+   "gebaut": [
+    170,
+    170,
+    170
+   ]
+  },
+  {
+   "id": "langzopf",
+   "name": "Langer Zopf",
+   "teil": "kopf.haar.langzopf",
+   "gebaut": [
+    167,
+    167,
+    166
+   ]
+  },
+  {
+   "id": "stachel",
+   "name": "Stachelig",
+   "teil": "kopf.haar.stachel",
+   "gebaut": [
+    180,
+    180,
+    180
+   ]
+  },
+  {
+   "id": "knoten",
+   "name": "Haarknoten",
+   "teil": "kopf.haar.knoten",
+   "gebaut": [
+    180,
+    180,
+    180
+   ]
+  },
+  {
+   "id": "undercut",
+   "name": "Undercut",
+   "teil": "kopf.haar.undercut",
+   "gebaut": [
+    182,
+    182,
+    182
+   ]
+  }
+ ],
+ "baerte": [
+  {
+   "id": "zoepfe",
+   "name": "Bartzöpfe",
+   "teil": "kopf.bart.zoepfe",
+   "gebaut": [
+    171,
+    171,
+    171
+   ]
+  },
+  {
+   "id": "vollbart",
+   "name": "Vollbart",
+   "teil": "kopf.bart.vollbart",
+   "gebaut": [
+    175,
+    175,
+    175
+   ]
+  },
+  {
+   "id": "spitzbart",
+   "name": "Spitzbart",
+   "teil": "kopf.bart.spitzbart",
+   "gebaut": [
+    194,
+    194,
+    194
+   ]
+  },
+  {
+   "id": "lang",
+   "name": "Langer Bart",
+   "teil": "kopf.bart.lang",
+   "gebaut": [
+    169,
+    169,
+    169
+   ]
+  },
+  {
+   "id": "kurz",
+   "name": "Kurzer Bart",
+   "teil": "kopf.bart.kurz",
+   "gebaut": [
+    201,
+    201,
+    201
+   ]
+  }
+ ],
+ "hautfarben": [
+  "hell",
+  "mittel",
+  "oliv",
+  "braun",
+  "dunkel"
+ ],
+ "haut_textur": "held4mann.haut.<farbe>.webp",
+ "ersetzt": {
+  "kopf.helm.eisenwacht": "kopf.helm.plattenpanzer",
+  "ruestung.brust.eisenwacht": "ruestung.brust.plattenpanzer",
+  "ruestung.beine.eisenschienen": "ruestung.beine.plattenpanzer",
+  "kopf.helm.jaegerkapuze": "kopf.helm.waldlaeufer",
+  "ruestung.brust.jaeger": "ruestung.brust.waldlaeufer",
+  "ruestung.beine.jaeger": "ruestung.beine.waldlaeufer",
+  "kopf.helm.magierkapuze": "kopf.helm.magier",
+  "ruestung.brust.magier": "ruestung.brust.magier",
+  "ruestung.beine.magierrock": "ruestung.beine.magier",
+  "kopf.helm.rabe": "kopf.helm.rabenmoor",
+  "ruestung.brust.rabe": "ruestung.brust.rabenmoor",
+  "ruestung.beine.rabe": "ruestung.beine.rabenmoor",
+  "kopf.helm.steinvogt": "kopf.helm.gladiator",
+  "ruestung.brust.steinvogt": "ruestung.brust.gladiator",
+  "ruestung.beine.steinvogt": "ruestung.beine.gladiator",
+  "kopf.helm.sturmfeder": "kopf.helm.goldadler",
+  "ruestung.brust.sturmfeder": "ruestung.brust.goldadler",
+  "ruestung.beine.sturmfeder": "ruestung.beine.goldadler",
+  "kopf.helm.frostschleier": "kopf.helm.frostmagier",
+  "ruestung.brust.frostschleier": "ruestung.brust.frostmagier",
+  "ruestung.beine.frostschleier": "ruestung.beine.frostmagier",
+  "ruestung.brust.lederpanzer": "ruestung.brust.trainingsleder",
+  "ruestung.brust.magiepanzer": "ruestung.brust.trainingsrobe",
+  "kopf.helm.fellhaube": "kopf.helm.fellhaube"
+ },
+ "frisur_ersetzt": {
+  "glatze": "glatze",
+  "militaer": "undercut",
+  "undercut_bun": "knoten",
+  "zerzaust": "stachel",
+  "zopf_eng": "langzopf",
+  "scheitel": "offen"
+ },
+ "bart_ersetzt": {
+  "ohne": "ohne",
+  "stoppeln": "kurz",
+  "vollbart": "vollbart",
+  "hufeisen": "spitzbart",
+  "schnurrbart": "spitzbart",
+  "wikinger": "lang"
+ }
+}
