@@ -77,11 +77,11 @@ BEWEGUNGEN += [
     ("bogen", 1.0, False, None, [
         K(0.00, **BOGEN, faustR=0.6),
         K(0.15, waffeL=(0.25, -0.34, -0.26, 0, -0.7, 0.7)),
-        K(0.28, becken=(0, 0, -6), ruecken=(-2, 0, -6), kopf=(0, 0, 8), waffeL=(0.21, -0.49, 0.05, 0, 0, 1), fussR=(0, 0.16, 0, 30, 0), fussL=(0, -0.10, 0, 0, 0), armR=(60, 20, 0), ellR=(110, 0), zugR=0.30),
+        K(0.28, becken=(0, 0, -6), ruecken=(-2, 0, -6), kopf=(0, 0, 8), waffeL=(0.21, -0.54, 0.05, 0, 0, 1), fussR=(0, 0.16, 0, 30, 0), fussL=(0, -0.10, 0, 0, 0), armR=(60, 20, 0), ellR=(110, 0), zugR=0.30),
         K(0.55, ruecken=(-4, 0, -8), zugR=0.9),
         K(0.66, zugR=0.9),
         K(0.72, zugR=None, armR=(40, 40, -10), ellR=(115, 0), faustR=0.2),
-        K(0.80, waffeL=(0.21, -0.49, 0.05, 0, 0, 1)),
+        K(0.80, waffeL=(0.21, -0.54, 0.05, 0, 0, 1)),
         K(0.90, waffeL=(0.25, -0.34, -0.26, 0, -0.7, 0.7)),
         K(1.00, **NULL, **BOGEN, armR=(0, 0, 0), ellR=(0, 0), faustR=0.6),
     ]),
@@ -333,7 +333,12 @@ def auswerten(werte, B):
     if werte.get("waffeL") is not None:                                      # linke Hand: Griffpunkt und Richtung der Waffe vorgegeben (Bogen: Richtung = oberer Wurfarm)
         x, y, z, dx, dy, dz = werte["waffeL"]; C = W["UpperChest"].to_3x3(); PL = M["UpperChest"].to_translation() + C @ (Vector((x, y, z)) * MASS)
         polL = C @ Vector(werte.get("ellbogenL", (0.9, -0.35, -0.7)))
-        arm_ik("Left", beste_hand("Left", -(C @ Vector((dx, dy, dz))).normalized(), PL, polL, M["LeftUpperArm"].to_translation()), PL, polL)
+        aL = -(C @ Vector((dx, dy, dz))).normalized(); sL = M["LeftUpperArm"].to_translation(); lang = (GP["LeftLowerArm"] - GP["LeftUpperArm"]).length + (GP["LeftHand"] - GP["LeftLowerArm"]).length
+        for _ in range(4):                                                   # außer Reichweite (kürzere Arme): Griffpunkt zur Schulter holen, bis der Arm zu 95 % gestreckt ist
+            RhL = beste_hand("Left", aL, PL, polL, sL); hgL = PL - RhL.to_3x3() @ GRIFF["Left"][0]; zuviel = (hgL - sL).length - 0.95 * lang
+            if zuviel <= 0.002: break
+            PL = PL - (PL - sL).normalized() * zuviel
+        arm_ik("Left", RhL, PL, polL)
     if werte.get("greifL") is not None:                                                    # linke Hand an die Waffe der rechten: fester Punkt am Griff, Hand in Verlängerung des Unterarms
         PR = M["RightHand"] @ GRIFF["Right"][0]; achse = (M["RightHand"].to_3x3() @ GRIFF["Right"][1]).normalized(); PL = PR + achse * werte["greifL"] * MASS
         polL = W["UpperChest"].to_3x3() @ Vector(werte.get("ellbogenL", (0.9, -0.35, -0.7)))
