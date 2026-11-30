@@ -86,7 +86,19 @@
         "datei": "mann/entwuerfe/prototyp/",
         "hinweis": "erster Test auf 23-Knochen-Skelett"
       }
-    ]
+    ],
+    "frisuren": {
+      "datei": "mann/frisuren/quelle.glb",
+      "tripo_name": "M_Haare",
+      "textur": "grau (Helligkeit ~116/255), wird mit der Haarfarbe multipliziert",
+      "netze": {
+        "Hair_Flow": "schulterlang offen",
+        "Hair_LongBraid": "lang mit Zopf (Gewicht auch UpperChest)",
+        "Hair_Spiky": "kurz stachelig",
+        "Hair_TopKnot": "Knoten oben",
+        "Hair_Undercut": "Undercut"
+      }
+    }
   },
   "frau": null,
   "grundhaltung": {
