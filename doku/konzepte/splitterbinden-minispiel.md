@@ -45,7 +45,7 @@ Prototyp zum Ausprobieren: https://claude.ai/artifact/2kCbWbVvKsCFhQ2aBoRdhE
 ## Belohnung: Lichtmarken zum Eintauschen (Nutzer 30.11.)
 
 Am Ende jedes Durchgangs bekommt man neben den XP **Lichtmarken** (Name-Vorschlag): etwa **1 Marke je 4 Punkte**, dazu **+1 je Laterne**, die am Ende noch brennt. Ein guter Durchgang bringt etwa **15–25 Marken**.
-Die Marken sind **gebunden** (nicht handelbar), damit man sie selbst erspielt.
+**Lichtmarken als Gegenstand (Nutzer 30.11.):** stapelbar im **Rucksack** und in der **Bank**; **nicht handelbar**, können **nicht auf den Boden**. **Ablegen zerstört sie**, nach einem Bestätigungsfenster („Lichtmarken wirklich zerstören?“). Beim Tod gelten sie als nicht handelbar, gehen also nie verloren.
 
 Eintauschen beim **Lichterhüter** vor der Grotte (Preise sind Richtwerte):
 
@@ -60,7 +60,18 @@ Also etwa **10–15 Durchgänge** für ein Teil (zwei bis drei Stunden Spiel).
 
 ## Lichtkiste: Rohstoffe nach den eigenen Berufen (Nutzer 30.11.: Chancen und Mengen passen)
 
-Neben XP und Marken öffnet man am Ende jedes Durchgangs die **Lichtkiste**. Sie würfelt **von Anfang an 1–3 Mal** (zufällig, auch bei einem schwachen Durchgang), dazu **+1 Wurf je 10 Punkte**, insgesamt höchstens 8 Würfe (Nutzer 30.11.).
+**Ablauf (Nutzer 30.11.):**
+1. Nach jedem **erfolgreichen Durchgang** wird beim Helden eine **Lootchance** vermerkt (kein Gegenstand, ein Zähler). Mehrere Lootchancen sammeln sich.
+2. Eingelöst wird an der **Lichtkiste** vor der Grotte, eine Lootchance je Öffnen.
+3. **Erster Wurf:** Er entscheidet, wie viele Beutewürfe man bekommt:
+
+| Beutewürfe | Chance |
+|---|---|
+| 1 | 50 % |
+| 2 | 35 % |
+| 3 | 15 % |
+
+4. Danach wird **so oft entlang der Tabelle unten** gewürfelt. Die Belohnungen **zählen zusammen** (gleiche Rohstoffe addieren sich) und erscheinen gesammelt im **Belohnungsfenster**.
 **Die Rohstoffe richten sich nach den anderen Berufen des Helden:** Man bekommt die **höchste Stufe, die man selbst abbauen könnte**, in 25 % der Fälle eine Stufe darunter. Zunft-Rohstoffe (Mondsalbei, Silberbarsch und höher) gibt es hier nicht, die bleiben den Zunfthäusern.
 
 | Wurf | Chance je Wurf | Menge | richtet sich nach |
@@ -87,5 +98,6 @@ Die Ausrüstung (Handschuhe, Schuhe) gibt es **nur** über die Marken. Kein Pet 
 - Handschuhe und Schuhe setzen die **neuen Plätze Hände und Füße** voraus (Systeme, Oberfläche, Figuren; siehe Gesprächsstand 30.11.).
 
 ## Offen
+- Was zählt als **erfolgreicher Durchgang**? Vorschlag: der Durchgang ist zu Ende gespielt und **mindestens eine Laterne brennt noch**.
 - Handschuhe und Schuhe: Ideen und Werte des Nutzers.
 - Name des Lichterhüters, Punktepreise, genauer Eintritt.
