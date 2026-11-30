@@ -239,7 +239,7 @@ Zuletzt aktualisiert: 26.11.2026.
   - **Abgenommen (Nutzer 30.11.):**
     - Alle 30 Bewegungen.
     - Bogen: starr in der linken Hand. Im Stehen, Gehen und Laufen hängt er waagerecht am Arm, beim Schießen hebt sich der gestreckte Arm und der Bogen steht senkrecht.
-    - Ein neuer Trainingsbogen ersetzt den Einsteigerbogen zu Beginn. Es gibt ihn als Wachbogen und in 5 Stufen.
+    - Ein neuer Trainingsbogen ersetzt den Einsteigerbogen zu Beginn. Es gibt ihn als Wachbogen und in 5 Stufen. **Die 5 Stufen werden keine eigenen Gegenstände** (Nutzer 30.11.): Der Startbogen (`jagdbogen`) bleibt der einzige Trainingsbogen und bekommt nur das neue Modell.
     - Stufenfärbung der Grundsets Plattenpanzer, Waldläufer und Magier.
     - Fellhaube: neues v4-Modell. Der Bart bleibt sichtbar, wo man das ganze Gesicht sieht.
     - Weiter drei Rüstungsplätze.
