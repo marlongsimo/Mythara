@@ -104,4 +104,5 @@ jedes mit eigener Textur (BaseColor, ORM, beim Waldläufer auch Normal).
 | Hautfarben | die 5 Hautfarben des Heldeneditors für beide Körper: `fabrik/hautfarben.py <grundkoerper.glb> <ziel> <name> groesse=2048 bezug=85` (eine Körpertextur je Hautfarbe, Kleidung bleibt), Bild `vorschau/hautfarben.png` |
 | Stufen-Skala für die drei Grundsets | gebaut (`fabrik/v4_stufe.py`), Abnahme durch den Nutzer offen; Boss-Sets, Rabenmoor und Trainings-Oberteile bleiben wie geliefert |
 | Mattheit im Spiel-Licht prüfen | offen |
-| Ins Spiel: Knochennamen, Teil-Dateien, Regeln (`verdeckt`, Haut), Handy-Fassungen | später |
+| Spieldateien | gebaut und im Repo: `img/figuren-echt3d/held4mann.*`, `held4frau.*` (Grundfigur, Rüstungsteile in Stufen, Waffen, Schilde, Umhänge, Hauttexturen, Handy-Fassungen) – siehe `UEBERGABE.md` |
+| Ins Spiel | Client-Umbau: Issue #204 (Systeme); Gegenstände zuordnen: Issue #205 (Integration); Fellhaube ohne v4-Modell (Entscheidung des Nutzers offen); Trainingsbogen noch kein Spielteil |
