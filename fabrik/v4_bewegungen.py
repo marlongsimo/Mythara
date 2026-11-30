@@ -11,6 +11,8 @@ gegenüber der Grundhaltung, in Körperachsen (x = links, y = hinten, z = oben),
   becken=(vor, seit, dreh)  becken_pos=(x, y, z in m, mal Beinlänge/0,8)  ruecken=(vor, seit, dreh; verteilt auf Spine, Chest, UpperChest)
   kopf=(nick, neig, dreh)   armR/armL=(vor, seit, dreh)   ellR/ellL=(beuge, dreh)   handR/handL=(beuge, ulnar, dreh)
   faustR/faustL=0…1 (Finger schließen)   greifL=d: linke Hand fasst die Waffe der rechten, d m neben deren Faust (+ = zum Knauf)
+  waffeR=(x, y, z, dx, dy, dz): Griff der rechten Hand an diesem Punkt (m, relativ zur oberen Brust, Körperachsen) und Klinge in diese Richtung –
+    der Arm richtet sich per IK danach (genauer als Gelenkwinkel)
   (None schaltet greifL/zugR wieder ab)   zugR=d: rechte Hand zieht die Sehne des Bogens in der linken, d m hinter deren Faust (Arme dafür per IK)   fussR/fussL=(x, y, z in m, dreh, ferse) – Füße per Zwei-Knochen-IK, sonst stehen sie fest
 „basis“: statt der festen Grundhaltung läuft eine Bewegung des Modells darunter (Idle, Walk, Run); beschriebene Gelenke liegen darüber.
 """
@@ -51,15 +53,15 @@ BEWEGUNGEN = [
 LOCKER = dict(faustR=0.85, faustL=0.45, handR=(0, 22, 0))                   # Grundbewegungen des Modells: rechte Hand hält, linke locker, Klinge leicht gesenkt
 for i_, b_ in enumerate(BEWEGUNGEN):
     if b_[3] and not b_[4]: BEWEGUNGEN[i_] = (b_[0], b_[1], b_[2], b_[3], [K(0, **LOCKER)])
-ZWEIHAND = dict(armR=(42, -14, 0), ellR=(72, 0), handR=(0, 8, 0), faustR=1, faustL=1, greifL=0.13, armL=(30, 0, 20), ellL=(70, 0))   # Zweihänder vor dem Körper, Spitze schräg nach oben
+ZWEIHAND = dict(waffeR=(0, -0.42, 0.02, 0, -0.35, 1.0), faustR=1, faustL=1, greifL=0.09)   # Zweihänder vor dem Körper, Spitze schräg nach oben
 NULL = dict(becken=(0, 0, 0), becken_pos=(0, 0, 0), ruecken=(0, 0, 0), kopf=(0, 0, 0), fussL=(0, 0, 0, 0, 0), fussR=(0, 0, 0, 0, 0))
 BEWEGUNGEN += [
-    # Zweihandschwert: über die rechte Schulter ausholen, schräg nach links unten durchziehen
+    # Zweihandschwert: mit beiden Armen mittig über den Kopf, dann nach vorn unten schlagen (beide Arme bleiben vor dem Körper)
     ("hieb2h", 1.0, False, None, [
         K(0.00, **ZWEIHAND, **NULL),
-        K(0.30, becken=(-2, 0, -12), becken_pos=(0, 0.04, 0), ruecken=(-3, -3, -20), kopf=(2, 0, 26), armR=(42, 34, 0), ellR=(112, 0), handR=(0, 6, 0), fussL=(0, -0.06, 0, 0, 0)),   # schräg seitlich nach hinten rechts, der linke Unterarm kommt kurz vor das Gesicht
-        K(0.48, becken=(8, 0, 18), becken_pos=(0, -0.12, -0.08), ruecken=(16, 4, 30), kopf=(-8, 0, -36), armR=(62, -12, 0), ellR=(32, 0), handR=(0, 26, 0), fussL=(0, -0.28, 0, 0, 0), fussR=(0, 0.03, 0, 10, 14)),
-        K(0.62, becken=(12, 0, 30), becken_pos=(0, -0.12, -0.11), ruecken=(22, 6, 40), kopf=(-12, 0, -50), armR=(30, -24, 0), ellR=(24, 0), handR=(0, 34, 0), fussL=(0, -0.28, 0, 0, 0), fussR=(0, 0.03, 0, 10, 14)),
+        K(0.32, becken=(-3, 0, 0), becken_pos=(0, 0.03, 0.01), ruecken=(-8, 0, 0), kopf=(4, 0, 0), waffeR=(0, -0.14, 0.42, 0, 0.55, 0.85), fussL=(0, -0.05, 0, 0, 0)),
+        K(0.50, becken=(8, 0, 0), becken_pos=(0, -0.10, -0.07), ruecken=(16, 0, 0), kopf=(-8, 0, 0), waffeR=(0, -0.45, 0.10, 0, -0.9, 0.45), fussL=(0, -0.26, 0, 0, 0), fussR=(0, 0.03, 0, 8, 14)),
+        K(0.62, becken=(12, 0, 0), becken_pos=(0, -0.10, -0.10), ruecken=(24, 0, 0), kopf=(-12, 0, 0), waffeR=(0, -0.45, -0.02, 0, -0.95, -0.3), fussL=(0, -0.26, 0, 0, 0), fussR=(0, 0.03, 0, 8, 14)),
         K(1.00, **ZWEIHAND, **NULL),
     ]),
     # Schild heben und halten (bleibt am Ende stehen)
@@ -70,7 +72,7 @@ BEWEGUNGEN += [
     # Bogen: seitlich drehen, Bogenarm heben, Sehne zur Wange ziehen, lösen, senken
     ("bogen", 1.0, False, None, [
         K(0.00, faustL=1, faustR=0.6, armL=(20, 4, 0), ellL=(30, 0)),
-        K(0.28, becken=(0, 0, -6), ruecken=(-2, 0, -6), kopf=(0, 0, 8), armL=(84, 2, 0), ellL=(4, 0), handL=(0, 0, 0), fussR=(0, 0.16, 0, 30, 0), fussL=(0, -0.10, 0, 0, 0), armR=(60, 20, 0), ellR=(110, 0), zugR=0.18),
+        K(0.28, becken=(0, 0, -6), ruecken=(-2, 0, -6), kopf=(0, 0, 8), armL=(84, 2, 0), ellL=(4, 0), handL=(0, 0, 0), fussR=(0, 0.16, 0, 30, 0), fussL=(0, -0.10, 0, 0, 0), armR=(60, 20, 0), ellR=(110, 0), zugR=0.34),
         K(0.55, ruecken=(-4, 0, -8), zugR=0.9),
         K(0.66, zugR=0.9),
         K(0.72, zugR=None, armR=(40, 40, -10), ellR=(115, 0), faustR=0.2),
@@ -114,7 +116,7 @@ for seite in ("Right", "Left"):
     b1 = sum((GP[seite + f + "1"] for f in ("Index", "Middle", "Ring", "Little")), Vector()) / 4; b2 = sum((GP[seite + f + "2"] for f in ("Index", "Middle", "Ring", "Little")), Vector()) / 4
     reihe = (GP[seite + "Little1"] - GP[seite + "Index1"]).normalized(); laengs = (b1 - GP[seite + "Hand"]).normalized()
     knauf = Matrix.Rotation(math.radians(-NEIG), 3, reihe.cross(laengs).normalized()) @ reihe; inv = G[seite + "Hand"].inverted()
-    GRIFF[seite] = (inv @ (b1 * 0.6 + b2 * 0.4), inv.to_3x3() @ knauf)          # Griffmitte und Waffenachse (zum Knauf) im Raum der Hand
+    GRIFF[seite] = (inv @ (b1 * 0.6 + b2 * 0.4), inv.to_3x3() @ knauf, inv.to_3x3() @ laengs)          # Griffmitte und Waffenachse (zum Knauf) im Raum der Hand
 arm.animation_data.action = None
 for pb in arm.pose.bones: pb.rotation_mode = "QUATERNION"; pb.matrix_basis.identity()
 
@@ -125,6 +127,9 @@ def zwei_knochen(huefte, ziel, l1, l2, vorn):
     d = ziel - huefte; L = min(d.length, (l1 + l2) * 0.999); L = max(L, abs(l1 - l2) + 1e-4); e = d.normalized()
     a_ = (l1 * l1 - l2 * l2 + L * L) / (2 * L); h = math.sqrt(max(0.0, l1 * l1 - a_ * a_)); q = (vorn - e * vorn.dot(e)); q = q.normalized() if q.length > 1e-6 else Vector((0, -1, 0))
     return huefte + e * a_ + q * h, huefte + e * L
+RUMPF = (0.15 * MASS, -0.19 * MASS, 0.16 * MASS)                              # halbe Breite und Tiefe (vorn, hinten) des Rumpfs um die obere Brust
+ZEIT = [0.0]
+STRECK = {}                                                                  # größte Armstreckung je Bewegung (1 = ganz gestreckt: der Arm läuft dann gerade, oft durch den Körper)
 def auswerten(werte, B):
     """werte: Gelenkwerte (fehlend = Grundhaltung bzw. Basis), B: Basis-Pose (Matrizen) → Matrizen aller Knochen (Armaturraum)"""
     WB = {n: rot(B[n]) @ GR[n].inverted() for n in KNOCHEN}                 # Weltdrehung der Basis gegenüber der Grundhaltung
@@ -161,17 +166,32 @@ def auswerten(werte, B):
     def arm_ik(seite, hand_dreh, griffpunkt, ellbogen):
         o, u, h = seite + "UpperArm", seite + "LowerArm", seite + "Hand"; Rw = hand_dreh.to_3x3()
         handgelenk = griffpunkt - Rw @ GRIFF[seite][0]                         # M[h] = T(Handgelenk) @ hand_dreh; die Griffmitte liegt im Raum der Hand
-        sp = M[o].to_translation(); ell, hg = zwei_knochen(sp, handgelenk, (GP[u] - GP[o]).length, (GP[h] - GP[u]).length, ellbogen)
+        sp = M[o].to_translation(); STRECK[seite] = max(STRECK.get(seite, 0), (handgelenk - sp).length / ((GP[u] - GP[o]).length + (GP[h] - GP[u]).length))
+        ell, hg = zwei_knochen(sp, handgelenk, (GP[u] - GP[o]).length, (GP[h] - GP[u]).length, ellbogen)
         M[o] = Matrix.Translation(sp) @ (GP[u] - GP[o]).rotation_difference(ell - sp).to_matrix().to_4x4() @ GR[o]
         M[u] = Matrix.Translation(ell) @ (GP[h] - GP[u]).rotation_difference(hg - ell).to_matrix().to_4x4() @ GR[u]
         M[h] = Matrix.Translation(hg) @ hand_dreh
+        for f_ in (0.0, 0.35, 0.7):                                          # läuft der Unterarm durch den Rumpf? (Punkte im Raum der oberen Brust)
+            q_ = M["UpperChest"].inverted() @ (ell + (hg - ell) * f_); q_ = M["UpperChest"].to_3x3() @ q_   # zurück in Körperachsen relativ zur Brust
+            q_ = W["UpperChest"].to_3x3().inverted() @ (ell + (hg - ell) * f_ - M["UpperChest"].to_translation())
+            if (q_.x / (RUMPF[0] * 1.15)) ** 2 + (q_.y / (RUMPF[1] if q_.y < 0 else RUMPF[2])) ** 2 < 1 and -0.45 * MASS < q_.z < 0.12 * MASS: STRECK["im Rumpf " + seite] = 1.0; STRECK.setdefault("_wo", []).append((round(ZEIT[0], 2), round(f_, 2), round(q_.x, 2), round(q_.y, 2), round(q_.z, 2)))
         for n in KNOCHEN:                                                    # Finger starr mitnehmen (werden unten ggf. geschlossen)
             if n.startswith(seite) and ELTERN[n] and n not in (o, u, h) and any(x in n for x in ("Index", "Middle", "Ring", "Little", "Thumb")): M[n] = M[ELTERN[n]] @ lokal(n)
+    if "waffeR" in werte:                                                    # rechte Hand: Griffpunkt und Klingenrichtung vorgegeben
+        x, y, z, dx, dy, dz = werte["waffeR"]; C = W["UpperChest"].to_3x3(); P = M["UpperChest"].to_translation() + C @ (Vector((x, y, z)) * MASS)
+        a_w = -(C @ Vector((dx, dy, dz))).normalized(); a_l, l_l = GRIFF["Right"][1].normalized(), GRIFF["Right"][2]
+        def rahmen(a_, l_):
+            l2 = (l_ - a_ * l_.dot(a_)).normalized(); return Matrix((a_, l2, a_.cross(l2))).transposed()
+        unterarm = (P - M["RightUpperArm"].to_translation()).normalized(); pol = C @ Vector((-0.9, -0.35, -0.7))                # Ellbogen nach außen, vorn und unten: der Unterarm läuft nie durch den Rumpf
+        for _ in range(3):                                                   # Handdrehung um die Waffe so, dass die Hand in Verlängerung des Unterarms liegt
+            if abs(unterarm.dot(a_w)) > 0.98: unterarm = (unterarm + pol * 0.3).normalized()
+            Rh = (rahmen(a_w, unterarm) @ rahmen(a_l, l_l).transposed()).to_4x4(); arm_ik("Right", Rh, P, pol)
+            unterarm = (M["RightHand"].to_translation() - M["RightLowerArm"].to_translation()).normalized()
     if "greifL" in werte:                                                    # linke Hand an die Waffe der rechten
         PR = M["RightHand"] @ GRIFF["Right"][0]; achse = (M["RightHand"].to_3x3() @ GRIFF["Right"][1]).normalized()
         jetzt = (M["LeftHand"].to_3x3() @ GRIFF["Left"][1]).normalized()
         dreh = jetzt.rotation_difference(achse).to_matrix().to_4x4() @ rot(M["LeftHand"])
-        arm_ik("Left", dreh, PR + achse * werte["greifL"] * MASS, W["UpperChest"].to_3x3() @ Vector((1.0, 0.3, -0.5)))   # linker Ellbogen nach außen, nie in den Körper
+        arm_ik("Left", dreh, PR + achse * werte["greifL"] * MASS, W["UpperChest"].to_3x3() @ Vector((0.9, -0.35, -0.7)))   # linker Ellbogen nach außen, nie in den Körper
     if "zugR" in werte:                                                      # rechte Hand zieht die Sehne: hinter die Bogenfaust, entlang des linken Unterarms
         PL = M["LeftHand"] @ GRIFF["Left"][0]; anker = M["Head"].to_translation() + W["Head"].to_3x3() @ Vector((-0.07, -0.04, 0.02)) * MASS   # Ankerpunkt an der rechten Wange
         weg = anker - PL; d_ = min(werte["zugR"] * MASS, weg.length)
@@ -204,7 +224,7 @@ def werte_zur_zeit(keys, t, schleife, dauer):
     namen = set().union(*[set(w) for _, w in voll])
     for i, (kt, w) in enumerate(voll):                                       # fehlende frühere Werte: 0 (Grundhaltung)
         for k in namen:
-            if k not in w: voll[i][1][k] = None if k.startswith(("greif", "zug")) else 0.0 if k.startswith("faust") else tuple(0.0 for _ in next(x[1][k] for x in voll if k in x[1] and x[1][k] is not None))
+            if k not in w: voll[i][1][k] = None if k.startswith(("greif", "zug", "waffe")) else 0.0 if k.startswith("faust") else tuple(0.0 for _ in next(x[1][k] for x in voll if k in x[1] and x[1][k] is not None))
     zeiten = [k[0] for k in voll]; i = max(j for j in range(len(zeiten)) if zeiten[j] <= t + 1e-9) if t >= zeiten[0] else 0
     i = min(i, len(voll) - 2) if len(voll) > 1 else 0
     if len(voll) == 1: return voll[0][1]
@@ -225,9 +245,10 @@ for name, dauer, schleife, basis, keys in BEWEGUNGEN:
     if dauer is None: f0, f1 = MODELL[basis].frame_range; dauer = (f1 - f0) / QFPS
     n = max(2, round(dauer * FPS)); posen = []
     for i in range(n + 1):
-        t = dauer * i / n; B = basis_pose(basis, t) if basis else G
+        t = dauer * i / n; B = basis_pose(basis, t) if basis else G; ZEIT[0] = t
         posen.append(basis_matrizen(auswerten(werte_zur_zeit(keys, t, schleife, dauer), B)))
     fertig.append((name, posen))
+    if STRECK: wo = STRECK.pop("_wo", []); print("v4_bewegungen:", name, "Armstreckung", {k: round(v, 2) for k, v in STRECK.items()}, wo[:1], wo[len(wo) // 2:len(wo) // 2 + 1], wo[-1:], "← ZU WEIT" if max(v for k, v in STRECK.items() if not k.startswith("im")) > 0.96 else "", "← ARM IM RUMPF" if any(k.startswith("im") for k in STRECK) else ""); STRECK.clear()
 for x in list(bpy.data.actions): bpy.data.actions.remove(x)
 arm.animation_data_create()
 for name, posen in fertig:
