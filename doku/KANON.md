@@ -244,6 +244,7 @@ Zuletzt aktualisiert: 26.11.2026.
     - Stufenfärbung der Grundsets Plattenpanzer, Waldläufer und Magier.
     - Fellhaube: neues v4-Modell. Der Bart bleibt sichtbar, wo man das ganze Gesicht sieht.
     - Weiter drei Rüstungsplätze.
+    - Rüstungsteile blenden die Körperstellen darunter weiterhin aus. Der Körper wird nicht unter der Rüstung mitgezeichnet.
   - **Einordnung der Sets:** Gladiator ist das Nahkampf-Boss-Set, Goldadler das Fernkampf-Boss-Set, Frostmagier das Magie-Boss-Set, Rabenmoor die Quest-Rüstung aus Rabenmoor. **Die Spielnamen bleiben Löwenwacht, Sturmfeder und Frostschleier** (Nutzer 30.11.). Gladiator, Goldadler und Frostmagier sind nur die Namen der Modelle.
   - **Jetzt einbauen** (Nutzer 30.11.): Systeme (#204, #203) und Integration (#205) beenden dafür die Pause. Live geht v4 als Ausgabe auf das „live“ des Nutzers.
   - Alle Sets werden auf diesem Körper neu erzeugt.
