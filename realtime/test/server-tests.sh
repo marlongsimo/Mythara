@@ -110,6 +110,8 @@ TESTS=(
   a5-bausteine
   fang-wandern
   wachtsiegel-welt
+  salon-welt
+  salon-ui
   tod-welt
   tod-orte
   gegnerbeute-berufe
