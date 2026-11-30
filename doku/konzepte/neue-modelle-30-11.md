@@ -1,6 +1,6 @@
 # Neue Modelle des Nutzers (30.11.): wo sie ins Spiel kommen
 
-*Entwurf Konzept-Chat, 30.11.2026, noch nicht abgesegnet.*
+*Konzept-Chat, 30.11.2026. **Vom Nutzer abgesegnet (30.11.)**: Quellen, Stufen, Chancen und Namen (Hörnerhelm, Federhut, Sternenhut).*
 Wunsch des Nutzers: **möglichst über bestehende Gegner und Quests** einbauen. Kanon-Vorgabe: **vorerst kein Flächenschaden**. Die Waffen der Stufe 70 gibt es nur in der Rissgrube, darum liegen alle Teile hier darunter.
 
 ## Die Modelle
@@ -49,7 +49,5 @@ Alle Teile: **handelbar**, Seltenheit „episch“ (Hüte „selten“).
 | Integration | Gegenstände mit Werten, Drops an Tjark, Federmutter, Kerkermeister, Karawanenräuber, Grauer Hauptmann, Rabensoldaten (Novize, Akoluthen), Turmwächter, Sturmschwinge |
 | Oberfläche | Bilder im Rucksack, Werte im Tooltip |
 
-## Offen (an den Nutzer)
-1. ~~Mondsichel~~ entschieden: Rabensoldaten, 1 : 250, Geschick 40. Gewollt: gegen den Obersten Rabenpriester (schwach gegen Nahkampf, Rabenkult) ist sie für Helden um Stufe 40–55 fast die beste Waffe, eine Nahkampf-Schwester zum Lindenstab (+15 % gegen Untote und Rabenkult).
-2. Passen die **Namen** (Hörnerhelm, Federhut, Sternenhut; die Waffen behalten deine Namen)?
-3. **Stufen und Chancen** so, oder sollen die Teile höher liegen?
+## Offen
+- Genaue Werte (Integration), Animationen (Figuren).
