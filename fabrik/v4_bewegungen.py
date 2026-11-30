@@ -66,7 +66,7 @@ BEWEGUNGEN += [
     # Schild heben und halten (bleibt am Ende stehen)
     ("block", 0.35, False, None, [
         K(0.00, **BEREIT),
-        K(0.35, becken=(4, 0, 12), becken_pos=(0, 0.02, -0.07), ruecken=(8, 0, 10), kopf=(-4, 0, -18), armL=(32, 4, 22), ellL=(78, 0), handL=(0, 0, 0), faustL=1, waffeR=(-0.30, -0.14, -0.14, 0, -0.6, 0.8), fussL=(0, -0.12, 0, 0, 0), fussR=(0, 0.06, 0, 14, 0)),
+        K(0.35, becken=(4, 0, 12), becken_pos=(0, 0.02, -0.07), ruecken=(8, 0, 10), kopf=(-4, 0, -18), armL=(42, 10, 100), ellL=(92, 0), handL=(0, 0, 0), faustL=1, waffeR=(-0.30, -0.14, -0.14, 0, -0.6, 0.8), fussL=(0, -0.12, 0, 0, 0), fussR=(0, 0.06, 0, 14, 0)),
     ]),
     # Bogen: seitlich drehen, Bogenarm heben, Sehne zur Wange ziehen, lösen, senken
     ("bogen", 1.0, False, None, [

@@ -61,6 +61,8 @@ jedes mit eigener Textur (BaseColor, ORM, beim Waldläufer auch Normal).
   - Arme 12° weiter vom Körper weg als im Idle des Modells (Drehung an der Schulter, Oberarm dann etwa 15° von der Senkrechten).
   Beim Übertragen bleibt diese Grundhaltung bestehen, die Bewegung kommt dazu. Geprüft von vorn, Seite und hinten: keine Risse an Achsel und Schritt
   (`vorschau/grundhaltung.png`).
+- **Schild:** hängt am linken Unterarm. Die Schildmitte liegt am Handgelenk auf der Außenseite des Unterarms (Handrücken-Seite), 8,5 cm vom Knochen ab,
+  damit der Rand nicht in die Schulterplatte schneidet. Der Buckel zeigt nach außen.
 - **Waffen** sitzen später an einem festen Griffpunkt in der rechten Hand. Die Fingerknochen schließen sich in den Bewegungen zur Faust
   (getestet: `vorschau/faust_test.png`).
 
