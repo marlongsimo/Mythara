@@ -110,9 +110,7 @@
   "ruestung.beine.rabenmoor": {
    "art": "huelle",
    "platz": "beine",
-   "verdeckt": [
-    "beine"
-   ],
+   "verdeckt": [],
    "haar": true,
    "bart": true,
    "bewegungen": [],
