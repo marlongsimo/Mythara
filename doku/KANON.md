@@ -245,6 +245,10 @@ Zuletzt aktualisiert: 26.11.2026.
     - Fellhaube: neues v4-Modell. Der Bart bleibt sichtbar, wo man das ganze Gesicht sieht.
     - Weiter drei Rüstungsplätze.
     - Rüstungsteile blenden die Körperstellen darunter weiterhin aus. Der Körper wird nicht unter der Rüstung mitgezeichnet.
+    - **Neue Standardwaffen, Schild und Werkzeuge** (Nutzer 30.11., Figuren 172f5b693): zwölf Reihen nach Modellen des Nutzers, Training bis Legendär aus dem Grundmodell, Mythisch aus einem eigenen Prunkmodell.
+      - **Stufenfarben der Waffen = Seltenheitsfarben des Spiels.** Leuchten ab Episch.
+      - **Der Schild ist ein Spitzschild, die breite Seite zeigt nach oben.**
+      - Die Einzelstücke, Hammer, Angelrute, Sichel, Fischreuse, Trainings- und Wachbogen behalten ihr Modell.
   - **Einordnung der Sets:** Gladiator ist das Nahkampf-Boss-Set, Goldadler das Fernkampf-Boss-Set, Frostmagier das Magie-Boss-Set, Rabenmoor die Quest-Rüstung aus Rabenmoor. **Die Spielnamen bleiben Löwenwacht, Sturmfeder und Frostschleier** (Nutzer 30.11.). Gladiator, Goldadler und Frostmagier sind nur die Namen der Modelle.
   - **Jetzt einbauen** (Nutzer 30.11.): Systeme (#204, #203) und Integration (#205) beenden dafür die Pause. Live geht v4 als Ausgabe auf das „live“ des Nutzers. **Migration 052** (erlaubt neue Frisuren und Bärte beim Speichern) ist vom Nutzer freigegeben (30.11.) und wird beim Live eingespielt.
   - Alle Sets werden auf diesem Körper neu erzeugt.
