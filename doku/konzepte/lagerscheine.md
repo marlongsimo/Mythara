@@ -6,9 +6,8 @@
 Ein **Lagerschein** steht für eine Menge eines Gegenstands, z. B. „Lagerschein: 40 × Eisenerz“.
 - Er belegt **ein Rucksackfach** und stapelt beliebig.
 - Man kann ihn **nicht benutzen**: nicht anlegen, nicht essen, nicht verarbeiten, nicht als Questabgabe.
-- Man kann ihn **tragen, handeln, verkaufen** (Vorschlag), auf den Boden legen und in die Bank geben.
-- **Zurückverwandeln** in echte Gegenstände geht an der **Bank** (und an der Lichtkiste, siehe unten).
-- Name-Vorschlag **„Lagerschein“**. („Frachtbrief“ und „Karrenbrief“ gibt es schon als Questgegenstände.)
+- Man kann ihn **tragen, handeln, verkaufen**, auf den Boden legen und in die Bank geben.
+- **Zurückverwandeln** in echte Gegenstände geht an jedem Bankschalter, jeder Bankkiste und beim Bankmitarbeiter.
 
 Warum es sich lohnt: Der Rucksack hat **24 Fächer**, und **Erze, Stämme und Essen stapeln nicht**. Große Mengen aus der Lichtkiste oder aus dem Handel passen sonst nicht.
 
