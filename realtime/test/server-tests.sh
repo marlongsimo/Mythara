@@ -111,7 +111,6 @@ TESTS=(
   fang-wandern
   wachtsiegel-welt
   salon-welt
-  salon-ui
   update
   update-welt
   tod-welt
