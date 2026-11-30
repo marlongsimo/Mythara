@@ -337,6 +337,7 @@ Zuletzt aktualisiert: 26.11.2026.
   - Beim Livegang wird der Teaser gelöscht und durch den Update-Newsfeed ersetzt.
   - Den Text schlägt Konzept vor, der Nutzer gibt ihn frei, Integration trägt ihn ein.
   - Integration plant jeden Termin kurz vorher in „Update planen“ ein.
+  - Im Newsfeed wird der neueste Eintrag immer etwas hervorgehoben (Nutzer 30.11.; Oberfläche, mit Vorschau zur Abnahme).
 
 - **Neuer Ablauf für Updates** (Nutzer 30.11., Ausarbeitung in `doku/konzepte/update-ablauf.md`):
   - Updates (alles außer Bugfixes) gehen zu einem **vorher vom Nutzer genannten Zeitpunkt** automatisch live.
