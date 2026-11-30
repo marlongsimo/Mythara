@@ -31,7 +31,7 @@ Die Hüte passen genau zur Idee des Nutzers vom 27.11.: Teile mit Zusatzbonus je
 
 | Waffe | Quelle | Stufe | Kniff (nur ein Ziel) | Chance |
 |---|---|---|---|---|
-| **Wüstenwind** (Speer) | **Karawanenräuber** in den Glutsanden (normale Gegner) | 50 | Reichweite **2 Felder** (wie ein Speer); in den Glutsanden 5 % schneller | 1 : 500 je Kill |
+| **Wüstenwind** (Speer) | **Karawanenräuber** in den Glutsanden (normale Gegner) | 50 | **flink:** Takt 3 statt 4 wie andere Speere, dafür etwas schwächer; Reichweite 2 Felder | 1 : 500 je Kill |
 | **Seelenschnitter** (Glefe) | **Der Graue Hauptmann** (untot, alte Wacht; Boss „gefährlich“) | 55 | **Seelenernte:** wer mit ihm einen Gegner tötet, heilt 2 Leben | 1 : 200 je Sieg |
 | **Mondsichel** (Sense) | **die normalen Rabensoldaten**: Novize und Akoluthen des Rabenordens (Rabenmoor, Rabengrund) – Nutzer 30.11. | **40** (Voraussetzung **Geschick 40**, Nutzer 30.11.) | **Nachtschnitt:** +10 % Max Hit gegen Untote und Rabenkult | **1 : 250** je Kill (Nutzer) |
 | **Arkanum** (Zauberbuch) | **Turmwächter** im Grünen Turm (Ostufer, normaler Gegner) | 55 | einhändig, **Nebenhand frei**; jeder 5. Zauber kostet keine Zeit (sofort der nächste) | 1 : 400 je Kill |
@@ -49,7 +49,7 @@ Schreibweise wie im Spiel: Abwehr `[nah, fern, magie]`, Angriffsboni der Rüstun
 
 | Waffe | Voraussetzung | Takt | Reichweite | Werte | Vergleich |
 |---|---|---|---|---|---|
-| **Wüstenwind** (Speer, zweihändig) | Geschick 50 | 4 | 2 | Geschick 41, Stärke 47, Abwehr [13, 13, 0] | Speer legendär 36/42, mythisch 55/60 |
+| **Wüstenwind** (Speer, zweihändig) | Geschick 50 | **3** | 2 | Geschick 35, Stärke 40, Abwehr [13, 13, 0] | **flinker Speer** (Nutzer 30.11.): Takt 3 statt 4, dafür etwa 85 % der Werte eines Speers dieser Stufe (Speer legendär 36/42, mythisch 55/60) |
 | **Seelenschnitter** (Glefe, zweihändig) | Stärke 55 | 4 | 2 | Geschick 72, Stärke 76, Abwehr [8, 8, 0] | etwas unter dem Zweihänder (legendär 69/70, mythisch 92/93), dafür 2 Felder Reichweite |
 | **Mondsichel** (Sense, zweihändig) | Geschick 40 | 4 | 1 | Geschick 50, Stärke 54; **+10 % Max Hit gegen Untote und Rabenkult** | Zweihänder episch 43/44, legendär 69/70 |
 | **Arkanum** (Zauberbuch, einhändig) | Magie 55 | 5 | 6 | Genauigkeit 20, Magie-Stärke 196 | Stab legendär 20/192, mythisch 25/208; einhändig, darum knapp darunter |
