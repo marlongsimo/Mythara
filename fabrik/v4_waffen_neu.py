@@ -38,7 +38,7 @@ FAMILIEN = {
 # Einzelstücke (Modelle des Nutzers 30.11., ohne Stufen, eigene Farben): Kennung → (Modell in einzel=<ordner>, Befestigung)
 EINZEL = {
     "waffe.waldsaebel": ("Weapon_Saber_Waldsegen", "hand"), "waffe.echoschneide": ("Weapon_Sword_Echoschneide", "hand"),
-    "waffe.klinge_hauptmann": ("Weapon_Sword_GrauerHauptmann", "hand"), "schild.glutstein": ("Weapon_Shield_Glutstein", "schild"),
+    "waffe.klinge_hauptmann": ("Weapon_Sword_GrauerHauptmann", "hand"), "schild.glutstein": ("Weapon_Shield_Glutstein", "schild", (0.115, 0.16)),   # näher an Körper und Ellbogen (Nutzer 30.11.)
     "waffe.bogen.hartwig": ("Weapon_Longbow_Hartwig", "bogen"), "waffe.seelenbogen": ("Weapon_Shortbow_Seelenbogen", "bogen"),
     "waffe.lindenstab": ("Weapon_Staff_Lindenstab", "hand"), "waffe.seelenfokus": ("Weapon_Staff_Seelenfokus", "hand"),
     "waffe.rabenfokus": ("Weapon_Staff_Rabenfokus", "fokus"),               # Nebenhand-Fokus: auf 50 cm verkleinert (Entscheidung des Nutzers), linke Hand
@@ -92,7 +92,7 @@ for pb in arm.pose.bones: pb.matrix_basis.identity()
 ACHSEN = Matrix.Rotation(math.radians(-90), 4, "X")                            # Knoten wie der Knochen ausrichten (siehe v4_waffen.py)
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 
-def bauen(quelle, tid, stufe, befestigung):
+def bauen(quelle, tid, stufe, befestigung, fest=None):
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
     for b in list(bpy.data.images): bpy.data.images.remove(b)
     bpy.ops.import_scene.gltf(filepath=quelle); bpy.context.view_layer.update()
@@ -139,7 +139,13 @@ def bauen(quelle, tid, stufe, befestigung):
             return d
         ZIEL_ABSTAND = float(opt.get("schild_abstand", 0.12))                # Oberarm samt Schulterplatte
         beste = None
-        for ab in np.arange(0.085, 0.30, 0.015):
+        if opt.get("schild_raster"):                                          # Prüfhilfe: Abstand für feste Lagen ausgeben
+            for ab in (0.085, 0.1, 0.115, 0.13):
+                print("v4_waffen_neu: Raster ab %.3f:" % ab, " ".join("vor %.2f→%.3f" % (vor, max(abstand(lage(w, ab, vor)) for w in WINKEL_OK[::2])) for vor in (0.0, 0.04, 0.08, 0.12, 0.16, 0.2)))
+        if fest:                                                              # feste Lage (Entscheidung des Nutzers), Winkel mit dem größten Abstand
+            ab, vor = fest; w = max(WINKEL_OK, key=lambda w: abstand(lage(w, ab, vor))); beste = (0, w, ab, vor, abstand(lage(w, ab, vor)))
+        else:
+          for ab in np.arange(0.085, 0.30, 0.015):
             for vor in np.arange(0.0, 0.26, 0.02):
                 for w in WINKEL_OK:
                     d = abstand(lage(w, ab, vor)); kosten = ab + 0.7 * vor - 0.02 * hoehe(w)
@@ -178,6 +184,6 @@ for tid, (modell, grund, bef) in FAMILIEN.items():
         q = os.path.join(QUELLE, f"Weapon_{modell}_{PRUNK[modell] if st == 'mythisch' else 'Basis'}.glb")
         fertig.append(bauen(q, tid, st, bef))
 if opt.get("einzel"):
-    for tid, (modell, bef) in EINZEL.items():
-        if tid.startswith(NUR): fertig.append(bauen(os.path.join(opt["einzel"], modell + ".glb"), tid, None, bef))
+    for tid, (modell, bef, *fest) in EINZEL.items():
+        if tid.startswith(NUR): fertig.append(bauen(os.path.join(opt["einzel"], modell + ".glb"), tid, None, bef, *fest))
 print("v4_waffen_neu:", len(fertig), "Dateien →", ZIEL); print("v4_waffen_neu:", " ".join(fertig))
