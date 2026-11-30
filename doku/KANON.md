@@ -246,7 +246,7 @@ Zuletzt aktualisiert: 26.11.2026.
     - Weiter drei Rüstungsplätze.
     - Rüstungsteile blenden die Körperstellen darunter weiterhin aus. Der Körper wird nicht unter der Rüstung mitgezeichnet.
   - **Einordnung der Sets:** Gladiator ist das Nahkampf-Boss-Set, Goldadler das Fernkampf-Boss-Set, Frostmagier das Magie-Boss-Set, Rabenmoor die Quest-Rüstung aus Rabenmoor. **Die Spielnamen bleiben Löwenwacht, Sturmfeder und Frostschleier** (Nutzer 30.11.). Gladiator, Goldadler und Frostmagier sind nur die Namen der Modelle.
-  - **Jetzt einbauen** (Nutzer 30.11.): Systeme (#204, #203) und Integration (#205) beenden dafür die Pause. Live geht v4 als Ausgabe auf das „live“ des Nutzers.
+  - **Jetzt einbauen** (Nutzer 30.11.): Systeme (#204, #203) und Integration (#205) beenden dafür die Pause. Live geht v4 als Ausgabe auf das „live“ des Nutzers. **Migration 052** (erlaubt neue Frisuren und Bärte beim Speichern) ist vom Nutzer freigegeben (30.11.) und wird beim Live eingespielt.
   - Alle Sets werden auf diesem Körper neu erzeugt.
 
 - **iOS-App freigegeben** (30.11.): Apple hat die iOS-App im ersten Durchgang freigegeben. Auf der Download-Seite soll „demnächst“ bei iOS durch den App-Store-Link ersetzt werden, sobald der Nutzer ihn nennt.
