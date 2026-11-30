@@ -105,4 +105,4 @@ jedes mit eigener Textur (BaseColor, ORM, beim Waldläufer auch Normal).
 | Stufen-Skala für die drei Grundsets | gebaut (`fabrik/v4_stufe.py`), Abnahme durch den Nutzer offen; Boss-Sets, Rabenmoor und Trainings-Oberteile bleiben wie geliefert |
 | Mattheit im Spiel-Licht prüfen | offen |
 | Spieldateien | gebaut und im Repo: `img/figuren-echt3d/held4mann.*`, `held4frau.*` (Grundfigur, Rüstungsteile in Stufen, Waffen, Schilde, Umhänge, Hauttexturen, Handy-Fassungen) – siehe `UEBERGABE.md` |
-| Ins Spiel | Client-Umbau: Issue #204 (Systeme); Gegenstände zuordnen: Issue #205 (Integration); Fellhaube als neues Modell des Nutzers eingebaut (`ruestung/fernkampf/fellhaube`, nur Helm); Trainingsbogen ersetzt als `waffe.bogen.jagd` den Einsteigerbogen (Entscheidung des Nutzers) |
+| Ins Spiel | Client eingebaut von Systeme (Commit 9a6f4e1a3 auf `claude/systeme`, laut Systeme 30.11.): Issue #204; Gegenstände zuordnen: Issue #205 (Integration); Fellhaube als neues Modell des Nutzers eingebaut (`ruestung/fernkampf/fellhaube`, nur Helm); Trainingsbogen ersetzt als `waffe.bogen.jagd` den Einsteigerbogen (Entscheidung des Nutzers) |
