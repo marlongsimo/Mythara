@@ -259,7 +259,7 @@ Zuletzt aktualisiert: 26.11.2026.
 
   **Werte** (vom Nutzer bestätigt, Tabelle in der Konzeptdatei): Sie liegen zwischen Legendär (45) und Mythisch (65) der jeweiligen Art. Wüstenwind ist ein flinker Speer mit Takt 3 statt 4 und etwa 85 % der Werte. Die Kopfteile laufen über die vorhandenen bonus-Felder.
 
-  Die Quelldateien hat der Nutzer hochgeladen. Wann die Arbeit beginnt, entscheidet der Nutzer.
+  Die Quelldateien hat der Nutzer hochgeladen. **Auf Halt** (Nutzer 30.11.): Die Arbeit beginnt erst nach der Pause, und auch dann erst auf sein Wort.
 
 ## Offen (Fragen an den Nutzer)
 
