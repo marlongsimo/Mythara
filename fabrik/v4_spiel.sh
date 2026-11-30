@@ -21,6 +21,13 @@ PY
     [ -f $W/bogen/$a.glb ] || $BL fabrik/v4_bogen_stufen.py -- $QB $W/bogen/$a.glb $a 2>&1 | grep -E "Traceback" -A5 || true
     [ $a = wache ] && BOGEN="$BOGEN,$W/bogen/$a.glb:waffe.bogen.wache" || BOGEN="$BOGEN,$W/bogen/$a.glb:waffe.bogen.jagd.$a"
   done
+  # Kurz- und Langbogen aus dem Trainingsbogen (Entscheidung des Nutzers: lösen die Mondbögen aus v3 in allen Stufen ab); Datei ohne Stufe = selten
+  for art in "kurz 0.85" "lang 1.3"; do set -- $art
+    for a in gewoehnlich selten episch legendaer mythisch; do
+      [ -f $W/bogen/$1.$a.glb ] || $BL fabrik/v4_bogen_stufen.py -- $QB $W/bogen/$1.$a.glb $a laenge=$2 2>&1 | grep -E "Traceback" -A5 || true
+      [ $a = selten ] && BOGEN="$BOGEN,$W/bogen/$1.$a.glb:waffe.mondbogen.$1" || BOGEN="$BOGEN,$W/bogen/$1.$a.glb:waffe.mondbogen.$1.$a"
+    done
+  done
   # Waffen, Schilde, Umhänge von Helden v3 auf das neue Skelett (Meshopt vorher entpacken)
   mkdir -p $W/v3teile/$g
   for f in img/figuren-echt3d/base${g}3d.teile/*.glb; do n=$(basename $f)
@@ -38,5 +45,5 @@ for tid, e in a.items():
 json.dump(j, open(f"{z}/{f}.json", "w"), ensure_ascii=False, indent=1); print("v4_spiel:", n, "starre Teile aus v3 ins Verzeichnis von", f)
 PY
   $BL fabrik/mobil_figuren.py -- $Z/held4$g.glb $Z/held4$g.teile/*.glb 2>&1 | leise | tail -3
-  for f in $Z/held4$g.teile/waffe.bogen.jagd*.glb $Z/held4$g.teile/waffe.bogen.wache.glb; do case $f in *.mobil.glb) ;; *) cp $f ${f%.glb}.mobil.glb;; esac; done   # Bögen mit Spann-Form: klein genug, nicht ausdünnen (die Form ginge verloren)
+  for f in $Z/held4$g.teile/waffe.bogen.jagd*.glb $Z/held4$g.teile/waffe.bogen.wache.glb $Z/held4$g.teile/waffe.mondbogen.*.glb; do case $f in *.mobil.glb) ;; *) cp $f ${f%.glb}.mobil.glb;; esac; done   # Bögen mit Spann-Form: klein genug, nicht ausdünnen (die Form ginge verloren)
 done

@@ -42,7 +42,9 @@ Gebaut mit `fabrik/v4_spiel.sh` (ein Lauf: Bewegungen, Stufen, Teile, Hauttextur
 - **Einsteigerbogen:** `waffe.bogen.jagd.glb` ist jetzt der neue Trainingsbogen des Nutzers (Entscheidung des Nutzers: ersetzt den Einsteigerbogen zu Beginn).
   Er hat die Spann-Form `Draw` (Morph-Target); `extras.sehne` am Netz und im json: Wert = (Abstand Zughand–Bogenfaust − `ruhe_m` 0,166) / `weg_m` 0,62, begrenzt auf 0…1.
   Dazu gibt es ihn eingefärbt in allen fünf Stufen (`waffe.bogen.jagd.<stufe>.glb`) und als **Wachbogen** `waffe.bogen.wache.glb` (neu; v3 zeigte dafür `waffe.bogen.jagd`) –
-  alle mit Spann-Form (`fabrik/v4_bogen_stufen.py`, Bild `vorschau/bogen_stufen.png`). Alle anderen Bögen sind die Modelle aus v3 ohne Spann-Form und bleiben starr.
+  alle mit Spann-Form (`fabrik/v4_bogen_stufen.py`, Bild `vorschau/bogen_stufen.png`). **Kurz- und Langbogen** (`waffe.mondbogen.kurz`, `waffe.mondbogen.lang`, je ohne Stufe = selten und gewoehnlich, episch, legendaer, mythisch) sind ebenfalls
+  aus dem Trainingsbogen gebaut (Länge × 0,85 bzw. × 1,3; Entscheidung des Nutzers: lösen die bisherigen Stufen ab) – gleiche Kennungen wie in v3, eigene Werte in `extras.sehne`.
+  Die übrigen Bögen (`waffe.bogen`, `waffe.bogen.hartwig`, `waffe.seelenbogen`) sind die Modelle aus v3 ohne Spann-Form und bleiben starr.
   Die Handy-Fassungen dieser Bögen sind dieselben Dateien (765 Punkte; Ausdünnen würde die Form zerstören).
 
 ## Zuordnung der Rüstungen v3 → v4 (Vorschlag, json `ersetzt`)

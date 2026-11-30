@@ -1,6 +1,7 @@
 """Mythara Fabrik – Helden v4: den Trainingsbogen in Stufen und als Wachbogen einfärben (nur Textur; Netz und Spann-Form „Draw“ bleiben).
 
-  <blender-python> fabrik/v4_bogen_stufen.py -- <quelle.glb> <ziel.glb> <gewoehnlich|wache|selten|episch|legendaer|mythisch>
+  <blender-python> fabrik/v4_bogen_stufen.py -- <quelle.glb> <ziel.glb> <gewoehnlich|wache|selten|episch|legendaer|mythisch> [laenge=1.0]
+  laenge: Kurzbogen 0.85, Langbogen 1.3 (der Trainingsbogen ist 1,26 m lang)
 
 Die Textur des Bogens ist ein Blatt mit festen Feldern (links Holz, Mitte Griffwicklung, rechts oben Wurfarm-Enden, darunter Sehne, unten Zierfaden).
 Jedes Feld bekommt je Fassung seine Farbe; das Muster (Maserung, Rillen) bleibt:
@@ -14,7 +15,8 @@ Jedes Feld bekommt je Fassung seine Farbe; das Muster (Maserung, Rillen) bleibt:
 import os, sys
 import numpy as np
 import bpy
-a_ = sys.argv[sys.argv.index("--") + 1:]; QUELLE, ZIEL, ART = a_[:3]
+a_ = sys.argv[sys.argv.index("--") + 1:]; QUELLE, ZIEL, ART = a_[:3]; opt = dict(x.split("=", 1) for x in a_[3:] if "=" in x)
+LAENGE = float(opt.get("laenge", 1.0))                                       # Kurzbogen 0.85, Langbogen 1.3: Bogen und Spannweg strecken, die Griffdicke quer zur Hand bleibt fast gleich
 def lin(c): return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
 def srgb(c): return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(np.clip(c, 0, None), 1 / 2.4) - 0.055)
 M_ = np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]]); W_ = np.array([0.95047, 1.0, 1.08883])
@@ -57,6 +59,11 @@ if ART in GLUT:
         t = m.node_tree.nodes.new("ShaderNodeTexImage"); t.image = eb
         if uvn.inputs["Vector"].is_linked: m.node_tree.links.new(uvn.inputs["Vector"].links[0].from_socket, t.inputs["Vector"])
         m.node_tree.links.new(t.outputs["Color"], bs.inputs["Emission Color"]); bs.inputs["Emission Strength"].default_value = staerke
+if LAENGE != 1.0:
+    for o in bpy.data.objects:
+        if o.type == "MESH":
+            hoch = int(np.argmax(o.dimensions)); quer = int(np.argmin(o.dimensions)); sk = [LAENGE] * 3; sk[quer] = LAENGE ** 0.35   # längs und zur Sehne hin voll, quer nur wenig
+            o.scale = [o.scale[i] * sk[i] for i in range(3)]
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.export_scene.gltf(filepath=os.path.abspath(ZIEL), export_format="GLB", use_selection=True, export_animations=False, export_morph=True, export_image_format="WEBP", export_extras=True)
 print("v4_bogen_stufen:", ART, "→", ZIEL)

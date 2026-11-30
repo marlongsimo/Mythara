@@ -549,7 +549,10 @@
     "gehen",
     "laufen",
     "tod",
-    "bogen"
+    "bogen",
+    "ruhe_bogen",
+    "gehen_bogen",
+    "laufen_bogen"
    ],
    "datei": "held4mann.teile/waffe.mondbogen.kurz.glb",
    "stufen": [
@@ -557,7 +560,13 @@
     "episch",
     "legendaer",
     "mythisch"
-   ]
+   ],
+   "sehne": {
+    "form": "Draw",
+    "ruhe_m": 0.141,
+    "weg_m": 0.527
+   },
+   "hinweis": "Kurzbogen aus dem Trainingsbogen des Nutzers (Länge × 0,85), ersetzt das Modell aus v3; Datei ohne Stufe = selten"
   },
   "waffe.mondbogen.lang": {
    "art": "starr",
@@ -567,7 +576,10 @@
     "gehen",
     "laufen",
     "tod",
-    "bogen"
+    "bogen",
+    "ruhe_bogen",
+    "gehen_bogen",
+    "laufen_bogen"
    ],
    "datei": "held4mann.teile/waffe.mondbogen.lang.glb",
    "stufen": [
@@ -575,7 +587,13 @@
     "episch",
     "legendaer",
     "mythisch"
-   ]
+   ],
+   "sehne": {
+    "form": "Draw",
+    "ruhe_m": 0.215,
+    "weg_m": 0.806
+   },
+   "hinweis": "Langbogen aus dem Trainingsbogen des Nutzers (Länge × 1,3), ersetzt das Modell aus v3; Datei ohne Stufe = selten"
   },
   "waffe.schwert.ritter": {
    "art": "starr",
