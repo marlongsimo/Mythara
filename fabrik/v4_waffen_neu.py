@@ -10,7 +10,7 @@ Lage: Modelle stehen aufrecht (glTF +Y), Griff im Ursprung, Klingenbreite entlan
   rechte Hand  Klinge/Schaft aus der Daumenseite der Faust, Schneide in Richtung der Knöchel (wie fabrik/v4_waffen.py)
   Armbrust     Schaft nach vorn in Verlängerung der Hand, Oberseite zur Daumenseite
   Bögen        linke Hand, wie der Trainingsbogen (Griff in der Faust, Sehne zum Schützen, Spann-Form „Draw“, extras.sehne)
-  Schild       Mitte am Handgelenk auf der Außenseite des linken Unterarms, 8,5 cm ab, Vorderseite nach außen; Längsachse quer zum Unterarm, beim Block nach oben
+  Schild       Mitte am Handgelenk auf der Außenseite des linken Unterarms, 8,5 cm ab, Vorderseite nach außen; breite Seite so gedreht, dass sie in allen Schild-Bewegungen möglichst nach oben zeigt
 Pfeil und Bolzen der Bögen/Armbrust werden (noch) nicht übernommen: das Spiel kann sie noch nicht ein- und ausblenden.
 Dateinamen wie bisher (Kennungen der Gegenstände bleiben): <id>.glb (Grundstufe) und <id>.<stufe>.glb.
 """
@@ -58,10 +58,23 @@ arm.animation_data.action = None
 for pb in arm.pose.bones: pb.matrix_basis.identity()
 UA4 = (KOPF4["LeftHand"] - KOPF4["LeftLowerArm"]).normalized(); AUSSEN4 = (RUECKEN_L - UA4 * RUECKEN_L.dot(UA4)).normalized()
 if AUSSEN4.x < 0: AUSSEN4 = -AUSSEN4
-SCHILD_OBEN = AUSSEN4.cross(UA4).normalized()                                 # Längsachse des Schilds quer zum Unterarm, so gedreht, dass sie beim Block nach oben zeigt
-ak = bpy.data.actions["block"]; arm.animation_data.action = ak; sc.frame_set(int(ak.frame_range[1])); bpy.context.view_layer.update()
-if ((arm.matrix_world @ arm.pose.bones["LeftLowerArm"].matrix).to_3x3() @ (RUHE["LeftLowerArm"].to_3x3().inverted() @ SCHILD_OBEN)).z < 0: SCHILD_OBEN = -SCHILD_OBEN
-SCHILD_OBEN = (SCHILD_OBEN * math.cos(math.radians(40)) - UA4 * math.sin(math.radians(40))).normalized()   # 40° zum Ellbogen gekippt: bei hängendem Arm zeigt die Spitze schräg nach unten statt waagerecht nach vorn
+# Längsachse des Schilds (breite Seite) in der Schildebene so drehen, dass die breite Seite in allen Schild-Bewegungen möglichst nach oben zeigt
+# (Entscheidung des Nutzers: breite Seite nach oben). Geprüft wird die Höhe der Achse über viele Bilder dieser Bewegungen; der schlechteste Fall zählt.
+UA_L = RUHE["LeftLowerArm"].to_3x3().inverted()
+proben = []
+for name in ("ruhe", "gehen", "laufen", "schild_laufen", "block", "stich", "angriff", "trinken"):
+    ak = bpy.data.actions.get(name)
+    if not ak: continue
+    arm.animation_data.action = ak; f0, f1 = [int(x) for x in ak.frame_range]
+    for f in range(f0, f1 + 1, max(1, (f1 - f0) // 12)):
+        sc.frame_set(f); bpy.context.view_layer.update(); proben.append((arm.matrix_world @ arm.pose.bones["LeftLowerArm"].matrix).to_3x3())
+q0 = AUSSEN4.cross(UA4).normalized()
+def hoehe(w):
+    v = (q0 * math.cos(math.radians(w)) + UA4 * math.sin(math.radians(w))).normalized(); lv = UA_L @ v
+    return min((M @ lv).normalized().z for M in proben)
+WINKEL = max(range(0, 360, 2), key=hoehe)
+SCHILD_OBEN = (q0 * math.cos(math.radians(WINKEL)) + UA4 * math.sin(math.radians(WINKEL))).normalized()
+print("v4_waffen_neu: Schild-Winkel", WINKEL, "° – breite Seite im ungünstigsten Bild %.2f nach oben (1 = senkrecht)" % hoehe(WINKEL))
 arm.animation_data.action = None
 for pb in arm.pose.bones: pb.matrix_basis.identity()
 ACHSEN = Matrix.Rotation(math.radians(-90), 4, "X")                            # Knoten wie der Knochen ausrichten (siehe v4_waffen.py)

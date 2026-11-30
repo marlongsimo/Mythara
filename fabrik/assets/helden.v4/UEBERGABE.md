@@ -61,7 +61,7 @@ sind dieselben wie vorher, an den Gegenständen ist nichts zu ändern. Stufenfar
 selten grün, episch blau, legendär orange, mythisch magenta), Leuchten ab episch.
 - Kurz- und Langbogen haben neue Werte in `extras.sehne`; die Armbrust hat die Spann-Form `Draw` (bisher nicht angesteuert, bleibt entspannt).
 - Pfeil und Bolzen der neuen Modelle sind noch nicht dabei – das Spiel müsste sie beim Spannen ein- und ausblenden.
-- Der neue Schild ist ein Spitzschild (etwa 1 m hoch): Längsachse quer zum Unterarm, 40° zum Ellbogen gekippt.
+- Der neue Schild ist ein Spitzschild (etwa 1 m hoch). Die breite Seite zeigt in allen Schild-Bewegungen nach oben (Entscheidung des Nutzers); der Winkel ist dafür aus den Bewegungen errechnet.
 - Alt bleiben: die Einzelstücke, Hammer, Angelrute, Sichel, Fischreuse; Trainings- und Wachbogen behalten ihr Modell.
 
 ## Zuordnung der Rüstungen v3 → v4 (Vorschlag, json `ersetzt`)
