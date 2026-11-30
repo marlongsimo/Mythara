@@ -389,7 +389,10 @@ Zuletzt aktualisiert: 26.11.2026.
     - Beim ersten Start lädt die App alle Spieldaten einmal mit Fortschrittsbalken und speichert sie auf dem Gerät.
     - Danach kommt alles vom Gerät, nach Updates werden nur geänderte Dateien nachgeladen.
     - Beteiligt: Systeme (Zwischenspeicher mit Versionsliste), Oberfläche (Ladefenster), App & Desktop (iPhone: App-Bound Domains, neue App-Version).
-    - Vorher die Messung von Bugs zur Ladezeit abwarten.
+    - **Messung von Bugs (30.11.):** Bis die eigene Figur geladen ist, dauert es am Desktop 16 s, am Handy 9 s, gemessen in schnellem Netz.
+    - Hebel 1: NPC- und Gegner-Modelle nach Bedarf statt alle vorab (20,6 MB), ca. 6–7 s Gewinn.
+    - Hebel 2: Weltverbindung früher öffnen und die Kacheln um den Helden zuerst laden, ca. 3–5 s.
+    - Hebel 3: Musik erst später laden, ca. 1–3 s.
   - Der Render-Server läuft im bezahlten Tarif und schläft nicht.
 
 ## Offen (Fragen an den Nutzer)
