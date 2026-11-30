@@ -185,16 +185,16 @@
         "tripo_name": "ArmorSet_Gladiator_PlainFemale",
         "art": "metall",
         "netz_endung": "Gladiator_F",
-        "hinweis": "Einordnung Nahkampf vorläufig"
+        "hinweis": "Set des Nahkampf-Bosses der drei Bosse (Angabe des Nutzers)"
       },
       {
-        "weg": "nahkampf",
+        "weg": "fernkampf",
         "set": "goldadler",
-        "datei": "frau/ruestung/nahkampf/goldadler/quelle.glb",
+        "datei": "frau/ruestung/fernkampf/goldadler/quelle.glb",
         "tripo_name": "ArmorSet_Goldadler_PlainFemale",
         "art": "metall",
         "netz_endung": "Goldadler_F",
-        "hinweis": "Einordnung Nahkampf vorläufig"
+        "hinweis": "Set des Fernkampf-Bosses der drei Bosse (Angabe des Nutzers)"
       },
       {
         "weg": "fernkampf",
