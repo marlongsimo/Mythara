@@ -60,6 +60,8 @@ Gebaut mit `fabrik/v4_spiel.sh` (ein Lauf: Bewegungen, Stufen, Teile, Hauttextur
 | `ruestung.brust.magiepanzer` | `ruestung.brust.trainingsrobe` |
 | `kopf.helm.fellhaube` | `kopf.helm.fellhaube` (neues Modell des Nutzers, nur Helm) |
 
+Laut Leitstelle (30.11.) bleiben die **Spielnamen** der Boss-Sets Löwenwacht, Sturmfeder und Frostschleier; Gladiator, Goldadler und Frostmagier sind nur die Namen der Modelle und Dateien.
+
 Teile von v3 ohne Gegenstück, die es als Dateien noch gibt (`wacht`, `sternplatte`, `sturmzahn`), sind nicht umgesetzt.
 
 ## Gespeicherte Helden: alte Frisuren und Bärte → neue (Vorschlag, json `frisur_ersetzt`, `bart_ersetzt`)
