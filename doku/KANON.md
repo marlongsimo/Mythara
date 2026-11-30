@@ -335,6 +335,10 @@ Zuletzt aktualisiert: 26.11.2026.
   Die Einzelentscheidungen stehen in den Konzeptdateien:
   - **Lagerscheine:** Name, Hintergrund, Verkauf, Boden. Eingelöst werden sie am Bankschalter, an der Bankkiste und bei Bankmitarbeitern mit Mengenfenster.
   - **Splitternetz:** 13 Steine, freigeschaltet durch Besuchen, Reise für 250 Splitter. Kein Stein in der Waldmark; Nordsaum statt Osthof, Graufurt statt Ostufer-Turm, dazu der Hochpass.
+    - **Plätze am Wegstein nach Splitterbinden-Level** (Nutzer 30.11.): 4 ab Level 1 (nach Quest B1), dann +1 je 10 Level, ab Level 90 also alle 13.
+    - Jeder gebundene Stein belegt einen Platz, auch die Quest-Steine (Weidenhain, Kielmund, Steinhag).
+    - Tauschen geht: einen Stein lösen, einen anderen binden. Erneutes Binden kostet wieder 250 Splitter, Quest-Steine kosten nichts.
+    - Binden geht nur nach einem Besuch, außer bei Quest-Steinen.
   - **Lichtergrotte:** eine Instanz mit Lichterhüter und dem Kreislauf sammeln, binden, bringen.
     - XP gibt es sofort, End-XP nur bei Erfolg. Der Lauf ist verloren, wenn alle Laternen aus sind.
     - Lichtmarken liegen im Rucksack oder in der Bank. Ablegen zerstört sie nach Bestätigung.

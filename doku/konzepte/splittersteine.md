@@ -35,5 +35,26 @@ Der **Wegstein** (Gegenstand, 2 Splitter je Ladung, 2 min Abklingzeit) führt he
 - Ladung (2 Splitter je Sprung), Abklingzeit und Reisekarte bleiben.
 - **Übergang:** Wer Osthof oder den Ostufer-Turm schon hatte, bekommt dafür Nordsaum bzw. Graufurt freigeschaltet (Vorschlag).
 
+## Plätze im Wegstein nach Splitterbinden-Level (Nutzer, 30.11.)
+
+Man kann nicht sofort alle Steine gebunden haben. Der Wegstein hat **Plätze**, die mit dem **Splitterbinden-Level** wachsen:
+
+| Splitterbinden-Level | Plätze |
+|---|---|
+| 1 (nach der Wegstein-Quest B1) | 4 |
+| 10 | 5 |
+| 20 | 6 |
+| 30 | 7 |
+| 40 | 8 |
+| 50 | 9 |
+| 60 | 10 |
+| 70 | 11 |
+| 80 | 12 |
+| 90 | 13 (alle Steine) |
+
+- Einen Platz belegt jeder gebundene Stein, **auch die Quest-Steine** (Weidenhain, Kielmund, Steinhag).
+- **Tauschen:** Sind alle Plätze voll, kann man einen Stein lösen und einen anderen binden. Ein gelöster Stein kostet beim erneuten Binden wieder **250 Splitter**; **Quest-Steine** kosten beim erneuten Binden nichts.
+- Der Splitterstein muss zum Binden weiterhin **einmal besucht** werden (außer bei Quest-Steinen).
+
 ## Offen
 - Genaue Stellen der Steine legt die Rolle Welt fest; Übergang Osthof → Nordsaum, Ostufer-Turm → Graufurt (Vorschlag).
