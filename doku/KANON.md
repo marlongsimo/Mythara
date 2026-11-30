@@ -303,7 +303,7 @@ Zuletzt aktualisiert: 26.11.2026.
   4. **Wirtschaft:** Sandwaage und Handelskontor (`handelskontor.md`).
   5. **Endgame Stufe 80:** Raid-Konzept festlegen (Ablauf, Bosse, T80-Beute des Nutzers, Ort: Drachenarm öffnen oder anderswo) und dann bauen.
 
-  **Start:** noch Pause (Nutzer 30.11.). Etappe 1 beginnt erst auf sein Wort.
+  **Start:** Die Pause endet am **Freitag, 4. Dez.** (Nutzer 30.11.). Ab dann wird der Fahrplan Stück für Stück ausgearbeitet, Etappe für Etappe in der festgelegten Reihenfolge.
   **Zeitrahmen, „relativ verbindlich“** (Nutzer 30.11.):
 
   | Etappe | Zeitraum |
