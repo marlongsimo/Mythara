@@ -1,28 +1,38 @@
-# Update planen (#209): setzt am Spielserver den Zeitpunkt der nächsten Ausgabe (Countdown 15 Minuten vorher im Spiel),
-# prüft ihn oder sagt ihn ab. Der Schlüssel liegt nur als Secret UPDATE_SCHLUESSEL vor (Render und GitHub) und wird nie ausgegeben.
-# Ablauf: realtime/server/update-ablauf.md. Live stellt danach „Ausgabe live“ um 19:01.
+# Update planen (#209): nur für einen vom Nutzer festgelegten Termin – im Voraus (Datum) oder kurzfristig („jetzt“ = in 16 Minuten).
+# 1. setzt den Plan am Spielserver (Countdown 15 Minuten vorher im Spiel), 2. startet „Ausgabe live“ genau für diesen Termin.
+# „absagen“ nimmt den Plan zurück und bricht wartende „Ausgabe live“-Läufe ab. Kein täglicher Lauf, kein Cron.
+# Der Schlüssel liegt nur als Secret UPDATE_SCHLUESSEL vor (Render und GitHub) und wird nie ausgegeben. Ablauf: realtime/server/update-ablauf.md
 name: Update planen
 
 on:
   workflow_dispatch:
     inputs:
-      um:
-        description: "Zeitpunkt: 19:00 (nächste 19:00 Uhr Berliner Zeit) oder ISO, z. B. 2026-12-01T19:00:00+01:00"
-        required: false
-        default: "19:00"
-      text:
-        description: "Kurzer Text für Chat und Band (höchstens 200 Zeichen), z. B. Nias Salon"
-        required: false
-        default: ""
       aktion:
         description: "planen, pruefen oder absagen"
         required: true
         default: "planen"
         type: choice
         options: [planen, pruefen, absagen]
+      datum:
+        description: "Tag (JJJJ-MM-TT, Berliner Zeit) oder „jetzt“ (Update in 16 Minuten)"
+        required: false
+        default: ""
+      zeit:
+        description: "Uhrzeit (Berliner Zeit), Standard 19:00 – bei „jetzt“ ohne Bedeutung"
+        required: false
+        default: "19:00"
+      text:
+        description: "Kurzer Text für Chat und Band (höchstens 200 Zeichen), z. B. Nias Salon"
+        required: false
+        default: ""
+      quellen:
+        description: "Ausgabe-Zweig, der live geht"
+        required: false
+        default: "ausgabe/naechste"
 
 permissions:
   contents: read
+  actions: write   # „Ausgabe live“ starten bzw. abbrechen
 
 concurrency:
   group: update-planen
@@ -31,28 +41,52 @@ concurrency:
 jobs:
   planen:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     env:
       SERVER: https://mythara-echtzeit.onrender.com
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      AKTION: ${{ github.event.inputs.aktion }}
+      DATUM: ${{ github.event.inputs.datum }}
+      ZEIT: ${{ github.event.inputs.zeit }}
+      TEXT: ${{ github.event.inputs.text }}
+      QUELLEN: ${{ github.event.inputs.quellen }}
     steps:
       - name: Server wecken
+        run: for i in 1 2 3 4 5 6; do curl -fsS -o /dev/null --max-time 60 "$SERVER/update" && break; sleep 20; done
+      - name: Zeitpunkt bestimmen
+        if: env.AKTION == 'planen'
         run: |
-          for i in 1 2 3 4 5 6; do curl -fsS -o /dev/null --max-time 60 "$SERVER/update" && break; sleep 20; done
-      - name: Plan setzen oder absagen
-        if: ${{ github.event.inputs.aktion != 'pruefen' }}
+          if [ "$DATUM" = "jetzt" ]; then um="$(TZ=Europe/Berlin date -d '+16 minutes' +%Y-%m-%dT%H:%M:00%:z)"
+          else
+            echo "$DATUM" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' || { echo "::error::Datum als JJJJ-MM-TT oder „jetzt“"; exit 1; }
+            echo "$ZEIT" | grep -Eq '^[0-9]{1,2}:[0-9]{2}$' || { echo "::error::Uhrzeit als HH:MM"; exit 1; }
+            um="$(TZ=Europe/Berlin date -d "$DATUM $ZEIT" +%Y-%m-%dT%H:%M:00%:z)" || { echo "::error::Zeitpunkt ungültig"; exit 1; }
+          fi
+          [ "$(date -d "$um" +%s)" -gt "$(( $(date +%s) + 15*60 ))" ] || { echo "::error::Der Zeitpunkt muss mindestens 15 Minuten in der Zukunft liegen ($um)"; exit 1; }
+          echo "UM=$um" >> "$GITHUB_ENV"; echo "Zeitpunkt: $um"
+      - name: Plan am Server setzen oder absagen
+        if: env.AKTION != 'pruefen'
         env:
           UPDATE_SCHLUESSEL: ${{ secrets.UPDATE_SCHLUESSEL }}
-          UM: ${{ github.event.inputs.um }}
-          TEXT: ${{ github.event.inputs.text }}
-          AKTION: ${{ github.event.inputs.aktion }}
         run: |
           if [ -z "$UPDATE_SCHLUESSEL" ]; then echo "::error::Secret UPDATE_SCHLUESSEL fehlt"; exit 1; fi
-          if [ "$AKTION" = "absagen" ]; then body='{"absagen":true}'
-          else body="$(jq -nc --arg um "$UM" --arg text "$TEXT" '{um:$um, text:$text}')"; fi
+          if [ "$AKTION" = "absagen" ]; then body='{"absagen":true}'; else body="$(jq -nc --arg um "$UM" --arg text "$TEXT" '{um:$um, text:$text}')"; fi
           code="$(curl -sS -o antwort.json -w '%{http_code}' --max-time 60 -X POST "$SERVER/update" \
             -H "Authorization: Bearer $UPDATE_SCHLUESSEL" -H "content-type: application/json" -d "$body")"
           echo "Antwort $code:"; jq . antwort.json || cat antwort.json
           [ "$code" -ge 200 ] && [ "$code" -lt 300 ] || { echo "::error::Server lehnte ab ($code)"; exit 1; }
-      - name: Stand zeigen
+      - name: Wartende „Ausgabe live“-Läufe abbrechen
+        if: env.AKTION != 'pruefen'
         run: |
-          curl -fsS --max-time 60 "$SERVER/update" | jq .
+          for s in queued in_progress waiting; do
+            gh api "repos/${{ github.repository }}/actions/workflows/ausgabe-live.yml/runs?status=$s" --jq '.workflow_runs[].id' | while read -r id; do
+              echo "breche ab: $id"; gh api -X POST "repos/${{ github.repository }}/actions/runs/$id/cancel" || true; done
+          done
+      - name: „Ausgabe live“ für diesen Termin starten
+        if: env.AKTION == 'planen'
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/ausgabe-live.yml/dispatches" \
+            -f ref="${{ github.ref_name }}" -f "inputs[um]=$UM" -f "inputs[quellen]=$QUELLEN"
+          echo "„Ausgabe live“ wartet auf $UM und stellt dann $QUELLEN live."
+      - name: Stand zeigen
+        run: curl -fsS --max-time 60 "$SERVER/update" | jq .
