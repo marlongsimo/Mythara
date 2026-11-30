@@ -288,5 +288,31 @@ Zuletzt aktualisiert: 26.11.2026.
     - Danach: „Steht dir. Und falls nicht: Ich bin jeden Tag hier.“
   - Die Figur „Lene Spiegel“ aus Konzepts Vorschlag entfällt.
 
+- **Fahrplan der Konzepte – verbindlich** (Entscheidung des Nutzers 30.11.; Bild `doku/konzepte/fahrplan-konzepte.png`): Er gilt nach dem großen Update (A3+A4+A5), und an ihn wird sich gehalten. Er ersetzt die frühere Reihenfolge „Bosse/Endgame (A6)“.
+  1. **Grundlagen:**
+     - Lagerscheine (`lagerscheine.md`)
+     - Splitternetz mit 13 Splittersteinen (`splittersteine.md`)
+     - Plätze Amulett und Ring
+  2. **Ausrüstung & Skilling:**
+     - Plätze Hände und Füße (nach den Bauregeln von Helden v4)
+     - neue Modelle (`neue-modelle-30-11.md`, weiter auf Halt bis zur Freigabe)
+     - Lichtergrotte (`splitterbinden-minispiel.md`, Lohn Handschuhe und Schuhe über Lichtmarken)
+     - Skilling-Bosse (`skilling-bosse.md`)
+  3. **Endgame Stufe 70:** die Rissgrube zu Ende denken (Werte der Echos, Segen-Liste, Gruppen-Skalierung, Rissstein ja/nein) und dann bauen, dazu der Platz Rücken (Umhang).
+  4. **Wirtschaft:** Sandwaage und Handelskontor (`handelskontor.md`).
+  5. **Endgame Stufe 80:** Raid-Konzept festlegen (Ablauf, Bosse, T80-Beute des Nutzers, Ort: Drachenarm öffnen oder anderswo) und dann bauen.
+
+  **Der Umhang als Boss-Drop entfällt vorerst**, auch in A6. Er kommt erst mit dem Rücken-Platz in Etappe 3.
+
+  Die Einzelentscheidungen stehen in den Konzeptdateien:
+  - **Lagerscheine:** Name, Hintergrund, Verkauf, Boden. Eingelöst werden sie am Bankschalter, an der Bankkiste und bei Bankmitarbeitern mit Mengenfenster.
+  - **Splitternetz:** 13 Steine, freigeschaltet durch Besuchen, Reise für 250 Splitter. Kein Stein in der Waldmark; Nordsaum statt Osthof, Graufurt statt Ostufer-Turm, dazu der Hochpass.
+  - **Lichtergrotte:** eine Instanz mit Lichterhüter und dem Kreislauf sammeln, binden, bringen.
+    - XP gibt es sofort, End-XP nur bei Erfolg. Der Lauf ist verloren, wenn alle Laternen aus sind.
+    - Lichtmarken liegen im Rucksack oder in der Bank. Ablegen zerstört sie nach Bestätigung.
+    - An der Lichtkiste gibt es 1, 2 oder 3 Würfe (50/35/15 %). Die Rohstoffe richten sich nach den eigenen Berufsleveln.
+    - Dazu Lagerscheine und „Alles in die Bank“. Kein Rabenküken.
+  - **Handelskontor:** an der Sandwaage in den Glutsanden. Keine Gebühr, keine Kaufgrenzen, Handel nur am Kontor. Chat-Meldungen kommen auch gesammelt beim Login. 6 Plätze.
+
 ## Offen (Fragen an den Nutzer)
 
