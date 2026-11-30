@@ -32,6 +32,8 @@ def K(t, **w): return (t, w)
 BEREIT = dict(waffeR=(-0.25, -0.22, -0.14, 0, -0.8, 0.6), faustR=1, ellbogenR=(-0.5, 0.5, -0.8))          # Einhandwaffe locker vor der rechten Hüfte, Spitze schräg nach vorn oben
 # Bogen (Entscheidung des Nutzers): starr in der linken Hand. Im Stehen und Laufen hängt der Arm, der Bogen liegt parallel zum Boden;
 # zum Schießen hebt sich der gestreckte Arm gerade nach vorn bis in die Waagerechte, der Bogen steht dann senkrecht.
+# Speer und Stab (Entscheidung des Nutzers 30.11.: Spitze nicht in den Boden): in Ruhe, beim Gehen und Laufen aufrecht neben dem Körper, Spitze nach oben
+AUFRECHT = dict(waffeR=(-0.25, -0.24, -0.18, 0, -0.15, 1), ellbogenR=(-0.5, 0.7, -0.6), faustR=1)
 BOGEN = dict(waffeL=(0.27, -0.12, -0.36, 0, -1, 0), ellbogenL=(0.3, 0.9, -0.3), faustL=1)
 NULL = dict(becken=(0, 0, 0), becken_pos=(0, 0, 0), ruecken=(0, 0, 0), kopf=(0, 0, 0), fussL=(0, 0, 0, 0, 0), fussR=(0, 0, 0, 0, 0))
 BEWEGUNGEN = [
@@ -94,6 +96,9 @@ BEWEGUNGEN += [
     ("ruhe_2h", None, True, "Idle", [K(0, **SCHULTER)]),
     ("gehen_2h", None, True, "Walk", [K(0, **SCHULTER)]),
     ("laufen_2h", None, True, "Run", [K(0, **SCHULTER)]),
+    ("ruhe_aufrecht", None, True, "Idle", [K(0, **AUFRECHT)]),
+    ("gehen_aufrecht", None, True, "Walk", [K(0, **AUFRECHT)]),
+    ("laufen_aufrecht", None, True, "Run", [K(0, **AUFRECHT)]),
     ("ruhe_bogen", None, True, "Idle", [K(0, **BOGEN)]),
     ("gehen_bogen", None, True, "Walk", [K(0, **BOGEN)]),
     ("laufen_bogen", None, True, "Run", [K(0, **BOGEN)]),

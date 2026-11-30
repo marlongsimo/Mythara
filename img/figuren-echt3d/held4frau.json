@@ -1116,6 +1116,10 @@
    "dauer": 1.067,
    "schleife": true
   },
+  "gehen_aufrecht": {
+   "dauer": 1.067,
+   "schleife": true
+  },
   "gehen_bogen": {
    "dauer": 1.067,
    "schleife": true
@@ -1132,6 +1136,10 @@
    "dauer": 0.667,
    "schleife": true
   },
+  "laufen_aufrecht": {
+   "dauer": 0.667,
+   "schleife": true
+  },
   "laufen_bogen": {
    "dauer": 0.667,
    "schleife": true
@@ -1141,6 +1149,10 @@
    "schleife": true
   },
   "ruhe_2h": {
+   "dauer": 8.0,
+   "schleife": true
+  },
+  "ruhe_aufrecht": {
    "dauer": 8.0,
    "schleife": true
   },
