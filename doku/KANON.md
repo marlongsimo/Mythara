@@ -346,5 +346,11 @@ Zuletzt aktualisiert: 26.11.2026.
     - Dazu Lagerscheine und „Alles in die Bank“. Kein Rabenküken.
   - **Handelskontor:** an der Sandwaage in den Glutsanden. Keine Gebühr, keine Kaufgrenzen, Handel nur am Kontor. Chat-Meldungen kommen auch gesammelt beim Login. 6 Plätze.
 
+- **Rezepte der Waffen** (Nutzer 30.11., #210, gilt für alle Stufen):
+  - **Nahkampf und Schild nur aus Barren.** Holz nur an der Esse für den Barren. Je Waffe: Dolch 2, Schwert 3, Speer 3, Streitkolben 4, Zweihänder 5 (ohne Urleder), Schild 4.
+  - **Fernkampf nur aus Stämmen + Sehne.** Kurzbogen 2, Langbogen 3, Armbrust 3 (ohne Barren).
+  - **Magie nur aus Stämmen, ohne Garn.** Stab 4.
+  - Rüstungen und Werkzeuge bleiben unverändert.
+
 ## Offen (Fragen an den Nutzer)
 
