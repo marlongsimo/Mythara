@@ -76,7 +76,7 @@ jedes mit eigener Textur (BaseColor, ORM, beim Waldläufer auch Normal).
 | Frau: Rüstungen | fehlen – die Sets des Mannes passen nicht direkt (andere Proportionen) |
 | Frisuren Mann | 5 da (`mann/frisuren/`), sitzen ohne Durchstechen; Textur grau → Haarfarbe per Multiplikation, getestet (`vorschau/haarfarben_test.png`). Grau wirkt zu hell, Zopf (LongBraid) mit Rüstung und Kapuzen noch prüfen |
 | Bärte Mann | 5 da (`mann/baerte/`), Farbe wie Frisuren getestet. Lange Bärte (Long, Braided) liegen über Platte und Waldläufer; im hohen Kragen der Magierrobe stecken sie – **so gewollt** (Entscheidung des Nutzers), keine eigene Regel, Kragen bleibt |
-| unsere 26 Bewegungen auf das neue Skelett übertragen (+ `schild_laufen`) | fehlt (Liste der Bewegungen: Grundfigur v3, `img/figuren-echt3d/basemann3d.glb` + `werk_`/`angeln_`) |
+| unsere 26 Bewegungen (+ `schild_laufen`) | neu gebaut für dieses Skelett, nicht übertragen: `fabrik/v4_bewegungen.py` beschreibt jede Bewegung einmal und rechnet sie für Mann und Frau aus (Aufruf steht im Kopf der Datei). In Abnahme durch den Nutzer – abgenommen ist bisher `hieb2h`; die fertigen Dateien liegen noch nicht im Repo |
 | Stufen-Skala: Waldläufer-Kapuze und Schal (grüner Stoff) werden als Beschlag erkannt und silbrig | offen – Stoff eigens färben |
 | Mattheit im Spiel-Licht prüfen | offen |
 | Ins Spiel: Knochennamen, Teil-Dateien, Regeln (`verdeckt`, Haut), Handy-Fassungen | später |
