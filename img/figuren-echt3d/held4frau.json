@@ -874,7 +874,10 @@
     "gehen",
     "laufen",
     "tod",
-    "bogen"
+    "bogen",
+    "ruhe_bogen",
+    "gehen_bogen",
+    "laufen_bogen"
    ],
    "datei": "held4frau.teile/waffe.seelenbogen.glb"
   },
@@ -961,7 +964,10 @@
     "gehen",
     "laufen",
     "tod",
-    "bogen"
+    "bogen",
+    "ruhe_bogen",
+    "gehen_bogen",
+    "laufen_bogen"
    ],
    "datei": "held4frau.teile/waffe.bogen.hartwig.glb"
   },

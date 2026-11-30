@@ -1,6 +1,6 @@
 """Mythara Fabrik – Helden v4: die neuen Waffenmodelle des Nutzers (Basis + Prunk) einfärben und an die Hand setzen.
 
-  <blender-python> fabrik/v4_waffen_neu.py -- <mann|frau> <held4<g>.glb> <quellordner> <ziel-teile-ordner> [nur=<id-Anfang>]
+  <blender-python> fabrik/v4_waffen_neu.py -- <mann|frau> <held4<g>.glb> <quellordner> <ziel-teile-ordner> [nur=<id-Anfang>] [einzel=<ordner der Einzelstücke>]
 
 quellordner: enthält Weapon_<Art>_Basis.glb (Training bis legendär) und Weapon_<Art>_Ureisen.glb / _Weltenbaum.glb (mythisch).
 Jedes Modell hat ein eigenes Material „…_Tint“ (graue Farbtextur + Leuchtmaske) nur für die Stufenfarbe. Die Stufe wird gesetzt, indem dessen
@@ -35,6 +35,15 @@ FAMILIEN = {
     "waffe.mondbogen.kurz": ("Shortbow", "selten", "bogen"), "waffe.mondbogen.lang": ("Longbow", "selten", "bogen"),
     "schild.sternen": ("Shield", "selten", "schild"), "schild.rund": ("Shield", "training", "schild"),
 }
+# Einzelstücke (Modelle des Nutzers 30.11., ohne Stufen, eigene Farben): Kennung → (Modell in einzel=<ordner>, Befestigung)
+EINZEL = {
+    "waffe.waldsaebel": ("Weapon_Saber_Waldsegen", "hand"), "waffe.echoschneide": ("Weapon_Sword_Echoschneide", "hand"),
+    "waffe.klinge_hauptmann": ("Weapon_Sword_GrauerHauptmann", "hand"), "schild.glutstein": ("Weapon_Shield_Glutstein", "schild"),
+    "waffe.bogen.hartwig": ("Weapon_Longbow_Hartwig", "bogen"), "waffe.seelenbogen": ("Weapon_Shortbow_Seelenbogen", "bogen"),
+    "waffe.lindenstab": ("Weapon_Staff_Lindenstab", "hand"), "waffe.seelenfokus": ("Weapon_Staff_Seelenfokus", "hand"),
+    "waffe.rabenfokus": ("Weapon_Staff_Rabenfokus", "fokus"),               # Nebenhand-Fokus: auf 50 cm verkleinert (Entscheidung des Nutzers), linke Hand
+}
+FOKUS_LAENGE = 0.50
 PRUNK = {"Sword": "Ureisen", "Dagger": "Ureisen", "Greatsword": "Ureisen", "Mace": "Ureisen", "Spear": "Ureisen", "Axe": "Ureisen", "Pickaxe": "Ureisen", "Shield": "Ureisen",
          "Staff": "Weltenbaum", "Crossbow": "Weltenbaum", "Shortbow": "Weltenbaum", "Longbow": "Weltenbaum"}
 
@@ -97,7 +106,10 @@ def bauen(quelle, tid, stufe, befestigung):
     bpy.context.view_layer.objects.active = netze[0]
     if len(netze) > 1: bpy.ops.object.join()
     netz = bpy.context.view_layer.objects.active; netz.parent = None; bpy.context.view_layer.update(); W0 = netz.matrix_world.copy()
-    if befestigung == "hand":
+    if befestigung == "fokus":
+        P = punkte([netz]); k = FOKUS_LAENGE / float(np.ptp(P[:, 2])); W0 = Matrix.Scale(k, 4) @ W0   # um den Griff (Ursprung) verkleinern
+        W4 = F4L @ rahmen(Vector(), Vector((0, 0, -1)), Vector((1, 0, 0))).inverted() @ W0; knochen = "LeftHand"   # Kopf nach oben (die x-Achse der Bogenfaust zeigt zum kleinen Finger)
+    elif befestigung == "hand":
         W4 = F4R @ rahmen(Vector(), Vector((0, 0, 1)), Vector((1, 0, 0))).inverted() @ W0; knochen = "RightHand"
     elif befestigung == "armbrust":
         P = punkte([netz]); ys = P[:, 1]; lo, hi = ys.min(), ys.max(); vorn_minus = np.ptp(P[ys < lo + 0.2 * (hi - lo), 0]) > np.ptp(P[ys > hi - 0.2 * (hi - lo), 0])
@@ -142,9 +154,9 @@ def bauen(quelle, tid, stufe, befestigung):
     kn = bpy.data.objects.new(knochen, None); sc.collection.objects.link(kn); kn.matrix_world = RUHE[knochen] @ ACHSEN; bpy.context.view_layer.update()
     netz.parent = kn; netz.matrix_world = W4; netz.name = tid
     bpy.ops.object.select_all(action="SELECT")
-    datei = tid + ("" if stufe == FAMILIEN[tid][1] else "." + stufe) + ".glb"
+    datei = tid + ("" if stufe is None or stufe == FAMILIEN[tid][1] else "." + stufe) + ".glb"
     bpy.ops.export_scene.gltf(filepath=os.path.join(ZIEL, datei), export_format="GLB", use_selection=True, export_animations=False, export_morph=True, export_image_format="WEBP", export_extras=True, export_yup=True)
-    faerben(os.path.join(ZIEL, datei), stufe)
+    if stufe: faerben(os.path.join(ZIEL, datei), stufe)
     return datei
 
 def faerben(pfad, stufe):
@@ -165,4 +177,7 @@ for tid, (modell, grund, bef) in FAMILIEN.items():
     for st in sorted(stufen, key=STUFEN.index):
         q = os.path.join(QUELLE, f"Weapon_{modell}_{PRUNK[modell] if st == 'mythisch' else 'Basis'}.glb")
         fertig.append(bauen(q, tid, st, bef))
+if opt.get("einzel"):
+    for tid, (modell, bef) in EINZEL.items():
+        if tid.startswith(NUR): fertig.append(bauen(os.path.join(opt["einzel"], modell + ".glb"), tid, None, bef))
 print("v4_waffen_neu:", len(fertig), "Dateien →", ZIEL); print("v4_waffen_neu:", " ".join(fertig))
