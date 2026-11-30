@@ -112,7 +112,37 @@
       }
     }
   },
-  "frau": null,
+  "frau": {
+    "grundkoerper": {
+      "datei": "frau/grundkoerper/grundkoerper.glb",
+      "quelle": "frau/grundkoerper/quelle/plainfemale_modular.blend (nur lokal)",
+      "groesse_m": 1.7,
+      "netze": [
+        "Base_PlainFemale_Head",
+        "Base_PlainFemale_UpperBody",
+        "Base_PlainFemale_LowerBody",
+        "Base_PlainFemale_Hands",
+        "Base_PlainFemale_Feet"
+      ],
+      "bewegungen": [
+        "Idle",
+        "Walk",
+        "Run"
+      ]
+    },
+    "frisuren": {
+      "datei": "frau/frisuren/quelle.glb",
+      "tripo_name": "Hair_PlainFemale",
+      "netze": {
+        "Hair_Bob": "Bob",
+        "Hair_Bun": "Dutt",
+        "Hair_Ponytail": "Pferdeschwanz",
+        "Hair_SideBraid": "Seitenzopf",
+        "Hair_Wavy": "gewellt, schulterlang"
+      }
+    },
+    "ruestung": []
+  },
   "grundhaltung": {
     "beine": {
       "oberschenkel_aussen_grad": 7,

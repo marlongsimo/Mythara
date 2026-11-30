@@ -29,7 +29,9 @@ helden.v4/
       schwarzeisen.glb          Platte als dunkle Farbvariante (gleiches Netz)
       rabenplatte.glb           Rabenset-Entwurf (eigener Oberkörper und Helm)
       prototyp/                 erster Test: Körper und Platte auf 23-Knochen-Skelett, ohne Finger (rig.blend nur lokal)
-  frau/                         noch leer – Frau auf demselben Skelett folgt
+  frau/
+    grundkoerper/grundkoerper.glb   Grundkörper Frau (1,70 m), gleiches Skelett und gleiche Knochennamen, eigene Idle/Walk/Run
+    frisuren/quelle.glb             5 Frisuren (Hair_Bob, Hair_Bun, Hair_Ponytail, Hair_SideBraid, Hair_Wavy)
   vorschau/                     Prüfbilder (Stufen, Mattheit, Faust um den Schwertgriff)
 ```
 
@@ -68,7 +70,8 @@ jedes mit eigener Textur (BaseColor, ORM, beim Waldläufer auch Normal).
 |---|---|
 | Skelett, Grundkörper Mann | da |
 | Grundsets Mann: Nahkampf, Fernkampf, Magie | da, alle auf demselben Skelett (geprüft, 0 mm Abweichung) |
-| Frau auf demselben Skelett | fehlt |
+| Frau: Grundkörper und 5 Frisuren | da, gleiches Skelett (43 Knochen, gleiche Namen), kleiner und schmaler als der Mann |
+| Frau: Rüstungen | fehlen – die Sets des Mannes passen nicht direkt (andere Proportionen) |
 | Frisuren Mann | 5 da (`mann/frisuren/`), sitzen ohne Durchstechen; Textur grau → Haarfarbe per Multiplikation, getestet (`vorschau/haarfarben_test.png`). Grau wirkt zu hell, Zopf (LongBraid) mit Rüstung und Kapuzen noch prüfen |
 | Bärte Mann | 5 da (`mann/baerte/`), Farbe wie Frisuren getestet. Lange Bärte (Long, Braided) liegen über Platte und Waldläufer; im hohen Kragen der Magierrobe stecken sie – **so gewollt** (Entscheidung des Nutzers), keine eigene Regel, Kragen bleibt |
 | unsere 26 Bewegungen auf das neue Skelett übertragen (+ `schild_laufen`) | fehlt (Liste der Bewegungen: Grundfigur v3, `img/figuren-echt3d/basemann3d.glb` + `werk_`/`angeln_`) |
