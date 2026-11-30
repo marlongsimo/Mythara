@@ -15,12 +15,18 @@ import json, sys
 z, f = sys.argv[1:3]; j = json.load(open(f"{z}/{f}.json")); json.dump({k: {"verdeckt": v["verdeckt"], "haar": v["haar"], "bart": v["bart"]} for k, v in j["teile"].items() if "verdeckt" in v}, open(f"{z}/{f}.regeln.tmp.json", "w"))
 PY
   python3 fabrik/teil_regeln.py $Z/held4$g.teile $Z/held4$g.regeln.tmp.json $Z/held4$g.glb; rm $Z/held4$g.regeln.tmp.json
+  # Trainingsbogen: Einsteiger (wie geliefert), Wachbogen und fünf Stufen (Entscheidung des Nutzers)
+  QB=$A/waffen/fernkampf/trainingsbogen/quelle.glb; mkdir -p $W/bogen; BOGEN="$QB:waffe.bogen.jagd"
+  for a in wache gewoehnlich selten episch legendaer mythisch; do
+    [ -f $W/bogen/$a.glb ] || $BL fabrik/v4_bogen_stufen.py -- $QB $W/bogen/$a.glb $a 2>&1 | grep -E "Traceback" -A5 || true
+    [ $a = wache ] && BOGEN="$BOGEN,$W/bogen/$a.glb:waffe.bogen.wache" || BOGEN="$BOGEN,$W/bogen/$a.glb:waffe.bogen.jagd.$a"
+  done
   # Waffen, Schilde, Umhänge von Helden v3 auf das neue Skelett (Meshopt vorher entpacken)
   mkdir -p $W/v3teile/$g
   for f in img/figuren-echt3d/base${g}3d.teile/*.glb; do n=$(basename $f)
     case $n in *.mobil.glb) continue;; waffe.*|schild.*|ruestung.umhang.*) [ -f $W/v3teile/$g/$n ] || npx -y @gltf-transform/cli@4 dequantize $f $W/v3teile/$g/$n >/dev/null 2>&1;; esac
   done
-  $BL fabrik/v4_waffen.py -- $g $Z/held4$g.glb $W/v3teile/$g $Z/held4$g.teile bogen=$A/waffen/fernkampf/trainingsbogen/quelle.glb:waffe.bogen.jagd 2>&1 | grep -E "^v4_waffen|Traceback" -A6
+  $BL fabrik/v4_waffen.py -- $g $Z/held4$g.glb $W/v3teile/$g $Z/held4$g.teile bogen=$BOGEN 2>&1 | grep -E "^v4_waffen|Traceback" -A6
   python3 - $Z held4$g img/figuren-echt3d/base${g}3d.json <<'PY'
 import json, os, sys
 z, f, alt = sys.argv[1:4]; j = json.load(open(f"{z}/{f}.json")); a = json.load(open(alt))["teile"]; n = 0
@@ -32,5 +38,5 @@ for tid, e in a.items():
 json.dump(j, open(f"{z}/{f}.json", "w"), ensure_ascii=False, indent=1); print("v4_spiel:", n, "starre Teile aus v3 ins Verzeichnis von", f)
 PY
   $BL fabrik/mobil_figuren.py -- $Z/held4$g.glb $Z/held4$g.teile/*.glb 2>&1 | leise | tail -3
-  cp $Z/held4$g.teile/waffe.bogen.jagd.glb $Z/held4$g.teile/waffe.bogen.jagd.mobil.glb   # Bogen mit Spann-Form: klein genug, nicht ausdünnen (die Form ginge verloren)
+  for f in $Z/held4$g.teile/waffe.bogen.jagd*.glb $Z/held4$g.teile/waffe.bogen.wache.glb; do case $f in *.mobil.glb) ;; *) cp $f ${f%.glb}.mobil.glb;; esac; done   # Bögen mit Spann-Form: klein genug, nicht ausdünnen (die Form ginge verloren)
 done

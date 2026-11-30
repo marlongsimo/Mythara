@@ -40,8 +40,9 @@ Gebaut mit `fabrik/v4_spiel.sh` (ein Lauf: Bewegungen, Stufen, Teile, Hauttextur
 - **Haut:** keine Bezugshelligkeit mehr (`haut_bezug` 0) – die Hautfarbe kommt nur über die Körpertextur.
 - **Einsteigerbogen:** `waffe.bogen.jagd.glb` ist jetzt der neue Trainingsbogen des Nutzers (Entscheidung des Nutzers: ersetzt den Einsteigerbogen zu Beginn).
   Er hat die Spann-Form `Draw` (Morph-Target); `extras.sehne` am Netz und im json: Wert = (Abstand Zughand–Bogenfaust − `ruhe_m` 0,166) / `weg_m` 0,62, begrenzt auf 0…1.
-  Die Stufen-Dateien `waffe.bogen.jagd.<stufe>.glb` und alle anderen Bögen sind die Modelle aus v3 ohne Spann-Form und bleiben starr.
-  Die Handy-Fassung des Trainingsbogens ist dieselbe Datei (765 Punkte; Ausdünnen würde die Form zerstören).
+  Dazu gibt es ihn eingefärbt in allen fünf Stufen (`waffe.bogen.jagd.<stufe>.glb`) und als **Wachbogen** `waffe.bogen.wache.glb` (neu; v3 zeigte dafür `waffe.bogen.jagd`) –
+  alle mit Spann-Form (`fabrik/v4_bogen_stufen.py`, Bild `vorschau/bogen_stufen.png`). Alle anderen Bögen sind die Modelle aus v3 ohne Spann-Form und bleiben starr.
+  Die Handy-Fassungen dieser Bögen sind dieselben Dateien (765 Punkte; Ausdünnen würde die Form zerstören).
 
 ## Zuordnung der Rüstungen v3 → v4 (Vorschlag, json `ersetzt`)
 

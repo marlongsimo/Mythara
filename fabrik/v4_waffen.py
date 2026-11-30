@@ -1,6 +1,6 @@
 """Mythara Fabrik – Helden v4: die starren Teile von Helden v3 (Waffen, Schilde, Umhänge) auf das neue Skelett umsetzen.
 
-  <blender-python> fabrik/v4_waffen.py -- <mann|frau> <held4<g>.glb> <v3-teile entpackt> <ziel-teile-ordner> [nur=<Anfang der id>] [bogen=<quelle.glb>:<id>]
+  <blender-python> fabrik/v4_waffen.py -- <mann|frau> <held4<g>.glb> <v3-teile entpackt> <ziel-teile-ordner> [nur=<Anfang der id>] [bogen=<quelle.glb>:<id>[,<quelle.glb>:<id>.<stufe> …]]
 
 v3-teile entpackt: die Dateien aus img/figuren-echt3d/base<g>3d.teile/ (waffe.*, schild.*, ruestung.umhang.*), vorher mit
   npx @gltf-transform/cli dequantize <datei> <entpackt>   entpackt (Blender liest Meshopt nicht).
@@ -105,7 +105,10 @@ for datei in sorted(os.listdir(QUELLE)):
     fertig += 1
 # ───────────── neuer Bogen mit Spann-Form (ersetzt ein Teil aus v3) ─────────────
 if opt.get("bogen"):                                                         # bogen=<quelle.glb>:<id> – Modell für Helden v4: steht aufrecht, Griff im Ursprung, Sehne zum Schützen hin, Form „Draw“ spannt sie
-    quelle, tid = opt["bogen"].rsplit(":", 1)
+  for eintrag in opt["bogen"].split(","):                                      # mehrere mit Komma; <id> kann auf .<stufe> enden (Datei <id>.<stufe>.glb, Netz heißt <id>)
+    quelle, tid = eintrag.rsplit(":", 1); netzname = tid
+    for st in ("gewoehnlich", "selten", "episch", "legendaer", "mythisch"):
+        if tid.endswith("." + st): netzname = tid[:-len(st) - 1]
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
     bpy.ops.import_scene.gltf(filepath=quelle); bpy.context.view_layer.update(); netz = next(o for o in bpy.data.objects if o.type == "MESH")
     kb = netz.data.shape_keys.key_blocks; A_ = np.array([tuple(netz.matrix_world @ v.co) for v in kb[0].data]); B_ = np.array([tuple(netz.matrix_world @ v.co) for v in kb["Draw"].data])
@@ -115,7 +118,7 @@ if opt.get("bogen"):                                                         # b
     W4 = F4["hand.L"] @ rahmen(griff, hoch, -zug).inverted() @ netz.matrix_world                           # Griff in die Faust, Bogen entlang der Waffenachse, Sehne zum Unterarm hin
     netz.parent = None; netz.matrix_world = W4
     for o in [o for o in bpy.data.objects if o is not netz]: bpy.data.objects.remove(o)
-    kn = bpy.data.objects.new("LeftHand", None); sc.collection.objects.link(kn); kn.matrix_world = RUHE["LeftHand"]; bpy.context.view_layer.update(); netz.parent = kn; netz.matrix_world = W4; netz.name = tid
+    kn = bpy.data.objects.new("LeftHand", None); sc.collection.objects.link(kn); kn.matrix_world = RUHE["LeftHand"]; bpy.context.view_layer.update(); netz.parent = kn; netz.matrix_world = W4; netz.name = netzname
     netz["sehne"] = {"form": "Draw", "ruhe_m": round(float((Vector(A_[i]) - griff).dot(zug)), 3), "weg_m": round(float(np.linalg.norm(weg[i])), 3)}   # Draw = (Abstand Zughand–Bogenfaust − ruhe_m) / weg_m
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.export_scene.gltf(filepath=os.path.join(ZIEL, tid + ".glb"), export_format="GLB", use_selection=True, export_animations=False, export_morph=True, export_image_format="WEBP", export_extras=True, export_yup=True)
