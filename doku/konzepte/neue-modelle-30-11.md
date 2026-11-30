@@ -35,10 +35,35 @@ Die Hüte passen genau zur Idee des Nutzers vom 27.11.: Teile mit Zusatzbonus je
 | **Seelenschnitter** (Glefe) | **Der Graue Hauptmann** (untot, alte Wacht; Boss „gefährlich“) | 55 | **Seelenernte:** wer mit ihm einen Gegner tötet, heilt 2 Leben | 1 : 200 je Sieg |
 | **Mondsichel** (Sense) | **die normalen Rabensoldaten**: Novize und Akoluthen des Rabenordens (Rabenmoor, Rabengrund) – Nutzer 30.11. | **40** (Voraussetzung **Geschick 40**, Nutzer 30.11.) | **Nachtschnitt:** +10 % Max Hit gegen Untote und Rabenkult | **1 : 250** je Kill (Nutzer) |
 | **Arkanum** (Zauberbuch) | **Turmwächter** im Grünen Turm (Ostufer, normaler Gegner) | 55 | einhändig, **Nebenhand frei**; jeder 5. Zauber kostet keine Zeit (sofort der nächste) | 1 : 400 je Kill |
-| **Donnerrad** (Chakram) | **Die Sturmschwinge** (Hüterin des Grauhorns; „gefährlich“) | 65 | fliegt hin und **kehrt zurück**, **ohne Munition**. Nutzer 30.11.: **schneller als ein Kurzbogen** (3 Ticks statt 4), **kürzere Reichweite** (4 statt 6 Felder), **leicht schwächer** (Max Hit etwa 90 % eines Kurzbogens gleicher Stufe). Keine Betäubung, **das Tempo ist die Besonderheit** (Nutzer 30.11.) | 1 : 150 je Sieg (zusätzlich zur Rüstung) |
+| **Donnerrad** (Chakram) | **Die Sturmschwinge** (Hüterin des Grauhorns; „gefährlich“) | 65 | fliegt hin und **kehrt zurück**, **ohne Munition**. Nutzer 30.11.: **schneller als ein Kurzbogen** (2 Ticks statt 3), **kürzere Reichweite** (4 statt 5 Felder), **leicht schwächer** (Max Hit etwa 90 % eines Kurzbogens gleicher Stufe). Keine Betäubung, **das Tempo ist die Besonderheit** (Nutzer 30.11.) | 1 : 150 je Sieg (zusätzlich zur Rüstung) |
 
 Alle Teile: **handelbar**, Seltenheit „episch“ (Hüte „selten“).
 **Warum so:** Jede Quelle passt zum Thema (Söldner, Federn, Rabenkult, Wüste, Seelen der Wacht, Sturm), und es kommen nur Drops an Gegner, die es schon gibt. Es braucht keine neue Quest und keinen neuen Ort.
+
+## Werte (Vorschlag Konzept-Chat, 30.11.)
+
+Eingeordnet zwischen den vorhandenen Stufen **Legendär (45)** und **Mythisch (65)** derselben Waffenart (`gegenstaende.ts`), ungefähr nach Stufe gemittelt.
+Schreibweise wie im Spiel: Abwehr `[nah, fern, magie]`, Angriffsboni der Rüstung `mal: [Fernkampf, Magie]`.
+
+### Waffen
+
+| Waffe | Voraussetzung | Takt | Reichweite | Werte | Vergleich |
+|---|---|---|---|---|---|
+| **Wüstenwind** (Speer, zweihändig) | Geschick 50 | 4 | 2 | Geschick 41, Stärke 47, Abwehr [13, 13, 0] | Speer legendär 36/42, mythisch 55/60 |
+| **Seelenschnitter** (Glefe, zweihändig) | Stärke 55 | 4 | 2 | Geschick 72, Stärke 76, Abwehr [8, 8, 0] | etwas unter dem Zweihänder (legendär 69/70, mythisch 92/93), dafür 2 Felder Reichweite |
+| **Mondsichel** (Sense, zweihändig) | Geschick 40 | 4 | 1 | Geschick 50, Stärke 54; **+10 % Max Hit gegen Untote und Rabenkult** | Zweihänder episch 43/44, legendär 69/70 |
+| **Arkanum** (Zauberbuch, einhändig) | Magie 55 | 5 | 6 | Genauigkeit 20, Magie-Stärke 196 | Stab legendär 20/192, mythisch 25/208; einhändig, darum knapp darunter |
+| **Donnerrad** (Chakram) | Fernkampf 65 | **2** | **4** | Fernkampf-Angriff 62, Fernkampf-Stärke 54 | Kurzbogen mythisch: Takt 3, Reichweite 5, 69/60 (also etwa 90 %) |
+
+### Kopfteile
+
+| Teil | Voraussetzung | Abwehr | Angriffsbonus | Stilbonus | Vergleich |
+|---|---|---|---|---|---|
+| **Hörnerhelm** | Defense 45 | [26, 26, −1] | – | **+4 Stärke** | Eisenwacht-Helm legendär [30, 30, −1] |
+| **Federhut** | Defense 40 | [9, 9, 7] | Fernkampf +5, Magie −1 | **+4 Fernkampf-Stärke** | Jägerkapuze episch [9, 9, 6] / legendär [10, 10, 8] |
+| **Sternenhut** | Defense 45 | [6, 6, 6] | Magie +6 | **+3 % Magieschaden** | Magierkapuze legendär [6, 6, 6], Magie +6 |
+
+Die Stilboni nutzen die vorhandenen Felder `bonus.staerke`, `bonus.fernStaerke` und `bonus.magieSchaden`.
 
 ## Was es dafür braucht
 
