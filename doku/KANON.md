@@ -375,5 +375,11 @@ Zuletzt aktualisiert: 26.11.2026.
   - **Magie nur aus Stämmen, ohne Garn.** Stab 4.
   - Rüstungen und Werkzeuge bleiben unverändert.
 
+- **Fehlermeldungen von Spielern** (Nutzer 30.11.):
+  - Im Spielmenü kommt ein Knopf „Fehler melden“ (Oberfläche). Er nutzt `rpg_feedback_send` mit art „bug“.
+  - Die Leitstelle sichtet die Meldungen alle 12 Stunden (8:41 und 20:41 Uhr), nur lesend über Supabase.
+  - Echte Fehler werden als Issue an Bugs gegeben, **ohne Spielernamen oder persönliche Angaben, weil das Repository öffentlich ist.**
+  - Die Spielerstatistik fürs Balancing kommt auf die Admin-Seite „Wache“ (Planung am 1.12.).
+
 ## Offen (Fragen an den Nutzer)
 
