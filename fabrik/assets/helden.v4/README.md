@@ -70,7 +70,7 @@ jedes mit eigener Textur (BaseColor, ORM, beim Waldläufer auch Normal).
 | Grundsets Mann: Nahkampf, Fernkampf, Magie | da, alle auf demselben Skelett (geprüft, 0 mm Abweichung) |
 | Frau auf demselben Skelett | fehlt |
 | Frisuren Mann | 5 da (`mann/frisuren/`), sitzen ohne Durchstechen; Textur grau → Haarfarbe per Multiplikation, getestet (`vorschau/haarfarben_test.png`). Grau wirkt zu hell, Zopf (LongBraid) mit Rüstung und Kapuzen noch prüfen |
-| Bärte Mann | 5 da (`mann/baerte/`), Farbe wie Frisuren getestet. Lange Bärte (Long, Braided) liegen über Platte und Waldläufer gut, verschwinden aber im hohen Kragen der Magierrobe (`vorschau/bart_mit_ruestung.png`) – offen: Regel oder Kragen anpassen |
+| Bärte Mann | 5 da (`mann/baerte/`), Farbe wie Frisuren getestet. Lange Bärte (Long, Braided) liegen über Platte und Waldläufer; im hohen Kragen der Magierrobe stecken sie – **so gewollt** (Entscheidung des Nutzers), keine eigene Regel, Kragen bleibt |
 | unsere 26 Bewegungen auf das neue Skelett übertragen (+ `schild_laufen`) | fehlt (Liste der Bewegungen: Grundfigur v3, `img/figuren-echt3d/basemann3d.glb` + `werk_`/`angeln_`) |
 | Stufen-Skala: Waldläufer-Kapuze und Schal (grüner Stoff) werden als Beschlag erkannt und silbrig | offen – Stoff eigens färben |
 | Mattheit im Spiel-Licht prüfen | offen |
