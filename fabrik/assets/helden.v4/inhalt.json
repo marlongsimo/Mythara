@@ -98,6 +98,18 @@
         "Hair_TopKnot": "Knoten oben",
         "Hair_Undercut": "Undercut"
       }
+    },
+    "baerte": {
+      "datei": "mann/baerte/quelle.glb",
+      "tripo_name": "M_beard",
+      "textur": "grau, wird mit der Haarfarbe multipliziert",
+      "netze": {
+        "Beard_Short": "kurz",
+        "Beard_Goatee": "Spitzbart mit Schnurrbart",
+        "Beard_Full": "Vollbart",
+        "Beard_Long": "lang (bis auf die Brust)",
+        "Beard_Braided": "lang mit Zöpfen (bis auf die Brust)"
+      }
     }
   },
   "frau": null,
