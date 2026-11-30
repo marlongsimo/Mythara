@@ -17,31 +17,30 @@ Vorgaben des Nutzers: **eine Instanz**, davor ein **Wächter, bei dem man handel
 - Bank oder Bankkiste in der Nähe (Vorschlag).
 
 ### Eintritt
-- **25 Splitter** für **30 Minuten** in der Grotte (Richtwert).
+- etwa **10 Splitter je Durchgang** (10 Minuten, Richtwert).
 - Faustregel: Die XP einer halben Stunde kosten höchstens **ein Zehntel** dessen, was dieselben XP beim Waffenladen kosten würden.
 - Man kann jederzeit gehen. Die Zeit läuft dann ab, ohne Erstattung.
 - Jeder bekommt **seine eigene Instanz** (Vorschlag; gemeinsam auf Wunsch möglich).
 
-### Die Tätigkeit (etwas Aktivität, Nutzer 30.11.)
-- In der Grotte leuchtet ein **Bindekreis** am Boden. Wer darin steht, bindet die heranschwebenden Seelenlichter **von selbst** und bekommt laufend XP und Punkte.
-- **Der Kreis wandert:** Nach **20–40 Sekunden** erlischt er und taucht **an einer anderen Stelle** der Grotte wieder auf, angekündigt durch ein Glimmen am Boden etwa 3 s vorher. Man **läuft hinterher**.
-  - Wer schnell im neuen Kreis steht, bekommt einen kleinen **Anschlussbonus** (Punkte ×1,5 für diesen Kreis).
-  - Wer trödelt, bekommt bis dahin nichts. Es gibt aber keine Strafe.
-- **Kleine Störungen** zwischendurch (Vorschlag):
-  - Ein **Irrwisch** zieht Lichter aus dem Kreis ab. Einmal antippen verscheucht ihn.
-  - Ein **seltenes Licht** taucht abseits auf. Wer hinläuft und es antippt, bevor es verlischt (etwa 15 s), bekommt einen Bonus. Dann muss man sich entscheiden: Kreis halten oder dem seltenen Licht nach?
-- So ist man regelmäßig in Bewegung, aber ohne Hektik und ohne Kampf.
-- **Stufen:** Höhere Level öffnen tiefere Kreise in der Grotte mit wertvolleren Lichtern:
+### Die Tätigkeit: sammeln, binden, bringen (Nutzer 30.11.)
+Ein **Durchgang** dauert etwa **10 Minuten**. Drei Schritte im Kreislauf (eigene Riftmere-Form, nur die Idee „sammeln → verarbeiten → abliefern“ ist angelehnt):
 
-| Kreis | ab Level | Licht |
-|---|---|---|
-| Uferkreis | 1 | Irrlicht |
-| Nebelkreis | 30 | Nebellicht |
-| Mondkreis | 50 | Mondlicht |
-| Sternkreis | 70 | Sternlicht |
+1. **Sammeln:** Über dem Wasser entstehen Seelenlichter. Sie **verlöschen nach etwa 12 s**, man muss sie also **rechtzeitig** einsammeln (dicht vorbeilaufen). Man trägt höchstens **12** (Lichter und Kristalle zusammen).
+   **Höhere Lichter nur mit dem Level:** Irrlicht ab 1, Nebellicht ab 30, Mondlicht ab 50, Sternlicht ab 70. Lichter darüber sieht man, sie tragen ein Schloss.
+2. **Binden:** Am **leuchtenden Bindestein** stehen bleiben, dann werden die Lichter nacheinander zu **Kristallen** gebunden. Es gibt mehrere Bindesteine, und **der aktive wandert** alle 35–50 s (der nächste glimmt vorher).
+3. **Bringen:** Die Kristalle zu den **Laternen der Grotte** tragen. Die Laternen werden langsam dunkler. Ein Kristall macht sie wieder hell; wer eine fast erloschene Laterne rettet, bekommt doppelte Punkte. **Erlischt eine Laterne**, entstehen weniger Lichter, bis man sie mit 3 Kristallen neu entzündet.
+
+**Störung:** Ein **Irrwisch** zieht zu einer Laterne und lässt sie schneller verlöschen. Antippen verscheucht ihn.
+
+### XP: für einzelne Aktionen und am Ende (Nutzer 30.11.)
+- **Je Aktion:** kleine XP fürs Sammeln, mehr fürs Binden, dazu XP fürs Bringen und fürs Verscheuchen.
+- **Am Ende des Durchgangs:** XP nach **Punkten × Level** und danach, **wie viele Laternen noch brennen**.
+- Richtwert: etwa die Hälfte der XP aus Aktionen, die Hälfte am Ende.
+
+Prototyp zum Ausprobieren: https://claude.ai/artifact/2kCbWbVvKsCFhQ2aBoRdhE
 
 - **XP:** etwa **60–70 %** des Waffenladens in derselben Zeit.
-- **Bot-Schutz:** Der Kreis wechselt laufend den Ort, und Irrwische und seltene Lichter erscheinen an wechselnden Stellen.
+- **Bot-Schutz:** Lichter entstehen an wechselnden Stellen und verlöschen, der Bindestein wandert, und Irrwische wählen zufällige Laternen.
 
 ## Andere Varianten (zurückgestellt)
 
