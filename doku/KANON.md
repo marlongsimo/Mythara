@@ -250,12 +250,14 @@ Zuletzt aktualisiert: 26.11.2026.
   | Seelenschnitter | Glefe, zweihändig, Stufe 55 | beim Töten +2 Leben | Grauer Hauptmann | 1:200 |
   | Mondsichel | Sense, Geschick 40 | +10 % Max Hit gegen Untote und Rabenkult | normale Rabensoldaten (Novize, beide Akoluthen) | 1:250 |
   | Arkanum | Zauberbuch, einhändig, Stufe 55 | jeder 5. Zauber kommt sofort | Turmwächter | 1:400 |
-  | Donnerrad | Chakram, Stufe 65 | kehrt zurück, braucht keine Munition; gegenüber dem Kurzbogen 3 statt 4 Ticks, 4 statt 6 Felder, etwa 90 % Max Hit, keine Betäubung | Sturmschwinge | 1:150 |
+  | Donnerrad | Chakram, Stufe 65 | kehrt zurück, braucht keine Munition; Takt 2 und Reichweite 4 (Kurzbogen im Spiel: 3/5), etwa 90 % Max Hit, keine Betäubung | Sturmschwinge | 1:150 |
 
   Dafür nötig:
   - Figuren: Hüte für Mann und Frau nach den Helm-Regeln, Animationen für Stangenwaffe, Wurf und Buch-Zaubern.
   - Systeme: die Waffenarten Stangenwaffe, Wurfring und Zauberbuch sowie die Kniffe.
   - Integration: Werte und Drops.
+
+  **Werte** (vom Nutzer bestätigt, Tabelle in der Konzeptdatei): Sie liegen zwischen Legendär (45) und Mythisch (65) der jeweiligen Art. Wüstenwind ist ein flinker Speer mit Takt 3 statt 4 und etwa 85 % der Werte. Die Kopfteile laufen über die vorhandenen bonus-Felder.
 
   Die Quelldateien hat der Nutzer hochgeladen. Wann die Arbeit beginnt, entscheidet der Nutzer.
 
