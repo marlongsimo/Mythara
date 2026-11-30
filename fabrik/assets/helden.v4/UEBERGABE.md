@@ -1,0 +1,66 @@
+# Helden v4 – Übergabe der Spieldateien
+
+Die Spieldateien liegen neben Helden v3 und stören es nicht: `img/figuren-echt3d/held4mann.*` und `held4frau.*`.
+Live ist weiterhin v3 (`basemann3d`, `basefrau3d`). Umgestellt wird erst, wenn Client (Systeme) und Gegenstände (Integration) so weit sind.
+
+Gebaut mit `fabrik/v4_spiel.sh` (ein Lauf: Bewegungen, Stufen, Teile, Hauttexturen, Regeln, Handy-Fassungen), danach `node werkzeug/modelle_komprimieren.mjs`.
+
+## Dateien je Figur (`<f>` = `held4mann` oder `held4frau`)
+
+| Datei | Inhalt |
+|---|---|
+| `<f>.glb`, `<f>.mobil.glb` | Grundfigur: Skelett (43 Knochen), Körperstellen, Frisuren, Bärte (nur Mann), 30 Bewegungen |
+| `<f>.json` | Verzeichnis: alle Teile, Bewegungen, Frisuren, Bärte, Hautfarben, Zuordnung v3 → v4 |
+| `<f>.haut.<farbe>.webp` | Körpertextur je Hautfarbe (`hell`, `mittel`, `oliv`, `braun`, `dunkel`) – wie bei v3 auf alle Netze `koerper.*` legen |
+| `<f>.teile/<id>.glb` (+ `.mobil.glb`) | ein Teil je Datei; Grundsets und einige Waffen je Stufe als `<id>.<stufe>.glb` |
+
+## Was gleich bleibt wie bei v3
+
+- Aufbau: Grunddatei + `.teile/` + json; Teile heißen weiter `kopf.helm.*`, `ruestung.brust.*`, `ruestung.beine.*`, `ruestung.umhang.*`, `waffe.*`, `schild.*`.
+- Rüstungsteile sind gehäutete Netze mit eigenem Skelett (Knochen über den Namen binden).
+- Waffen, Schilde und Umhänge sind starre Netze unter einem Knoten, der wie der Knochen heißt; ihre ids und Stufen sind dieselben wie bei v3
+  (umgesetzt mit `fabrik/v4_waffen.py`, gleiche Dateinamen).
+- Regeln stehen als `extras` am Netz der Teil-Datei (`verdeckt`, `haar`, `bart`) und im json.
+- Namen der Bewegungen (`ruhe`, `gehen`, `stich`, `hieb2h`, `werk_hammer`, `angeln` …).
+
+## Was sich ändert
+
+- **Knochennamen:** `Hips, Spine, Chest, UpperChest, Neck, Head, Left/Right Shoulder, UpperArm, LowerArm, Hand, UpperLeg, LowerLeg, Foot, Toes`
+  und je Hand `Thumb1–2, Index1–2, Middle1–2, Ring1–2, Little1–2`. Starre Teile hängen an `RightHand`, `LeftHand`, `LeftLowerArm` (Schild), `UpperChest` (Umhang)
+  statt `hand.R`, `hand.L`, `unterarm.L`, `brust`.
+- **Körperstellen:** `koerper.schaedel`, `koerper.gesicht`, `koerper.rumpf`, `koerper.beine`, `koerper.haende`, `koerper.fuesse` (v3 hatte neun).
+  Helme verdecken `schaedel` und `gesicht`, Kapuzen mit offener Gesichtsöffnung (Magier, Frostmagier) nur `schaedel`; Brust verdeckt `rumpf`, Beine `beine`.
+  Hände und Füße werden nie verdeckt (Entscheidung des Nutzers: vorerst keine Handschuhe und Schuhe).
+- **Drei Rüstungsplätze:** Kopf, Brust, Beine. Jedes Set ist in genau diese drei Dateien zerlegt.
+- **Stufen der Grundsets:** `plattenpanzer`, `waldlaeufer`, `magier` gibt es nur je Stufe (`<id>.gewoehnlich|selten|episch|legendaer|mythisch.glb`), keine Datei ohne Stufe.
+- **Neue Bewegungen:** `ruhe_bogen`, `gehen_bogen`, `laufen_bogen` (Bogen liegt waagerecht in der linken Hand), `schild_laufen`.
+  Im json steht je Bewegung `dauer` (s) und `schleife`, nicht mehr `bilder`/`rate`.
+- **Frisuren und Bärte:** neue ids (json `frisuren`, `baerte` mit Anzeigenamen). Die Texturen sind grau; je Eintrag steht `gebaut` (mittlere Farbe) als Bezug
+  für das Einfärben mit der Haarfarbe (wie `faerben()` bei v3). Die Frau hat keine Bärte.
+- **Haut:** keine Bezugshelligkeit mehr (`haut_bezug` 0) – die Hautfarbe kommt nur über die Körpertextur.
+- **Sehne des Bogens:** nur das neue Modell `fabrik/assets/helden.v4/waffen/fernkampf/trainingsbogen` hat die Spann-Form `Draw` (Morph-Target);
+  Wert = (Abstand Zughand–Bogenfaust − 0,166 m) / 0,62 m. Die Bögen aus v3 haben keine und bleiben starr. Der Trainingsbogen ist noch nicht als Spielteil gebaut.
+
+## Zuordnung der Rüstungen v3 → v4 (Vorschlag, json `ersetzt`)
+
+| v3 | v4 |
+|---|---|
+| Eisenwacht (`kopf.helm.eisenwacht`, `ruestung.brust.eisenwacht`, `ruestung.beine.eisenschienen`) | `…plattenpanzer` (in Stufen) |
+| Jäger (`kopf.helm.jaegerkapuze`, `ruestung.brust.jaeger`, `ruestung.beine.jaeger`) | `…waldlaeufer` (in Stufen) |
+| Magier (`kopf.helm.magierkapuze`, `ruestung.brust.magier`, `ruestung.beine.magierrock`) | `…magier` (in Stufen) |
+| Rabe | `…rabenmoor` |
+| Steinvogt (Löwenwacht) | `…gladiator` |
+| Sturmfeder | `…goldadler` |
+| Frostschleier | `…frostmagier` |
+| `ruestung.brust.lederpanzer` | `ruestung.brust.trainingsleder` |
+| `ruestung.brust.magiepanzer` | `ruestung.brust.trainingsrobe` |
+| `kopf.helm.fellhaube` | **kein v4-Modell** (Entscheidung des Nutzers offen) |
+
+Teile von v3 ohne Gegenstück, die es als Dateien noch gibt (`wacht`, `sternplatte`, `sturmzahn`), sind nicht umgesetzt.
+
+## Geprüft und nicht geprüft
+
+- Geprüft im Bild (Zusammenbau wie im Spiel, `fabrik/assets/helden.v4/vorschau/`): Plattenpanzer mit Umhang, Schild und Schwert in Bewegung;
+  alle Waffen, Schilde und Umhänge je einmal an Mann und Frau (`waffen_mann.png`, `waffen_frau.png`); Kapuzen mit Hautfarbe.
+- Nicht geprüft: im echten Client geladen; Handy-Fassungen im Bild; Feinheit einzelner Griffe (Übersicht ist klein); Leuchten der Stufen im Spiel-Licht.
+- Bekannt: Die Rüstungsteile sind dichter als bei v3 (bis etwa 7.000 Flächen je Teil in voller Fassung, v3 um 1.500 Punkte).
