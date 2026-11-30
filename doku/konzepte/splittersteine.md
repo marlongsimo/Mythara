@@ -1,6 +1,6 @@
 # Das Splitternetz: Ziele des Wegsteins neu verteilen
 
-*Konzept-Chat, 30.11.2026, in Arbeit.*
+*Konzept-Chat, 30.11.2026. Alle Punkte vom Nutzer entschieden (30.11.).*
 
 ## Ausgangslage (Stand `ausgabe/naechste`, `shared/wegstein.ts`)
 Der **Wegstein** (Gegenstand, 2 Splitter je Ladung, 2 min Abklingzeit) führt heute zu **5 Zielen**: Weidenhain (Linde), Osthof (Mühle), Kielmund, Steinhag, Ostufer (Turm). Jedes Ziel wird über eine Quest freigeschaltet. Dazu kommt die Reisekarte (einmal am Tag ein freier Sprung).
@@ -13,19 +13,19 @@ Der **Wegstein** (Gegenstand, 2 Splitter je Ladung, 2 min Abklingzeit) führt he
 - **Kein Stein in der Waldmark**: Dafür gibt es den Heimteleport.
 - **Graufurt** übernimmt beides: Ziel für Graufurt und Ausweich-Ziel nahe der Waldmark, falls der Heimteleport gerade nicht geht.
 
-## Vorschlag: die 13 Steine
+## Die 13 Steine
 
 | Region | Splitterstein | Freischalten |
 |---|---|---|
 | Grenzland | Weidenhain, die Linde | Quest B1 (wie heute) |
 | Grenzland | **Graufurt** (ersetzt den Ostufer-Turm; auch nah an der Waldmark) | besuchen + 250 |
-| Grenzland | **Nordsaum** (ersetzt Osthof; Tor nach Norden, Richtung Fahle Weiten) | besuchen + 250 |
+| Grenzland | **Nordsaum** (ersetzt Osthof; Tor nach Norden, Richtung Fahle Weiten) – entschieden | besuchen + 250 |
 | Smaragdküste | Kielmund | Quest G1 (wie heute) |
 | Smaragdküste | **Erlengrund** (Holzfällerhof) | besuchen + 250 |
 | Fahle Weiten | **Grauwacht** | besuchen + 250 |
 | Fahle Weiten | **Hügelgrund** (Westen) | besuchen + 250 |
 | Hochlande | Steinhag | Quest H1 (wie heute) |
-| Hochlande | **Hochlande Ost** (z. B. am Grauhorn) | besuchen + 250 |
+| Hochlande | **Hochpass** – entschieden | besuchen + 250 |
 | Glutsande | **Glutbrunn** | besuchen + 250 |
 | Glutsande | **Sandwaage** (Handelskontor, kommt später) | besuchen + 250 |
 | Ockerlande | **Rotlehm** (Mitte) | besuchen + 250 |
@@ -36,5 +36,4 @@ Der **Wegstein** (Gegenstand, 2 Splitter je Ladung, 2 min Abklingzeit) führt he
 - **Übergang:** Wer Osthof oder den Ostufer-Turm schon hatte, bekommt dafür Nordsaum bzw. Graufurt freigeschaltet (Vorschlag).
 
 ## Offen
-- Dritter Grenzland-Stein: **Nordsaum** oder lieber **Rabenmoor** (dort liegt auch die Lichtergrotte)?
-- Genaue Stelle „Hochlande Ost“.
+- Genaue Stellen der Steine legt die Rolle Welt fest; Übergang Osthof → Nordsaum, Ostufer-Turm → Graufurt (Vorschlag).
