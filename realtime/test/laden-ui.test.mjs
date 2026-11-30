@@ -47,7 +47,7 @@ async function spieler(name, token, stelle) { const ctx = await br.newContext({ 
 const bereit = (p) => p.waitForFunction(() => window.EZK && window.EZK.bereit && window.EZK.z && window.EZW && window.EZW.welt3d, null, { timeout: 120000 });
 const BILD = process.env.BILD;
 try {
-  HELD["00000000-0000-0000-0000-00000000a001"].inventar = { angelegt: { waffe: "ritterschwert", nebenhand: "rundschild" }, rucksack: [{ g: "splitter", n: 300 }, "kleiner_heiltrank"], v: 2 };
+  HELD["00000000-0000-0000-0000-00000000a001"].inventar = { angelegt: { waffe: "ritterschwert", nebenhand: "rundschild" }, rucksack: [{ g: "splitter", n: 300 }, "kleiner_heiltrank", { g: "leeres_flaeschchen", n: 6 }], v: 2 }; /* Fläschchen: Stapel für „Verkaufen: X“ (#208) */
   HELD["00000000-0000-0000-0000-00000000a001"].quests = { die_gesperrte_strasse: { s: "fertig" } }; /* Jori läuft nicht dazwischen */
   const anna = await spieler("Anna", "tok_anna_" + "x".repeat(30), [6448.5, 6444.5, "waldmark"]);
   await anna.goto(B + S); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 });
@@ -62,7 +62,8 @@ try {
   if (BILD) await anna.screenshot({ path: BILD + "markt.png" });
   const q = (x, y) => anna.evaluate(([x, y]) => { const W = window.EZW.welt3d; return W.motor.bildschirm(x, W.motor.hoehe(x, y) + 1, y); }, [x, y]);
   /* kurz antippen: Mira (Tränke) → hingehen, Gespräch mit Antworten */
-  { const p = await q(6456, 6441); await anna.mouse.click(p.x, p.y); await anna.waitForFunction(() => { const d = document.getElementById("ez-gespraech"); return d && !d.hidden && /Mira/.test(d.textContent); }, null, { timeout: 40000 }).catch(() => {}); }
+  for (let v = 0; v < 2; v++) { const p = await q(6456, 6441); await anna.mouse.click(p.x, p.y); /* zweiter Versuch: nach einem Neueintritt in die Kampfwelt (Server-Log „betritt welt“) ging der erste Klick manchmal verloren */
+    if (await anna.waitForFunction(() => { const d = document.getElementById("ez-gespraech"); return d && !d.hidden && /Mira/.test(d.textContent); }, null, { timeout: 25000 }).then(() => true).catch(() => false)) break; }
   check(await anna.evaluate(() => /Mira Kräuterlieb/.test(document.getElementById("ez-gespraech")?.textContent || "")), "Kurz antippen: hingehen, Mira grüßt");
   await anna.click("#ez-gespraech"); await anna.waitForTimeout(400);
   const aw = await anna.evaluate(() => [...document.querySelectorAll("#ez-gespraech [data-a]")].filter((b) => b.dataset.a !== "__zu").map((b) => b.textContent.trim()));
@@ -81,6 +82,19 @@ try {
   await anna.click('#ez-konto .lware[data-g="heiltrank"]', { button: "right" }); await anna.waitForTimeout(300); await anna.click('.ez-aktionen button:has-text("Kaufen")');
   await anna.waitForFunction(() => /^◆ 150 Splitter$/.test((document.querySelector("#ez-konto .lgeld")?.textContent || "").trim()), null, { timeout: 8000 }).catch(() => {});
   check(await anna.evaluate(() => JSON.parse(localStorage.getItem("ez_inventar")).rucksack.includes("heiltrank") && /150/.test(document.querySelector("#ez-konto .lgeld").textContent)), "Lange drücken → Kaufen: Heiltrank gekauft (300 → 150 Splitter), im Rucksack");
+  { /* #208: „Verkaufen: X“ – eigene Anzahl im Ladenfenster eingeben (prompt() gab es in der Desktop-App nicht; Handy: Zifferntastatur) */
+    let dialoge = 0; const zaehle = (d) => { dialoge++; void d.dismiss(); }; anna.on("dialog", zaehle);
+    const flaeschchen = () => anna.evaluate(() => { const i = JSON.parse(localStorage.getItem("ez_inventar")); return i.rucksack.reduce((n, g, k) => n + (g === "leeres_flaeschchen" ? (i.anzahl && i.anzahl[k]) || 1 : 0), 0); });
+    const geld = () => anna.evaluate(() => Number((document.querySelector("#ez-konto .lgeld i") || {}).textContent));
+    const vorF = await flaeschchen(), vorG = await geld();
+    await anna.click('#ez-konto .lfach[data-g="leeres_flaeschchen"]', { button: "right" }); await anna.waitForTimeout(300); await anna.click('.ez-aktionen button:has-text("Verkaufen: X")'); await anna.waitForTimeout(300);
+    const feld = await anna.evaluate(() => { const i = document.querySelector("#ez-konto .lxein:not([hidden]) .lxzahl"); return i ? { fokus: document.activeElement === i, modus: i.inputMode } : null; });
+    check(feld && feld.fokus && feld.modus === "numeric", `Verkaufen: X – Eingabefeld mit Fokus und Zifferntastatur (${JSON.stringify(feld)})`);
+    await anna.keyboard.press("Control+a"); await anna.keyboard.type("4x"); await anna.keyboard.press("Enter");
+    await anna.waitForFunction((v) => { const i = JSON.parse(localStorage.getItem("ez_inventar")); return i.rucksack.reduce((n, g, k) => n + (g === "leeres_flaeschchen" ? (i.anzahl && i.anzahl[k]) || 1 : 0), 0) === v - 4; }, vorF, { timeout: 8000 }).catch(() => {}); await anna.waitForTimeout(500);
+    const nachF = await flaeschchen(), nachG = await geld();
+    check(vorF === 6 && nachF === 2 && nachG === vorG + 4 && await anna.evaluate(() => document.querySelector("#ez-konto .lxein").hidden), `X = 4 eingetippt („4x“), Enter: 4 Fläschchen verkauft (${vorF} → ${nachF}, Splitter ${vorG} → ${nachG})`);
+    check(dialoge === 0, `Verkaufen: X öffnet keinen Browser-Dialog (prompt) (${dialoge})`); anna.off("dialog", zaehle); }
   await anna.click('#ez-konto .lware[data-g="kleiner_heiltrank"]', { button: "right" }); await anna.waitForTimeout(300);
   const lm = await anna.evaluate(() => [...document.querySelectorAll(".ez-aktionen button")].map((b) => b.textContent)); check(/Kaufen/.test(lm[0] || "") && /Untersuchen/.test(lm[1] || ""), `Lange drücken / Rechtsklick auf eine Ware: ${JSON.stringify(lm)}`);
   await anna.click('.ez-aktionen button:has-text("Untersuchen")'); await anna.waitForTimeout(400);
