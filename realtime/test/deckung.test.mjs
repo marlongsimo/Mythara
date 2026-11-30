@@ -40,22 +40,17 @@ console.log("Regeln");
 
 /** glTF-JSON einer .glb (nur der JSON-Block) */
 const gltf = (p) => { const b = readFileSync(p); const n = b.readUInt32LE(12); return JSON.parse(b.subarray(20, 20 + n).toString()); };
-console.log("Echte Modelle (img/figuren-echt3d)");
-for (const g of ["mann", "frau"]) { const p = join(WURZEL, "..", "img/figuren-echt3d", `base${g}3d.glb`); if (!existsSync(p)) { check(false, `base${g}3d.glb fehlt`); continue; }
-  const k = gltf(p).nodes.filter((n) => /^koerper/.test(n.name || ""));
-  if (!k.some((n) => n.extras && n.extras.stelle)) { console.log(`  (base${g}3d: noch der Körper von vor dem Baukasten – ${k.length} Netz(e) ohne Stellen; held3d nutzt dann den alten Hautbezug)`); continue; }
-  const stellen = k.map((n) => n.extras && n.extras.stelle).filter(Boolean).sort();
-  const GRUND = ["arme", "becken", "beine", "fuesse", "gesicht", "haende", "rumpf", "schaedel"]; /* dazu dürfen Stellen kommen, die nichts verdeckt (hals) */
-  check(GRUND.every((s) => stellen.includes(s)) && new Set(stellen).size === stellen.length, `base${g}3d: Körperstellen (${stellen.join(", ")})`);
-  check(k.every((n) => n.extras && ((typeof n.extras.haut_bezug === "number" && n.extras.haut_bezug > 0) || n.extras.haut_fest === true)), `base${g}3d: jede Stelle trägt den Hautbezug oder eine feste Haut (#202) (${k[0].extras && k[0].extras.haut_bezug})`);
-  const haut = k.filter((n) => n.extras && n.extras.haut === true).map((n) => n.extras.stelle).sort(), kleid = k.filter((n) => n.extras && n.extras.haut === false).map((n) => n.extras.stelle);
-  if (k.some((n) => n.extras && "haut" in n.extras)) check(haut.includes("gesicht") && haut.includes("haende") && !haut.includes("rumpf") && kleid.includes("rumpf"), `base${g}3d: Hautstellen ${haut.join(", ")} · Kleidung ${kleid.join(", ")}`);
-  const ordner = p.replace(/\.glb$/, ".teile"); if (!existsSync(ordner)) continue; const { readdirSync } = await import("node:fs");
-  const dateien = readdirSync(ordner).filter((d) => /^(kopf\.helm|ruestung)\..*\.glb$/.test(d) && !/\.mobil\.glb$/.test(d)); let ohne = [], fremd = [];
+console.log("Echte Modelle (img/figuren-echt3d, Helden v4 – #204)");
+for (const g of ["mann", "frau"]) { const F = `held4${g}`, p = join(WURZEL, "..", "img/figuren-echt3d", F + ".glb"); if (!existsSync(p)) { check(false, F + ".glb fehlt"); continue; }
+  const k = gltf(p).nodes.filter((n) => /^koerper/.test(n.name || "")), stellen = k.map((n) => n.extras && n.extras.stelle).filter(Boolean).sort();
+  check(stellen.join() === "beine,fuesse,gesicht,haende,hals,rumpf,schaedel", `${F}: 7 Körperstellen (${stellen.join(", ")})`);
+  const haut = k.filter((n) => n.extras && n.extras.haut === true).map((n) => n.extras.stelle).sort();
+  check(haut.includes("gesicht") && haut.includes("haende") && !haut.includes("rumpf"), `${F}: Hautstellen ${haut.join(", ")} – die Hautfarbe kommt über die Körpertextur`);
+  check(["hell", "mittel", "oliv", "braun", "dunkel"].every((h) => existsSync(join(WURZEL, "..", "img/figuren-echt3d", `${F}.haut.${h}.webp`))), `${F}: Körpertextur je Hautfarbe`);
+  const ordner = p.replace(/\.glb$/, ".teile"), { readdirSync } = await import("node:fs");
+  const dateien = readdirSync(ordner).filter((d) => /^(kopf\.helm|ruestung\.(brust|beine))\..*\.glb$/.test(d) && !/\.mobil\.glb$/.test(d)); let ohne = [], fremd = [];
   for (const d of dateien) { const ex = gltf(join(ordner, d)).nodes.map((n) => n.extras).filter((x) => x && "verdeckt" in x); if (!ex.length) ohne.push(d); else for (const s of ex[0].verdeckt) if (!stellen.includes(s)) fremd.push(d + ":" + s); }
-  check(dateien.length - ohne.length > 0, `base${g}3d: ${dateien.length - ohne.length} von ${dateien.length} Helmen und Rüstungsteilen sagen, was sie verdecken`);
-  if (ohne.length) console.log(`  (ohne Angabe – Körper bleibt darunter sichtbar, Helm blendet nur die Frisur aus: ${ohne.join(", ")})`);
-  /* eine Stelle, die der Körper (noch) nicht hat, schadet nicht – sie blendet nichts aus (Fabrik: „ausschnitt“) */
-  if (fremd.length) console.log(`  (base${g}3d: Stellen ohne Körpernetz in verdeckt – ohne Wirkung: ${[...new Set(fremd.map((x) => x.split(":")[1]))].join(", ")} an ${fremd.length} Teil(en))`); }
+  check(ohne.length === 0, `${F}: alle ${dateien.length} Helme und Rüstungsteile sagen, was sie verdecken${ohne.length ? " – ohne: " + ohne.join(", ") : ""}`);
+  check(fremd.length === 0, `${F}: sie verdecken nur Stellen, die der Körper hat${fremd.length ? " – " + fremd.join(", ") : ""}`); }
 
 console.log(f ? `Deckung (#201): ${f} FEHLER` : "Deckung (#201): alles in Ordnung"); process.exit(f ? 1 : 0);

@@ -24,12 +24,17 @@ import { Held, HAARFARBEN, HAUTFARBEN, STARTWAFFEN, STANDARD } from "../../../sh
 import { FIGUR_MOBIL } from "../figurstufe";
 import { Deckung, datenAn, deckungIn, hautBezug, hautFest, hautStelle, verdecktDurch } from "./deckung";
 import { teilAnhaengen } from "./teilanhaengen";
+import { HELD4, Verzeichnis4, gebautVon, teilV4, verzeichnis4 } from "./held4";
+import { GEGENSTAENDE } from "../../../shared/gegenstaende";
+/** #204: Seltenheit des Gegenstands zu einer Teil-Kennung (für Grundsets, die es bei v4 nur je Stufe gibt) */
+let seltenheiten: Map<string, string> | null = null;
+const seltenheitVon = (id: string): string | undefined => { if (!seltenheiten) { seltenheiten = new Map(); for (const g of Object.values(GEGENSTAENDE)) for (const e of g.ebenen || []) if (!seltenheiten.has(e)) seltenheiten.set(e, g.seltenheit); } return seltenheiten.get(id); };
 
 const MODELLE = "../img/figuren-echt3d/", P = new URLSearchParams(location.search);
 /* ausgelagerte Teile (Rüstungen, Helme): eigene Dateien <figur>.teile/<id>.glb (Figuren-Fabrik, wie echt3d/darsteller.ts) – erst beim Anlegen geladen */
 /** Beil und Spitzhacke in der Hand größer (sie wirkten sehr klein, 26.11.2026) */
 /** Werkzeug-Modell (img/objekte3d/skilling/utensilien/<art>[.<stufe>].glb) → gleichnamiges Waffenteil der Figur (base…3d.teile/waffe.<art>[.<stufe>].glb, Figuren-Fabrik) */
-const werkzeugTeil = (url: string): string => { const m = /((?:holzbeil|spitzhacke|angelrute)(?:\.\w+)?)\.glb$/.exec(url); return m ? "waffe." + m[1] : ""; };
+const werkzeugTeil = (url: string): string => { const m = /((?:holzbeil|spitzhacke|angelrute|hammer)(?:\.\w+)?)\.glb$/.exec(url); return m ? "waffe." + m[1] : ""; }; /* #203: auch der Hammer (Schmieden) */
 /** Ruhe-Bewegung (Stehen) halb so schnell: dauert doppelt so lang (26.11.2026) */
 export const RUHE_TEMPO = 0.5;
 /** Welches Werkzeug der eigene Held angelegt hat (Modell-Adresse oder "") – gesetzt von spielwelt.ts */
@@ -42,6 +47,8 @@ function glbStufe(url: string): Promise<{ scene: THREE.Object3D; animations: THR
 /** Farbe, in der Haare und Bärte gebaut sind (fabrik/frisuren.py, fabrik/bart.py) und Bezugshelligkeit der Haut (img/figuren-fabrik/held.*: bezug.haut) */
 const GEBAUT: Record<string, [number, number, number]> = { mann: [59, 38, 24], frau: [110, 69, 41] }, HAUT_BEZUG: Record<string, number> = { mann: 203, frau: 210.3 }; /* nur für Grundfiguren ohne userData.haut_bezug (vor dem Baukasten, #201) */
 const teil = (id: string) => id.replace(/[.[\]:/]/g, ""); /* three.js entfernt diese Zeichen aus Knotennamen */
+/** Handknochen: v3 hand.R/hand.L, v4 RightHand/LeftHand (#204) */
+const RECHTE_HAND = /^hand\.?R$|^right.?hand$/i, LINKE_HAND = /^hand\.?L$|^left.?hand$/i;
 const linear = (c: number) => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
 
 /** Sind 3D-Helden eingeschaltet? Standard ja; ?held3d=0 schaltet auf diesem Gerät die Bilder ein (gemerkt) */
@@ -78,23 +85,37 @@ export class Held3D {
   constructor(private szene: THREE.Scene, private hoehe: number, private held: (Held & { ich?: boolean }) | null, private waffenQuelle?: (() => string[]) | null, private gegner?: { datei: string; angriff: string; ersatz: string; mass?: number; stile?: string[]; namen?: Record<string, string> }) {
     this.ersatz = new FigurLeinwand(szene, gegner ? gegner.ersatz : "", hoehe, held, waffenQuelle, true /* Bilder erst laden, wenn das 3D-Modell scheitert */); this.ersatz.aus = true; /* kein 2D-Bild, während das Modell lädt – nur wenn es nicht lädt */ szene.add(this.bild.gruppe);
     /* angelegte Teile (Waffe, Schild, Rüstung) gleich mitladen – nicht erst nach dem Grundmodell: dann stehen Held und Ausrüstung zusammen da */
-    if (!gegner && held) { const ids = held.ich && waffenQuelle ? waffenQuelle() : STARTWAFFEN[held.waffe].waffen; for (const id of ids) if (AUSGELAGERT.test(id)) void teilVorlage(MODELLE + "base" + held.aussehen.g + "3d.teile/" + id + ".glb").catch(() => { /* fehlt: später beim Anlegen gemeldet */ }); }
-    vorlage(gegner ? gegner.datei : "base" + held!.aussehen.g + "3d") /* Basismann/Basisfrau: die maßgeblichen Grundfiguren der Fabrik */.then((v) => this.aufbauen(v)).catch((e) => { console.warn("3D-Figur:", e); this.ersatz.aus = false; this.ersatz.jetztLaden(); this.ersatz.sichtbar(this.an); }); }
+    const fehlschlag = (e: unknown) => { console.warn("3D-Figur:", e); this.ersatz.aus = false; this.ersatz.jetztLaden(); this.ersatz.sichtbar(this.an); };
+    if (gegner || !held) { vorlage(gegner ? gegner.datei : "") .then((v) => this.aufbauen(v)).catch(fehlschlag); return; }
+    /* #204 Helden v4: Grundfigur held4<g> und ihr Verzeichnis (Teile, Frisuren, Bärte, Zuordnung v3 → v4) */
+    const g = held.aussehen.g; void verzeichnis4(MODELLE, g).then((V) => { this.V = V; const ids = held.ich && waffenQuelle ? waffenQuelle() : STARTWAFFEN[held.waffe].waffen;
+      for (const id of ids) if (AUSGELAGERT.test(id)) void teilVorlage(this.teilPfad(this.v4(id))).catch(() => { /* fehlt: später beim Anlegen gemeldet */ }); }).catch(() => { /* ohne Verzeichnis: unten */ });
+    Promise.all([vorlage(HELD4[g]), verzeichnis4(MODELLE, g)]).then(([v, V]) => { this.V = V; this.aufbauen(v); }).catch(fehlschlag); }
+  /** #204: Verzeichnis der Helden-Figur (v4) – null bei Gegnern */
+  private V: Verzeichnis4 | null = null;
+  /** Teil-Kennung der Gegenstände (v3) → Kennung der Datei der Figur */
+  private v4(id: string): string { return this.V ? teilV4(id, this.V, seltenheitVon(id)) : id; }
+  private teilPfad(id: string): string { return MODELLE + (this.held ? HELD4[this.held.aussehen.g] : "") + ".teile/" + id + ".glb"; }
   private aufbauen(v: Vorlage) {
     if (this.weg) return; const w = SkeletonUtils.clone(v.szene); this.clips = v.clips;
     if (this.gegner && this.gegner.namen) { this.clips = new Map(this.clips); for (const [n, z] of Object.entries(this.gegner.namen)) { const c = v.clips.get(z); if (c) this.clips.set(n, c); } } /* #160: Bewegungen unter anderem Namen (Sturmschwinge: ruhe = kreisen) */
     w.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; } });
-    if (!this.held) { this.fertigBauen(w); return; } const A = this.held.aussehen;
+    if (!this.held) { this.hautDa = true; this.fertigBauen(w); return; } const A = this.held.aussehen;
     let bezug = HAUT_BEZUG[A.g]; w.traverse((o) => { const hb = /^koerper/.test(o.name) ? hautBezug(o) : null; if (hb) bezug = hb; }); /* #201: aus der Grundfigur */
-    let fest = false; w.traverse((o) => { if (/^koerper/.test(o.name) && hautFest(o)) fest = true; }); /* #202: eine Hautfarbe für alle – die Textur bleibt, wie sie gebaut ist */
+    let fest = Boolean(this.V); w.traverse((o) => { if (/^koerper/.test(o.name) && hautFest(o)) fest = true; }); /* #202: eine Hautfarbe für alle – die Textur bleibt, wie sie gebaut ist; v4: Haut nur über die Körpertextur */
     const hf = HAUTFARBEN[A.haut].rgb, faktor = new THREE.Vector3(hf[0] / bezug, hf[1] / bezug, hf[2] / bezug);
-    const hz = HAARFARBEN[A.haar].rgb, gb = GEBAUT[A.g], haar = new THREE.Color(...([0, 1, 2].map((i) => linear(hz[i]) / Math.max(1e-4, linear(gb[i]))) as [number, number, number]));
+    const hz = HAARFARBEN[A.haar].rgb, farbe = (gb: [number, number, number]) => new THREE.Color(...([0, 1, 2].map((i) => linear(hz[i]) / Math.max(1e-4, linear(gb[i]))) as [number, number, number]));
+    const V = this.V, haar = farbe(GEBAUT[A.g]), haarJe = new Map<string, THREE.Color>(); /* v4: je Frisur und Bart eigene Bezugsfarbe (json gebaut) */
+    if (V) for (const [art, l] of [["haar", V.frisuren], ["bart", V.baerte]] as const) for (const e of l) { const gb = gebautVon(V, art, e.id); if (gb) haarJe.set(teil(e.teil), farbe(gb)); }
     w.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; }
       const n = o.name; if (/^(waffe|schild|kopf|ruestung)/.test(n) && !(o.parent && /^(waffe|schild|kopf|ruestung)/.test(o.parent.name)) && !this.teile.has(n)) { this.teile.set(n, o); const d = deckungIn(o); if (d) this.deckung.set(n, d); }
       const st = m.isMesh && /^koerper/.test(n) ? datenAn(o, "stelle") : null; if (st && typeof st.stelle === "string") this.stellen.push([st.stelle, o]); }); /* #201: Körperstellen (koerper.<stelle>) */
-    w.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const zuTeil = (() => { let q: THREE.Object3D | null = o; while (q) { if (/^kopf(haar|bart)/.test(q.name)) return "haar"; if (/^(waffe|schild|ruestung)/.test(q.name)) return "waffe"; q = q.parent; } return "koerper"; })();
+    w.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; let haarTeil = ""; const zuTeil = (() => { let q: THREE.Object3D | null = o; while (q) { if (/^kopf(haar|bart)/.test(q.name)) { if (!haarTeil || haarJe.has(q.name)) haarTeil = q.name; if (!q.parent || !/^kopf(haar|bart)/.test(q.parent.name)) return "haar"; } /* mehrteilige Frisur: Gruppe kopfhaar<id> mit Netzen <…>_1, _2 */ if (/^(waffe|schild|ruestung)/.test(q.name)) return "waffe"; q = q.parent; } return "koerper"; })();
       if (zuTeil === "waffe") return; const mat = (m.material as THREE.MeshStandardMaterial).clone(); this.mats.push(mat); m.material = mat;
-      if (zuTeil === "haar") mat.color.copy(haar); else if (!fest && hautStelle(o)) hautFaerben(mat, faktor); }); /* #202: nur Hautstellen färben – Hemd, Hose, Schuhe (haut: false) behalten ihre Farbe */
+      if (zuTeil === "haar") mat.color.copy(haarJe.get(haarTeil) || haar); else if (!fest && hautStelle(o)) hautFaerben(mat, faktor); }); /* #202: nur Hautstellen färben – Hemd, Hose, Schuhe (haut: false) behalten ihre Farbe */
+    if (V) { /* #204: Hautfarbe über die Körpertextur held4<g>.haut.<farbe>.webp, auf alle Netze koerper.* */
+      new THREE.TextureLoader().loadAsync(MODELLE + HELD4[A.g] + ".haut." + A.haut + ".webp").then((t) => { if (this.weg) return; t.flipY = false; t.colorSpace = THREE.SRGBColorSpace;
+        w.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !/^koerper/.test(o.name)) return; const mat = m.material as THREE.MeshStandardMaterial; mat.map = t; mat.needsUpdate = true; }); }).catch((e) => console.warn("Haut:", e)).finally(() => { this.hautDa = true; }); } else this.hautDa = true;
     this.fertigBauen(w); }
   private fertigBauen(w: THREE.Object3D) {
     const s = ((this.gegner && this.gegner.mass) || this.hoehe) / 1.8; w.scale.setScalar(s); this.wurzel = w; this.bild.gruppe.add(w); this.mixer = new THREE.AnimationMixer(w);
@@ -104,23 +125,29 @@ export class Held3D {
   /** das geladene 3D-Modell (mit den angelegten Teilen) – für das Bild der eigenen Figur in der Werte-Übersicht (welt3d/heldbild.ts) */
   get modell(): THREE.Object3D | null { return this.wurzel; }
   /** Modell und alle angelegten Ausrüstungsteile sind da (für den Ladebildschirm: erst dann aufdecken) */
-  get vollstaendig(): boolean { return Boolean(this.wurzel) && this.ladend.size === 0; }
+  get vollstaendig(): boolean { return Boolean(this.wurzel) && this.ladend.size === 0 && this.hautDa; }
+  /** #204: die Hauttextur ist gesetzt (oder es gibt keine) */
+  private hautDa = false;
+  /** sofort in eine Richtung drehen (Standbilder: Heldeneditor, Profilbild) */
+  richten(wx: number, wz: number): void { this.blick(wx, wz); this.dreh = Math.atan2(Math.cos(this.blickW), Math.sin(this.blickW)); if (this.wurzel) this.wurzel.rotation.y = this.dreh; }
   /** angelegte Waffen, Frisur und Bart sichtbar, alles andere aus */
-  private zeigen() { if (!this.held) return; const A = this.held.aussehen, ids = this.held.ich && this.waffenQuelle ? this.waffenQuelle() : STARTWAFFEN[this.held.waffe].waffen;
+  private zeigen() { if (!this.held) return; const A = this.held.aussehen, ids = (this.held.ich && this.waffenQuelle ? this.waffenQuelle() : STARTWAFFEN[this.held.waffe].waffen).map((id) => this.v4(id)); /* #204: Dateien von v4 */
     /* #201: was die angelegten Teile verdecken (userData der Teile); ohne Angabe gilt wie bisher: unter dem Helm keine Frisur */
     const { stellen: verdeckt, haarAus, bartAus } = verdecktDurch(ids, this.deckung, teil);
     for (const [st, o] of this.stellen) o.visible = !verdeckt.has(st); /* verdeckte Körperstellen aus – sonst sticht der Körper durch die Rüstung */
     const soll = new Set([...ids, ...(A.frisur !== "glatze" && !haarAus ? ["kopf.haar." + A.frisur] : []), ...(A.g === "mann" && A.bart !== "ohne" && !bartAus ? ["kopf.bart." + A.bart] : [])].map(teil));
     this.soll = soll; const beil = Boolean(this.beil && this.beil.visible) || this.haendeFrei; for (const [n, o] of this.teile) o.visible = soll.has(n) && !(beil && this.verdeckt.test(n)); /* während eines Beilhiebs bleibt die Waffe weg */
-    for (const id of ids) { const n = teil(id); if (AUSGELAGERT.test(id) && !this.teile.has(n) && !this.ladend.has(n)) { this.ladend.add(n); void this.teilLaden(id, n); } } }
+    for (const id of ids) { const n = teil(id); if (AUSGELAGERT.test(id) && !this.teile.has(n) && !this.ladend.has(n) && !this.fehlt.has(n)) { this.ladend.add(n); void this.teilLaden(id, n); } } }
+  /** Teile, deren Datei nicht geladen werden konnte – nicht in jedem Bild neu versuchen */
+  private fehlt = new Set<string>();
   private soll = new Set<string>(); private ladend = new Set<string>();
   /** #201: Deckung je Teil (Knotenname) und die Körperstellen der Grundfigur */
   private deckung = new Map<string, Deckung>(); private stellen: [string, THREE.Object3D][] = [];
   /** Ein ausgelagertes Teil laden und an das Skelett hängen (Knochen nach Namen, gleiche Grundhaltung: aus demselben Rig gebaut) */
   private async teilLaden(id: string, n: string): Promise<void> {
-    try { const quelle = await teilVorlage(MODELLE + "base" + this.held!.aussehen.g + "3d.teile/" + id + ".glb"), w = this.wurzel; if (!w || this.weg || this.teile.has(n)) return;
-      const t = teilAnhaengen(quelle, w, n, id, true); if (t) { t.visible = this.soll.has(n); this.teile.set(n, t); const d = deckungIn(quelle); if (d) this.deckung.set(n, d); } /* alle Netze des Teils (Umhänge, mehrteilige Waffen); #201: Deckung aus allen Netzen */
-    } catch (e) { console.warn("Teil fehlt:", id, e); } finally { this.ladend.delete(n); }
+    try { const quelle = await teilVorlage(this.teilPfad(id)), w = this.wurzel; if (!w || this.weg || this.teile.has(n)) return;
+      const t = teilAnhaengen(quelle, w, n, id, true); if (t) { t.visible = this.soll.has(n); this.teile.set(n, t); const d = deckungIn(quelle); if (d) this.deckung.set(n, d); this.sehneMerken(id, quelle, t); } /* alle Netze des Teils (Umhänge, mehrteilige Waffen); #201: Deckung aus allen Netzen */
+    } catch (e) { console.warn("Teil fehlt:", id, e); this.fehlt.add(n); } finally { this.ladend.delete(n); }
     if (this.deckung.has(n) && !this.weg) this.zeigen(); /* #201: erst jetzt ist bekannt, was das Teil verdeckt (nur nach Erfolg – sonst lüde zeigen() ein fehlendes Teil endlos neu) */ }
   stelle(x: number, y: number, z: number): void { this.bild.gruppe.position.set(x, y, z); if (!this.wurzel) this.ersatz.stelle(x, y, z); }
   blick(wx: number, wz: number): void { if (Math.hypot(wx, wz) > 1e-3) this.blickW = Math.atan2(wz, wx); this.ersatz.blick(wx, wz); }
@@ -140,10 +167,10 @@ export class Held3D {
   private async beilAnhaengen(url: string): Promise<THREE.Object3D | null> {
     const w = this.wurzel; if (!w) return null; if (this.beil && this.beilUrl === url) return this.beil;
     if (this.beil) { this.beil.removeFromParent(); this.beil = null; }
-    let hand: THREE.Object3D | null = null; w.traverse((o) => { if (!hand && (o as THREE.Bone).isBone && /^hand\.?R$|right.?hand/i.test(o.name)) hand = o; }); const id = werkzeugTeil(url); if (!hand || !id) return null;
-    const q = await teilVorlage(MODELLE + "base" + this.held!.aussehen.g + "3d.teile/" + id + ".glb"); if (this.weg || !this.wurzel) return null; q.updateWorldMatrix(true, true);
+    let hand: THREE.Object3D | null = null; w.traverse((o) => { if (!hand && (o as THREE.Bone).isBone && RECHTE_HAND.test(o.name)) hand = o; }); const id = this.v4(werkzeugTeil(url)); if (!hand || !id) return null;
+    const q = await teilVorlage(this.teilPfad(id)); if (this.weg || !this.wurzel) return null; q.updateWorldMatrix(true, true);
     const g = new THREE.Group(); g.name = "werkzeug.beil";
-    q.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || g.children.length) return; let pk = m.parent; while (pk && !/^hand\.?R$/i.test(pk.name)) pk = pk.parent; if (!pk) return;
+    q.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; let pk = m.parent; while (pk && !RECHTE_HAND.test(pk.name)) pk = pk.parent; if (!pk) return; /* alle Netze des Werkzeugs */
       new THREE.Matrix4().copy(pk.matrixWorld).invert().multiply(m.matrixWorld).decompose(g.position, g.quaternion, g.scale);
       const k = new THREE.Mesh(m.geometry, m.material); k.castShadow = true; k.frustumCulled = false; g.add(k); });
     if (!g.children.length) return null; g.visible = false; (hand as THREE.Object3D).add(g); this.beil = g; this.beilUrl = url; return g; }
@@ -152,7 +179,7 @@ export class Held3D {
     if (this.gestorben || !this.mixer || !this.wurzel) { this.ersatz.angriff(); return 0; }
     /* der Einhand-Hieb (0,33 s im Kampf) wird zum Holzfällen auf HIEB_MS gedehnt: ausholen, zuschlagen – das Beil ist den ganzen Schwung zu sehen */
     const clip = clipWahl && this.clips.has(clipWahl) ? clipWahl : this.clips.has("angriff") ? "angriff" : "stich", c = this.clips.get(clip);
-    this.verdeckt = /2h$/.test(clip) ? /^(waffe|schild)/ : /^waffe/; /* beidhändig (Spitzhacke): auch der Schild ist weg */ const dauer = c ? HIEB_MS : 800;
+    this.verdeckt = /2h$|^werk_/.test(clip) ? /^(waffe|schild)/ : /^waffe/; /* beidhändig (Spitzhacke) und beim Werken (#203: Hammer): auch der Schild ist weg */ const dauer = c ? HIEB_MS : 800;
     if (this.beilZurueck) clearTimeout(this.beilZurueck); this.beilZurueck = setTimeout(() => this.beilWeg(), dauer + 120);
     void this.beilAnhaengen(url).then((b) => { if (!b || this.gestorben || !this.beilZurueck /* Schwung schon vorbei (Beil lud zu lange) */) return; b.visible = true; for (const [n, o] of this.teile) if (this.verdeckt.test(n)) o.visible = false; });
     this.einmal = true; this.spiele(clip, true, true, c ? (c.duration * 1000) / HIEB_MS : 1);
@@ -190,10 +217,25 @@ export class Held3D {
     this.angelClip = "angeln_warten";
     if (phase === "warten") { this.einmal = false; this.spiele(clip, false); } else { this.einmal = true; this.spiele(clip, true, true); }
     return true; }
+  /** #204: Haltung zur Waffe – mit dem Bogen „_bogen“ (ruhe_bogen, gehen_bogen, laufen_bogen), sofern die Figur die Bewegung hat */
+  private mitHaltung(n: string): string { if (!this.held || this.gegner) return n; const ids = this.held.ich && this.waffenQuelle ? this.waffenQuelle() : STARTWAFFEN[this.held.waffe].waffen;
+    return angriffFuer(ids) === "bogen" && this.clips.has(n + "_bogen") ? n + "_bogen" : n; }
   private anwenden() { if (this.angelClip && (this.zustand === "ruhe" || this.zustand === "")) { this.spiele(this.angelClip, false); return; } const z = this.zustand; if (z === "block") this.spiele(this.clips.has("block") ? "block" : "treffer" /* Mooshocker: zuckt zusammen */, true, true);
-    else if (z === "rennen") this.spiele("laufen", false, false, 0.86);
-    else if (z === "laufen") { if (this.clips.has("gehen")) this.spiele("gehen", false, false, 1.12); else this.spiele("laufen", false, false, 0.45); }
-    else if (z === "schild_laufen") this.spiele("gehen", false); else this.spiele("ruhe", false, false, RUHE_TEMPO); } /* Ruhe-Bewegung doppelt so lang (26.11.2026) */
+    else if (z === "rennen") this.spiele(this.mitHaltung("laufen"), false, false, 0.86);
+    else if (z === "laufen") { if (this.clips.has("gehen")) this.spiele(this.mitHaltung("gehen"), false, false, 1.12); else this.spiele("laufen", false, false, 0.45); }
+    else if (z === "schild_laufen") this.spiele(this.clips.has("schild_laufen") ? "schild_laufen" : "gehen", false); else this.spiele(this.mitHaltung("ruhe"), false, false, RUHE_TEMPO); } /* Ruhe-Bewegung doppelt so lang (26.11.2026) */
+  /* ───────── #204 Sehne spannen: Bögen mit Spann-Form „Draw“ (json sehne) – Wert = (Abstand Zughand–Bogenfaust − ruhe_m) / weg_m, 0…1 ───────── */
+  private sehnen: { n: string; netze: THREE.Mesh[]; i: number; ruhe: number; weg: number }[] = [];
+  private sehneMerken(id: string, quelle: THREE.Object3D, t: THREE.Object3D): void { const V = this.V; if (!V) return;
+    const basis = Object.keys(V.teile).filter((k) => id === k || id.startsWith(k + ".")).sort((a, b) => b.length - a.length)[0], S = basis ? V.teile[basis].sehne : undefined; if (!S) return;
+    let i = -1; quelle.traverse((o) => { const m = o as THREE.Mesh; if (i < 0 && m.isMesh && m.morphTargetDictionary && S.form in m.morphTargetDictionary) i = m.morphTargetDictionary[S.form]; });
+    const netze: THREE.Mesh[] = []; t.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.morphTargetInfluences && m.morphTargetInfluences.length) netze.push(m); });
+    if (netze.length) this.sehnen.push({ n: teil(id), netze, i: Math.max(0, i), ruhe: S.ruhe_m, weg: S.weg_m }); }
+  private sehneSpannen(): void { const w = this.wurzel; if (!w || !this.sehnen.length) return; let r: THREE.Object3D | null = null, l: THREE.Object3D | null = null;
+    w.traverse((o) => { if (!(o as THREE.Bone).isBone) return; if (!r && RECHTE_HAND.test(o.name)) r = o; else if (!l && LINKE_HAND.test(o.name)) l = o; }); if (!r || !l) return;
+    const a = new THREE.Vector3(), b = new THREE.Vector3(); (r as THREE.Object3D).getWorldPosition(a); (l as THREE.Object3D).getWorldPosition(b); const abstand = a.distanceTo(b) / Math.max(1e-6, w.scale.x);
+    const schuss = this.name === "bogen"; /* nur beim Schuss – in Ruhe und beim Gehen liegt die Zughand woanders, die Sehne bleibt entspannt */
+    for (const s of this.sehnen) { const wert = schuss ? Math.min(1, Math.max(0, (abstand - s.ruhe) / s.weg)) : 0; for (const m of s.netze) m.morphTargetInfluences![s.i] = wert; } }
   private spiele(name: string, einmal: boolean, halten = einmal, tempo = 1) { const c = this.clips.get(name), m = this.mixer; if (!c || !m) return; if (this.name === name && !einmal) { if (this.aktion) this.aktion.timeScale = tempo; return; }
     const neu = m.clipAction(c); neu.reset(); neu.setLoop(einmal ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); neu.clampWhenFinished = halten; neu.timeScale = tempo;
     if (this.aktion && this.aktion !== neu) neu.crossFadeFrom(this.aktion, 0.12, false); neu.play(); this.aktion = neu; this.name = name; }
@@ -210,7 +252,7 @@ export class Held3D {
     if (this.aufladungFx) this.aufladungFx.weiter(dt);
     if (this.held && this.held.ich) this.zeigen(); /* angelegte Waffen können sich ändern (Ausrüstung) */
     const ziel = Math.atan2(Math.cos(this.blickW), Math.sin(this.blickW)); let d = ziel - this.dreh; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
-    this.dreh += d * Math.min(1, dt * 12); this.wurzel.rotation.y = this.dreh; if (this.mixer) this.mixer.update(dt);
+    this.dreh += d * Math.min(1, dt * 12); this.wurzel.rotation.y = this.dreh; if (this.mixer) this.mixer.update(dt); this.sehneSpannen();
     const fx = this.effekt; if (fx) { fx.weiter(dt); this.wurzel.scale.multiplyScalar(this.skala); /* der Effekt zieht die Figur schmal und lang (Maßstab 1) – hier auf die Weltgröße */ this.wurzel.visible = !fx.vergangen; } }
   entfernen(szene: THREE.Scene): void { this.weg = true; szene.remove(this.bild.gruppe); this.ersatz.entfernen(szene); if (this.mixer) this.mixer.stopAllAction(); for (const m of this.mats) m.dispose(); }
 }

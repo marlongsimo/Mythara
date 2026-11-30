@@ -15,6 +15,7 @@ TESTS=(
   einzelkampf
   figuren3d
   deckung
+  held4
   freunde-welt
   handwerk-welt
   holz-welt
