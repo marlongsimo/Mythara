@@ -1,0 +1,320 @@
+{
+  "version": "helden.v4",
+  "stand": "in Arbeit – live ist helden v3",
+  "skelett": {
+    "datei": "skelett/skelett_humanoid.glb",
+    "knochen": 43,
+    "bewegungen": [
+      "Idle",
+      "Walk",
+      "Run"
+    ]
+  },
+  "plaetze": {
+    "aktiv": [
+      "kopf",
+      "brust",
+      "beine"
+    ],
+    "spaeter": [
+      "haende",
+      "fuesse"
+    ]
+  },
+  "netze": {
+    "kopf": "Helmet_*",
+    "brust": "UpperBody_*",
+    "beine": "LowerBody_*",
+    "haende": "Hands_*",
+    "fuesse": "Feet_*"
+  },
+  "mann": {
+    "grundkoerper": {
+      "datei": "mann/grundkoerper/grundkoerper.glb",
+      "quelle": "mann/grundkoerper/quelle/plainmale_modular.blend",
+      "netze": [
+        "Base_PlainMale_Head",
+        "Base_PlainMale_UpperBody",
+        "Base_PlainMale_LowerBody",
+        "Base_PlainMale_Hands",
+        "Base_PlainMale_Feet"
+      ]
+    },
+    "ruestung": [
+      {
+        "weg": "nahkampf",
+        "set": "plattenpanzer",
+        "datei": "mann/ruestung/nahkampf/plattenpanzer/quelle.glb",
+        "tripo_name": "M_PlateIron",
+        "art": "metall",
+        "netz_endung": "PlateIron"
+      },
+      {
+        "weg": "fernkampf",
+        "set": "waldlaeufer",
+        "datei": "mann/ruestung/fernkampf/waldlaeufer/quelle.glb",
+        "tripo_name": "M_Rangerplain",
+        "art": "leder",
+        "netz_endung": "Ranger"
+      },
+      {
+        "weg": "magie",
+        "set": "magier",
+        "datei": "mann/ruestung/magie/magier/quelle.glb",
+        "tripo_name": "M_plainMage",
+        "art": "stoff",
+        "netz_endung": "Magier"
+      },
+      {
+        "weg": "fernkampf",
+        "set": "trainingsleder",
+        "datei": "mann/ruestung/fernkampf/trainingsleder/quelle.glb",
+        "tripo_name": "M_TrainingRange",
+        "art": "leder",
+        "netz_endung": "Leather",
+        "hinweis": "nur Oberteil (UpperBody_Leather)"
+      },
+      {
+        "weg": "magie",
+        "set": "trainingsrobe",
+        "datei": "mann/ruestung/magie/trainingsrobe/quelle.glb",
+        "tripo_name": "M_Trainingsrobe",
+        "art": "stoff",
+        "netz_endung": "Robe",
+        "hinweis": "nur Oberteil (UpperBody_Robe)"
+      },
+      {
+        "weg": "nahkampf",
+        "set": "gladiator",
+        "datei": "mann/ruestung/nahkampf/gladiator/quelle.glb",
+        "tripo_name": "M_Löwenwacht",
+        "art": "metall",
+        "netz_endung": "Gladiator",
+        "hinweis": "Set des Nahkampf-Bosses der drei Bosse; heißt Gladiator (Entscheidung des Nutzers, auch wenn die Datei des Mannes M_Löwenwacht hieß)"
+      },
+      {
+        "weg": "nahkampf",
+        "set": "rabenmoor",
+        "datei": "mann/ruestung/nahkampf/rabenmoor/quelle.glb",
+        "tripo_name": "M_Ravenplate",
+        "art": "metall",
+        "netz_endung": "Rabenmoor",
+        "hinweis": "Quest-Rüstung: Belohnung der Quest in Rabenmoor (war vorher unter entwuerfe/rabenplatte.glb)"
+      },
+      {
+        "weg": "magie",
+        "set": "frostmagier",
+        "datei": "mann/ruestung/magie/frostmagier/quelle.glb",
+        "tripo_name": "M_MageFrost",
+        "art": "stoff",
+        "netz_endung": "Frostmagier",
+        "hinweis": "Set des Magie-Bosses der drei Bosse; mit Leucht-Textur (Emissive)"
+      },
+      {
+        "weg": "fernkampf",
+        "set": "goldadler",
+        "datei": "mann/ruestung/fernkampf/goldadler/quelle.glb",
+        "tripo_name": "M_adlerranger",
+        "art": "leder",
+        "netz_endung": "Goldadler",
+        "hinweis": "Set des Fernkampf-Bosses der drei Bosse"
+      },
+      {
+        "weg": "fernkampf",
+        "set": "fellhaube",
+        "datei": "mann/ruestung/fernkampf/fellhaube/quelle.glb",
+        "tripo_name": "ArmorSet_Fellhaube",
+        "art": "leder",
+        "netz_endung": "Fellhaube",
+        "hinweis": "nur Helm (Helmet_Fellhaube): Fellkapuze mit offenem Gesicht; ersetzt die Fellhaube aus v3 (leichte Rüstung, Werkbank)"
+      }
+    ],
+    "entwuerfe": [
+      {
+        "datei": "mann/entwuerfe/plattenpanzer_alt.glb",
+        "tripo_name": "M_PlainIron",
+        "hinweis": "ersetzt durch nahkampf/plattenpanzer"
+      },
+      {
+        "datei": "mann/entwuerfe/schwarzeisen.glb",
+        "tripo_name": "M_Blackiron",
+        "hinweis": "Farbvariante der alten Platte"
+      },
+      {
+        "datei": "mann/entwuerfe/prototyp/",
+        "hinweis": "erster Test auf 23-Knochen-Skelett"
+      }
+    ],
+    "frisuren": {
+      "datei": "mann/frisuren/quelle.glb",
+      "tripo_name": "M_Haare",
+      "textur": "grau (Helligkeit ~116/255), wird mit der Haarfarbe multipliziert",
+      "netze": {
+        "Hair_Flow": "schulterlang offen",
+        "Hair_LongBraid": "lang mit Zopf (Gewicht auch UpperChest)",
+        "Hair_Spiky": "kurz stachelig",
+        "Hair_TopKnot": "Knoten oben",
+        "Hair_Undercut": "Undercut"
+      }
+    },
+    "baerte": {
+      "datei": "mann/baerte/quelle.glb",
+      "tripo_name": "M_beard",
+      "textur": "grau, wird mit der Haarfarbe multipliziert",
+      "netze": {
+        "Beard_Short": "kurz",
+        "Beard_Goatee": "Spitzbart mit Schnurrbart",
+        "Beard_Full": "Vollbart",
+        "Beard_Long": "lang (bis auf die Brust)",
+        "Beard_Braided": "lang mit Zöpfen (bis auf die Brust)"
+      }
+    }
+  },
+  "frau": {
+    "grundkoerper": {
+      "datei": "frau/grundkoerper/grundkoerper.glb",
+      "quelle": "frau/grundkoerper/quelle/plainfemale_modular.blend (nur lokal)",
+      "groesse_m": 1.7,
+      "netze": [
+        "Base_PlainFemale_Head",
+        "Base_PlainFemale_UpperBody",
+        "Base_PlainFemale_LowerBody",
+        "Base_PlainFemale_Hands",
+        "Base_PlainFemale_Feet"
+      ],
+      "bewegungen": [
+        "Idle",
+        "Walk",
+        "Run"
+      ]
+    },
+    "frisuren": {
+      "datei": "frau/frisuren/quelle.glb",
+      "tripo_name": "Hair_PlainFemale",
+      "netze": {
+        "Hair_Bob": "Bob",
+        "Hair_Bun": "Dutt",
+        "Hair_Ponytail": "Pferdeschwanz",
+        "Hair_SideBraid": "Seitenzopf",
+        "Hair_Wavy": "gewellt, schulterlang"
+      }
+    },
+    "ruestung": [
+      {
+        "weg": "nahkampf",
+        "set": "plattenpanzer",
+        "datei": "frau/ruestung/nahkampf/plattenpanzer/quelle.glb",
+        "tripo_name": "ArmorSet_PlateIron_PlainFemale",
+        "art": "metall",
+        "netz_endung": "PlateIron_F",
+        "hinweis": "Grundset, Pendant zum Mann"
+      },
+      {
+        "weg": "nahkampf",
+        "set": "rabenmoor",
+        "datei": "frau/ruestung/nahkampf/rabenmoor/quelle.glb",
+        "tripo_name": "ArmorSet_Rabenmoor_PlainFemale",
+        "art": "metall",
+        "netz_endung": "Rabenmoor_F",
+        "hinweis": "Quest-Rüstung: Belohnung der Quest in Rabenmoor (Angabe des Nutzers)"
+      },
+      {
+        "weg": "nahkampf",
+        "set": "gladiator",
+        "datei": "frau/ruestung/nahkampf/gladiator/quelle.glb",
+        "tripo_name": "ArmorSet_Gladiator_PlainFemale",
+        "art": "metall",
+        "netz_endung": "Gladiator_F",
+        "hinweis": "Set des Nahkampf-Bosses der drei Bosse; heißt Gladiator (Entscheidung des Nutzers, auch wenn die Datei des Mannes M_Löwenwacht hieß)"
+      },
+      {
+        "weg": "fernkampf",
+        "set": "goldadler",
+        "datei": "frau/ruestung/fernkampf/goldadler/quelle.glb",
+        "tripo_name": "ArmorSet_Goldadler_PlainFemale",
+        "art": "metall",
+        "netz_endung": "Goldadler_F",
+        "hinweis": "Set des Fernkampf-Bosses der drei Bosse (Angabe des Nutzers)"
+      },
+      {
+        "weg": "fernkampf",
+        "set": "waldlaeufer",
+        "datei": "frau/ruestung/fernkampf/waldlaeufer/quelle.glb",
+        "tripo_name": "ArmorSet_Ranger_PlainFemale",
+        "art": "leder",
+        "netz_endung": "Ranger_F",
+        "hinweis": "Grundset, Pendant zum Mann"
+      },
+      {
+        "weg": "fernkampf",
+        "set": "trainingsleder",
+        "datei": "frau/ruestung/fernkampf/trainingsleder/quelle.glb",
+        "tripo_name": "F_TrainingsRange",
+        "art": "leder",
+        "netz_endung": "Leather_F",
+        "hinweis": "nur Oberteil (UpperBody_Leather_F)"
+      },
+      {
+        "weg": "magie",
+        "set": "magier",
+        "datei": "frau/ruestung/magie/magier/quelle.glb",
+        "tripo_name": "ArmorSet_Magier_PlainFemale",
+        "art": "stoff",
+        "netz_endung": "Magier_F",
+        "hinweis": "Grundset, Pendant zum Mann"
+      },
+      {
+        "weg": "magie",
+        "set": "frostmagier",
+        "datei": "frau/ruestung/magie/frostmagier/quelle.glb",
+        "tripo_name": "ArmorSet_Frostmagier_PlainFemale",
+        "art": "stoff",
+        "netz_endung": "Frostmagier_F",
+        "hinweis": "Set des Magie-Bosses der drei Bosse (Angabe des Nutzers); mit Leucht-Textur (Emissive)"
+      },
+      {
+        "weg": "magie",
+        "set": "trainingsrobe",
+        "datei": "frau/ruestung/magie/trainingsrobe/quelle.glb",
+        "tripo_name": "F_Trainingsrobe",
+        "art": "stoff",
+        "netz_endung": "Robe_F",
+        "hinweis": "nur Oberteil (UpperBody_Robe_F)"
+      },
+      {
+        "weg": "fernkampf",
+        "set": "fellhaube",
+        "datei": "frau/ruestung/fernkampf/fellhaube/quelle.glb",
+        "tripo_name": "ArmorSet_Fellhaube_PlainFemale",
+        "art": "leder",
+        "netz_endung": "Fellhaube_F",
+        "hinweis": "nur Helm (Helmet_Fellhaube): Fellkapuze mit offenem Gesicht; ersetzt die Fellhaube aus v3 (leichte Rüstung, Werkbank)"
+      }
+    ]
+  },
+  "grundhaltung": {
+    "beine": {
+      "oberschenkel_aussen_grad": 7,
+      "unterschenkel_aussen_grad": 5,
+      "hueftabstand_m": 0.19,
+      "fussabstand_m": 0.35,
+      "quelle": "Idle des Modells"
+    },
+    "arme": {
+      "zusaetzlich_aussen_grad": 12,
+      "bezug": "Idle des Modells, Drehung um die Vorwärtsachse an der Schulter"
+    },
+    "gilt_fuer": "alle Bewegungen"
+  },
+  "waffen": [
+    {
+      "weg": "fernkampf",
+      "name": "trainingsbogen",
+      "datei": "waffen/fernkampf/trainingsbogen/quelle.glb",
+      "tripo_name": "Trainingsbogen",
+      "netz": "Weapon_Bow_Training",
+      "laenge_m": 1.26,
+      "hinweis": "starr, ohne Skelett; Spann-Form (Morph-Target) 'Draw': Sehnenmitte 16,6 cm hinter dem Griff, bei Draw=1 62 cm weiter zurück, Wurfarme biegen sich. Draw = (Abstand Zughand–Bogenfaust − 0,166) / 0,62"
+    }
+  ]
+}

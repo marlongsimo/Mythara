@@ -5,10 +5,13 @@
 regeln.json: { "<id>": {"verdeckt": [Körperstellen], "haar": bool, "bart": bool} } (fabrik/teil_verdeckt.py, Regeln je Platz).
 Jede Datei <id>.glb und <id>.<stufe>.glb im Ordner bekommt am Netz-Knoten extras {"verdeckt", "haar", "bart"}: das Spiel blendet die
 verdeckten Körperstellen (Knoten koerper.<stelle> der Grundfigur) aus, solange das Teil angelegt ist; haar/bart false: Frisur bzw. Bart aus.
-Mit Grundfigur: deren Knoten koerper.<stelle> bekommen extras {"stelle": "<stelle>", "haut_bezug": <wert>} (Bezugshelligkeit der Hautfärbung).
+Alle Materialien dieser Teile werden doppelseitig (offene Schalen wären von innen unsichtbar → Löcher).
+haut_fest=1: eine feste Hautfarbe – extras haut_fest true, das Spiel färbt die Haut dann nicht um (Textur wie gebaut).
+Mit Grundfigur: deren Knoten koerper.<stelle> bekommen extras {"stelle": "<stelle>", "haut": bool, "haut_bezug": <wert>} (Bezugshelligkeit der Hautfärbung).
 """
 import json, os, struct, sys
 
+HAUT = {"schaedel", "gesicht", "hals", "ausschnitt", "arme", "haende"}                                         # Stellen aus Haut; Hemd (rumpf), Hose (becken, beine), Schuhe (fuesse): haut false → nicht umfärben
 STUFEN = ("training", "gewoehnlich", "selten", "episch", "legendaer", "mythisch")
 def lesen(p):
     b = open(p, "rb").read(); n = struct.unpack("<I", b[12:16])[0]; return b, json.loads(b[20:20 + n]), 20 + n
@@ -24,12 +27,15 @@ for f in sorted(os.listdir(ordner)):
     if tid not in regeln: continue
     p = os.path.join(ordner, f); b, j, ende = lesen(p); r = regeln[tid]
     for nd in j.get("nodes", []):
-        if "mesh" in nd: nd["extras"] = {**nd.get("extras", {}), "verdeckt": r["verdeckt"], "haar": r["haar"], "bart": r["bart"]}
+        ver = [x for x in r["verdeckt"] if x != "ausschnitt"]
+        if "mesh" in nd: nd["extras"] = {**nd.get("extras", {}), "verdeckt": ver, "haar": r["haar"], "bart": r["bart"]}
+    for m in j.get("materials", []): m["doubleSided"] = True                                      # Rüstungsschalen sind offen: von innen sichtbar (Ärmel, Kragen), sonst Löcher
     schreiben(p, b, j, ende); n_ += 1
 print(f"teil_regeln: {n_} Dateien in {ordner}")
 if len(sys.argv) > 3:
-    p = sys.argv[3]; hb = float(dict(x.split("=") for x in sys.argv[4:]).get("haut_bezug", 0)); b, j, ende = lesen(p); k = 0
+    o_ = dict(x.split("=", 1) for x in sys.argv[4:]); p = sys.argv[3]; hb = float(o_.get("haut_bezug", 0)); FEST = o_.get("haut_fest") == "1"; b, j, ende = lesen(p); k = 0
     for nd in j.get("nodes", []):
         if "mesh" in nd and nd.get("name", "").startswith("koerper."):
-            nd["extras"] = {**nd.get("extras", {}), "stelle": nd["name"].split(".", 1)[1], **({"haut_bezug": hb} if hb else {})}; k += 1
+            st = nd["name"].split(".", 1)[1]
+            nd["extras"] = {**nd.get("extras", {}), "stelle": st, "haut": st in HAUT, **({"haut_bezug": hb} if hb else {}), **({"haut_fest": True} if FEST else {})}; k += 1
     schreiben(p, b, j, ende); print(f"teil_regeln: {k} Körperstellen in {p} (haut_bezug {hb})")

@@ -1,0 +1,292 @@
+<title>Riftmere Heldengenerator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans+SC:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: Werkbank – links die Figur auf einer Drehscheibe, rechts die Ausrüstung je Platz; am Handy untereinander */
+:root {
+  --bg: #eef0f2; --panel: #f9fafb; --line: #cfd5dc; --fg: #1d242c; --muted: #5b6672;
+  --accent: #9a6a2c; --accent-soft: #ecdcc4; --stage: #dfe3e8;
+  --f-display: "Alegreya Sans SC", "Trebuchet MS", system-ui, sans-serif;
+  --f-body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #14181d; --panel: #1b2027; --line: #313943; --fg: #e3e7ec; --muted: #98a3af;
+  --accent: #d9a35c; --accent-soft: #3a2e1f; --stage: #20262e; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #14181d; --panel: #1b2027; --line: #313943; --fg: #e3e7ec; --muted: #98a3af;
+  --accent: #d9a35c; --accent-soft: #3a2e1f; --stage: #20262e; color-scheme: dark }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.45; }
+.wrap { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; min-height: 100%;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px; box-sizing: border-box; }
+.buehne { position: relative; background: var(--stage); border-radius: 10px; overflow: hidden; min-height: 520px; }
+canvas#figur { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
+.status { position: absolute; left: 12px; bottom: 10px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.leiste { position: absolute; left: 12px; right: 12px; top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.leiste select { max-width: 220px; }
+h1 { font-family: var(--f-display); font-weight: 700; font-size: 22px; letter-spacing: 0.02em; margin: 0; text-wrap: balance; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 14px; min-width: 0; overflow-y: auto; max-height: calc(100vh - 32px); box-sizing: border-box; }
+.unter { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
+fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+legend { font-family: var(--f-display); font-weight: 500; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); padding: 0; margin-bottom: 6px; }
+.zeile { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px; align-items: center; }
+.zeile label { font-size: 14px; color: var(--muted); }
+select, button { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; min-width: 0; }
+select { width: 100%; }
+button { cursor: pointer; }
+button:hover, select:hover { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.seg { display: flex; gap: 0; }
+.seg button { flex: 1; border-radius: 0; }
+.seg button:first-child { border-radius: 6px 0 0 6px; }
+.seg button:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); font-weight: 700; }
+.farben { display: flex; flex-wrap: wrap; gap: 6px; }
+.farben button { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid var(--line); }
+.farben button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.hinweis { font-size: 13px; color: var(--muted); margin: 0; }
+[hidden] { display: none !important; }
+.pill { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--fg); }
+@media (max-width: 820px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); }
+  .buehne { min-height: 62vh; }
+  .panel { max-height: none; }
+}
+.zeile.zwei { grid-template-columns: 74px minmax(0, 1fr) 112px; }
+.balken { height: 3px; background: var(--accent); width: 0; position: absolute; left: 0; bottom: 0; transition: width .2s; }
+@media (prefers-reduced-motion: reduce) { .balken { transition: none; } }
+</style>
+
+<div class="wrap">
+  <div class="buehne" id="buehne">
+    <canvas id="figur" aria-label="3D-Vorschau der Figur"></canvas>
+    <div class="leiste">
+      <select id="bewegung" aria-label="Bewegung"></select>
+      <button id="pause" type="button">Anhalten</button>
+      <button id="drehen" type="button" aria-pressed="false">Drehen</button>
+      <select id="tempo" aria-label="Tempo"><option value="0.25">¼ Tempo</option><option value="0.5">½ Tempo</option><option value="1" selected>Tempo 1</option><option value="1.5">1½ Tempo</option></select>
+    </div>
+    <div class="status" id="status">Lädt …</div>
+    <div class="balken" id="balken"></div>
+  </div>
+
+  <div class="panel">
+    <div>
+      <h1>Heldengenerator</h1>
+      <p class="unter">Helden v4 aus den Spieldateien, mit denselben Regeln wie im Spiel: Teile verdecken Körperstellen, Helme blenden Frisur und Bart aus.</p>
+    </div>
+
+    <fieldset>
+      <legend>Figur</legend>
+      <div class="seg" role="group" aria-label="Figur">
+        <button type="button" id="g-mann" aria-pressed="true">Mann</button>
+        <button type="button" id="g-frau" aria-pressed="false">Frau</button>
+      </div>
+      <div class="zeile"><label for="frisur">Frisur</label><select id="frisur"></select></div>
+      <div class="zeile" id="bart-zeile"><label for="bart">Bart</label><select id="bart"></select></div>
+      <div class="zeile"><label>Haar</label><div class="farben" id="haarfarben" role="group" aria-label="Haarfarbe"></div></div>
+      <div class="zeile"><label>Haut</label><div class="farben" id="hautfarben" role="group" aria-label="Hautfarbe"></div></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Rüstung</legend>
+      <div class="zeile zwei"><label for="set">Ganzes Set</label><select id="set"></select><select id="set-stufe" aria-label="Stufe des Sets"></select></div>
+      <div class="zeile zwei"><label for="s-kopf">Kopf</label><select id="s-kopf"></select><select id="t-kopf" aria-label="Stufe Kopf"></select></div>
+      <div class="zeile zwei"><label for="s-brust">Brust</label><select id="s-brust"></select><select id="t-brust" aria-label="Stufe Brust"></select></div>
+      <div class="zeile zwei"><label for="s-beine">Beine</label><select id="s-beine"></select><select id="t-beine" aria-label="Stufe Beine"></select></div>
+      <div class="zeile zwei"><label for="s-umhang">Umhang</label><select id="s-umhang"></select><select id="t-umhang" aria-label="Stufe Umhang"></select></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Waffen</legend>
+      <div class="zeile zwei"><label for="s-waffe">Waffe</label><select id="s-waffe"></select><select id="t-waffe" aria-label="Stufe Waffe"></select></div>
+      <div class="zeile zwei"><label for="s-schild">Schild</label><select id="s-schild"></select><select id="t-schild" aria-label="Stufe Schild"></select></div>
+      <button type="button" id="passend">Passende Bewegung zur Waffe</button>
+      <button type="button" id="ablegen">Alles ablegen</button>
+      <p class="hinweis" id="deckung"></p>
+    </fieldset>
+    <p class="hinweis">Ziehen dreht die Ansicht, Mausrad oder zwei Finger zoomen. Beim Trainingsbogen spannt die Sehne in der Bewegung „Bogen“.</p>
+  </div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
+
+
+const HAARFARBEN = { schwarz:["Schwarz",[34,30,28]], dunkelbraun:["Dunkelbraun",[72,46,28]], hellbraun:["Hellbraun",[156,108,64]], grau:["Grau",[158,156,152]], orange:["Rotorange",[200,100,44]] };
+const HAUTFARBEN = { hell:["Hell",[232,190,160]], mittel:["Mittel",[212,160,122]], oliv:["Oliv",[190,140,98]], braun:["Braun",[146,98,66]], dunkel:["Dunkel",[100,66,46]] };
+const STUFEN = ["training","gewoehnlich","selten","episch","legendaer","mythisch"];
+const STUFE_NAME = { "": "Standard", training:"Training", gewoehnlich:"Gewöhnlich", selten:"Selten", episch:"Episch", legendaer:"Legendär", mythisch:"Mythisch" };
+const SETNAME = { plattenpanzer:"Plattenpanzer", waldlaeufer:"Waldläufer", magier:"Magier", gladiator:"Gladiator", goldadler:"Goldadler", frostmagier:"Frostmagier", rabenmoor:"Rabenmoor", trainingsleder:"Trainingsleder", trainingsrobe:"Trainingsrobe", fellhaube:"Fellhaube" };
+const PLAETZE = { kopf: /^kopf\.helm\./, brust: /^ruestung\.brust\./, beine: /^ruestung\.beine\./, umhang: /^ruestung\.umhang\./, schild: /^schild\./, waffe: /^waffe\./ };
+const teilName = (id) => id.replace(/[.[\]:/]/g, "");
+const linear = (c) => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+const $ = (id) => document.getElementById(id);
+
+const Z = { g: "mann", frisur: "undercut", bart: "vollbart", haar: "dunkelbraun", haut: "mittel",
+  plaetze: { kopf: "kopf.helm.plattenpanzer", brust: "ruestung.brust.plattenpanzer", beine: "ruestung.beine.plattenpanzer", umhang: "", schild: "schild.rund", waffe: "waffe.schwert.ritter" },
+  stufen: { kopf: "legendaer", brust: "legendaer", beine: "legendaer", umhang: "", schild: "", waffe: "" },
+  bewegung: "ruhe", tempo: 1, pause: false, drehen: false };
+try { const m = JSON.parse(localStorage.getItem("heldengenerator") || "null"); if (m && (m.g === "mann" || m.g === "frau") && m.plaetze && m.stufen) Object.assign(Z, m, { pause: false }); } catch {}
+const merken = () => { try { localStorage.setItem("heldengenerator", JSON.stringify(Z)); } catch {} };
+
+/* Bühne */
+const canvas = $("figur"), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.shadowMap.enabled = true;
+const szene = new THREE.Scene(), kamera = new THREE.PerspectiveCamera(30, 1, 0.05, 50); kamera.position.set(1.6, 1.35, 4.6);
+const steuer = new OrbitControls(kamera, canvas); steuer.target.set(0, 0.95, 0); steuer.enableDamping = true; steuer.minDistance = 0.8; steuer.maxDistance = 9; steuer.update();
+szene.add(new THREE.HemisphereLight(0xdfe6f0, 0x4a3b2c, 1.6));
+const sonne = new THREE.DirectionalLight(0xfff1dd, 2.4); sonne.position.set(2.5, 4, 3); sonne.castShadow = true; sonne.shadow.mapSize.set(1024, 1024);
+Object.assign(sonne.shadow.camera, { left: -1.5, right: 1.5, top: 2.5, bottom: -0.5 }); szene.add(sonne);
+const gegen = new THREE.DirectionalLight(0xb8c8ff, 0.9); gegen.position.set(-3, 2, -2.5); szene.add(gegen);
+const boden = new THREE.Mesh(new THREE.CircleGeometry(1.1, 48), new THREE.MeshStandardMaterial({ color: 0x8a8378, roughness: 1 })); boden.rotation.x = -Math.PI / 2; boden.receiveShadow = true; szene.add(boden);
+const groesse = () => { const r = $("buehne").getBoundingClientRect(); renderer.setSize(r.width, r.height, false); kamera.aspect = r.width / Math.max(1, r.height); kamera.updateProjectionMatrix(); };
+new ResizeObserver(groesse).observe($("buehne")); groesse();
+
+const lader = new GLTFLoader(); lader.setMeshoptDecoder(MeshoptDecoder);
+/* Modelle liegen als Base64-Text neben der Seite (<datei>.glb.txt) */
+let offen = 0, gesamt = 0; const fortschritt = () => { $("balken").style.width = offen ? Math.round(100 * (gesamt - offen) / gesamt) + "%" : "0"; if (!offen) gesamt = 0; };
+const glbAus = async (url) => { offen++; gesamt++; fortschritt();
+  try { const r = await fetch(url + ".txt"); if (!r.ok) throw new Error(url + " fehlt (" + r.status + ")");
+    const roh = atob((await r.text()).trim()), b = new Uint8Array(roh.length); for (let i = 0; i < roh.length; i++) b[i] = roh.charCodeAt(i); return await lader.parseAsync(b.buffer, ""); }
+  finally { offen--; fortschritt(); } };
+const cache = new Map(); const laden = (url) => { if (!cache.has(url)) { const p = glbAus(url); cache.set(url, p); p.catch(() => cache.delete(url)); } return cache.get(url); };
+const texturen = new Map(); const hautTextur = (g, f) => { const k = g + f; if (!texturen.has(k)) texturen.set(k, new THREE.TextureLoader().loadAsync(`${g}/haut.${f}.webp`).then((t) => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; return t; })); return texturen.get(k); };
+const V = { mann: null, frau: null }; /* Verzeichnisse held4<g>.json */
+
+/* Figur: Grundfigur + angelegte Teile (wie im Spiel) */
+let F = null, bauNr = 0;
+function datenAn(o, k) { while (o) { if (o.userData && k in o.userData) return o.userData; o = o.parent; } return null; }
+function deckungIn(q) { let a = null; q.traverse((o) => { if (!o.isMesh) return; const d = datenAn(o, "verdeckt"); if (!d) return;
+  if (!a) a = { verdeckt: [], haar: true, bart: true }; for (const s of d.verdeckt || []) if (!a.verdeckt.includes(s)) a.verdeckt.push(s); a.haar = a.haar && d.haar !== false; a.bart = a.bart && d.bart !== false; }); return a; }
+function teilAnhaengen(quelle, wurzel, n) {
+  const knochen = new Map(); wurzel.traverse((o) => { if (o.isBone) knochen.set(o.name, o); });
+  let koerper = null; wurzel.traverse((o) => { if (!koerper && o.isSkinnedMesh && /^koerper/.test(o.name)) koerper = o; });
+  let starr = null, haut = null, starrK = null; quelle.updateWorldMatrix(true, true);
+  quelle.traverse((o) => { if (!o.isMesh || o.isSkinnedMesh) return; let p = o.parent; while (p && !knochen.has(p.name)) p = p.parent; if (!p) return;
+    if (!starr) { starr = new THREE.Group(); starr.name = n; starrK = p; knochen.get(p.name).add(starr); }
+    const k = new THREE.Mesh(o.geometry, o.material); k.castShadow = true; k.frustumCulled = false; k.userData = { ...o.userData };
+    new THREE.Matrix4().copy(starrK.matrixWorld).invert().multiply(o.matrixWorld).decompose(k.position, k.quaternion, k.scale); starr.add(k); });
+  if (starr) return starr;
+  quelle.traverse((o) => { if (!o.isSkinnedMesh) return; const bones = o.skeleton.bones.map((b) => knochen.get(b.name)); if (bones.some((b) => !b)) return;
+    if (!haut) { haut = new THREE.Group(); haut.name = n; (koerper && koerper.parent ? koerper.parent : wurzel).add(haut); }
+    const neu = new THREE.SkinnedMesh(o.geometry, o.material); neu.frustumCulled = false; neu.castShadow = true; neu.receiveShadow = true; haut.add(neu);
+    neu.bind(new THREE.Skeleton(bones, o.skeleton.boneInverses.map((b) => b.clone())), o.bindMatrix.clone()); });
+  return haut; }
+
+async function grundBauen() {
+  const nr = ++bauNr, g = Z.g; status("Lädt Grundfigur …");
+  const v = await laden(`${g}/held4${g}.glb`); if (nr !== bauNr) return;
+  if (F) { szene.remove(F.wurzel); F.mixer.stopAllAction(); }
+  const w = SkeletonUtils.clone(v.scene), clips = new Map(v.animations.map((c) => [c.name, c]));
+  const stellen = [], eigene = new Map(), haar = [], haut = [], knochen = new Map();
+  w.traverse((o) => { if (o.isBone) knochen.set(o.name, o); if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; }
+    if (/^kopf(haar|bart)/.test(o.name)) eigene.set(o.name, o);
+    if (o.isMesh && /^koerper/.test(o.name)) { const st = datenAn(o, "stelle"); if (st && typeof st.stelle === "string") stellen.push([st.stelle, o]); o.material = o.material.clone(); haut.push(o.material); } });
+  for (const [n, o] of eigene) o.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); haar.push([n, m.material]); } });
+  F = { g, wurzel: w, mixer: new THREE.AnimationMixer(w), clips, stellen, eigene, haar, haut, knochen, teile: new Map(), aktion: null };
+  szene.add(w); faerben(); bewegungsListe(); bewegen(true); await ausruesten();
+}
+function faerben() { if (!F) return; const f = F, hz = HAARFARBEN[Z.haar][1], v = V[f.g];
+  const gebaut = new Map([...v.frisuren, ...v.baerte].map((e) => [teilName(e.teil), e.gebaut]));
+  for (const [n, m] of f.haar) { const gb = gebaut.get(n) || [170, 170, 170]; m.color.setRGB(...[0, 1, 2].map((i) => linear(hz[i]) / Math.max(1e-4, linear(gb[i])))); }
+  hautTextur(f.g, Z.haut).then((t) => { if (F !== f) return; for (const m of f.haut) { m.map = t; m.needsUpdate = true; } }).catch(fehler); }
+
+const dateiId = (platz) => { const id = Z.plaetze[platz]; if (!id) return ""; const e = V[Z.g].teile[id]; if (!e) return ""; const st = Z.stufen[platz];
+  const ohne = !/<stufe>/.test(e.datei || ""), hat = (e.stufen || []).includes(st); return hat ? id + "." + st : ohne ? id : id + "." + (e.stufen || [])[0]; };
+const angelegt = () => Object.keys(PLAETZE).map(dateiId).filter(Boolean);
+async function ausruesten() { if (!F) return; const f = F, ids = angelegt();
+  status("Lädt Ausrüstung …");
+  await Promise.all(ids.map(async (id) => { const n = teilName(id); if (f.teile.has(n)) return;
+    try { const q = await laden(`${f.g}/teile/${id}.glb`); if (F !== f || f.teile.has(n)) return; const t = teilAnhaengen(q.scene, f.wurzel, n); if (t) f.teile.set(n, { obj: t, deckung: deckungIn(q.scene) }); }
+    catch (e) { console.warn("Teil fehlt", id, e); } }));
+  if (F !== f) return; zeigen(); }
+function zeigen() { const f = F, ids = angelegt(), soll = new Set(ids.map(teilName));
+  const stellen = new Set(); let haarAus = false, bartAus = false;
+  for (const id of ids) { const t = f.teile.get(teilName(id)); const d = t && t.deckung; if (!d) continue;
+    d.verdeckt.forEach((s) => stellen.add(s)); if (!d.haar) haarAus = true; if (!d.bart) bartAus = true; }
+  for (const [st, o] of f.stellen) o.visible = !stellen.has(st);
+  const frisur = Z.frisur !== "glatze" && !haarAus ? teilName("kopf.haar." + Z.frisur) : null, bart = f.g === "mann" && Z.bart !== "ohne" && !bartAus ? teilName("kopf.bart." + Z.bart) : null;
+  for (const [n, o] of f.eigene) o.visible = n === frisur || n === bart;
+  for (const [n, t] of f.teile) t.obj.visible = soll.has(n);
+  const NAME = { schaedel: "Schädel", gesicht: "Gesicht", hals: "Hals", rumpf: "Rumpf", beine: "Beine" }, aus = [...stellen].map((s) => NAME[s] || s).join(", ");
+  $("deckung").textContent = (aus ? "Am Körper ausgeblendet: " + aus + "." : "Kein Körperteil ausgeblendet.") + (haarAus && Z.frisur !== "glatze" ? " Frisur unter dem Helm aus." : "") + (bartAus && f.g === "mann" && Z.bart !== "ohne" ? " Bart unter dem Helm aus." : "");
+  status(`${f.g === "mann" ? "Mann" : "Frau"} · ${ids.length} Teile angelegt`); merken(); }
+
+/* Bewegungen */
+const BEW_NAMEN = { ruhe:"Ruhe", gehen:"Gehen", laufen:"Laufen", stich:"Stich", angriff:"Schlag", hieb2h:"Zweihand-Hieb", stich2h:"Speerstoß", bogen:"Bogen", armbrust1h:"Armbrust", zauber_stab:"Zauber (Stab)", dolchwurf:"Dolchwurf", tod:"Tod", block:"Block",
+  schild_laufen:"Gehen mit Schild", ruhe_2h:"Ruhe mit Zweihänder", gehen_2h:"Gehen mit Zweihänder", laufen_2h:"Laufen mit Zweihänder", ruhe_bogen:"Ruhe mit Bogen", gehen_bogen:"Gehen mit Bogen", laufen_bogen:"Laufen mit Bogen",
+  trinken:"Trinken", teleport_weg:"Teleport", werk_hammer:"Schmieden", werk_ofen:"Am Ofen", werk_schnitzen:"Schnitzen", werk_weben:"Weben", werk_fuegen:"Zusammenfügen", angeln:"Angel auswerfen", angeln_warten:"Angeln (warten)", angeln_einholen:"Angel einholen" };
+const REIHE = Object.keys(BEW_NAMEN), rang = (n) => (REIHE.indexOf(n) < 0 ? 99 : REIHE.indexOf(n));
+function bewegungsListe() { const s = $("bewegung"), namen = [...F.clips.keys()].sort((a, b) => rang(a) - rang(b));
+  s.innerHTML = namen.map((n) => `<option value="${n}">${BEW_NAMEN[n] || n.replace(/_/g, " ")}</option>`).join(""); if (!F.clips.has(Z.bewegung)) Z.bewegung = "ruhe"; s.value = Z.bewegung; }
+function bewegen(sofort) { const c = F && F.clips.get(Z.bewegung); if (!c) return; const a = F.mixer.clipAction(c); a.reset(); a.setLoop(THREE.LoopRepeat, Infinity); a.clampWhenFinished = false;
+  if (F.aktion && F.aktion !== a && !sofort) { a.play(); F.aktion.crossFadeTo(a, 0.25, false); } else { F.mixer.stopAllAction(); a.play(); } F.aktion = a; }
+function passend() { const w = Z.plaetze.waffe, s = Z.plaetze.schild; let b = s ? "schild_laufen" : "gehen";
+  if (/bogen/.test(w)) b = "bogen"; else if (/armbrust/.test(w)) b = "armbrust1h"; else if (/stab|szepter|fokus/.test(w)) b = "zauber_stab"; else if (/zweihaender|sternbrecher/.test(w)) b = "hieb2h"; else if (/speer/.test(w)) b = "stich2h";
+  else if (/dolch/.test(w)) b = "dolchwurf"; else if (/hammer/.test(w)) b = "werk_hammer"; else if (/angel/.test(w)) b = "angeln"; else if (/beil|hacke|sichel/.test(w)) b = "angriff"; else if (w) b = "stich";
+  if (F && F.clips.has(b)) { Z.bewegung = b; $("bewegung").value = b; bewegen(false); merken(); } }
+/* Sehne des Trainingsbogens: Spann-Form „Draw“ folgt dem Abstand der Hände, solange die Zughand in der Bewegung „Bogen“ an der Sehne ist */
+const pa = new THREE.Vector3(), pb = new THREE.Vector3();
+function sehne() { if (!F) return; const l = F.knochen.get("LeftHand"), r = F.knochen.get("RightHand"); if (!l || !r) return;
+  let wert = 0; if (Z.bewegung === "bogen" && F.aktion) { const d = F.aktion.getClip().duration, t = (F.aktion.time % d) / d;
+    if (t > 0.27 && t < 0.69) { l.getWorldPosition(pa); r.getWorldPosition(pb); wert = pa.distanceTo(pb); } }
+  for (const [, t] of F.teile) if (t.obj.visible) t.obj.traverse((m) => { if (!m.isMesh || !m.morphTargetInfluences || !m.morphTargetInfluences.length) return; const s = m.userData.sehne || { ruhe_m: 0.166, weg_m: 0.62 };
+    m.morphTargetInfluences[0] = wert ? Math.min(1, Math.max(0, (wert - s.ruhe_m) / s.weg_m)) : 0; }); }
+
+/* Bedienung */
+function knopfFarben(ziel, werte, aktiv, setze) { const el = $(ziel); el.innerHTML = "";
+  for (const [id, [name, rgb]] of Object.entries(werte)) { const b = document.createElement("button"); b.type = "button"; b.title = name; b.setAttribute("aria-label", name);
+    b.style.background = `rgb(${rgb.join(",")})`; b.setAttribute("aria-pressed", String(id === aktiv())); b.onclick = () => { setze(id); knopfFarben(ziel, werte, aktiv, setze); }; el.appendChild(b); } }
+const TEILNAME = { "waffe.bogen.jagd": "Trainingsbogen", "waffe.bogen.wache": "Wachbogen", "waffe.bogen": "Bogen (alt)", "waffe.schwert.ritter": "Ritterschwert", "waffe.schwert.schildwahrer": "Schwert des Schildwahrers", "waffe.stab.hirte": "Hirtenstab", "waffe.speer.wache": "Wachspeer", "schild.rund": "Rundschild", "schild.turm.steinvogt": "Turmschild", "ruestung.umhang.wacht_grau": "Grauer Wachtmantel" };
+function teilLabel(id) { if (TEILNAME[id]) return TEILNAME[id]; const t = id.split("."), name = t.slice(t[0] === "kopf" || t[0] === "ruestung" ? 2 : 1).join(" ") || t[0]; return SETNAME[name] || (name.charAt(0).toUpperCase() + name.slice(1)).replace(/_/g, " "); }
+function stufenListe(platz) { const s = $("t-" + platz), e = V[Z.g].teile[Z.plaetze[platz]]; if (!e) { s.innerHTML = ""; s.disabled = true; return; }
+  const ohne = !/<stufe>/.test(e.datei || ""), l = [...(ohne ? [""] : []), ...STUFEN.filter((x) => (e.stufen || []).includes(x))];
+  s.innerHTML = l.map((x) => `<option value="${x}">${STUFE_NAME[x]}</option>`).join(""); if (!l.includes(Z.stufen[platz])) Z.stufen[platz] = l[0]; s.value = Z.stufen[platz]; s.disabled = l.length < 2; }
+function sets() { const t = V[Z.g].teile, namen = new Set(), ordnung = Object.keys(SETNAME); for (const id of Object.keys(t)) { const m = /^(kopf\.helm|ruestung\.(brust|beine))\.(.+)$/.exec(id); if (m && SETNAME[m[3]]) namen.add(m[3]); } return [...namen].sort((a, b) => ordnung.indexOf(a) - ordnung.indexOf(b)); }
+function platzListen() { const t = V[Z.g].teile, ids = Object.keys(t).filter((i) => t[i].datei);
+  for (const [platz, re] of Object.entries(PLAETZE)) { const s = $("s-" + platz), alle = ids.filter((i) => re.test(i)).sort((a, b) => teilLabel(a).localeCompare(teilLabel(b), "de"));
+    s.innerHTML = `<option value="">– nichts –</option>` + alle.map((i) => `<option value="${i}">${teilLabel(i)}</option>`).join("");
+    if (!alle.includes(Z.plaetze[platz])) Z.plaetze[platz] = ""; s.value = Z.plaetze[platz]; stufenListe(platz);
+    s.onchange = () => { Z.plaetze[platz] = s.value; $("set").value = ""; stufenListe(platz); ausruesten(); };
+    $("t-" + platz).onchange = (e) => { Z.stufen[platz] = e.target.value; ausruesten(); }; }
+  const st = $("set"); st.innerHTML = `<option value="">Set wählen …</option>` + sets().map((n) => `<option value="${n}">${SETNAME[n]}</option>`).join("");
+  const ss = $("set-stufe"); ss.innerHTML = STUFEN.slice(1).map((x) => `<option value="${x}">${STUFE_NAME[x]}</option>`).join(""); ss.value = "legendaer";
+  const setAn = () => { if (!st.value) return; for (const [platz, vor] of [["kopf", "kopf.helm."], ["brust", "ruestung.brust."], ["beine", "ruestung.beine."]]) { const id = vor + st.value;
+      Z.plaetze[platz] = t[id] ? id : ""; Z.stufen[platz] = ss.value; $("s-" + platz).value = Z.plaetze[platz]; stufenListe(platz); } ausruesten(); };
+  st.onchange = setAn; ss.onchange = setAn; }
+function figurListen() { const v = V[Z.g];
+  $("g-mann").setAttribute("aria-pressed", String(Z.g === "mann")); $("g-frau").setAttribute("aria-pressed", String(Z.g === "frau"));
+  const fl = [["glatze", "Glatze"], ...v.frisuren.map((e) => [e.id, e.name])], bl = [["ohne", "Ohne Bart"], ...v.baerte.map((e) => [e.id, e.name])];
+  const fr = $("frisur"); fr.innerHTML = fl.map(([id, n]) => `<option value="${id}">${n}</option>`).join(""); if (!fl.some(([id]) => id === Z.frisur)) Z.frisur = fl[1][0]; fr.value = Z.frisur;
+  const ba = $("bart"); ba.innerHTML = bl.map(([id, n]) => `<option value="${id}">${n}</option>`).join(""); if (!bl.some(([id]) => id === Z.bart)) Z.bart = "ohne"; ba.value = Z.bart; $("bart-zeile").hidden = Z.g !== "mann";
+  knopfFarben("haarfarben", HAARFARBEN, () => Z.haar, (id) => { Z.haar = id; faerben(); merken(); });
+  knopfFarben("hautfarben", HAUTFARBEN, () => Z.haut, (id) => { Z.haut = id; faerben(); merken(); });
+  platzListen(); }
+$("frisur").onchange = (e) => { Z.frisur = e.target.value; zeigen(); };
+$("bart").onchange = (e) => { Z.bart = e.target.value; zeigen(); };
+for (const g of ["mann", "frau"]) $("g-" + g).onclick = () => { if (Z.g === g) return; Z.g = g; figurListen(); grundBauen().catch(fehler); };
+$("ablegen").onclick = () => { for (const p of Object.keys(Z.plaetze)) { Z.plaetze[p] = ""; $("s-" + p).value = ""; stufenListe(p); } $("set").value = ""; zeigen(); };
+$("passend").onclick = passend;
+$("bewegung").onchange = (e) => { Z.bewegung = e.target.value; bewegen(false); merken(); };
+$("pause").onclick = () => { Z.pause = !Z.pause; $("pause").textContent = Z.pause ? "Weiter" : "Anhalten"; };
+$("drehen").onclick = () => { Z.drehen = !Z.drehen; $("drehen").setAttribute("aria-pressed", String(Z.drehen)); merken(); };
+$("drehen").setAttribute("aria-pressed", String(Z.drehen));
+$("tempo").value = String(Z.tempo); $("tempo").onchange = (e) => { Z.tempo = +e.target.value; merken(); };
+function status(t) { $("status").textContent = t; }
+function fehler(e) { console.error(e); status("Laden fehlgeschlagen: " + (e && e.message ? e.message : e) + ". Seite neu laden."); }
+
+const uhr = new THREE.Clock(); const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+renderer.setAnimationLoop(() => { const dt = Math.min(0.05, uhr.getDelta());
+  if (F && !Z.pause) F.mixer.update(dt * Z.tempo); if (F && Z.drehen && !ruhig) F.wurzel.rotation.y += dt * 0.5; if (F) { F.wurzel.updateMatrixWorld(true); sehne(); }
+  steuer.update(); renderer.render(szene, kamera); });
+
+window.__hg = { Z, kamera, steuer, get F() { return F; }, V, THREE };
+Promise.all(["mann", "frau"].map((g) => fetch(`${g}/held4.json`).then((r) => r.json()).then((j) => { V[g] = j; }))).then(() => { figurListen(); return grundBauen(); }).catch(fehler);
+</script>
