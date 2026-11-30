@@ -81,7 +81,7 @@ BEWEGUNGEN += [
 
 SCHULTER = dict(waffeR=(-0.25, -0.05, 0.13, 0, 0.72, 0.7), faustR=1, faustL=0.45)   # Zweihänder liegt auf der rechten Schulter
 ANGEL = (-0.22, -0.36, -0.02, 0, -0.75, 0.66)                                # Angel schräg nach vorn oben
-SCHILD = dict(armL=(42, 10, 100), ellL=(92, 0), handL=(0, 0, 0), faustL=1)   # Schild vor dem Körper (wie am Ende von block)
+SCHILD = dict(armL=(24, 10, 100), ellL=(80, 0), handL=(0, 0, 0), faustL=1)   # Schild beim Gehen vor Brust und Bauch, Oberkante unter dem Kinn
 BEWEGUNGEN += [
     ("ruhe_2h", None, True, "Idle", [K(0, **SCHULTER)]),
     ("gehen_2h", None, True, "Walk", [K(0, **SCHULTER)]),
@@ -91,18 +91,18 @@ BEWEGUNGEN += [
     ("stich2h", 1.0, False, None, [
         K(0.00, waffeR=(-0.23, -0.19, 0.00, 0.33, -0.94, 0.1), greifL=-0.21, faustR=1, faustL=1, **NULL),
         K(0.26, becken=(0, 0, -12), becken_pos=(0, 0.03, -0.02), ruecken=(2, 0, -12), kopf=(0, 0, 20), waffeR=(-0.25, -0.14, 0.00, 0.30, -0.95, 0.1), greifL=-0.24, fussL=(0, -0.06, 0, 0, 0)),
-        K(0.44, becken=(6, 0, 14), becken_pos=(0, -0.16, -0.07), ruecken=(10, 0, 16), kopf=(-4, 0, -20), waffeR=(-0.17, -0.34, 0.02, 0.22, -0.97, 0.1), greifL=-0.09, fussL=(0, -0.34, 0, 0, 0), fussR=(0, 0.04, 0, 12, 18)),
-        K(0.58, waffeR=(-0.17, -0.35, 0.02, 0.22, -0.97, 0.1), greifL=-0.09),
+        K(0.44, becken=(6, 0, 14), becken_pos=(0, -0.16, -0.07), ruecken=(10, 0, 16), kopf=(-4, 0, -20), waffeR=(-0.17, -0.34, 0.04, -0.24, -0.93, 0.36), greifL=-0.09, fussL=(0, -0.34, 0, 0, 0), fussR=(0, 0.04, 0, 12, 18)),
+        K(0.58, waffeR=(-0.17, -0.35, 0.04, -0.24, -0.93, 0.36), greifL=-0.09),
         K(1.00, waffeR=(-0.23, -0.19, 0.00, 0.33, -0.94, 0.1), greifL=-0.21, **NULL),
     ]),
     # Armbrust: mit der rechten Hand heben, linke stützt, Schuss mit kleinem Rückstoß, senken
     ("armbrust1h", 1.0, False, None, [
-        K(0.00, waffeR=(-0.24, -0.24, -0.14, 0, -0.9, -0.3), faustR=1, **NULL),
-        K(0.30, ruecken=(-2, 0, -6), kopf=(2, 0, 6), waffeR=(-0.08, -0.36, 0.12, 0, -1, 0.0), greifL=-0.10, faustL=0.8, fussR=(0, 0.12, 0, 24, 0), fussL=(0, -0.08, 0, 0, 0)),
-        K(0.50, waffeR=(-0.08, -0.36, 0.12, 0, -1, 0.0)),
-        K(0.57, ruecken=(-5, 0, -6), waffeR=(-0.08, -0.33, 0.15, 0, -1, 0.22)),
-        K(0.72, waffeR=(-0.08, -0.36, 0.12, 0, -1, 0.02), greifL=-0.10),
-        K(1.00, waffeR=(-0.24, -0.24, -0.14, 0, -0.9, -0.3), greifL=None, faustL=0.4, **NULL),
+        K(0.00, waffeR=(-0.24, -0.24, -0.12, 0, -0.5, 0.86), faustR=1, faustL=0.4, armL=(0, 0, 0), ellL=(0, 0), **NULL),
+        K(0.30, ruecken=(-2, 0, -6), kopf=(2, 0, 6), waffeR=(-0.12, -0.36, 0.10, 0, -0.08, 1), armL=(52, -28, 0), ellL=(58, 0), faustL=0.6, fussR=(0, 0.12, 0, 24, 0), fussL=(0, -0.08, 0, 0, 0)),
+        K(0.50, waffeR=(-0.12, -0.36, 0.10, 0, -0.08, 1)),
+        K(0.57, ruecken=(-5, 0, -6), waffeR=(-0.12, -0.33, 0.13, 0, 0.12, 1)),
+        K(0.72, waffeR=(-0.12, -0.36, 0.10, 0, -0.06, 1)),
+        K(1.00, waffeR=(-0.24, -0.24, -0.12, 0, -0.5, 0.86), armL=(0, 0, 0), ellL=(0, 0), faustL=0.4, **NULL),
     ]),
     # Zauber mit Stab: Stab anheben, mit der freien Hand nach vorn stoßen, Stab folgt
     ("zauber_stab", 1.0, False, None, [
@@ -144,11 +144,11 @@ BEWEGUNGEN += [
         K(0.90, becken_pos=(0, 0, 0.06), kopf=(-24, 0, 0), armR=(156, 26, 0), armL=(156, 26, 0)),
     ]),
     # Handwerk (Schleifen): leicht vorgebeugt am Arbeitsplatz
-    ("werk_hammer", 1.0, True, None, [
-        K(0.00, ruecken=(10, 0, 0), kopf=(14, 0, 0), waffeR=(-0.20, -0.26, 0.22, 0, -0.25, 0.97), faustR=1, armL=(38, 0, 0), ellL=(62, 0), faustL=0.8),
-        K(0.42, ruecken=(16, 0, 4), waffeR=(-0.17, -0.38, -0.10, 0, -0.96, 0.28)),
-        K(0.52, ruecken=(16, 0, 4), waffeR=(-0.17, -0.38, -0.08, 0, -0.93, 0.36)),
-        K(1.00, ruecken=(10, 0, 0), waffeR=(-0.20, -0.26, 0.22, 0, -0.25, 0.97)),
+    ("werk_hammer", 1.1, True, None, [
+        K(0.00, ruecken=(4, 0, -6), kopf=(10, 0, 4), waffeR=(-0.27, -0.10, 0.38, 0, 0.35, 0.94), faustR=1, armL=(38, 0, 0), ellL=(62, 0), faustL=0.8),
+        K(0.40, ruecken=(18, 0, 6), kopf=(16, 0, -4), waffeR=(-0.17, -0.38, -0.10, 0, -0.96, 0.28)),
+        K(0.50, ruecken=(18, 0, 6), waffeR=(-0.17, -0.38, -0.07, 0, -0.92, 0.4)),
+        K(1.10, ruecken=(4, 0, -6), kopf=(10, 0, 4), waffeR=(-0.27, -0.10, 0.38, 0, 0.35, 0.94)),
     ]),
     ("werk_ofen", 2.0, True, None, [
         K(0.00, ruecken=(10, 0, 0), kopf=(10, 0, 0), armR=(44, 0, 0), ellR=(44, 0), armL=(44, 0, 0), ellL=(44, 0), faustR=0.9, faustL=0.9, becken_pos=(0, 0, -0.03)),
@@ -295,8 +295,9 @@ def auswerten(werte, B):
             l2 = (l_ - a_ * l_.dot(a_)).normalized(); return Matrix((a_, l2, a_.cross(l2))).transposed()
         unterarm = (P - M["RightUpperArm"].to_translation()).normalized(); pol = C @ Vector((-0.9, -0.35, -0.7))                # Ellbogen nach außen, vorn und unten: der Unterarm läuft nie durch den Rumpf
         for _ in range(3):                                                   # Handdrehung um die Waffe so, dass die Hand in Verlängerung des Unterarms liegt
-            if abs(unterarm.dot(a_w)) > 0.98: unterarm = (unterarm + pol * 0.3).normalized()
-            Rh = (rahmen(a_w, unterarm) @ rahmen(a_l, l_l).transposed()).to_4x4(); arm_ik("Right", Rh, P, pol)
+            g_ = min(1.0, max(0.0, (abs(unterarm.dot(a_w)) - 0.90) / 0.08))   # Unterarm fast in Linie mit der Waffe (Stoß): weich auf eine feste Richtung (unten) umblenden
+            bezug = (unterarm * (1 - g_) + (C @ Vector((0, 0, -1))) * g_).normalized()
+            Rh = (rahmen(a_w, bezug) @ rahmen(a_l, l_l).transposed()).to_4x4(); arm_ik("Right", Rh, P, pol)
             unterarm = (M["RightHand"].to_translation() - M["RightLowerArm"].to_translation()).normalized()
     if "greifL" in werte:                                                    # linke Hand an die Waffe der rechten: fester Punkt am Griff, Hand in Verlängerung des Unterarms
         PR = M["RightHand"] @ GRIFF["Right"][0]; achse = (M["RightHand"].to_3x3() @ GRIFF["Right"][1]).normalized(); PL = PR + achse * werte["greifL"] * MASS
@@ -305,8 +306,9 @@ def auswerten(werte, B):
             l2 = (l_ - a_ * l_.dot(a_)).normalized(); return Matrix((a_, l2, a_.cross(l2))).transposed()
         ua = (PL - M["LeftUpperArm"].to_translation()).normalized()
         for _ in range(3):
-            if abs(ua.dot(achse)) > 0.98: ua = (ua + polL * 0.3).normalized()
-            arm_ik("Left", (rahmenL(achse, ua) @ rahmenL(a_l, l_l).transposed()).to_4x4(), PL, polL)
+            g_ = min(1.0, max(0.0, (abs(ua.dot(achse)) - 0.90) / 0.08))
+            bezug = (ua * (1 - g_) + (W["UpperChest"].to_3x3() @ Vector((0, 0, -1))) * g_).normalized()
+            arm_ik("Left", (rahmenL(achse, bezug) @ rahmenL(a_l, l_l).transposed()).to_4x4(), PL, polL)
             ua = (M["LeftHand"].to_translation() - M["LeftLowerArm"].to_translation()).normalized()
     if "zugR" in werte:                                                      # rechte Hand zieht die Sehne: hinter die Bogenfaust, entlang des linken Unterarms
         PL = M["LeftHand"] @ GRIFF["Left"][0]; anker = M["Head"].to_translation() + W["Head"].to_3x3() @ Vector((-0.07, -0.04, 0.02)) * MASS   # Ankerpunkt an der rechten Wange
