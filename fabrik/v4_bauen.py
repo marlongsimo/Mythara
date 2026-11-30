@@ -4,7 +4,7 @@
 
 bewegungen.glb: Grundkörper mit allen Bewegungen (fabrik/v4_bewegungen.py).   stufen: Ordner von fabrik/v4_stufen.sh (<g>/<set>/<stufe>.glb).
 Es entstehen:
-  <ziel>/held4<g>.glb            Grundfigur: Körperstellen koerper.schaedel/gesicht/hals/rumpf/beine/haende/fuesse, Frisuren kopf.haar.<id>, Bärte kopf.bart.<id>, alle Bewegungen
+  <ziel>/held4<g>.glb            Grundfigur: Körperstellen koerper.schaedel/gesicht/hals/rumpf/hose/beine/haende/fuesse, Frisuren kopf.haar.<id>, Bärte kopf.bart.<id>, alle Bewegungen
   <ziel>/held4<g>.teile/<id>.glb Rüstungsteile, je Platz eine Datei mit Skelett: kopf.helm.<set>, ruestung.brust.<set>, ruestung.beine.<set>;
                                  Grundsets je Stufe als <id>.<stufe>.glb. Hände und Füße der Sets werden nicht ausgegeben (kommen vom Grundkörper).
   <ziel>/held4<g>.json           Verzeichnis: Teile (Platz, Datei, was sie verdecken, Stufen), Bewegungen (Dauer, Schleife), Frisuren, Bärte, Farbe der Haartextur
@@ -38,15 +38,16 @@ def ausgeben(datei, objekte, bewegungen=False):
     bpy.ops.export_scene.gltf(filepath=datei, export_format="GLB", use_selection=True, export_skins=True, export_animations=bewegungen, export_animation_mode="ACTIONS",
                               export_force_sampling=True, export_frame_range=False, export_image_format="WEBP", export_extras=True, export_yup=True)
 
-def gesicht_mitten(g, weg="magie", setname="magier"):
+def gesicht_mitten(g, weg="magie", setname="magier", netz="Helmet"):
     """Mitten der Flächen des Grundkörpers (Material „Body“), die eine Kapuze in ihrer Öffnung mitbringt: Magierkapuze = Gesicht, Fellhaube = Gesicht mit Kinn und Hals"""
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=os.path.join(A, g, "ruestung", weg, setname, "quelle.glb"))
-    o = next(o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("Helmet")); slot = next(i for i, m in enumerate(o.data.materials) if m and m.name.startswith("Body"))
+    o = next(o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(netz)); slot = next(i for i, m in enumerate(o.data.materials) if m and m.name.startswith("Body"))
     return [tuple(o.matrix_world @ p.center) for p in o.data.polygons if p.material_index == slot]
 def flaechen_weg(o, auswahl):
     import bmesh
     bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[f for f in bm.faces if auswahl(f)], context="FACES"); bm.to_mesh(o.data); bm.free()
 GESICHT = gesicht_mitten(G)
+HOSE = gesicht_mitten(G, "nahkampf", "rabenmoor", "LowerBody")                 # Rabenmoor-Beine lassen einen Teil der Hose des Grundkörpers sichtbar: Körperstelle „hose“
 WEIT = gesicht_mitten(G, "fernkampf", "fellhaube")                           # größere Öffnung: was darüber hinausgeht, ist die Körperstelle „hals“
 verzeichnis = {"figur": FIGUR, "teile": {}, "aktionen": {}, "frisuren": [], "baerte": [], "hautfarben": ["hell", "mittel", "oliv", "braun", "dunkel"], "haut_textur": FIGUR + ".haut.<farbe>.webp"}
 
@@ -67,6 +68,8 @@ def teile_aus(quelle, setname, stufe=None):
             if m: m.use_backface_culling = False                              # offene Schalen wären von innen unsichtbar
         datei = tid + ("." + stufe if stufe else "") + ".glb"; ausgeben(os.path.join(TEILE, datei), [arm, o])
         v, haar, bart = VERDECKT[platz]
+        if platz == "beine": v = ["beine"] if offen else ["beine", "hose"]      # alle Beinteile verdecken Beine und Hose; Rabenmoor lässt die Hose sichtbar
+        offen = offen and platz == "helm"
         if offen and weit: bart = True                                          # ganzes Gesicht sichtbar (Fellhaube): Bart bleibt (Entscheidung des Nutzers); Magierkapuzen haben ein Tuch vor dem Mund
         if offen: v = ["schaedel"] if weit else ["schaedel", "hals"]            # enge Kapuzen (Magier) verdecken auch Kinn und Hals, die Fellhaube nur den Schädel
         e = verzeichnis["teile"].setdefault(tid, {"art": "huelle", "platz": platz, "verdeckt": v, "haar": haar, "bart": bart, "bewegungen": []})
@@ -99,6 +102,12 @@ for i, c in enumerate(WEIT): kd2.insert(c, i)
 kd2.balance(); ist_hals = lambda f: kd2.find(kopf.matrix_world @ f.calc_center_median())[2] < 0.002
 bpy.ops.object.select_all(action="DESELECT"); kopf.select_set(True); bpy.context.view_layer.objects.active = kopf; bpy.ops.object.duplicate(); hals = bpy.context.view_layer.objects.active
 hals.name = "koerper.hals"; hals.data.name = hals.name; hals["stelle"] = "hals"; flaechen_weg(hals, lambda f: not ist_hals(f)); flaechen_weg(kopf, ist_hals)
+kd3 = KDTree(len(HOSE))                                                        # Hose: der Teil der Beine, den die Rabenmoor-Beine sichtbar lassen
+for i, c in enumerate(HOSE): kd3.insert(c, i)
+kd3.balance(); bein = bpy.data.objects["koerper.beine"]; ist_hose = lambda f: kd3.find(bein.matrix_world @ f.calc_center_median())[2] < 0.002
+bpy.ops.object.select_all(action="DESELECT"); bein.select_set(True); bpy.context.view_layer.objects.active = bein; bpy.ops.object.duplicate(); hose = bpy.context.view_layer.objects.active
+hose.name = "koerper.hose"; hose.data.name = hose.name; hose["stelle"] = "hose"; nb = len(bein.data.polygons); flaechen_weg(hose, lambda f: not ist_hose(f)); flaechen_weg(bein, ist_hose)
+print("v4_bauen: Hose", len(hose.data.polygons), "Flächen, Beine", len(bein.data.polygons), "(vorher", nb, ", Stück der Rabenmoor-Beine", len(HOSE), ")")
 print("v4_bauen: Hals", len(hals.data.polygons), "Flächen, Schädel", len(kopf.data.polygons), "(Öffnung der Fellhaube", len(WEIT), ")")
 print("v4_bauen: Kopf geteilt –", len(ges.data.polygons), "Flächen Gesicht,", len(kopf.data.polygons), "Schädel (vorher", n0, ", Gesichtsstück der Kapuze", len(GESICHT), ")")
 fps = sc.render.fps / sc.render.fps_base
@@ -124,7 +133,7 @@ if G == "mann": anhaengen(os.path.join(A, G, "baerte", "quelle.glb"), BART, "kop
 for b in bpy.data.images:                                                    # Körper in voller Spielgröße, Haare und Bärte kleiner
     g = TEX if b.name.startswith("Body") else 512
     if b.size[0] > g: b.scale(g, g); b.pack()
-for st in list(KOERPER.values()) + ["gesicht", "hals"]: verzeichnis["teile"]["koerper." + st] = {"art": "koerper", "platz": None, "bewegungen": []}
+for st in list(KOERPER.values()) + ["gesicht", "hals", "hose"]: verzeichnis["teile"]["koerper." + st] = {"art": "koerper", "platz": None, "bewegungen": []}
 if NUR != "teile":
     arm.animation_data.action = bpy.data.actions.get("ruhe")
     ausgeben(os.path.join(ZIEL, FIGUR + ".glb"), [arm] + [o for o in bpy.data.objects if o.type == "MESH"], bewegungen=True)

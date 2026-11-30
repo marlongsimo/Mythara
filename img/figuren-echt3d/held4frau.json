@@ -25,7 +25,8 @@
    "art": "huelle",
    "platz": "beine",
    "verdeckt": [
-    "beine"
+    "beine",
+    "hose"
    ],
    "haar": true,
    "bart": true,
@@ -74,7 +75,8 @@
    "art": "huelle",
    "platz": "beine",
    "verdeckt": [
-    "beine"
+    "beine",
+    "hose"
    ],
    "haar": true,
    "bart": true,
@@ -109,7 +111,7 @@
    "art": "huelle",
    "platz": "beine",
    "verdeckt": [
-    "schaedel"
+    "beine"
    ],
    "haar": true,
    "bart": true,
@@ -151,7 +153,8 @@
    "art": "huelle",
    "platz": "beine",
    "verdeckt": [
-    "beine"
+    "beine",
+    "hose"
    ],
    "haar": true,
    "bart": true,
@@ -200,7 +203,8 @@
    "art": "huelle",
    "platz": "beine",
    "verdeckt": [
-    "beine"
+    "beine",
+    "hose"
    ],
    "haar": true,
    "bart": true,
@@ -252,7 +256,8 @@
    "art": "huelle",
    "platz": "beine",
    "verdeckt": [
-    "beine"
+    "beine",
+    "hose"
    ],
    "haar": true,
    "bart": true,
@@ -300,7 +305,8 @@
    "art": "huelle",
    "platz": "beine",
    "verdeckt": [
-    "beine"
+    "beine",
+    "hose"
    ],
    "haar": true,
    "bart": true,
@@ -427,19 +433,12 @@
     "laufen_bogen"
    ],
    "datei": "held4frau.teile/waffe.bogen.jagd.glb",
-   "stufen": [
-    "gewoehnlich",
-    "selten",
-    "episch",
-    "legendaer",
-    "mythisch"
-   ],
    "sehne": {
     "form": "Draw",
     "ruhe_m": 0.166,
     "weg_m": 0.62
    },
-   "hinweis": "Trainingsbogen des Nutzers ersetzt den Einsteigerbogen; Datei ohne Stufe = Einsteiger, dazu alle fünf Stufen (alle mit Spann-Form)"
+   "hinweis": "Trainingsbogen des Nutzers ersetzt den Einsteigerbogen; keine Stufen (Entscheidung des Nutzers: Kurz- und Langbogen lösen sie ab)"
   },
   "waffe.dolch": {
    "art": "starr",
@@ -536,7 +535,10 @@
     "gehen",
     "laufen",
     "tod",
-    "bogen"
+    "bogen",
+    "ruhe_bogen",
+    "gehen_bogen",
+    "laufen_bogen"
    ],
    "datei": "held4frau.teile/waffe.mondbogen.kurz.glb",
    "stufen": [
@@ -544,7 +546,13 @@
     "episch",
     "legendaer",
     "mythisch"
-   ]
+   ],
+   "sehne": {
+    "form": "Draw",
+    "ruhe_m": 0.141,
+    "weg_m": 0.527
+   },
+   "hinweis": "Kurzbogen aus dem Trainingsbogen des Nutzers (Länge × 0,85), ersetzt das Modell aus v3; Datei ohne Stufe = selten"
   },
   "waffe.mondbogen.lang": {
    "art": "starr",
@@ -554,7 +562,10 @@
     "gehen",
     "laufen",
     "tod",
-    "bogen"
+    "bogen",
+    "ruhe_bogen",
+    "gehen_bogen",
+    "laufen_bogen"
    ],
    "datei": "held4frau.teile/waffe.mondbogen.lang.glb",
    "stufen": [
@@ -562,7 +573,13 @@
     "episch",
     "legendaer",
     "mythisch"
-   ]
+   ],
+   "sehne": {
+    "form": "Draw",
+    "ruhe_m": 0.215,
+    "weg_m": 0.806
+   },
+   "hinweis": "Langbogen aus dem Trainingsbogen des Nutzers (Länge × 1,3), ersetzt das Modell aus v3; Datei ohne Stufe = selten"
   },
   "waffe.schwert.ritter": {
    "art": "starr",
@@ -1035,6 +1052,11 @@
    "bewegungen": []
   },
   "koerper.hals": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.hose": {
    "art": "koerper",
    "platz": null,
    "bewegungen": []
