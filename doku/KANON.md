@@ -237,5 +237,7 @@ Zuletzt aktualisiert: 26.11.2026.
   - Quellen und alle v4-Entscheidungen liegen in `fabrik/assets/helden.v4/` (README, inhalt.json), Figuren ab ca55a9087 auf claude/tender-heisenberg-bruby2.
   - Alle Sets werden auf diesem Körper neu erzeugt.
 
+- **iOS-App freigegeben** (30.11.): Apple hat die iOS-App im ersten Durchgang freigegeben. Auf der Download-Seite soll „demnächst“ bei iOS durch den App-Store-Link ersetzt werden, sobald der Nutzer ihn nennt.
+
 ## Offen (Fragen an den Nutzer)
 
