@@ -1,4 +1,4 @@
-# Splitterbinden ohne Aufladen: Minispiel „Die Klangkammer“
+# Splitterbinden ohne Aufladen: Minispiel „Lichterfang“
 
 *Konzept-Chat, 30.11.2026. Vom Nutzer als **Konzept behalten** (30.11.), noch nicht zur Umsetzung.* Eigener Riftmere-Entwurf.
 
@@ -7,30 +7,30 @@
 Heute levelt man Splitterbinden ab der Mitte fast nur über das **Waffenladen**: viele Waffen, viele Splitter.
 Wunsch des Nutzers: ein Weg **ohne Aufladen**, ein **Minispiel**, das **langsamer, aber günstiger** ist.
 
-## Die Klangkammer (Hauptvorschlag)
+## Lichterfang (Hauptvorschlag, Nutzer 30.11.: „irgendwas Entspanntes“)
 
-- **Ort:** eine Höhle unter dem **Bindestein in Steinhag**, mit Bank in der Nähe.
-- **Geschichte:** Die Splitterkristalle der Höhle singen. Geraten sie aus dem Takt, wird der Bindestein darüber unruhig.
-- **Spiel:** Kristalle leuchten im Takt auf. Man **stimmt sie nach**, indem man antippt, sobald ihr Leuchten den Ring trifft. Das ist der „Resonanz“-Moment, den das Splitterbinden schon kennt.
-  - **Richtig getroffen** bringt XP und Punkte, und der Kristall klingt sauber.
-  - **Daneben** lässt den Kristall kurz flackern. Kein Schaden, kein Verlust.
-  - **Mehrere richtige Treffer hintereinander** ergeben einen Klangbogen: Punkte ×1,5, solange die Reihe hält.
-- **Stufen:** Je höher das Splitterbinden-Level, desto größere Kristalle stimmt man, mit schnellerem Takt und mehr XP:
+- **Ort:** das **Rabenmoor bei Nacht** (Nebel, Glühwürmchen, Schilf), dazu später weitere ruhige Orte wie der Spiegelsee in den Hochlanden.
+- **Spiel:** **Seelenlichter treiben langsam** über das Wasser und durch das Schilf. Man läuft gemütlich hin und tippt ein Licht an. Der Held hebt die Hand, das Licht schwebt herüber und wird **gebunden**.
+  - **Kein Takt, kein Zeitdruck, kein Scheitern.** Ein Licht, das wegtreibt, kommt woanders wieder.
+  - Lichter treiben in kleinen Schwärmen. Wer in einem Schwarm steht, bindet mehrere nacheinander.
+  - Zwischendurch ein **seltenes Licht** (größer, andere Farbe): mehr XP und Punkte.
+- **Stufen:** Je höher das Level, desto mehr Lichtarten kann man binden:
 
-| Kristall | ab Level | Takt |
-|---|---|---|
-| Kleiner Klangkristall | 1 | ruhig |
-| Hallkristall | 30 | mittel |
-| Chorkristall | 50 | schnell |
-| Splitterglocke | 70 | sehr schnell, zwei Ringe gleichzeitig |
+| Licht | ab Level |
+|---|---|
+| Irrlicht | 1 |
+| Nebellicht | 30 |
+| Mondlicht | 50 |
+| Sternlicht | 70 |
 
-- **Spieler:** allein oder mit mehreren gleichzeitig in derselben Kammer. Jeder hat seine eigenen Kristalle.
-- **Kosten:** **keine**, weder Splitter noch Seelenlichter.
-- **XP:** etwa **60–70 %** von dem, was das Waffenladen in derselben Zeit bringt.
+- **Spieler:** einfach in der offenen Welt, mit anderen zusammen. Jeder sieht seine eigenen Lichter, damit niemand dem anderen etwas wegnimmt.
+- **Kosten:** **keine**.
+- **XP:** etwa **60–70 %** des Waffenladens in derselben Zeit. Langsamer, dafür entspannt und kostenlos.
+- **Bot-Schutz:** Lichter bewegen sich und tauchen an wechselnden Stellen auf. Man muss also selbst hinlaufen (Kanon: Bot-Schutz beim Angeln gilt sinngemäß).
 
 ## Belohnung: Punkte zum Eintauschen
 
-Bei der **Kristallhüterin** in der Kammer (Figur, Name folgt):
+Bei einer **Lichterhüterin** am Rand des Moors (Figur, Name folgt):
 
 | Lohn | Hinweis |
 |---|---|
@@ -39,10 +39,10 @@ Bei der **Kristallhüterin** in der Kammer (Figur, Name folgt):
 | Seelenlichter | kleine Menge |
 | höhere Chance auf das **Rabenküken** (Pet des Splitterbindens) | je Durchgang |
 
-## Varianten, falls die Klangkammer nicht passt
+## Andere Varianten (zurückgestellt)
 
+- **„Die Klangkammer“:** Kristalle unter dem Bindestein in Steinhag im Takt nachstimmen (Resonanz-Moment). Dem Nutzer zu hektisch.
 - **B „Risswacht“:** In einer Arena öffnen sich kleine Risse. Man bindet sie zu (halten, bis der Ring voll ist), sonst kriecht ein schwacher Splitterling heraus. Gut in der Gruppe.
-- **C „Lichterfang“:** Nachts treiben Seelenlichter über das Moor. Man fängt sie im Vorbeiflug, nur für XP. Ruhig, nebenher.
 
 ## Abhängigkeiten
 
@@ -50,4 +50,4 @@ Bei der **Kristallhüterin** in der Kammer (Figur, Name folgt):
 
 ## Offen
 - Handschuhe und Schuhe: Ideen und Werte des Nutzers.
-- Name der Kristallhüterin, Punktepreise.
+- Name der Lichterhüterin, Punktepreise.
