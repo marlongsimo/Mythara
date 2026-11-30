@@ -51,15 +51,15 @@ BEWEGUNGEN = [
 LOCKER = dict(faustR=0.85, faustL=0.45, handR=(0, 22, 0))                   # Grundbewegungen des Modells: rechte Hand hält, linke locker, Klinge leicht gesenkt
 for i_, b_ in enumerate(BEWEGUNGEN):
     if b_[3] and not b_[4]: BEWEGUNGEN[i_] = (b_[0], b_[1], b_[2], b_[3], [K(0, **LOCKER)])
-ZWEIHAND = dict(armR=(38, 6, 8), ellR=(62, 0), handR=(0, 8, 0), faustR=1, faustL=1, greifL=0.13, armL=(30, 0, 20), ellL=(70, 0))   # Zweihänder vor dem Körper, Spitze schräg nach oben
+ZWEIHAND = dict(armR=(42, -14, 0), ellR=(72, 0), handR=(0, 8, 0), faustR=1, faustL=1, greifL=0.13, armL=(30, 0, 20), ellL=(70, 0))   # Zweihänder vor dem Körper, Spitze schräg nach oben
 NULL = dict(becken=(0, 0, 0), becken_pos=(0, 0, 0), ruecken=(0, 0, 0), kopf=(0, 0, 0), fussL=(0, 0, 0, 0, 0), fussR=(0, 0, 0, 0, 0))
 BEWEGUNGEN += [
     # Zweihandschwert: über die rechte Schulter ausholen, schräg nach links unten durchziehen
     ("hieb2h", 1.0, False, None, [
         K(0.00, **ZWEIHAND, **NULL),
-        K(0.30, becken=(-2, 0, -16), becken_pos=(0, 0.04, 0), ruecken=(-4, -3, -20), kopf=(2, 0, 28), armR=(100, 12, 0), ellR=(100, 0), handR=(0, -6, 0), fussL=(0, -0.06, 0, 0, 0)),
-        K(0.48, becken=(8, 0, 18), becken_pos=(0, -0.12, -0.08), ruecken=(16, 4, 30), kopf=(-8, 0, -36), armR=(60, -8, 10), ellR=(30, 0), handR=(0, 26, 0), fussL=(0, -0.28, 0, 0, 0), fussR=(0, 0.03, 0, 10, 14)),
-        K(0.62, becken=(12, 0, 30), becken_pos=(0, -0.12, -0.11), ruecken=(22, 6, 40), kopf=(-12, 0, -50), armR=(28, -22, 20), ellR=(22, 0), handR=(0, 34, 0), fussL=(0, -0.28, 0, 0, 0), fussR=(0, 0.03, 0, 10, 14)),
+        K(0.30, becken=(-2, 0, -16), becken_pos=(0, 0.04, 0), ruecken=(-4, -3, -20), kopf=(2, 0, 28), armR=(72, 6, 0), ellR=(128, 0), handR=(0, -22, 0), fussL=(0, -0.06, 0, 0, 0)),
+        K(0.48, becken=(8, 0, 18), becken_pos=(0, -0.12, -0.08), ruecken=(16, 4, 30), kopf=(-8, 0, -36), armR=(62, -12, 0), ellR=(32, 0), handR=(0, 26, 0), fussL=(0, -0.28, 0, 0, 0), fussR=(0, 0.03, 0, 10, 14)),
+        K(0.62, becken=(12, 0, 30), becken_pos=(0, -0.12, -0.11), ruecken=(22, 6, 40), kopf=(-12, 0, -50), armR=(30, -24, 0), ellR=(24, 0), handR=(0, 34, 0), fussL=(0, -0.28, 0, 0, 0), fussR=(0, 0.03, 0, 10, 14)),
         K(1.00, **ZWEIHAND, **NULL),
     ]),
     # Schild heben und halten (bleibt am Ende stehen)
@@ -69,12 +69,12 @@ BEWEGUNGEN += [
     ]),
     # Bogen: seitlich drehen, Bogenarm heben, Sehne zur Wange ziehen, lösen, senken
     ("bogen", 1.0, False, None, [
-        K(0.00, faustL=1, faustR=0.6, armL=(20, 6, 0), ellL=(35, 0)),
-        K(0.28, becken=(0, 0, -38), ruecken=(0, 0, -34), kopf=(0, 0, 62), armL=(0, 86, 0), ellL=(4, 80), handL=(0, 0, 0), fussR=(0, 0.14, 0, 40, 0), fussL=(0, -0.08, 0, -8, 0), armR=(60, 30, 0), ellR=(110, 0), zugR=0.18),
-        K(0.55, becken=(0, 0, -40), ruecken=(-3, 0, -36), kopf=(0, 0, 64), zugR=0.9),
+        K(0.00, faustL=1, faustR=0.6, armL=(20, 4, 0), ellL=(30, 0)),
+        K(0.28, becken=(0, 0, -6), ruecken=(-2, 0, -6), kopf=(0, 0, 8), armL=(84, 2, 0), ellL=(4, 0), handL=(0, 0, 0), fussR=(0, 0.16, 0, 30, 0), fussL=(0, -0.10, 0, 0, 0), armR=(60, 20, 0), ellR=(110, 0), zugR=0.18),
+        K(0.55, ruecken=(-4, 0, -8), zugR=0.9),
         K(0.66, zugR=0.9),
-        K(0.72, zugR=None, armR=(30, 62, -20), ellR=(118, 0), faustR=0.2),
-        K(1.00, **NULL, armL=(20, 6, 0), ellL=(35, 0), handL=(0, 0, 0), armR=(0, 0, 0), ellR=(0, 0), faustR=0.6),
+        K(0.72, zugR=None, armR=(40, 40, -10), ellR=(115, 0), faustR=0.2),
+        K(1.00, **NULL, armL=(20, 4, 0), ellL=(30, 0), handL=(0, 0, 0), armR=(0, 0, 0), ellR=(0, 0), faustR=0.6),
     ]),
 ]
 
@@ -171,7 +171,7 @@ def auswerten(werte, B):
         PR = M["RightHand"] @ GRIFF["Right"][0]; achse = (M["RightHand"].to_3x3() @ GRIFF["Right"][1]).normalized()
         jetzt = (M["LeftHand"].to_3x3() @ GRIFF["Left"][1]).normalized()
         dreh = jetzt.rotation_difference(achse).to_matrix().to_4x4() @ rot(M["LeftHand"])
-        arm_ik("Left", dreh, PR + achse * werte["greifL"] * MASS, W["UpperChest"].to_3x3() @ Vector((0.5, 0.2, -1)))
+        arm_ik("Left", dreh, PR + achse * werte["greifL"] * MASS, W["UpperChest"].to_3x3() @ Vector((1.0, 0.3, -0.5)))   # linker Ellbogen nach außen, nie in den Körper
     if "zugR" in werte:                                                      # rechte Hand zieht die Sehne: hinter die Bogenfaust, entlang des linken Unterarms
         PL = M["LeftHand"] @ GRIFF["Left"][0]; anker = M["Head"].to_translation() + W["Head"].to_3x3() @ Vector((-0.07, -0.04, 0.02)) * MASS   # Ankerpunkt an der rechten Wange
         weg = anker - PL; d_ = min(werte["zugR"] * MASS, weg.length)
