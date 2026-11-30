@@ -261,5 +261,11 @@ Zuletzt aktualisiert: 26.11.2026.
 
   Die Quelldateien hat der Nutzer hochgeladen. **Auf Halt** (Nutzer 30.11.): Die Arbeit beginnt erst nach der Pause, und auch dann erst auf sein Wort.
 
+- **Neue Gegenstände immer ins Skillbuch** (Regel des Nutzers, 30.11.): Jeder neue Gegenstand muss im Skillbuch erscheinen.
+  - Ausrüstung erscheint dort automatisch unter „Ausrüstung“ des Kampf-Skills, aber nur, wenn sie in `gegenstaende.ts` ein Feld `anforderung` (Skill + Level) hat. Ohne dieses Feld fehlt sie.
+  - Hergestelltes erscheint über das Rezept, Rohstoffe über Adern, Bäume, Fische usw.
+  - Integration prüft das bei jedem neuen Gegenstand, Review prüft es stichprobenartig.
+  - Gilt zuerst für die 8 neuen Modelle, z. B. Mondsichel mit Geschick 40 und die anderen mit ihrer Stufe.
+
 ## Offen (Fragen an den Nutzer)
 
