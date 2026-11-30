@@ -1,0 +1,64 @@
+# Ausgabe live (#209): jeden Abend um 19:01 Berliner Zeit. Ist ein Update geplant, hat der Spielserver um 19:00 alle sauber
+# getrennt (GET /update: stand.stufe == "laeuft"). Erst dann wird ausgabe/naechste zusammengeführt und wie bisher live gestellt
+# (welt-live.sh: feature/realtime-engine → Render startet den neuen Server; das Spiel → main). Ohne Plan tut der Lauf nichts.
+# Bugfixes gehen weiter einzeln über „Welt live“. Ablauf: realtime/server/update-ablauf.md.
+name: Ausgabe live
+
+on:
+  schedule:
+    - cron: "1 17 * * *"   # 17:01 UTC = 19:01 Sommerzeit (MESZ)
+    - cron: "1 18 * * *"   # 18:01 UTC = 19:01 Winterzeit (MEZ); die Stunde in Berlin prüft der erste Schritt
+  workflow_dispatch:
+    inputs:
+      quellen:
+        description: "Ausgabe-Zweig (Standard: ausgabe/naechste)"
+        required: false
+        default: "ausgabe/naechste"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: welt-live          # nie gleichzeitig mit „Welt live“
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SERVER: https://mythara-echtzeit.onrender.com
+    steps:
+      - name: Ist ein Update fällig?
+        id: faellig
+        run: |
+          stunde="$(TZ=Europe/Berlin date +%H)"
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$stunde" != "19" ]; then echo "Nicht 19 Uhr in Berlin ($stunde) – nichts zu tun."; echo "los=nein" >> "$GITHUB_OUTPUT"; exit 0; fi
+          a=""; for i in 1 2 3 4 5 6; do a="$(curl -fsS --max-time 60 "$SERVER/update")" && break; sleep 20; done
+          echo "$a" | jq . || true
+          stufe="$(echo "$a" | jq -r '.stand.stufe // empty' 2>/dev/null)"
+          if [ "$stufe" != "laeuft" ]; then echo "Kein fälliges Update (stufe: ${stufe:-keine}) – nichts zu tun."; echo "los=nein" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "Der Server hat alle getrennt – Ausgabe geht live."; echo "los=ja" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.faellig.outputs.los == 'ja'
+        with:
+          sparse-checkout: .github
+      - uses: actions/setup-node@v4
+        if: steps.faellig.outputs.los == 'ja'
+        with:
+          node-version: 22
+      - name: Zusammenführen, bauen, prüfen, live stellen
+        if: steps.faellig.outputs.los == 'ja'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          QUELLEN: ${{ github.event.inputs.quellen || 'ausgabe/naechste' }}
+        run: bash .github/scripts/welt-live.sh
+      - name: Warten, bis der neue Server läuft
+        if: steps.faellig.outputs.los == 'ja'
+        run: |
+          for i in $(seq 1 60); do
+            a="$(curl -fsS --max-time 30 "$SERVER/update" 2>/dev/null || true)"
+            if [ -n "$a" ] && [ -z "$(echo "$a" | jq -r '.stand.stufe // empty')" ]; then echo "Neuer Server läuft, Anmeldung offen."; echo "$a" | jq .; exit 0; fi
+            sleep 30
+          done
+          echo "::error::Nach 30 Minuten meldet der Server noch keinen neuen Stand"; exit 1

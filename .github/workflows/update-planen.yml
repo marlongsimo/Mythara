@@ -1,0 +1,58 @@
+# Update planen (#209): setzt am Spielserver den Zeitpunkt der nächsten Ausgabe (Countdown 15 Minuten vorher im Spiel),
+# prüft ihn oder sagt ihn ab. Der Schlüssel liegt nur als Secret UPDATE_SCHLUESSEL vor (Render und GitHub) und wird nie ausgegeben.
+# Ablauf: realtime/server/update-ablauf.md. Live stellt danach „Ausgabe live“ um 19:01.
+name: Update planen
+
+on:
+  workflow_dispatch:
+    inputs:
+      um:
+        description: "Zeitpunkt: 19:00 (nächste 19:00 Uhr Berliner Zeit) oder ISO, z. B. 2026-12-01T19:00:00+01:00"
+        required: false
+        default: "19:00"
+      text:
+        description: "Kurzer Text für Chat und Band (höchstens 200 Zeichen), z. B. Nias Salon"
+        required: false
+        default: ""
+      aktion:
+        description: "planen, pruefen oder absagen"
+        required: true
+        default: "planen"
+        type: choice
+        options: [planen, pruefen, absagen]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-planen
+  cancel-in-progress: false
+
+jobs:
+  planen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SERVER: https://mythara-echtzeit.onrender.com
+    steps:
+      - name: Server wecken
+        run: |
+          for i in 1 2 3 4 5 6; do curl -fsS -o /dev/null --max-time 60 "$SERVER/update" && break; sleep 20; done
+      - name: Plan setzen oder absagen
+        if: ${{ github.event.inputs.aktion != 'pruefen' }}
+        env:
+          UPDATE_SCHLUESSEL: ${{ secrets.UPDATE_SCHLUESSEL }}
+          UM: ${{ github.event.inputs.um }}
+          TEXT: ${{ github.event.inputs.text }}
+          AKTION: ${{ github.event.inputs.aktion }}
+        run: |
+          if [ -z "$UPDATE_SCHLUESSEL" ]; then echo "::error::Secret UPDATE_SCHLUESSEL fehlt"; exit 1; fi
+          if [ "$AKTION" = "absagen" ]; then body='{"absagen":true}'
+          else body="$(jq -nc --arg um "$UM" --arg text "$TEXT" '{um:$um, text:$text}')"; fi
+          code="$(curl -sS -o antwort.json -w '%{http_code}' --max-time 60 -X POST "$SERVER/update" \
+            -H "Authorization: Bearer $UPDATE_SCHLUESSEL" -H "content-type: application/json" -d "$body")"
+          echo "Antwort $code:"; jq . antwort.json || cat antwort.json
+          [ "$code" -ge 200 ] && [ "$code" -lt 300 ] || { echo "::error::Server lehnte ab ($code)"; exit 1; }
+      - name: Stand zeigen
+        run: |
+          curl -fsS --max-time 60 "$SERVER/update" | jq .
