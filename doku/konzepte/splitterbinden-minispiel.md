@@ -34,12 +34,13 @@ Ein **Durchgang** dauert etwa **10 Minuten**. Drei Schritte im Kreislauf (eigene
 
 ### Gewonnen oder verloren (Nutzer 30.11.)
 - **Erfolgreich** ist ein Durchgang, wenn **nach Ablauf der Zeit noch mindestens eine Laterne brennt**. Dann gibt es End-XP, Lichtmarken und eine **Lootchance**.
-- **Sind alle Laternen aus, ist der Durchgang verloren**, und man **fliegt sofort hinaus** vor die Grotte. Vorschlag: Die XP aus den Aktionen bleiben, aber es gibt keine End-XP, keine Marken und keine Lootchance.
+- **Sind alle Laternen aus, ist der Durchgang verloren**, und man **fliegt sofort hinaus** vor die Grotte. Die XP aus den Aktionen hat man schon; es gibt aber keine End-XP, keine Marken und keine Lootchance.
 
 ### XP: für einzelne Aktionen und am Ende (Nutzer 30.11.)
 - **Je Aktion:** kleine XP fürs Sammeln, mehr fürs Binden, dazu XP fürs Bringen und fürs Verscheuchen.
 - **Am Ende des Durchgangs:** XP nach **Punkten × Level** und danach, **wie viele Laternen noch brennen**.
 - Richtwert: etwa die Hälfte der XP aus Aktionen, die Hälfte am Ende.
+- **Die XP aus Aktionen werden sofort gutgeschrieben** (der Server vermerkt sie direkt, die XP-Anzeige kommt sofort). **Nur nach erfolgreichem Abschluss** gibt es den **gesonderten End-XP-Drop** (Nutzer 30.11.).
 
 Prototyp zum Ausprobieren: https://claude.ai/artifact/2kCbWbVvKsCFhQ2aBoRdhE
 
@@ -76,6 +77,7 @@ Also etwa **10–15 Durchgänge** für ein Teil (zwei bis drei Stunden Spiel).
 | 3 | 15 % |
 
 4. Danach wird **so oft entlang der Tabelle unten** gewürfelt. Die Belohnungen **zählen zusammen** (gleiche Rohstoffe addieren sich) und erscheinen gesammelt im **Belohnungsfenster**.
+5. Im Belohnungsfenster kommen große Mengen als **Lagerscheine** (siehe `lagerscheine.md`), damit man sie tragen kann. Dazu die Wahl **„Alles in die Bank“**: direkt in die Bank, ohne den Rucksack.
 **Die Rohstoffe richten sich nach den anderen Berufen des Helden:** Man bekommt die **höchste Stufe, die man selbst abbauen könnte**, in 25 % der Fälle eine Stufe darunter. Zunft-Rohstoffe (Mondsalbei, Silberbarsch und höher) gibt es hier nicht, die bleiben den Zunfthäusern.
 
 | Wurf | Chance je Wurf | Menge | richtet sich nach |
@@ -103,6 +105,5 @@ Die Ausrüstung (Handschuhe, Schuhe) gibt es **nur** über die Marken (die Kiste
 - Handschuhe und Schuhe setzen die **neuen Plätze Hände und Füße** voraus (Systeme, Oberfläche, Figuren; siehe Gesprächsstand 30.11.).
 
 ## Offen
-- Verlorener Durchgang: Bleiben die XP aus den Aktionen (Vorschlag), oder geht alles verloren?
 - Handschuhe und Schuhe: Ideen und Werte des Nutzers.
 - Name des Lichterhüters, Punktepreise, genauer Eintritt.
