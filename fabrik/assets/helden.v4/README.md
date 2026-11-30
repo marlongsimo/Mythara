@@ -47,6 +47,8 @@ helden.v4/
       magie/magier/quelle.glb             Grundset Magie (ArmorSet_Magier_PlainFemale) – Pendant zum Mann
       magie/frostmagier/quelle.glb        Set des Magie-Bosses (der drei Bosse), mit Leucht-Textur
       magie/trainingsrobe/quelle.glb      nur Oberteil (F_Trainingsrobe)
+  waffen/
+    fernkampf/trainingsbogen/quelle.glb   Trainingsbogen (Weapon_Bow_Training, 1,26 m, starr mit Sehne)
   vorschau/                     Prüfbilder (Stufen, Mattheit, Faust um den Schwertgriff)
 ```
 

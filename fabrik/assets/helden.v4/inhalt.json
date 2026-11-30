@@ -287,5 +287,16 @@
       "bezug": "Idle des Modells, Drehung um die Vorwärtsachse an der Schulter"
     },
     "gilt_fuer": "alle Bewegungen"
-  }
+  },
+  "waffen": [
+    {
+      "weg": "fernkampf",
+      "name": "trainingsbogen",
+      "datei": "waffen/fernkampf/trainingsbogen/quelle.glb",
+      "tripo_name": "Trainingsbogen",
+      "netz": "Weapon_Bow_Training",
+      "laenge_m": 1.26,
+      "hinweis": "starr, ohne Skelett; Sehne ist Teil des Netzes; steht aufrecht (y), Griff in der Mitte"
+    }
+  ]
 }
