@@ -176,7 +176,7 @@
         "tripo_name": "ArmorSet_Rabenmoor_PlainFemale",
         "art": "metall",
         "netz_endung": "Rabenmoor_F",
-        "hinweis": "Einordnung Nahkampf vorläufig"
+        "hinweis": "Quest-Rüstung: Belohnung der Quest in Rabenmoor (Angabe des Nutzers)"
       },
       {
         "weg": "nahkampf",
@@ -230,7 +230,7 @@
         "tripo_name": "ArmorSet_Frostmagier_PlainFemale",
         "art": "stoff",
         "netz_endung": "Frostmagier_F",
-        "hinweis": "mit Leucht-Textur (Emissive)"
+        "hinweis": "Set des Magie-Bosses der drei Bosse (Angabe des Nutzers); mit Leucht-Textur (Emissive)"
       },
       {
         "weg": "magie",

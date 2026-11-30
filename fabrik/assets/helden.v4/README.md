@@ -37,12 +37,12 @@ helden.v4/
     ruestung/                       wie beim Mann nach Weg sortiert; Netznamen enden auf _F (z. B. UpperBody_Ranger_F)
       nahkampf/plattenpanzer/quelle.glb   Grundset Nahkampf (ArmorSet_PlateIron_PlainFemale) – Pendant zum Mann
       nahkampf/gladiator/quelle.glb       Set des Nahkampf-Bosses (der drei Bosse)
-      nahkampf/rabenmoor/quelle.glb       weiteres Set (Einordnung in den Weg vorläufig)
+      nahkampf/rabenmoor/quelle.glb       Quest-Rüstung: Belohnung der Quest in Rabenmoor
       fernkampf/goldadler/quelle.glb      Set des Fernkampf-Bosses (der drei Bosse)
       fernkampf/waldlaeufer/quelle.glb    Grundset Fernkampf (ArmorSet_Ranger_PlainFemale) – Pendant zum Mann
       fernkampf/trainingsleder/quelle.glb nur Oberteil (F_TrainingsRange)
       magie/magier/quelle.glb             Grundset Magie (ArmorSet_Magier_PlainFemale) – Pendant zum Mann
-      magie/frostmagier/quelle.glb        weiteres Set, mit Leucht-Textur
+      magie/frostmagier/quelle.glb        Set des Magie-Bosses (der drei Bosse), mit Leucht-Textur
       magie/trainingsrobe/quelle.glb      nur Oberteil (F_Trainingsrobe)
   vorschau/                     Prüfbilder (Stufen, Mattheit, Faust um den Schwertgriff)
 ```
