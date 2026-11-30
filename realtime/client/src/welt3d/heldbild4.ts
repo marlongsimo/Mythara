@@ -10,11 +10,11 @@ import { Held, STARTWAFFEN } from "../../../shared/aussehen";
 let zeichner: THREE.WebGLRenderer | null = null;
 const warten = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 /** den Helden in Richtung r (0 = Osten, 2 = Süden/vorn, im Uhrzeigersinn) in ziel zeichnen; ausschnitt „kopf“ (Nahansicht) oder „ganz“ */
-export async function heldStandbild4(ziel: HTMLCanvasElement, held: Held, r: number, ausschnitt: "ganz" | "kopf", mitWaffe: boolean): Promise<void> {
+export async function heldStandbild4(ziel: HTMLCanvasElement, held: Held, r: number, ausschnitt: "ganz" | "kopf", mitWaffe: boolean, teile?: string[]): Promise<void> {
   if (!zeichner) { zeichner = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); zeichner.setClearColor(0x000000, 0); zeichner.outputColorSpace = THREE.SRGBColorSpace; }
   const buehne = new THREE.Scene(); buehne.add(new THREE.HemisphereLight(0xfff1dc, 0x3a2e22, 1.7));
   const s1 = new THREE.DirectionalLight(0xffe2b8, 2.4); s1.position.set(-3, 6, 7); buehne.add(s1); const s2 = new THREE.DirectionalLight(0xa8c4ff, 0.9); s2.position.set(5, 4, -6); buehne.add(s2);
-  const waffen = mitWaffe ? STARTWAFFEN[held.waffe].waffen : [], f = new Held3D(buehne, 1.8, { ...held, ich: true }, () => waffen);
+  const waffen = teile || (mitWaffe ? STARTWAFFEN[held.waffe].waffen : []), /* teile: was angelegt ist (Nias Salon: mit Rüstung) */ f = new Held3D(buehne, 1.8, { ...held, ich: true }, () => waffen);
   try {
     const bis = Date.now() + 30000; while (!f.vollstaendig) { if (Date.now() > bis) throw new Error("Figur lädt nicht"); await warten(40); }
     const a = (r * Math.PI) / 4; f.richten(Math.cos(a), Math.sin(a)); f.schritt(16, 0);
