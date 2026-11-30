@@ -57,7 +57,7 @@ BEWEGUNGEN += [
     # Zweihandschwert: über die rechte Schulter ausholen, schräg nach links unten durchziehen
     ("hieb2h", 1.0, False, None, [
         K(0.00, **ZWEIHAND, **NULL),
-        K(0.30, becken=(-2, 0, -16), becken_pos=(0, 0.04, 0), ruecken=(-4, -3, -20), kopf=(2, 0, 28), armR=(72, 6, 0), ellR=(128, 0), handR=(0, -22, 0), fussL=(0, -0.06, 0, 0, 0)),
+        K(0.30, becken=(-2, 0, -12), becken_pos=(0, 0.04, 0), ruecken=(-3, -3, -20), kopf=(2, 0, 26), armR=(42, 34, 0), ellR=(112, 0), handR=(0, 6, 0), fussL=(0, -0.06, 0, 0, 0)),   # schräg seitlich nach hinten rechts, der linke Unterarm kommt kurz vor das Gesicht
         K(0.48, becken=(8, 0, 18), becken_pos=(0, -0.12, -0.08), ruecken=(16, 4, 30), kopf=(-8, 0, -36), armR=(62, -12, 0), ellR=(32, 0), handR=(0, 26, 0), fussL=(0, -0.28, 0, 0, 0), fussR=(0, 0.03, 0, 10, 14)),
         K(0.62, becken=(12, 0, 30), becken_pos=(0, -0.12, -0.11), ruecken=(22, 6, 40), kopf=(-12, 0, -50), armR=(30, -24, 0), ellR=(24, 0), handR=(0, 34, 0), fussL=(0, -0.28, 0, 0, 0), fussR=(0, 0.03, 0, 10, 14)),
         K(1.00, **ZWEIHAND, **NULL),
