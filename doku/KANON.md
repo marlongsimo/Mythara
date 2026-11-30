@@ -279,5 +279,7 @@ Zuletzt aktualisiert: 26.11.2026.
   - Integration prüft das bei jedem neuen Gegenstand, Review prüft es stichprobenartig.
   - Gilt zuerst für die 8 neuen Modelle, z. B. Mondsichel mit Geschick 40 und die anderen mit ihrer Stufe.
 
+- **Artistin in Waldmark** (Wunsch des Nutzers 30.11., #207): Nach Helden v4 soll man bei einer Artistin (Make-over) in Waldmark gegen einen Preis das Aussehen seines Helden ändern können, wie im Heldeneditor. Name, Preis und Umfang schlägt Konzept vor, der Nutzer entscheidet.
+
 ## Offen (Fragen an den Nutzer)
 
