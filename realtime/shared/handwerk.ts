@@ -116,21 +116,21 @@ const leicht = (b: string, training = "-") => [training, b, b + "_selten", b + "
 const werkzeug = (b: string) => ["training", "einfach", "selten", "episch", "legendaer", "mythisch"].map((e) => b + "_" + e);
 type E = "B" | "S" | "L" | "G" | "N" | "T";
 const FAMILIEN: [string, StationId, string[], number, Partial<Record<E, number>>][] = [
-  ["Dolch", "amboss", kette("eiddolch"), 0, { B: 1, S: 1 }],
+  ["Dolch", "amboss", kette("eiddolch"), 0, { B: 2 }], /* #210 (Nutzer 30.11.): Nahkampf und Schild nur aus Barren, Fern und Magie nur aus Stämmen */
   ["Holzbeil", "amboss", werkzeug("holzbeil"), 1, { B: 1, S: 1 }],
   ["Spitzhacke", "amboss", werkzeug("spitzhacke"), 1, { B: 1, S: 1 }],
-  ["Einhandschwert", "amboss", kette("eidschwert", "ritterschwert"), 2, { B: 2, S: 1 }],
-  ["Speer", "amboss", kette("sterndorn"), 3, { B: 1, S: 2 }],
+  ["Einhandschwert", "amboss", kette("eidschwert", "ritterschwert"), 2, { B: 3 }],
+  ["Speer", "amboss", kette("sterndorn"), 3, { B: 3 }],
   ["Helm", "amboss", kette("eisenwachthelm"), 3, { B: 2, L: 1 }],
-  ["Streitkolben", "amboss", kette("sternbrecher"), 5, { B: 3, S: 1 }],
+  ["Streitkolben", "amboss", kette("sternbrecher"), 5, { B: 4 }],
   ["Beinschienen", "amboss", kette("eisenbeinschienen"), 6, { B: 3, L: 1 }],
-  ["Zweihänder", "amboss", kette("eidzweihaender"), 7, { B: 3, S: 1, L: 1 }],
+  ["Zweihänder", "amboss", kette("eidzweihaender"), 7, { B: 5 }],
   ["Brustpanzer", "amboss", kette("eisenwacht"), 9, { B: 5, L: 1 }],
   ["Kurzbogen", "werkbank", kette("mondkurzbogen", "jagdbogen"), 1, { S: 2, N: 1 }],
   ["Langbogen", "werkbank", kette("mondlangbogen"), 4, { S: 3, N: 1 }],
-  ["Schild", "werkbank", kette("sternenschild", "rundschild"), 5, { S: 3, B: 1 }],
-  ["Stab", "werkbank", kette("sternenszepter", "hirtenstab"), 6, { S: 3, G: 1 }],
-  ["Armbrust", "werkbank", kette("sternarmbrust"), 6, { S: 2, B: 1, N: 1 }],
+  ["Schild", "amboss", kette("sternenschild", "rundschild"), 5, { B: 4 }], /* #210: am Amboss */
+  ["Stab", "werkbank", kette("sternenszepter", "hirtenstab"), 6, { S: 4 }],
+  ["Armbrust", "werkbank", kette("sternarmbrust"), 6, { S: 3, N: 1 }],
   ["Kapuze (Leder)", "werkbank", leicht("jaegerkapuze"), 1, { L: 2, G: 1 }],
   ["Kapuze (Stoff)", "werkbank", leicht("magierkapuze"), 1, { T: 2, G: 1 }],
   ["Hose (Leder)", "werkbank", leicht("jaegerhose"), 3, { L: 3, G: 1 }],
