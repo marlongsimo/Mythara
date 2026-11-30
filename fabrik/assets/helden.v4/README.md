@@ -66,8 +66,12 @@ jedes mit eigener Textur (BaseColor, ORM, beim Waldläufer auch Normal).
 - **Damit Handschuhe und Schuhe später nahtlos kommen können:**
   - Alle Oberteile enden an derselben Handgelenk-Linie, alle Unterteile an derselben Knöchel-Linie (wie der Grundkörper).
   - Oberteile verdecken nie die Hände, Unterteile nie die Füße.
-- **Stufen nur über die Textur:** dasselbe Netz, neu eingefärbt (`fabrik/seltenheit.py … bild=<BaseColor-Textur>`).
-  Für reine Metallsets wirkt `stark=1` deutlich besser (siehe `vorschau/stufen_test.png`).
+- **Stufen nur über die Textur:** dasselbe Netz, neu eingefärbt mit `fabrik/v4_stufe.py` (alle Grundsets auf einmal: `fabrik/v4_stufen.sh`).
+  Jeder Werkstoff wird eigens behandelt und wirkt mit der Stufe wertiger (gewöhnlich → selten → episch → legendär → mythisch):
+  Stoff bekommt die Stufenfarbe (graubraun, waldgrün, königsblau, karmesin, schillerndes Violett), Leder wird dunkler und satter,
+  Platte geht von rostigem Eisen über blanken und gebläuten Stahl zu Obsidian, Beschläge, Borten und Randleisten von Eisen über Silber
+  zu Gold und Weißgold und leuchten ab episch. Vergleich: `vorschau/stufen_mann.png`, `vorschau/stufen_frau.png` (noch nicht vom Nutzer abgenommen).
+  Die gefärbten Dateien sind erzeugt und liegen nicht im Repo.
 - **Mattheit** (`fabrik/matt.py`):
   - Metall: nur die Rauheit anheben (`rau=0.25 metall=1.0`). Den Metallanteil zu senken lässt Metall wie Gips aussehen.
   - Leder und Stoff vertragen deutlich mehr (`rau=0.7`).
@@ -97,6 +101,6 @@ jedes mit eigener Textur (BaseColor, ORM, beim Waldläufer auch Normal).
 | Frisuren Mann | 5 da (`mann/frisuren/`), sitzen ohne Durchstechen; Textur grau → Haarfarbe per Multiplikation, getestet (`vorschau/haarfarben_test.png`). Grau wirkt zu hell, Zopf (LongBraid) mit Rüstung und Kapuzen noch prüfen |
 | Bärte Mann | 5 da (`mann/baerte/`), Farbe wie Frisuren getestet. Lange Bärte (Long, Braided) liegen über Platte und Waldläufer; im hohen Kragen der Magierrobe stecken sie – **so gewollt** (Entscheidung des Nutzers), keine eigene Regel, Kragen bleibt |
 | unsere 26 Bewegungen (+ `schild_laufen`) | neu gebaut für dieses Skelett, nicht übertragen: `fabrik/v4_bewegungen.py` beschreibt jede Bewegung einmal und rechnet sie für Mann und Frau aus (Aufruf steht im Kopf der Datei). In Abnahme durch den Nutzer – abgenommen sind bisher `hieb2h` und der Bogen (`bogen`, `ruhe_bogen`, `gehen_bogen`, `laufen_bogen`); die fertigen Dateien liegen noch nicht im Repo |
-| Stufen-Skala: Waldläufer-Kapuze und Schal (grüner Stoff) werden als Beschlag erkannt und silbrig | offen – Stoff eigens färben |
+| Stufen-Skala für die drei Grundsets | gebaut (`fabrik/v4_stufe.py`), Abnahme durch den Nutzer offen; Boss-Sets, Rabenmoor und Trainings-Oberteile bleiben wie geliefert |
 | Mattheit im Spiel-Licht prüfen | offen |
 | Ins Spiel: Knochennamen, Teil-Dateien, Regeln (`verdeckt`, Haut), Handy-Fassungen | später |
