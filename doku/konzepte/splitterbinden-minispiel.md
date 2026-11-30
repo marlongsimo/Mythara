@@ -58,9 +58,9 @@ Eintauschen beim **Lichterhüter** vor der Grotte (Preise sind Richtwerte):
 
 Also etwa **10–15 Durchgänge** für ein Teil (zwei bis drei Stunden Spiel).
 
-## Lichtkiste: Rohstoffe nach den eigenen Berufen (Vorschlag, Nutzer 30.11.)
+## Lichtkiste: Rohstoffe nach den eigenen Berufen (Nutzer 30.11.: Chancen und Mengen passen)
 
-Neben XP und Marken öffnet man am Ende jedes Durchgangs die **Lichtkiste**. Sie würfelt **1 Mal je 10 Punkte** (höchstens 8 Würfe).
+Neben XP und Marken öffnet man am Ende jedes Durchgangs die **Lichtkiste**. Sie würfelt **von Anfang an 1–3 Mal** (zufällig, auch bei einem schwachen Durchgang), dazu **+1 Wurf je 10 Punkte**, insgesamt höchstens 8 Würfe (Nutzer 30.11.).
 **Die Rohstoffe richten sich nach den anderen Berufen des Helden:** Man bekommt die **höchste Stufe, die man selbst abbauen könnte**, in 25 % der Fälle eine Stufe darunter. Zunft-Rohstoffe (Mondsalbei, Silberbarsch und höher) gibt es hier nicht, die bleiben den Zunfthäusern.
 
 | Wurf | Chance je Wurf | Menge | richtet sich nach |
