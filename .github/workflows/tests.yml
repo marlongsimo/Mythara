@@ -94,15 +94,14 @@ jobs:
       - name: Abhängigkeiten
         working-directory: realtime
         run: npm ci --include=dev
-      - name: Playwright-Version
-        id: pw
+      - name: Playwright (nicht in package.json – nur für die Tests, ohne Speichern; gleiche Version wie in den Claude-Sitzungen)
         working-directory: realtime
-        run: echo "v=$(node -p "require('playwright/package.json').version" 2>/dev/null || echo keine)" >> "$GITHUB_OUTPUT"
+        run: npm install --no-save playwright@1.63.0
       - name: Browser aus dem Zwischenspeicher
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.v }}
+          key: playwright-${{ runner.os }}-1.63.0
       - name: Chromium (falls nicht im Zwischenspeicher)
         working-directory: realtime
         run: npx playwright install --with-deps chromium
