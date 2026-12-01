@@ -92,10 +92,13 @@ BEWEGUNGEN += [
 SCHULTER = dict(waffeR=(-0.25, -0.05, 0.13, 0, 0.72, 0.7), faustR=1, faustL=0.45)   # Zweihänder liegt auf der rechten Schulter
 ANGEL = (-0.22, -0.36, -0.02, 0, -0.75, 0.66)                                # Angel schräg nach vorn oben
 SCHILD = dict(armL=(24, 10, 100), ellL=(80, 0), handL=(0, 0, 0), faustL=1)   # Schild beim Gehen vor Brust und Bauch, Oberkante unter dem Kinn
+# Zweihänder in Ruhe, Gehen, Laufen (Wunsch des Nutzers 1.12.: wie ein großes Zweihandschwert vor dem Körper getragen): beide Hände am Griff
+# vor der rechten Hüfte, Klinge schräg nach vorn oben
+ZWEIHAND_HALT = dict(waffeR=(-0.09, -0.40, -0.08, -0.12, -0.1, 1.0), faustR=1, faustL=1, greifL=-0.09, ellbogenR=(-0.6, 0.3, -0.7), ellbogenL=(0.6, 0.3, -0.7))
 BEWEGUNGEN += [
-    ("ruhe_2h", None, True, "Idle", [K(0, **SCHULTER)]),
-    ("gehen_2h", None, True, "Walk", [K(0, **SCHULTER)]),
-    ("laufen_2h", None, True, "Run", [K(0, **SCHULTER)]),
+    ("ruhe_2h", None, True, "Idle", [K(0, **ZWEIHAND_HALT)]),
+    ("gehen_2h", None, True, "Walk", [K(0, **ZWEIHAND_HALT)]),
+    ("laufen_2h", None, True, "Run", [K(0, **ZWEIHAND_HALT)]),
     ("ruhe_aufrecht", None, True, "Idle", [K(0, **AUFRECHT)]),
     ("gehen_aufrecht", None, True, "Walk", [K(0, **AUFRECHT)]),
     ("laufen_aufrecht", None, True, "Run", [K(0, **AUFRECHT)]),
