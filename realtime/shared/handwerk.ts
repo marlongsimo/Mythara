@@ -166,6 +166,20 @@ dazu({ id: "waldsaebel", station: "amboss", ergebnis: "waldsaebel", level: 1, zu
 dazu({ id: "wachbogen_ungespannt", station: "werkbank", ergebnis: "wachbogen_ungespannt", level: 1, zutaten: [{ g: ["stamm_eiche"], n: 1 }], xp: 30, ticks: 3, stufe: 0, gruppe: "Auftrag der Wachführerin", quest: "waldmark_sehnen_fuer_den_wachturm" });
 dazu({ id: "wachbogen", station: "hand", ergebnis: "wachbogen", level: 1, zutaten: [{ g: ["wachbogen_ungespannt"], n: 1 }, { g: ["bogensehne"], n: 1 }], xp: 15, ticks: 2, stufe: 0, gruppe: "Auftrag der Wachführerin", quest: "waldmark_sehnen_fuer_den_wachturm" });
 dazu({ id: "muehlenachslager", station: "amboss", ergebnis: "muehlenachslager", level: 1, zutaten: [{ g: ["barren_kupfer"], n: 2 }], xp: 40, ticks: 5, stufe: 0, gruppe: "Auftrag des Müllerjungen", quest: "osthof_die_muehle_steht_still" });
+/* #221 Bugfix: jede Fernkampfwaffe mit Zwischenteil, die an der Werkbank aus Stamm + Sehne entsteht, geht auch im Rucksack (Messer + Stamm → Teil, + Sehne → Waffe),
+   je 2 Ticks, gleiches Level, XP aufgeteilt (60 % Schnitzen, Rest Spannen) – auch Rezepte, die nach den Familien eingetragen werden (Trainingsbogen) */
+for (const w of [...REZEPTE]) { const teil = zwischenteil(w.ergebnis); if (w.station !== "werkbank" || !teil || w.quest || REZEPTE.some((r) => r.station === "hand" && r.ergebnis === teil)) continue;
+  const ohneSehne = w.zutaten.filter((z) => !z.g.includes("bogensehne")), sehne = w.zutaten.find((z) => z.g.includes("bogensehne")); if (!sehne || !ohneSehne.length) continue;
+  const xpA = r5(w.xp * 0.6);
+  dazu({ id: teil, station: "hand", ergebnis: teil, level: w.level, zutaten: ohneSehne.map((z) => ({ g: [...z.g], n: z.n })), werkzeug: MESSER, xp: xpA, ticks: 2, stufe: w.stufe, gruppe: w.gruppe });
+  dazu({ id: w.ergebnis + "_spannen", station: "hand", ergebnis: w.ergebnis, level: w.level, zutaten: [{ g: [teil], n: 1 }, { g: ["bogensehne"], n: sehne.n }], xp: w.xp - xpA, ticks: 2, stufe: w.stufe, gruppe: w.gruppe }); }
+/** #221 Bugfix: was „Benutzen auf“ sagt, wenn a und b zusammen kein Rucksack-Rezept ergeben (statt nur „Nichts Interessantes passiert.“) */
+export function benutzenHinweis(a: string, b: string): string {
+  const stamm = (g: string) => /^stamm_/.test(g), teil = (g: string) => /^ungespannt_|^schaft_/.test(g), [x, y] = a === MESSER ? [a, b] : [b, a];
+  if (x === MESSER) return stamm(y) ? "Aus diesem Holz lässt sich im Rucksack nichts schnitzen." : "Mit dem Messer schnitzt du Holzstämme – zu Bögen und Armbrustschäften.";
+  if ((a === "bogensehne" && stamm(b)) || (b === "bogensehne" && stamm(a))) return "Schnitz den Stamm erst mit einem Messer – oder bring beides an eine Werkbank.";
+  if (a === "bogensehne" || b === "bogensehne") return teil(a) || teil(b) ? "Diese Sehne passt hier nicht." : "Die Sehne gehört auf einen ungespannten Bogen oder einen Armbrustschaft.";
+  return "Nichts Interessantes passiert."; }
 export const rezept = (id: string): Rezept | undefined => REZEPTE.find((r) => r.id === id);
 export const rezepteAn = (st: StationId): Rezept[] => REZEPTE.filter((r) => r.station === st).sort((a, b) => a.level - b.level || a.gruppe.localeCompare(b.gruppe));
 

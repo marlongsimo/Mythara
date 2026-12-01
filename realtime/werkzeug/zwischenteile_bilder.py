@@ -7,7 +7,7 @@ from PIL import Image
 W = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 Q, Z = os.path.join(W, "img/objekte3d/ausruestung/bilder/"), os.path.join(W, "img/objekte3d/skilling/erzeugnisse/")
 STUFEN = ["_gewoehnlich", "", "_episch", "_legendaer", "_mythisch"]
-BOEGEN = ["mondkurzbogen" + s for s in STUFEN] + ["mondlangbogen" + s for s in STUFEN]
+BOEGEN = ["jagdbogen"] + ["mondkurzbogen" + s for s in STUFEN] + ["mondlangbogen" + s for s in STUFEN]  # jagdbogen: #221 (Trainingsbogen im Rucksack)
 ARMBRUESTE = ["sternarmbrust" + s for s in STUFEN]
 
 def ohne_sehne(im):

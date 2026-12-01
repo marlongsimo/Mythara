@@ -6,7 +6,7 @@
  */
 import { uz } from "./uimass";
 import { mengenFenster } from "./mengenfenster";
-import { rucksackRezepte, type Rezept } from "../../shared/handwerk";
+import { rucksackRezepte, benutzenHinweis, type Rezept } from "../../shared/handwerk";
 import { skillPlus } from "../../shared/wirkungen";
 import { BERUFE } from "../../shared/berufe";
 import { questStandB, questpunkte, questVerfolgt, questVerfolgen, handwerkBitten, wegsteinReiben } from "./welt";
@@ -232,7 +232,7 @@ function wegsteinMenue(karte = false): void { const l = (inventar().ladungen || 
 /** #221: auch Werkzeug auf Zutat (Messer auf Stamm); passen mehrere Rezepte, wählt man (Mengenfenster: Oberfläche) */
 function zusammensetzen(a: string, b: string): void {
   /* #221: in beiden Richtungen (Messer auf Stamm = Stamm auf Messer): alle Rucksack-Rezepte mit a und b als Zutat oder Werkzeug (shared/handwerk.ts) */
-  const rs = rucksackRezepte(a, b); if (!rs.length) { chatSystem("Nichts Interessantes passiert."); return; }
+  const rs = rucksackRezepte(a, b); if (!rs.length) { chatSystem(benutzenHinweis(a, b)); return; } /* #221 Bugfix: sagen, was geht */
   const inv = inventar(), hat = (g: string) => inv.rucksack.reduce((n, x, i) => n + (x === g ? (inv.anzahl && inv.anzahl[i]) || 1 : 0), 0);
   const L = skillStand((inv.berufe || {}).handwerk || 0).L, wie = (r: Rezept) => Math.min(...r.zutaten.map((z) => Math.floor(Math.max(...z.g.map(hat)) / z.n)));
   const erg = rs.map((r) => { const G = GEGENSTAENDE[r.ergebnis]; return { id: r.id, name: G ? G.name : r.ergebnis, bild: G && G.bild, zeile: `${r.xp} XP · ${r.ticks} Ticks`, hoechstens: Math.max(1, wie(r)), zu: (r.beruf ? skillStand((inv.berufe || {})[r.beruf] || 0).L : L) < r.level ? `Level ${r.level}` : undefined }; });
