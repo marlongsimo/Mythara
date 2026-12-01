@@ -1079,6 +1079,19 @@
    "art": "koerper",
    "platz": null,
    "bewegungen": []
+  },
+  "waffe.messer": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "werk_schnitzen",
+    "stich"
+   ],
+   "datei": "held4frau.teile/waffe.messer.glb"
   }
  },
  "aktionen": {
