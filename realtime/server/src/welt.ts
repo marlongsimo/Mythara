@@ -14,6 +14,7 @@ import { ladenVerkauf } from "./verkauf";
 import { arbeitPruefen, type Arbeit } from "../../shared/arbeit";
 import { gaesteErlaubt, GAESTE_TEXT, GAESTE_CODE } from "../../shared/gaeste";
 import { istSchein } from "../../shared/lagerschein";
+import { splitternetzAn, splitterstein, steinGesetzt, steinFrei, steinMerker, bindenPruefen, STEIN_PREIS, type Splitterstein } from "../../shared/splitternetz";
 import { Kanal, kanalRahmen } from "./kanal";
 import { WebSocket } from "ws";
 import { HELDEN, stufeAusEp } from "../../shared/config";
@@ -22,7 +23,7 @@ import { ORTREIHE } from "../../shared/karten";
 import { WELTREGIONEN } from "../../shared/weltzonen";
 import { Held, heldPruefen, satzVon } from "../../shared/aussehen";
 import { questsLaden, questHoeren, reden, antworten, abholen, gespraechEnde, dingTat, untersucht, betreten, regionGesperrt, punkte, questStand, schalter } from "./quests";
-import { wegZiel, WEGSTEIN_PAUSE_MS, HEIM } from "../../shared/wegstein";
+import { wegZiel, WEGSTEIN_PAUSE_MS, HEIM, type WegZiel } from "../../shared/wegstein";
 import { wegzielFrei } from "../../shared/quests";
 import { faehreAnfrage } from "./faehre";
 import { schiffAnfrage } from "./schiffe";
@@ -86,6 +87,9 @@ export const WEGSTEIN_PAUSE = Number(process.env.WEGSTEIN_PAUSE_MS || WEGSTEIN_P
 const wegsteinZiele = new Map<string, { x: number; y: number; region: string; bis: number }>();
 /** Ziel eines Teleports (Wegstein, Freund, Heim) setzen: die Kampfwelt setzt den Helden dorthin, die Stelle ist gemerkt */
 /** #190 Ankerholm: läuft die Insel-Quest noch (neue Figur mit Merker, Lohn noch nicht abgeholt)? Dann kein Teleport, Wegstein, „zu Freund“, und beim Anmelden ans Feuer */
+/** Etappe 1: ist dieser Splitterstein für den Spieler frei? (Quest, gebunden oder Übergang vom alten Wegstein-Ziel) */
+function steinFreiFuer(nutzer: string, st: Splitterstein): boolean { const stand = (id: string) => questStand(nutzer, id);
+  return steinFrei(st, (id, wenn) => wegzielFrei(stand, { id: st.id, name: st.name, x: 0, y: 0, region: st.region, quest: id, wenn, sperre: "" }), (m) => merkerHat(nutzer, m), (alt) => { const a = wegZiel(alt); return Boolean(a && wegzielFrei(stand, a)); }); }
 export function ankerholmLaeuft(nutzer: string): boolean { return merkerHat(nutzer, ANKERHOLM.merker) && questStand(nutzer, ANKERHOLM.quest) !== "fertig"; }
 const INSEL_TEXT = "Von Ankerholm kommst du nur mit der Seeschwalbe weg – hilf erst der Mannschaft.";
 function teleportZiel(H: Pick<WeltHilfen, "sb">, nutzer: string, x: number, y: number, region: string): void { wegsteinZiele.set(nutzer, { x, y, region, bis: Date.now() + 120_000 }); void stelleMerken(H, nutzer, region, x, y); }
@@ -358,14 +362,22 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
     else if (e.t === "freunde") { if (s.gast) { senden(s, { t: "freunde", liste: [] }); return; }
       const liste = await freundeVon(H, s.nutzer, true); if (!s) return;
       senden(s, { t: "freunde", liste: liste.map((f) => { const o = onlineKonto(f.user_id); return { n: f.handle, online: Boolean(o), ort: o ? o.ort : undefined, kampf: o ? kampfPruefer(f.user_id) : false, zuletzt: o ? null : f.zuletzt }; }) }); }
+    else if (e.t === "splitterstein") { /* Etappe 1 (Entwurf, Schalter aus): am Stein 250 Splitter binden – danach ist er ein Ziel des Wegsteins */
+      const id = String((e as { id?: unknown }).id || "").slice(0, 40), nein = (text: string) => senden(s!, { t: "splitterstein", ok: false, id, text });
+      if (!splitternetzAn(process.env.SPLITTERNETZ)) { nein("Diesen Stein kennt man noch nicht."); return; }
+      if (s.gast) { nein("Splittersteine gibt es mit Konto (Menü → Anmelden)."); return; }
+      const st = splitterstein(id), f = bindenPruefen(st, { x: s.wx, y: s.wy }, Boolean(st && steinFreiFuer(s.nutzer, st)), invAnzahl(s.nutzer, "splitter")); if (f) { nein(f); return; }
+      const b = bezahlen(H.sb, s.nutzer, "splitter", STEIN_PREIS); if (b) { nein(b); return; }
+      merkerDazu(H.sb, s.nutzer, steinMerker(st!.id)); senden(s, { t: "splitterstein", ok: true, id, name: st!.name, text: `Du bindest den Splitterstein ${st!.name}. Dein Wegstein kennt jetzt diesen Ort.` }); }
     else if (e.t === "wegstein") { /* Phase 3a: Reiben → Ziel prüfen, Ladung abziehen, Stelle merken, Position vom Server (der Browser springt nur noch hin) */
       const ziel = String(e.ziel || "").slice(0, 40), nein = (text: string, rest = 0) => { if (s) senden(s, { t: "wegstein", ok: false, ziel, text, rest }); };
       if (s.gast) { nein("Der Wegstein geht mit Konto (Menü → Anmelden)."); return; }
       if (ankerholmLaeuft(s.nutzer)) { nein(INSEL_TEXT); return; } /* #190 */
       const karte = reisekarteFrei(s.nutzer); /* Reisekarte (#102): einmal am Tag ohne Ladung, auch ohne Wegstein */
       if (!karte && invAnzahl(s.nutzer, "wegstein") <= 0) { nein("Du hast keinen Wegstein im Rucksack."); return; }
-      const z = wegZiel(ziel); if (!z) { nein("Diesen Ort kennt der Stein nicht."); return; }
-      if (!wegzielFrei((id) => questStand(s!.nutzer, id), z)) { nein(z.sperre); return; }
+      const netz = splitternetzAn(process.env.SPLITTERNETZ), st = netz ? splitterstein(ziel) : undefined; /* Etappe 1 (Entwurf): das Splitternetz statt der alten Ziele */
+      const z = netz ? (st && steinGesetzt(st) ? { id: st.id, name: st.name, x: st.x!, y: st.y!, region: st.region, sperre: st.sperre } : undefined) : wegZiel(ziel); if (!z) { nein(st ? st.sperre : "Diesen Ort kennt der Stein nicht."); return; }
+      if (netz ? !steinFreiFuer(s.nutzer, st!) : !wegzielFrei((id) => questStand(s!.nutzer, id), z as WegZiel)) { nein(z.sperre); return; }
       if (kampfPruefer(s.nutzer)) { nein("Mitten im Kampf schweigt der Stein."); return; }
       { const rest = (wegsteinZuletzt.get(s.nutzer) || 0) + WEGSTEIN_PAUSE - jetzt; if (rest > 0) { nein(`Der Stein ist noch warm – in ${Math.ceil(rest / 1000)} s ruft er wieder.`, rest); return; } }
       const frei = karte && reisekarteNutzen(H.sb, s.nutzer);
