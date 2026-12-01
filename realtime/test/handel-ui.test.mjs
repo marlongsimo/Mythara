@@ -43,24 +43,27 @@ async function spieler(name, token, held) { const ctx = await br.newContext({ vi
 const FAKE_GAST = `window.supabase = { createClient() { return { auth: { async getSession() { return { data: { session: null } }; }, onAuthStateChange() { return { data: { subscription: { unsubscribe() {} } } }; } }, async rpc() { return { data: null, error: { message: "anon" } }; } }; } };`;
 try {
   const anna = await spieler("Anna", "tok_anna_" + "x".repeat(30), "schildwaechter"), ben = await spieler("Ben", "tok_ben__" + "x".repeat(30), "kopfgeldjaeger");
-  await anna.goto(B + "?welt3d=1&schatten=0&zeitraffer=1" + S); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.ich(), null, { timeout: 90000 }).catch(() => {});
+  await anna.goto(B + "?welt3d=1&schatten=0&zeitraffer=1" + S); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.ich(), null, { timeout: 90000, polling: 250 }).catch(() => {});
   await ben.goto(B + "?welt3d=1&schatten=0&zeitraffer=1" + S);
-  await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.spielerOrt("Ben"), null, { timeout: 90000 }).catch(() => {});
-  await ben.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.spielerOrt("Anna"), null, { timeout: 90000 }).catch(() => {});
-  await ben.evaluate(() => window.EZW.gehe(window.EZW.welt3d.ort.x + 4, window.EZW.welt3d.ort.y)); await anna.waitForTimeout(3500);
+  await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.spielerOrt("Ben"), null, { timeout: 90000, polling: 250 }).catch(() => {});
+  await ben.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.spielerOrt("Anna"), null, { timeout: 90000, polling: 250 }).catch(() => {});
+  const benZiel = await ben.evaluate(() => { const o = window.EZW.welt3d.ort, z = { x: o.x + 4, y: o.y }; window.EZW.gehe(z.x, z.y); return z; });
+  /* erst fragen, wenn Ben auch auf seiner eigenen Seite angekommen ist: der Server prüft den Abstand mit den Stellen, die die Seiten melden – Bens Seite (SwiftShader, im Hintergrund)
+     lief der Kampfwelt hinterher, Anna sah ihn schon daneben, der Server noch 3 Felder weg („Geh näher an Ben.“) */
+  await ben.waitForFunction((z) => { const W = window.EZW.welt3d; return !W.pfad.length && Math.hypot(W.ort.x - z.x, W.ort.y - z.y) < 0.6; }, benZiel, { timeout: 30000, polling: 250 }).catch(() => {}); await anna.waitForTimeout(1500);
   const wo = await anna.evaluate(() => { const W = window.EZW.welt3d, b = W.spielerOrt("Ben"); return b ? W.motor.bildschirm(b.x, W.motor.hoehe(b.x, b.y) + 0.9, b.y) : null; });
   if (wo) await anna.evaluate((q) => window.EZW.welt3d.menueBei(q.x, q.y), wo);
   const knopf = await anna.evaluate(() => [...document.querySelectorAll(".ez-aktionen button")].map((b) => b.textContent.trim()));
   check(knopf.some((t) => /Handeln/.test(t)), `Aktionsmenü bei Ben: „Handeln“ (${knopf.join(" · ")})`);
   await anna.evaluate(() => { const b = [...document.querySelectorAll(".ez-aktionen button")].find((x) => /Handeln/.test(x.textContent)); if (b) b.click(); });
-  await ben.waitForFunction(() => window.EZW.chat().some((c) => /Anna möchte mit dir handeln/.test(c.text || c)), null, { timeout: 20000 }).catch(() => {});
+  await ben.waitForFunction(() => window.EZW.chat().some((c) => /Anna möchte mit dir handeln/.test(c.text || c)), null, { timeout: 20000, polling: 250 }).catch(() => {});
   const a = await anna.evaluate(() => { const W = window.EZW.welt3d, b = W.spielerOrt("Ben"); return b ? Math.hypot(b.x - W.ort.x, b.y - W.ort.y) : 99; });
   check(await ben.evaluate(() => window.EZW.chat().some((c) => /Anna möchte mit dir handeln/.test(c.text || c))), `Anna läuft heran (${a.toFixed(1)} Felder) und fragt – Ben liest „Anna möchte mit dir handeln.“`);
   await ben.evaluate(() => window.EZW.welt3d.handeln("Anna"));
   await anna.waitForSelector(".ez-handel", { timeout: 15000 }).catch(() => {}); await ben.waitForSelector(".ez-handel", { timeout: 5000 }).catch(() => {});
   check(await anna.evaluate(() => /Handel mit Ben/.test((document.querySelector(".ez-handel") || {}).textContent || "")) && await ben.evaluate(() => /Handel mit Anna/.test((document.querySelector(".ez-handel") || {}).textContent || "")), "bei beiden öffnet das Handelsfenster");
   await ben.evaluate(() => document.querySelector(".ez-handel .nein").click());
-  await anna.waitForFunction(() => !document.querySelector(".ez-handel"), null, { timeout: 10000 }).catch(() => {});
+  await anna.waitForFunction(() => !document.querySelector(".ez-handel"), null, { timeout: 10000, polling: 250 }).catch(() => {});
   check(await anna.evaluate(() => !document.querySelector(".ez-handel")) && await ben.evaluate(() => !document.querySelector(".ez-handel")), "Ben lehnt ab: das Fenster schließt sich bei beiden");
   check(fehlerSeite.length === 0, "Keine Fehler im Browser" + (fehlerSeite.length ? ": " + fehlerSeite.join(" | ") : ""));
 } catch (e) { console.error(e); fehler++; }

@@ -209,7 +209,7 @@ export function dialogZu(): void { senden({ t: "dialogzu" }); }
 /** „Okay“ im Abschlussfenster; wahl: die gewählte Belohnung (#146, QuestDef.belohnung.wahl) – der Server prüft sie */
 export function questAbholen(id: string, wahl?: string): void { senden(wahl ? { t: "abholen", id, wahl } : { t: "abholen", id }); }
 /** #65: eine Handels-Nachricht an den Server (client/src/handel.ts) */
-export function handelSenden(m: object): void { senden({ t: "handel", ...m }); }
+export function handelSenden(m: object): void { const t = (m as { tat?: string }).tat; if (t === "anfrage" || t === "annehmen_anfrage") stelleMelden(); senden({ t: "handel", ...m }); } /* erst die jüngste Stelle senden (wie beim Holzfällen, Bergbau …): wer gerade herangelaufen ist, stand für den Server sonst noch weiter weg – weltPos sendet gedrosselt („Geh näher an …“) */
 function belohnungBuchen(b: Record<string, number>) { const x = skillsLesen(); for (const k of Object.keys(x) as (keyof typeof x)[]) x[k] += Math.max(0, Number(b[k]) || 0);
   xpDrops(skillsLesen()); skillsSchreiben(x); xpDrops(x); window.dispatchEvent(new CustomEvent("ez-skills"));
   chatSystem(`Belohnung: ${Object.entries(b).filter(([, n]) => n > 0).map(([k, n]) => `+${n} ${SKILL_NAME[k as keyof typeof SKILL_NAME] || k}`).join(", ")}.`); }
