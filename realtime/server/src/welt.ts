@@ -295,7 +295,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       else if (e.tat === "stop") pflueckStop(s); }
     else if (e.t === "handwerk") { /* Handwerk an Esse, Amboss und Werkbank (handwerk.ts) */
       if (e.tat === "start" && typeof e.rezept === "string") { alleStop(s); const f = handwerkStart(s, e.rezept, Number(e.menge) || 1); if (f) senden(s, { t: "handwerk", tat: "nein", rezept: e.rezept, text: f }); }
-      else if (e.tat === "benutzen" && typeof e.a === "string" && typeof e.b === "string") handwerkWahl(s, e.a, e.b); /* #221: „Benutzen auf“ → Auswahl fürs Mengenfenster */
+      else if (e.tat === "benutzen" && typeof e.a === "string" && (e.b === undefined || typeof e.b === "string")) handwerkWahl(s, e.a, e.b || ""); /* ohne b: ein Gegenstand allein (Sehne von Hand) */ /* #221: „Benutzen auf“ → Auswahl fürs Mengenfenster */
       else if (e.tat === "glut") handwerkGlut(s); else if (e.tat === "stop") handwerkStop(s); }
     else if (e.t === "pet") { /* #170: Skilling-Pet rufen oder wegschicken (shared/pets.ts) */
       if (s.gast) return; const id = (e as { id?: unknown }).id, f = petAktivSetzen(H.sb, s.nutzer, e.tat === "rufen" && typeof id === "string" ? id : null);
