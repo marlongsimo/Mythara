@@ -16,13 +16,12 @@ check(S.length === 13 && new Set(S.map((z) => z.id)).size === 13 && !S.some((z) 
 check(["weidenhain_linde", "kielmund", "steinhag"].every((id) => Z(id).quest && N.steinGesetzt(Z(id))) && S.filter((z) => z.quest).length === 3, "drei Quest-Steine wie heute, mit Stelle");
 check(Z("nordsaum").ersetzt === "osthof_muehle" && Z("graufurt").ersetzt === "ostufer_turm", "Übergang: Osthof → Nordsaum, Ostufer-Turm → Graufurt");
 const keine = () => false, alle = () => true;
-check(!N.steinFrei(Z("graufurt"), keine, alle, alle), "Platzhalter ohne Stelle: gesperrt, auch mit Merker oder altem Ziel");
+check(S.filter((z) => !z.spaeter).every((z) => N.steinGesetzt(z)) && Z("graufurt").x === 6686.5 && Z("graufurt").y === 6522.5 && Z("erlengrund").region === "fl_186_211", "alle Steine außer Sandwaage haben eine Stelle (Welt, 01.12.)");
+{ const ohne = { ...Z("graufurt"), x: undefined, y: undefined }; check(!N.steinFrei(ohne, keine, alle, alle), "ohne Stelle: gesperrt, auch mit Merker oder altem Ziel"); }
 check(Boolean(Z("sandwaage").spaeter) && N.bindenPruefen(Z("sandwaage"), {}, false, 999) === Z("sandwaage").spaeter, "Sandwaage: kommt später (gesperrt, mit Hinweis)");
-/* für die übrigen Prüfungen eine Stelle setzen (die echte setzt die Rolle Welt) */
-Object.assign(Z("graufurt"), { x: 6900.5, y: 6500.5 });
 check(!N.steinFrei(Z("graufurt"), keine, keine, keine) && N.steinFrei(Z("graufurt"), keine, (m) => m === N.steinMerker("graufurt"), keine) && N.steinFrei(Z("graufurt"), keine, keine, (a) => a === "ostufer_turm"), "Graufurt: frei durch Binden (Merker) oder Übergang vom Ostufer-Turm");
 check(N.steinFrei(Z("kielmund"), (id) => id === "kueste_die_suedstrasse", keine, keine) && !N.steinFrei(Z("kielmund"), keine, alle, alle), "Kielmund: nur über seine Quest");
-const nah = { x: 6901.5, y: 6501 }, weit = { x: 6950, y: 6500 };
+const nah = { x: 6686.5, y: 6520.5 } /* am Stein (zwei Felder nördlich der Ankunft) */, weit = { x: 6720, y: 6522.5 };
 check(N.bindenPruefen(Z("graufurt"), nah, false, 250) === null, "Binden: nah genug, 250 Splitter → geht");
 check(/näher/.test(N.bindenPruefen(Z("graufurt"), weit, false, 999)) && /250 Splitter/.test(N.bindenPruefen(Z("graufurt"), nah, false, 249)) && /schon gebunden/.test(N.bindenPruefen(Z("graufurt"), nah, true, 999)), "Binden abgelehnt: zu weit, zu wenig Splitter, schon gebunden");
 check(/Aufgabe/.test(N.bindenPruefen(Z("kielmund"), { x: 6420.5, y: 7373.5 }, false, 999)) && /gibt es nicht/.test(N.bindenPruefen(undefined, nah, false, 999)), "Quest-Stein bindet man nicht; unbekannter Stein");
