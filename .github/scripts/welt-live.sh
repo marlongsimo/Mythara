@@ -33,7 +33,7 @@ l.sort(key=lambda r: r.get("started_at") or "", reverse=True); r = l[0]
 print(r.get("conclusion") or "laeuft")' || echo unbekannt
 }
 # alles direkt unter echtzeit/ schreibt realtime/build.mjs (Seiten mit Versionsstempel, Skripte, Manifest)
-ERZEUGT='^(echtzeit/[^/]+|realtime/shared/weltzonen\.ts|realtime/server/dist/.*|realtime/test/sim\.gebaut\.mjs)$'
+ERZEUGT='^(echtzeit/[^/]+|wiki/.*|realtime/shared/weltzonen\.ts|realtime/server/dist/.*|realtime/test/sim\.gebaut\.mjs)$'   # wiki/: realtime/wiki/bauen.mjs (#225)
 NAME="marlongsimo"; MAIL="208301081+marlongsimo@users.noreply.github.com"
 REPO_URL="${REPO_URL:-https://github.com/${GITHUB_REPOSITORY:-marlongsimo/mythara}.git}"
 ARBEIT="${ARBEIT:-$(mktemp -d)}"
@@ -72,7 +72,7 @@ done
 STAND="origin/$ZIEL"
 if [ "${#NEU[@]}" -gt 0 ]; then
   # Arbeitskopie nur mit dem, was zum Bauen nötig ist (die Figuren-Fabrik mit ihren großen Dateien bleibt außen vor)
-  git sparse-checkout set realtime echtzeit img   # img: die Formprüfung der Welt sieht nach, ob die Objektbilder da sind
+  git sparse-checkout set realtime echtzeit img wiki   # img: die Formprüfung der Welt sieht nach, ob die Objektbilder da sind
   git checkout -q -B "$ZIEL" "origin/$ZIEL"
   for q in "${NEU[@]}"; do
     if ! git merge -q --no-edit -m "Automatisch: Merge $q" "origin/$q"; then
@@ -88,8 +88,9 @@ if [ "${#NEU[@]}" -gt 0 ]; then
     python3 werkzeug/weltzonen.py
     npx tsc --noEmit -p .
     node build.mjs
+    node wiki/bauen.mjs ..   # #225: das Wiki aus den Spieldaten (alle Seiten, Suche, wiki/sitemap.xml) – bei jedem Lauf neu
     for t in kreuzwald einzelkampf welt-raster welt-daten; do node "test/$t.test.mjs" > "/tmp/test-$t.log" 2>&1 || { cat "/tmp/test-$t.log"; echo "::error::Test $t fehlgeschlagen – nichts gepusht"; exit 1; }; tail -1 "/tmp/test-$t.log"; done )
-  git add -A realtime echtzeit
+  git add -A realtime echtzeit wiki
   git diff --cached --quiet || git commit -q -m "Automatisch: Kampfraster und Spiel neu gebaut"
   pushen "HEAD:refs/heads/$ZIEL"
   STAND="HEAD"
@@ -98,7 +99,7 @@ fi
 # main: neue und geänderte Dateien aus echtzeit/, img/, UI/ und .github/scripts/ übernehmen – ohne Auschecken.
 # .github/scripts (#85): der Workflow läuft von main und liest dieses Skript dort. Dateien unter .github/workflows/ darf das Token der Pipeline nicht ändern (GitHub) – die bleiben Handarbeit.
 # Gelöscht wird auf main nur, was in .github/main-loeschen.txt steht (einmalige Freigabe des Nutzers, #157) – nie etwas unter GESCHUETZT.
-MAIN_PFADE="echtzeit img UI .github/scripts"
+MAIN_PFADE="echtzeit img UI wiki .github/scripts"
 # Einzeldateien an der Wurzel von main (Quelle=Ziel), siehe seite/LIESMICH.md: die Startseite (#78) und die Weiterleitungen alter Einstiege
 MAIN_DATEIEN="realtime/client/startseite.html=index.html seite/manifest.webmanifest=manifest.webmanifest seite/spiel.html=spiel.html seite/robots.txt=robots.txt seite/sitemap.xml=sitemap.xml"
 GESCHUETZT='^(echtzeit/|fonts/|vendor/|supabase/|doku/|realtime/|img/startseite/|img/app/mythara-(180|192|512)|img/app/mythara-maske-512|img/favicon|\.github/|index\.html$|manifest\.webmanifest$|spiel\.html$|CNAME$|robots\.txt$|sitemap\.xml$|verbindung\.js$|UI/mythara-ui\.css$)'
