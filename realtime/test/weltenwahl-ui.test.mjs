@@ -19,9 +19,9 @@ await ctx.addInitScript(() => { if (!localStorage.getItem("test_t0")) { localSto
 const WEG = []; p.on("framenavigated", (fr) => { if (fr === p.mainFrame()) WEG.push(fr.url().split("/").pop()); });
 try {
   await p.goto("http://localhost:8765/echtzeit/willkommen.html"); await p.waitForTimeout(1800);
-  const w = await p.evaluate(() => [...document.querySelectorAll("#welten .welt")].map((b) => ({ name: b.querySelector("b").textContent, an: b.getAttribute("aria-checked"), online: b.querySelector(".online").textContent })));
+  const w = await p.evaluate(() => [...document.querySelectorAll("#welten .welt")].map((b) => ({ name: b.querySelector("b").textContent, an: b.getAttribute("aria-checked"), online: b.querySelector(".online") ? b.querySelector(".online").textContent : null })));
   check(w.length === 1 && w[0].name === "Riftmere 1" && w[0].an === "true", "Eine Welt „Riftmere 1“, vorausgewählt: " + JSON.stringify(w));
-  check(w[0] && w[0].online === "3 online", "Spieler online aus der Statusseite: " + (w[0] && w[0].online));
+  check(w[0] && w[0].online === null, "Keine Spielerzahl je Welt (Wunsch des Nutzers, bcb740bc1): " + (w[0] && w[0].online));
   check(await p.evaluate(() => localStorage.getItem("rift_welt")) === "beta", "Gewählte Welt gemerkt");
   if (process.env.BILD) await p.screenshot({ path: process.env.BILD + "weltenwahl.png" });
   await p.click("#post"); await p.waitForTimeout(300); check(await p.isVisible("#post-menue") && await p.isVisible("#nachrichten"), "Brief-Symbol öffnet die Nachrichten als Fenster");
