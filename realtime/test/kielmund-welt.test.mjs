@@ -44,7 +44,7 @@ try {
     console.log("„Kiel auf Stapel“");
     check(await mitHeld(bea, KIEL, "okko", "annehmen") && stand(bea, KIEL).phase === "laeuft", "Bea nimmt die Quest bei Werftmeister Okko Spant an (Handwerk 15, Schmieden 15)");
     { const r = await bis(bea, KIEL, "segel", 6456, 7327.4 + 1.2, "stoff_hanf"); check(erl(bea, KIEL, "segel") && anzahl(bea, "stoff_hanf") === 2, `Zwei Bahnen Segeltuch an der Werkbank (${r})`); }
-    { const r = await bis(bea, KIEL, "eisen", 6447.5, 7325.4 + 1.2, "barren_eisen"); check(erl(bea, KIEL, "eisen") && anzahl(bea, "barren_eisen") === 2, `Zwei Eisenbarren an der Esse, mit Tanne geheizt (${r})`); }
+    { const r = await bis(bea, KIEL, "eisen", 6447.4, 7321.8 + 1.2, "barren_eisen"); check(erl(bea, KIEL, "eisen") && anzahl(bea, "barren_eisen") === 2, `Zwei Eisenbarren an der Esse, mit Tanne geheizt (${r})`); }
     check(await sprich(bea, KIEL, "hofwaechter_jost", "brief_geben") && erl(bea, KIEL, "holz") && anzahl(bea, "stamm_eiche") === 2, "Quer: Hofwächter Jost am Holzfällerhof in Erlengrund schickt zwei Eichenstämme");
     await objekt(bea, KIEL, "kk_stapellauf"); check(erl(bea, KIEL, "stapellauf") && anzahl(bea, "stamm_eiche") === 0, "Stapellauf an der Werft – das Boot schwimmt");
     check(await sprich(bea, KIEL, "okko", "fertig") && fertig(bea, KIEL), "Abgabe bei Okko, Lohn abgeholt");

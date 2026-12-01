@@ -44,6 +44,8 @@ export interface Werkstatt { id: string; station: WeltStation; x: number; y: num
   /** nur von hier aus bedienbar (Weltfelder x0, y0, x1, y1) – wo das Gehraster die Seite nicht kennt, etwa ein Schuppen, der im Raster ein voller Block ist (#57) */ bereich?: [number, number, number, number];
   /** #167 Zunft: nutzbar erst ab dieser Berufsstufe (sonst gesperrt) */ beruf?: { id: string; level: number };
   /** eigener Name statt des Stationsnamens (#167: Schmelzofen und Brennofen arbeiten wie die Esse) */ name?: string }
+/** Esse und Amboss in Schmieden (dorf_schmiede_01): Lage aus dem Bauplan – Esse = Kamin über dem Essenblock (x −1,6, d 2,2), Amboss = Möbel (x 1,4, d 2,4) –
+ *  also Gebäude-Ursprung + (−1,6 | −2,2) bzw. (+1,4 | −2,4). Prüft test/werkstatt-modelle.test.mjs (#227: in Lehmfurt, Kielmund und im Bergwerk standen sie in der Tür). */
 export const WERKSTAETTEN: Werkstatt[] = [
   { id: "esse", station: "esse", x: STATIONEN.esse.x, y: STATIONEN.esse.y, ort: "waldmark" },
   { id: "amboss", station: "amboss", x: STATIONEN.amboss.x, y: STATIONEN.amboss.y, ort: "waldmark" },
@@ -197,10 +199,14 @@ export const PFLANZEN: Record<PflanzenArt, PflanzenDef> = {
   hanf: { art: "hanf", name: "Hanf", level: 1, xp: 0, lo: 200, hi: 255, fall: 0.3, nachwachsen: 15, ertrag: "hanf", modell: P + "hanf.glb", leer: P + "hanf-geerntet.glb", hoehe: 1.3 },
 };
 export interface Pflanze { id: string; art: PflanzenArt; x: number; y: number }
-/** Osthof: Flachs auf dem westlichen, Hanf auf dem mittleren Acker (je 8 Pflanzen) */
+/** Osthof: Flachs auf dem westlichen, Hanf auf dem mittleren Acker (je 8 Pflanzen); dazu der Heckenhof (je 8) */
 export const PFLANZEN_STANDORTE: Pflanze[] = [
   ...[6506.5, 6509.5, 6512.5, 6515.5].flatMap((x, i) => [6412.5, 6416.5].map((y, j) => ({ id: `flachs_${i * 2 + j + 1}`, art: "flachs" as const, x, y }))),
   ...[6546.5, 6549.5, 6552.5, 6555.5].flatMap((x, i) => [6410.5, 6414.5].map((y, j) => ({ id: `hanf_${i * 2 + j + 1}`, art: "hanf" as const, x, y }))),
+  /* Heckenhof (Wunsch des Nutzers 1.12.: „Heckenhof pflückbar machen“): Acker südlich des Zauns, Felder von Welt (jede zweite Spalte frei als Gasse,
+     Reihe 6815 frei am Zaun, Vogelscheuche und die Krähen-Stelle von „Saat und Krähen“ frei) – Flachs im Westen, Hanf im Osten, je 8 */
+  ...([[6470, 6816], [6472, 6816], [6474, 6816], [6476, 6816], [6470, 6819], [6472, 6819], [6474, 6819], [6476, 6819]] as const).map(([x, y], i) => ({ id: `flachs_hh_${i + 1}`, art: "flachs" as const, x: x + 0.5, y: y + 0.5 })),
+  ...([[6482, 6816], [6484, 6816], [6486, 6816], [6488, 6816], [6482, 6819], [6484, 6819], [6482, 6822], [6484, 6822]] as const).map(([x, y], i) => ({ id: `hanf_hh_${i + 1}`, art: "hanf" as const, x: x + 0.5, y: y + 0.5 })),
 ];
 export const pflanze = (id: string): Pflanze | undefined => PFLANZEN_STANDORTE.find((p) => p.id === id);
 export const PFLUECK_TAKT_MS = 1500, PFLUECK_WEIT = 1.8;
@@ -270,7 +276,7 @@ dazu({ id: "glutwels_salzkruste", station: "herd", ergebnis: "glutwels_salzkrust
 dazu({ id: "welspastete", station: "herd", ergebnis: "welspastete", level: 45, zutaten: [{ g: ["fisch_wels_roh"], n: 1 }, { g: ["mehl"], n: 1 }], xp: 160, ticks: 6, stufe: 0, gruppe: "Pastete", verbrannt: "fisch_wels_verbrannt" });
 /* #174 Hauptstadt Kielmund (Welt 7a15f6624, kielmund_orte.json → stationen): Esse, Amboss und Werkbank der Werkstatt am Markt, Herd der Taverne,
    Räucherhütte am Hafen, Kessel im Fischerquartier */
-WERKSTAETTEN.push({ id: "esse_kielmund", station: "esse", x: 6447.5, y: 7325.4, ort: "fl_201_225" }, { id: "amboss_kielmund", station: "amboss", x: 6450.5, y: 7325.4, ort: "fl_201_225" },
+WERKSTAETTEN.push({ id: "esse_kielmund", station: "esse", x: 6447.4, y: 7321.8, ort: "fl_201_225" }, { id: "amboss_kielmund", station: "amboss", x: 6450.4, y: 7321.6, ort: "fl_201_225" },
   { id: "werkbank_kielmund", station: "werkbank", x: 6456, y: 7327.4, ort: "fl_201_225" }, { id: "herd_kielmund_taverne", station: "herd", x: 6440, y: 7297.4, ort: "fl_201_225" },
   { id: "raeucherhuette_kielmund", station: "raeucherhuette", x: 6400.5, y: 7320.6, ort: "fl_186_225" }, { id: "kessel_kielmund", station: "kessel", x: 6472, y: 7365.4, ort: "fl_201_225" });
 /* #141: Haferstedt und Netzbucht (Welt #140, 6a116f04) – Stationen an denselben Stellen der Baupläne wie in der Waldmark (welt/bedienstellen.json):
@@ -289,8 +295,8 @@ WERKSTAETTEN.push({ id: "esse_steinhag", station: "esse", x: 7002.4, y: 5913.8, 
   { id: "kessel_steinhag", station: "kessel", x: 7010.5, y: 5874, ort: "fl_216_183" }, { id: "bindestein_steinhag", station: "bindestein", x: 6996.5, y: 5889.5, ort: "fl_216_183" },
   { id: "brunnen_steinhag", station: "brunnen", x: 6990, y: 5888.35, ort: "fl_216_183" }, { id: "kessel_alm", station: "kessel", x: 7198, y: 6002, ort: "fl_216_183" },
   { id: "brunnen_alm", station: "brunnen", x: 7191, y: 6005.35, ort: "fl_216_183" }, { id: "feuer_passwacht", station: "feuer", x: 6959, y: 5614.6, ort: "fl_216_169" },
-  { id: "feuer_bergwerk", station: "feuer", x: 7126.5, y: 5810.5, ort: "fl_216_169" }, { id: "esse_bergwerk", station: "esse", x: 7142.5, y: 5824, ort: "fl_216_169" },
-  { id: "amboss_bergwerk", station: "amboss", x: 7140, y: 5824, ort: "fl_216_169" }, { id: "herd_alm", station: "herd", x: 7178, y: 6007.4, ort: "fl_216_183" },
+  { id: "feuer_bergwerk", station: "feuer", x: 7126.5, y: 5810.5, ort: "fl_216_169" }, { id: "esse_bergwerk", station: "esse", x: 7139.4, y: 5820.8, ort: "fl_216_169" },
+  { id: "amboss_bergwerk", station: "amboss", x: 7142.4, y: 5820.6, ort: "fl_216_169" }, { id: "herd_alm", station: "herd", x: 7178, y: 6007.4, ort: "fl_216_183" },
   { id: "kessel_einsiedelei", station: "kessel", x: 7336, y: 5669.4, ort: "fl_216_169" });
 /* Phase 10, G-Quests (#118): G2 Lampenöl im Kessel am Wärterhaus des Leuchtturms und die Splitterglut am Bindestein; G4 das Fischernetz an der Werkbank */
 WERKSTAETTEN.push({ id: "kessel_leuchtturm", station: "kessel", x: 6190, y: 7039.5, ort: "fl_186_211" });
@@ -336,7 +342,7 @@ dazu({ id: "hanftau", station: "werkbank", ergebnis: "hanftau", level: 15, zutat
 /* Werkstatt Weidenhain in Tebbes Schuppen: erst nach B2 (Schalter werkstatt_weidenhain); Esse und Amboss folgen, sobald die Welt sie aufstellt (#64) */
 /* Süden (#126): Werkbank in der Sägemühle (nach S4: saegemuehle_frei), Esse und Amboss in der Schmiede von Lehmfurt (Stellen aus welt/festland/plan_sueden.json) */
 WERKSTAETTEN.push({ id: "werkbank_saegemuehle", station: "werkbank", x: 6395, y: 7007.6, ort: "fl_186_211", schalter: "saegemuehle_frei", gesperrt: "Bodos Werkbank. Solange das Wasserrad klemmt, steht hier alles still." },
-  { id: "esse_lehmfurt", station: "esse", x: 6468.5, y: 7242.6, ort: "fl_201_225" }, { id: "amboss_lehmfurt", station: "amboss", x: 6470.5, y: 7242.6, ort: "fl_201_225" });
+  { id: "esse_lehmfurt", station: "esse", x: 6466.4, y: 7239.8, ort: "fl_201_225" }, { id: "amboss_lehmfurt", station: "amboss", x: 6469.4, y: 7239.6, ort: "fl_201_225" });
 WERKSTAETTEN.push({ id: "werkbank_weidenhain", station: "werkbank", x: 6447, y: 6671.5, ort: "weidenhain", schalter: "werkstatt_weidenhain", gesperrt: "Tebbes Werkbank. Er lässt erst jemanden ran, wenn das Wehr wieder hält.",
   bereich: [6443.5, 6672.9, 6448.5, 6675] /* nur von vorn (Welt, #64): der Schuppen ist im Gehraster ein voller Block, hinten liegt die Rückwand */ });
 

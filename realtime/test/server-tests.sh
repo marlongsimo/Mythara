@@ -118,6 +118,8 @@ TESTS=(
   rucksack-faecher
   messer
   beutetabellen
+  werkstatt-modelle
+  boss-saeulen
   fach-luecke-welt
   wiki-bauen
   update

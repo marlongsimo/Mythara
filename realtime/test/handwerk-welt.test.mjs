@@ -72,7 +72,12 @@ try {
   await bei(anna, FLACHS); anna.pflanze = []; sende(anna, { t: "pflanze", tat: "start", id: FLACHS.id }); const p0 = await warte(anna, (m) => m.t === "pflanze" && (m.tat === "start" || m.tat === "nein"));
   check(p0 && p0.tat === "start" && !p0.werkzeug, `Flachs pflücken ohne Werkzeug (${p0 && (p0.text || p0.tat)})`);
   const p1 = await warte(anna, (m) => m.t === "pflanze" && m.tat === "ernte", 30000); check(p1 && p1.g === "flachs" && !p1.xp && !p1.splitter, `Ein Flachs, keine XP, kein Splitter (${p1 && p1.xp})`);
-  sende(anna, { t: "pflanze", tat: "stop" }); await schlaf(1800);
+  sende(anna, { t: "pflanze", tat: "stop" }); await schlaf(400);
+  /* Heckenhof (1.12.): Flachs und Hanf auch dort pflückbar */
+  { const HH = { id: "flachs_hh_1", x: 6470.5, y: 6816.5 }; await bei(anna, HH); anna.pflanze = []; sende(anna, { t: "pflanze", tat: "start", id: HH.id });
+    const h0 = await warte(anna, (m) => m.t === "pflanze" && (m.tat === "start" || m.tat === "nein")); const h1 = h0 && h0.tat === "start" ? await warte(anna, (m) => m.t === "pflanze" && m.tat === "ernte", 30000) : null;
+    check(h1 && h1.g === "flachs", `Heckenhof: Flachs pflücken gibt Flachs (${h0 && (h0.text || h0.tat)})`); sende(anna, { t: "pflanze", tat: "stop" }); }
+  await schlaf(1800);
   const gesp = GESPEICHERT[GESPEICHERT.length - 1]; check(gesp && gesp.p_inventar.berufe && gesp.p_inventar.berufe.handwerk >= xp1, "Die XP sind gespeichert (rpg_held_inventar_setzen, berufe.handwerk)");
   const gast = await spieler(null, "waldmark"); await schlaf(400); await bei(gast, WERKBANK); check(/Konto/.test((await mach(gast, "bogensehne")).text || ""), "Gast: Handwerk nur mit Konto"); gast.ws.close();
   anna.ws.close(); ben.ws.close(); srv.kill(); await schlaf(400);

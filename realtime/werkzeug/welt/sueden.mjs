@@ -41,7 +41,8 @@ export const ORTE = { heckenhof: [6490, 6812], summweide: [6418, 6904], schilfse
 { const [x, y] = ORTE.heckenhof; platz(x, y, 22, 16, (u, v) => (v > y + 2 && u < x + 2 ? "a" : v > y + 2 ? (welle(u, v) > 0.5 ? "," : ".") : welle(u, v) > 1.1 ? "," : "."));
   eben.push([x - 20, y - 14, x + 20, y + 14]);
   ding("heckenhof_haus", "weidenhain_bauernhaus_01", x - 4, y - 3); ding("heckenhof_kate", "weidenhain_kate_01", x + 8, y - 4); ding("heckenhof_herd", "hand_herd_01", x + 3, y - 1);
-  for (let i = 0; i < 6; i++) ding("heckenhof_hanf_" + (i + 1), i % 2 ? "samm_flachs_01" : "samm_hanf_01", x - 16 + (i % 3) * 5, y + 6 + Math.floor(i / 3) * 4);
+  /* Flachs und Hanf auf den Äckern sind echte Sammelstellen (Nutzer 1.12. „Heckenhof pflückbar machen“: Integration, PFLANZEN_STANDORTE flachs_hh_* / hanf_hh_* in shared/handwerk.ts) –
+     die früheren Kulissen-Pflanzen heckenhof_hanf_1…6 entfallen, sonst stünde es doppelt */
   for (let i = -20; i <= 20; i += 2.4) if (Math.abs(i - 4) > 2) ding("heckenhof_zaun_" + Math.round(i + 30), "k_zaun", x + i, y + 2.2);
   const P = [x + 8, y + 4, x + 20, y + 13]; for (let u = P[0] + 1.2; u < P[2]; u += 2.4) { ding("heckenhof_pferch_n" + Math.round(u), "k_zaun", u, P[1]); ding("heckenhof_pferch_s" + Math.round(u), "k_zaun", u, P[3]); }
   lies("heckenhof", x, y + 0.6, "Der Heckenhof. Hanf und Flachs auf den Feldern, Kühe und Schafe auf der Weide – und Krähen überall."); lies("heckenhof_herd", x + 3, y + 0.4, "Der Herd vor dem Haus. Hier kocht die Bäuerin für die Knechte.", { station: "herd" });
