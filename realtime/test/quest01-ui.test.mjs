@@ -55,7 +55,7 @@ const bereit = (p) => p.waitForFunction(() => window.EZK && window.EZK.bereit &&
 const BILD = process.env.BILD;
 try {
   const anna = await spieler("Anna", "tok_anna_" + "x".repeat(30), [6438.5, 6429.5, "waldmark"]); /* vor dem Rathaus, gut 20 Felder von Joris Platz */
-  await anna.goto(B + S); await bereit(anna).catch(() => {}); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 });
+  await anna.goto(B + S); await bereit(anna).catch(() => {}); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 }); await anna.waitForFunction(() => { const s = document.getElementById("ez-start"); return !s || s.hidden; }, null, { timeout: 60000 }).catch(() => {}); /* Ladezeit 01.12.: die Figur steht vor dem Ende des Ladeschirms – erst danach klicken */
   /* Gespräch wie die klassische Chatbox: eine Aussage nach der anderen, dann die Antworten */
   const offen = (p) => p.evaluate(() => { const d = document.getElementById("ez-gespraech"); return d && d.offsetHeight > 0 ? { passt: [...d.querySelectorAll(".antworten button")].every((b) => b.getBoundingClientRect().bottom <= d.getBoundingClientRect().bottom + 0.5), art: d.className.split(" ")[0], name: (d.querySelector(".name") || {}).textContent || "", text: (d.querySelector(".text") || {}).textContent || "", bild: !!(d.querySelector(".bild") || {}).src, antworten: [...d.querySelectorAll(".antworten button")].map((b) => b.dataset.a) } : null; });
   const bisWahl = async (p, max = 12) => { const gesehen = []; for (let i = 0; i < max; i++) { const o = await offen(p); if (!o) return { gesehen, o: null }; if (o.art === "wahl") return { gesehen, o }; gesehen.push(o); await p.keyboard.press(" "); await p.waitForTimeout(250); } return { gesehen, o: await offen(p) }; };
@@ -130,7 +130,7 @@ try {
   if (BILD) await anna.screenshot({ path: BILD + "ausruestung-tab.png" }); await anna.keyboard.press("Escape"); await klick(anna, '#ez-leiste [data-l="ausruestung"]');
   /* Ben steht vor der Sperre (Stand: bestätigt); für ihn ist sie noch zu, nach dem Gespräch mit Raban offen. Anna bleibt draußen. */
   const ben = await spieler("Ben", "tok_ben__" + "x".repeat(30), [6446.5, 6642.5, "waldweg"]);
-  await ben.goto(B + S, { timeout: 120000 }); await ben.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen && window.EZW.welt3d.quest, null, { timeout: 120000 });
+  await ben.goto(B + S, { timeout: 120000 }); await ben.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen && window.EZW.welt3d.quest, null, { timeout: 120000 }); await ben.waitForFunction(() => { const s = document.getElementById("ez-start"); return !s || s.hidden; }, null, { timeout: 60000 }).catch(() => {}); /* Ladezeit 01.12.: die Figur steht vor dem Ende des Ladeschirms – erst danach klicken */
   await ben.waitForTimeout(3000);
   const durch = (p) => p.evaluate(() => { const W = window.EZW.welt3d; return W.raster.weg({ x: 6446.5, y: 6643 }, { x: 6446.5, y: 6655 }, 0.3).length > 0; });
   const kreuzung = (p) => p.evaluate(() => { const W = window.EZW.welt3d; return W.raster.weg({ x: 6443.5, y: 6608 }, { x: 6443.5, y: 6622 }, 0.3).length > 0; });
