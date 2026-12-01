@@ -108,19 +108,19 @@ async function verbinden() { if (verbindet || ws) return; verbindet = true; /* n
       window.dispatchEvent(new CustomEvent("ez-quest-abgeholt", { detail: m })); }
     else if (m.t === "getrunken") { const G = GEGENSTAENDE[String(m.g)]; if (!m.gebet) chatSystem(G && G.art === "Essen" ? `Du isst ${G.name === "Brot" ? "ein Brot" : G.name}` + (m.n ? `: +${m.n} Leben (${m.lp} / ${m.max})` : "") + (m.wirkung && WIRKUNGEN[String(m.wirkung)] ? `${m.n ? " –" : ":"} ${WIRKUNGEN[String(m.wirkung)].text} für ${Math.round(WIRKUNGEN[String(m.wirkung)].ms / 60000)} Minuten` : "") + "." : `Du trinkst ${G ? (/^Kleiner /.test(G.name) ? "einen " + G.name.replace(/^Kleiner/, "kleinen") : "einen " + G.name) : "einen Trank"}: +${m.n} Leben (${m.lp} / ${m.max}).`); if (m.wirkungen) wirkungenSetzen(m.wirkungen); window.dispatchEvent(new CustomEvent("ez-getrunken", { detail: m })); }
     else if (m.t === "holz") window.dispatchEvent(new CustomEvent("ez-holz", { detail: m })); /* Holzfällerei (welt3d/holz3d.ts) */
-    else if (m.t === "baeume") listeMelden("ez-baeume", m.weg || []);
+    else if (m.t === "baeume") window.dispatchEvent(new CustomEvent("ez-baeume", { detail: m.weg || [] }));
     else if (m.t === "berg") window.dispatchEvent(new CustomEvent("ez-berg", { detail: m })); /* Bergbau (welt3d/sammeln3d.ts) */
-    else if (m.t === "adern") listeMelden("ez-adern", m.weg || []);
+    else if (m.t === "adern") window.dispatchEvent(new CustomEvent("ez-adern", { detail: m.weg || [] }));
     else if (m.t === "pflanze") window.dispatchEvent(new CustomEvent("ez-pflanze", { detail: m })); /* Handwerk: Flachs und Hanf (welt3d/pflanzen3d.ts) */
-    else if (m.t === "pflanzen") listeMelden("ez-pflanzen", m.weg || []);
+    else if (m.t === "pflanzen") window.dispatchEvent(new CustomEvent("ez-pflanzen", { detail: m.weg || [] }));
     else if (m.t === "licht") window.dispatchEvent(new CustomEvent("ez-licht", { detail: m })); /* Splitterbinden: Seelenlichter (welt3d/lichter3d.ts) */
-    else if (m.t === "lichter") listeMelden("ez-lichter", m.weg || []);
+    else if (m.t === "lichter") window.dispatchEvent(new CustomEvent("ez-lichter", { detail: m.weg || [] }));
     else if (m.t === "fisch") window.dispatchEvent(new CustomEvent("ez-fisch", { detail: m })); /* Fischen (welt3d/fischen3d.ts) */
-    else if (m.t === "fanggruende") listeMelden("ez-fanggruende", m.weg || []);
+    else if (m.t === "fanggruende") window.dispatchEvent(new CustomEvent("ez-fanggruende", { detail: m.weg || [] }));
     else if (m.t === "kraut") window.dispatchEvent(new CustomEvent("ez-kraut", { detail: m })); /* Kräuterkunde (welt3d/kraeuter3d.ts, #133) */
-    else if (m.t === "kraeuter") listeMelden("ez-kraeuter", m.weg || []);
+    else if (m.t === "kraeuter") window.dispatchEvent(new CustomEvent("ez-kraeuter", { detail: m.weg || [] }));
     else if (m.t === "wurm") window.dispatchEvent(new CustomEvent("ez-wurm", { detail: m }));
-    else if (m.t === "wurmacker") listeMelden("ez-wurmacker", m.weg || []);
+    else if (m.t === "wurmacker") window.dispatchEvent(new CustomEvent("ez-wurmacker", { detail: m.weg || [] }));
     else if (m.t === "faehre") window.dispatchEvent(new CustomEvent("ez-faehre", { detail: m }));
     else if (m.t === "schiff") window.dispatchEvent(new CustomEvent("ez-schiff", { detail: m }));
     else if (m.t === "todeshaufen") window.dispatchEvent(new CustomEvent("ez-todeshaufen", { detail: m })); /* A3 Tod: eigene Todeshaufen { liste: [{ id, x, y, region, offenAb, bis, n }], neu? } – Karte (Oberfläche) */ /* Schiffslinien (Ausgabe 2): Ziele oder Überfahrt (welt3d/schiffe3d.ts) */ /* Fähre (#49): Antwort des Servers (welt/anschluss.ts) */
@@ -225,11 +225,6 @@ export function dialogZu(): void { senden({ t: "dialogzu" }); }
 /** „Okay“ im Abschlussfenster; wahl: die gewählte Belohnung (#146, QuestDef.belohnung.wahl) – der Server prüft sie */
 export function questAbholen(id: string, wahl?: string): void { senden(wahl ? { t: "abholen", id, wahl } : { t: "abholen", id }); }
 /** #65: eine Handels-Nachricht an den Server (client/src/handel.ts) */
-/** Zustandslisten der Sammelstellen (gefällte Bäume, leere Adern, ruhende Fangstellen …): die letzte je Ereignis merken – die Liste kommt gleich beim Anmelden,
- *  oft bevor die 3D-Welt ihre Sammelstellen gebaut hat (seit die Weltverbindung früher öffnet); sammeln3d.ts holt sie dann mit listeZuletzt nach */
-const listen = new Map<string, unknown>();
-function listeMelden(ereignis: string, weg: unknown): void { listen.set(ereignis, weg); window.dispatchEvent(new CustomEvent(ereignis, { detail: weg })); }
-export const listeZuletzt = (ereignis: string): unknown => listen.get(ereignis);
 export function handelSenden(m: object): void { const t = (m as { tat?: string }).tat; if (t === "anfrage" || t === "annehmen_anfrage") stelleMelden(); senden({ t: "handel", ...m }); } /* erst die jüngste Stelle senden (wie beim Holzfällen, Bergbau …): wer gerade herangelaufen ist, stand für den Server sonst noch weiter weg – weltPos sendet gedrosselt („Geh näher an …“) */
 function belohnungBuchen(b: Record<string, number>) { const x = skillsLesen(); for (const k of Object.keys(x) as (keyof typeof x)[]) x[k] += Math.max(0, Number(b[k]) || 0);
   xpDrops(skillsLesen()); skillsSchreiben(x); xpDrops(x); window.dispatchEvent(new CustomEvent("ez-skills"));

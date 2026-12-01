@@ -5,7 +5,6 @@
  *   · Aktiver Moment (Kernschlag / Riss): die Adern glühen hell – das Ziel schnell antippen.
  *   · Leer (gefällt / erschöpft) ist ein Ziel für alle, bis es nachwächst. Die Felder der Ziele sperrt das Gehraster (werkzeug/welt/lichtungen.mjs).
  */
-import { listeZuletzt } from "../welt";
 import { nachbarfelder, nebenan } from "../../../shared/nebenan";
 import { arbeitMelden } from "../arbeit";
 import * as THREE from "three";
@@ -63,9 +62,7 @@ export class SammelWelt {
   constructor(private u: Umgebung, private E: SammelEinstellung) {
     for (const z of E.ziele) { const g = new THREE.Group(); g.visible = false; this.u.motor.szene.add(g);
       this.alle.set(z.id, { z, gruppe: g, voll: null, leer: null, laedt: false, u: { uZeit: { value: 0 }, uPhase: { value: zufall(z.id) * 6.28 }, uKern: { value: 0 }, uHoehe: { value: 6 }, uWind: { value: E.massArt === "hoehe" ? 0.1 : 0 }, uDurch: { value: 1 } } }); }
-    const liste = (weg: [string, number][]) => { this.weg = new Set(weg.map(([id]) => id)); for (const a of this.alle.values()) this.zustand(a); };
-    addEventListener(E.liste, (e) => liste((e as CustomEvent).detail as [string, number][]));
-    { const z = listeZuletzt(E.liste); if (Array.isArray(z)) liste(z as [string, number][]); } /* die Liste kam schon beim Anmelden, bevor es diese Sammelstellen gab */
+    addEventListener(E.liste, (e) => { this.weg = new Set(((e as CustomEvent).detail as [string, number][]).map(([id]) => id)); for (const a of this.alle.values()) this.zustand(a); });
     addEventListener(E.ereignis, (e) => this.nachricht((e as CustomEvent).detail)); }
   private get figur(): Werkzeugfigur | null { const f = this.u.figur as Partial<Werkzeugfigur> | null; return f && typeof f.beilHieb === "function" ? (f as Werkzeugfigur) : null; }
   private zustand(a: Bild) { const leer = this.weg.has(a.z.id) || Boolean(this.E.sichtbar && !this.E.sichtbar(a.z.id)); if (a.voll) a.voll.visible = !leer; if (a.leer) a.leer.visible = leer; }
