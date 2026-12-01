@@ -36,7 +36,7 @@ import { bodenHaufen, haufenLiegt } from "./inventar";
 import { questDef } from "../../shared/quests";
 import { bossWahlSetzen } from "./bosse";
 import { anzahlVon as invAnzahl, ladungen as invLadungen, ladungAbziehen, reisekarteFrei, reisekarteNutzen , petAktiv, petAktivSetzen } from "./inventar";
-import { aufnehmen, trankWirkungWeg, inventarLaden, inventarHoeren, inventarSichern, inventarVon, anlegen, ablegen, herausnehmen, tauschen, bodenDazu, bodenAufheben, bodenSicht, bodenAufraeumen, FALLEN, kaufen, trankNehmen, wirkungSetzen, bankEinzahlen, bankReiter, bankAbheben, bankAlles, bankTauschen, bankPlatzhalterSetzen, bankPlatzhalterEntfernen } from "./inventar";
+import { aufnehmen, trankWirkungWeg, inventarLaden, inventarHoeren, inventarSichern, inventarVon, anlegen, ablegen, herausnehmen, tauschen, tauschenKompakt, fachAusBefehl, invFuerBrowser, bodenDazu, bodenAufheben, bodenSicht, bodenAufraeumen, FALLEN, kaufen, trankNehmen, wirkungSetzen, bankEinzahlen, bankReiter, bankAbheben, bankAlles, bankTauschen, bankPlatzhalterSetzen, bankPlatzhalterEntfernen } from "./inventar";
 import { nahAnBank, nahAnBankkiste, KISTE_TATEN, BANK_MAX } from "../../shared/bank";
 import { holzEinrichten, holzStart, holzStop, holzKern, holzTakt, holzWeg, gefaellte } from "./holz";
 import { bergEinrichten, bergStart, bergStop, bergRiss, bergTakt, bergWeg, leereAdern } from "./bergbau";
@@ -44,7 +44,7 @@ import { pflanzenEinrichten, pflueckStart, pflueckStop, pflueckTakt, pflueckWeg,
 import { lichterEinrichten, lichtStart, lichtStop, lichtTakt, lichtWeg, verloschene } from "./lichter";
 import { krautEinrichten, krautStart, krautStop, krautTau, krautTakt, krautWeg, abgeschnittene } from "./kraeuter";
 import { fischEinrichten, fischStart, fischStop, fischTakt, fischWeg, fischMoment, leereFangstellen, wurmEinrichten, wurmStart, wurmStop, wurmTakt, wurmWeg, leereWurmstellen } from "./fischen";
-import { handwerkEinrichten, handwerkStart, handwerkStop, handwerkGlut, handwerkTakt, handwerkWeg } from "./handwerk";
+import { handwerkEinrichten, handwerkStart, handwerkStop, handwerkGlut, handwerkTakt, handwerkWeg, handwerkWahl } from "./handwerk";
 import { GEGENSTAENDE, VERBRAUCH, Verbrauch, fachG, anforderungFehlt } from "../../shared/gegenstaende";
 import { LAEDEN, LadenId, KAUF_WEIT, WAEHRUNG, ladenOffen } from "../../shared/laeden";
 import { HEILSTELLEN } from "../../shared/heilstellen";
@@ -151,7 +151,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
     { const t = String(roh); if (t === '{"t":"puls"}') { if (ws.readyState === WebSocket.OPEN) ws.send('{"t":"puls"}'); return; } /* Wachhund des Browsers: sofort antworten, zählt nicht als Aktivität */
       if (kanalRahmen(ws, t, kanal, (k, q) => { if (H.kanalAuf) H.kanalAuf(k, q); else k.close(4400, "kein kanal"); })) { if (s) s.zuletzt = Date.now(); return; } } /* vor dem Überflutungsschutz: Kampfeingaben haben ihren eigenen */
     const jetzt = Date.now(); if (jetzt - fenster > 1000) { fenster = jetzt; n = 0; } if (++n > 30) return; /* Schutz vor Überflutung */
-    let e: { wahl?: unknown; alle?: unknown; platzhalter?: unknown; typ?: string; ziel?: string; rezept?: string; tab?: unknown; fach?: unknown; j?: unknown; laden?: string; g?: string; anName?: string; namen?: unknown; ort?: unknown; geraet?: string; wieder?: boolean; n?: string; menge?: unknown; was?: string; angenommen?: boolean; t?: string; token?: string; held?: string; aussehen?: unknown; raum?: string; x?: number; y?: number; wx?: number; wy?: number; b?: number; l?: number; lp?: number; max?: number; kanal?: string; text?: string; an?: number; tat?: string; i?: number; platz?: string; id?: number; ids?: number[]; npc?: string; a?: string };
+    let e: { wahl?: unknown; alle?: unknown; platzhalter?: unknown; typ?: string; ziel?: string; rezept?: string; tab?: unknown; fach?: unknown; j?: unknown; nach?: unknown; laden?: string; g?: string; anName?: string; namen?: unknown; ort?: unknown; geraet?: string; wieder?: boolean; n?: string; menge?: unknown; was?: string; angenommen?: boolean; t?: string; token?: string; held?: string; aussehen?: unknown; raum?: string; x?: number; y?: number; wx?: number; wy?: number; b?: number; l?: number; lp?: number; max?: number; kanal?: string; text?: string; an?: number; tat?: string; i?: number; platz?: string; id?: number; ids?: number[]; npc?: string; a?: string };
     try { e = JSON.parse(String(roh)); } catch { return; }
     if (!s) { if (e.t !== "anmeldung") return;
       if (anmeldungZu()) { try { ws.send(JSON.stringify(updateStand())); ws.close(4503, "update"); } catch { /* zu */ } return; } /* #209: der Live-Gang läuft – erst mit dem neuen Stand wieder anmelden */
@@ -183,7 +183,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       s = { id: naechste++, ws, nutzer, gast: false, geraet: String(e.geraet || "").slice(0, 40) || undefined, a: eigen || undefined, name: (profil[0] && profil[0].handle) || "Wanderer", held, stufe: eigen && hl ? hl : stufeAusEp(Number((ep as Record<string, number>)[held]) || 0), ort, x: 0, y: 0, b: 0, l: 0, lp: 0, max: 0, raum, chat: [], geaendert: true, zuletzt: jetzt };
       clearTimeout(frist); spieler.add(s); Sitz.drin(ws); statSitzung(ws, nutzer); /* #217 */ { const u = updateStand(), a = ankuendigung(); if (u) senden(s, u); if (a) senden(s, { t: "chat", kanal: "system", text: a, zeit: jetzt }); } /* #209: läuft der Countdown, gleich mitteilen */ senden(s, { t: "ich", id: s.id, name: s.name, held: s.held, stufe: s.stufe, ort, festerHeld: aktiv !== null, ...(Array.isArray(stelle) && stelle[0] ? { pos: stelle[0] } : {}) });
       system(ort, `${s.name} ist da.`, s); console.log("Welt:", s.name, "in", ort, "·", spieler.size, "unterwegs");
-      { const ich = s; void inventarLaden(H.sb, nutzer).then((iv) => { if (!iv || !spieler.has(ich)) return; senden(ich, { t: "inventar", inv: iv.inv }); ich.invAus = inventarHoeren(nutzer, (inv) => senden(ich, { t: "inventar", inv })); }); } /* das Inventar gehört dem Server (Migration 043) */
+      { const ich = s; void inventarLaden(H.sb, nutzer).then((iv) => { if (!iv || !spieler.has(ich)) return; senden(ich, { t: "inventar", inv: invFuerBrowser(iv.inv) }); ich.invAus = inventarHoeren(nutzer, (inv) => senden(ich, { t: "inventar", inv: invFuerBrowser(inv) })); }); } /* das Inventar gehört dem Server (Migration 043) */
       senden(s, { t: "baeume", weg: gefaellte() }); /* Holzfällerei: welche Bäume gerade Stumpf sind */
       { const l = haufenVon(nutzer); if (l.length) senden(s, { t: "todeshaufen", liste: l }); const m = meldungNehmen(nutzer); if (m) senden(s, { t: "chat", kanal: "system", text: m, zeit: jetzt }); } /* A3: eigene Todeshaufen (Karte) und die Todesmeldung, falls sie beim Neuladen nicht ankam */
       senden(s, { t: "adern", weg: leereAdern() }); /* Bergbau: welche Adern gerade leer sind */
@@ -198,27 +198,27 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       if (!s.gast && s.wx !== undefined && s.wy !== undefined) betreten(s.nutzer, s.ort, s.wx, s.wy); /* Quests: Stelle erreicht / Region betreten */ }
     else if (e.t === "inv") { /* Inventar: anlegen, ablegen, fallen lassen – der Server prüft alles selbst */
       if (s.gast) { senden(s, { t: "chat", kanal: "system", text: "Ein Inventar gibt es mit Konto.", zeit: jetzt }); return; }
-      let fehler: string | null = null;
-      if (e.tat === "anlegen" && Number.isInteger(e.i)) { /* Anforderung (Skill-Level) aus den gebuchten XP prüfen */
-        const inv = inventarVon(s.nutzer), f = inv ? inv.rucksack[e.i as number] : undefined, G = f !== undefined ? GEGENSTAENDE[fachG(f)] : undefined;
+      let fehler: string | null = null; const fach = fachAusBefehl(s.nutzer, e as { fach?: unknown; i?: unknown }), hatFach = e.fach !== undefined || Number.isInteger(e.i); /* #220: fach (0 … 23) oder alter Index i */
+      if (e.tat === "anlegen" && hatFach) { /* Anforderung (Skill-Level) aus den gebuchten XP prüfen */
+        const inv = inventarVon(s.nutzer), f = inv && fach >= 0 ? inv.rucksack[fach] : null, G = f ? GEGENSTAENDE[fachG(f)] : undefined;
         if (G && G.anforderung) { const r = ((await H.sb(`/rest/v1/rpg_held?user_id=eq.${s.nutzer}&select=*`).catch(() => [])) as Record<string, unknown>[])[0] || {};
           const xp = skillXpPruefen({ geschick: r.skill_geschick, staerke: r.skill_staerke, fernkampf: r.skill_fernkampf, magie: r.skill_magie, lp: r.skill_lp, defense: r.skill_defense });
           fehler = anforderungFehlt(G, (k) => levelAus(xp[k] || 0, k)); }
-        if (!fehler) fehler = anlegen(H.sb, s.nutzer, e.i as number); }
+        if (!fehler) fehler = anlegen(H.sb, s.nutzer, fach); }
       else if (e.tat === "ablegen" && typeof e.platz === "string") fehler = ablegen(H.sb, s.nutzer, e.platz);
-      else if (e.tat === "tauschen") fehler = tauschen(H.sb, s.nutzer, Number(e.i), Number(e.j));
-      else if (e.tat === "fallen" && Number.isInteger(e.i)) { if (s.wx === undefined || s.wy === undefined) fehler = "Erst ein paar Schritte gehen.";
-        else { const f = herausnehmen(H.sb, s.nutzer, e.i as number); if (!f) fehler = "Diesen Gegenstand gibt es im Rucksack nicht."; else if ("fehler" in f) fehler = f.fehler; else bodenDazu(s.ort, s.wx, s.wy, f.g, f.n, s.nutzer, FALLEN, Date.now(), f.d); } }
-      else if (e.tat === "reisen" && Number.isInteger(e.i)) { /* #180: einmalige Reise (Wachtsiegel) – prüfen, verbrauchen, versetzen wie Wegstein und Fähre */
-        const inv = inventarVon(s.nutzer), f = inv ? inv.rucksack[e.i as number] : undefined, g = f !== undefined ? fachG(f) : "", R = g && GEGENSTAENDE[g] ? GEGENSTAENDE[g].reise : undefined;
+      else if (e.tat === "tauschen") fehler = e.fach !== undefined ? tauschen(H.sb, s.nutzer, Number(e.fach), Number(e.nach)) /* #220: Fach fach ↔ Fach nach (leer: verschieben) */ : tauschenKompakt(H.sb, s.nutzer, Number(e.i), Number(e.j));
+      else if (e.tat === "fallen" && hatFach) { if (s.wx === undefined || s.wy === undefined) fehler = "Erst ein paar Schritte gehen.";
+        else { const f = herausnehmen(H.sb, s.nutzer, fach); if (!f) fehler = "Diesen Gegenstand gibt es im Rucksack nicht."; else if ("fehler" in f) fehler = f.fehler; else bodenDazu(s.ort, s.wx, s.wy, f.g, f.n, s.nutzer, FALLEN, Date.now(), f.d); } }
+      else if (e.tat === "reisen" && hatFach) { /* #180: einmalige Reise (Wachtsiegel) – prüfen, verbrauchen, versetzen wie Wegstein und Fähre */
+        const inv = inventarVon(s.nutzer), f = inv && fach >= 0 ? inv.rucksack[fach] : null, g = f ? fachG(f) : "", R = g && GEGENSTAENDE[g] ? GEGENSTAENDE[g].reise : undefined;
         if (ankerholmLaeuft(s.nutzer)) fehler = INSEL_TEXT; /* auf Ankerholm geht keine Reise */
         else if (!R) fehler = "Damit kann man nicht reisen.";
         else if (kampfPruefer(s.nutzer)) fehler = "Mitten im Kampf geht das nicht.";
         else if (regionGesperrt(s.nutzer, R.region)) fehler = "Dorthin kannst du noch nicht.";
         else if (!abgeben(H.sb, s.nutzer, g)) fehler = "Das Siegel ist nicht mehr da.";
         else { alleStop(s); teleportZiel(H, s.nutzer, R.x, R.y, R.region); s.wx = R.x; s.wy = R.y; senden(s, { t: "zurueck", x: R.x, y: R.y, text: R.text || `${GEGENSTAENDE[g].name} – du reist.` }); } }
-      else if (e.tat === "trinken" && Number.isInteger(e.i)) { /* Trank: erst prüfen (volles Leben?), dann aus dem Rucksack nehmen und heilen */
-        const inv = inventarVon(s.nutzer), f = inv ? inv.rucksack[e.i as number] : undefined, G = f !== undefined ? GEGENSTAENDE[fachG(f)] : undefined, V = G && G.trank ? VERBRAUCH[G.trank] : undefined;
+      else if (e.tat === "trinken" && hatFach) { /* Trank: erst prüfen (volles Leben?), dann aus dem Rucksack nehmen und heilen */
+        const inv = inventarVon(s.nutzer), f = inv && fach >= 0 ? inv.rucksack[fach] : null, G = f ? GEGENSTAENDE[fachG(f)] : undefined, V = G && G.trank ? VERBRAUCH[G.trank] : undefined;
         const essen = Boolean(V && V.art === "Essen"), bissen = bissenZuletzt.get(s.nutzer) || 0;
         if (!G || !V) fehler = "Das kann man nicht trinken.";
         else if (essen && jetzt - bissen < BISSEN_MS) fehler = "Du kaust noch."; /* Essen: kleine Abklingzeit je Bissen (3 Ticks) */
@@ -226,7 +226,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
           /* Essen mit Wirkung (Fischsuppe …): auch mit vollem Leben – dann nur die Wirkung */
           const r = r0 && "fehler" in r0 && (V.wirkung || V.ausdauer || V.nebenAuf) && r0.fehler === VOLLES_LEBEN ? null : r0;
           if (r && "fehler" in r) fehler = r.fehler;
-          else if (trankNehmen(H.sb, s.nutzer, e.i as number) !== G.trank) fehler = "Der Trank ist nicht mehr da.";
+          else if (trankNehmen(H.sb, s.nutzer, fach) !== G.trank) fehler = "Der Trank ist nicht mehr da.";
           else { if (essen) bissenZuletzt.set(s.nutzer, jetzt); if (r) r.anwenden();
             if (V.ausdauer || V.kostet) trankExtra(s.nutzer, V.ausdauer || 0, V.kostet || 0); /* #133 */
             const wirkungen = V.nebenAuf ? trankWirkungWeg(H.sb, s.nutzer) : V.wirkung ? wirkungSetzen(H.sb, s.nutzer, V.wirkung) : undefined;
@@ -268,7 +268,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       else senden(s, { t: "gekauft", laden: L.id, g: w!.g, preis: w!.preis }); }
     else if (e.t === "verkaufen") { /* #87/#88: an einen Händler verkaufen – nur was er führt (80 %) bzw. beim Trödler alles Handelbare (50 % des Grundwerts) */
       if (s.gast) { senden(s, { t: "chat", kanal: "system", text: "Verkaufen geht mit Konto (Menü → Anmelden).", zeit: jetzt }); return; } const nutzerK = s.nutzer;
-      const r = ladenVerkauf(H.sb, s.nutzer, e.laden, e.i, (e as { n?: unknown }).n, s.wx, s.wy, (id) => questStand(nutzerK, id), (x) => schalter(nutzerK, x));
+      const r = ladenVerkauf(H.sb, s.nutzer, e.laden, fachAusBefehl(s.nutzer, e as { fach?: unknown; i?: unknown }) /* #220 */, (e as { n?: unknown }).n, s.wx, s.wy, (id) => questStand(nutzerK, id), (x) => schalter(nutzerK, x));
       if ("fehler" in r) senden(s, { t: "chat", kanal: "system", text: r.fehler, zeit: jetzt }); else { senden(s, { t: "verkauft", ...r }); senden(s, { t: "chat", kanal: "system", text: `Verkauft: ${r.n > 1 ? r.n + " × " : ""}${r.name} für ${r.splitter} Splitter.`, zeit: jetzt }); } }
     else if (e.t === "holz") { /* Holzfällerei (holz.ts): fällen, Kernschlag, aufhören */
       if (e.tat === "start" && typeof e.id === "string") { alleStop(s); const f = holzStart(s, e.id); if (f) senden(s, { t: "holz", tat: "nein", id: e.id, text: f }); }
@@ -295,6 +295,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       else if (e.tat === "stop") pflueckStop(s); }
     else if (e.t === "handwerk") { /* Handwerk an Esse, Amboss und Werkbank (handwerk.ts) */
       if (e.tat === "start" && typeof e.rezept === "string") { alleStop(s); const f = handwerkStart(s, e.rezept, Number(e.menge) || 1); if (f) senden(s, { t: "handwerk", tat: "nein", rezept: e.rezept, text: f }); }
+      else if (e.tat === "benutzen" && typeof e.a === "string" && typeof e.b === "string") handwerkWahl(s, e.a, e.b); /* #221: „Benutzen auf“ → Auswahl fürs Mengenfenster */
       else if (e.tat === "glut") handwerkGlut(s); else if (e.tat === "stop") handwerkStop(s); }
     else if (e.t === "pet") { /* #170: Skilling-Pet rufen oder wegschicken (shared/pets.ts) */
       if (s.gast) return; const id = (e as { id?: unknown }).id, f = petAktivSetzen(H.sb, s.nutzer, e.tat === "rufen" && typeof id === "string" ? id : null);

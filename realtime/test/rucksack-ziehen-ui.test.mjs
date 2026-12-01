@@ -60,12 +60,16 @@ try {
   const ordnung = () => anna.evaluate(() => (JSON.parse(localStorage.getItem("ez_inventar") || "{}").rucksack || []).map((x) => (typeof x === "string" ? x : x.g)));
   const warteNeu = async (alt) => { for (let i = 0; i < 40; i++) { const o = await ordnung(); if (o.join() !== alt.join()) return o; await anna.waitForTimeout(150); } return ordnung(); };
   const o0 = await ordnung(); const mitte = async (wo) => { const b = await (await anna.$(`#ez-rucksacktab .ifeld[data-wo="${wo}"]`)).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+  const mitteF = async (f) => { const b = await (await anna.$(`#ez-rucksacktab .ifeld[data-fach="${f}"]`)).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
   const a0 = await mitte("r0"), a2 = await mitte("r2"); await anna.mouse.move(a0.x, a0.y); await anna.mouse.down(); await anna.mouse.move(a0.x + 15, a0.y + 5, { steps: 3 }); await anna.mouse.move(a2.x, a2.y, { steps: 8 });
   if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "rucksack-ziehen.png" });
   await anna.mouse.up(); const o1 = await warteNeu(o0);
   check(o1[0] === o0[2] && o1[2] === o0[0] && o1.length === o0.length, `Rucksack: Fach 1 auf Fach 3 gezogen → getauscht (${o0.slice(0, 3).join(",")} → ${o1.slice(0, 3).join(",")})`);
-  const leer = await mitte("r" + (o1.length + 3)); const b1 = await mitte("r0"); await anna.mouse.move(b1.x, b1.y); await anna.mouse.down(); await anna.mouse.move(b1.x + 15, b1.y, { steps: 3 }); await anna.mouse.move(leer.x, leer.y, { steps: 8 }); const vorLos = await anna.evaluate(() => ({ geist: !!document.querySelector(".ez-ziehgeist"), ziel: (document.querySelector(".ifeld.ziel") || {}).dataset?.wo, zieht: (document.querySelector(".ifeld.zieht") || {}).dataset?.wo })); await anna.mouse.up();
-  const o2 = await warteNeu(o1); check(o2[o2.length - 1] === o1[0] && o2.length === o1.length, `Auf ein leeres Fach gezogen → ans Ende gelegt (${JSON.stringify(vorLos)} ${o1.join(",")} → ${o2.join(",")}; Ziel ${JSON.stringify(leer)})`);
+  const leer = await mitteF(20); /* #220: festes Fach 21 (leer) */ const b1 = await mitte("r0"); await anna.mouse.move(b1.x, b1.y); await anna.mouse.down(); await anna.mouse.move(b1.x + 15, b1.y, { steps: 3 }); await anna.mouse.move(leer.x, leer.y, { steps: 8 }); const vorLos = await anna.evaluate(() => ({ geist: !!document.querySelector(".ez-ziehgeist"), ziel: (document.querySelector(".ifeld.ziel") || {}).dataset?.wo, zieht: (document.querySelector(".ifeld.zieht") || {}).dataset?.wo })); await anna.mouse.up();
+  const o2 = await warteNeu(o1); check(o2[o2.length - 1] === o1[0] && o2.length === o1.length, `Auf ein leeres Fach gezogen → kompakt am Ende (${JSON.stringify(vorLos)} ${o1.join(",")} → ${o2.join(",")}; Ziel ${JSON.stringify(leer)})`);
+  await anna.waitForTimeout(300); const f20 = await anna.evaluate(() => ({ g: document.querySelector('#ez-rucksacktab .ifeld[data-fach="20"]').dataset.g, leer0: !document.querySelector('#ez-rucksacktab .ifeld[data-fach="0"]').dataset.g }));
+  if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "rucksack-fach.png" });
+  check(f20.g === o1[0] && f20.leer0, `#220: liegt genau im gezogenen Fach 21, Fach 1 bleibt leer (${JSON.stringify(f20)})`);
   /* #109: erst halten (langes Drücken öffnet das Menü), dann ziehen – das Menü geht zu, das Zielfach nimmt den Gegenstand */
   { const a = await mitte("r0"), c = await mitte("r1"), alt = await ordnung(); await anna.mouse.move(a.x, a.y); await anna.mouse.down(); await anna.waitForTimeout(900);
     const menue = await anna.evaluate(() => Boolean(document.querySelector(".ez-aktionen"))); await anna.mouse.move(a.x + 15, a.y, { steps: 3 }); await anna.mouse.move(c.x, c.y, { steps: 8 });

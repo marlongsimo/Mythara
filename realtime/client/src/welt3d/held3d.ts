@@ -34,7 +34,7 @@ const MODELLE = "../img/figuren-echt3d/", P = new URLSearchParams(location.searc
 /* ausgelagerte Teile (Rüstungen, Helme): eigene Dateien <figur>.teile/<id>.glb (Figuren-Fabrik, wie echt3d/darsteller.ts) – erst beim Anlegen geladen */
 /** Beil und Spitzhacke in der Hand größer (sie wirkten sehr klein, 26.11.2026) */
 /** Werkzeug-Modell (img/objekte3d/skilling/utensilien/<art>[.<stufe>].glb) → gleichnamiges Waffenteil der Figur (base…3d.teile/waffe.<art>[.<stufe>].glb, Figuren-Fabrik) */
-const werkzeugTeil = (url: string): string => { const m = /((?:holzbeil|spitzhacke|angelrute|hammer)(?:\.\w+)?)\.glb$/.exec(url); return m ? "waffe." + m[1] : ""; }; /* #203: auch der Hammer (Schmieden) */
+const werkzeugTeil = (url: string): string => { const m = /((?:holzbeil|spitzhacke|angelrute|hammer|messer)(?:\.\w+)?)\.glb$/.exec(url); return m ? "waffe." + m[1] : ""; }; /* #203: auch der Hammer (Schmieden); #221: das Messer (Schnitzen im Rucksack) */
 /** Ruhe-Bewegung (Stehen) halb so schnell: dauert doppelt so lang (26.11.2026) */
 export const RUHE_TEMPO = 0.5;
 /** Welches Werkzeug der eigene Held angelegt hat (Modell-Adresse oder "") – gesetzt von spielwelt.ts */
@@ -183,7 +183,7 @@ export class Held3D {
     const clip = clipWahl && this.clips.has(clipWahl) ? clipWahl : this.clips.has("angriff") ? "angriff" : "stich", c = this.clips.get(clip);
     this.verdeckt = /2h$|^werk_/.test(clip) ? /^(waffe|schild)/ : /^waffe/; /* beidhändig (Spitzhacke) und beim Werken (#203: Hammer): auch der Schild ist weg */ const dauer = c ? HIEB_MS : 800;
     if (this.beilZurueck) clearTimeout(this.beilZurueck); this.beilZurueck = setTimeout(() => this.beilWeg(), dauer + 120);
-    void this.beilAnhaengen(url).then((b) => { if (!b || this.gestorben || !this.beilZurueck /* Schwung schon vorbei (Beil lud zu lange) */) return; b.visible = true; for (const [n, o] of this.teile) if (this.verdeckt.test(n)) o.visible = false; });
+    void this.beilAnhaengen(url).catch(() => null /* #221: Teil fehlt (Figur ohne waffe.messer) – dann ohne Werkzeug in der Hand */).then((b) => { if (!b || this.gestorben || !this.beilZurueck /* Schwung schon vorbei (Beil lud zu lange) */) return; b.visible = true; for (const [n, o] of this.teile) if (this.verdeckt.test(n)) o.visible = false; });
     this.einmal = true; this.spiele(clip, true, true, c ? (c.duration * 1000) / HIEB_MS : 1);
     return dauer; }
   /** Werken (Handwerk): die erste Bewegung aus wahl, die das Modell hat (eigene Werk-Clips der Figuren-Fabrik, sonst Ersatz); mit url ein Werkzeug in der Hand. Dauer in ms */

@@ -29,7 +29,9 @@ export const inventarVomServerDa = (): boolean => vomServer !== null;
 /** Die Welt-Verbindung meldet sich als Weg zum Server an */
 export function inventarSender(f: ((m: object) => void) | null): void { sender = f; }
 /** Der Server schickt das Inventar (nach dem Anmelden und nach jeder Änderung) */
-export function inventarVomServer(roh: { angelegt?: Record<string, string>; angelegtD?: Record<string, unknown>; rucksack?: Fach[]; bank?: [string, number][]; bankTabs?: Record<string, number>; berufe?: Record<string, number>; ladungen?: Record<string, number>; wirkungen?: unknown; pets?: string[]; petAktiv?: string }): void { const h = aktiverHeld(), faecher = (roh.rucksack || []).filter((f) => GEGENSTAENDE[fachG(f)]);
+export function inventarVomServer(roh: { faecher?: (Fach | null)[]; angelegt?: Record<string, string>; angelegtD?: Record<string, unknown>; rucksack?: Fach[]; bank?: [string, number][]; bankTabs?: Record<string, number>; berufe?: Record<string, number>; ladungen?: Record<string, number>; wirkungen?: unknown; pets?: string[]; petAktiv?: string }): void {
+  if (Array.isArray(roh.faecher)) { let k = 0; faecherPlatz = Array.from({ length: RUCKSACK_PLAETZE }, (_, f) => { const x = roh.faecher![f]; return x && GEGENSTAENDE[fachG(x)] ? k++ : -1; }); } else faecherPlatz = null; /* #220: feste Fächer vom Server */
+  const h = aktiverHeld(), faecher = (roh.rucksack || []).filter((f) => GEGENSTAENDE[fachG(f)]);
   vomServer = { angelegt: Object.fromEntries(Object.entries(roh.angelegt || {}).filter(([, g]) => g && GEGENSTAENDE[g])) as Inventar["angelegt"], rucksack: faecher.map(fachG), anzahl: faecher.map(fachN), daten: faecher.map(fachD), angelegtD: Object.fromEntries(Object.entries(roh.angelegtD || {}).map(([k, d]) => [k, datenPruefen(d)]).filter(([, d]) => d)) as Partial<Record<Platz, Daten>>, waffe: h ? h.waffe : undefined, bank: (Array.isArray(roh.bank) ? roh.bank : []).filter((b) => Array.isArray(b) && GEGENSTAENDE[b[0]] && b[1] >= 0) /* #117: Menge 0 = Platzhalter */, ...((roh as { bankPlatzhalter?: boolean }).bankPlatzhalter ? { bankPlatzhalter: true } : {}), berufe: roh.berufe && typeof roh.berufe === "object" ? { ...roh.berufe } : {}, bankTabs: roh.bankTabs && typeof roh.bankTabs === "object" ? { ...roh.bankTabs } : {}, ladungen: roh.ladungen && typeof roh.ladungen === "object" ? { ...roh.ladungen } : {}, wirkungen: wirkungenPruefen(roh.wirkungen) , ...(Array.isArray(roh.pets) ? { pets: roh.pets.filter((p) => typeof p === "string") } : {}), ...(typeof roh.petAktiv === "string" ? { petAktiv: roh.petAktiv } : {}) /* #170 */, ...(Array.isArray((roh as { merker?: unknown }).merker) ? { merker: ((roh as { merker: unknown[] }).merker).filter((m): m is string => typeof m === "string") } : {}) /* #190: Merker (z. B. „ankerholm“) – sonst kennt der Browser sie nie */ }; schreib(vomServer); wirkungenMelden(); }
 /** Gehört das Inventar dem Server (mit Konto verbunden)? */
 export const inventarAmServer = (): boolean => Boolean(vomServer && sender);
@@ -46,6 +48,13 @@ export function kaufenBitten(laden: string, g: string): boolean { return bitten(
 export function verkaufenBitten(laden: string, i: number, n = 1): boolean { return bitten({ t: "verkaufen", laden, i, n }); }
 /** Fallen lassen: aus dem Rucksack auf den Boden (nur mit Server-Inventar) */
 /** Rucksack: Fach i auf Fach j ziehen (tauschen; auf ein leeres Fach: ans Ende) */
+/** #220: Fach fach (0 … 23) auf Fach nach ziehen – ist nach leer, wandert der Gegenstand dorthin, sonst tauschen beide */
+export function tauschenFach(fach: number, nach: number): boolean { return bitten({ t: "inv", tat: "tauschen", fach, nach }); }
+/** #220: die festen Fächer des Rucksacks: je Fach der Index in inventar().rucksack (kompakt) oder -1 für leer */
+let faecherPlatz: number[] | null = null;
+export function rucksackFaecher(): number[] { const n = inventar().rucksack.length;
+  if (faecherPlatz && faecherPlatz.filter((i) => i >= 0).length === n) return faecherPlatz;
+  return Array.from({ length: RUCKSACK_PLAETZE }, (_, f) => (f < n ? f : -1)); }
 export function tauschenBitten(i: number, j: number): boolean { return bitten({ t: "inv", tat: "tauschen", i, j }); }
 export function fallenLassen(i: number): boolean { return bitten({ t: "inv", tat: "fallen", i }); }
 /** Bank (shared/bank.ts): einzahlen/abheben (menge 0 = alle) oder alles einzahlen – der Server prüft Nähe, Platz und Mengen */

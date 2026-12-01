@@ -14,7 +14,7 @@ await build({ stdin: { contents: 'export * from "./shared/tod"; export * as I fr
 const { TOD, todWert, todAufteilen, I, T, BOSSE, INSTANZEN, GEGENSTAENDE } = await import(datei);
 let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t); if (!ok) f++; };
 const ROWS = {}; const sb = async (pfad) => { if (pfad.includes("inventar_setzen")) return true; const u = (/user_id=eq\.([^&]+)/.exec(pfad) || [])[1]; if (pfad.includes("rpg_held?")) return ROWS[u] || []; return null; };
-const G = (g) => typeof g === "string" ? g : g.g, hat = (inv, g) => inv.rucksack.some((x) => G(x) === g) || Object.values(inv.angelegt).includes(g);
+const G = (g) => typeof g === "string" ? g : g.g, hat = (inv, g) => I.kompakt(inv.rucksack).some((x) => G(x) === g) || Object.values(inv.angelegt).includes(g);
 
 console.log("\nRegeln");
 process.env.TOD = "0"; check(!T.todAn(), "TOD=0 schaltet ihn aus (ältere Tests)"); delete process.env.TOD; check(T.todAn() === TOD.an, `ohne Umgebung gilt der Schalter (TOD.an = ${TOD.an})`);
@@ -39,10 +39,10 @@ const quest = Object.keys(GEGENSTAENDE).find((g) => GEGENSTAENDE[g].untauschbar)
 ROWS.anna = [{ waffe: "schwert", inventar: { angelegt: { waffe: "eidschwert_legendaer" }, angelegtD: { waffe: { ladungen: 40 } }, rucksack: [...Rs.slice(1), { g: "splitter", n: 300 }, quest], v: 2 } }];
 await I.inventarLaden(sb, "anna"); const vor = I.inventarVon("anna");
 const t0 = 1_000_000_000_000, X = 6700.5, Y = 6000.5; const r = T.todBuchen(sb, "anna", "normal", X, Y, t0), nach = I.inventarVon("anna");
-const behalten = [...Object.values(nach.angelegt), ...nach.rucksack.map(G)];
+const behalten = [...Object.values(nach.angelegt), ...I.kompakt(nach.rucksack).map(G)];
 check(behalten.filter((g) => g !== quest).length === 5 && hat(nach, quest) && !hat(nach, "splitter"), `5 wertvollste und das Questding bleiben, die Splitter nicht (${behalten.join(", ")})`);
 check(nach.angelegt.waffe === "eidschwert_legendaer" && !(nach.angelegtD && nach.angelegtD.waffe && nach.angelegtD.waffe.ladungen), "die geladene Waffe bleibt, ihre Ladung ist weg");
-check(r.haufen && r.haufen.n === (vor.rucksack.length + 1) - (behalten.length) && /Du bist gefallen\. Deine Sachen liegen bei .+\. Du hast 30 Minuten/.test(r.text), `Todeshaufen mit ${r.haufen ? r.haufen.n : 0} Stücken, Chatzeile: „${r.text}“`);
+check(r.haufen && r.haufen.n === (I.kompakt(vor.rucksack).length + 1) - (behalten.length) && /Du bist gefallen\. Deine Sachen liegen bei .+\. Du hast 30 Minuten/.test(r.text), `Todeshaufen mit ${r.haufen ? r.haufen.n : 0} Stücken, Chatzeile: „${r.text}“`);
 const sicht = (wer, t) => I.bodenSicht("", wer, t, { x: X, y: Y }).filter((b) => b.h === r.haufen.id);
 check(sicht("anna", t0 + 1000).length === r.haufen.n && sicht("ben", t0 + 1000).length === 0, "die ersten 30 min sieht ihn nur Anna");
 check(sicht("ben", t0 + 31 * 60_000).length === r.haufen.n, "danach 30 min für alle");

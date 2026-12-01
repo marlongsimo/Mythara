@@ -203,6 +203,21 @@ BEWEGUNGEN += [
         K(0.55, waffeR=(-0.07, -0.33, -0.08, 0.6, -0.65, 0.3)),
         K(1.20, waffeR=(-0.13, -0.29, -0.04, 0.6, -0.6, 0.4)),
     ]),
+    # Arbeiten aus dem Rucksack (#221, Wunsch des Nutzers 1.12.), im Stehen, 1,2 s = 2 Ticks, Schleife:
+    # Schnitzen – Werkstück (Stamm/Rohling) in der linken Hand vor der Brust, das Messer in der rechten schabt am Werkstück entlang, Blick auf die Hände
+    ("schnitzen", 1.2, True, None, [
+        K(0.00, ruecken=(12, 0, 4), kopf=(26, 0, 6), waffeL=(0.06, -0.30, -0.16, -0.55, -0.45, 0.7), faustL=1, waffeR=(-0.02, -0.27, -0.12, 0.75, -0.45, 0.35), faustR=1),
+        K(0.55, waffeR=(0.06, -0.33, -0.05, 0.75, -0.5, 0.3)),
+        K(0.75, waffeR=(0.07, -0.34, -0.04, 0.75, -0.5, 0.3)),
+        K(1.20, waffeR=(-0.02, -0.27, -0.12, 0.75, -0.45, 0.35)),
+    ]),
+    # Bogen spannen – Bogen senkrecht vor dem Körper in der linken Hand, unteres Ende am vorgestellten linken Bein; die rechte Hand führt die Sehne zur oberen Spitze und hängt sie ein (gilt sinngemäß für die Armbrust)
+    ("bogen_spannen", 1.2, True, None, [
+        K(0.00, becken=(6, 0, 0), ruecken=(14, 0, 0), kopf=(16, 0, 0), fussL=(0, -0.14, 0, 0, 0), waffeL=(0.10, -0.38, -0.06, 0.0, 0.1, 1.0), faustL=1, waffeR=(0.08, -0.36, 0.06, 0.0, -0.1, 1.0), faustR=0.55),
+        K(0.50, ruecken=(18, 0, 0), kopf=(6, 0, 0), waffeR=(0.10, -0.32, 0.30, 0.0, -0.1, 1.0), faustR=0.8),
+        K(0.75, waffeR=(0.10, -0.31, 0.32, 0.0, -0.1, 1.0), faustR=0.95),
+        K(1.20, ruecken=(14, 0, 0), kopf=(16, 0, 0), waffeR=(0.08, -0.36, 0.06, 0.0, -0.1, 1.0), faustR=0.55),
+    ]),
     ("werk_weben", 1.6, True, None, [
         K(0.00, ruecken=(8, 0, 0), kopf=(12, 0, 0), armR=(48, 4, 0), ellR=(54, 0), armL=(60, 4, 0), ellL=(24, 0), faustR=0.6, faustL=0.6),
         K(0.80, armR=(60, 4, 0), ellR=(24, 0), armL=(48, 4, 0), ellL=(54, 0)),
