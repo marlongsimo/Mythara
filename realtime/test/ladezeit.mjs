@@ -33,6 +33,7 @@ const FAKE = () => `window.supabase = { createClient() { return { auth: { async 
 const WURZEL = path.resolve(process.cwd(), ".."), TYP = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".css": "text/css", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".glb": "model/gltf-binary", ".mp3": "audio/mpeg", ".ogg": "audio/ogg" };
 const web = createServer((req, res) => { let u = decodeURIComponent(new URL(req.url, "http://x").pathname); if (u.endsWith("/")) u += "index.html";
   if (/supabase-js-/.test(u)) { res.writeHead(200, { "content-type": "text/javascript" }); return res.end(FAKE()); }
+  if (process.env.SPIEL_DIR && /^\/echtzeit\/(spiel\.js|index\.html)$/.test(u)) { res.writeHead(200, { "content-type": TYP[path.extname(u)], "cache-control": "no-cache" }); return fs.createReadStream(path.join(process.env.SPIEL_DIR, path.basename(u))).pipe(res); } /* Vergleich mit einem älteren Stand */
   const f = path.join(WURZEL, u); if (!f.startsWith(WURZEL) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { "content-type": TYP[path.extname(f)] || "application/octet-stream", "cache-control": "no-cache" }); fs.createReadStream(f).pipe(res); }).listen(8764);
 const br = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessPermissionPrompt", "--autoplay-policy=no-user-gesture-required"] });
@@ -53,10 +54,18 @@ try {
     const start = Date.now(); let t0 = 0; cdp.once("Network.requestWillBeSent", (e) => { t0 = e.timestamp; });
     await p.goto("http://localhost:8764/echtzeit/?welt3d=1&schatten=0&aufloesung=0.5&server=ws://localhost:8786");
     await p.waitForFunction(() => window.__mess.bereit && window.__mess.figur, null, { timeout: 90000 }).catch(() => {});
+    /* Bildrate: 60 s nach „Welt bereit“ stehen, dann 30 s in einen neuen Bereich laufen – Zeiten zwischen zwei Bildern (ms) */
+    let bilder = null;
+    if (process.env.FPS) { const messen = (ms) => p.evaluate((ms) => new Promise((ok) => { const d = []; let t = performance.now(); const ende = t + ms; const f = (j) => { d.push(j - t); t = j; if (j < ende) requestAnimationFrame(f); else ok(d); }; requestAnimationFrame(f); }), ms);
+      const kenn = (d) => { const s = [...d].sort((a, b) => a - b), q = (x) => Math.round(s[Math.min(s.length - 1, Math.floor(s.length * x))]); return { bilder: d.length, fps: Math.round(d.length / (d.reduce((a, b) => a + b, 0) / 1000) * 10) / 10, p50: q(0.5), p95: q(0.95), max: Math.round(s[s.length - 1]), ueber100: d.filter((x) => x > 100).length, ueber250: d.filter((x) => x > 250).length }; };
+      const stehen = kenn(await messen(60000));
+      await p.evaluate(() => { const o = window.EZW.ort(); window.EZW.gehe(o.x + 70, o.y + 10); });
+      const laufen = kenn(await messen(30000)); const weg = await p.evaluate(() => window.EZW.ort());
+      bilder = { stehen, laufen, ziel: { x: Math.round(weg.x), y: Math.round(weg.y) } }; }
     const m = await p.evaluate(() => ({ ...window.__mess, marken: Object.fromEntries(performance.getEntriesByType("mark").filter((x) => x.name.startsWith("ez:")).map((x) => [x.name.slice(3), Math.round(x.startTime)])) })); await p.waitForTimeout(300);
     const bisBereit = [...anfragen.values()].filter((a) => a.ende && (a.ende - t0) * 1000 <= m.bereit), kb = (l) => Math.round(l.reduce((s, a) => s + a.bytes, 0) / 1024);
     const glb = bisBereit.filter((a) => /\.glb(\?|$)/.test(a.url)), kacheln = bisBereit.filter((a) => /welt3d\/.*\.(json|webp|bin)(\?|$)|\/welt\/c_/.test(a.url)), musik = bisBereit.filter((a) => /\.(mp3|ogg)(\?|$)/.test(a.url));
-    const e = { ws: Math.round(m.ws), figur: Math.round(m.figur), bereit: Math.round(m.bereit), anfragen: bisBereit.length, kb: kb(bisBereit), glb: glb.length, glbKb: kb(glb), kacheln: kacheln.length, musikKb: kb(musik), fehler: fehler.length, bilder: m.bilder, marken: m.marken, gesamtS: Math.round((Date.now() - start) / 100) / 10 };
+    const e = { ws: Math.round(m.ws), figur: Math.round(m.figur), bereit: Math.round(m.bereit), anfragen: bisBereit.length, kb: kb(bisBereit), glb: glb.length, glbKb: kb(glb), kacheln: kacheln.length, musikKb: kb(musik), fehler: fehler.length, bilder: m.bilder, marken: m.marken, ...(bilder ? { bildrate: bilder } : {}), gesamtS: Math.round((Date.now() - start) / 100) / 10 };
     ergebnisse.push(e); console.log(`Lauf ${lauf + 1} (${ART}, ${MBIT} Mbit/s, ${RTT} ms):`, JSON.stringify(e));
     if (process.env.LISTE) for (const a of glb.sort((x, y) => x.t0 - y.t0)) console.log("   ", Math.round((a.t0 - t0) * 1000), Math.round(a.bytes / 1024) + " KB", a.url.replace(/^.*\/img\//, ""));
     if (process.env.GROSS) { const art = new Map(); for (const a of bisBereit) { const k = (/\.(\w+)(\?|$)/.exec(new URL(a.url).pathname) || [, "?"])[1] + " " + (new URL(a.url).pathname.split("/").slice(-2, -1)[0] || ""); const v = art.get(k) || [0, 0]; v[0]++; v[1] += a.bytes; art.set(k, v); }
