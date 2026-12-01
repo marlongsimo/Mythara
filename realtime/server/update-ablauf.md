@@ -46,8 +46,8 @@ Vorschlag für einen Workflow „Ausgabe live“ (`.github/`, Sache von Integrat
 ```yaml
 on:
   schedule:
-    - cron: "1 17 * * *"   # 18:01 UTC = 19:01 MEZ (Winter)
-    - cron: "1 18 * * *"   # 19:01 UTC = 19:01 MESZ (Sommer)
+    - cron: "1 17 * * *"   # 17:01 UTC = 19:01 MESZ (Sommer)
+    - cron: "1 18 * * *"   # 18:01 UTC = 19:01 MEZ (Winter)
 ```
 
 1. Nur weitermachen, wenn es in Berlin gerade 19:00–19:30 Uhr ist (`TZ=Europe/Berlin date +%H`) und der Server einen fälligen Live-Gang meldet: `GET /update` liefert `stand.stufe == "laeuft"`. Dann hat der alte Server alle sauber getrennt und speichert nichts mehr.

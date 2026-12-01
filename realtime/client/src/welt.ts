@@ -28,6 +28,8 @@ import { kanalFabrikSetzen } from "./netz";
 export interface Fremder { /** Gast (ohne Konto): nicht in der Kampfwelt */ g?: number; /** #170: das Pet, das ihm folgt (shared/pets.ts) */ p?: string; /** arbeitet gerade (#67, shared/arbeit.ts) */ w?: Arbeit; i: number; n: string; h: string; /** gewähltes Aussehen (Heldeneditor) */ a?: Held; s: number; x: number; y: number; /** Weltfelder (offene Welt) – gilt vor x/y, auch über Regionsgrenzen */ wx?: number; wy?: number; b: number; l: number; lp?: number; max?: number }
 export interface Ich { id: number; name: string; held: string; stufe: number; ort: string; festerHeld?: boolean; gast?: boolean; /** zuletzt gemerkte Stelle in der Welt (Weltfelder; null = Start der Region) */ pos?: { region: string; x: number | null; y: number | null } }
 type Kanal = "oeffentlich" | "gruppe" | "system" | "fluestern";
+/** „ich“ kam an, als noch keine Hand mit ich da war (früh verbunden): beim Betreten nachreichen */
+let ichOffen = false;
 export interface Hand { spieler?(l: Fremder[]): void; fort?(id: number): void; ich?(i: Ich): void; blase?(id: number, text: string, von?: string): void }
 /** Zonen Stufe 3: der Kampfkanal über diese Verbindung (kanal.ts) */
 let kanal: KanalWs | null = null;
@@ -39,8 +41,14 @@ export const weltSpieler = (): Fremder[] => fremde.slice();
 export const weltOnline = (): number => online;
 export const weltIch = (): Ich | null => ich;
 
+/** Listen der Sammelstellen (leere Bäume, Adern, Fanggründe …): die letzte merken – seit dem frühen Verbinden (Ladezeit 01.12.) kann sie ankommen, bevor die 3D-Welt zuhört; die Sammelwelten lesen sie beim Anlegen nach (letzteListe) */
+const listen = new Map<string, unknown>();
+function listeMelden(ereignis: string, weg: unknown): void { listen.set(ereignis, weg); window.dispatchEvent(new CustomEvent(ereignis, { detail: weg })); }
+export const letzteListe = (ereignis: string): unknown => listen.get(ereignis);
 /** Die Welt betreten (je Seite einmal). Ohne Konto oder ohne Server: nur der Chat zeigt einen Hinweis. */
-export function weltBetreten(o: string, h: Hand): void { wirkanzeigeStarten(); const schon = ws && ort === o, wechsel = Boolean(ws) && ort !== o; ort = o; hand = h; chatAnzeigen(); if (schon) return;
+export function weltBetreten(o: string, h: Hand): void { wirkanzeigeStarten(); const schon = ws && ort === o, wechsel = Boolean(ws) && ort !== o; ort = o; hand = h; chatAnzeigen();
+  if (schon) { /* Ladezeit 01.12.: die 3D-Welt verbindet schon beim Start (ohne Hand) – was bis jetzt kam, bekommt die Hand nachgereicht */
+    if (ichOffen && ich && h.ich) { ichOffen = false; h.ich(ich); } if (fremde.length && h.spieler) h.spieler(fremde); return; }
   if (wechsel) { fremde = []; bodenJetzt = []; window.dispatchEvent(new CustomEvent("ez-boden")); senden({ t: "ort", ort: o }); return; } /* andere Region bei bestehender Verbindung: dem Server melden (Boden, Mitspieler, Chat in der Nähe gelten je Region) – 25.11.2026 */
   if (!serverAdresse()) { chatSystem("Ohne Spielserver bist du allein unterwegs."); return; }
   if (!kontoName()) chatSystem("Als Gast siehst du die anderen Spieler. Zum Schreiben brauchst du ein Konto."); void verbinden(); }
@@ -84,7 +92,7 @@ async function verbinden() { if (verbindet || ws) return; verbindet = true; /* n
     if (roh.charCodeAt(0) === 75 /* K: Kampfkanal */) { if (roh.charCodeAt(1) === 33) { try { const c = JSON.parse(roh.slice(2)) as { t?: string; code?: number; grund?: string }; if (c.t === "zu" && kanal) kanal.weg(Number(c.code) || 1000, String(c.grund || "")); } catch { /* kaputt */ } } else if (kanal) kanal.rein(roh.slice(1)); return; }
     let m: { t: string; [k: string]: unknown }; try { m = JSON.parse(roh); } catch { return; }
     if (m.t === "puls") return;
-    if (m.t === "ich") { window.dispatchEvent(new CustomEvent("ez-welt-verbunden")); /* die Kampfwelt verbindet sich wieder (kampf.ts) */ ich = m as unknown as Ich; heldMerken(ich.held); if (hand.ich) hand.ich(ich); verbundenGewesen = true; sitz("rift_verbunden", "1"); if (blockiert.size) senden({ t: "blockiert", namen: [...blockiert] }); /* erst nach der Anmeldung – vorher verwirft der Server jede andere Nachricht */ }
+    if (m.t === "ich") { window.dispatchEvent(new CustomEvent("ez-welt-verbunden")); /* die Kampfwelt verbindet sich wieder (kampf.ts) */ ich = m as unknown as Ich; heldMerken(ich.held); ichOffen = !hand.ich; if (hand.ich) hand.ich(ich); verbundenGewesen = true; sitz("rift_verbunden", "1"); if (blockiert.size) senden({ t: "blockiert", namen: [...blockiert] }); /* erst nach der Anmeldung – vorher verwirft der Server jede andere Nachricht */ }
     else if (m.t === "stufe") { if (ich && typeof m.stufe === "number") ich.stufe = m.stufe; }
     else if (m.t === "spieler") { fremde = m.liste as Fremder[]; online = Number(m.online) || fremde.length + 1; if (hand.spieler) hand.spieler(fremde); window.dispatchEvent(new CustomEvent("ez-welt-spieler")); }
     else if (m.t === "inventar") { inventarSender(senden); inventarVomServer(m.inv as Parameters<typeof inventarVomServer>[0]); }
@@ -104,19 +112,19 @@ async function verbinden() { if (verbindet || ws) return; verbindet = true; /* n
       window.dispatchEvent(new CustomEvent("ez-quest-abgeholt", { detail: m })); }
     else if (m.t === "getrunken") { const G = GEGENSTAENDE[String(m.g)]; if (!m.gebet) chatSystem(G && G.art === "Essen" ? `Du isst ${G.name === "Brot" ? "ein Brot" : G.name}` + (m.n ? `: +${m.n} Leben (${m.lp} / ${m.max})` : "") + (m.wirkung && WIRKUNGEN[String(m.wirkung)] ? `${m.n ? " –" : ":"} ${WIRKUNGEN[String(m.wirkung)].text} für ${Math.round(WIRKUNGEN[String(m.wirkung)].ms / 60000)} Minuten` : "") + "." : `Du trinkst ${G ? (/^Kleiner /.test(G.name) ? "einen " + G.name.replace(/^Kleiner/, "kleinen") : "einen " + G.name) : "einen Trank"}: +${m.n} Leben (${m.lp} / ${m.max}).`); if (m.wirkungen) wirkungenSetzen(m.wirkungen); window.dispatchEvent(new CustomEvent("ez-getrunken", { detail: m })); }
     else if (m.t === "holz") window.dispatchEvent(new CustomEvent("ez-holz", { detail: m })); /* Holzfällerei (welt3d/holz3d.ts) */
-    else if (m.t === "baeume") window.dispatchEvent(new CustomEvent("ez-baeume", { detail: m.weg || [] }));
+    else if (m.t === "baeume") listeMelden("ez-baeume", m.weg || []);
     else if (m.t === "berg") window.dispatchEvent(new CustomEvent("ez-berg", { detail: m })); /* Bergbau (welt3d/sammeln3d.ts) */
-    else if (m.t === "adern") window.dispatchEvent(new CustomEvent("ez-adern", { detail: m.weg || [] }));
+    else if (m.t === "adern") listeMelden("ez-adern", m.weg || []);
     else if (m.t === "pflanze") window.dispatchEvent(new CustomEvent("ez-pflanze", { detail: m })); /* Handwerk: Flachs und Hanf (welt3d/pflanzen3d.ts) */
-    else if (m.t === "pflanzen") window.dispatchEvent(new CustomEvent("ez-pflanzen", { detail: m.weg || [] }));
+    else if (m.t === "pflanzen") listeMelden("ez-pflanzen", m.weg || []);
     else if (m.t === "licht") window.dispatchEvent(new CustomEvent("ez-licht", { detail: m })); /* Splitterbinden: Seelenlichter (welt3d/lichter3d.ts) */
-    else if (m.t === "lichter") window.dispatchEvent(new CustomEvent("ez-lichter", { detail: m.weg || [] }));
+    else if (m.t === "lichter") listeMelden("ez-lichter", m.weg || []);
     else if (m.t === "fisch") window.dispatchEvent(new CustomEvent("ez-fisch", { detail: m })); /* Fischen (welt3d/fischen3d.ts) */
-    else if (m.t === "fanggruende") window.dispatchEvent(new CustomEvent("ez-fanggruende", { detail: m.weg || [] }));
+    else if (m.t === "fanggruende") listeMelden("ez-fanggruende", m.weg || []);
     else if (m.t === "kraut") window.dispatchEvent(new CustomEvent("ez-kraut", { detail: m })); /* Kräuterkunde (welt3d/kraeuter3d.ts, #133) */
-    else if (m.t === "kraeuter") window.dispatchEvent(new CustomEvent("ez-kraeuter", { detail: m.weg || [] }));
+    else if (m.t === "kraeuter") listeMelden("ez-kraeuter", m.weg || []);
     else if (m.t === "wurm") window.dispatchEvent(new CustomEvent("ez-wurm", { detail: m }));
-    else if (m.t === "wurmacker") window.dispatchEvent(new CustomEvent("ez-wurmacker", { detail: m.weg || [] }));
+    else if (m.t === "wurmacker") listeMelden("ez-wurmacker", m.weg || []);
     else if (m.t === "faehre") window.dispatchEvent(new CustomEvent("ez-faehre", { detail: m }));
     else if (m.t === "schiff") window.dispatchEvent(new CustomEvent("ez-schiff", { detail: m }));
     else if (m.t === "todeshaufen") window.dispatchEvent(new CustomEvent("ez-todeshaufen", { detail: m })); /* A3 Tod: eigene Todeshaufen { liste: [{ id, x, y, region, offenAb, bis, n }], neu? } – Karte (Oberfläche) */ /* Schiffslinien (Ausgabe 2): Ziele oder Überfahrt (welt3d/schiffe3d.ts) */ /* Fähre (#49): Antwort des Servers (welt/anschluss.ts) */
@@ -221,7 +229,7 @@ export function dialogZu(): void { senden({ t: "dialogzu" }); }
 /** „Okay“ im Abschlussfenster; wahl: die gewählte Belohnung (#146, QuestDef.belohnung.wahl) – der Server prüft sie */
 export function questAbholen(id: string, wahl?: string): void { senden(wahl ? { t: "abholen", id, wahl } : { t: "abholen", id }); }
 /** #65: eine Handels-Nachricht an den Server (client/src/handel.ts) */
-export function handelSenden(m: object): void { senden({ t: "handel", ...m }); }
+export function handelSenden(m: object): void { const t = (m as { tat?: string }).tat; if (t === "anfrage" || t === "annehmen_anfrage") stelleMelden(); senden({ t: "handel", ...m }); } /* erst die jüngste Stelle senden (wie beim Holzfällen, Bergbau …): wer gerade herangelaufen ist, stand für den Server sonst noch weiter weg – weltPos sendet gedrosselt („Geh näher an …“) */
 function belohnungBuchen(b: Record<string, number>) { const x = skillsLesen(); for (const k of Object.keys(x) as (keyof typeof x)[]) x[k] += Math.max(0, Number(b[k]) || 0);
   xpDrops(skillsLesen()); skillsSchreiben(x); xpDrops(x); window.dispatchEvent(new CustomEvent("ez-skills"));
   chatSystem(`Belohnung: ${Object.entries(b).filter(([, n]) => n > 0).map(([k, n]) => `+${n} ${SKILL_NAME[k as keyof typeof SKILL_NAME] || k}`).join(", ")}.`); }

@@ -47,6 +47,14 @@ try {
   const anna = await spieler(TA, KUPFER.region), ben = await spieler(TB, KUPFER.region); await warte(anna, (m) => m.t === "inventar"); await warte(ben, (m) => m.t === "inventar");
   check(Array.isArray(anna.adern) && anna.adern.length === 0, "Beim Anmelden: Stand der Adern (alle voll)");
   await bei(ben, KUPFER); check((await nein(ben, KUPFER.id)).text === "Du brauchst eine Spitzhacke.", "Ohne Spitzhacke: „Du brauchst eine Spitzhacke.“");
+  { /* #214: nur von den vier angrenzenden Feldern (N, O, S, W) – nicht über Eck, nicht aus zwei Feldern */
+    const an = async (dx, dy) => { sende(anna, { t: "pos", x: 0, y: 0, wx: KUPFER.x + dx, wy: KUPFER.y + dy }); await schlaf(150); const r = await nein(anna, KUPFER.id); if (r.tat === "start") { sende(anna, { t: "berg", tat: "stop" }); await warte(anna, (m) => m.t === "berg" && m.tat === "stop", 2000); await schlaf(200); } return r; };
+    const ueberEck = []; for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) ueberEck.push((await an(dx, dy)).text || "start");
+    check(ueberEck.every((t) => /näher/.test(t)), `Über Eck (diagonal): „Geh näher …“ (${ueberEck.join(" | ")})`);
+    const zwei = []; for (const [dx, dy] of [[2, 0], [0, -2]]) zwei.push((await an(dx, dy)).text || "start");
+    check(zwei.every((t) => /näher/.test(t)), `Zwei Felder entfernt: „Geh näher …“ (${zwei.join(" | ")})`);
+    const vier = []; for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) vier.push((await an(dx, dy)).tat || "nein");
+    check(vier.every((t) => t === "start"), `Von allen vier Nachbarfeldern (N, O, S, W) geht es los (${vier.join(", ")})`); }
   await bei(anna, KUPFER, 6); check(/näher/.test((await nein(anna, KUPFER.id)).text), "Zu weit weg: „Geh näher an die Ader.“");
   await bei(anna, EISEN); check(/Bergbau 10/.test((await nein(anna, EISEN.id)).text), "Eisen mit Level 1: „… brauchst du Bergbau 10.“");
   await bei(anna, KUPFER); const st = await nein(anna, KUPFER.id); check(st.tat === "start" && st.werkzeug === "spitzhacke_training", "Kupferader mit Trainings-Spitzhacke: es geht los");
@@ -72,7 +80,7 @@ try {
   const a2 = await spieler(TA, KUPFER.region), b2 = await spieler(TB, KUPFER.region); await warte(a2, (m) => m.t === "inventar"); await schlaf(300);
   await bei(a2, KUPFER); await nein(a2, KUPFER.id); const leer = await warte(b2, (m) => m.t === "adern" && m.weg.some(([id]) => id === KUPFER.id), 40000);
   check(leer && leer.weg.find(([id]) => id === KUPFER.id)[1] <= 10, `Die Kupferader ist erschöpft: Ben sieht sie leer (füllt sich in ${leer && leer.weg[0][1]} s)`);
-  const s2 = a2.berg.find((m) => m.tat === "stop"); check(s2 && s2.grund === "leer", "Anna hört auf: „leer“");
+  const s2 = a2.berg.find((m) => m.tat === "stop") || await warte(a2, (m) => m.t === "berg" && m.tat === "stop", 5000); check(s2 && s2.grund === "leer", `Anna hört auf: „leer“ (${s2 && s2.grund})`); /* die Stop-Nachricht an Anna kann nach der adern-Nachricht an Ben ankommen */
   check(/erschöpft/.test((await nein(a2, KUPFER.id)).text || ""), "An der leeren Ader: „Die Kupferader ist erschöpft …“");
   check(a2.inv.berufe.bergbau === xpEnde + 20, `Nach dem Neustart weiter gezählt: ${a2.inv.berufe.bergbau} XP`);
   a2.ws.close(); b2.ws.close();

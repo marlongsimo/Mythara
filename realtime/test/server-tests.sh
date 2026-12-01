@@ -18,6 +18,7 @@ TESTS=(
   held4-teile
   deckung
   held4
+  rezepte-waffen
   freunde-welt
   handwerk-welt
   holz-welt
@@ -111,7 +112,7 @@ TESTS=(
   fang-wandern
   wachtsiegel-welt
   salon-welt
-  salon-ui
+  seo-kopf
   update
   update-welt
   tod-welt

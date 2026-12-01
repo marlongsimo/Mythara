@@ -8,9 +8,9 @@
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module"; import { writeFileSync, unlinkSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path";
 const require = createRequire(import.meta.url), WebSocket = require("ws");
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
-const A = "00000000-0000-0000-0000-00000000f001", B = "00000000-0000-0000-0000-00000000f002", TA = "tok_anna_" + "x".repeat(30), TB = "tok_bert_" + "x".repeat(30), NUTZER = { [TA]: A, [TB]: B }, NAME = { [A]: "Anna", [B]: "Bert" };
+const A = "00000000-0000-0000-0000-00000000f001", B = "00000000-0000-0000-0000-00000000f002", S = "00000000-0000-0000-0000-00000000f003", TA = "tok_anna_" + "x".repeat(30), TB = "tok_bert_" + "x".repeat(30), TS = "tok_spae_" + "x".repeat(30), NUTZER = { [TA]: A, [TB]: B, [TS]: S }, NAME = { [A]: "Anna", [B]: "Bert", [S]: "Spät" };
 const held = () => ({ geschlecht: "frau", frisur: "bob", bart: "ohne", haarfarbe: "schwarz", hautfarbe: "hell", waffe: "schwert", quests: { die_gesperrte_strasse: { s: "fertig" } }, inventar: { angelegt: { waffe: "ritterschwert" }, rucksack: [{ g: "splitter", n: 50 }, "apfel"], v: 2 } });
-const HELD = { [A]: held(), [B]: held() }, PLAN = { um: null, text: null }, PLAN_AUFRUFE = [];
+const HELD = { [A]: held(), [B]: held(), [S]: held() }, PLAN = { um: null, text: null }, PLAN_AUFRUFE = [];
 const UHR = join(tmpdir(), `riftmere-update-uhr-${process.pid}`), vorspulen = (ms) => writeFileSync(UHR, String(ms)); vorspulen(0);
 const wer = (u) => (/user_id=eq\.([^&]+)/.exec(u) || [])[1];
 const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => { const send = (code, o) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(o)); };
@@ -49,9 +49,12 @@ try {
   { const w = warte(bert, (m) => m.t === "handel" && m.tat === "anfrage"); sende(anna, { t: "handel", tat: "anfrage", an: "Bert" }); await w;
     const o = warte(anna, (m) => m.t === "handel" && m.tat === "auf", 4000); sende(bert, { t: "handel", tat: "annehmen_anfrage", von: "Anna" }); const m = await o;
     check(Boolean(m) || anna.alle.some((x) => x.t === "handel" && x.tat !== "anfrage" && x.tat !== "nein"), "Anna und Bert handeln gerade"); }
-  { const w = warte(anna, (m) => m.t === "update"), c = warte(anna, (m) => m.t === "chat" && /in 15 Minuten/.test(m.text || "")); vorspulen(5 * MIN + 2000); const m = await w, ch = await c;
+  { const w = warte(anna, (m) => m.t === "update"), c = warte(anna, (m) => m.t === "chat" && /in 15 Minuten/.test(m.text || "")), wb = warte(bert, (m) => m.t === "update" && m.stufe === "countdown"); vorspulen(5 * MIN + 2000); const m = await w, ch = await c, mb = await wb;
     check(m && m.stufe === "countdown" && m.minuten === 15 && Math.abs(m.um - UM) < 1000 && m.text === "Nias Salon" && !m.sperre, `15 min vorher: Countdown an alle (${m ? Math.round(m.rest / 1000) + " s" : "–"})`);
-    check(Boolean(ch) && bert.alle.some((x) => x.t === "update" && x.stufe === "countdown"), `Chat: „${ch ? ch.text : "–"}“ – Bert bekommt es auch`); }
+    check(Boolean(ch) && Boolean(mb), `Chat: „${ch ? ch.text : "–"}“ – Bert bekommt es auch`); }
+  { /* wer erst mitten im Countdown kommt, bekommt den Stand und die Ankündigung beim Anmelden */
+    const spaet = await spieler(TS), istC = (m) => m.t === "chat" && /Update um/.test(m.text || ""); const u = await warte(spaet, (m) => m.t === "update"); const c = spaet.alle.find(istC) || await warte(spaet, istC);
+    check(u && u.stufe === "countdown" && c && /in 1[45] Minuten/.test(c.text), `Spätkommer: Stand und Ankündigung beim Anmelden („${c ? c.text : "–"}“)`); spaet.ws.close(); }
   { const w = warte(anna, (m) => m.t === "update" && m.minuten === 10); wach(anna, bert); await schlaf(300); vorspulen(10 * MIN + 2000); const m = await w; const r = await http("GET");
     check(m && m.stufe === "erinnerung" && m.sperre && r.j.sperre, "10 min vorher: Erinnerung, neue Instanzen gesperrt (GET /update: sperre)"); }
   { const w5 = warte(anna, (m) => m.t === "update" && m.minuten === 5); wach(anna, bert); await schlaf(300); vorspulen(15 * MIN + 2000); const m5 = await w5;

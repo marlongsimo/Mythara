@@ -6,6 +6,7 @@
   <script>/* iOS-App: bis an den Rand zeichnen, damit env(safe-area-inset-*) die Insel/Notch kennt – Leiste, Chat und Karte rücken dann daneben (nur in der App) */
   if (/RiftmereApp/.test(navigator.userAgent)) { document.documentElement.classList.add("app"); document.querySelector('meta[name="viewport"]').content += ", viewport-fit=cover"; }</script>
   <meta name="robots" content="noindex">
+  <script src="download.js?v=__V__"></script><!-- Erst-Download (Service Worker, client/src/download.ts): vor allem anderen, damit EZDownload.stand() gleich da ist -->
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="mythara.webmanifest?v=__V__">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -545,6 +546,8 @@
     /* Ladenfenster (Händler am Marktplatz): Raster der Waren, kurz antippen = kaufen */
     #ez-konto .tafel.laden { width: min(560px, calc(100vw - 24px)); max-height: min(90vh, 680px); overflow: auto; }
     #ez-konto .tafel.laden .lspruch { margin: -4px 0 4px; color: #c9b384; font-style: italic; font-size: 13px; } #ez-konto .tafel.laden .lkopf { display: flex; justify-content: space-between; align-items: center; margin: 2px 2px 8px; font-size: 13px; color: #d8c59a; }
+    #ez-konto .tafel.laden .lxein { display: flex; gap: 6px; align-items: center; margin: 6px 2px 0; color: #d8c59a; font: 600 13px Inter, sans-serif; } #ez-konto .tafel.laden .lxein[hidden] { display: none; } /* #208: eigene Anzahl */
+    #ez-konto .tafel.laden .lxzahl { width: 86px; height: 30px; box-sizing: border-box; margin-left: 6px; padding: 0 8px; border-radius: 7px; border: 1px solid #e9c46a; background: #120d07; color: #fff3cf; font: 700 16px Inter, sans-serif; } #ez-konto .tafel.laden .lxok { width: auto; margin: 0; padding: 5px 10px; } /* 16px: iOS zoomt sonst */
     #ez-konto .tafel.laden .lgeld { color: #d9c2ff; font-weight: 700; } #ez-konto .tafel.laden .lgeld i { font-style: normal; }
     #ez-konto .tafel.laden .lraster { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 7px; }
     #ez-konto .tafel.laden .lware { display: grid; justify-items: center; gap: 2px; padding: 6px 4px 7px; border-radius: 9px; border: 1.5px solid #6d5632; background: linear-gradient(#2e2519, #1a140d); cursor: pointer; width: auto; margin: 0; -webkit-touch-callout: none; user-select: none; }
@@ -564,7 +567,9 @@
     #ez-konto .tafel.bank .bleer { grid-column: 1 / -1; margin: 18px 6px; text-align: center; color: #b9a57c; font-size: 13px; }
     #ez-konto .tafel.bank .bleiste { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 9px 2px 4px; font: 600 12.5px Inter, sans-serif; color: #d8c59a; }
     #ez-konto .tafel.bank .bleiste button { width: auto; margin: 0; padding: 5px 9px; border-radius: 7px; border: 1px solid #6d5632; background: #241b11; color: #f1e3c2; font: 700 12px Inter, sans-serif; cursor: pointer; }
-    #ez-konto .tafel.bank .bleiste .bmenge.an { background: #6b4e1f; border-color: #e9c46a; color: #fff3cf; } #ez-konto .tafel.bank .bluecke { flex: 1; }
+    #ez-konto .tafel.bank .bleiste .bmenge.an { background: #6b4e1f; border-color: #e9c46a; color: #fff3cf; }
+    #ez-konto .tafel.bank .bxein { display: inline-flex; gap: 4px; align-items: center; margin: 0; } #ez-konto .tafel.bank .bxein[hidden] { display: none; } /* #208: eigene Anzahl */
+    #ez-konto .tafel.bank .bxzahl { width: 86px; height: 30px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; border: 1px solid #e9c46a; background: #120d07; color: #fff3cf; font: 700 16px Inter, sans-serif; } /* 16px: iOS zoomt sonst beim Fokus */ #ez-konto .tafel.bank .bluecke { flex: 1; }
     #ez-konto .tafel.bank .brs { margin: 8px 2px 5px; font: 600 13px Cinzel, Georgia, serif; color: #e9c46a; } #ez-konto .tafel.bank .brucksack { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 360px; }
     /* wie in OSRS: Bank links, Rucksack rechts daneben (4 × 7), kompakt; im schmalen Hochformat untereinander */
     #ez-konto .tafel.bank .breiter { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 2px 5px; } /* nie seitlich scrollen (hud.md): Reiter brechen um */ #ez-konto .tafel.bank .breiter::-webkit-scrollbar { display: none; }
@@ -1200,6 +1205,10 @@
   <div id="ez-laden" class="vorhang" hidden><div class="mitte"><div class="lzeile"><span class="lsplitter" aria-hidden="true"></span><p class="zeit">Verbinde mit dem Spielserver …</p></div><div class="balken"><i></i></div><p class="tipp"></p></div></div>
   <script src="../vendor/supabase-js-2.45.4.js"></script>
   <script src="../verbindung.js"></script>
-  <script src="spiel.js?v=__V__"></script>
+  <script>/* Ladezeit 01.12.: wer in diesem Tab noch nicht „Ins Spiel“ gewählt hat, kommt ohnehin zuerst auf die Willkommensseite (konto.ts kontoSeite) –
+     dann gleich dorthin, ohne vorher spiel.js (über 4 MB) zu laden und zu starten. Dieselben Bedingungen wie in main.ts; Testaufrufe (?server, ?los) laden wie bisher */
+    (function () { var weg = false; try { var q = new URLSearchParams(location.search); weg = !q.has("server") && !q.has("los") && Boolean(window.supabase && window.MR_MULTIPLAYER_CONFIG) && sessionStorage.getItem("ez__lager") !== "1"; } catch (e) { weg = false; }
+      if (weg) { location.replace("willkommen.html" + (location.search ? "?weiter=" + encodeURIComponent(location.search) : "")); return; }
+      var s = document.createElement("script"); s.src = "spiel.js?v=__V__"; s.async = false; document.body.appendChild(s); })();</script>
 </body>
 </html>

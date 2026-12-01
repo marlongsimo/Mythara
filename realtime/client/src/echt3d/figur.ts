@@ -8,7 +8,7 @@
  */
 import Phaser from "phaser";
 import { Held, STARTWAFFEN, HAARFARBEN, frisurBild, bartBild } from "../../../shared/aussehen"; /* #204: diese Figur nutzt noch v3 – die nächste alte Frisur */
-import { angriffFuer } from "../../../shared/gegenstaende";
+import { angriffFuer, ANGRIFF_ERSATZ } from "../../../shared/gegenstaende";
 
 interface DarstellerT {
   breite: number; hoehe: number; fussY: number; aufloesung: number;
@@ -86,7 +86,7 @@ export class Figur3D extends Phaser.GameObjects.Container {
   setOrigin(): this { return this; }
   setScale(): this { return this; }
   play(a: string | { key: string }): this { if (this.gestorben) return this; const key = typeof a === "string" ? a : a.key;
-    if (key.startsWith("hieb")) { this.einmal = true; const a = angriffFuer(this.waffen()), b = a && this.d && this.d.hat(a) ? a : STARTWAFFEN[this.held.waffe].angriff; this.anwenden(b);
+    if (key.startsWith("hieb")) { this.einmal = true; const a = angriffFuer(this.waffen()), b = a && this.d && this.d.hat(a) ? a : a && this.d && ANGRIFF_ERSATZ[a] && this.d.hat(ANGRIFF_ERSATZ[a]) ? ANGRIFF_ERSATZ[a] : STARTWAFFEN[this.held.waffe].angriff; this.anwenden(b);
       if (b === "zauber_stab" && this.d) { const i = this.schussInfo(); this.d.glut(i ? i.verzug : 400); } }   /* der Stab leuchtet bis zum Abschuss auf */   /* Angriff passend zur angelegten Waffe */
     else this.setze(key.startsWith("schild") ? "schild_laufen" : key.startsWith("lauf") ? "laufen" : "ruhe"); return this; }
   stop(): this { return this; }
@@ -112,7 +112,9 @@ export class Figur3D extends Phaser.GameObjects.Container {
     if (einmalig) { d.spiele(einmalig, true, () => { this.einmal = false; this.anwenden(); this.emit("animationcomplete"); }); return; }
     const z = this.zustand; if (z === "block") { d.spiele("block", true); return; }
     let b = z === "laufen" ? "laufen" : z === "schild_laufen" ? "gehen" : z === "tod" ? "tod" : "ruhe";
-    if (b !== "tod" && angriffFuer(this.waffen()) === "hieb2h" && d.hat(b + "_2h")) b += "_2h";   /* Zweihänder liegt in Ruhe und beim Laufen auf der Schulter */
+    const a = angriffFuer(this.waffen());
+    if (b !== "tod" && a === "hieb2h" && d.hat(b + "_2h")) b += "_2h";   /* Zweihänder liegt in Ruhe und beim Laufen auf der Schulter */
+    else if (b !== "tod" && (a === "stich2h" || a === "zauber_stab") && d.hat(b + "_aufrecht")) b += "_aufrecht";   /* Speer und Stab aufrecht, Spitze nicht in den Boden (Figuren 1377a0fc0) */
     d.spiele(b, z === "tod"); }
   /** Fernkampf mit der angelegten Waffe: welches Geschoss, und wie lange (ms) nach Beginn der Schussbewegung es die Waffe verlässt */
   schussInfo(): { art: "pfeil" | "bolzen" | "zauber"; verzug: number } | null { const a = angriffFuer(this.waffen()), d = this.d;

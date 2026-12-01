@@ -2,6 +2,25 @@
   "hinweis": "Neuigkeiten und Nachrichten der Landing-Page (willkommen.html). Neueste zuerst. bild: Datei in img/echtzeit/start/ (kristall, rabe, lager, burg, insel). Nachrichten: art system (roter Punkt) oder info (goldener Punkt); jede id wird einmal als ungelesen gezählt.",
   "neuigkeiten": [
     {
+      "id": "n-fahrplan-1",
+      "datum": "2026-11-30",
+      "bild": "kristall",
+      "titel": "Was als Nächstes nach Riftmere kommt",
+      "aufhaenger": "Unser Fahrplan für die nächsten Monate.",
+      "text": "Unser Fahrplan für die nächsten Monate. Termine können sich etwas verschieben.",
+      "artikelbild": "img/echtzeit/start/fahrplan.webp",
+      "artikelbildGanz": true,
+      "artikel": [
+        "Unser Fahrplan für die nächsten Monate. Termine können sich etwas verschieben.",
+        "Mitte Dezember – Bequemer reisen: Ein Netz aus Splittersteinen über alle Regionen, Lagerscheine für große Mengen und neue Schmuckplätze für Amulett und Ring.",
+        "Ende Dezember – Neue Ausrüstung und Berufe: Handschuhe und Stiefel, ein ruhiges Minispiel für Splitterbinder, neue Bosse für Holzfäller und Bergleute und ein neues Kapitel der Geschichte.",
+        "Mitte Januar – Die Rissgrube: Ein Minispiel tief unter Steinhag: Echo-Krieger, das Rissherz und die stärksten Waffen der Hochlande. Dazu Umhänge.",
+        "Anfang Februar – Ein Markt für alle: Die Handelssiedlung Sandwaage in den Glutsanden mit einem Kontor, an dem alle Spieler kaufen und verkaufen.",
+        "Frühjahr – Das erste große Abenteuer für vier: Ein Raid für Gruppen mit drei Schwierigkeitsgraden und neuer Ausrüstung.",
+        "Updates gehen künftig zu einem angekündigten Zeitpunkt live. 15 Minuten vorher siehst du im Spiel einen Countdown."
+      ]
+    },
+    {
       "id": "n-weiler-1",
       "datum": "2026-11-29",
       "bild": "lager",

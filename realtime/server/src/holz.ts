@@ -12,7 +12,7 @@ import { sammelBeruf, SammelSpieler } from "./sammeln";
 export type HolzSpieler = SammelSpieler;
 const H = sammelBeruf({
   beruf: BERUF, t: "holz", liste: "baeume", arten: BAEUME, ziel: holzbaum, werkzeuge: BEILE, env: "HOLZ",
-  taktMs: HOLZ_TAKT_MS, weit: HOLZ_WEIT, momentChance: KERN_CHANCE, momentMs: KERN_FENSTER_MS, tatErtrag: "stamm", tatMoment: "kern", grundLeer: "gefallen",
+  taktMs: HOLZ_TAKT_MS, weit: HOLZ_WEIT, nurNebenan: true /* #214 */, momentChance: KERN_CHANCE, momentMs: KERN_FENSTER_MS, tatErtrag: "stamm", tatMoment: "kern", grundLeer: "gefallen",
   texte: { gast: "Holzfällen geht mit Konto (Menü → Anmelden).", unbekannt: "Diesen Baum gibt es nicht.", nah: "Geh näher an den Baum.", ohneWerkzeug: "Du brauchst ein Holzbeil.",
     werkzeugLevel: (l) => `Für dein Holzbeil brauchst du Holzfällerei ${l}.`, weg: (a) => `Hier steht nur noch ein Stumpf. Die ${a.name} wächst bald nach.`,
     level: (a) => `Für eine ${a.name} brauchst du Holzfällerei ${a.level}.` },

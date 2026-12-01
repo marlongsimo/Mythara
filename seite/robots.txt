@@ -1,0 +1,12 @@
+# riftmere.de – Quelle: seite/robots.txt (die Pipeline „Welt live“ legt sie an die Wurzel von main, #218)
+# Spielseiten sind nicht gesperrt, sondern tragen noindex – so sieht Google das noindex auch.
+User-agent: *
+Allow: /
+Disallow: /echtzeit/wache-
+Disallow: /realtime/
+Disallow: /supabase/
+Disallow: /doku/
+Disallow: /github/
+Disallow: /render.yaml
+
+Sitemap: https://riftmere.de/sitemap.xml

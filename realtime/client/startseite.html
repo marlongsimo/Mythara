@@ -16,12 +16,14 @@
     })();
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Riftmere – Online-Rollenspiel im Browser</title>
-  <meta name="description" content="Riftmere: eine lebendige Fantasy-Welt im Browser. Erkunde die Splitterlande mit anderen Spielern, kämpfe, sammle, handle und schreibe deine Geschichte – kostenlos, auf Handy und PC.">
+  <title>Riftmere – kostenloses Fantasy-MMORPG für Handy und PC</title>
+  <meta name="description" content="Erkunde kostenlos die Splitterlande: eine offene Welt, acht Berufe, drei Kampfstile und Bosse mit echten Mechaniken. Jetzt herunterladen.">
   <link rel="canonical" href="https://riftmere.de/">
   <meta property="og:type" content="website"><meta property="og:site_name" content="Riftmere"><meta property="og:locale" content="de_DE">
-  <meta property="og:title" content="Riftmere – Online-Rollenspiel im Browser"><meta property="og:description" content="Erkunde die Splitterlande mit anderen Spielern – kostenlos, auf Handy und PC.">
-  <meta property="og:url" content="https://riftmere.de/"><meta property="og:image" content="https://riftmere.de/img/startseite/markt.jpg"><meta name="twitter:card" content="summary_large_image">
+  <meta property="og:title" content="Riftmere – Die Splitterlande warten"><meta property="og:description" content="Ein kostenloses Fantasy-MMORPG mit offener Welt, acht Berufen und Bossen mit echten Mechaniken. Für iPhone, Mac, Windows und Android.">
+  <meta property="og:url" content="https://riftmere.de/"><meta property="og:image" content="https://riftmere.de/img/startseite/markt.jpg"><meta property="og:image:width" content="1600"><meta property="og:image:height" content="900"><meta property="og:image:alt" content="Der Marktplatz der Waldmark in Riftmere voller Spieler">
+  <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Riftmere – Die Splitterlande warten"><meta name="twitter:description" content="Ein kostenloses Fantasy-MMORPG mit offener Welt, acht Berufen und Bossen mit echten Mechaniken. Für iPhone, Mac, Windows und Android."><meta name="twitter:image" content="https://riftmere.de/img/startseite/markt.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://riftmere.de/#seite","name":"Riftmere","url":"https://riftmere.de/","inLanguage":"de"},{"@type":"VideoGame","@id":"https://riftmere.de/#spiel","name":"Riftmere","url":"https://riftmere.de/","description":"Riftmere ist ein kostenloses Fantasy-MMORPG über die Splitterlande, eine Welt, die der Himmelsriss in Scherben gelegt hat. Du beginnst als Gestrandeter auf einer kleinen Insel und ziehst von dort aufs Festland: durch Wälder, Moore, Wüsten, Küsten und Hochlande.","image":"https://riftmere.de/img/startseite/markt.jpg","inLanguage":"de","genre":["Fantasy","MMORPG","Rollenspiel"],"gamePlatform":["iOS","Android","Windows","macOS"],"playMode":["MultiPlayer","SinglePlayer"],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}},{"@type":"SoftwareApplication","@id":"https://riftmere.de/#ios","name":"Riftmere","operatingSystem":"iOS","applicationCategory":"GameApplication","url":"https://apps.apple.com/de/app/riftmere/id6839329696","installUrl":"https://apps.apple.com/de/app/riftmere/id6839329696","image":"https://riftmere.de/img/startseite/markt.jpg","inLanguage":"de","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}]}</script>
   <link rel="icon" href="img/favicon.png" type="image/png"><link rel="apple-touch-icon" href="img/app/mythara-180.png">
   <!--
     Startseite riftmere.de (#78, Oberfläche): kein klassischer Landing-Page-Aufbau, sondern wie der Titelbildschirm des Spiels –
@@ -84,6 +86,7 @@
     .bild:hover img { transform: scale(1.04); }
     .bild span { position: absolute; left: 10px; bottom: 7px; z-index: 1; font: 600 12px Cinzel, Georgia, serif; letter-spacing: .05em; color: #fff3cf; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
 
+    .was { grid-column: 1 / -1; max-width: 900px; justify-self: center; } .was p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text); } /* #218: „Was ist Riftmere?“ */
     .fuss { grid-column: 1 / -1; display: flex; justify-content: center; gap: 16px; font-size: 12px; color: #8a7a5a; } .fuss a { color: #a8946a; }
 
     .gross { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(6,4,2,.9); padding: 20px; cursor: zoom-out; }
@@ -132,6 +135,8 @@
       <button type="button" class="bild" data-gross="img/startseite/weidenhain.jpg"><img src="img/startseite/weidenhain-klein.jpg" alt="Die Mühle von Weidenhain" loading="lazy"><span>Weidenhain</span></button>
       <button type="button" class="bild" data-gross="img/startseite/wald.jpg"><img src="img/startseite/wald-klein.jpg" alt="Banditen im Kreuzwald" loading="lazy"><span>Der Kreuzwald</span></button>
     </section>
+
+    <section class="was fenster" aria-labelledby="was-titel"><h2 id="was-titel">Was ist Riftmere?</h2><p>Riftmere ist ein kostenloses Fantasy-MMORPG über die Splitterlande, eine Welt, die der Himmelsriss in Scherben gelegt hat. Du beginnst als Gestrandeter auf einer kleinen Insel und ziehst von dort aufs Festland: durch Wälder, Moore, Wüsten, Küsten und Hochlande. Wie du deinen Helden formst, entscheidest du selbst. Du kämpfst mit Schwert, Bogen oder Magie und wechselst, wann du willst. Oder du wirst Holzfäller, Bergmann, Schmied, Fischer, Koch, Kräuterkundiger oder Splitterbinder. Quests erzählen die Geschichte der alten Wacht und des Risses. Bosse verlangen Köpfchen statt nur Ausdauer, und mit anderen Spielern handelst und kämpfst du in derselben lebendigen Welt. Riftmere wächst laufend weiter.</p></section>
 
     <footer class="fuss"><span>Riftmere</span><a href="echtzeit/impressum.html">Impressum</a><a href="echtzeit/datenschutz.html">Datenschutz</a></footer>
   </main>
