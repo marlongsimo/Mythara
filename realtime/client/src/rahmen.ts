@@ -62,7 +62,7 @@ function dingBild(c: HTMLCanvasElement, G: { ebenen?: string[]; platz?: string; 
   const im = dingImg(G, c.getAttribute("class") || "", c.width, c.height); for (const [k, v] of Object.entries(c.dataset)) if (k !== "url") im.dataset[k] = v!;
   if (c.parentNode) c.replaceWith(im); return im; }
 import { petAusGegenstand } from "../../shared/pets";
-import { inventar, petBitten, ablegen, anlegen, fallenLassen, tauschenBitten, inventarAmServer, trinken, wirkungenJetzt } from "./inventar";
+import { inventar, petBitten, ablegen, anlegen, fallenLassen, tauschenBitten, inventarAmServer, trinken, wirkungenJetzt, reisen } from "./inventar";
 import { benutzen, benutzt } from "./benutzen";
 import { REZEPTE } from "../../shared/handwerk";
 import { skillFuehrer, skillBuch, kampfFreischaltungen } from "./skillfuehrer";
@@ -199,7 +199,7 @@ function eigeneTasche(art: "rucksack" | "ausruestung", zu: () => void, ohneReite
 /** Untersuchen: die Werte eines Gegenstands */
 /** Aktionsmenü zu einem Gegenstand im Rucksack (wo = "r0" …) oder in der Ausrüstung (wo = Platz): Ausrüsten bzw. Ablegen zuerst, dann Untersuchen, Fallen lassen */
 /** #79: Tooltip eines Fachs – Name „… (s)“, Ladungen, gebundener Questlohn */
-const dingTitel = (g: string, d?: { ladungen?: number; gebunden?: boolean }): string => [anzeigeName(g, d), geladen(d) ? `Ladungen: ${d!.ladungen} / 1000` : "", d && d.gebunden ? "Questlohn – nicht handelbar" : ""].filter(Boolean).join(" · ").replace(/"/g, "&quot;");
+const dingTitel = (g: string, d?: { ladungen?: number; gebunden?: boolean; ladungArt?: "gruen" }): string => [anzeigeName(g, d), geladen(d) ? (d!.ladungArt === "gruen" ? `Grüne Ladungen: ${d!.ladungen} / 1000 – Treffer heilen selten 1 LP` : `Ladungen: ${d!.ladungen} / 1000`) : "", d && d.gebunden ? "Questlohn – nicht handelbar" : ""].filter(Boolean).join(" · ").replace(/"/g, "&quot;");
 /** Aktionen eines Gegenstands im Tab; die erste führt kurzes Antippen aus */
 function dingAktionen(wo: string, g: string): { kopf: string; farbe?: string; a: Aktion[] } | null {
   const G = GEGENSTAENDE[g]; if (!G) return null; const imRucksack = wo.startsWith("r"), n = imRucksack ? (inventar().anzahl || [])[Number(wo.slice(1))] || 1 : 1, a: Aktion[] = [];
@@ -209,11 +209,14 @@ function dingAktionen(wo: string, g: string): { kopf: string; farbe?: string; a:
   if (imRucksack && G.platz) a.push({ text: "Ausrüsten", sym: "🛡️", tat: () => anlegen(g) });
   if (imRucksack && G.trank) a.push(G.art === "Essen" ? { text: "Essen", sym: "🍞", tat: () => trinken(Number(wo.slice(1))) } : { text: "Trinken", sym: "🧪", tat: () => trinken(Number(wo.slice(1))) });
   /* Benutzen wie in OSRS: bei Dingen ohne eigenen Zweck (Stämme, Erze, Leder …) die erste Aktion; danach Werkstatt oder anderen Gegenstand antippen */
+  if (imRucksack && G.reise) { const i = Number(wo.slice(1)); /* #180: einmalige Reise (Wachtsiegel) – erst nachfragen, dann verbraucht; der Server prüft (Kampf, Ankerholm, Freigabe) und antwortet mit einem Text */
+    a.push({ text: "Benutzen", sym: "🧭", tat: () => setTimeout(() => aktionsMenue(innerWidth / 2, innerHeight / 2, [{ kopf: `${G.name} benutzen? Es zerfällt dabei.`, farbe: SELTENHEITEN[G.seltenheit] ? SELTENHEITEN[G.seltenheit].farbe : undefined,
+      aktionen: [{ text: "Reisen", sym: "🧭", tat: () => { reisen(i); } }, { text: "Abbrechen", sym: "✕", tat: () => { /* nichts */ } }] }]), 0) }); }
   if (g === REISEKARTE) a.push({ text: "Reisen", sym: "🗺", tat: () => setTimeout(() => wegsteinMenue(true), 0) }); /* Phase 9 (#102): einmal am Tag frei – der Server weiß, ob heute noch */
   if (imRucksack && g === "wegstein") a.push({ text: "Reiben", sym: "✨", tat: () => setTimeout(wegsteinMenue, 0) /* erst nach dem Schließen dieses Menüs */ });   /* Phase 3a: Ziele wählen, der Server reist */
-  if (imRucksack && !G.platz && !G.trank && g !== "splitter" && g !== "wegstein" && !petAusGegenstand(g)) a.push({ text: "Benutzen", sym: "✋", tat: () => { benutzen({ wo, g }); chatSystem(`${G.name} benutzen mit … (Werkstatt oder Gegenstand antippen)`); } });
-  a.push({ text: "Untersuchen", sym: "🔍", tat: () => untersuchen(g, () => { /* zurück */ }, () => { /* zu */ }) });
-  const d = imRucksack ? (inventar().daten || [])[Number(wo.slice(1))] : (inventar().angelegtD || {})[wo as Platz];
+  if (imRucksack && !G.platz && !G.trank && !G.reise && g !== "splitter" && g !== "wegstein" && !petAusGegenstand(g)) a.push({ text: "Benutzen", sym: "✋", tat: () => { benutzen({ wo, g }); chatSystem(`${G.name} benutzen mit … (Werkstatt oder Gegenstand antippen)`); } });
+  const d = imRucksack ? (inventar().daten || [])[Number(wo.slice(1))] : (inventar().angelegtD || {})[wo as Platz]; /* #79 / #197: Daten des Exemplars */
+  a.push({ text: "Untersuchen", sym: "🔍", tat: () => untersuchen(g, () => { /* zurück */ }, () => { /* zu */ }, d) });
   if (imRucksack && inventarAmServer() && ablegbar(g, d)) a.push({ text: "Fallen lassen", sym: "⬇️", tat: () => fallenLassen(Number(wo.slice(1))) }); /* #79: geladene Waffen nicht */
   return { kopf: anzeigeName(g, d) + (n > 1 ? ` ×${n}` : ""), farbe: SELTENHEITEN[G.seltenheit] ? SELTENHEITEN[G.seltenheit].farbe : undefined, a }; }
 /** Wegstein reiben: die freigeschalteten Ziele (shared/wegstein.ts) zur Wahl – oder warum es nicht geht */
@@ -281,10 +284,20 @@ function berufInfo(k: string): void {
 export function gegenstandUntersuchen(g: string, zurueck: () => void = () => { /* zurück */ }): void { untersuchen(g, zurueck, () => { /* zu */ }); }
 /** Bild eines Gegenstands auf eine Leinwand (Symbol oder Figurenebene/3D-Teil) – für das Ladenfenster */
 export function gegenstandMalen(c: HTMLCanvasElement, g: string): void { const G = GEGENSTAENDE[g]; if (!G) return; if (G.symbol) symbolMalen(c, G.symbol); else dingBild(c, G); }
-function untersuchen(g: string, zurueck: () => void, zu: () => void): void {
+/** #197: Besonderheiten eines Gegenstands, die werteVon nicht zeigt – aus den Effekt-Feldern gebaut (Schaden gegen Familien, Fähigkeit an Rüstung,
+ *  Ladung des Exemplars, nicht tauschbar/gebunden). d: Daten des Exemplars (Ladungen, gebunden), wenn bekannt */
+const FAMILIE_NAME: Record<string, string> = { wald: "Wesen des Waldes", untot: "Untote", wild: "wilde Tiere" };
+function besonderheiten(g: string, d?: { ladungen?: number; gebunden?: boolean; ladungArt?: string }): [string, string][] {
+  const G = GEGENSTAENDE[g]; if (!G) return []; const z: [string, string][] = [];
+  for (const [f, v] of Object.entries((G.waffe && G.waffe.gegen) || {})) z.push([`Gegen ${FAMILIE_NAME[f] || f}`, `+${Math.round(v * 100)} % Schaden`]);
+  if (G.passiv && !G.waffe) z.push(["Geladen", `${G.passiv.name}: ${Math.round(G.passiv.chance * 100)} % je Treffer – ${G.passiv.text}`]);
+  if (d && d.ladungen && d.ladungen > 0) z.push(["Ladung", d.ladungArt === "gruen" ? `${d.ladungen} / 1000 grün – Treffer heilen selten 1 LP` : `${d.ladungen} / 1000 (s)`]);
+  if (G.untauschbar) z.push(["Handel", "Nicht tauschbar"]); else if (d && d.gebunden) z.push(["Handel", "Gebunden – nicht handelbar"]);
+  return z; }
+function untersuchen(g: string, zurueck: () => void, zu: () => void, d?: { ladungen?: number; gebunden?: boolean }): void {
   const G = GEGENSTAENDE[g], f = $("#ez-konto"); f.hidden = true; f.innerHTML = "";
   const t = tafel("taschen eigen untersuchen", `<h2>${G.name}</h2><div class="zier"></div><p class="iart"><span class="isel s-${G.seltenheit}">${SELTENHEITEN[G.seltenheit].name}</span> · ${G.art}${G.platz ? " · " + PLAETZE.find((p) => p.id === G.platz)!.name : ""}</p>
-    <canvas class="igross" width="220" height="220" data-bild="${g}"></canvas><dl class="iwerte">${werteVon(G).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>${Object.values(SETS).filter((st) => st.teile.includes(g)).map((st) => { const an = aktiveSets(Object.values(inventar().angelegt)).includes(st), n = st.teile.filter((t) => Object.values(inventar().angelegt).includes(t)).length; return `<p class="iset${an ? " an" : ""}"><b>${st.name} (${n}/${st.teile.length})</b><br>${st.text}</p>`; }).join("")}
+    <canvas class="igross" width="220" height="220" data-bild="${g}"></canvas><dl class="iwerte">${werteVon(G).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}${besonderheiten(g, d).map(([k, v]) => `<dt class="ibes">${k}</dt><dd class="ibes">${v}</dd>`).join("")}</dl>${Object.values(SETS).filter((st) => st.teile.includes(g)).map((st) => { const an = aktiveSets(Object.values(inventar().angelegt)).includes(st), n = st.teile.filter((t) => Object.values(inventar().angelegt).includes(t)).length; return `<p class="iset${an ? " an" : ""}"><b>${st.name} (${n}/${st.teile.length})</b><br>${st.text}</p>`; }).join("")}
     <p class="klein">${G.text}</p><div class="reihe"><button type="button" class="haupt" data-t="zurueck">Zurück</button></div>`, zu); /* ✕ oder Esc: ganz schließen – das Spiel läuft weiter (früher blieb es gesperrt) */
   { const c = t.querySelector("canvas") as HTMLCanvasElement; if (G.symbol) symbolMalen(c, G.symbol); else dingBild(c, G); }
   (t.querySelector('[data-t="zurueck"]') as HTMLElement).addEventListener("click", (e) => { e.stopPropagation(); t.hidden = true; t.innerHTML = ""; zurueck(); });
@@ -452,7 +465,7 @@ function tabZeichnen(): void {
   const inv = inventar(), menge = (i: number) => (inv.anzahl || [])[i] || 1;
   const datenVon = (wo: string) => (wo.startsWith("r") ? (inv.daten || [])[Number(wo.slice(1))] : (inv.angelegtD || {})[wo as Platz]); /* #79 */
   const feld = (g: string | undefined, wo: string, platz?: Platz) => { const d = g ? datenVon(wo) : undefined, gl = geladen(d);
-    return `<button type="button" class="ifeld${g ? " voll" : ""}${tabWahl && tabWahl.wo === wo ? " gewaehlt" : ""}${benutzt() && benutzt()!.wo === wo ? " benutzt" : ""}" data-wo="${wo}"${g ? ` data-g="${g}"` : ""}${g ? ` title="${dingTitel(g, d)}"` : ""} aria-label="${g ? anzeigeName(g, d) : platz ? PLAETZE.find((p) => p.id === platz)!.name + " (leer)" : "leer"}">${gl ? `<span class="iladung" aria-hidden="true"><img src="../img/echtzeit/abzeichen_geladen.webp" alt=""><i>${d!.ladungen}</i></span>` : ""}${g ? `<canvas width="96" height="96" data-bild="${g}"></canvas>` : platz ? `<span class="leer">${PLATZBILD[platz]}</span>` : ""}${g && wo.startsWith("r") && menge(Number(wo.slice(1))) > 1 ? `<em class="menge">${menge(Number(wo.slice(1)))}</em>` : ""}</button>`; };
+    return `<button type="button" class="ifeld${g ? " voll" : ""}${tabWahl && tabWahl.wo === wo ? " gewaehlt" : ""}${benutzt() && benutzt()!.wo === wo ? " benutzt" : ""}" data-wo="${wo}"${g ? ` data-g="${g}"` : ""}${g ? ` title="${dingTitel(g, d)}"` : ""} aria-label="${g ? anzeigeName(g, d) : platz ? PLAETZE.find((p) => p.id === platz)!.name + " (leer)" : "leer"}">${gl ? `<span class="iladung${d!.ladungArt === "gruen" ? " gruen" : ""}" aria-hidden="true"><img src="../img/echtzeit/abzeichen_geladen.webp" alt=""><i>${d!.ladungen}</i></span>` : ""}${g ? `<canvas width="96" height="96" data-bild="${g}"></canvas>` : platz ? `<span class="leer">${PLATZBILD[platz]}</span>` : ""}${g && wo.startsWith("r") && menge(Number(wo.slice(1))) > 1 ? `<em class="menge">${menge(Number(wo.slice(1)))}</em>` : ""}</button>`; };
   let wahl = ""; if (tabWahl) { const G = GEGENSTAENDE[tabWahl.g], angelegt = !tabWahl.wo.startsWith("r"), n = angelegt ? 1 : menge(Number(tabWahl.wo.slice(1)));
     wahl = `<div class="twahl"><b>${G ? G.name : ""}${n > 1 ? " ×" + n : ""}</b><span class="reihe"><button type="button" data-t="untersuchen">Untersuchen</button>${angelegt ? `<button type="button" class="haupt" data-t="ablegen">Ablegen</button>` : `${inventarAmServer() ? `<button type="button" data-t="fallen">Fallen lassen</button>` : ""}${G && G.platz ? `<button type="button" class="haupt" data-t="anlegen">Anlegen</button>` : ""}`}<button type="button" data-t="weg" aria-label="Auswahl schließen">✕</button></span></div>`; }
   if (tabJetzt === "rucksack") neu = `<div class="kopf"><b>Rucksack</b><small>${inv.rucksack.length} / ${RUCKSACK_PLAETZE}</small></div><div class="traster">${Array.from({ length: RUCKSACK_PLAETZE }, (_, i) => feld(inv.rucksack[i], "r" + i)).join("")}</div>${wahl}`;
@@ -473,7 +486,7 @@ function tabKlick(e: Event): void {
   if (a === "werte") { ausruestungsWerte(); return; }
   const w = tabWahl; if (!w) return; const G = GEGENSTAENDE[w.g];
   if (a === "weg") tabWahl = null;
-  else if (a === "untersuchen") { untersuchen(w.g, () => { /* zurück: der Tab bleibt offen */ }, () => { /* schließen */ }); return; }
+  else if (a === "untersuchen") { untersuchen(w.g, () => { /* zurück: der Tab bleibt offen */ }, () => { /* schließen */ }, w.wo.startsWith("r") ? (inventar().daten || [])[Number(w.wo.slice(1))] : (inventar().angelegtD || {})[w.wo as Platz]); return; }
   else if (a === "ablegen" && G && G.platz) { if (!ablegen(G.platz)) { chatHinweis("Der Rucksack ist voll."); return; } tabWahl = null; }
   else if (a === "anlegen") { anlegen(w.g); tabWahl = null; }
   else if (a === "fallen") { fallenLassen(Number(w.wo.slice(1))); tabWahl = null; }
@@ -511,9 +524,14 @@ function werteZeichnen(): void {
   const zeile = (k: string, v: number) => `<span>${k}</span><b class="${v < 0 ? "minus" : v === 0 ? "null" : ""}">${vz(v)}</b>`;
   const werte = `<dl class="wwerte"><dt>Angriff</dt><dd>${zeile("Geschick", sum.geschick)}${zeile("Stärke", sum.staerke)}${zeile("Fernkampf", sum.fernAngriff)}${sum.fernStaerke ? zeile("Fern-Stärke", sum.fernStaerke) : ""}${zeile("Magie", sum.genau)}${sum.magieStaerke ? zeile("Magie-Stärke", sum.magieStaerke) : ""}</dd>
     <dt>Abwehr</dt><dd>${zeile("Nahkampf", ab.nah)}${zeile("Fernkampf", ab.fern)}${zeile("Magie", ab.magie)}</dd>
-    <dt>Waffe</dt><dd>${W ? `<span>Tempo</span><b>${W.ticks} Ticks</b><span>Reichweite</span><b>${W.art === "nah" || !(W.reich > 0) ? 1 : z(W.reich)}</b>` : `<span>Fäuste</span><b class="null">–</b>`}</dd></dl>`;
+    <dt>Waffe</dt><dd>${W ? `<span>Tempo</span><b>${W.ticks} Ticks</b><span>Reichweite</span><b>${W.art === "nah" || !(W.reich > 0) ? 1 : z(W.reich)}</b>` : `<span>Fäuste</span><b class="null">–</b>`}</dd>${(() => { /* #197, Wunsch des Nutzers: kurz – „+15 % gegen Wesen des Waldes“, beim kompletten Satz nur der Effekt */
+      const kurz: string[] = []; for (const p of PLAETZE) { const G = an[p.id] ? GEGENSTAENDE[an[p.id]!] : undefined; if (!G) continue;
+        for (const [f, v] of Object.entries((G.waffe && G.waffe.gegen) || {})) kurz.push(`+${Math.round(v * 100)} % gegen ${FAMILIE_NAME[f] || f}`);
+        if (G.passiv) kurz.push(`${G.passiv.name}: ${Math.round(G.passiv.chance * 100)} % je Treffer`); }
+      for (const x of aktiveSets(Object.values(an))) kurz.push(x.heilung ? `${x.name}: ${Math.round(x.heilung.chance * 100)} % Chance, Treffer heilen ${Math.round(x.heilung.anteil * 100)} %` : `${x.name}: ${x.text}`);
+      return kurz.length ? `<dt>Besonderheiten</dt><dd>${kurz.map((t) => `<span class="wbes">${t}</span>`).join("")}</dd>` : ""; })()}</dl>`;
   const feld = (g: string | undefined, p: Platz) => { const d = g ? (inventar().angelegtD || {})[p] : undefined; /* #79: geladen – Abzeichen und Ladungen */
-    return `<button type="button" class="ifeld${g ? " voll" : ""}" data-wo="${p}"${g ? ` data-g="${g}" title="${dingTitel(g, d)}"` : ""} aria-label="${g ? anzeigeName(g, d) : PLAETZE.find((x) => x.id === p)!.name + " (leer)"}">${geladen(d) ? `<span class="iladung" aria-hidden="true"><img src="../img/echtzeit/abzeichen_geladen.webp" alt=""><i>${d!.ladungen}</i></span>` : ""}${g ? `<canvas width="96" height="96" data-bild="${g}"></canvas>` : `<span class="leer">${PLATZBILD[p]}</span>`}</button>`; };
+    return `<button type="button" class="ifeld${g ? " voll" : ""}" data-wo="${p}"${g ? ` data-g="${g}" title="${dingTitel(g, d)}"` : ""} aria-label="${g ? anzeigeName(g, d) : PLAETZE.find((x) => x.id === p)!.name + " (leer)"}">${geladen(d) ? `<span class="iladung${d!.ladungArt === "gruen" ? " gruen" : ""}" aria-hidden="true"><img src="../img/echtzeit/abzeichen_geladen.webp" alt=""><i>${d!.ladungen}</i></span>` : ""}${g ? `<canvas width="96" height="96" data-bild="${g}"></canvas>` : `<span class="leer">${PLATZBILD[p]}</span>`}</button>`; };
   const html = `<div class="kopf"><b>Werte der Ausrüstung</b><button type="button" class="tzu" data-wzu="1" aria-label="Schließen">✕</button></div>
     <div class="wrumpf"><div class="kreuz">${PLAETZE.map((p) => feld(an[p.id], p.id)).join("")}</div><div class="buehne"><img alt="" hidden><small>Held · Level ${heldenlevel(skillsLesen())}</small></div>${werte}</div>`;
   if ((el as HTMLElement & { _h?: string })._h !== html) { (el as HTMLElement & { _h?: string })._h = html; el.innerHTML = html;

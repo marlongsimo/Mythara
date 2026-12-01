@@ -16,6 +16,7 @@ import { join } from "node:path";
 import { WELT } from "./laden.mjs";
 
 const DATEI = join(WELT, "sammelstellen.json"), C = 32;
+const ALLE = join(WELT, "festland", "sammelstellen_alle.json"), QUELLE = existsSync(ALLE) ? ALLE : DATEI;   /* A5: vollständige Liste (stabile Gruppen), die Spieldatei ist ausgedünnt */
 const BIB = new Map(JSON.parse(readFileSync(join(WELT, "bibliothek", "objekte.json"), "utf8")).objekte.map((o) => [o.id, o]));
 const lies = (f) => (existsSync(join(WELT, f)) ? JSON.parse(readFileSync(join(WELT, f), "utf8")) : {});
 const HOLZ_ARTEN = ["eiche", "tanne", "eibe", "moorweide", "kernbaum", "weltenbaum"], ERZ_ARTEN = ["kupfer", "eisen", "schwarzeisen", "sterneisen", "splittereisen", "ureisen"];
@@ -143,7 +144,7 @@ ORTE.hinterpass = [6922, 5524];   /* Ende des Passwegs Richtung Frostkrone */
 /* Hochlande füllen: an jedem Weg alle ~30 Felder eine Gruppe in Reichweite – fehlt eine, kommt abwechselnd Holz (Eiche bis Eibe) oder Erz (Eisen bis Sterneisen) dazu.
    Die schon gesetzten Gruppen „… am Weg (Hochlande n)“ behalten Namen und Platz (shared/ hat sie übernommen); neue Punkte bekommen die nächste freie Nummer. */
 const RE_WEG = /^(Bäume|Adern) am Weg \(Hochlande (\d+)\)$/;
-{ const altG = !process.argv.includes("--neu") && existsSync(DATEI) ? JSON.parse(readFileSync(DATEI, "utf8")) : { lichtungen: [], senken: [] };
+{ const altG = !process.argv.includes("--neu") && existsSync(QUELLE) ? JSON.parse(readFileSync(QUELLE, "utf8")) : { lichtungen: [], senken: [] };
   const mitte = (g) => { const pts = g.baeume || g.adern; return [g.x ?? pts.reduce((s, p) => s + p.x, 0) / pts.length, g.y ?? pts.reduce((s, p) => s + p.y, 0) / pts.length]; };
   const bisher = [...altG.lichtungen, ...altG.senken].filter((g) => RE_WEG.test(g.name) && !(g.baeume || g.adern).some((p) => inStadt(p.x, p.y, 6)));
   let i = Math.max(0, ...[...altG.lichtungen, ...altG.senken].map((g) => +(RE_WEG.exec(g.name)?.[2] || 0)));
@@ -154,7 +155,7 @@ const RE_WEG = /^(Bäume|Adern) am Weg \(Hochlande (\d+)\)$/;
       PLAN.push(i % 2 ? [id, "holz", i % 4 === 1 ? ["eiche", "tanne", "tanne"] : ["tanne", "eibe", "eibe"], `Bäume am Weg (Hochlande ${i})`] : [id, "erz", i % 4 === 2 ? ["eisen", "eisen", "schwarzeisen"] : ["schwarzeisen", "sterneisen", "sterneisen"], `Adern am Weg (Hochlande ${i})`]); } } }
 /* Fahle Weiten (#171): wie in den Hochlanden an jedem Weg alle ~30 Felder eine Gruppe in Reichweite (Stufe wie Süden/Westen), Namen stabil, nicht in Grauwachts Mauern */
 const RE_FW = /^(Bäume|Adern) am Weg \(Fahle Weiten (\d+)\)$/, GWM = FWO.grauwacht?.mauer, inGrauwacht = (x, y, r = 0) => GWM && x > GWM[0] - r && x < GWM[2] + r && y > GWM[1] - r && y < GWM[3] + r;
-{ const altG = !process.argv.includes("--neu") && existsSync(DATEI) ? JSON.parse(readFileSync(DATEI, "utf8")) : { lichtungen: [], senken: [] };
+{ const altG = !process.argv.includes("--neu") && existsSync(QUELLE) ? JSON.parse(readFileSync(QUELLE, "utf8")) : { lichtungen: [], senken: [] };
   const mitte = (g) => { const pts = g.baeume || g.adern; return [g.x ?? pts.reduce((s, p) => s + p.x, 0) / pts.length, g.y ?? pts.reduce((s, p) => s + p.y, 0) / pts.length]; };
   const bisher = [...altG.lichtungen, ...altG.senken].filter((g) => RE_FW.test(g.name) && !(g.baeume || g.adern).some((p) => inGrauwacht(p.x, p.y, 6)));
   let i = Math.max(0, ...[...altG.lichtungen, ...altG.senken].map((g) => +(RE_FW.exec(g.name)?.[2] || 0)));
@@ -166,7 +167,7 @@ const RE_FW = /^(Bäume|Adern) am Weg \(Fahle Weiten (\d+)\)$/, GWM = FWO.grauwa
 
 /* Ockerlande (#172): an jedem Weg alle ~30 Felder eine Gruppe in Reichweite (Stufen wie Glutsande), Namen stabil, nicht in Rotlehm */
 const RE_OK = /^(Bäume|Adern) am Weg \(Ockerlande (\d+)\)$/, RL = OKO.orte?.rotlehm, inRotlehm = (x, y, r = 0) => RL && x > RL[0] - 66 - r && x < RL[0] + 74 + r && y > RL[1] - 50 - r && y < RL[1] + 54 + r;
-{ const altG = !process.argv.includes("--neu") && existsSync(DATEI) ? JSON.parse(readFileSync(DATEI, "utf8")) : { lichtungen: [], senken: [] };
+{ const altG = !process.argv.includes("--neu") && existsSync(QUELLE) ? JSON.parse(readFileSync(QUELLE, "utf8")) : { lichtungen: [], senken: [] };
   const mitte = (g) => { const pts = g.baeume || g.adern; return [g.x ?? pts.reduce((s, p) => s + p.x, 0) / pts.length, g.y ?? pts.reduce((s, p) => s + p.y, 0) / pts.length]; };
   let i = Math.max(0, ...[...altG.lichtungen, ...altG.senken].map((g) => +(RE_OK.exec(g.name)?.[2] || 0)));
   for (const g of [...altG.lichtungen, ...altG.senken].filter((g) => RE_OK.test(g.name))) { const id = "okweg_alt_" + RE_OK.exec(g.name)[2]; ORTE[id] = mitte(g).map(Math.round); PLAN.push([id, g.baeume ? "holz" : "erz", (g.baeume || g.adern).map((p) => p.art), g.name]); }
@@ -180,7 +181,7 @@ if (HL.hauptstadt) { const [wx, wy] = HL.hauptstadt.tore.west, [ox, oy] = HL.hau
   PLAN.push(["steinhag_osttor", "erz", ["eisen", "eisen", "schwarzeisen"], "Adern vor dem Osttor"], ["steinhag_westtor", "holz", ["eiche", "tanne", "tanne"], "Bäume vor dem Westtor"]); }
 
 /* ───── Suche ───── */
-const alt = !process.argv.includes("--neu") && existsSync(DATEI) ? JSON.parse(readFileSync(DATEI, "utf8")) : { lichtungen: [], senken: [] };
+const alt = !process.argv.includes("--neu") && existsSync(QUELLE) ? JSON.parse(readFileSync(QUELLE, "utf8")) : { lichtungen: [], senken: [] };
 const altNach = new Map([...alt.lichtungen.map((l) => [l.name, { ...l, typ: "holz" }]), ...alt.senken.map((s) => [s.name, { ...s, typ: "erz" }])]);
 for (const [n, g] of altNach) { const pts = g.baeume || g.adern; if (pts.some((p) => inStadt(p.x, p.y, 6) || inGrauwacht(p.x, p.y, 6))) altNach.delete(n); }   /* in der Stadtmauer: neu setzen */
 const gesetzt = []; /* [x, y, r] */
@@ -220,6 +221,10 @@ for (const [ort, typ, arten, name] of PLAN) {
   if (erz) senken.push({ name, ort, x: +f.cx.toFixed(1), y: +f.cy.toFixed(1), r: einzeln ? 3 : 5, adern: pts, ...zusatz }); else lichtungen.push({ name, ort, baeume: pts, ...zusatz });
   gesetzt.push([f.cx, f.cy, f.R]); bericht.push(`${name}: ${Math.round(Math.hypot(f.cx - ORTE[ort][0], f.cy - ORTE[ort][1]))} Felder vom Ort`); }
 for (const g of [...lichtungen.flatMap((l) => l.baeume), ...senken.flatMap((s) => s.adern)]) if (![...HOLZ_ARTEN, ...ERZ_ARTEN].includes(g.art)) throw new Error("unbekannte Art " + g.art);
-writeFileSync(DATEI, JSON.stringify({ _hinweis: "Erzeugt von werkzeug/welt/sammelstellen.mjs (#142): Holzfäller-Bäume (lichtungen) und Erzadern (senken) in Gruppen nahe den Orten, Weltfelder, Format wie shared/holz_standorte.json und shared/bergbau_standorte.json. lichtungen.mjs schneidet sie frei; ins Spiel kommen sie über die Standortdateien in shared/.",
+writeFileSync(ALLE, JSON.stringify({ _hinweis: "Erzeugt von werkzeug/welt/sammelstellen.mjs (#142): Holzfäller-Bäume (lichtungen) und Erzadern (senken) in Gruppen nahe den Orten, Weltfelder, Format wie shared/holz_standorte.json und shared/bergbau_standorte.json. lichtungen.mjs schneidet sie frei; ins Spiel kommen sie über die Standortdateien in shared/.",
   lichtungen, senken }, null, 1) + "\n");
+/* Skilling-Orte ausdünnen (KANON, Freigabe 28.11., A5): Gruppen aus welt/skilling_auswahl.json („weg“, Name) fallen in der Spieldatei weg */
+const AW = join(WELT, "skilling_auswahl.json"), AUSW = existsSync(AW) ? JSON.parse(readFileSync(AW, "utf8")).weg : { holz: [], erz: [] }, wegH = new Set(AUSW.holz), wegE = new Set(AUSW.erz);
+writeFileSync(DATEI, JSON.stringify({ _hinweis: "Erzeugt von werkzeug/welt/sammelstellen.mjs (#142): Holzfäller-Bäume (lichtungen) und Erzadern (senken) in Gruppen nahe den Orten, Weltfelder, Format wie shared/holz_standorte.json und shared/bergbau_standorte.json. lichtungen.mjs schneidet sie frei; ins Spiel kommen sie über die Standortdateien in shared/.",
+  lichtungen: lichtungen.filter((l) => !wegH.has(l.name)), senken: senken.filter((s) => !wegE.has(s.name)) }, null, 1) + "\n");
 console.log(bericht.join("\n")); console.log(`Sammelstellen: ${lichtungen.length} Baumgruppen (${lichtungen.reduce((s, l) => s + l.baeume.length, 0)} Bäume), ${senken.length} Senken (${senken.reduce((s, l) => s + l.adern.length, 0)} Adern)`);

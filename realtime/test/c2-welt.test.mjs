@@ -25,7 +25,7 @@ try {
   await objekt(ute, C2, "c2_kreis_moor"); await objekt(ute, C2, "c2_kreis_insel");
   check(erl(ute, C2, "lauschen_moor") && erl(ute, C2, "lauschen_insel"), "An beiden Steinkreisen gelauscht");
   { let ueber = ""; const t0 = Date.now(); await stelle(ute, 6213, 6716); const z = await kampf("ute", 6213, 6716); const AK = ["rabenpriester_akoluth", "rabenpriester_akoluth_speer"];
-    while (!(erl(ute, C2, "siegel") && anzahl(ute, "federsiegel") >= 3) && Date.now() - t0 < 200000) { await kaempfen(z, AK, (n) => n >= 1, 60000); await schlaf(800);
+    while (!(erl(ute, C2, "siegel") && anzahl(ute, "federsiegel") >= 3) && Date.now() - t0 < 330000) { /* unter Last (CI, 4 gleichzeitig) kamen in 200 s nur 2 Siegel */ await kaempfen(z, AK, (n) => n >= 1, 60000); await schlaf(800);
       for (const b of ute.boden.filter((x) => x.g === "federsiegel")) { /* unter Last kam „aufheben“ vor der neuen Stelle an (zu weit): kurz warten, ein zweiter Versuch */
         for (let v = 0; v < 2 && ute.boden.some((x) => x.i === b.i); v++) { await stelle(ute, b.x, b.y); await schlaf(400 + v * 800); sende(ute, { t: "aufheben", id: b.i }); await warte(ute, (m) => m.t === "inventar", 3000); await schlaf(300); }
         const z = QB.zaehler(C2, ute.b[C2.id] || "", "siegel"), n = anzahl(ute, "federsiegel"); if (!erl(ute, C2, "siegel") && z > n || erl(ute, C2, "siegel") && n < 3 && !ueber) ueber = `Zähler ${z}${erl(ute, C2, "siegel") ? " (erledigt)" : ""} bei ${n} Siegeln im Rucksack`; } } /* #158: je aufgehobenem Siegel genau eins weiter */

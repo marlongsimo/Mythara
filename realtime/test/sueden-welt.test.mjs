@@ -144,7 +144,7 @@ try {
   for (const id of ["s2_summen_1", "s2_summen_2", "s2_summen_3", "s2_stock"]) { const o = S2.objekte.find((x) => x.id === id); await stelle(ute, o.x, o.y - 1); await ding(ute, id); }
   check(QB.erledigt(S2, ute.b[S2.id], "stock"), "Dem Summen gefolgt, den Stock aufgerichtet");
   { let i = 0; const t0 = Date.now(); while (anzahl(ute, "ringelblume") < 6 && Date.now() - t0 < 90000) { const [x, y, id] = RINGEL[i++ % 3]; await sammeln(ute, "kraut", id, x, y, "ringelblume", Math.min(6, anzahl(ute, "ringelblume") + 1), 15000); }
-    check(anzahl(ute, "ringelblume") >= 6 && QB.erledigt(S2, ute.b[S2.id], "blumen"), `Sechs Ringelblumen mit der Sichel (${anzahl(ute, "ringelblume")})`); }
+    check(anzahl(ute, "ringelblume") >= 6 && QB.erledigt(S2, ute.b[S2.id], "blumen"), `Sechs Ringelblumen mit der Hand (${anzahl(ute, "ringelblume")})`); }
   /* auf langsamen Rechnern kommt beim Sammeln manchmal eine Blume mehr – darum relativ prüfen */
   { const rb = anzahl(ute, "ringelblume"); await zu(ute, fig(S2, "mira")); await rede(ute, "mira"); await sag(ute, "mira", "blumen_mira"); await schlaf(300);
     check(QB.erledigt(S2, ute.b[S2.id], "mira") && anzahl(ute, "ringelblume") === rb - 3, "Drei Ringelblumen an Mira in der Waldmark"); }
@@ -156,7 +156,7 @@ try {
     await zu(ute, fig(M, "mira")); await rede(ute, "mira"); await sag(ute, "mira", "annehmen"); await schlaf(400);
     check(stand(ute, M).phase === "laeuft" && anzahl(ute, "leeres_flaeschchen") >= 1, "Ute nimmt Miras Rezeptbuch an und bekommt ein leeres Fläschchen");
     let i = 0; const t0 = Date.now(); while (anzahl(ute, "wegerich") < 5 && Date.now() - t0 < 90000) { const [x, y, id] = WEG[i++ % 3]; await sammeln(ute, "kraut", id, x, y, "wegerich", Math.min(5, anzahl(ute, "wegerich") + 1), 15000); }
-    check(QB.erledigt(M, ute.b[M.id], "wegerich"), `Fünf Wegerich mit der Sichel (${anzahl(ute, "wegerich")})`);
+    check(QB.erledigt(M, ute.b[M.id], "wegerich"), `Fünf Wegerich mit der Hand (${anzahl(ute, "wegerich")})`);
     const r = await herstellen(ute, 6420.9 - 1.2, 6438.6, "brauen_kleiner_heiltrank");
     check(r === "ok" && QB.erledigt(M, ute.b[M.id], "trank"), `Kleiner Heiltrank am Kessel im Kräuterhaus (${r})`);
     await zu(ute, fig(M, "hedda")); await rede(ute, "hedda"); await sag(ute, "hedda", "kraut_blau"); await schlaf(300);

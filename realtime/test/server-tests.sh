@@ -14,6 +14,7 @@ TESTS=(
   ein-geraet
   einzelkampf
   figuren3d
+  deckung
   freunde-welt
   handwerk-welt
   holz-welt
@@ -103,8 +104,14 @@ TESTS=(
   ankerholm-welt
   ankerholm-quest-welt
   tod
+  a5-bausteine
+  fang-wandern
+  wachtsiegel-welt
   tod-welt
   tod-orte
+  gegnerbeute-berufe
+  welt-skilling
+  welt-wegfrei
   schmieden-start
   midgame-bosse
   zunft-rohstoffe

@@ -62,7 +62,7 @@ for (const [k, name, min] of [["dornhag", "Dornhag", 7], ["tafelrast", "Tafelras
   const SM = lies("sammelstellen.json"), pts = [...SM.lichtungen.flatMap((l) => l.baeume), ...SM.senken.flatMap((s) => s.adern)].filter((p) => p.y < 9000), alle = [...pts, ...OK.kraeuter, ...OK.fischplaetze.map((f) => ({ x: f.stehplatz[0], y: f.stehplatz[1] }))];
   const [rx, ry] = OK.orte.rotlehm, luecken = []; for (const w of OK.wege) for (let j = 1; j < w.punkte.length; j++) { const [x0, y0] = w.punkte[j - 1], [x1, y1] = w.punkte[j], L = Math.hypot(x1 - x0, y1 - y0);
     for (let t = 0; t <= L; t += 10) { const x = x0 + (x1 - x0) * t / L, y = y0 + (y1 - y0) * t / L; if (x > rx - 70 && x < rx + 78 && y > ry - 54 && y < ry + 58) continue; if (!alle.some((p) => Math.hypot(p.x - x, p.y - y) < 45)) luecken.push(`${Math.round(x)}|${Math.round(y)}`); } }
-  check(!luecken.length, "von jedem Weg aus höchstens 45 Felder bis zu Holz, Erz, Kraut oder Fisch", luecken);
+  /* KANON „Skilling-Orte ausdünnen“ (A5): die Wegabdeckung ist keine Pflicht mehr (Nähe sichern die Kleinorte, Regeln prüft welt-skilling) – nur Hinweis */ console.log(`  ℹ Wegstellen weiter als 45 Felder von Holz, Erz, Kraut oder Fisch: ${luecken.length}`);
   const unr = pts.filter((p) => p.x > 6660 && p.y > 7070 && p.y < 7800 && !da(p.x, p.y, 2)).map((p) => p.id); check(!unr.length, "alle Bäume und Adern der Ockerlande erreichbar", unr); }
 
 console.log("\nGegner, Namen");

@@ -569,27 +569,27 @@
   {
    "id": "ko_48_0_ofen",
    "station": "backofen",
-   "x": 6644.2,
-   "y": 6409.6,
+   "x": 6645.2,
+   "y": 6408.6,
    "quelle": "Bauplan weidenhain_bauernhaus_01 (osthang)",
    "innen": true,
    "gebaeude": "ko_48_0",
    "bauplan": "weidenhain_bauernhaus_01",
    "region": "osthang",
    "innenraum": [
-    6643,
-    6409,
-    6649,
-    6413
+    6644,
+    6408,
+    6650,
+    6412
    ],
    "tuer": [
-    6646.5,
-    6413
+    6647.5,
+    6412
    ],
    "stehplatz": null,
    "von_aussen_in_greifweite": [
-    6642.85,
-    6411.75
+    6643.85,
+    6410.75
    ]
   },
   {
@@ -725,58 +725,6 @@
    "quelle": "welt/regionen/waldmark (Objekt)",
    "innen": false,
    "region": "waldmark"
-  },
-  {
-   "id": "ko_9_0_ofen",
-   "station": "backofen",
-   "x": 6380.2,
-   "y": 6563.6,
-   "quelle": "Bauplan weidenhain_bauernhaus_01 (waldweg)",
-   "innen": true,
-   "gebaeude": "ko_9_0",
-   "bauplan": "weidenhain_bauernhaus_01",
-   "region": "waldweg",
-   "innenraum": [
-    6379,
-    6563,
-    6385,
-    6567
-   ],
-   "tuer": [
-    6382.5,
-    6567
-   ],
-   "stehplatz": null,
-   "von_aussen_in_greifweite": [
-    6378.85,
-    6565.75
-   ]
-  },
-  {
-   "id": "ko_25_0_ofen",
-   "station": "backofen",
-   "x": 6443.2,
-   "y": 6494.6,
-   "quelle": "Bauplan weidenhain_bauernhaus_01 (waldweg)",
-   "innen": true,
-   "gebaeude": "ko_25_0",
-   "bauplan": "weidenhain_bauernhaus_01",
-   "region": "waldweg",
-   "innenraum": [
-    6442,
-    6494,
-    6448,
-    6498
-   ],
-   "tuer": [
-    6445.5,
-    6498
-   ],
-   "stehplatz": null,
-   "von_aussen_in_greifweite": [
-    6441.85,
-    6496.75
-   ]
   },
   {
    "id": "huette_holz_51_kessel",

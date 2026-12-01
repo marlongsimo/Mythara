@@ -7,6 +7,7 @@
  *   · XP fürs Verarbeiten = 50 % der Sammel-XP, die in den Zutaten steckt; Schmelzen 30 % der Erz-XP. Nur Garn stapelt.
  * Die XP stehen im Inventar des Helden (Feld „berufe“, Schlüssel „handwerk“) – keine neue Tabelle.
  */
+import type { LadungArt } from "./gegenstaende";
 import { berufAn } from "./berufe";
 import { BERUF_KRAEUTER, KESSEL, SUD_FEHLSCHLAG } from "./kraeuter";
 import { H_QUESTS } from "./hochlande";
@@ -88,6 +89,8 @@ export interface Rezept { id: string; station: StationId; ergebnis: string; leve
   /** Kräuterkunde (#133): XP und Level dieses Berufs statt des Berufs der Werkstatt (Brauen am Kessel) */ beruf?: string;
   /** Fehlschlag statt Anbrennen: Grundchance auf Rezeptstufe und ab wie vielen Leveln darüber nie (Trüber Sud: 25 %, 20) */ brenn?: { grund: number; bis: number };
   /** so viele Stück je Herstellen (Standard 1; Eisenbänder: 2 je Barren) */ menge?: number;
+  /** #180: Laden an der Waffe (ergebnis „ladung:@waffe“) mit dieser Art – z. B. „gruen“ (Grünlicht-Kern) */ ladungArt?: LadungArt;
+  /** #180 Aufwertung (Fellfutter, Chitinplatten, Wachtstahl): das Ergebnis übernimmt die Daten (gebunden) der ersten Zutat – dem Stück, das aufgewertet wird */ aufwertung?: boolean;
   /** Waffe laden (ergebnis „ladung:@waffe“ / „entladen:@waffe“): nur für eine angelegte Waffe dieser Seltenheit (Phase 5b) */ fuer?: string;
   /** Station mit Wartezeit (Räucherhütte, #102): die Zutaten gehen sofort hinein, nach so vielen Sekunden holt man alles ab (XP beim Abholen, brennt nicht an); ein Auftrag je Spieler */ warten?: number }
 export const REZEPTE: Rezept[] = [];
@@ -217,7 +220,7 @@ fisch("glutwels", 65, 220, "Fisch"); /* Phase 9 (#86): Kochen 65 */
   B("glutwurz_feuertrank", 80, 240, [["glutwurz", 1], ["nebelkraut", 1]]); B("splittersicht", 85, 270, [["glutwurz", 1], ["seelenlicht", 1]]);
   B("splitterlilien_trank", 90, 300, [["splitterlilie", 1], ["mondsalbei", 1]]);
   for (const K of KESSEL) WERKSTAETTEN.push({ id: K.id, station: "kessel", x: K.x, y: K.y, ort: K.region }); /* Kräuterhaus Waldmark, Heddas Hütte (Welt #35, #45) */
-  dazu({ id: "sichel", station: "werkbank", ergebnis: "sichel", level: 1, zutaten: [{ g: ["stamm_eiche"], n: 1 }, { g: ["barren_kupfer"], n: 1 }], xp: 20, ticks: 4, stufe: 0, gruppe: "Werkzeug" }); }
+  /* A5 (KANON „Kräuter mit der Hand“): die Sichel fällt weg – kein Rezept mehr; vorhandene Sicheln bleiben als Gegenstand und lassen sich verkaufen */ }
 /* Süden (#126): Fleisch und Gerichte (Heil-Staffel wie die Fische: 3 · 5 · 7 · 9) */
 dazu({ id: "hasenbraten", station: "feuer", ergebnis: "hasenbraten", level: 5, zutaten: [{ g: ["hasenfleisch"], n: 1 }], xp: 30, ticks: 4, stufe: 0, gruppe: "Braten", verbrannt: "fleisch_verbrannt" });
 dazu({ id: "rinderbraten", station: "herd", ergebnis: "rinderbraten", level: 12, zutaten: [{ g: ["kuhfleisch"], n: 1 }], xp: 50, ticks: 5, stufe: 0, gruppe: "Braten", verbrannt: "fleisch_verbrannt" });
@@ -307,6 +310,35 @@ WERKSTAETTEN.push({ id: "werkbank_saegemuehle", station: "werkbank", x: 6395, y:
 WERKSTAETTEN.push({ id: "werkbank_weidenhain", station: "werkbank", x: 6447, y: 6671.5, ort: "weidenhain", schalter: "werkstatt_weidenhain", gesperrt: "Tebbes Werkbank. Er lässt erst jemanden ran, wenn das Wehr wieder hält.",
   bereich: [6443.5, 6672.9, 6448.5, 6675] /* nur von vorn (Welt, #64): der Schuppen ist im Gehraster ein voller Block, hinten liegt die Rückwand */ });
 
+/* ───────── A5 (#180, doku/konzepte/gegnerbeute-berufe.md, vom Nutzer abgesegnet 27./28.11.): Gegnerbeute in die Berufe – nur neue Rezepte, keine neuen Rohstoffe.
+   Hier die fünf, die ohne neue Bausteine auskommen; Köder, Leichtfuß, Aufwertungen, Wachtsiegel und grüne Ladung folgen mit Systeme. Werte und XP: Integration (Staffel der Nachbarrezepte). ───────── */
+dazu({ id: "krebsscheren_salzkruste", station: "feuer", ergebnis: "krebsscheren_salzkruste", level: 38, zutaten: [{ g: ["krebsschere"], n: 1 }, { g: ["salz"], n: 1 }], xp: 120, ticks: 5, stufe: 0, gruppe: "Kruste", verbrannt: "fleisch_verbrannt" });
+dazu({ id: "scherenragout", station: "kessel", ergebnis: "scherenragout", level: 55, zutaten: [{ g: ["krebsschere"], n: 1 }, { g: ["wolfsfleisch"], n: 1 }, { g: ["krug_wasser"], n: 1 }], xp: 190, ticks: 6, stufe: 0, gruppe: "Suppe", verbrannt: "suppe_verbrannt" });
+for (const [id, level, xp, z] of [["panzersud", 42, 85, [["eisenhut", 1], ["krebsschere", 1]]], ["steinhaut_sehr_stark", 65, 150, [["eisenhut", 2], ["chitin", 1]]]] as [string, number, number, [string, number][]][])
+  dazu({ id: "brauen_" + id, station: "kessel", ergebnis: id, level, xp, ticks: 4, stufe: 0, gruppe: "Brauen", beruf: BERUF_KRAEUTER,
+    zutaten: [...z.map(([g, n]) => ({ g: [g], n })), { g: ["leeres_flaeschchen"], n: 1 }], verbrannt: "trueber_sud", brenn: SUD_FEHLSCHLAG });
+dazu({ id: "fellhaube", station: "werkbank", ergebnis: "fellhaube", level: 40, zutaten: [{ g: ["wolfsfell"], n: 3 }, { g: ["garn"], n: 1 }], xp: 200, ticks: 9, stufe: 0, gruppe: "Fell" });
+
+/* ───────── A5 (#180) mit den Bausteinen von Systeme (351fcc2ed): Federköder, Leichtfuß-Trank, Aufwertungen (Fellfutter, Chitinplatten, Wachtstahl),
+   Wachtsiegel (einmalige Reise nach Grauwacht) und grüne Ladung. Aufwertung „+1 Stufe“: legendäre Stücke bekommen die Abwehr der mythischen Stufe
+   (Chitin nur die Fernkampf-Abwehr), Anforderung = Rezeptstufe – Werte in gegenstaende.ts (A5-Block) ───────── */
+export const AUFWERTUNGEN: { mittel: string; station: StationId; level: number; stuecke: [string, number][]; endung: string }[] = [
+  { mittel: "fellfutter", station: "werkbank", level: 55, stuecke: [["jaegerkapuze_legendaer", 1], ["jaegerwams_legendaer", 2], ["jaegerhose_legendaer", 1]], endung: "_fell" },
+  { mittel: "chitinplatten", station: "amboss", level: 60, stuecke: [["sternenschild_legendaer", 2]], endung: "_chitin" },
+  { mittel: "wachtstahl", station: "amboss", level: 60, stuecke: [["eisenwachthelm_legendaer", 1], ["eisenwacht_legendaer", 2], ["eisenbeinschienen_legendaer", 2]], endung: "_wachtstahl" },
+];
+dazu({ id: "fellfutter", station: "werkbank", ergebnis: "fellfutter", level: 55, zutaten: [{ g: ["wolfsfell"], n: 2 }, { g: ["garn"], n: 1 }], xp: 150, ticks: 5, stufe: 0, gruppe: "Fell" });
+dazu({ id: "chitinplatten", station: "amboss", ergebnis: "chitinplatten", level: 60, zutaten: [{ g: ["chitin"], n: 2 }, { g: ["barren_splittereisen"], n: 1 }], xp: 170, ticks: 5, stufe: 0, gruppe: "Beschläge" });
+dazu({ id: "wachtstahl", station: "esse", ergebnis: "wachtstahl", level: 60, zutaten: [{ g: ["barren_eisen"], n: 1 }, { g: ["wachtstein"], n: 1 }], xp: 140, ticks: 3, stufe: 0, gruppe: "Barren" });
+for (const A of AUFWERTUNGEN) for (const [stueck, n] of A.stuecke)
+  dazu({ id: stueck + A.endung, station: A.station, ergebnis: stueck + A.endung, level: A.level, zutaten: [{ g: [stueck], n: 1 }, { g: [A.mittel], n }], xp: 60 * n, ticks: 4, stufe: 0, gruppe: "Aufwertung", aufwertung: true });
+dazu({ id: "federkoeder", station: "werkbank", ergebnis: "federkoeder", level: 25, zutaten: [{ g: ["federn"], n: 1 }, { g: ["garn"], n: 1 }], xp: 30, ticks: 2, stufe: 0, gruppe: "Köder", beruf: "fischen", menge: 5 });
+dazu({ id: "brauen_leichtfuss_trank", station: "kessel", ergebnis: "leichtfuss_trank", level: 30, xp: 60, ticks: 4, stufe: 0, gruppe: "Brauen", beruf: BERUF_KRAEUTER,
+  zutaten: [{ g: ["federn"], n: 1 }, { g: ["wegerich"], n: 1 }, { g: ["leeres_flaeschchen"], n: 1 }], verbrannt: "trueber_sud", brenn: SUD_FEHLSCHLAG });
+dazu({ id: "wachtsiegel", station: "bindestein", ergebnis: "wachtsiegel", level: 50, zutaten: [{ g: ["wachtstein"], n: 1 }, { g: ["splitter"], n: 25 }], xp: 40, ticks: 2, stufe: 0, gruppe: "Siegel" });
+for (const [sel, W] of Object.entries(WAFFE_LADEN))
+  dazu({ id: `waffe_laden_${sel}_gruen`, station: "bindestein", ergebnis: "ladung:" + AN_WAFFE, fuer: sel, level: Math.max(55, W.level), zutaten: [{ g: ["splitter"], n: 1 }, { g: ["gruenlicht_kern"], n: 1 }],
+    xp: W.xp + 3, ticks: 1, stufe: 0, gruppe: "Waffe laden", ladungArt: "gruen" });
 /* A3 (KANON „Schmieden ab Stufe 1“, Wunsch des Nutzers 28.11.): auf Schmieden 1 gab es außer Quest-Teilen nichts am Amboss –
    Trainingsschwert und Trainingsschild aus je einem Kupferbarren, kleine XP; die Gegenstände bleiben, wie sie sind */
 dazu({ id: "ritterschwert", station: "amboss", ergebnis: "ritterschwert", level: 1, zutaten: [{ g: ["barren_kupfer"], n: 1 }], xp: 15, ticks: 4, stufe: 0, gruppe: "Training" });

@@ -10,6 +10,7 @@ import * as THREE from "three";
 import { gltfLader } from "../welt3d/gltf";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { Aufladung } from "./aufladung";
+import { teilAnhaengen } from "../welt3d/teilanhaengen";
 
 const NEIGUNG = (35 * Math.PI) / 180;
 /** Ausschnitt um den Fußpunkt in Kameraeinheiten (m): seitlich, nach oben (erhobener Stab), nach unten (liegend) */
@@ -80,20 +81,9 @@ export class Darsteller {
   /** Ein ausgelagertes Teil laden und an das Skelett dieser Figur hängen (Knochen nach Namen; dieselbe Grundhaltung, weil aus demselben Rig gebaut) */
   private async teilLaden(id: string, n: string): Promise<void> {
     try {
-      const quelle = await teilVorlage(this.url.replace(/\.glb$/, ".teile/") + id + ".glb"), knochen = new Map<string, THREE.Bone>();
-      this.wurzel.traverse((o) => { if ((o as THREE.Bone).isBone) knochen.set(o.name, o as THREE.Bone); });
-      const koerper = (() => { let k: THREE.Object3D | null = null; this.wurzel.traverse((o) => { if (!k && (o as THREE.SkinnedMesh).isSkinnedMesh && /^koerper/.test(o.name)) k = o; }); return k as THREE.Object3D | null; })();
-      quelle.traverse((o) => { const m = o as THREE.Mesh;                                        /* starre Teile (Waffen, Schilde): Kind eines Knochens – an denselben Knochen dieser Figur hängen */
-        if (!m.isMesh || (m as THREE.SkinnedMesh).isSkinnedMesh || this.teile.has(n)) return; let p = m.parent; while (p && !knochen.has(p.name)) p = p.parent; /* Knochen über den Namen: komprimierte Teile (ohne Skin) laden ihre Knochen als einfache Knoten */
-        const ziel = p && knochen.get(p.name); if (!ziel) return; const g = new THREE.Group(); g.name = n; p!.updateWorldMatrix(true, true);
-        const rel = new THREE.Matrix4().copy(p!.matrixWorld).invert().multiply(m.matrixWorld); rel.decompose(g.position, g.quaternion, g.scale);
-        const kopie = new THREE.Mesh(m.geometry, m.material); kopie.frustumCulled = false; g.add(kopie); ziel.add(g); g.visible = this.soll.has(n); this.teile.set(n, g); });
-      quelle.traverse((o) => { const sm = o as THREE.SkinnedMesh; if (!sm.isSkinnedMesh || this.teile.has(n)) return;
-        const bones = sm.skeleton.bones.map((b) => knochen.get(b.name)); if (bones.some((b) => !b)) { console.warn("Teil passt nicht aufs Skelett:", id); return; }
-        const neu = new THREE.SkinnedMesh(sm.geometry, sm.material); neu.name = n; neu.frustumCulled = false;
-        (koerper && koerper.parent ? koerper.parent : this.wurzel).add(neu); neu.bind(new THREE.Skeleton(bones as THREE.Bone[], sm.skeleton.boneInverses.map((m) => m.clone())), sm.bindMatrix.clone());
-        neu.visible = this.soll.has(n); this.teile.set(n, neu);
-        if (/\.(legendaer|mythisch)$/.test(id)) for (const m of (Array.isArray(neu.material) ? neu.material : [neu.material])) if ((m as THREE.MeshStandardMaterial).emissiveMap) PULS.add(m as THREE.MeshStandardMaterial); });
+      const quelle = await teilVorlage(this.url.replace(/\.glb$/, ".teile/") + id + ".glb"); if (this.teile.has(n)) return;
+      const t = teilAnhaengen(quelle, this.wurzel, n, id); if (!t) return; t.visible = this.soll.has(n); this.teile.set(n, t); /* alle Netze des Teils (Umhänge, mehrteilige Waffen) */
+      if (/\.(legendaer|mythisch)$/.test(id)) t.traverse((o) => { const neu = o as THREE.SkinnedMesh; if (!neu.isSkinnedMesh) return; /* wie bisher: nur Skin-Teile pulsieren */ for (const m of (Array.isArray(neu.material) ? neu.material : [neu.material])) if ((m as THREE.MeshStandardMaterial).emissiveMap) PULS.add(m as THREE.MeshStandardMaterial); });
     } catch (e) { console.warn("Teil fehlt:", id, e); } finally { this.ladend.delete(n); }
   }
   /** Teile färben (Haare, Bart): Zielfarbe relativ zur Farbe, in der sie gebaut sind */

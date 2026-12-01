@@ -7,7 +7,7 @@
  */
 import { starte, starkerHeld, QUESTS } from "./questwelt.mjs";
 
-const neo = starkerHeld({ angelegt: {} }); neo.inventar.merker = ["ankerholm"];
+const neo = starkerHeld({ angelegt: {}, berufe: { holzfaellerei: 99, bergbau: 99, schmieden: 99, fischen: 99, kochen: 99 } }); neo.inventar.merker = ["ankerholm"]; /* Berufe hoch: getestet wird die Insel-Quest, nicht das Glück beim Angeln, Anbrennen und Fällen – auf dem langsamen CI-Rechner überschritt die Insel mit Level 1 die 600 s (nur 1 Bachling gebraten) */
 const W = await starte({ sb: 8885, srv: 8886, env: { ANKERHOLM: "1" }, helden: { /* localhost:8885 · localhost:8886 */ neo, otto: starkerHeld() } });
 const { check, spieler, sprich, stand, erl, fertig, kampf, kampfBis, anzahl, schlaf, sammeln, herstellen, fischen, sende, warte } = W;
 const Q = QUESTS.find((q) => q.id === "ankerholm_gestrandet");
@@ -50,7 +50,8 @@ try {
     "Hauke nimmt alle Übungswaffen zurück (auch das angelegte Schwert)");
   const vorPunkte = n.punkte;
   check(await sprich(n, Q, "telse_brack", "ablegen") && anzahl(n, "schiffsbeschlaege") === 0, "Ablegen bei Telse (Beschläge an den Mast)");
-  sende(n, { t: "abholen", id: Q.id, wahl: "nah" }); const g = await warte(n, (m) => m.t === "abgeholt" && m.gewaehlt, 6000); const an = await warte(n, (m) => m.t === "zurueck", 6000); await schlaf(1500);
+  const gW = warte(n, (m) => m.t === "abgeholt" && m.gewaehlt, 6000), anW = warte(n, (m) => m.t === "zurueck", 8000); /* beide vorher anmelden: „zurueck“ folgt sofort auf „abgeholt“ und ging unter Last sonst verloren */
+  sende(n, { t: "abholen", id: Q.id, wahl: "nah" }); const g = await gW; const an = await anW; await schlaf(1500);
   check(g && g.gewaehlt === "nah" && ["ritterschwert", "rundschild", "lederpanzer"].every((x) => anzahl(n, x) === 1) && anzahl(n, "jagdbogen") === 0, `Satz „Weg des Schwertes“ gewählt: Schwert, Schild, Lederpanzer (${g ? (g.gegenstaende || []).join(", ") : "nichts"})`);
   check(fertig(n, Q) && n.punkte === vorPunkte, `Fertig, ohne Questpunkte (${vorPunkte} → ${n.punkte})`);
   check(an && an.x === 6448 && an.y === 6437.5, `Ankunft in der Waldmark (${an ? an.x + "|" + an.y : "nichts"})`);

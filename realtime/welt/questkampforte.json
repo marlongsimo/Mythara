@@ -1,0 +1,250 @@
+{
+ "hinweis": "Kampforte der Quests (questkampforte.mjs aus shared/quests.ts): Schritte „erlegen“ mit Ort. Weltfelder. gegnerplaetze.py hält dort fremde Gegner fern.",
+ "orte": [
+  {
+   "quest": "osthof_der_stille_rain",
+   "schritt": "kampf",
+   "gegner": "mooshocker",
+   "x": 6578,
+   "y": 6411
+  },
+  {
+   "quest": "obstwiesen_fallobst",
+   "schritt": "spaeher",
+   "gegner": "bandit_spaeher",
+   "x": 6285.5,
+   "y": 6575.5
+  },
+  {
+   "quest": "westmark_das_rote_banner",
+   "schritt": "halle",
+   "gegner": "unterschlupf_welle",
+   "x": 10302,
+   "y": 9632
+  },
+  {
+   "quest": "westmark_das_rote_banner",
+   "schritt": "rotmantel",
+   "gegner": "rotmantel",
+   "x": 10448,
+   "y": 9615.5
+  },
+  {
+   "quest": "rabenmoor_schwarze_federn",
+   "schritt": "novizen",
+   "gegner": "rabenpriester_novize",
+   "x": 6242,
+   "y": 6734.4
+  },
+  {
+   "quest": "aschenwerth_gesang_der_spiralsteine",
+   "schritt": "ravena",
+   "gegner": "federmutter",
+   "x": 11536.5,
+   "y": 9611.5
+  },
+  {
+   "quest": "rabengrund_der_oberste",
+   "schritt": "oberster",
+   "gegner": "oberster_rabenpriester",
+   "x": 10768,
+   "y": 9616
+  },
+  {
+   "quest": "ostufer_das_gruene_licht",
+   "schritt": "waechter",
+   "gegner": "turmwaechter",
+   "x": 10896.5,
+   "y": 9614.5
+  },
+  {
+   "quest": "ostufer_das_gruene_licht",
+   "schritt": "gruenlicht",
+   "gegner": "gruenlicht",
+   "x": 10992,
+   "y": 9617.2
+  },
+  {
+   "quest": "grauwacht_der_weg",
+   "schritt": "rudel",
+   "gegner": "rudelfuehrer",
+   "x": 6650,
+   "y": 5840
+  },
+  {
+   "quest": "grauwacht_fahnenflucht",
+   "schritt": "tjark",
+   "gegner": "tjark",
+   "x": 6640.5,
+   "y": 6113.5
+  },
+  {
+   "quest": "grauwacht_grab_des_hauptmanns",
+   "schritt": "waechter",
+   "gegner": "grabwaechter",
+   "x": 11168,
+   "y": 9630
+  },
+  {
+   "quest": "grauwacht_grab_des_hauptmanns",
+   "schritt": "hauptmann",
+   "gegner": "grauer_hauptmann",
+   "x": 11216,
+   "y": 9614
+  },
+  {
+   "quest": "heidrast_mettes_schafe",
+   "schritt": "woelfe",
+   "gegner": "heidewolf",
+   "x": 6535,
+   "y": 5850
+  },
+  {
+   "quest": "glutsande_ende_des_grases",
+   "schritt": "raeuber_saebel",
+   "gegner": "karawanenraeuber_saebel",
+   "x": 7114,
+   "y": 6852
+  },
+  {
+   "quest": "glutsande_ende_des_grases",
+   "schritt": "raeuber_bogen",
+   "gegner": "karawanenraeuber_bogen",
+   "x": 7114,
+   "y": 6852
+  },
+  {
+   "quest": "glutsande_salz_und_feuer",
+   "schritt": "skorpione",
+   "gegner": "glutskorpion",
+   "x": 7330,
+   "y": 6646
+  },
+  {
+   "quest": "glutsande_versandeter_tempel",
+   "schritt": "geister",
+   "gegner": "glutgeist",
+   "x": 11312,
+   "y": 9654
+  },
+  {
+   "quest": "glutsande_versandeter_tempel",
+   "schritt": "sandmutter",
+   "gegner": "sandmutter",
+   "x": 11376,
+   "y": 9616
+  },
+  {
+   "quest": "kueste_die_suedstrasse",
+   "schritt": "raeuber_knueppel",
+   "gegner": "wegelagerer_knueppel",
+   "x": 6432,
+   "y": 6950
+  },
+  {
+   "quest": "kueste_die_suedstrasse",
+   "schritt": "raeuber_schleuder",
+   "gegner": "wegelagerer_schleuder",
+   "x": 6432,
+   "y": 6950
+  },
+  {
+   "quest": "kueste_was_das_wrack_verschweigt",
+   "schritt": "raeuber_saebel",
+   "gegner": "strandraeuber_saebel",
+   "x": 6280,
+   "y": 7262
+  },
+  {
+   "quest": "kueste_was_das_wrack_verschweigt",
+   "schritt": "raeuber_armbrust",
+   "gegner": "strandraeuber_armbrust",
+   "x": 6280,
+   "y": 7262
+  },
+  {
+   "quest": "kueste_was_das_wrack_verschweigt",
+   "schritt": "kapitaen",
+   "gegner": "wrackkapitaen",
+   "x": 11504,
+   "y": 9614
+  },
+  {
+   "quest": "heckenhof_saat_und_kraehen",
+   "schritt": "kraehen",
+   "gegner": "kraehenschwarm",
+   "x": 6479,
+   "y": 6820
+  },
+  {
+   "quest": "erlengrund_der_graupelz",
+   "schritt": "graupelz",
+   "gegner": "graupelz",
+   "x": 6342,
+   "y": 6970.4
+  },
+  {
+   "quest": "hochlande_ueber_den_pass",
+   "schritt": "trolle",
+   "gegner": "bergtroll",
+   "x": 6946,
+   "y": 5624
+  },
+  {
+   "quest": "hochlande_hueter_der_hochlande",
+   "schritt": "grumhold",
+   "gegner": "grumhold",
+   "x": 11607.5,
+   "y": 9614.5
+  },
+  {
+   "quest": "hochlande_hueter_der_hochlande",
+   "schritt": "sturmschwinge",
+   "gegner": "sturmschwinge",
+   "x": 7028.5,
+   "y": 5549.5
+  },
+  {
+   "quest": "hochlande_hueter_der_hochlande",
+   "schritt": "frostwitwe",
+   "gegner": "frostwitwe",
+   "x": 6950.5,
+   "y": 5633.5
+  },
+  {
+   "quest": "kielmund_lichter_im_nebel",
+   "schritt": "raeuber",
+   "gegner": "strandraeuber_saebel",
+   "x": 6280,
+   "y": 7262
+  },
+  {
+   "quest": "ockerlande_die_karawanenstrasse",
+   "schritt": "hyaenen",
+   "gegner": "ockerhyaene",
+   "x": 6972,
+   "y": 7226
+  },
+  {
+   "quest": "pechtann_drei_wildschweine",
+   "schritt": "schweine",
+   "gegner": "wildschwein",
+   "x": 6280,
+   "y": 6175
+  },
+  {
+   "quest": "ankerholm_gestrandet",
+   "schritt": "pluenderer",
+   "gegner": "pluenderer",
+   "x": 12212,
+   "y": 9642
+  },
+  {
+   "quest": "ankerholm_gestrandet",
+   "schritt": "ole",
+   "gegner": "schwarzer_ole",
+   "x": 12212,
+   "y": 9642
+  }
+ ]
+}
