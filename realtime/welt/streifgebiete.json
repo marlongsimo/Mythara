@@ -226,20 +226,20 @@
    ],
    "meiden": [
     {
-     "x": 6304.8,
-     "y": 6827.9,
+     "x": 6301.0,
+     "y": 6829.0,
      "r": 16,
      "grund": "Ort Die Steinernen Wächter"
     },
     {
-     "x": 6346.6,
-     "y": 6794.5,
+     "x": 6348.8,
+     "y": 6790.9,
      "r": 16,
      "grund": "Ort Regenstein"
     },
     {
-     "x": 6305.9,
-     "y": 6829.8,
+     "x": 6301.0,
+     "y": 6831.2,
      "r": 8,
      "grund": "Questort/Lesestelle ko_452_l"
     },
@@ -250,8 +250,8 @@
      "grund": "Questort/Lesestelle ko_475_l"
     },
     {
-     "x": 6346.6,
-     "y": 6796.8,
+     "x": 6348.9,
+     "y": 6793.1,
      "r": 8,
      "grund": "Questort/Lesestelle ko_481_l"
     }
