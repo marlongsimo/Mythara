@@ -1130,6 +1130,10 @@
    "dauer": 1.067,
    "schleife": true
   },
+  "hieb1h": {
+   "dauer": 1.0,
+   "schleife": false
+  },
   "hieb2h": {
    "dauer": 1.0,
    "schleife": false

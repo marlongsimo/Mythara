@@ -48,6 +48,15 @@ BEWEGUNGEN = [
         K(0.56, waffeR=(-0.17, -0.45, 0.10, 0, -1, 0.42)),
         K(1.00, **BEREIT, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
     ]),
+    # Einhandschwert (Wunsch des Nutzers 1.12.): seitlicher Hieb – Oberkörper nach rechts eindrehen, Schwert rechts auf Schulterhöhe ausholen,
+    # mit Ausfallschritt waagerecht vor dem Körper nach links durchziehen, zurück (der Dolch behält „stich“)
+    ("hieb1h", 1.0, False, None, [
+        K(0.00, **BEREIT, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
+        K(0.28, becken=(0, 0, -14), becken_pos=(0, 0.03, 0), ruecken=(-4, 0, -22), kopf=(0, 0, 26), ellbogenR=(-0.7, 0.4, -0.5), waffeR=(-0.32, -0.16, 0.08, -0.7, 0.4, 0.6), armL=(8, 6, 0), ellL=(30, 0), fussL=(0, -0.05, 0, 0, 0)),
+        K(0.46, becken=(6, 0, 12), becken_pos=(0, -0.12, -0.08), ruecken=(10, 0, 16), kopf=(-4, 0, -14), ellbogenR=(-0.6, 0.2, -0.8), waffeR=(-0.10, -0.50, 0.06, 0.4, -0.9, 0.05), armL=(-6, 8, 0), ellL=(25, 0), fussL=(0, -0.32, 0, 0, 0), fussR=(0, 0.04, 0, 12, 16)),
+        K(0.60, becken=(10, 0, 20), becken_pos=(0, -0.12, -0.09), ruecken=(16, 0, 26), kopf=(-6, 0, -24), waffeR=(0.0, -0.40, 0.0, 0.6, -0.8, 0.0)),
+        K(1.00, **BEREIT, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
+    ]),
     # Beil, Spitzhacke, Streitkolben: rechts neben dem Kopf ausholen, schräg nach vorn unten schlagen
     ("angriff", 1.0, False, None, [
         K(0.00, **BEREIT, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
