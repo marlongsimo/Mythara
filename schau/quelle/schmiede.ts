@@ -47,7 +47,12 @@ function ablauf(b: Buehne): Schritt[] { const p: Schritt[] = [], T = BERG_TAKT_M
   t += 4; p.push({ t, tun: () => b.zuruecksetzen() }); return p; }
 function laenge(b: Buehne, a: { x: number; y: number }, z: { x: number; y: number }) { const w = b.motor.weg(a.x, a.y, z.x, z.y); let l = 0, p = { x: a.x, z: a.y }; for (const q of w) { l += Math.hypot(q.x - p.x, q.z - p.z); p = q; } return l || Math.hypot(z.x - a.x, z.y - a.y); }
 function gehen(b: Buehne, z: { x: number; y: number }) { weg = b.motor.weg(ort.x, ort.y, z.x, z.y); if (!weg.length) weg = [{ x: z.x, z: z.y }]; }
-const b = seite({ dauer: 29, fahrt: [[0,0.5,0.6,10],[9,0.9,0.5,8],[13,0.5,0.75,11],[19,0.2,0.95,9],[29,0.6,0.9,8]], x: ADER.x, z: ADER.y, gieren: 0.5, neigen: 0.75, abstand: 11,
+const b = seite({ shots: {
+    totale: { ab: 0, dauer: 6, kamera: [[0, 0.2, 0.75, 17], [6, 0.55, 0.6, 12]], inhalt: "Überblick: Senke bei Lehmfurt, Held an der Schwarzeisenader" },
+    abbau: { ab: 2, dauer: 6, kamera: [[0, 0.95, 0.18, 4.6], [6, 0.6, 0.22, 4.0]], inhalt: "Held halbnah: Hiebe mit der legendären Spitzhacke, Splitter" },
+    riss: { ab: 5.8, dauer: 4.5, kamera: [[0, 0.4, 0.3, 3.2], [4.5, 0.65, 0.34, 3.0]], inhalt: "Riss: die Ader glüht auf (6,7 s), danach ist sie leer" },
+    esse: { ab: 18.8, dauer: 5, kamera: [[0, 0.25, 1.05, 7.5], [5, 0.5, 0.9, 5.5]], inhalt: "in der Schmiede ohne Dach: Barren an der glühenden Esse (ab 19,4 s)" },
+    amboss: { ab: 24.4, dauer: 4.6, kamera: [[0, 0.65, 0.85, 5], [4.6, 0.4, 0.7, 3.8]], inhalt: "Höhepunkt: Hammer am Amboss, die Glut (26,5 s), der Eiddolch ist fertig" } }, dauer: 29, fahrt: [[0,0.5,0.6,10],[9,0.9,0.5,8],[13,0.5,0.75,11],[19,0.2,0.95,9],[29,0.6,0.9,8]], x: ADER.x, z: ADER.y, gieren: 0.5, neigen: 0.75, abstand: 11,
   aufbauen(b) { held = b.held({ g: "mann", frisur: "knoten", bart: "lang", haar: "dunkelbraun", haut: "oliv" }, ["ruestung.brust.plattenpanzer.episch", "ruestung.beine.plattenpanzer.episch"], "schwert");
     ort.x = ADER.x + 3; ort.y = ADER.y; berg = new BergWelt({ motor: b.motor, ort, figur: held }); werk = new HandwerkWelt({ motor: b.motor, ort, figur: held });
     const s = berg.stelle(ADER.x, ADER.y); start = s ? { x: s.x, y: s.y } : { x: ADER.x + 1, y: ADER.y }; this.zuruecksetzen(b); },

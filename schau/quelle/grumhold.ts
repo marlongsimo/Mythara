@@ -19,7 +19,13 @@ const PLATZ = { x: BOSS.x + 0.3, y: BOSS.y + 2.0 }, AUSWEICH = { x: BOSS.x + 3.2
 const wo = (f: "held" | "boss") => () => (f === "held" ? { x: ort.x, z: ort.y, h: 2.0 } : { x: BOSS.x, z: BOSS.y, h: HB });
 function ansage(b: Buehne, A: typeof RING, zx: number, zy: number, dann: () => void) { b.marke(A.name.toLowerCase().replace(/[^a-z]/g, "")); const felder = ansageFelder(A, BOSS.x, BOSS.y, zx, zy) as [number, number][]; ansageZeigen(b, felder, (A.vorlauf ?? 2) * TICK); /* Vorlauf in Kampf-Ticks (shared/boss.ts) */ zahl(b, wo("boss")(), A.name + "!", "#ff7a5a");
   if ("bewegungEinmal" in boss) (boss as { bewegungEinmal(n: string): void }).bewegungEinmal(A.bewegung || "rundumschlag"); b.spaeter(dann, (A.vorlauf ?? 2) * TICK); }
-const b = seite({ dauer: 30, fahrt: [[0,0.9,0.5,12],[10,0.4,0.4,9],[20,1.4,0.45,10],[24,1.2,0.6,12],[30,1.0,0.55,13]], x: BOSS.x, z: BOSS.y + 1, gieren: 0.9, neigen: 0.5, abstand: 12,
+const b = seite({ shots: {
+    totale: { ab: 0, dauer: 6, kamera: [[0, 0.8, 0.65, 19], [6, 1.15, 0.5, 14]], inhalt: "Überblick: Trollhalle, Held und Grumhold" },
+    tief: { ab: 1.5, dauer: 6, kamera: [[0, 0.55, 0.02, 7.5], [6, 0.85, 0.05, 6.5]], inhalt: "Untersicht auf Grumhold beim Keulenhieb" },
+    ring: { ab: 7.6, dauer: 4.5, kamera: [[0, 1.25, 0.95, 12], [4.5, 1.05, 0.85, 11]], inhalt: "Spezialangriff Stampf-Ring: rote Felder um Grumhold (8,3 s), von oben" },
+    fels: { ab: 8.6, dauer: 5, kamera: [[0, 0.7, 0.55, 10], [5, 0.95, 0.48, 9.5]], inhalt: "Felsbrocken (9,0 s): rotes Feld am Held, er weicht aus" },
+    nah: { ab: 12, dauer: 6, kamera: [[0, 1.85, 0.2, 5], [6, 1.5, 0.22, 4.5]], inhalt: "Held halbnah mit dem Eidzweihänder, Treffer" },
+    faellt: { ab: 22.5, dauer: 6, kamera: [[0, 1.0, 0.35, 9.5], [6, 1.35, 0.25, 7]], inhalt: "Höhepunkt: Grumhold fällt (24,0 s)" } }, dauer: 30, fahrt: [[0,0.9,0.5,12],[10,0.4,0.4,9],[20,1.4,0.45,10],[24,1.2,0.6,12],[30,1.0,0.55,13]], x: BOSS.x, z: BOSS.y + 1, gieren: 0.9, neigen: 0.5, abstand: 12,
   aufbauen(b) { held = b.held({ g: "mann", frisur: "undercut", bart: "spitzbart", haar: "schwarz", haut: "mittel" }, ["kopf.helm.steinvogt", "ruestung.brust.steinvogt", "ruestung.beine.steinvogt", "waffe.eidzweihaender.mythisch"], "schwert");
     boss = gegner(b, "grumhold"); bb = new Balken(true); hb = new Balken(false); this.zuruecksetzen(b); },
   zuruecksetzen() { lp = 1; hlp = 1; tHeld = 1.0; tBoss = 2.2; schlaege = 0; fels = 9; zz = 3; tot = 0; kampfBis = 0; ort = { ...PLATZ }; ziel = { ...PLATZ }; boss.sichtbar(true); boss.setze("ruhe"); },
