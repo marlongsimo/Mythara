@@ -29,8 +29,8 @@ const ergBild = (r: { ergebnis: string }): string => (r.ergebnis.endsWith(":@waf
 interface Umgebung { motor: Welt3D; ort: { x: number; y: number }; figur: unknown }
 interface Werkzeugfigur { beilHieb(url: string, clip?: string): number; beilWeg(): void; blick(x: number, z: number): void; werken?(wahl: string[], url?: string): number }
 const HAMMER = "../img/objekte3d/skilling/utensilien/hammer.glb";
-/** #221: Messer in der Hand beim Schnitzen – leer, bis Figuren das Modell liefert (Pfad dann hier eintragen) */
-const MESSER_MODELL = "";
+/** #221: Messer in der Hand beim Schnitzen – die Adresse benennt nur das Waffenteil der Figur (waffe.messer, held3d.ts werkzeugTeil) */
+const MESSER_MODELL = "../img/objekte3d/skilling/utensilien/messer.glb";
 /** Bewegung je Werk-Art: zuerst die eigenen Werk-Clips (kommen aus der Figuren-Fabrik), bis dahin vorhandene Bewegungen als Ersatz */
 const WERK: Record<WerkTat, { clips: string[]; werkzeug: string }> = {
   ofen: { clips: ["werk_ofen", "zauber_stab"], werkzeug: "" },            // in die Glut schieben
