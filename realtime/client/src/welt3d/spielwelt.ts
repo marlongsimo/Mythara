@@ -183,6 +183,9 @@ export class Spielwelt3D implements WeltKern {
       /* danach die Shader der Szene übersetzen, solange der Ladeschirm noch darüber liegt, und zweimal zeichnen (lädt auch die Bilder auf die Grafikkarte) */
       const leute = npcNahBereit(this.ort.x, this.ort.y).then(async () => { try { this.motor.r.compile(this.motor.szene, this.motor.kamera); } catch { /* egal */ } await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(null)))); });
       await Promise.race([Promise.all([rucksackVorladen().catch(() => undefined).then(mark("rucksack")), vorab.catch(() => undefined).then(mark("gegner")), bereit.then(mark("kampf")), gebaut.then(mark("chunks")), leute.then(mark("leute"))]), new Promise((ok) => setTimeout(ok, LADEN_MAX_MS))]); }
+    /* das erste volle Bild noch unter dem Ladeschirm zusammensetzen lassen (Entscheidung 01.12.): der Ladeschirm wird kaum merklich durchscheinend,
+       damit der Browser die 3D-Fläche darunter schon zeichnet und zusammensetzt – erst danach blendet er aus (sonst hängt das erste Bild nach dem Ausblenden) */
+    { const vorhang = document.getElementById("ez-start"); if (vorhang && !vorhang.hidden) { vorhang.style.opacity = "0.985"; for (let i = 0; i < 3; i++) await new Promise((ok) => requestAnimationFrame(() => ok(null))); await new Promise((ok) => setTimeout(ok, 120)); vorhang.style.opacity = ""; } }
     performance.mark("ez:bereit"); this.motor.ladeschirm = false; fertig(); weltBereitMelden();
     /* Ladezeit 01.12.: erst jetzt im Hintergrund die übrigen Figuren der Welt (npc3d.ts) und die festen Gegnermodelle */
     /* die festen Gegner nur laden (Entpacken im Worker) und ihre Bilder verteilt auf die Grafikkarte – kein Zeichendurchgang wie beim Vorwärmen, der ruckeln würde */
