@@ -92,16 +92,26 @@ export interface Rezept { id: string; station: StationId; ergebnis: string; leve
   /** #180: Laden an der Waffe (ergebnis „ladung:@waffe“) mit dieser Art – z. B. „gruen“ (Grünlicht-Kern) */ ladungArt?: LadungArt;
   /** #180 Aufwertung (Fellfutter, Chitinplatten, Wachtstahl): das Ergebnis übernimmt die Daten (gebunden) der ersten Zutat – dem Stück, das aufgewertet wird */ aufwertung?: boolean;
   /** Waffe laden (ergebnis „ladung:@waffe“ / „entladen:@waffe“): nur für eine angelegte Waffe dieser Seltenheit (Phase 5b) */ fuer?: string;
+  /** #221: zählt für Quests wie dieses Rezept (Rucksack-Weg derselben Sache: Spannen = die Waffe, Sehne von Hand = Bogensehne) */ wie?: string;
+  /** #221: dieses Werkzeug muss im Rucksack liegen (wird nicht verbraucht), z. B. „messer“ zum Schnitzen im Rucksack */ werkzeug?: string;
   /** Station mit Wartezeit (Räucherhütte, #102): die Zutaten gehen sofort hinein, nach so vielen Sekunden holt man alles ab (XP beim Abholen, brennt nicht an); ein Auftrag je Spieler */ warten?: number }
 export const REZEPTE: Rezept[] = [];
 /** Welche Bewegung der Held beim Werken macht: Ofen (Esse), Hämmern (Amboss), Weben (Sehne, Garn, Stoff, Leder), Schnitzen (Holzwaren), Zusammenfügen (Rüstung aus Leder und Stoff) */
-export type WerkTat = "ofen" | "haemmern" | "weben" | "schnitzen" | "fuegen";
-export const werkTat = (r: { station: StationId; gruppe: string }): WerkTat => r.station === "esse" || r.station === "feuer" || r.station === "backofen" || r.station === "herd" ? "ofen" : r.station === "kessel" || r.station === "brunnen" ? "fuegen" : r.station === "amboss" ? "haemmern" : r.station === "hand" || r.station === "bindestein" ? "fuegen"
+export type WerkTat = "ofen" | "haemmern" | "weben" | "schnitzen" | "fuegen" | "messer" | "spannen";
+/** #221: im Rucksack mit dem Messer schnitzen („messer“, Bewegung „schnitzen“) bzw. die Sehne auf den Bogen ziehen („spannen“, Bewegung „bogen_spannen“) */
+export const werkTat = (r: { station: StationId; gruppe: string; werkzeug?: string; zutaten?: Zutat[] }): WerkTat => r.station === "hand" && r.werkzeug === MESSER ? "messer"
+  : r.station === "hand" && (r.zutaten || []).some((z) => z.g.includes("bogensehne")) ? "spannen" : r.station === "hand" && r.gruppe === "Sehne und Garn" ? "weben" : r.station === "esse" || r.station === "feuer" || r.station === "backofen" || r.station === "herd" ? "ofen" : r.station === "kessel" || r.station === "brunnen" ? "fuegen" : r.station === "amboss" ? "haemmern" : r.station === "hand" || r.station === "bindestein" ? "fuegen"
   : ["Sehne und Garn", "Leder", "Stoff"].includes(r.gruppe) ? "weben" : /Kapuze|Hose|Rock|Wams|Robe/.test(r.gruppe) ? "fuegen" : "schnitzen";
+/** #221: das Werkzeug zum Schnitzen im Rucksack (Gegenstand trägt die Integration ein) */
+export const MESSER = "messer";
+/** #221: Rucksack-Rezepte, bei denen a auf b benutzt wird – Zutat oder Werkzeug (Messer auf Stamm: alle Schnitzereien aus diesem Stamm; die Oberfläche lässt wählen) */
+export const rucksackRezepte = (a: string, b: string): Rezept[] => REZEPTE.filter((x) => x.station === "hand" && a !== b && [a, b].every((g) => x.werkzeug === g || x.zutaten.some((z) => z.g.includes(g))));
 const dazu = (r: Rezept) => { if (!REZEPTE.some((x) => x.id === r.id)) REZEPTE.push(r); };
 
 /* Vorstufen */
 dazu({ id: "bogensehne", station: "werkbank", ergebnis: "bogensehne", level: 1, zutaten: [{ g: ["flachs"], n: 1 }], xp: SEHNE_XP, ticks: 2, stufe: 0, gruppe: "Sehne und Garn" });
+/* #221 (Nutzer 1.12.): die Sehne auch von Hand im Rucksack – ohne Werkzeug, im Stehen, 2 Ticks, gleiche XP wie an der Werkbank */
+dazu({ id: "bogensehne_hand", station: "hand", ergebnis: "bogensehne", level: 1, zutaten: [{ g: ["flachs"], n: 1 }], xp: SEHNE_XP, ticks: 2, stufe: 0, gruppe: "Sehne und Garn", wie: "bogensehne" });
 dazu({ id: "garn", station: "werkbank", ergebnis: "garn", level: 1, zutaten: [{ g: ["hanf"], n: 1 }], xp: GARN_XP, ticks: 2, stufe: 0, gruppe: "Sehne und Garn" });
 for (let t = 0; t < 6; t++) {
   dazu({ id: "barren_" + ERZ[t], station: "esse", ergebnis: "barren_" + ERZ[t], level: LV[t], zutaten: [{ g: ["erz_" + ERZ[t]], n: ERZ_JE_BARREN[t] }, { g: HOLZ.slice(Math.max(0, t - 2)), n: 1 }],
@@ -143,11 +153,15 @@ const wert = (e: E, t: number): number => ({ B: EXP[t] * ERZ_JE_BARREN[t], S: HX
 for (const [gruppe, station, ids, versatz, zut] of FAMILIEN) for (let t = 1; t < 6; t++) { const g = ids[t]; if (!g || g === "-") continue; /* Trainingsteile (Stufe 0) kann man nicht herstellen */
   const z = Object.entries(zut) as [E, number][], einheiten = z.reduce((s, [, n]) => s + n, 0);
   const level = Math.min(99, LV[t] + versatz), xp = r5(0.5 * z.reduce((s, [e, n]) => s + wert(e, t) * n, 0)), teil = zwischenteil(g);
-  if (teil) { /* zweistufig wie in OSRS: an der Werkbank schnitzen (ungespannter Bogen / Armbrustschaft), dann im Rucksack die Sehne darauf benutzen */
-    const ohneSehne = z.filter(([e]) => e !== "N"), xpA = r5(xp * 0.6);
-    dazu({ id: teil, station, ergebnis: teil, level, zutaten: ohneSehne.map(([e, n]) => ({ g: [einheit(e, t)], n })), xp: xpA, ticks: 3 + 2 * (einheiten - 1), stufe: t, gruppe });
-    dazu({ id: g, station: "hand", ergebnis: g, level, zutaten: [{ g: [teil], n: 1 }, { g: ["bogensehne"], n: 1 }], xp: xp - xpA, ticks: 2, stufe: t, gruppe }); continue; }
+  if (teil) { /* #221 (Nutzer 1.12.): im Rucksack zweistufig wie in OSRS – Messer + Stamm → ungespannter Bogen / Armbrustschaft, dann die Sehne darauf (je 2 Ticks, nur im Stehen);
+       die XP verteilen sich, zusammen so viel wie an der Werkbank. An der Werkbank: Stamm + Sehne in einem Schritt (unten), ohne Messer und ohne Zwischenstufe */
+    const ohneSehne = z.filter(([e]) => e !== "N"), xpA = Math.floor(xp / 2); /* #221 (Nutzer 1.12.): Schnitzen und Spannen je die Hälfte – zusammen genau die Werkbank */
+    dazu({ id: teil, station: "hand", ergebnis: teil, level, zutaten: ohneSehne.map(([e, n]) => ({ g: [einheit(e, t)], n })), werkzeug: MESSER, xp: xpA, ticks: 2, stufe: t, gruppe });
+    dazu({ id: g + "_spannen", station: "hand", ergebnis: g, level, zutaten: [{ g: [teil], n: 1 }, { g: ["bogensehne"], n: 1 }], xp: xp - xpA, ticks: 2, stufe: t, gruppe, wie: g }); }
   dazu({ id: g, station, ergebnis: g, level, zutaten: z.map(([e, n]) => ({ g: [einheit(e, t)], n })), xp, ticks: 3 + 2 * einheiten, stufe: t, gruppe }); }
+/* #221 (Nutzer 1.12.): das Messer am Amboss aus 1 Kupferbarren (Schmieden 1), der Trainingsbogen an der Werkbank ab Handwerk 1 in einem Schritt */
+dazu({ id: "messer", station: "amboss", ergebnis: "messer", level: 1, zutaten: [{ g: ["barren_kupfer"], n: 1 }], xp: r5(0.5 * EXP[0] * ERZ_JE_BARREN[0]), ticks: 5, stufe: 0, gruppe: "Werkzeug" });
+dazu({ id: "jagdbogen", station: "werkbank", ergebnis: "jagdbogen", level: 1, zutaten: [{ g: [HOLZ[0]], n: 1 }, { g: ["bogensehne"], n: 1 }], xp: r5(0.5 * (HXP[0] + (PFLUECK_XP + SEHNE_XP) * 2)), ticks: 7, stufe: 0, gruppe: "Kurzbogen" });
 /* Quest 03 „Der Säbel des Waldgottes“: Waldstein schmelzen, Waldsäbel schmieden – nur mit dem Auftrag des Försters */
 dazu({ id: "barren_waldstein", station: "esse", ergebnis: "barren_waldstein", level: 1, zutaten: [{ g: ["erz_waldstein"], n: 1 }], xp: 25, ticks: 3, stufe: 0, gruppe: "Auftrag des Försters", quest: "nordwald_waldsaebel" });
 dazu({ id: "waldsaebel", station: "amboss", ergebnis: "waldsaebel", level: 1, zutaten: [{ g: ["barren_waldstein"], n: 1 }, { g: ["holz_waldgott"], n: 1 }], xp: 40, ticks: 5, stufe: 0, gruppe: "Auftrag des Försters", quest: "nordwald_waldsaebel" });
@@ -155,6 +169,22 @@ dazu({ id: "waldsaebel", station: "amboss", ergebnis: "waldsaebel", level: 1, zu
 dazu({ id: "wachbogen_ungespannt", station: "werkbank", ergebnis: "wachbogen_ungespannt", level: 1, zutaten: [{ g: ["stamm_eiche"], n: 1 }], xp: 30, ticks: 3, stufe: 0, gruppe: "Auftrag der Wachführerin", quest: "waldmark_sehnen_fuer_den_wachturm" });
 dazu({ id: "wachbogen", station: "hand", ergebnis: "wachbogen", level: 1, zutaten: [{ g: ["wachbogen_ungespannt"], n: 1 }, { g: ["bogensehne"], n: 1 }], xp: 15, ticks: 2, stufe: 0, gruppe: "Auftrag der Wachführerin", quest: "waldmark_sehnen_fuer_den_wachturm" });
 dazu({ id: "muehlenachslager", station: "amboss", ergebnis: "muehlenachslager", level: 1, zutaten: [{ g: ["barren_kupfer"], n: 2 }], xp: 40, ticks: 5, stufe: 0, gruppe: "Auftrag des Müllerjungen", quest: "osthof_die_muehle_steht_still" });
+/* #221 Bugfix: jede Fernkampfwaffe mit Zwischenteil, die an der Werkbank aus Stamm + Sehne entsteht, geht auch im Rucksack (Messer + Stamm → Teil, + Sehne → Waffe),
+   je 2 Ticks, gleiches Level, XP aufgeteilt (60 % Schnitzen, Rest Spannen) – auch Rezepte, die nach den Familien eingetragen werden (Trainingsbogen) */
+for (const w of [...REZEPTE]) { const teil = zwischenteil(w.ergebnis); if (w.station !== "werkbank" || !teil || w.quest || REZEPTE.some((r) => r.station === "hand" && r.ergebnis === teil)) continue;
+  const ohneSehne = w.zutaten.filter((z) => !z.g.includes("bogensehne")), sehne = w.zutaten.find((z) => z.g.includes("bogensehne")); if (!sehne || !ohneSehne.length) continue;
+  const xpA = Math.floor(w.xp / 2); /* je die Hälfte (s. o.) */
+  dazu({ id: teil, station: "hand", ergebnis: teil, level: w.level, zutaten: ohneSehne.map((z) => ({ g: [...z.g], n: z.n })), werkzeug: MESSER, xp: xpA, ticks: 2, stufe: w.stufe, gruppe: w.gruppe });
+  dazu({ id: w.ergebnis + "_spannen", station: "hand", ergebnis: w.ergebnis, level: w.level, zutaten: [{ g: [teil], n: 1 }, { g: ["bogensehne"], n: sehne.n }], xp: w.xp - xpA, ticks: 2, stufe: w.stufe, gruppe: w.gruppe, wie: w.id }); }
+/** #221: Rucksack-Rezepte aus einem einzelnen Gegenstand ohne Werkzeug (Flachs → Bogensehne von Hand) – für eine Aktion am Gegenstand selbst */
+export const rucksackRezepteFuer = (g: string): Rezept[] => REZEPTE.filter((x) => x.station === "hand" && !x.werkzeug && x.zutaten.length === 1 && x.zutaten[0].g.includes(g));
+/** #221 Bugfix: was „Benutzen auf“ sagt, wenn a und b zusammen kein Rucksack-Rezept ergeben (statt nur „Nichts Interessantes passiert.“) */
+export function benutzenHinweis(a: string, b: string): string {
+  const stamm = (g: string) => /^stamm_/.test(g), teil = (g: string) => /^ungespannt_|^schaft_/.test(g), [x, y] = a === MESSER ? [a, b] : [b, a];
+  if (x === MESSER) return stamm(y) ? "Aus diesem Holz lässt sich im Rucksack nichts schnitzen." : "Mit dem Messer schnitzt du Holzstämme – zu Bögen und Armbrustschäften.";
+  if ((a === "bogensehne" && stamm(b)) || (b === "bogensehne" && stamm(a))) return "Schnitz den Stamm erst mit einem Messer – oder bring beides an eine Werkbank.";
+  if (a === "bogensehne" || b === "bogensehne") return teil(a) || teil(b) ? "Diese Sehne passt hier nicht." : "Die Sehne gehört auf einen ungespannten Bogen oder einen Armbrustschaft.";
+  return "Nichts Interessantes passiert."; }
 export const rezept = (id: string): Rezept | undefined => REZEPTE.find((r) => r.id === id);
 export const rezepteAn = (st: StationId): Rezept[] => REZEPTE.filter((r) => r.station === st).sort((a, b) => a.level - b.level || a.gruppe.localeCompare(b.gruppe));
 

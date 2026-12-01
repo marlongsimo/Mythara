@@ -403,11 +403,11 @@
     @media (max-width: 700px), (max-height: 500px) { #ez-tasten { transform: scale(.82); right: max(8px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); } }
     body.dorf #ez-tasten { display: none; }
     #ez-kartenrahmen.rund-an, body.stadt #ez-kartenrahmen.rund-an { width: auto; padding: 0; background: none; border: 0; box-shadow: none; }
-    #ez-kartenrahmen .rund { position: relative; width: 168px; height: 168px; border-radius: 50%; overflow: hidden; border: 4px solid #b08a3c; box-shadow: 0 0 0 2px #000, inset 0 0 18px rgba(0,0,0,.8), 0 6px 16px rgba(0,0,0,.6); background: #120d08; }
+    #ez-kartenrahmen .rund { position: relative; width: 200px; height: 200px; border-radius: 50%; overflow: hidden; border: 4px solid #b08a3c; box-shadow: 0 0 0 2px #000, inset 0 0 18px rgba(0,0,0,.8), 0 6px 16px rgba(0,0,0,.6); background: #120d08; }
     #ez-kartenrahmen .rund::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 22px rgba(0,0,0,.85); pointer-events: none; z-index: 2; }
     #ez-kartenrahmen .rund #ez-karte, body.stadt #ez-kartenrahmen .rund #ez-karte { display: block; position: absolute; left: 0; top: 0; width: calc(var(--zk, 2.4) * 100%); border-radius: 0; border: 0; background-size: 100% 100%; will-change: transform; }
     #ez-kartenrahmen.rund-an .nord { top: -6px; z-index: 3; }
-    #ez-kartenrahmen.rund-an #ez-zoom { bottom: auto; top: 150px; z-index: 3; }
+    #ez-kartenrahmen.rund-an #ez-zoom { bottom: auto; top: 182px; z-index: 3; }
     #ez-kartenrahmen .rknoepfe { display: flex; justify-content: center; gap: 8px; margin-top: 26px; }
     #ez-kartenrahmen .rknoepfe button { display: grid; justify-items: center; gap: 2px; padding: 0; border: 0; background: none; color: #f0d48a; cursor: pointer; font: inherit; }
     #ez-kartenrahmen .rknoepfe span { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 50% 35%, #3a2b18, #140e08 70%); border: 2px solid #b08a3c; box-shadow: 0 0 0 1px #000, 0 4px 10px rgba(0,0,0,.6); }
@@ -420,7 +420,7 @@
     body.kampagne #ez-frage { right: calc(max(10px, env(safe-area-inset-right)) + 246px); top: max(10px, env(safe-area-inset-top)); }
     body.kampagne .ez-chat { width: min(520px, calc(100vw - 420px)); }
     @media (max-width: 700px), (max-height: 500px) {
-      #ez-kartenrahmen .rund { width: 112px; height: 112px; border-width: 3px; } #ez-kartenrahmen.rund-an #ez-zoom { top: 98px; transform: translateX(-50%) scale(.8); }
+      #ez-kartenrahmen .rund { width: 156px; height: 156px; border-width: 3px; } #ez-kartenrahmen.rund-an #ez-zoom { top: 140px; transform: translateX(-50%) scale(.8); }
       #ez-kartenrahmen .rknoepfe { margin-top: 16px; gap: 4px; } #ez-kartenrahmen .rknoepfe span { width: 32px; height: 32px; } #ez-kartenrahmen .rknoepfe svg { width: 17px; height: 17px; } #ez-kartenrahmen .rknoepfe small { font-size: 8.5px; }
       body.kampagne #ez-frage { right: calc(max(10px, env(safe-area-inset-right)) + 124px); }
       body.kampagne #ez-oben { top: calc(max(10px, env(safe-area-inset-top)) + 44px); left: 50%; right: auto; transform: translateX(-50%); }
@@ -818,7 +818,7 @@
     .tab-ausruestung .kopf::before, .tab-skills .kopf::before, .wertefenster .kopf::before, .tab-rucksack .kopf::before, .tab-stil .kopf::before, .tab-quests .kopf::before { content: ""; position: absolute; left: 50%; bottom: -3px; width: 6px; height: 6px; transform: translateX(-50%) rotate(45deg); background: #1c150d; border: 1px solid #e0b860; z-index: 1; }
     .seitentab .kreuz { --z: min(78px, calc((100cqw - 12px) / 3), calc((100cqh - 46px) / 3)); flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, var(--z)); grid-template-rows: repeat(3, var(--z)); grid-template-areas: "held kopf ." "waffe brust nebenhand" ". beine ."; gap: 6px; justify-content: center; align-content: center; }
     .kreuz [data-wo="kopf"] { grid-area: kopf; } .kreuz [data-wo="waffe"] { grid-area: waffe; } .kreuz [data-wo="brust"] { grid-area: brust; } .kreuz [data-wo="nebenhand"] { grid-area: nebenhand; } .kreuz [data-wo="beine"] { grid-area: beine; } .kreuz .held { grid-area: held; }
-    .kreuz .ifeld, .skachel, .tab-rucksack .traster .ifeld { --f: 7px; position: relative; display: grid; place-items: center; width: 100%; height: 100%; min-width: 0; padding: 0; border: 0 !important; border-radius: 0; background: #6d5632; cursor: pointer; box-shadow: none !important; overflow: visible;
+    .kreuz .ifeld, .skachel, .tab-rucksack .traster .ifeld { --f: 7px; position: relative; display: grid; place-items: center; width: auto; height: auto; align-self: stretch; justify-self: stretch; /* füllt die Rasterzelle ohne Prozent: WebKit (iPhone-App, Safari) rechnet Prozente unter zoom zu klein */ min-width: 0; padding: 0; border: 0 !important; border-radius: 0; background: #6d5632; cursor: pointer; box-shadow: none !important; overflow: visible;
       clip-path: polygon(var(--f) 0, calc(100% - var(--f)) 0, 100% var(--f), 100% calc(100% - var(--f)), calc(100% - var(--f)) 100%, var(--f) 100%, 0 calc(100% - var(--f)), 0 var(--f)); -webkit-touch-callout: none; user-select: none; }
     .kreuz .ifeld::before, .skachel::before, .tab-rucksack .traster .ifeld::before { content: ""; position: absolute; inset: 1.5px; background: radial-gradient(#241b10, #120d08); clip-path: inherit; }
     .kreuz .ifeld > *, .skachel > *, .tab-rucksack .traster .ifeld > * { position: relative; } .kreuz .ifeld.voll, .tab-rucksack .traster .ifeld.voll { background: #b08a3c; } .kreuz .ifeld.voll:hover, .skachel:hover, .tab-rucksack .traster .ifeld.voll:hover { background: #e0b860; } .skachel.an { background: #ffd36a; }
@@ -830,6 +830,10 @@
     :is(.kreuz .ifeld, .tab-rucksack .traster .ifeld, .seitentab .traster .ifeld, .seitentab .tplatz .ifeld, .tab-stil .swaffe) > img.dbild { position: absolute; inset: 0; z-index: 1; margin: auto; width: 86%; height: 86%; max-width: none; max-height: none; aspect-ratio: auto; object-fit: contain; will-change: auto; transform: none; }
     :is(.kreuz .ifeld, .tab-rucksack .traster .ifeld, .seitentab .ifeld) .menge { z-index: 2; }
     .tab-rucksack .traster .ifeld .menge { position: absolute; z-index: 1; left: 5px; right: auto; top: 3px; bottom: auto; font: 700 11.5px Inter, sans-serif; }
+    /* Tippen zum Fallenlassen (Wunsch des Nutzers 01.12.): Knopf oben im Rucksack; an = leuchtet, roter Rand */
+    .tab-rucksack .tfallen { flex: none; width: 28px; height: 28px; margin-left: 4px; padding: 4px; display: grid; place-items: center; border-radius: 7px; border: 1.5px solid #6a5232; background: #1a140d; color: #b9a57c; cursor: pointer; }
+    .tab-rucksack .tfallen svg { width: 100%; height: 100%; } .tab-rucksack .tfallen.an { color: #fff0d0; border-color: #ff7a5a; background: radial-gradient(#b2361f, #5e140a); box-shadow: 0 0 10px rgba(255,110,70,.8); }
+    .seitentab.tab-rucksack.tippfallen { outline: 3px solid #ff4a2e; outline-offset: -5px; box-shadow: 0 0 20px rgba(255,74,46,.7), inset 0 0 22px rgba(255,60,30,.45); }
     .tab-rucksack .traster .ifeld.gewaehlt, .tab-rucksack .traster .ifeld.ziel { background: #ffe08a; } .tab-rucksack .traster .ifeld.benutzt { background: #ffffff; } .tab-rucksack .traster .ifeld.zieht { opacity: .35; }
     .tab-stil .tinhalt { gap: 8px; } .tab-stil .kopf { gap: 10px; }
     .tab-stil .swaffe { --f: 6px; flex: none; position: relative; width: 38px; height: 38px; display: grid; place-items: center; background: #b08a3c; clip-path: polygon(var(--f) 0, calc(100% - var(--f)) 0, 100% var(--f), 100% calc(100% - var(--f)), calc(100% - var(--f)) 100%, var(--f) 100%, 0 calc(100% - var(--f)), 0 var(--f)); }
@@ -981,6 +985,10 @@
     .wertefenster dl { margin: 0; display: grid; grid-template-columns: auto auto; gap: 1px 12px; align-content: center; }
     .wertefenster dt { grid-column: 1 / -1; font: 600 11.5px Cinzel, Georgia, serif; color: #e9cf8e; margin-top: 7px; } .wertefenster dt:first-child { margin-top: 0; }
     .wertefenster dd { display: contents; } .wertefenster dd span { color: #cdb98a; white-space: nowrap; } .wertefenster dd b { font: 700 12.5px Inter, sans-serif; color: #fff3cf; text-align: right; white-space: nowrap; } .wertefenster dd b.minus { color: #e48a7a; } .wertefenster dd b.null { color: #8a7a5a; font-weight: 400; }
+    /* #71 Handel: Rucksack gesperrt geöffnet – ohne ✕, Hinweiszeile, schon ganz angebotene Fächer blass, nicht handelbare ausgegraut */
+    .seitentab.handel .tzu { display: none; } .seitentab.handel { box-shadow: 0 0 0 2px #5fd06a55, 0 8px 30px rgba(0,0,0,.6); }
+    .seitentab .tuebernahme { margin: 0 0 6px; padding: 4px 8px; border: 1px solid #3f7a44; border-radius: 4px; background: rgba(40,80,40,.35); color: #c8f0b8; font: 600 11.5px Inter, sans-serif; text-align: center; }
+    .seitentab .ifeld.imhandel { opacity: .3; } .seitentab .ifeld.aus { opacity: .35; filter: grayscale(1); }
     .wertefenster dl { max-height: 100%; overflow-y: auto; } .wertefenster dd span.wbes { grid-column: 1 / -1; white-space: normal; font-size: 11.5px; line-height: 1.35; color: #d8f0c8; } .wertefenster dd span.wbes i { font-style: normal; color: #e9cf8e; } /* #197 */
     .tafel.untersuchen .iwerte .ibes { color: #c8f0b8; } /* #197: Besonderheiten */
     .wertefenster.eng { padding: 8px 9px; gap: 6px; font-size: 11.5px; } .wertefenster.eng dd b { font-size: 11.5px; } .wertefenster.eng .wrumpf { gap: 7px; } .wertefenster.eng dl { gap: 0 7px; } .wertefenster.eng dt { margin-top: 4px; }
@@ -1111,6 +1119,17 @@
   <div class="ez-kasten" id="ez-hilfe"></div>
   <script>if (/RiftmereApp/.test(navigator.userAgent)) document.documentElement.classList.add("app");</script><style>html.app #ez-heim { display: none !important; }    /* Kampfstile (25.11.2026): Heldenlevel groß hervorgehoben, die Stile 2×2, Autoangriff in einer Zeile – alles ohne Scrollen auf einer Seite */
     .seitentab.tab-stil { overflow: hidden; }
+    /* Kampflevel groß neben der Waffe (Wunsch des Nutzers 01.12.); Name und Kampfart darunter; Stil-Namen nie abgeschnitten: Name oben, Symbole darunter */
+    .tab-stil .kopf { flex-wrap: wrap; row-gap: 6px; } .tab-stil .stitel { flex: 1 0 100%; }
+    .tab-stil .skampf { display: flex; align-items: baseline; gap: 8px; } .tab-stil .skampf small { font: 600 13px Cinzel, Georgia, serif; color: #cdb98a; letter-spacing: .04em; }
+    .tab-stil .skampf em { font: 800 26px/1 Cinzel, Georgia, serif; font-style: normal; color: #ffd860; text-shadow: 0 2px 3px #000, 0 0 10px rgba(255,200,80,.7); }
+    /* flach (Wunsch des Nutzers 01.12.): Stile nur Name + Symbole, darunter die Leiste „Spezialangriff“ (noch ausgegraut), dann der Autoangriff */
+    body.hud-rechts .seitentab.tab-stil .stile { flex: none; align-content: start; } body.hud-rechts .seitentab.tab-stil .stil small { display: none !important; }
+    .seitentab.tab-stil .spezial { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 9px; border: 1.5px solid #4a3a28; background: #15100b; color: #8a7a5c; font: inherit; cursor: not-allowed; opacity: .6; }
+    .seitentab.tab-stil .spezial b { font: 600 13px Cinzel, Georgia, serif; white-space: nowrap; } .seitentab.tab-stil .spezial .sbalken { position: relative; flex: 1; height: 16px; border-radius: 8px; background: #241b10; border: 1px solid #4a3a28; overflow: hidden; }
+    .seitentab.tab-stil .spezial .sbalken i { position: absolute; left: 0; top: 0; bottom: 0; background: #5f8a3a; } .seitentab.tab-stil .spezial .sbalken em { position: absolute; inset: 0; display: grid; place-items: center; font: 700 10.5px Inter, sans-serif; font-style: normal; color: #8a7a5c; }
+    body.hud-rechts .tab-stil .stil { flex-direction: column; gap: 5px; padding: 7px 4px; } body.hud-rechts .tab-stil .stil b { font-size: 12px; letter-spacing: 0; max-width: 100%; }
+    body.hud-rechts .tab-stil .stil .szeichen { display: flex; } body.hud-rechts .tab-stil .stil .szeichen img { width: 17px; height: 17px; } body.hud-rechts .seitentab.tab-stil .stil small { white-space: normal; overflow: visible; text-overflow: clip; padding: 0 4px; }
     .seitentab.tab-stil .kopf.stilkopf { display: grid; gap: 1px; padding-bottom: 6px; }
     .seitentab.tab-stil .stilkopf .hl { display: flex; align-items: baseline; gap: 8px; font: 700 16px Cinzel, Georgia, serif !important; color: #f6e3b4; letter-spacing: .04em; }
     .seitentab.tab-stil .stilkopf .hl em { font: 800 26px/1 Cinzel, Georgia, serif; font-style: normal; color: #ffd860; text-shadow: 0 2px 3px #000, 0 0 10px rgba(255,200,80,.7); }
@@ -1124,6 +1143,18 @@
     @media (min-height: 700px) { .seitentab.tab-stil .stile.pergament .stil { padding: 9px 10px; } .seitentab.tab-stil .stile.pergament .stil b { font-size: 15px; } .seitentab.tab-stil .kipp small { display: block; } }
       /* ===== Rechte Leiste und Werte-Balken (25.11.2026) ===== */
     #ez-leiste-r { display: none; }
+    /* Wunsch des Nutzers (01.12., Vorbild OSRS): beide Leisten rechts, kleiner; die linke Leiste ohne Rahmen-Abstand zur rechten */
+    body.welt3d.hud-rechts #ez-leiste, body.welt3d.hud-rechts #ez-leiste-r { padding: 6px 5px; border-radius: 12px; }
+    /* Fächer quadratisch und gleichmäßig (Wunsch des Nutzers 01.12.): Zeilen nach dem Inhalt, nicht gestreckt */
+    body.hud-rechts .seitentab .traster { grid-template-rows: none; grid-auto-rows: auto; align-content: start; flex: none; } body.hud-rechts .tab-rucksack .tinhalt { container-type: size; } body.hud-rechts .tab-rucksack .traster { --rz: min(calc((100cqw - 15px) / 4), calc((100cqh - 44px - 25px) / 6)); grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: var(--rz); gap: 5px; flex: none; overflow: visible; } body.hud-rechts .tab-rucksack .traster .ifeld { aspect-ratio: auto; width: auto; height: auto; } /* Fächer füllen die ganze Breite (Wunsch des Nutzers 01.12.), Höhe aus dem Platz */ /* 4 × 6 große Fächer (Wunsch des Nutzers), bei wenig Höhe scrollt es */
+    /* Skills im schmalen Seitenfenster rechts: 3 Spalten wie OSRS, oben ausgerichtet, große Kacheln */
+    body.hud-rechts .seitentab .sraster { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; align-content: start; flex: none; overflow-y: auto; } body.hud-rechts .seitentab .sraster .skachel { aspect-ratio: 1.7; height: auto; display: flex; align-items: center; justify-content: center; gap: 4%; padding: 0 5% 3px; }
+    body.hud-rechts .seitentab .sraster .skachel img { width: auto; height: 82%; aspect-ratio: 1; flex: none; } /* Symbol links, Level rechts – beide mittig auf einer Linie (Wunsch des Nutzers, wie OSRS) */
+    body.hud-rechts .seitentab .sraster .skachel em { position: relative; right: auto; bottom: auto; min-width: 1.4em; text-align: center; font-size: 16px; } body.hud-rechts .seitentab .sraster { flex: 1; min-height: 0; } body.hud-rechts .seitentab .sfuss.leer { grid-template-columns: 1fr; } body.hud-rechts .seitentab .sfuss.leer small { text-align: left; margin-top: 0; }
+    body.hud-rechts .tab-quests .qreiter button { white-space: nowrap; font-size: 11px; letter-spacing: 0; padding: 4px 3px; } /* „Abgeschlossen 1“ in einer Zeile */
+    body.hud-rechts .tab-rucksack.handel .traster { --rz: min(calc((100cqw - 15px) / 4), calc((100cqh - 44px - 25px - 36px) / 6)); } /* Handel: Platz für die Hinweiszeile */
+    /* Maßstab der Oberfläche in Bildpunkten (uimass.ts, --uz ≈ 0,7 am Handy): HUD-Teile verkleinert, die 3D-Welt nicht */
+    body.welt3d #ez-leiste, body.welt3d #ez-leiste-r, body.welt3d #ez-kartenrahmen, body.welt3d .ez-chat, body.welt3d .seitentab, body.welt3d .wertefenster, .ez-handel, body.welt3d #ez-konto > .tafel, body.welt3d #ez-kampfart, #ez-updateband, #ez-einsteiger { zoom: var(--uz, 1); }
     body.welt3d #ez-leiste-r { position: fixed; z-index: 6; right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: var(--a, 8px);
       padding: 8px 6px; border-radius: 16px; border: 2px solid #8a6a32; background: linear-gradient(rgba(48,38,26,.92), rgba(26,20,13,.92)); box-shadow: inset 0 0 0 1px #2a1e0e, 0 6px 18px rgba(0,0,0,.55); }
     body.welt3d #ez-leiste-r button { position: relative; width: var(--g, 46px); height: var(--g, 46px); padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #f0d48a;
@@ -1138,6 +1169,7 @@
     body.welt3d #ez-kartenrahmen .rknoepfe, body.welt3d #ez-kbogen, body.welt3d #ez-kartenrahmen .ez-boegen { display: none !important; } /* Knöpfe und Bögen an der Karte gibt es nicht mehr */
     /* Solo/Multi links neben der rechten Leiste */
     body.welt3d #ez-kampfart, body.welt3d #ez-kartenrahmen.rund-an #ez-kampfart { right: calc(max(10px, env(safe-area-inset-right)) + var(--rbreite, 66px) + 8px) !important; }
+    body.welt3d.hud-rechts #ez-kampfart, body.welt3d.hud-rechts #ez-kartenrahmen.rund-an #ez-kampfart { right: max(10px, env(safe-area-inset-right)) !important; bottom: var(--roben, 10px) !important; width: var(--rbreite, 120px); justify-content: center; box-sizing: border-box; zoom: 1; } /* über den Leisten; zoom 1: liegt schon im verkleinerten Kartenrahmen, sonst doppelt klein */
     /* Werte-Balken links neben der Minikarte: Leben breit, Laufenergie schmal */
     body.welt3d #ez-kartenrahmen .ez-werte { position: absolute; z-index: 3; display: flex; gap: 6px; pointer-events: auto; padding-top: 14px; padding-bottom: 8px; box-sizing: border-box; }
     /* Rahmen: Goldfassung wie die Leisten, innen eine dunkle Rinne aus Stein */

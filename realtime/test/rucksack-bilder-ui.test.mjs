@@ -91,9 +91,10 @@ try {
     await ben.context().route(/img\/objekte3d\/.+\.(webp|png)/, (r) => (zu ? r.abort("failed") : r.fallback()));
     await ben.goto(B + S + "&vorwaermen=0"); await ben.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 });
     await ben.waitForFunction(() => { const i = JSON.parse(localStorage.getItem("ez_inventar") || "null"); return i && i.rucksack && i.rucksack.length; }, null, { timeout: 30000 }).catch(() => {});
-    await ben.click('#ez-leiste [data-l="rucksack"]'); await ben.waitForTimeout(3000); zu = false;
+    await ben.click('#ez-leiste [data-l="rucksack"]'); await ben.waitForTimeout(3000);
     const zeigt = () => ben.evaluate(() => [...document.querySelectorAll("#ez-rucksacktab [data-bild]")].map((c) => ({ g: c.dataset.bild, da: c.tagName === "IMG" && c.complete && c.naturalWidth > 0, r: /[?&]r=\d/.test(c.src || "") })));
-    const vorher = await zeigt(); check(vorher.length >= 8 && vorher.every((x) => !x.da), `Solange das Netz die Bilder abweist, ist kein Fach geladen (${vorher.filter((x) => x.da).length}/${vorher.length})`);
+    /* erst prüfen, dann das Netz freigeben (vorher umgekehrt: kleine Bilder luden in der Lücke schon nach – Rucksackbilder v4, 1.12.) */
+    const vorher = await zeigt(); zu = false; check(vorher.length >= 8 && vorher.every((x) => !x.da), `Solange das Netz die Bilder abweist, ist kein Fach geladen (${vorher.filter((x) => x.da).length}/${vorher.length})`);
     let f = await zeigt(); for (let i = 0; i < 30 && !(f.length && f.every((x) => x.da)); i++) { await ben.waitForTimeout(1000); f = await zeigt(); }
     check(f.length >= 8 && f.every((x) => x.da), `Frisch angemeldet, Rucksack offen während die Bilder scheitern: danach erscheinen alle ohne weitere Aktion (${f.filter((x) => !x.da).map((x) => x.g).join(", ") || f.length + " Fächer"})`);
     check(f.some((x) => x.r), `Gescheiterte Bilder werden neu gesetzt (src mit ?r=n)`);

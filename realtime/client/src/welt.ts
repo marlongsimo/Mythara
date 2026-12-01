@@ -28,6 +28,16 @@ import { kanalFabrikSetzen } from "./netz";
 export interface Fremder { /** Gast (ohne Konto): nicht in der Kampfwelt */ g?: number; /** #170: das Pet, das ihm folgt (shared/pets.ts) */ p?: string; /** arbeitet gerade (#67, shared/arbeit.ts) */ w?: Arbeit; i: number; n: string; h: string; /** gewähltes Aussehen (Heldeneditor) */ a?: Held; s: number; x: number; y: number; /** Weltfelder (offene Welt) – gilt vor x/y, auch über Regionsgrenzen */ wx?: number; wy?: number; b: number; l: number; lp?: number; max?: number }
 export interface Ich { id: number; name: string; held: string; stufe: number; ort: string; festerHeld?: boolean; gast?: boolean; /** zuletzt gemerkte Stelle in der Welt (Weltfelder; null = Start der Region) */ pos?: { region: string; x: number | null; y: number | null } }
 type Kanal = "oeffentlich" | "gruppe" | "system" | "fluestern";
+/** #217 Spielerstatistik: Ladezeit dieses Einstiegs (ms seit dem Aufruf der Seite) – einmal an den Server, sobald angemeldet */
+let verbindungMs = 0, ladezeit: { figur: number; bereit: number; geraet: string } | null = null, ladezeitGesendet = false;
+export function ladezeitMelden(figur: number, bereit: number): void { ladezeit = { figur: Math.round(figur), bereit: Math.round(bereit), geraet: matchMedia("(pointer: coarse)").matches ? "handy" : "rechner" }; ladezeitSchicken(); }
+function ladezeitSchicken(): void { if (!ladezeit || ladezeitGesendet || !ich || !ws || ws.readyState !== WebSocket.OPEN) return; ladezeitGesendet = true;
+  ws.send(JSON.stringify({ t: "ladezeit", verbindung: verbindungMs || null, figur: ladezeit.figur, bereit: ladezeit.bereit, geraet: ladezeit.geraet })); }
+/** Listen der Sammelstellen (leere Bäume, Adern, Fanggründe …): die letzte merken – seit dem frühen Verbinden (Ladezeit 01.12.) kann sie ankommen,
+ *  bevor die 3D-Welt zuhört; die Sammelwelten lesen sie beim Anlegen nach (letzteListe) */
+const listen = new Map<string, unknown>();
+function listeMelden(ereignis: string, weg: unknown): void { listen.set(ereignis, weg); window.dispatchEvent(new CustomEvent(ereignis, { detail: weg })); }
+export const letzteListe = (ereignis: string): unknown => listen.get(ereignis);
 /** „ich“ kam an, als noch keine Hand mit ich da war (früh verbunden): beim Betreten nachreichen */
 let ichOffen = false;
 export interface Hand { spieler?(l: Fremder[]): void; fort?(id: number): void; ich?(i: Ich): void; blase?(id: number, text: string, von?: string): void }
@@ -83,12 +93,12 @@ async function verbinden() { if (verbindet || ws) return; verbindet = true; /* n
   const s = new WebSocket(serverAdresse() + "?welt=1&ort=" + encodeURIComponent(ort)); ws = s;
   const austragen = beimAbmelden(() => s.close(1000, "abmelden")); /* Abmelden gibt das Konto auf dem Server frei (sitz.ts) */
   { const puls = setInterval(() => { if (ws !== s || s.readyState > 1) { clearInterval(puls); return; } if (s.readyState === 1 && kuerzlichAktiv()) s.send('{"t":"da"}'); }, 60000); } /* Lebenszeichen gegen die Inaktivität (abmeldung.ts) */
-  s.onopen = () => { versuch = 0; letzteNachricht = Date.now(); pulseOffen = 0; s.send(JSON.stringify({ t: "anmeldung", token, held: lokalerHeld(), aussehen: aktiverHeld() || undefined, raum: g ? g.code : "", geraet: GERAET, wieder: verbundenGewesen })); gesendet = { x: NaN, y: NaN, t: 0, l: -1 }; };
+  s.onopen = () => { if (!verbindungMs) verbindungMs = Math.round(performance.now()); versuch = 0; letzteNachricht = Date.now(); pulseOffen = 0; s.send(JSON.stringify({ t: "anmeldung", token, held: lokalerHeld(), aussehen: aktiverHeld() || undefined, raum: g ? g.code : "", geraet: GERAET, wieder: verbundenGewesen })); gesendet = { x: NaN, y: NaN, t: 0, l: -1 }; };
   s.onmessage = (ev) => { if (ws === s) { letzteNachricht = Date.now(); pulseOffen = 0; } const roh = String(ev.data); /* jede Nachricht zählt für den Wachhund, auch Kampfrahmen */
     if (roh.charCodeAt(0) === 75 /* K: Kampfkanal */) { if (roh.charCodeAt(1) === 33) { try { const c = JSON.parse(roh.slice(2)) as { t?: string; code?: number; grund?: string }; if (c.t === "zu" && kanal) kanal.weg(Number(c.code) || 1000, String(c.grund || "")); } catch { /* kaputt */ } } else if (kanal) kanal.rein(roh.slice(1)); return; }
     let m: { t: string; [k: string]: unknown }; try { m = JSON.parse(roh); } catch { return; }
     if (m.t === "puls") return;
-    if (m.t === "ich") { window.dispatchEvent(new CustomEvent("ez-welt-verbunden")); /* die Kampfwelt verbindet sich wieder (kampf.ts) */ ich = m as unknown as Ich; heldMerken(ich.held); ichOffen = !hand.ich; if (hand.ich) hand.ich(ich); verbundenGewesen = true; sitz("rift_verbunden", "1"); if (blockiert.size) senden({ t: "blockiert", namen: [...blockiert] }); /* erst nach der Anmeldung – vorher verwirft der Server jede andere Nachricht */ }
+    if (m.t === "ich") { window.dispatchEvent(new CustomEvent("ez-welt-verbunden")); /* die Kampfwelt verbindet sich wieder (kampf.ts) */ ich = m as unknown as Ich; heldMerken(ich.held); ichOffen = !hand.ich; if (hand.ich) hand.ich(ich); ladezeitSchicken(); verbundenGewesen = true; sitz("rift_verbunden", "1"); if (blockiert.size) senden({ t: "blockiert", namen: [...blockiert] }); /* erst nach der Anmeldung – vorher verwirft der Server jede andere Nachricht */ }
     else if (m.t === "stufe") { if (ich && typeof m.stufe === "number") ich.stufe = m.stufe; }
     else if (m.t === "spieler") { fremde = m.liste as Fremder[]; online = Number(m.online) || fremde.length + 1; if (hand.spieler) hand.spieler(fremde); window.dispatchEvent(new CustomEvent("ez-welt-spieler")); }
     else if (m.t === "inventar") { inventarSender(senden); inventarVomServer(m.inv as Parameters<typeof inventarVomServer>[0]); }
@@ -108,19 +118,19 @@ async function verbinden() { if (verbindet || ws) return; verbindet = true; /* n
       window.dispatchEvent(new CustomEvent("ez-quest-abgeholt", { detail: m })); }
     else if (m.t === "getrunken") { const G = GEGENSTAENDE[String(m.g)]; if (!m.gebet) chatSystem(G && G.art === "Essen" ? `Du isst ${G.name === "Brot" ? "ein Brot" : G.name}` + (m.n ? `: +${m.n} Leben (${m.lp} / ${m.max})` : "") + (m.wirkung && WIRKUNGEN[String(m.wirkung)] ? `${m.n ? " –" : ":"} ${WIRKUNGEN[String(m.wirkung)].text} für ${Math.round(WIRKUNGEN[String(m.wirkung)].ms / 60000)} Minuten` : "") + "." : `Du trinkst ${G ? (/^Kleiner /.test(G.name) ? "einen " + G.name.replace(/^Kleiner/, "kleinen") : "einen " + G.name) : "einen Trank"}: +${m.n} Leben (${m.lp} / ${m.max}).`); if (m.wirkungen) wirkungenSetzen(m.wirkungen); window.dispatchEvent(new CustomEvent("ez-getrunken", { detail: m })); }
     else if (m.t === "holz") window.dispatchEvent(new CustomEvent("ez-holz", { detail: m })); /* Holzfällerei (welt3d/holz3d.ts) */
-    else if (m.t === "baeume") window.dispatchEvent(new CustomEvent("ez-baeume", { detail: m.weg || [] }));
+    else if (m.t === "baeume") listeMelden("ez-baeume", m.weg || []);
     else if (m.t === "berg") window.dispatchEvent(new CustomEvent("ez-berg", { detail: m })); /* Bergbau (welt3d/sammeln3d.ts) */
-    else if (m.t === "adern") window.dispatchEvent(new CustomEvent("ez-adern", { detail: m.weg || [] }));
+    else if (m.t === "adern") listeMelden("ez-adern", m.weg || []);
     else if (m.t === "pflanze") window.dispatchEvent(new CustomEvent("ez-pflanze", { detail: m })); /* Handwerk: Flachs und Hanf (welt3d/pflanzen3d.ts) */
-    else if (m.t === "pflanzen") window.dispatchEvent(new CustomEvent("ez-pflanzen", { detail: m.weg || [] }));
+    else if (m.t === "pflanzen") listeMelden("ez-pflanzen", m.weg || []);
     else if (m.t === "licht") window.dispatchEvent(new CustomEvent("ez-licht", { detail: m })); /* Splitterbinden: Seelenlichter (welt3d/lichter3d.ts) */
-    else if (m.t === "lichter") window.dispatchEvent(new CustomEvent("ez-lichter", { detail: m.weg || [] }));
+    else if (m.t === "lichter") listeMelden("ez-lichter", m.weg || []);
     else if (m.t === "fisch") window.dispatchEvent(new CustomEvent("ez-fisch", { detail: m })); /* Fischen (welt3d/fischen3d.ts) */
-    else if (m.t === "fanggruende") window.dispatchEvent(new CustomEvent("ez-fanggruende", { detail: m.weg || [] }));
+    else if (m.t === "fanggruende") listeMelden("ez-fanggruende", m.weg || []);
     else if (m.t === "kraut") window.dispatchEvent(new CustomEvent("ez-kraut", { detail: m })); /* Kräuterkunde (welt3d/kraeuter3d.ts, #133) */
-    else if (m.t === "kraeuter") window.dispatchEvent(new CustomEvent("ez-kraeuter", { detail: m.weg || [] }));
+    else if (m.t === "kraeuter") listeMelden("ez-kraeuter", m.weg || []);
     else if (m.t === "wurm") window.dispatchEvent(new CustomEvent("ez-wurm", { detail: m }));
-    else if (m.t === "wurmacker") window.dispatchEvent(new CustomEvent("ez-wurmacker", { detail: m.weg || [] }));
+    else if (m.t === "wurmacker") listeMelden("ez-wurmacker", m.weg || []);
     else if (m.t === "faehre") window.dispatchEvent(new CustomEvent("ez-faehre", { detail: m }));
     else if (m.t === "schiff") window.dispatchEvent(new CustomEvent("ez-schiff", { detail: m }));
     else if (m.t === "todeshaufen") window.dispatchEvent(new CustomEvent("ez-todeshaufen", { detail: m })); /* A3 Tod: eigene Todeshaufen { liste: [{ id, x, y, region, offenAb, bis, n }], neu? } – Karte (Oberfläche) */ /* Schiffslinien (Ausgabe 2): Ziele oder Überfahrt (welt3d/schiffe3d.ts) */ /* Fähre (#49): Antwort des Servers (welt/anschluss.ts) */

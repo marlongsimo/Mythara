@@ -7,7 +7,7 @@
  *   · Glut (12 % je Stück): Fenster von 1,5 s; „handwerk“/„glut“ darin → beim nächsten Stück eine Einheit der häufigsten Zutat gespart, 50 % mehr XP.
  *   · Abbruch: Menge fertig, Zutaten aus, Rucksack voll, weggegangen, „stop“ oder Verbindung weg.
  */
-import { REZEPTE, rezept, Rezept, WERKZEUG_AN, STATIONEN, WERKSTAETTEN, HANDWERK_WEIT, GLUT_CHANCE, GLUT_MS, TICK_MS as SPIEL_TICK_MS, brennChance, werkstattErreichbar, rezeptBeruf } from "../../shared/handwerk";
+import { REZEPTE, rezept, Rezept, WERKZEUG_AN, STATIONEN, WERKSTAETTEN, HANDWERK_WEIT, GLUT_CHANCE, GLUT_MS, TICK_MS as SPIEL_TICK_MS, brennChance, werkstattErreichbar, rezeptBeruf, rucksackRezepte, rucksackRezepteFuer, benutzenHinweis } from "../../shared/handwerk";
 /** Takt fürs Herstellen; für Tests einstellbar (HANDWERK_TICK_MS, #27) */
 const TICK_MS = process.env.HANDWERK_TICK_MS !== undefined ? Number(process.env.HANDWERK_TICK_MS) : SPIEL_TICK_MS;
 import { berufAn, beruf } from "../../shared/berufe";
@@ -20,7 +20,14 @@ import { LADUNG_MAX, RESONANZ_MAL, AN_WAFFE, WAFFE_LADUNG_MAX } from "../../shar
 
 type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
 export interface HandwerkSpieler { nutzer: string; gast: boolean; wx?: number; wy?: number }
-interface Arbeit { s: HandwerkSpieler; r: Rezept; rest: number; naechst: number; glutBis: number; glut: boolean }
+interface Arbeit { s: HandwerkSpieler; r: Rezept; rest: number; naechst: number; glutBis: number; glut: boolean; /** #221: Stelle beim Start (Rucksack-Rezepte nur im Stehen) */ x0?: number; y0?: number }
+/** #221: so weit (Felder) darf man sich bei einem Rucksack-Rezept bewegen, ohne dass es abbricht (Rundung der Stelle) */
+const STEHEN_WEIT = 0.3;
+/** Das Werkzeug, das dieses Rezept braucht (Rezept.werkzeug, sonst das der Station: Hammer am Amboss) */
+const werkzeugVon = (r: Rezept): string | undefined => r.werkzeug || WERKZEUG_AN[r.station];
+const werkzeugText = (w: string): string => { const G = GEGENSTAENDE[w], name = G ? G.name : w.charAt(0).toUpperCase() + w.slice(1); return `Du brauchst ${w === "hammer" ? "einen" : "ein"} ${name} im Rucksack.`; }; /* der Hammer, das Messer */
+/** #221: Rucksack-Rezepte gehen nur im Stehen – hat sich der Spieler seit dem Start bewegt? */
+const bewegt = (a: Arbeit): boolean => a.r.station === "hand" && a.x0 !== undefined && a.y0 !== undefined && a.s.wx !== undefined && a.s.wy !== undefined && Math.hypot(a.s.wx - a.x0, a.s.wy - a.y0) > STEHEN_WEIT;
 let sb: Sb = async () => null, senden: (s: HandwerkSpieler, m: object) => void = () => {};
 const arbeiten = new Map<HandwerkSpieler, Arbeit>();
 /** nur Tests: HANDWERK_GLUT = Chance der Glut */
@@ -53,7 +60,7 @@ function waffePasst(nutzer: string, r: Rezept): string | null { const w = waffeL
   if (!entladen(r) && w.n > 0 && (w.art || undefined) !== (r.ladungArt || undefined)) return `${G.name} trägt noch ${w.art === "gruen" ? "grüne" : "gewöhnliche"} Ladungen – erst am Bindestein entladen.`; /* #180: eine Art je Waffe */
   if (r.fuer && G.seltenheit !== r.fuer) return `Dieses Binden ist für ${r.fuer === "selten" ? "seltene" : r.fuer === "episch" ? "epische" : r.fuer === "legendaer" ? "legendäre" : "mythische"} Waffen – ${G.name} ist das nicht.`; return null; }
 /** #180 Aufwertung: die Daten (gebunden) des ersten Stücks dieser Art im Rucksack – ohne Ladung (die gehört nicht zum neuen Stück) */
-function datenVonZutat(nutzer: string, g: string): Daten | undefined { const I = inventarVon(nutzer); if (!I) return undefined; const f = I.rucksack.find((x: Parameters<typeof fachG>[0]) => fachG(x) === g);
+function datenVonZutat(nutzer: string, g: string): Daten | undefined { const I = inventarVon(nutzer); if (!I) return undefined; const f = I.rucksack.find((x) => Boolean(x) && fachG(x!) === g);
   const d = f && typeof f !== "string" ? f.d : undefined; return d && d.gebunden ? { gebunden: true } : undefined; }
 /** Welche Sorte einer Zutat nehmen: die erste, von der genug da ist */
 const sorte = (nutzer: string, g: string[], n: number) => g.find((x) => anzahlVon(nutzer, x) >= n) || null;
@@ -78,14 +85,14 @@ export function handwerkStart(s: HandwerkSpieler, id: string, menge: number): st
   const L = rezeptLevel(s.nutzer, r); if (L < r.level) return `Dafür brauchst du ${(beruf(rezeptBeruf(r)) || { name: "Handwerk" }).name} ${r.level}.`;
   if (r.quest) { let q: string | null = HANDWERK_QUEST.pruefen(s.nutzer, r); for (const id of r.auchQuest || []) if (q) q = HANDWERK_QUEST.pruefen(s.nutzer, { ...r, quest: id }) && q; if (q) return q; } /* auchQuest (#126): eine der Quests genügt */
   { const m = merkerZiel(r); if (m && merkerHat(s.nutzer, m)) return "Dein Wegstein trägt schon einen Splitterkern."; if (m && anzahlVon(s.nutzer, "wegstein") <= 0) return "Du brauchst deinen Wegstein im Rucksack."; }
-  const w = WERKZEUG_AN[r.station]; if (w && anzahlVon(s.nutzer, w) <= 0) return `Du brauchst einen ${GEGENSTAENDE[w].name} im Rucksack.`;
+  const w = werkzeugVon(r); if (w && anzahlVon(s.nutzer, w) <= 0) return werkzeugText(w); /* #221: Messer im Rucksack */
   const f = fehlt(s.nutzer, r); if (f) return `Dir fehlt: ${f}.`;
   if (ladungZiel(r) === AN_WAFFE || entladen(r)) { const w = waffePasst(s.nutzer, r); if (w) return w; if (!passt(s.nutzer, r)) return `Mehr als ${WAFFE_LADUNG_MAX} Ladungen hält keine Waffe.`; } /* Phase 5b */
   else if (!passt(s.nutzer, r)) return ladungZiel(r) ? `Der ${GEGENSTAENDE[ladungZiel(r)!] ? GEGENSTAENDE[ladungZiel(r)!].name : "Stein"} ist voll – mehr als ${ladungMax(s.nutzer, ladungZiel(r)!)} Ladungen hält er nicht.` : "Dein Rucksack ist voll.";
   if (ladungZiel(r) && ladungZiel(r) !== AN_WAFFE && anzahlVon(s.nutzer, ladungZiel(r)!) <= 0) return `Du brauchst deinen ${GEGENSTAENDE[ladungZiel(r)!].name} im Rucksack.`;
   const n = Math.max(1, Math.min(1000, Math.floor(menge) || 1));
   if (r.warten) return wartenStart(s, r, n); /* Räucherhütte (#102) */
-  arbeiten.set(s, { s, r, rest: n, naechst: Date.now() + r.ticks * TICK_MS, glutBis: 0, glut: false });
+  arbeiten.set(s, { s, r, rest: n, naechst: Date.now() + r.ticks * TICK_MS, glutBis: 0, glut: false, ...(r.station === "hand" ? { x0: s.wx, y0: s.wy } : {}) });
   senden(s, { t: "handwerk", tat: "start", rezept: r.id, station: r.station, menge: n, ms: r.ticks * TICK_MS }); return null;
 }
 /* ───────── Station mit Wartezeit (Räucherhütte, #102) ───────── */
@@ -120,7 +127,7 @@ function fertigStueck(a: Arbeit): boolean {
   if (entladen(r)) { const n = waffeEntladen(sb, s.nutzer), w = waffeLadung(s.nutzer); a.rest = 0; arbeiten.delete(s); /* Entladen: die Splitter verfallen */
     senden(s, { t: "handwerk", tat: "fertig", rezept: r.id, g: w ? w.g : "", name: w && GEGENSTAENDE[w.g] ? GEGENSTAENDE[w.g].name : "Waffe", xp: 0, beruf: rezeptBeruf(r), glut: false, gespart: false, rest: 0, level: rezeptLevel(s.nutzer, r), aufstieg: 0, ladungen: 0, entladen: n });
     senden(s, { t: "handwerk", tat: "stop", rezept: r.id, grund: "fertig" }); return false; }
-  { const w = WERKZEUG_AN[r.station]; if (w && anzahlVon(s.nutzer, w) <= 0) { handwerkStop(s, "werkzeug"); return false; } }   /* Hammer unterwegs abgelegt */
+  { const w = werkzeugVon(r); if (w && anzahlVon(s.nutzer, w) <= 0) { handwerkStop(s, "werkzeug"); return false; } }   /* Hammer oder Messer unterwegs abgelegt */
   const altD = r.aufwertung ? datenVonZutat(s.nutzer, sorte(s.nutzer, r.zutaten[0].g, 1) || r.zutaten[0].g[0]) : undefined; /* #180 Aufwertung: gebunden bleibt gebunden */
   for (let i = 0; i < r.zutaten.length; i++) { const z = r.zutaten[i], n = Math.max(0, z.n - (i === spar ? 1 : 0)), g = sorte(s.nutzer, z.g, n); if (!g) continue; for (let k = 0; k < n; k++) abgeben(sb, s.nutzer, g); }
   let stueck = 1;
@@ -149,6 +156,7 @@ function fertigStueck(a: Arbeit): boolean {
 export function handwerkTakt(jetzt = Date.now()): void {
   for (const [s, a] of [...arbeiten]) {
     if (!nah(s, a.r)) { handwerkStop(s, "weg"); continue; }
+    if (bewegt(a)) { handwerkStop(s, "bewegt"); continue; } /* #221: Schnitzen und Spannen nur im Stehen */
     if (a.glutBis && jetzt > a.glutBis + 300) a.glutBis = 0;
     if (jetzt < a.naechst) continue;
     senden(s, { t: "handwerk", tat: "schlag", rezept: a.r.id });
@@ -157,5 +165,16 @@ export function handwerkTakt(jetzt = Date.now()): void {
     if (!a.glut && !a.glutBis && wuerfel() < GLUT) { a.glutBis = jetzt + GLUT_MS; senden(s, { t: "handwerk", tat: "glut", rezept: a.r.id, ms: GLUT_MS }); }
   }
 }
+/** b "": ein Gegenstand allein (Flachs → Bogensehne von Hand, rucksackRezepteFuer) */
+/** #221 „Benutzen auf“ im Rucksack (beide Richtungen: Messer auf Holz = Holz auf Messer, Sehne auf Bogen (u) …): die möglichen Rezepte für das Mengenfenster.
+ *  Antwort { t: "handwerk", tat: "wahl", a, b, rezepte: [{ id, ergebnis, name, level, xp, ticks, max, kann }] } – max: wie viele die Zutaten hergeben, kann: Level reicht.
+ *  Passt nichts: { tat: "nein", text }. Danach schickt der Browser „start“ mit rezept und menge (1/5/10/X/Alle = max). */
+export function handwerkWahl(s: HandwerkSpieler, a: string, b: string): void {
+  if (s.gast) { senden(s, { t: "handwerk", tat: "nein", text: "Handwerk geht mit Konto (Menü → Anmelden)." }); return; }
+  if (anzahlVon(s.nutzer, a) <= 0 || (b !== "" && anzahlVon(s.nutzer, b) <= 0)) { senden(s, { t: "handwerk", tat: "nein", text: "Das hast du nicht im Rucksack." }); return; }
+  const l = (b === "" ? rucksackRezepteFuer(a) /* ein Gegenstand allein: Flachs → Sehne von Hand */ : rucksackRezepte(a, b)).filter((r) => !r.quest || HANDWERK_QUEST.pruefen(s.nutzer, r) === null);
+  if (!l.length) { senden(s, { t: "handwerk", tat: "nein", text: b === "" ? "Daraus kannst du von Hand nichts machen." : benutzenHinweis(a, b) }); return; } /* #221 Bugfix: hilfreiche Meldung */
+  const max = (r: Rezept) => (r.werkzeug && anzahlVon(s.nutzer, r.werkzeug) <= 0 ? 0 : Math.min(...r.zutaten.map((z) => Math.floor(Math.max(...z.g.map((g) => anzahlVon(s.nutzer, g))) / z.n))));
+  senden(s, { t: "handwerk", tat: "wahl", a, b, rezepte: l.map((r) => ({ id: r.id, ergebnis: r.ergebnis, name: GEGENSTAENDE[r.ergebnis] ? GEGENSTAENDE[r.ergebnis].name : r.ergebnis, level: r.level, xp: r.xp, ticks: r.ticks, max: max(r), kann: rezeptLevel(s.nutzer, r) >= r.level })) }); }
 export const handwerkAktiv = (s: HandwerkSpieler): string | null => (arbeiten.get(s) ? arbeiten.get(s)!.r.id : null);
 export { REZEPTE };

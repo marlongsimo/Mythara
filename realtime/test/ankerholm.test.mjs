@@ -62,13 +62,13 @@ ROWS.alt2 = [{ waffe: "schwert", inventar: { angelegt: { waffe: "ritterschwert" 
 ROWS.anna = [{ waffe: "schwert" }]; await I.inventarLaden(sb, "anna"); QM.staendeLaden("anna", {}, sb);
 { const r = QM.motorReden(sb, "anna", "telse", X0, Y0); check(r.dialog && /Gestrandet/.test(r.dialog.zeilen[0].text), "neue Figur mit Merker: Telse bietet die Quest an"); }
 await QM.motorAntworten(sb, "anna", "telse", "ja", { x: X0, y: Y0 });
-I.aufnehmen(sb, "anna", "ritterschwert", 1, false); { const i = I.inventarVon("anna"), k = i.rucksack.findIndex((x) => (typeof x === "string" ? x : x.g) === "ritterschwert"); I.anlegen(sb, "anna", k); }
+I.aufnehmen(sb, "anna", "ritterschwert", 1, false); { const i = I.inventarVon("anna"), k = i.rucksack.findIndex((x) => x && (typeof x === "string" ? x : x.g) === "ritterschwert") /* #220: Fach */; I.anlegen(sb, "anna", k); }
 check(I.inventarVon("anna").angelegt.waffe === "ritterschwert" && I.anzahlVon("anna", "ritterschwert") === 0 && I.anzahlMitAngelegt("anna", "ritterschwert") === 1, "das geliehene Schwert ist angelegt (nicht im Rucksack)");
 QM.motorReden(sb, "anna", "telse", X0, Y0); { const r = await QM.motorAntworten(sb, "anna", "telse", "ablegen", { x: X0, y: Y0 });
   check(!r.fehler && r.abholen === Q.id && !I.inventarVon("anna").angelegt.waffe, `„nehmen“ nimmt das angelegte Schwert (${r.fehler || "ok"}), der Lohn wartet aufs Abholen`); }
 { const r = await QM.motorAbholen(sb, "anna", Q.id, { x: X0, y: Y0 }); check(r.wahlFehlt, "ohne Wahl: nichts gebucht"); }
 { const r = await QM.motorAbholen(sb, "anna", Q.id, { x: X0, y: Y0 }, "jagdbogen"); check(r.wahlFehlt, "die Kennung eines Satzes ist seine id, nicht der Gegenstand"); }
-{ ROWS.anna = [{ waffe: "schwert", quests: {} }]; const r = await QM.motorAbholen(sb, "anna", Q.id, { x: X0, y: Y0 }, "nah"); const i = I.inventarVon("anna"), hat = (g) => i.rucksack.some((x) => (typeof x === "string" ? x : x.g) === g);
+{ ROWS.anna = [{ waffe: "schwert", quests: {} }]; const r = await QM.motorAbholen(sb, "anna", Q.id, { x: X0, y: Y0 }, "nah"); const i = I.inventarVon("anna"), hat = (g) => I.kompakt(i.rucksack).some((x) => (typeof x === "string" ? x : x.g) === g);
   check(!r.fehler && r.gewaehlt === "nah" && hat("ritterschwert") && hat("rundschild") && hat("lederpanzer") && !hat("jagdbogen") && !hat("hirtenstab"), `Satz „Weg des Schwertes“ gewählt: Schwert, Schild und Lederpanzer im Rucksack (${r.fehler || (r.gegenstaende || []).join(", ")})`); }
 console.log("\nEinsteiger-Quest zählt nicht als Quest (Nutzer, KANON)");
 { const E = { ...Q, id: "test_einsteiger", einsteiger: true, punkte: 3 }, N = { ...Q, id: "test_normal", punkte: 3 }; QUESTS.push(E, N);

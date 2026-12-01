@@ -4,6 +4,7 @@
  * Der Server führt den Stand je Spieler, prüft jede Antwort, schickt Dialoge nur an den, der spricht, und bucht den Abschluss genau einmal.
  * Ohne Migration 045 (Spalte fehlt): Stand nur im Arbeitsspeicher, Speichern scheitert mit Meldung im Log – das Spiel läuft weiter.
  */
+import { statZaehlen } from "./statistik";
 import { QUESTS, zielscheibeFrei as zielscheibeFreiB } from "../../shared/quests";
 import * as QB from "../../shared/questbau";
 import { staendeLaden, staendeGeladen, qStand, alleStaende, motorVerbinden, figurDa, motorReden, motorImGespraech, motorAntworten, motorEnde, motorSperre, motorEreignis, motorVergessen, motorObjekt, kontext, questpunkte, punkteAbgleichen, schalterAn, motorAbholen, abholbereitListe, type MotorAntwort, type MotorAbgeholt } from "./questmotor";
@@ -61,7 +62,7 @@ export async function dingTat(sb: Sb, nutzer: string, ort: string, id: string, w
 /** Eine Gegnerart untersuchen (Bestiarium): zählt für Quests (z. B. Mooshocker am Moosrain) */
 export async function untersucht(sb: Sb, nutzer: string, typ: string, wx: number | undefined, wy: number | undefined): Promise<void> { motorEreignis(sb, nutzer, { art: "untersuchen", ziel: typ, x: wx, y: wy }); }
 /** Ein Gegner wurde besiegt (die Sim meldet den, der am meisten Schaden gemacht hat) */
-export function erlegt(nutzer: string, typ: string): void { const sb = sbJe.get(nutzer); if (sb) motorEreignis(sb, nutzer, { art: "erlegen", typ }); }
+export function erlegt(nutzer: string, typ: string): void { statZaehlen("sieg", typ); /* #217 */ const sb = sbJe.get(nutzer); if (sb) motorEreignis(sb, nutzer, { art: "erlegen", typ }); }
 /** Ein Angriff traf eine Zielscheibe (index.ts, Kampfwelt) */
 export function getroffen(nutzer: string, ziel: string, waffe: string): void { const sb = sbJe.get(nutzer); if (sb && (waffe === "nah" || waffe === "fern" || waffe === "magie")) motorEreignis(sb, nutzer, { art: "treffen", ziel, waffe }); }
 /** Darf der Spieler an der Zielscheibe üben? Schalter „zielscheibe_frei“ oder ein Questschritt, der Treffer verlangt */
@@ -84,6 +85,6 @@ HANDWERK_QUEST.pruefen = (nutzer, r) => motorSperre(nutzer, "herstellen", r.id, 
 HANDWERK_QUEST.schalter = (nutzer, id) => schalterAn(nutzer, id);   /* Werkstätten mit Quest-Schalter (Bindestein an der Linde nach B1) */
 HANDWERK_QUEST.weiter = (nutzer, r) => { const q = QUESTS.find((x) => x.id === r.quest); if (!q) return false; const st = qStand(nutzer, q.id);
   return q.schritte.some((S) => S.ereignis.art === "herstellen" && S.ereignis.rezept === r.id && QB.moeglich(q, st, S.id)); };
-HANDWERK_QUEST.fertig = (nutzer, r) => { const sb = sbJe.get(nutzer); if (sb) motorEreignis(sb, nutzer, { art: "herstellen", rezept: r.id }); };
+HANDWERK_QUEST.fertig = (nutzer, r) => { const sb = sbJe.get(nutzer); if (sb) motorEreignis(sb, nutzer, { art: "herstellen", rezept: r.wie || r.id /* #221: Rucksack-Weg zählt wie die Werkbank */ }); };
 /** Nur für Tests: Speicher leeren */
 export function questsVergessen(): void { motorVergessen(); hoerer.clear(); }

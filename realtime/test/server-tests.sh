@@ -113,6 +113,12 @@ TESTS=(
   wachtsiegel-welt
   salon-welt
   seo-kopf
+  statistik
+  statistik-welt
+  rucksack-faecher
+  messer
+  beutetabellen
+  fach-luecke-welt
   update
   update-welt
   tod-welt

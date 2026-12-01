@@ -14,7 +14,7 @@ const { V, I, LAEDEN, ankaufPreis, grundwert, GEGENSTAENDE } = await import(date
 let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t); if (!ok) f++; };
 let ROW = []; const sb = async (pfad) => (pfad.includes("rpg_held?") ? ROW : null);
 const held = async (n, rucksack) => { ROW = [{ waffe: "schwert", inventar: { angelegt: {}, rucksack, v: 2 } }]; await I.inventarLaden(sb, n); };
-const T = LAEDEN.traenke, offen = () => "fertig", rs = (n) => I.inventarVon(n).rucksack;
+const T = LAEDEN.traenke, offen = () => "fertig", rs = (n) => I.kompakt(I.inventarVon(n).rucksack);
 const preisT = T.waren.find((w) => w.g === "heiltrank").preis;
 
 console.log("\nAn Händler verkaufen (#87)");
@@ -37,7 +37,9 @@ check(ankaufPreis(TR, "ritterschwert") === Math.floor(grundwert("ritterschwert")
 check(ankaufPreis(TR, "test_krempel") === 3, "ohne Ladenpreis: 50 % von wert (7 → 3)");
 check(ankaufPreis(TR, "holz_waldgott") === null && ankaufPreis(TR, "splitter") === null && ankaufPreis(TR, "eidschwert", { ladungen: 5 }) === null, "nicht: Questgegenstand, Splitter, geladene Waffe (s)");
 const ohneWert = Object.keys(GEGENSTAENDE).find((g) => grundwert(g) === null && !GEGENSTAENDE[g].untauschbar && g !== "splitter"); if (ohneWert) check(ankaufPreis(TR, ohneWert) === null, `ohne Ladenpreis und ohne wert kauft auch der Trödler nicht (${ohneWert})`);
-const vor = I.anzahlVon("anna", "splitter"); r = V.ladenVerkauf(sb, "anna", "troedel", rs("anna").findIndex((x) => (x.g || x) === "ritterschwert"), 1, TR.x, TR.y, offen);
+const vor = I.anzahlVon("anna", "splitter"); const fachS = I.inventarVon("anna").rucksack.findIndex((x) => x && (x.g || x) === "ritterschwert"); /* #220: Fach, nicht Index der kompakten Liste */
+check(I.inventarVon("anna").rucksack[0] === null && fachS > 0, `#220: der ganz verkaufte Stapel lässt eine Lücke (Fach 0 leer, Schwert bleibt in Fach ${fachS})`);
+r = V.ladenVerkauf(sb, "anna", "troedel", fachS, 1, TR.x, TR.y, offen);
 check(!r.fehler && I.anzahlVon("anna", "splitter") === vor + ankaufPreis(TR, "ritterschwert") && !rs("anna").includes("ritterschwert"), "der Trödler kauft das Schwert");
 
 console.log("\nAtomar");

@@ -24,6 +24,7 @@ import { handelAlleAbbrechen } from "./handel";
 import { inventareAlleSichern, aufnehmen as invAufnehmen } from "./inventar";
 import { tempoMal } from "../../shared/wirkungen";
 import { todAn, todArtBei, todBuchen, haufenVon, meldungMerken } from "./tod";
+import { statStarten, statZaehlen, statXp, statBuchen, toeterVon } from "./statistik";
 import { weltVerbindung, wegsteinZielNehmen, stelleMerken , aussehenJe, imKampfPruefer, heilenMit, trankExtraMit, weltOnline, stufeSetzen, belegtAbweisen, systemAn, VOLLES_LEBEN } from "./welt";
 import * as Sitz from "./sitz";
 import { trankHeilungBei } from "../../shared/gegenstaende";
@@ -237,7 +238,7 @@ function durchgaengeErstatten(): number { let n = 0;
   for (const Z of zonen.values()) for (const q of Z.spieler) { const nu = q.kampf && q.kampf.nutzer, key = q.heldId ? Z.sim.instanzVon(q.heldId) : undefined, I = key ? instanzAus(key) : null;
     if (nu && I && I.def.eintritt && I.nutzer === nu && I.fassung !== "leer") { invAufnehmen(sb, nu, I.def.eintritt, 1); systemAn(nu, `Update: ${(GEGENSTAENDE[I.def.eintritt] || { name: I.def.eintritt }).name} zurück – der Durchgang zählt nicht.`); n++; } }
   return n; }
-async function liveGehen(): Promise<void> {
+async function liveGehen(): Promise<void> { void statBuchen(sb); /* #217: Zähler vor dem Neustart buchen */
   const erstattet = durchgaengeErstatten(), handel = handelAlleAbbrechen("Der Handel ist abgebrochen – Riftmere wird aktualisiert. Ihr behaltet beide eure Sachen.");
   const gesichert = SB_URL && SB_KEY ? await inventareAlleSichern(sb) : 0;
   const welt = weltAlleTrennen(4503, "update"); let kampf = 0;
@@ -245,6 +246,7 @@ async function liveGehen(): Promise<void> {
   for (const p of plaetze) { try { p.ws.close(4503, "update"); kampf++; } catch { /* zu */ } }
   console.log(`Update: live – ${erstattet} Durchgänge erstattet, ${handel} Handel abgebrochen, ${gesichert} Inventare gesichert, ${welt} Welt- und ${kampf} Kampfverbindungen getrennt`); }
 setInterval(() => { updateTakt({ anAlle: (m) => { weltAnAlle(m); }, chatAlle: (t) => weltChatAnAlle(t), liveGehen: () => { void liveGehen().catch((e) => console.error("Update:", (e as Error).message)); } }); }, 1000);
+if (SB_URL && SB_KEY) statStarten(sb); /* #217 Spielerstatistik: alle 5 Minuten gebündelt buchen */
 if (SB_URL && SB_KEY) void planLaden(sb).catch((e) => console.error("Update-Plan laden (Migration 054 eingespielt?):", (e as Error).message));
 /** GET /update: der Plan (öffentlich – die Willkommensseite kann ihn zeigen). POST /update { um: "19:00" | ISO | ms, text } bzw. { absagen: true } mit Schlüssel */
 function updateAnfrage(req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse): void {
@@ -440,10 +442,11 @@ setInterval(() => {
     for (const ev of z.ev) if (ev.a === "hieb") { const q = [...Z.spieler].find((o) => o.heldId === ev.id); if (q && q.v1 && q.v1.geladen && q.kampf && q.kampf.nutzer) waffeLadungVerbrauchen(sb, q.kampf.nutzer); } /* Phase 5b: jeder Angriff mit geladener Waffe kostet eine Ladung, auch ein Fehlschlag */
     for (const ev of z.ev) if (ev.a === "welle") { const I = instanzAus(ev.instanz); if (I && I.def.welle) erlegt(I.nutzer, I.def.welle); } /* Instanz: eine Welle ist gefallen (B4: Versammlungshalle) */
     for (const ev of z.ev) if (ev.a === "boss") for (const id of ev.ids) { const q = [...Z.spieler].find((o) => o.heldId === id), nutzer = q && q.kampf && q.kampf.nutzer; /* Bosszähler und Bestzeit je Konto (Migration 050) */
+      if (nutzer) statZaehlen("boss_sieg", ev.typ, ev.sek); /* #217 */
       if (nutzer) void bossSieg(sb, nutzer, ev.typ, ev.sek).then((t) => systemAn(nutzer, t)).catch((e) => console.error("Bosszähler:", (e as Error).message)); }
     for (const q of [...Z.spieler]) { if (q.heldId && Z.sim.imKampf(q.heldId)) q.kampfZ = jetzt;
       if (q.heldId && q.todFuer !== q.heldId && q.kampf && q.kampf.nutzer && todAn()) { const h = Z.sim.nach(q.heldId), K0 = KARTEN[Z.karte], nu = q.kampf.nutzer; /* A3 Tod: einmal je gefallenem Helden */
-        if (h && h.tot && K0 && K0.ursprung && inventarVon(nu)) { q.todFuer = q.heldId; const r = todArtBei(h, Z.sim.wesen, [K0.ursprung[0], K0.ursprung[1]]), b = todBuchen(sb, nu, r.art, r.x, r.y);
+        if (h && h.tot && K0 && K0.ursprung && inventarVon(nu)) { q.todFuer = q.heldId; statZaehlen("tod", toeterVon(h, Z.sim.wesen)); /* #217 */ const r = todArtBei(h, Z.sim.wesen, [K0.ursprung[0], K0.ursprung[1]]), b = todBuchen(sb, nu, r.art, r.x, r.y);
           if (!systemAn(nu, b.text)) meldungMerken(nu, b.text); anNutzer(nu, { t: "todeshaufen", liste: haufenVon(nu), ...(b.haufen ? { neu: b.haufen.id } : {}) }); } }
       if (n % 10 === 0 && q.heldId && q.kampf) { const h = Z.sim.nach(q.heldId); if (h) { h.zielscheibeFrei = zielscheibeFrei(q.kampf.nutzer); { const nu = q.kampf.nutzer, gl = glockeLaeutet(Date.now()) && schalter(nu, GLOCKE.schalter); if (SCHALTER_GEGNER.length || gl || h.schalterAn) h.schalterAn = [...SCHALTER_GEGNER.filter((s) => schalter(nu, s)), ...(gl ? [GLOCKE.friedlich] : [])]; /* Glocke (#102): eine Minute friedlich */
           if (gl && glockeGehoert.get(nu) !== glockeStunde(Date.now())) { glockeGehoert.set(nu, glockeStunde(Date.now())); const K1 = KARTEN[Z.karte], wr = K1 && K1.ursprung ? weltRegionBei(K1.ursprung[0] + h.x, K1.ursprung[1] + h.y) : ""; if (GLOCKE.regionen.includes(wr)) systemAn(nu, GLOCKE.text); } }

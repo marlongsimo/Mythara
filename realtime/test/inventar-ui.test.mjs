@@ -46,7 +46,7 @@ async function spieler(name, token, stelle) { const ctx = await br.newContext({ 
 const bereit = (p) => p.waitForFunction(() => window.EZK && window.EZK.bereit && window.EZK.z && window.EZW && window.EZW.welt3d, null, { timeout: 120000 });
 try {
   const anna = await spieler("Anna", "tok_anna_" + "x".repeat(30), [6448, 6440, "waldmark"]);
-  await anna.goto(B + S); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 });
+  await anna.goto(B + S); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 }); await anna.waitForFunction(() => { const s = document.getElementById("ez-start"); return !s || s.hidden; }, null, { timeout: 60000 }).catch(() => {}); /* Ladezeit 01.12.: die Figur steht vor dem Ende des Ladeschirms – erst danach klicken */
   await anna.waitForFunction(() => { const i = JSON.parse(localStorage.getItem("ez_inventar") || "null"); return i && i.angelegt && i.angelegt.waffe === "ritterschwert"; }, null, { timeout: 30000 }).catch(() => {}); await anna.waitForTimeout(2500);
   check(await anna.evaluate(() => window.EZW.welt3d.hier === "waldmark"), "Anna steht in der Waldmark (sicherer Ort)");
   /* Inventar im Spiel: Schild ablegen (Ausrüstung), fallen lassen (Rucksack), als Beutel am Boden sehen, antippen → Aufheben */
@@ -73,10 +73,15 @@ try {
   /* Splitter: ein Fach mit Zähler; Splitter und Schild fallen lassen → an derselben Stelle → Auswahl je Gegenstand und „Alles aufheben“ */
   await anna.click('#ez-leiste [data-l="rucksack"]'); await anna.waitForTimeout(400);
   check(await anna.evaluate(() => (document.querySelector('#ez-rucksacktab .ifeld.voll[data-g="splitter"] .menge') || {}).textContent === "12"), "Rucksack: 12 Splitter in einem Fach mit Zähler");
-  for (const g of ["splitter", "rundschild"]) { await anna.click(`#ez-rucksacktab .ifeld.voll[data-g="${g}"]`, { button: 'right' }); await anna.click('.ez-aktionen button:has-text("Fallen lassen")'); await anna.waitForTimeout(700); }
+  await anna.evaluate(() => { window.__gesendet = []; const alt = WebSocket.prototype.send; WebSocket.prototype.send = function (d) { try { const m = JSON.parse(d); if (m.t === "inv" && m.tat === "fallen") window.__gesendet.push(m); } catch (e) { /* kein JSON */ } return alt.call(this, d); }; });
+  for (const g of ["splitter", "rundschild"]) { await anna.click(`#ez-rucksacktab .ifeld.voll[data-g="${g}"]`, { button: 'right' }); await anna.click('.ez-aktionen button:has-text("Fallen lassen")'); await anna.waitForTimeout(400);
+    const frage = await anna.isVisible('.ez-aktionen button:has-text("Ja, fallen lassen")'); /* „Tippen zum Fallenlassen“ (3e2321ea7): Splitter und Wertvolles erst nach Rückfrage */
+    if (g === "splitter") check(frage, "Splitter fallen lassen: erst die Rückfrage „… wirklich fallen lassen?“");
+    if (frage) await anna.click('.ez-aktionen button:has-text("Ja, fallen lassen")'); await anna.waitForTimeout(700); }
   await anna.click('#ez-leiste [data-l="rucksack"]');
   await anna.waitForFunction(() => document.querySelectorAll(".ez-name3d.boden").length === 2, null, { timeout: 8000 }).catch(() => {});
   await anna.waitForTimeout(1500); if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "zwei.png" });
+  { const m = await anna.evaluate(() => window.__gesendet); check(m.length === 2 && m.every((x) => Number.isInteger(x.fach) && x.i === undefined), `Fallen lassen schickt das Fach, nicht den kompakten Index (#220) (${JSON.stringify(m)})`); }
   check(await anna.evaluate(() => { const W = window.EZW.welt3d, d = [...W.bodenBild.values()].find((b) => b.d.g === "splitter"); let glb = false; d && d.g.traverse((o) => { if (o.isMesh && o.parent && o.parent !== d.g) glb = true; }); return glb; }), "Die Splitter liegen als 3D-Modell der Figuren-Fabrik am Boden");
   { const q = await anna.evaluate(() => { const W = window.EZW.welt3d, d = [...W.bodenBild.values()][0]; return W.motor.bildschirm(d.d.x, W.motor.hoehe(d.d.x, d.d.y), d.d.y); }); await anna.mouse.click(q.x, q.y, { button: "right" }); await anna.waitForTimeout(500); }
   const knoepfe = await anna.evaluate(() => [...document.querySelectorAll(".ez-aktionen button:not(.lupe)")].map((b) => b.textContent));
@@ -119,11 +124,11 @@ try {
   await anna.click('#ez-wertefenster [data-wzu]'); await anna.waitForTimeout(200); check(await anna.evaluate(() => !document.getElementById("ez-wertefenster")), "✕ schließt das Werte-Fenster"); await anna.click('#ez-leiste [data-l="rucksack"]'); await anna.waitForTimeout(200);
   { const vor = await anna.evaluate(() => ({ x: window.EZW.welt3d.ort.x, g: window.EZW.welt3d.gesperrt })); await anna.evaluate(() => window.EZW.welt3d.gehe(window.EZW.welt3d.ort.x + 3, window.EZW.welt3d.ort.y)); await anna.waitForTimeout(2500);
     const nach = await anna.evaluate(() => window.EZW.welt3d.ort.x); check(!vor.g && nach > vor.x + 0.1, `Nach dem Schließen reagiert das Spiel wieder (gesperrt: ${vor.g}, ${vor.x.toFixed(2)} → ${nach.toFixed(2)})`); }
-  /* Angriffsstil als Tab neben der Leiste: bündig oben/unten mit den Knöpfen, rechts mit dem Chat; Stil wählen, Autoangriff, nochmal antippen schließt */
+  /* Angriffsstil als Tab links an den Leisten (rechts unten): unter der Minikarte, unten bündig mit den Knöpfen; Stil wählen, Autoangriff, nochmal antippen schließt */
   await anna.click('#ez-leiste [data-l="stil"]'); await anna.waitForTimeout(300); if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "stiltab.png" });
-  { const L = await anna.evaluate(() => { const t = document.getElementById("ez-stiltab"), k = [...document.querySelectorAll("#ez-leiste [data-l]")], c = document.querySelector(".ez-chat"); if (!t) return null; const r = t.getBoundingClientRect();
-      return { o: r.top - k[0].getBoundingClientRect().top, u: r.bottom - k[k.length - 1].getBoundingClientRect().bottom, re: r.right - c.getBoundingClientRect().right, an: document.querySelector('#ez-leiste [data-l="stil"]').classList.contains("an"), text: t.textContent, aktiv: t.querySelectorAll(".stil.an").length }; });
-    check(L && Math.abs(L.o) < 1.5 && Math.abs(L.u) < 1.5 && Math.abs(L.re) < 1.5 && L.an && /Heldenlevel \d+/.test(L.text) && L.aktiv === 1 && /Autoangriff/.test(L.text), `Angriffsstil-Tab: bündig (oben ${L && L.o.toFixed(1)}, unten ${L && L.u.toFixed(1)}, rechts ${L && L.re.toFixed(1)}), Knopf markiert, Heldenlevel, ein Stil aktiv, Autoangriff`); }
+  { const L = await anna.evaluate(() => { const t = document.getElementById("ez-stiltab"), l = document.getElementById("ez-leiste"), rund = document.querySelector("#ez-kartenrahmen .rund"); if (!t) return null; const r = t.getBoundingClientRect(), lr = l.getBoundingClientRect(), rr = rund.getBoundingClientRect();
+      return { o: r.top > rr.bottom ? 0 : r.top - rr.bottom, u: r.bottom - lr.bottom, re: lr.left - r.right - 6, an: document.querySelector('#ez-leiste [data-l="stil"]').classList.contains("an"), text: t.textContent, aktiv: t.querySelectorAll(".stil.an").length }; }); /* Leisten rechts (01.12.): links an den Leisten, unter der Minikarte, unten bündig */
+  check(L && Math.abs(L.o) < 1.5 && Math.abs(L.u) < 1.5 && Math.abs(L.re) < 1.5 && L.an && /Kampflevel\s*\d+/.test(L.text) && /Spezialangriff/.test(L.text) && L.aktiv === 1 && /Autoangriff/.test(L.text), `Angriffsstil-Tab: bündig (oben ${L && L.o.toFixed(1)}, unten ${L && L.u.toFixed(1)}, rechts ${L && L.re.toFixed(1)}), Knopf markiert, Kampflevel, Spezialangriff, ein Stil aktiv, Autoangriff`); }
   await anna.click('#ez-stiltab [data-s="2"]'); await anna.click('#ez-stiltab [data-auto]');
   check(await anna.evaluate(() => document.querySelector('#ez-stiltab [data-s="2"]').classList.contains("an") && document.querySelectorAll("#ez-stiltab .stil.an").length === 1 && JSON.parse(localStorage.getItem("ez_stil") || localStorage.getItem(Object.keys(localStorage).find((k) => /stil/.test(k))) || "{}").nah === 2 && localStorage.getItem("ez_autoangriff") === "0" && !document.querySelector("#ez-stiltab .kipp").classList.contains("an")),
     "Aggressiv gewählt und gespeichert, Autoangriff ausgeschaltet");

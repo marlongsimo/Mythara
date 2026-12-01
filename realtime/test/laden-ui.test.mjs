@@ -50,7 +50,7 @@ try {
   HELD["00000000-0000-0000-0000-00000000a001"].inventar = { angelegt: { waffe: "ritterschwert", nebenhand: "rundschild" }, rucksack: [{ g: "splitter", n: 300 }, "kleiner_heiltrank", { g: "leeres_flaeschchen", n: 6 }], v: 2 }; /* Fläschchen: Stapel für „Verkaufen: X“ (#208) */
   HELD["00000000-0000-0000-0000-00000000a001"].quests = { die_gesperrte_strasse: { s: "fertig" } }; /* Jori läuft nicht dazwischen */
   const anna = await spieler("Anna", "tok_anna_" + "x".repeat(30), [6448.5, 6444.5, "waldmark"]);
-  await anna.goto(B + S); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 });
+  await anna.goto(B + S); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 }); await anna.waitForFunction(() => { const s = document.getElementById("ez-start"); return !s || s.hidden; }, null, { timeout: 60000 }).catch(() => {}); /* Ladezeit 01.12.: die Figur steht vor dem Ende des Ladeschirms – erst danach klicken */
   await anna.waitForFunction(() => { const i = JSON.parse(localStorage.getItem("ez_inventar") || "null"); return i && i.rucksack && i.rucksack.includes("splitter"); }, null, { timeout: 30000 }).catch(() => {}); await anna.waitForTimeout(2500);
   const H = await anna.evaluate(() => window.EZW.welt3d.haendler && window.EZW.welt3d.haendler.liste.filter((h) => !String(h.id).startsWith("troedler_") && !String(h.id).startsWith("zunft_") && Math.hypot(h.x - 6448, h.y - 6444) < 30)); /* die Trödler (#88) stehen nicht am Marktplatz; nur der Marktplatz der Waldmark (Läden der anderen Städte sind weit weg) */
   check(H && H.length === 3, `Drei Händler am Marktplatz: ${JSON.stringify(H)}`);
@@ -58,6 +58,7 @@ try {
   await anna.evaluate(() => { const W = window.EZW.welt3d; W.versetzen(6448.5, 6444.5); const M = W.motor; M.gieren = 0; M.neigen = 0.9; M.abstand = 18; }); await anna.waitForTimeout(3000);
   if (BILD) await anna.screenshot({ path: BILD + "markt-sued.png" });
   const hin = async (x, y) => { await anna.evaluate(([x, y]) => { const W = window.EZW.welt3d; W.versetzen(x, y - 3); const M = W.motor; M.gieren = 0; M.neigen = 0.9; M.abstand = 11; }, [x, y]); await anna.waitForTimeout(2500); }; /* drei Felder nördlich des Händlers, Kamera von Süden */
+  await anna.waitForFunction(() => { const v = document.getElementById("ez-start"); return !v || v.hidden; }, null, { timeout: 30000 }).catch(() => {}); /* erst wenn der Startvorhang weg ist – sonst trifft das Antippen ihn */
   await hin(6456, 6441);
   if (BILD) await anna.screenshot({ path: BILD + "markt.png" });
   const q = (x, y) => anna.evaluate(([x, y]) => { const W = window.EZW.welt3d; return W.motor.bildschirm(x, W.motor.hoehe(x, y) + 1, y); }, [x, y]);

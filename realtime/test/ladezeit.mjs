@@ -45,6 +45,7 @@ try {
     const cdp = await ctx.newCDPSession(p); await cdp.send("Network.enable"); await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: RTT, downloadThroughput: MBIT * 125000, uploadThroughput: 10 * 125000 });
     const anfragen = new Map(); cdp.on("Network.requestWillBeSent", (e) => anfragen.set(e.requestId, { url: e.request.url, t0: e.timestamp, bytes: 0, ende: 0 }));
     cdp.on("Network.loadingFinished", (e) => { const a = anfragen.get(e.requestId); if (a) { a.bytes = e.encodedDataLength; a.ende = e.timestamp; } });
+    if (process.env.OHNE_MUSIK) await ctx.addInitScript(() => localStorage.setItem("ez_musik_aus", "1"));
     await ctx.addInitScript(() => { sessionStorage.setItem("ez__gefragt", "1"); sessionStorage.setItem("ez__hilfe", "1"); sessionStorage.setItem("ez__lager", "1"); localStorage.setItem("ez_welt3d", "1");
       try { new PerformanceObserver((l) => { for (const e of l.getEntries()) (window.__loaf ||= []).push({ t: Math.round(e.startTime - (performance.getEntriesByName("ez:bereit")[0]?.startTime || 0)), d: Math.round(e.duration), render: Math.round(e.renderStart ? e.startTime + e.duration - e.renderStart : 0), s: (e.scripts || []).map((x) => [x.invoker, x.sourceURL.split("/").pop(), x.sourceCharPosition, Math.round(x.duration)]) }); }).observe({ type: "long-animation-frame", buffered: true }); } catch {}
       const M = (window.__mess = { ws: 0, figur: 0, bereit: 0, bilder: 0 }), W = window.WebSocket; const zaehle = () => { if (!M.bereit) { M.bilder++; requestAnimationFrame(zaehle); } }; requestAnimationFrame(zaehle);
@@ -54,17 +55,24 @@ try {
         if (window.EZ_UNTAETIG) window.EZ_UNTAETIG(-864e5); }, 20); });
     const start = Date.now(); let t0 = 0; cdp.once("Network.requestWillBeSent", (e) => { t0 = e.timestamp; });
     await p.goto("http://localhost:8764/echtzeit/?welt3d=1&schatten=0&aufloesung=0.5&server=ws://localhost:8786");
+    if (process.env.PROFIL) { await p.waitForFunction(() => performance.getEntriesByName("ez:leute").length > 0, null, { timeout: 90000 }).catch(() => {}); await cdp.send("Profiler.enable"); await cdp.send("Profiler.setSamplingInterval", { interval: 1000 }); await cdp.send("Profiler.start");
+      await p.waitForTimeout(4000); const { profile } = await cdp.send("Profiler.stop"); const selbst = new Map(), dt = profile.timeDeltas, idx = new Map(profile.nodes.map((n) => [n.id, n]));
+      profile.samples.forEach((id, i) => { const n = idx.get(id), k = n.callFrame.functionName + " " + (n.callFrame.url.split("/").pop() || "") + ":" + n.callFrame.lineNumber; selbst.set(k, (selbst.get(k) || 0) + (dt[i] || 0)); });
+      console.log("PROFIL", [...selbst].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => Math.round(v / 1000) + "ms " + k).join("\n")); }
     await p.waitForFunction(() => window.__mess.bereit && window.__mess.figur, null, { timeout: 90000 }).catch(() => {});
     /* Bildrate: 60 s nach „Welt bereit“ stehen, dann 30 s in einen neuen Bereich laufen – Zeiten zwischen zwei Bildern (ms) */
     let bilder = null;
     if (process.env.FPS) { const messen = (ms) => p.evaluate((ms) => new Promise((ok) => { const d = []; let t = performance.now(); const ende = t + ms; const f = (j) => { d.push(j - t); if (j - t > 400) (window.__lang ||= []).push([Math.round(t - (performance.getEntriesByName("ez:bereit")[0]?.startTime || 0)), Math.round(j - t)]); t = j; if (j < ende) requestAnimationFrame(f); else ok(d); }; requestAnimationFrame(f); }), ms);
       const kenn = (d) => { const s = [...d].sort((a, b) => a - b), q = (x) => Math.round(s[Math.min(s.length - 1, Math.floor(s.length * x))]); return { bilder: d.length, fps: Math.round(d.length / (d.reduce((a, b) => a + b, 0) / 1000) * 10) / 10, p50: q(0.5), p95: q(0.95), max: Math.round(s[s.length - 1]), ueber100: d.filter((x) => x > 100).length, ueber250: d.filter((x) => x > 250).length }; };
-      const stehen = kenn(await messen(60000));
+      const stehen = kenn(await messen(Number(process.env.FPS_MS) || 60000)); if (process.env.FPS_MS) { bilder = { stehen }; } else {
       await p.evaluate(() => { const o = window.EZW.ort(); window.EZW.gehe(o.x + 70, o.y + 10); });
       const laufen = kenn(await messen(30000)); const weg = await p.evaluate(() => window.EZW.ort());
       if (process.env.LANG_BILD) console.log("   LoAF:", JSON.stringify(await p.evaluate(() => (window.__loaf || []).filter((e) => e.d > 400))));
       if (process.env.LANG_BILD) console.log("   lange Bilder (ms nach bereit, Dauer):", JSON.stringify(await p.evaluate(() => window.__lang || [])));
-      bilder = { stehen, laufen, ziel: { x: Math.round(weg.x), y: Math.round(weg.y) } }; }
+      bilder = { stehen, laufen, ziel: { x: Math.round(weg.x), y: Math.round(weg.y) } }; } }
+    if (process.env.PROGRAMME) { const progs = () => p.evaluate(() => (window.EZW.welt3d.motor.r.info.programs || []).map((x) => x.name + "|" + String(x.cacheKey).slice(0, 160)));
+      const a = await progs(); await p.waitForTimeout(5000); const b = await progs(); console.log("NEUE PROGRAMME", JSON.stringify(b.filter((x) => !a.includes(x)), null, 1)); 
+      console.log("WER", JSON.stringify(await p.evaluate(() => { const w = window.EZW.welt3d, aus = {}; w.motor.szene.traverse((o) => { const m = o.material; if (!m || !["schild", "bart.001", "dunkelholz", "M_Weapon_Sword_Basis.004"].includes(m.name)) return; let t = o; while (t.parent && t.parent !== w.motor.szene) t = t.parent; const k = (t.name || t.type) + " " + Object.keys(t.userData).join(",") + " @" + Math.round(t.position.x - w.ort.x) + "," + Math.round(t.position.z - w.ort.y); aus[k] = (aus[k] || 0) + 1; }); return aus; }))); }
     const m = await p.evaluate(() => ({ ...window.__mess, marken: Object.fromEntries(performance.getEntriesByType("mark").filter((x) => x.name.startsWith("ez:")).map((x) => [x.name.slice(3), Math.round(x.startTime)])) })); await p.waitForTimeout(300);
     const bisBereit = [...anfragen.values()].filter((a) => a.ende && (a.ende - t0) * 1000 <= m.bereit), kb = (l) => Math.round(l.reduce((s, a) => s + a.bytes, 0) / 1024);
     const glb = bisBereit.filter((a) => /\.glb(\?|$)/.test(a.url)), kacheln = bisBereit.filter((a) => /welt3d\/.*\.(json|webp|bin)(\?|$)|\/welt\/c_/.test(a.url)), musik = bisBereit.filter((a) => /\.(mp3|ogg)(\?|$)/.test(a.url));
@@ -74,6 +82,7 @@ try {
     if (process.env.GROSS) { const art = new Map(); for (const a of bisBereit) { const k = (/\.(\w+)(\?|$)/.exec(new URL(a.url).pathname) || [, "?"])[1] + " " + (new URL(a.url).pathname.split("/").slice(-2, -1)[0] || ""); const v = art.get(k) || [0, 0]; v[0]++; v[1] += a.bytes; art.set(k, v); }
       if (process.env.GROSS === "2") for (const a of bisBereit.filter((a) => /welt\/.*webp/.test(a.url)).slice(0, 80)) console.log("     ", Math.round((a.t0 - t0) * 1000), Math.round(a.bytes / 1024), a.url.replace(/^.*?echtzeit\//, ""));
       for (const [k, v] of [...art].sort((x, y) => y[1][1] - x[1][1]).slice(0, 15)) console.log("   ", k.padEnd(30), v[0], Math.round(v[1] / 1024) + " KB"); }
+    if (process.env.ALLE_LISTE) require("fs").writeFileSync(process.env.ALLE_LISTE, JSON.stringify([...anfragen.values()].filter((a) => a.ende).map((a) => [a.url.replace(/^http:\/\/localhost:8764\//, "").replace(/\?.*$/, ""), a.bytes, Math.round((a.t0 - t0) * 1000), (a.ende - t0) * 1000 <= m.bereit]))); /* #215: alle Anfragen */
     if (fehler.length) console.log("   Fehler:", fehler.slice(0, 3).join(" | "));
     await ctx.close(); }
 } finally { await br.close(); srv.kill(); sb.close(); web.close(); }

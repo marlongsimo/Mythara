@@ -18,7 +18,7 @@ const ARTEN: { id: string; text: string; ab: number; sym: string[] }[] = [
   { id: "laden", text: "Läden", ab: 1, sym: ["handwerkshaendler", "waffenhaendler", "ausruestungshaendler", "traenkehaendler", "friseur", "taverne", "faehre"] },
   { id: "handwerk", text: "Handwerk", ab: 1, sym: ["amboss", "ofen", "werkbank", "bindestein"] },
   { id: "kochen", text: "Kochstellen", ab: 1, sym: ["kochstelle"] }, /* Wunsch des Nutzers (28.11.): Feuerstellen und Herde – Daten trägt Integration ein ({ s: "kochstelle", x, y }) */
-  { id: "rohstoff", text: "Holz · Erz · Fisch", ab: 2, sym: ["holzfaellerei", "mine", "fanggrund"] },
+  { id: "rohstoff", text: "Holz · Erz · Fisch", ab: 1, sym: ["holzfaellerei", "mine", "fanggrund"] }, /* Wunsch des Nutzers (01.12.): schon in „Gegend“ – dort kleiner und je Art gebündelt */
 ];
 const ART_VON = (s: string) => ARTEN.find((a) => a.sym.includes(s)) || ARTEN.find((a) => a.id === "laden")!;
 const SPEICHER = "ez_karte_aus";
@@ -81,9 +81,12 @@ export function kartenEbene(k: KartenZugang): void {
     const teile: string[] = []; ebene.style.transform = "";
     /* Ortsumrisse entfallen (Wunsch des Nutzers, 28.11.): Name und Symbol genügen */
     /* Symbole: je Art ab ihrer Stufe; auf dem Bildschirm näher als R px → eines mit „+n“ */
+    const rohe: { sx: number; sy: number; cx: number; cy: number; s: string[]; n: number; name: string }[] = [];
     const R = (st === 2 ? 26 : 34) * m, gruppen: { sx: number; sy: number; cx: number; cy: number; s: string[]; n: number; name: string }[] = [];
     for (const q of symbole) { const A2 = ART_VON(q.s); if (A2.ab > st || aus.has(A2.id)) continue; const p = sch(q.x, q.y); if (!sichtbar(p.sx, p.sy)) continue;
+      if (st === 1 && A2.id === "rohstoff") { const g = rohe.find((x) => x.s[0] === q.s && Math.hypot(x.sx - p.sx, x.sy - p.sy) < R * 1.4); if (g) g.n++; else rohe.push({ ...p, s: [q.s], n: 1, name: (o.symbolNamen || {})[q.s] || q.s }); continue; } /* Gegend: Rohstoffe je Art bündeln */
       const g = gruppen.find((x) => Math.hypot(x.sx - p.sx, x.sy - p.sy) < R); if (g) { g.n++; if (!g.s.includes(q.s)) g.s.push(q.s); } else gruppen.push({ ...p, s: [q.s], n: 1, name: (o.symbolNamen || {})[q.s] || q.s }); }
+    for (const g of rohe) teile.push(`<div class="wk-sym roh" style="left:${g.sx}px;top:${g.sy}px" title="${esc(g.name)}${g.n > 1 ? ` (${g.n})` : ""}"><img src="${o.symbolBild || ""}${g.s[0]}.webp" alt="" draggable="false">${g.n > 1 ? `<b>×${g.n}</b>` : ""}</div>`);
     for (const g of gruppen) teile.push(`<div class="wk-sym${st === 0 ? " gross" : ""}" style="left:${g.sx}px;top:${g.sy}px" title="${esc(g.name)}"><img src="${o.symbolBild || ""}${g.s[0]}.webp" alt="" draggable="false">${g.s.length > 1 ? `<b>+${g.s.length - 1}</b>` : ""}</div>`);
     for (const h of todesorte()) { const p = sch(h.x, h.y), r = restzeit(h); teile.push(`<div class="wk-tod${r.privat ? "" : " offen"}" style="left:${p.sx}px;top:${p.sy}px" title="${esc(r.lang)}"><i>☠</i><b>${r.text}</b></div>`); } /* A3 Tod: immer, in jeder Stufe */
     ebene.innerHTML = teile.join("");
@@ -111,7 +114,7 @@ function stil(): void { if (stilDa) return; stilDa = true; const s = document.cr
 #ez-uebersicht .wk-oben{position:absolute;inset:0;pointer-events:none;transition:opacity .15s}
 #ez-uebersicht .wk-sym,#ez-uebersicht .wk-n,#ez-uebersicht .wk-ortpunkt{transform:translate(-50%,-50%) scale(var(--wkm,1))}
 #ez-uebersicht .wk-sym{position:absolute;width:24px;height:24px;margin:0;border-radius:50%;background:radial-gradient(#3a2a14,#140e08);box-shadow:0 0 0 1.5px #d9ad55,0 0 0 3px rgba(0,0,0,.45);display:grid;place-items:center;pointer-events:none}
-#ez-uebersicht .wk-sym img{width:18px;height:18px} #ez-uebersicht .wk-sym.gross{width:30px;height:30px} #ez-uebersicht .wk-sym.gross img{width:22px;height:22px}
+#ez-uebersicht .wk-sym.roh{width:18px;height:18px;opacity:.92;box-shadow:0 0 0 1.2px #8fbf6a,0 0 0 2.5px rgba(0,0,0,.45)} #ez-uebersicht .wk-sym.roh img{width:13px;height:13px} #ez-uebersicht .wk-sym.roh b{background:#bfe39a;font-size:8.5px} #ez-uebersicht .wk-sym img{width:18px;height:18px} #ez-uebersicht .wk-sym.gross{width:30px;height:30px} #ez-uebersicht .wk-sym.gross img{width:22px;height:22px}
 #ez-uebersicht .wk-sym b{position:absolute;right:-7px;top:-6px;font:700 9.5px Inter,sans-serif;color:#1a1208;background:#ffd36a;border-radius:6px;padding:0 3px}
 #ez-uebersicht .wk-n{position:absolute;white-space:nowrap;pointer-events:none;color:#fff3d2;text-shadow:0 1px 3px #000}
 #ez-uebersicht .wk-n.stadt{font:700 15px Cinzel,Georgia,serif;letter-spacing:.05em;color:#ffe7a8} #ez-uebersicht .wk-n.dorf{font:600 12px Cinzel,Georgia,serif}
