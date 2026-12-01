@@ -1,6 +1,6 @@
 # Beutetabellen je Gegner (#226)
 
-*Konzept-Chat, 1.12.2026. Vorschlag, noch nicht abgesegnet.*
+*Konzept-Chat, 1.12.2026. **Vom Nutzer abgesegnet (1.12.).***
 
 ## Grundsatz
 - Heute würfelt `@selten`, `@episch`, `@legendaer`, `@mythisch` einen **zufälligen Gegenstand aus allen** Waffen und Rüstungen dieser Seltenheit (`beuteAufloesen` in `gegenstaende.ts`).
@@ -199,4 +199,4 @@ Alle Waffen und Rüstungen der Seltenheiten Selten bis Mythisch, die heute aus d
 | Mythisch | Weltenbaumstab | Der Oberste Rabenpriester, Die Frostwitwe |
 
 ## Offen
-- Freigabe der Zuordnung durch den Nutzer; Integration trägt danach ein (`drops` je Gegner statt `@…`).
+- Integration trägt ein (`drops` je Gegner statt `@…`).
