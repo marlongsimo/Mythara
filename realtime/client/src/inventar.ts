@@ -39,24 +39,27 @@ const bitten = (m: object): boolean => { if (!vomServer || !sender) return false
 /** #170: Pet rufen (id) oder wegschicken (null) – der Server speichert es */
 export function petBitten(id: string | null): boolean { return bitten(id ? { t: "pet", tat: "rufen", id } : { t: "pet", tat: "weg" }); }
 /** Trinken: einen Trank aus Fach i (nur mit Server-Inventar; der Server heilt und schickt „getrunken“) */
-export function trinken(i: number): boolean { return bitten({ t: "inv", tat: "trinken", i }); }
+export function trinken(i: number): boolean { return bitten({ t: "inv", tat: "trinken", ...fachOder(i) }); }
 /** #180: einmalige Reise (Gegenstand mit reise, z. B. Wachtsiegel) – der Server verbraucht ihn und versetzt (Antwort „zurueck“) */
-export function reisen(i: number): boolean { return bitten({ t: "inv", tat: "reisen", i }); }
+export function reisen(i: number): boolean { return bitten({ t: "inv", tat: "reisen", ...fachOder(i) }); }
 /** Kaufen am Marktplatz (der Server prüft Preis, Nähe und Platz) */
 export function kaufenBitten(laden: string, g: string): boolean { return bitten({ t: "kaufen", laden, g }); }
 /** #87/#88: an einen Händler verkaufen – n Stück aus Rucksackfach i (der Server prüft Nähe, Ware und Preis: shared/laeden.ts ankaufPreis; Antwort „verkauft“) */
-export function verkaufenBitten(laden: string, i: number, n = 1): boolean { return bitten({ t: "verkaufen", laden, i, n }); }
+export function verkaufenBitten(laden: string, i: number, n = 1): boolean { return bitten({ t: "verkaufen", laden, ...fachOder(i), n }); }
 /** Fallen lassen: aus dem Rucksack auf den Boden (nur mit Server-Inventar) */
 /** Rucksack: Fach i auf Fach j ziehen (tauschen; auf ein leeres Fach: ans Ende) */
 /** #220: Fach fach (0 … 23) auf Fach nach ziehen – ist nach leer, wandert der Gegenstand dorthin, sonst tauschen beide */
 export function tauschenFach(fach: number, nach: number): boolean { return bitten({ t: "inv", tat: "tauschen", fach, nach }); }
 /** #220: die festen Fächer des Rucksacks: je Fach der Index in inventar().rucksack (kompakt) oder -1 für leer */
 let faecherPlatz: number[] | null = null;
+/** Feste Fächer (#220): der kompakte Index i (so zählt die Anzeige) als Fach schicken – das Fach meint genau den Gegenstand, den der Spieler gesehen hat,
+ *  auch wenn der Server inzwischen etwas in eine frühere Lücke gelegt hat (dann verschiebt sich der kompakte Index). Ohne Fächer (alter Server): weiter i */
+export function fachOder(i: number): { fach: number } | { i: number } { const F = rucksackFaecher(), f = faecherPlatz && F === faecherPlatz ? F.indexOf(i) : -1; return f >= 0 ? { fach: f } : { i }; } /* nur wenn die Fächer zum Rucksack passen (sonst wie bisher i) */
 export function rucksackFaecher(): number[] { const n = inventar().rucksack.length;
   if (faecherPlatz && faecherPlatz.filter((i) => i >= 0).length === n) return faecherPlatz;
   return Array.from({ length: RUCKSACK_PLAETZE }, (_, f) => (f < n ? f : -1)); }
 export function tauschenBitten(i: number, j: number): boolean { return bitten({ t: "inv", tat: "tauschen", i, j }); }
-export function fallenLassen(i: number): boolean { return bitten({ t: "inv", tat: "fallen", i }); }
+export function fallenLassen(i: number): boolean { return bitten({ t: "inv", tat: "fallen", ...fachOder(i) }); }
 /** Bank (shared/bank.ts): einzahlen/abheben (menge 0 = alle) oder alles einzahlen – der Server prüft Nähe, Platz und Mengen */
 export function bankBitten(m: { tat: "ein" | "ab"; g: string; menge: number; tab?: number } | { tat: "alles"; was: "rucksack" | "ausruestung" } | { tat: "tab"; g: string; tab: number } | { tat: "tauschen"; a: number; b: number } | { tat: "platzhalter"; platzhalter: boolean } | { tat: "platzhalter_entfernen"; fach?: number; alle?: boolean }): boolean { return bitten({ t: "bank", ...m }); }
 
@@ -74,7 +77,7 @@ export function ablegen(platz: Platz): boolean { if (vomServer) { if (vomServer.
   delete i.angelegt[platz]; i.rucksack.push(g); schreib(i); return true; }
 /** Anlegen: aus dem Rucksack auf seinen Platz; was dort lag, kommt in den Rucksack */
 export function anlegen(id: string): boolean { const i = inventar(), G = GEGENSTAENDE[id], k = i.rucksack.indexOf(id); if (!G || k < 0 || !G.platz) return false;
-  if (vomServer) return bitten({ t: "inv", tat: "anlegen", i: k });
+  if (vomServer) return bitten({ t: "inv", tat: "anlegen", ...fachOder(k) });
   const P = G.platz; i.rucksack.splice(k, 1); const alt = i.angelegt[P]; if (alt) i.rucksack.splice(k, 0, alt);
   const W = i.angelegt.waffe, weg = G.zweihand && i.angelegt.nebenhand ? "nebenhand" : P === "nebenhand" && W && GEGENSTAENDE[W] && GEGENSTAENDE[W].zweihand ? "waffe" : null; /* Zweihand: Schild bzw. Waffe in den Rucksack */
   if (weg) { i.rucksack.push(i.angelegt[weg]!); delete i.angelegt[weg]; } i.angelegt[P] = id; schreib(i); return true; }
