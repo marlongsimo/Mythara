@@ -405,7 +405,7 @@ Zuletzt aktualisiert: 26.11.2026.
   - **Werkbank-Menü** mit Reitern.
   - „Benutzen auf“ geht in beide Richtungen (Messer↔Holz, Bogen (u)↔Sehne). Danach erscheint das Mengenfenster als Overlay über dem Chat, mit Auswahl des Ergebnisses und 1/5/10/X/Alle. Der ungespannte Bogen heißt „Bogen (u)“.
   - Neue Bewegungen „schnitzen“ und „bogen_spannen“ (Figuren).
-  - **Bogensehne auch im Rucksack** (Nutzer 1.12.): Flachs → Sehne von Hand, im Stehen, 2 Ticks, immer gleiche XP. **XP-Regel:** Schnitzen und Spannen bekommen je die Hälfte von (Werkbank-XP der Waffe − Sehnen-XP). So bringt der ganze Weg unterwegs genauso viel XP wie die Werkbank.
+  - **Bogensehne auch im Rucksack** (Nutzer 1.12.): Flachs → Sehne von Hand, im Stehen, 2 Ticks, immer gleiche XP. **XP-Regel:** Schnitzen und Spannen bekommen je die Hälfte der Werkbank-XP der fertigen Waffe. So bringt der Weg unterwegs (Sehne + Schnitzen + Spannen) genauso viel XP wie die Werkbank (Sehne + Waffe).
   - Beim Schnitzen hält der Held in der linken Hand ein Werkstück: **ein Stamm für alle Schnitzrezepte** (Nutzer 1.12., Figuren 2a4b5a89a).
 
 - **Tipp zum Fallenlassen** (Nutzer 1.12.): Ein Symbol oben im Rucksack schaltet den Modus. Ist er an, lässt ein kurzer Tipp den Gegenstand fallen, langes Drücken öffnet das Menü. Am PC geht Shift + Klick. Schutz: Gegenstände ab Episch, Questgegenstände, gebundene Dinge und Splitter nur über das Menü mit Bestätigung. Ist der Modus aktiv, sieht man es deutlich (roter Rand).
