@@ -6,7 +6,7 @@
  */
 const BASIS = "../img/figuren-fabrik/";
 /** Mobil-Atlanten verwenden? ?grafik=scharf/fluessig oder Einstellung „ez_grafik“ (wie welt3d/motor.ts), sonst auf Handys und kleinen Bildschirmen */
-export const FIGUR_MOBIL: boolean = (() => { try { const g = new URLSearchParams(location.search).get("grafik") || localStorage.getItem("ez_grafik"); if (g === "scharf") return false; if (g === "fluessig") return true; } catch { /* privat */ }
+export const FIGUR_MOBIL: boolean = (() => { if (matchMedia("(pointer: coarse)").matches) return true; /* #224: auf Mobilgeräten immer die Mobil-Fassung („flüssig“) */ try { const g = new URLSearchParams(location.search).get("grafik") || localStorage.getItem("ez_grafik"); if (g === "scharf") return false; if (g === "fluessig") return true; } catch { /* privat */ }
   return matchMedia("(pointer: coarse)").matches || Math.min(innerWidth, innerHeight) < 600; })();
 const probe = new Map<string, Promise<number>>();
 /** Faktor der Atlanten dieser Figur: 0,5 (Mobil-Fassung) oder 1 (volle Auflösung) */
