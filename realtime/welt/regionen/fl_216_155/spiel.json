@@ -1,16 +1,205 @@
 {
  "start": [
   [
-   240.0,
-   224.0
+   240,
+   224
   ]
  ],
  "figuren": [],
  "spawnzonen": [],
  "ausgaenge": [],
  "kollision": {
-  "sperren": [],
+  "sperren": [
+   {
+    "art": "rechteck",
+    "x0": 366,
+    "y0": 343,
+    "x1": 367,
+    "y1": 344
+   },
+   {
+    "art": "rechteck",
+    "x0": 362,
+    "y0": 344,
+    "x1": 363,
+    "y1": 345
+   },
+   {
+    "art": "rechteck",
+    "x0": 363,
+    "y0": 340,
+    "x1": 364,
+    "y1": 341
+   }
+  ],
   "freigeben": []
  },
- "interaktionen": []
+ "interaktionen": [
+  {
+   "id": "nordklippen",
+   "art": "lesen",
+   "x": 378,
+   "y": 381.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Nordklippen. Unten bricht das Meer, oben kreisen die Adler."
+   }
+  },
+  {
+   "id": "fischplatz_nordklippen",
+   "art": "lesen",
+   "x": 379.5,
+   "y": 329.5,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Unten an den Nordklippen beißen Klippenbarsche in der Brandung.",
+    "fisch": "klippenbarsch",
+    "stufe": 35
+   }
+  },
+  {
+   "id": "fischplatz_nordklippen_ost",
+   "art": "lesen",
+   "x": 379.5,
+   "y": 329.5,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Heringsschwärme ziehen dicht an den Klippen vorbei.",
+    "fisch": "hering",
+    "stufe": 20
+   }
+  },
+  {
+   "id": "schneesturm_hinweis_1",
+   "art": "lesen",
+   "x": 174.67,
+   "y": 395.27,
+   "radius": 2.2,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Schneesturm tobt über der Frostkrone. Man sieht die eigene Hand nicht mehr – wer hier weitergeht, kommt nicht wieder. Kehr um."
+   }
+  },
+  {
+   "id": "ko_495_l",
+   "art": "lesen",
+   "x": 324.0,
+   "y": 273.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Das Eiserne Kreuz. Ein Kreuz aus geschmiedetem Ureisen, von der Zunft für die verschütteten Bergleute gesetzt. Es rostet nie."
+   }
+  },
+  {
+   "id": "ko_516_l",
+   "art": "lesen",
+   "x": 448.0,
+   "y": 446.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Murmelstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_524_l",
+   "art": "lesen",
+   "x": 280.0,
+   "y": 437.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Murmelnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_571_l",
+   "art": "lesen",
+   "x": 204.0,
+   "y": 383.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Frostloch. Ein dunkler Spalt im Fels. Kalte Luft weht heraus."
+   }
+  },
+  {
+   "id": "ko_577_l",
+   "art": "lesen",
+   "x": 426.0,
+   "y": 365.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wolkenturm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_581_l",
+   "art": "lesen",
+   "x": 357.0,
+   "y": 338.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hohenloch. Ein dunkler Spalt im Fels. Kalte Luft weht heraus."
+   }
+  },
+  {
+   "id": "ko_601_l",
+   "art": "lesen",
+   "x": 269.0,
+   "y": 326.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Lager am Reifbach. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
+   }
+  },
+  {
+   "id": "ko_604_l",
+   "art": "lesen",
+   "x": 222.5,
+   "y": 447.0,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bärenhöhle. Ein dunkler Spalt im Fels. Kalte Luft weht heraus."
+   }
+  },
+  {
+   "id": "ko_608_l",
+   "art": "lesen",
+   "x": 311.0,
+   "y": 380.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Winterlager. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
+   }
+  },
+  {
+   "id": "ko_610_l",
+   "art": "lesen",
+   "x": 380.0,
+   "y": 398.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sturmlager. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
+   }
+  }
+ ],
+ "senken": [
+  {
+   "x": 364.3,
+   "y": 342.8,
+   "r": 5,
+   "tiefe": 1.1
+  }
+ ]
 }

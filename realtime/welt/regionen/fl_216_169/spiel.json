@@ -1,16 +1,965 @@
 {
  "start": [
   [
-   240.0,
-   224.0
+   240,
+   224
   ]
  ],
  "figuren": [],
  "spawnzonen": [],
  "ausgaenge": [],
  "kollision": {
-  "sperren": [],
+  "sperren": [
+   {
+    "art": "rechteck",
+    "x0": 447,
+    "y0": 255,
+    "x1": 448,
+    "y1": 256
+   },
+   {
+    "art": "rechteck",
+    "x0": 442,
+    "y0": 253,
+    "x1": 443,
+    "y1": 254
+   },
+   {
+    "art": "rechteck",
+    "x0": 446,
+    "y0": 249,
+    "x1": 447,
+    "y1": 250
+   },
+   {
+    "art": "rechteck",
+    "x0": 470,
+    "y0": 237,
+    "x1": 471,
+    "y1": 238
+   },
+   {
+    "art": "rechteck",
+    "x0": 72,
+    "y0": 403,
+    "x1": 73,
+    "y1": 404
+   },
+   {
+    "art": "rechteck",
+    "x0": 67,
+    "y0": 402,
+    "x1": 68,
+    "y1": 403
+   },
+   {
+    "art": "rechteck",
+    "x0": 68,
+    "y0": 397,
+    "x1": 69,
+    "y1": 398
+   },
+   {
+    "art": "rechteck",
+    "x0": 72,
+    "y0": 398,
+    "x1": 73,
+    "y1": 399
+   },
+   {
+    "art": "rechteck",
+    "x0": 279,
+    "y0": 365,
+    "x1": 280,
+    "y1": 366
+   },
+   {
+    "art": "rechteck",
+    "x0": 274,
+    "y0": 363,
+    "x1": 275,
+    "y1": 364
+   },
+   {
+    "art": "rechteck",
+    "x0": 279,
+    "y0": 359,
+    "x1": 280,
+    "y1": 360
+   },
+   {
+    "art": "rechteck",
+    "x0": 375,
+    "y0": 312,
+    "x1": 376,
+    "y1": 313
+   },
+   {
+    "art": "rechteck",
+    "x0": 370,
+    "y0": 310,
+    "x1": 371,
+    "y1": 311
+   },
+   {
+    "art": "rechteck",
+    "x0": 374,
+    "y0": 306,
+    "x1": 375,
+    "y1": 307
+   },
+   {
+    "art": "rechteck",
+    "x0": 377,
+    "y0": 33,
+    "x1": 378,
+    "y1": 34
+   },
+   {
+    "art": "rechteck",
+    "x0": 372,
+    "y0": 31,
+    "x1": 373,
+    "y1": 32
+   },
+   {
+    "art": "rechteck",
+    "x0": 376,
+    "y0": 27,
+    "x1": 377,
+    "y1": 28
+   },
+   {
+    "art": "rechteck",
+    "x0": 202,
+    "y0": 397,
+    "x1": 203,
+    "y1": 398
+   },
+   {
+    "art": "rechteck",
+    "x0": 199,
+    "y0": 398,
+    "x1": 200,
+    "y1": 399
+   },
+   {
+    "art": "rechteck",
+    "x0": 197,
+    "y0": 395,
+    "x1": 198,
+    "y1": 396
+   },
+   {
+    "art": "rechteck",
+    "x0": 201,
+    "y0": 394,
+    "x1": 202,
+    "y1": 395
+   },
+   {
+    "art": "rechteck",
+    "x0": 125,
+    "y0": 404,
+    "x1": 126,
+    "y1": 405
+   },
+   {
+    "art": "rechteck",
+    "x0": 321,
+    "y0": 311,
+    "x1": 322,
+    "y1": 312
+   },
+   {
+    "art": "rechteck",
+    "x0": 316,
+    "y0": 312,
+    "x1": 317,
+    "y1": 313
+   },
+   {
+    "art": "rechteck",
+    "x0": 318,
+    "y0": 308,
+    "x1": 319,
+    "y1": 309
+   },
+   {
+    "art": "rechteck",
+    "x0": 348,
+    "y0": 190,
+    "x1": 349,
+    "y1": 191
+   },
+   {
+    "art": "rechteck",
+    "x0": 343,
+    "y0": 191,
+    "x1": 344,
+    "y1": 192
+   },
+   {
+    "art": "rechteck",
+    "x0": 345,
+    "y0": 187,
+    "x1": 346,
+    "y1": 188
+   }
+  ],
   "freigeben": []
  },
- "interaktionen": []
+ "interaktionen": [
+  {
+   "id": "bergwerk_bankkiste",
+   "art": "lesen",
+   "x": 206.5,
+   "y": 413.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Bankkiste an der Kaue. Wer sein Erz nicht bis Steinhag schleppen will, legt es hier ein – es liegt auf demselben Konto."
+   }
+  },
+  {
+   "id": "bergwerk_eingang",
+   "art": "eingang",
+   "x": 216,
+   "y": 401.2,
+   "radius": 2,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Stollen ins Erzberg-Bergwerk. Kalte Luft, das Klopfen von Hämmern – und tief drinnen etwas Schweres, das sich bewegt.",
+    "tat": "bergwerk",
+    "knopf": "Hineingehen",
+    "ziel": [
+     11632,
+     9658
+    ]
+   }
+  },
+  {
+   "id": "passwacht",
+   "art": "lesen",
+   "x": 51,
+   "y": 203.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Passwacht am Hochpass. Dahinter, im Norden, beginnt das Eis der Frostkrone. Die Schranke ist offen – wer hinüber will, geht auf eigene Gefahr."
+   }
+  },
+  {
+   "id": "grauhorn_steinmann",
+   "art": "lesen",
+   "x": 64,
+   "y": 187.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Steinmann auf dem Grat des Grauhorns. Jeder, der hier oben war, hat einen Stein dazugelegt."
+   }
+  },
+  {
+   "id": "einsiedelei",
+   "art": "lesen",
+   "x": 428,
+   "y": 257.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Einsiedelei am Spiegelsee. Der Einsiedler spricht wenig – aber er weiß, wo das Ureisen liegt."
+   }
+  },
+  {
+   "id": "fischplatz_spiegelsee",
+   "art": "lesen",
+   "x": 421.5,
+   "y": 250.5,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Im Spiegelsee stehen die Welse tief und still.",
+    "fisch": "wels",
+    "stufe": 45
+   }
+  },
+  {
+   "id": "wegweiser_erzberg",
+   "art": "lesen",
+   "x": 292.5,
+   "y": 379.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wegweiser: Nordosten – Einsiedelei am Spiegelsee · Norden – die Nordklippen"
+   }
+  },
+  {
+   "id": "bergwerk_schmiede",
+   "art": "lesen",
+   "x": 230.5,
+   "y": 416.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Schmiede am Stollen: Esse und Amboss, damit die Bergleute ihre Hacken gleich vor Ort richten."
+   }
+  },
+  {
+   "id": "rast_passweg",
+   "art": "lesen",
+   "x": 30.5,
+   "y": 364.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Rastplatz am Weg. Asche im Steinring – hier ruhen Bergleute und Hirten."
+   }
+  },
+  {
+   "id": "rast_siedelweg",
+   "art": "lesen",
+   "x": 350.5,
+   "y": 328.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Rastplatz am Weg. Asche im Steinring – hier ruhen Bergleute und Hirten."
+   }
+  },
+  {
+   "id": "rast_klippenweg",
+   "art": "lesen",
+   "x": 314.5,
+   "y": 214.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Rastplatz am Weg. Asche im Steinring – hier ruhen Bergleute und Hirten."
+   }
+  },
+  {
+   "id": "fischplatz_grauhornbach",
+   "art": "lesen",
+   "x": 99.5,
+   "y": 335.5,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Im Grauhornbach stehen kleine Bachlinge im kalten Wasser.",
+    "fisch": "bachling",
+    "stufe": 1
+   }
+  },
+  {
+   "id": "fischplatz_grauhornbach_unten",
+   "art": "lesen",
+   "x": 91.5,
+   "y": 392.5,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wo der Grauhornbach in den See fällt, ziehen Mühlbarsche.",
+    "fisch": "muehlbarsch",
+    "stufe": 10
+   }
+  },
+  {
+   "id": "steinhag_tor_nordwest",
+   "art": "lesen",
+   "x": 35.5,
+   "y": 415,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Das Nordwesttor von Steinhag. Dahinter steigt der Weg zum Hochpass an."
+   }
+  },
+  {
+   "id": "steinhag_vogtsburg",
+   "art": "lesen",
+   "x": 135,
+   "y": 435.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Vogtsburg auf dem Fels über dem See. Im Saal hängen die Wappen der Bergvögte – zwei gekreuzte Hämmer unter einem Berg."
+   }
+  },
+  {
+   "id": "fischplatz_steinhagsee_west",
+   "art": "lesen",
+   "x": 43.5,
+   "y": 440.5,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Am Westufer des Steinhagsees ziehen Mühlbarsche durchs Schilf.",
+    "fisch": "muehlbarsch",
+    "stufe": 10
+   }
+  },
+  {
+   "id": "horst",
+   "art": "lesen",
+   "x": 118,
+   "y": 133.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Horst der Sturmschwinge auf dem Gipfel des Grauhorns. Federn, so lang wie ein Arm, und Knochen von Steinböcken. Der Wind reißt an deinem Mantel."
+   }
+  },
+  {
+   "id": "horst_aufstieg",
+   "art": "eingang",
+   "x": 116,
+   "y": 140.4,
+   "radius": 2,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Gipfel des Grauhorns. Wer der Sturmschwinge allein begegnen will, geht hier hinauf.",
+    "tat": "horst",
+    "knopf": "Zum Horst",
+    "ziel": [
+     11728,
+     9628
+    ]
+   }
+  },
+  {
+   "id": "eishoehle_eingang",
+   "art": "eingang",
+   "x": 38,
+   "y": 224.4,
+   "radius": 2,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Spalt im Grauhorn, aus dem eisige Luft strömt. Drinnen knistert es, als würde jemand flüstern.",
+    "tat": "eishoehle",
+    "knopf": "Hineingehen",
+    "ziel": [
+     11760,
+     9628
+    ]
+   }
+  },
+  {
+   "id": "eisrunen",
+   "art": "lesen",
+   "x": 41,
+   "y": 225.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Runen, ins Eis geritzt. Der Einsiedler vom Spiegelsee könnte sie deuten.",
+    "questobjekt": "eisrunen"
+   }
+  },
+  {
+   "id": "erzwagen_lager",
+   "art": "lesen",
+   "x": 225,
+   "y": 423.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Volle Erzwagen – seit Wochen ist keiner nach Grauwacht gefahren.",
+    "questobjekt": "erzwagen"
+   }
+  },
+  {
+   "id": "schneesturm_hinweis_2",
+   "art": "lesen",
+   "x": 114.67,
+   "y": 7.27,
+   "radius": 2.2,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Schneesturm tobt über der Frostkrone. Man sieht die eigene Hand nicht mehr – wer hier weitergeht, kommt nicht wieder. Kehr um."
+   }
+  },
+  {
+   "id": "schneesturm_hinweis_3",
+   "art": "lesen",
+   "x": 54.67,
+   "y": 67.27,
+   "radius": 2.2,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Schneesturm tobt über der Frostkrone. Man sieht die eigene Hand nicht mehr – wer hier weitergeht, kommt nicht wieder. Kehr um."
+   }
+  },
+  {
+   "id": "schneesturm_weg",
+   "art": "lesen",
+   "x": 9.5,
+   "y": 114.5,
+   "radius": 2.2,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Weg verschwindet im Weiß. Der Sturm heult so laut, dass man die eigenen Schritte nicht hört. Die Leute der Passwacht sagen: Wer jetzt hinaufgeht, den holt die Frostkrone."
+   }
+  },
+  {
+   "id": "ko_499_l",
+   "art": "lesen",
+   "x": 365.0,
+   "y": 193.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Erzwinkel. Ein paar Hütten um einen Brunnen – hier kennt jeder jeden."
+   }
+  },
+  {
+   "id": "ko_501_l",
+   "art": "lesen",
+   "x": 157.0,
+   "y": 274.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Lärchenruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_508_l",
+   "art": "lesen",
+   "x": 333.0,
+   "y": 262.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Silberhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_519_l",
+   "art": "lesen",
+   "x": 255.0,
+   "y": 439.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bärenmahl. Eine Windmühle. Die Flügel knarren, auch wenn kaum Wind geht."
+   }
+  },
+  {
+   "id": "ko_522_l",
+   "art": "lesen",
+   "x": 277.0,
+   "y": 142.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bei den Lärchen. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_526_l",
+   "art": "lesen",
+   "x": 105.0,
+   "y": 400.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sturmhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_533_l",
+   "art": "lesen",
+   "x": 158.9,
+   "y": 342.91,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Silberruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_535_l",
+   "art": "lesen",
+   "x": 442.0,
+   "y": 82.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Unterm Gipfel. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_540_l",
+   "art": "lesen",
+   "x": 279.0,
+   "y": 307.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hirschhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_541_l",
+   "art": "lesen",
+   "x": 214.0,
+   "y": 226.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Gratnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_542_l",
+   "art": "lesen",
+   "x": 3.0,
+   "y": 340.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Arnes Brunnen. Ein Brunnen am Wegrand. Das Wasser ist klar und kalt."
+   }
+  },
+  {
+   "id": "ko_543_l",
+   "art": "lesen",
+   "x": 195.0,
+   "y": 73.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Kristallgrotte. Ein dunkler Spalt im Fels. Kalte Luft weht heraus."
+   }
+  },
+  {
+   "id": "ko_545_l",
+   "art": "lesen",
+   "x": 387.0,
+   "y": 337.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Gamshof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_547_l",
+   "art": "lesen",
+   "x": 81.0,
+   "y": 262.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Gorms Hof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_549_l",
+   "art": "lesen",
+   "x": 65.79,
+   "y": 54.31,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Nebelnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_552_l",
+   "art": "lesen",
+   "x": 390.0,
+   "y": 109.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Knuts Turm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_554_l",
+   "art": "lesen",
+   "x": 390.0,
+   "y": 19.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hof am Gletscherbach. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_556_l",
+   "art": "lesen",
+   "x": 327.0,
+   "y": 391.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Erzturm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_558_l",
+   "art": "lesen",
+   "x": 120.0,
+   "y": 109.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Schrein am Bergsee. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_562_l",
+   "art": "lesen",
+   "x": 443.9,
+   "y": 378.91,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Zirbenruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_566_l",
+   "art": "lesen",
+   "x": 384.0,
+   "y": 418.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hildes Schrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_567_l",
+   "art": "lesen",
+   "x": 111.0,
+   "y": 310.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Halvars Schrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_573_l",
+   "art": "lesen",
+   "x": 429.92,
+   "y": 211.59,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Lawinenpferch. Ein Hirtenlager mit Pferch. Die Tiere grasen nicht weit."
+   }
+  },
+  {
+   "id": "ko_574_l",
+   "art": "lesen",
+   "x": 69.0,
+   "y": 352.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hochalm. Ein Hirtenlager mit Pferch. Die Tiere grasen nicht weit."
+   }
+  },
+  {
+   "id": "ko_576_l",
+   "art": "lesen",
+   "x": 345.0,
+   "y": 79.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wolkenhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_579_l",
+   "art": "lesen",
+   "x": 228.0,
+   "y": 343.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Adlerhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_586_l",
+   "art": "lesen",
+   "x": 6.0,
+   "y": 151.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rabenturm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_589_l",
+   "art": "lesen",
+   "x": 434.0,
+   "y": 313.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Drei Almen. Ein paar Hütten um einen Brunnen – hier kennt jeder jeden."
+   }
+  },
+  {
+   "id": "ko_590_l",
+   "art": "lesen",
+   "x": 102.0,
+   "y": 175.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Schieferturm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_591_l",
+   "art": "lesen",
+   "x": 9.0,
+   "y": 271.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Lärchenwarte. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_592_l",
+   "art": "lesen",
+   "x": 312.0,
+   "y": 193.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Gratbrunnen. Ein Brunnen am Wegrand. Das Wasser ist klar und kalt."
+   }
+  },
+  {
+   "id": "ko_602_l",
+   "art": "lesen",
+   "x": 31.56,
+   "y": 98.28,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Erzwacht. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_605_l",
+   "art": "lesen",
+   "x": 335.0,
+   "y": 133.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Firnfeld. Ein paar Hütten um einen Brunnen – hier kennt jeder jeden."
+   }
+  },
+  {
+   "id": "ko_611_l",
+   "art": "lesen",
+   "x": 258.84,
+   "y": 248.33,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Murmelwinkel. Ein paar Hütten um einen Brunnen – hier kennt jeder jeden."
+   }
+  },
+  {
+   "id": "ko_612_l",
+   "art": "lesen",
+   "x": 35.12,
+   "y": 396.3,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Zirbenborn. Ein Brunnen am Wegrand. Das Wasser ist klar und kalt."
+   }
+  },
+  {
+   "id": "ko_613_l",
+   "art": "lesen",
+   "x": 270.0,
+   "y": 388.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Eisenbrunnen. Ein Brunnen am Wegrand. Das Wasser ist klar und kalt."
+   }
+  },
+  {
+   "id": "ko_618_l",
+   "art": "lesen",
+   "x": 333.0,
+   "y": 325.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hirschbrunnen. Ein Brunnen am Wegrand. Das Wasser ist klar und kalt."
+   }
+  },
+  {
+   "id": "warn_horst_aufstieg",
+   "art": "lesen",
+   "x": 117.6,
+   "y": 141.3,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rotes Mal. Jemand hat das Zeichen der Wacht durchgestrichen, mit roter Farbe, die nicht trocknet. Hier schützt dich niemand mehr. Wer hier fällt, lässt alles zurück, was sich tauschen lässt – Splitter, Waffen, Beute.\nWas du nicht verlieren willst, bring vorher zur Bank.",
+    "warnung": "gefaehrlich",
+    "boss": "Sturmschwinge"
+   }
+  },
+  {
+   "id": "warn_eishoehle_eingang",
+   "art": "lesen",
+   "x": 39.6,
+   "y": 225.3,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rotes Mal. Jemand hat das Zeichen der Wacht durchgestrichen, mit roter Farbe, die nicht trocknet. Hier schützt dich niemand mehr. Wer hier fällt, lässt alles zurück, was sich tauschen lässt – Splitter, Waffen, Beute.\nWas du nicht verlieren willst, bring vorher zur Bank.",
+    "warnung": "gefaehrlich",
+    "boss": "Frostwitwe"
+   }
+  }
+ ],
+ "senken": [
+  {
+   "x": 200.4,
+   "y": 396.5,
+   "r": 5,
+   "tiefe": 1.1
+  },
+  {
+   "x": 125.1,
+   "y": 405,
+   "r": 3,
+   "tiefe": 1.1
+  },
+  {
+   "x": 318.7,
+   "y": 310.9,
+   "r": 5,
+   "tiefe": 1.1
+  },
+  {
+   "x": 345.7,
+   "y": 189.9,
+   "r": 5,
+   "tiefe": 1.1
+  }
+ ]
 }

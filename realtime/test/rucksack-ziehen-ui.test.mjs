@@ -45,7 +45,7 @@ const FAKE_GAST = `window.supabase = { createClient() { return { auth: { async g
 const br = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessPermissionPrompt"] }), S = "?welt3d=1&schatten=0&zeitraffer=1&server=ws://localhost:8786", B = "http://localhost:8765/echtzeit/", fehlerSeite = [];
 async function spieler(name, token, stelle) { const ctx = await br.newContext({ hasTouch: true, viewport: process.env.VIEW ? { width: +process.env.VIEW.split("x")[0], height: +process.env.VIEW.split("x")[1] } : { width: 1280, height: 720 } }), p = await ctx.newPage(); p.on("pageerror", (e) => fehlerSeite.push(name + ": " + e));
   await ctx.route("http://localhost:8765/**", dateien); await ctx.route("**/vendor/supabase-js-*.js", (r) => r.fulfill({ contentType: "text/javascript", body: token ? FAKE(name) : FAKE_GAST }));
-  await ctx.addInitScript(([t, st]) => { if (t) sessionStorage.setItem("fake_token", t); sessionStorage.setItem("ez__gefragt", "1"); if (!localStorage.getItem("ez_mein_held")) localStorage.setItem("ez_mein_held", JSON.stringify({ aussehen: { g: "mann", frisur: "scheitel", bart: "vollbart", haar: "dunkelbraun", haut: "mittel" }, waffe: "schwert" })); sessionStorage.setItem("ez__hilfe", "1"); localStorage.setItem("ez_quest_verfolgt", "nordwald_waldsaebel"); if (st && !sessionStorage.getItem("st")) { localStorage.setItem("ez_welt_pos", JSON.stringify(st)); sessionStorage.setItem("st", "1"); } }, [token, stelle]);
+  await ctx.addInitScript(() => { const t = setInterval(() => { const f = window.EZ_UNTAETIG; if (f) { f(-864e5); clearInterval(t); } }, 200); }); /* wach halten (#109): mit ?server= läuft der Untätigkeitswächter nicht, die letzte Eingabe bliebe beim Laden stehen – nach 70 s kein Lebenszeichen „da“ mehr, und der Server meldet nach 5½ Minuten ab. Unter Last dauert der Test länger. */ await ctx.addInitScript(([t, st]) => { if (t) sessionStorage.setItem("fake_token", t); sessionStorage.setItem("ez__gefragt", "1"); if (!localStorage.getItem("ez_mein_held")) localStorage.setItem("ez_mein_held", JSON.stringify({ aussehen: { g: "mann", frisur: "scheitel", bart: "vollbart", haar: "dunkelbraun", haut: "mittel" }, waffe: "schwert" })); sessionStorage.setItem("ez__hilfe", "1"); localStorage.setItem("ez_quest_verfolgt", "nordwald_waldsaebel"); if (st && !sessionStorage.getItem("st")) { localStorage.setItem("ez_welt_pos", JSON.stringify(st)); sessionStorage.setItem("st", "1"); } }, [token, stelle]);
   return p; }
 const bereit = (p) => p.waitForFunction(() => window.EZK && window.EZK.bereit && window.EZK.z && window.EZW && window.EZW.welt3d, null, { timeout: 120000 });
 
@@ -60,12 +60,21 @@ try {
   const ordnung = () => anna.evaluate(() => (JSON.parse(localStorage.getItem("ez_inventar") || "{}").rucksack || []).map((x) => (typeof x === "string" ? x : x.g)));
   const warteNeu = async (alt) => { for (let i = 0; i < 40; i++) { const o = await ordnung(); if (o.join() !== alt.join()) return o; await anna.waitForTimeout(150); } return ordnung(); };
   const o0 = await ordnung(); const mitte = async (wo) => { const b = await (await anna.$(`#ez-rucksacktab .ifeld[data-wo="${wo}"]`)).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+  const mitteF = async (f) => { const b = await (await anna.$(`#ez-rucksacktab .ifeld[data-fach="${f}"]`)).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
   const a0 = await mitte("r0"), a2 = await mitte("r2"); await anna.mouse.move(a0.x, a0.y); await anna.mouse.down(); await anna.mouse.move(a0.x + 15, a0.y + 5, { steps: 3 }); await anna.mouse.move(a2.x, a2.y, { steps: 8 });
   if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "rucksack-ziehen.png" });
   await anna.mouse.up(); const o1 = await warteNeu(o0);
   check(o1[0] === o0[2] && o1[2] === o0[0] && o1.length === o0.length, `Rucksack: Fach 1 auf Fach 3 gezogen → getauscht (${o0.slice(0, 3).join(",")} → ${o1.slice(0, 3).join(",")})`);
-  const leer = await mitte("r" + (o1.length + 3)); const b1 = await mitte("r0"); await anna.mouse.move(b1.x, b1.y); await anna.mouse.down(); await anna.mouse.move(b1.x + 15, b1.y, { steps: 3 }); await anna.mouse.move(leer.x, leer.y, { steps: 8 }); const vorLos = await anna.evaluate(() => ({ geist: !!document.querySelector(".ez-ziehgeist"), ziel: (document.querySelector(".ifeld.ziel") || {}).dataset?.wo, zieht: (document.querySelector(".ifeld.zieht") || {}).dataset?.wo })); await anna.mouse.up();
-  const o2 = await warteNeu(o1); check(o2[o2.length - 1] === o1[0] && o2.length === o1.length, `Auf ein leeres Fach gezogen → ans Ende gelegt (${JSON.stringify(vorLos)} ${o1.join(",")} → ${o2.join(",")}; Ziel ${JSON.stringify(leer)})`);
+  const leer = await mitteF(20); /* #220: festes Fach 21 (leer) */ const b1 = await mitte("r0"); await anna.mouse.move(b1.x, b1.y); await anna.mouse.down(); await anna.mouse.move(b1.x + 15, b1.y, { steps: 3 }); await anna.mouse.move(leer.x, leer.y, { steps: 8 }); const vorLos = await anna.evaluate(() => ({ geist: !!document.querySelector(".ez-ziehgeist"), ziel: (document.querySelector(".ifeld.ziel") || {}).dataset?.wo, zieht: (document.querySelector(".ifeld.zieht") || {}).dataset?.wo })); await anna.mouse.up();
+  const o2 = await warteNeu(o1); check(o2[o2.length - 1] === o1[0] && o2.length === o1.length, `Auf ein leeres Fach gezogen → kompakt am Ende (${JSON.stringify(vorLos)} ${o1.join(",")} → ${o2.join(",")}; Ziel ${JSON.stringify(leer)})`);
+  await anna.waitForTimeout(300); const f20 = await anna.evaluate(() => ({ g: document.querySelector('#ez-rucksacktab .ifeld[data-fach="20"]').dataset.g, leer0: !document.querySelector('#ez-rucksacktab .ifeld[data-fach="0"]').dataset.g }));
+  if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "rucksack-fach.png" });
+  check(f20.g === o1[0] && f20.leer0, `#220: liegt genau im gezogenen Fach 21, Fach 1 bleibt leer (${JSON.stringify(f20)})`);
+  /* #109: erst halten (langes Drücken öffnet das Menü), dann ziehen – das Menü geht zu, das Zielfach nimmt den Gegenstand */
+  { const a = await mitte("r0"), c = await mitte("r1"), alt = await ordnung(); await anna.mouse.move(a.x, a.y); await anna.mouse.down(); await anna.waitForTimeout(900);
+    const menue = await anna.evaluate(() => Boolean(document.querySelector(".ez-aktionen"))); await anna.mouse.move(a.x + 15, a.y, { steps: 3 }); await anna.mouse.move(c.x, c.y, { steps: 8 });
+    const offen = await anna.evaluate(() => Boolean(document.querySelector(".ez-aktionen"))); await anna.mouse.up(); const neu = await warteNeu(alt);
+    check(!offen && neu[0] === alt[1] && neu[1] === alt[0], `Gehalten, dann gezogen: Menü ging auf (${menue}) und beim Ziehen wieder zu (${!offen}), Fach 1 und 2 getauscht (${alt.slice(0, 2).join(",")} → ${neu.slice(0, 2).join(",")})`); }
   /* iPhone: dasselbe mit dem Finger (Touch-Ereignisse über CDP) */
   { const cdp = await anna.context().newCDPSession(anna), finger = (type, p) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: p ? [{ x: p.x, y: p.y, id: 1 }] : [] });
     const a = await mitte("r0"), c = await mitte("r1"), alt = await ordnung(); await finger("touchStart", a);
@@ -74,6 +83,16 @@ try {
     check(neu[0] === alt[1] && neu[1] === alt[0], `Mit dem Finger: Fach 1 auf Fach 2 → getauscht (${alt.slice(0, 2).join(",")} → ${neu.slice(0, 2).join(",")})`);
     check(await anna.evaluate(() => ![...document.querySelectorAll(".ez-aktionen")].some((m) => m.offsetParent)), "Kein Menü vom langen Drücken beim Ziehen"); }
   const g0 = await anna.$('#ez-rucksacktab .twahl'); check(!g0, "Nach dem Ziehen kein versehentliches Antippen (keine Auswahl offen)");
+  /* Tippen zum Fallenlassen (Wunsch des Nutzers 01.12.): Knopf an → kurzer Tipp lässt fallen; Shift + Klick am PC; gemerkt */
+  { const alt = await ordnung(); await anna.click('#ez-rucksacktab .tfallen'); await anna.waitForTimeout(200);
+    const an = await anna.evaluate(() => ({ knopf: document.querySelector("#ez-rucksacktab .tfallen").classList.contains("an"), rand: document.getElementById("ez-rucksacktab").classList.contains("tippfallen"), merk: localStorage.getItem("ez_tipp_fallen") }));
+    check(an.knopf && an.rand && an.merk === "1", `Tippen zum Fallenlassen an: Knopf leuchtet, roter Rand, gemerkt (${JSON.stringify(an)})`);
+    await anna.click('#ez-rucksacktab .ifeld[data-wo="r0"]'); const neu = await warteNeu(alt);
+    check(neu.length === alt.length - 1 && !neu.includes(alt[0]) || neu.filter((g) => g === alt[0]).length < alt.filter((g) => g === alt[0]).length, `Tipp lässt fallen (${alt.join(",")} → ${neu.join(",")})`);
+    await anna.click('#ez-rucksacktab .tfallen'); await anna.waitForTimeout(200);
+    const alt2 = await ordnung(); await anna.click('#ez-rucksacktab .ifeld[data-wo="r0"]', { modifiers: ["Shift"] }); const neu2 = await warteNeu(alt2);
+    check(neu2.length === alt2.length - 1, `Aus, aber Shift + Klick lässt fallen (${alt2.join(",")} → ${neu2.join(",")})`);
+    check(await anna.evaluate(() => localStorage.getItem("ez_tipp_fallen") === "0" && !document.getElementById("ez-rucksacktab").classList.contains("tippfallen")), "Wieder aus: kein roter Rand, gemerkt"); }
   check(!fehlerSeite.length, "Keine Fehler im Browser " + fehlerSeite.join(" | "));
 } catch (e) { check(false, "Abbruch: " + (e && e.stack || e)); }
 await br.close(); srv.kill(); sb.close(); if (fehler) console.log(log.slice(-2500));

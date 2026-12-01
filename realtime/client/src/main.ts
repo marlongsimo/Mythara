@@ -2,7 +2,11 @@
  * Mythara Echtzeit – der Client: zeigt die Welt isometrisch, nimmt Klicks und Tasten entgegen, schickt sie als Eingaben
  * und stellt dar, was die Simulation zurückmeldet. Er entscheidet nichts über Treffer oder Schaden.
  */
+import "./uimass"; /* Maßstab der Oberfläche (Bildpunkte, --uz) */
+import "./fehlermelden"; /* früh: sammelt die letzten Konsolenfehler für „Fehler melden“ */
+import "./updateband"; /* #209: Countdown-Band vor einem Update (hört auf „ez-update“) */
 import Phaser from "phaser";
+import "./abschluss"; /* #77: Quest-Abschlussfenster (Arbeitsfenster) */
 import { untaetigWaechter } from "./abmeldung";
 import { HELDEN, HELDENREIHE, MONSTER, TICK, ZUSTAND_JE, setzeStaerke, HELDENSTUFE, HELDENEP, stufeAusEp, EP_BIS, STUFE_MAX } from "../../shared/config";
 import { epAlle, epDazu } from "./halle";
@@ -65,8 +69,7 @@ function ladeschirm(grund: string) { const el = $("#ez-laden"); if (!el) return;
   if (!ladeBeginn) ladeBeginn = Date.now(); el.hidden = false; const s = Math.round((Date.now() - ladeBeginn) / 1000), anteil = Math.min(0.97, 1 - Math.exp(-s / 22)); /* gefühlter Fortschritt: am Anfang schnell, dann langsamer */
   (el.querySelector(".balken i") as HTMLElement).style.width = Math.round(anteil * 100) + "%"; (el.querySelector(".zeit") as HTMLElement).textContent = s < 2 ? "Verbinde mit dem Spielserver …" : `Der Spielserver erwacht … ${s} s`;
   (el.querySelector(".tipp") as HTMLElement).textContent = TIPPS[Math.floor(s / 8) % TIPPS.length]; }
-const TIPPS = ["Nach einer Pause schläft der Server. Beim ersten Kampf dauert es deshalb bis zu einer Minute – danach geht es sofort.", "Gegner holen sichtbar aus. Wer dann aus der Reichweite geht, wird nicht getroffen.",
-  "Leuchtet der Boden grün, lädt die alte Unke ihren Giftschwall. Raus aus dem Kreis!", "Seelensplitter hebst du auf, indem du darüberläufst. Erst „Kampf verlassen“ beendet den Kampf.", "Erfahrung bekommt jeder Held deines Teams – in der Heldenhalle siehst du die Stufen.", "Mit der Leertaste oder ⇄ wechselst du die Waffe."];
+const TIPPS = ["Nach einer Pause schläft der Spielserver. Beim ersten Mal dauert das Laden deshalb bis zu einer Minute – danach geht es sofort.", "Kurz tippen läuft hin oder führt die erste Aktion aus – lange drücken (am PC Rechtsklick) zeigt alle Möglichkeiten.", "Die Farbe hinter der Stufe eines Gegners zeigt, wie gefährlich er für dich ist: grün leicht, gelb machbar, orange gefährlich, rot tödlich.", "Leuchtet der Boden unter dir, kommt gleich ein Großangriff – geh rechtzeitig aus dem Feld.", "Tippe im Skills-Fenster auf einen Skill: Unten siehst du, wie viel bis zum nächsten Level fehlt. Lange drücken öffnet das Skillbuch.", "Gelbe Ausrufezeichen auf der Minikarte führen dich zu neuen Quests.", "Reib den Wegstein im Rucksack, um an Orte zu reisen, die du schon freigeschaltet hast.", "In der Bank sortierst du durch Ziehen um. Mit Platzhaltern behält jeder Gegenstand seinen Platz.", "Beim Holzfällen und im Bergbau findest du mit etwas Glück einen kleinen Begleiter.", "Die Karte zeigt dir die ganze Welt – mit + und − zoomst du hinein und heraus."]; /* Tipps zum heutigen Spiel (28.11.) – dieselben wie im Startbild (index.html) */
 /** Bilder für die Aktionstasten (img/fx): je Held die Fähigkeiten Q, E, R und die beiden Waffen */
 /* Der Knopf „?“ oben rechts zeigt die Steuerung; beim ersten Kampf einer Sitzung ist sie ein paar Sekunden offen */
 { const f = document.getElementById("ez-frage"); if (f) { f.addEventListener("pointerdown", (e) => e.stopPropagation()); f.addEventListener("click", (e) => { e.stopPropagation(); document.body.classList.toggle("hilfe-an"); });

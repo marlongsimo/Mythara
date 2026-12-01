@@ -16,6 +16,7 @@ writeFileSync(aus + "anmelden.html", readFileSync("client/anmelden.html", "utf8"
 writeFileSync(aus + "willkommen.html", readFileSync("client/willkommen.html", "utf8").replaceAll("__V__", v));
 writeFileSync(aus + "datenschutz.html", readFileSync("client/datenschutz.html", "utf8").replaceAll("__V__", v)); /* Datenschutzerklärung Riftmere */
 writeFileSync(aus + "impressum.html", readFileSync("client/impressum.html", "utf8").replaceAll("__V__", v)); /* Impressum Riftmere */
+writeFileSync(aus + "download.html", readFileSync("client/download.html", "utf8").replaceAll("__V__", v)); /* Desktop-App laden (Mac/Windows, Links auf das neueste GitHub-Release) */
 writeFileSync(aus + "wache-9gv41g35qkwx.html", readFileSync("client/wache-9gv41g35qkwx.html", "utf8").replaceAll("__V__", v)); /* Admin-Seite (nicht verlinkt) */
 writeFileSync(aus + "start.css", readFileSync("client/start.css", "utf8"));
 writeFileSync(aus + "start-passen.js", readFileSync("client/start-passen.js", "utf8"));
@@ -35,7 +36,7 @@ writeFileSync(aus + "figurentest.html", readFileSync("client/figurentest.html", 
 await build({ entryPoints: ["client/src/welt3d/main.ts"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: aus + "welt3d.js", legalComments: "none" });
 await build({ entryPoints: ["client/src/welt3d/spiel.ts"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: aus + "welt3d-spiel.js", legalComments: "none" });
 writeFileSync(aus + "welt3d.html", readFileSync("client/welt3d.html", "utf8").replace("__V__", v));
-writeFileSync(aus + "figurenvorschau.html", readFileSync("character-pipeline/preview/index.html", "utf8"));
+writeFileSync(aus + "figurenvorschau.html", readFileSync("character-pipeline/preview/index.html", "utf8").replace(/<head>/i, '<head>\n<meta name="robots" content="noindex, nofollow">')); /* #218: interne Vorschau nicht in die Suche */
 /* Animations-Testseite (nicht verlinkt): alle 3D-Figuren mit Bewegungen, Teilen, ausgelagerten Teilen und deren Seltenheitsstufen */
 { const ORD = new URL("../img/figuren-echt3d/", import.meta.url).pathname, STUFEN = ["training", "gewoehnlich", "selten", "episch", "legendaer", "mythisch"], figuren = [];
   for (const f of readdirSync(ORD).filter((d) => d.endsWith(".json")).sort()) { const id = f.slice(0, -5); if (!existsSync(ORD + id + ".glb")) continue;
@@ -45,6 +46,12 @@ writeFileSync(aus + "figurenvorschau.html", readFileSync("character-pipeline/pre
     figuren.push({ id, teile, aktionen: d.aktionen || {}, stufen, haut }); }
   writeFileSync(aus + "animationen-liste.json", JSON.stringify({ figuren }));
   writeFileSync(aus + "animationen.html", readFileSync("client/animationen.html", "utf8").replace(/__V__/g, v)); }
+/* Erst-Download (Auftrag 01.12.): Service Worker und die kleine Steuerung für willkommen.html und index.html */
+await build({ entryPoints: ["client/src/welt3d/meshopt-worker.ts"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: aus + "meshopt-worker.js", legalComments: "none" }); /* Ladezeit 01.12.: Modelle im Web Worker entpacken (welt3d/gltf.ts) */
+await build({ entryPoints: ["client/src/sw.ts"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: aus + "sw.js", legalComments: "none" });
+await build({ entryPoints: ["client/src/download.ts"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: aus + "download.js", legalComments: "none" });
 await build({ entryPoints: ["server/src/index.ts"], bundle: true, platform: "node", format: "cjs", target: "node20", outfile: "server/dist/server.js", external: ["bufferutil", "utf-8-validate"] });
 await build({ stdin: { contents: 'export * from "./shared/sim"; export * from "./shared/config"; export * from "./shared/karte"; export * from "./shared/karten"; export * from "./shared/kampfwerte"; export { GEGENSTAENDE, startAusruestung } from "./shared/gegenstaende"; export * as QB from "./shared/questbau"; export { QUEST3 } from "./shared/quest03"; export { QUEST2 } from "./shared/quest02"; export { QUEST1 } from "./shared/quest01"; export { QUEST_A1 } from "./shared/quest_a1"; export { QUEST_A2 } from "./shared/quest_a2"; export { QUEST_A3 } from "./shared/quest_a3"; export { QUEST_B1 } from "./shared/quest_b1"; export { WEGSTEIN_ZIELE, wegZiel } from "./shared/wegstein"; export { SEELENLICHTER, LICHTER, LADUNG_MAX } from "./shared/splitterbinden"; export { wegzielFrei } from "./shared/quests"; export { LAEDEN, ladenOffen } from "./shared/laeden"; export { GEGENSTAENDE as GEG, VERBRAUCH } from "./shared/gegenstaende"; export { QUESTS } from "./shared/quests"; export { REZEPTE, WERKSTAETTEN, brennChance } from "./shared/handwerk"; export { FISCHE, FANGGRUENDE, FANGSTELLEN, WURMSTELLEN } from "./shared/fischen"; export { WIRKUNGEN, wirkungDazu, skillPlus, wirkungenPruefen } from "./shared/wirkungen"; export { BERUFE } from "./shared/berufe";', resolveDir: ".", loader: "ts" }, bundle: true, platform: "node", format: "esm", target: "node20", outfile: "test/sim.gebaut.mjs" });
 console.log("gebaut: echtzeit/ (Client), server/dist/server.js (Server)");
+/* Versionsliste für den Erst-Download (zuletzt, wenn alles unter echtzeit/ steht): echtzeit/download-liste.json und download-stand.json */
+{ const { listeSchreiben } = await import("./werkzeug/download-liste.mjs"); const k = listeSchreiben(); console.log(`download-liste: ${k.dateien} Dateien, Handy ${Math.round(k.handy / 1e6)} MB, Rechner ${Math.round(k.rechner / 1e6)} MB`); }

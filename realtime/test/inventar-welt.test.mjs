@@ -21,7 +21,7 @@ const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += 
   if (req.url.startsWith("/rest/v1/rpg_held?")) return send(200, HELD[wer(req.url)] ? [HELD[wer(req.url)]] : []);
   if (req.url === "/rest/v1/rpc/rpg_held_inventar_setzen") { const a = JSON.parse(b); GESPEICHERT.push(a); HELD[a.p_user].inventar = a.p_inventar; return send(200, true); }
   send(404, {}); }); }).listen(8796);
-const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8786", SUPABASE_URL: "http://localhost:8796", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
+const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, ANKERHOLM: "0" /* neue Testfiguren ohne Einsteiger-Insel (#190) */, PORT: "8786", SUPABASE_URL: "http://localhost:8796", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
 await new Promise((r) => setTimeout(r, 1200));
 function spieler(token) { return new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8786/?welt=1&ort=waldweg", { origin: "http://localhost:8765" }), s = { ws, inv: null, boden: [], chat: [], ich: null, warte: [] };
@@ -57,7 +57,7 @@ try {
   for (const g of ["rundschild", "ritterschwert"]) { sende(anna, { t: "inv", tat: "anlegen", i: anna.inv.rucksack.indexOf(g) }); await warte(anna, (m) => m.t === "inventar"); }
   check(anna.inv.angelegt.waffe === "ritterschwert" && anna.inv.angelegt.nebenhand === "rundschild", "Beides wieder angelegt");
   await new Promise((r) => setTimeout(r, 2000)); const zuletzt = GESPEICHERT.filter((g) => g.p_user === A).pop();
-  check(zuletzt && zuletzt.p_inventar.angelegt.nebenhand === "rundschild" && zuletzt.p_inventar.rucksack.length === 0, `Der Server speichert das Inventar (rpg_held_inventar_setzen, ${GESPEICHERT.length}-mal)`);
+  check(zuletzt && zuletzt.p_inventar.angelegt.nebenhand === "rundschild" && zuletzt.p_inventar.rucksack.length === 24 && zuletzt.p_inventar.rucksack.every((x) => x === null) && zuletzt.p_inventar.v === 3 /* #220: 24 leere Fächer */, `Der Server speichert das Inventar (rpg_held_inventar_setzen, ${GESPEICHERT.length}-mal)`);
   /* Gast: kein Inventar, keine Bitten */
   const gast = await new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8786/?welt=1&ort=waldweg", { origin: "http://localhost:8765" }), s = { ws, chat: [], inv: null, warte: [] };
     ws.on("message", (roh) => { const m = JSON.parse(String(roh)); if (m.t === "inventar") s.inv = m.inv; if (m.t === "chat" && m.kanal === "system") s.chat.push(m.text); for (const w of [...s.warte]) if (w.f(m)) { s.warte.splice(s.warte.indexOf(w), 1); w.r(m); } });

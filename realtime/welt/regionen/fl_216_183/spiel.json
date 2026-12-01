@@ -1,16 +1,722 @@
 {
  "start": [
   [
-   240.0,
-   240.0
+   240,
+   240
   ]
  ],
  "figuren": [],
  "spawnzonen": [],
  "ausgaenge": [],
  "kollision": {
-  "sperren": [],
-  "freigeben": []
+  "sperren": [
+   {
+    "art": "rechteck",
+    "x0": 307,
+    "y0": 141,
+    "x1": 308,
+    "y1": 142
+   },
+   {
+    "art": "rechteck",
+    "x0": 302,
+    "y0": 140,
+    "x1": 303,
+    "y1": 141
+   },
+   {
+    "art": "rechteck",
+    "x0": 303,
+    "y0": 135,
+    "x1": 304,
+    "y1": 136
+   },
+   {
+    "art": "rechteck",
+    "x0": 308,
+    "y0": 136,
+    "x1": 309,
+    "y1": 137
+   },
+   {
+    "art": "rechteck",
+    "x0": 53,
+    "y0": 118,
+    "x1": 54,
+    "y1": 119
+   },
+   {
+    "art": "rechteck",
+    "x0": 48,
+    "y0": 116,
+    "x1": 49,
+    "y1": 117
+   },
+   {
+    "art": "rechteck",
+    "x0": 52,
+    "y0": 112,
+    "x1": 53,
+    "y1": 113
+   },
+   {
+    "art": "rechteck",
+    "x0": 90,
+    "y0": 106,
+    "x1": 91,
+    "y1": 107
+   },
+   {
+    "art": "rechteck",
+    "x0": 85,
+    "y0": 103,
+    "x1": 86,
+    "y1": 104
+   },
+   {
+    "art": "rechteck",
+    "x0": 89,
+    "y0": 100,
+    "x1": 90,
+    "y1": 101
+   },
+   {
+    "art": "rechteck",
+    "x0": 105,
+    "y0": 115,
+    "x1": 106,
+    "y1": 116
+   },
+   {
+    "art": "rechteck",
+    "x0": 102,
+    "y0": 116,
+    "x1": 103,
+    "y1": 117
+   },
+   {
+    "art": "rechteck",
+    "x0": 100,
+    "y0": 113,
+    "x1": 101,
+    "y1": 114
+   },
+   {
+    "art": "rechteck",
+    "x0": 104,
+    "y0": 111,
+    "x1": 105,
+    "y1": 112
+   }
+  ],
+  "freigeben": [
+   {
+    "art": "rechteck",
+    "x0": 99.1,
+    "y0": 4,
+    "x1": 107,
+    "y1": 6.6
+   },
+   {
+    "art": "rechteck",
+    "x0": 45.1,
+    "y0": 2.7,
+    "x1": 53,
+    "y1": 5.3
+   }
+  ]
  },
- "interaktionen": []
+ "interaktionen": [
+  {
+   "id": "steinhag",
+   "art": "lesen",
+   "x": 80.5,
+   "y": 34.5,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Steinhag. Die Bergstadt am See – Stein auf Stein, Dächer mit Schiefer beschwert. Wer in die Hochlande will, kommt hier vorbei."
+   }
+  },
+  {
+   "id": "steinhag_vogthof",
+   "art": "lesen",
+   "x": 79,
+   "y": 23.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Hof der Bergvögte. Über dem Tor das Zeichen der Hochlande: zwei gekreuzte Hämmer unter einem Berg."
+   }
+  },
+  {
+   "id": "steinhag_bank_tuer",
+   "art": "lesen",
+   "x": 57,
+   "y": 23,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Bank von Steinhag. Dasselbe Konto wie im Tal – nur das Gold riecht nach Stollen."
+   }
+  },
+  {
+   "id": "steinhag_wegstein",
+   "art": "lesen",
+   "x": 72,
+   "y": 34.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Wegstein von Steinhag."
+   }
+  },
+  {
+   "id": "steinhag_bindestein",
+   "art": "lesen",
+   "x": 84,
+   "y": 34.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Bindestein am Brunnen von Steinhag."
+   }
+  },
+  {
+   "id": "steinhag_werkstatt",
+   "art": "lesen",
+   "x": 95,
+   "y": 64,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Werkstatt von Steinhag: Esse, Amboss und eine Werkbank, an der Grubenholz zugeschnitten wird."
+   }
+  },
+  {
+   "id": "fischplatz_steinhagsee",
+   "art": "lesen",
+   "x": 102,
+   "y": 3,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Vom Steg aus beißen im kalten Steinhagsee die Welse.",
+    "fisch": "wels",
+    "stufe": 45
+   }
+  },
+  {
+   "id": "almhuette",
+   "art": "lesen",
+   "x": 274,
+   "y": 145.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Almhütte auf der Hohen Alm. Im Sommer weiden hier Schafe und Ziegen, und in der Käserei reifen Laibe so groß wie Wagenräder."
+   }
+  },
+  {
+   "id": "wegweiser_steinhag_west",
+   "art": "lesen",
+   "x": 13.5,
+   "y": 41.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wegweiser: Westen – die Furt, Grauwacht · Norden – um die Mauer zum Nordwesttor, Hochpass"
+   }
+  },
+  {
+   "id": "wegweiser_steinhag_ost",
+   "art": "lesen",
+   "x": 173.5,
+   "y": 41.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wegweiser: Osten – Erzberg, Bergwerk · Süden – Hohe Alm"
+   }
+  },
+  {
+   "id": "fischplatz_almbach",
+   "art": "lesen",
+   "x": 242.5,
+   "y": 64.5,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Almbach. Bachlinge schießen zwischen den Steinen hin und her.",
+    "fisch": "bachling",
+    "stufe": 1
+   }
+  },
+  {
+   "id": "fischplatz_almbach_unten",
+   "art": "lesen",
+   "x": 248.5,
+   "y": 224.5,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Unterhalb der Alm wird der Bach breiter – Mühlbarsche.",
+    "fisch": "muehlbarsch",
+    "stufe": 10
+   }
+  },
+  {
+   "id": "steinhag_tor_west",
+   "art": "lesen",
+   "x": 21,
+   "y": 47.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Das Westtor von Steinhag. Hinunter zur Furt und über die Brücke nach Grauwacht."
+   }
+  },
+  {
+   "id": "steinhag_tor_ost",
+   "art": "lesen",
+   "x": 165,
+   "y": 47.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Das Osttor von Steinhag. Links zum Erzberg, ausgefahren von Erzwagen – rechts hinauf zur Hohen Alm."
+   }
+  },
+  {
+   "id": "steinhag_burgplatz",
+   "art": "lesen",
+   "x": 141,
+   "y": 8.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Burgplatz von Steinhag. Von hier führt der Burgsteig hinauf zur Vogtsburg."
+   }
+  },
+  {
+   "id": "steinhag_zunftbank_tuer",
+   "art": "lesen",
+   "x": 153,
+   "y": 59.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Zunftbank von Steinhag. Dasselbe Konto wie überall – nur näher an der Grube."
+   }
+  },
+  {
+   "id": "steinhag_zunftschmiede",
+   "art": "lesen",
+   "x": 144,
+   "y": 76.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Zunftschmiede der Bergleute: vier Ambosse, zwei Essen, und an der Wand die Meisterstücke der Zunft."
+   }
+  },
+  {
+   "id": "steinhag_brennofen",
+   "art": "lesen",
+   "x": 154.2,
+   "y": 76.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Brennofen der Zunft. Hier werden Tiegel und Formen gebrannt."
+   }
+  },
+  {
+   "id": "steinhag_zunftschmiede_bankkiste",
+   "art": "lesen",
+   "x": 140.2,
+   "y": 77.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Bankkiste der Zunftschmiede. Was du hier einlegst, liegt auf deinem Konto."
+   }
+  },
+  {
+   "id": "steinhag_zunftschmiede_tor",
+   "art": "lesen",
+   "x": 149.2,
+   "y": 81.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Das Tor zum Hof der Zunftschmiede. „Nur für Meister der Schmiedekunst – ab Stufe 60.“"
+   }
+  },
+  {
+   "id": "steinhag_zunftstollen_eingang",
+   "art": "eingang",
+   "x": 154,
+   "y": 88.6,
+   "radius": 2,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Abstieg in den Stollen der Bergmannszunft. Ein Schild: „Nur für Zunftmitglieder – Meisterschaft ab Stufe 60.“",
+    "tat": "zunftstollen",
+    "knopf": "Hinabsteigen",
+    "ziel": [
+     11872,
+     9657
+    ]
+   }
+  },
+  {
+   "id": "kaesekeller",
+   "art": "eingang",
+   "x": 281.5,
+   "y": 144.6,
+   "radius": 2,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Kellertür der Käserei. Unten reifen die Laibe im Kühlen.",
+    "tat": "kaesekeller",
+    "knopf": "Hinabsteigen",
+    "ziel": [
+     11824,
+     9624
+    ]
+   }
+  },
+  {
+   "id": "kaeserei_kessel_quest",
+   "art": "lesen",
+   "x": 286,
+   "y": 147.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Käsekessel der Sennerin. Hier wird die Milch gelabt.",
+    "questobjekt": "kaesekessel"
+   }
+  },
+  {
+   "id": "ziege_versteck_1",
+   "art": "lesen",
+   "x": 218,
+   "y": 180,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hier hat sich eine Ziege verkrochen und meckert dich an.",
+    "questobjekt": "ziege_1"
+   }
+  },
+  {
+   "id": "ziege_versteck_2",
+   "art": "lesen",
+   "x": 350,
+   "y": 136,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hier hat sich eine Ziege verkrochen und meckert dich an.",
+    "questobjekt": "ziege_2"
+   }
+  },
+  {
+   "id": "ziege_versteck_3",
+   "art": "lesen",
+   "x": 308,
+   "y": 210,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hier hat sich eine Ziege verkrochen und meckert dich an.",
+    "questobjekt": "ziege_3"
+   }
+  },
+  {
+   "id": "ko_497_l",
+   "art": "lesen",
+   "x": 0.12,
+   "y": 263.3,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Klammnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_504_l",
+   "art": "lesen",
+   "x": 259.0,
+   "y": 225.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Im Kar. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_507_l",
+   "art": "lesen",
+   "x": 337.0,
+   "y": 294.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Versteck am Klammbach. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_515_l",
+   "art": "lesen",
+   "x": 216.0,
+   "y": 123.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Einars Hof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_517_l",
+   "art": "lesen",
+   "x": 436.0,
+   "y": 72.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Versteck am Schmelzwasser. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_521_l",
+   "art": "lesen",
+   "x": 343.0,
+   "y": 186.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bergkristallstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_523_l",
+   "art": "lesen",
+   "x": 327.0,
+   "y": 93.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ragnas Turm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_527_l",
+   "art": "lesen",
+   "x": 330.2,
+   "y": 13.0,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Karnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_532_l",
+   "art": "lesen",
+   "x": 409.0,
+   "y": 129.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Am Grat. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_538_l",
+   "art": "lesen",
+   "x": 460.0,
+   "y": 240.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Gletschernest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_544_l",
+   "art": "lesen",
+   "x": 120.0,
+   "y": 303.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Gratfeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_546_l",
+   "art": "lesen",
+   "x": 1.64,
+   "y": 91.27,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sturmkate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  },
+  {
+   "id": "ko_548_l",
+   "art": "lesen",
+   "x": 381.0,
+   "y": 237.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Solveigs Schrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_551_l",
+   "art": "lesen",
+   "x": 63.0,
+   "y": 135.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Eisenborn. Ein Brunnen am Wegrand. Das Wasser ist klar und kalt."
+   }
+  },
+  {
+   "id": "ko_557_l",
+   "art": "lesen",
+   "x": 423.45,
+   "y": 303.7,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ingrids Kate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  },
+  {
+   "id": "ko_564_l",
+   "art": "lesen",
+   "x": 198.0,
+   "y": 36.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Toves Hof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_565_l",
+   "art": "lesen",
+   "x": 66.0,
+   "y": 222.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Klammfeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_569_l",
+   "art": "lesen",
+   "x": 152.59,
+   "y": 130.86,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Gratwacht. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_583_l",
+   "art": "lesen",
+   "x": 186.0,
+   "y": 267.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Stens Kate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  },
+  {
+   "id": "ko_587_l",
+   "art": "lesen",
+   "x": 255.0,
+   "y": 288.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Enziankate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  },
+  {
+   "id": "ko_597_l",
+   "art": "lesen",
+   "x": 292.09,
+   "y": 341.1,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Adlerkate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  },
+  {
+   "id": "ko_603_l",
+   "art": "lesen",
+   "x": 42.0,
+   "y": 294.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Gletscherfeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_606_l",
+   "art": "lesen",
+   "x": 477.0,
+   "y": 297.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Nebelfeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_609_l",
+   "art": "lesen",
+   "x": 255.0,
+   "y": 84.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sennhütte. Ein Hirtenlager mit Pferch. Die Tiere grasen nicht weit."
+   }
+  },
+  {
+   "id": "ko_614_l",
+   "art": "lesen",
+   "x": 24.0,
+   "y": 177.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bergkristallleuchte. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  }
+ ],
+ "senken": [
+  {
+   "x": 103.1,
+   "y": 114.1,
+   "r": 5,
+   "tiefe": 1.1
+  }
+ ]
 }

@@ -12,5 +12,50 @@
   "sperren": [],
   "freigeben": []
  },
- "interaktionen": []
+ "interaktionen": [
+  {
+   "id": "ko_223_l",
+   "art": "lesen",
+   "x": 70.0,
+   "y": 243.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Tonruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_268_l",
+   "art": "lesen",
+   "x": 9.0,
+   "y": 117.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Feigenkate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  },
+  {
+   "id": "ko_271_l",
+   "art": "lesen",
+   "x": 69.0,
+   "y": 183.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Brandwacht. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_282_l",
+   "art": "lesen",
+   "x": 36.0,
+   "y": 303.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Imras Kate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  }
+ ]
 }

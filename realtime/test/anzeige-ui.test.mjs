@@ -6,6 +6,8 @@
    Stamm im Rucksack, Holzfällerei-XP unter Skills → Berufe. Aufruf: node test/holz-ui.test.mjs (BILD=pfad/ für Fotos) */
 import { createRequire } from "node:module"; import { createServer } from "node:http"; import { spawn } from "node:child_process";
 const require = createRequire(import.meta.url), { chromium } = require("playwright");
+/* #98: Gefahrenfarben (client/src/gefahranzeige.ts) grün · gelb · orange · rot */
+const GEFAHR = ["rgb(95, 227, 95)", "rgb(255, 225, 74)", "rgb(255, 154, 46)", "rgb(255, 74, 58)"];
 let fehler = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) fehler++; };
 const NUTZER = { ["tok_anna_" + "x".repeat(30)]: "00000000-0000-0000-0000-00000000a001", ["tok_ben__" + "x".repeat(30)]: "00000000-0000-0000-0000-00000000b002" };
 const WERTE = { "00000000-0000-0000-0000-00000000a001": { ep: { schildwaechter: 300 }, seelen: 0 }, "00000000-0000-0000-0000-00000000b002": { ep: { kopfgeldjaeger: 120 }, seelen: 0 } }, SIEGE = [], buchungen = [];
@@ -45,28 +47,45 @@ const FAKE_GAST = `window.supabase = { createClient() { return { auth: { async g
 const br = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessPermissionPrompt"] }), S = "?welt3d=1&schatten=0&zeitraffer=1&server=ws://localhost:8786", B = "http://localhost:8765/echtzeit/", fehlerSeite = [];
 async function spieler(name, token, stelle) { const ctx = await br.newContext({ viewport: process.env.VIEW ? { width: +process.env.VIEW.split("x")[0], height: +process.env.VIEW.split("x")[1] } : { width: 1280, height: 720 } }), p = await ctx.newPage(); p.on("pageerror", (e) => fehlerSeite.push(name + ": " + e));
   await ctx.route("http://localhost:8765/**", dateien); await ctx.route("**/vendor/supabase-js-*.js", (r) => r.fulfill({ contentType: "text/javascript", body: token ? FAKE(name) : FAKE_GAST }));
-  await ctx.addInitScript(([t, st]) => { if (t) sessionStorage.setItem("fake_token", t); sessionStorage.setItem("ez__gefragt", "1"); if (!localStorage.getItem("ez_mein_held")) localStorage.setItem("ez_mein_held", JSON.stringify({ aussehen: { g: "mann", frisur: "scheitel", bart: "vollbart", haar: "dunkelbraun", haut: "mittel" }, waffe: "schwert" })); sessionStorage.setItem("ez__hilfe", "1"); localStorage.setItem("ez_quest_verfolgt", "nordwald_waldsaebel"); if (st && !sessionStorage.getItem("st")) { localStorage.setItem("ez_welt_pos", JSON.stringify(st)); sessionStorage.setItem("st", "1"); } }, [token, stelle]);
+  await ctx.addInitScript(() => { const t = setInterval(() => { const f = window.EZ_UNTAETIG; if (f) { f(-864e5); clearInterval(t); } }, 200); }); /* wach halten (#109): mit ?server= läuft der Untätigkeitswächter nicht, die letzte Eingabe bliebe beim Laden stehen – nach 70 s kein Lebenszeichen „da“ mehr, und der Server meldet nach 5½ Minuten ab. Unter Last dauert der Test länger. */ await ctx.addInitScript(([t, st]) => { if (t) sessionStorage.setItem("fake_token", t); sessionStorage.setItem("ez__gefragt", "1"); if (!localStorage.getItem("ez_mein_held")) localStorage.setItem("ez_mein_held", JSON.stringify({ aussehen: { g: "mann", frisur: "scheitel", bart: "vollbart", haar: "dunkelbraun", haut: "mittel" }, waffe: "schwert" })); sessionStorage.setItem("ez__hilfe", "1"); localStorage.setItem("ez_quest_verfolgt", "nordwald_waldsaebel"); if (st && !sessionStorage.getItem("st")) { localStorage.setItem("ez_welt_pos", JSON.stringify(st)); sessionStorage.setItem("st", "1"); } }, [token, stelle]);
   return p; }
 const bereit = (p) => p.waitForFunction(() => window.EZK && window.EZK.bereit && window.EZK.z && window.EZW && window.EZW.welt3d, null, { timeout: 120000 });
 
 const schirm = (p, x, y, h = 1.0) => p.evaluate(([x, y, h]) => { const W = window.EZW.welt3d; return W.motor.bildschirm(x, W.motor.hoehe(x, y) + h, y); }, [x, y, h]);
 try {
   const anna = await spieler("Anna", "tok_anna_" + "x".repeat(30), [6536, 6583, "waldweg"]); anna.setDefaultTimeout(90000);
-  await anna.goto(B + S + "&vorwaermen=0"); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 });
+  await anna.goto(B + S + "&vorwaermen=0"); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 }); await anna.waitForFunction(() => { const s = document.getElementById("ez-start"); return !s || s.hidden; }, null, { timeout: 60000 }).catch(() => {}); /* Ladezeit 01.12.: die Figur steht vor dem Ende des Ladeschirms – erst danach klicken */
   await anna.waitForTimeout(3000);
   const sichtbar = await anna.evaluate(() => [...document.querySelectorAll(".ez-name3d:not(.boden)")].filter((e) => !e.hidden && e.getBoundingClientRect().width > 0).map((e) => e.textContent));
   check(sichtbar.length === 0, "Keine Namensschilder über Figuren (" + sichtbar.slice(0, 3).join(", ") + ")");
   let menueLv = null;
   const balken = () => anna.evaluate(() => [...document.querySelectorAll(".ez-balken3d")].filter((e) => !e.hidden && e.getBoundingClientRect().width > 0 && !e.classList.contains("eigen")).length);
-  check(await balken() === 0, "Gegner außerhalb des Kampfes: kein Lebensbalken");
+  { let n = 1; for (let i = 0; i < 10 && n; i++) { n = await balken(); if (n) await anna.waitForTimeout(300); } check(n === 0, "Gegner außerhalb des Kampfes: kein Lebensbalken"); } /* beim Aufbau kurz sichtbar möglich */
+  /* #66: Lebensbalken anderer Spieler nur im Kampf – Ben kommt dazu und steht nur herum (#113: etwas weiter westlich, außer Reichweite der Banditen-Lichtung) */
+  const ben = await spieler("Ben", "tok_ben__" + "x".repeat(30), [6530, 6584, "waldweg"]); ben.setDefaultTimeout(90000); await ben.goto(B + S + "&vorwaermen=0"); await ben.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 }); await ben.waitForFunction(() => { const s = document.getElementById("ez-start"); return !s || s.hidden; }, null, { timeout: 60000 }).catch(() => {}); /* Ladezeit 01.12.: die Figur steht vor dem Ende des Ladeschirms – erst danach klicken */
+  const benBalken = () => anna.evaluate(() => { const K = window.EZK; return [...K.figuren.values()].filter((g) => g.held && !g.tot).map((g) => { const b = K.bilder.get(g); return b ? !b.lb.hidden : null; }); });
+  await anna.waitForFunction(() => [...window.EZK.figuren.values()].some((g) => g.held && !g.tot), null, { timeout: 30000 }).catch(() => {}); await anna.waitForTimeout(5000);
+  { const bb = await benBalken(); check(bb.length >= 1 && bb.every((x) => x === false), "Mitspieler außerhalb des Kampfes: nur Name, kein Lebensbalken " + JSON.stringify(bb)); }
+  /* die Anzeige oben leuchtet nur 2,2 s – unter Last (~2 s je Abfrage) verpasst man sie: das Aufleuchten mitschreiben (#109) */
+  for (const q of [anna, ben]) await q.evaluate(() => { window.__tat = null; new MutationObserver(() => { const e = document.getElementById("ez-tat"); if (e && e.classList.contains("an")) window.__tat = { t: e.textContent, an: true, c: (e.querySelector(".lvfarbe") || {}).style?.color || "" }; }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"], characterData: true }); });
   /* Angreifen per Rechtsklick → Anzeige oben */
   for (let v = 0; v < 3; v++) { const ziel = await anna.evaluate(() => { const W = window.EZW.welt3d, K = window.EZK; const f = [...K.figuren.entries()].find(([, g]) => !g.held && !g.tot); if (!f) return null; const x = K.zone.x0 + f[1].x, y = K.zone.y0 + f[1].y; return W.motor.bildschirm(x, W.motor.hoehe(x, y) + 0.9, y); });
-    if (ziel) { await anna.mouse.click(ziel.x, ziel.y, { button: "right" }); await anna.waitForTimeout(400); if (!menueLv && process.env.BILD) await anna.screenshot({ path: process.env.BILD + "menue-level.png" }); if (!menueLv) menueLv = await anna.evaluate(() => { const k = [...document.querySelectorAll(".ez-aktionen .kopf")].find((e) => e.querySelector(".lv")); return k ? { t: k.textContent, c: getComputedStyle(k.querySelector(".lv")).color } : null; }); await anna.click('.ez-aktionen button:has-text("Angreifen")', { force: true, timeout: 3000 }).catch(() => {}); await anna.waitForTimeout(300); }
-    if (await anna.evaluate(() => { const e = document.getElementById("ez-tat"); return Boolean(e && e.classList.contains("an")); })) break; await anna.keyboard.press("Escape"); }
-  const tat = await anna.evaluate(() => { const e = document.getElementById("ez-tat"); return e ? { t: e.textContent, an: e.classList.contains("an") } : null; });
-  check(tat && tat.an && /^Angreifen: Bandit/.test(tat.t), "Oben mittig: " + JSON.stringify(tat));
-  check(menueLv && /Bandit \(Level 1\)/.test(menueLv.t) && /rgb\(\d+, 255, 0\)/.test(menueLv.c), "Gedrückt halten / Rechtsklick: „Bandit (Level 1)“, Level grün (leichter als Anna): " + JSON.stringify(menueLv));
+    if (ziel) { await anna.mouse.click(ziel.x, ziel.y, { button: "right" }); await anna.waitForTimeout(400); if (!menueLv && process.env.BILD) await anna.screenshot({ path: process.env.BILD + "menue-level.png" }); if (!menueLv) menueLv = await anna.evaluate(() => { const k = [...document.querySelectorAll(".ez-aktionen .kopf")].find((e) => e.querySelector(".lv")); return k ? { t: k.textContent, c: getComputedStyle(k.querySelector(".lv")).color } : null; }); await anna.click('.ez-aktionen button:has-text("Angreifen")', { force: true, timeout: 20000 }) /* unter Last braucht der Klick länger (#109) */.catch(() => {}); await anna.waitForTimeout(300); }
+    if (await anna.evaluate(() => Boolean(window.__tat))) break; await anna.keyboard.press("Escape"); }
+  const tat = await anna.evaluate(() => window.__tat || null);
+  check(tat && tat.an && /^Angriff: Bandit Lvl \d+$/.test(tat.t) && GEFAHR.includes(tat.c), "Oben mittig (#98): „Angriff: Bandit Lvl n“, Stufe aus den Werten, Gefahrenfarbe " + JSON.stringify(tat));
+  await ben.waitForFunction(() => window.EZK && window.EZK.bereit && window.EZK.z && [...window.EZK.figuren.values()].some((g) => !g.held && !g.tot), null, { timeout: 120000, polling: 1000 }).catch(() => {}); /* Bens Kampf muss bereit sein (unter Last dauert das) */
+  /* Ben greift ebenfalls an (direkt über seine Verbindung; das Menü prüft der Test bei Anna) → Anna sieht seinen Lebensbalken */
+  { const annasZiel = await anna.evaluate(() => (window.EZK.z && window.EZK.z.ich && window.EZK.z.ich.zielId) || 0);
+    for (let v = 0; v < 20; v++) { const ok = await ben.evaluate((annasZiel) => { const K = window.EZK, W = window.EZW.welt3d; if (K.z && K.z.ich && K.z.ich.zielId) return true;
+        const ox = W.ort.x, oy = W.ort.y, frei = [...K.figuren.entries()].filter(([id, g]) => !g.held && !g.tot && id !== annasZiel).sort((a, b) => Math.hypot(K.zone.x0 + a[1].x - ox, K.zone.y0 + a[1].y - oy) - Math.hypot(K.zone.x0 + b[1].x - ox, K.zone.y0 + b[1].y - oy));
+        if (frei[0]) K.netz.sende({ t: "ziel", id: frei[0][0] }); return false; }, annasZiel); if (ok) break; await ben.waitForTimeout(500); } }
+  { let bb = []; for (let i = 0; i < 40 && !bb.some((x) => x === true); i++) { await anna.waitForTimeout(500); bb = await benBalken(); }
+    check(bb.some((x) => x === true), "Mitspieler im Kampf: Lebensbalken sichtbar " + JSON.stringify(bb)); }
+  check(menueLv && tat && menueLv.t === tat.t.replace(/^Angriff: /, "") && menueLv.c === tat.c, "Gedrückt halten / Rechtsklick: dieselbe Stufe und Gefahrenfarbe wie oben: " + JSON.stringify(menueLv));
   if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "anzeige-angreifen.png" });
+  /* Nach den Kampf-Prüfungen Anna aus dem Banditengebiet holen: unter Last stirbt sie dort sonst, und gefallen() leitet (gewollt) auf ./?von=tod weiter – der Rest des Tests liefe ins Leere */
+  await anna.evaluate(() => window.EZW.welt3d.versetzen(6448.5, 6444.5)); await anna.waitForTimeout(1500);
   check(await anna.evaluate(() => { const W = window.EZW.welt3d; return typeof W.ausfuehren === "function"; }), "3D-Welt bereit");
   await anna.evaluate(() => { const W = window.EZW.welt3d; W.ausfuehren({ x: W.ort.x, y: W.ort.y, text: "Eiche fällen", tat: () => {}, da: () => true }, () => {}); });
   check(await anna.evaluate(() => document.getElementById("ez-tat").textContent) === "Fällen: Eiche", "„Eiche fällen“ → „Fällen: Eiche“");
@@ -82,7 +101,7 @@ try {
     await knopf.click(); await anna.waitForTimeout(200); check(await anna.evaluate(() => localStorage.getItem("ez_daecher_aus")) === "0", "Wieder aus"); }
   /* Welt wechseln: Fenster mit „Riftmere 1“ (aktuell) und Spielerzahl; kurz nach dem Kampf der Hinweis auf die Wartezeit */
   const wk = await anna.$('#ez-konto [data-t="welt"]'); check(Boolean(wk) && /Riftmere 1/.test(await wk.textContent()), "Einstellungen: „Welt · Beta ›“");
-  if (wk) { await wk.click(); await anna.waitForSelector("#ez-konto .weltliste", { timeout: 5000 }).catch(() => {}); await anna.waitForTimeout(1500);
+  if (wk) { await anna.click('#ez-konto [data-t="welt"]', { timeout: 30000 }).catch(() => {}); /* über den Selektor: der gemerkte Knopf kann inzwischen neu gezeichnet sein (#109) */ await anna.waitForSelector("#ez-konto .weltliste", { timeout: 30000 }).catch(() => {}); await anna.waitForFunction(() => /\d+ online/.test((document.querySelector("#ez-konto .weltzeile") || {}).textContent || ""), null, { timeout: 30000 }).catch(() => {}); /* unter Last (#109) */
     const z = await anna.evaluate(() => [...document.querySelectorAll("#ez-konto .weltzeile")].map((b) => b.textContent.replace(/\s+/g, " ").trim()));
     check(z.length === 1 && /Riftmere 1/.test(z[0]) && /aktuell/.test(z[0]) && /\d+ online/.test(z[0]), "Weltenfenster: " + z.join(" | "));
     const note = await anna.evaluate(() => document.querySelector("#ez-konto .weltnote").textContent); check(/Kampf: wechseln erst in \d+ s|Weitere Welten folgen/.test(note), "Hinweis: " + note);

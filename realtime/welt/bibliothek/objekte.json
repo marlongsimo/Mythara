@@ -11222,6 +11222,7475 @@
     "puls_breite": 30,
     "puls_hell": 0.4
    }
+  },
+  {
+   "id": "welt_wegweiser_01",
+   "name": "Wegweiser",
+   "kategorie": "bauteil",
+   "bild": "img/welt/stil/welt_wegweiser_01.webp",
+   "groesse": [
+    69,
+    101
+   ],
+   "anker": [
+    0.3913,
+    0.901
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.3
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "realtime/werkzeug/modelle3d/handwerk3d.ts (aus einfachen Körpern gebaut) – frei verwendbar",
+   "modell3d": {
+    "url": "img/objekte3d/handwerk/wegweiser.glb",
+    "wind": 0
+   }
+  },
+  {
+   "id": "grauwacht_grabstein",
+   "name": "Grabstein",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/grauwacht_grabstein.webp",
+   "groesse": [
+    48,
+    71
+   ],
+   "anker": [
+    0.4896,
+    0.9155
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.3
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/graufurt_objekte.py (Phase 8), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/grauwacht/grabstein.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "grauwacht_grabhuegel_eingang",
+   "name": "Hügelgrab (Eingang)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/grauwacht_grabhuegel_eingang.webp",
+   "groesse": [
+    196,
+    200
+   ],
+   "anker": [
+    0.4974,
+    0.915
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.3
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/graufurt_objekte.py (Phase 8), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/grauwacht/grabhuegel_eingang.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "grauwacht_dornenwall",
+   "name": "Dornenwall",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/grauwacht_dornenwall.webp",
+   "groesse": [
+    230,
+    100
+   ],
+   "anker": [
+    0.4717,
+    0.8
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.3
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/graufurt_objekte.py (Phase 8), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/grauwacht/dornenwall.glb",
+    "wind": 0.03,
+    "fest": true
+   }
+  },
+  {
+   "id": "grauwacht_glockenform",
+   "name": "Glockenform",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/grauwacht_glockenform.webp",
+   "groesse": [
+    72,
+    92
+   ],
+   "anker": [
+    0.4931,
+    0.913
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.3
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/graufurt_objekte.py (Phase 8), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/grauwacht/glockenform.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "grauwacht_glocke",
+   "name": "Glocke von Grauwacht",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/grauwacht_glocke.webp",
+   "groesse": [
+    90,
+    89
+   ],
+   "anker": [
+    0.4944,
+    0.8989
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.3
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/graufurt_objekte.py (Phase 8), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/grauwacht/glocke.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "grauwacht_glocke_gesprungen",
+   "name": "Glocke (gesprungen)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/grauwacht_glocke_gesprungen.webp",
+   "groesse": [
+    90,
+    98
+   ],
+   "anker": [
+    0.4944,
+    0.9082
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.3
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/graufurt_objekte.py (Phase 8), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/grauwacht/glocke_gesprungen.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "glutsande_spiegelplatte",
+   "name": "Spiegelplatte",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/glutsande_spiegelplatte.webp",
+   "groesse": [
+    58,
+    98
+   ],
+   "anker": [
+    0.4914,
+    0.9286
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.45
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/glutsande_objekte.py (Phase 9), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/glutsande/spiegelplatte.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "glutsande_salzpfanne",
+   "name": "Salzpfanne",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/glutsande_salzpfanne.webp",
+   "groesse": [
+    205,
+    175
+   ],
+   "anker": [
+    0.2317,
+    0.8971
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 1.3
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/glutsande_objekte.py (Phase 9), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/glutsande/salzpfanne.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "glutsande_schoepfrad",
+   "name": "Schöpfrad",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/glutsande_schoepfrad.webp",
+   "groesse": [
+    176,
+    260
+   ],
+   "anker": [
+    0.3267,
+    0.9385
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 1.0
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/glutsande_objekte.py (Phase 9), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/glutsande/schoepfrad.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "kueste_kutsche",
+   "name": "Kutsche",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/kueste_kutsche.webp",
+   "groesse": [
+    164,
+    200
+   ],
+   "anker": [
+    0.5823,
+    0.925
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 1.2
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/kueste_objekte.py (Phase 10), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/kueste/kutsche.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "kueste_linse",
+   "name": "Linse des Leuchtfeuers",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/kueste_linse.webp",
+   "groesse": [
+    53,
+    95
+   ],
+   "anker": [
+    0.4906,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.5
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/kueste_objekte.py (Phase 10), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/kueste/linse.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "kueste_linse_trueb",
+   "name": "Linse des Leuchtfeuers (trüb)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/kueste_linse_trueb.webp",
+   "groesse": [
+    53,
+    95
+   ],
+   "anker": [
+    0.4906,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.5
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/kueste_objekte.py (Phase 10), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/kueste/linse_trueb.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "kueste_raeucherhuette",
+   "name": "Räucherhütte",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/kueste_raeucherhuette.webp",
+   "groesse": [
+    176,
+    209
+   ],
+   "anker": [
+    0.4205,
+    0.9234
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 1.3
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/kueste_objekte.py (Phase 10), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/kueste/raeucherhuette.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "kueste_netze",
+   "name": "Fischernetze",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/kueste_netze.webp",
+   "groesse": [
+    135,
+    132
+   ],
+   "anker": [
+    0.5,
+    0.9015
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.6
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/kueste_objekte.py (Phase 10), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/kueste/netze.glb",
+    "wind": 0.04,
+    "fest": true
+   }
+  },
+  {
+   "id": "kueste_wrackkiste",
+   "name": "Wrackkiste",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/kueste_wrackkiste.webp",
+   "groesse": [
+    58,
+    61
+   ],
+   "anker": [
+    0.5086,
+    0.8852
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.45
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/kueste_objekte.py (Phase 10), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/kueste/wrackkiste.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "troedler_karren",
+   "name": "Trödlerkarren",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/troedler_karren.webp",
+   "groesse": [
+    97,
+    126
+   ],
+   "anker": [
+    0.3454,
+    0.9206
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.8
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/troedel.py (#88), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/troedler/karren.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "sueden_vogelscheuche",
+   "name": "Vogelscheuche",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/sueden_vogelscheuche.webp",
+   "groesse": [
+    74,
+    98
+   ],
+   "anker": [
+    0.4932,
+    0.9184
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.3
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/sueden_objekte.py (Süden #121), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/sueden/vogelscheuche.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "sueden_bienenstock",
+   "name": "Bienenstock",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/sueden_bienenstock.webp",
+   "groesse": [
+    46,
+    61
+   ],
+   "anker": [
+    0.4891,
+    0.9016
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.4
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/sueden_objekte.py (Süden #121), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/sueden/bienenstock.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "sueden_saegemuehle",
+   "name": "Sägemühle",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/sueden_saegemuehle.webp",
+   "groesse": [
+    365,
+    273
+   ],
+   "anker": [
+    0.2452,
+    0.8901
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 1.6
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/sueden_objekte.py (Süden #121), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/sueden/saegemuehle.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "sueden_trittsteine",
+   "name": "Trittsteine",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/sueden_trittsteine.webp",
+   "groesse": [
+    191,
+    68
+   ],
+   "anker": [
+    0.5,
+    0.75
+   ],
+   "massstab": 1,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/sueden_objekte.py (Süden #121), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/sueden/trittsteine.glb",
+    "wind": 0,
+    "fest": true
+   },
+   "kollision": null
+  },
+  {
+   "id": "sueden_trophaee_hecht",
+   "name": "Trophäe „Der alte Hecht“",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/sueden_trophaee_hecht.webp",
+   "groesse": [
+    83,
+    55
+   ],
+   "anker": [
+    0.3614,
+    0.8364
+   ],
+   "massstab": 1,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/sueden_objekte.py (Süden #121), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/sueden/trophaee_hecht.glb",
+    "wind": 0,
+    "fest": true
+   },
+   "kollision": null
+  },
+  {
+   "id": "sueden_trophaee_graupelz",
+   "name": "Trophäe „Der Graupelz“",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/sueden_trophaee_graupelz.webp",
+   "groesse": [
+    32,
+    50
+   ],
+   "anker": [
+    0.4844,
+    0.9
+   ],
+   "massstab": 1,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/sueden_objekte.py (Süden #121), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/sueden/trophaee_graupelz.glb",
+    "wind": 0,
+    "fest": true
+   },
+   "kollision": null
+  },
+  {
+   "id": "hochland_stolleneingang",
+   "name": "Stolleneingang",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/hochland_stolleneingang.webp",
+   "groesse": [
+    231,
+    202
+   ],
+   "anker": [
+    0.5,
+    0.901
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 1.5
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/hochland_objekte.py (Phase 11, #148), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/hochlande/stolleneingang.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hochland_lore",
+   "name": "Lore",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/hochland_lore.webp",
+   "groesse": [
+    71,
+    81
+   ],
+   "anker": [
+    0.6408,
+    0.9012
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.6
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/hochland_objekte.py (Phase 11, #148), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/hochlande/lore.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hochland_schienen",
+   "name": "Schienen",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/hochland_schienen.webp",
+   "groesse": [
+    124,
+    98
+   ],
+   "anker": [
+    0.5,
+    0.8776
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/hochland_objekte.py (Phase 11, #148), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/hochlande/schienen.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hochland_grubenholz",
+   "name": "Grubenholz",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/hochland_grubenholz.webp",
+   "groesse": [
+    113,
+    86
+   ],
+   "anker": [
+    0.5,
+    0.8721
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.8
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/hochland_objekte.py (Phase 11, #148), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/hochlande/grubenholz.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hochland_kaeserad",
+   "name": "Käserad",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/hochland_kaeserad.webp",
+   "groesse": [
+    45,
+    31
+   ],
+   "anker": [
+    0.4889,
+    0.8065
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.3
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/hochland_objekte.py (Phase 11, #148), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/hochlande/kaeserad.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hochland_steinbruecke",
+   "name": "Steinbrücke",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/hochland_steinbruecke.webp",
+   "groesse": [
+    334,
+    279
+   ],
+   "anker": [
+    0.5,
+    0.8996
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/hochland_objekte.py (Phase 11, #148), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/hochlande/steinbruecke.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hochland_pass_schranke",
+   "name": "Pass-Schranke",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/hochland_pass_schranke.webp",
+   "groesse": [
+    251,
+    168
+   ],
+   "anker": [
+    0.5,
+    0.869
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/hochland_objekte.py (Phase 11, #148), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/hochlande/pass_schranke.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hochland_gipfelkreuz",
+   "name": "Gipfelkreuz",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/hochland_gipfelkreuz.webp",
+   "groesse": [
+    63,
+    160
+   ],
+   "anker": [
+    0.5397,
+    0.9563
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.5
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/hochland_objekte.py (Phase 11, #148), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/hochlande/gipfelkreuz.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hochland_steinmann",
+   "name": "Steinmann",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/hochland_steinmann.webp",
+   "groesse": [
+    36,
+    54
+   ],
+   "anker": [
+    0.4861,
+    0.9074
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.4
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/hochland_objekte.py (Phase 11, #148), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/hochlande/steinmann.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hochland_steinbruecke_ow",
+   "name": "Steinbrücke (West–Ost)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/hochland_steinbruecke_ow.webp",
+   "groesse": [
+    412,
+    246
+   ],
+   "anker": [
+    0.5,
+    0.8618
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/hochland_objekte.py (Phase 11, #148), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/hochlande/steinbruecke_ow.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "steinhag_schmelzofen",
+   "name": "Schmelzofen",
+   "kategorie": "bauteil",
+   "bild": "img/welt/stil/steinhag_schmelzofen.webp",
+   "groesse": [
+    93,
+    152
+   ],
+   "anker": [
+    0.4462,
+    0.9342
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.8
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/hochland_objekte.py (Steinhag, #167), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/steinhag/schmelzofen.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "steinhag_brennofen",
+   "name": "Brennofen",
+   "kategorie": "bauteil",
+   "bild": "img/welt/stil/steinhag_brennofen.webp",
+   "groesse": [
+    132,
+    167
+   ],
+   "anker": [
+    0.4621,
+    0.9222
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 1.0
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/hochland_objekte.py (Steinhag, #167), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/steinhag/brennofen.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "steinhag_bankkiste",
+   "name": "Bankkiste",
+   "kategorie": "bauteil",
+   "bild": "img/welt/stil/steinhag_bankkiste.webp",
+   "groesse": [
+    74,
+    74
+   ],
+   "anker": [
+    0.4595,
+    0.8919
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -0.6,
+    "y": -0.38,
+    "b": 1.2,
+    "h": 0.75
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/hochland_objekte.py (Steinhag, #167), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/steinhag/bankkiste.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "steinhag_zunftschild_hammer",
+   "name": "Zunftschild (Schlägel und Eisen)",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/steinhag_zunftschild_hammer.webp",
+   "groesse": [
+    30,
+    64
+   ],
+   "anker": [
+    0.6667,
+    0.9219
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/hochland_objekte.py (Steinhag, #167), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/steinhag/zunftschild_hammer.glb",
+    "wind": 0,
+    "fest": true
+   },
+   "hinweis": "Wandarm: Ursprung am Fuß der Wand neben der Tür, das Schild ragt 0,9 m nach vorn (Süden) auf 2,0–2,5 m Höhe"
+  },
+  {
+   "id": "steinhag_zunftschild_amboss",
+   "name": "Zunftschild (Amboss)",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/steinhag_zunftschild_amboss.webp",
+   "groesse": [
+    30,
+    64
+   ],
+   "anker": [
+    0.6667,
+    0.9219
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/hochland_objekte.py (Steinhag, #167), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/steinhag/zunftschild_amboss.glb",
+    "wind": 0,
+    "fest": true
+   },
+   "hinweis": "Wandarm: Ursprung am Fuß der Wand neben der Tür, das Schild ragt 0,9 m nach vorn (Süden) auf 2,0–2,5 m Höhe"
+  },
+  {
+   "id": "hochland_stadthaus_01",
+   "name": "Stadthaus (zweistöckig)",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_01/gesamt.webp",
+   "groesse": [
+    487,
+    708
+   ],
+   "anker": [
+    0.3876,
+    0.8627
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -2.5,
+      "x1": 2.5,
+      "y0": -4,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -1.7,
+      "x1": -0.7,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": 0.2,
+      "x1": 1.4,
+      "y0": -2.0,
+      "y1": -1.2
+     },
+     {
+      "x0": 0.9,
+      "x1": 1.9,
+      "y0": -3.7,
+      "y1": -2.7
+     },
+     {
+      "x0": -1.9,
+      "x1": -0.7,
+      "y0": -3.6,
+      "y1": -3.2
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      57,
+      312
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_01/haupt_innen.webp",
+     "tiefe": -3.98,
+     "rolle": "innen",
+     "versatz": [
+      64,
+      194
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_01/haupt_seite.webp",
+     "tiefe": -3.97,
+     "rolle": "seite",
+     "versatz": [
+      303,
+      187
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_01/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      64,
+      375
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      95,
+      508
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      95,
+      474
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_01/haupt_dach.webp",
+     "tiefe": 0.4,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      117
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -2.3,
+     "x1": 2.3,
+     "y0": -3.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": -1.2,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    42,
+    120,
+    397,
+    619
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": -1.2,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "hochland_stadthaus_02",
+   "name": "Stadthaus mit Giebel zur Gasse",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_02/gesamt.webp",
+   "groesse": [
+    464,
+    804
+   ],
+   "anker": [
+    0.3483,
+    0.8821
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -2.0,
+      "x1": 2.0,
+      "y0": -6,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -0.5,
+      "x1": 0.5,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -1.4,
+      "x1": -0.2,
+      "y0": -2.4,
+      "y1": -1.6
+     },
+     {
+      "x0": 0.7,
+      "x1": 1.7,
+      "y0": -5.6,
+      "y1": -3.6
+     },
+     {
+      "x0": -1.7,
+      "x1": -0.7,
+      "y0": -5.5,
+      "y1": -4.5
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_02/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      54,
+      315
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_02/haupt_innen.webp",
+     "tiefe": -5.98,
+     "rolle": "innen",
+     "versatz": [
+      61,
+      206
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_02/haupt_seite.webp",
+     "tiefe": -5.97,
+     "rolle": "seite",
+     "versatz": [
+      252,
+      199
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_02/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      61,
+      378
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_02/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      126,
+      604
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_02/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      126,
+      570
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_02/haupt_dach.webp",
+     "tiefe": 0.35,
+     "rolle": "dach",
+     "versatz": [
+      38,
+      70
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -1.8,
+     "x1": 1.8,
+     "y0": -5.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0.0,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    41,
+    73,
+    374,
+    717
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": 0.0,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "hochland_stadthaus_03",
+   "name": "Schmales Stadthaus mit Walmdach",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_03/gesamt.webp",
+   "groesse": [
+    433,
+    708
+   ],
+   "anker": [
+    0.3732,
+    0.8661
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -2.0,
+      "x1": 2.0,
+      "y0": -4,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": 0.4,
+      "x1": 1.4,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -1.7,
+      "x1": -0.7,
+      "y0": -3.6,
+      "y1": -1.6
+     },
+     {
+      "x0": 0.2,
+      "x1": 1.4,
+      "y0": -3.0,
+      "y1": -2.2
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_03/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      54,
+      311
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_03/haupt_innen.webp",
+     "tiefe": -3.98,
+     "rolle": "innen",
+     "versatz": [
+      61,
+      177
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_03/haupt_seite.webp",
+     "tiefe": -3.97,
+     "rolle": "seite",
+     "versatz": [
+      252,
+      170
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_03/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      61,
+      358
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_03/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      169,
+      510
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_03/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      169,
+      477
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_03/haupt_dach.webp",
+     "tiefe": 0.35,
+     "rolle": "dach",
+     "versatz": [
+      38,
+      106
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -1.8,
+     "x1": 1.8,
+     "y0": -3.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0.9,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    41,
+    109,
+    343,
+    621
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": 0.9,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "hochland_stadthaus_04",
+   "name": "Stadthaus mit Anbau",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_04/gesamt.webp",
+   "groesse": [
+    593,
+    693
+   ],
+   "anker": [
+    0.3588,
+    0.8606
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -3.0,
+      "x1": 2.0,
+      "y0": -4,
+      "y1": 0,
+      "voll": false
+     },
+     {
+      "x0": 2.0,
+      "x1": 4.5,
+      "y0": -3.5,
+      "y1": -0.5,
+      "voll": true
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -2.0,
+      "x1": -1.0,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -1.2,
+      "x1": 0.0,
+      "y0": -2.2,
+      "y1": -1.4
+     },
+     {
+      "x0": 0.7,
+      "x1": 1.7,
+      "y0": -3.7,
+      "y1": -2.7
+     },
+     {
+      "x0": -2.6,
+      "x1": -2.0,
+      "y0": -3.5,
+      "y1": -2.9
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_04/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      57,
+      301
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_04/haupt_innen.webp",
+     "tiefe": -3.98,
+     "rolle": "innen",
+     "versatz": [
+      64,
+      189
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_04/haupt_seite.webp",
+     "tiefe": -3.97,
+     "rolle": "seite",
+     "versatz": [
+      303,
+      182
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_04/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      64,
+      370
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_04/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      105,
+      494
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_04/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      105,
+      460
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_04/haupt_dach.webp",
+     "tiefe": 0.4,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      117
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "anbau_seite",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_04/anbau_seite.webp",
+     "tiefe": -3.47,
+     "rolle": "seite",
+     "versatz": [
+      431,
+      261
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "anbau_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_04/anbau_vorn.webp",
+     "tiefe": -0.5,
+     "rolle": "vorn",
+     "versatz": [
+      312,
+      442
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "anbau_dach",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_stadthaus_04/anbau_dach.webp",
+     "tiefe": -0.2,
+     "rolle": "dach",
+     "versatz": [
+      292,
+      237
+     ],
+     "koerper": 1
+    }
+   ],
+   "raum": [
+    {
+     "x0": -2.8,
+     "x1": 1.8,
+     "y0": -3.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": -1.5,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    42,
+    120,
+    504,
+    605
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": -1.5,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "hochland_ladenhaus_01",
+   "name": "Ladenhaus mit Vordach",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/hochland_ladenhaus_01/gesamt.webp",
+   "groesse": [
+    535,
+    684
+   ],
+   "anker": [
+    0.3977,
+    0.8579
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -3.0,
+      "x1": 3.0,
+      "y0": -4,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -2.3,
+      "x1": -1.3,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -0.4,
+      "x1": 2.0,
+      "y0": -1.7,
+      "y1": -1.1
+     },
+     {
+      "x0": 0.2,
+      "x1": 1.4,
+      "y0": -3.6,
+      "y1": -3.2
+     },
+     {
+      "x0": -2.45,
+      "x1": -1.55,
+      "y0": -3.3,
+      "y1": -2.7
+     },
+     {
+      "x0": 2.1,
+      "x1": 2.7,
+      "y0": -3.5,
+      "y1": -2.9
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_ladenhaus_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      57,
+      295
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_ladenhaus_01/haupt_innen.webp",
+     "tiefe": -3.98,
+     "rolle": "innen",
+     "versatz": [
+      64,
+      189
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_ladenhaus_01/haupt_seite.webp",
+     "tiefe": -3.97,
+     "rolle": "seite",
+     "versatz": [
+      351,
+      182
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_ladenhaus_01/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      64,
+      370
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_ladenhaus_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      91,
+      482
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_ladenhaus_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      91,
+      448
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_ladenhaus_01/haupt_dach.webp",
+     "tiefe": 0.4,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      117
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vordach",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_ladenhaus_01/haupt_vordach.webp",
+     "tiefe": 1.5,
+     "rolle": "vordach",
+     "versatz": [
+      155,
+      451
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -2.8,
+     "x1": 2.8,
+     "y0": -3.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": -1.8,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    42,
+    120,
+    445,
+    651
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": -1.8,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "hochland_ladenhaus_02",
+   "name": "Eckladen mit Auslage",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/hochland_ladenhaus_02/gesamt.webp",
+   "groesse": [
+    503,
+    674
+   ],
+   "anker": [
+    0.3753,
+    0.8564
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -2.5,
+      "x1": 2.5,
+      "y0": -5,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": 0.8,
+      "x1": 1.8,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -1.8,
+      "x1": 0.6,
+      "y0": -2.5,
+      "y1": -1.9
+     },
+     {
+      "x0": -1.8,
+      "x1": -0.6,
+      "y0": -4.6,
+      "y1": -4.2
+     },
+     {
+      "x0": 0.6,
+      "x1": 1.8,
+      "y0": -4.6,
+      "y1": -4.2
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_ladenhaus_02/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      57,
+      253
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_ladenhaus_02/haupt_innen.webp",
+     "tiefe": -4.98,
+     "rolle": "innen",
+     "versatz": [
+      64,
+      179
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_ladenhaus_02/haupt_seite.webp",
+     "tiefe": -4.97,
+     "rolle": "seite",
+     "versatz": [
+      303,
+      172
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_ladenhaus_02/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      64,
+      409
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_ladenhaus_02/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      215,
+      472
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_ladenhaus_02/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      215,
+      438
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_ladenhaus_02/haupt_dach.webp",
+     "tiefe": 0.4,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      169
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vordach",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_ladenhaus_02/haupt_vordach.webp",
+     "tiefe": 1.4,
+     "rolle": "vordach",
+     "versatz": [
+      42,
+      446
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -2.3,
+     "x1": 2.3,
+     "y0": -4.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": 1.3,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    42,
+    172,
+    413,
+    636
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": 1.3,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "hochland_zunfthaus_01",
+   "name": "Zunfthaus der Schmiede (Zunftschmiede)",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/hochland_zunfthaus_01/gesamt.webp",
+   "groesse": [
+    1013,
+    924
+   ],
+   "anker": [
+    0.3585,
+    0.8896
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -6.0,
+      "x1": 6.0,
+      "y0": -8,
+      "y1": 0,
+      "voll": false
+     },
+     {
+      "x0": 6.0,
+      "x1": 9.0,
+      "y0": -7.0,
+      "y1": -4.0,
+      "voll": true
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -1.2,
+      "x1": 1.2,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -4.15,
+      "x1": -3.45,
+      "y0": -4.8,
+      "y1": -4.4
+     },
+     {
+      "x0": -1.55,
+      "x1": -0.85,
+      "y0": -4.8,
+      "y1": -4.4
+     },
+     {
+      "x0": 1.05,
+      "x1": 1.75,
+      "y0": -4.8,
+      "y1": -4.4
+     },
+     {
+      "x0": 3.45,
+      "x1": 4.15,
+      "y0": -4.8,
+      "y1": -4.4
+     },
+     {
+      "x0": 2.0,
+      "x1": 3.0,
+      "y0": -7.5,
+      "y1": -6.5
+     },
+     {
+      "x0": -4.3,
+      "x1": -3.3,
+      "y0": -7.5,
+      "y1": -6.5
+     },
+     {
+      "x0": -0.55,
+      "x1": 0.15,
+      "y0": -7.15,
+      "y1": -6.45
+     },
+     {
+      "x0": -5.6,
+      "x1": -4.4,
+      "y0": -2.4,
+      "y1": -2.0
+     },
+     {
+      "x0": 4.9,
+      "x1": 5.5,
+      "y0": -1.7,
+      "y1": -1.1
+     },
+     {
+      "x0": 4.55,
+      "x1": 5.45,
+      "y0": -2.9,
+      "y1": -2.3
+     },
+     {
+      "x0": -0.75,
+      "x1": 0.75,
+      "y0": -2.2,
+      "y1": -1.8
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_zunfthaus_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      64,
+      335
+     ]
+    },
+    {
+     "name": "halle_innen",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_zunfthaus_01/halle_innen.webp",
+     "tiefe": -7.98,
+     "rolle": "innen",
+     "versatz": [
+      71,
+      251
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "halle_seite",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_zunfthaus_01/halle_seite.webp",
+     "tiefe": -7.97,
+     "rolle": "seite",
+     "versatz": [
+      645,
+      244
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "halle_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_zunfthaus_01/halle_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      70,
+      625
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_zunfthaus_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      294,
+      688
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_zunfthaus_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      294,
+      647
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "halle_dach",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_zunfthaus_01/halle_dach.webp",
+     "tiefe": 0.5,
+     "rolle": "dach",
+     "versatz": [
+      40,
+      114
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "turm_seite",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_zunfthaus_01/turm_seite.webp",
+     "tiefe": -6.97,
+     "rolle": "seite",
+     "versatz": [
+      851,
+      177
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "turm_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_zunfthaus_01/turm_vorn.webp",
+     "tiefe": -4.0,
+     "rolle": "vorn",
+     "versatz": [
+      708,
+      317
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "turm_dach",
+     "bild": "img/welt/gebaeude/raeumlich/hochland_zunfthaus_01/turm_dach.webp",
+     "tiefe": -3.7,
+     "rolle": "dach",
+     "versatz": [
+      687,
+      155
+     ],
+     "koerper": 1
+    }
+   ],
+   "raum": [
+    {
+     "x0": -5.8,
+     "x1": 5.8,
+     "y0": -7.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0.0,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    43,
+    117,
+    925,
+    830
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": 0.0,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "samm_mondsalbei_01",
+   "name": "Mondsalbei",
+   "kategorie": "bewuchs",
+   "bild": "img/welt/stil/samm_mondsalbei_01.webp",
+   "groesse": [
+    18,
+    30
+   ],
+   "anker": [
+    0.4444,
+    0.8667
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/pflanze.py (in Blender gebaut, Zunft-Kräuter #176)",
+   "modell3d": {
+    "url": "img/objekte3d/skilling/kraeuter/mondsalbei.glb",
+    "wind": 0.08
+   }
+  },
+  {
+   "id": "samm_mondsalbei_geerntet",
+   "name": "Mondsalbei (geerntet)",
+   "kategorie": "bewuchs",
+   "bild": "img/welt/stil/samm_mondsalbei_geerntet.webp",
+   "groesse": [
+    16,
+    15
+   ],
+   "anker": [
+    0.4688,
+    0.7333
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/pflanze.py (in Blender gebaut, Zunft-Kräuter #176)",
+   "modell3d": {
+    "url": "img/objekte3d/skilling/kraeuter/mondsalbei-geerntet.glb",
+    "wind": 0
+   }
+  },
+  {
+   "id": "samm_glutwurz_01",
+   "name": "Glutwurz",
+   "kategorie": "bewuchs",
+   "bild": "img/welt/stil/samm_glutwurz_01.webp",
+   "groesse": [
+    19,
+    25
+   ],
+   "anker": [
+    0.5,
+    0.84
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/pflanze.py (in Blender gebaut, Zunft-Kräuter #176)",
+   "modell3d": {
+    "url": "img/objekte3d/skilling/kraeuter/glutwurz.glb",
+    "wind": 0.08
+   }
+  },
+  {
+   "id": "samm_glutwurz_geerntet",
+   "name": "Glutwurz (geerntet)",
+   "kategorie": "bewuchs",
+   "bild": "img/welt/stil/samm_glutwurz_geerntet.webp",
+   "groesse": [
+    16,
+    14
+   ],
+   "anker": [
+    0.4688,
+    0.7143
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/pflanze.py (in Blender gebaut, Zunft-Kräuter #176)",
+   "modell3d": {
+    "url": "img/objekte3d/skilling/kraeuter/glutwurz-geerntet.glb",
+    "wind": 0
+   }
+  },
+  {
+   "id": "samm_splitterlilie_01",
+   "name": "Splitterlilie",
+   "kategorie": "bewuchs",
+   "bild": "img/welt/stil/samm_splitterlilie_01.webp",
+   "groesse": [
+    23,
+    47
+   ],
+   "anker": [
+    0.5217,
+    0.9149
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/pflanze.py (in Blender gebaut, Zunft-Kräuter #176)",
+   "modell3d": {
+    "url": "img/objekte3d/skilling/kraeuter/splitterlilie.glb",
+    "wind": 0.08
+   }
+  },
+  {
+   "id": "samm_splitterlilie_geerntet",
+   "name": "Splitterlilie (geerntet)",
+   "kategorie": "bewuchs",
+   "bild": "img/welt/stil/samm_splitterlilie_geerntet.webp",
+   "groesse": [
+    16,
+    16
+   ],
+   "anker": [
+    0.4688,
+    0.75
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/pflanze.py (in Blender gebaut, Zunft-Kräuter #176)",
+   "modell3d": {
+    "url": "img/objekte3d/skilling/kraeuter/splitterlilie-geerntet.glb",
+    "wind": 0
+   }
+  },
+  {
+   "id": "kueste_kran",
+   "name": "Hafenkran",
+   "kategorie": "bauteil",
+   "bild": "img/welt/stil/kueste_kran.webp",
+   "groesse": [
+    195,
+    271
+   ],
+   "anker": [
+    0.5,
+    0.9373
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 1.3
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/kueste_objekte.py (Kielmund, #174), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/kueste/kran.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "kueste_poller",
+   "name": "Poller",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/kueste_poller.webp",
+   "groesse": [
+    17,
+    39
+   ],
+   "anker": [
+    0.4706,
+    0.8974
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.2
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/kueste_objekte.py (Kielmund, #174), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/kueste/poller.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "kueste_taurolle",
+   "name": "Taurolle",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/kueste_taurolle.webp",
+   "groesse": [
+    48,
+    33
+   ],
+   "anker": [
+    0.4896,
+    0.8182
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/kueste_objekte.py (Kielmund, #174), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/kueste/taurolle.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "kueste_fischkisten",
+   "name": "Fischkisten",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/kueste_fischkisten.webp",
+   "groesse": [
+    72,
+    64
+   ],
+   "anker": [
+    0.3472,
+    0.875
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -0.4,
+    "y": -0.25,
+    "b": 1.2,
+    "h": 0.5
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/kueste_objekte.py (Kielmund, #174), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/kueste/fischkisten.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "kueste_ruderboot",
+   "name": "Ruderboot",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/stil/kueste_ruderboot.webp",
+   "groesse": [
+    210,
+    94
+   ],
+   "anker": [
+    0.5,
+    0.8085
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/kueste_objekte.py (Kielmund, #174), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/kueste/ruderboot.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "kueste_leuchtturm",
+   "name": "Leuchtturm",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/stil/kueste_leuchtturm.webp",
+   "groesse": [
+    255,
+    664
+   ],
+   "anker": [
+    0.498,
+    0.9654
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 2.4
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/kueste_objekte.py (Kielmund, #174), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/kueste/leuchtturm.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "ocker_zelt_gross",
+   "name": "Karawanenzelt",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/stil/ocker_zelt_gross.webp",
+   "groesse": [
+    375,
+    317
+   ],
+   "anker": [
+    0.5,
+    0.9022
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -2.5,
+    "y": -2.0,
+    "b": 5.0,
+    "h": 4.0
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/glutsande_objekte.py (Ockerlande, #172), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/glutsande/zelt_gross.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "ocker_zelt_rund",
+   "name": "Rundzelt",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/stil/ocker_zelt_rund.webp",
+   "groesse": [
+    219,
+    240
+   ],
+   "anker": [
+    0.5,
+    0.9208
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 2.0
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/glutsande_objekte.py (Ockerlande, #172), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/glutsande/zelt_rund.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "ocker_ziehbrunnen",
+   "name": "Ziehbrunnen",
+   "kategorie": "bauteil",
+   "bild": "img/welt/stil/ocker_ziehbrunnen.webp",
+   "groesse": [
+    159,
+    177
+   ],
+   "anker": [
+    0.5,
+    0.9153
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 1.0
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/glutsande_objekte.py (Ockerlande, #172), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/glutsande/ziehbrunnen.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "ocker_akazie",
+   "name": "Akazie",
+   "kategorie": "bewuchs",
+   "bild": "img/welt/stil/ocker_akazie.webp",
+   "groesse": [
+    379,
+    330
+   ],
+   "anker": [
+    0.5,
+    0.9061
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.3
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/glutsande_objekte.py (Ockerlande, #172), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/glutsande/akazie.glb",
+    "wind": 0.05,
+    "fest": false
+   }
+  },
+  {
+   "id": "wegrand_bildstock",
+   "name": "Bildstock",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/wegrand_bildstock.webp",
+   "groesse": [
+    43,
+    130
+   ],
+   "anker": [
+    0.5,
+    0.9538
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.35
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/wegrand.py (Wegrand-Objekte für Grenzland, Waldland, Westmark), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/wegrand/bildstock.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wegrand_feldstein_2",
+   "name": "Feldstein",
+   "kategorie": "fels",
+   "bild": "img/welt/stil/wegrand_feldstein_2.webp",
+   "groesse": [
+    69,
+    55
+   ],
+   "anker": [
+    0.5,
+    0.8545
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.55
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/wegrand.py (Wegrand-Objekte für Grenzland, Waldland, Westmark), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/wegrand/feldstein_2.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wegrand_feldstein_3",
+   "name": "Findling",
+   "kategorie": "fels",
+   "bild": "img/welt/stil/wegrand_feldstein_3.webp",
+   "groesse": [
+    102,
+    87
+   ],
+   "anker": [
+    0.5,
+    0.8851
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.8
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/wegrand.py (Wegrand-Objekte für Grenzland, Waldland, Westmark), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/wegrand/feldstein_3.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wegrand_lesesteinhaufen",
+   "name": "Lesesteinhaufen",
+   "kategorie": "fels",
+   "bild": "img/welt/stil/wegrand_lesesteinhaufen.webp",
+   "groesse": [
+    53,
+    48
+   ],
+   "anker": [
+    0.5,
+    0.8542
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.8
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/wegrand.py (Wegrand-Objekte für Grenzland, Waldland, Westmark), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/wegrand/lesesteinhaufen.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wegrand_heuhaufen",
+   "name": "Heuhaufen",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/wegrand_heuhaufen.webp",
+   "groesse": [
+    122,
+    155
+   ],
+   "anker": [
+    0.5,
+    0.9226
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.9
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/wegrand.py (Wegrand-Objekte für Grenzland, Waldland, Westmark), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/wegrand/heuhaufen.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wegrand_heuballen_rund",
+   "name": "Rundballen",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/wegrand_heuballen_rund.webp",
+   "groesse": [
+    134,
+    117
+   ],
+   "anker": [
+    0.5,
+    0.8889
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.2,
+    "y": -0.6,
+    "b": 2.5,
+    "h": 1.4
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/wegrand.py (Wegrand-Objekte für Grenzland, Waldland, Westmark), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/wegrand/heuballen_rund.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wegrand_karren_heu",
+   "name": "Heuwagen",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/wegrand_karren_heu.webp",
+   "groesse": [
+    144,
+    155
+   ],
+   "anker": [
+    0.5,
+    0.9161
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -0.8,
+    "y": -1.4,
+    "b": 1.6,
+    "h": 2.8
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/wegrand.py (Wegrand-Objekte für Grenzland, Waldland, Westmark), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/wegrand/karren_heu.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wegrand_ruine_bogen",
+   "name": "Torbogen-Ruine",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wegrand_ruine_bogen.webp",
+   "groesse": [
+    216,
+    247
+   ],
+   "anker": [
+    0.5,
+    0.9231
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -2.2,
+    "y": -0.3,
+    "b": 1.4,
+    "h": 0.6
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/wegrand.py (Wegrand-Objekte für Grenzland, Waldland, Westmark), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/wegrand/ruine_bogen.glb",
+    "wind": 0,
+    "fest": true
+   },
+   "hinweis": "Kollision nur am linken Mauerteil; den rechten Teil (x 0,8–2,2) im Ort ergänzen oder als zweites Rechteck setzen – der Bogen in der Mitte ist begehbar"
+  },
+  {
+   "id": "wegrand_huette_feld",
+   "name": "Feldhütte",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/stil/wegrand_huette_feld.webp",
+   "groesse": [
+    193,
+    211
+   ],
+   "anker": [
+    0.5,
+    0.9194
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.3,
+    "y": -1.1,
+    "b": 2.6,
+    "h": 2.2
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/wegrand.py (Wegrand-Objekte für Grenzland, Waldland, Westmark), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/wegrand/huette_feld.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wegrand_brunnen_feld",
+   "name": "Feldbrunnen",
+   "kategorie": "bauteil",
+   "bild": "img/welt/stil/wegrand_brunnen_feld.webp",
+   "groesse": [
+    126,
+    108
+   ],
+   "anker": [
+    0.5,
+    0.8889
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.3,
+    "y": -0.4,
+    "b": 2.2,
+    "h": 0.8
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/wegrand.py (Wegrand-Objekte für Grenzland, Waldland, Westmark), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/wegrand/brunnen_feld.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wegrand_wegkreuz_holz",
+   "name": "Wegkreuz (Holz)",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/wegrand_wegkreuz_holz.webp",
+   "groesse": [
+    53,
+    134
+   ],
+   "anker": [
+    0.5,
+    0.9478
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.2
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/wegrand.py (Wegrand-Objekte für Grenzland, Waldland, Westmark), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/wegrand/wegkreuz_holz.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wegrand_wegkreuz_stein",
+   "name": "Wegkreuz (Stein)",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/wegrand_wegkreuz_stein.webp",
+   "groesse": [
+    43,
+    96
+   ],
+   "anker": [
+    0.5,
+    0.9375
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.35
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/wegrand.py (Wegrand-Objekte für Grenzland, Waldland, Westmark), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/wegrand/wegkreuz_stein.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wegrand_feldstein_1",
+   "name": "Feldstein (klein)",
+   "kategorie": "fels",
+   "bild": "img/welt/stil/wegrand_feldstein_1.webp",
+   "groesse": [
+    34,
+    31
+   ],
+   "anker": [
+    0.5,
+    0.8387
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.3
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/wegrand.py (Wegrand-Objekte für Grenzland, Waldland, Westmark), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/wegrand/feldstein_1.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wegrand_karren_kaputt",
+   "name": "Umgestürzter Karren",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/wegrand_karren_kaputt.webp",
+   "groesse": [
+    117,
+    156
+   ],
+   "anker": [
+    0.5,
+    0.9295
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -0.8,
+    "y": -1.2,
+    "b": 1.8,
+    "h": 2.4
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/wegrand.py (Wegrand-Objekte für Grenzland, Waldland, Westmark), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/wegrand/karren_kaputt.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wegrand_ruine_ecke",
+   "name": "Mauerecke (Ruine)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wegrand_ruine_ecke.webp",
+   "groesse": [
+    155,
+    173
+   ],
+   "anker": [
+    0.5,
+    0.9191
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -2.0,
+    "y": -0.3,
+    "b": 2.3,
+    "h": 0.6
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/wegrand.py (Wegrand-Objekte für Grenzland, Waldland, Westmark), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/wegrand/ruine_ecke.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "kueste_segelschiff",
+   "name": "Segelschiff",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/stil/kueste_segelschiff.webp",
+   "groesse": [
+    458,
+    724
+   ],
+   "anker": [
+    0.5,
+    0.9475
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/kueste_objekte.py (Schiffslinien, Ausgabe 2), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/kueste/segelschiff.glb",
+    "wind": 0,
+    "fest": true
+   },
+   "hinweis": "Ursprung auf der Wasserlinie (z = 0), Kiel −1,1 m. Bug nach Norden (−y), Länge 12 m (+2,2 m Bugspriet), Breite 4 m. Begehbares Deck auf 1,3 m (y −4,9 … +5,5, x ±1,7), Achterkastell-Dach 2,8 m (y 3,0 … 5,4). Gangway-Lücke in der Reling mittschiffs an Steuerbord (+x, y −0,6 … +0,8): dort den Steg anlegen."
+  },
+  {
+   "id": "grauwacht_kaserne_01",
+   "name": "Kaserne der Wacht",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/grauwacht_kaserne_01/gesamt.webp",
+   "groesse": [
+    1060,
+    835
+   ],
+   "anker": [
+    0.3849,
+    0.881
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -7.0,
+      "x1": 7.0,
+      "y0": -6,
+      "y1": 0,
+      "voll": false
+     },
+     {
+      "x0": 7.0,
+      "x1": 10.0,
+      "y0": -4.0,
+      "y1": -1.0,
+      "voll": true
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -0.9,
+      "x1": 0.9,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -6.1,
+      "x1": -5.1,
+      "y0": -5.4,
+      "y1": -3.4
+     },
+     {
+      "x0": -4.7,
+      "x1": -3.7,
+      "y0": -5.4,
+      "y1": -3.4
+     },
+     {
+      "x0": -3.3,
+      "x1": -2.3,
+      "y0": -5.4,
+      "y1": -3.4
+     },
+     {
+      "x0": 2.3,
+      "x1": 3.3,
+      "y0": -5.4,
+      "y1": -3.4
+     },
+     {
+      "x0": 3.7,
+      "x1": 4.7,
+      "y0": -5.4,
+      "y1": -3.4
+     },
+     {
+      "x0": 5.1,
+      "x1": 6.1,
+      "y0": -5.4,
+      "y1": -3.4
+     },
+     {
+      "x0": -3.6,
+      "x1": -2.4,
+      "y0": -2.4,
+      "y1": -1.6
+     },
+     {
+      "x0": 2.25,
+      "x1": 3.75,
+      "y0": -2.2,
+      "y1": -1.8
+     },
+     {
+      "x0": -0.6,
+      "x1": 0.6,
+      "y0": -5.6,
+      "y1": -5.2
+     },
+     {
+      "x0": 5.7,
+      "x1": 6.3,
+      "y0": -1.5,
+      "y1": -0.9
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_kaserne_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      61,
+      336
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_kaserne_01/haupt_innen.webp",
+     "tiefe": -5.98,
+     "rolle": "innen",
+     "versatz": [
+      67,
+      222
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_kaserne_01/haupt_seite.webp",
+     "tiefe": -5.97,
+     "rolle": "seite",
+     "versatz": [
+      738,
+      216
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_kaserne_01/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      67,
+      500
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_kaserne_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      353,
+      611
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_kaserne_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      353,
+      581
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_kaserne_01/haupt_dach.webp",
+     "tiefe": 0.45,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      148
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "turm_seite",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_kaserne_01/turm_seite.webp",
+     "tiefe": -3.97,
+     "rolle": "seite",
+     "versatz": [
+      898,
+      177
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "turm_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_kaserne_01/turm_vorn.webp",
+     "tiefe": -1.0,
+     "rolle": "vorn",
+     "versatz": [
+      754,
+      317
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "turm_dach",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_kaserne_01/turm_dach.webp",
+     "tiefe": -0.7,
+     "rolle": "dach",
+     "versatz": [
+      734,
+      155
+     ],
+     "koerper": 1
+    }
+   ],
+   "raum": [
+    {
+     "x0": -6.8,
+     "x1": 6.8,
+     "y0": -5.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0.0,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    42,
+    151,
+    972,
+    744
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": 0.0,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "grauwacht_gerberei_01",
+   "name": "Gerberei",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/grauwacht_gerberei_01/gesamt.webp",
+   "groesse": [
+    563,
+    684
+   ],
+   "anker": [
+    0.3892,
+    0.8509
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -3.0,
+      "x1": 3.0,
+      "y0": -5,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -2.0,
+      "x1": -0.7999999999999999,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -2.5,
+      "x1": -1.9,
+      "y0": -1.7,
+      "y1": -1.1
+     },
+     {
+      "x0": -1.7,
+      "x1": -1.1,
+      "y0": -4.1,
+      "y1": -3.5
+     },
+     {
+      "x0": 1.05,
+      "x1": 1.75,
+      "y0": -3.95,
+      "y1": -3.25
+     },
+     {
+      "x0": -0.6,
+      "x1": 0.6,
+      "y0": -2.8,
+      "y1": -2.0
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_gerberei_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      64,
+      259
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_gerberei_01/haupt_innen.webp",
+     "tiefe": -4.98,
+     "rolle": "innen",
+     "versatz": [
+      71,
+      194
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_gerberei_01/haupt_seite.webp",
+     "tiefe": -4.97,
+     "rolle": "seite",
+     "versatz": [
+      357,
+      187
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_gerberei_01/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      70,
+      423
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_gerberei_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      111,
+      477
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_gerberei_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      111,
+      443
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_gerberei_01/haupt_dach.webp",
+     "tiefe": 0.5,
+     "rolle": "dach",
+     "versatz": [
+      40,
+      185
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vordach",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_gerberei_01/haupt_vordach.webp",
+     "tiefe": 1.8,
+     "rolle": "vordach",
+     "versatz": [
+      186,
+      437
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -2.8,
+     "x1": 2.8,
+     "y0": -4.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": -1.4,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    43,
+    188,
+    472,
+    660
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": -1.4,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "grauwacht_tischlerei_01",
+   "name": "Tischlerei",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/grauwacht_tischlerei_01/gesamt.webp",
+   "groesse": [
+    605,
+    698
+   ],
+   "anker": [
+    0.3966,
+    0.8579
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -3.5,
+      "x1": 3.5,
+      "y0": -5,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": 0.09999999999999987,
+      "x1": 2.3,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -2.4,
+      "x1": -1.2,
+      "y0": -2.8,
+      "y1": -2.0
+     },
+     {
+      "x0": 0.4,
+      "x1": 1.6,
+      "y0": -3.8,
+      "y1": -3.0
+     },
+     {
+      "x0": -3.0,
+      "x1": -1.8,
+      "y0": -4.6,
+      "y1": -4.2
+     },
+     {
+      "x0": 1.8,
+      "x1": 3.0,
+      "y0": -4.6,
+      "y1": -4.2
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_tischlerei_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      61,
+      271
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_tischlerei_01/haupt_innen.webp",
+     "tiefe": -4.98,
+     "rolle": "innen",
+     "versatz": [
+      67,
+      201
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_tischlerei_01/haupt_seite.webp",
+     "tiefe": -4.97,
+     "rolle": "seite",
+     "versatz": [
+      402,
+      194
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_tischlerei_01/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      67,
+      430
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_tischlerei_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      233,
+      474
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_tischlerei_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      233,
+      437
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_tischlerei_01/haupt_dach.webp",
+     "tiefe": 0.45,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      112
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -3.3,
+     "x1": 3.3,
+     "y0": -4.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": 1.2,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    42,
+    115,
+    514,
+    607
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": 1.2,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "grauwacht_weberei_01",
+   "name": "Weberei",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/grauwacht_weberei_01/gesamt.webp",
+   "groesse": [
+    557,
+    746
+   ],
+   "anker": [
+    0.3877,
+    0.867
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -3.0,
+      "x1": 3.0,
+      "y0": -5,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -1.9,
+      "x1": -0.8999999999999999,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -0.6,
+      "x1": 0.6,
+      "y0": -2.8,
+      "y1": -2.0
+     },
+     {
+      "x0": -2.6,
+      "x1": -1.4,
+      "y0": -4.6,
+      "y1": -4.2
+     },
+     {
+      "x0": 1.55,
+      "x1": 2.45,
+      "y0": -4.3,
+      "y1": -3.7
+     },
+     {
+      "x0": 0.65,
+      "x1": 2.15,
+      "y0": -1.8,
+      "y1": -1.4
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_weberei_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      61,
+      304
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_weberei_01/haupt_innen.webp",
+     "tiefe": -4.98,
+     "rolle": "innen",
+     "versatz": [
+      67,
+      191
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_weberei_01/haupt_seite.webp",
+     "tiefe": -4.97,
+     "rolle": "seite",
+     "versatz": [
+      354,
+      184
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_weberei_01/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      67,
+      421
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_weberei_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      113,
+      542
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_weberei_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      113,
+      508
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_weberei_01/haupt_dach.webp",
+     "tiefe": 0.45,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      182
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -2.8,
+     "x1": 2.8,
+     "y0": -4.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": -1.4,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    42,
+    185,
+    466,
+    655
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": -1.4,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "grauwacht_buergerhaus_01",
+   "name": "Bürgerhaus (Fachwerk auf Steinsockel)",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/grauwacht_buergerhaus_01/gesamt.webp",
+   "groesse": [
+    503,
+    770
+   ],
+   "anker": [
+    0.3753,
+    0.8743
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -2.5,
+      "x1": 2.5,
+      "y0": -5,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -1.5,
+      "x1": -0.5,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": 0.0,
+      "x1": 1.2,
+      "y0": -2.6,
+      "y1": -1.8
+     },
+     {
+      "x0": -1.9,
+      "x1": -0.9,
+      "y0": -4.8,
+      "y1": -2.8
+     },
+     {
+      "x0": 0.9,
+      "x1": 1.9,
+      "y0": -4.5,
+      "y1": -3.5
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_buergerhaus_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      57,
+      324
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_buergerhaus_01/haupt_innen.webp",
+     "tiefe": -4.98,
+     "rolle": "innen",
+     "versatz": [
+      64,
+      208
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_buergerhaus_01/haupt_seite.webp",
+     "tiefe": -4.97,
+     "rolle": "seite",
+     "versatz": [
+      303,
+      201
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_buergerhaus_01/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      64,
+      333
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_buergerhaus_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      105,
+      568
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_buergerhaus_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      105,
+      534
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_buergerhaus_01/haupt_dach.webp",
+     "tiefe": 0.4,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      69
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -2.3,
+     "x1": 2.3,
+     "y0": -4.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": -1.0,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    42,
+    72,
+    413,
+    681
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": -1.0,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "grauwacht_buergerhaus_02",
+   "name": "Bürgerhaus (Stein, Erker)",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/grauwacht_buergerhaus_02/gesamt.webp",
+   "groesse": [
+    551,
+    770
+   ],
+   "anker": [
+    0.3862,
+    0.8369
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -3.0,
+      "x1": 3.0,
+      "y0": -5,
+      "y1": 0,
+      "voll": false
+     },
+     {
+      "x0": 1.0,
+      "x1": 2.8,
+      "y0": -0.3999999999999999,
+      "y1": 0.8,
+      "voll": true
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -2.1,
+      "x1": -1.1,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": 0.0,
+      "x1": 1.2,
+      "y0": -2.8,
+      "y1": -2.0
+     },
+     {
+      "x0": -2.6,
+      "x1": -1.4,
+      "y0": -4.6,
+      "y1": -4.2
+     },
+     {
+      "x0": 1.3,
+      "x1": 2.3,
+      "y0": -4.5,
+      "y1": -3.5
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_buergerhaus_02/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      57,
+      301
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_buergerhaus_02/haupt_innen.webp",
+     "tiefe": -4.98,
+     "rolle": "innen",
+     "versatz": [
+      64,
+      189
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_buergerhaus_02/haupt_seite.webp",
+     "tiefe": -4.97,
+     "rolle": "seite",
+     "versatz": [
+      351,
+      182
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_buergerhaus_02/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      64,
+      418
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_buergerhaus_02/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      100,
+      539
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_buergerhaus_02/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      100,
+      506
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_buergerhaus_02/haupt_dach.webp",
+     "tiefe": 0.4,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      117
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "erker_seite",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_buergerhaus_02/erker_seite.webp",
+     "tiefe": -0.37,
+     "rolle": "seite",
+     "versatz": [
+      329,
+      400
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "erker_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_buergerhaus_02/erker_vorn.webp",
+     "tiefe": 0.8,
+     "rolle": "vorn",
+     "versatz": [
+      244,
+      476
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "erker_dach",
+     "bild": "img/welt/gebaeude/raeumlich/grauwacht_buergerhaus_02/erker_dach.webp",
+     "tiefe": 1.0,
+     "rolle": "dach",
+     "versatz": [
+      229,
+      381
+     ],
+     "koerper": 1
+    }
+   ],
+   "raum": [
+    {
+     "x0": -2.8,
+     "x1": 2.8,
+     "y0": -4.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": -1.6,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    42,
+    120,
+    461,
+    691
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": -1.6,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "kielmund_lagerhaus_01",
+   "name": "Lagerhaus am Kai (Speicher)",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/kielmund_lagerhaus_01/gesamt.webp",
+   "groesse": [
+    771,
+    866
+   ],
+   "anker": [
+    0.4087,
+    0.8827
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -5.0,
+      "x1": 5.0,
+      "y0": -6,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -2.7,
+      "x1": -0.30000000000000004,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -4.1,
+      "x1": -3.5,
+      "y0": -1.7,
+      "y1": -1.1
+     },
+     {
+      "x0": -3.3,
+      "x1": -2.7,
+      "y0": -1.7,
+      "y1": -1.1
+     },
+     {
+      "x0": 2.75,
+      "x1": 3.65,
+      "y0": -2.3,
+      "y1": -1.7
+     },
+     {
+      "x0": 2.75,
+      "x1": 3.65,
+      "y0": -3.7,
+      "y1": -3.1
+     },
+     {
+      "x0": -0.6,
+      "x1": 0.6,
+      "y0": -5.6,
+      "y1": -5.2
+     },
+     {
+      "x0": -3.9,
+      "x1": -3.3,
+      "y0": -4.9,
+      "y1": -4.3
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_lagerhaus_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      64,
+      357
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_lagerhaus_01/haupt_innen.webp",
+     "tiefe": -5.98,
+     "rolle": "innen",
+     "versatz": [
+      71,
+      222
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_lagerhaus_01/haupt_seite.webp",
+     "tiefe": -5.97,
+     "rolle": "seite",
+     "versatz": [
+      549,
+      216
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_lagerhaus_01/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      70,
+      500
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_lagerhaus_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      174,
+      630
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_lagerhaus_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      174,
+      589
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_lagerhaus_01/haupt_dach.webp",
+     "tiefe": 0.5,
+     "rolle": "dach",
+     "versatz": [
+      40,
+      215
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vordach",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_lagerhaus_01/haupt_vordach.webp",
+     "tiefe": 1.0,
+     "rolle": "vordach",
+     "versatz": [
+      352,
+      499
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -4.8,
+     "x1": 4.8,
+     "y0": -5.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": -1.5,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    43,
+    218,
+    680,
+    804
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": -1.5,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "kielmund_hafenmeisterei_01",
+   "name": "Hafenmeisterei",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/kielmund_hafenmeisterei_01/gesamt.webp",
+   "groesse": [
+    646,
+    763
+   ],
+   "anker": [
+    0.3343,
+    0.8697
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -3.0,
+      "x1": 3.0,
+      "y0": -5,
+      "y1": 0,
+      "voll": false
+     },
+     {
+      "x0": 3.0,
+      "x1": 5.4,
+      "y0": -3.9,
+      "y1": -1.5,
+      "voll": true
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -1.35,
+      "x1": -0.25,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -0.6,
+      "x1": 1.8,
+      "y0": -2.5,
+      "y1": -1.9
+     },
+     {
+      "x0": -2.4,
+      "x1": -1.2,
+      "y0": -4.6,
+      "y1": -4.2
+     },
+     {
+      "x0": 1.2,
+      "x1": 2.4,
+      "y0": -4.2,
+      "y1": -3.4
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_hafenmeisterei_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      61,
+      338
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_hafenmeisterei_01/haupt_innen.webp",
+     "tiefe": -4.98,
+     "rolle": "innen",
+     "versatz": [
+      67,
+      265
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_hafenmeisterei_01/haupt_seite.webp",
+     "tiefe": -4.97,
+     "rolle": "seite",
+     "versatz": [
+      354,
+      259
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_hafenmeisterei_01/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      67,
+      495
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_hafenmeisterei_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      139,
+      558
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_hafenmeisterei_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      139,
+      525
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_hafenmeisterei_01/haupt_dach.webp",
+     "tiefe": 0.45,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      257
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "turm_seite",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_hafenmeisterei_01/turm_seite.webp",
+     "tiefe": -3.87,
+     "rolle": "seite",
+     "versatz": [
+      493,
+      158
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "turm_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_hafenmeisterei_01/turm_vorn.webp",
+     "tiefe": -1.5,
+     "rolle": "vorn",
+     "versatz": [
+      378,
+      269
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "turm_dach",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_hafenmeisterei_01/turm_dach.webp",
+     "tiefe": -1.2,
+     "rolle": "dach",
+     "versatz": [
+      358,
+      141
+     ],
+     "koerper": 1
+    }
+   ],
+   "raum": [
+    {
+     "x0": -2.8,
+     "x1": 2.8,
+     "y0": -4.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": -0.8,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    42,
+    144,
+    557,
+    672
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": -0.8,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "kielmund_kontor_01",
+   "name": "Kontor (Kaufmannshaus)",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/kielmund_kontor_01/gesamt.webp",
+   "groesse": [
+    551,
+    789
+   ],
+   "anker": [
+    0.3862,
+    0.8776
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -3.0,
+      "x1": 3.0,
+      "y0": -5,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -0.6,
+      "x1": 0.6,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -1.2,
+      "x1": 1.2,
+      "y0": -2.3,
+      "y1": -1.7
+     },
+     {
+      "x0": -2.4,
+      "x1": -1.2,
+      "y0": -4.6,
+      "y1": -4.2
+     },
+     {
+      "x0": 1.2,
+      "x1": 2.4,
+      "y0": -4.6,
+      "y1": -4.2
+     },
+     {
+      "x0": -2.4,
+      "x1": -1.2,
+      "y0": -3.0,
+      "y1": -2.2
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_kontor_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      57,
+      338
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_kontor_01/haupt_innen.webp",
+     "tiefe": -4.98,
+     "rolle": "innen",
+     "versatz": [
+      64,
+      218
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_kontor_01/haupt_seite.webp",
+     "tiefe": -4.97,
+     "rolle": "seite",
+     "versatz": [
+      351,
+      211
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_kontor_01/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      64,
+      333
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_kontor_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      172,
+      582
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_kontor_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      172,
+      564
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_kontor_01/haupt_dach.webp",
+     "tiefe": 0.4,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      70
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -2.8,
+     "x1": 2.8,
+     "y0": -4.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0.0,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    42,
+    73,
+    461,
+    701
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": 0.0,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "kielmund_fischerhaus_01",
+   "name": "Fischerhaus (Holz, Giebel zur Gasse)",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_01/gesamt.webp",
+   "groesse": [
+    455,
+    650
+   ],
+   "anker": [
+    0.3622,
+    0.8511
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -2.0,
+      "x1": 2.0,
+      "y0": -5,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -1.1,
+      "x1": -0.09999999999999998,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -1.5,
+      "x1": -0.5,
+      "y0": -4.6,
+      "y1": -2.6
+     },
+     {
+      "x0": 0.2,
+      "x1": 1.4,
+      "y0": -2.6,
+      "y1": -1.8
+     },
+     {
+      "x0": 0.9,
+      "x1": 1.5,
+      "y0": -4.5,
+      "y1": -3.9
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      57,
+      237
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_01/haupt_innen.webp",
+     "tiefe": -4.98,
+     "rolle": "innen",
+     "versatz": [
+      64,
+      189
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_01/haupt_seite.webp",
+     "tiefe": -4.97,
+     "rolle": "seite",
+     "versatz": [
+      255,
+      182
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_01/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      64,
+      333
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      100,
+      453
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      100,
+      419
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_01/haupt_dach.webp",
+     "tiefe": 0.4,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      70
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -1.8,
+     "x1": 1.8,
+     "y0": -4.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": -0.6,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    42,
+    73,
+    365,
+    561
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": -0.6,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "kielmund_fischerhaus_02",
+   "name": "Fischerhaus (Holz, langes Dach)",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_02/gesamt.webp",
+   "groesse": [
+    548,
+    597
+   ],
+   "anker": [
+    0.3999,
+    0.8302
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -3.0,
+      "x1": 3.0,
+      "y0": -4,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -2.1,
+      "x1": -1.1,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": 1.3,
+      "x1": 2.3,
+      "y0": -4.0,
+      "y1": -2.0
+     },
+     {
+      "x0": -1.95,
+      "x1": -1.25,
+      "y0": -3.35,
+      "y1": -2.65
+     },
+     {
+      "x0": -0.4,
+      "x1": 0.8,
+      "y0": -2.4,
+      "y1": -1.6
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_02/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      64,
+      231
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_02/haupt_innen.webp",
+     "tiefe": -3.98,
+     "rolle": "innen",
+     "versatz": [
+      71,
+      184
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_02/haupt_seite.webp",
+     "tiefe": -3.97,
+     "rolle": "seite",
+     "versatz": [
+      357,
+      177
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_02/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      70,
+      365
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_02/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      106,
+      395
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_02/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      106,
+      361
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_02/haupt_dach.webp",
+     "tiefe": 0.5,
+     "rolle": "dach",
+     "versatz": [
+      40,
+      129
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vordach",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_02/haupt_vordach.webp",
+     "tiefe": 1.2,
+     "rolle": "vordach",
+     "versatz": [
+      61,
+      365
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -2.8,
+     "x1": 2.8,
+     "y0": -3.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": -1.6,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    43,
+    132,
+    457,
+    545
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": -1.6,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "kielmund_fischerhaus_03",
+   "name": "Fischerhaus (Stein unten, kleines Haus)",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_03/gesamt.webp",
+   "groesse": [
+    521,
+    592
+   ],
+   "anker": [
+    0.3163,
+    0.8372
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -2.0,
+      "x1": 2.0,
+      "y0": -4,
+      "y1": 0,
+      "voll": false
+     },
+     {
+      "x0": 2.0,
+      "x1": 4.0,
+      "y0": -3.5,
+      "y1": -0.5,
+      "voll": true
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -1.3,
+      "x1": -0.30000000000000004,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": 0.5,
+      "x1": 1.5,
+      "y0": -4.0,
+      "y1": -2.0
+     },
+     {
+      "x0": -1.7,
+      "x1": -0.7,
+      "y0": -3.7,
+      "y1": -2.7
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_03/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      57,
+      229
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_03/haupt_innen.webp",
+     "tiefe": -3.98,
+     "rolle": "innen",
+     "versatz": [
+      64,
+      174
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_03/haupt_seite.webp",
+     "tiefe": -3.97,
+     "rolle": "seite",
+     "versatz": [
+      255,
+      168
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_03/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      64,
+      356
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_03/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      91,
+      395
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_03/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      91,
+      361
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_03/haupt_dach.webp",
+     "tiefe": 0.4,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      100
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "schuppen_seite",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_03/schuppen_seite.webp",
+     "tiefe": -3.47,
+     "rolle": "seite",
+     "versatz": [
+      359,
+      189
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "schuppen_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_03/schuppen_vorn.webp",
+     "tiefe": -0.5,
+     "rolle": "vorn",
+     "versatz": [
+      264,
+      361
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "schuppen_dach",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_fischerhaus_03/schuppen_dach.webp",
+     "tiefe": -0.2,
+     "rolle": "dach",
+     "versatz": [
+      244,
+      166
+     ],
+     "koerper": 1
+    }
+   ],
+   "raum": [
+    {
+     "x0": -1.8,
+     "x1": 1.8,
+     "y0": -3.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": -0.8,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    42,
+    103,
+    432,
+    504
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": -0.8,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "kielmund_tempel_01",
+   "name": "Tempel von Kielmund",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/kielmund_tempel_01/gesamt.webp",
+   "groesse": [
+    863,
+    1216
+   ],
+   "anker": [
+    0.3651,
+    0.9168
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -5.0,
+      "x1": 5.0,
+      "y0": -12,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -1.1,
+      "x1": 1.1,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -0.7,
+      "x1": 0.7,
+      "y0": -10.75,
+      "y1": -10.05
+     },
+     {
+      "x0": -2.95,
+      "x1": -1.45,
+      "y0": -4.2,
+      "y1": -3.8
+     },
+     {
+      "x0": 1.45,
+      "x1": 2.95,
+      "y0": -4.2,
+      "y1": -3.8
+     },
+     {
+      "x0": -2.95,
+      "x1": -1.45,
+      "y0": -6.2,
+      "y1": -5.8
+     },
+     {
+      "x0": 1.45,
+      "x1": 2.95,
+      "y0": -6.2,
+      "y1": -5.8
+     },
+     {
+      "x0": -2.95,
+      "x1": -1.45,
+      "y0": -8.2,
+      "y1": -7.8
+     },
+     {
+      "x0": 1.45,
+      "x1": 2.95,
+      "y0": -8.2,
+      "y1": -7.8
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_tempel_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      63,
+      406
+     ]
+    },
+    {
+     "name": "schiff_innen",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_tempel_01/schiff_innen.webp",
+     "tiefe": -11.98,
+     "rolle": "innen",
+     "versatz": [
+      71,
+      270
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "schiff_seite",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_tempel_01/schiff_seite.webp",
+     "tiefe": -11.97,
+     "rolle": "seite",
+     "versatz": [
+      549,
+      264
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "schiff_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_tempel_01/schiff_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      70,
+      674
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_tempel_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      250,
+      962
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_tempel_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      250,
+      924
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "schiff_dach",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_tempel_01/schiff_dach.webp",
+     "tiefe": 0.5,
+     "rolle": "dach",
+     "versatz": [
+      40,
+      70
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "schiff_vordach",
+     "bild": "img/welt/gebaeude/raeumlich/kielmund_tempel_01/schiff_vordach.webp",
+     "tiefe": 2.4,
+     "rolle": "vordach",
+     "versatz": [
+      71,
+      883
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -4.8,
+     "x1": 4.8,
+     "y0": -11.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0.0,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    43,
+    73,
+    772,
+    1216
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": 0.0,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "ocker_lehmhaus_01",
+   "name": "Lehmhaus (Flachdach, Sonnensegel)",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_01/gesamt.webp",
+   "groesse": [
+    456,
+    520
+   ],
+   "anker": [
+    0.3793,
+    0.8377
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -2.5,
+      "x1": 2.5,
+      "y0": -4,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -1.5,
+      "x1": -0.5,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": 0.7,
+      "x1": 1.7,
+      "y0": -3.8,
+      "y1": -1.8
+     },
+     {
+      "x0": -1.9,
+      "x1": -1.3,
+      "y0": -3.3,
+      "y1": -2.7
+     },
+     {
+      "x0": -0.4,
+      "x1": 0.8,
+      "y0": -2.2,
+      "y1": -1.4
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      42,
+      175
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_01/haupt_innen.webp",
+     "tiefe": -3.98,
+     "rolle": "innen",
+     "versatz": [
+      48,
+      95
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_01/haupt_seite.webp",
+     "tiefe": -3.97,
+     "rolle": "seite",
+     "versatz": [
+      287,
+      88
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_01/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      48,
+      277
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      89,
+      330
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      89,
+      297
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_01/haupt_dach.webp",
+     "tiefe": 0.15,
+     "rolle": "dach",
+     "versatz": [
+      38,
+      79
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vordach",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_01/haupt_vordach.webp",
+     "tiefe": 1.6,
+     "rolle": "vordach",
+     "versatz": [
+      28,
+      290
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -2.3,
+     "x1": 2.3,
+     "y0": -3.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": -1.0,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    31,
+    82,
+    366,
+    504
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": -1.0,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "ocker_lehmhaus_02",
+   "name": "Gekalktes Lehmhaus (zweistöckig)",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_02/gesamt.webp",
+   "groesse": [
+    471,
+    674
+   ],
+   "anker": [
+    0.3672,
+    0.8742
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -2.5,
+      "x1": 2.5,
+      "y0": -5,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -0.55,
+      "x1": 0.55,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": 0.0,
+      "x1": 1.2,
+      "y0": -2.8,
+      "y1": -2.0
+     },
+     {
+      "x0": -2.2,
+      "x1": -1.0,
+      "y0": -4.6,
+      "y1": -4.2
+     },
+     {
+      "x0": 1.15,
+      "x1": 2.05,
+      "y0": -4.3,
+      "y1": -3.7
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_02/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      42,
+      249
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_02/haupt_innen.webp",
+     "tiefe": -4.98,
+     "rolle": "innen",
+     "versatz": [
+      48,
+      95
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_02/haupt_seite.webp",
+     "tiefe": -4.97,
+     "rolle": "seite",
+     "versatz": [
+      287,
+      88
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_02/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      48,
+      325
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_02/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      135,
+      479
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_02/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      135,
+      446
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_02/haupt_dach.webp",
+     "tiefe": 0.15,
+     "rolle": "dach",
+     "versatz": [
+      38,
+      79
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -2.3,
+     "x1": 2.3,
+     "y0": -4.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0.0,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    41,
+    82,
+    382,
+    597
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": 0.0,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "ocker_lehmhaus_03",
+   "name": "Lehmhaus mit Anbau",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_03/gesamt.webp",
+   "groesse": [
+    548,
+    540
+   ],
+   "anker": [
+    0.3594,
+    0.8422
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -3.0,
+      "x1": 1.5,
+      "y0": -4,
+      "y1": 0,
+      "voll": false
+     },
+     {
+      "x0": 1.5,
+      "x1": 4.1,
+      "y0": -3.6,
+      "y1": -0.6,
+      "voll": true
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -1.9,
+      "x1": -0.8999999999999999,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -0.9,
+      "x1": 0.1,
+      "y0": -3.7,
+      "y1": -2.7
+     },
+     {
+      "x0": -2.7,
+      "x1": -1.7,
+      "y0": -3.4,
+      "y1": -1.4
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_03/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      42,
+      189
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_03/haupt_innen.webp",
+     "tiefe": -3.98,
+     "rolle": "innen",
+     "versatz": [
+      48,
+      95
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_03/haupt_seite.webp",
+     "tiefe": -3.97,
+     "rolle": "seite",
+     "versatz": [
+      263,
+      88
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_03/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      48,
+      277
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_03/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      94,
+      350
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_03/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      94,
+      316
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_03/haupt_dach.webp",
+     "tiefe": 0.15,
+     "rolle": "dach",
+     "versatz": [
+      38,
+      79
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "anbau_seite",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_03/anbau_seite.webp",
+     "tiefe": -3.57,
+     "rolle": "seite",
+     "versatz": [
+      397,
+      156
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "anbau_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_03/anbau_vorn.webp",
+     "tiefe": -0.6,
+     "rolle": "vorn",
+     "versatz": [
+      273,
+      296
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "anbau_dach",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_03/anbau_dach.webp",
+     "tiefe": -0.48,
+     "rolle": "dach",
+     "versatz": [
+      263,
+      146
+     ],
+     "koerper": 1
+    }
+   ],
+   "raum": [
+    {
+     "x0": -2.8,
+     "x1": 1.3,
+     "y0": -3.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": -1.4,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    41,
+    82,
+    461,
+    463
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": -1.4,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "ocker_lehmhaus_04",
+   "name": "Kleines Lehmhaus (Würfel)",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_04/gesamt.webp",
+   "groesse": [
+    414,
+    516
+   ],
+   "anker": [
+    0.3674,
+    0.8302
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -2.0,
+      "x1": 2.0,
+      "y0": -4,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": 0.09999999999999998,
+      "x1": 1.1,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -1.3,
+      "x1": -0.3,
+      "y0": -3.8,
+      "y1": -1.8
+     },
+     {
+      "x0": 0.85,
+      "x1": 1.55,
+      "y0": -3.15,
+      "y1": -2.45
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_04/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      45,
+      171
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_04/haupt_innen.webp",
+     "tiefe": -3.98,
+     "rolle": "innen",
+     "versatz": [
+      52,
+      98
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_04/haupt_seite.webp",
+     "tiefe": -3.97,
+     "rolle": "seite",
+     "versatz": [
+      242,
+      91
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_04/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      51,
+      279
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_04/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      145,
+      328
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_04/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      145,
+      294
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmhaus_04/haupt_dach.webp",
+     "tiefe": 0.2,
+     "rolle": "dach",
+     "versatz": [
+      41,
+      81
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -1.8,
+     "x1": 1.8,
+     "y0": -3.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0.6,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    44,
+    84,
+    321,
+    437
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": 0.6,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "ocker_karawanenhof_01",
+   "name": "Karawanenhof (Halle mit Arkaden, Seitenflügel)",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/ocker_karawanenhof_01/gesamt.webp",
+   "groesse": [
+    998,
+    909
+   ],
+   "anker": [
+    0.4821,
+    0.5901
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -7.0,
+      "x1": 7.0,
+      "y0": -5,
+      "y1": 0,
+      "voll": false
+     },
+     {
+      "x0": -7.0,
+      "x1": -3.5,
+      "y0": -0.0,
+      "y1": 6.0,
+      "voll": true
+     },
+     {
+      "x0": 3.5,
+      "x1": 7.0,
+      "y0": -0.0,
+      "y1": 6.0,
+      "voll": true
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -1.2,
+      "x1": 1.2,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -1.2,
+      "x1": 1.2,
+      "y0": -3.7,
+      "y1": -3.1
+     },
+     {
+      "x0": -5.8,
+      "x1": -5.2,
+      "y0": -1.5,
+      "y1": -0.9
+     },
+     {
+      "x0": -5.1,
+      "x1": -4.5,
+      "y0": -1.5,
+      "y1": -0.9
+     },
+     {
+      "x0": 4.95,
+      "x1": 5.85,
+      "y0": -1.7,
+      "y1": -1.1
+     },
+     {
+      "x0": 4.95,
+      "x1": 5.85,
+      "y0": -3.7,
+      "y1": -3.1
+     },
+     {
+      "x0": -3.6,
+      "x1": -2.4,
+      "y0": -3.4,
+      "y1": -2.6
+     },
+     {
+      "x0": 2.25,
+      "x1": 3.75,
+      "y0": -3.2,
+      "y1": -2.8
+     },
+     {
+      "x0": -5.95,
+      "x1": -5.25,
+      "y0": -4.15,
+      "y1": -3.45
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_karawanenhof_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      42,
+      213
+     ]
+    },
+    {
+     "name": "halle_innen",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_karawanenhof_01/halle_innen.webp",
+     "tiefe": -4.98,
+     "rolle": "innen",
+     "versatz": [
+      141,
+      100
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "halle_seite",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_karawanenhof_01/halle_seite.webp",
+     "tiefe": -4.97,
+     "rolle": "seite",
+     "versatz": [
+      811,
+      93
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "halle_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_karawanenhof_01/halle_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      140,
+      329
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_karawanenhof_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      412,
+      393
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_karawanenhof_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      412,
+      351
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "halle_dach",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_karawanenhof_01/halle_dach.webp",
+     "tiefe": 0.2,
+     "rolle": "dach",
+     "versatz": [
+      130,
+      83
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "halle_vordach",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_karawanenhof_01/halle_vordach.webp",
+     "tiefe": 2.2,
+     "rolle": "vordach",
+     "versatz": [
+      269,
+      367
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "west_seite",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_karawanenhof_01/west_seite.webp",
+     "tiefe": 0.03,
+     "rolle": "seite",
+     "versatz": [
+      215,
+      372
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "west_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_karawanenhof_01/west_vorn.webp",
+     "tiefe": 6.0,
+     "rolle": "vorn",
+     "versatz": [
+      48,
+      656
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "west_dach",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_karawanenhof_01/west_dach.webp",
+     "tiefe": 6.15,
+     "rolle": "dach",
+     "versatz": [
+      38,
+      362
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "ost_seite",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_karawanenhof_01/ost_seite.webp",
+     "tiefe": 0.03,
+     "rolle": "seite",
+     "versatz": [
+      719,
+      372
+     ],
+     "koerper": 2
+    },
+    {
+     "name": "ost_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_karawanenhof_01/ost_vorn.webp",
+     "tiefe": 6.0,
+     "rolle": "vorn",
+     "versatz": [
+      552,
+      656
+     ],
+     "koerper": 2
+    },
+    {
+     "name": "ost_dach",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_karawanenhof_01/ost_dach.webp",
+     "tiefe": 6.15,
+     "rolle": "dach",
+     "versatz": [
+      542,
+      362
+     ],
+     "koerper": 2
+    }
+   ],
+   "raum": [
+    {
+     "x0": -6.8,
+     "x1": 6.8,
+     "y0": -4.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0.0,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    41,
+    86,
+    906,
+    833
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": 0.0,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "ocker_lehmfeste_01",
+   "name": "Lehmfeste (Wehrbau mit vier Ecktürmen)",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/ocker_lehmfeste_01/gesamt.webp",
+   "groesse": [
+    921,
+    1178
+   ],
+   "anker": [
+    0.3986,
+    0.8649
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -4.5,
+      "x1": 4.5,
+      "y0": -9,
+      "y1": 0,
+      "voll": false
+     },
+     {
+      "x0": -6.0,
+      "x1": -3.0,
+      "y0": -1.5,
+      "y1": 1.5,
+      "voll": true
+     },
+     {
+      "x0": 3.0,
+      "x1": 6.0,
+      "y0": -1.5,
+      "y1": 1.5,
+      "voll": true
+     },
+     {
+      "x0": -6.0,
+      "x1": -3.0,
+      "y0": -10.5,
+      "y1": -7.5,
+      "voll": true
+     },
+     {
+      "x0": 3.0,
+      "x1": 6.0,
+      "y0": -10.5,
+      "y1": -7.5,
+      "voll": true
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -1.1,
+      "x1": 1.1,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -0.6,
+      "x1": 0.6,
+      "y0": -5.4,
+      "y1": -4.6
+     },
+     {
+      "x0": -2.75,
+      "x1": -1.25,
+      "y0": -5.2,
+      "y1": -4.8
+     },
+     {
+      "x0": 1.25,
+      "x1": 2.75,
+      "y0": -5.2,
+      "y1": -4.8
+     },
+     {
+      "x0": -3.6,
+      "x1": -2.4,
+      "y0": -8.4,
+      "y1": -8.0
+     },
+     {
+      "x0": 3.1,
+      "x1": 3.7,
+      "y0": -1.7,
+      "y1": -1.1
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmfeste_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      45,
+      366
+     ]
+    },
+    {
+     "name": "feste_innen",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmfeste_01/feste_innen.webp",
+     "tiefe": -8.98,
+     "rolle": "innen",
+     "versatz": [
+      147,
+      294
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "feste_seite",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmfeste_01/feste_seite.webp",
+     "tiefe": -8.97,
+     "rolle": "seite",
+     "versatz": [
+      577,
+      288
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "feste_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmfeste_01/feste_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      146,
+      716
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmfeste_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      303,
+      866
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmfeste_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      303,
+      828
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "feste_dach",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmfeste_01/feste_dach.webp",
+     "tiefe": 0.2,
+     "rolle": "dach",
+     "versatz": [
+      136,
+      278
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "turm_sw_seite",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmfeste_01/turm_sw_seite.webp",
+     "tiefe": -1.47,
+     "rolle": "seite",
+     "versatz": [
+      194,
+      528
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "turm_sw_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmfeste_01/turm_sw_vorn.webp",
+     "tiefe": 1.5,
+     "rolle": "vorn",
+     "versatz": [
+      51,
+      668
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "turm_sw_dach",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmfeste_01/turm_sw_dach.webp",
+     "tiefe": 1.7,
+     "rolle": "dach",
+     "versatz": [
+      41,
+      518
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "turm_so_seite",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmfeste_01/turm_so_seite.webp",
+     "tiefe": -1.47,
+     "rolle": "seite",
+     "versatz": [
+      626,
+      528
+     ],
+     "koerper": 2
+    },
+    {
+     "name": "turm_so_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmfeste_01/turm_so_vorn.webp",
+     "tiefe": 1.5,
+     "rolle": "vorn",
+     "versatz": [
+      483,
+      668
+     ],
+     "koerper": 2
+    },
+    {
+     "name": "turm_so_dach",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmfeste_01/turm_so_dach.webp",
+     "tiefe": 1.7,
+     "rolle": "dach",
+     "versatz": [
+      473,
+      518
+     ],
+     "koerper": 2
+    },
+    {
+     "name": "turm_nw_seite",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmfeste_01/turm_nw_seite.webp",
+     "tiefe": -10.47,
+     "rolle": "seite",
+     "versatz": [
+      333,
+      96
+     ],
+     "koerper": 3
+    },
+    {
+     "name": "turm_nw_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmfeste_01/turm_nw_vorn.webp",
+     "tiefe": -7.5,
+     "rolle": "vorn",
+     "versatz": [
+      189,
+      236
+     ],
+     "koerper": 3
+    },
+    {
+     "name": "turm_nw_dach",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmfeste_01/turm_nw_dach.webp",
+     "tiefe": -7.3,
+     "rolle": "dach",
+     "versatz": [
+      180,
+      86
+     ],
+     "koerper": 3
+    },
+    {
+     "name": "turm_no_seite",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmfeste_01/turm_no_seite.webp",
+     "tiefe": -10.47,
+     "rolle": "seite",
+     "versatz": [
+      765,
+      96
+     ],
+     "koerper": 4
+    },
+    {
+     "name": "turm_no_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmfeste_01/turm_no_vorn.webp",
+     "tiefe": -7.5,
+     "rolle": "vorn",
+     "versatz": [
+      621,
+      236
+     ],
+     "koerper": 4
+    },
+    {
+     "name": "turm_no_dach",
+     "bild": "img/welt/gebaeude/raeumlich/ocker_lehmfeste_01/turm_no_dach.webp",
+     "tiefe": -7.3,
+     "rolle": "dach",
+     "versatz": [
+      612,
+      86
+     ],
+     "koerper": 4
+    }
+   ],
+   "raum": [
+    {
+     "x0": -4.3,
+     "x1": 4.3,
+     "y0": -8.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0.0,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    44,
+    89,
+    828,
+    1099
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": 0.0,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+  },
+  {
+   "id": "hochland_bruecke_mitte_ow",
+   "name": "Steinbrücke Mittelstück (West–Ost)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/hochland_bruecke_mitte_ow.webp",
+   "groesse": [
+    350,
+    231
+   ],
+   "anker": [
+    0.5,
+    0.8745
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/hochland_objekte.py (Baukasten Brücke zur Furt, #153), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/hochlande/bruecke_mitte_ow.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hochland_bruecke_kopf_w",
+   "name": "Brückenkopf West",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/hochland_bruecke_kopf_w.webp",
+   "groesse": [
+    355,
+    269
+   ],
+   "anker": [
+    0.5,
+    0.8922
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/hochland_objekte.py (Baukasten Brücke zur Furt, #153), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/hochlande/bruecke_kopf_w.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hochland_bruecke_kopf_o",
+   "name": "Brückenkopf Ost",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/hochland_bruecke_kopf_o.webp",
+   "groesse": [
+    355,
+    236
+   ],
+   "anker": [
+    0.5,
+    0.8771
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/hochland_objekte.py (Baukasten Brücke zur Furt, #153), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/hochlande/bruecke_kopf_o.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "kueste_kaimauer_gerade",
+   "name": "Kaimauer (gerade)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/stil/kueste_kaimauer_gerade.webp",
+   "groesse": [
+    212,
+    160
+   ],
+   "anker": [
+    0.5,
+    0.8812
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -2.0,
+    "y": -0.6,
+    "b": 4.0,
+    "h": 1.2
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/kueste_objekte.py (Kielmund, #174), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/kueste/kaimauer_gerade.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "kueste_kaimauer_ecke",
+   "name": "Kaimauer (Ecke)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/stil/kueste_kaimauer_ecke.webp",
+   "groesse": [
+    141,
+    189
+   ],
+   "anker": [
+    0.5,
+    0.9312
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -2.0,
+    "y": -0.6,
+    "b": 2.6,
+    "h": 1.2
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/kueste_objekte.py (Kielmund, #174), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/kueste/kaimauer_ecke.glb",
+    "wind": 0,
+    "fest": true
+   },
+   "hinweis": "Kollision deckt nur den Schenkel entlang x; den zweiten Schenkel (entlang y, Wasser bei +x) bitte mit kaimauer_gerade gedreht ergänzen oder Kollision im Ort setzen"
+  },
+  {
+   "id": "wegrand_zaun_latten",
+   "name": "Lattenzaun",
+   "kategorie": "bauteil",
+   "bild": "img/welt/stil/wegrand_zaun_latten.webp",
+   "groesse": [
+    164,
+    74
+   ],
+   "anker": [
+    0.5,
+    0.7973
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.5,
+    "y": -0.1,
+    "b": 3.0,
+    "h": 0.2
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/wegrand.py (Wegrand-Objekte für Grenzland, Waldland, Westmark), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/wegrand/zaun_latten.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wegrand_zaun_flecht",
+   "name": "Flechtzaun",
+   "kategorie": "bauteil",
+   "bild": "img/welt/stil/wegrand_zaun_flecht.webp",
+   "groesse": [
+    162,
+    64
+   ],
+   "anker": [
+    0.5,
+    0.7656
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.5,
+    "y": -0.1,
+    "b": 3.0,
+    "h": 0.2
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/wegrand.py (Wegrand-Objekte für Grenzland, Waldland, Westmark), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/wegrand/zaun_flecht.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wegrand_zaun_stein",
+   "name": "Trockenmauer",
+   "kategorie": "bauteil",
+   "bild": "img/welt/stil/wegrand_zaun_stein.webp",
+   "groesse": [
+    159,
+    89
+   ],
+   "anker": [
+    0.5,
+    0.8315
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.5,
+    "y": -0.3,
+    "b": 3.0,
+    "h": 0.6
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/wegrand.py (Wegrand-Objekte für Grenzland, Waldland, Westmark), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/wegrand/zaun_stein.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "ocker_dornenhecke",
+   "name": "Dornenhecke",
+   "kategorie": "bauteil",
+   "bild": "img/welt/stil/ocker_dornenhecke.webp",
+   "groesse": [
+    204,
+    97
+   ],
+   "anker": [
+    0.5,
+    0.8144
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.5,
+    "y": -0.3,
+    "b": 3.0,
+    "h": 0.6
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/glutsande_objekte.py (Ockerlande, #172), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/glutsande/dornenhecke.glb",
+    "wind": 0.03,
+    "fest": false
+   }
+  },
+  {
+   "id": "samm_hanf_geerntet",
+   "name": "Hanf (geerntet)",
+   "kategorie": "bewuchs",
+   "bild": "img/welt/stil/samm_hanf_geerntet.webp",
+   "groesse": [
+    37,
+    21
+   ],
+   "anker": [
+    0.4865,
+    0.7619
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/pflanze.py (in Blender gebaut)",
+   "modell3d": {
+    "url": "img/objekte3d/skilling/sammeln/hanf-geerntet.glb",
+    "wind": 0
+   }
+  },
+  {
+   "id": "ankerholm_seeschwalbe_wrack",
+   "name": "Seeschwalbe (Wrack)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/ankerholm_seeschwalbe_wrack.webp",
+   "groesse": [
+    244,
+    493
+   ],
+   "anker": [
+    0.5,
+    0.9574
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/kueste_objekte.py bzw. fabrik/wegrand.py (#190 Ankerholm), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/ankerholm/seeschwalbe_wrack.glb",
+    "wind": 0,
+    "fest": true
+   },
+   "hinweis": "Auf Grund gelaufen (Südstrand): Ursprung Mitte unten, gekrängt. Deck nicht begehbar gedacht; Kollision bitte im Ort als Rechteck um den Rumpf (≈ 4,5 × 12 m, Bug −y)."
+  },
+  {
+   "id": "ankerholm_seeschwalbe_geflickt",
+   "name": "Seeschwalbe",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/stil/ankerholm_seeschwalbe_geflickt.webp",
+   "groesse": [
+    234,
+    719
+   ],
+   "anker": [
+    0.5,
+    0.9708
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/kueste_objekte.py bzw. fabrik/wegrand.py (#190 Ankerholm), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/ankerholm/seeschwalbe_geflickt.glb",
+    "wind": 0,
+    "fest": true
+   },
+   "hinweis": "Wie kueste_segelschiff: Ursprung auf der Wasserlinie, Bug −y, Deck 1,3 m begehbar, Gangway mittschiffs Steuerbord (+x)."
+  },
+  {
+   "id": "ankerholm_uebungspuppe_rot",
+   "name": "Übungspuppe (Nahkampf)",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/ankerholm_uebungspuppe_rot.webp",
+   "groesse": [
+    60,
+    116
+   ],
+   "anker": [
+    0.5,
+    0.9397
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.35
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/kueste_objekte.py bzw. fabrik/wegrand.py (#190 Ankerholm), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/ankerholm/uebungspuppe_rot.glb",
+    "wind": 0,
+    "fest": true
+   },
+   "hinweis": "Nahkampf (rot, Schwert)"
+  },
+  {
+   "id": "ankerholm_uebungspuppe_gruen",
+   "name": "Übungspuppe (Fernkampf)",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/ankerholm_uebungspuppe_gruen.webp",
+   "groesse": [
+    60,
+    116
+   ],
+   "anker": [
+    0.5,
+    0.9397
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.35
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/kueste_objekte.py bzw. fabrik/wegrand.py (#190 Ankerholm), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/ankerholm/uebungspuppe_gruen.glb",
+    "wind": 0,
+    "fest": true
+   },
+   "hinweis": "Fernkampf (grün, Pfeil)"
+  },
+  {
+   "id": "ankerholm_uebungspuppe_blau",
+   "name": "Übungspuppe (Magie)",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/ankerholm_uebungspuppe_blau.webp",
+   "groesse": [
+    60,
+    116
+   ],
+   "anker": [
+    0.5,
+    0.9397
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.35
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "fabrik/kueste_objekte.py bzw. fabrik/wegrand.py (#190 Ankerholm), gerendert mit fabrik/baum_render.py",
+   "modell3d": {
+    "url": "img/objekte3d/ankerholm/uebungspuppe_blau.glb",
+    "wind": 0,
+    "fest": true
+   },
+   "hinweis": "Magie (blau, Stern)"
   }
  ]
 }

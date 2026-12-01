@@ -21,7 +21,7 @@ export const QUEST_A2: QuestDef = {
   logFertig: "Anselm hat die Seite neu geschrieben: Die Feste war ein Vorposten der Wacht, und ihr Zeichen ist der Turm über drei Wellen – das Zeichen von Grauwacht. Die Kapelle steht dir offen: Beten heilt dich alle zehn Minuten.",
   geber: "anselm",
   figuren: [
-    { id: "anselm", name: "Bruder Anselm", modell: "npcmann3d", x: 6457.5, y: 6424.8, blick: [0, 1] },
+    { id: "anselm", name: "Bruder Anselm", modell: "npcmann3d", x: 6457.5, y: 6423.6, blick: [0, 1] } /* vor der Kapelle auf freiem Boden (6424,8 lag im Mauerfeld, #10) */,
     { id: "ulf", name: "Köhler Ulf", modell: "npc.schmied", x: 6360.5, y: 6428.5, blick: [1, 0] },
   ],
   schritte: [
@@ -104,7 +104,8 @@ export const QUEST_A2: QuestDef = {
   /* Steintafel-Bruchstücke: 30 % je Waldgolem (config.ts waldgolem, Roll 3 „nur: a2_steintafel“) – nur solange Anselm sie verlangt */
   beute: { a2_steintafel: { erledigt: ["abrieb"], offen: ["tafeln"] } },
   voraussetzungen: [{ text: "Heldenlevel 5 empfohlen (Waldgolems)", wenn: { heldenlevel: 5 } }],
-  schalter: { kapelle_offen: FERTIG },
+  schalter: { kapelle_offen: FERTIG, /* Phase 5 (#80): der Bindestein am Obelisk ist nutzbar, wenn der Friedhof Ruhe hat */ bindestein_obelisk: FERTIG },
+  glueckwunsch: "Die Seite ist geschrieben. Das Wappen hat wieder einen Namen.",
   belohnungText: "Belohnung: 300 Stärke-, 300 Defense- und 200 Lebenspunkte-XP, 60 Splitter · danach: Beten in der Kapelle heilt (alle 10 Minuten)",
   belohnung: { xp: { staerke: 300, defense: 300, lp: 200 }, splitter: 60 },
   punkte: 1,

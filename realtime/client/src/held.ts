@@ -8,9 +8,9 @@
  */
 import { Held, Aussehen, heldPruefen, ebenenVon, farbeVon, farbMatrix, figurVon, STARTWAFFEN, aussehenSchluessel, satzVon } from "../../shared/aussehen";
 import { kontoRpc, kontoAngemeldet } from "./konto";
-import { figur3dAn, heldStandbild3D } from "./echt3d/figur";
+import { heldStandbild4 } from "./welt3d/heldbild4";
 
-const SPEICHER = "ez_mein_held", BILD = figur3dAn() ? "ez_mein_held_bild3d" : "ez_mein_held_bild";   /* eigenes Profilbild für 3D */
+const SPEICHER = "ez_mein_held", BILD = "ez_mein_held_bild4";   /* #204: Profilbild aus der 3D-Figur (Helden v4) */
 const lies = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const schreib = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* privat */ } };
 
@@ -32,8 +32,8 @@ export interface EditorAngaben { breite: number; hoehe: number; kopf: { y: numbe
 export interface FigurAngaben { bezug: { haut: number; haar: number; bart: number } }
 const BASIS = "../img/figuren-fabrik/";
 const json = new Map<string, Promise<unknown>>(), bilder = new Map<string, Promise<HTMLImageElement>>(), gefaerbt = new Map<string, HTMLCanvasElement>();
-const holeJson = <T>(url: string): Promise<T> => { let p = json.get(url); if (!p) { p = fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.json(); }); json.set(url, p); } return p as Promise<T>; };
-export function bildLaden(url: string): Promise<HTMLImageElement> { let p = bilder.get(url); if (!p) { p = new Promise((ok, fehler) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => fehler(new Error(url)); i.src = url; }); bilder.set(url, p); } return p; }
+const holeJson = <T>(url: string): Promise<T> => { let p = json.get(url); if (!p) { const q: Promise<unknown> = fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.json(); }).catch((e) => { if (json.get(url) === q) json.delete(url); throw e; }); p = q; json.set(url, q); } return p as Promise<T>; }; /* #166: Fehlschläge nicht merken */
+export function bildLaden(url: string): Promise<HTMLImageElement> { let p = bilder.get(url); if (!p) { const q: Promise<HTMLImageElement> = new Promise((ok, fehler) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { if (bilder.get(url) === q) bilder.delete(url); fehler(new Error(url)); }; i.src = url; }); p = q; bilder.set(url, q); } return p; } /* #166: Fehlschläge nicht merken */
 export const editorAngaben = (g: string) => holeJson<EditorAngaben>(`${BASIS}held.${g}/editor/editor.json`);
 export const figurAngaben = (g: string) => holeJson<FigurAngaben>(`${BASIS}held.${g}/held.${g}.json`);
 
@@ -58,8 +58,8 @@ export async function heldEbenen(h: Held, mitWaffe = true, quelle: "editor" | "p
   return Promise.all(liste.map((p) => p.catch(() => null))).then((l) => l.filter((x): x is HTMLCanvasElement | HTMLImageElement => Boolean(x)));
 }
 /** Den Helden in Richtung r (0 = Osten, 2 = Süden/vorn, im Uhrzeigersinn) zeichnen; ausschnitt: „ganz“ oder „kopf“ */
-export async function heldZeichnen(ziel: HTMLCanvasElement, h: Held, r: number, ausschnitt: "ganz" | "kopf", mitWaffe = true): Promise<void> {
-  if (figur3dAn()) { try { await heldStandbild3D(ziel, h, r, ausschnitt, mitWaffe); return; } catch (e) { console.warn("3D-Standbild:", e); } }   /* 3D-Figuren: Editor und Profilbild aus dem 3D-Modell */
+export async function heldZeichnen(ziel: HTMLCanvasElement, h: Held, r: number, ausschnitt: "ganz" | "kopf", mitWaffe = true, teile?: string[]): Promise<void> {
+  try { await heldStandbild4(ziel, h, r, ausschnitt, mitWaffe, teile); return; } catch (e) { console.warn("3D-Standbild:", e); }   /* #204: Editor und Profilbild aus der 3D-Figur (v4); sonst die Bilder von v3 */
   const rr = ((r % 8) + 8) % 8, x = ziel.getContext("2d")!; x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
   if (ausschnitt === "kopf") { /* Nahansicht: eigene Porträts (werkzeug/portraet.py), Kopf und Schultern fast auf Augenhöhe */
     const [P, ebenen] = await Promise.all([portraetAngaben(h.aussehen.g), heldEbenen(h, false, "portraet")]), A = P.groesse; x.clearRect(0, 0, ziel.width, ziel.height);
@@ -68,6 +68,9 @@ export async function heldZeichnen(ziel: HTMLCanvasElement, h: Held, r: number, 
   const W = E.breite, H = E.hoehe, s = Math.min(ziel.width / W, ziel.height / H), dw = W * s, dh = H * s, dx = (ziel.width - dw) / 2, dy = ziel.height - dh;
   for (const b of ebenen) x.drawImage(b, rr * W, 0, W, H, dx, dy, dw, dh);
 }
+/** #207 Nias Salon: der Server hat das neue Aussehen gespeichert – auf dem Gerät merken, Profilbild neu, die eigene Figur tauscht die Welt (ez-held-neu) */
+export function heldNachSalon(h: Held): void { schreib(SPEICHER, JSON.stringify(h)); try { localStorage.removeItem(BILD); } catch { /* privat */ } heldSetzen(h);
+  window.dispatchEvent(new CustomEvent("ez-held-neu", { detail: h })); }
 /** Das Gesicht als Bild (für das Profil oben links), zwischengespeichert auf dem Gerät */
 export async function heldBildnis(h: Held): Promise<string> {
   const schluessel = aussehenSchluessel(h); try { const da = JSON.parse(lies(BILD) || "null"); if (da && da.s === schluessel) return da.url; } catch { /* neu */ }

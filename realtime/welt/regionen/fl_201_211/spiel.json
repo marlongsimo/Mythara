@@ -1,16 +1,995 @@
 {
  "start": [
   [
-   240.0,
-   224.0
+   240,
+   224
   ]
  ],
  "figuren": [],
  "spawnzonen": [],
  "ausgaenge": [],
  "kollision": {
-  "sperren": [],
-  "freigeben": []
+  "sperren": [
+   {
+    "art": "rechteck",
+    "x0": 65,
+    "y0": 45,
+    "x1": 66,
+    "y1": 46
+   },
+   {
+    "art": "rechteck",
+    "x0": 61,
+    "y0": 45,
+    "x1": 62,
+    "y1": 46
+   },
+   {
+    "art": "rechteck",
+    "x0": 61,
+    "y0": 40,
+    "x1": 62,
+    "y1": 41
+   },
+   {
+    "art": "rechteck",
+    "x0": 66,
+    "y0": 40,
+    "x1": 67,
+    "y1": 41
+   },
+   {
+    "art": "rechteck",
+    "x0": 42,
+    "y0": 242,
+    "x1": 43,
+    "y1": 243
+   },
+   {
+    "art": "rechteck",
+    "x0": 36,
+    "y0": 240,
+    "x1": 37,
+    "y1": 241
+   },
+   {
+    "art": "rechteck",
+    "x0": 41,
+    "y0": 236,
+    "x1": 42,
+    "y1": 237
+   },
+   {
+    "art": "rechteck",
+    "x0": 63,
+    "y0": 345,
+    "x1": 64,
+    "y1": 346
+   },
+   {
+    "art": "rechteck",
+    "x0": 59,
+    "y0": 344,
+    "x1": 60,
+    "y1": 345
+   },
+   {
+    "art": "rechteck",
+    "x0": 59,
+    "y0": 339,
+    "x1": 60,
+    "y1": 340
+   },
+   {
+    "art": "rechteck",
+    "x0": 64,
+    "y0": 340,
+    "x1": 65,
+    "y1": 341
+   },
+   {
+    "art": "rechteck",
+    "x0": 29,
+    "y0": 423,
+    "x1": 30,
+    "y1": 424
+   },
+   {
+    "art": "rechteck",
+    "x0": 23,
+    "y0": 421,
+    "x1": 24,
+    "y1": 422
+   },
+   {
+    "art": "rechteck",
+    "x0": 28,
+    "y0": 417,
+    "x1": 29,
+    "y1": 418
+   },
+   {
+    "art": "rechteck",
+    "x0": 132,
+    "y0": 198,
+    "x1": 133,
+    "y1": 199
+   },
+   {
+    "art": "rechteck",
+    "x0": 126,
+    "y0": 196,
+    "x1": 127,
+    "y1": 197
+   },
+   {
+    "art": "rechteck",
+    "x0": 131,
+    "y0": 192,
+    "x1": 132,
+    "y1": 193
+   },
+   {
+    "art": "rechteck",
+    "x0": 195,
+    "y0": 81,
+    "x1": 196,
+    "y1": 82
+   },
+   {
+    "art": "rechteck",
+    "x0": 191,
+    "y0": 80,
+    "x1": 192,
+    "y1": 81
+   },
+   {
+    "art": "rechteck",
+    "x0": 191,
+    "y0": 75,
+    "x1": 192,
+    "y1": 76
+   },
+   {
+    "art": "rechteck",
+    "x0": 196,
+    "y0": 76,
+    "x1": 197,
+    "y1": 77
+   },
+   {
+    "art": "rechteck",
+    "x0": 103,
+    "y0": 51,
+    "x1": 104,
+    "y1": 52
+   },
+   {
+    "art": "rechteck",
+    "x0": 9,
+    "y0": 112,
+    "x1": 10,
+    "y1": 113
+   },
+   {
+    "art": "rechteck",
+    "x0": 81,
+    "y0": 56,
+    "x1": 82,
+    "y1": 57
+   },
+   {
+    "art": "rechteck",
+    "x0": 77,
+    "y0": 57,
+    "x1": 78,
+    "y1": 58
+   },
+   {
+    "art": "rechteck",
+    "x0": 79,
+    "y0": 53,
+    "x1": 80,
+    "y1": 54
+   },
+   {
+    "art": "rechteck",
+    "x0": 59,
+    "y0": 252,
+    "x1": 60,
+    "y1": 253
+   },
+   {
+    "art": "rechteck",
+    "x0": 55,
+    "y0": 254,
+    "x1": 56,
+    "y1": 255
+   },
+   {
+    "art": "rechteck",
+    "x0": 54,
+    "y0": 250,
+    "x1": 55,
+    "y1": 251
+   },
+   {
+    "art": "rechteck",
+    "x0": 57,
+    "y0": 249,
+    "x1": 58,
+    "y1": 250
+   },
+   {
+    "art": "rechteck",
+    "x0": 48,
+    "y0": 331,
+    "x1": 49,
+    "y1": 332
+   },
+   {
+    "art": "rechteck",
+    "x0": 43,
+    "y0": 331,
+    "x1": 44,
+    "y1": 332
+   },
+   {
+    "art": "rechteck",
+    "x0": 45,
+    "y0": 327,
+    "x1": 46,
+    "y1": 328
+   },
+   {
+    "art": "rechteck",
+    "x0": 11,
+    "y0": 421,
+    "x1": 12,
+    "y1": 422
+   },
+   {
+    "art": "rechteck",
+    "x0": 7,
+    "y0": 421,
+    "x1": 8,
+    "y1": 422
+   },
+   {
+    "art": "rechteck",
+    "x0": 8,
+    "y0": 417,
+    "x1": 9,
+    "y1": 418
+   },
+   {
+    "art": "rechteck",
+    "x0": 146,
+    "y0": 211,
+    "x1": 147,
+    "y1": 212
+   },
+   {
+    "art": "rechteck",
+    "x0": 141,
+    "y0": 212,
+    "x1": 142,
+    "y1": 213
+   },
+   {
+    "art": "rechteck",
+    "x0": 143,
+    "y0": 208,
+    "x1": 144,
+    "y1": 209
+   },
+   {
+    "art": "rechteck",
+    "x0": 221,
+    "y0": 73,
+    "x1": 222,
+    "y1": 74
+   }
+  ],
+  "freigeben": [
+   {
+    "art": "rechteck",
+    "x0": 8.1,
+    "y0": 434.7,
+    "x1": 16.4,
+    "y1": 437.3
+   },
+   {
+    "art": "rechteck",
+    "x0": 294.5,
+    "y0": 35.7,
+    "x1": 316.5,
+    "y1": 38.3
+   }
+  ]
  },
- "interaktionen": []
+ "interaktionen": [
+  {
+   "id": "kiel_quelle",
+   "art": "lesen",
+   "x": 28,
+   "y": 442,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein stiller See zwischen Binsen. Hier entspringt die Kiel."
+   }
+  },
+  {
+   "id": "suedstrasse_schild",
+   "art": "lesen",
+   "x": 16.6,
+   "y": 19.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Schild der Wacht: „Südstraße nach Kielmund. Ab hier ohne Geleit – Gefahrenstufe 20.“"
+   }
+  },
+  {
+   "id": "heckenhof",
+   "art": "lesen",
+   "x": 58,
+   "y": 60.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Heckenhof. Hanf und Flachs auf den Feldern, Kühe und Schafe auf der Weide – und Krähen überall."
+   }
+  },
+  {
+   "id": "heckenhof_herd",
+   "art": "lesen",
+   "x": 61,
+   "y": 60.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Herd vor dem Haus. Hier kocht die Bäuerin für die Knechte.",
+    "station": "herd"
+   }
+  },
+  {
+   "id": "schilfsee",
+   "art": "lesen",
+   "x": 7,
+   "y": 434.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Schilfsee. Hier entspringt die Kiel; im Schilf ziehen Bachlinge, weiter draußen Mühlbarsche."
+   }
+  },
+  {
+   "id": "wegkapelle",
+   "art": "lesen",
+   "x": 45,
+   "y": 347.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Wegkapelle am Kreuzstein. Das Licht darin ist erloschen.",
+    "questobjekt": "wegkapelle"
+   }
+  },
+  {
+   "id": "halber_weg",
+   "art": "lesen",
+   "x": 46,
+   "y": 260.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Rastplatz „Halber Weg“. Bis Weidenhain ist es so weit wie bis Kielmund."
+   }
+  },
+  {
+   "id": "wegelager_nord",
+   "art": "lesen",
+   "x": 0,
+   "y": 200.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Lager im Gebüsch, gut versteckt neben der Straße. Wegelagerer."
+   }
+  },
+  {
+   "id": "wegelager_sued",
+   "art": "lesen",
+   "x": 64,
+   "y": 416.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Lager im Gebüsch, gut versteckt neben der Straße. Wegelagerer."
+   }
+  },
+  {
+   "id": "faehrtenlager",
+   "art": "lesen",
+   "x": 176,
+   "y": 85.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Das Fährtenlager. Jäger aus Graufurt trocknen hier Felle und lesen die Spuren der Wölfe.",
+    "station": "feuer"
+   }
+  },
+  {
+   "id": "distelhof",
+   "art": "lesen",
+   "x": 128,
+   "y": 214.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Distelhof. Mehr Disteln als Korn – aber die Bäuerin gibt nicht auf."
+   }
+  },
+  {
+   "id": "wegweiser_weidenhain_sued_lesen",
+   "x": 16,
+   "y": 11.2,
+   "radius": 1.8,
+   "daten": {
+    "text": "Ein Wegweiser: Nach Kielmund ↓ · Nach Weidenhain ↑",
+    "ziele": [
+     "Nach Kielmund ↓",
+     "Nach Weidenhain ↑"
+    ]
+   },
+   "art": "lesen",
+   "abgleich": "keiner"
+  },
+  {
+   "id": "wegweiser_glutstrasse_bruecke_lesen",
+   "x": 330,
+   "y": 43.2,
+   "radius": 1.8,
+   "daten": {
+    "text": "Ein Wegweiser: Nach Glutbrunn → · Nach Graufurt ↖",
+    "ziele": [
+     "Nach Glutbrunn →",
+     "Nach Graufurt ↖"
+    ]
+   },
+   "art": "lesen",
+   "abgleich": "keiner"
+  },
+  {
+   "id": "wegweiser_halber_weg_lesen",
+   "x": 38,
+   "y": 252.2,
+   "radius": 1.8,
+   "daten": {
+    "text": "Ein Wegweiser: Nach Weidenhain ↑ · Nach Erlengrund ← · Nach Kielmund ↓",
+    "ziele": [
+     "Nach Weidenhain ↑",
+     "Nach Erlengrund ←",
+     "Nach Kielmund ↓"
+    ]
+   },
+   "art": "lesen",
+   "abgleich": "keiner"
+  },
+  {
+   "id": "wegweiser_kreuzstein_lesen",
+   "x": 40,
+   "y": 341.2,
+   "radius": 1.8,
+   "daten": {
+    "text": "Ein Wegweiser: Nach Weidenhain ↑ · Nach Kräuterhof ↖ · Nach Kielmund ↓",
+    "ziele": [
+     "Nach Weidenhain ↑",
+     "Nach Kräuterhof ↖",
+     "Nach Kielmund ↓"
+    ]
+   },
+   "art": "lesen",
+   "abgleich": "keiner"
+  },
+  {
+   "id": "wegweiser_suedstrasse_nord_lesen",
+   "x": 30,
+   "y": 153.2,
+   "radius": 1.8,
+   "daten": {
+    "text": "Ein Wegweiser: Nach Weidenhain ↑ · Nach Summweide ← · Nach Kielmund ↓",
+    "ziele": [
+     "Nach Weidenhain ↑",
+     "Nach Summweide ←",
+     "Nach Kielmund ↓"
+    ]
+   },
+   "art": "lesen",
+   "abgleich": "keiner"
+  },
+  {
+   "id": "rast_glutstrasse",
+   "art": "lesen",
+   "x": 448,
+   "y": 116.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Rastplatz am Weg. Die Glut im Feuer ist noch warm – hier kann man kochen.",
+    "station": "feuer"
+   }
+  },
+  {
+   "id": "rast_suedstrasse",
+   "art": "lesen",
+   "x": 42,
+   "y": 260.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Rastplatz am Weg. Die Glut im Feuer ist noch warm – hier kann man kochen.",
+    "station": "feuer"
+   }
+  },
+  {
+   "id": "ko_294_l",
+   "art": "lesen",
+   "x": 399.0,
+   "y": 281.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Das Gläserne Feld. Sand, vom Blitz zu Glas geschmolzen. Bei Sonnenaufgang leuchtet das ganze Feld."
+   }
+  },
+  {
+   "id": "ko_297_l",
+   "art": "lesen",
+   "x": 475.79,
+   "y": 42.52,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Dattellager. Ein Rastplatz der Karawanen. Die Asche ist noch warm."
+   }
+  },
+  {
+   "id": "ko_305_l",
+   "art": "lesen",
+   "x": 214.0,
+   "y": 217.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bei den Drei Dünen. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_307_l",
+   "art": "lesen",
+   "x": 325.0,
+   "y": 202.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Am Rand der Glut. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_311_l",
+   "art": "lesen",
+   "x": 240.0,
+   "y": 52.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rahims Brunnen. Ein Brunnen in den Dünen. Wer ihn findet, hat Glück – wer ihn verfehlt, nicht."
+   }
+  },
+  {
+   "id": "ko_314_l",
+   "art": "lesen",
+   "x": 340.0,
+   "y": 439.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Am Glasfeld. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_315_l",
+   "art": "lesen",
+   "x": 426.0,
+   "y": 184.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Schrein am Glutbach. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_319_l",
+   "art": "lesen",
+   "x": 454.0,
+   "y": 385.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Salzruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_321_l",
+   "art": "lesen",
+   "x": 231.0,
+   "y": 286.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Mittagkreuz. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_323_l",
+   "art": "lesen",
+   "x": 323.9,
+   "y": 288.91,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Feuerruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_325_l",
+   "art": "lesen",
+   "x": 372.0,
+   "y": 100.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rastplatz. Ein Rastplatz der Karawanen. Die Asche ist noch warm."
+   }
+  },
+  {
+   "id": "ko_329_l",
+   "art": "lesen",
+   "x": 298.0,
+   "y": 124.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sonnennest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_335_l",
+   "art": "lesen",
+   "x": 234.0,
+   "y": 412.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Schrein am Salzquell. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_336_l",
+   "art": "lesen",
+   "x": 259.0,
+   "y": 343.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wüstenstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_361_l",
+   "art": "lesen",
+   "x": 384.0,
+   "y": 379.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Dalias Schrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_363_l",
+   "art": "lesen",
+   "x": 367.0,
+   "y": 160.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wüstenversteck. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_366_l",
+   "art": "lesen",
+   "x": 457.0,
+   "y": 319.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rußnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_368_l",
+   "art": "lesen",
+   "x": 135.04,
+   "y": 6.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Karims Kate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  },
+  {
+   "id": "ko_373_l",
+   "art": "lesen",
+   "x": 441.0,
+   "y": 85.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Mittagwarte. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_380_l",
+   "art": "lesen",
+   "x": 332.83,
+   "y": 58.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Witwenhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_383_l",
+   "art": "lesen",
+   "x": 315.0,
+   "y": 370.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sonnenbrunnen. Ein Brunnen in den Dünen. Wer ihn findet, hat Glück – wer ihn verfehlt, nicht."
+   }
+  },
+  {
+   "id": "ko_384_l",
+   "art": "lesen",
+   "x": 292.07,
+   "y": 7.85,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sandbrunnen. Ein Brunnen in den Dünen. Wer ihn findet, hat Glück – wer ihn verfehlt, nicht."
+   }
+  },
+  {
+   "id": "ko_393_l",
+   "art": "lesen",
+   "x": 222.0,
+   "y": 118.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Glutwacht. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_397_l",
+   "art": "lesen",
+   "x": 36.0,
+   "y": 13.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Kohlstelle. Ein Kohlenmeiler qualmt still vor sich hin."
+   }
+  },
+  {
+   "id": "ko_428_l",
+   "art": "lesen",
+   "x": 210.0,
+   "y": 352.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Selas Schrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_455_l",
+   "art": "lesen",
+   "x": 127.0,
+   "y": 343.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rankenruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_462_l",
+   "art": "lesen",
+   "x": 172.0,
+   "y": 421.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Echsennest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_465_l",
+   "art": "lesen",
+   "x": 15.0,
+   "y": 202.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Mooshof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_468_l",
+   "art": "lesen",
+   "x": 121.0,
+   "y": 85.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bei den Hohen Farnen. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_469_l",
+   "art": "lesen",
+   "x": 93.0,
+   "y": 169.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Nalus Hof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_471_l",
+   "art": "lesen",
+   "x": 102.0,
+   "y": 409.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Regenkreuz. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_472_l",
+   "art": "lesen",
+   "x": 160.0,
+   "y": 151.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Palmenruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_474_l",
+   "art": "lesen",
+   "x": 157.0,
+   "y": 277.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Dunststein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_479_l",
+   "art": "lesen",
+   "x": 45.0,
+   "y": 397.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Mangohof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_482_l",
+   "art": "lesen",
+   "x": 90.0,
+   "y": 286.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Mangobrunnen. Ein Brunnen am Wegrand. Das Wasser ist klar und kalt."
+   }
+  },
+  {
+   "id": "ko_483_l",
+   "art": "lesen",
+   "x": 182.0,
+   "y": 37.5,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Samis Jagdhütte. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
+   }
+  },
+  {
+   "id": "ko_485_l",
+   "art": "lesen",
+   "x": 48.0,
+   "y": 130.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Meiler am Schwarzen Fluss. Ein Kohlenmeiler qualmt still vor sich hin."
+   }
+  },
+  {
+   "id": "ko_493_l",
+   "art": "lesen",
+   "x": 81.0,
+   "y": 223.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Kalter Hof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  }
+ ],
+ "senken": [
+  {
+   "x": 79.6,
+   "y": 55.8,
+   "r": 5,
+   "tiefe": 1.1
+  },
+  {
+   "x": 56.7,
+   "y": 251.7,
+   "r": 5,
+   "tiefe": 1.1
+  },
+  {
+   "x": 45.9,
+   "y": 330.1,
+   "r": 5,
+   "tiefe": 1.1
+  },
+  {
+   "x": 9.2,
+   "y": 420.3,
+   "r": 5,
+   "tiefe": 1.1
+  },
+  {
+   "x": 143.7,
+   "y": 210.9,
+   "r": 5,
+   "tiefe": 1.1
+  },
+  {
+   "x": 221.1,
+   "y": 73.2,
+   "r": 3,
+   "tiefe": 1.1
+  }
+ ]
 }

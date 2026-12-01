@@ -47,29 +47,35 @@ async function spieler(name, token, stelle) { const ctx = await br.newContext({ 
 const bereit = (p) => p.waitForFunction(() => window.EZK && window.EZK.bereit && window.EZK.z && window.EZW && window.EZW.welt3d, null, { timeout: 120000 });
 const BILD = process.env.BILD;
 try {
-  HELD["00000000-0000-0000-0000-00000000a001"].inventar = { angelegt: { waffe: "ritterschwert", nebenhand: "rundschild" }, rucksack: [{ g: "splitter", n: 300 }, "kleiner_heiltrank"], v: 2 };
+  HELD["00000000-0000-0000-0000-00000000a001"].inventar = { angelegt: { waffe: "ritterschwert", nebenhand: "rundschild" }, rucksack: [{ g: "splitter", n: 300 }, "kleiner_heiltrank", { g: "leeres_flaeschchen", n: 6 }], v: 2 }; /* Fläschchen: Stapel für „Verkaufen: X“ (#208) */
   HELD["00000000-0000-0000-0000-00000000a001"].quests = { die_gesperrte_strasse: { s: "fertig" } }; /* Jori läuft nicht dazwischen */
   const anna = await spieler("Anna", "tok_anna_" + "x".repeat(30), [6448.5, 6444.5, "waldmark"]);
-  await anna.goto(B + S); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 });
+  await anna.goto(B + S); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 }); await anna.waitForFunction(() => { const s = document.getElementById("ez-start"); return !s || s.hidden; }, null, { timeout: 60000 }).catch(() => {}); /* Ladezeit 01.12.: die Figur steht vor dem Ende des Ladeschirms – erst danach klicken */
   await anna.waitForFunction(() => { const i = JSON.parse(localStorage.getItem("ez_inventar") || "null"); return i && i.rucksack && i.rucksack.includes("splitter"); }, null, { timeout: 30000 }).catch(() => {}); await anna.waitForTimeout(2500);
-  const H = await anna.evaluate(() => window.EZW.welt3d.haendler && window.EZW.welt3d.haendler.liste);
+  const H = await anna.evaluate(() => window.EZW.welt3d.haendler && window.EZW.welt3d.haendler.liste.filter((h) => !String(h.id).startsWith("troedler_") && !String(h.id).startsWith("zunft_") && Math.hypot(h.x - 6448, h.y - 6444) < 30)); /* die Trödler (#88) stehen nicht am Marktplatz; nur der Marktplatz der Waldmark (Läden der anderen Städte sind weit weg) */
   check(H && H.length === 3, `Drei Händler am Marktplatz: ${JSON.stringify(H)}`);
   /* Kamera über den Markt */
   await anna.evaluate(() => { const W = window.EZW.welt3d; W.versetzen(6448.5, 6444.5); const M = W.motor; M.gieren = 0; M.neigen = 0.9; M.abstand = 18; }); await anna.waitForTimeout(3000);
   if (BILD) await anna.screenshot({ path: BILD + "markt-sued.png" });
   const hin = async (x, y) => { await anna.evaluate(([x, y]) => { const W = window.EZW.welt3d; W.versetzen(x, y - 3); const M = W.motor; M.gieren = 0; M.neigen = 0.9; M.abstand = 11; }, [x, y]); await anna.waitForTimeout(2500); }; /* drei Felder nördlich des Händlers, Kamera von Süden */
+  await anna.waitForFunction(() => { const v = document.getElementById("ez-start"); return !v || v.hidden; }, null, { timeout: 30000 }).catch(() => {}); /* erst wenn der Startvorhang weg ist – sonst trifft das Antippen ihn */
   await hin(6456, 6441);
   if (BILD) await anna.screenshot({ path: BILD + "markt.png" });
   const q = (x, y) => anna.evaluate(([x, y]) => { const W = window.EZW.welt3d; return W.motor.bildschirm(x, W.motor.hoehe(x, y) + 1, y); }, [x, y]);
   /* kurz antippen: Mira (Tränke) → hingehen, Gespräch mit Antworten */
-  { const p = await q(6456, 6441); await anna.mouse.click(p.x, p.y); await anna.waitForFunction(() => { const d = document.getElementById("ez-gespraech"); return d && !d.hidden && /Mira/.test(d.textContent); }, null, { timeout: 40000 }).catch(() => {}); }
+  for (let v = 0; v < 2; v++) { const p = await q(6456, 6441); await anna.mouse.click(p.x, p.y); /* zweiter Versuch: nach einem Neueintritt in die Kampfwelt (Server-Log „betritt welt“) ging der erste Klick manchmal verloren */
+    if (await anna.waitForFunction(() => { const d = document.getElementById("ez-gespraech"); return d && !d.hidden && /Mira/.test(d.textContent); }, null, { timeout: 25000 }).then(() => true).catch(() => false)) break; }
   check(await anna.evaluate(() => /Mira Kräuterlieb/.test(document.getElementById("ez-gespraech")?.textContent || "")), "Kurz antippen: hingehen, Mira grüßt");
   await anna.click("#ez-gespraech"); await anna.waitForTimeout(400);
   const aw = await anna.evaluate(() => [...document.querySelectorAll("#ez-gespraech [data-a]")].filter((b) => b.dataset.a !== "__zu").map((b) => b.textContent.trim()));
   check(aw.length === 2 && /Nein danke/.test(aw[0]) && /Laden ansehen/.test(aw[1]), `Antworten: ${JSON.stringify(aw)}`);
+  /* #100: im Gespräch dreht sich Mira zum Helden */
+  const dreh = () => anna.evaluate(() => { const W = window.EZW.welt3d, H = W.haendler.alle.find((h) => h.l.id === "traenke"); return { ist: H.npc.zielDreh, zumHelden: Math.atan2(W.ort.x - H.l.x, W.ort.y - H.l.y), grund: Math.atan2(H.l.blick[0], H.l.blick[1]), zu: Boolean(H.zugewandt) }; });
+  const winkel = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+  { const d = await dreh(); check(d.zu && winkel(d.ist, d.zumHelden) < 0.05, `Mira dreht sich zum Helden (${d.ist.toFixed(2)} ≈ ${d.zumHelden.toFixed(2)})`); }
   if (BILD) await anna.screenshot({ path: BILD + "haendler-dialog.png" });
   await anna.click('#ez-gespraech [data-a="laden"]'); await anna.waitForTimeout(600);
-  check(await anna.evaluate(() => /Schluck auf!/.test(document.querySelector("#ez-konto .tafel.laden")?.textContent || "") && document.querySelectorAll("#ez-konto .lware").length === 2), "„Laden ansehen“: Ladenfenster „Schluck auf!“ mit zwei Waren");
+  check(await anna.evaluate(() => /Schluck auf!/.test(document.querySelector("#ez-konto .tafel.laden")?.textContent || "") && document.querySelectorAll("#ez-konto .lware").length >= 2), "„Laden ansehen“: Ladenfenster „Schluck auf!“ mit seinen Waren");
   if (BILD) await anna.screenshot({ path: BILD + "laden-traenke.png" });
   await anna.click('#ez-konto .lware[data-g="heiltrank"]'); await anna.waitForTimeout(400);
   check(await anna.evaluate(() => Boolean(document.querySelector("#ez-konto .tafel.untersuchen")) && !JSON.parse(localStorage.getItem("ez_inventar")).rucksack.includes("heiltrank")), "Kurz antippen: untersuchen (kein Kauf)");
@@ -77,12 +83,26 @@ try {
   await anna.click('#ez-konto .lware[data-g="heiltrank"]', { button: "right" }); await anna.waitForTimeout(300); await anna.click('.ez-aktionen button:has-text("Kaufen")');
   await anna.waitForFunction(() => /^◆ 150 Splitter$/.test((document.querySelector("#ez-konto .lgeld")?.textContent || "").trim()), null, { timeout: 8000 }).catch(() => {});
   check(await anna.evaluate(() => JSON.parse(localStorage.getItem("ez_inventar")).rucksack.includes("heiltrank") && /150/.test(document.querySelector("#ez-konto .lgeld").textContent)), "Lange drücken → Kaufen: Heiltrank gekauft (300 → 150 Splitter), im Rucksack");
+  { /* #208: „Verkaufen: X“ – eigene Anzahl im Ladenfenster eingeben (prompt() gab es in der Desktop-App nicht; Handy: Zifferntastatur) */
+    let dialoge = 0; const zaehle = (d) => { dialoge++; void d.dismiss(); }; anna.on("dialog", zaehle);
+    const flaeschchen = () => anna.evaluate(() => { const i = JSON.parse(localStorage.getItem("ez_inventar")); return i.rucksack.reduce((n, g, k) => n + (g === "leeres_flaeschchen" ? (i.anzahl && i.anzahl[k]) || 1 : 0), 0); });
+    const geld = () => anna.evaluate(() => Number((document.querySelector("#ez-konto .lgeld i") || {}).textContent));
+    const vorF = await flaeschchen(), vorG = await geld();
+    await anna.click('#ez-konto .lfach[data-g="leeres_flaeschchen"]', { button: "right" }); await anna.waitForTimeout(300); await anna.click('.ez-aktionen button:has-text("Verkaufen: X")'); await anna.waitForTimeout(300);
+    const feld = await anna.evaluate(() => { const i = document.querySelector("#ez-konto .lxein:not([hidden]) .lxzahl"); return i ? { fokus: document.activeElement === i, modus: i.inputMode } : null; });
+    check(feld && feld.fokus && feld.modus === "numeric", `Verkaufen: X – Eingabefeld mit Fokus und Zifferntastatur (${JSON.stringify(feld)})`);
+    await anna.keyboard.press("Control+a"); await anna.keyboard.type("4x"); await anna.keyboard.press("Enter");
+    await anna.waitForFunction((v) => { const i = JSON.parse(localStorage.getItem("ez_inventar")); return i.rucksack.reduce((n, g, k) => n + (g === "leeres_flaeschchen" ? (i.anzahl && i.anzahl[k]) || 1 : 0), 0) === v - 4; }, vorF, { timeout: 8000 }).catch(() => {}); await anna.waitForTimeout(500);
+    const nachF = await flaeschchen(), nachG = await geld();
+    check(vorF === 6 && nachF === 2 && nachG === vorG + 4 && await anna.evaluate(() => document.querySelector("#ez-konto .lxein").hidden), `X = 4 eingetippt („4x“), Enter: 4 Fläschchen verkauft (${vorF} → ${nachF}, Splitter ${vorG} → ${nachG})`);
+    check(dialoge === 0, `Verkaufen: X öffnet keinen Browser-Dialog (prompt) (${dialoge})`); anna.off("dialog", zaehle); }
   await anna.click('#ez-konto .lware[data-g="kleiner_heiltrank"]', { button: "right" }); await anna.waitForTimeout(300);
   const lm = await anna.evaluate(() => [...document.querySelectorAll(".ez-aktionen button")].map((b) => b.textContent)); check(/Kaufen/.test(lm[0] || "") && /Untersuchen/.test(lm[1] || ""), `Lange drücken / Rechtsklick auf eine Ware: ${JSON.stringify(lm)}`);
   await anna.click('.ez-aktionen button:has-text("Untersuchen")'); await anna.waitForTimeout(400);
   check(await anna.evaluate(() => /Kleiner Heiltrank/.test(document.querySelector("#ez-konto .tafel.untersuchen")?.textContent || "") && /Heilung/.test(document.querySelector("#ez-konto .tafel.untersuchen").textContent)), "Untersuchen: Werte des Tranks");
   await anna.click('#ez-konto [data-t="zurueck"]'); await anna.waitForTimeout(400); check(await anna.evaluate(() => Boolean(document.querySelector("#ez-konto .tafel.laden"))), "Zurück: wieder im Laden");
   await anna.keyboard.press("Escape"); await anna.waitForTimeout(300);
+  { const d = await dreh(); check(!d.zu && winkel(d.ist, d.grund) < 0.05, `Nach dem Gespräch: wieder in der Grundhaltung (${d.ist.toFixed(2)} ≈ ${d.grund.toFixed(2)})`); }
   /* Rechtsklick auf Brann (Waffen): Menü „Sprechen“, „Laden ansehen“ */
   await hin(6439.2, 6439.2);
   if (BILD) await anna.screenshot({ path: BILD + "markt-vorn.png" });

@@ -1,0 +1,30 @@
+{
+  "koerper_textur": true,
+  "stil": "gemalt",
+  "zeichenfolge": true,
+  "stuecke_behalten": true,
+  "luecken_schliessen": true,
+  "hinweis": "gegner.frostwitwe – Die Frostwitwe (Hüterin, Block H #159), Modell des Nutzers („Frostkönigin“, uebergabe/figuren/hueter): Eismagierin in Kapuzenrobe; ihr Eisstab ist aus dem Modell ausgeschnitten (quelle/teile/waffe.froststab.glb) und liegt in der rechten Hand. Stab-Haltung wie die Priesterin.",
+  "haltung": "stab",
+  "bewegungen": [
+    "ruhe",
+    "gehen",
+    "zauber",
+    "nova",
+    "treffer",
+    "tod"
+  ],
+  "starr": [
+    {
+      "id": "waffe.eisstab",
+      "platz": "hand_r",
+      "art": "schwert",
+      "glb": "gegner.frostwitwe/v001/quelle/teile/waffe.froststab.glb",
+      "griff": 0.63,
+      "griff2": 0.75,
+      "angriff": "zauber"
+    }
+  ],
+  "huelle": [],
+  "teilnetze": []
+}

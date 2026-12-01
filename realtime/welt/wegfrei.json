@@ -1,0 +1,3213 @@
+{
+ "hinweis": "Wege frei (#198, wegfrei.py): Objekte, deren Körper Wegfelder sperren (gebautes Gehraster). Weltfelder.",
+ "gesperrte_wegfelder": 824,
+ "ohne_objekt": 138,
+ "objekte": [
+  {
+   "region": "fl_201_225",
+   "land": "Glutsande",
+   "id": "taverne_ankerkraut",
+   "objekt": "dorf_taverne_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 17,
+   "pflaster": 6,
+   "schneidet": false,
+   "bei": [
+    6433,
+    7292
+   ]
+  },
+  {
+   "region": "fl_186_211",
+   "land": "Küste",
+   "id": "summweide_kate_3",
+   "objekt": "moor_kate_02",
+   "kategorie": "gebaeude",
+   "wegfelder": 11,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6426,
+    6904
+   ]
+  },
+  {
+   "region": "weidenhain",
+   "land": "Grenzland",
+   "id": "ort_schuppen_tebbe",
+   "objekt": "hand_tebbes_schuppen",
+   "kategorie": "bauteil",
+   "wegfelder": 10,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6443,
+    6671
+   ]
+  },
+  {
+   "region": "fl_216_183",
+   "land": "Hochlande",
+   "id": "hl_hochland_ladenhaus_5",
+   "objekt": "hochland_ladenhaus_02",
+   "kategorie": "gebaeude",
+   "wegfelder": 8,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6943,
+    5894
+   ]
+  },
+  {
+   "region": "fl_201_225",
+   "land": "Glutsande",
+   "id": "lehmfurt_kate",
+   "objekt": "moor_kate_02",
+   "kategorie": "gebaeude",
+   "wegfelder": 7,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6458,
+    7237
+   ]
+  },
+  {
+   "region": "fl_231_225",
+   "land": "Ockerlande",
+   "id": "tonbrenn_haus_4",
+   "objekt": "ocker_lehmhaus_02",
+   "kategorie": "gebaeude",
+   "wegfelder": 5,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    7470,
+    7215
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fwf_kate_53",
+   "objekt": "weidenhain_kate_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 5,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6554,
+    5740
+   ]
+  },
+  {
+   "region": "osthof",
+   "land": "Grenzland",
+   "id": "brunnen_12",
+   "objekt": "dorf_brunnen_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 5,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6528,
+    6430
+   ]
+  },
+  {
+   "region": "rabenmoor",
+   "land": "Moor & Ostufer",
+   "id": "kate_3",
+   "objekt": "moor_kate_02",
+   "kategorie": "gebaeude",
+   "wegfelder": 5,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6335,
+    6699
+   ]
+  },
+  {
+   "region": "rabenmoor",
+   "land": "Moor & Ostufer",
+   "id": "fischer_6",
+   "objekt": "moor_fischer_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 5,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6322,
+    6718
+   ]
+  },
+  {
+   "region": "fl_201_183",
+   "land": "Fahle Weiten",
+   "id": "fw_ruine_halbmauer_11",
+   "objekt": "k_ruine_halbmauer",
+   "kategorie": "sonderort",
+   "wegfelder": 4,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6647,
+    6117
+   ]
+  },
+  {
+   "region": "fl_201_183",
+   "land": "Fahle Weiten",
+   "id": "fw_zelt_15",
+   "objekt": "welt_zelt_01",
+   "kategorie": "bauteil",
+   "wegfelder": 4,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6644,
+    6109
+   ]
+  },
+  {
+   "region": "fl_201_183",
+   "land": "Fahle Weiten",
+   "id": "heidrast_kate_4",
+   "objekt": "weidenhain_kate_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 4,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6597,
+    5882
+   ]
+  },
+  {
+   "region": "fl_201_183",
+   "land": "Fahle Weiten",
+   "id": "heidrast_brunnen",
+   "objekt": "dorf_brunnen_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 4,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6595,
+    5871
+   ]
+  },
+  {
+   "region": "rabenmoor",
+   "land": "Moor & Ostufer",
+   "id": "kate_4",
+   "objekt": "moor_kate_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 4,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6310,
+    6713
+   ]
+  },
+  {
+   "region": "fl_201_225",
+   "land": "Glutsande",
+   "id": "rotlehm_feste_mauer_s6878",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 4,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6878,
+    7311
+   ]
+  },
+  {
+   "region": "fl_201_211",
+   "land": "Glutsande",
+   "id": "heckenhof_haus",
+   "objekt": "weidenhain_bauernhaus_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 3,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6483,
+    6807
+   ]
+  },
+  {
+   "region": "westmark",
+   "land": "Grenzland",
+   "id": "ort_p4_spaeher_feuer",
+   "objekt": "dorf_festfeuer_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 3,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6283,
+    6555
+   ]
+  },
+  {
+   "region": "waldmark",
+   "land": "Grenzland",
+   "id": "stand_1",
+   "objekt": "dorf_marktstand_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 3,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6438,
+    6438
+   ]
+  },
+  {
+   "region": "fl_201_225",
+   "land": "Glutsande",
+   "id": "rotlehm_feste_mauer_s6876",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 3,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6876,
+    7312
+   ]
+  },
+  {
+   "region": "fl_201_225",
+   "land": "Glutsande",
+   "id": "rotlehm_feste_mauer_s6880",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 3,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6880,
+    7311
+   ]
+  },
+  {
+   "region": "fl_201_225",
+   "land": "Glutsande",
+   "id": "rotlehm_feste_mauer_o7298",
+   "objekt": "burg_mauer_laengs",
+   "kategorie": "bauteil",
+   "wegfelder": 3,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6899,
+    7299
+   ]
+  },
+  {
+   "region": "fl_201_225",
+   "land": "Glutsande",
+   "id": "rotlehm_feste_mauer_o7300",
+   "objekt": "burg_mauer_laengs",
+   "kategorie": "bauteil",
+   "wegfelder": 3,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6899,
+    7300
+   ]
+  },
+  {
+   "region": "fl_231_225",
+   "land": "Ockerlande",
+   "id": "rotbucht_brunnen",
+   "objekt": "ocker_ziehbrunnen",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    7841,
+    7387
+   ]
+  },
+  {
+   "region": "waldmark",
+   "land": "Grenzland",
+   "id": "stand_3",
+   "objekt": "dorf_marktstand_03",
+   "kategorie": "kleinteil",
+   "wegfelder": 2,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6455,
+    6439
+   ]
+  },
+  {
+   "region": "fl_186_183",
+   "land": "Fahle Weiten",
+   "id": "fwf_haus_holz_42",
+   "objekt": "dorf_haus_holz_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 2,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6419,
+    5866
+   ]
+  },
+  {
+   "region": "fl_216_169",
+   "land": "Hochlande",
+   "id": "bergwerk_lore",
+   "objekt": "hochland_lore",
+   "kategorie": "sonderort",
+   "wegfelder": 2,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    7126,
+    5813
+   ]
+  },
+  {
+   "region": "fl_216_169",
+   "land": "Hochlande",
+   "id": "einsiedelei_kessel",
+   "objekt": "hand_kessel_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 2,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    7335,
+    5668
+   ]
+  },
+  {
+   "region": "osthof",
+   "land": "Grenzland",
+   "id": "kuerbisse_9",
+   "objekt": "dorf_kuerbisse_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 2,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6526,
+    6434
+   ]
+  },
+  {
+   "region": "weidenhain",
+   "land": "Grenzland",
+   "id": "haus_holz_53",
+   "objekt": "dorf_haus_holz_02",
+   "kategorie": "gebaeude",
+   "wegfelder": 2,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6481,
+    6667
+   ]
+  },
+  {
+   "region": "weidenhain",
+   "land": "Grenzland",
+   "id": "ort_schuppen_werkbank",
+   "objekt": "hand_werkbank_01",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6446,
+    6671
+   ]
+  },
+  {
+   "region": "fl_216_211",
+   "land": "Glutsande",
+   "id": "brunnenkreis_haus",
+   "objekt": "ocker_lehmhaus_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 2,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    7086,
+    7179
+   ]
+  },
+  {
+   "region": "weidenhain",
+   "land": "Grenzland",
+   "id": "muehle_3",
+   "objekt": "weidenhain_muehle_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 4,
+   "pflaster": 3,
+   "schneidet": false,
+   "bei": [
+    6457,
+    6685
+   ]
+  },
+  {
+   "region": "fl_201_211",
+   "land": "Glutsande",
+   "id": "faehrtenlager_zelt_2",
+   "objekt": "welt_zelt_01",
+   "kategorie": "bauteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6611,
+    6831
+   ]
+  },
+  {
+   "region": "fl_201_211",
+   "land": "Glutsande",
+   "id": "wegweiser_glutstrasse_bruecke",
+   "objekt": "welt_wegweiser_01",
+   "kategorie": "bauteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6762,
+    6794
+   ]
+  },
+  {
+   "region": "waldweg",
+   "land": "Grenzland",
+   "id": "ort_wegweiser_kreuzweg",
+   "objekt": "welt_wegweiser_01",
+   "kategorie": "bauteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6506,
+    6508
+   ]
+  },
+  {
+   "region": "westmark",
+   "land": "Grenzland",
+   "id": "ort_p4_spaeher_zelt_1",
+   "objekt": "welt_zelt_01",
+   "kategorie": "bauteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6281,
+    6551
+   ]
+  },
+  {
+   "region": "waldmark",
+   "land": "Grenzland",
+   "id": "markt_kiste_1",
+   "objekt": "dorf_kiste_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6440,
+    6438
+   ]
+  },
+  {
+   "region": "waldmark",
+   "land": "Grenzland",
+   "id": "markt_kiste_2",
+   "objekt": "dorf_kiste_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6458,
+    6440
+   ]
+  },
+  {
+   "region": "fl_216_169",
+   "land": "Hochlande",
+   "id": "passwacht_palisade_3",
+   "objekt": "dorf_palisade_01",
+   "kategorie": "bauteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6959,
+    5600
+   ]
+  },
+  {
+   "region": "fl_216_169",
+   "land": "Hochlande",
+   "id": "steinmann_3",
+   "objekt": "hochland_steinmann",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    7238,
+    5599
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "gruft_84",
+   "objekt": "k_gruft",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6373,
+    6356
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "ruine_halbmauer_18",
+   "objekt": "k_ruine_halbmauer",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6318,
+    6382
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "ruine_saeule_11",
+   "objekt": "k_ruine_saeule",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6359,
+    6432
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "ruine_saeule_9",
+   "objekt": "k_ruine_saeule",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6359,
+    6435
+   ]
+  },
+  {
+   "region": "fl_216_225",
+   "land": "Ockerlande",
+   "id": "karawanenlager_zelt_4",
+   "objekt": "ocker_zelt_rund",
+   "kategorie": "gebaeude",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    7031,
+    7575
+   ]
+  },
+  {
+   "region": "fl_201_183",
+   "land": "Fahle Weiten",
+   "id": "heidrast_kate_2",
+   "objekt": "moor_kate_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6606,
+    5862
+   ]
+  },
+  {
+   "region": "fl_201_183",
+   "land": "Fahle Weiten",
+   "id": "heidrast_wegstein",
+   "objekt": "moor_menhir_02",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6592,
+    5873
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "furt_stein_2",
+   "objekt": "moor_menhir_01",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6803,
+    5765
+   ]
+  },
+  {
+   "region": "osthof",
+   "land": "Grenzland",
+   "id": "fachwerk_1",
+   "objekt": "weidenhain_fachwerk_03",
+   "kategorie": "gebaeude",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6519,
+    6426
+   ]
+  },
+  {
+   "region": "rabenmoor",
+   "land": "Moor & Ostufer",
+   "id": "kate_2",
+   "objekt": "moor_kate_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6308,
+    6698
+   ]
+  },
+  {
+   "region": "rabenmoor",
+   "land": "Moor & Ostufer",
+   "id": "kate_5",
+   "objekt": "moor_kate_02",
+   "kategorie": "gebaeude",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6333,
+    6713
+   ]
+  },
+  {
+   "region": "rabenmoor",
+   "land": "Moor & Ostufer",
+   "id": "feuerkorb_22",
+   "objekt": "moor_feuerkorb_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6325,
+    6723
+   ]
+  },
+  {
+   "region": "fl_216_183",
+   "land": "Hochlande",
+   "id": "hl_heuballen_30",
+   "objekt": "dorf_heuballen_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    7179,
+    6003
+   ]
+  },
+  {
+   "region": "weidenhain",
+   "land": "Grenzland",
+   "id": "heuballen_77",
+   "objekt": "dorf_heuballen_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6444,
+    6666
+   ]
+  },
+  {
+   "region": "weidenhain",
+   "land": "Grenzland",
+   "id": "laterne_32",
+   "objekt": "dorf_laterne_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6448,
+    6666
+   ]
+  },
+  {
+   "region": "weidenhain",
+   "land": "Grenzland",
+   "id": "laterne_37",
+   "objekt": "dorf_laterne_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6497,
+    6700
+   ]
+  },
+  {
+   "region": "weidenhain",
+   "land": "Grenzland",
+   "id": "laterne_35",
+   "objekt": "dorf_laterne_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6446,
+    6720
+   ]
+  },
+  {
+   "region": "weidenhain",
+   "land": "Grenzland",
+   "id": "kate_72",
+   "objekt": "weidenhain_kate_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6478,
+    6720
+   ]
+  },
+  {
+   "region": "fl_216_211",
+   "land": "Glutsande",
+   "id": "glutbrunn_haus_3",
+   "objekt": "graufurt_steinhaus_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    7196,
+    6932
+   ]
+  },
+  {
+   "region": "fl_216_211",
+   "land": "Glutsande",
+   "id": "glutbrunn_stand_1",
+   "objekt": "dorf_marktstand_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    7132,
+    6940
+   ]
+  },
+  {
+   "region": "fl_216_211",
+   "land": "Glutsande",
+   "id": "wegweiser_glutbrunn_west",
+   "objekt": "welt_wegweiser_01",
+   "kategorie": "bauteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    7108,
+    6934
+   ]
+  },
+  {
+   "region": "fl_186_211",
+   "land": "Küste",
+   "id": "bl_kate_83",
+   "objekt": "moor_kate_02",
+   "kategorie": "gebaeude",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6159,
+    6931
+   ]
+  },
+  {
+   "region": "fl_186_211",
+   "land": "Küste",
+   "id": "moewenbucht_kate_2",
+   "objekt": "weidenhain_kate_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6226,
+    7157
+   ]
+  },
+  {
+   "region": "fl_186_211",
+   "land": "Küste",
+   "id": "summweide_kate_2",
+   "objekt": "weidenhain_kate_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6423,
+    6895
+   ]
+  },
+  {
+   "region": "fl_186_211",
+   "land": "Küste",
+   "id": "wegweiser_moewenbucht",
+   "objekt": "welt_wegweiser_01",
+   "kategorie": "bauteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6234,
+    7172
+   ]
+  },
+  {
+   "region": "fl_216_198",
+   "land": "Glutsande",
+   "id": "bl_sandquell_schrein",
+   "objekt": "dorf_kapelle_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    7387,
+    6718
+   ]
+  },
+  {
+   "region": "fl_216_198",
+   "land": "Glutsande",
+   "id": "ende_des_grases",
+   "objekt": "moor_menhir_02",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6914,
+    6742
+   ]
+  },
+  {
+   "region": "fl_216_198",
+   "land": "Glutsande",
+   "id": "wegweiser_ende_des_grases",
+   "objekt": "welt_wegweiser_01",
+   "kategorie": "bauteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6918,
+    6748
+   ]
+  },
+  {
+   "region": "obstwiesen",
+   "land": "Grenzland",
+   "id": "huette_holz_1",
+   "objekt": "dorf_huette_holz_02",
+   "kategorie": "gebaeude",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6556,
+    6689
+   ]
+  },
+  {
+   "region": "fl_201_225",
+   "land": "Glutsande",
+   "id": "kielmund_mauer_101",
+   "objekt": "burg_mauer_laengs",
+   "kategorie": "bauteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6499,
+    7275
+   ]
+  },
+  {
+   "region": "fl_201_225",
+   "land": "Glutsande",
+   "id": "kielmund_mauer_152",
+   "objekt": "burg_mauer_laengs",
+   "kategorie": "bauteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6499,
+    7376
+   ]
+  },
+  {
+   "region": "fl_201_225",
+   "land": "Glutsande",
+   "id": "rotlehm_feste_mauer_s6882",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6882,
+    7311
+   ]
+  },
+  {
+   "region": "fl_201_225",
+   "land": "Glutsande",
+   "id": "wegweiser_kielmund_nord",
+   "objekt": "welt_wegweiser_01",
+   "kategorie": "bauteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6440,
+    7286
+   ]
+  },
+  {
+   "region": "fl_216_183",
+   "land": "Hochlande",
+   "id": "steinhag_zunftschmiede",
+   "objekt": "hochland_zunfthaus_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 51,
+   "pflaster": 51,
+   "schneidet": false,
+   "bei": [
+    7050,
+    5924
+   ]
+  },
+  {
+   "region": "fl_216_169",
+   "land": "Hochlande",
+   "id": "steinhag_vogtsburg_bergfried",
+   "objekt": "graufurt_bergfried_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 34,
+   "pflaster": 34,
+   "schneidet": false,
+   "bei": [
+    7058,
+    5834
+   ]
+  },
+  {
+   "region": "fl_216_169",
+   "land": "Hochlande",
+   "id": "steinhag_vogtsburg_palas",
+   "objekt": "dorf_heldenhalle_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 33,
+   "pflaster": 33,
+   "schneidet": false,
+   "bei": [
+    7042,
+    5835
+   ]
+  },
+  {
+   "region": "fl_216_169",
+   "land": "Hochlande",
+   "id": "steinhag_vogtsburg_stall",
+   "objekt": "dorf_scheune_holz_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 17,
+   "pflaster": 17,
+   "schneidet": false,
+   "bei": [
+    7063,
+    5847
+   ]
+  },
+  {
+   "region": "fl_216_211",
+   "land": "Glutsande",
+   "id": "glutbrunn_schmiede",
+   "objekt": "dorf_schmiede_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 16,
+   "pflaster": 16,
+   "schneidet": false,
+   "bei": [
+    7113,
+    6946
+   ]
+  },
+  {
+   "region": "fl_201_225",
+   "land": "Glutsande",
+   "id": "kielmund_schmiede",
+   "objekt": "dorf_schmiede_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 16,
+   "pflaster": 16,
+   "schneidet": false,
+   "bei": [
+    6446,
+    7320
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "grauwacht_bergfried",
+   "objekt": "graufurt_bergfried_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 13,
+   "pflaster": 13,
+   "schneidet": false,
+   "bei": [
+    6704,
+    5700
+   ]
+  },
+  {
+   "region": "fl_216_169",
+   "land": "Hochlande",
+   "id": "steinhag_vogtsburg_turm",
+   "objekt": "burg_turm_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 12,
+   "pflaster": 12,
+   "schneidet": false,
+   "bei": [
+    7039,
+    5829
+   ]
+  },
+  {
+   "region": "graufurt",
+   "land": "Moor & Ostufer",
+   "id": "kapelle_158",
+   "objekt": "dorf_kapelle_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 11,
+   "pflaster": 11,
+   "schneidet": false,
+   "bei": [
+    6688,
+    6476
+   ]
+  },
+  {
+   "region": "fl_216_169",
+   "land": "Hochlande",
+   "id": "steinhag_vogtsburg_wache",
+   "objekt": "dorf_wachturm_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 9,
+   "pflaster": 9,
+   "schneidet": false,
+   "bei": [
+    7040,
+    5849
+   ]
+  },
+  {
+   "region": "aschenwerth",
+   "land": "Moor & Ostufer",
+   "id": "ruine_turmstumpf_27",
+   "objekt": "k_ruine_turmstumpf",
+   "kategorie": "sonderort",
+   "wegfelder": 8,
+   "pflaster": 8,
+   "schneidet": false,
+   "bei": [
+    6198,
+    6692
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "grauwacht_haus_3",
+   "objekt": "graufurt_steinhaus_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 7,
+   "pflaster": 7,
+   "schneidet": false,
+   "bei": [
+    6692,
+    5761
+   ]
+  },
+  {
+   "region": "waldmark",
+   "land": "Grenzland",
+   "id": "brunnen",
+   "objekt": "dorf_brunnen_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 6,
+   "pflaster": 6,
+   "schneidet": false,
+   "bei": [
+    6447,
+    6431
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "ruine_halbmauer_34",
+   "objekt": "k_ruine_halbmauer",
+   "kategorie": "sonderort",
+   "wegfelder": 6,
+   "pflaster": 6,
+   "schneidet": false,
+   "bei": [
+    6338,
+    6382
+   ]
+  },
+  {
+   "region": "graufurt",
+   "land": "Moor & Ostufer",
+   "id": "faehrhaus_162",
+   "objekt": "graufurt_faehrhaus_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 5,
+   "pflaster": 5,
+   "schneidet": false,
+   "bei": [
+    6704,
+    6518
+   ]
+  },
+  {
+   "region": "graufurt",
+   "land": "Moor & Ostufer",
+   "id": "brunnen_168",
+   "objekt": "dorf_brunnen_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    6688,
+    6509
+   ]
+  },
+  {
+   "region": "fl_216_169",
+   "land": "Hochlande",
+   "id": "steinhag_mauer_230",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    7056,
+    5853
+   ]
+  },
+  {
+   "region": "fl_216_169",
+   "land": "Hochlande",
+   "id": "steinhag_mauer_231",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    7058,
+    5853
+   ]
+  },
+  {
+   "region": "fl_216_169",
+   "land": "Hochlande",
+   "id": "steinhag_burgbrunnen",
+   "objekt": "dorf_brunnen_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    7053,
+    5846
+   ]
+  },
+  {
+   "region": "aschenwerth",
+   "land": "Moor & Ostufer",
+   "id": "altar_stein_39",
+   "objekt": "k_altar_stein",
+   "kategorie": "sonderort",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    6213,
+    6696
+   ]
+  },
+  {
+   "region": "aschenwerth",
+   "land": "Moor & Ostufer",
+   "id": "ruine_halbmauer_14",
+   "objekt": "k_ruine_halbmauer",
+   "kategorie": "sonderort",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    6226,
+    6720
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "ruine_halbmauer_tief_50",
+   "objekt": "k_ruine_halbmauer_tief",
+   "kategorie": "sonderort",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    6346,
+    6370
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "ruine_halbmauer_tief_51",
+   "objekt": "k_ruine_halbmauer_tief",
+   "kategorie": "sonderort",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    6308,
+    6372
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "ruine_halbmauer_tief_52",
+   "objekt": "k_ruine_halbmauer_tief",
+   "kategorie": "sonderort",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    6346,
+    6372
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "grauwacht_brunnen",
+   "objekt": "dorf_brunnen_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    6705,
+    5747
+   ]
+  },
+  {
+   "region": "rabenmoor",
+   "land": "Moor & Ostufer",
+   "id": "brunnen_14",
+   "objekt": "dorf_brunnen_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    6321,
+    6702
+   ]
+  },
+  {
+   "region": "rabenmoor",
+   "land": "Moor & Ostufer",
+   "id": "ort_p3_torffeuer",
+   "objekt": "dorf_festfeuer_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    6315,
+    6702
+   ]
+  },
+  {
+   "region": "fl_216_183",
+   "land": "Hochlande",
+   "id": "steinhag_brunnen",
+   "objekt": "dorf_brunnen_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    6989,
+    5887
+   ]
+  },
+  {
+   "region": "fl_216_183",
+   "land": "Hochlande",
+   "id": "steinhag_stand_1",
+   "objekt": "dorf_marktstand_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    6980,
+    5895
+   ]
+  },
+  {
+   "region": "fl_216_183",
+   "land": "Hochlande",
+   "id": "steinhag_stand_2",
+   "objekt": "dorf_marktstand_02",
+   "kategorie": "kleinteil",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    6988,
+    5895
+   ]
+  },
+  {
+   "region": "weidenhain",
+   "land": "Grenzland",
+   "id": "festfeuer_6",
+   "objekt": "dorf_festfeuer_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    6440,
+    6686
+   ]
+  },
+  {
+   "region": "fl_186_225",
+   "land": "Küste",
+   "id": "ks_haus_holz_7",
+   "objekt": "dorf_haus_holz_01",
+   "kategorie": "gebaeude",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    6418,
+    7337
+   ]
+  },
+  {
+   "region": "fl_186_225",
+   "land": "Küste",
+   "id": "kielmund_brunnen",
+   "objekt": "dorf_brunnen_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    6425,
+    7313
+   ]
+  },
+  {
+   "region": "fl_216_211",
+   "land": "Glutsande",
+   "id": "glutbrunn_brunnen",
+   "objekt": "dorf_brunnen_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    7171,
+    6945
+   ]
+  },
+  {
+   "region": "fl_186_169",
+   "land": "Fahle Weiten",
+   "id": "huegelgrund_brunnen",
+   "objekt": "dorf_brunnen_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    6164,
+    5798
+   ]
+  },
+  {
+   "region": "fl_186_211",
+   "land": "Küste",
+   "id": "bl_haferstedt_brunnen",
+   "objekt": "dorf_brunnen_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    6214,
+    6976
+   ]
+  },
+  {
+   "region": "fl_186_211",
+   "land": "Küste",
+   "id": "bl_haferstedt_stand_1",
+   "objekt": "dorf_marktstand_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    6205,
+    6985
+   ]
+  },
+  {
+   "region": "fl_186_211",
+   "land": "Küste",
+   "id": "bl_haferstedt_stand_2",
+   "objekt": "dorf_marktstand_02",
+   "kategorie": "kleinteil",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    6213,
+    6986
+   ]
+  },
+  {
+   "region": "fl_201_225",
+   "land": "Glutsande",
+   "id": "ks_haus_holz_4",
+   "objekt": "dorf_haus_holz_02",
+   "kategorie": "gebaeude",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    6465,
+    7306
+   ]
+  },
+  {
+   "region": "fl_201_225",
+   "land": "Glutsande",
+   "id": "kielmund_tempelbrunnen",
+   "objekt": "dorf_brunnen_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 4,
+   "pflaster": 4,
+   "schneidet": false,
+   "bei": [
+    6469,
+    7286
+   ]
+  },
+  {
+   "region": "graufurt",
+   "land": "Moor & Ostufer",
+   "id": "stand_rot_170",
+   "objekt": "k_stand_rot",
+   "kategorie": "kleinteil",
+   "wegfelder": 3,
+   "pflaster": 3,
+   "schneidet": false,
+   "bei": [
+    6680,
+    6504
+   ]
+  },
+  {
+   "region": "graufurt",
+   "land": "Moor & Ostufer",
+   "id": "stand_gruen_171",
+   "objekt": "k_stand_gruen",
+   "kategorie": "kleinteil",
+   "wegfelder": 3,
+   "pflaster": 3,
+   "schneidet": false,
+   "bei": [
+    6696,
+    6503
+   ]
+  },
+  {
+   "region": "aschenwerth",
+   "land": "Moor & Ostufer",
+   "id": "ruine_halbmauer_tief_16",
+   "objekt": "k_ruine_halbmauer_tief",
+   "kategorie": "sonderort",
+   "wegfelder": 3,
+   "pflaster": 3,
+   "schneidet": false,
+   "bei": [
+    6198,
+    6699
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "ruine_halbmauer_21",
+   "objekt": "k_ruine_halbmauer",
+   "kategorie": "sonderort",
+   "wegfelder": 3,
+   "pflaster": 3,
+   "schneidet": false,
+   "bei": [
+    6322,
+    6352
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_eckturm_70",
+   "objekt": "burg_eckturm",
+   "kategorie": "bauteil",
+   "wegfelder": 3,
+   "pflaster": 3,
+   "schneidet": false,
+   "bei": [
+    6713,
+    5709
+   ]
+  },
+  {
+   "region": "rabenmoor",
+   "land": "Moor & Ostufer",
+   "id": "marktstand_15",
+   "objekt": "dorf_marktstand_02",
+   "kategorie": "kleinteil",
+   "wegfelder": 3,
+   "pflaster": 3,
+   "schneidet": false,
+   "bei": [
+    6328,
+    6704
+   ]
+  },
+  {
+   "region": "fl_216_183",
+   "land": "Hochlande",
+   "id": "steinhag_brennofen",
+   "objekt": "steinhag_brennofen",
+   "kategorie": "bauteil",
+   "wegfelder": 3,
+   "pflaster": 3,
+   "schneidet": false,
+   "bei": [
+    7066,
+    5930
+   ]
+  },
+  {
+   "region": "fl_201_211",
+   "land": "Glutsande",
+   "id": "wegkapelle",
+   "objekt": "moor_schrein_01",
+   "kategorie": "sonderort",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6476,
+    7096
+   ]
+  },
+  {
+   "region": "graufurt",
+   "land": "Moor & Ostufer",
+   "id": "marktstand_174",
+   "objekt": "dorf_marktstand_03",
+   "kategorie": "kleinteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6688,
+    6521
+   ]
+  },
+  {
+   "region": "graufurt",
+   "land": "Moor & Ostufer",
+   "id": "herd_178",
+   "objekt": "hand_herd_01",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6669,
+    6541
+   ]
+  },
+  {
+   "region": "graufurt",
+   "land": "Moor & Ostufer",
+   "id": "werkbank_177",
+   "objekt": "hand_werkbank_01",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6679,
+    6542
+   ]
+  },
+  {
+   "region": "fl_186_183",
+   "land": "Fahle Weiten",
+   "id": "schrein_grenzland",
+   "objekt": "moor_schrein_01",
+   "kategorie": "sonderort",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6419,
+    6299
+   ]
+  },
+  {
+   "region": "fl_216_169",
+   "land": "Hochlande",
+   "id": "steinhag_mauer_229",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    7048,
+    5853
+   ]
+  },
+  {
+   "region": "fl_216_169",
+   "land": "Hochlande",
+   "id": "steinhag_mauer_232",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    7060,
+    5853
+   ]
+  },
+  {
+   "region": "fl_216_169",
+   "land": "Hochlande",
+   "id": "steinhag_mauer_233",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    7062,
+    5853
+   ]
+  },
+  {
+   "region": "fl_216_169",
+   "land": "Hochlande",
+   "id": "steinhag_mauer_234",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    7064,
+    5853
+   ]
+  },
+  {
+   "region": "fl_216_169",
+   "land": "Hochlande",
+   "id": "steinhag_mauer_235",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    7066,
+    5853
+   ]
+  },
+  {
+   "region": "aschenwerth",
+   "land": "Moor & Ostufer",
+   "id": "ruine_mauer_11",
+   "objekt": "k_ruine_mauer",
+   "kategorie": "sonderort",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6215,
+    6692
+   ]
+  },
+  {
+   "region": "aschenwerth",
+   "land": "Moor & Ostufer",
+   "id": "ruine_halbmauer_13",
+   "objekt": "k_ruine_halbmauer",
+   "kategorie": "sonderort",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6221,
+    6692
+   ]
+  },
+  {
+   "region": "aschenwerth",
+   "land": "Moor & Ostufer",
+   "id": "ruine_turmstumpf_28",
+   "objekt": "k_ruine_turmstumpf",
+   "kategorie": "sonderort",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6227,
+    6720
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "ruine_mauer_tief_53",
+   "objekt": "k_ruine_mauer_tief",
+   "kategorie": "sonderort",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6308,
+    6373
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "ruine_mauer_tief_54",
+   "objekt": "k_ruine_mauer_tief",
+   "kategorie": "sonderort",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6346,
+    6373
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "fels_klein_83",
+   "objekt": "k_fels_klein",
+   "kategorie": "fels",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6342,
+    6380
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_mauer_quer_44",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6699,
+    5698
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_mauer_quer_45",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6699,
+    5709
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_mauer_quer_46",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6701,
+    5698
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_mauer_quer_47",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6701,
+    5709
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_mauer_quer_48",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6703,
+    5698
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_mauer_quer_49",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6705,
+    5698
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_mauer_quer_50",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6707,
+    5698
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_mauer_quer_51",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6709,
+    5698
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_mauer_quer_52",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6709,
+    5709
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_mauer_quer_53",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6711,
+    5698
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_mauer_quer_54",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6711,
+    5709
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_mauer_quer_55",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6713,
+    5698
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_mauer_quer_56",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6713,
+    5709
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_mauer_laengs_57",
+   "objekt": "burg_mauer_laengs",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6697,
+    5700
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_mauer_laengs_58",
+   "objekt": "burg_mauer_laengs",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6714,
+    5700
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_mauer_laengs_59",
+   "objekt": "burg_mauer_laengs",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6697,
+    5702
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_mauer_laengs_60",
+   "objekt": "burg_mauer_laengs",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6714,
+    5702
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_mauer_laengs_61",
+   "objekt": "burg_mauer_laengs",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6697,
+    5704
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_mauer_laengs_62",
+   "objekt": "burg_mauer_laengs",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6714,
+    5704
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_mauer_laengs_63",
+   "objekt": "burg_mauer_laengs",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6697,
+    5706
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_mauer_laengs_64",
+   "objekt": "burg_mauer_laengs",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6714,
+    5706
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_mauer_laengs_65",
+   "objekt": "burg_mauer_laengs",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6697,
+    5708
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_mauer_laengs_66",
+   "objekt": "burg_mauer_laengs",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6714,
+    5708
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_eckturm_68",
+   "objekt": "burg_eckturm",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6713,
+    5698
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_eckturm_69",
+   "objekt": "burg_eckturm",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6697,
+    5708
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "grauwacht_haus_4",
+   "objekt": "graufurt_steinhaus_02",
+   "kategorie": "gebaeude",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6721,
+    5759
+   ]
+  },
+  {
+   "region": "fl_216_183",
+   "land": "Hochlande",
+   "id": "steinhag_stand_3",
+   "objekt": "dorf_marktstand_03",
+   "kategorie": "kleinteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6997,
+    5895
+   ]
+  },
+  {
+   "region": "weidenhain",
+   "land": "Grenzland",
+   "id": "kuerbisse_17",
+   "objekt": "dorf_kuerbisse_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6430,
+    6689
+   ]
+  },
+  {
+   "region": "fl_186_211",
+   "land": "Küste",
+   "id": "bl_haferstedt_stand_3",
+   "objekt": "dorf_marktstand_03",
+   "kategorie": "kleinteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6222,
+    6985
+   ]
+  },
+  {
+   "region": "fl_201_225",
+   "land": "Glutsande",
+   "id": "rotlehm_brunnen",
+   "objekt": "ocker_ziehbrunnen",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6829,
+    7339
+   ]
+  },
+  {
+   "region": "fl_201_225",
+   "land": "Glutsande",
+   "id": "rotlehm_karawanenhof_mauer_s6788",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6789,
+    7311
+   ]
+  },
+  {
+   "region": "fl_201_225",
+   "land": "Glutsande",
+   "id": "rotlehm_karawanenhof_mauer_s6790",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6790,
+    7311
+   ]
+  },
+  {
+   "region": "fl_231_225",
+   "land": "Ockerlande",
+   "id": "rotbucht_wegstein",
+   "objekt": "moor_menhir_02",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    7837,
+    7391
+   ]
+  },
+  {
+   "region": "fl_201_211",
+   "land": "Glutsande",
+   "id": "kreuzstein",
+   "objekt": "moor_menhir_02",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6473,
+    7097
+   ]
+  },
+  {
+   "region": "graufurt",
+   "land": "Moor & Ostufer",
+   "id": "menhir_169",
+   "objekt": "moor_menhir_02",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6683,
+    6510
+   ]
+  },
+  {
+   "region": "graufurt",
+   "land": "Moor & Ostufer",
+   "id": "kessel_179",
+   "objekt": "hand_kessel_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6672,
+    6545
+   ]
+  },
+  {
+   "region": "fl_186_183",
+   "land": "Fahle Weiten",
+   "id": "schrein_stein_1",
+   "objekt": "moor_menhir_01",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6417,
+    6299
+   ]
+  },
+  {
+   "region": "fl_186_183",
+   "land": "Fahle Weiten",
+   "id": "schrein_stein_2",
+   "objekt": "moor_menhir_02",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6423,
+    6299
+   ]
+  },
+  {
+   "region": "fl_216_169",
+   "land": "Hochlande",
+   "id": "hl_laterne_34",
+   "objekt": "dorf_laterne_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    7050,
+    5852
+   ]
+  },
+  {
+   "region": "fl_216_169",
+   "land": "Hochlande",
+   "id": "hl_laterne_35",
+   "objekt": "dorf_laterne_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    7056,
+    5852
+   ]
+  },
+  {
+   "region": "aschenwerth",
+   "land": "Moor & Ostufer",
+   "id": "ruine_mauer_4",
+   "objekt": "k_ruine_mauer",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6203,
+    6692
+   ]
+  },
+  {
+   "region": "aschenwerth",
+   "land": "Moor & Ostufer",
+   "id": "ruine_mauer_6",
+   "objekt": "k_ruine_mauer",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6207,
+    6692
+   ]
+  },
+  {
+   "region": "aschenwerth",
+   "land": "Moor & Ostufer",
+   "id": "ruine_halbmauer_8",
+   "objekt": "k_ruine_halbmauer",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6208,
+    6692
+   ]
+  },
+  {
+   "region": "aschenwerth",
+   "land": "Moor & Ostufer",
+   "id": "ruine_mauer_10",
+   "objekt": "k_ruine_mauer",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6213,
+    6692
+   ]
+  },
+  {
+   "region": "aschenwerth",
+   "land": "Moor & Ostufer",
+   "id": "obelisk_41",
+   "objekt": "k_obelisk",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6223,
+    6697
+   ]
+  },
+  {
+   "region": "aschenwerth",
+   "land": "Moor & Ostufer",
+   "id": "ruine_saeule_ganz_29",
+   "objekt": "k_ruine_saeule_ganz",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6209,
+    6699
+   ]
+  },
+  {
+   "region": "aschenwerth",
+   "land": "Moor & Ostufer",
+   "id": "ruine_saeule_ganz_34",
+   "objekt": "k_ruine_saeule_ganz",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6219,
+    6699
+   ]
+  },
+  {
+   "region": "aschenwerth",
+   "land": "Moor & Ostufer",
+   "id": "truemmer_43",
+   "objekt": "k_truemmer",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6220,
+    6701
+   ]
+  },
+  {
+   "region": "aschenwerth",
+   "land": "Moor & Ostufer",
+   "id": "ruine_saeule_35",
+   "objekt": "k_ruine_saeule",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6219,
+    6703
+   ]
+  },
+  {
+   "region": "aschenwerth",
+   "land": "Moor & Ostufer",
+   "id": "truemmer_44",
+   "objekt": "k_truemmer",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6206,
+    6711
+   ]
+  },
+  {
+   "region": "aschenwerth",
+   "land": "Moor & Ostufer",
+   "id": "truemmer_45",
+   "objekt": "k_truemmer",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6216,
+    6714
+   ]
+  },
+  {
+   "region": "aschenwerth",
+   "land": "Moor & Ostufer",
+   "id": "ruine_halbmauer_tief_23",
+   "objekt": "k_ruine_halbmauer_tief",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6199,
+    6717
+   ]
+  },
+  {
+   "region": "aschenwerth",
+   "land": "Moor & Ostufer",
+   "id": "ort_p6_akoluth_feuer_2",
+   "objekt": "moor_feuerkorb_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6222,
+    6702
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "ruine_mauer_19",
+   "objekt": "k_ruine_mauer",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6322,
+    6352
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "ruine_mauer_23",
+   "objekt": "k_ruine_mauer",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6324,
+    6352
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "ruine_saeule_65",
+   "objekt": "k_ruine_saeule",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6316,
+    6357
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "ruine_saeule_ganz_67",
+   "objekt": "k_ruine_saeule_ganz",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6320,
+    6357
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "ruine_saeule_73",
+   "objekt": "k_ruine_saeule",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6336,
+    6357
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "ruine_saeule_ganz_75",
+   "objekt": "k_ruine_saeule_ganz",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6340,
+    6357
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "truemmer_80",
+   "objekt": "k_truemmer",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6342,
+    6358
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "ruine_saeule_66",
+   "objekt": "k_ruine_saeule",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6316,
+    6363
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "ruine_saeule_72",
+   "objekt": "k_ruine_saeule",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6332,
+    6363
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "ruine_halbmauer_tief_48",
+   "objekt": "k_ruine_halbmauer_tief",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6309,
+    6367
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "truemmer_79",
+   "objekt": "k_truemmer",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6313,
+    6369
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "ruine_mauer_tief_49",
+   "objekt": "k_ruine_mauer_tief",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6309,
+    6367
+   ]
+  },
+  {
+   "region": "nordwald",
+   "land": "Grenzland",
+   "id": "faesser_81",
+   "objekt": "k_faesser",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6322,
+    6379
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "fw_eckturm_67",
+   "objekt": "burg_eckturm",
+   "kategorie": "bauteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6697,
+    5698
+   ]
+  },
+  {
+   "region": "fl_201_169",
+   "land": "Fahle Weiten",
+   "id": "furtbruecke_schild",
+   "objekt": "welt_wegweiser_01",
+   "kategorie": "bauteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6725,
+    5758
+   ]
+  },
+  {
+   "region": "rabenmoor",
+   "land": "Moor & Ostufer",
+   "id": "banner_rot_16",
+   "objekt": "k_banner_rot",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6317,
+    6697
+   ]
+  },
+  {
+   "region": "rabenmoor",
+   "land": "Moor & Ostufer",
+   "id": "feuerkorb_18",
+   "objekt": "moor_feuerkorb_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6329,
+    6699
+   ]
+  },
+  {
+   "region": "fl_216_183",
+   "land": "Hochlande",
+   "id": "steinhag_wegstein",
+   "objekt": "moor_menhir_02",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6984,
+    5889
+   ]
+  },
+  {
+   "region": "fl_216_183",
+   "land": "Hochlande",
+   "id": "steinhag_bindestein",
+   "objekt": "wz_bindestein",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6996,
+    5889
+   ]
+  },
+  {
+   "region": "fl_216_183",
+   "land": "Hochlande",
+   "id": "hl_laterne_1",
+   "objekt": "dorf_laterne_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6978,
+    5880
+   ]
+  },
+  {
+   "region": "fl_216_183",
+   "land": "Hochlande",
+   "id": "hl_laterne_2",
+   "objekt": "dorf_laterne_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    7002,
+    5880
+   ]
+  },
+  {
+   "region": "fl_216_183",
+   "land": "Hochlande",
+   "id": "hl_laterne_3",
+   "objekt": "dorf_laterne_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6978,
+    5896
+   ]
+  },
+  {
+   "region": "fl_216_183",
+   "land": "Hochlande",
+   "id": "hl_laterne_4",
+   "objekt": "dorf_laterne_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    7002,
+    5896
+   ]
+  },
+  {
+   "region": "fl_216_183",
+   "land": "Hochlande",
+   "id": "hl_laterne_36",
+   "objekt": "dorf_laterne_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    7048,
+    5862
+   ]
+  },
+  {
+   "region": "fl_216_183",
+   "land": "Hochlande",
+   "id": "hl_laterne_37",
+   "objekt": "dorf_laterne_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    7058,
+    5862
+   ]
+  },
+  {
+   "region": "weidenhain",
+   "land": "Grenzland",
+   "id": "laterne_26",
+   "objekt": "dorf_laterne_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6434,
+    6679
+   ]
+  },
+  {
+   "region": "weidenhain",
+   "land": "Grenzland",
+   "id": "laterne_27",
+   "objekt": "dorf_laterne_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6449,
+    6680
+   ]
+  },
+  {
+   "region": "weidenhain",
+   "land": "Grenzland",
+   "id": "bank_7",
+   "objekt": "dorf_bank_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6437,
+    6684
+   ]
+  },
+  {
+   "region": "weidenhain",
+   "land": "Grenzland",
+   "id": "bank_8",
+   "objekt": "dorf_bank_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6446,
+    6684
+   ]
+  },
+  {
+   "region": "weidenhain",
+   "land": "Grenzland",
+   "id": "marktstand_5",
+   "objekt": "dorf_marktstand_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6429,
+    6687
+   ]
+  },
+  {
+   "region": "fl_216_211",
+   "land": "Glutsande",
+   "id": "glutbrunn_bindestein",
+   "objekt": "wz_bindestein",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    7175,
+    6947
+   ]
+  },
+  {
+   "region": "fl_186_211",
+   "land": "Küste",
+   "id": "bl_laterne_1",
+   "objekt": "dorf_laterne_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6203,
+    6973
+   ]
+  },
+  {
+   "region": "fl_186_211",
+   "land": "Küste",
+   "id": "bl_laterne_2",
+   "objekt": "dorf_laterne_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6227,
+    6973
+   ]
+  },
+  {
+   "region": "fl_186_211",
+   "land": "Küste",
+   "id": "bl_laterne_3",
+   "objekt": "dorf_laterne_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6203,
+    6988
+   ]
+  },
+  {
+   "region": "fl_186_211",
+   "land": "Küste",
+   "id": "bl_laterne_4",
+   "objekt": "dorf_laterne_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6227,
+    6988
+   ]
+  },
+  {
+   "region": "fl_186_211",
+   "land": "Küste",
+   "id": "bl_fass_6",
+   "objekt": "dorf_fass_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6225,
+    6976
+   ]
+  },
+  {
+   "region": "fl_186_211",
+   "land": "Küste",
+   "id": "bl_kiste_7",
+   "objekt": "dorf_kiste_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6225,
+    6976
+   ]
+  },
+  {
+   "region": "fl_201_225",
+   "land": "Glutsande",
+   "id": "rotlehm_wegstein",
+   "objekt": "moor_menhir_02",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6824,
+    7343
+   ]
+  },
+  {
+   "region": "fl_201_225",
+   "land": "Glutsande",
+   "id": "rotlehm_bindestein",
+   "objekt": "wz_bindestein",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 1,
+   "schneidet": false,
+   "bei": [
+    6836,
+    7343
+   ]
+  }
+ ]
+}

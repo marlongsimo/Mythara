@@ -9,11 +9,24 @@
  * Die Figuren bleiben die bisherigen Bilder (welt3d/figurleinwand.ts), als Aufsteller in der 3D-Welt.
  * Standard seit 22.11.2026 – ?welt3d=0 schaltet auf einem Gerät zurück in die 2D-Welt (gemerkt), ?welt3d=1 wieder in die 3D-Welt.
  */
-import { chatSystem, fluestern, ichName, untersuchtMelden, mitKonto, weltIch } from "../welt";
+import { arbeitMelden, arbeitVon } from "../arbeit";
+import { weltBetreten, ladezeitMelden, bossWahlBitten, chatSystem, fluestern, ichName, untersuchtMelden, mitKonto, weltIch, questGeladen, questStandB } from "../welt";
+import { markeDa, stufenSchluessel } from "../../../shared/stadtstufen";
+import { schalterAn } from "../../../shared/quests";
+import { SPRUENGE, INSTANZEN } from "../../../shared/bosse";
+import { imFeld } from "../../../shared/boss";
+import { bossWahlFenster } from "../bosswahl";
+import { WELT_SPERREN, sperrAbstand } from "../../../shared/sperren";
+import { Schneesturm } from "./wetter3d";
+/** Stadtstufen: Schalter dieses Spielers (vor dem Laden der Quests: die erste Stufe) */
+const stufenAn = (s: string): boolean => questGeladen() && schalterAn((id) => questStandB(id), s);
 /** eigenes Heldenlevel (für die Levelfarbe der Gegner im Menü) */
 const eigenesLv = (): number => { const i = weltIch(); return i && i.stufe ? i.stufe : 1; };
 import { MONSTER } from "../../../shared/config";
 import { aktionsMenue, menueZu, FARBE, Gruppe } from "../aktionsmenue";
+import { Folger, folgeEndeText, folgePunkt } from "../../../shared/folgen";
+import { handelAnfragen, handelAnfrageAnnehmen, hatGefragt } from "../handel";
+import { kampfZuletzt } from "../kampfzeit";
 import { freundHinzufuegen } from "../freunde";
 import { gegenstandUntersuchen } from "../rahmen";
 import { SPRINT_MIN } from "../../../shared/sprint";
@@ -26,21 +39,29 @@ import { QuestWelt } from "./quest3d";
 import { dialogOffen, gespraechMit, schliessen as dialogSchliessen } from "../dialog";
 /** So weit darf man sich während eines Gesprächs entfernen (Felder) */
 const GESPRAECH_WEIT = 5;
+/** #139: Gegner, deren Lager so nah am Startplatz liegen (Felder), lädt der Browser vor dem Ladeschirm-Ende; höchstens so lange (ms) wartet der Ladeschirm zusätzlich; die festen Modelle danach im Hintergrund */
+const VORLADEN_WEIT = 80, LADEN_MAX_MS = 12000, VORWAERMEN = ["bandit3d", "mooshocker3d", "stadtwache3d"], SPAETER = ["waldgolem3d", "banditenboss3d"];
+/* Ladezeit 01.12.: die häufigen Gegner (VORWAERMEN) und die im Umkreis werden weiter unter dem Ladeschirm vorgewärmt – ihre Shader nach „Welt bereit“ zu übersetzen ruckelte (Messung);
+   nur die seltenen festen Gegner (SPAETER) kommen danach, ohne Zeichendurchgang */
 import { HaendlerWelt } from "./haendler3d";
 import { BankWelt } from "./bank3d";
+import { SchiffWelt } from "./schiffe3d";
 import { HolzWelt } from "./holz3d";
 import { musikStarten } from "../musik";
 import { BergWelt } from "./berg3d";
 import { PflanzenWelt } from "./pflanzen3d";
+import { KraeuterWelt } from "./kraeuter3d";
 import { LichterWelt } from "./lichter3d";
 import { FischWelt, WurmWelt } from "./fischen3d";
 import { SPIEL_SYMBOLE } from "../../../shared/kartensymbole";
 import { HandwerkWelt } from "./handwerk3d";
 import { bankZeigen } from "../bank";
-import { istBankschalter } from "../../../shared/bank";
+import { istBankschalter, istBankkiste, BANKKISTEN } from "../../../shared/bank";
+import "../../../shared/zunft"; /* #167: Zünfte (Türen, Bankkisten, Stationen) eintragen */
 import * as THREE from "three";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
-import { vorlage } from "./held3d";
+import { vorlage, gegnerModell } from "./held3d";
+import { WELTKAMPF } from "../../../shared/weltzonen";
 import { Welt3D } from "./motor";
 import { heldenFigur3D, FigurArt } from "./held3d";
 import { WELT, weltDatei } from "../welt/welt";
@@ -49,18 +70,24 @@ import { HELDEN } from "../../../shared/config";
 import { WeltRaster } from "../../../shared/welt/raster";
 import { CHUNK_FELDER, chunkName, inZone } from "../../../shared/welt/typen";
 /** Eine Stelle, an der man etwas tun kann: wohin gehen, was der Knopf sagt, was passiert und ob man schon dort ist */
-interface Stelle { /** eine Figur zum Reden (kurz antippen: nur hingehen, reden über lange drücken) */ npc?: boolean; x: number; y: number; text: string; tat: () => void; da: () => boolean; /** mehrere Knöpfe untereinander (z. B. je Gegenstand am Boden und „Alles aufheben“) */ knoepfe?: { text: string; tat: () => void }[]; /** weitere Aktionen im Aktionsmenü nach der ersten (Händler: „Laden ansehen“) */ mehr?: { text: string; sym: string; tat: () => void }[] }
+interface Stelle { /** eine Figur zum Reden (kurz antippen: nur hingehen, reden über lange drücken) */ npc?: boolean; /** „Sprechen“ im Menü, wenn es etwas anderes ist als kurzes Antippen (Händlerin, die auch Questfigur ist) */ reden?: () => void; x: number; y: number; text: string; tat: () => void; da: () => boolean; /** mehrere Knöpfe untereinander (z. B. je Gegenstand am Boden und „Alles aufheben“) */ knoepfe?: { text: string; tat: () => void }[]; /** weitere Aktionen im Aktionsmenü nach der ersten (Händler: „Laden ansehen“) */ mehr?: { text: string; sym: string; tat: () => void }[] }
 import type { ChunkDaten, Region, Ausgang, Spawnzone, Interaktion } from "../../../shared/welt/typen";
 import { aktiverHeld } from "../held";
-import { angelegteEbenen, inventarVomServerDa, inventar } from "../inventar";
+import { angelegteEbenen, inventarVomServerDa, inventar, petBitten } from "../inventar";
+import { tempoMal } from "../../../shared/wirkungen";
+import { PetFigur, npcRestLaden, npcOffen, npcNahBereit, gpuVormerken } from "./npc3d";
+import { weltBereitMelden } from "../ladezeit";
+import { PETS, petGegenstand } from "../../../shared/pets";
 /* angelegtes Beil / angelegte Spitzhacke: in der Hand zeigen */
 import { serverZusatz } from "../gruppe";
-import { karteDrehen } from "../rahmen";
+import { karteDrehen, rucksackVorladen } from "../rahmen";
 /** die Minikarte zeichnet einen größeren Ausschnitt als sichtbar (Rand zum Verschieben und Drehen bis zum nächsten Zeichnen) */
 const KARTE_RAND = 1.5, HANDY_KARTE = matchMedia("(pointer: coarse)").matches;
 import { Mitspieler3D, blase3d, schildAn } from "./mitspieler";
 import { WeltKampf3D, levelFarbe } from "./kampf3d";
+import { gegnerLv } from "../gefahranzeige";
 import { bodenListe as bodenAlle, aufheben, BodenDing } from "../welt";
+import { todMalen, todesorte } from "../todesort";
 import { unterLeiche } from "./leichen";
 /** Beute am Boden, die man schon sehen darf (unter einer Leiche erst, wenn sie verschwunden ist) */
 const gesehen = new Map<number, number>();
@@ -70,6 +97,9 @@ import { GEGENSTAENDE, SELTENHEITEN } from "../../../shared/gegenstaende";
 import { gltfLader } from "./gltf";
 /** 3D-Modelle für Gegenstände am Boden (einmal laden, dann klonen) */
 const modelle = new Map<string, Promise<THREE.Object3D>>();
+/** #196: Bilder der Gegenstände als Textur (einmal laden, für alle Haufen derselben Art) */
+const texturen = new Map<string, THREE.Texture>();
+const bodenTextur = (bild: string): THREE.Texture => { let t = texturen.get(bild); if (!t) { t = new THREE.TextureLoader().load("../" + bild); t.colorSpace = THREE.SRGBColorSpace; texturen.set(bild, t); } return t; };
 const modellLaden = (pfad: string): Promise<THREE.Object3D> => { let p = modelle.get(pfad); if (!p) { p = gltfLader().loadAsync("../" + pfad).then((g) => g.scene); modelle.set(pfad, p); p.catch(() => modelle.delete(pfad)); } return p; };
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement, P = new URLSearchParams(location.search);
@@ -91,9 +121,9 @@ export function tatText(t: string): string { let m = /^Mit (.+) sprechen$/.exec(
   m = /^(.+) (fällen|abbauen|benutzen|pflücken|untersuchen|öffnen|betreten|lesen|aufheben)$/.exec(t); if (m) return m[2].charAt(0).toUpperCase() + m[2].slice(1) + ": " + m[1]; return t; }
 /** Oben mittig kurz zeigen, was gerade gemacht wird (wie der Aktionstext in OSRS) */
 let tatUhr = 0;
-export function tatZeigen(text: string): void { if (!text || typeof document === "undefined") return; let el = document.getElementById("ez-tat");
+export function tatZeigen(text: string, lv?: { text: string; farbe: string }): void { if (!text || typeof document === "undefined") return; let el = document.getElementById("ez-tat");
   if (!el) { el = document.createElement("div"); el.id = "ez-tat"; el.setAttribute("role", "status"); document.body.appendChild(el); }
-  el.textContent = text; el.classList.add("an"); clearTimeout(tatUhr); tatUhr = window.setTimeout(() => el!.classList.remove("an"), 2200); }
+  el.textContent = text; if (lv) { const b = document.createElement("b"); b.className = "lvfarbe"; b.textContent = " " + lv.text; b.style.color = lv.farbe; el.appendChild(b); } /* #98: Gegner-Level in der Farbe des Abstands */ el.classList.add("an"); clearTimeout(tatUhr); tatUhr = window.setTimeout(() => el!.classList.remove("an"), 2200); }
 export class Spielwelt3D implements WeltKern {
   motor = new Welt3D(); index!: WeltIndex; raster = new WeltRaster(); daten = new Map<string, ChunkDaten | "holt">(); gueltig = new Set<string>();
   held = "schildwaechter"; ort = { x: 0, y: 0 }; rx = 0; ry = 0; laeuft = false; pfad: { x: number; y: number }[] = []; tasten: Record<string, boolean> = {};
@@ -106,39 +136,72 @@ export class Spielwelt3D implements WeltKern {
     const w = (await (await fetch(WELT.daten + "welt.json?t=" + Math.floor(Date.now() / 60000))).json()) as WeltIndex; WELT.stand = w.stand || "";
     for (const g of WELT.gesperrteRegionen) delete w.regionen[g]; this.index = w;
     for (const r of Object.values(w.regionen)) for (let j = 0; j < r.region.chunks[1]; j++) for (let i = 0; i < r.region.chunks[0]; i++) this.gueltig.add(chunkName(r.region.ursprung[0] + i, r.region.ursprung[1] + j));
-    const s = this.startPunkt(); this.ort = { ...s }; await this.strom(true); const frei = this.raster.naechstFrei(s); if (frei) this.ort = { x: frei.x, y: frei.y };
+    const s = this.startPunkt(); this.ort = { ...s };
+    { const r = this.regionBei(s.x, s.y); if (r) weltBetreten(r.region.id, {}); } /* Ladezeit 01.12.: die Weltverbindung gleich öffnen, parallel zu Kacheln und Modellen (Anmeldung, Inventar und Queststand kommen so früher) – die Hand reicht regionBetreten nach */
+    await this.strom(true); performance.mark("ez:raster"); const frei = this.raster.naechstFrei(s); if (frei) this.ort = { x: frei.x, y: frei.y };
     document.body.classList.add("dorf", "stadt", "welt3d"); $("#ez-dorf-titel").style.display = "none"; $("#ez-dorf-hilfe").textContent = HANDY ? "Tippen: dorthin gehen · ziehen: Kamera drehen · zwei Finger: Zoom" : "Klick: dorthin gehen · ziehen: Kamera drehen · Mausrad: Zoom";
-    await this.motor.start(behaelter, this.ort.x, this.ort.y);
+    await this.motor.start(behaelter, this.ort.x, this.ort.y); performance.mark("ez:motor");
     const h = aktiverHeld(); this.figur = heldenFigur3D(this.motor.szene, MODUL[this.held] || "held.krieger", HOEHE, h ? { ...h, ich: true } : null, angelegteEbenen); /* eigener Held: 3D-Modell */
+    addEventListener("ez-held-neu", () => { const n = aktiverHeld(); if (!n) return; const alt = this.figur, w = alt.blickWinkel; /* #207 Nias Salon: neues Aussehen – die Figur tauschen, ohne neu zu laden */
+      this.figur = heldenFigur3D(this.motor.szene, MODUL[this.held] || "held.krieger", HOEHE, { ...n, ich: true }, angelegteEbenen); this.figur.blick(Math.cos(w), Math.sin(w)); alt.entfernen(this.motor.szene); });
     this.marke = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.42, 20), new THREE.MeshBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0.85, depthWrite: false })); this.marke.rotation.x = -Math.PI / 2; this.marke.visible = false; this.motor.szene.add(this.marke);
     this.schild.className = "ez-name3d eigen"; this.motor.schilder.appendChild(this.schild);
     this.blende.id = "ez-blende3d"; document.body.appendChild(this.blende);
     { /* nach dem Drehen (hoch ↔ quer) die Seite auf null zurück und die 3D-Ansicht neu messen – iOS meldet die neue Größe verzögert */
       const neu = () => { scrollTo(0, 0); this.motor.groesse(); }, spaeter = () => { neu(); for (const t of [120, 350, 800]) setTimeout(neu, t); };
       addEventListener("orientationchange", spaeter); addEventListener("resize", spaeter); if (window.visualViewport) window.visualViewport.addEventListener("resize", spaeter); }
+    { const sturm = new Schneesturm(this.motor); this.motor.nachNebel = (dt, fog) => { sturm.schritt(dt, this.ort.x, this.ort.y, this.motor.hoehe(this.ort.x, this.ort.y), stufenAn("frostkrone_frei"), fog); this.sperrHinweis(); }; } /* #186 Schneesturm vor der Frostkrone */
     this.eingaben(); this.motor.beimBild = (dt) => this.bild(dt); this.motor.beimKlick = (x, z) => { if (!this.gesperrt) this.gehe(x, z); };
-    /* erst die ersten Bilder zeichnen (dabei übersetzt der Browser die Shader – das hält die Seite kurz an), dann mit dem Server verbinden:
-       sonst käme die Anmeldung zu spät und der Server schlösse die Verbindung */
-    this.motor.r.compile(this.motor.szene, this.motor.kamera); await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(null))));
-    if (new URLSearchParams(location.search).get("vorwaermen") !== "0") setTimeout(() => void this.vorwaermen(), 2500); /* Gegner- und Wachenmodelle im Hintergrund laden und ihre Shader übersetzen: kein Haken beim ersten Gegner */
+    /* die ersten Bilder zeichnen (dabei übersetzt der Browser die Shader – das hält die Seite kurz an). Die Weltverbindung ist da schon offen;
+       der Server wartet seit 01.12. bis zu 20 s auf die Anmeldung (server/src/welt.ts), das reicht auch für langsame Geräte */
+    await this.uebersetzen(); await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(null))));
+    const warm = new URLSearchParams(location.search).get("vorwaermen") !== "0"; /* #139: die Gegner um den Startplatz vorladen, bevor der Ladeschirm geht; die übrigen festen Modelle danach */
+    const vorab = warm ? this.vorwaermen([...new Set([...this.gegnerUm(this.ort.x, this.ort.y), ...VORWAERMEN])]) : Promise.resolve(); /* die übrigen festen Modelle erst nach „Welt bereit“ (unten) */
+    this.motor.ausbauDa = (m) => markeDa(m, stufenAn); addEventListener("ez-quest", () => this.stufenPruefen());
     this.quest = new QuestWelt(this); this.sperrenNeu(); /* Quest 01 (shared/quest01.ts) */
     this.haendler = new HaendlerWelt(this); /* Händler am Marktplatz (shared/laeden.ts) */
     this.bank = new BankWelt(this); /* Bankmitarbeiter hinter den Bankschaltern (shared/bank.ts) */
+    this.schiffe = new SchiffWelt(this); /* Kapitäne und Schiffe der Häfen (shared/schiffe.ts) */
     this.holz = new HolzWelt(this); /* Holzfällerei: Bäume auf den Lichtungen (shared/holz.ts) */
     this.berg = new BergWelt(this); /* Bergbau: Erzadern in den Senken (shared/bergbau.ts) */
-    this.pflanzen = new PflanzenWelt(this); this.lichter = new LichterWelt(this); /* Splitterbinden: Seelenlichter (Phase 3a) */ this.fische = new FischWelt(this); this.wuermer = new WurmWelt(this); /* Fischen (Phase 3b) */ this.handwerk = new HandwerkWelt(this); /* Handwerk: Flachs und Hanf im Osthof, Werkstätten in der Waldmark (shared/handwerk.ts) */
+    this.pflanzen = new PflanzenWelt(this); this.kraeuter = new KraeuterWelt(this); /* Kräuterkunde (#133) */ this.lichter = new LichterWelt(this); /* Splitterbinden: Seelenlichter (Phase 3a) */ this.fische = new FischWelt(this); this.wuermer = new WurmWelt(this); /* Fischen (Phase 3b) */ this.handwerk = new HandwerkWelt(this); /* Handwerk: Flachs und Hanf im Osthof, Werkstätten in der Waldmark (shared/handwerk.ts) */
+    addEventListener("ez-pet", (e) => { const m = (e as CustomEvent).detail as { tat?: string }; if (m.tat === "fund" && this.meinPet) this.meinPet.freude(); else if (m.tat === "fund") setTimeout(() => this.meinPet && this.meinPet.freude(), 400); }); /* #170 */
     addEventListener("ez-getrunken", () => { const f = this.figur as { trinken?: () => number }; if (f.trinken) f.trinken(); }); /* Trank: Hand zum Mund */
     addEventListener("keydown", (e) => { if (e.key === "Shift" && !e.repeat && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) this.sprint(); }); /* Umschalt: Sprint an/aus */
     addEventListener("ez-zurueck", (e) => { const m = (e as CustomEvent).detail as { x: number; y: number }; if (typeof m.x === "number" && typeof m.y === "number") this.springen(m.x, m.y); }); /* ohne Freigabe hinter der Sperre: zurück */
-    this.profil(); anschluss3D.betreten(this); musikStarten(); /* Hintergrundmusik (musik.ts) */
-    (window as unknown as Record<string, unknown>).EZW = Object.assign((window as unknown as { EZW?: object }).EZW || {}, { szene: this, welt3d: this, ort: () => this.ort, raster: this.raster, gehe: (x: number, y: number) => this.gehe(x, y) });
+    this.profil(); anschluss3D.betreten(this);
+    (window as unknown as Record<string, unknown>).EZW = Object.assign((window as unknown as { EZW?: object }).EZW || {}, { szene: this, welt3d: this, ort: () => this.ort, raster: this.raster, gehe: (x: number, y: number) => this.gehe(x, y), npcOffen, /* Ladezeit 01.12., für Prüfungen */
+      /* #67, für Prüfungen */ arbeit: { melden: arbeitMelden, von: arbeitVon, zeigt: (n: string) => { const z = anschluss3D.kampfArbeitZeigt(n); if (z) return z; const m = (this as unknown as { mit?: { figuren?: Map<number, { d: { n: string }; ar?: { zeigt: string } }> } }).mit; for (const f of (m && m.figuren ? m.figuren.values() : [])) if (f.d.n === n) return f.ar ? f.ar.zeigt : ""; return ""; } } });
     /* den Ladebildschirm erst wegnehmen, wenn der eigene Held samt Ausrüstung dasteht – sonst sieht man ihn ein paar Sekunden nicht und die Ausrüstung springt später dazu (höchstens 8 s warten) */
     await new Promise<void>((ok) => { const t0 = performance.now(), pruefen = () => { const f = this.figur as { vollstaendig?: boolean; geladen: boolean };
       const konto = mitKonto(), ausruestungBekannt = konto === false || (konto === true && inventarVomServerDa()); /* mit Konto: erst wenn der Server das Inventar geschickt hat, steht fest, was angelegt ist */
       if (((f.vollstaendig ?? f.geladen) && ausruestungBekannt) || performance.now() - t0 > 8000) ok(); else setTimeout(pruefen, 50); }; pruefen(); });
-    fertig();
+    performance.mark("ez:figur"); musikStarten(); /* Hintergrundmusik (musik.ts) – erst wenn die Figur steht (Ladezeit 01.12.) */
+    /* #139: dazu die Bilder von Rucksack und Ausrüstung, die Gegnermodelle um den Startplatz und die erste Lage der Kampfwelt – zusammen höchstens LADEN_MAX_MS */
+    { const t0 = performance.now(), bereit = new Promise<void>((ok) => { const p = () => { const b = anschluss3D.kampfBereit(); if (b !== false || performance.now() - t0 > LADEN_MAX_MS) ok(); else setTimeout(p, 50); }; p(); });
+      const mark = (n: string) => () => { performance.mark("ez:" + n); };
+      /* Ladezeit 01.12.: alles im Sichtradius steht vor „Welt bereit“ – Figuren (npc3d.ts) und die Chunks bis 2 Ringe (64 Felder) fertig gebaut; der äußerste Ring (im Nebel) baut sich danach wie beim Laufen, ein Schritt je Bild */
+      const gebaut = new Promise<void>((ok) => { const p = () => { if (this.motor.nahGebaut(2) || performance.now() - t0 > LADEN_MAX_MS) ok(); else setTimeout(p, 50); }; p(); });
+      /* danach die Shader der Szene übersetzen, solange der Ladeschirm noch darüber liegt, und zweimal zeichnen (lädt auch die Bilder auf die Grafikkarte) */
+      const leute = gebaut.then(() => npcNahBereit(this.ort.x, this.ort.y)).then(async () => { /* erst nach dem Bau der Chunks: deren Bewohner entstehen dabei */ /* auch die gerade unsichtbaren (ferne Figuren, Bäume in anderer Detailstufe): three.js übersetzt sonst nur Sichtbares – der Rest hinge später im Spiel */
+        const aus: THREE.Object3D[] = []; this.motor.szene.traverse((o) => { if (!o.visible) { aus.push(o); o.visible = true; } });
+        try { await this.uebersetzen(); } finally { for (const o of aus) o.visible = false; } await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(null)))); });
+      await Promise.race([Promise.all([rucksackVorladen().catch(() => undefined).then(mark("rucksack")), vorab.catch(() => undefined).then(mark("gegner")), bereit.then(mark("kampf")), gebaut.then(mark("chunks")), leute.then(mark("leute"))]), new Promise((ok) => setTimeout(ok, LADEN_MAX_MS))]); }
+    /* das erste volle Bild noch unter dem Ladeschirm zusammensetzen lassen (Entscheidung 01.12.): der Ladeschirm wird kaum merklich durchscheinend,
+       damit der Browser die 3D-Fläche darunter schon zeichnet und zusammensetzt – erst danach blendet er aus (sonst hängt das erste Bild nach dem Ausblenden) */
+    this.motor.ladeschirm = false; /* ab hier jedes Bild zeichnen: was zuletzt dazukam (Figuren der Kampfwelt), wird noch unter dem Ladeschirm übersetzt */
+    { const vorhang = document.getElementById("ez-start"); if (vorhang && !vorhang.hidden) { vorhang.style.opacity = "0.985"; for (let i = 0; i < 3; i++) await new Promise((ok) => requestAnimationFrame(() => ok(null))); await new Promise((ok) => setTimeout(ok, 120)); vorhang.style.opacity = ""; } }
+    performance.mark("ez:bereit"); fertig(); weltBereitMelden();
+    { const zeit = (n: string) => { const e = performance.getEntriesByName("ez:" + n)[0]; return e ? e.startTime : 0; }; ladezeitMelden(zeit("figur"), zeit("bereit")); } /* #217: Ladezeit an die Spielerstatistik */
+    /* Ladezeit 01.12.: erst jetzt im Hintergrund die übrigen Figuren der Welt (npc3d.ts) und die festen Gegnermodelle */
+    /* die festen Gegner nur laden (Entpacken im Worker) und ihre Bilder verteilt auf die Grafikkarte – kein Zeichendurchgang wie beim Vorwärmen, der ruckeln würde */
+    npcRestLaden(); if (warm) void (async () => { for (const d of SPAETER) { try { gpuVormerken((await vorlage(d)).szene); } catch { /* fehlt: beim ersten Auftritt */ } } })();
   }
 
+  /** Shader der Szene übersetzen – mit compileAsync (der Browser übersetzt parallel, der Hauptstrang steht nicht still; Messung des Nutzers auf echter GPU 01.12.:
+   *  ~1 s Stillstand unter dem Ladeschirm), sonst wie bisher auf einen Schlag. Höchstens 8 s warten */
+  private async uebersetzen(): Promise<void> { const r = this.motor.r as THREE.WebGLRenderer & { compileAsync?: (s: THREE.Object3D, k: THREE.Camera, z?: THREE.Scene) => Promise<unknown> };
+    try { if (r.compileAsync) await Promise.race([r.compileAsync(this.motor.szene, this.motor.kamera), new Promise((ok) => setTimeout(ok, 8000))]); else r.compile(this.motor.szene, this.motor.kamera); } catch { /* egal: dann beim ersten Zeichnen */ } }
   /* ───────────── Start und Regionen (wie welt/welt.ts) ───────────── */
   startRegion(): string { return this.index.regionen[WELT.start] ? WELT.start : Object.keys(this.index.regionen)[0]; }
   private adresseOhne(...k: string[]) { for (const n of k) P.delete(n); history.replaceState(null, "", location.pathname + (P.toString() ? "?" + P.toString() : "")); }
@@ -168,26 +231,40 @@ export class Spielwelt3D implements WeltKern {
     if (!this.imKampf) this.ausdauer.schritt(dt, laeuft, this.geschickLv); /* im Kampfgebiet rechnet der Server */ if (this.knopfAn !== this.ausdauer.an) { this.knopfAn = this.ausdauer.an; this.sprintKnopf(); } /* auch wenn der Server umschaltet oder der Knopf neu gebaut wurde */
     const w = Math.round(this.ausdauer.wert); if (w !== this.gelbZuletzt) { this.gelbZuletzt = w; gelbAnzeigen(w / 100); } }
   /** Shader vorwärmen: die Modelle einmal unsichtbar-klein unter den Boden stellen, übersetzen lassen (parallel, wenn der Browser es kann), wieder entfernen */
-  private async vorwaermen(): Promise<void> {
+  /** #139: die Modelle der Gegnerarten, deren Lager höchstens VORLADEN_WEIT Felder von dieser Stelle (Weltfelder) liegen */
+  private gegnerUm(x: number, y: number): string[] { const arten = new Set<string>(), R = VORLADEN_WEIT;
+    for (const z of WELTKAMPF) { if (x < z.x0 - R || y < z.y0 - R || x > z.x0 + z.b + R || y > z.y0 + z.h + R) continue;
+      for (const l of z.lager) { const wx = z.x0 + l.x * 2, wy = z.y0 + l.y * 2; if (Math.abs(wx - x) <= R && Math.abs(wy - y) <= R) arten.add(l.art); } }
+    return [...new Set([...arten].map(gegnerModell).filter((d): d is string => Boolean(d)))]; }
+  private async vorwaermen(dateien: string[]): Promise<void> {
     const M = this.motor, g = new THREE.Group(); g.position.set(this.ort.x, M.hoehe(this.ort.x, this.ort.y) - 30, this.ort.y); g.scale.setScalar(0.01);
-    for (const d of ["bandit3d", "mooshocker3d", "waldgolem3d", "banditenboss3d", "stadtwache3d"]) { try { const v = await vorlage(d); const k = SkeletonUtils.clone(v.szene); k.traverse((o) => { o.frustumCulled = false; if ((o as THREE.Mesh).isMesh) o.castShadow = true; }); g.add(k); } catch { /* fehlt: dann eben beim ersten Auftritt */ } }
+    for (const d of await Promise.all(dateien.map(async (d) => { try { await vorlage(d); return d; } catch { return ""; } }))) { if (!d) continue; try { const v = await vorlage(d); const k = SkeletonUtils.clone(v.szene); k.traverse((o) => { o.frustumCulled = false; if ((o as THREE.Mesh).isMesh) o.castShadow = true; }); g.add(k); } catch { /* fehlt: dann eben beim ersten Auftritt */ } }
     if (!g.children.length) return; M.szene.add(g);
     try { const r = M.r as THREE.WebGLRenderer & { compileAsync?: (s: THREE.Object3D, k: THREE.Camera, z?: THREE.Scene) => Promise<unknown> }; if (r.compileAsync) await r.compileAsync(g, M.kamera, M.szene); else r.compile(g, M.kamera, M.szene); } catch { /* egal */ }
     await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(null)))); /* einmal mitzeichnen (auch in die Schattenkarte) */ M.szene.remove(g); }
   /* ───────────── Quest 01: Figuren, Baumstämme, persönliche Sperre ───────────── */
-  quest: QuestWelt | null = null; haendler: HaendlerWelt | null = null; bank: BankWelt | null = null; holz: HolzWelt | null = null; berg: BergWelt | null = null; pflanzen: PflanzenWelt | null = null; lichter: LichterWelt | null = null; fische: FischWelt | null = null; wuermer: WurmWelt | null = null; handwerk: HandwerkWelt | null = null;
-  alleSperren(): number[][] { return [...WELT.sperren, ...(this.quest ? this.quest.sperren() : [])]; }
+  quest: QuestWelt | null = null; haendler: HaendlerWelt | null = null; bank: BankWelt | null = null; /** Schiffslinien (Ausgabe 2): Kapitäne und Schiffe am Steg */ schiffe: SchiffWelt | null = null; holz: HolzWelt | null = null; berg: BergWelt | null = null; pflanzen: PflanzenWelt | null = null; kraeuter: KraeuterWelt | null = null; lichter: LichterWelt | null = null; fische: FischWelt | null = null; wuermer: WurmWelt | null = null; handwerk: HandwerkWelt | null = null;
+  alleSperren(): number[][] { return [...WELT.sperren, ...(this.quest ? this.quest.sperren() : []), ...this.ausbauSperren()]; }
+  /** Stadtstufen (#102): Felder der Stufen-Objekte, die für diesen Spieler gerade dastehen */
+  private ausbauSperren(): number[][] { const aus: number[][] = []; for (const d of this.daten.values()) if (d !== "holt" && d.ausbau) for (const A of d.ausbau) if (markeDa(A.m, stufenAn)) for (const [i, j] of A.f) aus.push([i, j, i + 1, j + 1]); return aus; }
+  private stufenSchl = "";
+  /** Queststand geändert: hat sich eine Stadtstufe geändert, Dinge und Gehraster neu */
+  /** #186: nahe einer noch geschlossenen Weltsperre (Drachenarm, Frostkrone) ein Hinweis im Chat, höchstens alle 30 Sekunden */
+  private sperrZuletzt = 0;
+  private sperrHinweis() { const t = performance.now(); if (t - this.sperrZuletzt < 30000) return;
+    for (const S of WELT_SPERREN) if (!stufenAn(S.schalter) && sperrAbstand(S, this.ort.x, this.ort.y) <= 4) { this.sperrZuletzt = t; chatSystem(S.text); return; } }
+  private stufenPruefen() { const k = stufenSchluessel(stufenAn); if (k === this.stufenSchl) return; const erst = !this.stufenSchl; this.stufenSchl = k; if (erst && k === stufenSchluessel(() => false)) return; this.motor.ausbauNeu(); this.sperrenNeu(); }
   /** Sperren haben sich geändert (die Wachen lassen den Spieler durch): Gehraster der geladenen Chunks neu aufbauen */
   sperrenNeu() { for (const d of this.daten.values()) if (d !== "holt") this.raster.dazu(d); for (const [x0, y0, x1, y1] of this.alleSperren()) this.raster.sperren(x0, y0, x1, y1); }
   /* ───────────── Gehraster: die Daten der Chunks um den Helden ───────────── */
   async strom(warten = false): Promise<void> {
-    const cx = Math.floor(this.ort.x / C), cy = Math.floor(this.ort.y / C), auftraege: Promise<void>[] = [];
+    const cx = Math.floor(this.ort.x / C), cy = Math.floor(this.ort.y / C), auftraege: Promise<void>[] = [], nah: Promise<void>[] = [];
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const n = chunkName(cx + dx, cy + dy); if (!this.gueltig.has(n) || this.daten.has(n)) continue; this.daten.set(n, "holt");
       auftraege.push(fetch(weltDatei(n + ".json")).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<ChunkDaten>; })
         .then((d) => { if (this.daten.get(n) !== "holt") return; this.daten.set(n, d); this.raster.dazu(d); for (const [x0, y0, x1, y1] of this.alleSperren()) this.raster.sperren(x0, y0, x1, y1); })
-        .catch(() => { this.daten.delete(n); })); }
+        .catch(() => { this.daten.delete(n); })); if (Math.max(Math.abs(dx), Math.abs(dy)) <= 1) nah.push(auftraege[auftraege.length - 1]); }
     for (const [n, d] of this.daten) if (d !== "holt" && Math.max(Math.abs(d.cx - cx), Math.abs(d.cy - cy)) > 3) { this.daten.delete(n); this.raster.weg_damit(d.cx, d.cy); }
-    if (warten) await Promise.all(auftraege);
+    if (warten) await Promise.all(nah); /* Ladezeit 01.12.: beim Start nur auf die 3×3 Chunks um den Helden warten, die übrigen kommen nebenher */
   }
 
   /* ───────────── Eingaben ───────────── */
@@ -208,11 +285,11 @@ export class Spielwelt3D implements WeltKern {
     el.addEventListener("pointermove", (e) => { const st = this.stick; if (!st || e.pointerId !== st.id || finger.size > 1) return; st.weit = Math.max(st.weit, Math.hypot(e.clientX - st.x, e.clientY - st.y));
       if (st.weit < 10) return; const m = this.motor, dx = e.clientX - this.zugX, dy = e.clientY - this.zugY; this.zugX = e.clientX; this.zugY = e.clientY;
       m.gieren -= dx * 0.006; m.neigen = Math.max(0.42, Math.min(1.35, m.neigen + dy * 0.004)); });
-    const los = (e: PointerEvent) => { finger.delete(e.pointerId); const st = this.stick; if (!st || e.pointerId !== st.id) return; this.stick = null; if (st.menue) return;
+    const los = (e: PointerEvent) => { finger.delete(e.pointerId); const st = this.stick; if (!st || e.pointerId !== st.id) return; this.stick = null; if (st.menue) { if (e.timeStamp - st.t >= 450) return; menueZu(); st.menue = false; } /* #136: das Menü kam nur, weil das Gerät ruckelte – der Finger war kurz unten: wieder zu, als Tippen werten */
       if (st.weit < 12 && e.timeStamp - st.t < 500 && !this.gesperrt) { const b = this.motor.boden(e.clientX, e.clientY);
         /* kurz tippen / Linksklick = die erste Aktion (wie OSRS): an einer Stelle mit Handlung (Figur, Treppe, Tür, Ausgang, Gegenstand) hingehen und handeln */
-        const stelle = this.stelleAmSchirm(e.clientX, e.clientY, true) || (b ? this.anStelle(b.x, b.z) : null); if (stelle && stelle.npc) { this.wahlWeg(); this.gehe(stelle.x, stelle.y); return; } /* Quest-NPC: kurz = nur hingehen (reden: lange drücken) */ if (stelle) /* kurz: Figuren als ganze Gestalt, Türen/Treppen nur am Boden – sonst erst dorthin gehen */ { this.ausfuehren(stelle, stelle.knoepfe ? stelle.knoepfe[stelle.knoepfe.length - 1].tat : stelle.tat); return; } this.wahlWeg();
-        { const g = anschluss3D.kampfAmSchirm(e.clientX, e.clientY); if (anschluss3D.kampfAntippenSchirm(e.clientX, e.clientY) || (b && anschluss3D.kampfAntippen(b.x, b.z))) { if (g && !g.held && g.team !== 0) tatZeigen(`Angreifen: ${g.name}`); return; } } /* Gegner: ganze Figur, sonst der Boden darunter */
+        const stelle = this.stelleAmSchirm(e.clientX, e.clientY, true) || (b ? this.anStelle(b.x, b.z) : null); if (stelle && stelle.npc) { this.wahlWeg(); const v = this.vorFigur(stelle, () => {}); if (v.da()) { v.tat(); return; } this.gehe(v.x, v.y); this.vorhaben = this.pfad.length ? v : null; return; } /* Quest-NPC: kurz = nur hingehen, ein Feld davor, und zu ihm drehen (reden: lange drücken) */ if (stelle) /* kurz: Figuren als ganze Gestalt, Türen/Treppen nur am Boden – sonst erst dorthin gehen */ { this.ausfuehren(stelle, stelle.knoepfe ? stelle.knoepfe[stelle.knoepfe.length - 1].tat : stelle.tat); return; } this.wahlWeg();
+        { const g = anschluss3D.kampfAmSchirm(e.clientX, e.clientY); if (anschluss3D.kampfAntippenSchirm(e.clientX, e.clientY) || (b && anschluss3D.kampfAntippen(b.x, b.z))) { if (g && !g.held && g.team !== 0) tatZeigen(`Angriff: ${g.name}`, g.stufe ? { text: `Lvl ${g.stufe}`, farbe: (g.farbe || levelFarbe(g.stufe - eigenesLv())) } : undefined); return; } } /* Gegner: ganze Figur, sonst der Boden darunter */
         if (anschluss3D.spielerBei(e.clientX, e.clientY)) { this.menueBei(e.clientX, e.clientY); return; } /* Mitspieler: gleich das Menü (Flüstern, Freund hinzufügen …) */
         this.motor.klick(e.clientX, e.clientY); } };
     /* PC: Rechtsklick = Aktionsmenü – aber nicht, wenn mit der rechten Maustaste die Kamera gedreht wurde */
@@ -220,14 +297,15 @@ export class Spielwelt3D implements WeltKern {
     el.addEventListener("pointerdown", (e) => { if (e.button === 2) rechts = { x: e.clientX, y: e.clientY, weit: 0 }; });
     el.addEventListener("pointermove", (e) => { if (rechts) rechts.weit = Math.max(rechts.weit, Math.hypot(e.clientX - rechts.x, e.clientY - rechts.y)); });
     el.addEventListener("pointerup", (e) => { if (e.button === 2 && rechts) { if (rechts.weit > 8) menueZu(); rechts = null; } });
-    el.addEventListener("contextmenu", (e) => { e.preventDefault(); if (!this.gesperrt && !(rechts && rechts.weit > 8)) this.menueBei(e.clientX, e.clientY); });
+    el.addEventListener("contextmenu", (e) => { e.preventDefault(); const pt = (e as PointerEvent).pointerType; if (pt === "touch" || pt === "pen") return; /* #136: Touch hat eigenes langes Drücken (oben) – das späte contextmenu öffnete das Menü nach dem nächsten Tipp wieder */
+      if (!this.gesperrt && !(rechts && rechts.weit > 8)) this.menueBei(e.clientX, e.clientY); });
     el.addEventListener("pointerup", los); el.addEventListener("pointercancel", los);
     $("#ez-dorf-knopf").onclick = () => { if (this.nah && !this.gesperrt) this.nah.tat(); };
     /* Antippen auf der Minikarte: dorthin gehen (die Karte zeigt die Region, in der man steht; daneben die Nachbarregionen) */
     { let ab: { x: number; y: number } | null = null; const auf = (e: Event) => { const t = e.target as HTMLElement; return t.closest && !t.closest("button, .rknoepfe") ? t.closest("#ez-karte") || (t.closest(".rund") && (t.closest(".rund") as HTMLElement).querySelector("#ez-karte") ? t.closest(".rund") : null) : null; };
       document.addEventListener("pointerdown", (e) => { ab = auf(e) ? { x: e.clientX, y: e.clientY } : null; }, true);
       document.addEventListener("pointerup", (e) => { if (!ab || !auf(e) || Math.hypot(e.clientX - ab.x, e.clientY - ab.y) > 10 || this.gesperrt) { ab = null; return; } ab = null; const r = this.regionBei(this.ort.x, this.ort.y), k = $("#ez-karte"); if (!r || !k) return;
-        const rund = k.parentElement as HTMLElement, b = rund.getBoundingClientRect(), f = k.offsetWidth / (r.region.chunks[0] * C); if (!b.width || !f) return; /* Bildpunkte je Feld */
+        const rund = k.parentElement as HTMLElement, b = rund.getBoundingClientRect(), f = k.getBoundingClientRect().width / (r.region.chunks[0] * C); /* sichtbare Breite (Maßstab --uz) */ if (!b.width || !f) return; /* Bildpunkte je Feld */
         const dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2), g = -this.motor.gieren; /* die Karte ist um den Helden gedreht: zurückdrehen */
         this.geheWeit(this.ort.x + (dx * Math.cos(g) - dy * Math.sin(g)) / f, this.ort.y + (dx * Math.sin(g) + dy * Math.cos(g)) / f); }, true); }
   }
@@ -237,8 +315,35 @@ export class Spielwelt3D implements WeltKern {
   /** Ein fernes Ziel (Minikarte): ganz hin, wenn der Weg in der geladenen Umgebung liegt – sonst so weit wie möglich in seine Richtung */
   geheWeit(x: number, y: number) { const o = this.ort, d = Math.hypot(x - o.x, y - o.y); if (d < 0.5) return;
     for (const weit of [d, 48, 32, 20, 12]) { if (weit > d) continue; const zx = o.x + (x - o.x) * weit / d, zy = o.y + (y - o.y) * weit / d; const w = this.raster.weg(o, { x: zx, y: zy }, RADIUS, 24, true); if (w.length) { this.gehe(zx, zy); return; } } }
-  gehe(x: number, y: number) { if (this.gesperrt) return; const w = this.raster.weg(this.ort, { x, y }, RADIUS, 24, true); this.pfad = w; this.naechst = Infinity; this.stillstand = 0;
-    if (w.length) { const z = w[w.length - 1]; this.marke.position.set(z.x, this.motor.hoehe(z.x, z.y) + 0.06, z.y); this.marke.visible = true; } else this.marke.visible = false; }
+  /** Selbst irgendwohin gehen (Antippen, Minikarte, Hingehen und Handeln): beendet das Folgen */
+  gehe(x: number, y: number) { this.folgenEnde("selbst"); this.handelZiel = null; this.laufen(x, y); }
+  /** Den Weg zu (x, y) suchen und loslaufen; true: es gibt einen Weg */
+  private laufen(x: number, y: number): boolean { if (this.gesperrt) return false; const w = this.raster.weg(this.ort, { x, y }, RADIUS, 24, true); this.pfad = w; this.naechst = Infinity; this.stillstand = 0;
+    if (w.length) { const z = w[w.length - 1]; this.marke.position.set(z.x, this.motor.hoehe(z.x, z.y) + 0.06, z.y); this.marke.visible = true; } else this.marke.visible = false; return w.length > 0 || Math.hypot(x - this.ort.x, y - this.ort.y) < 1; }
+  /* ───── Folgen (#54, shared/folgen.ts): einem anderen Spieler hinterherlaufen; endet bei eigener Eingabe, Kampf, Gebietswechsel oder Teleport des anderen ───── */
+  private folge: { name: string; f: Folger; seit: number; weg: boolean } | null = null; private folgeEl: HTMLElement | null = null;
+  /** Einem Spieler folgen (Name wie im Aktionsmenü) */
+  folgen(name: string) { this.folgenEnde(); if (!anschluss3D.spielerOrt(name)) { chatSystem(folgeEndeText(name, "weg")); return; } this.folge = { name, f: new Folger(name), seit: Date.now(), weg: true };
+    const el = this.folgeEl || (this.folgeEl = document.createElement("div")); el.id = "ez-folgen"; el.className = "ez-folgen"; el.innerHTML = `<span></span><button type="button" aria-label="Folgen beenden">✕</button>`;
+    (el.querySelector("span") as HTMLElement).textContent = `Du folgst ${name}`; (el.querySelector("button") as HTMLElement).onclick = (e) => { e.stopPropagation(); this.folgenEnde("selbst"); };
+    el.style.cssText = "position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:60;display:flex;gap:8px;align-items:center;padding:4px 10px;border-radius:8px;background:rgba(30,20,8,.82);color:#f3e3b5;font:600 13px Georgia,serif";
+    if (!el.parentElement) document.body.appendChild(el); el.hidden = false; }
+  /* ───── Handeln (#65): bis auf ein Feld an den anderen heranlaufen, dann anfragen (oder seine Anfrage annehmen) ───── */
+  private handelZiel: { name: string; bis: number } | null = null;
+  handeln(name: string) { const p = anschluss3D.spielerOrt(name); if (!p) { chatSystem(`${name} ist nicht hier.`); return; } this.folgenEnde(); this.handelZiel = { name, bis: performance.now() + 15000 }; this.handelSchritt(true); }
+  private handelSchritt(start = false) { const H = this.handelZiel; if (!H) return; const p = anschluss3D.spielerOrt(H.name); if (!p || performance.now() > H.bis) { this.handelZiel = null; if (!p) chatSystem(`${H.name} ist nicht mehr hier.`); return; }
+    const d = Math.hypot(p.x - this.ort.x, p.y - this.ort.y); if (d <= 1.6) { this.handelZiel = null; this.pfad = []; this.marke.visible = false; if (hatGefragt(H.name)) handelAnfrageAnnehmen(H.name); else handelAnfragen(H.name); return; }
+    if (start || (!this.pfad.length && d > 1.6)) { const t = folgePunkt(this.ort, p, 1) || p; if (!this.laufen(t.x, t.y)) { this.handelZiel = null; chatSystem(`Kein Weg zu ${H.name}.`); } } }
+  /** Wo steht dieser Spieler gerade (Weltfelder; Mitspieler oder Held im Kampfgebiet)? */
+  spielerOrt(name: string): { x: number; y: number } | null { return anschluss3D.spielerOrt(name); }
+  /** Wem folgt der Held gerade (für Prüfungen)? */
+  folgtWem(): string | null { return this.folge ? this.folge.name : null; }
+  /** Folgen beenden; grund: Text im Chat (ohne grund: still) */
+  folgenEnde(grund?: "weg" | "weit" | "sprung" | "kein_weg" | "selbst") { const F = this.folge; if (!F) return; this.folge = null; if (this.folgeEl) this.folgeEl.hidden = true; if (grund) chatSystem(folgeEndeText(F.name, grund)); }
+  private folgenSchritt(dt: number) { const F = this.folge; if (!F) return; if (this.gesperrt) return;
+    if (kampfZuletzt() > F.seit) { this.folgenEnde("selbst"); return; } /* angegriffen oder selbst angegriffen */
+    const t = F.f.schritt(dt, this.ort, anschluss3D.spielerOrt(F.name), F.weg); if (t.tun === "ende") { this.folgenEnde(t.grund); return; }
+    if (t.tun === "gehen") F.weg = this.laufen(t.x, t.y); }
   halt() { this.rx = 0; this.ry = 0; this.tasten = {}; this.pfad = []; if (this.marke) this.marke.visible = false; this.stickWeg(); }
   teleportAbreise(): number { const f = this.figur as { teleport?: () => number }; return f.teleport ? f.teleport() : 0; }
   abblenden(ms: number, dann: () => void) { this.blende.style.transitionDuration = ms + "ms"; this.blende.classList.add("an"); setTimeout(dann, ms + 20); }
@@ -247,14 +352,14 @@ export class Spielwelt3D implements WeltKern {
   /* ───────────── für die gemeinsame Anbindung (anschluss.ts WeltKern) ───────────── */
   private beginn = performance.now();
   kampfNeu(region: string, wx: number, wy: number, gefallen: () => void, wartend: boolean) { return new WeltKampf3D(this, region, wx, wy, gefallen, wartend); }
-  mitspielerNeu(o: { versatz: { x: number; y: number }; karte: { breit: number; hoch: number } }) { return new Mitspieler3D(this.motor, o); }
+  mitspielerNeu(o: { versatz: { x: number; y: number }; karte: { breit: number; hoch: number } }) { return new Mitspieler3D(this.motor, { ...o, stamm: (zx, zy, px, py) => (this.holz ? this.holz.stammVersatz(zx, zy, px, py) : null) }); }
   eigeneBlase(text: string) { blase3d(this.motor, () => ({ x: this.ort.x, y: this.motor.hoehe(this.ort.x, this.ort.y) + HOEHE + 0.9, z: this.ort.y }), text); }
   seit() { return performance.now() - this.beginn; }
   versetzen(x: number, y: number) { anschluss3D.springen(); this.halt(); this.ort = { x, y }; this.motor.springen(x, y); void this.strom(); }
   blick() { return this.figur ? this.figur.blickWinkel : 0; }
   szeneStarten(key: string, daten: object) { if (key === "spiel") { const d = daten as { held?: string }; try { if (d.held) localStorage.setItem("ez_held", d.held); } catch { /* privat */ } location.href = "./?los=1" + serverZusatz(); } }
   springen(x: number, y: number) { if (this.gesperrt) return; anschluss3D.springen(); this.halt(); this.gesperrt = true;
-    this.abblenden(260, () => { this.ort = { x, y }; this.motor.springen(x, y); void this.strom(true).then(() => { const f = this.raster.naechstFrei(this.ort); if (f) this.ort = { x: f.x, y: f.y }; this.aufblenden(320); this.gesperrt = false; }); }); }
+    this.abblenden(260, () => { this.ort = { x, y }; this.motor.springen(x, y); { const f = this.figur as { ankunft?: () => void }; if (f.ankunft) f.ankunft(); } /* nach Lichtsäule (Freunde, Wegstein): die eigene Figur wieder zeigen (#53) */ void this.strom(true).then(() => { const f = this.raster.naechstFrei(this.ort); if (f) this.ort = { x: f.x, y: f.y }; this.aufblenden(320); this.gesperrt = false; }); }); }
   umsehen() {
     const o = this.ort, r = this.regionBei(o.x, o.y); let nah: { text: string; tat: () => void } | null = null;
     if (r) for (const a of r.ausgaenge) if (inZone(a.zone, o.x, o.y)) nah = { text: a.text, tat: () => this.reisen(a) };
@@ -269,8 +374,16 @@ export class Spielwelt3D implements WeltKern {
   interaktion(a: Interaktion): { text: string; tat: () => void } | null {
     const text = a.daten && typeof a.daten.text === "string" ? a.daten.text : "", tat = a.daten && typeof a.daten.tat === "string" ? a.daten.tat : "", knopf = a.daten && typeof a.daten.knopf === "string" ? a.daten.knopf : "";
     const ziel = a.daten && Array.isArray(a.daten.ziel) && a.daten.ziel.length === 2 ? (a.daten.ziel as number[]) : null;
+    if (istBankkiste(a.id)) { const K = BANKKISTEN.find((k) => k.id === a.id)!; return { text: "Bankkiste", tat: () => bankZeigen(K.name, true) }; } /* #167: nur ablegen und abheben */
     if (istBankschalter(a.id)) return { text: "Bank", tat: () => bankZeigen(a.id === "bankschalter" ? "Bankschalter Weidenhain" : "Bank der Waldmark") }; /* Bankschalter (shared/bank.ts): gleich die Bank, wie in OSRS */
-    if (ziel) return { text: /hinauf|hoch/i.test(knopf) ? "Hoch" : /hinab|hinunter|runter/i.test(knopf) ? "Runter" : knopf || "Hinabsteigen", tat: () => this.springen(ziel[0], ziel[1]) };
+    { const zu = this.quest ? this.quest.eingangZu(a.id) : null; if (zu) return { text: knopf || "Betreten", tat: () => { const el = $("#ez-dorf-hilfe"); el.textContent = zu; el.style.display = ""; } }; } /* Wappentür (#40): verschlossen */
+    if (ziel) { const S = SPRUENGE[a.id]; /* Phase 4: manche Sprünge erst mit Quest-Schalter (shared/bosse.ts) */
+      return { text: /hinauf|hoch/i.test(knopf) ? "Hoch" : /hinab|hinunter|runter/i.test(knopf) ? "Runter" : knopf || "Hinabsteigen",
+        tat: () => { if (S && !(questGeladen() && schalterAn((id) => questStandB(id), S.schalter))) { chatSystem(S.zu); return; }
+          /* #125: in einen Boss-Raum nach der Quest – erst wählen: öffentlich oder eigene Instanz; der Server bestätigt, dann hinein */
+          const I = questGeladen() ? INSTANZEN.find((d) => d.danach && imFeld(d.feld, ziel[0], ziel[1]) && schalterAn((id) => questStandB(id), d.danach)) : undefined;
+          if (I) { bossWahlFenster(I, (wahl) => { void bossWahlBitten(I.id, wahl).then((ok) => { if (ok && !this.gesperrt) this.springen(ziel[0], ziel[1]); }); }); return; }
+          this.springen(ziel[0], ziel[1]); } }; }
     if (tat) return { text: anschluss3D.knopf(tat, knopf || "Betreten"), tat: () => anschluss3D.tat(tat, this) };
     if (text) return { text: "Ansehen", tat: () => { const el = $("#ez-dorf-hilfe"); el.textContent = text; el.style.display = ""; } };
     return null;
@@ -279,12 +392,16 @@ export class Spielwelt3D implements WeltKern {
   private vorhaben: Stelle | null = null; private wahl: { el: HTMLElement; x: number; z: number } | null = null;
   /** Was ist an diesem Bodenpunkt zu tun? Die nächste Interaktion in ihrem Umkreis (mindestens gut ein Feld), sonst ein Ausgang, dessen Zone ihn enthält */
   anStelle(x: number, y: number): Stelle | null {
-    { const q = this.quest && this.quest.stelle(x, y); if (q) return q; } /* Questfiguren: „Mit … sprechen“ */
+    { const q = this.quest && this.quest.stelle(x, y); if (q) { const h = this.haendler && this.haendler.stelle(x, y); /* steht die Questfigur an einem Laden (Mira: Quest „Einsiedler“), bleibt der Laden im Menü erreichbar */
+      /* Entscheidung des Nutzers (28.11.): wie bei Händlern – kurz antippen grüßt mit „Laden ansehen“, lange drücken → „Sprechen“ ist das Quest-Gespräch */
+      return h ? { ...h, npc: false, reden: q.tat, mehr: [...(q.mehr || []), ...h.mehr] } : q; } } /* Questfiguren: „Mit … sprechen“ */
     { const h = this.haendler && this.haendler.stelle(x, y); if (h) return h; } /* Händler am Marktplatz: „Mit … sprechen“, dazu „Laden ansehen“ */
     { const b = this.bank && this.bank.stelle(x, y); if (b) return b; } /* Bankmitarbeiter: „Mit … sprechen“, dazu „Bank“ */
+    { const k = this.schiffe && this.schiffe.stelle(x, y); if (k) return k; } /* Kapitän: „Mit … sprechen“, dazu „Überfahrt“ */
     { const h = this.holz && this.holz.stelle(x, y); if (h) return h; }
     { const b = this.berg && this.berg.stelle(x, y); if (b) return b; }
     { const p = this.pflanzen && this.pflanzen.stelle(x, y); if (p) return p; }
+    { const p = this.kraeuter && this.kraeuter.stelle(x, y); if (p) return p; }
     { const p = this.lichter && this.lichter.stelle(x, y); if (p) return p; }
     { const p = this.fische && this.fische.stelle(x, y); if (p) return p; }
     { const p = this.wuermer && this.wuermer.stelle(x, y); if (p) return p; }
@@ -295,7 +412,7 @@ export class Spielwelt3D implements WeltKern {
         const da = () => Math.floor(d0.x) === Math.floor(this.ort.x) && Math.floor(d0.y) === Math.floor(this.ort.y) && !this.schrittZiel; /* auf dem Feld des Gegenstands stehen */
         if (hier.length === 1) return { x: d0.x, y: d0.y, text: name(d0), tat: () => aufheben(d0.i, this.ort), da };
         /* mehrere an derselben Stelle: je Gegenstand ein Knopf, ganz unten „Alles aufheben“ */
-        return { x: d0.x, y: d0.y, text: "", tat: () => {}, da, knoepfe: [...hier.map((d) => ({ text: name(d), tat: () => aufheben(d.i, this.ort) })), { text: "Alles aufheben", tat: () => aufheben(hier.map((d) => d.i), this.ort) }] }; } }
+        return { x: d0.x, y: d0.y, text: "", tat: () => {}, da, knoepfe: [...hier.map((d) => ({ text: name(d), tat: () => aufheben(d.i, this.ort) })), { text: hier.some((d) => d.h) ? "Alles nehmen" : "Alles aufheben", tat: () => aufheben(hier.map((d) => d.i), this.ort) } /* A3: am Todeshaufen „Alles nehmen“ */] }; } }
     const cx = Math.floor(x / C), cy = Math.floor(y / C); let best: Stelle | null = null, bd = Infinity;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const d = this.daten.get(chunkName(cx + dx, cy + dy)); if (!d || d === "holt") continue;
       for (const a of d.interaktionen) { const w = Math.hypot(a.x - x, a.y - y); if (w > (istBankschalter(a.id) ? 0.6 : Math.max(1.2, a.radius)) || w >= bd) continue; /* Bankschalter: nur der Schalter selbst, nicht der Boden davor (sonst öffnet die Bank beim Hinlaufen) */ const i = this.interaktion(a); if (!i) continue;
@@ -307,10 +424,11 @@ export class Spielwelt3D implements WeltKern {
    *  Säule über ihrem Punkt (so trifft auch ein Tipp auf die obere Treppe oder den Türrahmen). Die vorderste gewinnt. */
   stelleAmSchirm(px: number, py: number, nurFiguren = false): Stelle | null {
     const M = this.motor, o = this.ort, kand: { x: number; y: number; h: number; r: number }[] = [];
-    for (const p of [...(this.quest ? this.quest.punkte() : []), ...(this.haendler ? this.haendler.punkte() : []), ...(this.bank ? this.bank.punkte() : [])]) kand.push({ ...p, h: 2.2, r: 0.45 });
+    for (const p of [...(this.quest ? this.quest.punkte() : []), ...(this.haendler ? this.haendler.punkte() : []), ...(this.bank ? this.bank.punkte() : []), ...(this.schiffe ? this.schiffe.punkte() : [])]) kand.push({ ...p, h: 2.2, r: 0.45 });
     if (this.holz) for (const p of this.holz.punkte()) kand.push({ x: p.x, y: p.y, h: p.h, r: 0.8 });
     if (this.berg) for (const p of this.berg.punkte()) kand.push({ x: p.x, y: p.y, h: p.h, r: 0.7 });
     if (this.pflanzen) for (const p of this.pflanzen.punkte()) kand.push({ x: p.x, y: p.y, h: p.h, r: 0.6 });
+    if (this.kraeuter) for (const p of this.kraeuter.punkte()) kand.push({ x: p.x, y: p.y, h: p.h, r: 0.5 });
     if (this.lichter) for (const p of this.lichter.punkte()) kand.push({ x: p.x, y: p.y, h: p.h, r: 0.6 });
     if (this.fische) for (const p of this.fische.punkte()) kand.push({ x: p.x, y: p.y, h: 0.3, r: 0.8 });
     if (this.wuermer) for (const p of this.wuermer.punkte()) kand.push({ x: p.x, y: p.y, h: 0.3, r: 0.6 });
@@ -325,30 +443,39 @@ export class Spielwelt3D implements WeltKern {
     return best ? this.anStelle(best.k.x, best.k.y) : null; }
   /** Läuft man aus der Reichweite eines Gesprächs, endet es (Quest-Figuren und Händler) */
   private gespraechWeite() { if (!dialogOffen()) return; const wer = gespraechMit(); if (!wer) return;
-    const p = wer.startsWith("lokal:") ? ((this.haendler && this.haendler.ortVon(wer.slice(6))) || (this.bank && this.bank.ortVon(wer.slice(6))) || null) : this.quest ? this.quest.ortVon(wer) : null;
+    const p = wer.startsWith("lokal:") ? ((this.haendler && this.haendler.ortVon(wer.slice(6))) || (this.bank && this.bank.ortVon(wer.slice(6))) || (this.schiffe && this.schiffe.ortVon(wer.slice(6))) || null) : this.quest ? this.quest.ortVon(wer) : null;
     if (p && Math.hypot(p.x - this.ort.x, p.y - this.ort.y) > GESPRAECH_WEIT) { dialogSchliessen(true); chatSystem("Du hast dich entfernt – das Gespräch ist beendet."); } }
   /** Hingehen und dort handeln (ist man schon dort, sofort) */
-  ausfuehren(s: Stelle, tat: () => void, was?: string) { this.wahlWeg(); menueZu(); if (this.gesperrt) return; tatZeigen(was || tatText(s.text)); if (s.da()) { tat(); return; } this.gehe(s.x, s.y); this.vorhaben = this.pfad.length ? { ...s, tat } : null; }
+  ausfuehren(s: Stelle, tat: () => void, was?: string) { this.wahlWeg(); menueZu(); if (this.gesperrt) return; tatZeigen(was || tatText(s.text)); if (s.npc) { const v = this.vorFigur(s, tat); s = v; tat = v.tat; } if (s.da()) { tat(); return; } this.gehe(s.x, s.y); this.vorhaben = this.pfad.length ? { ...s, tat } : null; }
+  /** Zu einer Figur (Quest-NPC, Wache): Laufziel ist das freie Nachbarfeld ihres Felds, das dem Helden am nächsten liegt – nicht die Figur selbst; angekommen dreht er sich zu ihr (#63) */
+  private vorFigur(s: Stelle, tat: () => void): Stelle { const fx = s.x, fy = s.y, i0 = Math.floor(fx), j0 = Math.floor(fy), o = this.ort; let ziel: { x: number; y: number } | null = null, bd = Infinity;
+    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) { if (!di && !dj) continue; const p = { x: i0 + di + 0.5, y: j0 + dj + 0.5 }; if (!this.raster.begehbar(p.x, p.y)) continue; const d = Math.hypot(p.x - o.x, p.y - o.y); if (d < bd) { bd = d; ziel = p; } }
+    const z = ziel || { x: fx, y: fy }, nebenan = () => Math.abs(Math.floor(this.ort.x) - i0) <= 1 && Math.abs(Math.floor(this.ort.y) - j0) <= 1 && (Math.floor(this.ort.x) !== i0 || Math.floor(this.ort.y) !== j0);
+    return { ...s, x: z.x, y: z.y, da: () => s.da() && (nebenan() || !ziel) && !this.schrittZiel, tat: () => { this.figur.blick(fx - this.ort.x, fy - this.ort.y); tat(); } }; }
   /** Aktionsmenü (Pergament) für alles an diesem Bildschirmpunkt: Mitspieler, Gegner, Figuren, Gegenstände am Boden, Treppen/Türen/Ausgänge – und „Hierhin gehen“ */
   menueBei(px: number, py: number) { const b = this.motor.boden(px, py), gr: Gruppe[] = [], konto = Boolean(ichName());
     const d = anschluss3D.spielerBei(px, py);
     if (d) gr.push({ kopf: d.n, ...(d.s ? { lv: { text: `(Level ${d.s})`, farbe: "#f3ead2" } } : {}), farbe: FARBE.spieler, aktionen: [
       ...(konto && d.s ? [{ text: "Flüstern", sym: "✉️", tat: () => fluestern(d.i, d.n) }, { text: "Freund hinzufügen", sym: "➕", tat: () => { void freundHinzufuegen(d.n).then((t) => { if (t) chatSystem(t); }); } }] : []),
-      { text: "Untersuchen", sym: "🔍", tat: () => anschluss3D.spielerKarteZeigen(this, d) }] });
+      { text: "Untersuchen", sym: "🔍", tat: () => anschluss3D.spielerKarteZeigen(this, d) },
+      ...(d.n && d.n !== ichName() ? [{ text: "Folgen", sym: "👣", tat: () => this.folgen(d.n) }, ...(konto ? [{ text: "Handeln", sym: "🤝", tat: () => this.handeln(d.n) }] : [])] : [])] });
     { const t = anschluss3D.kampfAmSchirm(px, py); if (t && t.team !== 0) { const M = t.typ && !t.held ? (MONSTER[t.typ] as { info?: string } | undefined) : undefined; /* Untersuchen (Bestiarium): Text zum Wesen; der Mooshocker zählt für Quest 02 */
-        gr.push({ kopf: t.name, lv: { text: `(Level ${t.stufe})`, farbe: levelFarbe(t.stufe - eigenesLv()) }, farbe: FARBE.gegner, aktionen: [{ text: "Angreifen", sym: "⚔️", tat: () => { tatZeigen(`Angreifen: ${t.name}`); anschluss3D.kampfAntippenSchirm(px, py); } },
-          ...(M && M.info ? [{ text: "Untersuchen", sym: "🔍", tat: () => { chatSystem(`${t.name}: ${M.info}`); window.dispatchEvent(new CustomEvent("ez-qtext", { detail: `${t.name}: ${M.info}` })); untersuchtMelden(t.typ!, { x: this.ort.x, y: this.ort.y }); } }] : [])] }); } /* ganze Figur */
-      else if (b) { const g = anschluss3D.kampfZielBei(b.x, b.z); if (g) gr.push({ kopf: g.name, farbe: FARBE.gegner, aktionen: [{ text: "Angreifen", sym: "⚔️", tat: () => { anschluss3D.kampfAntippen(b.x, b.z); } }] }); } }
+        gr.push({ kopf: t.name, lv: { text: `Lvl ${t.stufe}`, farbe: (t.farbe || levelFarbe(t.stufe - eigenesLv())) }, farbe: FARBE.gegner, aktionen: [{ text: "Angreifen", sym: "⚔️", tat: () => { tatZeigen(`Angriff: ${t.name}`, { text: `Lvl ${t.stufe}`, farbe: (t.farbe || levelFarbe(t.stufe - eigenesLv())) }); anschluss3D.kampfZiel(t.id); } }, /* den Gegner selbst, nicht die Bildschirmstelle – er kann inzwischen weitergelaufen sein (#109) */
+          ...(M && M.info ? [{ text: "Untersuchen", sym: "🔍", tat: () => { const L = gegnerLv(t.typ!), kopf = `${t.name} (Lvl ${t.stufe}${L.text ? ", " + L.text : ""})`; chatSystem(`${kopf}: ${M.info}`); window.dispatchEvent(new CustomEvent("ez-qtext", { detail: `${kopf}: ${M.info}` })); untersuchtMelden(t.typ!, { x: this.ort.x, y: this.ort.y }); } }] : [])] }); } /* ganze Figur */
+      else if (b) { const g = anschluss3D.kampfZielBei(b.x, b.z); if (g) gr.push({ kopf: g.name, lv: { text: `Lvl ${g.stufe}`, farbe: (g.farbe || levelFarbe(g.stufe - eigenesLv())) } /* wie beim Antippen der Figur (#97) */, farbe: FARBE.gegner, aktionen: [{ text: "Angreifen", sym: "⚔️", tat: () => { anschluss3D.kampfAntippen(b.x, b.z); } }] }); } }
     if (b) {
       const stBoden = this.stelleAmSchirm(px, py, true) || this.anStelle(b.x, b.z), st = stBoden || this.stelleAmSchirm(px, py), gehenZuerst = !stBoden && Boolean(st); /* ganze Figur; Treppe/Tür auch über ihrer Höhe – dann aber „Hierhin gehen“ zuerst */
       if (st) { const boden = this.bodenHier(b.x, b.z);
-        if (boden) gr.push({ kopf: boden.hier.length > 1 ? `Am Boden · ${boden.hier.length} Gegenstände` : (GEGENSTAENDE[boden.d0.g] ? GEGENSTAENDE[boden.d0.g].name : boden.d0.g), farbe: FARBE.ding, liste: true, aktionen: [
+        if (boden) gr.push({ kopf: boden.hier.some((x) => x.h && todesorte().some((t) => t.id === x.h)) ? `Deine Sachen · ${boden.hier.length} ${boden.hier.length > 1 ? "Gegenstände" : "Gegenstand"}` /* A3: eigener Todeshaufen */ : boden.hier.length > 1 ? `Am Boden · ${boden.hier.length} Gegenstände` : (GEGENSTAENDE[boden.d0.g] ? GEGENSTAENDE[boden.d0.g].name : boden.d0.g), farbe: FARBE.ding, liste: true, aktionen: [
           ...boden.hier.map((x) => { const G = GEGENSTAENDE[x.g]; return { text: G ? G.name : x.g, sym: "✋", anzahl: x.n, farbe: G && SELTENHEITEN[G.seltenheit] ? SELTENHEITEN[G.seltenheit].farbe : undefined, tat: () => this.ausfuehren(st, () => aufheben(x.i, this.ort), `Aufheben: ${G ? G.name : x.g}`), lupe: () => gegenstandUntersuchen(x.g) }; }),
-          ...(boden.hier.length > 1 ? [{ text: "Alles aufheben", sym: "✋", haupt: true, tat: () => this.ausfuehren(st, () => aufheben(boden.hier.map((x) => x.i), this.ort), "Aufheben: alles") }] : [])] });
+          ...(boden.hier.length > 1 ? [{ text: boden.hier.some((x) => x.h) ? "Alles nehmen" : "Alles aufheben" /* A3: am Todeshaufen */, sym: "✋", haupt: true, tat: () => this.ausfuehren(st, () => aufheben(boden.hier.map((x) => x.i), this.ort), "Aufheben: alles") }] : [])] });
         else { const n = /^Mit (.+) sprechen$/.exec(st.text);
-          gr.push(n ? { kopf: n[1], farbe: FARBE.figur, aktionen: [{ text: "Sprechen", sym: "💬", tat: () => this.ausfuehren(st, st.tat) }, ...(st.mehr || []).map((m) => ({ text: m.text, sym: m.sym, tat: () => this.ausfuehren(st, m.tat, `${m.text}: ${n[1]}`) }))] } : { kopf: st.text, farbe: FARBE.objekt, aktionen: [{ text: st.text, sym: "➜", tat: () => this.ausfuehren(st, st.tat) }] }); } }
+          gr.push(n ? { kopf: n[1], farbe: FARBE.figur, aktionen: [{ text: "Sprechen", sym: "💬", tat: () => this.ausfuehren(st, st.reden || st.tat) }, ...(st.mehr || []).map((m) => ({ text: m.text, sym: m.sym, tat: () => this.ausfuehren(st, m.tat, `${m.text}: ${n[1]}`) }))] } : { kopf: st.text, farbe: FARBE.objekt, aktionen: [{ text: st.text, sym: "➜", tat: () => this.ausfuehren(st, st.tat) }] }); } }
       const gehen = { text: "Hierhin gehen", sym: "👣", tat: () => { this.wahlWeg(); this.gehe(b.x, b.z); } };
       if (gehenZuerst) gr.splice(Math.max(0, gr.findIndex((g) => g.farbe === FARBE.objekt || g.farbe === FARBE.figur)), 0, { kopf: "Hier", farbe: FARBE.objekt, aktionen: [gehen] }); else gr.push({ kopf: "", aktionen: [gehen] }); }
+    if (b) { const P = this.meinPet, inv = inventar(); /* #170: das eigene Pet wegschicken; am eigenen Helden ein gefundenes rufen */
+      if (P && Math.hypot(P.x - b.x, P.z - b.z) <= 1.3) gr.unshift({ kopf: PETS[P.id].name, farbe: FARBE.figur, aktionen: [{ text: "Wegschicken", sym: "👋", tat: () => { petBitten(null); } }] });
+      else if (Math.hypot(this.ort.x - b.x, this.ort.y - b.z) <= 1.2 && (inv.pets || []).some((p) => p !== inv.petAktiv && inv.rucksack.includes(petGegenstand(p)))) gr.push({ kopf: "Begleiter", farbe: FARBE.figur, aktionen: (inv.pets || []).filter((p) => p !== inv.petAktiv && PETS[p] && inv.rucksack.includes(petGegenstand(p))) /* nur, was im Rucksack ist (#170) */.map((p) => ({ text: `${PETS[p].name} rufen`, sym: "🐾", tat: () => { petBitten(p); } })) }); }
     aktionsMenue(px, py, gr); }
   /** Gegenstände am Boden beim Punkt: der nächste (bis gut ein Feld) und alles auf seinem Feld */
   bodenHier(x: number, y: number): { d0: BodenDing; hier: BodenDing[] } | null { let b: BodenDing | null = null, bd = 1.2; for (const d of bodenListe()) { const w = Math.hypot(d.x - x, d.y - y); if (w <= bd) { bd = w; b = d; } }
@@ -362,17 +489,23 @@ export class Spielwelt3D implements WeltKern {
   wahlWeg() { if (this.wahl) { this.wahl.el.remove(); this.wahl = null; } }
   /* ───────────── Gegenstände am Boden: ein kleiner Beutel mit Namen ───────────── */
   private bodenBild = new Map<number, { g: THREE.Group; nm: HTMLElement; d: BodenDing }>();
-  private bodenZeichnen() { const da = new Set<number>();
+  private bodenZeichnen() { const da = new Set<number>(), haufen = new Map<number, number[]>(); /* A3 Tod: Teile eines Todeshaufens tragen ein gemeinsames Schild */
+    for (const d of bodenListe()) if (d.h) haufen.set(d.h, [...(haufen.get(d.h) || []), d.i]);
     for (const d of bodenListe()) { da.add(d.i); let b = this.bodenBild.get(d.i);
       if (!b && GEGENSTAENDE[d.g] && GEGENSTAENDE[d.g].modell3d) { const g = new THREE.Group(); this.motor.szene.add(g); const nm = document.createElement("div"), G = GEGENSTAENDE[d.g]; nm.className = "ez-name3d boden"; nm.textContent = G.name + (d.n > 1 ? " ×" + d.n : "");
         modellLaden(G.modell3d!).then((m) => { const c = m.clone(true); const box = new THREE.Box3().setFromObject(c), gr = Math.max(0.001, box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z); c.scale.setScalar(0.6 / gr); /* nach der größten Ausdehnung: flache Dinge (Kuhhaut) werden sonst riesig */ c.traverse((o) => { o.castShadow = true; }); g.add(c); }).catch(() => { /* ohne Modell: nur der Name */ });
         b = { g, nm, d }; this.bodenBild.set(d.i, b); }
+      if (!b && GEGENSTAENDE[d.g] && GEGENSTAENDE[d.g].bild) { /* #196: ohne 3D-Modell das Bild des Gegenstands (wie im Rucksack), stehend – vorher ein Beutel, der wie ein Krug aussah (Kupfererz, 310 von 361 Gegenständen) */
+        const G = GEGENSTAENDE[d.g], g = new THREE.Group(), sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: bodenTextur(G.bild!), transparent: true, alphaTest: 0.05 })); sp.scale.set(0.6, 0.6, 1); sp.position.y = 0.32; sp.userData.bodenBild = G.bild; g.add(sp); this.motor.szene.add(g);
+        const nm = document.createElement("div"); nm.className = "ez-name3d boden"; nm.textContent = G.name + (d.n > 1 ? " ×" + d.n : ""); b = { g, nm, d }; this.bodenBild.set(d.i, b); }
       if (!b) { const g = new THREE.Group(), stoff = new THREE.MeshStandardMaterial({ color: 0x8a6236, roughness: 0.9 }), schnur = new THREE.MeshStandardMaterial({ color: 0xd8b25a, roughness: 0.5, metalness: 0.4 });
         const sack = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 10), stoff); sack.scale.set(1, 0.85, 1); sack.position.y = 0.2; const hals = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.12, 0.14, 10), stoff); hals.position.y = 0.43;
         const band = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 6, 14), schnur); band.rotation.x = Math.PI / 2; band.position.y = 0.42; g.add(sack, hals, band); g.traverse((o) => { o.castShadow = true; }); this.motor.szene.add(g);
         const nm = document.createElement("div"), G = GEGENSTAENDE[d.g]; nm.className = "ez-name3d boden"; nm.textContent = (G ? G.name : d.g) + (d.n > 1 ? " ×" + d.n : ""); b = { g, nm, d }; this.bodenBild.set(d.i, b); }
-      b.d = d; const h = this.motor.hoehe(d.x, d.y); b.g.position.set(d.x, h, d.y); b.g.rotation.y = performance.now() / 1600 + d.i; schildAn(b.nm, this.motor, d.x, h + 0.75, d.y); }
-    for (const [i, b] of this.bodenBild) if (!da.has(i)) { this.motor.szene.remove(b.g); b.g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } }); b.nm.remove(); this.bodenBild.delete(i); } }
+      b.d = d; const h = this.motor.hoehe(d.x, d.y); b.g.position.set(d.x, h, d.y); b.g.rotation.y = performance.now() / 1600 + d.i; schildAn(b.nm, this.motor, d.x, h + 0.75, d.y);
+      if (d.h) { const teile = haufen.get(d.h) || [], erster = teile[0] === d.i; b.nm.style.display = erster ? "" : "none";
+        if (erster) { const t = `${todesorte().some((x) => x.id === d.h) ? "Deine Sachen" : "Habseligkeiten"}${teile.length > 1 ? ` (${teile.length})` : ""}`; if (b.nm.textContent !== t) b.nm.textContent = t; } } }
+    for (const [i, b] of this.bodenBild) if (!da.has(i)) { this.motor.szene.remove(b.g); b.g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } else if ((o as THREE.Sprite).isSprite) (o as THREE.Sprite).material.dispose(); /* die Textur bleibt im Zwischenspeicher */ }); b.nm.remove(); this.bodenBild.delete(i); } }
   private wahlFolgen() { const w = this.wahl; if (w) schildAn(w.el, this.motor, w.x, this.motor.hoehe(w.x, w.z) + 1.3, w.z); }
   reisen(a: Ausgang) {
     if (WELT.ausgang && WELT.ausgang(a)) return;
@@ -391,10 +524,10 @@ export class Spielwelt3D implements WeltKern {
     const R = rund.clientWidth, f = k.offsetWidth / (r.region.chunks[0] * C); if (!R || !f) return; const c = this.karteLeinwand, g = this.motor.gieren;
     /* Neu zeichnen nur, wenn nötig: nach Bewegung (> 1 Feld) oder Drehung, höchstens alle 500 ms (Handy 700 ms) – dazwischen gleitet das Bild mit; sonst spätestens alle 2 s (Mitspieler, Marken) */
     const alt = this.karteStand, seit = performance.now() - this.karteZeit, bewegt = !alt || Math.hypot(this.ort.x - alt.x, this.ort.y - alt.y) > 1 || Math.abs(g - alt.g) > 0.03 || alt.massstab !== f;
-    if (!alt || (bewegt && seit > (HANDY_KARTE ? 700 : 500)) || seit > 2000) { this.karteZeit = performance.now();
-      const n = Math.min(320, Math.round(R * KARTE_RAND * Math.min(1.5, devicePixelRatio || 1))); if (c.width !== n) { c.width = n; c.height = n; }
+    if (!alt || (bewegt && seit > (HANDY_KARTE ? 1200 : 500)) || seit > (HANDY_KARTE ? 4000 : 2000)) { this.karteZeit = performance.now(); /* #103: auf dem Handy seltener (ein zweites Bild der ganzen Szene kostet) */
+      const n = Math.min(HANDY_KARTE ? 200 : 320, Math.round(R * KARTE_RAND * Math.min(HANDY_KARTE ? 1 : 1.5, devicePixelRatio || 1))); if (c.width !== n) { c.width = n; c.height = n; }
       const stand = { x: this.ort.x, y: this.ort.y, g, massstab: f }, felder = (R * KARTE_RAND) / f;
-      this.motor.karteZeichnen(c, felder, () => { this.symboleMalen(c, felder, stand, g); if (this.quest) this.quest.karteMarke(c, felder, stand, g); this.karteStand = stand; }); }
+      this.motor.karteZeichnen(c, felder, () => { this.symboleMalen(c, felder, stand, g); todMalen(c, felder, stand, g); if (this.quest) this.quest.karteMarke(c, felder, stand, g); this.karteStand = stand; }); }
     if (!this.karteStand) return;
     /* Verschiebung seit dem Zeichnen in Bildpunkten des gezeichneten Bilds (oben = Blickrichtung beim Zeichnen) und Drehung um den Unterschied der Kamera */
     const S = this.karteStand, dx = this.ort.x - S.x, dy = this.ort.y - S.y, rx = Math.cos(S.g), rz = -Math.sin(S.g), ux = -Math.sin(S.g), uz = -Math.cos(S.g);
@@ -417,7 +550,7 @@ export class Spielwelt3D implements WeltKern {
   schrittZiel: { x: number; y: number } | null = null; private schrittOrt: { x: number; y: number } | null = null;
   private feldSchritte(dt: number, richtung: [number, number] | null): boolean {
     const o = this.ort; if (this.schrittOrt !== o) { this.schrittZiel = null; this.schrittOrt = o; } /* versetzt (Teleport, Ausgang, Kampfgebiet): neu anfangen */
-    const fels = (i: number, j: number) => this.raster.fels(i, j); let rest = GEHEN_TEMPO * this.ausdauer.faktor * dt, bewegt = false;
+    const fels = (i: number, j: number) => this.raster.fels(i, j); let rest = GEHEN_TEMPO * this.ausdauer.faktor * tempoMal(inventar().wirkungen) * dt, bewegt = false; /* #180 Leichtfuß */
     for (let n = 0; n < 6 && rest > 1e-9; n++) {
       if (!this.schrittZiel) { const i = Math.floor(o.x), j = Math.floor(o.y);
         if (richtung) { const r = richtungsSchritt(richtung[0], richtung[1]); let z: { x: number; y: number } | null = null;
@@ -430,8 +563,19 @@ export class Spielwelt3D implements WeltKern {
       if (d <= rest + 1e-9) { o.x = z.x; o.y = z.y; rest -= d; this.schrittZiel = null; if (!this.pfad.length && !richtung) this.marke.visible = false; }
       else { o.x += (z.x - o.x) / d * rest; o.y += (z.y - o.y) / d * rest; rest = 0; } }
     return bewegt; }
-  private bild(dt: number) { this.simZeit += dt; if (this.quest) this.quest.schritt(dt); if (this.haendler) this.haendler.schritt(dt); if (this.bank) this.bank.schritt(dt); if (this.holz) this.holz.schritt(dt); if (this.berg) this.berg.schritt(dt); if (this.pflanzen) this.pflanzen.schritt(dt); if (this.lichter) this.lichter.schritt(dt); if (this.fische) this.fische.schritt(dt); if (this.wuermer) this.wuermer.schritt(dt); if (this.handwerk) this.handwerk.schritt(dt); this.gespraechWeite();
+  /** Geladene Waffe „(s)“ (#47): alle 0,5 s nachsehen, ob die angelegte Waffe Ladungen hat – dann leuchtet sie (unter 2 Ladungen flackert es) */
+  private ladungT = 0;
+  private ladungPruefen(dt: number): void { this.ladungT -= dt; if (this.ladungT > 0) return; this.ladungT = 0.5; const f = this.figur as { aufladen?: (an: boolean, rest?: number) => void };
+    if (!f || !f.aufladen) return; const d = inventar().angelegtD, n = (d && d.waffe && d.waffe.ladungen) || 0; f.aufladen(n > 0, Math.min(1, n / 10)); }
+  /* #170: das eigene Pet folgt dem Helden (inventar().petAktiv) */
+  private meinPet: PetFigur | null = null;
+  private petSchritt(dt: number) { const id = inventar().petAktiv;
+    if (this.meinPet && this.meinPet.id !== id) { this.motor.szene.remove(this.meinPet.npc.gruppe); this.meinPet = null; }
+    if (id && PETS[id] && !this.meinPet) { this.meinPet = new PetFigur(this.motor, id, this.ort.x, this.ort.y); this.motor.szene.add(this.meinPet.npc.gruppe); }
+    if (this.meinPet) this.meinPet.schritt(dt, { x: this.ort.x, z: this.ort.y }); }
+  private bild(dt: number) { if (this.schiffe) this.schiffe.schritt(dt); this.petSchritt(dt); this.simZeit += dt; this.ladungPruefen(dt); if (this.quest) this.quest.schritt(dt); if (this.haendler) this.haendler.schritt(dt); if (this.bank) this.bank.schritt(dt); if (this.holz) this.holz.schritt(dt); if (this.berg) this.berg.schritt(dt); if (this.pflanzen) this.pflanzen.schritt(dt); if (this.kraeuter) this.kraeuter.schritt(dt); if (this.lichter) this.lichter.schritt(dt); if (this.fische) this.fische.schritt(dt); if (this.wuermer) this.wuermer.schritt(dt); if (this.handwerk) this.handwerk.schritt(dt); this.gespraechWeite();
     const o = this.ort; let [rx, ry] = this.gesperrt ? [0, 0] : this.welt(this.rx, this.ry); const direkt = Math.hypot(rx, ry) > 0.05, richtung: [number, number] | null = direkt ? [rx, ry] : null;
+    if (direkt) { this.folgenEnde("selbst"); this.handelZiel = null; } else { this.folgenSchritt(dt); this.handelSchritt(); } /* selbst steuern: Folgen endet; sonst das nächste Laufziel hinter dem anderen */
     if (direkt) { this.pfad = []; this.marke.visible = false; }
     else if (this.imKampf && this.pfad.length) { const z = this.pfad[0], dx = z.x - o.x, dy = z.y - o.y, l = Math.hypot(dx, dy);
       if (l < this.naechst - 0.03) { this.naechst = l; this.stillstand = 0; } else this.stillstand += dt;
@@ -445,7 +589,7 @@ export class Spielwelt3D implements WeltKern {
     if (faehrt && (!fremd || direkt)) this.figur.blick(rx, ry); /* im Kampfgebiet beim Klicklaufen: Blick in die Richtung, in die der Server ihn wirklich bewegt (unten) – nicht zum Wegpunkt, der hinter ihm liegen kann */
     this.laeuft = fremd ? this.laeuftFremd : faehrt; this.figur.setze(this.schildHoch ? (this.laeuft ? "schild_laufen" : "block") : this.laeuft ? (this.ausdauer.faktor > 1 ? "rennen" : "laufen") : "ruhe"); /* Sprint: Rennen */
     this.vorher = vorher;
-    const y = this.motor.hoehe(o.x, o.y); this.motor.held.x = o.x; this.motor.held.z = o.y; this.figur.stelle(o.x, y, o.y); this.figur.schritt(dt * 1000, this.motor.gieren); this.marke.rotation.z += dt;
+    const y = this.motor.hoehe(o.x, o.y); this.motor.held.x = o.x; this.motor.held.z = o.y; { const v = this.holz ? this.holz.versatz() : { x: 0, y: 0 }; this.figur.stelle(o.x + v.x, this.motor.hoehe(o.x + v.x, o.y + v.y), o.y + v.y); } /* #213: beim Holzfällen sichtbar vom Stamm weg */ this.figur.schritt(dt * 1000, this.motor.gieren); this.marke.rotation.z += dt;
     if (performance.now() - this.letzterStrom > 400) { this.letzterStrom = performance.now(); void this.strom(); }
     this.umsehen(); this.wahlFolgen(); this.bodenZeichnen(); this.regionZeigen();
     { const r = this.regionBei(o.x, o.y), pk = $("#ez-karte-punkt"); if (r && pk) { pk.style.left = (100 * (o.x / C - r.region.ursprung[0]) / r.region.chunks[0]) + "%"; pk.style.top = (100 * (o.y / C - r.region.ursprung[1]) / r.region.chunks[1]) + "%"; } }

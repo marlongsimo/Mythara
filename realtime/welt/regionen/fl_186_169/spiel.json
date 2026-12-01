@@ -1,16 +1,522 @@
 {
  "start": [
   [
-   240.0,
-   224.0
+   240,
+   224
   ]
  ],
  "figuren": [],
  "spawnzonen": [],
  "ausgaenge": [],
  "kollision": {
-  "sperren": [],
-  "freigeben": []
+  "sperren": [
+   {
+    "art": "rechteck",
+    "x0": 250,
+    "y0": 387,
+    "x1": 251,
+    "y1": 388
+   },
+   {
+    "art": "rechteck",
+    "x0": 244,
+    "y0": 385,
+    "x1": 245,
+    "y1": 386
+   },
+   {
+    "art": "rechteck",
+    "x0": 249,
+    "y0": 381,
+    "x1": 250,
+    "y1": 382
+   },
+   {
+    "art": "rechteck",
+    "x0": 238,
+    "y0": 368,
+    "x1": 239,
+    "y1": 369
+   },
+   {
+    "art": "rechteck",
+    "x0": 234,
+    "y0": 368,
+    "x1": 235,
+    "y1": 369
+   },
+   {
+    "art": "rechteck",
+    "x0": 235,
+    "y0": 364,
+    "x1": 236,
+    "y1": 365
+   },
+   {
+    "art": "rechteck",
+    "x0": 409,
+    "y0": 372,
+    "x1": 410,
+    "y1": 373
+   },
+   {
+    "art": "rechteck",
+    "x0": 404,
+    "y0": 373,
+    "x1": 405,
+    "y1": 374
+   },
+   {
+    "art": "rechteck",
+    "x0": 406,
+    "y0": 369,
+    "x1": 407,
+    "y1": 370
+   }
+  ],
+  "freigeben": [
+   {
+    "art": "rechteck",
+    "x0": 376,
+    "y0": 434.7,
+    "x1": 383.9,
+    "y1": 437.3
+   }
+  ]
  },
- "interaktionen": []
+ "interaktionen": [
+  {
+   "id": "kernbaum_tal",
+   "art": "lesen",
+   "x": 296,
+   "y": 372,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Tal, in dem der Wind schweigt. Die Kernbäume stehen hier dicht und gerade."
+   }
+  },
+  {
+   "id": "huegelgrund_bank_tuer",
+   "art": "lesen",
+   "x": 201,
+   "y": 395.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Bank von Hügelgrund – ein Steinhaus mit Eisengittern vor den Fenstern."
+   }
+  },
+  {
+   "id": "huegelgrund_gasthaus",
+   "art": "lesen",
+   "x": 226,
+   "y": 394.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Das Gasthaus „Zum Hügelgrab“. Am Herd brodelt Graupensuppe."
+   }
+  },
+  {
+   "id": "huegelgrund",
+   "art": "lesen",
+   "x": 215.5,
+   "y": 393.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hügelgrund. Ein Dorf zwischen den alten Hügelgräbern und dem stillen Kernbaum-Tal – die Leute hier grüßen die Toten, bevor sie die Lebenden grüßen."
+   }
+  },
+  {
+   "id": "weiherhof_bankkiste",
+   "art": "lesen",
+   "x": 391,
+   "y": 426.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Bankkiste vom Weiherhof. Was du einlegst, liegt auf deinem Konto."
+   }
+  },
+  {
+   "id": "fischplatz_weiherhof_steg",
+   "art": "lesen",
+   "x": 378.5,
+   "y": 434.5,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Am Westufer, neben dem Steg, beißen die Moorhechte.",
+    "fisch": "moorhecht",
+    "stufe": 20
+   }
+  },
+  {
+   "id": "fischplatz_weiherhof_ost",
+   "art": "lesen",
+   "x": 402.5,
+   "y": 436.5,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Am Ostufer des Weihers ziehen Mühlbarsche.",
+    "fisch": "muehlbarsch",
+    "stufe": 10
+   }
+  },
+  {
+   "id": "fischplatz_weiherhof_sued",
+   "art": "lesen",
+   "x": 391.5,
+   "y": 442.5,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "In der tiefen Mitte des Weihers steht ein alter Wels.",
+    "fisch": "wels",
+    "stufe": 45
+   }
+  },
+  {
+   "id": "weiherhof",
+   "art": "lesen",
+   "x": 389,
+   "y": 425.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Weiherhof. Ein Fischerhof an einem dunklen Weiher – das einzige stehende Wasser weit und breit."
+   }
+  },
+  {
+   "id": "reifbach_bankkiste",
+   "art": "lesen",
+   "x": 466,
+   "y": 317.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Bankkiste von Reifbach, salzverkrustet. Was du einlegst, liegt auf deinem Konto."
+   }
+  },
+  {
+   "id": "reifbach",
+   "art": "lesen",
+   "x": 473.5,
+   "y": 317.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Reifbach. Wo der kalte Bach ins Meer fällt, räuchern drei Familien ihren Fang – im Winter liegt Reif auf den Netzen."
+   }
+  },
+  {
+   "id": "fischplatz_reifbach_bach",
+   "art": "lesen",
+   "x": 442.5,
+   "y": 335.5,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Im Reifbach schießen kleine Bachlinge zwischen den Steinen.",
+    "fisch": "bachling",
+    "stufe": 1
+   }
+  },
+  {
+   "id": "fischplatz_reifbach_bach_unten",
+   "art": "lesen",
+   "x": 451.5,
+   "y": 314.5,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Am Unterlauf des Reifbachs stehen Mühlbarsche.",
+    "fisch": "muehlbarsch",
+    "stufe": 10
+   }
+  },
+  {
+   "id": "fischplatz_reifbach_bucht",
+   "art": "lesen",
+   "x": 459.5,
+   "y": 297.5,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "In der Bucht vor Reifbach ziehen Heringsschwärme.",
+    "fisch": "hering",
+    "stufe": 20
+   }
+  },
+  {
+   "id": "rast_talweg",
+   "art": "lesen",
+   "x": 356.5,
+   "y": 386.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Rastplatz am Weg. Asche im Steinring, ein Stamm zum Sitzen – Hirten und Händler ruhen hier."
+   }
+  },
+  {
+   "id": "ko_62_l",
+   "art": "lesen",
+   "x": 346.0,
+   "y": 9.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hünengrab. Ein Grab aus Steinplatten, älter als jede Karte. Der Wind pfeift durch die Fugen."
+   }
+  },
+  {
+   "id": "ko_63_l",
+   "art": "lesen",
+   "x": 232.0,
+   "y": 176.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Windharfe. Ein verlassener Turm, durch dessen Ritzen der Wind singt. In Sturmnächten hört man ihn bis Grauwacht."
+   }
+  },
+  {
+   "id": "ko_64_l",
+   "art": "lesen",
+   "x": 46.0,
+   "y": 348.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Krähenbaum. Ein toter Baum voller Krähen. Die Heideleute hängen Knochen hinein – gegen den Frost."
+   }
+  },
+  {
+   "id": "ko_72_l",
+   "art": "lesen",
+   "x": 447.92,
+   "y": 370.68,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Schwarzhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_74_l",
+   "art": "lesen",
+   "x": 277.0,
+   "y": 313.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wolfsnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_82_l",
+   "art": "lesen",
+   "x": 187.0,
+   "y": 322.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hinterm Wald. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_84_l",
+   "art": "lesen",
+   "x": 273.0,
+   "y": 88.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Torfkate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  },
+  {
+   "id": "ko_93_l",
+   "art": "lesen",
+   "x": 379.0,
+   "y": 316.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Elsterstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_109_l",
+   "art": "lesen",
+   "x": 340.0,
+   "y": 376.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Am Krummen Pfad. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_112_l",
+   "art": "lesen",
+   "x": 126.0,
+   "y": 439.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Borstschrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_114_l",
+   "art": "lesen",
+   "x": 126.0,
+   "y": 307.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Schrein der Ertrunkenen. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_127_l",
+   "art": "lesen",
+   "x": 223.0,
+   "y": 268.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wegelagerer. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_129_l",
+   "art": "lesen",
+   "x": 162.0,
+   "y": 391.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Alter Turm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_132_l",
+   "art": "lesen",
+   "x": 237.0,
+   "y": 355.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Erikahof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_138_l",
+   "art": "lesen",
+   "x": 201.0,
+   "y": 442.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wacholderwarte. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_141_l",
+   "art": "lesen",
+   "x": 85.0,
+   "y": 388.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Pfeifenstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_147_l",
+   "art": "lesen",
+   "x": 165.0,
+   "y": 259.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Fuchsloch. Ein dunkler Spalt im Fels. Kalte Luft weht heraus."
+   }
+  },
+  {
+   "id": "ko_153_l",
+   "art": "lesen",
+   "x": 307.0,
+   "y": 433.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Blutstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_156_l",
+   "art": "lesen",
+   "x": 282.0,
+   "y": 166.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Reusenhütte. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  },
+  {
+   "id": "ko_158_l",
+   "art": "lesen",
+   "x": 312.0,
+   "y": 52.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Heidefeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_159_l",
+   "art": "lesen",
+   "x": 432.0,
+   "y": 292.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Nebelkate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  },
+  {
+   "id": "ko_161_l",
+   "art": "lesen",
+   "x": 333.0,
+   "y": 295.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Feuer am Kap. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  }
+ ],
+ "senken": [
+  {
+   "x": 236.1,
+   "y": 367.1,
+   "r": 5,
+   "tiefe": 1.1
+  },
+  {
+   "x": 406.7,
+   "y": 371.7,
+   "r": 5,
+   "tiefe": 1.1
+  }
+ ]
 }

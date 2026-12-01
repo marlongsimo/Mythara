@@ -12,5 +12,193 @@
   "sperren": [],
   "freigeben": []
  },
- "interaktionen": []
+ "interaktionen": [
+  {
+   "id": "ko_494_l",
+   "art": "lesen",
+   "x": 280.0,
+   "y": 162.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Adlerhorst. Ein Felsturm, auf dem seit Menschengedenken dieselben Adler nisten. Wer hinaufsteigt, sieht bis Grauwacht."
+   }
+  },
+  {
+   "id": "ko_500_l",
+   "art": "lesen",
+   "x": 216.0,
+   "y": 123.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Karschrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_503_l",
+   "art": "lesen",
+   "x": 282.0,
+   "y": 246.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Schrein am Wildbach. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_505_l",
+   "art": "lesen",
+   "x": 156.0,
+   "y": 231.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Schieferkate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  },
+  {
+   "id": "ko_506_l",
+   "art": "lesen",
+   "x": 22.0,
+   "y": 165.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hirschstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_510_l",
+   "art": "lesen",
+   "x": 36.0,
+   "y": 21.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Firnkreuz. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_512_l",
+   "art": "lesen",
+   "x": 103.0,
+   "y": 120.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bärennest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_513_l",
+   "art": "lesen",
+   "x": 199.0,
+   "y": 51.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Versteck am Grünen See. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_514_l",
+   "art": "lesen",
+   "x": 283.0,
+   "y": 3.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hohenruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_537_l",
+   "art": "lesen",
+   "x": 192.0,
+   "y": 306.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Lawinenkate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  },
+  {
+   "id": "ko_572_l",
+   "art": "lesen",
+   "x": 133.0,
+   "y": 45.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wetterruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_580_l",
+   "art": "lesen",
+   "x": 15.0,
+   "y": 363.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Zirbenkate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  },
+  {
+   "id": "ko_584_l",
+   "art": "lesen",
+   "x": 72.0,
+   "y": 303.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rabenfeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_598_l",
+   "art": "lesen",
+   "x": 282.0,
+   "y": 69.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Silberkate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  },
+  {
+   "id": "ko_599_l",
+   "art": "lesen",
+   "x": 219.0,
+   "y": 255.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hohenkate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  },
+  {
+   "id": "ko_600_l",
+   "art": "lesen",
+   "x": 129.0,
+   "y": 279.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Felskate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  },
+  {
+   "id": "ko_615_l",
+   "art": "lesen",
+   "x": 246.0,
+   "y": 204.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Steinbockfeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  }
+ ]
 }

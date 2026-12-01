@@ -62,7 +62,7 @@ export const QUEST1: QuestDef = {
   logFertig: "Die Sperre ist für dich aufgehoben. Weidenhain und Rabenmoor sind erreichbar. Das Schriftstück deutet auf einen Unterschlupf unter einem Haus hin – die Spur führt weiter nach Rabenmoor.",
   geber: "jori", abgabe: "othmar",
   figuren: [
-    { id: "jori", name: "Jori", modell: "npc.maedchen", x: 6452.5, y: 6444.5, blick: [0, -1], weit: 40, kommt: { region: "waldmark", wenn: { phase: ["neu"], angeboten: false } } },
+    { id: "jori", name: "Jori", modell: "npc.maedchen", x: 6452.5, y: 6444.5, blick: [0, -1], weit: 40, kommt: { region: "waldmark", wenn: { phase: ["neu"], angeboten: false, quest: { id: "ankerholm_gestrandet", phase: ["neu", "fertig"] } } } }, /* #190: nicht, solange die Insel-Quest läuft */
     { id: "hagan", name: "Hagan Voss", modell: "npc.buergermeister_waldmark", x: 6438.5, y: 6423.5, blick: [0, 1], wandert: "npc.buergermeister_waldmark", weit: 9 },
     { id: "fenna", name: "Fenna Ried", modell: "npc.marktfrau", x: 6534.5, y: 6438.5, blick: [0, 1] },
     /* vor der Straßensperre (Stämme ab 6648); mit Freigabe treten sie zur Seite */
@@ -87,11 +87,15 @@ export const QUEST1: QuestDef = {
   dialoge: {
     jori: {
       reden: [
-        { wenn: NEU, anbieten: true, zeilen: [...z("Jori", "Du! Bitte, warte! Der Bürgermeister braucht deine Hilfe!"), ...z(ICH, "Was ist denn los?"),
-          ...z("Jori", "Die Straße ist gesperrt. Schon wieder. Die Wagen kommen nicht durch, und im Dorf reden alle nur noch darüber. Der Bürgermeister sucht jemanden, der sich die Sache ansehen kann.")],
+        /* die Ankunft erzählen (Rückmeldung des Nutzers, 28.11.): wer man ist, wie man herkam, wo man ist, wer wartet – bis Ankerholm (#190) die Überfahrt selbst erzählt */
+        { wenn: NEU, anbieten: true, zeilen: [...z("Jori", "Du! Bitte, warte! Du bist neu hier, oder? Kommst du mit den Auswanderern, von den Schiffen übers Endlose Meer?"),
+          ...z(ICH, "Ja. Ein Fuhrmann hat mich von der Küste mitgenommen, bis hierher. Wo bin ich?"),
+          ...z("Jori", "In der Waldmark! Hier kommen alle an, die neu in die Splitterlande wollen. Ich bin Jori. Und du kommst genau richtig: Bürgermeister Hagan Voss braucht Hilfe!"),
+          ...z(ICH, "Was ist denn los?"),
+          ...z("Jori", "Die Straße nach Weidenhain ist gesperrt. Schon wieder. Die Wagen kommen nicht durch, und im Dorf reden alle nur noch darüber. Der Bürgermeister sucht jemanden, der sich die Sache ansehen kann.")],
           antworten: ["warum", "annehmen", "verwerfen"] },
         { wenn: FERTIG, zeilen: ["Die Wagen fahren wieder! Mama sagt, es gibt bald wieder richtiges Mehl."], antworten: [ENDE] },
-        { zeilen: ["Das Rathaus ist dort vorne, an der Westseite vom Marktplatz. Der Bürgermeister wartet!"], antworten: [ENDE] },
+        { zeilen: ["Das Rathaus ist dort vorne, an der Westseite vom Marktplatz. Bürgermeister Hagan Voss wartet!"], antworten: [ENDE] },
       ],
       optionen: [
         { id: "warum", text: "Warum geht niemand aus dem Dorf selbst?", folge: [{ f: { weiter: true, zeilen: ["Die Wachen lassen niemanden durch. Und die, die hinausgehen, sollen nicht allein in den Wald. Bitte, geh zum Rathaus. Er wird dir erklären, was passiert ist."] } }] },
@@ -176,6 +180,7 @@ export const QUEST1: QuestDef = {
   ],
   freigaben: { strasse: DURCH, westmark: DURCH, osthang: DURCH, kreuzung: [{ erledigt: ["fenna"] }], weidenhain: DURCH, rabenmoor: DURCH, obstwiesen: DURCH },
   zurueck: { x: 6446.5, y: 6641.5, text: "Die Wachen lassen dich nicht durch – der Weg nach Weidenhain ist gesperrt." },
+  glueckwunsch: "Die Straße ist frei, und Weidenhain hat wieder Gäste. Das vergesse ich dir nicht.",
   belohnungText: "Belohnung: 150 Geschick-XP, 150 Stärke-XP, 150 Fernkampf-XP, 150 Magie-XP, 100 Lebenspunkte-XP, 200 Defense-XP",
   belohnung: { xp: BELOHNUNG },
   punkte: 1,

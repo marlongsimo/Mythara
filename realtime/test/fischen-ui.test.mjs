@@ -6,7 +6,7 @@ let fehler = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + 
 const NUTZER = { ["tok_anna_" + "x".repeat(30)]: "00000000-0000-0000-0000-00000000a001", ["tok_ben__" + "x".repeat(30)]: "00000000-0000-0000-0000-00000000b002" };
 const WERTE = { "00000000-0000-0000-0000-00000000a001": { ep: { schildwaechter: 300 }, seelen: 0 }, "00000000-0000-0000-0000-00000000b002": { ep: { kopfgeldjaeger: 120 }, seelen: 0 } }, SIEGE = [], buchungen = [];
 const EINL = []; const PROFIL = { "00000000-0000-0000-0000-00000000a001": "Anna", "00000000-0000-0000-0000-00000000b002": "Ben" }, AKTIV = { "00000000-0000-0000-0000-00000000b002": "kopfgeldjaeger" }, HELDSETZEN = [];
-const HELDBASIS = (rucksack = ["angelrute", { g: "wurm", n: 20 }, "fischsuppe", "fisch_bachling_roh"]) => ({ geschlecht: "mann", frisur: "scheitel", bart: "vollbart", haarfarbe: "dunkelbraun", hautfarbe: "mittel", waffe: "schwert", skill_geschick: 0, skill_staerke: 0, skill_fernkampf: 0, skill_magie: 0, inventar: { angelegt: { waffe: "ritterschwert" }, rucksack, v: 2, ladungen: { wegstein: 5 } } });
+const HELDBASIS = (rucksack = ["angelrute", { g: "wurm", n: 20 }, "fischsuppe", "fisch_bachling_roh"]) => ({ geschlecht: "mann", frisur: "scheitel", bart: "vollbart", haarfarbe: "dunkelbraun", hautfarbe: "mittel", waffe: "schwert", skill_geschick: 37224, skill_staerke: 37224, /* Level 40 im Nahkampf: der Krähenschwarm am Mühlgraben (Aggro 4) fällt mit einem Hieb, statt den Helden lange vom Angeln abzuhalten */ skill_fernkampf: 0, skill_magie: 0, inventar: { angelegt: { waffe: "ritterschwert" }, rucksack, v: 2, ladungen: { wegstein: 5 } } });
 const STELLE = {}; const HELD = { "00000000-0000-0000-0000-00000000a001": { ...HELDBASIS(), quests: { die_gesperrte_strasse: { s: "fertig" } } } }, XPBUCH = []; const wer = (url) => (url.match(/user_id=eq\.([0-9a-f-]+)/) || [])[1];
 const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => { const send = (code, o) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(o)); };
   if (req.url.startsWith("/fake/")) { res.setHeader("access-control-allow-origin", "*"); if (req.url === "/fake/einladen") { const a = JSON.parse(b || "{}"); EINL.push({ id: "e" + EINL.length, von: a.von, an: a.an, code: a.code }); return send(200, { ok: true }); }
@@ -52,8 +52,9 @@ const schirm = (p, x, y, h = 1.0) => p.evaluate(([x, y, h]) => { const W = windo
 let fehlerAus = 0;
 try {
   const anna = await spieler("Anna", "tok_anna_" + "x".repeat(30), [6469.5, 6684.5, "weidenhain"]);
+  let angelnFrei = !process.env.ANGELN_SPAET; await anna.context().route(/angeln_base(mann|frau)3d\.glb/, async (r) => { while (!angelnFrei) await new Promise((w) => setTimeout(w, 200)); return r.fallback(); }); /* #184-Prüfung: Angel-Bewegungen kommen erst nach dem Auswerfen an */
   anna.setDefaultTimeout(90000); await anna.goto(B + S + "&vorwaermen=0");
-  await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 });
+  await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 }); await anna.waitForFunction(() => { const s = document.getElementById("ez-start"); return !s || s.hidden; }, null, { timeout: 60000 }).catch(() => {}); /* Ladezeit 01.12.: die Figur steht vor dem Ende des Ladeschirms – erst danach klicken */
   await anna.waitForFunction(() => window.EZW.welt3d.fische && window.EZW.welt3d.fische.liste.filter((l) => l.geladen).length >= 8, null, { timeout: 60000 }).catch(() => {});
   const F = await anna.evaluate(() => window.EZW.welt3d.fische.liste.filter((l) => l.id.startsWith("muehlgraben_") && !l.id.includes("unten")));
   const da = F.filter((l) => !l.leer);
@@ -65,12 +66,22 @@ try {
   await anna.evaluate(() => { const M = window.EZW.welt3d.motor; M.abstand = 8; M.neigen = 0.75; }); await anna.waitForTimeout(2500);
   if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "fischen-muehlgraben.png" });
   /* antippen: hingehen, angeln, bis ein Bachling im Rucksack ist */
+  /* die zwei sichtbaren Stellen sind zufällig – manche liegen 8 Felder weit und außerhalb des Bildes (Klick ging daneben): dann erst hingehen */
+  const imBild = (q) => anna.evaluate(([x, y]) => x > 20 && y > 20 && x < innerWidth - 20 && y < innerHeight - 20, [q.x, q.y]);
+  if (!(await imBild(await schirm(anna, ziel.x, ziel.y, 0.05)))) { await anna.evaluate(([x, y]) => { const o = window.EZW.welt3d.ort, d = Math.hypot(o.x - x, o.y - y) || 1; window.EZW.gehe(Math.round(x + (o.x - x) / d * 3) + 0.5, Math.round(y + (o.y - y) / d * 3) + 0.5); }, [ziel.x, ziel.y]); /* 3 Felder vor der Stelle, auf der Seite des Helden (Ufer) */
+    for (let i = 0; i < 40 && !(await imBild(await schirm(anna, ziel.x, ziel.y, 0.05))); i++) await anna.waitForTimeout(500); await anna.waitForTimeout(1500); }
   const p = await schirm(anna, ziel.x, ziel.y, 0.05); await anna.mouse.click(p.x, p.y);
-  await anna.waitForFunction(() => window.EZW.chat().some((c) => /wirfst die Schnur/.test(c.text || "")), null, { timeout: 60000 }).catch(() => {}); await anna.waitForTimeout(3000);
-  const rute = await anna.evaluate(() => { const f = window.EZW.welt3d.figur; let b = null; if (f && f.wurzel) f.wurzel.traverse((o) => { if (o.name === "werkzeug.beil") b = o; }); return { clip: f && f.angelClip, name: f && f.name, sichtbar: Boolean(b && b.visible) }; });
+  await anna.waitForFunction(() => window.EZW.chat().some((c) => /wirfst die Schnur/.test(c.text || "")), null, { timeout: 60000 }).catch(() => {}); angelnFrei = true; /* ANGELN_SPAET: die Angel-Bewegungen erst jetzt ausliefern (langsames Gerät) */
+  /* am Mühlgraben streift ein Krähenschwarm (Aggro 4): greift er an, schlägt der Held kurz zurück (Bewegung „stich“) – deshalb bis 20 s auf die Angelbewegung warten statt eine feste Momentaufnahme */
+  const ruteJetzt = () => anna.evaluate(() => { const f = window.EZW.welt3d.figur; let b = null; if (f && f.wurzel) f.wurzel.traverse((o) => { if (o.name === "werkzeug.beil") b = o; }); return { clip: f && f.angelClip, name: f && f.name, sichtbar: Boolean(b && b.visible) }; });
+  /* greift er an, beendet der Kampf das Angeln (wie Sammeln überhaupt): dann wie ein Spieler die Stelle erneut antippen */
+  const angeltNoch = () => anna.evaluate(() => Boolean(window.EZW.welt3d.fische && window.EZW.welt3d.fische.aktiv));
+  const nochmal = async () => { if (await angeltNoch()) return; const q = await schirm(anna, ziel.x, ziel.y, 0.05); await anna.mouse.click(q.x, q.y); await anna.waitForTimeout(1500); };
+  let rute = await ruteJetzt(); for (let i = 0; i < 80 && !(rute.clip === "angeln_warten" && /angeln/.test(rute.name || "") && rute.sichtbar); i++) { await anna.waitForTimeout(500); if (i % 10 === 9) await nochmal(); rute = await ruteJetzt(); }
   check(rute.clip === "angeln_warten" && /angeln/.test(rute.name || "") && rute.sichtbar, `Held angelt: Rute in der Hand, Bewegung ${rute.name}`);
   if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "fischen-angel.png" });
-  await anna.waitForFunction(() => window.EZW.chat().some((c) => /Bachling/.test(c.text || "") && /bekommst/.test(c.text || "")), null, { timeout: 150000 }).catch(() => {});
+  { const gefangen = () => anna.evaluate(() => window.EZW.chat().some((c) => /Bachling/.test(c.text || "") && /bekommst/.test(c.text || ""))); const t0 = Date.now();
+    while (!(await gefangen()) && Date.now() - t0 < 150000) { await anna.waitForTimeout(2000); await nochmal(); } }
   const chat = await anna.evaluate(() => window.EZW.chat().map((c) => c.text || "")); if (process.env.DBG) console.log(chat.slice(-8), await anna.evaluate(() => [window.EZW.welt3d.ort.x, window.EZW.welt3d.ort.y, window.EZW.welt3d.fische.aktiv]), p, ziel);
   check(chat.some((c) => /wirfst die Schnur/.test(c)) && chat.some((c) => /Du bekommst .*Bachling/.test(c)), "Angeln per Antippen: Schnur ausgeworfen, Bachling gefangen");
   if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "fischen-fang.png" });

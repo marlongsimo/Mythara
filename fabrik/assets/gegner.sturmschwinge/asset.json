@@ -1,0 +1,9 @@
+{
+  "id": "gegner.sturmschwinge",
+  "name": "Sturmschwinge",
+  "kategorie": "gegner",
+  "aktuell": "v001",
+  "grundform": "Flieger (Greif), eigenes Modell",
+  "status": "v001: Modell des Nutzers (uebergabe/figuren/hueter/sturmschwinge.blend, ersetzt die Vorlagen-Fassung aus 940ff531c) – gepanzerter Greif, aufrecht mit erhobenen Flügeln, Spannweite 5,5 m; fabrik/rig_flieger.py flughoehe=4; Bewegungen fliegen, kreisen, sturzflug, landen, am_boden, angriff, treffer, tod – img/figuren-echt3d/sturmschwinge3d.glb (+ .mobil.glb) (Block H #159)",
+  "herkunft": "eigenes Modell (Nutzer)"
+}

@@ -52,11 +52,11 @@ const inBank = (p, g) => p.evaluate((g) => { const i = JSON.parse(localStorage.g
 const imRucksack = (p, g) => p.evaluate((g) => { const i = JSON.parse(localStorage.getItem("ez_inventar") || "{}"); return (i.rucksack || []).reduce((n, x, k) => n + (x === g ? (i.anzahl || [])[k] || 1 : 0), 0); }, g);
 try {
   const anna = await spieler("Anna", "tok_anna_" + "x".repeat(30), (process.env.START ? [...process.env.START.split(",").map(Number), "waldmark"] : [6479.4, 6429.6, "waldmark"])); anna.setDefaultTimeout(90000); /* SwiftShader: jede Inventaränderung zeichnet die Gegenstandsbilder neu */
-  await anna.goto(B + S + "&vorwaermen=0"); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 });
+  await anna.goto(B + S + "&vorwaermen=0"); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 }); await anna.waitForFunction(() => { const s = document.getElementById("ez-start"); return !s || s.hidden; }, null, { timeout: 60000 }).catch(() => {}); /* Ladezeit 01.12.: die Figur steht vor dem Ende des Ladeschirms – erst danach klicken */
   await anna.waitForFunction(() => { const i = JSON.parse(localStorage.getItem("ez_inventar") || "null"); return i && i.angelegt && i.angelegt.waffe === "ritterschwert"; }, null, { timeout: 30000 }).catch(() => {}); await anna.waitForTimeout(3000);
   const ort = await anna.evaluate(() => ({ x: window.EZW.welt3d.ort.x, y: window.EZW.welt3d.ort.y, hier: window.EZW.welt3d.hier }));
   check(ort.hier === "waldmark" && Math.hypot(ort.x - (process.env.START ? +process.env.START.split(",")[0] : 6479.4), ort.y - (process.env.START ? +process.env.START.split(",")[1] : 6429.6)) < 2, `Anna steht in der Bank der Waldmark (${ort.x.toFixed(1)}, ${ort.y.toFixed(1)})`);
-  const liste = await anna.evaluate(() => window.EZW.welt3d.bank.liste);
+  const liste = await anna.evaluate(() => window.EZW.welt3d.bank.liste.filter((b) => Math.hypot(b.x - 6479, b.y - 6430) < 60 || b.name === "Mattis Schober")); /* die Bank der Waldmark und Mattis im Süden – die Banken der anderen Städte (Inhalt) zählen hier nicht */
   check(liste.length === 3 && liste.filter((b) => b.y < 6500).length === 2, `Drei Bankmitarbeiter: ${liste.map((b) => b.name).join(", ")}`);
   await anna.waitForFunction(() => { let n = 0; window.EZW.welt3d.bank.alle.forEach((f) => { if (f.npc.geladen || f.npc.gruppe.children.length > 1) n++; }); return n >= 2; }, null, { timeout: 60000 }).catch(() => {});
   if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "bank-schalter.png" });
@@ -78,13 +78,29 @@ try {
   check(await anna.evaluate(() => (document.querySelector('.tafel.bank .braster .bfach[data-g="splitter"] b') || {}).textContent === "12"), "Im Bankraster steht die Menge (12, gelb wie in OSRS)");
   /* Reiter: Splitter per Rechtsklick „In neuen Reiter“ – oben erscheint Reiter 1 mit dem Bild der Splitter */
   await anna.click('.tafel.bank .braster .bfach[data-g="splitter"]', { button: "right" }); await anna.click('.ez-aktionen button:has-text("In neuen Reiter")');
-  check(await anna.waitForSelector('.tafel.bank .breiter .breit[data-r="1"] canvas', { timeout: 10000 }).then(() => true).catch(() => false), "Bank-Reiter: „In neuen Reiter“ legt Reiter 1 an (mit Bild)");
+  check(await anna.waitForSelector('.tafel.bank .breiter .breit[data-r="1"] :is(canvas,img.dbild)', { timeout: 10000 }).then(() => true).catch(() => false), "Bank-Reiter: „In neuen Reiter“ legt Reiter 1 an (mit Bild)");
   await anna.click('.tafel.bank .breiter .breit[data-r="1"]'); await anna.waitForTimeout(300);
   check(await anna.evaluate(() => [...document.querySelectorAll(".tafel.bank .braster .bfach")].map((b) => b.dataset.g).join() === "splitter"), "Reiter 1 zeigt nur die Splitter");
   if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "bank-reiter.png" });
   await anna.click('.tafel.bank .breiter .breit[data-r="0"]'); await anna.waitForTimeout(200);
   await anna.click('.tafel.bank .bmenge[data-m="5"]'); await anna.click('.tafel.bank .braster .bfach[data-g="splitter"]'); await anna.waitForTimeout(800);
   check(await inBank(anna, "splitter") === 7 && await imRucksack(anna, "splitter") === 5, "Menge 5 in der Bank angetippt: 5 abgehoben (Bank 7)");
+  { /* #208: „X“ – eigene Anzahl im Fenster eingeben (prompt() gab es in der Desktop-App nicht; Handy: Zifferntastatur) */
+    let dialoge = 0; const zaehle = (d) => { dialoge++; void d.dismiss(); }; anna.on("dialog", zaehle);
+    await anna.click('.tafel.bank .bmenge[data-m="x"]'); await anna.waitForTimeout(300);
+    const feld = await anna.evaluate(() => { const i = document.querySelector(".tafel.bank .bxein:not([hidden]) .bxzahl"); return i ? { fokus: document.activeElement === i, modus: i.inputMode, wert: i.value } : null; });
+    check(feld && feld.fokus && feld.modus === "numeric", `X: Eingabefeld erscheint mit Fokus und Zifferntastatur (${JSON.stringify(feld)})`);
+    await anna.keyboard.type("3a"); check(await anna.evaluate(() => document.querySelector(".tafel.bank .bxzahl").value) === "3", "X: nur Ziffern (getippt „3a“ → „3“)");
+    await anna.keyboard.press("Enter"); await anna.waitForTimeout(300);
+    check(await anna.evaluate(() => document.querySelector(".tafel.bank .bxein").hidden && document.querySelector('.tafel.bank .bmenge[data-m="x"]').textContent === "X (3)" && document.querySelector('.tafel.bank .bmenge[data-m="x"]').classList.contains("an")), "X: Enter übernimmt – Knopf „X (3)“ gewählt, Feld zu");
+    await anna.click('.tafel.bank .braster .bfach[data-g="splitter"]'); await anna.waitForTimeout(800);
+    check(await inBank(anna, "splitter") === 4 && await imRucksack(anna, "splitter") === 8, `X (3) in der Bank angetippt: 3 abgehoben (Bank ${await inBank(anna, "splitter")}, Rucksack ${await imRucksack(anna, "splitter")})`);
+    await anna.click('.tafel.bank .brucksack .bfach[data-g="splitter"]'); await anna.waitForTimeout(800);
+    check(await inBank(anna, "splitter") === 7 && await imRucksack(anna, "splitter") === 5, "X (3) im Rucksack angetippt: 3 eingezahlt, ohne erneute Frage");
+    await anna.click('.tafel.bank .brucksack .bfach[data-g="splitter"]', { button: "right" }); await anna.waitForTimeout(300); await anna.click('.ez-aktionen button:has-text("X (3)")'); await anna.waitForTimeout(300);
+    await anna.fill(".tafel.bank .bxzahl", "2"); await anna.click(".tafel.bank .bxok"); await anna.waitForTimeout(800);
+    check(await inBank(anna, "splitter") === 9 && await imRucksack(anna, "splitter") === 3, `Menü „X“: Feld, 2 eingegeben, OK – 2 eingezahlt (Bank ${await inBank(anna, "splitter")})`);
+    check(dialoge === 0, `X öffnet keinen Browser-Dialog (prompt) (${dialoge})`); anna.off("dialog", zaehle); }
   await anna.click('.tafel.bank .balles[data-was="ausruestung"]'); await anna.waitForFunction(() => /rundschild/.test(JSON.stringify(JSON.parse(localStorage.getItem("ez_inventar") || "{}").bank || [])), null, { timeout: 30000 }).catch(() => {});
   check(await inBank(anna, "ritterschwert") === 1 && await inBank(anna, "rundschild") === 1, "„Ausrüstung einzahlen“: Schwert und Schild in der Bank");
   if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "bank-fenster.png" });

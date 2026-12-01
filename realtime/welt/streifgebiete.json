@@ -1,0 +1,283 @@
+{
+ "hinweis": "Streifgebiete (#143), erzeugt von werkzeug/welt/streifgebiete.py, gelesen von werkzeug/weltzonen.py (Systeme, 25ac9794). KEIN Rudel: jedes Tier streift einzeln. Je Gebiet: id, gegner (Name aus config.ts), anzahl (Tiere), rechteck [x0, y0, x1, y1] in Weltfeldern einschließlich, ganz in region; zur Auskunft: name, stufe, land, mitte, modell, meiden (Orte/Questorte/Sammelstellen in der Fläche, Kreise).",
+ "gebiete": [
+  {
+   "id": "streifgebiet_heidewolf_weiten",
+   "name": "Heidewölfe in den Fahlen Weiten",
+   "gegner": "heidewolf",
+   "anzahl": 7,
+   "stufe": 32,
+   "land": "Die Fahlen Weiten",
+   "region": "fl_201_183",
+   "mitte": [
+    6852.5,
+    6150.5
+   ],
+   "rechteck": [
+    6792,
+    6090,
+    6911,
+    6209
+   ],
+   "meiden": [
+    {
+     "x": 6777.0,
+     "y": 6175.0,
+     "r": 18,
+     "grund": "Gehöft Brynjas Hof"
+    },
+    {
+     "x": 6912.1,
+     "y": 6119.3,
+     "r": 8,
+     "grund": "Questort/Lesestelle ko_497_l"
+    }
+   ],
+   "modell": "vorhanden"
+  },
+  {
+   "id": "streifgebiet_steppenwolf_hochlande",
+   "name": "Steppenwölfe der Hochlande",
+   "gegner": "steppenwolf",
+   "anzahl": 7,
+   "stufe": 46,
+   "land": "Die Hochlande",
+   "region": "fl_231_169",
+   "mitte": [
+    7772.5,
+    5748.5
+   ],
+   "rechteck": [
+    7712,
+    5688,
+    7831,
+    5807
+   ],
+   "meiden": [],
+   "modell": "vorhanden"
+  },
+  {
+   "id": "streifgebiet_steppenwolf_glutsande",
+   "name": "Steppenwölfe in den Glutsande",
+   "gegner": "steppenwolf",
+   "anzahl": 7,
+   "stufe": 46,
+   "land": "Die Glutsande",
+   "region": "fl_201_225",
+   "mitte": [
+    6512.5,
+    7476.5
+   ],
+   "rechteck": [
+    6452,
+    7416,
+    6571,
+    7535
+   ],
+   "meiden": [
+    {
+     "x": 6442.0,
+     "y": 7477.0,
+     "r": 16,
+     "grund": "Ort Am Strandhafer"
+    },
+    {
+     "x": 6465.0,
+     "y": 7411.0,
+     "r": 18,
+     "grund": "Gehöft Ruas Hof"
+    },
+    {
+     "x": 6465.0,
+     "y": 7413.2,
+     "r": 8,
+     "grund": "Questort/Lesestelle ko_486_l"
+    }
+   ],
+   "modell": "vorhanden"
+  },
+  {
+   "id": "streifgebiet_ockerhyaene_glutsande",
+   "name": "Hyänen in den Dünen",
+   "gegner": "ockerhyaene",
+   "anzahl": 7,
+   "stufe": 50,
+   "land": "Die Glutsande",
+   "region": "fl_216_198",
+   "mitte": [
+    7112.5,
+    6592.5
+   ],
+   "rechteck": [
+    7052,
+    6532,
+    7171,
+    6651
+   ],
+   "meiden": [
+    {
+     "x": 7066.0,
+     "y": 6624.2,
+     "r": 8,
+     "grund": "Questort/Lesestelle ko_347_l"
+    }
+   ],
+   "modell": "vorhanden"
+  },
+  {
+   "id": "streifgebiet_ockerhyaene_ockerlande",
+   "name": "Hyänen der Ockerlande",
+   "gegner": "ockerhyaene",
+   "anzahl": 7,
+   "stufe": 50,
+   "land": "Die Ockerlande",
+   "region": "fl_231_225",
+   "mitte": [
+    7772.5,
+    7510.5
+   ],
+   "rechteck": [
+    7712,
+    7450,
+    7831,
+    7569
+   ],
+   "meiden": [],
+   "modell": "vorhanden"
+  },
+  {
+   "id": "streifgebiet_hochlandbaer_hochlande",
+   "name": "Bären der Hochlande",
+   "gegner": "hochlandbaer",
+   "anzahl": 5,
+   "stufe": 54,
+   "land": "Die Hochlande",
+   "region": "fl_216_183",
+   "mitte": [
+    7072.5,
+    6068.5
+   ],
+   "rechteck": [
+    7012,
+    6008,
+    7131,
+    6127
+   ],
+   "meiden": [
+    {
+     "x": 7098.0,
+     "y": 6121.0,
+     "r": 16,
+     "grund": "Ort Stens Kate"
+    },
+    {
+     "x": 7130,
+     "y": 6036,
+     "r": 8,
+     "grund": "Questort/Lesestelle ziege_versteck_1"
+    },
+    {
+     "x": 7098.0,
+     "y": 6123.2,
+     "r": 8,
+     "grund": "Questort/Lesestelle ko_583_l"
+    }
+   ],
+   "modell": "vorhanden"
+  },
+  {
+   "id": "streifgebiet_frostwolf_frostkrone",
+   "name": "Frostwölfe der Frostkrone",
+   "gegner": "frostwolf",
+   "anzahl": 7,
+   "stufe": 64,
+   "land": "Die Frostkrone",
+   "region": "fl_201_155",
+   "mitte": [
+    6792.5,
+    5272.5
+   ],
+   "rechteck": [
+    6732,
+    5212,
+    6851,
+    5331
+   ],
+   "meiden": [],
+   "modell": "vorhanden"
+  },
+  {
+   "id": "streifgebiet_heidewolf_sueden",
+   "name": "Die Wölfe des Graupelz",
+   "gegner": "heidewolf",
+   "anzahl": 7,
+   "stufe": 30,
+   "land": "Süden",
+   "region": "fl_186_211",
+   "mitte": [
+    6320,
+    6840
+   ],
+   "rechteck": [
+    6260,
+    6780,
+    6379,
+    6899
+   ],
+   "meiden": [
+    {
+     "x": 6304.8,
+     "y": 6827.9,
+     "r": 16,
+     "grund": "Ort Die Steinernen Wächter"
+    },
+    {
+     "x": 6346.6,
+     "y": 6794.5,
+     "r": 16,
+     "grund": "Ort Regenstein"
+    },
+    {
+     "x": 6305.9,
+     "y": 6829.8,
+     "r": 8,
+     "grund": "Questort/Lesestelle ko_452_l"
+    },
+    {
+     "x": 6259.0,
+     "y": 6780.2,
+     "r": 8,
+     "grund": "Questort/Lesestelle ko_475_l"
+    },
+    {
+     "x": 6346.6,
+     "y": 6796.8,
+     "r": 8,
+     "grund": "Questort/Lesestelle ko_481_l"
+    }
+   ],
+   "modell": "vorhanden"
+  },
+  {
+   "id": "streifgebiet_wildschwein_westwald",
+   "name": "Wildschweine im Westwald",
+   "gegner": "wildschwein",
+   "anzahl": 7,
+   "stufe": 18,
+   "land": "Die Fahlen Weiten",
+   "region": "fl_186_183",
+   "mitte": [
+    6280,
+    6165
+   ],
+   "rechteck": [
+    6238,
+    6123,
+    6321,
+    6206
+   ],
+   "meiden": [],
+   "modell": "vorhanden"
+  }
+ ]
+}

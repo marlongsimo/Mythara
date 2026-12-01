@@ -26,6 +26,132 @@
    "daten": {
     "text": "Eine weite, stille Lichtung mitten im Wald. Das Gras steht hoch, dazwischen blühen Wildblumen."
    }
+  },
+  {
+   "id": "ort_wegweiser_kreuzweg_lesen",
+   "art": "lesen",
+   "x": 170,
+   "y": 45.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Wegweiser: Nach Waldmark ↖ · Nach Graufurt → · Nach Weidenhain ↓",
+    "ziele": [
+     "Nach Waldmark ↖",
+     "Nach Graufurt →",
+     "Nach Weidenhain ↓"
+    ]
+   }
+  },
+  {
+   "id": "ko_5_l",
+   "art": "lesen",
+   "x": 232.0,
+   "y": 97.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Brandstätte. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_7_l",
+   "art": "lesen",
+   "x": 41.63,
+   "y": 38.57,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rübenkreuz. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_9_l",
+   "art": "lesen",
+   "x": 44.99,
+   "y": 104.55,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hof am Dorfteich. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_18_l",
+   "art": "lesen",
+   "x": 42.2,
+   "y": 191.0,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Leere Mauern. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_20_l",
+   "art": "lesen",
+   "x": 207.0,
+   "y": 184.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bruns Meiler. Ein Kohlenmeiler qualmt still vor sich hin."
+   }
+  },
+  {
+   "id": "ko_23_l",
+   "art": "lesen",
+   "x": 118.01,
+   "y": 118.43,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Igelwarte. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_25_l",
+   "art": "lesen",
+   "x": 105.12,
+   "y": 39.98,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Spukhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_45_l",
+   "art": "lesen",
+   "x": 143.0,
+   "y": 172.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hasellager. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
+   }
+  },
+  {
+   "id": "ko_46_l",
+   "art": "lesen",
+   "x": 172.22,
+   "y": 120.21,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Gretes Turm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_52_l",
+   "art": "lesen",
+   "x": 84.0,
+   "y": 157.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Kiefernmeiler. Ein Kohlenmeiler qualmt still vor sich hin."
+   }
   }
  ],
  "ausgaenge": [],

@@ -8,21 +8,44 @@
  * Alle Koordinaten sind Weltfelder wie in der 2D-Welt und auf dem Server (x Osten, z = y der Welt nach Süden, Höhe nach oben).
  */
 import { daecherAus } from "../skills";
+import { karteDeckt } from "../uebersicht";
+import GELAENDE from "../../../welt/bibliothek/gelaende.json";
 import * as THREE from "three";
-import { bauen, type Bauplan, type Gebaeude } from "./bauten";
-import { modell, istBaum, istReihe, setzeKenney, STEGE, type Typ, type KenneyModell } from "./natur";
+import { bauen, gebaeudeDrehen, type Bauplan, type Gebaeude } from "./bauten";
+import { drehe } from "../../../shared/welt/bau";
+import { modell, modellFern, istBaum, istReihe, setzeKenney, STEGE, type Typ, type KenneyModell } from "./natur";
 import { zufall, MATERIALIEN } from "./teile";
-import { Npc3D, Wanderer, NPC3D, WANDERER } from "./npc3d";
+import { Npc3D, Wanderer, NPC3D, WANDERER, ReisenderFigur, TierFigur, npcNahLaden, npcGpuSchritt, npcZeichner } from "./npc3d";
+import { TIERPLAETZE } from "../../../shared/tiere";
+import { REISENDE } from "../../../shared/reisende";
 
 type Gebiet = { id: string; name: string; untertitel: string; ebene: string; biom: string; x: number; y: number; b: number; h: number };
 type Index = { stand: string; chunkFelder: number; start: [number, number]; gebiete: Gebiet[]; arten: Record<string, { id: string; farbe: string; wasser: boolean; begehbar: boolean }>;
   typen: Typ[]; bauplaene: Record<string, Bauplan>; chunks: string[] };
-type ChunkDaten = { cx: number; cy: number; region: string; ebene: string; boden: string[]; geh: string[]; hoehe: number[]; dinge: [number, number, number, number, number][];
+type ChunkDaten = { cx: number; cy: number; region: string; ebene: string; /** oberwelt, untergrund, innen – #164: draussen (eigenes Gebiet unter freiem Himmel, Horst) */ art?: string; boden: string[]; geh: string[]; hoehe: number[]; dinge: [number, number, number, number, number, string?, number?][]; /* …, Ausbau-Marke, Drehung in Grad (#148) */
   figuren: { figur: string; x: number; y: number }[]; interaktionen: unknown[] };
-type Stueck = { d: ChunkDaten; obj: THREE.Object3D[]; bauten: Gebaeude[]; boden: THREE.Mesh | null; gebaut: boolean; /** Bauschritt im Spiel (1 Gelände, 2 Dinge, 3 Figuren) */ stufe?: number; feuer: THREE.Vector3[]; /** 3D-Dorfbewohner (stehend und umherlaufend) */ npcs?: Npc3D[]; wanderer?: Wanderer[]; /** begehbare Wasserbauten (Brücke, Wehr): [x0, z0, x1, z1, Höhe] */ stege: number[][] };
+type Stueck = { d: ChunkDaten; obj: THREE.Object3D[]; bauten: Gebaeude[]; boden: THREE.Mesh | null; gebaut: boolean; /** Bauschritt im Spiel (1 Gelände, 2 Dinge, 3 Figuren) */ stufe?: number; feuer: THREE.Vector3[]; /** 3D-Dorfbewohner (stehend und umherlaufend) */ npcs?: Npc3D[]; wanderer?: Wanderer[]; /** begehbare Wasserbauten (Brücke, Wehr): [x0, z0, x1, z1, Höhe] */ stege: number[][];
+  /** #103: Gebäude, die noch gebaut werden (eins je Bild); Bäume nah (volle Form) und fern (einfache Form) */ plaene?: [number, number, number, number][]; lod?: { nah: THREE.Object3D[]; fern: THREE.Object3D[] } };
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
 const HANDY = matchMedia("(pointer: coarse)").matches, C = 32, BILD = "../", RADIUS = HANDY ? 2 : 3;
+/** Ladezeit 01.12.: so viele Chunks werden höchstens zugleich geholt */
+const HOLEN_ZUGLEICH = 6;
+/** #103 Grafikstufe: „flüssig“ (Pixelverhältnis 1, ferne Bäume einfach – Standard auf dem Handy) oder „scharf“ (bis 1,5 auf dem Handy, 2 am Rechner, Bäume voll).
+ *  Einstellung: localStorage „ez_grafik“ (setzt die Oberfläche über motor.grafikSetzen), Test: ?grafik=scharf */
+export type Grafik = "fluessig" | "scharf";
+export const GRAFIK_SCHLUESSEL = "ez_grafik";
+export function grafikStufe(): Grafik { if (HANDY) { try { if (localStorage.getItem(GRAFIK_SCHLUESSEL) === "scharf") localStorage.setItem(GRAFIK_SCHLUESSEL, "fluessig"); } catch { /* privat */ } return "fluessig"; } /* #224: auf Mobilgeräten nur „flüssig“ – gespeichertes „scharf“ wird umgestellt */
+  const q = new URLSearchParams(location.search).get("grafik"); if (q === "fluessig" || q === "scharf") return q;
+  try { const g = localStorage.getItem(GRAFIK_SCHLUESSEL); if (g === "fluessig" || g === "scharf") return g; } catch { /* privat */ } return "scharf"; }
+/** #224: Mobilgerät (grober Zeiger: Handy, Tablet, App) – dort ist die Grafik immer „flüssig“ */
+export const GRAFIK_NUR_FLUESSIG = HANDY;
+/** Bäume in einfacher Form ab so vielen Feldern (Mitte eines Chunk-Viertels) – „scharf“: nie */
+const lodAbstand = (g: Grafik): number => (g === "fluessig" ? (HANDY ? 30 : 44) : 99);
+/** Bis zu so vielen Feldern stehen 3D-Figuren (Bewohner, Questfiguren, Händler) – sonst nicht gezeichnet */
+let FIGUR_WEIT = grafikStufe() === "fluessig" && HANDY ? 28 : 40;
+export const figurWeit = (): number => FIGUR_WEIT;
+export const pixelVerhaeltnis = (g: Grafik): number => Math.min(devicePixelRatio || 1, g === "fluessig" ? 1 : HANDY ? 1.5 : 2);
 const P = new URLSearchParams(location.search);
 
 /* Farben des Geländes (etwas kräftiger als die Legende, weil Licht und Schatten sie abdunkeln) */
@@ -60,6 +83,8 @@ function wasserMaterial(farbe: number, deck: number, tempo: number) {
       #include <opaque_fragment>`); };
   return m; }
 const WASSER = wasserMaterial(0x2c6680, 0.9, 1), MOORWASSER = wasserMaterial(0x26342c, 0.94, 0.35);
+FARBE.i = FARBE.i || "#c7e5f6"; FARBE.I = FARBE.I || "#8cbbe0"; FARBE.wolke = "#e4ecf3"; /* #164: Eisboden der Frostwitwe, Wolken um den Horst */
+for (const A of (GELAENDE as { arten: { zeichen: string; farbe?: string }[] }).arten) if (A.farbe && !FARBE[A.zeichen]) FARBE[A.zeichen] = A.farbe; /* #164: neue Geländearten der Welt ohne Code-Änderung (eigene Farben oben gehen vor) */
 const FARBEN = new Map<string, THREE.Color>(Object.entries(FARBE).map(([k, v]) => [k, new THREE.Color(v)]));
 const farbe = (z: string) => FARBEN.get(z) || FARBEN.get(".")!;
 
@@ -70,20 +95,20 @@ export class Welt3D {
   drehtHier: ((x: number, z: number) => boolean) | null = null;
   ix!: Index; szene = new THREE.Scene(); kamera = new THREE.PerspectiveCamera(42, 1, 0.5, 600); r!: THREE.WebGLRenderer;
   licht = new THREE.DirectionalLight(0xffdcae, 2.9); himmelLicht = new THREE.HemisphereLight(0xc6dcff, 0x5a4a30, 1.1); fackel = new THREE.PointLight(0xffb060, 0, 16, 1.4);
-  st = new Map<string, Stueck>(); laedt = new Set<string>(); warte: string[] = []; vorhanden = new Set<string>(); naechsterBlick = 0;
-  held = { x: 0, z: 0, blick: 1, lauf: 0 }; pfad: { x: number; z: number }[] = []; tasten: Record<string, boolean> = {};
+  st = new Map<string, Stueck>(); laedt = new Set<string>(); warte: string[] = []; vorhanden = new Set<string>(); naechsterBlick = 0; private naechsterAnlegen = 0;
+  held = { x: 0, z: 0, blick: 1, lauf: 0 }; /** Reisende (Südstraße #126, Erzweg Phase 11) – je Reise angelegt, sobald der Held in die Nähe ihres Weges kommt */ reisende: ReisenderFigur[] | null = null; private reiseDa = new Set<string>(); /** Tiere zur Stimmung (Phase 11), je Platz angelegt */ tiere: TierFigur[] = []; private tierDa = new Set<string>(); pfad: { x: number; z: number }[] = []; tasten: Record<string, boolean> = {};
   gieren = 0.6; neigen = 0.95; abstand = 26; ziel = new THREE.Vector3(); uhr = new THREE.Clock();
-  ebene = "";
+  ebene = ""; art = "oberwelt";
   feuerLichter: THREE.PointLight[] = [];
   bilder = new THREE.TextureLoader(); bildMat = new Map<string, THREE.SpriteMaterial>(); bildTex = new Map<string, THREE.Texture>();
 
   /** Hook je Bild (vor dem Zeichnen) und für angeklickte Bodenpunkte (Weltfelder) */
-  beimBild: ((dt: number) => void) | null = null; beimKlick: ((x: number, z: number) => void) | null = null;
+  beimBild: ((dt: number) => void) | null = null; /** #186: nach dem Nebel des Bildes (Wetter darf ihn verändern) */ nachNebel: ((dt: number, fog: THREE.Fog | null) => void) | null = null; beimKlick: ((x: number, z: number) => void) | null = null;
   async start(behaelter: HTMLElement, sx: number, sz: number, laden: (text: string) => void = () => {}) {
     this.r = new THREE.WebGLRenderer({ antialias: !HANDY, powerPreference: "high-performance" });
-    this.r.setPixelRatio(P.get("aufloesung") ? Math.max(0.25, Math.min(2, Number(P.get("aufloesung")) || 1)) : Math.min(devicePixelRatio, HANDY ? 1.5 : 2)); /* ?aufloesung=0.5: nur für Tests auf langsamen Rechnern */ this.r.shadowMap.enabled = !HANDY && P.get("schatten") !== "0"; this.r.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.r.setPixelRatio(P.get("aufloesung") ? Math.max(0.25, Math.min(2, Number(P.get("aufloesung")) || 1)) : pixelVerhaeltnis(grafikStufe())); /* #103: Handy „flüssig“ = 1 (Messung #91: +60 % Bilder/s) */ /* ?aufloesung=0.5: nur für Tests auf langsamen Rechnern */ this.r.shadowMap.enabled = !HANDY && P.get("schatten") !== "0"; this.r.shadowMap.type = THREE.PCFSoftShadowMap;
     this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = 1.12;   /* filmisch und warm wie die Heldenbilder */
-    behaelter.appendChild(this.r.domElement); behaelter.appendChild(this.schilder); this.groesse(); addEventListener("resize", () => this.groesse());
+    npcZeichner(this.r, this.kamera, this.szene);     behaelter.appendChild(this.r.domElement); behaelter.appendChild(this.schilder); this.groesse(); addEventListener("resize", () => this.groesse());
     this.szene.fog = new THREE.Fog(0xb9cfe0, 60, 150); this.szene.add(this.himmelLicht, this.licht, this.licht.target, this.fackel);
     /* feste Zahl Feuerlichter (keine Neuübersetzung der Shader): sie wandern zu den nächsten Feuern */
     for (let i = 0; i < (HANDY ? 3 : 6); i++) { const l = new THREE.PointLight(0xff9a40, 0, 13, 1.6); this.feuerLichter.push(l); this.szene.add(l); }
@@ -93,8 +118,11 @@ export class Welt3D {
     this.ix = await (await fetch("welt3d/index.json?t=" + Math.floor(Date.now() / 60000))).json(); this.vorhanden = new Set(this.ix.chunks);
     try { setzeKenney(await (await fetch("welt3d/modelle.json?v=" + this.ix.stand)).json() as Record<string, KenneyModell>); } catch { /* ohne Kenney-Modelle: Bilder */ }
     this.held.x = sx; this.held.z = sz;
-    laden("Baue die Welt …"); this.nachladen(); await this.alleGeladen();
-    for (const k of [...this.warte]) if (this.imRadius(k)) { this.warte.splice(this.warte.indexOf(k), 1); this.bauen(k); } /* der Ring dahinter ist schon geholt und wird im Spiel gebaut */
+    /* Ladezeit 01.12.: zuerst nur die 3×3 Chunks um den Helden holen und bauen; der Rest (bis RADIUS + 1) kommt danach im Hintergrund
+       und wird im Spiel gebaut (bauSchritt, der nächste zuerst) – vorher wartete der Start auf alle 81 (Handy 49) */
+    laden("Baue die Welt …"); this.nachladen(1); await this.alleGeladen();
+    for (const k of [...this.warte]) if (this.imRadius(k, 1)) { this.warte.splice(this.warte.indexOf(k), 1); this.bauen(k); }
+    this.nachladen();
     this.eingaben();
     /* Ein Fehler in einem Bild darf die Schleife nicht anhalten (three.js plant das nächste Bild erst nach dem Aufruf – sonst stünde das Spiel still) */
     let gemeldet = false, letztesBild = performance.now(), weg = 0;
@@ -115,24 +143,49 @@ export class Welt3D {
     addEventListener("pageshow", (e) => { if ((e as PageTransitionEvent).persisted) zurueck(); });
   }
   groesse() { const el = this.r.domElement.parentElement, w = (el && el.clientWidth) || innerWidth, h = (el && el.clientHeight) || innerHeight; /* Größe des Behälters (fest über den ganzen Bildschirm), nicht innerHeight: iOS meldet das beim Drehen verspätet */ this.r.setSize(w, h); this.kamera.aspect = w / h; this.kamera.updateProjectionMatrix(); }
+  /** Ladezeit 01.12.: sind alle Chunks bis r (Standard: der ganze Bauradius) um den Helden geholt und fertig gebaut? Vor „Welt bereit“ – sonst ploppte etwas auf und das Bauen kostete im Spiel Bilder */
+  /** true, solange der Ladeschirm über der Welt liegt (die Spielwelt setzt es bei „Welt bereit“ zurück) */
+  ladeschirm = true;
+  nahGebaut(r = RADIUS): boolean { const hx = Math.floor(this.held.x / C), hz = Math.floor(this.held.z / C);
+    for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) { const k = hx + dx + "_" + (hz + dz); if (!this.vorhanden.has(k)) continue; const s = this.st.get(k); if (!s || !s.gebaut || this.warte.includes(k)) return false; } return true; }
   async alleGeladen() { for (let i = 0; i < 300 && this.laedt.size; i++) await new Promise((r) => setTimeout(r, 30)); }
 
   /* ───────── Chunks laden, bauen, freigeben ───────── */
-  nachladen() { const hx = Math.floor(this.held.x / C), hz = Math.floor(this.held.z / C);
+  /** Chunks bis ring um den Helden holen – die nächsten zuerst, höchstens HOLEN_ZUGLEICH Anfragen zugleich (Ladezeit 01.12.: kein Stau vor Modellen und Verbindung) */
+  nachladen(ring = RADIUS + 1) { const hx = Math.floor(this.held.x / C), hz = Math.floor(this.held.z / C);
     /* Daten einen Ring weiter holen als gebaut wird (RADIUS + 1): beim Überqueren einer Chunk-Grenze liegen sie schon bereit */
-    for (let dz = -RADIUS - 1; dz <= RADIUS + 1; dz++) for (let dx = -RADIUS - 1; dx <= RADIUS + 1; dx++) { const k = hx + dx + "_" + (hz + dz); if (this.vorhanden.has(k) && !this.st.has(k) && !this.laedt.has(k)) { this.laedt.add(k); void this.holen(k); } }
+    const fehlt: [number, string][] = [];
+    for (let dz = -ring; dz <= ring; dz++) for (let dx = -ring; dx <= ring; dx++) { const k = hx + dx + "_" + (hz + dz); if (this.vorhanden.has(k) && !this.st.has(k) && !this.laedt.has(k)) fehlt.push([Math.max(Math.abs(dx), Math.abs(dz)) * 10 + Math.hypot(dx, dz), k]); }
+    fehlt.sort((a, b) => a[0] - b[0]); for (const [, k] of fehlt) { if (this.laedt.size >= HOLEN_ZUGLEICH) break; this.laedt.add(k); void this.holen(k, ring); }
     for (const [k, s] of this.st) if (Math.max(Math.abs(s.d.cx - hx), Math.abs(s.d.cy - hz)) > RADIUS + 2) this.freigeben(k); }
   /** Liegt der Chunk im Bau-Radius um den Helden? */
-  private imRadius(k: string): boolean { const s = this.st.get(k); return !!s && Math.max(Math.abs(s.d.cx - Math.floor(this.held.x / C)), Math.abs(s.d.cy - Math.floor(this.held.z / C))) <= RADIUS; }
+  private imRadius(k: string, r = RADIUS): boolean { const s = this.st.get(k); return !!s && Math.max(Math.abs(s.d.cx - Math.floor(this.held.x / C)), Math.abs(s.d.cy - Math.floor(this.held.z / C))) <= r; }
   /** Im Spiel: je Bild höchstens ein Bauschritt (Gelände, dann Dinge, dann Figuren – auf drei Bilder verteilt), der nächste Chunk zuerst */
   private bauSchritt(): void { const hx = this.held.x / C - 0.5, hz = this.held.z / C - 0.5; let best = -1, bd = Infinity;
     for (let i = 0; i < this.warte.length; i++) { const s = this.st.get(this.warte[i]); if (!s) continue; const d = Math.max(Math.abs(s.d.cx - hx), Math.abs(s.d.cy - hz)); if (d <= RADIUS + 0.5 && d < bd) { bd = d; best = i; } }
     if (best < 0) return; const k = this.warte[best], s = this.st.get(k)!; s.stufe = (s.stufe || 0) + 1;
-    if (s.stufe === 1) { s.gebaut = true; this.gelaende(s); } else if (s.stufe === 2) this.dinge(s); else { this.figuren(s); this.warte.splice(best, 1); } }
-  async holen(k: string) { try { const d = (await (await fetch("welt3d/" + k + ".json?v=" + this.ix.stand)).json()) as ChunkDaten; this.st.set(k, { d, obj: [], bauten: [], boden: null, gebaut: false, feuer: [], stege: [] }); this.warte.push(k); } catch { /* später erneut */ } finally { this.laedt.delete(k); } }
+    if (s.stufe === 1) { s.gebaut = true; this.gelaende(s); } else if (s.stufe === 2) { s.plaene = []; this.dinge(s); this.lodSetzen(s); }
+    else if (s.plaene && s.plaene.length) { const [t, x, y, dr] = s.plaene.shift()!; this.planBauen(s, this.ix.typen[t], x, y, dr); s.stufe--; } /* #103: ein Gebäude je Bild */
+    else { s.plaene = undefined; this.figuren(s); this.warte.splice(best, 1); } }
+  /* ───────── #103: Detailstufen der Bäume, Grafikstufe ───────── */
+  /** Ab diesem Abstand zum Helden (Felder, Mitte eines Chunk-Viertels) stehen Bäume in einfacher Form – 99: nie */
+  lodAb = lodAbstand(grafikStufe());
+  private lodBei = { x: 1e9, z: 1e9 };
+  private lodSetzen(s: Stueck): void { if (!s.lod) return; s.lod.nah.forEach((o, i) => { const fern = Math.hypot(o.userData.lodX - this.held.x, o.userData.lodZ - this.held.z) >= this.lodAb; o.visible = !fern; s.lod!.fern[i].visible = fern; }); }
+  /** Der Held ist ein Stück gegangen: Detailstufen neu */
+  private lodPruefen(): void { if (Math.hypot(this.held.x - this.lodBei.x, this.held.z - this.lodBei.z) < 3) return; this.lodBei = { x: this.held.x, z: this.held.z }; for (const s of this.st.values()) this.lodSetzen(s); }
+  /** Grafikstufe ändern (Einstellung der Oberfläche): Pixelverhältnis und Detailstufen sofort */
+  grafikSetzen(g: Grafik): void { if (HANDY) g = "fluessig"; /* #224 */ try { localStorage.setItem(GRAFIK_SCHLUESSEL, g); } catch { /* privat */ } this.r.setPixelRatio(pixelVerhaeltnis(g)); this.groesse();
+    this.lodAb = lodAbstand(g); FIGUR_WEIT = g === "fluessig" && HANDY ? 28 : 40; for (const s of this.st.values()) this.lodSetzen(s); }
+  async holen(k: string, ring = RADIUS + 1) { let ok = false; try { const d = (await (await fetch("welt3d/" + k + ".json?v=" + this.ix.stand)).json()) as ChunkDaten; this.st.set(k, { d, obj: [], bauten: [], boden: null, gebaut: false, feuer: [], stege: [] }); this.warte.push(k); ok = true; } catch { /* später erneut */ } finally { this.laedt.delete(k); }
+    if (ok) this.nachladen(ring); /* gleich die nächste Anfrage (sonst erst beim nächsten Blick in 300 ms) */ }
   freigeben(k: string) { const s = this.st.get(k); if (!s) return; this.st.delete(k); const i = this.warte.indexOf(k); if (i >= 0) this.warte.splice(i, 1);
     for (const o of s.obj) { this.szene.remove(o); o.traverse((q) => { const im = q as THREE.InstancedMesh, m = q as THREE.Mesh; if (im.isInstancedMesh) im.dispose(); else if (m.isMesh && m.geometry && !m.geometry.userData.geteilt) m.geometry.dispose(); }); } }
-  bauen(k: string) { const s = this.st.get(k); if (!s || s.gebaut) return; s.gebaut = true; this.gelaende(s); this.dinge(s); this.figuren(s); }
+  bauen(k: string) { const s = this.st.get(k); if (!s || s.gebaut) return; s.gebaut = true; this.gelaende(s); this.dinge(s); this.lodSetzen(s); this.figuren(s); }
+  /** Stadtstufen (shared/stadtstufen.ts, #102): ist ein Ding mit dieser Marke für den Spieler da? (setzt die Spielwelt) */
+  ausbauDa: (marke: string) => boolean = () => true;
+  /** Die Stufe hat sich geändert: Chunks mit Stufen-Dingen neu bauen (freigeben – nachladen holt sie wieder) */
+  ausbauNeu(): void { for (const [k, s] of [...this.st]) if (s.d.dinge.some((d) => d[5])) this.freigeben(k); this.nachladen(); }
 
   /* ───────── Abfragen in Weltfeldern ───────── */
   /** Höhe eines Eckpunkts (ganze Weltfelder); fehlt der Chunk, hilft der Rand eines Nachbarn */
@@ -141,6 +194,8 @@ export class Welt3D {
     return 0; }
   /** Bodenhöhe (Weltfelder) – auf einer Brücke die Höhe des Decks */
   hoehe(x: number, z: number) { return this.stehHoehe(x, z); }
+  /** Wasserspiegel an dieser Stelle (wie die Wasserflächen: höchster Boden ringsum + 0,06) – für die Schiffe am Steg */
+  wasserHoehe(x: number, z: number) { let m = -9; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) m = Math.max(m, this.gelaendeHoehe(Math.floor(x) + dx, Math.floor(z) + dy)); return m + 0.06; }
   gelaendeHoehe(x: number, z: number) { const xi = Math.floor(x), zi = Math.floor(z), fx = x - xi, fz = z - zi;
     const a = this.eck(xi, zi), b = this.eck(xi + 1, zi), c = this.eck(xi, zi + 1), e = this.eck(xi + 1, zi + 1);
     return fx + fz < 1 ? a + (b - a) * fx + (c - a) * fz : e + (c - e) * (1 - fx) + (b - e) * (1 - fz); }
@@ -151,9 +206,9 @@ export class Welt3D {
 
   /* ───────── Gelände eines Chunks ───────── */
   gelaende(s: Stueck) {
-    const d = s.d, W = C + 3, x0 = d.cx * C, y0 = d.cy * C, unten = d.ebene !== "oberwelt";
+    const d = s.d, W = C + 3, x0 = d.cx * C, y0 = d.cy * C, unten = d.ebene !== "oberwelt" && d.art !== "draussen", wolken = d.art === "draussen";
     const z = (tx: number, ty: number) => d.boden[ty + 1]?.[tx + 1] ?? " ", h = (lx: number, ly: number) => d.hoehe[(ly + 1) * W + lx + 1] / 100;
-    const unter = (q: string) => (AUFLAGE.has(q) ? "." : q);
+    const unter = (q: string) => (AUFLAGE.has(q) ? "." : wolken && (q === "X" || q === " ") ? "wolke" : q); /* #164: um den Horst Wolken statt Schwarz */
     const U: number[][] = []; for (let ly = 0; ly <= C; ly++) for (let lx = 0; lx <= C; lx++) { let r = 0, g = 0, b = 0;
       for (const [dx, dy] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const f = farbe(unter(z(lx + dx, ly + dy))); r += f.r; g += f.g; b += f.b; }
       const j = 1 + (zufall((lx + x0) * 0.7, (ly + y0) * 1.3) - 0.5) * 0.14 + (zufall(Math.floor((lx + x0) / 3), Math.floor((ly + y0) / 3)) - 0.5) * 0.1 + (zufall(Math.floor((lx + x0) / 9), Math.floor((ly + y0) / 9)) - 0.5) * 0.12;
@@ -179,30 +234,38 @@ export class Welt3D {
   }
 
   /* ───────── Bäume, Kleinteile, Gebäude eines Chunks ───────── */
+  /** Ein Gebäude nach seinem Bauplan (Teil eines Chunks) */
+  private planBauen(s: Stueck, typ: Typ, x: number, y: number, dreh = 0): void {
+    const b = bauen(this.ix.bauplaene[typ.id], x, this.gelaendeHoehe(x, y - 0.5), y); gebaeudeDrehen(b, x, y, dreh); /* #148 */ b.gruppe.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.receiveShadow = true; /* Schatten werfen nur die großen Teile (Wände, Dächer, Türme) – nicht Fenster, Möbel und Kleinkram */
+          if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const g = m.geometry.boundingBox!, w = m.getWorldScale(new THREE.Vector3()); m.castShadow = Math.max((g.max.x - g.min.x) * w.x, (g.max.y - g.min.y) * w.y, (g.max.z - g.min.z) * w.z) >= 1.2; }); this.szene.add(b.gruppe); s.obj.push(b.gruppe); s.bauten.push(b); }
   dinge(s: Stueck) {
-    const typen = this.ix.typen, gruppen = new Map<number, { m: THREE.Matrix4[]; f: THREE.Color[] }>(), reihen = s.d.dinge.filter(([t]) => istReihe(typen[t]));
-    for (const [t, x, y, sk0] of s.d.dinge) { const typ = typen[t], gy = this.gelaendeHoehe(x, y);
-      if (typ.plan && this.ix.bauplaene[typ.id]) { const b = bauen(this.ix.bauplaene[typ.id], x, this.gelaendeHoehe(x, y - 0.5), y); b.gruppe.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.receiveShadow = true; /* Schatten werfen nur die großen Teile (Wände, Dächer, Türme) – nicht Fenster, Möbel und Kleinkram */
-          if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const g = m.geometry.boundingBox!, w = m.getWorldScale(new THREE.Vector3()); m.castShadow = Math.max((g.max.x - g.min.x) * w.x, (g.max.y - g.min.y) * w.y, (g.max.z - g.min.z) * w.z) >= 1.2; }); this.szene.add(b.gruppe); s.obj.push(b.gruppe); s.bauten.push(b); continue; }
+    const typen = this.ix.typen, gruppen = new Map<number, { m: THREE.Matrix4[]; f: THREE.Color[] }>(), D = s.d.dinge.filter((d) => !d[5] || this.ausbauDa(d[5])) /* Stadtstufen je Spieler */, reihen = D.filter(([t]) => istReihe(typen[t]));
+    for (const [t, x, y, sk0, , , dr0] of D) { const typ = typen[t], gy = this.gelaendeHoehe(x, y), dr = dr0 || 0; /* #148: Drehung in Grad */
+      if (typ.plan && this.ix.bauplaene[typ.id]) { if (s.plaene) s.plaene.push([t, x, y, dr]); else this.planBauen(s, typ, x, y, dr); continue; } /* #103: im Spiel ein Gebäude je Bild (bauSchritt) */
       const geo = modell(typ);
       if (geo) { let ry = 0;
         if (istBaum(typ)) ry = zufall(x, y) * Math.PI * 2;
         else if (istReihe(typ)) { /* Zaun und Palisade: nach Nachbarn ausrichten, die genau in einer Reihe stehen (waagerecht oder senkrecht, höchstens 2,6 Felder) – so stehen an Ecken keine Stücke quer */
           let waag = 99, senk = 99; for (const [, x2, y2] of reihen) { const ax = Math.abs(x2 - x), ay = Math.abs(y2 - y); if (ax + ay < 0.1) continue; if (ay < 0.3 && ax < 2.6) waag = Math.min(waag, ax); if (ax < 0.3 && ay < 2.6) senk = Math.min(senk, ay); }
           if (senk < waag) ry = Math.PI / 2; }
-        if (!gruppen.has(t)) gruppen.set(t, { m: [], f: [] });
+        ry -= (dr * Math.PI) / 180; /* #148: gedreht, im Uhrzeigersinn von oben */
+        const gk = istBaum(typ) && this.lodAb < 99 ? t * 4 + (x - s.d.cx * C >= C / 2 ? 1 : 0) + (y - s.d.cy * C >= C / 2 ? 2 : 0) : t * 4; /* #103: Bäume je Viertel des Chunks (Detailstufe nach Abstand) */
+        if (!gruppen.has(gk)) gruppen.set(gk, { m: [], f: [] });
         const sk = sk0 * (istBaum(typ) ? 0.9 + zufall(y, x) * 0.2 : 1), q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry);
-        gruppen.get(t)!.m.push(new THREE.Matrix4().compose(new THREE.Vector3(x, gy - (istBaum(typ) ? 0.1 : 0), y), q, new THREE.Vector3(sk, sk, sk)));
-        const hl = 0.88 + zufall(x * 3, y * 5) * 0.24; gruppen.get(t)!.f.push(new THREE.Color(hl, hl, hl)); continue; }
+        gruppen.get(gk)!.m.push(new THREE.Matrix4().compose(new THREE.Vector3(x, gy - (istBaum(typ) ? 0.1 : 0), y), q, new THREE.Vector3(sk, sk, sk)));
+        const hl = 0.88 + zufall(x * 3, y * 5) * 0.24; gruppen.get(gk)!.f.push(new THREE.Color(hl, hl, hl)); continue; }
       if (/nebel/.test(typ.id)) continue;
-      const st = STEGE[typ.id]; if (st) s.stege.push([x + st[0], y + st[1], x + st[2], y + st[3], gy + st[4]]);
+      const st = STEGE[typ.id]; if (st) { const a = drehe(st[0], st[1], dr), b = drehe(st[2], st[3], dr); s.stege.push([x + Math.min(a[0], b[0]), y + Math.min(a[1], b[1]), x + Math.max(a[0], b[0]), y + Math.max(a[1], b[1]), gy + st[4]]); } /* #148: Steg mitgedreht */
       if (/moorlicht/.test(typ.id)) { const gl = new THREE.Sprite(IRRLICHT); gl.position.set(x + 0.08, gy + 1.75, y); gl.scale.setScalar(1.6); this.szene.add(gl); s.obj.push(gl); }
       if (/feuerkorb|festfeuer|fackel|laterne/.test(typ.id)) { const hoch = /festfeuer/.test(typ.id) ? 0.9 : /laterne/.test(typ.id) ? 1.5 : 1.7, p = new THREE.Vector3(x, gy + hoch, y); s.feuer.push(p); const gl = new THREE.Sprite(GLUT); gl.position.copy(p); gl.scale.setScalar(/festfeuer/.test(typ.id) ? 4 : 2.4); this.szene.add(gl); s.obj.push(gl); }
       /* Kein Modell: das gemalte Bild als Billboard (Mischform) */
       if (!this.bildMat.has(typ.id)) this.bildMat.set(typ.id, new THREE.SpriteMaterial({ map: this.textur(typ.bild), alphaTest: 0.2, toneMapped: false }));
       const sp = new THREE.Sprite(this.bildMat.get(typ.id)!), f = (typ.massstab * sk0) / 48; sp.center.set(typ.anker[0], 1 - typ.anker[1]); sp.scale.set(typ.groesse[0] * f, typ.groesse[1] * f, 1); sp.position.set(x, gy, y); this.szene.add(sp); s.obj.push(sp); }
-    for (const [t, g] of gruppen) { const im = new THREE.InstancedMesh(modell(typen[t])!, MATERIALIEN, g.m.length);
-      g.m.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, g.f[i]); }); im.castShadow = !(HANDY && istBaum(typen[t])); /* Handy: Deko-Bäume werfen keinen Schatten (spart viel) */ im.receiveShadow = true; im.computeBoundingSphere(); this.szene.add(im); s.obj.push(im); }
+    for (const [gk, g] of gruppen) { const t = gk >> 2, im = new THREE.InstancedMesh(modell(typen[t])!, MATERIALIEN, g.m.length);
+      g.m.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, g.f[i]); }); im.castShadow = !(HANDY && istBaum(typen[t])); /* Handy: Deko-Bäume werfen keinen Schatten (spart viel) */ im.receiveShadow = true; im.computeBoundingSphere(); this.szene.add(im); s.obj.push(im);
+      const fg = istBaum(typen[t]) && this.lodAb < 99 ? modellFern(typen[t]) : null; /* #103: ferne Bäume als einfache Form (rund 30 statt 1.800 Dreiecke) */
+      if (fg) { const fm = new THREE.InstancedMesh(fg, MATERIALIEN, g.m.length); im.userData.lodX = s.d.cx * C + (gk & 1 ? 0.75 : 0.25) * C; im.userData.lodZ = s.d.cy * C + (gk & 2 ? 0.75 : 0.25) * C; g.m.forEach((m, i) => { fm.setMatrixAt(i, m); fm.setColorAt(i, g.f[i]); }); fm.castShadow = false; fm.receiveShadow = true; fm.computeBoundingSphere(); fm.visible = false;
+        this.szene.add(fm); s.obj.push(fm); const L = s.lod || (s.lod = { nah: [], fern: [] }); L.nah.push(im); L.fern.push(fm); } }
   }
   textur(pfad: string, fertig?: (t: THREE.Texture) => void): THREE.Texture { let t = this.bildTex.get(pfad);
     if (!t) { t = this.bilder.load(BILD + pfad, fertig ? (q) => setTimeout(() => fertig(q), 0) : undefined); t.colorSpace = THREE.SRGBColorSpace; this.bildTex.set(pfad, t); }
@@ -248,7 +311,8 @@ export class Welt3D {
   /** Die Umgebung des Helden von oben in eine 2D-Leinwand zeichnen: felder = Breite des Ausschnitts in Weltfeldern; oben ist die Blickrichtung der Kamera */
   /** danach: wird gerufen, sobald das Bild in der Leinwand steht (Marken darüber zeichnen) */
   karteZeichnen(ziel: HTMLCanvasElement, felder: number, danach?: () => void): void {
-    const n = ziel.width; if (!n) return; if (!this.karteZiel || this.karteZiel.width !== n) { this.karteZiel = new THREE.WebGLRenderTarget(n, n); this.kartePixel = new Uint8Array(n * n * 4); }
+    if (karteDeckt()) return; /* #183: die Minikarte liegt unter der Weltkarte */
+    const n = ziel.width; if (!n || this.karteLiest) return; /* #103: das vorige Bild ist noch unterwegs */ if (!this.karteZiel || this.karteZiel.width !== n) { this.karteZiel = new THREE.WebGLRenderTarget(n, n); this.kartePixel = new Uint8Array(n * n * 4); }
     const H = this.held, k = this.karteKam, h = felder / 2; k.left = -h; k.right = h; k.top = h; k.bottom = -h; k.updateProjectionMatrix();
     k.position.set(H.x, this.gelaendeHoehe(H.x, H.z) + 200, H.z); k.up.set(-Math.sin(this.gieren), 0, -Math.cos(this.gieren)); k.lookAt(H.x, 0, H.z);
     const daecher: THREE.Object3D[] = []; for (const s of this.st.values()) for (const b of s.bauten) for (const d of b.daecher) if (d.visible) { d.visible = false; daecher.push(d); }
@@ -261,7 +325,11 @@ export class Welt3D {
     if (nebel) { nebel.near = nah; nebel.far = fern; } this.r.shadowMap.autoUpdate = schatten; this.r.toneMappingExposure = belichtung; this.himmelLicht.intensity = himmel; for (const d of daecher) d.visible = true; for (const f of figuren) f.visible = true;
     const zeigen = () => { const g = ziel.getContext("2d")!, bild = g.createImageData(n, n), q = this.kartePixel!; /* die Grafikkarte liefert die Zeilen von unten nach oben */
       for (let y = 0; y < n; y++) bild.data.set(q.subarray((n - 1 - y) * n * 4, (n - y) * n * 4), y * n * 4); g.putImageData(bild, 0, 0); if (danach) danach(); };
+    /* #103: ohne Warten auf die Grafikkarte zurücklesen (WebGL 2) – das synchrone readPixels hielt jedes Kartenbild an (Messung: 0,1 s je Sekunde auf dem Handy-Profil) */
+    const r = this.r as THREE.WebGLRenderer & { readRenderTargetPixelsAsync?: (t: THREE.WebGLRenderTarget, x: number, y: number, w: number, h: number, b: Uint8Array) => Promise<unknown> };
+    if (r.readRenderTargetPixelsAsync && r.capabilities.isWebGL2) { this.karteLiest = true; r.readRenderTargetPixelsAsync(this.karteZiel, 0, 0, n, n, this.kartePixel!).then(() => { this.karteLiest = false; if (this.kartePixel && this.kartePixel.length === n * n * 4) zeigen(); }, () => { this.karteLiest = false; }); return; }
     this.r.readRenderTargetPixels(this.karteZiel, 0, 0, n, n, this.kartePixel!); zeigen(); }
+  private karteLiest = false;
   /* ───────── Eingaben: nur die Kamera (Laufen und Antippen macht das Spiel) ───────── */
   /** Bildschirmpunkt → Bodenpunkt (Weltfelder) oder null */
   boden(px: number, py: number): { x: number; z: number } | null { const ray = new THREE.Raycaster(), b = this.r.domElement.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2(((px - b.left) / b.width) * 2 - 1, -((py - b.top) / b.height) * 2 + 1), this.kamera);
@@ -289,27 +357,41 @@ export class Welt3D {
   klick(px: number, py: number) { const p = this.boden(px, py); if (p && this.beimKlick) this.beimKlick(p.x, p.z); }
 
   /** Licht und Himmel je Ebene: Oberwelt am Tag, Untergrund dunkel mit Fackelschein */
-  stimmung(ebene: string) { if (ebene === this.ebene) return; this.ebene = ebene; const unten = ebene !== "oberwelt", f = this.szene.fog as THREE.Fog;
-    const himmel = new THREE.Color(unten ? "#0e0c0a" : "#b9cfe0"); this.szene.background = himmel; f.color.copy(himmel);
+  stimmung(ebene: string, art = ebene === "oberwelt" ? "oberwelt" : "untergrund") { if (ebene === this.ebene) return; this.ebene = ebene; this.art = art; const unten = art !== "oberwelt" && art !== "draussen" /* #164: der Horst liegt unter freiem Himmel */, f = this.szene.fog as THREE.Fog;
+    const himmel = new THREE.Color(unten ? "#0e0c0a" : art === "draussen" ? "#cfdeea" : "#b9cfe0"); this.szene.background = himmel; f.color.copy(himmel);
     this.himmelLicht.intensity = unten ? 0.62 : 1.1; this.himmelLicht.color.set(unten ? 0xb09a82 : 0xc6dcff); this.licht.intensity = unten ? 0.35 : 2.9; this.fackel.intensity = unten ? 30 : 0; this.fackel.distance = 20; }
 
   /* ───────── Bild für Bild ───────── */
   /** Ein umhergehender Bewohner mit diesem Modell (Quests: der Bürgermeister im Rathaus), falls sein Chunk geladen ist */
   wandererMit(datei: string): { x: number; z: number } | null { for (const s of this.st.values()) for (const w of s.wanderer || []) if (w.datei === datei) return w; return null; }
   bild() {
-    const dt = Math.min(DT_MAX, this.uhr.getDelta()), H = this.held; ZEIT.value += dt;   /* auf schwachen Geräten bis 0,1 s je Bild – sonst liefe der Held dort langsamer */
+    /* #183: hinter der offenen Weltkarte läuft die Spiellogik gedrosselt (etwa 10-mal je Sekunde, die Zeit wird gesammelt) – der Held läuft weiter, das HUD dahinter wird nicht jedes Bild angefasst */
+    let roh = this.uhr.getDelta() + this.gesammelt; this.gesammelt = 0;
+    if (karteDeckt() && roh < 0.1) { this.gesammelt = roh; return; }
+    const dt = Math.min(DT_MAX, roh), H = this.held; ZEIT.value += dt;   /* auf schwachen Geräten bis 0,1 s je Bild – sonst liefe der Held dort langsamer */
     /* fertig geladene Chunks bauen: einer je Bild, damit nichts ruckelt */
-    if (this.warte.length) this.bauSchritt();
+    if (this.warte.length) { this.bauSchritt(); if (this.ladeschirm) { const t = performance.now(); while (this.warte.length && performance.now() - t < 60) { const n = this.warte.length; this.bauSchritt(); if (this.warte.length === n && !this.warte.some((k) => this.imRadius(k))) break; } } } /* Ladezeit 01.12.: hinter dem Ladeschirm mehrere Bauschritte je Bild (bis 60 ms) – dort ruckelt nichts sichtbar */
+    this.lodPruefen();
     if (performance.now() > this.naechsterBlick) { this.naechsterBlick = performance.now() + 300; this.nachladen(); }
+    npcNahLaden(this.held.x, this.held.z); npcGpuSchritt(this.r, dt); /* Ladezeit 01.12.: Modelle der Figuren erst in der Nähe, Bilder vorgeladener Modelle verteilt auf die Grafikkarte (npc3d.ts) */
     if (this.beimBild) this.beimBild(dt);
-    for (const s of this.st.values()) { if (s.npcs) for (const n of s.npcs) n.schritt(dt); if (s.wanderer) for (const w of s.wanderer) w.schritt(dt); }
+    { const W = figurWeit(), hx = this.held.x, hz = this.held.z; /* #103: 3D-Figuren (je rund 35.000 Dreiecke) nur in der Nähe – auf dem Handy „flüssig“ bis 28 Felder */
+      for (const s of this.st.values()) { if (s.npcs) for (const n of s.npcs) { const p = n.gruppe.position, an = Math.hypot(p.x - hx, p.z - hz) < W; n.gruppe.visible = an; if (an) n.schritt(dt); }
+        if (s.wanderer) for (const w of s.wanderer) { w.schritt(dt); w.npc.gruppe.visible = Math.hypot(w.x - hx, w.z - hz) < W; } }
+      /* Reisende auf der Südstraße (#126): erst anlegen, wenn der Held in die Nähe der Straße kommt; gehen nur, solange sie nah sind */
+      if (performance.now() > this.naechsterAnlegen) { this.naechsterAnlegen = performance.now() + 1000;
+        for (const r of REISENDE) if (!this.reiseDa.has(r.id) && r.punkte.some(([x, y]) => Math.abs(x - hx) < 160 && Math.abs(y - hz) < 160)) { this.reiseDa.add(r.id); const f = new ReisenderFigur(this, r); (this.reisende ||= []).push(f); this.szene.add(f.npc.gruppe); }
+        for (const p of TIERPLAETZE) if (!this.tierDa.has(p.id) && Math.abs(p.x - hx) < 120 && Math.abs(p.y - hz) < 120) { this.tierDa.add(p.id); for (let i = 0; i < p.anzahl; i++) { const t = new TierFigur(this, p, i); this.tiere.push(t); this.szene.add(t.npc.gruppe); } } }
+      if (this.reisende) for (const r of this.reisende) { r.schritt(Math.hypot(r.x - hx, r.z - hz) < W ? dt : 0); r.npc.gruppe.visible = Math.hypot(r.x - hx, r.z - hz) < W; }
+      for (const t of this.tiere) { const an = Math.hypot(t.x - hx, t.z - hz) < W; t.npc.gruppe.visible = an; if (an) t.schritt(dt); } /* fern der Helden: nicht gerechnet */ }
     const y = this.hoehe(H.x, H.z);
     /* Kamera folgt; Nebel bis an den Rand der geladenen Chunks */
     this.ziel.lerp(new THREE.Vector3(H.x, y + 1.1, H.z), this.ziel.lengthSq() ? 0.18 : 1);
     const cp = Math.cos(this.neigen), sp = Math.sin(this.neigen); this.kamera.position.set(this.ziel.x + Math.sin(this.gieren) * cp * this.abstand, this.ziel.y + sp * this.abstand, this.ziel.z + Math.cos(this.gieren) * cp * this.abstand); this.kamera.lookAt(this.ziel);
-    const hier = this.chunkBei(H.x, H.z); this.stimmung(hier ? hier.d.ebene : this.ebene || "oberwelt"); const unten = this.ebene !== "oberwelt", fog = this.szene.fog as THREE.Fog;
+    const hier = this.chunkBei(H.x, H.z); if (hier) this.stimmung(hier.d.ebene, hier.d.art); else this.stimmung(this.ebene || "oberwelt", this.art); const unten = this.art !== "oberwelt" && this.art !== "draussen", fog = this.szene.fog as THREE.Fog;
     const weit = Math.min((RADIUS + 0.4) * C, unten ? 34 + this.abstand : HANDY ? 42 + this.abstand * 1.2 : 60 + this.abstand * 1.8); fog.far = weit; fog.near = unten ? 6 + this.abstand * 0.4 : weit * 0.45; /* Handy: kürzere Sichtweite */
-    { const fern = weit + 10; if (Math.abs(this.kamera.far - fern) > 2) { this.kamera.far = fern; this.kamera.updateProjectionMatrix(); } } /* nichts hinter dem Nebel zeichnen */
+    if (this.nachNebel) this.nachNebel(dt, fog); /* #186 Wetter: Schneesturm */
+    { const fern = Math.max(fog.far, 16) + 10; if (Math.abs(this.kamera.far - fern) > 2) { this.kamera.far = fern; this.kamera.updateProjectionMatrix(); } } /* nichts hinter dem Nebel zeichnen */
     this.licht.position.set(this.ziel.x - 30, this.ziel.y + 55, this.ziel.z + 22); this.licht.target.position.copy(this.ziel); this.fackel.position.set(H.x + 0.4, y + 2.6, H.z + 0.6);
     /* Gebäude: drinnen kein Dach, Türen öffnen sich in der Nähe, Mühlenflügel drehen sich */
     for (const s of this.st.values()) for (const b of s.bauten) { const drin = b.raeume.some((r) => H.x > r.x0 && H.x < r.x1 && H.z > r.z0 && H.z < r.z1);
@@ -321,9 +403,14 @@ export class Welt3D {
       const t = performance.now() / 1000; this.feuerLichter.forEach((l, i) => { const p = nah[i]; if (!p || !unten) { l.intensity = 0; return; } l.position.copy(p); l.intensity = 22 * (0.85 + 0.15 * Math.sin(t * 9 + i * 2.1) * Math.sin(t * 5.3 + i)); }); }
     /* Schattenkarte nur jedes zweite Bild neu (halbiert die teuerste Arbeit je Bild; der Schatten folgt einen Bruchteil später) */
     if (this.r.shadowMap.enabled) { this.bildNr++; this.r.shadowMap.autoUpdate = false; this.r.shadowMap.needsUpdate = this.bildNr % (HANDY ? 3 : 2) === 0; }
+    if (karteDeckt()) return; /* #183: hinter der offenen Weltkarte nicht zeichnen (auf dem Handy ruckelte sonst das Ziehen) */
+    /* hinter dem deckenden Ladeschirm: solange noch gebaut wird, nur jedes 6. Bild zeichnen – sonst bremst auf langsamen Geräten das Zeichnen das Bauen */
+    if (this.ladeschirm && this.warte.length && ++this.ladeBild % 6 !== 0) return;
     this.r.render(this.szene, this.kamera);
   }
+  private ladeBild = 0;
   private bildNr = 0;
+  private gesammelt = 0;
 }
 const FLECK = new THREE.CircleGeometry(0.42, 16); FLECK.userData.geteilt = true;
 /** Leuchtschein über Feuern und Laternen (additiv, ohne Tiefe) */

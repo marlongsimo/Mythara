@@ -29,7 +29,7 @@ const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += 
   if (req.url === "/rest/v1/rpc/rpg_held_quest_setzen") { const a = JSON.parse(b); SETZEN.push(a); const q = HELD[a.p_user].quests; if ((q[a.p_quest] || {}).s === "fertig") return send(200, false); q[a.p_quest] = { s: a.p_stand }; return send(200, true); }
   if (/^\/rest\/v1\/rpc\/rpg_held_quest_abschluss(_v2)?$/.test(req.url)) { const a = JSON.parse(b); a.v2 = req.url.endsWith("_v2"); if (a.v2 && (HELD[a.p_user].quests[a.p_quest] || {}).s !== "fertig") HELD[a.p_user].questpunkte = (HELD[a.p_user].questpunkte || 0) + Math.min(10, a.p_punkte || 0); const q = HELD[a.p_user].quests; if ((q[a.p_quest] || {}).s === "fertig") return send(200, false); q[a.p_quest] = { s: "fertig" }; ABSCHLUSS.push(a); return send(200, true); }
   send(404, {}); }); }).listen(8798);
-const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8788", SUPABASE_URL: "http://localhost:8798", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
+const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, ANKERHOLM: "0" /* neue Testfiguren ohne Einsteiger-Insel (#190) */, PORT: "8788", SUPABASE_URL: "http://localhost:8798", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
 await new Promise((r) => setTimeout(r, 1200));
 function spieler(token, ort = "waldmark") { return new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8788/?welt=1&ort=" + ort, { origin: "http://localhost:8765" }), s = { ws, q1: null, dialoge: [], chat: [], zurueck: null, inv: null, boden: [], warte: [] };
@@ -41,7 +41,10 @@ const sende = (s, m) => s.ws.send(JSON.stringify(m));
 const NPC = { jori: [6452.5, 6444.5], hagan: [6438.5, 6423.5], fenna: [6534.5, 6438.5], raban: [6442.5, 6643.5], othmar: [6451.5, 6688.5] };
 const hin = async (s, id, d = 1) => { sende(s, { t: "pos", x: 0, y: 0, wx: NPC[id][0] + d, wy: NPC[id][1] }); await new Promise((r) => setTimeout(r, 120)); };
 const rede = async (s, id) => { sende(s, { t: "rede", npc: id }); return warte(s, (m) => m.t === "dialog"); };
-const sag = async (s, id, a) => { sende(s, { t: "antwort", npc: id, a }); return warte(s, (m) => m.t === "dialog"); };
+const sag = async (s, id, a) => { sende(s, { t: "antwort", npc: id, a }); const d = await warte(s, (m) => m.t === "dialog");
+  /* #77: abgeschlossen – der Lohn wartet aufs Abholen („Okay“ im Abschlussfenster); hier gleich abholen, Lohn wie früher an der Antwort */
+  if (d && d.abholen) { sende(s, { t: "abholen", id: d.abholen }); const g = await warte(s, (m) => m.t === "abgeholt"); if (g) Object.assign(d, { belohnung: g.belohnung, splitter: g.splitter, punkte: g.punkte, amBoden: d.amBoden || Boolean(g.amBoden) }); if (g && g.amBoden) d.zeilen = [...(d.zeilen || []), { wer: "", text: `(Dein Rucksack ist voll – ${g.amBoden} liegen am Boden.)` }]; }
+  return d; };
 try {
   const anna = await spieler("tok_anna_" + "x".repeat(30)); await warte(anna, (m) => m.t === "quests"); const ben = await spieler("tok_ben__" + "x".repeat(30)); await warte(ben, (m) => m.t === "quests");
   check(anna.q1 === "" && ben.q1 === "", "Beide kommen mit leerem Queststand an");
@@ -71,7 +74,7 @@ try {
 srv.kill(); await new Promise((r) => setTimeout(r, 500));
 /* zweiter Lauf (frischer Server, Inventar neu geladen): Anna hat ein Schriftstück im Rucksack, Stand „osthof“ */
 HELD[A].inventar = { angelegt: { waffe: "ritterschwert" }, rucksack: ["hinweispergament"], v: 2 };
-const srv2 = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8788", SUPABASE_URL: "http://localhost:8798", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
+const srv2 = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, ANKERHOLM: "0" /* neue Testfiguren ohne Einsteiger-Insel (#190) */, PORT: "8788", SUPABASE_URL: "http://localhost:8798", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
 srv2.stdout.on("data", (d) => (log += d)); srv2.stderr.on("data", (d) => (log += d)); await new Promise((r) => setTimeout(r, 1200));
 try {
   HELD[A].quests.die_gesperrte_strasse = { s: "osthof" }; /* alter Stand aus der Zeit vor dem Baukasten */

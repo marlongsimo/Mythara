@@ -12,5 +12,96 @@
   "sperren": [],
   "freigeben": []
  },
- "interaktionen": []
+ "interaktionen": [
+  {
+   "id": "wacht_weisses_ende",
+   "art": "lesen",
+   "x": 437.5,
+   "y": 149,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Wacht am Weißen Ende. Von hier aus hielt die Wacht nach Süden Ausschau, wo das Land unter dem Schnee verschwindet. Im Feuerkorb glimmt noch Glut – jemand war vor kurzem hier."
+   }
+  },
+  {
+   "id": "fischplatz_ockerstrom_muendung",
+   "art": "lesen",
+   "x": 362.5,
+   "y": 26.5,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Nahe der Mündung des Ockerstroms: In der warmen Strömung jagen Glutwelse.",
+    "fisch": "glutwels",
+    "stufe": 65
+   }
+  },
+  {
+   "id": "ko_184_l",
+   "art": "lesen",
+   "x": 225.0,
+   "y": 17.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Schlangenloch. Ein dunkler Spalt im Fels. Kalte Luft weht heraus."
+   }
+  },
+  {
+   "id": "ko_237_l",
+   "art": "lesen",
+   "x": 213.0,
+   "y": 80.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Staubgrotte. Ein dunkler Spalt im Fels. Kalte Luft weht heraus."
+   }
+  },
+  {
+   "id": "ko_251_l",
+   "art": "lesen",
+   "x": 402.0,
+   "y": 53.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Kamelwarte. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_260_l",
+   "art": "lesen",
+   "x": 345.0,
+   "y": 23.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Krabbenhütte. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  },
+  {
+   "id": "ko_277_l",
+   "art": "lesen",
+   "x": 267.0,
+   "y": 65.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Klippenfeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_443_l",
+   "art": "lesen",
+   "x": 163.0,
+   "y": 5.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Am Kliff. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  }
+ ]
 }

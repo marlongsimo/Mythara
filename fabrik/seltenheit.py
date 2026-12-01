@@ -2,7 +2,9 @@
 
   python3 fabrik/seltenheit.py <teil.glb> <ziel.glb> <stufe> [metall_c=9]
   teil.glb: am besten die fertige, ans Skelett gebundene Teil-Datei aus export3d.py auslagern=… (img/figuren-echt3d/<figur>.teile/<id>.glb)
-  stufe: training | gewoehnlich | selten | episch | legendaer | mythisch    [art=leder]: Ledersets – Lederfarbe je Stufe (waldgrün, nachtblau, ochsenblut, schillerndes Violett)
+  stufe: training | gewoehnlich | selten | episch | legendaer | mythisch    [art=leder]: Ledersets – Lederfarbe je Stufe (gewöhnlich ausgeblichen graubraun, waldgrün, nachtblau, ochsenblut, schillerndes Violett)
+[beschlag_l=30]: ab dieser Helligkeit zählt Farbiges als Beschlag (heller Stoff: höher setzen)
+[bild=<Name>]: diese Textur färben (sonst die größte Farbtextur, ohne ORM/Normal)
 [holz=1]: Werkzeuge – der Holzstiel bleibt Holz (je Stufe gebeizt), Leuchten an den Metallkanten statt an den Beschlägen
 Die Textur wird in drei Bereiche geteilt (Lab-Farbraum): Metall (grau, wenig Farbe), Beschläge (Messing: farbig und hell) und Leder (farbig und dunkel).
 Jede Stufe färbt sie eigen und legt bei episch/legendär eine Leuchtkarte auf die Beschläge (glTF emissive – three.js zeigt sie direkt):
@@ -26,10 +28,16 @@ def rgb(L):
     fy = (L[:, 0] + 16) / 116; fx = fy + L[:, 1] / 500; fz = fy - L[:, 2] / 200; f = np.stack([fx, fy, fz], 1)
     x = np.where(f ** 3 > 0.008856, f ** 3, (f - 16 / 116) / 7.787) * W; return np.clip(srgb(x @ np.linalg.inv(M).T), 0, 1)
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=os.path.abspath(teil))
-img = max(bpy.data.images, key=lambda b: b.size[0] * b.size[1]); B_, H_ = img.size
+if opt.get("bild"):                                                          # bild=<Name>: diese Farbtextur färben (Teile mit mehreren Texturen, z. B. BaseColor + ORM + Normal)
+    img = next(b for b in bpy.data.images if opt["bild"] in b.name)
+else:
+    farbig = [b for b in bpy.data.images if not any(k in b.name for k in ("ORM", "Normal", "normal", "Metallic", "Roughness"))] or list(bpy.data.images)
+    img = max(farbig, key=lambda b: b.size[0] * b.size[1])
+B_, H_ = img.size
 a = np.array(img.pixels[:], dtype=np.float32).reshape(-1, 4); L = lab(a[:, :3]); C = np.hypot(L[:, 1], L[:, 2])
 MC = float(opt.get("metall_c", 9))   # Farbsättigung, bis zu der etwas als Metall zählt (Beinschienen mit beige-olivgrauen Platten: 17)
-metall = C < MC; messing = (C >= MC) & (L[:, 0] > 30); leder = (C >= MC) & ~messing
+ML = float(opt.get("beschlag_l", 30))   # Helligkeit, ab der Farbiges als Beschlag (Messing) zählt; heller Stoff wie eine grüne Kapuze: höher setzen (z. B. 70), dann wird er wie Leder/Stoff gefärbt
+metall = C < MC; messing = (C >= MC) & (L[:, 0] > ML); leder = (C >= MC) & ~messing
 FELD = (C >= MC) & (L[:, 2] < -6) if opt.get("feld") == "1" else np.zeros(len(L), bool)   # feld=1: farbiges Wappenfeld (Schild) eigens färben, nicht als Beschlag
 messing &= ~FELD; leder &= ~FELD
 kanten = messing & (L[:, 0] > max(45.0, float(np.percentile(L[messing, 0], 60)) if messing.any() else 45.0))   # nur die hellsten Beschläge leuchten (je Teil gemessen – helle Platten wie bei den Beinschienen nicht)
@@ -57,7 +65,10 @@ if LEDER:
         v_, u_ = np.divmod(np.arange(len(L)), B_); u_ = u_ / B_; v_ = v_ / H_; sch = np.stack([np.sin(u_ * 9 + v_ * 5), np.cos(u_ * 7 - v_ * 8)], 1)
         N[leder, 0] = L[leder, 0] * 0.75; N[leder, 1] = 26 + 14 * sch[leder, 0]; N[leder, 2] = -30 + 16 * sch[leder, 1]    # schillerndes Violett
         setze(metall, fL=0.6, fC=0.3, a=8, b=-10); N[messing, 0] = np.clip(L[messing, 0] * 1.05 + 20, 0, 96); N[messing, 1] *= 0.2; N[messing, 2] *= 0.3
-    elif stufe != "gewoehnlich": sys.exit("Stufe unbekannt: " + stufe)
+    elif stufe == "gewoehnlich":                                              # schlicht: ausgeblichenes, graubraunes Leder bzw. Stoff, Schnallen aus Eisen, mattes Metall
+        N[leder, 0] = L[leder, 0] * 0.85; N[leder, 1] = 3 + (L[leder, 1] - L[leder, 1].mean()) * 0.15; N[leder, 2] = 8 + (L[leder, 2] - L[leder, 2].mean()) * 0.15
+        setze(messing, fL=0.75, fC=0.15, b=3); setze(metall, fL=0.85, fC=0.3, a=2, b=4)
+    elif stufe != "training": sys.exit("Stufe unbekannt: " + stufe)
     if stufe in ("episch", "legendaer", "mythisch"):                       # Schnallen und Beschläge leuchten; bei mythisch zusätzlich die Nähte im Leder
         glut = (messing & (L[:, 0] > (np.percentile(L[messing, 0], 75) if messing.any() else 99))).astype(float); glutstaerke = {"episch": 0.35, "legendaer": 0.6, "mythisch": 0.8}[stufe]
         glutfarbe = {"episch": (0.4, 0.6, 1.0), "legendaer": (1.0, 0.55, 0.15), "mythisch": None}[stufe]
@@ -122,7 +133,8 @@ if glutstaerke:                                                             # Le
         if not bs: continue
         t = m.node_tree.nodes.new("ShaderNodeTexImage"); t.image = eb; t.image.colorspace_settings.name = "sRGB"
         uv = next((n for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image == img), None)
-        if uv and uv.inputs["Vector"].is_linked: m.node_tree.links.new(uv.inputs["Vector"].links[0].from_socket, t.inputs["Vector"])
+        if uv is None: m.node_tree.nodes.remove(t); continue                # nur Materialien mit dieser Textur leuchten (nicht z. B. der Körper im selben Teil)
+        if uv.inputs["Vector"].is_linked: m.node_tree.links.new(uv.inputs["Vector"].links[0].from_socket, t.inputs["Vector"])
         m.node_tree.links.new(t.outputs["Color"], bs.inputs["Emission Color"]); bs.inputs["Emission Strength"].default_value = glutstaerke
 bpy.ops.object.select_all(action="SELECT"); bpy.ops.export_scene.gltf(filepath=os.path.abspath(ziel), export_format="GLB", use_selection=True, export_skins=True, export_animations=False, export_image_format="WEBP")
 print(f"Seltenheit {stufe}: {ziel}")

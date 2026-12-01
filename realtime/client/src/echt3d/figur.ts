@@ -7,8 +7,8 @@
  * Karte, Tiefenreihenfolge, Oberfläche, Spiellogik, Server und Mitspieler bleiben unverändert.
  */
 import Phaser from "phaser";
-import { Held, STARTWAFFEN, HAARFARBEN } from "../../../shared/aussehen";
-import { angriffFuer } from "../../../shared/gegenstaende";
+import { Held, STARTWAFFEN, HAARFARBEN, frisurBild, bartBild } from "../../../shared/aussehen"; /* #204: diese Figur nutzt noch v3 – die nächste alte Frisur */
+import { angriffFuer, ANGRIFF_ERSATZ } from "../../../shared/gegenstaende";
 
 interface DarstellerT {
   breite: number; hoehe: number; fussY: number; aufloesung: number;
@@ -73,7 +73,7 @@ export class Figur3D extends Phaser.GameObjects.Container {
   }
   private waffen(): string[] { return this.held.ich && this.waffenQuelle ? this.waffenQuelle() : STARTWAFFEN[this.held.waffe].waffen; }
   private ausruestung() { if (!this.d) return; const A = this.held.aussehen, t = [...this.waffen()];
-    if (A.frisur !== "glatze" && !t.some((e) => e.startsWith("kopf.helm."))) t.push("kopf.haar." + A.frisur);   /* unter dem Helm keine Frisur (sie stäche durch) */ if (A.g === "mann" && A.bart !== "ohne") t.push("kopf.bart." + A.bart); this.d.zeige(t); }
+    if (A.frisur !== "glatze" && !t.some((e) => e.startsWith("kopf.helm."))) t.push("kopf.haar." + frisurBild(A.g, A.frisur));   /* unter dem Helm keine Frisur (sie stäche durch) */ if (A.g === "mann" && A.bart !== "ohne") t.push("kopf.bart." + bartBild(A.bart)); this.d.zeige(t); }
   /** Ausrüstung geändert (Inventar): sofort übernehmen */
   neuZeichnen(): void { this.ausruestung(); }
   /** Blickrichtung am Bildschirm (x nach rechts, y nach unten) – stufenlos, nicht nur acht Richtungen */
@@ -86,7 +86,7 @@ export class Figur3D extends Phaser.GameObjects.Container {
   setOrigin(): this { return this; }
   setScale(): this { return this; }
   play(a: string | { key: string }): this { if (this.gestorben) return this; const key = typeof a === "string" ? a : a.key;
-    if (key.startsWith("hieb")) { this.einmal = true; const a = angriffFuer(this.waffen()), b = a && this.d && this.d.hat(a) ? a : STARTWAFFEN[this.held.waffe].angriff; this.anwenden(b);
+    if (key.startsWith("hieb")) { this.einmal = true; const a = angriffFuer(this.waffen()), b = a && this.d && this.d.hat(a) ? a : a && this.d && ANGRIFF_ERSATZ[a] && this.d.hat(ANGRIFF_ERSATZ[a]) ? ANGRIFF_ERSATZ[a] : STARTWAFFEN[this.held.waffe].angriff; this.anwenden(b);
       if (b === "zauber_stab" && this.d) { const i = this.schussInfo(); this.d.glut(i ? i.verzug : 400); } }   /* der Stab leuchtet bis zum Abschuss auf */   /* Angriff passend zur angelegten Waffe */
     else this.setze(key.startsWith("schild") ? "schild_laufen" : key.startsWith("lauf") ? "laufen" : "ruhe"); return this; }
   stop(): this { return this; }
@@ -103,7 +103,7 @@ export class Figur3D extends Phaser.GameObjects.Container {
   /** Trinken oder Essen: Hand zum Mund (Bewegung „trinken“, ohne Gegenstand). Die Waffe in der Hand ist währenddessen ausgeblendet, der Schild bleibt.
    *  fertig: am Ende. Zurück: Dauer in ms (0 = keine 3D-Figur bereit oder Bewegung fehlt) */
   trinken(fertig?: () => void): number { const d = this.d; if (!d || this.gestorben || !d.hat("trinken")) return 0;
-    const A = this.held.aussehen, t = this.waffen().filter((w) => !w.startsWith("waffe.")); if (A.frisur !== "glatze" && !t.some((e) => e.startsWith("kopf.helm."))) t.push("kopf.haar." + A.frisur); if (A.g === "mann" && A.bart !== "ohne") t.push("kopf.bart." + A.bart);
+    const A = this.held.aussehen, t = this.waffen().filter((w) => !w.startsWith("waffe.")); if (A.frisur !== "glatze" && !t.some((e) => e.startsWith("kopf.helm."))) t.push("kopf.haar." + frisurBild(A.g, A.frisur)); if (A.g === "mann" && A.bart !== "ohne") t.push("kopf.bart." + bartBild(A.bart));
     d.zeige(t); this.einmal = true; d.spiele("trinken", true, () => { this.einmal = false; this.ausruestung(); this.anwenden(); if (fertig) fertig(); }); return d.dauer("trinken"); }
   /* ---------- Ablauf ---------- */
   private setze(z: string) { if (this.gestorben || z === this.zustand) return; this.zustand = z; if (!this.einmal) this.anwenden(); }
@@ -112,7 +112,9 @@ export class Figur3D extends Phaser.GameObjects.Container {
     if (einmalig) { d.spiele(einmalig, true, () => { this.einmal = false; this.anwenden(); this.emit("animationcomplete"); }); return; }
     const z = this.zustand; if (z === "block") { d.spiele("block", true); return; }
     let b = z === "laufen" ? "laufen" : z === "schild_laufen" ? "gehen" : z === "tod" ? "tod" : "ruhe";
-    if (b !== "tod" && angriffFuer(this.waffen()) === "hieb2h" && d.hat(b + "_2h")) b += "_2h";   /* Zweihänder liegt in Ruhe und beim Laufen auf der Schulter */
+    const a = angriffFuer(this.waffen());
+    if (b !== "tod" && a === "hieb2h" && d.hat(b + "_2h")) b += "_2h";   /* Zweihänder liegt in Ruhe und beim Laufen auf der Schulter */
+    else if (b !== "tod" && (a === "stich2h" || a === "zauber_stab") && d.hat(b + "_aufrecht")) b += "_aufrecht";   /* Speer und Stab aufrecht, Spitze nicht in den Boden (Figuren 1377a0fc0) */
     d.spiele(b, z === "tod"); }
   /** Fernkampf mit der angelegten Waffe: welches Geschoss, und wie lange (ms) nach Beginn der Schussbewegung es die Waffe verlässt */
   schussInfo(): { art: "pfeil" | "bolzen" | "zauber"; verzug: number } | null { const a = angriffFuer(this.waffen()), d = this.d;
@@ -129,7 +131,7 @@ export class Figur3D extends Phaser.GameObjects.Container {
 /** Standbild des eigenen Helden in 3D (Heldeneditor, Profilbild) – wie heldZeichnen, aber aus der 3D-Figur */
 export async function heldStandbild3D(ziel: HTMLCanvasElement, held: Held, richtung: number, ausschnitt: "ganz" | "kopf", mitWaffe: boolean): Promise<void> {
   const E = await echt3dLaden(), A = held.aussehen, zeige: string[] = mitWaffe ? [...STARTWAFFEN[held.waffe].waffen] : [];
-  if (A.frisur !== "glatze") zeige.push("kopf.haar." + A.frisur); if (A.g === "mann" && A.bart !== "ohne") zeige.push("kopf.bart." + A.bart);
+  if (A.frisur !== "glatze") zeige.push("kopf.haar." + frisurBild(A.g, A.frisur)); if (A.g === "mann" && A.bart !== "ohne") zeige.push("kopf.bart." + bartBild(A.bart));
   const f = HAARFARBEN[A.haar].rgb;
   await E.standbild(ziel, { url: MODELLE + MODELL[A.g] + ".glb", zeige, haut: MODELLE + "haut/" + MODELL[A.g] + "." + A.haut + ".webp",
     haar: [{ praefix: "kopf.haar", ziel: f, gebaut: GEBAUT[A.g] }, { praefix: "kopf.bart", ziel: f, gebaut: GEBAUT[A.g] }], richtung, ausschnitt });

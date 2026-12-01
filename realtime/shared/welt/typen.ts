@@ -160,9 +160,13 @@ export interface Platzierung {
   /** Zusätzlicher Maßstab (1 = wie in der Bibliothek) */
   s?: number;
   spiegeln?: boolean;
+  /** Drehung um den Fußpunkt in Grad, im Uhrzeigersinn von oben gesehen (#148; ohne Angabe 0). Reihenfolge: spiegeln → Maßstab → drehen */
+  dreh?: 0 | 90 | 180 | 270;
   zustand?: string;
   /** Kollision nur für dieses eine Objekt überschreiben (null = keine) */
   kollision?: Kollision | null;
+  /** Stadtstufen (shared/stadtstufen.ts): zeigt sich ab dieser Stufe / verschwindet mit dieser Stufe – je Spieler */
+  ausbau?: string; ausbau_bis?: string;
 }
 
 /** Wie ein Stück Welt zwischen Server und Spielern abgeglichen wird */
@@ -249,6 +253,8 @@ export interface ChunkDaten {
   geh: string[];
   /** Objekte, deren Fußpunkt in diesem Chunk liegt */
   objekte: Platzierung[];
+  /** Sperrfelder der Objekte mit Stadtstufe (nicht im geh): Marke „ab|bis“ und Felder [i, j] in Weltkoordinaten */
+  ausbau?: { m: string; f: number[][] }[];
   figuren: Figur[];
   interaktionen: Interaktion[];
 }
