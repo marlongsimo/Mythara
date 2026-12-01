@@ -52,6 +52,7 @@ try {
   await anna.goto(B + S + "&vorwaermen=0"); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 });
   await anna.waitForFunction(() => { const i = JSON.parse(localStorage.getItem("ez_inventar") || "null"); return i && i.angelegt && i.angelegt.waffe === "ritterschwert"; }, null, { timeout: 30000 }).catch(() => {});
   await anna.waitForFunction(() => window.EZW.welt3d.holz && window.EZW.welt3d.holz.liste.filter((b) => b.geladen).length >= 3, null, { timeout: 90000 }).catch(() => {}); await anna.waitForTimeout(2500);
+  await anna.waitForFunction(() => window.EZW.welt3d.motor && window.EZW.welt3d.motor.ladeschirm === false, null, { timeout: 120000 }).catch(() => {}); /* Ladezeit 01.12.: erst klicken, wenn der Ladeschirm weg ist (vorher lag er über der Eiche) */
   const ort = await anna.evaluate(() => ({ x: window.EZW.welt3d.ort.x, y: window.EZW.welt3d.ort.y, hier: window.EZW.welt3d.hier }));
   check(Math.hypot(ort.x - 6475.5, ort.y - 6501.4) < 2, `Anna steht auf der Lichtung südlich der Waldmark (${ort.x.toFixed(1)}, ${ort.y.toFixed(1)}, ${ort.hier})`);
   const liste = await anna.evaluate(() => window.EZW.welt3d.holz.liste);
