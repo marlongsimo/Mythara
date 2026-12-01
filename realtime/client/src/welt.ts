@@ -28,6 +28,16 @@ import { kanalFabrikSetzen } from "./netz";
 export interface Fremder { /** Gast (ohne Konto): nicht in der Kampfwelt */ g?: number; /** #170: das Pet, das ihm folgt (shared/pets.ts) */ p?: string; /** arbeitet gerade (#67, shared/arbeit.ts) */ w?: Arbeit; i: number; n: string; h: string; /** gewähltes Aussehen (Heldeneditor) */ a?: Held; s: number; x: number; y: number; /** Weltfelder (offene Welt) – gilt vor x/y, auch über Regionsgrenzen */ wx?: number; wy?: number; b: number; l: number; lp?: number; max?: number }
 export interface Ich { id: number; name: string; held: string; stufe: number; ort: string; festerHeld?: boolean; gast?: boolean; /** zuletzt gemerkte Stelle in der Welt (Weltfelder; null = Start der Region) */ pos?: { region: string; x: number | null; y: number | null } }
 type Kanal = "oeffentlich" | "gruppe" | "system" | "fluestern";
+/** #217 Spielerstatistik: Ladezeit dieses Einstiegs (ms seit dem Aufruf der Seite) – einmal an den Server, sobald angemeldet */
+let verbindungMs = 0, ladezeit: { figur: number; bereit: number; geraet: string } | null = null, ladezeitGesendet = false;
+export function ladezeitMelden(figur: number, bereit: number): void { ladezeit = { figur: Math.round(figur), bereit: Math.round(bereit), geraet: matchMedia("(pointer: coarse)").matches ? "handy" : "rechner" }; ladezeitSchicken(); }
+function ladezeitSchicken(): void { if (!ladezeit || ladezeitGesendet || !ich || !ws || ws.readyState !== WebSocket.OPEN) return; ladezeitGesendet = true;
+  ws.send(JSON.stringify({ t: "ladezeit", verbindung: verbindungMs || null, figur: ladezeit.figur, bereit: ladezeit.bereit, geraet: ladezeit.geraet })); }
+/** Listen der Sammelstellen (leere Bäume, Adern, Fanggründe …): die letzte merken – seit dem frühen Verbinden (Ladezeit 01.12.) kann sie ankommen,
+ *  bevor die 3D-Welt zuhört; die Sammelwelten lesen sie beim Anlegen nach (letzteListe) */
+const listen = new Map<string, unknown>();
+function listeMelden(ereignis: string, weg: unknown): void { listen.set(ereignis, weg); window.dispatchEvent(new CustomEvent(ereignis, { detail: weg })); }
+export const letzteListe = (ereignis: string): unknown => listen.get(ereignis);
 /** „ich“ kam an, als noch keine Hand mit ich da war (früh verbunden): beim Betreten nachreichen */
 let ichOffen = false;
 export interface Hand { spieler?(l: Fremder[]): void; fort?(id: number): void; ich?(i: Ich): void; blase?(id: number, text: string, von?: string): void }
@@ -41,10 +51,6 @@ export const weltSpieler = (): Fremder[] => fremde.slice();
 export const weltOnline = (): number => online;
 export const weltIch = (): Ich | null => ich;
 
-/** Listen der Sammelstellen (leere Bäume, Adern, Fanggründe …): die letzte merken – seit dem frühen Verbinden (Ladezeit 01.12.) kann sie ankommen, bevor die 3D-Welt zuhört; die Sammelwelten lesen sie beim Anlegen nach (letzteListe) */
-const listen = new Map<string, unknown>();
-function listeMelden(ereignis: string, weg: unknown): void { listen.set(ereignis, weg); window.dispatchEvent(new CustomEvent(ereignis, { detail: weg })); }
-export const letzteListe = (ereignis: string): unknown => listen.get(ereignis);
 /** Die Welt betreten (je Seite einmal). Ohne Konto oder ohne Server: nur der Chat zeigt einen Hinweis. */
 export function weltBetreten(o: string, h: Hand): void { wirkanzeigeStarten(); const schon = ws && ort === o, wechsel = Boolean(ws) && ort !== o; ort = o; hand = h; chatAnzeigen();
   if (schon) { /* Ladezeit 01.12.: die 3D-Welt verbindet schon beim Start (ohne Hand) – was bis jetzt kam, bekommt die Hand nachgereicht */
@@ -87,12 +93,12 @@ async function verbinden() { if (verbindet || ws) return; verbindet = true; /* n
   const s = new WebSocket(serverAdresse() + "?welt=1&ort=" + encodeURIComponent(ort)); ws = s;
   const austragen = beimAbmelden(() => s.close(1000, "abmelden")); /* Abmelden gibt das Konto auf dem Server frei (sitz.ts) */
   { const puls = setInterval(() => { if (ws !== s || s.readyState > 1) { clearInterval(puls); return; } if (s.readyState === 1 && kuerzlichAktiv()) s.send('{"t":"da"}'); }, 60000); } /* Lebenszeichen gegen die Inaktivität (abmeldung.ts) */
-  s.onopen = () => { versuch = 0; letzteNachricht = Date.now(); pulseOffen = 0; s.send(JSON.stringify({ t: "anmeldung", token, held: lokalerHeld(), aussehen: aktiverHeld() || undefined, raum: g ? g.code : "", geraet: GERAET, wieder: verbundenGewesen })); gesendet = { x: NaN, y: NaN, t: 0, l: -1 }; };
+  s.onopen = () => { if (!verbindungMs) verbindungMs = Math.round(performance.now()); versuch = 0; letzteNachricht = Date.now(); pulseOffen = 0; s.send(JSON.stringify({ t: "anmeldung", token, held: lokalerHeld(), aussehen: aktiverHeld() || undefined, raum: g ? g.code : "", geraet: GERAET, wieder: verbundenGewesen })); gesendet = { x: NaN, y: NaN, t: 0, l: -1 }; };
   s.onmessage = (ev) => { if (ws === s) { letzteNachricht = Date.now(); pulseOffen = 0; } const roh = String(ev.data); /* jede Nachricht zählt für den Wachhund, auch Kampfrahmen */
     if (roh.charCodeAt(0) === 75 /* K: Kampfkanal */) { if (roh.charCodeAt(1) === 33) { try { const c = JSON.parse(roh.slice(2)) as { t?: string; code?: number; grund?: string }; if (c.t === "zu" && kanal) kanal.weg(Number(c.code) || 1000, String(c.grund || "")); } catch { /* kaputt */ } } else if (kanal) kanal.rein(roh.slice(1)); return; }
     let m: { t: string; [k: string]: unknown }; try { m = JSON.parse(roh); } catch { return; }
     if (m.t === "puls") return;
-    if (m.t === "ich") { window.dispatchEvent(new CustomEvent("ez-welt-verbunden")); /* die Kampfwelt verbindet sich wieder (kampf.ts) */ ich = m as unknown as Ich; heldMerken(ich.held); ichOffen = !hand.ich; if (hand.ich) hand.ich(ich); verbundenGewesen = true; sitz("rift_verbunden", "1"); if (blockiert.size) senden({ t: "blockiert", namen: [...blockiert] }); /* erst nach der Anmeldung – vorher verwirft der Server jede andere Nachricht */ }
+    if (m.t === "ich") { window.dispatchEvent(new CustomEvent("ez-welt-verbunden")); /* die Kampfwelt verbindet sich wieder (kampf.ts) */ ich = m as unknown as Ich; heldMerken(ich.held); ichOffen = !hand.ich; if (hand.ich) hand.ich(ich); ladezeitSchicken(); verbundenGewesen = true; sitz("rift_verbunden", "1"); if (blockiert.size) senden({ t: "blockiert", namen: [...blockiert] }); /* erst nach der Anmeldung – vorher verwirft der Server jede andere Nachricht */ }
     else if (m.t === "stufe") { if (ich && typeof m.stufe === "number") ich.stufe = m.stufe; }
     else if (m.t === "spieler") { fremde = m.liste as Fremder[]; online = Number(m.online) || fremde.length + 1; if (hand.spieler) hand.spieler(fremde); window.dispatchEvent(new CustomEvent("ez-welt-spieler")); }
     else if (m.t === "inventar") { inventarSender(senden); inventarVomServer(m.inv as Parameters<typeof inventarVomServer>[0]); }

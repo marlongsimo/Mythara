@@ -32,7 +32,7 @@ for (let runde = 0; runde < 600 && starts < 400; runde++) {
   for (let k = 0; k < 400; k++) { t += 2600; const ab = NACHR.length; F.fischTakt(t); const tick = NACHR.slice(ab), stop = tick.find((m) => m.tat === "stop"); if (stop) {
       if (stop.grund === "weiter") { const davor = tick.slice(0, tick.indexOf(stop)); if (davor.some((m) => m.tat === "fang")) wegNachFang++; else if (davor.some((m) => m.tat === "hieb")) wegMitten++; else wegZeit++; } break; } }
   faenge += NACHR.filter((m) => m.tat === "fang").length; { const st = NACHR.find((m) => m.tat === "stop"); gruende[st ? st.grund : "-"] = (gruende[st ? st.grund : "-"] || 0) + 1; }
-  for (const x of I.inventarVon("anna").rucksack) { const g = typeof x === "string" ? x : x.g; if (g.startsWith("fisch_") || g === "splitter") while (I.abgeben(sb, "anna", g)); } /* Rucksack leeren (Fische stapeln nicht) */ }
+  for (const x of I.kompakt(I.inventarVon("anna").rucksack)) { const g = typeof x === "string" ? x : x.g; if (g.startsWith("fisch_") || g === "splitter") while (I.abgeben(sb, "anna", g)); } /* Rucksack leeren (Fische stapeln nicht) */ }
 check(starts > 50, `${starts} Mal angesetzt, ${faenge} Fänge (Enden: ${JSON.stringify(gruende)})`);
 check(faktoren.size >= Math.min(starts, 20), `jede aktiv gewordene Stelle hat ihren eigenen Faktor (${faktoren.size} verschiedene bei ${starts} Ansätzen)`);
 check(wegMitten > 0, `die Fische ziehen auch mitten im Wurf weiter (${wegMitten} Mal; ${wegZeit} Mal nach der Zeit des Grunds)`);

@@ -42,7 +42,9 @@ EINZEL = {
     "waffe.klinge_hauptmann": ("Weapon_Sword_GrauerHauptmann", "hand"), "schild.glutstein": ("Weapon_Shield_Glutstein", "schild"),
     "waffe.bogen.hartwig": ("Weapon_Longbow_Hartwig", "bogen"), "waffe.seelenbogen": ("Weapon_Shortbow_Seelenbogen", "bogen"),
     "waffe.lindenstab": ("Weapon_Staff_Lindenstab", "hand"), "waffe.seelenfokus": ("Weapon_Staff_Seelenfokus", "hand"),
-    "waffe.rabenfokus": ("Weapon_Staff_Rabenfokus", "fokus"),               # Nebenhand-Fokus: auf 50 cm verkleinert (Entscheidung des Nutzers), linke Hand
+    "waffe.rabenfokus": ("Weapon_Staff_Rabenfokus", "fokus"),
+    "waffe.messer": ("Weapon_Knife_Messer", "hand"),                         # #221 Schnitzmesser (fabrik/messer_bauen.py)
+    "werkstueck.stamm": ("Werkstueck_Stamm", "links"),                       # #221 Stück Stamm zum Schnitzen, linke Hand (fabrik/werkstueck_bauen.py; immer dasselbe, Nutzer 1.12.)               # Nebenhand-Fokus: auf 50 cm verkleinert (Entscheidung des Nutzers), linke Hand
 }
 FOKUS_LAENGE = 0.50
 PRUNK = {"Sword": "Ureisen", "Dagger": "Ureisen", "Greatsword": "Ureisen", "Mace": "Ureisen", "Spear": "Ureisen", "Axe": "Ureisen", "Pickaxe": "Ureisen", "Shield": "Ureisen",
@@ -110,6 +112,8 @@ def bauen(quelle, tid, stufe, befestigung):
     if befestigung == "fokus":
         P = punkte([netz]); k = FOKUS_LAENGE / float(np.ptp(P[:, 2])); W0 = Matrix.Scale(k, 4) @ W0   # um den Griff (Ursprung) verkleinern
         W4 = F4L @ rahmen(Vector(), Vector((0, 0, -1)), Vector((1, 0, 0))).inverted() @ W0; knochen = "LeftHand"   # Kopf nach oben (die x-Achse der Bogenfaust zeigt zum kleinen Finger)
+    elif befestigung == "links":                                              # Gegenstand in der linken Faust, Längsachse wie der Bogen (waffeL-Richtung), z. B. Werkstück beim Schnitzen
+        W4 = F4L @ rahmen(Vector(), Vector((0, 0, 1)), Vector((1, 0, 0))).inverted() @ W0; knochen = "LeftHand"
     elif befestigung == "hand":
         W4 = F4R @ rahmen(Vector(), Vector((0, 0, 1)), Vector((1, 0, 0))).inverted() @ W0; knochen = "RightHand"
     elif befestigung == "armbrust":

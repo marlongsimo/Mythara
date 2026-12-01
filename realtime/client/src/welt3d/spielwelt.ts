@@ -10,7 +10,7 @@
  * Standard seit 22.11.2026 – ?welt3d=0 schaltet auf einem Gerät zurück in die 2D-Welt (gemerkt), ?welt3d=1 wieder in die 3D-Welt.
  */
 import { arbeitMelden, arbeitVon } from "../arbeit";
-import { weltBetreten, bossWahlBitten, chatSystem, fluestern, ichName, untersuchtMelden, mitKonto, weltIch, questGeladen, questStandB } from "../welt";
+import { weltBetreten, ladezeitMelden, bossWahlBitten, chatSystem, fluestern, ichName, untersuchtMelden, mitKonto, weltIch, questGeladen, questStandB } from "../welt";
 import { markeDa, stufenSchluessel } from "../../../shared/stadtstufen";
 import { schalterAn } from "../../../shared/quests";
 import { SPRUENGE, INSTANZEN } from "../../../shared/bosse";
@@ -40,7 +40,9 @@ import { dialogOffen, gespraechMit, schliessen as dialogSchliessen } from "../di
 /** So weit darf man sich während eines Gesprächs entfernen (Felder) */
 const GESPRAECH_WEIT = 5;
 /** #139: Gegner, deren Lager so nah am Startplatz liegen (Felder), lädt der Browser vor dem Ladeschirm-Ende; höchstens so lange (ms) wartet der Ladeschirm zusätzlich; die festen Modelle danach im Hintergrund */
-const VORLADEN_WEIT = 64, LADEN_MAX_MS = 12000, VORWAERMEN = ["bandit3d", "mooshocker3d", "waldgolem3d", "banditenboss3d", "stadtwache3d"];
+const VORLADEN_WEIT = 80, LADEN_MAX_MS = 12000, VORWAERMEN = ["bandit3d", "mooshocker3d", "stadtwache3d"], SPAETER = ["waldgolem3d", "banditenboss3d"];
+/* Ladezeit 01.12.: die häufigen Gegner (VORWAERMEN) und die im Umkreis werden weiter unter dem Ladeschirm vorgewärmt – ihre Shader nach „Welt bereit“ zu übersetzen ruckelte (Messung);
+   nur die seltenen festen Gegner (SPAETER) kommen danach, ohne Zeichendurchgang */
 import { HaendlerWelt } from "./haendler3d";
 import { BankWelt } from "./bank3d";
 import { SchiffWelt } from "./schiffe3d";
@@ -152,9 +154,9 @@ export class Spielwelt3D implements WeltKern {
     this.eingaben(); this.motor.beimBild = (dt) => this.bild(dt); this.motor.beimKlick = (x, z) => { if (!this.gesperrt) this.gehe(x, z); };
     /* die ersten Bilder zeichnen (dabei übersetzt der Browser die Shader – das hält die Seite kurz an). Die Weltverbindung ist da schon offen;
        der Server wartet seit 01.12. bis zu 20 s auf die Anmeldung (server/src/welt.ts), das reicht auch für langsame Geräte */
-    this.motor.r.compile(this.motor.szene, this.motor.kamera); await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(null))));
+    await this.uebersetzen(); await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(null))));
     const warm = new URLSearchParams(location.search).get("vorwaermen") !== "0"; /* #139: die Gegner um den Startplatz vorladen, bevor der Ladeschirm geht; die übrigen festen Modelle danach */
-    const vorab = warm ? this.vorwaermen(this.gegnerUm(this.ort.x, this.ort.y)) : Promise.resolve(); /* die übrigen festen Modelle erst nach „Welt bereit“ (unten) */
+    const vorab = warm ? this.vorwaermen([...new Set([...this.gegnerUm(this.ort.x, this.ort.y), ...VORWAERMEN])]) : Promise.resolve(); /* die übrigen festen Modelle erst nach „Welt bereit“ (unten) */
     this.motor.ausbauDa = (m) => markeDa(m, stufenAn); addEventListener("ez-quest", () => this.stufenPruefen());
     this.quest = new QuestWelt(this); this.sperrenNeu(); /* Quest 01 (shared/quest01.ts) */
     this.haendler = new HaendlerWelt(this); /* Händler am Marktplatz (shared/laeden.ts) */
@@ -178,20 +180,28 @@ export class Spielwelt3D implements WeltKern {
     /* #139: dazu die Bilder von Rucksack und Ausrüstung, die Gegnermodelle um den Startplatz und die erste Lage der Kampfwelt – zusammen höchstens LADEN_MAX_MS */
     { const t0 = performance.now(), bereit = new Promise<void>((ok) => { const p = () => { const b = anschluss3D.kampfBereit(); if (b !== false || performance.now() - t0 > LADEN_MAX_MS) ok(); else setTimeout(p, 50); }; p(); });
       const mark = (n: string) => () => { performance.mark("ez:" + n); };
-      /* Ladezeit 01.12.: alles im Sichtradius steht vor „Welt bereit“ – Figuren (npc3d.ts) und alle Chunks im Bauradius fertig gebaut (wie vorher; geholt wird von innen nach außen) */
-      const gebaut = new Promise<void>((ok) => { const p = () => { if (this.motor.nahGebaut() || performance.now() - t0 > LADEN_MAX_MS) ok(); else setTimeout(p, 50); }; p(); });
+      /* Ladezeit 01.12.: alles im Sichtradius steht vor „Welt bereit“ – Figuren (npc3d.ts) und die Chunks bis 2 Ringe (64 Felder) fertig gebaut; der äußerste Ring (im Nebel) baut sich danach wie beim Laufen, ein Schritt je Bild */
+      const gebaut = new Promise<void>((ok) => { const p = () => { if (this.motor.nahGebaut(2) || performance.now() - t0 > LADEN_MAX_MS) ok(); else setTimeout(p, 50); }; p(); });
       /* danach die Shader der Szene übersetzen, solange der Ladeschirm noch darüber liegt, und zweimal zeichnen (lädt auch die Bilder auf die Grafikkarte) */
-      const leute = npcNahBereit(this.ort.x, this.ort.y).then(async () => { try { this.motor.r.compile(this.motor.szene, this.motor.kamera); } catch { /* egal */ } await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(null)))); });
+      const leute = gebaut.then(() => npcNahBereit(this.ort.x, this.ort.y)).then(async () => { /* erst nach dem Bau der Chunks: deren Bewohner entstehen dabei */ /* auch die gerade unsichtbaren (ferne Figuren, Bäume in anderer Detailstufe): three.js übersetzt sonst nur Sichtbares – der Rest hinge später im Spiel */
+        const aus: THREE.Object3D[] = []; this.motor.szene.traverse((o) => { if (!o.visible) { aus.push(o); o.visible = true; } });
+        try { await this.uebersetzen(); } finally { for (const o of aus) o.visible = false; } await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(null)))); });
       await Promise.race([Promise.all([rucksackVorladen().catch(() => undefined).then(mark("rucksack")), vorab.catch(() => undefined).then(mark("gegner")), bereit.then(mark("kampf")), gebaut.then(mark("chunks")), leute.then(mark("leute"))]), new Promise((ok) => setTimeout(ok, LADEN_MAX_MS))]); }
     /* das erste volle Bild noch unter dem Ladeschirm zusammensetzen lassen (Entscheidung 01.12.): der Ladeschirm wird kaum merklich durchscheinend,
        damit der Browser die 3D-Fläche darunter schon zeichnet und zusammensetzt – erst danach blendet er aus (sonst hängt das erste Bild nach dem Ausblenden) */
+    this.motor.ladeschirm = false; /* ab hier jedes Bild zeichnen: was zuletzt dazukam (Figuren der Kampfwelt), wird noch unter dem Ladeschirm übersetzt */
     { const vorhang = document.getElementById("ez-start"); if (vorhang && !vorhang.hidden) { vorhang.style.opacity = "0.985"; for (let i = 0; i < 3; i++) await new Promise((ok) => requestAnimationFrame(() => ok(null))); await new Promise((ok) => setTimeout(ok, 120)); vorhang.style.opacity = ""; } }
-    performance.mark("ez:bereit"); this.motor.ladeschirm = false; fertig(); weltBereitMelden();
+    performance.mark("ez:bereit"); fertig(); weltBereitMelden();
+    { const zeit = (n: string) => { const e = performance.getEntriesByName("ez:" + n)[0]; return e ? e.startTime : 0; }; ladezeitMelden(zeit("figur"), zeit("bereit")); } /* #217: Ladezeit an die Spielerstatistik */
     /* Ladezeit 01.12.: erst jetzt im Hintergrund die übrigen Figuren der Welt (npc3d.ts) und die festen Gegnermodelle */
     /* die festen Gegner nur laden (Entpacken im Worker) und ihre Bilder verteilt auf die Grafikkarte – kein Zeichendurchgang wie beim Vorwärmen, der ruckeln würde */
-    npcRestLaden(); if (warm) void (async () => { for (const d of VORWAERMEN) { try { gpuVormerken((await vorlage(d)).szene); } catch { /* fehlt: beim ersten Auftritt */ } } })();
+    npcRestLaden(); if (warm) void (async () => { for (const d of SPAETER) { try { gpuVormerken((await vorlage(d)).szene); } catch { /* fehlt: beim ersten Auftritt */ } } })();
   }
 
+  /** Shader der Szene übersetzen – mit compileAsync (der Browser übersetzt parallel, der Hauptstrang steht nicht still; Messung des Nutzers auf echter GPU 01.12.:
+   *  ~1 s Stillstand unter dem Ladeschirm), sonst wie bisher auf einen Schlag. Höchstens 8 s warten */
+  private async uebersetzen(): Promise<void> { const r = this.motor.r as THREE.WebGLRenderer & { compileAsync?: (s: THREE.Object3D, k: THREE.Camera, z?: THREE.Scene) => Promise<unknown> };
+    try { if (r.compileAsync) await Promise.race([r.compileAsync(this.motor.szene, this.motor.kamera), new Promise((ok) => setTimeout(ok, 8000))]); else r.compile(this.motor.szene, this.motor.kamera); } catch { /* egal: dann beim ersten Zeichnen */ } }
   /* ───────────── Start und Regionen (wie welt/welt.ts) ───────────── */
   startRegion(): string { return this.index.regionen[WELT.start] ? WELT.start : Object.keys(this.index.regionen)[0]; }
   private adresseOhne(...k: string[]) { for (const n of k) P.delete(n); history.replaceState(null, "", location.pathname + (P.toString() ? "?" + P.toString() : "")); }

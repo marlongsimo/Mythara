@@ -1041,6 +1041,20 @@
    "bewegungen": [],
    "datei": "held4mann.teile/kopf.helm.fellhaube.glb"
   },
+  "waffe.messer": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "werk_schnitzen",
+    "schnitzen",
+    "stich"
+   ],
+   "datei": "held4mann.teile/waffe.messer.glb"
+  },
   "kopf.haar.offen": {
    "art": "huelle",
    "platz": "haar",
@@ -1130,6 +1144,20 @@
    "art": "koerper",
    "platz": null,
    "bewegungen": []
+  },
+  "werkstueck.stamm": {
+   "art": "starr",
+   "platz": "hand_l",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "werk_schnitzen",
+    "schnitzen",
+    "stich"
+   ],
+   "datei": "held4mann.teile/werkstueck.stamm.glb"
   }
  },
  "aktionen": {
@@ -1160,6 +1188,10 @@
   "bogen": {
    "dauer": 1.0,
    "schleife": false
+  },
+  "bogen_spannen": {
+   "dauer": 1.2,
+   "schleife": true
   },
   "dolchwurf": {
    "dauer": 1.0,
@@ -1227,6 +1259,10 @@
   },
   "schild_laufen": {
    "dauer": 1.067,
+   "schleife": true
+  },
+  "schnitzen": {
+   "dauer": 1.2,
    "schleife": true
   },
   "stich": {

@@ -6,6 +6,7 @@
  */
 import { uz } from "./uimass";
 import { mengenFenster } from "./mengenfenster";
+import { rucksackRezepte, type Rezept } from "../../shared/handwerk";
 import { skillPlus } from "../../shared/wirkungen";
 import { BERUFE } from "../../shared/berufe";
 import { questStandB, questpunkte, questVerfolgt, questVerfolgen, handwerkBitten, wegsteinReiben } from "./welt";
@@ -17,7 +18,7 @@ import { aktionsMenue, langDruecken, Aktion, menueZu } from "./aktionsmenue";
 import { chatSystem, tafelZeigen } from "./welt";
 import { QUESTS, merkerVon, sternText } from "./hud";
 import { HELDEN } from "../../shared/config";
-import { GEGENSTAENDE, PLAETZE, Platz, RUCKSACK_PLAETZE, werteVon, SELTENHEITEN, SETS, aktiveSets, anzeigeName, geladen, ablegbar } from "../../shared/gegenstaende";
+import { GEGENSTAENDE, PLAETZE, Platz, RUCKSACK_PLAETZE, werteVon, SELTENHEITEN, SETS, aktiveSets, anzeigeName, geladen, ablegbar, handelbar, type Daten } from "../../shared/gegenstaende";
 import { aktiverHeld, gegenstandBild } from "./held";
 import { teilBild, TEIL_3D } from "./welt3d/teilbild";
 import { heldGanzbild } from "./welt3d/heldbild";
@@ -64,9 +65,8 @@ function dingBild(c: HTMLCanvasElement, G: { ebenen?: string[]; platz?: string; 
   const im = dingImg(G, c.getAttribute("class") || "", c.width, c.height); for (const [k, v] of Object.entries(c.dataset)) if (k !== "url") im.dataset[k] = v!;
   if (c.parentNode) c.replaceWith(im); return im; }
 import { petAusGegenstand } from "../../shared/pets";
-import { inventar, petBitten, ablegen, anlegen, fallenLassen, tauschenBitten, inventarAmServer, trinken, wirkungenJetzt, reisen } from "./inventar";
+import { inventar, petBitten, ablegen, anlegen, fallenLassen, tauschenBitten, tauschenFach, rucksackFaecher, inventarAmServer, trinken, wirkungenJetzt, reisen } from "./inventar";
 import { benutzen, benutzt } from "./benutzen";
-import { REZEPTE, type Rezept } from "../../shared/handwerk";
 import { skillFuehrer, skillBuch, kampfFreischaltungen } from "./skillfuehrer";
 import { kampfwerte, STILE, SKILLS, SKILL_NAME, TICK, heldenlevel, Skill } from "../../shared/kampfwerte";
 import { skillsLesen, stilLesen, stilSetzen, kampfartJetzt, skillStand, autoLesen, autoSetzen, SKILL_ZEICHEN, BERUF_ZEICHEN, BERUF_NAME } from "./skills";
@@ -219,7 +219,8 @@ function dingAktionen(wo: string, g: string): { kopf: string; farbe?: string; a:
   if (imRucksack && !G.platz && !G.trank && !G.reise && g !== "splitter" && g !== "wegstein" && !petAusGegenstand(g)) a.push({ text: "Benutzen", sym: "✋", tat: () => { benutzen({ wo, g }); chatSystem(`${G.name} benutzen mit … (Werkstatt oder Gegenstand antippen)`); } });
   const d = imRucksack ? (inventar().daten || [])[Number(wo.slice(1))] : (inventar().angelegtD || {})[wo as Platz]; /* #79 / #197: Daten des Exemplars */
   a.push({ text: "Untersuchen", sym: "🔍", tat: () => untersuchen(g, () => { /* zurück */ }, () => { /* zu */ }, d) });
-  if (imRucksack && inventarAmServer() && ablegbar(g, d)) a.push({ text: "Fallen lassen", sym: "⬇️", tat: () => fallenLassen(Number(wo.slice(1))) }); /* #79: geladene Waffen nicht */
+  if (imRucksack && inventarAmServer() && ablegbar(g, d)) a.push({ text: "Fallen lassen", sym: "⬇️", tat: () => { if (!fallenGeschuetzt(g, d)) { fallenLassen(Number(wo.slice(1))); return; } /* wertvoll: erst bestätigen */
+    setTimeout(() => aktionsMenue(innerWidth / 2, innerHeight / 2, [{ kopf: `${anzeigeName(g, d)} wirklich fallen lassen?`, farbe: SELTENHEITEN[G.seltenheit] ? SELTENHEITEN[G.seltenheit].farbe : undefined, aktionen: [{ text: "Ja, fallen lassen", sym: "⬇️", tat: () => fallenLassen(Number(wo.slice(1))) }, { text: "Abbrechen", sym: "✕", tat: () => { /* nichts */ } }] }]), 0); } }); /* #79: geladene Waffen nicht */
   return { kopf: anzeigeName(g, d) + (n > 1 ? ` ×${n}` : ""), farbe: SELTENHEITEN[G.seltenheit] ? SELTENHEITEN[G.seltenheit].farbe : undefined, a }; }
 /** Wegstein reiben: die freigeschalteten Ziele (shared/wegstein.ts) zur Wahl – oder warum es nicht geht */
 function wegsteinMenue(karte = false): void { const l = (inventar().ladungen || {}).wegstein || 0, ziele = wegzieleFrei((id) => questStandB(id));
@@ -228,10 +229,10 @@ function wegsteinMenue(karte = false): void { const l = (inventar().ladungen || 
   if (!l) { chatSystem("Der Wegstein ist leer. Lade ihn am Bindestein an der Linde in Weidenhain – 2 Splitter je Ladung."); return; }
   aktionsMenue(innerWidth / 2, innerHeight / 2, [{ kopf: `Wegstein · ${l} Ladung${l === 1 ? "" : "en"}`, farbe: SELTENHEITEN.selten.farbe, aktionen: ziele.map((z) => ({ text: z.name, sym: "🧭", tat: () => wegsteinReiben(z.id) })) }]); }
 /** Benutzen: Gegenstand a auf b im Rucksack (z. B. Bogensehne auf ungespannten Bogen) – ein Rezept „im Rucksack“ (shared/handwerk.ts), so oft es geht; der Server prüft Level und Zutaten */
+/** #221: auch Werkzeug auf Zutat (Messer auf Stamm); passen mehrere Rezepte, wählt man (Mengenfenster: Oberfläche) */
 function zusammensetzen(a: string, b: string): void {
-  /* #221: in beiden Richtungen (Messer auf Stamm = Stamm auf Messer); alle passenden Rezepte – Zutat oder Werkzeug (r.werkzeug, Systeme) */
-  const passt = (r: Rezept, g: string) => r.zutaten.some((z) => z.g.includes(g)) || (r as Rezept & { werkzeug?: string | string[] }).werkzeug === g || ([] as string[]).concat((r as Rezept & { werkzeug?: string | string[] }).werkzeug || []).includes(g);
-  const rs = REZEPTE.filter((x) => x.station === "hand" && passt(x, a) && passt(x, b)); if (!rs.length) { chatSystem("Nichts Interessantes passiert."); return; }
+  /* #221: in beiden Richtungen (Messer auf Stamm = Stamm auf Messer): alle Rucksack-Rezepte mit a und b als Zutat oder Werkzeug (shared/handwerk.ts) */
+  const rs = rucksackRezepte(a, b); if (!rs.length) { chatSystem("Nichts Interessantes passiert."); return; }
   const inv = inventar(), hat = (g: string) => inv.rucksack.reduce((n, x, i) => n + (x === g ? (inv.anzahl && inv.anzahl[i]) || 1 : 0), 0);
   const L = skillStand((inv.berufe || {}).handwerk || 0).L, wie = (r: Rezept) => Math.min(...r.zutaten.map((z) => Math.floor(Math.max(...z.g.map(hat)) / z.n)));
   const erg = rs.map((r) => { const G = GEGENSTAENDE[r.ergebnis]; return { id: r.id, name: G ? G.name : r.ergebnis, bild: G && G.bild, zeile: `${r.xp} XP · ${r.ticks} Ticks`, hoechstens: Math.max(1, wie(r)), zu: (r.beruf ? skillStand((inv.berufe || {})[r.beruf] || 0).L : L) < r.level ? `Level ${r.level}` : undefined }; });
@@ -411,10 +412,10 @@ export function seitenTab(art: TabArt): boolean {
 /** Rucksack umsortieren wie in OSRS: einen Gegenstand mit Finger oder Maus auf ein anderes Fach ziehen – die beiden tauschen (auf ein leeres Fach: ans Ende).
     Erst ab 10 px Bewegung (sonst bleibt es Antippen bzw. langes Drücken = Menü); der Server tauscht und schickt das Inventar zurück. */
 function rucksackZiehen(el: HTMLElement): void {
-  let z: { id: number; von: number; x: number; y: number; geist: HTMLElement | null; ueber: HTMLElement | null } | null = null, gezogen = false;
-  const fachBei = (x: number, y: number): HTMLElement | null => (document.elementFromPoint(x, y) as HTMLElement | null)?.closest<HTMLElement>('.ifeld[data-wo^="r"]') || null;
+  let z: { id: number; von: number; vonFach: number; x: number; y: number; geist: HTMLElement | null; ueber: HTMLElement | null } | null = null, gezogen = false;
+  const fachBei = (x: number, y: number): HTMLElement | null => (document.elementFromPoint(x, y) as HTMLElement | null)?.closest<HTMLElement>(".ifeld[data-fach]") || null; /* #220: auch leere Fächer */
   el.addEventListener("pointerdown", (e) => { gezogen = false; if (e.button !== 0) return; const f = (e.target as HTMLElement).closest<HTMLElement>('.ifeld.voll[data-wo^="r"]'); if (!f) return;
-    z = { id: e.pointerId, von: Number(f.dataset.wo!.slice(1)), x: e.clientX, y: e.clientY, geist: null, ueber: null }; });
+    z = { id: e.pointerId, von: Number(f.dataset.wo!.slice(1)), vonFach: Number(f.dataset.fach ?? -1), x: e.clientX, y: e.clientY, geist: null, ueber: null }; });
   el.addEventListener("pointermove", (e) => { if (!z || e.pointerId !== z.id) return;
     if (!z.geist) { if (Math.hypot(e.clientX - z.x, e.clientY - z.y) < 10) return; const f = el.querySelector<HTMLElement>(`.ifeld[data-wo="r${z.von}"]`); if (!f) { z = null; return; }
       const r = f.getBoundingClientRect(), g = f.cloneNode(true) as HTMLElement; const c0 = f.querySelector("canvas"), c1 = g.querySelector("canvas"); if (c0 && c1) (c1 as HTMLCanvasElement).getContext("2d")?.drawImage(c0, 0, 0);
@@ -424,7 +425,7 @@ function rucksackZiehen(el: HTMLElement): void {
     const u = fachBei(e.clientX, e.clientY); if (u !== z.ueber) { z.ueber?.classList.remove("ziel"); z.ueber = u; u?.classList.add("ziel"); } });
   const ende = (e: PointerEvent, ok: boolean) => { if (!z || e.pointerId !== z.id) return; const q = z; z = null; if (!q.geist) return;
     q.geist.remove(); q.ueber?.classList.remove("ziel"); el.querySelector(".zieht")?.classList.remove("zieht"); gezogen = true;
-    const u = ok ? fachBei(e.clientX, e.clientY) : null; if (u) { const nach = Number(u.dataset.wo!.slice(1)); if (nach !== q.von) tauschenBitten(q.von, nach); } };
+    const u = ok ? fachBei(e.clientX, e.clientY) : null; if (u) { const nach = Number(u.dataset.fach); if (q.vonFach >= 0 && nach >= 0) { if (nach !== q.vonFach) tauschenFach(q.vonFach, nach); } else { const j = Number(u.dataset.wo!.slice(1)); if (j !== q.von) tauschenBitten(q.von, j); } } }; /* #220: Fach → Fach (leer: verschieben) */
   el.addEventListener("pointerup", (e) => ende(e, true)); el.addEventListener("pointercancel", (e) => ende(e, false));
   el.addEventListener("click", (e) => { if (gezogen) { gezogen = false; e.stopPropagation(); e.preventDefault(); } }, true);
   el.style.touchAction = "none"; }
@@ -456,7 +457,7 @@ function skillMenue(art: "skill" | "beruf", k: string, px: number, py: number): 
 function tabZeichnen(): void {
   const el = tabEl(); if (!el || !tabJetzt) return; let neu = ""; el.classList.toggle("handel", Boolean(uebernahme && tabJetzt === "rucksack")); /* #71: gesperrt, ohne ✕ */
   /* nur neu zeichnen, wenn sich der Inhalt ändert – im Kampf kommen ständig XP, sonst würde ein Knopf mitten im Antippen ersetzt */
-  const setzen = (): boolean => { if ((el as HTMLElement & { _html?: string })._html === neu) return false; (el as HTMLElement & { _html?: string })._html = neu; el.innerHTML = `<button type="button" class="tzu" data-tzu="1" aria-label="Schließen">✕</button><div class="tinhalt">${neu}</div>`; return true; }; /* Inhalt eigens (scrollt), der Rahmen mit Rauten bleibt außen */
+  const setzen = (): boolean => { if ((el as HTMLElement & { _html?: string })._html === neu) return false; (el as HTMLElement & { _html?: string })._html = neu; el.innerHTML = `<button type="button" class="tzu" data-tzu="1" aria-label="Schließen">✕</button><div class="tinhalt">${neu}</div>`; el.classList.toggle("tippfallen", tabJetzt === "rucksack" && tippFallen && !uebernahme); return true; }; /* Inhalt eigens (scrollt), der Rahmen mit Rauten bleibt außen */
   if (tabJetzt === "stil") { const art = kampfartJetzt(), jetzt = stilLesen(art), x = skillsLesen(), an = inventar().angelegt, wid = an.waffe, w = wid ? GEGENSTAENDE[wid] : null, auto = autoLesen(), n = STILE[art].length;
     /* Kopf: Waffe als Bild, Kampfart und Heldenlevel; darunter die Stile als Felder mit den Symbolen der Skills, die sie trainieren; unten der Autoangriff */
     const feld = (i: number) => { const St = STILE[art][i], sk = Object.keys(St.xp || {}) as Skill[];
@@ -489,7 +490,8 @@ function tabZeichnen(): void {
     return `<button type="button" class="ifeld${g ? " voll" : ""}${tabWahl && tabWahl.wo === wo ? " gewaehlt" : ""}${benutzt() && benutzt()!.wo === wo ? " benutzt" : ""}" data-wo="${wo}"${g ? ` data-g="${g}"` : ""}${g ? ` title="${dingTitel(g, d)}"` : ""} aria-label="${g ? anzeigeName(g, d) : platz ? PLAETZE.find((p) => p.id === platz)!.name + " (leer)" : "leer"}">${gl ? `<span class="iladung${d!.ladungArt === "gruen" ? " gruen" : ""}" aria-hidden="true"><img src="../img/echtzeit/abzeichen_geladen.webp" alt=""><i>${d!.ladungen}</i></span>` : ""}${g ? `<canvas width="96" height="96" data-bild="${g}"></canvas>` : platz ? `<span class="leer">${PLATZBILD[platz]}</span>` : ""}${g && wo.startsWith("r") && menge(Number(wo.slice(1))) > 1 ? `<em class="menge">${menge(Number(wo.slice(1)))}</em>` : ""}</button>`; };
   let wahl = ""; if (tabWahl) { const G = GEGENSTAENDE[tabWahl.g], angelegt = !tabWahl.wo.startsWith("r"), n = angelegt ? 1 : menge(Number(tabWahl.wo.slice(1)));
     wahl = `<div class="twahl"><b>${G ? G.name : ""}${n > 1 ? " ×" + n : ""}</b><span class="reihe"><button type="button" data-t="untersuchen">Untersuchen</button>${angelegt ? `<button type="button" class="haupt" data-t="ablegen">Ablegen</button>` : `${inventarAmServer() ? `<button type="button" data-t="fallen">Fallen lassen</button>` : ""}${G && G.platz ? `<button type="button" class="haupt" data-t="anlegen">Anlegen</button>` : ""}`}<button type="button" data-t="weg" aria-label="Auswahl schließen">✕</button></span></div>`; }
-  if (tabJetzt === "rucksack") neu = `<div class="kopf"><b>Rucksack</b><small>${inv.rucksack.length} / ${RUCKSACK_PLAETZE}</small></div>${uebernahme ? `<p class="tuebernahme">${uebernahme.titel}</p>` : ""}<div class="traster">${Array.from({ length: RUCKSACK_PLAETZE }, (_, i) => { const h = feld(inv.rucksack[i], "r" + i), k = uebernahme && uebernahme.klasse ? uebernahme.klasse("r" + i) : ""; return k ? h.replace('class="ifeld', `class="ifeld ${k}`) : h; }).join("")}</div>${uebernahme ? "" : wahl}`;
+  if (tabJetzt === "rucksack") neu = `<div class="kopf"><b>Rucksack</b>${uebernahme || !inventarAmServer() ? "" : `<button type="button" class="tfallen${tippFallen ? " an" : ""}" data-t="tippfallen" aria-pressed="${tippFallen}" title="Tippen zum Fallenlassen ${tippFallen ? "(an)" : "(aus)"}" aria-label="Tippen zum Fallenlassen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg></button>`}<small>${inv.rucksack.length} / ${RUCKSACK_PLAETZE}</small></div>${uebernahme ? `<p class="tuebernahme">${uebernahme.titel}</p>` : ""}<div class="traster">${rucksackFaecher().map((i, fach) => { /* #220: feste Fächer – i ist der Gegenstand (kompakter Index) oder -1 für ein leeres Fach */
+    const wo = i >= 0 ? "r" + i : "r" + (100 + fach), h = feld(i >= 0 ? inv.rucksack[i] : undefined, wo).replace("<button ", `<button data-fach="${fach}" `), k = i >= 0 && uebernahme && uebernahme.klasse ? uebernahme.klasse(wo) : ""; return k ? h.replace('class="ifeld', `class="ifeld ${k}`) : h; }).join("")}</div>${uebernahme ? "" : wahl}`;
   else neu = `<div class="kopf"><b>Ausrüstung</b><button type="button" class="info" data-t="werte" aria-label="Werte der Ausrüstung" title="Werte der Ausrüstung">i</button></div>
     <div class="kreuz">${heldKachel(heldenlevel(skillsLesen()))}${PLAETZE.map((p) => feld(inv.angelegt[p.id], p.id, p.id)).join("")}</div>${wahl}`;
   setzen(); faecherMalen(el); }
@@ -502,6 +504,9 @@ function tabKlick(e: Event): void {
     const q = t.closest<HTMLElement>("[data-quest]"); if (q) questDetails(q.dataset.quest!); return; } /* kurz antippen: erste Aktion = Details */
   if (tabJetzt === "stil") { const b = t.closest<HTMLElement>("[data-s],[data-auto]"); if (!b) return; if (b.dataset.s) stilSetzen(kampfartJetzt(), Number(b.dataset.s)); else autoSetzen(!autoLesen()); tabZeichnen(); return; }
   { const b = benutzt(); if (b && tabJetzt === "rucksack") { const f2 = t.closest<HTMLElement>(".ifeld"); if (f2) { benutzen(null); if (f2.dataset.wo !== b.wo && f2.dataset.g) zusammensetzen(b.g, f2.dataset.g); tabZeichnen(); return; } } }
+  if (tabJetzt === "rucksack" && t.closest('[data-t="tippfallen"]')) { tippFallen = !tippFallen; try { localStorage.setItem("ez_tipp_fallen", tippFallen ? "1" : "0"); } catch { /* privat */ } tabWahl = null; tabZeichnen(); return; }
+  { const f1 = t.closest<HTMLElement>('.ifeld.voll[data-wo^="r"]'); if (f1 && tabJetzt === "rucksack" && inventarAmServer() && (tippFallen || (e as MouseEvent).shiftKey)) { const i = Number(f1.dataset.wo!.slice(1)), d = (inventar().daten || [])[i];
+    if (fallenGeschuetzt(f1.dataset.g!, d) || !ablegbar(f1.dataset.g!, d)) { chatSystem(`${anzeigeName(f1.dataset.g!, d)} lässt du so nicht fallen – lange drücken, dann „Fallen lassen“.`); return; } fallenLassen(i); return; } }
   const f = t.closest<HTMLElement>(".ifeld.voll"); if (f) { const d = dingAktionen(f.dataset.wo!, f.dataset.g!); if (d && d.a[0]) d.a[0].tat(); return; } /* Gegenstand kurz antippen: erste Aktion (Ausrüsten / Ablegen / Untersuchen) */
   { const sk = t.closest<HTMLElement>("[data-skill],[data-beruf]"); if (sk) { const id = sk.dataset.skill ? "skill:" + sk.dataset.skill : "beruf:" + sk.dataset.beruf; skillWahl = skillWahl === id ? null : id; tabZeichnen(); return; } } /* kurz antippen: XP-Leiste unten auf/zu */
   const a = t.closest<HTMLElement>("[data-t]")?.dataset.t; if (!a) return;
@@ -513,6 +518,10 @@ function tabKlick(e: Event): void {
   else if (a === "anlegen") { anlegen(w.g); tabWahl = null; }
   else if (a === "fallen") { fallenLassen(Number(w.wo.slice(1))); tabWahl = null; }
   tabZeichnen(); }
+/* „Tippen zum Fallenlassen“ (Wunsch des Nutzers 01.12., wie Tap-to-drop in OSRS mobil): an = kurzer Tipp lässt fallen; am PC immer Shift + Klick. Pro Gerät gemerkt */
+let tippFallen = (() => { try { return localStorage.getItem("ez_tipp_fallen") === "1"; } catch { return false; } })();
+/** Geschützt: ab Episch, Questgegenstände, gebundene bzw. untauschbare Dinge und Splitter – nie per Tipp, nur über das Menü mit Bestätigung */
+function fallenGeschuetzt(g: string, d?: Daten): boolean { const G = GEGENSTAENDE[g]; return !G || g === "splitter" || ["episch", "legendaer", "mythisch"].includes(G.seltenheit) || !handelbar(g, d); }
 const chatHinweis = (t: string) => { const el = tabEl(); const p = el && el.querySelector(".twahl b"); if (p) p.textContent = t; };
 /* ---------- Werte der Ausrüstung („i“ im Ausrüstungs-Tab), wie „Equip Your Character“ in OSRS ----------
  * Großes Fenster neben dem Seitenfenster: links die Plätze (antippen = ablegen, lange drücken = Menü), in der Mitte die eigene Figur, rechts die Werte
@@ -525,7 +534,10 @@ export function ausruestungsWerte(): void {
   for (const t of ["pointerdown", "keydown", "keyup", "wheel"]) el.addEventListener(t, (e) => e.stopPropagation());
   langDruecken(el, (e) => { const f = (e.target as HTMLElement | null)?.closest<HTMLElement>(".ifeld.voll"); if (!f) return false; dingMenue(f.dataset.wo!, f.dataset.g!, e.clientX, e.clientY); return true; });
   el.addEventListener("click", (e) => { e.stopPropagation(); const t = e.target as HTMLElement; if (t.closest("[data-wzu]")) { werteZu(); return; }
-    const f = t.closest<HTMLElement>(".ifeld.voll"); if (f) { const d = dingAktionen(f.dataset.wo!, f.dataset.g!); if (d && d.a[0]) d.a[0].tat(); } }); /* kurz antippen: erste Aktion (Ablegen) */
+    if (tabJetzt === "rucksack" && t.closest('[data-t="tippfallen"]')) { tippFallen = !tippFallen; try { localStorage.setItem("ez_tipp_fallen", tippFallen ? "1" : "0"); } catch { /* privat */ } tabWahl = null; tabZeichnen(); return; }
+  { const f1 = t.closest<HTMLElement>('.ifeld.voll[data-wo^="r"]'); if (f1 && tabJetzt === "rucksack" && inventarAmServer() && (tippFallen || (e as MouseEvent).shiftKey)) { const i = Number(f1.dataset.wo!.slice(1)), d = (inventar().daten || [])[i];
+    if (fallenGeschuetzt(f1.dataset.g!, d) || !ablegbar(f1.dataset.g!, d)) { chatSystem(`${anzeigeName(f1.dataset.g!, d)} lässt du so nicht fallen – lange drücken, dann „Fallen lassen“.`); return; } fallenLassen(i); return; } }
+  const f = t.closest<HTMLElement>(".ifeld.voll"); if (f) { const d = dingAktionen(f.dataset.wo!, f.dataset.g!); if (d && d.a[0]) d.a[0].tat(); } }); /* kurz antippen: erste Aktion (Ablegen) */
   addEventListener("ez-inventar", werteNeu); addEventListener("ez-skills", werteNeu); addEventListener("resize", werteLageNeu); addEventListener("keydown", werteEsc, true);
   werteZeichnen(); werteLage(); }
 function werteZu(): void { if (!werteEl) return; werteEl.remove(); werteEl = null;

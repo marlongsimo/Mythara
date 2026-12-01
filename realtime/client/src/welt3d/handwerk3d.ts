@@ -27,15 +27,20 @@ const ergName = (r: { ergebnis: string; fuer?: string }): string => { if (r.erge
 const ergBild = (r: { ergebnis: string }): string => (r.ergebnis.endsWith(":@waffe") ? inventar().angelegt.waffe || "splitter" : r.ergebnis.startsWith("merker:splitterkern") ? "splitterkern" : ladungVon(r) || r.ergebnis);
 
 interface Umgebung { motor: Welt3D; ort: { x: number; y: number }; figur: unknown }
-interface Werkzeugfigur { beilHieb(url: string, clip?: string): number; beilWeg(): void; blick(x: number, z: number): void; werken?(wahl: string[], url?: string): number }
+interface Werkzeugfigur { beilHieb(url: string, clip?: string): number; beilWeg(): void; blick(x: number, z: number): void; werken?(wahl: string[], url?: string, links?: string): number }
 const HAMMER = "../img/objekte3d/skilling/utensilien/hammer.glb";
+/** #221: Messer in der Hand beim Schnitzen – die Adresse benennt nur das Waffenteil der Figur (waffe.messer, held3d.ts werkzeugTeil) */
+const MESSER_MODELL = "../img/objekte3d/skilling/utensilien/messer.glb";
 /** Bewegung je Werk-Art: zuerst die eigenen Werk-Clips (kommen aus der Figuren-Fabrik), bis dahin vorhandene Bewegungen als Ersatz */
-const WERK: Record<WerkTat, { clips: string[]; werkzeug: string }> = {
+const WERK: Record<WerkTat, { clips: string[]; werkzeug: string; /** Teil in der linken Hand (nur mit der ersten, eigenen Bewegung) */ links?: string }> = {
   ofen: { clips: ["werk_ofen", "zauber_stab"], werkzeug: "" },            // in die Glut schieben
   haemmern: { clips: ["werk_hammer", "angriff"], werkzeug: HAMMER },
   weben: { clips: ["werk_weben", "trinken"], werkzeug: "" },              // Hände vor dem Körper
   schnitzen: { clips: ["werk_schnitzen", "stich"], werkzeug: "" },
   fuegen: { clips: ["werk_fuegen", "trinken"], werkzeug: "" },            // zusammenfügen, nähen
+  /* #221: im Rucksack – eigene Bewegungen von Figuren („schnitzen“: Messer und Werkstück, „bogen_spannen“), bis dahin vorhandene */
+  messer: { clips: ["schnitzen", "werk_schnitzen", "stich"], werkzeug: MESSER_MODELL, links: "werkstueck.stamm" }, /* Figuren 2a4b5a89a: immer derselbe Stamm */
+  spannen: { clips: ["bogen_spannen", "werk_fuegen", "trinken"], werkzeug: "" },
 };
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -79,7 +84,7 @@ export class HandwerkWelt {
   /** Solange gearbeitet wird: die Werk-Bewegung immer wieder (Ofen, Hämmern, Weben, Schnitzen, Zusammenfügen; fabrik/werk_bewegungen.py) */
   private werkZeit: ReturnType<typeof setTimeout> | null = null;
   private werkLos(r: Rezept) { this.werkHalt(); const w = WERK[werkTat(r)], o = this.u.ort, S = r.station !== "hand" ? WERKSTAETTEN.filter((W) => W.station === r.station).sort((a, b) => Math.hypot(a.x - o.x, a.y - o.y) - Math.hypot(b.x - o.x, b.y - o.y))[0] || null : null; /* die nächste Werkstatt dieser Art */
-    const eins = () => { const f = this.figur; let ms = 1200; if (f && this.aktiv) { if (S) f.blick(S.x - this.u.ort.x, S.y - this.u.ort.y); arbeitMelden({ a: "werken", ...(w.werkzeug ? { u: w.werkzeug } : {}), ...(w.clips[0] ? { c: w.clips[0] } : {}), ...(S ? { x: S.x, y: S.y } : {}) }); /* #67 */ ms = (typeof f.werken === "function" ? f.werken(w.clips, w.werkzeug) : w.werkzeug ? f.beilHieb(w.werkzeug, "") : 0) || 1200; }
+    const eins = () => { const f = this.figur; let ms = 1200; if (f && this.aktiv) { if (S) f.blick(S.x - this.u.ort.x, S.y - this.u.ort.y); arbeitMelden({ a: "werken", ...(w.werkzeug ? { u: w.werkzeug } : {}), ...(w.clips[0] ? { c: w.clips[0] } : {}), ...(w.links ? { l: w.links } : {}), ...(S ? { x: S.x, y: S.y } : {}) }); /* #67 */ ms = (typeof f.werken === "function" ? f.werken(w.clips, w.werkzeug, w.links) : w.werkzeug ? f.beilHieb(w.werkzeug, "") : 0) || 1200; }
       if (this.aktiv) this.werkZeit = setTimeout(eins, ms); };
     eins(); }
   private werkHalt() { if (this.werkZeit) clearTimeout(this.werkZeit); this.werkZeit = null; arbeitMelden(null); }
