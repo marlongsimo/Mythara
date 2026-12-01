@@ -15,6 +15,8 @@ try {
     await ctx.route("https://**", (r) => r.abort());
     await p.addInitScript(() => { try { sessionStorage.setItem("mr-gast", "1"); } catch (e) { /* egal */ } window.EZDownload = { stand: () => null, starten: () => { window.__gestartet = (window.__gestartet || 0) + 1; } }; });
     await p.goto("http://localhost:8790/echtzeit/willkommen.html"); await p.waitForTimeout(1200);
+    /* das echte download.js (Systeme) setzt EZDownload selbst – für den Test wieder die Attrappe */
+    await p.evaluate(() => { window.EZDownload = { stand: () => null, starten: () => { window.__gestartet = (window.__gestartet || 0) + 1; } }; });
     const send = (d) => p.evaluate((d) => dispatchEvent(new CustomEvent("ez-download", { detail: d })), d), sicht = (s) => p.evaluate((s) => { const e = document.querySelector(s); return Boolean(e && !e.hidden && e.offsetParent !== null); }, s);
     check(!(await sicht("#ladekarte")) && !(await sicht("#ladeband")), `${nm}: ohne Ereignis kein Ladefenster`);
     await send({ art: "erst", gesamt: G, geladen: 0, wartet: true }); await p.waitForTimeout(150);
