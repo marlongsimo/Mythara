@@ -407,5 +407,7 @@ Zuletzt aktualisiert: 26.11.2026.
   - Neue Bewegungen „schnitzen“ und „bogen_spannen“ (Figuren).
   - Beim Schnitzen hält der Held in der linken Hand ein Werkstück: **ein Stamm für alle Schnitzrezepte** (Nutzer 1.12., Figuren 2a4b5a89a).
 
+- **Tipp zum Fallenlassen** (Nutzer 1.12.): Ein Symbol oben im Rucksack schaltet den Modus. Ist er an, lässt ein kurzer Tipp den Gegenstand fallen, langes Drücken öffnet das Menü. Am PC geht Shift + Klick. Schutz: Gegenstände ab Episch, Questgegenstände, gebundene Dinge und Splitter nur über das Menü mit Bestätigung. Ist der Modus aktiv, sieht man es deutlich (roter Rand).
+
 ## Offen (Fragen an den Nutzer)
 
