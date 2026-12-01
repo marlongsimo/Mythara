@@ -47,6 +47,7 @@ writeFileSync(aus + "figurenvorschau.html", readFileSync("character-pipeline/pre
   writeFileSync(aus + "animationen-liste.json", JSON.stringify({ figuren }));
   writeFileSync(aus + "animationen.html", readFileSync("client/animationen.html", "utf8").replace(/__V__/g, v)); }
 /* Erst-Download (Auftrag 01.12.): Service Worker und die kleine Steuerung für willkommen.html und index.html */
+await build({ entryPoints: ["client/src/welt3d/meshopt-worker.ts"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: aus + "meshopt-worker.js", legalComments: "none" }); /* Ladezeit 01.12.: Modelle im Web Worker entpacken (welt3d/gltf.ts) */
 await build({ entryPoints: ["client/src/sw.ts"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: aus + "sw.js", legalComments: "none" });
 await build({ entryPoints: ["client/src/download.ts"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: aus + "download.js", legalComments: "none" });
 await build({ entryPoints: ["server/src/index.ts"], bundle: true, platform: "node", format: "cjs", target: "node20", outfile: "server/dist/server.js", external: ["bufferutil", "utf-8-validate"] });

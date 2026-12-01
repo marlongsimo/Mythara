@@ -182,7 +182,7 @@ export class Spielwelt3D implements WeltKern {
       const gebaut = new Promise<void>((ok) => { const p = () => { if (this.motor.nahGebaut(2) || performance.now() - t0 > LADEN_MAX_MS) ok(); else setTimeout(p, 50); }; p(); });
       const leute = npcNahBereit(this.ort.x, this.ort.y).then(async () => { const r = this.motor.r as THREE.WebGLRenderer & { compileAsync?: (s: THREE.Object3D, k: THREE.Camera) => Promise<unknown> }; try { if (r.compileAsync) await r.compileAsync(this.motor.szene, this.motor.kamera); } catch { /* egal */ } });
       await Promise.race([Promise.all([rucksackVorladen().catch(() => undefined).then(mark("rucksack")), vorab.catch(() => undefined).then(mark("gegner")), bereit.then(mark("kampf")), gebaut.then(mark("chunks")), leute.then(mark("leute"))]), new Promise((ok) => setTimeout(ok, LADEN_MAX_MS))]); }
-    performance.mark("ez:bereit"); fertig(); weltBereitMelden();
+    performance.mark("ez:bereit"); this.motor.ladeschirm = false; fertig(); weltBereitMelden();
     /* Ladezeit 01.12.: erst jetzt im Hintergrund die übrigen Figuren der Welt (npc3d.ts) und die festen Gegnermodelle */
     npcRestLaden(); if (warm) setTimeout(() => void this.vorwaermen(VORWAERMEN), 1500);
   }
