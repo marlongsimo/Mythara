@@ -49,7 +49,7 @@ try {
   treffer.length = 0; const inhalt = await p.evaluate(() => fetch("../img/figuren-echt3d/npc.b.glb?v=123").then((r) => r.text()));
   check(inhalt.startsWith("B-alt") && !treffer.some((t) => t.startsWith("img/")), "Dateien kommen aus dem Speicher – kein Abruf beim Dienst, auch mit ?v=…");
   /* Update: b geändert, c entfernt */
-  schreib("img/figuren-echt3d/npc.b.glb", "B-neu".repeat(2000)); rmSync(join(W, "img/objekte3d/c.glb")); kopf = listeSchreiben(W, true);
+  schreib("img/figuren-echt3d/npc.b.glb", "B-neu".repeat(2000)); schreib("img/welt/d.webp", "E".repeat(120)); /* d holt die Seite nicht selbst – bleibt also fürs Nachladen übrig */ rmSync(join(W, "img/objekte3d/c.glb")); kopf = listeSchreiben(W, true);
   treffer.length = 0; await p.reload(); const frisch = await p.evaluate(() => fetch("../img/figuren-echt3d/npc.b.glb").then((r) => r.text()));
   if (process.env.DEBUG) console.log("treffer", treffer, kopf.stand, frisch.slice(0, 10), await p.evaluate(() => fetch("download-stand.json").then((r) => r.text())));
   check(frisch.startsWith("B-neu"), "nach einem Update liefert der Service Worker sofort die neue Fassung (kein alter Stand)");

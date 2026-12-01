@@ -62,7 +62,8 @@ function weiter(): void { while (restFrei && restLaeuft < REST_ZUGLEICH) { let d
   vorgeladen.add(d); restLaeuft++; void vorlage(d).then((v) => gpuVormerken(v.szene)).catch(() => undefined).finally(() => { restLaeuft--; weiter(); }); } }
 /* Hochladen auf die Grafikkarte verteilt: die Bilder vorgeladener Modelle je Bild höchstens eins (npcGpuSchritt aus dem Motor), damit beim ersten Auftritt nichts ruckelt */
 const gpuWarte: THREE.Texture[] = [], gpuGesehen = new WeakSet<THREE.Texture>();
-function gpuVormerken(o: THREE.Object3D): void { o.traverse((q) => { const m = (q as THREE.Mesh).material; if (!m) return; for (const mat of Array.isArray(m) ? m : [m]) for (const v of Object.values(mat)) if (v && (v as THREE.Texture).isTexture && !gpuGesehen.has(v as THREE.Texture)) { gpuGesehen.add(v as THREE.Texture); gpuWarte.push(v as THREE.Texture); } }); }
+/** die Bilder eines geladenen Modells vormerken (je Bild eins auf die Grafikkarte, npcGpuSchritt) */
+export function gpuVormerken(o: THREE.Object3D): void { o.traverse((q) => { const m = (q as THREE.Mesh).material; if (!m) return; for (const mat of Array.isArray(m) ? m : [m]) for (const v of Object.values(mat)) if (v && (v as THREE.Texture).isTexture && !gpuGesehen.has(v as THREE.Texture)) { gpuGesehen.add(v as THREE.Texture); gpuWarte.push(v as THREE.Texture); } }); }
 /** je Bild: höchstens ein Bild auf die Grafikkarte, und nur, wenn das letzte Bild nicht schon knapp war (dt in s) */
 export function npcGpuSchritt(r: THREE.WebGLRenderer, dt: number): void { if (!gpuWarte.length || dt > 1 / 40) return; const t = gpuWarte.shift()!; try { r.initTexture(t); } catch { /* egal: dann beim ersten Zeichnen */ } }
 

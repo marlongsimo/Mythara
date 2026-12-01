@@ -140,10 +140,10 @@ export class Welt3D {
     addEventListener("pageshow", (e) => { if ((e as PageTransitionEvent).persisted) zurueck(); });
   }
   groesse() { const el = this.r.domElement.parentElement, w = (el && el.clientWidth) || innerWidth, h = (el && el.clientHeight) || innerHeight; /* Größe des Behälters (fest über den ganzen Bildschirm), nicht innerHeight: iOS meldet das beim Drehen verspätet */ this.r.setSize(w, h); this.kamera.aspect = w / h; this.kamera.updateProjectionMatrix(); }
-  /** Ladezeit 01.12.: sind alle Chunks bis r um den Helden geholt und fertig gebaut (vor „Welt bereit“: nichts ploppt vor dem Spieler auf)? */
+  /** Ladezeit 01.12.: sind alle Chunks bis r (Standard: der ganze Bauradius) um den Helden geholt und fertig gebaut? Vor „Welt bereit“ – sonst ploppte etwas auf und das Bauen kostete im Spiel Bilder */
   /** true, solange der Ladeschirm über der Welt liegt (die Spielwelt setzt es bei „Welt bereit“ zurück) */
   ladeschirm = true;
-  nahGebaut(r = 2): boolean { const hx = Math.floor(this.held.x / C), hz = Math.floor(this.held.z / C);
+  nahGebaut(r = RADIUS): boolean { const hx = Math.floor(this.held.x / C), hz = Math.floor(this.held.z / C);
     for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) { const k = hx + dx + "_" + (hz + dz); if (!this.vorhanden.has(k)) continue; const s = this.st.get(k); if (!s || !s.gebaut || this.warte.includes(k)) return false; } return true; }
   async alleGeladen() { for (let i = 0; i < 300 && this.laedt.size; i++) await new Promise((r) => setTimeout(r, 30)); }
 

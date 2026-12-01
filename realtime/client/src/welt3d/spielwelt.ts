@@ -73,7 +73,7 @@ import type { ChunkDaten, Region, Ausgang, Spawnzone, Interaktion } from "../../
 import { aktiverHeld } from "../held";
 import { angelegteEbenen, inventarVomServerDa, inventar, petBitten } from "../inventar";
 import { tempoMal } from "../../../shared/wirkungen";
-import { PetFigur, npcRestLaden, npcOffen, npcNahBereit } from "./npc3d";
+import { PetFigur, npcRestLaden, npcOffen, npcNahBereit, gpuVormerken } from "./npc3d";
 import { weltBereitMelden } from "../ladezeit";
 import { PETS, petGegenstand } from "../../../shared/pets";
 /* angelegtes Beil / angelegte Spitzhacke: in der Hand zeigen */
@@ -178,13 +178,15 @@ export class Spielwelt3D implements WeltKern {
     /* #139: dazu die Bilder von Rucksack und Ausrüstung, die Gegnermodelle um den Startplatz und die erste Lage der Kampfwelt – zusammen höchstens LADEN_MAX_MS */
     { const t0 = performance.now(), bereit = new Promise<void>((ok) => { const p = () => { const b = anschluss3D.kampfBereit(); if (b !== false || performance.now() - t0 > LADEN_MAX_MS) ok(); else setTimeout(p, 50); }; p(); });
       const mark = (n: string) => () => { performance.mark("ez:" + n); };
-      /* Ladezeit 01.12.: alles im Sichtradius steht vor „Welt bereit“ – Figuren (npc3d.ts) und die Chunks bis 2 um den Helden fertig gebaut */
-      const gebaut = new Promise<void>((ok) => { const p = () => { if (this.motor.nahGebaut(2) || performance.now() - t0 > LADEN_MAX_MS) ok(); else setTimeout(p, 50); }; p(); });
-      const leute = npcNahBereit(this.ort.x, this.ort.y).then(async () => { const r = this.motor.r as THREE.WebGLRenderer & { compileAsync?: (s: THREE.Object3D, k: THREE.Camera) => Promise<unknown> }; try { if (r.compileAsync) await r.compileAsync(this.motor.szene, this.motor.kamera); } catch { /* egal */ } });
+      /* Ladezeit 01.12.: alles im Sichtradius steht vor „Welt bereit“ – Figuren (npc3d.ts) und alle Chunks im Bauradius fertig gebaut (wie vorher; geholt wird von innen nach außen) */
+      const gebaut = new Promise<void>((ok) => { const p = () => { if (this.motor.nahGebaut() || performance.now() - t0 > LADEN_MAX_MS) ok(); else setTimeout(p, 50); }; p(); });
+      /* danach die Shader der Szene übersetzen, solange der Ladeschirm noch darüber liegt, und zweimal zeichnen (lädt auch die Bilder auf die Grafikkarte) */
+      const leute = npcNahBereit(this.ort.x, this.ort.y).then(async () => { try { this.motor.r.compile(this.motor.szene, this.motor.kamera); } catch { /* egal */ } await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(null)))); });
       await Promise.race([Promise.all([rucksackVorladen().catch(() => undefined).then(mark("rucksack")), vorab.catch(() => undefined).then(mark("gegner")), bereit.then(mark("kampf")), gebaut.then(mark("chunks")), leute.then(mark("leute"))]), new Promise((ok) => setTimeout(ok, LADEN_MAX_MS))]); }
     performance.mark("ez:bereit"); this.motor.ladeschirm = false; fertig(); weltBereitMelden();
     /* Ladezeit 01.12.: erst jetzt im Hintergrund die übrigen Figuren der Welt (npc3d.ts) und die festen Gegnermodelle */
-    npcRestLaden(); if (warm) setTimeout(() => void this.vorwaermen(VORWAERMEN), 1500);
+    /* die festen Gegner nur laden (Entpacken im Worker) und ihre Bilder verteilt auf die Grafikkarte – kein Zeichendurchgang wie beim Vorwärmen, der ruckeln würde */
+    npcRestLaden(); if (warm) void (async () => { for (const d of VORWAERMEN) { try { gpuVormerken((await vorlage(d)).szene); } catch { /* fehlt: beim ersten Auftritt */ } } })();
   }
 
   /* ───────────── Start und Regionen (wie welt/welt.ts) ───────────── */

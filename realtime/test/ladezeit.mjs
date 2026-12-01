@@ -46,6 +46,7 @@ try {
     const anfragen = new Map(); cdp.on("Network.requestWillBeSent", (e) => anfragen.set(e.requestId, { url: e.request.url, t0: e.timestamp, bytes: 0, ende: 0 }));
     cdp.on("Network.loadingFinished", (e) => { const a = anfragen.get(e.requestId); if (a) { a.bytes = e.encodedDataLength; a.ende = e.timestamp; } });
     await ctx.addInitScript(() => { sessionStorage.setItem("ez__gefragt", "1"); sessionStorage.setItem("ez__hilfe", "1"); sessionStorage.setItem("ez__lager", "1"); localStorage.setItem("ez_welt3d", "1");
+      try { new PerformanceObserver((l) => { for (const e of l.getEntries()) (window.__loaf ||= []).push({ t: Math.round(e.startTime - (performance.getEntriesByName("ez:bereit")[0]?.startTime || 0)), d: Math.round(e.duration), render: Math.round(e.renderStart ? e.startTime + e.duration - e.renderStart : 0), s: (e.scripts || []).map((x) => [x.invoker, x.sourceURL.split("/").pop(), x.sourceCharPosition, Math.round(x.duration)]) }); }).observe({ type: "long-animation-frame", buffered: true }); } catch {}
       const M = (window.__mess = { ws: 0, figur: 0, bereit: 0, bilder: 0 }), W = window.WebSocket; const zaehle = () => { if (!M.bereit) { M.bilder++; requestAnimationFrame(zaehle); } }; requestAnimationFrame(zaehle);
       window.WebSocket = class extends W { constructor(...a) { super(...a); if (!M.ws) M.ws = performance.now(); } };
       const t = setInterval(() => { const w = window.EZW && window.EZW.welt3d; if (!M.figur && w && w.figur && w.figur.vollstaendig) M.figur = performance.now();
@@ -56,11 +57,13 @@ try {
     await p.waitForFunction(() => window.__mess.bereit && window.__mess.figur, null, { timeout: 90000 }).catch(() => {});
     /* Bildrate: 60 s nach „Welt bereit“ stehen, dann 30 s in einen neuen Bereich laufen – Zeiten zwischen zwei Bildern (ms) */
     let bilder = null;
-    if (process.env.FPS) { const messen = (ms) => p.evaluate((ms) => new Promise((ok) => { const d = []; let t = performance.now(); const ende = t + ms; const f = (j) => { d.push(j - t); t = j; if (j < ende) requestAnimationFrame(f); else ok(d); }; requestAnimationFrame(f); }), ms);
+    if (process.env.FPS) { const messen = (ms) => p.evaluate((ms) => new Promise((ok) => { const d = []; let t = performance.now(); const ende = t + ms; const f = (j) => { d.push(j - t); if (j - t > 400) (window.__lang ||= []).push([Math.round(t - (performance.getEntriesByName("ez:bereit")[0]?.startTime || 0)), Math.round(j - t)]); t = j; if (j < ende) requestAnimationFrame(f); else ok(d); }; requestAnimationFrame(f); }), ms);
       const kenn = (d) => { const s = [...d].sort((a, b) => a - b), q = (x) => Math.round(s[Math.min(s.length - 1, Math.floor(s.length * x))]); return { bilder: d.length, fps: Math.round(d.length / (d.reduce((a, b) => a + b, 0) / 1000) * 10) / 10, p50: q(0.5), p95: q(0.95), max: Math.round(s[s.length - 1]), ueber100: d.filter((x) => x > 100).length, ueber250: d.filter((x) => x > 250).length }; };
       const stehen = kenn(await messen(60000));
       await p.evaluate(() => { const o = window.EZW.ort(); window.EZW.gehe(o.x + 70, o.y + 10); });
       const laufen = kenn(await messen(30000)); const weg = await p.evaluate(() => window.EZW.ort());
+      if (process.env.LANG_BILD) console.log("   LoAF:", JSON.stringify(await p.evaluate(() => (window.__loaf || []).filter((e) => e.d > 400))));
+      if (process.env.LANG_BILD) console.log("   lange Bilder (ms nach bereit, Dauer):", JSON.stringify(await p.evaluate(() => window.__lang || [])));
       bilder = { stehen, laufen, ziel: { x: Math.round(weg.x), y: Math.round(weg.y) } }; }
     const m = await p.evaluate(() => ({ ...window.__mess, marken: Object.fromEntries(performance.getEntriesByType("mark").filter((x) => x.name.startsWith("ez:")).map((x) => [x.name.slice(3), Math.round(x.startTime)])) })); await p.waitForTimeout(300);
     const bisBereit = [...anfragen.values()].filter((a) => a.ende && (a.ende - t0) * 1000 <= m.bereit), kb = (l) => Math.round(l.reduce((s, a) => s + a.bytes, 0) / 1024);
