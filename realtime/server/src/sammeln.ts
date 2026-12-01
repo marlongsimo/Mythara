@@ -7,6 +7,7 @@
  *   · Abbruch: weggegangen, Rucksack voll, Ziel leer, anderes Ziel („stop“) oder Verbindung weg.
  * Die XP liegen im Inventar des Helden (inventar.ts → berufe.<beruf>), wie die Bank – keine neue Tabelle.
  */
+import { nebenan } from "../../shared/nebenan";
 import { levelAus } from "../../shared/kampfwerte";
 import { GEGENSTAENDE } from "../../shared/gegenstaende";
 import { hiebChance, koederFuer, wanderFaktor, MITTEN_CHANCE, SammelArt, SammelWerkzeug, SPLITTER_CHANCE, SPLITTER_MIN, SPLITTER_MAX } from "../../shared/sammeln";
@@ -19,6 +20,7 @@ export interface SammelZiel { id: string; art: string; x: number; y: number }
 /** Was einen Sammelberuf ausmacht; Nachrichten an den Browser: { t, tat: start | hieb | <ertrag> | <moment> | stop | nein } und { t: <liste>, weg } */
 export interface SammelBeruf {
   beruf: string; t: string; liste: string; arten: Record<string, SammelArt>; ziel: (id: string) => SammelZiel | undefined; werkzeuge: SammelWerkzeug[];
+  /** #214: nur von den vier angrenzenden Feldern (N, O, S, W) – Holzfällen, Bergbau; sonst Abstand bis weit */ nurNebenan?: boolean;
   taktMs: number; weit: number; momentChance: number; momentMs: number; tatErtrag: string; tatMoment: string; grundLeer: string;
   texte: { ohneWerkzeug: string; werkzeugLevel: (level: number) => string; weg: (a: SammelArt) => string; level: (a: SammelArt) => string; gast: string; unbekannt: string; nah: string };
   /** nur Tests: Umgebungsvariablen <ENV>_KERN (Chance des Moments) und <ENV>_FALL (Faktor auf die Erschöpfung, 0 = nie leer) */
@@ -67,7 +69,7 @@ export function sammelBeruf(B: SammelBeruf) {
   const allenMelden = () => { const m = { t: B.liste, weg: erschoepfte() }; for (const s of alle()) senden(s, m); };
   /** Bestes Werkzeug, das man mit diesem Level benutzen darf (Rucksack oder Hand) */
   const bestes = (nutzer: string, L: number, A?: SammelArt) => { const hat = new Set(besitzt(nutzer)); let st = -1; for (const w of B.werkzeuge) if (hat.has(w.g) && w.level <= L && (!A || !A.werkzeug || A.werkzeug === w.g)) st = Math.max(st, w.stufe); return st; };
-  const nah = (s: SammelSpieler, z: SammelZiel) => s.wx !== undefined && s.wy !== undefined && Math.hypot(s.wx - z.x, s.wy - z.y) <= B.weit;
+  const nah = (s: SammelSpieler, z: SammelZiel) => s.wx !== undefined && s.wy !== undefined && (B.nurNebenan ? nebenan(s.wx, s.wy, z.x, z.y) : Math.hypot(s.wx - z.x, s.wy - z.y) <= B.weit);
 
   function stop(s: SammelSpieler, grund = ""): void { const z = sitzungen.get(s); if (!z) return; sitzungen.delete(s); senden(s, { t: B.t, tat: "stop", id: z.ziel.id, grund }); }
   /** Mit dem Sammeln beginnen. Zurück: Fehlertext oder null */

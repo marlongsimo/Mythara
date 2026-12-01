@@ -579,7 +579,7 @@ export class Spielwelt3D implements WeltKern {
     if (faehrt && (!fremd || direkt)) this.figur.blick(rx, ry); /* im Kampfgebiet beim Klicklaufen: Blick in die Richtung, in die der Server ihn wirklich bewegt (unten) – nicht zum Wegpunkt, der hinter ihm liegen kann */
     this.laeuft = fremd ? this.laeuftFremd : faehrt; this.figur.setze(this.schildHoch ? (this.laeuft ? "schild_laufen" : "block") : this.laeuft ? (this.ausdauer.faktor > 1 ? "rennen" : "laufen") : "ruhe"); /* Sprint: Rennen */
     this.vorher = vorher;
-    const y = this.motor.hoehe(o.x, o.y); this.motor.held.x = o.x; this.motor.held.z = o.y; this.figur.stelle(o.x, y, o.y); this.figur.schritt(dt * 1000, this.motor.gieren); this.marke.rotation.z += dt;
+    const y = this.motor.hoehe(o.x, o.y); this.motor.held.x = o.x; this.motor.held.z = o.y; { const v = this.holz ? this.holz.versatz() : { x: 0, y: 0 }; this.figur.stelle(o.x + v.x, this.motor.hoehe(o.x + v.x, o.y + v.y), o.y + v.y); } /* #213: beim Holzfällen sichtbar vom Stamm weg */ this.figur.schritt(dt * 1000, this.motor.gieren); this.marke.rotation.z += dt;
     if (performance.now() - this.letzterStrom > 400) { this.letzterStrom = performance.now(); void this.strom(); }
     this.umsehen(); this.wahlFolgen(); this.bodenZeichnen(); this.regionZeigen();
     { const r = this.regionBei(o.x, o.y), pk = $("#ez-karte-punkt"); if (r && pk) { pk.style.left = (100 * (o.x / C - r.region.ursprung[0]) / r.region.chunks[0]) + "%"; pk.style.top = (100 * (o.y / C - r.region.ursprung[1]) / r.region.chunks[1]) + "%"; } }
