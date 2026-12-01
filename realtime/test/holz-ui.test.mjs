@@ -49,7 +49,7 @@ const bereit = (p) => p.waitForFunction(() => window.EZK && window.EZK.bereit &&
 const schirm = (p, x, y, h = 1.0) => p.evaluate(([x, y, h]) => { const W = window.EZW.welt3d; return W.motor.bildschirm(x, W.motor.hoehe(x, y) + h, y); }, [x, y, h]);
 try {
   const anna = await spieler("Anna", "tok_anna_" + "x".repeat(30), [6475.5, 6501.4, "waldweg"]); anna.setDefaultTimeout(90000);
-  await anna.goto(B + S + "&vorwaermen=0"); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 });
+  await anna.goto(B + S + "&vorwaermen=0"); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 }); await anna.waitForFunction(() => { const s = document.getElementById("ez-start"); return !s || s.hidden; }, null, { timeout: 60000 }).catch(() => {}); /* Ladezeit 01.12.: die Figur steht vor dem Ende des Ladeschirms – erst danach klicken */
   await anna.waitForFunction(() => { const i = JSON.parse(localStorage.getItem("ez_inventar") || "null"); return i && i.angelegt && i.angelegt.waffe === "ritterschwert"; }, null, { timeout: 30000 }).catch(() => {});
   await anna.waitForFunction(() => window.EZW.welt3d.holz && window.EZW.welt3d.holz.liste.filter((b) => b.geladen).length >= 3, null, { timeout: 90000 }).catch(() => {}); await anna.waitForTimeout(2500);
   await anna.waitForFunction(() => window.EZW.welt3d.motor && window.EZW.welt3d.motor.ladeschirm === false, null, { timeout: 120000 }).catch(() => {}); /* Ladezeit 01.12.: erst klicken, wenn der Ladeschirm weg ist (vorher lag er über der Eiche) */

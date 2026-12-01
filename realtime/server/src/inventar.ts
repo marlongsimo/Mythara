@@ -9,6 +9,7 @@
  *   Beute eines Gegners: 30 s nur für den, der den meisten Schaden gemacht hat (bei Gleichstand den letzten Schlag), dann 5 min für alle.
  *   Selbst fallen gelassen: 1 min nur für einen selbst, dann 10 min für alle. Danach verschwindet es.
  */
+import { statXp } from "./statistik";
 import { PETS, petGegenstand } from "../../shared/pets";
 import { ANKERHOLM } from "../../shared/ankerholm";
 import type { LadungArt } from "../../shared/gegenstaende";
@@ -266,7 +267,7 @@ export function waffeLadungVerbrauchen(sb: Sb, nutzer: string): number { const e
 export function ladungAbziehen(sb: Sb, nutzer: string, g: string): boolean { const e = je.get(nutzer); if (!e || !e.inv.ladungen || !(e.inv.ladungen[g] > 0)) return false;
   e.inv.ladungen[g]--; if (!e.inv.ladungen[g]) delete e.inv.ladungen[g]; geaendert(sb, nutzer, e); return true; }
 export function berufXp(nutzer: string, beruf: string): number { const e = je.get(nutzer); return (e && e.inv.berufe && e.inv.berufe[beruf]) || 0; }
-export function berufXpDazu(sb: Sb, nutzer: string, beruf: string, n: number): number { const e = je.get(nutzer); if (!e || !(n > 0)) return berufXp(nutzer, beruf);
+export function berufXpDazu(sb: Sb, nutzer: string, beruf: string, n: number): number { statXp(nutzer, beruf, n); /* #217 */ const e = je.get(nutzer); if (!e || !(n > 0)) return berufXp(nutzer, beruf);
   const b = e.inv.berufe || (e.inv.berufe = {}); b[beruf] = Math.min(200_000_000, Math.round((b[beruf] || 0) + n)); geaendert(sb, nutzer, e); return b[beruf]; }
 /* ───────── #170 Skilling-Pets (shared/pets.ts): Gegenstand im Rucksack (KANON fd1014fd0); pets = die je gefundenen (je Beruf nur eins), petAktiv = wer gerade folgt ───────── */
 const petImRucksack = (e: Eintrag, id: string): boolean => e.inv.rucksack.some((f) => fachG(f) === petGegenstand(id));

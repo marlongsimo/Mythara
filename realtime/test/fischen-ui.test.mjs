@@ -54,7 +54,7 @@ try {
   const anna = await spieler("Anna", "tok_anna_" + "x".repeat(30), [6469.5, 6684.5, "weidenhain"]);
   let angelnFrei = !process.env.ANGELN_SPAET; await anna.context().route(/angeln_base(mann|frau)3d\.glb/, async (r) => { while (!angelnFrei) await new Promise((w) => setTimeout(w, 200)); return r.fallback(); }); /* #184-Prüfung: Angel-Bewegungen kommen erst nach dem Auswerfen an */
   anna.setDefaultTimeout(90000); await anna.goto(B + S + "&vorwaermen=0");
-  await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 });
+  await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 }); await anna.waitForFunction(() => { const s = document.getElementById("ez-start"); return !s || s.hidden; }, null, { timeout: 60000 }).catch(() => {}); /* Ladezeit 01.12.: die Figur steht vor dem Ende des Ladeschirms – erst danach klicken */
   await anna.waitForFunction(() => window.EZW.welt3d.fische && window.EZW.welt3d.fische.liste.filter((l) => l.geladen).length >= 8, null, { timeout: 60000 }).catch(() => {});
   const F = await anna.evaluate(() => window.EZW.welt3d.fische.liste.filter((l) => l.id.startsWith("muehlgraben_") && !l.id.includes("unten")));
   const da = F.filter((l) => !l.leer);

@@ -15,7 +15,7 @@ import { bauen, gebaeudeDrehen, type Bauplan, type Gebaeude } from "./bauten";
 import { drehe } from "../../../shared/welt/bau";
 import { modell, modellFern, istBaum, istReihe, setzeKenney, STEGE, type Typ, type KenneyModell } from "./natur";
 import { zufall, MATERIALIEN } from "./teile";
-import { Npc3D, Wanderer, NPC3D, WANDERER, ReisenderFigur, TierFigur, npcNahLaden, npcGpuSchritt } from "./npc3d";
+import { Npc3D, Wanderer, NPC3D, WANDERER, ReisenderFigur, TierFigur, npcNahLaden, npcGpuSchritt, npcZeichner } from "./npc3d";
 import { TIERPLAETZE } from "../../../shared/tiere";
 import { REISENDE } from "../../../shared/reisende";
 
@@ -105,7 +105,7 @@ export class Welt3D {
     this.r = new THREE.WebGLRenderer({ antialias: !HANDY, powerPreference: "high-performance" });
     this.r.setPixelRatio(P.get("aufloesung") ? Math.max(0.25, Math.min(2, Number(P.get("aufloesung")) || 1)) : pixelVerhaeltnis(grafikStufe())); /* #103: Handy „flüssig“ = 1 (Messung #91: +60 % Bilder/s) */ /* ?aufloesung=0.5: nur für Tests auf langsamen Rechnern */ this.r.shadowMap.enabled = !HANDY && P.get("schatten") !== "0"; this.r.shadowMap.type = THREE.PCFSoftShadowMap;
     this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = 1.12;   /* filmisch und warm wie die Heldenbilder */
-    behaelter.appendChild(this.r.domElement); behaelter.appendChild(this.schilder); this.groesse(); addEventListener("resize", () => this.groesse());
+    npcZeichner(this.r, this.kamera, this.szene);     behaelter.appendChild(this.r.domElement); behaelter.appendChild(this.schilder); this.groesse(); addEventListener("resize", () => this.groesse());
     this.szene.fog = new THREE.Fog(0xb9cfe0, 60, 150); this.szene.add(this.himmelLicht, this.licht, this.licht.target, this.fackel);
     /* feste Zahl Feuerlichter (keine Neuübersetzung der Shader): sie wandern zu den nächsten Feuern */
     for (let i = 0; i < (HANDY ? 3 : 6); i++) { const l = new THREE.PointLight(0xff9a40, 0, 13, 1.6); this.feuerLichter.push(l); this.szene.add(l); }
@@ -367,7 +367,7 @@ export class Welt3D {
     if (karteDeckt() && roh < 0.1) { this.gesammelt = roh; return; }
     const dt = Math.min(DT_MAX, roh), H = this.held; ZEIT.value += dt;   /* auf schwachen Geräten bis 0,1 s je Bild – sonst liefe der Held dort langsamer */
     /* fertig geladene Chunks bauen: einer je Bild, damit nichts ruckelt */
-    if (this.warte.length) { this.bauSchritt(); if (this.ladeschirm) { const t = performance.now(); while (this.warte.length && performance.now() - t < 25) { const n = this.warte.length; this.bauSchritt(); if (this.warte.length === n && !this.warte.some((k) => this.imRadius(k))) break; } } } /* Ladezeit 01.12.: hinter dem Ladeschirm mehrere Bauschritte je Bild (bis 25 ms) – dort ruckelt nichts sichtbar */
+    if (this.warte.length) { this.bauSchritt(); if (this.ladeschirm) { const t = performance.now(); while (this.warte.length && performance.now() - t < 60) { const n = this.warte.length; this.bauSchritt(); if (this.warte.length === n && !this.warte.some((k) => this.imRadius(k))) break; } } } /* Ladezeit 01.12.: hinter dem Ladeschirm mehrere Bauschritte je Bild (bis 60 ms) – dort ruckelt nichts sichtbar */
     this.lodPruefen();
     if (performance.now() > this.naechsterBlick) { this.naechsterBlick = performance.now() + 300; this.nachladen(); }
     npcNahLaden(this.held.x, this.held.z); npcGpuSchritt(this.r, dt); /* Ladezeit 01.12.: Modelle der Figuren erst in der Nähe, Bilder vorgeladener Modelle verteilt auf die Grafikkarte (npc3d.ts) */
@@ -401,8 +401,11 @@ export class Welt3D {
     /* Schattenkarte nur jedes zweite Bild neu (halbiert die teuerste Arbeit je Bild; der Schatten folgt einen Bruchteil später) */
     if (this.r.shadowMap.enabled) { this.bildNr++; this.r.shadowMap.autoUpdate = false; this.r.shadowMap.needsUpdate = this.bildNr % (HANDY ? 3 : 2) === 0; }
     if (karteDeckt()) return; /* #183: hinter der offenen Weltkarte nicht zeichnen (auf dem Handy ruckelte sonst das Ziehen) */
+    /* hinter dem deckenden Ladeschirm: solange noch gebaut wird, nur jedes 6. Bild zeichnen – sonst bremst auf langsamen Geräten das Zeichnen das Bauen */
+    if (this.ladeschirm && this.warte.length && ++this.ladeBild % 6 !== 0) return;
     this.r.render(this.szene, this.kamera);
   }
+  private ladeBild = 0;
   private bildNr = 0;
   private gesammelt = 0;
 }

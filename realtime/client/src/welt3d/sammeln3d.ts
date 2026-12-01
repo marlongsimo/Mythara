@@ -64,7 +64,7 @@ export class SammelWelt {
     for (const z of E.ziele) { const g = new THREE.Group(); g.visible = false; this.u.motor.szene.add(g);
       this.alle.set(z.id, { z, gruppe: g, voll: null, leer: null, laedt: false, u: { uZeit: { value: 0 }, uPhase: { value: zufall(z.id) * 6.28 }, uKern: { value: 0 }, uHoehe: { value: 6 }, uWind: { value: E.massArt === "hoehe" ? 0.1 : 0 }, uDurch: { value: 1 } } }); }
     const liste = (d: unknown) => { this.weg = new Set(((d || []) as [string, number][]).map(([id]) => id)); for (const a of this.alle.values()) this.zustand(a); };
-    addEventListener(E.liste, (e) => liste((e as CustomEvent).detail)); if (letzteListe(E.liste) !== undefined) liste(letzteListe(E.liste));
+    addEventListener(E.liste, (e) => liste((e as CustomEvent).detail)); if (letzteListe(E.liste) !== undefined) liste(letzteListe(E.liste)); /* kam schon vor dem Anlegen (frühe Verbindung) */
     addEventListener(E.ereignis, (e) => this.nachricht((e as CustomEvent).detail)); }
   private get figur(): Werkzeugfigur | null { const f = this.u.figur as Partial<Werkzeugfigur> | null; return f && typeof f.beilHieb === "function" ? (f as Werkzeugfigur) : null; }
   private zustand(a: Bild) { const leer = this.weg.has(a.z.id) || Boolean(this.E.sichtbar && !this.E.sichtbar(a.z.id)); if (a.voll) a.voll.visible = !leer; if (a.leer) a.leer.visible = leer; }
