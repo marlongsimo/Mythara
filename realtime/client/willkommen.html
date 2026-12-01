@@ -333,6 +333,8 @@
     const zeit = (s) => s < 10 ? "gleich fertig" : s < 60 ? "noch etwa " + Math.ceil(s / 5) * 5 + " Sekunden" : "noch etwa " + Math.ceil(s / 60) + " Minute" + (Math.ceil(s / 60) > 1 ? "n" : "");
     const handy = /Android|iPhone|iPad/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && matchMedia("(pointer: coarse)").matches);
     const zeigen = (d) => { if (!d || !d.gesamt) return; letzt = d; const gross = Math.round(d.gesamt / 1048576);
+      if (d.fertig && d.fehler) { band.hidden = true; karte.hidden = false; $(".lkfrage").hidden = true; $(".lklauf").hidden = false; $("#lktitel").textContent = "Laden nicht möglich"; $("#lkgroesse").textContent = "";
+        karte.querySelector(".lzeit").textContent = ""; karte.querySelector(".lmb").textContent = d.fehler; karte.querySelector(".lkhinweis").textContent = "Gib etwas Speicherplatz frei und lade die Seite neu."; return; } /* Systeme: z. B. „Nicht genug Speicherplatz: …“ */
       if (d.fertig) { karte.hidden = true; band.hidden = true; start = 0; return; } if (d.art !== artJetzt) { artJetzt = d.art; start = 0; } /* neuer Download: Rate neu messen */
       if (d.wartet) { band.hidden = true; if (spaeter) return; karte.hidden = false; $(".lkfrage").hidden = false; $(".lklauf").hidden = true; $("#lkgroesse").textContent = "";
         $("#lktitel").textContent = d.art === "update" ? "Update verfügbar" : "Willkommen in Riftmere";
