@@ -62,6 +62,29 @@ jobs:
           done
           echo "### Tauri $RUNNER_OS" >> "$GITHUB_STEP_SUMMARY"; sed 's/^/    /' $P/bericht.log >> "$GITHUB_STEP_SUMMARY" || echo "(kein Bericht)" >> "$GITHUB_STEP_SUMMARY"
           cat $P/bericht.log || true
+      - name: Absturz-Test (Windows) – sofortiger Neustart nach hartem Beenden
+        if: runner.os == 'Windows'
+        shell: bash
+        env:
+          RIFTMERE_TEST_URL: http://localhost:8765/probe/?h=${{ runner.os }}
+        run: |
+          # Früher scheiterte hier der Start mit „The requested resource is in use“ (WebView2-Prozesse halten den Datenordner).
+          # Jetzt muss das Programm selbst neu versuchen und die Seite trotzdem laden.
+          set +e
+          P=desktop/sw-probe; EXE=desktop/src-tauri/target/debug/riftmere.exe
+          PY=$(command -v python3 || command -v python); "$PY" $P/server.py 8765 > $P/server2.out 2>&1 &
+          sleep 2; vorher=$(grep -c "h=Windows&schritt=fertig" $P/bericht.log)
+          "$EXE" > $P/start1.txt 2>&1 &
+          bash $P/warten.sh Windows $((vorher + 1)) 120
+          taskkill //F //IM riftmere.exe          # harter Absturz: nur das Programm, WebView2-Prozesse leben weiter
+          tasklist | grep -i msedgewebview2 | head -3
+          "$EXE" > $P/start2.txt 2>&1 &
+          bash $P/warten.sh Windows $((vorher + 2)) 120; ok=$?
+          echo "--- Ausgabe zweiter Start:"; cat $P/start2.txt
+          taskkill //IM riftmere.exe > /dev/null 2>&1; sleep 3; taskkill //F //IM riftmere.exe > /dev/null 2>&1
+          echo "### Absturz-Test Windows: $([ $ok = 0 ] && echo bestanden || echo NICHT bestanden)" >> "$GITHUB_STEP_SUMMARY"
+          grep "Versuch" $P/start2.txt | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
+          exit $ok
 
   ios:
     # ohne: heutige App-Store-Version · appbound: Test-Adresse direkt · echt: vorbereitete Einstellung (Info.plist + Konfiguration),

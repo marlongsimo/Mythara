@@ -9,6 +9,7 @@ use tauri::{
     webview::{NewWindowResponse, WebviewWindowBuilder},
     AppHandle, Manager, Url, WebviewUrl,
 };
+use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 use tauri_plugin_opener::OpenerExt;
 
 const FENSTER: &str = "haupt";
@@ -112,6 +113,31 @@ fn fenster_bauen(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
+/// Windows: Nach einem harten Absturz halten WebView2-Prozesse den Datenordner noch einige Sekunden fest,
+/// dann scheitert das Fenster mit „The requested resource is in use“. Deshalb mehrmals mit kurzer Pause neu versuchen.
+const VERSUCHE: u32 = 10;
+const PAUSE_MS: u64 = 1500;
+
+fn fenster_mit_neuversuch(app: &AppHandle) -> Result<(), String> {
+    let mut fehler = String::new();
+    for versuch in 1..=VERSUCHE {
+        match fenster_bauen(app) {
+            Ok(()) => return Ok(()),
+            Err(e) => {
+                fehler = e.to_string();
+                eprintln!("Riftmere: Fenster konnte nicht erstellt werden (Versuch {versuch}/{VERSUCHE}): {fehler}");
+                if let Some(f) = app.get_webview_window(FENSTER) {
+                    let _ = f.destroy();
+                }
+                if versuch < VERSUCHE {
+                    std::thread::sleep(std::time::Duration::from_millis(PAUSE_MS));
+                }
+            }
+        }
+    }
+    Err(fehler)
+}
+
 #[cfg(target_os = "macos")]
 fn mac_menue(app: &AppHandle) -> tauri::Result<()> {
     use tauri::menu::{AboutMetadata, Menu, MenuItem, PredefinedMenuItem as P, Submenu};
@@ -176,11 +202,24 @@ fn main() {
         }))
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![vollbild_umschalten])
         .setup(|app| {
             #[cfg(target_os = "macos")]
             mac_menue(app.handle())?;
-            fenster_bauen(app.handle())?;
+            if let Err(fehler) = fenster_mit_neuversuch(app.handle()) {
+                // statt still abzustürzen: verständliche Meldung, danach beenden
+                let h = app.handle().clone();
+                app.dialog()
+                    .message(format!(
+                        "Riftmere konnte nicht starten, weil Windows die Spieldaten noch belegt.\n\n\
+                         Bitte einen Moment warten und Riftmere erneut öffnen. Hilft das nicht, den Computer neu starten.\n\n\
+                         (Technisch: {fehler})"
+                    ))
+                    .title("Riftmere")
+                    .kind(MessageDialogKind::Error)
+                    .show(move |_| h.exit(1));
+            }
             Ok(())
         })
         .run(tauri::generate_context!())
