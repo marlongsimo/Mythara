@@ -60,15 +60,19 @@ BEWEGUNGEN = [
 LOCKER = dict(faustR=0.85, faustL=0.45, handR=(0, 22, 0))                   # Grundbewegungen des Modells: rechte Hand hält, linke locker, Klinge leicht gesenkt
 for i_, b_ in enumerate(BEWEGUNGEN):
     if b_[3] and not b_[4]: BEWEGUNGEN[i_] = (b_[0], b_[1], b_[2], b_[3], [K(0, **LOCKER)])
-ZWEIHAND = dict(waffeR=(0, -0.42, 0.02, 0, -0.35, 1.0), faustR=1, faustL=1, greifL=0.09)   # Zweihänder vor dem Körper, Spitze schräg nach oben
+# Zweihänder in Ruhe, Gehen, Laufen (Wunsch des Nutzers 1.12.: wie ein großes Zweihandschwert vor dem Körper getragen): beide Hände am Griff
+# auf Bauchhöhe, linke über der rechten, Klinge senkrecht vor der rechten Brust
+ZWEIHAND_HALT = dict(waffeR=(-0.09, -0.40, -0.08, -0.12, -0.1, 1.0), faustR=1, faustL=1, greifL=-0.09, ellbogenR=(-0.6, 0.3, -0.7), ellbogenL=(0.6, 0.3, -0.7))
 BEWEGUNGEN += [
-    # Zweihandschwert: das Schwert leicht rechts am Kopf vorbei nach oben, dann nach vorn unten schlagen (beide Arme bleiben vor dem Körper)
+    # Zweihandschwert (Wunsch des Nutzers 1.12., Diagonalhieb): aus der Haltung über die rechte Schulter ausholen, schräg von rechts oben
+    # nach links unten durchziehen, zurück in die Haltung
     ("hieb2h", 1.0, False, None, [
-        K(0.00, **ZWEIHAND, **NULL),
-        K(0.32, becken=(-3, 0, 0), becken_pos=(0, 0.03, 0.01), ruecken=(-8, 0, 0), kopf=(4, 0, 0), waffeR=(-0.16, -0.16, 0.34, -0.12, 0.5, 0.86), fussL=(0, -0.05, 0, 0, 0)),
-        K(0.50, becken=(8, 0, 0), becken_pos=(0, -0.10, -0.07), ruecken=(16, 0, 0), kopf=(-8, 0, 0), waffeR=(0, -0.45, 0.10, 0, -0.9, 0.45), fussL=(0, -0.26, 0, 0, 0), fussR=(0, 0.03, 0, 8, 14)),
-        K(0.62, becken=(12, 0, 0), becken_pos=(0, -0.10, -0.10), ruecken=(24, 0, 0), kopf=(-12, 0, 0), waffeR=(0, -0.45, -0.02, 0, -0.95, -0.3), fussL=(0, -0.26, 0, 0, 0), fussR=(0, 0.03, 0, 8, 14)),
-        K(1.00, **ZWEIHAND, **NULL),
+        K(0.00, **ZWEIHAND_HALT, **NULL),
+        K(0.30, becken=(-3, 0, -14), becken_pos=(0, 0.03, 0), ruecken=(-6, -3, -18), kopf=(4, 0, 22), waffeR=(-0.24, -0.02, 0.36, -0.3, 0.75, 0.55), fussL=(0, -0.05, 0, 0, 0)),
+        K(0.50, becken=(9, 0, 14), becken_pos=(0, -0.10, -0.07), ruecken=(18, 2, 18), kopf=(-10, 0, -18), waffeR=(-0.02, -0.48, 0.10, 0.55, -0.75, -0.05), fussL=(0, -0.24, 0, 0, 0), fussR=(0, 0.03, 0, 10, 12)),
+        K(0.62, becken=(12, 0, 18), becken_pos=(0, -0.10, -0.10), ruecken=(24, 2, 22), kopf=(-12, 0, -20), waffeR=(0.14, -0.36, -0.16, 0.55, -0.35, -0.75)),
+        K(0.80, becken=(4, 0, 6), becken_pos=(0, -0.04, -0.04), ruecken=(8, 1, 8), kopf=(-4, 0, -6), waffeR=(0.0, -0.40, -0.12, 0.25, -0.35, 0.9)),   # Klinge wieder aufrichten
+        K(1.00, **ZWEIHAND_HALT, **NULL),
     ]),
     # Schild heben und halten (bleibt am Ende stehen)
     ("block", 0.35, False, None, [
@@ -92,9 +96,6 @@ BEWEGUNGEN += [
 SCHULTER = dict(waffeR=(-0.25, -0.05, 0.13, 0, 0.72, 0.7), faustR=1, faustL=0.45)   # Zweihänder liegt auf der rechten Schulter
 ANGEL = (-0.22, -0.36, -0.02, 0, -0.75, 0.66)                                # Angel schräg nach vorn oben
 SCHILD = dict(armL=(24, 10, 100), ellL=(80, 0), handL=(0, 0, 0), faustL=1)   # Schild beim Gehen vor Brust und Bauch, Oberkante unter dem Kinn
-# Zweihänder in Ruhe, Gehen, Laufen (Wunsch des Nutzers 1.12.: wie ein großes Zweihandschwert vor dem Körper getragen): beide Hände am Griff
-# vor der rechten Hüfte, Klinge schräg nach vorn oben
-ZWEIHAND_HALT = dict(waffeR=(-0.09, -0.40, -0.08, -0.12, -0.1, 1.0), faustR=1, faustL=1, greifL=-0.09, ellbogenR=(-0.6, 0.3, -0.7), ellbogenL=(0.6, 0.3, -0.7))
 BEWEGUNGEN += [
     ("ruhe_2h", None, True, "Idle", [K(0, **ZWEIHAND_HALT)]),
     ("gehen_2h", None, True, "Walk", [K(0, **ZWEIHAND_HALT)]),
