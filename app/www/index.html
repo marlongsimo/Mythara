@@ -64,7 +64,7 @@
         const st = new AbortController(), t = setTimeout(() => st.abort(), 9000);
         const r = await fetch(SERVER + "?t=" + Date.now(), { cache: "no-store", signal: st.signal }); clearTimeout(t);
         const d = await r.json(); const w = (d.welten || [])[0];
-        zeigen(true, (w ? w.name : "Riftmere 1") + " · " + (w ? w.online : (d.spieler || 0)) + " online");
+        zeigen(true, w ? w.name : "Riftmere 1");   // ohne Spielerzahl (Wunsch des Nutzers 01.12.: „0 online“ schreckt ab)
         pruefe = setTimeout(pruefen, 30000);
       } catch (e) { zeigen(false, navigator.onLine ? "Die Splitterlande sind gerade nicht erreichbar" : "Keine Internetverbindung"); pruefe = setTimeout(pruefen, 5000); }
     }
