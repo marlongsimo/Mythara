@@ -11,15 +11,15 @@
 process.env.ANKERHOLM = "0"; process.env.HANDWERK_TICK_MS = "10"; process.env.HANDWERK_GLUT = "0";
 import { build } from "esbuild"; import { fileURLToPath } from "node:url"; import path from "node:path"; import fs from "node:fs";
 const HIER = path.dirname(fileURLToPath(import.meta.url)), AUS = path.join(HIER, "messer.gebaut.mjs");
-await build({ stdin: { contents: `export * as H from "../server/src/handwerk.ts"; export * as I from "../server/src/inventar.ts"; export { GEGENSTAENDE } from "../shared/gegenstaende.ts"; export { REZEPTE, rezept, rucksackRezepte, MESSER, werkTat } from "../shared/handwerk.ts"; export { arbeitPruefen } from "../shared/arbeit.ts";`, resolveDir: HIER, loader: "ts" },
+await build({ stdin: { contents: `export * as H from "../server/src/handwerk.ts"; export * as I from "../server/src/inventar.ts"; export { GEGENSTAENDE } from "../shared/gegenstaende.ts"; export { REZEPTE, rezept, rucksackRezepte, MESSER, werkTat, benutzenHinweis } from "../shared/handwerk.ts"; export { arbeitPruefen } from "../shared/arbeit.ts";`, resolveDir: HIER, loader: "ts" },
   bundle: true, platform: "node", format: "esm", outfile: AUS, logLevel: "error" });
-const { H, I, GEGENSTAENDE, REZEPTE, rezept, rucksackRezepte, MESSER, werkTat, arbeitPruefen } = await import(AUS + "?" + Date.now()); fs.unlinkSync(AUS);
+const { H, I, GEGENSTAENDE, REZEPTE, rezept, rucksackRezepte, MESSER, werkTat, benutzenHinweis, arbeitPruefen } = await import(AUS + "?" + Date.now()); fs.unlinkSync(AUS);
 let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t); if (!ok) f++; return ok; };
 const echt = Boolean(GEGENSTAENDE[MESSER]); if (!echt) GEGENSTAENDE[MESSER] = { id: MESSER, name: "Messer", art: "Werkzeug", seltenheit: "anfaenger" };
 console.log(`\nMesser (${echt ? "Gegenstand eingetragen" : "Gegenstand fehlt noch – für den Test angelegt"})`);
 const DB = {}, sb = async (pfad) => { if (pfad.startsWith("/rest/v1/rpg_held?")) { const u = /user_id=eq\.([^&]+)/.exec(pfad)[1]; return DB[u] ? [DB[u]] : []; } return null; };
 const nachrichten = []; H.handwerkEinrichten({ sb, senden: (s, m) => nachrichten.push({ s, ...m }) });
-const laden = async (u, rucksack) => { DB[u] = { waffe: "bogen", quests: { x: 1 }, inventar: { angelegt: {}, rucksack, v: 3, berufe: { handwerk: 400_000 } } }; return I.inventarLaden(sb, u); };
+const laden = async (u, rucksack, berufe = { handwerk: 400_000 }) => { DB[u] = { waffe: "bogen", quests: { x: 1 }, inventar: { angelegt: {}, rucksack, v: 3, berufe } }; return I.inventarLaden(sb, u); };
 let uhr = Date.now() + 1000; const takt = (n = 1) => { for (let k = 0; k < n; k++) { uhr += 1000; H.handwerkTakt(uhr); } };
 const stopp = (s) => nachrichten.filter((m) => m.s === s && m.tat === "stop").pop();
 const TEIL = "ungespannt_mondkurzbogen_gewoehnlich", BOGEN = "mondkurzbogen_gewoehnlich", SPANNEN = BOGEN + "_spannen";
@@ -66,9 +66,26 @@ console.log("\n„Benutzen auf“: Auswahl vom Server (beide Richtungen)");
   check(kurz && kurz.max === 3 && kurz.kann && lang && lang.max === 2 && kurz.name && kurz.xp > 0, `max je Rezept aus den Zutaten (Kurzbogen 2 Stämme: ${kurz && kurz.max}, Langbogen 3 Stämme: ${lang && lang.max})`);
   const w3 = wahl("bogensehne", "ungespannt_mondlangbogen_gewoehnlich"), w4 = wahl("ungespannt_mondlangbogen_gewoehnlich", "bogensehne");
   check(w3.tat === "wahl" && w3.rezepte.length === 1 && w3.rezepte[0].ergebnis === "mondlangbogen_gewoehnlich" && w3.rezepte[0].max === 1 && JSON.stringify(w3) === JSON.stringify({ ...w4, a: w3.a, b: w3.b }), "Sehne auf Bogen (u) = Bogen (u) auf Sehne: genau das Spannen");
-  check(wahl("stamm_tanne", "bogensehne").tat === "nein" && /Nichts/.test(wahl("stamm_tanne", "bogensehne").text), "Holz auf Sehne: nichts passiert");
+  check(wahl("stamm_tanne", "bogensehne").tat === "nein" && /Messer/.test(wahl("stamm_tanne", "bogensehne").text), `Holz auf Sehne: kein Rezept, aber ein Hinweis („${wahl("stamm_tanne", "bogensehne").text}“)`);
   check(/nicht im Rucksack/.test(wahl(MESSER, "stamm_eibe").text || ""), "was nicht im Rucksack liegt: abgelehnt");
   check(/Konto/.test((nachrichten.length = 0, H.handwerkWahl({ ...s, gast: true }, MESSER, "stamm_tanne"), nachrichten[0] || {}).text || ""), "Gast: nur mit Konto"); }
+
+console.log("\nBugfix: Trainingsbogen im Rucksack, Meldungen");
+{ const t = rezept("ungespannt_jagdbogen"), sp = rezept("jagdbogen_spannen"), w = rezept("jagdbogen");
+  check(GEGENSTAENDE.ungespannt_jagdbogen && /\(u\)$/.test(GEGENSTAENDE.ungespannt_jagdbogen.name), `Zwischenteil „${GEGENSTAENDE.ungespannt_jagdbogen && GEGENSTAENDE.ungespannt_jagdbogen.name}“`);
+  check(t && t.station === "hand" && t.werkzeug === MESSER && t.level === 1 && t.zutaten[0].g[0] === "stamm_eiche" && t.ticks === 2 && sp && sp.level === 1 && sp.ticks === 2 && w && t.xp + sp.xp === w.xp,
+    `Messer + Eichenstamm → Trainingsbogen (u), + Sehne → Trainingsbogen, Handwerk 1, je 2 Ticks, XP ${t && t.xp} + ${sp && sp.xp} = ${w && w.xp} (Werkbank)`);
+  const wahl = rucksackRezepte("stamm_eiche", MESSER).map((r) => r.ergebnis); check(wahl.join() === "ungespannt_jagdbogen", `Messer auf Eichenstamm: ${wahl.join()}`);
+  await laden("fynn", [MESSER, "stamm_eiche", "bogensehne"], {}); const s = { nutzer: "fynn", gast: false, wx: 90.5, wy: 90.5 };
+  check(H.handwerkStart(s, "ungespannt_jagdbogen", 1) === null, "neuer Held (Handwerk 1): Schnitzen geht"); takt(1);
+  check(H.handwerkStart(s, "jagdbogen_spannen", 1) === null, "… Spannen geht"); takt(1);
+  check(I.anzahlVon("fynn", "jagdbogen") === 1 && I.anzahlVon("fynn", "stamm_eiche") === 0 && I.anzahlVon("fynn", MESSER) === 1, "Trainingsbogen fertig, Messer bleibt");
+  check(benutzenHinweis(MESSER, "bogensehne") !== "Nichts Interessantes passiert." && /Stamm/.test(benutzenHinweis("bogensehne", "stamm_eiche")) && /Sehne/.test(benutzenHinweis("bogensehne", "apfel")) && benutzenHinweis("apfel", "garn") === "Nichts Interessantes passiert.",
+    "hilfreiche Meldungen: Messer auf Falsches, Sehne auf Stamm, Sehne auf Falsches; sonst „Nichts Interessantes passiert.“");
+  await laden("gina", [MESSER, "apfel"]); const g = { nutzer: "gina", gast: false, wx: 95.5, wy: 95.5 }; nachrichten.length = 0; H.handwerkWahl(g, MESSER, "apfel");
+  check(nachrichten[0] && nachrichten[0].tat === "nein" && /schnitzt du Holzstämme/.test(nachrichten[0].text), `Server-Auswahl ohne Treffer: „${nachrichten[0] && nachrichten[0].text}“`);
+  const zuNiedrig = rezept("ungespannt_mondkurzbogen_gewoehnlich"); await laden("hans", [MESSER, "stamm_tanne", "stamm_tanne"], {});
+  check(/Handwerk \d+/.test(H.handwerkStart({ nutzer: "hans", gast: false, wx: 1, wy: 1 }, zuNiedrig.id, 1) || ""), `zu niedriges Level: „${H.handwerkStart({ nutzer: "hans", gast: false, wx: 1, wy: 1 }, zuNiedrig.id, 1)}“`); }
 
 console.log("\nBewegung");
 check(werkTat(rezept(TEIL)) === "messer" && werkTat(rezept(SPANNEN)) === "spannen" && werkTat(rezept(BOGEN)) === "schnitzen", "Werk-Art: Schnitzen im Rucksack „messer“, Spannen „spannen“, Werkbank wie bisher „schnitzen“");
