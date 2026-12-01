@@ -5,6 +5,7 @@
  * Unten rechts liegen im Kampf die Aktionen 1–4 (links läuft man mit dem Steuerknüppel), unten in der Mitte der Chat (welt.ts).
  */
 import { uz } from "./uimass";
+import { mengenFenster } from "./mengenfenster";
 import { skillPlus } from "../../shared/wirkungen";
 import { BERUFE } from "../../shared/berufe";
 import { questStandB, questpunkte, questVerfolgt, questVerfolgen, handwerkBitten, wegsteinReiben } from "./welt";
@@ -65,7 +66,7 @@ function dingBild(c: HTMLCanvasElement, G: { ebenen?: string[]; platz?: string; 
 import { petAusGegenstand } from "../../shared/pets";
 import { inventar, petBitten, ablegen, anlegen, fallenLassen, tauschenBitten, inventarAmServer, trinken, wirkungenJetzt, reisen } from "./inventar";
 import { benutzen, benutzt } from "./benutzen";
-import { REZEPTE } from "../../shared/handwerk";
+import { REZEPTE, type Rezept } from "../../shared/handwerk";
 import { skillFuehrer, skillBuch, kampfFreischaltungen } from "./skillfuehrer";
 import { kampfwerte, STILE, SKILLS, SKILL_NAME, TICK, heldenlevel, Skill } from "../../shared/kampfwerte";
 import { skillsLesen, stilLesen, stilSetzen, kampfartJetzt, skillStand, autoLesen, autoSetzen, SKILL_ZEICHEN, BERUF_ZEICHEN, BERUF_NAME } from "./skills";
@@ -228,9 +229,14 @@ function wegsteinMenue(karte = false): void { const l = (inventar().ladungen || 
   aktionsMenue(innerWidth / 2, innerHeight / 2, [{ kopf: `Wegstein · ${l} Ladung${l === 1 ? "" : "en"}`, farbe: SELTENHEITEN.selten.farbe, aktionen: ziele.map((z) => ({ text: z.name, sym: "🧭", tat: () => wegsteinReiben(z.id) })) }]); }
 /** Benutzen: Gegenstand a auf b im Rucksack (z. B. Bogensehne auf ungespannten Bogen) – ein Rezept „im Rucksack“ (shared/handwerk.ts), so oft es geht; der Server prüft Level und Zutaten */
 function zusammensetzen(a: string, b: string): void {
-  const r = REZEPTE.find((x) => x.station === "hand" && [a, b].every((g) => x.zutaten.some((z) => z.g.includes(g)))); if (!r) { chatSystem("Nichts Interessantes passiert."); return; }
+  /* #221: in beiden Richtungen (Messer auf Stamm = Stamm auf Messer); alle passenden Rezepte – Zutat oder Werkzeug (r.werkzeug, Systeme) */
+  const passt = (r: Rezept, g: string) => r.zutaten.some((z) => z.g.includes(g)) || (r as Rezept & { werkzeug?: string | string[] }).werkzeug === g || ([] as string[]).concat((r as Rezept & { werkzeug?: string | string[] }).werkzeug || []).includes(g);
+  const rs = REZEPTE.filter((x) => x.station === "hand" && passt(x, a) && passt(x, b)); if (!rs.length) { chatSystem("Nichts Interessantes passiert."); return; }
   const inv = inventar(), hat = (g: string) => inv.rucksack.reduce((n, x, i) => n + (x === g ? (inv.anzahl && inv.anzahl[i]) || 1 : 0), 0);
-  const n = Math.min(...r.zutaten.map((z) => Math.floor(Math.max(...z.g.map(hat)) / z.n))); handwerkBitten("start", r.id, Math.max(1, n)); }
+  const L = skillStand((inv.berufe || {}).handwerk || 0).L, wie = (r: Rezept) => Math.min(...r.zutaten.map((z) => Math.floor(Math.max(...z.g.map(hat)) / z.n)));
+  const erg = rs.map((r) => { const G = GEGENSTAENDE[r.ergebnis]; return { id: r.id, name: G ? G.name : r.ergebnis, bild: G && G.bild, zeile: `${r.xp} XP · ${r.ticks} Ticks`, hoechstens: Math.max(1, wie(r)), zu: (r.beruf ? skillStand((inv.berufe || {})[r.beruf] || 0).L : L) < r.level ? `Level ${r.level}` : undefined }; });
+  if (erg.length === 1 && !erg[0].zu && erg[0].hoechstens <= 1) { handwerkBitten("start", erg[0].id, 1); return; } /* nur eins möglich: gleich los */
+  mengenFenster({ titel: "Was willst du herstellen?", ergebnisse: erg, los: (id, n) => handwerkBitten("start", id, n) }); }
 function dingMenue(wo: string, g: string, px: number, py: number): void { const d = dingAktionen(wo, g); if (d) aktionsMenue(px, py, [{ kopf: d.kopf, farbe: d.farbe, aktionen: d.a }]); }
 /* ---- Quests: Liste im Tab (nur Titel, Farbe nach Stand), Details als Pergament in der Bildschirmmitte ---- */
 type QuestArt = "neu" | "aktiv" | "verfolgt" | "fertig";
