@@ -1,0 +1,28 @@
+{
+ "start": [
+  [
+   240.0,
+   240.0
+  ]
+ ],
+ "figuren": [],
+ "spawnzonen": [],
+ "ausgaenge": [],
+ "kollision": {
+  "sperren": [],
+  "freigeben": []
+ },
+ "interaktionen": [
+  {
+   "id": "ko_278_l",
+   "art": "lesen",
+   "x": 7.1,
+   "y": 43.91,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Zivas Kate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+-- MYTHARA · RPG · Migration 053: Nias Salon (#207) – das Aussehen eines bestehenden Helden ändert nur noch der Spielserver (gegen Splitter).
+-- 1. rpg_held_aussehen_setzen (nur service_role): Geschlecht, Frisur, Bart, Haar- und Hautfarbe setzen; Startwaffe, Werte, Inventar und Fortschritt bleiben.
+-- 2. rpg_held_speichern (Heldeneditor) legt den Helden nur noch an bzw. speichert ihn unverändert; ein anderes Aussehen bei einem bestehenden Helden
+--    lehnt es ab – sonst könnte man den Preis über den Editor umgehen. Die erlaubten Werte sind die aus Migration 052.
+begin;
+create or replace function public.rpg_held_aussehen_ok(p_g text, p_frisur text, p_bart text, p_haar text, p_haut text)
+returns text language plpgsql immutable set search_path = public as $$
+begin
+  if p_g is null or p_g not in ('mann', 'frau') then return 'Geschlecht ungültig.'; end if;
+  if p_g = 'mann' and coalesce(p_frisur, '') not in ('glatze', 'undercut', 'knoten', 'stachel', 'langzopf', 'offen',
+      'militaer', 'undercut_bun', 'zerzaust', 'zopf_eng', 'scheitel') then return 'Frisur ungültig.'; end if;
+  if p_g = 'frau' and coalesce(p_frisur, '') not in ('glatze', 'dutt', 'wellen', 'bob', 'seitenzopf', 'pferdeschwanz',
+      'dutt_hoch', 'wuschel_hoch', 'pixie', 'zopf_wild', 'seitenbob') then return 'Frisur ungültig.'; end if;
+  if coalesce(p_bart, '') not in ('ohne', 'kurz', 'vollbart', 'spitzbart', 'lang', 'zoepfe', 'stoppeln', 'hufeisen', 'schnurrbart', 'wikinger') then return 'Bart ungültig.'; end if;
+  if p_g = 'frau' and p_bart <> 'ohne' then return 'Bart ungültig.'; end if;
+  if coalesce(p_haar, '') not in ('schwarz', 'dunkelbraun', 'hellbraun', 'grau', 'orange') then return 'Haarfarbe ungültig.'; end if;
+  if coalesce(p_haut, '') not in ('hell', 'mittel', 'oliv', 'braun', 'dunkel') then return 'Hautfarbe ungültig.'; end if;
+  return null;
+end;
+$$;
+revoke all on function public.rpg_held_aussehen_ok(text, text, text, text, text) from public, anon, authenticated;
+
+create or replace function public.rpg_held_aussehen_setzen(p_user uuid, p_aussehen jsonb)
+returns boolean language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_g text := p_aussehen ->> 'g'; v_bart text := case when p_aussehen ->> 'g' = 'frau' then 'ohne' else coalesce(p_aussehen ->> 'bart', 'ohne') end;
+  v_fehler text := public.rpg_held_aussehen_ok(v_g, p_aussehen ->> 'frisur', v_bart, p_aussehen ->> 'haar', p_aussehen ->> 'haut');
+begin
+  if p_user is null then raise exception 'Spieler fehlt.'; end if;
+  if v_fehler is not null then raise exception '%', v_fehler; end if;
+  update public.rpg_held set geschlecht = v_g, frisur = p_aussehen ->> 'frisur', bart = v_bart, haarfarbe = p_aussehen ->> 'haar', hautfarbe = p_aussehen ->> 'haut', updated_at = now()
+    where user_id = p_user;
+  if not found then raise exception 'Kein Held.'; end if;
+  return true;
+end;
+$$;
+revoke all on function public.rpg_held_aussehen_setzen(uuid, jsonb) from public, anon, authenticated;
+grant execute on function public.rpg_held_aussehen_setzen(uuid, jsonb) to service_role;
+
+create or replace function public.rpg_held_speichern(p_aussehen jsonb, p_waffe text)
+returns jsonb language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_user uuid := auth.uid();
+  v_g text := p_aussehen ->> 'g'; v_frisur text := p_aussehen ->> 'frisur';
+  v_bart text := case when p_aussehen ->> 'g' = 'frau' then 'ohne' else coalesce(p_aussehen ->> 'bart', 'ohne') end;
+  v_haar text := p_aussehen ->> 'haar'; v_haut text := p_aussehen ->> 'haut';
+  v_fehler text := public.rpg_held_aussehen_ok(v_g, v_frisur, v_bart, v_haar, v_haut);
+  v_alt public.rpg_held%rowtype;
+begin
+  if v_user is null or not public.rpg_ist_konto(v_user) then raise exception 'Nur mit Spielerkonto.'; end if;
+  if v_fehler is not null then raise exception '%', v_fehler; end if;
+  if coalesce(p_waffe, '') not in ('schwert', 'bogen', 'stab') then raise exception 'Startwaffe ungültig.'; end if;
+  select * into v_alt from public.rpg_held where user_id = v_user;
+  if found then
+    if (v_alt.geschlecht, v_alt.frisur, v_alt.bart, v_alt.haarfarbe, v_alt.hautfarbe, v_alt.waffe) is distinct from (v_g, v_frisur, v_bart, v_haar, v_haut, p_waffe) then
+      raise exception 'Dein Held steht schon. Sein Aussehen änderst du in Nias Salon in der Waldmark.'; end if;
+    return public.rpg_held_lesen();
+  end if;
+  insert into public.rpg_held (user_id, geschlecht, frisur, bart, haarfarbe, hautfarbe, waffe) values (v_user, v_g, v_frisur, v_bart, v_haar, v_haut, p_waffe);
+  return public.rpg_held_lesen();
+end;
+$$;
+revoke all on function public.rpg_held_speichern(jsonb, text) from public, anon;
+grant execute on function public.rpg_held_speichern(jsonb, text) to authenticated;
+commit;

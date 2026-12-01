@@ -1,0 +1,197 @@
+{
+ "start": [
+  [
+   200,
+   31
+  ]
+ ],
+ "figuren": [],
+ "spawnzonen": [],
+ "ausgaenge": [],
+ "interaktionen": [
+  {
+   "id": "wachturm",
+   "art": "lesen",
+   "x": 262.5,
+   "y": 27.4,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein eingestürzter Wachturm. Von hier sah man einst über den Fluss bis nach Graufurt."
+   }
+  },
+  {
+   "id": "uferweg_nord",
+   "art": "lesen",
+   "x": 307.5,
+   "y": 46,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Uferweg biegt hier nach Westen ab. Nach Norden führt ein alter, zugewachsener Weg – nach Grauwacht."
+   }
+  },
+  {
+   "id": "dornenwall",
+   "art": "lesen",
+   "x": 302.5,
+   "y": 32.2,
+   "radius": 2.2,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Wall aus Dornen, mannshoch und dicht verflochten. Dahinter läuft der alte Weg nach Grauwacht weiter. Mit einer Axt ließe er sich roden."
+   }
+  },
+  {
+   "id": "ort_wegweiser_nordsaum_knick_lesen",
+   "art": "lesen",
+   "x": 311,
+   "y": 49.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Wegweiser: Nach Grauwacht ↑ · Nach Graufurt ↓ · Nach Waldmark ←",
+    "ziele": [
+     "Nach Grauwacht ↑",
+     "Nach Graufurt ↓",
+     "Nach Waldmark ←"
+    ]
+   }
+  },
+  {
+   "id": "ko_13_l",
+   "art": "lesen",
+   "x": 102.67,
+   "y": 50.25,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Eschenau. Ein paar Hütten um einen Brunnen – hier kennt jeder jeden."
+   }
+  },
+  {
+   "id": "ko_16_l",
+   "art": "lesen",
+   "x": 292.48,
+   "y": 43.06,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Stiller Schrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_28_l",
+   "art": "lesen",
+   "x": 227.0,
+   "y": 18.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Eilerts Meiler. Ein Kohlenmeiler qualmt still vor sich hin."
+   }
+  },
+  {
+   "id": "ko_37_l",
+   "art": "lesen",
+   "x": 71.0,
+   "y": 6.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bienenschrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_50_l",
+   "art": "lesen",
+   "x": 151.0,
+   "y": 6.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hirschlager. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
+   }
+  },
+  {
+   "id": "ko_54_l",
+   "art": "lesen",
+   "x": 188.0,
+   "y": 63.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Tammes Meiler. Ein Kohlenmeiler qualmt still vor sich hin."
+   }
+  }
+ ],
+ "kollision": {
+  "sperren": [
+   {
+    "art": "rechteck",
+    "x0": 293,
+    "y0": 28.8,
+    "x1": 313,
+    "y1": 30.6,
+    "schalter": "dornenwall_offen"
+   },
+   {
+    "art": "rechteck",
+    "x0": 43,
+    "y0": 48,
+    "x1": 44,
+    "y1": 49
+   },
+   {
+    "art": "rechteck",
+    "x0": 46,
+    "y0": 51,
+    "x1": 47,
+    "y1": 52
+   },
+   {
+    "art": "rechteck",
+    "x0": 38,
+    "y0": 46,
+    "x1": 39,
+    "y1": 47
+   },
+   {
+    "art": "rechteck",
+    "x0": 103,
+    "y0": 44,
+    "x1": 104,
+    "y1": 45
+   },
+   {
+    "art": "rechteck",
+    "x0": 96,
+    "y0": 44,
+    "x1": 97,
+    "y1": 45
+   },
+   {
+    "art": "rechteck",
+    "x0": 99,
+    "y0": 46,
+    "x1": 100,
+    "y1": 47
+   },
+   {
+    "art": "rechteck",
+    "x0": 108,
+    "y0": 49,
+    "x1": 109,
+    "y1": 50
+   },
+   {
+    "art": "rechteck",
+    "x0": 99,
+    "y0": 42,
+    "x1": 100,
+    "y1": 43
+   }
+  ],
+  "freigeben": []
+ }
+}

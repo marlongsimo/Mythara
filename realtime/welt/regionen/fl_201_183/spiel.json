@@ -1,0 +1,852 @@
+{
+ "start": [
+  [
+   240,
+   240
+  ]
+ ],
+ "figuren": [],
+ "spawnzonen": [],
+ "ausgaenge": [],
+ "kollision": {
+  "sperren": [
+   {
+    "art": "rechteck",
+    "x0": 17,
+    "y0": 19,
+    "x1": 18,
+    "y1": 20
+   },
+   {
+    "art": "rechteck",
+    "x0": 12,
+    "y0": 18,
+    "x1": 13,
+    "y1": 19
+   },
+   {
+    "art": "rechteck",
+    "x0": 13,
+    "y0": 13,
+    "x1": 14,
+    "y1": 14
+   },
+   {
+    "art": "rechteck",
+    "x0": 18,
+    "y0": 14,
+    "x1": 19,
+    "y1": 15
+   },
+   {
+    "art": "rechteck",
+    "x0": 152,
+    "y0": 40,
+    "x1": 153,
+    "y1": 41
+   },
+   {
+    "art": "rechteck",
+    "x0": 147,
+    "y0": 38,
+    "x1": 148,
+    "y1": 39
+   },
+   {
+    "art": "rechteck",
+    "x0": 151,
+    "y0": 34,
+    "x1": 152,
+    "y1": 35
+   },
+   {
+    "art": "rechteck",
+    "x0": 214,
+    "y0": 145,
+    "x1": 215,
+    "y1": 146
+   },
+   {
+    "art": "rechteck",
+    "x0": 209,
+    "y0": 143,
+    "x1": 210,
+    "y1": 144
+   },
+   {
+    "art": "rechteck",
+    "x0": 213,
+    "y0": 139,
+    "x1": 214,
+    "y1": 140
+   },
+   {
+    "art": "rechteck",
+    "x0": 235,
+    "y0": 266,
+    "x1": 236,
+    "y1": 267
+   },
+   {
+    "art": "rechteck",
+    "x0": 230,
+    "y0": 264,
+    "x1": 231,
+    "y1": 265
+   },
+   {
+    "art": "rechteck",
+    "x0": 234,
+    "y0": 260,
+    "x1": 235,
+    "y1": 261
+   },
+   {
+    "art": "rechteck",
+    "x0": 249,
+    "y0": 86,
+    "x1": 250,
+    "y1": 87
+   },
+   {
+    "art": "rechteck",
+    "x0": 245,
+    "y0": 86,
+    "x1": 246,
+    "y1": 87
+   },
+   {
+    "art": "rechteck",
+    "x0": 247,
+    "y0": 82,
+    "x1": 248,
+    "y1": 83
+   },
+   {
+    "art": "rechteck",
+    "x0": 238,
+    "y0": 70,
+    "x1": 239,
+    "y1": 71
+   },
+   {
+    "art": "rechteck",
+    "x0": 234,
+    "y0": 70,
+    "x1": 235,
+    "y1": 71
+   },
+   {
+    "art": "rechteck",
+    "x0": 235,
+    "y0": 66,
+    "x1": 236,
+    "y1": 67
+   },
+   {
+    "art": "rechteck",
+    "x0": 248,
+    "y0": 323,
+    "x1": 249,
+    "y1": 324
+   },
+   {
+    "art": "rechteck",
+    "x0": 243,
+    "y0": 324,
+    "x1": 244,
+    "y1": 325
+   },
+   {
+    "art": "rechteck",
+    "x0": 245,
+    "y0": 320,
+    "x1": 246,
+    "y1": 321
+   },
+   {
+    "art": "rechteck",
+    "x0": 275,
+    "y0": 416,
+    "x1": 276,
+    "y1": 417
+   },
+   {
+    "art": "rechteck",
+    "x0": 270,
+    "y0": 417,
+    "x1": 271,
+    "y1": 418
+   },
+   {
+    "art": "rechteck",
+    "x0": 272,
+    "y0": 413,
+    "x1": 273,
+    "y1": 414
+   }
+  ],
+  "freigeben": []
+ },
+ "interaktionen": [
+  {
+   "id": "grenzposten",
+   "art": "lesen",
+   "x": 206,
+   "y": 259.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Grenzposten der alten Wacht. Die Mauern sind eingefallen, aber jemand hat Zelte aufgeschlagen und das Feuer brennt noch."
+   }
+  },
+  {
+   "id": "grenzposten_wappen",
+   "art": "lesen",
+   "x": 219,
+   "y": 265.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Auf dem Turmstumpf ist ein Wappen in den Stein geschlagen: ein Turm über drei Wellen – jemand hat es mit dem Messer zerkratzt."
+   }
+  },
+  {
+   "id": "heidrast",
+   "art": "lesen",
+   "x": 165.5,
+   "y": 18.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Heidrast. Ein paar Katen im Wind, ein Brunnen, ein Pferch. Der Rauch steigt schräg auf, so stark weht es hier."
+   }
+  },
+  {
+   "id": "heidrast_wegstein",
+   "art": "lesen",
+   "x": 160,
+   "y": 18.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Wegstein mit eingeritzten Splitterlinien. Hier kann man später den Wegstein binden."
+   }
+  },
+  {
+   "id": "schafpferch",
+   "art": "lesen",
+   "x": 184.8,
+   "y": 16,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Schafpferch. Im Zaun hängen Wollfetzen – und an einer Stelle ist er von außen eingedrückt."
+   }
+  },
+  {
+   "id": "brechstein_schmiede",
+   "art": "lesen",
+   "x": 222,
+   "y": 99.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Schmiede der Steinbrecher: Meißel schärfen, Keile richten, Hacken härten."
+   }
+  },
+  {
+   "id": "brechstein_bankkiste",
+   "art": "lesen",
+   "x": 229,
+   "y": 92.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Bankkiste der Steinbrecher. Was du einlegst, liegt auf deinem Konto."
+   }
+  },
+  {
+   "id": "brechstein",
+   "art": "lesen",
+   "x": 227,
+   "y": 88.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Brechstein. Hier wird der Graue Fels Stück für Stück abgetragen – und manchmal kommt eine Ader zum Vorschein."
+   }
+  },
+  {
+   "id": "heidrast_bankkiste",
+   "art": "lesen",
+   "x": 166,
+   "y": 11.9,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Bankkiste von Heidrast, an den Brunnen gekettet. Was du einlegst, liegt auf deinem Konto."
+   }
+  },
+  {
+   "id": "rast_nordweg",
+   "art": "lesen",
+   "x": 192.5,
+   "y": 158.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Rastplatz am Weg. Asche im Steinring, ein Stamm zum Sitzen – Hirten und Händler ruhen hier."
+   }
+  },
+  {
+   "id": "pechtann_pechsiederei",
+   "art": "lesen",
+   "x": 33.6,
+   "y": 244.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Pechsiederei. Im Kessel brodelt Harz zu Pech – für Fackeln, Fässer und die Bootsbauer in Kielmund."
+   }
+  },
+  {
+   "id": "pechtann_bankkiste",
+   "art": "lesen",
+   "x": 43,
+   "y": 244.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Bankkiste von Pechtann – mit Pech versiegelt. Was du einlegst, liegt auf deinem Konto."
+   }
+  },
+  {
+   "id": "pechtann",
+   "art": "lesen",
+   "x": 40.5,
+   "y": 239.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Pechtann. Ein Dorf der Harzsammler mitten im Westwald – die Kiefern weinen hier Harz, und die Leute machen Pech daraus."
+   }
+  },
+  {
+   "id": "pechtann_jaegerhuette",
+   "art": "lesen",
+   "x": 48,
+   "y": 232.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Hütte der Jägerin. Felle hängen zum Trocknen, an der Wand lehnt ein Bogen."
+   }
+  },
+  {
+   "id": "wegweiser_heidrast_lesen",
+   "x": 171,
+   "y": 25.2,
+   "radius": 1.8,
+   "daten": {
+    "text": "Ein Wegweiser: Nach Grauwacht ↗ · Nach Hügelgräber ↖ · Nach Graufurt ↓",
+    "ziele": [
+     "Nach Grauwacht ↗",
+     "Nach Hügelgräber ↖",
+     "Nach Graufurt ↓"
+    ]
+   },
+   "art": "lesen",
+   "abgleich": "keiner"
+  },
+  {
+   "id": "rast_nordsaumweg",
+   "art": "lesen",
+   "x": 258,
+   "y": 378.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Rastplatz am Weg. Die Glut im Feuer ist noch warm – hier kann man kochen.",
+    "station": "feuer"
+   }
+  },
+  {
+   "id": "ko_65_l",
+   "art": "lesen",
+   "x": 327.0,
+   "y": 371.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Versunkene Hof. Ein Hof, halb im Moor versunken. Nur ein Stück Mauer schaut noch heraus."
+   }
+  },
+  {
+   "id": "ko_68_l",
+   "art": "lesen",
+   "x": 120.0,
+   "y": 195.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ottos Kate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  },
+  {
+   "id": "ko_69_l",
+   "art": "lesen",
+   "x": 242.34,
+   "y": 335.19,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Stille Mühle. Eine Windmühle. Die Flügel knarren, auch wenn kaum Wind geht."
+   }
+  },
+  {
+   "id": "ko_73_l",
+   "art": "lesen",
+   "x": 163.0,
+   "y": 366.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ödes Feld. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_75_l",
+   "art": "lesen",
+   "x": 327.0,
+   "y": 174.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Borstkreuz. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_78_l",
+   "art": "lesen",
+   "x": 81.0,
+   "y": 396.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hirtenschrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_80_l",
+   "art": "lesen",
+   "x": 31.0,
+   "y": 117.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Moornest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_81_l",
+   "art": "lesen",
+   "x": 249.0,
+   "y": 207.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wiebkes Hof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_88_l",
+   "art": "lesen",
+   "x": 107.0,
+   "y": 282.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Föhrenfeld. Ein paar Hütten um einen Brunnen – hier kennt jeder jeden."
+   }
+  },
+  {
+   "id": "ko_90_l",
+   "art": "lesen",
+   "x": 18.0,
+   "y": 177.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ginsterwarte. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_92_l",
+   "art": "lesen",
+   "x": 25.0,
+   "y": 378.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Binsenstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_94_l",
+   "art": "lesen",
+   "x": 126.0,
+   "y": 57.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Tiefer Brunnen. Ein Brunnen am Wegrand. Das Wasser ist klar und kalt."
+   }
+  },
+  {
+   "id": "ko_96_l",
+   "art": "lesen",
+   "x": 316.0,
+   "y": 48.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bei den Steinen. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_98_l",
+   "art": "lesen",
+   "x": 54.0,
+   "y": 48.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Konrads Schrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_99_l",
+   "art": "lesen",
+   "x": 322.0,
+   "y": 243.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bleichruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_102_l",
+   "art": "lesen",
+   "x": 276.0,
+   "y": 111.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Meiler am Eulenbach. Ein Kohlenmeiler qualmt still vor sich hin."
+   }
+  },
+  {
+   "id": "ko_105_l",
+   "art": "lesen",
+   "x": 182.0,
+   "y": 309.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Nebelau. Ein paar Hütten um einen Brunnen – hier kennt jeder jeden."
+   }
+  },
+  {
+   "id": "ko_107_l",
+   "art": "lesen",
+   "x": 246.9,
+   "y": 404.91,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Erikalager. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
+   }
+  },
+  {
+   "id": "ko_110_l",
+   "art": "lesen",
+   "x": 138.0,
+   "y": 123.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Kranichhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_117_l",
+   "art": "lesen",
+   "x": 221.0,
+   "y": 153.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rabenau. Ein paar Hütten um einen Brunnen – hier kennt jeder jeden."
+   }
+  },
+  {
+   "id": "ko_119_l",
+   "art": "lesen",
+   "x": 23.0,
+   "y": 303.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Drei Höfe. Ein paar Hütten um einen Brunnen – hier kennt jeder jeden."
+   }
+  },
+  {
+   "id": "ko_121_l",
+   "art": "lesen",
+   "x": 75.0,
+   "y": 150.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hof am Weidengraben. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_122_l",
+   "art": "lesen",
+   "x": 186.0,
+   "y": 204.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hof am Hasenbach. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_133_l",
+   "art": "lesen",
+   "x": 166.0,
+   "y": 435.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Totenstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_135_l",
+   "art": "lesen",
+   "x": 100.0,
+   "y": 339.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Galgenvogelnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_139_l",
+   "art": "lesen",
+   "x": 99.0,
+   "y": 6.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sumpfkreuz. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_144_l",
+   "art": "lesen",
+   "x": 254.0,
+   "y": 276.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Am Wolfsbuckel. Ein paar Hütten um einen Brunnen – hier kennt jeder jeden."
+   }
+  },
+  {
+   "id": "ko_149_l",
+   "art": "lesen",
+   "x": 274.0,
+   "y": 162.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Alte Schanze. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_152_l",
+   "art": "lesen",
+   "x": 300.0,
+   "y": 315.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hof am Mühlbach. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_154_l",
+   "art": "lesen",
+   "x": 240.0,
+   "y": 48.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hof am Schwarzwasser. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_157_l",
+   "art": "lesen",
+   "x": 87.0,
+   "y": 96.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ilsabes Schrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_163_l",
+   "art": "lesen",
+   "x": 327.0,
+   "y": 120.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Moorschrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_165_l",
+   "art": "lesen",
+   "x": 149.0,
+   "y": 240.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Dornlager. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
+   }
+  },
+  {
+   "id": "ko_166_l",
+   "art": "lesen",
+   "x": 172.04,
+   "y": 82.91,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Alte Mühle. Eine Windmühle. Die Flügel knarren, auch wenn kaum Wind geht."
+   }
+  },
+  {
+   "id": "ko_167_l",
+   "art": "lesen",
+   "x": 300.0,
+   "y": 426.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Aalkate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  },
+  {
+   "id": "ko_350_l",
+   "art": "lesen",
+   "x": 252.0,
+   "y": 477.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sandkreuz. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_553_l",
+   "art": "lesen",
+   "x": 402.0,
+   "y": 78.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Enzianfeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_575_l",
+   "art": "lesen",
+   "x": 348.0,
+   "y": 12.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Moosfeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_578_l",
+   "art": "lesen",
+   "x": 345.0,
+   "y": 321.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Brynjas Hof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_588_l",
+   "art": "lesen",
+   "x": 438.0,
+   "y": 195.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wetterkate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  },
+  {
+   "id": "ko_593_l",
+   "art": "lesen",
+   "x": 473.0,
+   "y": 33.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wolkenlager. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
+   }
+  }
+ ],
+ "senken": [
+  {
+   "x": 247.6,
+   "y": 85.4,
+   "r": 5,
+   "tiefe": 1.1
+  },
+  {
+   "x": 236.3,
+   "y": 69.4,
+   "r": 5,
+   "tiefe": 1.1
+  },
+  {
+   "x": 245.7,
+   "y": 322.9,
+   "r": 5,
+   "tiefe": 1.1
+  },
+  {
+   "x": 272.7,
+   "y": 415.9,
+   "r": 5,
+   "tiefe": 1.1
+  }
+ ]
+}

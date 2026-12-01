@@ -1,0 +1,290 @@
+{
+ "start": [
+  [
+   124,
+   40.5
+  ],
+  [
+   124,
+   39.5
+  ],
+  [
+   124,
+   41.5
+  ]
+ ],
+ "figuren": [
+  {
+   "id": "bertold",
+   "rolle": "npc",
+   "figur": "bertold",
+   "x": 48,
+   "y": 41
+  },
+  {
+   "id": "ilse",
+   "rolle": "npc",
+   "figur": "ilse",
+   "x": 55.6,
+   "y": 52.4,
+   "links": true
+  },
+  {
+   "id": "jorin",
+   "rolle": "npc",
+   "figur": "jorin",
+   "x": 44.6,
+   "y": 48.6
+  },
+  {
+   "id": "harm",
+   "rolle": "npc",
+   "figur": "harm",
+   "x": 40.5,
+   "y": 45.6
+  },
+  {
+   "id": "joost",
+   "rolle": "npc",
+   "figur": "joost",
+   "x": 56,
+   "y": 70.4
+  },
+  {
+   "id": "hedda",
+   "rolle": "npc",
+   "figur": "hedda",
+   "x": 17.4,
+   "y": 21.4,
+   "links": true
+  }
+ ],
+ "spawnzonen": [],
+ "interaktionen": [
+  {
+   "id": "brunnen_ansehen",
+   "art": "lesen",
+   "x": 50,
+   "y": 49,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Brunnen von Rabenmoor. Das Wasser schmeckt nach Torf, aber es ist sauber."
+   }
+  },
+  {
+   "id": "langhaus_tuer",
+   "art": "lesen",
+   "x": 50,
+   "y": 37,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Das Langhaus des Schulzen. Über der Tür hängt ein Hirschschädel, im Herd glimmt Torf."
+   }
+  },
+  {
+   "id": "bohlenweg",
+   "art": "lesen",
+   "x": 97,
+   "y": 42.2,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Bohlenweg nach Rabenmoor. Die Bretter sind nass, und unter ihnen ist das Wasser schwarz."
+   }
+  },
+  {
+   "id": "steg_ansehen",
+   "art": "lesen",
+   "x": 56,
+   "y": 69.2,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Joosts Steg. Der Kahn liegt bereit; weiter draußen beginnt das Ried."
+   }
+  },
+  {
+   "id": "schrein_ansehen",
+   "art": "lesen",
+   "x": 86,
+   "y": 19.6,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Spiralsteine im Kreis, mitten im Moor. Auf dem Altar steht eine Schale mit stillem, hellem Wasser."
+   }
+  },
+  {
+   "id": "bruecke_aschenwerth",
+   "art": "lesen",
+   "x": 24.6,
+   "y": 44.3,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die alte Brücke nach Aschenwerth. Manche Bohlen fehlen, das Geländer hängt durch – aber sie trägt noch. Am anderen Ende, im Nebel, stehen Mauern."
+   }
+  },
+  {
+   "id": "hedda_tuer",
+   "art": "lesen",
+   "x": 14.5,
+   "y": 20.6,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Heddas Hütte auf der letzten trockenen Insel. Getrocknete Kräuter hängen unter dem Vordach."
+   }
+  },
+  {
+   "id": "rabenmoor_bankkiste",
+   "art": "lesen",
+   "x": 40.5,
+   "y": 49.15,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Bankkiste von Rabenmoor, mit Eisen beschlagen und am Pfahl angekettet. Was du einlegst, liegt auf deinem Konto."
+   }
+  },
+  {
+   "id": "ko_34_l",
+   "art": "lesen",
+   "x": 118.83,
+   "y": 95.56,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bettlerschrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  }
+ ],
+ "ausgaenge": [],
+ "kollision": {
+  "sperren": [
+   {
+    "art": "rechteck",
+    "x0": 60,
+    "y0": 35,
+    "x1": 61,
+    "y1": 36
+   },
+   {
+    "art": "rechteck",
+    "x0": 64,
+    "y0": 35,
+    "x1": 65,
+    "y1": 36
+   },
+   {
+    "art": "rechteck",
+    "x0": 59,
+    "y0": 39,
+    "x1": 60,
+    "y1": 40
+   },
+   {
+    "art": "rechteck",
+    "x0": 106,
+    "y0": 84,
+    "x1": 107,
+    "y1": 85
+   },
+   {
+    "art": "rechteck",
+    "x0": 110,
+    "y0": 88,
+    "x1": 111,
+    "y1": 89
+   },
+   {
+    "art": "rechteck",
+    "x0": 109,
+    "y0": 7,
+    "x1": 110,
+    "y1": 8
+   },
+   {
+    "art": "rechteck",
+    "x0": 112,
+    "y0": 5,
+    "x1": 113,
+    "y1": 6
+   },
+   {
+    "art": "rechteck",
+    "x0": 108,
+    "y0": 3,
+    "x1": 109,
+    "y1": 4
+   }
+  ],
+  "freigeben": [
+   {
+    "art": "rechteck",
+    "x0": 92,
+    "y0": 41,
+    "x1": 98,
+    "y1": 43.6
+   },
+   {
+    "art": "rechteck",
+    "x0": 86,
+    "y0": 41,
+    "x1": 92,
+    "y1": 43.6
+   },
+   {
+    "art": "rechteck",
+    "x0": 80,
+    "y0": 41,
+    "x1": 86,
+    "y1": 43.6
+   },
+   {
+    "art": "rechteck",
+    "x0": 74,
+    "y0": 41,
+    "x1": 80,
+    "y1": 43.6
+   },
+   {
+    "art": "rechteck",
+    "x0": 54.7,
+    "y0": 68.4,
+    "x1": 57.3,
+    "y1": 73.6
+   },
+   {
+    "art": "rechteck",
+    "x0": 0,
+    "y0": 43,
+    "x1": 6,
+    "y1": 45.6
+   },
+   {
+    "art": "rechteck",
+    "x0": 6,
+    "y0": 43,
+    "x1": 12,
+    "y1": 45.6
+   },
+   {
+    "art": "rechteck",
+    "x0": 12,
+    "y0": 43,
+    "x1": 18,
+    "y1": 45.6
+   },
+   {
+    "art": "rechteck",
+    "x0": 18,
+    "y0": 43,
+    "x1": 24,
+    "y1": 45.6
+   }
+  ]
+ }
+}

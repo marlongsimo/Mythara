@@ -1,0 +1,97 @@
+{
+ "start": [
+  [
+   12,
+   31
+  ]
+ ],
+ "figuren": [],
+ "spawnzonen": [],
+ "interaktionen": [
+  {
+   "id": "leiter",
+   "art": "eingang",
+   "x": 12,
+   "y": 30.2,
+   "radius": 2,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Leiter führt hinauf in die verlassene Hütte.",
+    "tat": "aufstieg",
+    "knopf": "Die Leiter hinaufsteigen",
+    "ziel": [
+     6302.4,
+     6582.9
+    ]
+   }
+  },
+  {
+   "id": "karte_tisch",
+   "art": "lesen",
+   "x": 33,
+   "y": 31,
+   "radius": 1.5,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Auf dem Tisch liegt eine Karte der Westmark. Der Steinweg ist rot markiert – und Weidenhain mit einem Kreuz."
+   }
+  },
+  {
+   "id": "beute",
+   "art": "lesen",
+   "x": 33,
+   "y": 58.6,
+   "radius": 1.5,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Eine Truhe voller Beute: Münzen, ein silberner Kerzenleuchter, Stoffballen aus Graufurt."
+   }
+  },
+  {
+   "id": "tuer_beutelager",
+   "art": "lesen",
+   "x": 33,
+   "y": 43.099999999999994,
+   "radius": 1.5,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Eine schwere Bohlentür mit Eisenbändern. Sie ist verschlossen – ohne den Schlüsselbund der Bande kommst du hier nicht weiter."
+   }
+  },
+  {
+   "id": "kammer_tuer",
+   "art": "eingang",
+   "x": 88.4,
+   "y": 32,
+   "radius": 2,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hinter dem roten Banner liegt die Kammer des Anführers.",
+    "tat": "kammer",
+    "knopf": "Die Kammer des Anführers betreten",
+    "ziel": [
+     10448,
+     9626.5
+    ]
+   }
+  },
+  {
+   "id": "warn_kammer_tuer",
+   "art": "lesen",
+   "x": 86.8,
+   "y": 32.9,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Stein der Wacht. In diesen Stein ist das Zeichen der Wacht geschlagen. Wer hier fällt, erwacht in der Waldmark – und behält alles, was er trug.",
+    "warnung": "sicher",
+    "boss": "Rotmantel"
+   }
+  }
+ ],
+ "ausgaenge": [],
+ "kollision": {
+  "sperren": [],
+  "freigeben": []
+ }
+}

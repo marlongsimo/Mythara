@@ -1,0 +1,270 @@
+{
+ "start": [
+  [
+   240.0,
+   224.0
+  ]
+ ],
+ "figuren": [],
+ "spawnzonen": [],
+ "ausgaenge": [],
+ "kollision": {
+  "sperren": [],
+  "freigeben": []
+ },
+ "interaktionen": [
+  {
+   "id": "ko_496_l",
+   "art": "lesen",
+   "x": 309.0,
+   "y": 98.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Schlafende Riese. Ein Felsgrat, der von weitem wie ein liegender Riese aussieht. Die Hirten sagen, er dreht sich einmal im Jahrhundert um."
+   }
+  },
+  {
+   "id": "ko_502_l",
+   "art": "lesen",
+   "x": 166.0,
+   "y": 364.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Am Geröllhang. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_509_l",
+   "art": "lesen",
+   "x": 183.0,
+   "y": 151.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bergkristallschrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_511_l",
+   "art": "lesen",
+   "x": 69.0,
+   "y": 100.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Steinbockhöhle. Ein dunkler Spalt im Fels. Kalte Luft weht heraus."
+   }
+  },
+  {
+   "id": "ko_520_l",
+   "art": "lesen",
+   "x": 127.0,
+   "y": 37.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Im Windschatten. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_525_l",
+   "art": "lesen",
+   "x": 22.0,
+   "y": 160.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Gletscherstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_528_l",
+   "art": "lesen",
+   "x": 204.0,
+   "y": 223.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ulfs Schrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_530_l",
+   "art": "lesen",
+   "x": 73.0,
+   "y": 220.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Felsstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_531_l",
+   "art": "lesen",
+   "x": 244.0,
+   "y": 343.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Schiefernest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_534_l",
+   "art": "lesen",
+   "x": 40.0,
+   "y": 376.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Gamsnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_536_l",
+   "art": "lesen",
+   "x": 149.9,
+   "y": 267.91,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Auf der Alm. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_539_l",
+   "art": "lesen",
+   "x": 201.0,
+   "y": 430.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Lärchenschrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_550_l",
+   "art": "lesen",
+   "x": 103.0,
+   "y": 364.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Enzianruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_555_l",
+   "art": "lesen",
+   "x": 11.9,
+   "y": 315.91,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Steinbockruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_560_l",
+   "art": "lesen",
+   "x": 133.0,
+   "y": 196.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Firnruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_561_l",
+   "art": "lesen",
+   "x": 256.0,
+   "y": 199.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Felsruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_563_l",
+   "art": "lesen",
+   "x": 239.9,
+   "y": 114.91,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rabenruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_568_l",
+   "art": "lesen",
+   "x": 237.0,
+   "y": 274.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Adlerkreuz. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_570_l",
+   "art": "lesen",
+   "x": 286.0,
+   "y": 253.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Eisenruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_585_l",
+   "art": "lesen",
+   "x": 0.23,
+   "y": 248.22,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hochweiler. Ein paar Hütten um einen Brunnen – hier kennt jeder jeden."
+   }
+  },
+  {
+   "id": "ko_595_l",
+   "art": "lesen",
+   "x": 205.3,
+   "y": 49.13,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Lawinenturm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_616_l",
+   "art": "lesen",
+   "x": 177.0,
+   "y": 7.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Alter Stollen. Ein dunkler Spalt im Fels. Kalte Luft weht heraus."
+   }
+  },
+  {
+   "id": "ko_617_l",
+   "art": "lesen",
+   "x": 81.0,
+   "y": 154.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Karloch. Ein dunkler Spalt im Fels. Kalte Luft weht heraus."
+   }
+  }
+ ]
+}

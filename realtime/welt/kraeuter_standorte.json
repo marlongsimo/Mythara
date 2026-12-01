@@ -1,0 +1,376 @@
+{
+ "_hinweis": "Kräuter-Fundstellen (Phase 5, Issue #35). Erzeugt von werkzeug/welt/kraeuter.py; Weltfelder, Stehplatz = Fundstelle. Kessel: siehe kessel.",
+ "stellen": [
+  {
+   "id": "wegerich_1",
+   "art": "wegerich",
+   "x": 6458.5,
+   "y": 6429.5,
+   "region": "waldmark"
+  },
+  {
+   "id": "wegerich_3",
+   "art": "wegerich",
+   "x": 6423.5,
+   "y": 6431.5,
+   "region": "waldmark"
+  },
+  {
+   "id": "wegerich_4",
+   "art": "wegerich",
+   "x": 6435.5,
+   "y": 6437.5,
+   "region": "waldmark"
+  },
+  {
+   "id": "wegerich_5",
+   "art": "wegerich",
+   "x": 6435.5,
+   "y": 6428.5,
+   "region": "waldmark"
+  },
+  {
+   "id": "ringelblume_2",
+   "art": "ringelblume",
+   "x": 6535.5,
+   "y": 6672.5,
+   "region": "obstwiesen"
+  },
+  {
+   "id": "moorgloeckchen_4",
+   "art": "moorgloeckchen",
+   "x": 6311.5,
+   "y": 6705.5,
+   "region": "rabenmoor"
+  },
+  {
+   "id": "eisenhut_1",
+   "art": "eisenhut",
+   "x": 6368.5,
+   "y": 6373.5,
+   "region": "nordwald"
+  },
+  {
+   "id": "nebelkraut_2",
+   "art": "nebelkraut",
+   "x": 6356.5,
+   "y": 6668.5,
+   "region": "rabenmoor"
+  },
+  {
+   "id": "lindenbluete_1",
+   "art": "lindenbluete",
+   "x": 6452.0,
+   "y": 6680.6,
+   "region": "weidenhain"
+  },
+  {
+   "id": "sueden_wegerich_1",
+   "art": "wegerich",
+   "x": 6406.5,
+   "y": 6894.5,
+   "region": "fl_186_211"
+  },
+  {
+   "id": "sueden_ringelblume_1",
+   "art": "ringelblume",
+   "x": 6410.5,
+   "y": 6914.5,
+   "region": "fl_186_211"
+  },
+  {
+   "id": "sueden_ringelblume_2",
+   "art": "ringelblume",
+   "x": 6416.5,
+   "y": 6914.5,
+   "region": "fl_186_211"
+  },
+  {
+   "id": "sueden_ringelblume_3",
+   "art": "ringelblume",
+   "x": 6422.5,
+   "y": 6914.5,
+   "region": "fl_186_211"
+  },
+  {
+   "id": "hochlande_nebelkraut_2",
+   "art": "nebelkraut",
+   "x": 7107.5,
+   "y": 5799.5,
+   "region": "fl_216_169"
+  },
+  {
+   "id": "hochlande_eisenhut_3",
+   "art": "eisenhut",
+   "x": 7036.5,
+   "y": 5519.5,
+   "region": "fl_216_169"
+  },
+  {
+   "id": "hochlande_nebelkraut_4",
+   "art": "nebelkraut",
+   "x": 7016.5,
+   "y": 5527.5,
+   "region": "fl_216_169"
+  },
+  {
+   "id": "hochlande_eisenhut_5",
+   "art": "eisenhut",
+   "x": 6991.5,
+   "y": 5554.5,
+   "region": "fl_216_169"
+  },
+  {
+   "id": "hochlande_nebelkraut_6",
+   "art": "nebelkraut",
+   "x": 7030.5,
+   "y": 5505.5,
+   "region": "fl_216_169"
+  },
+  {
+   "id": "hochlande_eisenhut_7",
+   "art": "eisenhut",
+   "x": 6947.5,
+   "y": 5642.5,
+   "region": "fl_216_169"
+  },
+  {
+   "id": "hochlande_eisenhut_9",
+   "art": "eisenhut",
+   "x": 7100.5,
+   "y": 5478.5,
+   "region": "fl_216_169"
+  },
+  {
+   "id": "hochlande_nebelkraut_10",
+   "art": "nebelkraut",
+   "x": 7107.5,
+   "y": 5464.5,
+   "region": "fl_216_169"
+  },
+  {
+   "id": "hochlande_wegerich_11",
+   "art": "wegerich",
+   "x": 7170.5,
+   "y": 5988.5,
+   "region": "fl_216_183"
+  },
+  {
+   "id": "hochlande_ringelblume_13",
+   "art": "ringelblume",
+   "x": 7208.5,
+   "y": 5988.5,
+   "region": "fl_216_183"
+  },
+  {
+   "id": "hochlande_moorgloeckchen_16",
+   "art": "moorgloeckchen",
+   "x": 7343.5,
+   "y": 5669.5,
+   "region": "fl_216_169"
+  },
+  {
+   "id": "kraeutergarten_mondsalbei_1",
+   "art": "mondsalbei",
+   "x": 6464.3,
+   "y": 6438.4,
+   "region": "waldmark"
+  },
+  {
+   "id": "kraeutergarten_glutwurz_1",
+   "art": "glutwurz",
+   "x": 6466.3,
+   "y": 6438.4,
+   "region": "waldmark"
+  },
+  {
+   "id": "kraeutergarten_splitterlilie_1",
+   "art": "splitterlilie",
+   "x": 6468.3,
+   "y": 6438.4,
+   "region": "waldmark"
+  },
+  {
+   "id": "kraeutergarten_mondsalbei_2",
+   "art": "mondsalbei",
+   "x": 6464.3,
+   "y": 6440.8,
+   "region": "waldmark"
+  },
+  {
+   "id": "kraeutergarten_glutwurz_2",
+   "art": "glutwurz",
+   "x": 6466.3,
+   "y": 6440.8,
+   "region": "waldmark"
+  },
+  {
+   "id": "kraeutergarten_splitterlilie_2",
+   "art": "splitterlilie",
+   "x": 6468.3,
+   "y": 6440.8,
+   "region": "waldmark"
+  },
+  {
+   "id": "huegelgrund_wegerich_1",
+   "art": "wegerich",
+   "x": 6160.5,
+   "y": 5815.5,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "huegelgrund_ringelblume_2",
+   "art": "ringelblume",
+   "x": 6162.5,
+   "y": 5815.5,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "heidrast_wegerich_1",
+   "art": "wegerich",
+   "x": 6588.5,
+   "y": 5884.5,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "heidrast_ringelblume_1",
+   "art": "ringelblume",
+   "x": 6604.5,
+   "y": 5884.5,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "fahleweiten_nebelkraut_2",
+   "art": "nebelkraut",
+   "x": 6380.5,
+   "y": 5740.5,
+   "region": "fl_186_169"
+  },
+  {
+   "id": "fahleweiten_eisenhut_3",
+   "art": "eisenhut",
+   "x": 6560.5,
+   "y": 5800.5,
+   "region": "fl_201_169"
+  },
+  {
+   "id": "pechtann_moorgloeckchen_1",
+   "art": "moorgloeckchen",
+   "x": 6452.5,
+   "y": 6091.5,
+   "region": "fl_201_183"
+  },
+  {
+   "id": "tafelrast_eisenhut_1",
+   "art": "eisenhut",
+   "x": 7502.5,
+   "y": 7512.5,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "ockerlande_nebelkraut_1",
+   "art": "nebelkraut",
+   "x": 7078.5,
+   "y": 7179.5,
+   "region": "fl_216_211"
+  },
+  {
+   "id": "ockerlande_nebelkraut_4",
+   "art": "nebelkraut",
+   "x": 7569.5,
+   "y": 7318.5,
+   "region": "fl_231_225"
+  },
+  {
+   "id": "kraeuterhof_ringelblume_1",
+   "art": "ringelblume",
+   "x": 6411.5,
+   "y": 7066.5,
+   "region": "fl_186_211"
+  },
+  {
+   "id": "kraeuterhof_ringelblume_2",
+   "art": "ringelblume",
+   "x": 6415.5,
+   "y": 7069.5,
+   "region": "fl_186_211"
+  },
+  {
+   "id": "kraeuterhof_moorgloeckchen_1",
+   "art": "moorgloeckchen",
+   "x": 6415.5,
+   "y": 7066.5,
+   "region": "fl_186_211"
+  },
+  {
+   "id": "kraeuterhof_moorgloeckchen_2",
+   "art": "moorgloeckchen",
+   "x": 6419.5,
+   "y": 7069.5,
+   "region": "fl_186_211"
+  },
+  {
+   "id": "kraeuterhof_eisenhut_1",
+   "art": "eisenhut",
+   "x": 6419.5,
+   "y": 7066.5,
+   "region": "fl_186_211"
+  },
+  {
+   "id": "kraeuterhof_eisenhut_2",
+   "art": "eisenhut",
+   "x": 6423.5,
+   "y": 7069.5,
+   "region": "fl_186_211"
+  },
+  {
+   "id": "kraeuterhof_nebelkraut_1",
+   "art": "nebelkraut",
+   "x": 6423.5,
+   "y": 7066.5,
+   "region": "fl_186_211"
+  },
+  {
+   "id": "kraeuterhof_nebelkraut_2",
+   "art": "nebelkraut",
+   "x": 6411.5,
+   "y": 7069.5,
+   "region": "fl_186_211"
+  }
+ ],
+ "kessel": [
+  {
+   "id": "kessel_kraeuterhaus",
+   "ort": "Kräuterhaus der Waldmark (Möbel im Bauplan)",
+   "x": 6420.9,
+   "y": 6437.5,
+   "stehen": [
+    6420.9,
+    6438.6
+   ],
+   "region": "waldmark"
+  },
+  {
+   "id": "kessel_hedda",
+   "ort": "vor Heddas Hütte (Objekt ort_p5_kessel_hedda)",
+   "x": 6291.6,
+   "y": 6677.8,
+   "stehen": [
+    6291.6,
+    6679.2
+   ],
+   "region": "rabenmoor"
+  },
+  {
+   "id": "kessel_kraeuterhof",
+   "ort": "vor dem Kräuterhaus am Kräuterhof (Objekt kraeuterhof_kessel)",
+   "x": 6422.0,
+   "y": 7062.0,
+   "stehen": [
+    6422.0,
+    7063.4
+   ],
+   "region": "fl_186_211"
+  }
+ ]
+}

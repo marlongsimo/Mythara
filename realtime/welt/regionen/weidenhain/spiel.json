@@ -1,0 +1,182 @@
+{
+ "start": [
+  [
+   47.5,
+   3
+  ],
+  [
+   46.5,
+   2.2
+  ],
+  [
+   48.5,
+   2.2
+  ]
+ ],
+ "figuren": [
+  {
+   "id": "lene",
+   "rolle": "npc",
+   "figur": "lene",
+   "x": 40.6,
+   "y": 25.2
+  },
+  {
+   "id": "mette",
+   "rolle": "npc",
+   "figur": "mette",
+   "x": 32.4,
+   "y": 43.2
+  },
+  {
+   "id": "junge_sued",
+   "rolle": "npc",
+   "figur": "junge",
+   "x": 46.6,
+   "y": 70.4
+  },
+  {
+   "id": "wanderer_ost",
+   "rolle": "npc",
+   "figur": "wanderer",
+   "x": 98.6,
+   "y": 37.6,
+   "links": true
+  },
+  {
+   "id": "kraeuterfrau_ost",
+   "rolle": "npc",
+   "figur": "kraeuterfrau",
+   "x": 80.6,
+   "y": 31.6
+  }
+ ],
+ "spawnzonen": [],
+ "interaktionen": [
+  {
+   "id": "speicher_tuer",
+   "art": "lesen",
+   "x": 30.6,
+   "y": 21.3,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Kornspeicher von Hanne Kalk. Säcke bis unters Dach, und es riecht nach frischem Korn."
+   }
+  },
+  {
+   "id": "muehle_tuer",
+   "art": "lesen",
+   "x": 60.4,
+   "y": 33.2,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Wassermühle am Mühlgraben. Das Rad dreht sich unermüdlich, drinnen mahlt der Stein."
+   }
+  },
+  {
+   "id": "haus_tuer",
+   "art": "lesen",
+   "x": 27.9,
+   "y": 45.7,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Bauernhaus aus Fachwerk. Hinter den Läden blühen Geranien."
+   }
+  },
+  {
+   "id": "feuer",
+   "art": "lesen",
+   "x": 42,
+   "y": 31.9,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Das Erntefeuer auf dem Dorfplatz. Hier wird gefeiert, wenn das Korn eingebracht ist."
+   }
+  },
+  {
+   "id": "bankschalter",
+   "art": "lesen",
+   "x": 36.5,
+   "y": 20.4,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Bankschalter von Weidenhain. Hinter dem Messinggitter wird bald Gold eingezahlt und abgehoben – dasselbe Konto wie in der Bank der Waldmark.",
+    "tat": "bald",
+    "knopf": "Bankschalter – öffnet bald"
+   }
+  },
+  {
+   "id": "wehr",
+   "art": "lesen",
+   "x": 60,
+   "y": 40.2,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Das Wehr staut den Mühlgraben. Durch drei Überläufe stürzt das Wasser schäumend hinab."
+   }
+  },
+  {
+   "id": "linde",
+   "art": "lesen",
+   "x": 52,
+   "y": 23.2,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die alte Linde von Weidenhain. Zwischen ihren Wurzeln blühen Wildblumen."
+   }
+  },
+  {
+   "id": "ko_31_l",
+   "art": "lesen",
+   "x": 119.83,
+   "y": 88.93,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Jagdlager. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
+   }
+  }
+ ],
+ "ausgaenge": [],
+ "kollision": {
+  "sperren": [
+   {
+    "art": "rechteck",
+    "x0": 46,
+    "y0": 21,
+    "x1": 47,
+    "y1": 22
+   }
+  ],
+  "freigeben": [
+   {
+    "art": "rechteck",
+    "x0": 64.5,
+    "y0": 11.2,
+    "x1": 70.5,
+    "y1": 13.8
+   },
+   {
+    "art": "rechteck",
+    "x0": 42.7,
+    "y0": 46.2,
+    "x1": 45.3,
+    "y1": 51.2
+   },
+   {
+    "art": "rechteck",
+    "x0": 59.4,
+    "y0": 40.1,
+    "x1": 66.2,
+    "y1": 41.4
+   }
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "id": "unterschlupf",
+ "name": "Der Unterschlupf",
+ "untertitel": "Hauptquartier der Banditen",
+ "ursprung": [
+  320,
+  300
+ ],
+ "chunks": [
+  3,
+  2
+ ],
+ "biom": "hoehle",
+ "stufe": 4,
+ "ebene": "untergrund"
+}

@@ -1,0 +1,15 @@
+{
+ "id": "nordwald",
+ "name": "Der Nordwald",
+ "untertitel": "Köhlerlichtung, die verfallene Feste und ein alter Friedhof",
+ "ursprung": [
+  196,
+  198
+ ],
+ "chunks": [
+  4,
+  4
+ ],
+ "biom": "wald",
+ "stufe": 1
+}

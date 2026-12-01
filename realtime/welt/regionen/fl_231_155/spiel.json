@@ -1,0 +1,50 @@
+{
+ "start": [
+  [
+   240.0,
+   224.0
+  ]
+ ],
+ "figuren": [],
+ "spawnzonen": [],
+ "ausgaenge": [],
+ "kollision": {
+  "sperren": [],
+  "freigeben": []
+ },
+ "interaktionen": [
+  {
+   "id": "ko_518_l",
+   "art": "lesen",
+   "x": 44.2,
+   "y": 447.0,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Mooskreuz. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_559_l",
+   "art": "lesen",
+   "x": 141.0,
+   "y": 416.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wettergrotte. Ein dunkler Spalt im Fels. Kalte Luft weht heraus."
+   }
+  },
+  {
+   "id": "ko_582_l",
+   "art": "lesen",
+   "x": 39.0,
+   "y": 380.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sigruns Turm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  }
+ ]
+}

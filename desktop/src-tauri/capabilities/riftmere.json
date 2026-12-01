@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "riftmere",
+  "description": "Das Spiel auf riftmere.de darf in der Hülle nur eines: Vollbild umschalten (F11). Sonst keinen Zugriff auf den Computer.",
+  "windows": ["haupt"],
+  "remote": { "urls": ["https://riftmere.de/*", "https://www.riftmere.de/*"] },
+  "permissions": ["allow-vollbild-umschalten"]
+}

@@ -1,0 +1,187 @@
+{
+ "start": [
+  [
+   4.5,
+   115.5
+  ]
+ ],
+ "figuren": [],
+ "spawnzonen": [],
+ "ausgaenge": [],
+ "kollision": {
+  "sperren": [
+   {
+    "art": "rechteck",
+    "x0": 66,
+    "y0": 211,
+    "x1": 67,
+    "y1": 212
+   },
+   {
+    "art": "rechteck",
+    "x0": 74,
+    "y0": 213,
+    "x1": 75,
+    "y1": 214
+   },
+   {
+    "art": "rechteck",
+    "x0": 70,
+    "y0": 221,
+    "x1": 71,
+    "y1": 222
+   },
+   {
+    "art": "rechteck",
+    "x0": 74,
+    "y0": 276,
+    "x1": 75,
+    "y1": 277
+   },
+   {
+    "art": "rechteck",
+    "x0": 80,
+    "y0": 279,
+    "x1": 81,
+    "y1": 280
+   },
+   {
+    "art": "rechteck",
+    "x0": 76,
+    "y0": 285,
+    "x1": 77,
+    "y1": 286
+   }
+  ],
+  "freigeben": []
+ },
+ "interaktionen": [
+  {
+   "id": "turm_wappentuer",
+   "art": "eingang",
+   "x": 56,
+   "y": 119,
+   "radius": 2,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Eine Tür aus Eichenbohlen. In das Holz ist ein Wappen geschnitten: ein Turm über drei Wellen. Sie ist verschlossen.",
+    "tat": "turm",
+    "knopf": "Die Tür mit dem Wappen öffnen",
+    "ziel": [
+     10896,
+     9620.6
+    ]
+   }
+  },
+  {
+   "id": "turm_ansehen_nah",
+   "art": "lesen",
+   "x": 53,
+   "y": 121.5,
+   "radius": 1.6,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Turm mit dem grünen Licht. Oben brennt es, still und ohne zu flackern."
+   }
+  },
+  {
+   "id": "ko_79_l",
+   "art": "lesen",
+   "x": 115.99,
+   "y": 231.19,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Lager am Moorgraben. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
+   }
+  },
+  {
+   "id": "ko_91_l",
+   "art": "lesen",
+   "x": 80.0,
+   "y": 305.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Dörtes Turm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_95_l",
+   "art": "lesen",
+   "x": 55.51,
+   "y": 227.69,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Lerchenbrunnen. Ein Brunnen am Wegrand. Das Wasser ist klar und kalt."
+   }
+  },
+  {
+   "id": "ko_101_l",
+   "art": "lesen",
+   "x": 63.0,
+   "y": 68.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Am Dornbusch. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_115_l",
+   "art": "lesen",
+   "x": 123.0,
+   "y": 125.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Kranichnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_137_l",
+   "art": "lesen",
+   "x": 84.3,
+   "y": 168.3,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hohe Wacht. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_143_l",
+   "art": "lesen",
+   "x": 23.0,
+   "y": 299.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Heideturm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_148_l",
+   "art": "lesen",
+   "x": 44.2,
+   "y": 351.0,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Räubernest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_162_l",
+   "art": "lesen",
+   "x": 16.56,
+   "y": 94.96,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Pilgerschrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  }
+ ]
+}

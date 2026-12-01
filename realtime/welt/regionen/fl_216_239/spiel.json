@@ -1,0 +1,369 @@
+{
+ "start": [
+  [
+   240,
+   240
+  ]
+ ],
+ "figuren": [],
+ "spawnzonen": [],
+ "ausgaenge": [],
+ "kollision": {
+  "sperren": [
+   {
+    "art": "rechteck",
+    "x0": 376,
+    "y0": 51,
+    "x1": 377,
+    "y1": 52
+   },
+   {
+    "art": "rechteck",
+    "x0": 370,
+    "y0": 49,
+    "x1": 371,
+    "y1": 50
+   },
+   {
+    "art": "rechteck",
+    "x0": 375,
+    "y0": 45,
+    "x1": 376,
+    "y1": 46
+   }
+  ],
+  "freigeben": []
+ },
+ "interaktionen": [
+  {
+   "id": "schneerast_bankkiste",
+   "art": "lesen",
+   "x": 384,
+   "y": 71.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Bankkiste von Schneerast, mit Eisen beschlagen. Was du einlegst, liegt auf deinem Konto."
+   }
+  },
+  {
+   "id": "schneerast",
+   "art": "lesen",
+   "x": 389.5,
+   "y": 68.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Schneerast. Hier endet der rote Lehm, dahinter beginnt das Weiß. Wer nach Süden will, wärmt sich vorher am Feuer."
+   }
+  },
+  {
+   "id": "ko_169_l",
+   "art": "lesen",
+   "x": 334.1,
+   "y": 389.91,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Karawanengrab. Gerippe von Wagen und Tieren im Sand – eine Karawane, die nie ankam."
+   }
+  },
+  {
+   "id": "ko_173_l",
+   "art": "lesen",
+   "x": 343.0,
+   "y": 239.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Eisstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_174_l",
+   "art": "lesen",
+   "x": 199.0,
+   "y": 35.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Brandnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "ko_182_l",
+   "art": "lesen",
+   "x": 466.0,
+   "y": 20.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Glutstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_190_l",
+   "art": "lesen",
+   "x": 363.0,
+   "y": 329.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Haddos Turm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_196_l",
+   "art": "lesen",
+   "x": 465.0,
+   "y": 218.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Schrein am Reifbach. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_197_l",
+   "art": "lesen",
+   "x": 299.0,
+   "y": 287.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Graupellager. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
+   }
+  },
+  {
+   "id": "ko_200_l",
+   "art": "lesen",
+   "x": 316.0,
+   "y": 125.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Dattelruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
+   }
+  },
+  {
+   "id": "ko_208_l",
+   "art": "lesen",
+   "x": 60.0,
+   "y": 170.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Pferch am Kaltbach. Ein Hirtenlager mit Pferch. Die Tiere grasen nicht weit."
+   }
+  },
+  {
+   "id": "ko_211_l",
+   "art": "lesen",
+   "x": 109.0,
+   "y": 86.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Am Salzrand. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_216_l",
+   "art": "lesen",
+   "x": 40.0,
+   "y": 113.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Echsenstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_221_l",
+   "art": "lesen",
+   "x": 272.0,
+   "y": 236.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Firnlager. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
+   }
+  },
+  {
+   "id": "ko_226_l",
+   "art": "lesen",
+   "x": 410.0,
+   "y": 269.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hagellager. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
+   }
+  },
+  {
+   "id": "ko_229_l",
+   "art": "lesen",
+   "x": 54.0,
+   "y": 11.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Kupferschrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_236_l",
+   "art": "lesen",
+   "x": 384.0,
+   "y": 197.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ubars Turm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_243_l",
+   "art": "lesen",
+   "x": 192.0,
+   "y": 155.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Reifwacht. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_245_l",
+   "art": "lesen",
+   "x": 210.0,
+   "y": 221.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Tariks Kate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  },
+  {
+   "id": "ko_248_l",
+   "art": "lesen",
+   "x": 411.0,
+   "y": 146.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Schäferlager. Ein Hirtenlager mit Pferch. Die Tiere grasen nicht weit."
+   }
+  },
+  {
+   "id": "ko_254_l",
+   "art": "lesen",
+   "x": 243.0,
+   "y": 65.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sonnenloch. Ein dunkler Spalt im Fels. Kalte Luft weht heraus."
+   }
+  },
+  {
+   "id": "ko_255_l",
+   "art": "lesen",
+   "x": 273.2,
+   "y": 375.0,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Salzkate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  },
+  {
+   "id": "ko_265_l",
+   "art": "lesen",
+   "x": 114.0,
+   "y": 200.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Lehmturm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_270_l",
+   "art": "lesen",
+   "x": 456.0,
+   "y": 290.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Eiswacht. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_275_l",
+   "art": "lesen",
+   "x": 237.0,
+   "y": 311.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ziegenleuchte. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_286_l",
+   "art": "lesen",
+   "x": 261.0,
+   "y": 170.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bitterwarte. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_289_l",
+   "art": "lesen",
+   "x": 312.0,
+   "y": 332.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Silberturm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_290_l",
+   "art": "lesen",
+   "x": 399.0,
+   "y": 365.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Dürrwacht. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_291_l",
+   "art": "lesen",
+   "x": 137.0,
+   "y": 134.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Kaltlager. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
+   }
+  },
+  {
+   "id": "ko_293_l",
+   "art": "lesen",
+   "x": 467.0,
+   "y": 164.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Lager am Eisbach. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
+   }
+  }
+ ]
+}

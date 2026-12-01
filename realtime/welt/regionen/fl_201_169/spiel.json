@@ -1,0 +1,766 @@
+{
+ "start": [
+  [
+   240,
+   224
+  ]
+ ],
+ "figuren": [],
+ "spawnzonen": [],
+ "ausgaenge": [],
+ "kollision": {
+  "sperren": [
+   {
+    "art": "rechteck",
+    "x0": 272.5,
+    "y0": 301.4,
+    "x1": 273.3,
+    "y1": 303
+   },
+   {
+    "art": "rechteck",
+    "x0": 274.7,
+    "y0": 301.4,
+    "x1": 275.5,
+    "y1": 303
+   },
+   {
+    "art": "rechteck",
+    "x0": 254,
+    "y0": 291,
+    "x1": 255,
+    "y1": 292
+   },
+   {
+    "art": "rechteck",
+    "x0": 254,
+    "y0": 300,
+    "x1": 255,
+    "y1": 301
+   },
+   {
+    "art": "rechteck",
+    "x0": 260,
+    "y0": 286,
+    "x1": 261,
+    "y1": 287
+   },
+   {
+    "art": "rechteck",
+    "x0": 280,
+    "y0": 284,
+    "x1": 281,
+    "y1": 285
+   },
+   {
+    "art": "rechteck",
+    "x0": 267,
+    "y0": 284,
+    "x1": 268,
+    "y1": 285
+   },
+   {
+    "art": "rechteck",
+    "x0": 417,
+    "y0": 377,
+    "x1": 418,
+    "y1": 378
+   },
+   {
+    "art": "rechteck",
+    "x0": 412,
+    "y0": 375,
+    "x1": 413,
+    "y1": 376
+   },
+   {
+    "art": "rechteck",
+    "x0": 416,
+    "y0": 371,
+    "x1": 417,
+    "y1": 372
+   },
+   {
+    "art": "rechteck",
+    "x0": 356,
+    "y0": 323,
+    "x1": 357,
+    "y1": 324
+   },
+   {
+    "art": "rechteck",
+    "x0": 352,
+    "y0": 324,
+    "x1": 353,
+    "y1": 325
+   },
+   {
+    "art": "rechteck",
+    "x0": 354,
+    "y0": 319,
+    "x1": 355,
+    "y1": 320
+   },
+   {
+    "art": "rechteck",
+    "x0": 180,
+    "y0": 440,
+    "x1": 181,
+    "y1": 441
+   },
+   {
+    "art": "rechteck",
+    "x0": 176,
+    "y0": 440,
+    "x1": 177,
+    "y1": 441
+   },
+   {
+    "art": "rechteck",
+    "x0": 178,
+    "y0": 436,
+    "x1": 179,
+    "y1": 437
+   }
+  ],
+  "freigeben": [
+   {
+    "art": "rechteck",
+    "x0": 296,
+    "y0": 350.8,
+    "x1": 309,
+    "y1": 353.6
+   },
+   {
+    "art": "rechteck",
+    "x0": 309,
+    "y0": 350.8,
+    "x1": 364,
+    "y1": 353.6
+   }
+  ]
+ },
+ "interaktionen": [
+  {
+   "id": "grauwacht_bergfried_tuer",
+   "art": "lesen",
+   "x": 274,
+   "y": 296.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Bergfried von Grauwacht. Über der Tür das Wappen der Wacht: ein Turm über drei Wellen."
+   }
+  },
+  {
+   "id": "grauwacht_burgtor_innen",
+   "art": "lesen",
+   "x": 274,
+   "y": 300.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Das Burgtor. Die Flügel hängen schief in den Angeln."
+   }
+  },
+  {
+   "id": "grauwacht_platz",
+   "art": "lesen",
+   "x": 274,
+   "y": 343.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Platz von Grauwacht. Die Häuser stehen leer, die Fensterläden schlagen im Wind."
+   }
+  },
+  {
+   "id": "grauwacht_bank_tuer",
+   "art": "lesen",
+   "x": 284,
+   "y": 322.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Bank von Grauwacht – noch geschlossen.",
+    "ausbau": "burg"
+   }
+  },
+  {
+   "id": "grauwacht_schmiede_tuer",
+   "art": "lesen",
+   "x": 268.5,
+   "y": 380.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Schmiede der Unterstadt. Die Esse ist kalt."
+   }
+  },
+  {
+   "id": "grauwacht_wegstein",
+   "art": "lesen",
+   "x": 268,
+   "y": 343.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Wegstein. Er ist stumm, bis Grauwacht wieder lebt.",
+    "ausbau": "burg"
+   }
+  },
+  {
+   "id": "abtei_kirche_tuer",
+   "art": "lesen",
+   "x": 233,
+   "y": 354.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Abteikirche. Drinnen brennt eine einzelne Kerze."
+   }
+  },
+  {
+   "id": "glocke",
+   "art": "lesen",
+   "x": 248,
+   "y": 354.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Glockenturm von Grauwacht. Oben hängt die Glocke – ein Riss läuft quer durch die Bronze.",
+    "questobjekt": "glocke"
+   }
+  },
+  {
+   "id": "abtei_kessel",
+   "art": "lesen",
+   "x": 246,
+   "y": 377.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Kessel der Abteiküche.",
+    "ausbau": "abtei"
+   }
+  },
+  {
+   "id": "abtei_bindestein",
+   "art": "lesen",
+   "x": 236,
+   "y": 367.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Bindestein im Kreuzgarten. Er schläft, bis die Glocke wieder läutet.",
+    "ausbau": "abtei"
+   }
+  },
+  {
+   "id": "furtbruecke",
+   "art": "lesen",
+   "x": 295,
+   "y": 352,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Brücke zur Furt. Zehn steinerne Bögen über den Grauen Sund bis zur Sandbank drüben – und drüben, im Dunst, die Hochlande."
+   }
+  },
+  {
+   "id": "huegelgraeber",
+   "art": "lesen",
+   "x": 38,
+   "y": 360,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Grabhügel, so weit man sieht. Der Wind pfeift über die Kuppen; an manchen Stellen ist die Erde frisch aufgewühlt – von innen."
+   }
+  },
+  {
+   "id": "grabkammer_1_eingang",
+   "art": "eingang",
+   "x": 20,
+   "y": 340.8,
+   "radius": 2,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Eingang in den Grabhügel, mit Steinplatten gefasst. Kalte Luft steigt herauf.",
+    "tat": "grabkammer",
+    "knopf": "Hinabsteigen",
+    "ziel": [
+     11088,
+     9624.5
+    ]
+   }
+  },
+  {
+   "id": "grabkammer_2_eingang",
+   "art": "eingang",
+   "x": 62,
+   "y": 362.8,
+   "radius": 2,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Eingang in den Grabhügel, mit Steinplatten gefasst. Kalte Luft steigt herauf.",
+    "tat": "grabkammer",
+    "knopf": "Hinabsteigen",
+    "ziel": [
+     11120,
+     9624.5
+    ]
+   }
+  },
+  {
+   "id": "hauptmann_eingang",
+   "art": "eingang",
+   "x": 34,
+   "y": 379.8,
+   "radius": 2,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Das Grab des Grauen Hauptmanns. Über dem Eingang ist ein Schwert in den Stein geschlagen. Das Siegel ist gebrochen.",
+    "tat": "grabkammer",
+    "knopf": "Hinabsteigen",
+    "ziel": [
+     11168,
+     9658
+    ]
+   }
+  },
+  {
+   "id": "grauwacht_tor_sued",
+   "art": "lesen",
+   "x": 251,
+   "y": 405,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Das Südtor von Grauwacht. Die Wacht hat es wieder besetzt – der Weg führt nach Heidrast.",
+    "ausbau": "burg"
+   }
+  },
+  {
+   "id": "grauwacht_kaserne",
+   "art": "lesen",
+   "x": 232,
+   "y": 329.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Kaserne der Wacht. Drinnen hängen die Spieße in Reihen, draußen übt die Wache an Strohzielen.",
+    "ausbau": "burg"
+   }
+  },
+  {
+   "id": "grauwacht_kaserne_bankkiste",
+   "art": "lesen",
+   "x": 239.5,
+   "y": 329.8,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Bankkiste der Kaserne. Was du hier einlegst, liegt auf deinem Konto.",
+    "ausbau": "burg"
+   }
+  },
+  {
+   "id": "grauwacht_taverne",
+   "art": "lesen",
+   "x": 296.5,
+   "y": 343.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Taverne „Zur Furt“. Wer über die Brücke kommt, kehrt hier zuerst ein.",
+    "ausbau": "burg"
+   }
+  },
+  {
+   "id": "grauwacht_gerberei",
+   "art": "lesen",
+   "x": 290,
+   "y": 390.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Gerberei in der Handwerkergasse.",
+    "ausbau": "burg"
+   }
+  },
+  {
+   "id": "grauwacht_tischlerei",
+   "art": "lesen",
+   "x": 299,
+   "y": 390.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Tischlerei in der Handwerkergasse.",
+    "ausbau": "burg"
+   }
+  },
+  {
+   "id": "grauwacht_weberei",
+   "art": "lesen",
+   "x": 308,
+   "y": 390.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Weberei in der Handwerkergasse.",
+    "ausbau": "burg"
+   }
+  },
+  {
+   "id": "fischplatz_grauwacht",
+   "art": "lesen",
+   "x": 311.5,
+   "y": 370.5,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "An der Kaimauer von Grauwacht beißen die Heringe aus dem Sund.",
+    "fisch": "hering",
+    "stufe": 20
+   }
+  },
+  {
+   "id": "wollhag_bankkiste",
+   "art": "lesen",
+   "x": 141,
+   "y": 331.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Bankkiste der Schäferei. Was du einlegst, liegt auf deinem Konto."
+   }
+  },
+  {
+   "id": "wollhag",
+   "art": "lesen",
+   "x": 138,
+   "y": 329.5,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wollhag. Eine Schäferei mitten auf der Heide – im Frühjahr wird hier geschoren, dass die Wolle wie Schnee über die Weiten fliegt."
+   }
+  },
+  {
+   "id": "wollhag_pferch",
+   "art": "lesen",
+   "x": 137,
+   "y": 334.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Der Pferch der Schäferei. Die Schafe drängen sich an den Zaun, sobald jemand kommt."
+   }
+  },
+  {
+   "id": "rast_graeberweg",
+   "art": "lesen",
+   "x": 106.5,
+   "y": 434.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Rastplatz am Weg. Asche im Steinring, ein Stamm zum Sitzen – Hirten und Händler ruhen hier."
+   }
+  },
+  {
+   "id": "fischplatz_nordkueste_wollhag",
+   "art": "lesen",
+   "x": 121.5,
+   "y": 256.5,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "An der Nordküste der Fahlen Weiten stehen Klippenbarsche zwischen den Steinen.",
+    "fisch": "klippenbarsch",
+    "stufe": 35
+   }
+  },
+  {
+   "id": "furt",
+   "art": "lesen",
+   "x": 367,
+   "y": 353.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Furt. Hier setzt die Brücke auf eine Sandbank – früher ging man bei Ebbe zu Fuß hinüber. Vor dir steigen die Hochlande an."
+   }
+  },
+  {
+   "id": "furtbruecke_wache",
+   "art": "lesen",
+   "x": 292.5,
+   "y": 355.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Wachposten der Burg. „Über die Brücke und die Furt geht es in die Hochlande. Dort drüben ist es rau – Bären, Trolle, und die Widder sind nicht zahm.“"
+   }
+  },
+  {
+   "id": "wegweiser_furt",
+   "art": "lesen",
+   "x": 378.5,
+   "y": 360.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wegweiser: Westen – Grauwacht (über die Furt) · Osten – Steinhag"
+   }
+  },
+  {
+   "id": "schneesturm_hinweis_4",
+   "art": "lesen",
+   "x": 474.67,
+   "y": 127.27,
+   "radius": 2.2,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Schneesturm tobt über der Frostkrone. Man sieht die eigene Hand nicht mehr – wer hier weitergeht, kommt nicht wieder. Kehr um."
+   }
+  },
+  {
+   "id": "schneesturm_hinweis_5",
+   "art": "lesen",
+   "x": 414.67,
+   "y": 187.27,
+   "radius": 2.2,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Schneesturm tobt über der Frostkrone. Man sieht die eigene Hand nicht mehr – wer hier weitergeht, kommt nicht wieder. Kehr um."
+   }
+  },
+  {
+   "id": "rast_heidrast_grauwacht",
+   "art": "lesen",
+   "x": 228,
+   "y": 426.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein Rastplatz am Weg. Die Glut im Feuer ist noch warm – hier kann man kochen.",
+    "station": "feuer"
+   }
+  },
+  {
+   "id": "ko_66_l",
+   "art": "lesen",
+   "x": 267.0,
+   "y": 445.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hirtenrast. Ein Hirtenlager mit Pferch. Die Tiere grasen nicht weit."
+   }
+  },
+  {
+   "id": "ko_83_l",
+   "art": "lesen",
+   "x": 195.0,
+   "y": 274.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Wolfswarte. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_86_l",
+   "art": "lesen",
+   "x": 105.0,
+   "y": 397.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Rabenhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_103_l",
+   "art": "lesen",
+   "x": 249.0,
+   "y": 244.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Josts Turm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_104_l",
+   "art": "lesen",
+   "x": 84.0,
+   "y": 319.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Alte Warte. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_126_l",
+   "art": "lesen",
+   "x": 193.0,
+   "y": 364.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Krüppelstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_131_l",
+   "art": "lesen",
+   "x": 51.0,
+   "y": 421.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Riekes Turm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_136_l",
+   "art": "lesen",
+   "x": 195.0,
+   "y": 424.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Am Kahlen Berg. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_142_l",
+   "art": "lesen",
+   "x": 203.42,
+   "y": 189.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Netzhütte. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
+   }
+  },
+  {
+   "id": "ko_146_l",
+   "art": "lesen",
+   "x": 102.0,
+   "y": 268.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Witwenschrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "ko_150_l",
+   "art": "lesen",
+   "x": 324.0,
+   "y": 418.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Kalte Höhle. Ein dunkler Spalt im Fels. Kalte Luft weht heraus."
+   }
+  },
+  {
+   "id": "ko_155_l",
+   "art": "lesen",
+   "x": 36.0,
+   "y": 289.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Brandhof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_164_l",
+   "art": "lesen",
+   "x": 0.0,
+   "y": 421.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Eddas Turm. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_498_l",
+   "art": "lesen",
+   "x": 453.02,
+   "y": 423.6,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Über der Klamm. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "ko_529_l",
+   "art": "lesen",
+   "x": 385.0,
+   "y": 238.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Nebelstein. Alte Steine, aufgerichtet von Leuten, die keiner mehr kennt."
+   }
+  },
+  {
+   "id": "ko_594_l",
+   "art": "lesen",
+   "x": 348.0,
+   "y": 295.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Gamsleuchte. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "ko_596_l",
+   "art": "lesen",
+   "x": 402.0,
+   "y": 322.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Sturmwarte. Ein Wachturm am Rand der Wege. Von oben sieht man weit."
+   }
+  },
+  {
+   "id": "ko_607_l",
+   "art": "lesen",
+   "x": 393.0,
+   "y": 412.2,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Bärenfeuer. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  }
+ ],
+ "senken": [
+  {
+   "x": 354.5,
+   "y": 322.5,
+   "r": 5,
+   "tiefe": 1.1
+  },
+  {
+   "x": 178.4,
+   "y": 439.1,
+   "r": 5,
+   "tiefe": 1.1
+  }
+ ]
+}
