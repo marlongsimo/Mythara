@@ -77,7 +77,16 @@ fn fenster_bauen(app: &AppHandle) -> tauri::Result<()> {
         .replace("__PLATTFORM__", plattform);
     let a1 = app.clone();
     let a2 = app.clone();
-    WebviewWindowBuilder::new(app, FENSTER, WebviewUrl::App("index.html".into()))
+    // Nur im Debug-Bau (Prüfstand desktop-sw-probe): Start-Adresse über RIFTMERE_TEST_URL, z. B. http://localhost:8765/probe/
+    #[cfg(debug_assertions)]
+    let start = std::env::var("RIFTMERE_TEST_URL")
+        .ok()
+        .and_then(|u| u.parse().ok())
+        .map(WebviewUrl::External)
+        .unwrap_or(WebviewUrl::App("index.html".into()));
+    #[cfg(not(debug_assertions))]
+    let start = WebviewUrl::App("index.html".into());
+    WebviewWindowBuilder::new(app, FENSTER, start)
         .title("Riftmere")
         .inner_size(1440.0, 900.0)
         .min_inner_size(960.0, 600.0)

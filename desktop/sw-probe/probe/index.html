@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SW-Probe</title></head>
+<body style="background:#111;color:#eee;font:16px sans-serif"><pre id="aus">Probe läuft …</pre>
+<script>
+/* Prüfstand für den Erst-Download: Kann diese App-Hülle einen Service Worker registrieren, Dateien in den Cache legen,
+   und sind sie nach einem Neustart der App noch da? Ergebnisse gehen an /bericht des Prüf-Servers. */
+(async () => {
+  const H = new URLSearchParams(location.search).get("h") || "?";
+  const zeile = (t) => { document.getElementById("aus").textContent += "\n" + t; };
+  const bericht = (o) => { zeile(JSON.stringify(o)); return fetch("/bericht?" + new URLSearchParams({ h: H, ...o }), { cache: "no-store" }).catch(() => {}); };
+  try {
+    const hatSW = "serviceWorker" in navigator;
+    let vorher = "unbekannt";
+    try { const c = await caches.open("probe-v1"); const t = await c.match("/probe/daten.bin"); vorher = t ? String((await t.arrayBuffer()).byteLength) : "leer"; } catch (e) { vorher = "kein-caches:" + e.name; }
+    await bericht({ schritt: "start", sw: hatSW ? "ja" : "fehlt", sicher: String(window.isSecureContext), vorher, kontrolliert: String(!!(hatSW && navigator.serviceWorker.controller)), ua: navigator.userAgent });
+    if (!hatSW) { await bericht({ schritt: "fertig", ergebnis: "kein-serviceworker", vorher }); return; }
+    await navigator.serviceWorker.register("sw.js", { scope: "/probe/" });
+    const reg = await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) await new Promise((ok) => { navigator.serviceWorker.addEventListener("controllerchange", ok, { once: true }); setTimeout(ok, 8000); });
+    const c = await caches.open("probe-v1"); const t = await c.match("/probe/daten.bin");
+    const imCache = t ? (await t.arrayBuffer()).byteLength : 0;
+    const a = await fetch("daten.bin"); const ausSpeicher = a.headers.get("x-aus-speicher") || "nein";
+    let schaetz = {}, dauerhaft = "keine-api";
+    try { schaetz = await navigator.storage.estimate(); } catch (e) {}
+    try { dauerhaft = String(await navigator.storage.persist()); } catch (e) {}
+    await bericht({ schritt: "fertig", ergebnis: imCache > 0 && ausSpeicher === "ja" ? "ok" : "fehler", vorher, imCache: String(imCache), ausSpeicher,
+      kontrolliert: String(!!navigator.serviceWorker.controller), aktiv: String(!!reg.active), quotaMB: String(Math.round((schaetz.quota || 0) / 1048576)),
+      belegtMB: String(Math.round((schaetz.usage || 0) / 1048576)), dauerhaft });
+  } catch (e) { await bericht({ schritt: "fertig", ergebnis: "ausnahme", fehler: String(e && (e.name + ": " + e.message)) }); }
+})();
+</script></body></html>
