@@ -32,6 +32,8 @@ try {
     check(await sicht("#ladeband") && !(await sicht("#ladekarte")), `${nm}: kleines Update ohne Nachfrage im schmalen Band`);
     await send({ art: "update", gesamt: 8 * 1048576, geladen: 8 * 1048576, fertig: true }); await send({ art: "update", gesamt: 26 * 1048576, geladen: 0, wartet: true }); await p.waitForTimeout(100);
     check(await sicht("#ladekarte") && /Update ist ca\. 26 MB/.test(await p.evaluate(() => document.getElementById("lktext").textContent)), `${nm}: großes Update (ab 20 MB) mit Nachfrage`);
+    await send({ art: "update", gesamt: 26 * 1048576, geladen: 3 * 1048576, fertig: true, fehler: "Nicht genug Speicherplatz: 12 MB frei, 26 MB nötig" }); await p.waitForTimeout(100);
+    check(await sicht("#ladekarte") && /Nicht genug Speicherplatz/.test(await p.evaluate(() => document.querySelector("#ladekarte").textContent)), `${nm}: Fehler (fertig + fehler) bleibt sichtbar`);
     check(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${nm}: kein seitliches Scrollen`);
     check(!fehler.length, `${nm}: keine Fehler im Browser ${fehler.join(" | ")}`); await ctx.close(); }
 } catch (e) { console.log("✗ Abbruch:", e.message); f++; }
