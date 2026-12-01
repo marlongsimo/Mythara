@@ -17,7 +17,7 @@ const roh = () => ({ geschlecht: "frau", frisur: "zopf", bart: "ohne", haarfarbe
 const MERKER = ["schmieden"], B1F = { die_gesperrte_strasse: { s: "fertig" }, [QUEST_B1.id]: { s: "fertig" } };
 const HELD = {
   [A]: { ...roh(), inventar: { angelegt: { waffe: "jagdbogen" }, rucksack: ["holzbeil_training", "hammer", { g: "splitter", n: 600 }], v: 2, berufe: { holzfaellerei: 200_000, handwerk: xpFuer(12) }, merker: MERKER } },
-  [B]: { ...roh(), quests: { ...B1F, [QUEST_A1.id]: { s: "fertig" } }, inventar: { angelegt: { waffe: "jagdbogen" }, rucksack: ["wegstein", { g: "splitter", n: 20 }], v: 2, merker: MERKER, ladungen: { wegstein: 99 } } },
+  [B]: { ...roh(), quests: { ...B1F, [QUEST_A1.id]: { s: "fertig" } }, inventar: { angelegt: { waffe: "jagdbogen" }, rucksack: ["wegstein", { g: "splitter", n: 20 }, ...Array(5).fill("atemtrank_schwach"), "fischsuppe", "fischsuppe"] /* stapeln nicht: je ein Fach */, v: 2, merker: MERKER, ladungen: { wegstein: 99 } } }, /* Trank und Essen: Takte im Kampf (1.12.) */
   [C]: { ...roh(), quests: { ...B1F }, inventar: { angelegt: { waffe: "jagdbogen" }, rucksack: ["wegstein"], v: 2, merker: MERKER } },
   [D]: { ...roh(), inventar: { angelegt: { waffe: "jagdbogen" }, rucksack: ["wegstein", { g: "splitter", n: 20 }], v: 2, merker: MERKER } },
   [E]: { ...roh(), quests: { ...B1F }, inventar: { angelegt: { waffe: "jagdbogen" }, rucksack: [], v: 2, merker: MERKER, ladungen: { wegstein: 7 } } } };
@@ -131,7 +131,14 @@ try {
   const zb = await kampf(TB, 33.5, 57); await schlaf(1500); const sch = zb.w.find((x) => x[2] === "zielscheibe");
   if (sch) { zb.ws.send(JSON.stringify({ t: "ziel", id: sch[0] })); await schlaf(3000); }
   w = await reiben(ben, "weidenhain_linde"); check(sch && !w.ok && /Kampf/.test(w.text || ""), "Ben schießt auf die Zielscheibe: „Mitten im Kampf schweigt der Stein.“");
+  { /* Essen und Trank im Kampf (Wunsch des Nutzers 1.12.): der Trank hat eine eigene Sperre von 3 Ticks, Essen im selben Takt geht trotzdem; außerhalb des Kampfs keine Trank-Sperre */
+    const nimm = async (g) => { const i = ben.inv.rucksack.findIndex((x) => (typeof x === "string" ? x : x.g) === g); sende(ben, { t: "inv", tat: "trinken", i }); return (await warte(ben, (m) => m.t === "getrunken" || (m.t === "chat" && m.kanal === "system"), 3000)) || {}; };
+    const t1 = await nimm("atemtrank_schwach"), t2 = await nimm("atemtrank_schwach"), e1 = await nimm("fischsuppe");
+    check(t1.t === "getrunken" && t2.t === "chat" && /trinkst noch/.test(t2.text) && e1.t === "getrunken", `im Kampf: erster Trank ja, zweiter sofort danach „${t2.text}“, Essen im selben Takt ja`);
+    await schlaf(1700); const t3 = await nimm("atemtrank_schwach"); check(t3.t === "getrunken", "nach 3 Ticks: der nächste Trank geht"); }
   zb.ws.send(JSON.stringify({ t: "ziel", id: 0 })); zb.ws.close();
+  { await schlaf(7500); /* raus aus dem Kampf (die Bindung hält 6 s nach dem letzten Treffer, Sim.EINZEL_BINDUNG): Tränke ohne eigene Sperre (wie bisher) */ const nimm = async (g) => { const i = ben.inv.rucksack.findIndex((x) => (typeof x === "string" ? x : x.g) === g); sende(ben, { t: "inv", tat: "trinken", i }); return (await warte(ben, (m) => m.t === "getrunken" || (m.t === "chat" && m.kanal === "system"), 3000)) || {}; };
+    const a = await nimm("atemtrank_schwach"), b = await nimm("atemtrank_schwach"); check(a.t === "getrunken" && b.t === "getrunken", `außerhalb des Kampfs: zwei Tränke direkt hintereinander (${a.text || a.t}, ${b.text || b.t})`); }
   /* Eva: Wegstein verloren – Agnes macht einen neuen, die Ladungen bleiben */
   await stelle(eva, ...AGNES); d = await rede(eva, "agnes"); check(d && d.dialog && d.dialog.antworten.some((a) => a.id === "neuer"), "Eva ohne Wegstein: Agnes bietet einen neuen an");
   await sag(eva, "agnes", "neuer"); await schlaf(400); check(anzahl(eva, "wegstein") === 1 && lad(eva) === 7, `Neuer Wegstein, die 7 Ladungen sind noch da (${lad(eva)})`);
