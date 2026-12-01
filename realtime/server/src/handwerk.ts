@@ -20,7 +20,14 @@ import { LADUNG_MAX, RESONANZ_MAL, AN_WAFFE, WAFFE_LADUNG_MAX } from "../../shar
 
 type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
 export interface HandwerkSpieler { nutzer: string; gast: boolean; wx?: number; wy?: number }
-interface Arbeit { s: HandwerkSpieler; r: Rezept; rest: number; naechst: number; glutBis: number; glut: boolean }
+interface Arbeit { s: HandwerkSpieler; r: Rezept; rest: number; naechst: number; glutBis: number; glut: boolean; /** #221: Stelle beim Start (Rucksack-Rezepte nur im Stehen) */ x0?: number; y0?: number }
+/** #221: so weit (Felder) darf man sich bei einem Rucksack-Rezept bewegen, ohne dass es abbricht (Rundung der Stelle) */
+const STEHEN_WEIT = 0.3;
+/** Das Werkzeug, das dieses Rezept braucht (Rezept.werkzeug, sonst das der Station: Hammer am Amboss) */
+const werkzeugVon = (r: Rezept): string | undefined => r.werkzeug || WERKZEUG_AN[r.station];
+const werkzeugText = (w: string): string => { const G = GEGENSTAENDE[w], name = G ? G.name : w.charAt(0).toUpperCase() + w.slice(1); return `Du brauchst ${w === "hammer" ? "einen" : "ein"} ${name} im Rucksack.`; }; /* der Hammer, das Messer */
+/** #221: Rucksack-Rezepte gehen nur im Stehen – hat sich der Spieler seit dem Start bewegt? */
+const bewegt = (a: Arbeit): boolean => a.r.station === "hand" && a.x0 !== undefined && a.y0 !== undefined && a.s.wx !== undefined && a.s.wy !== undefined && Math.hypot(a.s.wx - a.x0, a.s.wy - a.y0) > STEHEN_WEIT;
 let sb: Sb = async () => null, senden: (s: HandwerkSpieler, m: object) => void = () => {};
 const arbeiten = new Map<HandwerkSpieler, Arbeit>();
 /** nur Tests: HANDWERK_GLUT = Chance der Glut */
@@ -78,14 +85,14 @@ export function handwerkStart(s: HandwerkSpieler, id: string, menge: number): st
   const L = rezeptLevel(s.nutzer, r); if (L < r.level) return `Dafür brauchst du ${(beruf(rezeptBeruf(r)) || { name: "Handwerk" }).name} ${r.level}.`;
   if (r.quest) { let q: string | null = HANDWERK_QUEST.pruefen(s.nutzer, r); for (const id of r.auchQuest || []) if (q) q = HANDWERK_QUEST.pruefen(s.nutzer, { ...r, quest: id }) && q; if (q) return q; } /* auchQuest (#126): eine der Quests genügt */
   { const m = merkerZiel(r); if (m && merkerHat(s.nutzer, m)) return "Dein Wegstein trägt schon einen Splitterkern."; if (m && anzahlVon(s.nutzer, "wegstein") <= 0) return "Du brauchst deinen Wegstein im Rucksack."; }
-  const w = WERKZEUG_AN[r.station]; if (w && anzahlVon(s.nutzer, w) <= 0) return `Du brauchst einen ${GEGENSTAENDE[w].name} im Rucksack.`;
+  const w = werkzeugVon(r); if (w && anzahlVon(s.nutzer, w) <= 0) return werkzeugText(w); /* #221: Messer im Rucksack */
   const f = fehlt(s.nutzer, r); if (f) return `Dir fehlt: ${f}.`;
   if (ladungZiel(r) === AN_WAFFE || entladen(r)) { const w = waffePasst(s.nutzer, r); if (w) return w; if (!passt(s.nutzer, r)) return `Mehr als ${WAFFE_LADUNG_MAX} Ladungen hält keine Waffe.`; } /* Phase 5b */
   else if (!passt(s.nutzer, r)) return ladungZiel(r) ? `Der ${GEGENSTAENDE[ladungZiel(r)!] ? GEGENSTAENDE[ladungZiel(r)!].name : "Stein"} ist voll – mehr als ${ladungMax(s.nutzer, ladungZiel(r)!)} Ladungen hält er nicht.` : "Dein Rucksack ist voll.";
   if (ladungZiel(r) && ladungZiel(r) !== AN_WAFFE && anzahlVon(s.nutzer, ladungZiel(r)!) <= 0) return `Du brauchst deinen ${GEGENSTAENDE[ladungZiel(r)!].name} im Rucksack.`;
   const n = Math.max(1, Math.min(1000, Math.floor(menge) || 1));
   if (r.warten) return wartenStart(s, r, n); /* Räucherhütte (#102) */
-  arbeiten.set(s, { s, r, rest: n, naechst: Date.now() + r.ticks * TICK_MS, glutBis: 0, glut: false });
+  arbeiten.set(s, { s, r, rest: n, naechst: Date.now() + r.ticks * TICK_MS, glutBis: 0, glut: false, ...(r.station === "hand" ? { x0: s.wx, y0: s.wy } : {}) });
   senden(s, { t: "handwerk", tat: "start", rezept: r.id, station: r.station, menge: n, ms: r.ticks * TICK_MS }); return null;
 }
 /* ───────── Station mit Wartezeit (Räucherhütte, #102) ───────── */
@@ -120,7 +127,7 @@ function fertigStueck(a: Arbeit): boolean {
   if (entladen(r)) { const n = waffeEntladen(sb, s.nutzer), w = waffeLadung(s.nutzer); a.rest = 0; arbeiten.delete(s); /* Entladen: die Splitter verfallen */
     senden(s, { t: "handwerk", tat: "fertig", rezept: r.id, g: w ? w.g : "", name: w && GEGENSTAENDE[w.g] ? GEGENSTAENDE[w.g].name : "Waffe", xp: 0, beruf: rezeptBeruf(r), glut: false, gespart: false, rest: 0, level: rezeptLevel(s.nutzer, r), aufstieg: 0, ladungen: 0, entladen: n });
     senden(s, { t: "handwerk", tat: "stop", rezept: r.id, grund: "fertig" }); return false; }
-  { const w = WERKZEUG_AN[r.station]; if (w && anzahlVon(s.nutzer, w) <= 0) { handwerkStop(s, "werkzeug"); return false; } }   /* Hammer unterwegs abgelegt */
+  { const w = werkzeugVon(r); if (w && anzahlVon(s.nutzer, w) <= 0) { handwerkStop(s, "werkzeug"); return false; } }   /* Hammer oder Messer unterwegs abgelegt */
   const altD = r.aufwertung ? datenVonZutat(s.nutzer, sorte(s.nutzer, r.zutaten[0].g, 1) || r.zutaten[0].g[0]) : undefined; /* #180 Aufwertung: gebunden bleibt gebunden */
   for (let i = 0; i < r.zutaten.length; i++) { const z = r.zutaten[i], n = Math.max(0, z.n - (i === spar ? 1 : 0)), g = sorte(s.nutzer, z.g, n); if (!g) continue; for (let k = 0; k < n; k++) abgeben(sb, s.nutzer, g); }
   let stueck = 1;
@@ -149,6 +156,7 @@ function fertigStueck(a: Arbeit): boolean {
 export function handwerkTakt(jetzt = Date.now()): void {
   for (const [s, a] of [...arbeiten]) {
     if (!nah(s, a.r)) { handwerkStop(s, "weg"); continue; }
+    if (bewegt(a)) { handwerkStop(s, "bewegt"); continue; } /* #221: Schnitzen und Spannen nur im Stehen */
     if (a.glutBis && jetzt > a.glutBis + 300) a.glutBis = 0;
     if (jetzt < a.naechst) continue;
     senden(s, { t: "handwerk", tat: "schlag", rezept: a.r.id });

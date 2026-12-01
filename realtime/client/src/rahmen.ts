@@ -64,7 +64,7 @@ function dingBild(c: HTMLCanvasElement, G: { ebenen?: string[]; platz?: string; 
 import { petAusGegenstand } from "../../shared/pets";
 import { inventar, petBitten, ablegen, anlegen, fallenLassen, tauschenBitten, inventarAmServer, trinken, wirkungenJetzt, reisen } from "./inventar";
 import { benutzen, benutzt } from "./benutzen";
-import { REZEPTE } from "../../shared/handwerk";
+import { rucksackRezepte } from "../../shared/handwerk";
 import { skillFuehrer, skillBuch, kampfFreischaltungen } from "./skillfuehrer";
 import { kampfwerte, STILE, SKILLS, SKILL_NAME, TICK, heldenlevel, Skill } from "../../shared/kampfwerte";
 import { skillsLesen, stilLesen, stilSetzen, kampfartJetzt, skillStand, autoLesen, autoSetzen, SKILL_ZEICHEN, BERUF_ZEICHEN, BERUF_NAME } from "./skills";
@@ -226,10 +226,13 @@ function wegsteinMenue(karte = false): void { const l = (inventar().ladungen || 
   if (!l) { chatSystem("Der Wegstein ist leer. Lade ihn am Bindestein an der Linde in Weidenhain – 2 Splitter je Ladung."); return; }
   aktionsMenue(innerWidth / 2, innerHeight / 2, [{ kopf: `Wegstein · ${l} Ladung${l === 1 ? "" : "en"}`, farbe: SELTENHEITEN.selten.farbe, aktionen: ziele.map((z) => ({ text: z.name, sym: "🧭", tat: () => wegsteinReiben(z.id) })) }]); }
 /** Benutzen: Gegenstand a auf b im Rucksack (z. B. Bogensehne auf ungespannten Bogen) – ein Rezept „im Rucksack“ (shared/handwerk.ts), so oft es geht; der Server prüft Level und Zutaten */
+/** #221: auch Werkzeug auf Zutat (Messer auf Stamm); passen mehrere Rezepte, wählt man (Mengenfenster: Oberfläche) */
 function zusammensetzen(a: string, b: string): void {
-  const r = REZEPTE.find((x) => x.station === "hand" && [a, b].every((g) => x.zutaten.some((z) => z.g.includes(g)))); if (!r) { chatSystem("Nichts Interessantes passiert."); return; }
+  const l = rucksackRezepte(a, b); if (!l.length) { chatSystem("Nichts Interessantes passiert."); return; }
   const inv = inventar(), hat = (g: string) => inv.rucksack.reduce((n, x, i) => n + (x === g ? (inv.anzahl && inv.anzahl[i]) || 1 : 0), 0);
-  const n = Math.min(...r.zutaten.map((z) => Math.floor(Math.max(...z.g.map(hat)) / z.n))); handwerkBitten("start", r.id, Math.max(1, n)); }
+  const los = (r: (typeof l)[number]) => { const n = Math.min(...r.zutaten.map((z) => Math.floor(Math.max(...z.g.map(hat)) / z.n))); handwerkBitten("start", r.id, Math.max(1, n)); };
+  if (l.length === 1) { los(l[0]); return; }
+  aktionsMenue(innerWidth / 2, innerHeight / 2, [{ kopf: "Was willst du schnitzen?", farbe: SELTENHEITEN.selten.farbe, aktionen: l.map((r) => ({ text: GEGENSTAENDE[r.ergebnis] ? GEGENSTAENDE[r.ergebnis].name : r.ergebnis, sym: "🔪", tat: () => los(r) })) }]); }
 function dingMenue(wo: string, g: string, px: number, py: number): void { const d = dingAktionen(wo, g); if (d) aktionsMenue(px, py, [{ kopf: d.kopf, farbe: d.farbe, aktionen: d.a }]); }
 /* ---- Quests: Liste im Tab (nur Titel, Farbe nach Stand), Details als Pergament in der Bildschirmmitte ---- */
 type QuestArt = "neu" | "aktiv" | "verfolgt" | "fertig";
