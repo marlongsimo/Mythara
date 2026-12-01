@@ -93,3 +93,15 @@ details.loesung > *:not(summary) { margin: 10px 12px; }
 .spruenge { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; } .spruenge a { padding: 3px 10px; border-radius: 8px; border: 1px solid var(--linie); background: rgba(0,0,0,.3); font: 600 13px var(--klein); color: var(--gold-hell); }
 .spruenge a:hover { border-color: var(--gold); text-decoration: none; }
 .wt tr[id] td { scroll-margin-top: 110px; }
+/* Handy (Safari): nichts darf breiter als der Bildschirm werden – Suche über die ganze Breite, Tabellenspalten schmaler, Chance darf umbrechen */
+html, body { max-width: 100%; overflow-x: clip; }
+.wsuche, .wsuche input { min-width: 0; } .wkopf .innen > * { min-width: 0; }
+@media (max-width: 560px) {
+  .wsuche { flex: 1 1 100%; max-width: none; margin-left: 0; order: 3; } .wname { font-size: 20px; }
+  .wt th.z, .wt td.z { width: auto; } .wt th[style*="width:70px"], .wt th[style*="width:64px"] { width: 46px !important; } .wt th[style*="width:110px"], .wt th[style*="width:120px"], .wt th[style*="width:90px"] { width: 74px !important; }
+  .wt .chance { white-space: normal; } .wt .lv { width: 34px; } .wt .ding { gap: 5px; }
+  .infobox dd { text-align: left; } .zwei { gap: 14px; } .wtafel { padding: 16px 12px 20px; } .wseite { padding-left: 8px; padding-right: 8px; }
+}
+.wt td { overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+@media (max-width: 560px) { .wt th[style*="width:30%"] { width: 40% !important; } .wt .ding img { width: 22px; height: 22px; } .wt .zut img { width: 16px; height: 16px; } }
+@media (max-width: 560px) { .wt .zut span { white-space: normal; } }
