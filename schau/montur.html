@@ -2,6 +2,9 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Held in voller Montur</title>
 <script>{const b=document.createElement("base");b.href=new URL("../echtzeit/",location.href).href;document.head.prepend(b);
+/* Aufnahme: feste Zufalls-Saat (?saat=n, im Aufnahme-Modus Standard 1), damit jeder Lauf gleich aussieht; ?ui=0 blendet alle Spiel-Einblendungen aus */
+const Q=new URLSearchParams(location.search);if(Q.get("auto")==="1"||Q.has("saat")){let z=(Number(Q.get("saat"))||1)>>>0;Math.random=()=>{z=(z+0x6D2B79F5)>>>0;let t=z;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+if(Q.get("ui")==="0"){const s=document.createElement("style");s.textContent=".ez-splat,.ez-zahl3d,.ez-balken3d,.ez-name3d,.ez-blase3d,#ez-stufe,#ez-xpdrops,.ez-handel,#ez-dorf-hilfe{display:none!important}";document.head.appendChild(s);}
 }</script>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>

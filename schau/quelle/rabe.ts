@@ -23,17 +23,17 @@ const b = seite({ dauer: 30, fahrt: [[0,-0.5,0.45,12],[10,-1.0,0.4,9],[20,-0.2,0
   schritt(b, dt, t) { if (!held) return;
     /* Boss geht: zum Ziel (Becken) oder an die Magierin heran (Nahkampf, Reichweite 2,2) */
     const zum = bossZiel || (Math.hypot(ort.x - bz.x, ort.y - bz.y) > 2.0 ? ort : null); let geht = false;
-    if (b.laeuft && !tot && warte <= 0 && zum) { const dx = zum.x - bz.x, dy = zum.y - bz.y, d = Math.hypot(dx, dy), w = GEHEN_TEMPO * 0.8 * dt, halt = bossZiel ? 0.05 : 1.9; if (d > halt) { geht = true; bz.x += dx / d * Math.min(w, d - halt); bz.y += dy / d * Math.min(w, d - halt); boss.blick(dx, dy); } else if (bossZiel) { bossZiel = null; warte = 2; zahl(b, woB(), BECKEN.text!, "#b9a7ff"); lp = Math.min(1, lp + BECKEN.menge!); } }
+    if (b.laeuft && !tot && warte <= 0 && zum) { const dx = zum.x - bz.x, dy = zum.y - bz.y, d = Math.hypot(dx, dy), w = GEHEN_TEMPO * 0.8 * dt, halt = bossZiel ? 0.05 : 1.9; if (d > halt) { geht = true; bz.x += dx / d * Math.min(w, d - halt); bz.y += dy / d * Math.min(w, d - halt); boss.blick(dx, dy); } else if (bossZiel) { bossZiel = null; warte = 2; b.marke("becken"); zahl(b, woB(), BECKEN.text!, "#b9a7ff"); lp = Math.min(1, lp + BECKEN.menge!); } }
     if (warte > 0) warte -= dt; else if (!geht) boss.blick(ort.x - bz.x, ort.y - bz.y);
     boss.setze(geht ? "laufen" : "ruhe"); b.stelle(boss, bz.x, bz.y); b.stelle(held, ort.x, ort.y); held.blick(bz.x - ort.x, bz.y - ort.y); b.blick = { x: (ort.x + bz.x) / 2, z: (ort.y + bz.y) / 2 };
     if (b.laeuft && !tot) {
       if (t >= tH && Math.hypot(bz.x - ort.x, bz.y - ort.y) <= W.reich) { tH = t + W.ticks * TICK; held.angriff(); const s = zufall() < 0.15 ? 0 : 8 + Math.floor(zufall() * 26);
-        setTimeout(() => schuss.schiessen("blitz", { ...ort }, { ...bz }, W.flug, () => { splat(b, "boss", woB, s); lp = Math.max(0.02, lp - s / M.lp * (AUTO ? 2.6 : 1.6)); if (s && zufall() < 0.3 && "bewegungEinmal" in boss) (boss as { bewegungEinmal(x: string): void }).bewegungEinmal("treffer"); }), 300); }
+        b.spaeter(() => schuss.schiessen("blitz", { ...ort }, { ...bz }, W.flug, () => { splat(b, "boss", woB, s); lp = Math.max(0.02, lp - s / M.lp * (AUTO ? 2.6 : 1.6)); if (s && zufall() < 0.3 && "bewegungEinmal" in boss) (boss as { bewegungEinmal(x: string): void }).bewegungEinmal("treffer"); }), 0.3); }
       if (t >= tB && !bossZiel && warte <= 0 && Math.hypot(ort.x - bz.x, ort.y - bz.y) <= 2.3) { tB = t + M.v2.ticks * TICK; n++;
-        if (n % RUND.alle! === 0) { const vor = (RUND.vorlauf ?? 2) * TICK, f = ansageFelder(RUND, bz.x, bz.y, ort.x, ort.y) as [number, number][]; ansageZeigen(b, f, vor); zahl(b, woB(), RUND.name + "!", "#ff7a5a"); boss.angriff();
-          setTimeout(() => { const drin = f.some(([x, y]) => Math.floor(x) === Math.floor(ort.x) && Math.floor(y) === Math.floor(ort.y)); if (drin) { const s = 8 + Math.floor(zufall() * 7); splat(b, "held", woH, s); hlp -= s / 99; } }, vor * 1000); }
-        else { boss.angriff(); const s = zufall() < 0.4 ? 0 : 1 + Math.floor(zufall() * 12); setTimeout(() => { splat(b, "held", woH, s); hlp = Math.max(0.15, hlp - s / 99); }, 400); } }
-      if (phase === 0 && lp <= 0.6) { phase = 1; zahl(b, woB(), "erhebt sich!", "#b9a7ff"); setTimeout(() => zahl(b, { x: bz.x, z: bz.y, h: HB + 0.6 }, P[1].text!, "#ffe08a"), 600); bossZiel = { x: BECKEN.x - 2.2, y: BECKEN.y - 4.0 }; }
-      if (lp <= 0.05) { tot = true; boss.sterben(); zahl(b, woB(), "Der Oberste fällt!", "#ffe08a"); setTimeout(() => b.zuruecksetzen(), 6500); } }
+        if (n % RUND.alle! === 0) { const vor = (RUND.vorlauf ?? 2) * TICK, f = ansageFelder(RUND, bz.x, bz.y, ort.x, ort.y) as [number, number][]; b.marke("rundumschlag"); ansageZeigen(b, f, vor); zahl(b, woB(), RUND.name + "!", "#ff7a5a"); boss.angriff();
+          b.spaeter(() => { const drin = f.some(([x, y]) => Math.floor(x) === Math.floor(ort.x) && Math.floor(y) === Math.floor(ort.y)); if (drin) { const s = 8 + Math.floor(zufall() * 7); splat(b, "held", woH, s); hlp -= s / 99; } }, vor); }
+        else { boss.angriff(); const s = zufall() < 0.4 ? 0 : 1 + Math.floor(zufall() * 12); b.spaeter(() => { splat(b, "held", woH, s); hlp = Math.max(0.15, hlp - s / 99); }, 0.4); } }
+      if (phase === 0 && lp <= 0.6) { phase = 1; b.marke("erhebt"); zahl(b, woB(), "erhebt sich!", "#b9a7ff"); b.spaeter(() => zahl(b, { x: bz.x, z: bz.y, h: HB + 0.6 }, P[1].text!, "#ffe08a"), 0.6); bossZiel = { x: BECKEN.x - 2.2, y: BECKEN.y - 4.0 }; }
+      if (lp <= 0.05) { tot = true; b.marke("faellt"); boss.sterben(); zahl(b, woB(), "Der Oberste fällt!", "#ffe08a"); b.spaeter(() => b.zuruecksetzen(), 6.5); } }
     schuss.schritt(dt); hlp = Math.min(1, hlp + dt * 0.006); bb.zeigen(b, bz.x, bz.y, HB, lp, b.laeuft && !tot); hb.zeigen(b, ort.x, ort.y, 2.0, hlp, b.laeuft); } });
 void b;

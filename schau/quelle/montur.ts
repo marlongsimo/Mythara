@@ -14,7 +14,12 @@ function ablauf(b: Buehne) { const p: { t: number; tun: () => void }[] = [];
   for (const t of [5.2, 6.8, 8.4]) p.push({ t, tun: () => { held!.blick(0.2, 1); held!.angriff(); } });
   p.push({ t: 10.2, tun: () => { block = true; } }); p.push({ t: 13, tun: () => { block = false; } });
   p.push({ t: 14.5, tun: () => { ziel = START; } }); p.push({ t: 19, tun: () => b.zuruecksetzen() }); return p; }
-const b = seite({ dauer: 19, fahrt: [[0,0.3,0.3,7],[5,0.0,0.25,5],[10,0.6,0.3,4.5],[19,0.3,0.35,7]], x: START.x + 1, z: START.y + 1, gieren: 0.3, neigen: 0.3, abstand: 7,
+const b = seite({ shots: {
+    totale: { ab: 0, dauer: 5, kamera: [[0, 0.1, 0.45, 12], [5, 0.3, 0.35, 9]], inhalt: "Überblick: Held in voller Montur auf dem Marktplatz" },
+    nah: { ab: 4.5, dauer: 6, kamera: [[0, -0.2, 0.15, 4.2], [6, 0.3, 0.18, 3.6]], inhalt: "drei Schwerthiebe mit dem mythischen Eidschwert, halbnah" },
+    detail: { ab: 9.8, dauer: 4.5, kamera: [[0, 0.5, 0.12, 3.0], [4.5, 0.75, 0.14, 2.8]], inhalt: "Sternenschild hoch, nah" },
+    orbit: { ab: 0, dauer: 8, kamera: [[0, -0.6, 0.25, 6.5], [8, 1.4, 0.25, 6.5]], inhalt: "Kreisfahrt um den Helden (Rüstung von allen Seiten)" },
+    tief: { ab: 4.8, dauer: 5, kamera: [[0, 0.2, 0.03, 5], [5, 0.0, 0.05, 4.4]], inhalt: "Untersicht beim Hieb" } }, dauer: 19, fahrt: [[0,0.3,0.3,7],[5,0.0,0.25,5],[10,0.6,0.3,4.5],[19,0.3,0.35,7]], x: START.x + 1, z: START.y + 1, gieren: 0.3, neigen: 0.3, abstand: 7,
   aufbauen(b) { anlegen(b);
     const knopf = (ids: string[], an: string) => ids.forEach((id) => document.getElementById(id)!.setAttribute("aria-pressed", String(id === an)));
     for (const [id, f] of [["g-mann", () => { wahl.g = "mann"; }], ["g-frau", () => { wahl.g = "frau"; }], ["helm-an", () => { wahl.helm = true; }], ["helm-aus", () => { wahl.helm = false; }]] as [string, () => void][])

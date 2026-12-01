@@ -25,17 +25,29 @@ export interface Szene {
   /** nach dem Laden der Welt: Figuren anlegen; gibt zurück, wann alles geladen ist */ aufbauen(b: Buehne): Promise<void> | void;
   /** je Bild; t = Sekunden seit Start (läuft in Schleife, wenn die Szene es will) */ schritt(b: Buehne, dt: number, t: number): void;
   /** Szene auf Anfang */ zuruecksetzen(b: Buehne): void;
-  /** Aufnahme-Modus: Dauer in Sekunden und Kamerafahrt als Stützpunkte [t, gieren, neigen, abstand] (weich dazwischen) */ dauer?: number; fahrt?: [number, number, number, number][];
+  /** Aufnahme-Modus: Dauer in Sekunden und Kamerafahrt als Stützpunkte [t, gieren, neigen, abstand, (versatz x, z)] (weich dazwischen) */ dauer?: number; fahrt?: Fahrt;
+  /** Aufnahme-Modus, einzelne Kameraeinstellungen (?shot=name): Handlung ab Sekunde ab, Länge dauer, Fahrt mit Zeiten ab Shot-Beginn */ shots?: Record<string, { ab: number; dauer: number; kamera: Fahrt; inhalt: string }>;
 }
+export type Fahrt = number[][];
 /** Kamera der Fahrt zur Zeit t: zwischen zwei Stützpunkten weich (smoothstep) */
-function fahrtBei(f: [number, number, number, number][], t: number): [number, number, number] { if (t <= f[0][0]) return [f[0][1], f[0][2], f[0][3]];
-  for (let i = 1; i < f.length; i++) if (t <= f[i][0]) { const a = f[i - 1], b = f[i], k = (t - a[0]) / Math.max(1e-6, b[0] - a[0]), s = k * k * (3 - 2 * k); return [a[1] + (b[1] - a[1]) * s, a[2] + (b[2] - a[2]) * s, a[3] + (b[3] - a[3]) * s]; }
-  const z = f[f.length - 1]; return [z[1], z[2], z[3]]; }
+function fahrtBei(f: Fahrt, t: number): number[] { const voll = (p: number[]) => [p[1], p[2], p[3], p[4] || 0, p[5] || 0]; if (t <= f[0][0]) return voll(f[0]);
+  for (let i = 1; i < f.length; i++) if (t <= f[i][0]) { const a = voll(f[i - 1]), b = voll(f[i]), k = (t - f[i - 1][0]) / Math.max(1e-6, f[i][0] - f[i - 1][0]), s = k * k * (3 - 2 * k); return a.map((v, j) => v + (b[j] - v) * s); }
+  return voll(f[f.length - 1]); }
+/** Aufnahme: gewählter Shot (oder die ganze Fahrt), Beginn der Handlung, Dauer */
+function aufnahme(s: Szene): { ab: number; dauer: number; fahrt?: Fahrt } { const sh = Q.get("shot"), S = sh && s.shots ? s.shots[sh] : undefined;
+  if (sh && !S) console.warn("Shot unbekannt:", sh, "– vorhanden:", Object.keys(s.shots || {}).join(", "));
+  return S ? { ab: Number(Q.get("ab") ?? S.ab), dauer: S.dauer, fahrt: S.kamera } : { ab: Number(Q.get("ab") || 0), dauer: s.dauer || 20, fahrt: s.fahrt }; }
 
+let passenNeu = () => {};
 export class Buehne {
   motor = new Welt3D(); figuren: Figur[] = []; t = 0; laeuft = false; /** Kamera-Verschiebung gegenüber dem Blickpunkt der Szene */ versatz = new THREE.Vector2();
   /** worauf die Kamera schaut (setzt die Szene je Bild, meist der Held) */ blick = { x: 0, z: 0 };
   constructor(private s: Szene) {}
+  /** Später in Szenenzeit (Sekunden) – läuft mit der Szene (auch beim Vorspulen und mit angehaltener Uhr) */
+  /** Zeitmarke eines Höhepunkts (für die Shot-Liste): console.log("MARKE name t") */
+  marke(name: string): void { console.log("MARKE " + name + " " + this.t.toFixed(2)); }
+  spaeter(sek: number, tun: () => void): void { this.warten.push({ t: this.t + sek, tun }); }
+  private warten: { t: number; tun: () => void }[] = [];
   held(aussehen: Held["aussehen"], teile: string[], waffe: Held["waffe"] = "schwert"): Figur {
     const f = heldenFigur3D(this.motor.szene, "held.krieger", HOEHE, { aussehen, waffe, ich: true }, () => teile); this.figuren.push(f); return f; }
   /** Figur an eine Stelle setzen (Höhe aus dem Gelände) */
@@ -43,16 +55,21 @@ export class Buehne {
   async starten(behaelter: HTMLElement, fortschritt: (text: string, anteil: number) => void): Promise<void> {
     const m = this.motor; m.gieren = this.s.gieren; m.neigen = this.s.neigen; m.abstand = this.s.abstand; this.blick = { x: this.s.x, z: this.s.z };
     await m.start(behaelter, this.s.x, this.s.z, (t) => fortschritt(t, 0.3));
-    let fertig = false;
+    let fertig = false; const A = aufnahme(this.s); this.aufnahmeAb = A.ab;
     m.beimBild = (dt) => { if (this.laeuft) this.t += dt; this.s.schritt(this, dt, this.t); for (const f of this.figuren) f.schritt(dt * 1000, m.gieren);
-      if (AUTO && this.laeuft) { if (this.s.fahrt) [m.gieren, m.neigen, m.abstand] = fahrtBei(this.s.fahrt, this.t);
-        if (!fertig && this.t >= (this.s.dauer || 20)) { fertig = true; (window as unknown as { SZENE_FERTIG: boolean }).SZENE_FERTIG = true; console.log("SZENE_FERTIG"); } }
+      if (this.warten.length) { const jetzt = this.warten.filter((w) => w.t <= this.t); this.warten = this.warten.filter((w) => w.t > this.t); for (const w of jetzt) w.tun(); }
+      if (AUTO && this.laeuft && !this.spult) { const st = this.t - A.ab; if (A.fahrt) { const k = fahrtBei(A.fahrt, st); [m.gieren, m.neigen, m.abstand] = k; this.versatz.set(k[3], k[4]); }
+        if (!fertig && st >= A.dauer) { fertig = true; (window as unknown as { SZENE_FERTIG: boolean }).SZENE_FERTIG = true; console.log("SZENE_FERTIG"); } }
       m.held.x = this.blick.x + this.versatz.x; m.held.z = this.blick.z + this.versatz.y; };
     fortschritt("Figuren werden geladen …", 0.6); await this.s.aufbauen(this);
     const t0 = performance.now(); while (performance.now() - t0 < 60000) { const fertig = this.figuren.every((f) => !("vollstaendig" in f) || (f as { vollstaendig: boolean }).vollstaendig) && m.nahGebaut();
       if (fertig) break; await new Promise((r) => setTimeout(r, 200)); }
-    m.ladeschirm = false; this.steuerung(m.r.domElement); fortschritt("Bereit", 1); }
-  zuruecksetzen(): void { this.t = 0; this.s.zuruecksetzen(this); }
+    m.ladeschirm = false; this.steuerung(m.r.domElement); passenNeu(); fortschritt("Bereit", 1); }
+  zuruecksetzen(): void { this.t = 0; this.warten = []; this.s.zuruecksetzen(this); }
+  aufnahmeAb = 0; private spult = false;
+  /** Aufnahme ab einer Zeitmarke: die Handlung bis dahin ohne Bild vorspulen (Schritte zu 1/30 s), danach liegengebliebene Einblendungen weg */
+  vorspulen(bis: number): void { if (bis <= 0) return; this.spult = true; const m = this.motor, dt = 1 / 30; for (let i = 0; i < bis * 30 + 5 && this.t < bis - 1e-6; i++) m.beimBild!(Math.min(dt, bis - this.t)); /* höchstens so viele Schritte: setzt sich die Szene am Schleifenende zurück, endet das Spulen trotzdem */ this.spult = false;
+    document.querySelectorAll(".ez-splat, .ez-zahl3d, .ez-blase3d, #ez-xpdrops > *").forEach((e) => e.remove()); }
   /** freie Kamera: linke Maus/ein Finger drehen, rechte Maus oder Umschalt/zwei Finger verschieben, Rad/zwei Finger zoomen */
   private steuerung(el: HTMLElement): void {
     const m = this.motor, finger = new Map<number, { x: number; y: number }>(); let art = "", lx = 0, ly = 0, pinch = 0, mx = 0, my = 0;
@@ -82,10 +99,11 @@ export function seite(s: Szene, optionen: { geschlecht?: boolean } = {}): Buehne
   /* Einblendungen des Spiels (Aufstiegs-Banner, XP-Anzeige) hängen sich an body – in die Bühne holen, damit sie im gefilmten Bild liegen
      (die Bühne ist verschoben, fixierte Kinder richten sich daher nach ihr) */
   new MutationObserver(() => { for (const id of ["ez-stufe", "ez-xpdrops"]) void id; for (const e of [document.getElementById("ez-stufe"), document.getElementById("ez-xpdrops"), document.querySelector(".ez-handel")] as (HTMLElement | null)[]) { if (e && e.parentElement !== buehne) buehne.appendChild(e); } }).observe(document.body, { childList: true });
-  const passen = () => { const W = innerWidth, H = innerHeight; let w = W, h = H;
+  const FB = Number(Q.get("b")) || 0, FH = Number(Q.get("h")) || 0; /* feste Bildgröße in Bildpunkten (?b=1920&h=1080), Pixelverhältnis 1 */
+  const passen = () => { const W = innerWidth, H = innerHeight; let w = W, h = H; if (FB && FH) { buehne.style.width = FB + "px"; buehne.style.height = FH + "px"; if (b.motor.r) { b.motor.r.setPixelRatio(1); b.motor.groesse(); } return; }
     if (format === "quer") { w = Math.min(W, H * 16 / 9); h = w * 9 / 16; } else if (format === "hoch") { h = Math.min(H, W * 16 / 9); w = h * 9 / 16; }
     buehne.style.width = w + "px"; buehne.style.height = h + "px"; if (b.motor.r) b.motor.groesse(); };
-  addEventListener("resize", passen); passen();
+  addEventListener("resize", passen); passen(); passenNeu = passen;
   for (const [id, f] of [["f-auto", "auto"], ["f-quer", "quer"], ["f-hoch", "hoch"]]) $(id).addEventListener("click", () => { format = f; for (const k of ["f-auto", "f-quer", "f-hoch"]) $(k).setAttribute("aria-pressed", String(k === id)); passen(); });
   const start = $("start") as HTMLButtonElement, karte = $("karte"), hinweis = $("hinweis");
   void b.starten(buehne, (text, anteil) => { $("status").textContent = text; $("balken").style.width = Math.round(anteil * 100) + "%"; if (anteil >= 1) { start.disabled = false; start.textContent = "Start"; } }).catch((e) => { $("status").textContent = "Fehler beim Laden: " + e; console.error(e); });
@@ -93,7 +111,8 @@ export function seite(s: Szene, optionen: { geschlecht?: boolean } = {}): Buehne
   const zeigen = () => { karte.hidden = false; hinweis.hidden = true; hinweis.style.opacity = "1"; document.body.classList.remove("laeuft"); b.laeuft = false; };
   addEventListener("keydown", (e) => { if (e.key === "Escape") zeigen(); });
   buehne.addEventListener("dblclick", zeigen);
-  if (AUTO) { karte.hidden = true; hinweis.remove(); document.body.classList.add("auto"); const warte = () => { if (start.disabled) { setTimeout(warte, 100); return; } b.zuruecksetzen(); b.laeuft = true; }; warte(); }
+  if (AUTO) { karte.hidden = true; hinweis.remove(); document.body.classList.add("auto");
+    const warte = () => { if (start.disabled) { requestAnimationFrame(warte); return; } b.zuruecksetzen(); b.laeuft = true; b.vorspulen(b.aufnahmeAb); (window as unknown as { SZENE_LAEUFT: boolean }).SZENE_LAEUFT = true; console.log("SZENE_LAEUFT"); }; warte(); }
   void optionen; (window as unknown as { __b: Buehne }).__b = b;
   return b;
 }

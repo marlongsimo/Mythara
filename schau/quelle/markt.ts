@@ -17,18 +17,23 @@ function ablauf(b: Buehne) { const [ich, mira, sven, tilda, bram] = P, p: { t: n
   p.push({ t: 5.0, tun: () => sag(b, mira, `${ich.name}, hast du noch Schwarzeisenbarren?`) });
   p.push({ t: 7.0, tun: () => sag(b, ich, "Zehn Stück. Für 1.200?") });
   p.push({ t: 8.8, tun: () => sag(b, mira, "Abgemacht!") });
-  p.push({ t: 9.6, tun: () => stand(1, [], 0, false, false) });
+  p.push({ t: 9.6, tun: () => { b.marke("handel"); stand(1, [], 0, false, false); } });
   p.push({ t: 11.0, tun: () => stand(1, [barren], 0, false, false) });
   p.push({ t: 12.6, tun: () => stand(1, [barren], preis, false, false) });
   p.push({ t: 14.0, tun: () => stand(1, [barren], preis, false, true) });
   p.push({ t: 15.0, tun: () => stand(2, [barren], preis, false, false) });
   p.push({ t: 16.6, tun: () => stand(2, [barren], preis, true, false) });
-  p.push({ t: 17.8, tun: () => handel({ tat: "fertig" }) });
+  p.push({ t: 17.8, tun: () => { b.marke("handel_fertig"); handel({ tat: "fertig" }); } });
   p.push({ t: 18.6, tun: () => sag(b, mira, "Danke! Jetzt wird geschmiedet.") });
   p.push({ t: 20.0, tun: () => sag(b, bram, "Gratuliere zum Handel :)") });
   p.push({ t: 21.6, tun: () => sag(b, ich, "Viel Glück am Amboss!") });
   p.push({ t: 27, tun: () => b.zuruecksetzen() }); return p; }
-const b = seite({ dauer: 25, fahrt: [[0,0.4,0.5,9],[9,0.2,0.4,7],[18,0.6,0.45,8],[25,1.0,0.55,11]], x: 6447, z: 6436, gieren: 0.4, neigen: 0.5, abstand: 9,
+const b = seite({ shots: {
+    totale: { ab: 0, dauer: 6, kamera: [[0, 0.2, 0.65, 16], [6, 0.4, 0.5, 11]], inhalt: "Überblick: Spieler am Markt, erste Sprechblasen" },
+    gespraech: { ab: 4.5, dauer: 6, kamera: [[0, 0.1, 0.25, 6], [6, 0.35, 0.28, 5]], inhalt: "Arnulf und Mira verabreden den Handel (Sprechblasen)" },
+    handel: { ab: 9.3, dauer: 8, kamera: [[0, 0.4, 0.45, 9], [8, 0.55, 0.42, 8.5]], inhalt: "Handelsfenster: Angebot, Zusammenfassung, Annehmen" },
+    abschluss: { ab: 17.2, dauer: 6, kamera: [[0, 0.5, 0.3, 7], [6, 0.9, 0.35, 8]], inhalt: "Höhepunkt: Handel abgeschlossen (17,8 s), Dank und Glückwunsch" },
+    orbit: { ab: 0, dauer: 8, kamera: [[0, -0.3, 0.38, 10], [8, 1.5, 0.38, 10]], inhalt: "Kreisfahrt über den Markt" } }, dauer: 25, fahrt: [[0,0.4,0.5,9],[9,0.2,0.4,7],[18,0.6,0.45,8],[25,1.0,0.55,11]], x: 6447, z: 6436, gieren: 0.4, neigen: 0.5, abstand: 9,
   aufbauen(b) {
     const neu = (name: string, a: Parameters<Buehne["held"]>[0], teile: string[], w: "schwert" | "bogen" | "stab", x: number, y: number, blick: [number, number], runde?: [number, number][]) => {
       const s: Spieler = { name, f: b.held(a, teile, w), x, y, runde, i: 0, warte: 0, blick }; P.push(s); return s; };

@@ -30,18 +30,18 @@ function ablauf(b: Buehne): Schritt[] { const p: Schritt[] = [], T = BERG_TAKT_M
   p.push({ t, tun: () => berg_({ tat: "start", id: ADER.id, werkzeug: "spitzhacke_legendaer" }) });
   for (let i = 0; i < 6; i++) { t += T; const k = t; p.push({ t: k, tun: () => berg_({ tat: "hieb", id: ADER.id }) });
     if ([1, 2, 4, 5].includes(i)) p.push({ t: k + 0.05, tun: () => berg_({ tat: "erz", id: ADER.id, name: GEGENSTAENDE[A.ertrag].name, xp: A.xp, ...(i === 4 ? { splitter: 9 } : {}) }) });
-    if (i === 3) p.push({ t: k + 0.1, tun: () => berg_({ tat: "riss", id: ADER.id, ms: RISS_FENSTER_MS }) }); }
+    if (i === 3) p.push({ t: k + 0.1, tun: () => (b.marke("riss"), berg_({ tat: "riss", id: ADER.id, ms: RISS_FENSTER_MS })) }); }
   t += 0.8; p.push({ t, tun: () => { adern([ADER.id]); berg_({ tat: "stop", id: ADER.id, grund: "leer" }); } });
   /* 2) zur Esse gehen */
   t += 0.8; p.push({ t, tun: () => { gehen(b, TUER[0]); weg.push({ x: TUER[1].x, z: TUER[1].y }, { x: AN_ESSE.x, z: AN_ESSE.y }); } }); t += (laenge(b, ort, TUER[0]) + 1.1 + 2.5) / GEHEN_TEMPO + 0.6; const e = AN_ESSE;
   /* 3) schmelzen: zwei Schwarzeisenbarren */
-  const tb = BARREN.ticks * TICK_MS / 1000; p.push({ t, tun: () => hand({ tat: "start", rezept: BARREN.id, station: "esse", menge: 2, ms: BARREN.ticks * TICK_MS }) });
+  const tb = BARREN.ticks * TICK_MS / 1000; p.push({ t, tun: () => (b.marke("esse"), hand({ tat: "start", rezept: BARREN.id, station: "esse", menge: 2, ms: BARREN.ticks * TICK_MS })) });
   for (let i = 0; i < 2; i++) { t += tb; p.push({ t, tun: () => hand({ tat: "fertig", rezept: BARREN.id, name: GEGENSTAENDE[BARREN.ergebnis].name, xp: BARREN.xp, beruf: rezeptBeruf(BARREN), rest: 1 - i }) }); }
   t += 0.3; p.push({ t, tun: () => hand({ tat: "stop", rezept: BARREN.id }) });
   /* 4) zum Amboss, schmieden: ein Eiddolch (mit Glut) */
   t += 0.6; p.push({ t, tun: () => { weg = [{ x: AN_AMBOSS.x, z: AN_AMBOSS.y }]; } }); t += 1.6;
-  const td = DOLCH.ticks * TICK_MS / 1000; p.push({ t, tun: () => hand({ tat: "start", rezept: DOLCH.id, station: "amboss", menge: 1, ms: DOLCH.ticks * TICK_MS }) });
-  p.push({ t: t + td * 0.45, tun: () => hand({ tat: "glut", rezept: DOLCH.id, ms: 1500 }) });
+  const td = DOLCH.ticks * TICK_MS / 1000; p.push({ t, tun: () => (b.marke("amboss"), hand({ tat: "start", rezept: DOLCH.id, station: "amboss", menge: 1, ms: DOLCH.ticks * TICK_MS })) });
+  p.push({ t: t + td * 0.45, tun: () => (b.marke("glut"), hand({ tat: "glut", rezept: DOLCH.id, ms: 1500 })) });
   t += td; p.push({ t, tun: () => hand({ tat: "fertig", rezept: DOLCH.id, name: GEGENSTAENDE[DOLCH.ergebnis].name, xp: Math.round(DOLCH.xp * 1.5), glut: true, gespart: true, beruf: rezeptBeruf(DOLCH), rest: 0 }) });
   t += 0.3; p.push({ t, tun: () => hand({ tat: "stop", rezept: DOLCH.id }) });
   t += 4; p.push({ t, tun: () => b.zuruecksetzen() }); return p; }

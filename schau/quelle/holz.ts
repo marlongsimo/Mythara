@@ -15,11 +15,16 @@ function ablauf() { const T = HOLZ_TAKT_MS / 1000, p: { t: number; tun: () => vo
   p.push({ t: 0.6, tun: () => senden({ tat: "start", id: BAUM.id, werkzeug: "holzbeil_legendaer" }) });
   for (let i = 0; i < 7; i++) { const t = 0.6 + T * (i + 1); p.push({ t, tun: () => senden({ tat: "hieb", id: BAUM.id }) });
     if (i === 1 || i === 4) p.push({ t: t + 0.05, tun: () => senden({ tat: "stamm", id: BAUM.id, name: "Eibenstamm", xp: D.xp }) });
-    if (i === 3) p.push({ t: t + 0.1, tun: () => senden({ tat: "kern", id: BAUM.id, ms: KERN_FENSTER_MS }) });
-    if (i === 6) p.push({ t: t + 0.05, tun: () => { senden({ tat: "stamm", id: BAUM.id, name: "Eibenstamm", xp: D.xp, aufstieg: STUFE }); stufenBanner(`Du hast ${BERUF_NAME.holzfaellerei} Stufe ${STUFE} erreicht!`, BERUF_ZEICHEN.holzfaellerei || ""); } }); }
-  const ende = 0.6 + T * 7 + 0.9; p.push({ t: ende, tun: () => { liste([BAUM.id]); senden({ tat: "stop", id: BAUM.id, grund: "gefallen" }); } });
+    if (i === 3) p.push({ t: t + 0.1, tun: () => (b.marke("kernschlag"), senden({ tat: "kern", id: BAUM.id, ms: KERN_FENSTER_MS })) });
+    if (i === 6) p.push({ t: t + 0.05, tun: () => { senden({ tat: "stamm", id: BAUM.id, name: "Eibenstamm", xp: D.xp, aufstieg: STUFE }); b.marke("aufstieg"); stufenBanner(`Du hast ${BERUF_NAME.holzfaellerei} Stufe ${STUFE} erreicht!`, BERUF_ZEICHEN.holzfaellerei || ""); } }); }
+  const ende = 0.6 + T * 7 + 0.9; p.push({ t: ende, tun: () => { b.marke("faellt"); liste([BAUM.id]); senden({ tat: "stop", id: BAUM.id, grund: "gefallen" }); } });
   p.push({ t: ende + 7, tun: () => liste([]) }); p.push({ t: ende + 8.5, tun: () => { /* Schleife */ b.zuruecksetzen(); } }); return p; }
-const b = seite({ dauer: 20, fahrt: [[0,-0.7,0.38,9],[6,-0.3,0.3,6.5],[11,-0.9,0.35,6],[14,-0.7,0.5,10],[20,-0.4,0.45,11]], x: BAUM.x - 1, z: BAUM.y, gieren: -0.7, neigen: 0.38, abstand: 8,
+const b = seite({ shots: {
+    totale: { ab: 0, dauer: 6, kamera: [[0, -1.0, 0.6, 17], [6, -0.55, 0.45, 12]], inhalt: "Überblick: Held geht an die Eibe, erste Schläge" },
+    nah: { ab: 2, dauer: 6, kamera: [[0, -0.35, 0.16, 4.6], [6, -0.75, 0.2, 4.0]], inhalt: "Held halbnah, Beil und Späne" },
+    detail: { ab: 5.6, dauer: 4.5, kamera: [[0, -1.25, 0.22, 3.4, 0.45, 0], [4.5, -1.0, 0.28, 3.0, 0.45, 0]], inhalt: "Kernschlag: die blauen Adern der Eibe glühen auf (6,7 s)" },
+    aufstieg: { ab: 9.8, dauer: 6, kamera: [[0, -0.75, 0.3, 6.5], [6, -0.45, 0.42, 9]], inhalt: "Höhepunkt: Banner „Holzfällerei Stufe 30“ (11,2 s), die Eibe wird zum Stumpf (12,0 s)" },
+    orbit: { ab: 1, dauer: 8, kamera: [[0, -1.7, 0.35, 8.5], [8, 0.1, 0.35, 8.5]], inhalt: "langsame Kreisfahrt um Held und Eibe" } }, dauer: 20, fahrt: [[0,-0.7,0.38,9],[6,-0.3,0.3,6.5],[11,-0.9,0.35,6],[14,-0.7,0.5,10],[20,-0.4,0.45,11]], x: BAUM.x - 1, z: BAUM.y, gieren: -0.7, neigen: 0.38, abstand: 8,
   aufbauen(b) { held = b.held({ g: "mann", frisur: "undercut", bart: "vollbart", haar: "dunkelbraun", haut: "mittel" }, ["ruestung.brust.waldlaeufer.legendaer", "ruestung.beine.waldlaeufer.legendaer"], "schwert");
     ort.x = BAUM.x - 3; ort.y = BAUM.y + 0.5; holz = new HolzWelt({ motor: b.motor, ort, figur: held }); const s = holz.stelle(BAUM.x, BAUM.y); if (s) { ort.x = s.x; ort.y = s.y; } this.zuruecksetzen(b); },
   zuruecksetzen() { liste([]); senden({ tat: "stop", id: BAUM.id }); plan = ablauf(); naechster = 0; held.blick(BAUM.x - ort.x, BAUM.y - ort.y); held.setze("ruhe"); },
