@@ -13,6 +13,7 @@ import { handelNachricht, handelTakt, handelWeg, handelEinrichten } from "./hand
 import { ladenVerkauf } from "./verkauf";
 import { arbeitPruefen, type Arbeit } from "../../shared/arbeit";
 import { gaesteErlaubt, GAESTE_TEXT, GAESTE_CODE } from "../../shared/gaeste";
+import { istSchein } from "../../shared/lagerschein";
 import { Kanal, kanalRahmen } from "./kanal";
 import { WebSocket } from "ws";
 import { HELDEN, stufeAusEp } from "../../shared/config";
@@ -46,7 +47,7 @@ import { lichterEinrichten, lichtStart, lichtStop, lichtTakt, lichtWeg, verlosch
 import { krautEinrichten, krautStart, krautStop, krautTau, krautTakt, krautWeg, abgeschnittene } from "./kraeuter";
 import { fischEinrichten, fischStart, fischStop, fischTakt, fischWeg, fischMoment, leereFangstellen, wurmEinrichten, wurmStart, wurmStop, wurmTakt, wurmWeg, leereWurmstellen } from "./fischen";
 import { handwerkEinrichten, handwerkStart, handwerkStop, handwerkGlut, handwerkTakt, handwerkWeg, handwerkWahl } from "./handwerk";
-import { GEGENSTAENDE, VERBRAUCH, Verbrauch, fachG, anforderungFehlt } from "../../shared/gegenstaende";
+import { GEGENSTAENDE, VERBRAUCH, Verbrauch, fachG, fachD, anforderungFehlt } from "../../shared/gegenstaende";
 import { LAEDEN, LadenId, KAUF_WEIT, WAEHRUNG, ladenOffen } from "../../shared/laeden";
 import { HEILSTELLEN } from "../../shared/heilstellen";
 import { filtern } from "./wortfilter";
@@ -217,7 +218,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       else if (e.tat === "fallen" && hatFach) { if (s.wx === undefined || s.wy === undefined) fehler = "Erst ein paar Schritte gehen.";
         else { const f = herausnehmen(H.sb, s.nutzer, fach); if (!f) fehler = "Diesen Gegenstand gibt es im Rucksack nicht."; else if ("fehler" in f) fehler = f.fehler; else bodenDazu(s.ort, s.wx, s.wy, f.g, f.n, s.nutzer, FALLEN, Date.now(), f.d); } }
       else if (e.tat === "reisen" && hatFach) { /* #180: einmalige Reise (Wachtsiegel) – prüfen, verbrauchen, versetzen wie Wegstein und Fähre */
-        const inv = inventarVon(s.nutzer), f = inv && fach >= 0 ? inv.rucksack[fach] : null, g = f ? fachG(f) : "", R = g && GEGENSTAENDE[g] ? GEGENSTAENDE[g].reise : undefined;
+        const inv = inventarVon(s.nutzer), f0 = inv && fach >= 0 ? inv.rucksack[fach] : null, f = f0 && !istSchein(fachD(f0)) ? f0 : null /* Etappe 1: Lagerscheine sind nicht benutzbar */, g = f ? fachG(f) : "", R = g && GEGENSTAENDE[g] ? GEGENSTAENDE[g].reise : undefined;
         if (ankerholmLaeuft(s.nutzer)) fehler = INSEL_TEXT; /* auf Ankerholm geht keine Reise */
         else if (!R) fehler = "Damit kann man nicht reisen.";
         else if (kampfPruefer(s.nutzer)) fehler = "Mitten im Kampf geht das nicht.";
@@ -225,7 +226,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
         else if (!abgeben(H.sb, s.nutzer, g)) fehler = "Das Siegel ist nicht mehr da.";
         else { alleStop(s); teleportZiel(H, s.nutzer, R.x, R.y, R.region); s.wx = R.x; s.wy = R.y; senden(s, { t: "zurueck", x: R.x, y: R.y, text: R.text || `${GEGENSTAENDE[g].name} – du reist.` }); } }
       else if (e.tat === "trinken" && hatFach) { /* Trank: erst prüfen (volles Leben?), dann aus dem Rucksack nehmen und heilen */
-        const inv = inventarVon(s.nutzer), f = inv && fach >= 0 ? inv.rucksack[fach] : null, G = f ? GEGENSTAENDE[fachG(f)] : undefined, V = G && G.trank ? VERBRAUCH[G.trank] : undefined;
+        const inv = inventarVon(s.nutzer), f0 = inv && fach >= 0 ? inv.rucksack[fach] : null, f = f0 && !istSchein(fachD(f0)) ? f0 : null /* Etappe 1: Lagerscheine sind nicht benutzbar */, G = f ? GEGENSTAENDE[fachG(f)] : undefined, V = G && G.trank ? VERBRAUCH[G.trank] : undefined;
         const essen = Boolean(V && V.art === "Essen"), bissen = bissenZuletzt.get(s.nutzer) || 0;
         if (!G || !V) fehler = "Das kann man nicht trinken.";
         else if (essen && jetzt - bissen < BISSEN_MS) fehler = "Du kaust noch."; /* Essen: kleine Abklingzeit je Bissen (3 Ticks) */
@@ -317,7 +318,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       else if (kiste && !KISTE_TATEN.has(String(e.tat))) fehler = "An der Bankkiste kannst du nur ablegen und abheben.";
       else if (e.tat === "ein" && g && n >= 0) fehler = bankEinzahlen(H.sb, s.nutzer, g, n, Number(e.tab) || 0);
       else if (e.tat === "tab" && g) fehler = bankReiter(H.sb, s.nutzer, g, Number(e.tab));
-      else if (e.tat === "ab" && g && n >= 0) fehler = bankAbheben(H.sb, s.nutzer, g, n, Number.isInteger(e.fach) ? Number(e.fach) : undefined); /* fach: welches Bankfach (gleicher Gegenstand mit Daten) */
+      else if (e.tat === "ab" && g && n >= 0) fehler = bankAbheben(H.sb, s.nutzer, g, n, Number.isInteger(e.fach) ? Number(e.fach) : undefined, (e as { schein?: unknown }).schein === true); /* fach: welches Bankfach (gleicher Gegenstand mit Daten); schein: als Lagerschein (Etappe 1, Schalter aus) */
       else if (e.tat === "alles" && (e.was === "rucksack" || e.was === "ausruestung")) fehler = bankAlles(H.sb, s.nutzer, e.was);
       else if (e.tat === "tauschen") fehler = bankTauschen(H.sb, s.nutzer, Number(e.a), Number(e.b)); /* #117: zwei Felder tauschen (Ziehen) */
       else if (e.tat === "platzhalter") fehler = bankPlatzhalterSetzen(H.sb, s.nutzer, e.platzhalter === true); /* #117: Schalter Platzhalter an/aus */

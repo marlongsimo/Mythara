@@ -467,7 +467,7 @@ export function startAusruestung(w: Startwaffe): Partial<Record<Platz, string>> 
 }
 export const RUCKSACK_PLAETZE = 24;
 /** Daten je Exemplar (Phase 5a): ladungen = Ladungen einer Waffe (Splitterbinden, Phase 5b); gebunden = Questlohn, gehört dem Spieler (nicht handelbar, #65) */
-export interface Daten { ladungen?: number; gebunden?: boolean; /** #180: Art der Ladung (fehlt: Splitter; „gruen“: Treffer heilen selten 1 LP) – geht mit der letzten Ladung */ ladungArt?: LadungArt }
+export interface Daten { ladungen?: number; gebunden?: boolean; /** Etappe 1 (Entwurf, shared/lagerschein.ts): ein Lagerschein – stapelt in einem Fach, ist nicht benutzbar, an der Bank einzulösen */ schein?: boolean; /** #180: Art der Ladung (fehlt: Splitter; „gruen“: Treffer heilen selten 1 LP) – geht mit der letzten Ladung */ ladungArt?: LadungArt }
 /** #180: Arten der Waffenladung außer der gewöhnlichen (Splitter) */
 export type LadungArt = "gruen";
 /** #180 Grüne Ladung: so oft heilt ein Treffer, und so viel */
@@ -479,9 +479,9 @@ export const fachN = (f: Fach): number => (typeof f === "string" ? 1 : f.n);
 export const fachD = (f: Fach): Daten | undefined => (typeof f === "string" ? undefined : f.d);
 /** Daten aus unbekannter Quelle prüfen (Speicherstand, Bank, Boden): nur bekannte Felder, Ladungen 1 … 1000; leer = undefined */
 export function datenPruefen(roh: unknown): Daten | undefined { if (!roh || typeof roh !== "object") return undefined; const o = roh as Record<string, unknown>, d: Daten = {};
-  const l = Math.floor(Number(o.ladungen)); if (l > 0) { d.ladungen = Math.min(1000, l); if (o.ladungArt === "gruen") d.ladungArt = "gruen"; /* #180 */ } if (o.gebunden === true) d.gebunden = true; return Object.keys(d).length ? d : undefined; }
+  const l = Math.floor(Number(o.ladungen)); if (l > 0) { d.ladungen = Math.min(1000, l); if (o.ladungArt === "gruen") d.ladungArt = "gruen"; /* #180 */ } if (o.gebunden === true) d.gebunden = true; if (o.schein === true) d.schein = true; return Object.keys(d).length ? d : undefined; }
 /** Gleiche Daten (beide ohne = gleich) */
-export const datenGleich = (a?: Daten, b?: Daten): boolean => (a?.ladungen || 0) === (b?.ladungen || 0) && Boolean(a?.gebunden) === Boolean(b?.gebunden) && (a?.ladungArt || "") === (b?.ladungArt || "");
+export const datenGleich = (a?: Daten, b?: Daten): boolean => (a?.ladungen || 0) === (b?.ladungen || 0) && Boolean(a?.gebunden) === Boolean(b?.gebunden) && (a?.ladungArt || "") === (b?.ladungArt || "") && Boolean(a?.schein) === Boolean(b?.schein);
 /** Geladen (Splitterbinden): Ladungen > 0 */
 export const geladen = (d?: Daten): boolean => Boolean(d && d.ladungen && d.ladungen > 0);
 /** Darf das gehandelt werden? Nicht: Questgegenstände (untauschbar), gebundener Questlohn, geladene Waffen */
@@ -489,7 +489,7 @@ export const handelbar = (g: string, d?: Daten): boolean => Boolean(GEGENSTAENDE
 /** Darf das auf den Boden? Geladene Waffen nicht (Kanon) */
 export const ablegbar = (_g: string, d?: Daten): boolean => !geladen(d);
 /** Name zum Anzeigen: geladene Waffen heißen „… (s)“ */
-export const anzeigeName = (g: string, d?: Daten): string => (GEGENSTAENDE[g] ? GEGENSTAENDE[g].name : g) + (geladen(d) ? " (s)" : "");
+export const anzeigeName = (g: string, d?: Daten): string => (d && d.schein ? "Lagerschein: " : "") + (GEGENSTAENDE[g] ? GEGENSTAENDE[g].name : g) + (geladen(d) ? " (s)" : "");
 
 /* ---------- Verbrauchsgegenstände (Tränke) ----------
  * Noch nicht im Rucksack und noch ohne Wirkung im Kampf: das Leben im Kampf rechnet der Spielserver (shared/sim.ts) – das Trinken braucht dort einen eigenen Befehl.

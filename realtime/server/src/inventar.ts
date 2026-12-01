@@ -24,6 +24,7 @@ import { berufeUmstellen, UMSTELLUNG_SCHMIEDEN } from "../../shared/berufe";
 import { Startwaffe } from "../../shared/aussehen";
 import { BANK_PLAETZE, BANK_MAX, BANK_REITER } from "../../shared/bank";
 import { REISEKARTE, reiseTag, reiseMerker } from "../../shared/wegstein";
+import { LAGERSCHEIN_AN, SCHEIN_MAX, istSchein, scheinMoeglich } from "../../shared/lagerschein";
 
 type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
 export interface Inv { angelegt: Partial<Record<Platz, string>>; /** Daten der angelegten Exemplare (Phase 5a: Ladungen der Waffe, gebunden) */ angelegtD?: Partial<Record<Platz, Daten>>; /** #220: immer RUCKSACK_PLAETZE Fächer, leer = null */ rucksack: (Fach | null)[]; v?: number; /** Bank (shared/bank.ts): [Gegenstand, Menge, Daten?] – stapelt bei gleichen Daten */ bank?: BankFach[]; /** Reiter der Bank: Gegenstand → 1 … BANK_REITER (fehlt = ohne Reiter) */ bankTabs?: Record<string, number>; /** #117: Platzhalter an – wer alles abhebt, behält das Feld (Menge 0) */ bankPlatzhalter?: boolean; /** XP der Berufe (Holzfällerei …), nur der Server schreibt */ berufe?: Record<string, number>; /** Ladungen (shared/splitterbinden.ts): Gegenstand → Zahl, z. B. { wegstein: 10 } – nicht am Gegenstand, damit Stapel und Bank einfach bleiben */ ladungen?: Record<string, number>; /** laufende Wirkungen (shared/wirkungen.ts, Phase 3b) */ wirkungen?: Wirkung[]; /** einmalige Umstellungen, die schon geschehen sind (shared/berufe.ts) */ merker?: string[];
@@ -34,7 +35,7 @@ export interface Warten { r: string; n: number; fertig: number }
 const INV_STAND = 3;
 /** #220: Hilfen für den Rucksack mit festen Fächern */
 const leererRucksack = (): (Fach | null)[] => Array.from({ length: RUCKSACK_PLAETZE }, () => null);
-const gVon = (f: Fach | null | undefined): string => (f ? fachG(f) : ""), nVon = (f: Fach | null | undefined): number => (f ? fachN(f) : 0);
+const gVon = (f: Fach | null | undefined): string => (f ? fachG(f) : ""), /** Etappe 1: wie gVon, aber ein Lagerschein zählt nicht (nicht benutzbar) */ nutzG = (f: Fach | null | undefined): string => (f && !istSchein(fachD(f)) ? fachG(f) : ""), nVon = (f: Fach | null | undefined): number => (f ? fachN(f) : 0);
 const freiIn = (R: (Fach | null)[]): number => R.reduce((s, f) => s + (f ? 0 : 1), 0);
 const istFach = (i: unknown): i is number => Number.isInteger(i) && (i as number) >= 0 && (i as number) < RUCKSACK_PLAETZE;
 /** Der Rucksack ohne Lücken (für ältere Browser) */
@@ -49,6 +50,8 @@ export function fachAusBefehl(nutzer: string, m: { fach?: unknown; i?: unknown }
 /** Ein Bankfach: Gegenstand, Menge und (Phase 5a) Daten je Exemplar */
 export type BankFach = [string, number] | [string, number, Daten];
 const dKopie = (d?: Daten): Daten | undefined => (d ? { ...d } : undefined);
+/** Etappe 1: Daten ohne den Lagerschein-Merker (Bank, Einlösen) */
+const ohneSchein = (d?: Daten): Daten | undefined => { if (!d || !d.schein) return d; const x: Daten = { ...d }; delete x.schein; return Object.keys(x).length ? x : undefined; };
 /** Ladungen nur an Waffen ab Selten (Phase 5b) – sonst fallen sie weg */
 const datenFuer = (g: string, d?: Daten): Daten | undefined => { if (!d) return undefined; const G = GEGENSTAENDE[g], x: Daten = { ...d }; if (x.ladungen && !(G && G.waffe && WAFFE_LADEN[G.seltenheit])) delete x.ladungen; if (!x.ladungen) delete x.ladungArt; /* #180: die Art geht mit der Ladung */ return Object.keys(x).length ? x : undefined; };
 interface Eintrag { inv: Inv; waffe: Startwaffe; uhr?: ReturnType<typeof setTimeout>; hoerer: Set<(inv: Inv) => void> }
@@ -56,7 +59,7 @@ const je = new Map<string, Eintrag>(), laedt = new Map<string, Promise<Eintrag |
 const kopie = (i: Inv): Inv => ({ angelegt: { ...i.angelegt }, ...(i.angelegtD ? { angelegtD: Object.fromEntries(Object.entries(i.angelegtD).map(([k, d]) => [k, { ...d }])) } : {}), rucksack: i.rucksack.map((f) => (f === null ? null : typeof f === "string" ? f : f.d ? { ...f, d: { ...f.d } } : { ...f })), v: i.v, ...(i.bank ? { bank: i.bank.map((b) => (b[2] ? [b[0], b[1], { ...b[2] }] : [b[0], b[1]]) as BankFach) } : {}), ...(i.bankTabs ? { bankTabs: { ...i.bankTabs } } : {}), ...(i.bankPlatzhalter ? { bankPlatzhalter: true } : {}), ...(i.berufe ? { berufe: { ...i.berufe } } : {}), ...(i.ladungen ? { ladungen: { ...i.ladungen } } : {}), ...(i.wirkungen ? { wirkungen: i.wirkungen.map((w) => ({ ...w, werte: { ...w.werte } })) } : {}), ...(i.merker ? { merker: [...i.merker] } : {}), ...(i.warten ? { warten: { ...i.warten } } : {}), ...(i.pets ? { pets: [...i.pets] } : {}), ...(i.petAktiv ? { petAktiv: i.petAktiv } : {}) });
 /** Bank aus unbekannter Quelle prüfen: nur bekannte Gegenstände, ganze Mengen 1 … BANK_MAX, jeder Gegenstand einmal, höchstens BANK_PLAETZE */
 function bankPruefen(roh: unknown): BankFach[] { const b: BankFach[] = []; if (!Array.isArray(roh)) return b;
-  for (const f of roh) { if (!Array.isArray(f)) continue; const g = String(f[0]), n = Math.floor(Number(f[1])), d = datenFuer(g, datenPruefen(f[2])); if (!GEGENSTAENDE[g] || !(n >= 0)) continue;
+  for (const f of roh) { if (!Array.isArray(f)) continue; const g = String(f[0]), n = Math.floor(Number(f[1])), d = ohneSchein(datenFuer(g, datenPruefen(f[2]))) /* in der Bank gibt es keine Lagerscheine */; if (!GEGENSTAENDE[g] || !(n >= 0)) continue;
     if (n === 0) { if (!b.some((x) => x[0] === g) && b.length < BANK_PLAETZE) b.push([g, 0]); continue; } /* #117: Platzhalter (Menge 0, ohne Daten) */
     { const p = b.findIndex((x) => x[0] === g && x[1] === 0); if (p >= 0) { b[p] = d ? [g, Math.min(BANK_MAX, n), d] : [g, Math.min(BANK_MAX, n)]; continue; } }
     const da = b.find((x) => x[0] === g && datenGleich(x[2], d)); if (da) da[1] = Math.min(BANK_MAX, da[1] + n); else if (b.length < BANK_PLAETZE) b.push(d ? [g, Math.min(BANK_MAX, n), d] : [g, Math.min(BANK_MAX, n)]); }
@@ -70,7 +73,9 @@ export function invPruefen(roh: unknown, waffe: Startwaffe): Inv {
   for (const { id } of PLAETZE) { const g = o.angelegt[id]; if (typeof g === "string" && GEGENSTAENDE[g] && GEGENSTAENDE[g].platz === id) { angelegt[id] = g; const d = datenFuer(g, datenPruefen(rohD[id])); if (d) angelegtD[id] = d; } }
   const fachAus = (f: unknown): Fach | null => { const g = typeof f === "string" ? f : f && typeof f === "object" ? String((f as { g?: unknown }).g) : "", G = GEGENSTAENDE[g]; if (!G) return null;
     const d = typeof f === "string" ? undefined : datenFuer(g, datenPruefen((f as { d?: unknown }).d)); /* Phase 5a: Daten je Exemplar bleiben erhalten */
-    if (G.stapel) { const n = Math.max(1, Math.min(G.stapel, Math.floor(Number(typeof f === "string" ? 1 : (f as { n?: unknown }).n) || 1))); return d ? { g, n, d } : { g, n }; } return d ? { g, n: 1, d } : g; };
+    if (d && d.schein && !scheinMoeglich(g, d)) delete d.schein; /* Etappe 1: nur Erlaubtes bleibt Schein */
+    const grenze = d && d.schein ? SCHEIN_MAX : G.stapel;
+    if (grenze) { const n = Math.max(1, Math.min(grenze, Math.floor(Number(typeof f === "string" ? 1 : (f as { n?: unknown }).n) || 1))); return d && Object.keys(d).length ? { g, n, d } : { g, n }; } return d && Object.keys(d).length ? { g, n: 1, d } : g; };
   /* #220: ab v3 liegt jedes Ding in seinem Fach (null = leer); ein älterer Stand ist eine kompakte Liste und kommt auf Fach 0 … n−1. Was keinen eigenen Platz hat, kommt ins erste freie Fach */
   const v0 = Number((o as { v?: unknown }).v) || 1, rucksack = leererRucksack(), uebrig: Fach[] = [];
   o.rucksack.forEach((f, k) => { const x = f === null || f === undefined ? null : fachAus(f); if (!x) return; if (v0 >= 3 && k < RUCKSACK_PLAETZE && !rucksack[k]) rucksack[k] = x; else uebrig.push(x); });
@@ -134,6 +139,7 @@ export function inventarSichern(sb: Sb, nutzer: string): void { const e = je.get
 /* ───────── Aktionen (Rückgabe: Fehlertext für den Spieler oder null) ───────── */
 /** Anlegen aus Fach i (#220: das Abgelegte kommt in dieses Fach; was zusätzlich weg muss – Nebenhand bei Zweihand –, ins erste freie; ein Schild legt die Zweihandwaffe in sein Fach) */
 export function anlegen(sb: Sb, nutzer: string, i: number): string | null { const e = je.get(nutzer); if (!e) return "Kein Inventar."; const R = e.inv.rucksack, f = istFach(i) ? R[i] : null, g = gVon(f), G = g ? GEGENSTAENDE[g] : null; if (!f || !g || !G) return "Diesen Gegenstand gibt es im Rucksack nicht.";
+  if (istSchein(fachD(f))) return "Einen Lagerschein kannst du nicht anlegen – löse ihn an der Bank ein."; /* Etappe 1 */
   if (!G.platz) return "Das kann man nicht anlegen.";
   /* Zweihänder und Speer belegen auch die Nebenhand; ein Schild bei angelegter Zweihandwaffe legt die Waffe ab. Was weg muss, kommt in den Rucksack. */
   const W = e.inv.angelegt.waffe, wegPlatz: Platz | null = G.zweihand && e.inv.angelegt.nebenhand ? "nebenhand" : G.platz === "nebenhand" && W && GEGENSTAENDE[W] && GEGENSTAENDE[W].zweihand ? "waffe" : null;
@@ -164,8 +170,9 @@ export function herausnehmen(sb: Sb, nutzer: string, i: number): { g: string; n:
 /** d: Daten je Exemplar (Phase 5a) – gestapelt wird nur mit gleichen Daten, Geladenes nie */
 function einlegen(e: Eintrag, g: string, n: number, d0?: Daten): number { const G = GEGENSTAENDE[g]; if (!G || n < 1) return 0; let rest = n; const d = datenFuer(g, d0), mit = (x: Fach) => (d ? { ...(x as object), d: { ...d } } as Fach : x);
   const R = e.inv.rucksack; /* #220: Stapel auffüllen, dann das erste freie Fach */
-  if (G.stapel && !geladen(d)) { for (const f of R) if (f && typeof f !== "string" && f.g === g && f.n < G.stapel && datenGleich(f.d, d)) { const k = Math.min(rest, G.stapel - f.n); f.n += k; rest -= k; if (!rest) break; }
-    for (let p = R.indexOf(null); rest > 0 && p >= 0; p = R.indexOf(null, p + 1)) { const k = Math.min(rest, G.stapel); R[p] = mit({ g, n: k }); rest -= k; } }
+  const grenze = istSchein(d) ? SCHEIN_MAX : G.stapel; /* Etappe 1: ein Lagerschein stapelt auch, was sonst nicht stapelt */
+  if (grenze && !geladen(d)) { for (const f of R) if (f && typeof f !== "string" && f.g === g && f.n < grenze && datenGleich(f.d, d)) { const k = Math.min(rest, grenze - f.n); f.n += k; rest -= k; if (!rest) break; }
+    for (let p = R.indexOf(null); rest > 0 && p >= 0; p = R.indexOf(null, p + 1)) { const k = Math.min(rest, grenze); R[p] = mit({ g, n: k }); rest -= k; } }
   else for (let p = R.indexOf(null); rest > 0 && p >= 0; p = R.indexOf(null, p + 1)) { R[p] = d ? { g, n: 1, d: { ...d } } : g; rest--; }
   return n - rest; }
 export function aufnehmen(sb: Sb, nutzer: string, g: string, n: number, melden = true, d?: Daten): number { const e = je.get(nutzer); if (!e || !GEGENSTAENDE[g] || n < 1) return 0;
@@ -176,9 +183,9 @@ export function bedingungErfuellt(nutzer: string, name: string): boolean { const
 /** Wer erfahren will, was jemand in den Rucksack bekommt (Quests: das Schriftstück) */
 export const AUFGENOMMEN: ((nutzer: string, g: string, n: number) => void)[] = [];
 /** Trägt er diesen Gegenstand im Rucksack? */
-export function hat(nutzer: string, g: string): boolean { const e = je.get(nutzer); return Boolean(e && e.inv.rucksack.some((f) => gVon(f) === g)); }
+export function hat(nutzer: string, g: string): boolean { const e = je.get(nutzer); return Boolean(e && e.inv.rucksack.some((f) => nutzG(f) === g)); }
 /** Einen Gegenstand aus dem Rucksack abgeben (Quest: Beweis übergeben). Zurück: ob es ihn gab */
-export function abgeben(sb: Sb, nutzer: string, g: string): boolean { const e = je.get(nutzer); if (!e) return false; const i = e.inv.rucksack.findIndex((f) => gVon(f) === g); if (i < 0) return false;
+export function abgeben(sb: Sb, nutzer: string, g: string): boolean { const e = je.get(nutzer); if (!e) return false; const i = e.inv.rucksack.findIndex((f) => nutzG(f) === g); if (i < 0) return false; /* Lagerscheine gibt man nicht ab */
   const f = e.inv.rucksack[i]!; if (typeof f !== "string" && f.n > 1) f.n--; else e.inv.rucksack[i] = null; geaendert(sb, nutzer, e); return true; }
 
 /** Reisekarte (#102): ist der freie Sprung heute noch frei (Karte im Rucksack oder angelegt)? */
@@ -191,7 +198,7 @@ export function wartenVon(nutzer: string): Warten | null { const e = je.get(nutz
 /** Auftrag setzen (null: abgeholt) – gespeichert wie der Rucksack */
 export function wartenSetzen(sb: Sb, nutzer: string, w: Warten | null): void { const e = je.get(nutzer); if (!e) return; if (w) e.inv.warten = { ...w }; else delete e.inv.warten; geaendert(sb, nutzer, e); }
 /** Wie viele davon im Rucksack liegen (alle Fächer zusammen) */
-export function anzahlVon(nutzer: string, g: string): number { const e = je.get(nutzer); return e ? e.inv.rucksack.reduce((n, f) => n + (gVon(f) === g ? nVon(f) : 0), 0) : 0; }
+export function anzahlVon(nutzer: string, g: string): number { const e = je.get(nutzer); return e ? e.inv.rucksack.reduce((n, f) => n + (nutzG(f) === g ? nVon(f) : 0), 0) : 0; } /* Lagerscheine zählen nicht (nicht benutzbar) */
 /** Passt ein weiteres Stück davon in den Rucksack? */
 export function platzFuer(nutzer: string, g: string): boolean { const e = je.get(nutzer), G = GEGENSTAENDE[g]; if (!e || !G) return false;
   return e.inv.rucksack.includes(null) || Boolean(G.stapel && e.inv.rucksack.some((f) => f && typeof f !== "string" && f.g === g && !f.d && f.n < G.stapel!)); }
@@ -204,7 +211,7 @@ export function bezahlen(sb: Sb, nutzer: string, waehrung: string, n: number): s
 /** Kaufen: preis Stück der Währung abgeben, dann den Gegenstand in den Rucksack (alles oder nichts). Zurück: Fehlertext oder null */
 export function kaufen(sb: Sb, nutzer: string, g: string, preis: number, waehrung: string): string | null { const e = je.get(nutzer); if (!e) return "Kein Inventar."; if (!GEGENSTAENDE[g] || GEGENSTAENDE[g].untauschbar) return "Das gibt es hier nicht."; /* nicht tauschbar: nur als Questbelohnung */
   const hat = anzahlVon(nutzer, waehrung); if (hat < preis) return `Dafür fehlen dir ${preis - hat} ${GEGENSTAENDE[waehrung] ? GEGENSTAENDE[waehrung].name : waehrung}.`;
-  let rest = preis; for (let i = e.inv.rucksack.length - 1; i >= 0 && rest > 0; i--) { const f = e.inv.rucksack[i]; if (!f || fachG(f) !== waehrung) continue; const n = fachN(f), k = Math.min(n, rest); rest -= k;
+  let rest = preis; for (let i = e.inv.rucksack.length - 1; i >= 0 && rest > 0; i--) { const f = e.inv.rucksack[i]; if (!f || fachG(f) !== waehrung || istSchein(fachD(f))) continue; const n = fachN(f), k = Math.min(n, rest); rest -= k;
     if (k >= n) e.inv.rucksack[i] = null; else (f as { g: string; n: number }).n = n - k; }
   if (!platzFuer(nutzer, g)) { aufnehmen(sb, nutzer, waehrung, preis, false); return "Der Rucksack ist voll."; } /* Geld zurück (es lag eben noch drin, also passt es) */
   aufnehmen(sb, nutzer, g, 1, false); geaendert(sb, nutzer, e); return null; }
@@ -250,7 +257,7 @@ export function handelTauschen(sb: Sb, a: string, b: string, la: Posten[], sa: n
   const na = nachTausch(ea, la, sa, lb, sb2), nb = nachTausch(eb, lb, sb2, la, sa); if (!na || !nb) return "Für den Tausch fehlt Platz im Rucksack.";
   ea.inv = na.inv; eb.inv = nb.inv; geaendert(sb, a, ea); geaendert(sb, b, eb); return null; }
 /** Einen Trank aus Fach i nehmen (eins vom Stapel). Zurück: die Trank-Art (VERBRAUCH) oder null */
-export function trankNehmen(sb: Sb, nutzer: string, i: number): string | null { const e = je.get(nutzer); if (!e) return null; const f = istFach(i) ? e.inv.rucksack[i] : null; if (!f) return null; const G = GEGENSTAENDE[fachG(f)];
+export function trankNehmen(sb: Sb, nutzer: string, i: number): string | null { const e = je.get(nutzer); if (!e) return null; const f = istFach(i) ? e.inv.rucksack[i] : null; if (!f || istSchein(fachD(f))) return null; const G = GEGENSTAENDE[fachG(f)];
   if (!G || !G.trank) return null; if (typeof f !== "string" && f.n > 1) f.n--; else e.inv.rucksack[i] = null; geaendert(sb, nutzer, e); return G.trank; }
 /** Einen genommenen Trank zurücklegen (das Trinken ging nicht) */
 export function trankZurueck(sb: Sb, nutzer: string, g: string): void { aufnehmen(sb, nutzer, g, 1); }
@@ -298,7 +305,7 @@ export function berufXp(nutzer: string, beruf: string): number { const e = je.ge
 export function berufXpDazu(sb: Sb, nutzer: string, beruf: string, n: number): number { statXp(nutzer, beruf, n); /* #217 */ const e = je.get(nutzer); if (!e || !(n > 0)) return berufXp(nutzer, beruf);
   const b = e.inv.berufe || (e.inv.berufe = {}); b[beruf] = Math.min(200_000_000, Math.round((b[beruf] || 0) + n)); geaendert(sb, nutzer, e); return b[beruf]; }
 /* ───────── #170 Skilling-Pets (shared/pets.ts): Gegenstand im Rucksack (KANON fd1014fd0); pets = die je gefundenen (je Beruf nur eins), petAktiv = wer gerade folgt ───────── */
-const petImRucksack = (e: Eintrag, id: string): boolean => e.inv.rucksack.some((f) => gVon(f) === petGegenstand(id));
+const petImRucksack = (e: Eintrag, id: string): boolean => e.inv.rucksack.some((f) => nutzG(f) === petGegenstand(id));
 const petIrgendwo = (e: Eintrag, id: string): boolean => petImRucksack(e, id) || bankVon(e).some((b) => b[0] === petGegenstand(id) && b[1] > 0);
 /** Folgen nur, solange der Gegenstand im Rucksack ist (in die Bank gelegt: es geht mit) */
 /** Wer ein Pet vor dem Umbau (nur im Spielerstand) gefunden hat, bekommt es einmal als Gegenstand – in den Rucksack, sonst in die Bank */
@@ -321,7 +328,7 @@ export function petAktivSetzen(sb: Sb, nutzer: string, id: string | null): strin
 /** Gegenstände, die der Held trägt (Rucksack und angelegt) – für Werkzeuge */
 /** Hat man es irgendwo – Rucksack, angelegt oder in der Bank (Questgegenstände zurückgeben, wenn verloren) */
 export function besitztIrgendwo(nutzer: string, g: string): boolean { const e = je.get(nutzer); return Boolean(e && (besitzt(nutzer).includes(g) || (e.inv.bank || []).some(([b, n]) => b === g && n > 0))); }
-export function besitzt(nutzer: string): string[] { const e = je.get(nutzer); if (!e) return []; return [...kompakt(e.inv.rucksack).map(fachG), ...Object.values(e.inv.angelegt).filter((g): g is string => Boolean(g))]; }
+export function besitzt(nutzer: string): string[] { const e = je.get(nutzer); if (!e) return []; return [...kompakt(e.inv.rucksack).filter((f) => !istSchein(fachD(f))).map(fachG) /* Lagerscheine sind kein Werkzeug */, ...Object.values(e.inv.angelegt).filter((g): g is string => Boolean(g))]; }
 /** Freie Rucksackfächer */
 export function freieFaecher(nutzer: string): number { const e = je.get(nutzer); return e ? freiIn(e.inv.rucksack) : 0; }
 
@@ -346,16 +353,17 @@ function einzahlen(e: Eintrag, g: string, n: number): string | null { const hat 
   const B = bankVon(e), fach = B.find((b) => b[0] === g); if (!fach && B.length >= BANK_PLAETZE) return "Deine Bank ist voll.";
   const menge = Math.min(n > 0 ? n : hat, hat, BANK_MAX - (fach ? fach[1] : 0)); if (menge <= 0) return "Davon passt nichts mehr in die Bank.";
   /* je Fach mit seinen Daten (Phase 5a): gleiche Daten landen im selben Bankfach; neue Fächer nur, solange Platz ist */
-  let rest = menge; for (let i = e.inv.rucksack.length - 1; i >= 0 && rest > 0; i--) { const f = e.inv.rucksack[i]; if (!f || fachG(f) !== g) continue; const d = fachD(f), ziel = B.find((b) => b[0] === g && datenGleich(b[2], d));
+  let rest = menge; for (let i = e.inv.rucksack.length - 1; i >= 0 && rest > 0; i--) { const f = e.inv.rucksack[i]; if (!f || fachG(f) !== g) continue; const d = ohneSchein(fachD(f)) /* Etappe 1: die Bank löst Lagerscheine auf */, ziel = B.find((b) => b[0] === g && datenGleich(b[2], d));
     const platz = ziel ? -1 : B.findIndex((b) => b[0] === g && b[1] === 0); /* #117: ein Platzhalter nimmt den Gegenstand an seinem Platz auf */
     if (!ziel && platz < 0 && B.length >= BANK_PLAETZE) continue; const k = Math.min(fachN(f), rest, BANK_MAX - (ziel ? ziel[1] : 0)); if (k <= 0) continue; rest -= k;
     if (k >= fachN(f)) e.inv.rucksack[i] = null; else (f as { g: string; n: number }).n -= k; if (ziel) ziel[1] += k; else if (platz >= 0) B[platz] = d ? [g, k, { ...d }] : [g, k]; else B.push(d ? [g, k, { ...d }] : [g, k]); }
   return rest >= menge ? "Deine Bank ist voll." : null; }
 /** Abheben: n Stück von g aus der Bank in den Rucksack (n ≤ 0 = alle, so viele passen). Zurück: Fehler-/Hinweistext oder null */
 /** fach: Index des Bankfachs (gleicher Gegenstand mit verschiedenen Daten, z. B. zwei geladene Waffen) – sonst das erste mit g */
-export function bankAbheben(sb: Sb, nutzer: string, g: string, n: number, fach?: number): string | null { const e = je.get(nutzer); if (!e) return "Kein Inventar.";
+export function bankAbheben(sb: Sb, nutzer: string, g: string, n: number, fach?: number, alsSchein = false): string | null { const e = je.get(nutzer); if (!e) return "Kein Inventar.";
   const B = bankVon(e), i = fach !== undefined && Number.isInteger(fach) && B[fach] && B[fach][0] === g && B[fach][1] > 0 ? fach : B.findIndex((b) => b[0] === g && b[1] > 0); if (i < 0) return "Das liegt nicht in deiner Bank.";
-  const will = Math.min(n > 0 ? n : B[i][1], B[i][1]), k = einlegen(e, g, will, B[i][2]); if (!k) return "Dein Rucksack ist voll.";
+  if (alsSchein && LAGERSCHEIN_AN && !scheinMoeglich(g, B[i][2])) return `${GEGENSTAENDE[g].name} kann kein Lagerschein werden.`;
+  const schein = alsSchein && LAGERSCHEIN_AN, will = Math.min(n > 0 ? n : B[i][1], B[i][1]), k = einlegen(e, g, will, schein ? { ...(B[i][2] || {}), schein: true } : B[i][2]); if (!k) return "Dein Rucksack ist voll."; /* Etappe 1: „als Lagerschein abheben“ (Schalter aus: wie bisher) */
   B[i][1] -= k; if (B[i][1] <= 0) { if (e.inv.bankPlatzhalter && !B.some((b, j) => j !== i && b[0] === g)) B[i] = [g, 0]; /* #117: Platzhalter bleibt stehen */ else { B.splice(i, 1); reiterOrdnen(e.inv); } } geaendert(sb, nutzer, e); return k < will ? "Nicht alles passte in den Rucksack." : null; }
 /** Alles einzahlen: den ganzen Rucksack oder die ganze angelegte Ausrüstung. Zurück: Fehler-/Hinweistext oder null */
 export function bankAlles(sb: Sb, nutzer: string, was: "rucksack" | "ausruestung"): string | null { const e = je.get(nutzer); if (!e) return "Kein Inventar."; let fehler: string | null = null, etwas = false;
