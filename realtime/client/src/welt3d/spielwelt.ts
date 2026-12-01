@@ -10,7 +10,7 @@
  * Standard seit 22.11.2026 – ?welt3d=0 schaltet auf einem Gerät zurück in die 2D-Welt (gemerkt), ?welt3d=1 wieder in die 3D-Welt.
  */
 import { arbeitMelden, arbeitVon } from "../arbeit";
-import { bossWahlBitten, chatSystem, fluestern, ichName, untersuchtMelden, mitKonto, weltIch, questGeladen, questStandB } from "../welt";
+import { weltBetreten, bossWahlBitten, chatSystem, fluestern, ichName, untersuchtMelden, mitKonto, weltIch, questGeladen, questStandB } from "../welt";
 import { markeDa, stufenSchluessel } from "../../../shared/stadtstufen";
 import { schalterAn } from "../../../shared/quests";
 import { SPRUENGE, INSTANZEN } from "../../../shared/bosse";
@@ -40,7 +40,7 @@ import { dialogOffen, gespraechMit, schliessen as dialogSchliessen } from "../di
 /** So weit darf man sich während eines Gesprächs entfernen (Felder) */
 const GESPRAECH_WEIT = 5;
 /** #139: Gegner, deren Lager so nah am Startplatz liegen (Felder), lädt der Browser vor dem Ladeschirm-Ende; höchstens so lange (ms) wartet der Ladeschirm zusätzlich; die festen Modelle danach im Hintergrund */
-const VORLADEN_WEIT = 80, LADEN_MAX_MS = 12000, VORWAERMEN = ["bandit3d", "mooshocker3d", "waldgolem3d", "banditenboss3d", "stadtwache3d"];
+const VORLADEN_WEIT = 64, LADEN_MAX_MS = 12000, VORWAERMEN = ["bandit3d", "mooshocker3d", "waldgolem3d", "banditenboss3d", "stadtwache3d"];
 import { HaendlerWelt } from "./haendler3d";
 import { BankWelt } from "./bank3d";
 import { SchiffWelt } from "./schiffe3d";
@@ -73,7 +73,8 @@ import type { ChunkDaten, Region, Ausgang, Spawnzone, Interaktion } from "../../
 import { aktiverHeld } from "../held";
 import { angelegteEbenen, inventarVomServerDa, inventar, petBitten } from "../inventar";
 import { tempoMal } from "../../../shared/wirkungen";
-import { PetFigur } from "./npc3d";
+import { PetFigur, npcRestLaden, npcOffen, npcNahBereit, gpuVormerken } from "./npc3d";
+import { weltBereitMelden } from "../ladezeit";
 import { PETS, petGegenstand } from "../../../shared/pets";
 /* angelegtes Beil / angelegte Spitzhacke: in der Hand zeigen */
 import { serverZusatz } from "../gruppe";
@@ -133,9 +134,11 @@ export class Spielwelt3D implements WeltKern {
     const w = (await (await fetch(WELT.daten + "welt.json?t=" + Math.floor(Date.now() / 60000))).json()) as WeltIndex; WELT.stand = w.stand || "";
     for (const g of WELT.gesperrteRegionen) delete w.regionen[g]; this.index = w;
     for (const r of Object.values(w.regionen)) for (let j = 0; j < r.region.chunks[1]; j++) for (let i = 0; i < r.region.chunks[0]; i++) this.gueltig.add(chunkName(r.region.ursprung[0] + i, r.region.ursprung[1] + j));
-    const s = this.startPunkt(); this.ort = { ...s }; await this.strom(true); const frei = this.raster.naechstFrei(s); if (frei) this.ort = { x: frei.x, y: frei.y };
+    const s = this.startPunkt(); this.ort = { ...s };
+    { const r = this.regionBei(s.x, s.y); if (r) weltBetreten(r.region.id, {}); } /* Ladezeit 01.12.: die Weltverbindung gleich öffnen, parallel zu Kacheln und Modellen (Anmeldung, Inventar und Queststand kommen so früher) – die Hand reicht regionBetreten nach */
+    await this.strom(true); performance.mark("ez:raster"); const frei = this.raster.naechstFrei(s); if (frei) this.ort = { x: frei.x, y: frei.y };
     document.body.classList.add("dorf", "stadt", "welt3d"); $("#ez-dorf-titel").style.display = "none"; $("#ez-dorf-hilfe").textContent = HANDY ? "Tippen: dorthin gehen · ziehen: Kamera drehen · zwei Finger: Zoom" : "Klick: dorthin gehen · ziehen: Kamera drehen · Mausrad: Zoom";
-    await this.motor.start(behaelter, this.ort.x, this.ort.y);
+    await this.motor.start(behaelter, this.ort.x, this.ort.y); performance.mark("ez:motor");
     const h = aktiverHeld(); this.figur = heldenFigur3D(this.motor.szene, MODUL[this.held] || "held.krieger", HOEHE, h ? { ...h, ich: true } : null, angelegteEbenen); /* eigener Held: 3D-Modell */
     addEventListener("ez-held-neu", () => { const n = aktiverHeld(); if (!n) return; const alt = this.figur, w = alt.blickWinkel; /* #207 Nias Salon: neues Aussehen – die Figur tauschen, ohne neu zu laden */
       this.figur = heldenFigur3D(this.motor.szene, MODUL[this.held] || "held.krieger", HOEHE, { ...n, ich: true }, angelegteEbenen); this.figur.blick(Math.cos(w), Math.sin(w)); alt.entfernen(this.motor.szene); });
@@ -147,11 +150,11 @@ export class Spielwelt3D implements WeltKern {
       addEventListener("orientationchange", spaeter); addEventListener("resize", spaeter); if (window.visualViewport) window.visualViewport.addEventListener("resize", spaeter); }
     { const sturm = new Schneesturm(this.motor); this.motor.nachNebel = (dt, fog) => { sturm.schritt(dt, this.ort.x, this.ort.y, this.motor.hoehe(this.ort.x, this.ort.y), stufenAn("frostkrone_frei"), fog); this.sperrHinweis(); }; } /* #186 Schneesturm vor der Frostkrone */
     this.eingaben(); this.motor.beimBild = (dt) => this.bild(dt); this.motor.beimKlick = (x, z) => { if (!this.gesperrt) this.gehe(x, z); };
-    /* erst die ersten Bilder zeichnen (dabei übersetzt der Browser die Shader – das hält die Seite kurz an), dann mit dem Server verbinden:
-       sonst käme die Anmeldung zu spät und der Server schlösse die Verbindung */
+    /* die ersten Bilder zeichnen (dabei übersetzt der Browser die Shader – das hält die Seite kurz an). Die Weltverbindung ist da schon offen;
+       der Server wartet seit 01.12. bis zu 20 s auf die Anmeldung (server/src/welt.ts), das reicht auch für langsame Geräte */
     this.motor.r.compile(this.motor.szene, this.motor.kamera); await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(null))));
     const warm = new URLSearchParams(location.search).get("vorwaermen") !== "0"; /* #139: die Gegner um den Startplatz vorladen, bevor der Ladeschirm geht; die übrigen festen Modelle danach */
-    const vorab = warm ? this.vorwaermen(this.gegnerUm(this.ort.x, this.ort.y)) : Promise.resolve(); if (warm) setTimeout(() => void this.vorwaermen(VORWAERMEN), 2500);
+    const vorab = warm ? this.vorwaermen(this.gegnerUm(this.ort.x, this.ort.y)) : Promise.resolve(); /* die übrigen festen Modelle erst nach „Welt bereit“ (unten) */
     this.motor.ausbauDa = (m) => markeDa(m, stufenAn); addEventListener("ez-quest", () => this.stufenPruefen());
     this.quest = new QuestWelt(this); this.sperrenNeu(); /* Quest 01 (shared/quest01.ts) */
     this.haendler = new HaendlerWelt(this); /* Händler am Marktplatz (shared/laeden.ts) */
@@ -164,17 +167,29 @@ export class Spielwelt3D implements WeltKern {
     addEventListener("ez-getrunken", () => { const f = this.figur as { trinken?: () => number }; if (f.trinken) f.trinken(); }); /* Trank: Hand zum Mund */
     addEventListener("keydown", (e) => { if (e.key === "Shift" && !e.repeat && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) this.sprint(); }); /* Umschalt: Sprint an/aus */
     addEventListener("ez-zurueck", (e) => { const m = (e as CustomEvent).detail as { x: number; y: number }; if (typeof m.x === "number" && typeof m.y === "number") this.springen(m.x, m.y); }); /* ohne Freigabe hinter der Sperre: zurück */
-    this.profil(); anschluss3D.betreten(this); musikStarten(); /* Hintergrundmusik (musik.ts) */
-    (window as unknown as Record<string, unknown>).EZW = Object.assign((window as unknown as { EZW?: object }).EZW || {}, { szene: this, welt3d: this, ort: () => this.ort, raster: this.raster, gehe: (x: number, y: number) => this.gehe(x, y),
+    this.profil(); anschluss3D.betreten(this);
+    (window as unknown as Record<string, unknown>).EZW = Object.assign((window as unknown as { EZW?: object }).EZW || {}, { szene: this, welt3d: this, ort: () => this.ort, raster: this.raster, gehe: (x: number, y: number) => this.gehe(x, y), npcOffen, /* Ladezeit 01.12., für Prüfungen */
       /* #67, für Prüfungen */ arbeit: { melden: arbeitMelden, von: arbeitVon, zeigt: (n: string) => { const z = anschluss3D.kampfArbeitZeigt(n); if (z) return z; const m = (this as unknown as { mit?: { figuren?: Map<number, { d: { n: string }; ar?: { zeigt: string } }> } }).mit; for (const f of (m && m.figuren ? m.figuren.values() : [])) if (f.d.n === n) return f.ar ? f.ar.zeigt : ""; return ""; } } });
     /* den Ladebildschirm erst wegnehmen, wenn der eigene Held samt Ausrüstung dasteht – sonst sieht man ihn ein paar Sekunden nicht und die Ausrüstung springt später dazu (höchstens 8 s warten) */
     await new Promise<void>((ok) => { const t0 = performance.now(), pruefen = () => { const f = this.figur as { vollstaendig?: boolean; geladen: boolean };
       const konto = mitKonto(), ausruestungBekannt = konto === false || (konto === true && inventarVomServerDa()); /* mit Konto: erst wenn der Server das Inventar geschickt hat, steht fest, was angelegt ist */
       if (((f.vollstaendig ?? f.geladen) && ausruestungBekannt) || performance.now() - t0 > 8000) ok(); else setTimeout(pruefen, 50); }; pruefen(); });
+    performance.mark("ez:figur"); musikStarten(); /* Hintergrundmusik (musik.ts) – erst wenn die Figur steht (Ladezeit 01.12.) */
     /* #139: dazu die Bilder von Rucksack und Ausrüstung, die Gegnermodelle um den Startplatz und die erste Lage der Kampfwelt – zusammen höchstens LADEN_MAX_MS */
     { const t0 = performance.now(), bereit = new Promise<void>((ok) => { const p = () => { const b = anschluss3D.kampfBereit(); if (b !== false || performance.now() - t0 > LADEN_MAX_MS) ok(); else setTimeout(p, 50); }; p(); });
-      await Promise.race([Promise.all([rucksackVorladen().catch(() => undefined), vorab.catch(() => undefined), bereit]), new Promise((ok) => setTimeout(ok, LADEN_MAX_MS))]); }
-    fertig();
+      const mark = (n: string) => () => { performance.mark("ez:" + n); };
+      /* Ladezeit 01.12.: alles im Sichtradius steht vor „Welt bereit“ – Figuren (npc3d.ts) und alle Chunks im Bauradius fertig gebaut (wie vorher; geholt wird von innen nach außen) */
+      const gebaut = new Promise<void>((ok) => { const p = () => { if (this.motor.nahGebaut() || performance.now() - t0 > LADEN_MAX_MS) ok(); else setTimeout(p, 50); }; p(); });
+      /* danach die Shader der Szene übersetzen, solange der Ladeschirm noch darüber liegt, und zweimal zeichnen (lädt auch die Bilder auf die Grafikkarte) */
+      const leute = npcNahBereit(this.ort.x, this.ort.y).then(async () => { try { this.motor.r.compile(this.motor.szene, this.motor.kamera); } catch { /* egal */ } await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(null)))); });
+      await Promise.race([Promise.all([rucksackVorladen().catch(() => undefined).then(mark("rucksack")), vorab.catch(() => undefined).then(mark("gegner")), bereit.then(mark("kampf")), gebaut.then(mark("chunks")), leute.then(mark("leute"))]), new Promise((ok) => setTimeout(ok, LADEN_MAX_MS))]); }
+    /* das erste volle Bild noch unter dem Ladeschirm zusammensetzen lassen (Entscheidung 01.12.): der Ladeschirm wird kaum merklich durchscheinend,
+       damit der Browser die 3D-Fläche darunter schon zeichnet und zusammensetzt – erst danach blendet er aus (sonst hängt das erste Bild nach dem Ausblenden) */
+    { const vorhang = document.getElementById("ez-start"); if (vorhang && !vorhang.hidden) { vorhang.style.opacity = "0.985"; for (let i = 0; i < 3; i++) await new Promise((ok) => requestAnimationFrame(() => ok(null))); await new Promise((ok) => setTimeout(ok, 120)); vorhang.style.opacity = ""; } }
+    performance.mark("ez:bereit"); this.motor.ladeschirm = false; fertig(); weltBereitMelden();
+    /* Ladezeit 01.12.: erst jetzt im Hintergrund die übrigen Figuren der Welt (npc3d.ts) und die festen Gegnermodelle */
+    /* die festen Gegner nur laden (Entpacken im Worker) und ihre Bilder verteilt auf die Grafikkarte – kein Zeichendurchgang wie beim Vorwärmen, der ruckeln würde */
+    npcRestLaden(); if (warm) void (async () => { for (const d of VORWAERMEN) { try { gpuVormerken((await vorlage(d)).szene); } catch { /* fehlt: beim ersten Auftritt */ } } })();
   }
 
   /* ───────────── Start und Regionen (wie welt/welt.ts) ───────────── */
@@ -233,13 +248,13 @@ export class Spielwelt3D implements WeltKern {
   sperrenNeu() { for (const d of this.daten.values()) if (d !== "holt") this.raster.dazu(d); for (const [x0, y0, x1, y1] of this.alleSperren()) this.raster.sperren(x0, y0, x1, y1); }
   /* ───────────── Gehraster: die Daten der Chunks um den Helden ───────────── */
   async strom(warten = false): Promise<void> {
-    const cx = Math.floor(this.ort.x / C), cy = Math.floor(this.ort.y / C), auftraege: Promise<void>[] = [];
+    const cx = Math.floor(this.ort.x / C), cy = Math.floor(this.ort.y / C), auftraege: Promise<void>[] = [], nah: Promise<void>[] = [];
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const n = chunkName(cx + dx, cy + dy); if (!this.gueltig.has(n) || this.daten.has(n)) continue; this.daten.set(n, "holt");
       auftraege.push(fetch(weltDatei(n + ".json")).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<ChunkDaten>; })
         .then((d) => { if (this.daten.get(n) !== "holt") return; this.daten.set(n, d); this.raster.dazu(d); for (const [x0, y0, x1, y1] of this.alleSperren()) this.raster.sperren(x0, y0, x1, y1); })
-        .catch(() => { this.daten.delete(n); })); }
+        .catch(() => { this.daten.delete(n); })); if (Math.max(Math.abs(dx), Math.abs(dy)) <= 1) nah.push(auftraege[auftraege.length - 1]); }
     for (const [n, d] of this.daten) if (d !== "holt" && Math.max(Math.abs(d.cx - cx), Math.abs(d.cy - cy)) > 3) { this.daten.delete(n); this.raster.weg_damit(d.cx, d.cy); }
-    if (warten) await Promise.all(auftraege);
+    if (warten) await Promise.all(nah); /* Ladezeit 01.12.: beim Start nur auf die 3×3 Chunks um den Helden warten, die übrigen kommen nebenher */
   }
 
   /* ───────────── Eingaben ───────────── */
