@@ -5,6 +5,7 @@
  *   · Aktiver Moment (Kernschlag / Riss): die Adern glühen hell – das Ziel schnell antippen.
  *   · Leer (gefällt / erschöpft) ist ein Ziel für alle, bis es nachwächst. Die Felder der Ziele sperrt das Gehraster (werkzeug/welt/lichtungen.mjs).
  */
+import { nachbarfelder, nebenan } from "../../../shared/nebenan";
 import { arbeitMelden } from "../arbeit";
 import * as THREE from "three";
 import { gltfLader } from "./gltf";
@@ -21,6 +22,7 @@ export interface SammelEinstellung {
   ziele: SammelZiel3D[]; def: (art: string) => SammelDef3D; bitten: (tat: string, id?: string) => void;
   /** Nachrichtennamen des Servers */ tatErtrag: string; tatMoment: string; grundLeer: string;
   werkzeugUrl: (g: string) => string; werkzeugStandard: string; /** Clip des Werkzeugschlags ("" = Einhand-Hieb) */ clip: string;
+  /** #214: nur von den vier angrenzenden Feldern (N, O, S, W) – Holzfällen, Bergbau */ nurNebenan?: boolean;
   /** Größe als Höhe (Bäume) oder längste Seite (Adern) */ massArt: "hoehe" | "laenge"; /** Krone durchsichtig, wenn der Held darunter steht */ durchsicht: boolean; spanFarbe: number;
   /** ohne Modell: selbst gebautes Bild – „wellen“ (Kreise auf dem Wasser, Fischen) oder „erde“ (frisches Erdhäufchen, Würmer) */ prozedural?: "wellen" | "erde"; /** leere (ruhende) Ziele gar nicht antippbar (Fischen: die Fische sind weg, das Wasser ist nur Wasser) */ leerUnsichtbar?: boolean; /** Angeln: Rute bleibt in der Hand (held3d.angeln), Auswerfen beim Start, Einholen beim Fang – nur mit diesem Werkzeug */ angelnMit?: string; /** Ziel gerade für diesen Spieler da? (Wehrkolk nur mit Quest-Schalter) */ sichtbar?: (id: string) => boolean;
   texte: { tun: (d: SammelDef3D) => string; start: (d: SammelDef3D, art: (f: "nom" | "akk" | "ein") => string) => string; moment: string; momentKnopf: string; leerKnopf: string;
@@ -107,11 +109,14 @@ export class SammelWelt {
   stelle(x: number, y: number): { x: number; y: number; text: string; tat: () => void; da: () => boolean; mehr: { text: string; sym: string; tat: () => void }[] } | null {
     let best: Bild | null = null, bd = 1.5; for (const a of this.alle.values()) { if (this.E.leerUnsichtbar && (this.weg.has(a.z.id) || (this.E.sichtbar && !this.E.sichtbar(a.z.id)))) continue; const d = Math.hypot(a.z.x - x, a.z.y - y); if (d < bd) { bd = d; best = a; } } if (!best) return null;
     const E = this.E, a = best, D = E.def(a.z.art), art = artikel(D.weiblich), o = this.u.ort, dx = o.x - a.z.x, dy = o.y - a.z.y, l = Math.hypot(dx, dy) || 1; let sx = a.z.x + (dx / l) * 1.4, sy = a.z.y + (dy / l) * 1.4;
+    if (E.nurNebenan) { /* #214: Standplatz auf einem der vier Nachbarfelder (frei, dem Helden am nächsten), nicht über Eck */ let bn = 1e9;
+      for (const [px, py] of nachbarfelder(a.z.x, a.z.y)) { if (!this.u.motor.frei(px, py)) continue; const d = Math.hypot(px - o.x, py - o.y); if (d < bn) { bn = d; sx = px; sy = py; } }
+      if (bn === 1e9) { const [px, py] = nachbarfelder(a.z.x, a.z.y).sort((p, q) => Math.hypot(p[0] - o.x, p[1] - o.y) - Math.hypot(q[0] - o.x, q[1] - o.y))[0]; sx = px; sy = py; } }
     if (E.prozedural === "wellen") { /* Fangstelle im Wasser: das nächste begehbare Ufer-Feld (bei schmalen Gräben läge der Punkt sonst noch im Wasser) */ let bu = 1e9;
       for (let ix = -2; ix <= 2; ix++) for (let iy = -2; iy <= 2; iy++) { const px = Math.floor(a.z.x) + ix + 0.5, py = Math.floor(a.z.y) + iy + 0.5; if (Math.hypot(px - a.z.x, py - a.z.y) > 2.05 || !this.u.motor.frei(px, py)) continue;
         const d = Math.hypot(px - o.x, py - o.y); if (d < bu) { bu = d; sx = px; sy = py; } } }
     const mom = this.moment && this.moment.id === a.z.id && performance.now() < this.moment.bis, leer = this.weg.has(a.z.id);
-    return { x: sx, y: sy, text: mom ? E.texte.momentKnopf : leer ? E.texte.leerKnopf : E.texte.tun(D), da: () => Math.hypot(a.z.x - this.u.ort.x, a.z.y - this.u.ort.y) <= 2.0,
+    return { x: sx, y: sy, text: mom ? E.texte.momentKnopf : leer ? E.texte.leerKnopf : E.texte.tun(D), da: () => (E.nurNebenan ? nebenan(this.u.ort.x, this.u.ort.y, a.z.x, a.z.y) : Math.hypot(a.z.x - this.u.ort.x, a.z.y - this.u.ort.y) <= 2.0),
       tat: () => { if (mom) { this.moment = null; E.bitten(E.tatMoment); return; } if (leer) { chatSystem(E.texte.leerAnsehen(D, art)); return; } if (this.aktiv === a.z.id) return; E.bitten("start", a.z.id); },
       mehr: [{ text: "Untersuchen", sym: "🔍", tat: () => { chatSystem(D.xp ? `${D.name}: ${E.berufName} ${D.level}, ${D.xp} XP ${E.texte.je}.` : `${D.name}: kann man pflücken.`); gegenstandUntersuchen(D.ertrag); } }] }; }
   /** Wo die Ziele stehen (Antippen am Bildschirm: das ganze Ziel zählt) */
