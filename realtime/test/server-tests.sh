@@ -119,6 +119,7 @@ TESTS=(
   messer
   beutetabellen
   fach-luecke-welt
+  wiki-bauen
   update
   update-welt
   tod-welt

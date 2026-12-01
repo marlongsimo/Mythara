@@ -24,8 +24,14 @@ const seiten = []; const schreib = (pfad, html) => { writeFileSync(join(BASIS, p
 /* ───── Hilfen ───── */
 const gbild = (id) => (existsSync(join(WURZEL, `img/wiki/gegner/${id}.webp`)) ? `img/wiki/gegner/${id}.webp` : undefined);
 const vw = (g, art = "gegenstand") => (G[g] ? { id: g, name: G[g].name, bild: G[g].bild, seltenheit: G[g].seltenheit, art } : { id: g, name: g, art });
+/* Ergebnis eines Rezepts: meist ein Gegenstand; „ladung:<g>“ lädt einen Gegenstand (Wegstein), „ladung:@waffe“/„entladen:@waffe“ die angelegte Waffe (Splitterbinden) */
 const BERUF_NAME = Object.fromEntries(D.BERUFE.map((b) => [b.id, b.name]));
 const berufAn = (station) => (D.BERUFE.find((b) => (b.stationen || []).includes(station)) || {});
+const erg = (r) => { const e = r.ergebnis, m = /^([a-z]+):(.+)$/.exec(e); if (!m) return vw(e);
+  if (m[1] === "ladung" && G[m[2]]) return { ...vw(m[2]), name: `Ladung: ${G[m[2]].name}` };
+  /* kein Gegenstand (Waffe laden/entladen, Merker wie „Splitterkern eingesetzt“): Verweis auf den Beruf des Rezepts */
+  const B = BERUF_NAME[r.beruf] ? r.beruf : (berufAn(r.station).id || "handwerk");
+  return { id: B, art: "beruf", name: m[2] === "@waffe" ? (m[1] === "entladen" ? "Angelegte Waffe entladen" : "Ladung für die angelegte Waffe") : (r.name || r.id.replace(/_/g, " ")) }; };
 const STATION = { esse: "Esse", amboss: "Amboss", werkbank: "Werkbank", bindestein: "Bindestein", feuer: "Lagerfeuer", backofen: "Backofen", herd: "Herd", kessel: "Kessel", brunnen: "Brunnen", raeucherhuette: "Räucherhütte", hand: "im Rucksack" };
 const rezeptBeruf = (r) => BERUF_NAME[r.beruf] || berufAn(r.station).name || (r.station === "hand" ? "Handwerk" : "");
 const ORT = (id) => { const p = id.split("_")[0]; return { troedler: "", haferstedt: "Haferstedt", netzbucht: "Netzbucht", sandquell: "Sandquell", graufurt: "Graufurt", steinhag: "Steinhag", rotlehm: "Rotlehm", fahleweiten: "Fahle Weiten", dornhag: "Dornhag", tafelrast: "Tafelrast" }[p] ?? "Waldmark"; };
@@ -46,12 +52,12 @@ for (const [id, g] of Object.entries(G)) {
     herkunft: { laeden: (imLaden[id] || []).map(({ name, ort, preis }) => ({ name, ort, preis })),
       rezepte: D.REZEPTE.filter((r) => r.ergebnis === id && !r.quest).map((r) => ({ station: STATION[r.station] || r.station, level: r.level, beruf: rezeptBeruf(r), zutaten: r.zutaten.map((z) => ({ ...vw(z.g[0]), n: z.n })) })),
       drops: vonGegner[id] || [] },
-    verwendung: D.REZEPTE.filter((r) => !r.quest && r.zutaten.some((z) => z.g.includes(id))).map((r) => ({ ergebnis: vw(r.ergebnis), station: STATION[r.station] || r.station, level: r.level, beruf: rezeptBeruf(r) })) })); }
+    verwendung: D.REZEPTE.filter((r) => !r.quest && r.zutaten.some((z) => z.g.includes(id))).map((r) => ({ ergebnis: erg(r), station: STATION[r.station] || r.station, level: r.level, beruf: rezeptBeruf(r) })) })); }
 
 /* ───── Berufe ───── */
 for (const B of D.BERUFE) { const rs = D.REZEPTE.filter((r) => !r.quest && (r.beruf === B.id || (B.stationen || []).includes(r.station) || (r.station === "hand" && B.id === "handwerk"))).sort((a, b) => a.level - b.level);
   schreib(`wiki/beruf/${B.id}.html`, V.beruf({ id: B.id, name: B.name, symbol: B.symbolKlein || B.symbol, text: B.wofuer,
-    rezepte: rs.map((r) => ({ level: r.level, ergebnis: vw(r.ergebnis), zutaten: r.zutaten.map((z) => ({ ...vw(z.g[0]), n: z.n })), werkzeug: r.werkzeug ? vw(r.werkzeug) : undefined, station: STATION[r.station] || r.station, xp: r.xp, ticks: r.ticks })) })); }
+    rezepte: rs.map((r) => ({ level: r.level, ergebnis: erg(r), zutaten: r.zutaten.map((z) => ({ ...vw(z.g[0]), n: z.n })), werkzeug: r.werkzeug ? vw(r.werkzeug) : undefined, station: STATION[r.station] || r.station, xp: r.xp, ticks: r.ticks })) })); }
 
 /* ───── Gegner und Bosse ───── */
 for (const [id, M] of Object.entries(D.MONSTER)) { if (M.unsichtbar) continue;
