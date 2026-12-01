@@ -192,10 +192,14 @@ export const PFLANZEN: Record<PflanzenArt, PflanzenDef> = {
   hanf: { art: "hanf", name: "Hanf", level: 1, xp: 0, lo: 200, hi: 255, fall: 0.3, nachwachsen: 15, ertrag: "hanf", modell: P + "hanf.glb", leer: P + "hanf-geerntet.glb", hoehe: 1.3 },
 };
 export interface Pflanze { id: string; art: PflanzenArt; x: number; y: number }
-/** Osthof: Flachs auf dem westlichen, Hanf auf dem mittleren Acker (je 8 Pflanzen) */
+/** Osthof: Flachs auf dem westlichen, Hanf auf dem mittleren Acker (je 8 Pflanzen); dazu der Heckenhof (je 8) */
 export const PFLANZEN_STANDORTE: Pflanze[] = [
   ...[6506.5, 6509.5, 6512.5, 6515.5].flatMap((x, i) => [6412.5, 6416.5].map((y, j) => ({ id: `flachs_${i * 2 + j + 1}`, art: "flachs" as const, x, y }))),
   ...[6546.5, 6549.5, 6552.5, 6555.5].flatMap((x, i) => [6410.5, 6414.5].map((y, j) => ({ id: `hanf_${i * 2 + j + 1}`, art: "hanf" as const, x, y }))),
+  /* Heckenhof (Wunsch des Nutzers 1.12.: „Heckenhof pflückbar machen“): Acker südlich des Zauns, Felder von Welt (jede zweite Spalte frei als Gasse,
+     Reihe 6815 frei am Zaun, Vogelscheuche und die Krähen-Stelle von „Saat und Krähen“ frei) – Flachs im Westen, Hanf im Osten, je 8 */
+  ...([[6470, 6816], [6472, 6816], [6474, 6816], [6476, 6816], [6470, 6819], [6472, 6819], [6474, 6819], [6476, 6819]] as const).map(([x, y], i) => ({ id: `flachs_hh_${i + 1}`, art: "flachs" as const, x: x + 0.5, y: y + 0.5 })),
+  ...([[6482, 6816], [6484, 6816], [6486, 6816], [6488, 6816], [6482, 6819], [6484, 6819], [6482, 6822], [6484, 6822]] as const).map(([x, y], i) => ({ id: `hanf_hh_${i + 1}`, art: "hanf" as const, x: x + 0.5, y: y + 0.5 })),
 ];
 export const pflanze = (id: string): Pflanze | undefined => PFLANZEN_STANDORTE.find((p) => p.id === id);
 export const PFLUECK_TAKT_MS = 1500, PFLUECK_WEIT = 1.8;
