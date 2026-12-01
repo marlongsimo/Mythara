@@ -107,13 +107,18 @@ BEWEGUNGEN += [
     ("gehen_bogen", None, True, "Walk", [K(0, **BOGEN)]),
     ("laufen_bogen", None, True, "Run", [K(0, **BOGEN)]),
     ("schild_laufen", None, True, "Walk", [K(0, **SCHILD, faustR=0.85, handR=(0, 22, 0))]),
-    # Speer: beide Hände am Schaft (linke vorn), zurückziehen, gerade nach vorn stoßen
+    # Speer (Wunsch des Nutzers 1.12.): aus der aufrechten Haltung nach vorn kippen, linke Hand greift den Schaft, zurückziehen, gerade nach vorn
+    # stoßen, zurück und wieder aufrichten
     ("stich2h", 1.0, False, None, [
-        K(0.00, waffeR=(-0.18, -0.16, -0.14, 0.45, -0.85, 0.2), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.24, faustR=1, faustL=1, **NULL),
-        K(0.26, becken=(0, 0, -12), becken_pos=(0, 0.03, -0.02), ruecken=(2, 0, -12), kopf=(0, 0, 20), waffeR=(-0.22, -0.09, -0.14, 0.45, -0.85, 0.2), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.24, fussL=(0, -0.06, 0, 0, 0)),
-        K(0.44, becken=(6, 0, 14), becken_pos=(0, -0.16, -0.07), ruecken=(10, 0, 16), kopf=(-4, 0, -20), waffeR=(-0.06, -0.24, -0.08, -0.1, -0.93, 0.3), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.12, fussL=(0, -0.34, 0, 0, 0), fussR=(0, 0.04, 0, 12, 18)),
-        K(0.58, waffeR=(-0.06, -0.25, -0.08, -0.1, -0.93, 0.3), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.12),
-        K(1.00, waffeR=(-0.18, -0.16, -0.14, 0.45, -0.85, 0.2), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.24, **NULL),
+        K(0.00, **AUFRECHT, **NULL, greifL=None, faustL=0.45, armL=(0, 0, 0), ellL=(0, 0)),
+        K(0.16, waffeR=(-0.22, -0.16, -0.14, 0.4, -0.75, 0.55), ellbogenR=(-0.7, 0.6, -0.1), armL=(28, 12, 0), ellL=(55, 0), faustL=0.6),
+        K(0.20, waffeR=(-0.18, -0.16, -0.14, 0.45, -0.85, 0.2), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.24, faustR=1, faustL=1),
+        K(0.32, becken=(0, 0, -12), becken_pos=(0, 0.03, -0.02), ruecken=(2, 0, -12), kopf=(0, 0, 20), waffeR=(-0.22, -0.09, -0.14, 0.45, -0.85, 0.2), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.24, fussL=(0, -0.06, 0, 0, 0)),
+        K(0.48, becken=(6, 0, 14), becken_pos=(0, -0.16, -0.07), ruecken=(10, 0, 16), kopf=(-4, 0, -20), waffeR=(-0.06, -0.24, -0.08, -0.1, -0.93, 0.3), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.12, fussL=(0, -0.34, 0, 0, 0), fussR=(0, 0.04, 0, 12, 18)),
+        K(0.60, waffeR=(-0.06, -0.25, -0.08, -0.1, -0.93, 0.3), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.12),
+        K(0.80, waffeR=(-0.18, -0.16, -0.14, 0.45, -0.85, 0.2), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.24, **NULL),
+        K(0.84, waffeR=(-0.22, -0.16, -0.14, 0.4, -0.75, 0.55), ellbogenR=(-0.7, 0.6, -0.1), greifL=None, armL=(28, 12, 0), ellL=(55, 0), faustL=0.6),
+        K(1.00, **AUFRECHT, armL=(0, 0, 0), ellL=(0, 0), faustL=0.45),
     ]),
     # Armbrust: mit der rechten Hand heben, linke stützt, Schuss mit kleinem Rückstoß, senken
     ("armbrust1h", 1.0, False, None, [
