@@ -1,7 +1,8 @@
 /* Riftmere – Weltenwahl auf der Willkommensseite: „Riftmere 1“ gewählt, Spieler online aus der Statusseite des Spielservers; Nachrichten öffnen sich am Brief-Symbol.
    Gerüst aus konto-loeschen-ui.test.mjs (Konto löschen auf der Willkommensseite (Browser): Einstellungen → „Konto löschen …“ → Passwort → falsches Passwort zeigt den Fehler,
    richtiges löscht, meldet ab und führt zur Anmeldeseite („Dein Konto ist gelöscht.“). Der Spielserver ist hier nachgebildet (Antworten wie server/src/index.ts).
-   Aufruf: node test/konto-loeschen-ui.test.mjs (Webseite auf http://localhost:8765, Projektwurzel; BILD=pfad/ für Fotos) */
+   Aufruf: node test/konto-loeschen-ui.test.mjs (die Seiten liefert Playwright aus, test/ausliefern.mjs; BILD=pfad/ für Fotos) */
+import { ausliefern } from "./ausliefern.mjs";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url), { chromium } = require("playwright");
 let fehler = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) fehler++; };
@@ -9,7 +10,7 @@ const FAKE = `window.supabase = { createClient() { const L = (k) => JSON.parse(s
   return { auth: { async getSession() { const s = L("fake_sitzung"); return { data: { session: s ? { access_token: "tok_" + s + "_xxxxxxxxxxxxxxxxxxxxxxxx", user: { is_anonymous: false } } : null } }; },
       async signOut() { sessionStorage.removeItem("fake_sitzung"); return { error: null }; }, async signInAnonymously() { return { error: null }; }, onAuthStateChange() { return { data: { subscription: { unsubscribe() {} } } }; } },
     async rpc(fn) { if (fn === "rpg_my_profile") return { data: { handle: "Anna", konto: true }, error: null }; return { data: null, error: null }; }, from() { return { select() { return this; }, order() { return this; }, limit() { return Promise.resolve({ data: [], error: null }); }, eq() { return this; } }; } }; } };`;
-const br = await chromium.launch(), ctx = await br.newContext({ viewport: { width: 1100, height: 700 } }), p = await ctx.newPage(), f = [], ANFRAGEN = []; p.on("pageerror", (e) => f.push(String(e)));
+const br = await chromium.launch(), ctx = await br.newContext({ viewport: { width: 1100, height: 700 } }), p = await ctx.newPage(), f = [], ANFRAGEN = []; await ausliefern(ctx); /* ohne eigenen Webserver (CI) */ p.on("pageerror", (e) => f.push(String(e)));
 await ctx.route("**/vendor/supabase-js-*.js", (r) => r.fulfill({ contentType: "text/javascript", body: FAKE }));
 await ctx.route("**/konto/loeschen", async (r) => { const a = JSON.parse(r.request().postData() || "{}"); ANFRAGEN.push({ pw: a.passwort, auth: r.request().headers().authorization });
   const ok = a.passwort === "geheim123"; await r.fulfill({ status: ok ? 200 : 403, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ ok, text: ok ? "Dein Konto ist gelöscht." : "Das Passwort stimmt nicht." }) }); });
