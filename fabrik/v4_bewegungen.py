@@ -69,8 +69,8 @@ BEWEGUNGEN += [
     ("hieb2h", 1.0, False, None, [
         K(0.00, **ZWEIHAND_HALT, **NULL),
         K(0.30, becken=(0, 0, -14), becken_pos=(0, 0.02, 0), ruecken=(-4, 0, -20), kopf=(0, 0, 30), waffeR=(-0.30, -0.34, 0.08, -0.6, 0.45, 0.65), fussL=(0, -0.04, 0, 0, 0)),
-        K(0.48, becken=(6, 0, 8), becken_pos=(0, -0.08, -0.06), ruecken=(8, 0, 10), kopf=(-4, 0, -10), waffeR=(-0.06, -0.52, 0.0, 0.3, -0.95, 0.05), fussL=(0, -0.22, 0, 0, 0), fussR=(0, 0.03, 0, 10, 10)),
-        K(0.60, becken=(10, 0, 16), becken_pos=(0, -0.09, -0.08), ruecken=(14, 0, 20), kopf=(-6, 0, -28), waffeR=(0.12, -0.40, -0.02, 0.9, 0.2, 0.0)),
+        K(0.48, becken=(6, 0, 8), becken_pos=(0, -0.13, -0.10), ruecken=(8, 0, 10), kopf=(-4, 0, -10), waffeR=(-0.06, -0.52, 0.0, 0.3, -0.95, 0.05), fussL=(0, -0.36, 0, 0, 0), fussR=(0, 0.06, 0, 12, 18)),
+        K(0.60, becken=(10, 0, 16), becken_pos=(0, -0.13, -0.11), ruecken=(14, 0, 20), kopf=(-6, 0, -28), waffeR=(0.02, -0.34, 0.06, 0.7, -0.5, 0.1)),
         K(0.80, becken=(4, 0, 8), becken_pos=(0, -0.04, -0.04), ruecken=(6, 0, 10), kopf=(-2, 0, -8), waffeR=(0.0, -0.42, -0.08, 0.2, -0.3, 0.9)),   # Klinge wieder aufrichten
         K(1.00, **ZWEIHAND_HALT, **NULL),
     ]),
