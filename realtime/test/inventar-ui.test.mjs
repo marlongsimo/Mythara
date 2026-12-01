@@ -73,10 +73,15 @@ try {
   /* Splitter: ein Fach mit Zähler; Splitter und Schild fallen lassen → an derselben Stelle → Auswahl je Gegenstand und „Alles aufheben“ */
   await anna.click('#ez-leiste [data-l="rucksack"]'); await anna.waitForTimeout(400);
   check(await anna.evaluate(() => (document.querySelector('#ez-rucksacktab .ifeld.voll[data-g="splitter"] .menge') || {}).textContent === "12"), "Rucksack: 12 Splitter in einem Fach mit Zähler");
-  for (const g of ["splitter", "rundschild"]) { await anna.click(`#ez-rucksacktab .ifeld.voll[data-g="${g}"]`, { button: 'right' }); await anna.click('.ez-aktionen button:has-text("Fallen lassen")'); await anna.waitForTimeout(700); }
+  await anna.evaluate(() => { window.__gesendet = []; const alt = WebSocket.prototype.send; WebSocket.prototype.send = function (d) { try { const m = JSON.parse(d); if (m.t === "inv" && m.tat === "fallen") window.__gesendet.push(m); } catch (e) { /* kein JSON */ } return alt.call(this, d); }; });
+  for (const g of ["splitter", "rundschild"]) { await anna.click(`#ez-rucksacktab .ifeld.voll[data-g="${g}"]`, { button: 'right' }); await anna.click('.ez-aktionen button:has-text("Fallen lassen")'); await anna.waitForTimeout(400);
+    const frage = await anna.isVisible('.ez-aktionen button:has-text("Ja, fallen lassen")'); /* „Tippen zum Fallenlassen“ (3e2321ea7): Splitter und Wertvolles erst nach Rückfrage */
+    if (g === "splitter") check(frage, "Splitter fallen lassen: erst die Rückfrage „… wirklich fallen lassen?“");
+    if (frage) await anna.click('.ez-aktionen button:has-text("Ja, fallen lassen")'); await anna.waitForTimeout(700); }
   await anna.click('#ez-leiste [data-l="rucksack"]');
   await anna.waitForFunction(() => document.querySelectorAll(".ez-name3d.boden").length === 2, null, { timeout: 8000 }).catch(() => {});
   await anna.waitForTimeout(1500); if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "zwei.png" });
+  { const m = await anna.evaluate(() => window.__gesendet); check(m.length === 2 && m.every((x) => Number.isInteger(x.fach) && x.i === undefined), `Fallen lassen schickt das Fach, nicht den kompakten Index (#220) (${JSON.stringify(m)})`); }
   check(await anna.evaluate(() => { const W = window.EZW.welt3d, d = [...W.bodenBild.values()].find((b) => b.d.g === "splitter"); let glb = false; d && d.g.traverse((o) => { if (o.isMesh && o.parent && o.parent !== d.g) glb = true; }); return glb; }), "Die Splitter liegen als 3D-Modell der Figuren-Fabrik am Boden");
   { const q = await anna.evaluate(() => { const W = window.EZW.welt3d, d = [...W.bodenBild.values()][0]; return W.motor.bildschirm(d.d.x, W.motor.hoehe(d.d.x, d.d.y), d.d.y); }); await anna.mouse.click(q.x, q.y, { button: "right" }); await anna.waitForTimeout(500); }
   const knoepfe = await anna.evaluate(() => [...document.querySelectorAll(".ez-aktionen button:not(.lupe)")].map((b) => b.textContent));

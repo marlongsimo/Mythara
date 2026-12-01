@@ -116,7 +116,7 @@
 
     <header class="kopf">
       <a class="zeichen" href="./">RIFTMERE</a>
-      <span class="live"><i></i>Welt <b>Riftmere 1</b><span class="zahl" hidden> · <b class="online"></b> unterwegs</span></span>
+      <span class="live"><i></i>Welt <b>Riftmere 1</b></span>
       <nav class="rechts"><a class="klein-knopf" href="echtzeit/download.html">Herunterladen</a></nav>
     </header>
 
@@ -148,8 +148,7 @@
       l.innerHTML = (d.neuigkeiten || []).slice(0, 6).map(function (n) { var t = new Date(n.datum); return "<li><time>" + (isNaN(t) ? "" : t.toLocaleDateString("de-DE", { day: "numeric", month: "long" })) + "</time><b>" + e(n.titel) + "</b><p>" + e(n.text) + "</p></li>"; }).join("");
     }).catch(function () { document.querySelector(".neues").hidden = true; });
     /* Echte Spielerzahl vom Spielserver (wie im Fenster „Welt wechseln“); ohne Antwort bleibt nur der Weltname stehen */
-    fetch("https://mythara-echtzeit.onrender.com/").then(function (r) { return r.json(); }).then(function (d) { var n = (d.welten || []).reduce(function (s, w) { return s + (w.online || 0); }, 0);
-      if (n > 0) { document.querySelector(".live .online").textContent = n; document.querySelector(".live .zahl").hidden = false; } }).catch(function () {});
+    /* keine Spielerzahl mehr (Wunsch des Nutzers 01.12.: eine 0 wirkt abschreckend) */
     /* Bilder groß */
     var g = document.querySelector(".gross"); document.querySelectorAll("[data-gross]").forEach(function (b) { b.onclick = function () { g.querySelector("img").src = b.dataset.gross; g.hidden = false; }; }); g.onclick = function () { g.hidden = true; };
     /* Trailer nur, wenn er läuft (Datensparmodus, alte Geräte: dann bleibt das Standbild) */
