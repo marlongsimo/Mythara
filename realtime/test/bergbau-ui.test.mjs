@@ -52,6 +52,7 @@ try {
   await anna.goto(B + S + "&vorwaermen=0"); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 });
   await anna.waitForFunction(() => { const i = JSON.parse(localStorage.getItem("ez_inventar") || "null"); return i && i.angelegt && i.angelegt.waffe === "ritterschwert"; }, null, { timeout: 30000 }).catch(() => {});
   await anna.waitForFunction(() => window.EZW.welt3d.berg && window.EZW.welt3d.berg.liste.filter((b) => b.geladen).length >= 3, null, { timeout: 90000 }).catch(() => {}); await anna.waitForTimeout(2500);
+  await anna.waitForFunction(() => window.EZW.welt3d.motor && window.EZW.welt3d.motor.ladeschirm === false, null, { timeout: 120000, polling: 250 }).catch(() => {}); /* Ladezeit 01.12.: erst klicken, wenn der Ladeschirm weg ist (wie holz-ui) */
   const ort = await anna.evaluate(() => ({ x: window.EZW.welt3d.ort.x, y: window.EZW.welt3d.ort.y, hier: window.EZW.welt3d.hier }));
   check(Math.hypot(ort.x - 6438.5, ort.y - 6474.5) < 2, `Anna steht in der Senke vor der Waldmark (${ort.x.toFixed(1)}, ${ort.y.toFixed(1)}, ${ort.hier})`);
   const liste = await anna.evaluate(() => window.EZW.welt3d.berg.liste);
@@ -63,7 +64,8 @@ try {
   const st = await anna.evaluate(() => { const s = window.EZW.welt3d.anStelle(6441.5, 6475.5); return s && s.text; });
   check(st === "Kupferader abbauen", "An der Kupferader: „Kupferader abbauen“ (" + st + ")");
   await anna.evaluate(() => { const f = window.EZW.welt3d.figur, alt = f.beilWeg.bind(f); /* Zustand kurz vor dem Wegstecken des Beils festhalten */
-    f.beilWeg = () => { const w = [...f.teile].filter(([n]) => /^(waffe|schild)/.test(n)); if (f.beil && f.beil.visible) window.__hieb = { schwertWeg: w.length > 0 && w.every(([, o]) => !o.visible), waffenteile: w.length }; alt(); if (window.__hieb) window.__nach = { beil: Boolean(f.beil && f.beil.visible), schwert: w.length > 0 && w.every(([, o]) => o.visible) }; }; });
+    f.beilWeg = () => { const w = [...f.teile].filter(([n]) => /^(waffe|schild)/.test(n)); if (f.beil && f.beil.visible) window.__hieb = { schwertWeg: w.length > 0 && w.every(([, o]) => !o.visible), waffenteile: w.length }; alt(); if (window.__hieb) window.__nach = { beil: Boolean(f.beil && f.beil.visible), schwert: w.length > 0 && w.every(([, o]) => o.visible) }; };
+    const iv = setInterval(() => { if (window.__hieb) { clearInterval(iv); return; } const w = [...f.teile].filter(([n]) => /^(waffe|schild)/.test(n)); if (f.beil && f.beil.visible) window.__hieb = { schwertWeg: w.length > 0 && w.every(([, o]) => !o.visible), waffenteile: w.length }; }, 50); /* auch mitten im Schlag festhalten – nicht nur, wenn das Werkzeug weggesteckt wird (wackelte) */ });
   { const q = await schirm(anna, 6441.5, 6475.5, 0.6); await anna.mouse.click(q.x, q.y); }
   /* Während des Hiebs: Beil in der Hand, Schwert weg */
   if (process.env.DEBUG) { await anna.waitForTimeout(4000); console.log("DEBUG", JSON.stringify(await anna.evaluate(() => { const f = window.EZW.welt3d.figur, H = window.EZW.welt3d.berg; let knochen = []; if (f.wurzel) f.wurzel.traverse((o) => { if (o.isBone && /hand/i.test(o.name)) knochen.push(o.name); });
