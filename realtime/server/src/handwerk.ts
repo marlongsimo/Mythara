@@ -7,7 +7,7 @@
  *   · Glut (12 % je Stück): Fenster von 1,5 s; „handwerk“/„glut“ darin → beim nächsten Stück eine Einheit der häufigsten Zutat gespart, 50 % mehr XP.
  *   · Abbruch: Menge fertig, Zutaten aus, Rucksack voll, weggegangen, „stop“ oder Verbindung weg.
  */
-import { REZEPTE, rezept, Rezept, WERKZEUG_AN, STATIONEN, WERKSTAETTEN, HANDWERK_WEIT, GLUT_CHANCE, GLUT_MS, TICK_MS as SPIEL_TICK_MS, brennChance, werkstattErreichbar, rezeptBeruf, rucksackRezepte } from "../../shared/handwerk";
+import { REZEPTE, rezept, Rezept, WERKZEUG_AN, STATIONEN, WERKSTAETTEN, HANDWERK_WEIT, GLUT_CHANCE, GLUT_MS, TICK_MS as SPIEL_TICK_MS, brennChance, werkstattErreichbar, rezeptBeruf, rucksackRezepte, benutzenHinweis } from "../../shared/handwerk";
 /** Takt fürs Herstellen; für Tests einstellbar (HANDWERK_TICK_MS, #27) */
 const TICK_MS = process.env.HANDWERK_TICK_MS !== undefined ? Number(process.env.HANDWERK_TICK_MS) : SPIEL_TICK_MS;
 import { berufAn, beruf } from "../../shared/berufe";
@@ -172,7 +172,7 @@ export function handwerkWahl(s: HandwerkSpieler, a: string, b: string): void {
   if (s.gast) { senden(s, { t: "handwerk", tat: "nein", text: "Handwerk geht mit Konto (Menü → Anmelden)." }); return; }
   if (anzahlVon(s.nutzer, a) <= 0 || anzahlVon(s.nutzer, b) <= 0) { senden(s, { t: "handwerk", tat: "nein", text: "Das hast du nicht im Rucksack." }); return; }
   const l = rucksackRezepte(a, b).filter((r) => !r.quest || HANDWERK_QUEST.pruefen(s.nutzer, r) === null);
-  if (!l.length) { senden(s, { t: "handwerk", tat: "nein", text: "Nichts Interessantes passiert." }); return; }
+  if (!l.length) { senden(s, { t: "handwerk", tat: "nein", text: benutzenHinweis(a, b) }); return; } /* #221 Bugfix: hilfreiche Meldung */
   const max = (r: Rezept) => (r.werkzeug && anzahlVon(s.nutzer, r.werkzeug) <= 0 ? 0 : Math.min(...r.zutaten.map((z) => Math.floor(Math.max(...z.g.map((g) => anzahlVon(s.nutzer, g))) / z.n))));
   senden(s, { t: "handwerk", tat: "wahl", a, b, rezepte: l.map((r) => ({ id: r.id, ergebnis: r.ergebnis, name: GEGENSTAENDE[r.ergebnis] ? GEGENSTAENDE[r.ergebnis].name : r.ergebnis, level: r.level, xp: r.xp, ticks: r.ticks, max: max(r), kann: rezeptLevel(s.nutzer, r) >= r.level })) }); }
 export const handwerkAktiv = (s: HandwerkSpieler): string | null => (arbeiten.get(s) ? arbeiten.get(s)!.r.id : null);
