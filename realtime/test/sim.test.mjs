@@ -1,7 +1,8 @@
 /*
  * Mythara Echtzeit – Prüfungen: die Simulation für sich (Kampfsystem 0.1), der Server über WebSocket, der Client im Browser.
- * Aufruf (nach „npm run build“): node test/sim.test.mjs      Der Browser-Teil braucht den Testserver des Hauptspiels auf Port 8765.
+ * Aufruf (nach „npm run build“): node test/sim.test.mjs      Den Browser-Teil liefert Playwright aus (test/ausliefern.mjs), ohne eigenen Webserver.
  */
+import { ausliefern } from "./ausliefern.mjs";
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { Sim, HELDEN, MONSTER, K, HELDENREIHE, trefferchance, BIT } from "./sim.gebaut.mjs";
@@ -98,8 +99,8 @@ try {
   ws.send("kein json"); ws.send(JSON.stringify({ t: "lp", lp: 99999 })); ws.send("x".repeat(600)); await warte(300); const offen = ws.readyState === 1;
   check(!offen || ich(letzter())[8] === a[8], "Server: Müll und Manipulationsversuche ändern nichts (zu große Nachrichten trennen die Verbindung)"); ws.close();
   // ---------- 7. Client im Browser ----------
-  const { chromium } = require("playwright"), br = await chromium.launch();
-  { const p = await br.newPage({ viewport: { width: 1280, height: 760 } }), fehler = []; p.on("pageerror", (e) => fehler.push(String(e)));
+  const { chromium } = require("playwright"), br = await chromium.launch({ args: ["--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessPermissionPrompt"] /* die Seite kommt aus der Playwright-Route (test/ausliefern.mjs): ohne das sperrt Chromium die WebSocket zu localhost */ });
+  { const p = await br.newPage({ viewport: { width: 1280, height: 760 } }), fehler = []; await ausliefern(p); p.on("pageerror", (e) => fehler.push(String(e)));
     await p.goto("http://localhost:8765/echtzeit/?dorf=0&server="); await p.waitForSelector("#ez-los");
     check((await p.$$(".ez-held")).length === 5 && await p.evaluate(() => /Torvald/.test(document.querySelector(".ez-karte h2").textContent) && /Angriff:/.test(document.querySelector(".ez-karte").textContent)), "Heldenwahl: fünf Helden, der gewählte mit Werten, Waffen und Fähigkeiten");
     await p.click('[data-held="assassine"]');
@@ -110,7 +111,7 @@ try {
     await p.keyboard.press(" "); await p.waitForFunction(() => /Armbrust/.test(document.querySelector("#ez-name").textContent), null, { timeout: 3000 }).catch(() => {}); check(await p.evaluate(() => /Vex · Armbrust/.test(document.querySelector("#ez-name").textContent) && /Armbrust/.test(document.querySelector("#ez-modus").textContent)), "Leertaste: Waffe gewechselt, Anzeige und Knopf zeigen die Armbrust");
     check(fehler.length === 0, "Heldenwahl: keine Fehler" + (fehler.length ? " – " + fehler[0] : "")); await p.close(); }
   for (const [name, url, erwartet] of [["über den Server", `http://localhost:8765/echtzeit/?los=1&server=ws://localhost:${PORT}`, "server"], ["ohne Server", "http://localhost:8765/echtzeit/?los=1&server=", "lokal"]]) {
-    const p = await br.newPage({ viewport: { width: 1280, height: 720 } }), fehler = []; p.on("pageerror", (e) => fehler.push(String(e))); p.on("console", (m) => { if (m.type() === "error") fehler.push(m.text()); });
+    const p = await br.newPage({ viewport: { width: 1280, height: 720 } }), fehler = []; await ausliefern(p); p.on("pageerror", (e) => fehler.push(String(e))); p.on("console", (m) => { if (m.type() === "error") fehler.push(m.text()); });
     await p.goto(url); await p.waitForFunction(() => window.EZ && window.EZ.zustand(), null, { timeout: 15000 });
     const art = await p.evaluate(() => window.EZ.netz.art); check(art === erwartet, `Client ${name}: verbunden (${art})`);
     const ort = () => p.evaluate(() => { const z = window.EZ.zustand(); const e = z.w.find((e) => e[0] === z.ich.id); return [e[4], e[5]]; }), o1 = await ort();
