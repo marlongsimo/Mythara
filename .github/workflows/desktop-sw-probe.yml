@@ -44,16 +44,21 @@ jobs:
         env:
           RIFTMERE_TEST_URL: http://localhost:8765/probe/?h=${{ runner.os }}
         run: |
-          set -u
+          set +e
           P=desktop/sw-probe; PY=$(command -v python3 || command -v python); "$PY" $P/server.py 8765 > $P/server.out 2>&1 &
           sleep 2
           if [ "$RUNNER_OS" = "Windows" ]; then EXE=desktop/src-tauri/target/debug/riftmere.exe; else EXE=desktop/src-tauri/target/debug/riftmere; fi
           for lauf in 1 2; do
             "$EXE" & PID=$!
             bash $P/warten.sh "$RUNNER_OS" "$lauf" 150 || true
-            kill $PID 2>/dev/null; sleep 3
-            if [ "$RUNNER_OS" = "Windows" ]; then taskkill //F //IM riftmere.exe 2>/dev/null || true; fi
-            sleep 2
+            if [ "$RUNNER_OS" = "Windows" ]; then
+              # sauber schließen (wie der Nutzer) und warten, bis auch die WebView2-Prozesse den Datenordner freigeben
+              taskkill //IM riftmere.exe > /dev/null 2>&1 || true
+              for i in $(seq 20); do tasklist | grep -qiE "riftmere.exe|msedgewebview2.exe" || break; sleep 1; done
+              taskkill //F //IM riftmere.exe > /dev/null 2>&1 || true; taskkill //F //IM msedgewebview2.exe > /dev/null 2>&1 || true; sleep 3
+            else
+              kill "$PID" 2>/dev/null || true; sleep 5
+            fi
           done
           echo "### Tauri $RUNNER_OS" >> "$GITHUB_STEP_SUMMARY"; sed 's/^/    /' $P/bericht.log >> "$GITHUB_STEP_SUMMARY" || echo "(kein Bericht)" >> "$GITHUB_STEP_SUMMARY"
           cat $P/bericht.log || true
