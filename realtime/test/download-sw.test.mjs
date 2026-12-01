@@ -8,6 +8,7 @@
  *    schon vor dem Nachladen liefert der Service Worker die neue Fassung (kein Hängenbleiben auf altem Stand)
  *  – Update ab 20 MB wartet auf starten()
  *  – Notschalter „aus“ in download-stand.json: Service Worker meldet sich ab, Speicher leer
+ *  – ausgeliefert wird er vorerst ausgeschaltet (Entscheidung des Nutzers 01.12.): ohne Einschalten steht „aus“ in der Liste, die Seite meldet nichts an
  * Aufruf: node test/download-sw.test.mjs   (nach node build.mjs)
  */
 import { createRequire } from "node:module"; import { createServer } from "node:http";
@@ -22,7 +23,7 @@ const SEITE = `<!doctype html><meta charset="utf-8"><title>Test</title><script>w
 schreib("echtzeit/willkommen.html", SEITE); schreib("echtzeit/spiel.js", "/* spiel */ window.SPIEL = 1;");
 schreib("img/figuren-echt3d/held4mann.glb", "VOLL".repeat(5000)); schreib("img/figuren-echt3d/held4mann.mobil.glb", "MOBIL".repeat(1000)); schreib("img/figuren-echt3d/npc.b.glb", "B-alt".repeat(2000));
 schreib("img/objekte3d/c.glb", "C".repeat(3000)); schreib("img/welt/d.webp", "D".repeat(100));
-let kopf = listeSchreiben(W);
+let kopf = listeSchreiben(W, true);
 const treffer = []; let stoerung = "";
 const web = createServer((req, res) => { const u = decodeURIComponent(new URL(req.url, "http://x").pathname).slice(1); treffer.push(u); const f = join(W, u);
   if (!f.startsWith(W) || !existsSync(f)) { res.writeHead(404); return res.end(); }
@@ -48,7 +49,7 @@ try {
   treffer.length = 0; const inhalt = await p.evaluate(() => fetch("../img/figuren-echt3d/npc.b.glb?v=123").then((r) => r.text()));
   check(inhalt.startsWith("B-alt") && !treffer.some((t) => t.startsWith("img/")), "Dateien kommen aus dem Speicher – kein Abruf beim Dienst, auch mit ?v=…");
   /* Update: b geändert, c entfernt */
-  schreib("img/figuren-echt3d/npc.b.glb", "B-neu".repeat(2000)); rmSync(join(W, "img/objekte3d/c.glb")); kopf = listeSchreiben(W);
+  schreib("img/figuren-echt3d/npc.b.glb", "B-neu".repeat(2000)); rmSync(join(W, "img/objekte3d/c.glb")); kopf = listeSchreiben(W, true);
   treffer.length = 0; await p.reload(); const frisch = await p.evaluate(() => fetch("../img/figuren-echt3d/npc.b.glb").then((r) => r.text()));
   if (process.env.DEBUG) console.log("treffer", treffer, kopf.stand, frisch.slice(0, 10), await p.evaluate(() => fetch("download-stand.json").then((r) => r.text())));
   check(frisch.startsWith("B-neu"), "nach einem Update liefert der Service Worker sofort die neue Fassung (kein alter Stand)");
@@ -59,10 +60,10 @@ try {
   const imSpeicher = await p.evaluate(async () => { const c = await caches.open("rift-dateien"); return (await c.keys()).map((r) => new URL(r.url).pathname); });
   check(!imSpeicher.some((u) => u.endsWith("/c.glb")) && imSpeicher.some((u) => u.endsWith("/npc.b.glb")), "die entfernte Datei ist aufgeräumt, die geänderte liegt neu im Speicher");
   /* großes Update wartet */
-  schreib("img/welt/gross.webp", Buffer.alloc(21 * 1024 * 1024, 7)); kopf = listeSchreiben(W);
+  schreib("img/welt/gross.webp", Buffer.alloc(21 * 1024 * 1024, 7)); kopf = listeSchreiben(W, true);
   await p.reload(); check(await warte(p, () => window.EZDownload.stand() && window.EZDownload.stand().art === "update"), "großes Update gemeldet");
   s = await p.evaluate(() => window.EZDownload.stand()); check(s.wartet === true && s.gesamt >= 21 * 1024 * 1024, `ab 20 MB wartet es auf starten() (${Math.round(s.gesamt / 1048576)} MB)`);
-  rmSync(join(W, "img/welt/gross.webp")); kopf = listeSchreiben(W);
+  rmSync(join(W, "img/welt/gross.webp")); kopf = listeSchreiben(W, true);
   /* Handy: die mobile Fassung statt der vollen */
   { const h = await br.newContext({ ...devices["Pixel 7"] }), q = await h.newPage(); await q.goto(URL0); await warte(q, () => window.EZDownload && window.EZDownload.stand());
     const t = await q.evaluate(() => window.EZDownload.stand()); check(t && t.gesamt === kopf.handy && kopf.handy < kopf.rechner, `Handy: ${t && t.gesamt} Bytes (mobile Fassung statt der vollen)`); await h.close(); }
@@ -70,6 +71,10 @@ try {
   writeFileSync(join(W, "echtzeit/download-stand.json"), JSON.stringify({ ...kopf, aus: true })); await p.reload(); await p.waitForTimeout(1500);
   const weg = await p.evaluate(async () => ({ reg: (await navigator.serviceWorker.getRegistrations()).length, speicher: (await caches.keys()).filter((k) => k.startsWith("rift-")).length }));
   check(weg.reg === 0 && weg.speicher === 0, `Notschalter „aus“: Service Worker abgemeldet, Speicher leer (${JSON.stringify(weg)})`);
+  /* so, wie er ausgeliefert wird: ausgeschaltet */
+  { listeSchreiben(W); const st = JSON.parse(readFileSync(join(W, "echtzeit/download-stand.json"), "utf8")); check(st.aus === true, "ausgeliefert ausgeschaltet: download-stand.json trägt „aus“");
+    const c = await br.newContext(), q = await c.newPage(); await q.goto(URL0); await q.waitForTimeout(1500);
+    check(await q.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length === 0 && window.EZDownload.stand() === null && window.__ereignisse.length === 0), "ausgeschaltet: kein Service Worker, kein Ereignis, stand() null"); await c.close(); }
 } catch (e) { console.error(e); fehler++; }
 finally { await br.close(); web.close(); rmSync(W, { recursive: true, force: true }); }
 check(!seiteFehler.length, "Keine Fehler im Browser " + seiteFehler.slice(0, 3).join(" | "));
