@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <link rel="manifest" href="mythara.webmanifest?v=mx58cmfy">
+  <link rel="manifest" href="mythara.webmanifest?v=mx5awjgs">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,9 +12,9 @@
   <title>Riftmere – Anmelden</title>
   <meta name="robots" content="noindex">
   <link rel="icon" href="../img/favicon.png" type="image/png">
-  <link rel="stylesheet" href="start.css?v=mx58cmfy">
-  <script src="start-passen.js?v=mx58cmfy"></script>
-  <script src="quer.js?v=mx58cmfy" defer></script>
+  <link rel="stylesheet" href="start.css?v=mx5awjgs">
+  <script src="start-passen.js?v=mx5awjgs"></script>
+  <script src="quer.js?v=mx5awjgs" defer></script>
   <style>
     /* Login-Fenster: quer, unter dem Logo im Hintergrund */
     .login { width: min(620px, 94vw); padding: 64px clamp(22px, 6vw, 64px) 34px; display: flex; flex-direction: column; gap: 16px; }
@@ -63,6 +63,12 @@
     const gast = async () => { const { data } = await db.auth.getSession(); if (!data.session) { const r = await db.auth.signInAnonymously(); if (r.error) throw new Error(r.error.message); } };
     const merken = () => { const an = $("#merken") ? $("#merken").checked : true; schreib("mr-merken", an ? null : "0"); };
     let ansicht = "anmelden";
+    /* Schalter Gastzugang (shared/gaeste.ts): ?ansicht=registrieren&grund=gast kommt vom Spiel, wenn der Server keine Gäste annimmt; /gaeste sagt, ob „Als Gast spielen“ geht */
+    const Q = new URLSearchParams(location.search); let gaesteZu = false, gastText = "Bitte registriere dich, dein Fortschritt bleibt erhalten.";
+    if (Q.get("ansicht") === "registrieren") ansicht = "registrieren";
+    const gastHinweis = () => { if (Q.get("grund") === "gast" || gaesteZu) fb(gastText); };
+    { const weiterQ = new URLSearchParams(Q.get("weiter") || ""), srv = (weiterQ.get("server") || Q.get("server") || "wss://mythara-echtzeit.onrender.com").replace(/^ws/, "http").replace(/\/$/, "");
+      fetch(srv + "/gaeste", { cache: "no-store" }).then((r) => r.json()).then((j) => { if (!j || j.an !== false) return; gaesteZu = true; if (j.text) gastText = j.text; const b = $("#gast"); if (b) b.remove(); }).catch(() => { /* Server nicht erreichbar: wie bisher */ }); }
 
     async function anmelden() {
       const name = $("#name").value.trim(), pw = $("#pw").value; if (!name || !pw) return fb("Bitte Benutzername und Passwort eingeben.", "fehler");
@@ -82,7 +88,7 @@
         merken(); zurLandung();
       } catch (e) { fb(e.message, "fehler"); knopf.disabled = false; }
     }
-    async function alsGast() { fb("Einen Moment …"); try { if (db) await gast(); } catch (e) { /* ohne Datenbank: trotzdem als Gast */ } schreib("mr-merken", null); try { sessionStorage.setItem("mr-gast", "1"); } catch (e) { /* privat */ } zurLandung(); }
+    async function alsGast() { if (gaesteZu) { ansicht = "registrieren"; zeichnen(); gastHinweis(); return; } fb("Einen Moment …"); try { if (db) await gast(); } catch (e) { /* ohne Datenbank: trotzdem als Gast */ } schreib("mr-merken", null); try { sessionStorage.setItem("mr-gast", "1"); } catch (e) { /* privat */ } zurLandung(); }
 
     function zeichnen() {
       const el = $("#inhalt"); fb("");
@@ -111,17 +117,17 @@
             ${feld("pw", "schloss", "password", "Passwort", "current-password")}
             <button class="knopf haupt" id="los" type="submit">Einloggen</button>
             <div class="zeile"><label class="haken"><input type="checkbox" id="merken" checked> Angemeldet bleiben</label></div>
-            <div class="wege"><button class="knopf dunkel" type="button" id="reg">Registrieren</button><button class="knopf dunkel" type="button" id="gast">Als Gast spielen</button></div>
+            <div class="wege"><button class="knopf dunkel" type="button" id="reg">Registrieren</button>${gaesteZu ? "" : '<button class="knopf dunkel" type="button" id="gast">Als Gast spielen</button>'}</div>
             <div class="zeile"><button class="link" type="button" id="vergessen">Passwort vergessen?</button></div></form>`;
         $("#form").onsubmit = (e) => { e.preventDefault(); anmelden(); };
         $("#reg").onclick = () => { ansicht = "registrieren"; zeichnen(); $("#reg-name").focus(); };
-        $("#gast").onclick = alsGast;
+        if ($("#gast")) $("#gast").onclick = alsGast;
         $("#vergessen").onclick = () => fb("Ohne hinterlegte E-Mail lässt sich das Passwort leider nicht zurücksetzen. Eine E-Mail im Konto zu hinterlegen, wird später möglich.");
       }
       el.querySelectorAll("[data-auge]").forEach((b) => { b.onclick = () => { const i = $("#" + b.dataset.auge); i.type = i.type === "password" ? "text" : "password"; }; });
       if (!db) fb("Die Anmeldung ist gerade nicht erreichbar. Du kannst als Gast spielen.", "fehler");
     }
-    zeichnen();
+    zeichnen(); gastHinweis();
     /* „Angemeldet bleiben“ war aus und der Browser wurde geschlossen: abmelden. Sonst gilt: wer angemeldet ist, kommt direkt auf die Landing-Page. */
     if (db) (async () => { let sitzung = false; try { sitzung = sessionStorage.getItem("mr-sitzung") === "1"; } catch (e) { /* privat */ }
       const { data } = await db.auth.getSession();
