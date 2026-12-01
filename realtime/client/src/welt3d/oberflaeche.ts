@@ -25,10 +25,13 @@ export function rechteLeiste(knoepfe: LeistenKnopf[]): void {
 function rechtsEinpassen(): void { const el = document.getElementById("ez-leiste-r"), l = document.getElementById("ez-leiste"); if (!el) return;
   const klein = innerHeight < 520, a = klein ? 4 : 6, n = Math.max(1, el.childElementCount, l ? l.childElementCount : 0);
   const rund = document.querySelector("#ez-kartenrahmen .rund") as HTMLElement | null, unten = rund ? rund.getBoundingClientRect().bottom + 10 : 0;
-  const frei = (innerHeight - unten - 10) / uz() - 18, g = Math.max(26, Math.min(42, Math.floor((frei - a * (n - 1)) / n))); /* in verkleinertem Maß (--uz, Bildpunkte) */
+  const frei = (innerHeight - unten - 10) / uz() - 18 - 34, /* 34: Platz für Solo/Multi über den Leisten */ g = Math.max(26, Math.min(42, Math.floor((frei - a * (n - 1)) / n))); /* in verkleinertem Maß (--uz, Bildpunkte) */
   for (const x of [el, l]) if (x) { x.style.setProperty("--g", g + "px"); x.style.setProperty("--a", a + "px"); }
   const spalte = g + 14; if (l) { l.style.left = "auto"; l.style.right = `calc(max(10px, env(safe-area-inset-right)) + ${spalte + 4}px)`; }
-  document.body.style.setProperty("--rbreite", (2 * spalte + 4) + "px"); document.body.classList.add("hud-rechts"); }
+  document.body.style.setProperty("--rbreite", (2 * spalte + 4) + "px"); document.body.classList.add("hud-rechts");
+  /* Solo/Multi über den beiden Leisten (Wunsch des Nutzers 01.12.): Abstand von unten = Oberkante der Leisten, im verkleinerten Maß */
+  const oben = Math.min(...[el, l].filter((x): x is HTMLElement => !!x).map((x) => x.getBoundingClientRect().top).filter((t) => t > 0));
+  if (isFinite(oben)) document.body.style.setProperty("--roben", Math.round((innerHeight - oben) / uz() + 6) + "px"); }
 /** Werte-Balken direkt links an die runde Karte legen */
 function balkenLegen(): void { const rahmen = document.getElementById("ez-kartenrahmen"), rund = rahmen && rahmen.querySelector(".rund") as HTMLElement | null; if (!rund || !balken) return;
   const h = rund.offsetHeight; if (!h) return; Object.assign(balken.style, { right: "auto", left: (rund.offsetLeft - balken.offsetWidth - 10) + "px", top: (rund.offsetTop + h * 0.06) + "px", height: (h * 0.88) + "px", bottom: "auto" }); rechtsEinpassen(); }

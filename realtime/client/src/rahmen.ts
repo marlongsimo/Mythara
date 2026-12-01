@@ -141,8 +141,8 @@ export function karteFolgen(fx: number, fy: number): void {
   const nord = rund.parentElement && rund.parentElement.querySelector(".nord") as HTMLElement | null; /* das N wandert am Ring mit und zeigt nach Norden */
   if (nord) { if (!drehung) { if (nordVersatz.x || nordVersatz.y) { nord.style.transform = ""; nordVersatz = { x: 0, y: 0 }; } }
     else { const n = nord.getBoundingClientRect(), r = rund.getBoundingClientRect(), bx = n.left + n.width / 2 - nordVersatz.x, by = n.top + n.height / 2 - nordVersatz.y; /* Lage ohne Verschiebung */
-      const zx = r.left + r.width / 2 + Math.sin(drehung) * (R / 2 + 4), zy = r.top + r.height / 2 - Math.cos(drehung) * (R / 2 + 4); nordVersatz = { x: zx - bx, y: zy - by };
-      nord.style.transform = `translate(${nordVersatz.x.toFixed(1)}px, ${nordVersatz.y.toFixed(1)}px)`; } }
+      const ra = r.width / 2 + 4 * uz(), zx = r.left + r.width / 2 + Math.sin(drehung) * ra, zy = r.top + r.height / 2 - Math.cos(drehung) * ra; /* Radius sichtbar gemessen */ nordVersatz = { x: zx - bx, y: zy - by };
+      nord.style.transform = `translate(${(nordVersatz.x / uz()).toFixed(1)}px, ${(nordVersatz.y / uz()).toFixed(1)}px)`; } } /* Versatz in sichtbaren Bildpunkten, translate gilt im verkleinerten Maß (--uz) */
 }
 /** 3D-Welt: Drehung der Minikarte (Bogenmaß, im Uhrzeigersinn) – oben ist die Blickrichtung der Kamera */
 let drehung = 0, nordVersatz = { x: 0, y: 0 };
@@ -454,9 +454,10 @@ function tabZeichnen(): void {
   if (tabJetzt === "stil") { const art = kampfartJetzt(), jetzt = stilLesen(art), x = skillsLesen(), an = inventar().angelegt, wid = an.waffe, w = wid ? GEGENSTAENDE[wid] : null, auto = autoLesen(), n = STILE[art].length;
     /* Kopf: Waffe als Bild, Kampfart und Heldenlevel; darunter die Stile als Felder mit den Symbolen der Skills, die sie trainieren; unten der Autoangriff */
     const feld = (i: number) => { const St = STILE[art][i], sk = Object.keys(St.xp || {}) as Skill[];
-      return `<button type="button" class="stil${i === jetzt ? " an" : ""}" data-s="${i}" aria-pressed="${i === jetzt}" title="${St.name}: ${St.text}"><b>${St.name}</b><span class="szeichen">${sk.map((k) => SKILL_ZEICHEN[k]).join("")}</span><small>${St.text}</small></button>`; };
-    neu = `<div class="kopf"><span class="swaffe">${wid ? `<canvas width="96" height="96" data-bild="${wid}"></canvas>` : `<span class="leer">${PLATZBILD.waffe}</span>`}</span><span class="stitel"><b>${w ? w.name : "Fäuste"}</b><small>${art === "nah" ? "Nahkampf" : art === "fern" ? "Fernkampf" : "Magie"} · Heldenlevel ${heldenlevel(x)}</small></span></div>
+      return `<button type="button" class="stil${i === jetzt ? " an" : ""}" data-s="${i}" aria-pressed="${i === jetzt}" title="${St.name}: ${St.text}"><b>${St.name}</b><span class="szeichen">${[...sk, ...(sk.includes("lp" as Skill) ? [] : ["lp" as Skill])].map((k) => SKILL_ZEICHEN[k]).join("")}</span></button>`; }; /* flach: Name, darunter die Symbole (Lebenspunkte steigen immer mit) */
+    neu = `<div class="kopf"><span class="swaffe">${wid ? `<canvas width="96" height="96" data-bild="${wid}"></canvas>` : `<span class="leer">${PLATZBILD.waffe}</span>`}</span><span class="skampf" title="Kampflevel (Heldenlevel)"><small>Kampflevel</small><em>${heldenlevel(x)}</em></span><span class="stitel"><b>${w ? w.name : "Fäuste"}</b><small>${art === "nah" ? "Nahkampf" : art === "fern" ? "Fernkampf" : "Magie"}</small></span></div>
       <div class="stile n${n}">${STILE[art].map((_, i) => feld(i)).join("")}</div>
+      <button type="button" class="spezial" disabled aria-disabled="true" title="Spezialangriff – kommt später"><b>Spezialangriff</b><span class="sbalken"><i style="width:0%"></i><em>0 %</em></span></button>
       <button type="button" class="kipp${auto ? " an" : ""}" data-auto="1" role="switch" aria-checked="${auto}"><i></i><span><b>Autoangriff</b><small>${auto ? "Greift dich ein Gegner an, schlägst du sofort zurück." : "Aus: Gegner antippen, um sie anzugreifen."}</small></span></button>`;
     setzen(); faecherMalen(el); return; }
   if (tabJetzt === "freunde") { neu = freundeHtml(); setzen(); return; }
