@@ -122,6 +122,7 @@ TESTS=(
   boss-saeulen
   fach-luecke-welt
   wiki-bauen
+  essen-takt
   update
   update-welt
   tod-welt
