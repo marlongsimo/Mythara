@@ -71,6 +71,12 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 	</array>
+	<key>WKAppBoundDomains</key>
+	<array>
+		<string>riftmere.de</string>
+		<string>www.riftmere.de</string>
+		<string>mythara-echtzeit.onrender.com</string>
+	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
 </dict>

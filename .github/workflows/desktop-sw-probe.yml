@@ -64,11 +64,13 @@ jobs:
           cat $P/bericht.log || true
 
   ios:
-    name: iOS-Simulator (${{ matrix.appbound && 'mit' || 'ohne' }} App-Bound Domains)
+    # ohne: heutige App-Store-Version · appbound: Test-Adresse direkt · echt: vorbereitete Einstellung (Info.plist + Konfiguration),
+    # Start wie in der echten App über die eingebaute Startseite, dann Wechsel auf die Website
+    name: iOS-Simulator (${{ matrix.variante }})
     strategy:
       fail-fast: false
       matrix:
-        appbound: [false, true]
+        variante: [ohne, appbound, echt]
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
@@ -87,17 +89,25 @@ jobs:
       - name: Probe-Einstellungen (nur in diesem Lauf, nicht committet)
         working-directory: app
         env:
-          APPBOUND: ${{ matrix.appbound }}
+          V: ${{ matrix.variante }}
         run: |
           node -e '
-            const fs=require("fs"), c=JSON.parse(fs.readFileSync("capacitor.config.json"));
-            c.server={...c.server, url:"http://localhost:8765/probe/?h=ios-"+(process.env.APPBOUND==="true"?"appbound":"ohne"), cleartext:true};
+            const fs=require("fs"), c=JSON.parse(fs.readFileSync("capacitor.config.json")), v=process.env.V;
             c.server.allowNavigation=[...(c.server.allowNavigation||[]),"localhost"];
-            c.ios.limitsNavigationsToAppBoundDomains = process.env.APPBOUND==="true";
+            if (v!=="echt") c.server={...c.server, url:"http://localhost:8765/probe/?h=ios-"+v, cleartext:true};
+            c.ios.limitsNavigationsToAppBoundDomains = v!=="ohne";
             fs.writeFileSync("capacitor.config.json", JSON.stringify(c,null,2));'
-          if [ "$APPBOUND" = "true" ]; then
-            /usr/libexec/PlistBuddy -c "Add :WKAppBoundDomains array" -c "Add :WKAppBoundDomains:0 string localhost" ios/App/App/Info.plist
+          if [ "$V" = "ohne" ]; then
+            /usr/libexec/PlistBuddy -c "Delete :WKAppBoundDomains" ios/App/App/Info.plist || true
+          else
+            /usr/libexec/PlistBuddy -c "Add :WKAppBoundDomains array" ios/App/App/Info.plist 2>/dev/null || true
+            /usr/libexec/PlistBuddy -c "Add :WKAppBoundDomains:0 string localhost" ios/App/App/Info.plist
           fi
+          if [ "$V" = "echt" ]; then
+            # eingebaute Startseite wie in der App, nur dass sie nach 3 s selbst zur Test-Adresse statt zu riftmere.de geht
+            sed -i '' 's#</body>#<script>setTimeout(function(){location.href="http://localhost:8765/probe/?h=ios-echt"},3000)</script></body>#' www/index.html
+          fi
+          /usr/libexec/PlistBuddy -c "Print :WKAppBoundDomains" ios/App/App/Info.plist || true
           npm ci --no-audit --no-fund
           npx cap sync ios
       - name: Für den Simulator bauen
@@ -108,7 +118,7 @@ jobs:
       - name: Probe (zwei Starts)
         run: |
           set -u
-          H="ios-${{ matrix.appbound && 'appbound' || 'ohne' }}"; P=desktop/sw-probe
+          H="ios-${{ matrix.variante }}"; P=desktop/sw-probe
           python3 $P/server.py 8765 > $P/server.out 2>&1 &
           GERAET=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k,v in d.items() if "iOS" in k for x in v if x["name"].startswith("iPhone")))')
           xcrun simctl boot "$GERAET"; xcrun simctl bootstatus "$GERAET" -b

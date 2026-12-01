@@ -15,7 +15,7 @@
     "appendUserAgent": "RiftmereApp/1.0",
     "scrollEnabled": false,
     "allowsLinkPreview": false,
-    "limitsNavigationsToAppBoundDomains": false
+    "limitsNavigationsToAppBoundDomains": true
   },
   "android": {
     "backgroundColor": "#0d0b0a",
