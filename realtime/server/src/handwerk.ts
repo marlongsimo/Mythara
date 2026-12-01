@@ -53,7 +53,7 @@ function waffePasst(nutzer: string, r: Rezept): string | null { const w = waffeL
   if (!entladen(r) && w.n > 0 && (w.art || undefined) !== (r.ladungArt || undefined)) return `${G.name} trägt noch ${w.art === "gruen" ? "grüne" : "gewöhnliche"} Ladungen – erst am Bindestein entladen.`; /* #180: eine Art je Waffe */
   if (r.fuer && G.seltenheit !== r.fuer) return `Dieses Binden ist für ${r.fuer === "selten" ? "seltene" : r.fuer === "episch" ? "epische" : r.fuer === "legendaer" ? "legendäre" : "mythische"} Waffen – ${G.name} ist das nicht.`; return null; }
 /** #180 Aufwertung: die Daten (gebunden) des ersten Stücks dieser Art im Rucksack – ohne Ladung (die gehört nicht zum neuen Stück) */
-function datenVonZutat(nutzer: string, g: string): Daten | undefined { const I = inventarVon(nutzer); if (!I) return undefined; const f = I.rucksack.find((x: Parameters<typeof fachG>[0]) => fachG(x) === g);
+function datenVonZutat(nutzer: string, g: string): Daten | undefined { const I = inventarVon(nutzer); if (!I) return undefined; const f = I.rucksack.find((x) => Boolean(x) && fachG(x!) === g);
   const d = f && typeof f !== "string" ? f.d : undefined; return d && d.gebunden ? { gebunden: true } : undefined; }
 /** Welche Sorte einer Zutat nehmen: die erste, von der genug da ist */
 const sorte = (nutzer: string, g: string[], n: number) => g.find((x) => anzahlVon(nutzer, x) >= n) || null;

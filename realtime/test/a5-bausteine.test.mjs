@@ -51,7 +51,7 @@ console.log("\nAufwertung");
 REZEPTE.push({ ...basis, id: "test_aufwertung", ergebnis: "magiepanzer", ladungArt: undefined, aufwertung: true, fuer: undefined, zutaten: [{ g: ["lederpanzer"], n: 1 }, { g: ["seelenlicht"], n: 1 }] });
 await laden("auf", { angelegt: {}, rucksack: [{ g: "lederpanzer", n: 1, d: { gebunden: true } }, { g: "seelenlicht", n: 2 }, { g: "lederpanzer", n: 1 }], v: 2, berufe: { splitterbinden: xpFuer(40) } });
 check(HW.handwerkStart({ ...BEI, nutzer: "auf" }, "test_aufwertung", 1) === null, "Aufwertung beginnt"); arbeiten(10);
-{ const r = I.inventarVon("auf").rucksack, m = r.find((x) => (typeof x === "string" ? x : x.g) === "magiepanzer");
+{ const r = I.kompakt(I.inventarVon("auf").rucksack), m = r.find((x) => (typeof x === "string" ? x : x.g) === "magiepanzer");
   check(m && typeof m !== "string" && m.d && m.d.gebunden && r.filter((x) => (typeof x === "string" ? x : x.g) === "lederpanzer").length === 1, "das aufgewertete Stück bleibt gebunden (das erste Stück wurde aufgewertet)"); }
 
 console.log("\nReise und Pet");
