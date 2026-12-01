@@ -96,8 +96,10 @@ export interface Rezept { id: string; station: StationId; ergebnis: string; leve
   /** Station mit Wartezeit (Räucherhütte, #102): die Zutaten gehen sofort hinein, nach so vielen Sekunden holt man alles ab (XP beim Abholen, brennt nicht an); ein Auftrag je Spieler */ warten?: number }
 export const REZEPTE: Rezept[] = [];
 /** Welche Bewegung der Held beim Werken macht: Ofen (Esse), Hämmern (Amboss), Weben (Sehne, Garn, Stoff, Leder), Schnitzen (Holzwaren), Zusammenfügen (Rüstung aus Leder und Stoff) */
-export type WerkTat = "ofen" | "haemmern" | "weben" | "schnitzen" | "fuegen";
-export const werkTat = (r: { station: StationId; gruppe: string }): WerkTat => r.station === "esse" || r.station === "feuer" || r.station === "backofen" || r.station === "herd" ? "ofen" : r.station === "kessel" || r.station === "brunnen" ? "fuegen" : r.station === "amboss" ? "haemmern" : r.station === "hand" || r.station === "bindestein" ? "fuegen"
+export type WerkTat = "ofen" | "haemmern" | "weben" | "schnitzen" | "fuegen" | "messer" | "spannen";
+/** #221: im Rucksack mit dem Messer schnitzen („messer“, Bewegung „schnitzen“) bzw. die Sehne auf den Bogen ziehen („spannen“, Bewegung „bogen_spannen“) */
+export const werkTat = (r: { station: StationId; gruppe: string; werkzeug?: string; zutaten?: Zutat[] }): WerkTat => r.station === "hand" && r.werkzeug === MESSER ? "messer"
+  : r.station === "hand" && (r.zutaten || []).some((z) => z.g.includes("bogensehne")) ? "spannen" : r.station === "esse" || r.station === "feuer" || r.station === "backofen" || r.station === "herd" ? "ofen" : r.station === "kessel" || r.station === "brunnen" ? "fuegen" : r.station === "amboss" ? "haemmern" : r.station === "hand" || r.station === "bindestein" ? "fuegen"
   : ["Sehne und Garn", "Leder", "Stoff"].includes(r.gruppe) ? "weben" : /Kapuze|Hose|Rock|Wams|Robe/.test(r.gruppe) ? "fuegen" : "schnitzen";
 /** #221: das Werkzeug zum Schnitzen im Rucksack (Gegenstand trägt die Integration ein) */
 export const MESSER = "messer";
