@@ -59,7 +59,7 @@ let wach = null;
 try {
   const anna = await spieler("Anna", "tok_anna_" + "x".repeat(30), [6530.5, 6432.5, "osthof"]), ben = await spieler("Ben", "tok_ben__" + "x".repeat(30), [6451.5, 6686.5, "weidenhain"]);
   for (const p of [anna, ben]) { p.setDefaultTimeout(90000); await p.goto(B + S + "&vorwaermen=0"); }
-  for (const p of [anna, ben]) await p.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 }); await p.waitForFunction(() => { const s = document.getElementById("ez-start"); return !s || s.hidden; }, null, { timeout: 60000 }).catch(() => {}); /* Ladezeit 01.12.: die Figur steht vor dem Ende des Ladeschirms – erst danach klicken */
+  for (const p of [anna, ben]) { await p.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 }); await p.waitForFunction(() => { const s = document.getElementById("ez-start"); return !s || s.hidden; }, null, { timeout: 60000 }).catch(() => {}); /* Ladezeit 01.12.: die Figur steht vor dem Ende des Ladeschirms – erst danach klicken */ }
   /* Der Test dauert länger als 5 Minuten: Ben bleibt wach (sonst meldet ihn das Spiel nach 5 Minuten ohne Eingabe ab – Browser und Server) */
   wach = setInterval(() => { void ben.mouse.click(660, 380).catch(() => {}); }, 45000);   /* Ben geht ab und zu einen Schritt: Eingaben im Browser und Bewegung in der Kampfwelt */
   await ben.waitForFunction(() => window.EZW.welt3d.lichter && window.EZW.welt3d.lichter.liste.filter((l) => l.geladen).length >= 4, null, { timeout: 60000 }).catch(() => {});
