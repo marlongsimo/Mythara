@@ -73,7 +73,10 @@ try {
   /* Splitter: ein Fach mit Zähler; Splitter und Schild fallen lassen → an derselben Stelle → Auswahl je Gegenstand und „Alles aufheben“ */
   await anna.click('#ez-leiste [data-l="rucksack"]'); await anna.waitForTimeout(400);
   check(await anna.evaluate(() => (document.querySelector('#ez-rucksacktab .ifeld.voll[data-g="splitter"] .menge') || {}).textContent === "12"), "Rucksack: 12 Splitter in einem Fach mit Zähler");
-  for (const g of ["splitter", "rundschild"]) { await anna.click(`#ez-rucksacktab .ifeld.voll[data-g="${g}"]`, { button: 'right' }); await anna.click('.ez-aktionen button:has-text("Fallen lassen")'); await anna.waitForTimeout(700); }
+  for (const g of ["splitter", "rundschild"]) { await anna.click(`#ez-rucksacktab .ifeld.voll[data-g="${g}"]`, { button: 'right' }); await anna.click('.ez-aktionen button:has-text("Fallen lassen")'); await anna.waitForTimeout(400);
+    const frage = await anna.isVisible('.ez-aktionen button:has-text("Ja, fallen lassen")'); /* „Tippen zum Fallenlassen“ (3e2321ea7): Splitter und Wertvolles erst nach Rückfrage */
+    if (g === "splitter") check(frage, "Splitter fallen lassen: erst die Rückfrage „… wirklich fallen lassen?“");
+    if (frage) await anna.click('.ez-aktionen button:has-text("Ja, fallen lassen")'); await anna.waitForTimeout(700); }
   await anna.click('#ez-leiste [data-l="rucksack"]');
   await anna.waitForFunction(() => document.querySelectorAll(".ez-name3d.boden").length === 2, null, { timeout: 8000 }).catch(() => {});
   await anna.waitForTimeout(1500); if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "zwei.png" });
