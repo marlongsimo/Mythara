@@ -4,6 +4,7 @@
   bezug: Perzentil der Hauthelligkeit, das genau die Zielfarbe bekommt (höher = insgesamt dunkler; Helden v4: 85, sonst wirkt „hell“ kalkig)
 
 Haut = Bildpunkte im Orange-Bereich (Farbton 8–38°), mittel gesättigt und hell genug – dunkles Leder, Metall und Stoff bleiben.
+Augen (Augapfel, Iris, Pupille, Wimpern) bleiben immer, wie gemalt (#219).
 Neue Farbe: Zielfarbe × (Helligkeit / Bezugshelligkeit der Haut) – Schatten, Falten und Gesichtszüge bleiben erhalten; der Rand der Maske ist weich.
 Hautfarben wie im Heldeneditor (realtime/shared/aussehen.ts HAUTFARBEN). Ergebnis: <ziel>/<name>.<farbe>.webp
 """
@@ -23,7 +24,11 @@ r, g, b = c[..., 0], c[..., 1], c[..., 2]; hue = np.degrees(np.arctan2(np.sqrt(3
 maske = (hue > 8) & (hue < 38) & (s > 0.28) & (s < 0.75) & (v > 0.42) & (r > g) & (g > b)
 maske = ndimage.binary_opening(maske, iterations=1); maske = ndimage.binary_closing(maske, iterations=2)
 lab, n = ndimage.label(maske); gr = ndimage.sum(maske, lab, range(1, n + 1)); maske = np.isin(lab, [i + 1 for i in range(n) if gr[i] > G * G * 0.0004])
-weich = ndimage.gaussian_filter(maske.astype(np.float32), 1.2)[..., None]
+# #219: Lücken in der Maske werden oben geschlossen (glatte Hautflächen) – dabei fielen die kleinen gemalten Augen des Mannes mit in die Haut.
+# Augapfel (hell, kaum gesättigt), Iris (bläulich), Pupille und Wimpern (sehr dunkel) nie einfärben, auch nicht am weichen Rand.
+schutz = (s < 0.2) | (b >= r) | (v < 0.18)
+maske = maske & ~schutz
+weich = (ndimage.gaussian_filter(maske.astype(np.float32), 1.2) * ~schutz)[..., None]
 lin = lambda x: np.where(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055) ** 2.4); srgb = lambda x: np.where(x <= 0.0031308, x * 12.92, 1.055 * np.clip(x, 0, None) ** (1 / 2.4) - 0.055)
 L = lin(c) @ np.array([0.2126, 0.7152, 0.0722]); ref = float(np.percentile(L[maske], float(opt.get("bezug", 50)))); os.makedirs(ziel, exist_ok=True)
 if "maske" in opt: Image.fromarray(np.where(maske[..., None], (c * 255).astype(np.uint8), (c * 60).astype(np.uint8))).save(opt["maske"])
