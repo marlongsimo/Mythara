@@ -47,7 +47,7 @@ try {
   await bei(anna, WERKBANK); check(/Handwerk 10/.test((await mach(anna, "leder_weich")).text || ""), "Weiches Leder mit Level 1: „… brauchst du Handwerk 10.“");
   await bei(ben, WERKBANK); check(/fehlt/.test((await mach(ben, "garn")).text || ""), "Ohne Hanf: „Dir fehlt: 1 × Hanf.“");
   check((await mach(anna, "gibtsnicht")).text === "Dieses Rezept gibt es nicht.", "Unbekanntes Rezept abgelehnt");
-  check((await mach(anna, "jagdbogen")).text === "Dieses Rezept gibt es nicht.", "Trainingsbogen kann man nicht herstellen");
+  { const t = await mach(anna, "jagdbogen"); check(t.tat === "nein" && t.text !== "Dieses Rezept gibt es nicht.", `Trainingsbogen: das Rezept gibt es (#221, Werkbank ab Handwerk 1) – hier nur nicht machbar („${t.text}“)`); }
   { const r = await mach(anna, "ritterschwert"); check(r.tat === "nein" && r.text !== "Dieses Rezept gibt es nicht.", `Trainingsschwert gibt es seit A3 am Amboss (Schmieden 1), nicht an der Werkbank („${r.text}“)`); }
   const t0 = Date.now(), s1 = await mach(anna, "bogensehne", 5); check(s1.tat === "start" && s1.menge === 5 && s1.station === "werkbank", "Bogensehne ab Level 1 an der Werkbank: es geht los");
   const e1 = await ende(anna); const fe = anna.handwerk.filter((m) => m.tat === "fertig");
