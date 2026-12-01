@@ -42,7 +42,8 @@ EINZEL = {
     "waffe.klinge_hauptmann": ("Weapon_Sword_GrauerHauptmann", "hand"), "schild.glutstein": ("Weapon_Shield_Glutstein", "schild"),
     "waffe.bogen.hartwig": ("Weapon_Longbow_Hartwig", "bogen"), "waffe.seelenbogen": ("Weapon_Shortbow_Seelenbogen", "bogen"),
     "waffe.lindenstab": ("Weapon_Staff_Lindenstab", "hand"), "waffe.seelenfokus": ("Weapon_Staff_Seelenfokus", "hand"),
-    "waffe.rabenfokus": ("Weapon_Staff_Rabenfokus", "fokus"),               # Nebenhand-Fokus: auf 50 cm verkleinert (Entscheidung des Nutzers), linke Hand
+    "waffe.rabenfokus": ("Weapon_Staff_Rabenfokus", "fokus"),
+    "waffe.messer": ("Weapon_Knife_Messer", "hand"),                         # #221 Schnitzmesser (fabrik/messer_bauen.py)               # Nebenhand-Fokus: auf 50 cm verkleinert (Entscheidung des Nutzers), linke Hand
 }
 FOKUS_LAENGE = 0.50
 PRUNK = {"Sword": "Ureisen", "Dagger": "Ureisen", "Greatsword": "Ureisen", "Mace": "Ureisen", "Spear": "Ureisen", "Axe": "Ureisen", "Pickaxe": "Ureisen", "Shield": "Ureisen",
