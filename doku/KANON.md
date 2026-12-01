@@ -418,3 +418,8 @@ Zuletzt aktualisiert: 26.11.2026.
 
 ## Offen (Fragen an den Nutzer)
 
+
+## Essen und Trinken im Kampf kosten Takte (Nutzer, 01.12.2026)
+- Essen oder Trank verschiebt den nächsten Angriff um 3 Ticks (1,5 s); Ziel und Angriff bleiben, kein neues Anklicken.
+- Eigene Sperren: Essen 1 Bissen je 3 Ticks, Trank getrennt je 3 Ticks (beides im selben Takt möglich); die Angriffsverzögerung zählt nur einmal.
+- Auftrag an Systeme; geht mit der nächsten Ausgabe.
