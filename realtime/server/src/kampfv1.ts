@@ -5,6 +5,7 @@
  * Die XP zählt allein der Server (2 je tatsächlich abgezogenem Lebenspunkt, shared/sim.ts); der Browser meldet nur, was angelegt ist.
  * Erlaubt sind nur Gegenstände, die der Held besitzt – bis es Beute gibt, ist das seine Startausrüstung (aus der Startwaffe in rpg_held).
  */
+import { statXp } from "./statistik";
 import { Kampfwerte, SkillXp, kampfwerte, skillXpPruefen, levelAus, SKILLS, NULL_XP } from "../../shared/kampfwerte";
 import { GEGENSTAENDE, Platz, PLAETZE, startAusruestung } from "../../shared/gegenstaende";
 import { Startwaffe } from "../../shared/aussehen";
@@ -35,7 +36,7 @@ export const stilPruefen = (v: unknown): number => (v === 0 || v === 2 || v === 
 
 /** Im Takt (etwa einmal je Sekunde): neue XP aus der Simulation holen; steigt ein Skilllevel, die Kampfwerte neu setzen; alle 10 s (und beim Verlassen) buchen */
 export function v1Takt(sb: Sb, nutzer: string, h: HeldV1, sim: Sim, heldId: number, schluss = false): void {
-  const x = sim.xpAbholen(heldId); if (x) { for (const k of SKILLS) { h.offen[k] += x[k]; h.xp[k] += x[k]; } }
+  const x = sim.xpAbholen(heldId); if (x) { for (const k of SKILLS) { h.offen[k] += x[k]; h.xp[k] += x[k]; statXp(nutzer, k, x[k]); } } /* #217: Kampfskills */
   const st = stufenVon(h.xp); if (st !== h.stufen && !schluss) { h.stufen = st; sim.kampfwerteSetzen(heldId, kampfwerteVon(h)); }
   /* Wirkung abgelaufen (Fischsuppe …): ohne sie neu rechnen */
   if (h.wirkungen && h.wirkungen.length && !schluss) { const w = wirkungenAktiv(h.wirkungen); if (w.length !== h.wirkungen.length) { h.wirkungen = w; sim.kampfwerteSetzen(heldId, kampfwerteVon(h)); } }

@@ -10,7 +10,7 @@
  * Standard seit 22.11.2026 – ?welt3d=0 schaltet auf einem Gerät zurück in die 2D-Welt (gemerkt), ?welt3d=1 wieder in die 3D-Welt.
  */
 import { arbeitMelden, arbeitVon } from "../arbeit";
-import { weltBetreten, bossWahlBitten, chatSystem, fluestern, ichName, untersuchtMelden, mitKonto, weltIch, questGeladen, questStandB } from "../welt";
+import { weltBetreten, ladezeitMelden, bossWahlBitten, chatSystem, fluestern, ichName, untersuchtMelden, mitKonto, weltIch, questGeladen, questStandB } from "../welt";
 import { markeDa, stufenSchluessel } from "../../../shared/stadtstufen";
 import { schalterAn } from "../../../shared/quests";
 import { SPRUENGE, INSTANZEN } from "../../../shared/bosse";
@@ -192,6 +192,7 @@ export class Spielwelt3D implements WeltKern {
     this.motor.ladeschirm = false; /* ab hier jedes Bild zeichnen: was zuletzt dazukam (Figuren der Kampfwelt), wird noch unter dem Ladeschirm übersetzt */
     { const vorhang = document.getElementById("ez-start"); if (vorhang && !vorhang.hidden) { vorhang.style.opacity = "0.985"; for (let i = 0; i < 3; i++) await new Promise((ok) => requestAnimationFrame(() => ok(null))); await new Promise((ok) => setTimeout(ok, 120)); vorhang.style.opacity = ""; } }
     performance.mark("ez:bereit"); fertig(); weltBereitMelden();
+    { const zeit = (n: string) => { const e = performance.getEntriesByName("ez:" + n)[0]; return e ? e.startTime : 0; }; ladezeitMelden(zeit("figur"), zeit("bereit")); } /* #217: Ladezeit an die Spielerstatistik */
     /* Ladezeit 01.12.: erst jetzt im Hintergrund die übrigen Figuren der Welt (npc3d.ts) und die festen Gegnermodelle */
     /* die festen Gegner nur laden (Entpacken im Worker) und ihre Bilder verteilt auf die Grafikkarte – kein Zeichendurchgang wie beim Vorwärmen, der ruckeln würde */
     npcRestLaden(); if (warm) void (async () => { for (const d of SPAETER) { try { gpuVormerken((await vorlage(d)).szene); } catch { /* fehlt: beim ersten Auftritt */ } } })();
