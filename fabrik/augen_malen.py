@@ -20,7 +20,7 @@ AUGEN = [((1458.0, 80.0), (0.159, 0.987), (0.93, -0.368)),                # Mann
 y, x = np.mgrid[0:G, 0:G].astype(np.float32); farbe = np.zeros((G, G, 3), np.float32); alpha = np.zeros((G, G), np.float32)
 NEIG = float(opt.get("neigung", -12))                                         # Grad: Drehung der Längsachse – gleicht die Form der Augenhöhle aus, damit die Augen waagerecht wirken (Nutzer 1.12.: „nicht so schräg“)
 for nr, ((cx, cy), L, Q) in enumerate(AUGEN):
-    INNEN = 0.32 if nr == 0 else 0.15                                         # Iris zur Nase hin (Nutzer 1.12.: die Iris am linken Auge weiter nach innen)
+    INNEN = 0.15 if nr == 0 else -0.35                                       # Iris zur Nase hin (Nutzer 1.12.: die Iris am rechten Auge im Bild weiter zur Nase)
     LICHT_U = 0.3 if nr == 0 else -0.3                                       # Lichtpunkt bei beiden Augen auf derselben Seite im Bild (wie eine Lichtquelle)
     L = np.array(L) - np.tan(np.radians(NEIG if nr == 0 else -NEIG)) * np.array(Q); L = L / np.linalg.norm(L)   # gespiegelt: beim zweiten Auge Gegenrichtung
     M = np.linalg.inv(np.array([[L[0], Q[0]], [L[1], Q[1]]]) * [LA, BR])     # Bildpunkt → (u längs, v quer), je −1 … 1
