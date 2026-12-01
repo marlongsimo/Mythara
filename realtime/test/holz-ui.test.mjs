@@ -70,6 +70,17 @@ try {
   check(!!hieb, "Hieb: das Holzbeil erscheint in der Hand (ohne es anzulegen)");
   check(hieb && hieb.schwertWeg, "Während des Hiebs ist das Schwert ausgeblendet " + JSON.stringify(hieb));
   if (process.env.BILD) { await anna.waitForTimeout(250); await anna.screenshot({ path: process.env.BILD + "holz-hieb.png" }); }
+  { /* #213: Beil und Arme verschwinden nicht im Stamm – beim Fällen rückt die Figur so weit weg, dass die Klinge die Rinde trifft.
+       Gemessen über den Schwung: der Punkt des Beils (auf der Seite der Figur, in Stammhöhe), der der Stammachse am nächsten kommt, gegen die Stammoberfläche (vom Spiel per Strahl gemessen) */
+    const m = await anna.evaluate(async () => { const W = window.EZW.welt3d, f = W.figur, H = W.holz, a = [...H.alle.values()].find((b) => b.z.id === H.aktiv), S = H.versatzSoll; if (!a || !S || S.fuer !== a.z.id) return null;
+      const zx = a.z.x, zz = a.z.y, boden = W.motor.hoehe(zx, zz), v = f.wurzel.position.clone(); let naechst = 9, proben = 0, figurDa = 0;
+      for (let i = 0; i < 60; i++) { await new Promise((r) => setTimeout(r, 40)); if (!f.beil || !f.beil.visible) continue; proben++; f.beil.updateWorldMatrix(true, true); const g = f.bild.gruppe.position, ux = g.x - zx, uz = g.z - zz, l = Math.hypot(ux, uz) || 1;
+        f.beil.traverse((o) => { if (!o.isMesh) return; const p = o.geometry.attributes.position; for (let k = 0; k < p.count; k += 3) { v.fromBufferAttribute(p, k); o.localToWorld(v); const hy = v.y - boden; if (hy < 0.5 || hy > 1.6) continue;
+          const d = Math.hypot(v.x - zx, v.z - zz); if (((v.x - zx) * ux + (v.z - zz) * uz) / (l * (d || 1)) < 0.7) continue; if (d < naechst) { naechst = d; figurDa = Math.hypot(g.x - zx, g.z - zz); } } }); }
+      const g = f.bild.gruppe.position; return { flaeche: +S.flaeche.toFixed(2), naechst: +naechst.toFixed(2), figurDabei: +figurDa.toFixed(2), feld: +Math.hypot(W.ort.x - zx, W.ort.y - zz).toFixed(2), proben }; });
+    if (process.env.BILD) { await anna.evaluate(() => { const M = window.EZW.welt3d.motor; M.abstand = 6; M.neigen = 0.35; M.gieren += Math.PI / 2; }); await anna.waitForTimeout(700); await anna.screenshot({ path: process.env.BILD + "holz-seite.png" }); }
+    check(m && m.proben > 5 && m.naechst >= m.flaeche - 0.15 && m.naechst <= m.flaeche + 0.35 && m.figurDabei > m.feld + 0.05, `Die Klinge trifft die Rinde statt im Stamm zu verschwinden (#213): ${JSON.stringify(m)}`); }
+
   const stamm = await anna.waitForFunction(() => { const i = JSON.parse(localStorage.getItem("ez_inventar") || "{}"); return (i.rucksack || []).includes("stamm_eiche"); }, null, { timeout: 90000 }).then(() => true).catch(() => false);
   check(stamm, "Ein Eichenstamm liegt im Rucksack");
   check(await anna.evaluate(() => { const i = JSON.parse(localStorage.getItem("ez_inventar") || "{}"); return i.angelegt && i.angelegt.waffe === "ritterschwert"; }), "Das Schwert bleibt angelegt (das Beil wurde nicht angelegt)");

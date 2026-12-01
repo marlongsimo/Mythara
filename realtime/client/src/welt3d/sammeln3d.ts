@@ -23,6 +23,7 @@ export interface SammelEinstellung {
   /** Nachrichtennamen des Servers */ tatErtrag: string; tatMoment: string; grundLeer: string;
   werkzeugUrl: (g: string) => string; werkzeugStandard: string; /** Clip des Werkzeugschlags ("" = Einhand-Hieb) */ clip: string;
   /** #214: nur von den vier angrenzenden Feldern (N, O, S, W) – Holzfällen, Bergbau */ nurNebenan?: boolean;
+  /** #213: Reichweite des Werkzeugs (Felder, Mitte des Helden bis Klinge). Gesetzt: beim Sammeln steht die Figur so weit vom Stamm weg, dass die Klinge die Rinde trifft statt im Stamm zu verschwinden */ stammReich?: number;
   /** Größe als Höhe (Bäume) oder längste Seite (Adern) */ massArt: "hoehe" | "laenge"; /** Krone durchsichtig, wenn der Held darunter steht */ durchsicht: boolean; spanFarbe: number;
   /** ohne Modell: selbst gebautes Bild – „wellen“ (Kreise auf dem Wasser, Fischen) oder „erde“ (frisches Erdhäufchen, Würmer) */ prozedural?: "wellen" | "erde"; /** leere (ruhende) Ziele gar nicht antippbar (Fischen: die Fische sind weg, das Wasser ist nur Wasser) */ leerUnsichtbar?: boolean; /** Angeln: Rute bleibt in der Hand (held3d.angeln), Auswerfen beim Start, Einholen beim Fang – nur mit diesem Werkzeug */ angelnMit?: string; /** Ziel gerade für diesen Spieler da? (Wehrkolk nur mit Quest-Schalter) */ sichtbar?: (id: string) => boolean;
   texte: { tun: (d: SammelDef3D) => string; start: (d: SammelDef3D, art: (f: "nom" | "akk" | "ein") => string) => string; moment: string; momentKnopf: string; leerKnopf: string;
@@ -83,7 +84,7 @@ export class SammelWelt {
     } catch (e) { console.warn(`${this.E.berufName}: Modell fehlt`, a.z.art, e); } }
   private nachricht(m: { tat: string; id?: string; werkzeug?: string; text?: string; name?: string; n?: number; xp?: number; splitter?: number; aufstieg?: number; grund?: string; ms?: number; [k: string]: unknown }) {
     const E = this.E, a = m.id ? this.alle.get(m.id) : undefined, D = a ? E.def(a.z.art) : null, art = D ? artikel(D.weiblich) : artikel(true), f = this.figur;
-    if (m.tat === "start") { this.aktiv = m.id || null; this.werkzeug = E.werkzeugStandard ? E.werkzeugUrl(m.werkzeug || E.werkzeugStandard) : ""; if (D) chatSystem(E.texte.start(D, art));
+    if (m.tat === "start") { this.aktiv = m.id || null; { const z = m.id ? this.alle.get(m.id) : undefined; if (z) this.versatzRechnen(z); } this.werkzeug = E.werkzeugStandard ? E.werkzeugUrl(m.werkzeug || E.werkzeugStandard) : ""; if (D) chatSystem(E.texte.start(D, art));
       this.angelUrl = E.angelnMit && m.werkzeug === E.angelnMit ? E.werkzeugUrl(E.angelnMit) : "";
       /* die Angel-Bewegungen (angeln_*.glb) laden nach dem Heldenmodell nach – auf langsamen Geräten sind sie beim ersten Auswerfen noch nicht da: dann bei jedem Takt erneut versuchen, statt ohne Rute weiterzuangeln */
       this.angelt = false; if (this.angelNochmal) { clearInterval(this.angelNochmal); this.angelNochmal = 0; }
@@ -124,8 +125,18 @@ export class SammelWelt {
     .map((a) => { const D = this.E.def(a.z.art); return { x: a.z.x, y: a.z.y, h: this.E.massArt === "hoehe" ? (this.weg.has(a.z.id) ? 1 : D.mass * 0.8) : D.mass * 0.6 }; }); }
   /** Wasserspiegel wie motor.ts gelaende: knapp über dem höchsten Punkt ringsum (die Wellenkreise liegen auf dem Wasser, nicht auf dem Grund) */
   private spiegel(x: number, y: number): number { const M = this.u.motor; let m = -9; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) m = Math.max(m, M.hoehe(x + dx * 0.5, y + dy * 0.5)); return m + 0.08; }
+  /** #213: wohin die eigene Figur beim Holzfällen sichtbar rückt (Felder; der Standplatz für Server und Wegfindung bleibt das Nachbarfeld) */
+  private versatzSoll = { x: 0, y: 0, fuer: "", flaeche: 0 }; private versatzIst = { x: 0, y: 0 };
+  versatz(): { x: number; y: number } { return this.versatzIst; }
+  /** Abstand vom Stamm, bei dem die Klinge die Rinde trifft: Stammoberfläche in Richtung des Helden (Strahl in Hüfthöhe) + Reichweite – etwas in die Rinde; höchstens 2 Felder von der Stammachse */
+  private versatzRechnen(a: Bild): void { const E = this.E, o = this.u.ort; if (!E.stammReich || !a.voll) return; const dx = o.x - a.z.x, dy = o.y - a.z.y, d = Math.hypot(dx, dy); if (d < 0.3) return;
+    const ux = dx / d, uy = dy / d, M = this.u.motor, y = M.hoehe(a.z.x, a.z.y) + 1.0, R = new THREE.Raycaster(new THREE.Vector3(a.z.x + ux * 4, y, a.z.y + uy * 4), new THREE.Vector3(-ux, 0, -uy), 0, 4);
+    a.gruppe.updateMatrixWorld(true); const t = R.intersectObject(a.voll, true)[0], flaeche = t ? 4 - t.distance : 0.5;
+    const soll = Math.min(flaeche + E.stammReich - 0.05, 2.0 /* höchstens 2 Felder von der Stammachse: nur sichtbar, das Feld bleibt das Nachbarfeld */), weg = Math.max(-0.2, soll - d);
+    this.versatzSoll = { x: ux * weg, y: uy * weg, fuer: a.z.id, flaeche }; }
   schritt(dt: number): void { this.zeit += dt; const M = this.u.motor, o = this.u.ort, jetzt = performance.now();
     if (this.moment && jetzt > this.moment.bis) this.moment = null;
+    { const ziel = this.aktiv && this.versatzSoll.fuer === this.aktiv ? this.versatzSoll : { x: 0, y: 0, flaeche: 0 }, k = Math.min(1, dt * 6); this.versatzIst.x += (ziel.x - this.versatzIst.x) * k; this.versatzIst.y += (ziel.y - this.versatzIst.y) * k; } /* #213: weich hin und zurück */
     for (const a of this.alle.values()) { const nah = Math.hypot(a.z.x - o.x, a.z.y - o.y) < 55; a.gruppe.visible = nah; if (!nah) continue;
       if (!a.laedt) void this.laden(a); else if (this.E.sichtbar && a.voll) this.zustand(a); a.gruppe.position.set(a.z.x, a.ringe ? this.spiegel(a.z.x, a.z.y) : M.hoehe(a.z.x, a.z.y), a.z.y); a.u.uZeit.value = this.zeit;
       a.u.uKern.value = this.moment && this.moment.id === a.z.id ? 0.6 + 0.4 * Math.sin(jetzt / 70) : 0;
