@@ -45,6 +45,14 @@ try {
   await starten({ HOLZ_FALL: "0", HOLZ_KERN: "1" });
   const anna = await spieler(TA, EICHE.region), ben = await spieler(TB, EICHE.region); await warte(anna, (m) => m.t === "inventar"); await warte(ben, (m) => m.t === "inventar");
   await bei(ben, EICHE); check((await nein(ben, EICHE.id)).text === "Du brauchst ein Holzbeil.", "Ohne Beil: „Du brauchst ein Holzbeil.“");
+  { /* #214: nur von den vier angrenzenden Feldern (N, O, S, W) – nicht über Eck, nicht aus zwei Feldern */
+    const an = async (dx, dy) => { sende(anna, { t: "pos", x: 0, y: 0, wx: EICHE.x + dx, wy: EICHE.y + dy }); await schlaf(150); const r = await nein(anna, EICHE.id); if (r.tat === "start") { sende(anna, { t: "holz", tat: "stop" }); await warte(anna, (m) => m.t === "holz" && m.tat === "stop", 2000); await schlaf(200); } return r; };
+    const ueberEck = []; for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) ueberEck.push((await an(dx, dy)).text || "start");
+    check(ueberEck.every((t) => /näher/.test(t)), `Über Eck (diagonal): „Geh näher …“ (${ueberEck.join(" | ")})`);
+    const zwei = []; for (const [dx, dy] of [[2, 0], [0, -2]]) zwei.push((await an(dx, dy)).text || "start");
+    check(zwei.every((t) => /näher/.test(t)), `Zwei Felder entfernt: „Geh näher …“ (${zwei.join(" | ")})`);
+    const vier = []; for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) vier.push((await an(dx, dy)).tat || "nein");
+    check(vier.every((t) => t === "start"), `Von allen vier Nachbarfeldern (N, O, S, W) geht es los (${vier.join(", ")})`); }
   await bei(anna, EICHE, 6); check(/näher/.test((await nein(anna, EICHE.id)).text), "Zu weit weg: „Geh näher an den Baum.“");
   await bei(anna, TANNE); check(/Holzfällerei 10/.test((await nein(anna, TANNE.id)).text), "Tanne mit Level 1: „… brauchst du Holzfällerei 10.“");
   await bei(anna, EICHE); const st = await nein(anna, EICHE.id); check(st.tat === "start" && st.werkzeug === "holzbeil_training", "Eiche mit Trainings-Holzbeil: es geht los");

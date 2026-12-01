@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="referrer" content="no-referrer">
   <link rel="icon" href="../img/favicon.png" type="image/png">
-  <link rel="stylesheet" href="start.css?v=mx3kpi2i">
+  <link rel="stylesheet" href="start.css?v=mx4qpvir">
   <style>
     /* Admin-Seite „Wache“ (25.11.2026): eigener Link, eigene Anmeldung. Zugriff nur für Konten in rpg_admins – das prüft die Datenbank
        (rpg_admin_feedback, rpg_admin_feedback_read aus Migration 032), nicht diese Seite. Eigene Sitzung (rift-wache-auth), nur bis der Tab zu ist. */
@@ -38,6 +38,24 @@
     .karte details { color: var(--leise); font-size: 12.5px; } .karte details pre { white-space: pre-wrap; word-break: break-word; margin: 4px 0 0; }
     .karte .unten { display: flex; gap: 8px; justify-content: flex-end; }
     .leer { text-align: center; color: var(--leise); font: 400 18px var(--schrift); padding: 20px 0; }
+    /* Statistik (#217): Zeitraum, Kacheln, schlichte Tabellen */
+    .zeitraum { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font: 400 14px var(--klein); color: var(--leise); }
+    .zeitraum input[type=date] { font: 13px var(--klein); color: var(--text); background: #171412; border: 1px solid #5d4c35; border-radius: 7px; padding: 6px 8px; color-scheme: dark; }
+    .kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+    .kachel { border: 1px solid #5d4c35; border-radius: 10px; background: rgba(10,8,7,.55); padding: 10px 12px; display: grid; gap: 2px; font: 400 13px var(--klein); color: var(--leise); }
+    .kachel b { font: 700 24px/1.15 var(--klein); color: #ffe7a8; font-variant-numeric: tabular-nums; } .kachel b small { font-size: 13px; color: var(--leise); font-weight: 400; }
+    .kachel .bal { display: flex; align-items: flex-end; gap: 2px; height: 30px; margin-top: 4px; } .kachel .bal i { flex: 1; min-width: 2px; background: #a8843f; border-radius: 2px 2px 0 0; }
+    .kachel.lade { grid-column: 1 / -1; } .kachel.lade td small { font-size: 12px; color: var(--leise); } .kachel.lade table { border-collapse: collapse; font: 13px/1.5 var(--klein); color: var(--text); margin-top: 2px; }
+    .kachel.lade td { padding: 1px 10px 1px 0; font-variant-numeric: tabular-nums; } .kachel.lade td b { font-size: 15px; } .kachel.lade td:first-child { color: var(--leise); }
+    @media (max-width: 620px) { .kachel.lade { grid-column: 1 / -1; } }
+    .tabellen { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+    .tabelle { border: 1px solid #5d4c35; border-radius: 10px; background: rgba(10,8,7,.55); padding: 8px 10px 10px; overflow: hidden; }
+    .tabelle h3 { margin: 2px 2px 6px; font: 600 15px var(--titel); color: #ffd98a; letter-spacing: .03em; }
+    .tabelle table { width: 100%; border-collapse: collapse; font: 13px/1.35 var(--klein); color: var(--text); table-layout: fixed; }
+    .tabelle th { text-align: right; font-weight: 600; color: var(--leise); padding: 4px 6px; border-bottom: 1px solid #4a3a22; cursor: pointer; white-space: nowrap; user-select: none; }
+    .tabelle th:first-child, .tabelle td:first-child { text-align: left; width: 60%; } .tabelle.sp3 th:first-child { width: 44%; } .tabelle.sp4 th:first-child { width: 38%; } .tabelle.sp5 th:first-child { width: 30%; } .tabelle th.an { color: #ffd98a; }
+    .tabelle td { text-align: right; padding: 4px 6px; border-bottom: 1px solid rgba(93,76,53,.35); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tabelle tr:last-child td { border-bottom: 0; } .tabelle td.rot { color: #ff9c86; } .tabelle .mehr { margin-top: 6px; width: 100%; }
     @media (max-width: 560px) { .wache { margin-top: 40px; padding-top: 36px; } .karte { padding: 10px; } }
   </style>
 </head>
@@ -64,6 +82,7 @@
     try { if (window.supabase && c) db = window.supabase.createClient(c.supabaseUrl, c.supabasePublishableKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "rift-wache-auth", storage: window.sessionStorage } }); } catch (e) { db = null; }
     const rpc = async (fn, args) => { const { data, error } = await db.rpc(fn, args); if (error) throw new Error(error.message); return data; };
     let reiter = "meldungen", nurOffen = true, daten = null, uhr = 0;
+    let stat = null, statVon = "", statBis = "", statSort = {}, statAlle = {};
 
     function anmeldeFenster() {
       $("#tafel").classList.add("klein");
@@ -114,20 +133,86 @@
       $("#tafel").classList.remove("klein");
       const alle = (daten && daten.liste) || [], meld = alle.filter(istMeldung), rest = alle.filter((f) => !istMeldung(f));
       const offenM = meld.filter((f) => !f.gelesen).length, offenF = rest.filter((f) => !f.gelesen).length;
-      const zeig = (reiter === "meldungen" ? meld : rest).filter((f) => !nurOffen || !f.gelesen);
+      const zeig = (reiter === "meldungen" ? meld : rest).filter((f) => !nurOffen || !f.gelesen), istStat = reiter === "statistik";
       $("#inhalt").innerHTML = `<div class="kopfzeile"><div class="reiter" role="tablist">
           <button type="button" role="tab" data-r="meldungen" class="${reiter === "meldungen" ? "an" : ""}">Spielermeldungen${offenM ? `<b>${offenM}</b>` : ""}</button>
-          <button type="button" role="tab" data-r="feedback" class="${reiter === "feedback" ? "an" : ""}">Feedback &amp; Bugs${offenF ? `<b>${offenF}</b>` : ""}</button></div>
-        <div class="reiter"><label class="schalter"><input type="checkbox" id="offen" ${nurOffen ? "checked" : ""}> nur offene</label>
+          <button type="button" role="tab" data-r="feedback" class="${reiter === "feedback" ? "an" : ""}">Feedback &amp; Bugs${offenF ? `<b>${offenF}</b>` : ""}</button>
+          <button type="button" role="tab" data-r="statistik" class="${istStat ? "an" : ""}">Statistik</button></div>
+        <div class="reiter">${istStat ? "" : `<label class="schalter"><input type="checkbox" id="offen" ${nurOffen ? "checked" : ""}> nur offene</label>`}
           <button type="button" class="klein-knopf" id="neu">Aktualisieren</button><button type="button" class="klein-knopf" id="ab">Abmelden</button></div></div>
-        <div class="liste">${zeig.map(karte).join("") || `<p class="leer">${nurOffen ? "Nichts Offenes – alles erledigt." : "Noch nichts eingegangen."}</p>`}</div>
-        <p class="unter" style="margin:4px 0 0;font-size:14px">Die neuesten 200 Einträge · aktualisiert sich jede Minute</p>`;
+        ${istStat ? `<div id="stat"></div>` : `<div class="liste">${zeig.map(karte).join("") || `<p class="leer">${nurOffen ? "Nichts Offenes – alles erledigt." : "Noch nichts eingegangen."}</p>`}</div>
+        <p class="unter" style="margin:4px 0 0;font-size:14px">Die neuesten 200 Einträge · aktualisiert sich jede Minute</p>`}`;
       document.querySelectorAll("[data-r]").forEach((b) => b.onclick = () => { reiter = b.dataset.r; zeichnen(); });
-      $("#offen").onchange = (e) => { nurOffen = e.target.checked; zeichnen(); };
-      $("#neu").onclick = () => laden(false); $("#ab").onclick = abmelden;
+      if ($("#offen")) $("#offen").onchange = (e) => { nurOffen = e.target.checked; zeichnen(); };
+      $("#neu").onclick = () => (istStat ? statLaden() : laden(false)); if (istStat) { if (stat) statZeichnen(); else statLaden(); } $("#ab").onclick = abmelden;
       document.querySelectorAll(".karte [data-id]").forEach((b) => b.onclick = async () => { b.disabled = true;
         try { daten = await rpc("rpg_admin_feedback_read", { p_id: b.dataset.id, p_gelesen: b.dataset.g === "1" }); zeichnen(); } catch (e) { fb(e.message, "fehler"); b.disabled = false; } });
     }
+
+
+    /* ---- Statistik (#217): Daten aus rpg_stat_auswertung(p_von, p_bis), nur für Admins (prüft die Datenbank) ---- */
+    const tagText = (d) => d.toISOString().slice(0, 10);
+    const zahl = (n) => (Number(n) || 0).toLocaleString("de-DE");
+    const sek = (ms) => ms == null ? "–" : (ms / 1000).toLocaleString("de-DE", { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + " s";
+    function zeitraumSetzen(tage) { const b = new Date(), v = new Date(b.getTime() - (tage - 1) * 864e5); statVon = tagText(v); statBis = tagText(b); }
+    async function statLaden() {
+      if (!statVon) zeitraumSetzen(7);
+      const ziel = $("#stat"); if (ziel && !stat) ziel.innerHTML = `<p class="leer">Lade Statistik …</p>`;
+      try { stat = await rpc("rpg_stat_auswertung", { p_von: statVon, p_bis: statBis }); fb(""); }
+      catch (e) { fb(/does not exist|Could not find/i.test(e.message) ? "Die Auswertung ist auf dem Server noch nicht eingerichtet." : e.message, "fehler"); stat = stat || null; }
+      if (reiter === "statistik") statZeichnen(); }
+    /* Antwort von Systeme (Migration 055) in Tabellenzeilen übersetzen; fehlt ein Anzeigename, steht die Kennung da */
+    const GERAET = { handy: "Handy", rechner: "Rechner", tablet: "Tablet", desktop: "Desktop-App" };
+    const kennung = (t) => String(t || "?").replace(/^./, (c) => c.toUpperCase());
+    function statZeilen(s) {
+      const kampf = (s.kampf || []).map((k) => ({ name: k.name || (k.gegner === "umgebung" ? "Umgebung" : kennung(k.gegner)), boss: k.boss === true || (k.boss_siege || 0) > 0,
+        siege: k.boss_siege ?? k.siege ?? 0, besiegt: k.siege ?? 0, tode: k.tode ?? 0, dauer: k.boss_dauer_s ?? null }));
+      return { bosse: kampf.filter((k) => k.boss), gegner: kampf.filter((k) => !k.boss).map((k) => ({ ...k, siege: k.besiegt })),
+        quests: (s.quests || []).map((q) => ({ titel: q.titel || q.quest, abgeschlossen: q.abgeschlossen ?? 0 })),
+        berufe: (s.berufe || []).map((r) => ({ name: r.name || kennung(r.beruf), xp: r.xp ?? 0, xph: r.xp_je_stunde ?? null })) }; }
+    const SPALTEN = {
+      bosse: { titel: "Bosse", sp: [["name", "Boss"], ["siege", "Siege"], ["tode", "Tode"], ["quote", "Quote"], ["dauer", "Ø Dauer"]] },
+      gegner: { titel: "Gegner", sp: [["name", "Gegner"], ["siege", "Besiegt"], ["tode", "Tode durch"]] },
+      quests: { titel: "Abgeschlossene Quests", sp: [["titel", "Quest"], ["abgeschlossen", "Abgeschlossen"]] },
+      berufe: { titel: "XP je Beruf", sp: [["name", "Beruf"], ["xp", "XP"], ["xph", "XP / Std."]] } };
+    const ZEIGEN = 12;
+    const dauer = (s) => s == null ? "–" : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+    function tabelle(art, zeilen) {
+      const d = SPALTEN[art], so = statSort[art] || [d.sp[1][0], -1];
+      const z = zeilen.map((r) => art === "bosse" ? { ...r, quote: (r.siege + r.tode) ? r.siege / (r.siege + r.tode) : null } : r)
+        .sort((a, b) => { const x = a[so[0]], y = b[so[0]]; return (typeof x === "string" ? String(x).localeCompare(String(y), "de") : (x ?? -1) - (y ?? -1)) * so[1]; });
+      const alle = statAlle[art] || z.length <= ZEIGEN + 2, sicht = alle ? z : z.slice(0, ZEIGEN);
+      const wert = (r, k) => k === "quote" ? (r.quote == null ? "–" : Math.round(r.quote * 100) + " %") : k === "dauer" ? dauer(r.dauer) : r[k] == null ? "–" : typeof r[k] === "number" ? zahl(Math.round(r[k])) : esc(r[k]);
+      return `<div class="tabelle sp${d.sp.length}"><h3>${d.titel}</h3><table><thead><tr>${d.sp.map(([k, t]) => `<th data-s="${art}:${k}" class="${so[0] === k ? "an" : ""}">${t}${so[0] === k ? (so[1] < 0 ? " ▾" : " ▴") : ""}</th>`).join("")}</tr></thead>
+        <tbody>${sicht.map((r) => `<tr>${d.sp.map(([k]) => `<td${k === "quote" && r.quote != null && r.quote < 0.5 ? ' class="rot"' : ""} title="${k === d.sp[0][0] ? esc(r[k]) : ""}">${wert(r, k)}</td>`).join("")}</tr>`).join("")
+          || `<tr><td colspan="${d.sp.length}" style="text-align:center;color:var(--leise)">Keine Einträge im Zeitraum</td></tr>`}</tbody></table>
+        ${alle ? "" : `<button type="button" class="klein-knopf mehr" data-mehr="${art}">Alle ${z.length} zeigen</button>`}</div>`; }
+    function statZeichnen() {
+      const ziel = $("#stat"); if (!ziel) return;
+      const vorwahl = [7, 30, 90].map((t) => `<button type="button" class="klein-knopf" data-tage="${t}">${t} Tage</button>`).join("");
+      const kopf = `<div class="zeitraum">${vorwahl}<span>von</span><input type="date" id="svon" value="${statVon}"><span>bis</span><input type="date" id="sbis" value="${statBis}"><button type="button" class="klein-knopf" id="szeig">Anzeigen</button></div>`;
+      if (!stat) { ziel.innerHTML = kopf + `<p class="leer">Noch keine Daten.</p>`; statKnoepfe(); return; }
+      const tage = stat.tage || [], reihe = (f) => tage.map((t) => t[f] || 0), mittel = (w) => w.length ? Math.round(w.reduce((a, b) => a + b, 0) / w.length) : 0;
+      const aktiv = reihe("konten"), gaeste = reihe("gaeste"), neu = reihe("neu"), spiel = tage.map((t) => t.spielzeit_median_s).filter((x) => x != null);
+      const balken = (w) => { const m = Math.max(1, ...w); return `<div class="bal" aria-hidden="true">${w.map((x) => `<i style="height:${Math.max(4, Math.round((x / m) * 100))}%"></i>`).join("")}</div>`; };
+      const pq = (o) => o ? `${sek(o.p50)} <small>/ ${sek(o.p90)}</small>` : "–";
+      const lade = stat.ladezeit || [];
+      const lz = `<div class="kachel lade"><span>Ladezeit ab Seitenaufruf · Median / p90</span><table><tr><td></td><td>Verbindung</td><td>Figur</td><td>Spielbereit</td><td></td></tr>${lade.map((l) => `<tr><td>${esc(GERAET[l.geraet] || kennung(l.geraet))}</td><td>${pq(l.verbindung)}</td><td>${pq(l.figur)}</td><td><b>${pq(l.bereit)}</b></td><td>${zahl(l.einstiege)} Einstiege</td></tr>`).join("") || `<tr><td>Keine Messungen</td></tr>`}</table></div>`;
+      const z = statZeilen(stat);
+      ziel.innerHTML = kopf + `<div class="kacheln" style="margin-top:12px">
+          <div class="kachel"><span>Aktive Konten pro Tag</span><b>${zahl(mittel(aktiv))} <small>Ø · höchstens ${zahl(Math.max(0, ...aktiv))}</small></b>${balken(aktiv)}</div>
+          <div class="kachel"><span>Gäste pro Tag</span><b>${zahl(mittel(gaeste))} <small>Ø</small></b>${balken(gaeste)}</div>
+          <div class="kachel"><span>Neue Konten</span><b>${zahl(neu.reduce((a, b) => a + b, 0))}</b>${balken(neu)}</div>
+          <div class="kachel"><span>Spielzeit pro Tag</span><b>${spiel.length ? Math.round(mittel(spiel) / 60) + " min" : "–"} <small>Median</small></b><span>${spiel.length ? "" : "nur die letzten 30 Tage"}</span></div>
+          ${lz}</div>
+        <div class="tabellen" style="margin-top:12px">${["bosse", "gegner", "quests", "berufe"].map((a) => tabelle(a, z[a])).join("")}</div>
+        <p class="unter" style="margin:8px 0 0;font-size:14px">${esc(new Date(statVon).toLocaleDateString("de-DE"))} – ${esc(new Date(statBis).toLocaleDateString("de-DE"))} (Berliner Zeit) · Spalte antippen zum Sortieren</p>`;
+      statKnoepfe(); }
+    function statKnoepfe() {
+      document.querySelectorAll("[data-tage]").forEach((b) => b.onclick = () => { zeitraumSetzen(Number(b.dataset.tage)); statLaden(); });
+      $("#szeig").onclick = () => { const v = $("#svon").value, b = $("#sbis").value; if (!v || !b || v > b) return fb("Bitte einen gültigen Zeitraum wählen.", "fehler"); statVon = v; statBis = b; statLaden(); };
+      document.querySelectorAll("th[data-s]").forEach((t) => t.onclick = () => { const [a, k] = t.dataset.s.split(":"), alt = statSort[a]; statSort[a] = [k, alt && alt[0] === k ? -alt[1] : (k === "name" || k === "titel" ? 1 : -1)]; statZeichnen(); });
+      document.querySelectorAll("[data-mehr]").forEach((b) => b.onclick = () => { statAlle[b.dataset.mehr] = true; statZeichnen(); }); }
 
     if (!db) { fb("Keine Verbindung zur Datenbank.", "fehler"); return; }
     db.auth.getSession().then(({ data }) => { if (data.session && data.session.user && !data.session.user.is_anonymous) laden(true); else anmeldeFenster(); }).catch(anmeldeFenster);

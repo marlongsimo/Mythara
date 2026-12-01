@@ -305,7 +305,7 @@ export class Spielwelt3D implements WeltKern {
     { let ab: { x: number; y: number } | null = null; const auf = (e: Event) => { const t = e.target as HTMLElement; return t.closest && !t.closest("button, .rknoepfe") ? t.closest("#ez-karte") || (t.closest(".rund") && (t.closest(".rund") as HTMLElement).querySelector("#ez-karte") ? t.closest(".rund") : null) : null; };
       document.addEventListener("pointerdown", (e) => { ab = auf(e) ? { x: e.clientX, y: e.clientY } : null; }, true);
       document.addEventListener("pointerup", (e) => { if (!ab || !auf(e) || Math.hypot(e.clientX - ab.x, e.clientY - ab.y) > 10 || this.gesperrt) { ab = null; return; } ab = null; const r = this.regionBei(this.ort.x, this.ort.y), k = $("#ez-karte"); if (!r || !k) return;
-        const rund = k.parentElement as HTMLElement, b = rund.getBoundingClientRect(), f = k.offsetWidth / (r.region.chunks[0] * C); if (!b.width || !f) return; /* Bildpunkte je Feld */
+        const rund = k.parentElement as HTMLElement, b = rund.getBoundingClientRect(), f = k.getBoundingClientRect().width / (r.region.chunks[0] * C); /* sichtbare Breite (Maßstab --uz) */ if (!b.width || !f) return; /* Bildpunkte je Feld */
         const dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2), g = -this.motor.gieren; /* die Karte ist um den Helden gedreht: zurückdrehen */
         this.geheWeit(this.ort.x + (dx * Math.cos(g) - dy * Math.sin(g)) / f, this.ort.y + (dx * Math.sin(g) + dy * Math.cos(g)) / f); }, true); }
   }
@@ -352,7 +352,7 @@ export class Spielwelt3D implements WeltKern {
   /* ───────────── für die gemeinsame Anbindung (anschluss.ts WeltKern) ───────────── */
   private beginn = performance.now();
   kampfNeu(region: string, wx: number, wy: number, gefallen: () => void, wartend: boolean) { return new WeltKampf3D(this, region, wx, wy, gefallen, wartend); }
-  mitspielerNeu(o: { versatz: { x: number; y: number }; karte: { breit: number; hoch: number } }) { return new Mitspieler3D(this.motor, o); }
+  mitspielerNeu(o: { versatz: { x: number; y: number }; karte: { breit: number; hoch: number } }) { return new Mitspieler3D(this.motor, { ...o, stamm: (zx, zy, px, py) => (this.holz ? this.holz.stammVersatz(zx, zy, px, py) : null) }); }
   eigeneBlase(text: string) { blase3d(this.motor, () => ({ x: this.ort.x, y: this.motor.hoehe(this.ort.x, this.ort.y) + HOEHE + 0.9, z: this.ort.y }), text); }
   seit() { return performance.now() - this.beginn; }
   versetzen(x: number, y: number) { anschluss3D.springen(); this.halt(); this.ort = { x, y }; this.motor.springen(x, y); void this.strom(); }
@@ -589,7 +589,7 @@ export class Spielwelt3D implements WeltKern {
     if (faehrt && (!fremd || direkt)) this.figur.blick(rx, ry); /* im Kampfgebiet beim Klicklaufen: Blick in die Richtung, in die der Server ihn wirklich bewegt (unten) – nicht zum Wegpunkt, der hinter ihm liegen kann */
     this.laeuft = fremd ? this.laeuftFremd : faehrt; this.figur.setze(this.schildHoch ? (this.laeuft ? "schild_laufen" : "block") : this.laeuft ? (this.ausdauer.faktor > 1 ? "rennen" : "laufen") : "ruhe"); /* Sprint: Rennen */
     this.vorher = vorher;
-    const y = this.motor.hoehe(o.x, o.y); this.motor.held.x = o.x; this.motor.held.z = o.y; this.figur.stelle(o.x, y, o.y); this.figur.schritt(dt * 1000, this.motor.gieren); this.marke.rotation.z += dt;
+    const y = this.motor.hoehe(o.x, o.y); this.motor.held.x = o.x; this.motor.held.z = o.y; { const v = this.holz ? this.holz.versatz() : { x: 0, y: 0 }; this.figur.stelle(o.x + v.x, this.motor.hoehe(o.x + v.x, o.y + v.y), o.y + v.y); } /* #213: beim Holzfällen sichtbar vom Stamm weg */ this.figur.schritt(dt * 1000, this.motor.gieren); this.marke.rotation.z += dt;
     if (performance.now() - this.letzterStrom > 400) { this.letzterStrom = performance.now(); void this.strom(); }
     this.umsehen(); this.wahlFolgen(); this.bodenZeichnen(); this.regionZeigen();
     { const r = this.regionBei(o.x, o.y), pk = $("#ez-karte-punkt"); if (r && pk) { pk.style.left = (100 * (o.x / C - r.region.ursprung[0]) / r.region.chunks[0]) + "%"; pk.style.top = (100 * (o.y / C - r.region.ursprung[1]) / r.region.chunks[1]) + "%"; } }

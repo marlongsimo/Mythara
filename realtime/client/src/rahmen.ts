@@ -4,6 +4,7 @@
  * Rucksack und Ausrüstung als Tafeln (noch ohne Gegenstände – das Grundgerüst für das kommende Inventar).
  * Unten rechts liegen im Kampf die Aktionen 1–4 (links läuft man mit dem Steuerknüppel), unten in der Mitte der Chat (welt.ts).
  */
+import { uz } from "./uimass";
 import { skillPlus } from "../../shared/wirkungen";
 import { BERUFE } from "../../shared/berufe";
 import { questStandB, questpunkte, questVerfolgt, questVerfolgen, handwerkBitten, wegsteinReiben } from "./welt";
@@ -377,7 +378,14 @@ export type TabArt = "stil" | "rucksack" | "ausruestung" | "skills" | "quests" |
 let tabJetzt: TabArt | null = null;
 const tabEl = () => document.getElementById("ez-" + tabJetzt + "tab");
 /** Tab öffnen/schließen. false: geht nicht (ohne eigenen Helden gibt es Rucksack und Ausrüstung nur als Tafel) */
+/** Handel (#71): solange gesetzt, bleibt der Rucksack offen und gesperrt (kein anderer Reiter, kein ✕); Antippen/lange drücken geht an den Handel.
+ *  klasse(wo): zusätzliche Klasse je Fach (z. B. „imhandel“ = schon ganz angeboten, „aus“ = nicht handelbar) */
+interface RucksackUebernahme { titel: string; klick: (wo: string, g: string, x: number, y: number, lang: boolean) => void; klasse?: (wo: string) => string }
+let uebernahme: RucksackUebernahme | null = null;
+export function rucksackUebernehmen(u: RucksackUebernahme | null): void { const war = uebernahme; uebernahme = u;
+  if (u && tabJetzt !== "rucksack") seitenTab("rucksack"); else if (!u && war && tabJetzt === "rucksack") { tabZu(); return; } const el = tabEl(); if (el) { (el as HTMLElement & { _html?: string })._html = ""; tabZeichnen(); } }
 export function seitenTab(art: TabArt): boolean {
+  if (uebernahme && tabJetzt === "rucksack") return true; /* Handel offen: der Rucksack bleibt, andere Reiter warten („erledigt“ – sonst öffnet die Leiste ersatzweise das große Fenster) */
   if ((art === "rucksack" || art === "ausruestung") && !aktiverHeld()) return false;
   const war = tabJetzt; tabZu(); tabWahl = null; if (war === art) return true;
   tabJetzt = art; const el = document.createElement("aside"); el.id = "ez-" + art + "tab"; el.className = "seitentab tab-" + art; el.setAttribute("aria-label", TAB_NAME[art]); document.body.appendChild(el);
@@ -392,7 +400,7 @@ export function seitenTab(art: TabArt): boolean {
   if (art === "rucksack") rucksackZiehen(el);
   langDruecken(el, (e) => { const qz = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-quest]"); if (qz) { questMenue(qz.dataset.quest!, e.clientX, e.clientY); return true; }
     const sk = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-skill],[data-beruf]"); if (sk) { skillMenue(sk.dataset.skill ? "skill" : "beruf", (sk.dataset.skill || sk.dataset.beruf)!, e.clientX, e.clientY); return true; }
-    const f = (e.target as HTMLElement | null)?.closest<HTMLElement>(".ifeld.voll"); if (!f) return false; dingMenue(f.dataset.wo!, f.dataset.g!, e.clientX, e.clientY); return true; }); /* lange drücken (Handy, auch iPhone-Safari) oder Rechtsklick = Aktionsmenü */
+    const f = (e.target as HTMLElement | null)?.closest<HTMLElement>(".ifeld.voll"); if (!f) return false; if (uebernahme && tabJetzt === "rucksack") { uebernahme.klick(f.dataset.wo!, f.dataset.g!, e.clientX, e.clientY, true); return true; } dingMenue(f.dataset.wo!, f.dataset.g!, e.clientX, e.clientY); return true; }); /* lange drücken (Handy, auch iPhone-Safari) oder Rechtsklick = Aktionsmenü */
   el.addEventListener("click", tabKlick); addEventListener("ez-benutzen", () => tabZeichnen()); tabZeichnen(); tabLage(); addEventListener("resize", tabLage);
   for (const t of ["ez-inventar", "ez-skills", "ez-stil", "ez-quest", "ez-freunde-neu"]) addEventListener(t, tabZeichnen);
   if (art === "freunde") { freundeBeobachten(true); el.addEventListener("submit", (e) => { e.preventDefault(); freundFormular(e.target as HTMLFormElement); }); document.querySelector('[aria-label="Freunde"]')?.classList.add("an"); }
@@ -423,7 +431,12 @@ function tabZu(): void { werteZu(); const el = tabEl(); if (el) el.remove(); if 
 /** Angriffsstil-Tab (alter Name) */
 export const stilTab = (): void => { seitenTab("stil"); };
 function tabLage(): void {
-  const el = tabEl(), k = [...document.querySelectorAll<HTMLElement>("#ez-leiste [data-l]")], chat = document.querySelector<HTMLElement>(".ez-chat"); if (!el || !k.length) return;
+  const el = tabEl(), k = [...document.querySelectorAll<HTMLElement>("#ez-leiste [data-l]")]; if (!el || !k.length) return;
+  if (document.body.classList.contains("hud-rechts")) { /* Seitenfenster links an den Leisten rechts: von unter der Minikarte bis unten (Vorbild OSRS) */
+    const leiste = document.getElementById("ez-leiste")!.getBoundingClientRect(), rund = document.querySelector("#ez-kartenrahmen .rund")?.getBoundingClientRect(), werte = document.querySelector(".ez-werte")?.getBoundingClientRect();
+    const oben = Math.max(8, (rund ? rund.bottom : 0) + 8, werte && werte.width ? werte.bottom + 8 : 0), unten = leiste.bottom, rechts = leiste.left - 6, b = Math.min((innerHeight < 520 ? 250 : 300) * uz(), rechts - 10); /* Breite im verkleinerten Maß wie bisher */
+    const z = uz(); Object.assign(el.style, { left: (rechts - b) / z + "px", top: oben / z + "px", height: Math.max(120, unten - oben) / z + "px", width: b / z + "px" }); el.classList.toggle("eng", (unten - oben) / z < 300); return; }
+  const chat = document.querySelector<HTMLElement>(".ez-chat");
   const oben = k[0].getBoundingClientRect(), unten = k[k.length - 1].getBoundingClientRect(), links = Math.max(...k.map((b) => b.getBoundingClientRect().right)) + 12;
   const rechts = chat && chat.offsetWidth ? chat.getBoundingClientRect().right : links + 340;
   const h = Math.max(120, unten.bottom - oben.top); Object.assign(el.style, { left: links + "px", top: oben.top + "px", height: h + "px", width: Math.max(200, rechts - links) + "px" }); el.classList.toggle("eng", h < 300); /* niedrig (Handy): ohne Erklärzeilen */ }
@@ -438,7 +451,7 @@ function skillMenue(art: "skill" | "beruf", k: string, px: number, py: number): 
   const S = art === "skill" ? skillStand(skillsLesen()[k as Skill], k as Skill) : skillStand((inventar().berufe || {})[k] || 0);
   aktionsMenue(px, py, [{ kopf: skillName(art, k), farbe: "#ffd86a", lv: { text: "Level " + S.L, farbe: "#ffe7b0" }, aktionen: [{ text: "Skillbuch öffnen", sym: "📖", tat: () => { if (art === "skill") skillInfo(k as Skill); else skillFuehrer(k, BERUF_TEXT[k]); } }] }]); }
 function tabZeichnen(): void {
-  const el = tabEl(); if (!el || !tabJetzt) return; let neu = "";
+  const el = tabEl(); if (!el || !tabJetzt) return; let neu = ""; el.classList.toggle("handel", Boolean(uebernahme && tabJetzt === "rucksack")); /* #71: gesperrt, ohne ✕ */
   /* nur neu zeichnen, wenn sich der Inhalt ändert – im Kampf kommen ständig XP, sonst würde ein Knopf mitten im Antippen ersetzt */
   const setzen = (): boolean => { if ((el as HTMLElement & { _html?: string })._html === neu) return false; (el as HTMLElement & { _html?: string })._html = neu; el.innerHTML = `<button type="button" class="tzu" data-tzu="1" aria-label="Schließen">✕</button><div class="tinhalt">${neu}</div>`; return true; }; /* Inhalt eigens (scrollt), der Rahmen mit Rauten bleibt außen */
   if (tabJetzt === "stil") { const art = kampfartJetzt(), jetzt = stilLesen(art), x = skillsLesen(), an = inventar().angelegt, wid = an.waffe, w = wid ? GEGENSTAENDE[wid] : null, auto = autoLesen(), n = STILE[art].length;
@@ -461,7 +474,8 @@ function tabZeichnen(): void {
     /* ein Raster ohne Scrollen: zuerst die Kampf-Skills, dahinter die Berufe (zwei Reihen, das Heldenlevel steht in der Ausrüstung); antippen = XP-Leiste unten, lange drücken = Skillbuch */
     const kachel = (art: "skill" | "beruf", k: string): string => { const S = art === "skill" ? skillStand(x[k as Skill], k as Skill) : skillStand(be[k] || 0), name = skillName(art, k);
       return `<button type="button" class="skachel${skillWahl === art + ":" + k ? " an" : ""}" data-${art}="${k}" aria-label="${name} ${S.L}" title="${name}: Level ${S.L}">${art === "skill" ? SKILL_ZEICHEN[k as Skill] : BERUF_ZEICHEN[k]}<em>${S.L}</em><u><i style="width:${S.anteil}%"></i></u></button>`; };
-    let fuss = ""; if (skillWahl) { const [art, k] = skillWahl.split(":") as ["skill" | "beruf", string], S = art === "skill" ? skillStand(x[k as Skill], k as Skill) : skillStand(be[k] || 0);
+    let fuss = document.body.classList.contains("hud-rechts") ? (() => { const summe = SKILLS.reduce((a, k) => a + skillStand(x[k as Skill], k as Skill).L, 0) + BERUFE.reduce((a, b) => a + skillStand(be[b.id] || 0).L, 0);
+      return `<div class="sfuss leer"><b>Gesamtlevel ${summe}</b><small>Antippen zeigt die XP eines Skills</small></div>`; })() : ""; /* Leisten rechts: unten immer eine Leiste (Wunsch des Nutzers) */ if (skillWahl) { const [art, k] = skillWahl.split(":") as ["skill" | "beruf", string], S = art === "skill" ? skillStand(x[k as Skill], k as Skill) : skillStand(be[k] || 0);
       fuss = `<div class="sfuss"><b>${skillName(art, k)} ${S.L}</b><i class="ez-balken"><u style="width:${S.anteil}%"></u></i><small>${S.L < 100 ? `${S.im} / ${S.bis} XP bis Level ${S.L + 1}` : "höchstes Level"}</small></div>`; }
     neu = `<div class="kopf"><b>Skills</b></div><div class="sraster" style="--zeilen:${Math.ceil((SKILLS.length + BERUFE.length) / 7)}">${SKILLS.map((k) => kachel("skill", k)).join("")}${BERUFE.map((b) => kachel("beruf", b.id)).join("")}</div>${fuss}`;
     el.classList.toggle("mitfuss", Boolean(fuss)); setzen(); return; }
@@ -471,12 +485,13 @@ function tabZeichnen(): void {
     return `<button type="button" class="ifeld${g ? " voll" : ""}${tabWahl && tabWahl.wo === wo ? " gewaehlt" : ""}${benutzt() && benutzt()!.wo === wo ? " benutzt" : ""}" data-wo="${wo}"${g ? ` data-g="${g}"` : ""}${g ? ` title="${dingTitel(g, d)}"` : ""} aria-label="${g ? anzeigeName(g, d) : platz ? PLAETZE.find((p) => p.id === platz)!.name + " (leer)" : "leer"}">${gl ? `<span class="iladung${d!.ladungArt === "gruen" ? " gruen" : ""}" aria-hidden="true"><img src="../img/echtzeit/abzeichen_geladen.webp" alt=""><i>${d!.ladungen}</i></span>` : ""}${g ? `<canvas width="96" height="96" data-bild="${g}"></canvas>` : platz ? `<span class="leer">${PLATZBILD[platz]}</span>` : ""}${g && wo.startsWith("r") && menge(Number(wo.slice(1))) > 1 ? `<em class="menge">${menge(Number(wo.slice(1)))}</em>` : ""}</button>`; };
   let wahl = ""; if (tabWahl) { const G = GEGENSTAENDE[tabWahl.g], angelegt = !tabWahl.wo.startsWith("r"), n = angelegt ? 1 : menge(Number(tabWahl.wo.slice(1)));
     wahl = `<div class="twahl"><b>${G ? G.name : ""}${n > 1 ? " ×" + n : ""}</b><span class="reihe"><button type="button" data-t="untersuchen">Untersuchen</button>${angelegt ? `<button type="button" class="haupt" data-t="ablegen">Ablegen</button>` : `${inventarAmServer() ? `<button type="button" data-t="fallen">Fallen lassen</button>` : ""}${G && G.platz ? `<button type="button" class="haupt" data-t="anlegen">Anlegen</button>` : ""}`}<button type="button" data-t="weg" aria-label="Auswahl schließen">✕</button></span></div>`; }
-  if (tabJetzt === "rucksack") neu = `<div class="kopf"><b>Rucksack</b><small>${inv.rucksack.length} / ${RUCKSACK_PLAETZE}</small></div><div class="traster">${Array.from({ length: RUCKSACK_PLAETZE }, (_, i) => feld(inv.rucksack[i], "r" + i)).join("")}</div>${wahl}`;
+  if (tabJetzt === "rucksack") neu = `<div class="kopf"><b>Rucksack</b><small>${inv.rucksack.length} / ${RUCKSACK_PLAETZE}</small></div>${uebernahme ? `<p class="tuebernahme">${uebernahme.titel}</p>` : ""}<div class="traster">${Array.from({ length: RUCKSACK_PLAETZE }, (_, i) => { const h = feld(inv.rucksack[i], "r" + i), k = uebernahme && uebernahme.klasse ? uebernahme.klasse("r" + i) : ""; return k ? h.replace('class="ifeld', `class="ifeld ${k}`) : h; }).join("")}</div>${uebernahme ? "" : wahl}`;
   else neu = `<div class="kopf"><b>Ausrüstung</b><button type="button" class="info" data-t="werte" aria-label="Werte der Ausrüstung" title="Werte der Ausrüstung">i</button></div>
     <div class="kreuz">${heldKachel(heldenlevel(skillsLesen()))}${PLAETZE.map((p) => feld(inv.angelegt[p.id], p.id, p.id)).join("")}</div>${wahl}`;
   setzen(); faecherMalen(el); }
 function tabKlick(e: Event): void {
   e.stopPropagation(); const t = e.target as HTMLElement;
+  if (uebernahme && tabJetzt === "rucksack") { const f0 = t.closest<HTMLElement>(".ifeld.voll"); if (f0) { const r = f0.getBoundingClientRect(); uebernahme.klick(f0.dataset.wo!, f0.dataset.g!, (e as MouseEvent).clientX || r.x + r.width / 2, (e as MouseEvent).clientY || r.y + r.height / 2, false); } return; } /* Handel */
   if (t.closest("[data-tzu]")) { tabZu(); return; } /* rotes ✕ oben rechts */
   if (tabJetzt === "freunde") { freundKlick(t); return; }
   if (tabJetzt === "quests") { const r = t.closest<HTMLElement>("[data-qr]"); if (r) { questReiter = r.dataset.qr === "fertig" ? "fertig" : "offen"; tabZeichnen(); return; }
@@ -514,9 +529,12 @@ function werteZu(): void { if (!werteEl) return; werteEl.remove(); werteEl = nul
 /** Lage: rechts neben dem Seitenfenster bis vor die rechte Leiste, unten bündig mit dem Seitenfenster (auf dem Handy die ganze Höhe) */
 function werteLage(): void {
   const el = werteEl, tab = tabEl(); if (!el || !tab) return; const r = tab.getBoundingClientRect(), lr = document.getElementById("ez-leiste-r")?.getBoundingClientRect();
+  if (document.body.classList.contains("hud-rechts")) { /* Leisten rechts: links neben dem Seitenfenster, unter dem Chat bis unten */ const z = uz(), c = document.querySelector(".ez-chat")?.getBoundingClientRect();
+    const ob = Math.max(r.top, c && c.width ? c.bottom + 8 : 0), rechts2 = r.left - 10, b2 = Math.min(560, rechts2 - 10);
+    Object.assign(el.style, { left: (rechts2 - b2) / z + "px", top: ob / z + "px", width: b2 / z + "px", height: (r.bottom - ob) / z + "px" }); el.classList.toggle("eng", (r.bottom - ob) / z < 400 || b2 / z < 420); el.classList.toggle("ohneplaetze", b2 / z < 330); return; }
   const rechts = (lr && lr.width && lr.left > r.right ? lr.left : innerWidth - 8) - 10, links = r.right + 10, b = Math.min(rechts - links, 660), h = Math.min(innerHeight - 16, 420);
   const oben = innerHeight < 560 ? 8 : Math.max(8, r.bottom - h);
-  Object.assign(el.style, { left: Math.round(links + (rechts - links - b) / 2) + "px", top: Math.round(oben) + "px", width: Math.round(b) + "px", height: Math.round(innerHeight < 560 ? innerHeight - 16 : h) + "px" });
+  { const z = uz(); Object.assign(el.style, { left: Math.round(links + (rechts - links - b) / 2) / z + "px", top: Math.round(oben) / z + "px", width: Math.round(b) / z + "px", height: Math.round(innerHeight < 560 ? innerHeight - 16 : h) / z + "px" }); }
   el.classList.toggle("eng", innerHeight < 560 || b < 420); el.classList.toggle("ohneplaetze", b < 330); }
 function werteZeichnen(): void {
   const el = werteEl; if (!el) return; const an = inventar().angelegt, teile = PLAETZE.map((p) => an[p.id]).filter(Boolean).map((g) => GEGENSTAENDE[g!]).filter(Boolean), W = teile.find((G) => G.waffe)?.waffe;

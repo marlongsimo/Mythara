@@ -48,6 +48,24 @@ BEWEGUNGEN = [
         K(0.56, waffeR=(-0.17, -0.45, 0.10, 0, -1, 0.42)),
         K(1.00, **BEREIT, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
     ]),
+    # Einhandschwert (Wunsch des Nutzers 1.12.): seitlicher Hieb – Oberkörper nach rechts eindrehen, Schwert rechts auf Schulterhöhe ausholen,
+    # mit Ausfallschritt waagerecht vor dem Körper nach links durchziehen, zurück (der Dolch behält „stich“)
+    ("hieb1h", 1.0, False, None, [
+        K(0.00, **BEREIT, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
+        K(0.28, becken=(0, 0, -14), becken_pos=(0, 0.03, 0), ruecken=(-4, 0, -22), kopf=(0, 0, 26), ellbogenR=(-0.7, 0.4, -0.5), waffeR=(-0.32, -0.16, 0.08, -0.7, 0.4, 0.6), armL=(8, 6, 0), ellL=(30, 0), fussL=(0, -0.05, 0, 0, 0)),
+        K(0.46, becken=(6, 0, 12), becken_pos=(0, -0.12, -0.08), ruecken=(10, 0, 16), kopf=(-4, 0, -14), ellbogenR=(-0.6, 0.2, -0.8), waffeR=(-0.10, -0.50, 0.06, 0.4, -0.9, 0.05), armL=(-6, 8, 0), ellL=(25, 0), fussL=(0, -0.32, 0, 0, 0), fussR=(0, 0.04, 0, 12, 16)),
+        K(0.60, becken=(10, 0, 20), becken_pos=(0, -0.12, -0.09), ruecken=(16, 0, 26), kopf=(-6, 0, -24), waffeR=(0.0, -0.40, 0.0, 0.6, -0.8, 0.0)),
+        K(1.00, **BEREIT, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
+    ]),
+    # Streitkolben (Wunsch des Nutzers 1.12.): Körper nach links eindrehen, rechte Hand holt links unten aus, Schlag schräg von links unten
+    # nach rechts oben (Rückhand), zurück
+    ("hieb_kolben", 1.0, False, None, [
+        K(0.00, **BEREIT, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
+        K(0.30, becken=(2, 0, 16), becken_pos=(0, 0.02, -0.02), ruecken=(4, 0, 24), kopf=(0, 0, -26), ellbogenR=(-0.6, -0.5, -0.6), waffeR=(0.0, -0.42, -0.18, 0.5, -0.3, -0.8), armL=(8, 6, 0), ellL=(30, 0), fussL=(0, -0.04, 0, 0, 0)),
+        K(0.48, becken=(-4, 0, -6), becken_pos=(0, -0.10, -0.06), ruecken=(-6, 0, -10), kopf=(2, 0, 8), ellbogenR=(-0.7, 0.2, -0.7), waffeR=(-0.12, -0.40, 0.0, -0.4, -0.7, 0.6), armL=(-6, 8, 0), ellL=(25, 0), fussL=(0, -0.30, 0, 0, 0), fussR=(0, 0.04, 0, 12, 16)),
+        K(0.60, becken=(-6, 0, -16), becken_pos=(0, -0.10, -0.07), ruecken=(-8, 0, -22), kopf=(4, 0, 20), waffeR=(-0.30, -0.32, 0.24, -0.5, -0.2, 0.85)),
+        K(1.00, **BEREIT, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
+    ]),
     # Beil, Spitzhacke, Streitkolben: rechts neben dem Kopf ausholen, schräg nach vorn unten schlagen
     ("angriff", 1.0, False, None, [
         K(0.00, **BEREIT, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
@@ -60,15 +78,19 @@ BEWEGUNGEN = [
 LOCKER = dict(faustR=0.85, faustL=0.45, handR=(0, 22, 0))                   # Grundbewegungen des Modells: rechte Hand hält, linke locker, Klinge leicht gesenkt
 for i_, b_ in enumerate(BEWEGUNGEN):
     if b_[3] and not b_[4]: BEWEGUNGEN[i_] = (b_[0], b_[1], b_[2], b_[3], [K(0, **LOCKER)])
-ZWEIHAND = dict(waffeR=(0, -0.42, 0.02, 0, -0.35, 1.0), faustR=1, faustL=1, greifL=0.09)   # Zweihänder vor dem Körper, Spitze schräg nach oben
+# Zweihänder in Ruhe, Gehen, Laufen (Wunsch des Nutzers 1.12.: wie ein großes Zweihandschwert vor dem Körper getragen): beide Hände am Griff
+# auf Bauchhöhe, linke über der rechten, Klinge senkrecht vor der rechten Brust
+ZWEIHAND_HALT = dict(waffeR=(-0.09, -0.40, -0.08, -0.12, -0.1, 1.0), faustR=1, faustL=1, greifL=-0.09, ellbogenR=(-0.8, -0.2, -0.5), ellbogenL=(0.8, -0.2, -0.5))
 BEWEGUNGEN += [
-    # Zweihandschwert: das Schwert leicht rechts am Kopf vorbei nach oben, dann nach vorn unten schlagen (beide Arme bleiben vor dem Körper)
+    # Zweihandschwert (Wunsch des Nutzers 1.12., seitlicher Schwung): aus der Haltung den Oberkörper nach rechts eindrehen (Schwert rechts
+    # auf Schulterhöhe), dann mit der Drehung nach links waagerecht vor dem Körper durchschwingen; die Hände bleiben vor der Brust
     ("hieb2h", 1.0, False, None, [
-        K(0.00, **ZWEIHAND, **NULL),
-        K(0.32, becken=(-3, 0, 0), becken_pos=(0, 0.03, 0.01), ruecken=(-8, 0, 0), kopf=(4, 0, 0), waffeR=(-0.16, -0.16, 0.34, -0.12, 0.5, 0.86), fussL=(0, -0.05, 0, 0, 0)),
-        K(0.50, becken=(8, 0, 0), becken_pos=(0, -0.10, -0.07), ruecken=(16, 0, 0), kopf=(-8, 0, 0), waffeR=(0, -0.45, 0.10, 0, -0.9, 0.45), fussL=(0, -0.26, 0, 0, 0), fussR=(0, 0.03, 0, 8, 14)),
-        K(0.62, becken=(12, 0, 0), becken_pos=(0, -0.10, -0.10), ruecken=(24, 0, 0), kopf=(-12, 0, 0), waffeR=(0, -0.45, -0.02, 0, -0.95, -0.3), fussL=(0, -0.26, 0, 0, 0), fussR=(0, 0.03, 0, 8, 14)),
-        K(1.00, **ZWEIHAND, **NULL),
+        K(0.00, **ZWEIHAND_HALT, **NULL),
+        K(0.30, becken=(0, 0, -14), becken_pos=(0, 0.02, 0), ruecken=(-4, 0, -20), kopf=(0, 0, 30), waffeR=(-0.30, -0.34, 0.08, -0.6, 0.45, 0.65), fussL=(0, -0.04, 0, 0, 0)),
+        K(0.48, becken=(6, 0, 8), becken_pos=(0, -0.13, -0.10), ruecken=(8, 0, 10), kopf=(-4, 0, -10), waffeR=(-0.06, -0.52, 0.0, 0.3, -0.95, 0.05), fussL=(0, -0.36, 0, 0, 0), fussR=(0, 0.06, 0, 12, 18)),
+        K(0.60, becken=(10, 0, 16), becken_pos=(0, -0.13, -0.11), ruecken=(14, 0, 20), kopf=(-6, 0, -28), waffeR=(0.02, -0.34, 0.06, 0.7, -0.5, 0.1)),
+        K(0.80, becken=(4, 0, 8), becken_pos=(0, -0.04, -0.04), ruecken=(6, 0, 10), kopf=(-2, 0, -8), waffeR=(0.0, -0.42, -0.08, 0.2, -0.3, 0.9)),   # Klinge wieder aufrichten
+        K(1.00, **ZWEIHAND_HALT, **NULL),
     ]),
     # Schild heben und halten (bleibt am Ende stehen)
     ("block", 0.35, False, None, [
@@ -93,9 +115,9 @@ SCHULTER = dict(waffeR=(-0.25, -0.05, 0.13, 0, 0.72, 0.7), faustR=1, faustL=0.45
 ANGEL = (-0.22, -0.36, -0.02, 0, -0.75, 0.66)                                # Angel schräg nach vorn oben
 SCHILD = dict(armL=(24, 10, 100), ellL=(80, 0), handL=(0, 0, 0), faustL=1)   # Schild beim Gehen vor Brust und Bauch, Oberkante unter dem Kinn
 BEWEGUNGEN += [
-    ("ruhe_2h", None, True, "Idle", [K(0, **SCHULTER)]),
-    ("gehen_2h", None, True, "Walk", [K(0, **SCHULTER)]),
-    ("laufen_2h", None, True, "Run", [K(0, **SCHULTER)]),
+    ("ruhe_2h", None, True, "Idle", [K(0, **ZWEIHAND_HALT)]),
+    ("gehen_2h", None, True, "Walk", [K(0, **ZWEIHAND_HALT)]),
+    ("laufen_2h", None, True, "Run", [K(0, **ZWEIHAND_HALT)]),
     ("ruhe_aufrecht", None, True, "Idle", [K(0, **AUFRECHT)]),
     ("gehen_aufrecht", None, True, "Walk", [K(0, **AUFRECHT)]),
     ("laufen_aufrecht", None, True, "Run", [K(0, **AUFRECHT)]),
@@ -103,13 +125,18 @@ BEWEGUNGEN += [
     ("gehen_bogen", None, True, "Walk", [K(0, **BOGEN)]),
     ("laufen_bogen", None, True, "Run", [K(0, **BOGEN)]),
     ("schild_laufen", None, True, "Walk", [K(0, **SCHILD, faustR=0.85, handR=(0, 22, 0))]),
-    # Speer: beide Hände am Schaft (linke vorn), zurückziehen, gerade nach vorn stoßen
+    # Speer (Wunsch des Nutzers 1.12.): aus der aufrechten Haltung nach vorn kippen, linke Hand greift den Schaft, zurückziehen, gerade nach vorn
+    # stoßen, zurück und wieder aufrichten
     ("stich2h", 1.0, False, None, [
-        K(0.00, waffeR=(-0.18, -0.16, -0.14, 0.45, -0.85, 0.2), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.24, faustR=1, faustL=1, **NULL),
-        K(0.26, becken=(0, 0, -12), becken_pos=(0, 0.03, -0.02), ruecken=(2, 0, -12), kopf=(0, 0, 20), waffeR=(-0.22, -0.09, -0.14, 0.45, -0.85, 0.2), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.24, fussL=(0, -0.06, 0, 0, 0)),
-        K(0.44, becken=(6, 0, 14), becken_pos=(0, -0.16, -0.07), ruecken=(10, 0, 16), kopf=(-4, 0, -20), waffeR=(-0.06, -0.24, -0.08, -0.1, -0.93, 0.3), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.12, fussL=(0, -0.34, 0, 0, 0), fussR=(0, 0.04, 0, 12, 18)),
-        K(0.58, waffeR=(-0.06, -0.25, -0.08, -0.1, -0.93, 0.3), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.12),
-        K(1.00, waffeR=(-0.18, -0.16, -0.14, 0.45, -0.85, 0.2), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.24, **NULL),
+        K(0.00, **AUFRECHT, **NULL, greifL=None, faustL=0.45, armL=(0, 0, 0), ellL=(0, 0)),
+        K(0.16, waffeR=(-0.22, -0.16, -0.14, 0.4, -0.75, 0.55), ellbogenR=(-0.7, 0.6, -0.1), armL=(28, 12, 0), ellL=(55, 0), faustL=0.6),
+        K(0.20, waffeR=(-0.18, -0.16, -0.14, 0.45, -0.85, 0.2), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.24, faustR=1, faustL=1),
+        K(0.32, becken=(0, 0, -12), becken_pos=(0, 0.03, -0.02), ruecken=(2, 0, -12), kopf=(0, 0, 20), waffeR=(-0.22, -0.09, -0.14, 0.45, -0.85, 0.2), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.24, fussL=(0, -0.06, 0, 0, 0)),
+        K(0.48, becken=(6, 0, 14), becken_pos=(0, -0.16, -0.07), ruecken=(10, 0, 16), kopf=(-4, 0, -20), waffeR=(-0.06, -0.24, -0.08, -0.1, -0.93, 0.3), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.12, fussL=(0, -0.34, 0, 0, 0), fussR=(0, 0.04, 0, 12, 18)),
+        K(0.60, waffeR=(-0.06, -0.25, -0.08, -0.1, -0.93, 0.3), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.12),
+        K(0.80, waffeR=(-0.18, -0.16, -0.14, 0.45, -0.85, 0.2), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.24, **NULL),
+        K(0.84, waffeR=(-0.22, -0.16, -0.14, 0.4, -0.75, 0.55), ellbogenR=(-0.7, 0.6, -0.1), greifL=None, armL=(28, 12, 0), ellL=(55, 0), faustL=0.6),
+        K(1.00, **AUFRECHT, armL=(0, 0, 0), ellL=(0, 0), faustL=0.45),
     ]),
     # Armbrust: mit der rechten Hand heben, linke stützt, Schuss mit kleinem Rückstoß, senken
     ("armbrust1h", 1.0, False, None, [
@@ -175,6 +202,21 @@ BEWEGUNGEN += [
         K(0.00, ruecken=(8, 0, 0), kopf=(20, 0, 8), armL=(36, -10, 0), ellL=(96, 0), faustL=0.9, waffeR=(-0.13, -0.29, -0.04, 0.6, -0.6, 0.4), faustR=1),
         K(0.55, waffeR=(-0.07, -0.33, -0.08, 0.6, -0.65, 0.3)),
         K(1.20, waffeR=(-0.13, -0.29, -0.04, 0.6, -0.6, 0.4)),
+    ]),
+    # Arbeiten aus dem Rucksack (#221, Wunsch des Nutzers 1.12.), im Stehen, 1,2 s = 2 Ticks, Schleife:
+    # Schnitzen – Werkstück (Stamm/Rohling) in der linken Hand vor der Brust, das Messer in der rechten schabt am Werkstück entlang, Blick auf die Hände
+    ("schnitzen", 1.2, True, None, [
+        K(0.00, ruecken=(12, 0, 4), kopf=(26, 0, 6), waffeL=(0.06, -0.30, -0.16, -0.55, -0.45, 0.7), faustL=1, waffeR=(-0.02, -0.27, -0.12, 0.75, -0.45, 0.35), faustR=1),
+        K(0.55, waffeR=(0.06, -0.33, -0.05, 0.75, -0.5, 0.3)),
+        K(0.75, waffeR=(0.07, -0.34, -0.04, 0.75, -0.5, 0.3)),
+        K(1.20, waffeR=(-0.02, -0.27, -0.12, 0.75, -0.45, 0.35)),
+    ]),
+    # Bogen spannen – Bogen senkrecht vor dem Körper in der linken Hand, unteres Ende am vorgestellten linken Bein; die rechte Hand führt die Sehne zur oberen Spitze und hängt sie ein (gilt sinngemäß für die Armbrust)
+    ("bogen_spannen", 1.2, True, None, [
+        K(0.00, becken=(6, 0, 0), ruecken=(14, 0, 0), kopf=(16, 0, 0), fussL=(0, -0.14, 0, 0, 0), waffeL=(0.10, -0.38, -0.06, 0.0, 0.1, 1.0), faustL=1, waffeR=(0.08, -0.36, 0.06, 0.0, -0.1, 1.0), faustR=0.55),
+        K(0.50, ruecken=(18, 0, 0), kopf=(6, 0, 0), waffeR=(0.10, -0.32, 0.30, 0.0, -0.1, 1.0), faustR=0.8),
+        K(0.75, waffeR=(0.10, -0.31, 0.32, 0.0, -0.1, 1.0), faustR=0.95),
+        K(1.20, ruecken=(14, 0, 0), kopf=(16, 0, 0), waffeR=(0.08, -0.36, 0.06, 0.0, -0.1, 1.0), faustR=0.55),
     ]),
     ("werk_weben", 1.6, True, None, [
         K(0.00, ruecken=(8, 0, 0), kopf=(12, 0, 0), armR=(48, 4, 0), ellR=(54, 0), armL=(60, 4, 0), ellL=(24, 0), faustR=0.6, faustL=0.6),

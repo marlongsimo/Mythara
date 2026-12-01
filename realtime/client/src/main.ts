@@ -2,6 +2,9 @@
  * Mythara Echtzeit – der Client: zeigt die Welt isometrisch, nimmt Klicks und Tasten entgegen, schickt sie als Eingaben
  * und stellt dar, was die Simulation zurückmeldet. Er entscheidet nichts über Treffer oder Schaden.
  */
+import "./uimass"; /* Maßstab der Oberfläche (Bildpunkte, --uz) */
+import "./fehlermelden"; /* früh: sammelt die letzten Konsolenfehler für „Fehler melden“ */
+import "./updateband"; /* #209: Countdown-Band vor einem Update (hört auf „ez-update“) */
 import Phaser from "phaser";
 import "./abschluss"; /* #77: Quest-Abschlussfenster (Arbeitsfenster) */
 import { untaetigWaechter } from "./abmeldung";

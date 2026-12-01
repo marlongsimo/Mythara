@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <link rel="manifest" href="mythara.webmanifest?v=mx3kpi2i">
+  <link rel="manifest" href="mythara.webmanifest?v=mx4qpvir">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,9 +12,10 @@
   <title>Riftmere – Willkommen</title>
   <meta name="robots" content="noindex">
   <link rel="icon" href="../img/favicon.png" type="image/png">
-  <link rel="stylesheet" href="start.css?v=mx3kpi2i">
-  <script src="start-passen.js?v=mx3kpi2i"></script>
-  <script src="quer.js?v=mx3kpi2i" defer></script>
+  <link rel="stylesheet" href="start.css?v=mx4qpvir">
+  <script src="start-passen.js?v=mx4qpvir"></script>
+  <script src="download.js?v=mx4qpvir"></script><!-- Erst-Download (Service Worker, client/src/download.ts): vor allem anderen, damit EZDownload.stand() gleich da ist -->
+  <script src="quer.js?v=mx4qpvir" defer></script>
   <style>
     /* Landing-Page: kommt bei jedem Besuch vor dem Spiel – Neuigkeiten, Nachrichten, „Ins Spiel“ */
     .lager { width: min(1120px, 96vw); padding: 56px clamp(16px, 3vw, 40px) 30px;
@@ -42,6 +43,9 @@
     .fuss.klein { margin-top: 2px; font-size: 13px; opacity: .85; }
     /* Wunsch des Nutzers (28.11.): Liste nur Titel + Aufhänger, Tipp öffnet den Artikel im Vollbild */
     .neu[data-i] { cursor: pointer; border-radius: 6px; } .neu[data-i]:hover h3, .neu[data-i]:focus-visible h3 { color: #fff3c8; } .neu[data-i]:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    /* Wunsch des Nutzers (30.11.): der neueste Eintrag dezent hervorgehoben – goldener Rahmen, leichter Schimmer, Abzeichen „Neu“ */
+    #neuigkeiten .neu[data-i].neuester { margin-bottom: 6px; padding: 10px; border: 1px solid var(--gold); border-radius: 8px; background: linear-gradient(rgba(217,178,95,.11), rgba(217,178,95,.03)); box-shadow: 0 0 14px rgba(217,178,95,.16); }
+    #neuigkeiten .neu.neuester h3::before { content: "Neu"; display: inline-block; margin-right: 8px; padding: 1px 7px 2px; vertical-align: 3px; font: 700 11px var(--klein, sans-serif); letter-spacing: .08em; text-transform: uppercase; color: #1a1208; background: linear-gradient(#ffe7a8, #d9ad55); border-radius: 3px; }
     .neu .mehr { display: inline-block; margin-top: 4px; font: 600 13px var(--klein, sans-serif); letter-spacing: .04em; color: var(--gold); }
     #artikel { position: fixed; inset: 0; z-index: 80; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; background: radial-gradient(ellipse at 50% 0%, #241a2e, #0d0a07 70%); }
     #artikel[hidden] { display: none; } body.liest { overflow: hidden; }
@@ -82,6 +86,21 @@
     @media (min-aspect-ratio: 1/1) { .logo-platz { height: clamp(150px, 24vh, 260px); } }
     html.quer .liste { max-height: 300px; }
     @media (max-height: 520px) { html.quer .liste { max-height: 150px; } }
+    /* #209: nach einem Update (?grund=update) – Karte über der Seite, bis der neue Stand läuft */
+    #updatekarte { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(8,6,4,.72); }
+    #updatekarte[hidden] { display: none; }
+    #updatekarte .uk { --f: 9px; position: relative; isolation: isolate; width: min(460px, 100%); box-sizing: border-box; padding: 20px 22px 18px; text-align: center; background: #c99a3c; clip-path: polygon(var(--f) 0, calc(100% - var(--f)) 0, 100% var(--f), 100% calc(100% - var(--f)), calc(100% - var(--f)) 100%, var(--f) 100%, 0 calc(100% - var(--f)), 0 var(--f)); }
+    #updatekarte .uk::before { content: ""; position: absolute; inset: 2px; z-index: -1; background: linear-gradient(#2a2014, #15100a); clip-path: inherit; }
+    #updatekarte h2 { margin: 0 0 4px; font: 700 21px Cinzel, Georgia, serif; letter-spacing: .05em; color: #ffe7b0; }
+    #updatekarte .ukstand { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 8px 0 4px; font: 14px/1.4 Inter, sans-serif; color: #e9dcb8; }
+    #updatekarte .ukrad { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid #5a4528; border-top-color: #ffd36a; animation: ukdreh 1s linear infinite; flex: none; }
+    #updatekarte.fertig .ukrad { display: none; } @keyframes ukdreh { to { transform: rotate(360deg); } }
+    #updatekarte .ukneu { margin: 10px 0 0; padding: 9px 12px; border: 1px solid #5a4528; border-radius: 3px; font: 13.5px/1.45 Inter, sans-serif; color: #f3e6c4; background: rgba(0,0,0,.25); text-align: left; }
+    #updatekarte .ukneu b { color: #ffd36a; } #updatekarte .ukneu[hidden] { display: none; }
+    #updatekarte .ukknopf { margin-top: 14px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    #updatekarte .ukknopf button { padding: 10px 18px; font: 700 14px Cinzel, Georgia, serif; letter-spacing: .04em; cursor: pointer; border-radius: 3px; color: #ffe7b0; background: linear-gradient(#4a3a22, #2a1f12); border: 1px solid #c99a3c; }
+    #updatekarte .ukknopf button.haupt { color: #fff; background: linear-gradient(#6a3fb0, #3f2370); border-color: #b48cff; }
+    #updatekarte .ukknopf button:disabled { opacity: .5; cursor: default; }
   </style>
 </head>
 <body>
@@ -135,6 +154,13 @@
         <button class="knopf" type="button" id="insspiel"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:#f3d895;stroke-width:2;stroke-linecap:round"><path d="M4 4l11 11M20 4 9 15M14 18l4 4M10 18l-4 4M13 16l3-3M11 16l-3-3"/></svg>Ins Spiel</button>
       </div>
       <p class="meldung" id="meldung" role="status"></p>
+      <div id="updatekarte" hidden role="dialog" aria-label="Riftmere wird aktualisiert"><div class="uk">
+        <h2>Riftmere wird aktualisiert</h2>
+        <p class="ukstand"><i class="ukrad" aria-hidden="true"></i><span id="ukstand">Der neue Stand wird aufgespielt – das dauert meist nur wenige Minuten.</span></p>
+        <p class="ukneu" id="ukneu" hidden></p>
+        <div class="ukknopf"><button type="button" class="haupt" id="ukspiel" disabled>Gleich wieder da …</button><button type="button" id="ukzu">Neuigkeiten lesen</button></div>
+      </div></div>
+
     </section>
     <p class="fuss"><a href="../">← Zur Startseite von Mythara</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
     <p class="fuss klein" id="desktop-hinweis"><a href="download.html">Riftmere als Programm für Mac und Windows ›</a></p>
@@ -178,7 +204,8 @@
     fetch("neuigkeiten.json?t=" + Math.floor(Date.now() / 60000)).then((r) => r.json()).then((d) => {
       /* Liste: Titel und ein Aufhänger-Satz (aufhaenger, sonst der erste Satz von text); ein Tipp öffnet den ganzen Artikel (artikel: Absätze, sonst text) */
       const neuig = d.neuigkeiten || [], satz = (n) => n.aufhaenger || String(n.text || "").split(/(?<=[.!?])\s/)[0];
-      $("#neuigkeiten").innerHTML = neuig.map((n, i) => `<li class="neu" role="button" tabindex="0" data-i="${i}"><img src="../img/echtzeit/start/${esc(n.bild || "kristall")}.webp" alt="" loading="lazy"><div><h3>${esc(n.titel)}</h3><p>${esc(satz(n))}</p><span class="mehr">Weiterlesen ›</span></div><time datetime="${esc(n.datum)}">${datum(n.datum)}</time></li>`).join("");
+      const neuster = neuig.reduce((b, n, i) => (String(n.datum || "") > String(neuig[b].datum || "") ? i : b), 0); /* der neueste Eintrag (nach Datum, sonst der erste) */
+      $("#neuigkeiten").innerHTML = neuig.map((n, i) => `<li class="neu${i === neuster ? " neuester" : ""}" role="button" tabindex="0" data-i="${i}"><img src="../img/echtzeit/start/${esc(n.bild || "kristall")}.webp" alt="" loading="lazy"><div><h3>${esc(n.titel)}</h3><p>${esc(satz(n))}</p><span class="mehr">Weiterlesen ›</span></div><time datetime="${esc(n.datum)}">${datum(n.datum)}</time></li>`).join("");
       const ar = $("#artikel"), oeffnen = (n, merken) => { $("#ar-bild").src = `../img/echtzeit/start/${n.bild || "kristall"}.webp`; const bn = $("#ar-banner"); bn.hidden = !n.artikelbild; if (n.artikelbild) bn.src = "../" + n.artikelbild; bn.classList.toggle("ganz", Boolean(n.artikelbildGanz)); /* artikelbildGanz: das ganze Bild ohne Zuschnitt (z. B. ein Fahrplan) */ /* artikelbild: großes Bild über die ganze Breite (optional), sonst das kleine Bild neben dem Titel */ $("#ar-titel").textContent = n.titel; const t = $("#ar-datum"); t.dateTime = n.datum; t.textContent = datum(n.datum);
           $("#ar-text").innerHTML = (Array.isArray(n.artikel) && n.artikel.length ? n.artikel : [n.text || ""]).map((x) => `<p>${esc(x)}</p>`).join(""); ar.hidden = false; ar.scrollTop = 0; document.body.classList.add("liest"); $("#ar-zu").focus();
           if (merken) try { history.pushState({ artikel: n.id }, ""); } catch (e) { /* egal */ } },
@@ -241,7 +268,21 @@
     { const g = new URLSearchParams(location.search).get("grund");
       if (g === "ruhe") $("#meldung").textContent = "Du warst 5 Minuten untätig und wurdest aus dem Spiel abgemeldet. Mit „Ins Spiel“ geht es weiter.";
       else if (g === "anderes") $("#meldung").textContent = "Du hast dich auf einem anderen Gerät angemeldet – dort geht es weiter.";
-      else if (g === "bereits") $("#meldung").textContent = belegtText(Number(new URLSearchParams(location.search).get("rest")) || null); }
+      else if (g === "bereits") $("#meldung").textContent = belegtText(Number(new URLSearchParams(location.search).get("rest")) || null);
+      /* #209: nach dem Live-Gang um 19:00 – Karte, bis der neue Stand läuft (GET /update: stand.stufe „laeuft“ = noch der alte Server) */
+      else if (g === "update") { const k = $("#updatekarte"); k.hidden = false;
+        let text = ""; try { text = sessionStorage.getItem("rift_update_text") || ""; } catch (e) { /* privat */ }
+        const neu = (t) => { if (!t) return; const n = $("#ukneu"); n.hidden = false; n.innerHTML = "<b>Neu:</b> " + t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }; neu(text);
+        const weiterP = new URLSearchParams(new URLSearchParams(location.search).get("weiter") || ""), ws = weiterP.get("server") || new URLSearchParams(location.search).get("server") || "wss://mythara-echtzeit.onrender.com";
+        const url = ws.replace(/^ws/, "http").replace(/\/$/, "") + "/update";
+        const fertig = () => { k.classList.add("fertig"); k.querySelector("h2").textContent = "Riftmere ist aktualisiert"; $("#ukstand").textContent = "Fertig – viel Spaß mit dem Neuen!"; const b = $("#ukspiel"); b.disabled = false; b.textContent = "Ins Spiel"; };
+        const fragen = async () => { try { const r = await fetch(url, { signal: AbortSignal.timeout(6000) }); const a = r.ok ? await r.json() : null;
+            if (a && !text && a.plan && a.plan.text) { text = a.plan.text; neu(text); }
+            if (a && !(a.stand && a.stand.stufe === "laeuft")) { fertig(); return; } } catch (e) { /* Server startet gerade neu */ }
+          setTimeout(fragen, 10000); };
+        fragen();
+        $("#ukspiel").onclick = () => { k.hidden = true; $("#insspiel").click(); };
+        $("#ukzu").onclick = () => { k.hidden = true; }; } }
 
     /* Ins Spiel */
     const insSpiel = () => { try { sessionStorage.setItem("ez__lager", "1"); sessionStorage.setItem("ez__gefragt", "1"); sessionStorage.removeItem("ez__neu"); } catch (e) { /* privat */ } location.href = "./" + weiter(); };

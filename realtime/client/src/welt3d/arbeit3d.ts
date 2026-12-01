@@ -6,6 +6,12 @@ import { type Arbeit, arbeitSchluessel } from "../../../shared/arbeit";
 interface Fig { blick(x: number, y: number): void; beilHieb?(url: string, clip?: string): number; werken?(wahl: string[], url?: string): number; angeln?(url: string, phase: "auswerfen" | "warten" | "einholen"): boolean; beilWeg?(): void }
 export class ArbeitAnzeige {
   private key = ""; private naechst = 0;
+  /** #213: beim Holzfällen rückt die Figur sichtbar vom Stamm weg (wie die eigene, sammeln3d.ts stammVersatz) – gemessen einmal je Baum und Feld, weich nachgeführt */
+  private sv = { x: 0, y: 0 }; private sKey = ""; private sZiel: { x: number; y: number } | null = null; private sNochmal = 0;
+  versatz(w: Arbeit | undefined, fx: number, fy: number, dt: number, stamm?: (zx: number, zy: number, px: number, py: number) => { x: number; y: number } | null): { x: number; y: number } {
+    const schl = w && w.a === "hieb" && w.x !== undefined && w.y !== undefined && stamm ? `${w.x},${w.y},${Math.floor(fx)},${Math.floor(fy)}` : "";
+    const jetzt = performance.now(); if (schl !== this.sKey || (schl && !this.sZiel && jetzt > this.sNochmal)) { this.sKey = schl; this.sZiel = schl ? stamm!(w!.x!, w!.y!, fx, fy) : null; this.sNochmal = jetzt + 1000; } /* kein Baum dort (Spitzhacke, Modell lädt noch): höchstens einmal je Sekunde neu schauen */
+    const z = this.sZiel || { x: 0, y: 0 }, k = Math.min(1, dt * 6); this.sv.x += (z.x - this.sv.x) * k; this.sv.y += (z.y - this.sv.y) * k; return this.sv; }
   /** jedes Bild: w = was der andere gerade tut (undefined: nichts); fx, fy: wo seine Figur steht (Weltfelder) */
   schritt(f: Fig, w: Arbeit | undefined, fx: number, fy: number): void { const k = arbeitSchluessel(w), jetzt = performance.now();
     if (!w) { if (this.key) { this.key = ""; this.naechst = 0; if (f.beilWeg) f.beilWeg(); } return; }

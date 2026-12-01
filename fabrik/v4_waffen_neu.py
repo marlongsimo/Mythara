@@ -1,6 +1,6 @@
 """Mythara Fabrik – Helden v4: die neuen Waffenmodelle des Nutzers (Basis + Prunk) einfärben und an die Hand setzen.
 
-  <blender-python> fabrik/v4_waffen_neu.py -- <mann|frau> <held4<g>.glb> <quellordner> <ziel-teile-ordner> [nur=<id-Anfang>]
+  <blender-python> fabrik/v4_waffen_neu.py -- <mann|frau> <held4<g>.glb> <quellordner> <ziel-teile-ordner> [nur=<id-Anfang>] [einzel=<ordner der Einzelstücke>]
 
 quellordner: enthält Weapon_<Art>_Basis.glb (Training bis legendär) und Weapon_<Art>_Ureisen.glb / _Weltenbaum.glb (mythisch).
 Jedes Modell hat ein eigenes Material „…_Tint“ (graue Farbtextur + Leuchtmaske) nur für die Stufenfarbe. Die Stufe wird gesetzt, indem dessen
@@ -10,12 +10,13 @@ Lage: Modelle stehen aufrecht (glTF +Y), Griff im Ursprung, Klingenbreite entlan
   rechte Hand  Klinge/Schaft aus der Daumenseite der Faust, Schneide in Richtung der Knöchel (wie fabrik/v4_waffen.py)
   Armbrust     Schaft nach vorn in Verlängerung der Hand, Oberseite zur Daumenseite
   Bögen        linke Hand, wie der Trainingsbogen (Griff in der Faust, Sehne zum Schützen, Spann-Form „Draw“, extras.sehne)
-  Schild       Mitte am Handgelenk auf der Außenseite des linken Unterarms (Abstand gesucht, ab 8,5 cm), Vorderseite nach außen; breite Seite in allen Schild-Bewegungen oben; Lage so gesucht, dass der Schild Oberarm und Schulter nicht schneidet (Abstand zum Knochen ≥ 12 cm)
+  Schild       außen am linken Unterarm, Vorderseite nach außen, breite Seite oben; Lage gesucht (fabrik/schild_lage.py): liegt am Unterarm an und schneidet Oberarm und Schulter nicht (#211)
 Pfeil und Bolzen der Bögen/Armbrust werden (noch) nicht übernommen: das Spiel kann sie noch nicht ein- und ausblenden.
 Dateinamen wie bisher (Kennungen der Gegenstände bleiben): <id>.glb (Grundstufe) und <id>.<stufe>.glb.
 """
 import json, math, os, struct, sys
 import bpy
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import schild_lage
 import numpy as np
 from mathutils import Matrix, Vector
 
@@ -35,6 +36,16 @@ FAMILIEN = {
     "waffe.mondbogen.kurz": ("Shortbow", "selten", "bogen"), "waffe.mondbogen.lang": ("Longbow", "selten", "bogen"),
     "schild.sternen": ("Shield", "selten", "schild"), "schild.rund": ("Shield", "training", "schild"),
 }
+# Einzelstücke (Modelle des Nutzers 30.11., ohne Stufen, eigene Farben): Kennung → (Modell in einzel=<ordner>, Befestigung)
+EINZEL = {
+    "waffe.waldsaebel": ("Weapon_Saber_Waldsegen", "hand"), "waffe.echoschneide": ("Weapon_Sword_Echoschneide", "hand"),
+    "waffe.klinge_hauptmann": ("Weapon_Sword_GrauerHauptmann", "hand"), "schild.glutstein": ("Weapon_Shield_Glutstein", "schild"),
+    "waffe.bogen.hartwig": ("Weapon_Longbow_Hartwig", "bogen"), "waffe.seelenbogen": ("Weapon_Shortbow_Seelenbogen", "bogen"),
+    "waffe.lindenstab": ("Weapon_Staff_Lindenstab", "hand"), "waffe.seelenfokus": ("Weapon_Staff_Seelenfokus", "hand"),
+    "waffe.rabenfokus": ("Weapon_Staff_Rabenfokus", "fokus"),
+    "waffe.messer": ("Weapon_Knife_Messer", "hand"),                         # #221 Schnitzmesser (fabrik/messer_bauen.py)               # Nebenhand-Fokus: auf 50 cm verkleinert (Entscheidung des Nutzers), linke Hand
+}
+FOKUS_LAENGE = 0.50
 PRUNK = {"Sword": "Ureisen", "Dagger": "Ureisen", "Greatsword": "Ureisen", "Mace": "Ureisen", "Spear": "Ureisen", "Axe": "Ureisen", "Pickaxe": "Ureisen", "Shield": "Ureisen",
          "Staff": "Weltenbaum", "Crossbow": "Weltenbaum", "Shortbow": "Weltenbaum", "Longbow": "Weltenbaum"}
 
@@ -62,14 +73,14 @@ if AUSSEN4.x < 0: AUSSEN4 = -AUSSEN4
 # (Entscheidung des Nutzers: breite Seite nach oben). Geprüft wird die Höhe der Achse über viele Bilder dieser Bewegungen; der schlechteste Fall zählt.
 UA_L = RUHE["LeftLowerArm"].to_3x3().inverted()
 proben = []; ARMPROBEN = []                                                 # (Unterarm-Matrix, Schulter, Oberarm, Ellbogen) je Bild – für den Abstand des Schilds zum Arm
-for name in ("ruhe", "gehen", "laufen", "schild_laufen", "block", "stich", "angriff", "trinken"):
+for name in ("ruhe", "gehen", "laufen", "schild_laufen", "block", "stich", "angriff", "hieb1h", "hieb_kolben", "zauber_stab", "trinken"):
     ak = bpy.data.actions.get(name)
     if not ak: continue
     arm.animation_data.action = ak; f0, f1 = [int(x) for x in ak.frame_range]
     for f in range(f0, f1 + 1, max(1, (f1 - f0) // 12)):
         sc.frame_set(f); bpy.context.view_layer.update(); kp = lambda n: np.array(arm.matrix_world @ arm.pose.bones[n].head)
         M = arm.matrix_world @ arm.pose.bones["LeftLowerArm"].matrix; proben.append(M.to_3x3())
-        if name != "trinken": ARMPROBEN.append((np.array(M), kp("LeftShoulder"), kp("LeftUpperArm"), kp("LeftLowerArm")))
+        if name != "trinken": ARMPROBEN.append((np.array(M), kp("LeftShoulder"), kp("LeftUpperArm"), kp("LeftLowerArm"), *schild_lage.hand(arm)))
 q0 = AUSSEN4.cross(UA4).normalized()
 def hoehe(w):
     v = (q0 * math.cos(math.radians(w)) + UA4 * math.sin(math.radians(w))).normalized(); lv = UA_L @ v
@@ -97,7 +108,10 @@ def bauen(quelle, tid, stufe, befestigung):
     bpy.context.view_layer.objects.active = netze[0]
     if len(netze) > 1: bpy.ops.object.join()
     netz = bpy.context.view_layer.objects.active; netz.parent = None; bpy.context.view_layer.update(); W0 = netz.matrix_world.copy()
-    if befestigung == "hand":
+    if befestigung == "fokus":
+        P = punkte([netz]); k = FOKUS_LAENGE / float(np.ptp(P[:, 2])); W0 = Matrix.Scale(k, 4) @ W0   # um den Griff (Ursprung) verkleinern
+        W4 = F4L @ rahmen(Vector(), Vector((0, 0, -1)), Vector((1, 0, 0))).inverted() @ W0; knochen = "LeftHand"   # Kopf nach oben (die x-Achse der Bogenfaust zeigt zum kleinen Finger)
+    elif befestigung == "hand":
         W4 = F4R @ rahmen(Vector(), Vector((0, 0, 1)), Vector((1, 0, 0))).inverted() @ W0; knochen = "RightHand"
     elif befestigung == "armbrust":
         P = punkte([netz]); ys = P[:, 1]; lo, hi = ys.min(), ys.max(); vorn_minus = np.ptp(P[ys < lo + 0.2 * (hi - lo), 0]) > np.ptp(P[ys > hi - 0.2 * (hi - lo), 0])
@@ -114,37 +128,17 @@ def bauen(quelle, tid, stufe, befestigung):
         P = punkte([netz]); c0 = P.mean(0); _, _, Vt = np.linalg.svd(P - c0); n = Vt[2]; h = (P - c0) @ n; rad = np.linalg.norm(P - c0 - np.outer(h, n), axis=1)
         if h[rad < 0.2 * rad.max()].mean() < h[rad > 0.8 * rad.max()].mean(): n = -n   # Buckel/Wölbung ist vorn
         oben = Vector((0, 0, 1)); B0 = rahmen(Vector(c0), Vector(n), oben).inverted() @ W0; knochen = "LeftLowerArm"
-        L0 = np.array([tuple(v.co) for v in netz.data.vertices])[::4]; L0 = np.c_[L0, np.ones(len(L0))]; RI = np.array(RUHE["LeftLowerArm"].inverted())
-        def lage(w, ab, vor):
-            ob = (q0 * math.cos(math.radians(w)) + UA4 * math.sin(math.radians(w))).normalized()
-            return rahmen(KOPF4["LeftHand"] - UA4 * (0.02 - vor) + AUSSEN4 * ab, AUSSEN4, ob) @ B0
-        def abstand(Wm):                                                     # kleinster Abstand der Schildpunkte zu Oberarm- und Schulterknochen über alle Bilder
-            Lk = (RI @ np.array(Wm) @ L0.T); d = 9.0
-            for M, sh, oa, el in ARMPROBEN:
-                P = (M @ Lk)[:3].T
-                for a_, b_ in ((oa, el), (sh, oa)):
-                    ab_ = b_ - a_; t = np.clip(((P - a_) @ ab_) / (ab_ @ ab_), 0, 1); d = min(d, float(np.linalg.norm(P - (a_ + np.outer(t, ab_)), axis=1).min()))
-            return d
-        ZIEL_ABSTAND = float(opt.get("schild_abstand", 0.12))                # Oberarm samt Schulterplatte
-        beste = None
-        for ab in np.arange(0.085, 0.30, 0.015):
-            for vor in np.arange(0.0, 0.26, 0.02):
-                for w in WINKEL_OK:
-                    d = abstand(lage(w, ab, vor)); kosten = ab + 0.7 * vor - 0.02 * hoehe(w)
-                    if d >= ZIEL_ABSTAND and (beste is None or kosten < beste[0]): beste = (kosten, w, ab, vor, d)
-            if beste: break
-        if beste is None:
-            beste = max(((0, w, ab, vor, abstand(lage(w, ab, vor))) for ab in (0.2, 0.25, 0.3) for vor in (0.1, 0.2) for w in WINKEL_OK[::3]), key=lambda x: x[4])
-        _, w, ab, vor, d = beste; W4 = lage(w, ab, vor)
-        print("v4_waffen_neu: Schild – Winkel %d°, %.3f m vom Knochen, %.2f m zur Hand verschoben, Abstand zu Oberarm/Schulter %.3f m (Ziel %.2f)" % (w, ab, vor, d, ZIEL_ABSTAND))
-        netz["schild_lage"] = {"winkel": int(w), "ab_m": round(float(ab), 3), "vor_m": round(float(vor), 3), "abstand_m": round(float(d), 3)}
+        L0 = np.array([tuple(v.co) for v in netz.data.vertices]); L0 = np.c_[L0, np.ones(len(L0))]
+        basis = lambda w: ((q0 * math.cos(math.radians(w)) + UA4 * math.sin(math.radians(w))).normalized(), B0)
+        W4, werte = schild_lage.suchen(rahmen, L0, basis, RUHE["LeftLowerArm"], KOPF4, UA4, AUSSEN4, ARMPROBEN, winkel=WINKEL_OK[::2], hoehe=hoehe, bvh=schild_lage.flaeche(netz))
+        print("v4_waffen_neu: Schild", tid, stufe or "", werte); netz["schild_lage"] = werte
     netz.matrix_world = W4
     kn = bpy.data.objects.new(knochen, None); sc.collection.objects.link(kn); kn.matrix_world = RUHE[knochen] @ ACHSEN; bpy.context.view_layer.update()
     netz.parent = kn; netz.matrix_world = W4; netz.name = tid
     bpy.ops.object.select_all(action="SELECT")
-    datei = tid + ("" if stufe == FAMILIEN[tid][1] else "." + stufe) + ".glb"
+    datei = tid + ("" if stufe is None or stufe == FAMILIEN[tid][1] else "." + stufe) + ".glb"
     bpy.ops.export_scene.gltf(filepath=os.path.join(ZIEL, datei), export_format="GLB", use_selection=True, export_animations=False, export_morph=True, export_image_format="WEBP", export_extras=True, export_yup=True)
-    faerben(os.path.join(ZIEL, datei), stufe)
+    if stufe: faerben(os.path.join(ZIEL, datei), stufe)
     return datei
 
 def faerben(pfad, stufe):
@@ -165,4 +159,7 @@ for tid, (modell, grund, bef) in FAMILIEN.items():
     for st in sorted(stufen, key=STUFEN.index):
         q = os.path.join(QUELLE, f"Weapon_{modell}_{PRUNK[modell] if st == 'mythisch' else 'Basis'}.glb")
         fertig.append(bauen(q, tid, st, bef))
+if opt.get("einzel"):
+    for tid, (modell, bef) in EINZEL.items():
+        if tid.startswith(NUR): fertig.append(bauen(os.path.join(opt["einzel"], modell + ".glb"), tid, None, bef))
 print("v4_waffen_neu:", len(fertig), "Dateien →", ZIEL); print("v4_waffen_neu:", " ".join(fertig))

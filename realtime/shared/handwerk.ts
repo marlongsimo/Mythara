@@ -156,6 +156,9 @@ for (const [gruppe, station, ids, versatz, zut] of FAMILIEN) for (let t = 1; t <
     dazu({ id: teil, station: "hand", ergebnis: teil, level, zutaten: ohneSehne.map(([e, n]) => ({ g: [einheit(e, t)], n })), werkzeug: MESSER, xp: xpA, ticks: 2, stufe: t, gruppe });
     dazu({ id: g + "_spannen", station: "hand", ergebnis: g, level, zutaten: [{ g: [teil], n: 1 }, { g: ["bogensehne"], n: 1 }], xp: xp - xpA, ticks: 2, stufe: t, gruppe }); }
   dazu({ id: g, station, ergebnis: g, level, zutaten: z.map(([e, n]) => ({ g: [einheit(e, t)], n })), xp, ticks: 3 + 2 * einheiten, stufe: t, gruppe }); }
+/* #221 (Nutzer 1.12.): das Messer am Amboss aus 1 Kupferbarren (Schmieden 1), der Trainingsbogen an der Werkbank ab Handwerk 1 in einem Schritt */
+dazu({ id: "messer", station: "amboss", ergebnis: "messer", level: 1, zutaten: [{ g: ["barren_kupfer"], n: 1 }], xp: r5(0.5 * EXP[0] * ERZ_JE_BARREN[0]), ticks: 5, stufe: 0, gruppe: "Werkzeug" });
+dazu({ id: "jagdbogen", station: "werkbank", ergebnis: "jagdbogen", level: 1, zutaten: [{ g: [HOLZ[0]], n: 1 }, { g: ["bogensehne"], n: 1 }], xp: r5(0.5 * (HXP[0] + (PFLUECK_XP + SEHNE_XP) * 2)), ticks: 7, stufe: 0, gruppe: "Kurzbogen" });
 /* Quest 03 „Der Säbel des Waldgottes“: Waldstein schmelzen, Waldsäbel schmieden – nur mit dem Auftrag des Försters */
 dazu({ id: "barren_waldstein", station: "esse", ergebnis: "barren_waldstein", level: 1, zutaten: [{ g: ["erz_waldstein"], n: 1 }], xp: 25, ticks: 3, stufe: 0, gruppe: "Auftrag des Försters", quest: "nordwald_waldsaebel" });
 dazu({ id: "waldsaebel", station: "amboss", ergebnis: "waldsaebel", level: 1, zutaten: [{ g: ["barren_waldstein"], n: 1 }, { g: ["holz_waldgott"], n: 1 }], xp: 40, ticks: 5, stufe: 0, gruppe: "Auftrag des Försters", quest: "nordwald_waldsaebel" });

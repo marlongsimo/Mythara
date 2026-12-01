@@ -21,7 +21,7 @@ export class BergWelt extends SammelWelt {
       def: (a) => { const D = ADERN[a as ErzArt]; return { name: D.name, level: D.level, xp: D.xp, ertrag: D.ertrag, modell: D.modell, leer: D.leer, mass: D.groesse, farbe: D.farbe, weiblich: D.name !== "Splitterfelsen" && D.name !== "Urgestein" }; },
       tatErtrag: "erz", tatMoment: "riss", grundLeer: "leer",
       werkzeugUrl: hackenUrl, werkzeugStandard: "spitzhacke_training", clip: "hieb2h",
-      massArt: "laenge", durchsicht: false, spanFarbe: 0x8f8a82,
+      massArt: "laenge", durchsicht: false, spanFarbe: 0x8f8a82, nurNebenan: true /* #214 */,
       texte: { tun: (D) => `${D.name} abbauen`, start: (D, art) => `Du schlägst die Spitzhacke in ${art("akk")} ${D.name} …`, moment: "Riss! Tippe schnell die Ader an!", momentKnopf: "Riss!",
         leerKnopf: "Leere Ader ansehen", einStueck: "ein Erz", je: "je Erz",
         leer: (D, art) => `${art("nom").replace(/^./, (c) => c.toUpperCase())} ${D.name} ist erschöpft. Sie füllt sich bald wieder.`,

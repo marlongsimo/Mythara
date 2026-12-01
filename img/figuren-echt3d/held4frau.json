@@ -874,7 +874,10 @@
     "gehen",
     "laufen",
     "tod",
-    "bogen"
+    "bogen",
+    "ruhe_bogen",
+    "gehen_bogen",
+    "laufen_bogen"
    ],
    "datei": "held4frau.teile/waffe.seelenbogen.glb"
   },
@@ -961,7 +964,10 @@
     "gehen",
     "laufen",
     "tod",
-    "bogen"
+    "bogen",
+    "ruhe_bogen",
+    "gehen_bogen",
+    "laufen_bogen"
    ],
    "datei": "held4frau.teile/waffe.bogen.hartwig.glb"
   },
@@ -1008,6 +1014,19 @@
    "bart": true,
    "bewegungen": [],
    "datei": "held4frau.teile/kopf.helm.fellhaube.glb"
+  },
+  "waffe.messer": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "werk_schnitzen",
+    "stich"
+   ],
+   "datei": "held4frau.teile/waffe.messer.glb"
   },
   "kopf.haar.bob": {
    "art": "huelle",
@@ -1104,6 +1123,10 @@
    "dauer": 1.0,
    "schleife": false
   },
+  "bogen_spannen": {
+   "dauer": 1.2,
+   "schleife": true
+  },
   "dolchwurf": {
    "dauer": 1.0,
    "schleife": false
@@ -1124,7 +1147,15 @@
    "dauer": 1.067,
    "schleife": true
   },
+  "hieb1h": {
+   "dauer": 1.0,
+   "schleife": false
+  },
   "hieb2h": {
+   "dauer": 1.0,
+   "schleife": false
+  },
+  "hieb_kolben": {
    "dauer": 1.0,
    "schleife": false
   },
@@ -1162,6 +1193,10 @@
   },
   "schild_laufen": {
    "dauer": 1.067,
+   "schleife": true
+  },
+  "schnitzen": {
+   "dauer": 1.2,
    "schleife": true
   },
   "stich": {
