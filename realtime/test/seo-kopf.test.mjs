@@ -8,6 +8,8 @@ import { readFileSync, existsSync } from "node:fs";
 
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
 const lies = (p) => readFileSync(new URL("../../" + p, import.meta.url), "utf8");
+/* die CI holt seite/ nicht (sparse-checkout in tests.yml) – dann diese Prüfungen auslassen und es sagen; lokal laufen sie immer */
+const SEITE = existsSync(new URL("../../seite/", import.meta.url));
 const meta = (h, attr, name) => { const m = new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`).exec(h); return m ? m[1] : null; };
 const titel = (h) => (/<title>([^<]*)<\/title>/.exec(h) || [])[1] || "";
 const canon = (h) => (/<link rel="canonical" href="([^"]*)"/.exec(h) || [])[1] || null;
@@ -44,7 +46,8 @@ for (const n of ["index.html", "willkommen.html", "anmelden.html", "held.html", 
   const h = gebaut(n); if (!h) { check(false, `echtzeit/${n}: gebaut (vorher node build.mjs)`); continue; }
   check(/<meta name="robots" content="[^"]*noindex/.test(h), `echtzeit/${n}: noindex`); check(!canon(h), `echtzeit/${n}: kein Canonical`); }
 { const n = (lies("realtime/client/../client/wache-9gv41g35qkwx.html").match(/noindex/g) || []).length; check(n > 0, "Wache: noindex"); }
-{ const h = lies("seite/spiel.html"); check(/noindex/.test(h), "spiel.html: noindex"); }
+if (!SEITE) console.log("– seite/ fehlt (CI ohne seite/): spiel.html, robots.txt und Sitemap hier nicht geprüft");
+else { { const h = lies("seite/spiel.html"); check(/noindex/.test(h), "spiel.html: noindex"); }
 /* robots.txt und Sitemap */
 const robots = lies("seite/robots.txt"), sitemap = lies("seite/sitemap.xml");
 check(/^Sitemap: https:\/\/riftmere\.de\/sitemap\.xml$/m.test(robots), "robots.txt nennt die Sitemap");
@@ -53,5 +56,6 @@ const urls = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
 check(urls.length === Object.keys(OEFFENTLICH).length && Object.values(OEFFENTLICH).every((u) => urls.includes(u)), `Sitemap: genau die öffentlichen Seiten (${urls.length})`);
 check(/^<\?xml version="1\.0" encoding="UTF-8"\?>/.test(sitemap) && /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/.test(sitemap), "Sitemap: gültiger Kopf");
 check(/seite\/robots\.txt=robots\.txt/.test(lies(".github/scripts/welt-live.sh")) && /seite\/sitemap\.xml=sitemap\.xml/.test(lies(".github/scripts/welt-live.sh")), "Pipeline legt robots.txt und sitemap.xml an die Wurzel von main");
+}
 
 console.log(f ? `${f} Fehler` : "Suchmaschinen-Angaben: alles in Ordnung"); process.exit(f ? 1 : 0);
