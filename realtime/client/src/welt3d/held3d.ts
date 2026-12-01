@@ -38,7 +38,7 @@ const werkzeugTeil = (url: string): string => { const m = /((?:holzbeil|spitzhac
 /** Ruhe-Bewegung (Stehen) halb so schnell: dauert doppelt so lang (26.11.2026) */
 export const RUHE_TEMPO = 0.5;
 /** Welches Werkzeug der eigene Held angelegt hat (Modell-Adresse oder "") – gesetzt von spielwelt.ts */
-const AUSGELAGERT = /^(ruestung|kopf\.helm|waffe|schild)\./, teilVorlagen = new Map<string, Promise<THREE.Object3D>>();
+const AUSGELAGERT = /^(ruestung|kopf\.helm|waffe|schild|werkstueck)\./, teilVorlagen = new Map<string, Promise<THREE.Object3D>>();
 const teilVorlage = (url: string): Promise<THREE.Object3D> => { let p = teilVorlagen.get(url); if (!p) { p = glbStufe(url).then((g) => g.scene); teilVorlagen.set(url, p); } return p; };
 /** #112: bei Grafik „flüssig“ (Handy) die einfache Fassung <name>.mobil.glb (gleiches Skelett, rund 5.000 statt 35.000 Dreiecke); fehlt sie, die volle */
 function glbStufe(url: string): Promise<{ scene: THREE.Object3D; animations: THREE.AnimationClip[] }> {
@@ -133,7 +133,7 @@ export class Held3D {
   /** sofort in eine Richtung drehen (Standbilder: Heldeneditor, Profilbild) */
   richten(wx: number, wz: number): void { this.blick(wx, wz); this.dreh = Math.atan2(Math.cos(this.blickW), Math.sin(this.blickW)); if (this.wurzel) this.wurzel.rotation.y = this.dreh; }
   /** angelegte Waffen, Frisur und Bart sichtbar, alles andere aus */
-  private zeigen() { if (!this.held) return; const A = this.held.aussehen, ids = (this.held.ich && this.waffenQuelle ? this.waffenQuelle() : STARTWAFFEN[this.held.waffe].waffen).map((id) => this.v4(id)); /* #204: Dateien von v4 */
+  private zeigen() { if (!this.held) return; const A = this.held.aussehen, ids = [...(this.held.ich && this.waffenQuelle ? this.waffenQuelle() : STARTWAFFEN[this.held.waffe].waffen), ...this.links].map((id) => this.v4(id)); /* #204: Dateien von v4; #221: Werkstück in der linken Hand */
     /* #201: was die angelegten Teile verdecken (userData der Teile); ohne Angabe gilt wie bisher: unter dem Helm keine Frisur */
     const { stellen: verdeckt, haarAus, bartAus } = verdecktDurch(ids, this.deckung, teil);
     for (const [st, o] of this.stellen) o.visible = !verdeckt.has(st); /* verdeckte Körperstellen aus – sonst sticht der Körper durch die Rüstung */
@@ -143,6 +143,8 @@ export class Held3D {
   /** Teile, deren Datei nicht geladen werden konnte – nicht in jedem Bild neu versuchen */
   private fehlt = new Set<string>();
   private soll = new Set<string>(); private ladend = new Set<string>();
+  /** #221: Teile nur für die Dauer des Werkens (Werkstück in der linken Hand) */
+  private links: string[] = [];
   /** #201: Deckung je Teil (Knotenname) und die Körperstellen der Grundfigur */
   private deckung = new Map<string, Deckung>(); private stellen: [string, THREE.Object3D][] = [];
   /** Ein ausgelagertes Teil laden und an das Skelett hängen (Knochen nach Namen, gleiche Grundhaltung: aus demselben Rig gebaut) */
@@ -187,14 +189,15 @@ export class Held3D {
     this.einmal = true; this.spiele(clip, true, true, c ? (c.duration * 1000) / HIEB_MS : 1);
     return dauer; }
   /** Werken (Handwerk): die erste Bewegung aus wahl, die das Modell hat (eigene Werk-Clips der Figuren-Fabrik, sonst Ersatz); mit url ein Werkzeug in der Hand. Dauer in ms */
-  werken(wahl: string[], url = ""): number { const clip = wahl.find((c) => this.clips.has(c)) || "";
+  werken(wahl: string[], url = "", links = ""): number { const clip = wahl.find((c) => this.clips.has(c)) || "";
+    { const l = links && clip === wahl[0] ? [links] : []; /* das Werkstück passt nur zur eigenen Bewegung (wahl[0]), nicht zum Ersatz */ if (l.join() !== this.links.join()) { this.links = l; this.zeigen(); } }
     if (url) return this.beilHieb(url, clip);
     if (this.gestorben || !this.mixer || !this.wurzel || !clip) return 0; const c = this.clips.get(clip)!;
     this.verdeckt = /^(waffe|schild)/; this.haendeFrei = true; for (const [n, o] of this.teile) if (this.verdeckt.test(n)) o.visible = false; /* Hände frei */
     if (this.beilZurueck) clearTimeout(this.beilZurueck); this.beilZurueck = setTimeout(() => this.beilWeg(), HIEB_MS + 120);
     this.einmal = true; this.spiele(clip, true, true, (c.duration * 1000) / HIEB_MS); return HIEB_MS; }
   /** Beil weg, angelegte Waffe wieder sichtbar */
-  beilWeg(): void { const angelte = Boolean(this.angelClip); this.angelClip = null; if (angelte && !this.einmal) this.anwenden(); this.haendeFrei = false; if (this.beilZurueck) { clearTimeout(this.beilZurueck); this.beilZurueck = null; } if (this.beil) this.beil.visible = false; for (const [n, o] of this.teile) if (/^(waffe|schild)/.test(n)) o.visible = this.soll.has(n) && !(this.beil && this.beil.visible); }
+  beilWeg(): void { if (this.links.length) { this.links = []; this.zeigen(); } const angelte = Boolean(this.angelClip); this.angelClip = null; if (angelte && !this.einmal) this.anwenden(); this.haendeFrei = false; if (this.beilZurueck) { clearTimeout(this.beilZurueck); this.beilZurueck = null; } if (this.beil) this.beil.visible = false; for (const [n, o] of this.teile) if (/^(waffe|schild)/.test(n)) o.visible = this.soll.has(n) && !(this.beil && this.beil.visible); }
   sterben(): number { if (!this.wurzel) return this.ersatz.sterben(); const c = this.clips.get("tod"); if (!c) return 0; this.gestorben = true; this.einmal = false; this.spiele("tod", true); return c.duration * 1000; }
   /** Trinken (Figuren-Fabrik „trinken“, Hand zum Mund) – nur wenn das Modell die Bewegung hat. Zurück: Dauer in ms */
   trinken(): number { if (!this.wurzel || this.gestorben || !this.mixer) return 0; const c = this.clips.get("trinken"); if (!c) return 0; this.einmal = true; this.spiele("trinken", true); return c.duration * 1000; }
