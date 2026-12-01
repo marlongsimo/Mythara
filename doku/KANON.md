@@ -409,5 +409,7 @@ Zuletzt aktualisiert: 26.11.2026.
 
 - **Tipp zum Fallenlassen** (Nutzer 1.12.): Ein Symbol oben im Rucksack schaltet den Modus. Ist er an, lässt ein kurzer Tipp den Gegenstand fallen, langes Drücken öffnet das Menü. Am PC geht Shift + Klick. Schutz: Gegenstände ab Episch, Questgegenstände, gebundene Dinge und Splitter nur über das Menü mit Bestätigung. Ist der Modus aktiv, sieht man es deutlich (roter Rand).
 
+- **Riftmere-Wiki** (Nutzer 1.12., #225): Es wird automatisch aus den Spieldaten unter riftmere.de/wiki erzeugt, eine erste Fassung bis 7.12. **Alles ist offen:** genaue Drop-Chancen und Quests mit Lösungsweg. Integration baut den Generator, Oberfläche das Design. Später kommt eventuell eine Community-Bearbeitung dazu.
+
 ## Offen (Fragen an den Nutzer)
 
