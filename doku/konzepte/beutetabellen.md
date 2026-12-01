@@ -23,11 +23,11 @@ Stufe = angezeigte Stufe (aus den Kampfwerten). „Gesamtchance“ = heutige Cha
 
 | Gegner | Gebiet | Stufe | Seltenheit | Gesamtchance | Gegenstände (je Teil) |
 |---|---|---|---|---|---|
-| Wegelagerer | Südstraße | 26 | Selten | 1 : 256 | Eiben-Kurzbogen, Eiben-Langbogen (je 1 : 512) |
-| Wegelagerer | Südstraße | 28 | Selten | 1 : 256 | Schwarzeisen-Streitkolben, Hartleder-Kapuze, Hartleder-Hose (je 1 : 768) |
+| Wegelagerer (Schleuder) | Südstraße | 26 | Selten | 1 : 256 | Eiben-Kurzbogen, Eiben-Langbogen (je 1 : 512) |
+| Wegelagerer (Knüppel) | Südstraße | 28 | Selten | 1 : 256 | Schwarzeisen-Streitkolben, Hartleder-Kapuze, Hartleder-Hose (je 1 : 768) |
 | Steinschlucker | Fahle Weiten | 39 | Selten | 1 : 200 | Schwarzeisenhelm, Schwarzeisen-Beinschienen, Schwarzeisen-Streitkolben (je 1 : 600) |
-| Strandräuber | Küsten | 44 | Selten | 1 : 160 | Schwarzeisenschwert, Schwarzeisendolch (je 1 : 320) |
-| Strandräuber | Küsten | 45 | Selten | 1 : 160 | Eiben-Armbrust, Hartleder-Kapuze (je 1 : 320) |
+| Strandräuber (Säbel) | Küsten | 44 | Selten | 1 : 160 | Schwarzeisenschwert, Schwarzeisendolch (je 1 : 320) |
+| Strandräuber (Armbrust) | Küsten | 45 | Selten | 1 : 160 | Eiben-Armbrust, Hartleder-Kapuze (je 1 : 320) |
 | Riesenkrabbe | Küsten | 53 | Selten | 1 : 400 | Schwarzeisen-Brustpanzer, Schwarzeisen-Beinschienen, Schwarzeisenhelm (je 1 : 1200) |
 | Mangrovenlurch | Glutsande (Strom) | 58 | Selten | 1 : 200 | Hartleder-Wams, Hartleder-Hose, Feintuch-Kapuze (je 1 : 600) |
 | Der Graupelz | Smaragdküste (Quest) | 61 | Selten | 1 : 24 | Hartleder-Wams, Hartleder-Hose, Hartleder-Kapuze (je 1 : 72) |
@@ -35,15 +35,15 @@ Stufe = angezeigte Stufe (aus den Kampfwerten). „Gesamtchance“ = heutige Cha
 | Rudelführer | Fahle Weiten | 66 | Selten | 1 : 64 | Hartleder-Kapuze, Hartleder-Wams, Eiben-Kurzbogen (je 1 : 192) |
 | Akoluth des Rabenordens | Rabenmoor, Rabengrund | 69 | Selten | 1 : 96 | Eiben-Kurzbogen, Eiben-Langbogen, Feintuch-Kapuze (je 1 : 288) |
 |  |  |  | Episch | 1 : 1024 | Moorweiden-Kurzbogen, Moorweiden-Langbogen (je 1 : 2048) |
-| Deserteur | Fahle Weiten | 72 | Selten | 1 : 128 | Eiben-Armbrust, Hartleder-Hose (je 1 : 256) |
+| Deserteur (Armbrust) | Fahle Weiten | 72 | Selten | 1 : 128 | Eiben-Armbrust, Hartleder-Hose (je 1 : 256) |
 | Wiedergänger | Fahle Weiten (Gräber) | 73 | Selten | 1 : 256 | Schwarzeisenschwert, Schwarzeisenhelm, Schwarzeisen-Brustpanzer (je 1 : 768) |
-| Deserteur | Fahle Weiten | 76 | Selten | 1 : 128 | Schwarzeisenschwert, Schwarzeisen-Zweihänder, Schwarzeisen-Beinschienen (je 1 : 384) |
+| Deserteur (Schwert) | Fahle Weiten | 76 | Selten | 1 : 128 | Schwarzeisenschwert, Schwarzeisen-Zweihänder, Schwarzeisen-Beinschienen (je 1 : 384) |
 | Steppenwolf | Hochlande, Glutsande | 77 | Selten | 1 : 220 | Hartleder-Hose, Hartleder-Kapuze (je 1 : 440) |
-| Akoluth des Rabenordens | Rabenmoor, Rabengrund | 79 | Selten | 1 : 96 | Schwarzeisenspeer, Feintuch-Robe (je 1 : 192) |
+| Akoluth des Rabenordens (Speer) | Rabenmoor, Rabengrund | 79 | Selten | 1 : 96 | Schwarzeisenspeer, Feintuch-Robe (je 1 : 192) |
 |  |  |  | Episch | 1 : 1024 | Sterneisenspeer, Mondtuch-Rock (je 1 : 2048) |
 | Schlickkrebs | Ockerlande | 79 | Selten | 1 : 200 | Schwarzeisen-Brustpanzer, Schwarzeisen-Beinschienen, Schwarzeisendolch (je 1 : 600) |
 | Splitterreiher | Glutsande | 80 | Selten | 1 : 160 | Eiben-Langbogen, Hartleder-Kapuze, Feintuch-Kapuze (je 1 : 480) |
-| Karawanenräuber | Glutsande, Ockerlande | 81 | Selten | 1 : 96 | Eiben-Kurzbogen, Eiben-Armbrust, Hartleder-Wams (je 1 : 288) |
+| Karawanenräuber (Bogen) | Glutsande, Ockerlande | 81 | Selten | 1 : 96 | Eiben-Kurzbogen, Eiben-Armbrust, Hartleder-Wams (je 1 : 288) |
 |  |  |  | Episch | 1 : 800 | Moorweiden-Kurzbogen, Moorweiden-Armbrust, Moorleder-Hose (je 1 : 2400) |
 |  |  |  | Legendär | 1 : 600 | Kernholz-Kurzbogen, Kernholz-Langbogen, Splitterleder-Wams (je 1 : 1800) |
 | Eissplitter-Wächter | Hochlande (Hochpass) | 82 | Legendär | 1 : 600 | Splittertuch-Robe, Splittertuch-Kapuze, Kernholzstab (je 1 : 1800) |
@@ -57,7 +57,7 @@ Stufe = angezeigte Stufe (aus den Kampfwerten). „Gesamtchance“ = heutige Cha
 |  |  |  | Legendär | 1 : 600 | Kernholz-Langbogen, Splitterleder-Kapuze (je 1 : 1200) |
 | Hochlandwidder | Hochlande | 88 | Selten | 1 : 220 | Hartleder-Wams, Hartleder-Kapuze, Schwarzeisenhelm (je 1 : 660) |
 |  |  |  | Legendär | 1 : 600 | Splitterleder-Wams, Splitterleder-Hose (je 1 : 1200) |
-| Karawanenräuber | Glutsande, Ockerlande | 89 | Selten | 1 : 96 | Schwarzeisenschwert, Schwarzeisendolch, Hartleder-Wams (je 1 : 288) |
+| Karawanenräuber (Säbel) | Glutsande, Ockerlande | 89 | Selten | 1 : 96 | Schwarzeisenschwert, Schwarzeisendolch, Hartleder-Wams (je 1 : 288) |
 |  |  |  | Episch | 1 : 800 | Sterneisenschwert, Sterneisendolch (je 1 : 1600) |
 |  |  |  | Legendär | 1 : 600 | Splittereisenschwert, Splittereisendolch, Splitterleder-Hose (je 1 : 1800) |
 | Kerkermeister | Rabengrund | 92 | Selten | 1 : 64 | Schwarzeisenspeer, Schwarzeisen-Beinschienen (je 1 : 128) |
