@@ -7,7 +7,7 @@
   if (/RiftmereApp/.test(navigator.userAgent)) { document.documentElement.classList.add("app"); document.querySelector('meta[name="viewport"]').content += ", viewport-fit=cover"; }</script>
   <meta name="robots" content="noindex">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="manifest" href="mythara.webmanifest?v=mx42ex3v">
+  <link rel="manifest" href="mythara.webmanifest?v=mx493n3y">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Riftmere">
@@ -352,6 +352,8 @@
     #ez-konto .tafel.menue .weltknopf { display: flex; align-items: center; gap: 10px; width: 100%; margin: -6px 0 14px; padding: 11px 14px; border: 1px solid #4a3a1c; border-radius: 9px; background: rgba(20,15,10,.75); color: #eadcb6; font: 500 15px Inter, sans-serif; cursor: pointer; }
     #ez-konto .tafel.menue .weltknopf span { flex: 1 1 auto; text-align: left; } #ez-konto .tafel.menue .weltknopf b { font: 600 15px Cinzel, Georgia, serif; color: #f0d48a; } #ez-konto .tafel.menue .weltknopf i { font-style: normal; color: #c9a24f; font-size: 20px; line-height: 1; }
     #ez-konto .tafel.menue .weltknopf:hover { border-color: #c9a24f; }
+    #ez-konto .tafel.menue .weltknopf:disabled { opacity: .5; cursor: default; } #ez-konto .tafel.menue .weltknopf:disabled:hover { border-color: #4a3a1c; } #ez-konto .tafel.menue .fehlerknopf b { font: 500 12.5px Inter, sans-serif; color: #b9a57c; } /* Fehler melden: Gäste ausgegraut */
+    .tafel.fehlermelden form { max-width: 460px; } .tafel.fehlermelden form label { display: grid !important; grid-template-columns: 1fr !important; justify-items: stretch; text-align: left; } .tafel.fehlermelden textarea { width: 100%; box-sizing: border-box; min-height: 96px; } .tafel.fehlermelden .zaehler { margin: -6px 0 0; text-align: right; color: #9c8a66; }
     #ez-konto .tafel.menue .weltliste { list-style: none; margin: 8px 0 10px; padding: 0; display: grid; gap: 8px; }
     #ez-konto .tafel.menue .weltzeile { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border: 1px solid #4a3a1c; border-radius: 9px; background: rgba(20,15,10,.75); color: #eadcb6; cursor: pointer; }
     #ez-konto .tafel.menue .weltzeile.an { border-color: #b89cff; background: linear-gradient(rgba(93,58,168,.55), rgba(40,25,70,.55)); box-shadow: 0 0 12px rgba(120,80,220,.3); cursor: default; }
@@ -1186,6 +1188,6 @@
   <div id="ez-laden" class="vorhang" hidden><div class="mitte"><div class="lzeile"><span class="lsplitter" aria-hidden="true"></span><p class="zeit">Verbinde mit dem Spielserver …</p></div><div class="balken"><i></i></div><p class="tipp"></p></div></div>
   <script src="../vendor/supabase-js-2.45.4.js"></script>
   <script src="../verbindung.js"></script>
-  <script src="spiel.js?v=mx42ex3v"></script>
+  <script src="spiel.js?v=mx493n3y"></script>
 </body>
 </html>
