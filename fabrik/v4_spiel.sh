@@ -9,7 +9,8 @@ for g in mann frau; do
   [ -f $W/$g.glb ] || $BL fabrik/v4_bewegungen.py -- $A/$g/grundkoerper/grundkoerper.glb $W/$g.glb 2>&1 | grep -E "Traceback|ZU WEIT" -A4 || true
   [ -d $W/stufen/$g ] || BL=$BL bash fabrik/v4_stufen.sh $W/stufen $g | grep -E "Traceback|Error" -A4 || true
   $BL fabrik/v4_bauen.py -- $g $W/$g.glb $Z stufen=$W/stufen 2>&1 | grep -E "^v4_bauen: (held|Kopf)|Traceback" -A6
-  $BL fabrik/hautfarben.py $A/$g/grundkoerper/grundkoerper.glb $Z held4$g.haut groesse=1024 bezug=85 2>&1 | leise
+  AUGEN=; [ -f $A/$g/grundkoerper/augen.png ] && AUGEN=augen=$A/$g/grundkoerper/augen.png   # #219: gemalte offene Augen (fabrik/augen_malen.py)
+  $BL fabrik/hautfarben.py $A/$g/grundkoerper/grundkoerper.glb $Z held4$g.haut groesse=1024 bezug=85 $AUGEN 2>&1 | leise
   python3 - $Z held4$g <<'PY'
 import json, sys
 z, f = sys.argv[1:3]; j = json.load(open(f"{z}/{f}.json")); json.dump({k: {"verdeckt": v["verdeckt"], "haar": v["haar"], "bart": v["bart"]} for k, v in j["teile"].items() if "verdeckt" in v}, open(f"{z}/{f}.regeln.tmp.json", "w"))

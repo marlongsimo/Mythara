@@ -1,6 +1,6 @@
 """Mythara Fabrik – Hautfarben für einen Grundkörper mit Textur: Hautmaske aus der Textur und je Hautfarbe eine eigene Körpertextur.
 
-  python3 fabrik/hautfarben.py <koerper.glb> <ziel-ordner> <name> [groesse=1024] [maske=bild.png] [bezug=50]
+  python3 fabrik/hautfarben.py <koerper.glb> <ziel-ordner> <name> [groesse=1024] [maske=bild.png] [bezug=50] [augen=ebene.png]
   bezug: Perzentil der Hauthelligkeit, das genau die Zielfarbe bekommt (höher = insgesamt dunkler; Helden v4: 85, sonst wirkt „hell“ kalkig)
 
 Haut = Bildpunkte im Orange-Bereich (Farbton 8–38°), mittel gesättigt und hell genug – dunkles Leder, Metall und Stoff bleiben.
@@ -18,7 +18,10 @@ HAUT = {"hell": (232, 190, 160), "mittel": (212, 160, 122), "oliv": (190, 140, 9
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=os.path.abspath(quelle))
 img = next(i for i in bpy.data.images if i.size[0] > 0); w, h = img.size
 px = np.array(img.pixels[:], np.float32).reshape(h, w, 4)[::-1, :, :3]
-im = Image.fromarray((px * 255).astype(np.uint8)).resize((G, G), Image.LANCZOS); c = np.asarray(im).astype(np.float32) / 255
+if "augen" in opt:                                                           # #219: gemalte offene Augen (fabrik/augen_malen.py) vor dem Einfärben darüberlegen
+    ov = np.asarray(Image.open(opt["augen"]).convert("RGBA").resize((w, h), Image.LANCZOS)).astype(np.float32) / 255
+    px = px * (1 - ov[..., 3:]) + ov[..., :3] * ov[..., 3:]
+im = Image.fromarray((np.clip(px, 0, 1) * 255).astype(np.uint8)).resize((G, G), Image.LANCZOS); c = np.asarray(im).astype(np.float32) / 255
 mx, mn = c.max(-1), c.min(-1); v = mx; s = (mx - mn) / np.maximum(mx, 1e-4)
 r, g, b = c[..., 0], c[..., 1], c[..., 2]; hue = np.degrees(np.arctan2(np.sqrt(3) * (g - b), 2 * r - g - b)) % 360
 maske = (hue > 8) & (hue < 38) & (s > 0.28) & (s < 0.75) & (v > 0.42) & (r > g) & (g > b)
