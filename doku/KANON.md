@@ -411,7 +411,7 @@ Zuletzt aktualisiert: 26.11.2026.
 
 - **Riftmere-Wiki** (Nutzer 1.12., #225): Es wird automatisch aus den Spieldaten unter riftmere.de/wiki erzeugt, eine erste Fassung bis 7.12. **Alles ist offen:** genaue Drop-Chancen und Quests mit Lösungsweg. Integration baut den Generator, Oberfläche das Design. Später kommt eventuell eine Community-Bearbeitung dazu.
 
-- **Eigene Beutetabellen pro Gegner** (Nutzer 1.12., #226): Statt zufälliger Ausrüstung aus dem ganzen Spiel bekommt jeder Gegner konkrete Gegenstände je Seltenheit, 2–4 pro Seltenheit, passend zu Gegner und Gebiet. Die bisherigen Gesamtchancen dienen als Richtwert. Konzept entwirft, der Nutzer gibt frei, Integration trägt ein.
+- **Eigene Beutetabellen pro Gegner** (Nutzer 1.12., #226): Statt zufälliger Ausrüstung aus dem ganzen Spiel bekommt jeder Gegner konkrete Gegenstände je Seltenheit, 2–4 pro Seltenheit, passend zu Gegner und Gebiet. Die bisherigen Gesamtchancen dienen als Richtwert. Vom Nutzer abgesegnet (1.12.), Tabelle in `doku/konzepte/beutetabellen.md`: 43 Gegner und Bosse. **Der allgemeine Zufallswurf entfällt.** Die Gesamtchancen verteilen sich gleichmäßig auf die Teile. Integration trägt ein.
 
 ## Offen (Fragen an den Nutzer)
 
