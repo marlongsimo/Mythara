@@ -27,7 +27,7 @@ export function blase3d(m: Welt3D, wo: () => { x: number; y: number; z: number }
 export class Mitspieler3D {
   figuren = new Map<number, Figur>();
   /** versatz: Ursprung der Region in Bildpunkten (die Stellen der Mitspieler sind relativ dazu); karte: Größe der Region in Bildpunkten (Punkte auf der Minikarte) */
-  constructor(private m: Welt3D, private o: { versatz: { x: number; y: number }; karte?: { breit: number; hoch: number } }) {}
+  constructor(private m: Welt3D, private o: { versatz: { x: number; y: number }; karte?: { breit: number; hoch: number }; /** #213: wie weit eine Figur, die am Baum bei (zx, zy) fällt, sichtbar vom Stamm wegrückt (holz3d) */ stamm?: (zx: number, zy: number, px: number, py: number) => { x: number; y: number } | null }) {}
   private feld(f: { x: number; y: number; wx?: number; wy?: number }) { return f.wx !== undefined && f.wy !== undefined ? { x: f.wx, z: f.wy } : { x: (f.x + this.o.versatz.x) / FELD_PX, z: (f.y + this.o.versatz.y) / FELD_PX }; } /* Weltfelder vom Server (auch aus der Nachbarregion), sonst relativ zur eigenen Region */
   /** Welcher Mitspieler steht unter diesem Bildschirmpunkt? */
   unterPunkt(px: number, py: number): Fremder | null { let best: Fremder | null = null, bd = 1e9;
@@ -47,7 +47,8 @@ export class Mitspieler3D {
   /** Jedes Bild: weich zur gemeldeten Stelle, Name mit Stufe, Lebensbalken nur im Kampf (wenn er gerade Leben verloren hat), Punkt auf der Minikarte */
   schritt(dt: number): void { for (const f of this.figuren.values()) { const d = f.d, k = Math.min(1, dt * 10); f.x += (d.x - f.x) * k; f.y += (d.y - f.y) * k;
     if (d.wx !== undefined && d.wy !== undefined) { f.wx = f.wx === undefined || Math.hypot(d.wx - f.wx, (d.wy) - (f.wy ?? d.wy)) > 6 ? d.wx : f.wx + (d.wx - f.wx) * k; f.wy = f.wy === undefined || Math.abs(d.wy - f.wy) > 6 ? d.wy : f.wy + (d.wy - f.wy) * k; } /* Sprünge (Teleport) nicht nachziehen */
-    const w = this.feld(f), h = this.m.hoehe(w.x, w.z); f.f.stelle(w.x, h, w.z);
+    const w = this.feld(f), h = this.m.hoehe(w.x, w.z);
+    { const v = d.w || f.ar ? (f.ar || (f.ar = new ArbeitAnzeige())).versatz(d.l ? undefined : d.w, w.x, w.z, dt, this.o.stamm) : { x: 0, y: 0 }; f.f.stelle(w.x + v.x, this.m.hoehe(w.x + v.x, w.z + v.y), w.z + v.y); } /* #213: fremde Holzfäller am selben Abstand wie die eigene Figur */
     if (f.pet && f.pet.id !== d.p) { this.m.szene.remove(f.pet.npc.gruppe); f.pet = undefined; } /* #170: sein Pet folgt ihm */
     if (d.p && !f.pet) { f.pet = new PetFigur(this.m, d.p, w.x, w.z); this.m.szene.add(f.pet.npc.gruppe); } if (f.pet) f.pet.schritt(dt, w); f.f.blick(Math.cos(d.b), Math.sin(d.b)); f.f.setze(d.l ? "laufen" : "ruhe"); if (d.w || f.ar) (f.ar || (f.ar = new ArbeitAnzeige())).schritt(f.f as never, d.l ? undefined : d.w, w.x, w.z); /* #67 */ f.f.schritt(dt * 1000, this.m.gieren);
     const text = d.s ? `${d.n} · Lv ${d.s}` : d.n; if (f.nm.textContent !== text) f.nm.textContent = text; schildAn(f.nm, this.m, w.x, h + HOEHE + 0.35, w.z);

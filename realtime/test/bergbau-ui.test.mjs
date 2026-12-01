@@ -55,7 +55,8 @@ try {
   const ort = await anna.evaluate(() => ({ x: window.EZW.welt3d.ort.x, y: window.EZW.welt3d.ort.y, hier: window.EZW.welt3d.hier }));
   check(Math.hypot(ort.x - 6438.5, ort.y - 6474.5) < 2, `Anna steht in der Senke vor der Waldmark (${ort.x.toFixed(1)}, ${ort.y.toFixed(1)}, ${ort.hier})`);
   const liste = await anna.evaluate(() => window.EZW.welt3d.berg.liste);
-  check(liste.filter((a) => a.art !== "waldstein").length === 17 && liste.length === 18, `Erzadern bekannt: ${liste.length} (17 normale + der Waldstein aus Quest 3)`);
+  { const soll = JSON.parse(fs.readFileSync(new URL("../shared/bergbau_standorte.json", import.meta.url), "utf8")).senken.flatMap((s) => s.adern), wald = soll.filter((a) => a.art === "waldstein").length; /* Anzahl aus der Welt, nicht fest (die Welt wächst) */
+    check(liste.length === soll.length && liste.filter((a) => a.art === "waldstein").length === wald, `Erzadern bekannt: ${liste.length} von ${soll.length} aus bergbau_standorte.json (davon Waldstein aus Quest 3: ${wald})`); }
   check(liste.filter((b) => b.geladen && /^(kupfer_[1-3]|eisen_[12])$/.test(b.id)).length === 5, "Die Adern der Senke sind geladen: " + liste.filter((b) => b.geladen).map((b) => b.id).join(", "));
   { const sy = await anna.evaluate(() => window.EZW.welt3d.symboleNah(40).map((q) => q.s)); check(sy.includes("mine") && sy.includes("waffenhaendler"), "Minikarte: Symbole in der Nähe (Mine der Senke, Waffenhändler am Markt …): " + sy.join(", ")); }
   if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "berg-senke.png" });
