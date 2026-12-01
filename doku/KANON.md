@@ -414,5 +414,7 @@ Zuletzt aktualisiert: 26.11.2026.
 
 - **Eigene Beutetabellen pro Gegner** (Nutzer 1.12., #226): Statt zufälliger Ausrüstung aus dem ganzen Spiel bekommt jeder Gegner konkrete Gegenstände je Seltenheit, 2–4 pro Seltenheit, passend zu Gegner und Gebiet. Die bisherigen Gesamtchancen dienen als Richtwert. Vom Nutzer abgesegnet (1.12.), Tabelle in `doku/konzepte/beutetabellen.md`: 43 Gegner und Bosse. **Der allgemeine Zufallswurf entfällt.** Die Gesamtchancen verteilen sich gleichmäßig auf die Teile. Integration trägt ein.
 
+- **Größe von Haustieren** (Nutzer 1.12.): Jedes Haustier reicht einem Spieler bis zur Hüfte, etwa 1,05 m. Das gilt auch für künftige Pets.
+
 ## Offen (Fragen an den Nutzer)
 
