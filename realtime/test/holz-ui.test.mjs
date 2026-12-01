@@ -73,9 +73,11 @@ try {
   if (process.env.BILD) { await anna.waitForTimeout(250); await anna.screenshot({ path: process.env.BILD + "holz-hieb.png" }); }
   { /* #213: Beil und Arme verschwinden nicht im Stamm – beim Fällen rückt die Figur so weit weg, dass die Klinge die Rinde trifft.
        Gemessen über den Schwung: der Punkt des Beils (auf der Seite der Figur, in Stammhöhe), der der Stammachse am nächsten kommt, gegen die Stammoberfläche (vom Spiel per Strahl gemessen) */
-    const m = await anna.evaluate(async () => { const W = window.EZW.welt3d, f = W.figur, H = W.holz, a = [...H.alle.values()].find((b) => b.z.id === H.aktiv), S = H.versatzSoll; if (!a || !S || S.fuer !== a.z.id) return null;
+    const m = await anna.evaluate(async () => { const W = window.EZW.welt3d, f = W.figur, H = W.holz; let a = null, S = null; /* robust: auf ein laufendes Fällen warten (der erste Baum kann schon fertig sein) */
+      for (let i = 0; i < 150 && !(a && S && S.fuer === a.z.id); i++) { a = [...H.alle.values()].find((b) => b.z.id === H.aktiv) || null; S = H.versatzSoll ? { ...H.versatzSoll } : null; if (!(a && S && S.fuer === a.z.id)) await new Promise((r) => setTimeout(r, 200)); }
+      if (!a || !S || S.fuer !== a.z.id) return { fehlt: "kein laufendes Fällen", aktiv: H.aktiv };
       const zx = a.z.x, zz = a.z.y, boden = W.motor.hoehe(zx, zz), v = f.wurzel.position.clone(); let naechst = 9, proben = 0, figurDa = 0;
-      for (let i = 0; i < 60; i++) { await new Promise((r) => setTimeout(r, 40)); if (!f.beil || !f.beil.visible) continue; proben++; f.beil.updateWorldMatrix(true, true); const g = f.bild.gruppe.position, ux = g.x - zx, uz = g.z - zz, l = Math.hypot(ux, uz) || 1;
+      for (let i = 0; i < 120 && proben < 40; i++) { await new Promise((r) => setTimeout(r, 40)); if (!f.beil || !f.beil.visible || H.aktiv !== a.z.id) continue; proben++; f.beil.updateWorldMatrix(true, true); const g = f.bild.gruppe.position, ux = g.x - zx, uz = g.z - zz, l = Math.hypot(ux, uz) || 1;
         f.beil.traverse((o) => { if (!o.isMesh) return; const p = o.geometry.attributes.position; for (let k = 0; k < p.count; k += 3) { v.fromBufferAttribute(p, k); o.localToWorld(v); const hy = v.y - boden; if (hy < 0.5 || hy > 1.6) continue;
           const d = Math.hypot(v.x - zx, v.z - zz); if (((v.x - zx) * ux + (v.z - zz) * uz) / (l * (d || 1)) < 0.7) continue; if (d < naechst) { naechst = d; figurDa = Math.hypot(g.x - zx, g.z - zz); } } }); }
       const g = f.bild.gruppe.position; return { flaeche: +S.flaeche.toFixed(2), naechst: +naechst.toFixed(2), figurDabei: +figurDa.toFixed(2), feld: +Math.hypot(W.ort.x - zx, W.ort.y - zz).toFixed(2), proben }; });
