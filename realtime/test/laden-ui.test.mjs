@@ -58,6 +58,7 @@ try {
   await anna.evaluate(() => { const W = window.EZW.welt3d; W.versetzen(6448.5, 6444.5); const M = W.motor; M.gieren = 0; M.neigen = 0.9; M.abstand = 18; }); await anna.waitForTimeout(3000);
   if (BILD) await anna.screenshot({ path: BILD + "markt-sued.png" });
   const hin = async (x, y) => { await anna.evaluate(([x, y]) => { const W = window.EZW.welt3d; W.versetzen(x, y - 3); const M = W.motor; M.gieren = 0; M.neigen = 0.9; M.abstand = 11; }, [x, y]); await anna.waitForTimeout(2500); }; /* drei Felder nördlich des Händlers, Kamera von Süden */
+  await anna.waitForFunction(() => { const v = document.getElementById("ez-start"); return !v || v.hidden; }, null, { timeout: 30000 }).catch(() => {}); /* erst wenn der Startvorhang weg ist – sonst trifft das Antippen ihn */
   await hin(6456, 6441);
   if (BILD) await anna.screenshot({ path: BILD + "markt.png" });
   const q = (x, y) => anna.evaluate(([x, y]) => { const W = window.EZW.welt3d; return W.motor.bildschirm(x, W.motor.hoehe(x, y) + 1, y); }, [x, y]);

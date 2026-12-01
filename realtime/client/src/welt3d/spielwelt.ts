@@ -280,7 +280,7 @@ export class Spielwelt3D implements WeltKern {
     { let ab: { x: number; y: number } | null = null; const auf = (e: Event) => { const t = e.target as HTMLElement; return t.closest && !t.closest("button, .rknoepfe") ? t.closest("#ez-karte") || (t.closest(".rund") && (t.closest(".rund") as HTMLElement).querySelector("#ez-karte") ? t.closest(".rund") : null) : null; };
       document.addEventListener("pointerdown", (e) => { ab = auf(e) ? { x: e.clientX, y: e.clientY } : null; }, true);
       document.addEventListener("pointerup", (e) => { if (!ab || !auf(e) || Math.hypot(e.clientX - ab.x, e.clientY - ab.y) > 10 || this.gesperrt) { ab = null; return; } ab = null; const r = this.regionBei(this.ort.x, this.ort.y), k = $("#ez-karte"); if (!r || !k) return;
-        const rund = k.parentElement as HTMLElement, b = rund.getBoundingClientRect(), f = k.offsetWidth / (r.region.chunks[0] * C); if (!b.width || !f) return; /* Bildpunkte je Feld */
+        const rund = k.parentElement as HTMLElement, b = rund.getBoundingClientRect(), f = k.getBoundingClientRect().width / (r.region.chunks[0] * C); /* sichtbare Breite (Maßstab --uz) */ if (!b.width || !f) return; /* Bildpunkte je Feld */
         const dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2), g = -this.motor.gieren; /* die Karte ist um den Helden gedreht: zurückdrehen */
         this.geheWeit(this.ort.x + (dx * Math.cos(g) - dy * Math.sin(g)) / f, this.ort.y + (dx * Math.sin(g) + dy * Math.cos(g)) / f); }, true); }
   }
