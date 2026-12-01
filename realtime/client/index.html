@@ -6,6 +6,7 @@
   <script>/* iOS-App: bis an den Rand zeichnen, damit env(safe-area-inset-*) die Insel/Notch kennt – Leiste, Chat und Karte rücken dann daneben (nur in der App) */
   if (/RiftmereApp/.test(navigator.userAgent)) { document.documentElement.classList.add("app"); document.querySelector('meta[name="viewport"]').content += ", viewport-fit=cover"; }</script>
   <meta name="robots" content="noindex">
+  <script src="download.js?v=__V__"></script><!-- Erst-Download (Service Worker, client/src/download.ts): vor allem anderen, damit EZDownload.stand() gleich da ist -->
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="mythara.webmanifest?v=__V__">
   <meta name="apple-mobile-web-app-capable" content="yes">
