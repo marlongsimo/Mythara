@@ -117,6 +117,7 @@ TESTS=(
   statistik-welt
   rucksack-faecher
   messer
+  beutetabellen
   update
   update-welt
   tod-welt
