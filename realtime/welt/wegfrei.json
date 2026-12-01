@@ -1,8 +1,22 @@
 {
  "hinweis": "Wege frei (#198, wegfrei.py): Objekte, deren Körper Wegfelder sperren (gebautes Gehraster). Weltfelder.",
- "gesperrte_wegfelder": 824,
- "ohne_objekt": 138,
+ "gesperrte_wegfelder": 807,
+ "ohne_objekt": 120,
  "objekte": [
+  {
+   "region": "fl_216_211",
+   "land": "Glutsande",
+   "id": "bl_ruine_saeule_1670",
+   "objekt": "k_ruine_saeule",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": true,
+   "bei": [
+    6994,
+    6831
+   ]
+  },
   {
    "region": "fl_201_225",
    "land": "Glutsande",
@@ -18,20 +32,6 @@
    ]
   },
   {
-   "region": "fl_186_211",
-   "land": "Küste",
-   "id": "summweide_kate_3",
-   "objekt": "moor_kate_02",
-   "kategorie": "gebaeude",
-   "wegfelder": 11,
-   "pflaster": 0,
-   "schneidet": false,
-   "bei": [
-    6426,
-    6904
-   ]
-  },
-  {
    "region": "weidenhain",
    "land": "Grenzland",
    "id": "ort_schuppen_tebbe",
@@ -43,6 +43,20 @@
    "bei": [
     6443,
     6671
+   ]
+  },
+  {
+   "region": "fl_186_211",
+   "land": "Küste",
+   "id": "summweide_kate_3",
+   "objekt": "moor_kate_02",
+   "kategorie": "gebaeude",
+   "wegfelder": 10,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6426,
+    6904
    ]
   },
   {
@@ -832,6 +846,34 @@
   {
    "region": "fl_216_211",
    "land": "Glutsande",
+   "id": "bl_ruine_saeule_ganz_1657",
+   "objekt": "k_ruine_saeule_ganz",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6915,
+    6784
+   ]
+  },
+  {
+   "region": "fl_216_211",
+   "land": "Glutsande",
+   "id": "bl_ruine_turmstumpf_1688",
+   "objekt": "k_ruine_turmstumpf",
+   "kategorie": "sonderort",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    7310,
+    6767
+   ]
+  },
+  {
+   "region": "fl_216_211",
+   "land": "Glutsande",
    "id": "glutbrunn_haus_3",
    "objekt": "graufurt_steinhaus_01",
    "kategorie": "gebaeude",
@@ -897,20 +939,6 @@
    "bei": [
     6226,
     7157
-   ]
-  },
-  {
-   "region": "fl_186_211",
-   "land": "Küste",
-   "id": "summweide_kate_2",
-   "objekt": "weidenhain_kate_01",
-   "kategorie": "gebaeude",
-   "wegfelder": 1,
-   "pflaster": 0,
-   "schneidet": false,
-   "bei": [
-    6423,
-    6895
    ]
   },
   {
