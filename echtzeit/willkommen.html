@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <link rel="manifest" href="mythara.webmanifest?v=mx41cnnl">
+  <link rel="manifest" href="mythara.webmanifest?v=mx42ex3v">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,9 +12,9 @@
   <title>Riftmere – Willkommen</title>
   <meta name="robots" content="noindex">
   <link rel="icon" href="../img/favicon.png" type="image/png">
-  <link rel="stylesheet" href="start.css?v=mx41cnnl">
-  <script src="start-passen.js?v=mx41cnnl"></script>
-  <script src="quer.js?v=mx41cnnl" defer></script>
+  <link rel="stylesheet" href="start.css?v=mx42ex3v">
+  <script src="start-passen.js?v=mx42ex3v"></script>
+  <script src="quer.js?v=mx42ex3v" defer></script>
   <style>
     /* Landing-Page: kommt bei jedem Besuch vor dem Spiel – Neuigkeiten, Nachrichten, „Ins Spiel“ */
     .lager { width: min(1120px, 96vw); padding: 56px clamp(16px, 3vw, 40px) 30px;
@@ -42,6 +42,9 @@
     .fuss.klein { margin-top: 2px; font-size: 13px; opacity: .85; }
     /* Wunsch des Nutzers (28.11.): Liste nur Titel + Aufhänger, Tipp öffnet den Artikel im Vollbild */
     .neu[data-i] { cursor: pointer; border-radius: 6px; } .neu[data-i]:hover h3, .neu[data-i]:focus-visible h3 { color: #fff3c8; } .neu[data-i]:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    /* Wunsch des Nutzers (30.11.): der neueste Eintrag dezent hervorgehoben – goldener Rahmen, leichter Schimmer, Abzeichen „Neu“ */
+    #neuigkeiten .neu[data-i].neuester { margin-bottom: 6px; padding: 10px; border: 1px solid var(--gold); border-radius: 8px; background: linear-gradient(rgba(217,178,95,.11), rgba(217,178,95,.03)); box-shadow: 0 0 14px rgba(217,178,95,.16); }
+    #neuigkeiten .neu.neuester h3::before { content: "Neu"; display: inline-block; margin-right: 8px; padding: 1px 7px 2px; vertical-align: 3px; font: 700 11px var(--klein, sans-serif); letter-spacing: .08em; text-transform: uppercase; color: #1a1208; background: linear-gradient(#ffe7a8, #d9ad55); border-radius: 3px; }
     .neu .mehr { display: inline-block; margin-top: 4px; font: 600 13px var(--klein, sans-serif); letter-spacing: .04em; color: var(--gold); }
     #artikel { position: fixed; inset: 0; z-index: 80; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; background: radial-gradient(ellipse at 50% 0%, #241a2e, #0d0a07 70%); }
     #artikel[hidden] { display: none; } body.liest { overflow: hidden; }
@@ -200,7 +203,8 @@
     fetch("neuigkeiten.json?t=" + Math.floor(Date.now() / 60000)).then((r) => r.json()).then((d) => {
       /* Liste: Titel und ein Aufhänger-Satz (aufhaenger, sonst der erste Satz von text); ein Tipp öffnet den ganzen Artikel (artikel: Absätze, sonst text) */
       const neuig = d.neuigkeiten || [], satz = (n) => n.aufhaenger || String(n.text || "").split(/(?<=[.!?])\s/)[0];
-      $("#neuigkeiten").innerHTML = neuig.map((n, i) => `<li class="neu" role="button" tabindex="0" data-i="${i}"><img src="../img/echtzeit/start/${esc(n.bild || "kristall")}.webp" alt="" loading="lazy"><div><h3>${esc(n.titel)}</h3><p>${esc(satz(n))}</p><span class="mehr">Weiterlesen ›</span></div><time datetime="${esc(n.datum)}">${datum(n.datum)}</time></li>`).join("");
+      const neuster = neuig.reduce((b, n, i) => (String(n.datum || "") > String(neuig[b].datum || "") ? i : b), 0); /* der neueste Eintrag (nach Datum, sonst der erste) */
+      $("#neuigkeiten").innerHTML = neuig.map((n, i) => `<li class="neu${i === neuster ? " neuester" : ""}" role="button" tabindex="0" data-i="${i}"><img src="../img/echtzeit/start/${esc(n.bild || "kristall")}.webp" alt="" loading="lazy"><div><h3>${esc(n.titel)}</h3><p>${esc(satz(n))}</p><span class="mehr">Weiterlesen ›</span></div><time datetime="${esc(n.datum)}">${datum(n.datum)}</time></li>`).join("");
       const ar = $("#artikel"), oeffnen = (n, merken) => { $("#ar-bild").src = `../img/echtzeit/start/${n.bild || "kristall"}.webp`; const bn = $("#ar-banner"); bn.hidden = !n.artikelbild; if (n.artikelbild) bn.src = "../" + n.artikelbild; bn.classList.toggle("ganz", Boolean(n.artikelbildGanz)); /* artikelbildGanz: das ganze Bild ohne Zuschnitt (z. B. ein Fahrplan) */ /* artikelbild: großes Bild über die ganze Breite (optional), sonst das kleine Bild neben dem Titel */ $("#ar-titel").textContent = n.titel; const t = $("#ar-datum"); t.dateTime = n.datum; t.textContent = datum(n.datum);
           $("#ar-text").innerHTML = (Array.isArray(n.artikel) && n.artikel.length ? n.artikel : [n.text || ""]).map((x) => `<p>${esc(x)}</p>`).join(""); ar.hidden = false; ar.scrollTop = 0; document.body.classList.add("liest"); $("#ar-zu").focus();
           if (merken) try { history.pushState({ artikel: n.id }, ""); } catch (e) { /* egal */ } },
