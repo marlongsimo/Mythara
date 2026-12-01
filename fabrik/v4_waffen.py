@@ -40,13 +40,13 @@ def faust(seite, aktion):
     return RUHE[seite + "Hand"] @ rahmen(inv @ (b1 * 0.6 + b2 * 0.4), r @ (-knauf), r @ laengs), RUHE[seite + "Hand"].to_3x3() @ (r @ reihe.cross(laengs).normalized())   # Rahmen in Ruhelage der Welt; Handrücken-Richtung
 F4 = {}; F4["hand.R"], _ = faust("Right", "stich"); F4["hand.L"], RUECKEN_L = faust("Left", "ruhe_bogen")
 ARMPROBEN = []                                                                 # (Unterarm-Matrix, Schulter, Oberarm, Ellbogen) je Bild – Abstand der Schilde zum Arm
-for name in ("ruhe", "gehen", "laufen", "schild_laufen", "block", "stich", "angriff"):
+for name in ("ruhe", "gehen", "laufen", "schild_laufen", "block", "stich", "angriff", "hieb1h", "hieb_kolben", "zauber_stab"):
     ak = bpy.data.actions.get(name)
     if not ak: continue
     arm.animation_data.action = ak; f0, f1 = [int(x) for x in ak.frame_range]
     for f in range(f0, f1 + 1, max(1, (f1 - f0) // 12)):
         sc.frame_set(f); bpy.context.view_layer.update(); kp = lambda n: np.array(arm.matrix_world @ arm.pose.bones[n].head)
-        ARMPROBEN.append((np.array(arm.matrix_world @ arm.pose.bones["LeftLowerArm"].matrix), kp("LeftShoulder"), kp("LeftUpperArm"), kp("LeftLowerArm")))
+        ARMPROBEN.append((np.array(arm.matrix_world @ arm.pose.bones["LeftLowerArm"].matrix), kp("LeftShoulder"), kp("LeftUpperArm"), kp("LeftLowerArm"), *schild_lage.hand(arm)))
 arm.animation_data.action = None
 for pb in arm.pose.bones: pb.matrix_basis.identity()
 UA4 = (KOPF4["LeftHand"] - KOPF4["LeftLowerArm"]).normalized(); AUSSEN4 = (RUECKEN_L - UA4 * RUECKEN_L.dot(UA4)).normalized()
@@ -103,7 +103,7 @@ for datei in sorted(os.listdir(QUELLE)):
         ua3 = (ort("hand.L") - ort("unterarm.L")).normalized()
         B3 = rahmen(Vector(c), Vector(n), ua3).inverted() @ W3; L0 = np.array([tuple(v.co) for v in netz.data.vertices]); L0 = np.c_[L0, np.ones(len(L0))]
         q0 = AUSSEN4.cross(UA4).normalized(); basis = lambda w: ((q0 * math.cos(math.radians(w)) + UA4 * math.sin(math.radians(w))).normalized(), B3)   # w = 90: Oberkante zur Hand wie bisher
-        W4, werte = schild_lage.suchen(rahmen, L0, basis, RUHE["LeftLowerArm"], KOPF4, UA4, AUSSEN4, ARMPROBEN, winkel=range(0, 360, 15),
+        W4, werte = schild_lage.suchen(rahmen, L0, basis, RUHE["LeftLowerArm"], KOPF4, UA4, AUSSEN4, ARMPROBEN, winkel=range(0, 360, 15), bvh=schild_lage.flaeche(netz),
                                        hoehe=lambda w: math.cos(math.radians(w - 90)))   # liegt an, schneidet die Schulter nicht (#211); dreht nur so weit wie nötig
         print("v4_waffen: Schild", tid, werte)
     else:

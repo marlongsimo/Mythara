@@ -72,14 +72,14 @@ if AUSSEN4.x < 0: AUSSEN4 = -AUSSEN4
 # (Entscheidung des Nutzers: breite Seite nach oben). Geprüft wird die Höhe der Achse über viele Bilder dieser Bewegungen; der schlechteste Fall zählt.
 UA_L = RUHE["LeftLowerArm"].to_3x3().inverted()
 proben = []; ARMPROBEN = []                                                 # (Unterarm-Matrix, Schulter, Oberarm, Ellbogen) je Bild – für den Abstand des Schilds zum Arm
-for name in ("ruhe", "gehen", "laufen", "schild_laufen", "block", "stich", "angriff", "trinken"):
+for name in ("ruhe", "gehen", "laufen", "schild_laufen", "block", "stich", "angriff", "hieb1h", "hieb_kolben", "zauber_stab", "trinken"):
     ak = bpy.data.actions.get(name)
     if not ak: continue
     arm.animation_data.action = ak; f0, f1 = [int(x) for x in ak.frame_range]
     for f in range(f0, f1 + 1, max(1, (f1 - f0) // 12)):
         sc.frame_set(f); bpy.context.view_layer.update(); kp = lambda n: np.array(arm.matrix_world @ arm.pose.bones[n].head)
         M = arm.matrix_world @ arm.pose.bones["LeftLowerArm"].matrix; proben.append(M.to_3x3())
-        if name != "trinken": ARMPROBEN.append((np.array(M), kp("LeftShoulder"), kp("LeftUpperArm"), kp("LeftLowerArm")))
+        if name != "trinken": ARMPROBEN.append((np.array(M), kp("LeftShoulder"), kp("LeftUpperArm"), kp("LeftLowerArm"), *schild_lage.hand(arm)))
 q0 = AUSSEN4.cross(UA4).normalized()
 def hoehe(w):
     v = (q0 * math.cos(math.radians(w)) + UA4 * math.sin(math.radians(w))).normalized(); lv = UA_L @ v
@@ -129,7 +129,7 @@ def bauen(quelle, tid, stufe, befestigung):
         oben = Vector((0, 0, 1)); B0 = rahmen(Vector(c0), Vector(n), oben).inverted() @ W0; knochen = "LeftLowerArm"
         L0 = np.array([tuple(v.co) for v in netz.data.vertices]); L0 = np.c_[L0, np.ones(len(L0))]
         basis = lambda w: ((q0 * math.cos(math.radians(w)) + UA4 * math.sin(math.radians(w))).normalized(), B0)
-        W4, werte = schild_lage.suchen(rahmen, L0, basis, RUHE["LeftLowerArm"], KOPF4, UA4, AUSSEN4, ARMPROBEN, winkel=WINKEL_OK[::2], hoehe=hoehe)
+        W4, werte = schild_lage.suchen(rahmen, L0, basis, RUHE["LeftLowerArm"], KOPF4, UA4, AUSSEN4, ARMPROBEN, winkel=WINKEL_OK[::2], hoehe=hoehe, bvh=schild_lage.flaeche(netz))
         print("v4_waffen_neu: Schild", tid, stufe or "", werte); netz["schild_lage"] = werte
     netz.matrix_world = W4
     kn = bpy.data.objects.new(knochen, None); sc.collection.objects.link(kn); kn.matrix_world = RUHE[knochen] @ ACHSEN; bpy.context.view_layer.update()

@@ -3,13 +3,16 @@
 Ziel (Bug #211, Nutzer 30.11.): Der Schild liegt am Unterarm an und schneidet trotzdem Oberarm und Schulter nicht.
   anliegen  kleinster Abstand des Schilds zum Unterarmknochen in Ruhelage: ANLIEGEN_MIN … ANLIEGEN_MAX (Unterarm ≈ 4 cm dick, Riemen)
   frei      kleinster Abstand zu Oberarm- und Schulterknochen über die Bilder der Kampf- und Laufbewegungen ≥ FREI (Oberarm ≈ 5 cm + Luft)
+  hand      die linke Hand samt Fingern bleibt in allen Bildern hinter dem Schild: Abstand zur Linie Handgelenk–Fingerspitze ≥ HAND_FREI
+            (Nutzer 1.12.: „Warum schaut die Hand durch den Schild?“)
 Gesucht werden Abstand vom Knochen, Verschiebung zur Hand, Kippen (Ellbogenseite nach außen) und – beim neuen Schild – der Drehwinkel.
 """
 import math
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
-ANLIEGEN_MIN, ANLIEGEN_MAX, FREI = 0.035, 0.065, 0.065
+ANLIEGEN_MIN, ANLIEGEN_MAX, FREI, HAND_FREI = 0.035, 0.065, 0.065, 0.04
 
 
 def abstand_segment(P, a, b):
@@ -17,7 +20,18 @@ def abstand_segment(P, a, b):
     return float(np.linalg.norm(P - (a + np.outer(t, ab)), axis=1).min())
 
 
-def suchen(rahmen, L0, basis, RUHE_LLA, KOPF4, UA4, AUSSEN4, armproben, winkel=(None,), hoehe=None, frei=FREI):
+def hand(arm):
+    """Handgelenk und Fingerspitze der linken Hand im aktuellen Bild (Welt): Kopf des Handknochens und sein Ende + 7 cm Finger"""
+    pb = arm.pose.bones["LeftHand"]; k = arm.matrix_world @ pb.head; e = arm.matrix_world @ pb.tail
+    return np.array(k), np.array(e + (e - k).normalized() * 0.07)
+
+
+def flaeche(netz):
+    """Schildfläche (lokale Koordinaten) für genaue Abstände zur Hand"""
+    return BVHTree.FromPolygons([tuple(v.co) for v in netz.data.vertices], [tuple(p.vertices) for p in netz.data.polygons])
+
+
+def suchen(rahmen, L0, basis, RUHE_LLA, KOPF4, UA4, AUSSEN4, armproben, winkel=(None,), hoehe=None, frei=FREI, bvh=None):
     """L0: Punkte des Netzes (lokal, homogen, N×4). basis(w) → (oben-Vektor, B) mit Lage = rahmen(mitte, AUSSEN4, oben) @ B.
     Gibt (Matrix der Lage in Ruhelage, Werte-dict) zurück."""
     RI = np.array(RUHE_LLA.inverted()); ua_a, ua_b = np.array(KOPF4["LeftLowerArm"]), np.array(KOPF4["LeftHand"])
@@ -33,9 +47,15 @@ def suchen(rahmen, L0, basis, RUHE_LLA, KOPF4, UA4, AUSSEN4, armproben, winkel=(
 
     def freiheit(Wm):
         Lk = RI @ np.array(Wm) @ L0.T; d = 9.0
-        for M, sh, oa, el in armproben:
+        for M, sh, oa, el, hk, hs in armproben:
             P = (M @ Lk)[:3].T; d = min(d, abstand_segment(P, oa, el), abstand_segment(P, sh, oa))
-        return d
+            if bvh is not None:                                               # Hand gegen die echte Fläche (nicht nur Eckpunkte): Punkte der Hand in Schild-Koordinaten
+                I = Matrix((M @ RI @ np.array(Wm)).tolist()).inverted()
+                for t in (0.0, 0.25, 0.5, 0.75, 1.0):
+                    q = I @ Vector(hk + (hs - hk) * t); n = bvh.find_nearest(q)
+                    if n[0] is not None: d = min(d, n[3] + (FREI - HAND_FREI))
+            else: d = min(d, abstand_segment(P, hk, hs) + (FREI - HAND_FREI))
+        return d                                                              # die Hand zählt mit ihrem eigenen Mindestabstand
 
     beste, notfall = None, None
     for neig in (0, 10, -10, 20, -20, 30, -30, 40):
