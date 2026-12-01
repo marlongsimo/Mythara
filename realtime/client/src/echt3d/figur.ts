@@ -8,7 +8,7 @@
  */
 import Phaser from "phaser";
 import { Held, STARTWAFFEN, HAARFARBEN, frisurBild, bartBild } from "../../../shared/aussehen"; /* #204: diese Figur nutzt noch v3 – die nächste alte Frisur */
-import { angriffFuer } from "../../../shared/gegenstaende";
+import { angriffFuer, ANGRIFF_ERSATZ } from "../../../shared/gegenstaende";
 
 interface DarstellerT {
   breite: number; hoehe: number; fussY: number; aufloesung: number;
@@ -86,7 +86,7 @@ export class Figur3D extends Phaser.GameObjects.Container {
   setOrigin(): this { return this; }
   setScale(): this { return this; }
   play(a: string | { key: string }): this { if (this.gestorben) return this; const key = typeof a === "string" ? a : a.key;
-    if (key.startsWith("hieb")) { this.einmal = true; const a = angriffFuer(this.waffen()), b = a && this.d && this.d.hat(a) ? a : STARTWAFFEN[this.held.waffe].angriff; this.anwenden(b);
+    if (key.startsWith("hieb")) { this.einmal = true; const a = angriffFuer(this.waffen()), b = a && this.d && this.d.hat(a) ? a : a && this.d && ANGRIFF_ERSATZ[a] && this.d.hat(ANGRIFF_ERSATZ[a]) ? ANGRIFF_ERSATZ[a] : STARTWAFFEN[this.held.waffe].angriff; this.anwenden(b);
       if (b === "zauber_stab" && this.d) { const i = this.schussInfo(); this.d.glut(i ? i.verzug : 400); } }   /* der Stab leuchtet bis zum Abschuss auf */   /* Angriff passend zur angelegten Waffe */
     else this.setze(key.startsWith("schild") ? "schild_laufen" : key.startsWith("lauf") ? "laufen" : "ruhe"); return this; }
   stop(): this { return this; }

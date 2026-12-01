@@ -16,7 +16,7 @@ import { Aufladung, SPLITTER_VIOLETT } from "../echt3d/aufladung";
 /** Dauer des Teleport-Effekts (Sekunden, wie echt3d/figur.ts) */
 const TELEPORT_S = 1.8;
 import * as THREE from "three";
-import { angriffFuer } from "../../../shared/gegenstaende";
+import { angriffFuer, ANGRIFF_ERSATZ } from "../../../shared/gegenstaende";
 import { gltfLader } from "./gltf";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { FigurLeinwand } from "./figurleinwand";
@@ -160,7 +160,7 @@ export class Held3D {
   /** Stilwechsel (Ereignis „stil“): die Angriffsbewegung des neuen Stils */
   private stilNr = 0; stil(nr: number): void { this.stilNr = nr; }
   angriff(): void { this.ersatz.angriff(); if (this.gestorben || !this.mixer) return; this.einmal = true; const a = this.gegner ? null : angriffFuer(this.held!.ich && this.waffenQuelle ? this.waffenQuelle() : STARTWAFFEN[this.held!.waffe].waffen); /* Bewegung zur angelegten Waffe */
-    const n = this.gegner ? (this.gegner.stile && this.gegner.stile[this.stilNr]) || this.gegner.angriff : a && this.clips.has(a) ? a : STARTWAFFEN[this.held!.waffe].angriff, c = this.clips.get(n);
+    const n = this.gegner ? (this.gegner.stile && this.gegner.stile[this.stilNr]) || this.gegner.angriff : a && this.clips.has(a) ? a : a && ANGRIFF_ERSATZ[a] && this.clips.has(ANGRIFF_ERSATZ[a]) ? ANGRIFF_ERSATZ[a] : STARTWAFFEN[this.held!.waffe].angriff, c = this.clips.get(n);
     this.spiele(n, true, true, c ? (c.duration * 1000) / HIEB_MS : 1); /* jeder Angriff dauert 2 Ticks, egal wie lang der Clip ist */ }
   /* ───────── Holzfällerei: Hieb mit dem Beil (das Beil liegt im Rucksack; während des Hiebs ist es in der rechten Hand, die angelegte Waffe ist so lange weg) ───────── */
   /** was während eines Werkzeugschlags verschwindet */ private verdeckt = /^waffe/; /** Werken ohne Werkzeug: Waffe und Schild sind weg */ private haendeFrei = false;
