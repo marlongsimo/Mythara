@@ -154,7 +154,7 @@ export class Spielwelt3D implements WeltKern {
     this.eingaben(); this.motor.beimBild = (dt) => this.bild(dt); this.motor.beimKlick = (x, z) => { if (!this.gesperrt) this.gehe(x, z); };
     /* die ersten Bilder zeichnen (dabei übersetzt der Browser die Shader – das hält die Seite kurz an). Die Weltverbindung ist da schon offen;
        der Server wartet seit 01.12. bis zu 20 s auf die Anmeldung (server/src/welt.ts), das reicht auch für langsame Geräte */
-    this.motor.r.compile(this.motor.szene, this.motor.kamera); await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(null))));
+    await this.uebersetzen(); await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(null))));
     const warm = new URLSearchParams(location.search).get("vorwaermen") !== "0"; /* #139: die Gegner um den Startplatz vorladen, bevor der Ladeschirm geht; die übrigen festen Modelle danach */
     const vorab = warm ? this.vorwaermen([...new Set([...this.gegnerUm(this.ort.x, this.ort.y), ...VORWAERMEN])]) : Promise.resolve(); /* die übrigen festen Modelle erst nach „Welt bereit“ (unten) */
     this.motor.ausbauDa = (m) => markeDa(m, stufenAn); addEventListener("ez-quest", () => this.stufenPruefen());
@@ -185,7 +185,7 @@ export class Spielwelt3D implements WeltKern {
       /* danach die Shader der Szene übersetzen, solange der Ladeschirm noch darüber liegt, und zweimal zeichnen (lädt auch die Bilder auf die Grafikkarte) */
       const leute = gebaut.then(() => npcNahBereit(this.ort.x, this.ort.y)).then(async () => { /* erst nach dem Bau der Chunks: deren Bewohner entstehen dabei */ /* auch die gerade unsichtbaren (ferne Figuren, Bäume in anderer Detailstufe): three.js übersetzt sonst nur Sichtbares – der Rest hinge später im Spiel */
         const aus: THREE.Object3D[] = []; this.motor.szene.traverse((o) => { if (!o.visible) { aus.push(o); o.visible = true; } });
-        try { this.motor.r.compile(this.motor.szene, this.motor.kamera); } catch { /* egal */ } finally { for (const o of aus) o.visible = false; } await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(null)))); });
+        try { await this.uebersetzen(); } finally { for (const o of aus) o.visible = false; } await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(null)))); });
       await Promise.race([Promise.all([rucksackVorladen().catch(() => undefined).then(mark("rucksack")), vorab.catch(() => undefined).then(mark("gegner")), bereit.then(mark("kampf")), gebaut.then(mark("chunks")), leute.then(mark("leute"))]), new Promise((ok) => setTimeout(ok, LADEN_MAX_MS))]); }
     /* das erste volle Bild noch unter dem Ladeschirm zusammensetzen lassen (Entscheidung 01.12.): der Ladeschirm wird kaum merklich durchscheinend,
        damit der Browser die 3D-Fläche darunter schon zeichnet und zusammensetzt – erst danach blendet er aus (sonst hängt das erste Bild nach dem Ausblenden) */
@@ -198,6 +198,10 @@ export class Spielwelt3D implements WeltKern {
     npcRestLaden(); if (warm) void (async () => { for (const d of SPAETER) { try { gpuVormerken((await vorlage(d)).szene); } catch { /* fehlt: beim ersten Auftritt */ } } })();
   }
 
+  /** Shader der Szene übersetzen – mit compileAsync (der Browser übersetzt parallel, der Hauptstrang steht nicht still; Messung des Nutzers auf echter GPU 01.12.:
+   *  ~1 s Stillstand unter dem Ladeschirm), sonst wie bisher auf einen Schlag. Höchstens 8 s warten */
+  private async uebersetzen(): Promise<void> { const r = this.motor.r as THREE.WebGLRenderer & { compileAsync?: (s: THREE.Object3D, k: THREE.Camera, z?: THREE.Scene) => Promise<unknown> };
+    try { if (r.compileAsync) await Promise.race([r.compileAsync(this.motor.szene, this.motor.kamera), new Promise((ok) => setTimeout(ok, 8000))]); else r.compile(this.motor.szene, this.motor.kamera); } catch { /* egal: dann beim ersten Zeichnen */ } }
   /* ───────────── Start und Regionen (wie welt/welt.ts) ───────────── */
   startRegion(): string { return this.index.regionen[WELT.start] ? WELT.start : Object.keys(this.index.regionen)[0]; }
   private adresseOhne(...k: string[]) { for (const n of k) P.delete(n); history.replaceState(null, "", location.pathname + (P.toString() ? "?" + P.toString() : "")); }
