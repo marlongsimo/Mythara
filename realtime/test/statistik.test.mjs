@@ -27,16 +27,22 @@ const zeile = st.spieler.find((x) => x.pseudo === p); if (process.env.DEBUG) con
 check(zeile && zeile.sekunden === 1800 + 1799 && zeile.xp.holz === 50 && zeile.geraet === "handy" && !JSON.stringify(st).includes(A), `Spielerzeile: Spielzeit beider Sitzungen (${zeile && zeile.sekunden} s), XP, Gerät – ohne Konto-Kennung`);
 check(st.ladezeit.length === 1 && st.ladezeit[0].figur === 7000, "eine Ladezeit");
 /* Buchen: erst schlägt es fehl (Migration fehlt), alles bleibt; dann klappt es, einmal aufräumen */
-const aufrufe = []; let geht = false;
-const sb = async (pfad, init) => { aufrufe.push({ pfad, body: init && init.body ? JSON.parse(init.body) : null }); if (!geht) throw new Error("Supabase 404 PGRST202"); return true; };
+const aufrufe = []; let geht = false, WIDER = [];
+const sb = async (pfad, init) => { if (pfad.endsWith("rpg_stat_widersprueche")) { if (!geht) throw new Error("404"); return WIDER; } aufrufe.push({ pfad, body: init && init.body ? JSON.parse(init.body) : null }); if (!geht) throw new Error("Supabase 404 PGRST202"); return true; };
 check(!(await S.statBuchen(sb, T + 1800e3)), "Buchen schlägt fehl (Migration 055 fehlt)");
 S.statZaehlen("sieg", "bandit3d", 0, 1, T + 1800e3); geht = true;
 check(await S.statBuchen(sb, T + 1800e3), "zweiter Versuch klappt");
 const gebucht = aufrufe.filter((a) => a.pfad === "/rest/v1/rpc/rpg_stat_buchen").pop().body.p;
 check(gebucht.tag.find((x) => x.art === "sieg" && x.schluessel === "bandit3d").anzahl === 3 && gebucht.ladezeit.length === 1 && gebucht.spieler.length === 1, "nichts verloren: alte und neue Zähler zusammen gebucht");
 check(aufrufe.filter((a) => a.pfad === "/rest/v1/rpc/rpg_stat_aufraeumen").length === 1, "Rohdaten aufräumen: einmal je Tag");
+check(gebucht.namen && gebucht.namen.some((n) => n.art === "gegner" && n.boss && n.name) && gebucht.namen.some((n) => n.art === "quest" && n.name) && gebucht.namen.some((n) => n.art === "beruf" && n.schluessel === "staerke" && n.name === "Stärke") && gebucht.namen.some((n) => n.schluessel === "umgebung"), "Anzeigenamen (Gegner mit Boss, Quests, Berufe, Kampfskills) einmal mitgebucht");
 aufrufe.length = 0; await S.statBuchen(sb, T + 1900e3); { const b = aufrufe[0] && aufrufe[0].body.p; check(aufrufe.length === 1 && b.tag.length === 0 && b.spieler.length === 1 && b.spieler[0].sekunden === 100, "danach: nur die Spielzeit der offenen Sitzung (100 s)"); }
 S.statSitzungEnde(ws2, T + 1900e3); aufrufe.length = 0; check(await S.statBuchen(sb, T + 1950e3) && aufrufe.length === 0, "nichts Neues: kein Aufruf");
+/* Widerspruch: Annas Zeilen löschen, abhaken, danach keine neuen */
+WIDER = [{ user_id: A, erledigt: false }]; S.statXp(A, "holz", 5, T + 2000e3); aufrufe.length = 0; await S.statBuchen(sb, T + 2000e3);
+{ const b = aufrufe.find((a) => a.pfad.endsWith("rpg_stat_buchen")).body.p; check(b.loeschen && b.loeschen[0] === p && b.erledigt[0] === A && b.spieler.length === 0 && b.tag.some((x) => x.art === "xp"), "Widerspruch: Zeilen löschen und abhaken, keine Spielerzeile mehr (gebündelte XP bleiben)"); }
+WIDER = [{ user_id: A, erledigt: true }]; S.statXp(A, "holz", 5, T + 2100e3); aufrufe.length = 0; await S.statBuchen(sb, T + 2100e3);
+{ const b = aufrufe.find((a) => a.pfad.endsWith("rpg_stat_buchen")).body.p; check(!b.loeschen && b.spieler.length === 0, "danach: weiterhin keine Spielerzeile, nichts mehr zu löschen"); }
 /* Täter beim Tod */
 const h = { id: 1, x: 0, y: 0 };
 check(S.toeterVon(h, [{ typ: "bandit3d", x: 3, y: 0 }, { typ: "waldgolem3d", x: 8, y: 0, zielId: 1 }, { typ: "fuchs3d", x: 1, y: 0, tot: true }]) === "waldgolem3d", "Täter: wer ihn als Ziel hat");

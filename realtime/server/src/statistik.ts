@@ -10,6 +10,10 @@
  * Keine Namen, E-Mails, Chats oder IP-Adressen. Rohdaten (Spielerzeilen, Ladezeiten) löscht rpg_stat_aufraeumen nach 30 Tagen (einmal täglich aufgerufen).
  */
 import { createHash } from "node:crypto";
+import { MONSTER } from "../../shared/config";
+import { BOSSE } from "../../shared/bosse";
+import { QUESTS } from "../../shared/quests";
+import { BERUFE } from "../../shared/berufe";
 type Sb = (pfad: string, init?: { method?: string; body?: string; headers?: Record<string, string> }) => Promise<unknown>;
 export const FLUSH_MS = Number(process.env.STAT_FLUSH_MS) || 5 * 60 * 1000; /* STAT_FLUSH_MS nur für Tests */
 const SALZ = (): string => process.env.STAT_SALZ || "";
@@ -30,7 +34,9 @@ const sitzungen = new Map<object, { nutzer: string; letzt: number; geraet?: stri
 export function statZaehlen(art: string, schluessel: string, summe = 0, anzahl = 1, jetzt = Date.now()): void {
   if (!/^[a-z_]{1,30}$/.test(art)) return; const tag = statTag(jetzt), s = String(schluessel || "").slice(0, 80), k = tag + "|" + art + "|" + s;
   const z = zaehler.get(k) || { tag, art, schluessel: s, anzahl: 0, summe: 0 }; z.anzahl += anzahl; z.summe += Number(summe) || 0; zaehler.set(k, z); }
-function zeile(nutzer: string, jetzt: number): SpielerZeile | null { const p = pseudonym(nutzer); if (!p) return null; const tag = statTag(jetzt), k = tag + "|" + p;
+/* Widerspruch (Art. 21 DSGVO, rpg_stat_widerspruch): für diese Konten keine Spielerzeilen; vorhandene löscht statBuchen und hakt sie ab */
+let widerspruch = new Set<string>();
+function zeile(nutzer: string, jetzt: number): SpielerZeile | null { if (widerspruch.has(nutzer)) return null; const p = pseudonym(nutzer); if (!p) return null; const tag = statTag(jetzt), k = tag + "|" + p;
   let z = zeilen.get(k); if (!z) { z = { tag, pseudo: p, sekunden: 0, xp: {} }; zeilen.set(k, z); } return z; }
 /** ein Konto (nutzer) oder ein Gast (null) ist da – Konten zählen einmal je Tag */
 export function statAktiv(nutzer: string | null, jetzt = Date.now()): void { const tag = statTag(jetzt); if (tag !== aktivTag) { aktivTag = tag; aktivHeute.clear(); }
@@ -55,12 +61,26 @@ export function statLadezeit(m: { geraet?: unknown; verbindung?: unknown; figur?
 export function statStand(jetzt = Date.now()): { tag: Zaehler[]; spieler: SpielerZeile[]; ladezeit: Ladezeit[] } {
   for (const s of sitzungen.values()) zeitAnrechnen(s, jetzt);
   return { tag: [...zaehler.values()], spieler: [...zeilen.values()].filter((z) => z.sekunden > 0 || Object.keys(z.xp).length), ladezeit: [...ladezeiten] }; }
-let ohne055 = false, letztesAufraeumen = "";
+let ohne055 = false, letztesAufraeumen = "", namenGebucht = false;
+const SKILL_NAMEN: Record<string, string> = { geschick: "Geschick", staerke: "Stärke", fernkampf: "Fernkampf", magie: "Magie", lp: "Lebenspunkte", defense: "Verteidigung" };
+/** Anzeigenamen für die Wache (einmal je Serverstart): Gegner (mit Boss), Quests, Berufe und Kampfskills */
+export function statNamen(): { art: string; schluessel: string; name: string; boss?: boolean }[] {
+  return [...Object.entries(MONSTER).map(([k, m]) => ({ art: "gegner", schluessel: k, name: String((m as { name?: string }).name || k), boss: Boolean(BOSSE[k] || (m as { boss?: unknown }).boss) })),
+    { art: "gegner", schluessel: "umgebung", name: "Umgebung", boss: false },
+    ...QUESTS.map((q) => ({ art: "quest", schluessel: q.id, name: q.titel })), ...BERUFE.map((b) => ({ art: "beruf", schluessel: b.id, name: b.name })),
+    ...Object.entries(SKILL_NAMEN).map(([k, n]) => ({ art: "beruf", schluessel: k, name: n }))]; }
 /** Alles seit dem letzten Mal buchen; schlägt es fehl, bleibt es im Speicher (zusammengeführt mit dem, was inzwischen dazukam) */
 export async function statBuchen(sb: Sb, jetzt = Date.now()): Promise<boolean> {
-  const p = statStand(jetzt); if (!p.tag.length && !p.spieler.length && !p.ladezeit.length) return true;
+  /* Widersprüche holen: diese Konten bekommen keine Spielerzeilen mehr, offene werden gelöscht und abgehakt */
+  const loeschen: string[] = [], erledigt: string[] = [];
+  try { const w = (await sb("/rest/v1/rpc/rpg_stat_widersprueche", { method: "POST", body: "{}" })) as { user_id: string; erledigt: boolean }[];
+    if (Array.isArray(w)) { widerspruch = new Set(w.map((x) => x.user_id)); for (const x of w) if (!x.erledigt) { const ps = pseudonym(x.user_id); if (ps) loeschen.push(ps); erledigt.push(x.user_id); } } } catch { /* ohne Migration: wie bisher */ }
+  if (loeschen.length) for (const [k, z] of zeilen) if (loeschen.includes(z.pseudo)) zeilen.delete(k);
+  const p: ReturnType<typeof statStand> & { namen?: ReturnType<typeof statNamen>; loeschen?: string[]; erledigt?: string[] } = statStand(jetzt);
+  if (!namenGebucht) p.namen = statNamen(); if (loeschen.length || erledigt.length) { p.loeschen = loeschen; p.erledigt = erledigt; }
+  if (!p.tag.length && !p.spieler.length && !p.ladezeit.length && !p.namen && !erledigt.length) return true;
   const altZ = zaehler, altS = zeilen, altL = ladezeiten; zaehler = new Map(); zeilen = new Map(); ladezeiten = [];
-  try { await sb("/rest/v1/rpc/rpg_stat_buchen", { method: "POST", body: JSON.stringify({ p }) }); ohne055 = false;
+  try { await sb("/rest/v1/rpc/rpg_stat_buchen", { method: "POST", body: JSON.stringify({ p }) }); ohne055 = false; namenGebucht = true;
     const tag = statTag(jetzt); if (letztesAufraeumen !== tag) { letztesAufraeumen = tag; await sb("/rest/v1/rpc/rpg_stat_aufraeumen", { method: "POST", body: "{}" }).catch((e) => console.error("Statistik aufräumen:", (e as Error).message)); }
     return true; }
   catch (e) { const t = (e as Error).message; if (!ohne055) console.error(/PGRST202|404|rpg_stat/.test(t) ? "Migration 055 fehlt noch: Statistik bleibt im Speicher." : "Statistik buchen: " + t); ohne055 = true;
@@ -71,7 +91,7 @@ export async function statBuchen(sb: Sb, jetzt = Date.now()): Promise<boolean> {
 export function statStarten(sb: Sb): () => void { if (!SALZ()) console.log("Statistik: ohne STAT_SALZ nur gebündelte Zähler (keine Spielerzeilen)");
   const t = setInterval(() => void statBuchen(sb), FLUSH_MS); return () => clearInterval(t); }
 /** nur für Tests */
-export function statZuruecksetzen(): void { zaehler = new Map(); zeilen = new Map(); ladezeiten = []; sitzungen.clear(); aktivHeute.clear(); aktivTag = ""; ohne055 = false; letztesAufraeumen = ""; }
+export function statZuruecksetzen(): void { widerspruch = new Set(); namenGebucht = false; zaehler = new Map(); zeilen = new Map(); ladezeiten = []; sitzungen.clear(); aktivHeute.clear(); aktivTag = ""; ohne055 = false; letztesAufraeumen = ""; }
 /** Wer hat den Helden getötet? Der nächste lebende Gegner, der ihn als Ziel hat (sonst der nächste in 6 Feldern, sonst „umgebung“) */
 export function toeterVon(h: { id: number; x: number; y: number }, wesen: { held?: boolean; tot?: boolean; typ: string; zielId?: number; x: number; y: number }[]): string {
   const g = wesen.filter((w) => !w.held && !w.tot), d = (w: { x: number; y: number }) => Math.hypot(w.x - h.x, w.y - h.y);
