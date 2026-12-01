@@ -16,7 +16,7 @@ import { statXp } from "./statistik";
 import { PETS, petGegenstand } from "../../shared/pets";
 import { ANKERHOLM } from "../../shared/ankerholm";
 import type { LadungArt } from "../../shared/gegenstaende";
-import { todAufteilen, type TodArt, type TodPlatz } from "../../shared/tod";
+import { TOD, todAufteilen, type TodArt, type TodPlatz } from "../../shared/tod";
 import { Wirkung, wirkungenPruefen, wirkungenAktiv, wirkungDazu } from "../../shared/wirkungen";
 import { LADBAR, LADUNG_MAX, LADUNG_MAX_KERN, KERN_MERKER, WAFFE_LADEN, WAFFE_LADUNG_MAX } from "../../shared/splitterbinden";
 import { GEGENSTAENDE, Platz, PLAETZE, RUCKSACK_PLAETZE, startAusruestung, Fach, fachG, fachN, fachD, Daten, datenPruefen, datenGleich, geladen, ablegbar, handelbar, anzeigeName } from "../../shared/gegenstaende";
@@ -417,11 +417,19 @@ export function todAnwenden(sb: Sb, nutzer: string, art: TodArt): { g: string; n
   const I = e.inv; let geaendertJa = false; /* die Ladung geht verloren, die Waffe bleibt (Kanon) */
   for (const d of Object.values(I.angelegtD || {})) if (d && d.ladungen) { delete d.ladungen; geaendertJa = true; }
   for (const f of I.rucksack) if (f && typeof f !== "string" && f.d && f.d.ladungen) { delete f.d.ladungen; geaendertJa = true; }
-  const plaetze: TodPlatz[] = [...(Object.keys(I.angelegt) as Platz[]).filter((p) => I.angelegt[p]).map((p) => ({ g: I.angelegt[p]!, n: 1, d: I.angelegtD && I.angelegtD[p], angelegt: p })),
-    ...I.rucksack.flatMap((f, i) => (f ? [{ g: fachG(f), n: fachN(f), d: typeof f === "string" ? undefined : f.d, i }] : []))];
-  const { faellt } = todAufteilen(plaetze, art); if (!faellt.length) { if (geaendertJa) geaendert(sb, nutzer, e); return []; }
+  /* Etappe 1, Lagerschein beim Tod wie in OSRS (Nutzer 01.12.): ein Schein ist kein Platz mit Gesamtwert, sondern zählt Stück für Stück –
+     er geht mit höchstens TOD.behalten Einzelstücken in die Rangliste, behalten wird nur, was davon unter die wertvollsten fällt; der Rest fällt immer */
+  const scheinI = new Set<number>(), plaetze: TodPlatz[] = [...(Object.keys(I.angelegt) as Platz[]).filter((p) => I.angelegt[p]).map((p) => ({ g: I.angelegt[p]!, n: 1, d: I.angelegtD && I.angelegtD[p], angelegt: p })),
+    ...I.rucksack.flatMap((f, i): TodPlatz[] => { if (!f) return []; const d = typeof f === "string" ? undefined : f.d;
+      if (istSchein(d)) { scheinI.add(i); return Array.from({ length: Math.min(fachN(f), TOD.behalten) }, () => ({ g: fachG(f), n: 1, d, i })); }
+      return [{ g: fachG(f), n: fachN(f), d, i }]; })];
+  const { bleibt, faellt: faellt0 } = todAufteilen(plaetze, art);
+  const behalten = new Map<number, number>(); for (const p of bleibt) if (p.i !== undefined && scheinI.has(p.i)) behalten.set(p.i, (behalten.get(p.i) || 0) + 1);
+  const faellt: TodPlatz[] = faellt0.filter((p) => p.i === undefined || !scheinI.has(p.i));
+  for (const i of scheinI) { const f = I.rucksack[i]!, k = behalten.get(i) || 0, weg = fachN(f) - k; if (weg > 0) faellt.push({ g: fachG(f), n: weg, d: fachD(f), i }); }
+  if (!faellt.length) { if (geaendertJa) geaendert(sb, nutzer, e); return []; }
   for (const p of faellt) if (p.angelegt) { delete I.angelegt[p.angelegt as Platz]; if (I.angelegtD) delete I.angelegtD[p.angelegt as Platz]; }
-  for (const p of faellt) if (p.i !== undefined) I.rucksack[p.i] = null; /* #220: was fällt, lässt eine Lücke; der Rest bleibt in seinem Fach */
+  for (const p of faellt) if (p.i !== undefined) { if (scheinI.has(p.i) && (behalten.get(p.i) || 0) > 0) (I.rucksack[p.i] as { n: number }).n = behalten.get(p.i)!; else I.rucksack[p.i] = null; } /* #220: was fällt, lässt eine Lücke; der Rest bleibt in seinem Fach (Schein: der behaltene Teil) */
   geaendert(sb, nutzer, e); return faellt.map((p) => ({ g: p.g, n: p.n, ...(p.d && Object.keys(p.d).length ? { d: { ...p.d } } : {}) })); }
 /** A3: zu welchem Todeshaufen gehört dieses Boden-Ding (oder undefined)? */
 export const bodenHaufen = (id: number): number | undefined => { const d = boden.get(id); return d ? d.haufen : undefined; };

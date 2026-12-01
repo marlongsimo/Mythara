@@ -53,4 +53,17 @@ console.log("\nHandel, Boden, Bank");
   check(gleich(b0, bestand("c")), "Bank: nichts verloren, nichts doppelt");
   check(I.bankAbheben(sb, "c", "erz_eisen", 3, undefined, true) === null && R("c").filter((x) => x && (x === "erz_eisen" || x.g === "erz_eisen")).length === 3 && !R("c").some((x) => x && x.d && x.d.schein), "Schalter aus: „als Lagerschein abheben“ gibt normale Gegenstände (3 Fächer)"); }
 
+console.log("\nTod (wie in OSRS, Nutzer 01.12.): ein Schein zählt Stück für Stück");
+{ await laden("t", [{ g: "eidschwert", n: 10, d: S }, { g: "erz_eisen", n: 500, d: S }, "hirtenstab"], { angelegt: { waffe: "ritterschwert" } });
+  const vor = bestand("t"), weg = I.todAnwenden(sb, "t", "normal"), r = R("t"), nach = bestand("t"), gefallen = {};
+  for (const p of weg) gefallen[p.g] = (gefallen[p.g] || 0) + p.n;
+  const behaltenStueck = Object.values(nach).reduce((a, b) => a + b, 0);
+  check(r[0] && r[0].g === "eidschwert" && r[0].n === 5 && r[0].d.schein, `vom Schein mit 10 Eidschwertern bleiben 5 (die 5 wertvollsten Stücke), weiter als Schein (${JSON.stringify(r[0])})`);
+  check(behaltenStueck === 5, `insgesamt behält man 5 Stücke, nicht 5 Plätze (${JSON.stringify(nach)})`);
+  check(weg.some((p) => p.g === "eidschwert" && p.n === 5 && p.d && p.d.schein) && weg.some((p) => p.g === "erz_eisen" && p.n === 500 && p.d && p.d.schein), "auf dem Haufen: 5 Eidschwerter und 500 Eisenerz, jeweils als Schein");
+  check(Object.keys(vor).every((g) => (vor[g] || 0) === (nach[g] || 0) + (gefallen[g] || 0)), "was bleibt + was fällt = vorher (nichts verloren, nichts doppelt)"); }
+{ await laden("u", [{ g: "erz_eisen", n: 3, d: S }]); const weg = I.todAnwenden(sb, "u", "normal");
+  check(!weg.length && R("u")[0].n === 3 && R("u")[0].d.schein, "ein kleiner Schein (3 Stück) bleibt ganz, wenn er unter die 5 fällt");
+  const g = I.todAnwenden(sb, "u", "gefaehrlich"); check(g.length === 1 && g[0].n === 3 && !R("u")[0], "gefährlicher Tod: der ganze Schein fällt"); }
+
 console.log(f ? `\nLagerscheine: ${f} FEHLER` : "\nLagerscheine: alles in Ordnung"); process.exit(f ? 1 : 0);
