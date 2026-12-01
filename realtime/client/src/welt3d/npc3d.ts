@@ -38,16 +38,48 @@ const zufallFeld = (r: [number, number, number, number], frei?: (x: number, z: n
 
 export interface Umgebung { szene: THREE.Scene; hoehe(x: number, z: number): number; gehbar(x: number, z: number): boolean; weg(ax: number, az: number, bx: number, bz: number, felder?: boolean): Feld[] }
 
+/* ───────── Ladezeit (Auftrag 01.12.): Modelle nach Bedarf ─────────
+   Früher lud jede Figur ihr Modell beim Anlegen – Bewohner, Händler, Questfiguren und Tiere der ganzen Welt (rund 60 Dateien, über 20 MB) vor „Welt bereit“.
+   Jetzt baut sich eine Figur erst auf, wenn sie im Sichtradius des Helden steht (NAH_LADEN Felder, der Motor fragt je Bild).
+   Nach „Welt bereit“ lädt der Browser die übrigen Modelldateien im Hintergrund vor (je REST_ZUGLEICH zugleich) – aufgebaut wird die Figur trotzdem erst in der Nähe,
+   dann ohne Wartezeit (die Vorlage liegt schon im Speicher). */
+export const NAH_LADEN = 64, REST_ZUGLEICH = 2;
+const offen = new Set<Npc3D>(), vorgeladen = new Set<string>(); let restFrei = false, restLaeuft = 0, pruefen = 0, heldX = 0, heldZ = 0; const ort = new THREE.Vector3();
+const abstand = (f: Npc3D): number => { if (!f.gruppe.parent) return Infinity; f.gruppe.getWorldPosition(ort); return Math.hypot(ort.x - heldX, ort.z - heldZ); };
+/** Figuren, die in der Szene stehen und höchstens NAH_LADEN Felder vom Helden (x, z: Weltfelder) entfernt sind, jetzt aufbauen (höchstens alle 250 ms) */
+export function npcNahLaden(x: number, z: number, jetzt = performance.now()): number { heldX = x; heldZ = z; if (jetzt < pruefen || !offen.size) return 0; pruefen = jetzt + 250; let n = 0;
+  for (const f of [...offen]) if (abstand(f) <= NAH_LADEN) { void f.laden(); n++; } return n; }
+/** Vor „Welt bereit“: alle Figuren im Sichtradius aufbauen und warten, bis sie stehen (keine Platzhalter, kein Aufploppen vor dem Spieler) */
+export function npcNahBereit(x: number, z: number): Promise<void> { heldX = x; heldZ = z; const warten: Promise<void>[] = [];
+  for (const f of [...offen, ...laufend]) if (abstand(f) <= NAH_LADEN) warten.push(f.laden()); return Promise.all(warten).then(() => undefined); }
+/** Figuren, deren Modell gerade geladen wird (für npcNahBereit) */
+const laufend = new Set<Npc3D>();
+/** Nach „Welt bereit“: die Modelldateien der übrigen Figuren im Hintergrund vorladen – die nächsten zuerst, damit sie da sind, bevor man hinläuft */
+export function npcRestLaden(): void { restFrei = true; weiter(); }
+/** wie viele Modelldateien noch nicht geladen sind (für Prüfungen) */
+export const npcOffen = (): number => restLaeuft + new Set([...offen].map((f) => f.datei).filter((d) => !vorgeladen.has(d))).size;
+function weiter(): void { while (restFrei && restLaeuft < REST_ZUGLEICH) { let d = "", best = Infinity; for (const f of offen) if (!vorgeladen.has(f.datei)) { const a = abstand(f); if (a < best || !d) { best = a; d = f.datei; } } if (!d) return;
+  vorgeladen.add(d); restLaeuft++; void vorlage(d).then((v) => gpuVormerken(v.szene)).catch(() => undefined).finally(() => { restLaeuft--; weiter(); }); } }
+/* Hochladen auf die Grafikkarte verteilt: die Bilder vorgeladener Modelle je Bild höchstens eins (npcGpuSchritt aus dem Motor), damit beim ersten Auftritt nichts ruckelt */
+const gpuWarte: THREE.Texture[] = [], gpuGesehen = new WeakSet<THREE.Texture>();
+/** die Bilder eines geladenen Modells vormerken (je Bild eins auf die Grafikkarte, npcGpuSchritt) */
+export function gpuVormerken(o: THREE.Object3D): void { o.traverse((q) => { const m = (q as THREE.Mesh).material; if (!m) return; for (const mat of Array.isArray(m) ? m : [m]) for (const v of Object.values(mat)) if (v && (v as THREE.Texture).isTexture && !gpuGesehen.has(v as THREE.Texture)) { gpuGesehen.add(v as THREE.Texture); gpuWarte.push(v as THREE.Texture); } }); }
+/** je Bild: höchstens ein Bild auf die Grafikkarte, und nur, wenn das letzte Bild nicht schon knapp war (dt in s) */
+export function npcGpuSchritt(r: THREE.WebGLRenderer, dt: number): void { if (!gpuWarte.length || dt > 1 / 40) return; const t = gpuWarte.shift()!; try { r.initTexture(t); } catch { /* egal: dann beim ersten Zeichnen */ } }
+
 /** Ein Dorfbewohner als 3D-Modell: gruppe steht in der Welt; ersatz (das Bild) wird ausgeblendet, sobald das Modell da ist */
 export class Npc3D {
   readonly gruppe = new THREE.Group(); private mixer: THREE.AnimationMixer | null = null; private clips = new Map<string, THREE.AnimationClip>();
   private aktion: THREE.AnimationAction | null = null; private name = ""; private wurzel: THREE.Object3D | null = null; dreh = 0; private zielDreh = 0;
-  constructor(datei: string, private ersatz?: THREE.Object3D, hoehe = HOEHE) {
-    this.gruppe.userData.npc3d = this;
-    vorlage(datei).then((v) => { const w = SkeletonUtils.clone(v.szene); w.scale.setScalar(hoehe / 1.8);
+  private ladend: Promise<void> | null = null;
+  /** Das Modell wird erst aufgebaut, wenn die Figur in die Nähe des Helden kommt (npcNahLaden) – Ladezeit 01.12. */
+  constructor(readonly datei: string, private ersatz?: THREE.Object3D, private hoehe = HOEHE) { this.gruppe.userData.npc3d = this; offen.add(this); weiter(); }
+  /** jetzt laden (einmal) */
+  laden(): Promise<void> { if (this.ladend) return this.ladend; offen.delete(this); vorgeladen.add(this.datei); laufend.add(this);
+    return (this.ladend = vorlage(this.datei).then((v) => { const w = SkeletonUtils.clone(v.szene); w.scale.setScalar(this.hoehe / 1.8);
       w.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; } });
       this.wurzel = w; this.clips = v.clips; this.mixer = new THREE.AnimationMixer(w); this.gruppe.add(w); w.rotation.y = this.dreh;
-      if (this.ersatz) this.ersatz.visible = false; this.spiele(this.soll || "ruhe"); }).catch((e) => console.warn("3D-Dorfbewohner:", e)); }
+      if (this.ersatz) this.ersatz.visible = false; this.spiele(this.soll || "ruhe"); }).catch((e) => console.warn("3D-Dorfbewohner:", e)).finally(() => { laufend.delete(this); })); }
   private soll = "";
   get geladen(): boolean { return Boolean(this.wurzel); }
   spiele(n: string) { this.soll = n; const c = this.clips.get(n), m = this.mixer; if (!c || !m || this.name === n) return;

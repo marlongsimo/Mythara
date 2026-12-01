@@ -14,7 +14,11 @@ TESTS=(
   ein-geraet
   einzelkampf
   figuren3d
+  modelle-mobil
+  held4-teile
   deckung
+  held4
+  rezepte-waffen
   freunde-welt
   handwerk-welt
   holz-welt
@@ -107,6 +111,10 @@ TESTS=(
   a5-bausteine
   fang-wandern
   wachtsiegel-welt
+  salon-welt
+  seo-kopf
+  update
+  update-welt
   tod-welt
   tod-orte
   gegnerbeute-berufe

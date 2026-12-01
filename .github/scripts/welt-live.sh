@@ -100,11 +100,18 @@ fi
 # Gelöscht wird auf main nur, was in .github/main-loeschen.txt steht (einmalige Freigabe des Nutzers, #157) – nie etwas unter GESCHUETZT.
 MAIN_PFADE="echtzeit img UI .github/scripts"
 # Einzeldateien an der Wurzel von main (Quelle=Ziel), siehe seite/LIESMICH.md: die Startseite (#78) und die Weiterleitungen alter Einstiege
-MAIN_DATEIEN="realtime/client/startseite.html=index.html seite/manifest.webmanifest=manifest.webmanifest seite/spiel.html=spiel.html"
+MAIN_DATEIEN="realtime/client/startseite.html=index.html seite/manifest.webmanifest=manifest.webmanifest seite/spiel.html=spiel.html seite/robots.txt=robots.txt seite/sitemap.xml=sitemap.xml"
 GESCHUETZT='^(echtzeit/|fonts/|vendor/|supabase/|doku/|realtime/|img/startseite/|img/app/mythara-(180|192|512)|img/app/mythara-maske-512|img/favicon|\.github/|index\.html$|manifest\.webmanifest$|spiel\.html$|CNAME$|robots\.txt$|sitemap\.xml$|verbindung\.js$|UI/mythara-ui\.css$)'
+# Handy-Fassungen (*.mobil.glb, held3d.ts lädt sie bei Grafik „flüssig“ zuerst): liegt auf main eine, die dieser Stand nicht mehr liefert, die volle Fassung aber schon,
+# bleibt die alte liegen (hier wird nichts gelöscht) und Handys zeigen das alte Modell (29.11.: alter Held). Nur warnen – Abhilfe: neu bauen (Figuren) oder main-loeschen.txt.
+ALT_MOBIL="$(comm -23 <(git ls-tree -r --name-only origin/main -- img | grep '\.mobil\.glb$' | sort) <(git ls-tree -r --name-only "$STAND" -- img | grep '\.mobil\.glb$' | sort) \
+  | while IFS= read -r f; do git cat-file -e "$STAND:${f%.mobil.glb}.glb" 2>/dev/null && echo "$f"; done || true)"
+if [ -n "$ALT_MOBIL" ]; then
+  echo "::warning::$(printf '%s\n' "$ALT_MOBIL" | wc -l) veraltete Handy-Fassungen auf main (der Stand liefert nur noch die volle Fassung) – Handys mit „flüssig“ laden die alte, z. B. $(printf '%s\n' "$ALT_MOBIL" | head -3 | tr '\n' ' ')"
+fi
 export GIT_INDEX_FILE="$ARBEIT/main.index"
 git read-tree origin/main
-AENDERUNG="$(git diff --name-only --diff-filter=AM origin/main "$STAND" -- $MAIN_PFADE)"; n=0
+AENDERUNG="$(git diff --no-renames --name-only --diff-filter=AM origin/main "$STAND" -- $MAIN_PFADE)"; n=0
 if [ -n "$AENDERUNG" ]; then
   printf '%s\n' "$AENDERUNG" > "$ARBEIT/liste"; n=$(printf '%s\n' "$AENDERUNG" | wc -l)
   git ls-tree -r "$STAND" -- $MAIN_PFADE | python3 -c '

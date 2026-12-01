@@ -6,6 +6,7 @@
  */
 import { bilderPruefen } from "./rahmen";
 import { blockieren, blockierteNamen } from "./welt";
+import { fehlerMeldenFenster } from "./fehlermelden";
 import { dropsAn, dropsSetzen, daecherAus, daecherAusSetzen } from "./skills";
 import { musikAus, musikAusSetzen } from "./musik";
 import { grafikStufe, GRAFIK_SCHLUESSEL, type Grafik } from "./welt3d/motor";
@@ -188,6 +189,7 @@ export function menueTafel(zu: () => void) {
     <button type="button" class="weltknopf" data-t="welt"><span>Welt</span><b>Riftmere 1</b><i>›</i></button>
     <button type="button" class="weltknopf" data-t="bilder"><span>Bilder prüfen</span><b></b><i>›</i></button>
     <button type="button" class="weltknopf" data-t="blockiert"><span>Blockierte Spieler</span><b>${blockierteNamen().length}</b><i>›</i></button>
+    <button type="button" class="weltknopf fehlerknopf" data-t="fehler"${n ? "" : " disabled"}><span>Fehler melden</span><b>${n ? "" : "Nur mit Konto"}</b><i>›</i></button>
     ${n ? `<button type="button" class="abmelden" data-t="ab">Abmelden <small>${n}</small></button>` : `<button type="button" class="abmelden" data-t="hin">Anmelden</button>`}</div></div>
     <p class="klein">Riftmere · <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a> · <a href="impressum.html" target="_blank" rel="noopener">Impressum</a></p></div>`;
   f.onpointerdown = (e) => e.stopPropagation(); f.onkeydown = (e) => e.stopPropagation(); f.onkeyup = (e) => e.stopPropagation();
@@ -197,6 +199,7 @@ export function menueTafel(zu: () => void) {
       let p = f.querySelector<HTMLElement>(".bilderbericht"); if (!p) { p = document.createElement("p"); p.className = "klein bilderbericht"; t.after(p); }
       p.textContent = (r.ok + r.fehler + r.offen === 0 ? "Noch keine Bilder geladen – erst den Rucksack öffnen. " : "") + (r.leinwand ? `${r.leinwand} Fächer ohne Bild. ` : "") + (r.ersteFehler ? `Erste fehlerhafte Adresse: ${r.ersteFehler}` : r.fehler ? "" : "Alle Bilder geladen.") + (r.erstes ? " " + r.erstes : "");
       p.style.wordBreak = "break-all"; return; }
+    if (w === "fehler") { if (!n) return; removeEventListener("keydown", esc, true); f.innerHTML = ""; fehlerMeldenFenster(zu); return; } /* Fehler melden (nur mit Konto) */
     if (w === "blockiert") { blockiertFenster(f.querySelector(".tafel") as HTMLElement); return; }
     if (w === "daecher") { daecherAusSetzen(!daecherAus()); t.classList.toggle("an", daecherAus()); t.setAttribute("aria-checked", String(daecherAus())); return; }
     if (w === "musik") { musikAusSetzen(!musikAus()); t.classList.toggle("an", !musikAus()); t.setAttribute("aria-checked", String(!musikAus())); return; }

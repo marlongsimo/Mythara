@@ -155,7 +155,7 @@ let tastenExtra: Record<string, () => void> = {};
 
 /* ---------- Tafeln ---------- */
 let altesEsc: ((e: KeyboardEvent) => void) | null = null;
-function tafel(klasse: string, inhalt: string, zu: () => void): HTMLElement {
+export function tafel(klasse: string, inhalt: string, zu: () => void): HTMLElement { /* auch für Nias Salon (salon.ts) */
   const f = $("#ez-konto"); f.hidden = false; if (altesEsc) removeEventListener("keydown", altesEsc, true); /* eine Tafel ersetzt die vorige: deren Esc-Taste nicht mehr */
   const schliessen = () => { removeEventListener("keydown", esc, true); if (altesEsc === esc) altesEsc = null; f.hidden = true; f.innerHTML = ""; f.onclick = null; zu(); };
   const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); schliessen(); } }; addEventListener("keydown", esc, true); altesEsc = esc;

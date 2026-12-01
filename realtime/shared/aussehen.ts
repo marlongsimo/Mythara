@@ -7,18 +7,32 @@
  * (Bezug je Figur in held.<g>.json). Das Spiel macht das mit einer Farbmatrix, der Editor auf der Leinwand – beides mit farbMatrix().
  * Startwaffe → Ausrüstungssatz: Bis die Fertigkeiten aus dem Konzept „Ein Held. Drei Wege.“ kommen, nutzt der Held die Kampfwerte und
  * Fähigkeiten eines bisherigen Satzes (Nahkampf: Torvalds, Fernkampf: Orins, Magie: Vaelins). Die fünf Helden selbst sind nicht mehr wählbar.
- * Die erlaubten Werte stehen auch in der Datenbank (supabase/040_rpg_held.sql) – bei Änderungen beide anpassen.
+ * Die erlaubten Werte stehen auch in der Datenbank (supabase/040_rpg_held.sql, seit #204 052_rpg_held_v4_frisuren.sql) – bei Änderungen beide anpassen.
  */
 export type Geschlecht = "mann" | "frau";
 export type Startwaffe = "schwert" | "bogen" | "stab";
 export interface Aussehen { g: Geschlecht; frisur: string; bart: string; haar: string; haut: string }
 export interface Held { aussehen: Aussehen; waffe: Startwaffe }
 
+/* #204 Helden v4 (img/figuren-echt3d/held4<g>.json: frisuren, baerte): neue Frisuren und Bärte. Gespeicherte Helden behalten ihre alten Kennungen
+   (Vorgabe des Nutzers: keine Migration) – heldPruefen übersetzt sie beim Laden (FRISUR_ALT, BART_ALT = json frisur_ersetzt, bart_ersetzt). */
 export const FRISUREN: Record<Geschlecht, { id: string; name: string }[]> = {
-  mann: [{ id: "glatze", name: "Glatze" }, { id: "militaer", name: "Kurz (Militär)" }, { id: "undercut_bun", name: "Undercut mit Knoten" }, { id: "zerzaust", name: "Zerzaust" }, { id: "zopf_eng", name: "Zopf" }, { id: "scheitel", name: "Scheitel" }],
-  frau: [{ id: "glatze", name: "Glatze" }, { id: "dutt_hoch", name: "Dutt" }, { id: "wuschel_hoch", name: "Hochgesteckt" }, { id: "pixie", name: "Pixie" }, { id: "zopf_wild", name: "Zopf" }, { id: "seitenbob", name: "Seitenbob" }],
+  mann: [{ id: "glatze", name: "Glatze" }, { id: "undercut", name: "Undercut" }, { id: "knoten", name: "Haarknoten" }, { id: "stachel", name: "Stachelig" }, { id: "langzopf", name: "Langer Zopf" }, { id: "offen", name: "Schulterlang" }],
+  frau: [{ id: "glatze", name: "Glatze" }, { id: "dutt", name: "Dutt" }, { id: "wellen", name: "Gewellt" }, { id: "bob", name: "Bob" }, { id: "seitenzopf", name: "Seitenzopf" }, { id: "pferdeschwanz", name: "Pferdeschwanz" }],
 };
-export const BAERTE: { id: string; name: string }[] = [{ id: "ohne", name: "Ohne Bart" }, { id: "stoppeln", name: "Dreitagebart" }, { id: "vollbart", name: "Vollbart" }, { id: "hufeisen", name: "Hufeisen" }, { id: "schnurrbart", name: "Schnurrbart" }, { id: "wikinger", name: "Langer Bart" }];
+export const BAERTE: { id: string; name: string }[] = [{ id: "ohne", name: "Ohne Bart" }, { id: "kurz", name: "Kurzer Bart" }, { id: "vollbart", name: "Vollbart" }, { id: "spitzbart", name: "Spitzbart" }, { id: "lang", name: "Langer Bart" }, { id: "zoepfe", name: "Bartzöpfe" }];
+/** alte Frisur (Helden v3, gespeicherte Helden) → neue */
+export const FRISUR_ALT: Record<Geschlecht, Record<string, string>> = {
+  mann: { militaer: "undercut", undercut_bun: "knoten", zerzaust: "stachel", zopf_eng: "langzopf", scheitel: "offen" },
+  frau: { dutt_hoch: "dutt", wuschel_hoch: "wellen", pixie: "bob", zopf_wild: "seitenzopf", seitenbob: "bob" },
+};
+/** alter Bart → neuer */
+export const BART_ALT: Record<string, string> = { stoppeln: "kurz", hufeisen: "spitzbart", schnurrbart: "spitzbart", wikinger: "lang" };
+/** Für die Bilder von v3 (2D-Ersatz, wenn kein 3D geht): neue Frisur/neuer Bart → eine alte, die es als Bild gibt */
+const FRISUR_BILD: Record<Geschlecht, Record<string, string>> = { mann: { undercut: "militaer", knoten: "undercut_bun", stachel: "zerzaust", langzopf: "zopf_eng", offen: "scheitel" }, frau: { dutt: "dutt_hoch", wellen: "wuschel_hoch", bob: "seitenbob", seitenzopf: "zopf_wild", pferdeschwanz: "zopf_wild" } };
+const BART_BILD: Record<string, string> = { kurz: "stoppeln", spitzbart: "hufeisen", lang: "wikinger", zoepfe: "wikinger" };
+export const frisurBild = (g: Geschlecht, id: string): string => FRISUR_BILD[g][id] || id;
+export const bartBild = (id: string): string => BART_BILD[id] || id;
 export const HAARFARBEN: Record<string, { name: string; rgb: [number, number, number] }> = {
   schwarz: { name: "Schwarz", rgb: [34, 30, 28] }, dunkelbraun: { name: "Dunkelbraun", rgb: [72, 46, 28] }, hellbraun: { name: "Hellbraun", rgb: [156, 108, 64] },
   grau: { name: "Grau", rgb: [158, 156, 152] }, orange: { name: "Rotorange", rgb: [200, 100, 44] },
@@ -32,16 +46,17 @@ export const STARTWAFFEN: Record<Startwaffe, { name: string; weg: string; text: 
   bogen: { name: "Bogen", weg: "Fernkampf", text: "Reichweite und Präzision: früher Schaden aus sicherer Entfernung.", waffen: ["waffe.bogen.jagd"], angriff: "bogen", satz: "kopfgeldjaeger" },
   stab: { name: "Stab", weg: "Magie", text: "Kontrolle und Fläche: verlangsamen, zurückstoßen, mehrere Gegner treffen.", waffen: ["waffe.stab.hirte"], angriff: "zauber_stab", satz: "elementarist" },
 };
-export const STANDARD: Held = { aussehen: { g: "mann", frisur: "militaer", bart: "ohne", haar: "dunkelbraun", haut: "mittel" }, waffe: "schwert" };
+export const STANDARD: Held = { aussehen: { g: "mann", frisur: "undercut", bart: "ohne", haar: "dunkelbraun", haut: "mittel" }, waffe: "schwert" };
 
-/** Nur erlaubte Werte; sonst null */
+/** Nur erlaubte Werte; sonst null. Alte Frisuren und Bärte (v3) werden in die neuen übersetzt – gespeichert bleibt die alte Kennung */
 export function heldPruefen(roh: unknown): Held | null {
   const h = roh as { aussehen?: Partial<Aussehen>; waffe?: string } | null; if (!h || typeof h !== "object" || !h.aussehen) return null; const a = h.aussehen;
   if (a.g !== "mann" && a.g !== "frau") return null;
-  if (!FRISUREN[a.g].some((f) => f.id === a.frisur) || !HAARFARBEN[a.haar || ""] || !HAUTFARBEN[a.haut || ""]) return null;
-  const bart = a.g === "mann" ? a.bart : "ohne"; if (!BAERTE.some((b) => b.id === bart)) return null;
+  const frisur = FRISUR_ALT[a.g][a.frisur || ""] || a.frisur;
+  if (!FRISUREN[a.g].some((f) => f.id === frisur) || !HAARFARBEN[a.haar || ""] || !HAUTFARBEN[a.haut || ""]) return null;
+  const bart = a.g === "mann" ? BART_ALT[a.bart || ""] || a.bart : "ohne"; if (!BAERTE.some((b) => b.id === bart)) return null;
   if (!h.waffe || !(h.waffe in STARTWAFFEN)) return null;
-  return { aussehen: { g: a.g, frisur: a.frisur!, bart: bart!, haar: a.haar!, haut: a.haut! }, waffe: h.waffe as Startwaffe };
+  return { aussehen: { g: a.g, frisur: frisur!, bart: bart!, haar: a.haar!, haut: a.haut! }, waffe: h.waffe as Startwaffe };
 }
 /** Der Ausrüstungssatz (Kampfwerte und Fähigkeiten in shared/config.ts HELDEN) zur Startwaffe */
 export const satzVon = (h: Held | null): string => (h ? STARTWAFFEN[h.waffe].satz : "schildwaechter");
@@ -50,8 +65,8 @@ export const figurVon = (a: Aussehen): string => "held." + a.g;
 /** Ebenen der Figur in Zeichenreihenfolge (ohne Waffen) und welche davon gefärbt werden */
 export function ebenenVon(a: Aussehen): { ebene: string; faerben?: "haut" | "haar" | "bart" }[] {
   const e: { ebene: string; faerben?: "haut" | "haar" | "bart" }[] = [{ ebene: "koerper" }, { ebene: "haut", faerben: "haut" }];
-  if (a.g === "mann" && a.bart !== "ohne") e.push({ ebene: "kopf.bart." + a.bart, faerben: "bart" });
-  if (a.frisur !== "glatze") e.push({ ebene: "kopf.haar." + a.frisur, faerben: "haar" });
+  if (a.g === "mann" && a.bart !== "ohne") e.push({ ebene: "kopf.bart." + bartBild(a.bart), faerben: "bart" }); /* Bilder gibt es nur von v3 (#204) */
+  if (a.frisur !== "glatze") e.push({ ebene: "kopf.haar." + frisurBild(a.g, a.frisur), faerben: "haar" });
   return e;
 }
 /** Zielfarbe einer gefärbten Ebene */

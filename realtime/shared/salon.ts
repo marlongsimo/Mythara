@@ -1,0 +1,28 @@
+/*
+ * Riftmere – Nias Salon in der Waldmark (#207, vom Nutzer abgesegnet 30.11.): das Aussehen des Helden gegen Splitter ändern.
+ * Geschlecht, Frisur, Bart, Haar- und Hautfarbe wie im Heldeneditor; Werte, Klasse, Fortschritt und Startwaffe bleiben. Geschlechtswechsel zum selben Preis,
+ * die angelegte Rüstung passt sich an (dieselben Gegenstände, die Figur lädt ihre Fassung für Mann oder Frau).
+ * Der Server prüft Nähe, Splitter und Aussehen, zieht den Preis erst beim Bestätigen ab und speichert (Migration 053 rpg_held_aussehen_setzen).
+ */
+import { Held, heldPruefen, aussehenSchluessel } from "./aussehen";
+
+export const SALON = {
+  name: "Nias Salon", wer: "Nia", region: "waldmark",
+  /** Tür salon_tuer (realtime/welt/regionen/waldmark/spiel.json: 58,5 | 28,6 in der Waldmark, x0/y0 6400) – in diesem Umkreis darf geändert werden */
+  x: 6458.5, y: 6428.6, weit: 5,
+  preis: 500, waehrung: "splitter",
+  gruss: "Na, wer schaut mich da aus dem Spiegel an? Neuer Schnitt, neue Farbe, ein ganz neues Gesicht? Für 500 Splitter mach ich aus dir, wen du willst.",
+  ja: "Zeig mir den Spiegel.", nein: "Ein andermal.",
+  danach: "Steht dir. Und falls nicht: Ich bin jeden Tag hier.",
+};
+/** Tat der Tür (spiel.json daten.tat), die den Salon öffnet */
+export const SALON_TAT = "salon";
+
+/** Ein gewünschtes neues Aussehen prüfen: gültig (wie im Editor) und anders als das jetzige. Die Startwaffe bleibt immer */
+export function salonPruefen(jetzt: Held, wunsch: unknown): { held: Held } | { fehler: string } {
+  const h = heldPruefen({ aussehen: wunsch, waffe: jetzt.waffe }); if (!h) return { fehler: "So ein Aussehen kann Nia nicht machen." };
+  if (aussehenSchluessel(h) === aussehenSchluessel(jetzt)) return { fehler: "Das bist du doch schon." };
+  return { held: h }; }
+/** Nah genug an Nias Salon? */
+export const amSalon = (ort: string, x: number | undefined, y: number | undefined): boolean =>
+  ort === SALON.region && x !== undefined && y !== undefined && Math.hypot(x - SALON.x, y - SALON.y) <= SALON.weit;

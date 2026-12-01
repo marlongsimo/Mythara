@@ -7,6 +7,7 @@
  * - Wellen: fällt eine Welle einer Kopie, meldet der Server dem Questmotor { art: "erlegen", typ: InstanzDef.welle }.
  * - Bosszähler und Bestzeit je Konto: rpg_held_boss_sieg (Migration 050). Fehlt sie noch, zählt der Server bis zum Neustart im Speicher.
  */
+import { instanzenGesperrt } from "./update";
 import type { Sim } from "../../shared/sim";
 import { INSTANZEN, TUEREN, BOSSE } from "../../shared/bosse";
 import "../../shared/zunft"; /* #167: Zunft-Türen (TUEREN) eintragen */
@@ -33,6 +34,8 @@ export function bossWahlSetzen(nutzer: string, id: unknown, wahl: unknown, an: (
 export function wahlenVergessen(): void { wahlen.clear(); }
 
 /** Rucksack für den Eintritt: hat er den Gegenstand, einen abgeben */
+/** #209: Hinweis, wenn eine Instanz kurz vor dem Update nicht mehr betreten werden kann */
+export const UPDATE_SPERRE = "Gleich kommt ein Update – bis dahin beginnt hier kein neuer Durchgang.";
 export interface Beutel { hat: (g: string) => boolean; abgeben: (g: string) => boolean; /** #167: Berufsstufe (Zunft-Türen) */ beruf?: (id: string) => number }
 const OHNE: Beutel = { hat: () => false, abgeben: () => false }, abgewiesen = new Map<number, string>(); /* Held → Kopie, für die der Hinweis „ohne Eintritt“ schon kam */
 /** Jede Sekunde für einen Helden: Kopie und Türen nach seinem Queststand. wx/wy: seine Stelle in Weltfeldern.
@@ -42,6 +45,7 @@ export function weltJeSpieler(sim: Sim, heldId: number, nutzer: string, wx: numb
   const vorher = sim.instanzVon(heldId); let def = INSTANZEN.length ? instanzBei(INSTANZEN, wx, wy, an, wahl) : null; const fassung: BossFassung = def ? instanzFassung(def, an, wahl(def.id)) || "quest" : "quest";
   let key = def ? instanzSchluessel(def, nutzer, fassung) : undefined, text: string | null = null;
   const neu = Boolean(key && (key !== vorher || !sim.instanzDa(key))); /* betritt die Kopie (oder sie ist inzwischen abgebaut: ein neuer Versuch) */
+  if (def && neu && instanzenGesperrt()) { text = abgewiesen.get(heldId) === key ? null : UPDATE_SPERRE; abgewiesen.set(heldId, key!); def = null; key = undefined; } /* #209: kurz vor einem Update keine neuen Durchgänge */
   if (def && neu && def.eintritt && fassung !== "leer") { if (beutel.abgeben(def.eintritt)) text = `${(GEGENSTAENDE[def.eintritt] || { name: def.eintritt }).name} verbraucht – ein Versuch.`;
     else { const d = def; text = abgewiesen.get(heldId) === key ? null : d.ohne || `Ohne ${(GEGENSTAENDE[d.eintritt!] || { name: d.eintritt! }).name} kein Eintritt.`; abgewiesen.set(heldId, key!); def = null; key = undefined; } }
   if (!def || !def.eintritt) { if (!INSTANZEN.some((d) => d.eintritt && imFeld(d.feld, wx, wy))) abgewiesen.delete(heldId); }

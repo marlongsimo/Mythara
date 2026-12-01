@@ -241,7 +241,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Tariks Kate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+    "text": "Tariks Kate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
    }
   },
   {
@@ -269,12 +269,12 @@
   {
    "id": "ko_255_l",
    "art": "lesen",
-   "x": 276.0,
-   "y": 377.2,
+   "x": 273.2,
+   "y": 375.0,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Salzkate. Eine Fischerhütte. Netze hängen zum Trocknen, es riecht nach Salz und Tang."
+    "text": "Salzkate. Ein Fischerweiler am Wasser. Netze trocknen zwischen den Hütten."
    }
   },
   {

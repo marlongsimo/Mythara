@@ -18,7 +18,10 @@ import { TICK, ZUSTAND_JE, PROTOKOLL, HELDEN, MONSTER, K, setzeStaerke, STAERKE,
 import { Sim, Eingabe } from "../../shared/sim";
 import { setzeKarte, karteNehmen, GRUNDKARTE } from "../../shared/karte";
 import { KARTEN, FEIN, darfKaempfen, ORTSTUFE, STRECKEN, WELTZONEN, WELTZONE, weltRegionBei } from "../../shared/karten";
-import { anNutzer } from "./welt";
+import { anNutzer, weltAnAlle, weltChatAnAlle, weltAlleTrennen } from "./welt";
+import { planLaden, planSetzen, planSpeichern, planVon, updateStand, updateTakt, zeitpunktAus, instanzenGesperrt } from "./update";
+import { handelAlleAbbrechen } from "./handel";
+import { inventareAlleSichern, aufnehmen as invAufnehmen } from "./inventar";
 import { tempoMal } from "../../shared/wirkungen";
 import { todAn, todArtBei, todBuchen, haufenVon, meldungMerken } from "./tod";
 import { weltVerbindung, wegsteinZielNehmen, stelleMerken , aussehenJe, imKampfPruefer, heilenMit, trankExtraMit, weltOnline, stufeSetzen, belegtAbweisen, systemAn, VOLLES_LEBEN } from "./welt";
@@ -227,7 +230,40 @@ async function kontoLoeschen(token: string, passwort: string): Promise<{ code: n
   const d = await fetch(SB_URL + "/auth/v1/admin/users/" + encodeURIComponent(u.id), { method: "DELETE", headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY }, signal: AbortSignal.timeout(10000) });
   if (!d.ok) { console.error("Konto löschen:", d.status, (await d.text()).slice(0, 200)); return { code: 502, text: "Das Konto konnte gerade nicht gelöscht werden. Versuch es gleich noch einmal." }; }
   loeschVersuche.delete(u.id); console.log("Konto gelöscht (auf Wunsch des Spielers)"); return { code: 200, text: "Dein Konto ist gelöscht." }; }
+/* ───────── #209 Update-Ablauf: Plan setzen (POST /update, Schlüssel UPDATE_SCHLUESSEL), Countdown, Live-Gang ───────── */
+const UPDATE_SCHLUESSEL = process.env.UPDATE_SCHLUESSEL || "";
+/** angefangene Durchgänge erstatten: wer in einer Instanz mit Eintritt steht, bekommt den Eintritt zurück */
+function durchgaengeErstatten(): number { let n = 0;
+  for (const Z of zonen.values()) for (const q of Z.spieler) { const nu = q.kampf && q.kampf.nutzer, key = q.heldId ? Z.sim.instanzVon(q.heldId) : undefined, I = key ? instanzAus(key) : null;
+    if (nu && I && I.def.eintritt && I.nutzer === nu && I.fassung !== "leer") { invAufnehmen(sb, nu, I.def.eintritt, 1); systemAn(nu, `Update: ${(GEGENSTAENDE[I.def.eintritt] || { name: I.def.eintritt }).name} zurück – der Durchgang zählt nicht.`); n++; } }
+  return n; }
+async function liveGehen(): Promise<void> {
+  const erstattet = durchgaengeErstatten(), handel = handelAlleAbbrechen("Der Handel ist abgebrochen – Riftmere wird aktualisiert. Ihr behaltet beide eure Sachen.");
+  const gesichert = SB_URL && SB_KEY ? await inventareAlleSichern(sb) : 0;
+  const welt = weltAlleTrennen(4503, "update"); let kampf = 0;
+  for (const Z of zonen.values()) for (const q of Z.spieler) { try { q.ws.close(4503, "update"); kampf++; } catch { /* zu */ } }
+  for (const p of plaetze) { try { p.ws.close(4503, "update"); kampf++; } catch { /* zu */ } }
+  console.log(`Update: live – ${erstattet} Durchgänge erstattet, ${handel} Handel abgebrochen, ${gesichert} Inventare gesichert, ${welt} Welt- und ${kampf} Kampfverbindungen getrennt`); }
+setInterval(() => { updateTakt({ anAlle: (m) => { weltAnAlle(m); }, chatAlle: (t) => weltChatAnAlle(t), liveGehen: () => { void liveGehen().catch((e) => console.error("Update:", (e as Error).message)); } }); }, 1000);
+if (SB_URL && SB_KEY) void planLaden(sb).catch((e) => console.error("Update-Plan laden (Migration 054 eingespielt?):", (e as Error).message));
+/** GET /update: der Plan (öffentlich – die Willkommensseite kann ihn zeigen). POST /update { um: "19:00" | ISO | ms, text } bzw. { absagen: true } mit Schlüssel */
+function updateAnfrage(req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse): void {
+  const kopf = { "content-type": "application/json", "access-control-allow-origin": "*", "cache-control": "no-store" };
+  const antwort = (code: number, o: object) => { res.writeHead(code, kopf); res.end(JSON.stringify(o)); };
+  const zeigen = () => { const p = planVon(); return { plan: p ? { um: p.um, zeit: new Date(p.um).toISOString(), text: p.text } : null, stand: updateStand(), sperre: instanzenGesperrt(), jetzt: Date.now() }; };
+  if (req.method === "GET") { antwort(200, zeigen()); return; }
+  if (req.method !== "POST") { antwort(405, { ok: false }); return; }
+  if (!UPDATE_SCHLUESSEL || String(req.headers.authorization || "") !== "Bearer " + UPDATE_SCHLUESSEL) { antwort(401, { ok: false, text: "Schlüssel fehlt oder stimmt nicht." }); return; }
+  let b = ""; req.on("data", (c) => { b += c; if (b.length > 2000) req.destroy(); });
+  req.on("end", () => { let e: { um?: unknown; text?: unknown; absagen?: unknown } = {}; try { e = JSON.parse(b || "{}"); } catch { antwort(400, { ok: false, text: "Kein JSON." }); return; }
+    const p = e.absagen ? null : (() => { const um = zeitpunktAus(e.um); return um === null ? undefined : { um, text: String(e.text || "") }; })();
+    if (p === undefined) { antwort(400, { ok: false, text: "Zeitpunkt fehlt oder ist unlesbar (z. B. \"19:00\" oder eine ISO-Zeit)." }); return; }
+    const f = planSetzen(p); if (f) { antwort(400, { ok: false, text: f }); return; }
+    console.log(p ? `Update geplant: ${new Date(p.um).toISOString()}${p.text ? " – " + p.text : ""}` : "Update abgesagt");
+    const fertig = () => antwort(200, { ok: true, ...zeigen() });
+    if (SB_URL && SB_KEY) planSpeichern(sb, p).then(fertig).catch((x) => { console.error("Update-Plan speichern (Migration 054 eingespielt?):", (x as Error).message); antwort(200, { ok: true, gemerkt: false, ...zeigen() }); }); else fertig(); }); }
 const http = createServer((req, res) => { // Lebenszeichen für den Anbieter
+  if (req.url === "/update") { updateAnfrage(req, res); return; }
   if (req.url === "/konto/belegt") { /* „Ins Spiel“ auf der Willkommensseite: ist das Konto schon auf einem anderen Gerät? (nur fragen, nichts nehmen) */
     const herkunft = String(req.headers.origin || ""), erlaubt = !HERKUNFT.length || HERKUNFT.includes(herkunft);
     const kopf = { "content-type": "application/json", ...(erlaubt ? { "access-control-allow-origin": herkunft, "access-control-allow-headers": "content-type, authorization", "access-control-allow-methods": "POST, OPTIONS", vary: "Origin" } : {}) };

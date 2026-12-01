@@ -80,7 +80,7 @@ try {
   const a2 = await spieler(TA, KUPFER.region), b2 = await spieler(TB, KUPFER.region); await warte(a2, (m) => m.t === "inventar"); await schlaf(300);
   await bei(a2, KUPFER); await nein(a2, KUPFER.id); const leer = await warte(b2, (m) => m.t === "adern" && m.weg.some(([id]) => id === KUPFER.id), 40000);
   check(leer && leer.weg.find(([id]) => id === KUPFER.id)[1] <= 10, `Die Kupferader ist erschöpft: Ben sieht sie leer (füllt sich in ${leer && leer.weg[0][1]} s)`);
-  const s2 = a2.berg.find((m) => m.tat === "stop"); check(s2 && s2.grund === "leer", "Anna hört auf: „leer“");
+  const s2 = a2.berg.find((m) => m.tat === "stop") || await warte(a2, (m) => m.t === "berg" && m.tat === "stop", 5000); check(s2 && s2.grund === "leer", `Anna hört auf: „leer“ (${s2 && s2.grund})`); /* die Stop-Nachricht an Anna kann nach der adern-Nachricht an Ben ankommen */
   check(/erschöpft/.test((await nein(a2, KUPFER.id)).text || ""), "An der leeren Ader: „Die Kupferader ist erschöpft …“");
   check(a2.inv.berufe.bergbau === xpEnde + 20, `Nach dem Neustart weiter gezählt: ${a2.inv.berufe.bergbau} XP`);
   a2.ws.close(); b2.ws.close();

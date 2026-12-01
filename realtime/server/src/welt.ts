@@ -25,6 +25,10 @@ import { faehreAnfrage } from "./faehre";
 import { schiffAnfrage } from "./schiffe";
 import { KENNUNG_MAX, TYP_MAX } from "../../shared/questbau";
 import { merkerHat, merkerDazu, bezahlen, abgeben } from "./inventar";
+import { SALON, salonPruefen, amSalon } from "../../shared/salon";
+import { anmeldungZu, updateStand, ankuendigung } from "./update";
+/** #207: wer gerade im Salon bezahlt (nicht zweimal gleichzeitig) */
+const salonLaeuft = new Set<string>();
 import { ANKERHOLM } from "../../shared/ankerholm";
 import { haufenVon, meldungNehmen, haufenLeer } from "./tod";
 import { bodenHaufen, haufenLiegt } from "./inventar";
@@ -66,6 +70,11 @@ export const weltOnline = (): number => spieler.size;
 /** Eine Systemzeile an einen Spieler (z. B. aus der Kampfwelt) */
 /** A3: eine Nachricht an alle Welt-Verbindungen dieses Kontos (Todeshaufen für die Karte) */
 export function anNutzer(nutzer: string, m: object): void { for (const s of spieler) if (s.nutzer === nutzer) senden(s, m); }
+/* ───────── #209 Update: an alle, Chat an alle, alle trennen ───────── */
+export function weltAnAlle(m: object): number { for (const s of spieler) senden(s, m); return spieler.size; }
+export function weltChatAnAlle(text: string): void { const zeit = Date.now(); for (const s of spieler) senden(s, { t: "chat", kanal: "system", text, zeit }); }
+/** alle Verbindungen schließen (die close-Behandlung speichert Inventar und Stelle) */
+export function weltAlleTrennen(code: number, grund: string): number { const alle = [...spieler]; for (const s of alle) { try { s.ws.close(code, grund); } catch { /* zu */ } } return alle.length; }
 export function systemAn(nutzer: string, text: string): number { let n = 0; for (const s of spieler) if (s.nutzer === nutzer) { senden(s, { t: "chat", kanal: "system", text, zeit: Date.now() }); n++; } return n; }
 export const TELEPORT_PAUSE_MS = Number(process.env.TELEPORT_PAUSE_MS || 5 * 60 * 1000); const teleportZuletzt = new Map<string, number>();
 /* Wegstein (shared/wegstein.ts, Phase 3a): eigene Abklingzeit; das Ziel merkt sich der Server 2 min lang (bis die neue Kampfverbindung steht) – die Kampfwelt (index.ts zoneBetreten) setzt den Helden dorthin,
@@ -135,7 +144,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
   if (!holzBereit) { holzBereit = true; holzEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); bergEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler });
     pflanzenEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); lichterEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); fischEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); krautEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); wurmEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); handwerkEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m) }); } /* Holzfällerei (holz.ts): einmal einrichten */
   const ort = url.searchParams.get("ort") || ""; if (!WELTORTE.has(ort)) { ws.close(4400, "ort unbekannt"); return; } if (spieler.size >= MAX_WELT) { ws.close(1013, "voll"); return; }
-  let s: Spieler | null = null; const frist = setTimeout(() => { if (!s) ws.close(4401, "keine anmeldung"); }, 10000); let fenster = Date.now(), n = 0;
+  let s: Spieler | null = null; const frist = setTimeout(() => { if (!s) ws.close(4401, "keine anmeldung"); }, 20000); /* 20 s: die 3D-Welt verbindet schon beim Laden (Ladezeit 01.12.), schwache Geräte stehen beim Übersetzen der Shader kurz still */ let fenster = Date.now(), n = 0;
   const kanal: { k: Kanal | null } = { k: null }; /* Zonen Stufe 3: die Kampfwelt als Kanal dieser Verbindung */
   ws.on("message", async (roh) => {
     { const t = String(roh); if (t === '{"t":"puls"}') { if (ws.readyState === WebSocket.OPEN) ws.send('{"t":"puls"}'); return; } /* Wachhund des Browsers: sofort antworten, zählt nicht als Aktivität */
@@ -144,10 +153,11 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
     let e: { wahl?: unknown; alle?: unknown; platzhalter?: unknown; typ?: string; ziel?: string; rezept?: string; tab?: unknown; fach?: unknown; j?: unknown; laden?: string; g?: string; anName?: string; namen?: unknown; ort?: unknown; geraet?: string; wieder?: boolean; n?: string; menge?: unknown; was?: string; angenommen?: boolean; t?: string; token?: string; held?: string; aussehen?: unknown; raum?: string; x?: number; y?: number; wx?: number; wy?: number; b?: number; l?: number; lp?: number; max?: number; kanal?: string; text?: string; an?: number; tat?: string; i?: number; platz?: string; id?: number; ids?: number[]; npc?: string; a?: string };
     try { e = JSON.parse(String(roh)); } catch { return; }
     if (!s) { if (e.t !== "anmeldung") return;
+      if (anmeldungZu()) { try { ws.send(JSON.stringify(updateStand())); ws.close(4503, "update"); } catch { /* zu */ } return; } /* #209: der Live-Gang läuft – erst mit dem neuen Stand wieder anmelden */
       if (!e.token) { /* Gast: sichtbar mit selbst gewähltem Helden, ohne Stufe, ohne Chat und ohne Speichern */
         const a = heldPruefen(e.aussehen), held = a ? satzVon(a) : HELDEN[String(e.held)] ? String(e.held) : "schildwaechter"; /* Gäste: Aussehen vom Gerät, geprüft */
         s = { id: naechste++, ws, nutzer: "", gast: true, a: a || undefined, name: "Gast " + (1000 + Math.floor(Math.random() * 9000)), held, stufe: 0, ort, x: 0, y: 0, b: 0, l: 0, lp: 0, max: 0, raum: "", chat: [], geaendert: true, zuletzt: jetzt };
-        clearTimeout(frist); spieler.add(s); senden(s, { t: "ich", id: s.id, name: s.name, held: s.held, stufe: 0, ort, gast: true }); console.log("Welt: Gast in", ort, "·", spieler.size, "unterwegs"); return; }
+        clearTimeout(frist); spieler.add(s); senden(s, { t: "ich", id: s.id, name: s.name, held: s.held, stufe: 0, ort, gast: true }); { const u = updateStand(), a = ankuendigung(); if (u) senden(s, u); if (a) senden(s, { t: "chat", kanal: "system", text: a, zeit: jetzt }); } /* #209: läuft der Countdown, gleich mitteilen */ console.log("Welt: Gast in", ort, "·", spieler.size, "unterwegs"); return; }
       const nutzer = await H.nutzerAus(String(e.token || "")).catch(() => null); if (!nutzer) { ws.close(4401, "anmeldung ungueltig"); return; }
       /* Ein Konto, ein Gerät: den Sitz sofort nehmen, noch vor den Abfragen – wer zuerst kommt, bleibt; das spätere Gerät wird abgewiesen */
       { const g = Sitz.geraetVon(e.geraet), b = Sitz.belegt(nutzer, g); if (b.belegt || !Sitz.nehmen(nutzer, g, ws)) { console.log("Welt: Anmeldung abgelehnt – Konto ist auf einem anderen Gerät"); belegtAbweisen(ws, b.belegt ? b.rest : null); return; }
@@ -170,7 +180,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       for (const o of [...spieler]) if (o.nutzer === nutzer) { spieler.delete(o); try { o.ws.close(4409, "anderswo angemeldet"); } catch { /* zu */ } } /* jede Person nur einmal in der Welt (hierher kommt nur dasselbe Gerät, etwa ein zweiter Tab – andere weist der Sitz ab) */
       const raum = typeof e.raum === "string" && /^[A-Z]{6}$/.test(e.raum) && H.gruppeHat(e.raum, nutzer) ? e.raum : "";
       s = { id: naechste++, ws, nutzer, gast: false, geraet: String(e.geraet || "").slice(0, 40) || undefined, a: eigen || undefined, name: (profil[0] && profil[0].handle) || "Wanderer", held, stufe: eigen && hl ? hl : stufeAusEp(Number((ep as Record<string, number>)[held]) || 0), ort, x: 0, y: 0, b: 0, l: 0, lp: 0, max: 0, raum, chat: [], geaendert: true, zuletzt: jetzt };
-      clearTimeout(frist); spieler.add(s); Sitz.drin(ws); senden(s, { t: "ich", id: s.id, name: s.name, held: s.held, stufe: s.stufe, ort, festerHeld: aktiv !== null, ...(Array.isArray(stelle) && stelle[0] ? { pos: stelle[0] } : {}) });
+      clearTimeout(frist); spieler.add(s); Sitz.drin(ws); { const u = updateStand(), a = ankuendigung(); if (u) senden(s, u); if (a) senden(s, { t: "chat", kanal: "system", text: a, zeit: jetzt }); } /* #209: läuft der Countdown, gleich mitteilen */ senden(s, { t: "ich", id: s.id, name: s.name, held: s.held, stufe: s.stufe, ort, festerHeld: aktiv !== null, ...(Array.isArray(stelle) && stelle[0] ? { pos: stelle[0] } : {}) });
       system(ort, `${s.name} ist da.`, s); console.log("Welt:", s.name, "in", ort, "·", spieler.size, "unterwegs");
       { const ich = s; void inventarLaden(H.sb, nutzer).then((iv) => { if (!iv || !spieler.has(ich)) return; senden(ich, { t: "inventar", inv: iv.inv }); ich.invAus = inventarHoeren(nutzer, (inv) => senden(ich, { t: "inventar", inv })); }); } /* das Inventar gehört dem Server (Migration 043) */
       senden(s, { t: "baeume", weg: gefaellte() }); /* Holzfällerei: welche Bäume gerade Stumpf sind */
@@ -232,6 +242,20 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
         else { const r = await heiler(s.nutzer, { id: St.id, name: St.name, art: "Gebet", seltenheit: "gewoehnlich", heilt: { fest: 10_000, anteil: 0 }, stapelbar: false, modell: "", werte: [], text: "" });
           if ("fehler" in r) text = St.voll; else { r.anwenden(); gebetet.set(k, jetzt); text = St.geheilt; senden(ich, { t: "getrunken", g: "", n: r.n, lp: r.lp, max: r.max, gebet: true }); } } }
       senden(ich, { t: "chat", kanal: "system", text, zeit: jetzt }); }
+    else if (e.t === "salon") { /* #207 Nias Salon (shared/salon.ts): neues Aussehen gegen Splitter – Werte, Klasse, Fortschritt und Startwaffe bleiben */
+      const nein = (text: string) => senden(s!, { t: "salon", tat: "nein", text }); const ich = s;
+      if (s.gast) { nein("Nias Salon gibt es mit Konto (Menü → Anmelden)."); return; }
+      const jetztH = aussehenJe.get(s.nutzer) || s.a; if (!jetztH) { nein("Dein Held ist noch nicht geladen."); return; }
+      const p = salonPruefen(jetztH, e.aussehen); if ("fehler" in p) { nein(p.fehler); return; }
+      if (!amSalon(s.ort, s.wx, s.wy)) { nein("Geh näher an Nias Salon."); return; }
+      if (salonLaeuft.has(s.nutzer)) return; salonLaeuft.add(s.nutzer); const nutzerS = s.nutzer;
+      try { const f = bezahlen(H.sb, nutzerS, SALON.waehrung, SALON.preis); if (f) { nein(f); return; } /* der Preis erst beim Bestätigen */
+        try { await H.sb("/rest/v1/rpc/rpg_held_aussehen_setzen", { method: "POST", body: JSON.stringify({ p_user: nutzerS, p_aussehen: p.held.aussehen }) }); }
+        catch (x) { aufnehmen(H.sb, nutzerS, SALON.waehrung, SALON.preis); /* zurück und melden (speichern, Inventar an den Browser) */ console.error("Salon speichern (Migration 053 eingespielt?):", (x as Error).message);
+          nein("Nia kommt gerade nicht an ihren Spiegel – nichts geändert, deine Splitter hast du zurück."); return; }
+        aussehenJe.set(nutzerS, p.held); ich.a = p.held; ich.geaendert = true; /* die anderen sehen das neue Aussehen mit der nächsten Runde */
+        senden(ich, { t: "salon", tat: "ok", held: p.held, preis: SALON.preis, text: SALON.danach });
+      } finally { salonLaeuft.delete(nutzerS); } }
     else if (e.t === "kaufen") { /* Laden am Marktplatz: nur in der Waldmark, nah am Händler, nur was er führt, zum Preis aus shared/laeden.ts */
       if (s.gast) { senden(s, { t: "chat", kanal: "system", text: "Einkaufen geht mit Konto (Menü → Anmelden).", zeit: jetzt }); return; }
       const L = LAEDEN[String(e.laden) as LadenId], w = L && L.waren.find((x) => x.g === e.g), nutzerK = s.nutzer; let fehler: string | null = null;

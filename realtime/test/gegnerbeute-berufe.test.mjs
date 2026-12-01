@@ -57,7 +57,7 @@ check(V.steinhaut_sehr_stark && V.steinhaut_sehr_stark.flaeschchen && defense("s
 console.log("\nFellhaube: leichte Fernkampf-Haube zwischen den Jägerkapuzen");
 const H = G.fellhaube, ep = G.jaegerkapuze_episch, le = G.jaegerkapuze_legendaer, sum = (g) => g.abwehr.nah + g.abwehr.fern + g.abwehr.magie;
 check(H && H.platz === "kopf" && H.art === "Leichte Rüstung" && H.ebenen.includes("kopf.helm.fellhaube") && H.anforderung.skill === "defense" && H.anforderung.level === 40, "Kopf, Leichte Rüstung, Defense 40, Modell kopf.helm.fellhaube");
-check(["basemann3d", "basefrau3d"].every((b) => existsSync(`${wurzel}img/figuren-echt3d/${b}.teile/kopf.helm.fellhaube.glb`)), "Modell für Mann und Frau vorhanden");
+check(["held4mann", "held4frau"].every((b) => existsSync(`${wurzel}img/figuren-echt3d/${b}.teile/kopf.helm.fellhaube.glb`)), "Modell für Mann und Frau vorhanden");
 check(sum(H) >= sum(ep) && sum(H) <= sum(le) && H.abwehr.fern >= H.abwehr.nah && H.bonus.fernAngriff >= ep.bonus.fernAngriff && H.bonus.fernAngriff <= le.bonus.fernAngriff,
   `Abwehr zwischen Jägerkapuze episch (35) und legendär (45), Fernkampf betont (${JSON.stringify(H.abwehr)}, Fernkampf-Angriff ${H.bonus.fernAngriff})`);
 

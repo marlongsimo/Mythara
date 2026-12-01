@@ -5,6 +5,7 @@
  *   · Aktiver Moment (Kernschlag / Riss): die Adern glühen hell – das Ziel schnell antippen.
  *   · Leer (gefällt / erschöpft) ist ein Ziel für alle, bis es nachwächst. Die Felder der Ziele sperrt das Gehraster (werkzeug/welt/lichtungen.mjs).
  */
+import { listeZuletzt } from "../welt";
 import { nachbarfelder, nebenan } from "../../../shared/nebenan";
 import { arbeitMelden } from "../arbeit";
 import * as THREE from "three";
@@ -62,7 +63,9 @@ export class SammelWelt {
   constructor(private u: Umgebung, private E: SammelEinstellung) {
     for (const z of E.ziele) { const g = new THREE.Group(); g.visible = false; this.u.motor.szene.add(g);
       this.alle.set(z.id, { z, gruppe: g, voll: null, leer: null, laedt: false, u: { uZeit: { value: 0 }, uPhase: { value: zufall(z.id) * 6.28 }, uKern: { value: 0 }, uHoehe: { value: 6 }, uWind: { value: E.massArt === "hoehe" ? 0.1 : 0 }, uDurch: { value: 1 } } }); }
-    addEventListener(E.liste, (e) => { this.weg = new Set(((e as CustomEvent).detail as [string, number][]).map(([id]) => id)); for (const a of this.alle.values()) this.zustand(a); });
+    const liste = (weg: [string, number][]) => { this.weg = new Set(weg.map(([id]) => id)); for (const a of this.alle.values()) this.zustand(a); };
+    addEventListener(E.liste, (e) => liste((e as CustomEvent).detail as [string, number][]));
+    { const z = listeZuletzt(E.liste); if (Array.isArray(z)) liste(z as [string, number][]); } /* die Liste kam schon beim Anmelden, bevor es diese Sammelstellen gab */
     addEventListener(E.ereignis, (e) => this.nachricht((e as CustomEvent).detail)); }
   private get figur(): Werkzeugfigur | null { const f = this.u.figur as Partial<Werkzeugfigur> | null; return f && typeof f.beilHieb === "function" ? (f as Werkzeugfigur) : null; }
   private zustand(a: Bild) { const leer = this.weg.has(a.z.id) || Boolean(this.E.sichtbar && !this.E.sichtbar(a.z.id)); if (a.voll) a.voll.visible = !leer; if (a.leer) a.leer.visible = leer; }
@@ -129,11 +132,15 @@ export class SammelWelt {
   private versatzSoll = { x: 0, y: 0, fuer: "", flaeche: 0 }; private versatzIst = { x: 0, y: 0 };
   versatz(): { x: number; y: number } { return this.versatzIst; }
   /** Abstand vom Stamm, bei dem die Klinge die Rinde trifft: Stammoberfläche in Richtung des Helden (Strahl in Hüfthöhe) + Reichweite – etwas in die Rinde; höchstens 2 Felder von der Stammachse */
-  private versatzRechnen(a: Bild): void { const E = this.E, o = this.u.ort; if (!E.stammReich || !a.voll) return; const dx = o.x - a.z.x, dy = o.y - a.z.y, d = Math.hypot(dx, dy); if (d < 0.3) return;
-    const ux = dx / d, uy = dy / d, M = this.u.motor, y = M.hoehe(a.z.x, a.z.y) + 1.0, R = new THREE.Raycaster(new THREE.Vector3(a.z.x + ux * 4, y, a.z.y + uy * 4), new THREE.Vector3(-ux, 0, -uy), 0, 4);
+  private versatzRechnen(a: Bild): void { const o = this.u.ort, v = this.stammVersatz(a.z.x, a.z.y, o.x, o.y); if (v) this.versatzSoll = { ...v, fuer: a.z.id }; }
+  /** #213: Versatz einer Figur bei (px, py), die am Baum bei (zx, zy) fällt – auch für Mitspieler (mitspieler.ts). null: kein Baum dort oder ohne stammReich */
+  stammVersatz(zx: number, zy: number, px: number, py: number): { x: number; y: number; flaeche: number } | null { const E = this.E; if (!E.stammReich) return null;
+    let a: Bild | null = null; for (const b of this.alle.values()) if (Math.abs(b.z.x - zx) < 0.3 && Math.abs(b.z.y - zy) < 0.3) { a = b; break; } if (!a || !a.voll) return null;
+    const dx = px - zx, dy = py - zy, d = Math.hypot(dx, dy); if (d < 0.3) return null;
+    const ux = dx / d, uy = dy / d, M = this.u.motor, y = M.hoehe(zx, zy) + 1.0, R = new THREE.Raycaster(new THREE.Vector3(zx + ux * 4, y, zy + uy * 4), new THREE.Vector3(-ux, 0, -uy), 0, 4);
     a.gruppe.updateMatrixWorld(true); const t = R.intersectObject(a.voll, true)[0], flaeche = t ? 4 - t.distance : 0.5;
     const soll = Math.min(flaeche + E.stammReich - 0.05, 2.0 /* höchstens 2 Felder von der Stammachse: nur sichtbar, das Feld bleibt das Nachbarfeld */), weg = Math.max(-0.2, soll - d);
-    this.versatzSoll = { x: ux * weg, y: uy * weg, fuer: a.z.id, flaeche }; }
+    return { x: ux * weg, y: uy * weg, flaeche }; }
   schritt(dt: number): void { this.zeit += dt; const M = this.u.motor, o = this.u.ort, jetzt = performance.now();
     if (this.moment && jetzt > this.moment.bis) this.moment = null;
     { const ziel = this.aktiv && this.versatzSoll.fuer === this.aktiv ? this.versatzSoll : { x: 0, y: 0, flaeche: 0 }, k = Math.min(1, dt * 6); this.versatzIst.x += (ziel.x - this.versatzIst.x) * k; this.versatzIst.y += (ziel.y - this.versatzIst.y) * k; } /* #213: weich hin und zurück */

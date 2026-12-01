@@ -439,6 +439,32 @@
    ]
   },
   {
+   "id": "ko_55_2_ofen",
+   "station": "backofen",
+   "x": 6738.2,
+   "y": 6516.6,
+   "quelle": "Bauplan weidenhain_bauernhaus_01 (graufurt)",
+   "innen": true,
+   "gebaeude": "ko_55_2",
+   "bauplan": "weidenhain_bauernhaus_01",
+   "region": "graufurt",
+   "innenraum": [
+    6737,
+    6516,
+    6743,
+    6520
+   ],
+   "tuer": [
+    6740.5,
+    6520
+   ],
+   "stehplatz": null,
+   "von_aussen_in_greifweite": [
+    6736.85,
+    6518.75
+   ]
+  },
+  {
    "id": "nordwald_huette_holz_1_kessel",
    "station": "kessel",
    "x": 6356.8,
@@ -477,15 +503,6 @@
    "region": "nordwald"
   },
   {
-   "id": "ko_44_0_ofen",
-   "station": "backofen",
-   "x": 6271.2,
-   "y": 6345.6,
-   "quelle": "Bauplan weidenhain_bauernhaus_01 (nordwald)",
-   "innen": false,
-   "region": "westried"
-  },
-  {
    "id": "obstwiesen_huette_holz_1_kessel",
    "station": "kessel",
    "x": 6558.8,
@@ -515,55 +532,29 @@
    ]
   },
   {
-   "id": "ko_21_0_ofen",
-   "station": "backofen",
-   "x": 6633.2,
-   "y": 6484.6,
-   "quelle": "Bauplan weidenhain_bauernhaus_01 (osthang)",
-   "innen": true,
-   "gebaeude": "ko_21_0",
-   "bauplan": "weidenhain_bauernhaus_01",
-   "region": "osthang",
-   "innenraum": [
-    6632,
-    6484,
-    6638,
-    6488
-   ],
-   "tuer": [
-    6635.5,
-    6488
-   ],
-   "stehplatz": null,
-   "von_aussen_in_greifweite": [
-    6631.85,
-    6486.75
-   ]
-  },
-  {
    "id": "ko_47_0_ofen",
    "station": "backofen",
-   "x": 6614.2,
-   "y": 6651.6,
+   "x": 6615.2,
+   "y": 6652.6,
    "quelle": "Bauplan weidenhain_bauernhaus_01 (osthang)",
    "innen": true,
    "gebaeude": "ko_47_0",
    "bauplan": "weidenhain_bauernhaus_01",
    "region": "osthang",
    "innenraum": [
-    6613,
-    6651,
-    6619,
-    6655
+    6614,
+    6652,
+    6620,
+    6656
    ],
    "tuer": [
-    6616.5,
-    6655
+    6617.5,
+    6656
    ],
    "stehplatz": null,
    "von_aussen_in_greifweite": [
-    6613.1,
-    6650.75
+    6613.85,
+    6654.75
    ]
   },
   {
@@ -725,6 +716,32 @@
    "quelle": "welt/regionen/waldmark (Objekt)",
    "innen": false,
    "region": "waldmark"
+  },
+  {
+   "id": "ko_25_2_ofen",
+   "station": "backofen",
+   "x": 6439.2,
+   "y": 6498.6,
+   "quelle": "Bauplan weidenhain_bauernhaus_01 (waldweg)",
+   "innen": true,
+   "gebaeude": "ko_25_2",
+   "bauplan": "weidenhain_bauernhaus_01",
+   "region": "waldweg",
+   "innenraum": [
+    6438,
+    6498,
+    6444,
+    6502
+   ],
+   "tuer": [
+    6441.5,
+    6502
+   ],
+   "stehplatz": null,
+   "von_aussen_in_greifweite": [
+    6437.85,
+    6500.75
+   ]
   },
   {
    "id": "huette_holz_51_kessel",
@@ -1098,6 +1115,32 @@
    ]
   },
   {
+   "id": "ko_42_2_ofen",
+   "station": "backofen",
+   "x": 6313.2,
+   "y": 6612.6,
+   "quelle": "Bauplan weidenhain_bauernhaus_01 (westmark)",
+   "innen": true,
+   "gebaeude": "ko_42_2",
+   "bauplan": "weidenhain_bauernhaus_01",
+   "region": "westmark",
+   "innenraum": [
+    6312,
+    6612,
+    6318,
+    6616
+   ],
+   "tuer": [
+    6315.5,
+    6616
+   ],
+   "stehplatz": null,
+   "von_aussen_in_greifweite": [
+    6311.85,
+    6614.75
+   ]
+  },
+  {
    "id": "ko_4_0_ofen",
    "station": "backofen",
    "x": 6205.2,
@@ -1124,6 +1167,32 @@
    ]
   },
   {
+   "id": "ko_4_2_ofen",
+   "station": "backofen",
+   "x": 6199.2,
+   "y": 6468.6,
+   "quelle": "Bauplan weidenhain_bauernhaus_01 (westried)",
+   "innen": true,
+   "gebaeude": "ko_4_2",
+   "bauplan": "weidenhain_bauernhaus_01",
+   "region": "westried",
+   "innenraum": [
+    6198,
+    6468,
+    6204,
+    6472
+   ],
+   "tuer": [
+    6201.5,
+    6472
+   ],
+   "stehplatz": null,
+   "von_aussen_in_greifweite": [
+    6197.85,
+    6470.75
+   ]
+  },
+  {
    "id": "ko_33_0_ofen",
    "station": "backofen",
    "x": 6262.2,
@@ -1147,6 +1216,32 @@
    "von_aussen_in_greifweite": [
     6260.85,
     6575.75
+   ]
+  },
+  {
+   "id": "ko_33_2_ofen",
+   "station": "backofen",
+   "x": 6256.2,
+   "y": 6576.6,
+   "quelle": "Bauplan weidenhain_bauernhaus_01 (westried)",
+   "innen": true,
+   "gebaeude": "ko_33_2",
+   "bauplan": "weidenhain_bauernhaus_01",
+   "region": "westried",
+   "innenraum": [
+    6255,
+    6576,
+    6261,
+    6580
+   ],
+   "tuer": [
+    6258.5,
+    6580
+   ],
+   "stehplatz": null,
+   "von_aussen_in_greifweite": [
+    6254.85,
+    6578.75
    ]
   }
  ]
