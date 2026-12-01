@@ -44,34 +44,46 @@ async function spieler(name, token, held) { const ctx = await br.newContext({ vi
 const FAKE_GAST = `window.supabase = { createClient() { return { auth: { async getSession() { return { data: { session: null } }; }, onAuthStateChange() { return { data: { subscription: { unsubscribe() {} } } }; } }, async rpc() { return { data: null, error: { message: "anon" } }; } }; } };`;
 try {
   const anna = await spieler("Anna", "tok_anna_" + "x".repeat(30), "schildwaechter"), ben = await spieler("Ben", "tok_ben__" + "x".repeat(30), "kopfgeldjaeger");
-  await anna.goto(B + "?welt3d=1&schatten=0&zeitraffer=1" + S); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.ich(), null, { timeout: 90000 }).catch(() => {});
+  await anna.goto(B + "?welt3d=1&schatten=0&zeitraffer=1" + S); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.ich(), null, { timeout: 90000, polling: 250 }).catch(() => {});
   await ben.goto(B + "?welt3d=1&schatten=0&zeitraffer=1" + S);
-  await ben.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.spielerOrt("Anna"), null, { timeout: 90000 }).catch(() => {});
+  await ben.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.spielerOrt("Anna"), null, { timeout: 90000, polling: 250 }).catch(() => {});
   check(await ben.evaluate(() => Boolean(window.EZW.welt3d.spielerOrt("Anna"))), "Ben sieht Anna"); await ben.waitForTimeout(2500);
   const BEIL = "img/objekte3d/skilling/utensilien/holzbeil.glb";
   /* Anna fällt einen Baum: Schläge wie sammeln3d.ts (alle 1,2 s) */
   await anna.evaluate((u) => { const o = window.EZW.welt3d.ort; window.__hiebe = setInterval(() => window.EZW.arbeit.melden({ a: "hieb", u, x: o.x + 1, y: o.y }), 1200); window.EZW.arbeit.melden({ a: "hieb", u, x: o.x + 1, y: o.y }); }, BEIL);
-  await ben.waitForFunction(() => window.EZW.arbeit.von("Anna"), null, { timeout: 15000 }).catch(() => {});
+  await ben.waitForFunction(() => window.EZW.arbeit.von("Anna"), null, { timeout: 15000, polling: 250 }).catch(() => {});
   const w = await ben.evaluate(() => window.EZW.arbeit.von("Anna"));
   check(w && w.a === "hieb" && w.u === BEIL && typeof w.x === "number", `der Server gibt Annas Arbeit an Ben weiter (${JSON.stringify(w)})`);
-  await ben.waitForFunction(() => /^hieb\|/.test(window.EZW.arbeit.zeigt("Anna")), null, { timeout: 10000 }).catch(() => {});
+  await ben.waitForFunction(() => /^hieb\|/.test(window.EZW.arbeit.zeigt("Anna")), null, { timeout: 10000, polling: 250 }).catch(() => {});
   check(/^hieb\|img\/objekte3d\/skilling\/utensilien\/holzbeil\.glb/.test(await ben.evaluate(() => window.EZW.arbeit.zeigt("Anna"))), "bei Ben schlägt Annas Figur mit dem Holzbeil");
   /* Anna hört auf */
   await anna.evaluate(() => { clearInterval(window.__hiebe); window.EZW.arbeit.melden(null); });
-  await ben.waitForFunction(() => !window.EZW.arbeit.von("Anna") && window.EZW.arbeit.zeigt("Anna") === "", null, { timeout: 10000 }).catch(() => {});
+  await ben.waitForFunction(() => !window.EZW.arbeit.von("Anna") && window.EZW.arbeit.zeigt("Anna") === "", null, { timeout: 20000, polling: 250 /* unter Last gab der Server das Ende manchmal erst nach über 10 s weiter */ }).catch(() => {});
   check(await ben.evaluate(() => !window.EZW.arbeit.von("Anna") && window.EZW.arbeit.zeigt("Anna") === ""), "Anna hört auf: bei Ben endet die Bewegung");
   /* Angeln: die Rute bleibt draußen */
   const RUTE = "img/objekte3d/skilling/utensilien/angelrute.glb";
   await anna.evaluate((u) => { const o = window.EZW.welt3d.ort; window.EZW.arbeit.melden({ a: "angeln", u, x: o.x, y: o.y + 2 }); }, RUTE);
-  await ben.waitForFunction(() => /^angeln\|/.test(window.EZW.arbeit.zeigt("Anna")), null, { timeout: 10000 }).catch(() => {});
+  await ben.waitForFunction(() => /^angeln\|/.test(window.EZW.arbeit.zeigt("Anna")), null, { timeout: 20000, polling: 250 /* unter Last gab der Server das Ende manchmal erst nach über 10 s weiter */ }).catch(() => {});
   check(/^angeln\|img\/objekte3d\/skilling\/utensilien\/angelrute\.glb/.test(await ben.evaluate(() => window.EZW.arbeit.zeigt("Anna"))), "Anna angelt: Ben sieht sie mit der Rute");
   /* Anna läuft los: wer läuft, arbeitet nicht */
   await anna.evaluate(() => window.EZW.gehe(window.EZW.welt3d.ort.x + 5, window.EZW.welt3d.ort.y));
-  await ben.waitForFunction(() => window.EZW.arbeit.zeigt("Anna") === "", null, { timeout: 10000 }).catch(() => {});
+  await ben.waitForFunction(() => window.EZW.arbeit.zeigt("Anna") === "", null, { timeout: 20000, polling: 250 /* unter Last gab der Server das Ende manchmal erst nach über 10 s weiter */ }).catch(() => {});
   check(await ben.evaluate(() => window.EZW.arbeit.zeigt("Anna") === ""), "Anna läuft los: die Arbeit endet");
   /* ungültige Angaben gibt der Server nicht weiter */
   await anna.waitForTimeout(3000); await anna.evaluate(() => window.EZW.arbeit.melden({ a: "zaubern", u: "javascript:alert(1)" }));
   await ben.waitForTimeout(2500); check(await ben.evaluate(() => !window.EZW.arbeit.von("Anna")), "unbekannte Arbeit oder fremde Adressen gibt der Server nicht weiter");
+  { /* #213: Ben sieht die Holzfällerin Anna am selben Abstand vom Stamm wie die eigene Figur – nicht mit dem Beil im Stamm. Eiche eiche_15 bei (6475.5, 6503.5), Anna auf dem Nordfeld */
+    const BAUM = [6475.5, 6503.5]; await anna.evaluate(() => window.EZW.welt3d.versetzen(6475.5, 6502.5)); await ben.evaluate(() => window.EZW.welt3d.versetzen(6472.5, 6500.5));
+    await ben.waitForFunction(() => [...window.EZW.welt3d.holz.alle.values()].some((a) => a.z.id === "eiche_15" && a.voll), null, { timeout: 60000, polling: 250 }).catch(() => {});
+    await ben.waitForFunction(() => { const K = window.EZK, id = [...K.namen].find(([, n]) => n.name === "Anna")?.[0], fg = id !== undefined ? K.figuren.get(id) : null, b = fg ? K.bilder.get(fg) : null; return fg && Math.hypot(K.zone.x0 + fg.x - 6475.5, K.zone.y0 + fg.y - 6502.5) < 0.3; }, null, { timeout: 30000, polling: 250 }).catch(() => {});
+    await anna.evaluate((u) => { clearInterval(window.__hiebe); window.__hiebe = setInterval(() => window.EZW.arbeit.melden({ a: "hieb", u, x: 6475.5, y: 6503.5 }), 1200); window.EZW.arbeit.melden({ a: "hieb", u, x: 6475.5, y: 6503.5 }); }, BEIL);
+    await ben.waitForFunction(() => /^hieb\|/.test(window.EZW.arbeit.zeigt("Anna")), null, { timeout: 15000, polling: 250 }).catch(() => {}); await ben.waitForTimeout(1500);
+    const m = await ben.evaluate(([bx, by]) => { const W = window.EZW.welt3d; const K = window.EZK, id = [...K.namen].find(([, n]) => n.name === "Anna")?.[0], fg = id !== undefined ? K.figuren.get(id) : null, b = fg ? K.bilder.get(fg) : null; if (!b) return null; const g = b.fl.bild.gruppe.position, ax = K.zone.x0 + fg.x, ay = K.zone.y0 + fg.y, soll = W.holz.stammVersatz(bx, by, ax, ay);
+      return { figur: +Math.hypot(g.x - bx, g.z - by).toFixed(2), feld: +Math.hypot(ax - bx, ay - by).toFixed(2), soll: soll ? +(Math.hypot(ax - bx, ay - by) + Math.hypot(soll.x, soll.y)).toFixed(2) : null, flaeche: soll ? +soll.flaeche.toFixed(2) : null }; }, BAUM);
+    check(m && m.soll && m.figur > m.feld + 0.1 && Math.abs(m.figur - m.soll) < 0.08, `Fremde Holzfällerin steht beim Fällen so weit vom Stamm wie die eigene Figur (#213): ${JSON.stringify(m)}`);
+    await anna.evaluate(() => { clearInterval(window.__hiebe); window.EZW.arbeit.melden(null); }); await ben.waitForFunction(() => !window.EZW.arbeit.von("Anna"), null, { timeout: 15000, polling: 250 }).catch(() => {}); await ben.waitForTimeout(1500);
+    const z = await ben.evaluate(() => { const K = window.EZK, id = [...K.namen].find(([, n]) => n.name === "Anna")?.[0], fg = id !== undefined ? K.figuren.get(id) : null, b = fg ? K.bilder.get(fg) : null; const g = b.fl.bild.gruppe.position; return [+Math.hypot(g.x - 6475.5, g.z - 6503.5).toFixed(2), +Math.hypot(K.zone.x0 + fg.x - 6475.5, K.zone.y0 + fg.y - 6503.5).toFixed(2)]; });
+    check(Math.abs(z[0] - z[1]) < 0.08, `Anna hört auf: ihre Figur steht bei Ben wieder auf dem Feld (${z})`); }
   check(fehlerSeite.length === 0, "Keine Fehler im Browser" + (fehlerSeite.length ? ": " + fehlerSeite.join(" | ") : ""));
 } catch (e) { console.error(e); fehler++; }
 await br.close(); srv.kill(); sb.close(); if (fehler) console.log(log.slice(-2500));

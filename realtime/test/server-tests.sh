@@ -112,6 +112,7 @@ TESTS=(
   fang-wandern
   wachtsiegel-welt
   salon-welt
+  seo-kopf
   update
   update-welt
   tod-welt

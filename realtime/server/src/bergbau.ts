@@ -9,7 +9,7 @@ import { sammelBeruf } from "./sammeln";
 
 const B = sammelBeruf({
   beruf: BERUF_BERG, t: "berg", liste: "adern", arten: ADERN, ziel: erzader, werkzeuge: SPITZHACKEN, env: "BERG",
-  taktMs: BERG_TAKT_MS, weit: BERG_WEIT, momentChance: RISS_CHANCE, momentMs: RISS_FENSTER_MS, tatErtrag: "erz", tatMoment: "riss", grundLeer: "leer",
+  taktMs: BERG_TAKT_MS, weit: BERG_WEIT, nurNebenan: true /* #214 */, momentChance: RISS_CHANCE, momentMs: RISS_FENSTER_MS, tatErtrag: "erz", tatMoment: "riss", grundLeer: "leer",
   texte: { gast: "Bergbau geht mit Konto (Menü → Anmelden).", unbekannt: "Diese Erzader gibt es nicht.", nah: "Geh näher an die Ader.", ohneWerkzeug: "Du brauchst eine Spitzhacke.",
     werkzeugLevel: (l) => `Für deine Spitzhacke brauchst du Bergbau ${l}.`, weg: (a) => `Die ${a.name} ist erschöpft. Sie füllt sich bald wieder.`,
     level: (a) => `Für die ${a.name} brauchst du Bergbau ${a.level}.` },
