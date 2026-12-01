@@ -7,3 +7,4 @@ bergbau-welt
 laden-ui
 arbeit-ui
 holz-ui
+chat-schutz-ui
