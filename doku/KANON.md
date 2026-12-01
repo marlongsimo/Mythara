@@ -397,5 +397,12 @@ Zuletzt aktualisiert: 26.11.2026.
     - Das Ladefenster ist abgenommen (Oberfläche 25e41ec5a): ein Hinweis mit „Download starten“ bzw. „Später“, „WLAN empfohlen“ nur am Handy, bei Updates ab 20 MB mit Nachfrage.
   - Der Render-Server läuft im bezahlten Tarif und schläft nicht.
 
+- **Messer und Bogenbau** (Nutzer 1.12., #221):
+  - **Im Rucksack** mit Messer: Stamm → ungespannter Bogen bzw. Armbrustschaft, dann + Sehne → fertig. Nur im Stehen, je 2 Ticks, mit Mengenfenster. Die XP verteilen sich auf die Schritte.
+  - **An der Werkbank:** kein Messer nötig, alles in einem Schritt mit voller XP.
+  - **Trainingsbogen** herstellbar ab Handwerk 1.
+  - **Messer:** beim Handwerker kaufbar und schmiedbar aus 1 Kupferbarren ab Schmieden 1.
+  - **Werkbank-Menü** mit Reitern.
+
 ## Offen (Fragen an den Nutzer)
 
