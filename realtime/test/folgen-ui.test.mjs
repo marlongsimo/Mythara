@@ -72,7 +72,9 @@ try {
   /* Anna tippt woandershin: das Folgen endet */
   await anna.evaluate(() => window.EZW.welt3d.gehe(window.EZW.welt3d.ort.x - 3, window.EZW.welt3d.ort.y));
   check(await anna.evaluate(() => window.EZW.welt3d.folgtWem() === null && document.getElementById("ez-folgen").hidden), "Anna tippt woandershin: das Folgen endet, der Hinweis ist weg");
-  await ben.evaluate(() => window.EZW.gehe(window.EZW.welt3d.ort.x + 6, window.EZW.welt3d.ort.y)); await anna.waitForTimeout(4000); const a3 = await ort(anna), b3 = await ort(ben);
+  const bz = await ben.evaluate(() => { const z = { x: window.EZW.welt3d.ort.x + 6, y: window.EZW.welt3d.ort.y }; window.EZW.gehe(z.x, z.y); return z; });
+  await ben.waitForFunction((z) => { const W = window.EZW.welt3d; return !W.pfad.length && Math.hypot(W.ort.x - z.x, W.ort.y - z.y) < 0.6; }, bz, { timeout: 30000, polling: 250 }).catch(() => {}); /* unter Last (CI, mehrere Browser-Tests) war Ben nach festen 4 s noch nicht losgelaufen */
+  await anna.waitForTimeout(3000); const a3 = await ort(anna), b3 = await ort(ben);
   check(Math.hypot(a3.x - b3.x, a3.y - b3.y) > 4, `danach läuft Anna Ben nicht mehr nach (${Math.hypot(a3.x - b3.x, a3.y - b3.y).toFixed(1)} Felder auseinander)`);
   /* wieder folgen; Ben geht offline */
   await anna.evaluate(() => window.EZW.welt3d.folgen("Ben")); check(await anna.evaluate(() => window.EZW.welt3d.folgtWem() === "Ben"), "erneut folgen (direkt)");
