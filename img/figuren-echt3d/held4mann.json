@@ -1050,6 +1050,7 @@
     "laufen",
     "tod",
     "werk_schnitzen",
+    "schnitzen",
     "stich"
    ],
    "datei": "held4mann.teile/waffe.messer.glb"
@@ -1143,6 +1144,20 @@
    "art": "koerper",
    "platz": null,
    "bewegungen": []
+  },
+  "werkstueck.stamm": {
+   "art": "starr",
+   "platz": "hand_l",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "werk_schnitzen",
+    "schnitzen",
+    "stich"
+   ],
+   "datei": "held4mann.teile/werkstueck.stamm.glb"
   }
  },
  "aktionen": {
