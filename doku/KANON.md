@@ -423,3 +423,9 @@ Zuletzt aktualisiert: 26.11.2026.
 - Essen oder Trank verschiebt den nächsten Angriff um 3 Ticks (1,5 s); Ziel und Angriff bleiben, kein neues Anklicken.
 - Eigene Sperren: Essen 1 Bissen je 3 Ticks, Trank getrennt je 3 Ticks (beides im selben Takt möglich); die Angriffsverzögerung zählt nur einmal.
 - Auftrag an Systeme; geht mit der nächsten Ausgabe.
+
+## Etappe 1 – Antworten des Nutzers (01.12.2026)
+- **Lagerschein beim Tod:** wie im Genre üblich – ein Schein zählt Stück für Stück; man behält nur so viele Stücke, wie unter die 5 wertvollsten fallen, der Rest fällt (als Schein). Beispiel: 10 Eidschwerter als Schein → 5 bleiben, 5 fallen; 500 Eisenerz fallen ganz.
+- **Splitterstein binden:** am Stein selbst, 250 Splitter.
+- **Amulett und Ring:** noch offen („überlege ich mir noch“) – nichts vorbauen.
+- Offene Kleinfragen (was Schein werden darf, Obergrenze, Bank-Schalter, Zusammenlegen, Übergang Osthof/Ostufer, Sandwaage gesperrt): ohne Antwort gelten ab 4.12. die Vorschläge von Systeme.
