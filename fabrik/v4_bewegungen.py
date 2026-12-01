@@ -62,16 +62,16 @@ for i_, b_ in enumerate(BEWEGUNGEN):
     if b_[3] and not b_[4]: BEWEGUNGEN[i_] = (b_[0], b_[1], b_[2], b_[3], [K(0, **LOCKER)])
 # Zweihänder in Ruhe, Gehen, Laufen (Wunsch des Nutzers 1.12.: wie ein großes Zweihandschwert vor dem Körper getragen): beide Hände am Griff
 # auf Bauchhöhe, linke über der rechten, Klinge senkrecht vor der rechten Brust
-ZWEIHAND_HALT = dict(waffeR=(-0.09, -0.40, -0.08, -0.12, -0.1, 1.0), faustR=1, faustL=1, greifL=-0.09, ellbogenR=(-0.6, 0.3, -0.7), ellbogenL=(0.6, 0.3, -0.7))
+ZWEIHAND_HALT = dict(waffeR=(-0.09, -0.40, -0.08, -0.12, -0.1, 1.0), faustR=1, faustL=1, greifL=-0.09, ellbogenR=(-0.8, -0.2, -0.5), ellbogenL=(0.8, -0.2, -0.5))
 BEWEGUNGEN += [
-    # Zweihandschwert (Wunsch des Nutzers 1.12., Diagonalhieb): aus der Haltung über die rechte Schulter ausholen, schräg von rechts oben
-    # nach links unten durchziehen, zurück in die Haltung
+    # Zweihandschwert (Wunsch des Nutzers 1.12., seitlicher Schwung): aus der Haltung den Oberkörper nach rechts eindrehen (Schwert rechts
+    # auf Schulterhöhe), dann mit der Drehung nach links waagerecht vor dem Körper durchschwingen; die Hände bleiben vor der Brust
     ("hieb2h", 1.0, False, None, [
         K(0.00, **ZWEIHAND_HALT, **NULL),
-        K(0.30, becken=(-3, 0, -14), becken_pos=(0, 0.03, 0), ruecken=(-6, -3, -18), kopf=(4, 0, 22), waffeR=(-0.24, -0.02, 0.36, -0.3, 0.75, 0.55), fussL=(0, -0.05, 0, 0, 0)),
-        K(0.50, becken=(9, 0, 14), becken_pos=(0, -0.10, -0.07), ruecken=(18, 2, 18), kopf=(-10, 0, -18), waffeR=(-0.02, -0.48, 0.10, 0.55, -0.75, -0.05), fussL=(0, -0.24, 0, 0, 0), fussR=(0, 0.03, 0, 10, 12)),
-        K(0.62, becken=(12, 0, 18), becken_pos=(0, -0.10, -0.10), ruecken=(24, 2, 22), kopf=(-12, 0, -20), waffeR=(0.14, -0.36, -0.16, 0.55, -0.35, -0.75)),
-        K(0.80, becken=(4, 0, 6), becken_pos=(0, -0.04, -0.04), ruecken=(8, 1, 8), kopf=(-4, 0, -6), waffeR=(0.0, -0.40, -0.12, 0.25, -0.35, 0.9)),   # Klinge wieder aufrichten
+        K(0.30, becken=(0, 0, -14), becken_pos=(0, 0.02, 0), ruecken=(-4, 0, -20), kopf=(0, 0, 30), waffeR=(-0.30, -0.34, 0.08, -0.6, 0.45, 0.65), fussL=(0, -0.04, 0, 0, 0)),
+        K(0.48, becken=(6, 0, 8), becken_pos=(0, -0.08, -0.06), ruecken=(8, 0, 10), kopf=(-4, 0, -10), waffeR=(-0.06, -0.52, 0.0, 0.3, -0.95, 0.05), fussL=(0, -0.22, 0, 0, 0), fussR=(0, 0.03, 0, 10, 10)),
+        K(0.60, becken=(10, 0, 16), becken_pos=(0, -0.09, -0.08), ruecken=(14, 0, 20), kopf=(-6, 0, -28), waffeR=(0.12, -0.40, -0.02, 0.9, 0.2, 0.0)),
+        K(0.80, becken=(4, 0, 8), becken_pos=(0, -0.04, -0.04), ruecken=(6, 0, 10), kopf=(-2, 0, -8), waffeR=(0.0, -0.42, -0.08, 0.2, -0.3, 0.9)),   # Klinge wieder aufrichten
         K(1.00, **ZWEIHAND_HALT, **NULL),
     ]),
     # Schild heben und halten (bleibt am Ende stehen)
