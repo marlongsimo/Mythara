@@ -58,4 +58,16 @@ console.log("\nNur im Stehen");
   check(stopp(s) && stopp(s).grund === "bewegt" && I.anzahlVon("dora", TEIL) === 1 && I.anzahlVon("dora", "stamm_tanne") === 4 && !H.handwerkAktiv(s), "losgegangen: Abbruch „bewegt“, das angefangene Stück verbraucht nichts");
   check(!REZEPTE.some((r) => r.station !== "hand" && r.werkzeug === MESSER), "das Messer braucht nur das Schnitzen im Rucksack, keine Werkstatt"); }
 
+console.log("\n„Benutzen auf“: Auswahl vom Server (beide Richtungen)");
+{ await laden("eva", [MESSER, ...Array(6).fill("stamm_tanne"), "ungespannt_mondlangbogen_gewoehnlich", { g: "bogensehne", n: 3 }]); const s = { nutzer: "eva", gast: false, wx: 80.5, wy: 80.5 };
+  const wahl = (a, b) => { nachrichten.length = 0; H.handwerkWahl(s, a, b); return nachrichten.find((m) => m.s === s) || {}; };
+  const w1 = wahl(MESSER, "stamm_tanne"), w2 = wahl("stamm_tanne", MESSER), kurz = (w1.rezepte || []).find((r) => r.ergebnis === TEIL), lang = (w1.rezepte || []).find((r) => r.ergebnis === "ungespannt_mondlangbogen_gewoehnlich");
+  check(w1.tat === "wahl" && w1.rezepte.length >= 3 && JSON.stringify(w1.rezepte) === JSON.stringify(w2.rezepte), `Messer auf Holz = Holz auf Messer: ${w1.rezepte && w1.rezepte.length} Ergebnisse zur Wahl (Kurz-, Langbogen, Armbrust)`);
+  check(kurz && kurz.max === 3 && kurz.kann && lang && lang.max === 2 && kurz.name && kurz.xp > 0, `max je Rezept aus den Zutaten (Kurzbogen 2 Stämme: ${kurz && kurz.max}, Langbogen 3 Stämme: ${lang && lang.max})`);
+  const w3 = wahl("bogensehne", "ungespannt_mondlangbogen_gewoehnlich"), w4 = wahl("ungespannt_mondlangbogen_gewoehnlich", "bogensehne");
+  check(w3.tat === "wahl" && w3.rezepte.length === 1 && w3.rezepte[0].ergebnis === "mondlangbogen_gewoehnlich" && w3.rezepte[0].max === 1 && JSON.stringify(w3) === JSON.stringify({ ...w4, a: w3.a, b: w3.b }), "Sehne auf Bogen (u) = Bogen (u) auf Sehne: genau das Spannen");
+  check(wahl("stamm_tanne", "bogensehne").tat === "nein" && /Nichts/.test(wahl("stamm_tanne", "bogensehne").text), "Holz auf Sehne: nichts passiert");
+  check(/nicht im Rucksack/.test(wahl(MESSER, "stamm_eibe").text || ""), "was nicht im Rucksack liegt: abgelehnt");
+  check(/Konto/.test((nachrichten.length = 0, H.handwerkWahl({ ...s, gast: true }, MESSER, "stamm_tanne"), nachrichten[0] || {}).text || ""), "Gast: nur mit Konto"); }
+
 console.log(f ? `\n#221 Messer: ${f} FEHLER` : "\n#221 Messer: alles in Ordnung"); process.exit(f ? 1 : 0);
