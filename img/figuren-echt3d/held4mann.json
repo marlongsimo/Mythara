@@ -1189,6 +1189,10 @@
    "dauer": 1.0,
    "schleife": false
   },
+  "hieb_kolben": {
+   "dauer": 1.0,
+   "schleife": false
+  },
   "laufen": {
    "dauer": 0.667,
    "schleife": true
