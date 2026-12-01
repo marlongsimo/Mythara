@@ -56,7 +56,11 @@ try {
   { const q = await schirm(anna, 6530.5, 6426.5, 0.8); await anna.mouse.click(q.x, q.y); }
   const fenster = await anna.waitForSelector("#ez-konto .tafel.handwerk", { timeout: 20000 }).then(() => true).catch(() => false); check(fenster, "Antippen: das Herstellfenster der Werkbank geht auf");
   if (fenster) { const n = await anna.$$eval("#ez-konto .handwerk .ding", (d) => d.length), kann = await anna.$$eval("#ez-konto .handwerk .ding.kann", (d) => d.map((x) => x.dataset.r));
-    check(n >= 60 && kann.includes("bogensehne") && kann.includes("garn") && kann.includes("leder_rau"), `Raster mit ${n} Bildern; herstellbar: ${kann.join(", ")}`);
+    const reiter = await anna.$$eval("#ez-konto .handwerk .wreiter [data-kat]", (b) => b.map((x) => x.dataset.kat + (x.classList.contains("an") ? "*" : ""))); /* #221: Werkbank mit Reitern, zuerst „Rohstoffe“ */
+    check(reiter.length >= 6 && reiter[0] === "Rohstoffe*" && n >= 8 && kann.includes("bogensehne") && kann.includes("garn") && kann.includes("leder_rau"), `Reiter ${reiter.join(", ")}; Raster mit ${n} Bildern; herstellbar: ${kann.join(", ")}`);
+    await anna.click('#ez-konto .handwerk .wreiter [data-kat="Bögen"]'); const boegen = await anna.$$eval("#ez-konto .handwerk .ding", (d) => d.map((x) => x.dataset.r));
+    check(boegen.length >= 5 && boegen.some((r) => /kurzbogen/.test(r)) && !boegen.includes("bogensehne"), `Reiter „Bögen“: nur Bögen (${boegen.length})`);
+    await anna.click('#ez-konto .handwerk .wreiter [data-kat="Rohstoffe"]');
     await anna.click('#ez-konto .handwerk .ding[data-r="bogensehne"]'); const info = await anna.textContent("#ez-konto .handwerk .info"); check(/Bogensehne/.test(info) && /2\/1/.test(info) && /Alle \(2\)/.test(info), "Bogensehne gewählt: Zutaten 2/1 Flachs, „Alle (2)“");
     if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "werkbank.png" });
     await anna.click('#ez-konto .handwerk [data-t="hw"][data-n="2"]');
