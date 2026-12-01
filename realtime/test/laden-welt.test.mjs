@@ -55,6 +55,9 @@ try {
   sende(anna, { t: "pos", x: 0, y: 0, wx: 6471.6, wy: 6432.9 }); await new Promise((r) => setTimeout(r, 300));
   sende(anna, { t: "kaufen", laden: "handwerker", g: "hammer" }); const hk = await warte(anna, (m) => m.t === "gekauft"); await new Promise((r) => setTimeout(r, 200));
   check(hk && hk.preis === 10 && zahl(anna.inv, "hammer") === 1 && geld(anna.inv) === 40, `Hammer beim Handwerker vor der Schmiede gekauft (−10 Splitter, ${geld(anna.inv)} übrig)`);
+  /* #222: das Messer (#221) beim Handwerker – live kam „Das gibt es hier nicht.“ */
+  sende(anna, { t: "kaufen", laden: "handwerker", g: "messer" }); const mk = await Promise.race([warte(anna, (m) => m.t === "gekauft"), system(anna)]); await new Promise((r) => setTimeout(r, 200));
+  check(mk && mk.t === "gekauft" && mk.preis === 15 && zahl(anna.inv, "messer") === 1 && geld(anna.inv) === 25, `Messer beim Handwerker gekauft (−15 Splitter, ${geld(anna.inv)} übrig; ${mk && (mk.text || mk.t)})`);
   sende(anna, { t: "pos", x: 0, y: 0, wx: 6439.5, wy: 6436.5 }); await new Promise((r) => setTimeout(r, 300));
   sende(anna, { t: "kaufen", laden: "waffen", g: "holzbeil_training" }); const keinWz = await system(anna);
   check(keinWz && /gibt es hier nicht/.test(keinWz.text), `Brann am Markt führt kein Werkzeug mehr: „${keinWz && keinWz.text}“`);
