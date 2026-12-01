@@ -19,7 +19,7 @@ let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t
 let gespeichert = null; const sb = async (pfad, init) => { if (/rpg_held_inventar_setzen/.test(pfad)) gespeichert = JSON.parse(init.body).p_inventar; return pfad.includes("rpg_held?") ? ROW : null; };
 let ROW = [];
 const laden = async (nutzer, inventar) => { ROW = [{ waffe: "schwert", inventar }]; const e = await I.inventarLaden(sb, nutzer); return e; };
-const rs = (n) => I.inventarVon(n).rucksack;
+const rs = (n) => I.kompakt(I.inventarVon(n).rucksack); /* #220: ohne Lücken (hier entstehen keine, Index = Fach) */
 
 console.log("\n5a · Gegenstände mit eigenen Daten");
 { const alt = { angelegt: { waffe: "ritterschwert" }, rucksack: ["eidschwert", { g: "splitter", n: 40 }, { g: "heiltrank", n: 2 }], v: 2 };

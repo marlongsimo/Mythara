@@ -77,6 +77,6 @@ try {
   { const r = await http("POST", { absagen: true }, "geheim_nur_fuer_den_test"); check(r.code === 200 && r.j.plan === null && PLAN.um === null, "abgesagt (auch in der Datenbank)"); }
 } catch (e) { console.error(e); f++; }
 finally { if (srv) srv.kill(); sb.close(); try { unlinkSync(UHR); } catch { /* weg */ } }
-function anzahlSplitter(inv) { return (inv.rucksack || []).reduce((n, x) => n + (typeof x !== "string" && x.g === "splitter" ? x.n : 0), 0); }
+function anzahlSplitter(inv) { return (inv.rucksack || []).reduce((n, x) => n + (x && typeof x !== "string" && x.g === "splitter" ? x.n : 0), 0); }
 if (f && log) console.log(log.slice(-2500));
 console.log(f ? `\nUpdate-Welt (#209): ${f} FEHLER` : "\nUpdate-Welt (#209): alles in Ordnung"); process.exit(f ? 1 : 0);

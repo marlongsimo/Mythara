@@ -32,7 +32,7 @@ check(QB.lage(Q, QM.qStand("anna", Q.id)).phase === "fertig" && QM.abholbereitLi
 const r1 = await QM.motorAbholen(sb, "anna", Q.id);
 check(r1.abgeholt === Q.id && !r1.schon && ABSCHLUSS.length === 1 && QM.qStand("anna", Q.id) === "fertig", "„Okay“: genau eine Buchung über rpg_held_quest_abschluss_v2, Stand fertig");
 check(I.anzahlVon("anna", "splitter") === 20 && I.anzahlVon("anna", "heiltrank") === 3 && r1.splitter === 20 && r1.gegenstaende.length === 1, "Splitter und Gegenstände im Rucksack");
-check(I.inventarVon("anna").rucksack.some((x) => x.g === "heiltrank" && x.d && x.d.gebunden) && !I.inventarVon("anna").rucksack.some((x) => x.g === "splitter" && x.d), "Gegenstände aus dem Lohn sind gebunden, Splitter nicht");
+check(I.kompakt(I.inventarVon("anna").rucksack).some((x) => x.g === "heiltrank" && x.d && x.d.gebunden) && !I.kompakt(I.inventarVon("anna").rucksack).some((x) => x.g === "splitter" && x.d), "Gegenstände aus dem Lohn sind gebunden, Splitter nicht");
 check(r1.punkte === Q.punkte && r1.gesamtPunkte === QM.questpunkte("anna"), `Questpunkte: +${r1.punkte}, gesamt ${r1.gesamtPunkte}`);
 const r2 = await QM.motorAbholen(sb, "anna", Q.id); check(r2.schon && ABSCHLUSS.length === 1 && I.anzahlVon("anna", "splitter") === 20, "doppeltes „Okay“: nichts doppelt");
 const zweimal = await Promise.all([held("ben").then(() => abschliessen("ben")).then(() => Promise.all([QM.motorAbholen(sb, "ben", Q.id), QM.motorAbholen(sb, "ben", Q.id)]))]);

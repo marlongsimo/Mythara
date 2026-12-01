@@ -41,16 +41,17 @@ B.drops = alt; /* die echte Bandit-Tabelle: viele Kämpfe */
 const DB = { "u-cara": { waffe: "bogen", inventar: { angelegt: { waffe: "jagdbogen" }, rucksack: [] } }, "u-dan": { waffe: "stab", inventar: { angelegt: { waffe: "hirtenstab" }, rucksack: ["magiepanzer"] } }, "u-anna": { waffe: "schwert", inventar: null }, "u-ben": { waffe: "bogen", inventar: { angelegt: { waffe: "jagdbogen", brust: "unbekannt" }, rucksack: ["hirtenstab", "gibtsnicht"] } } }, gespeichert = [];
 const sb = async (pfad, init) => { if (pfad.startsWith("/rest/v1/rpg_held?")) { const u = /user_id=eq\.([^&]+)/.exec(pfad)[1]; return DB[u] ? [DB[u]] : []; }
   if (pfad === "/rest/v1/rpc/rpg_held_inventar_setzen") { const a = JSON.parse(init.body); gespeichert.push(a); DB[a.p_user].inventar = a.p_inventar; return true; } throw new Error("unbekannt " + pfad); };
+/* #220: der Rucksack hat 24 feste Fächer (null = leer) */ const L = (...x) => [...x, ...Array(24 - x.length).fill(null)], belegt = (u) => I.kompakt(I.inventarVon(u).rucksack).length;
 const anna = await I.inventarLaden(sb, "u-anna"), ben = await I.inventarLaden(sb, "u-ben");
-check(JSON.stringify(anna.inv) === JSON.stringify({ angelegt: { waffe: "ritterschwert", nebenhand: "rundschild" }, rucksack: [], v: 2, merker: ["schmieden"] }), "Ohne gespeichertes Inventar: aus der Startwaffe (Schwert und Schild), Merker der Schmieden-Umstellung gesetzt");
-check(JSON.stringify(ben.inv) === JSON.stringify({ angelegt: { waffe: "jagdbogen", brust: "lederpanzer" }, rucksack: ["hirtenstab"], v: 2, merker: ["schmieden"] }), "Gespeichertes Inventar wird geprüft: Unbekanntes fällt weg (Lederpanzer nachgereicht)");
+check(JSON.stringify(anna.inv) === JSON.stringify({ angelegt: { waffe: "ritterschwert", nebenhand: "rundschild" }, rucksack: L(), v: 3, merker: ["schmieden"] }), "Ohne gespeichertes Inventar: aus der Startwaffe (Schwert und Schild), Merker der Schmieden-Umstellung gesetzt");
+check(JSON.stringify(ben.inv) === JSON.stringify({ angelegt: { waffe: "jagdbogen", brust: "lederpanzer" }, rucksack: L("hirtenstab"), v: 3, merker: ["schmieden"] }), "Gespeichertes Inventar wird geprüft: Unbekanntes fällt weg (Lederpanzer nachgereicht)");
 check(await I.inventarLaden(sb, "u-niemand") === null, "Ohne eigenen Helden: kein Inventar");
 { const cara = await I.inventarLaden(sb, "u-cara"), dan = await I.inventarLaden(sb, "u-dan");
-  check(cara.inv.angelegt.brust === "lederpanzer" && cara.inv.v === 2, "Bogen, schon gespeichertes Inventar: der Lederpanzer wird einmal nachgereicht");
-  check(!dan.inv.angelegt.brust && dan.inv.rucksack.length === 1, "Stab mit Magiepanzer im Rucksack: nichts doppelt nachgereicht");
+  check(cara.inv.angelegt.brust === "lederpanzer" && cara.inv.v === 3, "Bogen, schon gespeichertes Inventar: der Lederpanzer wird einmal nachgereicht");
+  check(!dan.inv.angelegt.brust && I.kompakt(dan.inv.rucksack).length === 1, "Stab mit Magiepanzer im Rucksack: nichts doppelt nachgereicht");
   const neu = I.invPruefen(null, "stab"); check(neu.angelegt.brust === "magiepanzer" && neu.angelegt.waffe === "hirtenstab", "Neuer Held mit Stab: Stab und Magiepanzer"); }
 const gesehen = []; I.inventarHoeren("u-anna", (inv) => gesehen.push(inv));
-check(I.ablegen(sb, "u-anna", "nebenhand") === null && JSON.stringify(I.inventarVon("u-anna")) === JSON.stringify({ angelegt: { waffe: "ritterschwert" }, rucksack: ["rundschild"], v: 2, merker: ["schmieden"] }), "Ablegen: der Schild wandert in den Rucksack");
+check(I.ablegen(sb, "u-anna", "nebenhand") === null && JSON.stringify(I.inventarVon("u-anna")) === JSON.stringify({ angelegt: { waffe: "ritterschwert" }, rucksack: L("rundschild"), v: 3, merker: ["schmieden"] }), "Ablegen: der Schild wandert in den Rucksack");
 check(I.anlegen(sb, "u-anna", 0) === null && I.inventarVon("u-anna").angelegt.nebenhand === "rundschild", "Anlegen aus dem Rucksack");
 check(I.anlegen(sb, "u-anna", 5) !== null && I.ablegen(sb, "u-anna", "brust") !== null, "Unsinnige Bitten werden abgelehnt (leerer Platz, falsche Nummer)");
 check(gesehen.length === 2, `Jede Änderung wird gemeldet (${gesehen.length})`);
@@ -70,18 +71,19 @@ const gast = I.bodenDazu(W, 70, 70, "hirtenstab", 1, "", I.LOOT, T); check(I.bod
 /* 4. Aufheben */
 check(/nicht/.test(I.bodenAufheben(sb, "u-ben", W, loot.id, 10, 10, T)), "Ben kann Annas Beute in den ersten 30 s nicht aufheben");
 check(/Feld/.test(I.bodenAufheben(sb, "u-anna", W, loot.id, 14, 10, T)) && /Feld/.test(I.bodenAufheben(sb, "u-anna", W, loot.id, 11.2, 10.5, T)), "Nicht auf dem Feld (4 Felder oder direkt daneben): abgelehnt");
-const vor = I.inventarVon("u-anna").rucksack.length;
-check(I.bodenAufheben(sb, "u-anna", W, loot.id, 10.5, 10.5, T) === null && I.inventarVon("u-anna").rucksack.length === vor + 1 && !I.bodenSicht(W, "u-anna", T).some((d) => d.i === loot.id), "Anna hebt ihre Beute auf: im Rucksack, vom Boden verschwunden");
+const vor = belegt("u-anna");
+check(I.bodenAufheben(sb, "u-anna", W, loot.id, 10.5, 10.5, T) === null && belegt("u-anna") === vor + 1 && !I.bodenSicht(W, "u-anna", T).some((d) => d.i === loot.id), "Anna hebt ihre Beute auf: im Rucksack, vom Boden verschwunden");
 for (let i = 0; i < 30; i++) I.aufnehmen(sb, "u-anna", "hirtenstab", 1);
-check(I.inventarVon("u-anna").rucksack.length === 24, "Der Rucksack fasst 24 Gegenstände");
+check(belegt("u-anna") === 24 && I.inventarVon("u-anna").rucksack.length === 24, "Der Rucksack fasst 24 Gegenstände");
 check(/voll/.test(I.bodenAufheben(sb, "u-anna", W, gast.id, 70, 70, T)) && I.bodenSicht(W, "u-anna", T).some((d) => d.i === gast.id), "Voller Rucksack: nichts aufgehoben, es bleibt liegen");
-const g = I.herausnehmen(sb, "u-anna", 0); check(g && g.g && I.inventarVon("u-anna").rucksack.length === 23, `Herausnehmen zum Fallenlassen (${g && g.g})`);
+const g = I.herausnehmen(sb, "u-anna", 0); check(g && g.g && belegt("u-anna") === 23 && I.inventarVon("u-anna").rucksack[0] === null, `Herausnehmen zum Fallenlassen (${g && g.g}) – Fach 0 bleibt als Lücke`);
+check(I.herausnehmen(sb, "u-anna", 0) === null, "#220: aus einem leeren Fach lässt sich nichts nehmen");
 /* Stapel: Splitter liegen mit Zähler in einem Fach */
-I.herausnehmen(sb, "u-anna", 0); I.herausnehmen(sb, "u-anna", 0);
+I.herausnehmen(sb, "u-anna", 1); I.herausnehmen(sb, "u-anna", 2);
 check(I.aufnehmen(sb, "u-anna", "splitter", 4) === 4 && I.aufnehmen(sb, "u-anna", "splitter", 17) === 17, "Splitter aufnehmen (4 und 17)");
-{ const r = I.inventarVon("u-anna").rucksack, st = r.filter((f) => typeof f !== "string" && f.g === "splitter"); check(st.length === 1 && st[0].n === 21 && r.length === 22, `… ein Fach mit Zähler 21 (${JSON.stringify(st)})`);
-  const i = r.findIndex((f) => typeof f !== "string"); const h = I.herausnehmen(sb, "u-anna", i); check(h && h.g === "splitter" && h.n === 21, "Fallen lassen nimmt den ganzen Stapel"); }
-check(I.anlegen(sb, "u-anna", (I.aufnehmen(sb, "u-anna", "splitter", 1), I.inventarVon("u-anna").rucksack.length - 1)) !== null, "Splitter kann man nicht anlegen");
+{ const r = I.inventarVon("u-anna").rucksack, st = r.filter((f) => f && typeof f !== "string" && f.g === "splitter"); check(st.length === 1 && st[0].n === 21 && belegt("u-anna") === 22 && r[0] && r[0].g === "splitter", `… ein Fach mit Zähler 21, im ersten freien Fach (${JSON.stringify(st)})`);
+  const i = r.findIndex((f) => f && typeof f !== "string"); const h = I.herausnehmen(sb, "u-anna", i); check(h && h.g === "splitter" && h.n === 21, "Fallen lassen nimmt den ganzen Stapel"); }
+check(I.anlegen(sb, "u-anna", (I.aufnehmen(sb, "u-anna", "splitter", 1), I.inventarVon("u-anna").rucksack.findIndex((f) => f && f.g === "splitter"))) !== null, "Splitter kann man nicht anlegen");
 check(I.bedingungErfuellt("u-anna", "einsteigerquest") === false, "Einsteiger-Quest gibt es noch nicht: der bedingte Roll fällt vorerst nie");
 I.bodenAufraeumen(T + 20 * 60_000); check(I.bodenAlle().length === 0, "Abgelaufenes wird weggeräumt");
 console.log(f ? `${f} Prüfung(en) fehlgeschlagen` : "Inventar und Beute: alles in Ordnung"); process.exit(f ? 1 : 0);
