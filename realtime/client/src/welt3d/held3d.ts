@@ -219,9 +219,11 @@ export class Held3D {
     this.angelClip = "angeln_warten";
     if (phase === "warten") { this.einmal = false; this.spiele(clip, false); } else { this.einmal = true; this.spiele(clip, true, true); }
     return true; }
-  /** #204: Haltung zur Waffe – mit dem Bogen „_bogen“ (ruhe_bogen, gehen_bogen, laufen_bogen), sofern die Figur die Bewegung hat */
+  /** #204: Haltung zur Waffe, sofern die Figur die Bewegung hat – Bogen „_bogen“, Zweihänder „_2h“ (auf der Schulter),
+   *  Speer und Stab „_aufrecht“ (Figuren 1377a0fc0: Spitze oben, nicht im Boden) – für ruhe, gehen, laufen */
   private mitHaltung(n: string): string { if (!this.held || this.gegner) return n; const ids = this.held.ich && this.waffenQuelle ? this.waffenQuelle() : STARTWAFFEN[this.held.waffe].waffen;
-    return angriffFuer(ids) === "bogen" && this.clips.has(n + "_bogen") ? n + "_bogen" : n; }
+    const a = angriffFuer(ids), z = a === "bogen" ? "_bogen" : a === "hieb2h" ? "_2h" : a === "stich2h" || a === "zauber_stab" ? "_aufrecht" : "";
+    return z && this.clips.has(n + z) ? n + z : n; }
   private anwenden() { if (this.angelClip && (this.zustand === "ruhe" || this.zustand === "")) { this.spiele(this.angelClip, false); return; } const z = this.zustand; if (z === "block") this.spiele(this.clips.has("block") ? "block" : "treffer" /* Mooshocker: zuckt zusammen */, true, true);
     else if (z === "rennen") this.spiele(this.mitHaltung("laufen"), false, false, 0.86);
     else if (z === "laufen") { if (this.clips.has("gehen")) this.spiele(this.mitHaltung("gehen"), false, false, 1.12); else this.spiele("laufen", false, false, 0.45); }

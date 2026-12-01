@@ -112,7 +112,9 @@ export class Figur3D extends Phaser.GameObjects.Container {
     if (einmalig) { d.spiele(einmalig, true, () => { this.einmal = false; this.anwenden(); this.emit("animationcomplete"); }); return; }
     const z = this.zustand; if (z === "block") { d.spiele("block", true); return; }
     let b = z === "laufen" ? "laufen" : z === "schild_laufen" ? "gehen" : z === "tod" ? "tod" : "ruhe";
-    if (b !== "tod" && angriffFuer(this.waffen()) === "hieb2h" && d.hat(b + "_2h")) b += "_2h";   /* Zweihänder liegt in Ruhe und beim Laufen auf der Schulter */
+    const a = angriffFuer(this.waffen());
+    if (b !== "tod" && a === "hieb2h" && d.hat(b + "_2h")) b += "_2h";   /* Zweihänder liegt in Ruhe und beim Laufen auf der Schulter */
+    else if (b !== "tod" && (a === "stich2h" || a === "zauber_stab") && d.hat(b + "_aufrecht")) b += "_aufrecht";   /* Speer und Stab aufrecht, Spitze nicht in den Boden (Figuren 1377a0fc0) */
     d.spiele(b, z === "tod"); }
   /** Fernkampf mit der angelegten Waffe: welches Geschoss, und wie lange (ms) nach Beginn der Schussbewegung es die Waffe verlässt */
   schussInfo(): { art: "pfeil" | "bolzen" | "zauber"; verzug: number } | null { const a = angriffFuer(this.waffen()), d = this.d;

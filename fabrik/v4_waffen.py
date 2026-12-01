@@ -8,13 +8,14 @@ Jede Datei enthält das alte Skelett in Ruhelage und das Teil an seinem Knochen.
   Hand rechts/links  ein fester Griff-Rahmen je Hand: Ursprung = Griffpunkt in der Faust, Achse = Waffe, Querrichtung = Handgelenk → Knöchel.
                      v3: aus dem Ritterschwert (rechts) und dem Jagdbogen (links) abgelesen; v4: aus der geschlossenen Faust der Grundfigur
                      (Griffpunkt zwischen erstem und zweitem Fingerglied, Waffenachse entlang der Knöchelreihe, 25° zur Unterarmlinie gekippt).
-  Unterarm links     Schilde: Mitte am Handgelenk auf der Außenseite des Unterarms, 8,5 cm vom Knochen, Buckel nach außen (Entscheidung des Nutzers).
+  Unterarm links     Schilde: Mitte am Handgelenk auf der Außenseite des Unterarms, anliegend, Lage gesucht (fabrik/schild_lage.py: schneidet Oberarm und Schulter nicht), Buckel nach außen (Entscheidung des Nutzers).
   Brust              Umhänge: Oberkante hinten an den Halsansatz gelegt, auf die Schulterbreite der neuen Figur skaliert.
 Ausgabe je Teil: <ziel>/<id>.glb mit einem Knoten, der wie der neue Knochen heißt (RightHand, LeftHand, LeftLowerArm, UpperChest), darunter das Netz –
 das Spiel hängt es wie bisher über den Knochennamen an.
 """
 import math, os, sys
 import bpy
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import schild_lage
 import numpy as np
 from mathutils import Matrix, Vector
 
@@ -38,6 +39,14 @@ def faust(seite, aktion):
     inv = hand.inverted(); r = inv.to_3x3()
     return RUHE[seite + "Hand"] @ rahmen(inv @ (b1 * 0.6 + b2 * 0.4), r @ (-knauf), r @ laengs), RUHE[seite + "Hand"].to_3x3() @ (r @ reihe.cross(laengs).normalized())   # Rahmen in Ruhelage der Welt; Handrücken-Richtung
 F4 = {}; F4["hand.R"], _ = faust("Right", "stich"); F4["hand.L"], RUECKEN_L = faust("Left", "ruhe_bogen")
+ARMPROBEN = []                                                                 # (Unterarm-Matrix, Schulter, Oberarm, Ellbogen) je Bild – Abstand der Schilde zum Arm
+for name in ("ruhe", "gehen", "laufen", "schild_laufen", "block", "stich", "angriff"):
+    ak = bpy.data.actions.get(name)
+    if not ak: continue
+    arm.animation_data.action = ak; f0, f1 = [int(x) for x in ak.frame_range]
+    for f in range(f0, f1 + 1, max(1, (f1 - f0) // 12)):
+        sc.frame_set(f); bpy.context.view_layer.update(); kp = lambda n: np.array(arm.matrix_world @ arm.pose.bones[n].head)
+        ARMPROBEN.append((np.array(arm.matrix_world @ arm.pose.bones["LeftLowerArm"].matrix), kp("LeftShoulder"), kp("LeftUpperArm"), kp("LeftLowerArm")))
 arm.animation_data.action = None
 for pb in arm.pose.bones: pb.matrix_basis.identity()
 UA4 = (KOPF4["LeftHand"] - KOPF4["LeftLowerArm"]).normalized(); AUSSEN4 = (RUECKEN_L - UA4 * RUECKEN_L.dot(UA4)).normalized()
@@ -92,7 +101,11 @@ for datei in sorted(os.listdir(QUELLE)):
         P = punkte(netz); c = P.mean(0); _, _, Vt = np.linalg.svd(P - c); n = Vt[2]; h = (P - c) @ n; rad = np.linalg.norm(P - c - np.outer(h, n), axis=1)
         if h[rad < 0.2 * rad.max()].mean() < h[rad > 0.8 * rad.max()].mean(): n = -n   # Buckelseite ist vorn
         ua3 = (ort("hand.L") - ort("unterarm.L")).normalized()
-        W4 = rahmen(KOPF4["LeftHand"] - UA4 * 0.02 + AUSSEN4 * 0.085, AUSSEN4, UA4) @ rahmen(Vector(c), Vector(n), ua3).inverted() @ W3
+        B3 = rahmen(Vector(c), Vector(n), ua3).inverted() @ W3; L0 = np.array([tuple(v.co) for v in netz.data.vertices]); L0 = np.c_[L0, np.ones(len(L0))]
+        q0 = AUSSEN4.cross(UA4).normalized(); basis = lambda w: ((q0 * math.cos(math.radians(w)) + UA4 * math.sin(math.radians(w))).normalized(), B3)   # w = 90: Oberkante zur Hand wie bisher
+        W4, werte = schild_lage.suchen(rahmen, L0, basis, RUHE["LeftLowerArm"], KOPF4, UA4, AUSSEN4, ARMPROBEN, winkel=range(0, 360, 15),
+                                       hoehe=lambda w: math.cos(math.radians(w - 90)))   # liegt an, schneidet die Schulter nicht (#211); dreht nur so weit wie nötig
+        print("v4_waffen: Schild", tid, werte)
     else:
         k = SCHULTER4 / (ort("oberarm.L") - ort("oberarm.R")).length; P = punkte(netz); oben = P[P[:, 2] > P[:, 2].max() - 0.12]   # oberer Rand des Umhangs
         anker = Vector((float((P[:, 0].min() + P[:, 0].max()) / 2), float(oben[:, 1].min()), float(P[:, 2].max())))                  # Mitte, körpernächste Kante, Oberkante

@@ -53,6 +53,17 @@ Gebaut mit `fabrik/v4_spiel.sh` (ein Lauf: Bewegungen, Stufen, Teile, Hauttextur
   liegen die Hände zufällig in ähnlichem Abstand, die Formel allein würde die Sehne dort spannen.
   Die Handy-Fassungen dieser Bögen sind dieselben Dateien (765 Punkte; Ausdünnen würde die Form zerstören).
 
+## Standardwaffen, Schild und Werkzeuge (neue Modelle, 30.11.)
+
+Zwölf Reihen haben neue Modelle des Nutzers (`fabrik/assets/helden.v4/waffen/standard/`): Schwert, Dolch, Zweihänder, Streitkolben, Speer, Stab, Holzbeil,
+Spitzhacke, Armbrust, Kurzbogen, Langbogen, Schild – Training bis legendär aus dem Grundmodell, mythisch aus dem Prunkmodell. Kennungen und Stufen-Dateien
+sind dieselben wie vorher, an den Gegenständen ist nichts zu ändern. Stufenfarbe = Farbe der Seltenheit im Spiel (Training grau, gewöhnlich hell,
+selten grün, episch blau, legendär orange, mythisch magenta), Leuchten ab episch.
+- Kurz- und Langbogen haben neue Werte in `extras.sehne`; die Armbrust hat die Spann-Form `Draw` (bisher nicht angesteuert, bleibt entspannt).
+- Pfeil und Bolzen der neuen Modelle sind noch nicht dabei – das Spiel müsste sie beim Spannen ein- und ausblenden.
+- Der neue Schild ist ein Spitzschild (etwa 1 m hoch). Die breite Seite zeigt in allen Schild-Bewegungen nach oben (Entscheidung des Nutzers); der Winkel ist dafür aus den Bewegungen errechnet.
+- Alt bleiben: die Einzelstücke, Hammer, Angelrute, Sichel, Fischreuse; Trainings- und Wachbogen behalten ihr Modell.
+
 ## Zuordnung der Rüstungen v3 → v4 (Vorschlag, json `ersetzt`)
 
 | v3 | v4 |
