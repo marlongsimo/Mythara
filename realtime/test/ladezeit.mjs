@@ -1,0 +1,69 @@
+/*
+ * Riftmere – Ladezeit beim Einstieg messen (Auftrag Leitstelle 01.12.): echter Spielserver, nachgebildete Supabase (Held mit Konto),
+ * die Seiten über einen echten HTTP-Dienst mit gedrosseltem Netz (Chrome DevTools: Laufzeit und Bandbreite), frischer Browser je Lauf (leerer Cache).
+ * Gemessen ab dem Aufruf von index.html:
+ *   ws      – die Weltverbindung wird geöffnet (new WebSocket)
+ *   figur   – die eigene Figur steht samt Ausrüstung (EZW.welt3d.figur.vollstaendig)
+ *   bereit  – der Startbildschirm geht weg (#ez-start hidden: „Welt bereit“)
+ * und was bis „bereit“ geladen wurde: Anfragen, GLB-Modelle, Bytes, Kacheln, Musik.
+ * Aufruf (nach node build.mjs): node test/ladezeit.mjs [Läufe=2] [desktop|handy]   Umgebung: MBIT=50 RTT=40
+ */
+import { createRequire } from "node:module"; import { createServer } from "node:http"; import { spawn } from "node:child_process";
+const require = createRequire(import.meta.url), { chromium, devices } = require("playwright"), fs = require("fs"), path = require("path");
+const LAEUFE = Number(process.argv[2]) || 2, ART = process.argv[3] || "desktop", MBIT = Number(process.env.MBIT) || 50, RTT = Number(process.env.RTT) || 40;
+/* je Lauf ein eigenes Konto (ein Konto spielt nur auf einem Gerät – der Server hält den Sitz nach dem Schließen eine Weile) */
+let lauf = 0; const TOKEN = () => "tok_anna" + lauf + "_" + "x".repeat(30), ID = (t) => "00000000-0000-0000-0000-0000000" + String(5000 + Number(/tok_anna(\d+)_/.exec(t)?.[1] || 0));
+const HELD = { geschlecht: "mann", frisur: "undercut", bart: "ohne", haarfarbe: "schwarz", hautfarbe: "hell", waffe: "schwert", quests: {}, inventar: { angelegt: { waffe: "ritterschwert", brust: "lederpanzer" }, rucksack: [], v: 2 } };
+const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => { const send = (code, o) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(o)); };
+  if (req.url === "/auth/v1/user") { const t = (req.headers.authorization || "").replace("Bearer ", ""); return /^tok_anna\d+_x+$/.test(t) ? send(200, { id: ID(t), is_anonymous: false }) : send(401, {}); }
+  if (req.url.startsWith("/rest/v1/rpg_profiles")) return send(200, [{ handle: "Anna" }]);
+  if (req.url.startsWith("/rest/v1/rpg_echtzeit_aktiver_held") || req.url.startsWith("/rest/v1/rpg_echtzeit_siege")) return send(200, []);
+  if (req.url.startsWith("/rest/v1/rpg_echtzeit_werte")) return send(200, [{ ep: {} }]);
+  if (req.url.startsWith("/rest/v1/rpg_echtzeit_position")) return send(200, []);
+  if (req.url.startsWith("/rest/v1/rpg_held?")) return send(200, [HELD]);
+  if (req.url.startsWith("/rest/v1/rpc/")) return send(200, true);
+  send(404, {}); }); }).listen(8798);
+const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8786", SUPABASE_URL: "http://localhost:8798", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8764", ANKERHOLM: "0" }, stdio: ["ignore", "pipe", "pipe"] });
+await new Promise((r) => setTimeout(r, 1500));
+const FAKE = () => `window.supabase = { createClient() { return { auth: { async getSession() { return { data: { session: { access_token: "${TOKEN()}", user: { is_anonymous: false } } } }; }, onAuthStateChange() { return { data: { subscription: { unsubscribe() {} } } }; } },
+  async rpc(fn) { if (fn === "rpg_held_lesen") return { data: { aussehen: { g: "mann", frisur: "undercut", bart: "ohne", haar: "schwarz", haut: "hell" }, waffe: "schwert" }, error: null }; if (fn === "rpg_my_profile") return { data: { handle: "Anna", konto: true }, error: null };
+    if (fn === "rpg_my_friends") return { data: { freunde: [], an_mich: [], von_mir: [] }, error: null }; if (fn === "rpg_echtzeit_werte") return { data: { ep: {}, seelen: 0 }, error: null }; if (fn === "rpg_echtzeit_siege") return { data: [], error: null };
+    if (fn === "rpg_echtzeit_laden") return { data: { stand: {}, version: 0 }, error: null }; return { data: null, error: null }; } }; } };`;
+/* die Dateien über echtes HTTP (damit die Drosselung greift) */
+const WURZEL = path.resolve(process.cwd(), ".."), TYP = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".css": "text/css", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".glb": "model/gltf-binary", ".mp3": "audio/mpeg", ".ogg": "audio/ogg" };
+const web = createServer((req, res) => { let u = decodeURIComponent(new URL(req.url, "http://x").pathname); if (u.endsWith("/")) u += "index.html";
+  if (/supabase-js-/.test(u)) { res.writeHead(200, { "content-type": "text/javascript" }); return res.end(FAKE()); }
+  const f = path.join(WURZEL, u); if (!f.startsWith(WURZEL) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { "content-type": TYP[path.extname(f)] || "application/octet-stream", "cache-control": "no-cache" }); fs.createReadStream(f).pipe(res); }).listen(8764);
+const br = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessPermissionPrompt", "--autoplay-policy=no-user-gesture-required"] });
+const ergebnisse = [];
+try {
+  for (lauf = 0; lauf < LAEUFE; lauf++) {
+    const ctx = await br.newContext(ART === "handy" ? { ...devices["Pixel 7"], viewport: { width: 915, height: 412 } } : { viewport: { width: 1280, height: 800 } }), p = await ctx.newPage(), fehler = [];
+    p.on("pageerror", (e) => fehler.push(String(e)));
+    const cdp = await ctx.newCDPSession(p); await cdp.send("Network.enable"); await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: RTT, downloadThroughput: MBIT * 125000, uploadThroughput: 10 * 125000 });
+    const anfragen = new Map(); cdp.on("Network.requestWillBeSent", (e) => anfragen.set(e.requestId, { url: e.request.url, t0: e.timestamp, bytes: 0, ende: 0 }));
+    cdp.on("Network.loadingFinished", (e) => { const a = anfragen.get(e.requestId); if (a) { a.bytes = e.encodedDataLength; a.ende = e.timestamp; } });
+    await ctx.addInitScript(() => { sessionStorage.setItem("ez__gefragt", "1"); sessionStorage.setItem("ez__hilfe", "1"); sessionStorage.setItem("ez__lager", "1"); localStorage.setItem("ez_welt3d", "1");
+      const M = (window.__mess = { ws: 0, figur: 0, bereit: 0, bilder: 0 }), W = window.WebSocket; const zaehle = () => { if (!M.bereit) { M.bilder++; requestAnimationFrame(zaehle); } }; requestAnimationFrame(zaehle);
+      window.WebSocket = class extends W { constructor(...a) { super(...a); if (!M.ws) M.ws = performance.now(); } };
+      const t = setInterval(() => { const w = window.EZW && window.EZW.welt3d; if (!M.figur && w && w.figur && w.figur.vollstaendig) M.figur = performance.now();
+        const s = document.getElementById("ez-start"); if (!M.bereit && s && (s.hidden || s.classList.contains("weg"))) M.bereit = performance.now(); if (M.figur && M.bereit) clearInterval(t);
+        if (window.EZ_UNTAETIG) window.EZ_UNTAETIG(-864e5); }, 20); });
+    const start = Date.now(); let t0 = 0; cdp.once("Network.requestWillBeSent", (e) => { t0 = e.timestamp; });
+    await p.goto("http://localhost:8764/echtzeit/?welt3d=1&schatten=0&aufloesung=0.5&server=ws://localhost:8786");
+    await p.waitForFunction(() => window.__mess.bereit && window.__mess.figur, null, { timeout: 90000 }).catch(() => {});
+    const m = await p.evaluate(() => ({ ...window.__mess, marken: Object.fromEntries(performance.getEntriesByType("mark").filter((x) => x.name.startsWith("ez:")).map((x) => [x.name.slice(3), Math.round(x.startTime)])) })); await p.waitForTimeout(300);
+    const bisBereit = [...anfragen.values()].filter((a) => a.ende && (a.ende - t0) * 1000 <= m.bereit), kb = (l) => Math.round(l.reduce((s, a) => s + a.bytes, 0) / 1024);
+    const glb = bisBereit.filter((a) => /\.glb(\?|$)/.test(a.url)), kacheln = bisBereit.filter((a) => /welt3d\/.*\.(json|webp|bin)(\?|$)|\/welt\/c_/.test(a.url)), musik = bisBereit.filter((a) => /\.(mp3|ogg)(\?|$)/.test(a.url));
+    const e = { ws: Math.round(m.ws), figur: Math.round(m.figur), bereit: Math.round(m.bereit), anfragen: bisBereit.length, kb: kb(bisBereit), glb: glb.length, glbKb: kb(glb), kacheln: kacheln.length, musikKb: kb(musik), fehler: fehler.length, bilder: m.bilder, marken: m.marken, gesamtS: Math.round((Date.now() - start) / 100) / 10 };
+    ergebnisse.push(e); console.log(`Lauf ${lauf + 1} (${ART}, ${MBIT} Mbit/s, ${RTT} ms):`, JSON.stringify(e));
+    if (process.env.LISTE) for (const a of glb.sort((x, y) => x.t0 - y.t0)) console.log("   ", Math.round((a.t0 - t0) * 1000), Math.round(a.bytes / 1024) + " KB", a.url.replace(/^.*\/img\//, ""));
+    if (process.env.GROSS) { const art = new Map(); for (const a of bisBereit) { const k = (/\.(\w+)(\?|$)/.exec(new URL(a.url).pathname) || [, "?"])[1] + " " + (new URL(a.url).pathname.split("/").slice(-2, -1)[0] || ""); const v = art.get(k) || [0, 0]; v[0]++; v[1] += a.bytes; art.set(k, v); }
+      if (process.env.GROSS === "2") for (const a of bisBereit.filter((a) => /welt\/.*webp/.test(a.url)).slice(0, 80)) console.log("     ", Math.round((a.t0 - t0) * 1000), Math.round(a.bytes / 1024), a.url.replace(/^.*?echtzeit\//, ""));
+      for (const [k, v] of [...art].sort((x, y) => y[1][1] - x[1][1]).slice(0, 15)) console.log("   ", k.padEnd(30), v[0], Math.round(v[1] / 1024) + " KB"); }
+    if (fehler.length) console.log("   Fehler:", fehler.slice(0, 3).join(" | "));
+    await ctx.close(); }
+} finally { await br.close(); srv.kill(); sb.close(); web.close(); }
+const mitte = (k) => { const l = ergebnisse.map((e) => e[k]).sort((a, b) => a - b); return l[Math.floor(l.length / 2)]; };
+console.log(`\nMittel (Median) ${ART}: ws ${mitte("ws")} ms · Figur ${mitte("figur")} ms · Welt bereit ${mitte("bereit")} ms · bis dahin ${mitte("anfragen")} Anfragen, ${mitte("kb")} KB, davon ${mitte("glb")} GLB (${mitte("glbKb")} KB), Musik ${mitte("musikKb")} KB`);

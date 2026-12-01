@@ -8,6 +8,7 @@
  * Positionen gehen relativ zur Region an den Server (Bildpunkte, wie seine Prüfung sie erwartet); der Server bleibt unverändert.
  */
 
+import { nachWeltBereit } from "../ladezeit";
 import { fremdeArbeit } from "../arbeit";
 import { SPIEL_SYMBOLE, SPIEL_SYMBOL_NAMEN } from "../../../shared/kartensymbole";
 import { eigenesLevel } from "../skills";
@@ -196,7 +197,10 @@ function karteRegion(s: WeltKern, id: string, ux: number, uy: number, b: number,
   { const k = document.getElementById("ez-karte"), idx = (s as unknown as { index?: { regionen: Record<string, { region: { id: string; ursprung: number[]; chunks: number[] } }> } }).index;
     if (k && idx) { k.querySelectorAll("img.nachbar").forEach((e) => e.remove());
       for (const r of Object.values(idx.regionen)) { const R = r.region; if (R.id === id || WELT.gesperrteRegionen.includes(R.id)) continue;
-        const im = document.createElement("img"); im.className = "nachbar"; im.alt = ""; im.src = weltDatei("karte-" + R.id + ".webp");
+        const im = document.createElement("img"); im.className = "nachbar"; im.alt = ""; im.decoding = "async"; const bild = weltDatei("karte-" + R.id + ".webp");
+        /* Ladezeit 01.12.: nur die Karten der Regionen gleich nebenan sofort (bis 2 Chunks Abstand), die übrigen nach „Welt bereit“ */
+        const luecke = Math.max(R.ursprung[0] - (ux + b), ux - (R.ursprung[0] + R.chunks[0]), R.ursprung[1] - (uy + h), uy - (R.ursprung[1] + R.chunks[1]), 0);
+        if (luecke <= 2) im.src = bild; else nachWeltBereit(() => { im.src = bild; });
         Object.assign(im.style, { left: (100 * (R.ursprung[0] - ux) / b) + "%", top: (100 * (R.ursprung[1] - uy) / h) + "%", width: (100 * R.chunks[0] / b) + "%", height: (100 * R.chunks[1] / h) + "%" }); k.prepend(im); } } } /* der Kreis zeigt etwa 40 Felder: die Karte scrollt beim Laufen sichtbar mit */
 }
 /** Die gemeinsame Welt für die Region, in der man steht: Mitspieler neu aufstellen und beim Server den Ort melden */

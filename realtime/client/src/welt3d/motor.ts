@@ -15,7 +15,7 @@ import { bauen, gebaeudeDrehen, type Bauplan, type Gebaeude } from "./bauten";
 import { drehe } from "../../../shared/welt/bau";
 import { modell, modellFern, istBaum, istReihe, setzeKenney, STEGE, type Typ, type KenneyModell } from "./natur";
 import { zufall, MATERIALIEN } from "./teile";
-import { Npc3D, Wanderer, NPC3D, WANDERER, ReisenderFigur, TierFigur } from "./npc3d";
+import { Npc3D, Wanderer, NPC3D, WANDERER, ReisenderFigur, TierFigur, npcNahLaden } from "./npc3d";
 import { TIERPLAETZE } from "../../../shared/tiere";
 import { REISENDE } from "../../../shared/reisende";
 
@@ -29,6 +29,8 @@ type Stueck = { d: ChunkDaten; obj: THREE.Object3D[]; bauten: Gebaeude[]; boden:
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
 const HANDY = matchMedia("(pointer: coarse)").matches, C = 32, BILD = "../", RADIUS = HANDY ? 2 : 3;
+/** Ladezeit 01.12.: so viele Chunks werden höchstens zugleich geholt */
+const HOLEN_ZUGLEICH = 6;
 /** #103 Grafikstufe: „flüssig“ (Pixelverhältnis 1, ferne Bäume einfach – Standard auf dem Handy) oder „scharf“ (bis 1,5 auf dem Handy, 2 am Rechner, Bäume voll).
  *  Einstellung: localStorage „ez_grafik“ (setzt die Oberfläche über motor.grafikSetzen), Test: ?grafik=scharf */
 export type Grafik = "fluessig" | "scharf";
@@ -113,8 +115,11 @@ export class Welt3D {
     this.ix = await (await fetch("welt3d/index.json?t=" + Math.floor(Date.now() / 60000))).json(); this.vorhanden = new Set(this.ix.chunks);
     try { setzeKenney(await (await fetch("welt3d/modelle.json?v=" + this.ix.stand)).json() as Record<string, KenneyModell>); } catch { /* ohne Kenney-Modelle: Bilder */ }
     this.held.x = sx; this.held.z = sz;
-    laden("Baue die Welt …"); this.nachladen(); await this.alleGeladen();
-    for (const k of [...this.warte]) if (this.imRadius(k)) { this.warte.splice(this.warte.indexOf(k), 1); this.bauen(k); } /* der Ring dahinter ist schon geholt und wird im Spiel gebaut */
+    /* Ladezeit 01.12.: zuerst nur die 3×3 Chunks um den Helden holen und bauen; der Rest (bis RADIUS + 1) kommt danach im Hintergrund
+       und wird im Spiel gebaut (bauSchritt, der nächste zuerst) – vorher wartete der Start auf alle 81 (Handy 49) */
+    laden("Baue die Welt …"); this.nachladen(1); await this.alleGeladen();
+    for (const k of [...this.warte]) if (this.imRadius(k, 1)) { this.warte.splice(this.warte.indexOf(k), 1); this.bauen(k); }
+    this.nachladen();
     this.eingaben();
     /* Ein Fehler in einem Bild darf die Schleife nicht anhalten (three.js plant das nächste Bild erst nach dem Aufruf – sonst stünde das Spiel still) */
     let gemeldet = false, letztesBild = performance.now(), weg = 0;
@@ -138,12 +143,15 @@ export class Welt3D {
   async alleGeladen() { for (let i = 0; i < 300 && this.laedt.size; i++) await new Promise((r) => setTimeout(r, 30)); }
 
   /* ───────── Chunks laden, bauen, freigeben ───────── */
-  nachladen() { const hx = Math.floor(this.held.x / C), hz = Math.floor(this.held.z / C);
+  /** Chunks bis ring um den Helden holen – die nächsten zuerst, höchstens HOLEN_ZUGLEICH Anfragen zugleich (Ladezeit 01.12.: kein Stau vor Modellen und Verbindung) */
+  nachladen(ring = RADIUS + 1) { const hx = Math.floor(this.held.x / C), hz = Math.floor(this.held.z / C);
     /* Daten einen Ring weiter holen als gebaut wird (RADIUS + 1): beim Überqueren einer Chunk-Grenze liegen sie schon bereit */
-    for (let dz = -RADIUS - 1; dz <= RADIUS + 1; dz++) for (let dx = -RADIUS - 1; dx <= RADIUS + 1; dx++) { const k = hx + dx + "_" + (hz + dz); if (this.vorhanden.has(k) && !this.st.has(k) && !this.laedt.has(k)) { this.laedt.add(k); void this.holen(k); } }
+    const fehlt: [number, string][] = [];
+    for (let dz = -ring; dz <= ring; dz++) for (let dx = -ring; dx <= ring; dx++) { const k = hx + dx + "_" + (hz + dz); if (this.vorhanden.has(k) && !this.st.has(k) && !this.laedt.has(k)) fehlt.push([Math.max(Math.abs(dx), Math.abs(dz)) * 10 + Math.hypot(dx, dz), k]); }
+    fehlt.sort((a, b) => a[0] - b[0]); for (const [, k] of fehlt) { if (this.laedt.size >= HOLEN_ZUGLEICH) break; this.laedt.add(k); void this.holen(k, ring); }
     for (const [k, s] of this.st) if (Math.max(Math.abs(s.d.cx - hx), Math.abs(s.d.cy - hz)) > RADIUS + 2) this.freigeben(k); }
   /** Liegt der Chunk im Bau-Radius um den Helden? */
-  private imRadius(k: string): boolean { const s = this.st.get(k); return !!s && Math.max(Math.abs(s.d.cx - Math.floor(this.held.x / C)), Math.abs(s.d.cy - Math.floor(this.held.z / C))) <= RADIUS; }
+  private imRadius(k: string, r = RADIUS): boolean { const s = this.st.get(k); return !!s && Math.max(Math.abs(s.d.cx - Math.floor(this.held.x / C)), Math.abs(s.d.cy - Math.floor(this.held.z / C))) <= r; }
   /** Im Spiel: je Bild höchstens ein Bauschritt (Gelände, dann Dinge, dann Figuren – auf drei Bilder verteilt), der nächste Chunk zuerst */
   private bauSchritt(): void { const hx = this.held.x / C - 0.5, hz = this.held.z / C - 0.5; let best = -1, bd = Infinity;
     for (let i = 0; i < this.warte.length; i++) { const s = this.st.get(this.warte[i]); if (!s) continue; const d = Math.max(Math.abs(s.d.cx - hx), Math.abs(s.d.cy - hz)); if (d <= RADIUS + 0.5 && d < bd) { bd = d; best = i; } }
@@ -161,7 +169,8 @@ export class Welt3D {
   /** Grafikstufe ändern (Einstellung der Oberfläche): Pixelverhältnis und Detailstufen sofort */
   grafikSetzen(g: Grafik): void { try { localStorage.setItem(GRAFIK_SCHLUESSEL, g); } catch { /* privat */ } this.r.setPixelRatio(pixelVerhaeltnis(g)); this.groesse();
     this.lodAb = lodAbstand(g); FIGUR_WEIT = g === "fluessig" && HANDY ? 28 : 40; for (const s of this.st.values()) this.lodSetzen(s); }
-  async holen(k: string) { try { const d = (await (await fetch("welt3d/" + k + ".json?v=" + this.ix.stand)).json()) as ChunkDaten; this.st.set(k, { d, obj: [], bauten: [], boden: null, gebaut: false, feuer: [], stege: [] }); this.warte.push(k); } catch { /* später erneut */ } finally { this.laedt.delete(k); } }
+  async holen(k: string, ring = RADIUS + 1) { let ok = false; try { const d = (await (await fetch("welt3d/" + k + ".json?v=" + this.ix.stand)).json()) as ChunkDaten; this.st.set(k, { d, obj: [], bauten: [], boden: null, gebaut: false, feuer: [], stege: [] }); this.warte.push(k); ok = true; } catch { /* später erneut */ } finally { this.laedt.delete(k); }
+    if (ok) this.nachladen(ring); /* gleich die nächste Anfrage (sonst erst beim nächsten Blick in 300 ms) */ }
   freigeben(k: string) { const s = this.st.get(k); if (!s) return; this.st.delete(k); const i = this.warte.indexOf(k); if (i >= 0) this.warte.splice(i, 1);
     for (const o of s.obj) { this.szene.remove(o); o.traverse((q) => { const im = q as THREE.InstancedMesh, m = q as THREE.Mesh; if (im.isInstancedMesh) im.dispose(); else if (m.isMesh && m.geometry && !m.geometry.userData.geteilt) m.geometry.dispose(); }); } }
   bauen(k: string) { const s = this.st.get(k); if (!s || s.gebaut) return; s.gebaut = true; this.gelaende(s); this.dinge(s); this.lodSetzen(s); this.figuren(s); }
@@ -356,6 +365,7 @@ export class Welt3D {
     if (this.warte.length) this.bauSchritt();
     this.lodPruefen();
     if (performance.now() > this.naechsterBlick) { this.naechsterBlick = performance.now() + 300; this.nachladen(); }
+    npcNahLaden(this.held.x, this.held.z); /* Ladezeit 01.12.: Modelle der Figuren erst in der Nähe (npc3d.ts) */
     if (this.beimBild) this.beimBild(dt);
     { const W = figurWeit(), hx = this.held.x, hz = this.held.z; /* #103: 3D-Figuren (je rund 35.000 Dreiecke) nur in der Nähe – auf dem Handy „flüssig“ bis 28 Felder */
       for (const s of this.st.values()) { if (s.npcs) for (const n of s.npcs) { const p = n.gruppe.position, an = Math.hypot(p.x - hx, p.z - hz) < W; n.gruppe.visible = an; if (an) n.schritt(dt); }
