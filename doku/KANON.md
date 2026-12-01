@@ -393,6 +393,8 @@ Zuletzt aktualisiert: 26.11.2026.
     - Hebel 1: NPC- und Gegner-Modelle nach Bedarf statt alle vorab (20,6 MB), ca. 6–7 s Gewinn.
     - Hebel 2: Weltverbindung früher öffnen und die Kacheln um den Helden zuerst laden, ca. 3–5 s.
     - Hebel 3: Musik erst später laden, ca. 1–3 s.
+    - **Entscheidung (Nutzer 1.12.):** Zuerst Hebel 1 und das Entpacken der Modelle in einem Web Worker. Den Erst-Download planen und fertig bauen, aber vorerst ausgeschaltet lassen, nicht live.
+    - Das Ladefenster ist abgenommen (Oberfläche 25e41ec5a): ein Hinweis mit „Download starten“ bzw. „Später“, „WLAN empfohlen“ nur am Handy, bei Updates ab 20 MB mit Nachfrage.
   - Der Render-Server läuft im bezahlten Tarif und schläft nicht.
 
 ## Offen (Fragen an den Nutzer)
