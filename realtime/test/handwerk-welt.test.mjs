@@ -106,9 +106,9 @@ try {
     `Im Rucksack (weit weg von der Werkbank): Bogensehne auf den ungespannten Bogen → Kurzbogen nach ${t3 - t2} ms (${z.text || z.tat}, ${fz && fz.xp} XP)`);
   check(fu && fz && fu.xp > fz.xp && a2.inv.berufe.handwerk >= xp0 + fu.xp + fz.xp, `XP: Werkbank alles in einem Schritt (${fu && fu.xp}), Spannen nur sein Anteil (${fz && fz.xp})`);
   /* nur im Stehen: wer beim Spannen losgeht, bricht ab – nichts verbraucht */
-  const z2 = await mach(a2, "mondkurzbogen_gewoehnlich_spannen"); await schlaf(300); await bei(a2, WERKBANK, 44); const e2 = await ende(a2, 3000); await schlaf(200);
-  check(z2.tat === "start" && e2 && e2.grund === "bewegt" && anzahl(a2, "ungespannt_mondkurzbogen_gewoehnlich") === 1 && anzahl(a2, "mondkurzbogen_gewoehnlich") === 2,
-    `Rucksack-Rezept nur im Stehen: Losgehen bricht ab (${e2 && e2.grund}), nichts verbraucht`);
+  const z2 = await mach(a2, "mondkurzbogen_gewoehnlich_spannen"); await schlaf(300); await bei(a2, WERKBANK, 44); const eb = await ende(a2, 3000); await schlaf(200);
+  check(z2.tat === "start" && eb && eb.grund === "bewegt" && anzahl(a2, "ungespannt_mondkurzbogen_gewoehnlich") === 1 && anzahl(a2, "mondkurzbogen_gewoehnlich") === 2,
+    `Rucksack-Rezept nur im Stehen: Losgehen bricht ab (${eb && eb.grund}), nichts verbraucht`);
   a2.ws.close();
 } catch (e) { check(false, "Ausnahme: " + (e && e.stack || e)); }
 srv.kill(); sb.close(); if (f) console.log(log.split("\n").slice(-20).join("\n"));
