@@ -13,6 +13,7 @@ import { LP_REGEN_SEK, maxLp, SKILLS, levelAus } from "../../shared/kampfwerte";
 import { SPRINT_TICK, erholungJeTick } from "../../shared/sprint";
 import { wirkungenAktiv } from "../../shared/wirkungen";
 import { createServer } from "node:http";
+import { gaesteErlaubt, GAESTE_TEXT } from "../../shared/gaeste";
 import { WebSocketServer, WebSocket } from "ws";
 import { TICK, ZUSTAND_JE, PROTOKOLL, HELDEN, MONSTER, K, setzeStaerke, STAERKE, HELDENSTUFE, HELDENEP, stufeAusEp } from "../../shared/config";
 import { Sim, Eingabe } from "../../shared/sim";
@@ -266,6 +267,8 @@ function updateAnfrage(req: import("node:http").IncomingMessage, res: import("no
     if (SB_URL && SB_KEY) planSpeichern(sb, p).then(fertig).catch((x) => { console.error("Update-Plan speichern (Migration 054 eingespielt?):", (x as Error).message); antwort(200, { ok: true, gemerkt: false, ...zeigen() }); }); else fertig(); }); }
 const http = createServer((req, res) => { // Lebenszeichen für den Anbieter
   if (req.url === "/update") { updateAnfrage(req, res); return; }
+  if (req.url === "/gaeste") { /* Schalter Gastzugang (shared/gaeste.ts): darf man als Gast spielen? Die Anmeldeseite blendet „Als Gast spielen“ sonst aus */
+    res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*", "cache-control": "no-store" }); res.end(JSON.stringify({ an: gaesteErlaubt(process.env.GAESTE), text: GAESTE_TEXT })); return; }
   if (req.url === "/konto/belegt") { /* „Ins Spiel“ auf der Willkommensseite: ist das Konto schon auf einem anderen Gerät? (nur fragen, nichts nehmen) */
     const herkunft = String(req.headers.origin || ""), erlaubt = !HERKUNFT.length || HERKUNFT.includes(herkunft);
     const kopf = { "content-type": "application/json", ...(erlaubt ? { "access-control-allow-origin": herkunft, "access-control-allow-headers": "content-type, authorization", "access-control-allow-methods": "POST, OPTIONS", vary: "Origin" } : {}) };
