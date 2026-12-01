@@ -46,7 +46,7 @@ export class Buehne {
   /** Später in Szenenzeit (Sekunden) – läuft mit der Szene (auch beim Vorspulen und mit angehaltener Uhr) */
   /** Zeitmarke eines Höhepunkts (für die Shot-Liste): console.log("MARKE name t") */
   marke(name: string): void { console.log("MARKE " + name + " " + this.t.toFixed(2)); }
-  spaeter(sek: number, tun: () => void): void { this.warten.push({ t: this.t + sek, tun }); }
+  spaeter(tun: () => void, sek: number): void { this.warten.push({ t: this.t + sek, tun }); } /* Reihenfolge wie setTimeout(tun, …), Zeit in Sekunden */
   private warten: { t: number; tun: () => void }[] = [];
   held(aussehen: Held["aussehen"], teile: string[], waffe: Held["waffe"] = "schwert"): Figur {
     const f = heldenFigur3D(this.motor.szene, "held.krieger", HOEHE, { aussehen, waffe, ich: true }, () => teile); this.figuren.push(f); return f; }
