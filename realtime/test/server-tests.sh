@@ -115,6 +115,8 @@ TESTS=(
   seo-kopf
   statistik
   statistik-welt
+  rucksack-faecher
+  messer
   update
   update-welt
   tod-welt
