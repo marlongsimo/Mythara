@@ -108,6 +108,11 @@ export function trankExtraMit(f: typeof trankExtra): void { trankExtra = f; }
 /** Essen: höchstens ein Bissen je 3 Ticks (1,5 s) */
 /** Text des Heilers bei vollem Leben (index.ts heilenMit) */ export const VOLLES_LEBEN = "Du hast schon volles Leben.";
 const BISSEN_MS = 1500, bissenZuletzt = new Map<string, number>();
+/** Tränke im Kampf: eine eigene Sperre von 3 Ticks, getrennt vom Essen (Essen und Trank im selben Takt gehen) – außerhalb des Kampfs keine */
+const TRANK_MS = 1500, trankZuletzt = new Map<string, number>();
+/** Essen oder Trank im Kampf: den nächsten Angriff des Helden verschieben (index.ts → shared/sim.ts angriffVerzoegern) */
+let kampfTakt: (nutzer: string) => void = () => {};
+export function kampfTaktMit(f: typeof kampfTakt): void { kampfTakt = f; }
 /** Heilende Stellen: wann zuletzt gebetet (Stelle:Konto → Zeit) */
 const gebetet = new Map<string, number>();
 /** index.ts meldet, wie man erkennt, ob ein Konto gerade kämpft (Einzelkampf gebunden oder ein Gegner hat es im Ziel) */
@@ -224,12 +229,14 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
         const essen = Boolean(V && V.art === "Essen"), bissen = bissenZuletzt.get(s.nutzer) || 0;
         if (!G || !V) fehler = "Das kann man nicht trinken.";
         else if (essen && jetzt - bissen < BISSEN_MS) fehler = "Du kaust noch."; /* Essen: kleine Abklingzeit je Bissen (3 Ticks) */
+        else if (!essen && kampfPruefer(s.nutzer) && jetzt - (trankZuletzt.get(s.nutzer) || 0) < TRANK_MS) fehler = "Du trinkst noch."; /* Trank im Kampf: eigene Sperre (3 Ticks) */
         else { const r0 = !V.heilt.fest && !V.heilt.anteil ? null : await heiler(s.nutzer, V); /* #133: Tränke ohne Heilung (Atemtrank, Moorfeuer …) gehen auch mit vollem Leben */
           /* Essen mit Wirkung (Fischsuppe …): auch mit vollem Leben – dann nur die Wirkung */
           const r = r0 && "fehler" in r0 && (V.wirkung || V.ausdauer || V.nebenAuf) && r0.fehler === VOLLES_LEBEN ? null : r0;
           if (r && "fehler" in r) fehler = r.fehler;
           else if (trankNehmen(H.sb, s.nutzer, fach) !== G.trank) fehler = "Der Trank ist nicht mehr da.";
           else { if (essen) bissenZuletzt.set(s.nutzer, jetzt); if (r) r.anwenden();
+            if (kampfPruefer(s.nutzer)) { if (!essen) trankZuletzt.set(s.nutzer, jetzt); kampfTakt(s.nutzer); } /* im Kampf: kostet 3 Ticks – der nächste Angriff wartet, das Ziel bleibt */
             if (V.ausdauer || V.kostet) trankExtra(s.nutzer, V.ausdauer || 0, V.kostet || 0); /* #133 */
             const wirkungen = V.nebenAuf ? trankWirkungWeg(H.sb, s.nutzer) : V.wirkung ? wirkungSetzen(H.sb, s.nutzer, V.wirkung) : undefined;
             if (V.flaeschchen) aufnehmen(H.sb, s.nutzer, "leeres_flaeschchen", 1); /* das leere Fläschchen kommt zurück */
