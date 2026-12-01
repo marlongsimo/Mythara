@@ -33,7 +33,7 @@ console.log("\nStationen");
 const S = ["esse_kielmund", "amboss_kielmund", "werkbank_kielmund", "herd_kielmund_taverne", "raeucherhuette_kielmund", "kessel_kielmund"].map((id) => WERKSTAETTEN.find((w) => w.id === id));
 check(S.every(Boolean), "Esse, Amboss, Werkbank, Herd (Taverne), Räucherhütte (Hafen), Kessel (Fischerquartier)");
 { const weg = S.filter((W) => { for (let r = 1; r <= 3; r++) for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) { const x = Math.floor(W.x) + dx + 0.5, y = Math.floor(W.y) + dy + 0.5; if (frei(x, y) && Math.hypot(x - W.x, y - W.y) <= HANDWERK_WEIT && werkstattErreichbar(x, y, W)) return false; } return true; }).map((W) => W.id);
-  welt(O && O.stationen.every((s) => S.some((W) => W.id === s.id && Math.hypot(W.x - s.x, W.y - s.y) < 0.01)) && !weg.length, `an Welts Plätzen, jede zu Fuß erreichbar (${weg.join(", ") || "alle"})`); }
+  welt(O && O.stationen.every((s) => /^(esse|amboss)_/.test(s.id) /* #227: Esse und Amboss stehen am Modell im Bauplan (test/werkstatt-modelle.test.mjs), nicht an Welts Platz in der Tür */ || S.some((W) => W.id === s.id && Math.hypot(W.x - s.x, W.y - s.y) < 0.01)) && !weg.length, `an Welts Plätzen, jede zu Fuß erreichbar (${weg.join(", ") || "alle"})`); }
 
 console.log("\nWachen, Wahrzeichen und Hafenleben");
 const N = Object.values(LAEDEN).filter((l) => IN(l.x, l.y) && l.nurReden);
