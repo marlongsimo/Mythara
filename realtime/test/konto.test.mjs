@@ -1,5 +1,6 @@
 /* Konto und Spielstand der Splitterlande im Browser, gegen eine nachgebildete Datenbank (die echte wird hier nie angesprochen).
    Die Nachbildung verhält sich wie Migration 034: je Konto ein Stand mit Version; veraltete Version = Konflikt. Sie lebt im Browser-Speicher unter „fake_db“. */
+import { ausliefern } from "./ausliefern.mjs";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url), { chromium } = require("playwright");
 const URL0 = "http://localhost:8765/echtzeit/"; let fehler = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) fehler++; };
@@ -16,7 +17,7 @@ const FAKE = `window.supabase = { createClient() { const L = (k) => JSON.parse(s
       if (fn === "rpg_echtzeit_laden") return { data: k.stand ? { stand: k.stand, version: k.version } : { stand: {}, version: 0 }, error: null };
       if (fn === "rpg_echtzeit_speichern") { if (k.stand && a.p_version !== k.version) return { data: { ok: false, konflikt: true, stand: k.stand, version: k.version }, error: null }; k.stand = a.p_stand; k.version = (k.stand ? k.version : 0) + 1; S("fake_db", d); return { data: { ok: true, version: k.version }, error: null }; }
       return { data: null, error: { message: "unbekannt " + fn } }; } }; } };`;
-const br = await chromium.launch(), ctx = await br.newContext({ viewport: { width: 1100, height: 650 } }), p = await ctx.newPage(), f = []; p.on("pageerror", (e) => f.push(String(e)));
+const br = await chromium.launch(), ctx = await br.newContext({ viewport: { width: 1100, height: 650 } }), p = await ctx.newPage(), f = []; await ausliefern(ctx); /* ohne eigenen Webserver (CI) */ p.on("pageerror", (e) => f.push(String(e)));
 await ctx.route("**/vendor/supabase-js-*.js", (r) => r.fulfill({ contentType: "text/javascript", body: FAKE }));
 const dorf = async (pfad = "") => { await p.goto(URL0 + pfad); await p.waitForFunction(() => window.EZD || (window.EZW && window.EZW.szene) || window.EZO || document.querySelector("#my-gast-start"), null, { timeout: 20000 }); await p.waitForTimeout(700); };
 const imSpiel = async () => { await p.waitForFunction(() => window.EZD || (window.EZW && window.EZW.szene), null, { timeout: 20000 }); await p.waitForTimeout(700); };
