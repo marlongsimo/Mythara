@@ -83,6 +83,16 @@ try {
     check(neu[0] === alt[1] && neu[1] === alt[0], `Mit dem Finger: Fach 1 auf Fach 2 → getauscht (${alt.slice(0, 2).join(",")} → ${neu.slice(0, 2).join(",")})`);
     check(await anna.evaluate(() => ![...document.querySelectorAll(".ez-aktionen")].some((m) => m.offsetParent)), "Kein Menü vom langen Drücken beim Ziehen"); }
   const g0 = await anna.$('#ez-rucksacktab .twahl'); check(!g0, "Nach dem Ziehen kein versehentliches Antippen (keine Auswahl offen)");
+  /* Tippen zum Fallenlassen (Wunsch des Nutzers 01.12.): Knopf an → kurzer Tipp lässt fallen; Shift + Klick am PC; gemerkt */
+  { const alt = await ordnung(); await anna.click('#ez-rucksacktab .tfallen'); await anna.waitForTimeout(200);
+    const an = await anna.evaluate(() => ({ knopf: document.querySelector("#ez-rucksacktab .tfallen").classList.contains("an"), rand: document.getElementById("ez-rucksacktab").classList.contains("tippfallen"), merk: localStorage.getItem("ez_tipp_fallen") }));
+    check(an.knopf && an.rand && an.merk === "1", `Tippen zum Fallenlassen an: Knopf leuchtet, roter Rand, gemerkt (${JSON.stringify(an)})`);
+    await anna.click('#ez-rucksacktab .ifeld[data-wo="r0"]'); const neu = await warteNeu(alt);
+    check(neu.length === alt.length - 1 && !neu.includes(alt[0]) || neu.filter((g) => g === alt[0]).length < alt.filter((g) => g === alt[0]).length, `Tipp lässt fallen (${alt.join(",")} → ${neu.join(",")})`);
+    await anna.click('#ez-rucksacktab .tfallen'); await anna.waitForTimeout(200);
+    const alt2 = await ordnung(); await anna.click('#ez-rucksacktab .ifeld[data-wo="r0"]', { modifiers: ["Shift"] }); const neu2 = await warteNeu(alt2);
+    check(neu2.length === alt2.length - 1, `Aus, aber Shift + Klick lässt fallen (${alt2.join(",")} → ${neu2.join(",")})`);
+    check(await anna.evaluate(() => localStorage.getItem("ez_tipp_fallen") === "0" && !document.getElementById("ez-rucksacktab").classList.contains("tippfallen")), "Wieder aus: kein roter Rand, gemerkt"); }
   check(!fehlerSeite.length, "Keine Fehler im Browser " + fehlerSeite.join(" | "));
 } catch (e) { check(false, "Abbruch: " + (e && e.stack || e)); }
 await br.close(); srv.kill(); sb.close(); if (fehler) console.log(log.slice(-2500));

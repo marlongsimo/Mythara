@@ -830,6 +830,10 @@
     :is(.kreuz .ifeld, .tab-rucksack .traster .ifeld, .seitentab .traster .ifeld, .seitentab .tplatz .ifeld, .tab-stil .swaffe) > img.dbild { position: absolute; inset: 0; z-index: 1; margin: auto; width: 86%; height: 86%; max-width: none; max-height: none; aspect-ratio: auto; object-fit: contain; will-change: auto; transform: none; }
     :is(.kreuz .ifeld, .tab-rucksack .traster .ifeld, .seitentab .ifeld) .menge { z-index: 2; }
     .tab-rucksack .traster .ifeld .menge { position: absolute; z-index: 1; left: 5px; right: auto; top: 3px; bottom: auto; font: 700 11.5px Inter, sans-serif; }
+    /* Tippen zum Fallenlassen (Wunsch des Nutzers 01.12.): Knopf oben im Rucksack; an = leuchtet, roter Rand */
+    .tab-rucksack .tfallen { flex: none; width: 28px; height: 28px; margin-left: 4px; padding: 4px; display: grid; place-items: center; border-radius: 7px; border: 1.5px solid #6a5232; background: #1a140d; color: #b9a57c; cursor: pointer; }
+    .tab-rucksack .tfallen svg { width: 100%; height: 100%; } .tab-rucksack .tfallen.an { color: #fff0d0; border-color: #ff7a5a; background: radial-gradient(#b2361f, #5e140a); box-shadow: 0 0 10px rgba(255,110,70,.8); }
+    .seitentab.tab-rucksack.tippfallen { outline: 3px solid #ff4a2e; outline-offset: -5px; box-shadow: 0 0 20px rgba(255,74,46,.7), inset 0 0 22px rgba(255,60,30,.45); }
     .tab-rucksack .traster .ifeld.gewaehlt, .tab-rucksack .traster .ifeld.ziel { background: #ffe08a; } .tab-rucksack .traster .ifeld.benutzt { background: #ffffff; } .tab-rucksack .traster .ifeld.zieht { opacity: .35; }
     .tab-stil .tinhalt { gap: 8px; } .tab-stil .kopf { gap: 10px; }
     .tab-stil .swaffe { --f: 6px; flex: none; position: relative; width: 38px; height: 38px; display: grid; place-items: center; background: #b08a3c; clip-path: polygon(var(--f) 0, calc(100% - var(--f)) 0, 100% var(--f), 100% calc(100% - var(--f)), calc(100% - var(--f)) 100%, var(--f) 100%, 0 calc(100% - var(--f)), 0 var(--f)); }
