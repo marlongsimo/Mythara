@@ -11,9 +11,9 @@
 process.env.ANKERHOLM = "0"; process.env.HANDWERK_TICK_MS = "10"; process.env.HANDWERK_GLUT = "0";
 import { build } from "esbuild"; import { fileURLToPath } from "node:url"; import path from "node:path"; import fs from "node:fs";
 const HIER = path.dirname(fileURLToPath(import.meta.url)), AUS = path.join(HIER, "messer.gebaut.mjs");
-await build({ stdin: { contents: `export * as H from "../server/src/handwerk.ts"; export * as I from "../server/src/inventar.ts"; export { GEGENSTAENDE } from "../shared/gegenstaende.ts"; export { REZEPTE, rezept, rucksackRezepte, MESSER } from "../shared/handwerk.ts";`, resolveDir: HIER, loader: "ts" },
+await build({ stdin: { contents: `export * as H from "../server/src/handwerk.ts"; export * as I from "../server/src/inventar.ts"; export { GEGENSTAENDE } from "../shared/gegenstaende.ts"; export { REZEPTE, rezept, rucksackRezepte, MESSER, werkTat } from "../shared/handwerk.ts"; export { arbeitPruefen } from "../shared/arbeit.ts";`, resolveDir: HIER, loader: "ts" },
   bundle: true, platform: "node", format: "esm", outfile: AUS, logLevel: "error" });
-const { H, I, GEGENSTAENDE, REZEPTE, rezept, rucksackRezepte, MESSER } = await import(AUS + "?" + Date.now()); fs.unlinkSync(AUS);
+const { H, I, GEGENSTAENDE, REZEPTE, rezept, rucksackRezepte, MESSER, werkTat, arbeitPruefen } = await import(AUS + "?" + Date.now()); fs.unlinkSync(AUS);
 let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t); if (!ok) f++; return ok; };
 const echt = Boolean(GEGENSTAENDE[MESSER]); if (!echt) GEGENSTAENDE[MESSER] = { id: MESSER, name: "Messer", art: "Werkzeug", seltenheit: "anfaenger" };
 console.log(`\nMesser (${echt ? "Gegenstand eingetragen" : "Gegenstand fehlt noch – für den Test angelegt"})`);
@@ -69,5 +69,9 @@ console.log("\n„Benutzen auf“: Auswahl vom Server (beide Richtungen)");
   check(wahl("stamm_tanne", "bogensehne").tat === "nein" && /Nichts/.test(wahl("stamm_tanne", "bogensehne").text), "Holz auf Sehne: nichts passiert");
   check(/nicht im Rucksack/.test(wahl(MESSER, "stamm_eibe").text || ""), "was nicht im Rucksack liegt: abgelehnt");
   check(/Konto/.test((nachrichten.length = 0, H.handwerkWahl({ ...s, gast: true }, MESSER, "stamm_tanne"), nachrichten[0] || {}).text || ""), "Gast: nur mit Konto"); }
+
+console.log("\nBewegung");
+check(werkTat(rezept(TEIL)) === "messer" && werkTat(rezept(SPANNEN)) === "spannen" && werkTat(rezept(BOGEN)) === "schnitzen", "Werk-Art: Schnitzen im Rucksack „messer“, Spannen „spannen“, Werkbank wie bisher „schnitzen“");
+check(arbeitPruefen({ a: "werken", c: "schnitzen", l: "werkstueck.stamm" }).l === "werkstueck.stamm" && !arbeitPruefen({ a: "werken", l: "waffe.eidschwert" }).l && !arbeitPruefen({ a: "werken", l: "werkstueck../x" }).l, "Meldung an andere: Werkstück in der linken Hand (nur werkstueck.*)");
 
 console.log(f ? `\n#221 Messer: ${f} FEHLER` : "\n#221 Messer: alles in Ordnung"); process.exit(f ? 1 : 0);
