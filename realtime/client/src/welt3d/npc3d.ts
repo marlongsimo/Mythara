@@ -65,6 +65,12 @@ const gpuWarte: THREE.Texture[] = [], gpuGesehen = new WeakSet<THREE.Texture>();
 /** die Bilder eines geladenen Modells vormerken (je Bild eins auf die Grafikkarte, npcGpuSchritt) */
 export function gpuVormerken(o: THREE.Object3D): void { o.traverse((q) => { const m = (q as THREE.Mesh).material; if (!m) return; for (const mat of Array.isArray(m) ? m : [m]) for (const v of Object.values(mat)) if (v && (v as THREE.Texture).isTexture && !gpuGesehen.has(v as THREE.Texture)) { gpuGesehen.add(v as THREE.Texture); gpuWarte.push(v as THREE.Texture); } }); }
 /** je Bild: höchstens ein Bild auf die Grafikkarte, und nur, wenn das letzte Bild nicht schon knapp war (dt in s) */
+/** der Zeichner der Welt (für das Übersetzen der Shader neuer Figuren im Hintergrund, setzt der Motor) */
+let zeichner: { r: THREE.WebGLRenderer; kamera: THREE.Camera; szene: THREE.Scene } | null = null;
+export function npcZeichner(r: THREE.WebGLRenderer, kamera: THREE.Camera, szene: THREE.Scene): void { zeichner = { r, kamera, szene }; }
+/** Shader eines neuen Modells übersetzen, bevor es zu sehen ist – mit compileAsync parallel und ohne den Hauptstrang anzuhalten (sonst ruckelt das erste Bild mit ihm) */
+async function vorUebersetzen(o: THREE.Object3D): Promise<void> { const z = zeichner; if (!z) return; const r = z.r as THREE.WebGLRenderer & { compileAsync?: (o: THREE.Object3D, k: THREE.Camera, s?: THREE.Scene) => Promise<unknown> };
+  if (!r.compileAsync) return; try { await Promise.race([r.compileAsync(o, z.kamera, z.szene), new Promise((ok) => setTimeout(ok, 3000))]); } catch { /* dann beim ersten Zeichnen */ } }
 export function npcGpuSchritt(r: THREE.WebGLRenderer, dt: number): void { if (!gpuWarte.length || dt > 1 / 40) return; const t = gpuWarte.shift()!; try { r.initTexture(t); } catch { /* egal: dann beim ersten Zeichnen */ } }
 
 /** Ein Dorfbewohner als 3D-Modell: gruppe steht in der Welt; ersatz (das Bild) wird ausgeblendet, sobald das Modell da ist */
@@ -76,8 +82,9 @@ export class Npc3D {
   constructor(readonly datei: string, private ersatz?: THREE.Object3D, private hoehe = HOEHE) { this.gruppe.userData.npc3d = this; offen.add(this); weiter(); }
   /** jetzt laden (einmal) */
   laden(): Promise<void> { if (this.ladend) return this.ladend; offen.delete(this); vorgeladen.add(this.datei); laufend.add(this);
-    return (this.ladend = vorlage(this.datei).then((v) => { const w = SkeletonUtils.clone(v.szene); w.scale.setScalar(this.hoehe / 1.8);
+    return (this.ladend = vorlage(this.datei).then(async (v) => { const w = SkeletonUtils.clone(v.szene); w.scale.setScalar(this.hoehe / 1.8);
       w.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; } });
+      await vorUebersetzen(w);
       this.wurzel = w; this.clips = v.clips; this.mixer = new THREE.AnimationMixer(w); this.gruppe.add(w); w.rotation.y = this.dreh;
       if (this.ersatz) this.ersatz.visible = false; this.spiele(this.soll || "ruhe"); }).catch((e) => console.warn("3D-Dorfbewohner:", e)).finally(() => { laufend.delete(this); })); }
   private soll = "";
