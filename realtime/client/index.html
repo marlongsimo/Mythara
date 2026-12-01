@@ -976,6 +976,10 @@
     .wertefenster dl { margin: 0; display: grid; grid-template-columns: auto auto; gap: 1px 12px; align-content: center; }
     .wertefenster dt { grid-column: 1 / -1; font: 600 11.5px Cinzel, Georgia, serif; color: #e9cf8e; margin-top: 7px; } .wertefenster dt:first-child { margin-top: 0; }
     .wertefenster dd { display: contents; } .wertefenster dd span { color: #cdb98a; white-space: nowrap; } .wertefenster dd b { font: 700 12.5px Inter, sans-serif; color: #fff3cf; text-align: right; white-space: nowrap; } .wertefenster dd b.minus { color: #e48a7a; } .wertefenster dd b.null { color: #8a7a5a; font-weight: 400; }
+    /* #71 Handel: Rucksack gesperrt geöffnet – ohne ✕, Hinweiszeile, schon ganz angebotene Fächer blass, nicht handelbare ausgegraut */
+    .seitentab.handel .tzu { display: none; } .seitentab.handel { box-shadow: 0 0 0 2px #5fd06a55, 0 8px 30px rgba(0,0,0,.6); }
+    .seitentab .tuebernahme { margin: 0 0 6px; padding: 4px 8px; border: 1px solid #3f7a44; border-radius: 4px; background: rgba(40,80,40,.35); color: #c8f0b8; font: 600 11.5px Inter, sans-serif; text-align: center; }
+    .seitentab .ifeld.imhandel { opacity: .3; } .seitentab .ifeld.aus { opacity: .35; filter: grayscale(1); }
     .wertefenster dl { max-height: 100%; overflow-y: auto; } .wertefenster dd span.wbes { grid-column: 1 / -1; white-space: normal; font-size: 11.5px; line-height: 1.35; color: #d8f0c8; } .wertefenster dd span.wbes i { font-style: normal; color: #e9cf8e; } /* #197 */
     .tafel.untersuchen .iwerte .ibes { color: #c8f0b8; } /* #197: Besonderheiten */
     .wertefenster.eng { padding: 8px 9px; gap: 6px; font-size: 11.5px; } .wertefenster.eng dd b { font-size: 11.5px; } .wertefenster.eng .wrumpf { gap: 7px; } .wertefenster.eng dl { gap: 0 7px; } .wertefenster.eng dt { margin-top: 4px; }
@@ -1119,6 +1123,18 @@
     @media (min-height: 700px) { .seitentab.tab-stil .stile.pergament .stil { padding: 9px 10px; } .seitentab.tab-stil .stile.pergament .stil b { font-size: 15px; } .seitentab.tab-stil .kipp small { display: block; } }
       /* ===== Rechte Leiste und Werte-Balken (25.11.2026) ===== */
     #ez-leiste-r { display: none; }
+    /* Wunsch des Nutzers (01.12., Vorbild OSRS): beide Leisten rechts, kleiner; die linke Leiste ohne Rahmen-Abstand zur rechten */
+    body.welt3d.hud-rechts #ez-leiste, body.welt3d.hud-rechts #ez-leiste-r { padding: 6px 5px; border-radius: 12px; }
+    /* Fächer quadratisch und gleichmäßig (Wunsch des Nutzers 01.12.): Zeilen nach dem Inhalt, nicht gestreckt */
+    body.hud-rechts .seitentab .traster { grid-template-rows: none; grid-auto-rows: auto; align-content: start; flex: none; } body.hud-rechts .tab-rucksack .tinhalt { container-type: size; } body.hud-rechts .tab-rucksack .traster { --rz: min(calc((100cqw - 15px) / 4), calc((100cqh - 44px - 25px) / 6)); grid-template-columns: repeat(4, var(--rz)); grid-auto-rows: var(--rz); gap: 5px; justify-content: center; flex: none; overflow: visible; } body.hud-rechts .tab-rucksack .traster .ifeld { aspect-ratio: auto; width: var(--rz); height: var(--rz); } /* 4 × 6 große Fächer (Wunsch des Nutzers), bei wenig Höhe scrollt es */
+    /* Skills im schmalen Seitenfenster rechts: 3 Spalten wie OSRS, oben ausgerichtet, große Kacheln */
+    body.hud-rechts .seitentab .sraster { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; align-content: start; flex: none; overflow-y: auto; } body.hud-rechts .seitentab .sraster .skachel { aspect-ratio: 1.7; height: auto; display: flex; align-items: center; justify-content: center; gap: 4%; padding: 0 5% 3px; }
+    body.hud-rechts .seitentab .sraster .skachel img { width: auto; height: 82%; aspect-ratio: 1; flex: none; } /* Symbol links, Level rechts – beide mittig auf einer Linie (Wunsch des Nutzers, wie OSRS) */
+    body.hud-rechts .seitentab .sraster .skachel em { position: relative; right: auto; bottom: auto; min-width: 1.4em; text-align: center; font-size: 16px; } body.hud-rechts .seitentab .sraster { flex: 1; min-height: 0; } body.hud-rechts .seitentab .sfuss.leer { grid-template-columns: 1fr; } body.hud-rechts .seitentab .sfuss.leer small { text-align: left; margin-top: 0; }
+    body.hud-rechts .tab-quests .qreiter button { white-space: nowrap; font-size: 11px; letter-spacing: 0; padding: 4px 3px; } /* „Abgeschlossen 1“ in einer Zeile */
+    body.hud-rechts .tab-rucksack.handel .traster { --rz: min(calc((100cqw - 15px) / 4), calc((100cqh - 44px - 25px - 36px) / 6)); } /* Handel: Platz für die Hinweiszeile */
+    /* Maßstab der Oberfläche in Bildpunkten (uimass.ts, --uz ≈ 0,7 am Handy): HUD-Teile verkleinert, die 3D-Welt nicht */
+    body.welt3d #ez-leiste, body.welt3d #ez-leiste-r, body.welt3d #ez-kartenrahmen, body.welt3d .ez-chat, body.welt3d .seitentab, body.welt3d .wertefenster, .ez-handel, body.welt3d #ez-konto > .tafel, body.welt3d #ez-kampfart, #ez-updateband, #ez-einsteiger { zoom: var(--uz, 1); }
     body.welt3d #ez-leiste-r { position: fixed; z-index: 6; right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: var(--a, 8px);
       padding: 8px 6px; border-radius: 16px; border: 2px solid #8a6a32; background: linear-gradient(rgba(48,38,26,.92), rgba(26,20,13,.92)); box-shadow: inset 0 0 0 1px #2a1e0e, 0 6px 18px rgba(0,0,0,.55); }
     body.welt3d #ez-leiste-r button { position: relative; width: var(--g, 46px); height: var(--g, 46px); padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #f0d48a;
