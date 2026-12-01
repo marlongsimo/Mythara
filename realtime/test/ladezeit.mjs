@@ -74,6 +74,7 @@ try {
     if (process.env.GROSS) { const art = new Map(); for (const a of bisBereit) { const k = (/\.(\w+)(\?|$)/.exec(new URL(a.url).pathname) || [, "?"])[1] + " " + (new URL(a.url).pathname.split("/").slice(-2, -1)[0] || ""); const v = art.get(k) || [0, 0]; v[0]++; v[1] += a.bytes; art.set(k, v); }
       if (process.env.GROSS === "2") for (const a of bisBereit.filter((a) => /welt\/.*webp/.test(a.url)).slice(0, 80)) console.log("     ", Math.round((a.t0 - t0) * 1000), Math.round(a.bytes / 1024), a.url.replace(/^.*?echtzeit\//, ""));
       for (const [k, v] of [...art].sort((x, y) => y[1][1] - x[1][1]).slice(0, 15)) console.log("   ", k.padEnd(30), v[0], Math.round(v[1] / 1024) + " KB"); }
+    if (process.env.ALLE_LISTE) require("fs").writeFileSync(process.env.ALLE_LISTE, JSON.stringify([...anfragen.values()].filter((a) => a.ende).map((a) => [a.url.replace(/^http:\/\/localhost:8764\//, "").replace(/\?.*$/, ""), a.bytes, Math.round((a.t0 - t0) * 1000), (a.ende - t0) * 1000 <= m.bereit]))); /* #215: alle Anfragen */
     if (fehler.length) console.log("   Fehler:", fehler.slice(0, 3).join(" | "));
     await ctx.close(); }
 } finally { await br.close(); srv.kill(); sb.close(); web.close(); }
