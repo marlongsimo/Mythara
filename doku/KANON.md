@@ -403,6 +403,8 @@ Zuletzt aktualisiert: 26.11.2026.
   - **Trainingsbogen** herstellbar ab Handwerk 1.
   - **Messer:** beim Handwerker kaufbar und schmiedbar aus 1 Kupferbarren ab Schmieden 1.
   - **Werkbank-Menü** mit Reitern.
+  - „Benutzen auf“ geht in beide Richtungen (Messer↔Holz, Bogen (u)↔Sehne). Danach erscheint das Mengenfenster als Overlay über dem Chat, mit Auswahl des Ergebnisses und 1/5/10/X/Alle. Der ungespannte Bogen heißt „Bogen (u)“.
+  - Neue Bewegungen „schnitzen“ und „bogen_spannen“ (Figuren).
 
 ## Offen (Fragen an den Nutzer)
 
