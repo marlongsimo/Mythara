@@ -82,9 +82,15 @@ jobs:
           bash $P/warten.sh Windows $((vorher + 2)) 120; ok=$?
           echo "--- Ausgabe zweiter Start:"; cat $P/start2.txt
           taskkill //IM riftmere.exe > /dev/null 2>&1; sleep 3; taskkill //F //IM riftmere.exe > /dev/null 2>&1
-          echo "### Absturz-Test Windows: $([ $ok = 0 ] && echo bestanden || echo NICHT bestanden)" >> "$GITHUB_STEP_SUMMARY"
-          grep "Versuch" $P/start2.txt | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
-          exit $ok
+          # Der echte Fehler tritt nur manchmal auf; deshalb zusätzlich drei absichtliche Fehlstarts (nur Debug-Bau)
+          RIFTMERE_TEST_FEHLSTART=3 "$EXE" > $P/start3.txt 2>&1 &
+          bash $P/warten.sh Windows $((vorher + 3)) 120; ok3=$?
+          echo "--- Ausgabe Start mit drei Fehlstarts:"; cat $P/start3.txt
+          grep -q "Versuch 3/10" $P/start3.txt || ok3=1
+          taskkill //IM riftmere.exe > /dev/null 2>&1; sleep 3; taskkill //F //IM riftmere.exe > /dev/null 2>&1
+          echo "### Absturz-Test Windows: Neustart nach Absturz $([ $ok = 0 ] && echo bestanden || echo NICHT bestanden), Neuversuch nach 3 Fehlstarts $([ $ok3 = 0 ] && echo bestanden || echo NICHT bestanden)" >> "$GITHUB_STEP_SUMMARY"
+          grep -h "Versuch" $P/start2.txt $P/start3.txt | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
+          [ $ok = 0 ] && [ $ok3 = 0 ]
 
   ios:
     # ohne: heutige App-Store-Version · appbound: Test-Adresse direkt · echt: vorbereitete Einstellung (Info.plist + Konfiguration),

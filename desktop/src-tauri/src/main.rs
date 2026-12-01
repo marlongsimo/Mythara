@@ -121,10 +121,16 @@ const PAUSE_MS: u64 = 1500;
 fn fenster_mit_neuversuch(app: &AppHandle) -> Result<(), String> {
     let mut fehler = String::new();
     for versuch in 1..=VERSUCHE {
-        match fenster_bauen(app) {
+        // Nur im Debug-Bau (Absturz-Test): RIFTMERE_TEST_FEHLSTART=n lässt die ersten n Versuche absichtlich scheitern
+        #[cfg(debug_assertions)]
+        let gewollt = std::env::var("RIFTMERE_TEST_FEHLSTART").ok().and_then(|n| n.parse::<u32>().ok()).unwrap_or(0) >= versuch;
+        #[cfg(not(debug_assertions))]
+        let gewollt = false;
+        let ergebnis = if gewollt { Err("Test: Fehlstart".to_string()) } else { fenster_bauen(app).map_err(|e| e.to_string()) };
+        match ergebnis {
             Ok(()) => return Ok(()),
             Err(e) => {
-                fehler = e.to_string();
+                fehler = e;
                 eprintln!("Riftmere: Fenster konnte nicht erstellt werden (Versuch {versuch}/{VERSUCHE}): {fehler}");
                 if let Some(f) = app.get_webview_window(FENSTER) {
                     let _ = f.destroy();
