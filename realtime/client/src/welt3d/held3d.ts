@@ -10,6 +10,7 @@
  * Abschaltbar je Gerät: ?held3d=0 (wieder an: ?held3d=1).
  * Schnittstelle wie FigurLeinwand: stelle, blick, blickWinkel, setze, angriff, sterben, sichtbar, schritt, entfernen, geladen, bild.gruppe.
  */
+import { schattenFleck } from "./fleck";
 import { TICK } from "../../../shared/kampfwerte";
 import { TeleportEffekt } from "../echt3d/darsteller";
 import { Aufladung, SPLITTER_VIOLETT } from "../echt3d/aufladung";
@@ -91,7 +92,7 @@ export class Held3D {
   fertig: (() => void) | null = null; private effekt: TeleportEffekt | null = null; private skala = 1;
   /** held: eigener Held oder Mitspieler (gefärbt, nur getragene Teile); gegner: ein Gegner-Modell (alle Teile, z. B. Dolch und Beuteschild) */
   constructor(private szene: THREE.Scene, private hoehe: number, private held: (Held & { ich?: boolean }) | null, private waffenQuelle?: (() => string[]) | null, private gegner?: { datei: string; angriff: string; ersatz: string; mass?: number; stile?: string[]; namen?: Record<string, string> }) {
-    this.ersatz = new FigurLeinwand(szene, gegner ? gegner.ersatz : "", hoehe, held, waffenQuelle, true /* Bilder erst laden, wenn das 3D-Modell scheitert */); this.ersatz.aus = true; /* kein 2D-Bild, während das Modell lädt – nur wenn es nicht lädt */ szene.add(this.bild.gruppe);
+    this.ersatz = new FigurLeinwand(szene, gegner ? gegner.ersatz : "", hoehe, held, waffenQuelle, true /* Bilder erst laden, wenn das 3D-Modell scheitert */); this.ersatz.aus = true; /* kein 2D-Bild, während das Modell lädt – nur wenn es nicht lädt */ szene.add(this.bild.gruppe); schattenFleck(this.bild.gruppe, ((gegner && gegner.mass) || hoehe) / 1.8); /* Handy: Fleck statt Schatten (Held, Mitspieler, Gegner) */
     /* angelegte Teile (Waffe, Schild, Rüstung) gleich mitladen – nicht erst nach dem Grundmodell: dann stehen Held und Ausrüstung zusammen da */
     const fehlschlag = (e: unknown) => { console.warn("3D-Figur:", e); this.ersatz.aus = false; this.ersatz.jetztLaden(); this.ersatz.sichtbar(this.an); };
     if (gegner || !held) { vorlage(gegner ? gegner.datei : "") .then((v) => this.aufbauen(v)).catch(fehlschlag); return; }

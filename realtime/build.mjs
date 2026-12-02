@@ -17,6 +17,7 @@ writeFileSync(aus + "willkommen.html", readFileSync("client/willkommen.html", "u
 writeFileSync(aus + "datenschutz.html", readFileSync("client/datenschutz.html", "utf8").replaceAll("__V__", v)); /* Datenschutzerklärung Riftmere */
 writeFileSync(aus + "impressum.html", readFileSync("client/impressum.html", "utf8").replaceAll("__V__", v)); /* Impressum Riftmere */
 writeFileSync(aus + "download.html", readFileSync("client/download.html", "utf8").replaceAll("__V__", v)); /* Desktop-App laden (Mac/Windows, Links auf das neueste GitHub-Release) */
+writeFileSync(aus + "bestenliste.html", readFileSync("client/bestenliste.html", "utf8").replaceAll("__V__", v)); /* Bestenliste (öffentlich, von der Startseite verlinkt) */
 writeFileSync(aus + "wache-9gv41g35qkwx.html", readFileSync("client/wache-9gv41g35qkwx.html", "utf8").replaceAll("__V__", v)); /* Admin-Seite (nicht verlinkt) */
 writeFileSync(aus + "start.css", readFileSync("client/start.css", "utf8"));
 writeFileSync(aus + "start-passen.js", readFileSync("client/start-passen.js", "utf8"));
