@@ -463,7 +463,7 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - **Kapitel je Ausgabe** und „Was sich zu ändern lohnt“ (Pakete A/B/C) siehe Leitfaden.
 
 ## Meister-Zeichen (Nutzer, 02.12.2026) – Etappe 3 (18.01.)
-- Skill auf Stufe 100 → Meister-Zeichen (Schulterstück, eigener Platz „Zeichen“), Serie der 15 Modelle freigegeben. Konzept (verbindlich): `doku/konzepte/meister-zeichen.md` (Fassung Konzept-Chat, vom Nutzer abgesegnet).
+- Skill auf Stufe 100 → Meister-Zeichen (Schulterstück, eigener Platz „Zeichen“), Serie der 15 Modelle freigegeben. Konzept (verbindlich): `doku/konzepte/meister-zeichen.md` (Fassung Konzept-Chat, vom Nutzer abgesegnet). Die 15 Modelle liegen bei Figuren.
 - Preis **25.000 Splitter** je Zeichen, **Zeichen der Splitterlande 100.000**.
 - Jedes Zeichen gibt **Boni UND einen Teleport** zu seinem Meister (unbegrenzt, 30 min Abklingzeit) – die Regel „Teleport ODER Boni“ gilt nur für Schmuck, nicht für Meister-Zeichen. Zeichen der Splitterlande teleportiert zu jedem Meister.
 - Vergabe durch Meister-NPCs (u. a. Walburga, Eckhart, Klaas, Mira, Agnes, Okko, Hartwig, Hedda, Eberhard, Gunhild, Wigand Fels) plus neu: **Bertram Harzer** (Holz, Erlengrund), **Gisela Kesselring** (Kochen, Haferstedt), **Brunhild Rothe** (Stärke/Geschick, Kaserne Grauwacht).
@@ -474,7 +474,7 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - Nach dem 14.12.: Nachbar-Gebiete vorladen und Aufbau verteilen, Instanzieren/Zusammenfassen, später KTX2.
 - Migration **056** (Bildzeiten, `rpg_stat_bildzeit`) vom Nutzer freigegeben und eingespielt (02.12.); Datenschutz-Satz zur Bildrate freigegeben.
 - Bewegung des eigenen Helden (Nutzer 02.12.): nach dem Vorausschau-Hotfix wird ein **Darstellungs-Puffer** als Einstellung gebaut (Start 0,15 s; 0,3/0,5 s zum Ausprobieren umschaltbar). „Weg im Client laufen“ (4–6 Tage) vorerst nicht.
-- **Gründer-Pet: Splitterfuchs** (Nutzer 02.12.; Modell baut der Nutzer selbst): kleiner Fuchs aus grünem Splitterkristall, für alle Konten bis 31.12., rein kosmetisch, nicht handelbar, danach nie wieder erhältlich. Vergabe (Systeme) und Eintrag (Integration) folgen, wenn das Modell da ist.
+- **Gründer-Pet: Splitterfuchs** (Nutzer 02.12.; Modell vom Nutzer, liegt bei Figuren): kleiner Fuchs aus grünem Splitterkristall, für alle Konten bis 31.12., rein kosmetisch, nicht handelbar, danach nie wieder erhältlich. Vergabe (Systeme) und Eintrag (Integration) folgen, wenn das Modell da ist.
 
 ## Bestenliste & Sammelbuch (Nutzer, 02.12.2026)
 - **Bestenliste** sofort (live heute/morgen): eigene Website-Seite, verlinkt von der Landingpage; je Skill die besten 50 mit Level und Gesamt-XP, durchklickbar. Opt-out „nicht in der Bestenliste anzeigen“.
