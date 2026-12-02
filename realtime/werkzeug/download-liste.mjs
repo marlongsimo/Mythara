@@ -59,12 +59,17 @@ export function paketeSchreiben(wurzel, dateien) {
     pakete.push([`echtzeit/pakete/${name}.rpk`, laenge, Number(s.split("-")[0]), L.length]); for (const d of L) d[4] = pakete.length - 1; }
   for (const f of readdirSync(ord)) if (!namen.has(f)) unlinkSync(join(ord, f)); /* alte Pakete weg */
   return pakete; }
+/** Stufe B (client/src/daten.ts DATEN_MUSTER – gleich halten, test/daten.test.mjs prüft es): diese Dateien holt das Spiel von DATEN_BASIS (R2), wenn der Bau sie setzt */
+export const DATEN_MUSTER = [/^img\/figuren-echt3d\/.+\.(glb|json|webp)$/, /^img\/objekte3d\/.+\.glb$/];
 export function listeSchreiben(wurzel = WURZEL, an = ERST_DOWNLOAD_AN || process.env.ERST_DOWNLOAD === "1") {
-  const dateien = dateienSammeln(wurzel), stand = createHash("sha1").update(dateien.map((d) => d.join(" ")).join("\n")).digest("hex").slice(0, 12);
+  const daten = /^https:\/\/|^http:\/\/localhost(:\d+)?\//.test(process.env.DATEN_BASIS || "") /* localhost nur für Tests */ ? process.env.DATEN_BASIS.replace(/\/?$/, "/") : ""; /* Stufe B: woher die Spieldaten kommen; leer: die Seite */
+  const dateien = dateienSammeln(wurzel), stand = createHash("sha1").update(dateien.map((d) => d.join(" ")).join("\n") + (daten ? "\n" + daten : "")).digest("hex").slice(0, 12); /* neue Quelle = neuer Stand */
   const summe = (g) => dateien.filter((d) => d[3] === 0 || d[3] === g).reduce((s, d) => s + d[1], 0);
   const kopf = { stand, handy: summe(1), rechner: summe(2), dateien: dateien.length, ...(an ? {} : { aus: true }) };
   const pakete = PAKETE_AN || process.env.PAKETE === "1" ? paketeSchreiben(wurzel, dateien) : (paketeWeg(wurzel), []); /* Einträge bekommen als fünften Wert ihr Paket */
-  writeFileSync(join(wurzel, "echtzeit/download-liste.json"), JSON.stringify({ ...kopf, pakete, liste: dateien }));
+  const basis = process.env.ASSET_BASIS || ""; /* woher die Pakete kommen (z. B. Cloudflare R2, https://…/); leer: die Seite selbst */
+  writeFileSync(join(wurzel, "echtzeit/download-liste.json"), JSON.stringify({ ...kopf, pakete, ...(basis && pakete.length ? { paketBasis: basis } : {}),
+    ...(daten ? { datenBasis: daten, datenMuster: DATEN_MUSTER.map((m) => m.source) } : {}), liste: dateien }));
   writeFileSync(join(wurzel, "echtzeit/download-stand.json"), JSON.stringify(kopf) + "\n");
   return kopf;
 }
