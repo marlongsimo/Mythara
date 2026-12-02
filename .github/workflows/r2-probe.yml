@@ -13,10 +13,30 @@ jobs:
       R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
       R2_BUCKET: ${{ vars.R2_BUCKET }}
       ASSET_BASIS: ${{ vars.ASSET_BASIS }}
+      PRUEF_0: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      PRUEF_1: ${{ secrets.R2_SECRET_KEY }}
+      PRUEF_2: ${{ secrets.R2_SECRET }}
+      PRUEF_3: ${{ secrets.R2_ACCESS_KEY_SECRET }}
+      PRUEF_4: ${{ secrets.R2_SECRET_ACCESS_KEY_ID }}
+      PRUEF_5: ${{ secrets.R2_SECRET_ACCES_KEY }}
+      PRUEF_6: ${{ secrets.SECRET_ACCESS_KEY }}
+      PRUEF_7: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      PRUEF_8: ${{ secrets.R2_TOKEN }}
+      PRUEF_9: ${{ secrets.R2_API_TOKEN }}
     steps:
       - name: Probe
         run: |
           set -u
+          echo "Secret R2_SECRET_ACCESS_KEY: $([ -n "$PRUEF_0" ] && echo gesetzt || echo leer)"
+          echo "Secret R2_SECRET_KEY: $([ -n "$PRUEF_1" ] && echo gesetzt || echo leer)"
+          echo "Secret R2_SECRET: $([ -n "$PRUEF_2" ] && echo gesetzt || echo leer)"
+          echo "Secret R2_ACCESS_KEY_SECRET: $([ -n "$PRUEF_3" ] && echo gesetzt || echo leer)"
+          echo "Secret R2_SECRET_ACCESS_KEY_ID: $([ -n "$PRUEF_4" ] && echo gesetzt || echo leer)"
+          echo "Secret R2_SECRET_ACCES_KEY: $([ -n "$PRUEF_5" ] && echo gesetzt || echo leer)"
+          echo "Secret SECRET_ACCESS_KEY: $([ -n "$PRUEF_6" ] && echo gesetzt || echo leer)"
+          echo "Secret AWS_SECRET_ACCESS_KEY: $([ -n "$PRUEF_7" ] && echo gesetzt || echo leer)"
+          echo "Secret R2_TOKEN: $([ -n "$PRUEF_8" ] && echo gesetzt || echo leer)"
+          echo "Secret R2_API_TOKEN: $([ -n "$PRUEF_9" ] && echo gesetzt || echo leer)"
           echo "Secrets gesetzt: id=$([ -n "$R2_ACCOUNT_ID" ] && echo ja || echo NEIN) key=$([ -n "$AWS_ACCESS_KEY_ID" ] && echo ja || echo NEIN) secret=$([ -n "$AWS_SECRET_ACCESS_KEY" ] && echo ja || echo NEIN)"
           echo "R2_BUCKET=$R2_BUCKET ASSET_BASIS=$ASSET_BASIS"
           EP="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
