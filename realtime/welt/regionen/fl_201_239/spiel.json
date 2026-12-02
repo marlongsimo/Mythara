@@ -102,6 +102,17 @@
    "daten": {
     "text": "Am Kliff. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
    }
+  },
+  {
+   "id": "kamelwarte_bankkiste",
+   "art": "lesen",
+   "x": 404.5,
+   "y": 53.9,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Bankkiste von Kamelwarte. Was du hier einlegst, liegt auf deinem Konto."
+   }
   }
  ]
 }

@@ -519,6 +519,17 @@
    }
   },
   {
+   "id": "kraeuterhof_beete",
+   "art": "lesen",
+   "x": 426,
+   "y": 322.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Beete des Kräuterhofs – Ringelblumen, Moorglöckchen, Eisenhut und Nebelkraut, ein gutes Stück vom Hof entfernt."
+   }
+  },
+  {
    "id": "kraeuterhof",
    "art": "lesen",
    "x": 466,
@@ -694,8 +705,8 @@
   {
    "id": "ko_438_l",
    "art": "lesen",
-   "x": 213.03,
-   "y": 121.1,
+   "x": 219.2,
+   "y": 121.09,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -705,8 +716,8 @@
   {
    "id": "ko_440_l",
    "art": "lesen",
-   "x": 254.04,
-   "y": 33.32,
+   "x": 247.77,
+   "y": 41.62,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -727,8 +738,8 @@
   {
    "id": "ko_442_l",
    "art": "lesen",
-   "x": 172.9,
-   "y": 251.96,
+   "x": 174.72,
+   "y": 254.44,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -760,8 +771,8 @@
   {
    "id": "ko_446_l",
    "art": "lesen",
-   "x": 255.01,
-   "y": 172.5,
+   "x": 250.53,
+   "y": 174.43,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -804,8 +815,8 @@
   {
    "id": "ko_456_l",
    "art": "lesen",
-   "x": 358.0,
-   "y": 208.2,
+   "x": 357.99,
+   "y": 207.6,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -815,8 +826,8 @@
   {
    "id": "ko_457_l",
    "art": "lesen",
-   "x": 343.33,
-   "y": 255.22,
+   "x": 342.0,
+   "y": 259.2,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -837,8 +848,8 @@
   {
    "id": "ko_466_l",
    "art": "lesen",
-   "x": 296.84,
-   "y": 302.81,
+   "x": 299.0,
+   "y": 310.2,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -848,8 +859,8 @@
   {
    "id": "ko_467_l",
    "art": "lesen",
-   "x": 455.75,
-   "y": 57.75,
+   "x": 452.0,
+   "y": 52.2,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -859,8 +870,8 @@
   {
    "id": "ko_470_l",
    "art": "lesen",
-   "x": 362.49,
-   "y": 435.92,
+   "x": 365.0,
+   "y": 433.2,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -903,8 +914,8 @@
   {
    "id": "ko_480_l",
    "art": "lesen",
-   "x": 466.62,
-   "y": 101.7,
+   "x": 470.05,
+   "y": 103.28,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -914,8 +925,8 @@
   {
    "id": "ko_481_l",
    "art": "lesen",
-   "x": 396.85,
-   "y": 41.14,
+   "x": 398.05,
+   "y": 40.65,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -925,8 +936,8 @@
   {
    "id": "ko_489_l",
    "art": "lesen",
-   "x": 321.49,
-   "y": 396.94,
+   "x": 325.11,
+   "y": 403.71,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -942,6 +953,17 @@
    "abgleich": "keiner",
    "daten": {
     "text": "Feigenschrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "kraeuterhof_bankkiste",
+   "art": "lesen",
+   "x": 464.5,
+   "y": 315.9,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Bankkiste von Kräuterhof. Was du hier einlegst, liegt auf deinem Konto."
    }
   }
  ],
