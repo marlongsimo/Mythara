@@ -3,6 +3,7 @@
  *  – 13 Steine, keiner in der Waldmark; Quest-Steine wie heute (Weidenhain, Kielmund, Steinhag), die übrigen über Binden (250 Splitter, am Stein)
  *  – Übergang: Osthof → Nordsaum, Ostufer-Turm → Graufurt; Platzhalter ohne Stelle und „später“ (Sandwaage) sind gesperrt
  *  – bindenPruefen: Nähe, Preis, schon gebunden, Quest-Stein, später
+ *  – steineFrei (shared/splitternetzfrei.ts): freie Steine aus Queststand und Merkern, für Server und Browser
  * Aufruf: node test/splitternetz.test.mjs
  */
 import { build } from "esbuild"; import { tmpdir } from "node:os"; import { join } from "node:path"; import { unlinkSync } from "node:fs";
@@ -25,4 +26,12 @@ const nah = { x: 6686.5, y: 6520.5 } /* am Stein (zwei Felder nördlich der Anku
 check(N.bindenPruefen(Z("graufurt"), nah, false, 250) === null, "Binden: nah genug, 250 Splitter → geht");
 check(/näher/.test(N.bindenPruefen(Z("graufurt"), weit, false, 999)) && /250 Splitter/.test(N.bindenPruefen(Z("graufurt"), nah, false, 249)) && /schon gebunden/.test(N.bindenPruefen(Z("graufurt"), nah, true, 999)), "Binden abgelehnt: zu weit, zu wenig Splitter, schon gebunden");
 check(/Aufgabe/.test(N.bindenPruefen(Z("kielmund"), { x: 6420.5, y: 7373.5 }, false, 999)) && /gibt es nicht/.test(N.bindenPruefen(undefined, nah, false, 999)), "Quest-Stein bindet man nicht; unbekannter Stein");
+/* shared/splitternetzfrei.ts: gleiche Prüfung für Server und Browser (Queststand + Merker) */
+{ const AUS2 = join(tmpdir(), `riftmere-splitternetzfrei-${process.pid}.mjs`);
+  await build({ entryPoints: [new URL("../shared/splitternetzfrei.ts", import.meta.url).pathname], bundle: true, platform: "node", format: "esm", outfile: AUS2, logLevel: "error" });
+  const F = await import(AUS2); unlinkSync(AUS2); const nichts = () => "", fertig = () => "fertig";
+  check(F.steineFrei(nichts, keine).length === 0, "neuer Held: kein Stein frei");
+  check(F.steineFrei(nichts, (m) => m === N.steinMerker("erlengrund")).map((z) => z.id).join() === "erlengrund", "gebunden (Merker splitterstein_erlengrund): Erlengrund frei");
+  const alleQ = F.steineFrei(fertig, keine).map((z) => z.id);
+  check(["weidenhain_linde", "kielmund", "steinhag"].every((id) => alleQ.includes(id)) && !alleQ.includes("erlengrund") && !alleQ.includes("sandwaage"), `alle Quests fertig: Quest-Steine und Übergänge frei, gebundene nicht (${alleQ.join(", ")})`); }
 console.log(f ? `\nSplitternetz: ${f} FEHLER` : "\nSplitternetz: alles in Ordnung"); process.exit(f ? 1 : 0);

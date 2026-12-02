@@ -26,7 +26,7 @@ import { BANK_PLAETZE, BANK_MAX, BANK_REITER } from "../../shared/bank";
 import { REISEKARTE, reiseTag, reiseMerker } from "../../shared/wegstein";
 import { LAGERSCHEIN_AN, SCHEIN_MAX, istSchein, scheinMoeglich } from "../../shared/lagerschein";
 import { etappe1An } from "../../shared/etappe1";
-import { REISE_SCHMUCK, reiseRest, reiseDaten } from "../../shared/schmuck";
+import { REISE_SCHMUCK, reiseRest, reiseDaten, reiseErlaubt } from "../../shared/schmuck";
 /** Etappe 1: Plätze, die man belegen darf – die sichtbaren, dazu Hals und Ring mit dem Schalter (Server-Umgebung SCHMUCK=an zum Testen); Hände und Füße noch nicht */
 const platzOffen = (p: Platz): boolean => PLAETZE.some((x) => x.id === p) || ((p === "hals" || p === "ring") && etappe1An(process.env.SCHMUCK));
 
@@ -446,11 +446,11 @@ export const bodenAlle = (): BodenDing[] => [...boden.values()];
 /* ───────── Etappe 1: Reise-Schmuck (shared/schmuck.ts) – Ladungen am Exemplar (Daten.reise) ───────── */
 /** Eine Ladung verbrauchen: angelegt (platz) oder aus Rucksackfach (fach). Zurück: { g, rest } oder Fehlertext */
 export function reiseNehmen(sb: Sb, nutzer: string, wo: { platz?: unknown; fach?: unknown }): { g: string; rest: number } | string { const e = je.get(nutzer); if (!e) return "Kein Inventar.";
-  if (typeof wo.platz === "string") { const p = wo.platz as Platz, g = e.inv.angelegt[p]; if (!g || !REISE_SCHMUCK[g]) return "Da trägst du nichts, mit dem man reisen kann.";
+  if (typeof wo.platz === "string") { const p = wo.platz as Platz, g = e.inv.angelegt[p]; if (!g || !reiseErlaubt(g, GEGENSTAENDE[g])) return "Da trägst du nichts, mit dem man reisen kann.";
     const D = e.inv.angelegtD || {}, rest = reiseRest(g, D[p]); if (rest <= 0) return `${GEGENSTAENDE[g].name} ist leer – lade es am Bindestein auf.`;
     const d = reiseDaten(g, D[p], rest - 1); if (d) (e.inv.angelegtD = { ...D })[p] = d; else if (e.inv.angelegtD) { delete e.inv.angelegtD[p]; if (!Object.keys(e.inv.angelegtD).length) delete e.inv.angelegtD; }
     geaendert(sb, nutzer, e); return { g, rest: rest - 1 }; }
-  const f = istFach(wo.fach) ? e.inv.rucksack[wo.fach as number] : null, g = f ? fachG(f) : ""; if (!f || !REISE_SCHMUCK[g] || istSchein(fachD(f))) return "Damit kann man nicht reisen.";
+  const f = istFach(wo.fach) ? e.inv.rucksack[wo.fach as number] : null, g = f ? fachG(f) : ""; if (!f || !reiseErlaubt(g, GEGENSTAENDE[g]) || istSchein(fachD(f))) return "Damit kann man nicht reisen.";
   const rest = reiseRest(g, fachD(f)); if (rest <= 0) return `${GEGENSTAENDE[g].name} ist leer – lade es am Bindestein auf.`;
   const d = reiseDaten(g, fachD(f), rest - 1); e.inv.rucksack[wo.fach as number] = d ? { g, n: 1, d } : g; geaendert(sb, nutzer, e); return { g, rest: rest - 1 }; }
 /** Braucht ein Exemplar von g (angelegt oder im Rucksack) eine Ladung? (nur lesen – vor dem Verbrauch der Zutaten) */
