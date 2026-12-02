@@ -22,7 +22,7 @@
  * Heldenlevel (wie das Combat Level in OSRS, ohne Prayer) = ⌊0,25 × (Defense + Lebenspunkte) + max(0,325 × (Geschick + Stärke), 0,325 × (Fernkampf + ⌊Fernkampf ÷ 2⌋), 0,325 × (Magie + ⌊Magie ÷ 2⌋))⌋. Erholung: 1 LP je 100 Game-Ticks (50 s), immer (LP_REGEN_TICKS).
  * Gegner wie OSRS-Monster (config.ts MonsterDef.v2): Level der Kampfart, Defense, Magie, optional Angriffs- und Stärkebonus, Verteidigungsboni je Angriffsart, Ticks.
  */
-import { GEGENSTAENDE, Platz, WaffenWerte, aktiveSets , GRUENE_LADUNG } from "./gegenstaende";
+import { GEGENSTAENDE, Platz, WaffenWerte, aktiveSets , GRUENE_LADUNG, ALLE_PLAETZE } from "./gegenstaende";
 import { WAFFE_LADUNG_PLUS } from "./splitterbinden";
 
 export type Skill = "geschick" | "staerke" | "fernkampf" | "magie" | "lp" | "defense";
@@ -116,7 +116,7 @@ export function kampfwerte(x: SkillXp, angelegt: Partial<Record<Platz, string>>,
   const lade = extra.geladen && W !== FAEUSTE && !passiv ? 1 + WAFFE_LADUNG_PLUS : 1, wb = (v: number | undefined) => Math.round((v || 0) * lade); /* geladene Waffe: ihre Boni × 1,1 */
   const aus = { geschick: wb(W.geschick), staerke: wb(W.staerke), fernAngriff: wb(W.fernAngriff), fernStaerke: wb(W.fernStaerke), genau: wb(W.genau), magieStaerke: wb(W.magieStaerke) };
   const ab: Record<Art, number> = { nah: 0, fern: 0, magie: 0 }; /* Verteidigungsboni der Ausrüstung je Angriffsart */ let magieSchaden = 0;
-  for (const pl of ["waffe", "kopf", "nebenhand", "brust", "beine"] as Platz[]) { /* auch die Waffe: Zweihänder und Speer haben eine kleine eigene Abwehr */ const G = angelegt[pl] && GEGENSTAENDE[angelegt[pl]!]; if (!G) continue;
+  for (const pl of ALLE_PLAETZE) { /* Etappe 1: auch Hals und Ring (Schmuck: nur Angriffsboni) */ /* auch die Waffe: Zweihänder und Speer haben eine kleine eigene Abwehr */ const G = angelegt[pl] && GEGENSTAENDE[angelegt[pl]!]; if (!G) continue;
     if (G.abwehr) for (const a of ["nah", "fern", "magie"] as Art[]) ab[a] += G.abwehr[a];
     if (G.bonus) { for (const k of ["geschick", "staerke", "fernAngriff", "fernStaerke", "genau", "magieStaerke"] as const) aus[k] += G.bonus[k] || 0; magieSchaden += G.bonus.magieSchaden || 0; } }
   /* #160: Set-Boni (alle Teile eines Satzes angelegt): Stärke, Fernkampf-Stärke, % Magieschaden */

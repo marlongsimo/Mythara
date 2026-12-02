@@ -144,6 +144,7 @@ export interface MonsterDef { name: string; /** angezeigte Stufe – mit Werten 
   v2?: GegnerV3;
   /** Untersuchen (Bestiarium): kurzer Text über das Wesen */
   info?: string;
+  /** Jagdaufträge (Etappe 1, shared/jagd.ts): Menge je Auftrag (min … max), aus: nie als Auftrag; Lohn je Abschuss (fehlt: aus der Stufe) – trägt Integration ein */ jagd?: { min: number; max: number; aus?: boolean; splitter?: number; marken?: number };
   fest?: boolean; unsichtbar?: boolean; /** Zielscheibe: unverwundbar, greift nicht an, keine Beute; Treffer melden sich als Ereignis „treffer“ (Phase 2) */ zielscheibe?: boolean;
   /** #190 Übungspuppe (Ankerholm): eine Zielscheibe, die nur diese Kampfart trifft – andere Angriffe gehen ins Leere („spürt nur …“) */ nurArt?: "nah" | "fern" | "magie"; brut?: { art: string; takt: number; max: number; gesamt: number };
   spezial?: { name: string; laden: number; alle: number; radius: number; reich: number; schaden: [number, number]; art: Schadensart; bild?: string; mass?: [number, number, number] } }
