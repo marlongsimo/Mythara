@@ -11,7 +11,7 @@ import * as QB from "../../shared/questbau";
 import { QUESTS, questDef, schalterAn as schalterAnB } from "../../shared/quests";
 import { levelAus, heldenlevel, SKILLS, type SkillXp, type Skill } from "../../shared/kampfwerte";
 import { anzahlMitAngelegt, abgebenAuchAngelegt, merkerHat } from "./inventar";
-import { besitzt, besitztIrgendwo, aufnehmen, anzahlVon, abgeben, bodenDazu, berufXp, berufXpDazu, ladungenDazu, QUESTLOHN, BEDINGUNGEN, AUFGENOMMEN } from "./inventar";
+import { besitzt, besitztIrgendwo, aufnehmen, anzahlVon, abgeben, bodenDazu, berufXp, berufXpDazu, ladungenDazu, jagdmarkenDazu, QUESTLOHN, BEDINGUNGEN, AUFGENOMMEN } from "./inventar";
 import { weltRegionBei } from "../../shared/karten";
 import { GEGENSTAENDE } from "../../shared/gegenstaende";
 
@@ -136,7 +136,7 @@ export async function motorAntworten(sb: Sb, nutzer: string, id: string, a: stri
 /** Lohn in den Rucksack – gebunden (Entscheidung zu #65, außer Splittern); was nicht passt, liegt am Boden unter dem Spieler, nur für ihn (beimBoden: wie viele) */
 function lohnGeber(sb: Sb, nutzer: string, bx: number, by: number, beimBoden: (n: number) => void): (g: string, n: number) => number {
   return (g, n) => { const d = g === "splitter" ? undefined : { gebunden: true }, k = aufnehmen(sb, nutzer, g, n, true, d); if (k < n && bodenDazu(weltRegionBei(bx, by), bx, by, g, n - k, nutzer, QUESTLOHN, Date.now(), d)) beimBoden(n - k); return n; }; }
-export interface MotorAbgeholt { fehler?: string; /** gebucht für diese Quest */ abgeholt?: string; /** war schon gebucht (nichts doppelt) */ schon?: boolean; belohnung?: NonNullable<QB.Belohnung["xp"]>; berufe?: Record<string, number>; splitter?: number; gegenstaende?: string[]; punkte?: number; gesamtPunkte?: number; /** so viele Gegenstände liegen am Boden (Rucksack voll) */ amBoden?: number; /** #146: die gewählte Belohnung; wahlFehlt: ohne gültige Wahl nichts gebucht */ gewaehlt?: string; wahlFehlt?: boolean }
+export interface MotorAbgeholt { /** Etappe 1: Jagdmarken als Lohn */ jagdmarken?: number; fehler?: string; /** gebucht für diese Quest */ abgeholt?: string; /** war schon gebucht (nichts doppelt) */ schon?: boolean; belohnung?: NonNullable<QB.Belohnung["xp"]>; berufe?: Record<string, number>; splitter?: number; gegenstaende?: string[]; punkte?: number; gesamtPunkte?: number; /** so viele Gegenstände liegen am Boden (Rucksack voll) */ amBoden?: number; /** #146: die gewählte Belohnung; wahlFehlt: ohne gültige Wahl nichts gebucht */ gewaehlt?: string; wahlFehlt?: boolean }
 const holt = new Set<string>();
 /** Den Lohn einer abgeschlossenen Quest abholen: bucht genau einmal (rpg_held_quest_abschluss_v2); doppeltes „Okay“ bucht nichts doppelt. wo: Stelle des Spielers */
 export async function motorAbholen(sb: Sb, nutzer: string, id: string, wo?: { x?: number; y?: number }, wahl?: unknown): Promise<MotorAbgeholt> {
@@ -157,7 +157,8 @@ export async function motorAbholen(sb: Sb, nutzer: string, id: string, wo?: { x?
     if (Object.values(X).some((v) => v)) { aus.belohnung = X; try { xpGutschrift(nutzer, X); } catch (e) { console.error("Quest-XP live:", (e as Error).message); } }
     for (const [b, n] of Object.entries(B.berufe || {})) if (n > 0) berufXpDazu(sb, nutzer, b, Math.min(QB.LOHN_JE_SKILL, n)); /* dieselbe Grenze wie in der Datenbank (Migration 051) */
     if (B.berufe) aus.berufe = { ...B.berufe };
-    for (const [g, n] of Object.entries(B.ladungen || {})) if (n > 0) ladungenDazu(sb, nutzer, g, n);   /* B1: 10 Ladungen im Wegstein */
+    for (const [g, n] of Object.entries(B.ladungen || {})) if (n > 0) ladungenDazu(sb, nutzer, g, n);
+    if (B.jagdmarken && B.jagdmarken > 0) { jagdmarkenDazu(sb, nutzer, Math.min(1000, Math.floor(B.jagdmarken))); aus.jagdmarken = B.jagdmarken; } /* Etappe 1 */   /* B1: 10 Ladungen im Wegstein */
     if (QB.questPunkteVon(q)) { aus.punkte = QB.questPunkteVon(q); /* #190: Einsteiger ohne Questpunkte */ if (ohneV2) void punkteAbgleichen(sb, nutzer, -1); /* ohne 048 hat die Buchung keine Punkte geschrieben */ }
     aus.gesamtPunkte = questpunkte(nutzer); if (boden) aus.amBoden = boden; return aus; }
   finally { holt.delete(key); } }

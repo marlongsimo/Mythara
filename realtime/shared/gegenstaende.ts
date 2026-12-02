@@ -624,12 +624,12 @@ GEGENSTAENDE.glutsteinschild = { id: "glutsteinschild", name: "Glutsteinschild",
   text: "Ein Schild aus Glutstein, in dem noch die Hitze des Tempels glimmt. Er schützt – und er treibt den Arm nach vorn." };
 /* Etappe 1 (Nutzer 02.12.): Amulett der Wacht – Reise-Schmuck, ENTWEDER Teleport ODER Boni, daher keine Werte. 5 Ladungen (shared/schmuck.ts),
    Ziele Graufurt, Grauwacht, Passwacht. Nur als Drop (Quelle folgt), Aufladen am Bindestein (handwerk.ts). Sichtbar erst mit dem Etappe-1-Schalter. */
-GEGENSTAENDE.amulett_der_wacht = { id: "amulett_der_wacht", name: "Amulett der Wacht", platz: "hals", art: "Amulett", seltenheit: "selten",
+GEGENSTAENDE.amulett_der_wacht = { id: "amulett_der_wacht", name: "Amulett der Wacht", platz: "hals", art: "Amulett", seltenheit: "selten", ebenen: ["amulett.amulett_wacht"],
   bild: "img/objekte3d/schmuck/symbole/amulett_wacht.webp",
   text: "Ein Amulett mit dem Zeichen der Wacht. Reibt man es, trägt es einen nach Graufurt, Grauwacht oder zur Passwacht. Am Bindestein lädt es sich wieder auf." };
 /* Etappe 1 (Nutzer 02.12., über die Leitstelle): Trollzahn-Amulett, T70 – +8 auf die Genauigkeit aller Angriffsarten, keine Abwehr.
    Drop vom Bergtroll etwa 1 : 300 (config.ts), sichtbar erst mit dem Etappe-1-Schalter.  Rucksackbild von Figuren (ae96ec177). */
-GEGENSTAENDE.trollzahn_amulett = { id: "trollzahn_amulett", name: "Trollzahn-Amulett", platz: "hals", art: "Amulett", seltenheit: "selten",
+GEGENSTAENDE.trollzahn_amulett = { id: "trollzahn_amulett", name: "Trollzahn-Amulett", platz: "hals", art: "Amulett", seltenheit: "selten", ebenen: ["amulett.trollzahn_amulett"],
   bild: "img/objekte3d/schmuck/symbole/trollzahn_amulett.webp", bonus: { geschick: 8, fernAngriff: 8, genau: 8 },
   text: "Ein gelber Hauer an einer Lederschnur, noch rau vom Fels. Wer ihn trägt, trifft – ob mit Klinge, Pfeil oder Zauber." };
 /* #178: seltener Drop des Obersten Rabenpriesters (Rabenfokus, Modell von Figuren 3d4383bac), nur in der starken Fassung, etwa 1 : 100 je Sieg (config.ts).
