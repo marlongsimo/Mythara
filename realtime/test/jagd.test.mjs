@@ -5,7 +5,7 @@
  *  – Abschüsse zählen (falsche Art nicht), Meldung je Abschuss; beim letzten: Splitter und Marken, Auftrag weg (kein XP-Bonus am Ende)
  *  – Kampf-XP ×1,5 je Treffer am Auftragsgegner (5 Schaden: 30 statt 20 XP), andere Gegner normal
  *  – mit offenem Auftrag: die Tafel öffnet den Dialog der Jagdmeisterin; tauschen gegen 5 Marken oder nach 1 h kostenlos, dann neue Angebote
- *  – vorbereitet: Angebote nach Nähe zur Tafel gewichten (Standard aus)
+ *  – Angebote nach Nähe zur Tafel gewichtet (Gewicht 2), das Level-Fenster bleibt; Questmotor: jagd_angenommen, jagd_fertig
  *  – Abbruch: kostet 5 Marken, mit weniger erst nach 1 h kostenlos; der Stand übersteht das Speichern (Inventar)
  *  – Simulation: jeder Held mit Schaden am Gegner meldet den Abschuss („beteiligt“), auch in der Gruppe
  * Aufruf: node test/jagd.test.mjs
@@ -13,14 +13,14 @@
 process.env.JAGD = "an"; process.env.ANKERHOLM = "0";
 import { build } from "esbuild"; import { tmpdir } from "node:os"; import { join } from "node:path"; import { unlinkSync } from "node:fs";
 const datei = join(tmpdir(), `riftmere-jagd-${process.pid}.mjs`);
-await build({ stdin: { contents: 'export * as J from "./shared/jagd"; export * as S from "./server/src/jagd"; export * as I from "./server/src/inventar"; export { MONSTER } from "./shared/config"; export { Sim } from "./shared/sim"; export { KARTEN } from "./shared/karten"; export { kampfwerte, NULL_XP } from "./shared/kampfwerte"; export { startAusruestung } from "./shared/gegenstaende";',
+await build({ stdin: { contents: 'export * as J from "./shared/jagd"; export * as S from "./server/src/jagd"; export * as I from "./server/src/inventar"; export * as QB from "./shared/questbau"; export { MONSTER } from "./shared/config"; export { Sim } from "./shared/sim"; export { KARTEN } from "./shared/karten"; export { kampfwerte, NULL_XP } from "./shared/kampfwerte"; export { startAusruestung } from "./shared/gegenstaende";',
   resolveDir: new URL("..", import.meta.url).pathname, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
-const { J, S, I, MONSTER, Sim, KARTEN, kampfwerte, NULL_XP, startAusruestung } = await import(datei); unlinkSync(datei);
+const { J, S, I, QB, MONSTER, Sim, KARTEN, kampfwerte, NULL_XP, startAusruestung } = await import(datei); unlinkSync(datei);
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; return ok; };
 const DB = {}, sb = async (pfad) => { if (pfad.startsWith("/rest/v1/rpg_held?")) { const u = /user_id=eq\.([^&]+)/.exec(pfad)[1]; return DB[u] ? [DB[u]] : []; } return null; };
 const laden = async (u, inv = {}) => { DB[u] = { waffe: "schwert", quests: {}, inventar: { angelegt: {}, rucksack: [], v: 3, ...inv } }; return I.inventarLaden(sb, u); };
-let uhr = 1_000_000, lvl = 30, gesperrt = new Set(); const msg = [], auftrag = []; let zf = 0.37; const zufall = () => { zf = (zf * 9301 + 49297) % 233280 / 233280; return zf; };
-S.jagdEinrichten({ sb, senden: (n, m) => msg.push({ n, ...m }), level: () => lvl, frei: (n, r) => !gesperrt.has(r), auftrag: (n, t) => auftrag.push({ n, t }), zufall, jetzt: () => uhr });
+let uhr = 1_000_000, lvl = 30, gesperrt = new Set(); const msg = [], auftrag = [], quest = []; let zf = 0.37; const zufall = () => { zf = (zf * 9301 + 49297) % 233280 / 233280; return zf; };
+S.jagdEinrichten({ sb, senden: (n, m) => msg.push({ n, ...m }), level: () => lvl, frei: (n, r) => !gesperrt.has(r), auftrag: (n, t) => auftrag.push({ n, t }), quest: (n, art) => quest.push({ n, art }), zufall, jetzt: () => uhr });
 J.JAGD_TAFELN.push({ id: "test_tafel", name: "Jagdtafel", region: "waldmark", x: 100, y: 100 });
 const letzte = (n, k) => [...msg].reverse().find((m) => m.n === n && k in m);
 
@@ -47,6 +47,11 @@ let L = null; for (let k = 1; k < A.n; k++) L = S.jagdAbschuss("a", A.typ, { x: 
 check(L && !I.jagdVon("a").stand && I.anzahlVon("a", "splitter") === 3 + A.lohn.splitter && I.jagdVon("a").marken === A.lohn.marken && letzte("a", "fertig").fertig.n === A.n && auftrag.at(-1).t === undefined,
   `fertig: +${A.lohn.splitter} Splitter, +${A.lohn.marken} Marken, kein XP-Bonus am Ende; Auftrag weg`);
 
+check(quest.filter((q) => q.n === "a").map((q) => q.art).join() === "jagd_angenommen,jagd_fertig", "Questmotor bekommt jagd_angenommen und jagd_fertig");
+{ const Q = { id: "t_wacht", schritte: [{ id: "an", ereignis: { art: "jagd_angenommen" } }, { id: "zwei", anzahl: 2, ereignis: { art: "jagd_fertig" } }], figuren: [], dialoge: {} };
+  let st = QB.nachFolge(Q, "", { zeilen: [], start: true }); st = QB.ereignis(Q, st, { art: "jagd_angenommen" }); st = QB.ereignis(Q, st, { art: "jagd_fertig" }); const z1 = QB.zaehler(Q, st, "zwei"); st = QB.ereignis(Q, st, { art: "jagd_fertig" });
+  check(z1 === 1 && QB.zaehler(Q, st, "zwei") === 2, "Quest-Schritte mit jagd_angenommen und jagd_fertig (zählt mit „anzahl“)"); }
+
 console.log("\nAbbruch");
 await laden("b", { jagdmarken: 2 }); S.jagdTafel("b", "test_tafel", { x: 100, y: 100 }); S.jagdWaehlen("b", 1);
 check(/kostet 5 Jagdmarken/.test(S.jagdAbbrechen("b") || "") && I.jagdVon("b").stand, "2 Marken, gerade angenommen: Abbruch geht nicht (sagt, wie lange noch)");
@@ -60,9 +65,9 @@ await laden("d", { jagdmarken: 6 }); S.jagdTafel("d", "test_tafel", { x: 100, y:
   uhr += 60 * 60 * 1000 + 1; S.jagdTafel("d", "test_tafel", { x: 100, y: 100 }); check(letzte("d", "dialog").abbruchFrei === true && S.jagdTauschen("d", "test_tafel", { x: 100, y: 100 }) === null && I.jagdVon("d").marken === 1, "nach 1 Stunde: der Dialog bietet den kostenlosen Tausch an, Marken bleiben"); }
 check(!I.invPruefen({ angelegt: {}, rucksack: [], v: 3, jagd: { typ: "gibtsnicht", soll: 5, ist: 0, seit: 1 }, jagdmarken: -3 }, "schwert").jagd && I.invPruefen({ angelegt: {}, rucksack: [], v: 3, jagdmarken: 9 }, "schwert").jagdmarken === 9, "unsinnige Stände fallen beim Laden weg");
 
-console.log("\nNähe zur Tafel (vorbereitet)");
+console.log("\nNähe zur Tafel");
 { const K = J.jagdKandidaten(30, () => true), nah = K.find((t) => J.JAGD_REGIONEN.get(t).length), m = J.JAGD_REGIONEN.get(nah)[0];
-  check(J.NAEHE_GEWICHT === 0 && J.jagdGewicht(nah, { x: 0, y: 0 }) === 1, "Standard: ohne Gewichtung (wartet auf das Okay des Nutzers)");
+  check(J.NAEHE_GEWICHT === 2 && J.jagdGewicht(nah) === 1 && J.jagdGewicht(nah, { x: 6450, y: 6440 }) < 1 && J.jagdGewicht(nah, { x: 6450, y: 6440 }) > 0, "Nähe-Gewicht 2 (Nutzer 02.12.); ohne Tafel ungewichtet; ferne Arten bleiben möglich (Gewicht > 0)");
   const fern = K.filter((t) => J.jagdGewicht(t, { x: 0, y: 0 }, 2) > 0).sort((a, b) => J.jagdGewicht(b, { x: 6450, y: 6440 }, 2) - J.jagdGewicht(a, { x: 6450, y: 6440 }, 2));
   check(fern.length > 3 && J.jagdGewicht(fern[0], { x: 6450, y: 6440 }, 2) > 2 * J.jagdGewicht(fern.at(-1), { x: 6450, y: 6440 }, 2), `mit Gewicht 2: nahe Arten (${fern[0]}) mehr als doppelt so oft wie ferne (${fern.at(-1)})`);
   let oft = 0; for (let k = 0; k < 200; k++) if (J.jagdAngebote(30, () => true, zufall, { tafel: { x: 6450, y: 6440 }, gewicht: 3 }).some((a) => a.typ === fern[0])) oft++;

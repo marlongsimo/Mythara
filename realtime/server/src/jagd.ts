@@ -14,7 +14,7 @@ import { MONSTER } from "../../shared/config";
 import { weltRegionBei } from "../../shared/karten";
 
 export interface JagdHilfen { sb: Sb; senden(nutzer: string, m: object): void; /** Heldenlevel (Kampf) */ level(nutzer: string): number; /** darf der Spieler in die Region? */ frei(nutzer: string, region: string): boolean;
-  /** Der Auftrag hat sich geändert (typ: Gegnerart, undefined: keiner) – index.ts setzt ihn am Helden in der Simulation (×1,5 Kampf-XP) */ auftrag(nutzer: string, typ?: string): void; zufall?: () => number; jetzt?: () => number }
+  /** Der Auftrag hat sich geändert (typ: Gegnerart, undefined: keiner) – index.ts setzt ihn am Helden in der Simulation (×1,5 Kampf-XP) */ auftrag(nutzer: string, typ?: string): void; /** Questmotor (Ereignisse jagd_angenommen, jagd_fertig) */ quest?(nutzer: string, art: "jagd_angenommen" | "jagd_fertig"): void; zufall?: () => number; jetzt?: () => number }
 let H: JagdHilfen | null = null;
 export function jagdEinrichten(h: JagdHilfen): void { H = h; }
 const an = (): boolean => jagdAn(process.env.JAGD);
@@ -51,7 +51,7 @@ export function jagdTauschen(nutzer: string, id: string, wo: { x?: number; y?: n
 export function jagdWaehlen(nutzer: string, nr: unknown): string | null { if (!H) return "Die Jagd ist nicht eingerichtet."; if (!an()) return fehler(nutzer, "Die Jagdtafel ist noch leer.");
   const A = angebote.get(nutzer), a = A && A.bis > jetzt() ? A.liste.find((x) => x.nr === nr) : undefined; if (!a) return fehler(nutzer, "Dieser Auftrag hängt nicht mehr an der Tafel – schau noch einmal nach.");
   const j = jagdVon(nutzer); if (!j) return fehler(nutzer, "Kein Inventar."); if (j.stand) return fehler(nutzer, "Du hast schon einen Jagdauftrag.");
-  angebote.delete(nutzer); jagdSetzen(H.sb, nutzer, { typ: a.typ, soll: a.n, ist: 0, seit: jetzt() }); H.auftrag(nutzer, a.typ); stand(nutzer); return null; }
+  angebote.delete(nutzer); jagdSetzen(H.sb, nutzer, { typ: a.typ, soll: a.n, ist: 0, seit: jetzt() }); H.auftrag(nutzer, a.typ); if (H.quest) H.quest(nutzer, "jagd_angenommen"); stand(nutzer); return null; }
 /** Abbrechen: kostet Marken (oder nach einer Stunde kostenlos). Zurück: Fehlertext oder null */
 export function jagdAbbrechen(nutzer: string): string | null { if (!H) return "Die Jagd ist nicht eingerichtet.";
   const j = jagdVon(nutzer); if (!j) return fehler(nutzer, "Kein Inventar."); const p = abbruchPruefen(j.stand, j.marken, jetzt()); if (p.fehler) return fehler(nutzer, p.fehler);
@@ -66,6 +66,7 @@ export function jagdAbschuss(nutzer: string, typ: string, wo?: { x: number; y: n
   const L = jagdLohn(typ, s.soll); jagdSetzen(H.sb, nutzer, undefined);
   if (L.splitter) { const k = aufnehmen(H.sb, nutzer, "splitter", L.splitter); if (k < L.splitter && wo) bodenDazu(weltRegionBei(wo.x, wo.y), wo.x, wo.y, "splitter", L.splitter - k, nutzer, QUESTLOHN); }
   if (L.marken) jagdmarkenDazu(H.sb, nutzer, L.marken); H.auftrag(nutzer, undefined);
+  if (H.quest) H.quest(nutzer, "jagd_fertig");
   H.senden(nutzer, { t: "jagd", fertig: { typ, name: MONSTER[typ] ? MONSTER[typ].name : typ, n: s.soll, lohn: L } }); stand(nutzer); return L; }
 /** Gegnerart des laufenden Auftrags (index.ts beim Betreten der Kampfwelt) */
 export function jagdTypVon(nutzer: string): string | undefined { if (!an()) return undefined; const j = jagdVon(nutzer); return j && j.stand ? j.stand.typ : undefined; }

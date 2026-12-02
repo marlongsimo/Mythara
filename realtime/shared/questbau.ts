@@ -67,6 +67,8 @@ export type Ereignis =
   | { art: "betreten"; region?: string; bei?: [number, number, number] } /* Region betreten oder Stelle erreicht */
   | { art: "benutzen"; g: string; ziel: string }             /* Gegenstand an einem Ding benutzen */
   | { art: "treffen"; ziel: string; waffe?: "nah" | "fern" | "magie" } /* ein Angriff trifft ein Ziel (Zielscheibe), optional nur mit dieser Kampfart – zählt mit „anzahl“ */
+  | { art: "jagd_angenommen" }                             /* Etappe 1: einen Jagdauftrag an einer Tafel angenommen */
+  | { art: "jagd_fertig" }                                  /* Etappe 1: einen Jagdauftrag abgeschlossen (zählt mit „anzahl“) */
   | { art: "antwort" };                                      /* nur über eine Dialogantwort (erledige) */
 /** Was dem Motor gemeldet wird (Stelle in Weltfeldern, wo es geschah) */
 export type Meldung = Exclude<Ereignis, { art: "antwort" }> & { x?: number; y?: number };
@@ -130,7 +132,7 @@ export interface Sperre { wenn: Bed; text: string }
 /** Voraussetzung (Questlog: grün / rot) */
 export interface Voraussetzung { text: string; wenn: Bed }
 /** Lohn beim Abschluss – alles in einer Buchung, genau einmal (Kampf-XP über rpg_held_quest_abschluss, danach Splitter und Gegenstände) */
-export interface Belohnung { xp?: Partial<Record<"geschick" | "staerke" | "fernkampf" | "magie" | "lp" | "defense", number>>; /** Berufe-XP (shared/berufe.ts) */ berufe?: Record<string, number>; splitter?: number; gegenstaende?: { g: string; n?: number }[]; /** Ladungen (inventar.ladungen, shared/splitterbinden.ts) */ ladungen?: Record<string, number>;
+export interface Belohnung { xp?: Partial<Record<"geschick" | "staerke" | "fernkampf" | "magie" | "lp" | "defense", number>>; /** Berufe-XP (shared/berufe.ts) */ berufe?: Record<string, number>; splitter?: number; gegenstaende?: { g: string; n?: number }[]; /** Ladungen (inventar.ladungen, shared/splitterbinden.ts) */ ladungen?: Record<string, number>; /** Etappe 1: Jagdmarken (inv.jagdmarken, Konto-Zähler – kein Gegenstand) */ jagdmarken?: number;
   /** #146: Belohnung zur Auswahl – der Spieler wählt im Abschlussfenster genau einen dieser Gegenstände (Server prüft beim Abholen).
    *  Regel des Nutzers (Kanon): nur Gegenstände, die man auch anders bekommt (Beute, Laden, Herstellen) – geprüft in shared/belohnungswahl.ts
    *  #190: eine Wahl kann ein ganzer SATZ sein – name (z. B. „Weg des Schwertes“), g = das Bild im Fenster, mit = die übrigen Teile; id unterscheidet Wahlen mit gleichem g */
@@ -324,6 +326,7 @@ function passt(e: Ereignis, m: Meldung): boolean { if (e.art !== m.art) return f
     case "betreten": return (!e.region || e.region === (m as typeof e).region) && nah(e.bei);
     case "benutzen": return e.g === (m as typeof e).g && e.ziel === (m as typeof e).ziel;
     case "treffen": return e.ziel === (m as typeof e).ziel && (!e.waffe || e.waffe === (m as typeof e).waffe);
+    case "jagd_angenommen": case "jagd_fertig": return true;
     default: return false; } }
 /** Etwas ist geschehen: neuer Stand (oder derselbe). Schritte mit „anzahl“ zählen mit. */
 export function ereignis(q: QuestDef, s: string, m: Meldung): string { let l = lage(q, s); if (l.phase !== "laeuft") return s; const zs = zaehlSchritte(q);

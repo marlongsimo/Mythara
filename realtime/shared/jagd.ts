@@ -23,11 +23,11 @@ export const ANGEBOTE = 3;
 /** Passend zum Heldenlevel: Stufe des Gegners zwischen Level − UNTER und Level + UEBER */
 export const UNTER = 15, UEBER = 5;
 export { JAGD_XP_MAL } from "./jagdxp";
-/** Vorbereitet (wartet auf das Okay des Nutzers): Angebote bevorzugt aus der Umgebung der Tafel. 0 = aus; sonst Gewicht ~ 1 / (1 + Entfernung / NAEHE_WEITE)^NAEHE_GEWICHT */
-export const NAEHE_GEWICHT = 0, NAEHE_WEITE = 300;
+/** Angebote bevorzugt aus der Umgebung der Tafel (Nutzer 02.12.; das Level-Fenster bleibt, ferne Arten kommen seltener, aber noch vor). 0 = aus; sonst Gewicht ~ 1 / (1 + Entfernung / NAEHE_WEITE)^NAEHE_GEWICHT */
+export const NAEHE_GEWICHT = 2, NAEHE_WEITE = 300; /* freigegeben vom Nutzer 02.12. */
 /** Abbruch: kostet so viele Marken; ohne genug Marken kostenlos nach dieser Zeit */
 export const ABBRUCH_MARKEN = 5, ABBRUCH_FREI_MS = 60 * 60 * 1000;
-/** Die Jagdtafeln (Integration trägt die Stellen ein: zuerst Waldmark, dazu Graufurt und Grauwacht) */
+/** Die Jagdtafeln (Integration trägt die Stellen ein: Weidenhain, Grauwacht, Glutbrunn – Kennungen jagdtafel_weidenhain/_grauwacht/_glutbrunn wie in quest_jagd.ts) */
 export interface Jagdtafel { id: string; name: string; region: string; x: number; y: number }
 export const JAGD_TAFELN: Jagdtafel[] = [];
 export const jagdtafel = (id: string): Jagdtafel | undefined => JAGD_TAFELN.find((t) => t.id === id);

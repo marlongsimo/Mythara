@@ -63,6 +63,8 @@ export async function dingTat(sb: Sb, nutzer: string, ort: string, id: string, w
 export async function untersucht(sb: Sb, nutzer: string, typ: string, wx: number | undefined, wy: number | undefined): Promise<void> { motorEreignis(sb, nutzer, { art: "untersuchen", ziel: typ, x: wx, y: wy }); }
 /** Ein Gegner wurde besiegt (die Sim meldet den, der am meisten Schaden gemacht hat) */
 export function erlegt(nutzer: string, typ: string): void { statZaehlen("sieg", typ); /* #217 */ const sb = sbJe.get(nutzer); if (sb) motorEreignis(sb, nutzer, { art: "erlegen", typ }); }
+/** Etappe 1: Jagdauftrag angenommen bzw. abgeschlossen (server/src/jagd.ts) – für Quests wie „Für die Wacht“ */
+export function jagdQuest(nutzer: string, art: "jagd_angenommen" | "jagd_fertig"): void { const sb = sbJe.get(nutzer); if (sb) motorEreignis(sb, nutzer, { art }); }
 /** Ein Angriff traf eine Zielscheibe (index.ts, Kampfwelt) */
 export function getroffen(nutzer: string, ziel: string, waffe: string): void { const sb = sbJe.get(nutzer); if (sb && (waffe === "nah" || waffe === "fern" || waffe === "magie")) motorEreignis(sb, nutzer, { art: "treffen", ziel, waffe }); }
 /** Darf der Spieler an der Zielscheibe üben? Schalter „zielscheibe_frei“ oder ein Questschritt, der Treffer verlangt */
