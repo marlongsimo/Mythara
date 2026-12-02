@@ -12,11 +12,22 @@ import { gltfLader } from "./gltf";
 export const glbStatt = (t: { glb?: string; kategorie: string }): boolean => Boolean(t.glb) && t.kategorie !== "bewuchs";
 export interface GlbVorlage { obj: THREE.Object3D; unten: number }
 const vorlagen = new Map<string, Promise<GlbVorlage | null>>();
+const HANDY = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
+/** Stocken beim Rennen am Handy (Leitstelle 02.12.): die glb bringen PBR-Materialien (MeshStandardMaterial) mit – neue Shader-Programme, die beim ersten Auftauchen
+ *  mitten im Lauf übersetzt werden, und teurere Lichtrechnung. Die übrige Welt rechnet mit Lambert; die Modelle bekommen dasselbe (Farbe, Bild, Vertexfarben bleiben),
+ *  gleiche Materialien werden geteilt. */
+const lamberts = new Map<string, THREE.MeshLambertMaterial>();
+function lambert(q: THREE.Material, m: THREE.Mesh): THREE.Material {
+  const s = q as THREE.MeshStandardMaterial; if (!s || !(s as { isMeshStandardMaterial?: boolean }).isMeshStandardMaterial) return q;
+  const vc = Boolean(m.geometry && m.geometry.getAttribute("color")), k = [s.color.getHexString(), s.map ? s.map.uuid : "", vc ? 1 : 0, s.transparent ? s.opacity : 1, s.alphaTest, s.side].join("|");
+  let l = lamberts.get(k); if (!l) { l = new THREE.MeshLambertMaterial({ color: s.color.clone(), map: s.map, vertexColors: vc, transparent: s.transparent, opacity: s.opacity, alphaTest: s.alphaTest, side: s.side }); l.name = s.name; lamberts.set(k, l); }
+  return l; }
 /** Die Vorlage laden (einmal je Adresse). basis: Weg von der Seite zu img/ („../“) */
 export function glbVorlage(url: string, basis = "../"): Promise<GlbVorlage | null> {
   let p = vorlagen.get(url);
   if (!p) { p = gltfLader().loadAsync(basis + url).then((g) => { const obj = g.scene;
-      obj.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.castShadow = true; m.receiveShadow = true; if (m.geometry) m.geometry.userData.geteilt = true; });
+      obj.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.castShadow = !HANDY; m.receiveShadow = true; /* Handy: kein Schatten (wie die Bäume in motor.ts) – jedes Material ist ein Zeichenaufruf mehr in der Schattenkarte */ if (m.geometry) m.geometry.userData.geteilt = true;
+        m.material = Array.isArray(m.material) ? m.material.map((q) => lambert(q, m)) : lambert(m.material, m); });
       obj.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(obj); return { obj, unten: Number.isFinite(box.min.y) ? box.min.y : 0 }; })
       .catch((e) => { console.warn("Weltobjekt-Modell fehlt:", url, e); return null; });
     vorlagen.set(url, p); }
