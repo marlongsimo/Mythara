@@ -43,3 +43,4 @@ zurueck-ui
 zwei-geraete-ui
 gaeste
 weltglb-ui
+weltglb-anim
