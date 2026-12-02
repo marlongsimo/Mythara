@@ -72,7 +72,7 @@ try {
   const weg = await p.evaluate(async () => ({ reg: (await navigator.serviceWorker.getRegistrations()).length, speicher: (await caches.keys()).filter((k) => k.startsWith("rift-")).length }));
   check(weg.reg === 0 && weg.speicher === 0, `Notschalter „aus“: Service Worker abgemeldet, Speicher leer (${JSON.stringify(weg)})`);
   /* so, wie er ausgeliefert wird: der Schalter ERST_DOWNLOAD_AN (seit 02.12. an) bestimmt „aus“ in download-stand.json */
-  { listeSchreiben(W); const st0 = JSON.parse(readFileSync(join(W, "echtzeit/download-stand.json"), "utf8")); check(st0.aus === !ERST_DOWNLOAD_AN, `ausgeliefert ${ERST_DOWNLOAD_AN ? "eingeschaltet" : "ausgeschaltet"}: download-stand.json ${ERST_DOWNLOAD_AN ? "ohne" : "trägt"} „aus“`);
+  { listeSchreiben(W); const st0 = JSON.parse(readFileSync(join(W, "echtzeit/download-stand.json"), "utf8")); check(Boolean(st0.aus) === !ERST_DOWNLOAD_AN, `ausgeliefert ${ERST_DOWNLOAD_AN ? "eingeschaltet" : "ausgeschaltet"}: download-stand.json ${ERST_DOWNLOAD_AN ? "ohne" : "trägt"} „aus“`);
     listeSchreiben(W, false); const st = JSON.parse(readFileSync(join(W, "echtzeit/download-stand.json"), "utf8")); check(st.aus === true, "Notschalter: ausgeschaltet trägt download-stand.json „aus“");
     const c = await br.newContext(), q = await c.newPage(); await q.goto(URL0); await q.waitForTimeout(1500);
     check(await q.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length === 0 && window.EZDownload.stand() === null && window.__ereignisse.length === 0), "ausgeschaltet: kein Service Worker, kein Ereignis, stand() null"); await c.close(); }
