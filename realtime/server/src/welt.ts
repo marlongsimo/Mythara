@@ -383,8 +383,8 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       { const rest = (wegsteinZuletzt.get(s.nutzer) || 0) + WEGSTEIN_PAUSE - jetzt; if (rest > 0) { nein(`Die Splitter sind noch warm – in ${Math.ceil(rest / 1000)} s geht es wieder.`, rest); return; } }
       const r = reiseNehmen(H.sb, s.nutzer, { platz: e.platz, fach: e.fach }); if (typeof r === "string") { nein(r); return; }
       const nu = s.nutzer, o = reiseStelle(z, (x) => schalter(nu, x)); /* Grauwacht: vor dem Tor, bis die Burg ausgebaut ist */
-      wegsteinZuletzt.set(s.nutzer, jetzt); alleStop(s); teleportZiel(H, s.nutzer, o.x, o.y, o.region); s.wx = o.x; s.wy = o.y;
-      senden(s, { t: "schmuck", ok: true, ziel, name: z.name, x: o.x, y: o.y, region: o.region, g: r.g, rest: r.rest }); }
+      wegsteinZuletzt.set(s.nutzer, jetzt); alleStop(s); const q = teleportZiel(H, s.nutzer, o.x, o.y, o.region, true); s.wx = q.x; s.wy = q.y;
+      senden(s, { t: "schmuck", ok: true, ziel, name: z.name, x: q.x, y: q.y, region: o.region, g: r.g, rest: r.rest }); }
     else if (e.t === "splitterstein") { /* Etappe 1 (Entwurf, Schalter aus): am Stein 250 Splitter binden – danach ist er ein Ziel des Wegsteins */
       const id = String((e as { id?: unknown }).id || "").slice(0, 40), nein = (text: string) => senden(s!, { t: "splitterstein", ok: false, id, text });
       if (!splitternetzAn(process.env.SPLITTERNETZ)) { nein("Diesen Stein kennt man noch nicht."); return; }

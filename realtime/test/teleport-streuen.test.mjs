@@ -3,19 +3,20 @@
  *  – jeder Teleport (Wegstein, Splitternetz, Reise-Schmuck, Heim, Wachtsiegel, Freund) landet zufällig im Bereich 4 × 6 Felder um die Ankunft
  *  – nur begehbare Felder (kein Fels, kein Wasser, keine Wand), nicht auf einem Wesen, außer Reichweite der Gegner
  *  – ist der Bereich blockiert, das nächste freie Feld; viele Sprünge ergeben mehrere verschiedene Felder
- * Geprüft auf der echten Weltkarte an allen Zielen (Wegstein-Ziele, Heim).
+ * Geprüft auf der echten Weltkarte an allen Zielen (alte Wegstein-Ziele, Splittersteine, Amulett der Wacht, Heim).
  * Aufruf: node test/teleport-streuen.test.mjs
  */
 import { build } from "esbuild"; import { tmpdir } from "node:os"; import { join } from "node:path"; import { unlinkSync } from "node:fs";
 const datei = join(tmpdir(), `riftmere-streuen-${process.pid}.mjs`);
-await build({ stdin: { contents: 'export * from "./shared/sim"; export * from "./shared/config"; export * from "./shared/karte"; export { KARTEN, FEIN } from "./shared/karten"; export { WEGSTEIN_ZIELE, HEIM } from "./shared/wegstein";',
+await build({ stdin: { contents: 'export * from "./shared/sim"; export * from "./shared/config"; export * from "./shared/karte"; export { KARTEN, FEIN } from "./shared/karten"; export { WEGSTEIN_ZIELE, HEIM } from "./shared/wegstein"; export { SPLITTERSTEINE, steinGesetzt } from "./shared/splitternetz"; export { REISE_SCHMUCK } from "./shared/schmuck";',
   resolveDir: new URL("..", import.meta.url).pathname, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
 const M = await import(datei); unlinkSync(datei);
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; return ok; };
 M.setzeKarte(M.KARTEN.welt, M.FEIN); const U = M.KARTEN.welt.ursprung, sim = M.Sim.welt(7, undefined, true); sim.ursprung = [U[0], U[1]];
 const gegner = () => sim.wesen.filter((w) => !w.tot && !w.held && w.team !== 0 && M.MONSTER[w.typ] && M.MONSTER[w.typ].aggressiv !== false);
 const reich = (w) => (M.MONSTER[w.typ].aggroReich ?? w.lagerAggro ?? M.K.AGGRO);
-const ziele = [{ name: "Heim", ...M.HEIM }, ...M.WEGSTEIN_ZIELE.map((z) => ({ name: "Wegstein " + z.id, x: z.x, y: z.y }))];
+const ziele = [{ name: "Heim", ...M.HEIM }, ...M.WEGSTEIN_ZIELE.map((z) => ({ name: "Wegstein " + z.id, x: z.x, y: z.y })), ...M.SPLITTERSTEINE.filter(M.steinGesetzt).map((z) => ({ name: "Splitterstein " + z.id, x: z.x, y: z.y })),
+  ...Object.values(M.REISE_SCHMUCK).flatMap((R) => R.ziele.flatMap((z) => [{ name: "Amulett " + z.id, x: z.x, y: z.y }, ...(z.ausgebaut ? [{ name: "Amulett " + z.id + " (Burg)", x: z.ausgebaut.x, y: z.ausgebaut.y }] : [])]))];
 console.log(`\n${ziele.length} Ziele, je 300 Sprünge`);
 let zufall = 12345; const rnd = () => ((zufall = (zufall * 1103515245 + 12345) % 2147483648) / 2147483648);
 for (const z of ziele) { const p = { x: z.x - U[0], y: z.y - U[1] }, ci = Math.floor(p.x), cj = Math.floor(p.y), G = gegner(), felder = new Set(); let ausserhalb = 0, schlecht = 0;
