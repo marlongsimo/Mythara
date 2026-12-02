@@ -442,3 +442,4 @@ Zuletzt aktualisiert: 26.11.2026.
 - Amulett der Wacht: Drop der Deserteure (Schwert/Armbrust), ca. 1 : 200 (Integration, vom Nutzer überlassen).
 - Ausnahmen (Nutzer 02.12.): Schiffslinien behalten ihren Fahrpreis (20–60 Splitter), das einmalige Binden eines Splittersteins kostet weiter 250 Splitter.
 - Splittersteine liegen etwas außerhalb der Ortschaften (am Hauptweg vor dem Ort), nicht an den Wegsteinen im Ort. Reise-Schmuck hat eigene Ankunftspunkte im Ort (Nutzer 02.12.).
+- **Zufällige Ankunft bei Teleports** (Nutzer 02.12., Botschutz): Jeder Teleport landet zufällig auf einem freien, begehbaren Feld in einem 4 × 6-Bereich um den Ankunftspunkt (Wegstein, Splitternetz, Reise-Schmuck, Heim, Wachtsiegel; Freund: zufällig neben dem Freund).
