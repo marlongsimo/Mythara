@@ -636,15 +636,15 @@ GEGENSTAENDE.trollzahn_amulett = { id: "trollzahn_amulett", name: "Trollzahn-Amu
   text: "Ein gelber Hauer an einer Lederschnur, noch rau vom Fels. Wer ihn trägt, trifft – ob mit Klinge, Pfeil oder Zauber." };
 /* Etappe 1 (Nutzer 02.12., über die Leitstelle): weitere Amulette – nur als Drop (config.ts), Platz Hals, keine Abwehr; Bilder folgen von Figuren.
    Hafenanhänger ist Reise-Schmuck (keine Werte, Ladungen in shared/schmuck.ts), das Berserker-Amulett hat eine Sonderwirkung (baut Systeme). */
-GEGENSTAENDE.amulett_bernstein = { id: "amulett_bernstein", name: "Bernsteinamulett", platz: "hals", art: "Amulett", seltenheit: "selten", ebenen: ["amulett.amulett_bernstein"],
+GEGENSTAENDE.amulett_bernstein = { id: "amulett_bernstein", name: "Bernsteinamulett", platz: "hals", art: "Amulett", seltenheit: "selten", ebenen: ["amulett.amulett_bernstein"], bild: "img/objekte3d/schmuck/symbole/amulett_bernstein.webp",
   bonus: { geschick: 3, fernAngriff: 3, genau: 3 },
   text: "Ein Tropfen Bernstein an einer Lederschnur, darin eine Mücke, älter als der Riss. Späher tragen ihn für ein ruhiges Auge." };
-GEGENSTAENDE.rabenanhaenger = { id: "rabenanhaenger", name: "Rabenanhänger", platz: "hals", art: "Amulett", seltenheit: "selten", ebenen: ["amulett.rabenanhaenger"],
+GEGENSTAENDE.rabenanhaenger = { id: "rabenanhaenger", name: "Rabenanhänger", platz: "hals", art: "Amulett", seltenheit: "selten", ebenen: ["amulett.rabenanhaenger"], bild: "img/objekte3d/schmuck/symbole/rabenanhaenger.webp",
   bonus: { magieStaerke: 4 },
   text: "Ein Rabenschädel in schwarzem Draht. Die Akoluthen des Rabenordens tragen ihn, bis sie eine eigene Feder verdient haben." };
-GEGENSTAENDE.hafenanhaenger = { id: "hafenanhaenger", name: "Hafenanhänger", platz: "hals", art: "Amulett", seltenheit: "selten", ebenen: ["amulett.hafenanhaenger"],
+GEGENSTAENDE.hafenanhaenger = { id: "hafenanhaenger", name: "Hafenanhänger", platz: "hals", art: "Amulett", seltenheit: "selten", ebenen: ["amulett.hafenanhaenger"], bild: "img/objekte3d/schmuck/symbole/hafenanhaenger.webp",
   text: "Ein kleiner Anker aus Messing, blank gerieben von vielen Daumen. Reibt man ihn, riecht man Teer und Salz – und steht in Kielmund. Am Bindestein lädt er sich wieder auf." };
-GEGENSTAENDE.amulett_berserker = { id: "amulett_berserker", name: "Berserker-Amulett", platz: "hals", art: "Amulett", seltenheit: "selten", ebenen: ["amulett.amulett_berserker"],
+GEGENSTAENDE.amulett_berserker = { id: "amulett_berserker", name: "Berserker-Amulett", platz: "hals", art: "Amulett", seltenheit: "selten", ebenen: ["amulett.amulett_berserker"], bild: "img/objekte3d/schmuck/symbole/amulett_berserker.webp",
   bonus: { staerke: 7 },
   text: "Ein Wolfszahn, mit Eisen gefasst. Wer fast am Ende ist, schlägt damit härter zu – doch Brot und Braten wollen nicht mehr recht nähren." };
 /* #178: seltener Drop des Obersten Rabenpriesters (Rabenfokus, Modell von Figuren 3d4383bac), nur in der starken Fassung, etwa 1 : 100 je Sieg (config.ts).
