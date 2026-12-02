@@ -490,3 +490,4 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - Schwachstellen beim Banken: **keine Kisten mitten im Nichts**. Je Ort: Sammelstelle näher an Siedlung/Bank, Teleport näher, oder Kiste nur wo es zur Welt passt (Lager, Weiler, Zunft). Skilling soll nicht geschenkt sein – echte Abwägung „fallen lassen für XP/h“ vs. „banken für Geld/Weiterverwertung“ (Richtwert: banken ≈ 70–80 % der XP/h). Zeitnah.
 - **Levelguides je Skill ins Wiki** (Daten von Systeme, Seiten von Integration).
 - Erkenntnis: Abklingzeiten bremsen kaum (0–3 %); Engpass ist der Weg zur Bank.
+- Migration **060** (Bildzeiten: Anteil der Ruckler je Ort) eingespielt (Nutzer-Okay 02.12.); nur Auswertungsfunktion.
