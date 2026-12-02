@@ -1,0 +1,17 @@
+Riftmere – Videos (Stand 02.12.2026)
+
+Bild: echte Spielszenen aus Riftmere (schau/-Szenen, eigener Motor und eigene Modelle).
+Logo: schau/medien/riftmere-logo.png (Logo des Nutzers).
+
+Musik – alle Stücke von opengameart.org, Lizenz CC0 1.0 (gemeinfrei, keine Namensnennung nötig, kommerziell erlaubt):
+- Werbespot (riftmere-spot-*.mp4): „Eclipse Legion“, Abschnitt 16,04–34,54 s
+  https://opengameart.org/content/eclipse-legion
+- Werbefilm (riftmere-film-*.mp4): „Fall of Nightmares [Epic, Orchestral]“, ab 31,85 s (quer) bzw. 33,35 s (hoch) bis zum Ende des Stücks
+  https://opengameart.org/content/fall-of-nightmares-epic-orchestral
+- Website-Videos: ohne Ton.
+Spielgeräusche aus ton/fx wurden NICHT verwendet.
+
+Schriften – SIL Open Font License 1.1 (OFL), auch kommerziell frei, Verwendung in Videos erlaubt:
+- Cinzel (Natanael Gama) – https://github.com/google/fonts/tree/main/ofl/cinzel
+- Cormorant Garamond (Christian Thalmann) – https://github.com/google/fonts/tree/main/ofl/cormorantgaramond
+Lizenztext: https://openfontlicense.org
