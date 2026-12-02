@@ -11,7 +11,7 @@ Wer einen Skill auf **Stufe 100** bringt, kann beim passenden **Meister** sein *
 - Krönung: **Zeichen der Splitterlande** (alle Skills auf 100).
 
 ## Neu: Preis, Boni und Teleport (Nutzer 2.12.: Boni **und** zusätzlich Teleport o. Ä.)
-- **Preis:** **10.000 Splitter** je Zeichen; das Zeichen der Splitterlande **25.000 Splitter**. Ein spürbarer Abschluss, eine Splitter-Senke für Spieler auf Höchststufe.
+- **Preis:** **25.000 Splitter** je Zeichen (Nutzer 2.12.). Das Zeichen der Splitterlande: Vorschlag **100.000 Splitter**. Ein spürbarer Abschluss und eine Splitter-Senke für Spieler auf Höchststufe.
 - **Jedes Zeichen gibt seine Boni und zusätzlich einen Teleport** zu seinem Meister: unbegrenzt, Abklingzeit **30 Minuten**. Die alte Regel „Teleport ODER Boni“ entfällt.
 - Das Zeichen der Splitterlande teleportiert zu **jedem** der Meister (Auswahl).
 
@@ -28,7 +28,7 @@ Wer einen Skill auf **Stufe 100** bringt, kann beim passenden **Meister** sein *
 | Kräuterkunde | 10 % ein zweiter Trank beim Brauen | „ein Schluck mehr“ passt nicht, Tränke haben keine Schlucke |
 | Splitterbinden | Wegstein-Ladungen kosten die Hälfte, ein zusätzlicher Platz im Wegstein (14 statt 13) | „1× täglich zum Bindestein“ ersetzt der Teleport; der Zusatzplatz passt zum neuen Splitternetz |
 | Stärke | +6 Stärke-Bonus, 5 % Wuchttreffer ×1,5 | bleibt |
-| Geschick | +6 Nahkampf-Genauigkeit, Waffenwechsel ohne Taktverlust | „Spezialangriffe −10 %“ entfällt, das Spiel hat keine Spezialangriffe |
+| Geschick | +6 Nahkampf-Genauigkeit; **verfehlt ein Angriff, 15 % Chance auf einen zweiten Trefferwurf** (Nutzer 2.12.) | „Spezialangriffe −10 %“ entfällt, das Spiel hat keine Spezialangriffe |
 | Fernkampf | +6 Fernkampf-Stärke, +1 Reichweite | bleibt |
 | Magie | **+3 % Magieschaden**, Ladungen 10 % seltener verbraucht | „+6 Magiestärke“ wäre fast wirkungslos (Stäbe haben um 200); +3 % entspricht den anderen Kampf-Zeichen |
 | Abwehr | +6 Abwehr gegen alle drei Arten, **−5 %** Schaden durch nicht ausgewichene Großangriffe | +6 Abwehr ist klein (Endgame-Rüstung hat über 200 zusammen) und passt. −10 % gegen Boss-Angriffe würde aber die Mechanik schwächen (Boss-Regeln: Großangriffe vermeidet man durch Können), darum 5 % |
@@ -50,9 +50,9 @@ Wer einen Skill auf **Stufe 100** bringt, kann beim passenden **Meister** sein *
 | Magie | **Mutter Hedda** | Rabenmoor | ja |
 | Abwehr | **Burgvogt Eberhard** | Steinhag, Vogtsburg | ja |
 | Lebenspunkte | **Äbtissin Gunhild** | Grauwacht, Abtei | ja |
-| Holzfällerei | **Holzfällermeister** (neu) | Erlengrund, Holzfällerhof | **neu** (heute nur Hofwächter Jost) |
-| Kochen | **Küchenmeisterin** (neu) | Haferstedt, Kochzunft | **neu** (heute nur Küchenwächterin Rieke) |
-| Stärke und Geschick | **Waffenmeisterin** (neu) | Grauwacht, Kaserne mit Übungsplatz | **neu** |
+| Holzfällerei | **Holzfällermeister Bertram Harzer** (neu) | Erlengrund, Holzfällerhof | **neu** (heute nur Hofwächter Jost) |
+| Kochen | **Küchenmeisterin Gisela Kesselring** (neu) | Haferstedt, Kochzunft | **neu** (heute nur Küchenwächterin Rieke) |
+| Stärke und Geschick | **Waffenmeisterin Wendelin Rothe** (neu) | Grauwacht, Kaserne mit Übungsplatz | **neu** |
 | Zeichen der Splitterlande | **Wigand Fels** | Grauwacht | ja |
 
 **Lore:** Die Meister führen die alten Zeichen der Zünfte und der Wacht weiter. Wer sein Handwerk bis zum Ende beherrscht, darf das Zeichen tragen; Wigand Fels verleiht als Erbe der Wacht das höchste Zeichen.
@@ -67,6 +67,6 @@ Holzfällerei: Meister/Meisterin der Wälder · Bergbau: der Tiefe · Schmieden:
 ## Zeitpunkt
 Einverstanden mit dem **18.1.** (Etappe 3, zusammen mit Umhängen und Rissgrube). Der neue Platz „Zeichen“ kommt dann mit.
 
-## Offen (an den Nutzer)
-- Preis 10.000 / 25.000 Splitter?
-- Drei neue Meister: Namen (Vorschläge auf Wunsch).
+## Offen
+- Preis des Zeichens der Splitterlande (Vorschlag 100.000).
+- Namen der drei neuen Meister (Vorschlag oben).
