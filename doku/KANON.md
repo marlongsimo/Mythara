@@ -440,4 +440,4 @@ Zuletzt aktualisiert: 26.11.2026.
 ## Teleports kosten nur beim Aufladen (Nutzer, 02.12.2026)
 - Jeder Teleport (Wegstein, Reise-Schmuck, Splitternetz …) verbraucht nur eine Ladung; Splitter bzw. Seelenlicht kosten nur beim Aufladen am Bindestein – wie bei geladenen Waffen.
 - Amulett der Wacht: Drop der Deserteure (Schwert/Armbrust), ca. 1 : 200 (Integration, vom Nutzer überlassen).
-- Offen: gelten Schiffslinien (Fahrpreis) und die einmaligen 250 Splitter zum Binden eines Splittersteins als Ausnahme?
+- Ausnahmen (Nutzer 02.12.): Schiffslinien behalten ihren Fahrpreis (20–60 Splitter), das einmalige Binden eines Splittersteins kostet weiter 250 Splitter.
