@@ -127,6 +127,7 @@ TESTS=(
   bildzeit
   jagd
   sammelbuch
+  reise-pause
   schmuck
   lagerschein
   splitternetz
