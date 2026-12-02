@@ -435,7 +435,7 @@ Zuletzt aktualisiert: 26.11.2026.
 - **Schmuck vorerst NUR als Drop** (Nutzer 02.12., ersetzt die Herstellungsidee): keine Fassung an der Esse, kein Splitter am Bindestein, keine Metallleiter. Schmuck ist Ergänzung, Stufen T1, T50, T70.
 - **Entweder Teleport oder Boni**: Reise-Schmuck hat keine Werte, Werte-Schmuck teleportiert nicht. Werte nur Angriffsboni, keine Abwehr.
 - Reise-Schmuck mit Ladungen (Ladung = 2 Splitter oder 1 Seelenlicht, Aufladen am Bindestein): zuerst „Amulett der Wacht“ (Drop; 5 Ladungen; Graufurt, Grauwacht, Passwacht/Hochpass). Mythisch: Federamulett (Oberster Rabenpriester), Söldnerring (Tjark).
-- Offen: welche Gegner was mit welcher Chance droppen, Werte der T1/T50/T70-Stücke.
+- Freigegeben: Trollzahn-Amulett (T70, +8 alle Angriffsarten, Bergtroll ca. 1 : 300). Weitere Amulette/Ringe entwirft der Nutzer selbst – nichts eigenmächtig ergänzen.
 
 ## Teleports kosten nur beim Aufladen (Nutzer, 02.12.2026)
 - Jeder Teleport (Wegstein, Reise-Schmuck, Splitternetz …) verbraucht nur eine Ladung; Splitter bzw. Seelenlicht kosten nur beim Aufladen am Bindestein – wie bei geladenen Waffen.
