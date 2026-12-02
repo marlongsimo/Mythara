@@ -31,7 +31,9 @@ from mathutils import Vector, Matrix
 a = sys.argv[sys.argv.index("--") + 1:]; ZIEL = a[0]; opt = dict(x.split("=", 1) for x in a[1:] if "=" in x)
 NUR = set(opt["nur"].split(",")) if "nur" in opt else None
 GETRAGEN = opt.get("getragen") == "1"
-K_GETRAGEN = 0.2                                                                                          # Bild-Einheiten → Meter am Helden (Anhänger ~20 cm wie die Vorlage)
+K_GETRAGEN = 0.1                                                                                          # Bild-Einheiten → Meter am Helden (Anhänger ~10–14 cm; Nutzer 02.12.: 20 cm „viel zu groß“)
+KETTE_BIS = 0.47                                                                                           # Kette reicht so hoch über den Anhänger (m), sicher über den Hals
+BERSERKER_GROESSE = 0.75                                                                                   # Vorlage des Nutzers → Meter (Anhänger ~13 cm wie die übrigen)
 rng = np.random.default_rng(1202)
 
 # Metalle: Grundfarbe, Glanz (wie die Barren: Kupfer rötlich, Schwarzeisen fast schwarz mit Stahlglanz, Sterneisen kühles Silberblau, Splittereisen blau durchscheinend)
@@ -100,7 +102,8 @@ def quader(gr, mat, lage=(0, 0, 0), dreh=(0, 0, 0)):
 
 def schnur_pfad(oese, n=24):
     """Getragen: Weg der Schnur je Seite vom Öhr hinauf bis über den Hals (Bild-Einheiten): erst steil, dann zur Seite um den Hals (Breite wie die Vorlage)"""
-    return [[(seite * (0.05 + 0.6 * t ** 0.7), 0.0, oese + 2.0 * t) for t in np.linspace(0, 1, n)] for seite in (-1, 1)]
+    k = K_GETRAGEN
+    return [[(seite * (0.006 + 0.125 * t ** 0.7) / k, 0.0, oese + 0.42 * t / k) for t in np.linspace(0, 1, n)] for seite in (-1, 1)]   # in Metern: 42 cm hoch, oben ±13 cm
 
 
 def kette(mat, laenge=1.8, glied=0.07, spreiz=0.5, oben=1.6, oese=0.61):
@@ -241,16 +244,16 @@ for i, mt in enumerate(["schwarzeisen", "sterneisen", "splittereisen"], 1):
 STUECKE["amulett_wacht"] = wacht; STUECKE["trollzahn_amulett"] = trollzahn; STUECKE["federamulett"] = federamulett; STUECKE["soeldnerring"] = soeldnerring
 
 def berserker():
-    """Vorlage des Nutzers (02.12.), schon mit langer Kette: nur einlesen; Bild-Einheiten wie die übrigen (÷ K_GETRAGEN, Größe wie im Test 1,4 × 2/1,8)"""
+    """Vorlage des Nutzers (02.12.), schon mit langer Kette: nur einlesen; Bild-Einheiten wie die übrigen (÷ K_GETRAGEN)"""
     bpy.ops.import_scene.gltf(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "schmuck", "amulett_berserker.glb"))
     for o in list(bpy.context.scene.objects):
         if o.type == "MESH":
-            o.matrix_world = Matrix.Scale(1.4 * 2.0 / 1.8 / K_GETRAGEN, 4) @ o.matrix_world; teile.append(o)
+            o.matrix_world = Matrix.Scale(BERSERKER_GROESSE / K_GETRAGEN, 4) @ o.matrix_world; teile.append(o)
 
 
 # Getragen: Mitte des Anhängers (Bild-Einheiten, z) und Beginn der Schnur (Öhr oben) je Amulett
 GETRAGEN_LAGE = {"amulett_kupfer": (0, 0.61), "amulett_schwarzeisen": (0, 0.61), "amulett_sterneisen": (0, 0.61), "amulett_splittereisen": (0, 0.61),
-                 "amulett_wacht": (0, 0.79), "federamulett": (0, 0.61), "trollzahn_amulett": (-0.35, 0.22), "amulett_berserker": (-0.33 * 1.4 * 2 / 1.8 / K_GETRAGEN, -0.25 * 1.4 * 2 / 1.8 / K_GETRAGEN)}
+                 "amulett_wacht": (0, 0.79), "federamulett": (0, 0.61), "trollzahn_amulett": (-0.35, 0.22), "amulett_berserker": (-0.33 * BERSERKER_GROESSE / K_GETRAGEN, -0.25 * BERSERKER_GROESSE / K_GETRAGEN)}
 if GETRAGEN: STUECKE = {k: v for k, v in STUECKE.items() if k in GETRAGEN_LAGE}; STUECKE["amulett_berserker"] = berserker
 
 
@@ -264,6 +267,13 @@ def getragen_fertig(name):
     hinten = max((o.matrix_world @ v.co).y for o in teile for v in o.data.vertices if (o.matrix_world @ v.co).z < oese)   # Rückseite des Anhängers (Blender +y = hinten)
     for o in teile:
         o.data.transform(Matrix.Scale(K_GETRAGEN, 4) @ Matrix.Translation((0, -hinten, -mitte))); o.data.update()
+    ab = (oese - mitte) * K_GETRAGEN; oben = max(v.co.z for o in teile for v in o.data.vertices)
+    if oben < KETTE_BIS:                                                                    # zu kurze Kette (Berserker nach dem Verkleinern): nur den Kettenteil strecken
+        f = (KETTE_BIS - ab) / (oben - ab)
+        for o in teile:
+            for v in o.data.vertices:
+                if v.co.z > ab: v.co.z = ab + (v.co.z - ab) * f
+            o.data.update()
     nach = {}
     for o in teile: nach.setdefault(o.data.materials[0].name.split(".")[0] if o.data.materials else "", []).append(o)   # „Metall_kupfer.001“ (Kette) zum Anhänger
     teile[:] = []
