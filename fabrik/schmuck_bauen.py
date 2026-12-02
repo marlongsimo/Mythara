@@ -1,6 +1,6 @@
 """Mythara Fabrik – Schmuck für die Rucksackbilder (Etappe 1): Amulette und Ringe prozedural in Blender (ohne kostenpflichtige Dienste).
 
-  <blender-python> fabrik/schmuck_bauen.py -- <ziel-ordner> [nur=<id>[,<id>…]]
+  <blender-python> fabrik/schmuck_bauen.py -- <ziel-ordner> [nur=<id>[,<id>…]] [getragen=1]
 
 Schreibt je Stück <ziel-ordner>/<id>.glb. Die Rucksackbilder macht danach fabrik/symbol.py (wie bei allen Rucksackbildern):
   <blender-python> fabrik/symbol.py -- <id>.glb img/objekte3d/schmuck/symbole/<id>.webp kipp=… dreh=…   (Winkel je Stück: WINKEL unten)
@@ -12,6 +12,15 @@ Stücke (Wunsch des Nutzers über die Leitstelle, 02.12.):
   amulett_wacht                  „Amulett der Wacht“: Medaillon mit Wappen, Turm über drei Wellen
   federamulett                   mythisch: dunkles Amulett mit schwarzen Rabenfedern und violettem Splitter (ersetzt das alte Bild)
   soeldnerring                   mythisch: schwerer Siegelring aus dunklem Gold, gekreuzte Klingen, roter Stein (ersetzt das alte Bild)
+
+getragen=1 (Amulette am Helden, Wunsch des Nutzers 02.12.) → img/objekte3d/schmuck/getragen/<id>.glb aus den Vorlagen des Nutzers
+(fabrik/assets/schmuck/<id>.glb, VORLAGEN: elf Amulette, gerigged mit Root/Chain/Pendant – Ruhehaltung, ohne Skelett). Die Kette läuft vom
+Anhänger bis über den Hals hinauf (wenn kürzer, gestreckt auf KETTE_BIS); das Spiel legt sie auf die oberste Schicht des Oberkörpers und schneidet sie am Hals ab (Vorlage:
+schau/quelle/amulett_anlegen.ts). Festlegung je Datei:
+  · Maße in Metern (Heldengröße), y oben, +z vorn (glTF)
+  · Nullpunkt = Mitte der Rückseite des Anhängers – kommt auf die Brust (UpperChest + 0,1 m), Rückseite an die Oberfläche
+  · Szene-extras „schnurAb“ (m): oberhalb dieser Höhe ist alles Schnur/Kette (wird aufgelegt), darunter Anhänger (bleibt starr)
+  · je Werkstoff ein Netz (wenige Zeichenaufrufe)
 """
 import math, os, sys
 import bpy
@@ -21,6 +30,10 @@ from mathutils import Vector, Matrix
 
 a = sys.argv[sys.argv.index("--") + 1:]; ZIEL = a[0]; opt = dict(x.split("=", 1) for x in a[1:] if "=" in x)
 NUR = set(opt["nur"].split(",")) if "nur" in opt else None
+GETRAGEN = opt.get("getragen") == "1"
+K_GETRAGEN = 0.1                                                                                          # Bild-Einheiten → Meter am Helden (Anhänger ~10–14 cm; Nutzer 02.12.: 20 cm „viel zu groß“)
+KETTE_BIS = 0.47                                                                                           # Kette reicht so hoch über den Anhänger (m), sicher über den Hals
+VORLAGE_GROESSE = 1.5                                                                                       # Vorlagen des Nutzers × 1,5 (Nutzer 02.12.: in Originalgröße zu klein; Kette oben ±13 cm)
 rng = np.random.default_rng(1202)
 
 # Metalle: Grundfarbe, Glanz (wie die Barren: Kupfer rötlich, Schwarzeisen fast schwarz mit Stahlglanz, Sterneisen kühles Silberblau, Splittereisen blau durchscheinend)
@@ -87,8 +100,20 @@ def quader(gr, mat, lage=(0, 0, 0), dreh=(0, 0, 0)):
     bpy.ops.mesh.primitive_cube_add(size=1, location=lage, rotation=dreh); o = bpy.context.object; o.scale = gr; return neu(o, mat)
 
 
-def kette(mat, laenge=1.8, glied=0.07, spreiz=0.5, oben=1.6):
-    """Gliederkette in V-Form vom Anhänger nach oben (wie das alte Federamulett, aber aus Gliedern)"""
+def schnur_pfad(oese, n=24):
+    """Getragen: Weg der Schnur je Seite vom Öhr hinauf bis über den Hals (Bild-Einheiten): erst steil, dann zur Seite um den Hals (Breite wie die Vorlage)"""
+    k = K_GETRAGEN
+    return [[(seite * (0.006 + 0.125 * t ** 0.7) / k, 0.0, oese + 0.42 * t / k) for t in np.linspace(0, 1, n)] for seite in (-1, 1)]   # in Metern: 42 cm hoch, oben ±13 cm
+
+
+def kette(mat, laenge=1.8, glied=0.07, spreiz=0.5, oben=1.6, oese=0.61):
+    """Gliederkette in V-Form vom Anhänger nach oben (wie das alte Federamulett, aber aus Gliedern); getragen: lange Kette entlang schnur_pfad"""
+    if GETRAGEN:
+        for pts in schnur_pfad(oese, 60):
+            for i, (p, q) in enumerate(zip(pts, pts[1:])):
+                mid = [(p[j] + q[j]) / 2 for j in range(3)]; w = math.atan2(q[2] - p[2], q[0] - p[0])
+                ring_t(glied * 0.75, glied * 0.22, mat, mid, (0 if i % 2 else math.pi / 2, math.pi / 2 - w, 0), n=8, m=4)
+        return
     for seite in (-1, 1):
         n = int(laenge / (glied * 1.5))
         for i in range(n):
@@ -144,7 +169,7 @@ def wacht():
         for p, q in zip(pts, pts[1:]):
             mid = ((p[0] + q[0]) / 2, p[1], (p[2] + q[2]) / 2); l = math.dist(p, q); w = math.atan2(q[2] - p[2], q[0] - p[0])
             zylinder(0.03, l * 1.15, W, mid, (0, math.pi / 2 - w, 0), n=8)
-    ring_t(0.09, 0.03, W, (0, 0, 0.7), (0, math.pi / 2, 0), n=16, m=6); kette(M)
+    ring_t(0.09, 0.03, W, (0, 0, 0.7), (0, math.pi / 2, 0), n=16, m=6); kette(M, oese=0.79)
 
 
 def feder(mat, lage, dreh, laenge=0.9):
@@ -203,8 +228,8 @@ def trollzahn():
     L = einfach("Lederschnur", (0.30, 0.18, 0.09), 0.0, 0.85)
     for k in range(4): ring_t(r * 1.08, 0.035, L, (0, 0, -0.08 - k * 0.07), (0, 0, 0), n=24, m=6)            # Wicklung um die Wurzel
     ring_t(0.1, 0.035, L, (0, 0, 0.12), (0, math.pi / 2, 0), n=16, m=6)                                      # Schlaufe
-    for seite in (-1, 1):                                                                                     # grobe Schnur in V-Form, leicht durchhängend, mit Knoten
-        pts = [(seite * (0.05 + 0.55 * t_), 0, 0.15 + 1.25 * t_ - 0.12 * math.sin(math.pi * t_)) for t_ in np.linspace(0, 1, 14)]
+    for seite, getr in zip((-1, 1), schnur_pfad(0.2, 30)):                                                    # grobe Schnur in V-Form, leicht durchhängend, mit Knoten
+        pts = getr if GETRAGEN else [(seite * (0.05 + 0.55 * t_), 0, 0.15 + 1.25 * t_ - 0.12 * math.sin(math.pi * t_)) for t_ in np.linspace(0, 1, 14)]
         for p_, q in zip(pts, pts[1:]):
             mid = [(p_[j] + q[j]) / 2 for j in range(3)]; l = math.dist(p_, q); w = math.atan2(q[2] - p_[2], q[0] - p_[0]); zylinder(0.03, l * 1.08, L, mid, (0, math.pi / 2 - w, 0), n=8)
         bpy.ops.mesh.primitive_uv_sphere_add(radius=0.06, segments=10, ring_count=6, location=pts[2]); neu(bpy.context.object, L)
@@ -218,13 +243,71 @@ for i, mt in enumerate(["schwarzeisen", "sterneisen", "splittereisen"], 1):
     for art, f in ART_FARBE.items(): STUECKE[f"ring_{mt}_{art}"] = (lambda mt=mt, f=f, i=i: ring_stueck(mt, f, i))
 STUECKE["amulett_wacht"] = wacht; STUECKE["trollzahn_amulett"] = trollzahn; STUECKE["federamulett"] = federamulett; STUECKE["soeldnerring"] = soeldnerring
 
+VORLAGEN = ["amulett_kupfer", "amulett_schwarzeisen", "amulett_sterneisen", "amulett_splittereisen", "amulett_wacht", "federamulett", "trollzahn_amulett",
+            "amulett_berserker", "amulett_bernstein", "rabenanhaenger", "hafenanhaenger"]   # Vorlagen des Nutzers (02.12., gerigged: Root, Chain_01/02, Pendant …)
+GETRAGEN_LAGE = {}
+
+
+def vorlage(name):
+    """Amulett des Nutzers (fabrik/assets/schmuck/<name>.glb) einlesen: Netz in Ruhehaltung, ohne Skelett und Hilfskugel; Bild-Einheiten wie die übrigen
+    (÷ K_GETRAGEN, Größe VORLAGE_GROESSE). Brustpunkt = Mitte zwischen dem Anfang des Knochens Pendant (dort endet die Kette) und der Unterkante."""
+    bpy.ops.import_scene.gltf(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "schmuck", name + ".glb"))
+    arm = next(o for o in bpy.context.scene.objects if o.type == "ARMATURE"); arm.data.pose_position = "REST"; bpy.context.view_layer.update()
+    pb = arm.data.bones["Pendant"]; kopf = (arm.matrix_world @ pb.head_local).z
+    f = VORLAGE_GROESSE / K_GETRAGEN
+    for o in list(bpy.context.scene.objects):
+        if o.type != "MESH" or not o.name.startswith("Amulet_"): continue
+        bpy.context.view_layer.objects.active = o
+        for m in list(o.modifiers): bpy.ops.object.modifier_apply(modifier=m.name)
+        mw = o.matrix_world.copy(); o.parent = None; o.matrix_world = Matrix.Scale(f, 4) @ mw; teile.append(o)
+    for o in list(bpy.context.scene.objects):
+        if o not in teile: bpy.data.objects.remove(o, do_unlink=True)
+    unten = min((o.matrix_world @ v.co).z for o in teile for v in o.data.vertices)          # Unterkante (Bild-Einheiten); der Knochen reicht oft tiefer
+    GETRAGEN_LAGE[name] = ((kopf * f + unten) / 2, kopf * f)                                  # Brustpunkt: Mitte zwischen Kettenende und Unterkante
+
+
+if GETRAGEN: STUECKE = {n: (lambda n=n: vorlage(n)) for n in VORLAGEN}
+
+
+def getragen_fertig(name):
+    """Auf Meter skalieren, Nullpunkt auf die Rückseite des Anhängers, je Werkstoff ein Netz, extras.schnurAb"""
+    mitte, oese = GETRAGEN_LAGE[name]
+    for o in teile: o.select_set(True)
+    bpy.context.view_layer.objects.active = teile[0]; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    for o in teile:
+        for m in o.modifiers: bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier=m.name)
+    hinten = max((o.matrix_world @ v.co).y for o in teile for v in o.data.vertices if (o.matrix_world @ v.co).z < oese)   # Rückseite des Anhängers (Blender +y = hinten)
+    for o in teile:
+        o.data.transform(Matrix.Scale(K_GETRAGEN, 4) @ Matrix.Translation((0, -hinten, -mitte))); o.data.update()
+    ab = (oese - mitte) * K_GETRAGEN; oben = max(v.co.z for o in teile for v in o.data.vertices)
+    if oben < KETTE_BIS:                                                                    # zu kurze Kette (Berserker nach dem Verkleinern): nur den Kettenteil strecken
+        f = (KETTE_BIS - ab) / (oben - ab)
+        for o in teile:
+            for v in o.data.vertices:
+                if v.co.z > ab: v.co.z = ab + (v.co.z - ab) * f
+            o.data.update()
+    nach = {}
+    for o in teile: nach.setdefault(o.data.materials[0].name.split(".")[0] if o.data.materials else "", []).append(o)   # „Metall_kupfer.001“ (Kette) zum Anhänger
+    teile[:] = []
+    for liste in nach.values():
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in liste: o.select_set(True)
+        bpy.context.view_layer.objects.active = liste[0]
+        for o in liste: o.data.materials[0] = liste[0].data.materials[0]
+        if len(liste) > 1: bpy.ops.object.join()
+        teile.append(liste[0])
+    bpy.context.scene["schnurAb"] = round((oese - mitte) * K_GETRAGEN, 4)
+
+
 os.makedirs(ZIEL, exist_ok=True)
 for name, bau in STUECKE.items():
     if NUR and name not in NUR: continue
     bpy.ops.wm.read_factory_settings(use_empty=True); teile.clear(); bau()
+    if GETRAGEN: getragen_fertig(name)
     for o in teile:
-        for p in o.data.polygons: p.use_smooth = o.name.startswith(("Torus", "Cylinder")) and not o.data.materials[0].name.startswith("Splitter")
+        if not GETRAGEN:
+            for p in o.data.polygons: p.use_smooth = o.name.startswith(("Torus", "Cylinder")) and not o.data.materials[0].name.startswith("Splitter")
     bpy.ops.object.select_all(action="DESELECT")
     for o in teile: o.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=os.path.join(os.path.abspath(ZIEL), name + ".glb"), export_format="GLB", use_selection=True, export_image_format="WEBP", export_apply=True, export_yup=True)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(os.path.abspath(ZIEL), name + ".glb"), export_format="GLB", use_selection=True, export_image_format="WEBP", export_apply=True, export_yup=True, export_extras=GETRAGEN)
     print("schmuck_bauen:", name, len(teile), "Teile")
