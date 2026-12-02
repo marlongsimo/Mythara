@@ -12,7 +12,7 @@ import { writeFileSync, readFileSync, mkdirSync, existsSync, copyFileSync, rmSyn
 import { join } from "node:path";
 const require = createRequire(import.meta.url), HIER = new URL(".", import.meta.url).pathname, REAL = join(HIER, ".."), WURZEL = join(REAL, "..");
 const code = (await build({ stdin: { contents: [
-  `export { GEGENSTAENDE } from "./shared/gegenstaende";`, `export { REZEPTE } from "./shared/handwerk";`, `export { MONSTER } from "./shared/config";`,
+  `export { GEGENSTAENDE, werteVon } from "./shared/gegenstaende";`, `export { WELTKAMPF } from "./shared/weltzonen";`, `export { K as KONFIG } from "./shared/config";`, `export { gegnerWerte } from "./shared/kampfwerte";`, `export { REZEPTE } from "./shared/handwerk";`, `export { MONSTER } from "./shared/config";`,
   `export { QUESTS } from "./shared/quests";`, `export { BERUFE } from "./shared/berufe";`, `export { LAEDEN } from "./shared/laeden";`].join("\n"),
   resolveDir: REAL, loader: "ts" }, bundle: true, write: false, format: "cjs", platform: "node", logLevel: "error" })).outputFiles[0].text;
 const mod = { exports: {} }; new Function("module", "exports", "require", code)(mod, mod.exports, require); const D = mod.exports;
@@ -43,12 +43,14 @@ const vonGegner = {}; for (const [mid, M] of Object.entries(D.MONSTER)) for (con
   (vonGegner[w.g] ??= []).push({ gegner: { id: mid, name: M.name, bild: gbild(mid), art: "gegner" }, chance: w.chance, anzahl: w.anzahl, nur: d.stark ? "nur in der starken Fassung" : d.nur ? "nur während einer Quest" : "" });
 
 /* ───── Gegenstände ───── */
+const KAMPFSKILL = { geschick: "Geschick", staerke: "Stärke", fernkampf: "Fernkampf", magie: "Magie", defense: "Verteidigung", lp: "Lebenspunkte" };
 const WERT = { schaden: "Schaden", takt: "Takt (s)", reich: "Reichweite", art: "Kampfstil" };
 for (const [id, g] of Object.entries(G)) {
-  const werte = []; if (g.waffe) for (const [k, n] of Object.entries(WERT)) { const v = g.waffe[k]; if (v !== undefined && v !== "") werte.push([n, Array.isArray(v) ? v.join("–") : String(v)]); }
-  if (g.werte) for (const [k, v] of Object.entries(g.werte)) if (typeof v === "number" && v) werte.push([k, String(v)]);
-  const anf = g.anforderung ? [{ name: BERUF_NAME[g.anforderung.skill] || g.anforderung.skill, level: g.anforderung.level }] : [];
-  schreib(`wiki/gegenstand/${id}.html`, V.gegenstand({ id, name: g.name, bild: g.bild, art: g.art, seltenheit: g.seltenheit, text: g.text, platz: g.platz, werte, anforderung: anf,
+  /* Kampfwerte wie im Spiel beim Untersuchen (shared/gegenstaende.ts werteVon): Angriffs- und Stärkeboni, Tempo, Reichweite, Verteidigung je Angriffsart, Passiv/Ladung (Wunsch des Nutzers 02.12.) */
+  const kampfwerte = (g.waffe || g.abwehr || g.bonus || g.passiv) ? D.werteVon(g).filter(([k]) => k !== "Benötigt") : [];
+  const werte = []; if (g.werte) for (const [k, v] of Object.entries(g.werte)) if (typeof v === "number" && v) werte.push([k, String(v)]);
+  const anf = g.anforderung ? [{ name: BERUF_NAME[g.anforderung.skill] || KAMPFSKILL[g.anforderung.skill] || g.anforderung.skill, level: g.anforderung.level }] : [];
+  schreib(`wiki/gegenstand/${id}.html`, V.gegenstand({ id, name: g.name, bild: g.bild, art: g.art, seltenheit: g.seltenheit, text: g.text, platz: g.platz, werte, kampfwerte, anforderung: anf,
     herkunft: { laeden: (imLaden[id] || []).map(({ name, ort, preis }) => ({ name, ort, preis })),
       rezepte: D.REZEPTE.filter((r) => r.ergebnis === id && !r.quest).map((r) => ({ station: STATION[r.station] || r.station, level: r.level, beruf: rezeptBeruf(r), zutaten: r.zutaten.map((z) => ({ ...vw(z.g[0]), n: z.n })) })),
       drops: vonGegner[id] || [] },
@@ -61,9 +63,16 @@ for (const B of D.BERUFE) { const rs = D.REZEPTE.filter((r) => !r.quest && (r.be
 
 /* ───── Gegner und Bosse ───── */
 for (const [id, M] of Object.entries(D.MONSTER)) { if (M.unsichtbar) continue;
-  const werte = [["Leben", String(M.lp)]]; if (M.angriff) werte.push(["Angriff", `${M.angriff.name} (${M.angriff.art})`], ["Schaden", M.angriff.schaden.join("–")], ["Takt", M.angriff.takt + " s"]);
+  /* Kampfwerte (Wunsch des Nutzers 02.12.): Stufen und Boni aus v2, Verteidigung je Angriffsart, Schwäche, Verhalten, Wiederkehr, Fundorte (WELTKAMPF) */
+  const ART = { nah: "Nahkampf", fern: "Fernkampf", magie: "Magie" }, v = M.v2 || {}, ab = v.abwehr || M.abwehr || null;
+  const werte = [["Leben", String(M.lp)]]; if (M.angriff) werte.push(["Angriffsstil", ART[M.angriff.art] || M.angriff.art], ["Angriff", M.angriff.name], ["Max Hit", String(M.v2 && M.angriff ? D.gegnerWerte(M.v2, M.angriff.art).maxHit : M.angriff.schaden[1])], ["Angriffstempo", v.ticks ? `${v.ticks} Ticks (${String(v.ticks * 0.5).replace(".", ",")} s)` : M.angriff.takt + " s"], ["Reichweite", `${String(M.angriff.reich).replace(".", ",")} Felder`]);
+  const stufen = M.v2 ? [["Geschick", v.geschick], ["Stärke", v.staerke], ["Verteidigung", v.defense], ["Fernkampf", v.fernkampf], ["Magie", v.magie]].filter(([, x]) => x != null) : [];
+  const boni = M.v2 ? [["Angriffsbonus", v.angriffBonus], ["Stärkebonus", v.staerkeBonus]].filter(([, x]) => x) : [];
+  const sortiert = ab ? Object.entries(ab).sort((a, b) => a[1] - b[1]) : [], schwach = sortiert.length === 3 && sortiert[1][1] - sortiert[0][1] >= 15 ? sortiert[0][0] : null;
+  const orte = [...new Set((D.WELTKAMPF || []).filter((z) => (z.lager || []).some((l) => l.art === id)).map((z) => z.name))].map((name) => ({ name }));
+  const verhalten = [M.aggressiv === false ? "greift nicht von selbst an" : "greift von selbst an", `erscheint nach ${M.wiederkehr || D.KONFIG.WELT_WIEDERKEHR} s wieder`];
   const drops = []; for (const d of M.drops || []) for (const w of d.wurf) drops.push({ ding: vw(w.g), chance: w.chance, anzahl: w.anzahl, nur: d.stark ? "nur in der starken Fassung" : d.nur ? "nur während einer Quest" : "" });
-  schreib(`wiki/gegner/${id}.html`, V.gegner({ id, name: M.name, bild: gbild(id), stufe: M.stufe, boss: Boolean(M.boss || /boss/i.test(M.familie || "")), text: M.info, werte, drops })); }
+  schreib(`wiki/gegner/${id}.html`, V.gegner({ id, name: M.name, bild: gbild(id), stufe: M.stufe, boss: Boolean(M.boss || /boss/i.test(M.familie || "")), text: M.info, werte, stufen, boni, abwehr: ab, schwaeche: schwach, verhalten, orte, drops })); }
 
 /* ───── Quests (Lösungsweg offen, Wunsch des Nutzers) ───── */
 for (const q of D.QUESTS.filter(sichtbar)) { const geber = (q.figuren || []).find((f) => f.id === q.geber);

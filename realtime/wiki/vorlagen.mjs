@@ -74,9 +74,13 @@ ${inhalt}
 `; }
 
 /** Gegenstand: Infobox (Bild, Art, Seltenheit, Platz, Werte), Herkunft (Läden, Rezepte, Drops mit genauer Chance), Verwendung */
+const PLATZ = { waffe: "Waffe", nebenhand: "Nebenhand (Schild)", kopf: "Kopf", brust: "Brust", beine: "Beine", haende: "Hände", fuesse: "Füße", umhang: "Umhang", hals: "Hals", ring: "Ring" };
+/** Kampfwerte als Tabelle (Wunsch des Nutzers 02.12.): Zahlen rechts, Boni grün, Abzüge rot */
+const kwWert = (w) => { const t = esc(w); return /^[+−-]\d/.test(w) ? `<span class="${/^[−-]/.test(w) ? "kw-minus" : "kw-plus"}">${t}</span>` : t; };
+const kwTabelle = (l) => (l && l.length ? `<h2>Kampfwerte</h2><table class="wt kw"><tbody>${l.map(([k, w]) => `<tr><th scope="row">${esc(k)}</th><td>${kwWert(String(w))}</td></tr>`).join("")}</tbody></table>` : "");
 export function gegenstand(d) {
   const h = d.herkunft || {};
-  const box = infobox(d.bild, [["Art", esc(d.art)], ["Seltenheit", marke(d.seltenheit)], d.platz ? ["Platz", esc(d.platz)] : null, ...(d.werte || []).map(([k, w]) => [k, esc(w)]),
+  const box = infobox(d.bild, [["Art", esc(d.art)], ["Seltenheit", marke(d.seltenheit)], d.platz ? ["Platz", esc(PLATZ[d.platz] || d.platz)] : null, ...(d.werte || []).map(([k, w]) => [k, esc(w)]),
     ...(d.anforderung || []).map((a) => [`Braucht ${a.name}`, `Level ${a.level}`])]);
   const laeden = h.laeden && h.laeden.length ? `<h3>Läden</h3><table class="wt"><thead><tr><th>Laden</th><th class="weg">Ort</th><th class="z" style="width:90px">Preis</th></tr></thead><tbody>${h.laeden.map((l) => `<tr><td>${esc(l.name)}</td><td class="weg">${esc(l.ort || "")}</td><td class="z">${zahl(l.preis)} Splitter</td></tr>`).join("")}</tbody></table>` : "";
   const rezepte = h.rezepte && h.rezepte.length ? `<h3>Herstellen</h3><table class="wt"><thead><tr><th class="lv">Lv</th><th>Zutaten</th><th style="width:30%">Wo</th></tr></thead><tbody>${h.rezepte.map((r) => `<tr><td class="lv">${r.level}</td><td>${zutaten(r.zutaten)}</td><td>${esc(station(r.station))}<br><small>${esc(r.beruf || "")}</small></td></tr>`).join("")}</tbody></table>` : "";
@@ -86,7 +90,7 @@ export function gegenstand(d) {
   return seite({ titel: d.name, art: "gegenstand", pfad: adresse("gegenstand", d.id), beschreibung: `${d.name} (${SELTEN[d.seltenheit] || ""} ${d.art}) in Riftmere: Werte, Herkunft und Verwendung.`,
     brot: [{ t: ARTEN.gegenstand, u: adresse("gegenstand") }, { t: d.name }],
     inhalt: `<h1 class="s-${esc(d.seltenheit)}">${esc(d.name)}</h1><p class="unter">${esc(d.art)} · ${marke(d.seltenheit)}</p>
-<div class="zwei">${box}<div>${d.text ? `<p class="zitat">${esc(d.text)}</p>` : ""}<h2>Herkunft</h2>${woher || "<p>Bisher keine bekannte Herkunft.</p>"}</div><div>${verw}</div></div>` }); }
+<div class="zwei">${box}<div>${d.text ? `<p class="zitat">${esc(d.text)}</p>` : ""}${kwTabelle(d.kampfwerte)}<h2>Herkunft</h2>${woher || "<p>Bisher keine bekannte Herkunft.</p>"}</div><div>${verw}</div></div>` }); }
 
 /** Beruf: Einleitung und Level-Tabelle wie im Skillbuch (Level, Ergebnis, Zutaten, XP, Station) */
 export function beruf(d) {
@@ -102,6 +106,14 @@ ${zeilen.map((r, i) => `<tr${i === 0 || Math.floor(zeilen[i - 1].level / 10) !==
 </tbody></table>` }); }
 
 /** Gegner und Bosse: Infobox (Bild, Stufe, Werte), Fundorte, Mechaniken, Beute mit genauen Chancen */
+/** Gegner-Kampfwerte: Stufen, Verteidigung je Angriffsart (Schwäche hervorgehoben), Boni und Verhalten */
+const ARTNAME = { nah: "Nahkampf", fern: "Fernkampf", magie: "Magie" };
+function gegnerWerte(d) {
+  const st = d.stufen && d.stufen.length ? `<div class="kwstufen">${d.stufen.map(([k, v]) => `<div><small>${esc(k)}</small><b>${zahl(v)}</b></div>`).join("")}</div>` : "";
+  const ab = d.abwehr ? `<h3>Verteidigung je Angriffsart</h3><table class="wt kw"><tbody>${["nah", "fern", "magie"].filter((a) => d.abwehr[a] != null).map((a) => `<tr${d.schwaeche === a ? ' class="kw-schwach"' : ""}><th scope="row">${ARTNAME[a]}${d.schwaeche === a ? ' <span class="marke s-episch">Schwäche</span>' : ""}</th><td>${kwWert((d.abwehr[a] < 0 ? "−" + -d.abwehr[a] : "+" + d.abwehr[a]))}</td></tr>`).join("")}</tbody></table>` : "";
+  const bo = d.boni && d.boni.length ? `<p class="kwboni">${d.boni.map(([k, v]) => `${esc(k)} ${kwWert(v < 0 ? "−" + -v : "+" + v)}`).join(" · ")}</p>` : "";
+  const ve = d.verhalten && d.verhalten.length ? `<p class="kwverhalten">${d.verhalten.map((t) => esc(t)).join(" · ")}</p>` : "";
+  return st || ab || bo || ve ? `<h2>Kampfwerte</h2>${st}${bo}${ab}${ve}` : ""; }
 export function gegner(d) {
   const box = infobox(d.bild, [["Kampfstufe", `<b>${d.stufe ?? "?"}</b>`], d.boss ? ["Art", '<span class="marke s-legendaer">Boss</span>'] : null, ...(d.werte || []).map(([k, w]) => [k, esc(w)])], true);
   const drops = d.drops && d.drops.length ? `<table class="wt"><thead><tr><th>Gegenstand</th><th class="z" style="width:70px">Menge</th><th class="z" style="width:110px">Chance</th></tr></thead><tbody>${[...d.drops].sort((a, b) => b.chance - a.chance).map((x) => `<tr${x.chance < 1 ? ' class="selten-zeile"' : ""}><td>${ding(x.ding)}${x.nur ? `<br><small>${esc(x.nur)}</small>` : ""}</td><td class="z">${anzahl(x.anzahl)}</td><td class="z chance">${chanceText(x.chance)}</td></tr>`).join("")}</tbody></table>` : "<p>Keine Beute bekannt.</p>";
@@ -109,6 +121,7 @@ export function gegner(d) {
     brot: [{ t: ARTEN.gegner, u: adresse("gegner") }, { t: d.name }],
     inhalt: `<h1>${esc(d.name)}</h1><p class="unter">${d.boss ? "Boss · " : ""}Kampfstufe ${d.stufe ?? "?"}</p>
 <div class="zwei">${box}<div>${d.text ? `<p class="zitat">${esc(d.text)}</p>` : ""}
+${gegnerWerte(d)}
 ${d.orte && d.orte.length ? `<h2>Fundorte</h2><p>${d.orte.map((o) => esc(o.name)).join(" · ")}</p>` : ""}
 ${d.mechaniken && d.mechaniken.length ? `<h2>Mechaniken</h2><ul>${d.mechaniken.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
 <h2>Beute</h2>${drops}</div></div>` }); }
