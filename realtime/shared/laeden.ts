@@ -319,7 +319,7 @@ ort("graufurt_furtmarkt", { name: "Am Furtmarkt", spruch: "Was über die Furt ko
   gruss: "Brot, Wels vom Fährhafen, Tränke für die Straße nach Norden. Was darf's sein?", tschuess: "Gute Überfahrt.",
   waren: [W("brot", 8), W("fisch_wels_gebraten", 25), W("krug", 5), W("angelrute", 10), W("wurm", 2), W("kleiner_heiltrank", 35), W("heiltrank", 150), W("leeres_flaeschchen", 2)] });
 /* Heidrast: Platz vorläufig, Stand folgt von Welt (Anhaltspunkt ~6588|5875, westlich des Brunnens zwischen den Katen) */
-ort("heidrast_dorfladen", { name: "Almuts Dorfladen", spruch: "Brot und Trank für die Weiten.", haendler: "Almut Heidkamp", modell: "npc.kauffrau", ...stand(6588, 5876.2),
+ort("heidrast_dorfladen", { name: "Almuts Dorfladen", spruch: "Brot und Trank für die Weiten.", haendler: "Almut Heidkamp", modell: "npc.kauffrau", ...stand(6588.5, 5875.7), /* Stand von Welt: heidrast_laden 6588.5|5874.5 */
   gruss: "Wer durch die Weiten zieht, braucht Brot im Bündel und einen Trank am Gürtel.", tschuess: "Komm heil über die Heide.",
   waren: [W("brot", 8), W("apfel", 3), W("bauerneintopf", 20), W("krug", 5), W("kleiner_heiltrank", 40), W("heiltrank", 170), W("leeres_flaeschchen", 2), W("hammer", 10)] });
 /* Pechtann: Stand pechtann_laden (6467|6092), Platz der Welt haendlerin_pechtann. Pech, Fackeln, Pfeile und Felle gibt es als Ware nicht – deshalb Jagd-, Holz- und Proviantbedarf */
@@ -331,7 +331,7 @@ ort("glutbrunn_basar", { name: "Basar am Brunnen", spruch: "Wasser, Brot und was
   gruss: "Wasser zuerst, Fremder. Dann reden wir über Brot, Braten und Tränke.", tschuess: "Möge der Brunnen nie versiegen.",
   waren: [W("krug_wasser", 2), W("krug", 6), W("brot", 8), W("wildbretbraten", 20), W("reuse", 40), W("kleiner_heiltrank", 40), W("heiltrank", 170), W("leeres_flaeschchen", 3)] });
 /* Möwenbucht: Platz vorläufig, Stand folgt von Welt (Anhaltspunkt ~6209|7162, bei der Räucherhütte 6214.5|7166.6) */
-ort("moewenbucht_raeucherkate", { name: "Swantjes Räucherkate", spruch: "Hering, frisch aus dem Rauch.", haendler: "Swantje Reep", modell: "npc.moewen_fischerin", ...stand(6209, 7163.2),
+ort("moewenbucht_raeucherkate", { name: "Swantjes Räucherkate", spruch: "Hering, frisch aus dem Rauch.", haendler: "Swantje Reep", modell: "npc.moewen_fischerin", ...stand(6209.5, 7163.7), /* Stand von Welt: moewenbucht_laden 6209.5|7162.5 */
   gruss: "Gebraten, geräuchert oder als Suppe – Hering gibt's hier jeden Tag.", tschuess: "Wind von achtern!",
   waren: [W("fisch_hering_gebraten", 8), W("raeucherhering", 14), W("fischsuppe", 15), W("angelrute", 10), W("wurm", 2), W("krug", 5), W("kleiner_heiltrank", 35)] });
 /* Rotbucht: Stand rotbucht_stand_1 (Platz der Welt haendler_rotbucht_1, „Salz, Fisch und Seemannsbedarf“) */
@@ -356,6 +356,16 @@ ort("kraemer_steinhag", { name: "Krämerei am Markt", spruch: "Das Nötigste, au
 ort("kraemer_kielmund", { name: "Krämerei am Fischmarkt", spruch: "Von allem etwas.", haendler: "Momme Tauber", modell: "npc.hafen_mann", ...stand(6429, 7322.2),
   gruss: "Brot, Räucherfisch, Krüge, Angeln – und ein Trank für die Fahrt. Was fehlt dir?", tschuess: "Ahoi.",
   waren: [W("brot", 8), W("raeucherhering", 14), W("apfel", 3), W("krug", 5), W("angelrute", 10), W("hammer", 10), W("kleiner_heiltrank", 35), W("leeres_flaeschchen", 2)] });
+/* Krämer an den Ständen, die Welt am 02.12. aufgestellt hat (welt/marktstaende.json; Händler Stand + 1,2, Blick nach Norden) */
+ort("kraemer_waldmark", { name: "Kram am Brunnen", spruch: "Brot, Krug und Angel – das Nötigste.", haendler: "Almar Kruse", modell: "npc.kaufmann", ...stand(6434.5, 6441.7),
+  gruss: "Bevor du loszieht: Brot, ein Krug Wasser, eine Angel? Ich hab von allem ein bisschen.", tschuess: "Gute Wege.",
+  waren: [W("brot", 8), W("apfel", 2), W("hasenbraten", 10), W("krug", 5), W("angelrute", 10), W("wurm", 2), W("messer", 15), W("kleiner_heiltrank", 35)] });
+ort("kraemer_grauwacht", { name: "Krämerei unter der Burg", spruch: "Was die Wacht so braucht.", haendler: "Reinhild Schüttel", modell: "npc.kauffrau", ...stand(6714.5, 5743.7),
+  gruss: "Die Burg kauft bei mir, und du darfst auch. Brot, Krüge, Tränke – sag an.", tschuess: "Halt die Wacht.",
+  waren: [W("brot", 8), W("wildbretbraten", 20), W("krug", 6), W("krug_wasser", 2), W("hammer", 10), W("kleiner_heiltrank", 40), W("heiltrank", 170), W("leeres_flaeschchen", 3)] });
+ort("kraemer_rotlehm", { name: "Nadims Vorratszelt", spruch: "Wasser, Brot und Schatten.", haendler: "Nadim Ockerweg", modell: "npc.haendler_sued", ...stand(6827.5, 7348.7),
+  gruss: "Die Sonne fragt nicht, ob du vorbereitet bist. Ich schon.", tschuess: "Möge der Brunnen voll sein.",
+  waren: [W("krug_wasser", 2), W("krug", 6), W("brot", 8), W("apfel", 3), W("wildbretbraten", 20), W("kleiner_heiltrank", 40), W("heiltrank", 170), W("leeres_flaeschchen", 3)] });
 /* Rotbucht: Stand rotbucht_stand_2 (Platz der Welt haendler_rotbucht_2, „Töpferwaren und Tuch“ – Tuch weggelassen, es würde das Handwerk entwerten) */
 ort("kraemer_rotbucht", { name: "Krug und Kram", spruch: "Krüge, Brot und Tränke.", haendler: "Basim Krug", modell: "npc.haendler_sued", ...stand(7847, 7396.2),
   gruss: "Krüge aus Tonbrenn, Brot, Äpfel, Tränke. Und einen Hammer, falls dein Boot leckt.", tschuess: "Möge der Wind dir den Rücken kühlen.",
@@ -399,7 +409,7 @@ export const ladenOffen = (L: Laden, stand: (id: string) => string, schalter?: (
 /** Symbol je Laden (Minikarte und Karte) */
 export const LADEN_ZEICHEN: Record<string, string> = { fahleweiten_reifbach: "🎣", dornhag_stand: "🧀", tafelrast_stand: "⛏️", rotlehm_stand_1: "🍎", rotlehm_stand_2: "🧪", rotlehm_waffen: "⚔️", rotlehm_ruestung: "🛡️", rotlehm_karawanenhof_1: "🧂", rotlehm_taverne: "🍲", brunnenkreis_stand: "💧", grauwacht_stand_1: "🍞", grauwacht_stand_2: "🧪", grauwacht_taverne: "🍲", grauwacht_waffen: "⚔️", grauwacht_stand_3: "🛡️", grauwacht_stand_4: "🔨", grauwacht_gerberei: "🧶", grauwacht_tischlerei: "🪚", grauwacht_weberei: "🧵", fahleweiten_huegelgrund: "🧺", fahleweiten_kohlstatt: "🪓", fahleweiten_brechstein: "⛏️", fahleweiten_wollhag: "🧀", fahleweiten_weiherhof: "🎣", waffen: "⚔️", ruestung: "🛡️", traenke: "🧪", handwerker: "🔨", baeckerei: "🍞", kornspeicher: "🌾", obstwiesen: "🍎", imme: "🍯",
   haferstedt_taverne: "🍲", haferstedt_baecker: "🍞", haferstedt_schmiede: "🔨", haferstedt_muehle: "🌾", haferstedt_allerlei: "🧺", haferstedt_kraeuter: "🧪", netzbucht_fischer: "🐟", netzbucht_netze: "🎣", sandquell_herberge: "🍲", sandquell_markt: "🧺", graufurt_alma: "🥧", steinhag_taverne: "🍲", kielmund_fischmarkt: "🐟", kielmund_schiffsbedarf: "🎣", kielmund_rauchfang: "🐟", kielmund_gewuerze: "🧂", kielmund_waffen: "⚔️", kielmund_ruestung: "🛡️", kielmund_werkzeug: "🔨", kielmund_traenke: "🧪", kielmund_baecker: "🍞", steinhag_waffen: "⚔️", steinhag_ruestung: "🛡️", steinhag_backstube: "🍞", steinhag_seefisch: "🐟", steinhag_stoffe: "🧵", steinhag_zunftbedarf: "🔨", steinhag_grubenproviant: "🍲", steinhag_schmiede: "🔨", steinhag_allerlei: "🧺", steinhag_kraeuter: "🧪",
-  weidenhain_kraemer: "🧺", rabenmoor_kraemer: "🧺", graufurt_furtmarkt: "🧺", heidrast_dorfladen: "🧺", pechtann_laden: "🏹", glutbrunn_basar: "🧺", moewenbucht_raeucherkate: "🐟", rotbucht_salz: "🧂", tonbrenn_krueger: "🏺", schneerast_stube: "🍲", kraemer_steinhag: "🧺", kraemer_kielmund: "🧺", kraemer_rotbucht: "🧺" };
+  weidenhain_kraemer: "🧺", rabenmoor_kraemer: "🧺", graufurt_furtmarkt: "🧺", heidrast_dorfladen: "🧺", pechtann_laden: "🏹", glutbrunn_basar: "🧺", moewenbucht_raeucherkate: "🐟", rotbucht_salz: "🧂", tonbrenn_krueger: "🏺", schneerast_stube: "🍲", kraemer_steinhag: "🧺", kraemer_waldmark: "🧺", kraemer_grauwacht: "🧺", kraemer_rotlehm: "🧺", kraemer_kielmund: "🧺", kraemer_rotbucht: "🧺" };
 for (const L of LADEN_LISTE) if (L.troedler) LADEN_ZEICHEN[L.id] = "🪙"; /* Trödler (#88) */
 /* ───── An Händler verkaufen (#87) und Trödler (#88) ───── */
 /** Ein Händler zahlt für seine eigenen Waren so viel von seinem Preis; der Trödler so viel vom Grundwert */
