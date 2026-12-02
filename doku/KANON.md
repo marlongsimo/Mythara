@@ -484,3 +484,8 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - Sammelbuch: Migration **058** eingespielt (Nutzer-Okay 02.12.). 47 Gegner-Seiten, 86 Drop-Plätze (ab Seltenheit Set), 3 Pets, Bosse (aus 050), Quests (aus 045).
 - Splitterbinden (Nutzer 02.12.): Analyse zeigt ~0,5× XP/h gegenüber Holz/Fischen auf Stufe 10–35 und 45–65. **Keine Sofort-Änderung**; Ausgleich über die **Lichtergrotte (30.12.)** als **Minispiel nach `doku/konzepte/splitterbinden-minispiel.md`** (nicht als Trainingsort) – Ziel: insgesamt etwa so schnell wie Holz/Fischen.
 - **Keine Abklingzeit bei Teleports** (Nutzer 02.12.): Meister-Zeichen, Wegstein/Splitternetz, Reise-Schmuck. Heim-Teleport behält seine Abklingzeit (5 min). Keine Kampfsperre – Flucht per Teleport bleibt erlaubt. Umsetzung mit der nächsten passenden Ausgabe.
+
+## Sammeln: Moment und Bankkisten (Nutzer, 02.12.2026)
+- Der **Moment** (Kernschlag, Riss, Strömung, Tau) kommt nur noch nach einem **erfolgreichen** Versuch – Level und Werkzeug sollen wieder mehr zählen. Mit Etappe 1.
+- **Bankkisten** an Sammel-Schwachstellen (Trainings-Leitfaden von Systeme), aber **nicht zu nah** am Sammelplatz – ein kurzer Weg bleibt. Welt setzt sie mit Etappe 1.
+- Erkenntnis: Abklingzeiten bremsen kaum (0–3 %); Engpass ist der Weg zur Bank.
