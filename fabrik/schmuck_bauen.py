@@ -33,7 +33,7 @@ NUR = set(opt["nur"].split(",")) if "nur" in opt else None
 GETRAGEN = opt.get("getragen") == "1"
 K_GETRAGEN = 0.1                                                                                          # Bild-Einheiten → Meter am Helden (Anhänger ~10–14 cm; Nutzer 02.12.: 20 cm „viel zu groß“)
 KETTE_BIS = 0.47                                                                                           # Kette reicht so hoch über den Anhänger (m), sicher über den Hals
-VORLAGE_GROESSE = 1.0                                                                                       # Vorlagen des Nutzers sind in echter Größe gebaut (Kette oben ±8,8 cm = Halsbreite)
+VORLAGE_GROESSE = 1.5                                                                                       # Vorlagen des Nutzers × 1,5 (Nutzer 02.12.: in Originalgröße zu klein; Kette oben ±13 cm)
 rng = np.random.default_rng(1202)
 
 # Metalle: Grundfarbe, Glanz (wie die Barren: Kupfer rötlich, Schwarzeisen fast schwarz mit Stahlglanz, Sterneisen kühles Silberblau, Splittereisen blau durchscheinend)
