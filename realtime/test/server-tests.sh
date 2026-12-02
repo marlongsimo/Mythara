@@ -118,6 +118,7 @@ TESTS=(
   rucksack-faecher
   messer
   beutetabellen
+  bindestein-laden
   werkstatt-modelle
   boss-saeulen
   fach-luecke-welt

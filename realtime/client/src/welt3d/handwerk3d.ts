@@ -4,6 +4,7 @@
  *   · Werkstatt antippen: hingehen, Rezeptfenster (nach Gruppe, Level, Zutaten im Rucksack; 1 / 5 / 10 / Alle).
  *   · Beim Herstellen schlägt der Held mit dem Hammer (Amboss, Werkbank). Glut: kurz „Glut!“ antippen – eine Zutat gespart, 50 % mehr XP.
  */
+import { ladeRezeptPasst, anzeigeGruppe } from "./laderezepte";
 import { arbeitMelden } from "../arbeit";
 import { berufAn, beruf } from "../../../shared/berufe";
 import * as THREE from "three";
@@ -116,8 +117,8 @@ export class HandwerkWelt {
 #ez-konto .handwerk .wreiter { flex: 0 0 auto; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 2px 0 6px; padding-bottom: 2px; } #ez-konto .handwerk .wreiter::-webkit-scrollbar { display: none; }
 #ez-konto .handwerk .wreiter button { flex: none; padding: 6px 10px; font: 600 12.5px Cinzel, Georgia, serif; color: #cdb98a; background: linear-gradient(#241b10, #120d08); border: 1px solid #5d4a2e; border-radius: 7px 7px 0 0; border-bottom-color: #8a6a3a; cursor: pointer; white-space: nowrap; }
 #ez-konto .handwerk .wreiter button.an { color: #ffe7a8; background: linear-gradient(#5b4426, #3b2c19); border-color: #e0b860; }`; document.head.appendChild(s); }
-    const mit = (id: string) => { const q = questDef(id); return Boolean(q && laeuftB(q, questStandB(id))); } /* Questrezepte nur, solange die Quest läuft */, rs = rezepteAn(st).filter((r) => (!r.quest || [r.quest, ...(r.auchQuest || [])].some(mit)) && (!nur || r.zutaten.some((z) => z.g.includes(nur))));
-    const gruppen = new Map<string, Rezept[]>(); for (const r of rs) { if (!gruppen.has(r.gruppe)) gruppen.set(r.gruppe, []); gruppen.get(r.gruppe)!.push(r); }
+    const mit = (id: string) => { const q = questDef(id); return Boolean(q && laeuftB(q, questStandB(id))); } /* Questrezepte nur, solange die Quest läuft */, rs = rezepteAn(st).filter((r) => (!r.quest || [r.quest, ...(r.auchQuest || [])].some(mit)) && (!nur || r.zutaten.some((z) => z.g.includes(nur))) && ladeRezeptPasst(r, inventar().angelegt.waffe)); /* Bindestein: nur das Lade-Rezept der angelegten Waffe */
+    const gruppen = new Map<string, Rezept[]>(); for (const r of rs) { const g = anzeigeGruppe(r); if (!gruppen.has(g)) gruppen.set(g, []); gruppen.get(g)!.push(r); }
     const bild = (g: string) => (GEGENSTAENDE[g] && GEGENSTAENDE[g].bild ? `<img src="../${GEGENSTAENDE[g].bild}" alt="" draggable="false">` : "");
     const ding = (r: Rezept) => { const offen = (r.beruf ? skillStand((inventar().berufe || {})[r.beruf] || 0).L : L) >= r.level, /* #133: Brauen nach dem Kräuterkunde-Level */ n = wieOft(r), G = { name: ergName(r) };
       return `<button type="button" class="ding ${!offen ? "zu" : n > 0 && !ohne ? "kann" : "fehlt"}" data-r="${r.id}" title="${esc(G.name)} – Level ${r.level}" aria-label="${esc(G.name)}">${bild(ergBild(r))}<span class="lv">${r.level}</span></button>`; };
