@@ -178,13 +178,45 @@ def soeldnerring():
     for s in (-1, 1): kristall(0.16, 0.06, R, (s * 0.46, -0.5, 0.12), (math.pi / 2, 0, 0), seiten=5)
 
 
+def trollzahn():
+    """Trollzahn-Amulett (T70): großer gelblicher Zahn, gebogen, mit eingeritzten Runen, an grober Lederschnur mit Wicklung"""
+    h, r, n_r, n_s = 1.3, 0.22, 14, 16
+    tex = np.zeros((128, 128, 3)); v, u = np.mgrid[0:128, 0:128] / 127.0
+    tex[:] = np.stack([0.86 - 0.18 * v, 0.76 - 0.2 * v, 0.48 - 0.16 * v], -1) * (0.92 + 0.08 * rng.random((128, 128, 1)))   # Zahnschmelz: oben hell, zur Wurzel gelbbraun
+    for z in (0.3, 0.45, 0.6, 0.75):                                                                         # Runen: Kerben quer und schräg, dunkel
+        tex[np.abs(v - z) < 0.012] *= 0.35; tex[(np.abs(v - z - (u - 0.5) * 0.12) < 0.01) & (np.abs(u - 0.5) < 0.18)] *= 0.35
+    tex[(np.abs(u - 0.5) < 0.012) & (v > 0.28) & (v < 0.8)] *= 0.4
+    Z = bpy.data.materials.new("Trollzahn"); Z.use_nodes = True; bs = Z.node_tree.nodes["Principled BSDF"]; t = Z.node_tree.nodes.new("ShaderNodeTexImage"); t.image = bild("trollzahn", tex)
+    Z.node_tree.links.new(t.outputs["Color"], bs.inputs["Base Color"]); bs.inputs["Roughness"].default_value = 0.45
+    bm = bmesh.new(); uvl = bm.loops.layers.uv.new(); ringe = []
+    for i in range(n_s + 1):                                                                                 # Zahn: Spitze unten, nach rechts gebogen, oben die Wurzel
+        t_ = i / n_s; z = -h * t_; b = 0.28 * t_ ** 2; rr = r * (1 - t_ ** 1.6) + 0.004; ring = []
+        for k in range(n_r): w = 2 * math.pi * k / n_r; ring.append(bm.verts.new((b + math.cos(w) * rr, math.sin(w) * rr * 0.8, z)))
+        ringe.append(ring)
+    for i in range(n_s):
+        for k in range(n_r):
+            f = bm.faces.new([ringe[i][k], ringe[i][(k + 1) % n_r], ringe[i + 1][(k + 1) % n_r], ringe[i + 1][k]])
+            for l, (uu, vv) in zip(f.loops, ((k / n_r, i / n_s), ((k + 1) / n_r, i / n_s), ((k + 1) / n_r, (i + 1) / n_s), (k / n_r, (i + 1) / n_s))): l[uvl].uv = (uu, 1 - vv)
+    bm.faces.new(list(reversed(ringe[0]))); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    me = bpy.data.meshes.new("zahn"); bm.to_mesh(me); o = bpy.data.objects.new("zahn", me); bpy.context.collection.objects.link(o); o.location = (0, 0, -0.1); neu(o, Z)
+    for p in o.data.polygons: p.use_smooth = True
+    L = einfach("Lederschnur", (0.30, 0.18, 0.09), 0.0, 0.85)
+    for k in range(4): ring_t(r * 1.08, 0.035, L, (0, 0, -0.08 - k * 0.07), (0, 0, 0), n=24, m=6)            # Wicklung um die Wurzel
+    ring_t(0.1, 0.035, L, (0, 0, 0.12), (0, math.pi / 2, 0), n=16, m=6)                                      # Schlaufe
+    for seite in (-1, 1):                                                                                     # grobe Schnur in V-Form, leicht durchhängend, mit Knoten
+        pts = [(seite * (0.05 + 0.55 * t_), 0, 0.15 + 1.25 * t_ - 0.12 * math.sin(math.pi * t_)) for t_ in np.linspace(0, 1, 14)]
+        for p_, q in zip(pts, pts[1:]):
+            mid = [(p_[j] + q[j]) / 2 for j in range(3)]; l = math.dist(p_, q); w = math.atan2(q[2] - p_[2], q[0] - p_[0]); zylinder(0.03, l * 1.08, L, mid, (0, math.pi / 2 - w, 0), n=8)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.06, segments=10, ring_count=6, location=pts[2]); neu(bpy.context.object, L)
+
+
 STUECKE = {}
 for i, mt in enumerate(["kupfer", "schwarzeisen", "sterneisen", "splittereisen"]):
     STUECKE["amulett_" + mt] = (lambda mt=mt, i=i: (anhaenger(mt, "gruen", i), kette(metall(mt))))
 STUECKE["ring_kupfer"] = lambda: ring_stueck("kupfer", "gruen", 0)
 for i, mt in enumerate(["schwarzeisen", "sterneisen", "splittereisen"], 1):
     for art, f in ART_FARBE.items(): STUECKE[f"ring_{mt}_{art}"] = (lambda mt=mt, f=f, i=i: ring_stueck(mt, f, i))
-STUECKE["amulett_wacht"] = wacht; STUECKE["federamulett"] = federamulett; STUECKE["soeldnerring"] = soeldnerring
+STUECKE["amulett_wacht"] = wacht; STUECKE["trollzahn_amulett"] = trollzahn; STUECKE["federamulett"] = federamulett; STUECKE["soeldnerring"] = soeldnerring
 
 os.makedirs(ZIEL, exist_ok=True)
 for name, bau in STUECKE.items():
