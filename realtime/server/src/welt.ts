@@ -50,6 +50,8 @@ import { pflanzenEinrichten, pflueckStart, pflueckStop, pflueckTakt, pflueckWeg,
 import { lichterEinrichten, lichtStart, lichtStop, lichtTakt, lichtWeg, verloschene } from "./lichter";
 import { krautEinrichten, krautStart, krautStop, krautTau, krautTakt, krautWeg, abgeschnittene } from "./kraeuter";
 import { fischEinrichten, fischStart, fischStop, fischTakt, fischWeg, fischMoment, leereFangstellen, wurmEinrichten, wurmStart, wurmStop, wurmTakt, wurmWeg, leereWurmstellen } from "./fischen";
+import { jagdTafel, jagdWaehlen, jagdAbbrechen, jagdStand } from "./jagd";
+import { jagdAn } from "../../shared/jagd";
 import { handwerkEinrichten, handwerkStart, handwerkStop, handwerkGlut, handwerkTakt, handwerkWeg, handwerkWahl } from "./handwerk";
 import { GEGENSTAENDE, VERBRAUCH, Verbrauch, fachG, fachD, anforderungFehlt, type Platz } from "../../shared/gegenstaende";
 import { LAEDEN, LadenId, KAUF_WEIT, WAEHRUNG, ladenOffen } from "../../shared/laeden";
@@ -150,6 +152,8 @@ const senden = (s: Spieler, m: object) => { if (s.ws.readyState === WebSocket.OP
 /** Abgelehnt, weil das Konto auf einem anderen Gerät ist: der Browser zeigt „Es ist aktuell schon ein Gerät in Riftmere“ (rest: Sekunden bis zur Freigabe nach einem Verbindungsabbruch) */
 export function belegtAbweisen(ws: WebSocket, rest: number | null): void { try { ws.close(4410, "bereits angemeldet" + (rest !== null ? ";rest=" + Math.ceil(rest / 1000) : "")); } catch { /* zu */ } }
 /** Heldenstufe eines Kontos hat sich im Kampf geändert (Skills): in der Welt übernehmen, damit Mitspieler und Spielerliste sie gleich sehen */
+/** Heldenlevel, das der Spieler zuletzt gemeldet bekam (aus der Kampfwelt) – für Jagdaufträge, wenn er gerade nicht in ihr steht */
+export function stufeVon(nutzer: string): number | undefined { for (const s of spieler) if (s.nutzer === nutzer && s.stufe) return s.stufe; return undefined; }
 export function stufeSetzen(nutzer: string, stufe: number): void { for (const s of spieler) if (s.nutzer === nutzer && s.stufe !== stufe) { s.stufe = stufe; s.geaendert = true; senden(s, { t: "stufe", stufe }); } }
 /** Hat der Empfänger o den Absender s blockiert? */
 const sperrt = (o: Spieler, s: Spieler) => Boolean(o.blockiert && o.blockiert.has(s.name));
@@ -205,7 +209,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       s = { id: naechste++, ws, nutzer, gast: false, geraet: String(e.geraet || "").slice(0, 40) || undefined, a: eigen || undefined, name: (profil[0] && profil[0].handle) || "Wanderer", held, stufe: eigen && hl ? hl : stufeAusEp(Number((ep as Record<string, number>)[held]) || 0), ort, x: 0, y: 0, b: 0, l: 0, lp: 0, max: 0, raum, chat: [], geaendert: true, zuletzt: jetzt };
       clearTimeout(frist); spieler.add(s); Sitz.drin(ws); statSitzung(ws, nutzer); /* #217 */ { const u = updateStand(), a = ankuendigung(); if (u) senden(s, u); if (a) senden(s, { t: "chat", kanal: "system", text: a, zeit: jetzt }); } /* #209: läuft der Countdown, gleich mitteilen */ senden(s, { t: "ich", id: s.id, name: s.name, held: s.held, stufe: s.stufe, ort, festerHeld: aktiv !== null, ...(Array.isArray(stelle) && stelle[0] ? { pos: stelle[0] } : {}) });
       system(ort, `${s.name} ist da.`, s); console.log("Welt:", s.name, "in", ort, "·", spieler.size, "unterwegs");
-      { const ich = s; void inventarLaden(H.sb, nutzer).then((iv) => { if (!iv || !spieler.has(ich)) return; senden(ich, { t: "inventar", inv: invFuerBrowser(iv.inv) }); ich.invAus = inventarHoeren(nutzer, (inv) => senden(ich, { t: "inventar", inv: invFuerBrowser(inv) })); }); } /* das Inventar gehört dem Server (Migration 043) */
+      { const ich = s; void inventarLaden(H.sb, nutzer).then((iv) => { if (!iv || !spieler.has(ich)) return; senden(ich, { t: "inventar", inv: invFuerBrowser(iv.inv) }); if (jagdAn(process.env.JAGD)) { const j = jagdStand(nutzer); if (j) senden(ich, j); } /* Etappe 1: Jagdauftrag beim Anmelden */ ich.invAus = inventarHoeren(nutzer, (inv) => senden(ich, { t: "inventar", inv: invFuerBrowser(inv) })); }); } /* das Inventar gehört dem Server (Migration 043) */
       senden(s, { t: "baeume", weg: gefaellte() }); /* Holzfällerei: welche Bäume gerade Stumpf sind */
       { const l = haufenVon(nutzer); if (l.length) senden(s, { t: "todeshaufen", liste: l }); const m = meldungNehmen(nutzer); if (m) senden(s, { t: "chat", kanal: "system", text: m, zeit: jetzt }); } /* A3: eigene Todeshaufen (Karte) und die Todesmeldung, falls sie beim Neuladen nicht ankam */
       senden(s, { t: "adern", weg: leereAdern() }); /* Bergbau: welche Adern gerade leer sind */
@@ -385,6 +389,11 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       const nu = s.nutzer, o = reiseStelle(z, (x) => schalter(nu, x)); /* Grauwacht: vor dem Tor, bis die Burg ausgebaut ist */
       wegsteinZuletzt.set(s.nutzer, jetzt); alleStop(s); const q = teleportZiel(H, s.nutzer, o.x, o.y, o.region, true); s.wx = q.x; s.wy = q.y;
       senden(s, { t: "schmuck", ok: true, ziel, name: z.name, x: q.x, y: q.y, region: o.region, g: r.g, rest: r.rest }); }
+    else if (e.t === "jagd") { /* Etappe 1: Jagdaufträge (server/src/jagd.ts) – Tafel, Wahl, Abbruch, Stand */
+      if (s.gast) { senden(s, { t: "jagd", fehler: "Jagdaufträge gibt es mit Konto (Menü → Anmelden)." }); return; }
+      const tat = String((e as { tat?: unknown }).tat || ""); if (tat === "tafel") jagdTafel(s.nutzer, String((e as { id?: unknown }).id || "").slice(0, 40), { x: s.wx, y: s.wy });
+      else if (tat === "waehlen") jagdWaehlen(s.nutzer, (e as { nr?: unknown }).nr); else if (tat === "abbrechen") jagdAbbrechen(s.nutzer);
+      else if (tat === "stand" && jagdAn(process.env.JAGD)) { const m = jagdStand(s.nutzer); if (m) senden(s, m); } }
     else if (e.t === "splitterstein") { /* Etappe 1 (Entwurf, Schalter aus): am Stein 250 Splitter binden – danach ist er ein Ziel des Wegsteins */
       const id = String((e as { id?: unknown }).id || "").slice(0, 40), nein = (text: string) => senden(s!, { t: "splitterstein", ok: false, id, text });
       if (!splitternetzAn(process.env.SPLITTERNETZ)) { nein("Diesen Stein kennt man noch nicht."); return; }

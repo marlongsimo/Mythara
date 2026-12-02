@@ -72,7 +72,7 @@ export type Ereignis = { a: "schaden"; id: number; n: number; art?: string } | {
   | { a: "flackern"; id: number; t: number } | { a: "eingraben"; id: number; t: number } | { a: "boee"; id: number; t: number }
   | { a: "schweben"; id: number; t: number } | { a: "landen"; id: number; text?: string } | { a: "stil"; id: number; nr: number; name?: string; text?: string }
   | { a: "boss"; typ: string; ids: number[]; sek: number } | { a: "welle"; instanz: string; nr: number; fertig: boolean }
-  | { a: "knall"; x: number; y: number; r: number; farbe: string } | { a: "erlegt"; typ: string; besitzer: number } | { a: "treffer"; typ: string; von: number; art: string } | { a: "beute"; x: number; y: number; besitzer: number; /** Gegenstand, Anzahl, Bedingung (nur wenn der Bezwinger sie erfüllt – prüft der Server) */ g: [string, number, string?][] } | { a: "tot"; id: number } | { a: "splitter"; x: number; y: number; n: number } | { a: "stoss"; id: number } | { a: "text"; id: number; t: string };
+  | { a: "knall"; x: number; y: number; r: number; farbe: string } | { a: "erlegt"; typ: string; besitzer: number } | { a: "beteiligt"; typ: string; ids: number[]; x: number; y: number } | { a: "treffer"; typ: string; von: number; art: string } | { a: "beute"; x: number; y: number; besitzer: number; /** Gegenstand, Anzahl, Bedingung (nur wenn der Bezwinger sie erfüllt – prüft der Server) */ g: [string, number, string?][] } | { a: "tot"; id: number } | { a: "splitter"; x: number; y: number; n: number } | { a: "stoss"; id: number } | { a: "text"; id: number; t: string };
 /* Merkmale je Wesen im Zustand, als Bits */
 export const BIT = { bollwerk: 1, betaeubt: 2, langsam: 4, dauer: 8, mal: 16, schild: 32, aushol: 64, schutz: 128 };
 /** Essen und Trinken im Kampf (Wunsch des Nutzers 1.12., wie im Genre üblich): kostet so viele Kampf-Ticks – der nächste Angriff verschiebt sich, das Ziel bleibt */
@@ -324,6 +324,7 @@ export class Sim {
       const istBoss = Boolean(MONSTER[z.typ].boss || BOSSE[z.typ]); /* #116: beim Boss bekommt jeder einen eigenen Wurf (und den Sieg), der genug Schaden gemacht hat */
       const alle = istBoss && a ? [...a].filter(([id, n]) => id !== besitzer && n >= z.max * BOSS_BEUTE_ANTEIL && Boolean(this.nach(id)?.held)).map(([id]) => id) : [], empf = besitzer ? [besitzer, ...alle] : alle;
       for (const b of empf) this.ev.push({ a: "erlegt", typ: z.typ, besitzer: b });
+      { const ids = a ? [...a.keys()].filter((id) => Boolean(this.nach(id)?.held)) : besitzer ? [besitzer] : []; if (ids.length) this.ev.push({ a: "beteiligt", typ: z.typ, ids, x: z.x, y: z.y }); } /* Jagdaufträge (Etappe 1): jeder Held mit Schaden zählt den Abschuss */
       if ((MONSTER[z.typ].boss || BOSSE[z.typ]) && a) { const ids = [...a.keys()].filter((id) => { const h = this.nach(id); return Boolean(h && h.held); }); /* Bosszähler: alle, die Schaden gemacht haben, und wie lange der Kampf ging */
         if (ids.length) this.ev.push({ a: "boss", typ: z.typ, ids, sek: Math.round((this.zeit - (z.boss && z.boss.seit !== undefined ? z.boss.seit : this.zeit)) * 10) / 10 }); } /* Quests zählen Siege (wer am meisten Schaden gemacht hat) */
       const questKopie = Boolean(z.instanz && this.inst.get(z.instanz)?.fassung === "quest"); /* #160: Würfe mit stark nur außerhalb der Quest-Kopie */
