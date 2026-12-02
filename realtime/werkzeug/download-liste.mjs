@@ -9,16 +9,16 @@
  */
 import { readdirSync, statSync, readFileSync, writeFileSync, existsSync, mkdirSync, unlinkSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { join, dirname } from "node:path";
+import { join, dirname, resolve } from "node:path"; import { fileURLToPath } from "node:url";
 
-const WURZEL = new URL("../../", import.meta.url).pathname.replace(/\/$/, "");
+const WURZEL = fileURLToPath(new URL("../../", import.meta.url)).replace(/[\\/]$/, ""); /* fileURLToPath: unter Windows sonst „/D:/…“ (App & Desktop 02.12.) */
 /** was das Spiel lädt (Ordner und Dateien ab der Wurzel) */
 export const MIT = ["echtzeit", "img/figuren-echt3d", "img/objekte3d", "img/echtzeit", "img/welt", "img/gegner", "img/karte", "img/symbole", "img/fx", "img/mythara", "img/figuren", "img/figuren3d", "img/app", "img/favicon.svg", "img/favicon.png", "vendor/supabase-js-2.45.4.js", "verbindung.js"];
 /** was nicht dazugehört: Test- und Werkzeugseiten, Prototypen, alte Teile von Helden v3 (basemann3d/basefrau3d.teile), die Liste selbst */
 export const OHNE = [/^echtzeit\/(figurentest|welt3d|figurenvorschau|animationen|wache-|figur3d)[^/]*$/, /^echtzeit\/_/, /^echtzeit\/download-(liste|stand)\.json$/, /^echtzeit\/pakete\//, /^img\/figuren-echt3d\/base(mann|frau)3d\.teile\//, /\.(md|txt|py|blend|psd)$/, /(^|\/)\./];
 
 /** Prüfsummen merken (Pfad, Größe, Änderungszeit) – sonst dauert jeder Bau eine halbe Minute; in einem frischen Checkout (Pipeline) wird alles neu gerechnet */
-const ZWISCHEN = new URL("../node_modules/.cache/download-liste.json", import.meta.url).pathname;
+const ZWISCHEN = fileURLToPath(new URL("../node_modules/.cache/download-liste.json", import.meta.url));
 export function dateienSammeln(wurzel = WURZEL) {
   const aus = []; let alt = {}; try { alt = JSON.parse(readFileSync(ZWISCHEN, "utf8")); } catch { /* erstes Mal */ } const neu = {};
   const geh = (rel) => { const voll = join(wurzel, rel); if (!existsSync(voll)) return; const st = statSync(voll);
@@ -74,5 +74,5 @@ export function listeSchreiben(wurzel = WURZEL, an = ERST_DOWNLOAD_AN || process
   return kopf;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) { const t0 = Date.now(), k = listeSchreiben();
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) { const t0 = Date.now(), k = listeSchreiben();
   console.log(`download-liste: ${k.dateien} Dateien · Handy ${(k.handy / 1e6).toFixed(0)} MB · Rechner ${(k.rechner / 1e6).toFixed(0)} MB · Stand ${k.stand} (${Date.now() - t0} ms)`); }
