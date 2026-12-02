@@ -18,12 +18,14 @@
  *   quest      { id, titel, ort, geber?, start?, voraussetzungen?: [Text], belohnung?: [Text], punkte?, schritte: [Text], text? }
  *   laden      { id, name, ort, haendler?, offen?: Text, text?, waren: [V & { preis, seltenheit? }] }
  *   kategorie  { art, titel, text?, eintraege: [{ V, zeile? }] }     start { bereiche: [{ art, titel, text, anzahl }] }
+ *   levelguide { id, name, text?, tipps?: [Text], stand?, abschnitte: [{ von, bis, methode, ding?: V & { seltenheit? }, ort?: { name, x, y, region },
+ *                bank?: { name, felder }, teleport?, xpDrop?, xpBank? (XP/h), tipps?: [Text], beruf? }] }
  */
 
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const bildUrl = (b) => (!b ? "" : /^(https?:)?\//.test(b) ? b : "/" + b);
 export const adresse = (art, id) => (id ? `/wiki/${art}/${encodeURIComponent(id)}.html` : `/wiki/${art}/`);
-const ARTEN = { gegenstand: "Gegenstände", beruf: "Berufe", gegner: "Gegner & Bosse", quest: "Quests", laden: "Läden" };
+const ARTEN = { gegenstand: "Gegenstände", beruf: "Berufe", gegner: "Gegner & Bosse", quest: "Quests", laden: "Läden", levelguide: "Levelguides" };
 export const SELTEN = { anfaenger: "Training", gewoehnlich: "Gewöhnlich", set: "Set", selten: "Selten", episch: "Episch", legendaer: "Legendär", mythisch: "Mythisch" };
 const STATION = { werkbank: "Werkbank", amboss: "Amboss", esse: "Esse", hand: "Im Rucksack", feuer: "Feuer", herd: "Herd", backofen: "Backofen", kessel: "Kessel", bindestein: "Bindestein", raeucherhuette: "Räucherhütte", brunnen: "Brunnen" };
 const station = (s) => STATION[s] || s;
@@ -110,6 +112,28 @@ export function gegner(d) {
 ${d.orte && d.orte.length ? `<h2>Fundorte</h2><p>${d.orte.map((o) => esc(o.name)).join(" · ")}</p>` : ""}
 ${d.mechaniken && d.mechaniken.length ? `<h2>Mechaniken</h2><ul>${d.mechaniken.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
 <h2>Beute</h2>${drops}</div></div>` }); }
+
+/** Levelguide je Skill (Auftrag des Nutzers 02.12.): Übersicht der Stufenbereiche, dann je Bereich Methode, Gegenstand, Ort (Region und Feld),
+ *  Bank, Teleport und XP pro Stunde (fallen lassen bzw. zur Bank). Ohne öffentliche Weltkarte steht der Ort als Name, Region und Feld da. */
+const SKILL_BILD = (id) => (["geschick", "staerke", "fernkampf", "magie", "lp", "defense"].includes(id) ? `img/echtzeit/skills/${id}.webp` : `img/objekte3d/skilling/symbole/${id === "schmieden" ? "schmieden_2" : id}.webp`);
+export function levelguide(d) {
+  const A = [...(d.abschnitte || [])].sort((a, b) => a.von - b.von), xp = (n) => (n > 0 ? zahl(Math.round(n)) : "–"), bis = A.length ? Math.max(...A.map((a) => a.bis)) : 0;
+  const region = (r) => (r ? esc(String(r).replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())) : "");
+  const ort = (o) => (o ? `${esc(o.name)}${o.region ? ` <small>· ${region(o.region)}</small>` : ""}${o.x != null && o.y != null ? ` <small>· Feld ${Math.floor(o.x)}, ${Math.floor(o.y)}</small>` : ""}` : "");
+  const tipps = (l) => (l && l.length ? `<ul class="lgtipps">${l.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : "");
+  const karte = (a, i) => `<section class="lgstufe" id="lv-${a.von}"><h3><span class="lgband">Level ${a.von}–${a.bis}</span>${esc(a.methode)}</h3>
+<div class="lgraster"><dl>${a.ding ? `<dt>Gegenstand</dt><dd>${ding(a.ding)}</dd>` : ""}${a.ort ? `<dt>Ort</dt><dd>${ort(a.ort)}</dd>` : ""}${a.bank ? `<dt>Bank</dt><dd>${esc(a.bank.name)}${a.bank.felder ? ` <small>· ${zahl(a.bank.felder)} Felder entfernt</small>` : ""}</dd>` : ""}${a.teleport ? `<dt>Teleport</dt><dd>${esc(a.teleport)}</dd>` : ""}</dl>
+<div class="lgxp"><div><b>${xp(a.xpDrop)}</b><small>XP/h · fallen lassen</small></div><div><b>${xp(a.xpBank)}</b><small>XP/h · zur Bank</small></div></div></div>${tipps(a.tipps)}</section>`;
+  return seite({ titel: `Levelguide ${d.name}`, art: "levelguide", pfad: adresse("levelguide", d.id), beschreibung: `${d.name} schnell leveln in Riftmere: beste Methode je Stufe mit Ort, Bank, Teleport und XP pro Stunde.`,
+    brot: [{ t: ARTEN.levelguide, u: adresse("levelguide") }, { t: d.name }],
+    inhalt: `<h1 style="display:flex;align-items:center;gap:12px"><img src="${esc(bildUrl(SKILL_BILD(d.id)))}" alt="" width="44" height="44" onerror="this.remove()">Levelguide ${esc(d.name)}</h1><p class="unter">Level 1 bis ${bis || "?"}${d.stand ? ` · Stand ${esc(d.stand)}` : ""}</p>
+${d.text ? `<p>${esc(d.text)}</p>` : ""}${d.tipps && d.tipps.length ? `<h2>Tipps</h2>${tipps(d.tipps)}` : ""}
+<h2>Übersicht</h2>
+<table class="wt lguebersicht"><thead><tr><th class="lv" style="width:80px">Level</th><th>Methode</th><th class="z" style="width:96px">XP/h</th><th class="weg" style="width:30%">Ort</th></tr></thead><tbody>
+${A.map((a) => `<tr><td class="lv"><a href="#lv-${a.von}">${a.von}–${a.bis}</a></td><td>${a.ding ? ding(a.ding) : esc(a.methode)}</td><td class="z">${xp(a.xpBank || a.xpDrop)}</td><td class="weg">${a.ort ? esc(a.ort.name) : ""}</td></tr>`).join("")}
+</tbody></table>
+<h2>Schritt für Schritt</h2>
+${A.map(karte).join("\n")}` }); }
 
 /** Quest: Ort, Start, Voraussetzungen, Belohnung – der Lösungsweg zugeklappt (kein ungewollter Spoiler) */
 export function quest(d) {
