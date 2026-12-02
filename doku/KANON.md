@@ -443,3 +443,10 @@ Zuletzt aktualisiert: 26.11.2026.
 - Ausnahmen (Nutzer 02.12.): Schiffslinien behalten ihren Fahrpreis (20–60 Splitter), das einmalige Binden eines Splittersteins kostet weiter 250 Splitter.
 - Splittersteine liegen etwas außerhalb der Ortschaften (am Hauptweg vor dem Ort), nicht an den Wegsteinen im Ort. Reise-Schmuck hat eigene Ankunftspunkte im Ort (Nutzer 02.12.).
 - **Zufällige Ankunft bei Teleports** (Nutzer 02.12., Botschutz): Jeder Teleport landet zufällig auf einem freien, begehbaren Feld in einem 4 × 6-Bereich um den Ankunftspunkt (Wegstein, Splitternetz, Reise-Schmuck, Heim, Wachtsiegel; Freund: zufällig neben dem Freund).
+
+## Jagdaufträge (Nutzer, 02.12.2026) – Etappe 1
+- Jagdtafel der Wacht mit Jagdmeisterin daneben (Waldmark, Graufurt, Grauwacht). Tafel antippen → Overlay mit **3 zufälligen Aufträgen** passend zum Kampflevel; einen wählen → eingebucht (immer nur einer).
+- **Mengenspanne je Gegner** (eigene Spanne im Gegner-Eintrag).
+- **Abbruch kostet Jagdmarken** (Vorschlag 5; ohne genug Marken nach 1 h kostenlos).
+- Lohn: Bonus-Kampf-XP, Splitter, Jagdmarken. Laden für Jagdmarken später.
+- Oberfläche: **Weltkarte wandert unter die Minimap**, an ihren Platz in der Leiste kommt das **Jagdauftrag-Symbol**.
