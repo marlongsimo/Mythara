@@ -28,7 +28,9 @@ export async function downloadStarten(): Promise<void> { if (!stand || laeuft ||
   /* Platz prüfen (iOS: eine App darf etwa 15 % des Gerätespeichers nutzen) */
   try { const e = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null;
     if (e && e.quota && e.quota - (e.usage || 0) < stand.gesamt * 1.1) { melden({ ...stand, wartet: false, fertig: true, fehler: `Nicht genug Speicherplatz: ${mb(stand.gesamt)} nötig, ${mb(e.quota - (e.usage || 0))} frei.` }, true); return; } } catch { /* unbekannt: versuchen */ }
-  laeuft = true; melden({ ...stand, wartet: false }, true); arbeiter.postMessage({ t: "laden", geraet: GERAET }); }
+  laeuft = true; melden({ ...stand, wartet: false }, true); arbeiter.postMessage({ t: "laden", geraet: GERAET, ...abschnitt() }); }
+/** nur Tests: ?abschnitt=<ms> – kurze Abschnitte im Service Worker */
+const abschnitt = (): { abschnittMs?: number } => { const a = new URLSearchParams(location.search).get("abschnitt"); return a !== null && Number(a) >= 0 ? { abschnittMs: Number(a) } : {}; };
 const mb = (b: number): string => `${Math.max(1, Math.round(b / 1048576))} MB`;
 
 function frage(w: ServiceWorker, m: unknown, ms = 20000): Promise<{ stand?: string; gesamt?: number; dateien?: number; installiert?: boolean; fehler?: boolean } | null> {
@@ -49,6 +51,7 @@ async function anfangen(): Promise<void> {
   arbeiter = await aktiv(reg); if (!arbeiter) return;
   navigator.serviceWorker.addEventListener("message", (ev) => { const m = ev.data; if (!m || m.t !== "rift-download" || !stand) return;
     const neu: DownloadStand = { ...stand, gesamt: m.gesamt || stand.gesamt, geladen: m.geladen, dateien: m.dateien, wartet: false, fertig: Boolean(m.fertig), ...(m.fehler ? { fehler: m.fehler } : {}) };
+    if (m.weiter && arbeiter) { melden(neu); if (!laeuft) return; /* nur die Seite, die das Laden begonnen hat, schickt weiter */ arbeiter.postMessage({ t: "laden", geraet: GERAET, bisher: m.bisher, ...abschnitt() }); return; } /* Abschnitt fertig (5-Minuten-Grenze je Ereignis): weiter */
     if (!m.fertig) { melden(neu); return; } laeuft = false;
     /* fertig: den Speicher als dauerhaft erbitten (schützt unter Speicherdruck vor dem Löschen), dann einmal „fertig“ melden */
     const dauerhaft = !m.fehler && navigator.storage && navigator.storage.persist ? Promise.race([navigator.storage.persist().catch(() => false), new Promise<boolean>((ok) => setTimeout(() => ok(false), 1500))]) : Promise.resolve(undefined);

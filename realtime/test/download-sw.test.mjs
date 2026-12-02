@@ -3,6 +3,7 @@
  * (eigener Ordner mit wenigen Dateien und eigener Versionsliste, echter HTTP-Dienst – Service Worker gehen an Playwrights route() vorbei).
  *  – Erstbesuch: „ez-download“ mit art „erst“, wartet; gesamt = alle Dateien für dieses Gerät (Rechner: volle .glb, Handy: .mobil.glb)
  *  – starten(): Fortschritt bis fertig, danach kommen die Dateien aus dem Speicher (der Dienst sieht keine Anfrage mehr, auch mit ?v=…)
+ *  – in Abschnitten (?abschnitt=0: je Abschnitt eine Datei): weiter → nächstes „laden“, Fortschritt durchgehend (Chromium beendet ein Ereignis nach 5 Minuten)
  *  – Neuladen ohne Änderung: kein Ereignis, stand() null
  *  – Update: eine Datei geändert, eine entfernt → art „update“, klein: lädt ohne Nachfrage; die geänderte kommt neu, die entfernte wird aufgeräumt;
  *    schon vor dem Nachladen liefert der Service Worker die neue Fassung (kein Hängenbleiben auf altem Stand)
@@ -19,7 +20,7 @@ let fehler = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + 
 const W = mkdtempSync(join(tmpdir(), "rift-sw-")), schreib = (p, inhalt) => { mkdirSync(join(W, p, ".."), { recursive: true }); writeFileSync(join(W, p), inhalt); };
 const ECHT = new URL("../../echtzeit/", import.meta.url).pathname;
 mkdirSync(join(W, "echtzeit"), { recursive: true }); copyFileSync(ECHT + "sw.js", join(W, "echtzeit/sw.js")); copyFileSync(ECHT + "download.js", join(W, "echtzeit/download.js"));
-const SEITE = `<!doctype html><meta charset="utf-8"><title>Test</title><script>window.__ereignisse = []; addEventListener("ez-download", (e) => window.__ereignisse.push(e.detail));</script><script src="download.js?v=1"></script><p>Willkommen</p>`;
+const SEITE = `<!doctype html><meta charset="utf-8"><title>Test</title><script>window.__ereignisse = []; window.__weiter = 0; addEventListener("ez-download", (e) => window.__ereignisse.push(e.detail)); if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && e.data.weiter) window.__weiter++; });</script><script src="download.js?v=1"></script><p>Willkommen</p>`;
 schreib("echtzeit/willkommen.html", SEITE); schreib("echtzeit/spiel.js", "/* spiel */ window.SPIEL = 1;");
 schreib("img/figuren-echt3d/held4mann.glb", "VOLL".repeat(5000)); schreib("img/figuren-echt3d/held4mann.mobil.glb", "MOBIL".repeat(1000)); schreib("img/figuren-echt3d/npc.b.glb", "B-alt".repeat(2000));
 schreib("img/objekte3d/c.glb", "C".repeat(3000)); schreib("img/welt/d.webp", "D".repeat(100));
@@ -29,7 +30,7 @@ const web = createServer((req, res) => { const u = decodeURIComponent(new URL(re
   if (!f.startsWith(W) || !existsSync(f)) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { "content-type": { ".html": "text/html", ".js": "text/javascript", ".json": "application/json" }[extname(f)] || "application/octet-stream", "cache-control": "no-cache" });
   res.end(stoerung && u === stoerung ? "kaputt" : readFileSync(f)); }).listen(8762);
-const URL0 = "http://localhost:8762/echtzeit/willkommen.html?sw=1";
+const URL0 = "http://localhost:8762/echtzeit/willkommen.html?sw=1&abschnitt=0"; /* abschnitt=0: jeder Abschnitt nur eine Datei – prüft das Laden in Abschnitten (5-Minuten-Grenze je Ereignis in Chromium) */
 const br = await chromium.launch(), seiteFehler = [];
 const warte = (p, f, a, ms = 20000) => p.waitForFunction(f, a, { timeout: ms }).then(() => true).catch(() => false);
 try {
@@ -43,6 +44,8 @@ try {
   await p.evaluate(() => window.EZDownload.starten()); check(await warte(p, () => window.EZDownload.stand().fertig), "starten(): lädt bis fertig");
   s = await p.evaluate(() => window.EZDownload.stand()); check(s.geladen === s.gesamt && !s.fehler && s.dateien.fertig === s.dateien.gesamt, `Fortschritt am Ende vollständig (${s.geladen}/${s.gesamt}, ${s.dateien.fertig}/${s.dateien.gesamt})`);
   check(await p.evaluate(() => window.__ereignisse.filter((e) => e.fertig).length === 1), "genau ein Ereignis mit fertig: true");
+  { const w = await p.evaluate(() => window.__weiter), fort = await p.evaluate(() => window.__ereignisse.filter((e) => !e.wartet).map((e) => e.geladen));
+    check(w >= 3 && fort.every((g, k) => k === 0 || g >= fort[k - 1]), `in Abschnitten geladen (${w}× weiter), Fortschritt läuft durch und springt nicht zurück`); }
   /* neu laden: jetzt steuert der Service Worker die Seite */
   await p.reload(); await warte(p, () => navigator.serviceWorker.controller); await p.waitForTimeout(800);
   check(await p.evaluate(() => window.EZDownload.stand() === null && window.__ereignisse.length === 0), "Neuladen ohne Änderung: kein Ereignis, stand() null");

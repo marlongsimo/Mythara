@@ -10,6 +10,7 @@
  *    auch wenn das Nachladen der geänderten Dateien noch nicht lief (die holt er dann einzeln beim ersten Gebrauch).
  *  – Alles andere (Supabase, Spielserver, fremde Adressen): unverändert vom Netz.
  * Laden auf Wunsch der Seite (download.ts, Nachricht „laden“): fehlende und geänderte Dateien, je 6 zugleich, mit Fortschritt; danach Aufräumen.
+ * In Abschnitten von höchstens 90 s (ABSCHNITT_MS): Chromium beendet ein Ereignis nach 5 Minuten – die Seite schickt nach „weiter“ das nächste „laden“.
  * Notschalter: steht in download-stand.json "aus": true, meldet sich der Service Worker ab und löscht seinen Speicher.
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -74,13 +75,21 @@ async function fehlend(geraet: string): Promise<{ fehlt: Eintrag[]; gesamt: numb
   const da = await indexDa(), fehlt = [...liste.values()].filter((e) => passt(e, geraet) && da.get(e[0]) !== e[2]);
   return { fehlt, gesamt: fehlt.reduce((n, e) => n + e[1], 0), installiert: Boolean(await metaLesen("installiert")) }; }
 const anAlle = async (m: unknown): Promise<void> => { for (const c of await sw.clients.matchAll({ includeUncontrolled: true, type: "window" })) c.postMessage(m); };
-async function laden(geraet: string): Promise<void> { if (laedt) return; laedt = true;
-  try { const { fehlt, gesamt } = await fehlend(geraet), n = fehlt.length; let geladen = 0, fertig = 0, fehler = 0, zuletzt = 0, i = 0;
-    const melden = (ende = false) => { const j = Date.now(); if (!ende && j - zuletzt < 250) return; zuletzt = j; void anAlle({ t: "rift-download", gesamt, geladen, dateien: { fertig, gesamt: n }, fertig: ende, fehler: ende && fehler ? `${fehler} Dateien konnten nicht geladen werden.` : undefined }); };
+/** Laden in Abschnitten (App & Desktop 02.12.: Chromium beendet ein einzelnes Ereignis nach 5 Minuten – Android-WebView brach genau bei 300 s ab):
+ *  ein „laden“ arbeitet höchstens ABSCHNITT_MS, meldet dann weiter: true, und die Seite schickt das nächste „laden“ (jedes Ereignis hat wieder 5 Minuten).
+ *  bisher: Stand des ganzen Downloads aus den Abschnitten davor (für einen durchgehenden Fortschritt). */
+const ABSCHNITT_MS = 90_000;
+interface Bisher { gesamt: number; geladen: number; fertig: number; dateien: number }
+async function laden(geraet: string, bisher: Bisher | null = null, abschnittMs = ABSCHNITT_MS): Promise<void> { if (laedt) return; laedt = true;
+  try { const f0 = await fehlend(geraet), fehlt = f0.fehlt, n = fehlt.length, b0 = bisher || { gesamt: f0.gesamt, geladen: 0, fertig: 0, dateien: n };
+    const gesamt = Math.max(b0.gesamt, b0.geladen + f0.gesamt), dateienGesamt = Math.max(b0.dateien, b0.fertig + n), bis = Date.now() + abschnittMs;
+    let geladen = b0.geladen, fertig = b0.fertig, fehler = 0, zuletzt = 0, i = 0, diesmal = 0;
+    const melden = (ende = false) => { const j = Date.now(); if (!ende && j - zuletzt < 250) return; zuletzt = j; void anAlle({ t: "rift-download", gesamt, geladen, dateien: { fertig, gesamt: dateienGesamt }, fertig: ende, fehler: ende && fehler ? `${fehler} Dateien konnten nicht geladen werden.` : undefined }); };
     melden(true && n === 0);
-    const arbeiter = async () => { while (i < n) { const e = fehlt[i++]; for (let v = 0; v < 3; v++) { try { const r = await holen(e[0], e); if (!r.ok && r.status !== 404) throw new Error(String(r.status)); break; } catch { if (v === 2) fehler++; else await new Promise((ok) => setTimeout(ok, 800 * (v + 1))); } }
+    const arbeiter = async () => { while (i < n && (i === 0 || Date.now() < bis)) { const e = fehlt[i++]; diesmal++; /* nach ABSCHNITT_MS keine neue Datei mehr anfangen */ for (let v = 0; v < 3; v++) { try { const r = await holen(e[0], e); if (!r.ok && r.status !== 404) throw new Error(String(r.status)); break; } catch { if (v === 2) fehler++; else await new Promise((ok) => setTimeout(ok, 800 * (v + 1))); } }
       geladen += e[1]; fertig++; melden(); } };
     await Promise.all(Array.from({ length: GLEICHZEITIG }, arbeiter));
+    if (i < n && diesmal > 0) { void anAlle({ t: "rift-download", gesamt, geladen, dateien: { fertig, gesamt: dateienGesamt }, fertig: false, weiter: true, bisher: { gesamt, geladen, fertig, dateien: dateienGesamt } }); return; } /* Abschnitt um: die Seite schickt das nächste „laden“ */
     if (!fehler) { await metaSchreiben("installiert", { stand, geraet, zeit: Date.now() }); await aufraeumen(); }
     melden(true); }
   finally { laedt = false; } }
@@ -89,4 +98,4 @@ async function aufraeumen(): Promise<void> { if (!liste) return; const s = await
   for (const q of await s.keys()) if (!gilt.has(q.url)) { await s.delete(q); indexSetzen(pfadVon(q.url), null); } }
 sw.addEventListener("message", (ev: any) => { const m = ev.data || {}, port = ev.ports && ev.ports[0];
   if (m.t === "stand") ev.waitUntil(fehlend(String(m.geraet)).then((f) => port && port.postMessage({ stand, gesamt: f.gesamt, dateien: f.fehlt.length, installiert: f.installiert })).catch(() => port && port.postMessage({ fehler: true })));
-  else if (m.t === "laden") ev.waitUntil(laden(String(m.geraet))); });
+  else if (m.t === "laden") ev.waitUntil(laden(String(m.geraet), m.bisher && typeof m.bisher === "object" ? m.bisher as Bisher : null, Number(m.abschnittMs) >= 0 && m.abschnittMs !== undefined ? Number(m.abschnittMs) : ABSCHNITT_MS)); });
