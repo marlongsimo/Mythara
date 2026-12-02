@@ -13,6 +13,10 @@ import { handelNachricht, handelTakt, handelWeg, handelEinrichten } from "./hand
 import { ladenVerkauf } from "./verkauf";
 import { arbeitPruefen, type Arbeit } from "../../shared/arbeit";
 import { gaesteErlaubt, GAESTE_TEXT, GAESTE_CODE } from "../../shared/gaeste";
+import { istSchein } from "../../shared/lagerschein";
+import { etappe1An } from "../../shared/etappe1";
+import { REISE_SCHMUCK } from "../../shared/schmuck";
+import { splitternetzAn, splitterstein, steinGesetzt, steinFrei, steinMerker, bindenPruefen, STEIN_PREIS, type Splitterstein } from "../../shared/splitternetz";
 import { Kanal, kanalRahmen } from "./kanal";
 import { WebSocket } from "ws";
 import { HELDEN, stufeAusEp } from "../../shared/config";
@@ -21,12 +25,12 @@ import { ORTREIHE } from "../../shared/karten";
 import { WELTREGIONEN } from "../../shared/weltzonen";
 import { Held, heldPruefen, satzVon } from "../../shared/aussehen";
 import { questsLaden, questHoeren, reden, antworten, abholen, gespraechEnde, dingTat, untersucht, betreten, regionGesperrt, punkte, questStand, schalter } from "./quests";
-import { wegZiel, WEGSTEIN_PAUSE_MS, HEIM } from "../../shared/wegstein";
+import { wegZiel, WEGSTEIN_PAUSE_MS, HEIM, type WegZiel } from "../../shared/wegstein";
 import { wegzielFrei } from "../../shared/quests";
 import { faehreAnfrage } from "./faehre";
 import { schiffAnfrage } from "./schiffe";
 import { KENNUNG_MAX, TYP_MAX } from "../../shared/questbau";
-import { merkerHat, merkerDazu, bezahlen, abgeben } from "./inventar";
+import { merkerHat, merkerDazu, bezahlen, abgeben, reiseNehmen } from "./inventar";
 import { SALON, salonPruefen, amSalon } from "../../shared/salon";
 import { anmeldungZu, updateStand, ankuendigung } from "./update";
 /** #207: wer gerade im Salon bezahlt (nicht zweimal gleichzeitig) */
@@ -46,7 +50,7 @@ import { lichterEinrichten, lichtStart, lichtStop, lichtTakt, lichtWeg, verlosch
 import { krautEinrichten, krautStart, krautStop, krautTau, krautTakt, krautWeg, abgeschnittene } from "./kraeuter";
 import { fischEinrichten, fischStart, fischStop, fischTakt, fischWeg, fischMoment, leereFangstellen, wurmEinrichten, wurmStart, wurmStop, wurmTakt, wurmWeg, leereWurmstellen } from "./fischen";
 import { handwerkEinrichten, handwerkStart, handwerkStop, handwerkGlut, handwerkTakt, handwerkWeg, handwerkWahl } from "./handwerk";
-import { GEGENSTAENDE, VERBRAUCH, Verbrauch, fachG, anforderungFehlt } from "../../shared/gegenstaende";
+import { GEGENSTAENDE, VERBRAUCH, Verbrauch, fachG, fachD, anforderungFehlt, type Platz } from "../../shared/gegenstaende";
 import { LAEDEN, LadenId, KAUF_WEIT, WAEHRUNG, ladenOffen } from "../../shared/laeden";
 import { HEILSTELLEN } from "../../shared/heilstellen";
 import { filtern } from "./wortfilter";
@@ -85,6 +89,9 @@ export const WEGSTEIN_PAUSE = Number(process.env.WEGSTEIN_PAUSE_MS || WEGSTEIN_P
 const wegsteinZiele = new Map<string, { x: number; y: number; region: string; bis: number }>();
 /** Ziel eines Teleports (Wegstein, Freund, Heim) setzen: die Kampfwelt setzt den Helden dorthin, die Stelle ist gemerkt */
 /** #190 Ankerholm: läuft die Insel-Quest noch (neue Figur mit Merker, Lohn noch nicht abgeholt)? Dann kein Teleport, Wegstein, „zu Freund“, und beim Anmelden ans Feuer */
+/** Etappe 1: ist dieser Splitterstein für den Spieler frei? (Quest, gebunden oder Übergang vom alten Wegstein-Ziel) */
+function steinFreiFuer(nutzer: string, st: Splitterstein): boolean { const stand = (id: string) => questStand(nutzer, id);
+  return steinFrei(st, (id, wenn) => wegzielFrei(stand, { id: st.id, name: st.name, x: 0, y: 0, region: st.region, quest: id, wenn, sperre: "" }), (m) => merkerHat(nutzer, m), (alt) => { const a = wegZiel(alt); return Boolean(a && wegzielFrei(stand, a)); }); }
 export function ankerholmLaeuft(nutzer: string): boolean { return merkerHat(nutzer, ANKERHOLM.merker) && questStand(nutzer, ANKERHOLM.quest) !== "fertig"; }
 const INSEL_TEXT = "Von Ankerholm kommst du nur mit der Seeschwalbe weg – hilf erst der Mannschaft.";
 function teleportZiel(H: Pick<WeltHilfen, "sb">, nutzer: string, x: number, y: number, region: string): void { wegsteinZiele.set(nutzer, { x, y, region, bis: Date.now() + 120_000 }); void stelleMerken(H, nutzer, region, x, y); }
@@ -217,7 +224,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       else if (e.tat === "fallen" && hatFach) { if (s.wx === undefined || s.wy === undefined) fehler = "Erst ein paar Schritte gehen.";
         else { const f = herausnehmen(H.sb, s.nutzer, fach); if (!f) fehler = "Diesen Gegenstand gibt es im Rucksack nicht."; else if ("fehler" in f) fehler = f.fehler; else bodenDazu(s.ort, s.wx, s.wy, f.g, f.n, s.nutzer, FALLEN, Date.now(), f.d); } }
       else if (e.tat === "reisen" && hatFach) { /* #180: einmalige Reise (Wachtsiegel) – prüfen, verbrauchen, versetzen wie Wegstein und Fähre */
-        const inv = inventarVon(s.nutzer), f = inv && fach >= 0 ? inv.rucksack[fach] : null, g = f ? fachG(f) : "", R = g && GEGENSTAENDE[g] ? GEGENSTAENDE[g].reise : undefined;
+        const inv = inventarVon(s.nutzer), f0 = inv && fach >= 0 ? inv.rucksack[fach] : null, f = f0 && !istSchein(fachD(f0)) ? f0 : null /* Etappe 1: Lagerscheine sind nicht benutzbar */, g = f ? fachG(f) : "", R = g && GEGENSTAENDE[g] ? GEGENSTAENDE[g].reise : undefined;
         if (ankerholmLaeuft(s.nutzer)) fehler = INSEL_TEXT; /* auf Ankerholm geht keine Reise */
         else if (!R) fehler = "Damit kann man nicht reisen.";
         else if (kampfPruefer(s.nutzer)) fehler = "Mitten im Kampf geht das nicht.";
@@ -225,7 +232,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
         else if (!abgeben(H.sb, s.nutzer, g)) fehler = "Das Siegel ist nicht mehr da.";
         else { alleStop(s); teleportZiel(H, s.nutzer, R.x, R.y, R.region); s.wx = R.x; s.wy = R.y; senden(s, { t: "zurueck", x: R.x, y: R.y, text: R.text || `${GEGENSTAENDE[g].name} – du reist.` }); } }
       else if (e.tat === "trinken" && hatFach) { /* Trank: erst prüfen (volles Leben?), dann aus dem Rucksack nehmen und heilen */
-        const inv = inventarVon(s.nutzer), f = inv && fach >= 0 ? inv.rucksack[fach] : null, G = f ? GEGENSTAENDE[fachG(f)] : undefined, V = G && G.trank ? VERBRAUCH[G.trank] : undefined;
+        const inv = inventarVon(s.nutzer), f0 = inv && fach >= 0 ? inv.rucksack[fach] : null, f = f0 && !istSchein(fachD(f0)) ? f0 : null /* Etappe 1: Lagerscheine sind nicht benutzbar */, G = f ? GEGENSTAENDE[fachG(f)] : undefined, V = G && G.trank ? VERBRAUCH[G.trank] : undefined;
         const essen = Boolean(V && V.art === "Essen"), bissen = bissenZuletzt.get(s.nutzer) || 0;
         if (!G || !V) fehler = "Das kann man nicht trinken.";
         else if (essen && jetzt - bissen < BISSEN_MS) fehler = "Du kaust noch."; /* Essen: kleine Abklingzeit je Bissen (3 Ticks) */
@@ -317,7 +324,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       else if (kiste && !KISTE_TATEN.has(String(e.tat))) fehler = "An der Bankkiste kannst du nur ablegen und abheben.";
       else if (e.tat === "ein" && g && n >= 0) fehler = bankEinzahlen(H.sb, s.nutzer, g, n, Number(e.tab) || 0);
       else if (e.tat === "tab" && g) fehler = bankReiter(H.sb, s.nutzer, g, Number(e.tab));
-      else if (e.tat === "ab" && g && n >= 0) fehler = bankAbheben(H.sb, s.nutzer, g, n, Number.isInteger(e.fach) ? Number(e.fach) : undefined); /* fach: welches Bankfach (gleicher Gegenstand mit Daten) */
+      else if (e.tat === "ab" && g && n >= 0) fehler = bankAbheben(H.sb, s.nutzer, g, n, Number.isInteger(e.fach) ? Number(e.fach) : undefined, (e as { schein?: unknown }).schein === true); /* fach: welches Bankfach (gleicher Gegenstand mit Daten); schein: als Lagerschein (Etappe 1, Schalter aus) */
       else if (e.tat === "alles" && (e.was === "rucksack" || e.was === "ausruestung")) fehler = bankAlles(H.sb, s.nutzer, e.was);
       else if (e.tat === "tauschen") fehler = bankTauschen(H.sb, s.nutzer, Number(e.a), Number(e.b)); /* #117: zwei Felder tauschen (Ziehen) */
       else if (e.tat === "platzhalter") fehler = bankPlatzhalterSetzen(H.sb, s.nutzer, e.platzhalter === true); /* #117: Schalter Platzhalter an/aus */
@@ -357,14 +364,34 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
     else if (e.t === "freunde") { if (s.gast) { senden(s, { t: "freunde", liste: [] }); return; }
       const liste = await freundeVon(H, s.nutzer, true); if (!s) return;
       senden(s, { t: "freunde", liste: liste.map((f) => { const o = onlineKonto(f.user_id); return { n: f.handle, online: Boolean(o), ort: o ? o.ort : undefined, kampf: o ? kampfPruefer(f.user_id) : false, zuletzt: o ? null : f.zuletzt }; }) }); }
+    else if (e.t === "schmuck") { /* Etappe 1 (Schalter aus): Reise-Schmuck reiben – angelegt (platz) oder aus dem Rucksack (fach), Ziel wählen, eine Ladung, Sprung wie beim Wegstein */
+      const ziel = String(e.ziel || "").slice(0, 40), nein = (text: string, rest = 0) => senden(s!, { t: "schmuck", ok: false, ziel, text, rest });
+      if (!etappe1An(process.env.SCHMUCK)) { nein("Das geht noch nicht."); return; }
+      if (s.gast) { nein("Reisen mit Schmuck geht mit Konto (Menü → Anmelden)."); return; }
+      if (ankerholmLaeuft(s.nutzer)) { nein(INSEL_TEXT); return; }
+      const inv = inventarVon(s.nutzer), f = inv && Number.isInteger(e.fach) ? inv.rucksack[e.fach as number] : null, g = !inv ? "" : typeof e.platz === "string" ? inv.angelegt[e.platz as Platz] || "" : f ? fachG(f) : "";
+      const z = g && REISE_SCHMUCK[g] ? REISE_SCHMUCK[g].ziele.find((x) => x.id === ziel) : undefined; if (!z) { nein(g && REISE_SCHMUCK[g] ? "Dorthin führt dieser Schmuck nicht." : "Damit kann man nicht reisen."); return; }
+      if (kampfPruefer(s.nutzer)) { nein("Mitten im Kampf schweigt der Schmuck."); return; }
+      { const rest = (wegsteinZuletzt.get(s.nutzer) || 0) + WEGSTEIN_PAUSE - jetzt; if (rest > 0) { nein(`Die Splitter sind noch warm – in ${Math.ceil(rest / 1000)} s geht es wieder.`, rest); return; } }
+      const r = reiseNehmen(H.sb, s.nutzer, { platz: e.platz, fach: e.fach }); if (typeof r === "string") { nein(r); return; }
+      wegsteinZuletzt.set(s.nutzer, jetzt); alleStop(s); teleportZiel(H, s.nutzer, z.x, z.y, z.region); s.wx = z.x; s.wy = z.y;
+      senden(s, { t: "schmuck", ok: true, ziel, name: z.name, x: z.x, y: z.y, region: z.region, g: r.g, rest: r.rest }); }
+    else if (e.t === "splitterstein") { /* Etappe 1 (Entwurf, Schalter aus): am Stein 250 Splitter binden – danach ist er ein Ziel des Wegsteins */
+      const id = String((e as { id?: unknown }).id || "").slice(0, 40), nein = (text: string) => senden(s!, { t: "splitterstein", ok: false, id, text });
+      if (!splitternetzAn(process.env.SPLITTERNETZ)) { nein("Diesen Stein kennt man noch nicht."); return; }
+      if (s.gast) { nein("Splittersteine gibt es mit Konto (Menü → Anmelden)."); return; }
+      const st = splitterstein(id), f = bindenPruefen(st, { x: s.wx, y: s.wy }, Boolean(st && steinFreiFuer(s.nutzer, st)), invAnzahl(s.nutzer, "splitter")); if (f) { nein(f); return; }
+      const b = bezahlen(H.sb, s.nutzer, "splitter", STEIN_PREIS); if (b) { nein(b); return; }
+      merkerDazu(H.sb, s.nutzer, steinMerker(st!.id)); senden(s, { t: "splitterstein", ok: true, id, name: st!.name, text: `Du bindest den Splitterstein ${st!.name}. Dein Wegstein kennt jetzt diesen Ort.` }); }
     else if (e.t === "wegstein") { /* Phase 3a: Reiben → Ziel prüfen, Ladung abziehen, Stelle merken, Position vom Server (der Browser springt nur noch hin) */
       const ziel = String(e.ziel || "").slice(0, 40), nein = (text: string, rest = 0) => { if (s) senden(s, { t: "wegstein", ok: false, ziel, text, rest }); };
       if (s.gast) { nein("Der Wegstein geht mit Konto (Menü → Anmelden)."); return; }
       if (ankerholmLaeuft(s.nutzer)) { nein(INSEL_TEXT); return; } /* #190 */
       const karte = reisekarteFrei(s.nutzer); /* Reisekarte (#102): einmal am Tag ohne Ladung, auch ohne Wegstein */
       if (!karte && invAnzahl(s.nutzer, "wegstein") <= 0) { nein("Du hast keinen Wegstein im Rucksack."); return; }
-      const z = wegZiel(ziel); if (!z) { nein("Diesen Ort kennt der Stein nicht."); return; }
-      if (!wegzielFrei((id) => questStand(s!.nutzer, id), z)) { nein(z.sperre); return; }
+      const netz = splitternetzAn(process.env.SPLITTERNETZ), st = netz ? splitterstein(ziel) : undefined; /* Etappe 1 (Entwurf): das Splitternetz statt der alten Ziele */
+      const z = netz ? (st && steinGesetzt(st) ? { id: st.id, name: st.name, x: st.x!, y: st.y!, region: st.region, sperre: st.sperre } : undefined) : wegZiel(ziel); if (!z) { nein(st ? st.sperre : "Diesen Ort kennt der Stein nicht."); return; }
+      if (netz ? !steinFreiFuer(s.nutzer, st!) : !wegzielFrei((id) => questStand(s!.nutzer, id), z as WegZiel)) { nein(z.sperre); return; }
       if (kampfPruefer(s.nutzer)) { nein("Mitten im Kampf schweigt der Stein."); return; }
       { const rest = (wegsteinZuletzt.get(s.nutzer) || 0) + WEGSTEIN_PAUSE - jetzt; if (rest > 0) { nein(`Der Stein ist noch warm – in ${Math.ceil(rest / 1000)} s ruft er wieder.`, rest); return; } }
       const frei = karte && reisekarteNutzen(H.sb, s.nutzer);

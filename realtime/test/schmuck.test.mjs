@@ -1,0 +1,69 @@
+/*
+ * Riftmere – Etappe 1, Amulett und Ring (Entscheidung des Nutzers 02.12.; shared/schmuck.ts, shared/etappe1.ts), ohne Server-Verbindung:
+ *  – Plätze Hals und Ring nur mit dem Schalter sichtbar und belegbar; Hände und Füße vorbereitet, unsichtbar; ein gespeicherter Hals bleibt erhalten
+ *  – Schmuck zählt im Kampf (nur Angriffsboni)
+ *  – Herstellung: Fassung an der Esse, dann am Bindestein mit Splitter → Ring (Splitterbinden-XP)
+ *  – Amulett der Wacht: Ladungen am Exemplar (fehlt = voll), reiben verbraucht eine, leer geht nicht; am Bindestein je Stück eine Ladung,
+ *    voll: kein Aufladen und keine Zutaten weg
+ * Gegenstände und Rezepte trägt die Integration ein – der Test legt eigene Prüfstücke an.
+ * Aufruf: node test/schmuck.test.mjs
+ */
+process.env.ANKERHOLM = "0"; process.env.HANDWERK_TICK_MS = "10"; process.env.HANDWERK_GLUT = "0"; process.env.SCHMUCK = "an";
+import { build } from "esbuild"; import { fileURLToPath } from "node:url"; import path from "node:path"; import fs from "node:fs";
+const HIER = path.dirname(fileURLToPath(import.meta.url)), AUS = path.join(HIER, "schmuck.gebaut.mjs");
+await build({ stdin: { contents: `export * as H from "../server/src/handwerk.ts"; export * as I from "../server/src/inventar.ts"; export { GEGENSTAENDE, PLAETZE, ALLE_PLAETZE } from "../shared/gegenstaende.ts";
+  export { REZEPTE, STATIONEN } from "../shared/handwerk.ts"; export { kampfwerte } from "../shared/kampfwerte.ts"; export { NULL_XP } from "../shared/kampfwerte.ts"; export * as SM from "../shared/schmuck.ts"; export { ETAPPE1_AN } from "../shared/etappe1.ts";`, resolveDir: HIER, loader: "ts" },
+  bundle: true, platform: "node", format: "esm", outfile: AUS, logLevel: "error" });
+const { H, I, GEGENSTAENDE, PLAETZE, ALLE_PLAETZE, REZEPTE, STATIONEN, kampfwerte, NULL_XP, SM, ETAPPE1_AN } = await import(AUS + "?" + Date.now()); fs.unlinkSync(AUS);
+let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t); if (!ok) f++; return ok; };
+/* Prüfstücke (die echten trägt die Integration ein) */
+GEGENSTAENDE.test_amulett = { id: "test_amulett", name: "Schwarzeisen-Amulett", platz: "hals", art: "Amulett", seltenheit: "selten", bonus: { geschick: 5, fernAngriff: 5, genau: 5 }, text: "" };
+GEGENSTAENDE.test_ring = { id: "test_ring", name: "Schwarzeisen-Ring der Stärke", platz: "ring", art: "Ring", seltenheit: "selten", bonus: { staerke: 30 } /* im Test groß, damit der Max Hit sichtbar steigt */, text: "" };
+GEGENSTAENDE.test_fassung = { id: "test_fassung", name: "Ringfassung", art: "Rohstoff", seltenheit: "gewoehnlich", text: "" };
+GEGENSTAENDE[SM.AMULETT_DER_WACHT] = GEGENSTAENDE[SM.AMULETT_DER_WACHT] || { id: SM.AMULETT_DER_WACHT, name: "Amulett der Wacht", platz: "hals", art: "Amulett", seltenheit: "selten", text: "" };
+REZEPTE.push({ id: "test_fassung", station: "esse", ergebnis: "test_fassung", level: 1, zutaten: [{ g: ["barren_kupfer"], n: 1 }], xp: 10, ticks: 2, stufe: 0, gruppe: "Schmuck" },
+  { id: "test_ring", station: "bindestein", ergebnis: "test_ring", level: 1, zutaten: [{ g: ["test_fassung"], n: 1 }, { g: ["splitter"], n: 10 }], xp: 30, ticks: 2, stufe: 0, gruppe: "Schmuck" },
+  { id: "test_wacht_laden", station: "bindestein", ergebnis: "reise:" + SM.AMULETT_DER_WACHT, level: 1, zutaten: [{ g: ["splitter"], n: 2 }], xp: 2, ticks: 2, stufe: 0, gruppe: "Schmuck" });
+const DB = {}, sb = async (pfad) => { if (pfad.startsWith("/rest/v1/rpg_held?")) { const u = /user_id=eq\.([^&]+)/.exec(pfad)[1]; return DB[u] ? [DB[u]] : []; } return null; };
+const nachrichten = []; H.handwerkEinrichten({ sb, senden: (s, m) => nachrichten.push({ s, ...m }) }); H.HANDWERK_QUEST.schalter = () => true;
+const laden = async (u, inventar) => { DB[u] = { waffe: "schwert", quests: { x: 1 }, inventar: { angelegt: {}, rucksack: [], v: 3, berufe: { splitterbinden: 400_000, schmieden: 400_000 }, ...inventar } }; return I.inventarLaden(sb, u); };
+let uhr = Date.now() + 1000; const takt = (n = 1) => { for (let k = 0; k < n; k++) { uhr += 1000; H.handwerkTakt(uhr); } };
+const R = (u) => I.inventarVon(u).rucksack;
+
+console.log("\nPlätze");
+check(ETAPPE1_AN === false && !PLAETZE.some((p) => p.id === "hals" || p.id === "ring"), "Schalter aus: im Ausrüstungsfenster kein Hals und kein Ring");
+check(["hals", "ring", "haende", "fuesse"].every((p) => ALLE_PLAETZE.includes(p)), "im Kampf zählen alle Plätze, auch Hände und Füße (vorbereitet)");
+{ await laden("a", { rucksack: ["test_amulett", "test_ring"] });
+  process.env.SCHMUCK = "aus"; check(I.anlegen(sb, "a", 0) !== null && !I.inventarVon("a").angelegt.hals, "Schalter aus: Amulett lässt sich nicht anlegen"); process.env.SCHMUCK = "an";
+  check(I.anlegen(sb, "a", 0) === null && I.anlegen(sb, "a", 1) === null && I.inventarVon("a").angelegt.hals === "test_amulett" && I.inventarVon("a").angelegt.ring === "test_ring", "Schalter an: Amulett an den Hals, Ring an den Finger");
+  check(I.invPruefen({ angelegt: { hals: "test_amulett", ring: "test_ring", brust: "test_ring" }, rucksack: [] , v: 3 }, "schwert").angelegt.hals === "test_amulett" && !I.invPruefen({ angelegt: { brust: "test_ring" }, rucksack: [], v: 3 }, "schwert").angelegt.brust, "gespeicherter Schmuck bleibt erhalten (auch wenn der Schalter später aus ist); falscher Platz fällt weg"); }
+
+console.log("\nIm Kampf");
+{ const X = { ...NULL_XP, staerke: 2_000_000, geschick: 2_000_000 }, ohne = kampfwerte(X, { waffe: "ritterschwert" }), mit = kampfwerte(X, { waffe: "ritterschwert", hals: "test_amulett", ring: "test_ring" });
+  check(mit.angriff.nah > ohne.angriff.nah && mit.waffe.schaden[1] > ohne.waffe.schaden[1], `Amulett (+5 Angriff) und Ring (+30 Stärke, Prüfstück): Trefferwert ${ohne.angriff.nah} → ${mit.angriff.nah}, Max Hit ${ohne.waffe.schaden[1]} → ${mit.waffe.schaden[1]}`);
+  check(JSON.stringify(mit.abwehr) === JSON.stringify(ohne.abwehr), "keine Abwehr durch Schmuck"); }
+
+console.log("\nHerstellung: Fassung → Bindestein");
+{ await laden("b", { rucksack: ["barren_kupfer", { g: "splitter", n: 15 }] }); const B = STATIONEN.bindestein, E = STATIONEN.esse;
+  const s = { nutzer: "b", gast: false, wx: E.x + 1, wy: E.y }; check(H.handwerkStart(s, "test_fassung", 1) === null, "an der Esse: Fassung aus dem Barren"); takt(1);
+  s.wx = B.x + 1; s.wy = B.y; const xp0 = I.berufXp("b", "splitterbinden"); const st = H.handwerkStart(s, "test_ring", 1); check(st === null, `am Bindestein: Splitter einsetzen (${st})`); takt(1);
+  check(I.anzahlVon("b", "test_ring") === 1 && I.anzahlVon("b", "test_fassung") === 0 && I.anzahlVon("b", "splitter") === 5 && I.berufXp("b", "splitterbinden") === xp0 + 30, "Ring fertig: Fassung und 10 Splitter verbraucht, Splitterbinden-XP"); }
+
+console.log("\nAmulett der Wacht");
+{ const W = SM.AMULETT_DER_WACHT, RS = SM.REISE_SCHMUCK[W];
+  check(RS.ladungen === 5 && RS.ziele.map((z) => z.name).join() === "Graufurt,Grauwacht,Passwacht" && RS.ziele.every((z) => Number.isFinite(z.x) && Number.isFinite(z.y) && z.region), "5 Ladungen, Ziele Graufurt, Grauwacht, Passwacht (mit Stelle)");
+  await laden("c", { rucksack: [W, { g: "splitter", n: 7 }] });
+  check(SM.reiseRest(W, undefined) === 5 && typeof I.reiseNehmen(sb, "c", { fach: 0 }) === "object" && SM.reiseRest(W, R("c")[0].d) === 4, "neues Amulett ist voll; reiben aus dem Rucksack: 4 übrig");
+  check(I.anlegen(sb, "c", 0) === null && I.inventarVon("c").angelegt.hals === W && I.inventarVon("c").angelegtD.hals.reise === 4, "angelegt: die Ladungen gehen mit");
+  for (let k = 0; k < 4; k++) I.reiseNehmen(sb, "c", { platz: "hals" });
+  check(/leer/.test(I.reiseNehmen(sb, "c", { platz: "hals" })) && I.inventarVon("c").angelegtD.hals.reise === 0, "leer: reiben geht nicht, das Amulett bleibt");
+  const s = { nutzer: "c", gast: false, wx: STATIONEN.bindestein.x + 1, wy: STATIONEN.bindestein.y };
+  check(H.handwerkStart(s, "test_wacht_laden", 10) === null, "am Bindestein aufladen: 10 gewünscht, 7 Splitter dabei"); takt(6);
+  check(I.inventarVon("c").angelegtD.hals.reise === 3 && I.anzahlVon("c", "splitter") === 1, "drei Ladungen (je 2 Splitter), dann sind die Splitter alle – keiner zu viel genommen");
+  await laden("d", { rucksack: [W, { g: "splitter", n: 20 }] }); const t = { nutzer: "d", gast: false, wx: s.wx, wy: s.wy };
+  check(/voll/.test(H.handwerkStart(t, "test_wacht_laden", 3) || "") && I.anzahlVon("d", "splitter") === 20, "volles Amulett: Aufladen abgelehnt, keine Splitter weg");
+  I.reiseNehmen(sb, "d", { fach: 0 }); I.reiseNehmen(sb, "d", { fach: 0 }); check(H.handwerkStart(t, "test_wacht_laden", 9) === null, "zwei verbraucht, 9 Ladungen gewünscht"); takt(5);
+  check(SM.reiseRest(W, R("d")[0] && R("d")[0].d) === 5 && !R("d")[0].d && I.anzahlVon("d", "splitter") === 16, "nach zwei Ladungen voll: Schluss, nur 4 Splitter verbraucht (voll = ohne Merker)");
+  process.env.SCHMUCK = "aus"; check(H.handwerkStart(t, "test_wacht_laden", 1) !== null, "Schalter aus: kein Aufladen"); process.env.SCHMUCK = "an"; }
+
+console.log(f ? `\nSchmuck: ${f} FEHLER` : "\nSchmuck: alles in Ordnung"); process.exit(f ? 1 : 0);
