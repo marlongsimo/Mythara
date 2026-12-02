@@ -82,12 +82,20 @@ export const TELEPORT_PAUSE_MS = Number(process.env.TELEPORT_PAUSE_MS || 5 * 60 
 /* Wegstein (shared/wegstein.ts, Phase 3a): eigene Abklingzeit; das Ziel merkt sich der Server 2 min lang (bis die neue Kampfverbindung steht) – die Kampfwelt (index.ts zoneBetreten) setzt den Helden dorthin,
    nicht an die Stelle, die der Browser meldet */
 export const WEGSTEIN_PAUSE = Number(process.env.WEGSTEIN_PAUSE_MS || WEGSTEIN_PAUSE_MS); const wegsteinZuletzt = new Map<string, number>();
+/** Teleport-Streuung (Schutz gegen Bots, Nutzer 02.12.): Wegstein/Splitternetz, Reise-Schmuck, Heim, Wachtsiegel und Freund landen zufällig im Bereich 4 × 6 um die Ankunft
+ *  (shared/sim.ts ankunftStreuen über den Spielserver, streuenMit). Fähre, Schiffe und Quest-Ankünfte landen genau. Server-Umgebung TELEPORT_STREUEN=aus schaltet es ab. */
+const STREUEN = process.env.TELEPORT_STREUEN !== "aus";
 const wegsteinZiele = new Map<string, { x: number; y: number; region: string; bis: number }>();
 /** Ziel eines Teleports (Wegstein, Freund, Heim) setzen: die Kampfwelt setzt den Helden dorthin, die Stelle ist gemerkt */
 /** #190 Ankerholm: läuft die Insel-Quest noch (neue Figur mit Merker, Lohn noch nicht abgeholt)? Dann kein Teleport, Wegstein, „zu Freund“, und beim Anmelden ans Feuer */
 export function ankerholmLaeuft(nutzer: string): boolean { return merkerHat(nutzer, ANKERHOLM.merker) && questStand(nutzer, ANKERHOLM.quest) !== "fertig"; }
 const INSEL_TEXT = "Von Ankerholm kommst du nur mit der Seeschwalbe weg – hilf erst der Mannschaft.";
-function teleportZiel(H: Pick<WeltHilfen, "sb">, nutzer: string, x: number, y: number, region: string): void { wegsteinZiele.set(nutzer, { x, y, region, bis: Date.now() + 120_000 }); void stelleMerken(H, nutzer, region, x, y); }
+function teleportZiel(H: Pick<WeltHilfen, "sb">, nutzer: string, x0: number, y0: number, region: string, streuen = false): { x: number; y: number } {
+  const q = streuen && STREUEN && streuung ? streuung(x0, y0) : { x: x0, y: y0 }, x = q.x, y = q.y; /* Bot-Schutz: zufällig im Bereich 4 × 6 (shared/sim.ts ankunftStreuen) – Antwort und Stelle nehmen die gestreute */
+  wegsteinZiele.set(nutzer, { x, y, region, bis: Date.now() + 120_000 }); void stelleMerken(H, nutzer, region, x, y); return q; }
+/** Teleport-Streuung: der Spielserver (index.ts) würfelt die Ankunft in der Kampfwelt (Weltfelder rein, Weltfelder raus) */
+let streuung: ((x: number, y: number) => { x: number; y: number }) | null = null;
+export function streuenMit(f: typeof streuung): void { streuung = f; }
 /** Teleport-Ziel dieses Kontos abholen (einmal, höchstens 2 min alt) */
 export function wegsteinZielNehmen(nutzer: string): { x: number; y: number; region: string } | null { const z = wegsteinZiele.get(nutzer); wegsteinZiele.delete(nutzer); return z && z.bis > Date.now() ? z : null; }
 setInterval(() => { holzTakt(); bergTakt(); pflueckTakt(); lichtTakt(); fischTakt(); wurmTakt(); krautTakt(); handwerkTakt(); }, 100); /* Holzfällerei und Bergbau: Schläge im Takt, nachwachsende Bäume und Adern */
@@ -223,7 +231,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
         else if (kampfPruefer(s.nutzer)) fehler = "Mitten im Kampf geht das nicht.";
         else if (regionGesperrt(s.nutzer, R.region)) fehler = "Dorthin kannst du noch nicht.";
         else if (!abgeben(H.sb, s.nutzer, g)) fehler = "Das Siegel ist nicht mehr da.";
-        else { alleStop(s); teleportZiel(H, s.nutzer, R.x, R.y, R.region); s.wx = R.x; s.wy = R.y; senden(s, { t: "zurueck", x: R.x, y: R.y, text: R.text || `${GEGENSTAENDE[g].name} – du reist.` }); } }
+        else { alleStop(s); const q = teleportZiel(H, s.nutzer, R.x, R.y, R.region, true); s.wx = q.x; s.wy = q.y; senden(s, { t: "zurueck", x: q.x, y: q.y, text: R.text || `${GEGENSTAENDE[g].name} – du reist.` }); } }
       else if (e.tat === "trinken" && hatFach) { /* Trank: erst prüfen (volles Leben?), dann aus dem Rucksack nehmen und heilen */
         const inv = inventarVon(s.nutzer), f = inv && fach >= 0 ? inv.rucksack[fach] : null, G = f ? GEGENSTAENDE[fachG(f)] : undefined, V = G && G.trank ? VERBRAUCH[G.trank] : undefined;
         const essen = Boolean(V && V.art === "Essen"), bissen = bissenZuletzt.get(s.nutzer) || 0;
@@ -340,7 +348,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       if (s.gast) { senden(s, { t: "teleport", ok: true, gast: true }); return; }
       if (ankerholmLaeuft(s.nutzer)) { senden(s, { t: "teleport", ok: false, rest: 0, text: INSEL_TEXT }); return; } /* #190 */
       const rest = (teleportZuletzt.get(s.nutzer) || 0) + TELEPORT_PAUSE_MS - jetzt; if (rest > 0) { senden(s, { t: "teleport", ok: false, rest }); return; }
-      teleportZuletzt.set(s.nutzer, jetzt); alleStop(s); teleportZiel(H, s.nutzer, HEIM.x, HEIM.y, HEIM.region); /* der Server setzt die Position, nicht der Browser */ senden(s, { t: "teleport", ok: true }); }
+      alleStop(s); const q = teleportZiel(H, s.nutzer, HEIM.x, HEIM.y, HEIM.region, true); teleportZuletzt.set(s.nutzer, Date.now()); /* die Pause läuft ab dem Sprung (das erste Würfeln kann die Kampfwelt eröffnen) */ /* der Server setzt die Position, nicht der Browser */ senden(s, { t: "teleport", ok: true, x: q.x, y: q.y }); }
     else if (e.t === "dialogzu") gespraechEnde(s.nutzer);
     else if (e.t === "handel") handelNachricht(H.sb, s, e as Record<string, unknown>); /* #65: Handel zwischen Spielern (handel.ts) */
     else if (e.t === "abholen") { /* #77: „Okay“ im Abschlussfenster – der Server bucht den Lohn genau einmal */
@@ -369,8 +377,8 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       { const rest = (wegsteinZuletzt.get(s.nutzer) || 0) + WEGSTEIN_PAUSE - jetzt; if (rest > 0) { nein(`Der Stein ist noch warm – in ${Math.ceil(rest / 1000)} s ruft er wieder.`, rest); return; } }
       const frei = karte && reisekarteNutzen(H.sb, s.nutzer);
       if (!frei && !ladungAbziehen(H.sb, s.nutzer, "wegstein")) { nein("Der Wegstein ist leer. Lade ihn am Bindestein an der Linde in Weidenhain – 2 Splitter je Ladung."); return; }
-      wegsteinZuletzt.set(s.nutzer, jetzt); alleStop(s); teleportZiel(H, s.nutzer, z.x, z.y, z.region); s.wx = z.x; s.wy = z.y;
-      senden(s, { t: "wegstein", ok: true, ziel, name: z.name, x: z.x, y: z.y, region: z.region, ladungen: invLadungen(s.nutzer, "wegstein"), ...(frei ? { reisekarte: true } : {}) }); }
+      wegsteinZuletzt.set(s.nutzer, jetzt); alleStop(s); const q = teleportZiel(H, s.nutzer, z.x, z.y, z.region, true); s.wx = q.x; s.wy = q.y;
+      senden(s, { t: "wegstein", ok: true, ziel, name: z.name, x: q.x, y: q.y, region: z.region, ladungen: invLadungen(s.nutzer, "wegstein"), ...(frei ? { reisekarte: true } : {}) }); }
     else if (e.t === "bosswahl" && s) { /* #116: am Eingang nach der Quest – öffentlich oder eigene Instanz */ const nu = s.nutzer, t = bossWahlSetzen(nu, e.id, e.wahl, (sch) => schalter(nu, sch));
       senden(s, { t: "bosswahl", ok: Boolean(t), id: e.id, wahl: t ? e.wahl : undefined, text: t || "Das geht hier nicht." }); }
     else if (e.t === "faehre") { /* Phase 7 (#49): Überfahrt wie der Wegstein – der Server prüft und setzt die Stelle, der Browser zeigt die Überfahrt und springt */
@@ -392,8 +400,8 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       if (!WELTREGIONEN.includes(z.ort) || z.wx === undefined || z.wy === undefined) { nein(`${n} ist gerade an einem Ort, an den kein Teleport führt.`); return; }
       if (regionGesperrt(s.nutzer, z.ort)) { nein(`${gebietName(z.ort)} ist für dich noch nicht freigeschaltet – der Weg ist noch gesperrt.`); return; }
       if (kampfPruefer(f.user_id)) { nein(`${n} ist gerade im Kampf – versuch es gleich noch einmal.`); return; }
-      alleStop(s); teleportZiel(H, s.nutzer, z.wx, z.wy, z.ort); /* wie der Wegstein: die Kampfwelt setzt den Helden zum Freund, statt den alten samt alter Stelle zu übernehmen */
-      senden(s, { t: "zufreund", ok: true, n, ort: z.ort, x: z.wx, y: z.wy }); }
+      alleStop(s); const q = teleportZiel(H, s.nutzer, z.wx, z.wy, z.ort, true); /* wie der Wegstein: die Kampfwelt setzt den Helden zum Freund, statt den alten samt alter Stelle zu übernehmen */
+      senden(s, { t: "zufreund", ok: true, n, ort: z.ort, x: q.x, y: q.y }); }
     else if (e.t === "freundanfrage") { if (s.gast) return; const n = String(e.n || "").slice(0, 40), z = [...spieler].find((o) => !o.gast && o.name === n); freundeJe.delete(s.nutzer);
       if (z) { freundeJe.delete(z.nutzer); senden(z, { t: "freundanfrage", von: s.name, angenommen: Boolean(e.angenommen) }); } }
     else if (e.t === "ort") { /* Region gewechselt (laufen oder Teleport) bei bestehender Verbindung */ const neu = String((e as { ort?: unknown }).ort || ""); if (!WELTORTE.has(neu) || neu === s.ort) return;
