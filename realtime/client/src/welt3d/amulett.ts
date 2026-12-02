@@ -1,5 +1,6 @@
 /* #234 Amulett am Helden anlegen – aus der Vorlage der Figuren-Fabrik (schau/quelle/amulett_anlegen.ts, 330e82643), eingebaut von Systeme in held3d.ts.
- * Änderung zur Vorlage: der Figurraum nimmt den Maßstab der Figur mit (die Heldenfigur steht in der Welt mit hoehe/1,8) – Messung und Amulett in Modellmetern.
+ * Änderung zur Vorlage: der Figurraum nimmt den Maßstab der Figur mit (die Heldenfigur steht in der Welt mit hoehe/1,8) – gemessen wird in Modellmetern;
+ * das Amulett behält seine Größe in Weltmetern (so von Figuren abgestimmt, Nutzer: „vorher viel zu groß“).
  * (Nutzer 02.12.: Nutzer 02.12.: „auf der höchsten sichtbaren
  * Schicht im Oberkörperbereich aufliegen“, Kette am Hals abgeschnitten, hinten muss man nichts sehen).
  *
@@ -33,6 +34,8 @@ export function amulettAnlegen(figur: THREE.Object3D, modell: THREE.Object3D): T
   /* Figurraum: Lage und Drehung der Figur ohne Maßstab (das Amulett ist in Metern) */
   /* Figurraum: Lage, Drehung und (gleichmäßiger) Maßstab der Figur – gemessen wird in Modellmetern, das Amulett wächst mit der Figur */
   const F = figur.matrixWorld.clone(), Fi = F.clone().invert();
+  /* Größen und Abstände sind in Weltmetern abgestimmt (Figuren, im Welt3D mit Maßstab 1,11) – im Figurraum durch den Maßstab teilen */
+  const sF = new THREE.Vector3().setFromMatrixScale(F).x || 1, A = Object.fromEntries(Object.entries(AMULETT).map(([k, v]) => [k, v / sF])) as typeof AMULETT;
   const inF = (v: THREE.Vector3) => v.clone().applyMatrix4(Fi);
   const kp = inF(brust.getWorldPosition(new THREE.Vector3())), hp = inF(hals.getWorldPosition(new THREE.Vector3()));
   const teilVon = (o: THREE.Object3D) => { for (let q: THREE.Object3D | null = o; q; q = q.parent) if (TEILE.test(q.name)) return q.name; return ""; };
@@ -57,10 +60,10 @@ export function amulettAnlegen(figur: THREE.Object3D, modell: THREE.Object3D): T
   const flaeche = (x: number, y: number): number | null => { const fx = (x - x0) / R, fy = (y - y0) / R, i = Math.floor(fx), j = Math.floor(fy); if (i < 0 || j < 0 || i >= nx - 1 || j >= ny - 1) return null;
     const q = [karte[j * nx + i], karte[j * nx + i + 1], karte[(j + 1) * nx + i], karte[(j + 1) * nx + i + 1]]; if (q.some((z) => z === -Infinity)) return null;
     const u = fx - i, w = fy - j; return (q[0] * (1 - u) + q[1] * u) * (1 - w) + (q[2] * (1 - u) + q[3] * u) * w; };
-  const schnurAb = Number(modell.userData.schnurAb ?? 0.12), A = AMULETT, hoehe = kp.y + A.HOCH;
+  const schnurAb = Number(modell.userData.schnurAb ?? 0.12) / sF, hoehe = kp.y + A.HOCH;
   const vornZ = flaeche(kp.x, hoehe) ?? kp.z + 0.15; const p0 = new THREE.Vector3(kp.x, hoehe, vornZ + A.ABSTAND);
   const schnitt = hp.y + A.UEBER - p0.y;                                                    /* in Modellmaßen (Meter, ab Nullpunkt) */
-  modell.removeFromParent(); modell.position.set(0, 0, 0); modell.quaternion.identity(); modell.scale.setScalar(1); modell.updateMatrixWorld(true);
+  modell.removeFromParent(); modell.position.set(0, 0, 0); modell.quaternion.identity(); modell.scale.setScalar(1 / sF); modell.updateMatrixWorld(true);
   modell.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const geo = m.geometry;
     /* komprimierte Modelle (KHR_mesh_quantization): Lagen sind ganze Zahlen im alten Umfang – vor dem Verschieben in Gleitkomma umwandeln */
     const roh = geo.attributes.position as THREE.BufferAttribute; if (!(roh.array instanceof Float32Array)) { const f = new Float32Array(roh.count * 3); for (let k = 0; k < roh.count; k++) { f[k * 3] = roh.getX(k); f[k * 3 + 1] = roh.getY(k); f[k * 3 + 2] = roh.getZ(k); } geo.setAttribute("position", new THREE.BufferAttribute(f, 3)); geo.deleteAttribute("normal"); }

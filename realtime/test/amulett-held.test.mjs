@@ -1,6 +1,6 @@
 /* Riftmere – #234 Amulette am Helden (client/src/welt3d/amulett.ts, Vorlage von Figuren; eingebaut in held3d.ts):
    die Heldenfigur (held4mann/held4frau, so groß wie im Spiel: 2,0 statt 1,8 m) mit und ohne Brustrüstung – das Amulett hängt am Knochen UpperChest,
-   liegt vorn auf der obersten Schicht (mit Rüstung weiter vorn als auf dem Körper), die Kette endet knapp über dem Hals, es wächst mit der Figur,
+   liegt vorn auf der obersten Schicht (mit Rüstung weiter vorn als auf dem Körper), die Kette endet knapp über dem Hals, es behält seine Größe in Weltmetern,
    die Vorlage bleibt unverändert, Anlegen dauert Millisekunden.
    Modelle: img/objekte3d/schmuck/getragen/*.glb von Figuren – fehlen sie im Stand, nimmt der Test sie aus Commit 330e82643.
    Aufruf: node test/amulett-held.test.mjs */
@@ -34,16 +34,17 @@ const erg = await p.evaluate(async (namen) => { const THREE = await import("thre
     const box = new THREE.Box3(), v = new THREE.Vector3(); o.traverse((m) => { if (!m.isMesh) return; const gg = m.geometry, pp = gg.attributes.position; for (const i of gg.index ? gg.index.array : [...Array(pp.count).keys()]) box.expandByPoint(v.fromBufferAttribute(pp, i).applyMatrix4(m.matrixWorld)); }); /* nur Ecken, die noch in Dreiecken stecken */
     const ecken = [box.min, box.max].map((v) => v.clone().applyMatrix4(Fi)), hp = hals.getWorldPosition(new THREE.Vector3()).applyMatrix4(Fi), kp = brust.getWorldPosition(new THREE.Vector3()).applyMatrix4(Fi);
     const mitte = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld).applyMatrix4(Fi); let danach = 0; vorlage.traverse((m) => { if (m.isMesh) danach += m.geometry.index ? m.geometry.index.count : 0; });
-    aus.push({ getroffen: o.userData.getroffen, g, ruestung, n, ms, amKnochen: o.parent === brust, oben: Math.max(ecken[0].y, ecken[1].y) - hp.y, vorn: mitte.z - kp.z, hoehe: mitte.y - kp.y, vorlageGleich: vorher === danach, ruestungDa: !ruestung || Boolean(ang), breite: Math.abs(ecken[1].x - ecken[0].x) }); }
+    aus.push({ welt: kopie.getWorldScale(new THREE.Vector3()).x, getroffen: o.userData.getroffen, g, ruestung, n, ms, amKnochen: o.parent === brust, oben: Math.max(ecken[0].y, ecken[1].y) - hp.y, vorn: mitte.z - kp.z, hoehe: mitte.y - kp.y, vorlageGleich: vorher === danach, ruestungDa: !ruestung || Boolean(ang), breite: Math.abs(ecken[1].x - ecken[0].x) }); }
   return aus; }, A.map(([n]) => n));
 await br.close();
 const fehlt = erg.filter((e) => e.fehlt); check(!fehlt.length && erg.length === 8, `${erg.length} Anlegeproben (Mann/Frau × ohne/mit Brustrüstung × 2 Amulette)`);
 check(erg.every((e) => e.amKnochen), "jedes Amulett hängt am Knochen UpperChest (bewegt sich mit)");
 check(erg.every((e) => e.getroffen), "die Oberfläche am Brustpunkt wird gefunden (auch wenn die Figur verschoben, gedreht und größer gezogen in einer Gruppe steht)");
-check(erg.every((e) => e.oben <= 0.045 && e.oben > -0.2), `Kette endet knapp über dem Hals (höchster Punkt ${Math.max(...erg.map((e) => e.oben)).toFixed(3)} m über Neck, Grenze 0,04 m)`);
-check(erg.every((e) => e.vorn > 0.03 && Math.abs(e.hoehe - 0.1) < 0.02), "der Anhänger liegt vorn auf der Brust, 10 cm über UpperChest (in Modellmetern – die Figur ist größer gezogen)");
+const S = 2 / 1.8; check(erg.every((e) => e.oben * S <= 0.042 && e.oben > -0.2), `Kette endet knapp über dem Hals (höchster Punkt ${(Math.max(...erg.map((e) => e.oben)) * S).toFixed(3)} m über Neck in der Welt, Grenze 0,04 m)`);
+check(erg.every((e) => e.vorn > 0.03 && Math.abs(e.hoehe * S - 0.1) < 0.005), "der Anhänger liegt vorn auf der Brust, 10 cm (Welt) über UpperChest");
 for (const g of ["mann", "frau"]) for (const n of A.map(([x]) => x)) { const o = erg.find((e) => e.g === g && e.n === n && !e.ruestung), m = erg.find((e) => e.g === g && e.n === n && e.ruestung);
   check(o && m && m.vorn > o.vorn + 0.003, `${g}, ${n}: mit Gladiator-Brust liegt es weiter vorn (${o && o.vorn.toFixed(3)} → ${m && m.vorn.toFixed(3)} m) – auf der obersten Schicht`); }
+check(erg.every((e) => Math.abs(e.welt - 1) < 0.005), `das Amulett hat in der Welt seine Größe (Maßstab ${erg[0].welt.toFixed(3)} – nicht mit der Figur vergrößert, wie von Figuren abgestimmt)`);
 check(erg.every((e) => e.vorlageGleich), "die Vorlage (geteilt) bleibt unverändert – jeder Held bekommt eine eigene Kopie");
 check(erg.every((e) => e.ms < 300), `Anlegen dauert ${Math.min(...erg.map((e) => e.ms)).toFixed(0)}–${Math.max(...erg.map((e) => e.ms)).toFixed(0)} ms (Grenze 300)`);
 console.log(f ? `\n#234 Amulette am Helden: ${f} FEHLER` : "\n#234 Amulette am Helden: alles in Ordnung"); process.exit(f ? 1 : 0);
