@@ -5,7 +5,7 @@
  *  – Alle anderen: einmal hingehen und dort 250 Splitter binden (Merker im Inventar), danach dauerhaft.
  *  – Übergang (Vorschlag): wer Osthof hatte, hat Nordsaum; wer den Ostufer-Turm hatte, hat Graufurt.
  * Sprung: kostet nur eine Ladung des Wegsteins, nie Splitter (Regel des Nutzers 02.12.: Splitter nur beim Aufladen am Bindestein, 2 je Ladung). Abklingzeit und Reisekarte wie beim Wegstein (server/src/welt.ts).
- * Stellen: Ankunft zwei Felder südlich des Steins (Welt, 01.12.; Grauwacht, Glutbrunn, Rotlehm am vorhandenen Wegstein der Welt, 02.12.; die Steine setzt Welt ab Fr 4.12. als Weltobjekte). Ohne Stelle und „später“ (Sandwaage) gesperrt.
+ * Stellen: Ankunft zwei Felder südlich des Steins (Welt 02.12.: die Steine stehen etwas außerhalb der Orte an der Hauptstraße, Vorgabe des Nutzers; die Steine setzt Welt ab Fr 4.12. als Weltobjekte). Ohne Stelle und „später“ (Sandwaage) gesperrt.
  * Schalter: SPLITTERNETZ_AN (Ausgabe) bzw. Server-Umgebung SPLITTERNETZ=an/aus – solange aus, gelten die alten Wegstein-Ziele.
  */
 import type { Bed } from "./questbau";
@@ -30,23 +30,23 @@ const FERTIG: Bed = { phase: ["fertig"] };
 export const SPLITTERSTEINE: Splitterstein[] = [
   /* Grenzland */
   { id: "weidenhain_linde", name: "Weidenhain – die Linde", region: "weidenhain", x: 6452.5, y: 6684.5, quest: { id: B1_ID, wenn: FERTIG }, sperre: "Agnes an der Linde in Weidenhain weiß, wie man einen Wegstein macht." },
-  { id: "graufurt", name: "Graufurt", region: "graufurt", x: 6686.5, y: 6522.5, ersetzt: "ostufer_turm", sperre: "Geh nach Graufurt und binde dort den Splitterstein." },
+  { id: "graufurt", name: "Graufurt", region: "osthang", x: 6613.5, y: 6509.5, ersetzt: "ostufer_turm", sperre: "Geh nach Graufurt und binde dort den Splitterstein." },
   { id: "nordsaum", name: "Nordsaum", region: "nordsaum", x: 6699.5, y: 6383.5, ersetzt: "osthof_muehle", sperre: "Geh nach Nordsaum und binde dort den Splitterstein." },
   /* Smaragdküste */
   { id: "kielmund", name: "Kielmund – der Wegstein", region: "fl_186_225", x: 6420.5, y: 7373.5, quest: { id: "kueste_die_suedstrasse", wenn: FERTIG }, sperre: "Kielmund liegt am Ende der Südstraße. Wer den Frachtbrief dorthin bringt, findet den Weg zurück." },
-  { id: "erlengrund", name: "Erlengrund", region: "fl_186_211", x: 6392.5, y: 7006.5, sperre: "Geh zum Holzfällerhof Erlengrund und binde dort den Splitterstein." },
+  { id: "erlengrund", name: "Erlengrund", region: "fl_201_211", x: 6446.5, y: 7006.5, sperre: "Geh zum Holzfällerhof Erlengrund und binde dort den Splitterstein." },
   /* Fahle Weiten */
-  { id: "grauwacht", name: "Grauwacht", region: "fl_201_169", x: 6700.5, y: 5752.5, sperre: "Geh nach Grauwacht und binde dort den Splitterstein." },
-  { id: "huegelgrund", name: "Hügelgrund", region: "fl_186_169", x: 6165.5, y: 5796.5, sperre: "Geh nach Hügelgrund und binde dort den Splitterstein." },
+  { id: "grauwacht", name: "Grauwacht", region: "fl_201_169", x: 6740.5, y: 5806.5, sperre: "Geh nach Grauwacht und binde dort den Splitterstein." },
+  { id: "huegelgrund", name: "Hügelgrund", region: "fl_186_169", x: 6208.5, y: 5841.5, sperre: "Geh nach Hügelgrund und binde dort den Splitterstein." },
   /* Hochlande */
   { id: "steinhag", name: "Steinhag – der Markt", region: "fl_216_183", x: 6984.5, y: 5891.5, quest: { id: STEINHAG_QUEST, wenn: FERTIG }, sperre: "Steinhag liegt hinter der Brücke zur Furt, hoch in den Bergen. Wer einmal dort war, findet den Weg zurück." },
-  { id: "hochpass", name: "Hochpass", region: "fl_216_169", x: 6964.5, y: 5608.5, sperre: "Geh zum Hochpass und binde dort den Splitterstein." },
+  { id: "hochpass", name: "Hochpass", region: "fl_216_169", x: 6958.5, y: 5643.5, sperre: "Geh zum Hochpass und binde dort den Splitterstein." },
   /* Glutsande */
-  { id: "glutbrunn", name: "Glutbrunn", region: "fl_216_211", x: 7168.5, y: 6949.5, sperre: "Geh nach Glutbrunn und binde dort den Splitterstein." },
+  { id: "glutbrunn", name: "Glutbrunn", region: "fl_216_211", x: 7093.5, y: 6933.5, sperre: "Geh nach Glutbrunn und binde dort den Splitterstein." },
   { id: "sandwaage", name: "Sandwaage", region: "sandwaage", spaeter: "Das Handelskontor Sandwaage ist noch im Bau.", sperre: "Das Handelskontor Sandwaage ist noch im Bau." },
   /* Ockerlande */
-  { id: "rotlehm", name: "Rotlehm", region: "fl_201_225", x: 6824.5, y: 7345.5, sperre: "Geh nach Rotlehm und binde dort den Splitterstein." },
-  { id: "tafelrast", name: "Tafelrast", region: "fl_231_225", x: 7488.5, y: 7524.5, sperre: "Geh nach Tafelrast und binde dort den Splitterstein." },
+  { id: "rotlehm", name: "Rotlehm", region: "fl_201_225", x: 6825.5, y: 7270.5, sperre: "Geh nach Rotlehm und binde dort den Splitterstein." },
+  { id: "tafelrast", name: "Tafelrast", region: "fl_231_225", x: 7442.5, y: 7492.5, sperre: "Geh nach Tafelrast und binde dort den Splitterstein." },
 ];
 export const splitterstein = (id: string): Splitterstein | undefined => SPLITTERSTEINE.find((z) => z.id === id);
 /** Hat der Stein eine Stelle und ist er nicht „später“? */

@@ -14,14 +14,14 @@ import { ausbauDa } from "./stadtstufen";
  *  ausgebaut: andere Ankunft ab dieser Ausbaustufe (shared/stadtstufen.ts) – Grauwacht: vor dem Tor, bis die Burg ausgebaut ist */
 export interface ReiseZiel { id: string; name: string; x: number; y: number; region: string; ausgebaut?: { stufe: string; x: number; y: number } }
 export interface ReiseSchmuck { /** Höchstzahl Ladungen */ ladungen: number; ziele: ReiseZiel[] }
-/* VORLÄUFIG: die Stellen sind noch die alten Splitterstein-Ankünfte – Welt liefert eigene Punkte im Ort (Leitstelle 02.12.) */
+/* Ankünfte im Ort von Welt (02.12.), begehbar und außer Reichweite von Gegnern */
 export const AMULETT_DER_WACHT = "amulett_der_wacht";
 export const REISE_SCHMUCK: Record<string, ReiseSchmuck> = {
   /* Aufladen: 2 Splitter oder 1 Seelenlicht je Ladung (Rezepte: Integration) */
   [AMULETT_DER_WACHT]: { ladungen: 5, ziele: [
-    { id: "graufurt", name: "Graufurt", x: 6686.5, y: 6522.5, region: "graufurt" },
-    { id: "grauwacht", name: "Grauwacht", x: 6700.5, y: 5752.5, region: "fl_201_169" /* vor dem Tor */, ausgebaut: { stufe: "burg", x: 6700.5, y: 5752.5 } /* in der Burg – Stelle von Welt folgt */ },
-    { id: "passwacht", name: "Passwacht", x: 6964.5, y: 5608.5, region: "fl_216_169" },
+    { id: "graufurt", name: "Graufurt", x: 6688.5, y: 6515.5, region: "graufurt" } /* Markt am Brunnen */,
+    { id: "grauwacht", name: "Grauwacht", x: 6704.5, y: 5716.5, region: "fl_201_169" /* vor dem Burgtor */, ausgebaut: { stufe: "burg", x: 6707.5, y: 5707.5 } /* Burghof zwischen Bergfried und Tor */ },
+    { id: "passwacht", name: "Passwacht", x: 6962.5, y: 5608.5, region: "fl_216_169" } /* zwischen Wachstube und Turm hinter der Sperre */,
   ] },
 };
 /** Ankunft für diesen Spieler: mit Ausbaustufe die Stelle im ausgebauten Ort, sonst die Grundstelle. an: Stadtstufen-Schalter des Spielers */
