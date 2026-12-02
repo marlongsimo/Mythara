@@ -23,11 +23,12 @@ const gleichzeitig = (): number => 32;
 type Eintrag = [string, number, string, number, number?];
 /** [pfad, Bytes, Gerät, Anzahl Dateien] */
 type Paket = [string, number, number, number];
-interface Liste { stand: string; handy: number; rechner: number; dateien: number; pakete?: Paket[]; /** woher die Pakete kommen (z. B. Cloudflare R2, ASSET_BASIS beim Bauen); fehlt: die Seite selbst */ paketBasis?: string; liste: Eintrag[] }
+interface Liste { stand: string; handy: number; rechner: number; dateien: number; pakete?: Paket[]; /** woher die Pakete kommen (z. B. Cloudflare R2, ASSET_BASIS beim Bauen); fehlt: die Seite selbst */ paketBasis?: string;
+  /** Stufe B (client/src/daten.ts): Dateien nach datenMuster (RegExp-Quellen) kommen von datenBasis (R2) – gespeichert unter demselben Pfad wie von der Seite */ datenBasis?: string; datenMuster?: string[]; liste: Eintrag[] }
 
 /** die Wurzel der Seite (eine Ebene über echtzeit/) */
 const WURZEL = new URL("../", sw.registration.scope).href;
-let liste: Map<string, Eintrag> | null = null, pakete: Paket[] = [], paketBasis = "", stand = "", pruefung: Promise<void> | null = null, laedt = false;
+let liste: Map<string, Eintrag> | null = null, pakete: Paket[] = [], paketBasis = "", datenBasis = "", datenMuster: RegExp[] = [], stand = "", pruefung: Promise<void> | null = null, laedt = false;
 /** was im Speicher liegt: Pfad → Prüfsumme (gemerkt in META „index“, damit nicht jedes Mal 18 000 Einträge gelesen werden) */
 let index: Map<string, string> | null = null, indexUhr = 0;
 async function indexDa(): Promise<Map<string, string>> { if (index) return index; const m = (await metaLesen("index")) as Record<string, string> | null;
@@ -46,7 +47,11 @@ async function paketBlob(name: string): Promise<Blob | null> { const da = blobs.
 
 const metaLesen = async (k: string): Promise<any> => { const r = await (await caches.open(META)).match(WURZEL + "__meta/" + k); return r ? r.json() : null; };
 const metaSchreiben = async (k: string, v: unknown): Promise<void> => { await (await caches.open(META)).put(WURZEL + "__meta/" + k, new Response(JSON.stringify(v), { headers: { "content-type": "application/json" } })); };
-function setzen(l: Liste): void { liste = new Map(l.liste.map((e) => [e[0], e])); pakete = l.pakete || []; paketBasis = typeof l.paketBasis === "string" && /^https:\/\//.test(l.paketBasis) ? l.paketBasis.replace(/\/?$/, "/") : ""; stand = l.stand; }
+function setzen(l: Liste): void { liste = new Map(l.liste.map((e) => [e[0], e])); pakete = l.pakete || []; paketBasis = typeof l.paketBasis === "string" && /^https:\/\//.test(l.paketBasis) ? l.paketBasis.replace(/\/?$/, "/") : ""; stand = l.stand;
+  datenBasis = typeof l.datenBasis === "string" && /^https:\/\/|^http:\/\/localhost(:\d+)?\//.test(l.datenBasis) /* localhost nur für Tests */ ? l.datenBasis.replace(/\/?$/, "/") : ""; datenMuster = [];
+  for (const m of l.datenMuster || []) { try { datenMuster.push(new RegExp(m)); } catch { /* ungültig: weglassen */ } } }
+/** gehört der Pfad zu den Spieldaten von R2? */
+const vonDaten = (p: string): boolean => !!datenBasis && datenMuster.some((m) => m.test(p));
 /** die Liste aus dem Speicher (nach einem Neustart des Service Workers) */
 async function listeDa(): Promise<void> { if (liste || aus) return; const l = (await metaLesen("liste")) as Liste | null; if (l && !liste) setzen(l); }
 /** Stand beim Server fragen; neue Liste holen und sofort gelten lassen */
@@ -58,13 +63,17 @@ let aus = false;
 async function abschalten(): Promise<void> { aus = true; liste = null; stand = ""; index = null; paketOrt = null; blobs.clear(); await caches.delete(SPEICHER); await caches.delete(PAKETSPEICHER); await caches.delete(META); await sw.registration.unregister(); }
 
 /** Pfad ab der Wurzel (ohne Abfrage) oder "" für fremde Adressen */
-const pfadVon = (url: string): string => { if (aus || !url.startsWith(WURZEL)) return ""; const u = new URL(url); return decodeURIComponent(u.pathname.slice(new URL(WURZEL).pathname.length)); };
+const pfadVon = (url: string): string => { if (aus) return "";
+  if (datenBasis && url.startsWith(datenBasis)) { const p = decodeURIComponent(new URL(url).pathname.slice(new URL(datenBasis).pathname.length)); return vonDaten(p) ? p : ""; } /* R2: derselbe Pfad wie auf der Seite */
+  if (!url.startsWith(WURZEL)) return ""; const u = new URL(url); return decodeURIComponent(u.pathname.slice(new URL(WURZEL).pathname.length)); };
 const schluessel = (p: string): string => WURZEL + p;
 /** Prüfsumme (SHA-1, 12 Zeichen) wie beim Bauen */
 async function pruefsumme(b: ArrayBuffer | Uint8Array<ArrayBuffer>): Promise<string> { const h = new Uint8Array(await crypto.subtle.digest("SHA-1", b)); let s = ""; for (let i = 0; i < 6; i++) s += h[i].toString(16).padStart(2, "0"); return s; }
 /** vom Netz holen, prüfen und speichern; zurück: die Antwort für die Seite */
 async function holen(p: string, e: Eintrag): Promise<Response> {
-  const r = await fetch(schluessel(p), { cache: "no-cache" }); if (!r.ok) return r;
+  let r: Response | null = null;
+  if (vonDaten(p)) { try { r = await fetch(datenBasis + p.split("/").map(encodeURIComponent).join("/"), { cache: "no-cache", mode: "cors" }); if (!r.ok) r = null; } catch { r = null; } } /* Stufe B: erst R2, sonst die Seite */
+  if (!r) r = await fetch(schluessel(p), { cache: "no-cache" }); if (!r.ok) return r;
   const b = await r.arrayBuffer(), h = await pruefsumme(b), kopf = new Headers(r.headers); kopf.set("x-rift-h", h); kopf.delete("content-encoding"); kopf.set("content-length", String(b.byteLength));
   /* passt die Prüfsumme nicht (der Server lieferte noch die alte Fassung), wird sie trotzdem gezeigt, aber mit ihrer echten Summe gemerkt – beim nächsten Mal neu */
   const antwort = new Response(b, { status: r.status, statusText: r.statusText, headers: kopf }); void e;
