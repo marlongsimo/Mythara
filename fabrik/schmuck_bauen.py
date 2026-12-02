@@ -13,9 +13,9 @@ Stücke (Wunsch des Nutzers über die Leitstelle, 02.12.):
   federamulett                   mythisch: dunkles Amulett mit schwarzen Rabenfedern und violettem Splitter (ersetzt das alte Bild)
   soeldnerring                   mythisch: schwerer Siegelring aus dunklem Gold, gekreuzte Klingen, roter Stein (ersetzt das alte Bild)
 
-getragen=1 (Amulette am Helden, Wunsch des Nutzers 02.12.) → img/objekte3d/schmuck/getragen/<id>.glb, nur die Amulette, dazu amulett_berserker
-(Vorlage des Nutzers, fabrik/assets/schmuck/amulett_berserker.glb). Statt der V-Kette fürs Bild eine lange Kette (Schnur), die vom Anhänger
-bis über den Hals hinauf läuft; das Spiel legt sie auf die oberste Schicht des Oberkörpers und schneidet sie am Hals ab (Vorlage:
+getragen=1 (Amulette am Helden, Wunsch des Nutzers 02.12.) → img/objekte3d/schmuck/getragen/<id>.glb aus den Vorlagen des Nutzers
+(fabrik/assets/schmuck/<id>.glb, VORLAGEN: elf Amulette, gerigged mit Root/Chain/Pendant – Ruhehaltung, ohne Skelett). Die Kette läuft vom
+Anhänger bis über den Hals hinauf (wenn kürzer, gestreckt auf KETTE_BIS); das Spiel legt sie auf die oberste Schicht des Oberkörpers und schneidet sie am Hals ab (Vorlage:
 schau/quelle/amulett_anlegen.ts). Festlegung je Datei:
   · Maße in Metern (Heldengröße), y oben, +z vorn (glTF)
   · Nullpunkt = Mitte der Rückseite des Anhängers – kommt auf die Brust (UpperChest + 0,1 m), Rückseite an die Oberfläche
@@ -33,7 +33,7 @@ NUR = set(opt["nur"].split(",")) if "nur" in opt else None
 GETRAGEN = opt.get("getragen") == "1"
 K_GETRAGEN = 0.1                                                                                          # Bild-Einheiten → Meter am Helden (Anhänger ~10–14 cm; Nutzer 02.12.: 20 cm „viel zu groß“)
 KETTE_BIS = 0.47                                                                                           # Kette reicht so hoch über den Anhänger (m), sicher über den Hals
-BERSERKER_GROESSE = 0.75                                                                                   # Vorlage des Nutzers → Meter (Anhänger ~13 cm wie die übrigen)
+VORLAGE_GROESSE = 1.0                                                                                       # Vorlagen des Nutzers sind in echter Größe gebaut (Kette oben ±8,8 cm = Halsbreite)
 rng = np.random.default_rng(1202)
 
 # Metalle: Grundfarbe, Glanz (wie die Barren: Kupfer rötlich, Schwarzeisen fast schwarz mit Stahlglanz, Sterneisen kühles Silberblau, Splittereisen blau durchscheinend)
@@ -243,18 +243,30 @@ for i, mt in enumerate(["schwarzeisen", "sterneisen", "splittereisen"], 1):
     for art, f in ART_FARBE.items(): STUECKE[f"ring_{mt}_{art}"] = (lambda mt=mt, f=f, i=i: ring_stueck(mt, f, i))
 STUECKE["amulett_wacht"] = wacht; STUECKE["trollzahn_amulett"] = trollzahn; STUECKE["federamulett"] = federamulett; STUECKE["soeldnerring"] = soeldnerring
 
-def berserker():
-    """Vorlage des Nutzers (02.12.), schon mit langer Kette: nur einlesen; Bild-Einheiten wie die übrigen (÷ K_GETRAGEN)"""
-    bpy.ops.import_scene.gltf(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "schmuck", "amulett_berserker.glb"))
+VORLAGEN = ["amulett_kupfer", "amulett_schwarzeisen", "amulett_sterneisen", "amulett_splittereisen", "amulett_wacht", "federamulett", "trollzahn_amulett",
+            "amulett_berserker", "amulett_bernstein", "rabenanhaenger", "hafenanhaenger"]   # Vorlagen des Nutzers (02.12., gerigged: Root, Chain_01/02, Pendant …)
+GETRAGEN_LAGE = {}
+
+
+def vorlage(name):
+    """Amulett des Nutzers (fabrik/assets/schmuck/<name>.glb) einlesen: Netz in Ruhehaltung, ohne Skelett und Hilfskugel; Bild-Einheiten wie die übrigen
+    (÷ K_GETRAGEN, Größe VORLAGE_GROESSE). Brustpunkt = Mitte zwischen dem Anfang des Knochens Pendant (dort endet die Kette) und der Unterkante."""
+    bpy.ops.import_scene.gltf(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "schmuck", name + ".glb"))
+    arm = next(o for o in bpy.context.scene.objects if o.type == "ARMATURE"); arm.data.pose_position = "REST"; bpy.context.view_layer.update()
+    pb = arm.data.bones["Pendant"]; kopf = (arm.matrix_world @ pb.head_local).z
+    f = VORLAGE_GROESSE / K_GETRAGEN
     for o in list(bpy.context.scene.objects):
-        if o.type == "MESH":
-            o.matrix_world = Matrix.Scale(BERSERKER_GROESSE / K_GETRAGEN, 4) @ o.matrix_world; teile.append(o)
+        if o.type != "MESH" or not o.name.startswith("Amulet_"): continue
+        bpy.context.view_layer.objects.active = o
+        for m in list(o.modifiers): bpy.ops.object.modifier_apply(modifier=m.name)
+        mw = o.matrix_world.copy(); o.parent = None; o.matrix_world = Matrix.Scale(f, 4) @ mw; teile.append(o)
+    for o in list(bpy.context.scene.objects):
+        if o not in teile: bpy.data.objects.remove(o, do_unlink=True)
+    unten = min((o.matrix_world @ v.co).z for o in teile for v in o.data.vertices)          # Unterkante (Bild-Einheiten); der Knochen reicht oft tiefer
+    GETRAGEN_LAGE[name] = ((kopf * f + unten) / 2, kopf * f)                                  # Brustpunkt: Mitte zwischen Kettenende und Unterkante
 
 
-# Getragen: Mitte des Anhängers (Bild-Einheiten, z) und Beginn der Schnur (Öhr oben) je Amulett
-GETRAGEN_LAGE = {"amulett_kupfer": (0, 0.61), "amulett_schwarzeisen": (0, 0.61), "amulett_sterneisen": (0, 0.61), "amulett_splittereisen": (0, 0.61),
-                 "amulett_wacht": (0, 0.79), "federamulett": (0, 0.61), "trollzahn_amulett": (-0.35, 0.22), "amulett_berserker": (-0.33 * BERSERKER_GROESSE / K_GETRAGEN, -0.25 * BERSERKER_GROESSE / K_GETRAGEN)}
-if GETRAGEN: STUECKE = {k: v for k, v in STUECKE.items() if k in GETRAGEN_LAGE}; STUECKE["amulett_berserker"] = berserker
+if GETRAGEN: STUECKE = {n: (lambda n=n: vorlage(n)) for n in VORLAGEN}
 
 
 def getragen_fertig(name):
@@ -293,7 +305,7 @@ for name, bau in STUECKE.items():
     bpy.ops.wm.read_factory_settings(use_empty=True); teile.clear(); bau()
     if GETRAGEN: getragen_fertig(name)
     for o in teile:
-        if not (GETRAGEN and name == "amulett_berserker"):
+        if not GETRAGEN:
             for p in o.data.polygons: p.use_smooth = o.name.startswith(("Torus", "Cylinder")) and not o.data.materials[0].name.startswith("Splitter")
     bpy.ops.object.select_all(action="DESELECT")
     for o in teile: o.select_set(True)
