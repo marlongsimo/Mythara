@@ -123,7 +123,7 @@ export function gruppenTafel(zu: () => void, auf?: { ort: string; los: () => voi
         <div class="beitreten"><input type="text" maxlength="24" placeholder="Spielername" autocomplete="off" spellcheck="false"><button type="button" data-t="anfrage">Hinzufügen</button></div>
         ${meldung ? `<p class="klein meldung">${meldung}</p>` : ""}${dbFehler ? `<p class="fehler">Freunde konnten nicht geladen werden.</p>` : ""}
         ${g ? `<div class="liste"><button type="button" data-t="raus">${g.fuehrer ? "Gruppe auflösen" : "Gruppe verlassen"}</button></div>` : ""}`}
-      <p class="klein">Deine Freunde sind dieselben wie im Würfelspiel. Du nimmst deinen Helden aus „Mein Team“ mit.</p></div>`;
+      <p class="klein">Du nimmst deinen Helden aus „Mein Team“ mit.</p></div>`;
     const inp = f.querySelector("input") as HTMLInputElement | null; if (inp) inp.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter") (f.querySelector('[data-t="anfrage"]') as HTMLElement).click(); }; };
   lauscher = zeichne; zeichne(); if (kontoName()) void Promise.all([freundeLaden(), einladungenLaden()]).then(zeichne);
   const tun = async (fn: string, args: Record<string, unknown>, ok: string) => { try { await kontoRpc(fn, args); meldung = ok; } catch (e) { meldung = (e as Error).message.replace(/^.*?: /, ""); } await freundeLaden(); zeichne(); };

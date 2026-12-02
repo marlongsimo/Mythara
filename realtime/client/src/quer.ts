@@ -52,7 +52,7 @@ export function querformat(): void {
   const st = document.createElement("style"); st.textContent = STIL; document.head.appendChild(st);
   el = document.createElement("div"); el.id = "ez-quer"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Bitte Gerät drehen");
   el.innerHTML = `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="20" y="6" width="24" height="44" rx="4"/><path d="M29 44h6"/><path d="M50 30a20 20 0 0 1-8 18M42 48l1-6M42 48l-6-1"/></svg>
-    <b>Bitte dreh dein Gerät</b><span>Mythara spielt sich im Querformat.</span><button type="button"${sperrbar() ? "" : " hidden"}>Querformat einschalten</button>`;
+    <b>Bitte dreh dein Gerät</b><span>Riftmere spielt sich im Querformat.</span><button type="button"${sperrbar() ? "" : " hidden"}>Querformat einschalten</button>`;
   document.body.appendChild(el);
   (el.querySelector("button") as HTMLElement).addEventListener("click", () => void sperren());
   /* nach dem Drehen die Seite auf null zurück: sonst bleibt sie auf dem iPhone verschoben und Tippen trifft daneben */
