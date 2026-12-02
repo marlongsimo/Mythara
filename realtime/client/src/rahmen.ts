@@ -171,6 +171,9 @@ const PLATZBILD: Record<Platz, string> = {
   kopf: SVG('<path d="M5 14c0-5 3-9 7-9s7 4 7 9v5h-4l-1-5h-4l-1 5H5z"/><path d="M9 10h6"/>'), beine: SVG('<path d="M7 3h10l1 7-2 11h-3l-1-9-1 9H8L6 10z"/>'),
   waffe: SVG('<path d="M5 19 15.5 8.5M14 5l5 5M12.5 6.5l5 5M6.5 15.5l2 2M4 20l2-2"/>'),
   brust: SVG('<path d="M8 4 4 7l2 4 2-1v10h8V10l2 1 2-4-4-3c-1 1.5-2.4 2-4 2s-3-.5-4-2z"/>'), nebenhand: SVG('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/>'),
+  /* Etappe 1 (hinter dem Schalter): Hals und Ring – Zeichen vorläufig, die Oberfläche gestaltet das Ausrüstungsfenster; Hände und Füße bleiben unsichtbar */
+  hals: SVG('<path d="M6 4c0 6 3 9 6 9s6-3 6-9"/><circle cx="12" cy="16.5" r="3"/>'), ring: SVG('<circle cx="12" cy="14" r="5.5"/><path d="M10 6.5 12 4l2 2.5"/>'),
+  haende: SVG('<path d="M8 20v-8l-2-3 1-2 3 3V5h2v6h1V4h2v7h1V6h2v9l-2 5z"/>'), fuesse: SVG('<path d="M8 4h4v9l6 3v3H6z"/>'),
 };
 function eigeneTasche(art: "rucksack" | "ausruestung", zu: () => void, ohneReiter = false): void {
   const inv = inventar(), menge = (wo: string) => (wo.startsWith("r") ? (inv.anzahl || [])[Number(wo.slice(1))] || 1 : 1), feld = (g: string | undefined, wo: string, platz?: Platz) => `<button type="button" class="ifeld${g ? " voll s-" + GEGENSTAENDE[g].seltenheit : ""}" data-wo="${wo}"${g ? ` data-g="${g}"` : ""} aria-label="${g ? GEGENSTAENDE[g].name : platz ? PLAETZE.find((p) => p.id === platz)!.name + " (leer)" : "leer"}">

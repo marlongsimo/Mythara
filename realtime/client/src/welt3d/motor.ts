@@ -14,7 +14,7 @@ import * as THREE from "three";
 import { bauen, gebaeudeDrehen, type Bauplan, type Gebaeude } from "./bauten";
 import { drehe } from "../../../shared/welt/bau";
 import { modell, modellFern, istBaum, istReihe, setzeKenney, STEGE, type Typ, type KenneyModell } from "./natur";
-import { glbSetzen, glbStatt } from "./weltglb";
+import { glbSetzen, glbStatt, weltglbSchritt } from "./weltglb";
 import { zufall, MATERIALIEN } from "./teile";
 import { Npc3D, Wanderer, NPC3D, WANDERER, ReisenderFigur, TierFigur, npcNahLaden, npcGpuSchritt, npcZeichner } from "./npc3d";
 import { TIERPLAETZE } from "../../../shared/tiere";
@@ -378,6 +378,7 @@ export class Welt3D {
     if (performance.now() > this.naechsterBlick) { this.naechsterBlick = performance.now() + 300; this.nachladen(); }
     npcNahLaden(this.held.x, this.held.z); npcGpuSchritt(this.r, dt); /* Ladezeit 01.12.: Modelle der Figuren erst in der Nähe, Bilder vorgeladener Modelle verteilt auf die Grafikkarte (npc3d.ts) */
     if (this.beimBild) this.beimBild(dt);
+    weltglbSchritt(dt, this.held.x, this.held.z); /* Animationen der Weltobjekte (Splitterstein gebunden) */
     { const W = figurWeit(), hx = this.held.x, hz = this.held.z; /* #103: 3D-Figuren (je rund 35.000 Dreiecke) nur in der Nähe – auf dem Handy „flüssig“ bis 28 Felder */
       for (const s of this.st.values()) { if (s.npcs) for (const n of s.npcs) { const p = n.gruppe.position, an = Math.hypot(p.x - hx, p.z - hz) < W; n.gruppe.visible = an; if (an) n.schritt(dt); }
         if (s.wanderer) for (const w of s.wanderer) { w.schritt(dt); w.npc.gruppe.visible = Math.hypot(w.x - hx, w.z - hz) < W; } }

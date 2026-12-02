@@ -123,6 +123,11 @@ TESTS=(
   fach-luecke-welt
   wiki-bauen
   essen-takt
+  jagd
+  schmuck
+  lagerschein
+  splitternetz
+  teleport-streuen
   update
   update-welt
   tod-welt

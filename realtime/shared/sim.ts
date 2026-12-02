@@ -17,6 +17,9 @@ import { DT, HELDEN, MONSTER, type MonsterDef, K, HELDENREIHE, Modus, Schadensar
 const SB = (w: { held: boolean; typ: string; stufe?: number }) => STUFENBONUS(w.held ? w.stufe || HELDENSTUFE[w.typ] || 1 : 1); /* gemeinsame Welt: jeder Held hat seine eigene Stufe */
 import { karteJetzt, karteNehmen, KartenStand, SchleuseStand, SCHUETZ, Punkt, START, LAGER, abstand, frei, schieben, weg, naechstFrei, begehbar, fels, KB, KH } from "./karte";
 import { BOSSE } from "./bosse";
+import { JAGD_XP_MAL } from "./jagdxp";
+/** Teleport-Streuung: so weit (Felder) sucht ankunftStreuen ein freies Feld, wenn der Bereich 4 × 6 blockiert ist */
+export const STREU_SUCHE = 12;
 import { PASSIVE, SEELENBRAND, type PassivId } from "./gegenstaende"; /* #151 */
 import { ansageFelder, phaseBei, INSTANZ_LEER, ANSAGE_VORLAUF, QUEST_STAERKE, BOSS_BEUTE_ANTEIL, STREIF_ANTEIL, SCHWAECHE, type BossFassung, type Ansage, type Ruf, type BossDef, type InstanzDef, type InstanzGegner } from "./boss";
 
@@ -51,7 +54,7 @@ export interface Wesen { cdS: number; ladeT: number; ladeX: number; ladeY: numbe
   aushol: number; ausholZiel: number; bollwerk: number; betaeubt: number; langsamT: number; langsamF: number; dauer: Dauer[]; dauerRest: number; malT: number; bruchT: number; bruchSperre: number; festSperre: number;
   schutz: number; schutzT: number; mrPlusT: number; spottT: number; spottId: number; giftHiebe: number; ruhe: number; /** v2: Zeit bis zum nächsten Regenerations-LP */ erholT?: number; /** Sprint (eigener Held) */ ausdauer?: Ausdauer; ausdauerDa?: boolean; wach: boolean;
   /* gemeinsame Welt: eigene Stufe und Erfahrung je Spielerheld, Rest der Heil-EP */ stufe?: number; ep?: number; heilRest?: number;
-  /** gemeinsame Kampfwelt: Werte des Gebiets, aus dem das Lager stammt (sonst die der Karte) */ lagerAggro?: number; lagerLeine?: number; lagerWandern?: number; lagerStufe?: number;
+  /** gemeinsame Kampfwelt: Werte des Gebiets, aus dem das Lager stammt (sonst die der Karte) */ lagerAggro?: number; /** Jagdauftrag (Etappe 1, Held): Gegnerart des laufenden Auftrags – Treffer an ihr geben JAGD_XP_MAL Kampf-XP */ jagdTyp?: string; lagerLeine?: number; lagerWandern?: number; lagerStufe?: number;
   /** Zielscheiben: darf dieser Held dort üben (Schalter oder Questschritt, setzt der Server)? */ zielscheibeFrei?: boolean;
   /** Schalter dieses Helden, die Gegner kennen (MonsterDef.aggressivNach, setzt der Server je Sekunde) */ schalterAn?: string[];
   /** eigener Held nach den Kampfregeln v1 (shared/kampfwerte.ts): seine Werte und die seit dem letzten Abholen verdienten Skill-XP */ kw?: Kampfwerte; xpNeu?: SkillXp; /** Bruchteile noch nicht gebuchter XP je Skill */ xpRest?: SkillXp; /** offene Welt: Aggro-Zeitmesser des Helden (Ankerpunkt, Sekunden seit dort) */ aggroAnker?: Punkt; aggroZeit?: number;
@@ -70,7 +73,7 @@ export type Ereignis = { a: "schaden"; id: number; n: number; art?: string } | {
   | { a: "flackern"; id: number; t: number } | { a: "eingraben"; id: number; t: number } | { a: "boee"; id: number; t: number }
   | { a: "schweben"; id: number; t: number } | { a: "landen"; id: number; text?: string } | { a: "stil"; id: number; nr: number; name?: string; text?: string }
   | { a: "boss"; typ: string; ids: number[]; sek: number } | { a: "welle"; instanz: string; nr: number; fertig: boolean }
-  | { a: "knall"; x: number; y: number; r: number; farbe: string } | { a: "erlegt"; typ: string; besitzer: number } | { a: "treffer"; typ: string; von: number; art: string } | { a: "beute"; x: number; y: number; besitzer: number; /** Gegenstand, Anzahl, Bedingung (nur wenn der Bezwinger sie erfüllt – prüft der Server) */ g: [string, number, string?][] } | { a: "tot"; id: number } | { a: "splitter"; x: number; y: number; n: number } | { a: "stoss"; id: number } | { a: "text"; id: number; t: string };
+  | { a: "knall"; x: number; y: number; r: number; farbe: string } | { a: "erlegt"; typ: string; besitzer: number } | { a: "beteiligt"; typ: string; ids: number[]; x: number; y: number } | { a: "treffer"; typ: string; von: number; art: string } | { a: "beute"; x: number; y: number; besitzer: number; /** Gegenstand, Anzahl, Bedingung (nur wenn der Bezwinger sie erfüllt – prüft der Server) */ g: [string, number, string?][] } | { a: "tot"; id: number } | { a: "splitter"; x: number; y: number; n: number } | { a: "stoss"; id: number } | { a: "text"; id: number; t: string };
 /* Merkmale je Wesen im Zustand, als Bits */
 export const BIT = { bollwerk: 1, betaeubt: 2, langsam: 4, dauer: 8, mal: 16, schild: 32, aushol: 64, schutz: 128 };
 /** Essen und Trinken im Kampf (Wunsch des Nutzers 1.12., wie im Genre üblich): kostet so viele Kampf-Ticks – der nächste Angriff verschiebt sich, das Ziel bleibt */
@@ -182,11 +185,26 @@ export class Sim {
   heldV1(id: number, kw: Kampfwerte): void { const w = this.nach(id); if (!w || !w.held) return; w.kw = kw; w.ausdauer = w.ausdauer || new Ausdauer(); w.xpNeu = { ...NULL_XP }; w.stufe = kw.heldenlevel; w.max = kw.max; w.lp = kw.max; }
   eigeneWerte = false; /** in diesem Rechenschritt beginnt ein Kampf-Tick (alle 0,5 s) */ aufTick = true;
   /** Ein Spieler betritt die Welt mit seinem Helden und dessen Erfahrung. Zurück: Kennung des Helden. */
+  /** Teleport-Ankunft streuen (Schutz gegen Bots, Nutzer 02.12.): ein zufälliges Feld im Bereich 4 × 6 Felder um p (Spalten −2 … +1, Zeilen −3 … +2 um das Feld von p),
+   *  begehbar (kein Fels, kein Wasser, keine Wand), von keinem Wesen belegt, außer Reichweite aller Gegner (ihre Aggro-Reichweite + 1 Feld). Ist der Bereich blockiert,
+   *  das nächste solche Feld (bis STREU_SUCHE Felder weit), zuletzt das nächste begehbare. zufall: [0, 1) – nur der Server würfelt. */
+  ankunftStreuen(p: Punkt, zufall: () => number = Math.random): Punkt { this.bereit();
+    const ci = Math.floor(p.x), cj = Math.floor(p.y), nah = this.wesen.filter((w) => !w.tot && Math.abs(w.x - p.x) < STREU_SUCHE + 20 && Math.abs(w.y - p.y) < STREU_SUCHE + 20);
+    const reich = (w: Wesen): number => { if (w.held || w.team === 0) return -1; /* Helden und ihre Verbündeten */ const D = MONSTER[w.typ]; return !D || D.aggressiv === false ? -1 : (D.aggroReich ?? w.lagerAggro ?? this.karte.AGGRO ?? K.AGGRO) + 1; };
+    const gut = (i: number, j: number): boolean => { if (fels(i, j)) return false; const x = i + 0.5, y = j + 0.5;
+      return !nah.some((w) => { const d = Math.hypot(w.x - x, w.y - y); return d < w.r + K.R_HELD || d <= reich(w); }); };
+    const bereich: Punkt[] = []; for (let i = ci - 2; i <= ci + 1; i++) for (let j = cj - 3; j <= cj + 2; j++) if (gut(i, j)) bereich.push({ x: i + 0.5, y: j + 0.5 });
+    if (bereich.length) return bereich[Math.min(bereich.length - 1, Math.floor(zufall() * bereich.length))];
+    let best: Punkt | null = null, bd = Infinity; for (let i = ci - STREU_SUCHE; i <= ci + STREU_SUCHE; i++) for (let j = cj - STREU_SUCHE; j <= cj + STREU_SUCHE; j++) {
+      const d = Math.hypot(i + 0.5 - p.x, j + 0.5 - p.y); if (d < bd && gut(i, j)) { bd = d; best = { x: i + 0.5, y: j + 0.5 }; } }
+    return best || naechstFrei(p); }
   beitreten(typ: string, ep: number, wo?: Punkt, kw?: Kampfwerte): number { this.bereit(); if (!HELDEN[typ]) typ = "schildwaechter"; const n = this.wesen.filter((w) => w.held).length;
     const p = wo && Number.isFinite(wo.x) && Number.isFinite(wo.y) ? naechstFrei({ x: Math.max(0.5, Math.min(KB - 0.5, wo.x)), y: Math.max(0.5, Math.min(KH - 0.5, wo.y)) }) : null; /* wo: dort hinein, wo man in der Welt steht */
     const w = this.neu(true, typ, 0, p || START[n % START.length] || START[0], false);
     w.ep = Math.max(0, ep); w.stufe = stufeAusEp(w.ep); w.max = Math.round(HELDEN[typ].lp * (1 + STUFENBONUS(w.stufe).lp)); w.lp = w.max;
     if (kw) { w.kw = kw; w.xpNeu = { ...NULL_XP }; w.stufe = kw.heldenlevel; w.max = kw.max; w.lp = w.max; w.ausdauer = new Ausdauer(); } return w.id; }
+  /** Jagdauftrag des Helden setzen (typ: Gegnerart, undefined: keiner) – der Server ruft es beim Betreten und bei jeder Änderung */
+  jagdSetzen(id: number, typ?: string): void { const w = this.nach(id); if (w && w.held) w.jagdTyp = typ; }
   /** Kampfregeln v1: Ausrüstung oder Skills haben sich geändert – Werte neu setzen (Leben im selben Verhältnis) */
   kampfwerteSetzen(id: number, kw: Kampfwerte): void { const w = this.nach(id); if (!w || !w.held || !w.kw) return; const q = w.lp / w.max; w.kw = kw; w.stufe = kw.heldenlevel; w.max = kw.max; w.lp = Math.max(1, Math.round(w.max * q)); }
   /** Kampfregeln v1: die seit dem letzten Aufruf verdienten Skill-XP abholen (der Server bucht sie ins Konto) */
@@ -293,7 +311,8 @@ export class Sim {
     if (von && von.kw && von.xpNeu && art !== "dauer") { const echt = Math.min(m, Math.max(0, z.lp)), ziel = xpZiel(von.kw.waffe.art, von.kw.stil); 
       /* v3: XP je tatsächlich abgezogenem Lebenspunkt nach Stil (z. B. 4 Geschick, oder je 1,33 an drei Skills) plus 1,33 LP-XP; Bruchteile bleiben als Rest stehen, gebucht werden ganze XP */
       const rest = von.xpRest || (von.xpRest = { ...NULL_XP });
-      for (const k of SKILLS) { const rate = (ziel[k] || 0) + (k === "lp" ? LP_XP_JE_SCHADEN : 0); if (!rate) continue; rest[k] += echt * rate; const n = Math.floor(rest[k] + 1e-9); if (n) { rest[k] -= n; von.xpNeu[k] += n; von.kw.skills[k] += n; } } }
+      const mal = von.jagdTyp && von.jagdTyp === z.typ ? JAGD_XP_MAL : 1; /* Jagdauftrag (Etappe 1): ×1,5 Kampf-XP je Treffer am Auftragsgegner */
+      for (const k of SKILLS) { const rate = (ziel[k] || 0) + (k === "lp" ? LP_XP_JE_SCHADEN : 0); if (!rate) continue; rest[k] += echt * rate * mal; const n = Math.floor(rest[k] + 1e-9); if (n) { rest[k] -= n; von.xpNeu[k] += n; von.kw.skills[k] += n; } } }
     z.lp -= m; z.ruhe = 0; this.ev.push(art ? { a: "schaden", id: z.id, n: m, art } : { a: "schaden", id: z.id, n: m });
     if (z.held && z.kw && z.kw.set && !art && z.lp > 0 && this.zf() < z.kw.set.chance) this.heilen(z, Math.round(m * z.kw.set.anteil)); /* Set-Bonus (Phase 5d, Rabenset): ein Treffer, der Schaden macht, heilt mit chance um anteil – nie über das Leben */
     if (!z.held) { z.wach = true; if (von && von.held && !z.zielId) z.zielId = von.id; this.wecken(z); }
@@ -311,6 +330,7 @@ export class Sim {
       const istBoss = Boolean(MONSTER[z.typ].boss || BOSSE[z.typ]); /* #116: beim Boss bekommt jeder einen eigenen Wurf (und den Sieg), der genug Schaden gemacht hat */
       const alle = istBoss && a ? [...a].filter(([id, n]) => id !== besitzer && n >= z.max * BOSS_BEUTE_ANTEIL && Boolean(this.nach(id)?.held)).map(([id]) => id) : [], empf = besitzer ? [besitzer, ...alle] : alle;
       for (const b of empf) this.ev.push({ a: "erlegt", typ: z.typ, besitzer: b });
+      { const ids = a ? [...a.keys()].filter((id) => Boolean(this.nach(id)?.held)) : besitzer ? [besitzer] : []; if (ids.length) this.ev.push({ a: "beteiligt", typ: z.typ, ids, x: z.x, y: z.y }); } /* Jagdaufträge (Etappe 1): jeder Held mit Schaden zählt den Abschuss */
       if ((MONSTER[z.typ].boss || BOSSE[z.typ]) && a) { const ids = [...a.keys()].filter((id) => { const h = this.nach(id); return Boolean(h && h.held); }); /* Bosszähler: alle, die Schaden gemacht haben, und wie lange der Kampf ging */
         if (ids.length) this.ev.push({ a: "boss", typ: z.typ, ids, sek: Math.round((this.zeit - (z.boss && z.boss.seit !== undefined ? z.boss.seit : this.zeit)) * 10) / 10 }); } /* Quests zählen Siege (wer am meisten Schaden gemacht hat) */
       const questKopie = Boolean(z.instanz && this.inst.get(z.instanz)?.fassung === "quest"); /* #160: Würfe mit stark nur außerhalb der Quest-Kopie */
