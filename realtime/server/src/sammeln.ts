@@ -3,7 +3,7 @@
  *   · „start“: Nähe zum Ziel, Level, bestes benutzbares Werkzeug (Rucksack oder Hand), Ziel noch da, Platz im Rucksack.
  *   · Im Takt ein Versuch (hiebChance): Erfolg → ein Stück (stapelt nicht) + XP, mit 25 % dazu 5–15 Splitter; danach ist das Ziel mit seiner
  *     Erschöpfungschance leer (Stumpf bzw. leere Ader) – für alle, bis es nachwächst.
- *   · Aktiver Moment (Kernschlag / Riss): nach einem Versuch manchmal ein Fenster; wer darin antippt, bekommt zwei Stücke und 50 % mehr XP.
+ *   · Aktiver Moment (Kernschlag / Riss): nach einem erfolgreichen Versuch manchmal ein Fenster (Nutzer 02.12.: nicht nach Fehlschlägen); wer darin antippt, bekommt zwei Stücke und 50 % mehr XP.
  *   · Abbruch: weggegangen, Rucksack voll, Ziel leer, anderes Ziel („stop“) oder Verbindung weg.
  * Die XP liegen im Inventar des Helden (inventar.ts → berufe.<beruf>), wie die Bank – keine neue Tabelle.
  */
@@ -125,10 +125,11 @@ export function sammelBeruf(B: SammelBeruf) {
       if (z.momentBis && jetzt > z.momentBis + 300) z.momentBis = 0;
       if (jetzt < z.naechst) continue; z.naechst = jetzt + TAKT_MS;
       const A = B.arten[z.ziel.art]; senden(s, { t: B.t, tat: "hieb", id: z.ziel.id });
+      let erfolg = false; /* Entscheidung des Nutzers 02.12.: der Moment kommt nur nach einem erfolgreichen Versuch (sonst machte er bei hohen Stufen bis zu 2/3 der XP aus) */
       { const K = koederFuer(A, (g) => anzahlVon(s.nutzer, g)), bonus = K && K !== "fehlt" ? K.bonus : 0; /* #180: besserer Köder – etwas mehr Fang */
-        if (wuerfel() < Math.min(0.95, hiebChance(level(s.nutzer), A, z.stufe) * (1 + bonus))) { if (!ernten(z, false, jetzt)) continue; }
+        if (wuerfel() < Math.min(0.95, hiebChance(level(s.nutzer), A, z.stufe) * (1 + bonus))) { if (!ernten(z, false, jetzt)) continue; erfolg = true; }
         else if (B.wandern && z.gefangen && wuerfel() < MITTEN_CHANCE * FAKTOR) { /* erst nach dem ersten Fang an dieser Stelle */ weiterziehen(z.ziel.id, jetzt); allenMelden(); continue; } } /* #180-Nachtrag: mitten im Wurf weiter */
-      if (!z.momentBis && wuerfel() < MOMENT) { z.momentBis = jetzt + B.momentMs; senden(s, { t: B.t, tat: B.tatMoment, id: z.ziel.id, ms: B.momentMs }); }
+      if (erfolg && !z.momentBis && wuerfel() < MOMENT) { z.momentBis = jetzt + B.momentMs; senden(s, { t: B.t, tat: B.tatMoment, id: z.ziel.id, ms: B.momentMs }); }
     }
   }
   return {

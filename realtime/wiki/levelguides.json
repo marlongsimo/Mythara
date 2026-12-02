@@ -1,0 +1,978 @@
+{
+  "stand": "02.12., Moment-Regel eingerechnet",
+  "skills": [
+    {
+      "id": "holzfaellerei",
+      "name": "Holzfällerei",
+      "text": "Bäume mit leuchtenden Adern fällen – je höher die Stufe, desto wertvoller das Holz.",
+      "tipps": [
+        "Immer das beste Beil nehmen, das du führen darfst – es fällt spürbar schneller.",
+        "Glühen die Adern auf (Kernschlag), sofort antippen: zwei Stämme und mehr XP.",
+        "Stämme stapeln nicht: Rucksack voll heißt Bank oder fallen lassen."
+      ],
+      "abschnitte": [
+        {
+          "von": 1,
+          "bis": 10,
+          "methode": "Eichen fällen",
+          "g": "stamm_eiche",
+          "ort": {
+            "name": "Eichen bei Eschenau (Nordsaum)",
+            "x": 6499.8,
+            "y": 6381.2,
+            "region": "nordsaum"
+          },
+          "bank": {
+            "name": "Bank der Waldmark",
+            "felder": 53
+          },
+          "teleport": "Heimteleport (T): Waldmark",
+          "xpDrop": 16100,
+          "xpBank": 12800,
+          "tipps": [
+            "Mit dem Heimteleport bist du schnell an der Bank, zurück geht es zu Fuß."
+          ]
+        },
+        {
+          "von": 10,
+          "bis": 20,
+          "methode": "Tannen fällen",
+          "g": "stamm_tanne",
+          "ort": {
+            "name": "Tannenlichtung im Kreuzwald",
+            "x": 6501.8,
+            "y": 6528.2,
+            "region": "waldweg"
+          },
+          "bank": {
+            "name": "Bank der Waldmark",
+            "felder": 102
+          },
+          "teleport": "Heimteleport (T): Waldmark",
+          "xpDrop": 23500,
+          "xpBank": 17000,
+          "tipps": [
+            "Kürzerer Bankweg: Wäldchen bei Lehmfurt, die Bank von Kielmund liegt nah."
+          ]
+        },
+        {
+          "von": 20,
+          "bis": 35,
+          "methode": "Eiben fällen",
+          "g": "stamm_eibe",
+          "ort": {
+            "name": "Eiben an der Möwenbucht",
+            "x": 6212.2,
+            "y": 7141.8,
+            "region": "fl_186_211"
+          },
+          "bank": {
+            "name": "Bankkiste der Möwenbucht",
+            "felder": 19
+          },
+          "xpDrop": 35500,
+          "xpBank": 32300,
+          "tipps": [
+            "Die Bankkiste steht direkt am Strand – kaum Laufweg."
+          ]
+        },
+        {
+          "von": 35,
+          "bis": 45,
+          "methode": "Moorweiden fällen",
+          "g": "stamm_moorweide",
+          "ort": {
+            "name": "Moorweiden im Rabenmoor",
+            "x": 6333.5,
+            "y": 6692.8,
+            "region": "rabenmoor"
+          },
+          "bank": {
+            "name": "Bankkiste von Rabenmoor",
+            "felder": 24
+          },
+          "teleport": "Wegstein: Weidenhain",
+          "xpDrop": 61800,
+          "xpBank": 55300,
+          "tipps": [
+            "Drei Weiden dicht beieinander, die Bankkiste ist um die Ecke."
+          ]
+        },
+        {
+          "von": 45,
+          "bis": 65,
+          "methode": "Kernbäume fällen",
+          "g": "stamm_kernbaum",
+          "ort": {
+            "name": "Flusstal bei Glutbrunn",
+            "x": 7207.8,
+            "y": 6935.5,
+            "region": "fl_216_211"
+          },
+          "bank": {
+            "name": "Bank von Glutbrunn",
+            "felder": 49
+          },
+          "xpDrop": 94800,
+          "xpBank": 75400,
+          "tipps": [
+            "Fallen die Kernbäume, die Moorweiden daneben mitnehmen.",
+            "Fast gleich gut: Kernbäume an der Quelle bei Sandquell, Bank nur 38 Felder."
+          ]
+        },
+        {
+          "von": 65,
+          "bis": 99,
+          "methode": "Weltenbaum-Setzlinge und Kernbäume",
+          "g": "stamm_weltenbaum",
+          "ort": {
+            "name": "Hain des Holzfällerhofs (Erlengrund)",
+            "x": 6399.1,
+            "y": 7011.9,
+            "region": "fl_186_211"
+          },
+          "bank": {
+            "name": "Bankkiste – Holzfällerhof",
+            "felder": 14
+          },
+          "xpDrop": 148300,
+          "xpBank": 133300,
+          "tipps": [
+            "Nur für Zunftmitglieder (Holzfällerei 60).",
+            "Ohne Zunft: weiter im Flusstal bei Glutbrunn."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bergbau",
+      "name": "Bergbau",
+      "text": "Erzadern in Senken und Bergwerken abbauen – das Erz wird an der Esse zu Barren.",
+      "tipps": [
+        "Immer die beste Spitzhacke nehmen, die du führen darfst.",
+        "Leuchtet ein Riss im Gestein, sofort antippen: zwei Erze und mehr XP.",
+        "Erz stapelt nicht: Rucksack voll heißt Bank oder fallen lassen."
+      ],
+      "abschnitte": [
+        {
+          "von": 1,
+          "bis": 10,
+          "methode": "Kupfererz abbauen",
+          "g": "erz_kupfer",
+          "ort": {
+            "name": "Senke vor der Waldmark",
+            "x": 6438.5,
+            "y": 6476.2,
+            "region": "waldweg"
+          },
+          "bank": {
+            "name": "Bank der Waldmark",
+            "felder": 61
+          },
+          "teleport": "Heimteleport (T): Waldmark",
+          "xpDrop": 13700,
+          "xpBank": 10700
+        },
+        {
+          "von": 10,
+          "bis": 20,
+          "methode": "Eisenerz abbauen",
+          "g": "erz_eisen",
+          "ort": {
+            "name": "Senke an der Möwenbucht",
+            "x": 6199.5,
+            "y": 7166.2,
+            "region": "fl_186_211"
+          },
+          "bank": {
+            "name": "Bankkiste der Möwenbucht",
+            "felder": 26
+          },
+          "xpDrop": 20100,
+          "xpBank": 17700,
+          "tipps": [
+            "Näher an der Waldmark: Senke vor der Waldmark, etwas längerer Bankweg."
+          ]
+        },
+        {
+          "von": 20,
+          "bis": 35,
+          "methode": "Schwarzeisen abbauen",
+          "g": "erz_schwarzeisen",
+          "ort": {
+            "name": "Halde am Stollen (Erzberg)",
+            "x": 7112.2,
+            "y": 5804.5,
+            "region": "fl_216_169"
+          },
+          "bank": {
+            "name": "Bankkiste an der Kaue",
+            "felder": 18
+          },
+          "teleport": "Wegstein: Steinhag",
+          "xpDrop": 32000,
+          "xpBank": 28800,
+          "tipps": [
+            "Die Bankkiste an der Kaue steht direkt neben der Halde."
+          ]
+        },
+        {
+          "von": 35,
+          "bis": 45,
+          "methode": "Sterneisen abbauen",
+          "g": "erz_sterneisen",
+          "ort": {
+            "name": "Erzberg-Bergwerk",
+            "x": 11631.2,
+            "y": 9643.8,
+            "region": "hochlande_bergwerk"
+          },
+          "bank": {
+            "name": "Bankkiste an der Kaue",
+            "felder": 39
+          },
+          "teleport": "Wegstein: Steinhag",
+          "xpDrop": 49600,
+          "xpBank": 42800,
+          "tipps": [
+            "Raus aus dem Stollen, die Bankkiste steht gleich am Eingang."
+          ]
+        },
+        {
+          "von": 45,
+          "bis": 65,
+          "methode": "Splittereisen abbauen",
+          "g": "erz_splittereisen",
+          "ort": {
+            "name": "Erzberg-Bergwerk",
+            "x": 11630.8,
+            "y": 9632.8,
+            "region": "hochlande_bergwerk"
+          },
+          "bank": {
+            "name": "Bankkiste an der Kaue",
+            "felder": 50
+          },
+          "teleport": "Wegstein: Steinhag",
+          "xpDrop": 91200,
+          "xpBank": 72100,
+          "tipps": [
+            "Kürzerer Bankweg: Felsen bei Sandquell, die Bank liegt 21 Felder entfernt."
+          ]
+        },
+        {
+          "von": 65,
+          "bis": 99,
+          "methode": "Ureisen abbauen",
+          "g": "erz_ureisen",
+          "ort": {
+            "name": "Stollen der Bergmannszunft (Steinhag)",
+            "x": 11868.5,
+            "y": 9624.7,
+            "region": "steinhag_zunftstollen"
+          },
+          "bank": {
+            "name": "Bankkiste – Stollen der Bergmannszunft",
+            "felder": 24
+          },
+          "teleport": "Wegstein: Steinhag",
+          "xpDrop": 139300,
+          "xpBank": 120700,
+          "tipps": [
+            "Nur für Zunftmitglieder (Bergbau 60).",
+            "Ohne Zunft: Ureisen im Erzberg-Bergwerk."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fischen",
+      "name": "Fischen",
+      "text": "Wo das Wasser sich kräuselt, beißen die Fische – mit Angelrute und Würmern oder mit der Reuse.",
+      "tipps": [
+        "Würmer gibt es für 2 Münzen bei den Händlern an den Fischplätzen.",
+        "Schäumt das Wasser (Strömung lesen), schnell antippen: zwei Fische.",
+        "Die Fische ziehen weiter – dann die nächste Stelle in der Nähe suchen.",
+        "Fische stapeln nicht: Rucksack voll heißt Bank oder fallen lassen."
+      ],
+      "abschnitte": [
+        {
+          "von": 1,
+          "bis": 10,
+          "methode": "Bachlinge angeln",
+          "g": "fisch_bachling_roh",
+          "ort": {
+            "name": "Mühlgraben in Weidenhain",
+            "x": 6465.1,
+            "y": 6688,
+            "region": "weidenhain"
+          },
+          "bank": {
+            "name": "Bankschalter Weidenhain",
+            "felder": 31
+          },
+          "teleport": "Wegstein: Weidenhain",
+          "xpDrop": 12700,
+          "xpBank": 10900
+        },
+        {
+          "von": 10,
+          "bis": 20,
+          "methode": "Mühlbarsche angeln",
+          "g": "fisch_muehlbarsch_roh",
+          "ort": {
+            "name": "Mühlgraben (unten), Weidenhain",
+            "x": 6462.4,
+            "y": 6699.1,
+            "region": "weidenhain"
+          },
+          "bank": {
+            "name": "Bankschalter Weidenhain",
+            "felder": 34
+          },
+          "teleport": "Wegstein: Weidenhain",
+          "xpDrop": 19700,
+          "xpBank": 17000,
+          "tipps": [
+            "Nach der Reparatur des Wehrs ist der Wehrkolk gleich gut."
+          ]
+        },
+        {
+          "von": 20,
+          "bis": 35,
+          "methode": "Moorhechte mit der Reuse",
+          "g": "fisch_moorhecht_roh",
+          "ort": {
+            "name": "Moorwasser am Steg (Rabenmoor)",
+            "x": 6325.6,
+            "y": 6723.4,
+            "region": "rabenmoor"
+          },
+          "bank": {
+            "name": "Bankkiste von Rabenmoor",
+            "felder": 22
+          },
+          "teleport": "Wegstein: Weidenhain",
+          "xpDrop": 33700,
+          "xpBank": 30300,
+          "tipps": [
+            "Die Reuse braucht keine Würmer."
+          ]
+        },
+        {
+          "von": 35,
+          "bis": 45,
+          "methode": "Klippenbarsche angeln",
+          "g": "fisch_klippenbarsch_roh",
+          "ort": {
+            "name": "Kehrwasser unter dem Leuchtturm",
+            "x": 6150.5,
+            "y": 7105.5,
+            "region": "fl_186_211"
+          },
+          "bank": {
+            "name": "Bankkiste der Möwenbucht",
+            "felder": 89
+          },
+          "xpDrop": 54300,
+          "xpBank": 37100,
+          "tipps": [
+            "Wer lieber bankt: Moorhechte am Steg bringen mit Bank fast genauso viel."
+          ]
+        },
+        {
+          "von": 45,
+          "bis": 65,
+          "methode": "Welse angeln",
+          "g": "fisch_wels_roh",
+          "ort": {
+            "name": "Fährhafen von Graufurt",
+            "x": 6722.4,
+            "y": 6526,
+            "region": "graufurt"
+          },
+          "bank": {
+            "name": "Bank von Graufurt",
+            "felder": 50
+          },
+          "teleport": "Wegstein: Ostufer",
+          "xpDrop": 78500,
+          "xpBank": 60200
+        },
+        {
+          "von": 65,
+          "bis": 70,
+          "methode": "Glutwelse mit der Reuse",
+          "g": "fisch_glutwels_roh",
+          "ort": {
+            "name": "Der Strom bei Glutbrunn",
+            "x": 7112.5,
+            "y": 6989.3,
+            "region": "fl_216_211"
+          },
+          "bank": {
+            "name": "Bank von Glutbrunn",
+            "felder": 75
+          },
+          "xpDrop": 132000,
+          "xpBank": 92300
+        },
+        {
+          "von": 70,
+          "bis": 99,
+          "methode": "Silberbarsche angeln",
+          "g": "fisch_silberbarsch_roh",
+          "ort": {
+            "name": "Privatsteg der Fischerzunft (Kielmund)",
+            "x": 6375,
+            "y": 7352,
+            "region": "fl_186_225"
+          },
+          "bank": {
+            "name": "Bankkiste – Fischerzunft",
+            "felder": 25
+          },
+          "teleport": "Wegstein: Kielmund",
+          "xpDrop": 162400,
+          "xpBank": 139500,
+          "tipps": [
+            "Nur für Zunftmitglieder (Fischen 60)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "splitterbinden",
+      "name": "Splitterbinden",
+      "text": "Seelenlichter einfangen und am Bindestein Ladungen binden.",
+      "tipps": [
+        "Seelenlichter stapeln bis 1000 – du musst nie zur Bank.",
+        "Am Bindestein Waffen laden bringt viel XP, kostet aber viele Splitter."
+      ],
+      "abschnitte": [
+        {
+          "von": 1,
+          "bis": 20,
+          "methode": "Matte Lichter fangen",
+          "g": "seelenlicht",
+          "ort": {
+            "name": "An der Linde in Weidenhain",
+            "x": 6452.5,
+            "y": 6681.2,
+            "region": "weidenhain"
+          },
+          "teleport": "Wegstein: Weidenhain",
+          "xpBank": 8300,
+          "tipps": [
+            "Die Wiesenlichter ab 10 bringen nicht mehr – bleib an der Linde."
+          ]
+        },
+        {
+          "von": 20,
+          "bis": 35,
+          "methode": "Irrlichter fangen",
+          "g": "seelenlicht",
+          "ort": {
+            "name": "Irrlichter im Rabenmoor",
+            "x": 6347.2,
+            "y": 6682.8,
+            "region": "rabenmoor"
+          },
+          "teleport": "Wegstein: Weidenhain",
+          "xpBank": 11400
+        },
+        {
+          "von": 35,
+          "bis": 65,
+          "methode": "Grablichter fangen",
+          "g": "seelenlicht",
+          "ort": {
+            "name": "Grablichter an den Hügelgräbern (Fahle Weiten)",
+            "x": 6471.7,
+            "y": 5769.3,
+            "region": "fl_201_169"
+          },
+          "xpBank": 40600,
+          "tipps": [
+            "Die Grablichter am Friedhof im Nordwald sind näher, aber etwas langsamer."
+          ]
+        },
+        {
+          "von": 65,
+          "bis": 99,
+          "methode": "Splitterlichter fangen",
+          "g": "seelenlicht",
+          "ort": {
+            "name": "Rabengrund (unter der Gruft von Aschenwerth)",
+            "x": 10652,
+            "y": 9662,
+            "region": "rabengrund"
+          },
+          "xpBank": 51800
+        }
+      ]
+    },
+    {
+      "id": "kraeuterkunde",
+      "name": "Kräuterkunde",
+      "text": "Kräuter mit der Hand pflücken und am Kessel zu Tränken brauen.",
+      "tipps": [
+        "Glitzert Tau auf den Blättern, schnell antippen: zwei Kräuter.",
+        "Brauen am Kessel bringt deutlich mehr XP als Pflücken – zum Beispiel Atemtrank ab 20, Steinhaut ab 30, Panzersud ab 42.",
+        "Gute Kessel nah an einer Bank: Haferstedt und bei Hedda im Rabenmoor."
+      ],
+      "abschnitte": [
+        {
+          "von": 1,
+          "bis": 20,
+          "methode": "Wegerich pflücken",
+          "g": "wegerich",
+          "ort": {
+            "name": "Wegerich in der Waldmark",
+            "x": 6438.2,
+            "y": 6431.8,
+            "region": "waldmark"
+          },
+          "bank": {
+            "name": "Bank der Waldmark",
+            "felder": 38
+          },
+          "teleport": "Heimteleport (T): Waldmark",
+          "xpDrop": 9900,
+          "xpBank": 7700,
+          "tipps": [
+            "Ab 10 lohnt der Heiltrank am Kessel mehr als jedes Pflücken."
+          ]
+        },
+        {
+          "von": 20,
+          "bis": 35,
+          "methode": "Moorglöckchen pflücken",
+          "g": "moorgloeckchen",
+          "ort": {
+            "name": "Beete am Kräuterhof",
+            "x": 6415.5,
+            "y": 7068,
+            "region": "fl_186_211"
+          },
+          "bank": {
+            "name": "Bank von Haferstedt",
+            "felder": 194
+          },
+          "teleport": "Wegstein: Kielmund",
+          "xpDrop": 23400,
+          "xpBank": 10900,
+          "tipps": [
+            "Die Beete öffnet Frieda Saat am Kräuterhof.",
+            "Der Bankweg ist weit – wer nur XP will, lässt die Kräuter fallen."
+          ]
+        },
+        {
+          "von": 35,
+          "bis": 45,
+          "methode": "Eisenhut pflücken",
+          "g": "eisenhut",
+          "ort": {
+            "name": "Beete am Kräuterhof",
+            "x": 6417.5,
+            "y": 7068,
+            "region": "fl_186_211"
+          },
+          "bank": {
+            "name": "Bank von Haferstedt",
+            "felder": 196
+          },
+          "teleport": "Wegstein: Kielmund",
+          "xpDrop": 37200,
+          "xpBank": 16500
+        },
+        {
+          "von": 45,
+          "bis": 70,
+          "methode": "Nebelkraut pflücken",
+          "g": "nebelkraut",
+          "ort": {
+            "name": "Beete am Kräuterhof",
+            "x": 6417.5,
+            "y": 7068,
+            "region": "fl_186_211"
+          },
+          "bank": {
+            "name": "Bank von Haferstedt",
+            "felder": 196
+          },
+          "teleport": "Wegstein: Kielmund",
+          "xpDrop": 49400,
+          "xpBank": 21300
+        },
+        {
+          "von": 70,
+          "bis": 99,
+          "methode": "Mondsalbei pflücken",
+          "g": "mondsalbei",
+          "ort": {
+            "name": "Kräutergarten der Heilkundigen (Waldmark)",
+            "x": 6446.9,
+            "y": 6434.4,
+            "region": "waldmark"
+          },
+          "bank": {
+            "name": "Bankkiste – Kräutergarten der Heilkundigen",
+            "felder": 23
+          },
+          "teleport": "Heimteleport (T): Waldmark",
+          "xpDrop": 30400,
+          "xpBank": 25300,
+          "tipps": [
+            "Nur für Zunftmitglieder (Kräuterkunde 60)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "schmieden",
+      "name": "Schmieden",
+      "text": "Erz an der Esse zu Barren schmelzen und am Amboss Waffen, Rüstungen und Werkzeuge schmieden.",
+      "tipps": [
+        "Amboss und Esse in der Waldmark stehen nur ein paar Schritte von der Bank.",
+        "Am Amboss brauchst du einen Hammer im Rucksack.",
+        "Barren sind der Engpass: Wer schnell steigen will, sammelt oder kauft vorher viel Erz."
+      ],
+      "abschnitte": [
+        {
+          "von": 1,
+          "bis": 10,
+          "methode": "Ritterschwert oder Rundschild schmieden",
+          "g": "barren_kupfer",
+          "ort": {
+            "name": "Amboss in der Waldmark",
+            "x": 6470.4,
+            "y": 6427.6,
+            "region": "waldmark"
+          },
+          "bank": {
+            "name": "Bank der Waldmark",
+            "felder": 6
+          },
+          "teleport": "Heimteleport (T): Waldmark",
+          "xpBank": 21900
+        },
+        {
+          "von": 10,
+          "bis": 20,
+          "methode": "Sternbrecher (gewöhnlich) schmieden",
+          "g": "barren_eisen",
+          "ort": {
+            "name": "Amboss in der Waldmark",
+            "x": 6470.4,
+            "y": 6427.6,
+            "region": "waldmark"
+          },
+          "bank": {
+            "name": "Bank der Waldmark",
+            "felder": 6
+          },
+          "teleport": "Heimteleport (T): Waldmark",
+          "xpBank": 64100,
+          "tipps": [
+            "Etwa 1700 Eisenbarren pro Stunde."
+          ]
+        },
+        {
+          "von": 20,
+          "bis": 35,
+          "methode": "Eid-Zweihänder schmieden",
+          "g": "barren_schwarzeisen",
+          "ort": {
+            "name": "Amboss in der Waldmark",
+            "x": 6470.4,
+            "y": 6427.6,
+            "region": "waldmark"
+          },
+          "bank": {
+            "name": "Bank der Waldmark",
+            "felder": 6
+          },
+          "teleport": "Heimteleport (T): Waldmark",
+          "xpBank": 114100
+        },
+        {
+          "von": 35,
+          "bis": 45,
+          "methode": "Sternbrecher (episch) schmieden",
+          "g": "barren_sterneisen",
+          "ort": {
+            "name": "Amboss in der Waldmark",
+            "x": 6470.4,
+            "y": 6427.6,
+            "region": "waldmark"
+          },
+          "bank": {
+            "name": "Bank der Waldmark",
+            "felder": 6
+          },
+          "teleport": "Heimteleport (T): Waldmark",
+          "xpBank": 183300
+        },
+        {
+          "von": 45,
+          "bis": 65,
+          "methode": "Eid-Zweihänder (legendär) schmieden",
+          "g": "barren_splittereisen",
+          "ort": {
+            "name": "Amboss in der Waldmark",
+            "x": 6470.4,
+            "y": 6427.6,
+            "region": "waldmark"
+          },
+          "bank": {
+            "name": "Bank der Waldmark",
+            "felder": 6
+          },
+          "teleport": "Heimteleport (T): Waldmark",
+          "xpBank": 304200
+        },
+        {
+          "von": 65,
+          "bis": 99,
+          "methode": "Eidschwert (mythisch) schmieden",
+          "g": "barren_ureisen",
+          "ort": {
+            "name": "Amboss in der Waldmark",
+            "x": 6470.4,
+            "y": 6427.6,
+            "region": "waldmark"
+          },
+          "bank": {
+            "name": "Bank der Waldmark",
+            "felder": 6
+          },
+          "teleport": "Heimteleport (T): Waldmark",
+          "xpBank": 658300,
+          "tipps": [
+            "Ab Schmieden 60 auch in der Zunftschmiede von Steinhag."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "handwerk",
+      "name": "Handwerk",
+      "text": "Bögen schnitzen und spannen, Garn spinnen, Leder und Stoff zu Rüstung verarbeiten.",
+      "tipps": [
+        "Bögen schnitzt und spannst du im Rucksack – das geht direkt an jeder Bank.",
+        "Zum Schnitzen brauchst du ein Messer im Rucksack, zum Spannen Bogensehnen aus Flachs."
+      ],
+      "abschnitte": [
+        {
+          "von": 1,
+          "bis": 10,
+          "methode": "Angelruten bauen",
+          "g": "garn",
+          "ort": {
+            "name": "Werkbank im Rabenmoor",
+            "x": 6309.5,
+            "y": 6703.5,
+            "region": "rabenmoor"
+          },
+          "bank": {
+            "name": "Bankkiste von Rabenmoor",
+            "felder": 3
+          },
+          "teleport": "Wegstein: Weidenhain",
+          "xpBank": 37600
+        },
+        {
+          "von": 10,
+          "bis": 20,
+          "methode": "Mond-Langbögen (gewöhnlich) schnitzen und spannen",
+          "g": "stamm_tanne",
+          "ort": {
+            "name": "An jeder Bank"
+          },
+          "xpBank": 59000,
+          "tipps": [
+            "Ab 14; davor Mond-Kurzbögen."
+          ]
+        },
+        {
+          "von": 20,
+          "bis": 35,
+          "methode": "Mond-Langbögen schnitzen und spannen",
+          "g": "stamm_eibe",
+          "ort": {
+            "name": "An jeder Bank"
+          },
+          "xpBank": 97000
+        },
+        {
+          "von": 35,
+          "bis": 45,
+          "methode": "Mond-Langbögen (episch) schnitzen und spannen",
+          "g": "stamm_moorweide",
+          "ort": {
+            "name": "An jeder Bank"
+          },
+          "xpBank": 148000
+        },
+        {
+          "von": 45,
+          "bis": 65,
+          "methode": "Mond-Langbögen (legendär) schnitzen und spannen",
+          "g": "stamm_kernbaum",
+          "ort": {
+            "name": "An jeder Bank"
+          },
+          "xpBank": 232000
+        },
+        {
+          "von": 65,
+          "bis": 99,
+          "methode": "Weltenstoff weben",
+          "g": "garn",
+          "ort": {
+            "name": "Werkbank im Rabenmoor",
+            "x": 6309.5,
+            "y": 6703.5,
+            "region": "rabenmoor"
+          },
+          "bank": {
+            "name": "Bankkiste von Rabenmoor",
+            "felder": 3
+          },
+          "teleport": "Wegstein: Weidenhain",
+          "xpBank": 319300,
+          "tipps": [
+            "Ab 68 auch Jägerhosen (mythisch), fast gleich gut."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kochen",
+      "name": "Kochen",
+      "text": "Fisch und Fleisch am Feuer, Herd oder Kessel zubereiten – gutes Essen heilt.",
+      "tipps": [
+        "Das Feuer im Rabenmoor steht direkt neben der Bankkiste.",
+        "Glüht der Garpunkt, schnell antippen: das Stück gelingt sicher und gibt mehr XP.",
+        "Je höher deine Stufe über dem Rezept, desto seltener brennt etwas an."
+      ],
+      "abschnitte": [
+        {
+          "von": 1,
+          "bis": 10,
+          "methode": "Bachlinge braten",
+          "g": "fisch_bachling_roh",
+          "ort": {
+            "name": "Feuer im Rabenmoor",
+            "x": 6317,
+            "y": 6703.3,
+            "region": "rabenmoor"
+          },
+          "bank": {
+            "name": "Bankkiste von Rabenmoor",
+            "felder": 5
+          },
+          "teleport": "Wegstein: Weidenhain",
+          "xpBank": 32900
+        },
+        {
+          "von": 10,
+          "bis": 20,
+          "methode": "Mühlbarsche braten",
+          "g": "fisch_muehlbarsch_roh",
+          "ort": {
+            "name": "Feuer im Rabenmoor",
+            "x": 6317,
+            "y": 6703.3,
+            "region": "rabenmoor"
+          },
+          "bank": {
+            "name": "Bankkiste von Rabenmoor",
+            "felder": 5
+          },
+          "teleport": "Wegstein: Weidenhain",
+          "xpBank": 55600
+        },
+        {
+          "von": 20,
+          "bis": 35,
+          "methode": "Moorhechte braten",
+          "g": "fisch_moorhecht_roh",
+          "ort": {
+            "name": "Feuer im Rabenmoor",
+            "x": 6317,
+            "y": 6703.3,
+            "region": "rabenmoor"
+          },
+          "bank": {
+            "name": "Bankkiste von Rabenmoor",
+            "felder": 5
+          },
+          "teleport": "Wegstein: Weidenhain",
+          "xpBank": 91500
+        },
+        {
+          "von": 35,
+          "bis": 45,
+          "methode": "Klippenbarsche braten",
+          "g": "fisch_klippenbarsch_roh",
+          "ort": {
+            "name": "Feuer im Rabenmoor",
+            "x": 6317,
+            "y": 6703.3,
+            "region": "rabenmoor"
+          },
+          "bank": {
+            "name": "Bankkiste von Rabenmoor",
+            "felder": 5
+          },
+          "teleport": "Wegstein: Weidenhain",
+          "xpBank": 111300,
+          "tipps": [
+            "Ab 40 Barsch in Salzkruste, gleich gut."
+          ]
+        },
+        {
+          "von": 45,
+          "bis": 65,
+          "methode": "Welse oder Seeaale braten",
+          "g": "fisch_wels_roh",
+          "ort": {
+            "name": "Feuer im Rabenmoor",
+            "x": 6317,
+            "y": 6703.3,
+            "region": "rabenmoor"
+          },
+          "bank": {
+            "name": "Bankkiste von Rabenmoor",
+            "felder": 5
+          },
+          "teleport": "Wegstein: Weidenhain",
+          "xpBank": 166600
+        },
+        {
+          "von": 65,
+          "bis": 99,
+          "methode": "Glutwelse braten",
+          "g": "fisch_glutwels_roh",
+          "ort": {
+            "name": "Feuer im Rabenmoor",
+            "x": 6317,
+            "y": 6703.3,
+            "region": "rabenmoor"
+          },
+          "bank": {
+            "name": "Bankkiste von Rabenmoor",
+            "felder": 5
+          },
+          "teleport": "Wegstein: Weidenhain",
+          "xpBank": 238100,
+          "tipps": [
+            "Ab Kochen 60 auch in der Kochzunft von Haferstedt."
+          ]
+        }
+      ]
+    }
+  ]
+}

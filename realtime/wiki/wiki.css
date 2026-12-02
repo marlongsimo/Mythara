@@ -105,3 +105,17 @@ html, body { max-width: 100%; overflow-x: clip; }
 .wt td { overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
 @media (max-width: 560px) { .wt th[style*="width:30%"] { width: 40% !important; } .wt .ding img { width: 22px; height: 22px; } .wt .zut img { width: 16px; height: 16px; } }
 @media (max-width: 560px) { .wt .zut span { white-space: normal; } }
+
+/* Levelguides (Auftrag des Nutzers 02.12.) */
+.lgstufe { margin: 14px 0; padding: 14px 16px; border: 1px solid var(--rand, #5d4c35); border-radius: 10px; background: rgba(23,17,10,.55); scroll-margin-top: 80px; }
+.lgstufe h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 10px; }
+.lgband { display: inline-block; padding: 2px 9px; border-radius: 999px; font: 700 12px Inter, sans-serif; letter-spacing: .03em; color: #2a1a04; background: linear-gradient(#ffe08a, #c99a3c); }
+.lgraster { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 18px; align-items: start; }
+.lgraster dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 0; } .lgraster dt { color: #a8946a; font-size: 13px; padding-top: 2px; } .lgraster dd { margin: 0; min-width: 0; }
+.lgraster small, .lguebersicht small { color: #a8946a; }
+.lgxp { display: grid; gap: 8px; min-width: 150px; } .lgxp div { padding: 7px 12px; border-radius: 8px; background: rgba(0,0,0,.3); border: 1px solid rgba(201,154,60,.35); text-align: right; }
+.lgxp b { display: block; font: 700 18px Inter, sans-serif; color: #ffd36a; font-variant-numeric: tabular-nums; } .lgxp small { font-size: 11.5px; }
+.lgtipps { margin: 10px 0 0; padding-left: 20px; } .lgtipps li { margin: 3px 0; }
+@media (max-width: 600px) { .lgraster { grid-template-columns: 1fr; } .lgxp { grid-template-columns: 1fr 1fr; min-width: 0; } .lguebersicht .weg { display: none; } }
+.lgraster .ding { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; } .lgraster .ding img { width: 32px; height: 32px; object-fit: contain; flex: none; } .lgraster dd { font-family: Inter, sans-serif; font-size: 15px; }
+.lgstufe .lgtipps { font-size: 15px; }

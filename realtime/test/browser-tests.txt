@@ -42,6 +42,7 @@ weltenwahl-ui
 zurueck-ui
 zwei-geraete-ui
 gaeste
+startpfad-ui
 voraus-ui
 weltglb-ui
 haut-teile
