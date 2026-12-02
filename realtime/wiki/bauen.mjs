@@ -36,7 +36,7 @@ const STATION = { esse: "Esse", amboss: "Amboss", werkbank: "Werkbank", bindeste
 const rezeptBeruf = (r) => BERUF_NAME[r.beruf] || berufAn(r.station).name || (r.station === "hand" ? "Handwerk" : "");
 const ORT = (id) => { const t = id.split("_"), p = t[0] === "kraemer" ? t[1] : t[0]; /* Krämer der Hauptstädte: kraemer_<stadt> */
   return { troedler: "", zunft: "", haferstedt: "Haferstedt", netzbucht: "Netzbucht", sandquell: "Sandquell", graufurt: "Graufurt", steinhag: "Steinhag", rotlehm: "Rotlehm", fahleweiten: "Fahle Weiten",
-    dornhag: "Dornhag", tafelrast: "Tafelrast", kielmund: "Kielmund", grauwacht: "Grauwacht", brunnenkreis: "Brunnenkreis", hochland: "Hochlande", weidenhain: "Weidenhain", kornspeicher: "Weidenhain",
+    dornhag: "Dornhag", tafelrast: "Tafelrast", kielmund: "Kielmund", grauwacht: "Grauwacht", brunnenkreis: "Brunnenkreis", hochland: "Hochlande", weidenhain: "Weidenhain", kornspeicher: "Weidenhain", waldmark: "Waldmark",
     rabenmoor: "Rabenmoor", heidrast: "Heidrast", pechtann: "Pechtann", glutbrunn: "Glutbrunn", moewenbucht: "Möwenbucht", rotbucht: "Rotbucht", tonbrenn: "Tonbrenn", schneerast: "Schneerast",
     waffen: "Waldmark", ruestung: "Waldmark", handwerker: "Waldmark", baeckerei: "Waldmark", traenke: "Waldmark", imme: "Waldmark", obstwiesen: "Waldmark" }[p] ?? ""; };
 const sichtbar = (q) => !q.einsteiger;
