@@ -16,6 +16,7 @@
 
 import type { QuestDef, Bed, QuestFigur } from "./questbau";
 import { Q1 } from "./quest01";
+import { ETAPPE1_AN } from "./etappe1";
 
 /** Was eine Jagdmeisterin sagt (je Liste eine Zeile zufällig oder der Reihe nach; Sprechblase oder Dialogfenster) */
 export interface JagdTexte {
@@ -123,6 +124,9 @@ export const RUNA_PLATZ: [number, number] = [6458.5, 6690.5];
 const RUNA: QuestFigur = { id: "jagdmeisterin_runa", name: "Jagdmeisterin Runa Eschwald", modell: "npc.wanderin", x: RUNA_PLATZ[0], y: RUNA_PLATZ[1], blick: [0, 1] };
 const NEU_J: Bed = { phase: ["neu"] }, FERTIG_J: Bed = { phase: ["fertig"] }, LAEUFT_J: Bed = { phase: ["laeuft"] };
 export const FUER_DIE_WACHT = "weidenhain_fuer_die_wacht";
+/** Ist die Jagd an? Wie shared/jagd.ts jagdAn(): Schalter der Etappe 1, auf dem Server übersteuerbar mit JAGD=an/aus. Ohne Jagd gibt es keine Tafel –
+ *  dann steht „Für die Wacht“ nur als Entwurf da und Runa bietet nichts an (Leitstelle 02.12.). */
+export const JAGD_JETZT: boolean = (() => { const e = typeof process !== "undefined" && process.env ? process.env.JAGD : undefined; return e === "an" ? true : e === "aus" ? false : ETAPPE1_AN; })();
 export const QUEST_FUER_DIE_WACHT: QuestDef = {
   id: FUER_DIE_WACHT, titel: "Für die Wacht", ort: "Weidenhain · Jagdtafel", start: "Sprich mit Jagdmeisterin Runa Eschwald an der Jagdtafel in Weidenhain.",
   logNeu: "An der Jagdtafel in Weidenhain hängen Zettel der Wacht. Eine junge Jägerin wartet daneben.",

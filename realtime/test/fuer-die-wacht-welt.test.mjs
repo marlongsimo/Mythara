@@ -10,10 +10,10 @@ import { build } from "esbuild"; import { tmpdir } from "node:os"; import { join
 import { starte, starkerHeld, QUESTS, xpFuer, standNach } from "./questwelt.mjs";
 
 const datei = join(tmpdir(), `riftmere-wacht-${process.pid}.mjs`);
-await build({ stdin: { contents: 'export { jagdtafel } from "./shared/jagd";', resolveDir: new URL("..", import.meta.url).pathname, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
-const { jagdtafel } = await import(pathToFileURL(datei).href);
+await build({ stdin: { contents: 'export { jagdtafel } from "./shared/jagd"; export { QUEST_FUER_DIE_WACHT } from "./shared/quest_jagd";', resolveDir: new URL("..", import.meta.url).pathname, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
+const { jagdtafel, QUEST_FUER_DIE_WACHT } = await import(pathToFileURL(datei).href);
 const TAFEL = jagdtafel("jagdtafel_weidenhain");
-const Q = QUESTS.find((q) => q.id === "weidenhain_fuer_die_wacht");
+const Q = QUEST_FUER_DIE_WACHT; /* im Spiel nur mit Jagd (JAGD_JETZT); der Server läuft hier mit JAGD=an */
 /** Kampfskills auf Level 15 (Heldenlevel um 15) */
 const lv15 = () => { const h = starkerHeld({ fertig: ["die_gesperrte_strasse"] }); for (const k of ["geschick", "staerke", "lp", "defense", "fernkampf", "magie"]) h["skill_" + k] = xpFuer(15); return h; };
 const mia = starkerHeld({ fertig: ["die_gesperrte_strasse"], staende: Q ? { [Q.id]: standNach(Q, [], ["annehmen"]) } : {} }); mia.inventar.jagd = { typ: "mooshocker", soll: 3, ist: 2, seit: Date.now() };
@@ -22,7 +22,7 @@ const { check, spieler, sprich, stand, erl, fertig, sende, warte, schlaf, kampfB
 const MOOSRAIN = [6578, 6411]; /* Mooshocker (Quest 2) */
 
 try {
-  if (!TAFEL || !Q) { console.log("(keine Jagdtafel in Weidenhain oder Quest noch nicht im Spiel – Integration trägt die Tafel in JAGD_TAFELN ein)"); W.ende("Für die Wacht (ohne Tafel)"); }
+  if (!TAFEL) { console.log("(keine Jagdtafel in Weidenhain – Integration trägt die Tafel in JAGD_TAFELN ein)"); W.ende("Für die Wacht (ohne Tafel)"); }
   const [lena, m, tom] = await Promise.all(["lena", "mia", "tom"].map((n) => spieler(n, "weidenhain")));
   check(!(await sprich(tom, Q, "jagdmeisterin_runa", "annehmen")), "Tom (ohne Quest 1): Runa bietet die Quest nicht an");
   check(await sprich(lena, Q, "jagdmeisterin_runa", "annehmen") && stand(lena, Q).phase === "laeuft", "Lena nimmt „Für die Wacht“ bei Runa in Weidenhain an");
