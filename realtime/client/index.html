@@ -409,7 +409,9 @@
     #ez-kartenrahmen.rund-an .nord { top: -6px; z-index: 3; }
     #ez-kartenrahmen.rund-an #ez-zoom { bottom: auto; top: 182px; z-index: 3; }
     /* Etappe 1: Weltkarte als runder Knopf unten links an der Minikarte (der Leistenplatz gehört dem Jagdauftrag) */
-    #ez-kartenknopf { position: absolute; z-index: 4; left: -6px; top: 150px; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 2px solid #b08a3c; background: radial-gradient(circle at 50% 35%, #3a2b18, #140e08 70%); box-shadow: 0 0 0 1px #000, 0 4px 10px rgba(0,0,0,.6); cursor: pointer; display: grid; place-items: center; overflow: hidden; }
+    #ez-sprintknopf { position: absolute; z-index: 4; left: calc(50% - 50px); top: 214px; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 2px solid #b08a3c; background: radial-gradient(circle at 50% 35%, #3a2b18, #140e08 70%); box-shadow: 0 0 0 1px #000, 0 4px 10px rgba(0,0,0,.6); cursor: pointer; display: grid; place-items: center; overflow: hidden; }
+    #ez-sprintknopf img.rbild { width: 100%; height: 100%; display: block; } #ez-sprintknopf.an { border-color: #ffe08a; box-shadow: 0 0 0 1px #000, 0 0 12px rgba(255,214,110,.9); }
+    #ez-kartenknopf { position: absolute; z-index: 4; left: calc(50% + 6px); top: 214px; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 2px solid #b08a3c; background: radial-gradient(circle at 50% 35%, #3a2b18, #140e08 70%); box-shadow: 0 0 0 1px #000, 0 4px 10px rgba(0,0,0,.6); cursor: pointer; display: grid; place-items: center; overflow: hidden; }
     #ez-kartenknopf img.rbild { width: 100%; height: 100%; display: block; } #ez-kartenknopf:hover { border-color: #f0d48a; }
     #ez-kartenrahmen .rknoepfe { display: flex; justify-content: center; gap: 8px; margin-top: 26px; }
     #ez-kartenrahmen .rknoepfe button { display: grid; justify-items: center; gap: 2px; padding: 0; border: 0; background: none; color: #f0d48a; cursor: pointer; font: inherit; }
@@ -423,7 +425,7 @@
     body.kampagne #ez-frage { right: calc(max(10px, env(safe-area-inset-right)) + 246px); top: max(10px, env(safe-area-inset-top)); }
     body.kampagne .ez-chat { width: min(520px, calc(100vw - 420px)); }
     @media (max-width: 700px), (max-height: 500px) {
-      #ez-kartenrahmen .rund { width: 156px; height: 156px; border-width: 3px; } #ez-kartenrahmen.rund-an #ez-zoom { top: 140px; transform: translateX(-50%) scale(.8); } #ez-kartenknopf { width: 36px; height: 36px; top: 116px; left: -6px; }
+      #ez-kartenrahmen .rund { width: 156px; height: 156px; border-width: 3px; } #ez-kartenrahmen.rund-an #ez-zoom { top: 140px; transform: translateX(-50%) scale(.8); } #ez-kartenknopf { width: 36px; height: 36px; top: 166px; left: calc(50% + 4px); } #ez-sprintknopf { width: 36px; height: 36px; top: 166px; left: calc(50% - 40px); }
       #ez-kartenrahmen .rknoepfe { margin-top: 16px; gap: 4px; } #ez-kartenrahmen .rknoepfe span { width: 32px; height: 32px; } #ez-kartenrahmen .rknoepfe svg { width: 17px; height: 17px; } #ez-kartenrahmen .rknoepfe small { font-size: 8.5px; }
       body.kampagne #ez-frage { right: calc(max(10px, env(safe-area-inset-right)) + 124px); }
       body.kampagne #ez-oben { top: calc(max(10px, env(safe-area-inset-top)) + 44px); left: 50%; right: auto; transform: translateX(-50%); }
