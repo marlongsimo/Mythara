@@ -1,0 +1,22 @@
+{
+ "basis": "NPC_Basis/NPC_Basis_Mann.glb",
+ "teile": [
+  "Schmied/NPC_Schmied_Mann.glb"
+ ],
+ "weg": [
+  "Base_PlainMale_Hands"
+ ],
+ "frisur": null,
+ "bart": "Beard_Full",
+ "haut": "NPC_Basis/Hauttoene/PlainMale_Skin_Mittel.jpg",
+ "morphs": {
+  "Kantig": 0.6
+ },
+ "farben": {},
+ "bewegungen": [
+  "ruhe",
+  "gehen",
+  "laufen",
+  "werk_hammer"
+ ]
+}
