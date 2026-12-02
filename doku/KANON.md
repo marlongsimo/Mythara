@@ -462,10 +462,12 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - **Glaube**: der Wachende (Wacht, Kapellen) · alte Mächte (Waldgott, Linde, Gezeiten) · der Rabe (einst Seelenführer).
 - **Kapitel je Ausgabe** und „Was sich zu ändern lohnt“ (Pakete A/B/C) siehe Leitfaden.
 
-## Meister-Zeichen (Nutzer, 02.12.2026)
-- Skill auf Stufe 100 → Meister-Zeichen (Schulterstück, eigener Platz „Zeichen“), Serie der 15 Modelle vom Nutzer freigegeben. Konzept: `doku/konzepte/meister-zeichen.md`. Zeitpunkt noch offen (Vorschlag 18.01.).
-- Amulette freigegeben (Nutzer 02.12.): **Bernsteinamulett** T1 (+3 Genauigkeit, Banditen-Späher ~1:150) · **Rabenanhänger** T50 (+4 Magiestärke, Akoluth ~1:200) · **Hafenanhänger** T50 (Reise nach Kielmund, 5 Ladungen, Strandräuber ~1:150) · **Berserker-Amulett** T50 (+7 Stärke, unter 30 % LP +15 % Schaden, Essen heilt 20 % weniger; Deserteure/Tjark).
-- Amulett-Modelle wie vom Nutzer gebaut (Bernstein ohne Käfer, Hafenanhänger als Anker mit türkisem Stein, Berserker als Scheibe mit Wolfszähnen); Größe am Helden 1,5-fach. Alle elf Amulett-Modelle werden als Gegenstände eingetragen, aber noch nicht live (Nutzer 02.12., über Figuren).
+## Meister-Zeichen (Nutzer, 02.12.2026) – Etappe 3 (18.01.)
+- Skill auf Stufe 100 → Meister-Zeichen (Schulterstück, eigener Platz „Zeichen“), Serie der 15 Modelle freigegeben. Konzept (verbindlich): `doku/konzepte/meister-zeichen.md` (Fassung Konzept-Chat, vom Nutzer abgesegnet).
+- Preis **25.000 Splitter** je Zeichen, **Zeichen der Splitterlande 100.000**.
+- Jedes Zeichen gibt **Boni UND einen Teleport** zu seinem Meister (unbegrenzt, 30 min Abklingzeit) – die Regel „Teleport ODER Boni“ gilt nur für Schmuck, nicht für Meister-Zeichen. Zeichen der Splitterlande teleportiert zu jedem Meister.
+- Vergabe durch Meister-NPCs (u. a. Walburga, Eckhart, Klaas, Mira, Agnes, Okko, Hartwig, Hedda, Eberhard, Gunhild, Wigand Fels) plus neu: **Bertram Harzer** (Holz, Erlengrund), **Gisela Kesselring** (Kochen, Haferstedt), **Brunhild Rothe** (Stärke/Geschick, Kaserne Grauwacht).
+- Titel je Skill, Aura nur im Stehen (abschaltbar), Geste „Meistergruß“.
 
 ## Flüssigkeit am Handy (Nutzer, 02.12.2026)
 - Sofort: Bildzeiten anonym messen (Statistik), mitwachsende Auflösung am Handy (aus bei „Grafik: scharf“), Handy-Schatten als Flecken, kürzere Sichtweite mit Nebel. Bild-Änderungen erst nach Vorher/Nachher-Freigabe.
