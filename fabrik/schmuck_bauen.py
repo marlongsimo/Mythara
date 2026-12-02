@@ -1,0 +1,198 @@
+"""Mythara Fabrik – Schmuck für die Rucksackbilder (Etappe 1): Amulette und Ringe prozedural in Blender (ohne kostenpflichtige Dienste).
+
+  <blender-python> fabrik/schmuck_bauen.py -- <ziel-ordner> [nur=<id>[,<id>…]]
+
+Schreibt je Stück <ziel-ordner>/<id>.glb. Die Rucksackbilder macht danach fabrik/symbol.py (wie bei allen Rucksackbildern):
+  <blender-python> fabrik/symbol.py -- <id>.glb img/objekte3d/schmuck/symbole/<id>.webp kipp=… dreh=…   (Winkel je Stück: WINKEL unten)
+
+Stücke (Wunsch des Nutzers über die Leitstelle, 02.12.):
+  amulett_<metall>               Kupfer, Schwarzeisen, Sterneisen, Splittereisen – je mit gefasstem, grün leuchtendem Splitter; die Fassung wird mit dem Metall prächtiger
+  ring_kupfer                    schlichter Kupferring mit grünem Splitter
+  ring_<metall>_<art>            Schwarzeisen, Sterneisen, Splittereisen × staerke (rot) / fern (grün) / magie (blau) – die Farbe des Splitters zeigt die Art
+  amulett_wacht                  „Amulett der Wacht“: Medaillon mit Wappen, Turm über drei Wellen
+  federamulett                   mythisch: dunkles Amulett mit schwarzen Rabenfedern und violettem Splitter (ersetzt das alte Bild)
+  soeldnerring                   mythisch: schwerer Siegelring aus dunklem Gold, gekreuzte Klingen, roter Stein (ersetzt das alte Bild)
+"""
+import math, os, sys
+import bpy
+import bmesh
+import numpy as np
+from mathutils import Vector, Matrix
+
+a = sys.argv[sys.argv.index("--") + 1:]; ZIEL = a[0]; opt = dict(x.split("=", 1) for x in a[1:] if "=" in x)
+NUR = set(opt["nur"].split(",")) if "nur" in opt else None
+rng = np.random.default_rng(1202)
+
+# Metalle: Grundfarbe, Glanz (wie die Barren: Kupfer rötlich, Schwarzeisen fast schwarz mit Stahlglanz, Sterneisen kühles Silberblau, Splittereisen blau durchscheinend)
+METALL = {"kupfer": ((0.80, 0.40, 0.22), 0.7, 0.32), "schwarzeisen": ((0.22, 0.23, 0.28), 0.6, 0.32), "sterneisen": ((0.74, 0.82, 0.95), 0.55, 0.22),
+          "splittereisen": ((0.35, 0.62, 1.0), 0.5, 0.2), "gold": ((0.90, 0.68, 0.25), 0.7, 0.28), "dunkelgold": ((0.55, 0.38, 0.14), 0.7, 0.3), "silber": ((0.86, 0.87, 0.92), 0.6, 0.25)}
+SPLITTER = {"gruen": (0.10, 0.95, 0.30), "rot": (1.0, 0.08, 0.05), "blau": (0.10, 0.40, 1.0), "violett": (0.60, 0.15, 1.0)}
+ART_FARBE = {"staerke": "rot", "fern": "gruen", "magie": "blau"}
+
+
+def bild(name, rgb):
+    h, w = rgb.shape[:2]; im = bpy.data.images.new(name, w, h); im.pixels.foreach_set(np.concatenate([rgb, np.ones((h, w, 1))], 2)[::-1].astype(np.float32).ravel()); im.pack(); return im
+
+
+def metall(name):
+    """Metall mit leichter Hämmerung (Textur aus Rauschen), damit es nicht wie Plastik wirkt"""
+    farbe, met, rau = METALL[name]; n = rng.normal(0, 1, (64, 64)); n = (n + np.roll(n, 1, 0) + np.roll(n, 1, 1) + np.roll(n, -1, 0)) / 4
+    tex = np.clip(np.array(farbe)[None, None, :] * (1 + 0.12 * n[..., None]), 0, 1)
+    if name == "splittereisen": tex = np.clip(tex + (np.abs(np.sin(np.mgrid[0:64, 0:64][1] / 3.0 + n * 2)) < 0.12)[..., None] * 0.35, 0, 1)   # helle Adern wie im Barren
+    m = bpy.data.materials.new("Metall_" + name); m.use_nodes = True; bs = m.node_tree.nodes["Principled BSDF"]
+    t = m.node_tree.nodes.new("ShaderNodeTexImage"); t.image = bild("metall_" + name, tex); m.node_tree.links.new(t.outputs["Color"], bs.inputs["Base Color"])
+    bs.inputs["Metallic"].default_value = met; bs.inputs["Roughness"].default_value = rau
+    if name == "splittereisen": bs.inputs["Emission Color"].default_value = (0.2, 0.45, 1.0, 1); bs.inputs["Emission Strength"].default_value = 0.25
+    return m
+
+
+def stein(farbe, glut=0.7):
+    """Leuchtender Splitter: farbig, glänzend, mit eigenem Licht (glTF emissive)"""
+    m = bpy.data.materials.new("Splitter_" + farbe); m.use_nodes = True; bs = m.node_tree.nodes["Principled BSDF"]; c = SPLITTER.get(farbe, farbe)
+    bs.inputs["Base Color"].default_value = (*[v * 0.55 for v in c], 1); bs.inputs["Roughness"].default_value = 0.08; bs.inputs["Emission Color"].default_value = (*c, 1); bs.inputs["Emission Strength"].default_value = glut
+    return m
+
+
+def einfach(name, farbe, met=0.0, rau=0.7):
+    m = bpy.data.materials.new(name); m.use_nodes = True; bs = m.node_tree.nodes["Principled BSDF"]; bs.inputs["Base Color"].default_value = (*farbe, 1); bs.inputs["Metallic"].default_value = met; bs.inputs["Roughness"].default_value = rau; return m
+
+
+teile = []
+def neu(obj, mat):
+    obj.data.materials.clear(); obj.data.materials.append(mat); teile.append(obj); return obj
+
+
+def ring_t(r, dicke, mat, lage=(0, 0, 0), dreh=(0, 0, 0), flach=1.0, n=48, m=12):
+    bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=dicke, major_segments=n, minor_segments=m, location=lage, rotation=dreh); o = bpy.context.object
+    if flach != 1.0: o.scale = (1, 1, flach)
+    return neu(o, mat)
+
+
+def kristall(hoehe, breite, mat, lage=(0, 0, 0), dreh=(0, 0, 0), seiten=6):
+    """geschliffener Splitter: Doppelspitze mit Facetten, leicht unregelmäßig"""
+    bm = bmesh.new(); oben = bm.verts.new((0, 0, hoehe * 0.6)); unten = bm.verts.new((0, 0, -hoehe * 0.4)); mitte = []
+    for k in range(seiten):
+        w = 2 * math.pi * k / seiten; r = breite * (0.85 + 0.3 * rng.random()); mitte.append(bm.verts.new((math.cos(w) * r, math.sin(w) * r, hoehe * 0.05 * (k % 2))))
+    for k in range(seiten):
+        a_, b_ = mitte[k], mitte[(k + 1) % seiten]; bm.faces.new([a_, b_, oben]); bm.faces.new([b_, a_, unten])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); me = bpy.data.meshes.new("kristall"); bm.to_mesh(me); o = bpy.data.objects.new("kristall", me); bpy.context.collection.objects.link(o)
+    o.location = lage; o.rotation_euler = dreh; return neu(o, mat)
+
+
+def zylinder(r, tiefe, mat, lage=(0, 0, 0), dreh=(0, 0, 0), n=24, skala=(1, 1, 1)):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=n, radius=r, depth=tiefe, location=lage, rotation=dreh); o = bpy.context.object; o.scale = skala; return neu(o, mat)
+
+
+def quader(gr, mat, lage=(0, 0, 0), dreh=(0, 0, 0)):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=lage, rotation=dreh); o = bpy.context.object; o.scale = gr; return neu(o, mat)
+
+
+def kette(mat, laenge=1.8, glied=0.07, spreiz=0.5, oben=1.6):
+    """Gliederkette in V-Form vom Anhänger nach oben (wie das alte Federamulett, aber aus Gliedern)"""
+    for seite in (-1, 1):
+        n = int(laenge / (glied * 1.5))
+        for i in range(n):
+            t = (i + 0.5) / n; x = seite * spreiz * t * 1.6; z = 0.55 + t * (oben - 0.55); w = math.atan2(oben - 0.55, seite * spreiz * 1.6)
+            ring_t(glied, glied * 0.28, mat, (x, 0, z), (0 if i % 2 else math.pi / 2, math.pi / 2 - w, 0), n=12, m=6)
+
+
+def anhaenger(metall_name, farbe, stufe):
+    """Anhänger mit gefasstem Splitter; stufe 0–3: Kupfer schlicht rund, Schwarzeisen mit Dornen, Sterneisen als Stern, Splittereisen aus Splittern"""
+    M = metall(metall_name); S = stein(farbe)
+    ring_t(0.42, 0.075, M, (0, 0, 0), (math.pi / 2, 0, 0), flach=1.0)                                    # Fassungsring (stehend, zur Kamera)
+    zylinder(0.36, 0.06, M, (0, 0.05, 0), (math.pi / 2, 0, 0), n=32)                                       # Rückplatte
+    kristall(0.66, 0.24, S, (0, -0.1, 0), (0, 0, 0), seiten=6)                                             # Splitter, Spitze nach oben
+    for k in range(4):                                                                                      # vier Krappen halten ihn
+        w = math.pi / 4 + k * math.pi / 2; quader((0.05, 0.05, 0.14), M, (math.cos(w) * 0.2, -0.1, math.sin(w) * 0.26), (0, -w, 0))
+    ring_t(0.09, 0.03, M, (0, 0, 0.52), (0, math.pi / 2, 0), n=16, m=6)                                    # Öse
+    if stufe >= 1:                                                                                          # Dornen am Rand
+        for k in range(8):
+            w = k * math.pi / 4; o = kristall(0.22 if stufe < 3 else 0.32, 0.05, M if stufe < 3 else S, (math.cos(w) * 0.5, 0, math.sin(w) * 0.5), (0, math.pi / 2 - w, 0), seiten=4)
+    if stufe == 2:                                                                                          # Sterneisen: zweiter, feiner Ring
+        ring_t(0.56, 0.025, M, (0, 0, 0), (math.pi / 2, 0, 0))
+    if stufe == 3:                                                                                          # Splittereisen: Splitter-Kranz in Blau
+        B = stein("blau", 1.2)
+        for k in range(5):
+            w = math.pi / 2 + (k - 2) * 0.45; kristall(0.3, 0.06, B, (math.cos(w) * 0.62, 0.02, -math.sin(w) * 0.62 - 0.05), (0, math.pi / 2 + w, 0), seiten=5)
+    return M
+
+
+def ring_stueck(metall_name, farbe, stufe):
+    M = metall(metall_name); S = stein(farbe)
+    ring_t(0.62, 0.12, M, (0, 0, 0), (0, 0, 0), flach=0.8, n=64, m=16)                                    # Ringschiene (liegend)
+    zylinder(0.3, 0.18, M, (0, -0.66, 0.14), (math.pi / 2 + 0.35, 0, 0), n=8 if stufe else 24)             # Fassung, vorn
+    kristall(0.55, 0.2, S, (0, -0.78, 0.22), (math.pi / 2 + 0.35, 0, 0), seiten=6)                          # Splitter in der Fassung, zeigt zur Kamera
+    if stufe >= 1:
+        for s in (-1, 1): kristall(0.3, 0.07, M, (s * 0.36, -0.56, 0.16), (0.3, s * 1.0, 0), seiten=4)        # Schulterdornen
+    if stufe >= 2: ring_t(0.62, 0.03, metall("gold" if stufe == 2 else "silber"), (0, 0, 0.09))            # Zierlinie
+    if stufe == 3:
+        B = stein("blau", 1.0)
+        for k in range(10): w = k * 2 * math.pi / 10; kristall(0.08, 0.025, B, (math.cos(w) * 0.62, math.sin(w) * 0.62, 0.11), seiten=4)
+
+
+def wacht():
+    """Amulett der Wacht: Medaillon, Wappen Turm über drei Wellen (erhaben), Rand mit Kerben"""
+    M = metall("silber"); D = einfach("Wacht_Grund", (0.10, 0.22, 0.5), 0.2, 0.45); W = einfach("Wacht_Gold", (0.95, 0.72, 0.3), 0.45, 0.35)
+    zylinder(0.62, 0.1, M, (0, 0, 0), (math.pi / 2, 0, 0), n=48)                                           # Medaillon
+    zylinder(0.54, 0.02, D, (0, -0.055, 0), (math.pi / 2, 0, 0), n=48)                                     # blauer Grund
+    ring_t(0.62, 0.05, W, (0, 0, 0), (math.pi / 2, 0, 0))
+    quader((0.2, 0.07, 0.42), W, (0, -0.09, 0.1))                                                          # Turm
+    for k in range(3): quader((0.06, 0.06, 0.07), W, (-0.07 + k * 0.07, -0.08, 0.33))                     # Zinnen
+    quader((0.05, 0.02, 0.09), D, (0, -0.12, 0.02))                                                        # Tor
+    for k in range(3):                                                                                      # drei Wellen unter dem Turm
+        z = -0.18 - k * 0.1; pts = [(x, -0.08, z + 0.025 * math.sin(x * 14)) for x in np.linspace(-0.36 + k * 0.05, 0.36 - k * 0.05, 18)]
+        for p, q in zip(pts, pts[1:]):
+            mid = ((p[0] + q[0]) / 2, p[1], (p[2] + q[2]) / 2); l = math.dist(p, q); w = math.atan2(q[2] - p[2], q[0] - p[0])
+            zylinder(0.03, l * 1.15, W, mid, (0, math.pi / 2 - w, 0), n=8)
+    ring_t(0.09, 0.03, W, (0, 0, 0.7), (0, math.pi / 2, 0), n=16, m=6); kette(M)
+
+
+def feder(mat, lage, dreh, laenge=0.9):
+    """Rabenfeder: flache Fahne mit Kiel, leicht gebogen"""
+    bm = bmesh.new(); n = 10; links, rechts = [], []
+    for i in range(n + 1):
+        t = i / n; z = -t * laenge; b = 0.13 * math.sin(math.pi * min(1, t * 1.15)) * (1 - 0.3 * t); x0 = 0.05 * t * t
+        links.append(bm.verts.new((x0 - b, 0.02 * t, z))); rechts.append(bm.verts.new((x0 + b * 0.8, 0.02 * t, z)))
+    for i in range(n): bm.faces.new([links[i], rechts[i], rechts[i + 1], links[i + 1]])
+    me = bpy.data.meshes.new("feder"); bm.to_mesh(me); o = bpy.data.objects.new("feder", me); bpy.context.collection.objects.link(o); o.location = lage; o.rotation_euler = dreh
+    m = o.modifiers.new("dicke", "SOLIDIFY"); m.thickness = 0.015; return neu(o, mat)
+
+
+def federamulett():
+    anhaenger("schwarzeisen", "violett", 1)
+    F = einfach("Rabenfeder", (0.10, 0.10, 0.17), 0.45, 0.22); K = einfach("Federkiel", (0.55, 0.55, 0.6), 0.2, 0.4)
+    for k, w in enumerate((-0.85, -0.42, 0, 0.42, 0.85)):                                                   # Fächer aus fünf Federn, jede mit hellem Kiel
+        lang = 1.3 - 0.18 * abs(k - 2); lage = (math.sin(w) * 0.3, 0.06 + 0.03 * abs(k - 2), -0.38 - math.cos(w) * 0.05)
+        o = feder(F, lage, (0, w, 0), lang); o.scale = (2.2, 1, 1)
+        zylinder(0.012, lang * 0.95, K, (lage[0] - math.sin(w) * lang * 0.47, lage[1] - 0.02, lage[2] - math.cos(w) * lang * 0.47), (0, w, 0), n=6)
+    kette(metall("schwarzeisen"))
+
+
+def soeldnerring():
+    M = metall("dunkelgold"); R = stein("rot", 1.0)
+    ring_t(0.62, 0.16, M, (0, 0, 0), flach=0.85, n=64, m=16)
+    zylinder(0.38, 0.16, M, (0, -0.7, 0.15), (math.pi / 2 + 0.25, 0, 0), n=8)                              # Siegelplatte, achteckig
+    zylinder(0.34, 0.05, einfach("Siegel_Grund", (0.12, 0.03, 0.03), 0.3, 0.5), (0, -0.79, 0.17), (math.pi / 2 + 0.25, 0, 0), n=8)
+    for s in (-1, 1): quader((0.06, 0.03, 0.5), metall("gold"), (0, -0.83, 0.18), (math.pi / 2 + 0.25, s * 0.75, 0))   # gekreuzte Klingen
+    kristall(0.3, 0.12, R, (0, -0.87, 0.2), (math.pi / 2 + 0.25, 0, 0))
+    for s in (-1, 1): kristall(0.16, 0.06, R, (s * 0.46, -0.5, 0.12), (math.pi / 2, 0, 0), seiten=5)
+
+
+STUECKE = {}
+for i, mt in enumerate(["kupfer", "schwarzeisen", "sterneisen", "splittereisen"]):
+    STUECKE["amulett_" + mt] = (lambda mt=mt, i=i: (anhaenger(mt, "gruen", i), kette(metall(mt))))
+STUECKE["ring_kupfer"] = lambda: ring_stueck("kupfer", "gruen", 0)
+for i, mt in enumerate(["schwarzeisen", "sterneisen", "splittereisen"], 1):
+    for art, f in ART_FARBE.items(): STUECKE[f"ring_{mt}_{art}"] = (lambda mt=mt, f=f, i=i: ring_stueck(mt, f, i))
+STUECKE["amulett_wacht"] = wacht; STUECKE["federamulett"] = federamulett; STUECKE["soeldnerring"] = soeldnerring
+
+os.makedirs(ZIEL, exist_ok=True)
+for name, bau in STUECKE.items():
+    if NUR and name not in NUR: continue
+    bpy.ops.wm.read_factory_settings(use_empty=True); teile.clear(); bau()
+    for o in teile:
+        for p in o.data.polygons: p.use_smooth = o.name.startswith(("Torus", "Cylinder")) and not o.data.materials[0].name.startswith("Splitter")
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in teile: o.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(os.path.abspath(ZIEL), name + ".glb"), export_format="GLB", use_selection=True, export_image_format="WEBP", export_apply=True, export_yup=True)
+    print("schmuck_bauen:", name, len(teile), "Teile")
