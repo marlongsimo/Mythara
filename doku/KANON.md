@@ -491,3 +491,4 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - **Levelguides je Skill ins Wiki** (Daten von Systeme, Seiten von Integration).
 - Erkenntnis: Abklingzeiten bremsen kaum (0–3 %); Engpass ist der Weg zur Bank.
 - Migration **060** (Bildzeiten: Anteil der Ruckler je Ort) eingespielt (Nutzer-Okay 02.12.); nur Auswertungsfunktion.
+- **Gastzugang abgeschaltet** (Nutzer 02.12.): keine neuen Gäste; bestehende Gäste werden zur Registrierung geführt (Fortschritt bleibt). Anonyme Anmeldung in Supabase bleibt technisch an.
