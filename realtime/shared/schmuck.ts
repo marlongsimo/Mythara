@@ -24,3 +24,14 @@ export function reiseDaten(g: string, d: Daten | undefined, rest: number): Daten
   if (!R || rest >= R.ladungen) delete x.reise; else x.reise = Math.max(0, rest); return Object.keys(x).length ? x : undefined; }
 /** Rezept-Ergebnis „reise:<gegenstand>“: am Bindestein eine Ladung auf den Reise-Schmuck */
 export const reiseZiel = (ergebnis: string): string | null => (ergebnis.startsWith("reise:") ? ergebnis.slice(6) : null);
+
+/* Regel des Nutzers (02.12.): Schmuck hat ENTWEDER Teleport ODER Boni, nie beides. Reise-Schmuck hat keine Boni und keine Abwehr,
+ * Werte-Schmuck kann nicht reisen. Geprüft im Test (test/schmuck.test.mjs) über alle Gegenstände; der Server reist mit einem Verstoß nicht. */
+type MitWerten = { bonus?: Record<string, number | undefined>; abwehr?: Record<string, number> };
+/** Trägt der Gegenstand Werte (ein Bonus oder eine Abwehr ungleich 0)? */
+export const hatWerte = (G: MitWerten | undefined): boolean => Boolean(G && [G.bonus, G.abwehr].some((w) => w && Object.values(w).some((v) => Boolean(v))));
+/** Darf g teleportieren? Nur Reise-Schmuck ohne Werte */
+export const reiseErlaubt = (g: string, G: MitWerten | undefined): boolean => Boolean(REISE_SCHMUCK[g]) && !hatWerte(G);
+/** Verstöße gegen „Teleport ODER Boni“ in der Gegenstandsliste (leer = in Ordnung) */
+export function schmuckRegelFehler(gegenstaende: Record<string, MitWerten & { name?: string }>): string[] {
+  return Object.keys(REISE_SCHMUCK).filter((g) => hatWerte(gegenstaende[g])).map((g) => `${(gegenstaende[g] && gegenstaende[g].name) || g}: Reise-Schmuck mit Boni – Schmuck hat entweder Teleport oder Boni, nie beides.`); }

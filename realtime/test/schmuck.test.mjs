@@ -66,4 +66,14 @@ console.log("\nAmulett der Wacht");
   check(SM.reiseRest(W, R("d")[0] && R("d")[0].d) === 5 && !R("d")[0].d && I.anzahlVon("d", "splitter") === 16, "nach zwei Ladungen voll: Schluss, nur 4 Splitter verbraucht (voll = ohne Merker)");
   process.env.SCHMUCK = "aus"; check(H.handwerkStart(t, "test_wacht_laden", 1) !== null, "Schalter aus: kein Aufladen"); process.env.SCHMUCK = "an"; }
 
+console.log("\nRegel: Teleport ODER Boni, nie beides (Nutzer 02.12.)");
+{ const echte = Object.fromEntries(Object.entries(GEGENSTAENDE).filter(([id]) => !id.startsWith("test_")));
+  const fehler = SM.schmuckRegelFehler(echte); check(!fehler.length, `jeder Reise-Schmuck in der Gegenstandsliste ohne Boni und Abwehr (${Object.keys(SM.REISE_SCHMUCK).join(", ")})${fehler.length ? ": " + fehler.join(" | ") : ""}`);
+  check(!SM.REISE_SCHMUCK.test_amulett && !SM.REISE_SCHMUCK.test_ring && !SM.reiseErlaubt("test_amulett", GEGENSTAENDE.test_amulett), "Werte-Schmuck kann nicht reisen");
+  /* ein Verstoß wird erkannt, und der Server reist damit nicht */
+  const W = SM.AMULETT_DER_WACHT, alt = GEGENSTAENDE[W]; GEGENSTAENDE[W] = { ...alt, bonus: { staerke: 2 } };
+  check(SM.schmuckRegelFehler(GEGENSTAENDE).length === 1 && SM.hatWerte({ abwehr: { nah: 1, fern: 0, magie: 0 } }) && !SM.hatWerte({ bonus: { staerke: 0 } }), "ein Reise-Amulett mit Boni fällt als Verstoß auf (Nullwerte zählen nicht)");
+  await laden("e", { rucksack: [W] }); check(typeof I.reiseNehmen(sb, "e", { fach: 0 }) === "string" && SM.reiseRest(W, R("e")[0].d) === 5, "Server: mit Boni kein Reiben, keine Ladung weg");
+  GEGENSTAENDE[W] = alt; check(typeof I.reiseNehmen(sb, "e", { fach: 0 }) === "object", "ohne Boni: reiben geht wieder"); }
+
 console.log(f ? `\nSchmuck: ${f} FEHLER` : "\nSchmuck: alles in Ordnung"); process.exit(f ? 1 : 0);
