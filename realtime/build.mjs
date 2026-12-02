@@ -1,10 +1,11 @@
 // Baut den Client (nach ../echtzeit, wird von GitHub Pages ausgeliefert) und den Server (nach server/dist).
 import { build } from "esbuild";
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from "node:fs";
-const v = Date.now().toString(36), aus = new URL("../echtzeit/", import.meta.url).pathname;
+import { fileURLToPath } from "node:url"; /* Windows: .pathname ergäbe „/D:/…“ (App & Desktop 02.12.) */
+const v = Date.now().toString(36), aus = fileURLToPath(new URL("../echtzeit/", import.meta.url));
 /* Namen der Gegenstände aus den Datenblättern der Figuren-Fabrik (fabrik/assets/…/datenblatt.json): eine Quelle für die Anzeigenamen.
    Fehlt der Ordner (z. B. auf einem Server ohne Fabrik), bleibt die zuletzt erzeugte Datei shared/gegenstand_namen.ts. */
-{ const { readdirSync, existsSync, statSync } = await import("node:fs"), wurzel = new URL("../fabrik/assets/", import.meta.url).pathname, namen = {};
+{ const { readdirSync, existsSync, statSync } = await import("node:fs"), wurzel = fileURLToPath(new URL("../fabrik/assets/", import.meta.url)), namen = {};
   const suche = (d) => { for (const n of readdirSync(d)) { const f = d + "/" + n; if (statSync(f).isDirectory()) suche(f); else if (n === "datenblatt.json") { try { const j = JSON.parse(readFileSync(f, "utf8")); if (j.gegenstand && j.name) namen[j.gegenstand] = j.name; } catch { /* kaputtes Datenblatt: überspringen */ } } } };
   if (existsSync(wurzel)) { suche(wurzel.replace(/\/$/, "")); const sortiert = Object.fromEntries(Object.entries(namen).sort(([a], [b]) => a.localeCompare(b)));
     writeFileSync("shared/gegenstand_namen.ts", "/* Erzeugt von build.mjs aus fabrik/assets/…/datenblatt.json – nicht von Hand ändern. Anzeigenamen je Gegenstand-ID. */\nexport const NAMEN_AUS_DATENBLAETTERN: Record<string, string> = " + JSON.stringify(sortiert, null, 1) + ";\n"); } }
@@ -39,7 +40,7 @@ await build({ entryPoints: ["client/src/welt3d/spiel.ts"], bundle: true, minify:
 writeFileSync(aus + "welt3d.html", readFileSync("client/welt3d.html", "utf8").replace("__V__", v));
 writeFileSync(aus + "figurenvorschau.html", readFileSync("character-pipeline/preview/index.html", "utf8").replace(/<head>/i, '<head>\n<meta name="robots" content="noindex, nofollow">')); /* #218: interne Vorschau nicht in die Suche */
 /* Animations-Testseite (nicht verlinkt): alle 3D-Figuren mit Bewegungen, Teilen, ausgelagerten Teilen und deren Seltenheitsstufen */
-{ const ORD = new URL("../img/figuren-echt3d/", import.meta.url).pathname, STUFEN = ["training", "gewoehnlich", "selten", "episch", "legendaer", "mythisch"], figuren = [];
+{ const ORD = fileURLToPath(new URL("../img/figuren-echt3d/", import.meta.url)), STUFEN = ["training", "gewoehnlich", "selten", "episch", "legendaer", "mythisch"], figuren = [];
   for (const f of readdirSync(ORD).filter((d) => d.endsWith(".json")).sort()) { const id = f.slice(0, -5); if (!existsSync(ORD + id + ".glb")) continue;
     const d = JSON.parse(readFileSync(ORD + f, "utf8")), teile = d.teile || {}, stufen = {}, dateien = existsSync(ORD + id + ".teile") ? readdirSync(ORD + id + ".teile") : [];
     for (const t of Object.keys(teile)) { const s = STUFEN.filter((st) => dateien.includes(`${t}.${st}.glb`)); if (s.length) stufen[t] = s; }
