@@ -53,8 +53,11 @@ const schirm = (p, x, y, h = 1.0) => p.evaluate(([x, y, h]) => { const W = windo
 try { const p = await spieler("Anna", "tok_anna_" + "x".repeat(30), [6448.5, 6436.5, "waldmark"]); p.setDefaultTimeout(240000);
   const cdp = await p.context().newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   const L = [], A = []; const T0 = Date.now(); p.on("request", (r) => { A.push({ u: new URL(r.url()).pathname, t: Date.now() - T0 }); }); p.on("requestfinished", async (r) => { try { const s = await r.sizes(); L.push({ u: new URL(r.url()).pathname, kb: s.responseBodySize / 1024, ende: Date.now() - T0 }); } catch {} });
+  await p.context().addInitScript(() => { /* Beginn des Ausblendens festhalten (Klasse „weg“ oder hidden am Ladeschirm) */ const pr = () => { const e = document.getElementById("ez-start"); if (e && !window.__ausblenden && (e.hidden || e.classList.contains("weg"))) window.__ausblenden = Date.now(); };
+    addEventListener("DOMContentLoaded", () => { new MutationObserver(pr).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["class", "hidden"] }); }); });
   await p.goto(B + S); let bereit = 0; await p.waitForFunction(() => Boolean(window.EZK && window.EZK.bereit), null, { timeout: 240000, polling: 200 }).then(() => { bereit = Date.now() - T0; });
-  await p.waitForFunction(() => { const s = document.getElementById("ez-start"); return window.EZW && window.EZW.welt3d && (!s || s.hidden); }, null, { timeout: 240000, polling: 200 }); const weg = Date.now() - T0;
+  await p.waitForFunction(() => { const s = document.getElementById("ez-start"); return window.EZW && window.EZW.welt3d && (!s || s.hidden); }, null, { timeout: 240000, polling: 200 }); const weg0 = Date.now() - T0; /* Bezug: der Beginn des Ausblendens (Marke ez:bereit) – der Ladeschirm blendet danach 0,5 s aus; die Abfrage oben kommt bis zu 200 ms später */
+  const ab = await p.evaluate(() => window.__ausblenden || 0), weg = ab ? Math.min(weg0, ab - T0) : weg0;
   const vor = L.filter((x) => x.ende <= weg), mb = +(vor.reduce((s, x) => s + x.kb, 0) / 1024).toFixed(1), fig = vor.filter((x) => /figuren-echt3d\/.*\.glb$/.test(x.u) && !/held4|\.teile\//.test(x.u));
   console.log(`MESSUNG ${JSON.stringify({ anfragen: vor.length, mb, bereitS: +(bereit / 1000).toFixed(1), ladeschirmWegS: +(weg / 1000).toFixed(1), figurenModelle: fig.length, musik: vor.some((x) => /musik\//.test(x.u)) })}`);
   if (process.env.NUR_MESSEN) throw new Error("ENDE");
