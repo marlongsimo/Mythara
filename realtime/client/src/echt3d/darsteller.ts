@@ -10,7 +10,8 @@ import * as THREE from "three";
 import { gltfLader } from "../welt3d/gltf";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { Aufladung } from "./aufladung";
-import { teilAnhaengen } from "../welt3d/teilanhaengen";
+import { teilAnhaengen, hautTeilFaerben } from "../welt3d/teilanhaengen";
+import { HAUTFARBEN } from "../../../shared/aussehen";
 
 const NEIGUNG = (35 * Math.PI) / 180;
 /** Ausschnitt um den Fußpunkt in Kameraeinheiten (m): seitlich, nach oben (erhobener Stab), nach unten (liegend) */
@@ -82,7 +83,7 @@ export class Darsteller {
   private async teilLaden(id: string, n: string): Promise<void> {
     try {
       const quelle = await teilVorlage(this.url.replace(/\.glb$/, ".teile/") + id + ".glb"); if (this.teile.has(n)) return;
-      const t = teilAnhaengen(quelle, this.wurzel, n, id); if (!t) return; t.visible = this.soll.has(n); this.teile.set(n, t); /* alle Netze des Teils (Umhänge, mehrteilige Waffen) */
+      const t = teilAnhaengen(quelle, this.wurzel, n, id); if (!t) return; if (this.hautRgb) hautTeilFaerben(t, this.hautRgb); /* #233 */ t.visible = this.soll.has(n); this.teile.set(n, t); /* alle Netze des Teils (Umhänge, mehrteilige Waffen) */
       if (/\.(legendaer|mythisch)$/.test(id)) t.traverse((o) => { const neu = o as THREE.SkinnedMesh; if (!neu.isSkinnedMesh) return; /* wie bisher: nur Skin-Teile pulsieren */ for (const m of (Array.isArray(neu.material) ? neu.material : [neu.material])) if ((m as THREE.MeshStandardMaterial).emissiveMap) PULS.add(m as THREE.MeshStandardMaterial); });
     } catch (e) { console.warn("Teil fehlt:", id, e); } finally { this.ladend.delete(n); }
   }
@@ -93,7 +94,9 @@ export class Darsteller {
       const mat = (mm.material as THREE.MeshStandardMaterial).clone(); mat.color.setRGB(f[0], f[1], f[2]); mm.material = mat; });
   }
   /** Körpertextur tauschen (Hautfarbe): eigene Textur je Hautfarbe, von fabrik/hautfarben.py */
+  private hautRgb: [number, number, number] | null = null;
   async haut(url: string): Promise<void> {
+    { const f = /\.([a-z_]+)\.webp$/.exec(url) /* …/haut/<modell>.<farbe>.webp */, H = f ? HAUTFARBEN[f[1]] : undefined; if (H) { this.hautRgb = H.rgb; for (const o of this.teile.values()) hautTeilFaerben(o, H.rgb); } } /* #233: Hautstellen der Rüstung (Löwenwacht) */
     const t = await new THREE.TextureLoader().loadAsync(url); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace;
     this.wurzel.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !/^koerper/.test(o.name)) return;
       const mat = (m.material as THREE.MeshStandardMaterial).clone(); mat.map = t; mat.needsUpdate = true; m.material = mat; });

@@ -115,7 +115,7 @@ try {
 
   console.log("Wegstein");
   await stelle(anna, 6530.5, 6430.5); const vor = lad(anna); let w = await reiben(anna, "weidenhain_linde");
-  check(w.ok && w.x === 6452.5 && w.y === 6684.5 && w.region === "weidenhain" && lad(anna) === vor - 1, `Reiben → Linde: Position vom Server, eine Ladung weniger (${vor} → ${lad(anna)})`);
+  check(w.ok && Math.floor(w.x) >= 6450 && Math.floor(w.x) <= 6453 && Math.floor(w.y) >= 6681 && Math.floor(w.y) <= 6686 && w.region === "weidenhain" && lad(anna) === vor - 1, `Reiben → Linde: Position vom Server (gestreut, Bereich 4 × 6), eine Ladung weniger (${vor} → ${lad(anna)})`);
   w = await reiben(anna, "weidenhain_linde"); check(!w.ok && /noch warm/.test(w.text || ""), "Gleich noch einmal: Abklingzeit (" + w.text + ")");
   await schlaf(4200); w = await reiben(anna, "osthof_muehle"); check(!w.ok && /Mühle/.test(w.text || ""), "Ziel Osthof ohne A3: gesperrt");
   w = await reiben(anna, "graufurt"); check(!w.ok, "Unbekanntes Ziel: abgelehnt");

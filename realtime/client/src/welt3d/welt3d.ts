@@ -17,7 +17,7 @@ import * as THREE from "three";
 import GELAENDE from "../../../welt/bibliothek/gelaende.json";
 import { bauen, gebaeudeDrehen, type Bauplan, type Gebaeude } from "./bauten";
 import { modell, istBaum, istReihe, setzeKenney, STEGE, type Typ, type KenneyModell } from "./natur";
-import { glbSetzen, glbStatt } from "./weltglb";
+import { glbSetzen, glbStatt, weltglbSchritt } from "./weltglb";
 import { zufall, MATERIALIEN } from "./teile";
 import { Figurbild } from "./figurbild";
 import { MODELLE } from "./leute3d";
@@ -310,6 +310,7 @@ export class Welt3D {
   /* ───────── Bild für Bild ───────── */
   bild() {
     const dt = Math.min(0.05, this.uhr.getDelta()), T = this.tasten, H = this.held; ZEIT.value += dt;
+    weltglbSchritt(dt, H.x, H.z); /* Animationen der Weltobjekte */
     /* fertig geladene Chunks bauen: einer je Bild, damit nichts ruckelt */
     if (this.warte.length) this.bauen(this.warte.shift()!);
     if (performance.now() > this.naechsterBlick) { this.naechsterBlick = performance.now() + 300; this.nachladen(); }

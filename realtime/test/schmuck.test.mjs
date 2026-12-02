@@ -54,6 +54,9 @@ console.log("\nKeine Herstellung: Schmuck nur als Beute (Nutzer 02.12.)");
 console.log("\nAmulett der Wacht");
 { const W = SM.AMULETT_DER_WACHT, RS = SM.REISE_SCHMUCK[W];
   check(RS.ladungen === 5 && RS.ziele.map((z) => z.name).join() === "Graufurt,Grauwacht,Passwacht" && RS.ziele.every((z) => Number.isFinite(z.x) && Number.isFinite(z.y) && z.region), "5 Ladungen, Ziele Graufurt, Grauwacht, Passwacht (mit Stelle)");
+  { const gw = RS.ziele.find((z) => z.id === "grauwacht"), vor = SM.reiseStelle(gw, () => false), burg = SM.reiseStelle(gw, (x) => x === "grauwacht_burg" || x === "grauwacht_abtei");
+    check(gw.ausgebaut && gw.ausgebaut.stufe === "burg" && vor.x === gw.x && vor.y === gw.y && burg.x === gw.ausgebaut.x && burg.y === gw.ausgebaut.y && SM.reiseStelle(gw, (x) => x === "grauwacht_abtei").y === gw.y,
+      "Grauwacht: Ankunft vor dem Tor, bis die Burg ausgebaut ist (Abtei allein reicht nicht)"); }
   await laden("c", { rucksack: [W, { g: "splitter", n: 7 }] });
   check(SM.reiseRest(W, undefined) === 5 && typeof I.reiseNehmen(sb, "c", { fach: 0 }) === "object" && SM.reiseRest(W, R("c")[0].d) === 4, "neues Amulett ist voll; reiben aus dem Rucksack: 4 übrig");
   check(I.anlegen(sb, "c", 0) === null && I.inventarVon("c").angelegt.hals === W && I.inventarVon("c").angelegtD.hals.reise === 4, "angelegt: die Ladungen gehen mit");
