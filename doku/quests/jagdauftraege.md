@@ -22,7 +22,7 @@ Die Vornamen und Nachnamen gibt es bisher nicht im Spiel, im KANON und in den Ko
 
 | Feld | Inhalt |
 |---|---|
-| `gruss` | 3 Begrüßungen (bei Thora 3, bei Kaja 3) |
+| `gruss` | je 3 Begrüßungen |
 | `erklaerung` | Bedienung: „Tipp die Tafel an, wähl einen von drei Aufträgen …“, einer auf einmal, Abgeben ist erlaubt |
 | `wacht` | Lore-Zeile über die Wacht |
 | `laeuft` | wenn ein Auftrag läuft |
