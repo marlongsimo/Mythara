@@ -1,6 +1,6 @@
 # Meister-Zeichen (verfeinert)
 
-*Grundlage: Konzept der Leitstelle vom 2.12. (claude/relaxed-sagan-erl6lf), Nutzer-Entscheidungen im KANON. Verfeinert im Konzept-Chat am 2.12., noch nicht abgesegnet.*
+*Grundlage: Konzept der Leitstelle vom 2.12. (claude/relaxed-sagan-erl6lf), Nutzer-Entscheidungen im KANON. Verfeinert im Konzept-Chat am 2.12., **vom Nutzer abgesegnet (2.12.)**.*
 
 Wer einen Skill auf **Stufe 100** bringt, kann beim passenden **Meister** sein **Meister-Zeichen** kaufen: ein Schulterstück (linke Schulter) mit Skill-Emblem und Schärpe in der Skillfarbe. Die 15 Modelle sind freigegeben.
 
@@ -11,7 +11,7 @@ Wer einen Skill auf **Stufe 100** bringt, kann beim passenden **Meister** sein *
 - Krönung: **Zeichen der Splitterlande** (alle Skills auf 100).
 
 ## Neu: Preis, Boni und Teleport (Nutzer 2.12.: Boni **und** zusätzlich Teleport o. Ä.)
-- **Preis:** **25.000 Splitter** je Zeichen (Nutzer 2.12.). Das Zeichen der Splitterlande: Vorschlag **100.000 Splitter**. Ein spürbarer Abschluss und eine Splitter-Senke für Spieler auf Höchststufe.
+- **Preis:** **25.000 Splitter** je Zeichen (Nutzer 2.12.). Das Zeichen der Splitterlande: **100.000 Splitter**. Ein spürbarer Abschluss und eine Splitter-Senke für Spieler auf Höchststufe.
 - **Jedes Zeichen gibt seine Boni und zusätzlich einen Teleport** zu seinem Meister: unbegrenzt, Abklingzeit **30 Minuten**. Die alte Regel „Teleport ODER Boni“ entfällt.
 - Das Zeichen der Splitterlande teleportiert zu **jedem** der Meister (Auswahl).
 
@@ -68,5 +68,4 @@ Holzfällerei: Meister/Meisterin der Wälder · Bergbau: der Tiefe · Schmieden:
 Einverstanden mit dem **18.1.** (Etappe 3, zusammen mit Umhängen und Rissgrube). Der neue Platz „Zeichen“ kommt dann mit.
 
 ## Offen
-- Preis des Zeichens der Splitterlande (Vorschlag 100.000).
-- Namen der drei neuen Meister (Vorschlag oben).
+- nichts Grundsätzliches; Modelle der drei neuen Meister (Figuren).
