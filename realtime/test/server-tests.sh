@@ -127,6 +127,7 @@ TESTS=(
   bildzeit
   jagd
   sammelbuch
+  gruender
   reise-pause
   schmuck
   lagerschein
