@@ -628,9 +628,9 @@ GEGENSTAENDE.amulett_der_wacht = { id: "amulett_der_wacht", name: "Amulett der W
   bild: "img/objekte3d/schmuck/symbole/amulett_wacht.webp",
   text: "Ein Amulett mit dem Zeichen der Wacht. Reibt man es, trägt es einen nach Graufurt, Grauwacht oder zur Passwacht. Am Bindestein lädt es sich wieder auf." };
 /* Etappe 1 (Nutzer 02.12., über die Leitstelle): Trollzahn-Amulett, T70 – +8 auf die Genauigkeit aller Angriffsarten, keine Abwehr.
-   Drop vom Bergtroll etwa 1 : 300 (config.ts), sichtbar erst mit dem Etappe-1-Schalter. Rucksackbild folgt von Figuren. */
+   Drop vom Bergtroll etwa 1 : 300 (config.ts), sichtbar erst mit dem Etappe-1-Schalter.  Rucksackbild von Figuren (ae96ec177). */
 GEGENSTAENDE.trollzahn_amulett = { id: "trollzahn_amulett", name: "Trollzahn-Amulett", platz: "hals", art: "Amulett", seltenheit: "selten",
-  bonus: { geschick: 8, fernAngriff: 8, genau: 8 },
+  bild: "img/objekte3d/schmuck/symbole/trollzahn_amulett.webp", bonus: { geschick: 8, fernAngriff: 8, genau: 8 },
   text: "Ein gelber Hauer an einer Lederschnur, noch rau vom Fels. Wer ihn trägt, trifft – ob mit Klinge, Pfeil oder Zauber." };
 /* #178: seltener Drop des Obersten Rabenpriesters (Rabenfokus, Modell von Figuren 3d4383bac), nur in der starken Fassung, etwa 1 : 100 je Sieg (config.ts).
    Die übrigen Boss-Drops (Umhänge, Federamulett, Söldnerring, Kompass) warten auf die Plätze Hals/Ring/Umhang (A6). */
