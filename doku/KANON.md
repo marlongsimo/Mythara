@@ -492,3 +492,4 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - Erkenntnis: Abklingzeiten bremsen kaum (0–3 %); Engpass ist der Weg zur Bank.
 - Migration **060** (Bildzeiten: Anteil der Ruckler je Ort) eingespielt (Nutzer-Okay 02.12.); nur Auswertungsfunktion.
 - **Gastzugang abgeschaltet** (Nutzer 02.12.): keine neuen Gäste; bestehende Gäste werden zur Registrierung geführt (Fortschritt bleibt). Anonyme Anmeldung in Supabase bleibt technisch an.
+- Bestehende Bankkisten (Möwenbucht, Rabenmoor, Kaue, Zunft, Mühlgraben) bleiben, wo sie sind (Nutzer 02.12.); neue Lösungen nur an den Schwachstellen. Levelguides ins Wiki.
