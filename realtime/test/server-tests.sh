@@ -123,6 +123,7 @@ TESTS=(
   fach-luecke-welt
   wiki-bauen
   essen-takt
+  jagd
   update
   update-welt
   tod-welt
