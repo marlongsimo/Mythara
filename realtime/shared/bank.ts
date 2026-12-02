@@ -78,6 +78,14 @@ export const BANKKISTEN: Bankkiste[] = [
   { id: "rabenmoor_bankkiste", name: "Bankkiste von Rabenmoor", x: 6312.5, y: 6705.15, ort: "waldmark" },
   { id: "moewenbucht_bankkiste", name: "Bankkiste der Möwenbucht", x: 6223.5, y: 7156.8, ort: "waldmark" },
   { id: "bergwerk_bankkiste", name: "Bankkiste an der Kaue", x: 7118.5, y: 5821.8, ort: "waldmark" },
+  /* Skilling-Schwachstellen (Welt 6da82c8b, welt/bankkisten.json; Stelle = Stehplatz vor der Kiste) */
+  { id: "hirsehof_bankkiste", name: "Bankkiste vom Hirsehof", x: 7574.5, y: 7563.9, ort: "waldmark" }, /* Roter Tisch (Ureisen) */
+  { id: "kamelwarte_bankkiste", name: "Bankkiste an der Kamelwarte", x: 6836.5, y: 7701.9, ort: "waldmark" }, /* Ockerstrom-Mündung (Glutwels) */
+  { id: "sturmlager_bankkiste", name: "Bankkiste im Sturmlager", x: 7294.5, y: 5355.9, ort: "waldmark" }, /* Nordklippen (Klippenbarsch, Adern) */
+  { id: "alm_bankkiste", name: "Bankkiste auf der Hohen Alm", x: 7188.5, y: 6002.9, ort: "waldmark" }, /* Kernbäume an der Hohen Alm */
+  { id: "einsiedelei_bankkiste", name: "Bankkiste an der Einsiedelei", x: 7342.5, y: 5667.9, ort: "waldmark" }, /* Spiegelsee (Bäume, Welse) */
+  { id: "passwacht_bankkiste", name: "Bankkiste der Passwacht", x: 6960.5, y: 5607.9, ort: "waldmark" }, /* Hochlande-Kräuter (Eisenhut, Nebelkraut) */
+  { id: "kraeuterhof_bankkiste", name: "Bankkiste vom Kräuterhof", x: 6416.5, y: 7067.9, ort: "waldmark" }, /* Beete am Kräuterhof */
 ];
 export const istBankkiste = (id: string): boolean => BANKKISTEN.some((k) => k.id === id);
 /** Steht man an einer Bankkiste (und nicht an einer richtigen Bank)? */
