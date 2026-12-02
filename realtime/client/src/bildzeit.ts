@@ -40,6 +40,8 @@ export function bildzeitStarten(ort: () => string, gl: WebGLRenderingContext | W
   const b = new Bildzeiten(), z = new Uint8Array(8); crypto.getRandomValues(z); const sitzung = [...z].map((x) => x.toString(16).padStart(2, "0")).join("");
   const kurz = Math.min(screen.width, screen.height), g = geraetVon(navigator.userAgent, (navigator.maxTouchPoints || 0) > 0, kurz), gpu = gpuVon(gl);
   const melden = (ende = false) => { const a = b.abschluss(); if (!a) return; senden({ t: "bildzeit", sitzung, ...g, gpu, breite: screen.width, hoehe: screen.height, dpr: Math.round(devicePixelRatio * 100) / 100, ...a, ...(ende ? { ende: true } : {}) }); };
-  let letzt = 0; const schritt = (t: number) => { letzt = bildSchritt(b, letzt, t, !document.hidden && zaehlen(), ort); requestAnimationFrame(schritt); };
+  let letzt = 0, ruheBis = 0; const schritt = (t: number) => { letzt = bildSchritt(b, letzt, t, !document.hidden && t >= ruheBis && zaehlen(), ort); requestAnimationFrame(schritt); };
+  /* Zurück aus dem Hintergrund (Leitstelle 02.12.: im Osthof oft): die Lücke ist kein Bild, und die erste Sekunde danach baut der Browser die Grafik neu auf – nicht zählen */
+  document.addEventListener("visibilitychange", () => { letzt = 0; if (!document.hidden) ruheBis = performance.now() + 1000; });
   requestAnimationFrame(schritt); setInterval(() => melden(), BILDZEIT_ALLE_MS);
   addEventListener("pagehide", () => melden(true)); document.addEventListener("visibilitychange", () => { if (document.hidden) melden(); }); }
