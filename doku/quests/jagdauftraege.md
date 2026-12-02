@@ -29,14 +29,14 @@ Die Vornamen und Nachnamen gibt es bisher nicht im Spiel, im KANON und in den Ko
 | `abschluss` | beim Abgeben eines erfüllten Auftrags |
 | `abbruch` | beim Abbrechen |
 | `leer` | wenn die Tafel leer ist |
-| `schonAuftrag` | Tafel angetippt, obwohl ein Auftrag läuft: „Du hast schon einen: {auftrag}, {n} von {m} {gegner} …“ |
+| `schonAuftrag` | Tafel angetippt, obwohl ein Auftrag läuft: „Du hast schon einen: {n} von {m} {gegner} …“ |
 | `antworten` | Knöpfe: `neu` („Ich will einen neuen ({kosten})“), `weiter` („Weiter jagen“), `kostenlos` (nur nach 1 Stunde ohne genug Marken) |
 | `bestaetigen` | Rückfrage vor dem Tausch gegen Marken (der alte Auftrag verfällt) |
 | `getauscht` | nach dem Bezahlen, vor den drei Angeboten |
 | `zuWenigMarken` | zu wenige Marken, die Stunde ist noch nicht um |
 | `kostenlosAbgegeben` | nach einer Stunde kostenlos abgegeben; erwähnt die 1,5-fachen XP |
 
-Platzhalter, die die Schnittstelle einsetzt: `{auftrag}` (Name des Auftrags), `{lohn}` (Lohn in Worten), `{n}`/`{m}` (erlegt/verlangt), `{gegner}` (Gegnerart, Mehrzahl), `{kosten}` (z. B. „5 Jagdmarken“).
+Platzhalter (Systeme, Nachricht `{t:"jagd", dialog, auftrag:{name, soll, ist}, kosten, genug, abbruchFrei}`): `{gegner}` = auftrag.name, `{n}` = ist, `{m}` = soll, `{kosten}` = kosten, `{lohn}` = Lohn in Worten.
 
 Vorgabe des Nutzers (02.12.): Es gibt keinen XP-Bonus beim Abschluss, sondern 1,5-fache XP während der Jagd. Jede Jagdmeisterin erwähnt das in ihrer Erklärung in einem Satz.
 

@@ -7,8 +7,9 @@
  *  – Grauwacht (Mitte): Thora Brenner, alt, letzte Jägerin der Burgwacht, müde, aber nicht fertig.
  *  – Glutbrunn (spät): Kaja Hornfeld, Fährtenleserin in der Wüste, knapp und trocken.
  * Die Tafeln selbst (Stellen) stehen in Systemes shared/jagd.ts (JAGD_TAFELN); hier nur, was die Jagdmeisterinnen sagen.
- * Platzhalter in den Texten (setzt die Schnittstelle ein): {auftrag} = Name des Auftrags (z. B. „Fünf Wölfe am Kreuzwald“), {lohn} = Lohn in Worten,
- * {n} / {m} = erlegt / verlangt, {gegner} = Gegnerart in der Mehrzahl (z. B. „Wölfe“), {kosten} = Preis für einen neuen Auftrag (z. B. „5 Jagdmarken“).
+ * Platzhalter (Systeme, Nachricht {t:"jagd", dialog, auftrag:{name, soll, ist}, kosten, …}): {gegner} = auftrag.name, {n} = ist, {m} = soll, {kosten} = kosten (z. B. „5 Jagdmarken“),
+ * {lohn} = Lohn in Worten. Welches Feld gilt: schonAuftrag bei offenem Auftrag; zuWenigMarken bei genug=false und abbruchFrei=false;
+ * kostenlosAbgegeben bei abbruchFrei=true; getauscht nach {t:"jagd", tat:"tauschen"}.
  * Vorgabe des Nutzers (02.12.): Wer schon einen Auftrag hat und die Tafel antippt, wird angesprochen – neuer Auftrag gegen Jagdmarken (mit Rückfrage),
  * weiter jagen, oder nach einer Stunde ohne genug Marken: Auftrag kostenlos abgeben. Kein XP-Bonus beim Abschluss, sondern 1,5-fache XP während der Jagd.
  */
@@ -22,7 +23,7 @@ export interface JagdTexte {
   /** beim Abgeben eines erfüllten Auftrags */ abschluss: string[];
   /** beim Abbrechen eines Auftrags */ abbruch: string[];
   /** wenn die Tafel gerade leer ist / alle Aufträge vergeben sind */ leer: string[];
-  /** Tafel angetippt, obwohl schon ein Auftrag läuft: die Jagdmeisterin spricht an ({auftrag}, {n}, {m}, {gegner}) */ schonAuftrag: string[];
+  /** Tafel angetippt, obwohl schon ein Auftrag läuft: die Jagdmeisterin spricht an ({n}, {m}, {gegner}) */ schonAuftrag: string[];
   /** Antworten darauf (Knöpfe) */ antworten: { neu: string; weiter: string; kostenlos: string };
   /** Rückfrage vor dem Tausch gegen Marken ({kosten}) – danach die drei Angebote */ bestaetigen: string[];
   /** nach dem Bezahlen, bevor die drei Angebote erscheinen */ getauscht: string[];
@@ -43,14 +44,14 @@ export const JAGD_MEISTERINNEN: Jagdmeisterin[] = [
         "Hast du alles erlegt, kommst du zu mir zurück, und ich zahl dich aus. Nur ein Auftrag auf einmal, sonst verliert man den Überblick.",
         "Gefällt dir einer nicht mehr, gib ihn ab. Kein Groll. Dann hängt ihn eben ein anderer.", "Und das Beste: Solange du für die Wacht jagst, lernst du anderthalbmal so schnell."],
       wacht: ["Früher ritt die Wacht jeden Morgen von Graufurt bis Weidenhain. Heute hängen wir Zettel an ein Brett neben der Mühle und hoffen, dass jemand wie du vorbeikommt. Es ist nicht dasselbe. Aber es ist etwas."],
-      laeuft: ["„{auftrag}“ – noch nicht erledigt, oder? Dann los, ich halt dir den Platz frei.",
+      laeuft: ["{gegner}, {n} von {m} – noch nicht erledigt, oder? Dann los, ich halt dir den Platz frei.",
         "Ich seh's dir an: noch nicht fertig. Die Tafel läuft dir nicht weg."],
       abschluss: ["Geschafft! Der Weg ist wieder ein bisschen sicherer. Hier, {lohn} – von der Wacht, mit Dank.",
         "Ich trag's ins Buch ein: erledigt, von dir. Und das hier gehört dir: {lohn}."],
       abbruch: ["Schon gut. Nicht jede Jagd ist deine. Ich häng den Zettel wieder an.",
         "Abgegeben ist besser als vergessen. Such dir was anderes aus."],
       leer: ["Die Tafel ist leer – ausnahmsweise. Komm später wieder, dann hängt Neues dran."],
-      schonAuftrag: ["Halt, du jagst doch schon: „{auftrag}“ – {n} von {m} {gegner}. Willst du wirklich was Neues?"],
+      schonAuftrag: ["Halt, du jagst doch schon: {n} von {m} {gegner}. Willst du wirklich was Neues?"],
       antworten: { neu: "Ich will einen neuen Auftrag ({kosten}).", weiter: "Ich jage weiter.", kostenlos: "Ich geb den Auftrag ab – kostenlos." },
       bestaetigen: ["Ein neuer Auftrag kostet {kosten}. Der alte verfällt dann, die erlegten zählen nicht mit. Sicher?"],
       getauscht: ["Abgemacht. Ich streich den alten Zettel. Hier, such dir einen von den dreien aus."],
@@ -68,14 +69,14 @@ export const JAGD_MEISTERINNEN: Jagdmeisterin[] = [
       erklaerung: ["Tafel antippen. Einen der drei Aufträge nehmen. Erlegen, was draufsteht. Zurück zu mir.",
         "Einer auf einmal. Wer zwei Fährten folgt, fängt keine.", "Auf der Jagd lernst du anderthalbmal so schnell. Das ist der Lohn, der zählt."],
       wacht: ["Die Wacht hatte hier unten mal einen Turm am Brunnen. Jetzt hat sie mich, ein Brett mit Nägeln und Fährten im Sand, die der Wind bis Mittag verweht. Wer die Wege schützt, entscheidest du, jedes Mal, wenn du einen Zettel abnimmst."],
-      laeuft: ["„{auftrag}“. Steht noch. Ich sehe keinen Sand in deinen Stiefeln, der nach Jagd aussieht.",
+      laeuft: ["{gegner}, {n} von {m}. Steht noch. Ich sehe keinen Sand in deinen Stiefeln, der nach Jagd aussieht.",
         "Zurück, bevor du fertig bist? Die Tiere zählen nicht mit dir."],
       abschluss: ["Sauber. Hier, {lohn}. Ich streich den Zettel durch.",
         "Hab deine Fährte im Sand gelesen. Ordentlich. {lohn}."],
       abbruch: ["Abgegeben. Kein Wort mehr drüber.",
         "Auch eine Entscheidung. Der Zettel hängt wieder."],
       leer: ["Nichts da. Bei der Mittagshitze jagt nicht mal der Skorpion. Morgen."],
-      schonAuftrag: ["Du hast schon einen: „{auftrag}“. {n} von {m} {gegner}. Und jetzt?"],
+      schonAuftrag: ["Du hast schon einen: {n} von {m} {gegner}. Und jetzt?"],
       antworten: { neu: "Einen neuen ({kosten}).", weiter: "Weiter jagen.", kostenlos: "Abgeben. Kostenlos." },
       bestaetigen: ["{kosten}. Der alte ist dann weg, mit allem, was du schon erlegt hast. Ja oder nein?"],
       getauscht: ["Bezahlt. Drei neue Fährten. Nimm eine."],
@@ -93,14 +94,14 @@ export const JAGD_MEISTERINNEN: Jagdmeisterin[] = [
       erklaerung: ["Die Tafel neben mir: antippen, einen von drei Aufträgen wählen. Was draufsteht, jagst du. Dann kommst du zu mir, und die Wacht zahlt.",
         "Immer nur einer zur Zeit. Und wenn dir einer über den Kopf wächst: abgeben ist keine Schande. Sterben schon.", "Und solange du für die Wacht jagst, lernst du anderthalbmal so viel. Das war schon immer so."],
       wacht: ["Fünfhundert Mann hatte die Wacht, als ich jung war. Sie ritten bis ans Meer. Jetzt bin ich die Wacht, wenn's um Wölfe geht. Und du, wenn du den Zettel nimmst."],
-      laeuft: ["„{auftrag}“. Ich warte. Ich bin gut im Warten, das hab ich gelernt.",
+      laeuft: ["{gegner}, {n} von {m}. Ich warte. Ich bin gut im Warten, das hab ich gelernt.",
         "Noch nicht fertig? Die Heide ist groß. Lass dir Zeit, aber nicht zu viel."],
       abschluss: ["Erledigt. So hat die Wacht das früher gemacht: einer nach dem anderen, bis die Wege frei sind. Hier, {lohn}.",
         "Gut gejagt. Die Abtei wird ruhiger schlafen. {lohn}, mit dem Dank einer alten Frau."],
       abbruch: ["Abgegeben. Lieber ein leerer Zettel als ein leeres Grab.",
         "Schon recht. Ich häng ihn zurück. Komm wieder, wenn du bereit bist."],
       leer: ["Heute nichts. Selbst die Heide hält manchmal still. Komm morgen wieder."],
-      schonAuftrag: ["Langsam. Du trägst schon einen Zettel: „{auftrag}“, {n} von {m} {gegner}. Was willst du?"],
+      schonAuftrag: ["Langsam. Du trägst schon einen Zettel: {n} von {m} {gegner}. Was willst du?"],
       antworten: { neu: "Ich möchte einen neuen Auftrag ({kosten}).", weiter: "Ich jage weiter.", kostenlos: "Ich gebe den Auftrag ab, ohne Kosten." },
       bestaetigen: ["Ein neuer kostet {kosten}, und der alte ist verloren, samt der Beute, die du schon gezählt hast. Willst du das?"],
       getauscht: ["So sei es. Der alte Zettel brennt im Ofen. Hier sind drei neue."],
