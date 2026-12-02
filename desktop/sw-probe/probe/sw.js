@@ -10,3 +10,13 @@ self.addEventListener("fetch", (e) => {
     return t.arrayBuffer().then((b) => new Response(b, { status: 200, headers: k }));
   }));
 });
+// Dauertest: eine Aufgabe, die 8 Minuten läuft (wie ein langer Download in EINEM Ereignis). Meldet alle 15 s, wie weit sie ist.
+self.addEventListener("message", (e) => {
+  const d = e.data || {}; if (d.t !== "lang") return;
+  e.waitUntil((async () => {
+    for (let s = 0; s <= 480; s += 15) {
+      await fetch("/bericht?" + new URLSearchParams({ h: d.h, schritt: "lang", s: String(s) }), { cache: "no-store" }).catch(() => {});
+      await new Promise((ok) => setTimeout(ok, 15000));
+    }
+  })());
+});

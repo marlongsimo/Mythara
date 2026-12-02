@@ -26,6 +26,8 @@
     await bericht({ schritt: "fertig", ergebnis: imCache > 0 && ausSpeicher === "ja" ? "ok" : "fehler", vorher, imCache: String(imCache), ausSpeicher,
       kontrolliert: String(!!navigator.serviceWorker.controller), aktiv: String(!!reg.active), quotaMB: String(Math.round((schaetz.quota || 0) / 1048576)),
       belegtMB: String(Math.round((schaetz.usage || 0) / 1048576)), dauerhaft });
+    // nur beim ersten Start: Dauertest im Service Worker anstoßen (läuft 8 Minuten weiter, die Seite bleibt offen)
+    if (vorher === "leer" && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ t: "lang", h: H });
   } catch (e) { await bericht({ schritt: "fertig", ergebnis: "ausnahme", fehler: String(e && (e.name + ": " + e.message)) }); }
 })();
 </script></body></html>

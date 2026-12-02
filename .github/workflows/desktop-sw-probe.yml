@@ -20,7 +20,7 @@ jobs:
       matrix:
         os: [macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,6 +51,7 @@ jobs:
           for lauf in 1 2; do
             "$EXE" & PID=$!
             bash $P/warten.sh "$RUNNER_OS" "$lauf" 150 || true
+            [ "$lauf" = 1 ] && bash $P/lang.sh "$RUNNER_OS"
             if [ "$RUNNER_OS" = "Windows" ]; then
               # sauber schließen (wie der Nutzer) und warten, bis auch die WebView2-Prozesse den Datenordner freigeben
               taskkill //IM riftmere.exe > /dev/null 2>&1 || true
@@ -155,6 +156,7 @@ jobs:
           for lauf in 1 2; do
             xcrun simctl launch "$GERAET" de.riftmere.app
             bash $P/warten.sh "$H" "$lauf" 120 || true
+            [ "$lauf" = 1 ] && bash $P/lang.sh "$H"
             xcrun simctl terminate "$GERAET" de.riftmere.app || true; sleep 3
           done
           echo "### $H" >> "$GITHUB_STEP_SUMMARY"; sed 's/^/    /' $P/bericht.log >> "$GITHUB_STEP_SUMMARY" || echo "(kein Bericht)" >> "$GITHUB_STEP_SUMMARY"

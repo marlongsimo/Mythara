@@ -8,6 +8,7 @@ adb shell dumpsys package com.google.android.webview | grep -m1 versionName || t
 for lauf in 1 2; do
   adb shell am start -W -n de.riftmere.app/.MainActivity
   bash "$P/warten.sh" android "$lauf" 150 || true
+  [ "$lauf" = 1 ] && bash "$P/lang.sh" android
   adb shell am force-stop de.riftmere.app; sleep 3
 done
 exit 0
