@@ -33,9 +33,9 @@ export function dateienSammeln(wurzel = WURZEL) {
   return liste;
 }
 
-/** Erst-Download eingeschaltet? Entscheidung des Nutzers 01.12.: vorerst AUS – download-stand.json trägt dann "aus": true (Notschalter):
+/** Erst-Download eingeschaltet? Nutzer 01.12.: vorerst AUS; 02.12.: AN (iOS-App 1.1 auf TestFlight) – download-stand.json trägt dann "aus": true (Notschalter):
  *  die Seiten melden keinen Service Worker an, ein schon angemeldeter meldet sich ab und leert seinen Speicher. Einschalten: hier true oder ERST_DOWNLOAD=1 beim Bauen */
-export const ERST_DOWNLOAD_AN = false;
+export const ERST_DOWNLOAD_AN = true;
 /* ───── Pakete (Leitstelle 02.12.: 18 600 Einzeldateien, meist unter 16 KB – beim Erstbesuch begrenzt die Latenz je Abruf, nicht die Leitung) ─────
  * Kleine Dateien (bis PAKET_BIS) kommen zusätzlich gebündelt in Pakete echtzeit/pakete/<name>.rpk; der Service Worker lädt beim Erstbesuch die Pakete
  * und legt die Dateien einzeln in seinen Speicher. Updates (wenige geänderte Dateien) laden weiter einzeln.

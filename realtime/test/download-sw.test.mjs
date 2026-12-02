@@ -15,7 +15,7 @@
  */
 import { createRequire } from "node:module"; import { createServer } from "node:http";
 import { mkdtempSync, mkdirSync, writeFileSync, copyFileSync, readFileSync, existsSync, rmSync } from "node:fs"; import { tmpdir } from "node:os"; import { join, extname } from "node:path";
-import { listeSchreiben } from "../werkzeug/download-liste.mjs";
+import { listeSchreiben, ERST_DOWNLOAD_AN } from "../werkzeug/download-liste.mjs";
 const require = createRequire(import.meta.url), { chromium, devices } = require("playwright");
 let fehler = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) fehler++; return ok; };
 const W = mkdtempSync(join(tmpdir(), "rift-sw-")), schreib = (p, inhalt) => { mkdirSync(join(W, p, ".."), { recursive: true }); writeFileSync(join(W, p), inhalt); };
@@ -78,8 +78,9 @@ try {
   writeFileSync(join(W, "echtzeit/download-stand.json"), JSON.stringify({ ...kopf, aus: true })); await p.reload(); await p.waitForTimeout(1500);
   const weg = await p.evaluate(async () => ({ reg: (await navigator.serviceWorker.getRegistrations()).length, speicher: (await caches.keys()).filter((k) => k.startsWith("rift-")).length }));
   check(weg.reg === 0 && weg.speicher === 0, `Notschalter „aus“: Service Worker abgemeldet, Speicher leer (${JSON.stringify(weg)})`);
-  /* so, wie er ausgeliefert wird: ausgeschaltet */
-  { listeSchreiben(W); const st = JSON.parse(readFileSync(join(W, "echtzeit/download-stand.json"), "utf8")); check(st.aus === true, "ausgeliefert ausgeschaltet: download-stand.json trägt „aus“");
+  /* so, wie er ausgeliefert wird: der Schalter ERST_DOWNLOAD_AN (seit 02.12. an) bestimmt „aus“ in download-stand.json */
+  { listeSchreiben(W); const st0 = JSON.parse(readFileSync(join(W, "echtzeit/download-stand.json"), "utf8")); check(Boolean(st0.aus) === !ERST_DOWNLOAD_AN, `ausgeliefert ${ERST_DOWNLOAD_AN ? "eingeschaltet" : "ausgeschaltet"}: download-stand.json ${ERST_DOWNLOAD_AN ? "ohne" : "trägt"} „aus“`);
+    listeSchreiben(W, false); const st = JSON.parse(readFileSync(join(W, "echtzeit/download-stand.json"), "utf8")); check(st.aus === true, "Notschalter: ausgeschaltet trägt download-stand.json „aus“");
     const c = await br.newContext(), q = await c.newPage(); await q.goto(URL0); await q.waitForTimeout(1500);
     check(await q.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length === 0 && window.EZDownload.stand() === null && window.__ereignisse.length === 0 && /abgeschaltet/.test(window.EZDownload.grund)), "ausgeschaltet: kein Service Worker, kein Ereignis, stand() null, grund „abgeschaltet“"); await c.close(); }
 } catch (e) { console.error(e); fehler++; }

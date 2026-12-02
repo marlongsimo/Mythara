@@ -8,7 +8,7 @@
  */
 import { build } from "esbuild";
 import { createRequire } from "node:module";
-import { writeFileSync, mkdirSync, existsSync, copyFileSync, rmSync } from "node:fs";
+import { writeFileSync, readFileSync, mkdirSync, existsSync, copyFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 const require = createRequire(import.meta.url), HIER = new URL(".", import.meta.url).pathname, REAL = join(HIER, ".."), WURZEL = join(REAL, "..");
 const code = (await build({ stdin: { contents: [
@@ -18,7 +18,7 @@ const code = (await build({ stdin: { contents: [
 const mod = { exports: {} }; new Function("module", "exports", "require", code)(mod, mod.exports, require); const D = mod.exports;
 const V = await import("./vorlagen.mjs");
 const BASIS = process.argv[2] || WURZEL, ZIEL = join(BASIS, "wiki"), G = D.GEGENSTAENDE;
-rmSync(ZIEL, { recursive: true, force: true }); for (const a of ["gegenstand", "beruf", "gegner", "quest", "laden"]) mkdirSync(join(ZIEL, a), { recursive: true });
+rmSync(ZIEL, { recursive: true, force: true }); for (const a of ["gegenstand", "beruf", "gegner", "quest", "laden", "levelguide"]) mkdirSync(join(ZIEL, a), { recursive: true });
 const seiten = []; const schreib = (pfad, html) => { writeFileSync(join(BASIS, pfad), html); seiten.push(pfad); };
 
 /* ───── Hilfen ───── */
@@ -74,6 +74,18 @@ for (const q of D.QUESTS.filter(sichtbar)) { const geber = (q.figuren || []).fin
 for (const L of Object.values(D.LAEDEN)) schreib(`wiki/laden/${L.id}.html`, V.laden({ id: L.id, name: L.name, ort: ORT(L.id), haendler: L.haendler, text: L.spruch,
   waren: (L.waren || []).filter((w) => G[w.g]).map((w) => ({ ...vw(w.g), preis: w.preis })) }));
 
+/* ───── Levelguides (Auftrag des Nutzers 02.12.): je Skill eine Seite aus realtime/wiki/levelguides.json (Daten von Systeme) ─────
+   Fehlt die Datei oder die Vorlage V.levelguide (Oberfläche), entstehen keine Seiten. Erwartetes Format:
+   { "stand": "…", "skills": [ { "id": "bergbau", "name": "Bergbau", "text": "…", "tipps": ["…"],
+       "abschnitte": [ { "von": 1, "bis": 15, "methode": "Kupfererz abbauen", "g": "erz_kupfer",
+                         "ort": { "name": "Mine am Osthof", "x": 6700.5, "y": 6400.5, "region": "osthof" },
+                         "bank": { "name": "Bankkiste Osthof", "felder": 40 }, "teleport": "Wegstein: Osthof",
+                         "xpDrop": 12000, "xpBank": 9000, "tipps": ["…"] } ] } ] }
+   g (optional) verlinkt den Gegenstand; ort.x/y werden zum Kartenlink (wenn die Karte einen Ort-Parameter kennt). */
+const LG_DATEI = join(HIER, "levelguides.json"), LG = existsSync(LG_DATEI) && typeof V.levelguide === "function" ? JSON.parse(readFileSync(LG_DATEI, "utf8")) : null;
+if (LG) for (const S of LG.skills || []) schreib(`wiki/levelguide/${S.id}.html`, V.levelguide({ ...S, stand: LG.stand,
+  abschnitte: (S.abschnitte || []).map((a) => ({ ...a, ding: a.g ? vw(a.g) : undefined, beruf: BERUF_NAME[S.id] || S.name })) }));
+
 /* ───── Übersichten und Start ───── */
 const kat = (art, titel, text, eintraege) => schreib(`wiki/${art}/index.html`, V.kategorie({ art, titel, text, eintraege }));
 kat("gegenstand", "Gegenstände", "Alle Waffen, Rüstungen, Werkzeuge und Rohstoffe.", Object.entries(G).sort((a, b) => a[1].name.localeCompare(b[1].name, "de")).map(([id, g]) => ({ ...vw(id), zeile: [V.SELTEN[g.seltenheit], g.art].filter(Boolean).join(" · ") })));
@@ -81,12 +93,14 @@ kat("beruf", "Berufe", "Rezepte und Level-Tabellen aller Berufe.", D.BERUFE.map(
 kat("gegner", "Gegner & Bosse", "Alle Gegner mit Stufe, Werten und Beute.", Object.entries(D.MONSTER).filter(([, M]) => !M.unsichtbar).sort((a, b) => (a[1].stufe || 0) - (b[1].stufe || 0)).map(([id, M]) => ({ id, name: M.name, bild: gbild(id), art: "gegner", zeile: `Stufe ${M.stufe ?? "–"}` })));
 kat("quest", "Quests", "Alle Quests mit Ort, Voraussetzungen, Belohnung und Lösungsweg.", D.QUESTS.filter(sichtbar).map((q) => ({ id: q.id, name: q.titel, art: "quest", zeile: q.ort })));
 kat("laden", "Läden", "Alle Händler mit Waren und Preisen.", Object.values(D.LAEDEN).map((L) => ({ id: L.id, name: L.name, art: "laden", zeile: [ORT(L.id), L.haendler].filter(Boolean).join(" · ") })));
+if (typeof V.levelguide === "function") kat("levelguide", "Levelguides", "Je Skill: Stufenbereiche, beste Methode, Ort, Bank, Teleport und XP pro Stunde.", ((LG && LG.skills) || []).map((S) => ({ id: S.id, name: "Levelguide " + S.name, art: "levelguide", zeile: S.text || "" })));  /* ohne Daten: leere Übersicht, damit der Menüpunkt nicht ins Leere führt */
 schreib("wiki/index.html", V.start({ bereiche: [
   { art: "gegenstand", titel: "Gegenstände", text: "Waffen, Rüstung, Rohstoffe", anzahl: Object.keys(G).length },
   { art: "beruf", titel: "Berufe", text: "Rezepte und Level", anzahl: D.BERUFE.length },
   { art: "gegner", titel: "Gegner & Bosse", text: "Werte und Beute", anzahl: Object.values(D.MONSTER).filter((M) => !M.unsichtbar).length },
   { art: "quest", titel: "Quests", text: "Mit Lösungsweg", anzahl: D.QUESTS.filter(sichtbar).length },
-  { art: "laden", titel: "Läden", text: "Waren und Preise", anzahl: Object.keys(D.LAEDEN).length }] }));
+  { art: "laden", titel: "Läden", text: "Waren und Preise", anzahl: Object.keys(D.LAEDEN).length },
+  ...(LG ? [{ art: "levelguide", titel: "Levelguides", text: "Schnell leveln je Skill", anzahl: (LG.skills || []).length }] : [])] }));
 
 /* ───── Suche, Stil, Sitemap ───── */
 const suche = [
@@ -94,7 +108,8 @@ const suche = [
   ...D.BERUFE.map((b) => ({ n: b.name, a: "Beruf", u: V.adresse("beruf", b.id) })),
   ...Object.entries(D.MONSTER).filter(([, M]) => !M.unsichtbar).map(([id, M]) => ({ n: M.name, a: "Gegner", u: V.adresse("gegner", id), b: gbild(id) ? "/" + gbild(id) : undefined, k: `Stufe ${M.stufe ?? "–"}` })),
   ...D.QUESTS.filter(sichtbar).map((q) => ({ n: q.titel, a: "Quest", u: V.adresse("quest", q.id), k: q.ort })),
-  ...Object.values(D.LAEDEN).map((L) => ({ n: L.name, a: "Laden", u: V.adresse("laden", L.id), k: ORT(L.id) }))];
+  ...Object.values(D.LAEDEN).map((L) => ({ n: L.name, a: "Laden", u: V.adresse("laden", L.id), k: ORT(L.id) })),
+  ...(LG ? (LG.skills || []).map((S) => ({ n: "Levelguide " + S.name, a: "Levelguide", u: V.adresse("levelguide", S.id) })) : [])];
 writeFileSync(join(ZIEL, "suche.json"), JSON.stringify(suche));
 copyFileSync(join(HIER, "wiki.css"), join(ZIEL, "wiki.css")); copyFileSync(join(HIER, "suche.js"), join(ZIEL, "suche.js"));
 const url = (p) => "https://riftmere.de/" + p.replace(/index\.html$/, "");
