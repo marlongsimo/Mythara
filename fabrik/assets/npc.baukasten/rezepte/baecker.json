@@ -1,0 +1,25 @@
+{
+ "g": "mann",
+ "kleidung": [
+  "Hemd_Langarm",
+  "Hose_Lang",
+  "Schuerze",
+  "Kopftuch"
+ ],
+ "bart": "Beard_Short",
+ "haarfarbe": "#5a3a22",
+ "haut": "Mittel",
+ "morphs": {
+  "Rund": 0.7
+ },
+ "farben": {
+  "Hemd_Langarm_Farbe": "#f2eee4",
+  "Hose_Lang_Farbe": "#d8d0c0",
+  "Schuerze_Farbe": "#f4f0e6",
+  "Kopftuch_Farbe": "#f4f0e6"
+ },
+ "bewegungen": [
+  "ruhe",
+  "gehen"
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "g": "frau",
+ "kleidung": [
+  "Gehrock",
+  "Rock_Lang",
+  "Stiefel",
+  "Kopftuch",
+  "Geldbeutel"
+ ],
+ "haut": "Hell",
+ "morphs": {
+  "Schmal": 0.3
+ },
+ "farben": {
+  "Gehrock_Farbe": "#6a2436",
+  "Gehrock_Farbe2": "#e8e0cc",
+  "Rock_Lang_Farbe": "#3a2a30",
+  "Kopftuch_Farbe": "#d4b060"
+ },
+ "bewegungen": [
+  "ruhe",
+  "gehen"
+ ]
+}

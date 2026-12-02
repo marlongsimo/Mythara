@@ -22,6 +22,15 @@ import bpy
 A = sys.argv[sys.argv.index("--") + 1:]; R = json.load(open(A[0])); ZIEL, BEW = os.path.abspath(A[1]), os.path.abspath(A[2])
 QUELLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "npc.baukasten")
 bpy.ops.wm.read_factory_settings(use_empty=True)
+# Kurzform: "g": "mann"|"frau", "kleidung": ["Hemd_Langarm", "Weste", …] → Basis, Teile und ausgeblendete Basis-Teile (Liesmich des Baukastens)
+ERSETZT = {"Hemd_Langarm": "UpperBody", "Gehrock": "UpperBody", "Hose_Lang": "LowerBody", "Rock_Lang": "LowerBody", "Stiefel": "Feet", "Handschuhe": "Hands"}
+if "g" in R:
+    G_ = "Mann" if R["g"] == "mann" else "Frau"; P_ = "PlainMale" if R["g"] == "mann" else "PlainFemale"
+    R.setdefault("basis", f"NPC_Basis/NPC_Basis_{G_}.glb")
+    R["teile"] = R.get("teile", []) + [f"{k}/{k}_{G_}.glb" for k in R.get("kleidung", [])]
+    R["weg"] = R.get("weg", []) + [f"Base_{P_}_{ERSETZT[k]}" for k in R.get("kleidung", []) if k in ERSETZT]
+    if any(k in ("Hut", "Kopftuch") for k in R.get("kleidung", [])): R["frisur"] = None      # unter Hut und Kopftuch keine Frisur (Bart bleibt)
+    if R.get("haut") and "/" not in R["haut"]: R["haut"] = f"NPC_Basis/Hauttoene/{P_}_Skin_{R['haut']}.jpg"
 
 
 def laden(pfad):
@@ -73,7 +82,11 @@ def faktoren(pfad):
     return {m["name"]: m["pbrMetallicRoughness"]["baseColorFactor"][:3] for m in jj.get("materials", []) if m.get("pbrMetallicRoughness", {}).get("baseColorFactor")}
 farben = {}
 for q in [R["basis"]] + R.get("teile", []): farben.update(faktoren(os.path.join(QUELLE, q)))
-farben.update({k: tuple(int(v[i:i + 2], 16) / 255 for i in (1, 3, 5)) for k, v in R.get("farben", {}).items()})
+lin = lambda h: tuple(((int(h[i:i + 2], 16) / 255) / 12.92 if int(h[i:i + 2], 16) / 255 <= 0.04045 else ((int(h[i:i + 2], 16) / 255 + 0.055) / 1.055) ** 2.4) for i in (1, 3, 5))
+if R.get("haarfarbe"):                                                                     # Haar und Bart (graue Textur × Farbe)
+    for k in list(farben):
+        if k.startswith(("Hair_", "Beard_")) and not k.endswith("_Deco"): farben[k] = lin(R["haarfarbe"])
+farben.update({k: lin(v) for k, v in R.get("farben", {}).items()})                        # Farben als sRGB-Hex, im glb linear
 
 # Bewegungen der Helden: Aktionen übernehmen (gleiche Knochennamen), eigene der Vorlage (Idle/Walk/Run) entfernen
 vorlage = {a.name for a in bpy.data.actions}
@@ -88,6 +101,18 @@ for name in R["bewegungen"]:   # alle Aktionen als NLA-Spuren, damit jede export
     tr = skelett.animation_data.nla_tracks.new(); tr.name = name; tr.strips.new(name, 0, bpy.data.actions[name]); tr.mute = True
 skelett.animation_data.action = None
 
+# Fürs Spiel schlank: Normalen- und Material-Karten weg (aus Spielentfernung unsichtbar, viel Grafikspeicher), Farbtexturen auf höchstens TEX Pixel
+TEX = int(R.get("textur", 512))
+for o in netze:
+    for m in o.data.materials:
+        if not m or not m.use_nodes: continue
+        nt = m.node_tree; bs = next((nd for nd in nt.nodes if nd.type == "BSDF_PRINCIPLED"), None)
+        if not bs: continue
+        for name in ("Normal", "Metallic", "Roughness"):
+            for l in list(bs.inputs[name].links): nt.links.remove(l)
+        bs.inputs["Metallic"].default_value = 0.0; bs.inputs["Roughness"].default_value = 0.85
+for b in bpy.data.images:
+    if b.size[0] > TEX: b.scale(TEX, max(1, int(b.size[1] * TEX / b.size[0])))
 bpy.ops.object.select_all(action="DESELECT"); skelett.select_set(True)
 for o in netze: o.select_set(True)
 bpy.ops.export_scene.gltf(filepath=ZIEL, export_format="GLB", use_selection=True, export_image_format="WEBP", export_animations=True, export_animation_mode="NLA_TRACKS", export_apply=False)
