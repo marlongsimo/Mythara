@@ -9,6 +9,7 @@
 import { MONSTER } from "../../shared/config";
 import { WELTKAMPF } from "../../shared/weltzonen";
 import { JAGD_REGIONEN, ABBRUCH_MARKEN, jagdAn, type JagdAngebot, type JagdLohn } from "../../shared/jagd";
+import { JAGD_MEISTERINNEN } from "../../shared/quest_jagd";
 import { jagdSenden, chatSystem } from "./welt";
 import { aktionsMenue } from "./aktionsmenue";
 
@@ -56,15 +57,28 @@ export function jagdTabKlick(t: HTMLElement): void { const b = t.closest<HTMLEle
     { text: kostet ? `Ja, abbrechen (${kostet} Jagdmarken)` : "Ja, abbrechen", sym: "✖", tat: () => jagdSenden({ tat: "abbrechen" }) }, { text: "Weiter jagen", sym: "🏹", tat: () => { /* nichts */ } }] }]); }
 const geaendert = () => dispatchEvent(new Event("ez-jagd-stand"));
 
-/** Tafel bei offenem Auftrag: die Jagdmeisterin bietet den Tausch an (neuer Auftrag statt des alten) */
+/** Tafel bei offenem Auftrag: die Jagdmeisterin der Tafel spricht an (Texte: shared/quest_jagd.ts von Quests) –
+ *  neuer Auftrag gegen Marken (mit Rückfrage), weiter jagen, oder nach der Wartezeit kostenlos abgeben; ohne genug Marken nur „weiter“. */
+const eine = (l: string[] | undefined, ersatz: string): string => (l && l.length ? l[Math.floor(Math.random() * l.length)] : ersatz);
 function schonAuftrag(tafel: string, kosten: number, genug: boolean): void {
-  const A = auftrag!, frei = abbruchFrei, geht = frei || genug;
-  const el = kasten("stand dialog", `<h2>Jagdmeisterin</h2><p class="jklein">„Du jagst doch schon ${esc(A.name)} – ${A.ist} von ${A.soll}. Willst du lieber etwas anderes? ${frei ? "Das lasse ich dir diesmal so durchgehen." : `Das kostet dich ${kosten} Jagdmarken.`}“</p>
-    <div class="jzeile"><span class="jbild">${bildTag(A.typ)}</span><div><b>${esc(A.name)}</b><div class="jbalken"><u style="width:${(Math.min(1, A.ist / Math.max(1, A.soll)) * 100).toFixed(1)}%"></u><em>${A.ist} / ${A.soll}</em></div></div></div>
-    <div class="jfuss"><span class="jmarken">✦ ${zahl(marken)} Jagdmarken</span><span class="jknoepfe"><button type="button" class="jweiter">Weiter jagen</button><button type="button" class="jabbruch"${geht ? "" : " disabled"}>Neuer Auftrag${frei ? " (kostenlos)" : ` (${kosten} Jagdmarken)`}</button></span></div>
-    ${geht ? "" : `<p class="jklein jwarn">Dafür fehlen dir Jagdmarken – nach einer Weile geht der Tausch kostenlos.</p>`}`);
-  el.querySelector(".jweiter")!.addEventListener("click", (e) => { e.stopPropagation(); zu(); });
-  el.querySelector(".jabbruch")!.addEventListener("click", (e) => { e.stopPropagation(); if (!geht) return; jagdSenden({ tat: "tauschen", id: tafel }); zu(); });
+  const A = auftrag!, frei = abbruchFrei, M = JAGD_MEISTERINNEN.find((x) => x.tafel === tafel), T = M && M.texte;
+  const kostenText = `${kosten} Jagdmarken`, fuellen = (t: string) => esc(t.replace(/\{gegner\}/g, A.name).replace(/\{n\}/g, String(A.ist)).replace(/\{m\}/g, String(A.soll)).replace(/\{kosten\}/g, kostenText));
+  const titel = esc(M ? M.figur.name : "Jagdmeisterin"), sagt = (t: string) => `<p class="jklein jrede">„${t}“</p>`;
+  const kopf = `<div class="jzeile"><span class="jbild">${bildTag(A.typ)}</span><div><b>${esc(A.name)}</b><div class="jbalken"><u style="width:${(Math.min(1, A.ist / Math.max(1, A.soll)) * 100).toFixed(1)}%"></u><em>${A.ist} / ${A.soll}</em></div></div></div>`;
+  const weiterK = `<button type="button" class="jweiter" data-j="weiter">${fuellen(T ? T.antworten.weiter : "Ich jage weiter.")}</button>`;
+  let rede: string, knoepfe: string;
+  if (frei) { rede = fuellen(eine(T && T.schonAuftrag, "Du jagst doch schon {n} von {m} {gegner}.")); knoepfe = weiterK + `<button type="button" class="jabbruch" data-j="frei">${fuellen(T ? T.antworten.kostenlos : "Ich geb den Auftrag ab – kostenlos.")}</button>`; }
+  else if (genug) { rede = fuellen(eine(T && T.schonAuftrag, "Du jagst doch schon {n} von {m} {gegner}. Willst du wirklich was Neues?")); knoepfe = weiterK + `<button type="button" class="jabbruch" data-j="neu">${fuellen(T ? T.antworten.neu : "Ich will einen neuen Auftrag ({kosten}).")}</button>`; }
+  else { rede = fuellen(eine(T && T.zuWenigMarken, "Dafür fehlen dir die Marken. Jag den alten zu Ende – oder komm später wieder.")); knoepfe = weiterK; }
+  const el = kasten("stand dialog", `<h2>${titel}</h2>${sagt(rede)}${kopf}<div class="jfuss"><span class="jmarken">✦ ${zahl(marken)} Jagdmarken</span><span class="jknoepfe">${knoepfe}</span></div>`);
+  const tauschen = (text: string[] | undefined, ersatz: string) => { chatSystem(`${M ? M.figur.name : "Jagdmeisterin"}: ${fuellen(eine(text, ersatz)).replace(/&amp;/g, "&")}`); jagdSenden({ tat: "tauschen", id: tafel }); zu(); };
+  el.addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>("[data-j]"); if (!b) return; e.stopPropagation(); const w = b.dataset.j;
+    if (w === "weiter") { zu(); return; }
+    if (w === "frei") { tauschen(T && T.kostenlosAbgegeben, "Schon gut, ich nehm ihn dir ab, kostet nichts."); return; }
+    if (w === "neu") { /* Rückfrage vor dem Bezahlen */ const k = el.querySelector(".jkasten")!;
+      k.querySelector(".jrede")!.innerHTML = `„${fuellen(eine(T && T.bestaetigen, "Ein neuer Auftrag kostet {kosten}. Der alte verfällt dann. Sicher?"))}“`;
+      k.querySelector(".jknoepfe")!.innerHTML = weiterK + `<button type="button" class="jabbruch" data-j="ja">Ja, ${esc(kostenText)} zahlen</button>`; return; }
+    if (w === "ja") tauschen(T && T.getauscht, "Abgemacht. Hier, such dir einen von den dreien aus."); });
 }
 
 /** Banner beim Abschluss (oben in der Mitte, verschwindet von selbst) */
@@ -104,7 +118,7 @@ function stil(): void { if (stilDa) return; stilDa = true; const s = document.cr
 #ez-jagd .jbalken u{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#8a5a2a,#ffb84a);text-decoration:none}
 #ez-jagd .jbalken em{position:absolute;inset:0;display:grid;place-items:center;font:700 11.5px Inter,sans-serif;font-style:normal;color:#fff3d2;text-shadow:0 1px 2px #000}
 #ez-jagd .jfuss{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
-#ez-jagd .jknoepfe{display:flex;gap:8px;flex-wrap:wrap} #ez-jagd .jweiter{padding:7px 12px;border-radius:7px;border:1.5px solid #8a6a3a;background:linear-gradient(#3a2b18,#1a120a);color:#f0d48a;font:600 12.5px Inter,sans-serif;cursor:pointer} #ez-jagd .jabbruch:disabled{opacity:.45;cursor:default} #ez-jagd .jwarn{margin:8px 0 0;color:#e0a080}
+#ez-jagd .jknoepfe{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end} #ez-jagd .jrede{font-style:italic;color:#e8d6a8;font-size:13px} #ez-jagd .jweiter{padding:7px 12px;border-radius:7px;border:1.5px solid #8a6a3a;background:linear-gradient(#3a2b18,#1a120a);color:#f0d48a;font:600 12.5px Inter,sans-serif;cursor:pointer} #ez-jagd .jabbruch:disabled{opacity:.45;cursor:default} #ez-jagd .jwarn{margin:8px 0 0;color:#e0a080}
 .tab-jagd .jtab{display:grid;justify-items:center;gap:5px;text-align:center;padding:4px 2px;color:#f3e3b5;font:13px/1.35 Inter,sans-serif}
 .tab-jagd h3{margin:0 0 2px;font:600 15px Cinzel,Georgia,serif;color:#ffe7b0;letter-spacing:.04em} .tab-jagd .jklein{margin:0;color:#b9a57c;font-size:12px}
 .tab-jagd .jbild{width:96px;height:96px;display:grid;place-items:center} .tab-jagd .jbild img{max-width:100%;max-height:100%;object-fit:contain}
