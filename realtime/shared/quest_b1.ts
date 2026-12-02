@@ -67,7 +67,7 @@ export const QUEST_B1: QuestDef = {
           "Dann schlägt sie mit mehr als Eisen zu, bis die Ladung verbraucht ist. Nur seltene Waffen halten das aus. Und am Obelisk im Nordwald gibt es einen zweiten Stein, seit der alte Friedhof Ruhe hat."],
           antworten: ["tschuess"] },
         { wenn: FERTIG, zeilen: ["Die Linde vergisst keinen, der ihr etwas gegeben hat. Sie ruft dich, wenn du sie rufst.",
-          "Und wenn der Stein müde wird: zwei Splitter zwischen die Wurzeln, und er hat wieder Kraft. Der Bindestein liegt gleich hier."], antworten: ["tschuess"] },
+          "Und wenn der Stein müde wird: zwei Splitter zwischen die Wurzeln, und er hat wieder Kraft. Der Bindestein liegt gleich hier."], antworten: ["siegelsteine", "tschuess"] },
         { wenn: { ...LAEUFT, alle: true, hat: "wegstein" }, zeilen: ["Er ist warm. Ich spür's von hier.", "Gib ihn mir – nur einen Augenblick."], antworten: ["abgeben"] },
         { wenn: { ...LAEUFT, offen: ["opfer"], anzahl: { g: "splitter", min: 250 } }, zeilen: ["Hast du die Splitter? Die Linde nimmt nur, was man gern gibt."], antworten: ["opfern", "hilfe", "tschuess"] },
         { wenn: { ...LAEUFT, offen: ["opfer"] }, zeilen: ["Zweihundertfünfzig Splitter, nicht einer weniger. Die Linde zählt mit."], antworten: ["hilfe", "tschuess"] },
@@ -82,6 +82,13 @@ export const QUEST_B1: QuestDef = {
         { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Die Linde wartet. Sie hat Zeit. Ich … weniger."] } }] },
         { id: "was_fehlt", text: "Was fehlt mir denn?", folge: [{ f: { weiter: true, zeilen: ["Erst die gesperrte Straße – ohne sie kommt keiner zu uns. Dann Holzfällerei 15 und Handwerk 10.", "Das steht auch in deinem Questlog."] } }] },
         { id: "hilfe", text: "Wie war das noch?", folge: [{ f: { weiter: true, zeilen: HILFE } }] },
+        /* Etappe 1 „Die Siegelsteine erwachen“ (Lore-Kern, KANON 02.12.): die Splittersteine sind die alten Siegelorte der Wacht */
+        { id: "siegelsteine", text: "Draußen im Land stehen große Steine mit Splittern darin. Was sind das?", folge: [{ f: { weiter: true, zeilen: [
+          "Agnes legt die Hand auf die Rinde, als müsse sie die Linde um Erlaubnis fragen.",
+          "Das sind Siegelsteine. Älter als die Wacht, älter als mein Großvater und seiner. Nach dem Krieg der Magier hat man an ihnen den ersten Riss verschlossen – einen Stein nach dem anderen, quer durchs Land.",
+          "Der Bote der Wacht ritt von Siegel zu Siegel, damit keiner einschlief. Auf seiner Karte, sagen sie, waren sie alle verzeichnet.",
+          "Seit der Himmel riss, schlafen sie. Aber sie hören noch. Gib einem davon zweihundertfünfzig Splitter, wie der Linde – dann wacht er auf, und er trägt dich zum nächsten, der schon wach ist.",
+          "Vielleicht ist das alles, was von der Wacht übrig ist: Steine, die auf jemanden warten, der sie wieder weckt."] } }] },
         { id: "opfern", text: "250 Splitter geben.", wenn: { anzahl: { g: "splitter", min: 250 } }, folge: [{ f: { erledige: ["opfer"], nehmen: [{ g: "splitter", n: 250 }], geben: [{ g: "geweihter_splitter", name: "einen geweihten Splitter" }],
           zeilen: ["Agnes legt die Splitter zwischen die Wurzeln, einen nach dem anderen. Einer bleibt in ihrer Hand – er schimmert grünlich.", "Der hier ist geweiht. Pass auf ihn auf."] } }] },
         { id: "abgeben", text: "Den Wegstein zeigen.", wenn: { hat: "wegstein" }, folge: [{ f: { abschluss: true,
