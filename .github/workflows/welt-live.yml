@@ -11,6 +11,10 @@ on:
         description: "Arbeitszweige (durch Leerzeichen getrennt; leer = nichts einmischen, nur neu bauen)"
         required: false
         default: ""
+      ohne_testpruefung:
+        description: "Nur auf ausdrückliches Wort des Nutzers: Zweige auch ohne grünen Testlauf zusammenführen"
+        required: false
+        default: "0"
 
 permissions:
   contents: write
@@ -35,6 +39,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           QUELLEN_EINGABE: ${{ github.event.inputs.quellen }}
+          OHNE_TESTPRUEFUNG: ${{ github.event.inputs.ohne_testpruefung }}
         run: |
           if [ -n "$QUELLEN_EINGABE" ]; then export QUELLEN="$QUELLEN_EINGABE"; fi
           bash .github/scripts/welt-live.sh
