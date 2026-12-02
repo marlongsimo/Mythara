@@ -891,7 +891,7 @@ const RUCKSACKBILDER: Record<string, string> = {
 for (const [id, b] of Object.entries(RUCKSACKBILDER)) if (GEGENSTAENDE[id]) { GEGENSTAENDE[id].bild = b; delete GEGENSTAENDE[id].symbol; }
 /* ───────── #170 Pets als Gegenstände (KANON fd1014fd0): im Rucksack, „Folgen lassen“ oder „Wegschicken“, in die Bank – gebunden, festes Bild ───────── */
 for (const P of Object.values(PETS)) GEGENSTAENDE[petGegenstand(P.id)] = { id: petGegenstand(P.id), name: P.name, art: "Begleiter", seltenheit: "legendaer", untauschbar: true, bild: P.bild,
-  text: `Ein kleiner Begleiter, gefunden ${P.tat}. Aus dem Rucksack heraus folgt er dir – alle sehen ihn. Gebunden: nicht handelbar.` };
+  text: P.text || `Ein kleiner Begleiter, gefunden ${P.tat}. Aus dem Rucksack heraus folgt er dir – alle sehen ihn. Gebunden: nicht handelbar.` };
 
 /* ───────── A3 Tod (doku/konzepte/tod.md): interne Werte für „die 5 wertvollsten“ – Regel des Nutzers (KANON, gegnerbeute-berufe.md a1e651530):
    Rohstoffe ohne Ladenwert ≈ 2 × Berufsstufe (Stämme, Erze, rohe Fische: Stufe zum Sammeln; Stoffe, ungespannte Bögen, Schäfte, Federsiegel: Stufe des Rezepts),
