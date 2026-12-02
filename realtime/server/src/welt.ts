@@ -8,6 +8,7 @@
  * Gemerkte Stelle: Spielerkonten melden mit „pos“ auch Weltfelder (wx, wy); beim Gehen (und alle zwei Minuten) speichert der Server sie
  * (rpg_echtzeit_position, Migration 039) und schickt sie beim nächsten Anmelden mit „ich“ (pos) zurück – auch auf einem anderen Gerät.
  */
+import { steinFreiStand } from "../../shared/splitternetzfrei";
 import { statAktiv, statSitzung, statSitzungEnde, statLadezeit } from "./statistik";
 import { handelNachricht, handelTakt, handelWeg, handelEinrichten } from "./handel";
 import { ladenVerkauf } from "./verkauf";
@@ -16,7 +17,7 @@ import { gaesteErlaubt, GAESTE_TEXT, GAESTE_CODE } from "../../shared/gaeste";
 import { istSchein } from "../../shared/lagerschein";
 import { etappe1An } from "../../shared/etappe1";
 import { REISE_SCHMUCK } from "../../shared/schmuck";
-import { splitternetzAn, splitterstein, steinGesetzt, steinFrei, steinMerker, bindenPruefen, STEIN_PREIS, type Splitterstein } from "../../shared/splitternetz";
+import { splitternetzAn, splitterstein, steinGesetzt, steinMerker, bindenPruefen, STEIN_PREIS, type Splitterstein } from "../../shared/splitternetz";
 import { Kanal, kanalRahmen } from "./kanal";
 import { WebSocket } from "ws";
 import { HELDEN, stufeAusEp } from "../../shared/config";
@@ -90,8 +91,7 @@ const wegsteinZiele = new Map<string, { x: number; y: number; region: string; bi
 /** Ziel eines Teleports (Wegstein, Freund, Heim) setzen: die Kampfwelt setzt den Helden dorthin, die Stelle ist gemerkt */
 /** #190 Ankerholm: läuft die Insel-Quest noch (neue Figur mit Merker, Lohn noch nicht abgeholt)? Dann kein Teleport, Wegstein, „zu Freund“, und beim Anmelden ans Feuer */
 /** Etappe 1: ist dieser Splitterstein für den Spieler frei? (Quest, gebunden oder Übergang vom alten Wegstein-Ziel) */
-function steinFreiFuer(nutzer: string, st: Splitterstein): boolean { const stand = (id: string) => questStand(nutzer, id);
-  return steinFrei(st, (id, wenn) => wegzielFrei(stand, { id: st.id, name: st.name, x: 0, y: 0, region: st.region, quest: id, wenn, sperre: "" }), (m) => merkerHat(nutzer, m), (alt) => { const a = wegZiel(alt); return Boolean(a && wegzielFrei(stand, a)); }); }
+function steinFreiFuer(nutzer: string, st: Splitterstein): boolean { return steinFreiStand(st, (id) => questStand(nutzer, id), (m) => merkerHat(nutzer, m)); } /* shared/splitternetzfrei.ts – gleich im Browser */
 export function ankerholmLaeuft(nutzer: string): boolean { return merkerHat(nutzer, ANKERHOLM.merker) && questStand(nutzer, ANKERHOLM.quest) !== "fertig"; }
 const INSEL_TEXT = "Von Ankerholm kommst du nur mit der Seeschwalbe weg – hilf erst der Mannschaft.";
 function teleportZiel(H: Pick<WeltHilfen, "sb">, nutzer: string, x: number, y: number, region: string): void { wegsteinZiele.set(nutzer, { x, y, region, bis: Date.now() + 120_000 }); void stelleMerken(H, nutzer, region, x, y); }

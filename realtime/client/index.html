@@ -587,10 +587,10 @@
     #ez-konto .tafel.bank { --f: 7px; }
     #ez-konto .tafel.bank .bkopf { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; } #ez-konto .tafel.bank .bkopf .breiter { flex: 1; min-width: 0; margin: 0; }
     #ez-konto .tafel.bank .bsuche { display: none; flex: 1; } #ez-konto .tafel.bank .bkopf.sucht .bsuche { display: block; } #ez-konto .tafel.bank .bkopf.sucht .breiter { display: none; }
-    #ez-konto .tafel.bank .bsuchknopf, #ez-konto .tafel.bank .breit, #ez-konto .tafel.bank .bfach, #ez-konto .tafel.bank .bmenge, #ez-konto .tafel.bank .balles, #ez-konto .tafel.bank .bplatzh {
+    #ez-konto .tafel.bank .bsuchknopf, #ez-konto .tafel.bank .breit, #ez-konto .tafel.bank .bfach, #ez-konto .tafel.bank .bmenge, #ez-konto .tafel.bank .balles, #ez-konto .tafel.bank .bplatzh, #ez-konto .tafel.bank .bschein {
       position: relative; isolation: isolate; border: 0 !important; border-radius: 0 !important; background: #6d5632 !important; box-shadow: none !important;
       clip-path: polygon(var(--f) 0, calc(100% - var(--f)) 0, 100% var(--f), 100% calc(100% - var(--f)), calc(100% - var(--f)) 100%, var(--f) 100%, 0 calc(100% - var(--f)), 0 var(--f)); }
-    #ez-konto .tafel.bank .bsuchknopf::before, #ez-konto .tafel.bank .breit::before, #ez-konto .tafel.bank .bfach::before, #ez-konto .tafel.bank .bmenge::before, #ez-konto .tafel.bank .balles::before, #ez-konto .tafel.bank .bplatzh::before {
+    #ez-konto .tafel.bank .bsuchknopf::before, #ez-konto .tafel.bank .breit::before, #ez-konto .tafel.bank .bfach::before, #ez-konto .tafel.bank .bmenge::before, #ez-konto .tafel.bank .balles::before, #ez-konto .tafel.bank .bplatzh::before, #ez-konto .tafel.bank .bschein::before {
       content: ""; position: absolute; inset: 1.5px; z-index: -1; background: radial-gradient(#241b10, #120d08); clip-path: inherit; }
     #ez-konto .tafel.bank .bsuchknopf { flex: none; width: 34px; height: 34px; margin: 0; padding: 0; display: grid; place-items: center; color: #e9cf8e; cursor: pointer; } #ez-konto .tafel.bank .bkopf.sucht .bsuchknopf { background: #ffd36a !important; }
     #ez-konto .tafel.bank .breit { width: 38px; height: 34px; color: #e9cf8e; } #ez-konto .tafel.bank .breit.an { background: #ffd36a !important; } #ez-konto .tafel.bank .breit.an::before { background: radial-gradient(#4a3a1e, #241a0c); } #ez-konto .tafel.bank .breit.neu { background: #4a3a24 !important; }
@@ -835,6 +835,17 @@
     .tab-rucksack .tfallen svg { width: 100%; height: 100%; } .tab-rucksack .tfallen.an { color: #fff0d0; border-color: #ff7a5a; background: radial-gradient(#b2361f, #5e140a); box-shadow: 0 0 10px rgba(255,110,70,.8); }
     .seitentab.tab-rucksack.tippfallen { outline: 3px solid #ff4a2e; outline-offset: -5px; box-shadow: 0 0 20px rgba(255,74,46,.7), inset 0 0 22px rgba(255,60,30,.45); }
     .ifeld .ireise { position: absolute; z-index: 2; right: 3px; bottom: 2px; min-width: 15px; padding: 0 4px; border-radius: 8px; background: rgba(20,40,70,.85); border: 1px solid #7fb4ff; color: #dcebff; font: 700 11px/15px Inter, sans-serif; text-align: center; } /* Etappe 1: Ladungen des Reise-Schmucks */
+    /* Etappe 1: Lagerscheine – Pergament-Rahmen und Schein-Zeichen (Ecke oben rechts); in der Bank der Schalter „Lagerschein“ */
+    .ifeld.schein::after, #ez-konto .tafel.bank .bfach.schein::after { content: ""; position: absolute; z-index: 3; right: 2px; top: 2px; width: 13px; height: 15px; border-radius: 2px; background: linear-gradient(#f3e3b5, #d4b97c); box-shadow: 0 0 0 1px #6a5232, 0 1px 2px rgba(0,0,0,.6); clip-path: polygon(0 0, 70% 0, 100% 25%, 100% 100%, 0 100%); }
+    /* Pergament statt dunklem Fach (Wunsch des Nutzers 02.12.): heller Grund mit Rand und Fasern, darauf der Gegenstand */
+    .tab-rucksack .traster .ifeld.schein, #ez-konto .tafel.bank .bfach.schein { background: #8a6a3a !important; }
+    .tab-rucksack .traster .ifeld.schein::before, #ez-konto .tafel.bank .bfach.schein::before { background: radial-gradient(ellipse at 50% 45%, #f4e6c2 0%, #e6d09c 55%, #c9a866 100%), repeating-linear-gradient(8deg, rgba(120,90,40,.08) 0 2px, transparent 2px 6px) !important; background-blend-mode: multiply; }
+    .tab-rucksack .traster .ifeld.schein .menge, #ez-konto .tafel.bank .bfach.schein > b { color: #3a2a12 !important; text-shadow: 0 0 2px rgba(255,240,200,.9) !important; }
+    #ez-konto .tafel.bank .bschein { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px !important; }
+    #ez-konto .tafel.bank .bschein .bssym { width: 12px; height: 15px; border-radius: 2px; border: 1.5px solid #c9a24f; clip-path: polygon(0 0, 70% 0, 100% 25%, 100% 100%, 0 100%); }
+    #ez-konto .tafel.bank .bschein.an .bssym { background: #f3e3b5; box-shadow: 0 0 6px rgba(255,211,106,.6); } #ez-konto .tafel.bank .bschein.an { color: #ffe08a; }
+    #ez-konto.scheinmodus .tafel.bank .bfach.keinschein:not(.platz) { opacity: .35; }
+    @media (max-height: 500px) { #ez-konto .tafel.bank .bschein .bptext { display: none; } }
     .tab-rucksack .traster .ifeld.gewaehlt, .tab-rucksack .traster .ifeld.ziel { background: #ffe08a; } .tab-rucksack .traster .ifeld.benutzt { background: #ffffff; } .tab-rucksack .traster .ifeld.zieht { opacity: .35; }
     .tab-stil .tinhalt { gap: 8px; } .tab-stil .kopf { gap: 10px; }
     .tab-stil .swaffe { --f: 6px; flex: none; position: relative; width: 38px; height: 38px; display: grid; place-items: center; background: #b08a3c; clip-path: polygon(var(--f) 0, calc(100% - var(--f)) 0, 100% var(--f), 100% calc(100% - var(--f)), calc(100% - var(--f)) 100%, var(--f) 100%, 0 calc(100% - var(--f)), 0 var(--f)); }
