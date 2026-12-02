@@ -493,3 +493,9 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - Migration **060** (Bildzeiten: Anteil der Ruckler je Ort) eingespielt (Nutzer-Okay 02.12.); nur Auswertungsfunktion.
 - **Gastzugang abgeschaltet** (Nutzer 02.12.): keine neuen Gäste; bestehende Gäste werden zur Registrierung geführt (Fortschritt bleibt). Anonyme Anmeldung in Supabase bleibt technisch an.
 - Bestehende Bankkisten (Möwenbucht, Rabenmoor, Kaue, Zunft, Mühlgraben) bleiben, wo sie sind (Nutzer 02.12.); neue Lösungen nur an den Schwachstellen. Levelguides ins Wiki.
+
+## Aggro wie OSRS (Entscheidung des Nutzers 02.12.)
+- Gegner in der offenen Welt greifen einen Helden nur noch von selbst an, wenn dessen Kampfstufe höchstens doppelt so hoch ist wie die Stufe des Gegners (wie OSRS).
+- Ausnahme: Der Mooshocker bleibt nach „Der stille Rain“ aggressiv, unabhängig vom Level.
+- Gegner, die bisher nicht aggressiv waren, bleiben friedlich. Die 15-Minuten-Aggrozeit bleibt.
+- Die Farbe hinter der Gegnerstufe zeigt nur die Gefahr an, sie steuert keine Aggro.
