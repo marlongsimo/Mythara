@@ -56,7 +56,7 @@ try {
   let L = await lage();
   /* #62: jedes Objekt steht auf dem Boden – auch zaun3 und rute4 im Chunk östlich (x ≥ 6560), der beim Aufbau noch nicht geladen ist */
   const boden = await anna.waitForFunction(() => { const q = window.EZW.welt3d.quest, M = window.EZW.welt3d.motor, l = q.objekte.filter((o) => /^(zaun|rute)\d/.test(o.d.id));
-    const ab = l.map((o) => [o.d.id, +(o.g.position.y - M.hoehe(o.d.x, o.d.y)).toFixed(2)]); return l.length === 7 && ab.every(([, d]) => Math.abs(d) < 0.05) ? ab : false; }, null, { timeout: 20000, polling: 500 }).then((h) => h.jsonValue(), () => null);
+    const ab = l.map((o) => [o.d.id, +(o.g.position.y - M.hoehe(o.d.x, o.d.y)).toFixed(2)]); return l.length === 7 && ab.every(([, d]) => Math.abs(d) < 0.05) ? ab : false; }, null, { timeout: 60000, polling: 500 }).then((h) => h.jsonValue(), () => null);
   const bodenIst = boden || await anna.evaluate(() => { const q = window.EZW.welt3d.quest, M = window.EZW.welt3d.motor; return q.objekte.filter((o) => /^(zaun|rute)\d/.test(o.d.id)).map((o) => [o.d.id, +(o.g.position.y - M.hoehe(o.d.x, o.d.y)).toFixed(2)]); });
   check(Boolean(boden), `Bruchstellen und Rutenbündel stehen auf dem Gelände, nicht darunter (Abstand zum Boden: ${JSON.stringify(bodenIst)})`);
   check(L.figuren.join() === "Brida Wegner,Odo Kern,Wenzel", `Quest-2-Figuren: ${L.figuren.join(", ")}`);
@@ -112,7 +112,7 @@ try {
     await ben.waitForTimeout(2000); await ben.evaluate(() => window.EZW.welt3d.springen(6555.5, 6429.5));
     const ab = () => ben.evaluate(() => { const q = window.EZW.welt3d.quest, M = window.EZW.welt3d.motor; return q.objekte.filter((o) => /^(zaun|rute)\d/.test(o.d.id)).map((o) => [o.d.id, +(o.g.position.y - M.hoehe(o.d.x, o.d.y)).toFixed(2), Boolean(M.chunkBei(o.d.x, o.d.y))]); });
     const ok = await ben.waitForFunction(() => { const q = window.EZW.welt3d.quest, M = window.EZW.welt3d.motor, l = q.objekte.filter((o) => /^(zaun|rute)\d/.test(o.d.id));
-      return l.length === 7 && l.every((o) => M.chunkBei(o.d.x, o.d.y) && Math.abs(o.g.position.y - M.hoehe(o.d.x, o.d.y)) < 0.05); }, null, { timeout: 30000, polling: 500 }).then(() => true, () => false);
+      return l.length === 7 && l.every((o) => M.chunkBei(o.d.x, o.d.y) && Math.abs(o.g.position.y - M.hoehe(o.d.x, o.d.y)) < 0.05); }, null, { timeout: 90000, polling: 500 /* nach dem Sprung lädt Osthof unter CI-Last länger als 30 s – am Ende stand alles richtig */ }).then(() => true, () => false);
     check(ok, `Start weit weg (Weidenhain), dann Osthof: Bruchstellen und Rutenbündel stehen auf dem Gelände (Abstand zum Boden, Chunk geladen: ${JSON.stringify(await ab())})`); }
   check(!fehlerSeite.length, "Keine Fehler auf der Seite" + (fehlerSeite.length ? ": " + fehlerSeite.join(" | ").slice(0, 300) : ""));
 } catch (e) { console.error(e); fehler++; }

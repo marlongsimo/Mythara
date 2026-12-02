@@ -85,6 +85,6 @@ HANDWERK_QUEST.pruefen = (nutzer, r) => motorSperre(nutzer, "herstellen", r.id, 
 HANDWERK_QUEST.schalter = (nutzer, id) => schalterAn(nutzer, id);   /* Werkstätten mit Quest-Schalter (Bindestein an der Linde nach B1) */
 HANDWERK_QUEST.weiter = (nutzer, r) => { const q = QUESTS.find((x) => x.id === r.quest); if (!q) return false; const st = qStand(nutzer, q.id);
   return q.schritte.some((S) => S.ereignis.art === "herstellen" && S.ereignis.rezept === r.id && QB.moeglich(q, st, S.id)); };
-HANDWERK_QUEST.fertig = (nutzer, r) => { const sb = sbJe.get(nutzer); if (sb) motorEreignis(sb, nutzer, { art: "herstellen", rezept: r.id }); };
+HANDWERK_QUEST.fertig = (nutzer, r) => { const sb = sbJe.get(nutzer); if (sb) motorEreignis(sb, nutzer, { art: "herstellen", rezept: r.wie || r.id /* #221: Rucksack-Weg zählt wie die Werkbank */ }); };
 /** Nur für Tests: Speicher leeren */
 export function questsVergessen(): void { motorVergessen(); hoerer.clear(); }

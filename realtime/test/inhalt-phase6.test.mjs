@@ -40,7 +40,9 @@ function beute(typ, n) { const s = Sim.welt(7, 99999, true); s.wesen = s.wesen.f
 const nahe = (ist, soll, rel = 0.35) => Math.abs(ist - soll) <= Math.max(3, soll * rel);
 { const { zaehl: Z, n } = beute("oberster_rabenpriester", 16000); /* 16 000 statt 4 000 Würfe: der Rabenfokus (#178) verschiebt die Zufallsfolge, bei 4 000 lag „@episch“ knapp außerhalb */
   check(Z.splitter.mal === n && Z.rabenfedern.mal === n && Math.abs(Z.splitter.n / n - 450) < 15 && Math.abs(Z.rabenfedern.n / n - 17.5) < 1.5, `Oberster: Splitter immer (Schnitt ${Math.round(Z.splitter.n / n)}, Ziel 450), Rabenfedern immer`);
-  check(nahe(Z.splitterkern ? Z.splitterkern.mal : 0, n / 64) && nahe((Z["@selten"] || { mal: 0 }).mal, n / 16) && nahe((Z["@episch"] || { mal: 0 }).mal, n / 64), `Splitterkern ≈ 1/64 (${(Z.splitterkern || { mal: 0 }).mal} von ${n}), Selten ≈ 1/16, Episch ≈ 1/64`);
+  /* #226: statt „@selten“/„@episch“ feste Teile aus der Beutetabelle – gezählt werden alle Teile der jeweiligen Zeile */
+  const tab = (sel) => (M.BEUTE_TABELLE.oberster_rabenpriester[sel] || []).reduce((s, g) => s + (Z[g] ? Z[g].mal : 0), 0), sel = tab("selten"), epi = tab("episch");
+  check(nahe(Z.splitterkern ? Z.splitterkern.mal : 0, n / 64) && nahe(sel, n / 16) && nahe(epi, n / 64), `Splitterkern ≈ 1/64 (${(Z.splitterkern || { mal: 0 }).mal} von ${n}), Selten ≈ 1/16 (${sel}), Episch ≈ 1/64 (${epi})`);
   check(nahe((Z.federsiegel || { mal: 0 }).mal, n * 0.1) && nahe((Z.barren_sterneisen || { mal: 0 }).mal, n * 0.18), "Ressourcen: Sterneisen 18 %, Federsiegel 10 %"); }
 { const { zaehl: Z, n } = beute("rabenpriester_akoluth", 6000); check(nahe((Z.federsiegel || { mal: 0 }).mal, n / 12) && nahe((Z.rabenfedern || { mal: 0 }).mal, n * 0.6), `Akoluth: Federsiegel ≈ 1/12 (${(Z.federsiegel || { mal: 0 }).mal} von ${n}), Rabenfedern 60 %`);
   check(Z.c2_federsiegel && Z.c2_federsiegel.mal === n, "in C2 garantiert: eigener Wurf mit „nur: c2_federsiegel“ (der Server gibt ihn nur im Questschritt)"); }

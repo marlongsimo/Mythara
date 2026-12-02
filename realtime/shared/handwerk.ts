@@ -44,6 +44,8 @@ export interface Werkstatt { id: string; station: WeltStation; x: number; y: num
   /** nur von hier aus bedienbar (Weltfelder x0, y0, x1, y1) – wo das Gehraster die Seite nicht kennt, etwa ein Schuppen, der im Raster ein voller Block ist (#57) */ bereich?: [number, number, number, number];
   /** #167 Zunft: nutzbar erst ab dieser Berufsstufe (sonst gesperrt) */ beruf?: { id: string; level: number };
   /** eigener Name statt des Stationsnamens (#167: Schmelzofen und Brennofen arbeiten wie die Esse) */ name?: string }
+/** Esse und Amboss in Schmieden (dorf_schmiede_01): Lage aus dem Bauplan – Esse = Kamin über dem Essenblock (x −1,6, d 2,2), Amboss = Möbel (x 1,4, d 2,4) –
+ *  also Gebäude-Ursprung + (−1,6 | −2,2) bzw. (+1,4 | −2,4). Prüft test/werkstatt-modelle.test.mjs (#227: in Lehmfurt, Kielmund und im Bergwerk standen sie in der Tür). */
 export const WERKSTAETTEN: Werkstatt[] = [
   { id: "esse", station: "esse", x: STATIONEN.esse.x, y: STATIONEN.esse.y, ort: "waldmark" },
   { id: "amboss", station: "amboss", x: STATIONEN.amboss.x, y: STATIONEN.amboss.y, ort: "waldmark" },
@@ -92,6 +94,7 @@ export interface Rezept { id: string; station: StationId; ergebnis: string; leve
   /** #180: Laden an der Waffe (ergebnis „ladung:@waffe“) mit dieser Art – z. B. „gruen“ (Grünlicht-Kern) */ ladungArt?: LadungArt;
   /** #180 Aufwertung (Fellfutter, Chitinplatten, Wachtstahl): das Ergebnis übernimmt die Daten (gebunden) der ersten Zutat – dem Stück, das aufgewertet wird */ aufwertung?: boolean;
   /** Waffe laden (ergebnis „ladung:@waffe“ / „entladen:@waffe“): nur für eine angelegte Waffe dieser Seltenheit (Phase 5b) */ fuer?: string;
+  /** #221: zählt für Quests wie dieses Rezept (Rucksack-Weg derselben Sache: Spannen = die Waffe, Sehne von Hand = Bogensehne) */ wie?: string;
   /** #221: dieses Werkzeug muss im Rucksack liegen (wird nicht verbraucht), z. B. „messer“ zum Schnitzen im Rucksack */ werkzeug?: string;
   /** Station mit Wartezeit (Räucherhütte, #102): die Zutaten gehen sofort hinein, nach so vielen Sekunden holt man alles ab (XP beim Abholen, brennt nicht an); ein Auftrag je Spieler */ warten?: number }
 export const REZEPTE: Rezept[] = [];
@@ -99,7 +102,7 @@ export const REZEPTE: Rezept[] = [];
 export type WerkTat = "ofen" | "haemmern" | "weben" | "schnitzen" | "fuegen" | "messer" | "spannen";
 /** #221: im Rucksack mit dem Messer schnitzen („messer“, Bewegung „schnitzen“) bzw. die Sehne auf den Bogen ziehen („spannen“, Bewegung „bogen_spannen“) */
 export const werkTat = (r: { station: StationId; gruppe: string; werkzeug?: string; zutaten?: Zutat[] }): WerkTat => r.station === "hand" && r.werkzeug === MESSER ? "messer"
-  : r.station === "hand" && (r.zutaten || []).some((z) => z.g.includes("bogensehne")) ? "spannen" : r.station === "esse" || r.station === "feuer" || r.station === "backofen" || r.station === "herd" ? "ofen" : r.station === "kessel" || r.station === "brunnen" ? "fuegen" : r.station === "amboss" ? "haemmern" : r.station === "hand" || r.station === "bindestein" ? "fuegen"
+  : r.station === "hand" && (r.zutaten || []).some((z) => z.g.includes("bogensehne")) ? "spannen" : r.station === "hand" && r.gruppe === "Sehne und Garn" ? "weben" : r.station === "esse" || r.station === "feuer" || r.station === "backofen" || r.station === "herd" ? "ofen" : r.station === "kessel" || r.station === "brunnen" ? "fuegen" : r.station === "amboss" ? "haemmern" : r.station === "hand" || r.station === "bindestein" ? "fuegen"
   : ["Sehne und Garn", "Leder", "Stoff"].includes(r.gruppe) ? "weben" : /Kapuze|Hose|Rock|Wams|Robe/.test(r.gruppe) ? "fuegen" : "schnitzen";
 /** #221: das Werkzeug zum Schnitzen im Rucksack (Gegenstand trägt die Integration ein) */
 export const MESSER = "messer";
@@ -109,6 +112,8 @@ const dazu = (r: Rezept) => { if (!REZEPTE.some((x) => x.id === r.id)) REZEPTE.p
 
 /* Vorstufen */
 dazu({ id: "bogensehne", station: "werkbank", ergebnis: "bogensehne", level: 1, zutaten: [{ g: ["flachs"], n: 1 }], xp: SEHNE_XP, ticks: 2, stufe: 0, gruppe: "Sehne und Garn" });
+/* #221 (Nutzer 1.12.): die Sehne auch von Hand im Rucksack – ohne Werkzeug, im Stehen, 2 Ticks, gleiche XP wie an der Werkbank */
+dazu({ id: "bogensehne_hand", station: "hand", ergebnis: "bogensehne", level: 1, zutaten: [{ g: ["flachs"], n: 1 }], xp: SEHNE_XP, ticks: 2, stufe: 0, gruppe: "Sehne und Garn", wie: "bogensehne" });
 dazu({ id: "garn", station: "werkbank", ergebnis: "garn", level: 1, zutaten: [{ g: ["hanf"], n: 1 }], xp: GARN_XP, ticks: 2, stufe: 0, gruppe: "Sehne und Garn" });
 for (let t = 0; t < 6; t++) {
   dazu({ id: "barren_" + ERZ[t], station: "esse", ergebnis: "barren_" + ERZ[t], level: LV[t], zutaten: [{ g: ["erz_" + ERZ[t]], n: ERZ_JE_BARREN[t] }, { g: HOLZ.slice(Math.max(0, t - 2)), n: 1 }],
@@ -152,9 +157,9 @@ for (const [gruppe, station, ids, versatz, zut] of FAMILIEN) for (let t = 1; t <
   const level = Math.min(99, LV[t] + versatz), xp = r5(0.5 * z.reduce((s, [e, n]) => s + wert(e, t) * n, 0)), teil = zwischenteil(g);
   if (teil) { /* #221 (Nutzer 1.12.): im Rucksack zweistufig wie in OSRS – Messer + Stamm → ungespannter Bogen / Armbrustschaft, dann die Sehne darauf (je 2 Ticks, nur im Stehen);
        die XP verteilen sich, zusammen so viel wie an der Werkbank. An der Werkbank: Stamm + Sehne in einem Schritt (unten), ohne Messer und ohne Zwischenstufe */
-    const ohneSehne = z.filter(([e]) => e !== "N"), xpA = r5(xp * 0.6);
+    const ohneSehne = z.filter(([e]) => e !== "N"), xpA = Math.floor(xp / 2); /* #221 (Nutzer 1.12.): Schnitzen und Spannen je die Hälfte – zusammen genau die Werkbank */
     dazu({ id: teil, station: "hand", ergebnis: teil, level, zutaten: ohneSehne.map(([e, n]) => ({ g: [einheit(e, t)], n })), werkzeug: MESSER, xp: xpA, ticks: 2, stufe: t, gruppe });
-    dazu({ id: g + "_spannen", station: "hand", ergebnis: g, level, zutaten: [{ g: [teil], n: 1 }, { g: ["bogensehne"], n: 1 }], xp: xp - xpA, ticks: 2, stufe: t, gruppe }); }
+    dazu({ id: g + "_spannen", station: "hand", ergebnis: g, level, zutaten: [{ g: [teil], n: 1 }, { g: ["bogensehne"], n: 1 }], xp: xp - xpA, ticks: 2, stufe: t, gruppe, wie: g }); }
   dazu({ id: g, station, ergebnis: g, level, zutaten: z.map(([e, n]) => ({ g: [einheit(e, t)], n })), xp, ticks: 3 + 2 * einheiten, stufe: t, gruppe }); }
 /* #221 (Nutzer 1.12.): das Messer am Amboss aus 1 Kupferbarren (Schmieden 1), der Trainingsbogen an der Werkbank ab Handwerk 1 in einem Schritt */
 dazu({ id: "messer", station: "amboss", ergebnis: "messer", level: 1, zutaten: [{ g: ["barren_kupfer"], n: 1 }], xp: r5(0.5 * EXP[0] * ERZ_JE_BARREN[0]), ticks: 5, stufe: 0, gruppe: "Werkzeug" });
@@ -170,9 +175,11 @@ dazu({ id: "muehlenachslager", station: "amboss", ergebnis: "muehlenachslager", 
    je 2 Ticks, gleiches Level, XP aufgeteilt (60 % Schnitzen, Rest Spannen) – auch Rezepte, die nach den Familien eingetragen werden (Trainingsbogen) */
 for (const w of [...REZEPTE]) { const teil = zwischenteil(w.ergebnis); if (w.station !== "werkbank" || !teil || w.quest || REZEPTE.some((r) => r.station === "hand" && r.ergebnis === teil)) continue;
   const ohneSehne = w.zutaten.filter((z) => !z.g.includes("bogensehne")), sehne = w.zutaten.find((z) => z.g.includes("bogensehne")); if (!sehne || !ohneSehne.length) continue;
-  const xpA = r5(w.xp * 0.6);
+  const xpA = Math.floor(w.xp / 2); /* je die Hälfte (s. o.) */
   dazu({ id: teil, station: "hand", ergebnis: teil, level: w.level, zutaten: ohneSehne.map((z) => ({ g: [...z.g], n: z.n })), werkzeug: MESSER, xp: xpA, ticks: 2, stufe: w.stufe, gruppe: w.gruppe });
-  dazu({ id: w.ergebnis + "_spannen", station: "hand", ergebnis: w.ergebnis, level: w.level, zutaten: [{ g: [teil], n: 1 }, { g: ["bogensehne"], n: sehne.n }], xp: w.xp - xpA, ticks: 2, stufe: w.stufe, gruppe: w.gruppe }); }
+  dazu({ id: w.ergebnis + "_spannen", station: "hand", ergebnis: w.ergebnis, level: w.level, zutaten: [{ g: [teil], n: 1 }, { g: ["bogensehne"], n: sehne.n }], xp: w.xp - xpA, ticks: 2, stufe: w.stufe, gruppe: w.gruppe, wie: w.id }); }
+/** #221: Rucksack-Rezepte aus einem einzelnen Gegenstand ohne Werkzeug (Flachs → Bogensehne von Hand) – für eine Aktion am Gegenstand selbst */
+export const rucksackRezepteFuer = (g: string): Rezept[] => REZEPTE.filter((x) => x.station === "hand" && !x.werkzeug && x.zutaten.length === 1 && x.zutaten[0].g.includes(g));
 /** #221 Bugfix: was „Benutzen auf“ sagt, wenn a und b zusammen kein Rucksack-Rezept ergeben (statt nur „Nichts Interessantes passiert.“) */
 export function benutzenHinweis(a: string, b: string): string {
   const stamm = (g: string) => /^stamm_/.test(g), teil = (g: string) => /^ungespannt_|^schaft_/.test(g), [x, y] = a === MESSER ? [a, b] : [b, a];
@@ -192,10 +199,14 @@ export const PFLANZEN: Record<PflanzenArt, PflanzenDef> = {
   hanf: { art: "hanf", name: "Hanf", level: 1, xp: 0, lo: 200, hi: 255, fall: 0.3, nachwachsen: 15, ertrag: "hanf", modell: P + "hanf.glb", leer: P + "hanf-geerntet.glb", hoehe: 1.3 },
 };
 export interface Pflanze { id: string; art: PflanzenArt; x: number; y: number }
-/** Osthof: Flachs auf dem westlichen, Hanf auf dem mittleren Acker (je 8 Pflanzen) */
+/** Osthof: Flachs auf dem westlichen, Hanf auf dem mittleren Acker (je 8 Pflanzen); dazu der Heckenhof (je 8) */
 export const PFLANZEN_STANDORTE: Pflanze[] = [
   ...[6506.5, 6509.5, 6512.5, 6515.5].flatMap((x, i) => [6412.5, 6416.5].map((y, j) => ({ id: `flachs_${i * 2 + j + 1}`, art: "flachs" as const, x, y }))),
   ...[6546.5, 6549.5, 6552.5, 6555.5].flatMap((x, i) => [6410.5, 6414.5].map((y, j) => ({ id: `hanf_${i * 2 + j + 1}`, art: "hanf" as const, x, y }))),
+  /* Heckenhof (Wunsch des Nutzers 1.12.: „Heckenhof pflückbar machen“): Acker südlich des Zauns, Felder von Welt (jede zweite Spalte frei als Gasse,
+     Reihe 6815 frei am Zaun, Vogelscheuche und die Krähen-Stelle von „Saat und Krähen“ frei) – Flachs im Westen, Hanf im Osten, je 8 */
+  ...([[6470, 6816], [6472, 6816], [6474, 6816], [6476, 6816], [6470, 6819], [6472, 6819], [6474, 6819], [6476, 6819]] as const).map(([x, y], i) => ({ id: `flachs_hh_${i + 1}`, art: "flachs" as const, x: x + 0.5, y: y + 0.5 })),
+  ...([[6482, 6816], [6484, 6816], [6486, 6816], [6488, 6816], [6482, 6819], [6484, 6819], [6482, 6822], [6484, 6822]] as const).map(([x, y], i) => ({ id: `hanf_hh_${i + 1}`, art: "hanf" as const, x: x + 0.5, y: y + 0.5 })),
 ];
 export const pflanze = (id: string): Pflanze | undefined => PFLANZEN_STANDORTE.find((p) => p.id === id);
 export const PFLUECK_TAKT_MS = 1500, PFLUECK_WEIT = 1.8;
@@ -265,7 +276,7 @@ dazu({ id: "glutwels_salzkruste", station: "herd", ergebnis: "glutwels_salzkrust
 dazu({ id: "welspastete", station: "herd", ergebnis: "welspastete", level: 45, zutaten: [{ g: ["fisch_wels_roh"], n: 1 }, { g: ["mehl"], n: 1 }], xp: 160, ticks: 6, stufe: 0, gruppe: "Pastete", verbrannt: "fisch_wels_verbrannt" });
 /* #174 Hauptstadt Kielmund (Welt 7a15f6624, kielmund_orte.json → stationen): Esse, Amboss und Werkbank der Werkstatt am Markt, Herd der Taverne,
    Räucherhütte am Hafen, Kessel im Fischerquartier */
-WERKSTAETTEN.push({ id: "esse_kielmund", station: "esse", x: 6447.5, y: 7325.4, ort: "fl_201_225" }, { id: "amboss_kielmund", station: "amboss", x: 6450.5, y: 7325.4, ort: "fl_201_225" },
+WERKSTAETTEN.push({ id: "esse_kielmund", station: "esse", x: 6447.4, y: 7321.8, ort: "fl_201_225" }, { id: "amboss_kielmund", station: "amboss", x: 6450.4, y: 7321.6, ort: "fl_201_225" },
   { id: "werkbank_kielmund", station: "werkbank", x: 6456, y: 7327.4, ort: "fl_201_225" }, { id: "herd_kielmund_taverne", station: "herd", x: 6440, y: 7297.4, ort: "fl_201_225" },
   { id: "raeucherhuette_kielmund", station: "raeucherhuette", x: 6400.5, y: 7320.6, ort: "fl_186_225" }, { id: "kessel_kielmund", station: "kessel", x: 6472, y: 7365.4, ort: "fl_201_225" });
 /* #141: Haferstedt und Netzbucht (Welt #140, 6a116f04) – Stationen an denselben Stellen der Baupläne wie in der Waldmark (welt/bedienstellen.json):
@@ -284,8 +295,8 @@ WERKSTAETTEN.push({ id: "esse_steinhag", station: "esse", x: 7002.4, y: 5913.8, 
   { id: "kessel_steinhag", station: "kessel", x: 7010.5, y: 5874, ort: "fl_216_183" }, { id: "bindestein_steinhag", station: "bindestein", x: 6996.5, y: 5889.5, ort: "fl_216_183" },
   { id: "brunnen_steinhag", station: "brunnen", x: 6990, y: 5888.35, ort: "fl_216_183" }, { id: "kessel_alm", station: "kessel", x: 7198, y: 6002, ort: "fl_216_183" },
   { id: "brunnen_alm", station: "brunnen", x: 7191, y: 6005.35, ort: "fl_216_183" }, { id: "feuer_passwacht", station: "feuer", x: 6959, y: 5614.6, ort: "fl_216_169" },
-  { id: "feuer_bergwerk", station: "feuer", x: 7126.5, y: 5810.5, ort: "fl_216_169" }, { id: "esse_bergwerk", station: "esse", x: 7142.5, y: 5824, ort: "fl_216_169" },
-  { id: "amboss_bergwerk", station: "amboss", x: 7140, y: 5824, ort: "fl_216_169" }, { id: "herd_alm", station: "herd", x: 7178, y: 6007.4, ort: "fl_216_183" },
+  { id: "feuer_bergwerk", station: "feuer", x: 7126.5, y: 5810.5, ort: "fl_216_169" }, { id: "esse_bergwerk", station: "esse", x: 7139.4, y: 5820.8, ort: "fl_216_169" },
+  { id: "amboss_bergwerk", station: "amboss", x: 7142.4, y: 5820.6, ort: "fl_216_169" }, { id: "herd_alm", station: "herd", x: 7178, y: 6007.4, ort: "fl_216_183" },
   { id: "kessel_einsiedelei", station: "kessel", x: 7336, y: 5669.4, ort: "fl_216_169" });
 /* Phase 10, G-Quests (#118): G2 Lampenöl im Kessel am Wärterhaus des Leuchtturms und die Splitterglut am Bindestein; G4 das Fischernetz an der Werkbank */
 WERKSTAETTEN.push({ id: "kessel_leuchtturm", station: "kessel", x: 6190, y: 7039.5, ort: "fl_186_211" });
@@ -331,7 +342,7 @@ dazu({ id: "hanftau", station: "werkbank", ergebnis: "hanftau", level: 15, zutat
 /* Werkstatt Weidenhain in Tebbes Schuppen: erst nach B2 (Schalter werkstatt_weidenhain); Esse und Amboss folgen, sobald die Welt sie aufstellt (#64) */
 /* Süden (#126): Werkbank in der Sägemühle (nach S4: saegemuehle_frei), Esse und Amboss in der Schmiede von Lehmfurt (Stellen aus welt/festland/plan_sueden.json) */
 WERKSTAETTEN.push({ id: "werkbank_saegemuehle", station: "werkbank", x: 6395, y: 7007.6, ort: "fl_186_211", schalter: "saegemuehle_frei", gesperrt: "Bodos Werkbank. Solange das Wasserrad klemmt, steht hier alles still." },
-  { id: "esse_lehmfurt", station: "esse", x: 6468.5, y: 7242.6, ort: "fl_201_225" }, { id: "amboss_lehmfurt", station: "amboss", x: 6470.5, y: 7242.6, ort: "fl_201_225" });
+  { id: "esse_lehmfurt", station: "esse", x: 6466.4, y: 7239.8, ort: "fl_201_225" }, { id: "amboss_lehmfurt", station: "amboss", x: 6469.4, y: 7239.6, ort: "fl_201_225" });
 WERKSTAETTEN.push({ id: "werkbank_weidenhain", station: "werkbank", x: 6447, y: 6671.5, ort: "weidenhain", schalter: "werkstatt_weidenhain", gesperrt: "Tebbes Werkbank. Er lässt erst jemanden ran, wenn das Wehr wieder hält.",
   bereich: [6443.5, 6672.9, 6448.5, 6675] /* nur von vorn (Welt, #64): der Schuppen ist im Gehraster ein voller Block, hinten liegt die Rückwand */ });
 

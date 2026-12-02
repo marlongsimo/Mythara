@@ -12,6 +12,7 @@ import { statAktiv, statSitzung, statSitzungEnde, statLadezeit } from "./statist
 import { handelNachricht, handelTakt, handelWeg, handelEinrichten } from "./handel";
 import { ladenVerkauf } from "./verkauf";
 import { arbeitPruefen, type Arbeit } from "../../shared/arbeit";
+import { gaesteErlaubt, GAESTE_TEXT, GAESTE_CODE } from "../../shared/gaeste";
 import { Kanal, kanalRahmen } from "./kanal";
 import { WebSocket } from "ws";
 import { HELDEN, stufeAusEp } from "../../shared/config";
@@ -107,6 +108,11 @@ export function trankExtraMit(f: typeof trankExtra): void { trankExtra = f; }
 /** Essen: höchstens ein Bissen je 3 Ticks (1,5 s) */
 /** Text des Heilers bei vollem Leben (index.ts heilenMit) */ export const VOLLES_LEBEN = "Du hast schon volles Leben.";
 const BISSEN_MS = 1500, bissenZuletzt = new Map<string, number>();
+/** Tränke im Kampf: eine eigene Sperre von 3 Ticks, getrennt vom Essen (Essen und Trank im selben Takt gehen) – außerhalb des Kampfs keine */
+const TRANK_MS = 1500, trankZuletzt = new Map<string, number>();
+/** Essen oder Trank im Kampf: den nächsten Angriff des Helden verschieben (index.ts → shared/sim.ts angriffVerzoegern) */
+let kampfTakt: (nutzer: string) => void = () => {};
+export function kampfTaktMit(f: typeof kampfTakt): void { kampfTakt = f; }
 /** Heilende Stellen: wann zuletzt gebetet (Stelle:Konto → Zeit) */
 const gebetet = new Map<string, number>();
 /** index.ts meldet, wie man erkennt, ob ein Konto gerade kämpft (Einzelkampf gebunden oder ein Gegner hat es im Ziel) */
@@ -156,6 +162,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
     if (!s) { if (e.t !== "anmeldung") return;
       if (anmeldungZu()) { try { ws.send(JSON.stringify(updateStand())); ws.close(4503, "update"); } catch { /* zu */ } return; } /* #209: der Live-Gang läuft – erst mit dem neuen Stand wieder anmelden */
       if (!e.token) { /* Gast: sichtbar mit selbst gewähltem Helden, ohne Stufe, ohne Chat und ohne Speichern */
+        if (!gaesteErlaubt(process.env.GAESTE)) { try { ws.send(JSON.stringify({ t: "gast_aus", text: GAESTE_TEXT })); ws.close(GAESTE_CODE, "gaeste aus"); } catch { /* zu */ } return; } /* Schalter Gastzugang (shared/gaeste.ts) */
         const a = heldPruefen(e.aussehen), held = a ? satzVon(a) : HELDEN[String(e.held)] ? String(e.held) : "schildwaechter"; /* Gäste: Aussehen vom Gerät, geprüft */
         s = { id: naechste++, ws, nutzer: "", gast: true, a: a || undefined, name: "Gast " + (1000 + Math.floor(Math.random() * 9000)), held, stufe: 0, ort, x: 0, y: 0, b: 0, l: 0, lp: 0, max: 0, raum: "", chat: [], geaendert: true, zuletzt: jetzt };
         clearTimeout(frist); spieler.add(s); statAktiv(null); /* #217: Gäste nur gebündelt */ senden(s, { t: "ich", id: s.id, name: s.name, held: s.held, stufe: 0, ort, gast: true }); { const u = updateStand(), a = ankuendigung(); if (u) senden(s, u); if (a) senden(s, { t: "chat", kanal: "system", text: a, zeit: jetzt }); } /* #209: läuft der Countdown, gleich mitteilen */ console.log("Welt: Gast in", ort, "·", spieler.size, "unterwegs"); return; }
@@ -222,12 +229,14 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
         const essen = Boolean(V && V.art === "Essen"), bissen = bissenZuletzt.get(s.nutzer) || 0;
         if (!G || !V) fehler = "Das kann man nicht trinken.";
         else if (essen && jetzt - bissen < BISSEN_MS) fehler = "Du kaust noch."; /* Essen: kleine Abklingzeit je Bissen (3 Ticks) */
+        else if (!essen && kampfPruefer(s.nutzer) && jetzt - (trankZuletzt.get(s.nutzer) || 0) < TRANK_MS) fehler = "Du trinkst noch."; /* Trank im Kampf: eigene Sperre (3 Ticks) */
         else { const r0 = !V.heilt.fest && !V.heilt.anteil ? null : await heiler(s.nutzer, V); /* #133: Tränke ohne Heilung (Atemtrank, Moorfeuer …) gehen auch mit vollem Leben */
           /* Essen mit Wirkung (Fischsuppe …): auch mit vollem Leben – dann nur die Wirkung */
           const r = r0 && "fehler" in r0 && (V.wirkung || V.ausdauer || V.nebenAuf) && r0.fehler === VOLLES_LEBEN ? null : r0;
           if (r && "fehler" in r) fehler = r.fehler;
           else if (trankNehmen(H.sb, s.nutzer, fach) !== G.trank) fehler = "Der Trank ist nicht mehr da.";
           else { if (essen) bissenZuletzt.set(s.nutzer, jetzt); if (r) r.anwenden();
+            if (kampfPruefer(s.nutzer)) { if (!essen) trankZuletzt.set(s.nutzer, jetzt); kampfTakt(s.nutzer); } /* im Kampf: kostet 3 Ticks – der nächste Angriff wartet, das Ziel bleibt */
             if (V.ausdauer || V.kostet) trankExtra(s.nutzer, V.ausdauer || 0, V.kostet || 0); /* #133 */
             const wirkungen = V.nebenAuf ? trankWirkungWeg(H.sb, s.nutzer) : V.wirkung ? wirkungSetzen(H.sb, s.nutzer, V.wirkung) : undefined;
             if (V.flaeschchen) aufnehmen(H.sb, s.nutzer, "leeres_flaeschchen", 1); /* das leere Fläschchen kommt zurück */
@@ -295,7 +304,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       else if (e.tat === "stop") pflueckStop(s); }
     else if (e.t === "handwerk") { /* Handwerk an Esse, Amboss und Werkbank (handwerk.ts) */
       if (e.tat === "start" && typeof e.rezept === "string") { alleStop(s); const f = handwerkStart(s, e.rezept, Number(e.menge) || 1); if (f) senden(s, { t: "handwerk", tat: "nein", rezept: e.rezept, text: f }); }
-      else if (e.tat === "benutzen" && typeof e.a === "string" && typeof e.b === "string") handwerkWahl(s, e.a, e.b); /* #221: „Benutzen auf“ → Auswahl fürs Mengenfenster */
+      else if (e.tat === "benutzen" && typeof e.a === "string" && (e.b === undefined || typeof e.b === "string")) handwerkWahl(s, e.a, e.b || ""); /* ohne b: ein Gegenstand allein (Sehne von Hand) */ /* #221: „Benutzen auf“ → Auswahl fürs Mengenfenster */
       else if (e.tat === "glut") handwerkGlut(s); else if (e.tat === "stop") handwerkStop(s); }
     else if (e.t === "pet") { /* #170: Skilling-Pet rufen oder wegschicken (shared/pets.ts) */
       if (s.gast) return; const id = (e as { id?: unknown }).id, f = petAktivSetzen(H.sb, s.nutzer, e.tat === "rufen" && typeof id === "string" ? id : null);

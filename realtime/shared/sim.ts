@@ -73,6 +73,10 @@ export type Ereignis = { a: "schaden"; id: number; n: number; art?: string } | {
   | { a: "knall"; x: number; y: number; r: number; farbe: string } | { a: "erlegt"; typ: string; besitzer: number } | { a: "treffer"; typ: string; von: number; art: string } | { a: "beute"; x: number; y: number; besitzer: number; /** Gegenstand, Anzahl, Bedingung (nur wenn der Bezwinger sie erfüllt – prüft der Server) */ g: [string, number, string?][] } | { a: "tot"; id: number } | { a: "splitter"; x: number; y: number; n: number } | { a: "stoss"; id: number } | { a: "text"; id: number; t: string };
 /* Merkmale je Wesen im Zustand, als Bits */
 export const BIT = { bollwerk: 1, betaeubt: 2, langsam: 4, dauer: 8, mal: 16, schild: 32, aushol: 64, schutz: 128 };
+/** Essen und Trinken im Kampf (Wunsch des Nutzers 1.12., wie im Genre üblich): kostet so viele Kampf-Ticks – der nächste Angriff verschiebt sich, das Ziel bleibt */
+export const ESSEN_TICKS = 3;
+/** Den nächsten Angriff des Wesens um ticks Kampf-Ticks verschieben – höchstens auf so viel, nicht addiert (Essen und Trank im selben Takt: zählt einmal) */
+export function angriffVerzoegern(w: Wesen, ticks = ESSEN_TICKS): void { w.cdA = Math.max(w.cdA, ticks * KAMPF_TICK - DT / 2); }
 export interface Zustand { tick: number; phase: "lauf" | "sieg"; zeit: number; splitter: number; besiegt: number; monster: number;
   w: Array<[number, number, string, number, number, number, number, number, number, number, number, number, number]>; // id, held, typ, team, x, y, blick, lp, max, bits, tot, schutz, modus
   g: Array<[number, number, number, string]>; b?: Array<[number, number, number, number]>; /* Beute am Boden: id, x, y, Anzahl */ ev: Ereignis[]; st?: Record<string, [number, number]>; sl?: [number, number, number, number]; pr?: number; /* Herausforderung: 0 läuft, 1 geschafft, 2 verfehlt */ /* Schleuse: x, y, offen (1/0), Fortschritt beim Schließen 0–1 */ /* Stufe und Erfahrung je Held im Team */ ich: { id: number; cdQ: number; cdE: number; cdR: number; zielId: number; wieder: number; modus: number; stufe?: number; ep?: number; /** Kampfregeln v2: Skill-XP gesamt und Angriffsstil (0, 1 = Normal, 2) */ xp?: SkillXp; stil?: number; /** Sprint: Ausdauer in Prozent, an (1/0) */ ausdauer?: [number, number] } }
@@ -151,9 +155,11 @@ export class Sim {
    *  sonst Feldabstand ≤ Reichweite und freie Sicht */
   private inReich(w: Wesen, z: Wesen, A: { art: string; reich: number }, locker = false): boolean {
     if (!this.felder) return abstand(w, z) - z.r <= A.reich + (locker ? (w.held ? 0.6 : 0.35) : 0) && frei(w, z);
-    if (A.art === "nah" && A.reich >= NAH_LANG) { const d = feldAbstand(w, z); return d > 0 && d <= Math.floor(A.reich) && (d === 1 || frei(w, z)); } /* Speer: auch über ein Feld hinweg */
+    /* #229: die Sicht im Feldmodus von Feldmitte zu Feldmitte – mitten im Schritt streifte sie sonst an einer Säulenecke vorbei: der Gegner galt als in Reichweite,
+       blieb stehen, ging zurück auf seine Feldmitte (dort verdeckt) und wieder los – ohne je zuzuschlagen (Oberster Rabenpriester an den Säulen des Thronsaals) */
+    if (A.art === "nah" && A.reich >= NAH_LANG) { const d = feldAbstand(w, z); return d > 0 && d <= Math.floor(A.reich) && (d === 1 || frei(mitte(w), mitte(z))); } /* Speer: auch über ein Feld hinweg */
     if (A.art === "nah") return locker ? feldAbstand(w, z) <= 1 : nahkampfFeld(w, z);
-    return feldAbstand(w, z) <= Math.max(1, Math.floor(A.reich)) + (locker ? 1 : 0) && feldAbstand(w, z) > 0 && frei(w, z); }
+    return feldAbstand(w, z) <= Math.max(1, Math.floor(A.reich)) + (locker ? 1 : 0) && feldAbstand(w, z) > 0 && frei(mitte(w), mitte(z)); }
   /** Wohin laufen, um z anzugreifen: Nahkampf das freie N/O/S/W-Feld, das am nächsten liegt (nicht von einem anderen Gegner belegt), sonst das Ziel selbst */
   private zielFeld(w: Wesen, z: Wesen, nah: boolean): Punkt {
     if (!this.felder || !nah) return { x: z.x, y: z.y };

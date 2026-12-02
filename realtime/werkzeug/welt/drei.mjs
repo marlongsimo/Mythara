@@ -20,7 +20,7 @@ const alle = regionNamen().map((n) => region(n));
 /* Ebenen: die Oberwelt (alle Gebiete ohne „ebene“) und jedes Untergrund-Gebiet für sich */
 const ebenen = [{ name: "oberwelt", art: "oberwelt", regs: alle.filter((r) => !r.region.ebene) }, ...alle.filter((r) => r.region.ebene).map((r) => ({ name: r.region.id, art: r.region.ebene, regs: [r] }))];   /* ebene: untergrund (Höhle) oder innen (Obergeschoss) */
 
-const typen = [], typNr = new Map(), typVon = (o) => { if (!typNr.has(o.id)) { typNr.set(o.id, typen.length); typen.push({ id: o.id, kategorie: o.kategorie, bild: o.bild, groesse: o.groesse, anker: o.anker, massstab: o.massstab || 1, kollision: o.kollision || null, plan: PLAN.has(o.id) }); } return typNr.get(o.id); };
+const typen = [], typNr = new Map(), typVon = (o) => { if (!typNr.has(o.id)) { typNr.set(o.id, typen.length); typen.push({ id: o.id, kategorie: o.kategorie, bild: o.bild, groesse: o.groesse, anker: o.anker, massstab: o.massstab || 1, kollision: o.kollision || null, plan: PLAN.has(o.id), ...(o.modell3d && o.modell3d.url ? { glb: o.modell3d.url } : {}) /* #231: eigenes 3D-Modell */ }); } return typNr.get(o.id); };
 const RAUM = { f: 3.4, v: 0.9, ".": 1.7, ",": 1.7, a: 0.35, e: 0.25, k: 0.15, p: 0.05, s: 0.4, m: 0.3, t: 0.5, d: 0, h: 0.15, F: 1.5, "~": 0.2, w: 0.2, o: 0.2, " ": 3.4, M: 0.1, g: 1.0, S: 0.8, T: 0.9, u: 1.2, y: 1.0, j: 2.2 };
 const WASSER = new Set(ARTEN.filter((a) => a.wasser).map((a) => a.zeichen));
 const hash = (x, y) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
