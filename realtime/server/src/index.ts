@@ -9,7 +9,7 @@
  *
  * Geheime Schlüssel gehören ausschließlich in die Umgebung dieses Servers (SUPABASE_SERVICE_KEY), nie in den Browser.
  */
-import { LP_REGEN_SEK, maxLp, SKILLS, levelAus, heldenlevel, xpZiel, LP_XP_JE_SCHADEN, type Skill } from "../../shared/kampfwerte";
+import { LP_REGEN_SEK, maxLp, SKILLS, levelAus, heldenlevel } from "../../shared/kampfwerte";
 import { SPRINT_TICK, erholungJeTick } from "../../shared/sprint";
 import { wirkungenAktiv } from "../../shared/wirkungen";
 import { createServer } from "node:http";
@@ -32,8 +32,8 @@ import { trankHeilungBei } from "../../shared/gegenstaende";
 import { HeldV1, heldV1Lesen, angelegtPruefen, kampfwerteVon, v1Takt, stilPruefen } from "./kampfv1";
 import { inventarLaden, inventarHoeren, inventarVon, bodenDazu, bedingungErfuellt, LOOT, waffeLadungVerbrauchen, hat as invHat, abgeben, berufXp } from "./inventar";
 import { geladen as istGeladen, beuteAufloesen, GEGENSTAENDE } from "../../shared/gegenstaende";
-import { erlegt, xpLiveSetzen, heldXpSetzen, getroffen, zielscheibeFrei, schalter, regionGesperrt } from "./quests";
-import { jagdEinrichten, jagdAbschuss } from "./jagd";
+import { erlegt, xpLiveSetzen, heldXpSetzen, getroffen, zielscheibeFrei, schalter, regionGesperrt, jagdQuest } from "./quests";
+import { jagdEinrichten, jagdAbschuss, jagdTypVon } from "./jagd";
 import { angriffeHolen } from "./questmotor"; /* Folge.angriff (E3) */
 import { weltJeSpieler, instanzAus, bossSieg } from "./bosse";
 import { BOSSE } from "../../shared/bosse";
@@ -95,12 +95,11 @@ trankExtraMit((nutzer, ausdauer, kostet) => { for (const Z of zonen.values()) fo
 /* Teleport-Streuung (welt.ts, Bot-Schutz): in der offenen Kampfwelt würfeln, mit ihren Gegnern */
 streuenMit((x, y) => { const K = KARTEN.welt, U = K && K.ursprung; if (!U) return { x, y }; const Z = zonen.get("welt");
   const sim = (Z || zoneHolen("welt", "welt")).sim; /* keine offene Welt: jetzt eröffnen (der Held kommt gleich hinein) */ const q = sim.ankunftStreuen({ x: x - U[0], y: y - U[1] }); return { x: q.x + U[0], y: q.y + U[1] }; });
-/* Jagdaufträge (Etappe 1, server/src/jagd.ts): Heldenlevel und Bonus-XP aus dem geladenen Helden (verteilt wie im Kampf: Skill der Kampfart nach Stil, dazu LP) */
+/* Jagdaufträge (Etappe 1, server/src/jagd.ts): Heldenlevel aus dem geladenen Helden; der Auftrag kommt an den Helden in der Simulation (×1,5 Kampf-XP je Treffer am Auftragsgegner) */
 jagdEinrichten({ sb, senden: (nutzer, m) => anNutzer(nutzer, m), frei: (nutzer, region) => !regionGesperrt(nutzer, region),
   level: (nutzer) => { for (const Z of zonen.values()) for (const p of Z.spieler) if (p.v1 && p.kampf && p.kampf.nutzer === nutzer && !p.zoneWeg) return heldenlevel(p.v1.xp); return stufeVon(nutzer) || 1; },
-  xp: (nutzer, xp) => { for (const Z of zonen.values()) for (const p of Z.spieler) { if (!p.v1 || !p.kampf || p.kampf.nutzer !== nutzer || !p.heldId || p.zoneWeg) continue; const kw = kampfwerteVon(p.v1), ziel = xpZiel(kw.waffe.art, p.v1.stil);
-      const teile: [Skill, number][] = [...(Object.entries(ziel) as [Skill, number][]), ["lp", LP_XP_JE_SCHADEN]], summe = teile.reduce((n, [, v]) => n + v, 0) || 1;
-      for (const [k, v] of teile) { const n = Math.round(xp * v / summe); p.v1.xp[k] += n; p.v1.offen[k] += n; } Z.sim.kampfwerteSetzen(p.heldId, kampfwerteVon(p.v1)); namenMelden(Z); return; } } });
+  quest: (nutzer, art) => jagdQuest(nutzer, art),
+  auftrag: (nutzer, typ) => { for (const Z of zonen.values()) for (const p of Z.spieler) if (p.kampf && p.kampf.nutzer === nutzer && p.heldId && !p.zoneWeg) Z.sim.jagdSetzen(p.heldId, typ); } });
 kampfTaktMit((nutzer) => { for (const Z of zonen.values()) for (const p of Z.spieler) { if (!p.kampf || p.kampf.nutzer !== nutzer || !p.heldId) continue; const h = Z.sim.nach(p.heldId); if (h && !h.tot) angriffVerzoegern(h); return; } });
 heilenMit(async (nutzer, v) => {
   for (const Z of zonen.values()) for (const p of Z.spieler) { if (!p.kampf || p.kampf.nutzer !== nutzer || !p.heldId || p.zoneWeg) continue; const h = Z.sim.nach(p.heldId); if (!h || h.tot) continue;
@@ -134,7 +133,7 @@ function zoneBetreten(p: Platz, karte: string, ort: string, typ: string, epWert:
     q.ersetzt = true; zoneVerlassen(q); if (offen) try { q.ws.close(4409, "anderswo angemeldet"); } catch { /* zu */ } }
   { const t = weg, K = KARTEN[karte]; /* Wegstein: der Server setzt die Position (welt.ts), nicht der Browser – in der gemeinsamen Kampfwelt (ohne weltRegion) oder im Gebiet des Ziels */
     if (t && K && K.ursprung && (!K.weltRegion || K.weltRegion === t.region)) { wo = { x: t.x - K.ursprung[0], y: t.y - K.ursprung[1] }; void stelleMerken({ sb }, nutzer as string, t.region, t.x, t.y); /* das Gehen des alten Helden hat seine alte Stelle gemerkt */ } }
-  p.zone = Z; p.heldId = Z.sim.beitreten(typ, epWert, wo, p.v1 ? kampfwerteVon(p.v1) : undefined); { const a = p.kampf && p.kampf.nutzer ? ausdauerJe.get(p.kampf.nutzer) : undefined, h = Z.sim.nach(p.heldId) as { ausdauer?: { wert: number }; ausdauerDa?: boolean; kw?: { skills: { geschick?: number } } } | undefined;
+  p.zone = Z; p.heldId = Z.sim.beitreten(typ, epWert, wo, p.v1 ? kampfwerteVon(p.v1) : undefined); if (nutzer) Z.sim.jagdSetzen(p.heldId, jagdTypVon(nutzer)); /* Jagdauftrag (Etappe 1) */ { const a = p.kampf && p.kampf.nutzer ? ausdauerJe.get(p.kampf.nutzer) : undefined, h = Z.sim.nach(p.heldId) as { ausdauer?: { wert: number }; ausdauerDa?: boolean; kw?: { skills: { geschick?: number } } } | undefined;
     if (a && h && h.ausdauer) { const g = levelAus((h.kw && h.kw.skills.geschick) || 0, "geschick"), ticks = Math.floor((Date.now() - a.zeit) / 1000 / SPRINT_TICK); h.ausdauer.wert = Math.min(100, a.wert + ticks * erholungJeTick(g) / 100); h.ausdauerDa = true; /* der Browser darf sie nicht mehr setzen */ } } p.v1T = Date.now(); p.name = name; if (p.kampf) p.kampf.team = [typ]; Z.spieler.add(p); Z.leerSeit = 0;
   if (p.nachher) { for (const e of p.nachher) try { Z.sim.eingabe(e, p.heldId); } catch { /* egal */ } p.nachher = undefined; } /* Autoangriff und Sprint von vor dem Betreten */
   { const L = nutzer && p.v1 ? lebenJe.get(nutzer) || (p.v1.lpStand ? { lp: p.v1.lpStand.lp, zeit: p.v1.lpStand.z * 1000 } : undefined) : undefined, h = Z.sim.nach(p.heldId); /* aus dem Speicher, sonst aus der Datenbank (Migration 046) */
