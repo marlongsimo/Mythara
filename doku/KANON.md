@@ -466,3 +466,7 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - Skill auf Stufe 100 → Meister-Zeichen (Schulterstück, eigener Platz „Zeichen“), Serie der 15 Modelle vom Nutzer freigegeben. Konzept: `doku/konzepte/meister-zeichen.md`. Zeitpunkt noch offen (Vorschlag 18.01.).
 - Amulette freigegeben (Nutzer 02.12.): **Bernsteinamulett** T1 (+3 Genauigkeit, Banditen-Späher ~1:150) · **Rabenanhänger** T50 (+4 Magiestärke, Akoluth ~1:200) · **Hafenanhänger** T50 (Reise nach Kielmund, 5 Ladungen, Strandräuber ~1:150) · **Berserker-Amulett** T50 (+7 Stärke, unter 30 % LP +15 % Schaden, Essen heilt 20 % weniger; Deserteure/Tjark).
 - Amulett-Modelle wie vom Nutzer gebaut (Bernstein ohne Käfer, Hafenanhänger als Anker mit türkisem Stein, Berserker als Scheibe mit Wolfszähnen); Größe am Helden 1,5-fach. Alle elf Amulett-Modelle werden als Gegenstände eingetragen, aber noch nicht live (Nutzer 02.12., über Figuren).
+
+## Flüssigkeit am Handy (Nutzer, 02.12.2026)
+- Sofort: Bildzeiten anonym messen (Statistik), mitwachsende Auflösung am Handy (aus bei „Grafik: scharf“), Handy-Schatten als Flecken, kürzere Sichtweite mit Nebel. Bild-Änderungen erst nach Vorher/Nachher-Freigabe.
+- Nach dem 14.12.: Nachbar-Gebiete vorladen und Aufbau verteilen, Instanzieren/Zusammenfassen, später KTX2.
