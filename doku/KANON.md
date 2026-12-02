@@ -477,3 +477,4 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 ## Bestenliste & Sammelbuch (Nutzer, 02.12.2026)
 - **Bestenliste** sofort (live heute/morgen): eigene Website-Seite, verlinkt von der Landingpage; je Skill die besten 50 mit Level und Gesamt-XP, durchklickbar. Opt-out „nicht in der Bestenliste anzeigen“.
 - **Sammelbuch**: kommt (Konzept bei Systeme). Leiste: Sprint-Knopf wandert unter die Minikarte (zur Weltkarte), an seinen Platz in der Leiste der Sammelbuch-Knopf.
+- **Sammelbuch** (Nutzer 02.12.): Reiter Drops (selten+), Boss-Siege (erster Sieg, Anzahl, Bestzeit), Quests, Pets. Drops zählen **ab dem Fallen**; leere Plätze als blasses Bild mit Namen; Altbestand (heutiger Besitz) zählt als gesammelt ohne Datum; **nur das eigene Buch** (vorerst nicht öffentlich). Migration 058 (Systeme), Freigabe durch Nutzer.
