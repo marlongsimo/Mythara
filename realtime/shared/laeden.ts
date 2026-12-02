@@ -360,7 +360,7 @@ ort("kraemer_kielmund", { name: "Krämerei am Fischmarkt", spruch: "Von allem et
 ort("kraemer_waldmark", { name: "Kram am Brunnen", spruch: "Brot, Krug und Angel – das Nötigste.", haendler: "Almar Kruse", modell: "npc.kaufmann", ...stand(6434.5, 6441.7),
   gruss: "Bevor du loszieht: Brot, ein Krug Wasser, eine Angel? Ich hab von allem ein bisschen.", tschuess: "Gute Wege.",
   waren: [W("brot", 8), W("apfel", 2), W("hasenbraten", 10), W("krug", 5), W("angelrute", 10), W("wurm", 2), W("messer", 15), W("kleiner_heiltrank", 35)] });
-ort("kraemer_grauwacht", { name: "Krämerei unter der Burg", spruch: "Was die Wacht so braucht.", haendler: "Reinhild Schüttel", modell: "npc.kauffrau", ...stand(6714.5, 5743.7),
+ort("kraemer_grauwacht", { name: "Krämerei unter der Burg", spruch: "Was die Wacht so braucht.", haendler: "Reinhild Schüttel", modell: "npc.kauffrau", ...stand(6716.5, 5745.7),
   gruss: "Die Burg kauft bei mir, und du darfst auch. Brot, Krüge, Tränke – sag an.", tschuess: "Halt die Wacht.",
   waren: [W("brot", 8), W("wildbretbraten", 20), W("krug", 6), W("krug_wasser", 2), W("hammer", 10), W("kleiner_heiltrank", 40), W("heiltrank", 170), W("leeres_flaeschchen", 3)] });
 ort("kraemer_rotlehm", { name: "Nadims Vorratszelt", spruch: "Wasser, Brot und Schatten.", haendler: "Nadim Ockerweg", modell: "npc.haendler_sued", ...stand(6827.5, 7348.7),
