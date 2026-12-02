@@ -15,6 +15,7 @@
  */
 import { createRequire } from "node:module"; import { createServer } from "node:http";
 import { mkdtempSync, mkdirSync, writeFileSync, copyFileSync, readFileSync, existsSync, rmSync } from "node:fs"; import { tmpdir } from "node:os"; import { join, extname } from "node:path";
+process.env.PAKETE = "1"; /* Pakete für den Test an (im Spiel vorerst aus, Entscheidung des Nutzers offen) */
 import { listeSchreiben, ERST_DOWNLOAD_AN } from "../werkzeug/download-liste.mjs";
 const require = createRequire(import.meta.url), { chromium, devices } = require("playwright");
 let fehler = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) fehler++; return ok; };

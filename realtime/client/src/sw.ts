@@ -15,8 +15,10 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const sw = self as any;
-/* GLEICHZEITIG: Einzeldateien zugleich (Leitstelle 02.12.: mit 6 begrenzte die Latenz – 18 600 Dateien, meist unter 16 KB); PAKETE_ZUGLEICH: Pakete zugleich */
-const SPEICHER = "rift-dateien", META = "rift-meta", GLEICHZEITIG = 16, PAKETE_ZUGLEICH = 4;
+/* Einzeldateien zugleich: gleichzeitig() (unten); PAKETE_ZUGLEICH: Pakete zugleich (Leitstelle 02.12.: mit 6 begrenzte die Latenz – 18 600 Dateien, meist unter 16 KB) */
+const SPEICHER = "rift-dateien", META = "rift-meta", PAKETE_ZUGLEICH = 4;
+/** mit Paketen 16 Einzeldateien zugleich (nur die großen), ohne 32 (gemessen über HTTP/2, 100 ms: 16 → 121 s, 32 → 63 s, Pakete → 16,5 s; vorher 6 → 321 s) */
+const gleichzeitig = (): number => (pakete.length ? 16 : 32);
 /** [pfad, Bytes, Prüfsumme, Gerät, Paket?] – Paket: Index in Liste.pakete (werkzeug/download-liste.mjs) */
 type Eintrag = [string, number, string, number, number?];
 /** [pfad, Bytes, Gerät, Anzahl Dateien] */
@@ -118,7 +120,7 @@ async function laden(geraet: string, bisher: Bisher | null = null, abschnittMs =
     const arbeiter = async () => { for (;;) { if (ie >= einzeln.length) { if (ip >= paketAuftraege.length || !zeitDa()) return; await new Promise((ok) => setTimeout(ok, 50)); continue; } if (!zeitDa()) return;
       const e = einzeln[ie++]; diesmal++; for (let v = 0; v < 3; v++) { try { const r = await holen(e[0], e); if (!r.ok && r.status !== 404) throw new Error(String(r.status)); break; } catch { if (v === 2) fehler++; else await new Promise((ok) => setTimeout(ok, 800 * (v + 1))); } }
       geladen += e[1]; fertig++; melden(); } };
-    await Promise.all([...Array.from({ length: PAKETE_ZUGLEICH }, paketArbeiter), ...Array.from({ length: GLEICHZEITIG }, arbeiter)]);
+    await Promise.all([...Array.from({ length: PAKETE_ZUGLEICH }, paketArbeiter), ...Array.from({ length: gleichzeitig() }, arbeiter)]);
     if ((ip < paketAuftraege.length || ie < einzeln.length) && diesmal > 0) { void anAlle({ t: "rift-download", gesamt, geladen, dateien: { fertig, gesamt: dateienGesamt }, fertig: false, weiter: true, bisher: { gesamt, geladen, fertig, dateien: dateienGesamt } }); return; } /* Abschnitt um: die Seite schickt das nächste „laden“ */
     if (!fehler) { await metaSchreiben("installiert", { stand, geraet, zeit: Date.now() }); await aufraeumen(); }
     melden(true); }

@@ -42,6 +42,10 @@ export const ERST_DOWNLOAD_AN = true;
  * Stabil: welche Datei in welches Paket kommt, hängt nur vom Pfad ab (je Gerät PAKET_ANZAHL Eimer) – eine geänderte Datei ändert nur ihr Paket.
  * Der Name ist die Prüfsumme des Paketkopfs: unveränderte Pakete behalten ihren Namen (und bleiben im Speicher von Server und Gerät).
  * Format: "RPK1", Länge des Kopfs (4 Byte, little endian), Kopf als JSON [[pfad, bytes, prüfsumme], …], danach die Dateien hintereinander. */
+/** Pakete an? Die Seite wird damit etwa 107 MB größer (die kleinen Dateien gibt es doppelt) – darüber entscheidet der Nutzer (Leitstelle 02.12.).
+ *  Aus: der Service Worker lädt alles einzeln, dann 32 zugleich. Einschalten: hier true oder PAKETE=1 beim Bauen */
+export const PAKETE_AN = false;
+const paketeWeg = (wurzel) => { const ord = join(wurzel, "echtzeit/pakete"); if (existsSync(ord)) for (const f of readdirSync(ord)) unlinkSync(join(ord, f)); };
 export const PAKET_BIS = 64 * 1024, PAKET_ANZAHL = { 0: 24, 1: 8, 2: 8 };
 export function paketeSchreiben(wurzel, dateien) {
   const ord = join(wurzel, "echtzeit/pakete"); mkdirSync(ord, { recursive: true }); const eimer = new Map();
@@ -59,7 +63,7 @@ export function listeSchreiben(wurzel = WURZEL, an = ERST_DOWNLOAD_AN || process
   const dateien = dateienSammeln(wurzel), stand = createHash("sha1").update(dateien.map((d) => d.join(" ")).join("\n")).digest("hex").slice(0, 12);
   const summe = (g) => dateien.filter((d) => d[3] === 0 || d[3] === g).reduce((s, d) => s + d[1], 0);
   const kopf = { stand, handy: summe(1), rechner: summe(2), dateien: dateien.length, ...(an ? {} : { aus: true }) };
-  const pakete = paketeSchreiben(wurzel, dateien); /* Einträge bekommen als fünften Wert ihr Paket */
+  const pakete = PAKETE_AN || process.env.PAKETE === "1" ? paketeSchreiben(wurzel, dateien) : (paketeWeg(wurzel), []); /* Einträge bekommen als fünften Wert ihr Paket */
   writeFileSync(join(wurzel, "echtzeit/download-liste.json"), JSON.stringify({ ...kopf, pakete, liste: dateien }));
   writeFileSync(join(wurzel, "echtzeit/download-stand.json"), JSON.stringify(kopf) + "\n");
   return kopf;
