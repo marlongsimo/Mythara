@@ -429,3 +429,8 @@ Zuletzt aktualisiert: 26.11.2026.
 - **Splitterstein binden:** am Stein selbst, 250 Splitter.
 - **Amulett und Ring:** noch offen („überlege ich mir noch“) – nichts vorbauen.
 - Offene Kleinfragen (was Schein werden darf, Obergrenze, Bank-Schalter, Zusammenlegen, Übergang Osthof/Ostufer, Sandwaage gesperrt): ohne Antwort gelten ab 4.12. die Vorschläge von Systeme.
+
+## Amulett und Ring (Nutzer, 02.12.2026) – Etappe 1
+- Je ein Platz „Hals“ und „Ring“. Schmuck = gefasster Splitter: Fassung an der Esse aus Barren, Splitter am Bindestein einsetzen (Schmieden + Splitterbinden).
+- Nur Angriffsboni, keine Abwehr. Leiter Kupfer → Schwarzeisen → Sterneisen → Splittereisen (Amulett +2/+5/+8/+12 Angriff; Ring +1/+3/+5/+7 Stärke, ab Schwarzeisen wahlweise Fernkampf- oder Magiestärke). Mythisch nur von Bossen: Federamulett (Oberster Rabenpriester), Söldnerring (Tjark).
+- Reise-Schmuck mit Ladungen, Aufladen am Bindestein: zuerst „Amulett der Wacht“ (5 Ladungen; Graufurt, Grauwacht, Passwacht). Später Ring der Heimkehr, Kielmund-Anhänger, Berufe-Ringe (Sammler, Wanderer).
