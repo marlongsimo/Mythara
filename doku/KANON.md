@@ -505,3 +505,9 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - Große Spieldaten (Modelle, Texturen, Musik, Download-Pakete) ziehen auf Cloudflare R2 um. Die Website bleibt auf GitHub Pages. Gründe: Grenze von 1 GB je Seite, etwa 100 GB Verkehr im Monat, Repo-Größe. Der Start ist am 03.12. mit dem Nutzer.
 - main soll künftig ohne alte Geschichte geschrieben werden. Das wird erst nach dem ausdrücklichen Okay des Nutzers zum konkreten Plan umgesetzt.
 - Händler: in jeder größeren Stadt mindestens ein Händler mit kleiner Auswahl, in Hauptstädten auch ein Krämer. Brot, Mehl und Äpfel dürfen verkauft werden, die neuen Läden sind gleich offen.
+- **Stand 02.12. 23:43 UTC – live:**
+  - R2-Bucket `riftmere-daten` unter https://daten.mythara-dungeon.de/, mit CORS für riftmere.de. Die Zweitdomain mythara-dungeon.de liegt bei Cloudflare, riftmere.de bleibt bei GitHub und INWX.
+  - Stufe A: Download-Pakete über R2.
+  - Stufe B1: 3D-Figuren und 3D-Objekte über R2, mit Rückfall auf Pages.
+  - Messung: Erst-Download 10–50 s statt 380 s.
+  - Ausstehend: B2 (Ordner aus main entfernen) nach etwa einer Woche stabilem Betrieb, nur mit ausdrücklichem Okay des Nutzers. Aufräumen der Repo-Geschichte (fabrik/ 1,6 GB) erst nach eigenem Plan.
