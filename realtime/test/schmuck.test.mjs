@@ -31,7 +31,7 @@ let uhr = Date.now() + 1000; const takt = (n = 1) => { for (let k = 0; k < n; k+
 const R = (u) => I.inventarVon(u).rucksack;
 
 console.log("\nPlätze");
-check(ETAPPE1_AN === false && !PLAETZE.some((p) => p.id === "hals" || p.id === "ring"), "Schalter aus: im Ausrüstungsfenster kein Hals und kein Ring");
+check(PLAETZE.some((p) => p.id === "hals") === ETAPPE1_AN && PLAETZE.some((p) => p.id === "ring") === ETAPPE1_AN, `Ausrüstungsfenster: Hals und Ring genau dann, wenn ETAPPE1_AN (jetzt ${ETAPPE1_AN ? "an" : "aus"})`);
 check(["hals", "ring", "haende", "fuesse"].every((p) => ALLE_PLAETZE.includes(p)), "im Kampf zählen alle Plätze, auch Hände und Füße (vorbereitet)");
 { await laden("a", { rucksack: ["test_amulett", "test_ring"] });
   process.env.SCHMUCK = "aus"; check(I.anlegen(sb, "a", 0) !== null && !I.inventarVon("a").angelegt.hals, "Schalter aus: Amulett lässt sich nicht anlegen"); process.env.SCHMUCK = "an";
