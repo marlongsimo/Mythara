@@ -510,6 +510,13 @@
  ],
  "kraeuter": [
   {
+   "id": "hochlande_nebelkraut_1",
+   "art": "nebelkraut",
+   "x": 7003.5,
+   "y": 5543.5,
+   "region": "fl_216_169"
+  },
+  {
    "id": "hochlande_nebelkraut_4",
    "art": "nebelkraut",
    "x": 7016.5,
@@ -531,10 +538,17 @@
    "region": "fl_216_169"
   },
   {
-   "id": "hochlande_nebelkraut_1",
+   "id": "hochlande_eisenhut_9",
+   "art": "eisenhut",
+   "x": 7013.5,
+   "y": 5581.5,
+   "region": "fl_216_169"
+  },
+  {
+   "id": "hochlande_nebelkraut_10",
    "art": "nebelkraut",
    "x": 7003.5,
-   "y": 5543.5,
+   "y": 5554.5,
    "region": "fl_216_169"
   },
   {
@@ -563,20 +577,6 @@
    "art": "nebelkraut",
    "x": 6937.5,
    "y": 5610.5,
-   "region": "fl_216_169"
-  },
-  {
-   "id": "hochlande_eisenhut_9",
-   "art": "eisenhut",
-   "x": 7013.5,
-   "y": 5581.5,
-   "region": "fl_216_169"
-  },
-  {
-   "id": "hochlande_nebelkraut_10",
-   "art": "nebelkraut",
-   "x": 7003.5,
-   "y": 5554.5,
    "region": "fl_216_169"
   },
   {

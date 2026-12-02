@@ -93,6 +93,13 @@
    "region": "fl_186_211"
   },
   {
+   "id": "hochlande_nebelkraut_1",
+   "art": "nebelkraut",
+   "x": 7003.5,
+   "y": 5543.5,
+   "region": "fl_216_169"
+  },
+  {
    "id": "hochlande_nebelkraut_4",
    "art": "nebelkraut",
    "x": 7016.5,
@@ -111,13 +118,6 @@
    "art": "eisenhut",
    "x": 6947.5,
    "y": 5642.5,
-   "region": "fl_216_169"
-  },
-  {
-   "id": "hochlande_nebelkraut_1",
-   "art": "nebelkraut",
-   "x": 7003.5,
-   "y": 5543.5,
    "region": "fl_216_169"
   },
   {
