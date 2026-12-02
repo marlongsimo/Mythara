@@ -18,7 +18,7 @@ const code = (await build({ stdin: { contents: [
 const mod = { exports: {} }; new Function("module", "exports", "require", code)(mod, mod.exports, require); const D = mod.exports;
 const V = await import("./vorlagen.mjs");
 const BASIS = process.argv[2] || WURZEL, ZIEL = join(BASIS, "wiki"), G = D.GEGENSTAENDE;
-rmSync(ZIEL, { recursive: true, force: true }); for (const a of ["gegenstand", "beruf", "gegner", "quest", "laden"]) mkdirSync(join(ZIEL, a), { recursive: true });
+rmSync(ZIEL, { recursive: true, force: true }); for (const a of ["gegenstand", "beruf", "gegner", "quest", "laden", "levelguide"]) mkdirSync(join(ZIEL, a), { recursive: true });
 const seiten = []; const schreib = (pfad, html) => { writeFileSync(join(BASIS, pfad), html); seiten.push(pfad); };
 
 /* ───── Hilfen ───── */
@@ -93,7 +93,7 @@ kat("beruf", "Berufe", "Rezepte und Level-Tabellen aller Berufe.", D.BERUFE.map(
 kat("gegner", "Gegner & Bosse", "Alle Gegner mit Stufe, Werten und Beute.", Object.entries(D.MONSTER).filter(([, M]) => !M.unsichtbar).sort((a, b) => (a[1].stufe || 0) - (b[1].stufe || 0)).map(([id, M]) => ({ id, name: M.name, bild: gbild(id), art: "gegner", zeile: `Stufe ${M.stufe ?? "–"}` })));
 kat("quest", "Quests", "Alle Quests mit Ort, Voraussetzungen, Belohnung und Lösungsweg.", D.QUESTS.filter(sichtbar).map((q) => ({ id: q.id, name: q.titel, art: "quest", zeile: q.ort })));
 kat("laden", "Läden", "Alle Händler mit Waren und Preisen.", Object.values(D.LAEDEN).map((L) => ({ id: L.id, name: L.name, art: "laden", zeile: [ORT(L.id), L.haendler].filter(Boolean).join(" · ") })));
-if (LG) kat("levelguide", "Levelguides", "Je Skill: Stufenbereiche, beste Methode, Ort, Bank, Teleport und XP pro Stunde.", (LG.skills || []).map((S) => ({ id: S.id, name: "Levelguide " + S.name, art: "levelguide", zeile: S.text || "" })));
+if (typeof V.levelguide === "function") kat("levelguide", "Levelguides", "Je Skill: Stufenbereiche, beste Methode, Ort, Bank, Teleport und XP pro Stunde.", ((LG && LG.skills) || []).map((S) => ({ id: S.id, name: "Levelguide " + S.name, art: "levelguide", zeile: S.text || "" })));  /* ohne Daten: leere Übersicht, damit der Menüpunkt nicht ins Leere führt */
 schreib("wiki/index.html", V.start({ bereiche: [
   { art: "gegenstand", titel: "Gegenstände", text: "Waffen, Rüstung, Rohstoffe", anzahl: Object.keys(G).length },
   { art: "beruf", titel: "Berufe", text: "Rezepte und Level", anzahl: D.BERUFE.length },
