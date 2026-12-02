@@ -692,7 +692,7 @@ export const stufeVon = (art: string, lp?: number): number => { const M = MONSTE
  *  so hoch ist wie seine eigene Stufe. Bosse (und Instanzen, sim.ts) ausgenommen; aggressiv: false bleibt friedlich; aggroBisLevel gilt zusätzlich (strengere Grenze);
  *  die Mooshocker nach „Der stille Rain“ (aggressivNach) greifen weiter unabhängig vom Level an. Zurück: bis zu welcher Kampfstufe er von selbst angreift (0 = nie, Infinity = immer) */
 export function aggroBisStufe(art: string): number { const M = MONSTER[art]; if (!M || M.aggressiv === false) return 0; if (M.boss) return Infinity;
-  const os = 2 * Math.max(1, Math.round(stufeVon(art))); return M.aggroBisLevel ? Math.min(os, M.aggroBisLevel - 1) : os; }
+  const os = 2 * Math.max(1, Math.round(M.stufe ?? stufeVon(art))); return M.aggroBisLevel ? Math.min(os, M.aggroBisLevel - 1) : os; }
 /** Greift diese Gegnerart einen Helden dieser Kampfstufe von selbst an? */
 export const aggroGegen = (art: string, heldenlevel: number): boolean => heldenlevel <= aggroBisStufe(art);
 /* die gesetzte Stufe bleibt als planStufe (Stufe des Gebiets im Konzept, für die Planung und die Inhaltstests) */

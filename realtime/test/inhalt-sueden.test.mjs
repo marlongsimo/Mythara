@@ -58,7 +58,7 @@ setzeKarte(KARTEN.welt, FEIN);
 { const s = Sim.welt(26, undefined, true), n = (t) => s.wesen.filter((w) => w.typ === t && !w.gp).length;
   check(n("feldhase") >= 2 && n("kraehenschwarm") >= 2 && n("wildschwein") >= 2 && n("steinschlucker") >= 3 && n("graupelz") === 1 && n("wegelagerer_schleuder") >= 3 && n("schaf") >= 3,
     `Hasen ${n("feldhase")}, Krähen ${n("kraehenschwarm")}, Wildschweine ${n("wildschwein")}, Steinschlucker ${n("steinschlucker")}, Graupelz ${n("graupelz")}, Schleuderer ${n("wegelagerer_schleuder")}, Schafe ${n("schaf")}`);
-  const w = s.wesen.find((x) => x.typ === "wildschwein"), id = s.beitreten("schildwaechter", 0, { x: w.x + 1, y: w.y }, kampfwerte({ ...NULL_XP, geschick: xpFuer(60), staerke: xpFuer(60), defense: xpFuer(60), lp: xpFuer(60) }, startAusruestung("schwert"), 1)), h = s.nach(id); h.max = h.lp = 1e5;
+  const w = s.wesen.find((x) => x.typ === "wildschwein"), id = s.beitreten("schildwaechter", 0, { x: w.x + 1, y: w.y }, kampfwerte({ ...NULL_XP, geschick: xpFuer(25), staerke: xpFuer(25), defense: xpFuer(25), lp: xpFuer(25) }, startAusruestung("schwert"), 1)), h = s.nach(id); h.max = h.lp = 1e5; /* Kampfstufe 29: Aggro wie in OSRS (02.12.) nur bis 2 × Stufe 25 */
   const ev = []; for (let i = 0; i < 20 * 180 && !w.tot; i++) { s.schritt(); ev.push(...s.zustand().ev); }
   check(w.tot && ev.some((e) => e.a === "hieb" && e.id === w.id), `ein Wildschwein greift an und fällt (Leben ${w.lp}/${w.max}, Held ${Math.round(Math.hypot(h.x - w.x, h.y - w.y))} Felder weg, Hiebe ${ev.filter((e) => e.a === "hieb" && e.id === w.id).length}, des Helden ${ev.filter((e) => e.a === "hieb" && e.id === h.id).length})`); }
 
