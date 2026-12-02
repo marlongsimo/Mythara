@@ -64,7 +64,8 @@ export function listeSchreiben(wurzel = WURZEL, an = ERST_DOWNLOAD_AN || process
   const summe = (g) => dateien.filter((d) => d[3] === 0 || d[3] === g).reduce((s, d) => s + d[1], 0);
   const kopf = { stand, handy: summe(1), rechner: summe(2), dateien: dateien.length, ...(an ? {} : { aus: true }) };
   const pakete = PAKETE_AN || process.env.PAKETE === "1" ? paketeSchreiben(wurzel, dateien) : (paketeWeg(wurzel), []); /* Einträge bekommen als fünften Wert ihr Paket */
-  writeFileSync(join(wurzel, "echtzeit/download-liste.json"), JSON.stringify({ ...kopf, pakete, liste: dateien }));
+  const basis = process.env.ASSET_BASIS || ""; /* woher die Pakete kommen (z. B. Cloudflare R2, https://…/); leer: die Seite selbst */
+  writeFileSync(join(wurzel, "echtzeit/download-liste.json"), JSON.stringify({ ...kopf, pakete, ...(basis && pakete.length ? { paketBasis: basis } : {}), liste: dateien }));
   writeFileSync(join(wurzel, "echtzeit/download-stand.json"), JSON.stringify(kopf) + "\n");
   return kopf;
 }
