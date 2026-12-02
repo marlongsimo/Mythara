@@ -4,7 +4,7 @@
  *  – Quest-Steine (Weidenhain B1, Kielmund G1, Steinhag H1) bleiben an ihrer Quest wie heute.
  *  – Alle anderen: einmal hingehen und dort 250 Splitter binden (Merker im Inventar), danach dauerhaft.
  *  – Übergang (Vorschlag): wer Osthof hatte, hat Nordsaum; wer den Ostufer-Turm hatte, hat Graufurt.
- * Ladung (2 Splitter je Sprung), Abklingzeit und Reisekarte bleiben wie beim Wegstein (server/src/welt.ts).
+ * Sprung: kostet nur eine Ladung des Wegsteins, nie Splitter (Regel des Nutzers 02.12.: Splitter nur beim Aufladen am Bindestein, 2 je Ladung). Abklingzeit und Reisekarte wie beim Wegstein (server/src/welt.ts).
  * Stellen: Ankunft zwei Felder südlich des Steins (Welt, 01.12.; die Steine setzt Welt ab Fr 4.12. als Weltobjekte). Ohne Stelle und „später“ (Sandwaage) gesperrt.
  * Schalter: SPLITTERNETZ_AN (Ausgabe) bzw. Server-Umgebung SPLITTERNETZ=an/aus – solange aus, gelten die alten Wegstein-Ziele.
  */
