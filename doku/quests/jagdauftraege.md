@@ -1,20 +1,20 @@
 # Jagdaufträge der Wacht: Figuren und Texte (Etappe 1, 14.12.)
 
 Rolle Quests, 02.12.2026. Auftrag der Leitstelle.
-- **Daten:** `realtime/shared/quest_jagd.ts` (`JAGD_TAFELN`)
+- **Daten:** `realtime/shared/quest_jagd.ts` (`JAGD_MEISTERINNEN`). Die Tafeln selbst stehen in Systemes `shared/jagd.ts` (`JAGD_TAFELN`).
 - **Einbindung:** Systeme liefert die Schnittstelle und bindet die Texte ein. Bis dahin liest sie niemand.
 
 **Lore:** Seit die Wacht zerfallen ist, schützt niemand mehr die Wege. Was von ihr übrig ist, hängt Jagdaufträge für Wanderer aus.
 
-## Vorschlag: drei Jagdmeisterinnen statt einer wandernden
+## Drei Jagdmeisterinnen (freigegeben, KANON 02.12.)
 
 Jede Tafel hat ihre eigene Figur. So bleibt man nicht im Gespräch stecken, wenn die eine Figur gerade woanders ist. Und jeder Ort bekommt eine eigene Stimme.
 
 | Tafel | Figur | Kennung | Modell (vorläufig) | Ton |
 |---|---|---|---|---|
-| Waldmark | **Runa Eschwald** | `jagdmeisterin_runa` | `npc.wanderin` | jung, eifrig, glaubt noch an die Wacht |
-| Graufurt | **Kaja Hornfeld** | `jagdmeisterin_kaja` | `npc.sennerin` | Fährtenleserin, knapp, trocken |
-| Grauwacht | **Thora Brenner** | `jagdmeisterin_thora` | `npc.bergfrau` | alt, letzte Jägerin der Burgwacht |
+| Weidenhain (Einstieg), `jagdtafel_weidenhain` | **Runa Eschwald** | `jagdmeisterin_runa` | `npc.wanderin` | jung, eifrig, glaubt noch an die Wacht |
+| Grauwacht (Mitte), `jagdtafel_grauwacht` | **Thora Brenner** | `jagdmeisterin_thora` | `npc.bergfrau` | alt, letzte Jägerin der Burgwacht |
+| Glutbrunn (spät), `jagdtafel_glutbrunn` | **Kaja Hornfeld** | `jagdmeisterin_kaja` | `npc.sennerin` | Fährtenleserin in der Wüste, knapp, trocken |
 
 Die Vornamen und Nachnamen gibt es bisher nicht im Spiel, im KANON und in den Konzepten.
 
@@ -42,6 +42,6 @@ Vorgabe des Nutzers (02.12.): Es gibt keinen XP-Bonus beim Abschluss, sondern 1,
 
 ## Für andere Rollen
 
-- **Systeme:** Schnittstelle (Tafel, drei Aufträge, Abschluss, Abbruch); liest `JAGD_TAFELN`. Die Figuren sind keine Quest-Geber; sie tragen nur diese Texte.
-- **Welt/Integration:** Plätze der drei Tafeln und Figuren in Waldmark, Graufurt und Grauwacht.
+- **Systeme:** Schnittstelle (Tafel, drei Aufträge, Abschluss, Abbruch); liest `JAGD_MEISTERINNEN` (je `tafel` = Kennung in `JAGD_TAFELN`). Die Figuren sind keine Quest-Geber; sie tragen nur diese Texte.
+- **Welt/Integration:** Plätze der drei Tafeln und Figuren in Weidenhain, Grauwacht und Glutbrunn.
 - **Figuren:** gern später eigene Modelle; bis dahin die genannten.

@@ -2,10 +2,11 @@
  * Riftmere – Jagdaufträge der Wacht (Etappe 1, 14.12.): Figuren und Texte an den drei Jagdtafeln. Nur Daten; Systeme liefert die Schnittstelle
  * (Tafel antippen → drei Aufträge zur Wahl → Abschluss oder Abbruch) und bindet diese Texte ein. Bis dahin liest sie niemand.
  * Lore: Seit die Wacht zerfallen ist, schützt niemand mehr die Wege. Was von ihr übrig ist, hängt Jagdaufträge für Wanderer aus.
- * Drei Tafeln, drei Jagdmeisterinnen (Vorschlag Quests, 02.12.) – jede mit eigener Stimme:
- *  – Waldmark: Runa Eschwald, jung, eifrig, glaubt noch an die Wacht.
- *  – Graufurt: Kaja Hornfeld, Fährtenleserin, knapp, spöttisch, nennt jedes Tier beim Namen.
- *  – Grauwacht: Thora Brenner, alt, letzte Jägerin der Burgwacht, müde, aber nicht fertig.
+ * Drei Tafeln, drei Jagdmeisterinnen (freigegeben, KANON 02.12.) – jede mit eigener Stimme:
+ *  – Weidenhain (Einstieg): Runa Eschwald, jung, eifrig, glaubt noch an die Wacht.
+ *  – Grauwacht (Mitte): Thora Brenner, alt, letzte Jägerin der Burgwacht, müde, aber nicht fertig.
+ *  – Glutbrunn (spät): Kaja Hornfeld, Fährtenleserin in der Wüste, knapp und trocken.
+ * Die Tafeln selbst (Stellen) stehen in Systemes shared/jagd.ts (JAGD_TAFELN); hier nur, was die Jagdmeisterinnen sagen.
  * Platzhalter in den Texten (setzt die Schnittstelle ein): {auftrag} = Name des Auftrags (z. B. „Fünf Wölfe am Kreuzwald“), {lohn} = Lohn in Worten,
  * {n} / {m} = erlegt / verlangt, {gegner} = Gegnerart in der Mehrzahl (z. B. „Wölfe“), {kosten} = Preis für einen neuen Auftrag (z. B. „5 Jagdmarken“).
  * Vorgabe des Nutzers (02.12.): Wer schon einen Auftrag hat und die Tafel antippt, wird angesprochen – neuer Auftrag gegen Jagdmarken (mit Rückfrage),
@@ -28,20 +29,20 @@ export interface JagdTexte {
   /** zu wenige Jagdmarken für einen neuen Auftrag (vor Ablauf der Stunde) */ zuWenigMarken: string[];
   /** nach einer Stunde, ohne genug Marken: kostenlos abgegeben */ kostenlosAbgegeben: string[];
 }
-export interface JagdTafel { /** Kennung der Tafel (Systeme/Welt) */ id: string; ort: string; /** Questfigur der Jagdmeisterin */ figur: { id: string; name: string; modell: string }; texte: JagdTexte }
+export interface Jagdmeisterin { /** Kennung der Tafel (Systeme: shared/jagd.ts JAGD_TAFELN) */ tafel: string; ort: string; /** Questfigur der Jagdmeisterin */ figur: { id: string; name: string; modell: string }; texte: JagdTexte }
 
-export const JAGD_TAFELN: JagdTafel[] = [
+export const JAGD_MEISTERINNEN: Jagdmeisterin[] = [
   {
-    id: "jagdtafel_waldmark", ort: "Waldmark",
+    tafel: "jagdtafel_weidenhain", ort: "Weidenhain",
     figur: { id: "jagdmeisterin_runa", name: "Jagdmeisterin Runa Eschwald", modell: "npc.wanderin" },
     texte: {
       gruss: ["Wanderer! Die Tafel ist frisch behängt. Such dir was aus – die Wege warten nicht.",
-        "Schön, dass du da bist. Die Wölfe am Kreuzwald sind wieder frech geworden.",
+        "Schön, dass du da bist. Aus dem Rabenmoor kommt wieder allerhand herüber, und die Mühle braucht ruhige Wege.",
         "Na, Lust auf ehrliche Arbeit? Die Wacht zahlt. Nicht viel, aber pünktlich."],
       erklaerung: ["Ganz einfach: Tipp die Tafel an, wähl einen von drei Aufträgen. Was dranhängt, ist echt – jemand hat darum gebeten.",
         "Hast du alles erlegt, kommst du zu mir zurück, und ich zahl dich aus. Nur ein Auftrag auf einmal, sonst verliert man den Überblick.",
         "Gefällt dir einer nicht mehr, gib ihn ab. Kein Groll. Dann hängt ihn eben ein anderer.", "Und das Beste: Solange du für die Wacht jagst, lernst du anderthalbmal so schnell."],
-      wacht: ["Früher ritt die Wacht jeden Morgen die Straßen ab. Heute hängen wir Zettel an ein Brett und hoffen, dass jemand wie du vorbeikommt. Es ist nicht dasselbe. Aber es ist etwas."],
+      wacht: ["Früher ritt die Wacht jeden Morgen von Graufurt bis Weidenhain. Heute hängen wir Zettel an ein Brett neben der Mühle und hoffen, dass jemand wie du vorbeikommt. Es ist nicht dasselbe. Aber es ist etwas."],
       laeuft: ["„{auftrag}“ – noch nicht erledigt, oder? Dann los, ich halt dir den Platz frei.",
         "Ich seh's dir an: noch nicht fertig. Die Tafel läuft dir nicht weg."],
       abschluss: ["Geschafft! Der Weg ist wieder ein bisschen sicherer. Hier, {lohn} – von der Wacht, mit Dank.",
@@ -58,22 +59,22 @@ export const JAGD_TAFELN: JagdTafel[] = [
     },
   },
   {
-    id: "jagdtafel_graufurt", ort: "Graufurt",
+    tafel: "jagdtafel_glutbrunn", ort: "Glutbrunn",
     figur: { id: "jagdmeisterin_kaja", name: "Jagdmeisterin Kaja Hornfeld", modell: "npc.sennerin" },
     texte: {
-      gruss: ["Du riechst nach Straße. Gut. Ich hab Arbeit.",
+      gruss: ["Du riechst nach Sand. Gut. Dann bist du schon eine Weile hier draußen. Ich hab Arbeit.",
         "Drei Zettel, drei Fährten. Such dir eine aus, bevor ich's selbst mache.",
-        "Die Furt ist ruhig heute. Das heißt nichts."],
+        "Der Sand ist ruhig heute. Das heißt nichts – unter ihm wartet immer was."],
       erklaerung: ["Tafel antippen. Einen der drei Aufträge nehmen. Erlegen, was draufsteht. Zurück zu mir.",
         "Einer auf einmal. Wer zwei Fährten folgt, fängt keine.", "Auf der Jagd lernst du anderthalbmal so schnell. Das ist der Lohn, der zählt."],
-      wacht: ["Die Wacht? Die Wacht sind jetzt ich, die Hauptfrau und ein Brett mit Nägeln. Wer die Wege schützt, entscheidest du, jedes Mal, wenn du einen Zettel abnimmst."],
-      laeuft: ["„{auftrag}“. Steht noch. Ich sehe keine Spuren an deinen Stiefeln.",
+      wacht: ["Die Wacht hatte hier unten mal einen Turm am Brunnen. Jetzt hat sie mich, ein Brett mit Nägeln und Fährten im Sand, die der Wind bis Mittag verweht. Wer die Wege schützt, entscheidest du, jedes Mal, wenn du einen Zettel abnimmst."],
+      laeuft: ["„{auftrag}“. Steht noch. Ich sehe keinen Sand in deinen Stiefeln, der nach Jagd aussieht.",
         "Zurück, bevor du fertig bist? Die Tiere zählen nicht mit dir."],
       abschluss: ["Sauber. Hier, {lohn}. Ich streich den Zettel durch.",
-        "Hab die Spuren gesehen, die du hinterlassen hast. Ordentlich. {lohn}."],
+        "Hab deine Fährte im Sand gelesen. Ordentlich. {lohn}."],
       abbruch: ["Abgegeben. Kein Wort mehr drüber.",
         "Auch eine Entscheidung. Der Zettel hängt wieder."],
-      leer: ["Nichts da. Die Tiere sind auch mal müde. Morgen."],
+      leer: ["Nichts da. Bei der Mittagshitze jagt nicht mal der Skorpion. Morgen."],
       schonAuftrag: ["Du hast schon einen: „{auftrag}“. {n} von {m} {gegner}. Und jetzt?"],
       antworten: { neu: "Einen neuen ({kosten}).", weiter: "Weiter jagen.", kostenlos: "Abgeben. Kostenlos." },
       bestaetigen: ["{kosten}. Der alte ist dann weg, mit allem, was du schon erlegt hast. Ja oder nein?"],
@@ -83,7 +84,7 @@ export const JAGD_TAFELN: JagdTafel[] = [
     },
   },
   {
-    id: "jagdtafel_grauwacht", ort: "Grauwacht",
+    tafel: "jagdtafel_grauwacht", ort: "Grauwacht",
     figur: { id: "jagdmeisterin_thora", name: "Jagdmeisterin Thora Brenner", modell: "npc.bergfrau" },
     texte: {
       gruss: ["Setz dich nicht, wir haben keine Stühle mehr. Aber Aufträge, die haben wir.",
