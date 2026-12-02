@@ -60,7 +60,7 @@ export function statLadezeit(m: { geraet?: unknown; verbindung?: unknown; figur?
 
 /* Bildzeiten (Migration 056, Auftrag des Nutzers 02.12.): je Sitzung (zufällige Kennung des Browsers, kein Konto, kein Pseudonym) alle 2 Minuten und beim Verlassen */
 export interface Bildzeit { tag: string; sitzung: string; geraet: string; klasse: string; gpu: string | null; breite: number | null; hoehe: number | null; dpr: number | null; bilder: number;
-  fps: number | null; p95_ms: number | null; ueber33: number; ueber100: number; haenger_ms: number | null; orte: { ort: string; ruckler: number }[] }
+  fps: number | null; p95_ms: number | null; ueber33: number; ueber100: number; haenger_ms: number | null; orte: { ort: string; ruckler: number; bilder?: number }[] }
 let bildzeiten: Bildzeit[] = [], ohne056 = false; const BILDZEIT_MAX = 3000;
 /** Ruckler: ganze Zahl zwischen 0 und der Anzahl Bilder */
 const kappe = (v: unknown, bilder: number): number => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(0, Math.min(bilder, n)) : 0; };
@@ -71,7 +71,8 @@ export function statBildzeit(m: Record<string, unknown>, jetzt = Date.now()): bo
   const klasse = ["iphone", "ipad", "android", "desktop", "andere"].includes(String(m.klasse)) ? String(m.klasse) : "andere", bilder = Math.round(zahl(m.bilder, 1_000_000) ?? -1);
   if (!sitzung || !geraet || bilder < 1) return false;
   const gpu = typeof m.gpu === "string" && m.gpu.trim() ? m.gpu.replace(/[^A-Za-z0-9 ()[\],.+_\/:-]/g, "").trim().slice(0, 120) || null : null;
-  const orte = (Array.isArray(m.orte) ? m.orte : []).slice(0, 3).map((o) => ({ ort: String((o as { ort?: unknown }).ort || "").replace(/[^a-z0-9_/]/gi, "").slice(0, 60), ruckler: Math.round(zahl((o as { ruckler?: unknown }).ruckler, 1_000_000) ?? 0) })).filter((o) => o.ort && o.ruckler > 0);
+  const orte = (Array.isArray(m.orte) ? m.orte : []).slice(0, 3).map((o) => { const ruckler = Math.min(bilder, Math.round(zahl((o as { ruckler?: unknown }).ruckler, 1_000_000) ?? 0)), ob = zahl((o as { bilder?: unknown }).bilder, 1_000_000);
+    return { ort: String((o as { ort?: unknown }).ort || "").replace(/[^a-z0-9_/]/gi, "").slice(0, 60), ruckler, ...(ob !== null ? { bilder: Math.min(bilder, Math.max(ruckler, Math.round(ob))) } : {}) }; }).filter((o) => o.ort && o.ruckler > 0); /* bilder: Bilder am Ort (für den Anteil, Migration 059) */
   const r = (v: unknown, max: number, nk = 0) => { const n = zahl(v, max); return n === null ? null : Number(n.toFixed(nk)); };
   const b: Bildzeit = { tag: statTag(jetzt), sitzung, geraet, klasse, gpu, breite: r(m.breite, 20000), hoehe: r(m.hoehe, 20000), dpr: r(m.dpr, 10, 2), bilder, fps: r(m.fps, 1000, 1),
     p95_ms: r(m.p95_ms, 600000, 1), ueber33: kappe(m.ueber33, bilder), ueber100: kappe(m.ueber100, bilder), haenger_ms: r(m.haenger_ms, 600000), orte };
