@@ -451,3 +451,4 @@ Zuletzt aktualisiert: 26.11.2026.
 - Lohn: Schaden am Auftragsgegner gibt **1,5-fache Kampf-XP je Treffer** (z. B. 5 Schaden: 30 statt 20 XP, sofort wie normale Kampf-XP; kein Abschlussbonus); am Ende Splitter und Jagdmarken. Laden für Jagdmarken später.
 - Mit offenem Auftrag öffnet die Tafel den **Dialog der Jagdmeisterin** („Du hast schon einen Auftrag …“); dort neuen Auftrag gegen Jagdmarken bestätigen.
 - Oberfläche: **Weltkarte wandert unter die Minimap**, an ihren Platz in der Leiste kommt das **Jagdauftrag-Symbol**.
+- Jagdmeisterinnen (Namen freigegeben 02.12.): **Runa Eschwald**, **Kaja Hornfeld**, **Thora Brenner** (Quests, `quest_jagd.ts`). Verteilung der Tafeln: Vorschlag Weidenhain (Runa) · Grauwacht (Thora) · Glutbrunn (Kaja) – wartet auf Bestätigung.
