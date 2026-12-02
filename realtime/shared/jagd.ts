@@ -29,7 +29,10 @@ export const NAEHE_GEWICHT = 2, NAEHE_WEITE = 300; /* freigegeben vom Nutzer 02.
 export const ABBRUCH_MARKEN = 5, ABBRUCH_FREI_MS = 60 * 60 * 1000;
 /** Die Jagdtafeln (Integration trägt die Stellen ein: Weidenhain, Grauwacht, Glutbrunn – Kennungen jagdtafel_weidenhain/_grauwacht/_glutbrunn wie in quest_jagd.ts) */
 export interface Jagdtafel { id: string; name: string; region: string; x: number; y: number }
-export const JAGD_TAFELN: Jagdtafel[] = [];
+export const JAGD_TAFELN: Jagdtafel[] = [
+  /* Weidenhain, neben Runa Eschwald (6458,5 | 6690,5) – Stelle von der Leitstelle 02.12., mit Welt abzustimmen */
+  { id: "jagdtafel_weidenhain", name: "Jagdtafel von Weidenhain", region: "weidenhain", x: 6460.5, y: 6690.5 },
+];
 export const jagdtafel = (id: string): Jagdtafel | undefined => JAGD_TAFELN.find((t) => t.id === id);
 /** Der laufende Auftrag (im Inventar) */
 export interface JagdStand { typ: string; soll: number; ist: number; /** angenommen (ms) */ seit: number }
