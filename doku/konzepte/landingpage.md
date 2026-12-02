@@ -1,6 +1,6 @@
 # Startseite riftmere.de – neues Konzept
 
-*Konzept-Chat, 2.12.2026. Entwurf, noch nicht abgesegnet.* Auftrag des Nutzers über die Leitstelle, oberste Priorität.
+*Konzept-Chat, 2.12.2026. **Vom Nutzer abgesegnet (2.12.).*** Auftrag des Nutzers über die Leitstelle, oberste Priorität.
 
 ## Ziel
 - Ein Besucher soll in **unter 10 Sekunden** verstehen, was Riftmere ist, und auf **„Jetzt kostenlos spielen“** tippen.
