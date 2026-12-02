@@ -33,9 +33,9 @@ export function dateienSammeln(wurzel = WURZEL) {
   return liste;
 }
 
-/** Erst-Download eingeschaltet? Entscheidung des Nutzers 01.12.: vorerst AUS – download-stand.json trägt dann "aus": true (Notschalter):
+/** Erst-Download eingeschaltet? Nutzer 01.12.: vorerst AUS; 02.12.: AN (iOS-App 1.1 auf TestFlight) – download-stand.json trägt dann "aus": true (Notschalter):
  *  die Seiten melden keinen Service Worker an, ein schon angemeldeter meldet sich ab und leert seinen Speicher. Einschalten: hier true oder ERST_DOWNLOAD=1 beim Bauen */
-export const ERST_DOWNLOAD_AN = false;
+export const ERST_DOWNLOAD_AN = true;
 export function listeSchreiben(wurzel = WURZEL, an = ERST_DOWNLOAD_AN || process.env.ERST_DOWNLOAD === "1") {
   const dateien = dateienSammeln(wurzel), stand = createHash("sha1").update(dateien.map((d) => d.join(" ")).join("\n")).digest("hex").slice(0, 12);
   const summe = (g) => dateien.filter((d) => d[3] === 0 || d[3] === g).reduce((s, d) => s + d[1], 0);
