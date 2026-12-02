@@ -15,7 +15,7 @@ const BILD = { von: "2026-11-26", bis: "2026-12-02",
     { geraet: "handy", klasse: "android", sitzungen: 176, bilder: 2200000, fps: 26.3, p95_ms: 58, anteil_ueber33: 14.8, anteil_ueber100: 2.6, haenger_max_ms: 3410 },
     { geraet: "tablet", klasse: "ipad", sitzungen: 41, bilder: 800000, fps: 52.1, p95_ms: 25, anteil_ueber33: 6.3, anteil_ueber100: 0.2, haenger_max_ms: 900 }],
   gpu: [{ gpu: "Apple GPU", sitzungen: 249, fps: 44.2 }, { gpu: "Adreno (TM) 610", sitzungen: 61, fps: 22.9 }, { gpu: "(unbekannt)", sitzungen: 30, fps: 38 }],
-  orte: [{ ort: "waldmark/c1_0", ruckler: 18420, sitzungen: 402 }, { ort: "graufurt/c4_2", ruckler: 9310, sitzungen: 120 }, { ort: "nirgendwo/c0_0", ruckler: 12, sitzungen: 1 }] };
+  orte: [{ ort: "graufurt/c4_2", ruckler: 9310, sitzungen: 120, bilder: 140000, anteil: 6.65 }, { ort: "waldmark/c1_0", ruckler: 18420, sitzungen: 402, bilder: 920000, anteil: 2.0 }, { ort: "nirgendwo/c0_0", ruckler: 12, sitzungen: 1, bilder: null, anteil: null }] };
 const INDEX = { chunkFelder: 32, gebiete: [{ id: "waldmark", name: "Waldmark" }, { id: "graufurt", name: "Graufurt" }] };
 const fake = (mitBild) => `window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{is_anonymous:false}}}}),signOut:async()=>{}},
   rpc:async(fn,a)=>{(window.__rpc=window.__rpc||[]).push([fn,a]);if(fn==="rpg_admin_feedback")return{data:{liste:[]},error:null};
@@ -41,6 +41,7 @@ for (const [nm, w, h, dpr, mitBild] of [["handy", 844, 390, 3, true], ["pc", 128
   check(rot.join() === "0,0,2,1", `${nm}: rot nur bei unter 30 FPS oder über 5 % (${rot.join()})`);
   check(/Handy\s*Android/.test(t) && /26,3/.test(t) && /14,8 %/.test(t) && /3\.410 ms/.test(t), `${nm}: Werte je Gerät formatiert`);
   check(/Adreno \(TM\) 610/.test(t) && /\(unbekannt\)/.test(t), `${nm}: GPU-Liste`);
+  check(/2,0 %\s*18\.420 von 920\.000/.test(t) && /6,7 %/.test(t) && /–\s*12/.test(t), `${nm}: Ruckler-Anteil als Hauptzahl, Ruckler/Bilder klein, ohne Anteil „–“`);
   check(/Waldmark\s*· Stück 1, 0/.test(t) && /Graufurt\s*· Stück 4, 2/.test(t) && /18\.420/.test(t) && /Nirgendwo/.test(t), `${nm}: Orte mit Regionsnamen, unbekannte als Kennung`);
   check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${nm}: kein waagrechtes Scrollen`);
   check(!fehler.length, `${nm}: keine Fehler im Browser ${fehler.join(" | ")}`);

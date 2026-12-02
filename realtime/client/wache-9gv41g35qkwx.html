@@ -57,7 +57,7 @@
     .tabelle td { text-align: right; padding: 4px 6px; border-bottom: 1px solid rgba(93,76,53,.35); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .bz-titel { margin: 18px 2px 8px; font: 600 17px var(--titel); color: #ffd98a; letter-spacing: .04em; }
     .tabellen.bildzeit .tabelle.sp7 { grid-column: 1 / -1; } .tabelle.sp7 th:first-child, .tabelle.sp7 td:first-child { width: 30%; } .tabelle.sp3 th:first-child, .tabelle.sp3 td:first-child { width: 55%; }
-    .tabelle td small { color: var(--leise); font-size: 11.5px; }
+    .tabelle td small { color: var(--leise); font-size: 11.5px; } .tabelle td.bz-anteil small { display: block; overflow: hidden; text-overflow: ellipsis; } .tabellen.bildzeit .tabelle:last-child th:first-child, .tabellen.bildzeit .tabelle:last-child td:first-child { width: 38%; } .tabellen.bildzeit .tabelle:last-child th:nth-child(3) { width: 84px; } .tabelle td.bz-anteil.rot b { color: #ff9c86; }
     .tabelle tr:last-child td { border-bottom: 0; } .tabelle td.rot { color: #ff9c86; } .tabelle .mehr { margin-top: 6px; width: 100%; }
     @media (max-width: 560px) { .wache { margin-top: 40px; padding-top: 36px; } .karte { padding: 10px; } }
   </style>
@@ -228,12 +228,13 @@
       const ge = (bild.geraete || []).map((g) => { const rf = g.fps != null && g.fps < 30 ? ' class="rot"' : "", rp = (g.anteil_ueber33 || 0) > 5 ? ' class="rot"' : "";
         return `<tr><td title="${esc(g.geraet)}">${esc(GERAET[g.geraet] || kennung(g.geraet))} <small>${esc(KLASSE[g.klasse] || g.klasse || "")}</small></td><td>${zahl(g.sitzungen)}</td><td${rf}><b>${fps(g.fps)}</b></td><td>${ms(g.p95_ms)}</td><td${rp}>${pro(g.anteil_ueber33)}</td><td>${pro(g.anteil_ueber100)}</td><td>${ms(g.haenger_max_ms)}</td></tr>`; });
       const gpu = (bild.gpu || []).map((g) => `<tr><td title="${esc(g.gpu)}">${esc(g.gpu)}</td><td>${zahl(g.sitzungen)}</td><td${g.fps != null && g.fps < 30 ? ' class="rot"' : ""}>${fps(g.fps)}</td></tr>`);
-      const orte = (bild.orte || []).map((o) => `<tr><td title="${esc(o.ort)}">${ortName(o.ort)}</td><td>${zahl(o.ruckler)}</td><td>${zahl(o.sitzungen)}</td></tr>`);
+      /* Migration 060: anteil (Ruckler je Bilder, %, ab 600 Bildern) als Hauptzahl, Ruckler und Bilder klein; ohne anteil „–“ (stehen hinten) */
+      const orte = (bild.orte || []).map((o) => `<tr><td title="${esc(o.ort)}">${ortName(o.ort)}</td><td class="bz-anteil${o.anteil != null && o.anteil > 5 ? " rot" : ""}"><b>${o.anteil == null ? "–" : Number(o.anteil).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " %"}</b><small>${zahl(o.ruckler)}${o.bilder != null ? " von " + zahl(o.bilder) : ""}</small></td><td>${zahl(o.sitzungen)}</td></tr>`);
       return `<h3 class="bz-titel">Bildzeiten</h3><div class="tabellen bildzeit">
         ${bildTabelle("Je Gerät", ["Gerät", "Sitzungen", "FPS", "p95", "> 33 ms", "> 100 ms", "Hänger"], ge)}
         ${bildTabelle("Grafikkarten", ["GPU", "Sitzungen", "FPS"], gpu)}
-        ${bildTabelle("Orte mit den meisten Rucklern", ["Ort", "Ruckler", "Sitzungen"], orte)}</div>
-        <p class="unter" style="margin:6px 0 0;font-size:13px">FPS: Mittel nach Bildern · p95: Median der Meldungen · rot: unter 30 FPS oder mehr als 5 % der Bilder über 33 ms</p>`; }
+        ${bildTabelle("Orte mit den meisten Rucklern", ["Ort", "Ruckler-Anteil", "Sitzungen"], orte)}</div>
+        <p class="unter" style="margin:6px 0 0;font-size:13px">FPS: Mittel nach Bildern · p95: Median der Meldungen · rot: unter 30 FPS oder mehr als 5 % der Bilder über 33 ms · Orte: Anteil der Ruckler an den Bildern (ab 600 Bildern), darunter Ruckler von Bildern</p>`; }
     function statKnoepfe() {
       document.querySelectorAll("[data-tage]").forEach((b) => b.onclick = () => { zeitraumSetzen(Number(b.dataset.tage)); statLaden(); });
       $("#szeig").onclick = () => { const v = $("#svon").value, b = $("#sbis").value; if (!v || !b || v > b) return fb("Bitte einen gültigen Zeitraum wählen.", "fehler"); statVon = v; statBis = b; statLaden(); };
