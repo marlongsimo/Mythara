@@ -17,17 +17,17 @@
 const sw = self as any;
 /* Einzeldateien zugleich: gleichzeitig() (unten); PAKETE_ZUGLEICH: Pakete zugleich (Leitstelle 02.12.: mit 6 begrenzte die Latenz – 18 600 Dateien, meist unter 16 KB) */
 const SPEICHER = "rift-dateien", META = "rift-meta", PAKETE_ZUGLEICH = 4;
-/** mit Paketen 16 Einzeldateien zugleich (nur die großen), ohne 32 (gemessen über HTTP/2, 100 ms: 16 → 121 s, 32 → 63 s, Pakete → 16,5 s; vorher 6 → 321 s) */
-const gleichzeitig = (): number => (pakete.length ? 16 : 32);
+/** Einzeldateien zugleich: 32 (Entscheidung des Nutzers 02.12.; gemessen über HTTP/2, echte Dateien, 250 Mbit/s, 100 ms: 6 → 321 s, 16 → 121 s, 32 → 63 s, Pakete → 16,5 s) */
+const gleichzeitig = (): number => 32;
 /** [pfad, Bytes, Prüfsumme, Gerät, Paket?] – Paket: Index in Liste.pakete (werkzeug/download-liste.mjs) */
 type Eintrag = [string, number, string, number, number?];
 /** [pfad, Bytes, Gerät, Anzahl Dateien] */
 type Paket = [string, number, number, number];
-interface Liste { stand: string; handy: number; rechner: number; dateien: number; pakete?: Paket[]; liste: Eintrag[] }
+interface Liste { stand: string; handy: number; rechner: number; dateien: number; pakete?: Paket[]; /** woher die Pakete kommen (z. B. Cloudflare R2, ASSET_BASIS beim Bauen); fehlt: die Seite selbst */ paketBasis?: string; liste: Eintrag[] }
 
 /** die Wurzel der Seite (eine Ebene über echtzeit/) */
 const WURZEL = new URL("../", sw.registration.scope).href;
-let liste: Map<string, Eintrag> | null = null, pakete: Paket[] = [], stand = "", pruefung: Promise<void> | null = null, laedt = false;
+let liste: Map<string, Eintrag> | null = null, pakete: Paket[] = [], paketBasis = "", stand = "", pruefung: Promise<void> | null = null, laedt = false;
 /** was im Speicher liegt: Pfad → Prüfsumme (gemerkt in META „index“, damit nicht jedes Mal 18 000 Einträge gelesen werden) */
 let index: Map<string, string> | null = null, indexUhr = 0;
 async function indexDa(): Promise<Map<string, string>> { if (index) return index; const m = (await metaLesen("index")) as Record<string, string> | null;
@@ -37,7 +37,7 @@ function indexSetzen(p: string, h: string | null): void { if (!index) return; if
 
 const metaLesen = async (k: string): Promise<any> => { const r = await (await caches.open(META)).match(WURZEL + "__meta/" + k); return r ? r.json() : null; };
 const metaSchreiben = async (k: string, v: unknown): Promise<void> => { await (await caches.open(META)).put(WURZEL + "__meta/" + k, new Response(JSON.stringify(v), { headers: { "content-type": "application/json" } })); };
-function setzen(l: Liste): void { liste = new Map(l.liste.map((e) => [e[0], e])); pakete = l.pakete || []; stand = l.stand; }
+function setzen(l: Liste): void { liste = new Map(l.liste.map((e) => [e[0], e])); pakete = l.pakete || []; paketBasis = typeof l.paketBasis === "string" && /^https:\/\//.test(l.paketBasis) ? l.paketBasis.replace(/\/?$/, "/") : ""; stand = l.stand; }
 /** die Liste aus dem Speicher (nach einem Neustart des Service Workers) */
 async function listeDa(): Promise<void> { if (liste || aus) return; const l = (await metaLesen("liste")) as Liste | null; if (l && !liste) setzen(l); }
 /** Stand beim Server fragen; neue Liste holen und sofort gelten lassen */
@@ -87,7 +87,7 @@ const ART: Record<string, string> = { js: "text/javascript", mjs: "text/javascri
 const artVon = (p: string): string => ART[(p.split(".").pop() || "").toLowerCase()] || "application/octet-stream";
 /** ein Paket laden und die Dateien daraus einzeln speichern, die gebraucht werden (wollen: Pfad → Eintrag). Zurück: gespeicherte Einträge (der Rest wird einzeln nachgeholt) */
 async function paketLaden(pk: Paket, wollen: Map<string, Eintrag>): Promise<Eintrag[]> {
-  const r = await fetch(WURZEL + pk[0], { cache: "no-cache" }); if (!r.ok) throw new Error(String(r.status)); const b = await r.arrayBuffer(), v = new DataView(b);
+  const r = await fetch((paketBasis || WURZEL) + pk[0], { cache: "no-cache", mode: "cors" }); /* Pakete können von einer anderen Quelle kommen (paketBasis) */ if (!r.ok) throw new Error(String(r.status)); const b = await r.arrayBuffer(), v = new DataView(b);
   if (b.byteLength < 8 || String.fromCharCode(v.getUint8(0), v.getUint8(1), v.getUint8(2), v.getUint8(3)) !== "RPK1") throw new Error("kein Paket");
   const kl = v.getUint32(4, true), kopf = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, kl))) as [string, number, string][];
   const s = await caches.open(SPEICHER); await indexDa(); const aus: Eintrag[] = []; let o = 8 + kl; const auftraege: Promise<void>[] = [];
