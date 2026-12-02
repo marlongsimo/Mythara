@@ -42,5 +42,8 @@ weltenwahl-ui
 zurueck-ui
 zwei-geraete-ui
 gaeste
+voraus-ui
 weltglb-ui
 haut-teile
+wache-bildzeit-ui
+handy-grafik-ui

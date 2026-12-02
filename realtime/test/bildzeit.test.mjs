@@ -13,6 +13,11 @@ const { B, St } = await import(datei); unlinkSync(datei);
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
 
 console.log("\nMessung");
+{ /* Leitstelle 02.12.: unter dem Ladeschirm (der Motor baut dort bis 60 ms je Bild) zählt nichts – vorher landeten diese Bilder als Ruckler beim Start-Chunk */
+  const m = new B.Bildzeiten(); let letzt = 0, t = 0, laden = true; const ort = () => "osthof/c205_200";
+  for (let i = 0; i < 100; i++) { t += 60; letzt = B.bildSchritt(m, letzt, t, !laden, ort); } laden = false;
+  for (let i = 0; i < 100; i++) { t += 16.7; letzt = B.bildSchritt(m, letzt, t, !laden, ort); } const a = m.abschluss();
+  check(a && a.bilder === 99 && a.ueber33 === 0 && a.orte.length === 0, `Ladeschirm zählt nicht: 100 Lade-Bilder à 60 ms, danach 100 Spielbilder → ${a && a.bilder} Bilder, ${a && a.ueber33} Ruckler`); }
 { const m = new B.Bildzeiten(); for (let i = 0; i < 950; i++) m.bild(16.7, "waldmark/c100_100"); for (let i = 0; i < 40; i++) m.bild(40, "weidenhain/c101_104"); for (let i = 0; i < 9; i++) m.bild(120, "waldmark/c100_100"); m.bild(800, "graufurt/c104_101"); m.bild(60000, "waldmark/c100_100");
   const a = m.abschluss();
   check(a.bilder === 1000 && a.ueber33 === 50 && a.ueber100 === 10 && a.haenger_ms === 800, `1000 Bilder (die 60-s-Lücke im Hintergrund zählt nicht), 50 über 33 ms, 10 über 100 ms, längster Hänger 800 ms`);

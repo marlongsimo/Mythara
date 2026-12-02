@@ -72,7 +72,7 @@ export function statBildzeit(m: Record<string, unknown>, jetzt = Date.now()): bo
   if (!sitzung || !geraet || bilder < 1) return false;
   const gpu = typeof m.gpu === "string" && m.gpu.trim() ? m.gpu.replace(/[^A-Za-z0-9 ()[\],.+_\/:-]/g, "").trim().slice(0, 120) || null : null;
   const orte = (Array.isArray(m.orte) ? m.orte : []).slice(0, 3).map((o) => { const ruckler = Math.min(bilder, Math.round(zahl((o as { ruckler?: unknown }).ruckler, 1_000_000) ?? 0)), ob = zahl((o as { bilder?: unknown }).bilder, 1_000_000);
-    return { ort: String((o as { ort?: unknown }).ort || "").replace(/[^a-z0-9_/]/gi, "").slice(0, 60), ruckler, ...(ob !== null ? { bilder: Math.min(bilder, Math.max(ruckler, Math.round(ob))) } : {}) }; }).filter((o) => o.ort && o.ruckler > 0); /* bilder: Bilder am Ort (für den Anteil, Migration 059) */
+    return { ort: String((o as { ort?: unknown }).ort || "").replace(/[^a-z0-9_/]/gi, "").slice(0, 60), ruckler, ...(ob !== null ? { bilder: Math.min(bilder, Math.max(ruckler, Math.round(ob))) } : {}) }; }).filter((o) => o.ort && o.ruckler > 0); /* bilder: Bilder am Ort (für den Anteil, Migration 060) */
   const r = (v: unknown, max: number, nk = 0) => { const n = zahl(v, max); return n === null ? null : Number(n.toFixed(nk)); };
   const b: Bildzeit = { tag: statTag(jetzt), sitzung, geraet, klasse, gpu, breite: r(m.breite, 20000), hoehe: r(m.hoehe, 20000), dpr: r(m.dpr, 10, 2), bilder, fps: r(m.fps, 1000, 1),
     p95_ms: r(m.p95_ms, 600000, 1), ueber33: kappe(m.ueber33, bilder), ueber100: kappe(m.ueber100, bilder), haenger_ms: r(m.haenger_ms, 600000), orte };
