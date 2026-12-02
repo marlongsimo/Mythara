@@ -24,8 +24,8 @@ export const REISE_SCHMUCK: Record<string, ReiseSchmuck> = {
     { id: "grauwacht", name: "Grauwacht", x: 6704.5, y: 5716.5, region: "fl_201_169" /* vor dem Burgtor */, ausgebaut: { stufe: "burg", x: 6707.5, y: 5707.5 } /* Burghof zwischen Bergfried und Tor */ },
     { id: "passwacht", name: "Passwacht", x: 6962.5, y: 5608.5, region: "fl_216_169" } /* zwischen Wachstube und Turm hinter der Sperre */,
   ] },
-  /* Hafenanhänger (Leitstelle 02.12.): nach Kielmund, 5 Ladungen, keine Werte. VORLÄUFIG am Wegstein von Kielmund – Welt liefert einen Punkt am Kai/Fischmarkt */
-  [HAFENANHAENGER]: { ladungen: 5, ziele: [{ id: "kielmund", name: "Kielmund", x: 6420.5, y: 7373.5, region: "fl_186_225" }] },
+  /* Hafenanhänger (Leitstelle 02.12.): nach Kielmund, 5 Ladungen, keine Werte. Ankunft am Fischmarkt (Welt 02.12.: Pflaster südlich der Stände, Streubereich frei) */
+  [HAFENANHAENGER]: { ladungen: 5, ziele: [{ id: "kielmund", name: "Kielmund", x: 6425.5, y: 7326.5, region: "fl_186_225" }] },
 };
 /** Ankunft für diesen Spieler: mit Ausbaustufe die Stelle im ausgebauten Ort, sonst die Grundstelle. an: Stadtstufen-Schalter des Spielers */
 export function reiseStelle(z: ReiseZiel, an: (schalter: string) => boolean): { x: number; y: number; region: string } {
