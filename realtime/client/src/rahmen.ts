@@ -77,7 +77,7 @@ import { skillsLesen, stilLesen, stilSetzen, kampfartJetzt, skillStand, autoLese
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
 const SVG = (inhalt: string) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${inhalt}</svg>`;
 /** Gemalte Symbole (img/echtzeit/leiste/<zeichen>.webp, mit eigenem Goldring) – wo vorhanden, statt des gezeichneten Zeichens */
-export const RBILD = new Set(["karte", "sprint", "teleport", "spieler", "einstellungen", "jagd"]);
+export const RBILD = new Set(["karte", "sprint", "teleport", "spieler", "einstellungen", "jagd", "sammelbuch"]);
 export const rbild = (zeichen: string): string => `<img class="rbild" src="../img/echtzeit/leiste/${zeichen}.webp" alt="" draggable="false">`;
 export const RZEICHEN = {
   sammelbuch: SVG('<path d="M4 5.5c2.6-1 5.4-1 8 .8 2.6-1.8 5.4-1.8 8-.8v13c-2.6-1-5.4-1-8 .8-2.6-1.8-5.4-1.8-8-.8z"/><path d="M12 6.3v13.5"/><circle cx="8" cy="11" r="1.6"/><circle cx="16" cy="11" r="1.6"/>'), /* Sammelbuch (Platzhalter, bis ein gemaltes Symbol da ist) */
