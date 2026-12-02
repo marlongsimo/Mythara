@@ -8,6 +8,7 @@
  * Positionen gehen relativ zur Region an den Server (Bildpunkte, wie seine Prüfung sie erwartet); der Server bleibt unverändert.
  */
 
+import { sammelbuchFenster } from "../sammelbuch";
 import { jagdAn } from "../../../shared/jagd";
 import { nachWeltBereit } from "../ladezeit";
 import { fremdeArbeit } from "../arbeit";
@@ -288,7 +289,7 @@ function menue3D(s: WeltKern) { zuFreundS = s;
       /* Etappe 1 (Jagdaufträge): die Weltkarte zieht unter die Minikarte, an ihren Platz in der Leiste kommt der Jagdauftrag */
       const jagd = jagdAn(); kartenknopf("ez-kartenknopf", "Weltkarte", "karte", "K", jagd ? () => karteZeigen(s) : null); kartenknopf("ez-sprintknopf", "Sprint", "sprint", "Umschalt", jagd ? knoepfe[1].tat : null);
       /* Etappe 1: Weltkarte und Sprint an der Minikarte; in der Leiste Jagdauftrag und (sobald es das gibt) Sammelbuch */
-      rechteLeiste([...(jagd ? [{ id: "jagd", name: "Jagdauftrag", zeichen: "jagd" as const, tat: () => { seitenTab("jagd"); } }, ...(SAMMELBUCH_AN ? [{ id: "sammelbuch", name: "Sammelbuch", zeichen: "sammelbuch" as const, tat: () => chatSystem("Das Sammelbuch kommt bald.") }] : [])]
+      rechteLeiste([...(jagd ? [{ id: "jagd", name: "Jagdauftrag", zeichen: "jagd" as const, tat: () => { seitenTab("jagd"); } }, ...(SAMMELBUCH_AN ? [{ id: "sammelbuch", name: "Sammelbuch", zeichen: "sammelbuch" as const, tat: () => { void sammelbuchFenster(); } }] : [])]
         : [{ id: "karte", ...knoepfe[0] }, { id: "sprint", ...knoepfe[1] }]), ...links]); onlineZeigen(); };
     karteKnoepfe(); if (!karteMedien) { karteMedien = true; GROSS.addEventListener("change", karteKnoepfe); }
     boegenAufbauen(); tastenFuellen(s.held);
