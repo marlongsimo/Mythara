@@ -31,11 +31,15 @@ export function gpuVon(gl: WebGLRenderingContext | WebGL2RenderingContext | null
   const t = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); return typeof t === "string" && t ? t.slice(0, 120) : null; } catch { return null; } }
 let laeuft = false;
 /** Messen starten (einmal je Seite). ort(): aktuelle Region/Chunk; gl: der WebGL-Kontext der Welt; senden: Nachricht an den Spielserver */
-export function bildzeitStarten(ort: () => string, gl: WebGLRenderingContext | WebGL2RenderingContext | null, senden: (m: object) => void): void {
+/** Ein Bild der Schleife: zählt nur, wenn dieses und das vorige Bild im Spiel waren (an); zurück: Zeitpunkt für das nächste (0 = Lücke) */
+export function bildSchritt(b: Bildzeiten, letzt: number, t: number, an: boolean, ort: () => string): number { if (letzt && an) b.bild(t - letzt, ort()); return an ? t : 0; }
+/** zaehlen: ob dieses Bild ins Spiel gehört – unter dem Ladeschirm nicht (Leitstelle 02.12.: dort baut der Motor bis 60 ms je Bild Chunks;
+ *  diese Bilder zählten als Ruckler des Start-Chunks, etwa 2773 im Osthof c205_200, wo man oft ausloggt). Das Laden misst die Ladezeit (ladezeitMelden). */
+export function bildzeitStarten(ort: () => string, gl: WebGLRenderingContext | WebGL2RenderingContext | null, senden: (m: object) => void, zaehlen: () => boolean = () => true): void {
   if (laeuft || typeof window === "undefined") return; laeuft = true;
   const b = new Bildzeiten(), z = new Uint8Array(8); crypto.getRandomValues(z); const sitzung = [...z].map((x) => x.toString(16).padStart(2, "0")).join("");
   const kurz = Math.min(screen.width, screen.height), g = geraetVon(navigator.userAgent, (navigator.maxTouchPoints || 0) > 0, kurz), gpu = gpuVon(gl);
   const melden = (ende = false) => { const a = b.abschluss(); if (!a) return; senden({ t: "bildzeit", sitzung, ...g, gpu, breite: screen.width, hoehe: screen.height, dpr: Math.round(devicePixelRatio * 100) / 100, ...a, ...(ende ? { ende: true } : {}) }); };
-  let letzt = 0; const schritt = (t: number) => { if (letzt && !document.hidden) b.bild(t - letzt, ort()); letzt = document.hidden ? 0 : t; requestAnimationFrame(schritt); };
+  let letzt = 0; const schritt = (t: number) => { letzt = bildSchritt(b, letzt, t, !document.hidden && zaehlen(), ort); requestAnimationFrame(schritt); };
   requestAnimationFrame(schritt); setInterval(() => melden(), BILDZEIT_ALLE_MS);
   addEventListener("pagehide", () => melden(true)); document.addEventListener("visibilitychange", () => { if (document.hidden) melden(); }); }
