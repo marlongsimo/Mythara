@@ -436,3 +436,8 @@ Zuletzt aktualisiert: 26.11.2026.
 - **Entweder Teleport oder Boni**: Reise-Schmuck hat keine Werte, Werte-Schmuck teleportiert nicht. Werte nur Angriffsboni, keine Abwehr.
 - Reise-Schmuck mit Ladungen (Ladung = 2 Splitter oder 1 Seelenlicht, Aufladen am Bindestein): zuerst „Amulett der Wacht“ (Drop; 5 Ladungen; Graufurt, Grauwacht, Passwacht/Hochpass). Mythisch: Federamulett (Oberster Rabenpriester), Söldnerring (Tjark).
 - Offen: welche Gegner was mit welcher Chance droppen, Werte der T1/T50/T70-Stücke.
+
+## Teleports kosten nur beim Aufladen (Nutzer, 02.12.2026)
+- Jeder Teleport (Wegstein, Reise-Schmuck, Splitternetz …) verbraucht nur eine Ladung; Splitter bzw. Seelenlicht kosten nur beim Aufladen am Bindestein – wie bei geladenen Waffen.
+- Amulett der Wacht: Drop der Deserteure (Schwert/Armbrust), ca. 1 : 200 (Integration, vom Nutzer überlassen).
+- Offen: gelten Schiffslinien (Fahrpreis) und die einmaligen 250 Splitter zum Binden eines Splittersteins als Ausnahme?
