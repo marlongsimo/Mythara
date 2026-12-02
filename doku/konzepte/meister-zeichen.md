@@ -52,7 +52,7 @@ Wer einen Skill auf **Stufe 100** bringt, kann beim passenden **Meister** sein *
 | Lebenspunkte | **Äbtissin Gunhild** | Grauwacht, Abtei | ja |
 | Holzfällerei | **Holzfällermeister Bertram Harzer** (neu) | Erlengrund, Holzfällerhof | **neu** (heute nur Hofwächter Jost) |
 | Kochen | **Küchenmeisterin Gisela Kesselring** (neu) | Haferstedt, Kochzunft | **neu** (heute nur Küchenwächterin Rieke) |
-| Stärke und Geschick | **Waffenmeisterin Wendelin Rothe** (neu) | Grauwacht, Kaserne mit Übungsplatz | **neu** |
+| Stärke und Geschick | **Waffenmeisterin Brunhild Rothe** (neu) | Grauwacht, Kaserne mit Übungsplatz | **neu** |
 | Zeichen der Splitterlande | **Wigand Fels** | Grauwacht | ja |
 
 **Lore:** Die Meister führen die alten Zeichen der Zünfte und der Wacht weiter. Wer sein Handwerk bis zum Ende beherrscht, darf das Zeichen tragen; Wigand Fels verleiht als Erbe der Wacht das höchste Zeichen.
