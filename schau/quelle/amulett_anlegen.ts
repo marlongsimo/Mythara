@@ -27,7 +27,7 @@ const OBERKOERPER = /^(koerper|ruestung|kopfhelm)/, TEILE = /^(koerper|ruestung|
  */
 export function amulettAnlegen(figur: THREE.Object3D, modell: THREE.Object3D): THREE.Object3D | null {
   const brust = figur.getObjectByName("UpperChest"), hals = figur.getObjectByName("Neck"); if (!brust || !hals) return null;
-  figur.updateMatrixWorld(true);
+  figur.updateWorldMatrix(true, false); figur.updateMatrixWorld(true);   /* erst die Eltern (Figur in einer verschobenen/gedrehten Gruppe), dann die Kinder – Hinweis Systeme #234 */
   /* Figurraum: Lage und Drehung der Figur ohne Maßstab (das Amulett ist in Metern) */
   const pos = new THREE.Vector3(), dreh = new THREE.Quaternion(), mass = new THREE.Vector3(); figur.matrixWorld.decompose(pos, dreh, mass);
   const F = new THREE.Matrix4().compose(pos, dreh, new THREE.Vector3(1, 1, 1)), Fi = F.clone().invert();
