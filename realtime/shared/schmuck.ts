@@ -1,7 +1,8 @@
 /*
  * Riftmere – Schmuck (Etappe 1, Entscheidung des Nutzers 02.12.; hinter dem Etappe-1-Schalter, shared/etappe1.ts).
- *  – Plätze „hals“ und „ring“ (je einer), nur Angriffsboni, keine Abwehr (Werte und Rezepte trägt die Integration ein:
- *    Fassung an der Esse aus Barren, dann am Bindestein den Splitter einsetzen – gewöhnliche Rezepte mit station "bindestein").
+ *  – Plätze „hals“ und „ring“ (je einer), nur Angriffsboni, keine Abwehr (Werte trägt die Integration ein).
+ *  – Schmuck gibt es vorerst NUR als Beute, keine Herstellung (Nutzer 02.12.): kein Rezept darf Schmuck ergeben (Server lehnt ab, Test prüft die Liste).
+ *    Erlaubt bleibt nur das Aufladen des Reise-Schmucks (ergebnis „reise:<g>“).
  *  – Reise-Schmuck mit Ladungen: „Amulett der Wacht“ – 5 Ladungen, reiben (angelegt oder im Rucksack) → Graufurt, Grauwacht oder Passwacht; leer bleibt es erhalten;
  *    am Bindestein wieder aufladen (Rezept mit ergebnis „reise:<gegenstand>“, je Stück eine Ladung, mit Splittern oder Seelenlichtern).
  *    Die Ladungen stehen in den Daten des Exemplars (Daten.reise); fehlt der Wert, ist es voll.
@@ -24,6 +25,14 @@ export function reiseDaten(g: string, d: Daten | undefined, rest: number): Daten
   if (!R || rest >= R.ladungen) delete x.reise; else x.reise = Math.max(0, rest); return Object.keys(x).length ? x : undefined; }
 /** Rezept-Ergebnis „reise:<gegenstand>“: am Bindestein eine Ladung auf den Reise-Schmuck */
 export const reiseZiel = (ergebnis: string): string | null => (ergebnis.startsWith("reise:") ? ergebnis.slice(6) : null);
+
+/** Schmuck = Gegenstand für Hals oder Ring */
+export const istSchmuck = (G: { platz?: string } | undefined): boolean => Boolean(G && (G.platz === "hals" || G.platz === "ring"));
+/** Vorerst nur als Beute (Nutzer 02.12.) – auf true, sobald es Schmuck-Rezepte geben soll */
+export const SCHMUCK_HERSTELLBAR = false;
+/** Rezepte, die Schmuck ergeben, solange er nicht herstellbar ist (leer = in Ordnung; Aufladen „reise:…“ zählt nicht) */
+export function schmuckRezeptFehler(rezepte: { id: string; ergebnis: string }[], gegenstaende: Record<string, { platz?: string } | undefined>): string[] {
+  return SCHMUCK_HERSTELLBAR ? [] : rezepte.filter((r) => !reiseZiel(r.ergebnis) && istSchmuck(gegenstaende[r.ergebnis])).map((r) => `Rezept ${r.id}: ergibt Schmuck (${r.ergebnis}) – Schmuck gibt es vorerst nur als Beute.`); }
 
 /* Regel des Nutzers (02.12.): Schmuck hat ENTWEDER Teleport ODER Boni, nie beides. Reise-Schmuck hat keine Boni und keine Abwehr,
  * Werte-Schmuck kann nicht reisen. Geprüft im Test (test/schmuck.test.mjs) über alle Gegenstände; der Server reist mit einem Verstoß nicht. */

@@ -15,7 +15,7 @@ import { levelAus } from "../../shared/kampfwerte";
 import "../../shared/zunft"; /* #167: Zunft-Stationen und -Türen eintragen */
 import { GEGENSTAENDE, fachG, type Daten } from "../../shared/gegenstaende";
 import { inventarVon, reiseBraucht, reiseLaden, besitzt } from "./inventar";
-import { reiseZiel } from "../../shared/schmuck";
+import { reiseZiel, istSchmuck, SCHMUCK_HERSTELLBAR } from "../../shared/schmuck";
 import { etappe1An } from "../../shared/etappe1";
 import { aufnehmen, abgeben, anzahlVon, berufXp, berufXpDazu, platzFuer, ladungen, ladungenDazu, waffeLadung, waffeLadenDazu, waffeEntladen, wartenVon, wartenSetzen, ladungMax, merkerHat, merkerDazu } from "./inventar";
 import { LADUNG_MAX, RESONANZ_MAL, AN_WAFFE, WAFFE_LADUNG_MAX } from "../../shared/splitterbinden";
@@ -84,6 +84,7 @@ export function handwerkStart(s: HandwerkSpieler, id: string, menge: number): st
   const r = rezept(id); if (!r) return "Dieses Rezept gibt es nicht.";
   if (!nah(s, r) && r.station !== "hand") { const zu = naheWerkstaetten(s, r).find((W) => !offen(s, W)); return zu ? zu.gesperrt || "Das geht hier noch nicht." : `Geh näher an ${ARTIKEL[r.station] || "die"} ${STATIONEN[r.station].name}.`; }
   if (r.warten && wartenVon(s.nutzer)) return wartenAbholen(s, r); /* läuft schon ein Auftrag: abholen (oder sagen, wie lange noch) */
+  if (!SCHMUCK_HERSTELLBAR && istSchmuck(GEGENSTAENDE[r.ergebnis])) return "Schmuck kann man nicht herstellen – es gibt ihn nur als Beute."; /* Etappe 1, Nutzer 02.12. */
   const L = rezeptLevel(s.nutzer, r); if (L < r.level) return `Dafür brauchst du ${(beruf(rezeptBeruf(r)) || { name: "Handwerk" }).name} ${r.level}.`;
   if (r.quest) { let q: string | null = HANDWERK_QUEST.pruefen(s.nutzer, r); for (const id of r.auchQuest || []) if (q) q = HANDWERK_QUEST.pruefen(s.nutzer, { ...r, quest: id }) && q; if (q) return q; } /* auchQuest (#126): eine der Quests genügt */
   { const m = merkerZiel(r); if (m && merkerHat(s.nutzer, m)) return "Dein Wegstein trägt schon einen Splitterkern."; if (m && anzahlVon(s.nutzer, "wegstein") <= 0) return "Du brauchst deinen Wegstein im Rucksack."; }

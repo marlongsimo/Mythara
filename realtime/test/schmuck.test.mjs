@@ -2,7 +2,7 @@
  * Riftmere – Etappe 1, Amulett und Ring (Entscheidung des Nutzers 02.12.; shared/schmuck.ts, shared/etappe1.ts), ohne Server-Verbindung:
  *  – Plätze Hals und Ring nur mit dem Schalter sichtbar und belegbar; Hände und Füße vorbereitet, unsichtbar; ein gespeicherter Hals bleibt erhalten
  *  – Schmuck zählt im Kampf (nur Angriffsboni)
- *  – Herstellung: Fassung an der Esse, dann am Bindestein mit Splitter → Ring (Splitterbinden-XP)
+ *  – keine Herstellung: Schmuck gibt es vorerst nur als Beute – kein Rezept ergibt Schmuck, der Server lehnt ab
  *  – Amulett der Wacht: Ladungen am Exemplar (fehlt = voll), reiben verbraucht eine, leer geht nicht; am Bindestein je Stück eine Ladung,
  *    voll: kein Aufladen und keine Zutaten weg
  * Gegenstände und Rezepte trägt die Integration ein – der Test legt eigene Prüfstücke an.
@@ -43,11 +43,13 @@ console.log("\nIm Kampf");
   check(mit.angriff.nah > ohne.angriff.nah && mit.waffe.schaden[1] > ohne.waffe.schaden[1], `Amulett (+5 Angriff) und Ring (+30 Stärke, Prüfstück): Trefferwert ${ohne.angriff.nah} → ${mit.angriff.nah}, Max Hit ${ohne.waffe.schaden[1]} → ${mit.waffe.schaden[1]}`);
   check(JSON.stringify(mit.abwehr) === JSON.stringify(ohne.abwehr), "keine Abwehr durch Schmuck"); }
 
-console.log("\nHerstellung: Fassung → Bindestein");
-{ await laden("b", { rucksack: ["barren_kupfer", { g: "splitter", n: 15 }] }); const B = STATIONEN.bindestein, E = STATIONEN.esse;
-  const s = { nutzer: "b", gast: false, wx: E.x + 1, wy: E.y }; check(H.handwerkStart(s, "test_fassung", 1) === null, "an der Esse: Fassung aus dem Barren"); takt(1);
-  s.wx = B.x + 1; s.wy = B.y; const xp0 = I.berufXp("b", "splitterbinden"); const st = H.handwerkStart(s, "test_ring", 1); check(st === null, `am Bindestein: Splitter einsetzen (${st})`); takt(1);
-  check(I.anzahlVon("b", "test_ring") === 1 && I.anzahlVon("b", "test_fassung") === 0 && I.anzahlVon("b", "splitter") === 5 && I.berufXp("b", "splitterbinden") === xp0 + 30, "Ring fertig: Fassung und 10 Splitter verbraucht, Splitterbinden-XP"); }
+console.log("\nKeine Herstellung: Schmuck nur als Beute (Nutzer 02.12.)");
+{ const echt = REZEPTE.filter((r) => !r.id.startsWith("test_")), fehler = SM.schmuckRezeptFehler(echt, GEGENSTAENDE);
+  check(!fehler.length, `kein Rezept in der Liste ergibt Schmuck${fehler.length ? ": " + fehler.join(" | ") : ""}`);
+  check(SM.schmuckRezeptFehler(REZEPTE, GEGENSTAENDE).join().includes("test_ring") && !SM.schmuckRezeptFehler(REZEPTE, GEGENSTAENDE).join().includes("test_wacht_laden"), "ein Schmuck-Rezept fällt auf, das Aufladen nicht");
+  await laden("b", { rucksack: [{ g: "test_fassung", n: 1 }, { g: "splitter", n: 15 }] }); const B = STATIONEN.bindestein;
+  const s = { nutzer: "b", gast: false, wx: B.x + 1, wy: B.y }, st = H.handwerkStart(s, "test_ring", 1); takt(2);
+  check(/Beute/.test(st || "") && I.anzahlVon("b", "test_ring") === 0 && I.anzahlVon("b", "splitter") === 15 && I.anzahlVon("b", "test_fassung") === 1, `Server: Schmuck-Rezept abgelehnt, nichts verbraucht (${st})`); }
 
 console.log("\nAmulett der Wacht");
 { const W = SM.AMULETT_DER_WACHT, RS = SM.REISE_SCHMUCK[W];
