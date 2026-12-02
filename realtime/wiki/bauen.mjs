@@ -34,7 +34,11 @@ const erg = (r) => { const e = r.ergebnis, m = /^([a-z]+):(.+)$/.exec(e); if (!m
   return { id: B, art: "beruf", name: m[2] === "@waffe" ? (m[1] === "entladen" ? "Angelegte Waffe entladen" : "Ladung für die angelegte Waffe") : (r.name || r.id.replace(/_/g, " ")) }; };
 const STATION = { esse: "Esse", amboss: "Amboss", werkbank: "Werkbank", bindestein: "Bindestein", feuer: "Lagerfeuer", backofen: "Backofen", herd: "Herd", kessel: "Kessel", brunnen: "Brunnen", raeucherhuette: "Räucherhütte", hand: "im Rucksack" };
 const rezeptBeruf = (r) => BERUF_NAME[r.beruf] || berufAn(r.station).name || (r.station === "hand" ? "Handwerk" : "");
-const ORT = (id) => { const p = id.split("_")[0]; return { troedler: "", haferstedt: "Haferstedt", netzbucht: "Netzbucht", sandquell: "Sandquell", graufurt: "Graufurt", steinhag: "Steinhag", rotlehm: "Rotlehm", fahleweiten: "Fahle Weiten", dornhag: "Dornhag", tafelrast: "Tafelrast" }[p] ?? "Waldmark"; };
+const ORT = (id) => { const t = id.split("_"), p = t[0] === "kraemer" ? t[1] : t[0]; /* Krämer der Hauptstädte: kraemer_<stadt> */
+  return { troedler: "", zunft: "", haferstedt: "Haferstedt", netzbucht: "Netzbucht", sandquell: "Sandquell", graufurt: "Graufurt", steinhag: "Steinhag", rotlehm: "Rotlehm", fahleweiten: "Fahle Weiten",
+    dornhag: "Dornhag", tafelrast: "Tafelrast", kielmund: "Kielmund", grauwacht: "Grauwacht", brunnenkreis: "Brunnenkreis", hochland: "Hochlande", weidenhain: "Weidenhain", kornspeicher: "Weidenhain",
+    rabenmoor: "Rabenmoor", heidrast: "Heidrast", pechtann: "Pechtann", glutbrunn: "Glutbrunn", moewenbucht: "Möwenbucht", rotbucht: "Rotbucht", tonbrenn: "Tonbrenn", schneerast: "Schneerast",
+    waffen: "Waldmark", ruestung: "Waldmark", handwerker: "Waldmark", baeckerei: "Waldmark", traenke: "Waldmark", imme: "Waldmark", obstwiesen: "Waldmark" }[p] ?? ""; };
 const sichtbar = (q) => !q.einsteiger;
 
 /* Wer was verkauft, welche Gegner was werfen, welche Quests was belohnen – einmal sammeln, dann je Gegenstand nachschlagen */
