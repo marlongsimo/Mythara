@@ -78,7 +78,7 @@ try {
   { listeSchreiben(W); const st0 = JSON.parse(readFileSync(join(W, "echtzeit/download-stand.json"), "utf8")); check(Boolean(st0.aus) === !ERST_DOWNLOAD_AN, `ausgeliefert ${ERST_DOWNLOAD_AN ? "eingeschaltet" : "ausgeschaltet"}: download-stand.json ${ERST_DOWNLOAD_AN ? "ohne" : "trägt"} „aus“`);
     listeSchreiben(W, false); const st = JSON.parse(readFileSync(join(W, "echtzeit/download-stand.json"), "utf8")); check(st.aus === true, "Notschalter: ausgeschaltet trägt download-stand.json „aus“");
     const c = await br.newContext(), q = await c.newPage(); await q.goto(URL0); await q.waitForTimeout(1500);
-    check(await q.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length === 0 && window.EZDownload.stand() === null && window.__ereignisse.length === 0), "ausgeschaltet: kein Service Worker, kein Ereignis, stand() null"); await c.close(); }
+    check(await q.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length === 0 && window.EZDownload.stand() === null && window.__ereignisse.length === 0 && /abgeschaltet/.test(window.EZDownload.grund)), "ausgeschaltet: kein Service Worker, kein Ereignis, stand() null, grund „abgeschaltet“"); await c.close(); }
 } catch (e) { console.error(e); fehler++; }
 finally { await br.close(); web.close(); rmSync(W, { recursive: true, force: true }); }
 check(!seiteFehler.length, "Keine Fehler im Browser " + seiteFehler.slice(0, 3).join(" | "));

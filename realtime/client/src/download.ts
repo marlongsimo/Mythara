@@ -9,6 +9,8 @@
  *  – wartet: true bei „erst“ immer, bei „update“ ab GRENZE (20 MB) – erst nach starten() wird geladen. Kleinere Updates laden sofort
  *    (im Spiel erst nach „Welt bereit“, damit sie dem Einstieg keine Bandbreite nehmen).
  * Ohne Service Worker (z. B. die iOS-App vor dem Update, alte Browser) passiert nichts – das Spiel lädt wie bisher übers Netz.
+ * Diagnose: window.EZDownload.grund nennt, warum nichts angeboten wird (kein Service Worker, Anmeldung gescheitert, keine Antwort …), dazu console.warn;
+ * mit ?sw_diagnose=1 kommt der Grund auch als „ez-download“ mit fehler (für die App auf dem Gerät).
  * Testbrowser (navigator.webdriver) melden ihn nur mit ?sw=1 an. ?sw=0 meldet den Service Worker auf diesem Gerät ab und leert seinen Speicher (Notbremse zum Testen).
  */
 export interface DownloadStand { art: "erst" | "update"; gesamt: number; geladen: number; dateien: { fertig: number; gesamt: number }; wartet?: boolean; fertig: boolean; fehler?: string; persist?: boolean }
@@ -39,16 +41,20 @@ function aktiv(reg: ServiceWorkerRegistration): Promise<ServiceWorker | null> {
   return new Promise((ok) => { if (reg.active) { ok(reg.active); return; } const w = reg.installing || reg.waiting; if (!w) { ok(null); return; }
     const t = setTimeout(() => ok(reg.active), 15000); w.addEventListener("statechange", () => { if (w.state === "activated") { clearTimeout(t); ok(w); } }); }); }
 
+/** Diagnose (App & Desktop 02.12., iOS-App): warum kein Download angeboten wird – window.EZDownload.grund, dazu console.warn; mit ?sw_diagnose=1 auch als „ez-download“-Ereignis mit fehler */
+let grund = "";
+function abbruch(g: string): void { grund = g; console.warn("Riftmere Download:", g);
+  if (new URLSearchParams(location.search).get("sw_diagnose") === "1") window.dispatchEvent(new CustomEvent("ez-download", { detail: { art: "erst", gesamt: 0, geladen: 0, dateien: { fertig: 0, gesamt: 0 }, fertig: true, fehler: "Diagnose: " + g } })); }
 async function anfangen(): Promise<void> {
-  if (typeof navigator === "undefined" || !("serviceWorker" in navigator) || typeof caches === "undefined") return;
+  if (typeof navigator === "undefined" || !("serviceWorker" in navigator) || typeof caches === "undefined") { abbruch(typeof navigator !== "undefined" && !("serviceWorker" in navigator) ? "kein Service Worker in diesem Browser" : "kein Cache-Speicher (caches) in diesem Browser"); return; }
   /* automatisch gesteuerte Testbrowser nur mit ?sw=1 (die älteren Tests liefern die Dateien selbst aus, ein Service Worker ginge daran vorbei) */
   if (navigator.webdriver && new URLSearchParams(location.search).get("sw") !== "1") return;
   if (new URLSearchParams(location.search).get("sw") === "0") { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); for (const k of await caches.keys()) if (k.startsWith("rift-")) await caches.delete(k); return; }
   /* Notschalter (download-stand.json "aus": true): abmelden und Speicher leeren, nicht wieder anmelden */
   const k = await fetch("download-stand.json", { cache: "no-store" }).then((r) => r.json()).catch(() => null) as { aus?: boolean } | null;
-  if (k && k.aus) { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); for (const n of await caches.keys()) if (n.startsWith("rift-")) await caches.delete(n); return; }
-  let reg: ServiceWorkerRegistration; try { reg = await navigator.serviceWorker.register("sw.js", { scope: "./", updateViaCache: "none" }); } catch (e) { console.warn("Service Worker:", e); return; }
-  arbeiter = await aktiv(reg); if (!arbeiter) return;
+  if (k && k.aus) { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); for (const n of await caches.keys()) if (n.startsWith("rift-")) await caches.delete(n); grund = "abgeschaltet (download-stand.json: aus)"; return; }
+  let reg: ServiceWorkerRegistration; try { reg = await navigator.serviceWorker.register("sw.js", { scope: "./", updateViaCache: "none" }); } catch (e) { abbruch("Anmeldung des Service Workers gescheitert: " + String(e && (e as Error).message || e)); return; }
+  arbeiter = await aktiv(reg); if (!arbeiter) { abbruch("Service Worker nicht aktiv geworden (15 s)"); return; }
   navigator.serviceWorker.addEventListener("message", (ev) => { const m = ev.data; if (!m || m.t !== "rift-download" || !stand) return;
     const neu: DownloadStand = { ...stand, gesamt: m.gesamt || stand.gesamt, geladen: m.geladen, dateien: m.dateien, wartet: false, fertig: Boolean(m.fertig), ...(m.fehler ? { fehler: m.fehler } : {}) };
     if (m.weiter && arbeiter) { melden(neu); if (!laeuft) return; /* nur die Seite, die das Laden begonnen hat, schickt weiter */ arbeiter.postMessage({ t: "laden", geraet: GERAET, bisher: m.bisher, ...abschnitt() }); return; } /* Abschnitt fertig (5-Minuten-Grenze je Ereignis): weiter */
@@ -56,10 +62,11 @@ async function anfangen(): Promise<void> {
     /* fertig: den Speicher als dauerhaft erbitten (schützt unter Speicherdruck vor dem Löschen), dann einmal „fertig“ melden */
     const dauerhaft = !m.fehler && navigator.storage && navigator.storage.persist ? Promise.race([navigator.storage.persist().catch(() => false), new Promise<boolean>((ok) => setTimeout(() => ok(false), 1500))]) : Promise.resolve(undefined);
     void dauerhaft.then((p) => { if (p !== undefined) console.log("Riftmere: Speicher dauerhaft", p); melden(p === undefined ? neu : { ...neu, persist: p }, true); }); });
-  const f = await frage(arbeiter, { t: "stand", geraet: GERAET }); if (!f || f.fehler || !f.dateien) return; /* alles da (oder keine Liste): kein Fenster */
+  const f = await frage(arbeiter, { t: "stand", geraet: GERAET }); if (!f) { abbruch("keine Antwort des Service Workers auf „stand“ (20 s)"); return; } if (f.fehler) { abbruch("Service Worker: Fehler bei „stand“ (Liste nicht ladbar?)"); return; }
+  if (!f.dateien) { grund = f.stand ? "alles schon geladen" : "keine Versionsliste"; return; } /* alles da (oder keine Liste): kein Fenster */
   const art = f.installiert ? "update" : "erst", wartet = art === "erst" || (f.gesamt || 0) >= GRENZE;
   melden({ art, gesamt: f.gesamt || 0, geladen: 0, dateien: { fertig: 0, gesamt: f.dateien }, wartet, fertig: false }, true);
   if (!wartet) { if (imSpiel() && !(window as unknown as { EZ_WELT_BEREIT?: boolean }).EZ_WELT_BEREIT) addEventListener("ez-welt-bereit", () => void downloadStarten(), { once: true }); else void downloadStarten(); }
 }
-(window as unknown as { EZDownload?: unknown }).EZDownload = { stand: downloadStand, starten: downloadStarten, GRENZE };
+(window as unknown as { EZDownload?: unknown }).EZDownload = { stand: downloadStand, starten: downloadStarten, GRENZE, get grund() { return grund; } };
 void anfangen();
