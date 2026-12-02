@@ -431,7 +431,8 @@ Zuletzt aktualisiert: 26.11.2026.
 - Offene Kleinfragen (was Schein werden darf, Obergrenze, Bank-Schalter, Zusammenlegen, Übergang Osthof/Ostufer, Sandwaage gesperrt): ohne Antwort gelten ab 4.12. die Vorschläge von Systeme.
 
 ## Amulett und Ring (Nutzer, 02.12.2026) – Etappe 1
-- Je ein Platz „Hals“ und „Ring“. Schmuck = gefasster Splitter: Fassung an der Esse aus Barren, Splitter am Bindestein einsetzen (Schmieden + Splitterbinden).
-- Nur Angriffsboni, keine Abwehr. Leiter Kupfer → Schwarzeisen → Sterneisen → Splittereisen (Amulett +2/+5/+8/+12 Angriff; Ring +1/+3/+5/+7 Stärke, ab Schwarzeisen wahlweise Fernkampf- oder Magiestärke). Mythisch nur von Bossen: Federamulett (Oberster Rabenpriester), Söldnerring (Tjark).
-- **Entweder Teleport oder Boni** (Nutzer 02.12.): Reise-Schmuck hat keine Werte, Werte-Schmuck teleportiert nicht.
-- Reise-Schmuck mit Ladungen (Ladung = 2 Splitter oder 1 Seelenlicht), Aufladen am Bindestein: zuerst „Amulett der Wacht“ (5 Ladungen; Graufurt, Grauwacht, Passwacht). Später Ring der Heimkehr, Kielmund-Anhänger, Berufe-Ringe (Sammler, Wanderer).
+- Je ein Platz „Hals“ und „Ring“; Heldenlevel-Kachel raus aus der Ausrüstung (steht bei Stile). Kreuz 3×5: · Kopf · / Umhang Hals · / Waffe Brust Schild / · Beine · / Hände Füße Ring (Umhang, Hände, Füße erst sichtbar, wenn es Gegenstände gibt).
+- **Schmuck vorerst NUR als Drop** (Nutzer 02.12., ersetzt die Herstellungsidee): keine Fassung an der Esse, kein Splitter am Bindestein, keine Metallleiter. Schmuck ist Ergänzung, Stufen T1, T50, T70.
+- **Entweder Teleport oder Boni**: Reise-Schmuck hat keine Werte, Werte-Schmuck teleportiert nicht. Werte nur Angriffsboni, keine Abwehr.
+- Reise-Schmuck mit Ladungen (Ladung = 2 Splitter oder 1 Seelenlicht, Aufladen am Bindestein): zuerst „Amulett der Wacht“ (Drop; 5 Ladungen; Graufurt, Grauwacht, Passwacht/Hochpass). Mythisch: Federamulett (Oberster Rabenpriester), Söldnerring (Tjark).
+- Offen: welche Gegner was mit welcher Chance droppen, Werte der T1/T50/T70-Stücke.
