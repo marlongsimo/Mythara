@@ -369,6 +369,7 @@ export class Sim {
     let m = von.kw ? schadenWurf(gegen ? { ...von.kw.waffe, schaden: [von.kw.waffe.schaden[0], mehrMax(von.kw.waffe.schaden[1], gegen, this.zf())] } : von.kw.waffe, this.zf()) /* Wurf 1 … Max Hit */ : V3 ? 1 + Math.floor(this.zf() * V3.maxHit) /* Gegner v3: 1 … Max Hit aus Stärke und Waffe */ : z.kw ? min + Math.floor(this.zf() * (s.grund - min + 1)) : (min + this.zf() * (s.grund - min)) * (1 + SB(von).schaden);
     // 4 Boni
     if (s.mal && z.malT > 0) m *= 1 + s.mal;
+    if (von.held && von.kw && von.kw.wut && von.lp < von.max * von.kw.wut.unter) m *= 1 + von.kw.wut.mal; /* Etappe 1: Berserker-Amulett – wenig Leben, mehr Schaden */
     if (s.wucht && !z.held && MONSTER[z.typ].anfaellig === "wucht") m *= 1 + K.WUCHT;
     if (s.untot && this.untot(z)) m *= 1 + s.untot;
     if (!z.held && MONSTER[z.typ] && MONSTER[z.typ].widerstand) m *= MONSTER[z.typ].widerstand![s.art as Schadensart] ?? 1; /* #160: Hüter – stark (0,5) und schwach (1,5) je Angriffsart */

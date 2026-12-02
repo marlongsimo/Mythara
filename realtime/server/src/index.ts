@@ -33,6 +33,7 @@ import { HeldV1, heldV1Lesen, angelegtPruefen, kampfwerteVon, v1Takt, stilPruefe
 import { inventarLaden, inventarHoeren, inventarVon, bodenDazu, bedingungErfuellt, LOOT, waffeLadungVerbrauchen, hat as invHat, abgeben, berufXp } from "./inventar";
 import { geladen as istGeladen, beuteAufloesen, GEGENSTAENDE } from "../../shared/gegenstaende";
 import { erlegt, xpLiveSetzen, heldXpSetzen, getroffen, zielscheibeFrei, schalter, regionGesperrt, jagdQuest } from "./quests";
+import { sonderVon } from "../../shared/schmuck";
 import { jagdEinrichten, jagdAbschuss, jagdTypVon } from "./jagd";
 import { angriffeHolen } from "./questmotor"; /* Folge.angriff (E3) */
 import { weltJeSpieler, instanzAus, bossSieg } from "./bosse";
@@ -101,15 +102,17 @@ jagdEinrichten({ sb, senden: (nutzer, m) => anNutzer(nutzer, m), frei: (nutzer, 
   quest: (nutzer, art) => jagdQuest(nutzer, art),
   auftrag: (nutzer, typ) => { for (const Z of zonen.values()) for (const p of Z.spieler) if (p.kampf && p.kampf.nutzer === nutzer && p.heldId && !p.zoneWeg) Z.sim.jagdSetzen(p.heldId, typ); } });
 kampfTaktMit((nutzer) => { for (const Z of zonen.values()) for (const p of Z.spieler) { if (!p.kampf || p.kampf.nutzer !== nutzer || !p.heldId) continue; const h = Z.sim.nach(p.heldId); if (h && !h.tot) angriffVerzoegern(h); return; } });
+/** Etappe 1, Berserker-Amulett: solange getragen heilt Essen weniger (Tränke, Gebete nicht) */
+const essenMal = (nutzer: string, v: { art: string }): number => { if (v.art !== "Essen") return 1; const iv = inventarVon(nutzer); return 1 - (sonderVon(iv ? iv.angelegt : undefined).essenWeniger || 0); };
 heilenMit(async (nutzer, v) => {
   for (const Z of zonen.values()) for (const p of Z.spieler) { if (!p.kampf || p.kampf.nutzer !== nutzer || !p.heldId || p.zoneWeg) continue; const h = Z.sim.nach(p.heldId); if (!h || h.tot) continue;
-    const n = trankHeilungBei(v, h.lp, h.max); if (n <= 0) return { fehler: VOLLES_LEBEN };
+    const n = Math.floor(trankHeilungBei(v, h.lp, h.max) * essenMal(nutzer, v)); if (n <= 0) return { fehler: VOLLES_LEBEN };
     return { n, lp: Math.min(h.max, h.lp + n), max: h.max, anwenden: () => { h.lp = Math.min(h.max, h.lp + n); } }; }
   let r: { lp_stand?: { lp?: number; z?: number } | null; skill_lp?: number } | undefined;
   try { r = ((await sb(`/rest/v1/rpg_held?user_id=eq.${nutzer}&select=*`)) as typeof r[])[0]; } catch { return { fehler: "Gerade nicht möglich." }; }
   const max = maxLp(Number(r && r.skill_lp) || 0), ls = r && r.lp_stand, L = lebenJe.get(nutzer) || (ls && typeof ls.lp === "number" && typeof ls.z === "number" ? { lp: ls.lp, zeit: ls.z * 1000 } : undefined);
   const jetzt = L ? Math.min(max, L.lp + Math.floor((Date.now() - L.zeit) / 1000 / LP_REGEN_SEK)) : max;
-  const n = trankHeilungBei(v, jetzt, max); if (n <= 0) return { fehler: VOLLES_LEBEN };
+  const n = Math.floor(trankHeilungBei(v, jetzt, max) * essenMal(nutzer, v)); if (n <= 0) return { fehler: VOLLES_LEBEN };
   return { n, lp: jetzt + n, max, anwenden: () => { const neu = Math.min(max, jetzt + n), voll = neu >= max; if (voll) lebenJe.delete(nutzer); else lebenJe.set(nutzer, { lp: neu, zeit: Date.now() });
     void sb("/rest/v1/rpc/rpg_held_lp_setzen", { method: "POST", body: JSON.stringify({ p_user: nutzer, p_lp: voll ? null : neu }) }).catch((e) => console.error("LP speichern:", (e as Error).message)); } }; });
 /** Die gemeinsame Zone eines Gebiets holen – beim ersten Mal eröffnen (die Karte setzen, Gegner an ihre Lager) */

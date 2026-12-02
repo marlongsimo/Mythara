@@ -12,9 +12,9 @@ process.env.ANKERHOLM = "0"; process.env.HANDWERK_TICK_MS = "10"; process.env.HA
 import { build } from "esbuild"; import { fileURLToPath } from "node:url"; import path from "node:path"; import fs from "node:fs";
 const HIER = path.dirname(fileURLToPath(import.meta.url)), AUS = path.join(HIER, "schmuck.gebaut.mjs");
 await build({ stdin: { contents: `export * as H from "../server/src/handwerk.ts"; export * as I from "../server/src/inventar.ts"; export { GEGENSTAENDE, PLAETZE, ALLE_PLAETZE } from "../shared/gegenstaende.ts";
-  export { REZEPTE, STATIONEN } from "../shared/handwerk.ts"; export { kampfwerte } from "../shared/kampfwerte.ts"; export { NULL_XP } from "../shared/kampfwerte.ts"; export * as SM from "../shared/schmuck.ts"; export { ETAPPE1_AN } from "../shared/etappe1.ts";`, resolveDir: HIER, loader: "ts" },
+  export { REZEPTE, STATIONEN } from "../shared/handwerk.ts"; export { kampfwerte } from "../shared/kampfwerte.ts"; export { NULL_XP } from "../shared/kampfwerte.ts"; export * as SM from "../shared/schmuck.ts"; export { ETAPPE1_AN } from "../shared/etappe1.ts"; export { Sim } from "../shared/sim.ts"; export { KARTEN } from "../shared/karten.ts"; export { startAusruestung } from "../shared/gegenstaende.ts";`, resolveDir: HIER, loader: "ts" },
   bundle: true, platform: "node", format: "esm", outfile: AUS, logLevel: "error" });
-const { H, I, GEGENSTAENDE, PLAETZE, ALLE_PLAETZE, REZEPTE, STATIONEN, kampfwerte, NULL_XP, SM, ETAPPE1_AN } = await import(AUS + "?" + Date.now()); fs.unlinkSync(AUS);
+const { H, I, GEGENSTAENDE, PLAETZE, ALLE_PLAETZE, REZEPTE, STATIONEN, kampfwerte, NULL_XP, SM, ETAPPE1_AN, Sim, KARTEN, startAusruestung } = await import(AUS + "?" + Date.now()); fs.unlinkSync(AUS);
 let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t); if (!ok) f++; return ok; };
 /* Prüfstücke (die echten trägt die Integration ein) */
 GEGENSTAENDE.test_amulett = { id: "test_amulett", name: "Schwarzeisen-Amulett", platz: "hals", art: "Amulett", seltenheit: "selten", bonus: { geschick: 5, fernAngriff: 5, genau: 5 }, text: "" };
@@ -31,7 +31,7 @@ let uhr = Date.now() + 1000; const takt = (n = 1) => { for (let k = 0; k < n; k+
 const R = (u) => I.inventarVon(u).rucksack;
 
 console.log("\nPlätze");
-check(ETAPPE1_AN === false && !PLAETZE.some((p) => p.id === "hals" || p.id === "ring"), "Schalter aus: im Ausrüstungsfenster kein Hals und kein Ring");
+check(PLAETZE.some((p) => p.id === "hals") === ETAPPE1_AN && PLAETZE.some((p) => p.id === "ring") === ETAPPE1_AN, `Ausrüstungsfenster: Hals und Ring genau dann, wenn ETAPPE1_AN (jetzt ${ETAPPE1_AN ? "an" : "aus"})`);
 check(["hals", "ring", "haende", "fuesse"].every((p) => ALLE_PLAETZE.includes(p)), "im Kampf zählen alle Plätze, auch Hände und Füße (vorbereitet)");
 { await laden("a", { rucksack: ["test_amulett", "test_ring"] });
   process.env.SCHMUCK = "aus"; check(I.anlegen(sb, "a", 0) !== null && !I.inventarVon("a").angelegt.hals, "Schalter aus: Amulett lässt sich nicht anlegen"); process.env.SCHMUCK = "an";
@@ -80,5 +80,19 @@ console.log("\nRegel: Teleport ODER Boni, nie beides (Nutzer 02.12.)");
   check(SM.schmuckRegelFehler(GEGENSTAENDE).length === 1 && SM.hatWerte({ abwehr: { nah: 1, fern: 0, magie: 0 } }) && !SM.hatWerte({ bonus: { staerke: 0 } }), "ein Reise-Amulett mit Boni fällt als Verstoß auf (Nullwerte zählen nicht)");
   await laden("e", { rucksack: [W] }); check(typeof I.reiseNehmen(sb, "e", { fach: 0 }) === "string" && SM.reiseRest(W, R("e")[0].d) === 5, "Server: mit Boni kein Reiben, keine Ladung weg");
   GEGENSTAENDE[W] = alt; check(typeof I.reiseNehmen(sb, "e", { fach: 0 }) === "object", "ohne Boni: reiben geht wieder"); }
+
+console.log("\nHafenanhänger und Berserker-Amulett (Leitstelle 02.12.)");
+{ const HA = SM.REISE_SCHMUCK[SM.HAFENANHAENGER]; check(HA && HA.ladungen === 5 && HA.ziele.length === 1 && HA.ziele[0].id === "kielmund" && Number.isFinite(HA.ziele[0].x), "Hafenanhänger: Reise-Schmuck nach Kielmund, 5 Ladungen");
+  GEGENSTAENDE[SM.HAFENANHAENGER] = GEGENSTAENDE[SM.HAFENANHAENGER] || { id: SM.HAFENANHAENGER, name: "Hafenanhänger", platz: "hals", art: "Amulett", seltenheit: "selten", text: "" };
+  const B = SM.BERSERKER; GEGENSTAENDE[B] = GEGENSTAENDE[B] || { id: B, name: "Berserker-Amulett", platz: "hals", art: "Amulett", seltenheit: "episch", bonus: { staerke: 4 }, text: "" };
+  check(!SM.REISE_SCHMUCK[B] && !SM.reiseErlaubt(B, GEGENSTAENDE[B]) && SM.hatWerte({ id: B }) && !SM.schmuckRegelFehler(GEGENSTAENDE).length, "Teleport ODER Boni: der Berserker hat Werte (auch die Sonderwirkung zählt), keinen Teleport; der Hafenanhänger keine Werte");
+  SM.REISE_SCHMUCK[B] = { ladungen: 1, ziele: HA.ziele }; check(SM.schmuckRegelFehler(GEGENSTAENDE).some((t) => /Berserker/.test(t)), "trüge der Berserker einen Teleport, fiele es als Verstoß auf"); delete SM.REISE_SCHMUCK[B];
+  const so = SM.sonderVon({ hals: B }); check(so.wut && so.wut.unter === 0.3 && so.wut.mal === 0.15 && so.essenWeniger === 0.2 && !SM.sonderVon({ hals: "test_amulett" }).wut, "Berserker: unter 30 % Leben +15 % Schaden, Essen heilt 20 % weniger; anderer Schmuck ohne");
+  const X = { ...NULL_XP, staerke: 13_000_000, geschick: 13_000_000, lp: 13_000_000 }, kw = kampfwerte(X, { waffe: "ritterschwert", hals: B }); check(kw.wut && kw.wut.mal === 0.15 && !kampfwerte(X, { waffe: "ritterschwert" }).wut, "Kampfwerte tragen die Wut nur mit dem Amulett");
+  /* im Kampf: derselbe Wurf, einmal mit vollem Leben, einmal unter 30 % */
+  const s = Sim.welt(9, undefined, true), U = KARTEN.welt.ursprung; s.ursprung = [U[0], U[1]]; const id = s.beitreten("schildwaechter", 0, { x: 300, y: 300 }, kw), h = s.nach(id);
+  const g = s.wesen.find((w) => !w.held && !w.tot && w.lp > 100); const wurf = () => { const lp0 = g.lp; s.zf = () => 0.5; s.treffen(h, g, { art: "nah", grund: 10 }); const n = lp0 - g.lp; g.lp = g.max; return n; };
+  g.x = h.x + 1; g.y = h.y; const voll = wurf(); h.lp = Math.floor(h.max * 0.25); const wenig = wurf(); h.lp = Math.floor(h.max * 0.35); const knapp = wurf();
+  check(voll >= 5 && wenig > voll && Math.abs(wenig - voll * 1.15) <= 1 && knapp === voll, `Schaden mit vollem Leben ${voll}, unter 30 % ${wenig} (×1,15), bei 35 % ${knapp} (normal)`); }
 
 console.log(f ? `\nSchmuck: ${f} FEHLER` : "\nSchmuck: alles in Ordnung"); process.exit(f ? 1 : 0);

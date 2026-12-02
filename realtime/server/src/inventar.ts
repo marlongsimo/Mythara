@@ -24,12 +24,12 @@ import { berufeUmstellen, UMSTELLUNG_SCHMIEDEN } from "../../shared/berufe";
 import { Startwaffe } from "../../shared/aussehen";
 import { BANK_PLAETZE, BANK_MAX, BANK_REITER } from "../../shared/bank";
 import { REISEKARTE, reiseTag, reiseMerker } from "../../shared/wegstein";
-import { LAGERSCHEIN_AN, SCHEIN_MAX, istSchein, scheinMoeglich } from "../../shared/lagerschein";
+import { lagerscheinAn, SCHEIN_MAX, istSchein, scheinMoeglich } from "../../shared/lagerschein";
 import { etappe1An } from "../../shared/etappe1";
 import { REISE_SCHMUCK, reiseRest, reiseDaten, reiseErlaubt } from "../../shared/schmuck";
 import { jagdStandPruefen, type JagdStand } from "../../shared/jagd";
 /** Etappe 1: Plätze, die man belegen darf – die sichtbaren, dazu Hals und Ring mit dem Schalter (Server-Umgebung SCHMUCK=an zum Testen); Hände und Füße noch nicht */
-const platzOffen = (p: Platz): boolean => PLAETZE.some((x) => x.id === p) || ((p === "hals" || p === "ring") && etappe1An(process.env.SCHMUCK));
+const platzOffen = (p: Platz): boolean => (p === "hals" || p === "ring" ? etappe1An(process.env.SCHMUCK) : PLAETZE.some((x) => x.id === p)); /* Etappe 1: Hals und Ring nach dem Schalter (Server-Umgebung SCHMUCK=an/aus schlägt ETAPPE1_AN) */
 
 type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
 export interface Inv { angelegt: Partial<Record<Platz, string>>; /** Daten der angelegten Exemplare (Phase 5a: Ladungen der Waffe, gebunden) */ angelegtD?: Partial<Record<Platz, Daten>>; /** #220: immer RUCKSACK_PLAETZE Fächer, leer = null */ rucksack: (Fach | null)[]; v?: number; /** Bank (shared/bank.ts): [Gegenstand, Menge, Daten?] – stapelt bei gleichen Daten */ bank?: BankFach[]; /** Reiter der Bank: Gegenstand → 1 … BANK_REITER (fehlt = ohne Reiter) */ bankTabs?: Record<string, number>; /** #117: Platzhalter an – wer alles abhebt, behält das Feld (Menge 0) */ bankPlatzhalter?: boolean; /** XP der Berufe (Holzfällerei …), nur der Server schreibt */ berufe?: Record<string, number>; /** Ladungen (shared/splitterbinden.ts): Gegenstand → Zahl, z. B. { wegstein: 10 } – nicht am Gegenstand, damit Stapel und Bank einfach bleiben */ ladungen?: Record<string, number>; /** laufende Wirkungen (shared/wirkungen.ts, Phase 3b) */ wirkungen?: Wirkung[]; /** einmalige Umstellungen, die schon geschehen sind (shared/berufe.ts) */ merker?: string[];
@@ -369,8 +369,9 @@ function einzahlen(e: Eintrag, g: string, n: number): string | null { const hat 
 /** fach: Index des Bankfachs (gleicher Gegenstand mit verschiedenen Daten, z. B. zwei geladene Waffen) – sonst das erste mit g */
 export function bankAbheben(sb: Sb, nutzer: string, g: string, n: number, fach?: number, alsSchein = false): string | null { const e = je.get(nutzer); if (!e) return "Kein Inventar.";
   const B = bankVon(e), i = fach !== undefined && Number.isInteger(fach) && B[fach] && B[fach][0] === g && B[fach][1] > 0 ? fach : B.findIndex((b) => b[0] === g && b[1] > 0); if (i < 0) return "Das liegt nicht in deiner Bank.";
-  if (alsSchein && LAGERSCHEIN_AN && !scheinMoeglich(g, B[i][2])) return `${GEGENSTAENDE[g].name} kann kein Lagerschein werden.`;
-  const schein = alsSchein && LAGERSCHEIN_AN, will = Math.min(n > 0 ? n : B[i][1], B[i][1]), k = einlegen(e, g, will, schein ? { ...(B[i][2] || {}), schein: true } : B[i][2]); if (!k) return "Dein Rucksack ist voll."; /* Etappe 1: „als Lagerschein abheben“ (Schalter aus: wie bisher) */
+  const scheinAn = lagerscheinAn(process.env.LAGERSCHEIN); /* Etappe 1: Server-Umgebung LAGERSCHEIN=an/aus schlägt ETAPPE1_AN */
+  if (alsSchein && scheinAn && !scheinMoeglich(g, B[i][2])) return `${GEGENSTAENDE[g].name} kann kein Lagerschein werden.`;
+  const schein = alsSchein && scheinAn, will = Math.min(n > 0 ? n : B[i][1], B[i][1]), k = einlegen(e, g, will, schein ? { ...(B[i][2] || {}), schein: true } : B[i][2]); if (!k) return "Dein Rucksack ist voll."; /* Etappe 1: „als Lagerschein abheben“ (Schalter aus: wie bisher) */
   B[i][1] -= k; if (B[i][1] <= 0) { if (e.inv.bankPlatzhalter && !B.some((b, j) => j !== i && b[0] === g)) B[i] = [g, 0]; /* #117: Platzhalter bleibt stehen */ else { B.splice(i, 1); reiterOrdnen(e.inv); } } geaendert(sb, nutzer, e); return k < will ? "Nicht alles passte in den Rucksack." : null; }
 /** Alles einzahlen: den ganzen Rucksack oder die ganze angelegte Ausrüstung. Zurück: Fehler-/Hinweistext oder null */
 export function bankAlles(sb: Sb, nutzer: string, was: "rucksack" | "ausruestung"): string | null { const e = je.get(nutzer); if (!e) return "Kein Inventar."; let fehler: string | null = null, etwas = false;
