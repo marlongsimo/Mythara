@@ -12,6 +12,7 @@ import { BERUFE } from "../../shared/berufe";
 import { questStandB, questpunkte, questVerfolgt, questVerfolgen, handwerkBitten, wegsteinReiben, schmuckReiben } from "./welt";
 import { REISE_SCHMUCK, reiseRest } from "../../shared/schmuck";
 import { istSchein } from "../../shared/lagerschein";
+import { empfohlen } from "../../shared/quest_reihenfolge";
 import { QUESTS as QUESTS_B, wegzieleFrei } from "../../shared/quests";
 import { REISEKARTE } from "../../shared/wegstein";
 import * as QB from "../../shared/questbau";
@@ -263,14 +264,22 @@ function herstellAuswahl(rs: Rezept[]): void {
 function dingMenue(wo: string, g: string, px: number, py: number): void { const d = dingAktionen(wo, g); if (d) aktionsMenue(px, py, [{ kopf: d.kopf, farbe: d.farbe, aktionen: d.a }]); }
 /* ---- Quests: Liste im Tab (nur Titel, Farbe nach Stand), Details als Pergament in der Bildschirmmitte ---- */
 type QuestArt = "neu" | "aktiv" | "verfolgt" | "fertig";
-interface QuestZeile { id: string; titel: string; ort: string; art: QuestArt; voraussetzungen: string[]; /** wie man sie beginnt (fehlt bei der ersten Quest: Jori kommt von selbst) */ start?: string; /** erledigte Schritte (durchgestrichen) und der aktuelle */ erledigt: string[]; jetzt: string; belohnung?: string }
+interface QuestZeile { id: string; titel: string; ort: string; art: QuestArt; voraussetzungen: string[]; /** wie man sie beginnt (fehlt bei der ersten Quest: Jori kommt von selbst) */ start?: string; /** erledigte Schritte (durchgestrichen) und der aktuelle */ erledigt: string[]; jetzt: string; /** Questpunkte */ punkte: number; belohnung?: string }
 const QART_TEXT: Record<QuestArt, string> = { neu: "nicht gestartet", aktiv: "gestartet", verfolgt: "wird verfolgt", fertig: "abgeschlossen" };
-let questReiter: "offen" | "fertig" = "offen";
+/* Questbuch: Filter und Sortierung (Wunsch des Nutzers 02.12.), je Gerät gemerkt */
+type QFilter = "alle" | "offen" | "laufend" | "erledigt"; type QSort = "empfohlen" | "az" | "punkte";
+const lokal = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
+let questReiter: QFilter = (["alle", "offen", "laufend", "erledigt"] as const).find((x) => x === lokal("ez_quest_filter")) || "alle";
+let questSort: QSort = (["empfohlen", "az", "punkte"] as const).find((x) => x === lokal("ez_quest_sort")) || "empfohlen";
+const QFILTER: [QFilter, string, (q: QuestZeile) => boolean][] = [["alle", "Alle", () => true], ["offen", "Offen", (q) => q.art === "neu"], ["laufend", "Laufend", (q) => q.art === "aktiv" || q.art === "verfolgt"], ["erledigt", "Erledigt", (q) => q.art === "fertig"]];
+const QSORT: [QSort, string][] = [["empfohlen", "Empfohlen"], ["az", "A–Z"], ["punkte", "Questpunkte"]];
+function questSortieren(l: QuestZeile[]): QuestZeile[] { const az = (a: QuestZeile, b: QuestZeile) => a.titel.localeCompare(b.titel, "de");
+  return [...l].sort(questSort === "az" ? az : questSort === "punkte" ? (a, b) => b.punkte - a.punkte || az(a, b) : (a, b) => empfohlen(a.id) - empfohlen(b.id) || az(a, b)); }
 /** Alle Quests mit ihrem Stand – alles aus den Quest-Daten (shared/quests.ts, shared/questbau.ts) */
 function questListe(): QuestZeile[] {
   return QUESTS_B.filter((q) => !q.einsteiger /* #190: Ankerholm zählt nicht als Quest – nicht im Questbuch */).map((q) => { const st = questStandB(q.id), l = QB.lage(q, st);
     return { id: q.id, titel: q.titel, ort: q.ort, art: l.phase === "fertig" ? "fertig" : questVerfolgt(q.id) ? "verfolgt" : l.phase === "laeuft" ? "aktiv" : "neu", voraussetzungen: (q.voraussetzungen || []).map((v) => v.text),
-      start: q.start, erledigt: QB.erledigteSchritte(q, st), jetzt: QB.questlog(q, st), belohnung: q.belohnungText + (q.punkte ? ` · ${q.punkte} Questpunkt${q.punkte > 1 ? "e" : ""}` : "") }; }); }
+      start: q.start, erledigt: QB.erledigteSchritte(q, st), jetzt: QB.questlog(q, st), punkte: q.punkte || 0, belohnung: q.belohnungText + (q.punkte ? ` · ${q.punkte} Questpunkt${q.punkte > 1 ? "e" : ""}` : "") }; }); }
 /** Aktionsmenü einer Quest (lange drücken / Rechtsklick): Details öffnen, Verfolgen */
 function questMenue(id: string, px: number, py: number): void { const q = questListe().find((x) => x.id === id); if (!q) return;
   const a: Aktion[] = [{ text: "Details öffnen", sym: "📜", tat: () => questDetails(id) }];
@@ -427,6 +436,7 @@ export function seitenTab(art: TabArt): boolean {
   langDruecken(el, (e) => { const qz = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-quest]"); if (qz) { questMenue(qz.dataset.quest!, e.clientX, e.clientY); return true; }
     const sk = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-skill],[data-beruf]"); if (sk) { skillMenue(sk.dataset.skill ? "skill" : "beruf", (sk.dataset.skill || sk.dataset.beruf)!, e.clientX, e.clientY); return true; }
     const f = (e.target as HTMLElement | null)?.closest<HTMLElement>(".ifeld.voll"); if (!f) return false; if (uebernahme && tabJetzt === "rucksack") { uebernahme.klick(f.dataset.wo!, f.dataset.g!, e.clientX, e.clientY, true); return true; } dingMenue(f.dataset.wo!, f.dataset.g!, e.clientX, e.clientY); return true; }); /* lange drücken (Handy, auch iPhone-Safari) oder Rechtsklick = Aktionsmenü */
+  el.addEventListener("change", (e) => { const sel = (e.target as HTMLElement).closest<HTMLSelectElement>("select[data-qs]"); if (!sel) return; questSort = (sel.value as QSort) || "empfohlen"; try { localStorage.setItem("ez_quest_sort", questSort); } catch { /* privat */ } tabZeichnen(); });
   el.addEventListener("click", tabKlick); addEventListener("ez-benutzen", () => tabZeichnen()); tabZeichnen(); tabLage(); addEventListener("resize", tabLage);
   for (const t of ["ez-inventar", "ez-skills", "ez-stil", "ez-quest", "ez-freunde-neu"]) addEventListener(t, tabZeichnen);
   if (art === "freunde") { freundeBeobachten(true); el.addEventListener("submit", (e) => { e.preventDefault(); freundFormular(e.target as HTMLFormElement); }); document.querySelector('[aria-label="Freunde"]')?.classList.add("an"); }
@@ -495,12 +505,13 @@ function tabZeichnen(): void {
       <button type="button" class="kipp${auto ? " an" : ""}" data-auto="1" role="switch" aria-checked="${auto}"><i></i><span><b>Autoangriff</b><small>${auto ? "Greift dich ein Gegner an, schlägst du sofort zurück." : "Aus: Gegner antippen, um sie anzugreifen."}</small></span></button>`;
     setzen(); faecherMalen(el); return; }
   if (tabJetzt === "freunde") { neu = freundeHtml(); setzen(); return; }
-  if (tabJetzt === "quests") { const alle = questListe(), fertig = alle.filter((q) => q.art === "fertig"), offen = alle.filter((q) => q.art !== "fertig"), zeigen = questReiter === "fertig" ? fertig : offen;
-    /* eine Spalte schmaler Zeilen mit vollem Namen; die Liste scrollt (Wunsch des Nutzers), Kopf und Reiter bleiben stehen */
+  if (tabJetzt === "quests") { const alle = questListe(), F = QFILTER.find((f) => f[0] === questReiter)!, zeigen = questSortieren(alle.filter(F[2]));
+    /* eine Spalte schmaler Zeilen mit vollem Namen; die Liste scrollt (Wunsch des Nutzers), Kopf, Filter und Sortierung bleiben stehen */
     neu = `<div class="kopf"><b>Quests</b><small>${questpunkte()} Questpunkt${questpunkte() === 1 ? "" : "e"}</small></div>
-      <div class="qreiter" role="tablist"><button type="button" role="tab" data-qr="offen" aria-selected="${questReiter === "offen"}" class="${questReiter === "offen" ? "an" : ""}">Offen <em>${offen.length}</em></button><button type="button" role="tab" data-qr="fertig" aria-selected="${questReiter === "fertig"}" class="${questReiter === "fertig" ? "an" : ""}">Abgeschlossen <em>${fertig.length}</em></button></div>
-      ${zeigen.length ? `<ul class="qliste">${zeigen.map((q) => `<li><button type="button" class="qzeile ${q.art}" data-quest="${q.id}" title="${q.titel} – ${QART_TEXT[q.art]}"><i class="qpunkt" aria-hidden="true"></i><span>${q.titel}</span></button></li>`).join("")}</ul>`
-      : `<div class="tleer"><span>${RZEICHEN.quest}</span><p>${questReiter === "fertig" ? "Noch keine Quest abgeschlossen." : "Keine offenen Quests."}</p></div>`}`;
+      <div class="qreiter" role="tablist">${QFILTER.map(([k, n, f]) => `<button type="button" role="tab" data-qr="${k}" aria-selected="${questReiter === k}" class="${questReiter === k ? "an" : ""}">${n} <em>${alle.filter(f).length}</em></button>`).join("")}</div>
+      <label class="qsort"><span>Sortieren</span><select data-qs="1" aria-label="Quests sortieren">${QSORT.map(([k, n]) => `<option value="${k}"${questSort === k ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+      ${zeigen.length ? `<ul class="qliste">${zeigen.map((q) => `<li><button type="button" class="qzeile ${q.art}" data-quest="${q.id}" title="${q.titel} – ${QART_TEXT[q.art]}"><i class="qpunkt" aria-hidden="true"></i><span>${q.titel}</span>${questSort === "punkte" && q.punkte ? `<em class="qqp">${q.punkte} QP</em>` : ""}</button></li>`).join("")}</ul>`
+      : `<div class="tleer"><span>${RZEICHEN.quest}</span><p>${questReiter === "erledigt" ? "Noch keine Quest abgeschlossen." : questReiter === "laufend" ? "Gerade läuft keine Quest." : "Keine Quests hier."}</p></div>`}`;
     setzen(); return; }
   if (tabJetzt === "skills") { const x = skillsLesen(), be = inventar().berufe || {};
     /* ein Raster ohne Scrollen: zuerst die Kampf-Skills, dahinter die Berufe (zwei Reihen, das Heldenlevel steht in der Ausrüstung); antippen = XP-Leiste unten, lange drücken = Skillbuch */
@@ -527,7 +538,8 @@ function tabKlick(e: Event): void {
   if (uebernahme && tabJetzt === "rucksack") { const f0 = t.closest<HTMLElement>(".ifeld.voll"); if (f0) { const r = f0.getBoundingClientRect(); uebernahme.klick(f0.dataset.wo!, f0.dataset.g!, (e as MouseEvent).clientX || r.x + r.width / 2, (e as MouseEvent).clientY || r.y + r.height / 2, false); } return; } /* Handel */
   if (t.closest("[data-tzu]")) { tabZu(); return; } /* rotes ✕ oben rechts */
   if (tabJetzt === "freunde") { freundKlick(t); return; }
-  if (tabJetzt === "quests") { const r = t.closest<HTMLElement>("[data-qr]"); if (r) { questReiter = r.dataset.qr === "fertig" ? "fertig" : "offen"; tabZeichnen(); return; }
+  if (tabJetzt === "quests") { const r = t.closest<HTMLElement>("[data-qr]"); if (r) { questReiter = (r.dataset.qr as QFilter) || "alle"; try { localStorage.setItem("ez_quest_filter", questReiter); } catch { /* privat */ } tabZeichnen(); return; }
+    if (t.closest("[data-qs]")) return; /* Auswahl der Sortierung: change (unten) */
     const q = t.closest<HTMLElement>("[data-quest]"); if (q) questDetails(q.dataset.quest!); return; } /* kurz antippen: erste Aktion = Details */
   if (tabJetzt === "stil") { const b = t.closest<HTMLElement>("[data-s],[data-auto]"); if (!b) return; if (b.dataset.s) stilSetzen(kampfartJetzt(), Number(b.dataset.s)); else autoSetzen(!autoLesen()); tabZeichnen(); return; }
   { const b = benutzt(); if (b && tabJetzt === "rucksack") { const f2 = t.closest<HTMLElement>(".ifeld"); if (f2) { benutzen(null); if (f2.dataset.wo !== b.wo && f2.dataset.g) zusammensetzen(b.g, f2.dataset.g); tabZeichnen(); return; } } }
