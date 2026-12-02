@@ -26,133 +26,239 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://riftmere.de/#seite","name":"Riftmere","url":"https://riftmere.de/","inLanguage":"de"},{"@type":"VideoGame","@id":"https://riftmere.de/#spiel","name":"Riftmere","url":"https://riftmere.de/","description":"Riftmere ist ein kostenloses Fantasy-MMORPG über die Splitterlande, eine Welt, die der Himmelsriss in Scherben gelegt hat. Du beginnst als Gestrandeter auf einer kleinen Insel und ziehst von dort aufs Festland: durch Wälder, Moore, Wüsten, Küsten und Hochlande.","image":"https://riftmere.de/img/startseite/markt.jpg","inLanguage":"de","genre":["Fantasy","MMORPG","Rollenspiel"],"gamePlatform":["iOS","Android","Windows","macOS"],"playMode":["MultiPlayer","SinglePlayer"],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}},{"@type":"SoftwareApplication","@id":"https://riftmere.de/#ios","name":"Riftmere","operatingSystem":"iOS","applicationCategory":"GameApplication","url":"https://apps.apple.com/de/app/riftmere/id6839329696","installUrl":"https://apps.apple.com/de/app/riftmere/id6839329696","image":"https://riftmere.de/img/startseite/markt.jpg","inLanguage":"de","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}]}</script>
   <link rel="icon" href="img/favicon.png" type="image/png"><link rel="apple-touch-icon" href="img/app/mythara-180.png">
   <!--
-    Startseite riftmere.de (#78, Oberfläche): kein klassischer Landing-Page-Aufbau, sondern wie der Titelbildschirm des Spiels –
-    der Trailer aus echten Spielbildern läuft im Hintergrund, darüber nur Name, ein Satz, „Herunterladen“ und die Neuigkeiten als Fenster im HUD-Stil.
-    Bilder und Trailer: echte Aufnahmen aus der 3D-Welt (img/startseite/). „Herunterladen“ führt zur Download-Seite (echtzeit/download.html) – gespielt wird über die Apps (KANON „Spielen nur noch über die Apps“).
+    Startseite riftmere.de (Neubau 02.12., Konzept doku/konzepte/landingpage.md, Texte vom Nutzer abgesegnet). Mobil zuerst, schnell.
+    Hero mit dem Website-Video (img/landing/, stumm, Schleife; hoch am Handy, quer sonst) – nur bei schneller Verbindung (4g, kein „Daten sparen“), am Rechner immer,
+    nie bei „weniger Bewegung“; das Standbild ist sofort da. „Jetzt kostenlos spielen“ führt je nach Gerät in den App Store bzw. zum passenden Download.
+    Danach: vier Gründe, Galerie (Handy: wischen), die Welt, Gemeinschaft (Bestenliste Top 3, Wiki), nächstes Update mit Countdown und Neuigkeiten, Schluss-Band.
+    Am Handy nach dem Hero eine feste Leiste mit „Jetzt kostenlos spielen“.
   -->
+  <link rel="preload" as="image" href="img/landing/riftmere-website-quer-standbild.webp" media="(min-aspect-ratio: 1/1)">
+  <link rel="preload" as="image" href="img/landing/riftmere-website-hoch-standbild.webp" media="(max-aspect-ratio: 1/1)">
   <style>
     @font-face { font-family: "Cinzel"; src: url("fonts/cinzel-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
     @font-face { font-family: "Inter"; src: url("fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
     @font-face { font-family: "Inter"; src: url("fonts/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
-    :root { --gold: #c99a3c; --gold-hell: #ffd36a; --text: #f3e3b5; --leise: #cdb98a; --dunkel: #16100a; --f: 8px;
-      --ecke: polygon(var(--f) 0, calc(100% - var(--f)) 0, 100% var(--f), 100% calc(100% - var(--f)), calc(100% - var(--f)) 100%, var(--f) 100%, 0 calc(100% - var(--f)), 0 var(--f)); }
+    :root { --gold: #c99a3c; --gold-hell: #ffd36a; --text: #f3e3b5; --leise: #c2ae84; --grund: #0c0905; --karte: #17110a; --rand: rgba(201,154,60,.4); }
     * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; background: #0c0905; color: var(--text); font: 15px/1.45 Inter, system-ui, sans-serif; }
-    body { overflow-x: hidden; }
-    a { color: inherit; }
+    html { scroll-behavior: smooth; } html, body { margin: 0; background: var(--grund); color: var(--text); font: 16px/1.55 Inter, system-ui, sans-serif; }
+    body { overflow-x: hidden; } a { color: inherit; } img { max-width: 100%; }
+    .breit { width: min(1120px, 100% - 32px); margin: 0 auto; }
+    .knopf { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 20px; border-radius: 10px; font: 600 15px Inter, sans-serif; text-decoration: none; color: var(--text); border: 1px solid var(--rand); background: rgba(201,154,60,.08); }
+    .knopf:hover { border-color: var(--gold-hell); color: #fff3cf; }
+    .spielen { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: min(340px, 100%); padding: 17px 34px; border-radius: 12px; text-decoration: none;
+      font: 600 clamp(18px, 2.4vw, 22px) Cinzel, Georgia, serif; letter-spacing: .08em; color: #2a1704; background: linear-gradient(#ffe48f, #e2a83a 60%, #b8791f); border: 1px solid #fff0b8;
+      box-shadow: 0 10px 30px rgba(0,0,0,.55), 0 0 0 4px rgba(255,211,106,.15), inset 0 1px 0 rgba(255,255,255,.6); transition: transform .15s, box-shadow .15s, filter .15s; }
+    .spielen:hover { transform: translateY(-2px); filter: brightness(1.06); }
 
-    /* Bühne: der Trailer füllt den ganzen Bildschirm (wie ein Titelbildschirm), darüber ein leichter Schleier für die Lesbarkeit */
-    .buehne { position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); grid-template-rows: auto 1fr auto; gap: 18px; padding: max(18px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left)); isolation: isolate; }
-    .film { position: absolute; inset: 0; z-index: -2; overflow: hidden; background: #0c0905; }
-    .film video, .film img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    .film::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,7,4,.82) 0%, rgba(10,7,4,.35) 45%, rgba(10,7,4,.15) 65%, rgba(10,7,4,.6) 100%), linear-gradient(0deg, rgba(10,7,4,.85) 0%, transparent 30%); }
-
-    .kopf { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; }
-    .zeichen { font: 600 26px Cinzel, Georgia, serif; letter-spacing: .14em; color: var(--gold-hell); text-shadow: 0 2px 4px #000, 0 0 18px rgba(255,211,106,.35); text-decoration: none; }
-    .live { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; background: rgba(16,11,6,.7); border: 1px solid rgba(201,154,60,.6); border-radius: 999px; font: 600 12.5px Inter, sans-serif; color: var(--leise); }
+    /* ── Kopf ── */
+    .kopf { position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 12px; padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left)); }
+    .zeichen { font: 600 20px Cinzel, Georgia, serif; letter-spacing: .16em; color: var(--gold-hell); text-decoration: none; text-shadow: 0 2px 6px #000; }
+    .live { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 999px; font: 600 12px Inter, sans-serif; color: var(--text); background: rgba(12,9,5,.55); border: 1px solid rgba(201,154,60,.45); }
     .live i { width: 8px; height: 8px; border-radius: 50%; background: #8fe07a; box-shadow: 0 0 8px #8fe07a; animation: puls 1.8s ease-in-out infinite; } @keyframes puls { 50% { opacity: .35; } }
-    .live b { color: var(--text); }
-    .kopf .rechts { margin-left: auto; display: flex; gap: 10px; }
-    .klein-knopf { padding: 7px 14px; font: 600 13px Cinzel, Georgia, serif; letter-spacing: .05em; color: var(--text); text-decoration: none; background: rgba(16,11,6,.65); border: 1px solid rgba(201,154,60,.7); border-radius: 6px; }
-    .klein-knopf:hover { border-color: var(--gold-hell); color: #fff3cf; }
+    .menue { margin-left: auto; display: flex; gap: 6px; }
+    .menue a { padding: 7px 13px; border-radius: 999px; font: 600 13px Inter, sans-serif; text-decoration: none; color: var(--text); background: rgba(12,9,5,.55); border: 1px solid rgba(201,154,60,.5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    .menue a:hover { border-color: var(--gold-hell); color: #fff3cf; }
+    .menueknopf { display: none; margin-left: auto; width: 42px; height: 42px; border-radius: 10px; border: 1px solid rgba(201,154,60,.55); background: rgba(12,9,5,.6); color: var(--gold-hell); font-size: 20px; cursor: pointer; }
 
-    .links { grid-column: 1; align-self: end; display: grid; gap: 16px; max-width: 620px; padding-bottom: 8px; }
-    h1 { margin: 0; font: 600 clamp(44px, 7.5vw, 92px)/.95 Cinzel, Georgia, serif; letter-spacing: .06em; color: var(--gold-hell); text-shadow: 0 4px 10px #000, 0 0 40px rgba(255,190,80,.25); }
-    .satz { margin: 0; font-size: clamp(16px, 1.6vw, 19px); color: var(--text); text-shadow: 0 1px 3px #000; max-width: 34em; }
-    .merkmale { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; font: 600 12.5px Inter, sans-serif; color: var(--leise); }
-    .merkmale li::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 7px 2px 0; transform: rotate(45deg); background: var(--gold); }
-    .los { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
-    .spielen { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 12px; padding: 16px 40px; text-decoration: none; background: var(--gold-hell); clip-path: var(--ecke); --f: 10px;
-      font: 600 22px Cinzel, Georgia, serif; letter-spacing: .12em; color: #fff3cf; text-shadow: 0 2px 3px #000; transition: filter .15s, transform .15s; }
-    .spielen::before { content: ""; position: absolute; inset: 2px; z-index: -1; background: linear-gradient(#7a5a2a, #3a2814); clip-path: inherit; }
-    .spielen:hover { filter: brightness(1.15); transform: translateY(-1px); } .spielen span { font-size: 18px; }
-    .los small { color: var(--leise); font-size: 13px; }
+    /* ── Hero ── */
+    .hero { position: relative; isolation: isolate; min-height: 100svh; display: grid; align-items: end; padding: 110px 0 max(44px, env(safe-area-inset-bottom)); }
+    .film { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: #0c0905 center / cover no-repeat url("img/landing/riftmere-website-hoch-standbild.webp"); }
+    @media (min-aspect-ratio: 1/1) { .film { background-image: url("img/landing/riftmere-website-quer-standbild.webp"); } }
+    .film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s; } .film video.laeuft { opacity: 1; }
+    .film::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,9,5,.55) 0%, rgba(12,9,5,.05) 22%, rgba(12,9,5,.1) 45%, rgba(12,9,5,.82) 78%, var(--grund) 100%); }
+    .hero-inhalt { display: grid; justify-items: center; text-align: center; gap: 14px; }
+    h1 { margin: 0 0 -6px; line-height: 0; } h1 img { width: min(520px, 86vw); height: auto; filter: drop-shadow(0 6px 18px rgba(0,0,0,.7)); }
+    .satz { margin: 0; max-width: 30em; font-size: clamp(17px, 2.2vw, 21px); line-height: 1.45; color: #fff4d8; text-shadow: 0 2px 6px #000, 0 0 16px rgba(0,0,0,.6); }
+    .plattformen { display: flex; align-items: center; gap: 14px; margin: 0; color: var(--leise); font-size: 13px; text-decoration: none; text-shadow: 0 1px 3px #000; }
+    .plattformen svg { width: 20px; height: 20px; fill: currentColor; opacity: .9; } .plattformen span { text-decoration: underline; text-underline-offset: 3px; }
+    .plattformen:hover { color: var(--text); }
 
-    /* Rechts: Fenster im HUD-Stil – Neuigkeiten */
-    .fenster { position: relative; isolation: isolate; background: var(--gold); clip-path: var(--ecke); padding: 14px 16px; }
-    .fenster::before { content: ""; position: absolute; inset: 1.5px; z-index: -1; background: linear-gradient(rgba(38,29,18,.94), rgba(22,16,10,.94)); clip-path: inherit; }
-    .fenster h2 { position: relative; margin: 0 0 10px; padding-bottom: 8px; font: 600 15px Cinzel, Georgia, serif; letter-spacing: .06em; color: #ffe7b0; }
-    .fenster h2::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--gold) 15%, var(--gold) 85%, transparent); }
-    .fenster h2::before { content: ""; position: absolute; left: 50%; bottom: -3px; width: 6px; height: 6px; transform: translateX(-50%) rotate(45deg); background: #1c150d; border: 1px solid #e0b860; z-index: 1; }
-    .neues { grid-column: 2; grid-row: 2; align-self: start; max-height: calc(100svh - 160px); display: flex; flex-direction: column; }
-    .neues ul { list-style: none; margin: 0; padding: 0 4px 0 0; display: grid; gap: 10px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #8a6a3a transparent; }
-    .neues li { display: grid; gap: 2px; padding-bottom: 10px; border-bottom: 1px solid rgba(201,154,60,.25); } .neues li:last-child { border-bottom: 0; padding-bottom: 0; }
-    .neues time { font: 600 11px Inter, sans-serif; color: #a8946a; letter-spacing: .04em; } .neues b { font: 600 14px Cinzel, Georgia, serif; color: #ffe7b0; } .neues p { margin: 0; font-size: 13px; color: var(--leise); }
+    /* ── Abschnitte ── */
+    section.teil { padding: 64px 0; }
+    .teil h2 { margin: 0 0 10px; text-align: center; font: 600 clamp(25px, 3.6vw, 36px) Cinzel, Georgia, serif; letter-spacing: .04em; color: var(--gold-hell); }
+    .teil .unter { margin: 0 auto 28px; max-width: 40em; text-align: center; color: var(--leise); }
+    .gruende { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .grund { overflow: hidden; border-radius: 14px; background: var(--karte); border: 1px solid var(--rand); box-shadow: 0 10px 26px rgba(0,0,0,.35); }
+    .grund img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+    .grund div { padding: 14px 16px 18px; } .grund h3 { margin: 0 0 6px; font: 600 18px Cinzel, Georgia, serif; color: #ffe7b0; } .grund p { margin: 0; color: var(--leise); font-size: 15px; }
+    .galerie { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .bild { position: relative; display: block; margin: 0; padding: 0; border: 1px solid var(--rand); border-radius: 12px; overflow: hidden; background: #000; cursor: zoom-in; aspect-ratio: 16 / 9; }
+    .bild img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; } .bild:hover img { transform: scale(1.05); }
+    .bild span { position: absolute; left: 12px; bottom: 9px; font: 600 13px Cinzel, Georgia, serif; color: #fff3cf; text-shadow: 0 1px 3px #000, 0 0 10px #000; }
+    .welt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+    .welt img { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--rand); aspect-ratio: 16 / 10; object-fit: cover; }
+    .welt h2 { text-align: left; } .welt p { margin: 0 0 18px; font-size: 17px; line-height: 1.7; }
+    .gemeinsam { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .kasten { padding: 22px 24px; border-radius: 14px; background: var(--karte); border: 1px solid var(--rand); }
+    .kasten h3 { margin: 0 0 8px; font: 600 21px Cinzel, Georgia, serif; color: #ffe7b0; } .kasten > p { margin: 0 0 14px; color: var(--leise); }
+    .top3 { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 6px; } .top3 li { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; background: rgba(255,255,255,.03); }
+    .top3 .platz { display: inline-grid; place-items: center; width: 28px; height: 24px; border-radius: 6px; font: 600 14px Cinzel, Georgia, serif; }
+    .top3 li:nth-child(1) .platz { background: linear-gradient(#ffe08a, #c99a3c); color: #2a1a04; } .top3 li:nth-child(2) .platz { background: linear-gradient(#f0f0f0, #a9a9a9); color: #1c1c1c; } .top3 li:nth-child(3) .platz { background: linear-gradient(#f0b27a, #a2602c); color: #2a1406; }
+    .top3 b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .top3 small { color: var(--leise); }
+    .update { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; align-items: start; }
+    .countdown { text-align: center; background: radial-gradient(ellipse at 50% 0%, rgba(201,154,60,.2), transparent 70%), var(--karte); }
+    .countdown .was { margin: 0 0 4px; font: 600 22px Cinzel, Georgia, serif; color: #ffe7b0; } .countdown .wann { margin: 0 0 16px; color: var(--leise); }
+    .uhr { display: flex; justify-content: center; gap: 10px; } .uhr div { min-width: 64px; padding: 10px 6px; border-radius: 10px; background: rgba(0,0,0,.35); border: 1px solid var(--rand); }
+    .uhr b { display: block; font: 600 28px/1 Cinzel, Georgia, serif; color: var(--gold-hell); font-variant-numeric: tabular-nums; } .uhr small { font-size: 11.5px; color: var(--leise); text-transform: uppercase; letter-spacing: .06em; }
+    .neues ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; } .neues li { padding-bottom: 12px; border-bottom: 1px solid rgba(201,154,60,.2); } .neues li:last-child { border-bottom: 0; padding-bottom: 0; }
+    .neues time { display: block; font: 600 11.5px Inter, sans-serif; letter-spacing: .05em; color: #a8946a; text-transform: uppercase; } .neues b { font: 600 15px Cinzel, Georgia, serif; color: #ffe7b0; } .neues p { margin: 2px 0 0; font-size: 14px; color: var(--leise); }
+    .neues .mehr { margin-top: 14px; } .neues.alle li[hidden] { display: block; }
+    .band { position: relative; isolation: isolate; padding: 90px 0; text-align: center; background: center / cover no-repeat url("img/landing/galerie/szene-4.webp"); }
+    .band::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(12,9,5,.92), rgba(12,9,5,.55) 40%, rgba(12,9,5,.55) 60%, rgba(12,9,5,.95)); }
+    .band h2 { margin: 0 0 20px; font: 600 clamp(26px, 4vw, 40px) Cinzel, Georgia, serif; color: var(--gold-hell); text-shadow: 0 3px 10px #000; }
+    .fuss { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; padding: 24px 16px max(24px, env(safe-area-inset-bottom)); font-size: 13px; color: #8a7a5a; border-top: 1px solid rgba(201,154,60,.18); } .fuss a { color: #b9a57c; }
+    .leiste { position: fixed; z-index: 8; left: 0; right: 0; bottom: 0; display: none; padding: 10px max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); background: linear-gradient(rgba(12,9,5,.0), rgba(12,9,5,.92) 30%); transform: translateY(110%); transition: transform .25s; }
+    .leiste .spielen { width: 100%; padding: 13px 20px; font-size: 17px; } .leiste.da { transform: none; }
+    .gross { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(6,4,2,.92); padding: 20px; cursor: zoom-out; } .gross[hidden] { display: none; } .gross img { max-height: 100%; border: 1px solid var(--gold); border-radius: 8px; }
 
-    /* Unten: Bilder aus dem Spiel – antippen = groß */
-    .bilder { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-    .bild { position: relative; isolation: isolate; display: block; padding: 0; border: 0; background: var(--gold); clip-path: var(--ecke); cursor: zoom-in; aspect-ratio: 16 / 9; }
-    .bild img { position: absolute; inset: 1.5px; width: calc(100% - 3px); height: calc(100% - 3px); object-fit: cover; clip-path: var(--ecke); transition: transform .4s; }
-    .bild:hover img { transform: scale(1.04); }
-    .bild span { position: absolute; left: 10px; bottom: 7px; z-index: 1; font: 600 12px Cinzel, Georgia, serif; letter-spacing: .05em; color: #fff3cf; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
-
-    .was { grid-column: 1 / -1; max-width: 900px; justify-self: center; } .was p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text); } /* #218: „Was ist Riftmere?“ */
-    .fuss { grid-column: 1 / -1; display: flex; justify-content: center; gap: 16px; font-size: 12px; color: #8a7a5a; } .fuss a { color: #a8946a; }
-
-    .gross { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(6,4,2,.9); padding: 20px; cursor: zoom-out; }
-    .gross[hidden] { display: none; } .gross img { max-width: 100%; max-height: 100%; border: 1.5px solid var(--gold); }
-
-    /* Handy quer (wenig Höhe): kompakter, Neuigkeiten kürzer, Bilder als Reihe */
-    @media (max-height: 520px) {
-      .buehne { gap: 10px; padding-top: max(10px, env(safe-area-inset-top)); grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); }
-      h1 { font-size: clamp(38px, 9vh, 56px); } .satz { font-size: 14px; } .links { gap: 10px; padding-bottom: 0; } .merkmale { display: none; }
-      .spielen { padding: 11px 28px; font-size: 18px; } .zeichen { font-size: 19px; } .live { font-size: 11.5px; padding: 3px 10px; } .klein-knopf { padding: 5px 10px; font-size: 12px; }
-      .neues { max-height: calc(100svh - 150px); } .fenster { padding: 10px 12px; } .neues p { display: none; } .neues li { padding-bottom: 6px; } .neues ul { gap: 6px; }
-      .bilder { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .bild span { font-size: 10px; left: 7px; bottom: 4px; }
+    @media (max-width: 960px) { .gruende { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 760px) {
+      section.teil { padding: 44px 0; } .welt, .gemeinsam, .update { grid-template-columns: 1fr; } .welt h2 { text-align: center; }
+      .menue { display: none; position: absolute; top: calc(100% - 2px); right: 12px; flex-direction: column; padding: 8px; border-radius: 12px; background: rgba(16,11,6,.96); border: 1px solid var(--rand); }
+      .menue.offen { display: flex; } .menue a { border: 0; background: none; padding: 10px 14px; font-size: 15px; } .menueknopf { display: block; } .kopf .live { display: none; }
+      .galerie { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; padding-bottom: 6px; scrollbar-width: none; margin: 0 -16px; padding-left: 16px; padding-right: 16px; } .galerie::-webkit-scrollbar { display: none; }
+      .galerie .bild { flex: 0 0 82%; scroll-snap-align: center; }
+      .leiste { display: block; } .fuss { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
     }
-    /* Handy hoch: alles untereinander */
-    @media (max-width: 640px) and (orientation: portrait) {
-      .buehne { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto auto; } .links { grid-column: 1; padding-top: 30vh; } .neues { grid-column: 1; grid-row: auto; max-height: none; }
-      .bilder { grid-template-columns: repeat(2, 1fr); } .kopf .live { display: none; }
-    }
+    @media (max-width: 480px) { .gruende { grid-template-columns: 1fr; gap: 10px; } .grund { display: grid; grid-template-columns: 112px minmax(0, 1fr); } .grund img { height: 100%; aspect-ratio: auto; } .grund div { padding: 11px 13px 12px; } .grund h3 { font-size: 16px; margin-bottom: 3px; } .grund p { font-size: 13.5px; line-height: 1.45; } .spielen { width: 100%; } .zeichen { font-size: 17px; } .uhr div { min-width: 58px; } }
+    @media (max-height: 520px) and (orientation: landscape) { .hero { padding-top: 58px; padding-bottom: 14px; } h1 img { width: min(250px, 36vw); } .satz { font-size: 14px; max-width: 40em; } .spielen { padding: 12px 26px; font-size: 18px; } .hero-inhalt { gap: 9px; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .live i { animation: none; } }
   </style>
 </head>
 <body>
-  <main class="buehne">
-    <div class="film" aria-hidden="true">
-      <img src="img/startseite/markt.jpg" alt="">
-      <video autoplay muted loop playsinline preload="auto" poster="img/startseite/markt.jpg"><source src="img/startseite/trailer.mp4" type="video/mp4"></video>
-    </div>
+  <header class="kopf">
+    <a class="zeichen" href="./">RIFTMERE</a>
+    <span class="live"><i></i>Welt Riftmere 1</span>
+    <button type="button" class="menueknopf" aria-label="Menü" aria-expanded="false" aria-controls="menue">☰</button>
+    <nav class="menue" id="menue" aria-label="Seiten"><a href="#neues">Neuigkeiten</a><a href="wiki/">Wiki</a><a href="echtzeit/bestenliste.html">Bestenliste</a></nav>
+  </header>
 
-    <header class="kopf">
-      <a class="zeichen" href="./">RIFTMERE</a>
-      <span class="live"><i></i>Welt <b>Riftmere 1</b></span>
-      <nav class="rechts"><a class="klein-knopf" href="wiki/">Wiki</a><a class="klein-knopf" href="echtzeit/bestenliste.html">Bestenliste</a><a class="klein-knopf" href="echtzeit/download.html">Herunterladen</a></nav>
-    </header>
-
-    <section class="links">
-      <h1>Riftmere</h1>
-      <p class="satz">Eine Welt, in der du nie allein unterwegs bist. Zieh durch die Splitterlande, kämpf gegen Banditen und Golems, fische, schmiede, handle – mit Spielern von überall.</p>
-      <ul class="merkmale"><li>Gemeinsame Welt</li><li>Kämpfe in Echtzeit</li><li>Quests und Berufe</li><li>Mac und Windows</li><li>Kostenlos</li></ul>
-      <div class="los"><a class="spielen" href="echtzeit/download.html">Herunterladen <span>▸</span></a><small>Für Mac, Windows, iPhone und Android (als APK), kostenlos.</small></div>
+  <main>
+    <section class="hero" aria-labelledby="titel">
+      <div class="film" aria-hidden="true"><video muted loop playsinline preload="none"></video></div>
+      <div class="breit hero-inhalt">
+        <h1 id="titel"><img src="img/landing/riftmere-logo.webp" alt="Riftmere" width="1040" height="451" fetchpriority="high"></h1>
+        <p class="satz">Die Splitterlande warten. Ein Fantasy-MMORPG – kostenlos auf iPhone, Android, Mac und Windows.</p>
+        <a class="spielen" data-spielen href="echtzeit/download.html">Jetzt kostenlos spielen</a>
+        <a class="plattformen" href="echtzeit/download.html" aria-label="Alle Plattformen: iPhone, Android, Mac und Windows">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.7c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-1.9-1.5-.2-3 .9-3.7.9-.8 0-2-.9-3.2-.9-1.7 0-3.2 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-1-2.4-3.8zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 9.5l1.7-3a.4.4 0 0 0-.7-.4l-1.7 3a10.5 10.5 0 0 0-9.8 0l-1.7-3a.4.4 0 0 0-.7.4l1.7 3A9.6 9.6 0 0 0 1.5 17h21a9.6 9.6 0 0 0-4.9-7.5zM7 14.4a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm10 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5 10.5 4.5v7H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v11H3zM1 18h22v1.5a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1z"/></svg>
+          <span>Alle Plattformen</span></a>
+      </div>
     </section>
 
-    <aside class="neues fenster" aria-label="Neuigkeiten"><h2>Neues aus den Splitterlanden</h2><ul class="liste"><li><b>…</b></li></ul></aside>
-
-    <section class="bilder" aria-label="Bilder aus dem Spiel">
-      <button type="button" class="bild" data-gross="img/startseite/markt.jpg"><img src="img/startseite/markt-klein.jpg" alt="Der Marktplatz der Waldmark voller Spieler" loading="lazy"><span>Marktplatz der Waldmark</span></button>
-      <button type="button" class="bild" data-gross="img/startseite/nah.jpg"><img src="img/startseite/nah-klein.jpg" alt="Helden am Brunnen" loading="lazy"><span>Treffpunkt am Brunnen</span></button>
-      <button type="button" class="bild" data-gross="img/startseite/weidenhain.jpg"><img src="img/startseite/weidenhain-klein.jpg" alt="Die Mühle von Weidenhain" loading="lazy"><span>Weidenhain</span></button>
-      <button type="button" class="bild" data-gross="img/startseite/wald.jpg"><img src="img/startseite/wald-klein.jpg" alt="Banditen im Kreuzwald" loading="lazy"><span>Der Kreuzwald</span></button>
+    <section class="teil" aria-labelledby="gruende-titel">
+      <div class="breit">
+        <h2 id="gruende-titel">Warum Riftmere?</h2>
+        <div class="gruende">
+          <article class="grund"><img src="img/startseite/graufurt-klein.jpg" alt="Die Stadt Graufurt am Fluss" loading="lazy" width="800" height="500"><div><h3>Eine Welt zum Entdecken</h3><p>Von der Waldmark bis zu den Hochlanden: offene Regionen voller Dörfer, Gegner und Geheimnisse.</p></div></article>
+          <article class="grund"><img src="img/landing/galerie/szene-3.webp" alt="Ein Held an der Esse in der Schmiede" loading="lazy" width="1280" height="720"><div><h3>Acht Berufe</h3><p>Fällen, schürfen, schmieden, fischen, kochen, brauen, binden – alles, was du herstellst, zählt.</p></div></article>
+          <article class="grund"><img src="img/landing/galerie/szene-6.webp" alt="Eine Schützin mit gespanntem Bogen" loading="lazy" width="1280" height="720"><div><h3>Drei Wege zu kämpfen</h3><p>Schwert, Bogen oder Magie. Wechsle, wann du willst, und finde deinen Stil.</p></div></article>
+          <article class="grund"><img src="img/landing/galerie/szene-5.webp" alt="Kampf gegen den Boss Grumhold" loading="lazy" width="1280" height="720"><div><h3>Bosse mit Köpfchen</h3><p>Gefährliche Angriffe kündigen sich an. Wer ausweicht, gewinnt – nicht nur, wer viel aushält.</p></div></article>
+        </div>
+      </div>
     </section>
 
-    <section class="was fenster" aria-labelledby="was-titel"><h2 id="was-titel">Was ist Riftmere?</h2><p>Riftmere ist ein kostenloses Fantasy-MMORPG über die Splitterlande, eine Welt, die der Himmelsriss in Scherben gelegt hat. Du beginnst als Gestrandeter auf einer kleinen Insel und ziehst von dort aufs Festland: durch Wälder, Moore, Wüsten, Küsten und Hochlande. Wie du deinen Helden formst, entscheidest du selbst. Du kämpfst mit Schwert, Bogen oder Magie und wechselst, wann du willst. Oder du wirst Holzfäller, Bergmann, Schmied, Fischer, Koch, Kräuterkundiger oder Splitterbinder. Quests erzählen die Geschichte der alten Wacht und des Risses. Bosse verlangen Köpfchen statt nur Ausdauer, und mit anderen Spielern handelst und kämpfst du in derselben lebendigen Welt. Riftmere wächst laufend weiter.</p></section>
+    <section class="teil" aria-labelledby="bilder-titel" style="padding-top:0">
+      <div class="breit">
+        <h2 id="bilder-titel">Bilder aus dem Spiel</h2>
+        <div class="galerie">
+          <button type="button" class="bild" data-gross="img/landing/galerie/szene-4.webp"><img src="img/landing/galerie/szene-4.webp" alt="Spieler auf dem Marktplatz der Waldmark" loading="lazy" width="1280" height="720"><span>Marktplatz der Waldmark</span></button>
+          <button type="button" class="bild" data-gross="img/landing/galerie/szene-5.webp"><img src="img/landing/galerie/szene-5.webp" alt="Bosskampf gegen Grumhold" loading="lazy" width="1280" height="720"><span>Grumhold</span></button>
+          <button type="button" class="bild" data-gross="img/landing/galerie/szene-3.webp"><img src="img/landing/galerie/szene-3.webp" alt="In der Schmiede" loading="lazy" width="1280" height="720"><span>In der Schmiede</span></button>
+          <button type="button" class="bild" data-gross="img/landing/galerie/szene-2.webp"><img src="img/landing/galerie/szene-2.webp" alt="Holzfällen am Waldrand" loading="lazy" width="1280" height="720"><span>Holzfällen</span></button>
+          <button type="button" class="bild" data-gross="img/landing/galerie/szene-1.webp"><img src="img/landing/galerie/szene-1.webp" alt="Schützin an der Zielscheibe" loading="lazy" width="1280" height="720"><span>Am Schießstand</span></button>
+          <button type="button" class="bild" data-gross="img/startseite/graufurt.jpg"><img src="img/startseite/graufurt-klein.jpg" alt="Graufurt am Fluss" loading="lazy" width="800" height="450"><span>Graufurt</span></button>
+        </div>
+      </div>
+    </section>
 
-    <footer class="fuss"><span>Riftmere</span><a href="echtzeit/impressum.html">Impressum</a><a href="echtzeit/datenschutz.html">Datenschutz</a></footer>
+    <section class="teil" aria-labelledby="welt-titel" style="padding-top:0">
+      <div class="breit welt">
+        <img src="img/startseite/weidenhain-klein.jpg" alt="Die Mühle von Weidenhain" loading="lazy" width="800" height="500">
+        <div><h2 id="welt-titel">Was ist Riftmere?</h2>
+          <p>Über den Splitterlanden hing einst der Seelenstern. In ihm kamen die Seelen der Toten zur Ruhe. Vor gut dreißig Jahren riss der Himmel, und der Stern zerbrach. Seine Splitter liegen seither überall im Land – geronnene Seelenkraft, die stärker macht, aber nicht besser. Die alte Wacht ist zerfallen, der Rabenorden sammelt Seelen für einen neuen Stern. Und du stehst mittendrin.</p>
+          <a class="knopf" href="wiki/">Mehr im Wiki ›</a></div>
+      </div>
+    </section>
+
+    <section class="teil" aria-labelledby="gemeinsam-titel" style="padding-top:0">
+      <div class="breit">
+        <h2 id="gemeinsam-titel">Gemeinschaft</h2>
+        <div class="gemeinsam">
+          <div class="kasten"><h3>Bestenliste</h3><p>Wer ist der beste Schmied der Splitterlande?</p><ol class="top3" id="top3"><li><span class="platz">1</span><b>…</b></li></ol><a class="knopf" href="echtzeit/bestenliste.html">Zur Bestenliste ›</a></div>
+          <div class="kasten"><h3>Wiki</h3><p>Jeder Gegner, jeder Drop, jede Quest.</p><a class="knopf" href="wiki/">Zum Wiki ›</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="teil" id="neues" aria-labelledby="update-titel" style="padding-top:0">
+      <div class="breit">
+        <h2 id="update-titel">Nächstes Update</h2>
+        <div class="update">
+          <div class="kasten countdown"><p class="was" id="u-was">Nächstes Update</p><p class="wann" id="u-wann"></p>
+            <div class="uhr" aria-live="off"><div><b id="u-t">–</b><small>Tage</small></div><div><b id="u-s">–</b><small>Std.</small></div><div><b id="u-m">–</b><small>Min.</small></div></div></div>
+          <div class="kasten neues"><h3>Neuigkeiten</h3><ul class="liste"><li><b>…</b></li></ul><button type="button" class="knopf mehr" hidden>Alle Neuigkeiten</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band"><div class="breit"><h2>Deine Reise beginnt auf Ankerholm.</h2><a class="spielen" data-spielen href="echtzeit/download.html">Jetzt kostenlos spielen</a></div></section>
   </main>
+  <footer class="fuss"><a href="echtzeit/download.html">Download</a><a href="#neues">Neuigkeiten</a><a href="wiki/">Wiki</a><a href="echtzeit/bestenliste.html">Bestenliste</a><a href="echtzeit/impressum.html">Impressum</a><a href="echtzeit/datenschutz.html">Datenschutz</a><span>© 2026 Riftmere</span></footer>
+  <div class="leiste" aria-hidden="true"><a class="spielen" data-spielen href="echtzeit/download.html" tabindex="-1">Jetzt kostenlos spielen</a></div>
   <div class="gross" hidden><img alt=""></div>
+  <script src="vendor/supabase-js-2.45.4.js" defer></script>
+  <script src="verbindung.js" defer></script>
   <script>
-    /* Neuigkeiten aus echtzeit/neuigkeiten.json (dieselben wie im Spiel), neueste zuerst */
-    fetch("echtzeit/neuigkeiten.json").then(function (r) { return r.json(); }).then(function (d) {
-      var l = document.querySelector(".neues .liste"), e = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
-      l.innerHTML = (d.neuigkeiten || []).slice(0, 6).map(function (n) { var t = new Date(n.datum); return "<li><time>" + (isNaN(t) ? "" : t.toLocaleDateString("de-DE", { day: "numeric", month: "long" })) + "</time><b>" + e(n.titel) + "</b><p>" + e(n.text) + "</p></li>"; }).join("");
-    }).catch(function () { document.querySelector(".neues").hidden = true; });
-    /* Echte Spielerzahl vom Spielserver (wie im Fenster „Welt wechseln“); ohne Antwort bleibt nur der Weltname stehen */
-    /* keine Spielerzahl mehr (Wunsch des Nutzers 01.12.: eine 0 wirkt abschreckend) */
-    /* Bilder groß */
-    var g = document.querySelector(".gross"); document.querySelectorAll("[data-gross]").forEach(function (b) { b.onclick = function () { g.querySelector("img").src = b.dataset.gross; g.hidden = false; }; }); g.onclick = function () { g.hidden = true; };
-    /* Trailer nur, wenn er läuft (Datensparmodus, alte Geräte: dann bleibt das Standbild) */
-    var v = document.querySelector(".film video"); v.addEventListener("playing", function () { document.querySelector(".film img").style.opacity = 0; });
+    (function () {
+      "use strict";
+      var $ = function (s) { return document.querySelector(s); }, e = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+      /* „Jetzt kostenlos spielen“ je nach Gerät */
+      var ua = navigator.userAgent || "", ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
+      var mac = !ios && /Macintosh|Mac OS X/.test(ua), win = /Windows/.test(ua);
+      var ziel = ios ? "https://apps.apple.com/de/app/riftmere/id6839329696" : android ? "echtzeit/download.html#android" : mac ? "echtzeit/download.html#mac" : win ? "echtzeit/download.html#windows" : "echtzeit/download.html";
+      document.querySelectorAll("[data-spielen]").forEach(function (a) { a.href = ziel; if (ios) { a.target = "_blank"; a.rel = "noopener"; } });
+      /* Video: am Rechner immer, am Handy nur bei schneller Verbindung; nie bei „Daten sparen“ oder „weniger Bewegung“ */
+      var v = $(".film video"), c = navigator.connection || {}, mobil = ios || android || matchMedia("(pointer: coarse)").matches;
+      var schnell = !c.saveData && (!mobil || !c.effectiveType || c.effectiveType === "4g"); /* ohne Angabe (Safari): Video, das Standbild ist ohnehin zuerst da */
+      if (v && schnell && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        var n = "img/landing/riftmere-website-" + (matchMedia("(max-aspect-ratio: 1/1)").matches ? "hoch" : "quer");
+        v.poster = n + "-standbild.webp"; v.innerHTML = '<source src="' + n + '.webm" type="video/webm"><source src="' + n + '.mp4" type="video/mp4">';
+        v.preload = "auto"; v.addEventListener("playing", function () { v.classList.add("laeuft"); });
+        var los = function () { v.load(); var p = v.play(); if (p && p.catch) p.catch(function () { /* Autoplay gesperrt: Standbild bleibt */ }); };
+        if (document.readyState === "complete") los(); else addEventListener("load", los);
+      }
+      /* Menü am Handy */
+      var mk = $(".menueknopf"), me = $("#menue"); mk.onclick = function (ev) { ev.stopPropagation(); var o = me.classList.toggle("offen"); mk.setAttribute("aria-expanded", String(o)); };
+      me.addEventListener("click", function () { me.classList.remove("offen"); }); document.addEventListener("click", function () { me.classList.remove("offen"); });
+      /* Feste Leiste am Handy, sobald der Hero aus dem Bild ist */
+      var leiste = $(".leiste"), hero = $(".hero"), band = $(".band");
+      if ("IntersectionObserver" in window) { var sicht = { hero: true, band: false }, setzen = function () { var da = !sicht.hero && !sicht.band; leiste.classList.toggle("da", da); leiste.setAttribute("aria-hidden", String(!da)); leiste.querySelector("a").tabIndex = da ? 0 : -1; };
+        new IntersectionObserver(function (l) { l.forEach(function (x) { sicht[x.target === hero ? "hero" : "band"] = x.isIntersecting; }); setzen(); }, { threshold: 0.05 }).observe(hero);
+        new IntersectionObserver(function (l) { l.forEach(function (x) { sicht.band = x.isIntersecting; }); setzen(); }, { threshold: 0.2 }).observe(band); }
+      /* Nächstes Update: Termine jeweils 19:00 Berliner Zeit (Konzept, KANON) */
+      var TERMINE = [["2026-12-14T19:00:00+01:00", "Bequemer reisen"], ["2026-12-30T19:00:00+01:00", ""], ["2027-01-18T19:00:00+01:00", ""], ["2027-02-08T19:00:00+01:00", ""], ["2027-03-15T19:00:00+01:00", ""]];
+      var t = TERMINE.map(function (x) { return [new Date(x[0]), x[1]]; }).filter(function (x) { return x[0] > new Date(); })[0];
+      if (t) { $("#u-was").textContent = t[1] || "Nächstes Update"; $("#u-wann").textContent = t[0].toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric", timeZone: "Europe/Berlin" }) + ", 19:00 Uhr";
+        var ticken = function () { var d = Math.max(0, t[0] - new Date()); $("#u-t").textContent = Math.floor(d / 864e5); $("#u-s").textContent = Math.floor(d / 36e5) % 24; $("#u-m").textContent = Math.floor(d / 6e4) % 60; };
+        ticken(); setInterval(ticken, 30000); } else $(".countdown").hidden = true;
+      /* Neuigkeiten (dieselben wie im Spiel): die letzten 3, „Alle Neuigkeiten“ klappt den Rest auf */
+      fetch("echtzeit/neuigkeiten.json").then(function (r) { return r.json(); }).then(function (d) {
+        var l = d.neuigkeiten || [];
+        $(".neues .liste").innerHTML = l.map(function (n, i) { var dt = new Date(n.datum); return "<li" + (i >= 3 ? " hidden" : "") + "><time>" + (isNaN(dt) ? "" : dt.toLocaleDateString("de-DE", { day: "numeric", month: "long" })) + "</time><b>" + e(n.titel) + "</b><p>" + e(n.text) + "</p></li>"; }).join("");
+        var m = $(".neues .mehr"); if (l.length > 3) { m.hidden = false; m.onclick = function () { $(".neues").classList.add("alle"); m.hidden = true; }; }
+      }).catch(function () { $(".neues").hidden = true; });
+      /* Bestenliste: die besten 3 (Gesamt-Level), öffentlich */
+      addEventListener("load", function () { var cfg = window.MR_MULTIPLAYER_CONFIG; if (!window.supabase || !cfg) { $(".top3").hidden = true; return; }
+        try { window.supabase.createClient(cfg.supabaseUrl, cfg.supabasePublishableKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }).rpc("rpg_bestenliste", { p_skill: "gesamt" }).then(function (r) {
+          var l = (r.data && r.data.liste) || []; if (r.error || !l.length) { $(".top3").hidden = true; return; }
+          $(".top3").innerHTML = l.slice(0, 3).map(function (z, i) { return '<li><span class="platz">' + (i + 1) + "</span><b>" + e(z.name) + "</b><small>Level " + Number(z.level).toLocaleString("de-DE") + "</small></li>"; }).join(""); }); } catch (x) { $(".top3").hidden = true; } });
+      /* Bilder groß */
+      var g = $(".gross"); document.querySelectorAll("[data-gross]").forEach(function (b) { b.onclick = function () { g.querySelector("img").src = b.dataset.gross; g.hidden = false; }; }); g.onclick = function () { g.hidden = true; };
+    })();
   </script>
 </body>
 </html>
