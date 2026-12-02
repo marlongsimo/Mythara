@@ -370,13 +370,13 @@ export class Welt3D {
   /** Ein umhergehender Bewohner mit diesem Modell (Quests: der Bürgermeister im Rathaus), falls sein Chunk geladen ist */
   wandererMit(datei: string): { x: number; z: number } | null { for (const s of this.st.values()) for (const w of s.wanderer || []) if (w.datei === datei) return w; return null; }
   /* ───────── Mitwachsende Auflösung am Handy (Leitstelle 02.12.): fällt die Bildrate (Mittel über 2 s) unter 45 Bilder/s, sinkt die Renderskala in Schritten von 0,1
-     bis höchstens 0,7; läuft es 6 s lang mit über 56 Bildern/s, steigt sie wieder um 0,1. Höchstens ein Schritt alle 2,5 s (kein Flackern). Am Rechner und mit ?aufloesung aus. ───────── */
+     bis höchstens 0,8 (Freigabe des Nutzers 02.12.); läuft es 6 s lang mit über 56 Bildern/s, steigt sie wieder um 0,1. Höchstens ein Schritt alle 2,5 s (kein Flackern). Am Rechner und mit ?aufloesung aus. ───────── */
   skala = 1; private fenster: [number, number][] = []; private skalaZeit = -1e9; private gutSeit = 0;
   aufloesungPruefen(roh: number, jetzt = performance.now()): void {
     if (!HANDY || P.get("aufloesung") || !(roh > 0) || roh > 0.5) return; /* > 0,5 s: Seite war im Hintergrund – nicht mitzählen */
     const F = this.fenster; F.push([jetzt, roh]); while (F.length && jetzt - F[0][0] > 2000) F.shift(); const summe = F.reduce((a, q) => a + q[1], 0); if (summe < 1.5) return;
     const fps = F.length / summe, alt = this.skala;
-    if (fps < 45) { this.gutSeit = 0; if (this.skala > 0.7 && jetzt - this.skalaZeit >= 2500) this.skala = Math.max(0.7, Math.round((this.skala - 0.1) * 10) / 10); }
+    if (fps < 45) { this.gutSeit = 0; if (this.skala > 0.8 && jetzt - this.skalaZeit >= 2500) this.skala = Math.max(0.8, Math.round((this.skala - 0.1) * 10) / 10); }
     else if (fps > 56) { if (!this.gutSeit) this.gutSeit = jetzt; if (this.skala < 1 && jetzt - this.gutSeit >= 6000 && jetzt - this.skalaZeit >= 2500) { this.skala = Math.min(1, Math.round((this.skala + 0.1) * 10) / 10); this.gutSeit = jetzt; } }
     else this.gutSeit = 0;
     if (this.skala !== alt) { this.skalaZeit = jetzt; this.r.setPixelRatio(pixelVerhaeltnis(grafikStufe()) * this.skala); } }
@@ -406,7 +406,7 @@ export class Welt3D {
     this.ziel.lerp(new THREE.Vector3(H.x, y + 1.1, H.z), this.ziel.lengthSq() ? 0.18 : 1);
     const cp = Math.cos(this.neigen), sp = Math.sin(this.neigen); this.kamera.position.set(this.ziel.x + Math.sin(this.gieren) * cp * this.abstand, this.ziel.y + sp * this.abstand, this.ziel.z + Math.cos(this.gieren) * cp * this.abstand); this.kamera.lookAt(this.ziel);
     const hier = this.chunkBei(H.x, H.z); if (hier) this.stimmung(hier.d.ebene, hier.d.art); else this.stimmung(this.ebene || "oberwelt", this.art); const unten = this.art !== "oberwelt" && this.art !== "draussen", fog = this.szene.fog as THREE.Fog;
-    const weit = Math.min((RADIUS + 0.4) * C, unten ? 34 + this.abstand : HANDY ? 36 + this.abstand * 1.1 : 60 + this.abstand * 1.8); fog.far = weit; fog.near = unten ? 6 + this.abstand * 0.4 : weit * (HANDY ? 0.35 : 0.45); /* Handy: kürzere Sichtweite (02.12.: 36 statt 42 + Abstand), weicher Übergang in den Nebel */
+    const weit = Math.min((RADIUS + 0.4) * C, unten ? 34 + this.abstand : HANDY ? 36 + this.abstand * 1.1 : 60 + this.abstand * 1.8); fog.far = weit; fog.near = unten ? 6 + this.abstand * 0.4 : weit * (HANDY ? 0.6 : 0.45); /* Handy: kürzere Sichtweite (02.12.: 36 statt 42 + Abstand); der Nebel setzt erst spät ein, damit die Farben satt bleiben (Freigabe des Nutzers) */
     if (this.nachNebel) this.nachNebel(dt, fog); /* #186 Wetter: Schneesturm */
     { const fern = Math.max(fog.far, 16) + 10; if (Math.abs(this.kamera.far - fern) > 2) { this.kamera.far = fern; this.kamera.updateProjectionMatrix(); } } /* nichts hinter dem Nebel zeichnen */
     this.licht.position.set(this.ziel.x - 30, this.ziel.y + 55, this.ziel.z + 22); this.licht.target.position.copy(this.ziel); this.fackel.position.set(H.x + 0.4, y + 2.6, H.z + 0.6);

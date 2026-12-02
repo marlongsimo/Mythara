@@ -1,6 +1,6 @@
 /* Riftmere – Handy-Grafik (Leitstelle 02.12., Wunsch des Nutzers): mitwachsende Auflösung, Schattenflecken statt Schatten, kürzere Sichtweite mit weichem Nebel.
    Im Spiel (Browser, echter Spielserver, nachgebildete Supabase; Gerüst aus quest03-ui.test.mjs): Anna einmal als Handy (Touch), einmal am Rechner.
-   Handy: Renderskala sinkt bei 30 Bildern/s in Schritten von 0,1 bis 0,7 (höchstens alle 2,5 s), steigt bei 60 Bildern/s nach je 6 s wieder bis 1;
+   Handy: Renderskala sinkt bei 30 Bildern/s in Schritten von 0,1 bis 0,8 (höchstens alle 2,5 s), steigt bei 60 Bildern/s nach je 6 s wieder bis 1;
    keine echten Schatten, aber ein Fleck unter dem Helden; Nebel endet spätestens bei 36 + 1,1 × Kameraabstand. Rechner: Skala bleibt 1, Schatten an, kein Fleck.
    Aufruf: node test/handy-grafik-ui.test.mjs (BILD=pfad/ für Fotos) */
 import { createRequire } from "node:module"; import { createServer } from "node:http"; import { spawn } from "node:child_process";
@@ -60,13 +60,13 @@ try {
     await anna.goto(B + S + "&vorwaermen=0"); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 }); await anna.waitForFunction(() => { const s = document.getElementById("ez-start"); return !s || s.hidden; }, null, { timeout: 60000 }).catch(() => {}); await anna.waitForTimeout(3000);
     if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "handy-markt.png" });
     const a = await lauf(anna); check(!a.schatten && a.heldFleck && a.flecken >= 1, `Handy: keine echten Schatten, Fleck unter dem Helden (${a.flecken} Flecken in der Szene)`);
-    check(a.nebel <= 36 + 1.1 * a.abstand + 0.01 && a.nah <= a.nebel * 0.36, `Handy: Sichtweite ${a.nebel.toFixed(1)} (höchstens 36 + 1,1 × ${a.abstand.toFixed(1)}), Nebel beginnt bei ${a.nah.toFixed(1)}`);
+    check(a.nebel <= 36 + 1.1 * a.abstand + 0.01 && Math.abs(a.nah - a.nebel * 0.6) < 0.1, `Handy: Sichtweite ${a.nebel.toFixed(1)} (höchstens 36 + 1,1 × ${a.abstand.toFixed(1)}), Nebel beginnt bei ${a.nah.toFixed(1)}`);
     const t0 = 1e7; /* weit weg von echten Bildzeiten des Laufs */ const r1 = await vorspielen(anna, t0, 12, 30, true); /* neu: die echte (langsame) Grafik des Testrechners hat die Skala evtl. schon gesenkt */
     const abst = r1.schritte.slice(1).map((s, i) => s[0] - r1.schritte[i][0]);
-    check(r1.schritte.map((s) => s[1]).join(",") === "0.9,0.8,0.7" && abst.every((d) => d >= 2500) && Math.abs(r1.pr - 0.7) < 0.01, `30 Bilder/s: Skala in Schritten ${r1.schritte.map((s) => s[1]).join(" → ")}, Abstände ${abst.join("/")} ms, Pixelverhältnis ${r1.pr}`);
+    check(r1.schritte.map((s) => s[1]).join(",") === "0.9,0.8" && abst.every((d) => d >= 2500) && Math.abs(r1.pr - 0.8) < 0.01, `30 Bilder/s: Skala in Schritten ${r1.schritte.map((s) => s[1]).join(" → ")}, Abstände ${abst.join("/")} ms, Pixelverhältnis ${r1.pr}`);
     const r2 = await vorspielen(anna, r1.t, 4, 50); check(r2.schritte.length === 0, "50 Bilder/s (zwischen den Schwellen): keine Änderung (Hysterese)");
     const r3 = await vorspielen(anna, r2.t, 20, 60); const ab3 = r3.schritte.slice(1).map((s, i) => s[0] - r3.schritte[i][0]);
-    check(r3.schritte.map((s) => s[1]).join(",") === "0.8,0.9,1" && ab3.every((d) => d >= 6000) && Math.abs(r3.pr - 1) < 0.01, `60 Bilder/s: langsam zurück ${r3.schritte.map((s) => s[1]).join(" → ")} (je ≥ 6 s: ${ab3.join("/")} ms)`);
+    check(r3.schritte.map((s) => s[1]).join(",") === "0.9,1" && ab3.every((d) => d >= 6000) && Math.abs(r3.pr - 1) < 0.01, `60 Bilder/s: langsam zurück ${r3.schritte.map((s) => s[1]).join(" → ")} (je ≥ 6 s: ${ab3.join("/")} ms)`);
     await anna.context().close(); }
   { const anna = await spieler("Ben", "tok_ben__" + "x".repeat(30), ort, false); anna.setDefaultTimeout(90000); /* anderes Konto: Annas Sitz ist noch kurz belegt */
     await anna.goto(B + S + "&vorwaermen=0"); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 }); await anna.waitForTimeout(3000);
