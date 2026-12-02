@@ -12,9 +12,9 @@ Jede Tafel hat ihre eigene Figur. So bleibt man nicht im Gespräch stecken, wenn
 
 | Tafel | Figur | Kennung | Modell (vorläufig) | Ton |
 |---|---|---|---|---|
-| Weidenhain (Einstieg), `jagdtafel_weidenhain` | **Runa Eschwald** | `jagdmeisterin_runa` | `npc.wanderin` | jung, eifrig, glaubt noch an die Wacht |
-| Grauwacht (Mitte), `jagdtafel_grauwacht` | **Thora Brenner** | `jagdmeisterin_thora` | `npc.bergfrau` | alt, letzte Jägerin der Burgwacht |
-| Glutbrunn (spät), `jagdtafel_glutbrunn` | **Kaja Hornfeld** | `jagdmeisterin_kaja` | `npc.sennerin` | Fährtenleserin in der Wüste, knapp, trocken |
+| Weidenhain (Einstieg), `jagdtafel_weidenhain` (Tafel 6460.5 / 6690.5, Runa 6458.5 / 6690.5) | **Runa Eschwald** | `jagdmeisterin_runa` | `npc.wanderin` | jung, eifrig, glaubt noch an die Wacht |
+| Grauwacht (Mitte), `jagdtafel_grauwacht` (Tafel 6712.5 / 5754.5, Thora 6710.5 / 5754.5) | **Thora Brenner** | `jagdmeisterin_thora` | `npc.bergfrau` | alt, letzte Jägerin der Burgwacht |
+| Glutbrunn (spät), `jagdtafel_glutbrunn` (Tafel 7154.5 / 6956.5, Kaja 7152.5 / 6956.5) | **Kaja Hornfeld** | `jagdmeisterin_kaja` | `npc.sennerin` | Fährtenleserin in der Wüste, knapp, trocken |
 
 Die Vornamen und Nachnamen gibt es bisher nicht im Spiel, im KANON und in den Konzepten.
 
