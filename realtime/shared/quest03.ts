@@ -15,8 +15,9 @@ const NEU: Bed = { phase: ["neu"] }, LAEUFT: Bed = { phase: ["laeuft"] }, FERTIG
 /** Werkzeug, das der Förster gibt, wenn man es (oder ein besseres) nicht hat */
 const WERKZEUG: Folge["geben"] = [{ g: "holzbeil_training", name: "ein Trainings-Holzbeil", fehlt: true, gleich: "^holzbeil_" }, { g: "spitzhacke_training", name: "eine Trainings-Spitzhacke", fehlt: true, gleich: "^spitzhacke_" }, { g: "hammer", name: "einen Hammer", fehlt: true }];
 
-const SPLITTER = ["Niemand weiß genau, woher sie kommen. Sie fielen in der Nacht, als der Himmel riss – Scherben von etwas sehr Großem. Manche so klein wie ein Fingernagel, manche größer als ein Haus.",
-  "Wo sie in der Erde liegen, verändert sich, was dort lebt. Es wird stärker. Größer, zäher, hungriger.", "Aber nicht besser. Nie besser."];
+const SPLITTER = ["Niemand weiß genau, woher sie kommen. Sie fielen in der Nacht, als der Himmel riss – Scherben des Seelensterns, sagen die Alten. Dorthin gingen früher die Toten. Manche Scherben so klein wie ein Fingernagel, manche größer als ein Haus.",
+  "Wo sie in der Erde liegen, verändert sich, was dort lebt. Es wird stärker. Größer, zäher, hungriger.", "Aber nicht besser. Nie besser.",
+  "Die kleinen, mit denen ihr beim Bäcker zahlt, sind taub – erloschen, da ist nichts mehr drin. Aber die glühenden, die frisch in der Erde liegen … von denen halt dich fern, wenn du nicht weißt, was du tust."];
 
 export const QUEST3: QuestDef = {
   id: Q3, titel: "Der Säbel des Waldgottes", ort: "Einführung in die Berufe · Nordwald", geber: "foerster",
