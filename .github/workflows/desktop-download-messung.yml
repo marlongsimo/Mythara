@@ -11,8 +11,40 @@ permissions:
 env:
   QUELLE: cfffbaa36
 jobs:
+  bauen:
+    # build.mjs läuft nur unter Linux/Mac (Pfade aus URL.pathname), deshalb hier bauen und echtzeit/ weitergeben
+    name: Bauen · ${{ matrix.pakete == '1' && 'Pakete (Plan B)' || 'Einzeldateien' }}
+    strategy:
+      matrix:
+        pakete: ["0", "1"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/systeme
+          fetch-depth: 50
+      - run: git checkout -q "$QUELLE" && git log -1 --format='%h %s'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Bauen
+        working-directory: realtime
+        env:
+          PAKETE: ${{ matrix.pakete == '1' && '1' || '' }}
+        run: |
+          npm ci --no-audit --no-fund
+          node build.mjs | tail -3
+          echo "Pakete: $(ls ../echtzeit/pakete 2>/dev/null | wc -l)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: echtzeit-${{ matrix.pakete }}
+          path: echtzeit
+          retention-days: 2
+
   messen:
     name: ${{ matrix.os == 'windows-latest' && 'Windows' || 'Linux' }} · ${{ matrix.pakete == '1' && 'Pakete (Plan B)' || 'Einzeldateien' }}
+    needs: bauen
     strategy:
       fail-fast: false
       matrix:
@@ -27,7 +59,11 @@ jobs:
           fetch-depth: 50
       - name: Stand ${{ env.QUELLE }}
         shell: bash
-        run: git checkout -q "$QUELLE" && git log -1 --format='%h %s'
+        run: git checkout -q "$QUELLE" && git log -1 --format='%h %s' && rm -rf echtzeit
+      - uses: actions/download-artifact@v4
+        with:
+          name: echtzeit-${{ matrix.pakete }}
+          path: echtzeit
       - uses: actions/checkout@v4
         with:
           path: _hulle
@@ -35,16 +71,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Bauen
-        shell: bash
-        working-directory: realtime
-        env:
-          PAKETE: ${{ matrix.pakete == '1' && '1' || '' }}
-        run: |
-          npm ci --no-audit --no-fund
-          node build.mjs | tail -3
-          ls ../echtzeit/pakete 2>/dev/null | wc -l | xargs echo "Pakete:"
-          node -e 'const l=require("../echtzeit/download-liste.json"); console.log("Liste:", l.liste.length, "Dateien, pakete:", (l.pakete||[]).length)'
       - name: Playwright
         shell: bash
         working-directory: _hulle/desktop/sw-probe
@@ -54,6 +80,7 @@ jobs:
       - name: Messen
         shell: bash
         run: |
+          node -e 'const l=require("./echtzeit/download-liste.json"); console.log("Liste:", l.liste.length, "Dateien, pakete:", (l.pakete||[]).length)'
           PY=$(command -v python3 || command -v python)
           "$PY" -m http.server 8765 > server.out 2>&1 &
           sleep 3
