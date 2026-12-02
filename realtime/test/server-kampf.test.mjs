@@ -1,5 +1,6 @@
 /* Kampagnenkampf über den Spielserver, gegen eine nachgebildete Supabase (die echte wird nie angesprochen):
    echter Spielserver (server/dist/server.js) + Browser mit nachgebildeter Anmeldung. Prüft Anmeldung, Stufen vom Server, Gutschrift von EP und Seelensplittern. */
+import { ausliefern } from "./ausliefern.mjs";
 import { createRequire } from "node:module"; import { createServer } from "node:http"; import { spawn } from "node:child_process";
 const require = createRequire(import.meta.url), { chromium } = require("playwright");
 let fehler = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) fehler++; };
@@ -19,7 +20,7 @@ await new Promise((r) => setTimeout(r, 1200));
 const FAKE = `window.supabase = { createClient() { return { auth: { async getSession() { return { data: { session: { access_token: sessionStorage.getItem("fake_token") || "", user: { is_anonymous: false } } } }; } },
   async rpc(fn) { if (fn === "rpg_my_profile") return { data: { handle: "Anna", konto: true }, error: null }; if (fn === "rpg_echtzeit_siege") return { data: await (await fetch("http://localhost:8799/siege")).json(), error: null }; if (fn === "rpg_echtzeit_werte") return { data: await (await fetch("http://localhost:8799/werte")).json(), error: null };
     if (fn === "rpg_echtzeit_laden") return { data: { stand: {}, version: 0 }, error: null }; if (fn === "rpg_echtzeit_speichern") return { data: { ok: true, version: 1 }, error: null }; return { data: null, error: null }; } }; } };`;
-const br = await chromium.launch(), ctx = await br.newContext({ viewport: { width: 1100, height: 650 } }), p = await ctx.newPage(), f = []; p.on("pageerror", (e) => f.push(String(e)));
+const br = await chromium.launch(), ctx = await br.newContext({ viewport: { width: 1100, height: 650 } }), p = await ctx.newPage(), f = []; p.on("pageerror", (e) => f.push(String(e))); await ausliefern(ctx); /* Seiten über test/ausliefern.mjs – ohne eigenen Webserver auf 8765 (CI, parallel.mjs) */
 await ctx.route("**/vendor/supabase-js-*.js", (r) => r.fulfill({ contentType: "text/javascript", body: FAKE }));
 const B = "http://localhost:8765/echtzeit/", KAMPF = B + "?server=ws://localhost:8787&ort=weidenhain&kampf=speicher";
 await p.goto(B + "?server="); await p.evaluate((t) => { sessionStorage.setItem("fake_token", t); sessionStorage.setItem("ez__gefragt", "1"); localStorage.setItem("ez__alles", "1"); localStorage.setItem("ez_team", JSON.stringify({ held: "schildwaechter", mit: ["lichtbringer"] })); localStorage.setItem("ez_ort_weidenhain", JSON.stringify({ ankunft: true, hanne: true, lene: true, agnes: true })); }, TOKEN);
