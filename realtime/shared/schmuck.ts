@@ -2,7 +2,7 @@
  * Riftmere – Schmuck (Etappe 1, Entscheidung des Nutzers 02.12.; hinter dem Etappe-1-Schalter, shared/etappe1.ts).
  *  – Plätze „hals“ und „ring“ (je einer), nur Angriffsboni, keine Abwehr (Werte und Rezepte trägt die Integration ein:
  *    Fassung an der Esse aus Barren, dann am Bindestein den Splitter einsetzen – gewöhnliche Rezepte mit station "bindestein").
- *  – Reise-Schmuck mit Ladungen: „Amulett der Wacht“ – 5 Ladungen, reiben (angelegt oder im Rucksack) → Graufurt, Grauwacht oder Passwacht;
+ *  – Reise-Schmuck mit Ladungen: „Amulett der Wacht“ – 5 Ladungen, reiben (angelegt oder im Rucksack) → Graufurt, Grauwacht oder Passwacht; leer bleibt es erhalten;
  *    am Bindestein wieder aufladen (Rezept mit ergebnis „reise:<gegenstand>“, je Stück eine Ladung, mit Splittern oder Seelenlichtern).
  *    Die Ladungen stehen in den Daten des Exemplars (Daten.reise); fehlt der Wert, ist es voll.
  */
@@ -14,7 +14,7 @@ export interface ReiseSchmuck { /** Höchstzahl Ladungen */ ladungen: number; zi
 const stein = (id: string, name?: string): ReiseZiel => { const z = splitterstein(id)!; return { id, name: name || z.name, x: z.x!, y: z.y!, region: z.region }; };
 export const AMULETT_DER_WACHT = "amulett_der_wacht";
 export const REISE_SCHMUCK: Record<string, ReiseSchmuck> = {
-  /* Passwacht: am Splitterstein Hochpass, gleich südlich der Sperre der Passwacht (Welt, 01.12.) – vorläufig, Leitstelle bestätigt */
+  /* Passwacht: am Splitterstein Hochpass, gleich südlich der Sperre der Passwacht (Welt, 01.12.; bestätigt 02.12.). Aufladen: 2 Splitter oder 1 Seelenlicht je Ladung (Rezepte: Integration) */
   [AMULETT_DER_WACHT]: { ladungen: 5, ziele: [stein("graufurt"), stein("grauwacht"), stein("hochpass", "Passwacht")] },
 };
 /** Übrige Ladungen eines Exemplars (fehlt der Wert: voll); 0 für Gegenstände, die kein Reise-Schmuck sind */
