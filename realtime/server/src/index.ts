@@ -30,11 +30,12 @@ import { weltVerbindung, wegsteinZielNehmen, streuenMit, stelleMerken , aussehen
 import * as Sitz from "./sitz";
 import { trankHeilungBei } from "../../shared/gegenstaende";
 import { HeldV1, heldV1Lesen, angelegtPruefen, kampfwerteVon, v1Takt, stilPruefen } from "./kampfv1";
-import { inventarLaden, inventarHoeren, inventarVon, bodenDazu, bedingungErfuellt, LOOT, waffeLadungVerbrauchen, hat as invHat, abgeben, berufXp } from "./inventar";
+import { inventarLaden, inventarHoeren, inventarVon, bodenDazu, bedingungErfuellt, LOOT, waffeLadungVerbrauchen, hat as invHat, abgeben, berufXp, merkerDazu, merkerHat } from "./inventar";
 import { geladen as istGeladen, beuteAufloesen, GEGENSTAENDE } from "../../shared/gegenstaende";
 import { erlegt, xpLiveSetzen, heldXpSetzen, getroffen, zielscheibeFrei, schalter, regionGesperrt, jagdQuest } from "./quests";
 import { sonderVon } from "../../shared/schmuck";
 import { jagdEinrichten, jagdAbschuss, jagdTypVon } from "./jagd";
+import { sammelbuchEinrichten, sammelFund } from "./sammelbuch";
 import { angriffeHolen } from "./questmotor"; /* Folge.angriff (E3) */
 import { weltJeSpieler, instanzAus, bossSieg } from "./bosse";
 import { BOSSE } from "../../shared/bosse";
@@ -96,6 +97,8 @@ trankExtraMit((nutzer, ausdauer, kostet) => { for (const Z of zonen.values()) fo
 /* Teleport-Streuung (welt.ts, Bot-Schutz): in der offenen Kampfwelt würfeln, mit ihren Gegnern */
 streuenMit((x, y) => { const K = KARTEN.welt, U = K && K.ursprung; if (!U) return { x, y }; const Z = zonen.get("welt");
   const sim = (Z || zoneHolen("welt", "welt")).sim; /* keine offene Welt: jetzt eröffnen (der Held kommt gleich hinein) */ const q = sim.ankunftStreuen({ x: x - U[0], y: y - U[1] }); return { x: q.x + U[0], y: q.y + U[1] }; });
+/* Sammelbuch (shared/sammelbuch.ts, Migration 058): erster Fund im Chat, Altbestand einmal je Konto (Merker) */
+sammelbuchEinrichten({ sb, ansage: (nutzer, text) => systemAn(nutzer, text), merker: (nutzer, m) => merkerDazu(sb, nutzer, m), merkerHat });
 /* Jagdaufträge (Etappe 1, server/src/jagd.ts): Heldenlevel aus dem geladenen Helden; der Auftrag kommt an den Helden in der Simulation (×1,5 Kampf-XP je Treffer am Auftragsgegner) */
 jagdEinrichten({ sb, senden: (nutzer, m) => anNutzer(nutzer, m), frei: (nutzer, region) => !regionGesperrt(nutzer, region),
   level: (nutzer) => { for (const Z of zonen.values()) for (const p of Z.spieler) if (p.v1 && p.kampf && p.kampf.nutzer === nutzer && !p.zoneWeg) return heldenlevel(p.v1.xp); return stufeVon(nutzer) || 1; },
@@ -453,6 +456,7 @@ setInterval(() => {
       const q = [...Z.spieler].find((o) => o.heldId === ev.besitzer), besitzer = (q && q.kampf && q.kampf.nutzer) || "";
       for (const [g0, n, nur] of ev.g) { if (nur && !(besitzer && bedingungErfuellt(besitzer, nur))) continue; const g = beuteAufloesen(g0); if (!g || !GEGENSTAENDE[g]) continue; /* „@selten“ … : eine zufällige Ausrüstung dieser Stufe */
         bodenDazu(K0.weltRegion || weltRegionBei(K0.ursprung[0] + ev.x, K0.ursprung[1] + ev.y), K0.ursprung[0] + ev.x, K0.ursprung[1] + ev.y, g, n, besitzer, LOOT);
+        if (besitzer) sammelFund(besitzer, g, n); /* Sammelbuch: zählt ab dem Fall */
         if (besitzer && SELTENER_FUND.has(GEGENSTAENDE[g].seltenheit)) systemAn(besitzer, `Seltener Fund: ${n > 1 ? n + " × " : ""}${GEGENSTAENDE[g].name}!`); } } } /* beute.md: seltene Funde im Chat */ /* die eine Kampfwelt: Region nach der Stelle */ /* bedingte Beute nur, wenn der Bezwinger die Bedingung erfüllt */
     for (const ev of z.ev) if (ev.a === "treffer") { /* Zielscheibe: Treffer zählen für Quests; wer über Fernkampf 10 ist (oder sie nicht freigeschaltet hat), lernt nichts */
       const q = [...Z.spieler].find((o) => o.heldId === ev.von), nutzer = q && q.kampf && q.kampf.nutzer; if (!q || !nutzer) continue; getroffen(nutzer, ev.typ, ev.art);
