@@ -15,6 +15,7 @@ import { bauen, gebaeudeDrehen, type Bauplan, type Gebaeude } from "./bauten";
 import { drehe } from "../../../shared/welt/bau";
 import { modell, modellFern, istBaum, istReihe, setzeKenney, STEGE, type Typ, type KenneyModell } from "./natur";
 import { glbSetzen, glbStatt, vorwaermenMit } from "./weltglb";
+import { FLECK_STATT_SCHATTEN } from "./fleck";
 import { zufall, MATERIALIEN } from "./teile";
 import { Npc3D, Wanderer, NPC3D, WANDERER, ReisenderFigur, TierFigur, npcNahLaden, npcGpuSchritt, npcZeichner } from "./npc3d";
 import { TIERPLAETZE } from "../../../shared/tiere";
@@ -177,7 +178,7 @@ export class Welt3D {
   /** Der Held ist ein Stück gegangen: Detailstufen neu */
   private lodPruefen(): void { if (Math.hypot(this.held.x - this.lodBei.x, this.held.z - this.lodBei.z) < 3) return; this.lodBei = { x: this.held.x, z: this.held.z }; for (const s of this.st.values()) this.lodSetzen(s); }
   /** Grafikstufe ändern (Einstellung der Oberfläche): Pixelverhältnis und Detailstufen sofort */
-  grafikSetzen(g: Grafik): void { if (HANDY) g = "fluessig"; /* #224 */ try { localStorage.setItem(GRAFIK_SCHLUESSEL, g); } catch { /* privat */ } this.r.setPixelRatio(pixelVerhaeltnis(g)); this.groesse();
+  grafikSetzen(g: Grafik): void { if (HANDY) g = "fluessig"; /* #224 */ try { localStorage.setItem(GRAFIK_SCHLUESSEL, g); } catch { /* privat */ } this.r.setPixelRatio(pixelVerhaeltnis(g) * (HANDY ? this.skala : 1)); this.groesse();
     this.lodAb = lodAbstand(g); FIGUR_WEIT = g === "fluessig" && HANDY ? 28 : 40; for (const s of this.st.values()) this.lodSetzen(s); }
   async holen(k: string, ring = RADIUS + 1) { let ok = false; try { const d = (await (await fetch("welt3d/" + k + ".json?v=" + this.ix.stand)).json()) as ChunkDaten; this.st.set(k, { d, obj: [], bauten: [], boden: null, gebaut: false, feuer: [], stege: [] }); this.warte.push(k); ok = true; } catch { /* später erneut */ } finally { this.laedt.delete(k); }
     if (ok) this.nachladen(ring); /* gleich die nächste Anfrage (sonst erst beim nächsten Blick in 300 ms) */ }
@@ -277,7 +278,7 @@ export class Welt3D {
     return t; }
   figuren(s: Stueck) {
     /* nur Figuren mit 3D-Modell (npc3d.ts: die Wachen) – keine 2D-Bilder mehr in der Welt */
-    for (const f of s.d.figuren) { if (!NPC3D[f.figur]) continue; /* ohne 3D-Modell: weggelassen */ const n = new Npc3D(NPC3D[f.figur]); n.gruppe.position.set(f.x, this.hoehe(f.x, f.y), f.y); n.blick(0, 1); this.szene.add(n.gruppe); s.obj.push(n.gruppe, this.fleck(f.x, f.y)); (s.npcs ||= []).push(n); }
+    for (const f of s.d.figuren) { if (!NPC3D[f.figur]) continue; /* ohne 3D-Modell: weggelassen */ const n = new Npc3D(NPC3D[f.figur]); n.gruppe.position.set(f.x, this.hoehe(f.x, f.y), f.y); n.blick(0, 1); this.szene.add(n.gruppe); s.obj.push(n.gruppe); if (!FLECK_STATT_SCHATTEN) s.obj.push(this.fleck(f.x, f.y)); /* Handy: der Fleck hängt schon an der Figur (fleck.ts) */ (s.npcs ||= []).push(n); }
     /* Bewohner, die in ihrem Haus umhergehen (Nia in ihrem Salon) */
     for (const w of WANDERER) if (w.chunk === s.d.cx + "_" + s.d.cy) { const n = new Wanderer(this, w); this.szene.add(n.npc.gruppe); s.obj.push(n.npc.gruppe); (s.wanderer ||= []).push(n); } }
   fleck(x: number, z: number) { const m = new THREE.Mesh(FLECK, FLECK_MAT); m.rotation.x = -Math.PI / 2; m.position.set(x, this.hoehe(x, z) + 0.05, z); this.szene.add(m); return m; }
@@ -368,10 +369,22 @@ export class Welt3D {
   /* ───────── Bild für Bild ───────── */
   /** Ein umhergehender Bewohner mit diesem Modell (Quests: der Bürgermeister im Rathaus), falls sein Chunk geladen ist */
   wandererMit(datei: string): { x: number; z: number } | null { for (const s of this.st.values()) for (const w of s.wanderer || []) if (w.datei === datei) return w; return null; }
+  /* ───────── Mitwachsende Auflösung am Handy (Leitstelle 02.12.): fällt die Bildrate (Mittel über 2 s) unter 45 Bilder/s, sinkt die Renderskala in Schritten von 0,1
+     bis höchstens 0,8 (Freigabe des Nutzers 02.12.); läuft es 6 s lang mit über 56 Bildern/s, steigt sie wieder um 0,1. Höchstens ein Schritt alle 2,5 s (kein Flackern). Am Rechner und mit ?aufloesung aus. ───────── */
+  skala = 1; private fenster: [number, number][] = []; private skalaZeit = -1e9; private gutSeit = 0;
+  aufloesungPruefen(roh: number, jetzt = performance.now()): void {
+    if (!HANDY || P.get("aufloesung") || !(roh > 0) || roh > 0.5) return; /* > 0,5 s: Seite war im Hintergrund – nicht mitzählen */
+    const F = this.fenster; F.push([jetzt, roh]); while (F.length && jetzt - F[0][0] > 2000) F.shift(); const summe = F.reduce((a, q) => a + q[1], 0); if (summe < 1.5) return;
+    const fps = F.length / summe, alt = this.skala;
+    if (fps < 45) { this.gutSeit = 0; if (this.skala > 0.8 && jetzt - this.skalaZeit >= 2500) this.skala = Math.max(0.8, Math.round((this.skala - 0.1) * 10) / 10); }
+    else if (fps > 56) { if (!this.gutSeit) this.gutSeit = jetzt; if (this.skala < 1 && jetzt - this.gutSeit >= 6000 && jetzt - this.skalaZeit >= 2500) { this.skala = Math.min(1, Math.round((this.skala + 0.1) * 10) / 10); this.gutSeit = jetzt; } }
+    else this.gutSeit = 0;
+    if (this.skala !== alt) { this.skalaZeit = jetzt; this.r.setPixelRatio(pixelVerhaeltnis(grafikStufe()) * this.skala); } }
   bild() {
     /* #183: hinter der offenen Weltkarte läuft die Spiellogik gedrosselt (etwa 10-mal je Sekunde, die Zeit wird gesammelt) – der Held läuft weiter, das HUD dahinter wird nicht jedes Bild angefasst */
     let roh = this.uhr.getDelta() + this.gesammelt; this.gesammelt = 0;
     if (karteDeckt() && roh < 0.1) { this.gesammelt = roh; return; }
+    this.aufloesungPruefen(roh);
     const dt = Math.min(DT_MAX, roh), H = this.held; ZEIT.value += dt;   /* auf schwachen Geräten bis 0,1 s je Bild – sonst liefe der Held dort langsamer */
     /* fertig geladene Chunks bauen: einer je Bild, damit nichts ruckelt */
     if (this.warte.length) { this.bauSchritt(); if (this.ladeschirm) { const t = performance.now(); while (this.warte.length && performance.now() - t < 60) { const n = this.warte.length; this.bauSchritt(); if (this.warte.length === n && !this.warte.some((k) => this.imRadius(k))) break; } } } /* Ladezeit 01.12.: hinter dem Ladeschirm mehrere Bauschritte je Bild (bis 60 ms) – dort ruckelt nichts sichtbar */
@@ -393,7 +406,7 @@ export class Welt3D {
     this.ziel.lerp(new THREE.Vector3(H.x, y + 1.1, H.z), this.ziel.lengthSq() ? 0.18 : 1);
     const cp = Math.cos(this.neigen), sp = Math.sin(this.neigen); this.kamera.position.set(this.ziel.x + Math.sin(this.gieren) * cp * this.abstand, this.ziel.y + sp * this.abstand, this.ziel.z + Math.cos(this.gieren) * cp * this.abstand); this.kamera.lookAt(this.ziel);
     const hier = this.chunkBei(H.x, H.z); if (hier) this.stimmung(hier.d.ebene, hier.d.art); else this.stimmung(this.ebene || "oberwelt", this.art); const unten = this.art !== "oberwelt" && this.art !== "draussen", fog = this.szene.fog as THREE.Fog;
-    const weit = Math.min((RADIUS + 0.4) * C, unten ? 34 + this.abstand : HANDY ? 42 + this.abstand * 1.2 : 60 + this.abstand * 1.8); fog.far = weit; fog.near = unten ? 6 + this.abstand * 0.4 : weit * 0.45; /* Handy: kürzere Sichtweite */
+    const weit = Math.min((RADIUS + 0.4) * C, unten ? 34 + this.abstand : HANDY ? 36 + this.abstand * 1.1 : 60 + this.abstand * 1.8); fog.far = weit; fog.near = unten ? 6 + this.abstand * 0.4 : weit * (HANDY ? 0.6 : 0.45); /* Handy: kürzere Sichtweite (02.12.: 36 statt 42 + Abstand); der Nebel setzt erst spät ein, damit die Farben satt bleiben (Freigabe des Nutzers) */
     if (this.nachNebel) this.nachNebel(dt, fog); /* #186 Wetter: Schneesturm */
     { const fern = Math.max(fog.far, 16) + 10; if (Math.abs(this.kamera.far - fern) > 2) { this.kamera.far = fern; this.kamera.updateProjectionMatrix(); } } /* nichts hinter dem Nebel zeichnen */
     this.licht.position.set(this.ziel.x - 30, this.ziel.y + 55, this.ziel.z + 22); this.licht.target.position.copy(this.ziel); this.fackel.position.set(H.x + 0.4, y + 2.6, H.z + 0.6);
