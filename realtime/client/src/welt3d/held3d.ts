@@ -24,6 +24,7 @@ import { Held, HAARFARBEN, HAUTFARBEN, STARTWAFFEN, STANDARD } from "../../../sh
 import { FIGUR_MOBIL } from "../figurstufe";
 import { Deckung, datenAn, deckungIn, hautBezug, hautFest, hautStelle, verdecktDurch } from "./deckung";
 import { teilAnhaengen, hautTeilFaerben } from "./teilanhaengen";
+import { amulettAnlegen } from "./amulett";
 import { HELD4, Verzeichnis4, gebautVon, teilV4, verzeichnis4 } from "./held4";
 import { GEGENSTAENDE } from "../../../shared/gegenstaende";
 /** #204: Seltenheit des Gegenstands zu einer Teil-Kennung (für Grundsets, die es bei v4 nur je Stufe gibt) */
@@ -46,7 +47,12 @@ function glbStufe(url: string): Promise<{ scene: THREE.Object3D; animations: THR
   return gltfLader().loadAsync(url.replace(/\.glb$/, ".mobil.glb")).catch(() => gltfLader().loadAsync(url)); }
 /** Farbe, in der Haare und Bärte gebaut sind (fabrik/frisuren.py, fabrik/bart.py) und Bezugshelligkeit der Haut (img/figuren-fabrik/held.*: bezug.haut) */
 const GEBAUT: Record<string, [number, number, number]> = { mann: [59, 38, 24], frau: [110, 69, 41] }, HAUT_BEZUG: Record<string, number> = { mann: 203, frau: 210.3 }; /* nur für Grundfiguren ohne userData.haut_bezug (vor dem Baukasten, #201) */
-const teil = (id: string) => id.replace(/[.[\]:/]/g, ""); /* three.js entfernt diese Zeichen aus Knotennamen */
+const teil = (id: string) => id.replace(/[.[\]:/]/g, "");
+/* #234 Amulette: Ebene „amulett.<modell>“ (Gegenstand.ebenen, Integration) – das Modell liefert Figuren (img/objekte3d/schmuck/getragen/) */
+const AMULETT = /^amulett\./, amulettVorlagen = new Map<string, Promise<THREE.Object3D>>();
+const amulettVorlage = (modell: string): Promise<THREE.Object3D> => { let p = amulettVorlagen.get(modell); if (!p) { p = gltfLader().loadAsync("../img/objekte3d/schmuck/getragen/" + modell + ".glb").then((g) => { g.scene.userData = { ...g.scene.userData }; return g.scene; }); amulettVorlagen.set(modell, p); } return p; };
+/** für Prüfungen: wie lange das Anlegen dauerte (ms) */
+export const AMULETT_ZEIT: number[] = []; /* three.js entfernt diese Zeichen aus Knotennamen */
 /** Handknochen: v3 hand.R/hand.L, v4 RightHand/LeftHand (#204) */
 /** #204: Zughand an der Sehne (Anteil der Bewegung „bogen“) */
 const SEHNE_VON = 0.27, SEHNE_BIS = 0.69;
@@ -139,7 +145,8 @@ export class Held3D {
     for (const [st, o] of this.stellen) o.visible = !verdeckt.has(st); /* verdeckte Körperstellen aus – sonst sticht der Körper durch die Rüstung */
     const soll = new Set([...ids, ...(A.frisur !== "glatze" && !haarAus ? ["kopf.haar." + A.frisur] : []), ...(A.g === "mann" && A.bart !== "ohne" && !bartAus ? ["kopf.bart." + A.bart] : [])].map(teil));
     this.soll = soll; const beil = Boolean(this.beil && this.beil.visible) || this.haendeFrei; for (const [n, o] of this.teile) o.visible = soll.has(n) && !(beil && this.verdeckt.test(n)); /* während eines Beilhiebs bleibt die Waffe weg */
-    for (const id of ids) { const n = teil(id); if (AUSGELAGERT.test(id) && !this.teile.has(n) && !this.ladend.has(n) && !this.fehlt.has(n)) { this.ladend.add(n); void this.teilLaden(id, n); } } }
+    for (const id of ids) { const n = teil(id); if (AUSGELAGERT.test(id) && !this.teile.has(n) && !this.ladend.has(n) && !this.fehlt.has(n)) { this.ladend.add(n); void this.teilLaden(id, n); } }
+    this.ids = ids; this.amulettPruefen(); }
   /** Teile, deren Datei nicht geladen werden konnte – nicht in jedem Bild neu versuchen */
   private fehlt = new Set<string>();
   private soll = new Set<string>(); private ladend = new Set<string>();
@@ -147,11 +154,24 @@ export class Held3D {
   private links: string[] = [];
   /** #201: Deckung je Teil (Knotenname) und die Körperstellen der Grundfigur */
   private deckung = new Map<string, Deckung>(); private stellen: [string, THREE.Object3D][] = [];
+  /** #234: das getragene Amulett (Ebene „amulett.<modell>“ → img/objekte3d/schmuck/getragen/<modell>.glb) – angelegt für diesen Stand von Brust, Helm und Kopf */
+  private ids: string[] = []; private amulett: { schluessel: string; obj: THREE.Object3D | null } | null = null; private amulettLaedt = "";
+  private amulettPruefen(): void { const w = this.wurzel; if (!w || this.weg || !this.held) return;
+    const a = this.ids.find((id) => AMULETT.test(id)), oben = this.ids.filter((id) => /^(ruestung|kopf)/.test(id)).sort(), schluessel = a ? a + "|" + oben.join() : "";
+    if ((this.amulett ? this.amulett.schluessel : "") === schluessel) return;
+    if (a && oben.some((id) => AUSGELAGERT.test(id) && this.ladend.has(teil(id)))) return; /* erst, wenn die Rüstung da ist (sie bestimmt die Oberfläche) */
+    if (this.amulett && this.amulett.obj) { const o = this.amulett.obj; o.removeFromParent(); o.traverse((m) => { const g = (m as THREE.Mesh).geometry; if (g) g.dispose(); }); }
+    this.amulett = schluessel ? { schluessel, obj: null } : null; if (!a || this.amulettLaedt === schluessel) return; this.amulettLaedt = schluessel;
+    void amulettVorlage(a.slice(8)).then((q) => { this.amulettLaedt = ""; if (this.weg || !this.amulett || this.amulett.schluessel !== schluessel || !this.wurzel) return;
+      const kopie = q.clone(true); kopie.traverse((m) => { const n = m as THREE.Mesh; if (n.isMesh) { n.geometry = n.geometry.clone(); n.castShadow = true; } }); /* je Held eine eigene Geometrie (sie wird angepasst) */
+      const t0 = performance.now(), o = amulettAnlegen(this.wurzel, kopie); if (o) { this.amulett.obj = o; AMULETT_ZEIT.push(performance.now() - t0); } })
+      .catch((e) => { this.amulettLaedt = ""; console.warn("Amulett fehlt:", a, e); }); }
   /** Ein ausgelagertes Teil laden und an das Skelett hängen (Knochen nach Namen, gleiche Grundhaltung: aus demselben Rig gebaut) */
   private async teilLaden(id: string, n: string): Promise<void> {
     try { const quelle = await teilVorlage(this.teilPfad(id)), w = this.wurzel; if (!w || this.weg || this.teile.has(n)) return;
       const t = teilAnhaengen(quelle, w, n, id, true); if (t) { if (this.held) this.mats.push(...(hautTeilFaerben(t, HAUTFARBEN[this.held.aussehen.haut].rgb) as THREE.MeshStandardMaterial[])); /* #233: Hautstellen der Rüstung (Löwenwacht) in der Hautfarbe */ t.visible = this.soll.has(n); this.teile.set(n, t); const d = deckungIn(quelle); if (d) this.deckung.set(n, d); this.sehneMerken(id, quelle, t); } /* alle Netze des Teils (Umhänge, mehrteilige Waffen); #201: Deckung aus allen Netzen */
     } catch (e) { console.warn("Teil fehlt:", id, e); this.fehlt.add(n); } finally { this.ladend.delete(n); }
+    if (!this.weg) this.amulettPruefen(); /* #234: die Kette hängt von der Rüstung ab – neu anlegen, sobald alle Teile da sind */
     if (this.deckung.has(n) && !this.weg) this.zeigen(); /* #201: erst jetzt ist bekannt, was das Teil verdeckt (nur nach Erfolg – sonst lüde zeigen() ein fehlendes Teil endlos neu) */ }
   stelle(x: number, y: number, z: number): void { this.bild.gruppe.position.set(x, y, z); if (!this.wurzel) this.ersatz.stelle(x, y, z); }
   blick(wx: number, wz: number): void { if (Math.hypot(wx, wz) > 1e-3) this.blickW = Math.atan2(wz, wx); this.ersatz.blick(wx, wz); }
@@ -262,7 +282,7 @@ export class Held3D {
     const ziel = Math.atan2(Math.cos(this.blickW), Math.sin(this.blickW)); let d = ziel - this.dreh; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
     this.dreh += d * Math.min(1, dt * 12); this.wurzel.rotation.y = this.dreh; if (this.mixer) this.mixer.update(dt); this.sehneSpannen();
     const fx = this.effekt; if (fx) { fx.weiter(dt); this.wurzel.scale.multiplyScalar(this.skala); /* der Effekt zieht die Figur schmal und lang (Maßstab 1) – hier auf die Weltgröße */ this.wurzel.visible = !fx.vergangen; } }
-  entfernen(szene: THREE.Scene): void { this.weg = true; szene.remove(this.bild.gruppe); this.ersatz.entfernen(szene); if (this.mixer) this.mixer.stopAllAction(); for (const m of this.mats) m.dispose(); }
+  entfernen(szene: THREE.Scene): void { if (this.amulett && this.amulett.obj) this.amulett.obj.traverse((m) => { const g = (m as THREE.Mesh).geometry; if (g) g.dispose(); }); this.weg = true; szene.remove(this.bild.gruppe); this.ersatz.entfernen(szene); if (this.mixer) this.mixer.stopAllAction(); for (const m of this.mats) m.dispose(); }
 }
 /** Figur eines Helden: mit eigenem Aussehen als 3D-Modell (wenn eingeschaltet), sonst das bisherige Bild */
 export function heldenFigur3D(szene: THREE.Scene, figur: string, hoehe: number, eigen?: (Held & { ich?: boolean }) | null, quelle?: (() => string[]) | null): FigurLeinwand | Held3D {
