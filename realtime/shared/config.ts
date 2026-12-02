@@ -771,3 +771,10 @@ for (const [art, M] of Object.entries(MONSTER)) for (const d of M.drops || []) {
     if (!teile || !teile.length) throw new Error(`BEUTE_TABELLE: ${art} hat keine Teile für ${s}`);
     return teile.map((g) => ({ ...w, g, chance: w.chance / teile.length })); }); }
 for (const art of Object.keys(BEUTE_TABELLE)) if (!MONSTER[art]) throw new Error("BEUTE_TABELLE: unbekannter Gegner " + art);
+
+/* Etappe 1 (Nutzer 02.12., über die Leitstelle): Schmuck nur als Drop, erst mit dem Etappe-1-Schalter.
+   Bernsteinamulett (T1) vom Banditen-Späher, Rabenanhänger (T50) von den Akoluthen, Hafenanhänger (T50, Reise nach Kielmund) von den Strandräubern,
+   Berserker-Amulett (T50) von Tjark Sölde – passt zum Söldner, der im Nahkampf alles auf eine Karte setzt. */
+if (ETAPPE1_AN) for (const [art, g, n] of [["bandit_spaeher", "amulett_bernstein", 150], ["rabenpriester_akoluth", "rabenanhaenger", 200], ["rabenpriester_akoluth_speer", "rabenanhaenger", 200],
+  ["strandraeuber_saebel", "hafenanhaenger", 150], ["strandraeuber_armbrust", "hafenanhaenger", 150], ["tjark", "amulett_berserker", 50]] as const) {
+  const M = MONSTER[art]; if (!M) throw new Error("Etappe-1-Schmuck: Gegner fehlt " + art); M.drops = [...(M.drops || []), { wurf: [{ g, chance: 100 / n }] }]; }
