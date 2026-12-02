@@ -30,5 +30,12 @@ export function reiseTag(ms = Date.now()): string { try { return new Intl.DateTi
 export const reiseMerker = (tag: string): string => "reisekarte_" + tag;
 /** eigene Abklingzeit des Wegsteins (unabhängig vom Heim-Teleport) */
 export const WEGSTEIN_PAUSE_MS = 2 * 60 * 1000;
+/** Entscheidung des Nutzers 02.12.: Wegstein, Splitternetz und Reise-Schmuck ohne Abklingzeit – nur eine kurze Sperre gegen doppelte Sprünge beim Zonenwechsel.
+ *  Schalter: Standard aus (wie heute, 2 min); live erst mit einer Ausgabe auf das Wort des Nutzers. Der Server schaltet ihn über REISE_OHNE_PAUSE = an/aus.
+ *  Der Heim-Teleport behält seine 5 min (Nutzer 02.12.). */
+export const REISE_OHNE_PAUSE = false, REISE_SPERRE_MS = 3000;
+/** Abklingzeit von Wegstein, Splitternetz und Reise-Schmuck (ms). env: REISE_OHNE_PAUSE ("an"/"aus"/leer); pauseEnv: WEGSTEIN_PAUSE_MS (nur Tests, gewinnt immer) */
+export function reisePauseMs(env?: string, pauseEnv?: string): number {
+  if (pauseEnv) return Number(pauseEnv); const ohne = env === "an" ? true : env === "aus" ? false : REISE_OHNE_PAUSE; return ohne ? REISE_SPERRE_MS : WEGSTEIN_PAUSE_MS; }
 /** Heim-Teleport (Taste T): Startpunkt der Waldmark (wie welt.json regionen.waldmark.start[0], test/wegstein-ui prüft das) */
 export const HEIM = { x: 6448, y: 6437.5, region: "waldmark" };
