@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Ablage-Messung</title></head>
+<body style="background:#111;color:#eee;font:16px sans-serif"><pre id="aus">Messung läuft …</pre>
+<script>
+/* Misst, wie schnell diese Hülle viele kleine Dateien in den Cache Storage legt (wie der Erst-Download, der ~17.000
+   Dateien aus Paketen ablegt). Je 2 KB, 16 Ablagen gleichzeitig. Ergebnis an /bericht. */
+(async () => {
+  const H = (new URLSearchParams(location.search).get("h") || "?") + "-ablage", N = 17000, P = 16;
+  const bericht = (o) => fetch("/bericht?" + new URLSearchParams({ h: H, ...o }), { cache: "no-store" }).catch(() => {});
+  try {
+    await caches.delete("ablage-test"); const c = await caches.open("ablage-test");
+    const inhalt = new Uint8Array(2048); let i = 0; const t0 = performance.now();
+    const arbeiter = async () => { while (i < N) { const n = i++; await c.put("/probe/ablage/" + n + ".bin", new Response(inhalt, { headers: { "content-type": "application/octet-stream" } })); } };
+    await Promise.all(Array.from({ length: P }, arbeiter));
+    const s = (performance.now() - t0) / 1000, k = (await c.keys()).length;
+    await bericht({ schritt: "fertig", ergebnis: "ok", dateien: String(k), sekunden: s.toFixed(1), proSekunde: String(Math.round(N / s)) });
+    await caches.delete("ablage-test");
+  } catch (e) { await bericht({ schritt: "fertig", ergebnis: "ausnahme", fehler: String(e && e.message) }); }
+})();
+</script></body></html>

@@ -9,6 +9,7 @@ for lauf in 1 2; do
   adb shell am start -W -n de.riftmere.app/.MainActivity
   bash "$P/warten.sh" android "$lauf" 150 || true
   [ "$lauf" = 1 ] && bash "$P/lang.sh" android
+  [ "$lauf" = 2 ] && bash "$P/warten.sh" android-ablage 1 180
   adb shell am force-stop de.riftmere.app; sleep 3
 done
 exit 0

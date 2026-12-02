@@ -28,6 +28,8 @@
       belegtMB: String(Math.round((schaetz.usage || 0) / 1048576)), dauerhaft });
     // nur beim ersten Start: Dauertest im Service Worker anstoßen (läuft 8 Minuten weiter, die Seite bleibt offen)
     if (vorher === "leer" && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ t: "lang", h: H });
+    // beim zweiten Start: weiter zur Ablage-Messung (17.000 kleine Dateien in den Cache)
+    if (vorher !== "leer") setTimeout(() => { location.href = "ablage.html?h=" + encodeURIComponent(H); }, 1000);
   } catch (e) { await bericht({ schritt: "fertig", ergebnis: "ausnahme", fehler: String(e && (e.name + ": " + e.message)) }); }
 })();
 </script></body></html>

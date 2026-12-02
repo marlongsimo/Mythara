@@ -52,6 +52,7 @@ jobs:
             "$EXE" & PID=$!
             bash $P/warten.sh "$RUNNER_OS" "$lauf" 150 || true
             [ "$lauf" = 1 ] && bash $P/lang.sh "$RUNNER_OS"
+            [ "$lauf" = 2 ] && bash $P/warten.sh "$RUNNER_OS-ablage" 1 180 || true
             if [ "$RUNNER_OS" = "Windows" ]; then
               # sauber schließen (wie der Nutzer) und warten, bis auch die WebView2-Prozesse den Datenordner freigeben
               taskkill //IM riftmere.exe > /dev/null 2>&1 || true
@@ -157,6 +158,7 @@ jobs:
             xcrun simctl launch "$GERAET" de.riftmere.app
             bash $P/warten.sh "$H" "$lauf" 120 || true
             [ "$lauf" = 1 ] && bash $P/lang.sh "$H"
+            [ "$lauf" = 2 ] && bash $P/warten.sh "$H-ablage" 1 180 || true
             xcrun simctl terminate "$GERAET" de.riftmere.app || true; sleep 3
           done
           echo "### $H" >> "$GITHUB_STEP_SUMMARY"; sed 's/^/    /' $P/bericht.log >> "$GITHUB_STEP_SUMMARY" || echo "(kein Bericht)" >> "$GITHUB_STEP_SUMMARY"
