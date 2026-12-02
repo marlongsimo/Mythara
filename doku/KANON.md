@@ -473,3 +473,7 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - Migration **056** (Bildzeiten, `rpg_stat_bildzeit`) vom Nutzer freigegeben und eingespielt (02.12.); Datenschutz-Satz zur Bildrate freigegeben.
 - Bewegung des eigenen Helden (Nutzer 02.12.): nach dem Vorausschau-Hotfix wird ein **Darstellungs-Puffer** als Einstellung gebaut (Start 0,15 s; 0,3/0,5 s zum Ausprobieren umschaltbar). „Weg im Client laufen“ (4–6 Tage) vorerst nicht.
 - **Gründer-Pet: Splitterfuchs** (Nutzer 02.12.; Modell baut der Nutzer selbst): kleiner Fuchs aus grünem Splitterkristall, für alle Konten bis 31.12., rein kosmetisch, nicht handelbar, danach nie wieder erhältlich. Vergabe (Systeme) und Eintrag (Integration) folgen, wenn das Modell da ist.
+
+## Bestenliste & Sammelbuch (Nutzer, 02.12.2026)
+- **Bestenliste** sofort (live heute/morgen): eigene Website-Seite, verlinkt von der Landingpage; je Skill die besten 50 mit Level und Gesamt-XP, durchklickbar. Opt-out „nicht in der Bestenliste anzeigen“.
+- **Sammelbuch**: kommt (Konzept bei Systeme). Leiste: Sprint-Knopf wandert unter die Minikarte (zur Weltkarte), an seinen Platz in der Leiste der Sammelbuch-Knopf.
