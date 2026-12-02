@@ -445,10 +445,10 @@ Zuletzt aktualisiert: 26.11.2026.
 - **Zufällige Ankunft bei Teleports** (Nutzer 02.12., Botschutz): Jeder Teleport landet zufällig auf einem freien, begehbaren Feld in einem 4 × 6-Bereich um den Ankunftspunkt (Wegstein, Splitternetz, Reise-Schmuck, Heim, Wachtsiegel; Freund: zufällig neben dem Freund).
 
 ## Jagdaufträge (Nutzer, 02.12.2026) – Etappe 1
-- Jagdtafel der Wacht mit Jagdmeisterin daneben (Waldmark, Graufurt, Grauwacht). Tafel antippen → Overlay mit **3 zufälligen Aufträgen** passend zum Kampflevel; einen wählen → eingebucht (immer nur einer).
+- Jagdtafel der Wacht mit Jagdmeisterin daneben (siehe unten: Weidenhain, Grauwacht, Glutbrunn). Tafel antippen → Overlay mit **3 zufälligen Aufträgen** passend zum Kampflevel; einen wählen → eingebucht (immer nur einer).
 - **Mengenspanne je Gegner** (eigene Spanne im Gegner-Eintrag).
 - **Abbruch kostet Jagdmarken** (Vorschlag 5; ohne genug Marken nach 1 h kostenlos).
 - Lohn: Schaden am Auftragsgegner gibt **1,5-fache Kampf-XP je Treffer** (z. B. 5 Schaden: 30 statt 20 XP, sofort wie normale Kampf-XP; kein Abschlussbonus); am Ende Splitter und Jagdmarken. Laden für Jagdmarken später.
 - Mit offenem Auftrag öffnet die Tafel den **Dialog der Jagdmeisterin** („Du hast schon einen Auftrag …“); dort neuen Auftrag gegen Jagdmarken bestätigen.
 - Oberfläche: **Weltkarte wandert unter die Minimap**, an ihren Platz in der Leiste kommt das **Jagdauftrag-Symbol**.
-- Jagdmeisterinnen (Namen freigegeben 02.12.): **Runa Eschwald**, **Kaja Hornfeld**, **Thora Brenner** (Quests, `quest_jagd.ts`). Verteilung der Tafeln: Vorschlag Weidenhain (Runa) · Grauwacht (Thora) · Glutbrunn (Kaja) – wartet auf Bestätigung.
+- Jagdmeisterinnen (Namen freigegeben 02.12.): **Runa Eschwald**, **Kaja Hornfeld**, **Thora Brenner** (Quests, `quest_jagd.ts`). Tafeln: **Weidenhain (Runa) · Grauwacht (Thora) · Glutbrunn (Kaja)**, Angebote bevorzugt aus der Umgebung der Tafel; Einführungsquest „Für die Wacht“ bei Runa (freigegeben 02.12.).
