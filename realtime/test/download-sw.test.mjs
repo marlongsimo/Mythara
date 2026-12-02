@@ -77,7 +77,7 @@ try {
   /* so, wie er ausgeliefert wird: ausgeschaltet */
   { listeSchreiben(W); const st = JSON.parse(readFileSync(join(W, "echtzeit/download-stand.json"), "utf8")); check(st.aus === true, "ausgeliefert ausgeschaltet: download-stand.json trägt „aus“");
     const c = await br.newContext(), q = await c.newPage(); await q.goto(URL0); await q.waitForTimeout(1500);
-    check(await q.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length === 0 && window.EZDownload.stand() === null && window.__ereignisse.length === 0), "ausgeschaltet: kein Service Worker, kein Ereignis, stand() null"); await c.close(); }
+    check(await q.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length === 0 && window.EZDownload.stand() === null && window.__ereignisse.length === 0 && /abgeschaltet/.test(window.EZDownload.grund)), "ausgeschaltet: kein Service Worker, kein Ereignis, stand() null, grund „abgeschaltet“"); await c.close(); }
 } catch (e) { console.error(e); fehler++; }
 finally { await br.close(); web.close(); rmSync(W, { recursive: true, force: true }); }
 check(!seiteFehler.length, "Keine Fehler im Browser " + seiteFehler.slice(0, 3).join(" | "));
