@@ -7,7 +7,7 @@ import { GEGENSTAENDE, Seltenheit, handelbar, type Daten } from "./gegenstaende"
 import { H_QUESTS } from "./hochlande";
 import TROEDLER_STANDORTE from "../welt/troedler_standorte.json";
 
-export type LadenId = "waffen" | "ruestung" | "traenke" | "handwerker" | "baeckerei" | "kornspeicher" | "obstwiesen" | "imme" | `troedler_${string}` | `haferstedt_${string}` | `netzbucht_${string}` | `sandquell_${string}` | `graufurt_${string}` | `steinhag_${string}` | `hochland_${string}` | `zunft_${string}` | `fahleweiten_${string}` | `kielmund_${string}` | `grauwacht_${string}` | `rotlehm_${string}` | `brunnenkreis_${string}` | `dornhag_${string}` | `tafelrast_${string}`;
+export type LadenId = "waffen" | "ruestung" | "traenke" | "handwerker" | "baeckerei" | "kornspeicher" | "obstwiesen" | "imme" | `troedler_${string}` | `haferstedt_${string}` | `netzbucht_${string}` | `sandquell_${string}` | `graufurt_${string}` | `steinhag_${string}` | `hochland_${string}` | `zunft_${string}` | `fahleweiten_${string}` | `kielmund_${string}` | `grauwacht_${string}` | `rotlehm_${string}` | `brunnenkreis_${string}` | `dornhag_${string}` | `tafelrast_${string}` | `weidenhain_${string}` | `rabenmoor_${string}` | `heidrast_${string}` | `pechtann_${string}` | `glutbrunn_${string}` | `moewenbucht_${string}` | `rotbucht_${string}` | `tonbrenn_${string}` | `schneerast_${string}` | `kraemer_${string}`;
 export interface Ware { g: string; preis: number }
 export interface Laden { id: LadenId; name: string; spruch: string; haendler: string; modell: string; /** Stelle des Händlers (Weltfelder) und Blickrichtung */ x: number; y: number; blick: [number, number]; /** wo der Kunde steht (vor der Theke, auf der Marktseite) */ vor: [number, number];
   gruss: string; tschuess: string; waren: Ware[]; /** Trödler (#88): kauft alles Handelbare zu TROEDLER_ANTEIL des Grundwerts (sonst kauft ein Händler nur, was er führt, zu ANKAUF_ANTEIL) */ troedler?: boolean; /** nur offen, wenn diese Quest so weit ist (sonst: zu) – Server und Browser prüfen gleich */ wenn?: { quest: string; phase: "fertig" };
@@ -303,6 +303,63 @@ ort("dornhag_stand", { name: "Hof von Dornhag", spruch: "Milch und Käse aus den
 ort("tafelrast_stand", { name: "Rast unter den Tafelbergen", spruch: "Werkzeug und Proviant.", haendler: "Händler Jasim", modell: "npc.kaufmann", x: 7484, y: 7524.2, blick: [0, -1],
   gruss: "Wer zu den Tafelbergen will, braucht Hacke, Wasser und Brot. Alles da.", tschuess: "Mögen die Felsen dir gnädig sein.",
   waren: [W("spitzhacke_training", 10), W("spitzhacke_einfach", 350), W("holzbeil_training", 10), W("krug_wasser", 2), W("brot", 8)] });
+/* ───── Händler je Ortschaft (Bestandsaufnahme 02.12., Entscheidung des Nutzers 02.12.): Dörfer und Städte, die bisher nur einen Trödler oder gar keinen Laden hatten.
+   Sofort offen (keine Quest, kein Schalter); Brot, Mehl und Äpfel dürfen hier verkauft werden. Nur vorhandene Waren zu Preisen, die es schon gibt (der Grundwert der Trödler bleibt gleich).
+   Händler 1,2 Felder südlich hinter dem Stand der Welt, Blick nach Norden, Kunde davor (stand(), wie in Kielmund). ───── */
+/* Weidenhain: Stand marktstand_5 (6428.5|6688), marktstand_4 gehört zum Bankschalter */
+ort("weidenhain_kraemer", { name: "Lottes Krämerkiste", spruch: "Was man im Dorf so braucht.", haendler: "Lotte Wehr", modell: "npc.marktfrau", ...stand(6428.5, 6689.2),
+  gruss: "Braten, Fisch, ein Krug, eine Angel – und ein Trank, falls dich die Mooshocker erwischt haben.", tschuess: "Grüß mir die Weiden.",
+  waren: [W("hasenbraten", 10), W("fisch_bachling_gebraten", 6), W("krug", 5), W("angelrute", 10), W("wurm", 2), W("messer", 15), W("kleiner_heiltrank", 35)] });
+/* Rabenmoor: Stand marktstand_15 (6329.5|6705) beim Dorfbrunnen; für den Moorhecht braucht man eine Reuse (fischen.ts) */
+ort("rabenmoor_kraemer", { name: "Moorkram", spruch: "Was das Moor nicht schluckt.", haendler: "Okke Torfstich", modell: "npc.alter_bauer", ...stand(6329.5, 6706.2),
+  gruss: "Hecht vom Spieß, Reusen, Würmer. Und ein Trank, falls dir ein Irrlicht zu nahe kommt.", tschuess: "Bleib auf den Bohlen.",
+  waren: [W("fisch_moorhecht_gebraten", 12), W("reuse", 40), W("angelrute", 10), W("wurm", 2), W("krug", 5), W("kleiner_heiltrank", 35), W("leeres_flaeschchen", 2)] });
+/* Graufurt: Markt am Fährhafen, Stand marktstand_173 (6698.5|6517.5); die übrigen vier Stände bleiben frei */
+ort("graufurt_furtmarkt", { name: "Am Furtmarkt", spruch: "Was über die Furt kommt.", haendler: "Bertram Ufer", modell: "npc.kaufmann", ...stand(6698.5, 6518.7),
+  gruss: "Brot, Wels vom Fährhafen, Tränke für die Straße nach Norden. Was darf's sein?", tschuess: "Gute Überfahrt.",
+  waren: [W("brot", 8), W("fisch_wels_gebraten", 25), W("krug", 5), W("angelrute", 10), W("wurm", 2), W("kleiner_heiltrank", 35), W("heiltrank", 150), W("leeres_flaeschchen", 2)] });
+/* Heidrast: Platz vorläufig, Stand folgt von Welt (Anhaltspunkt ~6588|5875, westlich des Brunnens zwischen den Katen) */
+ort("heidrast_dorfladen", { name: "Almuts Dorfladen", spruch: "Brot und Trank für die Weiten.", haendler: "Almut Heidkamp", modell: "npc.kauffrau", ...stand(6588, 5876.2),
+  gruss: "Wer durch die Weiten zieht, braucht Brot im Bündel und einen Trank am Gürtel.", tschuess: "Komm heil über die Heide.",
+  waren: [W("brot", 8), W("apfel", 3), W("bauerneintopf", 20), W("krug", 5), W("kleiner_heiltrank", 40), W("heiltrank", 170), W("leeres_flaeschchen", 2), W("hammer", 10)] });
+/* Pechtann: Stand pechtann_laden (6467|6092), Platz der Welt haendlerin_pechtann. Pech, Fackeln, Pfeile und Felle gibt es als Ware nicht – deshalb Jagd-, Holz- und Proviantbedarf */
+ort("pechtann_laden", { name: "Harz und Horn", spruch: "Für Jäger und Pechsieder.", haendler: "Wigbert Sud", modell: "npc.bauer", ...stand(6467, 6093.2),
+  gruss: "Ein Bogen für die Keiler, ein Beil für die Tannen, ein Braten für den Abend.", tschuess: "Und komm dem Pechkessel nicht zu nah.",
+  waren: [W("jagdbogen", 10), W("mondkurzbogen_gewoehnlich", 350), W("holzbeil_training", 10), W("holzbeil_einfach", 350), W("messer", 15), W("wildbretbraten", 20), W("brot", 8), W("kleiner_heiltrank", 40)] });
+/* Glutbrunn: Stand glutbrunn_stand_1 (7134|6941), Platz der Welt haendler_markt_1 (glutsande_orte.json); für den Glutwels braucht man eine Reuse */
+ort("glutbrunn_basar", { name: "Basar am Brunnen", spruch: "Wasser, Brot und was die Karawanen bringen.", haendler: "Rafiq Sandweh", modell: "npc.glutbrunn_mann", ...stand(7134, 6942.6),
+  gruss: "Wasser zuerst, Fremder. Dann reden wir über Brot, Braten und Tränke.", tschuess: "Möge der Brunnen nie versiegen.",
+  waren: [W("krug_wasser", 2), W("krug", 6), W("brot", 8), W("wildbretbraten", 20), W("reuse", 40), W("kleiner_heiltrank", 40), W("heiltrank", 170), W("leeres_flaeschchen", 3)] });
+/* Möwenbucht: Platz vorläufig, Stand folgt von Welt (Anhaltspunkt ~6209|7162, bei der Räucherhütte 6214.5|7166.6) */
+ort("moewenbucht_raeucherkate", { name: "Swantjes Räucherkate", spruch: "Hering, frisch aus dem Rauch.", haendler: "Swantje Reep", modell: "npc.moewen_fischerin", ...stand(6209, 7163.2),
+  gruss: "Gebraten, geräuchert oder als Suppe – Hering gibt's hier jeden Tag.", tschuess: "Wind von achtern!",
+  waren: [W("fisch_hering_gebraten", 8), W("raeucherhering", 14), W("fischsuppe", 15), W("angelrute", 10), W("wurm", 2), W("krug", 5), W("kleiner_heiltrank", 35)] });
+/* Rotbucht: Stand rotbucht_stand_1 (Platz der Welt haendler_rotbucht_1, „Salz, Fisch und Seemannsbedarf“) */
+ort("rotbucht_salz", { name: "Salz und Segel", spruch: "Was Fischer und Seeleute brauchen.", haendler: "Soraya Salzwind", modell: "npc.glutbrunn_frau", ...stand(7837.5, 7397.2), vor: [7835.5, 7397.2] /* vor dem Stand ist kein Platz (Theke 3 Felder tief) – der Kunde kommt von der Seite */,
+  gruss: "Salz aus der Pfanne, Hering und Barsch aus der Bucht, Reusen für die Klippen.", tschuess: "Immer eine Handbreit Wasser unterm Kiel.",
+  waren: [W("salz", 6), W("fisch_hering_gebraten", 8), W("fisch_klippenbarsch_gebraten", 11), W("raeucherhering", 14), W("angelrute", 10), W("reuse", 40), W("wurm", 2), W("krug_wasser", 2)] });
+/* Tonbrenn: Stand tonbrenn_stand (Platz der Welt haendler_tonbrenn, „Töpferwaren, Krüge, Ziegel“) – die Töpferin steht daneben */
+ort("tonbrenn_krueger", { name: "Krüge aus Tonbrenn", spruch: "Gebrannt im eigenen Ofen.", haendler: "Dilara Brenner", modell: "npc.kauffrau", ...stand(7466.5, 7217.7), vor: [7464.5, 7217.7] /* wie in Rotbucht: der Kunde kommt von der Seite */,
+  gruss: "Krüge, Fläschchen, alles aus unserem Ton. Und Wasser gleich dazu, wenn du willst.", tschuess: "Lass sie nicht fallen.",
+  waren: [W("krug", 6), W("krug_wasser", 2), W("leeres_flaeschchen", 3), W("brot", 8), W("apfel", 3), W("kleiner_heiltrank", 40)] });
+/* Schneerast: Stand schneerast_stand (Platz der Welt haendler_schneerast). Pelze und Laternen gibt es als Ware nicht – nur Proviant und Tränke */
+ort("schneerast_stube", { name: "Warme Stube", spruch: "Was Warmes gegen den Frost.", haendler: "Kasim Fellner", modell: "npc.glutbrunn_mann", ...stand(7307.5, 7718.2),
+  gruss: "Komm näher ans Feuer. Eintopf, Braten, Brot – und ein Trank, falls der Frost schon gebissen hat.", tschuess: "Bleib warm da draußen.",
+  waren: [W("brot", 8), W("bauerneintopf", 20), W("wildbretbraten", 20), W("krug_wasser", 2), W("kleiner_heiltrank", 40), W("heiltrank", 170)] });
+/* Krämer in den Hauptstädten (Entscheidung des Nutzers 02.12.): wo es nur Fachläden gibt oder der allgemeine Laden erst nach einer Quest öffnet. Immer offen.
+   Ids mit kraemer_, damit die Zählungen der Stadt-Tests nach Präfix (hochlande-leben) unberührt bleiben. */
+/* Steinhag: freier Stand steinhag_stand_2 (6990|5896) zwischen Bergmarkt und Bergkräutern – anders als die übrigen Läden der Stadt nicht erst nach H1 */
+ort("kraemer_steinhag", { name: "Krämerei am Markt", spruch: "Das Nötigste, auch wenn der Pass zu ist.", haendler: "Ottilie Gries", modell: "npc.bergfrau", ...stand(6990, 5897.4),
+  gruss: "Viel ist es nicht, solange keine Wagen kommen. Aber Brot, ein Krug und ein Trank sind immer da.", tschuess: "Glück auf.",
+  waren: [W("brot", 8), W("apfel", 3), W("wildbretbraten", 20), W("krug", 5), W("hammer", 10), W("kleiner_heiltrank", 35), W("heiltrank", 150), W("leeres_flaeschchen", 2)] });
+/* Kielmund: freier Stand fischmarkt_2 (6429|7321) am Fischmarkt */
+ort("kraemer_kielmund", { name: "Krämerei am Fischmarkt", spruch: "Von allem etwas.", haendler: "Momme Tauber", modell: "npc.hafen_mann", ...stand(6429, 7322.2),
+  gruss: "Brot, Räucherfisch, Krüge, Angeln – und ein Trank für die Fahrt. Was fehlt dir?", tschuess: "Ahoi.",
+  waren: [W("brot", 8), W("raeucherhering", 14), W("apfel", 3), W("krug", 5), W("angelrute", 10), W("hammer", 10), W("kleiner_heiltrank", 35), W("leeres_flaeschchen", 2)] });
+/* Rotbucht: Stand rotbucht_stand_2 (Platz der Welt haendler_rotbucht_2, „Töpferwaren und Tuch“ – Tuch weggelassen, es würde das Handwerk entwerten) */
+ort("kraemer_rotbucht", { name: "Krug und Kram", spruch: "Krüge, Brot und Tränke.", haendler: "Basim Krug", modell: "npc.haendler_sued", ...stand(7847, 7396.2),
+  gruss: "Krüge aus Tonbrenn, Brot, Äpfel, Tränke. Und einen Hammer, falls dein Boot leckt.", tschuess: "Möge der Wind dir den Rücken kühlen.",
+  waren: [W("krug", 6), W("krug_wasser", 2), W("brot", 8), W("apfel", 3), W("hammer", 10), W("kleiner_heiltrank", 40), W("heiltrank", 170), W("leeres_flaeschchen", 3)] });
 /* #160: die Läden in Steinhag öffnen erst nach H1 „Über den Pass“ (Entscheidung des Nutzers, 27.11.) – die Bank (shared/bank.ts) und die Bergvögtin bleiben immer da */
 export const STEINHAG_LAEDEN: LadenId[] = ["steinhag_taverne", "steinhag_schmiede", "steinhag_allerlei", "steinhag_kraeuter", "troedler_steinhag",
   "steinhag_waffen", "steinhag_ruestung", "steinhag_backstube", "steinhag_seefisch", "steinhag_stoffe", "steinhag_zunftbedarf", "steinhag_grubenproviant"];
@@ -341,7 +398,8 @@ export const ladenOffen = (L: Laden, stand: (id: string) => string, schalter?: (
   (!L.wenn || stand(L.wenn.quest) === L.wenn.phase) && (!L.schalter || Boolean(schalter && schalter(L.schalter)));
 /** Symbol je Laden (Minikarte und Karte) */
 export const LADEN_ZEICHEN: Record<string, string> = { fahleweiten_reifbach: "🎣", dornhag_stand: "🧀", tafelrast_stand: "⛏️", rotlehm_stand_1: "🍎", rotlehm_stand_2: "🧪", rotlehm_waffen: "⚔️", rotlehm_ruestung: "🛡️", rotlehm_karawanenhof_1: "🧂", rotlehm_taverne: "🍲", brunnenkreis_stand: "💧", grauwacht_stand_1: "🍞", grauwacht_stand_2: "🧪", grauwacht_taverne: "🍲", grauwacht_waffen: "⚔️", grauwacht_stand_3: "🛡️", grauwacht_stand_4: "🔨", grauwacht_gerberei: "🧶", grauwacht_tischlerei: "🪚", grauwacht_weberei: "🧵", fahleweiten_huegelgrund: "🧺", fahleweiten_kohlstatt: "🪓", fahleweiten_brechstein: "⛏️", fahleweiten_wollhag: "🧀", fahleweiten_weiherhof: "🎣", waffen: "⚔️", ruestung: "🛡️", traenke: "🧪", handwerker: "🔨", baeckerei: "🍞", kornspeicher: "🌾", obstwiesen: "🍎", imme: "🍯",
-  haferstedt_taverne: "🍲", haferstedt_baecker: "🍞", haferstedt_schmiede: "🔨", haferstedt_muehle: "🌾", haferstedt_allerlei: "🧺", haferstedt_kraeuter: "🧪", netzbucht_fischer: "🐟", netzbucht_netze: "🎣", sandquell_herberge: "🍲", sandquell_markt: "🧺", graufurt_alma: "🥧", steinhag_taverne: "🍲", kielmund_fischmarkt: "🐟", kielmund_schiffsbedarf: "🎣", kielmund_rauchfang: "🐟", kielmund_gewuerze: "🧂", kielmund_waffen: "⚔️", kielmund_ruestung: "🛡️", kielmund_werkzeug: "🔨", kielmund_traenke: "🧪", kielmund_baecker: "🍞", steinhag_waffen: "⚔️", steinhag_ruestung: "🛡️", steinhag_backstube: "🍞", steinhag_seefisch: "🐟", steinhag_stoffe: "🧵", steinhag_zunftbedarf: "🔨", steinhag_grubenproviant: "🍲", steinhag_schmiede: "🔨", steinhag_allerlei: "🧺", steinhag_kraeuter: "🧪" };
+  haferstedt_taverne: "🍲", haferstedt_baecker: "🍞", haferstedt_schmiede: "🔨", haferstedt_muehle: "🌾", haferstedt_allerlei: "🧺", haferstedt_kraeuter: "🧪", netzbucht_fischer: "🐟", netzbucht_netze: "🎣", sandquell_herberge: "🍲", sandquell_markt: "🧺", graufurt_alma: "🥧", steinhag_taverne: "🍲", kielmund_fischmarkt: "🐟", kielmund_schiffsbedarf: "🎣", kielmund_rauchfang: "🐟", kielmund_gewuerze: "🧂", kielmund_waffen: "⚔️", kielmund_ruestung: "🛡️", kielmund_werkzeug: "🔨", kielmund_traenke: "🧪", kielmund_baecker: "🍞", steinhag_waffen: "⚔️", steinhag_ruestung: "🛡️", steinhag_backstube: "🍞", steinhag_seefisch: "🐟", steinhag_stoffe: "🧵", steinhag_zunftbedarf: "🔨", steinhag_grubenproviant: "🍲", steinhag_schmiede: "🔨", steinhag_allerlei: "🧺", steinhag_kraeuter: "🧪",
+  weidenhain_kraemer: "🧺", rabenmoor_kraemer: "🧺", graufurt_furtmarkt: "🧺", heidrast_dorfladen: "🧺", pechtann_laden: "🏹", glutbrunn_basar: "🧺", moewenbucht_raeucherkate: "🐟", rotbucht_salz: "🧂", tonbrenn_krueger: "🏺", schneerast_stube: "🍲", kraemer_steinhag: "🧺", kraemer_kielmund: "🧺", kraemer_rotbucht: "🧺" };
 for (const L of LADEN_LISTE) if (L.troedler) LADEN_ZEICHEN[L.id] = "🪙"; /* Trödler (#88) */
 /* ───── An Händler verkaufen (#87) und Trödler (#88) ───── */
 /** Ein Händler zahlt für seine eigenen Waren so viel von seinem Preis; der Trödler so viel vom Grundwert */
