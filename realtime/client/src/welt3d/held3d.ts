@@ -23,7 +23,7 @@ import { FigurLeinwand } from "./figurleinwand";
 import { Held, HAARFARBEN, HAUTFARBEN, STARTWAFFEN, STANDARD } from "../../../shared/aussehen";
 import { FIGUR_MOBIL } from "../figurstufe";
 import { Deckung, datenAn, deckungIn, hautBezug, hautFest, hautStelle, verdecktDurch } from "./deckung";
-import { teilAnhaengen } from "./teilanhaengen";
+import { teilAnhaengen, hautTeilFaerben } from "./teilanhaengen";
 import { HELD4, Verzeichnis4, gebautVon, teilV4, verzeichnis4 } from "./held4";
 import { GEGENSTAENDE } from "../../../shared/gegenstaende";
 /** #204: Seltenheit des Gegenstands zu einer Teil-Kennung (für Grundsets, die es bei v4 nur je Stufe gibt) */
@@ -150,7 +150,7 @@ export class Held3D {
   /** Ein ausgelagertes Teil laden und an das Skelett hängen (Knochen nach Namen, gleiche Grundhaltung: aus demselben Rig gebaut) */
   private async teilLaden(id: string, n: string): Promise<void> {
     try { const quelle = await teilVorlage(this.teilPfad(id)), w = this.wurzel; if (!w || this.weg || this.teile.has(n)) return;
-      const t = teilAnhaengen(quelle, w, n, id, true); if (t) { t.visible = this.soll.has(n); this.teile.set(n, t); const d = deckungIn(quelle); if (d) this.deckung.set(n, d); this.sehneMerken(id, quelle, t); } /* alle Netze des Teils (Umhänge, mehrteilige Waffen); #201: Deckung aus allen Netzen */
+      const t = teilAnhaengen(quelle, w, n, id, true); if (t) { if (this.held) this.mats.push(...(hautTeilFaerben(t, HAUTFARBEN[this.held.aussehen.haut].rgb) as THREE.MeshStandardMaterial[])); /* #233: Hautstellen der Rüstung (Löwenwacht) in der Hautfarbe */ t.visible = this.soll.has(n); this.teile.set(n, t); const d = deckungIn(quelle); if (d) this.deckung.set(n, d); this.sehneMerken(id, quelle, t); } /* alle Netze des Teils (Umhänge, mehrteilige Waffen); #201: Deckung aus allen Netzen */
     } catch (e) { console.warn("Teil fehlt:", id, e); this.fehlt.add(n); } finally { this.ladend.delete(n); }
     if (this.deckung.has(n) && !this.weg) this.zeigen(); /* #201: erst jetzt ist bekannt, was das Teil verdeckt (nur nach Erfolg – sonst lüde zeigen() ein fehlendes Teil endlos neu) */ }
   stelle(x: number, y: number, z: number): void { this.bild.gruppe.position.set(x, y, z); if (!this.wurzel) this.ersatz.stelle(x, y, z); }
