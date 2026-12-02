@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- VORSCHLAG der Rolle App & Desktop an Integration: gehört nach realtime/client/diagnose.html (→ echtzeit/diagnose.html).
+       Zeigt auf dem Gerät (auch in den Apps), was der Erst-Download sieht. Liest nur, ändert nichts (außer mit dem Knopf „SW neu“). -->
+  <title>Riftmere – Diagnose</title>
+  <meta name="robots" content="noindex">
+  <style>
+    body { margin: 0; padding: 16px max(16px, env(safe-area-inset-left)); background: #0d0b0a; color: #efe5cf; font: 15px/1.4 -apple-system, system-ui, sans-serif; }
+    h1 { font-size: 20px; color: #d9b25f; margin: 4px 0 12px; }
+    table { border-collapse: collapse; width: 100%; } td { border-bottom: 1px solid #3a3128; padding: 6px 4px; vertical-align: top; word-break: break-word; }
+    td:first-child { color: #c2b596; width: 40%; } .ok { color: #8fdc7a; } .nein { color: #ff8f80; }
+    button { font: inherit; margin: 12px 8px 0 0; padding: 10px 14px; border-radius: 8px; border: 1px solid #d9b25f; background: #2a1546; color: #efe5cf; }
+    a { color: #d9b25f; }
+  </style>
+</head>
+<body>
+  <h1>Riftmere · Diagnose Erst-Download</h1>
+  <table id="t"></table>
+  <button id="kopie">Ergebnis kopieren</button><button id="neu">Service Worker neu anmelden</button>
+  <p><a href="willkommen.html">← zurück</a></p>
+  <script>
+  (async () => {
+    const t = document.getElementById("t"), zeilen = [];
+    const z = (k, v, gut) => { zeilen.push(k + ": " + v); const r = t.insertRow(); r.insertCell().textContent = k; const c = r.insertCell(); c.textContent = v; if (gut !== undefined) c.className = gut ? "ok" : "nein"; };
+    const mit = (p, ms) => Promise.race([p, new Promise((_, nein) => setTimeout(() => nein(new Error("Zeitüberschreitung " + ms / 1000 + " s")), ms))]);
+    z("Zeit", new Date().toISOString());
+    z("Adresse", location.href);
+    z("Gerät", navigator.userAgent);
+    z("App-Hülle", /RiftmereApp/.test(navigator.userAgent) ? "ja (iOS/Android-App)" : window.riftmereDesktop ? "Desktop " + JSON.stringify(window.riftmereDesktop) : "nein (Browser)");
+    z("Sicherer Kontext", String(window.isSecureContext), window.isSecureContext);
+    const sw = "serviceWorker" in navigator; z("navigator.serviceWorker", sw ? "vorhanden" : "FEHLT", sw);
+    z("caches (Cache Storage)", typeof caches !== "undefined" ? "vorhanden" : "FEHLT", typeof caches !== "undefined");
+    z("navigator.webdriver", String(!!navigator.webdriver), !navigator.webdriver);
+    z("Bildschirm-Fassung", matchMedia("(pointer: coarse)").matches ? "handy" : "rechner");
+    try { const s = await navigator.storage.estimate(); z("Speicher frei / Grenze", Math.round(((s.quota || 0) - (s.usage || 0)) / 1048576) + " MB frei, " + Math.round((s.usage || 0) / 1048576) + " MB belegt"); } catch (e) { z("Speicher", "keine Angabe (" + e.message + ")"); }
+    try { const st = await (await fetch("download-stand.json", { cache: "no-store" })).json(); z("download-stand.json", JSON.stringify(st), !st.aus); } catch (e) { z("download-stand.json", "Fehler: " + e.message, false); }
+    if (sw) {
+      try { const regs = await navigator.serviceWorker.getRegistrations(); z("SW-Anmeldungen", regs.length ? regs.map((r) => r.scope + " (" + (r.active ? "aktiv" : r.installing ? "installiert gerade" : r.waiting ? "wartet" : "?") + ")").join(", ") : "keine", regs.length > 0); } catch (e) { z("SW-Anmeldungen", "Fehler: " + e.message, false); }
+      z("Seite wird vom SW gesteuert", String(!!navigator.serviceWorker.controller), !!navigator.serviceWorker.controller);
+      try { const k = (await caches.keys()).filter((x) => x.startsWith("rift-")); let n = 0; for (const x of k) n += (await (await caches.open(x)).keys()).length; z("Gespeicherte Dateien", n + " in " + (k.join(", ") || "–")); } catch (e) { z("Gespeicherte Dateien", "Fehler: " + e.message, false); }
+      const reg = await navigator.serviceWorker.getRegistration("./").catch(() => null);
+      const w = reg && (reg.active || reg.waiting || reg.installing);
+      if (w) {
+        const t0 = performance.now();
+        try {
+          const a = await mit(new Promise((ok) => { const ch = new MessageChannel(); ch.port1.onmessage = (e) => ok(e.data); w.postMessage({ t: "stand", geraet: matchMedia("(pointer: coarse)").matches ? "handy" : "rechner" }, [ch.port2]); }), 60000);
+          const s = ((performance.now() - t0) / 1000).toFixed(1);
+          z("SW-Antwort auf „stand“", s + " s: " + JSON.stringify(a), Number(s) < 20);
+        } catch (e) { z("SW-Antwort auf „stand“", e.message, false); }
+      } else z("SW-Antwort auf „stand“", "kein Service Worker angemeldet", false);
+    }
+    document.getElementById("kopie").onclick = async () => { try { await navigator.clipboard.writeText(zeilen.join("\n")); alert("Kopiert – bitte in den Chat einfügen."); } catch (e) { prompt("Bitte markieren und kopieren:", zeilen.join(" | ")); } };
+    document.getElementById("neu").onclick = async () => { if (!sw) return; for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); location.href = "willkommen.html"; };
+  })();
+  </script>
+</body>
+</html>
