@@ -1,0 +1,62 @@
+# Messung Erst-Download (Plan B von Systeme): Stand von claude/systeme bauen – einmal Einzeldateien, einmal mit Paketen
+# (PAKETE=1) – lokal ausliefern und mit Chromium (Engine von WebView2 bzw. Android) den Erst-Download bis „fertig“ messen,
+# danach 300 kleine Dateien abrufen. Windows und Linux. Ändert nichts an riftmere.de. Ergebnis in der Zusammenfassung.
+name: Desktop-Download-Messung
+on:
+  push:
+    branches: ["claude/app-desktop"]
+    paths: [".github/workflows/desktop-download-messung.yml", "desktop/sw-probe/download-messung.cjs"]
+permissions:
+  contents: read
+env:
+  QUELLE: cfffbaa36
+jobs:
+  messen:
+    name: ${{ matrix.os == 'windows-latest' && 'Windows' || 'Linux' }} · ${{ matrix.pakete == '1' && 'Pakete (Plan B)' || 'Einzeldateien' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        pakete: ["0", "1"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/systeme
+          fetch-depth: 50
+      - name: Stand ${{ env.QUELLE }}
+        shell: bash
+        run: git checkout -q "$QUELLE" && git log -1 --format='%h %s'
+      - uses: actions/checkout@v4
+        with:
+          path: _hulle
+          sparse-checkout: desktop/sw-probe
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Bauen
+        shell: bash
+        working-directory: realtime
+        env:
+          PAKETE: ${{ matrix.pakete == '1' && '1' || '' }}
+        run: |
+          npm ci --no-audit --no-fund
+          node build.mjs | tail -3
+          ls ../echtzeit/pakete 2>/dev/null | wc -l | xargs echo "Pakete:"
+          node -e 'const l=require("../echtzeit/download-liste.json"); console.log("Liste:", l.liste.length, "Dateien, pakete:", (l.pakete||[]).length)'
+      - name: Playwright
+        shell: bash
+        working-directory: _hulle/desktop/sw-probe
+        run: |
+          npm init -y > /dev/null && npm i --no-audit --no-fund playwright@1 > /dev/null
+          npx playwright install chromium > /dev/null
+      - name: Messen
+        shell: bash
+        run: |
+          PY=$(command -v python3 || command -v python)
+          "$PY" -m http.server 8765 > server.out 2>&1 &
+          sleep 3
+          node _hulle/desktop/sw-probe/download-messung.cjs 25 http://localhost:8765/ | tee messung.txt
+          { echo "### ${{ runner.os }} · Pakete=${{ matrix.pakete }}"; grep -E "^(ERGEBNIS|ABRUF)" messung.txt | sed 's/^/    /'; } >> "$GITHUB_STEP_SUMMARY"
+          grep -q "fertig=true" messung.txt
