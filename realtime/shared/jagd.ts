@@ -30,8 +30,10 @@ export const ABBRUCH_MARKEN = 5, ABBRUCH_FREI_MS = 60 * 60 * 1000;
 /** Die Jagdtafeln (Integration trägt die Stellen ein: Weidenhain, Grauwacht, Glutbrunn – Kennungen jagdtafel_weidenhain/_grauwacht/_glutbrunn wie in quest_jagd.ts) */
 export interface Jagdtafel { id: string; name: string; region: string; x: number; y: number }
 export const JAGD_TAFELN: Jagdtafel[] = [
-  /* Weidenhain, neben Runa Eschwald (6458,5 | 6690,5) – Stelle von der Leitstelle 02.12., mit Welt abzustimmen */
+  /* Stellen von Welt (02.12.), daneben je die Jagdmeisterin: Runa Eschwald 6458,5|6690,5 · Thora Brenner 6710,5|5754,5 · Kaja Hornfeld 7152,5|6956,5 */
   { id: "jagdtafel_weidenhain", name: "Jagdtafel von Weidenhain", region: "weidenhain", x: 6460.5, y: 6690.5 },
+  { id: "jagdtafel_grauwacht", name: "Jagdtafel von Grauwacht", region: "fl_201_169", x: 6712.5, y: 5754.5 },
+  { id: "jagdtafel_glutbrunn", name: "Jagdtafel von Glutbrunn", region: "fl_216_211", x: 7154.5, y: 6956.5 },
 ];
 export const jagdtafel = (id: string): Jagdtafel | undefined => JAGD_TAFELN.find((t) => t.id === id);
 /** Der laufende Auftrag (im Inventar) */
