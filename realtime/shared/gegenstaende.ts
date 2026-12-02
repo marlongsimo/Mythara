@@ -644,7 +644,7 @@ GEGENSTAENDE.rabenanhaenger = { id: "rabenanhaenger", name: "Rabenanhänger", pl
   text: "Ein Rabenschädel in schwarzem Draht. Die Akoluthen des Rabenordens tragen ihn, bis sie eine eigene Feder verdient haben." };
 GEGENSTAENDE.hafenanhaenger = { id: "hafenanhaenger", name: "Hafenanhänger", platz: "hals", art: "Amulett", seltenheit: "selten", ebenen: ["amulett.hafenanhaenger"], bild: "img/objekte3d/schmuck/symbole/hafenanhaenger.webp",
   text: "Ein kleiner Anker aus Messing, blank gerieben von vielen Daumen. Reibt man ihn, riecht man Teer und Salz – und steht in Kielmund. Am Bindestein lädt er sich wieder auf." };
-GEGENSTAENDE.amulett_berserker = { id: "amulett_berserker", name: "Berserker-Amulett", platz: "hals", art: "Amulett", seltenheit: "selten", ebenen: ["amulett.amulett_berserker"], bild: "img/objekte3d/schmuck/symbole/amulett_berserker.webp",
+GEGENSTAENDE.amulett_berserker = { id: "amulett_berserker", name: "Amulett des Berserkers", platz: "hals", art: "Amulett", seltenheit: "selten", ebenen: ["amulett.amulett_berserker"], bild: "img/objekte3d/schmuck/symbole/amulett_berserker.webp",
   bonus: { staerke: 7 },
   text: "Ein Wolfszahn, mit Eisen gefasst. Wer fast am Ende ist, schlägt damit härter zu – doch Brot und Braten wollen nicht mehr recht nähren." };
 /* #178: seltener Drop des Obersten Rabenpriesters (Rabenfokus, Modell von Figuren 3d4383bac), nur in der starken Fassung, etwa 1 : 100 je Sieg (config.ts).
