@@ -274,12 +274,12 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
         aussehenJe.set(nutzerS, p.held); ich.a = p.held; ich.geaendert = true; /* die anderen sehen das neue Aussehen mit der nächsten Runde */
         senden(ich, { t: "salon", tat: "ok", held: p.held, preis: SALON.preis, text: SALON.danach });
       } finally { salonLaeuft.delete(nutzerS); } }
-    else if (e.t === "kaufen") { /* Laden am Marktplatz: nur in der Waldmark, nah am Händler, nur was er führt, zum Preis aus shared/laeden.ts */
+    else if (e.t === "kaufen") { /* Laden: nah am Händler (überall in der Welt), nur was er führt, zum Preis aus shared/laeden.ts */
       if (s.gast) { senden(s, { t: "chat", kanal: "system", text: "Einkaufen geht mit Konto (Menü → Anmelden).", zeit: jetzt }); return; }
       const L = LAEDEN[String(e.laden) as LadenId], w = L && L.waren.find((x) => x.g === e.g), nutzerK = s.nutzer; let fehler: string | null = null;
       if (!L || !w) fehler = "Das gibt es hier nicht.";
       else if (!ladenOffen(L, (id) => questStand(nutzerK, id), (x) => schalter(nutzerK, x))) fehler = L.zu || "Hier ist zu.";
-      else if (s.ort !== "waldmark" || s.wx === undefined || s.wy === undefined || Math.hypot(s.wx - L.x, s.wy - L.y) > KAUF_WEIT) fehler = `Geh näher an den Stand von ${L.haendler}.`;
+      else if (s.wx === undefined || s.wy === undefined || Math.hypot(s.wx - L.x, s.wy - L.y) > KAUF_WEIT) fehler /* Nähe über die Weltstelle; früher zusätzlich „nur in der Waldmark“ (23.11., als es nur dort Händler gab) – in den Hauptstädten ging kein Kauf */ = `Geh näher an den Stand von ${L.haendler}.`;
       else fehler = kaufen(H.sb, s.nutzer, w.g, w.preis, WAEHRUNG);
       if (fehler) senden(s, { t: "chat", kanal: "system", text: fehler, zeit: jetzt });
       else senden(s, { t: "gekauft", laden: L.id, g: w!.g, preis: w!.preis }); }
