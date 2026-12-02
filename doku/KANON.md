@@ -448,5 +448,6 @@ Zuletzt aktualisiert: 26.11.2026.
 - Jagdtafel der Wacht mit Jagdmeisterin daneben (Waldmark, Graufurt, Grauwacht). Tafel antippen → Overlay mit **3 zufälligen Aufträgen** passend zum Kampflevel; einen wählen → eingebucht (immer nur einer).
 - **Mengenspanne je Gegner** (eigene Spanne im Gegner-Eintrag).
 - **Abbruch kostet Jagdmarken** (Vorschlag 5; ohne genug Marken nach 1 h kostenlos).
-- Lohn: Bonus-Kampf-XP, Splitter, Jagdmarken. Laden für Jagdmarken später.
+- Lohn: Auftragsgegner geben während der Jagd **1,5-fache Kampf-XP** (sofort gutgeschrieben, kein Abschlussbonus); am Ende Splitter und Jagdmarken. Laden für Jagdmarken später.
+- Mit offenem Auftrag öffnet die Tafel den **Dialog der Jagdmeisterin** („Du hast schon einen Auftrag …“); dort neuen Auftrag gegen Jagdmarken bestätigen.
 - Oberfläche: **Weltkarte wandert unter die Minimap**, an ihren Platz in der Leiste kommt das **Jagdauftrag-Symbol**.
