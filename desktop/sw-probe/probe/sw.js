@@ -20,3 +20,9 @@ self.addEventListener("message", (e) => {
     }
   })());
 });
+// R2-Probe: Abruf zu einer fremden Domain aus dem Service Worker (no-cors), Ergebnis an die Seite zurück
+self.addEventListener("message", (e) => {
+  const d = e.data || {}; if (d.t !== "r2") return;
+  e.waitUntil(fetch(d.ziel, { mode: "no-cors", cache: "no-store" }).then((r) => "erreicht(" + r.type + ")", (x) => "blockiert:" + x.name + ":" + x.message)
+    .then((s) => e.ports[0] && e.ports[0].postMessage(s)));
+});

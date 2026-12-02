@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>R2-Probe</title></head>
+<body style="background:#111;color:#eee;font:16px sans-serif"><pre id="aus">R2-Probe …</pre>
+<script>
+/* Lässt iOS (App-Bound Domains) Abrufe zu daten.mythara-dungeon.de zu? Abruf mit no-cors: jede Antwort (auch 404) heißt
+   „nicht blockiert“, ein TypeError heißt „blockiert“ (oder kein Netz). Einmal von der Seite, einmal aus dem Service Worker. */
+(async () => {
+  const H = new URLSearchParams(location.search).get("h") || "?", ZIEL = "https://daten.mythara-dungeon.de/daten-probe.json?t=" + Date.now();
+  const bericht = (o) => fetch("/bericht?" + new URLSearchParams({ h: H, ...o }), { cache: "no-store" }).catch(() => {});
+  const versuch = async () => { try { const r = await fetch(ZIEL, { mode: "no-cors", cache: "no-store" }); return "erreicht(" + r.type + ")"; } catch (e) { return "blockiert:" + e.name + ":" + e.message; } };
+  const seite = await versuch();
+  let sw = "kein-sw";
+  try {
+    await navigator.serviceWorker.register("sw.js", { scope: "/probe/" }); const reg = await navigator.serviceWorker.ready;
+    sw = await new Promise((ok) => { const k = new MessageChannel(); k.port1.onmessage = (e) => ok(e.data); reg.active.postMessage({ t: "r2", ziel: ZIEL }, [k.port2]); setTimeout(() => ok("zeitüberschreitung"), 20000); });
+  } catch (e) { sw = "sw-fehler:" + e.message; }
+  await bericht({ schritt: "fertig", seite, sw });
+})();
+</script></body></html>

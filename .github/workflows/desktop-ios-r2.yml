@@ -1,0 +1,62 @@
+# iOS (App-Bound Domains): Lässt die App Abrufe zu Cloudflare R2 (daten.mythara-dungeon.de) zu – von der Seite und aus dem
+# Service Worker? Variante „wie-1.1“: Domain-Liste wie im TestFlight-Build 1.1, Variante „neu“: mit daten.mythara-dungeon.de.
+name: Desktop-iOS-R2-Probe
+on:
+  push:
+    branches: ["claude/app-desktop"]
+    paths: [".github/workflows/desktop-ios-r2.yml", "desktop/sw-probe/probe/r2.html"]
+permissions:
+  contents: read
+jobs:
+  ios:
+    name: iOS-Simulator (${{ matrix.variante }})
+    strategy:
+      fail-fast: false
+      matrix:
+        variante: [wie-1.1, neu]
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            app
+            desktop/sw-probe
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Xcode wählen
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1); if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+      - name: Probe-Einstellungen (nur in diesem Lauf)
+        working-directory: app
+        env:
+          V: ${{ matrix.variante }}
+        run: |
+          node -e '
+            const fs=require("fs"), c=JSON.parse(fs.readFileSync("capacitor.config.json"));
+            c.server={...c.server, url:"http://localhost:8765/probe/r2.html?h=ios-"+process.env.V, cleartext:true};
+            c.server.allowNavigation=[...(c.server.allowNavigation||[]),"localhost"];
+            fs.writeFileSync("capacitor.config.json", JSON.stringify(c,null,2));'
+          P=ios/App/App/Info.plist
+          if [ "$V" = "wie-1.1" ]; then /usr/libexec/PlistBuddy -c "Delete :WKAppBoundDomains:3" $P; fi
+          /usr/libexec/PlistBuddy -c "Add :WKAppBoundDomains: string localhost" $P
+          /usr/libexec/PlistBuddy -c "Print :WKAppBoundDomains" $P
+          npm ci --no-audit --no-fund && npx cap sync ios
+      - name: Für den Simulator bauen
+        working-directory: app/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build | tail -3
+      - name: Probe
+        run: |
+          set +e
+          H="ios-${{ matrix.variante }}"; P=desktop/sw-probe
+          python3 $P/server.py 8765 > $P/server.out 2>&1 &
+          GERAET=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k,v in d.items() if "iOS" in k for x in v if x["name"].startswith("iPhone")))')
+          xcrun simctl boot "$GERAET"; xcrun simctl bootstatus "$GERAET" -b
+          xcrun simctl install "$GERAET" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+          xcrun simctl launch "$GERAET" de.riftmere.app
+          bash $P/warten.sh "$H" 1 120
+          E=$(grep "h=$H&schritt=fertig" $P/bericht.log | python3 -c 'import sys,urllib.parse; print(urllib.parse.unquote_plus(sys.stdin.read().strip()))')
+          echo "$E"; echo "### $H: $E" >> "$GITHUB_STEP_SUMMARY"
