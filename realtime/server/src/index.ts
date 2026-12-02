@@ -94,6 +94,9 @@ trankExtraMit((nutzer, ausdauer, kostet) => { for (const Z of zonen.values()) fo
 /* Teleport-Streuung (welt.ts, Bot-Schutz): in der offenen Kampfwelt würfeln, mit ihren Gegnern */
 streuenMit((x, y) => { const K = KARTEN.welt, U = K && K.ursprung; if (!U) return { x, y }; const Z = zonen.get("welt");
   const sim = (Z || zoneHolen("welt", "welt")).sim; /* keine offene Welt: jetzt eröffnen (der Held kommt gleich hinein) */ const q = sim.ankunftStreuen({ x: x - U[0], y: y - U[1] }); return { x: q.x + U[0], y: q.y + U[1] }; });
+/* Zustände der Kampfwelt an die Browser: gesendet bzw. weggelassen (Puffer der Verbindung voll, ≥ 64 KB) – jede Minute in die Statistik (art „netz“, Wache: rpg_stat_tag) */
+const ZUSTAENDE = { gesendet: 0, uebersprungen: 0 };
+setInterval(() => { if (ZUSTAENDE.gesendet) statZaehlen("netz", "z_gesendet", 0, ZUSTAENDE.gesendet); if (ZUSTAENDE.uebersprungen) { statZaehlen("netz", "z_uebersprungen", 0, ZUSTAENDE.uebersprungen); console.log("Netz: Zustände weggelassen (Puffer voll):", ZUSTAENDE.uebersprungen, "von", ZUSTAENDE.gesendet + ZUSTAENDE.uebersprungen); } ZUSTAENDE.gesendet = 0; ZUSTAENDE.uebersprungen = 0; }, 60_000).unref();
 kampfTaktMit((nutzer) => { for (const Z of zonen.values()) for (const p of Z.spieler) { if (!p.kampf || p.kampf.nutzer !== nutzer || !p.heldId) continue; const h = Z.sim.nach(p.heldId); if (h && !h.tot) angriffVerzoegern(h); return; } });
 heilenMit(async (nutzer, v) => {
   for (const Z of zonen.values()) for (const p of Z.spieler) { if (!p.kampf || p.kampf.nutzer !== nutzer || !p.heldId || p.zoneWeg) continue; const h = Z.sim.nach(p.heldId); if (!h || h.tot) continue;
@@ -469,7 +472,7 @@ setInterval(() => {
         if (!q.haengt || !h || h.tot || q.ersetzt || jetzt - (q.kampfZ || 0) >= KAMPF_RUHE_MS || jetzt - q.haengt >= HAENGEN_MS) { if (q.haengt) console.log("Welt:", q.name || "?", "verlässt die Welt nach dem Kampf"); zoneVerlassen(q); continue; } }
       else if (jetzt - q.zuletzt > RUHE_MS) { Sitz.abmelden(q.ws); q.ws.close(1000, "ruhe"); continue; } /* Zwangsabmeldung: das Konto ist frei */
       if (q.kampf && !q.kampf.fertig) for (const ev of z.ev) { if (ev.a === "ep" && ev.id === q.heldId) q.kampf.ep += ev.n; if (ev.a === "stufe") stufe = true; }
-      if (q.ws.readyState === WebSocket.OPEN && q.ws.bufferedAmount < 65536) q.ws.send(JSON.stringify({ t: "z", z: Z.sim.sichtFuer(z, q.heldId || 0) })); zwischenbuchen(q, Z.sim, jetzt);
+      if (q.ws.readyState === WebSocket.OPEN) { if (q.ws.bufferedAmount < 65536) { q.ws.send(JSON.stringify({ t: "z", z: Z.sim.sichtFuer(z, q.heldId || 0) })); ZUSTAENDE.gesendet++; } else ZUSTAENDE.uebersprungen++; } zwischenbuchen(q, Z.sim, jetzt); /* Zähler: Zustände wegen vollem Puffer weggelassen (Bugs 02.12.) */
       if (q.v1 && q.heldId && q.kampf && q.kampf.nutzer && jetzt - (q.v1T || 0) >= 1000) { q.v1T = jetzt; v1Takt(sb, q.kampf.nutzer, q.v1, Z.sim, q.heldId); } /* Skill-XP: Level prüfen, alle 10 s buchen */
       if (q.heldId && q.lvGemeldet !== undefined) { const w = Z.sim.nach(q.heldId) as { stufe?: number } | undefined; if (w && (w.stufe || 1) !== q.lvGemeldet) stufe = true; } /* Heldenlevel gestiegen (Skills): Namensschilder sofort neu */ }
     if (stufe) namenMelden(Z); }
