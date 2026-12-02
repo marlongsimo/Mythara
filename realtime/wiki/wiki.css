@@ -119,3 +119,11 @@ html, body { max-width: 100%; overflow-x: clip; }
 @media (max-width: 600px) { .lgraster { grid-template-columns: 1fr; } .lgxp { grid-template-columns: 1fr 1fr; min-width: 0; } .lguebersicht .weg { display: none; } }
 .lgraster .ding { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; } .lgraster .ding img { width: 32px; height: 32px; object-fit: contain; flex: none; } .lgraster dd { font-family: Inter, sans-serif; font-size: 15px; }
 .lgstufe .lgtipps { font-size: 15px; }
+
+/* Kampfwerte (Wunsch des Nutzers 02.12.) */
+table.kw { max-width: 520px; } table.kw th { text-align: left; font-weight: 600; color: #cdb98a; width: 55%; background: none; border-bottom: 1px solid rgba(93,76,53,.35); text-transform: none; letter-spacing: 0; } table.kw td { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.kw-plus { color: #9fe07a; } .kw-minus { color: #ff9c86; } tr.kw-schwach th, tr.kw-schwach td { background: rgba(160,90,220,.12); }
+.kwstufen { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; max-width: 560px; margin: 4px 0 10px; }
+.kwstufen div { padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,.3); border: 1px solid rgba(201,154,60,.35); text-align: center; }
+.kwstufen small { display: block; font: 600 11.5px Inter, sans-serif; color: #a8946a; } .kwstufen b { font: 700 20px Inter, sans-serif; color: #ffd36a; font-variant-numeric: tabular-nums; }
+.kwboni, .kwverhalten { margin: 6px 0; font: 14px/1.5 Inter, sans-serif; color: #d8c69a; }
