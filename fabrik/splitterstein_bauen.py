@@ -11,6 +11,7 @@ detailreicher“):
   · zwei Eisenbänder mit Nieten
   · vorn ein eingelassenes Feld mit dem Wappen der Wacht (Turm über drei Wellen) in einem Rahmen
   · darüber der Splitter in einer Eisenkrone mit Dornen, umgeben von vier kleinen Splittern
+  · gebunden: drei Kristalle kreisen um den Stein (Knoten „Kristallkranz“, Animation „kreisen“, 8 s, Schleife); ungebunden liegen sie auf dem Sockel
 """
 import math, os, sys
 import bpy
@@ -162,6 +163,27 @@ def geroell(rng, M):
         o.scale = (1, rng.uniform(0.6, 1.1), rng.uniform(0.45, 0.8)); o.rotation_euler = tuple(rng.uniform(0, 3, 3)); neu(o, M)
 
 
+def kristallkranz(rng, gebunden, m, n=3, r=0.78, sek=8.0):
+    """Gebunden: drei Kristalle kreisen in Brusthöhe um den Stein (Animation „kreisen“, 8 s je Umlauf, nahtlos; Knoten „Kristallkranz“, Wunsch des
+    Nutzers 02.12.). Ungebunden: dieselben Kristalle liegen matt und erloschen auf dem Sockel."""
+    kranz = bpy.data.objects.new("Kristallkranz", None); bpy.context.collection.objects.link(kranz)
+    for k in range(n):
+        w = 2 * math.pi * k / n + 0.4
+        if gebunden: o = kristall(rng, 0.2, 0.05, m, (math.cos(w) * r, math.sin(w) * r, HS + 1.15 + 0.13 * (k - 1)), (0.25, 0.15 * k, w))
+        else: o = kristall(rng, 0.22, 0.06, m, (math.cos(w) * 0.66, math.sin(w) * 0.58, 0.25), (1.35, 0.2 * k, w))
+        o.parent = kranz
+    if gebunden:
+        fps = bpy.context.scene.render.fps; ende = int(round(sek * fps)); bpy.context.scene.frame_start, bpy.context.scene.frame_end = 0, ende
+        kranz.rotation_mode = "XYZ"; bpy.context.preferences.edit.keyframe_new_interpolation_type = "LINEAR"   # gleichmäßig, damit die Schleife nicht ruckt
+        for f, z in ((0, 0.0), (ende, 2 * math.pi)): kranz.rotation_euler = (0, 0, z); kranz.keyframe_insert("rotation_euler", index=2, frame=f)
+        akt = kranz.animation_data.action
+        kurven = akt.fcurves if hasattr(akt, "fcurves") else [fc for ly in akt.layers for st in ly.strips for sl in akt.slots for fc in st.channelbag(sl).fcurves]
+        for fc in kurven:
+            for kp in fc.keyframe_points: kp.interpolation = "LINEAR"
+        kranz.animation_data.action.name = "kreisen"
+    return kranz
+
+
 def bauen(gebunden):
     bpy.ops.wm.read_factory_settings(use_empty=True); teile.clear(); rng = np.random.default_rng(412)
     farbe, leucht = stein_bilder(rng, gebunden)
@@ -210,10 +232,11 @@ def bauen(gebunden):
         g = mat("Splitterstein_Schein", (0.1, 0.6, 0.25), rau=1.0, glut=(0.2, 1.0, 0.45), glut_stark=0.5)
         g.blend_method = "BLEND"; g.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.12
         zyl(0.15, 0.005, g, (0, vy - 0.05, zs), (math.pi / 2, 0, 0), n=24)
-    for o in teile: o.select_set(True)
+    kranz = kristallkranz(rng, gebunden, k2 if gebunden else P)
+    for o in teile + [kranz]: o.select_set(True)
     name = "splitterstein_gebunden" if gebunden else "splitterstein"
     os.makedirs(ZIEL, exist_ok=True)
-    bpy.ops.export_scene.gltf(filepath=os.path.join(os.path.abspath(ZIEL), name + ".glb"), export_format="GLB", use_selection=True, export_image_format="WEBP", export_apply=True, export_yup=True)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(os.path.abspath(ZIEL), name + ".glb"), export_format="GLB", use_selection=True, export_image_format="WEBP", export_apply=True, export_yup=True, export_animations=gebunden, export_animation_mode="ACTIONS", export_force_sampling=True)
     print("splitterstein_bauen:", name, len(teile), "Teile", sum(len(o.data.polygons) for o in teile), "Flächen")
 
 
