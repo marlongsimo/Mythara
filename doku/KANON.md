@@ -452,3 +452,12 @@ Zuletzt aktualisiert: 26.11.2026.
 - Mit offenem Auftrag öffnet die Tafel den **Dialog der Jagdmeisterin** („Du hast schon einen Auftrag …“); dort neuen Auftrag gegen Jagdmarken bestätigen.
 - Oberfläche: **Weltkarte wandert unter die Minimap**, an ihren Platz in der Leiste kommt das **Jagdauftrag-Symbol**.
 - Jagdmeisterinnen (Namen freigegeben 02.12.): **Runa Eschwald**, **Kaja Hornfeld**, **Thora Brenner** (Quests, `quest_jagd.ts`). Tafeln: **Weidenhain (Runa) · Grauwacht (Thora) · Glutbrunn (Kaja)**, Angebote bevorzugt aus der Umgebung der Tafel; Einführungsquest „Für die Wacht“ bei Runa (freigegeben 02.12.).
+
+## Lore-Kern (Nutzer, 02.12.2026) – Grundlage für alle neuen Inhalte
+Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
+- **Seelenstern**: Über der Welt hing der Seelenstern, in den die Seelen der Toten heimkehrten. Als der Himmel riss (vor gut 30 Jahren), zerbrach er; die **Splitter** sind geronnene Seelenkraft – sie machen stärker, nicht besser.
+- **Namen**: Mythara = altes Reich der Magier (vor ~1000 J.); **Riftmere** = alter Name des Splittermeers (erster Riss) und heute Gelehrtenname des Landes; Splitterlande = Volksname.
+- **Zeitlinie**: Mythara → Magierkrieg → erster Riss → Gründung der Wacht (Siegelorte, Amt „der Bote“) → Himmelsriss → Zerfall der Wacht → heute.
+- **Rabenorden** will die Seelen sammeln und einen neuen Stern bauen. **Taube Splitter** = Kleingeld; **Splitterbinden erlöst** Seelenlichter. Splitterkraft = grün (violett nur verdorben beim Orden).
+- **Glaube**: der Wachende (Wacht, Kapellen) · alte Mächte (Waldgott, Linde, Gezeiten) · der Rabe (einst Seelenführer).
+- **Kapitel je Ausgabe** und „Was sich zu ändern lohnt“ (Pakete A/B/C) siehe Leitfaden.
