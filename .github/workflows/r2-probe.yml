@@ -1,0 +1,30 @@
+# Einmaliger Probelauf R2 (Integration, 02.12.): Zugang prüfen, eine eigene Testdatei hoch, über die Domain abrufen, wieder entfernen.
+name: R2 Probe
+on:
+  push:
+    branches: [claude/r2-probe]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ vars.R2_BUCKET }}
+      ASSET_BASIS: ${{ vars.ASSET_BASIS }}
+    steps:
+      - name: Probe
+        run: |
+          set -u
+          echo "Secrets gesetzt: id=$([ -n "$R2_ACCOUNT_ID" ] && echo ja || echo NEIN) key=$([ -n "$AWS_ACCESS_KEY_ID" ] && echo ja || echo NEIN) secret=$([ -n "$AWS_SECRET_ACCESS_KEY" ] && echo ja || echo NEIN)"
+          echo "R2_BUCKET=$R2_BUCKET ASSET_BASIS=$ASSET_BASIS"
+          EP="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          aws --version
+          echo "== ls"; aws s3 ls "s3://$R2_BUCKET/" --endpoint-url "$EP" | head -5; echo "ls rc=${PIPESTATUS[0]}"
+          K="probe/integration-$(date +%s).txt"; echo "riftmere r2 probe" > probe.txt
+          echo "== put $K"; aws s3 cp probe.txt "s3://$R2_BUCKET/$K" --endpoint-url "$EP" --content-type text/plain --cache-control "no-store"; echo "put rc=$?"
+          sleep 3
+          echo "== get über Domain"; curl -sS -o body.txt -D kopf.txt -H "Origin: https://riftmere.de" "${ASSET_BASIS}${K}"; head -1 kopf.txt; grep -i "access-control-allow-origin\|content-type\|cache-control" kopf.txt; echo "Inhalt: $(cat body.txt)"
+          echo "== rm $K"; aws s3 rm "s3://$R2_BUCKET/$K" --endpoint-url "$EP"; echo "rm rc=$?"
+          echo "== danach"; curl -sS -o /dev/null -w "%{http_code}\n" "${ASSET_BASIS}${K}"
