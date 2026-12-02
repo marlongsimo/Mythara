@@ -4,6 +4,7 @@
  * Rucksack und Ausrüstung als Tafeln (noch ohne Gegenstände – das Grundgerüst für das kommende Inventar).
  * Unten rechts liegen im Kampf die Aktionen 1–4 (links läuft man mit dem Steuerknüppel), unten in der Mitte der Chat (welt.ts).
  */
+import { jagdTabHtml, jagdTabKlick } from "./jagd";
 import { uz } from "./uimass";
 import { mengenFenster } from "./mengenfenster";
 import { rucksackRezepte, rucksackRezepteFuer, benutzenHinweis, type Rezept } from "../../shared/handwerk";
@@ -76,9 +77,10 @@ import { skillsLesen, stilLesen, stilSetzen, kampfartJetzt, skillStand, autoLese
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
 const SVG = (inhalt: string) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${inhalt}</svg>`;
 /** Gemalte Symbole (img/echtzeit/leiste/<zeichen>.webp, mit eigenem Goldring) – wo vorhanden, statt des gezeichneten Zeichens */
-export const RBILD = new Set(["karte", "sprint", "teleport", "spieler", "einstellungen"]);
+export const RBILD = new Set(["karte", "sprint", "teleport", "spieler", "einstellungen", "jagd"]);
 export const rbild = (zeichen: string): string => `<img class="rbild" src="../img/echtzeit/leiste/${zeichen}.webp" alt="" draggable="false">`;
 export const RZEICHEN = {
+  jagd: SVG('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/>'), /* Etappe 1: Jagdauftrag (Fadenkreuz) */
   karte: SVG('<path d="M3 6.2 9 4l6 2.2L21 4v13.8L15 20l-6-2.2L3 20z"/><path d="M9 4v13.8M15 6.2V20"/>'),
   teleport: SVG('<path d="M12 3c3.3 3 5 5.8 5 8.5a5 5 0 0 1-10 0C7 8.8 8.7 6 12 3z"/><path d="M12 9.5v6M9.5 13 12 15.5 14.5 13"/><path d="M5 20.5h14"/>'),
   quests: SVG('<path d="M6 3.5h10.5a2 2 0 0 1 2 2V19a1.5 1.5 0 0 1-1.5 1.5H7.5A1.5 1.5 0 0 1 6 19z"/><path d="M9 8h6.5M9 11.5h6.5M9 15h4"/><path d="M4 3.5h2"/>'),
@@ -400,7 +402,7 @@ export function stilTafel(zu: () => void): void {
   binden(); }
 /* ---------- Tabs neben der Leiste (3D-Welt): Angriffsstil, Rucksack, Ausrüstung, Skills ----------
  * Oben bündig mit dem obersten Knopf, unten mit dem untersten, rechts mit dem Chat. Immer nur einer offen; nochmal antippen schließt; der Knopf leuchtet. */
-export type TabArt = "stil" | "rucksack" | "ausruestung" | "skills" | "quests" | "freunde";
+export type TabArt = "stil" | "rucksack" | "ausruestung" | "skills" | "quests" | "freunde" | "jagd";
 let tabJetzt: TabArt | null = null;
 const tabEl = () => document.getElementById("ez-" + tabJetzt + "tab");
 /** Tab öffnen/schließen. false: geht nicht (ohne eigenen Helden gibt es Rucksack und Ausrüstung nur als Tafel) */
@@ -415,7 +417,7 @@ export function seitenTab(art: TabArt): boolean {
   if ((art === "rucksack" || art === "ausruestung") && !aktiverHeld()) return false;
   const war = tabJetzt; tabZu(); tabWahl = null; if (war === art) return true;
   tabJetzt = art; const el = document.createElement("aside"); el.id = "ez-" + art + "tab"; el.className = "seitentab tab-" + art; el.setAttribute("aria-label", TAB_NAME[art]); document.body.appendChild(el);
-  document.querySelector(`#ez-leiste [data-l="${art}"]`)?.classList.add("an");
+  document.querySelector(`#ez-leiste [data-l="${art}"], #ez-leiste-r [data-l="${art}"]`)?.classList.add("an");
   for (const t of ["pointerdown", "keydown", "keyup", "wheel"]) el.addEventListener(t, (e) => e.stopPropagation());
   { /* mit dem Finger ziehen = scrollen (die Seite sperrt Wischgesten für die Kamera, deshalb hier selbst); wer gezogen hat, tippt danach nichts an */
     let zug: { id: number; y: number; top: number; weit: number } | null = null, gezogen = false;
@@ -428,7 +430,7 @@ export function seitenTab(art: TabArt): boolean {
     const sk = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-skill],[data-beruf]"); if (sk) { skillMenue(sk.dataset.skill ? "skill" : "beruf", (sk.dataset.skill || sk.dataset.beruf)!, e.clientX, e.clientY); return true; }
     const f = (e.target as HTMLElement | null)?.closest<HTMLElement>(".ifeld.voll"); if (!f) return false; if (uebernahme && tabJetzt === "rucksack") { uebernahme.klick(f.dataset.wo!, f.dataset.g!, e.clientX, e.clientY, true); return true; } dingMenue(f.dataset.wo!, f.dataset.g!, e.clientX, e.clientY); return true; }); /* lange drücken (Handy, auch iPhone-Safari) oder Rechtsklick = Aktionsmenü */
   el.addEventListener("click", tabKlick); addEventListener("ez-benutzen", () => tabZeichnen()); tabZeichnen(); tabLage(); addEventListener("resize", tabLage);
-  for (const t of ["ez-inventar", "ez-skills", "ez-stil", "ez-quest", "ez-freunde-neu"]) addEventListener(t, tabZeichnen);
+  for (const t of ["ez-inventar", "ez-skills", "ez-stil", "ez-quest", "ez-freunde-neu", "ez-jagd-stand"]) addEventListener(t, tabZeichnen);
   if (art === "freunde") { freundeBeobachten(true); el.addEventListener("submit", (e) => { e.preventDefault(); freundFormular(e.target as HTMLFormElement); }); document.querySelector('[aria-label="Freunde"]')?.classList.add("an"); }
   return true; }
 /** Rucksack umsortieren wie in OSRS: einen Gegenstand mit Finger oder Maus auf ein anderes Fach ziehen – die beiden tauschen (auf ein leeres Fach: ans Ende).
@@ -451,9 +453,9 @@ function rucksackZiehen(el: HTMLElement): void {
   el.addEventListener("pointerup", (e) => ende(e, true)); el.addEventListener("pointercancel", (e) => ende(e, false));
   el.addEventListener("click", (e) => { if (gezogen) { gezogen = false; e.stopPropagation(); e.preventDefault(); } }, true);
   el.style.touchAction = "none"; }
-const TAB_NAME: Record<TabArt, string> = { stil: "Angriffsstil", rucksack: "Rucksack", ausruestung: "Ausrüstung", skills: "Skills", quests: "Quests", freunde: "Freunde" };
-function tabZu(): void { werteZu(); const el = tabEl(); if (el) el.remove(); if (tabJetzt) document.querySelector(`#ez-leiste [data-l="${tabJetzt}"]`)?.classList.remove("an"); tabJetzt = null;
-  removeEventListener("resize", tabLage); for (const t of ["ez-inventar", "ez-skills", "ez-stil", "ez-quest", "ez-freunde-neu"]) removeEventListener(t, tabZeichnen); freundeBeobachten(false); document.querySelector('[aria-label="Freunde"]')?.classList.remove("an"); }
+const TAB_NAME: Record<TabArt, string> = { stil: "Angriffsstil", rucksack: "Rucksack", ausruestung: "Ausrüstung", skills: "Skills", quests: "Quests", freunde: "Freunde", jagd: "Jagdauftrag" };
+function tabZu(): void { werteZu(); const el = tabEl(); if (el) el.remove(); if (tabJetzt) document.querySelector(`#ez-leiste [data-l="${tabJetzt}"], #ez-leiste-r [data-l="${tabJetzt}"]`)?.classList.remove("an"); tabJetzt = null;
+  removeEventListener("resize", tabLage); for (const t of ["ez-inventar", "ez-skills", "ez-stil", "ez-quest", "ez-freunde-neu", "ez-jagd-stand"]) removeEventListener(t, tabZeichnen); freundeBeobachten(false); document.querySelector('[aria-label="Freunde"]')?.classList.remove("an"); }
 /** Angriffsstil-Tab (alter Name) */
 export const stilTab = (): void => { seitenTab("stil"); };
 function tabLage(): void {
@@ -495,6 +497,7 @@ function tabZeichnen(): void {
       <button type="button" class="kipp${auto ? " an" : ""}" data-auto="1" role="switch" aria-checked="${auto}"><i></i><span><b>Autoangriff</b><small>${auto ? "Greift dich ein Gegner an, schlägst du sofort zurück." : "Aus: Gegner antippen, um sie anzugreifen."}</small></span></button>`;
     setzen(); faecherMalen(el); return; }
   if (tabJetzt === "freunde") { neu = freundeHtml(); setzen(); return; }
+  if (tabJetzt === "jagd") { neu = jagdTabHtml(); setzen(); return; } /* Etappe 1: Jagdauftrag (jagd.ts), Symbol in der rechten Leiste */
   if (tabJetzt === "quests") { const alle = questListe(), fertig = alle.filter((q) => q.art === "fertig"), offen = alle.filter((q) => q.art !== "fertig"), zeigen = questReiter === "fertig" ? fertig : offen;
     /* eine Spalte schmaler Zeilen mit vollem Namen; die Liste scrollt (Wunsch des Nutzers), Kopf und Reiter bleiben stehen */
     neu = `<div class="kopf"><b>Quests</b><small>${questpunkte()} Questpunkt${questpunkte() === 1 ? "" : "e"}</small></div>
@@ -527,6 +530,7 @@ function tabKlick(e: Event): void {
   if (uebernahme && tabJetzt === "rucksack") { const f0 = t.closest<HTMLElement>(".ifeld.voll"); if (f0) { const r = f0.getBoundingClientRect(); uebernahme.klick(f0.dataset.wo!, f0.dataset.g!, (e as MouseEvent).clientX || r.x + r.width / 2, (e as MouseEvent).clientY || r.y + r.height / 2, false); } return; } /* Handel */
   if (t.closest("[data-tzu]")) { tabZu(); return; } /* rotes ✕ oben rechts */
   if (tabJetzt === "freunde") { freundKlick(t); return; }
+  if (tabJetzt === "jagd") { jagdTabKlick(t); return; }
   if (tabJetzt === "quests") { const r = t.closest<HTMLElement>("[data-qr]"); if (r) { questReiter = r.dataset.qr === "fertig" ? "fertig" : "offen"; tabZeichnen(); return; }
     const q = t.closest<HTMLElement>("[data-quest]"); if (q) questDetails(q.dataset.quest!); return; } /* kurz antippen: erste Aktion = Details */
   if (tabJetzt === "stil") { const b = t.closest<HTMLElement>("[data-s],[data-auto]"); if (!b) return; if (b.dataset.s) stilSetzen(kampfartJetzt(), Number(b.dataset.s)); else autoSetzen(!autoLesen()); tabZeichnen(); return; }
