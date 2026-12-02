@@ -16,6 +16,7 @@ export interface ReiseZiel { id: string; name: string; x: number; y: number; reg
 export interface ReiseSchmuck { /** Höchstzahl Ladungen */ ladungen: number; ziele: ReiseZiel[] }
 /* Ankünfte im Ort von Welt (02.12.), begehbar und außer Reichweite von Gegnern */
 export const AMULETT_DER_WACHT = "amulett_der_wacht";
+export const HAFENANHAENGER = "hafenanhaenger";
 export const REISE_SCHMUCK: Record<string, ReiseSchmuck> = {
   /* Aufladen: 2 Splitter oder 1 Seelenlicht je Ladung (Rezepte: Integration) */
   [AMULETT_DER_WACHT]: { ladungen: 5, ziele: [
@@ -23,6 +24,8 @@ export const REISE_SCHMUCK: Record<string, ReiseSchmuck> = {
     { id: "grauwacht", name: "Grauwacht", x: 6704.5, y: 5716.5, region: "fl_201_169" /* vor dem Burgtor */, ausgebaut: { stufe: "burg", x: 6707.5, y: 5707.5 } /* Burghof zwischen Bergfried und Tor */ },
     { id: "passwacht", name: "Passwacht", x: 6962.5, y: 5608.5, region: "fl_216_169" } /* zwischen Wachstube und Turm hinter der Sperre */,
   ] },
+  /* Hafenanhänger (Leitstelle 02.12.): nach Kielmund, 5 Ladungen, keine Werte. VORLÄUFIG am Wegstein von Kielmund – Welt liefert einen Punkt am Kai/Fischmarkt */
+  [HAFENANHAENGER]: { ladungen: 5, ziele: [{ id: "kielmund", name: "Kielmund", x: 6420.5, y: 7373.5, region: "fl_186_225" }] },
 };
 /** Ankunft für diesen Spieler: mit Ausbaustufe die Stelle im ausgebauten Ort, sonst die Grundstelle. an: Stadtstufen-Schalter des Spielers */
 export function reiseStelle(z: ReiseZiel, an: (schalter: string) => boolean): { x: number; y: number; region: string } {
@@ -43,13 +46,24 @@ export const SCHMUCK_HERSTELLBAR = false;
 export function schmuckRezeptFehler(rezepte: { id: string; ergebnis: string }[], gegenstaende: Record<string, { platz?: string } | undefined>): string[] {
   return SCHMUCK_HERSTELLBAR ? [] : rezepte.filter((r) => !reiseZiel(r.ergebnis) && istSchmuck(gegenstaende[r.ergebnis])).map((r) => `Rezept ${r.id}: ergibt Schmuck (${r.ergebnis}) – Schmuck gibt es vorerst nur als Beute.`); }
 
+/* Sonderwirkungen von Schmuck (Leitstelle 02.12., freigegeben) – zählen als Werte (also nie Reise-Schmuck).
+ *  Berserker-Amulett: unter 30 % Leben +15 % Schaden; solange getragen heilt Essen 20 % weniger. */
+export const BERSERKER = "amulett_berserker";
+export interface SchmuckSonder { /** unter diesem Anteil am Höchstleben: Schaden × (1 + mal) */ wut?: { unter: number; mal: number }; /** Essen heilt um diesen Anteil weniger (0,2 = 20 %) */ essenWeniger?: number }
+export const SCHMUCK_SONDER: Record<string, SchmuckSonder> = { [BERSERKER]: { wut: { unter: 0.3, mal: 0.15 }, essenWeniger: 0.2 } };
+/** Die Sonderwirkungen der angelegten Stücke (zusammengefasst: stärkste Wut, Essen-Abzüge addiert, höchstens 90 %) */
+export function sonderVon(angelegt: Partial<Record<string, string>> | undefined): SchmuckSonder { const aus: SchmuckSonder = {}; if (!angelegt) return aus;
+  for (const g of Object.values(angelegt)) { const S = g ? SCHMUCK_SONDER[g] : undefined; if (!S) continue;
+    if (S.wut && (!aus.wut || S.wut.mal > aus.wut.mal)) aus.wut = { ...S.wut }; if (S.essenWeniger) aus.essenWeniger = Math.min(0.9, (aus.essenWeniger || 0) + S.essenWeniger); }
+  return aus; }
+
 /* Regel des Nutzers (02.12.): Schmuck hat ENTWEDER Teleport ODER Boni, nie beides. Reise-Schmuck hat keine Boni und keine Abwehr,
  * Werte-Schmuck kann nicht reisen. Geprüft im Test (test/schmuck.test.mjs) über alle Gegenstände; der Server reist mit einem Verstoß nicht. */
 type MitWerten = { bonus?: Record<string, number | undefined>; abwehr?: Record<string, number> };
 /** Trägt der Gegenstand Werte (ein Bonus oder eine Abwehr ungleich 0)? */
-export const hatWerte = (G: MitWerten | undefined): boolean => Boolean(G && [G.bonus, G.abwehr].some((w) => w && Object.values(w).some((v) => Boolean(v))));
+export const hatWerte = (G: MitWerten & { id?: string } | undefined): boolean => Boolean(G && ([G.bonus, G.abwehr].some((w) => w && Object.values(w).some((v) => Boolean(v))) || (G.id && SCHMUCK_SONDER[G.id]))); /* Sonderwirkung zählt als Werte */
 /** Darf g teleportieren? Nur Reise-Schmuck ohne Werte */
-export const reiseErlaubt = (g: string, G: MitWerten | undefined): boolean => Boolean(REISE_SCHMUCK[g]) && !hatWerte(G);
+export const reiseErlaubt = (g: string, G: MitWerten | undefined): boolean => Boolean(REISE_SCHMUCK[g]) && !hatWerte(G) && !SCHMUCK_SONDER[g];
 /** Verstöße gegen „Teleport ODER Boni“ in der Gegenstandsliste (leer = in Ordnung) */
 export function schmuckRegelFehler(gegenstaende: Record<string, MitWerten & { name?: string }>): string[] {
-  return Object.keys(REISE_SCHMUCK).filter((g) => hatWerte(gegenstaende[g])).map((g) => `${(gegenstaende[g] && gegenstaende[g].name) || g}: Reise-Schmuck mit Boni – Schmuck hat entweder Teleport oder Boni, nie beides.`); }
+  return Object.keys(REISE_SCHMUCK).filter((g) => hatWerte(gegenstaende[g]) || Boolean(SCHMUCK_SONDER[g])).map((g) => `${(gegenstaende[g] && gegenstaende[g].name) || g}: Reise-Schmuck mit Boni – Schmuck hat entweder Teleport oder Boni, nie beides.`); }

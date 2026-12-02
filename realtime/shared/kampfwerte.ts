@@ -22,6 +22,7 @@
  * Heldenlevel (wie das Combat Level in OSRS, ohne Prayer) = ⌊0,25 × (Defense + Lebenspunkte) + max(0,325 × (Geschick + Stärke), 0,325 × (Fernkampf + ⌊Fernkampf ÷ 2⌋), 0,325 × (Magie + ⌊Magie ÷ 2⌋))⌋. Erholung: 1 LP je 100 Game-Ticks (50 s), immer (LP_REGEN_TICKS).
  * Gegner wie OSRS-Monster (config.ts MonsterDef.v2): Level der Kampfart, Defense, Magie, optional Angriffs- und Stärkebonus, Verteidigungsboni je Angriffsart, Ticks.
  */
+import { sonderVon } from "./schmuck";
 import { GEGENSTAENDE, Platz, WaffenWerte, aktiveSets , GRUENE_LADUNG, ALLE_PLAETZE } from "./gegenstaende";
 import { WAFFE_LADUNG_PLUS } from "./splitterbinden";
 
@@ -64,6 +65,7 @@ export interface Kampfwerte {
   /** die Waffe ist geladen (Splitterbinden, Phase 5b): Angriffs- und Schadensboni der Waffe × 1,1, jeder Angriff kostet eine Ladung */ geladen?: boolean;
   /** Nebelschleier (#133): Gegner bemerken den Helden erst auf diesem Anteil ihrer Weite */ bemerken?: number;
   /** #151: Passive der geladenen Stufe-70-Waffe (sim.ts treffen) */ passiv?: { id: string; chance: number };
+  /** Etappe 1, Berserker-Amulett (shared/schmuck.ts): unter diesem Anteil Leben Schaden × (1 + mal) */ wut?: { unter: number; mal: number };
   /** #180: grüne Ladung – ein Treffer heilt mit chance um heilt LP (sim.ts treffen) */ gruen?: { chance: number; heilt: number } }
 
 /** Die Riftmere-Kurve (festgelegt 26.11.2026): kumulierte XP je Level, Index = Level (0 und 1 = 0 XP). Gilt für alle Kampfskills und alle Berufe.
@@ -132,6 +134,7 @@ export function kampfwerte(x: SkillXp, angelegt: Partial<Record<Platz, string>>,
   else if (W.art === "fern") { angriff.fern = wurfWert(lv.fernkampf + p("fernkampf") + 8, aus.fernAngriff); schaden = [1, maxHit(lv.fernkampf, p("fernkampf"), aus.fernStaerke)]; }
   else { angriff.magie = wurfWert(lv.magie + p("magie") + 8, aus.genau); schaden = [1, Math.round(maxHitMagie(lv.magie, p("magie"), aus.magieStaerke) * (1 + magieSchaden / 100))]; /* #160: % Magieschaden auf den Max Hit (gerundet, damit +2 % schon ab Max Hit 25 zählen) */ }
   return { angriff, abwehr, waffe: { art: W.art, schaden, plus, bonus: 0, ticks, takt: ticks * TICK, reich, ...(W.flug ? { flug: W.flug } : {}), ...(W.gegen ? { gegen: { ...W.gegen } } : {}), ...(W.art === "fern" ? { geschoss: angelegt.waffe && GEGENSTAENDE[angelegt.waffe] && GEGENSTAENDE[angelegt.waffe].art === "Armbrust" ? "bolzen" as const : "pfeil" as const } : {}) }, stil: s, max: maxLp(x.lp), heldenlevel: hl, skills: { ...NULL_XP, ...x },
+    ...(sonderVon(angelegt).wut ? { wut: sonderVon(angelegt).wut } : {}), /* Etappe 1: Schmuck mit Sonderwirkung */
     ...(lade > 1 || passiv ? { geladen: true } : {}), ...(passiv ? { passiv } : {}), ...(extra.geladen && extra.gruen ? { gruen: { ...GRUENE_LADUNG } } : {}), ...(extra.bemerken !== undefined && extra.bemerken !== 1 ? { bemerken: extra.bemerken } : {}), ...(() => { const S0 = sets.find((s) => s.heilung); return S0 ? { set: { ...S0.heilung! } } : {}; })() };
 }
 /** Schaden eines Treffers: ganzzahliger Wurf 1 … Max Hit (z = Zufall 0…1); plus ist seit der Magie-Max-Hit-Formel immer 0 */
