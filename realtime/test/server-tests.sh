@@ -125,6 +125,7 @@ TESTS=(
   essen-takt
   bildzeit
   jagd
+  sammelbuch
   schmuck
   lagerschein
   splitternetz
