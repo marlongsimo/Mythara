@@ -470,3 +470,4 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 ## Flüssigkeit am Handy (Nutzer, 02.12.2026)
 - Sofort: Bildzeiten anonym messen (Statistik), mitwachsende Auflösung am Handy (aus bei „Grafik: scharf“), Handy-Schatten als Flecken, kürzere Sichtweite mit Nebel. Bild-Änderungen erst nach Vorher/Nachher-Freigabe.
 - Nach dem 14.12.: Nachbar-Gebiete vorladen und Aufbau verteilen, Instanzieren/Zusammenfassen, später KTX2.
+- Migration **056** (Bildzeiten, `rpg_stat_bildzeit`) vom Nutzer freigegeben und eingespielt (02.12.); Datenschutz-Satz zur Bildrate freigegeben.
