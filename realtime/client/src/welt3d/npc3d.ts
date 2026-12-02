@@ -51,8 +51,8 @@ const abstand = (f: Npc3D): number => { if (!f.gruppe.parent) return Infinity; f
 export function npcNahLaden(x: number, z: number, jetzt = performance.now()): number { heldX = x; heldZ = z; if (jetzt < pruefen || !offen.size) return 0; pruefen = jetzt + 250; let n = 0;
   for (const f of [...offen]) if (abstand(f) <= NAH_LADEN) { void f.laden(); n++; } return n; }
 /** Vor „Welt bereit“: alle Figuren im Sichtradius aufbauen und warten, bis sie stehen (keine Platzhalter, kein Aufploppen vor dem Spieler) */
-export function npcNahBereit(x: number, z: number): Promise<void> { heldX = x; heldZ = z; const warten: Promise<void>[] = [];
-  for (const f of [...offen, ...laufend]) if (abstand(f) <= NAH_LADEN) warten.push(f.laden()); return Promise.all(warten).then(() => undefined); }
+export function npcNahBereit(x: number, z: number, weit = NAH_LADEN): Promise<void> { heldX = x; heldZ = z; const warten: Promise<void>[] = []; /* weit: am Handy nur, was sichtbar ist (Startpfad 02.12.) – der Rest lädt danach */
+  for (const f of [...offen, ...laufend]) if (abstand(f) <= weit) warten.push(f.laden()); return Promise.all(warten).then(() => undefined); }
 /** Figuren, deren Modell gerade geladen wird (für npcNahBereit) */
 const laufend = new Set<Npc3D>();
 /** Nach „Welt bereit“: die Modelldateien der übrigen Figuren im Hintergrund vorladen – die nächsten zuerst, damit sie da sind, bevor man hinläuft */
