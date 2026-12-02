@@ -50,7 +50,7 @@ import { pflanzenEinrichten, pflueckStart, pflueckStop, pflueckTakt, pflueckWeg,
 import { lichterEinrichten, lichtStart, lichtStop, lichtTakt, lichtWeg, verloschene } from "./lichter";
 import { krautEinrichten, krautStart, krautStop, krautTau, krautTakt, krautWeg, abgeschnittene } from "./kraeuter";
 import { fischEinrichten, fischStart, fischStop, fischTakt, fischWeg, fischMoment, leereFangstellen, wurmEinrichten, wurmStart, wurmStop, wurmTakt, wurmWeg, leereWurmstellen } from "./fischen";
-import { jagdTafel, jagdWaehlen, jagdAbbrechen, jagdStand } from "./jagd";
+import { jagdTafel, jagdWaehlen, jagdAbbrechen, jagdStand, jagdTauschen } from "./jagd";
 import { jagdAn } from "../../shared/jagd";
 import { handwerkEinrichten, handwerkStart, handwerkStop, handwerkGlut, handwerkTakt, handwerkWeg, handwerkWahl } from "./handwerk";
 import { GEGENSTAENDE, VERBRAUCH, Verbrauch, fachG, fachD, anforderungFehlt, type Platz } from "../../shared/gegenstaende";
@@ -392,7 +392,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
     else if (e.t === "jagd") { /* Etappe 1: Jagdaufträge (server/src/jagd.ts) – Tafel, Wahl, Abbruch, Stand */
       if (s.gast) { senden(s, { t: "jagd", fehler: "Jagdaufträge gibt es mit Konto (Menü → Anmelden)." }); return; }
       const tat = String((e as { tat?: unknown }).tat || ""); if (tat === "tafel") jagdTafel(s.nutzer, String((e as { id?: unknown }).id || "").slice(0, 40), { x: s.wx, y: s.wy });
-      else if (tat === "waehlen") jagdWaehlen(s.nutzer, (e as { nr?: unknown }).nr); else if (tat === "abbrechen") jagdAbbrechen(s.nutzer);
+      else if (tat === "tauschen") jagdTauschen(s.nutzer, String((e as { id?: unknown }).id || "").slice(0, 40), { x: s.wx, y: s.wy }); else if (tat === "waehlen") jagdWaehlen(s.nutzer, (e as { nr?: unknown }).nr); else if (tat === "abbrechen") jagdAbbrechen(s.nutzer);
       else if (tat === "stand" && jagdAn(process.env.JAGD)) { const m = jagdStand(s.nutzer); if (m) senden(s, m); } }
     else if (e.t === "splitterstein") { /* Etappe 1 (Entwurf, Schalter aus): am Stein 250 Splitter binden – danach ist er ein Ziel des Wegsteins */
       const id = String((e as { id?: unknown }).id || "").slice(0, 40), nein = (text: string) => senden(s!, { t: "splitterstein", ok: false, id, text });

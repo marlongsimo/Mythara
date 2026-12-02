@@ -3,7 +3,9 @@
  *  – An einer Jagdtafel (daneben die Jagdmeisterin) würfelt der Server 3 Aufträge passend zum Heldenlevel: Gegner aus den Lagern der Welt,
  *    in Regionen, die der Spieler betreten darf, keine Bosse. Man wählt einen; immer nur ein Auftrag zugleich.
  *  – Menge je Gegner: MonsterDef.jagd {min, max} (Integration), sonst aus der Stufe. Jeder Held mit Schaden am Gegner zählt (auch in der Gruppe).
- *  – Abschluss beim letzten Abschuss: Splitter, Jagdmarken (Konto-Zähler im Inventar, kein Rucksackplatz) und Bonus-Kampf-XP (15 % der Kampf-XP des Auftrags).
+ *  – Kampf-XP: jeder Treffer am Auftragsgegner gibt JAGD_XP_MAL (×1,5) Kampf-XP, sofort wie normale Kampf-XP (shared/jagdxp.ts, Simulation).
+ *  – Abschluss beim letzten Abschuss: Splitter und Jagdmarken (Konto-Zähler im Inventar, kein Rucksackplatz) – kein XP-Bonus am Ende (Nutzer 02.12.).
+ *  – Mit offenem Auftrag öffnet die Tafel den Dialog der Jagdmeisterin: tauschen gegen ABBRUCH_MARKEN oder nach ABBRUCH_FREI_MS kostenlos, danach neue Angebote.
  *  – Abbruch kostet ABBRUCH_MARKEN; wer weniger hat, bricht nach ABBRUCH_FREI_MS kostenlos ab.
  * Der Stand liegt im Inventar (inv.jagd, inv.jagdmarken) und wird mit ihm gespeichert.
  */
@@ -20,8 +22,9 @@ export const TAFEL_WEIT = 3;
 export const ANGEBOTE = 3;
 /** Passend zum Heldenlevel: Stufe des Gegners zwischen Level − UNTER und Level + UEBER */
 export const UNTER = 15, UEBER = 5;
-/** Bonus-Kampf-XP beim Abschluss: Anteil an der Kampf-XP des Auftrags */
-export const BONUS_XP = 0.15;
+export { JAGD_XP_MAL } from "./jagdxp";
+/** Vorbereitet (wartet auf das Okay des Nutzers): Angebote bevorzugt aus der Umgebung der Tafel. 0 = aus; sonst Gewicht ~ 1 / (1 + Entfernung / NAEHE_WEITE)^NAEHE_GEWICHT */
+export const NAEHE_GEWICHT = 0, NAEHE_WEITE = 300;
 /** Abbruch: kostet so viele Marken; ohne genug Marken kostenlos nach dieser Zeit */
 export const ABBRUCH_MARKEN = 5, ABBRUCH_FREI_MS = 60 * 60 * 1000;
 /** Die Jagdtafeln (Integration trägt die Stellen ein: zuerst Waldmark, dazu Graufurt und Grauwacht) */
@@ -30,8 +33,8 @@ export const JAGD_TAFELN: Jagdtafel[] = [];
 export const jagdtafel = (id: string): Jagdtafel | undefined => JAGD_TAFELN.find((t) => t.id === id);
 /** Der laufende Auftrag (im Inventar) */
 export interface JagdStand { typ: string; soll: number; ist: number; /** angenommen (ms) */ seit: number }
-export interface JagdLohn { splitter: number; marken: number; xp: number }
-export interface JagdAngebot { nr: number; typ: string; name: string; stufe: number; n: number; lohn: JagdLohn }
+export interface JagdLohn { splitter: number; marken: number }
+export interface JagdAngebot { nr: number; typ: string; name: string; stufe: number; n: number; lohn: JagdLohn; /** Regionen, in denen die Art lebt */ regionen: string[] }
 
 const stufeVon = (D: MonsterDef): number => Math.max(1, Math.round(D.stufe ?? D.planStufe ?? 1));
 /** Kommt diese Gegnerart als Auftrag in Frage? (kein Boss, keine Zielscheibe, nicht fest, nicht ausgeschlossen) */
@@ -42,21 +45,26 @@ export const JAGD_REGIONEN: Map<string, string[]> = (() => { const m = new Map<s
 /** Menge je Auftrag: aus dem Gegner-Eintrag, sonst aus der Stufe (niedrig 10–20, mittel 15–30, hoch 20–40) */
 export function jagdSpanne(typ: string): [number, number] { const D = MONSTER[typ], J = D && D.jagd; if (J && J.min >= 1 && J.max >= J.min) return [Math.floor(J.min), Math.floor(J.max)];
   const s = D ? stufeVon(D) : 1; return s < 20 ? [10, 20] : s < 50 ? [15, 30] : [20, 40]; }
-/** Kampf-XP für einen Abschuss (Leben × XP je Schaden: 4 auf den Kampf-Skill + 4/3 auf LP, wie im Kampf) */
-export const XP_JE_LEBEN = 4 + 4 / 3;
 /** Lohn für einen Auftrag über n Abschüsse */
 export function jagdLohn(typ: string, n: number): JagdLohn { const D = MONSTER[typ], s = D ? stufeVon(D) : 1, J = D && D.jagd;
   const je = J && J.splitter !== undefined ? J.splitter : 1 + Math.floor(s / 5);
   const marken = J && J.marken !== undefined ? J.marken : Math.min(5, 1 + Math.floor(s / 20));
-  return { splitter: Math.max(0, Math.round(je * n)), marken: Math.max(0, Math.round(marken)), xp: Math.round(BONUS_XP * n * (D ? D.lp : 0) * XP_JE_LEBEN) }; }
+  return { splitter: Math.max(0, Math.round(je * n)), marken: Math.max(0, Math.round(marken)) }; }
 /** Die passenden Arten für einen Helden: level = Heldenlevel, frei(region) = darf er dorthin */
 export function jagdKandidaten(level: number, frei: (region: string) => boolean): string[] {
   return [...JAGD_REGIONEN.entries()].filter(([typ, reg]) => jagdbar(typ) && reg.some(frei) && (() => { const s = stufeVon(MONSTER[typ]); return s >= level - UNTER && s <= level + UEBER; })()).map(([typ]) => typ).sort(); }
-/** 3 Angebote würfeln (verschiedene Arten). zufall: [0, 1) */
-export function jagdAngebote(level: number, frei: (region: string) => boolean, zufall: () => number = Math.random): JagdAngebot[] {
-  const k = jagdKandidaten(level, frei), aus: JagdAngebot[] = [];
-  while (k.length && aus.length < ANGEBOTE) { const typ = k.splice(Math.floor(zufall() * k.length), 1)[0], [a, b] = jagdSpanne(typ), n = a + Math.floor(zufall() * (b - a + 1));
-    aus.push({ nr: aus.length + 1, typ, name: MONSTER[typ].name, stufe: stufeVon(MONSTER[typ]), n, lohn: jagdLohn(typ, n) }); }
+/** Mitte jeder Region (Weltfelder) – für die Nähe zur Tafel */
+const REGION_MITTE = new Map(WELTKAMPF.map((z) => [z.region, { x: z.x0 + z.b / 2, y: z.y0 + z.h / 2 }]));
+/** Wie stark eine Art bei der Auswahl zählt: 1, oder (Nähe an) nach Entfernung ihrer nächsten Region zur Tafel */
+export function jagdGewicht(typ: string, tafel?: { x: number; y: number }, gewicht = NAEHE_GEWICHT, weite = NAEHE_WEITE): number {
+  if (!tafel || !gewicht) return 1; const d = Math.min(...(JAGD_REGIONEN.get(typ) || []).map((r) => { const m = REGION_MITTE.get(r); return m ? Math.hypot(m.x - tafel.x, m.y - tafel.y) : Infinity; }));
+  return Number.isFinite(d) ? 1 / Math.pow(1 + d / weite, gewicht) : 0.001; }
+/** 3 Angebote würfeln (verschiedene Arten). zufall: [0, 1); naehe: Tafel und Gewicht (vorbereitet, Standard aus) */
+export function jagdAngebote(level: number, frei: (region: string) => boolean, zufall: () => number = Math.random, naehe?: { tafel: { x: number; y: number }; gewicht?: number; weite?: number }): JagdAngebot[] {
+  const k = jagdKandidaten(level, frei).map((typ) => ({ typ, w: jagdGewicht(typ, naehe && naehe.tafel, naehe && naehe.gewicht !== undefined ? naehe.gewicht : NAEHE_GEWICHT, naehe && naehe.weite) })), aus: JagdAngebot[] = [];
+  while (k.length && aus.length < ANGEBOTE) { const summe = k.reduce((n, x) => n + x.w, 0); let r = zufall() * summe, i = 0; while (i < k.length - 1 && r >= k[i].w) { r -= k[i].w; i++; }
+    const typ = k.splice(i, 1)[0].typ, [a, b] = jagdSpanne(typ), n = a + Math.floor(zufall() * (b - a + 1));
+    aus.push({ nr: aus.length + 1, typ, name: MONSTER[typ].name, stufe: stufeVon(MONSTER[typ]), n, lohn: jagdLohn(typ, n), regionen: (JAGD_REGIONEN.get(typ) || []).filter(frei) }); }
   return aus; }
 /** Abbruch: Fehlertext oder null; kosten = wie viele Marken er kostet */
 export function abbruchPruefen(stand: JagdStand | undefined, marken: number, jetzt = Date.now()): { fehler: string | null; kosten: number } {

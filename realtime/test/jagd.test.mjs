@@ -2,7 +2,10 @@
  * Riftmere – Jagdaufträge (Etappe 1; shared/jagd.ts, server/src/jagd.ts), ohne Server-Prozess:
  *  – Angebote: 3 verschiedene, passend zum Heldenlevel, nur erreichbare Regionen, keine Bosse; Tafel nur aus der Nähe; Schalter aus: nichts
  *  – Wahl nur aus den gezeigten Angeboten, immer nur ein Auftrag; Menge aus MonsterDef.jagd (sonst aus der Stufe)
- *  – Abschüsse zählen (falsche Art nicht), Meldung je Abschuss; beim letzten: Splitter, Marken, Bonus-XP, Auftrag weg
+ *  – Abschüsse zählen (falsche Art nicht), Meldung je Abschuss; beim letzten: Splitter und Marken, Auftrag weg (kein XP-Bonus am Ende)
+ *  – Kampf-XP ×1,5 je Treffer am Auftragsgegner (5 Schaden: 30 statt 20 XP), andere Gegner normal
+ *  – mit offenem Auftrag: die Tafel öffnet den Dialog der Jagdmeisterin; tauschen gegen 5 Marken oder nach 1 h kostenlos, dann neue Angebote
+ *  – vorbereitet: Angebote nach Nähe zur Tafel gewichten (Standard aus)
  *  – Abbruch: kostet 5 Marken, mit weniger erst nach 1 h kostenlos; der Stand übersteht das Speichern (Inventar)
  *  – Simulation: jeder Held mit Schaden am Gegner meldet den Abschuss („beteiligt“), auch in der Gruppe
  * Aufruf: node test/jagd.test.mjs
@@ -16,8 +19,8 @@ const { J, S, I, MONSTER, Sim, KARTEN, kampfwerte, NULL_XP, startAusruestung } =
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; return ok; };
 const DB = {}, sb = async (pfad) => { if (pfad.startsWith("/rest/v1/rpg_held?")) { const u = /user_id=eq\.([^&]+)/.exec(pfad)[1]; return DB[u] ? [DB[u]] : []; } return null; };
 const laden = async (u, inv = {}) => { DB[u] = { waffe: "schwert", quests: {}, inventar: { angelegt: {}, rucksack: [], v: 3, ...inv } }; return I.inventarLaden(sb, u); };
-let uhr = 1_000_000, lvl = 30, gesperrt = new Set(); const msg = [], xp = []; let zf = 0.37; const zufall = () => { zf = (zf * 9301 + 49297) % 233280 / 233280; return zf; };
-S.jagdEinrichten({ sb, senden: (n, m) => msg.push({ n, ...m }), level: () => lvl, frei: (n, r) => !gesperrt.has(r), xp: (n, x) => xp.push({ n, x }), zufall, jetzt: () => uhr });
+let uhr = 1_000_000, lvl = 30, gesperrt = new Set(); const msg = [], auftrag = []; let zf = 0.37; const zufall = () => { zf = (zf * 9301 + 49297) % 233280 / 233280; return zf; };
+S.jagdEinrichten({ sb, senden: (n, m) => msg.push({ n, ...m }), level: () => lvl, frei: (n, r) => !gesperrt.has(r), auftrag: (n, t) => auftrag.push({ n, t }), zufall, jetzt: () => uhr });
 J.JAGD_TAFELN.push({ id: "test_tafel", name: "Jagdtafel", region: "waldmark", x: 100, y: 100 });
 const letzte = (n, k) => [...msg].reverse().find((m) => m.n === n && k in m);
 
@@ -26,7 +29,7 @@ console.log("\nAuswahl");
   check(K.length >= 3 && K.every((t) => J.jagdbar(t) && !MONSTER[t].boss && Math.abs((MONSTER[t].stufe ?? MONSTER[t].planStufe) - 25) <= 20), `Level 30: ${K.length} passende Arten (Stufe 15–35), keine Bosse (${K.slice(0, 6).join(", ")} …)`);
   const K5 = J.jagdKandidaten(5, () => true), K80 = J.jagdKandidaten(80, () => true); check(K5.every((t) => (MONSTER[t].stufe ?? 1) <= 10) && K80.every((t) => (MONSTER[t].stufe ?? 1) >= 65) && K5.join() !== K80.join(), `Level 5 und 80 bekommen andere Arten (${K5.length} / ${K80.length})`);
   const reg = J.JAGD_REGIONEN.get(K[0]); check(!J.jagdKandidaten(30, (r) => !reg.includes(r)).includes(K[0]) || J.JAGD_REGIONEN.get(K[0]).length > 1, "Arten nur aus Regionen, die der Spieler betreten darf");
-  const a = J.jagdAngebote(30, () => true, zufall); check(a.length === 3 && new Set(a.map((x) => x.typ)).size === 3 && a.every((x) => { const [lo, hi] = J.jagdSpanne(x.typ); return x.n >= lo && x.n <= hi && x.lohn.xp > 0 && x.lohn.marken >= 1; }), `3 verschiedene Angebote mit Menge in der Spanne und Lohn (${a.map((x) => `${x.n}× ${x.name}`).join(", ")})`);
+  const a = J.jagdAngebote(30, () => true, zufall); check(a.length === 3 && new Set(a.map((x) => x.typ)).size === 3 && a.every((x) => { const [lo, hi] = J.jagdSpanne(x.typ); return x.n >= lo && x.n <= hi && x.lohn.splitter > 0 && x.lohn.marken >= 1 && x.regionen.length > 0 && !("xp" in x.lohn); }), `3 verschiedene Angebote mit Menge in der Spanne und Lohn (${a.map((x) => `${x.n}× ${x.name}`).join(", ")})`);
   const t = K[0], alt = MONSTER[t].jagd; MONSTER[t].jagd = { min: 7, max: 7 }; check(J.jagdSpanne(t).join() === "7,7", "Spanne aus dem Gegner-Eintrag (jagd {min, max})"); MONSTER[t].jagd = { min: 1, max: 2, aus: true }; check(!J.jagdKandidaten(30, () => true).includes(t), "jagd.aus: nie als Auftrag"); MONSTER[t].jagd = alt; }
 
 console.log("\nTafel, Wahl, Abschüsse, Lohn");
@@ -35,15 +38,14 @@ check(/näher/.test(S.jagdTafel("a", "test_tafel", { x: 110, y: 100 }) || ""), "
 process.env.JAGD = "aus"; check(S.jagdTafel("a", "test_tafel", { x: 101, y: 100 }) !== null, "Schalter aus: die Tafel ist leer"); process.env.JAGD = "an";
 check(S.jagdTafel("a", "test_tafel", { x: 101, y: 100 }) === null && letzte("a", "angebote").angebote.length === 3, "an der Tafel: 3 Angebote");
 check(/nicht mehr/.test(S.jagdWaehlen("a", 9) || ""), "eine Nummer, die nicht angeboten wurde: abgelehnt");
-const A = letzte("a", "angebote").angebote[1]; check(S.jagdWaehlen("a", 2) === null && I.jagdVon("a").stand.typ === A.typ && I.jagdVon("a").stand.soll === A.n, `gewählt: ${A.n} × ${A.name}`);
-check(/schon/.test(S.jagdTafel("a", "test_tafel", { x: 101, y: 100 }) || ""), "immer nur ein Auftrag");
+const A = letzte("a", "angebote").angebote[1]; check(S.jagdWaehlen("a", 2) === null && I.jagdVon("a").stand.typ === A.typ && I.jagdVon("a").stand.soll === A.n && auftrag.at(-1).t === A.typ, `gewählt: ${A.n} × ${A.name} (der Held in der Simulation erfährt es)`);
+{ const r = S.jagdTafel("a", "test_tafel", { x: 101, y: 100 }), d = letzte("a", "dialog"); check(r === null && d && d.dialog === "schonAuftrag" && d.auftrag.typ === A.typ && d.auftrag.soll === A.n && d.kosten === 5 && d.genug === false && d.abbruchFrei === false && I.jagdVon("a").stand, "offener Auftrag: die Tafel öffnet den Dialog der Jagdmeisterin (n/m, Kosten 5, zu wenig Marken) – der Auftrag bleibt"); }
 const andere = J.jagdKandidaten(30, () => true).find((t) => t !== A.typ); S.jagdAbschuss("a", andere, { x: 100, y: 100 }); check(I.jagdVon("a").stand.ist === 0, "eine andere Art zählt nicht");
 S.jagdAbschuss("a", A.typ, { x: 100, y: 100 }); check(I.jagdVon("a").stand.ist === 1 && letzte("a", "abschuss").abschuss.ist === 1, "Abschuss gezählt und gemeldet (1/" + A.n + ")");
 { const d = I.invPruefen(JSON.parse(JSON.stringify(I.inventarVon("a"))), "schwert"); check(d.jagd && d.jagd.ist === 1 && d.jagd.typ === A.typ, "Stand übersteht das Speichern (Inventar)"); }
 let L = null; for (let k = 1; k < A.n; k++) L = S.jagdAbschuss("a", A.typ, { x: 100, y: 100 }) || L;
-check(L && !I.jagdVon("a").stand && I.anzahlVon("a", "splitter") === 3 + A.lohn.splitter && I.jagdVon("a").marken === A.lohn.marken && xp.at(-1).x === A.lohn.xp && letzte("a", "fertig").fertig.n === A.n,
-  `fertig: +${A.lohn.splitter} Splitter, +${A.lohn.marken} Marken, +${A.lohn.xp} Bonus-XP; Auftrag weg`);
-check(A.lohn.xp === Math.round(0.15 * A.n * MONSTER[A.typ].lp * (4 + 4 / 3)), "Bonus-XP = 15 % der Kampf-XP des Auftrags");
+check(L && !I.jagdVon("a").stand && I.anzahlVon("a", "splitter") === 3 + A.lohn.splitter && I.jagdVon("a").marken === A.lohn.marken && letzte("a", "fertig").fertig.n === A.n && auftrag.at(-1).t === undefined,
+  `fertig: +${A.lohn.splitter} Splitter, +${A.lohn.marken} Marken, kein XP-Bonus am Ende; Auftrag weg`);
 
 console.log("\nAbbruch");
 await laden("b", { jagdmarken: 2 }); S.jagdTafel("b", "test_tafel", { x: 100, y: 100 }); S.jagdWaehlen("b", 1);
@@ -51,7 +53,20 @@ check(/kostet 5 Jagdmarken/.test(S.jagdAbbrechen("b") || "") && I.jagdVon("b").s
 uhr += 60 * 60 * 1000; check(S.jagdAbbrechen("b") === null && !I.jagdVon("b").stand && I.jagdVon("b").marken === 2, "nach 1 Stunde: kostenlos");
 await laden("c", { jagdmarken: 12 }); S.jagdTafel("c", "test_tafel", { x: 100, y: 100 }); S.jagdWaehlen("c", 3);
 check(S.jagdAbbrechen("c") === null && !I.jagdVon("c").stand && I.jagdVon("c").marken === 7, "mit 12 Marken: Abbruch kostet 5 (bleiben 7)");
+await laden("d", { jagdmarken: 6 }); S.jagdTafel("d", "test_tafel", { x: 100, y: 100 }); S.jagdWaehlen("d", 1); S.jagdTafel("d", "test_tafel", { x: 100, y: 100 });
+{ const d = letzte("d", "dialog"); check(d && d.genug === true, "mit 6 Marken: der Dialog bietet den Tausch an");
+  const vor = msg.length; check(S.jagdTauschen("d", "test_tafel", { x: 100, y: 100 }) === null && !I.jagdVon("d").stand && I.jagdVon("d").marken === 1 && msg.slice(vor).some((m) => m.n === "d" && m.angebote && m.angebote.length === 3), "Tausch bestätigt: −5 Marken, Auftrag weg, gleich 3 neue Angebote");
+  S.jagdWaehlen("d", 1); check(/kostet 5/.test(S.jagdTauschen("d", "test_tafel", { x: 100, y: 100 }) || "") && I.jagdVon("d").stand, "nur noch 1 Marke: Tausch geht nicht (Auftrag bleibt)");
+  uhr += 60 * 60 * 1000 + 1; S.jagdTafel("d", "test_tafel", { x: 100, y: 100 }); check(letzte("d", "dialog").abbruchFrei === true && S.jagdTauschen("d", "test_tafel", { x: 100, y: 100 }) === null && I.jagdVon("d").marken === 1, "nach 1 Stunde: der Dialog bietet den kostenlosen Tausch an, Marken bleiben"); }
 check(!I.invPruefen({ angelegt: {}, rucksack: [], v: 3, jagd: { typ: "gibtsnicht", soll: 5, ist: 0, seit: 1 }, jagdmarken: -3 }, "schwert").jagd && I.invPruefen({ angelegt: {}, rucksack: [], v: 3, jagdmarken: 9 }, "schwert").jagdmarken === 9, "unsinnige Stände fallen beim Laden weg");
+
+console.log("\nNähe zur Tafel (vorbereitet)");
+{ const K = J.jagdKandidaten(30, () => true), nah = K.find((t) => J.JAGD_REGIONEN.get(t).length), m = J.JAGD_REGIONEN.get(nah)[0];
+  check(J.NAEHE_GEWICHT === 0 && J.jagdGewicht(nah, { x: 0, y: 0 }) === 1, "Standard: ohne Gewichtung (wartet auf das Okay des Nutzers)");
+  const fern = K.filter((t) => J.jagdGewicht(t, { x: 0, y: 0 }, 2) > 0).sort((a, b) => J.jagdGewicht(b, { x: 6450, y: 6440 }, 2) - J.jagdGewicht(a, { x: 6450, y: 6440 }, 2));
+  check(fern.length > 3 && J.jagdGewicht(fern[0], { x: 6450, y: 6440 }, 2) > 2 * J.jagdGewicht(fern.at(-1), { x: 6450, y: 6440 }, 2), `mit Gewicht 2: nahe Arten (${fern[0]}) mehr als doppelt so oft wie ferne (${fern.at(-1)})`);
+  let oft = 0; for (let k = 0; k < 200; k++) if (J.jagdAngebote(30, () => true, zufall, { tafel: { x: 6450, y: 6440 }, gewicht: 3 }).some((a) => a.typ === fern[0])) oft++;
+  check(oft > 100, `gewichtet: die nächste Art in ${oft} von 200 Würfen dabei`); }
 
 console.log("\nSimulation: Gruppe");
 { const s = Sim.welt(3, undefined, true), U = KARTEN.welt.ursprung; s.ursprung = [U[0], U[1]]; const X = { ...NULL_XP, staerke: 2e6, geschick: 2e6, lp: 2e6 };
@@ -59,4 +74,10 @@ console.log("\nSimulation: Gruppe");
   const g = s.wesen.find((w) => !w.held && !w.tot && J.jagdbar(w.typ)); s["anteile"].set(g.id, new Map([[h1, 50], [h2, 3]])); s["abziehen"](g, 1e9, s.nach(h1)); const ev = s.zustand().ev;
   const b = ev.find((e) => e.a === "beteiligt"), e1 = ev.filter((e) => e.a === "erlegt");
   check(b && b.typ === g.typ && b.ids.includes(h1) && b.ids.includes(h2) && e1.length === 1 && e1[0].besitzer === h1, `Gegner ${g.typ}: Beute an den mit dem meisten Schaden, der Jagd-Abschuss zählt für beide Helden`); }
+console.log("\nKampf-XP ×1,5 am Auftragsgegner");
+{ const s = Sim.welt(4, undefined, true), U = KARTEN.welt.ursprung; s.ursprung = [U[0], U[1]]; const X = { ...NULL_XP, staerke: 1000, geschick: 1000, lp: 20000 };
+  const id = s.beitreten("schildwaechter", 0, { x: 300, y: 300 }, kampfwerte(X, startAusruestung("schwert"), 1)), h = s.nach(id), g = s.wesen.filter((w) => !w.held && !w.tot && J.jagdbar(w.typ) && w.lp > 50);
+  const xpVon = (ziel, n) => { const vor = Object.values(h.xpNeu).reduce((a, b) => a + b, 0); s["abziehen"](ziel, n, h); return Object.values(h.xpNeu).reduce((a, b) => a + b, 0) - vor; };
+  const ohne = xpVon(g[0], 6); s.jagdSetzen(id, g[0].typ); const mit = xpVon(g[0], 6), andere = g.find((w) => w.typ !== g[0].typ), fremd = andere ? xpVon(andere, 6) : ohne;
+  check(Math.abs(mit - 1.5 * ohne) <= 1 && Math.abs(fremd - ohne) <= 1, `6 Schaden: ohne Auftrag ${ohne} XP, am Auftragsgegner ${mit} XP (×1,5), an anderen ${fremd} XP`); }
 console.log(f ? `\nJagdaufträge: ${f} FEHLER` : "\nJagdaufträge: alles in Ordnung"); process.exit(f ? 1 : 0);
