@@ -7,6 +7,7 @@
  *  – je Konto und Tag unter einem Pseudonym: Spielzeit (s), XP je Beruf, Gerät. Pseudonym = SHA-256(Konto-Kennung | STAT_SALZ). Das Salz kommt nur aus der
  *    Umgebungsvariable STAT_SALZ des Servers (Render), nie aus einer Datei. Ohne Salz werden keine Spielerzeilen gebucht, nur die gebündelten Zähler.
  *  – Ladezeit je Einstieg (Gerät, Verbindung, Figur, Welt bereit in ms), ohne Kennung; auch von Gästen.
+ *  – Bildzeiten (Migration 056) je Sitzung: Gerät, Grafik, Bildschirm, FPS, p95, Ruckler, längster Hänger, Top-3-Orte – mit zufälliger Sitzungskennung, ohne Konto.
  * Keine Namen, E-Mails, Chats oder IP-Adressen. Rohdaten (Spielerzeilen, Ladezeiten) löscht rpg_stat_aufraeumen nach 30 Tagen (einmal täglich aufgerufen).
  */
 import { createHash } from "node:crypto";
@@ -57,6 +58,32 @@ export function statLadezeit(m: { geraet?: unknown; verbindung?: unknown; figur?
   const l = { tag: statTag(jetzt), geraet, verbindung: ms(m.verbindung), figur: ms(m.figur), bereit: ms(m.bereit) }; if (l.verbindung === null && l.figur === null && l.bereit === null) return false;
   if (ladezeiten.length < 5000) ladezeiten.push(l); const s = schluessel && sitzungen.get(schluessel); if (s) s.geraet = geraet; return true; }
 
+/* Bildzeiten (Migration 056, Auftrag des Nutzers 02.12.): je Sitzung (zufällige Kennung des Browsers, kein Konto, kein Pseudonym) alle 2 Minuten und beim Verlassen */
+export interface Bildzeit { tag: string; sitzung: string; geraet: string; klasse: string; gpu: string | null; breite: number | null; hoehe: number | null; dpr: number | null; bilder: number;
+  fps: number | null; p95_ms: number | null; ueber33: number; ueber100: number; haenger_ms: number | null; orte: { ort: string; ruckler: number }[] }
+let bildzeiten: Bildzeit[] = [], ohne056 = false; const BILDZEIT_MAX = 3000;
+/** Ruckler: ganze Zahl zwischen 0 und der Anzahl Bilder */
+const kappe = (v: unknown, bilder: number): number => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(0, Math.min(bilder, n)) : 0; };
+const zahl = (v: unknown, max: number): number | null => { const n = Number(v); return Number.isFinite(n) && n >= 0 && n <= max ? n : null; };
+/** Eine Bildzeit-Meldung des Browsers prüfen und vormerken (false: unbrauchbar). Je Verbindung höchstens eine je Minute (welt.ts) */
+export function statBildzeit(m: Record<string, unknown>, jetzt = Date.now()): boolean {
+  const sitzung = typeof m.sitzung === "string" && /^[0-9a-f]{16}$/.test(m.sitzung) ? m.sitzung : "", geraet = ["handy", "tablet", "rechner"].includes(String(m.geraet)) ? String(m.geraet) : "";
+  const klasse = ["iphone", "ipad", "android", "desktop", "andere"].includes(String(m.klasse)) ? String(m.klasse) : "andere", bilder = Math.round(zahl(m.bilder, 1_000_000) ?? -1);
+  if (!sitzung || !geraet || bilder < 1) return false;
+  const gpu = typeof m.gpu === "string" && m.gpu.trim() ? m.gpu.replace(/[^A-Za-z0-9 ()[\],.+_\/:-]/g, "").trim().slice(0, 120) || null : null;
+  const orte = (Array.isArray(m.orte) ? m.orte : []).slice(0, 3).map((o) => ({ ort: String((o as { ort?: unknown }).ort || "").replace(/[^a-z0-9_/]/gi, "").slice(0, 60), ruckler: Math.round(zahl((o as { ruckler?: unknown }).ruckler, 1_000_000) ?? 0) })).filter((o) => o.ort && o.ruckler > 0);
+  const r = (v: unknown, max: number, nk = 0) => { const n = zahl(v, max); return n === null ? null : Number(n.toFixed(nk)); };
+  const b: Bildzeit = { tag: statTag(jetzt), sitzung, geraet, klasse, gpu, breite: r(m.breite, 20000), hoehe: r(m.hoehe, 20000), dpr: r(m.dpr, 10, 2), bilder, fps: r(m.fps, 1000, 1),
+    p95_ms: r(m.p95_ms, 600000, 1), ueber33: kappe(m.ueber33, bilder), ueber100: kappe(m.ueber100, bilder), haenger_ms: r(m.haenger_ms, 600000), orte };
+  if (bildzeiten.length >= BILDZEIT_MAX) bildzeiten.shift(); bildzeiten.push(b); return true; }
+/** Bildzeiten buchen (eigene Funktion aus Migration 056; fehlt sie, bleiben sie im Speicher – höchstens BILDZEIT_MAX) */
+export async function statBildzeitBuchen(sb: Sb): Promise<boolean> { if (!bildzeiten.length) return true; const alt = bildzeiten; bildzeiten = [];
+  try { await sb("/rest/v1/rpc/rpg_stat_bildzeit_buchen", { method: "POST", body: JSON.stringify({ p: alt }) }); ohne056 = false; return true; }
+  catch (e) { const t = (e as Error).message; if (!ohne056) console.error(/PGRST202|404|bildzeit/.test(t) ? "Migration 056 fehlt noch: Bildzeiten bleiben im Speicher." : "Bildzeiten buchen: " + t); ohne056 = true;
+    bildzeiten = [...alt, ...bildzeiten].slice(-BILDZEIT_MAX); return false; } }
+/** nur für Tests */
+export const statBildzeiten = (): Bildzeit[] => [...bildzeiten];
+
 /** Was gebucht würde (für Tests und für statBuchen) */
 export function statStand(jetzt = Date.now()): { tag: Zaehler[]; spieler: SpielerZeile[]; ladezeit: Ladezeit[] } {
   for (const s of sitzungen.values()) zeitAnrechnen(s, jetzt);
@@ -89,9 +116,9 @@ export async function statBuchen(sb: Sb, jetzt = Date.now()): Promise<boolean> {
     ladezeiten = [...altL, ...ladezeiten].slice(-5000); if (zaehler.size > 20000) zaehler = new Map([...zaehler].slice(-20000)); return false; } }
 /** Beim Start: alle 5 Minuten buchen. Zurück: Abschalten (Tests) */
 export function statStarten(sb: Sb): () => void { if (!SALZ()) console.log("Statistik: ohne STAT_SALZ nur gebündelte Zähler (keine Spielerzeilen)");
-  const t = setInterval(() => void statBuchen(sb), FLUSH_MS); return () => clearInterval(t); }
+  const t = setInterval(() => { void statBuchen(sb); void statBildzeitBuchen(sb); }, FLUSH_MS); return () => clearInterval(t); }
 /** nur für Tests */
-export function statZuruecksetzen(): void { widerspruch = new Set(); namenGebucht = false; zaehler = new Map(); zeilen = new Map(); ladezeiten = []; sitzungen.clear(); aktivHeute.clear(); aktivTag = ""; ohne055 = false; letztesAufraeumen = ""; }
+export function statZuruecksetzen(): void { bildzeiten = []; ohne056 = false; widerspruch = new Set(); namenGebucht = false; zaehler = new Map(); zeilen = new Map(); ladezeiten = []; sitzungen.clear(); aktivHeute.clear(); aktivTag = ""; ohne055 = false; letztesAufraeumen = ""; }
 /** Wer hat den Helden getötet? Der nächste lebende Gegner, der ihn als Ziel hat (sonst der nächste in 6 Feldern, sonst „umgebung“) */
 export function toeterVon(h: { id: number; x: number; y: number }, wesen: { held?: boolean; tot?: boolean; typ: string; zielId?: number; x: number; y: number }[]): string {
   const g = wesen.filter((w) => !w.held && !w.tot), d = (w: { x: number; y: number }) => Math.hypot(w.x - h.x, w.y - h.y);

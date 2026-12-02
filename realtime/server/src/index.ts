@@ -25,7 +25,7 @@ import { handelAlleAbbrechen } from "./handel";
 import { inventareAlleSichern, aufnehmen as invAufnehmen } from "./inventar";
 import { tempoMal } from "../../shared/wirkungen";
 import { todAn, todArtBei, todBuchen, haufenVon, meldungMerken } from "./tod";
-import { statStarten, statZaehlen, statXp, statBuchen, toeterVon } from "./statistik";
+import { statStarten, statZaehlen, statXp, statBuchen, statBildzeitBuchen, toeterVon } from "./statistik";
 import { weltVerbindung, wegsteinZielNehmen, streuenMit, stelleMerken , aussehenJe, imKampfPruefer, heilenMit, trankExtraMit, kampfTaktMit, weltOnline, stufeSetzen, belegtAbweisen, systemAn, VOLLES_LEBEN } from "./welt";
 import * as Sitz from "./sitz";
 import { trankHeilungBei } from "../../shared/gegenstaende";
@@ -245,7 +245,7 @@ function durchgaengeErstatten(): number { let n = 0;
   for (const Z of zonen.values()) for (const q of Z.spieler) { const nu = q.kampf && q.kampf.nutzer, key = q.heldId ? Z.sim.instanzVon(q.heldId) : undefined, I = key ? instanzAus(key) : null;
     if (nu && I && I.def.eintritt && I.nutzer === nu && I.fassung !== "leer") { invAufnehmen(sb, nu, I.def.eintritt, 1); systemAn(nu, `Update: ${(GEGENSTAENDE[I.def.eintritt] || { name: I.def.eintritt }).name} zurück – der Durchgang zählt nicht.`); n++; } }
   return n; }
-async function liveGehen(): Promise<void> { void statBuchen(sb); /* #217: Zähler vor dem Neustart buchen */
+async function liveGehen(): Promise<void> { void statBuchen(sb); void statBildzeitBuchen(sb); /* #217: Zähler (und Bildzeiten, 056) vor dem Neustart buchen */
   const erstattet = durchgaengeErstatten(), handel = handelAlleAbbrechen("Der Handel ist abgebrochen – Riftmere wird aktualisiert. Ihr behaltet beide eure Sachen.");
   const gesichert = SB_URL && SB_KEY ? await inventareAlleSichern(sb) : 0;
   const welt = weltAlleTrennen(4503, "update"); let kampf = 0;
