@@ -17,8 +17,8 @@
 const sw = self as any;
 /* Einzeldateien zugleich: gleichzeitig() (unten); PAKETE_ZUGLEICH: Pakete zugleich (Leitstelle 02.12.: mit 6 begrenzte die Latenz – 18 600 Dateien, meist unter 16 KB) */
 const SPEICHER = "rift-dateien", META = "rift-meta", PAKETE_ZUGLEICH = 4;
-/** Einzeldateien zugleich: 16 (Entscheidung des Nutzers 02.12.; gemessen über HTTP/2, echte Dateien, 250 Mbit/s, 100 ms: 6 → 321 s, 16 → 121 s, 32 → 63 s, Pakete → 16,5 s) */
-const gleichzeitig = (): number => 16;
+/** Einzeldateien zugleich: 32 (Entscheidung des Nutzers 02.12.; gemessen über HTTP/2, echte Dateien, 250 Mbit/s, 100 ms: 6 → 321 s, 16 → 121 s, 32 → 63 s, Pakete → 16,5 s) */
+const gleichzeitig = (): number => 32;
 /** [pfad, Bytes, Prüfsumme, Gerät, Paket?] – Paket: Index in Liste.pakete (werkzeug/download-liste.mjs) */
 type Eintrag = [string, number, string, number, number?];
 /** [pfad, Bytes, Gerät, Anzahl Dateien] */
