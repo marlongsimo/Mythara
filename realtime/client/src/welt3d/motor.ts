@@ -14,7 +14,7 @@ import * as THREE from "three";
 import { bauen, gebaeudeDrehen, type Bauplan, type Gebaeude } from "./bauten";
 import { drehe } from "../../../shared/welt/bau";
 import { modell, modellFern, istBaum, istReihe, setzeKenney, STEGE, type Typ, type KenneyModell } from "./natur";
-import { glbSetzen, glbStatt } from "./weltglb";
+import { glbSetzen, glbStatt, vorwaermenMit } from "./weltglb";
 import { zufall, MATERIALIEN } from "./teile";
 import { Npc3D, Wanderer, NPC3D, WANDERER, ReisenderFigur, TierFigur, npcNahLaden, npcGpuSchritt, npcZeichner } from "./npc3d";
 import { TIERPLAETZE } from "../../../shared/tiere";
@@ -109,6 +109,7 @@ export class Welt3D {
     this.r = new THREE.WebGLRenderer({ antialias: !HANDY, powerPreference: "high-performance" });
     this.r.setPixelRatio(P.get("aufloesung") ? Math.max(0.25, Math.min(2, Number(P.get("aufloesung")) || 1)) : pixelVerhaeltnis(grafikStufe())); /* #103: Handy „flüssig“ = 1 (Messung #91: +60 % Bilder/s) */ /* ?aufloesung=0.5: nur für Tests auf langsamen Rechnern */ this.r.shadowMap.enabled = !HANDY && P.get("schatten") !== "0"; this.r.shadowMap.type = THREE.PCFSoftShadowMap;
     this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = 1.12;   /* filmisch und warm wie die Heldenbilder */
+    vorwaermenMit(this.r, this.kamera, this.szene); /* Weltobjekte (glb): Shader vor dem ersten Auftauchen übersetzen */
     npcZeichner(this.r, this.kamera, this.szene);     behaelter.appendChild(this.r.domElement); behaelter.appendChild(this.schilder); this.groesse(); addEventListener("resize", () => this.groesse());
     this.szene.fog = new THREE.Fog(0xb9cfe0, 60, 150); this.szene.add(this.himmelLicht, this.licht, this.licht.target, this.fackel);
     /* feste Zahl Feuerlichter (keine Neuübersetzung der Shader): sie wandern zu den nächsten Feuern */

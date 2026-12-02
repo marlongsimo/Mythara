@@ -27,6 +27,10 @@ try {
   check(b && Math.abs(b.unten - b.boden) < 0.02 && b.oben - b.unten > 0.5, b ? `Bildstock steht auf dem Boden: Unterkante ${b.unten.toFixed(3)}, Boden ${b.boden.toFixed(3)}, Höhe ${(b.oben - b.unten).toFixed(2)}` : "Bildstock fehlt");
   check(l.length > 0 && l.every((g) => Math.abs(g.unten - g.boden) < 0.02), `alle ${l.length} Modelle stehen mit der Unterkante auf dem Boden`);
   check(!l.some((g) => /baum|laub|akazie/.test(g.url)), "Bewuchs (Bäume) bleibt vorerst beim Bild");
+  /* Stocken beim Rennen (Leitstelle 02.12.): Lambert wie die übrige Welt (keine eigenen PBR-Shader) und vor dem ersten Auftauchen vorgewärmt (compileAsync) */
+  { const pbr = l.filter((g) => g.mats.some((t) => /Standard|Physical/.test(t))), kalt = l.filter((g) => !g.warm);
+    check(!pbr.length && l.every((g) => g.mats.length && g.mats.every((t) => /Lambert|Basic/.test(t))), `alle Modelle mit Lambert-/Basic-Material, keins mit PBR (${pbr.map((g) => g.url.split("/").pop()).join(", ") || "keins"})`);
+    check(l.length > 0 && !kalt.length, `jedes Modell erst nach dem Vorwärmen (compileAsync) gesetzt (${l.length - kalt.length}/${l.length})`); }
   await p.close();
 } catch (e) { check(false, "Ausnahme: " + (e && e.stack || e)); }
 finally { await br.close(); web.close(); }
