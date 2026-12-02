@@ -27,6 +27,8 @@ const { chromium } = require("playwright");
   }
   const s = ((Date.now() - start) / 1000).toFixed(0);
   const usage = await p.evaluate(async () => { try { return Math.round((await navigator.storage.estimate()).usage / 1048576); } catch (e) { return -1; } });
+  const speicher = await p.evaluate(async () => { const o = {}; for (const k of await caches.keys()) o[k] = (await (await caches.open(k)).keys()).length; return o; }).catch(() => ({}));
+  console.log("SPEICHER " + JSON.stringify(speicher));
   console.log(`ERGEBNIS plattform=${process.platform} fertig=${!!(letzt && letzt.fertig)} sekunden=${s} MB=${Math.round(((letzt && letzt.gesamt) || 0) / 1048576)} dateien=${JSON.stringify(letzt && letzt.dateien)} fehler=${(letzt && letzt.fehler) || "-"} belegtMB=${usage}`);
   // Abruf beim Spielen: 300 kleine Dateien (unter 64 KB) aus der Liste, nacheinander über die vom SW gesteuerte Seite
   const abruf = await p.evaluate(async () => {

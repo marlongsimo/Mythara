@@ -1,0 +1,33 @@
+# Erst-Download gegen die LIVE-Seite riftmere.de messen (leerer Speicher, echte Leitung), Windows und Linux.
+# Testsitzung nur im Browser, nichts wird in die Datenbank geschrieben. Ergebnis in der Zusammenfassung.
+name: Desktop-Live-Messung
+on:
+  push:
+    branches: ["claude/app-desktop"]
+    paths: [".github/workflows/desktop-live-messung.yml", "desktop/sw-probe/download-messung.cjs"]
+permissions:
+  contents: read
+jobs:
+  messen:
+    name: ${{ matrix.os == 'windows-latest' && 'Windows' || 'Linux' }} gegen riftmere.de
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: desktop/sw-probe
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Messen
+        shell: bash
+        working-directory: desktop/sw-probe
+        run: |
+          npm init -y > /dev/null && npm i --no-audit --no-fund playwright@1 > /dev/null && npx playwright install chromium > /dev/null
+          node download-messung.cjs 25 | tee messung.txt
+          { echo "### ${{ runner.os }} gegen riftmere.de"; grep -E "^(Angebot|SPEICHER|ERGEBNIS|ABRUF)" messung.txt | sed 's/^/    /'; } >> "$GITHUB_STEP_SUMMARY"
+          grep -q "fertig=true" messung.txt
