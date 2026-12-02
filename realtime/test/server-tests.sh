@@ -127,6 +127,7 @@ TESTS=(
   bildzeit
   jagd
   sammelbuch
+  aggro-osrs
   gruender
   reise-pause
   schmuck
