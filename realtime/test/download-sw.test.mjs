@@ -3,6 +3,7 @@
  * (eigener Ordner mit wenigen Dateien und eigener Versionsliste, echter HTTP-Dienst – Service Worker gehen an Playwrights route() vorbei).
  *  – Erstbesuch: „ez-download“ mit art „erst“, wartet; gesamt = alle Dateien für dieses Gerät (Rechner: volle .glb, Handy: .mobil.glb)
  *  – starten(): Fortschritt bis fertig, danach kommen die Dateien aus dem Speicher (der Dienst sieht keine Anfrage mehr, auch mit ?v=…)
+ *  – Erstbesuch über Pakete (echtzeit/pakete/*.rpk): kleine Dateien kommen gebündelt, nicht einzeln
  *  – in Abschnitten (?abschnitt=0: je Abschnitt eine Datei): weiter → nächstes „laden“, Fortschritt durchgehend (Chromium beendet ein Ereignis nach 5 Minuten)
  *  – Neuladen ohne Änderung: kein Ereignis, stand() null
  *  – Update: eine Datei geändert, eine entfernt → art „update“, klein: lädt ohne Nachfrage; die geänderte kommt neu, die entfernte wird aufgeräumt;
@@ -41,7 +42,10 @@ try {
   check(s && s.gesamt === rechner && s.dateien.gesamt === kopf.dateien - 1, `Rechner: ${s && s.gesamt} Bytes, ${s && s.dateien.gesamt} Dateien (ohne die Handy-Fassung)`);
   check(await p.evaluate(() => window.__ereignisse.length >= 1 && window.__ereignisse[0].wartet === true), "„ez-download“ kam mit wartet: true");
   check(!treffer.some((t) => t.startsWith("img/")), "vor starten() wird nichts geladen");
+  const vorStart = treffer.length;
   await p.evaluate(() => window.EZDownload.starten()); check(await warte(p, () => window.EZDownload.stand().fertig), "starten(): lädt bis fertig");
+  { const neu = treffer.slice(vorStart), pk = neu.filter((t) => t.startsWith("echtzeit/pakete/")), einzeln = neu.filter((t) => t.startsWith("img/"));
+    check(pk.length >= 1 && einzeln.length === 0, `Erstbesuch über Pakete: ${pk.length} Paket(e), ${einzeln.length} Einzelabrufe (Tempo, Leitstelle 02.12.)`); }
   s = await p.evaluate(() => window.EZDownload.stand()); check(s.geladen === s.gesamt && !s.fehler && s.dateien.fertig === s.dateien.gesamt, `Fortschritt am Ende vollständig (${s.geladen}/${s.gesamt}, ${s.dateien.fertig}/${s.dateien.gesamt})`);
   check(await p.evaluate(() => window.__ereignisse.filter((e) => e.fertig).length === 1), "genau ein Ereignis mit fertig: true");
   { const w = await p.evaluate(() => window.__weiter), fort = await p.evaluate(() => window.__ereignisse.filter((e) => !e.wartet).map((e) => e.geladen));
