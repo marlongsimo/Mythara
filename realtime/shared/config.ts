@@ -688,6 +688,13 @@ export const trefferchance = (a: number, d: number) => (a > d ? 1 - (d + 2) / (2
    ein von Hand gesetztes stufe zählt nicht mehr, sobald der Gegner Werte (v2) hat. Nur die Anzeige; das Gleichgewicht bleibt. ───────── */
 /** Stufe eines Gegners: aus seinen Werten; lp = sein Höchstleben (die Quest-Fassung eines Bosses hat weniger – Schnappschuss: max); ohne v2 die gesetzte Stufe */
 export const stufeVon = (art: string, lp?: number): number => { const M = MONSTER[art]; if (!M) return 1; return M.v2 ? gegnerStufe(M.v2, lp ?? M.lp) : M.stufe ?? 1; };
+/** Aggro wie in OSRS (Entscheidung des Nutzers 02.12.): ein Gegner greift einen Helden in der offenen Welt nur von selbst an, wenn dessen Kampfstufe höchstens doppelt
+ *  so hoch ist wie seine eigene Stufe. Bosse (und Instanzen, sim.ts) ausgenommen; aggressiv: false bleibt friedlich; aggroBisLevel gilt zusätzlich (strengere Grenze);
+ *  die Mooshocker nach „Der stille Rain“ (aggressivNach) greifen weiter unabhängig vom Level an. Zurück: bis zu welcher Kampfstufe er von selbst angreift (0 = nie, Infinity = immer) */
+export function aggroBisStufe(art: string): number { const M = MONSTER[art]; if (!M || M.aggressiv === false) return 0; if (M.boss) return Infinity;
+  const os = 2 * Math.max(1, Math.round(stufeVon(art))); return M.aggroBisLevel ? Math.min(os, M.aggroBisLevel - 1) : os; }
+/** Greift diese Gegnerart einen Helden dieser Kampfstufe von selbst an? */
+export const aggroGegen = (art: string, heldenlevel: number): boolean => heldenlevel <= aggroBisStufe(art);
 /* die gesetzte Stufe bleibt als planStufe (Stufe des Gebiets im Konzept, für die Planung und die Inhaltstests) */
 for (const art of Object.keys(MONSTER)) { const M = MONSTER[art]; if (M.v2) { M.planStufe = M.stufe; M.stufe = stufeVon(art); } }
 /* ───── Ausgabe 1: Gegnerfamilien für die Quest-Waffen (gegen: wild / untot, Quests 9d3174ba2). Hier gesetzt und nicht im Eintrag selbst –
