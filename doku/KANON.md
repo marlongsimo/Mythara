@@ -461,3 +461,6 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - **Rabenorden** will die Seelen sammeln und einen neuen Stern bauen. **Taube Splitter** = Kleingeld; **Splitterbinden erlöst** Seelenlichter. Splitterkraft = grün (violett nur verdorben beim Orden).
 - **Glaube**: der Wachende (Wacht, Kapellen) · alte Mächte (Waldgott, Linde, Gezeiten) · der Rabe (einst Seelenführer).
 - **Kapitel je Ausgabe** und „Was sich zu ändern lohnt“ (Pakete A/B/C) siehe Leitfaden.
+
+## Meister-Zeichen (Nutzer, 02.12.2026)
+- Skill auf Stufe 100 → Meister-Zeichen (Schulterstück, eigener Platz „Zeichen“), Serie der 15 Modelle vom Nutzer freigegeben. Konzept: `doku/konzepte/meister-zeichen.md`. Zeitpunkt noch offen (Vorschlag 18.01.).
