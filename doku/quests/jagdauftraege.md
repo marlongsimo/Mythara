@@ -45,3 +45,22 @@ Vorgabe des Nutzers (02.12.): Es gibt keinen XP-Bonus beim Abschluss, sondern 1,
 - **Systeme:** Schnittstelle (Tafel, drei Aufträge, Abschluss, Abbruch); liest `JAGD_MEISTERINNEN` (je `tafel` = Kennung in `JAGD_TAFELN`). Die Figuren sind keine Quest-Geber; sie tragen nur diese Texte.
 - **Welt/Integration:** Plätze der drei Tafeln und Figuren in Weidenhain, Grauwacht und Glutbrunn.
 - **Figuren:** gern später eigene Modelle; bis dahin die genannten.
+
+## Einführungsquest „Für die Wacht“ (`weidenhain_fuer_die_wacht`)
+
+Freigegeben von der Leitstelle am 02.12.
+
+| Was | Inhalt |
+|---|---|
+| Geberin | Runa Eschwald an der Jagdtafel in Weidenhain |
+| Voraussetzung | „Die gesperrte Straße“ |
+| Ablauf | an der Tafel einen Auftrag annehmen (`jagd_angenommen`), den Auftrag erfüllen (`jagd_fertig`), Abgabe bei Runa |
+| Lohn | 10 Jagdmarken (`belohnung.jagdmarken`), 100 Splitter, 1 QP |
+| Welt-Test | `realtime/test/fuer-die-wacht-welt.test.mjs` (Ports 8891/8892, `JAGD=an`, etwa 27 s) |
+
+Der Welt-Test spielt drei Fälle:
+- Lena nimmt an der Tafel einen Auftrag an.
+- Mia startet mit einem fast erfüllten Auftrag und braucht nur noch einen Abschuss.
+- Tom ohne Quest 1 ist die Gegenprobe.
+
+Ohne Tafel in `JAGD_TAFELN` endet der Test sofort grün.
