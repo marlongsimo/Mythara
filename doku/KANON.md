@@ -486,6 +486,7 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - **Keine Abklingzeit bei Teleports** (Nutzer 02.12.): Meister-Zeichen, Wegstein/Splitternetz, Reise-Schmuck. Heim-Teleport behält seine Abklingzeit (5 min). Keine Kampfsperre – Flucht per Teleport bleibt erlaubt. Umsetzung mit der nächsten passenden Ausgabe.
 
 ## Sammeln: Moment und Bankkisten (Nutzer, 02.12.2026)
-- Der **Moment** (Kernschlag, Riss, Strömung, Tau) kommt nur noch nach einem **erfolgreichen** Versuch – Level und Werkzeug sollen wieder mehr zählen. Mit Etappe 1.
-- **Bankkisten** an Sammel-Schwachstellen (Trainings-Leitfaden von Systeme), aber **nicht zu nah** am Sammelplatz – ein kurzer Weg bleibt. Welt setzt sie mit Etappe 1.
+- Der **Moment** (Kernschlag, Riss, Strömung, Tau) kommt nur noch nach einem **erfolgreichen** Versuch – Level und Werkzeug sollen wieder mehr zählen. **Zeitnah** (nicht erst 14.12.).
+- Schwachstellen beim Banken: **keine Kisten mitten im Nichts**. Je Ort: Sammelstelle näher an Siedlung/Bank, Teleport näher, oder Kiste nur wo es zur Welt passt (Lager, Weiler, Zunft). Skilling soll nicht geschenkt sein – echte Abwägung „fallen lassen für XP/h“ vs. „banken für Geld/Weiterverwertung“ (Richtwert: banken ≈ 70–80 % der XP/h). Zeitnah.
+- **Levelguides je Skill ins Wiki** (Daten von Systeme, Seiten von Integration).
 - Erkenntnis: Abklingzeiten bremsen kaum (0–3 %); Engpass ist der Weg zur Bank.
