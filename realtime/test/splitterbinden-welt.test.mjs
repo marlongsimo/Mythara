@@ -131,7 +131,9 @@ try {
     ws.on("open", () => { ws.send(JSON.stringify({ t: "anmeldung", token, geraet: "test-" + String(token).slice(4, 12).replace(/[^A-Za-z0-9]/g, "x") })); fertig(Z); }); });
   const zb = await kampf(TB, 33.5, 57); await schlaf(1500); const sch = zb.w.find((x) => x[2] === "zielscheibe");
   if (sch) { zb.ws.send(JSON.stringify({ t: "ziel", id: sch[0] })); await schlaf(3000); }
-  w = await reiben(ben, "weidenhain_linde"); check(sch && !w.ok && /Kampf/.test(w.text || ""), "Ben schießt auf die Zielscheibe: „Mitten im Kampf schweigt der Stein.“");
+  w = await reiben(ben, "weidenhain_linde");
+  if (process.env.REISE_OHNE_PAUSE === "an") check(sch && w.ok, "Schalter REISE_OHNE_PAUSE an: Ben springt mitten im Kampf weg (Flucht immer möglich, Nutzer 02.12.) " + (w.text || ""));
+  else check(sch && !w.ok && /Kampf/.test(w.text || ""), "Ben schießt auf die Zielscheibe: „Mitten im Kampf schweigt der Stein.“");
   { /* Essen und Trank im Kampf (Wunsch des Nutzers 1.12.): der Trank hat eine eigene Sperre von 3 Ticks, Essen im selben Takt geht trotzdem; außerhalb des Kampfs keine Trank-Sperre */
     const nimm = async (g) => { const i = ben.inv.rucksack.findIndex((x) => (typeof x === "string" ? x : x.g) === g); sende(ben, { t: "inv", tat: "trinken", i }); return (await warte(ben, (m) => m.t === "getrunken" || (m.t === "chat" && m.kanal === "system"), 3000)) || {}; };
     const t1 = await nimm("atemtrank_schwach"), t2 = await nimm("atemtrank_schwach"), e1 = await nimm("fischsuppe");

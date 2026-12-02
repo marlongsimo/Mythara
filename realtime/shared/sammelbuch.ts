@@ -38,7 +38,7 @@ export const SAMMEL_SEITEN: SammelSeite[] = seitenBauen();
 /** Alle Drop-Plätze (ein Gegenstand kann auf mehreren Seiten stehen, zählt aber einmal) */
 export const SAMMEL_DROPS: ReadonlySet<string> = new Set(SAMMEL_SEITEN.flatMap((s) => s.plaetze));
 /** Die Pet-Seite */
-export const SAMMEL_PETS: string[] = Object.keys(PETS);
+export const SAMMEL_PETS: string[] = Object.keys(PETS).filter((id) => !PETS[id].gruender); /* Gründer-Pet: kein Platz (Neue könnten ihn nie füllen) */
 
 /** Zählt diese gefallene Beute im Sammelbuch? */
 export const dropZaehlt = (g: string): boolean => SAMMEL_DROPS.has(g);

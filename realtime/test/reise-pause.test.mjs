@@ -2,6 +2,7 @@
  * Riftmere – Wegstein, Splitternetz und Reise-Schmuck ohne Abklingzeit (Entscheidung des Nutzers 02.12.; Schalter REISE_OHNE_PAUSE, Standard aus):
  *  – Schalter aus (Standard): 2 min wie bisher; an: nur 3 s Sperre gegen doppelte Sprünge beim Zonenwechsel
  *  – WEGSTEIN_PAUSE_MS (nur Tests) gewinnt immer; der Heim-Teleport ist davon nicht betroffen (5 min, server/src/welt.ts TELEPORT_PAUSE_MS)
+ *  – Schalter an: auch die Kampfsperre fällt weg („Eine Flucht sollte immer möglich sein.“)
  *  – der Server liest die Pause je Anfrage (Schalter greift ohne neue Logik)
  * Aufruf: node test/reise-pause.test.mjs
  */
@@ -14,7 +15,9 @@ check(W.REISE_OHNE_PAUSE === false, "Schalter im Code: aus (live erst mit einer 
 check(W.reisePauseMs() === 120000 && W.reisePauseMs("") === 120000 && W.reisePauseMs("aus") === 120000, "aus: 2 min wie bisher");
 check(W.reisePauseMs("an") === 3000 && W.REISE_SPERRE_MS === 3000, "an: nur 3 s Sperre");
 check(W.reisePauseMs("an", "4000") === 4000 && W.reisePauseMs("aus", "500") === 500, "WEGSTEIN_PAUSE_MS (Tests) gewinnt");
+check(W.reiseKampfGesperrt() === true && W.reiseKampfGesperrt("aus") === true && W.reiseKampfGesperrt("an") === false, "Kampfsperre: aus wie heute; an: Flucht immer möglich (Nutzer 02.12.)");
 const src = readFileSync(new URL("../server/src/welt.ts", import.meta.url), "utf8");
 check((src.match(/\+ wegsteinPause\(\) - jetzt/g) || []).length === 2, "Wegstein/Splitternetz und Schmuck lesen die Pause je Anfrage");
 check(/TELEPORT_PAUSE_MS = Number\(process\.env\.TELEPORT_PAUSE_MS \|\| 5 \* 60 \* 1000\)/.test(src), "Heim-Teleport behält 5 min (Nutzer 02.12.)");
+check((src.match(/reiseKampfGesperrt\(process\.env\.REISE_OHNE_PAUSE\) && kampfPruefer\(s\.nutzer\)/g) || []).length === 2, "Wegstein/Splitternetz und Schmuck prüfen den Kampf nur mit Schalter aus");
 console.log(f ? `\n${f} Fehler` : "\nAlles grün"); process.exit(f ? 1 : 0);
