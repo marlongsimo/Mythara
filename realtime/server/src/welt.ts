@@ -26,7 +26,7 @@ import { ORTREIHE } from "../../shared/karten";
 import { WELTREGIONEN } from "../../shared/weltzonen";
 import { Held, heldPruefen, satzVon } from "../../shared/aussehen";
 import { questsLaden, questHoeren, reden, antworten, abholen, gespraechEnde, dingTat, untersucht, betreten, regionGesperrt, punkte, questStand, schalter } from "./quests";
-import { wegZiel, reisePauseMs, REISE_SPERRE_MS, HEIM, type WegZiel } from "../../shared/wegstein";
+import { wegZiel, reisePauseMs, reiseKampfGesperrt, REISE_SPERRE_MS, HEIM, type WegZiel } from "../../shared/wegstein";
 import { wegzielFrei } from "../../shared/quests";
 import { faehreAnfrage } from "./faehre";
 import { schiffAnfrage } from "./schiffe";
@@ -385,7 +385,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       if (ankerholmLaeuft(s.nutzer)) { nein(INSEL_TEXT); return; }
       const inv = inventarVon(s.nutzer), f = inv && Number.isInteger(e.fach) ? inv.rucksack[e.fach as number] : null, g = !inv ? "" : typeof e.platz === "string" ? inv.angelegt[e.platz as Platz] || "" : f ? fachG(f) : "";
       const z = g && REISE_SCHMUCK[g] ? REISE_SCHMUCK[g].ziele.find((x) => x.id === ziel) : undefined; if (!z) { nein(g && REISE_SCHMUCK[g] ? "Dorthin führt dieser Schmuck nicht." : "Damit kann man nicht reisen."); return; }
-      if (kampfPruefer(s.nutzer)) { nein("Mitten im Kampf schweigt der Schmuck."); return; }
+      if (reiseKampfGesperrt(process.env.REISE_OHNE_PAUSE) && kampfPruefer(s.nutzer)) { nein("Mitten im Kampf schweigt der Schmuck."); return; }
       { const rest = (wegsteinZuletzt.get(s.nutzer) || 0) + wegsteinPause() - jetzt; if (rest > 0) { nein(wegsteinPause() <= REISE_SPERRE_MS ? "Du bist noch unterwegs." : `Die Splitter sind noch warm – in ${Math.ceil(rest / 1000)} s geht es wieder.`, rest); return; } }
       const r = reiseNehmen(H.sb, s.nutzer, { platz: e.platz, fach: e.fach }); if (typeof r === "string") { nein(r); return; }
       const nu = s.nutzer, o = reiseStelle(z, (x) => schalter(nu, x)); /* Grauwacht: vor dem Tor, bis die Burg ausgebaut ist */
@@ -412,7 +412,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       const netz = splitternetzAn(process.env.SPLITTERNETZ), st = netz ? splitterstein(ziel) : undefined; /* Etappe 1 (Entwurf): das Splitternetz statt der alten Ziele */
       const z = netz ? (st && steinGesetzt(st) ? { id: st.id, name: st.name, x: st.x!, y: st.y!, region: st.region, sperre: st.sperre } : undefined) : wegZiel(ziel); if (!z) { nein(st ? st.sperre : "Diesen Ort kennt der Stein nicht."); return; }
       if (netz ? !steinFreiFuer(s.nutzer, st!) : !wegzielFrei((id) => questStand(s!.nutzer, id), z as WegZiel)) { nein(z.sperre); return; }
-      if (kampfPruefer(s.nutzer)) { nein("Mitten im Kampf schweigt der Stein."); return; }
+      if (reiseKampfGesperrt(process.env.REISE_OHNE_PAUSE) && kampfPruefer(s.nutzer)) { nein("Mitten im Kampf schweigt der Stein."); return; }
       { const rest = (wegsteinZuletzt.get(s.nutzer) || 0) + wegsteinPause() - jetzt; if (rest > 0) { nein(wegsteinPause() <= REISE_SPERRE_MS ? "Du bist noch unterwegs." : `Der Stein ist noch warm – in ${Math.ceil(rest / 1000)} s ruft er wieder.`, rest); return; } }
       const frei = karte && reisekarteNutzen(H.sb, s.nutzer);
       if (!frei && !ladungAbziehen(H.sb, s.nutzer, "wegstein")) { nein("Der Wegstein ist leer. Lade ihn am Bindestein an der Linde in Weidenhain – 2 Splitter je Ladung."); return; }
