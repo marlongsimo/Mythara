@@ -26,7 +26,7 @@ import { inventareAlleSichern, aufnehmen as invAufnehmen } from "./inventar";
 import { tempoMal } from "../../shared/wirkungen";
 import { todAn, todArtBei, todBuchen, haufenVon, meldungMerken } from "./tod";
 import { statStarten, statZaehlen, statXp, statBuchen, toeterVon } from "./statistik";
-import { weltVerbindung, wegsteinZielNehmen, stelleMerken , aussehenJe, imKampfPruefer, heilenMit, trankExtraMit, kampfTaktMit, weltOnline, stufeSetzen, belegtAbweisen, systemAn, VOLLES_LEBEN } from "./welt";
+import { weltVerbindung, wegsteinZielNehmen, streuenMit, stelleMerken , aussehenJe, imKampfPruefer, heilenMit, trankExtraMit, kampfTaktMit, weltOnline, stufeSetzen, belegtAbweisen, systemAn, VOLLES_LEBEN } from "./welt";
 import * as Sitz from "./sitz";
 import { trankHeilungBei } from "../../shared/gegenstaende";
 import { HeldV1, heldV1Lesen, angelegtPruefen, kampfwerteVon, v1Takt, stilPruefen } from "./kampfv1";
@@ -91,6 +91,9 @@ heldXpSetzen((nutzer) => { for (const Z of zonen.values()) for (const p of Z.spi
 /* Kräuterkunde (#133): Atemtrank gibt sofort Ausdauer, Moorfeuer (stark) kostet LP beim Trinken – am Helden der Kampfwelt */
 trankExtraMit((nutzer, ausdauer, kostet) => { for (const Z of zonen.values()) for (const p of Z.spieler) { if (!p.kampf || p.kampf.nutzer !== nutzer || !p.heldId) continue; const h = Z.sim.nach(p.heldId); if (!h || h.tot) continue;
   if (ausdauer && h.ausdauer) h.ausdauer.wert = h.ausdauer.wert + ausdauer; if (kostet) h.lp = Math.max(1, h.lp - kostet); return; } });
+/* Teleport-Streuung (welt.ts, Bot-Schutz): in der offenen Kampfwelt würfeln, mit ihren Gegnern */
+streuenMit((x, y) => { const K = KARTEN.welt, U = K && K.ursprung; if (!U) return { x, y }; const Z = zonen.get("welt");
+  const sim = (Z || zoneHolen("welt", "welt")).sim; /* keine offene Welt: jetzt eröffnen (der Held kommt gleich hinein) */ const q = sim.ankunftStreuen({ x: x - U[0], y: y - U[1] }); return { x: q.x + U[0], y: q.y + U[1] }; });
 kampfTaktMit((nutzer) => { for (const Z of zonen.values()) for (const p of Z.spieler) { if (!p.kampf || p.kampf.nutzer !== nutzer || !p.heldId) continue; const h = Z.sim.nach(p.heldId); if (h && !h.tot) angriffVerzoegern(h); return; } });
 heilenMit(async (nutzer, v) => {
   for (const Z of zonen.values()) for (const p of Z.spieler) { if (!p.kampf || p.kampf.nutzer !== nutzer || !p.heldId || p.zoneWeg) continue; const h = Z.sim.nach(p.heldId); if (!h || h.tot) continue;
@@ -103,12 +106,14 @@ heilenMit(async (nutzer, v) => {
   const n = trankHeilungBei(v, jetzt, max); if (n <= 0) return { fehler: VOLLES_LEBEN };
   return { n, lp: jetzt + n, max, anwenden: () => { const neu = Math.min(max, jetzt + n), voll = neu >= max; if (voll) lebenJe.delete(nutzer); else lebenJe.set(nutzer, { lp: neu, zeit: Date.now() });
     void sb("/rest/v1/rpc/rpg_held_lp_setzen", { method: "POST", body: JSON.stringify({ p_user: nutzer, p_lp: voll ? null : neu }) }).catch((e) => console.error("LP speichern:", (e as Error).message)); } }; });
+/** Die gemeinsame Zone eines Gebiets holen – beim ersten Mal eröffnen (die Karte setzen, Gegner an ihre Lager) */
+function zoneHolen(karte: string, ort: string): Zone { let Z = zonen.get(karte); if (Z) return Z; const eigen = Boolean(KARTEN[karte] && KARTEN[karte].ursprung); /* Weltzonen: Gegner mit ihren eigenen Werten (Kampfregeln v1) */
+  setzeKarte(KARTEN[karte], FEIN); setzeStaerke(ORTSTUFE[ort] || 1, 1); for (const k of Object.keys(HELDENSTUFE)) delete HELDENSTUFE[k]; for (const k of Object.keys(HELDENEP)) delete HELDENEP[k];
+    Z = { karte, sim: Sim.welt((Date.now() ^ (Math.random() * 1e9)) >>> 0, undefined, eigen), spieler: new Set(), leerSeit: Date.now() /* ohne Spieler (Teleport-Streuung) schließt sie nach 2 min */ }; { const U = KARTEN[karte] && KARTEN[karte].ursprung; if (U) { Z.sim.ursprung = [U[0], U[1]]; const sim = Z.sim; if (WIND.regionen.length) sim.windBei = (x, y) => WIND.regionen.includes(weltRegionBei(U[0] + x, U[1] + y)); } } /* Instanzen, Türen, Heilorte stehen in Weltfeldern */
+  zonen.set(karte, Z); console.log("Welt: Zone", karte, "eröffnet"); return Z; }
 /** Einen Spieler in die gemeinsame Welt eines Gebiets setzen (die Zone entsteht beim ersten Spieler) – jede Person nur einmal */
 function zoneBetreten(p: Platz, karte: string, ort: string, typ: string, epWert: number, name: string, wo?: { x: number; y: number }): void {
-  let Z = zonen.get(karte); const eigen = Boolean(KARTEN[karte] && KARTEN[karte].ursprung); /* Weltzonen: Gegner mit ihren eigenen Werten (Kampfregeln v1) */
-  if (!Z) { setzeKarte(KARTEN[karte], FEIN); setzeStaerke(ORTSTUFE[ort] || 1, 1); for (const k of Object.keys(HELDENSTUFE)) delete HELDENSTUFE[k]; for (const k of Object.keys(HELDENEP)) delete HELDENEP[k];
-    Z = { karte, sim: Sim.welt((Date.now() ^ (Math.random() * 1e9)) >>> 0, undefined, eigen), spieler: new Set(), leerSeit: 0 }; { const U = KARTEN[karte] && KARTEN[karte].ursprung; if (U) { Z.sim.ursprung = [U[0], U[1]]; const sim = Z.sim; if (WIND.regionen.length) sim.windBei = (x, y) => WIND.regionen.includes(weltRegionBei(U[0] + x, U[1] + y)); } } /* Instanzen, Türen, Heilorte stehen in Weltfeldern */
-    zonen.set(karte, Z); console.log("Welt: Zone", karte, "eröffnet"); }
+  const Z = zoneHolen(karte, ort);
   const nutzer = p.kampf && p.kampf.nutzer;
   /* Jede Person nur einmal (das neue Gerät übernimmt). Im selben Gebiet übernimmt die neue Verbindung den stehenden Helden samt Leben, Stelle und Kampf –
      so rettet Neu-Einloggen nicht aus dem Kampf. In einem anderen Gebiet: ein stehender (abgebrochener) Held geht jetzt, eine offene Verbindung am Gebietsrand
