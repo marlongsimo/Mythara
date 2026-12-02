@@ -15,13 +15,19 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const sw = self as any;
-const SPEICHER = "rift-dateien", META = "rift-meta", GLEICHZEITIG = 6;
-type Eintrag = [string, number, string, number];
-interface Liste { stand: string; handy: number; rechner: number; dateien: number; liste: Eintrag[] }
+/* Einzeldateien zugleich: gleichzeitig() (unten); PAKETE_ZUGLEICH: Pakete zugleich (Leitstelle 02.12.: mit 6 begrenzte die Latenz – 18 600 Dateien, meist unter 16 KB) */
+const SPEICHER = "rift-dateien", META = "rift-meta", PAKETE_ZUGLEICH = 4;
+/** Einzeldateien zugleich: 32 (Entscheidung des Nutzers 02.12.; gemessen über HTTP/2, echte Dateien, 250 Mbit/s, 100 ms: 6 → 321 s, 16 → 121 s, 32 → 63 s, Pakete → 16,5 s) */
+const gleichzeitig = (): number => 32;
+/** [pfad, Bytes, Prüfsumme, Gerät, Paket?] – Paket: Index in Liste.pakete (werkzeug/download-liste.mjs) */
+type Eintrag = [string, number, string, number, number?];
+/** [pfad, Bytes, Gerät, Anzahl Dateien] */
+type Paket = [string, number, number, number];
+interface Liste { stand: string; handy: number; rechner: number; dateien: number; pakete?: Paket[]; /** woher die Pakete kommen (z. B. Cloudflare R2, ASSET_BASIS beim Bauen); fehlt: die Seite selbst */ paketBasis?: string; liste: Eintrag[] }
 
 /** die Wurzel der Seite (eine Ebene über echtzeit/) */
 const WURZEL = new URL("../", sw.registration.scope).href;
-let liste: Map<string, Eintrag> | null = null, stand = "", pruefung: Promise<void> | null = null, laedt = false;
+let liste: Map<string, Eintrag> | null = null, pakete: Paket[] = [], paketBasis = "", stand = "", pruefung: Promise<void> | null = null, laedt = false;
 /** was im Speicher liegt: Pfad → Prüfsumme (gemerkt in META „index“, damit nicht jedes Mal 18 000 Einträge gelesen werden) */
 let index: Map<string, string> | null = null, indexUhr = 0;
 async function indexDa(): Promise<Map<string, string>> { if (index) return index; const m = (await metaLesen("index")) as Record<string, string> | null;
@@ -31,7 +37,7 @@ function indexSetzen(p: string, h: string | null): void { if (!index) return; if
 
 const metaLesen = async (k: string): Promise<any> => { const r = await (await caches.open(META)).match(WURZEL + "__meta/" + k); return r ? r.json() : null; };
 const metaSchreiben = async (k: string, v: unknown): Promise<void> => { await (await caches.open(META)).put(WURZEL + "__meta/" + k, new Response(JSON.stringify(v), { headers: { "content-type": "application/json" } })); };
-function setzen(l: Liste): void { liste = new Map(l.liste.map((e) => [e[0], e])); stand = l.stand; }
+function setzen(l: Liste): void { liste = new Map(l.liste.map((e) => [e[0], e])); pakete = l.pakete || []; paketBasis = typeof l.paketBasis === "string" && /^https:\/\//.test(l.paketBasis) ? l.paketBasis.replace(/\/?$/, "/") : ""; stand = l.stand; }
 /** die Liste aus dem Speicher (nach einem Neustart des Service Workers) */
 async function listeDa(): Promise<void> { if (liste || aus) return; const l = (await metaLesen("liste")) as Liste | null; if (l && !liste) setzen(l); }
 /** Stand beim Server fragen; neue Liste holen und sofort gelten lassen */
@@ -75,21 +81,47 @@ async function fehlend(geraet: string): Promise<{ fehlt: Eintrag[]; gesamt: numb
   const da = await indexDa(), fehlt = [...liste.values()].filter((e) => passt(e, geraet) && da.get(e[0]) !== e[2]);
   return { fehlt, gesamt: fehlt.reduce((n, e) => n + e[1], 0), installiert: Boolean(await metaLesen("installiert")) }; }
 const anAlle = async (m: unknown): Promise<void> => { for (const c of await sw.clients.matchAll({ includeUncontrolled: true, type: "window" })) c.postMessage(m); };
+/** Inhaltsart nach der Endung (Dateien aus Paketen haben keine Kopfzeilen vom Server) */
+const ART: Record<string, string> = { js: "text/javascript", mjs: "text/javascript", json: "application/json", html: "text/html", css: "text/css", webp: "image/webp", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg",
+  svg: "image/svg+xml", gif: "image/gif", glb: "model/gltf-binary", gltf: "model/gltf+json", bin: "application/octet-stream", mp3: "audio/mpeg", ogg: "audio/ogg", wav: "audio/wav", wasm: "application/wasm", woff2: "font/woff2", woff: "font/woff", ttf: "font/ttf", txt: "text/plain" };
+const artVon = (p: string): string => ART[(p.split(".").pop() || "").toLowerCase()] || "application/octet-stream";
+/** ein Paket laden und die Dateien daraus einzeln speichern, die gebraucht werden (wollen: Pfad → Eintrag). Zurück: gespeicherte Einträge (der Rest wird einzeln nachgeholt) */
+async function paketLaden(pk: Paket, wollen: Map<string, Eintrag>): Promise<Eintrag[]> {
+  const r = await fetch((paketBasis || WURZEL) + pk[0], { cache: "no-cache", mode: "cors" }); /* Pakete können von einer anderen Quelle kommen (paketBasis) */ if (!r.ok) throw new Error(String(r.status)); const b = await r.arrayBuffer(), v = new DataView(b);
+  if (b.byteLength < 8 || String.fromCharCode(v.getUint8(0), v.getUint8(1), v.getUint8(2), v.getUint8(3)) !== "RPK1") throw new Error("kein Paket");
+  const kl = v.getUint32(4, true), kopf = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, kl))) as [string, number, string][];
+  const s = await caches.open(SPEICHER); await indexDa(); const aus: Eintrag[] = []; let o = 8 + kl; const auftraege: Promise<void>[] = [];
+  for (const [p, n] of kopf) { const e = wollen.get(p), von = o; o += n; if (!e || e[1] !== n) continue;
+    auftraege.push((async () => { const teil = b.slice(von, von + n), h = await pruefsumme(teil); if (h !== e[2]) return; /* veraltet im Paket: einzeln nachholen */
+      await s.put(schluessel(p), new Response(teil, { status: 200, headers: { "content-type": artVon(p), "content-length": String(n), "x-rift-h": h } })); indexSetzen(p, h); aus.push(e); })()); }
+  await Promise.all(auftraege); return aus; }
 /** Laden in Abschnitten (App & Desktop 02.12.: Chromium beendet ein einzelnes Ereignis nach 5 Minuten – Android-WebView brach genau bei 300 s ab):
  *  ein „laden“ arbeitet höchstens ABSCHNITT_MS, meldet dann weiter: true, und die Seite schickt das nächste „laden“ (jedes Ereignis hat wieder 5 Minuten).
- *  bisher: Stand des ganzen Downloads aus den Abschnitten davor (für einen durchgehenden Fortschritt). */
+ *  bisher: Stand des ganzen Downloads aus den Abschnitten davor (für einen durchgehenden Fortschritt).
+ *  Pakete (Leitstelle 02.12., Tempo): fehlt von einem Paket mindestens die Hälfte (Erstbesuch), kommt das ganze Paket; sonst (Update) die Dateien einzeln. */
 const ABSCHNITT_MS = 90_000;
 interface Bisher { gesamt: number; geladen: number; fertig: number; dateien: number }
 async function laden(geraet: string, bisher: Bisher | null = null, abschnittMs = ABSCHNITT_MS): Promise<void> { if (laedt) return; laedt = true;
   try { const f0 = await fehlend(geraet), fehlt = f0.fehlt, n = fehlt.length, b0 = bisher || { gesamt: f0.gesamt, geladen: 0, fertig: 0, dateien: n };
     const gesamt = Math.max(b0.gesamt, b0.geladen + f0.gesamt), dateienGesamt = Math.max(b0.dateien, b0.fertig + n), bis = Date.now() + abschnittMs;
-    let geladen = b0.geladen, fertig = b0.fertig, fehler = 0, zuletzt = 0, i = 0, diesmal = 0;
+    let geladen = b0.geladen, fertig = b0.fertig, fehler = 0, zuletzt = 0, diesmal = 0;
     const melden = (ende = false) => { const j = Date.now(); if (!ende && j - zuletzt < 250) return; zuletzt = j; void anAlle({ t: "rift-download", gesamt, geladen, dateien: { fertig, gesamt: dateienGesamt }, fertig: ende, fehler: ende && fehler ? `${fehler} Dateien konnten nicht geladen werden.` : undefined }); };
     melden(true && n === 0);
-    const arbeiter = async () => { while (i < n && (i === 0 || Date.now() < bis)) { const e = fehlt[i++]; diesmal++; /* nach ABSCHNITT_MS keine neue Datei mehr anfangen */ for (let v = 0; v < 3; v++) { try { const r = await holen(e[0], e); if (!r.ok && r.status !== 404) throw new Error(String(r.status)); break; } catch { if (v === 2) fehler++; else await new Promise((ok) => setTimeout(ok, 800 * (v + 1))); } }
+    /* Aufträge: zuerst die Pakete, in denen mindestens die Hälfte fehlt, dann die übrigen Dateien einzeln */
+    const jePaket = new Map<number, Map<string, Eintrag>>();
+    for (const e of fehlt) if (e[4] !== undefined && pakete[e[4]]) { let m = jePaket.get(e[4]); if (!m) jePaket.set(e[4], (m = new Map())); m.set(e[0], e); }
+    const paketAuftraege: [Paket, Map<string, Eintrag>][] = [], imPaket = new Set<string>();
+    for (const [k, m] of jePaket) if (m.size >= Math.ceil(pakete[k][3] / 2)) { paketAuftraege.push([pakete[k], m]); for (const p of m.keys()) imPaket.add(p); }
+    const einzeln: Eintrag[] = fehlt.filter((e) => !imPaket.has(e[0]));
+    let ip = 0, ie = 0; const zeitDa = () => diesmal === 0 || Date.now() < bis; /* nach ABSCHNITT_MS keinen neuen Auftrag mehr anfangen */
+    const paketArbeiter = async () => { while (ip < paketAuftraege.length && zeitDa()) { const [pk, m] = paketAuftraege[ip++]; diesmal++; let da: Eintrag[] = [];
+      for (let v = 0; v < 3; v++) { try { da = await paketLaden(pk, m); break; } catch { if (v < 2) await new Promise((ok) => setTimeout(ok, 800 * (v + 1))); } }
+      const gesehen = new Set(da.map((e) => e[0])); for (const e of da) { geladen += e[1]; fertig++; } for (const e of m.values()) if (!gesehen.has(e[0])) einzeln.push(e); /* was fehlte: einzeln */ melden(); } };
+    const arbeiter = async () => { for (;;) { if (ie >= einzeln.length) { if (ip >= paketAuftraege.length || !zeitDa()) return; await new Promise((ok) => setTimeout(ok, 50)); continue; } if (!zeitDa()) return;
+      const e = einzeln[ie++]; diesmal++; for (let v = 0; v < 3; v++) { try { const r = await holen(e[0], e); if (!r.ok && r.status !== 404) throw new Error(String(r.status)); break; } catch { if (v === 2) fehler++; else await new Promise((ok) => setTimeout(ok, 800 * (v + 1))); } }
       geladen += e[1]; fertig++; melden(); } };
-    await Promise.all(Array.from({ length: GLEICHZEITIG }, arbeiter));
-    if (i < n && diesmal > 0) { void anAlle({ t: "rift-download", gesamt, geladen, dateien: { fertig, gesamt: dateienGesamt }, fertig: false, weiter: true, bisher: { gesamt, geladen, fertig, dateien: dateienGesamt } }); return; } /* Abschnitt um: die Seite schickt das nächste „laden“ */
+    await Promise.all([...Array.from({ length: PAKETE_ZUGLEICH }, paketArbeiter), ...Array.from({ length: gleichzeitig() }, arbeiter)]);
+    if ((ip < paketAuftraege.length || ie < einzeln.length) && diesmal > 0) { void anAlle({ t: "rift-download", gesamt, geladen, dateien: { fertig, gesamt: dateienGesamt }, fertig: false, weiter: true, bisher: { gesamt, geladen, fertig, dateien: dateienGesamt } }); return; } /* Abschnitt um: die Seite schickt das nächste „laden“ */
     if (!fehler) { await metaSchreiben("installiert", { stand, geraet, zeit: Date.now() }); await aufraeumen(); }
     melden(true); }
   finally { laedt = false; } }
