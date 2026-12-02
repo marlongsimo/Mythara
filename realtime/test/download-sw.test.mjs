@@ -56,6 +56,9 @@ try {
   check(await p.evaluate(() => window.EZDownload.stand() === null && window.__ereignisse.length === 0), "Neuladen ohne Änderung: kein Ereignis, stand() null");
   treffer.length = 0; const inhalt = await p.evaluate(() => fetch("../img/figuren-echt3d/npc.b.glb?v=123").then((r) => r.text()));
   check(inhalt.startsWith("B-alt") && !treffer.some((t) => t.startsWith("img/")), "Dateien kommen aus dem Speicher – kein Abruf beim Dienst, auch mit ?v=…");
+  { const c = await p.evaluate(async () => { const r = await fetch("../img/objekte3d/c.glb"); const t = await r.text(); return { n: t.length, ok: /^C+$/.test(t), art: r.headers.get("content-type") }; });
+    const ps = await p.evaluate(async () => (await (await caches.open("rift-pakete")).keys()).length);
+    check(c.n === 3000 && c.ok && c.art === "model/gltf-binary" && ps >= 1, `aus dem Paket herausgeschnitten: richtiger Inhalt (${c.n} Bytes) und Art (${c.art}); ${ps} Pakete ganz abgelegt (Plan B, Windows)`); }
   /* Update: b geändert, c entfernt */
   schreib("img/figuren-echt3d/npc.b.glb", "B-neu".repeat(2000)); schreib("img/welt/d.webp", "E".repeat(120)); /* d holt die Seite nicht selbst – bleibt also fürs Nachladen übrig */ rmSync(join(W, "img/objekte3d/c.glb")); kopf = listeSchreiben(W, true);
   treffer.length = 0; await p.reload(); const frisch = await p.evaluate(() => fetch("../img/figuren-echt3d/npc.b.glb").then((r) => r.text()));

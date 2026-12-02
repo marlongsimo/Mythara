@@ -16,7 +16,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const sw = self as any;
 /* Einzeldateien zugleich: gleichzeitig() (unten); PAKETE_ZUGLEICH: Pakete zugleich (Leitstelle 02.12.: mit 6 begrenzte die Latenz – 18 600 Dateien, meist unter 16 KB) */
-const SPEICHER = "rift-dateien", META = "rift-meta", PAKETE_ZUGLEICH = 4;
+const SPEICHER = "rift-dateien", META = "rift-meta", PAKETSPEICHER = "rift-pakete", PAKETE_ZUGLEICH = 4;
 /** Einzeldateien zugleich: 32 (Entscheidung des Nutzers 02.12.; gemessen über HTTP/2, echte Dateien, 250 Mbit/s, 100 ms: 6 → 321 s, 16 → 121 s, 32 → 63 s, Pakete → 16,5 s) */
 const gleichzeitig = (): number => 32;
 /** [pfad, Bytes, Prüfsumme, Gerät, Paket?] – Paket: Index in Liste.pakete (werkzeug/download-liste.mjs) */
@@ -31,9 +31,18 @@ let liste: Map<string, Eintrag> | null = null, pakete: Paket[] = [], paketBasis 
 /** was im Speicher liegt: Pfad → Prüfsumme (gemerkt in META „index“, damit nicht jedes Mal 18 000 Einträge gelesen werden) */
 let index: Map<string, string> | null = null, indexUhr = 0;
 async function indexDa(): Promise<Map<string, string>> { if (index) return index; const m = (await metaLesen("index")) as Record<string, string> | null;
-  if (m) index = new Map(Object.entries(m)); else { index = new Map(); const s = await caches.open(SPEICHER); for (const q of await s.keys()) { const r = await s.match(q); if (r) index.set(pfadVon(q.url), r.headers.get("x-rift-h") || ""); } }
+  if (m) index = new Map(Object.entries(m)); else { index = new Map(); for (const [p, o] of await paketOrtDa()) index.set(p, o[3]); const s = await caches.open(SPEICHER); for (const q of await s.keys()) { const r = await s.match(q); if (r) index.set(pfadVon(q.url), r.headers.get("x-rift-h") || ""); } }
   return index; }
-function indexSetzen(p: string, h: string | null): void { if (!index) return; if (h === null) index.delete(p); else index.set(p, h); clearTimeout(indexUhr); indexUhr = setTimeout(() => { if (index) void metaSchreiben("index", Object.fromEntries(index)); }, 1500) as unknown as number; }
+function indexSetzen(p: string, h: string | null): void { if (!index) return; if (h === null) index.delete(p); else index.set(p, h); clearTimeout(indexUhr); indexUhr = setTimeout(() => { if (index) void metaSchreiben("index", Object.fromEntries(index)); if (paketOrt) void metaSchreiben("paketort", Object.fromEntries(paketOrt)); }, 1500) as unknown as number; }
+/* Plan B (App & Desktop 02.12.: 17 000 einzelne cache.put brauchen unter Windows/WebView2 77 s): Pakete werden ganz abgelegt (PAKETSPEICHER, Schlüssel __paket/<name>),
+   eine Datei daraus wird beim Abruf herausgeschnitten. paketOrt: Pfad → [Paket, Anfang, Länge, Prüfsumme] (gemerkt in META „paketort“) */
+let paketOrt: Map<string, [string, number, number, string]> | null = null;
+async function paketOrtDa(): Promise<Map<string, [string, number, number, string]>> { if (paketOrt) return paketOrt; const m = (await metaLesen("paketort")) as Record<string, [string, number, number, string]> | null; paketOrt = new Map(m ? Object.entries(m) : []); return paketOrt; }
+const paketSchluessel = (name: string): string => WURZEL + "__paket/" + name;
+/** die zuletzt gebrauchten Pakete als Blob (vom Gerätespeicher, nicht im Arbeitsspeicher kopiert) */
+const blobs = new Map<string, Blob>();
+async function paketBlob(name: string): Promise<Blob | null> { const da = blobs.get(name); if (da) { blobs.delete(name); blobs.set(name, da); return da; }
+  const r = await (await caches.open(PAKETSPEICHER)).match(paketSchluessel(name)); if (!r) return null; const b = await r.blob(); blobs.set(name, b); if (blobs.size > 8) blobs.delete(blobs.keys().next().value as string); return b; }
 
 const metaLesen = async (k: string): Promise<any> => { const r = await (await caches.open(META)).match(WURZEL + "__meta/" + k); return r ? r.json() : null; };
 const metaSchreiben = async (k: string, v: unknown): Promise<void> => { await (await caches.open(META)).put(WURZEL + "__meta/" + k, new Response(JSON.stringify(v), { headers: { "content-type": "application/json" } })); };
@@ -46,13 +55,13 @@ function standPruefen(): Promise<void> { if (pruefung) return pruefung;
       if (s && s.aus) { await abschalten(); return; } if (s && s.stand && s.stand !== stand) { const l = (await (await fetch(WURZEL + "echtzeit/download-liste.json", { cache: "no-store" })).json()) as Liste; setzen(l); await metaSchreiben("liste", l); } }
     catch { /* ohne Netz: die gespeicherte Liste gilt */ } finally { pruefung = null; } })(); return pruefung; }
 let aus = false;
-async function abschalten(): Promise<void> { aus = true; liste = null; stand = ""; index = null; await caches.delete(SPEICHER); await caches.delete(META); await sw.registration.unregister(); }
+async function abschalten(): Promise<void> { aus = true; liste = null; stand = ""; index = null; paketOrt = null; blobs.clear(); await caches.delete(SPEICHER); await caches.delete(PAKETSPEICHER); await caches.delete(META); await sw.registration.unregister(); }
 
 /** Pfad ab der Wurzel (ohne Abfrage) oder "" für fremde Adressen */
 const pfadVon = (url: string): string => { if (aus || !url.startsWith(WURZEL)) return ""; const u = new URL(url); return decodeURIComponent(u.pathname.slice(new URL(WURZEL).pathname.length)); };
 const schluessel = (p: string): string => WURZEL + p;
 /** Prüfsumme (SHA-1, 12 Zeichen) wie beim Bauen */
-async function pruefsumme(b: ArrayBuffer): Promise<string> { const h = new Uint8Array(await crypto.subtle.digest("SHA-1", b)); let s = ""; for (let i = 0; i < 6; i++) s += h[i].toString(16).padStart(2, "0"); return s; }
+async function pruefsumme(b: ArrayBuffer | Uint8Array<ArrayBuffer>): Promise<string> { const h = new Uint8Array(await crypto.subtle.digest("SHA-1", b)); let s = ""; for (let i = 0; i < 6; i++) s += h[i].toString(16).padStart(2, "0"); return s; }
 /** vom Netz holen, prüfen und speichern; zurück: die Antwort für die Seite */
 async function holen(p: string, e: Eintrag): Promise<Response> {
   const r = await fetch(schluessel(p), { cache: "no-cache" }); if (!r.ok) return r;
@@ -60,7 +69,9 @@ async function holen(p: string, e: Eintrag): Promise<Response> {
   /* passt die Prüfsumme nicht (der Server lieferte noch die alte Fassung), wird sie trotzdem gezeigt, aber mit ihrer echten Summe gemerkt – beim nächsten Mal neu */
   const antwort = new Response(b, { status: r.status, statusText: r.statusText, headers: kopf }); void e;
   if (aus) return antwort; try { await indexDa(); await (await caches.open(SPEICHER)).put(schluessel(p), antwort.clone()); indexSetzen(p, h); } catch { /* Speicher voll: dann eben ohne */ } return antwort; }
-async function ausSpeicher(p: string, e: Eintrag): Promise<Response | null> { const r = await (await caches.open(SPEICHER)).match(schluessel(p)); return r && r.headers.get("x-rift-h") === e[2] ? r : null; }
+async function ausSpeicher(p: string, e: Eintrag): Promise<Response | null> { const r = await (await caches.open(SPEICHER)).match(schluessel(p)); if (r && r.headers.get("x-rift-h") === e[2]) return r;
+  const o = (await paketOrtDa()).get(p); if (!o || o[3] !== e[2]) return null; const b = await paketBlob(o[0]); if (!b) return null; /* aus dem Paket herausschneiden */
+  return new Response(b.slice(o[1], o[1] + o[2]), { status: 200, headers: { "content-type": artVon(p), "content-length": String(o[2]), "x-rift-h": o[3] } }); }
 
 sw.addEventListener("install", () => { sw.skipWaiting(); });
 sw.addEventListener("activate", (ev: any) => { ev.waitUntil(sw.clients.claim()); });
@@ -89,12 +100,14 @@ const artVon = (p: string): string => ART[(p.split(".").pop() || "").toLowerCase
 async function paketLaden(pk: Paket, wollen: Map<string, Eintrag>): Promise<Eintrag[]> {
   const r = await fetch((paketBasis || WURZEL) + pk[0], { cache: "no-cache", mode: "cors" }); /* Pakete können von einer anderen Quelle kommen (paketBasis) */ if (!r.ok) throw new Error(String(r.status)); const b = await r.arrayBuffer(), v = new DataView(b);
   if (b.byteLength < 8 || String.fromCharCode(v.getUint8(0), v.getUint8(1), v.getUint8(2), v.getUint8(3)) !== "RPK1") throw new Error("kein Paket");
-  const kl = v.getUint32(4, true), kopf = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, kl))) as [string, number, string][];
-  const s = await caches.open(SPEICHER); await indexDa(); const aus: Eintrag[] = []; let o = 8 + kl; const auftraege: Promise<void>[] = [];
+  const kl = v.getUint32(4, true), kopf = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, kl))) as [string, number, string][], name = pk[0].split("/").pop() || pk[0];
+  await indexDa(); const ort = await paketOrtDa(), aus: Eintrag[] = [], treffer: [Eintrag, number, string][] = []; let o = 8 + kl;
   for (const [p, n] of kopf) { const e = wollen.get(p), von = o; o += n; if (!e || e[1] !== n) continue;
-    auftraege.push((async () => { const teil = b.slice(von, von + n), h = await pruefsumme(teil); if (h !== e[2]) return; /* veraltet im Paket: einzeln nachholen */
-      await s.put(schluessel(p), new Response(teil, { status: 200, headers: { "content-type": artVon(p), "content-length": String(n), "x-rift-h": h } })); indexSetzen(p, h); aus.push(e); })()); }
-  await Promise.all(auftraege); return aus; }
+    const h = await pruefsumme(new Uint8Array(b, von, n)); if (h === e[2]) treffer.push([e, von, h]); } /* veraltet im Paket: einzeln nachholen */
+  if (!treffer.length) return aus;
+  await (await caches.open(PAKETSPEICHER)).put(paketSchluessel(name), new Response(b, { status: 200, headers: { "content-type": "application/octet-stream" } })); blobs.delete(name); /* das Paket ganz ablegen: ein Schreibvorgang statt Hunderter */
+  for (const [e, von, h] of treffer) { ort.set(e[0], [name, von, e[1], h]); indexSetzen(e[0], h); aus.push(e); }
+  return aus; }
 /** Laden in Abschnitten (App & Desktop 02.12.: Chromium beendet ein einzelnes Ereignis nach 5 Minuten – Android-WebView brach genau bei 300 s ab):
  *  ein „laden“ arbeitet höchstens ABSCHNITT_MS, meldet dann weiter: true, und die Seite schickt das nächste „laden“ (jedes Ereignis hat wieder 5 Minuten).
  *  bisher: Stand des ganzen Downloads aus den Abschnitten davor (für einen durchgehenden Fortschritt).
@@ -127,7 +140,12 @@ async function laden(geraet: string, bisher: Bisher | null = null, abschnittMs =
   finally { laedt = false; } }
 /** Dateien, die nicht mehr in der Liste stehen, aus dem Speicher werfen */
 async function aufraeumen(): Promise<void> { if (!liste) return; const s = await caches.open(SPEICHER), gilt = new Set([...liste.keys()].map(schluessel));
-  for (const q of await s.keys()) if (!gilt.has(q.url)) { await s.delete(q); indexSetzen(pfadVon(q.url), null); } }
+  for (const q of await s.keys()) if (!gilt.has(q.url)) { await s.delete(q); indexSetzen(pfadVon(q.url), null); }
+  /* Pakete: Einträge, die nicht mehr gelten, weg; Pakete, auf die kein Eintrag mehr zeigt, weg */
+  const ort = await paketOrtDa(), L = liste; for (const [p, o] of [...ort]) { const e = L.get(p); if (!e || e[2] !== o[3]) ort.delete(p); }
+  const gebraucht = new Set([...ort.values()].map((o) => paketSchluessel(o[0]))), ps = await caches.open(PAKETSPEICHER);
+  for (const q of await ps.keys()) if (!gebraucht.has(q.url)) { await ps.delete(q); blobs.delete(q.url.split("/").pop() || ""); }
+  await metaSchreiben("paketort", Object.fromEntries(ort)); }
 sw.addEventListener("message", (ev: any) => { const m = ev.data || {}, port = ev.ports && ev.ports[0];
   if (m.t === "stand") ev.waitUntil(fehlend(String(m.geraet)).then((f) => port && port.postMessage({ stand, gesamt: f.gesamt, dateien: f.fehlt.length, installiert: f.installiert })).catch(() => port && port.postMessage({ fehler: true })));
   else if (m.t === "laden") ev.waitUntil(laden(String(m.geraet), m.bisher && typeof m.bisher === "object" ? m.bisher as Bisher : null, Number(m.abschnittMs) >= 0 && m.abschnittMs !== undefined ? Number(m.abschnittMs) : ABSCHNITT_MS)); });
