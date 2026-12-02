@@ -8,16 +8,25 @@
  *    Die Ladungen stehen in den Daten des Exemplars (Daten.reise); fehlt der Wert, ist es voll.
  */
 import type { Daten } from "./gegenstaende";
-import { splitterstein } from "./splitternetz";
+import { ausbauDa } from "./stadtstufen";
 
-export interface ReiseZiel { id: string; name: string; x: number; y: number; region: string }
+/** Ziel eines Reise-Schmucks: eigene Ankunft im Ort, unabhängig von den Splittersteinen (Nutzer 02.12.).
+ *  ausgebaut: andere Ankunft ab dieser Ausbaustufe (shared/stadtstufen.ts) – Grauwacht: vor dem Tor, bis die Burg ausgebaut ist */
+export interface ReiseZiel { id: string; name: string; x: number; y: number; region: string; ausgebaut?: { stufe: string; x: number; y: number } }
 export interface ReiseSchmuck { /** Höchstzahl Ladungen */ ladungen: number; ziele: ReiseZiel[] }
-const stein = (id: string, name?: string): ReiseZiel => { const z = splitterstein(id)!; return { id, name: name || z.name, x: z.x!, y: z.y!, region: z.region }; };
+/* Ankünfte im Ort von Welt (02.12.), begehbar und außer Reichweite von Gegnern */
 export const AMULETT_DER_WACHT = "amulett_der_wacht";
 export const REISE_SCHMUCK: Record<string, ReiseSchmuck> = {
-  /* Passwacht: am Splitterstein Hochpass, gleich südlich der Sperre der Passwacht (Welt, 01.12.; bestätigt 02.12.). Aufladen: 2 Splitter oder 1 Seelenlicht je Ladung (Rezepte: Integration) */
-  [AMULETT_DER_WACHT]: { ladungen: 5, ziele: [stein("graufurt"), stein("grauwacht"), stein("hochpass", "Passwacht")] },
+  /* Aufladen: 2 Splitter oder 1 Seelenlicht je Ladung (Rezepte: Integration) */
+  [AMULETT_DER_WACHT]: { ladungen: 5, ziele: [
+    { id: "graufurt", name: "Graufurt", x: 6688.5, y: 6515.5, region: "graufurt" } /* Markt am Brunnen */,
+    { id: "grauwacht", name: "Grauwacht", x: 6704.5, y: 5716.5, region: "fl_201_169" /* vor dem Burgtor */, ausgebaut: { stufe: "burg", x: 6707.5, y: 5707.5 } /* Burghof zwischen Bergfried und Tor */ },
+    { id: "passwacht", name: "Passwacht", x: 6962.5, y: 5608.5, region: "fl_216_169" } /* zwischen Wachstube und Turm hinter der Sperre */,
+  ] },
 };
+/** Ankunft für diesen Spieler: mit Ausbaustufe die Stelle im ausgebauten Ort, sonst die Grundstelle. an: Stadtstufen-Schalter des Spielers */
+export function reiseStelle(z: ReiseZiel, an: (schalter: string) => boolean): { x: number; y: number; region: string } {
+  return z.ausgebaut && ausbauDa(z.ausgebaut.stufe, undefined, an) ? { x: z.ausgebaut.x, y: z.ausgebaut.y, region: z.region } : { x: z.x, y: z.y, region: z.region }; }
 /** Übrige Ladungen eines Exemplars (fehlt der Wert: voll); 0 für Gegenstände, die kein Reise-Schmuck sind */
 export const reiseRest = (g: string, d?: Daten): number => { const R = REISE_SCHMUCK[g]; if (!R) return 0; return d && d.reise !== undefined ? Math.max(0, Math.min(R.ladungen, d.reise)) : R.ladungen; };
 /** Daten nach einer Änderung der Ladungen (voll: ohne Merker, damit volle Stücke gleich aussehen) */

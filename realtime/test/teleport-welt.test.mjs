@@ -1,5 +1,5 @@
 /*
- * Mythara – Heim-Teleport: je Konto höchstens alle TELEPORT_PAUSE_MS (live 5 min; hier 2 s). Der Server merkt sich die Zeit – neue Verbindung oder anderes Gerät helfen nicht; Gäste: nur das Gerät.
+ * Mythara – Heim-Teleport: je Konto höchstens alle TELEPORT_PAUSE_MS (live 5 min; hier 2 s). Die Ankunft würfelt der Server (Bot-Schutz, Bereich 4 × 6). Der Server merkt sich die Zeit – neue Verbindung oder anderes Gerät helfen nicht; Gäste: nur das Gerät.
  * Gerüst aus quest03-welt.test.mjs (Quest 03 „Der Säbel des Waldgottes“ Ende zu Ende: echter Spielserver, nachgebildete Supabase.
  * Anna (ohne Werkzeug) nimmt beim Förster an → bekommt Beil, Spitzhacke, Hammer; fällt den Baum des Waldgottes, baut den Waldstein ab,
  * schmilzt an der Esse, schmiedet am Amboss, zeigt den Säbel → fertig. Ben ohne Auftrag: Baum, Stein und Rezepte gesperrt.
@@ -41,10 +41,12 @@ const rede = async (s) => { sende(s, { t: "rede", npc: "foerster" }); return war
 const sag = async (s, a) => { sende(s, { t: "antwort", npc: "foerster", a }); return warte(s, (m) => m.t === "dialog"); };
 const start = async (s, t, msg) => { s[t] = []; sende(s, { t, tat: "start", ...msg }); return (await warte(s, (m) => m.t === t && (m.tat === "nein" || m.tat === "start"))) || {}; };
 const ende = async (s, t, ms = 30000) => s[t].find((m) => m.tat === "stop") || warte(s, (m) => m.t === t && m.tat === "stop", ms);
-const frag = async (s) => { s.tp = null; sende(s, { t: "teleport" }); return (await warte(s, (m) => m.t === "teleport", 2000)) || {}; };
+const frag = async (s) => { s.tp = null; sende(s, { t: "teleport" }); return (await warte(s, (m) => m.t === "teleport", 8000)) || {}; }; /* das erste Würfeln (Bot-Schutz) eröffnet die Kampfwelt – das dauert ein, zwei Sekunden */
 try {
   let anna = await spieler("tok_anna_" + "x".repeat(30), "nordwald"); await warte(anna, (m) => m.t === "inventar");
   const a1 = await frag(anna); check(a1.ok === true, "Erster Teleport: erlaubt");
+  { const H = { x: 6448, y: 6437.5 } /* shared/wegstein.ts HEIM */, i = Math.floor(a1.x), j = Math.floor(a1.y), ci = Math.floor(H.x), cj = Math.floor(H.y);
+    check(Number.isFinite(a1.x) && i >= ci - 2 && i <= ci + 1 && j >= cj - 3 && j <= cj + 2, `Ankunft vom Server gewürfelt, im Bereich 4 × 6 um die Waldmark (${a1.x}|${a1.y})`); }
   const a2 = await frag(anna); check(a2.ok === false && a2.rest > 1000 && a2.rest <= 2000, `Gleich danach: gesperrt, Restzeit ${a2.rest} ms`);
   anna.ws.close(); await schlaf(200); anna = await spieler("tok_anna_" + "x".repeat(30), "osthof"); await warte(anna, (m) => m.t === "inventar");
   const a3 = await frag(anna); check(a3.ok === false, "Neu verbunden (anderes Gerät): weiter gesperrt");

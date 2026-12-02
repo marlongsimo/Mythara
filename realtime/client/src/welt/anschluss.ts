@@ -95,13 +95,13 @@ function teleport(s: WeltKern) { if (s.gesperrt) return; if (s.hier === "waldmar
   /* Mit Konto entscheidet der Server (je Konto 5 Minuten); Gäste und ohne Verbindung: der Zeitstempel auf dem Gerät */
   const nein = (rest: number) => { const m = Math.floor(rest / 60000), sek = Math.ceil((rest % 60000) / 1000) % 60; chatSystem(`Der Teleport sammelt noch Kraft – noch ${m > 0 ? `${m}:${String(sek).padStart(2, "0")} Minuten` : `${Math.max(1, sek)} Sekunden`}.`); };
   const lokal = () => { const rest = teleportRest(); if (rest > 0) { nein(rest); return; } los(); };
-  const los = () => { try { localStorage.setItem("ez_teleport_zuletzt", String(Date.now())); } catch { /* privat */ } reise(s); };
-  if (s.gesperrt) return; teleportFragen((ok, rest, gast) => { if (gast) lokal(); else if (ok) los(); else nein(rest); }, lokal); }
-function reise(s: WeltKern) { if (s.gesperrt) return;
+  const los = (ziel?: { x: number; y: number }) => { try { localStorage.setItem("ez_teleport_zuletzt", String(Date.now())); } catch { /* privat */ } reise(s, ziel); };
+  if (s.gesperrt) return; teleportFragen((ok, rest, gast, ziel) => { if (gast) lokal(); else if (ok) los(ziel); else nein(rest); }, lokal); }
+function reise(s: WeltKern, ziel?: { x: number; y: number }) { if (s.gesperrt) return;
   s.halt(); s.gesperrt = true; try { localStorage.removeItem("ez_welt_pos"); } catch { /* privat */ }
   if (kampf) kampf.abreise(true); /* der Server gibt den Helden frei (kein Zurückholen an die alte Stelle) */
   const ms = s.teleportAbreise(); /* 3D-Held: Lichtsäule, er vergeht im Licht – erst danach abblenden */
-  setTimeout(() => s.abblenden(300, () => { location.href = "./?von=teleport" + serverZusatz(); }), Math.max(0, ms - 250)); }
+  setTimeout(() => s.abblenden(300, () => { location.href = "./?von=teleport" + (ziel ? `&wx=${ziel.x}&wy=${ziel.y}` : "") + serverZusatz(); }), Math.max(0, ms - 250)); } /* ziel: vom Server gewürfelte Ankunft (Bot-Schutz) */
 /** Kampf in der offenen Welt: in einem Kampfgebiet (WELTZONEN) bewegt der Spielserver den Helden, Gegner und Treffer erscheinen an Ort und Stelle */
 let kampf: WeltKampf | null = null;
 const randAbstand = (s: WeltKern, z: { x0: number; y0: number; b: number; h: number }) => Math.min(s.ort.x - z.x0, s.ort.y - z.y0, z.x0 + z.b - s.ort.x, z.y0 + z.h - s.ort.y);

@@ -37,10 +37,12 @@ try {
   const anna = await spieler(TA); await warte(anna, (m) => m.t === "inventar"); await schlaf(300);
   sende(anna, { t: "pos", x: 0, y: 0, wx: 6440, wy: 6430 }); await schlaf(150);
   { const w = warte(anna, (m) => m.t === "chat" && m.kanal === "system"); sende(anna, { t: "inv", tat: "reisen", i: fach(anna, "apfel") }); const m = await w; check(m && /nicht reisen/.test(m.text), "ein Apfel bringt einen nirgendwohin"); }
-  { const z = warte(anna, (m) => m.t === "zurueck"); sende(anna, { t: "inv", tat: "reisen", i: fach(anna, "wachtsiegel") }); const m = await z; await warte(anna, (x) => x.t === "inventar", 2000);
-    check(m && m.x === ZIEL.x && m.y === ZIEL.y && /Siegel zerfällt/.test(m.text || ""), `Wachtsiegel benutzt: Anna steht am Hafen von Grauwacht („${m ? m.text : "–"}“)`);
+  let ank = null; /* Teleport-Streuung (Bot-Schutz): Ankunft zufällig im Bereich 4 × 6 um das Ziel */
+  { const z = warte(anna, (m) => m.t === "zurueck"); sende(anna, { t: "inv", tat: "reisen", i: fach(anna, "wachtsiegel") }); const m = await z; ank = m; await warte(anna, (x) => x.t === "inventar", 2000);
+    const ci = Math.floor(ZIEL.x), cj = Math.floor(ZIEL.y), im = m && Math.floor(m.x) >= ci - 2 && Math.floor(m.x) <= ci + 1 && Math.floor(m.y) >= cj - 3 && Math.floor(m.y) <= cj + 2;
+    check(im && /Siegel zerfällt/.test(m.text || ""), `Wachtsiegel benutzt: Anna steht am Hafen von Grauwacht, im Bereich 4 × 6 (${m ? m.x + "|" + m.y : "–"}, „${m ? m.text : "–"}“)`);
     check(siegel(anna) === 1, `ein Siegel verbraucht, eins bleibt (${siegel(anna)})`); }
-  await schlaf(400); check(POS.some((p) => JSON.stringify(p).includes(String(ZIEL.x)) && JSON.stringify(p).includes(ZIEL.region)), "die Stelle am Ziel ist gespeichert (wie beim Wegstein)");
+  await schlaf(400); check(Boolean(ank) && POS.some((p) => JSON.stringify(p).includes(String(ank.x)) && JSON.stringify(p).includes(String(ank.y)) && JSON.stringify(p).includes(ZIEL.region)), "die Stelle am Ziel (die gestreute) ist gespeichert (wie beim Wegstein)");
   anna.ws.close();
   const nina = await spieler(TN); await warte(nina, (m) => m.t === "inventar"); await warte(nina, (m) => m.t === "zurueck", 3000);
   { const w = warte(nina, (m) => m.t === "chat" && m.kanal === "system"); sende(nina, { t: "inv", tat: "reisen", i: 0 }); const m = await w; check(m && /Seeschwalbe/.test(m.text), `auf Ankerholm: keine Reise („${m ? m.text : "–"}“)`); }
