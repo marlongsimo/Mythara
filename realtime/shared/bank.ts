@@ -34,6 +34,10 @@ export const BANKGEBAEUDE: { id: string; stadt: string; x: number; y: number; ba
   { id: "kielmund", stadt: "Kielmund", x: 6452, y: 7296, bankier: ["Ole Heuer", "Bankmitarbeiter"] },
   { id: "haferstedt", stadt: "Haferstedt", x: 6246, y: 6978, bankier: ["Jorinde Scheffel", "Bankmitarbeiterin"] },
   { id: "sandquell", stadt: "Sandquell", x: 7407, y: 6730, bankier: ["Yusuf Ockerstein", "Bankmitarbeiter"] },
+  /* Ockerlande (Welt: Bankgebäude und Türen in ockerlande_orte.json, Tür = Stelle wie bei Kielmund); Nebenbefund der Händler-Bestandsaufnahme 02.12. */
+  { id: "rotlehm", stadt: "Rotlehm", x: 6842, y: 7329, bankier: ["Nasrin Münzstein", "Bankmitarbeiterin"] },
+  { id: "dornhag", stadt: "Dornhag", x: 7299, y: 7404, bankier: ["Laila Silberwolle", "Bankmitarbeiterin"] },
+  { id: "rotbucht", stadt: "Rotbucht", x: 7851, y: 7383, bankier: ["Zainab Perlmuth", "Bankmitarbeiterin"] },
 ];
 for (const B of BANKGEBAEUDE) BANKSCHALTER.push({ id: B.id + "_bankschalter", ort: "waldmark", x: B.x - 1.4, y: B.y - 1.9, bank: "Bank von " + B.stadt });
 /* #167: die zweite Bank von Steinhag im Zunftviertel (Welt 72658709, hochlande_orte.json → hauptstadt.banken): der Kunde steht vor der Tür und schaut nach Norden,
