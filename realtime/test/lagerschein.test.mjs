@@ -21,7 +21,7 @@ const bestand = (u) => { const m = {}, v = I.inventarVon(u), dazu = (g, n) => { 
 const gleich = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].every((k) => (a[k] || 0) === (b[k] || 0));
 
 console.log("\nRegeln");
-check(L.LAGERSCHEIN_AN === false, "Schalter aus (Entwurf)");
+check(L.lagerscheinAn() === L.LAGERSCHEIN_AN && L.lagerscheinAn("an") === true && L.lagerscheinAn("aus") === false, `Schalter: ohne Umgebung wie ETAPPE1_AN (jetzt ${L.LAGERSCHEIN_AN ? "an" : "aus"}); LAGERSCHEIN=an/aus schlägt ihn`);
 check(L.scheinMoeglich("erz_eisen") && L.scheinMoeglich("ritterschwert") && L.scheinMoeglich("fischsuppe"), "Erz, Waffe, Essen können Schein werden");
 check(!L.scheinMoeglich("splitter") && !L.scheinMoeglich("heiltrank") && !L.scheinMoeglich("ritterschwert", { gebunden: true }) && !L.scheinMoeglich("eidschwert", { ladungen: 5 }) && !L.scheinMoeglich("wegstein"), "nicht: Splitter, Stapelbares (Tränke), Gebundenes, Geladenes, Questgegenstände");
 check(anzeigeName("erz_eisen", S) === "Lagerschein: Eisenerz", `Name: „${anzeigeName("erz_eisen", S)}“`);
@@ -51,7 +51,7 @@ console.log("\nHandel, Boden, Bank");
   check(I.aufnehmen(sb, "c", h.g, h.n, true, h.d) === 10 && R("c")[0].n === 10 && R("c")[0].d.schein, "wieder aufheben: bleibt Schein");
   const b0 = bestand("c"); check(I.bankEinzahlen(sb, "c", "erz_eisen", 0) === null && !R("c")[0] && I.inventarVon("c").bank.some((b) => b[0] === "erz_eisen" && b[1] === 10 && !b[2]), "einzahlen: die Bank löst den Schein auf (10 Eisenerz, normales Bankfach)");
   check(gleich(b0, bestand("c")), "Bank: nichts verloren, nichts doppelt");
-  check(I.bankAbheben(sb, "c", "erz_eisen", 3, undefined, true) === null && R("c").filter((x) => x && (x === "erz_eisen" || x.g === "erz_eisen")).length === 3 && !R("c").some((x) => x && x.d && x.d.schein), "Schalter aus: „als Lagerschein abheben“ gibt normale Gegenstände (3 Fächer)"); }
+  process.env.LAGERSCHEIN = "aus"; check(I.bankAbheben(sb, "c", "erz_eisen", 3, undefined, true) === null && R("c").filter((x) => x && (x === "erz_eisen" || x.g === "erz_eisen")).length === 3 && !R("c").some((x) => x && x.d && x.d.schein), "Schalter aus: „als Lagerschein abheben“ gibt normale Gegenstände (3 Fächer)"); delete process.env.LAGERSCHEIN; }
 
 console.log("\nTod (wie in OSRS, Nutzer 01.12.): ein Schein zählt Stück für Stück");
 { await laden("t", [{ g: "eidschwert", n: 10, d: S }, { g: "erz_eisen", n: 500, d: S }, "hirtenstab"], { angelegt: { waffe: "ritterschwert" } });

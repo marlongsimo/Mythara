@@ -9,7 +9,7 @@
  * (rpg_echtzeit_position, Migration 039) und schickt sie beim nächsten Anmelden mit „ich“ (pos) zurück – auch auf einem anderen Gerät.
  */
 import { steinFreiStand } from "../../shared/splitternetzfrei";
-import { statAktiv, statSitzung, statSitzungEnde, statLadezeit } from "./statistik";
+import { statAktiv, statSitzung, statSitzungEnde, statLadezeit, statBildzeit } from "./statistik";
 import { handelNachricht, handelTakt, handelWeg, handelEinrichten } from "./handel";
 import { ladenVerkauf } from "./verkauf";
 import { arbeitPruefen, type Arbeit } from "../../shared/arbeit";
@@ -170,7 +170,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
   if (!holzBereit) { holzBereit = true; holzEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); bergEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler });
     pflanzenEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); lichterEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); fischEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); krautEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); wurmEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); handwerkEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m) }); } /* Holzfällerei (holz.ts): einmal einrichten */
   const ort = url.searchParams.get("ort") || ""; if (!WELTORTE.has(ort)) { ws.close(4400, "ort unbekannt"); return; } if (spieler.size >= MAX_WELT) { ws.close(1013, "voll"); return; }
-  let ladezeitDa = false; let s: Spieler | null = null; const frist = setTimeout(() => { if (!s) ws.close(4401, "keine anmeldung"); }, 20000); /* 20 s: die 3D-Welt verbindet schon beim Laden (Ladezeit 01.12.), schwache Geräte stehen beim Übersetzen der Shader kurz still */ let fenster = Date.now(), n = 0;
+  let ladezeitDa = false, bildzeitZuletzt = 0, bildzeitEnde = false; let s: Spieler | null = null; const frist = setTimeout(() => { if (!s) ws.close(4401, "keine anmeldung"); }, 20000); /* 20 s: die 3D-Welt verbindet schon beim Laden (Ladezeit 01.12.), schwache Geräte stehen beim Übersetzen der Shader kurz still */ let fenster = Date.now(), n = 0;
   const kanal: { k: Kanal | null } = { k: null }; /* Zonen Stufe 3: die Kampfwelt als Kanal dieser Verbindung */
   ws.on("message", async (roh) => {
     { const t = String(roh); if (t === '{"t":"puls"}') { if (ws.readyState === WebSocket.OPEN) ws.send('{"t":"puls"}'); return; } /* Wachhund des Browsers: sofort antworten, zählt nicht als Aktivität */
@@ -451,6 +451,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       const m = { t: "chat", kanal: e.kanal === "gruppe" ? "gruppe" : "oeffentlich", i: s.id, von: s.name, text, zeit: jetzt };
       if (m.kanal === "gruppe") { if (!s.raum) { senden(s, { t: "chat", kanal: "system", text: "Du bist in keiner Gruppe.", zeit: jetzt }); return; } for (const o of spieler) if (o.raum === s.raum && !sperrt(o, s)) senden(o, m); }
       else for (const o of nahBei(s)) if (!sperrt(o, s)) senden(o, m); }
+    else if (e.t === "bildzeit") { const j = Date.now(); const ende = (e as { ende?: unknown }).ende === true && !bildzeitEnde; if (j - bildzeitZuletzt >= 55_000 || ende) { bildzeitZuletzt = j; if (ende) bildzeitEnde = true; statBildzeit(e as Record<string, unknown>, j); } } /* Bildzeiten (056): höchstens eine je Minute je Verbindung, dazu die letzte beim Verlassen */
     else if (e.t === "ladezeit") { if (!ladezeitDa) ladezeitDa = statLadezeit(e as { geraet?: unknown; verbindung?: unknown; figur?: unknown; bereit?: unknown }, ws); } /* #217: einmal je Verbindung */
     else if (e.t === "held") { const h = String(e.held || ""); if (!HELDEN[h]) return; if (s.gast) { s.held = h; s.geaendert = true; senden(s, { t: "ich", id: s.id, name: s.name, held: h, stufe: 0, ort: s.ort, gast: true }); return; }
       if (s.ort !== "waldmark") { senden(s, { t: "chat", kanal: "system", text: "Den Helden wechselst du nur in der Waldmark.", zeit: jetzt }); senden(s, { t: "ich", id: s.id, name: s.name, held: s.held, stufe: s.stufe, ort: s.ort }); return; }

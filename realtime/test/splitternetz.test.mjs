@@ -12,7 +12,7 @@ await build({ entryPoints: [new URL("../shared/splitternetz.ts", import.meta.url
 const N = await import(AUS); unlinkSync(AUS);
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
 const S = N.SPLITTERSTEINE, Z = (id) => N.splitterstein(id);
-check(N.SPLITTERNETZ_AN === false && N.splitternetzAn() === false && N.splitternetzAn("an") === true && N.splitternetzAn("aus") === false, "Schalter: aus (Entwurf); Server-Umgebung SPLITTERNETZ=an schaltet ihn zum Testen ein");
+check(N.splitternetzAn() === N.SPLITTERNETZ_AN && N.splitternetzAn("an") === true && N.splitternetzAn("aus") === false, `Schalter: ohne Umgebung wie ETAPPE1_AN (jetzt ${N.SPLITTERNETZ_AN ? "an" : "aus"}); SPLITTERNETZ=an/aus schlägt ihn`);
 check(S.length === 13 && new Set(S.map((z) => z.id)).size === 13 && !S.some((z) => /waldmark/.test(z.region)), `13 Steine, jeder einmal, keiner in der Waldmark (${S.map((z) => z.id).join(", ")})`);
 check(["weidenhain_linde", "kielmund", "steinhag"].every((id) => Z(id).quest && N.steinGesetzt(Z(id))) && S.filter((z) => z.quest).length === 3, "drei Quest-Steine wie heute, mit Stelle");
 check(Z("nordsaum").ersetzt === "osthof_muehle" && Z("graufurt").ersetzt === "ostufer_turm", "Übergang: Osthof → Nordsaum, Ostufer-Turm → Graufurt");
