@@ -61,7 +61,14 @@ export function amulettAnlegen(figur: THREE.Object3D, modell: THREE.Object3D): T
     const q = [karte[j * nx + i], karte[j * nx + i + 1], karte[(j + 1) * nx + i], karte[(j + 1) * nx + i + 1]]; if (q.some((z) => z === -Infinity)) return null;
     const u = fx - i, w = fy - j; return (q[0] * (1 - u) + q[1] * u) * (1 - w) + (q[2] * (1 - u) + q[3] * u) * w; };
   const schnurAb = Number(modell.userData.schnurAb ?? 0.12) / sF, hoehe = kp.y + A.HOCH;
-  const vornZ = flaeche(kp.x, hoehe) ?? kp.z + 0.15; const p0 = new THREE.Vector3(kp.x, hoehe, vornZ + A.ABSTAND);
+  /* Anhänger starr: auf die höchste Stelle unter seiner ganzen Fläche legen (sonst taucht er z. B. hinter eine vorstehende Brustplatte – Figuren 7afbc6b2d).
+   * Umriss in Modellmetern (= Welt) aus allen Punkten unter schnurAb, im Figurraum durch den Maßstab geteilt; abgetastet im Raster von 1 cm (Welt) */
+  const bb = new THREE.Box3(), inv = new THREE.Matrix4(), rohAb = schnurAb * sF; modell.updateMatrixWorld(true); inv.copy(modell.matrixWorld).invert();
+  modell.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const p = m.geometry.attributes.position as THREE.BufferAttribute, v = new THREE.Vector3();
+    for (let k = 0; k < p.count; k++) { v.fromBufferAttribute(p, k).applyMatrix4(m.matrixWorld).applyMatrix4(inv); if (v.y < rohAb) bb.expandByPoint(v); } });
+  let vornZ = -Infinity; const schritt = 0.01 / sF;
+  if (!bb.isEmpty()) for (let x = bb.min.x / sF; x <= bb.max.x / sF + 1e-6; x += schritt) for (let y = bb.min.y / sF; y <= bb.max.y / sF + 1e-6; y += schritt) { const z = flaeche(kp.x + x, hoehe + y); if (z !== null && z > vornZ) vornZ = z; }
+  if (vornZ === -Infinity) vornZ = flaeche(kp.x, hoehe) ?? kp.z + 0.15 / sF; const p0 = new THREE.Vector3(kp.x, hoehe, vornZ + A.ABSTAND);
   const schnitt = hp.y + A.UEBER - p0.y;                                                    /* in Modellmaßen (Meter, ab Nullpunkt) */
   modell.removeFromParent(); modell.position.set(0, 0, 0); modell.quaternion.identity(); modell.scale.setScalar(1 / sF); modell.updateMatrixWorld(true);
   modell.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const geo = m.geometry;
