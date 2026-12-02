@@ -14,6 +14,8 @@ import { ladenVerkauf } from "./verkauf";
 import { arbeitPruefen, type Arbeit } from "../../shared/arbeit";
 import { gaesteErlaubt, GAESTE_TEXT, GAESTE_CODE } from "../../shared/gaeste";
 import { istSchein } from "../../shared/lagerschein";
+import { etappe1An } from "../../shared/etappe1";
+import { REISE_SCHMUCK } from "../../shared/schmuck";
 import { splitternetzAn, splitterstein, steinGesetzt, steinFrei, steinMerker, bindenPruefen, STEIN_PREIS, type Splitterstein } from "../../shared/splitternetz";
 import { Kanal, kanalRahmen } from "./kanal";
 import { WebSocket } from "ws";
@@ -28,7 +30,7 @@ import { wegzielFrei } from "../../shared/quests";
 import { faehreAnfrage } from "./faehre";
 import { schiffAnfrage } from "./schiffe";
 import { KENNUNG_MAX, TYP_MAX } from "../../shared/questbau";
-import { merkerHat, merkerDazu, bezahlen, abgeben } from "./inventar";
+import { merkerHat, merkerDazu, bezahlen, abgeben, reiseNehmen } from "./inventar";
 import { SALON, salonPruefen, amSalon } from "../../shared/salon";
 import { anmeldungZu, updateStand, ankuendigung } from "./update";
 /** #207: wer gerade im Salon bezahlt (nicht zweimal gleichzeitig) */
@@ -48,7 +50,7 @@ import { lichterEinrichten, lichtStart, lichtStop, lichtTakt, lichtWeg, verlosch
 import { krautEinrichten, krautStart, krautStop, krautTau, krautTakt, krautWeg, abgeschnittene } from "./kraeuter";
 import { fischEinrichten, fischStart, fischStop, fischTakt, fischWeg, fischMoment, leereFangstellen, wurmEinrichten, wurmStart, wurmStop, wurmTakt, wurmWeg, leereWurmstellen } from "./fischen";
 import { handwerkEinrichten, handwerkStart, handwerkStop, handwerkGlut, handwerkTakt, handwerkWeg, handwerkWahl } from "./handwerk";
-import { GEGENSTAENDE, VERBRAUCH, Verbrauch, fachG, fachD, anforderungFehlt } from "../../shared/gegenstaende";
+import { GEGENSTAENDE, VERBRAUCH, Verbrauch, fachG, fachD, anforderungFehlt, type Platz } from "../../shared/gegenstaende";
 import { LAEDEN, LadenId, KAUF_WEIT, WAEHRUNG, ladenOffen } from "../../shared/laeden";
 import { HEILSTELLEN } from "../../shared/heilstellen";
 import { filtern } from "./wortfilter";
@@ -362,6 +364,18 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
     else if (e.t === "freunde") { if (s.gast) { senden(s, { t: "freunde", liste: [] }); return; }
       const liste = await freundeVon(H, s.nutzer, true); if (!s) return;
       senden(s, { t: "freunde", liste: liste.map((f) => { const o = onlineKonto(f.user_id); return { n: f.handle, online: Boolean(o), ort: o ? o.ort : undefined, kampf: o ? kampfPruefer(f.user_id) : false, zuletzt: o ? null : f.zuletzt }; }) }); }
+    else if (e.t === "schmuck") { /* Etappe 1 (Schalter aus): Reise-Schmuck reiben – angelegt (platz) oder aus dem Rucksack (fach), Ziel wählen, eine Ladung, Sprung wie beim Wegstein */
+      const ziel = String(e.ziel || "").slice(0, 40), nein = (text: string, rest = 0) => senden(s!, { t: "schmuck", ok: false, ziel, text, rest });
+      if (!etappe1An(process.env.SCHMUCK)) { nein("Das geht noch nicht."); return; }
+      if (s.gast) { nein("Reisen mit Schmuck geht mit Konto (Menü → Anmelden)."); return; }
+      if (ankerholmLaeuft(s.nutzer)) { nein(INSEL_TEXT); return; }
+      const inv = inventarVon(s.nutzer), f = inv && Number.isInteger(e.fach) ? inv.rucksack[e.fach as number] : null, g = !inv ? "" : typeof e.platz === "string" ? inv.angelegt[e.platz as Platz] || "" : f ? fachG(f) : "";
+      const z = g && REISE_SCHMUCK[g] ? REISE_SCHMUCK[g].ziele.find((x) => x.id === ziel) : undefined; if (!z) { nein(g && REISE_SCHMUCK[g] ? "Dorthin führt dieser Schmuck nicht." : "Damit kann man nicht reisen."); return; }
+      if (kampfPruefer(s.nutzer)) { nein("Mitten im Kampf schweigt der Schmuck."); return; }
+      { const rest = (wegsteinZuletzt.get(s.nutzer) || 0) + WEGSTEIN_PAUSE - jetzt; if (rest > 0) { nein(`Die Splitter sind noch warm – in ${Math.ceil(rest / 1000)} s geht es wieder.`, rest); return; } }
+      const r = reiseNehmen(H.sb, s.nutzer, { platz: e.platz, fach: e.fach }); if (typeof r === "string") { nein(r); return; }
+      wegsteinZuletzt.set(s.nutzer, jetzt); alleStop(s); teleportZiel(H, s.nutzer, z.x, z.y, z.region); s.wx = z.x; s.wy = z.y;
+      senden(s, { t: "schmuck", ok: true, ziel, name: z.name, x: z.x, y: z.y, region: z.region, g: r.g, rest: r.rest }); }
     else if (e.t === "splitterstein") { /* Etappe 1 (Entwurf, Schalter aus): am Stein 250 Splitter binden – danach ist er ein Ziel des Wegsteins */
       const id = String((e as { id?: unknown }).id || "").slice(0, 40), nein = (text: string) => senden(s!, { t: "splitterstein", ok: false, id, text });
       if (!splitternetzAn(process.env.SPLITTERNETZ)) { nein("Diesen Stein kennt man noch nicht."); return; }

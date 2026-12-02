@@ -10,8 +10,9 @@
  */
 import type { Bed } from "./questbau";
 import { B1_ID, STEINHAG_QUEST } from "./wegstein";
+import { ETAPPE1_AN } from "./etappe1";
 
-export const SPLITTERNETZ_AN = false;
+export const SPLITTERNETZ_AN = ETAPPE1_AN;
 export const splitternetzAn = (env?: string): boolean => (env === "an" ? true : env === "aus" ? false : SPLITTERNETZ_AN);
 /** Preis fürs Binden am Stein (Splitter) */
 export const STEIN_PREIS = 250;

@@ -19,12 +19,16 @@ import type { LadungArt } from "../../shared/gegenstaende";
 import { TOD, todAufteilen, type TodArt, type TodPlatz } from "../../shared/tod";
 import { Wirkung, wirkungenPruefen, wirkungenAktiv, wirkungDazu } from "../../shared/wirkungen";
 import { LADBAR, LADUNG_MAX, LADUNG_MAX_KERN, KERN_MERKER, WAFFE_LADEN, WAFFE_LADUNG_MAX } from "../../shared/splitterbinden";
-import { GEGENSTAENDE, Platz, PLAETZE, RUCKSACK_PLAETZE, startAusruestung, Fach, fachG, fachN, fachD, Daten, datenPruefen, datenGleich, geladen, ablegbar, handelbar, anzeigeName } from "../../shared/gegenstaende";
+import { GEGENSTAENDE, Platz, PLAETZE, ALLE_PLAETZE, RUCKSACK_PLAETZE, startAusruestung, Fach, fachG, fachN, fachD, Daten, datenPruefen, datenGleich, geladen, ablegbar, handelbar, anzeigeName } from "../../shared/gegenstaende";
 import { berufeUmstellen, UMSTELLUNG_SCHMIEDEN } from "../../shared/berufe";
 import { Startwaffe } from "../../shared/aussehen";
 import { BANK_PLAETZE, BANK_MAX, BANK_REITER } from "../../shared/bank";
 import { REISEKARTE, reiseTag, reiseMerker } from "../../shared/wegstein";
 import { LAGERSCHEIN_AN, SCHEIN_MAX, istSchein, scheinMoeglich } from "../../shared/lagerschein";
+import { etappe1An } from "../../shared/etappe1";
+import { REISE_SCHMUCK, reiseRest, reiseDaten } from "../../shared/schmuck";
+/** Etappe 1: Plätze, die man belegen darf – die sichtbaren, dazu Hals und Ring mit dem Schalter (Server-Umgebung SCHMUCK=an zum Testen); Hände und Füße noch nicht */
+const platzOffen = (p: Platz): boolean => PLAETZE.some((x) => x.id === p) || ((p === "hals" || p === "ring") && etappe1An(process.env.SCHMUCK));
 
 type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
 export interface Inv { angelegt: Partial<Record<Platz, string>>; /** Daten der angelegten Exemplare (Phase 5a: Ladungen der Waffe, gebunden) */ angelegtD?: Partial<Record<Platz, Daten>>; /** #220: immer RUCKSACK_PLAETZE Fächer, leer = null */ rucksack: (Fach | null)[]; v?: number; /** Bank (shared/bank.ts): [Gegenstand, Menge, Daten?] – stapelt bei gleichen Daten */ bank?: BankFach[]; /** Reiter der Bank: Gegenstand → 1 … BANK_REITER (fehlt = ohne Reiter) */ bankTabs?: Record<string, number>; /** #117: Platzhalter an – wer alles abhebt, behält das Feld (Menge 0) */ bankPlatzhalter?: boolean; /** XP der Berufe (Holzfällerei …), nur der Server schreibt */ berufe?: Record<string, number>; /** Ladungen (shared/splitterbinden.ts): Gegenstand → Zahl, z. B. { wegstein: 10 } – nicht am Gegenstand, damit Stapel und Bank einfach bleiben */ ladungen?: Record<string, number>; /** laufende Wirkungen (shared/wirkungen.ts, Phase 3b) */ wirkungen?: Wirkung[]; /** einmalige Umstellungen, die schon geschehen sind (shared/berufe.ts) */ merker?: string[];
@@ -70,7 +74,7 @@ export function invPruefen(roh: unknown, waffe: Startwaffe): Inv {
   const o = (roh && typeof roh === "object" ? roh : null) as { angelegt?: Record<string, unknown>; rucksack?: unknown[] } | null;
   if (!o || !o.angelegt || !Array.isArray(o.rucksack)) return { angelegt: startAusruestung(waffe), rucksack: leererRucksack(), v: INV_STAND, merker: [UMSTELLUNG_SCHMIEDEN] }; /* neuer Held: nichts umzustellen */
   const angelegt: Partial<Record<Platz, string>> = {}, angelegtD: Partial<Record<Platz, Daten>> = {}, rohD = ((o as { angelegtD?: unknown }).angelegtD || {}) as Record<string, unknown>;
-  for (const { id } of PLAETZE) { const g = o.angelegt[id]; if (typeof g === "string" && GEGENSTAENDE[g] && GEGENSTAENDE[g].platz === id) { angelegt[id] = g; const d = datenFuer(g, datenPruefen(rohD[id])); if (d) angelegtD[id] = d; } }
+  for (const id of ALLE_PLAETZE) { const g = o.angelegt[id]; if (typeof g === "string" && GEGENSTAENDE[g] && GEGENSTAENDE[g].platz === id) { /* Etappe 1: auch Hals und Ring bleiben erhalten, wenn der Schalter wieder aus ist */ angelegt[id] = g; const d = datenFuer(g, datenPruefen(rohD[id])); if (d) angelegtD[id] = d; } }
   const fachAus = (f: unknown): Fach | null => { const g = typeof f === "string" ? f : f && typeof f === "object" ? String((f as { g?: unknown }).g) : "", G = GEGENSTAENDE[g]; if (!G) return null;
     const d = typeof f === "string" ? undefined : datenFuer(g, datenPruefen((f as { d?: unknown }).d)); /* Phase 5a: Daten je Exemplar bleiben erhalten */
     if (d && d.schein && !scheinMoeglich(g, d)) delete d.schein; /* Etappe 1: nur Erlaubtes bleibt Schein */
@@ -140,7 +144,7 @@ export function inventarSichern(sb: Sb, nutzer: string): void { const e = je.get
 /** Anlegen aus Fach i (#220: das Abgelegte kommt in dieses Fach; was zusätzlich weg muss – Nebenhand bei Zweihand –, ins erste freie; ein Schild legt die Zweihandwaffe in sein Fach) */
 export function anlegen(sb: Sb, nutzer: string, i: number): string | null { const e = je.get(nutzer); if (!e) return "Kein Inventar."; const R = e.inv.rucksack, f = istFach(i) ? R[i] : null, g = gVon(f), G = g ? GEGENSTAENDE[g] : null; if (!f || !g || !G) return "Diesen Gegenstand gibt es im Rucksack nicht.";
   if (istSchein(fachD(f))) return "Einen Lagerschein kannst du nicht anlegen – löse ihn an der Bank ein."; /* Etappe 1 */
-  if (!G.platz) return "Das kann man nicht anlegen.";
+  if (!G.platz || !platzOffen(G.platz)) return "Das kann man nicht anlegen."; /* Etappe 1: Hals und Ring erst mit dem Schalter */
   /* Zweihänder und Speer belegen auch die Nebenhand; ein Schild bei angelegter Zweihandwaffe legt die Waffe ab. Was weg muss, kommt in den Rucksack. */
   const W = e.inv.angelegt.waffe, wegPlatz: Platz | null = G.zweihand && e.inv.angelegt.nebenhand ? "nebenhand" : G.platz === "nebenhand" && W && GEGENSTAENDE[W] && GEGENSTAENDE[W].zweihand ? "waffe" : null;
   const alt = e.inv.angelegt[G.platz], frei = freiIn(R) + (alt ? 0 : 1); /* freie Fächer, nachdem f sein Fach verlassen hat und alt hineingelegt ist */
@@ -368,7 +372,7 @@ export function bankAbheben(sb: Sb, nutzer: string, g: string, n: number, fach?:
 /** Alles einzahlen: den ganzen Rucksack oder die ganze angelegte Ausrüstung. Zurück: Fehler-/Hinweistext oder null */
 export function bankAlles(sb: Sb, nutzer: string, was: "rucksack" | "ausruestung"): string | null { const e = je.get(nutzer); if (!e) return "Kein Inventar."; let fehler: string | null = null, etwas = false;
   if (was === "rucksack") { for (const g of [...new Set(kompakt(e.inv.rucksack).map(fachG))]) { const r = einzahlen(e, g, 0); if (r) fehler = r; else etwas = true; } if (!etwas && !fehler) return "Dein Rucksack ist leer."; }
-  else { for (const { id } of PLAETZE) { const g = e.inv.angelegt[id]; if (!g) continue; const d = e.inv.angelegtD && e.inv.angelegtD[id], B = bankVon(e), fach = B.find((b) => b[0] === g && b[1] > 0 && datenGleich(b[2], d)), platz = fach ? -1 : B.findIndex((b) => b[0] === g && b[1] === 0);
+  else { for (const id of ALLE_PLAETZE) { const g = e.inv.angelegt[id]; if (!g) continue; const d = e.inv.angelegtD && e.inv.angelegtD[id], B = bankVon(e), fach = B.find((b) => b[0] === g && b[1] > 0 && datenGleich(b[2], d)), platz = fach ? -1 : B.findIndex((b) => b[0] === g && b[1] === 0);
       if (!fach && platz < 0 && B.length >= BANK_PLAETZE) { fehler = "Deine Bank ist voll."; continue; } if (fach) fach[1] = Math.min(BANK_MAX, fach[1] + 1); else if (platz >= 0) B[platz] = d ? [g, 1, { ...d }] : [g, 1]; else B.push(d ? [g, 1, { ...d }] : [g, 1]); delete e.inv.angelegt[id];
       if (e.inv.angelegtD) { delete e.inv.angelegtD[id]; if (!Object.keys(e.inv.angelegtD).length) delete e.inv.angelegtD; } etwas = true; }
     if (!etwas && !fehler) return "Du trägst nichts, was man einzahlen könnte."; }
@@ -438,3 +442,25 @@ export function haufenLiegt(h: number, jetzt = Date.now()): boolean { for (const
 export function bodenAufraeumen(jetzt = Date.now()): void { for (const [id, d] of boden) if (jetzt >= d.bis) boden.delete(id); }
 /** Für Prüfungen */
 export const bodenAlle = (): BodenDing[] => [...boden.values()];
+
+/* ───────── Etappe 1: Reise-Schmuck (shared/schmuck.ts) – Ladungen am Exemplar (Daten.reise) ───────── */
+/** Eine Ladung verbrauchen: angelegt (platz) oder aus Rucksackfach (fach). Zurück: { g, rest } oder Fehlertext */
+export function reiseNehmen(sb: Sb, nutzer: string, wo: { platz?: unknown; fach?: unknown }): { g: string; rest: number } | string { const e = je.get(nutzer); if (!e) return "Kein Inventar.";
+  if (typeof wo.platz === "string") { const p = wo.platz as Platz, g = e.inv.angelegt[p]; if (!g || !REISE_SCHMUCK[g]) return "Da trägst du nichts, mit dem man reisen kann.";
+    const D = e.inv.angelegtD || {}, rest = reiseRest(g, D[p]); if (rest <= 0) return `${GEGENSTAENDE[g].name} ist leer – lade es am Bindestein auf.`;
+    const d = reiseDaten(g, D[p], rest - 1); if (d) (e.inv.angelegtD = { ...D })[p] = d; else if (e.inv.angelegtD) { delete e.inv.angelegtD[p]; if (!Object.keys(e.inv.angelegtD).length) delete e.inv.angelegtD; }
+    geaendert(sb, nutzer, e); return { g, rest: rest - 1 }; }
+  const f = istFach(wo.fach) ? e.inv.rucksack[wo.fach as number] : null, g = f ? fachG(f) : ""; if (!f || !REISE_SCHMUCK[g] || istSchein(fachD(f))) return "Damit kann man nicht reisen.";
+  const rest = reiseRest(g, fachD(f)); if (rest <= 0) return `${GEGENSTAENDE[g].name} ist leer – lade es am Bindestein auf.`;
+  const d = reiseDaten(g, fachD(f), rest - 1); e.inv.rucksack[wo.fach as number] = d ? { g, n: 1, d } : g; geaendert(sb, nutzer, e); return { g, rest: rest - 1 }; }
+/** Braucht ein Exemplar von g (angelegt oder im Rucksack) eine Ladung? (nur lesen – vor dem Verbrauch der Zutaten) */
+export function reiseBraucht(nutzer: string, g: string): boolean { const e = je.get(nutzer), R = REISE_SCHMUCK[g]; if (!e || !R) return false;
+  return ALLE_PLAETZE.some((p) => e.inv.angelegt[p] === g && reiseRest(g, (e.inv.angelegtD || {})[p]) < R.ladungen) || e.inv.rucksack.some((f) => f && fachG(f) === g && !istSchein(fachD(f)) && reiseRest(g, fachD(f)) < R.ladungen); }
+/** Eine Ladung aufladen (Bindestein): zuerst das angelegte Stück, sonst das erste im Rucksack, das nicht voll ist. Zurück: neue Ladungen oder -1 (keins, das Ladung braucht) */
+export function reiseLaden(sb: Sb, nutzer: string, g: string): number { const e = je.get(nutzer), R = REISE_SCHMUCK[g]; if (!e || !R) return -1;
+  for (const p of ALLE_PLAETZE) if (e.inv.angelegt[p] === g) { const D = e.inv.angelegtD || {}, rest = reiseRest(g, D[p]); if (rest >= R.ladungen) continue;
+    const d = reiseDaten(g, D[p], rest + 1); if (d) (e.inv.angelegtD = { ...D })[p] = d; else if (e.inv.angelegtD) { delete e.inv.angelegtD[p]; if (!Object.keys(e.inv.angelegtD).length) delete e.inv.angelegtD; }
+    geaendert(sb, nutzer, e); return rest + 1; }
+  for (let i = 0; i < e.inv.rucksack.length; i++) { const f = e.inv.rucksack[i]; if (!f || fachG(f) !== g || istSchein(fachD(f))) continue; const rest = reiseRest(g, fachD(f)); if (rest >= R.ladungen) continue;
+    const d = reiseDaten(g, fachD(f), rest + 1); e.inv.rucksack[i] = d ? { g, n: 1, d } : g; geaendert(sb, nutzer, e); return rest + 1; }
+  return -1; }
