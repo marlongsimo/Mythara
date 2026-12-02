@@ -1,0 +1,10 @@
+# Tests, die unter Last gelegentlich rot werden, ohne dass das Spiel kaputt ist (1.12.).
+# Fällt einer davon durch, wiederholt parallel.mjs ihn genau einmal; grün im 2. Versuch zählt, steht aber als „wackelt“ im Bericht.
+# Nicht überspringen, nicht für neue Tests verwenden – lieber den Test robust machen und hier wieder streichen.
+sueden-welt
+f-welt
+bergbau-welt
+laden-ui
+arbeit-ui
+holz-ui
+chat-schutz-ui

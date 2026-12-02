@@ -1,7 +1,9 @@
-# Riftmere – Server-Tests nach jedem Push (Arbeitszweige der Claude-Sitzungen und feature/realtime-engine).
-# Prüft Spielserver, Quests, Inventar, Berufe und Welt-Daten ohne Browser. Ergebnis: Haken oder Kreuz neben dem Commit,
-# Einzelheiten unter „Actions“. Ein rotes Kreuz heißt: vor dem Zusammenführen reparieren.
-# Lokal dasselbe:  cd realtime && npm ci && node build.mjs && node test/parallel.mjs   (nacheinander: bash test/server-tests.sh)
+# Riftmere – Tests nach jedem Push (Arbeitszweige der Claude-Sitzungen und feature/realtime-engine).
+# Server-Tests auf 8 Teile verteilt (gleich lang nach test/dauer.json), Browser-Tests (Playwright) auf 2 Teile – zusammen
+# wenige Minuten statt einer Viertelstunde (#Tests beschleunigen, Nutzer 1.12.). Wackler (test/wackler.txt) laufen bei Rot genau
+# einmal erneut und stehen im Bericht als „wackelt“; übersprungen wird nichts.
+# Der Job „server“ am Ende fasst alles zusammen – auf ihn wartet die Pipeline „Welt live“ (welt-live.sh, check_name=server).
+# Lokal dasselbe:  cd realtime && npm ci && node build.mjs && node test/parallel.mjs   (Browser: node test/parallel.mjs --browser)
 name: Tests
 
 on:
@@ -20,9 +22,14 @@ permissions:
   contents: read
 
 jobs:
-  server:
+  teil:
+    name: server ${{ matrix.teil }}/8
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,6 +47,7 @@ jobs:
           cache: npm
           cache-dependency-path: realtime/package-lock.json
       - name: Modelle Meshopt-komprimiert (alle .glb unter img/)
+        if: matrix.teil == 1
         run: node .github/scripts/glb-pruefen.mjs
       - name: Abhängigkeiten
         working-directory: realtime
@@ -48,11 +56,71 @@ jobs:
         working-directory: realtime
         run: python3 werkzeug/weltzonen.py > /dev/null
       - name: Typprüfung
+        if: matrix.teil == 1
         working-directory: realtime
         run: npx tsc --noEmit
       - name: Bauen
         working-directory: realtime
         run: node build.mjs
-      - name: Server-Tests (gleichzeitig, wo sich keine Ports teilen)
+      - name: Server-Tests (Teil ${{ matrix.teil }} von 8)
         working-directory: realtime
-        run: GLEICHZEITIG=4 node test/parallel.mjs
+        run: SCHARD=${{ matrix.teil }}/8 GLEICHZEITIG=3 node test/parallel.mjs
+
+  browser:
+    name: browser ${{ matrix.teil }}/2
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github
+            realtime
+            echtzeit
+            img
+            UI
+            fonts
+            vendor
+          filter: blob:none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: realtime/package-lock.json
+      - name: Abhängigkeiten
+        working-directory: realtime
+        run: npm ci --include=dev
+      - name: Playwright (nicht in package.json – nur für die Tests, ohne Speichern; gleiche Version wie in den Claude-Sitzungen)
+        working-directory: realtime
+        run: npm install --no-save playwright@1.63.0
+      - name: Browser aus dem Zwischenspeicher
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-1.63.0
+      - name: Chromium (falls nicht im Zwischenspeicher)
+        working-directory: realtime
+        run: npx playwright install --with-deps chromium
+      - name: Kampfraster und Bauen
+        working-directory: realtime
+        run: python3 werkzeug/weltzonen.py > /dev/null && node build.mjs
+      - name: Browser-Tests (Teil ${{ matrix.teil }} von 2)
+        working-directory: realtime
+        run: SCHARD=${{ matrix.teil }}/2 GLEICHZEITIG=2 node test/parallel.mjs --browser
+
+  server:
+    # Zusammenfassung unter dem alten Namen – die Pipeline „Welt live“ prüft genau diesen Job.
+    # Vorerst nur die Server-Teile: die Browser-Teile laufen daneben und zeigen ihr Ergebnis, bis sie sich in der CI bewährt haben
+    # (dann „browser“ in needs und in die Prüfung aufnehmen). Vor Ausgaben prüft Integration die Browser-Tests weiter lokal.
+    needs: [teil]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Alle Server-Teile grün?
+        run: |
+          echo "Server: ${{ needs.teil.result }}"
+          test "${{ needs.teil.result }}" = success

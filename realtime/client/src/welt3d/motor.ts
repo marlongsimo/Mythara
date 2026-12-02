@@ -36,8 +36,11 @@ const HOLEN_ZUGLEICH = 6;
  *  Einstellung: localStorage „ez_grafik“ (setzt die Oberfläche über motor.grafikSetzen), Test: ?grafik=scharf */
 export type Grafik = "fluessig" | "scharf";
 export const GRAFIK_SCHLUESSEL = "ez_grafik";
-export function grafikStufe(): Grafik { const q = new URLSearchParams(location.search).get("grafik"); if (q === "fluessig" || q === "scharf") return q;
-  try { const g = localStorage.getItem(GRAFIK_SCHLUESSEL); if (g === "fluessig" || g === "scharf") return g; } catch { /* privat */ } return HANDY ? "fluessig" : "scharf"; }
+export function grafikStufe(): Grafik { if (HANDY) { try { if (localStorage.getItem(GRAFIK_SCHLUESSEL) === "scharf") localStorage.setItem(GRAFIK_SCHLUESSEL, "fluessig"); } catch { /* privat */ } return "fluessig"; } /* #224: auf Mobilgeräten nur „flüssig“ – gespeichertes „scharf“ wird umgestellt */
+  const q = new URLSearchParams(location.search).get("grafik"); if (q === "fluessig" || q === "scharf") return q;
+  try { const g = localStorage.getItem(GRAFIK_SCHLUESSEL); if (g === "fluessig" || g === "scharf") return g; } catch { /* privat */ } return "scharf"; }
+/** #224: Mobilgerät (grober Zeiger: Handy, Tablet, App) – dort ist die Grafik immer „flüssig“ */
+export const GRAFIK_NUR_FLUESSIG = HANDY;
 /** Bäume in einfacher Form ab so vielen Feldern (Mitte eines Chunk-Viertels) – „scharf“: nie */
 const lodAbstand = (g: Grafik): number => (g === "fluessig" ? (HANDY ? 30 : 44) : 99);
 /** Bis zu so vielen Feldern stehen 3D-Figuren (Bewohner, Questfiguren, Händler) – sonst nicht gezeichnet */
@@ -173,7 +176,7 @@ export class Welt3D {
   /** Der Held ist ein Stück gegangen: Detailstufen neu */
   private lodPruefen(): void { if (Math.hypot(this.held.x - this.lodBei.x, this.held.z - this.lodBei.z) < 3) return; this.lodBei = { x: this.held.x, z: this.held.z }; for (const s of this.st.values()) this.lodSetzen(s); }
   /** Grafikstufe ändern (Einstellung der Oberfläche): Pixelverhältnis und Detailstufen sofort */
-  grafikSetzen(g: Grafik): void { try { localStorage.setItem(GRAFIK_SCHLUESSEL, g); } catch { /* privat */ } this.r.setPixelRatio(pixelVerhaeltnis(g)); this.groesse();
+  grafikSetzen(g: Grafik): void { if (HANDY) g = "fluessig"; /* #224 */ try { localStorage.setItem(GRAFIK_SCHLUESSEL, g); } catch { /* privat */ } this.r.setPixelRatio(pixelVerhaeltnis(g)); this.groesse();
     this.lodAb = lodAbstand(g); FIGUR_WEIT = g === "fluessig" && HANDY ? 28 : 40; for (const s of this.st.values()) this.lodSetzen(s); }
   async holen(k: string, ring = RADIUS + 1) { let ok = false; try { const d = (await (await fetch("welt3d/" + k + ".json?v=" + this.ix.stand)).json()) as ChunkDaten; this.st.set(k, { d, obj: [], bauten: [], boden: null, gebaut: false, feuer: [], stege: [] }); this.warte.push(k); ok = true; } catch { /* später erneut */ } finally { this.laedt.delete(k); }
     if (ok) this.nachladen(ring); /* gleich die nächste Anfrage (sonst erst beim nächsten Blick in 300 ms) */ }

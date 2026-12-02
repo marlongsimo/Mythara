@@ -158,9 +158,11 @@ export class Sim {
    *  sonst Feldabstand ≤ Reichweite und freie Sicht */
   private inReich(w: Wesen, z: Wesen, A: { art: string; reich: number }, locker = false): boolean {
     if (!this.felder) return abstand(w, z) - z.r <= A.reich + (locker ? (w.held ? 0.6 : 0.35) : 0) && frei(w, z);
-    if (A.art === "nah" && A.reich >= NAH_LANG) { const d = feldAbstand(w, z); return d > 0 && d <= Math.floor(A.reich) && (d === 1 || frei(w, z)); } /* Speer: auch über ein Feld hinweg */
+    /* #229: die Sicht im Feldmodus von Feldmitte zu Feldmitte – mitten im Schritt streifte sie sonst an einer Säulenecke vorbei: der Gegner galt als in Reichweite,
+       blieb stehen, ging zurück auf seine Feldmitte (dort verdeckt) und wieder los – ohne je zuzuschlagen (Oberster Rabenpriester an den Säulen des Thronsaals) */
+    if (A.art === "nah" && A.reich >= NAH_LANG) { const d = feldAbstand(w, z); return d > 0 && d <= Math.floor(A.reich) && (d === 1 || frei(mitte(w), mitte(z))); } /* Speer: auch über ein Feld hinweg */
     if (A.art === "nah") return locker ? feldAbstand(w, z) <= 1 : nahkampfFeld(w, z);
-    return feldAbstand(w, z) <= Math.max(1, Math.floor(A.reich)) + (locker ? 1 : 0) && feldAbstand(w, z) > 0 && frei(w, z); }
+    return feldAbstand(w, z) <= Math.max(1, Math.floor(A.reich)) + (locker ? 1 : 0) && feldAbstand(w, z) > 0 && frei(mitte(w), mitte(z)); }
   /** Wohin laufen, um z anzugreifen: Nahkampf das freie N/O/S/W-Feld, das am nächsten liegt (nicht von einem anderen Gegner belegt), sonst das Ziel selbst */
   private zielFeld(w: Wesen, z: Wesen, nah: boolean): Punkt {
     if (!this.felder || !nah) return { x: z.x, y: z.y };

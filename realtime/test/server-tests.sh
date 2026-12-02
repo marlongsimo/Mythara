@@ -117,6 +117,13 @@ TESTS=(
   statistik-welt
   rucksack-faecher
   messer
+  beutetabellen
+  werkstatt-modelle
+  boss-saeulen
+  fach-luecke-welt
+  wiki-bauen
+  essen-takt
+  teleport-streuen
   update
   update-welt
   tod-welt

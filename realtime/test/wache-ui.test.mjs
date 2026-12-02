@@ -1,6 +1,6 @@
 /* Admin-Seite „Wache“ (25.11.2026): Anmelden mit Benutzername + Passwort, Nicht-Admin bekommt „Kein Zugriff“, Admin sieht Spielermeldungen
    (gemeldeter Spieler, Grund, eigene Worte, Chatzeilen) und Feedback/Bugs, „Erledigt“ ruft rpg_admin_feedback_read. Datenbank nachgebildet.
-   Aufruf: node test/wache-ui.test.mjs (BILD=pfad/ für Fotos); statischer Server: python3 -m http.server 8765 im Projektordner */
+   Aufruf: node test/wache-ui.test.mjs (BILD=pfad/ für Fotos). Die Dateien liefert Playwright aus (kein eigener Webserver nötig – in der CI gab es keinen: ERR_CONNECTION_REFUSED) */
 import { createRequire } from "node:module"; const require = createRequire(import.meta.url), { chromium } = require("playwright");
 let fehler = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) fehler++; };
 const FAKE = `(() => { const L = [
@@ -19,9 +19,12 @@ const FAKE = `(() => { const L = [
       if (fn === "rpg_admin_feedback") return wer === "admin" ? { data: antwort(), error: null } : { data: null, error: { message: "Nur Admins lesen die Nachrichten." } };
       if (fn === "rpg_admin_feedback_read") { if (wer !== "admin") return { data: null, error: { message: "Nur Admins lesen die Nachrichten." } }; const f = L.find((x) => x.id === a.p_id); if (f) f.gelesen = a.p_gelesen; return { data: antwort(), error: null }; }
       return { data: null, error: { message: "?" } }; } }; } }; })();`;
+const fs = require("fs"), path = require("path"), WURZEL = path.resolve(process.cwd(), ".."), TYP = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
+const dateien = (r) => { let u = new URL(r.request().url()).pathname; if (u.endsWith("/")) u += "index.html"; const f = path.join(WURZEL, decodeURIComponent(u)); if (!f.startsWith(WURZEL) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: "" }); r.fulfill({ status: 200, body: fs.readFileSync(f), contentType: TYP[path.extname(f)] || "application/octet-stream" }); };
 const br = await chromium.launch(); const fehlerSeite = [];
 try {
   const ctx = await br.newContext({ viewport: { width: 1100, height: 900 } }), p = await ctx.newPage(); p.on("pageerror", (e) => fehlerSeite.push(String(e)));
+  await ctx.route("http://localhost:8765/**", dateien); await ctx.route("https://**", (r) => r.abort());
   await ctx.route("**/vendor/supabase-js-*.js", (r) => r.fulfill({ contentType: "text/javascript", body: FAKE }));
   await p.goto("http://localhost:8765/echtzeit/wache-9gv41g35qkwx.html");
   check(await p.getAttribute('meta[name="robots"]', "content") === "noindex, nofollow, noarchive", "Für Suchmaschinen gesperrt");
