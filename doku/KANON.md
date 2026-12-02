@@ -499,3 +499,9 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - Ausnahme: Der Mooshocker bleibt nach „Der stille Rain“ aggressiv, unabhängig vom Level.
 - Gegner, die bisher nicht aggressiv waren, bleiben friedlich. Die 15-Minuten-Aggrozeit bleibt.
 - Die Farbe hinter der Gegnerstufe zeigt nur die Gefahr an, sie steuert keine Aggro.
+
+## Spieldaten-Auslieferung (Entscheidung des Nutzers 02.12.)
+- Der Erst-Download war wegen 18.000 Einzeldateien langsam. Bis zur neuen Ablage laden mehr Dateien gleichzeitig, ohne Pakete, damit main nicht wächst.
+- Große Spieldaten (Modelle, Texturen, Musik, Download-Pakete) ziehen auf Cloudflare R2 um. Die Website bleibt auf GitHub Pages. Gründe: Grenze von 1 GB je Seite, etwa 100 GB Verkehr im Monat, Repo-Größe. Der Start ist am 03.12. mit dem Nutzer.
+- main soll künftig ohne alte Geschichte geschrieben werden. Das wird erst nach dem ausdrücklichen Okay des Nutzers zum konkreten Plan umgesetzt.
+- Händler: in jeder größeren Stadt mindestens ein Händler mit kleiner Auswahl, in Hauptstädten auch ein Krämer. Brot, Mehl und Äpfel dürfen verkauft werden, die neuen Läden sind gleich offen.
