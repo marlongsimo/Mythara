@@ -533,4 +533,9 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - **Waffen mit Spezialangriff** über den bestehenden Spezial-Knopf. Aufladen am Bindestein mit Splitterbinden etwa 60. Ein Spezialangriff kostet 50 % Spezialenergie und eine Ladung. Er zählt +15 % Genauigkeit, ist aber ein normaler Trefferwurf, und die Ladung geht auch bei Fehlschlag weg.
   - **Waldgottstab:** Bei Treffer macht er nur 75 % des gewürfelten Schadens, hält den Gegner dafür 4 s mit Ranken fest. Animation für den Spieler und Ranken-Treffer am Gegner, kürzer als die ganze Festhaltezeit.
   - **Steingolembogen:** größere Reichweite als ein Langbogen, einen Tick langsamer, mehr Schaden. Spezialangriff: Bei Treffer werden alle Verteidigungen des Gegners um 15 % gesenkt, voller Schaden.
-- Offene Fragen: siehe Leitstelle 03.12.
+- Geklärt (Nutzer 03.12.):
+  - Das Bergmann-Set ist **Fernkampf**, das Waldmagier-Set **Magie**.
+  - Spezialenergie lädt wie im Vorbild OSRS: +10 % alle 30 s (50 Ticks). 50 % sind also nach etwa 2,5 Minuten wieder voll.
+  - +15 % Genauigkeit heißt: Der Trefferwert steigt um 15 % (relativ, nicht um 15 Prozentpunkte).
+  - Die Verteidigungssenkung des Bogens hält **10 s**, ohne Stapeln (ein neuer Treffer frischt nur auf).
+  - Die **Ranken wirken auch auf Bosse.** Der Stab ist bewusst ein Nischenprodukt, stärker gegen niedrigere Bosse; Bosse mit Fernkampf oder Magie greifen trotzdem an.
