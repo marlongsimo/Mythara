@@ -227,6 +227,89 @@ BEWEGUNGEN += [
         K(0.66, armR=(79, 4, 0)),
         K(1.00, **BUCH_HALT, **NULL, armL=(0, 0, 0), ellL=(0, 0), faustL=0.4),
     ]),
+    # Spezialangriffe der Nischenwaffen 40–65 (Konzept waffen-spezial.md, Nutzer 3.12.), je 2 s; die Effekte (fabrik/spezial_effekte.py) beginnen bei „wirkt“
+    # Wüstenwind „Wirbelwind“: Speer vor dem Körper zweimal kreisen lassen (Sand wirbelt, 0,24–0,85 s), mit beiden Händen fassen, zwei Stöße kurz hintereinander (wirkt 0,98 und 1,24 s)
+    ("spezial_speer", 2.0, False, None, [
+        K(0.00, **AUFRECHT, **NULL, greifL=None, faustL=0.45, armL=(0, 0, 0), ellL=(0, 0)),
+        K(0.16, waffeR=(-0.08, -0.42, 0.02, 0, -0.15, 1), ellbogenR=(-0.7, 0.3, -0.6), armL=(30, 24, 0), ellL=(40, 0), faustL=0.5, fussL=(0, -0.10, 0, 0, 0), becken_pos=(0, 0, -0.06)),
+        K(0.24, waffeR=(-0.08, -0.42, 0.02, -1.00, -0.15, 0.00)),
+        K(0.32, waffeR=(-0.08, -0.42, 0.02, -0.00, -0.15, -1.00)),
+        K(0.40, waffeR=(-0.08, -0.42, 0.02, 1.00, -0.15, -0.00)),
+        K(0.48, waffeR=(-0.08, -0.42, 0.02, 0.00, -0.15, 1.00)),
+        K(0.56, waffeR=(-0.08, -0.42, 0.02, -1.00, -0.15, 0.00)),
+        K(0.64, waffeR=(-0.08, -0.42, 0.02, -0.00, -0.15, -1.00)),
+        K(0.72, waffeR=(-0.08, -0.42, 0.02, 1.00, -0.15, -0.00)),
+        K(0.80, waffeR=(-0.08, -0.42, 0.02, 0.00, -0.15, 1.00)),
+        K(0.88, waffeR=(-0.18, -0.16, -0.14, 0.45, -0.85, 0.2), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.24, faustR=1, faustL=1),
+        K(0.98, becken=(6, 0, 14), becken_pos=(0, -0.16, -0.09), ruecken=(10, 0, 16), kopf=(-4, 0, -20), waffeR=(-0.06, -0.24, -0.08, -0.1, -0.93, 0.3), greifL=-0.12, fussL=(0, -0.36, 0, 0, 0), fussR=(0, 0.04, 0, 12, 18)),
+        K(1.10, becken=(0, 0, -10), becken_pos=(0, -0.04, -0.07), ruecken=(2, 0, -10), kopf=(0, 0, 18), waffeR=(-0.22, -0.09, -0.14, 0.45, -0.85, 0.2), greifL=-0.24, fussL=(0, -0.20, 0, 0, 0), fussR=(0, 0.02, 0, 6, 8)),
+        K(1.24, becken=(6, 0, 14), becken_pos=(0, -0.16, -0.09), ruecken=(10, 0, 16), kopf=(-4, 0, -20), waffeR=(-0.06, -0.24, -0.08, -0.1, -0.93, 0.3), greifL=-0.12, fussL=(0, -0.36, 0, 0, 0), fussR=(0, 0.04, 0, 12, 18)),
+        K(1.40, waffeR=(-0.06, -0.25, -0.08, -0.1, -0.93, 0.3)),
+        K(1.62, waffeR=(-0.18, -0.16, -0.14, 0.45, -0.85, 0.2), ellbogenR=(-0.7, 0.6, -0.1), ellbogenL=(0.7, 0.4, -0.6), greifL=-0.24, faustR=1, faustL=1, **NULL),
+        K(1.70, greifL=None, armL=(28, 12, 0), ellL=(55, 0), faustL=0.6),
+        K(2.00, **AUFRECHT, armL=(0, 0, 0), ellL=(0, 0), faustL=0.45),
+    ]),
+    # Steingolem-Kriegshammer „Erdbrecher“: Hammer senkrecht hoch über den Kopf, breitbeinig halten (Steine heben sich, der Kopf glüht, 0,35–1,12 s), tief in die Knie schmettern (wirkt 1,3 s)
+    ("spezial_hammer", 2.0, False, None, [
+        K(0.00, **HAMMER_HALT, **NULL),
+        K(0.35, waffeR=(-0.08, -0.10, 0.42, 0, 0.15, 1), ellbogenR=(-0.8, 0.2, 0.3), ellbogenL=(0.8, 0.2, 0.3), ruecken=(-12, 0, 0), kopf=(14, 0, 0), becken_pos=(0, 0.02, -0.06), fussL=(0, -0.10, 0, 0, 0), fussR=(0, 0.06, 0, 0, 0)),
+        K(0.75, waffeR=(-0.08, -0.09, 0.44, 0, 0.12, 1), becken_pos=(0, 0.02, -0.09)),
+        K(1.12, waffeR=(-0.08, -0.10, 0.45, 0, 0.18, 1), ruecken=(-14, 0, 0), becken_pos=(0, 0.03, -0.10)),
+        K(1.30, becken=(10, 0, 8), becken_pos=(0, -0.16, -0.20), ruecken=(14, 0, 8), kopf=(-10, 0, -8), waffeR=(-0.06, -0.52, -0.18, 0, -0.97, 0.14), ellbogenR=(-0.7, 0.4, -0.6), ellbogenL=(0.7, 0.4, -0.6), fussL=(0, -0.38, 0, 0, 0), fussR=(0, 0.06, 0, 12, 18)),
+        K(1.40, waffeR=(-0.06, -0.52, -0.18, 0, -0.97, 0.14)),
+        K(1.55, waffeR=(-0.06, -0.50, -0.15, 0, -0.97, 0.22)),
+        K(2.00, **HAMMER_HALT, **NULL),
+    ]),
+    # Seelenschnitter „Seelenbrand“: Glefe mit beiden Händen hoch über die rechte Schulter, halten (die Klinge brennt grün, 0,45–1,1 s), gewaltiger Schrägschlag (wirkt 1,28 s)
+    ("spezial_glefe", 2.0, False, None, [
+        K(0.00, **AUFRECHT, **NULL, greifL=None, faustL=0.45, armL=(0, 0, 0), ellL=(0, 0)),
+        K(0.16, waffeR=(-0.20, -0.18, -0.05, -0.2, 0.3, 0.93), greifL=-0.30, faustL=1, ellbogenR=(-0.7, 0.4, -0.4), ellbogenL=(0.7, 0.2, -0.5)),
+        K(0.45, becken=(0, 0, -10), becken_pos=(0, 0.02, -0.04), ruecken=(-10, 0, -14), kopf=(10, 0, 16), waffeR=(-0.14, -0.10, 0.36, -0.35, 0.45, 0.82), fussL=(0, -0.08, 0, 0, 0)),
+        K(0.80, waffeR=(-0.14, -0.09, 0.37, -0.33, 0.46, 0.82), becken_pos=(0, 0.02, -0.06)),
+        K(1.10, waffeR=(-0.15, -0.08, 0.38, -0.36, 0.50, 0.79), ruecken=(-12, 0, -18), becken_pos=(0, 0.03, -0.07)),
+        K(1.28, becken=(12, 0, 16), becken_pos=(0, -0.18, -0.14), ruecken=(18, 0, 20), kopf=(-8, 0, -18), waffeR=(-0.02, -0.48, -0.10, 0.55, -0.70, -0.45), fussL=(0, -0.38, 0, 0, 0), fussR=(0, 0.05, 0, 12, 18)),
+        K(1.42, becken=(14, 0, 24), ruecken=(18, 0, 28), waffeR=(0.10, -0.36, -0.14, 0.85, -0.25, -0.45)),
+        K(1.75, waffeR=(-0.20, -0.18, -0.05, -0.2, 0.3, 0.93), **NULL),
+        K(1.80, greifL=None, armL=(28, 12, 0), ellL=(55, 0), faustL=0.6),
+        K(2.00, **AUFRECHT, armL=(0, 0, 0), ellL=(0, 0), faustL=0.45),
+    ]),
+    # Donnerrad „Kugelblitz“: Ring waagerecht über den Kopf heben, Blick nach oben, aufladen (Blitze, 0,3–1,0 s), über Kopf nach vorn schleudern (los 1,1 s);
+    # das Spiel lässt den Ring fliegen: Treffer hin (1,35 s) und zurück (1,62 s), die offene Hand fängt ihn (1,9 s)
+    ("spezial_ring", 2.0, False, None, [
+        K(0.00, **RING_HALT, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
+        K(0.30, waffeR=(-0.16, -0.12, 0.50, 0, -0.3, 0.95), ellbogenR=(-0.8, 0.3, 0.2), kopf=(-14, 0, 0), ruecken=(-6, 0, 0), armL=(40, 30, 0), ellL=(50, 0), faustL=0.1, becken_pos=(0, 0, -0.04), fussL=(0, -0.08, 0, 0, 0)),
+        K(0.70, waffeR=(-0.15, -0.12, 0.51, 0, -0.28, 0.96)),
+        K(1.00, waffeR=(-0.16, -0.06, 0.48, 0, 0.1, 0.99), ruecken=(-10, 0, 4), kopf=(-6, 0, -4)),
+        K(1.10, becken=(8, 0, -10), becken_pos=(0, -0.12, -0.06), ruecken=(14, 0, -14), kopf=(-4, 0, 12), waffeR=(-0.22, -0.52, 0.12, 0, -0.6, 0.8), faustR=0.3, fussL=(0, -0.28, 0, 0, 0), fussR=(0, 0.04, 0, 10, 14), armL=(-14, 12, 0), ellL=(30, 0)),
+        K(1.22, waffeR=(-0.20, -0.44, -0.10, 0, -0.7, -0.3), faustR=0.0),
+        K(1.60, **{**RING_HALT, "faustR": 0.2}, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
+        K(1.85, faustR=0.2),
+        K(1.92, faustR=1),
+        K(2.00, faustR=1),
+    ]),
+    # Arkanum „Arkan-Siegel“: Buch auf Augenhöhe heben, die linke Hand beschwört es (Seiten und Kristall leuchten, Kreis unter den Füßen, 0,35–1,1 s), Buch nach vorn stoßen (wirkt 1,22 s: Siegel unter dem Gegner)
+    ("spezial_buch", 2.0, False, None, [
+        K(0.00, **BUCH_HALT, **NULL, armL=(0, 0, 0), ellL=(0, 0), faustL=0.4),
+        K(0.35, armR=(62, 10, 0), ellR=(50, BUCH_DREH), handR=(-10, 0, 0), armL=(70, -20, 0), ellL=(40, 0), faustL=0, kopf=(4, 0, 0), fussL=(0, -0.10, 0, 0, 0), becken_pos=(0, 0, -0.04)),
+        K(0.75, armR=(64, 10, 0), armL=(72, -22, 0)),
+        K(1.10, armR=(62, 10, 0), armL=(70, -18, 0), becken_pos=(0, 0, -0.06)),
+        K(1.22, armR=(84, 4, 0), ellR=(10, BUCH_DREH), handR=(-40, 0, 0), ruecken=(10, 0, 8), becken_pos=(0, -0.10, -0.06), kopf=(-6, 0, 0), armL=(-14, 18, 0), ellL=(30, 0), faustL=0.3, fussL=(0, -0.28, 0, 0, 0), fussR=(0, 0.03, 0, 8, 10)),
+        K(1.45, armR=(85, 4, 0)),
+        K(2.00, **BUCH_HALT, **NULL, armL=(0, 0, 0), ellL=(0, 0), faustL=0.4),
+    ]),
+    # Eisenwacht „Eisenschuss“: breiter Stand, Schildbogen gerade vor sich (der Schild deckt), lange ziehen und aufladen (0,45–1,2 s), lösen bei 1,26 s;
+    # trifft der Pfeil (1,45 s), legt sich ein eiserner Schutz um den Helden (Abwehr-Wirkung)
+    ("spezial_schildbogen", 2.0, False, None, [
+        K(0.00, **BOGEN, faustR=0.6),
+        K(0.20, waffeL=(0.25, -0.34, -0.20, 0, -0.5, 0.86), becken_pos=(0, 0.02, -0.06)),
+        K(0.45, becken=(0, 0, -8), becken_pos=(0, 0.05, -0.14), ruecken=(-2, 0, -8), kopf=(0, 0, 10), waffeL=(0.21, -0.56, 0.05, 0, 0, 1), fussR=(0, 0.22, 0, 32, 0), fussL=(0, -0.16, 0, 0, 0), armR=(60, 20, 0), ellR=(110, 0), zugR=0.30),
+        K(0.85, ruecken=(-4, 0, -10), zugR=1.0),
+        K(1.20, zugR=1.02),
+        K(1.26, zugR=None, armR=(40, 40, -10), ellR=(115, 0), faustR=0.2),
+        K(1.45, waffeL=(0.21, -0.56, 0.05, 0, 0, 1)),
+        K(1.75, waffeL=(0.25, -0.34, -0.20, 0, -0.5, 0.86), becken_pos=(0, 0.02, -0.06)),
+        K(2.00, **NULL, **BOGEN, armR=(0, 0, 0), ellR=(0, 0), faustR=0.6),
+    ]),
     # Dolchwurf: Hand neben den Kopf, nach vorn werfen und loslassen
     ("dolchwurf", 1.0, False, None, [
         K(0.00, **BEREIT, **NULL, armL=(0, 0, 0), ellL=(0, 0)),

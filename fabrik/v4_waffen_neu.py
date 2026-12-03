@@ -48,6 +48,7 @@ EINZEL = {
     "waffe.wuestenwind": ("Weapon_Spear_Wuestenwind", "hand"), "waffe.steingolemhammer": ("Weapon_Warhammer_Steingolem", "hand"),
     "waffe.mondsichel": ("Weapon_Scythe_Mondsichel", "hand"), "waffe.seelenschnitter": ("Weapon_Glaive_Seelenschnitter", "hand"),
     "waffe.donnerrad": ("Weapon_Chakram_Donnerrad", "ring"), "waffe.arkanum": ("Weapon_Grimoire_Arkanum", "buch"),
+    "waffe.eisenwacht": ("Weapon_Shieldbow_Eisenwacht", "bogen"),                # Schildbogen: Bogen mit Schild am Griffstück, Spann-Form „Draw“ wie die Bögen
     "waffe.messer": ("Weapon_Knife_Messer", "hand"),                         # #221 Schnitzmesser (fabrik/messer_bauen.py)
     "werkstueck.stamm": ("Werkstueck_Stamm", "links"),                       # #221 Stück Stamm zum Schnitzen, linke Hand (fabrik/werkstueck_bauen.py; immer dasselbe, Nutzer 1.12.)               # Nebenhand-Fokus: auf 50 cm verkleinert (Entscheidung des Nutzers), linke Hand
 }
