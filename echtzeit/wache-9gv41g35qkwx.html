@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="referrer" content="no-referrer">
   <link rel="icon" href="../img/favicon.png" type="image/png">
-  <link rel="stylesheet" href="start.css?v=mx7p2xwd">
+  <link rel="stylesheet" href="start.css?v=mx7s0vr5">
   <style>
     /* Admin-Seite „Wache“ (25.11.2026): eigener Link, eigene Anmeldung. Zugriff nur für Konten in rpg_admins – das prüft die Datenbank
        (rpg_admin_feedback, rpg_admin_feedback_read aus Migration 032), nicht diese Seite. Eigene Sitzung (rift-wache-auth), nur bis der Tab zu ist. */
@@ -159,9 +159,12 @@
       const ziel = $("#filme"); if (!ziel) return;
       try { const d = await (await fetch("../schau/szenen.json?t=" + Date.now(), { cache: "no-store" })).json(), L = d.szenen || [];
         const a = (id, q, t) => `<a class="klein-knopf" href="../schau/${encodeURIComponent(id)}${q}" target="_blank" rel="noopener">${t}</a>`;
-        ziel.innerHTML = L.length ? `<div class="liste">${L.map((z) => `<article class="karte"><div class="oben"><h3>${esc(z.titel)} – ${esc(z.was)}${z.dauer_s ? ` (${esc(z.dauer_s)} s)` : ""}</h3><span class="zeit">Stand ${esc(z.stand || "?")}</span></div>
+        const ART = { spiel: "Spielszene", film: "Film", gemischt: "Spiel + Film", sequenz: "Sequenz" };
+        ziel.innerHTML = L.length ? `<div class="liste">${L.map((z0) => { const z = { ...z0, id: String(z0.datei || z0.id).replace(/\.html$/, ""), was: z0.beschreibung || z0.was || "", dauer_s: z0.dauer ?? z0.dauer_s, stand: z0.datum || z0.stand };
+          return `<article class="karte"><div class="oben"><h3>${esc(z.titel)}${z.art ? ` <span class="etikett">${esc(ART[z.art] || z.art)}</span>` : ""}</h3><span class="zeit">Stand ${esc(z.stand || "?")}${z.dauer_s ? ` · ${esc(z.dauer_s)} s` : ""}</span></div>
+          <div class="text">${esc(z.was)}</div>
           <div class="unten" style="display:flex;gap:6px;flex-wrap:wrap">${a(z.id, "?auto=1&format=quer", "Quer 16:9")}${a(z.id, "?auto=1&format=hoch", "Hoch 9:16")}${a(z.id, "?auto=1&format=quer&ui=0", "Quer ohne Einblendungen")}${a(z.id, "?auto=1&format=hoch&ui=0", "Hoch ohne Einblendungen")}</div>
-          ${(z.shots || []).length ? `<details><summary>Einzelne Shots (${z.shots.length})</summary>${z.shots.map((h) => `<div style="margin:6px 0"><small>${esc(h.id)} – ${esc(h.was)} (${esc(h.dauer_s)} s)</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:3px">${a(z.id, "?auto=1&format=quer&shot=" + encodeURIComponent(h.id), "Quer")}${a(z.id, "?auto=1&format=hoch&shot=" + encodeURIComponent(h.id), "Hoch")}${a(z.id, "?auto=1&format=quer&ui=0&shot=" + encodeURIComponent(h.id), "Quer ohne Einbl.")}${a(z.id, "?auto=1&format=hoch&ui=0&shot=" + encodeURIComponent(h.id), "Hoch ohne Einbl.")}</div></div>`).join("")}</details>` : ""}</article>`).join("")}</div>`
+          ${(z.shots || []).length ? `<details><summary>Einzelne Shots (${z.shots.length})</summary>${z.shots.map((h) => `<div style="margin:6px 0"><small>${esc(h.id)} – ${esc(h.was)} (${esc(h.dauer_s)} s)</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:3px">${a(z.id, "?auto=1&format=quer&shot=" + encodeURIComponent(h.id), "Quer")}${a(z.id, "?auto=1&format=hoch&shot=" + encodeURIComponent(h.id), "Hoch")}${a(z.id, "?auto=1&format=quer&ui=0&shot=" + encodeURIComponent(h.id), "Quer ohne Einbl.")}${a(z.id, "?auto=1&format=hoch&ui=0&shot=" + encodeURIComponent(h.id), "Hoch ohne Einbl.")}</div></div>`).join("")}</details>` : ""}</article>`; }).join("")}</div>`
           : `<p class="leer">Noch keine Filmszenen eingetragen.</p>`; }
       catch (e) { ziel.innerHTML = `<p class="leer">Filmszenen nicht erreichbar (${esc(e.message)}).</p>`; } }
 
