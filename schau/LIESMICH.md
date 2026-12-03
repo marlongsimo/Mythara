@@ -42,6 +42,16 @@ Danach im Browser `http://localhost:3000/schau/<name>` öffnen, z. B. `http://lo
 | `fuchs_kampf.html` | 18 s | Der Splitterfuchs schaut dem Kampf im Kreuzwald zu und freut sich, als der Bandit fällt. |
 | `fuchs_schluss.html` | 12 s | Schlussbild: Held und Fuchs von hinten vor der Weite, viel Himmel für Text („Gründer-Begleiter – nur bis 31.12.“). |
 
+## Filmsequenzen (Mini-Handlung aus mehreren Einstellungen)
+
+Ohne Spiel-Einblendungen (`&ui=1` zeigt sie). Die ganze Sequenz: `<datei>?auto=1&format=quer` (bzw. `hoch`). Eine Einstellung allein: `&shot=<name>` dazu; die Handlung wird bis dahin vorgespult.
+
+| Sequenz | Dauer | Shots (Beginn–Ende in Sekunden) |
+|---|---|---|
+| `aufbruch.html` – Der Aufbruch | 36 s | `morgen` 0–6 Totale Morgengrauen · `hervor` 6–11 der Held kommt hervor · `runa` 11–15 Runa an der Jagdtafel · `auftrag` 15–19 über Runas Schulter, das Pergament · `fuchs` 19–23 der Fuchs springt heran · `weg` 23–36 über die Brücke, Kran in den Morgen |
+| `hinterhalt.html` – Der Hinterhalt | 33 s (mit Zeitlupe gut 36 s) | `anmarsch` 0–6 · `lauschen` 6–9 der Fuchs lauscht · `ansturm` 9–11,2 · `erster` 11,2–13,6 Kreisfahrt, Zeitlupe · `zuschauer` 13,6–17 über den Fuchs · `letzter` 17–21,5 letzter Hieb in Zeitlupe · `ruhe` 21,5–33 Beute, Freude, Kran |
+| `riss.html` – Der Riss | 34 s | `nacht` 0–6 · `gang` 6–11 · `haende` 11–15 Hände auf dem Bindestein · `saeule` 15–18,6 Lichtsäule, Weißblende · `ankunft` 18,4–24 Morgengrauen in der Glutsande-Steppe · `weite` 24–34 Kran über die fremde Gegend |
+
 Die neuen Szenen (ab 3.12.) haben eine **geführte, filmische Kamera** (keine freie Kamera): Sie läuft auch beim Abspielen von Hand, nicht nur mit `?auto=1`. Filmische Szenen haben keine `shot`-Liste; ihre Einstellungen sind feste Abschnitte der Gesamtfahrt.
 
 `szenen.json` (erzeugt von `bauen.mjs`) listet alle Szenen für die Wache (Tab „Filmszenen“): `id`, `datei`, `titel`, `beschreibung`, `dauer` (Sekunden mit `?auto=1`), `art` (`spiel`, `film` oder `gemischt`), `datum` (erstes Einchecken der Quelle) und die Aufnahme-Adressen `quer` und `hoch`.
