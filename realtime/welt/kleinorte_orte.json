@@ -5184,8 +5184,8 @@
    "name": "Kieselwarte",
    "art": "turm",
    "land": "Küste",
-   "x": 6261.0,
-   "y": 7207.0,
+   "x": 6260.7,
+   "y": 7206.5,
    "lesestelle": "ko_434_l",
    "besonders": false,
    "abseits": false,
@@ -5232,8 +5232,8 @@
    "name": "Muschelmühle",
    "art": "muehle",
    "land": "Küste",
-   "x": 6170.0,
-   "y": 6871.1,
+   "x": 6165.0,
+   "y": 6870.9,
    "lesestelle": "ko_438_l",
    "besonders": false,
    "abseits": false,
@@ -5256,8 +5256,8 @@
    "name": "Wellenschrein",
    "art": "schrein",
    "land": "Küste",
-   "x": 6193.3,
-   "y": 6784.7,
+   "x": 6206.0,
+   "y": 6783.1,
    "lesestelle": "ko_440_l",
    "besonders": false,
    "abseits": true,
@@ -5268,8 +5268,8 @@
    "name": "Kieselnest",
    "art": "banditen",
    "land": "Küste",
-   "x": 6091.0,
-   "y": 6844.0,
+   "x": 6096.6,
+   "y": 6839.4,
    "lesestelle": "ko_441_l",
    "besonders": false,
    "abseits": true,
@@ -5280,8 +5280,8 @@
    "name": "Kjells Hof",
    "art": "hof",
    "land": "Küste",
-   "x": 6127.3,
-   "y": 7002.0,
+   "x": 6126.1,
+   "y": 7008.2,
    "lesestelle": "ko_442_l",
    "besonders": false,
    "abseits": false,
@@ -5304,8 +5304,8 @@
    "name": "Mangrovenruh",
    "art": "ruine",
    "land": "Küste",
-   "x": 6120.6,
-   "y": 7091.4,
+   "x": 6117.6,
+   "y": 7096.7,
    "lesestelle": "ko_444_l",
    "besonders": false,
    "abseits": true,
@@ -5316,8 +5316,8 @@
    "name": "Wellenmühle",
    "art": "muehle",
    "land": "Küste",
-   "x": 6200.4,
-   "y": 7104.3,
+   "x": 6211.7,
+   "y": 7101.6,
    "lesestelle": "ko_445_l",
    "besonders": false,
    "abseits": false,
@@ -5460,8 +5460,8 @@
    "name": "Amaras Schrein",
    "art": "schrein",
    "land": "Süden/Westen",
-   "x": 6294.0,
-   "y": 7009.0,
+   "x": 6295.3,
+   "y": 7005.0,
    "lesestelle": "ko_457_l",
    "besonders": false,
    "abseits": false,
@@ -5568,8 +5568,8 @@
    "name": "Unterm Blätterdach",
    "art": "weiler",
    "land": "Süden/Westen",
-   "x": 6251.0,
-   "y": 7060.0,
+   "x": 6254.1,
+   "y": 7059.8,
    "lesestelle": "ko_466_l",
    "besonders": false,
    "abseits": false,
@@ -5580,8 +5580,8 @@
    "name": "Kanoas Jagdhütte",
    "art": "jaeger",
    "land": "Süden/Westen",
-   "x": 6405.6,
-   "y": 6808.0,
+   "x": 6407.7,
+   "y": 6807.6,
    "lesestelle": "ko_467_l",
    "besonders": false,
    "abseits": false,
@@ -5616,8 +5616,8 @@
    "name": "Im Lianenwald",
    "art": "weiler",
    "land": "Süden/Westen",
-   "x": 6313.0,
-   "y": 7184.0,
+   "x": 6317.0,
+   "y": 7183.0,
    "lesestelle": "ko_470_l",
    "besonders": false,
    "abseits": false,
@@ -5712,8 +5712,8 @@
    "name": "Lager am Nebelbach",
    "art": "jaeger",
    "land": "Süden/Westen",
-   "x": 6385.0,
-   "y": 6946.4,
+   "x": 6383.0,
+   "y": 6949.0,
    "lesestelle": "ko_478_l",
    "besonders": false,
    "abseits": false,
@@ -5736,8 +5736,8 @@
    "name": "Tukanlager",
    "art": "jaeger",
    "land": "Süden/Westen",
-   "x": 6421.9,
-   "y": 6851.1,
+   "x": 6422.1,
+   "y": 6853.1,
    "lesestelle": "ko_480_l",
    "besonders": false,
    "abseits": false,
@@ -5748,8 +5748,8 @@
    "name": "Regenstein",
    "art": "stein",
    "land": "Süden/Westen",
-   "x": 6343.2,
-   "y": 6795.2,
+   "x": 6348.8,
+   "y": 6790.9,
    "lesestelle": "ko_481_l",
    "besonders": false,
    "abseits": false,
@@ -5844,8 +5844,8 @@
    "name": "Tukanwarte",
    "art": "turm",
    "land": "Süden/Westen",
-   "x": 6273.5,
-   "y": 7146.7,
+   "x": 6274.0,
+   "y": 7145.8,
    "lesestelle": "ko_489_l",
    "besonders": false,
    "abseits": false,
@@ -9990,8 +9990,8 @@
   [
    "Kieselwarte",
    "Ort",
-   6261.0,
-   7207.0
+   6260.7,
+   7206.5
   ],
   [
    "Versteck am Priel",
@@ -10014,8 +10014,8 @@
   [
    "Muschelmühle",
    "Ort",
-   6170.0,
-   6871.1
+   6165.0,
+   6870.9
   ],
   [
    "Rifffeld",
@@ -10026,20 +10026,20 @@
   [
    "Wellenschrein",
    "Ort",
-   6193.3,
-   6784.7
+   6206.0,
+   6783.1
   ],
   [
    "Kieselnest",
    "Lager",
-   6091.0,
-   6844.0
+   6096.6,
+   6839.4
   ],
   [
    "Kjells Hof",
    "Gehöft",
-   6127.3,
-   7002.0
+   6126.1,
+   7008.2
   ],
   [
    "Am Kliff",
@@ -10050,14 +10050,14 @@
   [
    "Mangrovenruh",
    "Ruine",
-   6120.6,
-   7091.4
+   6117.6,
+   7096.7
   ],
   [
    "Wellenmühle",
    "Ort",
-   6200.4,
-   7104.3
+   6211.7,
+   7101.6
   ],
   [
    "Unterm Leuchtfeuer",
@@ -10128,8 +10128,8 @@
   [
    "Amaras Schrein",
    "Ort",
-   6294.0,
-   7009.0
+   6295.3,
+   7005.0
   ],
   [
    "Orchideennest",
@@ -10182,14 +10182,14 @@
   [
    "Unterm Blätterdach",
    "Ort",
-   6251.0,
-   7060.0
+   6254.1,
+   7059.8
   ],
   [
    "Kanoas Jagdhütte",
    "Ort",
-   6405.6,
-   6808.0
+   6407.7,
+   6807.6
   ],
   [
    "Bei den Hohen Farnen",
@@ -10206,8 +10206,8 @@
   [
    "Im Lianenwald",
    "Ort",
-   6313.0,
-   7184.0
+   6317.0,
+   7183.0
   ],
   [
    "Regenkreuz",
@@ -10254,8 +10254,8 @@
   [
    "Lager am Nebelbach",
    "Ort",
-   6385.0,
-   6946.4
+   6383.0,
+   6949.0
   ],
   [
    "Mangohof",
@@ -10266,14 +10266,14 @@
   [
    "Tukanlager",
    "Ort",
-   6421.9,
-   6851.1
+   6422.1,
+   6853.1
   ],
   [
    "Regenstein",
    "Ort",
-   6343.2,
-   6795.2
+   6348.8,
+   6790.9
   ],
   [
    "Mangobrunnen",
@@ -10320,8 +10320,8 @@
   [
    "Tukanwarte",
    "Ort",
-   6273.5,
-   7146.7
+   6274.0,
+   7145.8
   ],
   [
    "Feigenschrein",
