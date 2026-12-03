@@ -1,0 +1,61 @@
+{
+  "hinweis": "Filmszenen von Figuren & 3D (schau/<id>.html). Liste für den Reiter „Filmszenen“ in der Wache. Neue Szene: hier eintragen (id, titel, was, dauer_s, stand = Datum der Szene).",
+  "szenen": [
+    {
+      "id": "fern",
+      "titel": "Fernkampf an der Zielscheibe",
+      "was": "Fernkämpferin in Sturmfeder-Rüstung schießt mit dem Seelenbogen auf die Zielscheibe der Waldmark (Pfeilflug, Treffer).",
+      "dauer_s": 20,
+      "stand": "2026-12-01"
+    },
+    {
+      "id": "holz",
+      "titel": "Holzfällen mit Aufstieg",
+      "was": "Held in Waldläufer-Rüstung fällt eine Eibe: Schläge, Kernschlag, XP-Anzeige, Banner „Holzfällerei Stufe 30“, die Eibe wird zum Stumpf.",
+      "dauer_s": 20,
+      "stand": "2026-12-01"
+    },
+    {
+      "id": "schmiede",
+      "titel": "Erz, Esse, Amboss",
+      "was": "Schwarzeisen bei Lehmfurt abbauen, in der Schmiede an der Esse schmelzen und am Amboss einen Eiddolch schmieden.",
+      "dauer_s": 29,
+      "stand": "2026-12-01"
+    },
+    {
+      "id": "grumhold",
+      "titel": "Grumhold in der Trollhalle",
+      "was": "Held in Löwenwacht mit Eidzweihänder gegen Grumhold in der Trollhalle: Ansagefelder, Ausweichen, Grumhold fällt.",
+      "dauer_s": 30,
+      "stand": "2026-12-01"
+    },
+    {
+      "id": "rabe",
+      "titel": "Der Oberste Rabenpriester",
+      "was": "Magierin im Frostschleier mit Sternenszepter gegen den Obersten Rabenpriester: Zauberkugeln, Rundumschlag, Splitterbecken, er fällt.",
+      "dauer_s": 30,
+      "stand": "2026-12-01"
+    },
+    {
+      "id": "pet",
+      "titel": "Mit Steinbert unterwegs",
+      "was": "Held geht eine Runde über den Waldmark-Markt, das Pet Steinbert läuft hinterher.",
+      "dauer_s": 25,
+      "stand": "2026-12-01"
+    },
+    {
+      "id": "markt",
+      "titel": "Markt und Handel",
+      "was": "Spieler am Markt mit Sprechblasen; zwei handeln Schwarzeisenbarren gegen Splitter im echten Handelsfenster.",
+      "dauer_s": 25,
+      "stand": "2026-12-01"
+    },
+    {
+      "id": "montur",
+      "titel": "Held in voller Montur",
+      "was": "Held in Löwenwacht mit Eidschwert und Sternenschild: Schritte, drei Hiebe, Schild hoch (vorher Mann/Frau und Helm wählbar).",
+      "dauer_s": 19,
+      "stand": "2026-12-01"
+    }
+  ]
+}

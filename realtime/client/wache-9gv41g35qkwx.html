@@ -136,22 +136,33 @@
       $("#tafel").classList.remove("klein");
       const alle = (daten && daten.liste) || [], meld = alle.filter(istMeldung), rest = alle.filter((f) => !istMeldung(f));
       const offenM = meld.filter((f) => !f.gelesen).length, offenF = rest.filter((f) => !f.gelesen).length;
-      const zeig = (reiter === "meldungen" ? meld : rest).filter((f) => !nurOffen || !f.gelesen), istStat = reiter === "statistik";
+      const zeig = (reiter === "meldungen" ? meld : rest).filter((f) => !nurOffen || !f.gelesen), istStat = reiter === "statistik", istFilm = reiter === "filme";
       $("#inhalt").innerHTML = `<div class="kopfzeile"><div class="reiter" role="tablist">
           <button type="button" role="tab" data-r="meldungen" class="${reiter === "meldungen" ? "an" : ""}">Spielermeldungen${offenM ? `<b>${offenM}</b>` : ""}</button>
           <button type="button" role="tab" data-r="feedback" class="${reiter === "feedback" ? "an" : ""}">Feedback &amp; Bugs${offenF ? `<b>${offenF}</b>` : ""}</button>
-          <button type="button" role="tab" data-r="statistik" class="${istStat ? "an" : ""}">Statistik</button></div>
-        <div class="reiter">${istStat ? "" : `<label class="schalter"><input type="checkbox" id="offen" ${nurOffen ? "checked" : ""}> nur offene</label>`}
+          <button type="button" role="tab" data-r="statistik" class="${istStat ? "an" : ""}">Statistik</button>
+          <button type="button" role="tab" data-r="filme" class="${istFilm ? "an" : ""}">Filmszenen</button></div>
+        <div class="reiter">${istStat || istFilm ? "" : `<label class="schalter"><input type="checkbox" id="offen" ${nurOffen ? "checked" : ""}> nur offene</label>`}
           <button type="button" class="klein-knopf" id="neu">Aktualisieren</button><button type="button" class="klein-knopf" id="ab">Abmelden</button></div></div>
-        ${istStat ? `<div id="stat"></div>` : `<div class="liste">${zeig.map(karte).join("") || `<p class="leer">${nurOffen ? "Nichts Offenes – alles erledigt." : "Noch nichts eingegangen."}</p>`}</div>
+        ${istFilm ? `<div id="filme"><p class="leer">Lade Filmszenen …</p></div>` : istStat ? `<div id="stat"></div>` : `<div class="liste">${zeig.map(karte).join("") || `<p class="leer">${nurOffen ? "Nichts Offenes – alles erledigt." : "Noch nichts eingegangen."}</p>`}</div>
         <p class="unter" style="margin:4px 0 0;font-size:14px">Die neuesten 200 Einträge · aktualisiert sich jede Minute</p>`}`;
       document.querySelectorAll("[data-r]").forEach((b) => b.onclick = () => { reiter = b.dataset.r; zeichnen(); });
       if ($("#offen")) $("#offen").onchange = (e) => { nurOffen = e.target.checked; zeichnen(); };
-      $("#neu").onclick = () => (istStat ? statLaden() : laden(false)); if (istStat) { if (stat) statZeichnen(); else statLaden(); } $("#ab").onclick = abmelden;
+      $("#neu").onclick = () => (istFilm ? filmeZeichnen() : istStat ? statLaden() : laden(false)); if (istFilm) filmeZeichnen(); if (istStat) { if (stat) statZeichnen(); else statLaden(); } $("#ab").onclick = abmelden;
       document.querySelectorAll(".karte [data-id]").forEach((b) => b.onclick = async () => { b.disabled = true;
         try { daten = await rpc("rpg_admin_feedback_read", { p_id: b.dataset.id, p_gelesen: b.dataset.g === "1" }); zeichnen(); } catch (e) { fb(e.message, "fehler"); b.disabled = false; } });
     }
 
+
+    /* ---- Filmszenen (Nutzer 03.12.): Szenen von Figuren unter /schau/<id> (nicht verlinkt, noindex). Liste: schau/szenen.json ---- */
+    async function filmeZeichnen() {
+      const ziel = $("#filme"); if (!ziel) return;
+      try { const d = await (await fetch("../schau/szenen.json?t=" + Date.now(), { cache: "no-store" })).json(), L = d.szenen || [];
+        const a = (id, q, t) => `<a class="klein-knopf" href="../schau/${encodeURIComponent(id)}${q}" target="_blank" rel="noopener">${t}</a>`;
+        ziel.innerHTML = L.length ? `<div class="liste">${L.map((z) => `<article class="karte"><div class="oben"><h3>${esc(z.titel)} – ${esc(z.was)}${z.dauer_s ? ` (${esc(z.dauer_s)} s)` : ""}</h3><span class="zeit">Stand ${esc(z.stand || "?")}</span></div>
+          <div class="unten" style="display:flex;gap:6px;flex-wrap:wrap">${a(z.id, "?auto=1&format=quer", "Quer 16:9")}${a(z.id, "?auto=1&format=hoch", "Hoch 9:16")}${a(z.id, "?auto=1&format=quer&ui=0", "Ohne Einblendungen")}${a(z.id, "", "Freie Kamera")}</div></article>`).join("")}</div>`
+          : `<p class="leer">Noch keine Filmszenen eingetragen.</p>`; }
+      catch (e) { ziel.innerHTML = `<p class="leer">Filmszenen nicht erreichbar (${esc(e.message)}).</p>`; } }
 
     /* ---- Statistik (#217): Daten aus rpg_stat_auswertung(p_von, p_bis), nur für Admins (prüft die Datenbank) ---- */
     const tagText = (d) => d.toISOString().slice(0, 10);
