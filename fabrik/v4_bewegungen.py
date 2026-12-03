@@ -113,16 +113,16 @@ BEWEGUNGEN += [
 
 # Steingolem-Bogen: steiler Schuss in den Himmel, lange gehalten (der Bogen glüht), lösen – der Stein fällt von oben auf den Gegner (wirkt 1,0 s nach Beginn)
 BEWEGUNGEN += [
-    ("spezial_bogen", 1.6, False, None, [
+    ("spezial_bogen", 2.0, False, None, [                                # tief in die Knie, steil nach oben zielen, lange halten (Bogen lädt sich auf, 0,45–1,3 s), lösen bei 1,36 s
         K(0.00, **BOGEN, faustR=0.6),
-        K(0.18, waffeL=(0.25, -0.34, -0.20, 0, -0.5, 0.86)),
-        K(0.36, becken=(0, 0, -8), becken_pos=(0, 0.04, -0.03), ruecken=(-14, 0, -8), kopf=(-18, 0, 8), waffeL=(0.20, -0.46, 0.26, 0, 0.55, 0.83), fussR=(0, 0.18, 0, 32, 0), fussL=(0, -0.12, 0, 0, 0), armR=(80, 20, 0), ellR=(110, 0), zugR=0.30),
-        K(0.70, ruecken=(-18, 0, -10), zugR=0.95),
-        K(0.86, zugR=0.95),
-        K(0.92, zugR=None, armR=(70, 50, -10), ellR=(100, 0), faustR=0.1),
-        K(1.10, waffeL=(0.20, -0.46, 0.26, 0, 0.55, 0.83)),
-        K(1.30, waffeL=(0.25, -0.34, -0.20, 0, -0.5, 0.86)),
-        K(1.60, **NULL, **BOGEN, armR=(0, 0, 0), ellR=(0, 0), faustR=0.6),
+        K(0.20, waffeL=(0.25, -0.34, -0.20, 0, -0.5, 0.86), becken_pos=(0, 0.02, -0.08)),
+        K(0.45, becken=(-6, 0, -10), becken_pos=(0, 0.08, -0.20), ruecken=(-10, 0, -8), kopf=(-24, 0, 8), waffeL=(0.18, -0.40, 0.30, 0, 0.42, 0.91), fussR=(0, 0.26, 0, 34, 0), fussL=(0, -0.20, 0, 0, 0), armR=(80, 20, 0), ellR=(110, 0), zugR=0.30),
+        K(0.80, ruecken=(-12, 0, -10), zugR=1.0),
+        K(1.30, ruecken=(-13, 0, -10), becken_pos=(0, 0.09, -0.22), zugR=1.02),
+        K(1.36, zugR=None, armR=(70, 50, -10), ellR=(100, 0), faustR=0.1),
+        K(1.55, waffeL=(0.18, -0.40, 0.30, 0, 0.42, 0.91)),
+        K(1.75, waffeL=(0.25, -0.34, -0.20, 0, -0.5, 0.86), becken_pos=(0, 0.02, -0.06)),
+        K(2.00, **NULL, **BOGEN, armR=(0, 0, 0), ellR=(0, 0), faustR=0.6),
     ]),
 ]
 
@@ -172,12 +172,14 @@ BEWEGUNGEN += [
     ]),
     # Spezialangriffe der Beute (Etappe 2, 03.12.): der Treffer-Effekt am Gegner (fabrik/spezial_effekte.py) beginnt bei „wirkt“
     # Waldgott-Stab: Stab hoch über den Kopf, dann mit dem Fuß voran in den Boden rammen, freie Hand zum Gegner – Ranken wachsen dort (wirkt 0,62 s)
-    ("spezial_stab", 1.5, False, None, [
+    ("spezial_stab", 2.0, False, None, [                                 # hoch in die Luft, halten (Spitze lädt sich auf, 0,35–1,15 s), auf den Gegner schleudern (wirkt 1,3 s)
         K(0.00, waffeR=(-0.28, -0.18, -0.08, 0, -0.12, 1), ellbogenR=(-0.5, 0.5, -0.8), faustR=1, faustL=0.2, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
-        K(0.38, becken_pos=(0, 0.03, 0.02), ruecken=(-10, 0, -6), kopf=(10, 0, 4), waffeR=(-0.22, -0.10, 0.42, 0, 0.15, 1), ellbogenR=(-0.6, 0.3, 0.3), armL=(40, 30, 0), ellL=(60, 0), fussL=(0, -0.04, 0, 0, 0)),
-        K(0.62, becken=(6, 0, 0), becken_pos=(0, -0.06, -0.14), ruecken=(16, 0, 4), kopf=(-12, 0, -4), waffeR=(-0.20, -0.42, -0.22, 0, -0.1, 1), ellbogenR=(-0.6, 0.4, -0.6), armL=(78, 14, 0), ellL=(8, 0), faustL=0, fussL=(0, -0.26, 0, 0, 0), fussR=(0, 0.06, 0, 10, 14)),
-        K(1.00, waffeR=(-0.20, -0.43, -0.21, 0, -0.1, 1), armL=(80, 14, 0), ellL=(6, 0)),
-        K(1.50, waffeR=(-0.28, -0.18, -0.08, 0, -0.12, 1), ellbogenR=(-0.5, 0.5, -0.8), faustL=0.2, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
+        K(0.35, becken_pos=(0, 0.02, 0.01), ruecken=(-12, 0, 0), kopf=(22, 0, 0), waffeR=(-0.12, -0.06, 0.52, 0, 0.05, 1), ellbogenR=(-0.7, 0.2, 0.3), armL=(110, 35, 0), ellL=(40, 0), faustL=0.1, fussL=(0, -0.06, 0, 0, 0)),
+        K(0.75, ruecken=(-14, 0, 2), kopf=(24, 0, 2), waffeR=(-0.11, -0.05, 0.56, 0, 0.03, 1), armL=(118, 38, 0)),
+        K(1.15, ruecken=(-16, 0, 0), kopf=(26, 0, 0), waffeR=(-0.12, -0.05, 0.57, 0, 0.0, 1), armL=(120, 40, 0)),
+        K(1.32, becken=(6, 0, 0), becken_pos=(0, -0.08, -0.10), ruecken=(16, 0, 4), kopf=(-8, 0, -4), waffeR=(-0.20, -0.40, 0.12, 0, -0.75, 0.66), ellbogenR=(-0.6, 0.4, -0.6), armL=(82, 10, 0), ellL=(6, 0), faustL=0, fussL=(0, -0.26, 0, 0, 0), fussR=(0, 0.06, 0, 10, 14)),
+        K(1.55, waffeR=(-0.20, -0.41, 0.12, 0, -0.75, 0.66), armL=(84, 10, 0)),
+        K(2.00, waffeR=(-0.28, -0.18, -0.08, 0, -0.12, 1), ellbogenR=(-0.5, 0.5, -0.8), faustL=0.2, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
     ]),
     # Dolchwurf: Hand neben den Kopf, nach vorn werfen und loslassen
     ("dolchwurf", 1.0, False, None, [

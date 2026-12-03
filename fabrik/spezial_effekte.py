@@ -175,20 +175,28 @@ def blatt_form(name, s, mat):
 
 
 def waldgott_fokus():
-    """an der Stabspitze (Ursprung = Spitze): grüne Kugel lädt sich auf, Blätter kreisen, bei 0,37 s Entladung mit Ring (1,0 s)"""
-    neu(); random.seed(11); gruen = stoff("Fokus", (0.35, 1.0, 0.25), 8.0); blatt = stoff("Blatt", (0.30, 0.62, 0.12), 0.6)
-    k = kugel("fokus", 0.06, gruen); LOS = 0.37
-    for t, g in ((0, 0), (0.12, 0.8), (0.22, 1.1), (0.30, 0.9), (LOS, 1.6), (LOS + 0.12, 0.6), (0.85, 0.3), (1.0, 0)): schluessel(k, t, scale=g)
+    """an der Stabspitze (Ursprung = Spitze): lädt sich 0,8 s auf – Kern, Hülle und Schein wachsen nacheinander (wirkt immer heller), Blätter
+    kreisen enger; bei 0,95 s Entladung mit Ring (1,5 s). Im Spiel dazu ein grünes Punktlicht mit steigender Stärke."""
+    neu(); random.seed(11); kern_m = stoff("Kern", (0.85, 1.0, 0.7), 12.0); gruen = stoff("Fokus", (0.35, 1.0, 0.25), 7.0); schein = stoff("Schein", (0.2, 0.8, 0.15), 3.0)
+    LOS = 0.95
+    for name, r, m, auf in (("kern", 0.035, kern_m, ((0, 0), (0.15, 0.6), (0.5, 1.0), (0.8, 1.6), (LOS, 2.2), (LOS + 0.1, 0.4), (1.4, 0))),
+                            ("fokus", 0.06, gruen, ((0, 0), (0.25, 0.4), (0.55, 1.0), (0.85, 1.4), (LOS, 1.9), (LOS + 0.12, 0.5), (1.4, 0))),
+                            ("schein", 0.10, schein, ((0, 0), (0.45, 0.0), (0.65, 0.8), (0.9, 1.3), (LOS, 1.6), (LOS + 0.08, 0), (1.5, 0)))):
+        k = kugel(name, r, m)
+        for t, g in auf: schluessel(k, t, scale=g)
+    for i in range(6):                                                        # Strahlen beim Aufladen
+        a = 2 * math.pi * i / 6; o = objekt(f"strahl{i}", roehre(Vector(), Vector((0.22 * math.cos(a), 0.22 * math.sin(a), 0.05)), 0.008, 0.0, 4), gruen)
+        schluessel(o, 0, scale=0.0); schluessel(o, 0.45 + 0.05 * i, scale=0.0); schluessel(o, 0.6 + 0.05 * i, scale=1.0); schluessel(o, LOS, scale=1.3); schluessel(o, LOS + 0.05, scale=0.0)
     ring = bpy.data.objects.new("ring", None); bpy.context.scene.collection.objects.link(ring)    # Druckwelle: Ring aus Röhrenstücken unter einem Knoten
     for i in range(16):
         a = 2 * math.pi * i / 16; p0 = Vector((0.12 * math.cos(a), 0.12 * math.sin(a), 0)); p1 = Vector((0.12 * math.cos(a + 0.42), 0.12 * math.sin(a + 0.42), 0))
-        o = objekt(f"ring{i}", roehre(Vector(), p1 - p0, 0.006, 0.006, 4), gruen); o.location = p0; o.parent = ring
-    schluessel(ring, 0, scale=0.0); schluessel(ring, LOS, scale=0.2); schluessel(ring, LOS + 0.3, scale=3.5); schluessel(ring, LOS + 0.31, scale=0.0)
-    for i in range(10):
-        b = blatt_form(f"blatt{i}", 0.035, blatt); a0 = 2 * math.pi * i / 10; r0 = random.uniform(0.12, 0.2)
-        for j in range(21):
-            t = j * 0.05; a = a0 + t * 9; r = r0 * (1 - 0.6 * min(t / LOS, 1)) if t <= LOS else r0 * 0.4 + (t - LOS) * 1.6
-            schluessel(b, t, location=(r * math.cos(a), r * math.sin(a), 0.05 * math.sin(t * 7 + i)), rotation_euler=(0, a, a), scale=(0 if t in (0, 1.0) else 1))
+        o = objekt(f"ring{i}", roehre(Vector(), p1 - p0, 0.008, 0.008, 4), gruen); o.location = p0; o.parent = ring
+    schluessel(ring, 0, scale=0.0); schluessel(ring, LOS, scale=0.2); schluessel(ring, LOS + 0.3, scale=4.0); schluessel(ring, LOS + 0.31, scale=0.0)
+    for i in range(12):
+        b = blatt_form(f"blatt{i}", 0.04, stoff("Blatt", (0.30, 0.62, 0.12), 0.6) if i == 0 else bpy.data.materials["Blatt"]); a0 = 2 * math.pi * i / 12; r0 = random.uniform(0.18, 0.26)
+        for j in range(31):
+            t = j * 0.05; a = a0 + t * 8; r = r0 * (1 - 0.65 * min(t / LOS, 1)) if t <= LOS else r0 * 0.35 + (t - LOS) * 1.8
+            schluessel(b, t, location=(r * math.cos(a), r * math.sin(a), 0.06 * math.sin(t * 7 + i)), rotation_euler=(0, a, a), scale=(0 if t in (0, 1.5) else 1))
     ausgeben("effekt.waldgott_fokus.glb")
 
 
@@ -205,16 +213,23 @@ def rankenpfad():
 
 
 def steingolem_laden():
-    """am Bogengriff (Ursprung = Griff), solange gespannt wird: Glutring und aufsteigende Funken (0,6 s; im Spiel bis zum Lösen halten oder wiederholen)"""
-    neu(); random.seed(9); glut = stoff("Glut", (1.0, 0.42, 0.05), 7.0)
+    """am Bogengriff (Ursprung = Griff), solange gespannt wird (0,9 s): zwei Glutringe wachsen und drehen sich, Funken ziehen zum Griff,
+    der Kern wird größer; bei 0,9 s (Lösen) verpufft alles. Im Spiel dazu ein orangefarbenes Punktlicht mit steigender Stärke."""
+    neu(); random.seed(9); glut = stoff("Glut", (1.0, 0.42, 0.05), 7.0); hell = stoff("Hell", (1.0, 0.85, 0.5), 12.0); LOS = 0.9
+    for nr, (R, dreh) in enumerate(((0.30, 1), (0.20, -1))):
+        ring = bpy.data.objects.new(f"glutring{nr}", None); bpy.context.scene.collection.objects.link(ring)
+        for i in range(18):
+            if i % 6 == 5: continue                                         # Lücken: man sieht das Drehen
+            a = 2 * math.pi * i / 18; p0 = Vector((R * math.cos(a), 0, R * math.sin(a))); p1 = Vector((R * math.cos(a + 0.36), 0, R * math.sin(a + 0.36)))
+            o = objekt(f"ring{nr}_{i}", roehre(Vector(), p1 - p0, 0.012, 0.012, 4), glut); o.location = p0; o.parent = ring
+        for t, g, w in ((0, 0, 0), (0.15 + 0.1 * nr, 0.3, 0.6), (0.5, 0.9, 2.0), (LOS - 0.05, 1.15, 3.4), (LOS, 1.4, 3.6), (LOS + 0.08, 0, 3.8)):
+            schluessel(ring, t, scale=g, rotation_euler=(0, dreh * w, 0))
+    k = kugel("kern", 0.05, hell)
+    for t, g in ((0, 0), (0.2, 0.4), (0.6, 1.0), (LOS - 0.05, 1.8), (LOS, 2.4), (LOS + 0.06, 0)): schluessel(k, t, scale=g)
     for i in range(16):
-        a = 2 * math.pi * i / 16; p0 = Vector((0.17 * math.cos(a), 0, 0.17 * math.sin(a))); p1 = Vector((0.17 * math.cos(a + 0.42), 0, 0.17 * math.sin(a + 0.42)))
-        o = objekt(f"ring{i}", roehre(Vector(), p1 - p0, 0.008, 0.008, 4), glut); o.location = p0
-        schluessel(o, 0, scale=0.0); schluessel(o, 0.02 * i, scale=0.0); schluessel(o, 0.02 * i + 0.08, scale=1.0); schluessel(o, 0.6, scale=1.0)
-    for i in range(12):
-        f = kugel(f"funke{i}", random.uniform(0.012, 0.022), glut, 1); x, z = random.uniform(-0.2, 0.2), random.uniform(-0.25, 0.25); t0 = random.uniform(0, 0.3)
-        schluessel(f, 0, scale=0.0, location=(x, 0, z)); schluessel(f, t0, scale=0.0, location=(x, 0, z)); schluessel(f, t0 + 0.05, scale=1.0)
-        schluessel(f, t0 + 0.3, scale=0.0, location=(x * 1.3, random.uniform(-0.05, 0.05), z + 0.3))
+        f = kugel(f"funke{i}", random.uniform(0.014, 0.024), glut, 1); a = random.uniform(0, 2 * math.pi); r = random.uniform(0.35, 0.5); t0 = random.uniform(0, 0.55)
+        schluessel(f, 0, scale=0.0, location=(r * math.cos(a), random.uniform(-0.1, 0.1), r * math.sin(a))); schluessel(f, t0, scale=0.0, location=(r * math.cos(a), 0, r * math.sin(a)))
+        schluessel(f, t0 + 0.05, scale=1.0); schluessel(f, t0 + 0.3, scale=0.4, location=(0, 0, 0)); schluessel(f, t0 + 0.32, scale=0.0)
     ausgeben("effekt.steingolem_laden.glb")
 
 
