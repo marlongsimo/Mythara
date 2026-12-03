@@ -136,7 +136,8 @@ async function verbinden() { if (verbindet || ws) return; verbindet = true; /* n
     else if (m.t === "schiff") window.dispatchEvent(new CustomEvent("ez-schiff", { detail: m }));
     else if (m.t === "todeshaufen") window.dispatchEvent(new CustomEvent("ez-todeshaufen", { detail: m })); /* A3 Tod: eigene Todeshaufen { liste: [{ id, x, y, region, offenAb, bis, n }], neu? } – Karte (Oberfläche) */ /* Schiffslinien (Ausgabe 2): Ziele oder Überfahrt (welt3d/schiffe3d.ts) */ /* Fähre (#49): Antwort des Servers (welt/anschluss.ts) */
     else if (m.t === "wegstein") window.dispatchEvent(new CustomEvent("ez-wegstein", { detail: m })); /* Wegstein: Antwort des Servers (welt/anschluss.ts) */
-    else if (m.t === "schmuck") window.dispatchEvent(new CustomEvent("ez-schmuck", { detail: m })); /* Etappe 1: Reise-Schmuck gerieben (welt/anschluss.ts) */
+    else if (m.t === "schmuck") window.dispatchEvent(new CustomEvent("ez-schmuck", { detail: m }));
+    else if (m.t === "jagd") window.dispatchEvent(new CustomEvent("ez-jagd", { detail: m })); /* Etappe 1: Jagdaufträge (client/src/jagd.ts) */ /* Etappe 1: Reise-Schmuck gerieben (welt/anschluss.ts) */
     else if (m.t === "handwerk") window.dispatchEvent(new CustomEvent("ez-handwerk", { detail: m })); /* Handwerk an den Werkstätten (welt3d/handwerk3d.ts) */
     else if (m.t === "update") { updateLetzt = { ...(m as unknown as UpdateStand), versatz: Number(m.jetzt) - Date.now() }; window.dispatchEvent(new CustomEvent("ez-update", { detail: updateJetzt() })); } /* #209 Update-Countdown (Band: Oberfläche) */
     else if (m.t === "salon") window.dispatchEvent(new CustomEvent("ez-salon", { detail: m })); /* #207 Nias Salon: ok (neues Aussehen) oder nein (Grund) */
@@ -204,6 +205,8 @@ export function lichtBitten(tat: "start" | "stop", id?: string): void { if (tat 
 export function fischBitten(tat: "start" | "stop" | "stroemung", id?: string): void { if (tat === "start") stelleMelden(); senden({ t: "fisch", tat, ...(id ? { id } : {}) }); }
 export function wurmBitten(tat: "start" | "stop", id?: string): void { if (tat === "start") stelleMelden(); senden({ t: "wurm", tat, ...(id ? { id } : {}) }); }
 /** Wegstein reiben: der Server prüft Ziel, Ladung, Kampf und Abklingzeit und antwortet mit „wegstein“ */
+/** Etappe 1: Jagdaufträge – Nachricht an den Server ({t:"jagd", tat, …}) */
+export function jagdSenden(m: { tat: "tafel"; id: string } | { tat: "waehlen"; nr: number } | { tat: "abbrechen" } | { tat: "tauschen"; id: string } | { tat: "stand" }): void { senden({ t: "jagd", ...m }); }
 export function wegsteinReiben(ziel: string): void { stelleMelden(); senden({ t: "wegstein", ziel }); }
 /** Etappe 1: Reise-Schmuck reiben (Amulett der Wacht) – angelegt ({ platz }) oder aus dem Rucksack ({ fach }); der Server prüft Ladungen, Kampf und Pause */
 export function schmuckReiben(ziel: string, wo: { platz: string } | { fach: number } | { i: number }): void { stelleMelden(); senden({ t: "schmuck", ziel, ...wo }); }
