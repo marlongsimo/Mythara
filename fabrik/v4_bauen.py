@@ -29,7 +29,7 @@ SET_ARTEN = ("Helmet", "UpperBody", "LowerBody")                              # 
 EINZEL = [("Hands", "staerke", "StaerkeHand"), ("Hands", "waldlaeufer", "Waldlaeufer"), ("Hands", "magie", "MagieHand"),
           ("Feet", "abwehr", "Abwehr"), ("Feet", "fernkampf", "Fernkampf"), ("Feet", "leichtigkeit", "Leichtigkeit"), ("Feet", "magie", "Magie"), ("Feet", "staerke", "Staerke"),
           ("Helmet", "fernkampfhut", "FernkampfHut"), ("Helmet", "magiehut", "MagieHut"), ("Helmet", "staerkehelm", "StaerkeHelm"),
-          ("UpperBody LowerBody Hands Feet", "waldmagier", "Waldmagier"), ("UpperBody LowerBody Hands Feet", "bergmann", "Bergmann")]   # Sets ohne Kopf (Beute Etappe 2, 03.12.)   # (Art, Name im Spiel, Datei)     # Körperstellen, Frisur sichtbar, Bart sichtbar
+          ("UpperBody LowerBody", "waldmagier", "Waldmagier"), ("UpperBody LowerBody", "bergmann", "Bergmann")]   # Zweier-Sets der Beute Etappe 2 (Nutzer 03.12.: nur Brust und Beine, Hände und Füße der Datei gehören nicht dazu)   # (Art, Name im Spiel, Datei)     # Körperstellen, Frisur sichtbar, Bart sichtbar
 KOERPER = {"Head": "schaedel", "UpperBody": "rumpf", "LowerBody": "beine", "Hands": "haende", "Feet": "fuesse"}
 FRISUR = {"Flow": ("offen", "Schulterlang"), "LongBraid": ("langzopf", "Langer Zopf"), "Spiky": ("stachel", "Stachelig"), "TopKnot": ("knoten", "Haarknoten"), "Undercut": ("undercut", "Undercut"),
           "Bob": ("bob", "Bob"), "Bun": ("dutt", "Dutt"), "Ponytail": ("pferdeschwanz", "Pferdeschwanz"), "SideBraid": ("seitenzopf", "Seitenzopf"), "Wavy": ("wellen", "Gewellt")}

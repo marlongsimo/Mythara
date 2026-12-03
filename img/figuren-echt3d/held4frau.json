@@ -1229,28 +1229,6 @@
    "bewegungen": [],
    "datei": "held4frau.teile/kopf.helm.staerkehelm.glb"
   },
-  "ruestung.fuesse.waldmagier": {
-   "art": "huelle",
-   "platz": "fuesse",
-   "verdeckt": [
-    "fuesse"
-   ],
-   "haar": true,
-   "bart": true,
-   "bewegungen": [],
-   "datei": "held4frau.teile/ruestung.fuesse.waldmagier.glb"
-  },
-  "ruestung.haende.waldmagier": {
-   "art": "huelle",
-   "platz": "haende",
-   "verdeckt": [
-    "haende"
-   ],
-   "haar": true,
-   "bart": true,
-   "bewegungen": [],
-   "datei": "held4frau.teile/ruestung.haende.waldmagier.glb"
-  },
   "ruestung.beine.waldmagier": {
    "art": "huelle",
    "platz": "beine",
@@ -1273,28 +1251,6 @@
    "bart": true,
    "bewegungen": [],
    "datei": "held4frau.teile/ruestung.brust.waldmagier.glb"
-  },
-  "ruestung.fuesse.bergmann": {
-   "art": "huelle",
-   "platz": "fuesse",
-   "verdeckt": [
-    "fuesse"
-   ],
-   "haar": true,
-   "bart": true,
-   "bewegungen": [],
-   "datei": "held4frau.teile/ruestung.fuesse.bergmann.glb"
-  },
-  "ruestung.haende.bergmann": {
-   "art": "huelle",
-   "platz": "haende",
-   "verdeckt": [
-    "haende"
-   ],
-   "haar": true,
-   "bart": true,
-   "bewegungen": [],
-   "datei": "held4frau.teile/ruestung.haende.bergmann.glb"
   },
   "ruestung.beine.bergmann": {
    "art": "huelle",

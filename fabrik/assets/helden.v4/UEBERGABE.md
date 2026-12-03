@@ -131,5 +131,5 @@ Gebaut mit `v4_bauen.py … einzel=1 nur=teile` (Liste `EINZEL`), dann Regeln, H
 
 Die Fellhaube des Pakets ist dieselbe Datei wie `kopf.helm.fellhaube` (schon im Spiel).
 
-**Beute Etappe 2 (03.12.):** Sets ohne Kopf aus je einer Datei (`EINZEL`, mehrere Plätze): `ruestung.brust|beine|haende|fuesse.waldmagier` und `….bergmann`.
+**Beute Etappe 2 (03.12.):** Sets ohne Kopf aus je einer Datei (`EINZEL`, mehrere Plätze): `ruestung.brust|beine.waldmagier` und `….bergmann` (nur Brust und Beine – Entscheidung des Nutzers; Kernbaum bzw. Bohrwurm).
 Waffen (Einzelstücke, `waffen/einzel/README.md`): `waffe.waldgottstab` (rechte Hand), `waffe.steingolembogen` (linke Hand, Spann-Form `Draw`, Handy-Fassung = dieselbe Datei).
