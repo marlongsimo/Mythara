@@ -776,5 +776,6 @@ for (const art of Object.keys(BEUTE_TABELLE)) if (!MONSTER[art]) throw new Error
    Bernsteinamulett (T1) vom Banditen-Späher, Rabenanhänger (T50) von den Akoluthen, Hafenanhänger (T50, Reise nach Kielmund) von den Strandräubern,
    Berserker-Amulett (T50) von Tjark Sölde – passt zum Söldner, der im Nahkampf alles auf eine Karte setzt. */
 if (ETAPPE1_AN) for (const [art, g, n] of [["bandit_spaeher", "amulett_bernstein", 150], ["rabenpriester_akoluth", "rabenanhaenger", 200], ["rabenpriester_akoluth_speer", "rabenanhaenger", 200],
-  ["strandraeuber_saebel", "hafenanhaenger", 150], ["strandraeuber_armbrust", "hafenanhaenger", 150], ["tjark", "amulett_berserker", 50]] as const) {
+  ["strandraeuber_saebel", "hafenanhaenger", 150], ["strandraeuber_armbrust", "hafenanhaenger", 150], ["tjark", "amulett_berserker", 50],
+  /* mythisch (Freigabe 03.12.): wie die übrigen mythischen Boss-Drops 1 : 400 je Sieg */ ["oberster_rabenpriester", "federamulett", 400], ["tjark", "soeldnerring", 400]] as const) {
   const M = MONSTER[art]; if (!M) throw new Error("Etappe-1-Schmuck: Gegner fehlt " + art); M.drops = [...(M.drops || []), { wurf: [{ g, chance: 100 / n }] }]; }

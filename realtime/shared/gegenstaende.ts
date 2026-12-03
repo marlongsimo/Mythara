@@ -647,6 +647,14 @@ GEGENSTAENDE.hafenanhaenger = { id: "hafenanhaenger", name: "Hafenanhänger", pl
 GEGENSTAENDE.amulett_berserker = { id: "amulett_berserker", name: "Amulett des Berserkers", platz: "hals", art: "Amulett", seltenheit: "selten", ebenen: ["amulett.amulett_berserker"], bild: "img/objekte3d/schmuck/symbole/amulett_berserker.webp",
   bonus: { staerke: 7 },
   text: "Ein Wolfszahn, mit Eisen gefasst. Wer fast am Ende ist, schlägt damit härter zu – doch Brot und Braten wollen nicht mehr recht nähren." };
+/* Etappe 1 (Freigabe des Nutzers 03.12.): zwei mythische Boss-Drops, keine Abwehr. Federamulett vom Obersten Rabenpriester, Söldnerring von Tjark Sölde (config.ts).
+   Söldnerring: Rucksackbild und getragenes Modell fehlen noch (Figuren) – bis dahin das Bild des Kupferrings. */
+GEGENSTAENDE.federamulett = { id: "federamulett", name: "Federamulett", platz: "hals", art: "Amulett", seltenheit: "mythisch", ebenen: ["amulett.federamulett"], bild: "img/objekte3d/schmuck/symbole/federamulett.webp",
+  anforderung: { skill: "magie", level: 45 }, bonus: { genau: 7, magieStaerke: 5 },
+  text: "Eine einzelne schwarze Feder in Silber gefasst, vom Mantel des Obersten Rabenpriesters. Sie liegt kühl auf der Haut und lenkt jeden Zauber ein Stück genauer." };
+GEGENSTAENDE.soeldnerring = { id: "soeldnerring", name: "Söldnerring", platz: "ring", art: "Ring", seltenheit: "mythisch", bild: "img/objekte3d/schmuck/symbole/ring_kupfer.webp",
+  anforderung: { skill: "geschick", level: 40 }, bonus: { geschick: 5, staerke: 5 },
+  text: "Ein schwerer Siegelring mit eingeritztem Schwert, Tjark Söldes Zeichen. Wer ihn trägt, schlägt sicherer und fester zu – für wen auch immer gerade zahlt." };
 /* #178: seltener Drop des Obersten Rabenpriesters (Rabenfokus, Modell von Figuren 3d4383bac), nur in der starken Fassung, etwa 1 : 100 je Sieg (config.ts).
    Die übrigen Boss-Drops (Umhänge, Federamulett, Söldnerring, Kompass) warten auf die Plätze Hals/Ring/Umhang (A6). */
 GEGENSTAENDE.rabenfokus = { id: "rabenfokus", name: "Rabenfokus", platz: "nebenhand", art: "Fokus", seltenheit: "selten", ebenen: ["waffe.rabenfokus"],
