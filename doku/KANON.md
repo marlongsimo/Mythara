@@ -524,3 +524,4 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - Lichtergrotte: Eintritt **15 Splitter je Durchgang** (Vorschlag des Nutzers; Konzept ordnet die Wirtschaft ein).
 - Handschuhe und Schuhe (Lohn der Lichtergrotte): zunächst nur **T1**, mit moderaten Werten, aber eine spürbare Verbesserung als Anreiz. Die Modelle kommen vom Nutzer über Figuren.
 - Skilling-Bosse: Die **seltene Beute** gibt der Nutzer über Figuren vor. Die **normale Beute** ist stilgerecht: Holz bzw. Erz und Barren, dazu seltener Waffen oder Rüstung passend zum Kampfstil, auf dem Niveau eines höheren Midgame-Bosses.
+- Laden der Lichtergrotte (Liam der Weise): **nur 6 Teile**, je ein Satz Handschuhe und Schuhe für Stärke, Magie und Waldläufer (Fernkampf). Abwehrschuhe und Schuhe der Leichtigkeit bekommen eine andere Quelle, die noch offen ist (Nutzer 03.12.).
