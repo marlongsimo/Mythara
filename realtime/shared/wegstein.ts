@@ -32,9 +32,8 @@ export const reiseMerker = (tag: string): string => "reisekarte_" + tag;
 /** eigene Abklingzeit des Wegsteins (unabhängig vom Heim-Teleport) */
 export const WEGSTEIN_PAUSE_MS = 2 * 60 * 1000;
 /** Entscheidung des Nutzers 02.12.: Wegstein, Splitternetz und Reise-Schmuck ohne Abklingzeit – nur eine kurze Sperre gegen doppelte Sprünge beim Zonenwechsel.
- *  Schalter: Standard aus (wie heute, 2 min); live erst mit einer Ausgabe auf das Wort des Nutzers. Der Server schaltet ihn über REISE_OHNE_PAUSE = an/aus.
+ *  Schalter: geht mit ETAPPE1_AN an (Nutzer 03.12.: am 14.12. zusammen mit Etappe 1); bis dahin wie heute (2 min). Der Server schaltet ihn einzeln über REISE_OHNE_PAUSE = an/aus.
  *  Mit dem Schalter an fällt auch die Kampfsperre weg (Flucht immer möglich). Der Heim-Teleport behält seine 5 min (Nutzer 02.12.). */
-/* Nutzer 03.12.: geht am 14.12. zusammen mit Etappe 1 an (ETAPPE1_AN) */
 export const REISE_OHNE_PAUSE = ETAPPE1_AN, REISE_SPERRE_MS = 3000;
 /** Abklingzeit von Wegstein, Splitternetz und Reise-Schmuck (ms). env: REISE_OHNE_PAUSE ("an"/"aus"/leer); pauseEnv: WEGSTEIN_PAUSE_MS (nur Tests, gewinnt immer) */
 /** Schalter an? (env: REISE_OHNE_PAUSE "an"/"aus"/leer) */

@@ -8,10 +8,10 @@
  */
 import { build } from "esbuild"; import { tmpdir } from "node:os"; import { join } from "node:path"; import { unlinkSync, readFileSync } from "node:fs";
 const datei = join(tmpdir(), `riftmere-reisepause-${process.pid}.mjs`);
-await build({ stdin: { contents: 'export * as W from "./shared/wegstein";', resolveDir: new URL("..", import.meta.url).pathname, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
-const { W } = await import(datei); unlinkSync(datei);
+await build({ stdin: { contents: 'export * as W from "./shared/wegstein"; export * as E from "./shared/etappe1";', resolveDir: new URL("..", import.meta.url).pathname, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
+const { W, E } = await import(datei); unlinkSync(datei);
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
-check(W.REISE_OHNE_PAUSE === false, "Schalter im Code: aus (geht am 14.12. mit ETAPPE1_AN an)");
+check(W.REISE_OHNE_PAUSE === E.ETAPPE1_AN, "Schalter im Code: geht mit ETAPPE1_AN an (Nutzer 03.12.: am 14.12. mit Etappe 1)");
 check(W.reisePauseMs() === 120000 && W.reisePauseMs("") === 120000 && W.reisePauseMs("aus") === 120000, "aus: 2 min wie bisher");
 check(W.reisePauseMs("an") === 3000 && W.REISE_SPERRE_MS === 3000, "an: nur 3 s Sperre");
 check(W.reisePauseMs("an", "4000") === 4000 && W.reisePauseMs("aus", "500") === 500, "WEGSTEIN_PAUSE_MS (Tests) gewinnt");

@@ -36,7 +36,6 @@ import { erlegt, xpLiveSetzen, heldXpSetzen, getroffen, zielscheibeFrei, schalte
 import { sonderVon } from "../../shared/schmuck";
 import { jagdEinrichten, jagdAbschuss, jagdTypVon } from "./jagd";
 import { sammelbuchEinrichten, sammelFund } from "./sammelbuch";
-import { kontoAngelegt } from "./gruender";
 import { angriffeHolen } from "./questmotor"; /* Folge.angriff (E3) */
 import { weltJeSpieler, instanzAus, bossSieg } from "./bosse";
 import { BOSSE } from "../../shared/bosse";
@@ -199,7 +198,7 @@ async function nutzerAus(token: string): Promise<string | null> {
   if (!/^[A-Za-z0-9._-]{20,4000}$/.test(token)) return null;
   const r = await fetch(SB_URL + "/auth/v1/user", { headers: { apikey: SB_KEY, Authorization: "Bearer " + token }, signal: AbortSignal.timeout(8000) });
   if (!r.ok) return null; const u = (await r.json()) as { id?: string; is_anonymous?: boolean; created_at?: string };
-  if (u.id && !u.is_anonymous) kontoAngelegt(u.id, u.created_at); /* Gründer-Pet: wann das Konto angelegt wurde */ return u.id && !u.is_anonymous ? u.id : null;
+  return u.id && !u.is_anonymous ? u.id : null;
 }
 async function epLesen(nutzer: string): Promise<Record<string, number>> {
   const z = (await sb(`/rest/v1/rpg_echtzeit_werte?user_id=eq.${nutzer}&select=ep`)) as { ep: Record<string, number> }[]; return (z[0] && z[0].ep) || {};
