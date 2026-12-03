@@ -20,8 +20,15 @@ A = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "helden.v
 STUFEN = ("gewoehnlich", "selten", "episch", "legendaer", "mythisch")
 SETS = [("nahkampf", "plattenpanzer", True), ("nahkampf", "gladiator", False), ("nahkampf", "rabenmoor", False), ("fernkampf", "waldlaeufer", True), ("fernkampf", "goldadler", False),
         ("fernkampf", "trainingsleder", False), ("fernkampf", "fellhaube", False), ("magie", "magier", True), ("magie", "frostmagier", False), ("magie", "trainingsrobe", False)]   # (Weg, Set, in Stufen)
-PLATZ = {"Helmet": ("helm", "kopf.helm."), "UpperBody": ("brust", "ruestung.brust."), "LowerBody": ("beine", "ruestung.beine.")}
-VERDECKT = {"helm": (["schaedel", "gesicht", "hals"], False, False), "brust": (["rumpf"], True, True), "beine": (["beine"], True, True)}     # Körperstellen, Frisur sichtbar, Bart sichtbar
+PLATZ = {"Helmet": ("helm", "kopf.helm."), "UpperBody": ("brust", "ruestung.brust."), "LowerBody": ("beine", "ruestung.beine."),
+         "Hands": ("haende", "ruestung.haende."), "Feet": ("fuesse", "ruestung.fuesse.")}
+VERDECKT = {"helm": (["schaedel", "gesicht", "hals"], False, False), "brust": (["rumpf"], True, True), "beine": (["beine"], True, True),
+            "haende": (["haende"], True, True), "fuesse": (["fuesse"], True, True)}
+SET_ARTEN = ("Helmet", "UpperBody", "LowerBody")                              # aus den Sets: Hände und Füße kommen vom Grundkörper
+# Einzelteile des Nutzers (03.12., Etappe 2): je Datei ein Teil – Handschuhe, Schuhe, Hüte. <g>/einzelteile/<datei>.glb (Frau: die PlainFemale-Fassung)
+EINZEL = [("Hands", "staerke", "StaerkeHand"), ("Hands", "waldlaeufer", "Waldlaeufer"), ("Hands", "magie", "MagieHand"),
+          ("Feet", "abwehr", "Abwehr"), ("Feet", "fernkampf", "Fernkampf"), ("Feet", "leichtigkeit", "Leichtigkeit"), ("Feet", "magie", "Magie"), ("Feet", "staerke", "Staerke"),
+          ("Helmet", "fernkampfhut", "FernkampfHut"), ("Helmet", "magiehut", "MagieHut"), ("Helmet", "staerkehelm", "StaerkeHelm")]   # (Art, Name im Spiel, Datei)     # Körperstellen, Frisur sichtbar, Bart sichtbar
 KOERPER = {"Head": "schaedel", "UpperBody": "rumpf", "LowerBody": "beine", "Hands": "haende", "Feet": "fuesse"}
 FRISUR = {"Flow": ("offen", "Schulterlang"), "LongBraid": ("langzopf", "Langer Zopf"), "Spiky": ("stachel", "Stachelig"), "TopKnot": ("knoten", "Haarknoten"), "Undercut": ("undercut", "Undercut"),
           "Bob": ("bob", "Bob"), "Bun": ("dutt", "Dutt"), "Ponytail": ("pferdeschwanz", "Pferdeschwanz"), "SideBraid": ("seitenzopf", "Seitenzopf"), "Wavy": ("wellen", "Gewellt")}
@@ -52,14 +59,14 @@ WEIT = gesicht_mitten(G, "fernkampf", "fellhaube")                           # g
 verzeichnis = {"figur": FIGUR, "teile": {}, "aktionen": {}, "frisuren": [], "baerte": [], "hautfarben": ["hell", "mittel", "oliv", "braun", "dunkel"], "haut_textur": FIGUR + ".haut.<farbe>.webp"}
 
 # ───────────── Rüstungsteile ─────────────
-def teile_aus(quelle, setname, stufe=None):
+def teile_aus(quelle, setname, stufe=None, arten=SET_ARTEN):
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=quelle); arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
     bilder_verkleinern(TEX)
     for pb in arm.pose.bones: pb.custom_shape = None                          # Knochenformen (Hilfsnetz „Icosphere“) gehören nicht ins Spiel
-    for o in [o for o in bpy.data.objects if o.type == "MESH" and o.name.split("_")[0] not in PLATZ]: bpy.data.objects.remove(o)
+    for o in [o for o in bpy.data.objects if o.type == "MESH" and o.name.split("_")[0] not in arten]: bpy.data.objects.remove(o)
     for o in [o for o in bpy.data.objects if o.type == "MESH"]:
         art = o.name.split("_")[0]
-        if art not in PLATZ: continue
+        if art not in arten: continue
         platz, vor = PLATZ[art]; tid = vor + setname; o.name = tid; o.data.name = tid
         offen = False; weit = False
         for i, m in enumerate(o.data.materials):
@@ -70,6 +77,7 @@ def teile_aus(quelle, setname, stufe=None):
         v, haar, bart = VERDECKT[platz]
         if platz == "beine": v = ["beine"] if offen else ["beine", "hose"]      # alle Beinteile verdecken Beine und Hose; Rabenmoor lässt die Hose sichtbar
         offen = offen and platz == "helm"
+        if offen and arten != SET_ARTEN: weit = True                             # Hüte und Helme der Einzelteile (03.12.): Gesicht, Kinn und Hals schauen ganz heraus – nur der Schädel ist bedeckt
         if offen and weit: bart = True                                          # ganzes Gesicht sichtbar (Fellhaube): Bart bleibt (Entscheidung des Nutzers); Magierkapuzen haben ein Tuch vor dem Mund
         if offen: v = ["schaedel"] if weit else ["schaedel", "hals"]            # enge Kapuzen (Magier) verdecken auch Kinn und Hals, die Fellhaube nur den Schädel
         e = verzeichnis["teile"].setdefault(tid, {"art": "huelle", "platz": platz, "verdeckt": v, "haar": haar, "bart": bart, "bewegungen": []})
@@ -78,10 +86,13 @@ def teile_aus(quelle, setname, stufe=None):
         print("v4_bauen: Teil", datei, len(o.data.polygons), "Flächen")
 if NUR != "grund":
     for weg, s, gestuft in SETS:
-        if opt.get("set") and opt["set"] != s: continue
+        if opt.get("set") and opt["set"] != s or opt.get("einzel"): continue    # einzel=1: nur die Einzelteile bauen
         if gestuft and STUFEN_ORDNER:
             for st in STUFEN: teile_aus(os.path.join(STUFEN_ORDNER, G, s, st + ".glb"), s, st)
         else: teile_aus(os.path.join(A, G, "ruestung", weg, s, "quelle.glb"), s)
+    for art, s, datei in EINZEL:
+        if opt.get("set") and opt["set"] != PLATZ[art][1] + s: continue           # set=<ganze Kennung>, z. B. set=ruestung.haende.staerke
+        teile_aus(os.path.join(A, G, "einzelteile", datei + ".glb"), s, arten=(art,))
 
 # ───────────── Grundfigur ─────────────
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=BEW); arm = next(o for o in bpy.data.objects if o.type == "ARMATURE"); sc = bpy.context.scene
@@ -152,7 +163,7 @@ verzeichnis["frisur_ersetzt"] = {"mann": {"glatze": "glatze", "militaer": "under
 if G == "mann": verzeichnis["bart_ersetzt"] = {"ohne": "ohne", "stoppeln": "kurz", "vollbart": "vollbart", "hufeisen": "spitzbart", "schnurrbart": "spitzbart", "wikinger": "lang"}
 alt = {}
 if NUR and os.path.exists(os.path.join(ZIEL, FIGUR + ".json")): alt = json.load(open(os.path.join(ZIEL, FIGUR + ".json")))
-if opt.get("set"): alt = json.load(open(os.path.join(ZIEL, FIGUR + ".json"))); alt["teile"].update({k: v for k, v in verzeichnis["teile"].items() if v.get("datei")}); alt["ersetzt"] = verzeichnis["ersetzt"]; verzeichnis = alt
+if opt.get("set") or opt.get("einzel"): alt = json.load(open(os.path.join(ZIEL, FIGUR + ".json"))); alt["teile"].update({k: v for k, v in verzeichnis["teile"].items() if v.get("datei")}); alt["ersetzt"] = verzeichnis["ersetzt"]; verzeichnis = alt
 if NUR == "grund": verzeichnis["teile"] = {**{k: v for k, v in alt.get("teile", {}).items() if v.get("datei")}, **verzeichnis["teile"]}
 json.dump(verzeichnis, open(os.path.join(ZIEL, FIGUR + ".json"), "w"), ensure_ascii=False, indent=1)
 print("v4_bauen:", FIGUR, len(verzeichnis["teile"]), "Teile,", len(verzeichnis["aktionen"]), "Bewegungen →", ZIEL)

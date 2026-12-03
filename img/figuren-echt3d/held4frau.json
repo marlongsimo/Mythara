@@ -1107,6 +1107,127 @@
     "stich"
    ],
    "datei": "held4frau.teile/werkstueck.stamm.glb"
+  },
+  "ruestung.haende.staerke": {
+   "art": "huelle",
+   "platz": "haende",
+   "verdeckt": [
+    "haende"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/ruestung.haende.staerke.glb"
+  },
+  "ruestung.haende.waldlaeufer": {
+   "art": "huelle",
+   "platz": "haende",
+   "verdeckt": [
+    "haende"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/ruestung.haende.waldlaeufer.glb"
+  },
+  "ruestung.haende.magie": {
+   "art": "huelle",
+   "platz": "haende",
+   "verdeckt": [
+    "haende"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/ruestung.haende.magie.glb"
+  },
+  "ruestung.fuesse.abwehr": {
+   "art": "huelle",
+   "platz": "fuesse",
+   "verdeckt": [
+    "fuesse"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/ruestung.fuesse.abwehr.glb"
+  },
+  "ruestung.fuesse.fernkampf": {
+   "art": "huelle",
+   "platz": "fuesse",
+   "verdeckt": [
+    "fuesse"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/ruestung.fuesse.fernkampf.glb"
+  },
+  "ruestung.fuesse.leichtigkeit": {
+   "art": "huelle",
+   "platz": "fuesse",
+   "verdeckt": [
+    "fuesse"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/ruestung.fuesse.leichtigkeit.glb"
+  },
+  "ruestung.fuesse.magie": {
+   "art": "huelle",
+   "platz": "fuesse",
+   "verdeckt": [
+    "fuesse"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/ruestung.fuesse.magie.glb"
+  },
+  "ruestung.fuesse.staerke": {
+   "art": "huelle",
+   "platz": "fuesse",
+   "verdeckt": [
+    "fuesse"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/ruestung.fuesse.staerke.glb"
+  },
+  "kopf.helm.fernkampfhut": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [
+    "schaedel"
+   ],
+   "haar": false,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/kopf.helm.fernkampfhut.glb"
+  },
+  "kopf.helm.magiehut": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [
+    "schaedel"
+   ],
+   "haar": false,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/kopf.helm.magiehut.glb"
+  },
+  "kopf.helm.staerkehelm": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [
+    "schaedel"
+   ],
+   "haar": false,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/kopf.helm.staerkehelm.glb"
   }
  },
  "aktionen": {

@@ -34,7 +34,7 @@ Gebaut mit `fabrik/v4_spiel.sh` (ein Lauf: Bewegungen, Stufen, Teile, Hauttextur
   die Fellhaube nur `schaedel` (Gesicht, Kinn und Hals schauen heraus; `bart` bleibt sichtbar – Entscheidung des Nutzers: Bart überall, wo man das ganze Gesicht sieht).
   Beine: alle Beinteile verdecken `beine` und `hose`; nur die Rabenmoor-Beine verdecken allein `beine` – sie werden über der Hose getragen.
   Beim Mann ist `koerper.beine` leer und fehlt in der Datei (seine Hose ist ganz `koerper.hose`); bei der Frau bleiben dort nur zwei Flächen. Brust verdeckt `rumpf`.
-  Hände und Füße werden nie verdeckt (Entscheidung des Nutzers: vorerst keine Handschuhe und Schuhe).
+  Hände und Füße: Handschuhe (`ruestung.haende.*`) verdecken `haende`, Schuhe (`ruestung.fuesse.*`) verdecken `fuesse` (Etappe 2, siehe unten).
 - **Drei Rüstungsplätze:** Kopf, Brust, Beine. Jedes Set ist in genau diese drei Dateien zerlegt.
 - **Stufen der Grundsets:** `plattenpanzer`, `waldlaeufer`, `magier` gibt es nur je Stufe (`<id>.gewoehnlich|selten|episch|legendaer|mythisch.glb`), keine Datei ohne Stufe.
 - **Neue Bewegungen:** `ruhe_bogen`, `gehen_bogen`, `laufen_bogen` (Bogen liegt waagerecht in der linken Hand), `schild_laufen`.
@@ -117,3 +117,16 @@ Haar- und Hautfarben behalten ihre Kennungen.
 - Die Bilder `vorschau/waffen_mann.png`, `waffen_frau.png`, `spielaufbau.png` stammen aus Blender und haben den Fehler nicht gezeigt – als Beleg taugen sie nicht.
 - Nicht geprüft: im echten Client geladen; Handy-Fassungen im Bild; die übrigen etwa 40 Waffen und Schilde einzeln; Leuchten der Stufen im Spiel-Licht.
 - Bekannt: Die Rüstungsteile sind dichter als bei v3 (bis etwa 7.000 Flächen je Teil in voller Fassung, v3 um 1.500 Punkte).
+
+## Handschuhe, Schuhe und Hüte (Einzelteile des Nutzers, 03.12., Etappe 2)
+
+Quellen: `fabrik/assets/helden.v4/<g>/einzelteile/<Name>.glb` (Frau: die PlainFemale-Fassung), Übersicht `vorschau/einzelteile.webp`.
+Gebaut mit `v4_bauen.py … einzel=1 nur=teile` (Liste `EINZEL`), dann Regeln, Handy-Fassungen, Komprimieren wie oben. Je Figur eine Datei ohne Stufen:
+
+| Teil | Platz | verdeckt | Quelle |
+|---|---|---|---|
+| `ruestung.haende.staerke`, `.waldlaeufer`, `.magie` | haende | `haende` | StaerkeHand, Waldlaeufer, MagieHand |
+| `ruestung.fuesse.abwehr`, `.fernkampf`, `.leichtigkeit`, `.magie`, `.staerke` | fuesse | `fuesse` | Abwehr, Fernkampf, Leichtigkeit, Magie, Staerke |
+| `kopf.helm.fernkampfhut`, `.magiehut`, `.staerkehelm` | helm | `schaedel` (Haar aus, Bart bleibt – das ganze Gesicht ist zu sehen) | FernkampfHut, MagieHut, StaerkeHelm |
+
+Die Fellhaube des Pakets ist dieselbe Datei wie `kopf.helm.fellhaube` (schon im Spiel).
