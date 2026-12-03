@@ -1,6 +1,6 @@
 # Schau-Szenen (Figuren & 3D)
 
-Acht Szenen zum Filmen, gebaut auf dem echten 3D-Motor des Spiels (`realtime/client/src/welt3d/motor.ts`) mit echten Modellen, Bewegungen, Licht und Einblendungen.
+Szenen zum Filmen, gebaut auf dem echten 3D-Motor des Spiels (`realtime/client/src/welt3d/motor.ts`) mit echten Modellen, Bewegungen, Licht und Einblendungen.
 Weltdaten und Modelle kommen aus dem Repo (`echtzeit/welt3d/`, `img/`), es gibt keine Kopien. Ohne Netz zum Spielserver, ohne Konto und ohne Spielerdaten.
 
 ## Starten
@@ -31,6 +31,20 @@ Danach im Browser `http://localhost:3000/schau/<name>` öffnen, z. B. `http://lo
 | `pet.html` | 25 s | Held geht eine Runde über den Waldmark-Markt, das Pet Steinbert läuft hinterher. |
 | `markt.html` | 25 s | Spieler am Markt mit Sprechblasen; zwei handeln Schwarzeisenbarren gegen Splitter im echten Handelsfenster. |
 | `montur.html` | 19 s | Held in Löwenwacht mit Eidschwert und Sternenschild: Schritte, drei Hiebe, Schild hoch (vorher Mann/Frau und Helm wählbar). |
+| `kreuzwald.html` | 27 s | Werbevideo A, Spielansicht: Held mit Eidschwert und Sternenschild auf der Lichtung im Kreuzwald, der erste Bandit fällt, Beute aufheben, zwei weitere stürmen heran. |
+| `kreuzwald_film.html` | 26 s | Dieselbe Handlung filmisch: Abendlicht, Nahaufnahme beim Erheben des Schwerts, Ansturm aus der Tiefe, Zeitlupe und Funken beim tödlichen Hieb, Kranfahrt. |
+| `angeln.html` | 25 s | Anglerin am Steg des Schilfsees im Abendlicht: Auswerfen, Strömung, drei Mühlbarsche, XP, „Fischen Stufe 20“. |
+| `reise.html` | 22 s | Wegstein: an der Linde von Weidenhain leuchtet der Stein auf, Lichtsäule, Ankunft am Wegstein von Kielmund, er läuft los zum Hafen. |
+| `welt.html` | 25 s | Ruhige Kamerafahrten im Abendlicht über den Markt der Waldmark und über Weidenhain bis zur Linde, Helden unterwegs. |
+| `fuchs_erscheinen.html` | 12 s | Video B: der Gründer-Splitterfuchs erscheint aus einem Splitterleuchten neben dem Helden (Nahaufnahme). |
+| `fuchs_abend.html` | 18 s | Held und Splitterfuchs gehen im Abendlicht durch Weidenhain, Kamera tief neben dem Fuchs. |
+| `fuchs_stein.html` | 14 s | Der Splitterfuchs sitzt auf dem Bindestein, Kristalle funkeln, Kreisfahrt. |
+| `fuchs_kampf.html` | 18 s | Der Splitterfuchs schaut dem Kampf im Kreuzwald zu und freut sich, als der Bandit fällt. |
+| `fuchs_schluss.html` | 12 s | Schlussbild: Held und Fuchs von hinten vor der Weite, viel Himmel für Text („Gründer-Begleiter – nur bis 31.12.“). |
+
+Die neuen Szenen (ab 3.12.) haben eine **geführte, filmische Kamera** (keine freie Kamera): Sie läuft auch beim Abspielen von Hand, nicht nur mit `?auto=1`. Filmische Szenen haben keine `shot`-Liste; ihre Einstellungen sind feste Abschnitte der Gesamtfahrt.
+
+`szenen.json` (erzeugt von `bauen.mjs`) listet alle Szenen für die Wache (Tab „Filmszenen“): `id`, `datei`, `titel`, `beschreibung`, `dauer` (Sekunden mit `?auto=1`), `art` (`spiel`, `film` oder `gemischt`), `datum` (erstes Einchecken der Quelle) und die Aufnahme-Adressen `quer` und `hoch`.
 
 ## Für die Aufnahme Bild für Bild
 
@@ -106,6 +120,8 @@ Beginn = Sekunde der Handlung, ab der der Shot läuft (Höhepunkte mit ihrer Zei
 
 - `kern.ts`: Bühne, freie Kamera, Aufnahme-Modus
 - `kampf.ts`: Treffer, Balken, Geschosse, Ansagen
+- `film.ts`: geführte Kamera aus Stützpunkten (Shots mit harten Schnitten, Kreisfahrten), Abendlicht mit Himmelsverlauf und tiefer Sonne, Teilchen (Funken, Staub, Glanz)
+- `kern.ts` dazu: `Buehne.zeitlupe` (Faktor der Szenenzeit), `Buehne.film` (Kamera je Bild), `Buehne.vorBild` (Licht und Himmel vor dem Zeichnen); `SZENE_FERTIG` zählt echte Sekunden, auch mit Zeitlupe
 - je Szene eine `.ts`-Datei
 
 Die Szenen nutzen den Spielcode nur. Geändert wird er nicht.

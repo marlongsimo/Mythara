@@ -2,16 +2,27 @@
 // → schau/<szene>.html (je Szene) und schau/js/ (Code, ein gemeinsamer Teil für alle Szenen). Danach lokal: npx serve .  →  http://localhost:3000/schau/<szene>.html
 import { build } from "../../realtime/node_modules/esbuild/lib/main.js";
 import { readFileSync, writeFileSync, existsSync, rmSync } from "fs";
+import { execSync } from "child_process";
 const Q = new URL(".", import.meta.url).pathname, Z = new URL("..", import.meta.url).pathname;
 export const SZENEN = {
-  fern: ["Fernkampf an der Zielscheibe", "Eine Fernkämpferin in mythischer Sturmfeder-Rüstung schießt mit dem Seelenbogen auf die Zielscheibe der Waldmark: Bogen-Bewegung, Pfeilflug und Treffer im Takt des Spiels."],
-  holz: ["Holzfällen mit Aufstieg", "Ein Held in legendärer Waldläufer-Rüstung fällt eine Eibe in den Fahlen Weiten: Schläge im Takt des Spiels, Kernschlag, XP-Anzeige, „Holzfällerei Stufe 30“, die Eibe fällt."],
-  schmiede: ["Erz, Esse, Amboss", "Ein Held in epischem Plattenpanzer baut bei Lehmfurt Schwarzeisen ab, schmilzt es an der Esse und schmiedet am Amboss einen Eiddolch."],
-  grumhold: ["Grumhold in der Trollhalle", "Ein Held in der Löwenwacht mit dem mythischen Eidzweihänder gegen Grumhold: Stampf-Ring und Felsbrocken mit roten Ansagefeldern, Ausweichen, Grumhold fällt."],
-  rabe: ["Der Oberste Rabenpriester", "Eine Magierin im Frostschleier mit dem mythischen Sternenszepter gegen den Obersten Rabenpriester im Thronsaal."],
-  pet: ["Mit Steinbert unterwegs", "Ein Held in Sturmfeder-Rüstung geht eine Runde um den Marktplatz der Waldmark, Steinbert läuft hinterher."],
-  markt: ["Markt und Handel", "Spieler auf dem Markt der Waldmark mit Sprechblasen, zwei handeln im echten Handelsfenster."],
-  montur: ["Held in voller Montur", "Ein Held in der Löwenwacht mit mythischem Eidschwert und Sternenschild auf dem Marktplatz der Waldmark."],
+  fern: ["Fernkampf an der Zielscheibe", "Eine Fernkämpferin in mythischer Sturmfeder-Rüstung schießt mit dem Seelenbogen auf die Zielscheibe der Waldmark: Bogen-Bewegung, Pfeilflug und Treffer im Takt des Spiels.", 20, "spiel"],
+  holz: ["Holzfällen mit Aufstieg", "Ein Held in legendärer Waldläufer-Rüstung fällt eine Eibe in den Fahlen Weiten: Schläge im Takt des Spiels, Kernschlag, XP-Anzeige, „Holzfällerei Stufe 30“, die Eibe fällt.", 20, "spiel"],
+  schmiede: ["Erz, Esse, Amboss", "Ein Held in epischem Plattenpanzer baut bei Lehmfurt Schwarzeisen ab, schmilzt es an der Esse und schmiedet am Amboss einen Eiddolch.", 29, "spiel"],
+  grumhold: ["Grumhold in der Trollhalle", "Ein Held in der Löwenwacht mit dem mythischen Eidzweihänder gegen Grumhold: Stampf-Ring und Felsbrocken mit roten Ansagefeldern, Ausweichen, Grumhold fällt.", 30, "spiel"],
+  rabe: ["Der Oberste Rabenpriester", "Eine Magierin im Frostschleier mit dem mythischen Sternenszepter gegen den Obersten Rabenpriester im Thronsaal.", 30, "spiel"],
+  pet: ["Mit Steinbert unterwegs", "Ein Held in Sturmfeder-Rüstung geht eine Runde um den Marktplatz der Waldmark, Steinbert läuft hinterher.", 25, "spiel"],
+  markt: ["Markt und Handel", "Spieler auf dem Markt der Waldmark mit Sprechblasen, zwei handeln im echten Handelsfenster.", 25, "spiel"],
+  kreuzwald: ["Kampf im Kreuzwald", "Ein Held mit Eidschwert und Sternenschild auf der Lichtung der Banditen im Kreuzwald: Hiebe, Trefferzahlen, XP, der erste Bandit fällt, Beute aufheben, zwei weitere stürmen heran.", 27, "spiel"],
+  kreuzwald_film: ["Kampf im Kreuzwald (Film)", "Filmische Fassung im Abendlicht: Nahaufnahme beim Erheben des Schwerts, Banditen stürmen heran, Zeitlupe und Funken beim tödlichen Hieb, Kranfahrt über die Lichtung.", 26, "film"],
+  angeln: ["Angeln am Schilfsee", "Eine Anglerin am Steg des Schilfsees im Abendlicht: Auswerfen, Wellenkreise, das Wasser schäumt, drei Mühlbarsche, XP und „Fischen Stufe 20“. Filmische Shots und Spielansicht gemischt.", 25, "gemischt"],
+  reise: ["Reise mit dem Wegstein", "Ein Magier an der Linde von Weidenhain nimmt den Wegstein, er leuchtet auf, die Lichtsäule trägt ihn fort – Ankunft am Wegstein von Kielmund, er läuft los zum Hafen.", 22, "gemischt"],
+  welt: ["Die Welt im Abendlicht", "Ruhige Kamerafahrten im Abendlicht: über den Markt der Waldmark, Helden unterwegs, dann über die Dächer von Weidenhain bis zur Linde.", 25, "film"],
+  fuchs_erscheinen: ["Splitterfuchs erscheint", "Nahaufnahme an der Linde von Weidenhain im Abendlicht: Splitter strömen zusammen, ein Blitz, der Gründer-Splitterfuchs erscheint neben dem Helden und freut sich.", 12, "film"],
+  fuchs_abend: ["Mit dem Splitterfuchs durch Weidenhain", "Held und Splitterfuchs gehen im Abendlicht durch Weidenhain zur Linde, die Kamera läuft tief am Boden neben dem Fuchs.", 18, "film"],
+  fuchs_stein: ["Splitterfuchs am Bindestein", "Der Splitterfuchs sitzt auf dem Bindestein im Steinring an der Linde, Kristalle funkeln, die Kamera kreist langsam.", 14, "film"],
+  fuchs_kampf: ["Splitterfuchs schaut zu", "Der Splitterfuchs folgt dem Helden auf die Lichtung im Kreuzwald und schaut dem Kampf zu; als der Bandit fällt, freut er sich und läuft zum Helden.", 18, "gemischt"],
+  fuchs_schluss: ["Gründer-Begleiter (Schlussbild)", "Held und Splitterfuchs von hinten vor der Weite im Abendlicht, viel Himmel für Text („Gründer-Begleiter – nur bis 31.12.“).", 12, "film"],
+  montur: ["Held in voller Montur", "Ein Held in der Löwenwacht mit mythischem Eidschwert und Sternenschild auf dem Marktplatz der Waldmark.", 19, "spiel"],
 };
 if (existsSync(Z + "js")) rmSync(Z + "js", { recursive: true });
 await build({ entryPoints: Object.keys(SZENEN).map((n) => Q + n + ".ts"), bundle: true, splitting: true, format: "esm", minify: true, target: "es2020", outdir: Z + "js", chunkNames: "gemeinsam-[hash]",
@@ -23,4 +34,8 @@ for (const [n, [titel, text]] of Object.entries(SZENEN)) {
   const html = readFileSync(Q + "seite.html", "utf8").replaceAll("__TITEL__", titel).replace("__TEXT__", text + " Läuft in Schleife.").replace("__STIL__", () => lies(n + ".css"))
     .replace("__ZEILEN__", () => lies(n + ".zeilen.html")).replace("__BUEHNE__", "").replace("__JS__", "../schau/js/" + n + ".js");
   writeFileSync(Z + n + ".html", html); }
+/* Liste für die Wache (Tab „Filmszenen“, Integration): Titel, Beschreibung, Dauer, Datum (erstes Einchecken der Quelle, sonst heute), Art (spiel/film) und Aufnahme-Adressen */
+const heute = new Date().toISOString().slice(0, 10), datum = (n) => { try { return execSync(`git log --diff-filter=A --format=%cs -- schau/quelle/${n}.ts`, { cwd: Z + "..", encoding: "utf8" }).trim().split("\n").pop() || heute; } catch { return heute; } };
+writeFileSync(Z + "szenen.json", JSON.stringify({ hinweis: "Schau-Szenen zum Selbstfilmen (Figuren & 3D). Aufnahme: <datei>?auto=1&format=quer bzw. hoch (Einzelheiten in LIESMICH.md).",
+  szenen: Object.entries(SZENEN).map(([n, [titel, text, dauer, art]]) => ({ id: n, datei: n + ".html", titel, beschreibung: text, dauer, art, datum: datum(n), quer: n + ".html?auto=1&format=quer", hoch: n + ".html?auto=1&format=hoch" })) }, null, 2) + "\n");
 console.log("schau:", Object.keys(SZENEN).length, "Szenen gebaut");

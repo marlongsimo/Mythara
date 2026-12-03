@@ -1,0 +1,203 @@
+{
+  "hinweis": "Schau-Szenen zum Selbstfilmen (Figuren & 3D). Aufnahme: <datei>?auto=1&format=quer bzw. hoch (Einzelheiten in LIESMICH.md).",
+  "szenen": [
+    {
+      "id": "fern",
+      "datei": "fern.html",
+      "titel": "Fernkampf an der Zielscheibe",
+      "beschreibung": "Eine Fernkämpferin in mythischer Sturmfeder-Rüstung schießt mit dem Seelenbogen auf die Zielscheibe der Waldmark: Bogen-Bewegung, Pfeilflug und Treffer im Takt des Spiels.",
+      "dauer": 20,
+      "art": "spiel",
+      "datum": "2026-12-01",
+      "quer": "fern.html?auto=1&format=quer",
+      "hoch": "fern.html?auto=1&format=hoch"
+    },
+    {
+      "id": "holz",
+      "datei": "holz.html",
+      "titel": "Holzfällen mit Aufstieg",
+      "beschreibung": "Ein Held in legendärer Waldläufer-Rüstung fällt eine Eibe in den Fahlen Weiten: Schläge im Takt des Spiels, Kernschlag, XP-Anzeige, „Holzfällerei Stufe 30“, die Eibe fällt.",
+      "dauer": 20,
+      "art": "spiel",
+      "datum": "2026-12-01",
+      "quer": "holz.html?auto=1&format=quer",
+      "hoch": "holz.html?auto=1&format=hoch"
+    },
+    {
+      "id": "schmiede",
+      "datei": "schmiede.html",
+      "titel": "Erz, Esse, Amboss",
+      "beschreibung": "Ein Held in epischem Plattenpanzer baut bei Lehmfurt Schwarzeisen ab, schmilzt es an der Esse und schmiedet am Amboss einen Eiddolch.",
+      "dauer": 29,
+      "art": "spiel",
+      "datum": "2026-12-01",
+      "quer": "schmiede.html?auto=1&format=quer",
+      "hoch": "schmiede.html?auto=1&format=hoch"
+    },
+    {
+      "id": "grumhold",
+      "datei": "grumhold.html",
+      "titel": "Grumhold in der Trollhalle",
+      "beschreibung": "Ein Held in der Löwenwacht mit dem mythischen Eidzweihänder gegen Grumhold: Stampf-Ring und Felsbrocken mit roten Ansagefeldern, Ausweichen, Grumhold fällt.",
+      "dauer": 30,
+      "art": "spiel",
+      "datum": "2026-12-01",
+      "quer": "grumhold.html?auto=1&format=quer",
+      "hoch": "grumhold.html?auto=1&format=hoch"
+    },
+    {
+      "id": "rabe",
+      "datei": "rabe.html",
+      "titel": "Der Oberste Rabenpriester",
+      "beschreibung": "Eine Magierin im Frostschleier mit dem mythischen Sternenszepter gegen den Obersten Rabenpriester im Thronsaal.",
+      "dauer": 30,
+      "art": "spiel",
+      "datum": "2026-12-01",
+      "quer": "rabe.html?auto=1&format=quer",
+      "hoch": "rabe.html?auto=1&format=hoch"
+    },
+    {
+      "id": "pet",
+      "datei": "pet.html",
+      "titel": "Mit Steinbert unterwegs",
+      "beschreibung": "Ein Held in Sturmfeder-Rüstung geht eine Runde um den Marktplatz der Waldmark, Steinbert läuft hinterher.",
+      "dauer": 25,
+      "art": "spiel",
+      "datum": "2026-12-01",
+      "quer": "pet.html?auto=1&format=quer",
+      "hoch": "pet.html?auto=1&format=hoch"
+    },
+    {
+      "id": "markt",
+      "datei": "markt.html",
+      "titel": "Markt und Handel",
+      "beschreibung": "Spieler auf dem Markt der Waldmark mit Sprechblasen, zwei handeln im echten Handelsfenster.",
+      "dauer": 25,
+      "art": "spiel",
+      "datum": "2026-12-01",
+      "quer": "markt.html?auto=1&format=quer",
+      "hoch": "markt.html?auto=1&format=hoch"
+    },
+    {
+      "id": "kreuzwald",
+      "datei": "kreuzwald.html",
+      "titel": "Kampf im Kreuzwald",
+      "beschreibung": "Ein Held mit Eidschwert und Sternenschild auf der Lichtung der Banditen im Kreuzwald: Hiebe, Trefferzahlen, XP, der erste Bandit fällt, Beute aufheben, zwei weitere stürmen heran.",
+      "dauer": 27,
+      "art": "spiel",
+      "datum": "2026-12-03",
+      "quer": "kreuzwald.html?auto=1&format=quer",
+      "hoch": "kreuzwald.html?auto=1&format=hoch"
+    },
+    {
+      "id": "kreuzwald_film",
+      "datei": "kreuzwald_film.html",
+      "titel": "Kampf im Kreuzwald (Film)",
+      "beschreibung": "Filmische Fassung im Abendlicht: Nahaufnahme beim Erheben des Schwerts, Banditen stürmen heran, Zeitlupe und Funken beim tödlichen Hieb, Kranfahrt über die Lichtung.",
+      "dauer": 26,
+      "art": "film",
+      "datum": "2026-12-03",
+      "quer": "kreuzwald_film.html?auto=1&format=quer",
+      "hoch": "kreuzwald_film.html?auto=1&format=hoch"
+    },
+    {
+      "id": "angeln",
+      "datei": "angeln.html",
+      "titel": "Angeln am Schilfsee",
+      "beschreibung": "Eine Anglerin am Steg des Schilfsees im Abendlicht: Auswerfen, Wellenkreise, das Wasser schäumt, drei Mühlbarsche, XP und „Fischen Stufe 20“. Filmische Shots und Spielansicht gemischt.",
+      "dauer": 25,
+      "art": "gemischt",
+      "datum": "2026-12-03",
+      "quer": "angeln.html?auto=1&format=quer",
+      "hoch": "angeln.html?auto=1&format=hoch"
+    },
+    {
+      "id": "reise",
+      "datei": "reise.html",
+      "titel": "Reise mit dem Wegstein",
+      "beschreibung": "Ein Magier an der Linde von Weidenhain nimmt den Wegstein, er leuchtet auf, die Lichtsäule trägt ihn fort – Ankunft am Wegstein von Kielmund, er läuft los zum Hafen.",
+      "dauer": 22,
+      "art": "gemischt",
+      "datum": "2026-12-03",
+      "quer": "reise.html?auto=1&format=quer",
+      "hoch": "reise.html?auto=1&format=hoch"
+    },
+    {
+      "id": "welt",
+      "datei": "welt.html",
+      "titel": "Die Welt im Abendlicht",
+      "beschreibung": "Ruhige Kamerafahrten im Abendlicht: über den Markt der Waldmark, Helden unterwegs, dann über die Dächer von Weidenhain bis zur Linde.",
+      "dauer": 25,
+      "art": "film",
+      "datum": "2026-12-03",
+      "quer": "welt.html?auto=1&format=quer",
+      "hoch": "welt.html?auto=1&format=hoch"
+    },
+    {
+      "id": "fuchs_erscheinen",
+      "datei": "fuchs_erscheinen.html",
+      "titel": "Splitterfuchs erscheint",
+      "beschreibung": "Nahaufnahme an der Linde von Weidenhain im Abendlicht: Splitter strömen zusammen, ein Blitz, der Gründer-Splitterfuchs erscheint neben dem Helden und freut sich.",
+      "dauer": 12,
+      "art": "film",
+      "datum": "2026-12-03",
+      "quer": "fuchs_erscheinen.html?auto=1&format=quer",
+      "hoch": "fuchs_erscheinen.html?auto=1&format=hoch"
+    },
+    {
+      "id": "fuchs_abend",
+      "datei": "fuchs_abend.html",
+      "titel": "Mit dem Splitterfuchs durch Weidenhain",
+      "beschreibung": "Held und Splitterfuchs gehen im Abendlicht durch Weidenhain zur Linde, die Kamera läuft tief am Boden neben dem Fuchs.",
+      "dauer": 18,
+      "art": "film",
+      "datum": "2026-12-03",
+      "quer": "fuchs_abend.html?auto=1&format=quer",
+      "hoch": "fuchs_abend.html?auto=1&format=hoch"
+    },
+    {
+      "id": "fuchs_stein",
+      "datei": "fuchs_stein.html",
+      "titel": "Splitterfuchs am Bindestein",
+      "beschreibung": "Der Splitterfuchs sitzt auf dem Bindestein im Steinring an der Linde, Kristalle funkeln, die Kamera kreist langsam.",
+      "dauer": 14,
+      "art": "film",
+      "datum": "2026-12-03",
+      "quer": "fuchs_stein.html?auto=1&format=quer",
+      "hoch": "fuchs_stein.html?auto=1&format=hoch"
+    },
+    {
+      "id": "fuchs_kampf",
+      "datei": "fuchs_kampf.html",
+      "titel": "Splitterfuchs schaut zu",
+      "beschreibung": "Der Splitterfuchs folgt dem Helden auf die Lichtung im Kreuzwald und schaut dem Kampf zu; als der Bandit fällt, freut er sich und läuft zum Helden.",
+      "dauer": 18,
+      "art": "gemischt",
+      "datum": "2026-12-03",
+      "quer": "fuchs_kampf.html?auto=1&format=quer",
+      "hoch": "fuchs_kampf.html?auto=1&format=hoch"
+    },
+    {
+      "id": "fuchs_schluss",
+      "datei": "fuchs_schluss.html",
+      "titel": "Gründer-Begleiter (Schlussbild)",
+      "beschreibung": "Held und Splitterfuchs von hinten vor der Weite im Abendlicht, viel Himmel für Text („Gründer-Begleiter – nur bis 31.12.“).",
+      "dauer": 12,
+      "art": "film",
+      "datum": "2026-12-03",
+      "quer": "fuchs_schluss.html?auto=1&format=quer",
+      "hoch": "fuchs_schluss.html?auto=1&format=hoch"
+    },
+    {
+      "id": "montur",
+      "datei": "montur.html",
+      "titel": "Held in voller Montur",
+      "beschreibung": "Ein Held in der Löwenwacht mit mythischem Eidschwert und Sternenschild auf dem Marktplatz der Waldmark.",
+      "dauer": 19,
+      "art": "spiel",
+      "datum": "2026-12-01",
+      "quer": "montur.html?auto=1&format=quer",
+      "hoch": "montur.html?auto=1&format=hoch"
+    }
+  ]
+}

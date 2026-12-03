@@ -40,7 +40,12 @@ function aufnahme(s: Szene): { ab: number; dauer: number; fahrt?: Fahrt } { cons
 
 let passenNeu = () => {};
 export class Buehne {
-  motor = new Welt3D(); figuren: Figur[] = []; t = 0; laeuft = false; /** Kamera-Verschiebung gegenüber dem Blickpunkt der Szene */ versatz = new THREE.Vector2();
+  motor = new Welt3D(); figuren: Figur[] = []; t = 0; laeuft = false;
+  /** Zeitlupe: Faktor für die Szenenzeit (1 = normal, 0,25 = viermal langsamer) – gilt für Handlung, Figuren und Kamerafahrt */ zeitlupe = 1;
+  /** echte Sekunden seit dem Laden (für SZENE_FERTIG: die Aufnahme dauert so lange wie angegeben, auch mit Zeitlupe) */ echt = 0;
+  /** filmische Kamera (geführt, ersetzt die Spielkamera): je Bild Position, Blickpunkt und Brennweite; null = Spielkamera */
+  film: ((t: number) => { pos: THREE.Vector3; ziel: THREE.Vector3; fov?: number } | null) | null = null;
+  /** je Bild direkt vor dem Zeichnen (nach der Spielkamera und dem Licht des Motors): Licht, Himmel, Kamera der Szene */ vorBild: (() => void)[] = []; /** Kamera-Verschiebung gegenüber dem Blickpunkt der Szene */ versatz = new THREE.Vector2();
   /** worauf die Kamera schaut (setzt die Szene je Bild, meist der Held) */ blick = { x: 0, z: 0 };
   constructor(private s: Szene) {}
   /** Später in Szenenzeit (Sekunden) – läuft mit der Szene (auch beim Vorspulen und mit angehaltener Uhr) */
@@ -56,10 +61,13 @@ export class Buehne {
     const m = this.motor; m.gieren = this.s.gieren; m.neigen = this.s.neigen; m.abstand = this.s.abstand; this.blick = { x: this.s.x, z: this.s.z };
     await m.start(behaelter, this.s.x, this.s.z, (t) => fortschritt(t, 0.3));
     let fertig = false; const A = aufnahme(this.s); this.aufnahmeAb = A.ab;
-    m.beimBild = (dt) => { if (this.laeuft) this.t += dt; this.s.schritt(this, dt, this.t); for (const f of this.figuren) f.schritt(dt * 1000, m.gieren);
+    let echt0 = 0; const kam = m.kamera;
+    m.szene.onBeforeRender = () => { for (const f of this.vorBild) f(); const k = this.film && (this.laeuft || AUTO) ? this.film(this.t) : null; if (!k) return;
+      kam.position.copy(k.pos); kam.lookAt(k.ziel); const fov = k.fov || 42; if (Math.abs(kam.fov - fov) > 0.01) { kam.fov = fov; kam.updateProjectionMatrix(); } kam.updateMatrixWorld(); m.abstand = Math.max(9, k.pos.distanceTo(k.ziel)); };
+    m.beimBild = (dt0) => { this.echt += dt0; const dt = dt0 * this.zeitlupe; if (this.laeuft) this.t += dt; this.s.schritt(this, dt, this.t); for (const f of this.figuren) f.schritt(dt * 1000, m.gieren);
       if (this.warten.length) { const jetzt = this.warten.filter((w) => w.t <= this.t); this.warten = this.warten.filter((w) => w.t > this.t); for (const w of jetzt) w.tun(); }
-      if (AUTO && this.laeuft && !this.spult) { const st = this.t - A.ab; if (A.fahrt) { const k = fahrtBei(A.fahrt, st); [m.gieren, m.neigen, m.abstand] = k; this.versatz.set(k[3], k[4]); }
-        if (!fertig && st >= A.dauer) { fertig = true; (window as unknown as { SZENE_FERTIG: boolean }).SZENE_FERTIG = true; console.log("SZENE_FERTIG"); } }
+      if (AUTO && this.laeuft && !this.spult) { const st = this.t - A.ab; if (A.fahrt && !this.film) { const k = fahrtBei(A.fahrt, st); [m.gieren, m.neigen, m.abstand] = k; this.versatz.set(k[3], k[4]); }
+        if (!echt0) echt0 = this.echt; if (!fertig && this.echt - echt0 >= A.dauer) { fertig = true; (window as unknown as { SZENE_FERTIG: boolean }).SZENE_FERTIG = true; console.log("SZENE_FERTIG"); } }
       m.held.x = this.blick.x + this.versatz.x; m.held.z = this.blick.z + this.versatz.y; };
     fortschritt("Figuren werden geladen …", 0.6); await this.s.aufbauen(this);
     const t0 = performance.now(); while (performance.now() - t0 < 60000) { const fertig = this.figuren.every((f) => !("vollstaendig" in f) || (f as { vollstaendig: boolean }).vollstaendig) && m.nahGebaut();
@@ -68,7 +76,7 @@ export class Buehne {
   zuruecksetzen(): void { this.t = 0; this.warten = []; this.s.zuruecksetzen(this); }
   aufnahmeAb = 0; private spult = false;
   /** Aufnahme ab einer Zeitmarke: die Handlung bis dahin ohne Bild vorspulen (Schritte zu 1/30 s), danach liegengebliebene Einblendungen weg */
-  vorspulen(bis: number): void { if (bis <= 0) return; this.spult = true; const m = this.motor, dt = 1 / 30; for (let i = 0; i < bis * 30 + 5 && this.t < bis - 1e-6; i++) m.beimBild!(Math.min(dt, bis - this.t)); /* höchstens so viele Schritte: setzt sich die Szene am Schleifenende zurück, endet das Spulen trotzdem */ this.spult = false;
+  vorspulen(bis: number): void { if (bis <= 0) return; this.spult = true; const m = this.motor, dt = 1 / 30; for (let i = 0; i < bis * 120 + 5 && this.t < bis - 1e-6; i++) m.beimBild!(Math.min(dt, bis - this.t) / this.zeitlupe); /* höchstens so viele Schritte: setzt sich die Szene am Schleifenende zurück, endet das Spulen trotzdem */ this.spult = false;
     document.querySelectorAll(".ez-splat, .ez-zahl3d, .ez-blase3d, #ez-xpdrops > *").forEach((e) => e.remove()); }
   /** freie Kamera: linke Maus/ein Finger drehen, rechte Maus oder Umschalt/zwei Finger verschieben, Rad/zwei Finger zoomen */
   private steuerung(el: HTMLElement): void {
