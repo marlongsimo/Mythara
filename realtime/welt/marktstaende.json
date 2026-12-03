@@ -1,0 +1,120 @@
+{
+ "hinweis": "Marktstände für neue Händler (marktstaende.py, Etappe 1): Stand, Händlerplatz (Stand + 1,2, Blick nach Norden) und Kundenplatz (Stand − 2,0, gegenüber) in Weltfeldern. Für shared/laeden.ts (Integration).",
+ "staende": [
+  {
+   "id": "heidrast_laden",
+   "ort": "Heidrast",
+   "laden": "Almuts Dorfladen",
+   "haendler": "Almut Heidkamp",
+   "region": "fl_201_183",
+   "stand": [
+    6588.5,
+    5874.5
+   ],
+   "haendler_platz": [
+    6588.5,
+    5875.7
+   ],
+   "blick": [
+    0,
+    -1
+   ],
+   "kunde": [
+    6588.5,
+    5872.5
+   ]
+  },
+  {
+   "id": "moewenbucht_laden",
+   "ort": "Möwenbucht",
+   "laden": "Swantjes Räucherkate",
+   "haendler": "Swantje Reep",
+   "region": "fl_186_211",
+   "stand": [
+    6209.5,
+    7162.5
+   ],
+   "haendler_platz": [
+    6209.5,
+    7163.7
+   ],
+   "blick": [
+    0,
+    -1
+   ],
+   "kunde": [
+    6209.5,
+    7160.5
+   ]
+  },
+  {
+   "id": "waldmark_kraemer",
+   "ort": "Waldmark",
+   "laden": "Krämer",
+   "haendler": "",
+   "region": "waldmark",
+   "stand": [
+    6434.5,
+    6440.5
+   ],
+   "haendler_platz": [
+    6434.5,
+    6441.7
+   ],
+   "blick": [
+    0,
+    -1
+   ],
+   "kunde": [
+    6434.5,
+    6438.5
+   ]
+  },
+  {
+   "id": "grauwacht_kraemer",
+   "ort": "Grauwacht",
+   "laden": "Krämer",
+   "haendler": "",
+   "region": "fl_201_169",
+   "stand": [
+    6716.5,
+    5744.5
+   ],
+   "haendler_platz": [
+    6716.5,
+    5745.7
+   ],
+   "blick": [
+    0,
+    -1
+   ],
+   "kunde": [
+    6716.5,
+    5742.5
+   ]
+  },
+  {
+   "id": "rotlehm_kraemer",
+   "ort": "Rotlehm",
+   "laden": "Krämer",
+   "haendler": "",
+   "region": "fl_201_225",
+   "stand": [
+    6827.5,
+    7347.5
+   ],
+   "haendler_platz": [
+    6827.5,
+    7348.7
+   ],
+   "blick": [
+    0,
+    -1
+   ],
+   "kunde": [
+    6827.5,
+    7345.5
+   ]
+  }
+ ]
+}

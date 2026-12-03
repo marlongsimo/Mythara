@@ -287,5 +287,6 @@
  {"id":"naht_916","objekt":"stil_eiche_01","x":0.5,"y":61.5,"s":1.08,"spiegeln":true},
  {"id":"naht_918","objekt":"stil_tanne_01","x":7.5,"y":63.5,"s":0.9,"spiegeln":true},
  {"id":"naht_919","objekt":"stil_linde_01","x":87.5,"y":63.5,"s":1.1},
- {"id":"naht_920","objekt":"stil_eiche_02","x":90.5,"y":63.5,"s":0.98,"spiegeln":true}
+ {"id":"naht_920","objekt":"stil_eiche_02","x":90.5,"y":63.5,"s":0.98,"spiegeln":true},
+ {"id":"waldmark_kraemer","objekt":"dorf_marktstand_02","x":34.5,"y":40.5}
 ]
