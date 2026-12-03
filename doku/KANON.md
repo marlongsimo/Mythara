@@ -555,3 +555,4 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - Nutzer 03.12. (über Figuren):
   - Geladene Waffen „(s)“ leuchten in der Farbe ihrer Stufe, nur die Splitter bleiben violett (#237, Oberfläche).
   - Für die Nischenwaffen sind die normalen Angriffe und die 6 Spezialangriffe als GIF abgenommen. Das Zauberbuch wird in der rechten Hand gehalten, der Zauber kommt aus dem Buch. Normale Angriffe haben kaum Effekte, Spezialangriffe die volle Optik. Figuren baut ab 8.12., Übergabe bis 5.1.
+- **Trailer und Werbeclips** (Nutzer 03.12.): eine bunte Mischung aus filmischen Szenen und Gameplay, mit geführter Kamera. Die Filmszenen liegen unter riftmere.de/schau/ und stehen in der Wache im Reiter „Filmszenen“, mit Titel, Beschreibung und Datum.
