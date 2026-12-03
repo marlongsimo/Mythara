@@ -539,3 +539,8 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
   - +15 % Genauigkeit heißt: Der Trefferwert steigt um 15 % (relativ, nicht um 15 Prozentpunkte).
   - Die Verteidigungssenkung des Bogens hält **10 s**, ohne Stapeln (ein neuer Treffer frischt nur auf).
   - Die **Ranken wirken auch auf Bosse.** Der Stab ist bewusst ein Nischenprodukt, stärker gegen niedrigere Bosse; Bosse mit Fernkampf oder Magie greifen trotzdem an.
+- **Werte für Etappe 2 freigegeben** (Nutzer 03.12., „Ja perfekt“): `doku/konzepte/etappe2-werte.md`, Stand claude/konzept 9f5951f41.
+  - Liams Laden: 6 T1-Teile, je 200 Lichtmarken, braucht Verteidigung 10.
+  - Abwehrschuhe: Drop beim Wiedergänger, 1 : 200.
+  - Schuhe der Leichtigkeit: Lohn der Quest „Der Brief des Ratsherrn“.
+  - Normale und seltene Beute der Skilling-Bosse, Waldgottstab und Steingolembogen, Eintritt 15 Splitter.
