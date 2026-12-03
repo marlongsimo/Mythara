@@ -552,3 +552,6 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - Neue Waffen: Steingolem-Kriegshammer (Grumhold 1 : 200) und Eisenwacht-Schildbogen (Tjark 1 : 200).
 - Neue Bosse: der Sandfürst (Glutsande, Wüstenwind) und der Turmmeister (Grüner Turm, Arkanum).
 - Zeitpunkt: **Etappe 3 (18.1.)**. In Etappe 2 kommen nur das Spezialangriff-System, der Waldgottstab und der Steingolembogen. Tod bei Sandfürst und Turmmeister wie bei den übrigen Midgame-Bossen. Figuren legt die Waffen an und baut die Animationen (Nutzer 03.12.).
+- Nutzer 03.12. (über Figuren):
+  - Geladene Waffen „(s)“ leuchten in der Farbe ihrer Stufe, nur die Splitter bleiben violett (#237, Oberfläche).
+  - Für die Nischenwaffen sind die normalen Angriffe und die 6 Spezialangriffe als GIF abgenommen. Das Zauberbuch wird in der rechten Hand gehalten, der Zauber kommt aus dem Buch. Normale Angriffe haben kaum Effekte, Spezialangriffe die volle Optik. Figuren baut ab 8.12., Übergabe bis 5.1.
