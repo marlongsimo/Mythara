@@ -52,7 +52,7 @@ import { krautEinrichten, krautStart, krautStop, krautTau, krautTakt, krautWeg, 
 import { fischEinrichten, fischStart, fischStop, fischTakt, fischWeg, fischMoment, leereFangstellen, wurmEinrichten, wurmStart, wurmStop, wurmTakt, wurmWeg, leereWurmstellen } from "./fischen";
 import { jagdTafel, jagdWaehlen, jagdAbbrechen, jagdStand, jagdTauschen } from "./jagd";
 import { sammelbuchAnmelden } from "./sammelbuch";
-import { gruenderPruefen, gruenderText } from "./gruender";
+import { gruenderPruefen, gruenderText, istGruenderGegenstand } from "./gruender";
 import { GRUENDER } from "../../shared/pets";
 import { jagdAn } from "../../shared/jagd";
 import { handwerkEinrichten, handwerkStart, handwerkStop, handwerkGlut, handwerkTakt, handwerkWeg, handwerkWahl } from "./handwerk";
@@ -252,7 +252,8 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
         if (!fehler) fehler = anlegen(H.sb, s.nutzer, fach); }
       else if (e.tat === "ablegen" && typeof e.platz === "string") fehler = ablegen(H.sb, s.nutzer, e.platz);
       else if (e.tat === "tauschen") fehler = e.fach !== undefined ? tauschen(H.sb, s.nutzer, Number(e.fach), Number(e.nach)) /* #220: Fach fach ↔ Fach nach (leer: verschieben) */ : tauschenKompakt(H.sb, s.nutzer, Number(e.i), Number(e.j));
-      else if (e.tat === "fallen" && hatFach) { if (s.wx === undefined || s.wy === undefined) fehler = "Erst ein paar Schritte gehen.";
+      else if (e.tat === "fallen" && hatFach) { const f0 = inventarVon(s.nutzer)?.rucksack[fach]; if (s.wx === undefined || s.wy === undefined) fehler = "Erst ein paar Schritte gehen.";
+        else if (f0 && istGruenderGegenstand(fachG(f0))) fehler = "Den Splitterfuchs lässt du nicht zurück."; /* Gründer-Pet: nicht fallen lassen (Leitstelle 03.12.) */
         else { const f = herausnehmen(H.sb, s.nutzer, fach); if (!f) fehler = "Diesen Gegenstand gibt es im Rucksack nicht."; else if ("fehler" in f) fehler = f.fehler; else bodenDazu(s.ort, s.wx, s.wy, f.g, f.n, s.nutzer, FALLEN, Date.now(), f.d); } }
       else if (e.tat === "reisen" && hatFach) { /* #180: einmalige Reise (Wachtsiegel) – prüfen, verbrauchen, versetzen wie Wegstein und Fähre */
         const inv = inventarVon(s.nutzer), f0 = inv && fach >= 0 ? inv.rucksack[fach] : null, f = f0 && !istSchein(fachD(f0)) ? f0 : null /* Etappe 1: Lagerscheine sind nicht benutzbar */, g = f ? fachG(f) : "", R = g && GEGENSTAENDE[g] ? GEGENSTAENDE[g].reise : undefined;
