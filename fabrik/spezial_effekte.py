@@ -163,4 +163,72 @@ def steinbruch():
     ausgeben("effekt.steinbruch.glb")
 
 
-ranken(); steinbruch()
+# ───────────── am Spieler: Waffen-Effekte ─────────────
+def kugel(name, r, mat, sub=2):
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=r); return objekt(name, bm, mat)
+
+
+def blatt_form(name, s, mat):
+    bm = bmesh.new()
+    for x, y in ((0, 0), (s * 0.45, s), (0, s * 2.2), (-s * 0.45, s)): bm.verts.new((x, 0, y))
+    bm.faces.new(bm.verts); return objekt(name, bm, mat)
+
+
+def waldgott_fokus():
+    """an der Stabspitze (Ursprung = Spitze): grüne Kugel lädt sich auf, Blätter kreisen, bei 0,37 s Entladung mit Ring (1,0 s)"""
+    neu(); random.seed(11); gruen = stoff("Fokus", (0.35, 1.0, 0.25), 8.0); blatt = stoff("Blatt", (0.30, 0.62, 0.12), 0.6)
+    k = kugel("fokus", 0.06, gruen); LOS = 0.37
+    for t, g in ((0, 0), (0.12, 0.8), (0.22, 1.1), (0.30, 0.9), (LOS, 1.6), (LOS + 0.12, 0.6), (0.85, 0.3), (1.0, 0)): schluessel(k, t, scale=g)
+    ring = bpy.data.objects.new("ring", None); bpy.context.scene.collection.objects.link(ring)    # Druckwelle: Ring aus Röhrenstücken unter einem Knoten
+    for i in range(16):
+        a = 2 * math.pi * i / 16; p0 = Vector((0.12 * math.cos(a), 0.12 * math.sin(a), 0)); p1 = Vector((0.12 * math.cos(a + 0.42), 0.12 * math.sin(a + 0.42), 0))
+        o = objekt(f"ring{i}", roehre(Vector(), p1 - p0, 0.006, 0.006, 4), gruen); o.location = p0; o.parent = ring
+    schluessel(ring, 0, scale=0.0); schluessel(ring, LOS, scale=0.2); schluessel(ring, LOS + 0.3, scale=3.5); schluessel(ring, LOS + 0.31, scale=0.0)
+    for i in range(10):
+        b = blatt_form(f"blatt{i}", 0.035, blatt); a0 = 2 * math.pi * i / 10; r0 = random.uniform(0.12, 0.2)
+        for j in range(21):
+            t = j * 0.05; a = a0 + t * 9; r = r0 * (1 - 0.6 * min(t / LOS, 1)) if t <= LOS else r0 * 0.4 + (t - LOS) * 1.6
+            schluessel(b, t, location=(r * math.cos(a), r * math.sin(a), 0.05 * math.sin(t * 7 + i)), rotation_euler=(0, a, a), scale=(0 if t in (0, 1.0) else 1))
+    ausgeben("effekt.waldgott_fokus.glb")
+
+
+def rankenpfad():
+    """am Boden vom Helden zum Gegner (Ursprung = vor den Füßen des Helden, Länge 1 entlang glTF +Z – im Spiel auf den Abstand strecken): Sprossen schießen nacheinander hoch (0,9 s)"""
+    neu(); random.seed(5); gruen = stoff("Spross", (0.25, 0.65, 0.12), 0.6); licht = stoff("Licht", (0.35, 1.0, 0.25), 5.0)
+    for i in range(14):
+        d = (i + 0.5) / 14; x = 0.06 * math.sin(d * 13); t0 = 0.025 * i
+        o = objekt(f"spross{i}", roehre(Vector(), Vector((random.uniform(-0.03, 0.03), random.uniform(-0.03, 0.03), random.uniform(0.12, 0.2))), 0.02, 0.002, 5), gruen); o.location = (x, -d, 0)
+        schluessel(o, 0, scale=0.0); schluessel(o, t0, scale=0.0); schluessel(o, t0 + 0.1, scale=1.2); schluessel(o, t0 + 0.4, scale=1.0); schluessel(o, t0 + 0.55, scale=0.0)
+        f = kugel(f"funke{i}", 0.018, licht, 1); f.location = (x, -d, 0.02)
+        schluessel(f, 0, scale=0.0); schluessel(f, t0, scale=0.0); schluessel(f, t0 + 0.05, scale=1.4); schluessel(f, t0 + 0.2, scale=0.0)
+    ausgeben("effekt.rankenpfad.glb")
+
+
+def steingolem_laden():
+    """am Bogengriff (Ursprung = Griff), solange gespannt wird: Glutring und aufsteigende Funken (0,6 s; im Spiel bis zum Lösen halten oder wiederholen)"""
+    neu(); random.seed(9); glut = stoff("Glut", (1.0, 0.42, 0.05), 7.0)
+    for i in range(16):
+        a = 2 * math.pi * i / 16; p0 = Vector((0.17 * math.cos(a), 0, 0.17 * math.sin(a))); p1 = Vector((0.17 * math.cos(a + 0.42), 0, 0.17 * math.sin(a + 0.42)))
+        o = objekt(f"ring{i}", roehre(Vector(), p1 - p0, 0.008, 0.008, 4), glut); o.location = p0
+        schluessel(o, 0, scale=0.0); schluessel(o, 0.02 * i, scale=0.0); schluessel(o, 0.02 * i + 0.08, scale=1.0); schluessel(o, 0.6, scale=1.0)
+    for i in range(12):
+        f = kugel(f"funke{i}", random.uniform(0.012, 0.022), glut, 1); x, z = random.uniform(-0.2, 0.2), random.uniform(-0.25, 0.25); t0 = random.uniform(0, 0.3)
+        schluessel(f, 0, scale=0.0, location=(x, 0, z)); schluessel(f, t0, scale=0.0, location=(x, 0, z)); schluessel(f, t0 + 0.05, scale=1.0)
+        schluessel(f, t0 + 0.3, scale=0.0, location=(x * 1.3, random.uniform(-0.05, 0.05), z + 0.3))
+    ausgeben("effekt.steingolem_laden.glb")
+
+
+def steinpfeil():
+    """der Schuss: glühender Steinsplitter mit Funkenschweif, Spitze entlang glTF +Z (im Spiel entlang der Flugbahn drehen), Schweif flackert (0,3 s, Schleife)"""
+    neu(); stein = stoff("Stein", (0.28, 0.27, 0.25), 0.0, 0.9); glut = stoff("Glut", (1.0, 0.42, 0.05), 8.0)
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=5, radius1=0.05, radius2=0.0, depth=0.28)
+    for v in bm.verts: v.co = Vector((v.co.x, -v.co.z, v.co.y))               # Spitze nach Blender −Y = glTF +Z
+    objekt("spitze", bm, stein)
+    kern = kugel("kern", 0.04, glut, 1)
+    for i in range(3):
+        o = objekt(f"schweif{i}", roehre(Vector(), Vector((0, 0.5 + 0.15 * i, 0)), 0.035 - 0.008 * i, 0.0, 6), glut)
+        for t, g in ((0, 1.0), (0.1, 0.7 + 0.1 * i), (0.2, 1.1), (0.3, 1.0)): schluessel(o, t, scale=(1, g, 1))
+    ausgeben("effekt.steinpfeil.glb")
+
+
+ranken(); steinbruch(); waldgott_fokus(); rankenpfad(); steingolem_laden(); steinpfeil()
