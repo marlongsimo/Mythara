@@ -525,3 +525,12 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - Handschuhe und Schuhe (Lohn der Lichtergrotte): zunächst nur **T1**, mit moderaten Werten, aber eine spürbare Verbesserung als Anreiz. Die Modelle kommen vom Nutzer über Figuren.
 - Skilling-Bosse: Die **seltene Beute** gibt der Nutzer über Figuren vor. Die **normale Beute** ist stilgerecht: Holz bzw. Erz und Barren, dazu seltener Waffen oder Rüstung passend zum Kampfstil, auf dem Niveau eines höheren Midgame-Bosses.
 - Laden der Lichtergrotte (Liam der Weise): **nur 6 Teile**, je ein Satz Handschuhe und Schuhe für Stärke, Magie und Waldläufer (Fernkampf). Abwehrschuhe und Schuhe der Leichtigkeit bekommen eine andere Quelle, die noch offen ist (Nutzer 03.12.).
+
+## Skilling-Bosse – Beute im Detail (Nutzer, 03.12.2026, Etappe 2)
+- **Sets als Drop nur Oberteil und Unterteil.** Kernbaum: Waldmagier (Robe, Rock). Bohrwurm: Bergmann (Jacke, Hose). Handschuhe und Schuhe der Pakete gehören nicht dazu.
+- **Werte:** im Bereich T50–65 des jeweiligen Stils, aber als **Nischenprodukte** mit anderer Werteaufteilung, die in manchen Situationen besser ist. Sie ersetzen nichts und sind nicht allgemein besser als normale Teile.
+- **Berufsvorteil:** je angelegtem Teil +0,5 % XP bei der jeweiligen Tätigkeit (Waldmagier: Holzfällerei, Bergmann: Bergbau). Mit beiden Teilen gibt es als Set-Bonus +3 unsichtbare Level im Beruf, also öfter Erfolg beim Schlag.
+- **Waffen mit Spezialangriff** über den bestehenden Spezial-Knopf. Aufladen am Bindestein mit Splitterbinden etwa 60. Ein Spezialangriff kostet 50 % Spezialenergie und eine Ladung. Er zählt +15 % Genauigkeit, ist aber ein normaler Trefferwurf, und die Ladung geht auch bei Fehlschlag weg.
+  - **Waldgottstab:** Bei Treffer macht er nur 75 % des gewürfelten Schadens, hält den Gegner dafür 4 s mit Ranken fest. Animation für den Spieler und Ranken-Treffer am Gegner, kürzer als die ganze Festhaltezeit.
+  - **Steingolembogen:** größere Reichweite als ein Langbogen, einen Tick langsamer, mehr Schaden. Spezialangriff: Bei Treffer werden alle Verteidigungen des Gegners um 15 % gesenkt, voller Schaden.
+- Offene Fragen: siehe Leitstelle 03.12.
