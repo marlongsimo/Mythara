@@ -538,6 +538,7 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
   - Spezialenergie lädt wie im Vorbild OSRS: +10 % alle 30 s (50 Ticks). 50 % sind also nach etwa 2,5 Minuten wieder voll.
   - +15 % Genauigkeit heißt: Der Trefferwert steigt um 15 % (relativ, nicht um 15 Prozentpunkte).
   - Die Verteidigungssenkung des Bogens hält **10 s**, ohne Stapeln (ein neuer Treffer frischt nur auf).
+  - Der Spezialangriff wird erst mit dem nächsten regulären Angriffstakt der Waffe ausgeführt (Knopf markiert den nächsten Angriff).
   - Die **Ranken wirken auch auf Bosse.** Der Stab ist bewusst ein Nischenprodukt, stärker gegen niedrigere Bosse; Bosse mit Fernkampf oder Magie greifen trotzdem an.
 - **Werte für Etappe 2 freigegeben** (Nutzer 03.12., „Ja perfekt“): `doku/konzepte/etappe2-werte.md`, Stand claude/konzept 9f5951f41.
   - Liams Laden: 6 T1-Teile, je 200 Lichtmarken, braucht Verteidigung 10.
