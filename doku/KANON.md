@@ -511,3 +511,10 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
   - Stufe B1: 3D-Figuren und 3D-Objekte über R2, mit Rückfall auf Pages.
   - Messung: Erst-Download 10–50 s statt 380 s.
   - Ausstehend: B2 (Ordner aus main entfernen) nach etwa einer Woche stabilem Betrieb, nur mit ausdrücklichem Okay des Nutzers. Aufräumen der Repo-Geschichte (fabrik/ 1,6 GB) erst nach eigenem Plan.
+
+## Etappe 1 – weitere Entscheidungen (Nutzer, 03.12.2026)
+- **Federamulett** (Mythisch, Hals, Drop Oberster Rabenpriester): Magie-Genauigkeit +7, Magiestärke +5, braucht Magie 45. **Söldnerring** (Mythisch, Ring, Drop Tjark): Geschick +5, Stärke +5, braucht Geschick 40. Keine Abwehr.
+- **Gründer-Pet Splitterfuchs:** Jedes Konto (kein Gast), das bis 31.12.2026 23:59 (Berlin) einen Helden erstellt hat und in der Welt war. Nur optisch, untauschbar. Danach keine neue Vergabe.
+- Thoras Jagdtafel trägt das Wacht-Zeichen, kein eigenes Wappen.
+- Der Teaser-Text für den 7.12. ist freigegeben (Titel „Bald in Riftmere: Die Wacht ruft“).
+- REISE_OHNE_PAUSE geht am 14.12. zusammen mit ETAPPE1_AN an. SCHMUCK_HERSTELLBAR bleibt aus.
