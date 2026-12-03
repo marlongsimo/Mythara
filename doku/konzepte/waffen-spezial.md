@@ -1,6 +1,6 @@
 # Nischenwaffen 40–65: Spezialangriffe und Quellen
 
-*Konzept-Chat, 3.12.2026.* Grundlage: neue-modelle-30-11.md, etappe2-werte.md, Animationsliste des Nutzers (3.12.).
+*Konzept-Chat, 3.12.2026. **Vom Nutzer abgesegnet (3.12.).*** Grundlage: neue-modelle-30-11.md, etappe2-werte.md, Animationsliste des Nutzers (3.12.).
 
 ## Entschieden (Nutzer, 3.12.)
 - Zwei **neue Midgame-Bosse**: **Sandfürst** (Glutsande, Quelle des Wüstenwinds) und **Turmmeister** (Grüner Turm, Quelle des Arkanums).
@@ -11,7 +11,7 @@
 - Spezialangriff wie im Kanon: 50 % Spezialenergie und eine Ladung.
 - **Niedrige Waffen brauchen keinen Spezialangriff**, ein Passiv reicht (Nutzer 3.12.). Vorschlag: Spezialangriffe erst **ab Stufe 50**.
 
-## Spezialangriffe (abgeschwächt, Vorschlag)
+## Spezialangriffe (abgeschwächt)
 
 | Waffe | Stufe | Spezialangriff | Quelle |
 |---|---|---|---|
@@ -32,4 +32,4 @@ Waldgottstab und Steingolembogen: Spezialangriffe wie im Kanon (Skilling-Bosse).
 | **Der Turmmeister** | Spitze des Grünen Turms, Ostufer | Midgame | Taktiker, schwach gegen Nahkampf | wechselnder Schutzschild (Stil wechseln) + geladener Zauber (unterbrechen) | Arkanum ~1 : 150, dazu Magie-Beute |
 
 ## Offen
-- Freigabe der abgeschwächten Werte; Tod-Einstufung der zwei neuen Bosse; Zeitpunkt.
+- Tod-Einstufung der zwei neuen Bosse; Zeitpunkt.
