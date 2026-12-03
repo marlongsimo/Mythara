@@ -551,4 +551,4 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - Regeln: kein Flächenschaden, keine Betäubung oder Verlangsamung durch Spezialangriffe (Ausnahme: die Ranken des Waldgottstabs laut KANON). Spezialangriffe erst ab Stufe 50, darunter nur Passiv-Wirkungen. Kosten: 50 % Energie und eine Ladung.
 - Neue Waffen: Steingolem-Kriegshammer (Grumhold 1 : 200) und Eisenwacht-Schildbogen (Tjark 1 : 200).
 - Neue Bosse: der Sandfürst (Glutsande, Wüstenwind) und der Turmmeister (Grüner Turm, Arkanum).
-- Offen: Tod-Einstufung der beiden Bosse und der Zeitpunkt der Umsetzung.
+- Zeitpunkt: **Etappe 3 (18.1.)**. In Etappe 2 kommen nur das Spezialangriff-System, der Waldgottstab und der Steingolembogen. Tod bei Sandfürst und Turmmeister wie bei den übrigen Midgame-Bossen. Figuren legt die Waffen an und baut die Animationen (Nutzer 03.12.).
