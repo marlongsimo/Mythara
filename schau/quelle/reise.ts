@@ -52,6 +52,6 @@ function filmKamera(b: Buehne) { const L = A, S = STEH;
     const H = b.blick; if (t < ANKUNFT + 2.2) { const k = (t - SPRUNG) / 2.6; return { pos: P(AN.x + 2.6 - k * 0.6, 5.2 - k * 1.2, AN.y + 3.4 - k * 0.6), ziel: P(AN.x, 1.2, AN.y), fov: 38 }; }    /* Ankunft, schräg von oben (zwischen den Häusern ist es eng) */
     const e = weg.length ? weg[weg.length - 1] : { x: AN.x - 10, z: AN.y - 20 }, dx = e.x - AN.x, dz = e.z - AN.y, d = Math.hypot(dx, dz) || 1, rx = dx / d, rz = dz / d;   /* Laufrichtung zum Hafen */
     const k = Math.min(1, (t - ANKUNFT - 2.2) / (22 - ANKUNFT - 2.2)), s = k * k * (3 - 2 * k); void H;
-    return { pos: P(AN.x - rx * 5, 6 + s * 10, AN.y - rz * 5), ziel: P(AN.x + rx * (8 + s * 14), 0.5, AN.y + rz * (8 + s * 14)), fov: 42 }; };   /* hinter ihm, hoch: er läuft vom Bild weg zum Hafen, die Kamera hebt sich über Kielmund */
+    const H2 = b.blick; return { pos: P(H2.x - rx * 6, 5.5 + s * 6, H2.z - rz * 6), ziel: P(H2.x + rx * (3 + s * 8), 0.8, H2.z + rz * (3 + s * 8)), fov: 42 }; };   /* hinter ihm, hoch: er läuft vom Bild weg zum Hafen, die Kamera hebt sich über Kielmund */
 }
 void b;

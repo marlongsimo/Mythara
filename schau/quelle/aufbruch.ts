@@ -50,8 +50,8 @@ function kamera(b: Buehne) { const V = VOR, R = RUNA, P = (x: number, y: number,
     [{ t: 0, pos: [V.x + 26, 18, V.y + 26], ziel: [V.x, 2, V.y], fov: 42 }, { t: 6, pos: [V.x + 16, 9, V.y + 15], ziel: [V.x, 1.5, V.y - 2], fov: 40 }],                          /* Morgengrauen, Weidenhain von oben */
     [{ t: 6, pos: [START.x + 3.2, 1.6, START.y + 6.5], ziel: [START.x, 1.3, START.y], fov: 36 }, { t: 11, pos: [V.x + 3.4, 1.5, V.y + 3.6], ziel: [V.x - 0.4, 1.3, V.y - 2], fov: 36 }],   /* er kommt hervor */
     [{ t: 11, pos: [R.x + 1.8, 1.5, R.y + 2.4], ziel: [TAFEL.x, 1.4, TAFEL.y], fov: 34 }, { t: 15, pos: [R.x + 1.5, 1.45, R.y + 2.0], ziel: [(R.x + V.x) / 2, 1.4, (R.y + V.y) / 2], fov: 32 }],   /* Runa an der Tafel */
-    [{ t: 15, pos: [R.x + 0.4, 1.75, R.y - 0.9], ziel: [V.x, 1.4, V.y], fov: 30 }, { t: 19, pos: [R.x + 0.3, 1.7, R.y - 0.8], ziel: [V.x, 1.45, V.y], fov: 26 }],                    /* über Runas Schulter */
-    [{ t: 19, pos: [V.x + 1.6, 0.4, V.y + 2.2], ziel: [FUCHS0.x - 2, 0.5, FUCHS0.y - 1], fov: 40 }, { t: 23, pos: [V.x + 1.0, 0.35, V.y + 1.8], ziel: [V.x + 0.4, 0.6, V.y + 0.6], fov: 36 }] ];   /* tief: der Fuchs springt heran */
+    [{ t: 15, pos: [R.x + 0.85, 2.0, R.y - 1.35], ziel: [V.x, 1.45, V.y], fov: 34 }, { t: 19, pos: [R.x + 0.75, 1.95, R.y - 1.2], ziel: [V.x, 1.5, V.y], fov: 30 }],                    /* über Runas Schulter */
+    [{ t: 19, pos: [V.x + 2.2, 0.5, V.y + 3.0], ziel: [FUCHS0.x - 2, 0.5, FUCHS0.y - 1], fov: 42 }, { t: 23, pos: [V.x + 1.8, 0.5, V.y + 2.8], ziel: [V.x + 0.4, 0.7, V.y + 0.6], fov: 40 }] ];   /* tief: der Fuchs springt heran */
   const kf = kamerafahrt(b, shots);
   return (t: number) => { if (t < 23) return kf(t); const H = b.blick, k = Math.min(1, (t - 23) / 13), s = k * k * (3 - 2 * k), e = weg.length ? weg[weg.length - 1] : { x: ZIEL.x, z: ZIEL.y }, dx = e.x - V.x, dz = e.z - V.y, d = Math.hypot(dx, dz) || 1;
     return { pos: P(H.x - dx / d * (4 + s * 4), 1.6 + s * 12, H.z - dz / d * (4 + s * 4)), ziel: P(H.x + dx / d * (6 + s * 20), 1.0, H.z + dz / d * (6 + s * 20)), fov: 40 + s * 4 }; }; }   /* hinter beiden aus dem Dorf, Kran in den Morgen */
