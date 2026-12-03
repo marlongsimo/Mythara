@@ -8,6 +8,7 @@
 - **Skilling-Bosse bleiben unverändert** (Waldgottstab, Steingolembogen und Sets wie in etappe2-werte.md). Der **Steingolem-Kriegshammer** ist eine eigene, zusätzliche Waffe.
 - Kein Flächenschaden: Ringe, Spalten und Wirbel sind nur Optik, getroffen wird ein Ziel.
 - Spezialangriff wie im Kanon: 50 % Spezialenergie und eine Ladung.
+- **Niedrige Waffen brauchen keinen Spezialangriff**, ein Passiv reicht (Nutzer 3.12.). Vorschlag: Spezialangriffe erst **ab Stufe 50**.
 
 ## Spezialangriffe (abgeschwächt, Vorschlag)
 
@@ -15,7 +16,7 @@
 |---|---|---|---|
 | Wüstenwind (Sandspeer) | 50 | **Sandstoß:** 110 % Schaden, Ziel 2 s verlangsamt | **Sandfürst** (neu) |
 | Steingolem-Kriegshammer (neu) | 60 | **Erdbrecher:** 125 % Schaden, Ziel 1 s betäubt | Grumhold 1 : 200 |
-| Mondsichel (Sense) | 40 | **Mondklinge:** trifft aus 3 Feldern Abstand, 90 % Schaden, gegen Untote/Rabenkult +15 % | Rabensoldaten 1 : 250 |
+| Mondsichel (Sense) | 40 | **kein Spezialangriff**, stattdessen passiv **+25 % gegen Untote und Rabenkreaturen** (Nutzer 3.12.) | Rabensoldaten 1 : 250 |
 | Seelenschnitter (Gleve) | 55 | **Seelenbrand:** 100 % Schaden, 15 % davon als Leben | Grauer Hauptmann 1 : 200 |
 | Donnerrad (Chakram) | 65 | **Kugelblitz:** zwei Treffer (hin und zurück), je 60 % | Sturmschwinge 1 : 150 |
 | Arkanum (Grimoire) | 55 | **Arkan-Siegel:** Ziel 8 s −10 % Magie-Abwehr | **Turmmeister** (neu) |
