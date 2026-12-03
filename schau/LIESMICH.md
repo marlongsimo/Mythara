@@ -1,6 +1,6 @@
 # Schau-Szenen (Figuren & 3D)
 
-Acht Szenen zum Filmen, gebaut auf dem echten 3D-Motor des Spiels (`realtime/client/src/welt3d/motor.ts`) mit echten Modellen, Bewegungen, Licht und Einblendungen.
+Szenen zum Filmen, gebaut auf dem echten 3D-Motor des Spiels (`realtime/client/src/welt3d/motor.ts`) mit echten Modellen, Bewegungen, Licht und Einblendungen.
 Weltdaten und Modelle kommen aus dem Repo (`echtzeit/welt3d/`, `img/`), es gibt keine Kopien. Ohne Netz zum Spielserver, ohne Konto und ohne Spielerdaten.
 
 ## Starten
@@ -31,6 +31,30 @@ Danach im Browser `http://localhost:3000/schau/<name>` öffnen, z. B. `http://lo
 | `pet.html` | 25 s | Held geht eine Runde über den Waldmark-Markt, das Pet Steinbert läuft hinterher. |
 | `markt.html` | 25 s | Spieler am Markt mit Sprechblasen; zwei handeln Schwarzeisenbarren gegen Splitter im echten Handelsfenster. |
 | `montur.html` | 19 s | Held in Löwenwacht mit Eidschwert und Sternenschild: Schritte, drei Hiebe, Schild hoch (vorher Mann/Frau und Helm wählbar). |
+| `kreuzwald.html` | 27 s | Werbevideo A, Spielansicht: Held mit Eidschwert und Sternenschild auf der Lichtung im Kreuzwald, der erste Bandit fällt, Beute aufheben, zwei weitere stürmen heran. |
+| `kreuzwald_film.html` | 26 s | Dieselbe Handlung filmisch: Abendlicht, Nahaufnahme beim Erheben des Schwerts, Ansturm aus der Tiefe, Zeitlupe und Funken beim tödlichen Hieb, Kranfahrt. |
+| `angeln.html` | 25 s | Anglerin am Steg des Schilfsees im Abendlicht: Auswerfen, Strömung, drei Mühlbarsche, XP, „Fischen Stufe 20“. |
+| `reise.html` | 22 s | Wegstein: an der Linde von Weidenhain leuchtet der Stein auf, Lichtsäule, Ankunft am Wegstein von Kielmund, er läuft los zum Hafen. |
+| `welt.html` | 25 s | Ruhige Kamerafahrten im Abendlicht über den Markt der Waldmark und über Weidenhain bis zur Linde, Helden unterwegs. |
+| `fuchs_erscheinen.html` | 12 s | Video B: der Gründer-Splitterfuchs erscheint aus einem Splitterleuchten neben dem Helden (Nahaufnahme). |
+| `fuchs_abend.html` | 18 s | Held und Splitterfuchs gehen im Abendlicht durch Weidenhain, Kamera tief neben dem Fuchs. |
+| `fuchs_stein.html` | 14 s | Der Splitterfuchs sitzt auf dem Bindestein, Kristalle funkeln, Kreisfahrt. |
+| `fuchs_kampf.html` | 18 s | Der Splitterfuchs schaut dem Kampf im Kreuzwald zu und freut sich, als der Bandit fällt. |
+| `fuchs_schluss.html` | 12 s | Schlussbild: Held und Fuchs von hinten vor der Weite, viel Himmel für Text („Gründer-Begleiter – nur bis 31.12.“). |
+
+## Filmsequenzen (Mini-Handlung aus mehreren Einstellungen)
+
+Ohne Spiel-Einblendungen (`&ui=1` zeigt sie). Die ganze Sequenz: `<datei>?auto=1&format=quer` (bzw. `hoch`). Eine Einstellung allein: `&shot=<name>` dazu; die Handlung wird bis dahin vorgespult.
+
+| Sequenz | Dauer | Shots (Beginn–Ende in Sekunden) |
+|---|---|---|
+| `aufbruch.html` – Der Aufbruch | 36 s | `morgen` 0–6 Totale Morgengrauen · `hervor` 6–11 der Held kommt hervor · `runa` 11–15 Runa an der Jagdtafel · `auftrag` 15–19 über Runas Schulter, das Pergament · `fuchs` 19–23 der Fuchs springt heran · `weg` 23–36 über die Brücke, Kran in den Morgen |
+| `hinterhalt.html` – Der Hinterhalt | 33 s (mit Zeitlupe gut 36 s) | `anmarsch` 0–6 · `lauschen` 6–9 der Fuchs lauscht · `ansturm` 9–11,2 · `erster` 11,2–13,6 Kreisfahrt, Zeitlupe · `zuschauer` 13,6–17 über den Fuchs · `letzter` 17–21,5 letzter Hieb in Zeitlupe · `ruhe` 21,5–33 Beute, Freude, Kran |
+| `riss.html` – Der Riss | 34 s | `nacht` 0–6 · `gang` 6–11 · `haende` 11–15 Hände auf dem Bindestein · `saeule` 15–18,6 Lichtsäule, Weißblende · `ankunft` 18,4–24 Morgengrauen in der Glutsande-Steppe · `weite` 24–34 Kran über die fremde Gegend |
+
+Die neuen Szenen (ab 3.12.) haben eine **geführte, filmische Kamera** (keine freie Kamera): Sie läuft auch beim Abspielen von Hand, nicht nur mit `?auto=1`. Filmische Szenen haben keine `shot`-Liste; ihre Einstellungen sind feste Abschnitte der Gesamtfahrt.
+
+`szenen.json` (erzeugt von `bauen.mjs`) listet alle Szenen für die Wache (Tab „Filmszenen“): `id`, `datei`, `titel`, `beschreibung`, `dauer` (Sekunden mit `?auto=1`), `art` (`spiel`, `film` oder `gemischt`), `datum` (erstes Einchecken der Quelle) und die Aufnahme-Adressen `quer` und `hoch`.
 
 ## Für die Aufnahme Bild für Bild
 
@@ -45,6 +69,7 @@ Parameter, kombinierbar, z. B. `/schau/grumhold?auto=1&shot=ring&ui=1&b=1920&h=1
 | `saat=<n>` | Zufalls-Saat (im Aufnahme-Modus immer gesetzt, Standard 1): jeder Lauf sieht gleich aus. |
 | `b=<px>&h=<px>` | Feste Bildgröße in Bildpunkten mit Pixelverhältnis 1, z. B. 1920×1080, 1080×1920, 3840×2160. Das Browserfenster muss mindestens so groß sein. |
 | `format=quer` / `hoch` | Ohne feste Größe: 16:9 bzw. 9:16 im Fenster. |
+| `zl=<von>,<bis>,<faktor>` | Zeitlupe für jede Szene, z. B. `zl=23.8,25.2,0.3` (Szenensekunden, Faktor 0,3 = gut dreimal langsamer). Die Shots `film_…` bringen ihre Zeitlupe schon mit. |
 
 Zeit: Szene, Kamera und alle Abläufe der Szene laufen über `requestAnimationFrame` und `performance.now`, dazu ein eigener Planer in Szenenzeit. `page.clock` (Playwright) kann sie anhalten und Bild für Bild weiterschalten. Einzelne Effekte des Spiels (Banner-Dauer, Sprechblasen, Werkzeug wegstecken) nutzen `setTimeout`, das `page.clock` ebenfalls steuert.
 
@@ -79,12 +104,16 @@ Beginn = Sekunde der Handlung, ab der der Shot läuft (Höhepunkte mit ihrer Zei
 | `grumhold` | `fels` | 8.6 s | 5 s | Felsbrocken (9,0 s): rotes Feld am Held, er weicht aus |
 | `grumhold` | `nah` | 12 s | 6 s | Held halbnah mit dem Eidzweihänder, Treffer |
 | `grumhold` | `faellt` | 22.5 s | 6 s | Höhepunkt: Grumhold fällt (24,0 s) |
+| `grumhold` | `film_hieb` | 12.2 s | 6 s | filmisch: Untersicht ganz nah am Held, ein Hieb in Zeitlupe (13,2–14,4 s) |
+| `grumhold` | `film_faellt` | 23.2 s | 7 s | filmisch: Grumhold fällt in Zeitlupe (23,8–25,2 s), tiefe Kreisfahrt |
 | `rabe` | `totale` | 0 s | 6 s | Überblick: Thronsaal, Magierin und der Oberste Rabenpriester |
 | `rabe` | `nah` | 1 s | 6 s | Magierin halbnah: Zauber mit dem Sternenszepter |
 | `rabe` | `erhebt` | 8.2 s | 5 s | Höhepunkt: „erhebt sich!“ (8,9 s), er geht zum Splitterbecken und trinkt (10,4 s) |
 | `rabe` | `rundum` | 11.8 s | 4.5 s | Spezialangriff Rundumschlag: rote Felder um ihn (12,6 s), von oben |
 | `rabe` | `tief` | 15 s | 5 s | Untersicht auf den Obersten mit den Zwillingsklingen |
 | `rabe` | `faellt` | 22.5 s | 6 s | Höhepunkt: der Oberste fällt (24,0 s) |
+| `rabe` | `film_zauber` | 1.6 s | 6 s | filmisch: Magierin ganz nah von unten, eine Zauberkugel in Zeitlupe (2,4–3,4 s) |
+| `rabe` | `film_faellt` | 23.2 s | 7 s | filmisch: der Oberste fällt in Zeitlupe (23,8–25,2 s), tiefe Kreisfahrt |
 | `pet` | `totale` | 0 s | 6 s | Überblick über den Waldmark-Markt, Held und Steinbert losgehen |
 | `pet` | `nah` | 3 s | 6 s | Held halbnah beim Gehen, Steinbert folgt |
 | `pet` | `detail` | 6 s | 5 s | Steinbert nah (tief, an der Seite des Helden) |
@@ -106,6 +135,8 @@ Beginn = Sekunde der Handlung, ab der der Shot läuft (Höhepunkte mit ihrer Zei
 
 - `kern.ts`: Bühne, freie Kamera, Aufnahme-Modus
 - `kampf.ts`: Treffer, Balken, Geschosse, Ansagen
+- `film.ts`: geführte Kamera aus Stützpunkten (Shots mit harten Schnitten, Kreisfahrten), Abendlicht mit Himmelsverlauf und tiefer Sonne, Teilchen (Funken, Staub, Glanz)
+- `kern.ts` dazu: `Buehne.zeitlupe` (Faktor der Szenenzeit), `Buehne.film` (Kamera je Bild), `Buehne.vorBild` (Licht und Himmel vor dem Zeichnen); `SZENE_FERTIG` zählt echte Sekunden, auch mit Zeitlupe
 - je Szene eine `.ts`-Datei
 
 Die Szenen nutzen den Spielcode nur. Geändert wird er nicht.
