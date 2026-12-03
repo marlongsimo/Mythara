@@ -9,6 +9,7 @@ bergbau-ui
 betreten-ui
 chat-schutz-ui
 download-sw
+daten
 fehler-melden-ui
 fischen-ui
 folgen-ui
@@ -42,6 +43,10 @@ weltenwahl-ui
 zurueck-ui
 zwei-geraete-ui
 gaeste
+startpfad-ui
+voraus-ui
 weltglb-ui
 haut-teile
 weltglb-anim
+wache-bildzeit-ui
+handy-grafik-ui

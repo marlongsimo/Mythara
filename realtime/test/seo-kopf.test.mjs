@@ -37,7 +37,7 @@ for (const p of ["realtime/client/startseite.html", "realtime/client/download.ht
   check(g.filter((x) => x.offers).every((x) => x.offers.price === "0" && x.offers.priceCurrency === "EUR"), `${n}: kostenlos (0 EUR)`);
   if (n === "startseite.html") { check(typen.includes("VideoGame") && typen.includes("WebSite"), `${n}: VideoGame und WebSite`);
     check(g.some((x) => x.operatingSystem === "iOS" && /apps\.apple\.com\/de\/app\/riftmere\/id\d+/.test(x.installUrl || "")), `${n}: App-Store-Link`);
-    check(/<h2 id="was-titel">Was ist Riftmere\?<\/h2>/.test(h), `${n}: Abschnitt „Was ist Riftmere?“`); }
+    check(/<h2[^>]*>Was ist Riftmere\?<\/h2>/.test(h), `${n}: Abschnitt „Was ist Riftmere?“`); }
   if (n === "download.html") check(g.some((x) => x.operatingSystem === "Android" && /\.apk$/.test(x.downloadUrl || "")), `${n}: Android (APK)`);
 }
 /* interne Seiten: noindex, kein Canonical (gebaut, wie sie auf main liegen) */

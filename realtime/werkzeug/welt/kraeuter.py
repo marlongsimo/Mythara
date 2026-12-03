@@ -85,10 +85,14 @@ if os.path.exists(_fp): stellen += json.load(open(_fp, encoding='utf8')).get('kr
 # Ockerlande (#172): Kräuter an den Wasserstellen (ockerlande.mjs)
 _op = os.path.join(RT, 'welt', 'ockerlande_orte.json')
 if os.path.exists(_op): stellen += json.load(open(_op, encoding='utf8')).get('kraeuter', [])
-# Phase 10 (#82, #133): Kräuterhof an der Küste (kueste.mjs, Hof 6418 · 7064) – Beete („a“, 6410–6425 × 7065–7070) mit vorhandenen Kräutern der Stufe 20–45
+# Phase 10 (#82, #133): Kräuterhof an der Küste (kueste.mjs, Hof 6418 · 7064) – Beete („a“) mit vorhandenen Kräutern der Stufe 20–45
 # und Ringelblume für die Zucht-Quest; keine neuen Arten. Kessel vor dem Kräuterhaus (Objekt kraeuterhof_kessel).
-_beet = {'ringelblume': [(6411.5, 7066.5), (6415.5, 7069.5)], 'moorgloeckchen': [(6415.5, 7066.5), (6419.5, 7069.5)],
-         'eisenhut': [(6419.5, 7066.5), (6423.5, 7069.5)], 'nebelkraut': [(6423.5, 7066.5), (6411.5, 7069.5)]}
+# Etappe 1 (Skilling-Schwachstellen, 2.12.): die Beete liegen ~37 Felder westlich vom Haus (kueste.mjs, orte.kraeuterhof_beet; Bankkiste am Hof), zwei Reihen à vier
+_kb = json.load(open(os.path.join(RT, 'welt', 'kueste_orte.json'), encoding='utf8'))['orte'].get('kraeuterhof_beet', [6418, 7067.5])
+_bx, _by = _kb[0], _kb[1]   # Beet: Felder bx-6 … bx+6 × by-2 … by+2; Kräuter auf Feldmitten, Spalten bx-5/-2/+2/+5, Reihen by-1 und by+1
+_sp = [-4.5, -1.5, 2.5, 5.5]; _r1, _r2 = _by - 0.5, _by + 1.5
+_beet = {'ringelblume': [(_bx + _sp[0], _r1), (_bx + _sp[1], _r2)], 'moorgloeckchen': [(_bx + _sp[1], _r1), (_bx + _sp[2], _r2)],
+         'eisenhut': [(_bx + _sp[2], _r1), (_bx + _sp[3], _r2)], 'nebelkraut': [(_bx + _sp[3], _r1), (_bx + _sp[0], _r2)]}
 stellen += [{'id': f'kraeuterhof_{art}_{i + 1}', 'art': art, 'x': x, 'y': y, 'region': 'fl_186_211'} for art, l in _beet.items() for i, (x, y) in enumerate(l)]
 aus = {'_hinweis': 'Kräuter-Fundstellen (Phase 5, Issue #35). Erzeugt von werkzeug/welt/kraeuter.py; Weltfelder, Stehplatz = Fundstelle. Kessel: siehe kessel.',
        'stellen': stellen,
