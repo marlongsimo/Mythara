@@ -545,3 +545,10 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
   - Abwehrschuhe: Drop beim Wiedergänger, 1 : 200.
   - Schuhe der Leichtigkeit: Lohn der Quest „Der Brief des Ratsherrn“.
   - Normale und seltene Beute der Skilling-Bosse, Waldgottstab und Steingolembogen, Eintritt 15 Splitter.
+
+## Nischenwaffen Stufe 40–65 (Nutzer über Konzept, 03.12.2026)
+- Freigegeben: `doku/konzepte/waffen-spezial.md` (claude/konzept). Die Effekte sind nur Optik.
+- Regeln: kein Flächenschaden, keine Betäubung oder Verlangsamung durch Spezialangriffe (Ausnahme: die Ranken des Waldgottstabs laut KANON). Spezialangriffe erst ab Stufe 50, darunter nur Passiv-Wirkungen. Kosten: 50 % Energie und eine Ladung.
+- Neue Waffen: Steingolem-Kriegshammer (Grumhold 1 : 200) und Eisenwacht-Schildbogen (Tjark 1 : 200).
+- Neue Bosse: der Sandfürst (Glutsande, Wüstenwind) und der Turmmeister (Grüner Turm, Arkanum).
+- Offen: Tod-Einstufung der beiden Bosse und der Zeitpunkt der Umsetzung.
