@@ -1029,71 +1029,6 @@
    ],
    "datei": "held4frau.teile/waffe.messer.glb"
   },
-  "kopf.haar.bob": {
-   "art": "huelle",
-   "platz": "haar",
-   "bewegungen": []
-  },
-  "kopf.haar.dutt": {
-   "art": "huelle",
-   "platz": "haar",
-   "bewegungen": []
-  },
-  "kopf.haar.pferdeschwanz": {
-   "art": "huelle",
-   "platz": "haar",
-   "bewegungen": []
-  },
-  "kopf.haar.seitenzopf": {
-   "art": "huelle",
-   "platz": "haar",
-   "bewegungen": []
-  },
-  "kopf.haar.wellen": {
-   "art": "huelle",
-   "platz": "haar",
-   "bewegungen": []
-  },
-  "koerper.schaedel": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.rumpf": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.beine": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.haende": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.fuesse": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.gesicht": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.hals": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.hose": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
   "werkstueck.stamm": {
    "art": "starr",
    "platz": "hand_l",
@@ -1301,6 +1236,71 @@
     "laufen_bogen"
    ],
    "datei": "held4frau.teile/waffe.steingolembogen.glb"
+  },
+  "kopf.haar.bob": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "kopf.haar.dutt": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "kopf.haar.pferdeschwanz": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "kopf.haar.seitenzopf": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "kopf.haar.wellen": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "koerper.schaedel": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.rumpf": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.beine": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.haende": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.fuesse": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.gesicht": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.hals": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.hose": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
   }
  },
  "aktionen": {
@@ -1407,6 +1407,14 @@
   "schnitzen": {
    "dauer": 1.2,
    "schleife": true
+  },
+  "spezial_bogen": {
+   "dauer": 2.0,
+   "schleife": false
+  },
+  "spezial_stab": {
+   "dauer": 2.0,
+   "schleife": false
   },
   "stich": {
    "dauer": 1.0,

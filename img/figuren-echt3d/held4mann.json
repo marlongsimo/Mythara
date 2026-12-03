@@ -1055,96 +1055,6 @@
    ],
    "datei": "held4mann.teile/waffe.messer.glb"
   },
-  "kopf.haar.offen": {
-   "art": "huelle",
-   "platz": "haar",
-   "bewegungen": []
-  },
-  "kopf.haar.langzopf": {
-   "art": "huelle",
-   "platz": "haar",
-   "bewegungen": []
-  },
-  "kopf.haar.stachel": {
-   "art": "huelle",
-   "platz": "haar",
-   "bewegungen": []
-  },
-  "kopf.haar.knoten": {
-   "art": "huelle",
-   "platz": "haar",
-   "bewegungen": []
-  },
-  "kopf.haar.undercut": {
-   "art": "huelle",
-   "platz": "haar",
-   "bewegungen": []
-  },
-  "kopf.bart.zoepfe": {
-   "art": "huelle",
-   "platz": "bart",
-   "bewegungen": []
-  },
-  "kopf.bart.vollbart": {
-   "art": "huelle",
-   "platz": "bart",
-   "bewegungen": []
-  },
-  "kopf.bart.spitzbart": {
-   "art": "huelle",
-   "platz": "bart",
-   "bewegungen": []
-  },
-  "kopf.bart.lang": {
-   "art": "huelle",
-   "platz": "bart",
-   "bewegungen": []
-  },
-  "kopf.bart.kurz": {
-   "art": "huelle",
-   "platz": "bart",
-   "bewegungen": []
-  },
-  "koerper.schaedel": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.rumpf": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.beine": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.haende": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.fuesse": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.gesicht": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.hals": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
-  "koerper.hose": {
-   "art": "koerper",
-   "platz": null,
-   "bewegungen": []
-  },
   "werkstueck.stamm": {
    "art": "starr",
    "platz": "hand_l",
@@ -1352,6 +1262,96 @@
     "laufen_bogen"
    ],
    "datei": "held4mann.teile/waffe.steingolembogen.glb"
+  },
+  "kopf.haar.offen": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "kopf.haar.langzopf": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "kopf.haar.stachel": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "kopf.haar.knoten": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "kopf.haar.undercut": {
+   "art": "huelle",
+   "platz": "haar",
+   "bewegungen": []
+  },
+  "kopf.bart.zoepfe": {
+   "art": "huelle",
+   "platz": "bart",
+   "bewegungen": []
+  },
+  "kopf.bart.vollbart": {
+   "art": "huelle",
+   "platz": "bart",
+   "bewegungen": []
+  },
+  "kopf.bart.spitzbart": {
+   "art": "huelle",
+   "platz": "bart",
+   "bewegungen": []
+  },
+  "kopf.bart.lang": {
+   "art": "huelle",
+   "platz": "bart",
+   "bewegungen": []
+  },
+  "kopf.bart.kurz": {
+   "art": "huelle",
+   "platz": "bart",
+   "bewegungen": []
+  },
+  "koerper.schaedel": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.rumpf": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.beine": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.haende": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.fuesse": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.gesicht": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.hals": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "koerper.hose": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
   }
  },
  "aktionen": {
@@ -1458,6 +1458,14 @@
   "schnitzen": {
    "dauer": 1.2,
    "schleife": true
+  },
+  "spezial_bogen": {
+   "dauer": 2.0,
+   "schleife": false
+  },
+  "spezial_stab": {
+   "dauer": 2.0,
+   "schleife": false
   },
   "stich": {
    "dauer": 1.0,
