@@ -28,7 +28,8 @@ SET_ARTEN = ("Helmet", "UpperBody", "LowerBody")                              # 
 # Einzelteile des Nutzers (03.12., Etappe 2): je Datei ein Teil – Handschuhe, Schuhe, Hüte. <g>/einzelteile/<datei>.glb (Frau: die PlainFemale-Fassung)
 EINZEL = [("Hands", "staerke", "StaerkeHand"), ("Hands", "waldlaeufer", "Waldlaeufer"), ("Hands", "magie", "MagieHand"),
           ("Feet", "abwehr", "Abwehr"), ("Feet", "fernkampf", "Fernkampf"), ("Feet", "leichtigkeit", "Leichtigkeit"), ("Feet", "magie", "Magie"), ("Feet", "staerke", "Staerke"),
-          ("Helmet", "fernkampfhut", "FernkampfHut"), ("Helmet", "magiehut", "MagieHut"), ("Helmet", "staerkehelm", "StaerkeHelm")]   # (Art, Name im Spiel, Datei)     # Körperstellen, Frisur sichtbar, Bart sichtbar
+          ("Helmet", "fernkampfhut", "FernkampfHut"), ("Helmet", "magiehut", "MagieHut"), ("Helmet", "staerkehelm", "StaerkeHelm"),
+          ("UpperBody LowerBody Hands Feet", "waldmagier", "Waldmagier"), ("UpperBody LowerBody Hands Feet", "bergmann", "Bergmann")]   # Sets ohne Kopf (Beute Etappe 2, 03.12.)   # (Art, Name im Spiel, Datei)     # Körperstellen, Frisur sichtbar, Bart sichtbar
 KOERPER = {"Head": "schaedel", "UpperBody": "rumpf", "LowerBody": "beine", "Hands": "haende", "Feet": "fuesse"}
 FRISUR = {"Flow": ("offen", "Schulterlang"), "LongBraid": ("langzopf", "Langer Zopf"), "Spiky": ("stachel", "Stachelig"), "TopKnot": ("knoten", "Haarknoten"), "Undercut": ("undercut", "Undercut"),
           "Bob": ("bob", "Bob"), "Bun": ("dutt", "Dutt"), "Ponytail": ("pferdeschwanz", "Pferdeschwanz"), "SideBraid": ("seitenzopf", "Seitenzopf"), "Wavy": ("wellen", "Gewellt")}
@@ -91,8 +92,9 @@ if NUR != "grund":
             for st in STUFEN: teile_aus(os.path.join(STUFEN_ORDNER, G, s, st + ".glb"), s, st)
         else: teile_aus(os.path.join(A, G, "ruestung", weg, s, "quelle.glb"), s)
     for art, s, datei in EINZEL:
-        if opt.get("set") and opt["set"] != PLATZ[art][1] + s: continue           # set=<ganze Kennung>, z. B. set=ruestung.haende.staerke
-        teile_aus(os.path.join(A, G, "einzelteile", datei + ".glb"), s, arten=(art,))
+        arten = tuple(art.split())                                            # eine Datei kann mehrere Plätze bringen (Sets ohne Kopf)
+        if opt.get("set") and opt["set"] not in [PLATZ[x][1] + s for x in arten]: continue   # set=<Kennung eines Teils>, z. B. set=ruestung.haende.staerke
+        teile_aus(os.path.join(A, G, "einzelteile", datei + ".glb"), s, arten=arten)
 
 # ───────────── Grundfigur ─────────────
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=BEW); arm = next(o for o in bpy.data.objects if o.type == "ARMATURE"); sc = bpy.context.scene

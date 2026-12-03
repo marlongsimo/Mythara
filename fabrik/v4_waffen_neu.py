@@ -43,6 +43,7 @@ EINZEL = {
     "waffe.bogen.hartwig": ("Weapon_Longbow_Hartwig", "bogen"), "waffe.seelenbogen": ("Weapon_Shortbow_Seelenbogen", "bogen"),
     "waffe.lindenstab": ("Weapon_Staff_Lindenstab", "hand"), "waffe.seelenfokus": ("Weapon_Staff_Seelenfokus", "hand"),
     "waffe.rabenfokus": ("Weapon_Staff_Rabenfokus", "fokus"),
+    "waffe.waldgottstab": ("Weapon_Staff_Waldgott", "hand"), "waffe.steingolembogen": ("Weapon_Longbow_Steingolem", "bogen"),   # Beute Etappe 2 (03.12.)
     "waffe.messer": ("Weapon_Knife_Messer", "hand"),                         # #221 Schnitzmesser (fabrik/messer_bauen.py)
     "werkstueck.stamm": ("Werkstueck_Stamm", "links"),                       # #221 Stück Stamm zum Schnitzen, linke Hand (fabrik/werkstueck_bauen.py; immer dasselbe, Nutzer 1.12.)               # Nebenhand-Fokus: auf 50 cm verkleinert (Entscheidung des Nutzers), linke Hand
 }

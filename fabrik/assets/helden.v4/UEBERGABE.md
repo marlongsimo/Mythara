@@ -130,3 +130,6 @@ Gebaut mit `v4_bauen.py … einzel=1 nur=teile` (Liste `EINZEL`), dann Regeln, H
 | `kopf.helm.fernkampfhut`, `.magiehut`, `.staerkehelm` | helm | `schaedel` (Haar aus, Bart bleibt – das ganze Gesicht ist zu sehen) | FernkampfHut, MagieHut, StaerkeHelm |
 
 Die Fellhaube des Pakets ist dieselbe Datei wie `kopf.helm.fellhaube` (schon im Spiel).
+
+**Beute Etappe 2 (03.12.):** Sets ohne Kopf aus je einer Datei (`EINZEL`, mehrere Plätze): `ruestung.brust|beine|haende|fuesse.waldmagier` und `….bergmann`.
+Waffen (Einzelstücke, `waffen/einzel/README.md`): `waffe.waldgottstab` (rechte Hand), `waffe.steingolembogen` (linke Hand, Spann-Form `Draw`, Handy-Fassung = dieselbe Datei).
