@@ -111,6 +111,21 @@ BEWEGUNGEN += [
     ]),
 ]
 
+# Steingolem-Bogen: steiler Schuss in den Himmel, lange gehalten (der Bogen glüht), lösen – der Stein fällt von oben auf den Gegner (wirkt 1,0 s nach Beginn)
+BEWEGUNGEN += [
+    ("spezial_bogen", 1.6, False, None, [
+        K(0.00, **BOGEN, faustR=0.6),
+        K(0.18, waffeL=(0.25, -0.34, -0.20, 0, -0.5, 0.86)),
+        K(0.36, becken=(0, 0, -8), becken_pos=(0, 0.04, -0.03), ruecken=(-14, 0, -8), kopf=(-18, 0, 8), waffeL=(0.20, -0.46, 0.26, 0, 0.55, 0.83), fussR=(0, 0.18, 0, 32, 0), fussL=(0, -0.12, 0, 0, 0), armR=(80, 20, 0), ellR=(110, 0), zugR=0.30),
+        K(0.70, ruecken=(-18, 0, -10), zugR=0.95),
+        K(0.86, zugR=0.95),
+        K(0.92, zugR=None, armR=(70, 50, -10), ellR=(100, 0), faustR=0.1),
+        K(1.10, waffeL=(0.20, -0.46, 0.26, 0, 0.55, 0.83)),
+        K(1.30, waffeL=(0.25, -0.34, -0.20, 0, -0.5, 0.86)),
+        K(1.60, **NULL, **BOGEN, armR=(0, 0, 0), ellR=(0, 0), faustR=0.6),
+    ]),
+]
+
 SCHULTER = dict(waffeR=(-0.25, -0.05, 0.13, 0, 0.72, 0.7), faustR=1, faustL=0.45)   # Zweihänder liegt auf der rechten Schulter
 ANGEL = (-0.22, -0.36, -0.02, 0, -0.75, 0.66)                                # Angel schräg nach vorn oben
 SCHILD = dict(armL=(24, 10, 100), ellL=(80, 0), handL=(0, 0, 0), faustL=1)   # Schild beim Gehen vor Brust und Bauch, Oberkante unter dem Kinn
@@ -154,6 +169,15 @@ BEWEGUNGEN += [
         K(0.48, becken_pos=(0, -0.08, -0.04), ruecken=(10, 0, 12), kopf=(-6, 0, -12), waffeR=(-0.20, -0.38, 0.14, 0, -0.7, 0.7), armL=(82, 6, 0), ellL=(8, 0), faustL=0, fussL=(0, -0.22, 0, 0, 0), fussR=(0, 0.03, 0, 8, 10)),
         K(0.66, waffeR=(-0.20, -0.39, 0.14, 0, -0.7, 0.7), armL=(84, 6, 0), ellL=(6, 0)),
         K(1.00, waffeR=(-0.28, -0.18, -0.08, 0, -0.12, 1), ellbogenR=(-0.5, 0.5, -0.8), faustL=0.2, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
+    ]),
+    # Spezialangriffe der Beute (Etappe 2, 03.12.): der Treffer-Effekt am Gegner (fabrik/spezial_effekte.py) beginnt bei „wirkt“
+    # Waldgott-Stab: Stab hoch über den Kopf, dann mit dem Fuß voran in den Boden rammen, freie Hand zum Gegner – Ranken wachsen dort (wirkt 0,62 s)
+    ("spezial_stab", 1.5, False, None, [
+        K(0.00, waffeR=(-0.28, -0.18, -0.08, 0, -0.12, 1), ellbogenR=(-0.5, 0.5, -0.8), faustR=1, faustL=0.2, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
+        K(0.38, becken_pos=(0, 0.03, 0.02), ruecken=(-10, 0, -6), kopf=(10, 0, 4), waffeR=(-0.22, -0.10, 0.42, 0, 0.15, 1), ellbogenR=(-0.6, 0.3, 0.3), armL=(40, 30, 0), ellL=(60, 0), fussL=(0, -0.04, 0, 0, 0)),
+        K(0.62, becken=(6, 0, 0), becken_pos=(0, -0.06, -0.14), ruecken=(16, 0, 4), kopf=(-12, 0, -4), waffeR=(-0.20, -0.42, -0.22, 0, -0.1, 1), ellbogenR=(-0.6, 0.4, -0.6), armL=(78, 14, 0), ellL=(8, 0), faustL=0, fussL=(0, -0.26, 0, 0, 0), fussR=(0, 0.06, 0, 10, 14)),
+        K(1.00, waffeR=(-0.20, -0.43, -0.21, 0, -0.1, 1), armL=(80, 14, 0), ellL=(6, 0)),
+        K(1.50, waffeR=(-0.28, -0.18, -0.08, 0, -0.12, 1), ellbogenR=(-0.5, 0.5, -0.8), faustL=0.2, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
     ]),
     # Dolchwurf: Hand neben den Kopf, nach vorn werfen und loslassen
     ("dolchwurf", 1.0, False, None, [
