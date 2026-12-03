@@ -1,0 +1,282 @@
+{
+  "hinweis": "Filmszenen von Figuren & 3D (schau/<id>.html). Liste für den Reiter „Filmszenen“ in der Wache. Neue Szene: hier eintragen (id, titel, was, dauer_s, stand = Datum der Szene). shots: Kameraeinstellungen (shot=<id>, siehe schau/LIESMICH.md); alle Links mit geführter Kamera (auto=1).",
+  "szenen": [
+    {
+      "id": "fern",
+      "titel": "Fernkampf an der Zielscheibe",
+      "was": "Fernkämpferin in Sturmfeder-Rüstung schießt mit dem Seelenbogen auf die Zielscheibe der Waldmark (Pfeilflug, Treffer).",
+      "dauer_s": 20,
+      "stand": "2026-12-01",
+      "shots": [
+        {
+          "id": "totale",
+          "dauer_s": 6,
+          "was": "Überblick: Schützin, Zielscheibe, Dorf der Waldmark"
+        },
+        {
+          "id": "nah",
+          "dauer_s": 6,
+          "was": "Schützin halbnah: Bogen spannen, Sehne, Schuss"
+        },
+        {
+          "id": "detail",
+          "dauer_s": 5,
+          "was": "Zielscheibe: Pfeile schlagen ein, Trefferzahlen"
+        },
+        {
+          "id": "orbit",
+          "dauer_s": 8,
+          "was": "langsame Kreisfahrt um die Schützin"
+        },
+        {
+          "id": "tief",
+          "dauer_s": 6,
+          "was": "Untersicht auf die Schützin beim Schießen"
+        }
+      ]
+    },
+    {
+      "id": "holz",
+      "titel": "Holzfällen mit Aufstieg",
+      "was": "Held in Waldläufer-Rüstung fällt eine Eibe: Schläge, Kernschlag, XP-Anzeige, Banner „Holzfällerei Stufe 30“, die Eibe wird zum Stumpf.",
+      "dauer_s": 20,
+      "stand": "2026-12-01",
+      "shots": [
+        {
+          "id": "totale",
+          "dauer_s": 6,
+          "was": "Überblick: Held geht an die Eibe, erste Schläge"
+        },
+        {
+          "id": "nah",
+          "dauer_s": 6,
+          "was": "Held halbnah, Beil und Späne"
+        },
+        {
+          "id": "detail",
+          "dauer_s": 4.5,
+          "was": "Kernschlag: die blauen Adern der Eibe glühen auf (6,7 s)"
+        },
+        {
+          "id": "aufstieg",
+          "dauer_s": 6,
+          "was": "Höhepunkt: Banner „Holzfällerei Stufe 30“ (11,2 s), die Eibe wird zum Stumpf (12,0 s)"
+        },
+        {
+          "id": "orbit",
+          "dauer_s": 8,
+          "was": "langsame Kreisfahrt um Held und Eibe"
+        }
+      ]
+    },
+    {
+      "id": "schmiede",
+      "titel": "Erz, Esse, Amboss",
+      "was": "Schwarzeisen bei Lehmfurt abbauen, in der Schmiede an der Esse schmelzen und am Amboss einen Eiddolch schmieden.",
+      "dauer_s": 29,
+      "stand": "2026-12-01",
+      "shots": [
+        {
+          "id": "totale",
+          "dauer_s": 6,
+          "was": "Überblick: Senke bei Lehmfurt, Held an der Schwarzeisenader"
+        },
+        {
+          "id": "abbau",
+          "dauer_s": 6,
+          "was": "Held halbnah: Hiebe mit der legendären Spitzhacke, Splitter"
+        },
+        {
+          "id": "riss",
+          "dauer_s": 4.5,
+          "was": "Riss: die Ader glüht auf (6,7 s), danach ist sie leer"
+        },
+        {
+          "id": "esse",
+          "dauer_s": 5,
+          "was": "in der Schmiede ohne Dach: Barren an der glühenden Esse (ab 19,4 s)"
+        },
+        {
+          "id": "amboss",
+          "dauer_s": 4.6,
+          "was": "Höhepunkt: Hammer am Amboss, die Glut (26,5 s), der Eiddolch ist fertig"
+        }
+      ]
+    },
+    {
+      "id": "grumhold",
+      "titel": "Grumhold in der Trollhalle",
+      "was": "Held in Löwenwacht mit Eidzweihänder gegen Grumhold in der Trollhalle: Ansagefelder, Ausweichen, Grumhold fällt.",
+      "dauer_s": 30,
+      "stand": "2026-12-01",
+      "shots": [
+        {
+          "id": "totale",
+          "dauer_s": 6,
+          "was": "Überblick: Trollhalle, Held und Grumhold"
+        },
+        {
+          "id": "tief",
+          "dauer_s": 6,
+          "was": "Untersicht auf Grumhold beim Keulenhieb"
+        },
+        {
+          "id": "ring",
+          "dauer_s": 4.5,
+          "was": "Spezialangriff Stampf-Ring: rote Felder um Grumhold (8,3 s), von oben"
+        },
+        {
+          "id": "fels",
+          "dauer_s": 5,
+          "was": "Felsbrocken (9,0 s): rotes Feld am Held, er weicht aus"
+        },
+        {
+          "id": "nah",
+          "dauer_s": 6,
+          "was": "Held halbnah mit dem Eidzweihänder, Treffer"
+        },
+        {
+          "id": "faellt",
+          "dauer_s": 6,
+          "was": "Höhepunkt: Grumhold fällt (24,0 s)"
+        }
+      ]
+    },
+    {
+      "id": "rabe",
+      "titel": "Der Oberste Rabenpriester",
+      "was": "Magierin im Frostschleier mit Sternenszepter gegen den Obersten Rabenpriester: Zauberkugeln, Rundumschlag, Splitterbecken, er fällt.",
+      "dauer_s": 30,
+      "stand": "2026-12-01",
+      "shots": [
+        {
+          "id": "totale",
+          "dauer_s": 6,
+          "was": "Überblick: Thronsaal, Magierin und der Oberste Rabenpriester"
+        },
+        {
+          "id": "nah",
+          "dauer_s": 6,
+          "was": "Magierin halbnah: Zauber mit dem Sternenszepter"
+        },
+        {
+          "id": "erhebt",
+          "dauer_s": 5,
+          "was": "Höhepunkt: „erhebt sich!“ (8,9 s), er geht zum Splitterbecken und trinkt (10,4 s)"
+        },
+        {
+          "id": "rundum",
+          "dauer_s": 4.5,
+          "was": "Spezialangriff Rundumschlag: rote Felder um ihn (12,6 s), von oben"
+        },
+        {
+          "id": "tief",
+          "dauer_s": 5,
+          "was": "Untersicht auf den Obersten mit den Zwillingsklingen"
+        },
+        {
+          "id": "faellt",
+          "dauer_s": 6,
+          "was": "Höhepunkt: der Oberste fällt (24,0 s)"
+        }
+      ]
+    },
+    {
+      "id": "pet",
+      "titel": "Mit Steinbert unterwegs",
+      "was": "Held geht eine Runde über den Waldmark-Markt, das Pet Steinbert läuft hinterher.",
+      "dauer_s": 25,
+      "stand": "2026-12-01",
+      "shots": [
+        {
+          "id": "totale",
+          "dauer_s": 6,
+          "was": "Überblick über den Waldmark-Markt, Held und Steinbert losgehen"
+        },
+        {
+          "id": "nah",
+          "dauer_s": 6,
+          "was": "Held halbnah beim Gehen, Steinbert folgt"
+        },
+        {
+          "id": "detail",
+          "dauer_s": 5,
+          "was": "Steinbert nah (tief, an der Seite des Helden)"
+        },
+        {
+          "id": "orbit",
+          "dauer_s": 8,
+          "was": "Kreisfahrt um die beiden auf dem Markt"
+        }
+      ]
+    },
+    {
+      "id": "markt",
+      "titel": "Markt und Handel",
+      "was": "Spieler am Markt mit Sprechblasen; zwei handeln Schwarzeisenbarren gegen Splitter im echten Handelsfenster.",
+      "dauer_s": 25,
+      "stand": "2026-12-01",
+      "shots": [
+        {
+          "id": "totale",
+          "dauer_s": 6,
+          "was": "Überblick: Spieler am Markt, erste Sprechblasen"
+        },
+        {
+          "id": "gespraech",
+          "dauer_s": 6,
+          "was": "Arnulf und Mira verabreden den Handel (Sprechblasen)"
+        },
+        {
+          "id": "handel",
+          "dauer_s": 8,
+          "was": "Handelsfenster: Angebot, Zusammenfassung, Annehmen"
+        },
+        {
+          "id": "abschluss",
+          "dauer_s": 6,
+          "was": "Höhepunkt: Handel abgeschlossen (17,8 s), Dank und Glückwunsch"
+        },
+        {
+          "id": "orbit",
+          "dauer_s": 8,
+          "was": "Kreisfahrt über den Markt"
+        }
+      ]
+    },
+    {
+      "id": "montur",
+      "titel": "Held in voller Montur",
+      "was": "Held in Löwenwacht mit Eidschwert und Sternenschild: Schritte, drei Hiebe, Schild hoch (vorher Mann/Frau und Helm wählbar).",
+      "dauer_s": 19,
+      "stand": "2026-12-01",
+      "shots": [
+        {
+          "id": "totale",
+          "dauer_s": 5,
+          "was": "Überblick: Held in voller Montur auf dem Marktplatz"
+        },
+        {
+          "id": "nah",
+          "dauer_s": 6,
+          "was": "drei Schwerthiebe mit dem mythischen Eidschwert, halbnah"
+        },
+        {
+          "id": "detail",
+          "dauer_s": 4.5,
+          "was": "Sternenschild hoch, nah"
+        },
+        {
+          "id": "orbit",
+          "dauer_s": 8,
+          "was": "Kreisfahrt um den Helden (Rüstung von allen Seiten)"
+        },
+        {
+          "id": "tief",
+          "dauer_s": 5,
+          "was": "Untersicht beim Hieb"
+        }
+      ]
+    }
+  ]
+}
