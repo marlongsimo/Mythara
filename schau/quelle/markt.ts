@@ -27,7 +27,7 @@ function ablauf(b: Buehne) { const [ich, mira, sven, tilda, bram] = P, p: { t: n
   p.push({ t: 18.6, tun: () => sag(b, mira, "Danke! Jetzt wird geschmiedet.") });
   p.push({ t: 20.0, tun: () => sag(b, bram, "Gratuliere zum Handel :)") });
   p.push({ t: 21.6, tun: () => sag(b, ich, "Viel Glück am Amboss!") });
-  p.push({ t: 27, tun: () => b.zuruecksetzen() }); return p; }
+  p.push({ t: 27, tun: () => { naechster = Infinity; b.spaeter(() => b.zuruecksetzen(), 0); } }); return p; }
 const b = seite({ shots: {
     totale: { ab: 0, dauer: 6, kamera: [[0, 0.2, 0.65, 16], [6, 0.4, 0.5, 11]], inhalt: "Überblick: Spieler am Markt, erste Sprechblasen" },
     gespraech: { ab: 4.5, dauer: 6, kamera: [[0, 0.1, 0.25, 6], [6, 0.35, 0.28, 5]], inhalt: "Arnulf und Mira verabreden den Handel (Sprechblasen)" },

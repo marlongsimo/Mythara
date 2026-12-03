@@ -18,7 +18,7 @@ function ablauf() { const T = HOLZ_TAKT_MS / 1000, p: { t: number; tun: () => vo
     if (i === 3) p.push({ t: t + 0.1, tun: () => (b.marke("kernschlag"), senden({ tat: "kern", id: BAUM.id, ms: KERN_FENSTER_MS })) });
     if (i === 6) p.push({ t: t + 0.05, tun: () => { senden({ tat: "stamm", id: BAUM.id, name: "Eibenstamm", xp: D.xp, aufstieg: STUFE }); b.marke("aufstieg"); stufenBanner(`Du hast ${BERUF_NAME.holzfaellerei} Stufe ${STUFE} erreicht!`, BERUF_ZEICHEN.holzfaellerei || ""); } }); }
   const ende = 0.6 + T * 7 + 0.9; p.push({ t: ende, tun: () => { b.marke("faellt"); liste([BAUM.id]); senden({ tat: "stop", id: BAUM.id, grund: "gefallen" }); } });
-  p.push({ t: ende + 7, tun: () => liste([]) }); p.push({ t: ende + 8.5, tun: () => { /* Schleife */ b.zuruecksetzen(); } }); return p; }
+  p.push({ t: ende + 7, tun: () => liste([]) }); p.push({ t: ende + 8.5, tun: () => { /* Schleife: erst im nächsten Bild zurück (sonst läuft die Liste in diesem Bild endlos) */ naechster = Infinity; b.spaeter(() => b.zuruecksetzen(), 0); } }); return p; }
 const b = seite({ shots: {
     totale: { ab: 0, dauer: 6, kamera: [[0, -1.0, 0.6, 17], [6, -0.55, 0.45, 12]], inhalt: "Überblick: Held geht an die Eibe, erste Schläge" },
     nah: { ab: 2, dauer: 6, kamera: [[0, -0.35, 0.16, 4.6], [6, -0.75, 0.2, 4.0]], inhalt: "Held halbnah, Beil und Späne" },

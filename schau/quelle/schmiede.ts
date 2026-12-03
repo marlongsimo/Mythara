@@ -44,7 +44,7 @@ function ablauf(b: Buehne): Schritt[] { const p: Schritt[] = [], T = BERG_TAKT_M
   p.push({ t: t + td * 0.45, tun: () => (b.marke("glut"), hand({ tat: "glut", rezept: DOLCH.id, ms: 1500 })) });
   t += td; p.push({ t, tun: () => hand({ tat: "fertig", rezept: DOLCH.id, name: GEGENSTAENDE[DOLCH.ergebnis].name, xp: Math.round(DOLCH.xp * 1.5), glut: true, gespart: true, beruf: rezeptBeruf(DOLCH), rest: 0 }) });
   t += 0.3; p.push({ t, tun: () => hand({ tat: "stop", rezept: DOLCH.id }) });
-  t += 4; p.push({ t, tun: () => b.zuruecksetzen() }); return p; }
+  t += 4; p.push({ t, tun: () => { naechster = Infinity; b.spaeter(() => b.zuruecksetzen(), 0); } }); return p; }
 function laenge(b: Buehne, a: { x: number; y: number }, z: { x: number; y: number }) { const w = b.motor.weg(a.x, a.y, z.x, z.y); let l = 0, p = { x: a.x, z: a.y }; for (const q of w) { l += Math.hypot(q.x - p.x, q.z - p.z); p = q; } return l || Math.hypot(z.x - a.x, z.y - a.y); }
 function gehen(b: Buehne, z: { x: number; y: number }) { weg = b.motor.weg(ort.x, ort.y, z.x, z.y); if (!weg.length) weg = [{ x: z.x, z: z.y }]; }
 const b = seite({ shots: {
