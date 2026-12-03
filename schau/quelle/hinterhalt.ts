@@ -63,14 +63,14 @@ const b = seite({ x: L.x, z: L.y, gieren: 1.6, neigen: 0.3, abstand: 8, dauer: D
     b.stelle(held, ort.x, ort.y); for (const x of banditen) b.stelle(x.f, x.ort.x, x.ort.y); b.blick = { x: (ort.x + L.x) / 2, z: L.y }; } });
 function kamera(b: Buehne) { const H = HS, P = (x: number, y: number, z: number) => new THREE.Vector3(x, b.motor.hoehe(x, z) + y, z);
   const shots: KPunkt[][] = [
-    [{ t: 6, pos: [F0.x + 1.0, 0.4, F0.y + 1.0], ziel: [F0.x, 0.5, F0.y], fov: 30 }, { t: 9, pos: [F0.x + 0.75, 0.38, F0.y + 0.85], ziel: [F0.x + 0.1, 0.55, F0.y], fov: 26 }],     /* nah: der Fuchs lauscht */
+    [{ t: 6, pos: [F0.x + 1.9, 0.55, F0.y + 1.5], ziel: [F0.x, 0.55, F0.y], fov: 34 }, { t: 9, pos: [F0.x + 1.6, 0.5, F0.y + 1.25], ziel: [F0.x + 0.1, 0.6, F0.y], fov: 30 }],     /* nah: der Fuchs lauscht */
     [{ t: 9, pos: [H.x - 1.6, 0.5, H.y + 0.4], ziel: [L.x + 6, 1.2, L.y], fov: 56 }, { t: 11.2, pos: [H.x - 1.2, 0.45, H.y + 0.3], ziel: [L.x + 3, 1.1, L.y], fov: 58 }],          /* tief hinter dem Helden: Ansturm */
-    kreis(11.2, 13.6, H.x + 0.6, H.y - 0.4, 0.6, 1.7, 3.4, 1.2, 1.1, 34, 6),                                                                                              /* Kreisfahrt, der erste fällt */
+    kreis(11.2, 13.6, H.x + 0.6, H.y - 0.2, 0.2, 1.2, 4.8, 1.7, 1.1, 36, 6),                                                                                              /* Kreisfahrt, der erste fällt */
     [{ t: 13.6, pos: [F0.x - 1.4, 0.55, F0.y + 1.3], ziel: [H.x + 0.8, 1.0, H.y], fov: 38 }, { t: 17, pos: [F0.x - 1.1, 0.5, F0.y + 1.0], ziel: [H.x + 0.8, 1.0, H.y + 0.2], fov: 36 }],   /* über den Fuchs hinweg */
     kreis(17, 21.5, H.x + 0.7, H.y + 0.5, 2.6, 3.5, 3.6, 0.9, 1.1, 34, 6),                                                                                                /* tief, der letzte fällt */
     [{ t: 21.5, pos: [H.x + 1.6, 0.45, H.y + 2.6], ziel: [H.x - 0.3, 0.5, H.y + 0.6], fov: 34 }, { t: 25, pos: [H.x + 1.2, 0.6, H.y + 2.9], ziel: [H.x - 0.3, 0.6, H.y + 0.6], fov: 34 },
       { t: 29, pos: [H.x - 3, 4, H.y + 6], ziel: [H.x + 1, 0.8, H.y], fov: 40 }, { t: DAUER, pos: [H.x - 6, 8.5, H.y + 9], ziel: [H.x + 1.5, 0.8, H.y], fov: 42 }] ];          /* Freude, dann Kran */
   const kf = kamerafahrt(b, shots);
   return (t: number) => { if (t >= 6) return kf(t);   /* Anmarsch: tief neben dem Fuchs, der Held vorn */
-    const f = new THREE.Vector3(pet.x, 0, pet.z), r = new THREE.Vector3(1, 0, -0.06).normalize(); return { pos: P(f.x + 0.6, 0.45, f.z + 1.6), ziel: P(f.x + r.x * 3, 0.9, f.z + r.z * 3), fov: 42 }; }; }
+    return { pos: P(ort.x - 1.4, 0.7, ort.y + 2.9), ziel: P(ort.x + 2.2, 0.85, ort.y - 0.2), fov: 44 }; }; }   /* seitlich hinter beiden: der Fuchs links vorn, der Held in der Mitte */
 void b;
