@@ -52,7 +52,7 @@ export function sammelFund(nutzer: string, g: string, n = 1, jetzt = Date.now())
   if (!dropZaehlt(g)) return false; eintragen(nutzer, "drop", g, Math.max(1, Math.floor(n)), GEGENSTAENDE[g].name, jetzt); return true;
 }
 /** Ein Pet gefunden */
-export function sammelPet(nutzer: string, id: string, jetzt = Date.now()): void { if (nutzer && PETS[id] && !PETS[id].gruender) eintragen(nutzer, "pet", id, 1, PETS[id].name, jetzt); }
+export function sammelPet(nutzer: string, id: string, jetzt = Date.now()): void { if (nutzer && PETS[id]) eintragen(nutzer, "pet", id, 1, PETS[id].name, jetzt); }
 
 /** Beim Anmelden: Stand laden und – einmal je Konto – den Altbestand eintragen (ohne Datum, Anzahl 0: besessen, aber nicht als Fall gezählt) */
 export async function sammelbuchAnmelden(nutzer: string, inv: Inv | null): Promise<number> {
@@ -63,8 +63,8 @@ export async function sammelbuchAnmelden(nutzer: string, inv: Inv | null): Promi
   for (const b of inv.bank || []) gs.add(b[0]);
   let n = 0;
   for (const g of gs) { const pet = petAusGegenstand(g); const [art, k] = pet ? (["pet", pet] as const) : (["drop", g] as const);
-    if ((pet ? !PETS[pet].gruender : dropZaehlt(g)) && !s.has(art + ":" + k)) { s.add(art + ":" + k); vormerken({ user_id: nutzer, art, schluessel: k, anzahl: 0, zeit: null }); n++; } }
-  for (const p of inv.pets || []) if (PETS[p] && !PETS[p].gruender && !s.has("pet:" + p)) { s.add("pet:" + p); vormerken({ user_id: nutzer, art: "pet", schluessel: p, anzahl: 0, zeit: null }); n++; }
+    if ((pet ? !!PETS[pet] : dropZaehlt(g)) && !s.has(art + ":" + k)) { s.add(art + ":" + k); vormerken({ user_id: nutzer, art, schluessel: k, anzahl: 0, zeit: null }); n++; } }
+  for (const p of inv.pets || []) if (PETS[p] && !s.has("pet:" + p)) { s.add("pet:" + p); vormerken({ user_id: nutzer, art: "pet", schluessel: p, anzahl: 0, zeit: null }); n++; }
   H.merker(nutzer, SAMMEL_ALT_MERKER); return n;
 }
 
