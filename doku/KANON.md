@@ -518,3 +518,9 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - Thoras Jagdtafel trägt das Wacht-Zeichen, kein eigenes Wappen.
 - Der Teaser-Text für den 7.12. ist freigegeben (Titel „Bald in Riftmere: Die Wacht ruft“).
 - REISE_OHNE_PAUSE geht am 14.12. zusammen mit ETAPPE1_AN an. SCHMUCK_HERSTELLBAR bleibt aus.
+
+## Etappe 2 – erste Entscheidungen (Nutzer, 03.12.2026)
+- Der Lichterhüter heißt **Liam der Weise**.
+- Lichtergrotte: Eintritt **15 Splitter je Durchgang** (Vorschlag des Nutzers; Konzept ordnet die Wirtschaft ein).
+- Handschuhe und Schuhe (Lohn der Lichtergrotte): zunächst nur **T1**, mit moderaten Werten, aber eine spürbare Verbesserung als Anreiz. Die Modelle kommen vom Nutzer über Figuren.
+- Skilling-Bosse: Die **seltene Beute** gibt der Nutzer über Figuren vor. Die **normale Beute** ist stilgerecht: Holz bzw. Erz und Barren, dazu seltener Waffen oder Rüstung passend zum Kampfstil, auf dem Niveau eines höheren Midgame-Bosses.
