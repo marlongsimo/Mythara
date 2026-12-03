@@ -17,7 +17,7 @@ import { GEHEN_TEMPO } from "../../realtime/shared/feld";
 
 export type FuchsArt = "erscheinen" | "abend" | "stein" | "kampf" | "schluss";
 const VIOLETT = 0x9b5cff, ST = STATIONEN.bindestein, LINDE = { x: 6452.5, y: 6684.5 }, LICHTUNG = { x: 6550, y: 6584 };
-const ORT: Record<FuchsArt, { x: number; y: number }> = { erscheinen: { x: ST.x + 2.6, y: ST.y + 2.2 }, abend: { x: 6444, y: 6701 }, stein: { x: ST.x + 0.9, y: ST.y + 0.7 }, kampf: { x: LICHTUNG.x - 1.3, y: LICHTUNG.y }, schluss: { x: LINDE.x + 6, y: LINDE.y + 20 } };
+const ORT: Record<FuchsArt, { x: number; y: number }> = { erscheinen: { x: ST.x + 2.6, y: ST.y + 2.2 }, abend: { x: 6444, y: 6701 }, stein: { x: ST.x + 0.9, y: ST.y + 0.7 }, kampf: { x: LICHTUNG.x - 1.3, y: LICHTUNG.y }, schluss: { x: 6760, y: 7060 } };   /* Schlussbild in der Steppe der Glutsande (Schirmakazien, weite Sicht) */
 const DAUER: Record<FuchsArt, number> = { erscheinen: 12, abend: 18, stein: 14, kampf: 18, schluss: 12 };
 
 export function fuchs(art: FuchsArt) {
@@ -33,7 +33,7 @@ export function fuchs(art: FuchsArt) {
       stimmung(b, "abend"); b.film = kamera(b); bereit = true; this.zuruecksetzen(b); },
     zuruecksetzen(b) { ort = { ...O }; i = 0; tot = false; flp = 1; tH = 1.6; T?.alleWeg();
       pet.x = art === "stein" ? O.x : art === "kampf" ? O.x - 2.2 : O.x - 1.2; pet.z = art === "stein" ? O.y : art === "kampf" ? O.y + 1.6 : O.y + 0.9; fuchsGruppe().scale.setScalar(art === "erscheinen" ? 0.001 : 1);
-      held.setze("ruhe"); held.blick(art === "schluss" ? 0 : 1, art === "schluss" ? 1 : 0);
+      held.setze("ruhe"); held.blick(art === "schluss" ? 0.7 : 1, art === "schluss" ? -0.7 : 0);
       if (feind) { feind.sichtbar(true); feind.setze("ruhe"); } b.blick = { x: O.x, z: O.y }; },
     schritt(b, dt, t) { if (!bereit) return; T.schritt(dt); const m = b.motor, g = fuchsGruppe();
       let fz = { x: ort.x - 1.0, z: ort.y + 0.8 }, freu = false;
@@ -54,10 +54,10 @@ export function fuchs(art: FuchsArt) {
           if (Math.random() < 0.6) b.spaeter(() => { if (!tot) feind!.angriff(); }, 0.8); }
         fb!.zeigen(b, F.x, F.y, gegnerHoehe("bandit_dolch"), flp, !tot && t > 1);
         if (tot) { fz = { x: ort.x - 0.9, z: ort.y + 0.6 }; freu = t > 11 && t < 13.2; } else pet.npc.blick(F.x - pet.x, F.y - pet.z); }
-      if (art === "schluss") { fz = { x: ort.x - 0.9, z: ort.y + 0.2 }; held.blick(0, 1); }
+      if (art === "schluss") { fz = { x: ort.x - 0.75, z: ort.y - 0.75 }; held.blick(0.7, -0.7); }
       /* Fuchs: folgt wie im Spiel (petFolgen), auf dem Stein sitzt er oben; Freude als eigene Bewegung */
       if (art === "stein") { pet.npc.blick(O.x - ST.x + Math.sin(t * 0.5) * 0.4, O.y - ST.y); pet.npc.spiele(t > 6 && t < 8.5 ? "freude" : "ruhe"); pet.npc.schritt(dt); g.position.set(O.x, m.hoehe(O.x, O.y), O.y); }
-      else { const s = petFolgen({ x: pet.x, y: pet.z }, { x: fz.x, y: fz.z }, dt); if (art !== "erscheinen") { pet.x = s.x; pet.z = s.y; } if (!(art === "kampf" && !tot)) pet.npc.blick(art === "schluss" ? 0 : s.dx, art === "schluss" ? 1 : s.dy);
+      else { const s = petFolgen({ x: pet.x, y: pet.z }, { x: fz.x, y: fz.z }, dt); if (art !== "erscheinen") { pet.x = s.x; pet.z = s.y; } if (!(art === "kampf" && !tot)) pet.npc.blick(art === "schluss" ? 0.7 : s.dx, art === "schluss" ? -0.7 : s.dy);
         pet.npc.spiele(freu ? "freude" : art === "erscheinen" ? "ruhe" : s.tat); pet.npc.schritt(dt); g.position.set(pet.x, m.hoehe(pet.x, pet.z), pet.z); }
       b.stelle(held, ort.x, ort.y); b.blick = { x: (ort.x + pet.x) / 2, z: (ort.y + pet.z) / 2 }; } });
   /* Kameras je Fassung */
@@ -76,7 +76,7 @@ export function fuchs(art: FuchsArt) {
       return (t: number) => { if (t < 10.5) return k1(t); const M = b.blick, k = Math.min(1, (t - 10.5) / 7.5);    /* Freude: beide im Bild, tief von der Seite */
         return { pos: P(M.x + 0.8 - k * 0.6, 0.9 + k * 0.3, M.z + 3.4 - k * 0.5), ziel: P(M.x, 0.6, M.z), fov: 40 }; }; }
     /* schluss: hinter Held und Fuchs, tief, viel Himmel (oben Platz für Text), langsam höher */
-    return kamerafahrt(b, [[{ t: 0, pos: [O.x - 0.6, 0.45, O.y - 3.4], ziel: [O.x - 0.4, 2.4, O.y + 8], fov: 40 }, { t: 12, pos: [O.x - 0.4, 1.2, O.y - 4.6], ziel: [O.x - 0.4, 2.0, O.y + 10], fov: 42 }]]);
+    return kamerafahrt(b, [[{ t: 0, pos: [O.x - 3.2, 0.9, O.y + 4.4], ziel: [O.x + 6, 2.2, O.y - 6], fov: 38 }, { t: 12, pos: [O.x - 4.2, 1.6, O.y + 5.2], ziel: [O.x + 7, 2.0, O.y - 7], fov: 40 }]]);   /* hinter beiden, Blick nach Nordosten über die Steppe */
   }
   return S;
 }

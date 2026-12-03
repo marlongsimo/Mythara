@@ -26,25 +26,39 @@ export function kreis(t0: number, t1: number, mx: number, mz: number, w0: number
   return Array.from({ length: n + 1 }, (_, i) => { const k = i / n, w = w0 + (w1 - w0) * k; return { t: t0 + (t1 - t0) * k, pos: [mx + Math.sin(w) * r, y, mz + Math.cos(w) * r], ziel: [mx, zy, mz], fov }; }); }
 
 /* ───────── Licht ───────── */
-let himmelKuppel: THREE.Mesh | null = null;
-/** Stimmung: „abend“ (tiefe goldene Sonne, warmer Himmel, lange Schatten) oder „dramatisch“ (kühler Himmel, hartes Gegenlicht) */
-export function stimmung(b: Buehne, art: "abend" | "dramatisch"): void {
+let himmelKuppel: THREE.Mesh | null = null, stimmungJetzt = "", stimmungHaken = false;
+export type Stimmung = "abend" | "dramatisch" | "morgen" | "nacht";
+const STIMMUNGEN: Record<Stimmung, { sonne: number; st: number; oben: number; unten: number; hs: number; zenit: string; horizont: string; nebel: string; richtung: [number, number, number]; belichtung?: number }> = {
+  abend: { sonne: 0xffa45a, st: 3.1, oben: 0xffc69a, unten: 0x4a3426, hs: 0.75, zenit: "#5d7fb8", horizont: "#f6b47c", nebel: "#e9b08a", richtung: [-38, 14, 26] },
+  dramatisch: { sonne: 0xfff0dc, st: 3.4, oben: 0x9fb4d6, unten: 0x2a2420, hs: 0.55, zenit: "#2b3a55", horizont: "#9fb0c6", nebel: "#8d9cb0", richtung: [30, 22, -34] },
+  morgen: { sonne: 0xffcf9e, st: 2.5, oben: 0xd8d2ea, unten: 0x3e3a40, hs: 0.8, zenit: "#6d8fc4", horizont: "#f3c7a2", nebel: "#d9c3b8", richtung: [40, 12, -20] },
+  nacht: { sonne: 0x9db6ff, st: 1.1, oben: 0x4a5c8c, unten: 0x0e1218, hs: 0.45, zenit: "#070d1f", horizont: "#22304f", nebel: "#1b2640", richtung: [-20, 40, -30], belichtung: 0.9 },
+};
+/** Stimmung setzen (auch mitten in der Szene umschaltbar): Sonne, Himmelslicht, Nebel, Himmelsverlauf, tiefe Sonne für lange Schatten */
+export function stimmung(b: Buehne, art: Stimmung): void {
   const m = b.motor as unknown as { licht: THREE.DirectionalLight; himmelLicht: THREE.HemisphereLight; szene: THREE.Scene; r: THREE.WebGLRenderer; kamera: THREE.PerspectiveCamera; ziel: THREE.Vector3 };
-  const A = art === "abend" ? { sonne: 0xffa45a, st: 3.1, oben: 0xffc69a, unten: 0x4a3426, hs: 0.75, zenit: "#5d7fb8", horizont: "#f6b47c", nebel: "#e9b08a", richtung: [-38, 14, 26] }
-    : { sonne: 0xfff0dc, st: 3.4, oben: 0x9fb4d6, unten: 0x2a2420, hs: 0.55, zenit: "#2b3a55", horizont: "#9fb0c6", nebel: "#8d9cb0", richtung: [30, 22, -34] };
-  if (!himmelKuppel) { const g = new THREE.SphereGeometry(1, 32, 16), farbe: number[] = [], o = new THREE.Color(A.zenit), u = new THREE.Color(A.horizont), p = g.attributes.position;
+  const A = STIMMUNGEN[art];
+  if (!himmelKuppel) { himmelKuppel = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false })); himmelKuppel.renderOrder = -10; himmelKuppel.frustumCulled = false; m.szene.add(himmelKuppel); }
+  if (stimmungJetzt !== art) { const g = himmelKuppel.geometry as THREE.BufferGeometry, farbe: number[] = [], o = new THREE.Color(A.zenit), u = new THREE.Color(A.horizont), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) { const k = Math.max(0, Math.min(1, p.getY(i) * 1.6 + 0.08)), c = u.clone().lerp(o, Math.pow(k, 0.8)); farbe.push(c.r, c.g, c.b); }
-    g.setAttribute("color", new THREE.Float32BufferAttribute(farbe, 3));
-    himmelKuppel = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false })); himmelKuppel.renderOrder = -10; himmelKuppel.frustumCulled = false; m.szene.add(himmelKuppel); }
-  b.vorBild.push(() => { m.licht.color.setHex(A.sonne); m.licht.intensity = A.st; m.himmelLicht.color.setHex(A.oben); m.himmelLicht.groundColor.setHex(A.unten); m.himmelLicht.intensity = A.hs;
-    const nb = new THREE.Color(A.nebel); m.szene.background = nb; if (m.szene.fog) (m.szene.fog as THREE.Fog).color.copy(nb);
+    g.setAttribute("color", new THREE.Float32BufferAttribute(farbe, 3)); stimmungJetzt = art; }
+  if (stimmungHaken) return; stimmungHaken = true; const belichtung0 = m.r ? m.r.toneMappingExposure : 1;
+  b.vorBild.push(() => { const A = STIMMUNGEN[stimmungJetzt as Stimmung]; m.licht.color.setHex(A.sonne); m.licht.intensity = A.st; m.himmelLicht.color.setHex(A.oben); m.himmelLicht.groundColor.setHex(A.unten); m.himmelLicht.intensity = A.hs;
+    const nb = new THREE.Color(A.nebel); m.szene.background = nb; if (m.szene.fog) (m.szene.fog as THREE.Fog).color.copy(nb); if (m.r) m.r.toneMappingExposure = belichtung0 * (A.belichtung || 1);
     m.licht.position.set(m.ziel.x + A.richtung[0], m.ziel.y + A.richtung[1], m.ziel.z + A.richtung[2]); m.licht.target.position.copy(m.ziel); m.licht.target.updateMatrixWorld();
     const k = m.kamera; himmelKuppel!.position.copy(k.position); himmelKuppel!.scale.setScalar(k.far * 0.5); /* hinter allem gezeichnet (renderOrder, ohne Tiefe): klein genug, dass die Fernebene sie nicht anschneidet */ });
 }
+/** Filmsequenzen: ohne Spiel-Einblendungen, außer ?ui=1 */
+export function ohneEinblendungen(): void { if (new URLSearchParams(location.search).get("ui") === "1") return; const s = document.createElement("style");
+  s.textContent = ".ez-splat,.ez-zahl3d,.ez-balken3d,.ez-name3d,.ez-blase3d,#ez-stufe,#ez-xpdrops,.ez-handel,#ez-dorf-hilfe{display:none!important}"; document.head.appendChild(s); }
+/** Weißblende (Teleport): Element über der Bühne, Deckkraft setzt die Szene */
+export function blende(farbe = "#eaf6ff"): HTMLDivElement { const d = document.createElement("div"); d.style.cssText = `position:absolute;inset:0;background:${farbe};opacity:0;pointer-events:none;z-index:5`; document.getElementById("buehne")!.appendChild(d); return d; }
+/** Einen Ort vorladen (Sprung dorthin, warten bis gebaut) – für Szenen mit zwei Orten */
+export async function vorladen(b: Buehne, x: number, z: number): Promise<void> { b.blick = { x, z }; b.motor.springen(x, z); const t0 = performance.now(); while (!b.motor.nahGebaut() && performance.now() - t0 < 30000) await new Promise((r) => setTimeout(r, 150)); }
 
 /* ───────── Teilchen ───────── */
 let weichBild: THREE.Texture | null = null;
-function weich2(): THREE.Texture { if (weichBild) return weichBild; const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d")!, g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+export function weich2(): THREE.Texture { if (weichBild) return weichBild; const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d")!, g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
   g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.35, "rgba(255,255,255,.55)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); weichBild = new THREE.CanvasTexture(c); weichBild.colorSpace = THREE.SRGBColorSpace; return weichBild; }
 interface Teil { s: THREE.Sprite; v: THREE.Vector3; leben: number; alt: number; gr0: number; gr1: number; schwer: number; deck: number }
 /** Teilchen-Effekte in Szenenzeit (laufen mit der Zeitlupe): Funken, Staub, Glanz */

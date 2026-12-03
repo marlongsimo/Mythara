@@ -21,7 +21,10 @@ export const SZENEN = {
   fuchs_abend: ["Mit dem Splitterfuchs durch Weidenhain", "Held und Splitterfuchs gehen im Abendlicht durch Weidenhain zur Linde, die Kamera läuft tief am Boden neben dem Fuchs.", 18, "film"],
   fuchs_stein: ["Splitterfuchs am Bindestein", "Der Splitterfuchs sitzt auf dem Bindestein im Steinring an der Linde, Kristalle funkeln, die Kamera kreist langsam.", 14, "film"],
   fuchs_kampf: ["Splitterfuchs schaut zu", "Der Splitterfuchs folgt dem Helden auf die Lichtung im Kreuzwald und schaut dem Kampf zu; als der Bandit fällt, freut er sich und läuft zum Helden.", 18, "gemischt"],
-  fuchs_schluss: ["Gründer-Begleiter (Schlussbild)", "Held und Splitterfuchs von hinten vor der Weite im Abendlicht, viel Himmel für Text („Gründer-Begleiter – nur bis 31.12.“).", 12, "film"],
+  fuchs_schluss: ["Gründer-Begleiter (Schlussbild)", "Held und Splitterfuchs von hinten vor der Weite der Glutsande-Steppe im Abendlicht, viel Himmel für Text („Gründer-Begleiter – nur bis 31.12.“).", 12, "film"],
+  riss: ["Der Riss (Filmsequenz)", "Nacht in Weidenhain: der Held legt die Hände auf den Bindestein, die Kristalle leuchten, die Lichtsäule trägt ihn fort – Morgengrauen in der Steppe der Glutsande, Blick über die fremde Gegend. Ohne Einblendungen, sechs Einstellungen.", 34, "sequenz"],
+  hinterhalt: ["Der Hinterhalt (Filmsequenz)", "Held und Splitterfuchs im Kreuzwald im Abendlicht: der Fuchs lauscht, drei Banditen brechen aus dem Waldrand, Kampf mit Zeitlupe und Funken, der letzte fällt, Beute glitzert, der Fuchs freut sich. Ohne Einblendungen, sieben Einstellungen.", 33, "sequenz"],
+  aufbruch: ["Der Aufbruch (Filmsequenz)", "Morgengrauen über Weidenhain: der Held kommt zur Jagdtafel, Jagdmeisterin Runa reicht ihm einen Auftrag, der Splitterfuchs springt heran, beide gehen über die Brücke aus dem Dorf in die Weite. Ohne Einblendungen, sechs Einstellungen.", 36, "sequenz"],
   montur: ["Held in voller Montur", "Ein Held in der Löwenwacht mit mythischem Eidschwert und Sternenschild auf dem Marktplatz der Waldmark.", 19, "spiel"],
 };
 if (existsSync(Z + "js")) rmSync(Z + "js", { recursive: true });

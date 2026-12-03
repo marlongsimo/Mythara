@@ -3,7 +3,7 @@
    zum Hafen. Beide Orte werden vor dem Start geladen, der Sprung ist dann sofort da. Kamera geführt: filmische Shots und Spielansicht gemischt. */
 import * as THREE from "three";
 import { seite, Figur, Buehne } from "./kern";
-import { Teilchen, kamerafahrt, type KPunkt } from "./film";
+import { Teilchen, kamerafahrt, weich2, type KPunkt } from "./film";
 import { wegZiel } from "../../realtime/shared/wegstein";
 import { GEHEN_TEMPO } from "../../realtime/shared/feld";
 
@@ -15,7 +15,7 @@ const warte = async (b: Buehne, x: number, z: number) => { b.blick = { x, z }; b
 const b = seite({ x: A.x, z: A.y, gieren: 0.5, neigen: 0.4, abstand: 10, dauer: 22,
   async aufbauen(b) { held = b.held({ g: "mann", frisur: "knoten", bart: "kurz", haar: "hellbraun", haut: "mittel" }, ["kopf.helm.magier", "ruestung.brust.magier", "ruestung.beine.magier", "waffe.stab.hirte"], "stab");
     T = new Teilchen(b); const m = b.motor;
-    stein = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0x7fd0ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 })); stein.scale.setScalar(0.25); m.szene.add(stein);
+    stein = new THREE.Sprite(new THREE.SpriteMaterial({ map: weich2(), color: 0x7fd0ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 })); stein.scale.setScalar(0.25); m.szene.add(stein);
     saeule = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 6, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0x6fc4ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); saeule.visible = false; m.szene.add(saeule);
     hell = document.createElement("div"); hell.style.cssText = "position:absolute;inset:0;background:#eaf6ff;opacity:0;pointer-events:none;z-index:5"; document.getElementById("buehne")!.appendChild(hell);
     /* beide Orte laden: erst Kielmund, dann zurück nach Weidenhain (die Daten bleiben im Speicher, der Sprung braucht dann kaum Zeit) */
@@ -45,12 +45,13 @@ const b = seite({ x: A.x, z: A.y, gieren: 0.5, neigen: 0.4, abstand: 10, dauer: 
 function filmKamera(b: Buehne) { const L = A, S = STEH;
   const vorn: KPunkt[][] = [
     [{ t: 0, pos: [L.x - 5, 9, L.y + 9], ziel: [L.x + 1, 2, L.y + 1], fov: 40 }, { t: 3.3, pos: [L.x - 1, 2.6, L.y + 6.5], ziel: [S.x, 1.4, S.y], fov: 38 }],          /* Kran herab auf die Linde von Weidenhain */
-    [{ t: 3.3, pos: [S.x + 1.1, 1.5, S.y + 1.3], ziel: [S.x + 0.1, 1.3, S.y], fov: 30 }, { t: 5.2, pos: [S.x + 1.3, 1.6, S.y + 1.0], ziel: [S.x, 1.35, S.y], fov: 26 }],   /* nah: der Wegstein leuchtet auf */
+    [{ t: 3.3, pos: [S.x - 1.3, 1.55, S.y - 1.9], ziel: [S.x, 1.3, S.y], fov: 32 }, { t: 5.2, pos: [S.x - 1.1, 1.6, S.y - 1.6], ziel: [S.x, 1.35, S.y], fov: 30 }]   /* von vorn (zwischen Held und Linde) */,   /* nah: der Wegstein leuchtet auf */
     [{ t: 5.2, pos: [S.x + 3.2, 1.2, S.y + 3.4], ziel: [S.x, 1.6, S.y], fov: 40 }, { t: 7.2, pos: [S.x + 3.6, 0.8, S.y + 3.0], ziel: [S.x, 2.4, S.y], fov: 42 }] ];       /* Lichtsäule, Blick nach oben */
   const vf = kamerafahrt(b, vorn); const P = (x: number, y: number, z: number) => new THREE.Vector3(x, b.motor.hoehe(x, z) + y, z);
   return (t: number) => { if (t < SPRUNG + 0.25) return vf(t);
-    const H = b.blick; if (t < ANKUNFT + 2.2) { const k = (t - SPRUNG) / 2.6; return { pos: P(AN.x + 2.8 - k * 0.8, 1.1 + k * 0.3, AN.y + 2.4 - k * 0.4), ziel: P(AN.x, 1.3, AN.y), fov: 36 }; }    /* Ankunft, halbnah */
-    if (t < 15.5) { const k = (t - ANKUNFT - 2.2) / 5.7; return { pos: P(H.x + 3.2 - k * 1.5, 2.2 + k * 0.8, H.z + 4.5 - k * 1.2), ziel: P(H.x, 1.1, H.z), fov: 40 }; }   /* folgt seitlich hinter dem Helden */
-    const k = Math.min(1, (t - 15.5) / 6.5), s = k * k * (3 - 2 * k); return { pos: P(H.x + 1.7 + s * 6, 3.0 + s * 12, H.z + 3.3 + s * 10), ziel: P(H.x - s * 6, 1.0, H.z - s * 10), fov: 42 }; };   /* Kran über Kielmund und die Küste */
+    const H = b.blick; if (t < ANKUNFT + 2.2) { const k = (t - SPRUNG) / 2.6; return { pos: P(AN.x + 2.6 - k * 0.6, 5.2 - k * 1.2, AN.y + 3.4 - k * 0.6), ziel: P(AN.x, 1.2, AN.y), fov: 38 }; }    /* Ankunft, schräg von oben (zwischen den Häusern ist es eng) */
+    const e = weg.length ? weg[weg.length - 1] : { x: AN.x - 10, z: AN.y - 20 }, dx = e.x - AN.x, dz = e.z - AN.y, d = Math.hypot(dx, dz) || 1, rx = dx / d, rz = dz / d;   /* Laufrichtung zum Hafen */
+    const k = Math.min(1, (t - ANKUNFT - 2.2) / (22 - ANKUNFT - 2.2)), s = k * k * (3 - 2 * k); void H;
+    return { pos: P(AN.x - rx * 5, 6 + s * 10, AN.y - rz * 5), ziel: P(AN.x + rx * (8 + s * 14), 0.5, AN.y + rz * (8 + s * 14)), fov: 42 }; };   /* hinter ihm, hoch: er läuft vom Bild weg zum Hafen, die Kamera hebt sich über Kielmund */
 }
 void b;

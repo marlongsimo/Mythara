@@ -181,12 +181,45 @@
       "id": "fuchs_schluss",
       "datei": "fuchs_schluss.html",
       "titel": "Gründer-Begleiter (Schlussbild)",
-      "beschreibung": "Held und Splitterfuchs von hinten vor der Weite im Abendlicht, viel Himmel für Text („Gründer-Begleiter – nur bis 31.12.“).",
+      "beschreibung": "Held und Splitterfuchs von hinten vor der Weite der Glutsande-Steppe im Abendlicht, viel Himmel für Text („Gründer-Begleiter – nur bis 31.12.“).",
       "dauer": 12,
       "art": "film",
       "datum": "2026-12-03",
       "quer": "fuchs_schluss.html?auto=1&format=quer",
       "hoch": "fuchs_schluss.html?auto=1&format=hoch"
+    },
+    {
+      "id": "riss",
+      "datei": "riss.html",
+      "titel": "Der Riss (Filmsequenz)",
+      "beschreibung": "Nacht in Weidenhain: der Held legt die Hände auf den Bindestein, die Kristalle leuchten, die Lichtsäule trägt ihn fort – Morgengrauen in der Steppe der Glutsande, Blick über die fremde Gegend. Ohne Einblendungen, sechs Einstellungen.",
+      "dauer": 34,
+      "art": "sequenz",
+      "datum": "2026-12-03",
+      "quer": "riss.html?auto=1&format=quer",
+      "hoch": "riss.html?auto=1&format=hoch"
+    },
+    {
+      "id": "hinterhalt",
+      "datei": "hinterhalt.html",
+      "titel": "Der Hinterhalt (Filmsequenz)",
+      "beschreibung": "Held und Splitterfuchs im Kreuzwald im Abendlicht: der Fuchs lauscht, drei Banditen brechen aus dem Waldrand, Kampf mit Zeitlupe und Funken, der letzte fällt, Beute glitzert, der Fuchs freut sich. Ohne Einblendungen, sieben Einstellungen.",
+      "dauer": 33,
+      "art": "sequenz",
+      "datum": "2026-12-03",
+      "quer": "hinterhalt.html?auto=1&format=quer",
+      "hoch": "hinterhalt.html?auto=1&format=hoch"
+    },
+    {
+      "id": "aufbruch",
+      "datei": "aufbruch.html",
+      "titel": "Der Aufbruch (Filmsequenz)",
+      "beschreibung": "Morgengrauen über Weidenhain: der Held kommt zur Jagdtafel, Jagdmeisterin Runa reicht ihm einen Auftrag, der Splitterfuchs springt heran, beide gehen über die Brücke aus dem Dorf in die Weite. Ohne Einblendungen, sechs Einstellungen.",
+      "dauer": 36,
+      "art": "sequenz",
+      "datum": "2026-12-03",
+      "quer": "aufbruch.html?auto=1&format=quer",
+      "hoch": "aufbruch.html?auto=1&format=hoch"
     },
     {
       "id": "montur",
