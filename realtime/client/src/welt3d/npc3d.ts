@@ -7,6 +7,7 @@
  *   treten ab und zu vor die Tür und gehen dann wieder hinein. Wege über die Wegsuche der Welt (Wände, Möbel).
  * Immer 3D (auch mit ?held3d=0): in der Welt gibt es keine 2D-Figuren mehr.
  */
+import { schattenFleck } from "./fleck";
 import { RUHE_TEMPO } from "./held3d";
 import { reiseStelle, type Reise } from "../../../shared/reisende";
 import { tierStelle, TIERARTEN, type Tierplatz } from "../../../shared/tiere";
@@ -50,8 +51,8 @@ const abstand = (f: Npc3D): number => { if (!f.gruppe.parent) return Infinity; f
 export function npcNahLaden(x: number, z: number, jetzt = performance.now()): number { heldX = x; heldZ = z; if (jetzt < pruefen || !offen.size) return 0; pruefen = jetzt + 250; let n = 0;
   for (const f of [...offen]) if (abstand(f) <= NAH_LADEN) { void f.laden(); n++; } return n; }
 /** Vor „Welt bereit“: alle Figuren im Sichtradius aufbauen und warten, bis sie stehen (keine Platzhalter, kein Aufploppen vor dem Spieler) */
-export function npcNahBereit(x: number, z: number): Promise<void> { heldX = x; heldZ = z; const warten: Promise<void>[] = [];
-  for (const f of [...offen, ...laufend]) if (abstand(f) <= NAH_LADEN) warten.push(f.laden()); return Promise.all(warten).then(() => undefined); }
+export function npcNahBereit(x: number, z: number, weit = NAH_LADEN): Promise<void> { heldX = x; heldZ = z; const warten: Promise<void>[] = []; /* weit: am Handy nur, was sichtbar ist (Startpfad 02.12.) – der Rest lädt danach */
+  for (const f of [...offen, ...laufend]) if (abstand(f) <= weit) warten.push(f.laden()); return Promise.all(warten).then(() => undefined); }
 /** Figuren, deren Modell gerade geladen wird (für npcNahBereit) */
 const laufend = new Set<Npc3D>();
 /** Nach „Welt bereit“: die Modelldateien der übrigen Figuren im Hintergrund vorladen – die nächsten zuerst, damit sie da sind, bevor man hinläuft */
@@ -79,7 +80,7 @@ export class Npc3D {
   private aktion: THREE.AnimationAction | null = null; private name = ""; private wurzel: THREE.Object3D | null = null; dreh = 0; private zielDreh = 0;
   private ladend: Promise<void> | null = null;
   /** Das Modell wird erst aufgebaut, wenn die Figur in die Nähe des Helden kommt (npcNahLaden) – Ladezeit 01.12. */
-  constructor(readonly datei: string, private ersatz?: THREE.Object3D, private hoehe = HOEHE) { this.gruppe.userData.npc3d = this; offen.add(this); weiter(); }
+  constructor(readonly datei: string, private ersatz?: THREE.Object3D, private hoehe = HOEHE) { this.gruppe.userData.npc3d = this; offen.add(this); weiter(); schattenFleck(this.gruppe, hoehe / 1.8); } /* Handy: Fleck statt Schatten */
   /** jetzt laden (einmal) */
   laden(): Promise<void> { if (this.ladend) return this.ladend; offen.delete(this); vorgeladen.add(this.datei); laufend.add(this);
     return (this.ladend = vorlage(this.datei).then(async (v) => { const w = SkeletonUtils.clone(v.szene); w.scale.setScalar(this.hoehe / 1.8);

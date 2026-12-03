@@ -28,7 +28,7 @@ try {
   check(existsSync(join(W, "wiki.css")) && existsSync(join(W, "suche.js")), "wiki.css und suche.js liegen bei");
 
   /* alle Seiten einlesen */
-  const seiten = []; for (const a of ["", "gegenstand", "beruf", "gegner", "quest", "laden"]) for (const n of readdirSync(join(W, a))) if (n.endsWith(".html")) seiten.push({ pfad: "/wiki/" + (a ? a + "/" : "") + n, html: readFileSync(join(W, a, n), "utf8") });
+  const seiten = []; for (const a of ["", ...readdirSync(W, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)]) for (const n of readdirSync(join(W, a))) if (n.endsWith(".html")) seiten.push({ pfad: "/wiki/" + (a ? a + "/" : "") + n, html: readFileSync(join(W, a, n), "utf8") });
   const ohneKopf = seiten.filter((s) => !/<title>[^<]+<\/title>/.test(s.html) || !/<meta name="description" content="[^"]*"/.test(s.html) || !/<link rel="canonical" href="https:\/\/riftmere\.de\/wiki\//.test(s.html));
   check(!ohneKopf.length, `Jede Seite hat Titel, Beschreibung und Canonical (${seiten.length})${ohneKopf.length ? ": " + ohneKopf.slice(0, 3).map((s) => s.pfad).join(", ") : ""}`);
   const pfade = new Set(seiten.map((s) => s.pfad)); for (const s of [...pfade]) if (s.endsWith("/index.html")) pfade.add(s.replace(/index\.html$/, ""));

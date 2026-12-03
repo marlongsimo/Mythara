@@ -34,6 +34,10 @@ export const BANKGEBAEUDE: { id: string; stadt: string; x: number; y: number; ba
   { id: "kielmund", stadt: "Kielmund", x: 6452, y: 7296, bankier: ["Ole Heuer", "Bankmitarbeiter"] },
   { id: "haferstedt", stadt: "Haferstedt", x: 6246, y: 6978, bankier: ["Jorinde Scheffel", "Bankmitarbeiterin"] },
   { id: "sandquell", stadt: "Sandquell", x: 7407, y: 6730, bankier: ["Yusuf Ockerstein", "Bankmitarbeiter"] },
+  /* Ockerlande (Welt: Bankgebäude und Türen in ockerlande_orte.json, Tür = Stelle wie bei Kielmund); Nebenbefund der Händler-Bestandsaufnahme 02.12. */
+  { id: "rotlehm", stadt: "Rotlehm", x: 6842, y: 7329, bankier: ["Nasrin Münzstein", "Bankmitarbeiterin"] },
+  { id: "dornhag", stadt: "Dornhag", x: 7299, y: 7404, bankier: ["Laila Silberwolle", "Bankmitarbeiterin"] },
+  { id: "rotbucht", stadt: "Rotbucht", x: 7851, y: 7383, bankier: ["Zainab Perlmuth", "Bankmitarbeiterin"] },
 ];
 for (const B of BANKGEBAEUDE) BANKSCHALTER.push({ id: B.id + "_bankschalter", ort: "waldmark", x: B.x - 1.4, y: B.y - 1.9, bank: "Bank von " + B.stadt });
 /* #167: die zweite Bank von Steinhag im Zunftviertel (Welt 72658709, hochlande_orte.json → hauptstadt.banken): der Kunde steht vor der Tür und schaut nach Norden,
@@ -78,6 +82,14 @@ export const BANKKISTEN: Bankkiste[] = [
   { id: "rabenmoor_bankkiste", name: "Bankkiste von Rabenmoor", x: 6312.5, y: 6705.15, ort: "waldmark" },
   { id: "moewenbucht_bankkiste", name: "Bankkiste der Möwenbucht", x: 6223.5, y: 7156.8, ort: "waldmark" },
   { id: "bergwerk_bankkiste", name: "Bankkiste an der Kaue", x: 7118.5, y: 5821.8, ort: "waldmark" },
+  /* Skilling-Schwachstellen (Welt 6da82c8b, welt/bankkisten.json; Stelle = Stehplatz vor der Kiste) */
+  { id: "hirsehof_bankkiste", name: "Bankkiste vom Hirsehof", x: 7574.5, y: 7563.9, ort: "waldmark" }, /* Roter Tisch (Ureisen) */
+  { id: "kamelwarte_bankkiste", name: "Bankkiste an der Kamelwarte", x: 6836.5, y: 7701.9, ort: "waldmark" }, /* Ockerstrom-Mündung (Glutwels) */
+  { id: "sturmlager_bankkiste", name: "Bankkiste im Sturmlager", x: 7294.5, y: 5355.9, ort: "waldmark" }, /* Nordklippen (Klippenbarsch, Adern) */
+  { id: "alm_bankkiste", name: "Bankkiste auf der Hohen Alm", x: 7188.5, y: 6002.9, ort: "waldmark" }, /* Kernbäume an der Hohen Alm */
+  { id: "einsiedelei_bankkiste", name: "Bankkiste an der Einsiedelei", x: 7342.5, y: 5667.9, ort: "waldmark" }, /* Spiegelsee (Bäume, Welse) */
+  { id: "passwacht_bankkiste", name: "Bankkiste der Passwacht", x: 6960.5, y: 5607.9, ort: "waldmark" }, /* Hochlande-Kräuter (Eisenhut, Nebelkraut) */
+  { id: "kraeuterhof_bankkiste", name: "Bankkiste vom Kräuterhof", x: 6416.5, y: 7067.9, ort: "waldmark" }, /* Beete am Kräuterhof */
 ];
 export const istBankkiste = (id: string): boolean => BANKKISTEN.some((k) => k.id === id);
 /** Steht man an einer Bankkiste (und nicht an einer richtigen Bank)? */

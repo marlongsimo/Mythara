@@ -184,6 +184,11 @@ if (HL.hauptstadt) { const [wx, wy] = HL.hauptstadt.tore.west, [ox, oy] = HL.hau
 const alt = !process.argv.includes("--neu") && existsSync(QUELLE) ? JSON.parse(readFileSync(QUELLE, "utf8")) : { lichtungen: [], senken: [] };
 const altNach = new Map([...alt.lichtungen.map((l) => [l.name, { ...l, typ: "holz" }]), ...alt.senken.map((s) => [s.name, { ...s, typ: "erz" }])]);
 for (const [n, g] of altNach) { const pts = g.baeume || g.adern; if (pts.some((p) => inStadt(p.x, p.y, 6) || inGrauwacht(p.x, p.y, 6))) altNach.delete(n); }   /* in der Stadtmauer: neu setzen */
+/* Skilling-Schwachstellen (Etappe 1, freigegeben 2.12.): Gruppen, die zu nah an ihrer (neuen) Bankkiste stehen, rücken auf einen Fußweg ab – Abstand vom Ort [von, bis] */
+const ABSTAND = { "Kernbäume an der Hohen Alm": [64, 80], "Bäume am Spiegelsee": [58, 76] };
+for (const n of Object.keys(ABSTAND)) { const g = altNach.get(n); if (!g) continue; const pts = g.baeume || g.adern, ort = PLAN.find((p) => p[3] === n)?.[0], [ox, oy] = ORTE[ort] || [0, 0];
+  const mx = pts.reduce((s, p) => s + p.x, 0) / pts.length, my = pts.reduce((s, p) => s + p.y, 0) / pts.length, d = Math.hypot(mx - ox, my - oy);
+  if (d < ABSTAND[n][0] || d > ABSTAND[n][1]) altNach.delete(n); }   /* nicht im Fenster: neu suchen */
 const gesetzt = []; /* [x, y, r] */
 for (const g of altNach.values()) { const pts = g.baeume || g.adern, mx = g.x ?? pts.reduce((s, p) => s + p.x, 0) / pts.length, my = g.y ?? pts.reduce((s, p) => s + p.y, 0) / pts.length; gesetzt.push([mx, my, g.r ?? 6]); }
 const wegNah = (x, y, r) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (WEG.has(zeichen(x + dx, y + dy))) return true; return false; };
@@ -191,9 +196,10 @@ const wegErreichbar = (x, y, max = 60) => { const g = regionAn(x, y); if (!g) re
   while (q.length) { const [a, b, d] = q.shift(); if (d > max) return false; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = a + dx, ny = b + dy, k = nx + "," + ny; if (s.has(k) || nx < g.x0 + 1 || ny < g.y0 + 1 || nx >= g.x1 - 1 || ny >= g.y1 - 1) continue; const c = zeichen(nx + 0.5, ny + 0.5);
       if (WEG.has(c)) return true; if (!GEHBAR.has(c) || hinder.some(([hx, hy, hr]) => hr <= 2 && Math.abs(hx - nx - 0.5) < 1.6 && Math.abs(hy - ny - 0.5) < 1.6)) continue; s.add(k); q.push([nx, ny, d + 1]); } } return false; };
 const anordnen = (arten, cx, cy, erz) => { const n = arten.length, r = erz ? 2.6 : 3.4; return arten.map((art, i) => { const a = (i / n) * Math.PI * 2 + (erz ? 0.4 : 0.9); return { art, x: Math.floor(cx + Math.cos(a) * r) + 0.5, y: Math.floor(cy + Math.sin(a) * r) + 0.5 }; }); };
-function suche(ort, arten, erz, einzeln = false) {
+function suche(ort, arten, erz, einzeln = false, fenster = null) {
   const [ox, oy] = ORTE[ort], or = ORTSRADIUS[ort] ?? 12, R = einzeln ? 4 : erz ? 5 : 6.6; let best = null;
-  for (let d = or + (einzeln ? 34 : 4); d < or + (einzeln ? 110 : 46) && !best; d += 2) for (let a = 0; a < 6.28; a += 0.21) {
+  const d0 = fenster ? fenster[0] : or + (einzeln ? 34 : 4), d1 = fenster ? fenster[1] : or + (einzeln ? 110 : 46);
+  for (let d = d0; d < d1 && !best; d += 2) for (let a = 0; a < 6.28; a += 0.21) {
     const cx = ox + Math.cos(a) * d, cy = oy + Math.sin(a) * d, g = regionAn(cx, cy); if (!g || cx - R - 3 < g.x0 || cy - R - 3 < g.y0 || cx + R + 3 > g.x1 || cy + R + 3 > g.y1) continue;
     const pts = einzeln ? [{ art: arten[0], x: Math.floor(cx) + 0.5, y: Math.floor(cy) + 0.5 }] : anordnen(arten, cx, cy, erz); if (pts.some((p) => !GEHBAR.has(zeichen(p.x, p.y)) || "a".includes(zeichen(p.x, p.y)) || wegNah(p.x, p.y, einzeln ? 9 : 1))) continue;
     let gut = 0, alle = 0; for (let y = cy - R; y <= cy + R; y++) for (let x = cx - R; x <= cx + R; x++) if (Math.hypot(x - cx, y - cy) <= R) { alle++; if (GEHBAR.has(zeichen(x, y)) && zeichen(x, y) !== "a") gut++; } if (gut < alle * 0.85) continue;
@@ -214,7 +220,7 @@ for (const [ort, typ, arten, name] of PLAN) {
       if (erz) senken.push({ name: nm, ort, x: +mx.toFixed(1), y: +my.toFixed(1), r: Math.max(4, Math.ceil(Math.max(...t.map((p) => Math.hypot(p.x - mx, p.y - my))) + 2)), adern: pts });
       else lichtungen.push({ name: nm, ort, baeume: pts }); gesetzt.push([mx, my, 6]); bericht.push(`${nm}: fest (${t.length})`); });
     continue; }
-  const einzeln = typ === "einzeln", erz = typ === "erz" || (einzeln && ERZ_ARTEN.includes(arten[0])), f = suche(ort, arten, erz, einzeln); if (!f) { bericht.push(`${name}: KEIN PLATZ`); continue; }
+  const einzeln = typ === "einzeln", erz = typ === "erz" || (einzeln && ERZ_ARTEN.includes(arten[0])), f = suche(ort, arten, erz, einzeln, ABSTAND[name]); if (!f) { bericht.push(`${name}: KEIN PLATZ`); continue; }
   const stamm = name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
   const pts = f.pts.map((p, i) => ({ id: `${stamm}_${p.art}_${i + 1}`, art: p.art, x: p.x, y: p.y, region: f.region }));
   const zusatz = einzeln ? { einzeln: true, ohneWeg: true } : {};

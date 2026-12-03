@@ -20,7 +20,7 @@ let KARTE: { x0: number; y0: number; b: number; h: number } | null = null;
 export function karteRahmen(r: { x0: number; y0: number; b: number; h: number } | null): void { KARTE = r; }
 /** Zielscheibe ohne Freigabe (#55): unsichtbar – also auch nicht antippbar und kein automatisches Ziel */
 const scheibeVerborgen = (typ: unknown): boolean => Boolean((MONSTER[String(typ)] as { zielscheibe?: boolean } | undefined)?.zielscheibe) && !zielscheibeFrei((id) => questStandB(id));
-import { HELDEN, MONSTER, setzeStaerke, HELDENSTUFE, HELDENEP, stufeAusEp, EP_BIS, STUFE_MAX } from "../../../shared/config";
+import { HELDEN, MONSTER, setzeStaerke, HELDENSTUFE, HELDENEP, stufeAusEp, EP_BIS, STUFE_MAX, TICK } from "../../../shared/config";
 import { KARTEN, FEIN, WELTZONEN, ORTSTUFE } from "../../../shared/karten";
 import { eigenesBildnis, aktiverHeld } from "../held";
 import { inventar } from "../inventar";
@@ -39,6 +39,8 @@ import { epAlle } from "../halle";
 import { SYMBOL, symbolBild } from "../symbole";
 import { FELD_PX, HELD_PX } from "../../../shared/welt/typen";
 import { Geschoss, GeschossArt } from "./geschosse";
+/** Vorausschau des eigenen Helden (02.12.): höchstens so lange (ms) über die letzte Server-Nachricht hinaus, höchstens so schnell (Felder/s) */
+const VORAUS_MS = 300, VORAUS_TEMPO = 12;
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
 const P = new URLSearchParams(location.search);
@@ -170,7 +172,11 @@ export class WeltKampf {
       if (Boolean(tot) !== f.tot) { f.tot = Boolean(tot); this.figurSichtbar(f, !f.tot); if (!f.tot) { f.x = x; f.y = y; } } }
     for (const ev of z.ev) this.ereignis(ev); /* erst die Ereignisse (Schadenszahl/Hitsplat), dann Verschwundenes entfernen – sonst fehlt bei einem Treffer, der sofort tötet, die Zahl */
     for (const id of [...this.figuren.keys()]) if (!da.has(id)) { const f = this.figuren.get(id)!; this.figuren.delete(id); this.figurEntfernen(f); }
-    const ich = z.w.find((e) => e[0] === this.ichId); if (ich) { this.eigenerBlick(ich[6]);  if (!this.bereit) { this.bereit = true; const zx = this.zone.x0 + ich[4], zy = this.zone.y0 + ich[5]; if (Math.hypot(zx - this.s.ort.x, zy - this.s.ort.y) > 3) { this.s.ort.x = zx; this.s.ort.y = zy; } } /* nah dran: nicht springen – die Glättung (schritt) führt weich zur Stelle des Servers */
+    const ich = z.w.find((e) => e[0] === this.ichId); if (ich) { this.eigenerBlick(ich[6]);
+      { /* Vorausschau (Stocken am Handy, 02.12.): Stelle und Tempo des eigenen Helden laut Server merken – kommt die nächste Nachricht über das Mobilnetz spät, läuft er so weiter */
+        const j = performance.now(), zx = this.zone.x0 + ich[4], zy = this.zone.y0 + ich[5], a = this.ichServer, tick = z.tick;
+        if (a && tick > a.tick) { const d = (tick - a.tick) / TICK, vx = (zx - a.x) / d, vy = (zy - a.y) / d; this.ichV = Math.hypot(vx, vy) < VORAUS_TEMPO ? { x: vx, y: vy } : { x: 0, y: 0 }; } /* Tempo nach der Server-Zeit (Takt), nicht nach der Ankunft: gebündelt ankommende Nachrichten verfälschen es sonst */
+        this.ichServer = { x: zx, y: zy, t: j, tick }; }  if (!this.bereit) { this.bereit = true; const zx = this.zone.x0 + ich[4], zy = this.zone.y0 + ich[5]; if (Math.hypot(zx - this.s.ort.x, zy - this.s.ort.y) > 3) { this.s.ort.x = zx; this.s.ort.y = zy; } } /* nah dran: nicht springen – die Glättung (schritt) führt weich zur Stelle des Servers */
       if (ich[10] && !this.totGemeldet) { this.totGemeldet = true; this.s.halt(); this.s.gesperrt = true; const t = $("#ez-dorf-hilfe"); t.textContent = "Du bist gefallen – deine Gefährten tragen dich zurück in die Waldmark …"; t.style.display = ""; setTimeout(() => this.gefallen(), 1800); } }
     this.hud(z); }
   protected neu(id: number, held: boolean, typ: string, team: number, x: number, y: number): Figur { const s = this.s, D = held ? HELDEN[typ] : MONSTER[typ], nA = held ? this.namen.get(id) : undefined, eigen = nA && nA.a ? heldPruefen(nA.a) : null, hoch = held ? HELD_PX : HELD_PX * ((D && (D as { hoehe?: number }).hoehe) || 88) / 96;
@@ -230,11 +236,16 @@ export class WeltKampf {
   private lauf = { x: NaN, y: NaN };
   gehe(wx: number, wy: number) { if (!this.netz) return; if (Math.hypot(wx - this.lauf.x, wy - this.lauf.y) < 0.3) return; this.lauf = { x: wx, y: wy }; this.gesendet = { x: 0, y: 0, t: performance.now() };
     this.netz.sende({ t: "lauf", x: wx - this.zone.x0, y: wy - this.zone.y0 }); }
+  /** Vorausschau des eigenen Helden: Server-Stelle + Tempo × Verspätung (erst ab 60 ms ohne Nachricht, höchstens VORAUS_MS). Sonst stünde er bei jeder späten
+   *  Nachricht an der letzten Stelle des Servers still und spränge dann weiter – die NPCs (im Browser gerechnet) liefen dabei flüssig weiter. */
+  private ichServer: { x: number; y: number; t: number; tick: number } | null = null; private ichV = { x: 0, y: 0 };
+  vorausStelle(sx: number, sy: number, jetzt = performance.now()): { x: number; y: number } { const a = this.ichServer; if (!a || Math.hypot(this.ichV.x, this.ichV.y) < 0.5) return { x: sx, y: sy };
+    const spaet = Math.min(VORAUS_MS, Math.max(0, jetzt - a.t - 60)) / 1000; return { x: sx + this.ichV.x * spaet, y: sy + this.ichV.y * spaet }; }
   schritt(dt: number) { if (!this.z) return; const s = this.s, k = Math.min(1, dt * 12), ich = this.z.w.find((e) => e[0] === this.ichId);
     { const j = performance.now(); for (const [id, G] of this.geschosse) if (!G.g.schritt(dt * 1000, j)) this.geschosse.delete(id); }
     /* der eigene Held mit erhobenem Schild (Torvald, Waffe „Schild“): Block im Stehen, Gang mit Schild – sonst wie die Welt es will */
     { const schild = Boolean(ich && !ich[10] && (ich[9] & BIT.schild)); this.eigeneHaltung(schild, (s as unknown as { laeuft: boolean }).laeuft); this.schildWar = schild; }
-    if (ich && this.bereit && !ich[10]) { const zx = this.zone.x0 + ich[4], zy = this.zone.y0 + ich[5]; s.ort.x += (zx - s.ort.x) * k; s.ort.y += (zy - s.ort.y) * k; if (Math.hypot(zx - s.ort.x, zy - s.ort.y) > 3) { s.ort.x = zx; s.ort.y = zy; } }
+    if (ich && this.bereit && !ich[10]) { const v = this.vorausStelle(this.zone.x0 + ich[4], this.zone.y0 + ich[5]), zx = v.x, zy = v.y; s.ort.x += (zx - s.ort.x) * k; s.ort.y += (zy - s.ort.y) * k; if (Math.hypot(zx - s.ort.x, zy - s.ort.y) > 3) { s.ort.x = zx; s.ort.y = zy; } }
     for (const f of this.figuren.values()) { if (f.tot) { this.figurSichtbar(f, false); continue; } const vx = f.zx - f.x, vy = f.zy - f.y, lauf = Math.hypot(vx, vy) > 0.03; f.x += vx * k; f.y += vy * k;
       const schild = Boolean(f.bits & BIT.schild), wechsel = lauf !== f.laeuft || schild !== f.schild; f.laeuft = lauf; f.schild = schild;
       const id = [...this.figuren.entries()].find(([, g]) => g === f)?.[0] || 0, n = f.held ? this.namen.get(id) : undefined;

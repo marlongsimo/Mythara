@@ -7,6 +7,7 @@
  *  – Waffen und Schilde haben dieselben Kennungen und Stufen wie bei v3.
  * Ohne three.js, damit es sich ohne Browser prüfen lässt (test/held4.test.mjs).
  */
+import { datenFetch } from "../daten";
 export const HELD4: Record<string, string> = { mann: "held4mann", frau: "held4frau" };
 export const STUFEN4 = ["training", "gewoehnlich", "selten", "episch", "legendaer", "mythisch"];
 
@@ -34,5 +35,5 @@ const verzeichnisse = new Map<string, Promise<Verzeichnis4>>();
 /** das Verzeichnis einer Figur (einmal geladen) */
 export function verzeichnis4(basis: string, g: string): Promise<Verzeichnis4> {
   const url = basis + HELD4[g] + ".json"; let p = verzeichnisse.get(url);
-  if (!p) { p = fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.json() as Promise<Verzeichnis4>; }); verzeichnisse.set(url, p); p.catch(() => verzeichnisse.delete(url)); }
+  if (!p) { p = datenFetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.json() as Promise<Verzeichnis4>; }); /* Stufe B: von R2 mit Rückfall */ verzeichnisse.set(url, p); p.catch(() => verzeichnisse.delete(url)); }
   return p; }

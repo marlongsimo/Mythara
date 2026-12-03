@@ -1,15 +1,5 @@
 {
  "teile": {
-  "kleidung.gewand": {
-   "art": "huelle",
-   "platz": "kutte",
-   "bewegungen": []
-  },
-  "kleidung.kopftuch": {
-   "art": "huelle",
-   "platz": "kopftuch",
-   "bewegungen": []
-  },
   "koerper": {
    "art": "koerper",
    "platz": null,
@@ -17,14 +7,14 @@
   }
  },
  "aktionen": {
-  "gehen": {
-   "bilder": 8,
-   "rate": 8,
+  "ruhe": {
+   "bilder": 193,
+   "rate": 24,
    "schleife": true
   },
-  "ruhe": {
-   "bilder": 6,
-   "rate": 6,
+  "gehen": {
+   "bilder": 26,
+   "rate": 24,
    "schleife": true
   }
  }

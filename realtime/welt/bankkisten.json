@@ -1,0 +1,103 @@
+{
+ "hinweis": "Bankkisten an Skilling-Schwachstellen (bankkisten.py, Etappe 1): Kiste und Stehplatz in Weltfeldern, Lesestelle mit gleicher Kennung. Für die Bankliste (Integration).",
+ "kisten": [
+  {
+   "id": "hirsehof_bankkiste",
+   "ort": "Hirsehof",
+   "region": "fl_231_225",
+   "kiste": [
+    7574.5,
+    7562.5
+   ],
+   "stehplatz": [
+    7574.5,
+    7563.9
+   ],
+   "fuer": "Roter Tisch (Ureisen)"
+  },
+  {
+   "id": "kamelwarte_bankkiste",
+   "ort": "Kamelwarte",
+   "region": "fl_201_239",
+   "kiste": [
+    6836.5,
+    7700.5
+   ],
+   "stehplatz": [
+    6836.5,
+    7701.9
+   ],
+   "fuer": "Ockerstrom-Mündung (Glutwels)"
+  },
+  {
+   "id": "sturmlager_bankkiste",
+   "ort": "Sturmlager",
+   "region": "fl_216_155",
+   "kiste": [
+    7294.5,
+    5354.5
+   ],
+   "stehplatz": [
+    7294.5,
+    5355.9
+   ],
+   "fuer": "Nordklippen (Klippenbarsch, Adern)"
+  },
+  {
+   "id": "alm_bankkiste",
+   "ort": "Hohe Alm",
+   "region": "fl_216_183",
+   "kiste": [
+    7188.5,
+    6001.5
+   ],
+   "stehplatz": [
+    7188.5,
+    6002.9
+   ],
+   "fuer": "Kernbäume an der Hohen Alm"
+  },
+  {
+   "id": "einsiedelei_bankkiste",
+   "ort": "Einsiedelei",
+   "region": "fl_216_169",
+   "kiste": [
+    7342.5,
+    5666.5
+   ],
+   "stehplatz": [
+    7342.5,
+    5667.9
+   ],
+   "fuer": "Spiegelsee (Bäume, Welse)"
+  },
+  {
+   "id": "passwacht_bankkiste",
+   "ort": "Passwacht",
+   "region": "fl_216_169",
+   "kiste": [
+    6960.5,
+    5606.5
+   ],
+   "stehplatz": [
+    6960.5,
+    5607.9
+   ],
+   "fuer": "Hochlande-Kräuter (Eisenhut, Nebelkraut)"
+  },
+  {
+   "id": "kraeuterhof_bankkiste",
+   "ort": "Kräuterhof",
+   "region": "fl_186_211",
+   "kiste": [
+    6416.5,
+    7066.5
+   ],
+   "stehplatz": [
+    6416.5,
+    7067.9
+   ],
+   "fuer": "Beete am Kräuterhof"
+  }
+ ]
+}

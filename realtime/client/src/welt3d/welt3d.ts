@@ -17,7 +17,7 @@ import * as THREE from "three";
 import GELAENDE from "../../../welt/bibliothek/gelaende.json";
 import { bauen, gebaeudeDrehen, type Bauplan, type Gebaeude } from "./bauten";
 import { modell, istBaum, istReihe, setzeKenney, STEGE, type Typ, type KenneyModell } from "./natur";
-import { glbSetzen, glbStatt, weltglbSchritt } from "./weltglb";
+import { glbSetzen, glbStatt, weltglbSchritt, vorwaermenMit } from "./weltglb";
 import { zufall, MATERIALIEN } from "./teile";
 import { Figurbild } from "./figurbild";
 import { MODELLE } from "./leute3d";
@@ -98,6 +98,7 @@ export class Welt3D {
     this.r = new THREE.WebGLRenderer({ antialias: !HANDY, powerPreference: "high-performance" });
     this.r.setPixelRatio(Math.min(devicePixelRatio, HANDY ? 1.5 : 2)); this.r.shadowMap.enabled = !HANDY && P.get("schatten") !== "0"; this.r.shadowMap.type = THREE.PCFSoftShadowMap;
     this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = 1.12;   /* filmisch und warm wie die Heldenbilder */
+    vorwaermenMit(this.r, this.kamera, this.szene); /* Weltobjekte (glb): Shader vor dem ersten Auftauchen übersetzen */
     if (this.an) this.r.domElement.style.cssText = "position:fixed;inset:0;z-index:0;touch-action:none"; this.behaelter.prepend(this.r.domElement); this.groesse(); addEventListener("resize", () => this.groesse());
     this.szene.fog = new THREE.Fog(0xb9cfe0, 60, 150); this.szene.add(this.himmelLicht, this.licht, this.licht.target, this.fackel);
     /* feste Zahl Feuerlichter (keine Neuübersetzung der Shader): sie wandern zu den nächsten Feuern */

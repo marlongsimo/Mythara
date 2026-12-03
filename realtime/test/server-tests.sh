@@ -111,6 +111,7 @@ TESTS=(
   a5-bausteine
   fang-wandern
   wachtsiegel-welt
+  fuer-die-wacht-welt
   salon-welt
   seo-kopf
   statistik
@@ -118,12 +119,23 @@ TESTS=(
   rucksack-faecher
   messer
   beutetabellen
+  laeden-staedte-welt
+  gehraster
+  bindestein-laden
   werkstatt-modelle
   boss-saeulen
   fach-luecke-welt
   wiki-bauen
   essen-takt
   reihenfolge
+  bildzeit
+  jagd
+  sammelbuch
+  aggro-osrs
+  gruender
+  reise-pause
+  schmuck
+  lagerschein
   splitternetz
   lagerschein
   schmuck

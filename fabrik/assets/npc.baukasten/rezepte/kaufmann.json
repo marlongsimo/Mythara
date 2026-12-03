@@ -1,0 +1,28 @@
+{
+ "g": "mann",
+ "kleidung": [
+  "Gehrock",
+  "Hose_Lang",
+  "Stiefel",
+  "Hut",
+  "Geldbeutel"
+ ],
+ "bart": "Beard_Goatee",
+ "haarfarbe": "#3a2a1e",
+ "haut": "Mittel",
+ "morphs": {
+  "Kantig": 0.3,
+  "NaseGross": 0.3
+ },
+ "farben": {
+  "Gehrock_Farbe": "#1f5a4e",
+  "Gehrock_Farbe2": "#e8e0cc",
+  "Hose_Lang_Farbe": "#3a3530",
+  "Hut_Farbe": "#2e2820",
+  "Hut_Farbe2": "#d4b060"
+ },
+ "bewegungen": [
+  "ruhe",
+  "gehen"
+ ]
+}

@@ -93,17 +93,10 @@
    "region": "fl_186_211"
   },
   {
-   "id": "hochlande_nebelkraut_2",
+   "id": "hochlande_nebelkraut_1",
    "art": "nebelkraut",
-   "x": 7107.5,
-   "y": 5799.5,
-   "region": "fl_216_169"
-  },
-  {
-   "id": "hochlande_eisenhut_3",
-   "art": "eisenhut",
-   "x": 7036.5,
-   "y": 5519.5,
+   "x": 7003.5,
+   "y": 5543.5,
    "region": "fl_216_169"
   },
   {
@@ -121,13 +114,6 @@
    "region": "fl_216_169"
   },
   {
-   "id": "hochlande_nebelkraut_6",
-   "art": "nebelkraut",
-   "x": 7030.5,
-   "y": 5505.5,
-   "region": "fl_216_169"
-  },
-  {
    "id": "hochlande_eisenhut_7",
    "art": "eisenhut",
    "x": 6947.5,
@@ -137,15 +123,15 @@
   {
    "id": "hochlande_eisenhut_9",
    "art": "eisenhut",
-   "x": 7100.5,
-   "y": 5478.5,
+   "x": 7013.5,
+   "y": 5581.5,
    "region": "fl_216_169"
   },
   {
    "id": "hochlande_nebelkraut_10",
    "art": "nebelkraut",
-   "x": 7107.5,
-   "y": 5464.5,
+   "x": 7003.5,
+   "y": 5554.5,
    "region": "fl_216_169"
   },
   {
@@ -284,57 +270,57 @@
   {
    "id": "kraeuterhof_ringelblume_1",
    "art": "ringelblume",
-   "x": 6411.5,
-   "y": 7066.5,
+   "x": 6373.5,
+   "y": 7070.5,
    "region": "fl_186_211"
   },
   {
    "id": "kraeuterhof_ringelblume_2",
    "art": "ringelblume",
-   "x": 6415.5,
-   "y": 7069.5,
+   "x": 6376.5,
+   "y": 7072.5,
    "region": "fl_186_211"
   },
   {
    "id": "kraeuterhof_moorgloeckchen_1",
    "art": "moorgloeckchen",
-   "x": 6415.5,
-   "y": 7066.5,
+   "x": 6376.5,
+   "y": 7070.5,
    "region": "fl_186_211"
   },
   {
    "id": "kraeuterhof_moorgloeckchen_2",
    "art": "moorgloeckchen",
-   "x": 6419.5,
-   "y": 7069.5,
+   "x": 6380.5,
+   "y": 7072.5,
    "region": "fl_186_211"
   },
   {
    "id": "kraeuterhof_eisenhut_1",
    "art": "eisenhut",
-   "x": 6419.5,
-   "y": 7066.5,
+   "x": 6380.5,
+   "y": 7070.5,
    "region": "fl_186_211"
   },
   {
    "id": "kraeuterhof_eisenhut_2",
    "art": "eisenhut",
-   "x": 6423.5,
-   "y": 7069.5,
+   "x": 6383.5,
+   "y": 7072.5,
    "region": "fl_186_211"
   },
   {
    "id": "kraeuterhof_nebelkraut_1",
    "art": "nebelkraut",
-   "x": 6423.5,
-   "y": 7066.5,
+   "x": 6383.5,
+   "y": 7070.5,
    "region": "fl_186_211"
   },
   {
    "id": "kraeuterhof_nebelkraut_2",
    "art": "nebelkraut",
-   "x": 6411.5,
-   "y": 7069.5,
+   "x": 6373.5,
+   "y": 7072.5,
    "region": "fl_186_211"
   }
  ],

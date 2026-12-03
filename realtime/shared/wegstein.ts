@@ -5,6 +5,7 @@
  */
 import type { Bed } from "./questbau";
 import { H_QUESTS } from "./hochlande";
+import { ETAPPE1_AN } from "./etappe1";
 
 export interface WegZiel { id: string; name: string; /** Ankunft (Weltfelder) */ x: number; y: number; region: string; /** freigeschaltet, wenn diese Bedingung für die Quest gilt */ quest: string; wenn: Bed; /** Hinweis, solange gesperrt */ sperre: string }
 export const B1_ID = "weidenhain_der_wegstein";
@@ -30,5 +31,17 @@ export function reiseTag(ms = Date.now()): string { try { return new Intl.DateTi
 export const reiseMerker = (tag: string): string => "reisekarte_" + tag;
 /** eigene Abklingzeit des Wegsteins (unabhängig vom Heim-Teleport) */
 export const WEGSTEIN_PAUSE_MS = 2 * 60 * 1000;
+/** Entscheidung des Nutzers 02.12.: Wegstein, Splitternetz und Reise-Schmuck ohne Abklingzeit – nur eine kurze Sperre gegen doppelte Sprünge beim Zonenwechsel.
+ *  Schalter: Standard aus (wie heute, 2 min); live erst mit einer Ausgabe auf das Wort des Nutzers. Der Server schaltet ihn über REISE_OHNE_PAUSE = an/aus.
+ *  Mit dem Schalter an fällt auch die Kampfsperre weg (Flucht immer möglich). Der Heim-Teleport behält seine 5 min (Nutzer 02.12.). */
+/* Nutzer 03.12.: geht am 14.12. zusammen mit Etappe 1 an (ETAPPE1_AN) */
+export const REISE_OHNE_PAUSE = ETAPPE1_AN, REISE_SPERRE_MS = 3000;
+/** Abklingzeit von Wegstein, Splitternetz und Reise-Schmuck (ms). env: REISE_OHNE_PAUSE ("an"/"aus"/leer); pauseEnv: WEGSTEIN_PAUSE_MS (nur Tests, gewinnt immer) */
+/** Schalter an? (env: REISE_OHNE_PAUSE "an"/"aus"/leer) */
+export const reiseOhnePauseAn = (env?: string): boolean => (env === "an" ? true : env === "aus" ? false : REISE_OHNE_PAUSE);
+export function reisePauseMs(env?: string, pauseEnv?: string): number {
+  if (pauseEnv) return Number(pauseEnv); return reiseOhnePauseAn(env) ? REISE_SPERRE_MS : WEGSTEIN_PAUSE_MS; }
+/** Entscheidung des Nutzers 02.12. („Eine Flucht sollte immer möglich sein.“): mit dem Schalter an springen Wegstein, Splitternetz und Schmuck auch mitten im Kampf */
+export const reiseKampfGesperrt = (env?: string): boolean => !reiseOhnePauseAn(env);
 /** Heim-Teleport (Taste T): Startpunkt der Waldmark (wie welt.json regionen.waldmark.start[0], test/wegstein-ui prüft das) */
 export const HEIM = { x: 6448, y: 6437.5, region: "waldmark" };
