@@ -59,6 +59,7 @@ Parameter, kombinierbar, z. B. `/schau/grumhold?auto=1&shot=ring&ui=1&b=1920&h=1
 | `saat=<n>` | Zufalls-Saat (im Aufnahme-Modus immer gesetzt, Standard 1): jeder Lauf sieht gleich aus. |
 | `b=<px>&h=<px>` | Feste Bildgröße in Bildpunkten mit Pixelverhältnis 1, z. B. 1920×1080, 1080×1920, 3840×2160. Das Browserfenster muss mindestens so groß sein. |
 | `format=quer` / `hoch` | Ohne feste Größe: 16:9 bzw. 9:16 im Fenster. |
+| `zl=<von>,<bis>,<faktor>` | Zeitlupe für jede Szene, z. B. `zl=23.8,25.2,0.3` (Szenensekunden, Faktor 0,3 = gut dreimal langsamer). Die Shots `film_…` bringen ihre Zeitlupe schon mit. |
 
 Zeit: Szene, Kamera und alle Abläufe der Szene laufen über `requestAnimationFrame` und `performance.now`, dazu ein eigener Planer in Szenenzeit. `page.clock` (Playwright) kann sie anhalten und Bild für Bild weiterschalten. Einzelne Effekte des Spiels (Banner-Dauer, Sprechblasen, Werkzeug wegstecken) nutzen `setTimeout`, das `page.clock` ebenfalls steuert.
 
@@ -93,12 +94,16 @@ Beginn = Sekunde der Handlung, ab der der Shot läuft (Höhepunkte mit ihrer Zei
 | `grumhold` | `fels` | 8.6 s | 5 s | Felsbrocken (9,0 s): rotes Feld am Held, er weicht aus |
 | `grumhold` | `nah` | 12 s | 6 s | Held halbnah mit dem Eidzweihänder, Treffer |
 | `grumhold` | `faellt` | 22.5 s | 6 s | Höhepunkt: Grumhold fällt (24,0 s) |
+| `grumhold` | `film_hieb` | 12.2 s | 6 s | filmisch: Untersicht ganz nah am Held, ein Hieb in Zeitlupe (13,2–14,4 s) |
+| `grumhold` | `film_faellt` | 23.2 s | 7 s | filmisch: Grumhold fällt in Zeitlupe (23,8–25,2 s), tiefe Kreisfahrt |
 | `rabe` | `totale` | 0 s | 6 s | Überblick: Thronsaal, Magierin und der Oberste Rabenpriester |
 | `rabe` | `nah` | 1 s | 6 s | Magierin halbnah: Zauber mit dem Sternenszepter |
 | `rabe` | `erhebt` | 8.2 s | 5 s | Höhepunkt: „erhebt sich!“ (8,9 s), er geht zum Splitterbecken und trinkt (10,4 s) |
 | `rabe` | `rundum` | 11.8 s | 4.5 s | Spezialangriff Rundumschlag: rote Felder um ihn (12,6 s), von oben |
 | `rabe` | `tief` | 15 s | 5 s | Untersicht auf den Obersten mit den Zwillingsklingen |
 | `rabe` | `faellt` | 22.5 s | 6 s | Höhepunkt: der Oberste fällt (24,0 s) |
+| `rabe` | `film_zauber` | 1.6 s | 6 s | filmisch: Magierin ganz nah von unten, eine Zauberkugel in Zeitlupe (2,4–3,4 s) |
+| `rabe` | `film_faellt` | 23.2 s | 7 s | filmisch: der Oberste fällt in Zeitlupe (23,8–25,2 s), tiefe Kreisfahrt |
 | `pet` | `totale` | 0 s | 6 s | Überblick über den Waldmark-Markt, Held und Steinbert losgehen |
 | `pet` | `nah` | 3 s | 6 s | Held halbnah beim Gehen, Steinbert folgt |
 | `pet` | `detail` | 6 s | 5 s | Steinbert nah (tief, an der Seite des Helden) |

@@ -26,7 +26,7 @@ export interface Szene {
   /** je Bild; t = Sekunden seit Start (läuft in Schleife, wenn die Szene es will) */ schritt(b: Buehne, dt: number, t: number): void;
   /** Szene auf Anfang */ zuruecksetzen(b: Buehne): void;
   /** Aufnahme-Modus: Dauer in Sekunden und Kamerafahrt als Stützpunkte [t, gieren, neigen, abstand, (versatz x, z)] (weich dazwischen) */ dauer?: number; fahrt?: Fahrt;
-  /** Aufnahme-Modus, einzelne Kameraeinstellungen (?shot=name): Handlung ab Sekunde ab, Länge dauer, Fahrt mit Zeiten ab Shot-Beginn */ shots?: Record<string, { ab: number; dauer: number; kamera: Fahrt; inhalt: string }>;
+  /** Aufnahme-Modus, einzelne Kameraeinstellungen (?shot=name): Handlung ab Sekunde ab, Länge dauer, Fahrt mit Zeiten ab Shot-Beginn */ shots?: Record<string, { ab: number; dauer: number; kamera: Fahrt; inhalt: string; /** Zeitlupe in diesem Shot: [von, bis (Szenensekunden), Faktor] */ zeitlupe?: [number, number, number] }>;
 }
 export type Fahrt = number[][];
 /** Kamera der Fahrt zur Zeit t: zwischen zwei Stützpunkten weich (smoothstep) */
@@ -34,9 +34,10 @@ function fahrtBei(f: Fahrt, t: number): number[] { const voll = (p: number[]) =>
   for (let i = 1; i < f.length; i++) if (t <= f[i][0]) { const a = voll(f[i - 1]), b = voll(f[i]), k = (t - f[i - 1][0]) / Math.max(1e-6, f[i][0] - f[i - 1][0]), s = k * k * (3 - 2 * k); return a.map((v, j) => v + (b[j] - v) * s); }
   return voll(f[f.length - 1]); }
 /** Aufnahme: gewählter Shot (oder die ganze Fahrt), Beginn der Handlung, Dauer */
-function aufnahme(s: Szene): { ab: number; dauer: number; fahrt?: Fahrt } { const sh = Q.get("shot"), S = sh && s.shots ? s.shots[sh] : undefined;
+function aufnahme(s: Szene): { ab: number; dauer: number; fahrt?: Fahrt; zl?: [number, number, number] } { const sh = Q.get("shot"), S = sh && s.shots ? s.shots[sh] : undefined;
   if (sh && !S) console.warn("Shot unbekannt:", sh, "– vorhanden:", Object.keys(s.shots || {}).join(", "));
-  return S ? { ab: Number(Q.get("ab") ?? S.ab), dauer: S.dauer, fahrt: S.kamera } : { ab: Number(Q.get("ab") || 0), dauer: s.dauer || 20, fahrt: s.fahrt }; }
+  const zl = Q.get("zl") ? (Q.get("zl")!.split(",").map(Number) as [number, number, number]) : S ? S.zeitlupe : undefined; /* ?zl=von,bis,faktor: Zeitlupe für jede Szene */
+  return S ? { ab: Number(Q.get("ab") ?? S.ab), dauer: S.dauer, fahrt: S.kamera, zl } : { ab: Number(Q.get("ab") || 0), dauer: s.dauer || 20, fahrt: s.fahrt, zl }; }
 
 let passenNeu = () => {};
 export class Buehne {
@@ -64,7 +65,7 @@ export class Buehne {
     let echt0 = 0; const kam = m.kamera;
     m.szene.onBeforeRender = () => { for (const f of this.vorBild) f(); const k = this.film && (this.laeuft || AUTO) ? this.film(this.t) : null; if (!k) return;
       kam.position.copy(k.pos); kam.lookAt(k.ziel); const fov = k.fov || 42; if (Math.abs(kam.fov - fov) > 0.01) { kam.fov = fov; kam.updateProjectionMatrix(); } kam.updateMatrixWorld(); m.abstand = Math.max(9, k.pos.distanceTo(k.ziel)); };
-    m.beimBild = (dt0) => { this.echt += dt0; const dt = dt0 * this.zeitlupe; if (this.laeuft) this.t += dt; this.s.schritt(this, dt, this.t); for (const f of this.figuren) f.schritt(dt * 1000, m.gieren);
+    m.beimBild = (dt0) => { this.echt += dt0; if (A.zl) this.zeitlupe = this.t >= A.zl[0] && this.t < A.zl[1] ? A.zl[2] : 1; const dt = dt0 * this.zeitlupe; if (this.laeuft) this.t += dt; this.s.schritt(this, dt, this.t); for (const f of this.figuren) f.schritt(dt * 1000, m.gieren);
       if (this.warten.length) { const jetzt = this.warten.filter((w) => w.t <= this.t); this.warten = this.warten.filter((w) => w.t > this.t); for (const w of jetzt) w.tun(); }
       if (AUTO && this.laeuft && !this.spult) { const st = this.t - A.ab; if (A.fahrt && !this.film) { const k = fahrtBei(A.fahrt, st); [m.gieren, m.neigen, m.abstand] = k; this.versatz.set(k[3], k[4]); }
         if (!echt0) echt0 = this.echt; if (!fertig && this.echt - echt0 >= A.dauer) { fertig = true; (window as unknown as { SZENE_FERTIG: boolean }).SZENE_FERTIG = true; console.log("SZENE_FERTIG"); } }

@@ -22,7 +22,9 @@ const b = seite({ shots: {
     erhebt: { ab: 8.2, dauer: 5, kamera: [[0, -0.4, 0.08, 8], [5, -0.15, 0.12, 9]], inhalt: "Höhepunkt: „erhebt sich!“ (8,9 s), er geht zum Splitterbecken und trinkt (10,4 s)" },
     rundum: { ab: 11.8, dauer: 4.5, kamera: [[0, -0.6, 0.9, 11], [4.5, -0.45, 0.8, 10]], inhalt: "Spezialangriff Rundumschlag: rote Felder um ihn (12,6 s), von oben" },
     tief: { ab: 15, dauer: 5, kamera: [[0, -0.2, 0.02, 7], [5, 0.1, 0.05, 6.5]], inhalt: "Untersicht auf den Obersten mit den Zwillingsklingen" },
-    faellt: { ab: 22.5, dauer: 6, kamera: [[0, -0.3, 0.35, 10], [6, 0.05, 0.25, 8]], inhalt: "Höhepunkt: der Oberste fällt (24,0 s)" } }, dauer: 30, fahrt: [[0,-0.5,0.45,12],[10,-1.0,0.4,9],[20,-0.2,0.5,11],[30,0.3,0.55,13]], x: G.x - 2, z: G.y + 2, gieren: -0.5, neigen: 0.45, abstand: 12,
+    faellt: { ab: 22.5, dauer: 6, kamera: [[0, -0.3, 0.35, 10], [6, 0.05, 0.25, 8]], inhalt: "Höhepunkt: der Oberste fällt (24,0 s)" },
+    film_zauber: { ab: 1.6, dauer: 6, kamera: [[0, 1.2, 0.05, 3.8], [6, 0.7, 0.08, 3.4]], zeitlupe: [2.4, 3.4, 0.3], inhalt: "filmisch: Magierin ganz nah von unten, eine Zauberkugel in Zeitlupe" },
+    film_faellt: { ab: 23.2, dauer: 7, kamera: [[0, 0.5, 0.05, 7], [7, 1.7, 0.14, 6]], zeitlupe: [23.8, 25.2, 0.3], inhalt: "filmisch: der Oberste fällt in Zeitlupe, tiefe Kreisfahrt" } }, dauer: 30, fahrt: [[0,-0.5,0.45,12],[10,-1.0,0.4,9],[20,-0.2,0.5,11],[30,0.3,0.55,13]], x: G.x - 2, z: G.y + 2, gieren: -0.5, neigen: 0.45, abstand: 12,
   aufbauen(b) { held = b.held({ g: "frau", frisur: "wellen", bart: "ohne", haar: "grau", haut: "hell" }, ["kopf.helm.frostschleier", "ruestung.brust.frostschleier", "ruestung.beine.frostschleier", "waffe.sternenszepter.mythisch"], "stab");
     boss = gegner(b, "oberster_rabenpriester"); schuss = new Schuesse(b); bb = new Balken(true); hb = new Balken(false); this.zuruecksetzen(b); },
   zuruecksetzen() { ort = { ...HSTART }; bz = { ...BSTART }; bossZiel = null; lp = 1; hlp = 1; tH = 0.8; tB = 3; n = 0; zz = 5; phase = 0; tot = false; warte = 0; schuss.alleWeg(); boss.sichtbar(true); boss.setze("ruhe"); held.setze("ruhe"); },

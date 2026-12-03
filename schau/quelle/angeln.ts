@@ -18,7 +18,7 @@ function ablauf(b: Buehne) { const p: { t: number; tun: () => void }[] = [], id 
     p.push({ t: t - 1.3, tun: () => senden({ tat: "stroemung", id, ms: 1200 }) });
     p.push({ t, tun: () => { b.marke("fang"); senden({ tat: "fang", id, name: F.name, xp: F.xp, n: 1, stroemung: true, ...(aufstieg ? { aufstieg } : {}) });
       if (aufstieg) { b.marke("aufstieg"); stufenBanner(`Du hast ${BERUF_NAME[BERUF_FISCHEN] || "Fischen"} Stufe ${aufstieg} erreicht!`, BERUF_ZEICHEN[BERUF_FISCHEN] || ""); } } }); }
-  p.push({ t: 24.5, tun: () => senden({ tat: "stop", id }) }); p.push({ t: 26, tun: () => b.zuruecksetzen() }); return p; }
+  p.push({ t: 24.5, tun: () => senden({ tat: "stop", id }) }); p.push({ t: 26, tun: () => { naechster = Infinity; b.spaeter(() => b.zuruecksetzen(), 0); } }); return p; }  /* Schleife: erst im nächsten Bild zurück (sonst läuft die Liste in diesem Bild endlos) */
 const b = seite({ x: STELLE.x, z: STELLE.y, gieren: 0.6, neigen: 0.4, abstand: 9, dauer: 25,
   aufbauen(b) { held = b.held({ g: "frau", frisur: "pferdeschwanz", bart: "ohne", haar: "orange", haut: "hell" }, ["ruestung.brust.waldlaeufer", "ruestung.beine.waldlaeufer"], "schwert");
     ort = { x: STELLE.x - 3, y: STELLE.y }; fisch = new FischWelt({ motor: b.motor, ort, figur: held }); dispatchEvent(new CustomEvent("ez-fanggruende", { detail: [] }));
@@ -35,9 +35,9 @@ function filmKamera(b: Buehne, ux: number, uy: number) { const W = STELLE, S = s
   const P = (x: number, y: number, h: number): [number, number, number] => [x, h, y];
   const shots: KPunkt[][] = [
     [{ t: 0, pos: P(W.x - ux * 6 + qx * 5, W.y - uy * 6 + qy * 5, 0.6), ziel: P(S.x, S.y, 1.2), fov: 38 }, { t: 3.6, pos: P(W.x - ux * 3.5 + qx * 3.2, W.y - uy * 3.5 + qy * 3.2, 0.45), ziel: P(S.x, S.y, 1.3), fov: 36 }],   /* tief über dem Wasser auf den Steg */
-    [{ t: 3.6, pos: P(S.x + ux * 1.2 + qx * 1.6, S.y + uy * 1.2 + qy * 1.6, 1.7), ziel: P(W.x, W.y, 0.2), fov: 40 }, { t: 7.2, pos: P(S.x + ux * 1.6 + qx * 2.0, S.y + uy * 1.6 + qy * 2.0, 1.9), ziel: P(W.x, W.y, 0.1), fov: 38 }],   /* über die Schulter: Auswerfen, Wellenkreise */
+    [{ t: 3.6, pos: P(S.x + ux * 2.0 + qx * 0.4, S.y + uy * 2.0 + qy * 0.4, 2.6), ziel: P(W.x, W.y, 0.2), fov: 40 }, { t: 7.2, pos: P(S.x + ux * 2.4 + qx * 0.6, S.y + uy * 2.4 + qy * 0.6, 2.9), ziel: P(W.x, W.y, 0.1), fov: 38 }],   /* über die Schulter: Auswerfen, Wellenkreise */
     [{ t: 7.2, pos: P(m.x + ux * 5 + qx * 4, m.y + uy * 5 + qy * 4, 5.5), ziel: P(m.x, m.y, 0.6), fov: 42 }, { t: 12, pos: P(m.x + ux * 4 - qx * 4.5, m.y + uy * 4 - qy * 4.5, 5), ziel: P(m.x, m.y, 0.6), fov: 42 }],   /* Spielansicht: Strömung, Fang, XP */
-    kreis(12, 17, S.x, S.y, Math.atan2(qx, qy) + 0.4, Math.atan2(qx, qy) + 1.6, 2.6, 0.9, 1.25, 34, 6),                                                                    /* Nahaufnahme, Kreisfahrt um die Anglerin */
+    kreis(12, 17, S.x, S.y, Math.atan2(-ux, -uy) - 0.7, Math.atan2(-ux, -uy) + 0.5, 3.4, 1.6, 1.3, 34, 6),                                                                    /* Nahaufnahme, Kreisfahrt um die Anglerin */
     [{ t: 17, pos: P(W.x - ux * 2.2 - qx * 1.2, W.y - uy * 2.2 - qy * 1.2, 0.35), ziel: P(S.x, S.y, 1.4), fov: 34 }, { t: 21, pos: P(W.x - ux * 2.6 - qx * 0.6, W.y - uy * 2.6 - qy * 0.6, 0.5), ziel: P(S.x, S.y, 1.5), fov: 32 }],   /* vom Wasser aus: der dritte Fang, Aufstieg */
     [{ t: 21, pos: P(S.x + ux * 2 + qx * 2, S.y + uy * 2 + qy * 2, 2), ziel: P(W.x, W.y, 0.8), fov: 40 }, { t: 25, pos: P(S.x + ux * 9 + qx * 6, S.y + uy * 9 + qy * 6, 9), ziel: P(W.x - ux * 6, W.y - uy * 6, 0), fov: 44 }] ];   /* Kran über den See im Abendlicht */
   return kamerafahrt(b, shots); }

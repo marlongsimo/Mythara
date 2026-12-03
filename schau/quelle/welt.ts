@@ -40,6 +40,6 @@ function filmKamera(b: Buehne) { const M = WM, H = WH, g0 = () => gaeste[0].ort,
   return (t: number) => { if (t < 6.5) return vf(t);
     if (t < SCHNITT) { const k = (t - 6.5) / (SCHNITT - 6.5), p = g0(); return { pos: P(p.x - 2.6 + k * 1.2, 1.3 + k * 0.4, p.y + 3.6 - k * 0.6), ziel: P(p.x + 1.2, 1.4, p.y), fov: 34 }; }   /* tief neben den beiden auf dem Markt */
     if (t < 18.5) return sf(t);
-    const k = Math.min(1, (t - 18.5) / 6.5), s = k * k * (3 - 2 * k), p = g2(); return { pos: P(p.x - 4 - s * 3, 1.4 + s * 9, p.y + 5 + s * 6), ziel: P(H.x, 3 - s * 1, H.y), fov: 38 + s * 6 }; };   /* zur Linde, dann Kran ins Abendlicht */
+    const k = Math.min(1, (t - 18.5) / 6.5), s = k * k * (3 - 2 * k), p = g2(); return { pos: P(p.x - 5.5 - s * 4, 2.4 + s * 10, p.y + 6.5 + s * 6), ziel: P(H.x, 2.6 - s * 1, H.y), fov: 40 + s * 4 }; };   /* zur Linde, dann Kran ins Abendlicht */
 }
 void b;

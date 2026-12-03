@@ -13,7 +13,7 @@ function ablauf(b: Buehne) { const p: { t: number; tun: () => void }[] = [];
   p.push({ t: 2.5, tun: () => { ziel = WEG; } });
   for (const t of [5.2, 6.8, 8.4]) p.push({ t, tun: () => { held!.blick(0.2, 1); held!.angriff(); } });
   p.push({ t: 10.2, tun: () => { block = true; } }); p.push({ t: 13, tun: () => { block = false; } });
-  p.push({ t: 14.5, tun: () => { ziel = START; } }); p.push({ t: 19, tun: () => b.zuruecksetzen() }); return p; }
+  p.push({ t: 14.5, tun: () => { ziel = START; } }); p.push({ t: 19, tun: () => { naechster = Infinity; b.spaeter(() => b.zuruecksetzen(), 0); } }); return p; }
 const b = seite({ shots: {
     totale: { ab: 0, dauer: 5, kamera: [[0, 0.1, 0.45, 12], [5, 0.3, 0.35, 9]], inhalt: "Überblick: Held in voller Montur auf dem Marktplatz" },
     nah: { ab: 4.5, dauer: 6, kamera: [[0, -0.2, 0.15, 4.2], [6, 0.3, 0.18, 3.6]], inhalt: "drei Schwerthiebe mit dem mythischen Eidschwert, halbnah" },
