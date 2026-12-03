@@ -8,6 +8,7 @@
  * Positionen gehen relativ zur Region an den Server (Bildpunkte, wie seine Prüfung sie erwartet); der Server bleibt unverändert.
  */
 
+import { sammelbuchFenster } from "../sammelbuch";
 import { jagdAn } from "../../../shared/jagd";
 import { nachWeltBereit } from "../ladezeit";
 import { fremdeArbeit } from "../arbeit";
@@ -269,12 +270,14 @@ addEventListener("ez-faehre", (e) => { const m = (e as CustomEvent).detail as { 
   b.style.cssText = "position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(10,18,28,.0);color:#e8eef5;font:600 20px/1.4 system-ui,sans-serif;transition:background .6s;pointer-events:none";
   document.body.appendChild(b); requestAnimationFrame(() => { b.style.background = "rgba(10,18,28,.92)"; });
   setTimeout(() => w.springen!(x, y), ms - 400); setTimeout(() => { b.style.background = "rgba(10,18,28,0)"; b.textContent = ""; setTimeout(() => b.remove(), 700); }, ms); });
-/** Etappe 1: runder Knopf „Weltkarte“ unten an der Minikarte (null: entfernen) */
-function kartenknopf(tat: (() => void) | null): void { const r = document.getElementById("ez-kartenrahmen"); let b = document.getElementById("ez-kartenknopf") as HTMLButtonElement | null;
+/** Etappe 1: runde Knöpfe links unten an der Minikarte (Weltkarte, Sprint; null: entfernen). aria-label "Sprint" hält spielwelt.ts sprintKnopf() aktuell (an/aus). */
+function kartenknopf(id: string, name: string, zeichen: string, taste: string, tat: (() => void) | null): void { const r = document.getElementById("ez-kartenrahmen"); let b = document.getElementById(id) as HTMLButtonElement | null;
   if (!tat || !r) { if (b) b.remove(); return; }
-  if (!b) { b = document.createElement("button"); b.id = "ez-kartenknopf"; b.type = "button"; b.setAttribute("aria-label", "Weltkarte (K)"); b.title = "Weltkarte (K)"; b.innerHTML = rbild("karte"); r.appendChild(b);
+  if (!b) { b = document.createElement("button"); b.id = id; b.className = "ez-kartenorb"; b.type = "button"; b.setAttribute("aria-label", name); b.title = `${name} (${taste})`; b.innerHTML = rbild(zeichen); r.appendChild(b);
     b.addEventListener("pointerdown", (e) => e.stopPropagation()); }
   b.onclick = (e) => { e.stopPropagation(); tat(); }; }
+/** Sammelbuch (kommt mit dem Sammelbuch-System): bis dahin aus; dann nimmt es den Platz des Sprints in der Leiste */
+const SAMMELBUCH_AN = false;
 function menue3D(s: WeltKern) { zuFreundS = s;
     const rucksack = () => { if (!seitenTab("rucksack")) tafel(s, (zu) => taschenTafel("rucksack", s.held, zu, true)); }, ausruestung = () => { if (!seitenTab("ausruestung")) tafel(s, (zu) => taschenTafel("ausruestung", s.held, zu, true)); }; /* mit eigenem Held: Tabs neben der Leiste */
     const knoepfe: RKnopf[] = [{ name: "Karte", zeichen: "karte", taste: "K", tat: () => karteZeigen(s) }, { name: "Sprint", zeichen: "sprint", taste: "Umschalt", tat: () => { const w = s as unknown as { sprint?: () => void }; if (w.sprint) w.sprint(); else chatSystem("Sprinten geht in der 3D-Welt."); } }];
@@ -284,8 +287,10 @@ function menue3D(s: WeltKern) { zuFreundS = s;
     /* seit 25.11.2026: keine Knöpfe mehr an der Minikarte – alle in der rechten Leiste unten rechts (PC, iPad, Handy gleich) */
     const karteKnoepfe = () => { rundeKarte(zoomJetzt, []); kartenBogen([]);
       /* Etappe 1 (Jagdaufträge): die Weltkarte zieht unter die Minikarte, an ihren Platz in der Leiste kommt der Jagdauftrag */
-      const jagd = jagdAn(); kartenknopf(jagd ? () => karteZeigen(s) : null);
-      rechteLeiste([jagd ? { id: "jagd", name: "Jagdauftrag", zeichen: "jagd" as const, tat: () => { seitenTab("jagd"); } } : { id: "karte", ...knoepfe[0] }, { id: "sprint", ...knoepfe[1] }, ...links]); onlineZeigen(); };
+      const jagd = jagdAn(); kartenknopf("ez-kartenknopf", "Weltkarte", "karte", "K", jagd ? () => karteZeigen(s) : null); kartenknopf("ez-sprintknopf", "Sprint", "sprint", "Umschalt", jagd ? knoepfe[1].tat : null);
+      /* Etappe 1: Weltkarte und Sprint an der Minikarte; in der Leiste Jagdauftrag und (sobald es das gibt) Sammelbuch */
+      rechteLeiste([...(jagd ? [{ id: "jagd", name: "Jagdauftrag", zeichen: "jagd" as const, tat: () => { seitenTab("jagd"); } }, ...(SAMMELBUCH_AN ? [{ id: "sammelbuch", name: "Sammelbuch", zeichen: "sammelbuch" as const, tat: () => { void sammelbuchFenster(); } }] : [])]
+        : [{ id: "karte", ...knoepfe[0] }, { id: "sprint", ...knoepfe[1] }]), ...links]); onlineZeigen(); };
     karteKnoepfe(); if (!karteMedien) { karteMedien = true; GROSS.addEventListener("change", karteKnoepfe); }
     boegenAufbauen(); tastenFuellen(s.held);
     const tasten: Record<string, () => void> = { b: rucksack, i: rucksack, c: ausruestung, p: () => tafel(s, spielerListe), t: () => teleport(s) }; /* #207: das Aussehen ändert man jetzt in Nias Salon (gegen Splitter), nicht mehr frei mit H */
