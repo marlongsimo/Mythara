@@ -43,12 +43,12 @@ const b = seite({ x: ST.x, z: ST.y, gieren: 0.4, neigen: 0.3, abstand: 9, dauer:
     b.stelle(held, ort.x, ort.y); b.blick = drueben ? { x: G.x, z: G.y } : { x: ST.x, z: ST.y }; } });
 function kamera(b: Buehne) { const S = ST, H = STEH, P = (x: number, y: number, z: number) => new THREE.Vector3(x, b.motor.hoehe(x, z) + y, z);
   const vorn: KPunkt[][] = [
-    [{ t: 0, pos: [S.x + 18, 7, S.y + 14], ziel: [S.x, 1.2, S.y], fov: 40 }, { t: 6, pos: [S.x + 11, 4, S.y + 9], ziel: [S.x, 1.2, S.y], fov: 38 }],                       /* Nacht über Weidenhain, auf den Steinring zu */
+    [{ t: 0, pos: [S.x - 15, 7, S.y + 8], ziel: [S.x, 1.2, S.y], fov: 40 }, { t: 6, pos: [S.x - 9.5, 4, S.y + 5], ziel: [S.x, 1.2, S.y], fov: 38 }],   /* über den Dorfplatz (dort steht kein Haus) */                       /* Nacht über Weidenhain, auf den Steinring zu */
     [{ t: 6, pos: [S.x - 2.6, 1.5, S.y + 3.2], ziel: [START.x, 1.2, START.y], fov: 40 }, { t: 11, pos: [S.x - 2.0, 1.4, S.y + 2.6], ziel: [H.x, 1.2, H.y], fov: 36 }],   /* er kommt über die Wiese heran, hinter ihm der Steinring */
-    [{ t: 11, pos: [H.x + 0.9, 1.5, H.y - 1.1], ziel: [S.x, 1.1, S.y], fov: 30 }, { t: 15, pos: [H.x + 0.6, 1.35, H.y - 0.9], ziel: [S.x + 0.1, 1.1, S.y], fov: 26 }],          /* nah: Hände auf dem Stein, Kristalle */
+    [{ t: 11, pos: [(S.x + H.x) / 2 - 1.0, 1.45, (S.y + H.y) / 2 + 1.75], ziel: [(S.x + H.x) / 2, 1.15, (S.y + H.y) / 2], fov: 34 }, { t: 15, pos: [(S.x + H.x) / 2 - 0.8, 1.35, (S.y + H.y) / 2 + 1.45], ziel: [(S.x + H.x) / 2, 1.15, (S.y + H.y) / 2], fov: 30 }],   /* von der Seite: Hände auf dem Stein */          /* nah: Hände auf dem Stein, Kristalle */
     [{ t: 15, pos: [H.x + 2.6, 0.35, H.y + 2.2], ziel: [H.x, 2.2, H.y], fov: 44 }, { t: SPRUNG, pos: [H.x + 2.2, 0.3, H.y + 1.8], ziel: [H.x, 3.4, H.y], fov: 48 }] ];             /* Untersicht: Lichtsäule */
   const vf = kamerafahrt(b, vorn);
   const hinten = kamerafahrt(b, [[{ t: SPRUNG, pos: [G.x + 3.2, 1.3, G.y + 3.6], ziel: [G.x, 1.4, G.y], fov: 36 }, { t: 24, pos: [G.x + 2.4, 1.5, G.y + 2.6], ziel: [G.x, 1.5, G.y], fov: 34 }],   /* Ankunft, halbnah */
-    [{ t: 24, pos: [G.x - 1.1, 1.65, G.y + 1.1], ziel: [G.x + 4, 1.4, G.y - 4], fov: 40 }, { t: 28, pos: [G.x - 3.5, 5, G.y + 3.5], ziel: [G.x + 8, 1, G.y - 8], fov: 44 }, { t: DAUER, pos: [G.x - 10, 15, G.y + 10], ziel: [G.x + 16, 0, G.y - 16], fov: 46 }]]);   /* nach Nordosten ist die Steppe offen */   /* über die Schulter, Kran in die Weite */
+    [{ t: 24, pos: [G.x + 2.6, 4.6, G.y + 3.0], ziel: [G.x, 1.2, G.y], fov: 40 }, { t: 29, pos: [G.x - 2, 10, G.y + 7], ziel: [G.x + 6, 0.5, G.y - 6], fov: 44 }, { t: DAUER, pos: [G.x - 8, 18, G.y + 12], ziel: [G.x + 16, 0, G.y - 16], fov: 46 }]]);   /* Kran von oben (über den Akazien), dann in die Weite */   /* nach Nordosten ist die Steppe offen */   /* über die Schulter, Kran in die Weite */
   void P; void kreis; return (t: number) => (t < SPRUNG ? vf(t) : hinten(t)); }
 void b;
