@@ -25,4 +25,4 @@ export const HOEHLE = { kapitaen: [11504, 9614] as Feld, logbuch: [11504, 9612.4
 /** Möwenbucht: Fischerin (fischerin_moewenbucht), Fischplatz am Steg (Stehplatz), Räucherhütte (Station raeucherhuette) */
 export const MOEWENBUCHT = { fischerin: [6217, 7163] as Feld, steg: [6190.5, 7158.5] as Feld, raeucherhuette: [6214.5, 7166.6] as Feld };
 /** Kräuterhof: Bäuerin (kraeuterbaeuerin), Beete (Vorschlag links und rechts vom Haus), Kessel kraeuterhof_kessel (Vorschlag) */
-export const KRAEUTERHOF = { baeuerin: [6419, 7065] as Feld, beet_1: [6412.5, 7068.5] as Feld, beet_2: [6424.5, 7068.5] as Feld, kessel: [6421, 7062] as Feld };
+export const KRAEUTERHOF = { baeuerin: [6419, 7065] as Feld, beet_1: [6374.5, 7071.5] as Feld, beet_2: [6382.5, 7071.5] as Feld /* Beetfeld westlich des Hofs (Welt, 02.12.: 6372–6384 × 7069–7073) */, kessel: [6421, 7062] as Feld };

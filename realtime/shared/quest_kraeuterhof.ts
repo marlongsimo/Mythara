@@ -13,7 +13,7 @@ import { MIRA, HEDDA, KRAEUTERHOF } from "./quest_g_orte";
 export const KRAEUTERHOF_ID = "kueste_der_kraeuterhof";
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
 const HILFE = ["Ringelblumen-Samen hat Mira in der Waldmark. Sie hat mir mal welche versprochen, als wir jung waren.", "Moorglöckchen wachsen nur, wo's nass ist. Mutter Hedda im Rabenmoor hat Ableger – wenn sie dich mag.",
-  "Dann in die Beete, hinter dem Haus. Und aus der ersten Ernte zwei Heiltränke, am Kessel hier. Dann weiß ich, dass es taugt."];
+  "Dann in die Beete, westlich vom Hof, ein kurzes Stück den Pfad entlang. Und aus der ersten Ernte zwei Heiltränke, am Kessel hier. Dann weiß ich, dass es taugt."];
 
 export const QUEST_KRAEUTERHOF: QuestDef = {
   id: KRAEUTERHOF_ID, titel: "Der Kräuterhof", ort: "Smaragdküste · Waldmark · Rabenmoor", start: "Sprich mit der Kräuterbäuerin Frieda Saat auf dem Kräuterhof im Küstenwald.",
@@ -37,9 +37,9 @@ export const QUEST_KRAEUTERHOF: QuestDef = {
     { id: "ableger", text: "Moorglöckchen-Ableger von Hedda holen", ereignis: { art: "antwort" }, bei: "hedda", gruppe: "saat",
       log: "Hol Ringelblumensamen bei Mira in der Waldmark und Moorglöckchen-Ableger bei Hedda im Rabenmoor ({n:saat})." },
     { id: "beet_1", text: "Die zwei Beete anlegen", ereignis: { art: "objekt", id: "kh_beet_1" }, nach: ["samen"], gruppe: "beete", wo: KRAEUTERHOF.beet_1,
-      log: "Leg hinter dem Kräuterhof die zwei Beete an – Ringelblume und Moorglöckchen ({n:beete})." },
+      log: "Leg westlich vom Kräuterhof die zwei Beete an – Ringelblume und Moorglöckchen ({n:beete})." },
     { id: "beet_2", text: "Die zwei Beete anlegen", ereignis: { art: "objekt", id: "kh_beet_2" }, nach: ["ableger"], gruppe: "beete", wo: KRAEUTERHOF.beet_2,
-      log: "Leg hinter dem Kräuterhof die zwei Beete an – Ringelblume und Moorglöckchen ({n:beete})." },
+      log: "Leg westlich vom Kräuterhof die zwei Beete an – Ringelblume und Moorglöckchen ({n:beete})." },
     { id: "traenke", text: "Zwei Heiltränke aus der ersten Ernte brauen", ereignis: { art: "herstellen", rezept: "brauen_heiltrank" }, anzahl: 2, nach: ["beet_1", "beet_2"], wo: KRAEUTERHOF.kessel,
       log: "Brau am Kessel des Kräuterhofs zwei Heiltränke ({n:traenke}) – Ringelblume aus dem neuen Beet und Wegerich." },
   ],

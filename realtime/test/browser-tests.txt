@@ -46,3 +46,4 @@ weltglb-ui
 weltglb-anim
 haut-teile
 amulett-held
+weltglb-anim
