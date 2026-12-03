@@ -18696,15 +18696,14 @@
    "id": "splitterstein",
    "name": "Splitterstein",
    "kategorie": "sonderort",
-   "bild": "img/welt/stil/wz_bindestein.webp",
-   "bild_vorlaeufig": true,
+   "bild": "img/welt/stil/wz_splitterstein.webp",
    "groesse": [
-    56,
-    92
+    100,
+    135
    ],
    "anker": [
-    0.5,
-    0.92
+    0.455,
+    0.9259
    ],
    "massstab": 1,
    "kollision": {
@@ -18726,15 +18725,14 @@
    "id": "splitterstein_gebunden",
    "name": "Splitterstein (gebunden)",
    "kategorie": "sonderort",
-   "bild": "img/welt/stil/wz_bindestein.webp",
-   "bild_vorlaeufig": true,
+   "bild": "img/welt/stil/wz_splitterstein_gebunden.webp",
    "groesse": [
-    56,
-    92
+    100,
+    135
    ],
    "anker": [
-    0.5,
-    0.92
+    0.455,
+    0.9259
    ],
    "massstab": 1,
    "kollision": {
@@ -18756,15 +18754,14 @@
    "id": "jagdtafel",
    "name": "Jagdtafel",
    "kategorie": "sonderort",
-   "bild": "img/welt/stil/wz_bindestein.webp",
-   "bild_vorlaeufig": true,
+   "bild": "img/welt/stil/wz_jagdtafel.webp",
    "groesse": [
-    94,
-    104
+    104,
+    134
    ],
    "anker": [
-    0.5,
-    0.92
+    0.4952,
+    0.9254
    ],
    "massstab": 1,
    "kollision": {
