@@ -7,6 +7,7 @@
 - Spezialangriffe **etwas schwächer** als zuerst vorgeschlagen.
 - **Skilling-Bosse bleiben unverändert** (Waldgottstab, Steingolembogen und Sets wie in etappe2-werte.md). Der **Steingolem-Kriegshammer** ist eine eigene, zusätzliche Waffe.
 - Kein Flächenschaden: Ringe, Spalten und Wirbel sind nur Optik, getroffen wird ein Ziel.
+- **Keine Betäubung und keine Verlangsamung** durch Spezialangriffe (Nutzer 3.12.).
 - Spezialangriff wie im Kanon: 50 % Spezialenergie und eine Ladung.
 - **Niedrige Waffen brauchen keinen Spezialangriff**, ein Passiv reicht (Nutzer 3.12.). Vorschlag: Spezialangriffe erst **ab Stufe 50**.
 
@@ -14,13 +15,13 @@
 
 | Waffe | Stufe | Spezialangriff | Quelle |
 |---|---|---|---|
-| Wüstenwind (Sandspeer) | 50 | **Sandstoß:** 110 % Schaden, Ziel 2 s verlangsamt | **Sandfürst** (neu) |
-| Steingolem-Kriegshammer (neu) | 60 | **Erdbrecher:** 125 % Schaden, Ziel 1 s betäubt | Grumhold 1 : 200 |
+| Wüstenwind (Sandspeer) | 50 | **Wirbelwind:** Speer kreisen lassen, dann zwei Stöße direkt hintereinander, je 60 % Schaden | **Sandfürst** (neu) |
+| Steingolem-Kriegshammer (neu) | 60 | **Erdbrecher:** 125 % Schaden | Grumhold 1 : 200 |
 | Mondsichel (Sense) | 40 | **kein Spezialangriff**, stattdessen passiv **+25 % gegen Untote und Rabenkreaturen** (Nutzer 3.12.) | Rabensoldaten 1 : 250 |
 | Seelenschnitter (Gleve) | 55 | **Seelenbrand:** 100 % Schaden, 15 % davon als Leben | Grauer Hauptmann 1 : 200 |
 | Donnerrad (Chakram) | 65 | **Kugelblitz:** zwei Treffer (hin und zurück), je 60 % | Sturmschwinge 1 : 150 |
 | Arkanum (Grimoire) | 55 | **Arkan-Siegel:** Ziel 8 s −10 % Magie-Abwehr | **Turmmeister** (neu) |
-| Eisenwacht (Schildbogen, neu) | 55 | **Deckung:** 4 s −20 % erlittener Schaden, danach ein Schuss mit 110 % | Tjark Sölde 1 : 200 |
+| Eisenwacht (Schildbogen, neu) | 55 | **Eisenschuss:** Schuss mit 75 % Schaden; trifft er, steigt die eigene Abwehr (alle drei Arten) **15 s lang um den verursachten Schaden** (Beispiel: 14 Schaden → +14 Abwehr) | Tjark Sölde 1 : 200 |
 
 Waldgottstab und Steingolembogen: Spezialangriffe wie im Kanon (Skilling-Bosse).
 
