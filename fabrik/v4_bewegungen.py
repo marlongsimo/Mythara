@@ -191,8 +191,9 @@ BEWEGUNGEN += [
         K(0.00, **HAMMER_HALT, **NULL),
         K(0.34, becken=(-4, 0, -10), becken_pos=(0, 0.04, 0.0), ruecken=(-12, 0, -14), kopf=(6, 0, 14), waffeR=(-0.16, -0.10, 0.30, -0.2, 0.6, 0.75), ellbogenR=(-0.8, 0.3, 0.2), ellbogenL=(0.6, 0.2, 0.3), fussL=(0, -0.05, 0, 0, 0)),
         K(0.44, waffeR=(-0.14, -0.06, 0.36, -0.15, 0.75, 0.6)),
-        K(0.56, becken=(14, 0, 8), becken_pos=(0, -0.14, -0.16), ruecken=(18, 0, 8), kopf=(-12, 0, -8), waffeR=(-0.06, -0.50, -0.22, 0, -0.95, -0.30), ellbogenR=(-0.7, 0.4, -0.6), ellbogenL=(0.7, 0.4, -0.6), fussL=(0, -0.34, 0, 0, 0), fussR=(0, 0.06, 0, 12, 18)),
-        K(0.70, waffeR=(-0.06, -0.51, -0.23, 0, -0.95, -0.31)),
+        K(0.56, becken=(10, 0, 8), becken_pos=(0, -0.14, -0.16), ruecken=(14, 0, 8), kopf=(-10, 0, -8), waffeR=(-0.06, -0.52, -0.18, 0, -0.97, 0.08), ellbogenR=(-0.7, 0.4, -0.6), ellbogenL=(0.7, 0.4, -0.6), fussL=(0, -0.34, 0, 0, 0), fussR=(0, 0.06, 0, 12, 18)),
+        K(0.62, waffeR=(-0.06, -0.52, -0.18, 0, -0.97, 0.08)),
+        K(0.72, waffeR=(-0.06, -0.50, -0.15, 0, -0.97, 0.16)),
         K(1.00, **HAMMER_HALT, **NULL),
     ]),
     # Seelenschnitter (Glefe): aus der aufrechten Haltung mit beiden Händen fassen, über die rechte Schulter ausholen, schräg von rechts oben nach links unten durchziehen
