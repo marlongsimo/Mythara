@@ -126,6 +126,10 @@ BEWEGUNGEN += [
     ]),
 ]
 
+HAMMER_HALT = dict(waffeR=(-0.09, -0.40, -0.10, -0.12, -0.1, 1.0), faustR=1, faustL=1, greifL=0.18, ellbogenR=(-0.8, -0.2, -0.5), ellbogenL=(0.8, -0.2, -0.5))   # Kriegshammer vor dem Körper, Kopf oben, linke Hand unter der rechten
+RING_HALT = dict(waffeR=(-0.27, -0.18, -0.18, 0, -1, 0.2), faustR=1, ellbogenR=(-0.5, 0.5, -0.8))         # Wurfring an der rechten Hüfte, Steg nach vorn
+BUCH_DREH = 90                                                              # Unterarm so weit nach außen gedreht, dass die Handfläche (mit dem Buch) nach oben zeigt
+BUCH_HALT = dict(armR=(18, 14, 0), ellR=(74, BUCH_DREH), handR=(0, 0, 0), faustR=0.35)                  # Zauberbuch offen auf der Handfläche vor der rechten Brust
 SCHULTER = dict(waffeR=(-0.25, -0.05, 0.13, 0, 0.72, 0.7), faustR=1, faustL=0.45)   # Zweihänder liegt auf der rechten Schulter
 ANGEL = (-0.22, -0.36, -0.02, 0, -0.75, 0.66)                                # Angel schräg nach vorn oben
 SCHILD = dict(armL=(24, 10, 100), ellL=(80, 0), handL=(0, 0, 0), faustL=1)   # Schild beim Gehen vor Brust und Bauch, Oberkante unter dem Kinn
@@ -180,6 +184,47 @@ BEWEGUNGEN += [
         K(1.32, becken=(6, 0, 0), becken_pos=(0, -0.08, -0.10), ruecken=(16, 0, 4), kopf=(-8, 0, -4), waffeR=(-0.20, -0.40, 0.12, 0, -0.75, 0.66), ellbogenR=(-0.6, 0.4, -0.6), armL=(82, 10, 0), ellL=(6, 0), faustL=0, fussL=(0, -0.26, 0, 0, 0), fussR=(0, 0.06, 0, 10, 14)),
         K(1.55, waffeR=(-0.20, -0.41, 0.12, 0, -0.75, 0.66), armL=(84, 10, 0)),
         K(2.00, waffeR=(-0.28, -0.18, -0.08, 0, -0.12, 1), ellbogenR=(-0.5, 0.5, -0.8), faustL=0.2, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
+    ]),
+    # Nischenwaffen 40–65 (Nutzer 3.12., Konzept doku/konzepte/waffen-spezial.md): normale Angriffe
+    # Steingolem-Kriegshammer: beide Hände am Stiel (linke unter der rechten), über die rechte Schulter hoch ausholen, mit Ausfallschritt vor sich auf den Boden schmettern
+    ("hieb_hammer", 1.0, False, None, [
+        K(0.00, **HAMMER_HALT, **NULL),
+        K(0.34, becken=(-4, 0, -10), becken_pos=(0, 0.04, 0.0), ruecken=(-12, 0, -14), kopf=(6, 0, 14), waffeR=(-0.16, -0.10, 0.30, -0.2, 0.6, 0.75), ellbogenR=(-0.8, 0.3, 0.2), ellbogenL=(0.6, 0.2, 0.3), fussL=(0, -0.05, 0, 0, 0)),
+        K(0.44, waffeR=(-0.14, -0.06, 0.36, -0.15, 0.75, 0.6)),
+        K(0.56, becken=(14, 0, 8), becken_pos=(0, -0.14, -0.16), ruecken=(18, 0, 8), kopf=(-12, 0, -8), waffeR=(-0.06, -0.50, -0.22, 0, -0.95, -0.30), ellbogenR=(-0.7, 0.4, -0.6), ellbogenL=(0.7, 0.4, -0.6), fussL=(0, -0.34, 0, 0, 0), fussR=(0, 0.06, 0, 12, 18)),
+        K(0.70, waffeR=(-0.06, -0.51, -0.23, 0, -0.95, -0.31)),
+        K(1.00, **HAMMER_HALT, **NULL),
+    ]),
+    # Seelenschnitter (Glefe): aus der aufrechten Haltung mit beiden Händen fassen, über die rechte Schulter ausholen, schräg von rechts oben nach links unten durchziehen
+    ("hieb_glefe", 1.0, False, None, [
+        K(0.00, **AUFRECHT, **NULL, greifL=None, faustL=0.45, armL=(0, 0, 0), ellL=(0, 0)),
+        K(0.16, waffeR=(-0.20, -0.18, -0.05, -0.2, 0.3, 0.93), greifL=-0.30, faustL=1, ellbogenR=(-0.7, 0.4, -0.4), ellbogenL=(0.7, 0.2, -0.5)),
+        K(0.34, becken=(0, 0, -18), ruecken=(-8, 0, -24), kopf=(2, 0, 30), waffeR=(-0.24, -0.06, 0.16, -0.45, 0.55, 0.70), fussL=(0, -0.05, 0, 0, 0)),
+        K(0.52, becken=(8, 0, 14), becken_pos=(0, -0.14, -0.10), ruecken=(14, 0, 18), kopf=(-6, 0, -16), waffeR=(-0.04, -0.46, -0.04, 0.55, -0.70, -0.45), fussL=(0, -0.34, 0, 0, 0), fussR=(0, 0.05, 0, 12, 18)),
+        K(0.64, becken=(10, 0, 22), ruecken=(16, 0, 26), waffeR=(0.08, -0.36, -0.10, 0.85, -0.25, -0.45)),
+        K(0.84, waffeR=(-0.20, -0.18, -0.05, -0.2, 0.3, 0.93), **NULL),
+        K(0.88, greifL=None, armL=(28, 12, 0), ellL=(55, 0), faustL=0.6),
+        K(1.00, **AUFRECHT, armL=(0, 0, 0), ellL=(0, 0), faustL=0.45),
+    ]),
+    # Donnerrad (Wurfring): Rückhand-Wurf – Oberkörper nach links eindrehen, Ring vor die linke Brust, mit der Drehung nach rechts vorn schleudern
+    # und loslassen (das Spiel blendet den Ring in der Hand aus, solange er fliegt), offene Hand fängt ihn wieder
+    ("wurf_ring", 1.0, False, None, [
+        K(0.00, **RING_HALT, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
+        K(0.30, becken=(2, 0, 18), ruecken=(4, 0, 28), kopf=(0, 0, -26), waffeR=(0.10, -0.26, -0.02, -0.2, -0.4, 0.9), ellbogenR=(-0.3, 0.2, -0.9), armL=(20, 6, 0), ellL=(30, 0), fussL=(0, -0.05, 0, 0, 0)),
+        K(0.44, becken=(4, 0, -14), becken_pos=(0, -0.10, -0.05), ruecken=(8, 0, -20), kopf=(-4, 0, 18), waffeR=(-0.28, -0.50, 0.04, 0, -0.3, 0.95), ellbogenR=(-0.6, 0.3, -0.7), faustR=0.4, armL=(-14, 12, 0), ellL=(30, 0), fussL=(0, -0.24, 0, 0, 0), fussR=(0, 0.03, 0, 10, 12)),
+        K(0.56, waffeR=(-0.40, -0.38, 0.02, -0.3, -0.3, 0.9), faustR=0.0),
+        K(0.80, **{**RING_HALT, "faustR": 0.2}, **NULL, armL=(0, 0, 0), ellL=(0, 0)),
+        K(0.92, faustR=1),
+        K(1.00, faustR=1),
+    ]),
+    # Arkanum (Zauberbuch, rechte Hand – Nutzer 3.12.: der Zauber kommt aus dem Buch): Buch zum Lesen anheben, die linke Hand fährt über die Seiten,
+    # dann das Buch mit Ausfallschritt nach vorn stoßen, die Seiten zum Gegner – dort bricht der Zauber heraus (0,48 s)
+    ("zauber_buch", 1.0, False, None, [
+        K(0.00, **BUCH_HALT, **NULL, armL=(0, 0, 0), ellL=(0, 0), faustL=0.4),
+        K(0.30, armR=(30, 12, 0), ellR=(92, BUCH_DREH), kopf=(18, 0, 0), ruecken=(-4, 0, -6), armL=(40, -14, 0), ellL=(85, 0), faustL=0.1),
+        K(0.48, armR=(78, 4, 0), ellR=(20, BUCH_DREH), handR=(-30, 0, 0), ruecken=(10, 0, 8), becken_pos=(0, -0.08, -0.04), kopf=(-6, 0, 0), armL=(-10, 16, 0), ellL=(30, 0), fussL=(0, -0.22, 0, 0, 0), fussR=(0, 0.03, 0, 8, 10)),
+        K(0.66, armR=(79, 4, 0)),
+        K(1.00, **BUCH_HALT, **NULL, armL=(0, 0, 0), ellL=(0, 0), faustL=0.4),
     ]),
     # Dolchwurf: Hand neben den Kopf, nach vorn werfen und loslassen
     ("dolchwurf", 1.0, False, None, [
