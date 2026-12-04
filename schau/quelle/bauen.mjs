@@ -41,7 +41,10 @@ for (const [n, [titel, text]] of Object.entries(SZENEN)) {
 /* Shots einer Szene aus ihrer Quelle lesen (shots: { name: { ab, dauer, …, inhalt } }): [{ id, ab_s, dauer_s, was, quer }] – für die Wache (aufklappbare Links) */
 const shots = (n) => { const q = n === "kreuzwald" ? lies("kreuzwaldszene.ts") : lies(n + ".ts") /* die Spielfassung des Kreuzwalds hat ihre Shots im gemeinsamen Teil */, r = /\b(\w+): \{ ab: ([\d.]+), dauer: ([\d.]+),[^\n]*?inhalt: "([^"]*)"/g, out = []; let m;
   while ((m = r.exec(q))) out.push({ id: m[1], ab_s: Number(m[2]), dauer_s: Number(m[3]), was: m[4], quer: `${n}.html?auto=1&format=quer&shot=${m[1]}`, hoch: `${n}.html?auto=1&format=hoch&shot=${m[1]}` }); return out; };
-const heute = new Date().toISOString().slice(0, 10), datum = (n) => { try { return execSync(`git log --diff-filter=A --format=%cs -- schau/quelle/${n}.ts`, { cwd: Z + "..", encoding: "utf8" }).trim().split("\n").pop() || heute; } catch { return heute; } };
+/* Datum = letzte Änderung der Szene: ihre Quelle und die gemeinsamen Teile, die nur sie (und wenige) nutzen; nicht eingecheckte Änderungen zählen als heute */
+const heute = new Date().toISOString().slice(0, 10);
+const TEILE = (n) => [n + ".ts", ...(n.startsWith("kreuzwald") ? ["kreuzwaldszene.ts", "kampf.ts"] : []), ...(n.startsWith("fuchs_") ? ["fuchsszene.ts"] : []), ...(["hinterhalt", "grumhold", "rabe", "fuchs_kampf"].includes(n) ? ["kampf.ts"] : [])];
+const datum = (n) => { let d = ""; for (const t of TEILE(n)) { const f = `schau/quelle/${t}`; try { const offen = execSync(`git status --porcelain -- ${f}`, { cwd: Z + "..", encoding: "utf8" }).trim(); const e = offen ? heute : execSync(`git log -1 --format=%cs -- ${f}`, { cwd: Z + "..", encoding: "utf8" }).trim(); if (e > d) d = e; } catch { /* ohne git */ } } return d || heute; };
 writeFileSync(Z + "szenen.json", JSON.stringify({ hinweis: "Schau-Szenen zum Selbstfilmen (Figuren & 3D). Aufnahme: <datei>?auto=1&format=quer bzw. hoch (Einzelheiten in LIESMICH.md).",
   szenen: Object.entries(SZENEN).map(([n, [titel, text, dauer, art]]) => ({ id: n, datei: n + ".html", titel, beschreibung: text, dauer, art, datum: datum(n), quer: n + ".html?auto=1&format=quer", hoch: n + ".html?auto=1&format=hoch", shots: shots(n) })) }, null, 2) + "\n");
 console.log("schau:", Object.keys(SZENEN).length, "Szenen gebaut");
