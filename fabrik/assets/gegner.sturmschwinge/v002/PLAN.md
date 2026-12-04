@@ -1,17 +1,25 @@
-# Sturmschwinge v002 – Adlerkrieger mit Speer (vorgemerkt, Nutzer 4.12.)
+# Sturmschwinge v002 – Sturmadler in Rüstung (vorgemerkt, Nutzer 4.12.)
 
-Modell des Nutzers: `quelle/Gegner_Sturmschwinge.glb` (Adler_Rig, 31 Knochen, 10 Bewegungen; Liesmich und Vorschau daneben).
-Ersetzt v001 (gepanzerter Greif, 8 Knochen). Grün-gold wie bisher, Speer statt Krallen. Einbau ab 8.12. (Tokensparen bis 7.12.).
+Quelle (Nutzer, Spielformat): `quelle/Gegner_Sturmschwinge.glb` – 3.914 Dreiecke, 32 Knochen mit Spielnamen (boden, wurzel, fussziel.L/R,
+fluegel_*, schwinge_a–c.L/R, schwanz, kamm, schnabel_u), ein Material, 718 KB, 8 Bewegungen.
+Ersetzt v001. Der Adlerkrieger mit Speer (Blender) liegt nur zum Vergleich in `quelle_adlerkrieger_probe/`. Einbau ab 8.12.
 
-Zuordnung der Bewegungen (Spiel ← Modell):
-- kreisen, fliegen ← Fly_Forward (Kreisbahn macht das Spiel) · ruhe/am_boden ← Idle · gehen ← Walk
-- sturzflug ← Attack_Dive (2,4 s, Treffer ca. 1,23 s, ca. 1,9 m vor dem Ursprung; endet am Startpunkt)
-- landen ← Land · abheben ← Takeoff (neu nutzbar nach den 4 s am Boden)
-- angriff ← Attack_Stab (Speerstoß am Boden, Treffer ca. 0,43 s)
-- treffer ← Hit · tod ← Death (Absturz)
-- sturmböe ← fehlt, neu bauen (Flügelschlag nach vorn)
+Bewegungen im Modell (Dauer): am_boden 2,0 s · angriff 1,0 s · fliegen 1,0 s · kreisen 1,7 s · landen 1,3 s · sturzflug 1,4 s ·
+treffer 0,5 s · tod 1,9 s. Alle gekeyt (15–23 bewegte Knochen). Prüfung (Blender-Bilder): Seiten- und Flugansichten gut
+(großer goldener Hakenschnabel, geschichtete Federn, weiße Handschwingen, Eiskristalle, Schulterstacheln).
 
-Zu tun: sturmböe bauen; Flughöhe der Flug-Clips (1,6 m) an die bisherige anpassen (v001: rig_flieger flughoehe=4 im Modellmaßstab);
-Spielmaßstab so, dass er als Boss wirkt (Spannweite 4,2 m statt 5,5 m); Federn zusammenfassen, ca. 15.000 Dreiecke (Handy ca. 8.000),
-Texturen 1024 WebP, Meshopt; Prüfung in einer Szene; Datei img/figuren-echt3d/sturmschwinge3d(.mobil).glb tauschen (Integration).
-Hinweis an Integration: Grundangriff „Krallen“ → „Speerstoß“ (config.ts, Inhalt).
+Zuordnung (Spiel ← Modell), Mechanik siehe `realtime/shared/bosse.ts` (Sturzflug, Sturmböe, flug: true, landen):
+- kreisen/fliegen ← kreisen/fliegen · sturzflug ← sturzflug · landen ← landen · am_boden ← am_boden
+- angriff ← angriff (Krallen; **kein Speer im Modell**, Angriff bleibt „Krallen“, die Umbenennung in „Speerstoß“ entfällt)
+- treffer ← treffer · tod ← tod
+- abheben ← fehlt, neu bauen (Start vom Boden)
+- sturmböe (Rundum, schiebt 3 Felder) ← fehlt, neu bauen (Flügel weit, kräftige Schläge am Boden oder in der Luft)
+
+Befunde: Von vorn bei ausgebreiteten Flügeln wirken diese sehr dünn (Kante); Körper rund, Beine kurz – eher gedrungen. Wunsch des Nutzers
+offen: Gesicht grimmiger, mehr Kontrast Metall/Feder. In der Boss-Szene prüfen, wie er im Flug von unten aussieht (Spielersicht).
+Handy-Fassung nicht nötig (unter 4.000 Dreiecke). Transparenz: Material ist nicht blendend, die Durchsichtigkeit auf den Vorschaubildern
+scheint von sich überlagernden Federn zu kommen – im Spiel prüfen.
+
+Zu tun: abheben und sturmboe bauen; Trefferzeitpunkte messen (angriff, sturzflug); Höhe/Maßstab gegen v001 (MONSTER.sturmschwinge);
+Fingerprüfung entfällt (keine Hände); Prüfung in Szene sturmschwinge;
+Dateien img/figuren-echt3d/sturmschwinge3d(.mobil).glb tauschen (Integration).
