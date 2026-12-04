@@ -60,7 +60,7 @@ import { LichterWelt } from "./lichter3d";
 import { FischWelt, WurmWelt } from "./fischen3d";
 import { SPIEL_SYMBOLE } from "../../../shared/kartensymbole";
 import { splitternetzAn } from "../../../shared/splitternetz";
-import { steinAntippen, steinSymbole } from "../splitternetz";
+import { steinAntippen, steinSymbole, steinMarkeDa, steinSchluessel } from "../splitternetz";
 import { wegsteinMenue } from "../rahmen";
 import { ladenSymbole } from "../ladensymbole";
 import { HandwerkWelt } from "./handwerk3d";
@@ -168,7 +168,10 @@ export class Spielwelt3D implements WeltKern {
     await this.uebersetzen(); await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(null))));
     const warm = new URLSearchParams(location.search).get("vorwaermen") !== "0"; /* #139: die Gegner um den Startplatz vorladen, bevor der Ladeschirm geht; die übrigen festen Modelle danach */
     const vorab = warm ? this.vorwaermen([...new Set([...this.gegnerUm(this.ort.x, this.ort.y, HANDY ? START_GEGNER_HANDY : VORLADEN_WEIT), ...(HANDY ? [] : VORWAERMEN)])]) : Promise.resolve(); /* die übrigen festen Modelle erst nach „Welt bereit“ (unten) */
-    this.motor.ausbauDa = (m) => markeDa(m, stufenAn); addEventListener("ez-quest", () => this.stufenPruefen());
+    this.motor.ausbauDa = (m) => steinMarkeDa(m) ?? markeDa(m, stufenAn); addEventListener("ez-quest", () => this.stufenPruefen());
+    /* Etappe 1 (Wunsch des Nutzers 04.12.): gebundener Splitterstein je Spieler als eigenes Modell – Welt setzt „ausbau_bis: splitterstein_<id>“ am ungebundenen
+       und „ausbau: splitterstein_<id>“ am gebundenen Stein (splitternetz.ts steinMarkeDa); nach dem Binden neu zeichnen */
+    { let k = ""; const neu = () => { const n = steinSchluessel(); if (n !== k) { const erst = !k; k = n; if (!erst) this.motor.ausbauNeu(); } }; neu(); addEventListener("ez-inventar", neu); addEventListener("ez-splitterstein", neu); addEventListener("ez-quest", neu); }
     this.quest = new QuestWelt(this); this.sperrenNeu(); /* Quest 01 (shared/quest01.ts) */
     this.haendler = new HaendlerWelt(this); /* Händler am Marktplatz (shared/laeden.ts) */
     this.bank = new BankWelt(this); /* Bankmitarbeiter hinter den Bankschaltern (shared/bank.ts) */
