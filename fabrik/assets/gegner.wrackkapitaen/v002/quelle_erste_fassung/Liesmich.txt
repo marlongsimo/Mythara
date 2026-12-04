@@ -1,0 +1,25 @@
+Gegner: Wrackkapitän (Geist, Geistersäbel) – Probe
+==================================================
+Datei: Gegner_Wrackkapitaen.glb  (Blender 5.3, headless gebaut, nicht in einer Engine getestet)
+
+Größe: ca. 1,86 m (mit Dreispitz ca. 1,93 m), schwebt ca. 15 cm über dem Boden. Blickrichtung -Y, Z oben, Meter, 30 fps.
+Dreiecke: ca. 9.200 (Körper mit Kleidung 8.000, Dreispitz 860, Säbel 250). GLB ca. 2,2 MB.
+
+Aussehen: durchscheinend türkiser Geist, ganz in Geisterfarben – Dreispitz, weites Hemd mit Puffärmeln und
+offenem V-Kragen, weite Hose, Schärpe mit Knoten und Schnalle, Stulpenstiefel, langes zurückgebundenes Haar,
+Bart mit Zopf und Schnurrbart, hohle leuchtende Augen. Die Beine verblassen nach unten (Alpha im Textur-Alphakanal).
+Materialien (alle Alpha-Blend mit Eigenleuchten): Wrack_Geist (Körper, Textur 1024 RGBA + Normal),
+Wrack_Hut, Wrack_Saebel (Entermesser mit Korbbügel, hell leuchtend). Durchsichtige Materialien können in
+Engines Sortierfehler zeigen; Körper ist dafür ein einziges Mesh.
+
+Skelett "Wrack_Rig", 21 Knochen: Root, Hips, Spine, Chest, Neck, Head, je Seite Clavicle, UpperArm, LowerArm,
+Hand, UpperLeg, LowerLeg, Foot, dazu Sword (Kind von Hand_R). Ruhepose: A-Pose.
+
+Animationen (schwebend; Root hebt ca. 0,15 m an)
+  Idle          3,0 s  Schleife  schwebt auf und ab, wiegt sich, Säbel tief
+  Glide         1,2 s  Schleife  gleitet vorgebeugt, Beine schleifen nach
+  Attack_Slash  1,1 s            Säbel über die Schulter, Schräghieb (Treffer ca. 0,5 s)
+  Attack_Lunge  1,0 s            Stoß, schießt ca. 0,8 m vor und zurück (Treffer ca. 0,43 s; endet am Start)
+  Taunt         2,0 s            Säbelgruß vor dem Gesicht, zeigt dann auf den Spieler
+  Hit           0,5 s
+  Death         2,0 s            zuckt zurück, steigt auf und verweht (Root skaliert auf 0)

@@ -1,13 +1,12 @@
-# Wrackkapitän v002 – Geisterkapitän mit Säbel (vorgemerkt, Nutzer 4.12.)
+# Wrackkapitän v002 – Geisterkapitän mit Krummsäbel (vorgemerkt, Nutzer 4.12.)
 
-Modell des Nutzers: `quelle/Gegner_Wrackkapitaen.glb` (Wrack_Rig, 21 Knochen mit Sword an Hand_R, 7 Bewegungen, schwebt 0,15 m;
-Liesmich und Vorschau daneben). Ersetzt v001 (`wrackkapitaen3d`). Einbau ab 8.12. (Tokensparen bis 7.12.).
+Modell des Nutzers: `quelle/Gegner_Geisterkapitaen.glb` (zweite Fassung; Wrack_Rig, 21 Knochen, Sword an Hand_R, 7 Bewegungen,
+schwebt 0,1 m, ca. 13.100 Dreiecke, 8 MB mit 2048er Texturen; Liesmich, Vorschau, Bewegungsblatt daneben).
+Die erste Fassung (Matrose ohne Rock) liegt in `quelle_erste_fassung/` und wird nicht verwendet.
+Ersetzt v001 (`wrackkapitaen3d`). Einbau ab 8.12. (Tokensparen bis 7.12.).
 
-Aussehen ergänzen (mit dem Nutzer abgesprochen):
-- langer Geister-Kapitänsrock mit Schößen, Aufschlägen und Knöpfen (wie der kapitaensrock von v001), an das Rig gewichtet –
-  ohne Rock wirkt er wie ein Matrose
-- Leuchten verstärken, Gesicht weniger maskenhaft (Augenhöhlen tiefer, Glühen)
-- Durchsichtigkeit in der dunklen Kajüte prüfen (Sortierfehler, Verschwimmen); Körper notfalls deckender
+Aussehen ist jetzt in Ordnung: Gehrock mit Goldborten, Epauletten, zerfetzte Schöße (Alpha), Dreispitz mit Totenkopf, Rauschebart,
+Nebel am Boden. Nur prüfen: Durchsichtigkeit/Sortierfehler in der dunklen Kajüte (viele Alpha-Blend-Materialien), Nebel im Spiel.
 
 Zuordnung der Bewegungen (Spiel ← Modell), Mechanik siehe `realtime/shared/bosse.ts` (Säbelwirbel, Ruf, Geisterflut):
 - ruhe ← Idle · gehen/laufen ← Glide
@@ -17,5 +16,6 @@ Zuordnung der Bewegungen (Spiel ← Modell), Mechanik siehe `realtime/shared/bos
 - saebelwirbel (Rundumschlag) ← fehlt, neu bauen (Drehung im Schweben)
 - geisterflut (unter 30 %) ← fehlt, neu bauen (Arme hoch, Wasser beschwören)
 
-Zu tun: Rock und Bewegungen bauen; Texturen 1024 WebP; Meshopt; Handy-Fassung ca. 6.000 Dreiecke; Fingerprüfung;
-Spielmaßstab wie v001; Prüfung in der Kajüte; Dateien img/figuren-echt3d/wrackkapitaen3d(.mobil).glb tauschen (Integration).
+Zu tun: zwei Bewegungen bauen; Texturen 2048 → 1024 WebP (8 MB → 2–3 MB); Meshopt; Handy-Fassung ca. 7.000 Dreiecke
+(Mantelschöße/Fransen zusammenfassen); Fingerprüfung; Spielmaßstab wie v001; Prüfung in der Kajüte;
+Dateien img/figuren-echt3d/wrackkapitaen3d(.mobil).glb tauschen (Integration).
