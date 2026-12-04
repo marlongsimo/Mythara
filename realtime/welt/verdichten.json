@@ -164,10 +164,10 @@
   },
   "fl_201_225": {
    "schritt": "glutsande",
-   "bewuchs": 1412,
-   "gruppen": 632,
+   "bewuchs": 1491,
+   "gruppen": 677,
    "kleinigkeiten": 51,
-   "tiere": 0
+   "tiere": 3
   },
   "fl_186_211": {
    "schritt": "kueste",
@@ -443,6 +443,27 @@
    "x": 7432.7,
    "y": 6542.8,
    "region": "fl_231_198"
+  },
+  {
+   "id": "vd_tier_fl_201_225_1",
+   "tier": "Rind",
+   "x": 6454.1,
+   "y": 7207.7,
+   "region": "fl_201_225"
+  },
+  {
+   "id": "vd_tier_fl_201_225_2",
+   "tier": "Schaf",
+   "x": 6484.0,
+   "y": 7230.7,
+   "region": "fl_201_225"
+  },
+  {
+   "id": "vd_tier_fl_201_225_3",
+   "tier": "Huhn",
+   "x": 6514.7,
+   "y": 7370.6,
+   "region": "fl_201_225"
   },
   {
    "id": "vd_tier_fl_186_211_1",

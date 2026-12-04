@@ -155,6 +155,23 @@
    ]
   },
   {
+   "id": "weidenhain_linde",
+   "ort": "Weidenhain",
+   "region": "weidenhain",
+   "stein": [
+    6454.5,
+    6682.5
+   ],
+   "ankunft": [
+    6452.5,
+    6684.5
+   ],
+   "interaktion": [
+    6454.5,
+    6684.1
+   ]
+  },
+  {
    "id": "kielmund",
    "quest_stein": "kielmund_wegstein",
    "region": "fl_186_225",
