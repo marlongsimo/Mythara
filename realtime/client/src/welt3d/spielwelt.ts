@@ -10,11 +10,11 @@
  * Standard seit 22.11.2026 – ?welt3d=0 schaltet auf einem Gerät zurück in die 2D-Welt (gemerkt), ?welt3d=1 wieder in die 3D-Welt.
  */
 import { arbeitMelden, arbeitVon } from "../arbeit";
-import { weltBetreten, splitterBinden, jagdFragen, ladezeitMelden, bildzeitSenden, bossWahlBitten, chatSystem, fluestern, ichName, untersuchtMelden, mitKonto, weltIch, questGeladen, questStandB } from "../welt";
+import { weltBetreten, splitterBinden, ladezeitMelden, bildzeitSenden, bossWahlBitten, chatSystem, fluestern, ichName, untersuchtMelden, mitKonto, weltIch, questGeladen, questStandB } from "../welt";
 import { markeDa, stufenSchluessel } from "../../../shared/stadtstufen";
 import { schalterAn } from "../../../shared/quests";
 import { SPRUENGE, INSTANZEN } from "../../../shared/bosse";
-import { etappe1An } from "../../../shared/etappe1"; /* splitternetzAn/jagdAn hängen beide an ETAPPE1_AN – ohne shared/jagd.ts (zieht weltzonen in den Client) */
+import { etappe1An } from "../../../shared/etappe1"; /* splitternetzAn hängt an ETAPPE1_AN */
 /** Etappe 1 im Browser vor dem Livegang testen: ?etappe1=an (der Server braucht seine Schalter ebenso) */
 const etappeTest = (): string | undefined => { try { const v = new URLSearchParams(location.search).get("etappe1"); return v === "an" || v === "aus" ? v : undefined; } catch { return undefined; } };
 import { imFeld } from "../../../shared/boss";
@@ -393,10 +393,9 @@ export class Spielwelt3D implements WeltKern {
           if (I) { bossWahlFenster(I, (wahl) => { void bossWahlBitten(I.id, wahl).then((ok) => { if (ok && !this.gesperrt) this.springen(ziel[0], ziel[1]); }); }); return; }
           this.springen(ziel[0], ziel[1]); } }; }
     if (tat) return { text: anschluss3D.knopf(tat, knopf || "Betreten"), tat: () => anschluss3D.tat(tat, this) };
-    /* Etappe 1 (Welt 04.12.: art „lesen“, daten.art splitterstein/jagdtafel): binden bzw. Tafel – solange der Schalter aus ist, nur ansehen */
+    /* Etappe 1 (Welt 04.12.: art „lesen“, daten.art splitterstein, daten.stein): binden – solange der Schalter aus ist, nur ansehen. Jagdtafeln: claude/etappe1-inhalt */
     const dArt = a.daten && typeof a.daten.art === "string" ? a.daten.art : "";
     if (dArt === "splitterstein" && etappe1An(etappeTest()) && typeof a.daten!.stein === "string") { const id = a.daten!.stein as string; return { text: "Binden", tat: () => splitterBinden(id) }; }
-    if (dArt === "jagdtafel" && etappe1An(etappeTest()) && typeof a.daten!.tafel === "string") { const id = a.daten!.tafel as string; return { text: "Jagdtafel", tat: () => jagdFragen("tafel", { id }) }; }
     if (text) return { text: "Ansehen", tat: () => { const el = $("#ez-dorf-hilfe"); el.textContent = text; el.style.display = ""; } };
     return null;
   }
