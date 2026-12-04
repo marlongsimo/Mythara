@@ -137,6 +137,7 @@ TESTS=(
   schmuck
   lagerschein
   splitternetz
+  splitternetz-modell
   lagerschein
   schmuck
   jagd
