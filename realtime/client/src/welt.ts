@@ -211,12 +211,10 @@ export function wurmBitten(tat: "start" | "stop", id?: string): void { if (tat =
 /** Etappe 1: Jagdaufträge – Nachricht an den Server ({t:"jagd", tat, …}) */
 export function jagdSenden(m: { tat: "tafel"; id: string } | { tat: "waehlen"; nr: number } | { tat: "abbrechen" } | { tat: "tauschen"; id: string } | { tat: "stand" }): void { senden({ t: "jagd", ...m }); }
 /** Etappe 1: Splitterstein binden (250 Splitter, Server prüft Nähe und Preis) */
-export function steinBinden(id: string): void { senden({ t: "splitterstein", id }); }
+export function steinBinden(id: string): void { stelleMelden(); senden({ t: "splitterstein", id }); } /* stelleMelden: der Server prüft die Nähe zum Stein (Systeme 04.12.) */
 export function wegsteinReiben(ziel: string): void { stelleMelden(); senden({ t: "wegstein", ziel }); }
 /** Etappe 1: Reise-Schmuck reiben (Amulett der Wacht) – angelegt ({ platz }) oder aus dem Rucksack ({ fach }); der Server prüft Ladungen, Kampf und Pause */
 export function schmuckReiben(ziel: string, wo: { platz: string } | { fach: number } | { i: number }): void { stelleMelden(); senden({ t: "schmuck", ziel, ...wo }); }
-/** Etappe 1: Splitterstein binden (server welt.ts „splitterstein“, Antwort als Chat und Ereignis ez-splitterstein) */
-export function splitterBinden(id: string): void { stelleMelden(); senden({ t: "splitterstein", id }); }
 /** Fähre (#49): übersetzen – der Server prüft Anleger und Schalter und antwortet mit { t: "faehre", ok, … } */
 /* ───────── #209 Update-Ablauf: Stand für die Oberfläche (Countdown-Band) ─────────
  * Ereignis „ez-update“ (detail: UpdateStand) bei jeder Nachricht des Servers: stufe „countdown“ (15 min vorher, auch beim Anmelden mitten im Countdown),
