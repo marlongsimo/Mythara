@@ -176,8 +176,8 @@
    "quest_stein": "kielmund_wegstein",
    "region": "fl_186_225",
    "stein": [
-    6420.5,
-    7371.5
+    6420,
+    7371
    ]
   },
   {
@@ -185,8 +185,8 @@
    "quest_stein": "steinhag_wegstein",
    "region": "fl_216_183",
    "stein": [
-    6984.5,
-    5889.5
+    6984,
+    5889
    ]
   }
  ],

@@ -638,16 +638,17 @@
   {
    "id": "ort_d_waldweg_91",
    "objekt": "hoehle_felswand_01",
-   "x": 6538.11,
-   "y": 6584.52,
-   "s": 0.33
+   "x": 6567.1,
+   "y": 6588.4,
+   "s": 0.4,
+   "spiegeln": true
   },
   {
    "id": "ort_d_waldweg_92",
    "objekt": "hoehle_felswand_01",
-   "x": 6570.96,
-   "y": 6584.38,
-   "s": 0.43
+   "x": 6538.11,
+   "y": 6584.52,
+   "s": 0.33
   },
   {
    "id": "ort_d_waldweg_93",
