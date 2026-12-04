@@ -190,7 +190,7 @@ lies("nordklippen", ORTE.nordklippen[0], ORTE.nordklippen[1] + 41.6, "Die Nordkl
 const stationen = [], reisende = [];
 { /* Stationen (Objekte; die Stationen selbst trägt Systeme ein): Esse und Amboss am Bergwerk, Herd an der Alm, Feuer an der Passwacht, Kessel an der Einsiedelei */
   ding("dorf_schmiede_01", BX + 13, BY + 15, { id: "bergwerk_schmiede" }); lies("bergwerk_schmiede", BX + 14.5, BY + 16.4, "Die Schmiede am Stollen: Esse und Amboss, damit die Bergleute ihre Hacken gleich vor Ort richten.");
-  stationen.push({ id: "esse_bergwerk", station: "esse", x: BX + 14.5, y: BY + 16 }, { id: "amboss_bergwerk", station: "amboss", x: BX + 12, y: BY + 16 });
+  stationen.push({ id: "esse_bergwerk", station: "esse", x: BX + 13 - 1.6, y: BY + 15 - 2.2 }, { id: "amboss_bergwerk", station: "amboss", x: BX + 13 + 1.4, y: BY + 15 - 2.4 });   /* #228: am Modell (dorf_schmiede_01), nicht in der Tür */
   const [ax, ay] = ORTE.alm; ding("hand_herd_01", ax - 12, ay + 6, { id: "alm_herd" }); stationen.push({ id: "herd_alm", station: "herd", x: ax - 12, y: ay + 7.4 });
   const [px, py] = PASS; ding("dorf_festfeuer_01", px - 3, py + 5, { id: "passwacht_feuer" }); stationen.push({ id: "feuer_passwacht", station: "feuer", x: px - 3, y: py + 6.6 });
   const [ex, ey] = ORTE.einsiedelei; ding("hand_kessel_01", ex - 4, ey + 4, { id: "einsiedelei_kessel" }); stationen.push({ id: "kessel_einsiedelei", station: "kessel", x: ex - 4, y: ey + 5.4 });

@@ -95,6 +95,19 @@
    "daten": {
     "text": "Altes Gemäuer. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
    }
+  },
+  {
+   "id": "splitterstein_graufurt",
+   "art": "lesen",
+   "x": 21.5,
+   "y": 109.1,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "art": "splitterstein",
+    "stein": "graufurt",
+    "text": "Der Splitterstein von Graufurt."
+   }
   }
  ],
  "ausgaenge": [],
