@@ -63,7 +63,7 @@ export function seite({ titel, beschreibung = "", pfad = "/wiki/", brot = [], ar
   <a class="wname" href="/wiki/">Riftmere <small>WIKI</small></a>
   <div class="wsuche" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
     <input id="wsuche" type="search" placeholder="Suchen: Gegenstand, Gegner, Quest …" autocomplete="off" aria-label="Wiki durchsuchen" aria-controls="wtreffer"><ul id="wtreffer" hidden></ul></div>
-  <nav class="wnav" aria-label="Bereiche">${nav}<a href="/">Zum Spiel</a></nav>
+  <nav class="wnav" aria-label="Bereiche">${nav}<a href="/">Riftmere spielen</a></nav>
 </div></header>
 <main class="wseite">
 ${brot.length ? `<p class="brot"><a href="/wiki/">Wiki</a>${brot.map((b) => ` › ${b.u ? `<a href="${esc(b.u)}">${esc(b.t)}</a>` : esc(b.t)}`).join("")}</p>` : ""}
@@ -71,7 +71,7 @@ ${brot.length ? `<p class="brot"><a href="/wiki/">Wiki</a>${brot.map((b) => ` �
 ${inhalt}
 </article>
 </main>
-<footer class="wfuss"><span>Automatisch aus den Spieldaten erzeugt – immer auf dem Stand des Spiels · <a href="/">riftmere.de</a> · <a href="/impressum.html">Impressum</a></span></footer>
+<footer class="wfuss"><span>Automatisch aus den Spieldaten erzeugt – immer auf dem Stand des Spiels · <a href="/">Riftmere spielen</a> · <a href="/impressum.html">Impressum</a></span></footer>
 <script src="/wiki/suche.js" defer></script>
 </body>
 </html>
