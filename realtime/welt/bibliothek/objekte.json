@@ -18691,6 +18691,96 @@
     "fest": true
    },
    "hinweis": "Magie (blau, Stern)"
+  },
+  {
+   "id": "splitterstein",
+   "name": "Splitterstein",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_splitterstein.webp",
+   "groesse": [
+    100,
+    135
+   ],
+   "anker": [
+    0.455,
+    0.9259
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.75
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (claude/tender-heisenberg-bruby2 → claude/etappe1-inhalt), Etappe 1 Splitternetz; 2,2 m, Fuß im Ursprung, Vorderseite +z",
+   "modell3d": {
+    "url": "img/objekte3d/wahrzeichen/splitterstein.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "splitterstein_gebunden",
+   "name": "Splitterstein (gebunden)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_splitterstein_gebunden.webp",
+   "groesse": [
+    100,
+    135
+   ],
+   "anker": [
+    0.455,
+    0.9259
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.75
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, Etappe 1: gebundene Fassung (Animation „kreisen“, drei Kristalle, 8 s) – die Oberfläche schaltet je Spieler um",
+   "modell3d": {
+    "url": "img/objekte3d/wahrzeichen/splitterstein_gebunden.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "jagdtafel",
+   "name": "Jagdtafel",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_jagdtafel.webp",
+   "groesse": [
+    104,
+    134
+   ],
+   "anker": [
+    0.4952,
+    0.9254
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -0.85,
+    "y": -0.25,
+    "b": 1.7,
+    "h": 0.5
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (claude/tender-heisenberg-bruby2 → claude/etappe1-inhalt), Etappe 1 Jagdtafeln; ~2,1 m (Geweih 2,6 m), Dach 1,95 m breit, Pfosten x ±0,78, Tiefe ~0,5",
+   "modell3d": {
+    "url": "img/objekte3d/wahrzeichen/jagdtafel.glb",
+    "wind": 0,
+    "fest": true
+   }
   }
  ]
 }

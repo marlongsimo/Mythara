@@ -142,6 +142,19 @@
    "daten": {
     "text": "Jagdlager. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
    }
+  },
+  {
+   "id": "jagdtafel_weidenhain",
+   "art": "lesen",
+   "x": 60.5,
+   "y": 35.7,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "art": "jagdtafel",
+    "tafel": "jagdtafel_weidenhain",
+    "text": "Die Jagdtafel von Weidenhain."
+   }
   }
  ],
  "ausgaenge": [],
