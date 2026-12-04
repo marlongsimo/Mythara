@@ -23,6 +23,13 @@ export function steinSymbole(): { s: string; x: number; y: number; region: strin
   return SPLITTERSTEINE.filter(steinGesetzt).map((st) => { const f = steinIstFrei(st); return { s: f ? "splitterstein_gebunden" : "splitterstein", x: st.x!, y: st.y! - 2, region: st.region, n: `Splitterstein ${st.name}${f ? " (gebunden)" : ""}` }; }); }
 export const STEIN_SYMBOL_NAMEN: Record<string, string> = { splitterstein: "Splitterstein", splitterstein_gebunden: "Splitterstein (gebunden)" };
 
+/** Modell je Spieler (motor.ausbauDa): Marke „ab|bis“ mit splitterstein_<id> – ab: nur gebunden sichtbar, bis: nur ungebunden. Sonst undefined (andere Marken) */
+export function steinMarkeDa(m: string | undefined): boolean | undefined {
+  if (!m || !m.includes("splitterstein_")) return undefined; const [ab, bis] = m.split("|"), frei = (x: string) => { const st = splitterstein(x.slice("splitterstein_".length)); return Boolean(st && splitternetzAn() && steinIstFrei(st)); };
+  if (ab && ab.startsWith("splitterstein_") && !frei(ab)) return false; if (bis && bis.startsWith("splitterstein_") && frei(bis)) return false; return true; }
+/** Ändert sich, sobald ein Stein gebunden wird (dann zeichnet die Welt neu) */
+export const steinSchluessel = (): string => (splitternetzAn() ? SPLITTERSTEINE.map((st) => (steinIstFrei(st) ? 1 : 0)).join("") : "");
+
 /** Stein in der Welt angetippt: Binden oder Reisen */
 export function steinAntippen(id: string, reisen: () => void): void {
   const st = splitterstein(id); if (!st) return;
