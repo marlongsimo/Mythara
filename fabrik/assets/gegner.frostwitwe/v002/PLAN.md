@@ -1,22 +1,21 @@
-# Frostwitwe v002 – Eismagierin mit Sternenstab (vorgemerkt, Nutzer 4.12.)
+# Frostwitwe v002 – Eishexe in Plattenrobe (vorgemerkt, Nutzer 4.12.)
 
-Modell des Nutzers: `quelle/Gegner_Frostwitwe.glb` (Frost_Rig, 23 Knochen mit Staff, Spell, Lance; 6 Bewegungen;
-Liesmich und Vorschau daneben). Ersetzt v001 (`frostwitwe3d`). Einbau ab 8.12. (Tokensparen bis 7.12.).
+Quelle (Nutzer, Spielformat): `quelle/Gegner_Frostwitwe.glb` – 3.313 Dreiecke, 40 Knochen mit Spielnamen (boden, wurzel, fussziel.L/R,
+stab, stern, zopf_a/b, aermel.L/R, finger_a, rock_h/v, scherbe_a–c), ein Material, 653 KB, 6 Bewegungen.
+Ersetzt v001 (`frostwitwe3d`, Aktionen gehen/nova/ruhe/tod/treffer/zauber – dieselben Namen, direkter Tausch).
+Die Blender-Probe (Sternenmagierin mit Goldmanschetten) liegt nur zum Vergleich in `quelle_blender_probe/`. Einbau ab 8.12.
 
-Aussehen überarbeiten (mit dem Nutzer abgesprochen):
-- Hände sichtbar machen, Goldmanschetten schmal (wirken jetzt wie gelbe Fäustlinge)
-- Farben kälter: Eisblau, Weiß, Silber statt Gold; nur wenige Sterne behalten (Beute Sternenszepter passt dazu)
-- Witwenschleier (Eis oder dunkler Tüll), ggf. Eiskrone
-- Robensaum vereist (Eiszapfen, auslaufender Reif), Silhouette weniger kegelförmig; Gesicht ausdrucksvoller
-- Frostnebel am Boden als Effekt (Integration/Oberfläche, falls nicht im Modell)
+Bewegungen im Modell (Dauer): ruhe 2,7 s · gehen 1,7 s · nova 1,7 s · zauber 1,4 s · treffer 0,5 s · tod 2,4 s.
+Alle gekeyt (22–29 bewegte Knochen). Prüfung (Blender-Bilder): `nova` Stab hoch, `zauber` Stab auf das Ziel, `tod` sackt zusammen
+und fällt zur Seite; Platten und Kristalle bleiben beisammen.
 
-Zuordnung der Bewegungen (Spiel ← Modell), Mechanik siehe `realtime/shared/bosse.ts` (Eisfeld, Frostnova, Eissplitter-Wächter):
-- ruhe ← Idle · gehen ← Walk
-- angriff (Eislanze) ← Cast_Eislanze (Wurf ca. 0,9 s, Lanze dort ausblenden, Geschoss vom Spiel)
-- nova ← Attack_Frostnova (Wirkung ca. 0,77 s)
-- treffer ← Hit · tod ← Death
-- zauber (Eisfeld am Ziel) ← fehlt, neu bauen (Stab auf den Spieler richten)
-- ruf (Eissplitter-Wächter ab 60 %) ← fehlt, neu bauen (Hand über den Boden, Splitter wachsen)
+Zuordnung (Spiel ← Modell), Mechanik siehe `realtime/shared/bosse.ts` (Eisfeld, Frostnova, Eissplitter-Wächter bei 60 %):
+- ruhe/gehen ← ruhe/gehen · zauber (Eisfeld, Grundangriff Eislanze) ← zauber · nova (Frostnova) ← nova · treffer/tod ← treffer/tod
+- ruf (zwei Eissplitter-Wächter) ← fehlt, neu bauen (Hand/Stab zum Boden, Splitter wachsen; `scherbe_a–c` bieten sich an)
 
-Zu tun: Aussehen und Bewegungen; Texturen 1024 WebP; Meshopt; Handy-Fassung ca. 6.000 Dreiecke; Fingerprüfung;
-Spielmaßstab wie v001; Prüfung in der Eishöhle; Dateien img/figuren-echt3d/frostwitwe3d(.mobil).glb tauschen (Integration).
+Aussehen: Wünsche aus der Besprechung erfüllt (Hände sichtbar, kalte Farben mit dünnen Goldkanten, vereister Saum, Kristallkragen, Stab mit
+Eiskristall). Offen/zu prüfen: kein Schleier vor dem Gesicht (Frostschleier-Rüstung greift das Motiv auf); Brustplatte wirkt klobig;
+Rückseite sehr dunkel – in der Eishöhle Silhouette prüfen, ggf. Kanten stärker leuchten lassen.
+
+Zu tun: `ruf` bauen; Trefferzeitpunkte messen (zauber, nova: Lanzenwurf/Wirkung); Höhe/Maßstab gegen v001 (MONSTER.frostwitwe.hoehe 150);
+Handy-Fassung nicht nötig; Prüfung in der Eishöhle; Dateien img/figuren-echt3d/frostwitwe3d(.mobil).glb tauschen (Integration).
