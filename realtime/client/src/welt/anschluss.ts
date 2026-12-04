@@ -13,6 +13,7 @@ import { jagdAn } from "../../../shared/jagd";
 import { nachWeltBereit } from "../ladezeit";
 import { fremdeArbeit } from "../arbeit";
 import { SPIEL_SYMBOLE, SPIEL_SYMBOL_NAMEN } from "../../../shared/kartensymbole";
+import { steinSymbole, STEIN_SYMBOL_NAMEN } from "../splitternetz";
 import { ladenSymbole, LADEN_SYMBOL_NAMEN } from "../ladensymbole";
 import { eigenesLevel } from "../skills";
 import { WELT, Welt, weltDatei } from "./welt";
@@ -221,7 +222,7 @@ function regionBetreten(s: WeltKern, id: string, ux: number, uy: number, b: numb
 /** Die Übersichtskarte öffnen: Regionen aus dem Weltindex (gesperrte sind dort schon entfernt), die eigene Stelle läuft mit */
 function karteZeigen(s: WeltKern) {
   const idx = (s as unknown as { index?: { chunkFelder: number; regionen: Record<string, { region: { id: string; name: string; ursprung: number[]; chunks: number[] } }> } }).index; if (!idx) return;
-  uebersicht({ daten: WELT.daten, stand: WELT.stand, chunkFelder: idx.chunkFelder || 32, karte: (idx as unknown as { karte?: WeltkarteOpts["karte"] }).karte, symbolNamen: { ...SPIEL_SYMBOL_NAMEN, ...LADEN_SYMBOL_NAMEN, ...((idx as unknown as { kartensymbole?: Record<string, string> }).kartensymbole || {}) }, symbolBild: WELT.bild + "img/karte/symbole/", regionen: Object.values(idx.regionen).map((r) => ({ ...r.region, symbole: ((w) => [...w, ...SPIEL_SYMBOLE.filter((q) => q.region === r.region.id), ...ladenSymbole(w).filter((q) => { const C = idx.chunkFelder || 32, u = r.region.ursprung, c = r.region.chunks; return q.x >= u[0] * C && q.x < (u[0] + c[0]) * C && q.y >= u[1] * C && q.y < (u[1] + c[1]) * C; })]) /* Läden nach der Fläche der Region (ihre Kennung aus WELTKAMPF passt nicht immer zum Weltindex) */((r as unknown as { symbole?: { s: string; x: number; y: number }[] }).symbole || []) })).filter((R) => !WELT.gesperrteRegionen.includes(R.id) && !(R as { ebene?: string }).ebene),
+  uebersicht({ daten: WELT.daten, stand: WELT.stand, chunkFelder: idx.chunkFelder || 32, karte: (idx as unknown as { karte?: WeltkarteOpts["karte"] }).karte, symbolNamen: { ...SPIEL_SYMBOL_NAMEN, ...STEIN_SYMBOL_NAMEN, ...LADEN_SYMBOL_NAMEN, ...((idx as unknown as { kartensymbole?: Record<string, string> }).kartensymbole || {}) }, symbolBild: WELT.bild + "img/karte/symbole/", regionen: Object.values(idx.regionen).map((r) => ({ ...r.region, symbole: ((w) => [...w, ...SPIEL_SYMBOLE.filter((q) => q.region === r.region.id), ...[...ladenSymbole(w), ...steinSymbole()].filter((q) => { const C = idx.chunkFelder || 32, u = r.region.ursprung, c = r.region.chunks; return q.x >= u[0] * C && q.x < (u[0] + c[0]) * C && q.y >= u[1] * C && q.y < (u[1] + c[1]) * C; })]) /* Läden nach der Fläche der Region (ihre Kennung aus WELTKAMPF passt nicht immer zum Weltindex) */((r as unknown as { symbole?: { s: string; x: number; y: number }[] }).symbole || []) })).filter((R) => !WELT.gesperrteRegionen.includes(R.id) && !(R as { ebene?: string }).ebene),
     ich: () => (s.ort ? { x: s.ort.x, y: s.ort.y } : null), hier: () => s.hier, namen: ORTSNAMEN });
 }
 

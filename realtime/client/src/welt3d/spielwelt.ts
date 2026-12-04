@@ -59,6 +59,9 @@ import { KraeuterWelt } from "./kraeuter3d";
 import { LichterWelt } from "./lichter3d";
 import { FischWelt, WurmWelt } from "./fischen3d";
 import { SPIEL_SYMBOLE } from "../../../shared/kartensymbole";
+import { splitternetzAn } from "../../../shared/splitternetz";
+import { steinAntippen, steinSymbole } from "../splitternetz";
+import { wegsteinMenue } from "../rahmen";
 import { ladenSymbole } from "../ladensymbole";
 import { HandwerkWelt } from "./handwerk3d";
 import { bankZeigen } from "../bank";
@@ -380,6 +383,7 @@ export class Spielwelt3D implements WeltKern {
     const v = this.vorhaben; if (v) { if (v.da()) { this.vorhaben = null; if (!this.gesperrt) v.tat(); } else if (!this.pfad.length && !this.schrittZiel) this.vorhaben = null; }
   }
   interaktion(a: Interaktion): { text: string; tat: () => void } | null {
+    if (splitternetzAn() && a.daten && a.daten.art === "splitterstein" && typeof a.daten.stein === "string") { const id = a.daten.stein; return { text: "Splitterstein", tat: () => steinAntippen(id, () => wegsteinMenue()) }; } /* Etappe 1: Splitternetz (client/src/splitternetz.ts) */
     const text = a.daten && typeof a.daten.text === "string" ? a.daten.text : "", tat = a.daten && typeof a.daten.tat === "string" ? a.daten.tat : "", knopf = a.daten && typeof a.daten.knopf === "string" ? a.daten.knopf : "";
     const ziel = a.daten && Array.isArray(a.daten.ziel) && a.daten.ziel.length === 2 ? (a.daten.ziel as number[]) : null;
     if (jagdAn() && (jagdtafel(a.id) || (a.art as string) === "jagdtafel" || (a.daten && a.daten.art === "jagdtafel"))) { const id = (a.daten && typeof a.daten.tafel === "string" && a.daten.tafel) || a.id; return { text: "Jagdtafel", tat: () => jagdSenden({ tat: "tafel", id }) }; } /* Etappe 1: Jagdaufträge (client/src/jagd.ts) */

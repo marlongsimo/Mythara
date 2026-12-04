@@ -15,6 +15,7 @@ const ARTEN: { id: string; text: string; ab: number; sym: string[] }[] = [
   { id: "orte", text: "Orte", ab: 0, sym: [] },
   { id: "bank", text: "Bank", ab: 0, sym: ["bank"] },
   { id: "dungeon", text: "Dungeon · Boss", ab: 0, sym: ["dungeon"] },
+  { id: "stein", text: "Splittersteine", ab: 0, sym: ["splitterstein", "splitterstein_gebunden"] }, /* Etappe 1: Splitternetz */
   { id: "laden", text: "Läden", ab: 1, sym: ["handwerkshaendler", "waffenhaendler", "ausruestungshaendler", "traenkehaendler", "essenhaendler", "troedler", "friseur", "taverne", "faehre"] }, /* 02.12.: alle Läden aus shared/laeden.ts (ladensymbole.ts) */
   { id: "handwerk", text: "Handwerk", ab: 1, sym: ["amboss", "ofen", "werkbank", "bindestein"] },
   { id: "kochen", text: "Kochstellen", ab: 1, sym: ["kochstelle"] }, /* Wunsch des Nutzers (28.11.): Feuerstellen und Herde – Daten trägt Integration ein ({ s: "kochstelle", x, y }) */
