@@ -135,7 +135,6 @@ async function verbinden() { if (verbindet || ws) return; verbindet = true; /* n
     else if (m.t === "faehre") window.dispatchEvent(new CustomEvent("ez-faehre", { detail: m }));
     else if (m.t === "schiff") window.dispatchEvent(new CustomEvent("ez-schiff", { detail: m }));
     else if (m.t === "todeshaufen") window.dispatchEvent(new CustomEvent("ez-todeshaufen", { detail: m })); /* A3 Tod: eigene Todeshaufen { liste: [{ id, x, y, region, offenAb, bis, n }], neu? } – Karte (Oberfläche) */ /* Schiffslinien (Ausgabe 2): Ziele oder Überfahrt (welt3d/schiffe3d.ts) */ /* Fähre (#49): Antwort des Servers (welt/anschluss.ts) */
-    else if (m.t === "splitterstein") { if (m.text) chatSystem(String(m.text)); window.dispatchEvent(new CustomEvent("ez-splitterstein", { detail: m })); } /* Etappe 1: Stein gebunden { ok, id, name?, text } */
     else if (m.t === "wegstein") window.dispatchEvent(new CustomEvent("ez-wegstein", { detail: m })); /* Wegstein: Antwort des Servers (welt/anschluss.ts) */
     else if (m.t === "handwerk") window.dispatchEvent(new CustomEvent("ez-handwerk", { detail: m })); /* Handwerk an den Werkstätten (welt3d/handwerk3d.ts) */
     else if (m.t === "update") { updateLetzt = { ...(m as unknown as UpdateStand), versatz: Number(m.jetzt) - Date.now() }; window.dispatchEvent(new CustomEvent("ez-update", { detail: updateJetzt() })); } /* #209 Update-Countdown (Band: Oberfläche) */
@@ -207,8 +206,6 @@ export function fischBitten(tat: "start" | "stop" | "stroemung", id?: string): v
 export function wurmBitten(tat: "start" | "stop", id?: string): void { if (tat === "start") stelleMelden(); senden({ t: "wurm", tat, ...(id ? { id } : {}) }); }
 /** Wegstein reiben: der Server prüft Ziel, Ladung, Kampf und Abklingzeit und antwortet mit „wegstein“ */
 export function wegsteinReiben(ziel: string): void { stelleMelden(); senden({ t: "wegstein", ziel }); }
-/** Etappe 1: Splitterstein binden (server welt.ts „splitterstein“, Antwort als Chat und Ereignis ez-splitterstein) */
-export function splitterBinden(id: string): void { stelleMelden(); senden({ t: "splitterstein", id }); }
 /** Fähre (#49): übersetzen – der Server prüft Anleger und Schalter und antwortet mit { t: "faehre", ok, … } */
 /* ───────── #209 Update-Ablauf: Stand für die Oberfläche (Countdown-Band) ─────────
  * Ereignis „ez-update“ (detail: UpdateStand) bei jeder Nachricht des Servers: stufe „countdown“ (15 min vorher, auch beim Anmelden mitten im Countdown),
