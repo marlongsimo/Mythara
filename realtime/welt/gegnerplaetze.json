@@ -49864,13 +49864,13 @@
    "region": "fl_201_225",
    "land": "Die Glutsande",
    "x": 6887.5,
-   "y": 7436.5,
+   "y": 7437.5,
    "gegner": [
-    "hochlandwidder"
+    "steppenwolf"
    ],
-   "modell": "hochlandwidder",
+   "modell": "steppenwolf",
    "anzahl": 1,
-   "stufe": 52,
+   "stufe": 46,
    "gelaende": "wiese",
    "quelle": "vorhanden (Systeme)"
   },
@@ -49894,13 +49894,13 @@
    "region": "fl_201_225",
    "land": "Die Glutsande",
    "x": 6887.5,
-   "y": 7436.5,
+   "y": 7437.5,
    "gegner": [
-    "hochlandwidder"
+    "steppenwolf"
    ],
-   "modell": "hochlandwidder",
+   "modell": "steppenwolf",
    "anzahl": 1,
-   "stufe": 52,
+   "stufe": 46,
    "gelaende": "wiese",
    "quelle": "vorhanden (Systeme)"
   },
@@ -63517,6 +63517,12 @@
   },
   {
    "x": 6234.0,
+   "y": 7146.0,
+   "r": 24,
+   "grund": "gebautes Lager (strandkrabbe)"
+  },
+  {
+   "x": 6236.0,
    "y": 7146.0,
    "r": 24,
    "grund": "gebautes Lager (strandkrabbe)"

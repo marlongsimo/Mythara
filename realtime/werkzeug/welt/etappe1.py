@@ -15,7 +15,10 @@ STEINE = [('graufurt', 'Graufurt', 6613.5, 6507.5), ('nordsaum', 'Nordsaum', 669
           ('grauwacht', 'Grauwacht', 6740.5, 5804.5), ('huegelgrund', 'Hügelgrund', 6208.5, 5839.5), ('hochpass', 'Hochpass', 6958.5, 5641.5),
           ('glutbrunn', 'Glutbrunn', 7093.5, 6931.5), ('rotlehm', 'Rotlehm', 6825.5, 7268.5), ('tafelrast', 'Tafelrast', 7442.5, 7490.5)]
 TAFELN = [('jagdtafel_weidenhain', 'Weidenhain', 6460.5, 6690.5), ('jagdtafel_grauwacht', 'Grauwacht', 6712.5, 5754.5), ('jagdtafel_glutbrunn', 'Glutbrunn', 7154.5, 6956.5)]
-IDS = {'splitterstein_' + s[0] for s in STEINE} | {t[0] for t in TAFELN}
+# Quest-Steine des Netzes (bestehende Wegsteine der Generatoren): bekommen das Splitterstein-Modell und die Umschalt-Marken; Weidenhain hat an der Linde
+# einen Bindestein (andere Station) und bleibt wie er ist
+QUEST_STEINE = [('kielmund', 'fl_186_225', 'kielmund_wegstein'), ('steinhag', 'fl_216_183', 'steinhag_wegstein')]
+IDS = {'splitterstein_' + s[0] for s in STEINE} | {'splitterstein_' + s[0] + '_gebunden' for s in STEINE} | {t[0] for t in TAFELN} | {q[2] + '_gebunden' for q in QUEST_STEINE}
 
 REG = {}
 for n in os.listdir(os.path.join(W, 'regionen')):
@@ -43,10 +46,18 @@ liste = {'steine': [], 'tafeln': []}
 if '--entfernen' not in sys.argv:
     for sid, ort, wx, wy in STEINE:
         n = region_bei(wx, wy); ux, uy = REG[n]['ursprung'][0] * C, REG[n]['ursprung'][1] * C; obj, sp = region_daten(n); kid = 'splitterstein_' + sid
-        obj.append({'id': kid, 'objekt': 'splitterstein', 'x': wx - ux, 'y': wy - uy})
+        # Modellwechsel je Spieler (Oberfläche 4.12., ausbau-Prinzip der Stadtstufen): ungebunden bis zum Binden, danach die gebundene Fassung an derselben Stelle
+        obj.append({'id': kid, 'objekt': 'splitterstein', 'x': wx - ux, 'y': wy - uy, 'ausbau_bis': kid})
+        obj.append({'id': kid + '_gebunden', 'objekt': 'splitterstein_gebunden', 'x': wx - ux, 'y': wy - uy, 'ausbau': kid})
         sp['interaktionen'].append({'id': kid, 'art': 'lesen', 'x': wx - ux, 'y': wy - uy + 1.6, 'radius': 1.8, 'abgleich': 'keiner',   # Weltformat kennt nur lesen …; die Art steht in daten.art
                                     'daten': {'art': 'splitterstein', 'stein': sid, 'text': f'Der Splitterstein von {ort}.'}})
         liste['steine'].append({'id': sid, 'ort': ort, 'region': n, 'stein': [wx, wy], 'ankunft': [wx, wy + 2], 'interaktion': [wx, wy + 1.6]})
+    for sid, n, oid in QUEST_STEINE:
+        obj, sp = region_daten(n); o = next((o for o in obj if o.get('id') == oid), None)
+        if not o: print(f'  Quest-Stein {oid} fehlt in {n}'); continue
+        o['objekt'] = 'splitterstein'; o['ausbau_bis'] = 'splitterstein_' + sid
+        obj.append({'id': oid + '_gebunden', 'objekt': 'splitterstein_gebunden', 'x': o['x'], 'y': o['y'], 'ausbau': 'splitterstein_' + sid})
+        liste['steine'].append({'id': sid, 'quest_stein': oid, 'region': n, 'stein': [o['x'] + REG[n]['ursprung'][0] * C, o['y'] + REG[n]['ursprung'][1] * C]})
     for tid, ort, wx, wy in TAFELN:
         n = region_bei(wx, wy); ux, uy = REG[n]['ursprung'][0] * C, REG[n]['ursprung'][1] * C; obj, sp = region_daten(n)
         obj.append({'id': tid, 'objekt': 'jagdtafel', 'x': wx - ux, 'y': wy - uy})
