@@ -43,6 +43,23 @@ def laubbaum():
         objekt(f"krone{i}", blob(z, r, h, rnd), farben[i % 3])                                              # 4 × 20 = 80 → zus. 92
     return "baum-lowpoly-laub"
 
+def eiche():
+    """Baum im Stil der Bäume aus RuneScape-Spielen (Entwurf, eigene Form): breiter Wurzelanlauf, gegabelter Stamm mit sichtbaren Ästen,
+    flache, breite Laubplatten (gedrückte Klumpen) in mattem Grün mit dunkler Unterseite, unregelmäßig und etwas schief. Etwa 150 Dreiecke."""
+    rnd = random.Random(11); rinde = mat("rinde", "#6e5233")
+    bm = bmesh.new(); kegel(bm, 0, 0.55, 0.50, 0.27, 7, 0.2); kegel(bm, 0.55, 2.3, 0.27, 0.15, 7, 0.2)                    # 28: Anlauf + Stamm
+    for a, z0, z1, dx, dy in [(0.4, 1.5, 2.15, 0.75, 0.15), (2.7, 1.8, 2.5, -0.7, -0.25), (4.5, 2.1, 2.9, 0.1, 0.8)]:         # drei Äste: je 8
+        s0 = bmesh.ops.create_cone(bm, cap_ends=False, segments=4, radius1=0.10, radius2=0.05, depth=1.0)
+        vs = s0["verts"]
+        for v in vs:
+            t = v.co.z + 0.5; v.co = Vector((v.co.x * 1.0 + dx * t + 0.0, v.co.y + dy * t, z0 + (z1 - z0) * t))
+    objekt("stamm", bm, rinde)
+    hell, mitte, dunkel = mat("laub_hell", "#8aa83c"), mat("laub", "#62883a"), mat("laub_dunkel", "#3f6a2f")
+    for i, (z, r, h, m) in enumerate([((0.0, 0.0, 3.25), 1.25, 0.5, hell), ((1.05, 0.15, 2.85), 0.95, 0.42, mitte), ((-1.0, -0.2, 3.0), 1.0, 0.45, mitte),
+                                      ((0.1, 0.95, 2.85), 0.85, 0.40, dunkel), ((0.15, 0.1, 3.7), 0.7, 0.4, hell)]):
+        objekt(f"laub{i}", blob(z, r, h, rnd), m)                                                                             # 5 × 20 = 100
+    return "baum-lowpoly-eiche"
+
 def nadelbaum():
     bm = bmesh.new(); kegel(bm, 0, 1.0, 0.18, 0.12, 6, 0.3); objekt("stamm", bm, mat("rinde", "#5b3f26"))      # 12
     t = [mat("nadel_hell", "#3f8a4a"), mat("nadel", "#2c6a39"), mat("nadel_dunkel", "#1f4f2c")]
@@ -73,5 +90,9 @@ def ausgeben(name):
         co.location = (4.6, -7.2, 2.6); co.rotation_euler = (Vector((0.6, 0, 1.9)) - co.location).to_track_quat("-Z", "Y").to_euler()
         sc.render.filepath = os.path.join(VOR, name + ".png"); bpy.ops.render.render(write_still=True)
 
-bpy.ops.wm.read_factory_settings(use_empty=True); ausgeben(laubbaum())
-bpy.ops.wm.read_factory_settings(use_empty=True); ausgeben(nadelbaum())
+if "nur=eiche" in A:
+    bpy.ops.wm.read_factory_settings(use_empty=True); ausgeben(eiche())
+else:
+    bpy.ops.wm.read_factory_settings(use_empty=True); ausgeben(laubbaum())
+    bpy.ops.wm.read_factory_settings(use_empty=True); ausgeben(nadelbaum())
+    bpy.ops.wm.read_factory_settings(use_empty=True); ausgeben(eiche())
