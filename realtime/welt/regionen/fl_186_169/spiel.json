@@ -503,6 +503,19 @@
    "daten": {
     "text": "Feuer am Kap. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
    }
+  },
+  {
+   "id": "splitterstein_huegelgrund",
+   "art": "lesen",
+   "x": 256.5,
+   "y": 433.1,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "art": "splitterstein",
+    "stein": "huegelgrund",
+    "text": "Der Splitterstein von Hügelgrund."
+   }
   }
  ],
  "senken": [

@@ -846,6 +846,19 @@
    "daten": {
     "text": "Farnnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
    }
+  },
+  {
+   "id": "splitterstein_rotlehm",
+   "art": "lesen",
+   "x": 393.5,
+   "y": 70.1,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "art": "splitterstein",
+    "stein": "rotlehm",
+    "text": "Der Splitterstein von Rotlehm."
+   }
   }
  ],
  "senken": [

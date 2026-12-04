@@ -956,6 +956,19 @@
    "daten": {
     "text": "Die Bankkiste von Passwacht. Was du hier einlegst, liegt auf deinem Konto."
    }
+  },
+  {
+   "id": "splitterstein_hochpass",
+   "art": "lesen",
+   "x": 46.5,
+   "y": 235.1,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "art": "splitterstein",
+    "stein": "hochpass",
+    "text": "Der Splitterstein von Hochpass."
+   }
   }
  ],
  "senken": [
