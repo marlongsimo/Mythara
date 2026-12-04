@@ -245,6 +245,7 @@ export class Welt3D {
     const typen = this.ix.typen, gruppen = new Map<number, { m: THREE.Matrix4[]; f: THREE.Color[] }>(), D = s.d.dinge.filter((d) => !d[5] || this.ausbauDa(d[5])) /* Stadtstufen je Spieler */, reihen = D.filter(([t]) => istReihe(typen[t]));
     for (const [t, x, y, sk0, , , dr0] of D) { const typ = typen[t], gy = this.gelaendeHoehe(x, y), dr = dr0 || 0; /* #148: Drehung in Grad */
       if (typ.plan && this.ix.bauplaene[typ.id]) { if (s.plaene) s.plaene.push([t, x, y, dr]); else this.planBauen(s, typ, x, y, dr); continue; } /* #103: im Spiel ein Gebäude je Bild (bauSchritt) */
+      const st = STEGE[typ.id]; if (st) { const a = drehe(st[0], st[1], dr), b = drehe(st[2], st[3], dr); s.stege.push([x + Math.min(a[0], b[0]), y + Math.min(a[1], b[1]), x + Math.max(a[0], b[0]), y + Math.max(a[1], b[1]), gy + st[4]]); } /* #238: vor dem Modell-Zweig (der springt mit continue weiter – Brücken mit Modell hatten keinen Steg); #148: Steg mitgedreht */
       const geo = modell(typ);
       if (geo) { let ry = 0;
         if (istBaum(typ)) ry = zufall(x, y) * Math.PI * 2;
@@ -258,7 +259,6 @@ export class Welt3D {
         gruppen.get(gk)!.m.push(new THREE.Matrix4().compose(new THREE.Vector3(x, gy - (istBaum(typ) ? 0.1 : 0), y), q, new THREE.Vector3(sk, sk, sk)));
         const hl = 0.88 + zufall(x * 3, y * 5) * 0.24; gruppen.get(gk)!.f.push(new THREE.Color(hl, hl, hl)); continue; }
       if (/nebel/.test(typ.id)) continue;
-      const st = STEGE[typ.id]; if (st) { const a = drehe(st[0], st[1], dr), b = drehe(st[2], st[3], dr); s.stege.push([x + Math.min(a[0], b[0]), y + Math.min(a[1], b[1]), x + Math.max(a[0], b[0]), y + Math.max(a[1], b[1]), gy + st[4]]); } /* #148: Steg mitgedreht */
       if (/moorlicht/.test(typ.id)) { const gl = new THREE.Sprite(IRRLICHT); gl.position.set(x + 0.08, gy + 1.75, y); gl.scale.setScalar(1.6); this.szene.add(gl); s.obj.push(gl); }
       if (/feuerkorb|festfeuer|fackel|laterne/.test(typ.id)) { const hoch = /festfeuer/.test(typ.id) ? 0.9 : /laterne/.test(typ.id) ? 1.5 : 1.7, p = new THREE.Vector3(x, gy + hoch, y); s.feuer.push(p); const gl = new THREE.Sprite(GLUT); gl.position.copy(p); gl.scale.setScalar(/festfeuer/.test(typ.id) ? 4 : 2.4); this.szene.add(gl); s.obj.push(gl); }
       /* Kein Modell: das gemalte Bild als Billboard (Mischform) */
