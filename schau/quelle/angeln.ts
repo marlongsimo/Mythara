@@ -19,6 +19,17 @@ function ablauf(b: Buehne) { const p: { t: number; tun: () => void }[] = [], id 
     p.push({ t, tun: () => { b.marke("fang"); senden({ tat: "fang", id, name: F.name, xp: F.xp, n: 1, stroemung: true, ...(aufstieg ? { aufstieg } : {}) });
       if (aufstieg) { b.marke("aufstieg"); stufenBanner(`Du hast ${BERUF_NAME[BERUF_FISCHEN] || "Fischen"} Stufe ${aufstieg} erreicht!`, BERUF_ZEICHEN[BERUF_FISCHEN] || ""); } } }); }
   p.push({ t: 24.5, tun: () => senden({ tat: "stop", id }) }); p.push({ t: 26, tun: () => { naechster = Infinity; b.spaeter(() => b.zuruecksetzen(), 0); } }); return p; }  /* Schleife: erst im nächsten Bild zurück (sonst läuft die Liste in diesem Bild endlos) */
+/* Höhe des Stegs (Leitstelle 4.12.: die Anglerin stand bis zur Hüfte im Steg): Treffer eines Strahls von oben auf die Welt-Modelle, die Figuren zählen nicht.
+   Der Boden des Stegs ist die häufigste Trefferhöhe um den Angelplatz (das Geländer ist schmal); unterwegs gilt ein Treffer nahe dieser Höhe, sonst das Gelände. */
+const stegCache = new Map<string, number>(), strahl = new THREE.Raycaster(); let stegBoden: number | null = null;
+function treffer(b: Buehne, x: number, z: number): number[] { const m = b.motor, boden = m.hoehe(x, z); strahl.set(new THREE.Vector3(x, boden + 4, z), new THREE.Vector3(0, -1, 0)); strahl.far = 6; strahl.camera = m.kamera;
+  const fig = new Set<THREE.Object3D>(); for (const f of b.figuren) { const g = (f as unknown as { bild?: { gruppe: THREE.Object3D } }).bild?.gruppe; if (g) g.traverse((o) => fig.add(o)); }
+  return strahl.intersectObjects(m.szene.children, true).filter((t) => !fig.has(t.object) && !(t.object as unknown as THREE.Sprite).isSprite && t.object.visible).map((t) => t.point.y); }
+function stegHoehe(b: Buehne, x: number, z: number): number { const m = b.motor, boden = m.hoehe(x, z);
+  if (stegBoden === null) { const hs: number[] = []; for (let dx = -0.6; dx <= 0.61; dx += 0.3) for (let dz = -0.6; dz <= 0.61; dz += 0.3) hs.push(...treffer(b, steh.x + dx, steh.y + dz).filter((y) => y > m.hoehe(steh.x, steh.y) + 0.15));
+    const zahl = new Map<number, number>(); for (const y of hs) { const k = Math.round(y * 20) / 20; zahl.set(k, (zahl.get(k) || 0) + 1); } stegBoden = [...zahl.entries()].sort((a, c) => c[1] - a[1])[0]?.[0] ?? boden; }
+  const k = Math.round(x * 4) + ":" + Math.round(z * 4); let h = stegCache.get(k);
+  if (h === undefined) { const nah = treffer(b, x, z).filter((y) => Math.abs(y - stegBoden!) < 0.3); h = nah.length ? stegBoden! : boden; stegCache.set(k, h); } return Math.max(h, boden); }
 const b = seite({ x: STELLE.x, z: STELLE.y, gieren: 0.6, neigen: 0.4, abstand: 9, dauer: 25,
   aufbauen(b) { held = b.held({ g: "frau", frisur: "pferdeschwanz", bart: "ohne", haar: "orange", haut: "hell" }, ["ruestung.brust.waldlaeufer", "ruestung.beine.waldlaeufer"], "schwert");
     ort = { x: STELLE.x - 3, y: STELLE.y }; fisch = new FischWelt({ motor: b.motor, ort, figur: held }); dispatchEvent(new CustomEvent("ez-fanggruende", { detail: [] }));
@@ -29,7 +40,7 @@ const b = seite({ x: STELLE.x, z: STELLE.y, gieren: 0.6, neigen: 0.4, abstand: 9
   schritt(b, dt, t) { if (!held) return; fisch.schritt(dt);
     while (b.laeuft && naechster < plan.length && t >= plan[naechster].t) plan[naechster++].tun();
     if (b.laeuft && t > 0.3) { const dx = steh.x - ort.x, dy = steh.y - ort.y, d = Math.hypot(dx, dy), w = GEHEN_TEMPO * dt; if (d > 0.02) { held.blick(dx, dy); held.setze("laufen"); if (d <= w) { ort.x = steh.x; ort.y = steh.y; } else { ort.x += dx / d * w; ort.y += dy / d * w; } } else if (t < 3.6) { held.setze("ruhe"); held.blick(STELLE.x - ort.x, STELLE.y - ort.y); } }
-    const v = fisch.versatz(); b.stelle(held, ort.x + v.x, ort.y + v.y); b.blick = { x: (ort.x + STELLE.x) / 2, z: (ort.y + STELLE.y) / 2 }; } });
+    const v = fisch.versatz(), x = ort.x + v.x, z = ort.y + v.y; held.stelle(x, stegHoehe(b, x, z), z);   /* auf den Brettern des Stegs, nicht im Gelände darunter (Leitstelle 4.12.) */ b.blick = { x: (ort.x + STELLE.x) / 2, z: (ort.y + STELLE.y) / 2 }; } });
 /* Kamera: (ux, uy) zeigt vom Wasser zur Anglerin */
 function filmKamera(b: Buehne, ux: number, uy: number) { const W = STELLE, S = steh, qx = -uy, qy = ux, m = { x: (S.x + W.x) / 2, y: (S.y + W.y) / 2 };
   const P = (x: number, y: number, h: number): [number, number, number] => [x, h, y];
