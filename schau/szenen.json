@@ -61,7 +61,7 @@
       "beschreibung": "Ein Held in legendärer Waldläufer-Rüstung fällt eine Eibe in den Fahlen Weiten: Schläge im Takt des Spiels, Kernschlag, XP-Anzeige, „Holzfällerei Stufe 30“, die Eibe fällt.",
       "dauer": 20,
       "art": "spiel",
-      "datum": "2026-12-01",
+      "datum": "2026-12-03",
       "quer": "holz.html?auto=1&format=quer",
       "hoch": "holz.html?auto=1&format=hoch",
       "shots": [
@@ -114,7 +114,7 @@
       "beschreibung": "Ein Held in epischem Plattenpanzer baut bei Lehmfurt Schwarzeisen ab, schmilzt es an der Esse und schmiedet am Amboss einen Eiddolch.",
       "dauer": 29,
       "art": "spiel",
-      "datum": "2026-12-01",
+      "datum": "2026-12-03",
       "quer": "schmiede.html?auto=1&format=quer",
       "hoch": "schmiede.html?auto=1&format=hoch",
       "shots": [
@@ -167,7 +167,7 @@
       "beschreibung": "Ein Held in der Löwenwacht mit dem mythischen Eidzweihänder gegen Grumhold: Stampf-Ring und Felsbrocken mit roten Ansagefeldern, Ausweichen, Grumhold fällt.",
       "dauer": 30,
       "art": "spiel",
-      "datum": "2026-12-01",
+      "datum": "2026-12-04",
       "quer": "grumhold.html?auto=1&format=quer",
       "hoch": "grumhold.html?auto=1&format=hoch",
       "shots": [
@@ -244,7 +244,7 @@
       "beschreibung": "Eine Magierin im Frostschleier mit dem mythischen Sternenszepter gegen den Obersten Rabenpriester im Thronsaal.",
       "dauer": 30,
       "art": "spiel",
-      "datum": "2026-12-01",
+      "datum": "2026-12-04",
       "quer": "rabe.html?auto=1&format=quer",
       "hoch": "rabe.html?auto=1&format=hoch",
       "shots": [
@@ -366,7 +366,7 @@
       "beschreibung": "Spieler auf dem Markt der Waldmark mit Sprechblasen, zwei handeln im echten Handelsfenster.",
       "dauer": 25,
       "art": "spiel",
-      "datum": "2026-12-01",
+      "datum": "2026-12-03",
       "quer": "markt.html?auto=1&format=quer",
       "hoch": "markt.html?auto=1&format=hoch",
       "shots": [
@@ -419,7 +419,7 @@
       "beschreibung": "Ein Held mit Eidschwert und Sternenschild auf der Lichtung der Banditen im Kreuzwald: Hiebe, Trefferzahlen, XP, der erste Bandit fällt, Beute aufheben, zwei weitere stürmen heran.",
       "dauer": 27,
       "art": "spiel",
-      "datum": "2026-12-03",
+      "datum": "2026-12-04",
       "quer": "kreuzwald.html?auto=1&format=quer",
       "hoch": "kreuzwald.html?auto=1&format=hoch",
       "shots": [
@@ -480,7 +480,7 @@
       "beschreibung": "Filmische Fassung im Abendlicht: Nahaufnahme beim Erheben des Schwerts, Banditen stürmen heran, Zeitlupe und Funken beim tödlichen Hieb, Kranfahrt über die Lichtung.",
       "dauer": 26,
       "art": "film",
-      "datum": "2026-12-03",
+      "datum": "2026-12-04",
       "quer": "kreuzwald_film.html?auto=1&format=quer",
       "hoch": "kreuzwald_film.html?auto=1&format=hoch",
       "shots": []
@@ -492,7 +492,7 @@
       "beschreibung": "Eine Anglerin am Steg des Schilfsees im Abendlicht: Auswerfen, Wellenkreise, das Wasser schäumt, drei Mühlbarsche, XP und „Fischen Stufe 20“. Filmische Shots und Spielansicht gemischt.",
       "dauer": 25,
       "art": "gemischt",
-      "datum": "2026-12-03",
+      "datum": "2026-12-04",
       "quer": "angeln.html?auto=1&format=quer",
       "hoch": "angeln.html?auto=1&format=hoch",
       "shots": []
@@ -564,7 +564,7 @@
       "beschreibung": "Der Splitterfuchs folgt dem Helden auf die Lichtung im Kreuzwald und schaut dem Kampf zu; als der Bandit fällt, freut er sich und läuft zum Helden.",
       "dauer": 18,
       "art": "gemischt",
-      "datum": "2026-12-03",
+      "datum": "2026-12-04",
       "quer": "fuchs_kampf.html?auto=1&format=quer",
       "hoch": "fuchs_kampf.html?auto=1&format=hoch",
       "shots": []
@@ -649,7 +649,7 @@
       "beschreibung": "Held und Splitterfuchs im Kreuzwald im Abendlicht: der Fuchs lauscht, drei Banditen brechen aus dem Waldrand, Kampf mit Zeitlupe und Funken, der letzte fällt, Beute glitzert, der Fuchs freut sich. Ohne Einblendungen, sieben Einstellungen.",
       "dauer": 33,
       "art": "sequenz",
-      "datum": "2026-12-03",
+      "datum": "2026-12-04",
       "quer": "hinterhalt.html?auto=1&format=quer",
       "hoch": "hinterhalt.html?auto=1&format=hoch",
       "shots": [
@@ -779,7 +779,7 @@
       "beschreibung": "Ein Held in der Löwenwacht mit mythischem Eidschwert und Sternenschild auf dem Marktplatz der Waldmark.",
       "dauer": 19,
       "art": "spiel",
-      "datum": "2026-12-01",
+      "datum": "2026-12-03",
       "quer": "montur.html?auto=1&format=quer",
       "hoch": "montur.html?auto=1&format=hoch",
       "shots": [
