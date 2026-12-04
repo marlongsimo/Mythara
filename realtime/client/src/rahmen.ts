@@ -15,6 +15,8 @@ import { REISE_SCHMUCK, reiseRest } from "../../shared/schmuck";
 import { istSchein } from "../../shared/lagerschein";
 import { empfohlen } from "../../shared/quest_reihenfolge";
 import { QUESTS as QUESTS_B, wegzieleFrei } from "../../shared/quests";
+import { splitternetzAn } from "../../shared/splitternetz";
+import { freieSteine } from "./splitternetz";
 import { REISEKARTE } from "../../shared/wegstein";
 import * as QB from "../../shared/questbau";
 import { freundeHtml, freundKlick, freundFormular, freundeBeobachten } from "./freunde";
@@ -246,7 +248,7 @@ function schmuckMenue(g: string, wo: string): void { const R = REISE_SCHMUCK[g];
   const ort = imRucksack ? fachOder(Number(wo.slice(1))) : { platz: wo };
   aktionsMenue(innerWidth / 2, innerHeight / 2, [{ kopf: `${G ? G.name : g} · ${rest} / ${R.ladungen} Ladung${rest === 1 ? "" : "en"}`, farbe: G && SELTENHEITEN[G.seltenheit] ? SELTENHEITEN[G.seltenheit].farbe : undefined,
     aktionen: R.ziele.map((z) => ({ text: z.name, sym: "✨", tat: () => schmuckReiben(z.id, ort) })) }]); }
-function wegsteinMenue(karte = false): void { const l = (inventar().ladungen || {}).wegstein || 0, ziele = wegzieleFrei((id) => questStandB(id));
+export function wegsteinMenue(karte = false): void { const l = (inventar().ladungen || {}).wegstein || 0, ziele: { id: string; name: string }[] = splitternetzAn() ? freieSteine() : wegzieleFrei((id) => questStandB(id)); /* Etappe 1: das Splitternetz statt der alten Ziele */
   if (!ziele.length) { chatSystem("Der Stein bleibt kalt – er kennt noch keinen Ort. Agnes an der Linde in Weidenhain weiß mehr."); return; }
   if (karte) { aktionsMenue(innerWidth / 2, innerHeight / 2, [{ kopf: "Reisekarte · einmal am Tag frei", farbe: SELTENHEITEN.selten.farbe, aktionen: ziele.map((z) => ({ text: z.name, sym: "🗺", tat: () => wegsteinReiben(z.id) })) }]); return; }
   if (!l) { chatSystem("Der Wegstein ist leer. Lade ihn am Bindestein an der Linde in Weidenhain – 2 Splitter je Ladung."); return; }
