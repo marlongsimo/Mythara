@@ -718,32 +718,6 @@
    "region": "waldmark"
   },
   {
-   "id": "ko_25_2_ofen",
-   "station": "backofen",
-   "x": 6439.2,
-   "y": 6498.6,
-   "quelle": "Bauplan weidenhain_bauernhaus_01 (waldweg)",
-   "innen": true,
-   "gebaeude": "ko_25_2",
-   "bauplan": "weidenhain_bauernhaus_01",
-   "region": "waldweg",
-   "innenraum": [
-    6438,
-    6498,
-    6444,
-    6502
-   ],
-   "tuer": [
-    6441.5,
-    6502
-   ],
-   "stehplatz": null,
-   "von_aussen_in_greifweite": [
-    6437.85,
-    6500.75
-   ]
-  },
-  {
    "id": "huette_holz_51_kessel",
    "station": "kessel",
    "x": 6462.8,

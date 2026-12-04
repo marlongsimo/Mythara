@@ -61,13 +61,13 @@ ffffff..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......wweeeeeee......fffff
 ffffff..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......ww...eeee......fffff
 ffffff..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,.....www....ee......fffff
 ffffff............................,,,,,,....www....ee.......ffff
-ffffff............................,,,,,,.....ww...ee........ffff
+ffffff............................,,,,,,.....ww....e........ffff
 fffff.............................,,,,,,.....ww...ee........ffff
-fffff.........,,..................,,,,,......ww...e......,,,ffff
-fffff.....aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.....ww..eaaaaaaa,,,,fff
+fffff.........,,..................,,,,,......ww...ee.....,,,ffff
+fffff.....aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.....ww...aaaaaaa,,,,fff
 fffff.....aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa....www..eaaaaaaa,,,,fff
 fffff.....aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa....ww...eaaaaaaa,,,,fff
-fffff.....aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa....ww..eeaaaaaaaf,,,fff
+fffff.....aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa....ww...eaaaaaaaf,,,fff
 fffff.....aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa....ww..eeaaaaaaaa.,,fff
 fffff.....aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa....ww..eeaaaaaaaa...fff
 fffff.....aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa....ww..e.aaaaaaaa...fff

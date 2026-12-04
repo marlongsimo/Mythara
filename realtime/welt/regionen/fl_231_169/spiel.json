@@ -225,8 +225,8 @@
   {
    "id": "ko_585_l",
    "art": "lesen",
-   "x": 0.23,
-   "y": 248.22,
+   "x": 1.01,
+   "y": 245.25,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -236,8 +236,8 @@
   {
    "id": "ko_595_l",
    "art": "lesen",
-   "x": 205.3,
-   "y": 49.13,
+   "x": 205.92,
+   "y": 49.39,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {

@@ -738,8 +738,8 @@
   {
    "id": "ko_442_l",
    "art": "lesen",
-   "x": 174.1,
-   "y": 254.12,
+   "x": 174.24,
+   "y": 260.37,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -749,8 +749,8 @@
   {
    "id": "ko_444_l",
    "art": "lesen",
-   "x": 168.59,
-   "y": 341.58,
+   "x": 168.69,
+   "y": 341.4,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -760,8 +760,8 @@
   {
    "id": "ko_445_l",
    "art": "lesen",
-   "x": 252.35,
-   "y": 359.16,
+   "x": 252.4,
+   "y": 359.4,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -771,8 +771,8 @@
   {
    "id": "ko_446_l",
    "art": "lesen",
-   "x": 255.01,
-   "y": 172.5,
+   "x": 255.0,
+   "y": 172.2,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -837,8 +837,8 @@
   {
    "id": "ko_459_l",
    "art": "lesen",
-   "x": 462.82,
-   "y": 386.07,
+   "x": 463.5,
+   "y": 385.16,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -848,8 +848,8 @@
   {
    "id": "ko_466_l",
    "art": "lesen",
-   "x": 301.97,
-   "y": 305.1,
+   "x": 294.92,
+   "y": 305.8,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -859,8 +859,8 @@
   {
    "id": "ko_467_l",
    "art": "lesen",
-   "x": 453.64,
-   "y": 58.18,
+   "x": 458.35,
+   "y": 53.03,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -925,8 +925,8 @@
   {
    "id": "ko_481_l",
    "art": "lesen",
-   "x": 384.67,
-   "y": 37.38,
+   "x": 386.14,
+   "y": 37.36,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -936,8 +936,8 @@
   {
    "id": "ko_489_l",
    "art": "lesen",
-   "x": 319.18,
-   "y": 396.86,
+   "x": 319.65,
+   "y": 397.64,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
