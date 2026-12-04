@@ -29,7 +29,20 @@ def texturen(ordner):
     for _ in range(70):
         x = rnd.uniform(0, 128); h = rnd.uniform(30, 90); y = rnd.uniform(0, 128); c = rnd.choice(["#5f4528", "#6b4e2e", "#8a6a43", "#523a21"])
         for oy in (-128, 0, 128): d.line([(x, y + oy), (x + rnd.uniform(-3, 3), y + h + oy)], fill=c, width=rnd.choice([2, 3, 4]))
+    # blaue Adern: der Shader (client/welt3d/sammeln3d.ts) lässt alles Blaue (Farbton ~210°, kräftig, hell) pulsieren und beim Kernschlag aufglühen
+    for x0 in (14, 46, 82, 112):
+        pts = []; x = x0
+        for y in range(-4, 134, 6): x += rnd.uniform(-3, 3); pts.append((x, y))
+        d.line(pts, fill="#2f9bff", width=3, joint="curve")
     rinde.save(os.path.join(ordner, "rinde.png"))
+    # Krone: eigene Kopie des Laubs mit wenigen Adern dazwischen
+    from PIL import Image as _I
+    b = _I.open(os.path.join(ordner, "blatt_gruen.png")).copy(); d2 = ImageDraw.Draw(b)
+    for _ in range(7):
+        x, y = rnd.uniform(0, N), rnd.uniform(0, N); pts = [(x, y)]
+        for _k in range(5): x += rnd.uniform(-10, 10); y += rnd.uniform(10, 18); pts.append((x, y))
+        d2.line(pts, fill="#2f9bff", width=3, joint="curve")
+    b.save(os.path.join(ordner, "blatt_ader.png"))
 
 def material(name, bild):
     m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
@@ -59,7 +72,7 @@ def uv_wuerfel(o, groesse):
 
 def bauen_eiche():
     rnd = random.Random(7)
-    m_blatt, m_rinde = material("laub", os.path.join(tex, "blatt_gruen.png")), material("rinde", os.path.join(tex, "rinde.png"))
+    m_blatt, m_rinde = material("laub", os.path.join(tex, "blatt_ader.png")), material("rinde", os.path.join(tex, "rinde.png"))
     # Stamm: Wurzelanlauf als Stern (8 Ecken), leicht gebogen – 3 Bänder = 48 Dreiecke
     wurzel = [rnd.uniform(0.55, 0.75) if i % 2 == 0 else rnd.uniform(0.30, 0.38) for i in range(8)]
     bm = bmesh.new(); ver = gitter(bm, [(0.0, wurzel), (0.5, [0.30] * 8), (1.6, [0.24] * 8), (2.4, [0.20] * 8)])
