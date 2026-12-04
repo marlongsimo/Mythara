@@ -144,6 +144,19 @@
    }
   },
   {
+   "id": "splitterstein_weidenhain_linde",
+   "art": "lesen",
+   "x": 54.5,
+   "y": 28.1,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "art": "splitterstein",
+    "stein": "weidenhain_linde",
+    "text": "Der Splitterstein von Weidenhain."
+   }
+  },
+  {
    "id": "jagdtafel_weidenhain",
    "art": "lesen",
    "x": 60.5,
