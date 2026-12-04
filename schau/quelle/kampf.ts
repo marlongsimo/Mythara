@@ -10,7 +10,20 @@ import { MONSTER } from "../../realtime/shared/config";
 export const HOEHE = 2.0;
 /** Größe eines Gegners wie kampf3d.ts neu(): HOEHE × hoehe / 96 */
 export const gegnerHoehe = (typ: string) => HOEHE * (((MONSTER[typ] as { hoehe?: number } | undefined)?.hoehe) || 88) / 96;
-export function gegner(b: Buehne, typ: string) { const f = gegnerFigur3D(b.motor.szene, typ, "gegner.bandit.v003", gegnerHoehe(typ)); b.figuren.push(f as never); return f; }
+/* Dolch-Bandit (bandit3d, Meshy-Modell): die Fingerpunkte hängen am Unterarm statt an der Hand (es gibt nur einen Handknochen). Dreht sich die Hand, werden die Finger
+   zu langen „Fäden“ gezogen (Nahaufnahmen, Leitstelle 4.12.). Für die Schau-Szenen beim Laden umhängen: jeder Punkt jenseits des Handgelenks gehört ganz zur Hand.
+   Das Spielmodell bleibt unverändert (der Fehler gehört ins Modell: Issue an Figuren). */
+const HAENDE_UMHAENGEN = new Set(["bandit_dolch", "bandit_schlaeger"]);
+function haendeUmhaengen(f: { schritt(ms: number, g: number): void } & Record<string, unknown>) { const alt = f.schritt.bind(f); let fertig = false;
+  f.schritt = (ms: number, g: number) => { alt(ms, g); const w = f.wurzel as THREE.Object3D | undefined; if (fertig || !w) return; fertig = true;
+    w.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; const sk = m.skeleton, geo = m.geometry, pos = geo.attributes.position, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight;
+      const bind = (i: number) => new THREE.Vector3().setFromMatrixPosition(sk.boneInverses[i].clone().invert());
+      for (const seite of ["L", "R"]) { const h = sk.bones.findIndex((x) => x.name.replace(".", "") === "hand" + seite), u = sk.bones.findIndex((x) => x.name.replace(".", "") === "unterarm" + seite); if (h < 0 || u < 0) continue;
+        const H = bind(h), U = bind(u), r = H.clone().sub(U), L = r.length(); r.normalize(); const v = new THREE.Vector3();
+        for (let k = 0; k < pos.count; k++) { v.fromBufferAttribute(pos, k).applyMatrix4(m.bindMatrix); const d = v.clone().sub(H), vor = d.dot(r);
+          const quer = d.clone().addScaledVector(r, -vor).length(); if (vor > 0.04 * L && vor < 0.75 * L && quer < 0.3 * L) {   /* nur um die Verlängerung des Unterarms (nicht der Rocksaum daneben) */ si.setXYZW(k, h, 0, 0, 0); sw.setXYZW(k, 1, 0, 0, 0); } } }
+      si.needsUpdate = true; sw.needsUpdate = true; }); }; }
+export function gegner(b: Buehne, typ: string) { const f = gegnerFigur3D(b.motor.szene, typ, "gegner.bandit.v003", gegnerHoehe(typ)); if (HAENDE_UMHAENGEN.has(typ)) haendeUmhaengen(f as never); b.figuren.push(f as never); return f; }
 /** Lebensbalken über einer Figur (Gegner: rot) */
 export class Balken { el = document.createElement("div"); constructor(feind: boolean) { this.el.className = "ez-balken3d" + (feind ? " feind" : ""); this.el.innerHTML = "<i></i>"; this.el.hidden = true; }
   zeigen(b: Buehne, x: number, z: number, h: number, anteil: number, an: boolean) { if (!an) { this.el.hidden = true; return; } const i = this.el.firstChild as HTMLElement; i.style.width = Math.round(Math.max(0, Math.min(1, anteil)) * 100) + "%";
