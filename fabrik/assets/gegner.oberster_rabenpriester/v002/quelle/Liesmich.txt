@@ -1,0 +1,33 @@
+Gegner: Oberster Rabenpriester (Rabenmann, Zwillingsklingen) – Probe
+====================================================================
+Datei: Gegner_Rabenpriester.glb  (Blender 5.3, headless gebaut, nicht in einer Engine getestet)
+
+Größe: ca. 2,3 m (ohne Federkrone), mit Krone ca. 2,6 m. Blickrichtung -Y, Z oben, Meter, 30 fps.
+Der Knochen-Knoten "Rabe_Rig" trägt die Skalierung 1,15 (Basis ist der Adler-Körper).
+Dreiecke: ca. 21.000 (Körper 9.000, Federn ca. 3.500, Robe/Ausrüstung ca. 6.600, Schwerter je 250,
+Schnabel 720, Krallen, Augen). GLB ca. 11 MB (vor allem Texturen 2048).
+
+Aussehen
+- schwarzer Rabenkopf mit langem, dunklem Schnabel (Unterschnabel beweglich), violett leuchtende Augen
+- Gefieder schwarz mit violettem Schimmer (gebackene Textur), schwarz-violette Flügel, Rabenfedern als
+  Halskrause, Hosenfedern, dunkle Krallenfüße
+- lange dunkle Priester-Robe, unten vorn offen, Bronzesaum, violette Kanten, weite Glockenärmel mit Bronzesaum
+- dunkles Ledermieder mit Bronzerändern, Nieten und Schnalle mit violettem Stein
+- violette Stola über Brust und Robe mit Bronze-Enden, Brustspange mit Kette
+- Federumhang aus Rabenfedern über Schultern und Rücken
+- Federkrone: Bronzereif mit Stirnzier und violettem Stein, neun aufrechte schwarz-violette Federn
+- zwei Langschwerter (Rabe_Schwert_L/R) an den Knochen Sword_L und Sword_R: Stahlklinge, Bronze-Parier
+  in Flügelform, Ledergriff, Bronzeknauf mit violettem Stein
+
+Skelett "Rabe_Rig", 32 Knochen (Adler-Skelett ohne Spear, dafür Sword_L und Sword_R)
+
+Animationen (alle am Boden)
+  Idle                3,0 s  Schleife  Schwerter tief gehalten, Flügel angelegt, ruckartige Kopfdrehungen
+  Walk                1,1 s  Schleife
+  Run                 0,7 s  Schleife  vorgebeugt, Flügel leicht geöffnet
+  Attack_Doppelhieb   1,4 s            beide Schwerter über den Kopf, Doppelhieb nach vorn unten,
+                                       Flügel schlagen auf (Treffer ca. 0,7 s)
+  Attack_Kreuzhieb    1,2 s            Arme gekreuzt, scherenartiger Querhieb nach außen (Treffer ca. 0,53 s)
+  Kreischen           2,0 s            Flügel weit gespreizt, Schwerter erhoben, Schnabel offen
+  Hit                 0,5 s
+  Death               2,5 s            taumelt, fällt auf den Rücken, Flügel ausgebreitet am Boden
