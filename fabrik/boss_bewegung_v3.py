@@ -16,19 +16,30 @@ for pb in ar.pose.bones: pb.rotation_mode = "QUATERNION"
 def lesen(akt, f=1):
     ar.animation_data_create(); ar.animation_data.action = bpy.data.actions[akt]; sc.frame_set(f)
     return {pb.name: (pb.location.copy(), pb.rotation_quaternion.copy()) for pb in ar.pose.bones}
-RUHE = lesen("ruhe")
+RUHE = lesen("ruhe") if "ruhe" in bpy.data.actions else None
 HAENDE = BOSS in ("frostwitwe", "rabenpriester")
 def weltrot(pb, g): Bm = pb.bone.matrix_local.to_3x3(); return (Bm.inverted() @ Euler(tuple(D(x) for x in g), "XYZ").to_matrix() @ Bm).to_quaternion()
+def arm_loesen(s, ziel):
+    """zweigliedriger Arm (oberarm → unterarm) so drehen, dass das Ende des Unterarms bei ziel (Armaturraum) liegt; Ellbogen bleibt auf der Seite der Ruhelage"""
+    o, u = ar.pose.bones[f"oberarm.{s}"], ar.pose.bones[f"unterarm.{s}"]; bpy.context.view_layer.update()
+    L1, L2 = o.bone.length, u.bone.length; S = o.head.copy(); d = ziel - S; dist = min(d.length, (L1 + L2) * 0.995); dirn = d.normalized()
+    a = (L1 * L1 - L2 * L2 + dist * dist) / (2 * dist); h = math.sqrt(max(L1 * L1 - a * a, 0.0))
+    ruhe_e = (o.bone.tail_local - o.bone.head_local); pol = ruhe_e - dirn * ruhe_e.dot(dirn)
+    pol = pol.normalized() if pol.length > 1e-4 else Vector((0, 0, -1)); E = S + dirn * a + pol * h
+    for pb, p0, p1 in ((o, S, E), (u, E, S + dirn * dist)):
+        bpy.context.view_layer.update(); cur = (pb.matrix.to_3x3() @ Vector((0, 1, 0))).normalized(); q = cur.rotation_difference((p1 - p0).normalized())
+        m = q.to_matrix() @ pb.matrix.to_3x3(); M = m.to_4x4(); M.translation = pb.head; pb.matrix = M
 def setze(akt, bild, basis, rot=None, hand=None, boden=None):
     """rot {Knochen: (rx,ry,rz)°}, hand {"L"/"R": (dx,dy,dz) m zur Ruheposition}, boden: Ort-y des Knochens boden"""
     for pb in ar.pose.bones:
         loc, q = basis[pb.name]; pb.location = loc; pb.rotation_quaternion = q
         if rot and pb.name in rot: pb.rotation_quaternion = weltrot(pb, rot[pb.name])
-        if hand and pb.name.startswith("handziel."):
-            d = hand.get(pb.name[-1]); 
-            if d: pb.location = loc + pb.bone.matrix_local.to_3x3().inverted() @ Vector(d)
         if boden is not None and pb.name == "boden": pb.location = (loc[0], boden, loc[2])
-        pb.keyframe_insert("location", frame=bild); pb.keyframe_insert("rotation_quaternion", frame=bild)
+    if hand:
+        for sd, d in hand.items():
+            pb = ar.pose.bones["handziel." + sd]; pb.location = basis[pb.name][0] + pb.bone.matrix_local.to_3x3().inverted() @ Vector(d)
+            arm_loesen(sd, pb.bone.head_local + Vector(d))
+    for pb in ar.pose.bones: pb.keyframe_insert("location", frame=bild); pb.keyframe_insert("rotation_quaternion", frame=bild)
 def neu(name):
     a = bpy.data.actions.new(name); a.use_fake_user = True; ar.animation_data.action = a; return a
 def koerper(brust=0, hals=0, kopf=0): return {"brust": (brust, 0, 0), "bauch": (brust * 0.4, 0, 0), "hals": (hals, 0, 0), "kopf": (kopf, 0, 0)}
@@ -42,13 +53,13 @@ def einbacken(name, n):
     bpy.ops.object.mode_set(mode="OBJECT"); ar.animation_data.action.name = name
 ANZ = []
 if BOSS == "frostwitwe":
-    ik_an(); a = neu("ruf"); N = 40
+    a = neu("ruf"); N = 40
     K = [(1, {}, {}), (9, koerper(-12, -10, -8), {"L": (0.25, 0.15, 0.95), "R": (-0.2, 0.1, 0.8)}), (16, koerper(-14, -12, -10), {"L": (0.3, 0.2, 1.05), "R": (-0.25, 0.15, 0.9)}),
          (24, koerper(-14, -12, -10), {"L": (0.3, 0.2, 1.05), "R": (-0.25, 0.15, 0.9)}), (31, koerper(22, 10, 8), {"L": (0.0, -0.45, -0.55), "R": (0.0, -0.4, -0.7)}), (36, koerper(18, 8, 6), {"L": (0.0, -0.4, -0.5), "R": (0.0, -0.35, -0.6)}), (40, {}, {})]
     for f, r, h in K: setze("ruf", f, RUHE, r, h)
     ANZ.append(("ruf", N))
 elif BOSS == "rabenpriester":
-    ik_an(); a = neu("trinken"); N = 44
+    a = neu("trinken"); N = 44
     mund = lambda s: {"L": (-0.55, -0.4, 0.55), "R": (0.55, -0.4, 0.55)}[s]
     K = [(1, {}, {}), (10, koerper(30, 12, 14), {"L": mund("L"), "R": mund("R")}), (16, koerper(34, 14, 16), {"L": mund("L"), "R": mund("R")}),
          (24, koerper(32, 14, 18), {"L": mund("L"), "R": mund("R")}), (30, koerper(10, -12, -14), {"L": (-0.3, -0.2, 0.3), "R": (0.3, -0.2, 0.3)}), (36, koerper(-6, -14, -10), {"L": (-0.1, -0.1, 0.1), "R": (0.1, -0.1, 0.1)}), (44, {}, {})]
@@ -68,9 +79,7 @@ else:
     for i, f in enumerate((12, 16, 20, 24)):
         setze("sturmboe", f, FLUG, {**fl(55 if i % 2 == 0 else 20, 35 if i % 2 == 0 else 10), "brust": (14, 0, 0)}, None, H * (0.97 if i % 2 == 0 else 1.0))
     setze("sturmboe", 28, FLUG, fl(-10, -5), None, H); setze("sturmboe", 36, FLUG, None, None, H); ANZ.append(("sturmboe", 36))
-if HAENDE:
-    einbacken(*ANZ[0])
-else:      # Drehung der Sturmböe: boden um die Hochachse (nach dem Keyen der Flügel, ohne IK)
+if not HAENDE:      # Drehung der Sturmböe: boden um die Hochachse (nach dem Keyen der Flügel, ohne IK)
     ar.animation_data.action = bpy.data.actions["sturmboe"]
     bd = ar.pose.bones["boden"]
     for f, g in ((8, 0), (12, 80), (16, 160), (20, 240), (24, 320), (28, 360), (36, 360)):
