@@ -58,7 +58,7 @@ jobs:
       group: welt-live
       cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75   # R2-Upload (Welt/Bilder/Musik) vor main
     env:
       SERVER: https://mythara-echtzeit.onrender.com
     steps:

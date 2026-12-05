@@ -27,7 +27,7 @@ concurrency:
 jobs:
   live:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60   # erster Voll-Upload nach R2 (~20.000 Dateien)
     steps:
       - uses: actions/checkout@v4
         with:
