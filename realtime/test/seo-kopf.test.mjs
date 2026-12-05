@@ -53,7 +53,9 @@ const robots = lies("seite/robots.txt"), sitemap = lies("seite/sitemap.xml");
 check(/^Sitemap: https:\/\/riftmere\.de\/sitemap\.xml$/m.test(robots), "robots.txt nennt die Sitemap");
 check(!/^Disallow: \/echtzeit\/?$/m.test(robots) && !/^Disallow: \/$/m.test(robots), "robots.txt sperrt die Spielseiten nicht (noindex bleibt sichtbar)");
 const urls = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
-check(urls.length === Object.keys(OEFFENTLICH).length && Object.values(OEFFENTLICH).every((u) => urls.includes(u)), `Sitemap: genau die öffentlichen Seiten (${urls.length})`);
+/* dazu die vom Wiki erzeugten und weitere öffentliche Seiten (Sitemap 04.12.) */
+const WEITERE = ["https://riftmere.de/wiki/", "https://riftmere.de/echtzeit/bestenliste.html", "https://riftmere.de/wiki/ort/", "https://riftmere.de/wiki/levelguide/"];
+check(Object.values(OEFFENTLICH).every((u) => urls.includes(u)) && urls.every((u) => Object.values(OEFFENTLICH).includes(u) || WEITERE.includes(u)), `Sitemap: genau die öffentlichen Seiten (${urls.length})`);
 check(/^<\?xml version="1\.0" encoding="UTF-8"\?>/.test(sitemap) && /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/.test(sitemap), "Sitemap: gültiger Kopf");
 check(/seite\/robots\.txt=robots\.txt/.test(lies(".github/scripts/welt-live.sh")) && /seite\/sitemap\.xml=sitemap\.xml/.test(lies(".github/scripts/welt-live.sh")), "Pipeline legt robots.txt und sitemap.xml an die Wurzel von main");
 }
