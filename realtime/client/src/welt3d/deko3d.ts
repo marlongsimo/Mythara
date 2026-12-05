@@ -19,7 +19,7 @@ export const DEKO_ORDNER = "img/objekte3d/deko/";
 const istDeko = (t: TypDeko): boolean => t.kategorie === "bewuchs" && typeof t.glb === "string" && t.glb.startsWith(DEKO_ORDNER);
 export interface DekoTeil { geo: THREE.BufferGeometry; mat: THREE.Material }
 export interface DekoVorlage { teile: DekoTeil[]; hoehe: number; dreiecke: number }
-type TypDeko = { id: string; kategorie: string; glb?: string; ton?: [number, number, number] };
+type TypDeko = { id: string; kategorie: string; glb?: string; ton?: [number, number, number]; groesse?: [number, number]; massstab?: number };
 const fertig = new Map<string, DekoVorlage | null>(), laeuft = new Map<string, Promise<void>>();
 
 /** Attribute als Float32 (KHR_mesh_quantization liefert normalisierte Ganzzahlen – applyMatrix4 schriebe dort falsch zurück) */
@@ -52,6 +52,10 @@ export function dekoVorladen(typen: TypDeko[], basis = "../", ms = 4000): Promis
 /** Diese Art instanziert in 3D? (Bewuchs mit leichtem, geladenem Modell) */
 export const dekoStatt = (t: TypDeko): boolean => istDeko(t) && Boolean(fertig.get(t.glb!));
 export const dekoVorlage = (t: TypDeko): DekoVorlage | null => (t.glb ? fertig.get(t.glb) || null : null);
+/** Maßstab je Art (Welt 05.12.): die Deko-Modelle sind rund 30 % niedriger als der bisherige Wald – sie werden auf dieselbe Höhe gebracht wie die
+ *  eigene Low-Poly-Form in natur.ts (Bildhöhe / 48 × massstab × 0,85). Ohne Bildgröße: massstab. Kein Feld in der Bibliothek nötig (Bild und Verdeckung bleiben). */
+export function dekoMass(t: TypDeko): number { const v = dekoVorlage(t), m = t.massstab || 1;
+  return v && v.hoehe > 0.05 && t.groesse && t.groesse[1] > 0 ? ((t.groesse[1] / 48) * m * 0.85) / v.hoehe : m; }
 
 /* Umfärben (typ.ton): nur das Blattwerk – im Atlas der Deko-Modelle das Viertel oben links (fabrik/baum_deko.py; glTF zählt v von oben) */
 const HSV = `vec3 deko_rgb2hsv(vec3 c){ vec4 K=vec4(0.,-1./3.,2./3.,-1.); vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g)); vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));
