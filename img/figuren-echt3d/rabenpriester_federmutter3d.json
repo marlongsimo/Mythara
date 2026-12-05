@@ -1,1 +1,150 @@
-{"teile": {"koerper": {"art": "koerper", "platz": null, "bewegungen": []}, "waffe.bogen.einfach": {"art": "starr", "platz": "hand_l", "bewegungen": ["ruhe", "gehen", "laufen", "treffer", "tod", "bogen"]}, "waffe.speer.einfach": {"art": "starr", "platz": "hand_r", "bewegungen": ["ruhe", "gehen", "laufen", "treffer", "tod", "stich2h"]}, "waffe.zauberstab.einfach": {"art": "starr", "platz": "hand_r", "bewegungen": ["ruhe", "gehen", "laufen", "treffer", "tod", "zauber_stab"]}}, "aktionen": {"bogen": {"bilder": 32, "rate": 24, "schleife": false}, "gehen": {"bilder": 34, "rate": 24, "schleife": true}, "laufen": {"bilder": 22, "rate": 24, "schleife": true}, "ruf": {"bilder": 42, "rate": 24, "schleife": false}, "ruhe": {"bilder": 66, "rate": 24, "schleife": true}, "stich2h": {"bilder": 26, "rate": 24, "schleife": false}, "tod": {"bilder": 66, "rate": 24, "schleife": false}, "treffer": {"bilder": 14, "rate": 24, "schleife": false}, "wechsel_bogen": {"bilder": 42, "rate": 24, "schleife": false}, "wechsel_speer": {"bilder": 42, "rate": 24, "schleife": false}, "wechsel_stab": {"bilder": 42, "rate": 24, "schleife": true}, "zauber": {"bilder": 34, "rate": 24, "schleife": false}, "zauber_stab": {"bilder": 30, "rate": 24, "schleife": false}}}
+{
+ "teile": {
+  "koerper": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "waffe.bogen": {
+   "art": "waffe",
+   "platz": null,
+   "bewegungen": []
+  },
+  "waffe.speer": {
+   "art": "waffe",
+   "platz": null,
+   "bewegungen": []
+  },
+  "waffe.stab": {
+   "art": "waffe",
+   "platz": null,
+   "bewegungen": []
+  }
+ },
+ "aktionen": {
+  "bogen": {
+   "bilder": 31,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 16
+   }
+  },
+  "gehen": {
+   "bilder": 33,
+   "rate": 24,
+   "schleife": true
+  },
+  "laufen": {
+   "bilder": 21,
+   "rate": 24,
+   "schleife": true
+  },
+  "ruf": {
+   "bilder": 41,
+   "rate": 24,
+   "schleife": false
+  },
+  "ruhe": {
+   "bilder": 65,
+   "rate": 24,
+   "schleife": true
+  },
+  "stich2h": {
+   "bilder": 25,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 12
+   }
+  },
+  "tod": {
+   "bilder": 65,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "halten": true
+   }
+  },
+  "treffer": {
+   "bilder": 13,
+   "rate": 24,
+   "schleife": false
+  },
+  "wechsel_bogen": {
+   "bilder": 41,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "wechsel": 22,
+    "waffe": "waffe.bogen"
+   }
+  },
+  "wechsel_speer": {
+   "bilder": 41,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "wechsel": 22,
+    "waffe": "waffe.speer"
+   }
+  },
+  "wechsel_stab": {
+   "bilder": 41,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "wechsel": 22,
+    "waffe": "waffe.stab"
+   }
+  },
+  "zauber": {
+   "bilder": 33,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 18
+   }
+  },
+  "zauber_stab": {
+   "bilder": 29,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 16
+   }
+  }
+ },
+ "punkte": {
+  "gesicht": [
+   0.03,
+   -0.56,
+   2.71
+  ],
+  "stab_spitze": [
+   -0.92,
+   -0.52,
+   3.04
+  ],
+  "speer_spitze": [
+   -0.92,
+   -0.52,
+   3.69
+  ],
+  "hand_rechts": [
+   -0.92,
+   -0.52,
+   1.89
+  ],
+  "hand_links": [
+   0.8,
+   -0.51,
+   1.48
+  ],
+  "bogen": [
+   0.8,
+   -0.51,
+   1.48
+  ]
+ }
+}
