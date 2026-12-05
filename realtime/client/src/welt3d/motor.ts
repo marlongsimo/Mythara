@@ -19,6 +19,7 @@ import { FLECK_STATT_SCHATTEN } from "./fleck";
 import { zufall, MATERIALIEN } from "./teile";
 import { Npc3D, Wanderer, NPC3D, WANDERER, ReisenderFigur, TierFigur, npcNahLaden, npcGpuSchritt, npcZeichner } from "./npc3d";
 import { TIERPLAETZE } from "../../../shared/tiere";
+import { dekoVorladen, dekoStatt, dekoVorlage, dekoMaterial } from "./deko3d";
 import { REISENDE } from "../../../shared/reisende";
 
 type Gebiet = { id: string; name: string; untertitel: string; ebene: string; biom: string; x: number; y: number; b: number; h: number };
@@ -120,6 +121,7 @@ export class Welt3D {
     laden("Lade Weltdaten …");
     this.ix = await (await fetch("welt3d/index.json?t=" + Math.floor(Date.now() / 60000))).json(); this.vorhanden = new Set(this.ix.chunks);
     try { setzeKenney(await (await fetch("welt3d/modelle.json?v=" + this.ix.stand)).json() as Record<string, KenneyModell>); } catch { /* ohne Kenney-Modelle: Bilder */ }
+    await dekoVorladen(this.ix.typen); /* Bewuchs als instanzierte 3D-Modelle (deko3d.ts, Eilauftrag 05.12.): wenige kleine Dateien, höchstens 4 s */
     this.held.x = sx; this.held.z = sz;
     /* Ladezeit 01.12.: zuerst nur die 3×3 Chunks um den Helden holen und bauen; der Rest (bis RADIUS + 1) kommt danach im Hintergrund
        und wird im Spiel gebaut (bauSchritt, der nächste zuerst) – vorher wartete der Start auf alle 81 (Handy 49) */
@@ -174,7 +176,7 @@ export class Welt3D {
   /** Ab diesem Abstand zum Helden (Felder, Mitte eines Chunk-Viertels) stehen Bäume in einfacher Form – 99: nie */
   lodAb = lodAbstand(grafikStufe());
   private lodBei = { x: 1e9, z: 1e9 };
-  private lodSetzen(s: Stueck): void { if (!s.lod) return; s.lod.nah.forEach((o, i) => { const fern = Math.hypot(o.userData.lodX - this.held.x, o.userData.lodZ - this.held.z) >= this.lodAb; o.visible = !fern; s.lod!.fern[i].visible = fern; }); }
+  private lodSetzen(s: Stueck): void { if (!s.lod) return; s.lod.nah.forEach((o, i) => { const fern = Math.hypot(o.userData.lodX - this.held.x, o.userData.lodZ - this.held.z) >= this.lodAb * (o.userData.lodMal || 1); /* Bewuchs (deko3d): eigener Faktor, fern = nichts */ o.visible = !fern; s.lod!.fern[i].visible = fern; }); }
   /** Der Held ist ein Stück gegangen: Detailstufen neu */
   private lodPruefen(): void { if (Math.hypot(this.held.x - this.lodBei.x, this.held.z - this.lodBei.z) < 3) return; this.lodBei = { x: this.held.x, z: this.held.z }; for (const s of this.st.values()) this.lodSetzen(s); }
   /** Grafikstufe ändern (Einstellung der Oberfläche): Pixelverhältnis und Detailstufen sofort */
@@ -242,10 +244,14 @@ export class Welt3D {
     const b = bauen(this.ix.bauplaene[typ.id], x, this.gelaendeHoehe(x, y - 0.5), y); gebaeudeDrehen(b, x, y, dreh); /* #148 */ b.gruppe.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.receiveShadow = true; /* Schatten werfen nur die großen Teile (Wände, Dächer, Türme) – nicht Fenster, Möbel und Kleinkram */
           if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const g = m.geometry.boundingBox!, w = m.getWorldScale(new THREE.Vector3()); m.castShadow = Math.max((g.max.x - g.min.x) * w.x, (g.max.y - g.min.y) * w.y, (g.max.z - g.min.z) * w.z) >= 1.2; }); this.szene.add(b.gruppe); s.obj.push(b.gruppe); s.bauten.push(b); }
   dinge(s: Stueck) {
-    const typen = this.ix.typen, gruppen = new Map<number, { m: THREE.Matrix4[]; f: THREE.Color[] }>(), D = s.d.dinge.filter((d) => !d[5] || this.ausbauDa(d[5])) /* Stadtstufen je Spieler */, reihen = D.filter(([t]) => istReihe(typen[t]));
+    const typen = this.ix.typen, gruppen = new Map<number, { m: THREE.Matrix4[]; f: THREE.Color[] }>(), deko = new Map<number, { m: THREE.Matrix4[]; f: THREE.Color[] }>(), D = s.d.dinge.filter((d) => !d[5] || this.ausbauDa(d[5])) /* Stadtstufen je Spieler */, reihen = D.filter(([t]) => istReihe(typen[t]));
     for (const [t, x, y, sk0, , , dr0] of D) { const typ = typen[t], gy = this.gelaendeHoehe(x, y), dr = dr0 || 0; /* #148: Drehung in Grad */
       if (typ.plan && this.ix.bauplaene[typ.id]) { if (s.plaene) s.plaene.push([t, x, y, dr]); else this.planBauen(s, typ, x, y, dr); continue; } /* #103: im Spiel ein Gebäude je Bild (bauSchritt) */
       const st = STEGE[typ.id]; if (st) { const a = drehe(st[0], st[1], dr), b = drehe(st[2], st[3], dr); s.stege.push([x + Math.min(a[0], b[0]), y + Math.min(a[1], b[1]), x + Math.max(a[0], b[0]), y + Math.max(a[1], b[1]), gy + st[4]]); } /* #238: vor dem Modell-Zweig (der springt mit continue weiter – Brücken mit Modell hatten keinen Steg); #148: Steg mitgedreht */
+      if (dekoStatt(typ)) { /* Bewuchs mit leichtem 3D-Modell (deko3d.ts): instanziert je Art, Viertel und Chunk; zufällig gedreht, etwas verschieden groß und hell */
+        const gk = t * 4 + (x - s.d.cx * C >= C / 2 ? 1 : 0) + (y - s.d.cy * C >= C / 2 ? 2 : 0), g = deko.get(gk) || { m: [], f: [] }; deko.set(gk, g);
+        const sk = typ.massstab * sk0 * (0.88 + zufall(y, x) * 0.24), q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), zufall(x, y) * Math.PI * 2 - (dr * Math.PI) / 180);
+        g.m.push(new THREE.Matrix4().compose(new THREE.Vector3(x, gy - 0.05, y), q, new THREE.Vector3(sk, sk, sk))); const hl = 0.88 + zufall(x * 3, y * 5) * 0.24; g.f.push(new THREE.Color(hl, hl, hl)); continue; }
       const geo = modell(typ);
       if (geo) { let ry = 0;
         if (istBaum(typ)) ry = zufall(x, y) * Math.PI * 2;
@@ -271,6 +277,11 @@ export class Welt3D {
       const fg = istBaum(typen[t]) && this.lodAb < 99 ? modellFern(typen[t]) : null; /* #103: ferne Bäume als einfache Form (rund 30 statt 1.800 Dreiecke) */
       if (fg) { const fm = new THREE.InstancedMesh(fg, MATERIALIEN, g.m.length); im.userData.lodX = s.d.cx * C + (gk & 1 ? 0.75 : 0.25) * C; im.userData.lodZ = s.d.cy * C + (gk & 2 ? 0.75 : 0.25) * C; g.m.forEach((m, i) => { fm.setMatrixAt(i, m); fm.setColorAt(i, g.f[i]); }); fm.castShadow = false; fm.receiveShadow = true; fm.computeBoundingSphere(); fm.visible = false;
         this.szene.add(fm); s.obj.push(fm); const L = s.lod || (s.lod = { nah: [], fern: [] }); L.nah.push(im); L.fern.push(fm); } }
+    for (const [gk, g] of deko) { const typ = typen[gk >> 2], v = dekoVorlage(typ)!, klein = v.hoehe * typ.massstab < 2.2; /* Büsche */
+      for (const teil of v.teile) { const im = new THREE.InstancedMesh(teil.geo, dekoMaterial(typ, teil), g.m.length); g.m.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, g.f[i]); });
+        im.castShadow = !HANDY && !klein; im.receiveShadow = true; im.computeBoundingSphere(); im.name = "deko:" + typ.id; this.szene.add(im); s.obj.push(im); /* Schatten: nur Bäume am Rechner */
+        if (this.lodAb < 99) { im.userData.lodX = s.d.cx * C + (gk & 1 ? 0.75 : 0.25) * C; im.userData.lodZ = s.d.cy * C + (gk & 2 ? 0.75 : 0.25) * C; im.userData.lodMal = klein ? 1 : 1.8; /* Sichtweite: Büsche wie die Detailstufe, Bäume weiter */
+          const L = s.lod || (s.lod = { nah: [], fern: [] }); L.nah.push(im); L.fern.push(LEER); } } }
   }
   textur(pfad: string, fertig?: (t: THREE.Texture) => void): THREE.Texture { let t = this.bildTex.get(pfad);
     if (!t) { t = this.bilder.load(BILD + pfad, fertig ? (q) => setTimeout(() => fertig(q), 0) : undefined); t.colorSpace = THREE.SRGBColorSpace; this.bildTex.set(pfad, t); }
@@ -430,6 +441,8 @@ export class Welt3D {
   private bildNr = 0;
   private gesammelt = 0;
 }
+/** Platzhalter für „fern = nichts“ (Bewuchs, deko3d.ts) */
+const LEER = new THREE.Group();
 const FLECK = new THREE.CircleGeometry(0.42, 16); FLECK.userData.geteilt = true;
 /** Leuchtschein über Feuern und Laternen (additiv, ohne Tiefe) */
 const IRRLICHT = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d")!, v = g.createRadialGradient(32, 32, 0, 32, 32, 32);
