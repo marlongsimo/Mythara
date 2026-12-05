@@ -8,39 +8,73 @@
  },
  "aktionen": {
   "angriff": {
-   "bilder": 21,
+   "bilder": 31,
    "rate": 24,
-   "schleife": false
+   "schleife": false,
+   "mehr": {
+    "treffer": 17
+   }
   },
   "gehen": {
-   "bilder": 33,
+   "bilder": 37,
    "rate": 24,
    "schleife": true
   },
+  "ruf": {
+   "bilder": 41,
+   "rate": 24,
+   "schleife": false
+  },
   "ruhe": {
-   "bilder": 49,
+   "bilder": 65,
    "rate": 24,
    "schleife": true
   },
   "stampfen": {
-   "bilder": 25,
+   "bilder": 33,
    "rate": 24,
-   "schleife": false
+   "schleife": false,
+   "mehr": {
+    "treffer": 18
+   }
   },
   "tod": {
-   "bilder": 31,
+   "bilder": 57,
    "rate": 24,
-   "schleife": false
+   "schleife": false,
+   "mehr": {
+    "halten": 56
+   }
   },
   "treffer": {
-   "bilder": 11,
+   "bilder": 13,
    "rate": 24,
    "schleife": false
   },
   "werfen": {
-   "bilder": 25,
+   "bilder": 33,
    "rate": 24,
-   "schleife": false
+   "schleife": false,
+   "mehr": {
+    "treffer": 21
+   }
   }
+ },
+ "punkte": {
+  "gesicht": [
+   0.24,
+   -0.82,
+   2.75
+  ],
+  "keule": [
+   -1.33,
+   -0.95,
+   2.38
+  ],
+  "hand_links": [
+   1.29,
+   -0.07,
+   1.05
+  ]
  }
 }

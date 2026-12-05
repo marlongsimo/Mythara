@@ -8,39 +8,78 @@
  },
  "aktionen": {
   "gehen": {
-   "bilder": 8,
-   "rate": 8,
+   "bilder": 33,
+   "rate": 24,
+   "schleife": true
+  },
+  "grabessturm": {
+   "bilder": 49,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 30
+   }
+  },
+  "laufen": {
+   "bilder": 21,
+   "rate": 24,
    "schleife": true
   },
   "ruf": {
-   "bilder": 12,
-   "rate": 10,
+   "bilder": 49,
+   "rate": 24,
    "schleife": false
   },
   "ruhe": {
-   "bilder": 6,
-   "rate": 6,
+   "bilder": 65,
+   "rate": 24,
    "schleife": true
   },
   "rundumschlag": {
-   "bilder": 12,
-   "rate": 14,
-   "schleife": false
+   "bilder": 37,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 20
+   }
   },
   "stich2h": {
-   "bilder": 8,
-   "rate": 14,
-   "schleife": false
+   "bilder": 25,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 12
+   }
   },
   "tod": {
-   "bilder": 8,
-   "rate": 10,
-   "schleife": false
+   "bilder": 65,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "halten": 64
+   }
   },
   "treffer": {
-   "bilder": 5,
-   "rate": 12,
+   "bilder": 13,
+   "rate": 24,
    "schleife": false
   }
+ },
+ "punkte": {
+  "gesicht": [
+   0.36,
+   -0.5,
+   3.17
+  ],
+  "glefe_spitze": [
+   -1.19,
+   -0.13,
+   3.13
+  ],
+  "schild": [
+   1.19,
+   -0.56,
+   1.98
+  ]
  }
 }
