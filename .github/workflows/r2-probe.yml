@@ -8,6 +8,6 @@ jobs:
     steps:
       - run: |
           B=https://riftmere.pages.dev
-          for f in / /echtzeit/willkommen.html /echtzeit/welt3d.html /echtzeit/sw.js /echtzeit/download-liste.json /echtzeit/spiel.js /wiki/ /schau/holz /img/landing/LIZENZEN.txt /echtzeit/welt3d/186_155.json /bestenliste/ /robots.txt; do
+          for f in / /gibtsnicht.json /wiki/index.html /echtzeit/willkommen.html /echtzeit/welt3d.html /echtzeit/sw.js /echtzeit/download-liste.json /echtzeit/spiel.js /wiki/ /schau/holz /img/landing/LIZENZEN.txt /echtzeit/welt3d/186_155.json /bestenliste/ /robots.txt; do
             printf "%-38s " "$f"; curl -sS -o /dev/null -w "%{http_code} %{size_download}B " "$B$f"; curl -sSI "$B$f" | grep -i "^cache-control" | tr -d '\r'; echo; done
           curl -sS "$B/echtzeit/download-liste.json" | python3 -c "import sys,json;d=json.load(sys.stdin);print('liste',len(d['liste']),d.get('paketBasis'),d.get('datenBasis'))"
