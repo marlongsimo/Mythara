@@ -42,12 +42,19 @@ for (const n of readdirSync(REG).sort()) { const rp = join(REG, n, "region.json"
     const innen = nachbarn(b, RAND_R).length >= RAND_N, geschuetzt = !innen || wegNah(b.x, b.y) || schutz.some(([x, y, r]) => Math.hypot(x - b.x, y - b.y) < r);
     if (geschuetzt || !nachbarn(b, ABSTAND).some((q) => behalten.has(q))) behalten.add(b); else entfernt.push(b); }
   const innenWeg = new Set(entfernt), schutzLeute = [...spiel.interaktionen.map((i) => [i.x, i.y, 4]), ...(spiel.figuren || []).map((f) => [f.x, f.y, 4])];
-  if (AUSDUENNEN[n]) { const ziel = Math.round(baeume.length * AUSDUENNEN[n]);
-    for (const b of [...behalten].sort((a, c) => hash2(a.x, a.y) - hash2(c.x, c.y))) { if (behalten.size <= ziel) break;
-      if (schutzLeute.some(([x, y, r]) => Math.hypot(x - b.x, y - b.y) < r)) continue; behalten.delete(b); entfernt.push(b); } }   /* nur Lesestellen und Figuren schützen – in der Stadt steht fast jeder Baum nahe an einem Haus */
+  const sichtbar = behalten.size;   /* Ziel bezieht sich auf die Bäume, die man heute sieht (nach dem Lichten des Inneren) */
+  const wegDicht = (x, y) => { for (let dy = -1; dy <= 1; dy++) { const z = gel[Math.floor(y) + dy]; if (!z) continue; for (let dx = -1; dx <= 1; dx++) if ("ekpd~".includes(z[Math.floor(x) + dx] || "")) return true; } return false; };
+  if (AUSDUENNEN[n]) { const ziel = Math.round(sichtbar * AUSDUENNEN[n]);
+    /* gezielt (Leitstelle 5.12.): zuerst das dichte Innere (viele Nachbarn), Waldränder und Bäume direkt am Weg (1 Feld) bleiben im Charakter; nur wenn das nicht reicht,
+       auch Ränder – nie an Wegen, Lesestellen und Figuren */
+    const dichte = new Map([...behalten].map((b) => [b, nachbarn(b, RAND_R).filter((q) => behalten.has(q)).length]));
+    const reihe = [...behalten].filter((b) => !wegDicht(b.x, b.y) && !schutzLeute.some(([x, y, r]) => Math.hypot(x - b.x, y - b.y) < r))
+      .sort((a, c) => (dichte.get(c) >= RAND_N) - (dichte.get(a) >= RAND_N) || dichte.get(c) - dichte.get(a) || hash2(a.x, a.y) - hash2(c.x, c.y));
+    for (const b of reihe) { if (behalten.size <= ziel) break; if (nachbarn(b, RAND_R).filter((q) => behalten.has(q)).length < 2) continue;   /* keinen Einzelbaum (Orientierung) */
+      behalten.delete(b); entfernt.push(b); } }   /* nur Lesestellen und Figuren schützen – in der Stadt steht fast jeder Baum nahe an einem Haus */
   const index = new Map(obj.map((o, i) => [o, i])); const skaliert = []; if (entfernt.length) { const weg_ = new Set(entfernt); obj = obj.filter((o) => !weg_.has(o)); geaendert = true;
     for (const b of behalten) if (nachbarn(b, ABSTAND + 1).some((q) => innenWeg.has(q))) { skaliert.push([b.id, b.s ?? 1]); b.s = +((b.s ?? 1) * SKALA).toFixed(2); } }
-  if (AUSDUENNEN[n]) console.log(`  ${n}: ${baeume.length} Bäume → ${behalten.size} (Ziel ${Math.round(AUSDUENNEN[n] * 100)} %)`);
+  if (AUSDUENNEN[n]) console.log(`  ${n}: sichtbar ${sichtbar} Bäume → ${behalten.size} (Ziel ${Math.round(AUSDUENNEN[n] * 100)} %)`);
   weg += entfernt.length;
   writeFileSync(pp, JSON.stringify({ hinweis: "baumdichte.mjs: entfernte Bäume (mit alter Stelle _i) und vergrößerte Nachbarn – zum Zurücksetzen beim nächsten Lauf", entfernt: entfernt.map((o) => ({ ...o, _i: index.get(o) })), skaliert }) + "\n");
   if (geaendert) writeFileSync(op, "[\n" + obj.map((o) => " " + JSON.stringify(o)).join(",\n") + "\n]\n"); }
