@@ -1,4 +1,4 @@
-name: DNS Stichprobe 2
+name: Umzug Stichprobe
 on:
   push:
     branches: [claude/r2-probe]
@@ -7,6 +7,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for h in riftmere.de www.riftmere.de; do echo "== $h"; dig +short $h A @1.1.1.1; dig +short $h CNAME @1.1.1.1; dig +short $h A @becky.ns.cloudflare.com; dig +short $h CNAME @becky.ns.cloudflare.com
-            curl -sSI https://$h/ | grep -i "^HTTP\|^server\|^location" | tr -d '\r'; done
-          echo "== NS"; dig +short riftmere.de NS @1.1.1.1
+          for h in riftmere.de www.riftmere.de; do for f in / /echtzeit/willkommen.html /echtzeit/sw.js /echtzeit/download-liste.json /wiki/ /schau/holz /echtzeit/welt3d/index.json /gibtsnicht.json; do
+            printf "%-18s %-32s " "$h" "$f"; curl -sS -o /dev/null -w "%{http_code} %{size_download}B " "https://$h$f"; curl -sSI "https://$h$f" | grep -i "^x-github-request-id\|^cf-cache-status\|^location" | tr -d '\r' | tr '\n' ' '; echo; done; done
