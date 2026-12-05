@@ -1,5 +1,5 @@
 """Mythara Fabrik – die sechs Holzfällerei-Bäume (Eiche, Tanne, Eibe, Moorweide, Kernbaum, Weltenbaum-Setzling) samt Stümpfen.
-Vorgaben: höchstens 150 Dreiecke, 2,5 m hoch, höchstens 1 m breit (wird am Ende exakt eingepasst), kantig, Textur trägt die Arbeit.
+Vorgaben: höchstens 200 Dreiecke, 2,5 m hoch, höchstens 1 m breit (wird am Ende exakt eingepasst), kantig, Textur trägt die Arbeit.
 Blaue Adern in Rinde und Laub: der Shader in client/welt3d/sammeln3d.ts lässt alles Blaue (Farbton ~210°) pulsieren und beim Kernschlag aufglühen.
   <blender-python> fabrik/baum_holz.py -- <ziel_ordner> [vorschau_ordner]
 Schreibt holz-<art>-neu.glb und holz-<art>-neu-stumpf.glb (Texturen eingebettet)."""
@@ -7,7 +7,7 @@ import bpy, bmesh, sys, os, math, random
 from mathutils import Vector
 A = sys.argv[sys.argv.index("--") + 1:]; ZIEL = os.path.abspath(A[0]); VOR = os.path.abspath(A[1]) if len(A) > 1 else None
 os.makedirs(ZIEL, exist_ok=True)
-HOEHE, BREITE, MAXTRIS = 2.5, 1.0, 150
+HOEHE, BREITE, MAXTRIS = 2.5, 1.0, 200
 ADER = "#2f9bff"
 
 # Farben je Art: Laub (Grund, Farben, Blattbreite), Rinde (Grund, Striche), Schnittfläche (hell, Ringe)
@@ -104,51 +104,61 @@ def bauen(art):
     rnd = random.Random(sum(map(ord, art))); T = os.path.join(ZIEL, "_texturen")
     ml, mr = material("laub", os.path.join(T, f"blatt_{art}.png")), material("rinde", os.path.join(T, f"rinde_{art}.png"))
     def teil(name, bm, mat, uv): o = objekt(name, bm, mat); uv_wuerfel(o, uv)
+    def wurzeln(r, h, k=3):                                           # kräftige Wurzelrippen am Stammfuß, je 8 Dreiecke
+        for i in range(k):
+            w = i * 2 * math.pi / k + rnd.uniform(0, 1); ast(mr, f"wurzel{i}", (math.cos(w) * r * .4, math.sin(w) * r * .4, h), (math.cos(w) * r * 1.5, math.sin(w) * r * 1.5, 0.0), r * .35, r * .1)
     if art == "eiche":
-        bm = bmesh.new(); v = gitter(bm, [(0, stern(rnd, 8, (.28, .36), (.14, .18))), (.25, [.14] * 8), (.8, [.11] * 8), (1.3, [.09] * 8)])
+        bm = bmesh.new(); v = gitter(bm, [(0, stern(rnd, 8, (.24, .3), (.13, .16))), (.2, [.14] * 8), (.7, [.11] * 8), (1.35, [.085] * 8)])
         for x in v[-1]: x.co.x += 0.05
         teil("stamm", bm, mr, 1.0)
-        ast(mr, "ast0", (0, 0, .75), (.35, .1, 1.3), .06, .03); ast(mr, "ast1", (0, 0, .9), (-.3, -.15, 1.5), .06, .03)
-        bm = bmesh.new(); krone(bm, rnd, [(1.0, .30), (1.3, .44), (1.75, .46), (2.2, .34)], 8, .18, (0.05, 0), oben=2.5, unten=0.95); teil("krone", bm, ml, 1.0)
+        ast(mr, "ast0", (0, 0, .8), (.38, .12, 1.4), .06, .03); ast(mr, "ast1", (0, 0, .95), (-.32, -.16, 1.55), .06, .03); ast(mr, "ast2", (0, 0, 1.1), (.05, .3, 1.7), .05, .025)
+        bm = bmesh.new(); krone(bm, rnd, [(0.95, .26), (1.2, .42), (1.55, .48), (1.95, .42), (2.25, .28)], 9, .16, (0.05, 0), oben=2.5, unten=0.9); teil("krone", bm, ml, 1.0)
+        bm = bmesh.new(); krone(bm, rnd, [(1.35, .14), (1.6, .24)], 6, .15, (.4, .1), oben=1.85, unten=1.3); teil("krone2", bm, ml, 1.0)
     elif art == "tanne":
-        bm = bmesh.new(); gitter(bm, [(0, stern(rnd, 6, (.14, .18), (.08, .1))), (.3, [.08] * 6), (.8, [.07] * 6)]); teil("stamm", bm, mr, 1.0)
+        bm = bmesh.new(); gitter(bm, [(0, stern(rnd, 6, (.15, .2), (.08, .1))), (.25, [.085] * 6), (.55, [.075] * 6), (.9, [.065] * 6)]); teil("stamm", bm, mr, 1.0)
+        wurzeln(.1, .3, 2)
         bm = bmesh.new()
-        for k in range(5): kegel(bm, 8, .5 + .4 * k, .5 + .4 * k + .75, .5 - .08 * k, rnd=rnd)
+        for k in range(7): kegel(bm, 9, .45 + .32 * k, .45 + .32 * k + .62, .5 - .065 * k, rnd=rnd)
         teil("krone", bm, ml, 1.0)
     elif art == "eibe":
-        bm = bmesh.new(); v = gitter(bm, [(0, stern(rnd, 7, (.3, .4), (.17, .2))), (.25, [.18] * 7), (.7, [.2] * 7), (1.1, [.15] * 7)])
-        for x in v[1:]:
-            for y in x: y.co.x -= 0.08
+        bm = bmesh.new(); v = gitter(bm, [(0, stern(rnd, 7, (.3, .4), (.17, .2))), (.2, [.18] * 7), (.5, [.2] * 7), (.85, [.17] * 7), (1.2, [.14] * 7)])
+        for i, x in enumerate(v[1:]):
+            for y in x: y.co.x -= 0.03 * (i + 1)
         teil("stamm", bm, mr, 1.0)
-        bm = bmesh.new(); krone(bm, rnd, [(0.8, .32), (1.15, .48), (1.6, .5), (2.1, .36)], 7, .15, (-0.05, 0.03), oben=2.4, unten=0.78); teil("krone", bm, ml, 1.0)
-        bm = bmesh.new(); krone(bm, rnd, [(1.1, .18), (1.4, .26)], 6, .15, (.32, -.2), oben=1.65, unten=1.05); teil("krone2", bm, ml, 1.0)
+        ast(mr, "ast0", (-.05, 0, .9), (.4, -.1, 1.35), .07, .035); ast(mr, "ast1", (-.1, 0, 1.0), (-.35, .2, 1.5), .06, .03)
+        bm = bmesh.new(); krone(bm, rnd, [(0.75, .3), (1.05, .46), (1.4, .5), (1.8, .44), (2.15, .3)], 8, .15, (-0.05, 0.03), oben=2.45, unten=0.72); teil("krone", bm, ml, 1.0)
+        bm = bmesh.new(); krone(bm, rnd, [(1.05, .16), (1.3, .26), (1.55, .2)], 6, .15, (.34, -.2), oben=1.75, unten=1.0); teil("krone2", bm, ml, 1.0)
     elif art == "moorweide":
-        bm = bmesh.new(); v = gitter(bm, [(0, stern(rnd, 6, (.2, .28), (.1, .13))), (.3, [.1] * 6), (1.0, [.09] * 6), (1.6, [.07] * 6)])
+        bm = bmesh.new(); v = gitter(bm, [(0, stern(rnd, 7, (.2, .27), (.1, .13))), (.25, [.11] * 7), (.8, [.09] * 7), (1.3, [.085] * 7), (1.75, [.07] * 7)])
         for i, x in enumerate(v):
-            for y in x: y.co.x += 0.06 * i
+            for y in x: y.co.x += 0.05 * i
         teil("stamm", bm, mr, 1.0)
-        bm = bmesh.new(); ver = krone(bm, rnd, [(2.0, .3), (2.3, .48), (2.55, .22)], 8, .1, (.18, 0), oben=2.65)
-        ring = ver[1]                                                       # hängende Zweige: zwölf Spitzen-Streifen vom Kronenrand abwärts
-        for i in range(len(ring)):
-            a, b = ring[i], ring[(i + 1) % len(ring)]; m = (a.co + b.co) / 2; sp = bm.verts.new((m.x * 1.02, m.y * 1.02, rnd.uniform(0.75, 1.25)))
-            bm.faces.new((a, sp, b))
+        ast(mr, "ast0", (.15, 0, 1.3), (.5, .1, 1.9), .05, .025); ast(mr, "ast1", (.15, 0, 1.4), (-.3, -.2, 1.95), .05, .025)
+        bm = bmesh.new(); ver = krone(bm, rnd, [(1.95, .28), (2.2, .46), (2.4, .38), (2.55, .18)], 8, .1, (.18, 0), oben=2.65)
+        for lage, tief in ((1, (0.65, 1.15)), (2, (1.1, 1.6))):             # hängende Zweige in zwei Reihen
+            ring = ver[lage]
+            for i in range(len(ring)):
+                a, b = ring[i], ring[(i + 1) % len(ring)]; m = (a.co + b.co) / 2; sp = bm.verts.new((m.x * 1.03, m.y * 1.03, rnd.uniform(*tief)))
+                bm.faces.new((a, sp, b))
         teil("krone", bm, ml, 1.0)
     elif art == "kernbaum":
-        bm = bmesh.new(); gitter(bm, [(0, stern(rnd, 8, (.42, .5), (.24, .3))), (.3, [.26] * 8), (1.0, [.24] * 8), (1.6, [.2] * 8)]); teil("stamm", bm, mr, 1.0)
-        ast(mr, "ast0", (0, 0, 1.2), (.4, .1, 1.7), .1, .04); ast(mr, "ast1", (0, 0, 1.3), (-.35, -.2, 1.8), .1, .04)
-        bm = bmesh.new(); krone(bm, rnd, [(1.45, .32), (1.8, .5), (2.2, .38)], 7, .16, (0, 0), oben=2.5, unten=1.4); teil("krone", bm, ml, 1.0)
+        bm = bmesh.new(); gitter(bm, [(0, stern(rnd, 8, (.42, .5), (.24, .3))), (.25, [.27] * 8), (.65, [.25] * 8), (1.05, [.23] * 8), (1.4, [.2] * 8), (1.7, [.17] * 8)]); teil("stamm", bm, mr, 1.0)
+        ast(mr, "ast0", (0, 0, 1.3), (.42, .1, 1.8), .1, .04); ast(mr, "ast1", (0, 0, 1.4), (-.38, -.2, 1.85), .1, .04); ast(mr, "ast2", (0, 0, 1.5), (.02, .38, 1.95), .08, .035)
+        bm = bmesh.new(); krone(bm, rnd, [(1.6, .3), (1.9, .46), (2.2, .42), (2.4, .26)], 8, .16, (0, 0), oben=2.5, unten=1.5); teil("krone", bm, ml, 1.0)
+        bm = bmesh.new(); krone(bm, rnd, [(1.75, .14), (2.0, .22)], 6, .15, (.4, .1), oben=2.2, unten=1.7); teil("krone2", bm, ml, 1.0)
     else:  # weltenbaum
-        bm = bmesh.new(); gitter(bm, [(0, stern(rnd, 6, (.16, .22), (.09, .11))), (.3, [.09] * 6), (1.2, [.08] * 6), (1.9, [.06] * 6)]); teil("stamm", bm, mr, 1.0)
-        ast(mr, "ast0", (0, 0, 1.1), (.3, .1, 1.6), .05, .025); ast(mr, "ast1", (0, 0, 1.3), (-.28, -.12, 1.9), .05, .025)
-        bm = bmesh.new(); krone(bm, rnd, [(1.4, .15), (1.75, .36), (2.15, .42), (2.4, .22)], 7, .2, (0, 0), oben=2.5, unten=1.3, ruettel=.1); teil("krone", bm, ml, 1.0)
+        bm = bmesh.new(); gitter(bm, [(0, stern(rnd, 6, (.16, .22), (.09, .11))), (.25, [.09] * 6), (.7, [.085] * 6), (1.2, [.075] * 6), (1.6, [.065] * 6), (1.95, [.055] * 6)]); teil("stamm", bm, mr, 1.0)
+        ast(mr, "ast0", (0, 0, 1.1), (.32, .1, 1.6), .05, .025); ast(mr, "ast1", (0, 0, 1.3), (-.3, -.12, 1.9), .05, .025); ast(mr, "ast2", (0, 0, 1.5), (.05, .3, 2.0), .04, .02)
+        bm = bmesh.new(); krone(bm, rnd, [(1.35, .14), (1.65, .32), (1.95, .42), (2.25, .34), (2.45, .18)], 8, .2, (0, 0), oben=2.5, unten=1.25, ruettel=.09); teil("krone", bm, ml, 1.0)
+        bm = bmesh.new(); krone(bm, rnd, [(1.7, .12), (1.9, .2)], 5, .15, (.42, .12), oben=2.05, unten=1.6); teil("krone2", bm, ml, 1.0)
 
 def stumpf(art):
     rnd = random.Random(sum(map(ord, art)) + 1); T = os.path.join(ZIEL, "_texturen")
     mr, mh = material("rinde", os.path.join(T, f"rinde_{art}.png")), material("holz", os.path.join(T, f"schnitt_{art}.png"))
     r = {"eiche": .33, "tanne": .17, "eibe": .36, "moorweide": .25, "kernbaum": .46, "weltenbaum": .2}[art]
-    bm = bmesh.new(); v = gitter(bm, [(0, stern(rnd, 8, (r * 1.3, r * 1.5), (r * .75, r * .85))), (.2, [r * .8] * 8), (.32, [r * .72] * 8)])
-    mitte = bm.verts.new((0, 0, .34))
-    for i in range(8): bm.faces.new((v[-1][i], v[-1][(i + 1) % 8], mitte)).material_index = 1
+    n = 10; bm = bmesh.new(); v = gitter(bm, [(0, stern(rnd, n, (r * 1.3, r * 1.5), (r * .75, r * .85))), (.12, [r * .88] * n), (.24, [r * .8] * n), (.34, [r * .74] * n)])
+    mitte = bm.verts.new((0, 0, .36))
+    for i in range(n): bm.faces.new((v[-1][i], v[-1][(i + 1) % n], mitte)).material_index = 1
     me = bpy.data.meshes.new("stumpf"); bm.to_mesh(me); bm.free()
     for p in me.polygons: p.use_smooth = False
     o = bpy.data.objects.new("stumpf", me); bpy.context.collection.objects.link(o); me.materials.append(mr); me.materials.append(mh); uv_wuerfel(o, 1.0)
