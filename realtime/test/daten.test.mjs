@@ -31,7 +31,7 @@ schreib(W, "echtzeit/spiel.html", `<!doctype html><meta charset="utf-8"><script 
 schreib(W, "echtzeit/willkommen.html", `<!doctype html><meta charset="utf-8"><script src="download.js?v=1"></script><p>Willkommen</p>`);
 /* Dateien: auf der Seite und auf R2 (B1: beide); R2 mit eigenem Inhalt, damit man sieht, woher es kam */
 for (const [p, inhalt] of [["img/figuren-echt3d/held4mann.glb", "GLB".repeat(2000)], ["img/figuren-echt3d/held4mann.json", '{"a":1}'], ["img/objekte3d/kueste/segelschiff.glb", "SCHIFF".repeat(500)],
-  ["img/objekte3d/symbole/axt.webp", "SYMBOL"], ["img/welt/boden.webp", "BODEN"], ["img/figuren-echt3d/nur-seite.glb", "NUR".repeat(300)]]) {
+  ["img/objekte3d/symbole/axt.webp", "SYMBOL"], ["img/welt/boden.webp", "BODEN"], ["img/figuren-echt3d/nur-seite.glb", "NUR".repeat(300)], ["echtzeit/welt3d/index.json", '{"stand":"s1"}'], ["echtzeit/welt/welt.json", '{"w":1}'], ["echtzeit/welt/nur-seite.json", '{"seite":1}']]) {
   schreib(W, p, inhalt); if (!p.includes("nur-seite")) schreib(R, p, inhalt); }
 schreib(R, "daten-probe.json", "{}");
 const kopf = listeSchreiben(W, true);
@@ -58,7 +58,7 @@ try {
       D.datenUrl("../img/objekte3d/symbole/axt.webp"), D.datenUrl("../img/welt/boden.webp"), D.datenUrl("welt3d/index.json"), D.datenUrl("https://anders.example/img/figuren-echt3d/x.glb")]);
     check(u[0] === R2_URL + "img/figuren-echt3d/held4mann.glb" && u[1] === R2_URL + "img/figuren-echt3d/held4mann.json?v=2" && u[2] === R2_URL + "img/objekte3d/kueste/segelschiff.glb",
       `Modelle und Figurendaten → R2 (${u[0]})`);
-    check(u[3] === "../img/objekte3d/symbole/axt.webp" && u[4] === "../img/welt/boden.webp" && u[5] === "welt3d/index.json" && u[6].startsWith("https://anders"), "Symbole, Weltbilder, Weltdaten, fremde Adressen: unverändert");
+    check(u[3] === "../img/objekte3d/symbole/axt.webp" && u[4] === "../img/welt/boden.webp" && u[5].endsWith("echtzeit/welt3d/index.json") && u[6].startsWith("https://anders"), "Symbole, Weltbilder, fremde Adressen: unverändert (Weltdaten seit 05.12. von R2)");
     check(await p.evaluate(() => D.datenPruefen()), "datenPruefen: R2 antwortet");
     treffer.seite.length = 0; treffer.r2.length = 0;
     const t = await p.evaluate(() => D.datenFetch("../img/figuren-echt3d/held4mann.json").then((r) => r.text()));
@@ -67,11 +67,22 @@ try {
     const n = await p.evaluate(() => D.datenFetch("../img/figuren-echt3d/nur-seite.glb").then((r) => r.ok && r.text()));
     check(n && n.startsWith("NUR") && treffer.seite.includes("img/figuren-echt3d/nur-seite.glb"), "fehlt auf R2 (404): von der Seite");
     check(await p.evaluate(() => D.datenUrl("../img/figuren-echt3d/nur-seite.glb") === "../img/figuren-echt3d/nur-seite.glb"), "… und diese Adresse künftig gleich von der Seite");
+    /* Weltdaten (Leitstelle 05.12., Umzug zu Cloudflare Pages): auch ohne Service Worker von R2, mit Rückfall */
+    { const w = await p.evaluate(() => [D.datenUrl("welt3d/index.json?t=5"), D.datenOrdner("echtzeit/welt/", "welt/"), D.datenUrl("../echtzeit/spiel.js")]);
+      check(w[0] === R2_URL + "echtzeit/welt3d/index.json?t=5" && w[1] === R2_URL + "echtzeit/welt/" && w[2] === "../echtzeit/spiel.js", `Weltdaten → R2 (${w[0]}), Skripte nicht`);
+      treffer.seite.length = 0; treffer.r2.length = 0;
+      const ix = await p.evaluate(() => D.datenFetch("welt3d/index.json?t=5").then((r) => r.json()));
+      check(ix.stand === "s1" && treffer.r2.includes("echtzeit/welt3d/index.json") && !treffer.seite.length, "welt3d/index.json von R2");
+      const wj = await p.evaluate(() => D.datenFetch(D.datenOrdner("echtzeit/welt/", "welt/") + "welt.json").then((r) => r.json()));
+      check(wj.w === 1 && treffer.r2.includes("echtzeit/welt/welt.json"), "R2-Adresse (WELT.daten) direkt geholt");
+      const ns = await p.evaluate(() => D.datenFetch(D.datenOrdner("echtzeit/welt/", "welt/") + "nur-seite.json").then((r) => r.json()));
+      check(ns.seite === 1 && treffer.seite.includes("echtzeit/welt/nur-seite.json"), "fehlt auf R2: dieselbe Datei von der eigenen Seite (datenZurueck)"); }
     /* R2 fällt aus: neue Sitzung */
     r2Weg = true; await p.goto(SEITE_URL + "echtzeit/spiel.html?daten=" + encodeURIComponent(R2_URL));
     check(!(await p.evaluate(() => D.datenPruefen(1500))) && (await p.evaluate(() => D.datenBasis())) === "", "R2 weg: datenPruefen schaltet für die Sitzung auf die Seite");
     treffer.seite.length = 0;
     check((await p.evaluate(() => fetch(D.datenUrl("../img/figuren-echt3d/held4mann.glb")).then((r) => r.text()))).startsWith("GLB") && treffer.seite.includes("img/figuren-echt3d/held4mann.glb"), "… Modelle kommen dann von der Seite");
+    check((await p.evaluate(() => D.datenOrdner("echtzeit/welt/", "welt/"))) === "welt/", "… und die Weltdaten-Ordner wieder lokal");
     r2Weg = false;
     await p.goto(SEITE_URL + "echtzeit/spiel.html?daten=pages");
     check((await p.evaluate(() => D.datenBasis())) === "" && (await p.evaluate(() => D.datenUrl("../img/figuren-echt3d/held4mann.glb"))) === "../img/figuren-echt3d/held4mann.glb", "?daten=pages: alles von der Seite");

@@ -60,7 +60,7 @@ export function paketeSchreiben(wurzel, dateien) {
   for (const f of readdirSync(ord)) if (!namen.has(f)) unlinkSync(join(ord, f)); /* alte Pakete weg */
   return pakete; }
 /** Stufe B (client/src/daten.ts DATEN_MUSTER – gleich halten, test/daten.test.mjs prüft es): diese Dateien holt das Spiel von DATEN_BASIS (R2), wenn der Bau sie setzt */
-export const DATEN_MUSTER = [/^img\/figuren-echt3d\/.+\.(glb|json|webp)$/, /^img\/objekte3d\/.+\.glb$/];
+export const DATEN_MUSTER = [/^img\/figuren-echt3d\/.+\.(glb|json|webp)$/, /^img\/objekte3d\/.+\.glb$/, /^echtzeit\/(welt|welt3d|musik)\/.+/];
 /** Was der Service Worker von R2 holt (Leitstelle/Nutzer 05.12. nach „Rate limit exceeded“ bei GitHub Pages): alle Bilder und Modelle (img/), die Weltdaten
  *  (echtzeit/welt/, echtzeit/welt3d/) und die Musik – an Pages gehen dann nur noch Seiten, Skripte und die Versionsliste. Die Pipeline lädt diese Pfade nach R2
  *  (vor main, kurze Cache-Zeit wie bei B1); fehlt eine Datei auf R2, holt der Service Worker sie von der Seite. Die Seite selbst (daten.ts) schreibt weiter nur DATEN_MUSTER um. */

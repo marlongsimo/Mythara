@@ -9,9 +9,10 @@
  */
 declare const __DATEN_BASIS__: string | undefined;
 /** welche Dateien (Pfad ab der Wurzel der Seite) von DATEN_BASIS kommen – B1a: 3D-Modelle und Figurendaten (271 MB), alle über die three.js-Lader bzw. datenFetch.
+*  Leitstelle 05.12. (Umzug zu Cloudflare Pages, Grenze 20.000 Dateien): auch Weltdaten (echtzeit/welt/, welt3d/) und Musik – ohne Service Worker direkt von R2.
  *  Noch nicht: img/figuren-fabrik (2D-Bilder auf Leinwand, brauchen crossOrigin), img/landing (Oberfläche), Symbole (Oberfläche, klein).
  *  Gleich in werkzeug/download-liste.mjs (DATEN_MUSTER) – der Service Worker bekommt sie über die Liste. */
-export const DATEN_MUSTER = [/^img\/figuren-echt3d\/.+\.(glb|json|webp)$/, /^img\/objekte3d\/.+\.glb$/];
+export const DATEN_MUSTER = [/^img\/figuren-echt3d\/.+\.(glb|json|webp)$/, /^img\/objekte3d\/.+\.glb$/, /^echtzeit\/(welt|welt3d|musik)\/.+/];
 /** kleine Datei, an der der Start prüft, ob R2 antwortet (lädt Integration mit hoch) */
 export const DATEN_PROBE = "daten-probe.json";
 const erlaubt = (b: string): boolean => /^https:\/\/[^/]+\/?$|^https:\/\/[^/]+\/.*\/$/.test(b) || /^http:\/\/localhost(:\d+)?\//.test(b); /* localhost nur für Tests */
@@ -35,8 +36,14 @@ export function datenUrl(url: string): string { const b = datenBasis(); if (!b) 
 /** diese Adresse künftig von der Seite holen (nach einem Fehler bei R2) */
 export function datenOhne(url: string): void { try { ohne.add(new URL(url, location.href).href); } catch { /* ungültig */ } }
 /** fetch mit Rückfall: erst R2, scheitert es (Netz oder kein 2xx), die Seite */
-export async function datenFetch(url: string, init?: RequestInit): Promise<Response> { const z = datenUrl(url); if (z === url) return fetch(url, init);
+export async function datenFetch(url: string, init?: RequestInit): Promise<Response> {
+  const zurueck = datenZurueck(url); if (zurueck) { try { const r = await fetch(url, init); if (r.ok) return r; } catch { /* R2 nicht erreichbar */ } return fetch(zurueck, init); } /* schon eine R2-Adresse (WELT.daten) */
+  const z = datenUrl(url); if (z === url) return fetch(url, init);
   try { const r = await fetch(z, init); if (r.ok) return r; } catch { /* R2 nicht erreichbar */ } datenOhne(url); return fetch(url, init); }
+/** eine R2-Adresse (beginnt mit der Basis) → dieselbe Datei auf der eigenen Seite (Wurzel der Domain); sonst "" */
+export function datenZurueck(url: string): string { if (!basis || !url.startsWith(basis) || typeof location === "undefined") return ""; return location.origin + "/" + url.slice(basis.length); }
+/** Ordner ab der Wurzel der Seite (z. B. "echtzeit/welt/"): von R2, wenn es gilt, sonst lokal (wie bisher) */
+export function datenOrdner(pfad: string, lokal: string): string { const b = datenBasis(); return b && DATEN_MUSTER.some((m) => m.test(pfad + "x")) ? b + pfad : lokal; }
 /** beim Start einmal: antwortet R2 nicht binnen ms, gilt für diese Sitzung die Seite. Zurück: ob R2 gilt */
 export async function datenPruefen(ms = 2000): Promise<boolean> { if (!basis) return false;
   try { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); const r = await fetch(basis + DATEN_PROBE, { method: "HEAD", cache: "no-store", signal: c.signal }); clearTimeout(t);
