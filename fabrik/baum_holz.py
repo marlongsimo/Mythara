@@ -103,8 +103,8 @@ def kegel(bm, n, z0, z1, r, mitte=(0, 0), rnd=None):
 def schirm(bm, rnd, cx, cy, zu, zo, r, n, vier=True):
     """flache, breite Krone (Schirm): Unterseite fast eben, oben gewölbt; 4 Ringe = 8n Dreiecke, 3 Ringe = 6n"""
     h = zo - zu
-    ringe = [(zu, .5 * r), (zu + .25 * h, r), (zu + .7 * h, .85 * r), (zo, .45 * r)] if vier else [(zu, .55 * r), (zu + .4 * h, r), (zo, .5 * r)]
-    krone(bm, rnd, ringe, n, .14, (cx, cy), oben=zo + .12 * h, unten=zu - .05 * h)
+    ringe = [(zu, .6 * r), (zu + .3 * h, r), (zu + .75 * h, .8 * r), (zo, .4 * r)] if vier else [(zu, .6 * r), (zu + .45 * h, r), (zo, .45 * r)]
+    krone(bm, rnd, ringe, n, .12, (cx, cy), oben=zo + .08 * h, unten=zu - .05 * h, ruettel=.04)
 
 def bauen(art):
     rnd = random.Random(sum(map(ord, art))); T = os.path.join(ZIEL, "_texturen")
@@ -115,9 +115,9 @@ def bauen(art):
         for i in range(k):
             w = i * 2 * math.pi / k + rnd.uniform(0, 1); ast(mr, f"wurzel{i}", (math.cos(w) * r * .4, math.sin(w) * r * .4, h), (math.cos(w) * r * 1.5, math.sin(w) * r * 1.5, 0.0), r * .35, r * .1)
     if art == "eiche":
-        bm = bmesh.new(); v = gitter(bm, [(0, stern(rnd, 6, (.26, .32), (.14, .17))), (.25, [.15] * 6), (.65, [.13] * 6), (1.15, [.11] * 6)]); teil("stamm", bm, mr, 1.0)
-        ast(mr, "ast0", (0, 0, .8), (.5, .15, 1.45), .07, .035); ast(mr, "ast1", (0, 0, .9), (-.45, -.25, 1.5), .07, .035)
-        kr("krone", 0, 0, 1.15, 2.2, 1.0, 9); kr("krone2", .65, .3, 1.5, 2.1, .6, 6, False); kr("krone3", -.6, -.35, 1.45, 2.0, .6, 6, False)
+        bm = bmesh.new(); v = gitter(bm, [(0, stern(rnd, 6, (.26, .32), (.14, .17))), (.25, [.15] * 6), (.6, [.13] * 6), (1.0, [.11] * 6)]); teil("stamm", bm, mr, 1.0)
+        ast(mr, "ast0", (0, 0, .7), (.55, .15, 1.25), .07, .035); ast(mr, "ast1", (0, 0, .8), (-.5, -.25, 1.3), .07, .035)
+        kr("krone", 0, 0, 1.0, 1.85, 1.0, 9); kr("krone2", .7, .3, 1.2, 1.8, .6, 6, False); kr("krone3", -.65, -.35, 1.15, 1.75, .6, 6, False)
     elif art == "tanne":
         bm = bmesh.new(); gitter(bm, [(0, stern(rnd, 6, (.16, .2), (.09, .11))), (.25, [.09] * 6), (.5, [.08] * 6)]); teil("stamm", bm, mr, 1.0)
         wurzeln(.1, .3, 2)
@@ -125,32 +125,32 @@ def bauen(art):
         for k in range(6): kegel(bm, 9, .35 + .36 * k, .35 + .36 * k + .65, .95 - .15 * k, rnd=rnd)
         teil("krone", bm, ml, 1.3)
     elif art == "eibe":
-        bm = bmesh.new(); v = gitter(bm, [(0, stern(rnd, 6, (.32, .4), (.18, .22))), (.2, [.2] * 6), (.6, [.19] * 6), (1.0, [.16] * 6)])
+        bm = bmesh.new(); v = gitter(bm, [(0, stern(rnd, 6, (.32, .4), (.18, .22))), (.2, [.2] * 6), (.55, [.19] * 6), (.9, [.16] * 6)])
         for i, x in enumerate(v[1:]):
             for y in x: y.co.x -= 0.04 * (i + 1)
         teil("stamm", bm, mr, 1.0)
-        ast(mr, "ast0", (-.08, 0, .8), (.5, -.1, 1.35), .08, .04); ast(mr, "ast1", (-.1, 0, .9), (-.5, .2, 1.4), .07, .035)
-        kr("krone", -.05, 0, 1.0, 2.15, 1.0, 9); kr("krone2", .6, -.3, 1.35, 1.95, .55, 6, False); kr("krone3", -.6, .35, 1.3, 1.9, .55, 6, False)
+        ast(mr, "ast0", (-.08, 0, .65), (.55, -.1, 1.15), .08, .04); ast(mr, "ast1", (-.1, 0, .75), (-.55, .2, 1.2), .07, .035)
+        kr("krone", -.05, 0, .9, 1.75, 1.0, 9); kr("krone2", .65, -.3, 1.1, 1.7, .55, 6, False); kr("krone3", -.65, .35, 1.05, 1.65, .55, 6, False)
     elif art == "moorweide":
         bm = bmesh.new(); v = gitter(bm, [(0, stern(rnd, 6, (.2, .26), (.11, .14))), (.3, [.11] * 6), (.8, [.095] * 6), (1.3, [.085] * 6), (1.6, [.07] * 6)])
         for i, x in enumerate(v):
             for y in x: y.co.x += 0.05 * i
         teil("stamm", bm, mr, 1.0)
         ast(mr, "ast0", (.15, 0, 1.2), (.65, .1, 1.85), .05, .025); ast(mr, "ast1", (.15, 0, 1.3), (-.4, -.25, 1.9), .05, .025)
-        bm = bmesh.new(); ver = krone(bm, rnd, [(1.9, .5), (2.15, .95), (2.35, .8), (2.5, .35)], 8, .1, (.2, 0), oben=2.6)
-        for lage, tief in ((1, (0.6, 1.1)), (2, (1.05, 1.5))):
+        n = 10; bm = bmesh.new(); ver = krone(bm, rnd, [(1.85, .55), (2.05, .95), (2.25, .8), (2.35, .4)], n, .08, (.2, 0), oben=2.45, ruettel=.03)
+        for lage, tief in ((0, (1.0, 1.45)), (1, (.5, 1.1)), (2, (.85, 1.4))):    # hängende Zweige: schmale Spitzen in drei Reihen
             ring = ver[lage]
-            for i in range(len(ring)):
-                a, b = ring[i], ring[(i + 1) % len(ring)]; m = (a.co + b.co) / 2; sp = bm.verts.new((m.x * 1.04, m.y * 1.04, rnd.uniform(*tief))); bm.faces.new((a, sp, b))
+            for i in range(n):
+                a, b = ring[i], ring[(i + 1) % n]; mv = bm.verts.new((a.co + (b.co - a.co) * .45)); sp = bm.verts.new(((a.co.x + mv.co.x) * .52, (a.co.y + mv.co.y) * .52 + 0.0, rnd.uniform(*tief))); bm.faces.new((a, sp, mv))
         teil("krone", bm, ml, 1.3)
         kr("krone2", -.5, -.3, 1.9, 2.4, .5, 6, False)
     elif art == "kernbaum":
         bm = bmesh.new(); gitter(bm, [(0, stern(rnd, 8, (.45, .5), (.26, .3))), (.3, [.3] * 8), (1.0, [.26] * 8), (1.45, [.22] * 8)]); teil("stamm", bm, mr, 1.0)
-        kr("krone", 0, 0, 1.4, 2.3, 1.0, 9); kr("krone2", .65, .3, 1.55, 2.15, .55, 6, False); kr("krone3", -.6, -.35, 1.5, 2.1, .55, 6, False)
+        kr("krone", 0, 0, 1.4, 2.25, 1.0, 9); kr("krone2", .7, .3, 1.6, 2.2, .55, 6, False); kr("krone3", -.65, -.35, 1.55, 2.15, .55, 6, False)
     else:  # weltenbaum
         bm = bmesh.new(); gitter(bm, [(0, stern(rnd, 6, (.18, .24), (.1, .12))), (.25, [.1] * 6), (.7, [.09] * 6), (1.15, [.08] * 6), (1.5, [.07] * 6), (1.8, [.06] * 6)]); teil("stamm", bm, mr, 1.0)
         ast(mr, "ast0", (0, 0, 1.1), (.45, .15, 1.7), .05, .025); ast(mr, "ast1", (0, 0, 1.3), (-.4, -.2, 1.85), .05, .025)
-        kr("krone", 0, 0, 1.6, 2.35, .85, 8); kr("krone2", .6, .3, 1.45, 2.0, .5, 5, False); kr("krone3", -.55, -.35, 1.5, 2.0, .5, 5, False)
+        kr("krone", 0, 0, 1.65, 2.3, .95, 8); kr("krone2", .65, .3, 1.5, 2.0, .5, 5, False); kr("krone3", -.6, -.35, 1.55, 2.0, .5, 5, False)
 
 def stumpf(art):
     rnd = random.Random(sum(map(ord, art)) + 1); T = os.path.join(ZIEL, "_texturen")
@@ -177,8 +177,8 @@ def einpassen(hoehe):
 
 def ausgeben(art, ist_stumpf):
     objs = einpassen(0 if ist_stumpf else HOEHE)
-    if not ist_stumpf:                                              # Höhe exakt 2,5 m (nur z strecken/stauchen)
-        zmax = max((o.matrix_world @ Vector(c)).z for o in objs for c in o.bound_box); s = HOEHE / zmax
+    if not ist_stumpf:                                              # Höhe höchstens 2,5 m (nur stauchen, nicht strecken: flache Kronen dürfen niedriger bleiben)
+        zmax = max((o.matrix_world @ Vector(c)).z for o in objs for c in o.bound_box); s = min(1.0, HOEHE / zmax)
         for o in objs:
             for v in o.data.vertices: v.co.z *= s
     bpy.ops.object.select_all(action="DESELECT")
