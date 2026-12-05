@@ -50,6 +50,11 @@
    "bilder": 13,
    "rate": 24,
    "schleife": false
+  },
+  "trinken": {
+   "bilder": 45,
+   "rate": 24,
+   "schleife": false
   }
  },
  "punkte": {

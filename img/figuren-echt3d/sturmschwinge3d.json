@@ -58,6 +58,16 @@
    "bilder": 13,
    "rate": 24,
    "schleife": false
+  },
+  "abheben": {
+   "bilder": 31,
+   "rate": 24,
+   "schleife": false
+  },
+  "sturmboe": {
+   "bilder": 37,
+   "rate": 24,
+   "schleife": false
   }
  },
  "punkte": {
