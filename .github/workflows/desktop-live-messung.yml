@@ -8,10 +8,10 @@ on:
 permissions:
   contents: read
 env:
-  BASIS: https://riftmere.pages.dev/   # Testadresse Cloudflare Pages; für die Live-Seite https://riftmere.de/
+  BASIS: https://riftmere.de/   # Live-Seite (seit 05.12. Cloudflare Pages); Testadresse war https://riftmere.pages.dev/
 jobs:
   messen:
-    name: ${{ matrix.os == 'windows-latest' && 'Windows' || 'Linux' }} gegen Testadresse
+    name: ${{ matrix.os == 'windows-latest' && 'Windows' || 'Linux' }} gegen riftmere.de
     strategy:
       fail-fast: false
       matrix:
