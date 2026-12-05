@@ -43,7 +43,7 @@ pushen() { if [ "${TROCKEN:-0}" = 1 ]; then echo "(trocken) git push origin $1";
 # An, sobald die Secrets da sind (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY) und die Variablen R2_BUCKET, ASSET_BASIS. Auf R2 wird hier nie gelöscht.
 R2_AN=0
 if [ -n "${R2_ACCOUNT_ID:-}" ] && [ -n "${AWS_ACCESS_KEY_ID:-}" ] && [ -n "${AWS_SECRET_ACCESS_KEY:-}" ] && [ -n "${R2_BUCKET:-}" ] && [ -n "${ASSET_BASIS:-}" ]; then
-  R2_AN=1; export PAKETE=1 ASSET_BASIS DATEN_BASIS="$ASSET_BASIS" AWS_DEFAULT_REGION=auto; R2_EP="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"; echo "R2: an ($R2_BUCKET → $ASSET_BASIS)"
+  R2_AN=1; export PAKETE=1 ASSET_BASIS DATEN_BASIS="$ASSET_BASIS" AWS_DEFAULT_REGION=auto; aws configure set default.s3.max_concurrent_requests 64 2>/dev/null || true; R2_EP="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"; echo "R2: an ($R2_BUCKET → $ASSET_BASIS)"
 else echo "R2: aus (Secrets oder Variablen fehlen) – Download ohne Pakete"; fi
 # Alle Pakete, die die Download-Liste von $1 nennt, müssen in R2 liegen: fehlende aus echtzeit/pakete/ hochladen; fehlt eines auch dort, bricht der Lauf ab (nichts nach main).
 r2_pakete() {
