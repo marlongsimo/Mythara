@@ -1,11 +1,12 @@
 /*
  * Mythara Echtzeit – Steuerung am Handy (nachgestellt): Steuerknüppel unter dem Finger, Gegner antippen wählt das Ziel.
- * Aufruf (nach „npm run build“, Testserver des Hauptspiels auf Port 8765): node test/handy.test.mjs
+ * Aufruf (nach „npm run build“; Seiten über test/ausliefern.mjs): node test/handy.test.mjs
  */
+import { ausliefern } from "./ausliefern.mjs";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url), { chromium } = require("playwright");
 let ok = true; const check = (b, t) => { console.log(`  ${b ? "✓" : "✗"} ${t}`); if (!b) ok = false; };
-const br = await chromium.launch(), k = await br.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), p = await k.newPage(), fehler = [];
+const br = await chromium.launch(), k = await br.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), p = await k.newPage(), fehler = []; await ausliefern(k); /* Seiten über test/ausliefern.mjs – ohne eigenen Webserver auf 8765 (CI, parallel.mjs) */
 p.on("pageerror", (e) => fehler.push(String(e)));
 await p.goto("http://localhost:8765/echtzeit/?los=1&server="); await p.waitForFunction(() => window.EZ && window.EZ.zustand(), null, { timeout: 15000 });
 const ort = () => p.evaluate(() => { const z = window.EZ.zustand(), e = z.w.find((e) => e[0] === z.ich.id); return [e[4], e[5]]; });

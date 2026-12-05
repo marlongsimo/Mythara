@@ -57,6 +57,7 @@ import { KraeuterWelt } from "./kraeuter3d";
 import { LichterWelt } from "./lichter3d";
 import { FischWelt, WurmWelt } from "./fischen3d";
 import { SPIEL_SYMBOLE } from "../../../shared/kartensymbole";
+import { ladenSymbole } from "../ladensymbole";
 import { HandwerkWelt } from "./handwerk3d";
 import { bankZeigen } from "../bank";
 import { istBankschalter, istBankkiste, BANKKISTEN } from "../../../shared/bank";
@@ -540,9 +541,12 @@ export class Spielwelt3D implements WeltKern {
     c.style.transform = `rotate(${(g - S.g).toFixed(4)}rad) translate(${(-px).toFixed(1)}px, ${(-py).toFixed(1)}px)`; }
   /** Kartensymbole aus welt.json (Bank, Schmiede, Händler, Holzfällerei, Mine …; welt/bibliothek/kartensymbole.json) ins Bild der Minikarte – Held in der Mitte, g = Drehung der Kamera */
   private symbolBilder = new Map<string, HTMLImageElement>();
+  /** Läden auf der Minikarte (ladensymbole.ts): alle 5 s neu (Quest-/Stadtstufen können Läden öffnen) */
+  private laedenCache: { t: number; l: { s: string; x: number; y: number }[] } = { t: -1e9, l: [] };
+  private laedenNah(): { s: string; x: number; y: number }[] { const t = performance.now(); if (t - this.laedenCache.t > 5000 && this.index) { const w = (Object.values(this.index.regionen) as { symbole?: { s: string; x: number; y: number }[] }[]).flatMap((g) => g.symbole || []); this.laedenCache = { t, l: ladenSymbole(w) }; } return this.laedenCache.l; }
   private symboleMalen(c: HTMLCanvasElement, felder: number, o: { x: number; y: number }, g: number): void {
     const x = c.getContext("2d"); if (!x || !this.index) return; const n = c.width, k = n / felder, rand = n / 2 / 1.5, gr = Math.max(16, n * 0.09);
-    for (const r of [...Object.values(this.index.regionen), { symbole: SPIEL_SYMBOLE }] as { symbole?: { s: string; x: number; y: number }[] }[]) for (const q of r.symbole || []) {
+    for (const r of [...Object.values(this.index.regionen), { symbole: SPIEL_SYMBOLE }, { symbole: this.laedenNah() }] as { symbole?: { s: string; x: number; y: number }[] }[]) for (const q of r.symbole || []) {
       const dx = q.x - o.x, dy = q.y - o.y; if (Math.abs(dx) > felder || Math.abs(dy) > felder) continue;
       const px = (dx * Math.cos(g) + dy * -Math.sin(g)) * k, py = -(dx * -Math.sin(g) + dy * -Math.cos(g)) * k; if (Math.hypot(px, py) > rand - gr / 2) continue;
       let im = this.symbolBilder.get(q.s); if (!im) { im = new Image(); im.src = `${WELT.bild}img/karte/symbole/${q.s}.webp`; im.onload = () => { this.karteZeit = 0; }; this.symbolBilder.set(q.s, im); } /* geladen: beim nächsten Bild zeichnen */

@@ -12,24 +12,24 @@
   "sperren": [
    {
     "art": "rechteck",
-    "x0": 447,
-    "y0": 255,
-    "x1": 448,
-    "y1": 256
+    "x0": 383,
+    "y0": 224,
+    "x1": 384,
+    "y1": 225
    },
    {
     "art": "rechteck",
-    "x0": 442,
-    "y0": 253,
-    "x1": 443,
-    "y1": 254
+    "x0": 378,
+    "y0": 221,
+    "x1": 379,
+    "y1": 222
    },
    {
     "art": "rechteck",
-    "x0": 446,
-    "y0": 249,
-    "x1": 447,
-    "y1": 250
+    "x0": 382,
+    "y0": 218,
+    "x1": 383,
+    "y1": 219
    },
    {
     "art": "rechteck",
@@ -274,8 +274,8 @@
   {
    "id": "fischplatz_spiegelsee",
    "art": "lesen",
-   "x": 421.5,
-   "y": 250.5,
+   "x": 394.5,
+   "y": 239.5,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -933,6 +933,28 @@
     "text": "Rotes Mal. Jemand hat das Zeichen der Wacht durchgestrichen, mit roter Farbe, die nicht trocknet. Hier schützt dich niemand mehr. Wer hier fällt, lässt alles zurück, was sich tauschen lässt – Splitter, Waffen, Beute.\nWas du nicht verlieren willst, bring vorher zur Bank.",
     "warnung": "gefaehrlich",
     "boss": "Frostwitwe"
+   }
+  },
+  {
+   "id": "einsiedelei_bankkiste",
+   "art": "lesen",
+   "x": 430.5,
+   "y": 259.9,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Bankkiste von Einsiedelei. Was du hier einlegst, liegt auf deinem Konto."
+   }
+  },
+  {
+   "id": "passwacht_bankkiste",
+   "art": "lesen",
+   "x": 48.5,
+   "y": 199.9,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Bankkiste von Passwacht. Was du hier einlegst, liegt auf deinem Konto."
    }
   }
  ],

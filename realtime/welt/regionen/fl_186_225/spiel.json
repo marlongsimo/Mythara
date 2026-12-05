@@ -454,6 +454,19 @@
    }
   },
   {
+   "id": "fischplatz_mangroven",
+   "art": "lesen",
+   "x": 456.5,
+   "y": 77.5,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Im Brackwasser an der Kielmündung ziehen Seeaale.",
+    "fisch": "seeaal",
+    "stufe": 45
+   }
+  },
+  {
    "id": "kielmund_mole",
    "art": "lesen",
    "x": 422,

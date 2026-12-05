@@ -1,0 +1,4 @@
+#ez-xpdrops { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); z-index: 9; pointer-events: none; display: grid; justify-items: center; }
+#ez-xpdrops .xpdrop { display: flex; gap: 10px; animation: xpsteigt 1.8s ease-out forwards; font: 700 17px Cinzel, Georgia, serif; color: #fff3c8; text-shadow: 0 1px 3px #000, 0 0 6px rgba(0,0,0,.8); grid-area: 1 / 1; }
+#ez-xpdrops .xpdrop span { display: inline-flex; align-items: center; gap: 4px; } #ez-xpdrops img { width: 24px; height: 24px; }
+@keyframes xpsteigt { 0% { opacity: 0; transform: translateY(14px); } 12% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-46px); } }

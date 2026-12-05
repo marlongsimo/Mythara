@@ -647,6 +647,17 @@
    "daten": {
     "text": "Ockerruh. Mauerreste, halb eingesunken. Niemand weiß mehr, wer hier gewohnt hat."
    }
+  },
+  {
+   "id": "hirsehof_bankkiste",
+   "art": "lesen",
+   "x": 182.5,
+   "y": 363.9,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Bankkiste von Hirsehof. Was du hier einlegst, liegt auf deinem Konto."
+   }
   }
  ],
  "senken": [

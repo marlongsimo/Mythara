@@ -118,6 +118,8 @@ TESTS=(
   rucksack-faecher
   messer
   beutetabellen
+  laeden-staedte-welt
+  gehraster
   bindestein-laden
   werkstatt-modelle
   boss-saeulen
@@ -125,6 +127,14 @@ TESTS=(
   wiki-bauen
   essen-takt
   bildzeit
+  jagd
+  sammelbuch
+  aggro-osrs
+  gruender
+  reise-pause
+  schmuck
+  lagerschein
+  splitternetz
   teleport-streuen
   update
   update-welt

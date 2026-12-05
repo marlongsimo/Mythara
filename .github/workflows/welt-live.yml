@@ -11,6 +11,10 @@ on:
         description: "Arbeitszweige (durch Leerzeichen getrennt; leer = nichts einmischen, nur neu bauen)"
         required: false
         default: ""
+      ohne_testpruefung:
+        description: "Nur auf ausdrückliches Wort des Nutzers: Zweige auch ohne grünen Testlauf zusammenführen"
+        required: false
+        default: "0"
 
 permissions:
   contents: write
@@ -35,6 +39,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           QUELLEN_EINGABE: ${{ github.event.inputs.quellen }}
+          OHNE_TESTPRUEFUNG: ${{ github.event.inputs.ohne_testpruefung }}
+          # Cloudflare R2 (Stufe A): Download-Pakete; ohne diese Werte läuft alles wie bisher ohne Pakete
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          ASSET_BASIS: ${{ vars.ASSET_BASIS }}
         run: |
           if [ -n "$QUELLEN_EINGABE" ]; then export QUELLEN="$QUELLEN_EINGABE"; fi
           bash .github/scripts/welt-live.sh
