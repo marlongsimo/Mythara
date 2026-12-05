@@ -22,8 +22,10 @@ ARTEN = {
     "weltenbaum": dict(laub=("#2f6a5c", ["#3d8a74", "#56b095", "#7fd0b0", "#2a5a4c", "#9be0c4"], 0.30), rinde=("#b8b2a2", ["#9c9686", "#c8c2b2", "#d8d2c2", "#8a8474"]), schnitt=("#efe6c8", "#b0a070")),
 }
 
-def ader(d, pts, breite):
-    for farbe, f in ADER: d.line(pts, fill=farbe, width=max(1, round(breite * f)), joint="curve")
+ERLOSCHEN = [("#242a33", 1.0), ("#39414d", 0.65), ("#4a5361", 0.3)]   # Stumpf: gleiche Adern, aber grau-blau und schwach gesättigt – der Shader lässt sie NICHT leuchten (Sättigung unter 0,45)
+
+def ader(d, pts, breite, stufen=None):
+    for farbe, f in (stufen or ADER): d.line(pts, fill=farbe, width=max(1, round(breite * f)), joint="curve")
 
 def texturen(art, ordner):
     from PIL import Image, ImageDraw
@@ -37,10 +39,6 @@ def texturen(art, ordner):
             c = rnd.choice(farben)
             for ox in (-N, 0, N):
                 for oy in (-N, 0, N): d.polygon([(x + px + ox, y + py + oy) for px, py in pts], fill=c)
-    for _ in range(10):                                                   # blaue Adern im Laub
-        x, y = rnd.uniform(0, N), rnd.uniform(0, N); pts = [(x, y)]
-        for _k in range(6): x += rnd.uniform(-12, 12); y += rnd.uniform(12, 22); pts.append((x, y))
-        ader(d, pts, 7)
     blatt.save(os.path.join(ordner, f"blatt_{art}.png"))
     rg, striche = p["rinde"]; rinde = Image.new("RGB", (128, 128), rg); d = ImageDraw.Draw(rinde)
     for _ in range(70):
@@ -51,6 +49,15 @@ def texturen(art, ordner):
         for y in range(-4, 134, 6): x += rnd.uniform(-3, 3); pts.append((x, y))
         ader(d, pts, 8)
     rinde.save(os.path.join(ordner, f"rinde_{art}.png"))
+    rt = Image.new("RGB", (128, 128), rg); dt = ImageDraw.Draw(rt); rnd2 = random.Random(9)
+    for _ in range(70):
+        x = rnd2.uniform(0, 128); h = rnd2.uniform(30, 90); y = rnd2.uniform(0, 128); c = rnd2.choice(striche)
+        for oy in (-128, 0, 128): dt.line([(x, y + oy), (x + rnd2.uniform(-3, 3), y + h + oy)], fill=c, width=rnd2.choice([2, 3, 4]))
+    for x0 in (8, 26, 44, 62, 80, 98, 116):                                # erloschene Adern am Stumpf: mehr und breiter, damit man sie auch am kleinen Stumpf sieht
+        pts = []; x = x0
+        for y in range(-4, 134, 6): x += rnd2.uniform(-3, 3); pts.append((x, y))
+        ader(dt, pts, 11, ERLOSCHEN)
+    rt.save(os.path.join(ordner, f"rinde_{art}_stumpf.png"))
     hell, ring = p["schnitt"]; sch = Image.new("RGB", (64, 64), hell); dd = ImageDraw.Draw(sch)
     for r in (28, 21, 14, 7): dd.ellipse([32 - r, 32 - r, 32 + r, 32 + r], outline=ring, width=2)
     sch.save(os.path.join(ordner, f"schnitt_{art}.png"))
@@ -166,14 +173,14 @@ def bauen(art):
 
 def stumpf(art):
     rnd = random.Random(sum(map(ord, art)) + 1); T = os.path.join(ZIEL, "_texturen")
-    mr, mh = material("rinde", os.path.join(T, f"rinde_{art}.png")), material("holz", os.path.join(T, f"schnitt_{art}.png"))
+    mr, mh = material("rinde", os.path.join(T, f"rinde_{art}_stumpf.png")), material("holz", os.path.join(T, f"schnitt_{art}.png"))
     r = {"eiche": .33, "tanne": .17, "eibe": .36, "moorweide": .25, "kernbaum": .46, "weltenbaum": .2}[art]
     n = 10; bm = bmesh.new(); v = gitter(bm, [(0, stern(rnd, n, (r * 1.3, r * 1.5), (r * .75, r * .85))), (.12, [r * .88] * n), (.24, [r * .8] * n), (.34, [r * .74] * n)])
     mitte = bm.verts.new((0, 0, .36))
     for i in range(n): bm.faces.new((v[-1][i], v[-1][(i + 1) % n], mitte)).material_index = 1
     me = bpy.data.meshes.new("stumpf"); bm.to_mesh(me); bm.free()
     for p in me.polygons: p.use_smooth = False
-    o = bpy.data.objects.new("stumpf", me); bpy.context.collection.objects.link(o); me.materials.append(mr); me.materials.append(mh); uv_wuerfel(o, 1.0)
+    o = bpy.data.objects.new("stumpf", me); bpy.context.collection.objects.link(o); me.materials.append(mr); me.materials.append(mh); uv_wuerfel(o, 0.6)
 
 def einpassen(hoehe):
     objs = [o for o in bpy.data.objects if o.type == "MESH"]
