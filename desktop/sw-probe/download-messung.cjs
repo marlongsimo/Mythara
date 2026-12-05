@@ -40,5 +40,10 @@ const { chromium } = require("playwright");
     return { anzahl: klein.length, ok, kb: Math.round(bytes / 1024), ms: Math.round(t1 - t0), msJe: ((t1 - t0) / Math.max(1, klein.length)).toFixed(2), ms100: Math.round(performance.now() - t1), pakete: !!l.pakete };
   }).catch((e) => ({ fehler: e.message }));
   console.log("ABRUF " + JSON.stringify(abruf));
+  // Zweiter Besuch (wie nach einem Neustart): es darf nichts mehr zu laden sein (Grundlage für Updates: nur Geändertes)
+  letzt = null; const t2 = Date.now();
+  await p.goto(basis + "echtzeit/willkommen.html?sw=1"); await p.waitForTimeout(10000);
+  const zweit = await p.evaluate(() => ({ stand: window.EZDownload && window.EZDownload.stand && window.EZDownload.stand(), grund: window.EZDownload && window.EZDownload.grund, karte: !!(document.querySelector(".lkfrage") && !document.querySelector(".lkfrage").hidden) })).catch((e) => ({ fehler: e.message }));
+  console.log("ZWEITER-BESUCH " + JSON.stringify({ ...zweit, ereignis: letzt, ms: Date.now() - t2 }));
   await b.close();
 })().catch((e) => { console.log("ERGEBNIS fehler=" + e.message); process.exit(1); });
