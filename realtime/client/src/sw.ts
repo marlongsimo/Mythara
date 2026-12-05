@@ -62,7 +62,7 @@ async function paketBlob(name: string): Promise<Blob | null> { const da = blobs.
 
 const metaLesen = async (k: string): Promise<any> => { const r = await (await caches.open(META)).match(WURZEL + "__meta/" + k); return r ? r.json() : null; };
 const metaSchreiben = async (k: string, v: unknown): Promise<void> => { await (await caches.open(META)).put(WURZEL + "__meta/" + k, new Response(JSON.stringify(v), { headers: { "content-type": "application/json" } })); };
-function setzen(l: Liste): void { liste = new Map(l.liste.map((e) => [e[0], e])); pakete = l.pakete || []; paketBasis = typeof l.paketBasis === "string" && /^https:\/\//.test(l.paketBasis) ? l.paketBasis.replace(/\/?$/, "/") : ""; stand = l.stand;
+function setzen(l: Liste): void { liste = new Map(l.liste.map((e) => [e[0], e])); pakete = l.pakete || []; paketBasis = typeof l.paketBasis === "string" && /^https:\/\/|^http:\/\/localhost(:\d+)?\//.test(l.paketBasis) /* localhost nur für Tests */ ? l.paketBasis.replace(/\/?$/, "/") : ""; stand = l.stand;
   datenBasis = typeof l.datenBasis === "string" && /^https:\/\/|^http:\/\/localhost(:\d+)?\//.test(l.datenBasis) /* localhost nur für Tests */ ? l.datenBasis.replace(/\/?$/, "/") : ""; datenMuster = [];
   for (const m of l.datenMuster || []) { try { datenMuster.push(new RegExp(m)); } catch { /* ungültig: weglassen */ } } }
 /** gehört der Pfad zu den Spieldaten von R2? */
@@ -135,7 +135,7 @@ async function paketLaden(pk: Paket, wollen: Map<string, Eintrag>): Promise<Eint
 /** Laden in Abschnitten (App & Desktop 02.12.: Chromium beendet ein einzelnes Ereignis nach 5 Minuten – Android-WebView brach genau bei 300 s ab):
  *  ein „laden“ arbeitet höchstens ABSCHNITT_MS, meldet dann weiter: true, und die Seite schickt das nächste „laden“ (jedes Ereignis hat wieder 5 Minuten).
  *  bisher: Stand des ganzen Downloads aus den Abschnitten davor (für einen durchgehenden Fortschritt).
- *  Pakete (Leitstelle 02.12., Tempo): fehlt von einem Paket mindestens die Hälfte (Erstbesuch), kommt das ganze Paket; sonst (Update) die Dateien einzeln. */
+ *  Pakete (Leitstelle 02.12., Tempo): fehlt von einem Paket mindestens ein Viertel (Erstbesuch, große Updates), kommt das ganze Paket; sonst die Dateien einzeln. */
 const ABSCHNITT_MS = 90_000;
 interface Bisher { gesamt: number; geladen: number; fertig: number; dateien: number }
 async function laden(geraet: string, bisher: Bisher | null = null, abschnittMs = ABSCHNITT_MS): Promise<void> { if (laedt) return; laedt = true;
@@ -144,11 +144,11 @@ async function laden(geraet: string, bisher: Bisher | null = null, abschnittMs =
     let geladen = b0.geladen, fertig = b0.fertig, fehler = 0, zuletzt = 0, diesmal = 0;
     const melden = (ende = false) => { const j = Date.now(); if (!ende && j - zuletzt < 250) return; zuletzt = j; void anAlle({ t: "rift-download", gesamt, geladen, dateien: { fertig, gesamt: dateienGesamt }, fertig: ende, fehler: ende && fehler ? `${fehler} Dateien konnten nicht geladen werden.` : undefined }); };
     melden(true && n === 0);
-    /* Aufträge: zuerst die Pakete, in denen mindestens die Hälfte fehlt, dann die übrigen Dateien einzeln */
+    /* Aufträge: zuerst die Pakete, in denen mindestens ein Viertel fehlt, dann die übrigen Dateien einzeln */
     const jePaket = new Map<number, Map<string, Eintrag>>();
     for (const e of fehlt) if (e[4] !== undefined && pakete[e[4]]) { let m = jePaket.get(e[4]); if (!m) jePaket.set(e[4], (m = new Map())); m.set(e[0], e); }
     const paketAuftraege: [Paket, Map<string, Eintrag>][] = [], imPaket = new Set<string>();
-    for (const [k, m] of jePaket) if (m.size >= Math.ceil(pakete[k][3] / 2)) { paketAuftraege.push([pakete[k], m]); for (const p of m.keys()) imPaket.add(p); }
+    for (const [k, m] of jePaket) if (m.size >= Math.max(1, Math.ceil(pakete[k][3] / 4))) { /* ab einem Viertel des Pakets: das ganze Paket (05.12.: auch große Updates kommen gebündelt, Weltdaten-Update mit 6.700 Dateien) */ paketAuftraege.push([pakete[k], m]); for (const p of m.keys()) imPaket.add(p); }
     const einzeln: Eintrag[] = fehlt.filter((e) => !imPaket.has(e[0])).sort((a, b) => Number(vonDaten(b[0])) - Number(vonDaten(a[0]))); /* Hotfix 05.12.: erst R2 (32 zugleich), dann die Seite (6 zugleich) */
     let ip = 0, ie = 0; const zeitDa = () => diesmal === 0 || Date.now() < bis; /* nach ABSCHNITT_MS keinen neuen Auftrag mehr anfangen */
     const paketArbeiter = async () => { while (ip < paketAuftraege.length && zeitDa()) { const [pk, m] = paketAuftraege[ip++]; diesmal++; let da: Eintrag[] = [];

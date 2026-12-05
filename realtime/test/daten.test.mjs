@@ -14,7 +14,7 @@ const require = createRequire(import.meta.url), { chromium } = require("playwrig
 let fehler = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) fehler++; return ok; };
 const PS = 8766, PR = 8767, SEITE_URL = `http://localhost:${PS}/`, R2_URL = `http://localhost:${PR}/`;
 process.env.DATEN_BASIS = R2_URL;
-const { listeSchreiben, DATEN_MUSTER: MUSTER_LISTE } = await import("../werkzeug/download-liste.mjs");
+const { listeSchreiben, DATEN_MUSTER: MUSTER_LISTE, DATEN_MUSTER_SW } = await import("../werkzeug/download-liste.mjs");
 const W = mkdtempSync(join(tmpdir(), "rift-daten-")), R = mkdtempSync(join(tmpdir(), "rift-r2-"));
 const schreib = (wo, p, inhalt) => { mkdirSync(join(wo, p, ".."), { recursive: true }); writeFileSync(join(wo, p), inhalt); };
 
@@ -36,7 +36,7 @@ for (const [p, inhalt] of [["img/figuren-echt3d/held4mann.glb", "GLB".repeat(200
 schreib(R, "daten-probe.json", "{}");
 const kopf = listeSchreiben(W, true);
 const listeJson = JSON.parse(readFileSync(join(W, "echtzeit/download-liste.json"), "utf8"));
-check(listeJson.datenBasis === R2_URL && listeJson.datenMuster.length === MUSTER_LISTE.length, `Versionsliste: datenBasis ${listeJson.datenBasis}, ${listeJson.datenMuster.length} Muster`);
+check(listeJson.datenBasis === R2_URL && listeJson.datenMuster.length === DATEN_MUSTER_SW.length && ["img/welt/boden.webp", "echtzeit/welt3d/1_2.json", "echtzeit/musik/a.mp3"].every((p) => listeJson.datenMuster.some((m) => new RegExp(m).test(p))) && !listeJson.datenMuster.some((m) => new RegExp(m).test("echtzeit/spiel.js")), `Versionsliste: datenBasis ${listeJson.datenBasis}, ${listeJson.datenMuster.length} Muster`);
 { const alt = process.env.DATEN_BASIS; process.env.DATEN_BASIS = ""; const k0 = listeSchreiben(W, true); process.env.DATEN_BASIS = alt; listeSchreiben(W, true);
   check(k0.stand !== kopf.stand, "andere Quelle = anderer Stand (Service Worker holt die neue Liste)"); }
 
@@ -89,7 +89,8 @@ try {
     check(treffer.r2.includes("img/figuren-echt3d/held4mann.glb") && treffer.r2.includes("img/figuren-echt3d/held4mann.json") && !treffer.seite.includes("img/figuren-echt3d/held4mann.glb"),
       "Daten-Dateien von R2, nicht von der Seite");
     check(treffer.seite.includes("img/objekte3d/kueste/segelschiff.glb"), "R2 gestört (404) für eine Datei: diese von der Seite");
-    check(treffer.seite.includes("img/welt/boden.webp") && treffer.seite.includes("img/objekte3d/symbole/axt.webp") && !treffer.r2.includes("img/welt/boden.webp"), "übrige Dateien wie bisher von der Seite");
+    check(treffer.r2.includes("img/welt/boden.webp") && treffer.r2.includes("img/objekte3d/symbole/axt.webp") && !treffer.seite.includes("img/welt/boden.webp"), "05.12.: auch alle übrigen Bilder von R2 (Seite schonen)");
+    check(!treffer.r2.some((x) => x.startsWith("echtzeit/") && /\.(js|html)$/.test(x)), "Seiten und Skripte weiter von der Seite");
     r2Kaputt = "";
     await p.reload(); await warte(p, () => navigator.serviceWorker.controller); await p.waitForTimeout(500);
     treffer.seite.length = 0; treffer.r2.length = 0;
