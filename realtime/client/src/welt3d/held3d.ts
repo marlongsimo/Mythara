@@ -95,11 +95,13 @@ export class Held3D {
     this.ersatz = new FigurLeinwand(szene, gegner ? gegner.ersatz : "", hoehe, held, waffenQuelle, true /* Bilder erst laden, wenn das 3D-Modell scheitert */); this.ersatz.aus = true; /* kein 2D-Bild, während das Modell lädt – nur wenn es nicht lädt */ szene.add(this.bild.gruppe); schattenFleck(this.bild.gruppe, ((gegner && gegner.mass) || hoehe) / 1.8); /* Handy: Fleck statt Schatten (Held, Mitspieler, Gegner) */
     /* angelegte Teile (Waffe, Schild, Rüstung) gleich mitladen – nicht erst nach dem Grundmodell: dann stehen Held und Ausrüstung zusammen da */
     const fehlschlag = (e: unknown) => { console.warn("3D-Figur:", e); this.ersatz.aus = false; this.ersatz.jetztLaden(); this.ersatz.sichtbar(this.an); };
-    if (gegner || !held) { vorlage(gegner ? gegner.datei : "") .then((v) => this.aufbauen(v)).catch(fehlschlag); return; }
+    if (gegner || !held) { Promise.all([vorlage(gegner ? gegner.datei : ""), gegner ? jsonHoehe(gegner.datei) : Promise.resolve(null)]).then(([v, h]) => { this.jsonHoehe = h; this.aufbauen(v); }).catch(fehlschlag); return; } /* Gegner: Standhöhe aus der json (Figuren 05.12.) */
     /* #204 Helden v4: Grundfigur held4<g> und ihr Verzeichnis (Teile, Frisuren, Bärte, Zuordnung v3 → v4) */
     const g = held.aussehen.g; void verzeichnis4(MODELLE, g).then((V) => { this.V = V; const ids = held.ich && waffenQuelle ? waffenQuelle() : STARTWAFFEN[held.waffe].waffen;
       for (const id of ids) if (AUSGELAGERT.test(id)) void teilVorlage(this.teilPfad(this.v4(id))).catch(() => { /* fehlt: später beim Anlegen gemeldet */ }); }).catch(() => { /* ohne Verzeichnis: unten */ });
     Promise.all([vorlage(HELD4[g]), verzeichnis4(MODELLE, g)]).then(([v, V]) => { this.V = V; this.aufbauen(v); }).catch(fehlschlag); }
+  /** Standhöhe des Gegnermodells aus seiner json (hoehe, Figuren 05.12.) – null: nicht angegeben */
+  private jsonHoehe: number | null = null;
   /** #204: Verzeichnis der Helden-Figur (v4) – null bei Gegnern */
   private V: Verzeichnis4 | null = null;
   /** Teil-Kennung der Gegenstände (v3) → Kennung der Datei der Figur */
@@ -127,7 +129,7 @@ export class Held3D {
         w.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !/^koerper/.test(o.name)) return; const mat = m.material as THREE.MeshStandardMaterial; mat.map = t; mat.needsUpdate = true; }); }).catch((e) => console.warn("Haut:", e)).finally(() => { this.hautDa = true; }); } else this.hautDa = true;
     this.fertigBauen(w); }
   private fertigBauen(w: THREE.Object3D) {
-    const s = ((this.gegner && this.gegner.mass) || this.hoehe) / gegnerModellHoehe(this.gegner); /* bisher: jedes Modell ~1,8 hoch; mit modellHoehe die echte */ w.scale.setScalar(s); this.wurzel = w; this.bild.gruppe.add(w); this.mixer = new THREE.AnimationMixer(w);
+    const s = ((this.gegner && this.gegner.mass) || this.hoehe) / gegnerModellHoehe(this.gegner, this.jsonHoehe); /* bisher: jedes Modell ~1,8 hoch; jetzt die echte (modellHoehe bzw. json) */ w.scale.setScalar(s); this.wurzel = w; this.bild.gruppe.add(w); this.mixer = new THREE.AnimationMixer(w);
     this.mixer.addEventListener("finished", () => { if (this.einmal) { this.einmal = false; this.anwenden(); const f = this.fertig; if (f) f(); } });
     this.zeigen(); this.anwenden(); this.ersatz.sichtbar(false); this.ersatz.entfernen(this.szene); }
   get geladen(): boolean { return Boolean(this.wurzel) || this.ersatz.geladen; }
@@ -291,7 +293,14 @@ export function heldenFigur3D(szene: THREE.Scene, figur: string, hoehe: number, 
   return held3dAn() ? new Held3D(szene, hoehe, eigen || STANDARD, quelle) : new FigurLeinwand(szene, figur, hoehe, eigen, quelle); }
 export type FigurArt = FigurLeinwand | Held3D;
 /** Höhe, auf die sich die Skalierung eines Gegnermodells bezieht: modellHoehe (echte Größe im glb) oder die bisherige Grundgröße 1,8 */
-export const gegnerModellHoehe = (g?: { modellHoehe?: number } | null): number => (g && typeof g.modellHoehe === "number" && g.modellHoehe > 0.05 ? g.modellHoehe : 1.8);
+export const gegnerModellHoehe = (g?: { modellHoehe?: number } | null, json?: number | null): number =>
+  (g && typeof g.modellHoehe === "number" && g.modellHoehe > 0.05 ? g.modellHoehe : typeof json === "number" && json > 0.05 ? json : 1.8);
+/** Standhöhe aus der json des Modells (Figuren 05.12.: „hoehe“ in Metern, in Ruhe, ohne Effektgeometrie – Effektnetze liegen bis −8 m unter dem Boden,
+ *  darum nicht per Box3 messen). Je Datei einmal; fehlt sie oder die Angabe: null (dann 1,8 wie bisher). */
+const jsonHoehen = new Map<string, Promise<number | null>>();
+function jsonHoehe(datei: string): Promise<number | null> { let p = jsonHoehen.get(datei);
+  if (!p) { p = fetch(MODELLE + datei + ".json").then((r) => (r.ok ? r.json() : null)).then((j) => (j && typeof j.hoehe === "number" ? j.hoehe : null), () => null); jsonHoehen.set(datei, p); }
+  return p; }
 /** Gegner mit 3D-Modell (img/figuren-echt3d/): bis geladen das bisherige Bild der Fabrik */
 const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string; mass?: number; /** Höhe des Modells im glb (Einheiten), wenn es nicht in der Grundgröße 1,8 gebaut ist (Integration 05.12.: neue Bosse in echter Größe) – dann gilt MONSTER.hoehe (bzw. mass) als Zielhöhe */ modellHoehe?: number; /** Angriffsbewegung je Stil (Stilwechsel) */ stile?: string[]; /** #160: Bewegung unter anderem Namen, z. B. { ruhe: "kreisen" } */ namen?: Record<string, string> }> = { bandit_dolch: { datei: "bandit3d", angriff: "stich", ersatz: "gegner.bandit.v003" },
   /* Mooshocker: Modell in echter Größe (0,7 m hoch) im Maßstab der Helden (2,0 m statt 1,8 m); die Gegnerhöhe (Name, Lebensbalken) kommt aus MONSTER.hoehe */
