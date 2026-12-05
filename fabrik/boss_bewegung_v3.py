@@ -29,6 +29,7 @@ def arm_loesen(s, ziel):
     for pb, p0, p1 in ((o, S, E), (u, E, S + dirn * dist)):
         bpy.context.view_layer.update(); cur = (pb.matrix.to_3x3() @ Vector((0, 1, 0))).normalized(); q = cur.rotation_difference((p1 - p0).normalized())
         m = q.to_matrix() @ pb.matrix.to_3x3(); M = m.to_4x4(); M.translation = pb.head; pb.matrix = M
+    return S + dirn * dist
 def setze(akt, bild, basis, rot=None, hand=None, boden=None):
     """rot {Knochen: (rx,ry,rz)°}, hand {"L"/"R": (dx,dy,dz) m zur Ruheposition}, boden: Ort-y des Knochens boden"""
     for pb in ar.pose.bones:
@@ -37,8 +38,8 @@ def setze(akt, bild, basis, rot=None, hand=None, boden=None):
         if boden is not None and pb.name == "boden": pb.location = (loc[0], boden, loc[2])
     if hand:
         for sd, d in hand.items():
-            pb = ar.pose.bones["handziel." + sd]; pb.location = basis[pb.name][0] + pb.bone.matrix_local.to_3x3().inverted() @ Vector(d)
-            arm_loesen(sd, pb.bone.head_local + Vector(d))
+            pb = ar.pose.bones["handziel." + sd]; ende = arm_loesen(sd, pb.bone.head_local + Vector(d))      # die Hand sitzt dort, wo der Arm hinreicht
+            pb.location = basis[pb.name][0] + pb.bone.matrix_local.to_3x3().inverted() @ (ende - pb.bone.head_local)
     for pb in ar.pose.bones: pb.keyframe_insert("location", frame=bild); pb.keyframe_insert("rotation_quaternion", frame=bild)
 def neu(name):
     a = bpy.data.actions.new(name); a.use_fake_user = True; ar.animation_data.action = a; return a
