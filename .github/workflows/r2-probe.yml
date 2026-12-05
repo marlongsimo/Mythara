@@ -1,4 +1,4 @@
-name: CORS Stichprobe
+name: CORS Stichprobe 2
 on:
   push:
     branches: [claude/r2-probe]
@@ -7,6 +7,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for o in https://riftmere.pages.dev https://riftmere.de; do echo "== $o"
-            curl -sSI -H "Origin: $o" https://daten.mythara-dungeon.de/echtzeit/welt3d/index.json | grep -i "^HTTP\|access-control-allow-origin" | tr -d '\r'
-            curl -sSIL -H "Origin: $o" https://riftmere.pages.dev/echtzeit/welt3d/index.json | grep -i "^HTTP\|^location\|access-control-allow-origin" | tr -d '\r'; done
+          for f in "echtzeit/welt/192_198.webp" "echtzeit/musik/heiligtum.mp3"; do for o in https://riftmere.de https://riftmere.pages.dev https://riftmere.de; do
+            printf "%s %s: " "$(basename $f)" "$o"; curl -sSI -H "Origin: $o" "https://daten.mythara-dungeon.de/$f" | grep -i "^HTTP\|access-control-allow-origin\|cf-cache-status" | tr -d '\r' | tr '\n' ' '; echo; done; done
