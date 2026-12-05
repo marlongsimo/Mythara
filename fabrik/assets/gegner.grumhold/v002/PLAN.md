@@ -21,3 +21,8 @@ Hauptfarbe (Emissive prüfen, Kristalle an Kopf, Rücken, Faust), Kontrast gegen
 Zu tun: `ruf` bauen; Trefferzeitpunkte messen; Maßstab/Höhe gegen v001 (MONSTER.grumhold.hoehe); Handy-Fassung nicht nötig
 (3.000 Dreiecke); Fingerprüfung (`fabrik/haende_umhaengen.mjs pruefen`); Prüfung in Szene grumhold;
 Dateien img/figuren-echt3d/grumhold3d(.mobil).glb tauschen (Integration).
+
+## Stand 5.12. (Figuren)
+- `ruf` gebaut (`fabrik/boss_grumhold_ruf.py`): 2,33 s, Brüllen mit Kopf zurück und Armen hoch (Bild 11–29), dann Vorbeugen mit Fäusten nach unten (Aufschlag bei ≈1,45 s). Datei mit allen 8 Bewegungen: `Gegner_Grumhold_mit_ruf.glb` (3.003 Dreiecke, 42 Knochen, 705 KB). Vorhandene sieben unverändert.
+- Höhe des Modells 3,66 m (für MONSTER.grumhold.hoehe von Integration abzugleichen). Trefferzeitpunkte angriff/stampfen/werfen noch nicht gemessen.
+- Einbau: als img/figuren-echt3d/grumhold3d.glb tauschen (Integration).
