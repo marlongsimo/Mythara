@@ -1,4 +1,4 @@
-name: CORS Stichprobe 2
+name: DNS Stichprobe
 on:
   push:
     branches: [claude/r2-probe]
@@ -7,5 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for f in "echtzeit/welt/192_198.webp" "echtzeit/musik/heiligtum.mp3"; do for o in https://riftmere.de https://riftmere.pages.dev https://riftmere.de; do
-            printf "%s %s: " "$(basename $f)" "$o"; curl -sSI -H "Origin: $o" "https://daten.mythara-dungeon.de/$f" | grep -i "^HTTP\|access-control-allow-origin\|cf-cache-status" | tr -d '\r' | tr '\n' ' '; echo; done; done
+          for t in NS MX TXT A; do echo "== $t"; dig +short riftmere.de $t @1.1.1.1; done
+          echo "== www"; dig +short www.riftmere.de @1.1.1.1
+          echo "== NS bei .de"; dig +short riftmere.de NS @a.nic.de
+          echo "== Seite"; curl -sSI https://riftmere.de/ | grep -i "^HTTP\|^server" | tr -d '\r'
