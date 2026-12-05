@@ -11,6 +11,7 @@ HOEHE, BREITE, STAMMBREITE, MAXTRIS = 2.5, 2.0, 1.0, 400
 ADER = [("#0b3f8c", 1.0), ("#1a7fe6", 0.65), ("#55b4ff", 0.3)]   # Saum, Mitte, heller Kern (Farbton ~208°, kräftig gesättigt: so lässt der Shader jede Stufe unterschiedlich stark leuchten = weicher Glutrand)
 ZIELHOEHE = 5.5                  # fertige Höhe der Bäume in Metern (Stümpfe bekommen denselben Faktor)
 FAKT = {}
+DICKE = {"eiche": 1.55, "tanne": 1.5, "eibe": 1.5, "moorweide": 1.5, "kernbaum": 1.25, "weltenbaum": 1.7}   # Stammdicke über dem Fuß (Faktor)
 
 # Farben je Art: Laub (Grund, Farben, Blattbreite), Rinde (Grund, Striche), Schnittfläche (hell, Ringe)
 ARTEN = {
@@ -146,6 +147,9 @@ def bauen(art):
     ml, mr = material("laub", os.path.join(T, f"blatt_{art}.png")), material("rinde", os.path.join(T, f"rinde_{art}.png"))
     def teil(name, bm, mat, uv):
         o = objekt(name, bm, mat); uv_wuerfel(o, uv)
+        if name == "stamm":                                         # Stamm kräftiger (arbeit-ui #213: Holzfäller braucht ≥ 0,25 m Stammradius auf 1 m Höhe); der Fuß bleibt
+            for vt in o.data.vertices:
+                if vt.co.z > 0.1: vt.co.x *= DICKE[art]; vt.co.y *= DICKE[art]
         if mat is ml: verlauf(o)
     def kr(name, cx, cy, zu, zo, r, n, vier=True): bm = bmesh.new(); schirm(bm, rnd, cx, cy, zu, zo, r, n, vier); teil(name, bm, ml, 1.3)
     def wurzeln(r, h, k=3):
