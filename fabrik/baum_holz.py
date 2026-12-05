@@ -1,5 +1,5 @@
 """Mythara Fabrik – die sechs Holzfällerei-Bäume (Eiche, Tanne, Eibe, Moorweide, Kernbaum, Weltenbaum-Setzling) samt Stümpfen.
-Vorgaben: höchstens 200 Dreiecke, 2,5 m hoch, Stamm höchstens 1 m breit (ein Tile), Krone darf bis 2 m über die Nachbarfelder ragen wie bei OSRS (wird am Ende eingepasst), kantig, Textur trägt die Arbeit.
+Vorgaben: höchstens 200 Dreiecke, 5,5 m hoch (Modelle werden zuerst in Kleinmaß gebaut und dann auf 5,5 m skaliert), Stamm höchstens 1 m breit (ein Tile), Krone darf bis 2 m über die Nachbarfelder ragen wie bei OSRS (wird am Ende eingepasst), kantig, Textur trägt die Arbeit.
 Blaue Adern in Rinde und Laub: der Shader in client/welt3d/sammeln3d.ts lässt alles Blaue (Farbton ~210°) pulsieren und beim Kernschlag aufglühen.
   <blender-python> fabrik/baum_holz.py -- <ziel_ordner> [vorschau_ordner]
 Schreibt holz-<art>-neu.glb und holz-<art>-neu-stumpf.glb (Texturen eingebettet)."""
@@ -8,7 +8,9 @@ from mathutils import Vector
 A = sys.argv[sys.argv.index("--") + 1:]; ZIEL = os.path.abspath(A[0]); VOR = os.path.abspath(A[1]) if len(A) > 1 else None
 os.makedirs(ZIEL, exist_ok=True)
 HOEHE, BREITE, STAMMBREITE, MAXTRIS = 2.5, 2.0, 1.0, 200
-ADER = "#2f9bff"
+ADER = "#1a8cff"                 # kräftiges Blau (Farbton ~208°, voll gesättigt), damit der Shader es leuchten lässt
+ZIELHOEHE = 5.5                  # fertige Höhe der Bäume in Metern (Stümpfe bekommen denselben Faktor)
+FAKT = {}
 
 # Farben je Art: Laub (Grund, Farben, Blattbreite), Rinde (Grund, Striche), Schnittfläche (hell, Ringe)
 ARTEN = {
@@ -32,19 +34,19 @@ def texturen(art, ordner):
             c = rnd.choice(farben)
             for ox in (-N, 0, N):
                 for oy in (-N, 0, N): d.polygon([(x + px + ox, y + py + oy) for px, py in pts], fill=c)
-    for _ in range(7):                                                    # blaue Adern im Laub
+    for _ in range(10):                                                   # blaue Adern im Laub
         x, y = rnd.uniform(0, N), rnd.uniform(0, N); pts = [(x, y)]
-        for _k in range(5): x += rnd.uniform(-10, 10); y += rnd.uniform(10, 18); pts.append((x, y))
-        d.line(pts, fill=ADER, width=3, joint="curve")
+        for _k in range(6): x += rnd.uniform(-12, 12); y += rnd.uniform(12, 22); pts.append((x, y))
+        d.line(pts, fill=ADER, width=8, joint="curve")
     blatt.save(os.path.join(ordner, f"blatt_{art}.png"))
     rg, striche = p["rinde"]; rinde = Image.new("RGB", (128, 128), rg); d = ImageDraw.Draw(rinde)
     for _ in range(70):
         x = rnd.uniform(0, 128); h = rnd.uniform(30, 90); y = rnd.uniform(0, 128); c = rnd.choice(striche)
         for oy in (-128, 0, 128): d.line([(x, y + oy), (x + rnd.uniform(-3, 3), y + h + oy)], fill=c, width=rnd.choice([2, 3, 4]))
-    for x0 in (14, 46, 82, 112):                                           # blaue Adern an der Rinde
+    for x0 in (10, 36, 64, 92, 118):                                       # blaue Adern an der Rinde
         pts = []; x = x0
         for y in range(-4, 134, 6): x += rnd.uniform(-3, 3); pts.append((x, y))
-        d.line(pts, fill=ADER, width=3, joint="curve")
+        d.line(pts, fill=ADER, width=9, joint="curve")
     rinde.save(os.path.join(ordner, f"rinde_{art}.png"))
     hell, ring = p["schnitt"]; sch = Image.new("RGB", (64, 64), hell); dd = ImageDraw.Draw(sch)
     for r in (28, 21, 14, 7): dd.ellipse([32 - r, 32 - r, 32 + r, 32 + r], outline=ring, width=2)
@@ -68,6 +70,13 @@ def gitter(bm, ringe, drehung=0.2, mitte=(0, 0)):
 def objekt(name, bm, mat):
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     for p in me.polygons: p.use_smooth = False
+    # Unterseiten würden im Spiel (Licht von oben) schwarz: ihre Normalen zeigen leicht nach oben, bleiben aber kantig
+    ns = []
+    for pg in me.polygons:
+        n = Vector(pg.normal)
+        if n.z < -0.15: n = Vector((n.x * 0.4, n.y * 0.4, 1.0)).normalized()
+        ns += [n] * pg.loop_total
+    me.normals_split_custom_set(ns)
     o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); o.data.materials.append(mat); return o
 
 def uv_wuerfel(o, groesse):
@@ -177,10 +186,10 @@ def einpassen(hoehe):
 
 def ausgeben(art, ist_stumpf):
     objs = einpassen(0 if ist_stumpf else HOEHE)
-    if not ist_stumpf:                                              # Höhe höchstens 2,5 m (nur stauchen, nicht strecken: flache Kronen dürfen niedriger bleiben)
-        zmax = max((o.matrix_world @ Vector(c)).z for o in objs for c in o.bound_box); s = min(1.0, HOEHE / zmax)
-        for o in objs:
-            for v in o.data.vertices: v.co.z *= s
+    if not ist_stumpf:                                              # Baum auf 5,5 m Höhe; der Stumpf bekommt denselben Faktor
+        zmax = max((o.matrix_world @ Vector(c)).z for o in objs for c in o.bound_box); FAKT[art] = ZIELHOEHE / zmax
+    for o in objs:
+        for v in o.data.vertices: v.co *= FAKT[art]
     bpy.ops.object.select_all(action="DESELECT")
     for o in objs: o.select_set(True); bpy.context.view_layer.objects.active = o
     tris = sum(len(q.vertices) - 2 for o in objs for q in o.data.polygons); assert tris <= MAXTRIS, (art, tris)
@@ -189,7 +198,7 @@ def ausgeben(art, ist_stumpf):
     bpy.ops.export_scene.gltf(filepath=os.path.join(ZIEL, name + ".glb"), export_format="GLB", use_selection=True, export_yup=True, export_apply=True)
     st = [o for o in objs if o.name.startswith("stamm")]
     if st and not ist_stumpf:
-        sp = [o.matrix_world @ Vector(c) for o in st for c in o.bound_box]; assert max(p.x for p in sp) - min(p.x for p in sp) <= STAMMBREITE, (art, "Stamm")
+        sp = [o.matrix_world @ Vector(c) for o in st for c in o.bound_box]; assert max(p.x for p in sp) - min(p.x for p in sp) <= STAMMBREITE * FAKT[art], (art, "Stamm")
     print("GEBAUT", name, "Dreiecke", tris, "Höhe %.2f" % max(p.z for p in pts), "Breite %.2f x %.2f" % (max(p.x for p in pts) - min(p.x for p in pts), max(p.y for p in pts) - min(p.y for p in pts)))
     if VOR:
         os.makedirs(VOR, exist_ok=True); sc = bpy.context.scene; sc.render.engine = "BLENDER_EEVEE"; sc.view_settings.view_transform = "Standard"
@@ -203,11 +212,11 @@ def ausgeben(art, ist_stumpf):
         for v in bm.verts: v.co.z = 0.01
         objekt("feld", bm, fm)                                       # 1 m x 1 m Bezugsfläche
         bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0)
-        for v in bm.verts: v.co = Vector((v.co.x * 0.4, v.co.y * 0.25, v.co.z * 1.8 + 0.9)) + Vector((1.1, -0.2, 0))
+        for v in bm.verts: v.co = Vector((v.co.x * 0.4, v.co.y * 0.25, v.co.z * 1.8 + 0.9)) + Vector((3.2, -0.6, 0))
         objekt("mensch", bm, gm)
         c = bpy.data.cameras.new("c"); co = bpy.data.objects.new("c", c); bpy.context.collection.objects.link(co); sc.camera = co
-        co.location = (3.0, -4.6, 2.3) if not ist_stumpf else (1.8, -2.4, 1.0)
-        co.rotation_euler = (Vector((0.2, 0, 1.15 if not ist_stumpf else 0.15)) - co.location).to_track_quat("-Z", "Y").to_euler()
+        co.location = (7.8, -12.0, 6.0) if not ist_stumpf else (3.4, -4.6, 1.8)
+        co.rotation_euler = (Vector((0.5, 0, 3.0 if not ist_stumpf else 0.3)) - co.location).to_track_quat("-Z", "Y").to_euler()
         sc.render.filepath = os.path.join(VOR, name + ".png"); bpy.ops.render.render(write_still=True)
 
 T = os.path.join(ZIEL, "_texturen"); os.makedirs(T, exist_ok=True)
