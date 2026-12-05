@@ -8,7 +8,7 @@ from mathutils import Vector
 A = sys.argv[sys.argv.index("--") + 1:]; ZIEL = os.path.abspath(A[0]); VOR = os.path.abspath(A[1]) if len(A) > 1 else None
 os.makedirs(ZIEL, exist_ok=True)
 HOEHE, BREITE, STAMMBREITE, MAXTRIS = 2.5, 2.0, 1.0, 200
-ADER = "#1a8cff"                 # kräftiges Blau (Farbton ~208°, voll gesättigt), damit der Shader es leuchten lässt
+ADER = [("#0b3f8c", 1.0), ("#1a7fe6", 0.65), ("#55b4ff", 0.3)]   # Saum, Mitte, heller Kern (Farbton ~208°, kräftig gesättigt: so lässt der Shader jede Stufe unterschiedlich stark leuchten = weicher Glutrand)
 ZIELHOEHE = 5.5                  # fertige Höhe der Bäume in Metern (Stümpfe bekommen denselben Faktor)
 FAKT = {}
 
@@ -21,6 +21,9 @@ ARTEN = {
     "kernbaum":   dict(laub=("#5a3a14", ["#8a5a1c", "#a46a20", "#c0842a", "#6e4a18", "#d29a3a"], 0.32), rinde=("#4a3320", ["#382514", "#5a4028", "#6a4c30", "#2c1c10"]), schnitt=("#e0a24a", "#9a5a1c")),
     "weltenbaum": dict(laub=("#2f6a5c", ["#3d8a74", "#56b095", "#7fd0b0", "#2a5a4c", "#9be0c4"], 0.30), rinde=("#b8b2a2", ["#9c9686", "#c8c2b2", "#d8d2c2", "#8a8474"]), schnitt=("#efe6c8", "#b0a070")),
 }
+
+def ader(d, pts, breite):
+    for farbe, f in ADER: d.line(pts, fill=farbe, width=max(1, round(breite * f)), joint="curve")
 
 def texturen(art, ordner):
     from PIL import Image, ImageDraw
@@ -37,7 +40,7 @@ def texturen(art, ordner):
     for _ in range(10):                                                   # blaue Adern im Laub
         x, y = rnd.uniform(0, N), rnd.uniform(0, N); pts = [(x, y)]
         for _k in range(6): x += rnd.uniform(-12, 12); y += rnd.uniform(12, 22); pts.append((x, y))
-        d.line(pts, fill=ADER, width=8, joint="curve")
+        ader(d, pts, 7)
     blatt.save(os.path.join(ordner, f"blatt_{art}.png"))
     rg, striche = p["rinde"]; rinde = Image.new("RGB", (128, 128), rg); d = ImageDraw.Draw(rinde)
     for _ in range(70):
@@ -46,7 +49,7 @@ def texturen(art, ordner):
     for x0 in (10, 36, 64, 92, 118):                                       # blaue Adern an der Rinde
         pts = []; x = x0
         for y in range(-4, 134, 6): x += rnd.uniform(-3, 3); pts.append((x, y))
-        d.line(pts, fill=ADER, width=9, joint="curve")
+        ader(d, pts, 8)
     rinde.save(os.path.join(ordner, f"rinde_{art}.png"))
     hell, ring = p["schnitt"]; sch = Image.new("RGB", (64, 64), hell); dd = ImageDraw.Draw(sch)
     for r in (28, 21, 14, 7): dd.ellipse([32 - r, 32 - r, 32 + r, 32 + r], outline=ring, width=2)
