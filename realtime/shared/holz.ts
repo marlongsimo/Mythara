@@ -16,11 +16,11 @@ const M = "img/objekte3d/skilling/holzfaellerei/";
 const B = (d: Omit<BaumDef, "ertrag">): BaumDef => ({ ...d, ertrag: d.stamm });
 export const BAEUME: Record<BaumArt, BaumDef> = {
   eiche: B({ art: "eiche", name: "Eiche", level: 1, xp: 25, lo: 64, hi: 200, fall: 0.35, nachwachsen: 20, stamm: "stamm_eiche", modell: M + "eiche.glb", stumpf: M + "eiche-stumpf.glb", hoehe: 5.5 }),
-  tanne: B({ art: "tanne", name: "Tanne", level: 10, xp: 40, lo: 32, hi: 150, fall: 0.22, nachwachsen: 30, stamm: "stamm_tanne", modell: M + "tanne.glb", stumpf: M + "tanne-stumpf.glb", hoehe: 5.75 }),
-  eibe: B({ art: "eibe", name: "Eibe", level: 20, xp: 70, lo: 16, hi: 110, fall: 0.15, nachwachsen: 60, stamm: "stamm_eibe", modell: M + "eibe.glb", stumpf: M + "eibe-stumpf.glb", hoehe: 5.5 }),
-  moorweide: B({ art: "moorweide", name: "Moorweide", level: 35, xp: 110, lo: 8, hi: 80, fall: 0.12, nachwachsen: 90, stamm: "stamm_moorweide", modell: M + "moorweide.glb", stumpf: M + "moorweide-stumpf.glb", hoehe: 5.25 }),
-  kernbaum: B({ art: "kernbaum", name: "Kernbaum", level: 45, xp: 175, lo: 4, hi: 60, fall: 0.10, nachwachsen: 150, stamm: "stamm_kernbaum", modell: M + "kernbaum.glb", stumpf: M + "kernbaum-stumpf.glb", hoehe: 5.75 }),
-  weltenbaum: B({ art: "weltenbaum", name: "Weltenbaum-Setzling", level: 65, xp: 260, lo: 2, hi: 42, fall: 0.08, nachwachsen: 300, stamm: "stamm_weltenbaum", modell: M + "weltenbaum_setzling.glb", stumpf: M + "weltenbaum_setzling-stumpf.glb", hoehe: 5.25 }),
+  tanne: B({ art: "tanne", name: "Tanne", level: 10, xp: 40, lo: 32, hi: 150, fall: 0.22, nachwachsen: 30, stamm: "stamm_tanne", modell: M + "tanne.glb", stumpf: M + "tanne-stumpf.glb", hoehe: 6.2 }),
+  eibe: B({ art: "eibe", name: "Eibe", level: 20, xp: 70, lo: 16, hi: 110, fall: 0.15, nachwachsen: 60, stamm: "stamm_eibe", modell: M + "eibe.glb", stumpf: M + "eibe-stumpf.glb", hoehe: 5.8 }),
+  moorweide: B({ art: "moorweide", name: "Moorweide", level: 35, xp: 110, lo: 8, hi: 80, fall: 0.12, nachwachsen: 90, stamm: "stamm_moorweide", modell: M + "moorweide.glb", stumpf: M + "moorweide-stumpf.glb", hoehe: 6 }),
+  kernbaum: B({ art: "kernbaum", name: "Kernbaum", level: 45, xp: 175, lo: 4, hi: 60, fall: 0.10, nachwachsen: 150, stamm: "stamm_kernbaum", modell: M + "kernbaum.glb", stumpf: M + "kernbaum-stumpf.glb", hoehe: 6.8 }),
+  weltenbaum: B({ art: "weltenbaum", name: "Weltenbaum-Setzling", level: 65, xp: 260, lo: 2, hi: 42, fall: 0.08, nachwachsen: 300, stamm: "stamm_weltenbaum", modell: M + "weltenbaum_setzling.glb", stumpf: M + "weltenbaum_setzling-stumpf.glb", hoehe: 5 }),
   /* Quest 03 (shared/quest03.ts): der Baum des Waldgottes im Nordwald – ein Stamm je Held, nur mit dem Auftrag des Försters; er fällt nie */
   waldgott: B({ art: "waldgott", name: "Baum des Waldgottes", level: 1, xp: 30, lo: 140, hi: 220, fall: 0, nachwachsen: 1, stamm: "holz_waldgott", modell: M + "weltenbaum_setzling.glb", stumpf: M + "weltenbaum_setzling-stumpf.glb", hoehe: 8.5, quest: "nordwald_waldsaebel" }),
   /* B1 „Der Wegstein“ (shared/quest_b1.ts): Totholz der alten Linde in Weidenhain – ein Span je Held, Holzfällerei 15, nur mit dem Auftrag von Agnes; fällt nie */
