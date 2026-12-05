@@ -53,8 +53,11 @@ class B:
         u0, v0, u1, v1 = REGION[reg]; w, h = (u1 - u0), (v1 - v0)
         # Fläche zufällig im Viertel platzieren; die Ecken bleiben nah beisammen (0.28 des Viertels), so bleibt das Blattwerk körnig
         cu, cv = s.r.uniform(0.2, 0.8), s.r.uniform(0.2, 0.8); c = sum((v.co for v in vs), Vector()) / len(vs)
-        for l in face.loops:
-            d = l.vert.co - c; l[s.uv].uv = (u0 + (cu + d.x * 0.14 + d.y * 0.1) * w, v0 + (cv + d.z * 0.14 + d.y * 0.1) * h)
+        nn = face.normal if face.normal.length > 0 else Vector((0, 0, 1)); ax = nn.cross(Vector((0, 0, 1)) if abs(nn.z) < 0.9 else Vector((1, 0, 0))).normalized(); ay = nn.cross(ax).normalized()
+        pts = [((l.vert.co - c).dot(ax), (l.vert.co - c).dot(ay)) for l in face.loops]
+        ext = max(max(abs(x) for x, _ in pts), max(abs(y) for _, y in pts), 0.01) * 2     # Fläche in der Fläche abwickeln, so groß wie es im Viertel Platz hat (höchstens 0,5 je Meter)
+        k = min(0.5, 0.9 / ext); sl = 0.5 - ext * k / 2
+        for l, (x, y) in zip(face.loops, pts): l[s.uv].uv = (u0 + (0.5 + (cu - 0.5) * 2 * sl * 0 + x * k + (cu - 0.5) * 2 * sl) * w, v0 + (0.5 + y * k + (cv - 0.5) * 2 * sl) * h)
         return face
     def ring(s, n, z, r, mitte=(0, 0), dreh=0.0, jit=0.0):
         return [s.bm.verts.new((mitte[0] + math.cos(dreh + i / n * math.tau) * r * (1 + s.r.uniform(-jit, jit)), mitte[1] + math.sin(dreh + i / n * math.tau) * r * (1 + s.r.uniform(-jit, jit)), z)) for i in range(n)]
@@ -76,10 +79,10 @@ class B:
         """Krone als Drehkörper: profil = [(z, r), …] von unten nach oben; unruhiger Rand: untere Ringe wechseln Radius/Höhe"""
         ringe = []
         for k, (z, r) in enumerate(profil):
-            ring = s.ring(n, z, r, m, dreh=0.3 * k, jit=0.12)
+            ring = s.ring(n, z, r, m, dreh=0.3 * k, jit=0.2)
             if k == 0 and zacken:
                 for i, v in enumerate(ring):
-                    if i % 2: v.co.z -= zacken; v.co.x = m[0] + (v.co.x - m[0]) * 0.8; v.co.y = m[1] + (v.co.y - m[1]) * 0.8
+                    if i % 2: v.co.z -= zacken * 1.5; v.co.x = m[0] + (v.co.x - m[0]) * 0.7; v.co.y = m[1] + (v.co.y - m[1]) * 0.7
             ringe.append(ring)
         for a, b in zip(ringe, ringe[1:]): s.band(a, b, reg)
         if spitze:
