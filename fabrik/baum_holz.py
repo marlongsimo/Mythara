@@ -1,5 +1,5 @@
 """Mythara Fabrik – die sechs Holzfällerei-Bäume (Eiche, Tanne, Eibe, Moorweide, Kernbaum, Weltenbaum-Setzling) samt Stümpfen.
-Vorgaben: höchstens 200 Dreiecke, 5,5 m hoch (Modelle werden zuerst in Kleinmaß gebaut und dann auf 5,5 m skaliert), Stamm höchstens 1 m breit (ein Tile), Krone darf bis 2 m über die Nachbarfelder ragen wie bei OSRS (wird am Ende eingepasst), kantig, Textur trägt die Arbeit.
+Vorgaben: höchstens 400 Dreiecke, 5,5 m hoch (Modelle werden zuerst in Kleinmaß gebaut und dann auf 5,5 m skaliert), Stamm höchstens 1 m breit (ein Tile), Krone darf bis 2 m über die Nachbarfelder ragen wie bei OSRS (wird am Ende eingepasst), kantig, Textur trägt die Arbeit.
 Blaue Adern in Rinde und Laub: der Shader in client/welt3d/sammeln3d.ts lässt alles Blaue (Farbton ~210°) pulsieren und beim Kernschlag aufglühen.
   <blender-python> fabrik/baum_holz.py -- <ziel_ordner> [vorschau_ordner]
 Schreibt holz-<art>-neu.glb und holz-<art>-neu-stumpf.glb (Texturen eingebettet)."""
@@ -7,7 +7,7 @@ import bpy, bmesh, sys, os, math, random
 from mathutils import Vector
 A = sys.argv[sys.argv.index("--") + 1:]; ZIEL = os.path.abspath(A[0]); VOR = os.path.abspath(A[1]) if len(A) > 1 else None
 os.makedirs(ZIEL, exist_ok=True)
-HOEHE, BREITE, STAMMBREITE, MAXTRIS = 2.5, 2.0, 1.0, 200
+HOEHE, BREITE, STAMMBREITE, MAXTRIS = 2.5, 2.0, 1.0, 400
 ADER = [("#0b3f8c", 1.0), ("#1a7fe6", 0.65), ("#55b4ff", 0.3)]   # Saum, Mitte, heller Kern (Farbton ~208°, kräftig gesättigt: so lässt der Shader jede Stufe unterschiedlich stark leuchten = weicher Glutrand)
 ZIELHOEHE = 5.5                  # fertige Höhe der Bäume in Metern (Stümpfe bekommen denselben Faktor)
 FAKT = {}
@@ -151,43 +151,56 @@ def bauen(art):
     def wurzeln(r, h, k=3):
         for i in range(k):
             w = i * 2 * math.pi / k + rnd.uniform(0, 1); ast(mr, f"wurzel{i}", (math.cos(w) * r * .4, math.sin(w) * r * .4, h), (math.cos(w) * r * 1.5, math.sin(w) * r * 1.5, 0.0), r * .35, r * .1)
+    def laubbaum(rg, ringe, drehung, wurzel, aeste, haupt, klumpen, kopf, ver=None):
+        """Laubbaum: Stamm (8 Ecken, verdreht, Wurzelanlauf) + Wurzelrippen + Äste + Hauptkrone + Klumpen"""
+        bm = bmesh.new(); v = gitter(bm, [(0, stern(rnd, 8, *rg))] + [(z, [r] * 8) for z, r in ringe]); verdrehen(v, drehung)
+        if ver: ver(v)
+        teil("stamm", bm, mr, 1.0); wurzeln(*wurzel)
+        for k, (a, b, r0, r1) in enumerate(aeste): ast(mr, f"ast{k}", a, b, r0, r1)
+        kr("krone", *haupt)
+        for k, c in enumerate(klumpen + [kopf]): kr(f"krone{k + 2}", *c)
     if art == "eiche":
-        bm = bmesh.new(); v = gitter(bm, [(0, stern(rnd, 6, (.26, .33), (.14, .17))), (.25, [.15] * 6), (.6, [.13] * 6), (1.0, [.11] * 6)]); verdrehen(v, .25); teil("stamm", bm, mr, 1.0)
-        ast(mr, "ast0", (0, 0, .7), (.55, .15, 1.3), .07, .035); ast(mr, "ast1", (0, 0, .8), (-.5, -.25, 1.3), .07, .035)
-        kr("krone", 0, 0, 1.05, 1.9, .95, 8, False); kr("krone2", .8, .3, 1.3, 1.95, .55, 5, False); kr("krone3", -.75, -.3, 1.25, 1.85, .55, 5, False); kr("krone4", .0, -.8, 1.4, 2.0, .5, 5, False)
+        laubbaum(((.26, .34), (.14, .18)), [(.2, .16), (.5, .14), (.8, .125), (1.05, .11)], .3, (.28, .25, 3),
+                 [((0, 0, .7), (.6, .15, 1.3), .07, .035), ((0, 0, .8), (-.55, -.25, 1.35), .07, .035), ((0, 0, .9), (.05, .6, 1.4), .06, .03)],
+                 (0, 0, 1.05, 1.95, 1.0, 10, True),
+                 [(.85, .3, 1.3, 2.0, .55, 6, False), (-.8, -.3, 1.25, 1.9, .55, 6, False), (0, -.85, 1.4, 2.05, .5, 6, False), (-.2, .7, 1.5, 2.15, .5, 6, False)], (.1, .05, 1.8, 2.3, .45, 5, False))
     elif art == "tanne":
         bm = bmesh.new(); v = gitter(bm, [(0, stern(rnd, 6, (.16, .2), (.09, .11))), (.25, [.09] * 6), (.5, [.08] * 6)]); verdrehen(v, .3); teil("stamm", bm, mr, 1.0)
-        wurzeln(.1, .3, 2)
+        wurzeln(.16, .3, 3)
         bm = bmesh.new()
-        for k in range(8): kegel(bm, 9, .35 + .30 * k, .35 + .30 * k + .6, .95 - .115 * k + rnd.uniform(-.06, .06), (rnd.uniform(-.05, .05), rnd.uniform(-.05, .05)), rnd=rnd)
+        for k in range(11): kegel(bm, 10, .3 + .22 * k, .3 + .22 * k + .55, .95 - .08 * k + rnd.uniform(-.06, .06), (rnd.uniform(-.05, .05), rnd.uniform(-.05, .05)), rnd=rnd)
         teil("krone", bm, ml, 1.3)
     elif art == "eibe":
-        bm = bmesh.new(); v = gitter(bm, [(0, stern(rnd, 6, (.32, .4), (.18, .22))), (.2, [.2] * 6), (.55, [.19] * 6), (.9, [.16] * 6)]); verdrehen(v, .3)
-        for i, x in enumerate(v[1:]):
-            for y in x: y.co.x -= 0.04 * (i + 1)
-        teil("stamm", bm, mr, 1.0)
-        ast(mr, "ast0", (-.08, 0, .65), (.55, -.1, 1.15), .08, .04); ast(mr, "ast1", (-.1, 0, .75), (-.55, .2, 1.2), .07, .035)
-        kr("krone", -.05, 0, .95, 1.8, .95, 8, False); kr("krone2", .75, -.3, 1.15, 1.8, .55, 5, False); kr("krone3", -.75, .35, 1.1, 1.75, .55, 5, False); kr("krone4", 0, .8, 1.25, 1.85, .5, 5, False)
+        def schief(v):
+            for i, x in enumerate(v[1:]):
+                for y in x: y.co.x -= 0.04 * (i + 1)
+        laubbaum(((.32, .4), (.18, .22)), [(.2, .2), (.5, .19), (.75, .17), (.95, .16)], .35, (.34, .25, 3),
+                 [((-.08, 0, .65), (.6, -.1, 1.15), .08, .04), ((-.1, 0, .75), (-.6, .2, 1.2), .07, .035), ((-.1, 0, .85), (0, -.6, 1.3), .06, .03)],
+                 (-.05, 0, .95, 1.8, 1.0, 10, True),
+                 [(.8, -.3, 1.15, 1.85, .55, 6, False), (-.8, .35, 1.1, 1.8, .55, 6, False), (0, .85, 1.25, 1.9, .5, 6, False), (.1, -.8, 1.2, 1.85, .5, 6, False)], (-.1, 0, 1.6, 2.1, .45, 5, False), schief)
     elif art == "moorweide":
-        bm = bmesh.new(); v = gitter(bm, [(0, stern(rnd, 6, (.2, .26), (.11, .14))), (.3, [.11] * 6), (.8, [.095] * 6), (1.3, [.085] * 6), (1.6, [.07] * 6)])
+        bm = bmesh.new(); v = gitter(bm, [(0, stern(rnd, 8, (.2, .27), (.11, .14))), (.25, [.11] * 8), (.8, [.095] * 8), (1.3, [.085] * 8), (1.75, [.07] * 8)])
         for i, x in enumerate(v):
             for y in x: y.co.x += 0.05 * i
-        teil("stamm", bm, mr, 1.0)
-        ast(mr, "ast0", (.15, 0, 1.2), (.65, .1, 1.85), .05, .025); ast(mr, "ast1", (.15, 0, 1.3), (-.4, -.25, 1.9), .05, .025)
-        n = 10; bm = bmesh.new(); ver = krone(bm, rnd, [(1.85, .55), (2.05, .95), (2.25, .8), (2.35, .4)], n, .08, (.2, 0), oben=2.45, ruettel=.03)
+        verdrehen(v, .25); teil("stamm", bm, mr, 1.0); wurzeln(.25, .3, 3)
+        ast(mr, "ast0", (.15, 0, 1.2), (.65, .1, 1.85), .05, .025); ast(mr, "ast1", (.15, 0, 1.3), (-.4, -.25, 1.9), .05, .025); ast(mr, "ast2", (.2, 0, 1.4), (.1, .55, 1.95), .045, .02)
+        n = 12; bm = bmesh.new(); ver = krone(bm, rnd, [(1.85, .55), (2.05, .95), (2.25, .8), (2.35, .4)], n, .08, (.2, 0), oben=2.45, ruettel=.03)
         for lage, tief in ((0, (1.0, 1.45)), (1, (.5, 1.1)), (2, (.85, 1.4))):    # hängende Zweige: schmale Spitzen in drei Reihen
             ring = ver[lage]
             for i in range(n):
-                a, b = ring[i], ring[(i + 1) % n]; mv = bm.verts.new((a.co + (b.co - a.co) * .45)); sp = bm.verts.new(((a.co.x + mv.co.x) * .52, (a.co.y + mv.co.y) * .52 + 0.0, rnd.uniform(*tief))); bm.faces.new((a, sp, mv))
+                a, b = ring[i], ring[(i + 1) % n]; mv = bm.verts.new((a.co + (b.co - a.co) * .45)); sp = bm.verts.new(((a.co.x + mv.co.x) * .52, (a.co.y + mv.co.y) * .52, rnd.uniform(*tief))); bm.faces.new((a, sp, mv))
         teil("krone", bm, ml, 1.3)
-        kr("krone2", -.5, -.3, 1.9, 2.4, .5, 6, False)
+        kr("krone2", -.5, -.3, 1.9, 2.4, .5, 6, False); kr("krone3", .6, .3, 1.95, 2.45, .45, 6, False)
     elif art == "kernbaum":
-        bm = bmesh.new(); v = gitter(bm, [(0, stern(rnd, 8, (.45, .5), (.26, .3))), (.3, [.3] * 8), (1.0, [.26] * 8), (1.45, [.22] * 8)]); verdrehen(v, .15); teil("stamm", bm, mr, 1.0)
-        kr("krone", 0, 0, 1.4, 2.2, .95, 8, False); kr("krone2", .8, .3, 1.6, 2.25, .55, 5, False); kr("krone3", -.75, -.35, 1.55, 2.2, .55, 5, False); kr("krone4", .0, .8, 1.7, 2.3, .5, 5, False)
+        laubbaum(((.45, .52), (.26, .3)), [(.3, .3), (1.0, .26), (1.45, .22)], .15, (.5, .35, 4),
+                 [((0, 0, 1.2), (.55, .1, 1.75), .1, .04), ((0, 0, 1.3), (-.5, -.25, 1.8), .1, .04), ((0, 0, 1.35), (0, .55, 1.85), .08, .035)],
+                 (0, 0, 1.4, 2.2, 1.0, 10, True),
+                 [(.85, .3, 1.6, 2.25, .55, 6, False), (-.8, -.35, 1.55, 2.2, .55, 6, False), (0, .85, 1.7, 2.3, .5, 6, False), (.1, -.8, 1.65, 2.25, .5, 6, False)], (0, 0, 2.0, 2.5, .45, 5, False))
     else:  # weltenbaum
-        bm = bmesh.new(); v = gitter(bm, [(0, stern(rnd, 6, (.18, .24), (.1, .12))), (.3, [.1] * 6), (1.0, [.085] * 6), (1.7, [.065] * 6)]); verdrehen(v, .35); teil("stamm", bm, mr, 1.0)
-        ast(mr, "ast0", (0, 0, 1.1), (.45, .15, 1.7), .05, .025); ast(mr, "ast1", (0, 0, 1.3), (-.4, -.2, 1.85), .05, .025)
-        kr("krone", 0, 0, 1.65, 2.3, .9, 8, False); kr("krone2", .75, .3, 1.5, 2.05, .5, 5, False); kr("krone3", -.7, -.35, 1.55, 2.05, .5, 5, False); kr("krone4", 0, -.75, 1.7, 2.2, .45, 5, False)
+        laubbaum(((.18, .24), (.1, .12)), [(.3, .1), (1.0, .085), (1.4, .075), (1.7, .065)], .4, (.18, .3, 3),
+                 [((0, 0, 1.1), (.5, .15, 1.7), .05, .025), ((0, 0, 1.3), (-.45, -.2, 1.85), .05, .025), ((0, 0, 1.45), (.0, .5, 1.95), .045, .02)],
+                 (0, 0, 1.65, 2.3, .9, 10, True),
+                 [(.8, .3, 1.5, 2.05, .5, 6, False), (-.75, -.35, 1.55, 2.05, .5, 6, False), (0, -.8, 1.7, 2.2, .45, 6, False), (.1, .75, 1.65, 2.15, .45, 6, False)], (0, 0, 2.1, 2.5, .4, 5, False))
 
 def stumpf(art):
     rnd = random.Random(sum(map(ord, art)) + 1); T = os.path.join(ZIEL, "_texturen")
