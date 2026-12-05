@@ -40,7 +40,12 @@ console.log("\nWelche Arten");
   check(!D.dekoStatt({ ...busch, glb: "img/objekte3d/baum-laub.glb" }), "Vorladen lädt alte Bäume gar nicht erst");
   const m0 = D.dekoMaterial(busch, v.teile[0]), m1 = D.dekoMaterial({ ...busch, ton: [-40, 1.2, 0.9] }, v.teile[0]), m2 = D.dekoMaterial({ ...busch, ton: [-40, 1.2, 0.9] }, v.teile[0]);
   check(m0 === v.teile[0].mat && m1 !== m0 && m1 === m2 && typeof m1.onBeforeCompile === "function", "ton: eigenes Material je Art (einmal), ohne ton das gemeinsame");
-  check(D.DEKO_MAX_DREIECKE <= 400, `Grenze ${D.DEKO_MAX_DREIECKE} Dreiecke`); }
+  check(D.DEKO_MAX_DREIECKE <= 400, `Grenze ${D.DEKO_MAX_DREIECKE} Dreiecke`);
+  /* Höhe wie der bisherige Wald (Welt 05.12.): Eiche 351 px → 6,2 Felder; das Modell (Höhe 1) wird entsprechend gestreckt */
+  const eiche = { ...busch, id: "stil_eiche_01", groesse: [317, 351], massstab: 1 }, h = 351 / 48 * 0.85;
+  check(Math.abs(D.dekoMass(eiche) * v.hoehe - h) < 1e-6, `Höhe wie der alte Wald: ${(D.dekoMass(eiche) * v.hoehe).toFixed(2)} Felder`);
+  check(Math.abs(D.dekoMass({ ...eiche, massstab: 1.5 }) * v.hoehe - h * 1.5) < 1e-6, "massstab der Bibliothek wirkt weiter mit");
+  check(D.dekoMass({ ...busch, groesse: undefined, massstab: 2 }) === 2, "ohne Bildgröße: nur massstab"); }
 
 console.log("\nmotor.ts");
 { const s = readFileSync(new URL("../client/src/welt3d/motor.ts", import.meta.url), "utf8");
@@ -48,6 +53,7 @@ console.log("\nmotor.ts");
   check(/if \(dekoStatt\(typ\)\)[^\n]*\n[^\n]*deko\.set\(gk, g\)/.test(s) && s.indexOf("if (dekoStatt(typ))") < s.indexOf("const geo = modell(typ);"), "Deko vor der eigenen Low-Poly-Form und dem Bild");
   check(/new THREE\.InstancedMesh\(teil\.geo, dekoMaterial\(typ, teil\), g\.m\.length\)/.test(s), "ein InstancedMesh je Art, Viertel und Teil");
   check(/im\.castShadow = !HANDY && !klein/.test(s), "Schatten: nur Bäume, nicht am Handy");
+  check(/const sk = dekoMass\(typ\) \* sk0/.test(s), "Instanz-Skalierung mit dekoMass (Höhe wie der alte Wald)");
   check(/lodMal = klein \? 1 : 1\.8/.test(s) && /this\.lodAb \* \(o\.userData\.lodMal \|\| 1\)/.test(s), "Sichtweite über die Detailstufe (Büsche früher aus als Bäume)");
   check(/computeBoundingSphere\(\)/.test(s.slice(s.indexOf("for (const [gk, g] of deko)"))), "Hüllkugel für das Frustum-Culling"); }
 console.log(f ? `\n${f} Fehler` : "\nAlles grün"); process.exit(f ? 1 : 0);
