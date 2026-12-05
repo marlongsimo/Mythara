@@ -98,6 +98,42 @@ json.dump(neu, open(sys.argv[3], "w"), sort_keys=True); print("\n".join(aendern)
   echo "R2: Spieldaten – $n Dateien neu oder geändert hochgeladen"
 }
 
+# Cloudflare Pages (Auftrag des Nutzers 05.12., Projekt „riftmere“): derselbe Stand wie main als Direct Upload, GitHub Pages bleibt als Rückfall.
+# Aus, solange CLOUDFLARE_API_TOKEN fehlt. Nicht hochgeladen wird, was über R2 kommt (CF_OHNE) und Repo-Dateien; höchstens 20.000 Dateien, je ≤ 25 MiB.
+CF_PROJEKT="${CF_PROJEKT:-riftmere}"
+CF_OHNE='^(\.github/|github/|supabase/|doku/|realtime/|fabrik/|echtzeit/(welt|welt3d|musik)/|[^/]+\.md$|render\.yaml$|CNAME$)'
+cf_pages() {
+  [ -n "${CLOUDFLARE_API_TOKEN:-}" ] && [ -n "${R2_ACCOUNT_ID:-}" ] || { echo "Cloudflare Pages: aus (kein Token)"; return 0; }
+  local ord="$ARBEIT/cfpages" n
+  rm -rf "$ord"; mkdir -p "$ord"
+  git ls-tree -r "$1" | awk -F'\t' '{print $2}' | grep -Ev "$CF_OHNE" > "$ARBEIT/cf-liste"
+  n=$(wc -l < "$ARBEIT/cf-liste"); [ "$n" -le 19900 ] || { echo "::warning::Cloudflare Pages: $n Dateien – zu viele, übersprungen"; return 0; }
+  git archive "$1" $(cat "$ARBEIT/cf-liste") | tar -x -C "$ord"
+  cat > "$ord/_headers" <<'H'
+/*
+  X-Content-Type-Options: nosniff
+/*.html
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
+/echtzeit/sw.js
+  Cache-Control: no-cache
+/echtzeit/download-liste.json
+  Cache-Control: no-cache
+/echtzeit/download-stand.json
+  Cache-Control: no-cache
+/echtzeit/*.js
+  Cache-Control: no-cache
+/img/*
+  Cache-Control: public, max-age=300
+H
+  export CLOUDFLARE_ACCOUNT_ID="$R2_ACCOUNT_ID"
+  npx --yes wrangler@3 pages project list 2>/dev/null | grep -q " $CF_PROJEKT " || npx --yes wrangler@3 pages project create "$CF_PROJEKT" --production-branch main >/dev/null 2>&1 || true
+  npx --yes wrangler@3 pages deploy "$ord" --project-name "$CF_PROJEKT" --branch main --commit-dirty=true 2>&1 | tail -3 \
+    || echo "::warning::Cloudflare Pages: Hochladen fehlgeschlagen (GitHub Pages bleibt aktuell)"
+  echo "Cloudflare Pages: $n Dateien → $CF_PROJEKT"
+}
+
 cd "$ARBEIT"
 if [ ! -d repo/.git ]; then git init -q repo; fi
 cd repo
@@ -197,9 +233,10 @@ if git cat-file -e "$STAND:.github/main-loeschen.txt" 2>/dev/null; then
     git update-index --force-remove -- "$f"; weg=$((weg + 1))
   done < <(git show "$STAND:.github/main-loeschen.txt")
 fi
-if [ "$n" = 0 ] && [ "$weg" = 0 ]; then unset GIT_INDEX_FILE; echo "main: schon aktuell"; exit 0; fi
+if [ "$n" = 0 ] && [ "$weg" = 0 ]; then unset GIT_INDEX_FILE; echo "main: schon aktuell"; cf_pages origin/main; exit 0; fi
 echo "main: $n Dateien neu oder geändert, $weg gelöscht (main-loeschen.txt)"
 BAUM="$(git write-tree)"; unset GIT_INDEX_FILE
 COMMIT="$(git commit-tree "$BAUM" -p origin/main -m "Automatisch live: Spiel, Welt und Bilder aus $ZIEL ($(git rev-parse --short "$STAND"))$([ "$weg" -gt 0 ] && echo " – $weg Dateien laut main-loeschen.txt entfernt (#157)")")"
 pushen "$COMMIT:refs/heads/main"
 echo "main aktualisiert: $COMMIT"
+cf_pages "$COMMIT"   # Cloudflare Pages: derselbe Stand wie main
