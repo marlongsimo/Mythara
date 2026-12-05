@@ -46,8 +46,8 @@
   {
    "id": "ko_5_l",
    "art": "lesen",
-   "x": 225.61,
-   "y": 106.52,
+   "x": 225.62,
+   "y": 105.66,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -57,8 +57,8 @@
   {
    "id": "ko_7_l",
    "art": "lesen",
-   "x": 46.76,
-   "y": 40.13,
+   "x": 40.59,
+   "y": 38.35,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -68,8 +68,8 @@
   {
    "id": "ko_9_l",
    "art": "lesen",
-   "x": 56.48,
-   "y": 106.21,
+   "x": 44.08,
+   "y": 104.8,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -90,8 +90,8 @@
   {
    "id": "ko_20_l",
    "art": "lesen",
-   "x": 201.49,
-   "y": 181.81,
+   "x": 207.0,
+   "y": 184.2,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -101,8 +101,8 @@
   {
    "id": "ko_23_l",
    "art": "lesen",
-   "x": 120.22,
-   "y": 113.1,
+   "x": 119.44,
+   "y": 117.11,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -112,8 +112,8 @@
   {
    "id": "ko_25_l",
    "art": "lesen",
-   "x": 108.68,
-   "y": 29.47,
+   "x": 107.46,
+   "y": 26.4,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
