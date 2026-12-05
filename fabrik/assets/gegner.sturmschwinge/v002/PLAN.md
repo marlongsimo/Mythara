@@ -23,3 +23,9 @@ scheint von sich überlagernden Federn zu kommen – im Spiel prüfen.
 Zu tun: abheben und sturmboe bauen; Trefferzeitpunkte messen (angriff, sturzflug); Höhe/Maßstab gegen v001 (MONSTER.sturmschwinge);
 Fingerprüfung entfällt (keine Hände); Prüfung in Szene sturmschwinge;
 Dateien img/figuren-echt3d/sturmschwinge3d(.mobil).glb tauschen (Integration).
+
+## Stand 5.12. (Figuren)
+- `abheben` (1,25 s: Flügel hoch, drei Schläge, Körper steigt auf Flughöhe 1,73 m, endet in der Pose von `fliegen`) und `sturmboe` (1,5 s: Flügel weit, Schläge, 360°-Drehung um die Hochachse, zurück in die Flugpose) gebaut mit `fabrik/boss_sturmschwinge_neu.py`.
+- Datei mit allen 10 Bewegungen: `Gegner_Sturmschwinge_mit_abheben_sturmboe.glb`; die acht alten unverändert.
+- Flughöhe = Knochen `boden` (Ort y = 1,73) in fliegen/landen/sturzflug; Spiel prüfen, ob es die Höhe selbst setzt (Doppelhöhe vermeiden).
+- Trefferzeitpunkte (angriff, sturzflug) und Höhe/Maßstab gegen v001 noch offen; Einbau durch Integration.
