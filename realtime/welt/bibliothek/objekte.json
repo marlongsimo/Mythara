@@ -799,7 +799,7 @@
     0.511,
     0.906
    ],
-   "massstab": 1,
+   "massstab": 1.4,
    "kollision": {
     "art": "kreis",
     "r": 0.4
@@ -834,7 +834,7 @@
     0.4735,
     0.906
    ],
-   "massstab": 1,
+   "massstab": 1.4,
    "kollision": {
     "art": "kreis",
     "r": 0.4
@@ -869,7 +869,7 @@
     0.4966,
     0.9112
    ],
-   "massstab": 1,
+   "massstab": 1.4,
    "kollision": {
     "art": "kreis",
     "r": 0.4
@@ -904,7 +904,7 @@
     0.4735,
     0.906
    ],
-   "massstab": 1,
+   "massstab": 1.4,
    "kollision": {
     "art": "kreis",
     "r": 0.4
@@ -939,7 +939,7 @@
     0.5,
     0.9667
    ],
-   "massstab": 1,
+   "massstab": 1.25,
    "kollision": {
     "art": "kreis",
     "r": 0.35
@@ -966,7 +966,7 @@
     0.5,
     0.96
    ],
-   "massstab": 1,
+   "massstab": 1.05,
    "kollision": {
     "art": "kreis",
     "r": 0.35
@@ -993,7 +993,7 @@
     0.5,
     0.9167
    ],
-   "massstab": 1,
+   "massstab": 1.0,
    "kollision": {
     "art": "kreis",
     "r": 0.6
@@ -1020,7 +1020,7 @@
     0.5,
     0.9048
    ],
-   "massstab": 1,
+   "massstab": 0.75,
    "kollision": {
     "art": "kreis",
     "r": 0.6
@@ -1579,7 +1579,7 @@
     0.5,
     0.9591
    ],
-   "massstab": 1,
+   "massstab": 1.35,
    "kollision": {
     "art": "kreis",
     "r": 0.45
@@ -1648,7 +1648,7 @@
     0.5,
     0.9563
    ],
-   "massstab": 1,
+   "massstab": 1.3,
    "kollision": {
     "art": "kreis",
     "r": 0.35
@@ -1657,7 +1657,11 @@
    "durchscheinend": true,
    "interaktion": null,
    "spiegelbar": true,
-   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar"
+   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar",
+   "modell3d": {
+    "url": "img/objekte3d/deko/baum-deko-tot.glb",
+    "wind": 0.05
+   }
   },
   {
    "id": "stil_erle_tot_02",
@@ -1672,7 +1676,7 @@
     0.5,
     0.9481
    ],
-   "massstab": 1,
+   "massstab": 1.1,
    "kollision": {
     "art": "kreis",
     "r": 0.35
@@ -1681,7 +1685,11 @@
    "durchscheinend": true,
    "interaktion": null,
    "spiegelbar": true,
-   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar"
+   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar",
+   "modell3d": {
+    "url": "img/objekte3d/deko/baum-deko-tot.glb",
+    "wind": 0.05
+   }
   },
   {
    "id": "stil_moorlicht_01",
@@ -1862,7 +1870,7 @@
     0.5,
     0.9373
    ],
-   "massstab": 1,
+   "massstab": 1.05,
    "kollision": {
     "art": "kreis",
     "r": 0.45
@@ -1871,7 +1879,13 @@
    "durchscheinend": true,
    "interaktion": null,
    "spiegelbar": true,
-   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar"
+   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar",
+   "modell3d": {
+    "url": "img/objekte3d/deko/baum-deko-laub.glb",
+    "farbton": 6,
+    "saett": 0.95,
+    "hell": 0.95
+   }
   },
   {
    "id": "stil_apfel_02",
@@ -1886,7 +1900,7 @@
     0.5,
     0.9319
    ],
-   "massstab": 1,
+   "massstab": 0.95,
    "kollision": {
     "art": "kreis",
     "r": 0.45
@@ -1895,7 +1909,13 @@
    "durchscheinend": true,
    "interaktion": null,
    "spiegelbar": true,
-   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar"
+   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar",
+   "modell3d": {
+    "url": "img/objekte3d/deko/baum-deko-laub.glb",
+    "farbton": 6,
+    "saett": 0.95,
+    "hell": 0.95
+   }
   },
   {
    "id": "wald_meiler_01",
@@ -8503,7 +8523,7 @@
     0.4966,
     0.9112
    ],
-   "massstab": 1,
+   "massstab": 1.4,
    "kollision": {
     "art": "kreis",
     "r": 0.4
@@ -8533,7 +8553,7 @@
     0.511,
     0.906
    ],
-   "massstab": 1,
+   "massstab": 1.4,
    "kollision": {
     "art": "kreis",
     "r": 0.4
@@ -8563,7 +8583,7 @@
     0.4966,
     0.9112
    ],
-   "massstab": 1,
+   "massstab": 1.4,
    "kollision": {
     "art": "kreis",
     "r": 0.4
@@ -8593,7 +8613,7 @@
     0.4735,
     0.906
    ],
-   "massstab": 1,
+   "massstab": 1.4,
    "kollision": {
     "art": "kreis",
     "r": 0.4
@@ -8623,7 +8643,7 @@
     0.4439,
     0.9244
    ],
-   "massstab": 1,
+   "massstab": 1.4,
    "kollision": {
     "art": "kreis",
     "r": 0.35
@@ -14043,7 +14063,7 @@
    "spiegelbar": true,
    "herkunft": "fabrik/glutsande_objekte.py (Ockerlande, #172), gerendert mit fabrik/baum_render.py",
    "modell3d": {
-    "url": "img/objekte3d/deko/baum-deko-moor.glb",
+    "url": "img/objekte3d/glutsande/akazie.glb",
     "wind": 0.05,
     "fest": false
    }
