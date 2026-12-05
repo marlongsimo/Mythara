@@ -9,6 +9,7 @@ bergbau-ui
 betreten-ui
 chat-schutz-ui
 download-sw
+download-ratelimit
 daten
 fehler-melden-ui
 fischen-ui
