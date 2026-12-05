@@ -91,7 +91,7 @@ export class Held3D {
   private zustand = "ruhe"; private einmal = false; private gestorben = false; private blickW = Math.PI / 2; private dreh = Math.PI / 2; private weg = false; private an = true;
   fertig: (() => void) | null = null; private effekt: TeleportEffekt | null = null; private skala = 1;
   /** held: eigener Held oder Mitspieler (gefärbt, nur getragene Teile); gegner: ein Gegner-Modell (alle Teile, z. B. Dolch und Beuteschild) */
-  constructor(private szene: THREE.Scene, private hoehe: number, private held: (Held & { ich?: boolean }) | null, private waffenQuelle?: (() => string[]) | null, private gegner?: { datei: string; angriff: string; ersatz: string; mass?: number; stile?: string[]; namen?: Record<string, string> }) {
+  constructor(private szene: THREE.Scene, private hoehe: number, private held: (Held & { ich?: boolean }) | null, private waffenQuelle?: (() => string[]) | null, private gegner?: { datei: string; angriff: string; ersatz: string; mass?: number; modellHoehe?: number; stile?: string[]; namen?: Record<string, string> }) {
     this.ersatz = new FigurLeinwand(szene, gegner ? gegner.ersatz : "", hoehe, held, waffenQuelle, true /* Bilder erst laden, wenn das 3D-Modell scheitert */); this.ersatz.aus = true; /* kein 2D-Bild, während das Modell lädt – nur wenn es nicht lädt */ szene.add(this.bild.gruppe); schattenFleck(this.bild.gruppe, ((gegner && gegner.mass) || hoehe) / 1.8); /* Handy: Fleck statt Schatten (Held, Mitspieler, Gegner) */
     /* angelegte Teile (Waffe, Schild, Rüstung) gleich mitladen – nicht erst nach dem Grundmodell: dann stehen Held und Ausrüstung zusammen da */
     const fehlschlag = (e: unknown) => { console.warn("3D-Figur:", e); this.ersatz.aus = false; this.ersatz.jetztLaden(); this.ersatz.sichtbar(this.an); };
@@ -127,7 +127,7 @@ export class Held3D {
         w.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !/^koerper/.test(o.name)) return; const mat = m.material as THREE.MeshStandardMaterial; mat.map = t; mat.needsUpdate = true; }); }).catch((e) => console.warn("Haut:", e)).finally(() => { this.hautDa = true; }); } else this.hautDa = true;
     this.fertigBauen(w); }
   private fertigBauen(w: THREE.Object3D) {
-    const s = ((this.gegner && this.gegner.mass) || this.hoehe) / 1.8; w.scale.setScalar(s); this.wurzel = w; this.bild.gruppe.add(w); this.mixer = new THREE.AnimationMixer(w);
+    const s = ((this.gegner && this.gegner.mass) || this.hoehe) / gegnerModellHoehe(this.gegner); /* bisher: jedes Modell ~1,8 hoch; mit modellHoehe die echte */ w.scale.setScalar(s); this.wurzel = w; this.bild.gruppe.add(w); this.mixer = new THREE.AnimationMixer(w);
     this.mixer.addEventListener("finished", () => { if (this.einmal) { this.einmal = false; this.anwenden(); const f = this.fertig; if (f) f(); } });
     this.zeigen(); this.anwenden(); this.ersatz.sichtbar(false); this.ersatz.entfernen(this.szene); }
   get geladen(): boolean { return Boolean(this.wurzel) || this.ersatz.geladen; }
@@ -290,8 +290,10 @@ export function heldenFigur3D(szene: THREE.Scene, figur: string, hoehe: number, 
   /* ohne eigenes Aussehen (Gast, ältere Mitspieler): der Basismann im Standardaussehen statt des alten Heldenbilds */
   return held3dAn() ? new Held3D(szene, hoehe, eigen || STANDARD, quelle) : new FigurLeinwand(szene, figur, hoehe, eigen, quelle); }
 export type FigurArt = FigurLeinwand | Held3D;
+/** Höhe, auf die sich die Skalierung eines Gegnermodells bezieht: modellHoehe (echte Größe im glb) oder die bisherige Grundgröße 1,8 */
+export const gegnerModellHoehe = (g?: { modellHoehe?: number } | null): number => (g && typeof g.modellHoehe === "number" && g.modellHoehe > 0.05 ? g.modellHoehe : 1.8);
 /** Gegner mit 3D-Modell (img/figuren-echt3d/): bis geladen das bisherige Bild der Fabrik */
-const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string; mass?: number; /** Angriffsbewegung je Stil (Stilwechsel) */ stile?: string[]; /** #160: Bewegung unter anderem Namen, z. B. { ruhe: "kreisen" } */ namen?: Record<string, string> }> = { bandit_dolch: { datei: "bandit3d", angriff: "stich", ersatz: "gegner.bandit.v003" },
+const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string; mass?: number; /** Höhe des Modells im glb (Einheiten), wenn es nicht in der Grundgröße 1,8 gebaut ist (Integration 05.12.: neue Bosse in echter Größe) – dann gilt MONSTER.hoehe (bzw. mass) als Zielhöhe */ modellHoehe?: number; /** Angriffsbewegung je Stil (Stilwechsel) */ stile?: string[]; /** #160: Bewegung unter anderem Namen, z. B. { ruhe: "kreisen" } */ namen?: Record<string, string> }> = { bandit_dolch: { datei: "bandit3d", angriff: "stich", ersatz: "gegner.bandit.v003" },
   /* Mooshocker: Modell in echter Größe (0,7 m hoch) im Maßstab der Helden (2,0 m statt 1,8 m); die Gegnerhöhe (Name, Lebensbalken) kommt aus MONSTER.hoehe */
   mooshocker: { datei: "mooshocker3d", angriff: "kopfstoss", ersatz: "gegner.bandit.v003", mass: 2.0 },
   /* #193 (Figuren ce2698f22, 59bc605bd, 18420751a): live sichtbare Gegner, bisher nur als 2D-Bild – die Junge Kröte nutzt das Modell der Riesenkröte (Höhe aus MONSTER.hoehe) */
