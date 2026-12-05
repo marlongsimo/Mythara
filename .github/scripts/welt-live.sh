@@ -70,7 +70,11 @@ r2_daten() {
   local alt="$ARBEIT/r2-alt.json" neu="$ARBEIT/r2-neu.json" ord="$ARBEIT/r2daten" n
   rm -rf "$ord"; mkdir -p "$ord"
   aws s3 cp "s3://$R2_BUCKET/r2-daten-stand.json" "$alt" --endpoint-url "$R2_EP" --only-show-errors 2>/dev/null || echo '{}' > "$alt"
-  git ls-tree -r "$1" -- img/figuren-echt3d img/objekte3d | python3 -c '
+  # Muster aus der gebauten Download-Liste (datenMuster, Systeme: werkzeug/download-liste.mjs) – so bleiben Spiel und R2 gleich; sonst die feste Vorgabe
+  local muster="$R2_DATEN_MUSTER" liste
+  liste="$({ if [ "$1" = HEAD ] && [ -f echtzeit/download-liste.json ]; then cat echtzeit/download-liste.json; else git show "$1:echtzeit/download-liste.json"; fi; } 2>/dev/null | python3 -c 'import sys,json; d=json.load(sys.stdin); print("|".join(d.get("datenMuster") or []))' 2>/dev/null || true)"
+  [ -n "$liste" ] && muster="$liste"; echo "R2: Muster $muster"
+  git ls-tree -r "$1" | python3 -c '
 import sys, json, re
 muster = re.compile(sys.argv[1]); alt = json.load(open(sys.argv[2])); neu = {}; aendern = []
 for z in sys.stdin:
@@ -78,14 +82,15 @@ for z in sys.stdin:
     if not muster.search(pfad): continue
     neu[pfad] = blob
     if alt.get(pfad) != blob: aendern.append(blob + " " + pfad)
-json.dump(neu, open(sys.argv[3], "w"), sort_keys=True); print("\n".join(aendern))' "$R2_DATEN_MUSTER" "$alt" "$neu" > "$ARBEIT/r2-liste"
+json.dump(neu, open(sys.argv[3], "w"), sort_keys=True); print("\n".join(aendern))' "$muster" "$alt" "$neu" > "$ARBEIT/r2-liste"
   n=$(grep -c . "$ARBEIT/r2-liste" || true)
   if [ "$n" -gt 0 ]; then
     while read -r b f; do mkdir -p "$ord/$(dirname "$f")"; git cat-file blob "$b" > "$ord/$f"; done < "$ARBEIT/r2-liste"
-    for art in "glb model/gltf-binary" "json application/json" "webp image/webp"; do set -- $art
-      aws s3 cp "$ord" "s3://$R2_BUCKET/" --recursive --exclude '*' --include "*.$1" --content-type "$2" --cache-control "public, max-age=300" --endpoint-url "$R2_EP" --only-show-errors \
-        || { echo "::error::R2: Hochladen der Spieldaten (.$1) fehlgeschlagen – nichts gepusht"; exit 1; }
-    done
+    aws s3 cp "$ord" "s3://$R2_BUCKET/" --recursive --exclude '*' --include "*.glb" --content-type model/gltf-binary --cache-control "public, max-age=300" --endpoint-url "$R2_EP" --only-show-errors \
+      || { echo "::error::R2: Hochladen der Spieldaten (.glb) fehlgeschlagen – nichts gepusht"; exit 1; }
+    # alles andere (json, webp, png, mp3, bin …): Inhaltsart rät aws nach der Endung
+    aws s3 cp "$ord" "s3://$R2_BUCKET/" --recursive --exclude '*.glb' --cache-control "public, max-age=300" --endpoint-url "$R2_EP" --only-show-errors \
+      || { echo "::error::R2: Hochladen der Spieldaten fehlgeschlagen – nichts gepusht"; exit 1; }
   fi
   aws s3api head-object --bucket "$R2_BUCKET" --key daten-probe.json --endpoint-url "$R2_EP" >/dev/null 2>&1 || { echo '{}' > "$ARBEIT/daten-probe.json"
     aws s3 cp "$ARBEIT/daten-probe.json" "s3://$R2_BUCKET/daten-probe.json" --content-type application/json --cache-control "public, max-age=300" --endpoint-url "$R2_EP" --only-show-errors || { echo "::error::R2: daten-probe.json"; exit 1; }; }
