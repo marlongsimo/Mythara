@@ -1,4 +1,4 @@
-# Erst-Download gegen die LIVE-Seite riftmere.de messen (leerer Speicher, echte Leitung), Windows und Linux.
+# Erst-Download gegen die LIVE-Seite messen (leerer Speicher, echte Leitung), Windows und Linux.
 # Testsitzung nur im Browser, nichts wird in die Datenbank geschrieben. Ergebnis in der Zusammenfassung.
 name: Desktop-Live-Messung
 on:
