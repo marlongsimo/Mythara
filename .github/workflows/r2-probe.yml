@@ -1,4 +1,4 @@
-name: DNS Stichprobe
+name: DNS Stichprobe 2
 on:
   push:
     branches: [claude/r2-probe]
@@ -7,7 +7,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for t in NS MX TXT A; do echo "== $t"; dig +short riftmere.de $t @1.1.1.1; done
-          echo "== www"; dig +short www.riftmere.de @1.1.1.1
-          echo "== NS bei .de"; dig +short riftmere.de NS @a.nic.de
-          echo "== Seite"; curl -sSI https://riftmere.de/ | grep -i "^HTTP\|^server" | tr -d '\r'
+          for h in riftmere.de www.riftmere.de; do echo "== $h"; dig +short $h A @1.1.1.1; dig +short $h CNAME @1.1.1.1; dig +short $h A @becky.ns.cloudflare.com; dig +short $h CNAME @becky.ns.cloudflare.com
+            curl -sSI https://$h/ | grep -i "^HTTP\|^server\|^location" | tr -d '\r'; done
+          echo "== NS"; dig +short riftmere.de NS @1.1.1.1
