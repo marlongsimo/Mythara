@@ -561,3 +561,8 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - **Bäume und Wälder** (Nutzer 05.12.): Die Wälder in Waldmark und Kreuzwald werden gelichtet (etwa jeder zweite Deko-Baum, gezielt; Skilling-Bäume bleiben). Deko-Bäume und Büsche bekommen einfache 3D-Modelle mit 80–120 Dreiecken, Skilling-Bäume 300–400 Dreiecke, beides in Anlehnung an OSRS. Es gibt vorher eine Vorschau, live geht es nach dem 14.12.
 - **Bosse mit neuen Modellen ersetzen** (Nutzer 05.12.): Grumhold als Bergtroll v002 und die Sturmschwinge als Adlerkrieger v002. Für den Rabenkönig ist noch offen, welchen Boss er ersetzt.
 - **Alle 9 Boss-Modelle v002** (Nutzer 05.12., Figuren): Grumhold, Sturmschwinge, Frostwitwe, Oberster Rabenpriester (Rabe in Bronzerüstung mit Zwillingsklingen; der Rabenkönig liegt als Reserve), Federmutter, Grauer Hauptmann, Sandmutter, Tjark, Wrackkapitän. Je 3.000–4.000 Dreiecke. Live mit der nächsten Ausgabe nach Prüfung im Spiel.
+
+## Hosting: Umzug zu Cloudflare Pages (05.12.)
+- Auslöser: GitHub Pages hat den Nutzer per IP gesperrt („Rate limit exceeded“), weil der Service Worker tausende Weltdaten-Chunks einzeln holte.
+- Sofortmaßnahmen (Bugfix): Pages höchstens 6 Abrufe gleichzeitig, bei 429/503 Pause 20 s bis 5 min (a9a390de2c). Weltdaten, Bilder und Musik kommen von R2, Updates als Pakete (52f8d71bcc).
+- Entscheidung des Nutzers: riftmere.de zieht komplett zu Cloudflare Pages um („dieser Fehler soll nie wieder vorkommen“). Die Domain wechselt die Nameserver von INWX zu Cloudflare. GitHub bleibt Code-Speicher, GitHub Pages bleibt vorerst Rückfall. Auf main wird nichts gelöscht ohne eigenes Okay (B2).
