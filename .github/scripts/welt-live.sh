@@ -127,6 +127,11 @@ cf_pages() {
 /img/*
   Cache-Control: public, max-age=300
 H
+  # Ohne 404.html liefert Pages für fehlende Dateien die Startseite mit 200 (SPA) – das Spiel braucht echte 404 (Rückfall von R2 auf die Seite)
+  [ -f "$ord/404.html" ] || printf '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Nicht gefunden – Riftmere</title><p>Diese Seite gibt es nicht. <a href="/">Zur Startseite</a></p>\n' > "$ord/404.html"
+  # Pages leitet x.html per 308 auf x um – der Service Worker und gespeicherte Links nutzen x.html: intern auf die Seite ohne Endung umschreiben (200)
+  ( cd "$ord" && find . -name '*.html' ! -name 'index.html' ! -name '404.html' | sed 's#^\.##' | while read -r h; do printf '%s %s 200\n' "$h" "${h%.html}"; done ) > "$ord/_redirects"
+  echo "Cloudflare Pages: $(wc -l < "$ord/_redirects") Umschreibungen für .html"
   export CLOUDFLARE_ACCOUNT_ID="$R2_ACCOUNT_ID"
   npx --yes wrangler@3 pages project list 2>/dev/null | grep -q " $CF_PROJEKT " || npx --yes wrangler@3 pages project create "$CF_PROJEKT" --production-branch main >/dev/null 2>&1 || true
   npx --yes wrangler@3 pages deploy "$ord" --project-name "$CF_PROJEKT" --branch main --commit-dirty=true 2>&1 | tail -3 \
