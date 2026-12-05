@@ -19,6 +19,21 @@ const sw = self as any;
 const SPEICHER = "rift-dateien", META = "rift-meta", PAKETSPEICHER = "rift-pakete", PAKETE_ZUGLEICH = 4;
 /** Einzeldateien zugleich: 32 (Entscheidung des Nutzers 02.12.; gemessen über HTTP/2, echte Dateien, 250 Mbit/s, 100 ms: 6 → 321 s, 16 → 121 s, 32 → 63 s, Pakete → 16,5 s) */
 const gleichzeitig = (): number => 32;
+/* ───── Hotfix 05.12. (Leitstelle: GitHub Pages sperrte die IP des Nutzers mit „Rate limit exceeded“): an die Seite (Pages) höchstens SEITE_ZUGLEICH Abrufe zugleich –
+ * R2 (Pakete, Spieldaten) bleibt bei gleichzeitig(). Antwortet die Seite mit 429/503, macht der Service Worker eine Pause (Backoff 20 s … 5 min) und versucht es dann erneut. */
+const SEITE_ZUGLEICH = 6, PAUSE_AB_MS = 20_000, PAUSE_BIS_MS = 300_000;
+let seiteLaeuft = 0, pauseBis = 0, pauseMs = 0; const seiteWarten: (() => void)[] = [];
+const schlafen = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+/** Abruf an die Seite: höchstens SEITE_ZUGLEICH zugleich, während einer Pause wartet er */
+async function seiteFetch(url: string, init?: RequestInit): Promise<Response> {
+  while (seiteLaeuft >= SEITE_ZUGLEICH) await new Promise<void>((ok) => seiteWarten.push(ok));
+  seiteLaeuft++;
+  try { while (Date.now() < pauseBis) await schlafen(Math.min(5000, pauseBis - Date.now()));
+    const r = await fetch(url, init);
+    if ((r.status === 429 || r.status === 503) && Date.now() >= pauseBis) { pauseMs = Math.min(PAUSE_BIS_MS, pauseMs ? pauseMs * 2 : PAUSE_AB_MS); pauseBis = Date.now() + pauseMs; /* mehrere Abweisungen zugleich: eine Pause */ void anAlle({ t: "rift-download-pause", ms: pauseMs }); }
+    else if (r.ok) pauseMs = 0;
+    return r; }
+  finally { seiteLaeuft--; const w = seiteWarten.shift(); if (w) w(); } }
 /** [pfad, Bytes, Prüfsumme, Gerät, Paket?] – Paket: Index in Liste.pakete (werkzeug/download-liste.mjs) */
 type Eintrag = [string, number, string, number, number?];
 /** [pfad, Bytes, Gerät, Anzahl Dateien] */
@@ -73,7 +88,7 @@ async function pruefsumme(b: ArrayBuffer | Uint8Array<ArrayBuffer>): Promise<str
 async function holen(p: string, e: Eintrag): Promise<Response> {
   let r: Response | null = null;
   if (vonDaten(p)) { try { r = await fetch(datenBasis + p.split("/").map(encodeURIComponent).join("/"), { cache: "no-cache", mode: "cors" }); if (!r.ok) r = null; } catch { r = null; } } /* Stufe B: erst R2, sonst die Seite */
-  if (!r) r = await fetch(schluessel(p), { cache: "no-cache" }); if (!r.ok) return r;
+  if (!r) r = await seiteFetch(schluessel(p), { cache: "no-cache" }); if (!r.ok) return r; /* Hotfix 05.12.: Seite begrenzt */
   const b = await r.arrayBuffer(), h = await pruefsumme(b), kopf = new Headers(r.headers); kopf.set("x-rift-h", h); kopf.delete("content-encoding"); kopf.set("content-length", String(b.byteLength));
   /* passt die Prüfsumme nicht (der Server lieferte noch die alte Fassung), wird sie trotzdem gezeigt, aber mit ihrer echten Summe gemerkt – beim nächsten Mal neu */
   const antwort = new Response(b, { status: r.status, statusText: r.statusText, headers: kopf }); void e;
@@ -107,7 +122,7 @@ const ART: Record<string, string> = { js: "text/javascript", mjs: "text/javascri
 const artVon = (p: string): string => ART[(p.split(".").pop() || "").toLowerCase()] || "application/octet-stream";
 /** ein Paket laden und die Dateien daraus einzeln speichern, die gebraucht werden (wollen: Pfad → Eintrag). Zurück: gespeicherte Einträge (der Rest wird einzeln nachgeholt) */
 async function paketLaden(pk: Paket, wollen: Map<string, Eintrag>): Promise<Eintrag[]> {
-  const r = await fetch((paketBasis || WURZEL) + pk[0], { cache: "no-cache", mode: "cors" }); /* Pakete können von einer anderen Quelle kommen (paketBasis) */ if (!r.ok) throw new Error(String(r.status)); const b = await r.arrayBuffer(), v = new DataView(b);
+  const r = paketBasis ? await fetch(paketBasis + pk[0], { cache: "no-cache", mode: "cors" }) : await seiteFetch(WURZEL + pk[0], { cache: "no-cache" }); /* Pakete können von einer anderen Quelle kommen (paketBasis) */ if (!r.ok) throw new Error(String(r.status)); const b = await r.arrayBuffer(), v = new DataView(b);
   if (b.byteLength < 8 || String.fromCharCode(v.getUint8(0), v.getUint8(1), v.getUint8(2), v.getUint8(3)) !== "RPK1") throw new Error("kein Paket");
   const kl = v.getUint32(4, true), kopf = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, kl))) as [string, number, string][], name = pk[0].split("/").pop() || pk[0];
   await indexDa(); const ort = await paketOrtDa(), aus: Eintrag[] = [], treffer: [Eintrag, number, string][] = []; let o = 8 + kl;
@@ -134,13 +149,13 @@ async function laden(geraet: string, bisher: Bisher | null = null, abschnittMs =
     for (const e of fehlt) if (e[4] !== undefined && pakete[e[4]]) { let m = jePaket.get(e[4]); if (!m) jePaket.set(e[4], (m = new Map())); m.set(e[0], e); }
     const paketAuftraege: [Paket, Map<string, Eintrag>][] = [], imPaket = new Set<string>();
     for (const [k, m] of jePaket) if (m.size >= Math.ceil(pakete[k][3] / 2)) { paketAuftraege.push([pakete[k], m]); for (const p of m.keys()) imPaket.add(p); }
-    const einzeln: Eintrag[] = fehlt.filter((e) => !imPaket.has(e[0]));
+    const einzeln: Eintrag[] = fehlt.filter((e) => !imPaket.has(e[0])).sort((a, b) => Number(vonDaten(b[0])) - Number(vonDaten(a[0]))); /* Hotfix 05.12.: erst R2 (32 zugleich), dann die Seite (6 zugleich) */
     let ip = 0, ie = 0; const zeitDa = () => diesmal === 0 || Date.now() < bis; /* nach ABSCHNITT_MS keinen neuen Auftrag mehr anfangen */
     const paketArbeiter = async () => { while (ip < paketAuftraege.length && zeitDa()) { const [pk, m] = paketAuftraege[ip++]; diesmal++; let da: Eintrag[] = [];
       for (let v = 0; v < 3; v++) { try { da = await paketLaden(pk, m); break; } catch { if (v < 2) await new Promise((ok) => setTimeout(ok, 800 * (v + 1))); } }
       const gesehen = new Set(da.map((e) => e[0])); for (const e of da) { geladen += e[1]; fertig++; } for (const e of m.values()) if (!gesehen.has(e[0])) einzeln.push(e); /* was fehlte: einzeln */ melden(); } };
     const arbeiter = async () => { for (;;) { if (ie >= einzeln.length) { if (ip >= paketAuftraege.length || !zeitDa()) return; await new Promise((ok) => setTimeout(ok, 50)); continue; } if (!zeitDa()) return;
-      const e = einzeln[ie++]; diesmal++; for (let v = 0; v < 3; v++) { try { const r = await holen(e[0], e); if (!r.ok && r.status !== 404) throw new Error(String(r.status)); break; } catch { if (v === 2) fehler++; else await new Promise((ok) => setTimeout(ok, 800 * (v + 1))); } }
+      const e = einzeln[ie++]; diesmal++; for (let v = 0, rl = 0; v < 3; v++) { try { const r = await holen(e[0], e); if ((r.status === 429 || r.status === 503) && rl++ < 12) { v--; continue; } /* Rate-Limit: nach der Pause erneut, zählt nicht als Fehlversuch */ if (!r.ok && r.status !== 404) throw new Error(String(r.status)); break; } catch { if (v === 2) fehler++; else await new Promise((ok) => setTimeout(ok, 800 * (v + 1))); } }
       geladen += e[1]; fertig++; melden(); } };
     await Promise.all([...Array.from({ length: PAKETE_ZUGLEICH }, paketArbeiter), ...Array.from({ length: gleichzeitig() }, arbeiter)]);
     if ((ip < paketAuftraege.length || ie < einzeln.length) && diesmal > 0) { void anAlle({ t: "rift-download", gesamt, geladen, dateien: { fertig, gesamt: dateienGesamt }, fertig: false, weiter: true, bisher: { gesamt, geladen, fertig, dateien: dateienGesamt } }); return; } /* Abschnitt um: die Seite schickt das nächste „laden“ */
