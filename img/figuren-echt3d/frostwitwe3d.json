@@ -1,1 +1,67 @@
-{"teile": {"koerper": {"art": "koerper", "platz": null, "bewegungen": []}, "waffe.eisstab": {"art": "starr", "platz": "hand_r", "bewegungen": []}}, "aktionen": {"gehen": {"bilder": 42, "rate": 24, "schleife": true}, "nova": {"bilder": 42, "rate": 24, "schleife": false}, "ruf": {"bilder": 41, "rate": 24, "schleife": false}, "ruhe": {"bilder": 66, "rate": 24, "schleife": true}, "tod": {"bilder": 58, "rate": 24, "schleife": false}, "treffer": {"bilder": 14, "rate": 24, "schleife": false}, "zauber": {"bilder": 34, "rate": 24, "schleife": false}}}
+{
+ "teile": {
+  "koerper": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  }
+ },
+ "aktionen": {
+  "gehen": {
+   "bilder": 41,
+   "rate": 24,
+   "schleife": true
+  },
+  "nova": {
+   "bilder": 41,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 24
+   }
+  },
+  "ruhe": {
+   "bilder": 65,
+   "rate": 24,
+   "schleife": true
+  },
+  "tod": {
+   "bilder": 57,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "halten": 56
+   }
+  },
+  "treffer": {
+   "bilder": 13,
+   "rate": 24,
+   "schleife": false
+  },
+  "zauber": {
+   "bilder": 33,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 18
+   }
+  }
+ },
+ "punkte": {
+  "gesicht": [
+   0.07,
+   -0.2,
+   3.2
+  ],
+  "stab_spitze": [
+   -0.76,
+   -0.59,
+   3.2
+  ],
+  "hand_links": [
+   1.09,
+   -0.63,
+   2.34
+  ]
+ }
+}

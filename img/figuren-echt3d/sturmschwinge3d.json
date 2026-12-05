@@ -1,1 +1,85 @@
-{"teile": {"koerper": {"art": "koerper", "platz": null, "bewegungen": []}}, "aktionen": {"abheben": {"bilder": 31, "rate": 24, "schleife": false}, "am_boden": {"bilder": 50, "rate": 24, "schleife": true}, "angriff": {"bilder": 26, "rate": 24, "schleife": false}, "fliegen": {"bilder": 26, "rate": 24, "schleife": true}, "kreisen": {"bilder": 42, "rate": 24, "schleife": true}, "landen": {"bilder": 32, "rate": 24, "schleife": false}, "sturmboe": {"bilder": 37, "rate": 24, "schleife": false}, "sturzflug": {"bilder": 34, "rate": 24, "schleife": false}, "tod": {"bilder": 46, "rate": 24, "schleife": false}, "treffer": {"bilder": 14, "rate": 24, "schleife": false}}}
+{
+ "teile": {
+  "koerper": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  }
+ },
+ "aktionen": {
+  "am_boden": {
+   "bilder": 49,
+   "rate": 24,
+   "schleife": true
+  },
+  "angriff": {
+   "bilder": 25,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 13
+   }
+  },
+  "fliegen": {
+   "bilder": 25,
+   "rate": 24,
+   "schleife": true
+  },
+  "kreisen": {
+   "bilder": 41,
+   "rate": 24,
+   "schleife": true
+  },
+  "landen": {
+   "bilder": 31,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "halten": 30
+   }
+  },
+  "sturzflug": {
+   "bilder": 33,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 20
+   }
+  },
+  "tod": {
+   "bilder": 45,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "halten": 44
+   }
+  },
+  "treffer": {
+   "bilder": 13,
+   "rate": 24,
+   "schleife": false
+  }
+ },
+ "punkte": {
+  "gesicht": [
+   0.0,
+   -1.76,
+   1.83
+  ],
+  "schnabel": [
+   0.0,
+   -1.54,
+   1.34
+  ],
+  "brust": [
+   0.0,
+   -0.66,
+   1.56
+  ],
+  "blitz_einschlag": [
+   0.0,
+   -1.6,
+   0.0
+  ]
+ }
+}
