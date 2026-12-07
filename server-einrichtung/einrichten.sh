@@ -16,11 +16,16 @@ install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
 echo "$DEPLOY_PUBKEY" > /home/deploy/.ssh/authorized_keys
 chown deploy:deploy /home/deploy/.ssh/authorized_keys; chmod 600 /home/deploy/.ssh/authorized_keys
 
+# Passwort-Login nur abschalten, wenn für root schon ein SSH-Schlüssel hinterlegt ist (sonst sperrt man sich aus)
+if [ -s /root/.ssh/authorized_keys ]; then
 cat > /etc/ssh/sshd_config.d/10-riftmere.conf <<'X'
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 PermitRootLogin prohibit-password
 X
+else
+  echo "HINWEIS: Kein SSH-Schlüssel für root gefunden – Passwort-Login bleibt AN. Später Schlüssel eintragen und PasswordAuthentication no setzen."
+fi
 
 cat > /etc/sudoers.d/deploy <<'X'
 deploy ALL=(root) NOPASSWD: /usr/bin/systemctl restart rift@*, /usr/bin/systemctl start rift@*, /usr/bin/systemctl enable rift@*, /usr/bin/systemctl is-active rift@*, /usr/local/bin/rift-env
