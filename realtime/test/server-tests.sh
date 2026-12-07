@@ -161,6 +161,7 @@ TESTS=(
   gegnerlast
   zdelta
   film
+  osrs-gleiten
   osrs-takt
   gegner-vorbereitet
   streifgebiete
