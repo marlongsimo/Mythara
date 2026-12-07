@@ -142,6 +142,32 @@
    "daten": {
     "text": "Jagdlager. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
    }
+  },
+  {
+   "id": "splitterstein_weidenhain_linde",
+   "art": "lesen",
+   "x": 54.5,
+   "y": 28.1,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "art": "splitterstein",
+    "stein": "weidenhain_linde",
+    "text": "Der Splitterstein von Weidenhain."
+   }
+  },
+  {
+   "id": "jagdtafel_weidenhain",
+   "art": "lesen",
+   "x": 60.5,
+   "y": 35.7,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "art": "jagdtafel",
+    "tafel": "jagdtafel_weidenhain",
+    "text": "Die Jagdtafel von Weidenhain."
+   }
   }
  ],
  "ausgaenge": [],

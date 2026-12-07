@@ -328,7 +328,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Ein Schild der Wacht: „Südstraße nach Kielmund. Ab hier ohne Geleit – Gefahrenstufe 20.“"
+    "text": "Ein Schild der Wacht: „Südstraße nach Kielmund. Ab hier ohne Geleit der Wacht.“"
    }
   },
   {
@@ -951,6 +951,19 @@
    "abgleich": "keiner",
    "daten": {
     "text": "Kalter Hof. Ein kleiner Weiler um einen Hof – Scheune, Schuppen, ein paar Leute bei der Arbeit."
+   }
+  },
+  {
+   "id": "splitterstein_erlengrund",
+   "art": "lesen",
+   "x": 14.5,
+   "y": 254.1,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "art": "splitterstein",
+    "stein": "erlengrund",
+    "text": "Der Splitterstein von Erlengrund."
    }
   }
  ],

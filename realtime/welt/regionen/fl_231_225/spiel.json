@@ -658,6 +658,19 @@
    "daten": {
     "text": "Die Bankkiste von Hirsehof. Was du hier einlegst, liegt auf deinem Konto."
    }
+  },
+  {
+   "id": "splitterstein_tafelrast",
+   "art": "lesen",
+   "x": 50.5,
+   "y": 292.1,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "art": "splitterstein",
+    "stein": "tafelrast",
+    "text": "Der Splitterstein von Tafelrast."
+   }
   }
  ],
  "senken": [
