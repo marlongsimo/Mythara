@@ -146,6 +146,8 @@ TESTS=(
   update
   update-welt
   tod-welt
+  tod-admin-welt
+  tod-welten
   tod-orte
   gegnerbeute-berufe
   welt-skilling
