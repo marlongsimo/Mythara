@@ -10,7 +10,24 @@ import { Sim, Eingabe, Zustand } from "../../shared/sim";
 import { DeltaLeser, type ZDelta } from "../../shared/zdelta";
 
 /** Adresse des Spielservers */
-export const SPIELSERVER = "wss://mythara-echtzeit.onrender.com";
+/** Render: der bisherige Spielserver – nach dem Umzug zu Hetzner der Notausgang */
+export const SERVER_RENDER = "wss://mythara-echtzeit.onrender.com";
+/** Hetzner (Integration, claude/hetzner): ein Prozess je Welt unter welt.riftmere.de/<welt>. Vorbereitet, noch AUS (Leitstelle 07.12.: nicht umschalten).
+ *  Vorab testen ohne Umschalten: ?server=wss://welt.riftmere.de/r1 */
+export const HETZNER_AN = false;
+export const SERVER_HETZNER: Record<string, string> = { beta: "wss://welt.riftmere.de/r1", admin: "wss://welt.riftmere.de/admin" };
+/** Nach so vielen Fehlversuchen in Folge (Verbindung kam nie zustande) gilt für diese Sitzung Render */
+export const HETZNER_FEHLVERSUCHE = 2;
+const SS_FEHL = "rift_hetzner_fehl";
+const speicher = (): Storage | null => { try { return typeof sessionStorage !== "undefined" ? sessionStorage : null; } catch { return null; } };
+/** Eine Verbindung zu Hetzner kam nicht zustande (welt.ts): zählen – ab HETZNER_FEHLVERSUCHE gilt Render. ok: hat geklappt, Zähler zurück */
+export function hetznerVersuch(ok: boolean): void { const S = speicher(); if (!S) return; try { if (ok) S.removeItem(SS_FEHL); else S.setItem(SS_FEHL, String((Number(S.getItem(SS_FEHL)) || 0) + 1)); } catch { /* privat */ } }
+const notausgang = (): boolean => { const S = speicher(); try { return Boolean(S) && (Number(S!.getItem(SS_FEHL)) || 0) >= HETZNER_FEHLVERSUCHE; } catch { return false; } };
+/** Der Spielserver für eine Welt (beta = Riftmere 1, admin = Riftmere Admin): Hetzner, wenn an und nicht zweimal gescheitert, sonst Render (dort beide Welten in einem Prozess) */
+export function serverFuer(welt = "beta"): string { return HETZNER_AN && !notausgang() ? SERVER_HETZNER[welt] || SERVER_HETZNER.beta : SERVER_RENDER; }
+const gewaehlt = (): string => { try { return (typeof localStorage !== "undefined" && localStorage.getItem("rift_welt")) || "beta"; } catch { return "beta"; } };
+/** Adresse des Spielservers (beim Laden der Seite bestimmt; ?server= geht weiterhin vor) */
+export const SPIELSERVER = serverFuer(gewaehlt());
 /** Den Server vorsorglich wecken (der kostenlose Dienst schläft nach einer Pause): ein einfacher Abruf seiner Startseite. Einmal je Seitenaufruf. */
 let geweckt = false;
 export function wecken(): void { if (geweckt) return; geweckt = true; try { void fetch(SPIELSERVER.replace(/^wss:/, "https:").replace(/^ws:/, "http:") + "/", { mode: "no-cors", cache: "no-store" }).catch(() => { /* egal */ }); } catch { /* egal */ } }

@@ -97,5 +97,14 @@ let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); i
     const ZA = await zone2("tok_anna_" + "x".repeat(30)), ZB = await zone2("tok_ben__" + "x".repeat(30)); await new Promise((r) => setTimeout(r, 2500));
     const helden = (Z) => Z.w.filter((e) => e[1] === 1).length;
     check(helden(ZA) === 1 && helden(ZB) === 1, `eigene Kampfzonen: an derselben Stelle sieht jeder nur sich (Admin ${helden(ZA)}, Ben ${helden(ZB)})`);
-    for (const x of [ZA, ZB, A2, B2, C2]) x.ws.close(); } finally { srv.kill(); sb.close(); } }
+    for (const x of [ZA, ZB, A2, B2, C2]) x.ws.close(); } finally { srv.kill(); }
+  /* 4. Hetzner: ein Prozess nur als Admin-Welt (WELT=admin) */
+  const srv2 = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8993", WELT: "admin", SUPABASE_URL: "http://localhost:8991", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
+  await new Promise((r) => setTimeout(r, 1500));
+  try { const verb = (token) => new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8993/?welt=1&ort=waldmark", { origin: "http://localhost:8765" }), x = { ws, alle: [], zu: null };
+      ws.on("message", (r) => x.alle.push(JSON.parse(String(r)))); ws.on("close", (code) => { x.zu = code; }); ws.on("open", () => { ws.send(JSON.stringify(token ? { t: "anmeldung", token, geraet: "test3-" + token.slice(4, 8) } : { t: "anmeldung", held: "schildwaechter" })); fertig(x); }); });
+    const A3 = await verb("tok_anna_" + "x".repeat(30)), B3 = await verb("tok_ben__" + "x".repeat(30)), G3 = await verb(""); await new Promise((r) => setTimeout(r, 2500));
+    check((A3.alle.find((m) => m.t === "weltid") || {}).id === "admin" && A3.zu === null, "WELT=admin: Admin kommt ohne weltid direkt in die Admin-Welt");
+    check(B3.zu === 4403 && !B3.alle.some((m) => m.t === "ich") && G3.zu === 4403, `WELT=admin: kein Admin und Gast werden abgewiesen (${B3.zu}, ${G3.zu})`);
+    A3.ws.close(); } finally { srv2.kill(); sb.close(); } }
 console.log(f ? `\n${f} Fehler` : "\nAlles grün"); process.exit(f ? 1 : 0);
