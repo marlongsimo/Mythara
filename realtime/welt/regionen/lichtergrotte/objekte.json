@@ -1,0 +1,15 @@
+[
+ {"id":"lichtergrotte_bindestein_1","objekt":"wz_bindestein","x":32.5,"y":6.5},
+ {"id":"lichtergrotte_bindestein_2","objekt":"wz_bindestein","x":19.5,"y":14.5},
+ {"id":"lichtergrotte_bindestein_3","objekt":"wz_bindestein","x":44.5,"y":14.5},
+ {"id":"lichtergrotte_bindestein_4","objekt":"wz_bindestein","x":25.5,"y":21.5},
+ {"id":"lichtergrotte_bindestein_5","objekt":"wz_bindestein","x":39.5,"y":21.5},
+ {"id":"lichtergrotte_laterne_1","objekt":"dorf_laterne_01","x":9.5,"y":15.5},
+ {"id":"lichtergrotte_laterne_2","objekt":"dorf_laterne_01","x":54.5,"y":15.5},
+ {"id":"lichtergrotte_laterne_3","objekt":"dorf_laterne_01","x":22.5,"y":4.5},
+ {"id":"lichtergrotte_laterne_4","objekt":"dorf_laterne_01","x":42.5,"y":4.5},
+ {"id":"lichtergrotte_laterne_5","objekt":"dorf_laterne_01","x":13.5,"y":21.5},
+ {"id":"lichtergrotte_laterne_6","objekt":"dorf_laterne_01","x":51.5,"y":21.5},
+ {"id":"lichtergrotte_saeule_1","objekt":"hoehle_steinsaeule_01","x":26,"y":25.5},
+ {"id":"lichtergrotte_saeule_2","objekt":"hoehle_steinsaeule_01","x":38,"y":25.5}
+]

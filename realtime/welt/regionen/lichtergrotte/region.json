@@ -1,0 +1,16 @@
+{
+ "id": "lichtergrotte",
+ "name": "Die Lichtergrotte",
+ "untertitel": "Am Rand des Rabenmoors (Instanz)",
+ "ursprung": [
+  385,
+  300
+ ],
+ "chunks": [
+  2,
+  1
+ ],
+ "biom": "hoehle",
+ "stufe": 1,
+ "ebene": "untergrund"
+}
