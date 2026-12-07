@@ -175,6 +175,7 @@ TESTS=(
   admin-spielstand-welt
   etappen
   etappen-welt
+  weltzustand
   gegner-vorbereitet
   streifgebiete
   belohnung-wahl
