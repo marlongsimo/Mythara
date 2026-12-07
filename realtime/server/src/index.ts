@@ -19,7 +19,7 @@ import { TICK, ZUSTAND_JE, PROTOKOLL, HELDEN, MONSTER, K, setzeStaerke, STAERKE,
 import { Sim, Eingabe, angriffVerzoegern } from "../../shared/sim";
 import { setzeKarte, karteNehmen, GRUNDKARTE } from "../../shared/karte";
 import { KARTEN, FEIN, darfKaempfen, ORTSTUFE, STRECKEN, WELTZONEN, WELTZONE, weltRegionBei } from "../../shared/karten";
-import { anNutzer, weltAnAlle, weltChatAnAlle, weltAlleTrennen, stufeVon } from "./welt";
+import { anNutzer, weltAnAlle, weltChatAnAlle, weltAlleTrennen, stufeVon, adminInWelt } from "./welt";
 import { planLaden, planSetzen, planSpeichern, planVon, updateStand, updateTakt, zeitpunktAus, instanzenGesperrt } from "./update";
 import { handelAlleAbbrechen } from "./handel";
 import { inventareAlleSichern, aufnehmen as invAufnehmen } from "./inventar";
@@ -379,6 +379,10 @@ function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
         if (gruppe) { gruppe.kampf = p; p.raum = gruppe.code; gruppe.zuletzt = Date.now(); const erwartet = [...gruppe.warten].filter((w) => w.nutzer !== nutzer).length; if (erwartet) p.start = { bis: Date.now() + 20000, erwartet, los: 0, zuletzt: "" }; losMelden(gruppe, ort, karte); }
       } catch (err) { console.error("Anmeldung fehlgeschlagen [Schlüssel in Render: " + SCHLUESSELART + "]:", (err as Error).message); ws.close(4503, "anmeldung nicht moeglich"); }
       return; }
+    if ((e as { t: string }).t === "film_statisten" || (e as { t: string }).t === "film_statisten_weg") { /* #212 Filmmodus: Statisten nur für Admins – ohne Beute, XP und Wertung (sim.ts statisten) */
+      const nu = p.kampf && p.kampf.nutzer; if (!nu || !adminInWelt(nu) || !p.zone || !p.heldId) return; const h = p.zone.sim.nach(p.heldId); if (!h) return;
+      if ((e as { t: string }).t === "film_statisten_weg") { const n = p.zone.sim.statistenWeg(); console.log("Film: Statisten weg", n); return; }
+      const m = e as { art?: unknown; anzahl?: unknown }, ids = p.zone.sim.statisten(String(m.art || ""), { x: h.x, y: h.y }, Number(m.anzahl) || 1); console.log("Film: Statisten", String(m.art), ids.length); return; }
     if ((e as { t: string }).t === "da") return; /* Lebenszeichen des Browsers (es gab Eingaben, etwa im Chat): zählt gegen die Inaktivität */
     if ((e as { t: string }).t === "verlassen") { void buchen(p, true); return; }
     if ((e as { t: string }).t === "abreise") { if (p.zone && p.heldId && !p.zoneWeg) { p.abreise = (e as { tp?: unknown }).tp === false ? "tor" : "tp"; zoneVerlassen(p); } return; } /* Teleport: Held sofort aus der Kampfwelt, neu beginnt er in der Waldmark */
