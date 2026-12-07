@@ -51,7 +51,7 @@ jobs:
             P=$(port "$W")
             scp -q realtime/server/dist/server.js "deploy@$HOST:/opt/riftmere/welten/$W/server.js.neu"
             # Umgebung: über stdin an rift-env (landet nie in einer Befehlszeile oder im Log)
-            { echo "PORT=$P"; echo "WELT=$W"; echo "RENDER_GIT_COMMIT=$SHA"; echo "SUPABASE_URL=$SUPABASE_URL"; echo "SUPABASE_SERVICE_KEY=$SUPABASE_SERVICE_KEY";
+            { echo "PORT=$P"; echo "WELT=$W"; echo "WELT_NAME=$([ "$W" = riftmere1 ] && echo beta || echo "$W")"; echo "RENDER_GIT_COMMIT=$SHA"; echo "SUPABASE_URL=$SUPABASE_URL"; echo "SUPABASE_SERVICE_KEY=$SUPABASE_SERVICE_KEY";
               echo "STAT_SALZ=$STAT_SALZ"; echo "UPDATE_SCHLUESSEL=$UPDATE_SCHLUESSEL"; echo "ERLAUBTE_HERKUNFT=$ERLAUBTE_HERKUNFT"; [ -n "$GAESTE" ] && echo "GAESTE=$GAESTE";
               [ "$W" = vorschau ] && echo "OSRS_TAKT=an"; [ "$W" = admin ] && echo "MAX_SPIELER=50" || echo "MAX_SPIELER=250"; [ "$W" = admin ] && echo "MAX_WELT=50" || echo "MAX_WELT=250"; true; } \
               | ssh "deploy@$HOST" "sudo /usr/local/bin/rift-env $W"
