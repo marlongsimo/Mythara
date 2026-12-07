@@ -12,16 +12,27 @@ Gepflegt von der Leitstelle. Zuletzt aktualisiert: **07.12.2026, nachmittags**. 
 - Website: Startseite SEO 2, Wiki mit 78 Ortsseiten, Kartenausschnitten und Beutetabellen je Wurf, 8 neue Filmszenen, NPC-Vorschau.
 - Teaser Etappe 1 im Newsfeed.
 
+**Heute nachmittag dazu** (Stand 16:50)
+- Admin-Teleport mit Menü: live.
+- Migration 061 rpg_admin_stand: vom Nutzer eingespielt (07.12.).
+- Gerade auf dem Weg live (Admin-Hotfix, ohne Etappe 1):
+  - eigener Spielstand der Admin-Welt mit Menü (Voreinstellungen frisch/mittel/max, Werte setzen)
+  - Weltzustand je Welt (Bäume, Adern, Fanggründe, Bodenbeute)
+  - Tod je Welt: Haufen nur in der Welt des Todes
+  - Fix gegen eine Doppelung beim Weltwechsel
+- Danach: OSRS-Takt (2 Schritte/s) für das ganze Spiel (Live-Wort des Nutzers). Rückweg: Render-Variable zurück auf admin.
+
 **Noch zu erledigen, dann Pause** (Nutzer 07.12.: alle laufenden Arbeiten fertigstellen, danach erstmal nichts Neues)
-1. Admin-Welt mit eigenem Spielstand: Voreinstellungen bis Max-Account (Systeme, claude/admin-spielstand). Neue Migration rpg_admin_stand nur mit Okay des Nutzers. Ziel 10.12.
-2. Etappen-Schalter je Welt etappeAn(n, welt), Etappe 1 zuerst nur in der Admin-Welt. Ziel 11./12.12.
-3. OSRS-Takt: Abnahme durch den Nutzer in der Admin-Welt, danach Entscheidung über Live für alle.
-4. Etappe 1 „Die Wacht ruft“: komplett in ausgabe/naechste (188 Tests grün). Gesamttest 11.12., Nutzertest in der Admin-Welt, **live Mo 14.12. 19:00 auf das Wort des Nutzers** (ETAPPE1_AN, REISE_OHNE_PAUSE). Vorher nicht für normale Welten sichtbar. Wiki- und Newsfeed-Einträge erst zum Live-Termin.
+1. **10.12. (Erinnerung Integration 09:37):** Ausgabe vorab live, Etappe 1 nur in der Admin-Welt (ETAPPE1_WELTEN=admin, etappeAn je Welt), vorher Gegenprobe Riftmere 1. Danach testet der Nutzer in der Admin-Welt.
+2. **11.12.:** Gesamttest.
+3. **Etappe 1 „Die Wacht ruft“ live Mo 14.12. 19:00** auf das Wort des Nutzers. Wiki- und Newsfeed-Einträge erst dann.
+4. OSRS-Takt: Feinschliff nach Rückmeldungen.
 5. Nutzer: Videoschnitt (Video B, Trailer „Die Wacht ruft“), Bogensehne am Handy prüfen.
 
 **Geparkt**
 - Etappe 2 (Lichtergrotte, Spezialangriff fertig und aus, Grotte und Arenen gebaut) und Etappe 3 (Nischenwaffen). Wieder aufnehmen nach dem 14.12.
-- Hetzner-Umzug (vorbereitet auf claude/hetzner). Vorerst bleibt Render.
+- Hetzner-Umzug (vorbereitet auf claude/hetzner). Vorerst bleibt Render. Vor einer zweiten Welt auf eigenem Server braucht es eine kontoweite Gerätesperre (Migration).
+- Hofmauer-Baukasten nur abgelegt (img/objekte3d/hofmauer, Figuren 85e4d9c8b), nicht eingebaut.
 - Spielergrenze je Welt (Vorschlag 150 Render bzw. 250 nach OSRS-Takt) und Sichtgrenze am Handy: Entscheidung nach dem Takt-Test.
 - Drehbuch „Was ist Riftmere?“: Die Frage zur Stimme ist offen.
 
