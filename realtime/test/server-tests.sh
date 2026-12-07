@@ -180,6 +180,10 @@ TESTS=(
   spezial
   nischenwaffen
   weltzustand
+  osrs-gleiten
+  osrs-takt
+  tod-admin-welt
+  tod-welten
   gegner-vorbereitet
   streifgebiete
   belohnung-wahl

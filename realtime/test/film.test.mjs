@@ -63,7 +63,7 @@ let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); i
     if (req.url.startsWith("/rest/v1/rpg_held?")) return send(200, [{ geschlecht: "mann", frisur: "kurz", bart: "ohne", haarfarbe: "braun", hautfarbe: "hell", waffe: "schwert", inventar: null, quests: {} }]);
     if (req.url.startsWith("/rest/v1/rpc/")) return send(200, true);
     send(200, []); }); }).listen(8991);
-  const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8992", SUPABASE_URL: "http://localhost:8991", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
+  const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8992", OSRS_TAKT_WELTEN: "admin", SUPABASE_URL: "http://localhost:8991", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
   await new Promise((r) => setTimeout(r, 1200));
   const spieler = (token) => new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8992/?welt=1&ort=waldmark", { origin: "http://localhost:8765" }), s = { ws, alle: [] };
     ws.on("message", (r) => s.alle.push(JSON.parse(String(r)))); ws.on("open", () => { ws.send(JSON.stringify({ t: "anmeldung", token, geraet: "test-" + token.slice(4, 8) })); fertig(s); }); });
@@ -94,10 +94,23 @@ let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); i
     check(A2.alle.slice(vor).filter((m) => m.t === "chat" && /Riftmere Admin geht das nicht/.test(m.text || "")).length === 0, "Admin-Welt: Holz, Erz und Bodenbeute erlaubt (Weltzustand je Welt, 07.12. – test/weltzustand.test.mjs prüft die Trennung)");
     { const v2 = A2.alle.length, vB = B2.alle.length; A2.ws.send(JSON.stringify({ t: "handel", tat: "anfrage", an: ichId(B2) })); await new Promise((r) => setTimeout(r, 800));
       check(!B2.alle.slice(vB).some((m) => m.t === "handel") && A2.alle.slice(v2).some((m) => m.t === "handel" && m.tat === "nein"), "Migration 061: Handel über die Weltgrenze (Admin → Riftmere 1) abgelehnt"); }
+    /* 3b. Teleport-Menü (Wunsch des Nutzers 07.12.): nur Admins in der Admin-Welt */
+    { const antwort = async (x, m, t) => { const vor = x.alle.length; x.ws.send(JSON.stringify(m)); await new Promise((r) => setTimeout(r, 700)); return x.alle.slice(vor).find((n) => n.t === t); };
+      const L = await antwort(A2, { t: "admin_ziele" }, "admin_ziele"), kat = new Set(((L && L.liste) || []).map((z) => z.kategorie));
+      check(L && L.ok && ["stadt", "region", "splitterstein", "boss"].every((k) => kat.has(k)) && L.liste.every((z) => z.x === undefined), `Admin in der Admin-Welt: Zielliste mit Städten, Regionen, Splittersteinen und Bossen (${L && L.liste ? L.liste.length : 0} Ziele, ohne Koordinaten)`);
+      const boss = L && L.liste.find((z) => z.kategorie === "boss"), T = boss && await antwort(A2, { t: "admin_teleport", id: boss.id }, "admin_teleport");
+      check(T && T.ok && typeof T.x === "number" && typeof T.y === "number" && T.name === boss.name, `Admin: Teleport zu ${boss && boss.name} – der Server setzt die Stelle (${T && T.x}, ${T && T.y})`);
+      const U = await antwort(A2, { t: "admin_teleport", id: "boss:gibtsnicht" }, "admin_teleport"); check(U && !U.ok, "unbekanntes Ziel: abgelehnt");
+      const NB = await antwort(B2, { t: "admin_teleport", id: boss ? boss.id : "x" }, "admin_teleport"), NC = await antwort(C2, { t: "admin_ziele" }, "admin_ziele");
+      check(NB && !NB.ok && !("x" in NB) && NC && !NC.ok && !NC.liste, "kein Admin (Ben, Carla in Riftmere 1): weder Liste noch Teleport"); }
     const zone2 = (token) => new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8992/?kampf=welt_osthof&ort=welt_osthof&lx=70.5&ly=14.5", { origin: "http://localhost:8765" }), Z = { ws, w: [] };
-      ws.on("message", (r) => { const m = JSON.parse(String(r)); if (m.t === "z") Z.w = m.z.w; }); ws.on("open", () => { ws.send(JSON.stringify({ t: "anmeldung", token, geraet: "test-" + token.slice(4, 8) })); fertig(Z); }); });
+      ws.on("message", (r) => { const m = JSON.parse(String(r)); if (m.t === "z") { Z.w = m.z.w; Z.n = (Z.n || 0) + 1; } }); ws.on("open", () => { ws.send(JSON.stringify({ t: "anmeldung", token, geraet: "test-" + token.slice(4, 8) })); fertig(Z); }); });
     const ZA = await zone2("tok_anna_" + "x".repeat(30)), ZB = await zone2("tok_ben__" + "x".repeat(30)); await new Promise((r) => setTimeout(r, 2500));
     const helden = (Z) => Z.w.filter((e) => e[1] === 1).length;
+    { ZA.n = 0; ZB.n = 0; await new Promise((r) => setTimeout(r, 2000)); check(ZA.n >= 3 && ZA.n <= 6 && ZB.n >= 30, `OSRS_TAKT_WELTEN=admin: Admin-Welt 2 Zustände/s (${ZA.n} in 2 s), Riftmere 1 unverändert 20/s (${ZB.n} in 2 s)`); }
     check(helden(ZA) === 1 && helden(ZB) === 1, `eigene Kampfzonen: an derselben Stelle sieht jeder nur sich (Admin ${helden(ZA)}, Ben ${helden(ZB)})`);
-    for (const x of [ZA, ZB, A2, B2, C2]) x.ws.close(); } finally { srv.kill(); sb.close(); } }
+    for (const x of [ZA, ZB, A2, B2, C2]) x.ws.close(); await new Promise((r) => setTimeout(r, 1500));
+    { const A3 = await weltSpieler("tok_anna_" + "x".repeat(30), ""); await new Promise((r) => setTimeout(r, 2500)); const vor = A3.alle.length; A3.ws.send(JSON.stringify({ t: "admin_teleport", id: "region:waldmark" })); A3.ws.send(JSON.stringify({ t: "admin_ziele" })); await new Promise((r) => setTimeout(r, 800));
+      const neu = A3.alle.slice(vor).filter((m) => m.t === "admin_teleport" || m.t === "admin_ziele");
+      check((A3.alle.find((m) => m.t === "weltid") || {}).id === "beta" && neu.length === 2 && neu.every((m) => !m.ok && !m.liste && !("x" in m)), "Admin (Anna) in Riftmere 1: kein Teleport-Menü (nur in der Admin-Welt)"); A3.ws.close(); } } finally { srv.kill(); sb.close(); } }
 console.log(f ? `\n${f} Fehler` : "\nAlles grün"); process.exit(f ? 1 : 0);

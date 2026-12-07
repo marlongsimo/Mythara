@@ -9,6 +9,10 @@
 import * as THREE from "three";
 import { filmAnsichtSetzen } from "../filmansicht";
 
+/** Teleport-Ziel der Admin-Welt (shared/adminziele.ts, ohne Koordinaten) */
+export interface AdminZielInfo { id: string; name: string; kategorie: "stadt" | "region" | "splitterstein" | "boss"; region: string; stufe?: number }
+let zieleListe: AdminZielInfo[] = [];
+
 export interface FilmPose { x: number; y: number; z: number; gieren: number; neigen: number; abstand: number }
 /** Was die Filmkamera vom Motor braucht (Welt3D) */
 export interface FilmMotor { ziel: THREE.Vector3; gieren: number; neigen: number; abstand: number; held: { x: number; z: number }; schilder: HTMLElement; zeitMal: number; film: FilmKamera | null }
@@ -66,6 +70,8 @@ export class FilmKamera {
   ausblenden(a: Partial<FilmAus>): FilmAus { if (!this.an && a && Object.values(a).some(Boolean)) return { ...this.aus }; this.aus = { hud: Boolean(a && a.hud), chat: Boolean(a && a.chat), minikarte: Boolean(a && a.minikarte), namen: Boolean(a && a.namen) }; this.namen(!this.aus.namen); this.melden(); return { ...this.aus }; }
 }
 /** Befehl über den Kampfkanal (kampf.ts hört auf „ez-film-befehl“) */
+/** Admin-Befehl über die Weltverbindung (client/src/welt.ts hört auf „ez-admin-befehl“) */
+const adminBefehl = (m: Record<string, unknown>) => { if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("ez-admin-befehl", { detail: m })); };
 const befehl = (m: Record<string, unknown>) => { if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("ez-film-befehl", { detail: m })); };
 const zahl = (v: unknown, lo: number, hi: number, std: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : std);
 const gueltig = (p: FilmPose | null | undefined): p is FilmPose => Boolean(p) && ["x", "y", "z", "gieren", "neigen", "abstand"].every((k) => typeof (p as unknown as Record<string, unknown>)[k] === "number" && Number.isFinite((p as unknown as Record<string, number>)[k]));
@@ -80,8 +86,12 @@ export function filmAnbinden(m: FilmMotor): FilmKamera {
     ausruestung: (a: Record<string, string | null> | null) => (F.an || !a ? filmAnsichtSetzen(a) : null),
     /** Statisten (Gegnerart, Anzahl bis 30) um den eigenen Helden in der Kampfwelt – der Server prüft Admin; ohne Beute, XP und Wertung */
     statisten: (art: string, anzahl = 1) => { if (F.an) befehl({ t: "film_statisten", art: String(art), anzahl: Number(anzahl) || 1 }); },
-    statistenWeg: () => { if (F.an) befehl({ t: "film_statisten_weg" }); }, namen: (an: boolean) => { F.namen(an); F.melden(); }, ausblenden: (a: Partial<FilmAus>) => F.ausblenden(a), stand: () => F.stand() };
+    statistenWeg: () => { if (F.an) befehl({ t: "film_statisten_weg" }); },
+    /** Admin-Welt: Teleport-Ziele (vom Server, zuletzt bekannte Liste; ein Aufruf fragt neu – die neue Liste kommt als ez-film mit detail.ziele) und Sprung (Antwort: ez-film mit detail.teleport "ok"/"fehler" und text) */
+    ziele: (): AdminZielInfo[] => { adminBefehl({ t: "admin_ziele" }); return zieleListe.slice(); }, teleport: (id: string) => { if (F.erlaubt) adminBefehl({ t: "admin_teleport", id: String(id) }); }, namen: (an: boolean) => { F.namen(an); F.melden(); }, ausblenden: (a: Partial<FilmAus>) => F.ausblenden(a), stand: () => F.stand() };
   if (typeof window !== "undefined") { (window as unknown as { RIFT_FILM: typeof api }).RIFT_FILM = api;
+    window.addEventListener("ez-admin-ziele", (e) => { const d = (e as CustomEvent<{ ok?: boolean; liste?: AdminZielInfo[] }>).detail; if (d && d.ok && Array.isArray(d.liste)) zieleListe = d.liste; window.dispatchEvent(new CustomEvent("ez-film", { detail: { ...F.stand(), ziele: zieleListe.slice() } })); });
+    window.addEventListener("ez-admin-teleport", (e) => { const d = (e as CustomEvent<{ ok?: boolean; text?: string; name?: string; id?: string }>).detail || {}; window.dispatchEvent(new CustomEvent("ez-film", { detail: { ...F.stand(), teleport: d.ok ? "ok" : "fehler", text: d.ok ? `Teleport: ${d.name || ""}` : d.text || "Teleport geht nicht.", id: d.id } })); });
     window.addEventListener("ez-film-erlaubt", (e) => { const d = (e as CustomEvent<{ erlaubt?: boolean; studio?: boolean }>).detail; F.erlaubt = Boolean(d && d.erlaubt); if (!F.erlaubt && F.an) F.ausschalten(); else if (F.erlaubt && d && d.studio && !F.an) F.ein(); /* Admin-Welt: gleich an */ else F.melden(); }); }
   return F;
 }

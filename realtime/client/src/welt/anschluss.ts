@@ -263,6 +263,11 @@ addEventListener("ez-schmuck", (e) => { const m = (e as CustomEvent).detail as {
   (document.querySelector("#ez-konto .tafel .schliessen") as HTMLElement | null)?.click();
   chatSystem(`Du reibst das Amulett … es bringt dich nach ${m.name || "Hause"}. (${m.rest ?? 0} Ladung${m.rest === 1 ? "" : "en"} übrig)`);
   const x = m.x, y = m.y, ms = s.teleportAbreise(); setTimeout(() => w.springen!(x, y), Math.max(0, ms - 250)); });
+/** Admin-Welt: Teleport aus dem Filmmenü – der Server hat geprüft und die Stelle gesetzt; Lichtsäule und Sprung wie beim Wegstein */
+addEventListener("ez-admin-teleport", (e) => { const m = (e as CustomEvent).detail as { ok?: boolean; text?: string; name?: string; x?: number; y?: number };
+  if (!m.ok || typeof m.x !== "number" || typeof m.y !== "number") { chatSystem(m.text || "Teleport geht nicht."); return; }
+  const s = zuFreundS, w = s as unknown as { springen?: (x: number, y: number) => void } | null; if (!s || !w || !w.springen) return;
+  chatSystem(`Teleport: ${m.name || "Ziel"}`); const x = m.x, y = m.y, ms = s.teleportAbreise(); setTimeout(() => w.springen!(x, y), Math.max(0, ms - 250)); });
 /* Fähre (#49): kurze Überfahrt (Blende mit Text), dann springt der Held ans andere Ufer – die Stelle hat der Server schon gesetzt */
 addEventListener("ez-faehre", (e) => { const m = (e as CustomEvent).detail as { ok?: boolean; text?: string; von?: string; nach?: string; x?: number; y?: number; dauer?: number };
   if (!m.ok || typeof m.x !== "number" || typeof m.y !== "number") { chatSystem(m.text || "Die Fähre legt nicht ab."); return; }

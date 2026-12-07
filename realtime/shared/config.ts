@@ -14,8 +14,12 @@ import { etappeIrgendwo } from "./etappen";
 /* Etappen je Welt (shared/etappen.ts): in den Tabellen, sobald Etappe 1 irgendwo an ist; „nur: etappe1“ – fallen nur für Spieler, in deren Welt sie an ist (server: BEDINGUNGEN) */
 const TROLLZAHN_AMULETT = etappeIrgendwo(1) ? [{ nur: "etappe1", wurf: [{ g: "trollzahn_amulett", chance: 100 / 300 }] }] : [];
 const WACHT_AMULETT = etappeIrgendwo(1) ? [{ nur: "etappe1", wurf: [{ g: "amulett_der_wacht", chance: 100 / 200 }] }] : [];
-export const TICK = 20;            // Rechenschritte je Sekunde (Server-Simulation)
-export const DT = 1 / TICK;
+export let TICK = 20;              // Rechenschritte je Sekunde (Server-Simulation)
+export let DT = 1 / TICK;
+/** OSRS-Takt (Wunsch des Nutzers 07.12.): Rechenschritte je Sekunde im OSRS-Takt – ein Schritt je Spiel-Tick (0,5 s) */
+export const OSRS_TICK = 2;
+/** Den Takt der Simulation setzen (Server beim Start: OSRS_TAKT=an → 2; sonst 20). Gilt für alle Importe (live gebunden). */
+export function taktSetzen(n: number): void { TICK = n; DT = 1 / n; }
 export const ZUSTAND_JE = 1;       // jeder Schritt geht an den Client: 20 Zustände je Sekunde
 export const PROTOKOLL = 2;
 
