@@ -13,6 +13,7 @@
 import { HELDEN, HELDENREIHE } from "../../shared/config";
 import { geschaffteKampagnen } from "../../shared/karten";
 import { kontoFreigeben } from "./abmeldung";
+import { adminSpeicherAn } from "./adminspeicher";
 interface Db { auth: { getSession(): Promise<{ data: { session: { access_token?: string; user: { is_anonymous?: boolean } } | null } }>; signInAnonymously(): Promise<{ error: { message: string } | null }>; signInWithPassword(a: { email: string; password: string }): Promise<{ error: { message: string } | null }>; signOut(): Promise<unknown>; updateUser(a: { email: string; password: string }): Promise<{ error: { message: string } | null }> };
   rpc(name: string, args?: Record<string, unknown>): Promise<{ data: unknown; error: { message: string } | null }> }
 const W = window as unknown as { supabase?: { createClient(url: string, key: string, o: unknown): Db }; MR_MULTIPLAYER_CONFIG?: { supabaseUrl: string; supabasePublishableKey: string } };
@@ -24,7 +25,9 @@ let db: Db | null = null, name = "", version = 0, takt = 0, schreibt = false;
 function verbindung(): Db | null { if (db) return db; const c = W.MR_MULTIPLAYER_CONFIG; if (!W.supabase || !c) return null; try { db = W.supabase.createClient(c.supabaseUrl, c.supabasePublishableKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "mr-rpg-auth" } }); } catch { db = null; } return db; }
 /** Eine Datenbankfunktion als angemeldeter Spieler aufrufen (für Freunde und Einladungen) */
 export function kontoRpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> { return rpc<T>(fn, args); }
-async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> { const d = verbindung(); if (!d) throw new Error("Keine Verbindung zum Konto."); const { data, error } = await d.rpc(fn, args); if (error) throw new Error(error.message); return data as T; }
+/** Admin-Welt: Funktionen, die den Spielstand des Kontos ändern oder in den Browser holen – dort gesperrt (eigener Stand, Migration 061) */
+export const ADMIN_GESPERRT = new Set(["rpg_echtzeit_speichern", "rpg_echtzeit_laden", "rpg_held_speichern", "rpg_echtzeit_werte", "rpg_echtzeit_siege"]);
+async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> { if (adminSpeicherAn() && ADMIN_GESPERRT.has(fn)) throw new Error("In Riftmere Admin gilt der eigene Spielstand – das Konto bleibt unberührt."); const d = verbindung(); if (!d) throw new Error("Keine Verbindung zum Konto."); const { data, error } = await d.rpc(fn, args); if (error) throw new Error(error.message); return data as T; }
 
 /** Das Anmelde-Token für den Spielserver (nur mit Konto) */
 export async function kontoToken(): Promise<string> { const d = verbindung(); if (!d || !name) return ""; try { const { data } = await d.auth.getSession(); return (data.session && data.session.access_token) || ""; } catch { return ""; } }
@@ -43,11 +46,11 @@ const gleich = (a: Record<string, string>, b: Record<string, string>) => { const
 const roh = { setzen: Storage.prototype.setItem.bind(localStorage) as (k: string, v: string) => void, entfernen: Storage.prototype.removeItem.bind(localStorage) as (k: string) => void };
 
 async function speichern() {
-  if (!name || schreibt) return; schreibt = true;
+  if (!name || schreibt || adminSpeicherAn()) return; /* Admin-Welt: eigener Spielstand, nie ins Konto (Migration 061) */ schreibt = true;
   try { for (let versuch = 0; versuch < 2; versuch++) { const r = await rpc<{ ok: boolean; version: number }>("rpg_echtzeit_speichern", { p_stand: { v: 1, daten: lies() }, p_version: version }); version = r.version; try { roh.setzen("ez__version", String(version)); } catch { /* privat */ } if (r.ok) { try { roh.entfernen("ez__offen"); } catch { /* privat */ } break; } /* sonst: ein anderes Gerät war schneller – mit dessen Version noch einmal; das Gerät, an dem gerade gespielt wird, gilt */ } }
   catch { /* bleibt als offen vermerkt und wird beim nächsten Laden nachgeholt */ } schreibt = false;
 }
-function geaendert() { if (!name) return; try { roh.setzen("ez__offen", "1"); } catch { /* privat */ } clearTimeout(takt); takt = window.setTimeout(() => void speichern(), 400); }
+function geaendert() { if (!name || adminSpeicherAn()) return; /* Admin-Welt: nie mit dem Konto abgleichen */ try { roh.setzen("ez__offen", "1"); } catch { /* privat */ } clearTimeout(takt); takt = window.setTimeout(() => void speichern(), 400); }
 
 /** Beim Start der Seite: Konto erkennen und den Spielstand abgleichen. Gibt true zurück, wenn die Seite gleich neu lädt. */
 export async function kontoStart(): Promise<boolean> {
@@ -60,6 +63,7 @@ export async function kontoStart(): Promise<boolean> {
   const d = verbindung(); if (!d) return false;
   try { const { data } = await d.auth.getSession(); if (!data.session || data.session.user.is_anonymous) return false;
     const p = await rpc<{ handle?: string; konto?: boolean } | null>("rpg_my_profile"); if (!p || !p.konto || !p.handle) return false; name = p.handle;
+    if (adminSpeicherAn()) return false; /* Admin-Welt: Spielstand kommt vom Server (eigener Stand), kein Abgleich mit dem Konto in beide Richtungen */
     await kontoWerte();
     const s = await rpc<{ stand: { daten?: Record<string, string> }; version: number }>("rpg_echtzeit_laden"); version = s.version; const lokal = lies(), fern = (s.stand && s.stand.daten) || {};
     let offen = false; try { offen = localStorage.getItem("ez__offen") === "1"; } catch { /* privat */ }
