@@ -662,6 +662,8 @@
   {
    "id": "splitterstein_tafelrast",
    "art": "lesen",
+   "objekt": "splitterstein_tafelrast",
+   "ausbau": "etappe1",
    "x": 50.5,
    "y": 292.1,
    "radius": 1.8,

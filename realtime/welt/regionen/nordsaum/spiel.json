@@ -127,6 +127,8 @@
   {
    "id": "splitterstein_nordsaum",
    "art": "lesen",
+   "objekt": "splitterstein_nordsaum",
+   "ausbau": "etappe1",
    "x": 299.5,
    "y": 47.1,
    "radius": 1.8,

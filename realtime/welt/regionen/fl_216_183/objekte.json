@@ -5,7 +5,7 @@
  {"id":"steinhag_bank","objekt":"waldmark_bank_01","x":57,"y":22},
  {"id":"steinhag_taverne","objekt":"dorf_taverne_01","x":98.5,"y":22},
  {"id":"steinhag_brunnen","objekt":"dorf_brunnen_01","x":78,"y":32.35},
- {"id":"steinhag_wegstein","objekt":"splitterstein","x":72,"y":33,"ausbau_bis":"splitterstein_steinhag"},
+ {"id":"steinhag_wegstein","objekt":"moor_menhir_02","x":72.5,"y":33.5,"ausbau_bis":"etappe1"},
  {"id":"steinhag_bindestein","objekt":"wz_bindestein","x":84.5,"y":33.5},
  {"id":"steinhag_stand_1","objekt":"dorf_marktstand_01","x":70,"y":40},
  {"id":"steinhag_stand_2","objekt":"dorf_marktstand_02","x":78,"y":40},
@@ -630,7 +630,6 @@
  {"id":"ko_609_1","objekt":"k_zaun","x":259,"y":83},
  {"id":"ko_614_0","objekt":"turm_signalfeuer_01","x":24.5,"y":175.5,"spiegeln":true},
  {"id":"alm_bankkiste","objekt":"steinhag_bankkiste","x":276.5,"y":145.51},
- {"id":"steinhag_wegstein_gebunden","objekt":"splitterstein_gebunden","x":72,"y":33,"ausbau":"splitterstein_steinhag"},
  {"id":"vd_fl_216_183_b1","objekt":"stil_tanne_01","x":383.5,"y":169.5,"s":1.05,"spiegeln":true},
  {"id":"vd_fl_216_183_b2","objekt":"stil_tanne_01","x":385.5,"y":170.5,"s":0.95},
  {"id":"vd_fl_216_183_b3","objekt":"stil_tanne_02","x":389.5,"y":169.5,"s":0.89},
@@ -1526,5 +1525,7 @@
  {"id":"vd_fl_216_183_k22","objekt":"wegrand_zaun_latten","x":198.24,"y":122.92},
  {"id":"vd_fl_216_183_k23","objekt":"wegrand_karren_heu","x":225.5,"y":131.5},
  {"id":"vd_fl_216_183_k24","objekt":"wegrand_zaun_latten","x":239.38,"y":136.13},
- {"id":"vd_fl_216_183_k25","objekt":"wegrand_feldstein_2","x":254.5,"y":141.5,"spiegeln":true}
+ {"id":"vd_fl_216_183_k25","objekt":"wegrand_feldstein_2","x":254.5,"y":141.5,"spiegeln":true},
+ {"id":"steinhag_wegstein_splitter","objekt":"splitterstein","x":72,"y":33,"ausbau":"etappe1","ausbau_bis":"splitterstein_steinhag"},
+ {"id":"steinhag_wegstein_gebunden","objekt":"splitterstein_gebunden","x":72,"y":33,"ausbau":"splitterstein_steinhag"}
 ]

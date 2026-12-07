@@ -507,6 +507,8 @@
   {
    "id": "splitterstein_huegelgrund",
    "art": "lesen",
+   "objekt": "splitterstein_huegelgrund",
+   "ausbau": "etappe1",
    "x": 256.5,
    "y": 433.1,
    "radius": 1.8,

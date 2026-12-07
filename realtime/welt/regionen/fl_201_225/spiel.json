@@ -850,6 +850,8 @@
   {
    "id": "splitterstein_rotlehm",
    "art": "lesen",
+   "objekt": "splitterstein_rotlehm",
+   "ausbau": "etappe1",
    "x": 393.5,
    "y": 70.1,
    "radius": 1.8,

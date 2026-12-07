@@ -751,6 +751,8 @@
   {
    "id": "splitterstein_grauwacht",
    "art": "lesen",
+   "objekt": "splitterstein_grauwacht",
+   "ausbau": "etappe1",
    "x": 308.5,
    "y": 398.1,
    "radius": 1.8,
@@ -764,6 +766,7 @@
   {
    "id": "jagdtafel_grauwacht",
    "art": "lesen",
+   "objekt": "jagdtafel_grauwacht",
    "x": 280.5,
    "y": 347.7,
    "radius": 1.8,

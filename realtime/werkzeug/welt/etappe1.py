@@ -21,7 +21,10 @@ TAFELN = [('jagdtafel_weidenhain', 'Weidenhain', 6460.5, 6690.5), ('jagdtafel_gr
 # Quest-Steine des Netzes (bestehende Wegsteine der Generatoren): bekommen das Splitterstein-Modell und die Umschalt-Marken; Weidenhain hat an der Linde
 # einen Bindestein (andere Station) und bleibt wie er ist
 QUEST_STEINE = [('kielmund', 'fl_186_225', 'kielmund_wegstein'), ('steinhag', 'fl_216_183', 'steinhag_wegstein')]
-IDS = {'splitterstein_' + s[0] for s in STEINE} | {'splitterstein_' + s[0] + '_gebunden' for s in STEINE} | {t[0] for t in TAFELN} | {q[2] + '_gebunden' for q in QUEST_STEINE}
+IDS = {'splitterstein_' + s[0] for s in STEINE} | {'splitterstein_' + s[0] + '_gebunden' for s in STEINE} | {t[0] for t in TAFELN} | {q[2] + '_gebunden' for q in QUEST_STEINE} | {q[2] + '_splitter' for q in QUEST_STEINE}
+# Sichtbar erst mit Etappe 1 (Systeme 8d5852db: Scheinstadt „etappe1“ an ETAPPE1_AN): neue Objekte ausbau „etappe1“, was mit Etappe 1 weicht, ausbau_bis „etappe1“.
+# Die Lesestellen tragen objekt (Kennung der Platzierung) und erben so die Stufe; die der Steine setzen ausbau selbst, damit sie nach dem Binden nicht mit verschwinden.
+E1 = 'etappe1'
 
 REG = {}
 for n in os.listdir(os.path.join(W, 'regionen')):
@@ -40,31 +43,35 @@ daten = {}
 def region_daten(n):
     if n not in daten:
         d = os.path.join(W, 'regionen', n); sp = lies(d, 'spiel.json')
-        daten[n] = [[o for o in lies(d, 'objekte.json') if o.get('id') not in IDS], {**sp, 'interaktionen': [i for i in sp.get('interaktionen', []) if i.get('id') not in IDS]}]
+        obj = [o for o in lies(d, 'objekte.json') if o.get('id') not in IDS]
+        for o in obj:   # Quest-Steine: alter Wegstein zurück (bis Etappe 1 sichtbar)
+            if o.get('id') in {q[2] for q in QUEST_STEINE}: o['objekt'] = 'moor_menhir_02'; o.pop('ausbau', None); o.pop('ausbau_bis', None)
+        daten[n] = [obj, {**sp, 'interaktionen': [i for i in sp.get('interaktionen', []) if i.get('id') not in IDS]}]
     return daten[n]
 for n in REG:   # zuerst die eigenen entfernen (auch in Regionen, in die nichts mehr kommt)
     d = os.path.join(W, 'regionen', n)
-    if any(o.get('id') in IDS for o in lies(d, 'objekte.json')): region_daten(n)
+    if any(o.get('id') in IDS or o.get('id') in {q[2] for q in QUEST_STEINE} for o in lies(d, 'objekte.json')): region_daten(n)
 liste = {'steine': [], 'tafeln': []}
 if '--entfernen' not in sys.argv:
     for sid, ort, wx, wy in STEINE:
         n = region_bei(wx, wy); ux, uy = REG[n]['ursprung'][0] * C, REG[n]['ursprung'][1] * C; obj, sp = region_daten(n); kid = 'splitterstein_' + sid
         # Modellwechsel je Spieler (Oberfläche 4.12., ausbau-Prinzip der Stadtstufen): ungebunden bis zum Binden, danach die gebundene Fassung an derselben Stelle
-        obj.append({'id': kid, 'objekt': 'splitterstein', 'x': wx - ux, 'y': wy - uy, 'ausbau_bis': kid})
+        obj.append({'id': kid, 'objekt': 'splitterstein', 'x': wx - ux, 'y': wy - uy, 'ausbau': E1, 'ausbau_bis': kid})
         obj.append({'id': kid + '_gebunden', 'objekt': 'splitterstein_gebunden', 'x': wx - ux, 'y': wy - uy, 'ausbau': kid})
-        sp['interaktionen'].append({'id': kid, 'art': 'lesen', 'x': wx - ux, 'y': wy - uy + 1.6, 'radius': 1.8, 'abgleich': 'keiner',   # Weltformat kennt nur lesen …; die Art steht in daten.art
+        sp['interaktionen'].append({'id': kid, 'art': 'lesen', 'objekt': kid, 'ausbau': E1, 'x': wx - ux, 'y': wy - uy + 1.6, 'radius': 1.8, 'abgleich': 'keiner',   # Weltformat kennt nur lesen …; die Art steht in daten.art
                                     'daten': {'art': 'splitterstein', 'stein': sid, 'text': f'Der Splitterstein von {ort}.'}})
         liste['steine'].append({'id': sid, 'ort': ort, 'region': n, 'stein': [wx, wy], 'ankunft': ANKUNFT.get(sid, [wx, wy + 2]), 'interaktion': [wx, wy + 1.6]})
     for sid, n, oid in QUEST_STEINE:
         obj, sp = region_daten(n); o = next((o for o in obj if o.get('id') == oid), None)
         if not o: print(f'  Quest-Stein {oid} fehlt in {n}'); continue
-        o['objekt'] = 'splitterstein'; o['ausbau_bis'] = 'splitterstein_' + sid
+        o['ausbau_bis'] = E1   # der alte Wegstein weicht mit Etappe 1 dem Splitterstein an derselben Stelle
+        obj.append({'id': oid + '_splitter', 'objekt': 'splitterstein', 'x': o['x'], 'y': o['y'], 'ausbau': E1, 'ausbau_bis': 'splitterstein_' + sid})
         obj.append({'id': oid + '_gebunden', 'objekt': 'splitterstein_gebunden', 'x': o['x'], 'y': o['y'], 'ausbau': 'splitterstein_' + sid})
         liste['steine'].append({'id': sid, 'quest_stein': oid, 'region': n, 'stein': [o['x'] + REG[n]['ursprung'][0] * C, o['y'] + REG[n]['ursprung'][1] * C]})
     for tid, ort, wx, wy in TAFELN:
         n = region_bei(wx, wy); ux, uy = REG[n]['ursprung'][0] * C, REG[n]['ursprung'][1] * C; obj, sp = region_daten(n)
-        obj.append({'id': tid, 'objekt': 'jagdtafel', 'x': wx - ux, 'y': wy - uy})
-        sp['interaktionen'].append({'id': tid, 'art': 'lesen', 'x': wx - ux, 'y': wy - uy + 1.2, 'radius': 1.8, 'abgleich': 'keiner',
+        obj.append({'id': tid, 'objekt': 'jagdtafel', 'x': wx - ux, 'y': wy - uy, 'ausbau': E1})
+        sp['interaktionen'].append({'id': tid, 'art': 'lesen', 'objekt': tid, 'x': wx - ux, 'y': wy - uy + 1.2, 'radius': 1.8, 'abgleich': 'keiner',
                                     'daten': {'art': 'jagdtafel', 'tafel': tid, 'text': f'Die Jagdtafel von {ort}.'}})
         liste['tafeln'].append({'id': tid, 'ort': ort, 'region': n, 'tafel': [wx, wy], 'interaktion': [wx, wy + 1.2]})
 for n, (obj, sp) in daten.items():
