@@ -25,7 +25,9 @@ listeSchreiben(W, true); spiegeln();
 const treffer = { seite: [], r2: [] };
 const dienst = (wo, name) => (req, res) => { const u = decodeURIComponent(new URL(req.url, "http://x").pathname).slice(1); treffer[name].push(u); const f = join(wo, u), kors = name === "r2" ? { "access-control-allow-origin": "*" } : {};
   if (!f.startsWith(wo) || !existsSync(f)) { res.writeHead(404, kors); return res.end(); }
-  res.writeHead(200, { "content-type": { ".html": "text/html", ".js": "text/javascript", ".json": "application/json" }[extname(f)] || "application/octet-stream", "cache-control": "no-cache", ...kors }); res.end(readFileSync(f)); };
+  res.writeHead(200, { "content-type": { ".html": "text/html", ".js": "text/javascript", ".json": "application/json" }[extname(f)] || "application/octet-stream", "cache-control": "no-cache", ...kors });
+  /* wie Cloudflare Web Analytics: bei echten Seitenaufrufen (Navigation) ein Skript in die HTML (App & Desktop 05.12.: live je Besuch ein „Update“) */
+  const b = readFileSync(f); res.end(name === "seite" && req.headers["sec-fetch-mode"] === "navigate" && f.endsWith(".html") ? Buffer.concat([b, Buffer.from('<script src="https://static.example/beacon.js"></script>')]) : b); };
 const s1 = createServer(dienst(W, "seite")).listen(PS), s2 = createServer(dienst(R, "r2")).listen(PR);
 const br = await chromium.launch(), seiteFehler = [];
 const warte = (p, f, ms = 120000) => p.waitForFunction(f, null, { timeout: ms, polling: 250 }).then(() => true).catch(() => false);
@@ -35,6 +37,9 @@ try { const p = await br.newPage(); p.on("pageerror", (e) => seiteFehler.push(St
   await p.evaluate(() => window.EZDownload.starten()); check(await warte(p, () => window.EZDownload.stand() && window.EZDownload.stand().fertig), "Erstbesuch fertig");
   console.log(`  Erstbesuch: an die Seite ${treffer.seite.length} Abrufe (davon Daten ${img(treffer.seite).length}), an R2 ${treffer.r2.length}`);
   check(img(treffer.seite).length === 0, "Erstbesuch: keine Daten von der Seite");
+  /* Besuch ohne Änderung (App & Desktop 05.12.: live lud jeder Besuch willkommen.html als „Update“ nach) */
+  for (let b = 2; b <= 3; b++) { await p.evaluate(() => { window.__ev = []; }); await p.reload(); await p.waitForTimeout(3000);
+    const e = await p.evaluate(() => window.EZDownload.stand()); check(!e, `Besuch ${b} ohne Änderung: kein Update (${e ? JSON.stringify({ art: e.art, d: e.dateien, g: e.gesamt }) : "keins"})`); }
   /* das Update: alle Chunks und ein paar Bilder ändern sich */
   chunks(2); for (let i = 0; i < 5; i++) schreib(`img/welt/gross${i}.webp`, "H".repeat(80000 + i)); listeSchreiben(W, true); spiegeln();
   treffer.seite.length = 0; treffer.r2.length = 0; const t0 = Date.now();
