@@ -26,6 +26,8 @@ let etappe1Sicht = ETAPPE1_AN;
 export const etappe1SichtSetzen = (an: boolean): void => { etappe1Sicht = an; };
 const schalterAn = (s: string, an: (schalter: string) => boolean): boolean => (s === ETAPPE1_SCHALTER ? etappe1Sicht : an(s));
 const JE_STUFE = new Map<string, { stadt: Stadt; i: number }>(); for (const s of STAEDTE) s.stufen.forEach((x, i) => JE_STUFE.set(x.id, { stadt: s, i }));
+/** Weitere Scheinstädte aus Systemdateien (Splitternetz: eine je Stein) – doppelte Kennungen werden übergangen */
+export function stadtDazu(s: Stadt): void { if (STAEDTE.some((x) => x.id === s.id) || s.stufen.some((x) => JE_STUFE.has(x.id))) return; STAEDTE.push(s); s.stufen.forEach((x, i) => JE_STUFE.set(x.id, { stadt: s, i })); }
 /** Die Stufe (Index) einer Stadt für einen Spieler */
 export function stufeVon(stadt: Stadt, an: (schalter: string) => boolean): number { let n = 0; stadt.stufen.forEach((x, i) => { if (!x.schalter || schalterAn(x.schalter, an)) n = Math.max(n, i); }); return n; }
 /** Ist etwas mit ausbau (ab) / ausbau_bis (bis) für diesen Spieler da? Unbekannte Stufen: immer da (ein Tippfehler versteckt nichts) */
