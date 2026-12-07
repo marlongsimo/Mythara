@@ -43,10 +43,18 @@ EINZEL = {
     "waffe.bogen.hartwig": ("Weapon_Longbow_Hartwig", "bogen"), "waffe.seelenbogen": ("Weapon_Shortbow_Seelenbogen", "bogen"),
     "waffe.lindenstab": ("Weapon_Staff_Lindenstab", "hand"), "waffe.seelenfokus": ("Weapon_Staff_Seelenfokus", "hand"),
     "waffe.rabenfokus": ("Weapon_Staff_Rabenfokus", "fokus"),
+    "waffe.waldgottstab": ("Weapon_Staff_Waldgott", "hand"), "waffe.steingolembogen": ("Weapon_Longbow_Steingolem", "bogen"),   # Beute Etappe 2 (03.12.)
+    # Nischenwaffen 40–65 (Modelle des Nutzers 3.12., Konzept doku/konzepte/waffen-spezial.md)
+    "waffe.speer.wuestenwind": ("Weapon_Spear_Wuestenwind", "hand"), "waffe.steingolemhammer": ("Weapon_Warhammer_Steingolem", "hand"),
+    "waffe.sense.mondsichel": ("Weapon_Scythe_Mondsichel", "hand"), "waffe.seelenschnitter": ("Weapon_Glaive_Seelenschnitter", "hand"),
+    "waffe.donnerrad": ("Weapon_Chakram_Donnerrad", "ring"), "waffe.buch.arkanum": ("Weapon_Grimoire_Arkanum", "buch"),
+    "waffe.bogen.eisenwacht": ("Weapon_Shieldbow_Eisenwacht", "bogen"),                # Schildbogen: Bogen mit Schild am Griffstück, Spann-Form „Draw“ wie die Bögen
     "waffe.messer": ("Weapon_Knife_Messer", "hand"),                         # #221 Schnitzmesser (fabrik/messer_bauen.py)
     "werkstueck.stamm": ("Werkstueck_Stamm", "links"),                       # #221 Stück Stamm zum Schnitzen, linke Hand (fabrik/werkstueck_bauen.py; immer dasselbe, Nutzer 1.12.)               # Nebenhand-Fokus: auf 50 cm verkleinert (Entscheidung des Nutzers), linke Hand
 }
 FOKUS_LAENGE = 0.50
+BUCH_GROESSE = 0.8                                                            # Zauberbuch auf 80 % (offen gut 40 cm breit)
+BUCH_ABSTAND = 0.035                                                          # Buchrücken so weit über der Griffmitte (Handfläche)
 PRUNK = {"Sword": "Ureisen", "Dagger": "Ureisen", "Greatsword": "Ureisen", "Mace": "Ureisen", "Spear": "Ureisen", "Axe": "Ureisen", "Pickaxe": "Ureisen", "Shield": "Ureisen",
          "Staff": "Weltenbaum", "Crossbow": "Weltenbaum", "Shortbow": "Weltenbaum", "Longbow": "Weltenbaum"}
 
@@ -114,6 +122,10 @@ def bauen(quelle, tid, stufe, befestigung):
         W4 = F4L @ rahmen(Vector(), Vector((0, 0, -1)), Vector((1, 0, 0))).inverted() @ W0; knochen = "LeftHand"   # Kopf nach oben (die x-Achse der Bogenfaust zeigt zum kleinen Finger)
     elif befestigung == "links":                                              # Gegenstand in der linken Faust, Längsachse wie der Bogen (waffeL-Richtung), z. B. Werkstück beim Schnitzen
         W4 = F4L @ rahmen(Vector(), Vector((0, 0, 1)), Vector((1, 0, 0))).inverted() @ W0; knochen = "LeftHand"
+    elif befestigung == "ring":                                               # Wurfring: Faust am Mittelsteg (Steg entlang X), Ring quer zum Unterarm
+        W4 = F4R @ rahmen(Vector(), Vector((1, 0, 0)), Vector((0, 1, 0))).inverted() @ W0; knochen = "RightHand"
+    elif befestigung == "buch":                                               # Zauberbuch offen auf der rechten Handfläche (Nutzer 3.12.: der Zauber kommt aus dem Buch): Buchrücken (Y) in Fingerrichtung, Seiten (+Z) weg von der Handfläche
+        W4 = F4R @ Matrix.Translation((0, 0, -BUCH_ABSTAND)) @ Matrix.Diagonal((-1, 1, -1, 1)) @ Matrix.Scale(BUCH_GROESSE, 4) @ W0; knochen = "RightHand"
     elif befestigung == "hand":
         W4 = F4R @ rahmen(Vector(), Vector((0, 0, 1)), Vector((1, 0, 0))).inverted() @ W0; knochen = "RightHand"
     elif befestigung == "armbrust":
