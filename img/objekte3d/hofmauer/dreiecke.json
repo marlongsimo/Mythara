@@ -1,0 +1,15 @@
+{
+ "hofmauer_gerade": 26,
+ "hofmauer_lang": 26,
+ "hofmauer_ecke": 38,
+ "hofmauer_t": 45,
+ "hofmauer_ende": 39,
+ "pfeiler": 20,
+ "tor_holz": 54,
+ "pforte": 50,
+ "durchgang": 40,
+ "niedrig": 22,
+ "kaputt": 54,
+ "stufe": 45,
+ "zaun_aufsatz": 38
+}
