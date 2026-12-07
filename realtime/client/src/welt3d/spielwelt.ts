@@ -12,6 +12,8 @@
 import { arbeitMelden, arbeitVon } from "../arbeit";
 import { weltBetreten, ladezeitMelden, bildzeitSenden, bossWahlBitten, chatSystem, fluestern, ichName, untersuchtMelden, mitKonto, weltIch, questGeladen, questStandB } from "../welt";
 import { ausbauDa, markeDa, stufenSchluessel } from "../../../shared/stadtstufen";
+import { splitterstein, steinMerker } from "../../../shared/splitternetz";
+import { steinFreiStand } from "../../../shared/splitternetzfrei";
 import { schalterAn } from "../../../shared/quests";
 import { SPRUENGE, INSTANZEN } from "../../../shared/bosse";
 import { imFeld } from "../../../shared/boss";
@@ -19,7 +21,10 @@ import { bossWahlFenster } from "../bosswahl";
 import { WELT_SPERREN, sperrAbstand } from "../../../shared/sperren";
 import { Schneesturm } from "./wetter3d";
 /** Stadtstufen: Schalter dieses Spielers (vor dem Laden der Quests: die erste Stufe) */
-const stufenAn = (s: string): boolean => questGeladen() && schalterAn((id) => questStandB(id), s);
+const stufenAn = (s: string): boolean => { if (!questGeladen()) return false;
+  if (s.startsWith(STEIN_VOR)) { const st = splitterstein(s.slice(STEIN_VOR.length)); if (st) { const m = inventar().merker || []; return steinFreiStand(st, (id) => questStandB(id), (x) => m.includes(x)); } } /* Splitterstein frei: gebundenes Modell */
+  return schalterAn((id) => questStandB(id), s); };
+const STEIN_VOR = steinMerker("");
 /** eigenes Heldenlevel (für die Levelfarbe der Gegner im Menü) */
 const eigenesLv = (): number => { const i = weltIch(); return i && i.stufe ? i.stufe : 1; };
 import { MONSTER } from "../../../shared/config";
@@ -166,7 +171,7 @@ export class Spielwelt3D implements WeltKern {
     await this.uebersetzen(); await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(null))));
     const warm = new URLSearchParams(location.search).get("vorwaermen") !== "0"; /* #139: die Gegner um den Startplatz vorladen, bevor der Ladeschirm geht; die übrigen festen Modelle danach */
     const vorab = warm ? this.vorwaermen([...new Set([...this.gegnerUm(this.ort.x, this.ort.y, HANDY ? START_GEGNER_HANDY : VORLADEN_WEIT), ...(HANDY ? [] : VORWAERMEN)])]) : Promise.resolve(); /* die übrigen festen Modelle erst nach „Welt bereit“ (unten) */
-    this.motor.ausbauDa = (m) => markeDa(m, stufenAn); addEventListener("ez-quest", () => this.stufenPruefen());
+    this.motor.ausbauDa = (m) => markeDa(m, stufenAn); addEventListener("ez-quest", () => this.stufenPruefen()); addEventListener("ez-inventar", () => this.stufenPruefen()); /* Splitterstein gebunden (Merker) */
     this.quest = new QuestWelt(this); this.sperrenNeu(); /* Quest 01 (shared/quest01.ts) */
     this.haendler = new HaendlerWelt(this); /* Händler am Marktplatz (shared/laeden.ts) */
     this.bank = new BankWelt(this); /* Bankmitarbeiter hinter den Bankschaltern (shared/bank.ts) */

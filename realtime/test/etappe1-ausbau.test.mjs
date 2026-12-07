@@ -8,7 +8,7 @@ import { build } from "esbuild";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 const datei = join(tmpdir(), `riftmere-etappe1-ausbau-${process.pid}.mjs`);
-await build({ stdin: { contents: 'export * from "./shared/stadtstufen"; export * from "./shared/welt/bau"; export { ETAPPE1_AN } from "./shared/etappe1";',
+await build({ stdin: { contents: 'export * from "./shared/stadtstufen"; export * from "./shared/welt/bau"; export { ETAPPE1_AN } from "./shared/etappe1"; export { SPLITTERSTEINE, steinMerker } from "./shared/splitternetz";',
   resolveDir: new URL("..", import.meta.url).pathname, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
 const ST = await import(datei);
 let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t); if (!ok) f++; };
@@ -44,5 +44,17 @@ console.log("\nInteraktionen erben die Stufe ihres Objekts");
   check(!("ausbau" in by("fass_lesen")) && !("ausbau_bis" in by("fass_lesen")), "Interaktion an gewöhnlichem Objekt: unverändert");
   check(by("eigen").ausbau_bis === "burg" && !by("eigen").ausbau, "eigene Stufe der Interaktion geht vor");
   check(!ST.ausbauDa(by("jagdtafel_test").ausbau, by("jagdtafel_test").ausbau_bis, keiner), "Browser-Prüfung: solange Etappe 1 aus, nichts anzubieten"); }
+
+console.log("\nStufen je Splitterstein (Welt: ausbau / ausbau_bis splitterstein_<id>)");
+{ const ids = ST.SPLITTERSTEINE.map((z) => z.id), K = (id) => ST.steinMerker(id);
+  check(ids.length >= 13 && ids.every((id) => { const S = ST.STAEDTE.find((s) => s.id === "stein_" + id); return S && S.stufen[1].id === K(id) && S.stufen[1].schalter === K(id); }), `je Stein eine Scheinstadt (${ids.length} Steine), Stufe und Schalter splitterstein_<id>`);
+  check(new Set(ST.STAEDTE.flatMap((s) => s.stufen.map((x) => x.id))).size === ST.STAEDTE.flatMap((s) => s.stufen).length, "keine Stufe doppelt (mit den Steinen)");
+  const id = ids.find((x) => x === "kielmund") || ids[0], gebunden = an(K(id));
+  check(ST.ausbauDa(undefined, K(id), keiner) && !ST.ausbauDa(K(id), undefined, keiner), `${id} nicht frei: altes Modell da, gebundenes weg`);
+  check(!ST.ausbauDa(undefined, K(id), gebunden) && ST.ausbauDa(K(id), undefined, gebunden), `${id} frei: altes Modell weg, gebundenes da`);
+  check(ST.ausbauDa(undefined, K(ids[1]), gebunden), "ein gebundener Stein ändert die anderen nicht");
+  check(!ST.ausbauDa("etappe1", K(id), keiner), "Etappe 1 aus: der Splitterstein (ausbau etappe1, ausbau_bis splitterstein_<id>) fehlt in jedem Fall");
+  check(ST.stufenSchluessel(keiner) !== ST.stufenSchluessel(gebunden), "Binden ändert den Stufenschlüssel (der Browser baut neu)");
+  check(ST.stufenSchluessel(keiner).split(",").every((x) => x === "0"), "ohne Schalter überall die erste Stufe"); }
 
 console.log(f ? `\n✗ ${f} Fehler` : "\n✓ alles gut"); process.exit(f ? 1 : 0);
