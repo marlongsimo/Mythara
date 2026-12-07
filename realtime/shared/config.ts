@@ -8,6 +8,11 @@
  * Verteidigung senkt also die Trefferchance, nicht den Schaden. Torvalds Schild erhöht seinen Verteidigungswurf; Schutzpunkte fangen Schaden ab.
  */
 import { gegnerStufe, type GegnerV3 } from "./kampfwerte";
+import { ETAPPE1_AN } from "./etappe1";
+/** Etappe 1 (Nutzer 02.12.: Schmuck nur als Drop): Amulett der Wacht von den Deserteuren der Wacht, etwa 1 : 200 – erst mit dem Etappe-1-Schalter */
+/** Etappe 1 (Nutzer 02.12., über die Leitstelle): Trollzahn-Amulett (T70) vom Bergtroll, etwa 1 : 300 – erst mit dem Etappe-1-Schalter */
+const TROLLZAHN_AMULETT = ETAPPE1_AN ? [{ wurf: [{ g: "trollzahn_amulett", chance: 100 / 300 }] }] : [];
+const WACHT_AMULETT = ETAPPE1_AN ? [{ wurf: [{ g: "amulett_der_wacht", chance: 100 / 200 }] }] : [];
 export const TICK = 20;            // Rechenschritte je Sekunde (Server-Simulation)
 export const DT = 1 / TICK;
 export const ZUSTAND_JE = 1;       // jeder Schritt geht an den Client: 20 Zustände je Sekunde
@@ -415,13 +420,13 @@ Object.assign(MONSTER, {
     angriff: { name: "Wachtschwert", art: "nah", schaden: [1, 9], takt: 2.5, reich: 1.6, aushol: 0 },
     v2: { staerke: 80, geschick: 55, defense: 45, magie: 10, ticks: 5, abwehr: { nah: 20, fern: 15, magie: 0 } },
     info: "Ein Wachtmann in grauem Wappenrock, das Wappen abgerissen. Er hat die Wacht verlassen – und verteidigt jetzt nur noch sich selbst.",
-    drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [10, 22] }] }, { wurf: [{ g: "barren_eisen", chance: 15 }] }, { wurf: [{ g: "heiltrank", chance: 8 }] }, { wurf: [{ g: "@selten:Schwert", chance: 100 / 128 }] }] },
+    drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [10, 22] }] }, { wurf: [{ g: "barren_eisen", chance: 15 }] }, { wurf: [{ g: "heiltrank", chance: 8 }] }, { wurf: [{ g: "@selten:Schwert", chance: 100 / 128 }] }, ...WACHT_AMULETT] },
   /** Deserteur mit Armbrust: Stufe 44, Fernkampf */
   deserteur_armbrust: { name: "Deserteur", stufe: 44, bild: "img/echtzeit/bandit.webp", hoehe: 120, lp: 75, tempo: 3.0, angriffswert: { nah: 10, fern: 50, magie: 0 }, abwehr: { nah: 35, fern: 45, magie: 30 }, r: 0.4,
     angriff: { name: "Bolzen", art: "fern", schaden: [1, 10], takt: 3, reich: 6, aushol: 0 },
     v2: { fernkampf: 90, geschick: 30, staerke: 20, defense: 40, magie: 10, ticks: 6, abwehr: { nah: 5, fern: 20, magie: 0 } },
     info: "Ein Wachtmann mit schwerer Armbrust. Er lädt langsam – aber er trifft.",
-    drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [10, 22] }] }, { wurf: [{ g: "barren_eisen", chance: 15 }] }, { wurf: [{ g: "heiltrank", chance: 8 }] }, { wurf: [{ g: "@selten:Armbrust", chance: 100 / 128 }] }] },
+    drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [10, 22] }] }, { wurf: [{ g: "barren_eisen", chance: 15 }] }, { wurf: [{ g: "heiltrank", chance: 8 }] }, { wurf: [{ g: "@selten:Armbrust", chance: 100 / 128 }] }, ...WACHT_AMULETT] },
   /** Tjark Sölde: Anführer der Deserteure (E3, „besiegen“) – wie Rotmantel: Rundumschlag, ruft seine Leute, trinkt */
   tjark: { name: "Tjark Sölde", stufe: 46, bild: "img/echtzeit/bandit.webp", hoehe: 128, lp: 220, tempo: 3.2, angriffswert: { nah: 55, fern: 0, magie: 0 }, abwehr: { nah: 55, fern: 50, magie: 35 }, r: 0.5, boss: true, wiederkehr: 600,
     angriff: { name: "Zweihänder", art: "nah", schaden: [1, 13], takt: 3, reich: 1.9, aushol: 0 },
@@ -624,7 +629,7 @@ Object.assign(MONSTER, {
     angriff: { name: "Keulenhieb", art: "nah", schaden: [1, 15], takt: 3, reich: 1.9, aushol: 0 }, spezial: { name: "Felsbrocken", reich: 6, laden: 1.5, radius: 1.5, schaden: [8, 16], alle: 12, art: "nah" },
     v2: { staerke: 110, geschick: 45, defense: 65, magie: 5, ticks: 6, abwehr: { nah: 20, fern: 15, magie: -10 } },
     info: "Ein Troll aus Stein und Moos. Wer ihm zu lange zusieht, bekommt einen Felsbrocken.",
-    drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [25, 45] }] }, { wurf: [{ g: "erz_splittereisen", chance: 20, anzahl: [1, 3] }, { g: "erz_ureisen", chance: 6 }] }, { wurf: [{ g: "@selten", chance: 100 / 80 }, { g: "@episch", chance: 100 / 600 }] }] },
+    drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [25, 45] }] }, { wurf: [{ g: "erz_splittereisen", chance: 20, anzahl: [1, 3] }, { g: "erz_ureisen", chance: 6 }] }, { wurf: [{ g: "@selten", chance: 100 / 80 }, { g: "@episch", chance: 100 / 600 }] }, ...TROLLZAHN_AMULETT] },
   /* ───── #160 (Block H): die drei Hüter der Hochlande (Bosse nach #116, Mechaniken in shared/bosse.ts) und ihre Helfer – Dreieck aus stark und schwach (widerstand).
      Werte der starken Fassung; Stufe nach den Boss-Regeln (#175) aus den Werten (kampfwerte.ts gegnerStufe): 150–200. Die Quest-Fassung (H4) ist schwächer (QUEST_MILDE in bosse.ts). Rüstung der Stufe 70 nur in der starken Fassung: der letzte Wurf (stark) – insgesamt 1 : 75 je Sieg, welches Teil gleich verteilt (Entscheidung des Nutzers, #160). Modelle vorerst Platzhalter (#159). ───── */
   /** Grumhold: uralter Bergtroll in der Trollhalle – Steinhaut (Nahkampf −50 %), schwach gegen Magie; Stampf-Ring, Felsbrocken, bei halbem Leben zwei Felsbrocken-Wächter, die ihn heilen */
@@ -773,3 +778,11 @@ for (const [art, M] of Object.entries(MONSTER)) for (const d of M.drops || []) {
     if (!teile || !teile.length) throw new Error(`BEUTE_TABELLE: ${art} hat keine Teile für ${s}`);
     return teile.map((g) => ({ ...w, g, chance: w.chance / teile.length })); }); }
 for (const art of Object.keys(BEUTE_TABELLE)) if (!MONSTER[art]) throw new Error("BEUTE_TABELLE: unbekannter Gegner " + art);
+
+/* Etappe 1 (Nutzer 02.12., über die Leitstelle): Schmuck nur als Drop, erst mit dem Etappe-1-Schalter.
+   Bernsteinamulett (T1) vom Banditen-Späher, Rabenanhänger (T50) von den Akoluthen, Hafenanhänger (T50, Reise nach Kielmund) von den Strandräubern,
+   Berserker-Amulett (T50) von Tjark Sölde – passt zum Söldner, der im Nahkampf alles auf eine Karte setzt. */
+if (ETAPPE1_AN) for (const [art, g, n] of [["bandit_spaeher", "amulett_bernstein", 150], ["rabenpriester_akoluth", "rabenanhaenger", 200], ["rabenpriester_akoluth_speer", "rabenanhaenger", 200],
+  ["strandraeuber_saebel", "hafenanhaenger", 150], ["strandraeuber_armbrust", "hafenanhaenger", 150], ["tjark", "amulett_berserker", 50],
+  /* mythisch (Freigabe 03.12.): wie die übrigen mythischen Boss-Drops 1 : 400 je Sieg */ ["oberster_rabenpriester", "federamulett", 400], ["tjark", "soeldnerring", 400]] as const) {
+  const M = MONSTER[art]; if (!M) throw new Error("Etappe-1-Schmuck: Gegner fehlt " + art); M.drops = [...(M.drops || []), { wurf: [{ g, chance: 100 / n }] }]; }

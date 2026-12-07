@@ -62,7 +62,7 @@ export function rucksackFaecher(): number[] { const n = inventar().rucksack.leng
 export function tauschenBitten(i: number, j: number): boolean { return bitten({ t: "inv", tat: "tauschen", i, j }); }
 export function fallenLassen(i: number): boolean { return bitten({ t: "inv", tat: "fallen", ...fachOder(i) }); }
 /** Bank (shared/bank.ts): einzahlen/abheben (menge 0 = alle) oder alles einzahlen – der Server prüft Nähe, Platz und Mengen */
-export function bankBitten(m: { tat: "ein" | "ab"; g: string; menge: number; tab?: number } | { tat: "alles"; was: "rucksack" | "ausruestung" } | { tat: "tab"; g: string; tab: number } | { tat: "tauschen"; a: number; b: number } | { tat: "platzhalter"; platzhalter: boolean } | { tat: "platzhalter_entfernen"; fach?: number; alle?: boolean }): boolean { return bitten({ t: "bank", ...m }); }
+export function bankBitten(m: { tat: "ein" | "ab"; g: string; menge: number; tab?: number; schein?: boolean } | { tat: "alles"; was: "rucksack" | "ausruestung" } | { tat: "tab"; g: string; tab: number } | { tat: "tauschen"; a: number; b: number } | { tat: "platzhalter"; platzhalter: boolean } | { tat: "platzhalter_entfernen"; fach?: number; alle?: boolean }): boolean { return bitten({ t: "bank", ...m }); }
 
 /** Das Inventar (neu aus der Startwaffe, wenn noch keins da ist oder die Startwaffe im Editor geändert wurde) */
 export function inventar(): Inventar {

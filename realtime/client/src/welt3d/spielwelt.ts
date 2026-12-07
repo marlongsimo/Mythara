@@ -9,6 +9,8 @@
  * Die Figuren bleiben die bisherigen Bilder (welt3d/figurleinwand.ts), als Aufsteller in der 3D-Welt.
  * Standard seit 22.11.2026 – ?welt3d=0 schaltet auf einem Gerät zurück in die 2D-Welt (gemerkt), ?welt3d=1 wieder in die 3D-Welt.
  */
+import { jagdAn, jagdtafel } from "../../../shared/jagd";
+import { jagdSenden } from "../welt";
 import { arbeitMelden, arbeitVon } from "../arbeit";
 import { weltBetreten, ladezeitMelden, bildzeitSenden, bossWahlBitten, chatSystem, fluestern, ichName, untersuchtMelden, mitKonto, weltIch, questGeladen, questStandB } from "../welt";
 import { ausbauDa, markeDa, stufenSchluessel } from "../../../shared/stadtstufen";
@@ -57,6 +59,9 @@ import { KraeuterWelt } from "./kraeuter3d";
 import { LichterWelt } from "./lichter3d";
 import { FischWelt, WurmWelt } from "./fischen3d";
 import { SPIEL_SYMBOLE } from "../../../shared/kartensymbole";
+import { splitternetzAn } from "../../../shared/splitternetz";
+import { steinAntippen, steinSymbole, steinMarkeDa, steinSchluessel } from "../splitternetz";
+import { wegsteinMenue } from "../rahmen";
 import { ladenSymbole } from "../ladensymbole";
 import { HandwerkWelt } from "./handwerk3d";
 import { bankZeigen } from "../bank";
@@ -166,7 +171,10 @@ export class Spielwelt3D implements WeltKern {
     await this.uebersetzen(); await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(null))));
     const warm = new URLSearchParams(location.search).get("vorwaermen") !== "0"; /* #139: die Gegner um den Startplatz vorladen, bevor der Ladeschirm geht; die übrigen festen Modelle danach */
     const vorab = warm ? this.vorwaermen([...new Set([...this.gegnerUm(this.ort.x, this.ort.y, HANDY ? START_GEGNER_HANDY : VORLADEN_WEIT), ...(HANDY ? [] : VORWAERMEN)])]) : Promise.resolve(); /* die übrigen festen Modelle erst nach „Welt bereit“ (unten) */
-    this.motor.ausbauDa = (m) => markeDa(m, stufenAn); addEventListener("ez-quest", () => this.stufenPruefen());
+    this.motor.ausbauDa = (m) => steinMarkeDa(m) ?? markeDa(m, stufenAn); addEventListener("ez-quest", () => this.stufenPruefen());
+    /* Etappe 1 (Wunsch des Nutzers 04.12.): gebundener Splitterstein je Spieler als eigenes Modell – Welt setzt „ausbau_bis: splitterstein_<id>“ am ungebundenen
+       und „ausbau: splitterstein_<id>“ am gebundenen Stein (splitternetz.ts steinMarkeDa); nach dem Binden neu zeichnen */
+    { let k = ""; const neu = () => { const n = steinSchluessel(); if (n !== k) { const erst = !k; k = n; if (!erst) this.motor.ausbauNeu(); } }; neu(); addEventListener("ez-inventar", neu); addEventListener("ez-splitterstein", neu); addEventListener("ez-quest", neu); }
     this.quest = new QuestWelt(this); this.sperrenNeu(); /* Quest 01 (shared/quest01.ts) */
     this.haendler = new HaendlerWelt(this); /* Händler am Marktplatz (shared/laeden.ts) */
     this.bank = new BankWelt(this); /* Bankmitarbeiter hinter den Bankschaltern (shared/bank.ts) */
@@ -382,8 +390,10 @@ export class Spielwelt3D implements WeltKern {
   }
   interaktion(a: Interaktion): { text: string; tat: () => void } | null {
     if ((a.ausbau || a.ausbau_bis) && !ausbauDa(a.ausbau, a.ausbau_bis, stufenAn)) return null; /* Stadtstufen/Etappe 1: Objekt (noch) nicht da – nichts zu tun */
+    if (splitternetzAn() && a.daten && a.daten.art === "splitterstein" && typeof a.daten.stein === "string") { const id = a.daten.stein; return { text: "Splitterstein", tat: () => steinAntippen(id, () => wegsteinMenue()) }; } /* Etappe 1: Splitternetz (client/src/splitternetz.ts) */
     const text = a.daten && typeof a.daten.text === "string" ? a.daten.text : "", tat = a.daten && typeof a.daten.tat === "string" ? a.daten.tat : "", knopf = a.daten && typeof a.daten.knopf === "string" ? a.daten.knopf : "";
     const ziel = a.daten && Array.isArray(a.daten.ziel) && a.daten.ziel.length === 2 ? (a.daten.ziel as number[]) : null;
+    if (jagdAn() && (jagdtafel(a.id) || (a.art as string) === "jagdtafel" || (a.daten && a.daten.art === "jagdtafel"))) { const id = (a.daten && typeof a.daten.tafel === "string" && a.daten.tafel) || a.id; return { text: "Jagdtafel", tat: () => jagdSenden({ tat: "tafel", id }) }; } /* Etappe 1: Jagdaufträge (client/src/jagd.ts) */
     if (istBankkiste(a.id)) { const K = BANKKISTEN.find((k) => k.id === a.id)!; return { text: "Bankkiste", tat: () => bankZeigen(K.name, true) }; } /* #167: nur ablegen und abheben */
     if (istBankschalter(a.id)) return { text: "Bank", tat: () => bankZeigen(a.id === "bankschalter" ? "Bankschalter Weidenhain" : "Bank der Waldmark") }; /* Bankschalter (shared/bank.ts): gleich die Bank, wie in OSRS */
     { const zu = this.quest ? this.quest.eingangZu(a.id) : null; if (zu) return { text: knopf || "Betreten", tat: () => { const el = $("#ez-dorf-hilfe"); el.textContent = zu; el.style.display = ""; } }; } /* Wappentür (#40): verschlossen */

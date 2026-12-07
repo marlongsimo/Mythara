@@ -67,9 +67,9 @@ export const GEGENSTAENDE: Record<string, Gegenstand> = {
   lederpanzer: { id: "lederpanzer", name: "Trainings-Lederpanzer", platz: "brust", art: "Leichte Rüstung", seltenheit: "anfaenger", ebenen: ["ruestung.brust.lederpanzer"],
     abwehr: { nah: 3, fern: 3, magie: 3 }, text: "Gehärtetes Leder mit Messingschnallen und dem Eichenbaum der Waldmark. Schützt, ohne die Bewegung zu hemmen." },
   magiepanzer: { id: "magiepanzer", name: "Trainingsrobe", platz: "brust", art: "Leichte Rüstung", seltenheit: "anfaenger", ebenen: ["ruestung.brust.magiepanzer"],
-    abwehr: { nah: 2, fern: 2, magie: 4 }, text: "Nachtblaues Leder mit goldenen Sternzeichen und einem Splitterstein am Kragen. Lenkt Zauber besser ab als Klingen." },
+    abwehr: { nah: 2, fern: 2, magie: 4 }, text: "Nachtblauer Stoff mit goldenen Sternzeichen und einem Splitterstein am Kragen. Lenkt Zauber besser ab als Klingen." },
   splitter: { id: "splitter", name: "Splitter", art: "Währung", seltenheit: "gewoehnlich", stapel: 1_000_000, modell3d: "img/objekte3d/splitter.glb", symbol: "kristall",
-    text: "Ein schimmernder Splitter der zerbrochenen Lande. In der Waldmark nimmt man ihn als Zahlungsmittel." },
+    text: "Ein schimmernder Splitter der zerbrochenen Lande. Die kleinen sind taub: erloschen, ihre Seelenkraft längst verflogen – darum harmlos. Als Kleingeld nimmt sie jeder Bäcker." },
   /* Tränke (Figuren-Fabrik, Werte in VERBRAUCH): im Rucksack kurz antippen = trinken. Der kleine liegt je einzeln in einem Fach, der normale stapelt */
   kleiner_heiltrank: { id: "kleiner_heiltrank", name: "Kleiner Heiltrank", art: "Trank", seltenheit: "gewoehnlich", modell3d: "img/objekte3d/heiltrank-klein.glb", symbol: "trank", trank: "kleiner_heiltrank",
     text: "Ein Fläschchen grüner Kräutersud. Lindert Kratzer – für mehr reicht es nicht." },
@@ -79,33 +79,33 @@ export const GEGENSTAENDE: Record<string, Gegenstand> = {
     text: "Ein zerknittertes Pergament mit einer hastig gekritzelten Nachricht. Gehört zum Einsteiger-Quest." },
   /* Seltenes Eisenwacht-Set (Figuren-Fabrik): anlegbar, Werte folgen */
   eisenwacht: { id: "eisenwacht", name: "Eisenwacht-Brustpanzer", platz: "brust", art: "Schwere Rüstung", seltenheit: "selten", ebenen: ["ruestung.brust.eisenwacht"],
-    text: "Geschwärzte Eisenplatten über Leder, mit Schulterstücken und Plattenschößen. Gehört zu den Eisenbeinschienen." },
+    text: "Geschwärzte Eisenplatten über Leder, mit Schulterstücken und Plattenschößen. Gehört zu den Schwarzeisen-Beinschienen." },
   eisenbeinschienen: { id: "eisenbeinschienen", name: "Eisenbeinschienen", platz: "beine", art: "Schwere Rüstung", seltenheit: "selten", ebenen: ["ruestung.beine.eisenschienen"],
-    text: "Eisenplatten über Oberschenkel, Knie und Schienbein, auf schwerem Leder genietet. Gehört zum Eisenwacht-Brustpanzer." },
+    text: "Eisenplatten über Oberschenkel, Knie und Schienbein, auf schwerem Leder genietet. Gehört zum Schwarzeisen-Brustpanzer." },
   eisenwachthelm: { id: "eisenwachthelm", name: "Eisenwacht-Helm", platz: "kopf", art: "Schwere Rüstung", seltenheit: "selten", ebenen: ["kopf.helm.eisenwacht"],
-    text: "Geschlossener Helm mit Nackenschirm und Halsschutz, die Kanten in Bronze gefasst. Gehört zum Eisenwacht-Set." },
+    text: "Geschlossener Helm mit Nackenschirm und Halsschutz, die Kanten in Bronze gefasst. Gehört zu Schwarzeisen-Brustpanzer und -Beinschienen." },
   jaegerwams: { id: "jaegerwams", name: "Jägerwams", platz: "brust", art: "Leichte Rüstung", seltenheit: "gewoehnlich", ebenen: ["ruestung.brust.jaeger"],
-    text: "Dunkles, vielfach geschnürtes Leder mit grünem Halstuch – leise im Unterholz. Gehört zum Jäger-Set." },
+    text: "Dunkles, vielfach geschnürtes Leder mit grünem Halstuch – leise im Unterholz. Gehört zu Weichleder-Hose und -Kapuze." },
   jaegerhose: { id: "jaegerhose", name: "Jägerhose", platz: "beine", art: "Leichte Rüstung", seltenheit: "gewoehnlich", ebenen: ["ruestung.beine.jaeger"],
-    text: "Lederhose mit Knieschützern und Taschen am Gürtel. Gehört zum Jäger-Set." },
+    text: "Lederhose mit Knieschützern und Taschen am Gürtel. Gehört zu Weichleder-Wams und -Kapuze." },
   jaegerkapuze: { id: "jaegerkapuze", name: "Jägerkapuze", platz: "kopf", art: "Leichte Rüstung", seltenheit: "gewoehnlich", ebenen: ["kopf.helm.jaegerkapuze"],
-    text: "Moosgrüne Kapuze mit Blattschnalle; wirft einen Schatten über das Gesicht. Gehört zum Jäger-Set." },
+    text: "Moosgrüne Kapuze mit Blattschnalle; wirft einen Schatten über das Gesicht. Gehört zu Weichleder-Wams und -Hose." },
   magierrobe: { id: "magierrobe", name: "Magierrobe", platz: "brust", art: "Stoffrüstung", seltenheit: "gewoehnlich", ebenen: ["ruestung.brust.magier"],
-    text: "Nachtblaue Robe mit Goldborte und einem Splitterstein an der Brust. Gehört zum Magier-Set." },
+    text: "Nachtblaue Robe mit Goldborte und einem Splitterstein an der Brust. Gehört zu Grobtuch-Rock und -Kapuze." },
   magierrock: { id: "magierrock", name: "Magierrock", platz: "beine", art: "Stoffrüstung", seltenheit: "gewoehnlich", ebenen: ["ruestung.beine.magierrock"],
-    text: "Langer, geschichteter Rock mit Quasten am Gürtel. Gehört zum Magier-Set." },
+    text: "Langer, geschichteter Rock mit Quasten am Gürtel. Gehört zu Grobtuch-Robe und -Kapuze." },
   magierkapuze: { id: "magierkapuze", name: "Magierkapuze", platz: "kopf", art: "Stoffrüstung", seltenheit: "gewoehnlich", ebenen: ["kopf.helm.magierkapuze"],
-    text: "Spitze Kapuze mit leuchtendem Stirnstein. Gehört zum Magier-Set." },
+    text: "Spitze Kapuze mit leuchtendem Stirnstein. Gehört zu Grobtuch-Robe und -Rock." },
   eidschwert: { id: "eidschwert", name: "Seltenes Schwert", platz: "waffe", art: "Einhandschwert", seltenheit: "selten", ebenen: ["waffe.eidschwert"],
     waffe: { art: "nah", ticks: 3, reich: 1.5, geschick: 5, staerke: 5 }, /* vorläufig wie das Startschwert – Werte folgen */ text: "Eine schlanke Klinge mit vergoldetem Korb, auf die Eide der Waldmark geschworen werden." },
   waldsaebel: { id: "waldsaebel", name: "Gesegneter Waldsäbel", platz: "waffe", art: "Einhandschwert", seltenheit: "selten", ebenen: ["waffe.waldsaebel"],
     waffe: { art: "nah", ticks: 3, reich: 1.5, geschick: 5, staerke: 5 }, /* vorläufig wie das Startschwert – Werte folgen */ text: "Eine geschwungene Klinge, um deren Griff sich lebendige Dornenranken winden – vom Segen des Waldes durchdrungen." },
   eiddolch: { id: "eiddolch", name: "Seltener Dolch", platz: "waffe", art: "Dolch", seltenheit: "selten", ebenen: ["waffe.eiddolch"],
-    waffe: { art: "nah", ticks: 2, reich: 1.5, geschick: 4, staerke: 3 }, /* vorläufig: Kurzwaffe, 2 Ticks – Werte folgen */ text: "Breit und kurz, mit lederumwickeltem Griff – das kleine Gegenstück zum Eidschwert." },
+    waffe: { art: "nah", ticks: 2, reich: 1.5, geschick: 4, staerke: 3 }, /* vorläufig: Kurzwaffe, 2 Ticks – Werte folgen */ text: "Breit und kurz, mit lederumwickeltem Griff – das kleine Gegenstück zum Schwarzeisenschwert." },
   eidzweihaender: { id: "eidzweihaender", name: "Seltener Zweihänder", platz: "waffe", art: "Zweihandschwert", seltenheit: "selten", ebenen: ["waffe.eidzweihaender"],
     waffe: { art: "nah", ticks: 4, reich: 1.5, geschick: 5, staerke: 8 }, /* vorläufig: Zweihänder, 4 Ticks – Werte folgen */ text: "Ein langes Schwert für zwei Hände, die Parierstange wie gebogene Äste." },
   sternenschild: { id: "sternenschild", name: "Seltener Schild", platz: "nebenhand", art: "Schild", seltenheit: "selten", ebenen: ["schild.sternen"],
-    text: "Ein Drachenschild aus dunklem Stahl mit goldenem Stern auf nachtblauem Grund." },
+    text: "Ein Drachenschild aus dunklem Eibenholz mit goldenem Stern auf nachtblauem Grund." },
   sternbrecher: { id: "sternbrecher", name: "Seltener Streitkolben", platz: "waffe", art: "Streitkolben", seltenheit: "selten", ebenen: ["waffe.sternbrecher"],
     waffe: { art: "nah", ticks: 3, reich: 1.5, geschick: 4, staerke: 6 }, /* vorläufig: Streitkolben, 3 Ticks – Werte folgen */
     text: "Ein Streitkolben mit sternförmigem Kopf aus dunklem Stahl, der Schaft grün lackiert und bronzebeschlagen." },
@@ -117,7 +117,7 @@ export const GEGENSTAENDE: Record<string, Gegenstand> = {
     text: "Ein hoher Bogen mit geschwungenen Wurfarmen, bronzebeschlagen und mit grünen Steinen besetzt." },
   mondkurzbogen: { id: "mondkurzbogen", name: "Seltener Kurzbogen", platz: "waffe", art: "Bogen", seltenheit: "selten", ebenen: ["waffe.mondbogen.kurz"],
     waffe: { art: "fern", ticks: 4, reich: 6, flug: 18, fernAngriff: 10, fernStaerke: 10 }, /* vorläufig wie der Startbogen – Werte folgen */
-    text: "Die handliche Schwester des Mond-Langbogens – schneller gezogen, weniger Reichweite." },
+    text: "Die handliche Schwester des Eiben-Langbogens – schneller gezogen, weniger Reichweite." },
   sternarmbrust: { id: "sternarmbrust", name: "Seltene Armbrust", platz: "waffe", art: "Armbrust", seltenheit: "selten", ebenen: ["waffe.sternarmbrust"],
     waffe: { art: "fern", ticks: 5, reich: 6, flug: 22, fernAngriff: 12, fernStaerke: 12 }, /* vorläufig: Armbrust – Werte folgen */
     text: "Eine schwere Armbrust mit sternförmigem Bügel und grün lackiertem Schaft." },
@@ -224,15 +224,17 @@ for (const st of MAGIER_STUFEN) for (const [basis, nomen, endung] of [["magierro
   GEGENSTAENDE[id] = { ...B, id, name: `${w} ${nomen}`, seltenheit: st.s, ebenen: (B.ebenen || []).map((e) => `${e}.${st.s}`), text: st.text };
 }
 /* Die Waffen jeder Klasse (benannt nach Stufe und Klasse: Einfaches, Seltenes, Episches, Legendäres, Mythisches Schwert): übrige Stufen wie beim Eisenwacht-Set. Die Anfängerwaffen haben keine Stufen. */
-const WAFFEN_STUFEN: { s: Seltenheit; w: string; text: string }[] = [
-  { s: "gewoehnlich", w: "Einfach", text: "Schlicht gearbeitet, ohne Zierrat – solide Ware vom Dorfschmied." },
-  { s: "episch", w: "Episch", text: "Nachtschwarzer Stahl mit Goldbeschlägen, die im Dunkeln schwach blau glimmen." },
-  { s: "legendaer", w: "Legendär", text: "Schwer vergoldet; Kanten und Beschläge glühen wie frisch aus der Esse." },
-  { s: "mythisch", w: "Mythisch", text: "Schillernder Obsidian mit leuchtenden Adern – als hätte jemand einen Stern hineingeschmiedet." },
+/* holz: Text für Bögen, Armbrust, Stab und Schild (Holz statt Metall: Tanne, Moorweide, Kernholz, Weltenbaum) */
+const WAFFEN_STUFEN: { s: Seltenheit; w: string; text: string; holz: string }[] = [
+  { s: "gewoehnlich", w: "Einfach", text: "Schlicht gearbeitet, ohne Zierrat – solide Ware vom Dorfschmied.", holz: "Schlicht gearbeitetes Tannenholz, ohne Zierrat – solide Ware aus der Dorfwerkstatt." },
+  { s: "episch", w: "Episch", text: "Nachtschwarzer Stahl mit Goldbeschlägen, die im Dunkeln schwach blau glimmen.", holz: "Dunkle Moorweide, biegsam und zäh, mit Silberbeschlägen. Ihre Adern glimmen im Dunkeln noch schwach." },
+  { s: "legendaer", w: "Legendär", text: "Schwer vergoldet; Kanten und Beschläge glühen wie frisch aus der Esse.", holz: "Uraltes Kernholz, hart wie Stein und schwer vergoldet. In der Maserung glimmt es wie Glut unter der Asche." },
+  { s: "mythisch", w: "Mythisch", text: "Schillernder Obsidian mit leuchtenden Adern – als hätte jemand einen Stern hineingeschmiedet.", holz: "Weltenbaumholz, gewachsen an den Rissen. Es liegt warm in der Hand, summt leise, und durch die Maserung ziehen sich leuchtende Adern." },
 ];
+const HOLZWAFFEN = new Set(["sternenschild", "mondlangbogen", "mondkurzbogen", "sternarmbrust", "sternenszepter"]);
 for (const st of WAFFEN_STUFEN) for (const [basis, nomen, endung] of [["eidschwert", "Schwert", "es"], ["eiddolch", "Dolch", "er"], ["eidzweihaender", "Zweihänder", "er"], ["sternenschild", "Schild", "er"], ["sternbrecher", "Streitkolben", "er"], ["sterndorn", "Speer", "er"], ["mondlangbogen", "Langbogen", "er"], ["mondkurzbogen", "Kurzbogen", "er"], ["sternarmbrust", "Armbrust", "e"], ["sternenszepter", "Zauberstab", "er"]] as const) {
   const B = GEGENSTAENDE[basis], id = `${basis}_${st.s}`;
-  GEGENSTAENDE[id] = { ...B, id, name: `${st.w}${endung} ${nomen}`, seltenheit: st.s, ebenen: (B.ebenen || []).map((e) => `${e}.${st.s}`), text: st.text };
+  GEGENSTAENDE[id] = { ...B, id, name: `${st.w}${endung} ${nomen}`, seltenheit: st.s, ebenen: (B.ebenen || []).map((e) => `${e}.${st.s}`), text: HOLZWAFFEN.has(basis) ? st.holz : st.text };
 }
 /* Rüstungen: Name nach Stufe und Teil, wie bei den Waffen (Einfacher Helm, Seltene Kapuze, Epische Robe …). Gruppe: Nahkampf, Fernkampf, Magie */
 export const RUESTUNGSGRUPPE: Record<string, "nahkampf" | "fernkampf" | "magie" | "rabenset"> = {};
@@ -349,7 +351,7 @@ for (const [id, b] of Object.entries(BILDER_AUS_FABRIK)) if (GEGENSTAENDE[id] &&
   GEGENSTAENDE.rabenbrief = { id: "rabenbrief", name: "Brief mit Rabensiegel", art: "Questgegenstand", seltenheit: "selten", untauschbar: true, bild: P4 + "rabenbrief.webp",
     text: "Schwarzes Wachs, ein Rabe darin, das Siegel gebrochen. „Für jeden Splitter, den ihr bringt, eine Feder. Die Insel wartet. – Der Oberste.“" };
   GEGENSTAENDE.rotes_banner = { id: "rotes_banner", name: "Rotes Banner", art: "Zierde", seltenheit: "episch", bild: P4 + "rotes_banner.webp",
-    text: "Rotmantels Banner, schwerer roter Stoff, an den Rändern verbrannt. Ein Sammelstück – irgendwann hängt es in deinem Haus." };
+    text: "Rotmantels Banner, schwerer roter Stoff, an den Rändern verbrannt. Ein Sammelstück – wer es besitzt, hat Rotmantel fallen sehen." };
   /* Phase 3b Fischen und Kochen (shared/fischen.ts, Kochen in shared/handwerk.ts). Bilder von Figuren & 3D (#39) */
   const A = "img/objekte3d/skilling/angeln/symbole/", K = "img/objekte3d/skilling/kochen/symbole/", U = "img/objekte3d/skilling/utensilien/";
   GEGENSTAENDE.angelrute = { id: "angelrute", name: "Angelrute", art: "Werkzeug", seltenheit: "anfaenger", bild: A + "angelrute.webp", modell3d: U + "angelrute.glb",
@@ -550,7 +552,7 @@ export const trankHeilungBei = (v: Verbrauch, lp: number, maxLp: number) => Math
     anforderung: { skill: "geschick", level: 35 }, waffe: { art: "nah", ticks: 3, reich: 1, geschick: 30, staerke: 29 }, abwehr: { nah: 0, fern: 0, magie: 12 },
     text: "Eine Klinge, schwarz wie eine Feder, aus dem Hort des Obersten Rabenpriesters. Sie fängt Zauber, als wären sie Wind." };
   GEGENSTAENDE.rabenkueken = { id: "rabenkueken", name: "Rabenküken", art: "Sammelstück", seltenheit: "legendaer", bild: B + "rabenkueken.webp",
-    text: "Ein winziger Rabe mit viel zu großen Augen. Er hat sich dich ausgesucht. (Als Begleiter folgt er dir, sobald es Begleiter gibt.)" };
+    text: "Ein winziger Rabe mit viel zu großen Augen. Er hat sich dich ausgesucht – ein Andenken, kein Begleiter. Den lebenden Raben bewacht der Oberste Rabenpriester." };
   /* C1 „Schwarze Federn“ (quest_c1.ts), Meilerpech auch für D1 „Die Fährkette“: Questgegenstände, Bilder aus dem Bestand */
   GEGENSTAENDE.meilerpech = { id: "meilerpech", name: "Meilerpech", art: "Questgegenstand", seltenheit: "gewoehnlich", untauschbar: true, bild: "img/objekte3d/skilling/erzeugnisse/kohle.webp",
     text: "Ein Topf schwarzes Pech aus Köhler Ulfs Meiler, noch warm. Es dichtet Fugen, Planken und Ketten – und klebt an allem." };
@@ -605,7 +607,7 @@ export const RUESTUNG_STUFE70: Record<"steinvogt" | "sturmfeder" | "frostschleie
     const V = GEGENSTAENDE[vorbild], ebene = EBENE70[id]; /* #159: eigene Teile von Figuren (abe4736cc); sonst die mythischen */
     GEGENSTAENDE[id] = { id, name, platz, art, seltenheit: "mythisch", ebenen: ebene ? [ebene] : V ? V.ebenen : [], ...(ebene ? { bild: "img/objekte3d/ausruestung/stufe70/" + ebene + ".webp" } : V && V.bild ? { bild: V.bild } : {}), anforderung: { skill: "defense", level: 70 },
       abwehr: { nah: ab[0], fern: ab[1], magie: ab[2] }, bonus, text }; RUESTUNGSGRUPPE[id] = gruppe; };
-  const S = "Teil der Löwenwacht – Grumhold trug sie, ehe der Berg ihn verschluckte.", F = "Teil der Sturmfeder – aus dem Horst der Sturmschwinge.", E = "Teil des Frostschleiers – kalt wie der Atem der Frostwitwe.";
+  const S = "Teil der Löwenwacht. Die Rüstung eines Wacht-Champions, den Grumhold vor Jahrhunderten zerschlug – er bewacht sie mit dem Kern.", F = "Teil der Sturmfeder – aus dem Horst der Sturmschwinge.", E = "Teil des Frostschleiers – kalt wie der Atem der Frostwitwe.";
   /* Entscheidung des Nutzers (27.11.): defensiv etwa 85 % von Mythisch, dafür Angriffsboni in den Teilen (+8 Stärke / +8 Fernkampf-Stärke / +5 % Magieschaden je Satz); Treffer-Boni und Abzüge wie Mythisch */
   T("steinvogt_helm", "Löwenwacht-Helm", "kopf", "Schwere Rüstung", "eisenwachthelm_mythisch", [38, 39, -1], { fernAngriff: -3, genau: -6, staerke: 2 }, "Ein Helm mit Löwenkopf und Lorbeer, schwer wie ein Fels. " + S, "nahkampf");
   T("steinvogt_platte", "Löwenwacht-Harnisch", "brust", "Schwere Rüstung", "eisenwacht_mythisch", [88, 90, -6], { fernAngriff: -15, genau: -30, staerke: 3 }, "Ein Harnisch mit Löwenköpfen auf den Schultern, darüber ein roter Umhang. " + S, "nahkampf");
@@ -622,6 +624,37 @@ export const RUESTUNG_STUFE70: Record<"steinvogt" | "sturmfeder" | "frostschleie
 GEGENSTAENDE.glutsteinschild = { id: "glutsteinschild", name: "Glutsteinschild", platz: "nebenhand", art: "Schild", seltenheit: "selten", ebenen: ["schild.glutstein"],
   bild: "img/objekte3d/ausruestung/stufe40/schild.glutstein.webp", anforderung: { skill: "defense", level: 40 }, abwehr: { nah: 34, fern: 34, magie: -1 }, bonus: { geschick: 5, staerke: 3 },
   text: "Ein Schild aus Glutstein, in dem noch die Hitze des Tempels glimmt. Er schützt – und er treibt den Arm nach vorn." };
+/* Etappe 1 (Nutzer 02.12.): Amulett der Wacht – Reise-Schmuck, ENTWEDER Teleport ODER Boni, daher keine Werte. 5 Ladungen (shared/schmuck.ts),
+   Ziele Graufurt, Grauwacht, Passwacht. Nur als Drop (Quelle folgt), Aufladen am Bindestein (handwerk.ts). Sichtbar erst mit dem Etappe-1-Schalter. */
+GEGENSTAENDE.amulett_der_wacht = { id: "amulett_der_wacht", name: "Amulett der Wacht", platz: "hals", art: "Amulett", seltenheit: "selten", ebenen: ["amulett.amulett_wacht"],
+  bild: "img/objekte3d/schmuck/symbole/amulett_wacht.webp",
+  text: "Ein Amulett mit dem Zeichen der Wacht. Reibt man es, trägt es einen nach Graufurt, Grauwacht oder zur Passwacht. Am Bindestein lädt es sich wieder auf." };
+/* Etappe 1 (Nutzer 02.12., über die Leitstelle): Trollzahn-Amulett, T70 – +8 auf die Genauigkeit aller Angriffsarten, keine Abwehr.
+   Drop vom Bergtroll etwa 1 : 300 (config.ts), sichtbar erst mit dem Etappe-1-Schalter.  Rucksackbild von Figuren (ae96ec177). */
+GEGENSTAENDE.trollzahn_amulett = { id: "trollzahn_amulett", name: "Trollzahn-Amulett", platz: "hals", art: "Amulett", seltenheit: "selten", ebenen: ["amulett.trollzahn_amulett"],
+  bild: "img/objekte3d/schmuck/symbole/trollzahn_amulett.webp", bonus: { geschick: 8, fernAngriff: 8, genau: 8 },
+  text: "Ein gelber Hauer an einer Lederschnur, noch rau vom Fels. Wer ihn trägt, trifft – ob mit Klinge, Pfeil oder Zauber." };
+/* Etappe 1 (Nutzer 02.12., über die Leitstelle): weitere Amulette – nur als Drop (config.ts), Platz Hals, keine Abwehr; Bilder folgen von Figuren.
+   Hafenanhänger ist Reise-Schmuck (keine Werte, Ladungen in shared/schmuck.ts), das Berserker-Amulett hat eine Sonderwirkung (baut Systeme). */
+GEGENSTAENDE.amulett_bernstein = { id: "amulett_bernstein", name: "Bernsteinamulett", platz: "hals", art: "Amulett", seltenheit: "selten", ebenen: ["amulett.amulett_bernstein"], bild: "img/objekte3d/schmuck/symbole/amulett_bernstein.webp",
+  bonus: { geschick: 3, fernAngriff: 3, genau: 3 },
+  text: "Ein Tropfen Bernstein an einer Lederschnur, darin eine Mücke, älter als der Riss. Späher tragen ihn für ein ruhiges Auge." };
+GEGENSTAENDE.rabenanhaenger = { id: "rabenanhaenger", name: "Rabenanhänger", platz: "hals", art: "Amulett", seltenheit: "selten", ebenen: ["amulett.rabenanhaenger"], bild: "img/objekte3d/schmuck/symbole/rabenanhaenger.webp",
+  bonus: { magieStaerke: 4 },
+  text: "Ein Rabenschädel in schwarzem Draht. Die Akoluthen des Rabenordens tragen ihn, bis sie eine eigene Feder verdient haben." };
+GEGENSTAENDE.hafenanhaenger = { id: "hafenanhaenger", name: "Hafenanhänger", platz: "hals", art: "Amulett", seltenheit: "selten", ebenen: ["amulett.hafenanhaenger"], bild: "img/objekte3d/schmuck/symbole/hafenanhaenger.webp",
+  text: "Ein kleiner Anker aus Messing, blank gerieben von vielen Daumen. Reibt man ihn, riecht man Teer und Salz – und steht in Kielmund. Am Bindestein lädt er sich wieder auf." };
+GEGENSTAENDE.amulett_berserker = { id: "amulett_berserker", name: "Amulett des Berserkers", platz: "hals", art: "Amulett", seltenheit: "selten", ebenen: ["amulett.amulett_berserker"], bild: "img/objekte3d/schmuck/symbole/amulett_berserker.webp",
+  bonus: { staerke: 7 },
+  text: "Ein Wolfszahn, mit Eisen gefasst. Wer fast am Ende ist, schlägt damit härter zu – doch Brot und Braten wollen nicht mehr recht nähren." };
+/* Etappe 1 (Freigabe des Nutzers 03.12.): zwei mythische Boss-Drops, keine Abwehr. Federamulett vom Obersten Rabenpriester, Söldnerring von Tjark Sölde (config.ts).
+   Söldnerring: Rucksackbild von Figuren (84b32c458); Ringe sind am Helden nicht sichtbar. */
+GEGENSTAENDE.federamulett = { id: "federamulett", name: "Federamulett", platz: "hals", art: "Amulett", seltenheit: "mythisch", ebenen: ["amulett.federamulett"], bild: "img/objekte3d/schmuck/symbole/federamulett.webp",
+  anforderung: { skill: "magie", level: 45 }, bonus: { genau: 7, magieStaerke: 5 },
+  text: "Eine einzelne schwarze Feder in Silber gefasst, vom Mantel des Obersten Rabenpriesters. Sie liegt kühl auf der Haut und lenkt jeden Zauber ein Stück genauer." };
+GEGENSTAENDE.soeldnerring = { id: "soeldnerring", name: "Söldnerring", platz: "ring", art: "Ring", seltenheit: "mythisch", bild: "img/objekte3d/schmuck/symbole/ring_soeldner.webp",
+  anforderung: { skill: "geschick", level: 40 }, bonus: { geschick: 5, staerke: 5 },
+  text: "Ein schwerer Siegelring mit eingeritztem Schwert, Tjark Söldes Zeichen. Wer ihn trägt, schlägt sicherer und fester zu – für wen auch immer gerade zahlt." };
 /* #178: seltener Drop des Obersten Rabenpriesters (Rabenfokus, Modell von Figuren 3d4383bac), nur in der starken Fassung, etwa 1 : 100 je Sieg (config.ts).
    Die übrigen Boss-Drops (Umhänge, Federamulett, Söldnerring, Kompass) warten auf die Plätze Hals/Ring/Umhang (A6). */
 GEGENSTAENDE.rabenfokus = { id: "rabenfokus", name: "Rabenfokus", platz: "nebenhand", art: "Fokus", seltenheit: "selten", ebenen: ["waffe.rabenfokus"],
@@ -694,7 +727,7 @@ export function beuteAufloesen(g: string, zufall: () => number = Math.random): s
     text: "Hartwigs alter Jagdbogen aus Kreuzwald-Eibe. Wolf, Bär und Widder kennen sein Lied – +15 % gegen Wildtiere." };
   GEGENSTAENDE.lindenstab = { id: "lindenstab", name: "Lindenstab", platz: "waffe", art: "Stab", seltenheit: "selten", untauschbar: true, ebenen: ["waffe.lindenstab"], bild: B + "lindenstab.webp",
     anforderung: { skill: "magie", level: 30 }, waffe: { art: "magie", ticks: 5, reich: 6, flug: 13, genau: 14, magieStaerke: 182, gegen: { untot: 0.15 } },
-    text: "Der Stab der Linde, aus dem Holz des alten Baums geschnitten. Was nicht mehr leben sollte, weicht vor ihm – +15 % gegen Untote und den Rabenkult." }; }
+    text: "Der Stab der Linde, aus dem Holz des alten Baums geschnitten. Was nicht mehr leben sollte, weicht vor ihm – +15 % gegen Untote und den Rabenorden." }; }
 
 /* ───────── Phase 9 (#86): Glutsande und Glutbrunn – Bilder img/objekte3d/glutsande/symbole/, Glutwels img/objekte3d/skilling/angeln/symbole/ (Figuren #75) ───────── */
 { const G9 = "img/objekte3d/glutsande/symbole/", A9 = "img/objekte3d/skilling/angeln/symbole/", R = ["I", "II", "III", "IV", "V"];
@@ -934,8 +967,8 @@ GEGENSTAENDE.schiffsbeschlaege = { id: "schiffsbeschlaege", name: "Schiffsbeschl
     GEGENSTAENDE[id] = { id, name, art, seltenheit: selt, bild: BE + "symbole/" + id + ".webp", modell3d: BE + id + ".glb", text, ...mehr }; };
   M("federkoeder", "Federköder", "Köder", "gewoehnlich", "Ein bunter Köder aus Federn und Garn. Hering, Klippenbarsch und Seeaal beißen darauf öfter als auf den Wurm – er wird zuerst verbraucht.", { stapel: 1000 });
   M("fellfutter", "Fellfutter", "Rohstoff", "selten", "Wolfsfell, zugeschnitten und mit Garn gesteppt. An der Werkbank unter eine legendäre Jägerrüstung genäht, hält sie mehr aus.", { stapel: 1000 });
-  M("chitinplatten", "Chitinplatten", "Rohstoff", "selten", "Chitin, auf Splittereisen genietet. Auf einen legendären Sternenschild geschmiedet, fängt er Pfeile besser ab.", { stapel: 1000 });
-  M("wachtstahl", "Wachtstahl", "Rohstoff", "selten", "Eisen, mit dem Staub eines Wachtsteins geschmolzen. Damit wird legendäre Eisenwacht-Rüstung härter.", { stapel: 1000 });
+  M("chitinplatten", "Chitinplatten", "Rohstoff", "selten", "Chitin, in feste Platten geschnitten. Auf einen Kernholzschild genietet, fängt er Pfeile besser ab.", { stapel: 1000 });
+  M("wachtstahl", "Wachtstahl", "Rohstoff", "selten", "Eisen, mit dem Staub eines Wachtsteins geschmolzen. Damit wird legendäre Splittereisen-Rüstung härter.", { stapel: 1000 });
   M("wachtsiegel", "Wachtsiegel", "Siegel", "selten", "Ein Wachtstein, mit Splittern gebunden. Einmal benutzt, bringt er dich zum Hafen von Grauwacht – dann zerfällt er.",
     { stapel: 100, reise: { x: 6741.5, y: 5754.5, region: "fl_201_169", text: "Das Siegel zerfällt. Du stehst am Hafen von Grauwacht." } });
   M("gruenlicht_kern", "Grünlicht-Kern", "Rohstoff", "selten", "Ein kleiner, warmer Kern aus einem Grünlicht. Am Bindestein lädt er eine Waffe grün: Treffer heilen dann manchmal.", { stapel: 1000, bild: BE + "symbole/gruene_ladung.webp", modell3d: BE + "gruene_ladung.glb" });

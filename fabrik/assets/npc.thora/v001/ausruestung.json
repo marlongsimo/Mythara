@@ -1,0 +1,68 @@
+{
+  "koerper_textur": true,
+  "stil": "gemalt",
+  "zeichenfolge": true,
+  "stuecke_behalten": true,
+  "luecken_schliessen": true,
+  "beine_eng": 0.12,
+  "hinweis": "npc.thora – Thora Brenner, Jagdmeisterin der Grauwacht, alt: graublaues Wams in den Farben der Wacht, grauer Fellkragen, grauer Zopf; Bogen und Köcher auf dem Rücken (fabrik/jagdmeisterin_teile.py). Grundkörper aus npc.merit (basefrau3d, Lederkleidung). Leitstelle 02.12., Jagdmeisterinnen Etappe 1.",
+  "bewegungen": [
+    "ruhe",
+    "gehen"
+  ],
+  "haltung": "zivil",
+  "starr": [
+    {
+      "id": "kleidung.fellkragen",
+      "platz": "kragen",
+      "art": "umhang",
+      "glb": "npc.jagdmeisterin/v001/quelle/teile/kleidung.fellkragen.grau.glb",
+      "bewegungen": [
+        "ruhe",
+        "gehen"
+      ]
+    },
+    {
+      "id": "ruecken.bogen_koecher",
+      "platz": "ruecken",
+      "art": "umhang",
+      "glb": "npc.jagdmeisterin/v001/quelle/teile/ruecken.bogen_koecher.glb",
+      "bewegungen": [
+        "ruhe",
+        "gehen"
+      ]
+    }
+  ],
+  "huelle": [
+    {
+      "id": "kleidung.wams",
+      "platz": "brust",
+      "farbe": "#4f5e78",
+      "dicke": 0.032,
+      "bereich": [
+        [
+          "brust",
+          0,
+          1
+        ],
+        [
+          "bauch",
+          0,
+          1
+        ],
+        [
+          "becken",
+          0,
+          0.6
+        ]
+      ]
+    }
+  ],
+  "teilnetze": [
+    {
+      "id": "kopf.haar.zopf_wild",
+      "platz": "haar",
+      "glb": "npc.kraeuterfrau/v001/quelle/teile/kopf.haar.zopf_wild.glb"
+    }
+  ]
+}

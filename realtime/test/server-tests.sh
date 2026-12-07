@@ -112,6 +112,7 @@ TESTS=(
   a5-bausteine
   fang-wandern
   wachtsiegel-welt
+  fuer-die-wacht-welt
   salon-welt
   seo-kopf
   statistik
@@ -127,6 +128,7 @@ TESTS=(
   fach-luecke-welt
   wiki-bauen
   essen-takt
+  reihenfolge
   bildzeit
   jagd
   sammelbuch
@@ -136,6 +138,10 @@ TESTS=(
   schmuck
   lagerschein
   splitternetz
+  splitternetz-modell
+  lagerschein
+  schmuck
+  jagd
   teleport-streuen
   update
   update-welt

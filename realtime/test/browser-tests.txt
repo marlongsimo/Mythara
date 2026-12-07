@@ -49,7 +49,9 @@ gaeste
 startpfad-ui
 voraus-ui
 weltglb-ui
+weltglb-anim
 haut-teile
+amulett-held
 weltglb-anim
 wache-bildzeit-ui
 handy-grafik-ui

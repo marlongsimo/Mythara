@@ -39,7 +39,7 @@ export interface Jagdmeisterin { /** Kennung der Tafel (Systeme: shared/jagd.ts 
 export const JAGD_MEISTERINNEN: Jagdmeisterin[] = [
   {
     tafel: "jagdtafel_weidenhain", ort: "Weidenhain",
-    figur: { id: "jagdmeisterin_runa", name: "Jagdmeisterin Runa Eschwald", modell: "npc.wanderin", platz: [6458.5, 6690.5] /* Tafel 6460.5 | 6690.5 */ },
+    figur: { id: "jagdmeisterin_runa", name: "Jagdmeisterin Runa Eschwald", modell: "npc.runa", platz: [6458.5, 6690.5] /* Tafel 6460.5 | 6690.5 */ },
     texte: {
       gruss: ["Wanderer! Die Tafel ist frisch behängt. Such dir was aus – die Wege warten nicht.",
         "Schön, dass du da bist. Aus dem Rabenmoor kommt wieder allerhand herüber, und die Mühle braucht ruhige Wege.",
@@ -65,7 +65,7 @@ export const JAGD_MEISTERINNEN: Jagdmeisterin[] = [
   },
   {
     tafel: "jagdtafel_glutbrunn", ort: "Glutbrunn",
-    figur: { id: "jagdmeisterin_kaja", name: "Jagdmeisterin Kaja Hornfeld", modell: "npc.sennerin", platz: [7152.5, 6956.5] /* Tafel 7154.5 | 6956.5, Stadtmitte */ },
+    figur: { id: "jagdmeisterin_kaja", name: "Jagdmeisterin Kaja Hornfeld", modell: "npc.kaja", platz: [7152.5, 6956.5] /* Tafel 7154.5 | 6956.5, Stadtmitte */ },
     texte: {
       gruss: ["Du riechst nach Sand. Gut. Dann bist du schon eine Weile hier draußen. Ich hab Arbeit.",
         "Drei Zettel, drei Fährten. Such dir eine aus, bevor ich's selbst mache.",
@@ -90,7 +90,7 @@ export const JAGD_MEISTERINNEN: Jagdmeisterin[] = [
   },
   {
     tafel: "jagdtafel_grauwacht", ort: "Grauwacht",
-    figur: { id: "jagdmeisterin_thora", name: "Jagdmeisterin Thora Brenner", modell: "npc.bergfrau", platz: [6710.5, 5754.5] /* Tafel 6712.5 | 5754.5, Markt am Brunnen */ },
+    figur: { id: "jagdmeisterin_thora", name: "Jagdmeisterin Thora Brenner", modell: "npc.thora", platz: [6710.5, 5754.5] /* Tafel 6712.5 | 5754.5, Markt am Brunnen */ },
     texte: {
       gruss: ["Setz dich nicht, wir haben keine Stühle mehr. Aber Aufträge, die haben wir.",
         "Noch einer, der nach Grauwacht findet. Gut. Die Heide braucht Leute.",

@@ -114,7 +114,7 @@ BOSSE.oberster_rabenpriester = { typ: "oberster_rabenpriester", art: "taktiker",
   { ab: 0.3, text: "Schwarze Flügel tragen ihn empor: „Der alte Stern ist zerbrochen. Draußen auf der Insel baue ich einen neuen!“", schweben: 12, landen: "landet vor dem Altar", ansagen: [{ name: "Rundumschlag", alle: 3, felder: "rundum", schaden: [8, 14] }], heilorte: [BECKEN] } ] };
 INSTANZEN.push({ id: "thronsaal", name: "Der Thronsaal", feld: [10752, 9600, 10783, 9631], schalter: "rabenpriester_thronsaal", danach: "rabenpriester_danach",
   gegner: [{ art: "oberster_rabenpriester", x: 10768.5, y: 9607.5 }], eintritt: "federsiegel",
-  ohne: "Der Altar am Tor bleibt kalt – ohne Federsiegel öffnet sich der Thronsaal nicht.", text: "Das Federsiegel zerfällt zu Asche. Der Thronsaal gehört dir – für diesen Versuch." });
+  ohne: "Der Altar am Tor bleibt kalt – ohne Federsiegel öffnet sich der Thronsaal nicht.", text: "Das Federsiegel zerfällt zu Asche. Der Thronsaal gehört dir – für diesen Versuch. Im Becken treiben Lichter, matt wie ertrunkene Sterne." });
 
 /* ───────── #160 (Block H): die drei Hüter der Hochlande – eine Quest für alle drei (H4), Boss-Regel #116 (vor der Quest leer, in der Quest allein und schwächer,
    danach öffentlich oder eigene Instanz). Dreieck aus stark und schwach (MonsterDef.widerstand in config.ts). Gefährliche Angriffe werden vorher angezeigt. ─────────
