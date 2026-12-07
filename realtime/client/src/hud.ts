@@ -64,7 +64,7 @@ export const QUESTS: Record<string, { titel: string; ort: string; stufe: number;
         { text: "Bertold nach Alwine fragen", fertig: "bertold_schuld" }, { text: "Alwine zur Ruhe bringen", fertig: "kampf_schrein" }, { text: "Bertolds Geständnis hören", fertig: "bertold_gestanden" }] },
       { titel: "Fackeln am Brunnen", wenn: ["bertold"], schritte: [
         { text: "Harm, den Schmied, anhören", fertig: "harm" }, { text: "Heddas Geschichte erfahren", fertig: "hedda" }, { text: "Die Meute nach Hause schicken", fertig: "harm_ruhig" }] },
-      { titel: "Jorins Schwester", wenn: ["bertold"], schritte: [{ text: "Mit Jorin reden", fertig: "jorin" }] },
+      { titel: "Ivos Schwester", wenn: ["bertold"], schritte: [{ text: "Mit Ivo reden", fertig: "jorin" }] },
     ] },
 };
 /** Gehört dieser Merker zur Hauptquest des Ortes? (sonst ist es eine Nebenquest – hellblau statt gelb) */

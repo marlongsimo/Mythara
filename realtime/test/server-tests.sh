@@ -159,6 +159,9 @@ TESTS=(
   inhalt-sueden
   kraeuterkunde
   gegnerlast
+  fuer-die-wacht-welt
+  reihenfolge
+  server-kampf
   gegner-vorbereitet
   streifgebiete
   belohnung-wahl
