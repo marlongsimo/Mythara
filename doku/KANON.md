@@ -580,3 +580,4 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - **Etappe 2 und 3 werden vorerst nicht weitergebaut.** Was schon fertig ist, bleibt abgeschaltet auf den Zweigen: Spezialangriff (Systeme 9bde5eeeb), Grotte und Arenen (Welt), Grotten-Modelle (Figuren 65a0a6ed7), Liam-Entwürfe (Quests). Die Nischenwaffen #23 sind zurückgestellt.
 - **Alle NPCs sollen auf den neuen Baukasten umgestellt werden** (Figuren). Es ist ein reiner Modelltausch, Dialoge und Funktionen bleiben unverändert. Vorher bekommt der Nutzer eine Vorschau.
 - Vorrang haben: Etappe 1 (14.12.), die Server-Leistung (#244 und Bandbreite als Bugfix live, RAM prüfen) und der Filmmodus #212.
+- **Filmmodus #212** (07.12., Freigabe des Nutzers): geht sofort live, nur für Admins. Wunsch des Nutzers: eine eigene **Admin-Welt**, die nur Admins sehen und betreten können. Sie ist als neues System bei Systeme angefragt.
