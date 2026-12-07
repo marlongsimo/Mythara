@@ -5,6 +5,7 @@
  * (Sammeln, Herstellen, Erlegen, Untersuchen, Aufheben, Betreten, Benutzen), bedingte Beute.
  * Belohnung: erst nachdem rpg_held_quest_abschluss den ersten Abschluss bestätigt hat (true) – Splitter und Gegenstände nie doppelt.
  */
+import { istVirtuell } from "./adminstand";
 import { weltVonKennung } from "../../shared/etappen";
 import { jagdAn } from "../../shared/jagd";
 import { FUER_DIE_WACHT } from "../../shared/quest_jagd";
@@ -156,7 +157,7 @@ export async function motorAbholen(sb: Sb, nutzer: string, id: string, wo?: { x?
     let m = staende.get(nutzer); if (!m) staende.set(nutzer, (m = new Map())); m.set(q.id, "fertig"); gemeldet(nutzer);
     if (!ok) return { abgeholt: q.id, schon: true, gesamtPunkte: questpunkte(nutzer) }; /* in der Datenbank schon gebucht (z. B. nach einem Absturz): nichts doppelt */
     const B = q.belohnung || {}, X = B.xp || {}, F0 = q.figuren.find((x) => x.id === (q.abgabe || q.geber)) || q.figuren[0], bx = wo && Number.isFinite(wo.x) ? wo.x! : F0.x, by = wo && Number.isFinite(wo.y) ? wo.y! : F0.y;
-    statZaehlen("quest", q.id); /* #217: abgeschlossen (genau einmal, nach der Buchung) */
+    if (!istVirtuell(nutzer)) statZaehlen("quest", q.id); /* #217: abgeschlossen (genau einmal, nach der Buchung) – die Admin-Welt zählt nicht */
     let boden = 0; const lohn = lohnGeber(sb, nutzer, bx, by, (n) => { boden += n; }), aus: MotorAbgeholt = { abgeholt: q.id, gegenstaende: [] };
     if (B.splitter) aus.splitter = lohn("splitter", B.splitter);
     for (const G of [...(B.gegenstaende || []), ...(gewaehlt ? QB.wahlTeile(gewaehlt) : [])]) { lohn(G.g, G.n || 1); aus.gegenstaende!.push(GEGENSTAENDE[G.g] ? GEGENSTAENDE[G.g].name : G.g); }

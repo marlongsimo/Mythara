@@ -16,7 +16,7 @@ import { hiebChance, koederFuer, wanderFaktor, MITTEN_CHANCE, SammelArt, SammelW
 import { aufnehmen, abgeben, anzahlVon, berufXp, berufXpDazu, besitzt, freieFaecher, platzFuer, petsVon, petDazu } from "./inventar";
 import { petFuerBeruf, petChance, petAnsage } from "../../shared/pets";
 import { sammelPet } from "./sammelbuch";
-import { weltVonKennung } from "../../shared/etappen";
+import { weltVonNutzer, WELT_HIER } from "./weltzuordnung";
 
 type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
 export interface SammelSpieler { nutzer: string; gast: boolean; wx?: number; wy?: number }
@@ -49,9 +49,9 @@ export function sammelBeruf(B: SammelBeruf) {
   const sitzungen = new Map<SammelSpieler, Sitzung>();
   /* Weltzustand je Welt: leer (bis wann), ruhend = wandernde Stelle gerade nicht da, naechster Wechsel je Gruppe, Faktor je Stelle */
   interface WeltZustand { leer: Map<string, number>; ruhend: Set<string>; wechselJe: Map<string, number>; verteilt: boolean; faktorJe: Map<string, number> }
-  const welten = new Map<string, WeltZustand>(), STANDARD_WELT = "beta";
+  const welten = new Map<string, WeltZustand>(), STANDARD_WELT = WELT_HIER;
   const zu = (w: string = STANDARD_WELT): WeltZustand => { let Z = welten.get(w); if (!Z) { Z = { leer: new Map(), ruhend: new Set(), wechselJe: new Map(), verteilt: false, faktorJe: new Map() }; welten.set(w, Z); } return Z; };
-  const weltVon = (s: SammelSpieler): string => weltVonKennung(s.nutzer);
+  const weltVon = (s: SammelSpieler): string => weltVonNutzer(s.nutzer);
   /** #180-Nachtrag: Faktor auf fall je Stelle (neu gewürfelt, wenn sie aktiv wird) – unregelmäßiges Weiterziehen */
   const faktor = (id: string, w: string = STANDARD_WELT): number => { const F = zu(w).faktorJe; let f = F.get(id); if (f === undefined) { f = wanderFaktor(wuerfel()); F.set(id, f); } return f; };
   /* Takt für Tests einstellbar (<ENV>_TAKT_MS, #27) – im Spiel gilt der Wert des Berufs */
