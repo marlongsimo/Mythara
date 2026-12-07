@@ -161,6 +161,8 @@ TESTS=(
   gegnerlast
   fuer-die-wacht-welt
   reihenfolge
+  zdelta
+  film
   gegner-vorbereitet
   streifgebiete
   belohnung-wahl

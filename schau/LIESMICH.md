@@ -41,6 +41,15 @@ Danach im Browser `http://localhost:3000/schau/<name>` öffnen, z. B. `http://lo
 | `fuchs_stein.html` | 14 s | Der Splitterfuchs sitzt auf dem Bindestein, Kristalle funkeln, Kreisfahrt. |
 | `fuchs_kampf.html` | 18 s | Der Splitterfuchs schaut dem Kampf im Kreuzwald zu und freut sich, als der Bandit fällt. |
 | `fuchs_schluss.html` | 12 s | Schlussbild: Held und Fuchs von hinten vor der Weite, viel Himmel für Text („Gründer-Begleiter – nur bis 31.12.“). |
+| `hauptstaedte.html` | 30 s | Überflug über Steinhag, Kielmund, Grauwacht (je 10 s, geführte Kamera). |
+| `regionen.html` | 28 s | Überflug: Glutsande (Morgen), Hochlande (Schneetreiben), Smaragdküste (Leuchtturm), Rabenmoor (Nacht, Nebel). |
+| `heldeneditor.html` | 24 s | Sechs Zusammenstellungen im Editor (Aussehen, Startwaffe), Auswahlkarte, kreisende Kamera. |
+| `gruppenkampf.html` | 30 s | Krieger, Magierin und Bogenschützin gegen Grumhold (Ansagefelder, Ausweichen, er fällt). |
+| `kochen.html` | 24 s | Lindenblüten pflücken an der Linde, Hasenbraten am Feuer von Weidenhain. |
+| `binden.html` | 24 s | Splitterbinden am Bindestein: Resonanz, Ladungen, Leuchten (Nacht). |
+| `levelup.html` | 20 s | Stufenaufstieg groß: Lichtsäule, Ringe, Funken, Kranfahrt (mit `ui=1` das Banner). |
+| `bankdialog.html` | 39 s | Echtes Bankfenster, Gespräch mit Agnes (Gesprächskasten), Questbuch-Karte „Der Wegstein“ (mit `ui=1` sichtbar sind Fenster und Dialog; ohne alles aus). |
+| `npc_vergleich.html` | 60 s | Vorschau Umstellung aller NPCs auf den Baukasten: alt links, neu rechts, mit Namen und Dreieckszahl (15 schon umgestellte, 13 Questgeber); die Vergleichsdateien `npcalt.*`/`npcneu.*` in img/figuren-echt3d sind nur dafür da und werden nach der Freigabe entfernt. |
 
 ## Filmsequenzen (Mini-Handlung aus mehreren Einstellungen)
 

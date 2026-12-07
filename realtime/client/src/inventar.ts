@@ -6,6 +6,7 @@
  * Beim ersten Mal entsteht er aus der Startwaffe (shared/gegenstaende.ts startAusruestung).
  */
 import { GEGENSTAENDE, Platz, RUCKSACK_PLAETZE, startAusruestung, Fach, fachG, fachN, fachD, Daten, datenPruefen } from "../../shared/gegenstaende";
+import { mitFilmAnsicht } from "./filmansicht";
 import { aktiverHeld } from "./held";
 import { Wirkung, wirkungenPruefen, wirkungenAktiv, ausdauerMal } from "../../shared/wirkungen";
 import { AUSDAUER } from "./sprintzustand";
@@ -82,4 +83,4 @@ export function anlegen(id: string): boolean { const i = inventar(), G = GEGENST
   const W = i.angelegt.waffe, weg = G.zweihand && i.angelegt.nebenhand ? "nebenhand" : P === "nebenhand" && W && GEGENSTAENDE[W] && GEGENSTAENDE[W].zweihand ? "waffe" : null; /* Zweihand: Schild bzw. Waffe in den Rucksack */
   if (weg) { i.rucksack.push(i.angelegt[weg]!); delete i.angelegt[weg]; } i.angelegt[P] = id; schreib(i); return true; }
 /** Die Figurenebenen der angelegten Waffen (für die eigene Figur) */
-export function angelegteEbenen(): string[] { const i = inventar(); return Object.values(i.angelegt).flatMap((g) => (g && GEGENSTAENDE[g] && GEGENSTAENDE[g].ebenen) || []); }
+export function angelegteEbenen(): string[] { const i = inventar(), A = mitFilmAnsicht(i.angelegt); /* #212 Filmmodus: Ausrüstung zur Ansicht */ return Object.values(A).flatMap((g) => (g && GEGENSTAENDE[g] && GEGENSTAENDE[g].ebenen) || []); }

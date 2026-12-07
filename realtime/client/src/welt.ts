@@ -91,7 +91,7 @@ if (typeof document !== "undefined") {
   addEventListener("online", () => { versuch = 0; if (!ws) void verbinden(); else if (ws.readyState === WebSocket.OPEN && Date.now() - letzteNachricht > 2500) neuVerbinden("Netz wieder da"); }); }
 async function verbinden() { if (verbindet || ws) return; verbindet = true; /* nie zwei Verbindungen zugleich: während auf das Token gewartet wird, gibt es noch keine – ein zweiter Aufruf öffnete sonst eine zweite (der Server wirft dann eine hinaus) */
   let token = ""; try { token = kontoName() ? await kontoToken() : ""; } finally { verbindet = false; } if (kontoName() && !token) return; if (ws) return; const g = gruppe(); /* ohne Konto: als Gast */
-  const s = new WebSocket(serverAdresse() + "?welt=1&ort=" + encodeURIComponent(ort)); ws = s;
+  const s = new WebSocket(serverAdresse() + "?welt=1&ort=" + encodeURIComponent(ort) + (gewaehlteWelt() === "admin" ? "&weltid=admin" : "")); ws = s; /* #212: Riftmere Admin – der Server prüft das Recht */
   const austragen = beimAbmelden(() => s.close(1000, "abmelden")); /* Abmelden gibt das Konto auf dem Server frei (sitz.ts) */
   { const puls = setInterval(() => { if (ws !== s || s.readyState > 1) { clearInterval(puls); return; } if (s.readyState === 1 && kuerzlichAktiv()) s.send('{"t":"da"}'); }, 60000); } /* Lebenszeichen gegen die Inaktivität (abmeldung.ts) */
   s.onopen = () => { if (!verbindungMs) verbindungMs = Math.round(performance.now()); versuch = 0; letzteNachricht = Date.now(); pulseOffen = 0; s.send(JSON.stringify({ t: "anmeldung", token, held: lokalerHeld(), aussehen: aktiverHeld() || undefined, raum: g ? g.code : "", geraet: GERAET, wieder: verbundenGewesen })); gesendet = { x: NaN, y: NaN, t: 0, l: -1 }; };
@@ -112,6 +112,8 @@ async function verbinden() { if (verbindet || ws) return; verbindet = true; /* n
     else if (m.t === "qtext") { chatSystem(String(m.text || "")); window.dispatchEvent(new CustomEvent("ez-qtext", { detail: String(m.text || "") })); }
     else if (m.t === "dialog") { window.dispatchEvent(new CustomEvent("ez-dialog", { detail: m })); if (m.belohnung) belohnungBuchen(m.belohnung as Record<string, number>); if (m.splitter) chatSystem(`Belohnung: ${m.splitter} Splitter.`); if (m.abholen) window.dispatchEvent(new CustomEvent("ez-quest-abholen", { detail: String(m.abholen) })); }
     else if (m.t === "bosswahl") { if (m.ok && (m.wahl === "oeffentlich" || m.wahl === "instanz")) bossWahlen.set(String(m.id), m.wahl); if (m.text) chatSystem(String(m.text)); const f = bossWahlWarten; bossWahlWarten = null; if (f) f(Boolean(m.ok)); } /* #125 */
+    else if (m.t === "film") window.dispatchEvent(new CustomEvent("ez-film-erlaubt", { detail: { erlaubt: (m as { erlaubt?: boolean }).erlaubt === true, studio: (m as { studio?: boolean }).studio === true } }));
+    else if (m.t === "weltid") { const id = String((m as { id?: unknown }).id || "beta"); try { if (id !== gewaehlteWelt()) localStorage.setItem("rift_welt", id); } catch { /* privat */ } window.dispatchEvent(new CustomEvent("ez-welt-id", { detail: { id } })); } /* #212: kein Admin → zurück nach Riftmere 1 */ /* #212 Filmmodus (nur Admins) */
     else if (m.t === "pet") window.dispatchEvent(new CustomEvent("ez-pet", { detail: m })); /* #170: Pet gefunden (Freude) */
     else if (m.t === "handel") window.dispatchEvent(new CustomEvent("ez-handel", { detail: m })); /* #65: Handel (client/src/handel.ts) */
     else if (m.t === "abgeholt") { /* #77: der Server hat den Lohn gebucht (genau einmal) */ if (m.belohnung) belohnungBuchen(m.belohnung as Record<string, number>);
@@ -156,6 +158,8 @@ const senden = (m: object) => { if (ws && ws.readyState === 1) ws.send(JSON.stri
 /** Bildzeiten (client/src/bildzeit.ts) an den Spielserver */
 export const bildzeitSenden = (m: object): void => senden(m);
 /* Zonen Stufe 3: Kampfverbindungen zum selben Server laufen als Kanal über diese Verbindung – ein Gerät, eine Verbindung */
+/** #212: gewählte Welt (Weltenwahl, localStorage „rift_welt“): "beta" = Riftmere 1, "admin" = Riftmere Admin (nur Admins, der Server prüft) */
+export function gewaehlteWelt(): string { try { return localStorage.getItem("rift_welt") || "beta"; } catch { return "beta"; } }
 kanalFabrikSetzen((url) => { const basis = serverAdresse(), s = ws; if (!s || s.readyState !== 1 || kanal || !basis || !url.startsWith(basis + "?")) return null;
   const k = new KanalWs((t) => { if (s.readyState === 1) s.send(t); }, (x) => { if (kanal === x) kanal = null; }, url.slice(basis.length + 1)); kanal = k; return k as unknown as WebSocket; });
 /** Auf die offene Welt-Verbindung warten (höchstens ms) – damit der Kampf als Kanal darüber läuft statt über eine zweite Verbindung */
