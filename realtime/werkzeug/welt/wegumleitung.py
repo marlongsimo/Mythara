@@ -142,7 +142,10 @@ for durchgang in range(5):   # wiederholen, bis nichts mehr dazukommt (ein wegge
             if o['objekt'] in LOSE and any(zeichen(q) != 'p' for q in f) and f'"{o["id"]}"' not in REF and f"'{o['id']}'" not in REF:   # loses Kleinteil auf Erd-/Steinweg: immer weg
                 raus.setdefault(n, set()).add(o['id']); weg_raus.append(f"{n}/{o['id']} ({o['objekt']})"); continue
             xs = [x for x, y in f]; ys = [y for x, y in f]; x0, x1, y0, y1 = min(xs) - 10, max(xs) + 10, min(ys) - 10, max(ys) + 10
-            fenster = {q for q in WEG if x0 <= q[0] <= x1 and y0 <= q[1] <= y1}; andere = {q for q in fenster if q in gesperrt and q not in f}
+            fenster = {q for q in WEG if x0 <= q[0] <= x1 and y0 <= q[1] <= y1}
+            # Nachbarn (Körper bis 2 Felder entfernt) zählen mit: zwei Stücke, die nur zusammen einen Weg sperren (Säule neben Halbmauer), sähe man einzeln nie
+            rand2 = {(x + i, y + j) for x, y in kz for i in range(-2, 3) for j in range(-2, 3)}; nachbarn = {i_ for q in rand2 for i_ in belegt.get(q, [])} - {o['id']}
+            andere = {q for q in fenster if q in gesperrt and q not in f and not (set(belegt.get(q, [])) & nachbarn)}
             nah = {(x + i, y + j) for x, y in kz for i in (-1, 0, 1) for j in (-1, 0, 1)}
             if teile(fenster - andere - f, nah=nah) <= teile(fenster - andere, nah=nah): continue   # schneidet nicht ab
             if o['objekt'].startswith(AUSNAHME_OBJEKTE):

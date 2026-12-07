@@ -254,7 +254,7 @@ export class Held3D {
   /** #204: Haltung zur Waffe, sofern die Figur die Bewegung hat – Bogen „_bogen“, Zweihänder „_2h“ (auf der Schulter),
    *  Speer und Stab „_aufrecht“ (Figuren 1377a0fc0: Spitze oben, nicht im Boden) – für ruhe, gehen, laufen */
   private mitHaltung(n: string): string { if (!this.held || this.gegner) return n; const ids = this.held.ich && this.waffenQuelle ? this.waffenQuelle() : STARTWAFFEN[this.held.waffe].waffen;
-    const a = angriffFuer(ids), z = a === "bogen" ? "_bogen" : a === "hieb2h" ? "_2h" : a === "stich2h" || a === "zauber_stab" ? "_aufrecht" : "";
+    const a = angriffFuer(ids), z = a === "bogen" ? "_bogen" : a === "hieb2h" ? "_2h" : a === "stich2h" || a === "zauber_stab" ? "_aufrecht" : a === "zauber_buch" ? "_buch" : "";
     return z && this.clips.has(n + z) ? n + z : n; }
   private anwenden() { if (this.angelClip && (this.zustand === "ruhe" || this.zustand === "")) { this.spiele(this.angelClip, false); return; } const z = this.zustand; if (z === "block") this.spiele(this.clips.has("block") ? "block" : "treffer" /* Mooshocker: zuckt zusammen */, true, true);
     else if (z === "rennen") this.spiele(this.mitHaltung("laufen"), false, false, 0.86);
@@ -381,6 +381,9 @@ const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string;
   karawanenraeuber_saebel: { datei: "wuestenkaempfer3d", variante: "saebelkaempfer", angriff: "hieb1h", ersatz: "gegner.bandit.v003" }, /* Figuren 07.12.: Wüstenkämpfer, Säbel + Schild */
   karawanenraeuber_bogen: { datei: "wuestenkaempfer3d", variante: "bogenschuetze", angriff: "bogen", ersatz: "gegner.bandit.v003", namen: { ruhe: "ruhe_bogen", gehen: "gehen_bogen" } },
   glutgeist: { datei: "glutgeist3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
+  /* Etappe 1 (Nutzer 07.12.): die zwei neuen Bosse – Modelle von Figuren (img/figuren-echt3d/sandfuerst3d.*, turmmeister3d.*); ohne diese Einträge stand der Ersatz im Spiel */
+  sandfuerst: { datei: "sandfuerst3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
+  turmmeister: { datei: "turmmeister3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
   sandmutter: { datei: "sandmutter3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.4, modellHoehe: 1.71 /* neues Modell 4.78 m, altes 5.03: Größe im Spiel wie bisher */ },
   /* Phase 10 (#92): Smaragdküste und Klippenhöhlen (Figuren #83, Modelle auf dem Figuren-Zweig) – Seevogel 1,4-mal so groß wie der Moorrabe, der Wrackkapitän durchscheinend */
   strandkrabbe: { datei: "strandkrabbe3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },

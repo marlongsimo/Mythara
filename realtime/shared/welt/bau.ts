@@ -106,7 +106,9 @@ export function chunksBauen(d: RegionDaten, gelaende: GelaendeBibliothek, objekt
   { const def = new Map(objekte.objekte.map((o) => [o.id, o])); for (const p of d.objekte) { if (!p.ausbau && !p.ausbau_bis) continue; const f = sperrFelder(p, def.get(p.objekt)); if (!f.length) continue; /* Stadtstufen */
     const c = heim(p.x, p.y); (c.ausbau || (c.ausbau = [])).push({ m: `${p.ausbau || ""}|${p.ausbau_bis || ""}`, f: f.map(([i, j]) => [i + ox, j + oy]) }); } }
   for (const f of d.spiel.figuren) heim(f.x, f.y).figuren.push({ ...f, x: rund(f.x + ox), y: rund(f.y + oy) } as Figur);
-  for (const a of d.spiel.interaktionen) heim(a.x, a.y).interaktionen.push({ ...a, x: rund(a.x + ox), y: rund(a.y + oy) } as Interaktion);
+  { const stufe = new Map(d.objekte.filter((p) => p.ausbau || p.ausbau_bis).map((p) => [p.id, p])); /* Stadtstufen: die Interaktion erbt die Stufe ihres Objekts */
+    for (const a of d.spiel.interaktionen) { const P = a.objekt ? stufe.get(a.objekt) : undefined;
+      heim(a.x, a.y).interaktionen.push({ ...a, ...(P && !a.ausbau && !a.ausbau_bis ? { ...(P.ausbau ? { ausbau: P.ausbau } : {}), ...(P.ausbau_bis ? { ausbau_bis: P.ausbau_bis } : {}) } : {}), x: rund(a.x + ox), y: rund(a.y + oy) } as Interaktion); } }
   for (const c of chunks.values()) c.objekte.sort((a, b) => a.y - b.y);
   const zone = <Z extends Zone>(z: Z): Z => (z.art === "kreis" ? { ...z, x: z.x + ox, y: z.y + oy } : { ...z, x0: z.x0 + ox, y0: z.y0 + oy, x1: z.x1 + ox, y1: z.y1 + oy });
   void B; void H;

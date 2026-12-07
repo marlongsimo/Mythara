@@ -5,7 +5,7 @@
  *  – „Hartwigs Eibenbogen“ (Fernkampf): Förster Hartwig · ein Eibenstamm vom Waldweg · eine Bogensehne an der Werkbank · QUER Mutter Hedda tauscht Rabenfedern gegen Moorglöckchen ·
  *    Hartwig baut den Bogen · drei Treffer an der Zielscheibe der Waldmark. Lohn-Waffe eibenbogen_hartwig (Fernkampf 30, fernAngriff 27, fernStaerke 29, +15 % gegen Wildtiere).
  *  – „Der Stab der Linde“ (Magie): Agnes an der Linde · den Zweig der Linde nehmen · drei Irrlichter im Rabenmoor (Splitterbinden 20) · QUER Mira Kräuterlieb bindet den Zweig mit einem Heiltrank ·
- *    am Bindestein weihen · drei Treffer mit Magie an der Zielscheibe. Lohn-Waffe lindenstab (Magie 30, genau 14, magieStaerke 182, +15 % gegen Untote und Rabenkult).
+ *    am Bindestein weihen · drei Treffer mit Magie an der Zielscheibe. Lohn-Waffe lindenstab (Magie 30, genau 14, magieStaerke 182, +15 % gegen Untote und Rabenorden).
  * Die Waffe bekommt man vor den Probeschüssen (Folge.geben) – geschossen wird mit ihr; der Abschluss bucht XP, Splitter und Questpunkte.
  * Neu (Integration): Gegenstände eibenbogen_hartwig, lindenstab (Werte oben, Modelle Mondlangbogen bzw. Hirtenstab, Bild von Figuren); Gegnerfamilien „wild“ und „untot“ in config.ts (familie, wie „wald“).
  */
@@ -168,7 +168,7 @@ export const QUEST_LINDENSTAB: QuestDef = {
     },
   },
   glueckwunsch: "Die Linde hat dir ihren Zweig gegeben. Das tut sie nicht für jeden.",
-  belohnungText: "Belohnung: Der Stab der Linde (Magie 30, +15 % gegen Untote und Rabenkult), Magie 2.000, Splitterbinden 800 XP, 300 Splitter",
+  belohnungText: "Belohnung: Der Stab der Linde (Magie 30, +15 % gegen Untote und Rabenorden), Magie 2.000, Splitterbinden 800 XP, 300 Splitter",
   belohnung: { xp: { magie: 2000 }, berufe: { splitterbinden: 800 }, splitter: 300 },
   punkte: 2,
 };

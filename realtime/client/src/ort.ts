@@ -37,22 +37,22 @@ interface Rede { wenn?: string[]; setzt: string; zeilen: Zeile[]; fragen: Frage[
 /* blatt: anderes Bildblatt als <id>.webp; still: nur das erste Bild zeigen (Laufblätter aus der Waldmark);
    lauf: Wer so ein Laufblatt hat, kommt beim ersten Auftauchen von der Stelle „von“ angerannt (koerper und fuss wie oben, für das Laufblatt). */
 const LEUTE: Record<string, { name: string; feld: number; koerper: number; fuss: number; gross?: number; zeigen?: string; blatt?: string; still?: boolean; lauf?: { blatt: string; koerper: number; fuss: number; von: string }; reden: Rede[]; sonst: Zeile }> = {
-  /* Jorin rennt nach dem Kampf am Wehr nach Weidenhain – der letzte Schritt dort und der Weg nach Rabenmoor */
-  bote: { name: "Jorin", feld: 240, koerper: 0.967, fuss: 0.979, gross: 0.7, blatt: "jorin", zeigen: "unke_nach", lauf: { blatt: "jorin-lauf", koerper: 0.9, fuss: 0.933, von: "start" },
-    sonst: { wer: "Jorin", text: "Rabenmoor ist im Süden, hinter dem Schwarzmoor. Bitte beeil dich." },
+  /* Ivo rennt nach dem Kampf am Wehr nach Weidenhain – der letzte Schritt dort und der Weg nach Rabenmoor */
+  bote: { name: "Ivo", feld: 240, koerper: 0.967, fuss: 0.979, gross: 0.7, blatt: "jorin", zeigen: "unke_nach", lauf: { blatt: "jorin-lauf", koerper: 0.9, fuss: 0.933, von: "start" },
+    sonst: { wer: "Ivo", text: "Rabenmoor ist im Süden, hinter dem Schwarzmoor. Bitte beeil dich." },
     reden: [{ setzt: "bote", schluss: "Ich komme nach Rabenmoor", ende: 1,
       zeilen: [{ text: "Ein Junge stolpert auf den Platz, schlammverschmiert bis zu den Knien. Er ist die ganze Nacht gelaufen." },
-        { wer: "Jorin", text: "Bist du das? Die, die die Unke vertrieben haben? Sie sagen, hier ist jemand, der hilft." },
-        { wer: "Jorin, aus Rabenmoor", text: "Drei Kinder sind weg. Meine Schwester Fenna auch. Sie sind den Lichtern ins Moor gefolgt, eins nach dem anderen." },
-        { wer: "Jorin", text: "Und das Dorf will die alte Hedda verbrennen. Ich glaube nicht, dass sie es war. Bitte komm nach Rabenmoor." }],
-      fragen: [{ knopf: "Was für Lichter?", zeilen: [{ wer: "Jorin", text: "Sie flackern nicht. Sie stehen einfach über dem Wasser. Wer zu lange hinschaut, will ihnen nach." }] }] }] },
+        { wer: "Ivo", text: "Bist du das? Die, die die Unke vertrieben haben? Sie sagen, hier ist jemand, der hilft." },
+        { wer: "Ivo, aus Rabenmoor", text: "Drei Kinder sind weg. Meine Schwester Liske auch. Sie sind den Lichtern ins Moor gefolgt, eins nach dem anderen." },
+        { wer: "Ivo", text: "Und das Dorf will die alte Hedda verbrennen. Ich glaube nicht, dass sie es war. Bitte komm nach Rabenmoor." }],
+      fragen: [{ knopf: "Was für Lichter?", zeilen: [{ wer: "Ivo", text: "Sie flackern nicht. Sie stehen einfach über dem Wasser. Wer zu lange hinschaut, will ihnen nach." }] }] }] },
   /* ---------- Rabenmoor (vorläufige Figuren aus der Waldmark, bis eigene Bildblätter da sind) ---------- */
   bertold: { name: "Bertold Krähe", feld: 240, koerper: 0.867, fuss: 0.988, sonst: { wer: "Bertold Krähe", text: "Geh. Jede Stunde, die du hier stehst, ist eine Stunde, die die Kinder im Moor sind." },
     reden: [{ setzt: "bertold", schluss: "Ich gehe ins Moor",
       zeilen: [{ wer: "Bertold Krähe, der Schulze", text: "Der Junge hat dich also gefunden. Gut. Dann hör zu, ich sage es nur einmal." },
-        { wer: "Bertold Krähe", text: "Drei Kinder. Jannik, Fenna und Ilses Kleine, Mira. Sie sind den Lichtern ins Moor gefolgt, eins nach dem anderen, drei Nächte lang." },
+        { wer: "Bertold Krähe", text: "Drei Kinder. Jannik, Liske und Ilses Kleine, Mira. Sie sind den Lichtern ins Moor gefolgt, eins nach dem anderen, drei Nächte lang." },
         { wer: "Bertold Krähe", text: "Die Leute sagen, die alte Hedda draußen in der Hütte hat sie gerufen. Heute Nacht wollen sie mit Fackeln hin. Ich halte sie nicht mehr lange auf." },
-        { wer: "Bertold Krähe", text: "Der Bohlenweg führt vom Steg hinaus ins Schwarzmoor. Dort haben wir Fennas Haarband gefunden." }],
+        { wer: "Bertold Krähe", text: "Der Bohlenweg führt vom Steg hinaus ins Schwarzmoor. Dort haben wir Liskes Haarband gefunden." }],
       fragen: [{ knopf: "Glaubst du, dass Hedda es war?", zeilen: [{ wer: "Bertold Krähe", text: "Ich glaube gar nichts. Ich glaube, dass die Leute Angst haben, und dass Angst ein Feuer braucht." }] },
         { knopf: "Was sind das für Lichter?", zeilen: [{ wer: "Bertold Krähe", text: "Sie flackern nicht. Sie summen nicht. Sie stehen einfach über dem Wasser und warten." }, { wer: "Bertold Krähe", text: "Mein Vater hat gesagt, das Moor vergisst nichts. Ich habe ihn nie gefragt, was er damit meinte." }] }] },
       { wenn: ["hedda"], setzt: "bertold_schuld", schluss: "Das wird sich zeigen", fragen: [],
@@ -67,9 +67,9 @@ const LEUTE: Record<string, { name: string; feld: number; koerper: number; fuss:
       fragen: [{ knopf: "Hat Mira etwas gesagt, bevor sie ging?", zeilen: [{ wer: "Ilse", text: "Sie hat gesagt, die Frau im Wasser ist traurig. Ich habe gedacht, sie träumt." }] }] },
       { wenn: ["kampf_schrein"], setzt: "ilse_dank", schluss: "Gern geschehen", fragen: [],
         zeilen: [{ wer: "Ilse", text: "Sie schläft. Richtig schläft sie, nicht wie die Nächte davor. Die Pfeife hält sie in der Faust." }, { wer: "Ilse", text: "Ich habe nichts, was ich dir geben kann. Aber in Rabenmoor wird man deinen Namen kennen, solange es Rabenmoor gibt." }] }] },
-  jorin: { name: "Jorin", feld: 240, koerper: 0.967, fuss: 0.979, gross: 0.7, sonst: { wer: "Jorin", text: "Ich bin bis Weidenhain gerannt. Ohne Pause. Fast ohne Pause." },
-    reden: [{ wenn: ["bertold"], setzt: "jorin", schluss: "Gut gemacht, Jorin", fragen: [],
-      zeilen: [{ wer: "Jorin", text: "Du bist wirklich gekommen! Ich hab's ihnen gesagt. Keiner hat mir geglaubt." }, { wer: "Jorin", text: "Fenna ist meine Schwester. Wenn du sie siehst, sag ihr, ich hab ihr Haarband. Sie soll es sich wiederholen." }] }] },
+  jorin: { name: "Ivo", feld: 240, koerper: 0.967, fuss: 0.979, gross: 0.7, sonst: { wer: "Ivo", text: "Ich bin bis Weidenhain gerannt. Ohne Pause. Fast ohne Pause." },
+    reden: [{ wenn: ["bertold"], setzt: "jorin", schluss: "Gut gemacht, Ivo", fragen: [],
+      zeilen: [{ wer: "Ivo", text: "Du bist wirklich gekommen! Ich hab's ihnen gesagt. Keiner hat mir geglaubt." }, { wer: "Ivo", text: "Liske ist meine Schwester. Wenn du sie siehst, sag ihr, ich hab ihr Haarband. Sie soll es sich wiederholen." }] }] },
   joost: { name: "Joost", feld: 240, koerper: 0.958, fuss: 0.975, sonst: { wer: "Joost", text: "Der Kahn liegt bereit. Steig ein, wenn du so weit bist." },
     reden: [{ wenn: ["kampf_bohlenweg"], setzt: "joost", schluss: "Bring mich hin",
       zeilen: [{ wer: "Joost, der Fischer", text: "Du kommst vom Bohlenweg? Dann weißt du jetzt, dass man zu Fuß nicht weit kommt." },
@@ -159,7 +159,7 @@ const AUFTRITTE: Record<string, { wenn: string[]; setzt: string; titel: string; 
 ],
   rabenmoor: [
     { wenn: [], setzt: "ankunft", titel: "Rabenmoor", schluss: "Weiter", zeilen: [{ text: "Rabenmoor liegt auf einer Sandinsel mitten im Schwarzmoor. Die Sonne geht unter, und über dem Wasser stehen schon die ersten Lichter, still wie Sterne, die zu tief hängen." },
-      { text: "Auf dem Platz am Brunnen stehen Leute mit Fackeln, die noch nicht brennen. Jorin, der Junge, der dich geholt hat, zieht dich am Ärmel zum Schulzen." }] },
+      { text: "Auf dem Platz am Brunnen stehen Leute mit Fackeln, die noch nicht brennen. Ivo, der Junge, der dich geholt hat, zieht dich am Ärmel zum Schulzen." }] },
     { wenn: ["kampf_bohlenweg"], setzt: "bohlen_nach", titel: "Am Ende des Bohlenwegs", schluss: "Weiter", zeilen: [{ text: "Hinter der letzten Insel bricht der Bohlenweg ab. Weiter geht es nur übers Wasser." }, { text: "Auf dem Rückweg winkt dir am Anleger ein Fischer mit Netz über der Schulter. Neben ihm liegt ein Kahn." }] },
     { wenn: ["kampf_ried"], setzt: "ried_nach", titel: "Am Ende des Kanals", schluss: "Weiter", zeilen: [{ text: "Joost rudert dich zurück, so schnell er kann. Am Rand des Rieds hast du Licht gesehen, warmes Licht: Heddas Hütte auf der letzten trockenen Insel." }, { text: "Vom Dorf aus führt ein Pfad hinauf zu ihr." }] },
     { wenn: ["kampf_schrein"], setzt: "ende", titel: "Der Name im Wasser", schluss: "Zurück in die Waldmark", ende: 2, zeilen: [{ text: "Du sagst ihren Namen. Alwine. Die Stumme hält inne, und zum ersten Mal seit fünfzig Jahren hat sie ein Gesicht." },

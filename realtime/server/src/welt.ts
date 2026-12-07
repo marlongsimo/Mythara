@@ -9,8 +9,8 @@
  * (rpg_echtzeit_position, Migration 039) und schickt sie beim nächsten Anmelden mit „ich“ (pos) zurück – auch auf einem anderen Gerät.
  */
 import { spielerDeltaVon, sQuelle, type SQuelle, type SEintrag } from "../../shared/spielerdelta";
-import { weltVonKennung } from "../../shared/etappen";
 import { weltZuordnungSetzen, WELT_HIER, weltVonNutzer } from "./weltzuordnung";
+import { teilAn, weltVonKennung, etappenIn } from "../../shared/etappen";
 import { steinFreiStand } from "../../shared/splitternetzfrei";
 import { statAktiv, statSitzung, statSitzungEnde, statLadezeit, statBildzeit } from "./statistik";
 import { handelNachricht, handelTakt, handelWeg, handelEinrichten } from "./handel";
@@ -18,7 +18,6 @@ import { ladenVerkauf } from "./verkauf";
 import { arbeitPruefen, type Arbeit } from "../../shared/arbeit";
 import { gaesteErlaubt, GAESTE_TEXT, GAESTE_CODE } from "../../shared/gaeste";
 import { istSchein } from "../../shared/lagerschein";
-import { etappe1An } from "../../shared/etappe1";
 import { REISE_SCHMUCK, reiseStelle } from "../../shared/schmuck";
 import { splitternetzAn, splitterstein, steinGesetzt, steinMerker, bindenPruefen, STEIN_PREIS, type Splitterstein } from "../../shared/splitternetz";
 import { Kanal, kanalRahmen } from "./kanal";
@@ -60,7 +59,7 @@ import { krautEinrichten, krautStart, krautStop, krautTau, krautTakt, krautWeg, 
 import { fischEinrichten, fischStart, fischStop, fischTakt, fischWeg, fischMoment, leereFangstellen, wurmEinrichten, wurmStart, wurmStop, wurmTakt, wurmWeg, leereWurmstellen } from "./fischen";
 import { jagdTafel, jagdWaehlen, jagdAbbrechen, jagdStand, jagdTauschen } from "./jagd";
 import { sammelbuchAnmelden } from "./sammelbuch";
-import { gruenderPruefen, gruenderText } from "./gruender";
+import { gruenderPruefen, gruenderText, istGruenderGegenstand } from "./gruender";
 import { GRUENDER } from "../../shared/pets";
 import { jagdAn } from "../../shared/jagd";
 import { handwerkEinrichten, handwerkStart, handwerkStop, handwerkGlut, handwerkTakt, handwerkWeg, handwerkWahl } from "./handwerk";
@@ -115,7 +114,7 @@ export const TELEPORT_PAUSE_MS = Number(process.env.TELEPORT_PAUSE_MS || 5 * 60 
 /* Wegstein (shared/wegstein.ts, Phase 3a): eigene Abklingzeit; das Ziel merkt sich der Server 2 min lang (bis die neue Kampfverbindung steht) – die Kampfwelt (index.ts zoneBetreten) setzt den Helden dorthin,
    nicht an die Stelle, die der Browser meldet */
 /** Abklingzeit von Wegstein, Splitternetz und Schmuck – je Anfrage gelesen, damit der Schalter REISE_OHNE_PAUSE ohne Neustart der Logik greift */
-export const wegsteinPause = (): number => reisePauseMs(process.env.REISE_OHNE_PAUSE, process.env.WEGSTEIN_PAUSE_MS); const wegsteinZuletzt = new Map<string, number>();
+export const wegsteinPause = (nutzer?: string): number => reisePauseMs(process.env.REISE_OHNE_PAUSE, process.env.WEGSTEIN_PAUSE_MS, weltVonKennung(nutzer)); /* Etappen je Welt */ const wegsteinZuletzt = new Map<string, number>();
 /** Teleport-Streuung (Schutz gegen Bots, Nutzer 02.12.): Wegstein/Splitternetz, Reise-Schmuck, Heim, Wachtsiegel und Freund landen zufällig im Bereich 4 × 6 um die Ankunft
  *  (shared/sim.ts ankunftStreuen über den Spielserver, streuenMit). Fähre, Schiffe und Quest-Ankünfte landen genau. Server-Umgebung TELEPORT_STREUEN=aus schaltet es ab. */
 const STREUEN = process.env.TELEPORT_STREUEN !== "aus";
@@ -246,7 +245,8 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       system(ort, `${s.name} ist da.`, s); console.log("Welt:", s.name, "in", ort, "·", spieler.size, "unterwegs");
       { const ich = s; void istAdmin(H.sb, nutzer).then((ja) => { if (!ja || !spieler.has(ich)) return; ich.admin = true; senden(ich, { t: "film", erlaubt: true, ...(ich.welt === WELT_ADMIN ? { studio: true } : {}) }); }); } /* #212 Filmmodus: nur Admins (rpg_admins); in der Admin-Welt gleich an */
       senden(s, { t: "weltid", id: s.welt === WELT_ADMIN ? WELT_ADMIN : "beta" }); /* #212: in welcher Welt der Browser wirklich ist */
-      { const ich = s; void inventarLaden(H.sb, nutzer).then((iv) => { if (!iv || !spieler.has(ich)) return; senden(ich, { t: "inventar", inv: invFuerBrowser(iv.inv) }); if (jagdAn(process.env.JAGD)) { const j = jagdStand(nutzer); if (j) senden(ich, j); } /* Etappe 1: Jagdauftrag beim Anmelden */ { const wo = gruenderPruefen(H.sb, nutzer); if (wo) { senden(ich, { t: "pet", tat: "fund", id: GRUENDER.pet, wo }); senden(ich, { t: "chat", kanal: "system", text: gruenderText(wo), zeit: Date.now() }); } } /* Gründer-Pet (Schalter GRUENDER) */ void sammelbuchAnmelden(nutzer, inventarVon(nutzer)).catch((e) => console.error("Sammelbuch:", (e as Error).message)); /* Sammelbuch: Stand laden, Altbestand einmal */ ich.invAus = inventarHoeren(nutzer, (inv) => senden(ich, { t: "inventar", inv: invFuerBrowser(inv) })); }); } /* das Inventar gehört dem Server (Migration 043) */
+      senden(s, { t: "etappen", an: etappenIn(s.welt === WELT_ADMIN ? "admin" : "beta") }); /* Etappen je Welt (shared/etappen.ts): welche Etappen in dieser Welt gelten */
+      { const ich = s; void inventarLaden(H.sb, nutzer).then((iv) => { if (!iv || !spieler.has(ich)) return; senden(ich, { t: "inventar", inv: invFuerBrowser(iv.inv) }); if (jagdAn(process.env.JAGD, weltVonKennung(nutzer))) { const j = jagdStand(nutzer); if (j) senden(ich, j); } /* Etappe 1: Jagdauftrag beim Anmelden */ { const wo = gruenderPruefen(H.sb, nutzer); if (wo) { senden(ich, { t: "pet", tat: "fund", id: GRUENDER.pet, wo }); senden(ich, { t: "chat", kanal: "system", text: gruenderText(wo), zeit: Date.now() }); } } /* Gründer-Pet (Schalter GRUENDER) */ void sammelbuchAnmelden(nutzer, inventarVon(nutzer)).catch((e) => console.error("Sammelbuch:", (e as Error).message)); /* Sammelbuch: Stand laden, Altbestand einmal */ ich.invAus = inventarHoeren(nutzer, (inv) => senden(ich, { t: "inventar", inv: invFuerBrowser(inv) })); }); } /* das Inventar gehört dem Server (Migration 043) */
       senden(s, { t: "baeume", weg: gefaellte(undefined, weltVonNutzer(nutzer)) }); /* Holzfällerei: welche Bäume gerade Stumpf sind – in der eigenen Welt (Weltzustand je Welt, 07.12.) */
       { const l = haufenVon(nutzer); if (l.length) senden(s, { t: "todeshaufen", liste: l }); const m = meldungNehmen(nutzer); if (m) senden(s, { t: "chat", kanal: "system", text: m, zeit: jetzt }); } /* A3: eigene Todeshaufen (Karte) und die Todesmeldung, falls sie beim Neuladen nicht ankam */
       senden(s, { t: "adern", weg: leereAdern(undefined, weltVonNutzer(nutzer)) }); /* Bergbau: welche Adern gerade leer sind */
@@ -271,7 +271,8 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
         if (!fehler) fehler = anlegen(H.sb, s.nutzer, fach); }
       else if (e.tat === "ablegen" && typeof e.platz === "string") fehler = ablegen(H.sb, s.nutzer, e.platz);
       else if (e.tat === "tauschen") fehler = e.fach !== undefined ? tauschen(H.sb, s.nutzer, Number(e.fach), Number(e.nach)) /* #220: Fach fach ↔ Fach nach (leer: verschieben) */ : tauschenKompakt(H.sb, s.nutzer, Number(e.i), Number(e.j));
-      else if (e.tat === "fallen" && hatFach) { if (s.wx === undefined || s.wy === undefined) fehler = "Erst ein paar Schritte gehen.";
+      else if (e.tat === "fallen" && hatFach) { const f0 = inventarVon(s.nutzer)?.rucksack[fach]; if (s.wx === undefined || s.wy === undefined) fehler = "Erst ein paar Schritte gehen.";
+        else if (f0 && istGruenderGegenstand(fachG(f0))) fehler = "Den Splitterfuchs lässt du nicht zurück."; /* Gründer-Pet: nicht fallen lassen (Leitstelle 03.12.) */
         else { const f = herausnehmen(H.sb, s.nutzer, fach); if (!f) fehler = "Diesen Gegenstand gibt es im Rucksack nicht."; else if ("fehler" in f) fehler = f.fehler; else bodenDazu(s.ort, s.wx, s.wy, f.g, f.n, s.nutzer, FALLEN, Date.now(), f.d); } }
       else if (e.tat === "reisen" && hatFach) { /* #180: einmalige Reise (Wachtsiegel) – prüfen, verbrauchen, versetzen wie Wegstein und Fähre */
         const inv = inventarVon(s.nutzer), f0 = inv && fach >= 0 ? inv.rucksack[fach] : null, f = f0 && !istSchein(fachD(f0)) ? f0 : null /* Etappe 1: Lagerscheine sind nicht benutzbar */, g = f ? fachG(f) : "", R = g && GEGENSTAENDE[g] ? GEGENSTAENDE[g].reise : undefined;
@@ -423,13 +424,13 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       senden(s, { t: "freunde", liste: liste.map((f) => { const o = onlineKonto(f.user_id); return { n: f.handle, online: Boolean(o), ort: o ? o.ort : undefined, kampf: o ? kampfPruefer(f.user_id) : false, zuletzt: o ? null : f.zuletzt }; }) }); }
     else if (e.t === "schmuck") { /* Etappe 1 (Schalter aus): Reise-Schmuck reiben – angelegt (platz) oder aus dem Rucksack (fach), Ziel wählen, eine Ladung, Sprung wie beim Wegstein */
       const ziel = String(e.ziel || "").slice(0, 40), nein = (text: string, rest = 0) => senden(s!, { t: "schmuck", ok: false, ziel, text, rest });
-      if (!etappe1An(process.env.SCHMUCK)) { nein("Das geht noch nicht."); return; }
+      if (!teilAn(1, process.env.SCHMUCK, weltVonKennung(s.nutzer))) { nein("Das geht noch nicht."); return; }
       if (s.gast) { nein("Reisen mit Schmuck geht mit Konto (Menü → Anmelden)."); return; }
       if (ankerholmLaeuft(s.nutzer)) { nein(INSEL_TEXT); return; }
       const inv = inventarVon(s.nutzer), f = inv && Number.isInteger(e.fach) ? inv.rucksack[e.fach as number] : null, g = !inv ? "" : typeof e.platz === "string" ? inv.angelegt[e.platz as Platz] || "" : f ? fachG(f) : "";
       const z = g && REISE_SCHMUCK[g] ? REISE_SCHMUCK[g].ziele.find((x) => x.id === ziel) : undefined; if (!z) { nein(g && REISE_SCHMUCK[g] ? "Dorthin führt dieser Schmuck nicht." : "Damit kann man nicht reisen."); return; }
-      if (reiseKampfGesperrt(process.env.REISE_OHNE_PAUSE) && kampfPruefer(s.nutzer)) { nein("Mitten im Kampf schweigt der Schmuck."); return; }
-      { const rest = (wegsteinZuletzt.get(s.nutzer) || 0) + wegsteinPause() - jetzt; if (rest > 0) { nein(wegsteinPause() <= REISE_SPERRE_MS ? "Du bist noch unterwegs." : `Die Splitter sind noch warm – in ${Math.ceil(rest / 1000)} s geht es wieder.`, rest); return; } }
+      if (reiseKampfGesperrt(process.env.REISE_OHNE_PAUSE, weltVonKennung(s.nutzer)) && kampfPruefer(s.nutzer)) { nein("Mitten im Kampf schweigt der Schmuck."); return; }
+      { const rest = (wegsteinZuletzt.get(s.nutzer) || 0) + wegsteinPause(s.nutzer) - jetzt; if (rest > 0) { nein(wegsteinPause(s.nutzer) <= REISE_SPERRE_MS ? "Du bist noch unterwegs." : `Die Splitter sind noch warm – in ${Math.ceil(rest / 1000)} s geht es wieder.`, rest); return; } }
       const r = reiseNehmen(H.sb, s.nutzer, { platz: e.platz, fach: e.fach }); if (typeof r === "string") { nein(r); return; }
       const nu = s.nutzer, o = reiseStelle(z, (x) => schalter(nu, x)); /* Grauwacht: vor dem Tor, bis die Burg ausgebaut ist */
       wegsteinZuletzt.set(s.nutzer, jetzt); alleStop(s); const q = teleportZiel(H, s.nutzer, o.x, o.y, o.region, true); s.wx = q.x; s.wy = q.y;
@@ -438,10 +439,10 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       if (s.gast) { senden(s, { t: "jagd", fehler: "Jagdaufträge gibt es mit Konto (Menü → Anmelden)." }); return; }
       const tat = String((e as { tat?: unknown }).tat || ""); if (tat === "tafel") jagdTafel(s.nutzer, String((e as { id?: unknown }).id || "").slice(0, 40), { x: s.wx, y: s.wy });
       else if (tat === "tauschen") jagdTauschen(s.nutzer, String((e as { id?: unknown }).id || "").slice(0, 40), { x: s.wx, y: s.wy }); else if (tat === "waehlen") jagdWaehlen(s.nutzer, (e as { nr?: unknown }).nr); else if (tat === "abbrechen") jagdAbbrechen(s.nutzer);
-      else if (tat === "stand" && jagdAn(process.env.JAGD)) { const m = jagdStand(s.nutzer); if (m) senden(s, m); } }
+      else if (tat === "stand" && jagdAn(process.env.JAGD, weltVonKennung(s.nutzer))) { const m = jagdStand(s.nutzer); if (m) senden(s, m); } }
     else if (e.t === "splitterstein") { /* Etappe 1 (Entwurf, Schalter aus): am Stein 250 Splitter binden – danach ist er ein Ziel des Wegsteins */
       const id = String((e as { id?: unknown }).id || "").slice(0, 40), nein = (text: string) => senden(s!, { t: "splitterstein", ok: false, id, text });
-      if (!splitternetzAn(process.env.SPLITTERNETZ)) { nein("Diesen Stein kennt man noch nicht."); return; }
+      if (!splitternetzAn(process.env.SPLITTERNETZ, weltVonKennung(s.nutzer))) { nein("Diesen Stein kennt man noch nicht."); return; }
       if (s.gast) { nein("Splittersteine gibt es mit Konto (Menü → Anmelden)."); return; }
       const st = splitterstein(id), f = bindenPruefen(st, { x: s.wx, y: s.wy }, Boolean(st && steinFreiFuer(s.nutzer, st)), invAnzahl(s.nutzer, "splitter")); if (f) { nein(f); return; }
       const b = bezahlen(H.sb, s.nutzer, "splitter", STEIN_PREIS); if (b) { nein(b); return; }
@@ -452,11 +453,11 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       if (ankerholmLaeuft(s.nutzer)) { nein(INSEL_TEXT); return; } /* #190 */
       const karte = reisekarteFrei(s.nutzer); /* Reisekarte (#102): einmal am Tag ohne Ladung, auch ohne Wegstein */
       if (!karte && invAnzahl(s.nutzer, "wegstein") <= 0) { nein("Du hast keinen Wegstein im Rucksack."); return; }
-      const netz = splitternetzAn(process.env.SPLITTERNETZ), st = netz ? splitterstein(ziel) : undefined; /* Etappe 1 (Entwurf): das Splitternetz statt der alten Ziele */
+      const netz = splitternetzAn(process.env.SPLITTERNETZ, weltVonKennung(s.nutzer)), st = netz ? splitterstein(ziel) : undefined; /* Etappe 1 (Entwurf): das Splitternetz statt der alten Ziele */
       const z = netz ? (st && steinGesetzt(st) ? { id: st.id, name: st.name, x: st.x!, y: st.y!, region: st.region, sperre: st.sperre } : undefined) : wegZiel(ziel); if (!z) { nein(st ? st.sperre : "Diesen Ort kennt der Stein nicht."); return; }
       if (netz ? !steinFreiFuer(s.nutzer, st!) : !wegzielFrei((id) => questStand(s!.nutzer, id), z as WegZiel)) { nein(z.sperre); return; }
-      if (reiseKampfGesperrt(process.env.REISE_OHNE_PAUSE) && kampfPruefer(s.nutzer)) { nein("Mitten im Kampf schweigt der Stein."); return; }
-      { const rest = (wegsteinZuletzt.get(s.nutzer) || 0) + wegsteinPause() - jetzt; if (rest > 0) { nein(wegsteinPause() <= REISE_SPERRE_MS ? "Du bist noch unterwegs." : `Der Stein ist noch warm – in ${Math.ceil(rest / 1000)} s ruft er wieder.`, rest); return; } }
+      if (reiseKampfGesperrt(process.env.REISE_OHNE_PAUSE, weltVonKennung(s.nutzer)) && kampfPruefer(s.nutzer)) { nein("Mitten im Kampf schweigt der Stein."); return; }
+      { const rest = (wegsteinZuletzt.get(s.nutzer) || 0) + wegsteinPause(s.nutzer) - jetzt; if (rest > 0) { nein(wegsteinPause(s.nutzer) <= REISE_SPERRE_MS ? "Du bist noch unterwegs." : `Der Stein ist noch warm – in ${Math.ceil(rest / 1000)} s ruft er wieder.`, rest); return; } }
       const frei = karte && reisekarteNutzen(H.sb, s.nutzer);
       if (!frei && !ladungAbziehen(H.sb, s.nutzer, "wegstein")) { nein("Der Wegstein ist leer. Lade ihn am Bindestein an der Linde in Weidenhain – 2 Splitter je Ladung."); return; }
       wegsteinZuletzt.set(s.nutzer, jetzt); alleStop(s); const q = teleportZiel(H, s.nutzer, z.x, z.y, z.region, true); s.wx = q.x; s.wy = q.y;

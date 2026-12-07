@@ -1020,5 +1020,8 @@
  {"id":"vd_fl_201_169_k26","objekt":"wegrand_bildstock","x":253.5,"y":427.5,"spiegeln":true},
  {"id":"vd_fl_201_169_k27","objekt":"wegrand_zaun_flecht","x":327.65,"y":429.14,"dreh":90},
  {"id":"vd_fl_201_169_k28","objekt":"wegrand_bildstock","x":170.5,"y":431.5,"spiegeln":true},
- {"id":"vd_fl_201_169_k29","objekt":"wegrand_zaun_flecht","x":190.37,"y":433}
+ {"id":"vd_fl_201_169_k29","objekt":"wegrand_zaun_flecht","x":190.37,"y":433},
+ {"id":"splitterstein_grauwacht","objekt":"splitterstein","x":308.5,"y":396.5,"ausbau":"etappe1","ausbau_bis":"splitterstein_grauwacht"},
+ {"id":"splitterstein_grauwacht_gebunden","objekt":"splitterstein_gebunden","x":308.5,"y":396.5,"ausbau":"splitterstein_grauwacht"},
+ {"id":"jagdtafel_grauwacht","objekt":"jagdtafel","x":280.5,"y":346.5,"ausbau":"etappe1"}
 ]

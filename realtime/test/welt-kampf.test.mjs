@@ -51,7 +51,7 @@ try {
   check(await anna.evaluate(() => getComputedStyle(document.querySelector("#ez-tasten")).display !== "none" && getComputedStyle(document.querySelector("#ez-ich")).display !== "none"), "Aktionen 1–4 und Leben/Erfahrung sind eingeblendet");
   await anna.waitForTimeout(1500);
   const sicht = await anna.evaluate(() => { const K = window.EZK; return { banditen: K.z.w.filter((e) => e[3] !== 0 && !e[10] && /^bandit/.test(e[2]) && Math.hypot(K.zone.x0 + e[4] - 6536, K.zone.y0 + e[5] - 6583) < 40).length, schilder: [...K.figuren.values()].map((f) => f.nm.text).sort() }; }); /* Zonen Stufe 2: eine Kampfwelt – gezählt werden die Banditen auf der Lichtung */
-  check(sicht.banditen === 4 && sicht.schilder.filter((t) => t === "Bandit · Lv 1").length >= 4, "Anna sieht die vier Banditen der Lichtung mit „Bandit · Lv 1“ (" + sicht.banditen + ")");
+  check(sicht.banditen === 4 && sicht.schilder.filter((t) => t === "Bandit · Lv 2").length >= 4, "Anna sieht die vier Banditen der Lichtung mit „Bandit · Lv 2“ (Stufe aus den Kampfwerten, gegnerStufe: 6 LP → Lv 2) (" + sicht.banditen + " · " + sicht.schilder.filter((t) => /Bandit/.test(t)).join(", ") + ")");
   check(sicht.schilder.includes("Ben · Lv 2"), "…und Ben mit Name und Stufe aus derselben Simulation: " + sicht.schilder.filter((t) => !/Bandit/.test(t)).join(", "));
   check(await anna.evaluate(() => { const K = window.EZK, i = K.z.w.find((e) => e[0] === K.ichId); return Math.hypot(K.zone.x0 + i[4] - 6536, K.zone.y0 + i[5] - 6583) < 1.6; }), "Anna steht im Kampf dort, wo sie in der Welt stand");
   { const ka = await anna.evaluate(() => document.querySelector("#ez-kampfart b").textContent); check(ka === "Einzelkampf", "Unter der Minimap: „Einzelkampf“ auf der Lichtung (seit 22.11. ist die Banditen-Lichtung Einzelkampf; " + ka + ")"); }
@@ -75,14 +75,10 @@ try {
   check(await anna.evaluate(() => window.EZW.szene.hier === "waldmark"), "Teleport bleibt: auch nachdem der Server die alte Stelle im Kreuzwald gemeldet hat (" + JSON.stringify(STELLE["00000000-0000-0000-0000-00000000a001"]) + ")");
   check(await anna.evaluate(() => Boolean(window.EZK) && window.EZK.zone.karte === "welt"), "Teleport: zurück in der Waldmark – sie gehört zur selben Kampfwelt (dort ohne Gegner)");
   check(await anna.evaluate(() => document.querySelector("#ez-kampfart b").textContent === "Einzelkampf" && !document.querySelector("#ez-kampfart em")), "In der Waldmark: „Einzelkampf“ (Solo, seit 25.11. kein „Sicherer Ort“ mehr), keine Gegneranzahl");
-  /* Die fünf Helden sind nicht mehr wählbar: H öffnet in der Waldmark den Heldeneditor (Aussehen und Startwaffe) */
-  await Promise.all([anna.waitForURL(/held\.html/, { timeout: 15000 }).catch(() => {}), anna.keyboard.press("h")]);
-  check(/held\.html/.test(anna.url()), "H in der Waldmark: Heldeneditor statt Heldenwechsel (" + anna.url() + " · " + (await anna.evaluate(() => [...document.querySelectorAll(".tafel h2, .tafel h1, dialog h2")].map((e) => e.textContent).join("|")).catch(() => "?")) + ")");
+  /* Die Taste H (Heldeneditor) gibt es seit #207 nicht mehr: Das Aussehen ändert man bei Nia im Salon */
   /* Ben läuft durchs Südtor zurück in die Waldmark */
   await ben.goto(B + S + "&wx=6448&wy=6467.5"); await bereit(ben); /* Startstelle über die Adresse – ein Wert im Speicher könnte von der laufenden Seite überschrieben werden */
   check(await ben.evaluate(() => document.querySelector("#ez-kampfart b").textContent) === "Einzelkampf", "Am Südtor im Kreuzwald: „Einzelkampf“");
-  await ben.keyboard.press("h"); await ben.waitForTimeout(600);
-  check(await ben.evaluate(() => document.querySelector("#ez-wahl").hidden && /nur in der Waldmark/.test(document.querySelector("#ez-dorf-hilfe").textContent)), "Im Kreuzwald lässt sich der Held nicht wechseln („nur in der Waldmark“)");
   await ben.keyboard.down("w"); await ben.waitForFunction(() => window.EZW.szene.hier === "waldmark", null, { timeout: 8000 }).catch(() => {}); await ben.waitForTimeout(400); await ben.keyboard.up("w");
   check(await ben.evaluate(() => window.EZW.szene.hier === "waldmark" && window.EZK && window.EZK.eingetreten && window.EZK.bereit), "Durchs Südtor nach Norden: Ben ist nahtlos in der Waldmark und bleibt in derselben Kampfwelt (keine neue Verbindung) (" + await ben.evaluate(() => window.EZW.szene.ort.y.toFixed(1)) + ")");
   /* Gast: der Browser rechnet selbst */
