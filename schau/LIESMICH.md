@@ -49,6 +49,7 @@ Danach im Browser `http://localhost:3000/schau/<name>` öffnen, z. B. `http://lo
 | `binden.html` | 24 s | Splitterbinden am Bindestein: Resonanz, Ladungen, Leuchten (Nacht). |
 | `levelup.html` | 20 s | Stufenaufstieg groß: Lichtsäule, Ringe, Funken, Kranfahrt (mit `ui=1` das Banner). |
 | `bankdialog.html` | 39 s | Echtes Bankfenster, Gespräch mit Agnes (Gesprächskasten), Questbuch-Karte „Der Wegstein“ (mit `ui=1` sichtbar sind Fenster und Dialog; ohne alles aus). |
+| `npc_vergleich.html` | 60 s | Vorschau Umstellung aller NPCs auf den Baukasten: alt links, neu rechts, mit Namen und Dreieckszahl (15 schon umgestellte, 13 Questgeber); die Vergleichsdateien `npcalt.*`/`npcneu.*` in img/figuren-echt3d sind nur dafür da und werden nach der Freigabe entfernt. |
 
 ## Filmsequenzen (Mini-Handlung aus mehreren Einstellungen)
 
