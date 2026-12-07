@@ -567,3 +567,8 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - Sofortmaßnahmen (Bugfix): Pages höchstens 6 Abrufe gleichzeitig, bei 429/503 Pause 20 s bis 5 min (a9a390de2c). Weltdaten, Bilder und Musik kommen von R2, Updates als Pakete (52f8d71bcc).
 - Entscheidung des Nutzers: riftmere.de zieht komplett zu Cloudflare Pages um („dieser Fehler soll nie wieder vorkommen“). Die Domain wechselt die Nameserver von INWX zu Cloudflare. GitHub bleibt Code-Speicher, GitHub Pages bleibt vorerst Rückfall. Auf main wird nichts gelöscht ohne eigenes Okay (B2).
 - **Vollzogen 05.12. abends:** Die Nameserver von riftmere.de stehen auf Cloudflare (becky/vern). riftmere.de und www kommen von Cloudflare Pages (Projekt „riftmere“). welt/, welt3d/ und musik/ werden per 302 an R2 weitergeleitet. Mail (ImprovMX) und die Google-Bestätigung sind übernommen. GitHub Pages bleibt Rückfall. Später aufräumen: riftmere.pages.dev aus Supabase-Redirects und R2-CORS entfernen.
+
+## Spielerfiguren (07.12.)
+- Ausgangslage: Die Spielerfigur hat 82.306 Dreiecke (Mann) bzw. 41.650 (Frau), NPC Mann/Frau 85.348/43.513. Die neuen Gegner haben unter 2.000, die Bosse etwa 3.000.
+- **Neue Spielerfiguren baut der Nutzer selbst.** Zielwerte: Grundkörper ca. 1.200–1.500 Dreiecke, voll ausgerüstet 2.500–4.000. Das vorhandene Skelett bleibt, damit alle Animationen weiter passen.
+- Einbau danach hinter einem Schalter, mit Vergleichsszene (30 Figuren in einer Stadt) und Messung am iPhone. Live erst nach Freigabe durch den Nutzer.
