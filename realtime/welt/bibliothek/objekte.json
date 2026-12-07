@@ -810,7 +810,7 @@
    "spiegelbar": true,
    "herkunft": "fabrik/assets/objekt.baum.laub (Meshy „Verdant Twist“), gerendert mit fabrik/baum_render.py, Krone umgefärbt von werkzeug/welt/baum_bilder.py",
    "modell3d": {
-    "url": "img/objekte3d/baum-laub.glb",
+    "url": "img/objekte3d/deko/baum-deko-laub.glb",
     "farbton": 14,
     "saett": 0.95,
     "hell": 0.8
@@ -845,7 +845,7 @@
    "spiegelbar": true,
    "herkunft": "fabrik/assets/objekt.baum.laub (Meshy „Verdant Twist“), gerendert mit fabrik/baum_render.py, Krone umgefärbt von werkzeug/welt/baum_bilder.py",
    "modell3d": {
-    "url": "img/objekte3d/baum-laub.glb",
+    "url": "img/objekte3d/deko/baum-deko-laub.glb",
     "farbton": 0,
     "saett": 1.0,
     "hell": 1.0
@@ -880,7 +880,7 @@
    "spiegelbar": true,
    "herkunft": "fabrik/assets/objekt.baum.laub (Meshy „Verdant Twist“), gerendert mit fabrik/baum_render.py, Krone umgefärbt von werkzeug/welt/baum_bilder.py",
    "modell3d": {
-    "url": "img/objekte3d/baum-laub.glb",
+    "url": "img/objekte3d/deko/baum-deko-laub.glb",
     "farbton": 32,
     "saett": 0.8,
     "hell": 0.78
@@ -915,7 +915,7 @@
    "spiegelbar": true,
    "herkunft": "fabrik/assets/objekt.baum.laub (Meshy „Verdant Twist“), gerendert mit fabrik/baum_render.py, Krone umgefärbt von werkzeug/welt/baum_bilder.py",
    "modell3d": {
-    "url": "img/objekte3d/baum-laub.glb",
+    "url": "img/objekte3d/deko/baum-deko-laub.glb",
     "farbton": -48,
     "saett": 1.1,
     "hell": 0.95
@@ -948,7 +948,10 @@
    "durchscheinend": true,
    "interaktion": null,
    "spiegelbar": true,
-   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar"
+   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar",
+   "modell3d": {
+    "url": "img/objekte3d/deko/baum-deko-tanne.glb"
+   }
   },
   {
    "id": "stil_tanne_02",
@@ -972,7 +975,10 @@
    "durchscheinend": true,
    "interaktion": null,
    "spiegelbar": true,
-   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar"
+   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar",
+   "modell3d": {
+    "url": "img/objekte3d/deko/baum-deko-tanne.glb"
+   }
   },
   {
    "id": "stil_busch_01",
@@ -996,7 +1002,10 @@
    "durchscheinend": false,
    "interaktion": null,
    "spiegelbar": true,
-   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar"
+   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar",
+   "modell3d": {
+    "url": "img/objekte3d/deko/busch-deko-rund.glb"
+   }
   },
   {
    "id": "stil_busch_02",
@@ -1020,7 +1029,10 @@
    "durchscheinend": false,
    "interaktion": null,
    "spiegelbar": true,
-   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar"
+   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar",
+   "modell3d": {
+    "url": "img/objekte3d/deko/busch-deko-hoch.glb"
+   }
   },
   {
    "id": "dorf_marktstand_01",
@@ -1576,7 +1588,10 @@
    "durchscheinend": true,
    "interaktion": null,
    "spiegelbar": true,
-   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar"
+   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar",
+   "modell3d": {
+    "url": "img/objekte3d/deko/baum-deko-birke.glb"
+   }
   },
   {
    "id": "stil_schilf_01",
@@ -1642,7 +1657,11 @@
    "durchscheinend": true,
    "interaktion": null,
    "spiegelbar": true,
-   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar"
+   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar",
+   "modell3d": {
+    "url": "img/objekte3d/deko/baum-deko-tot.glb",
+    "wind": 0.05
+   }
   },
   {
    "id": "stil_erle_tot_02",
@@ -1666,7 +1685,11 @@
    "durchscheinend": true,
    "interaktion": null,
    "spiegelbar": true,
-   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar"
+   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar",
+   "modell3d": {
+    "url": "img/objekte3d/deko/baum-deko-tot.glb",
+    "wind": 0.05
+   }
   },
   {
    "id": "stil_moorlicht_01",
@@ -1856,7 +1879,13 @@
    "durchscheinend": true,
    "interaktion": null,
    "spiegelbar": true,
-   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar"
+   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar",
+   "modell3d": {
+    "url": "img/objekte3d/deko/baum-deko-laub.glb",
+    "farbton": 6,
+    "saett": 0.95,
+    "hell": 0.95
+   }
   },
   {
    "id": "stil_apfel_02",
@@ -1880,7 +1909,13 @@
    "durchscheinend": true,
    "interaktion": null,
    "spiegelbar": true,
-   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar"
+   "herkunft": "erzeugt von werkzeug/welt/baum.py ohne Bildvorlage – frei verwendbar",
+   "modell3d": {
+    "url": "img/objekte3d/deko/baum-deko-laub.glb",
+    "farbton": 6,
+    "saett": 0.95,
+    "hell": 0.95
+   }
   },
   {
    "id": "wald_meiler_01",
@@ -8499,7 +8534,7 @@
    "spiegelbar": true,
    "herkunft": "fabrik/assets/objekt.baum.laub (Meshy „Verdant Twist“), gerendert mit fabrik/baum_render.py, Krone umgefärbt von werkzeug/welt/baum_bilder.py",
    "modell3d": {
-    "url": "img/objekte3d/baum-laub.glb",
+    "url": "img/objekte3d/deko/baum-deko-laub.glb",
     "farbton": -12,
     "saett": 0.8,
     "hell": 0.9
@@ -8529,7 +8564,7 @@
    "spiegelbar": true,
    "herkunft": "fabrik/assets/objekt.baum.laub (Meshy „Verdant Twist“), gerendert mit fabrik/baum_render.py, Krone umgefärbt von werkzeug/welt/baum_bilder.py",
    "modell3d": {
-    "url": "img/objekte3d/baum-laub.glb",
+    "url": "img/objekte3d/deko/baum-deko-laub.glb",
     "farbton": -32,
     "saett": 1.05,
     "hell": 1.02
@@ -8559,7 +8594,7 @@
    "spiegelbar": true,
    "herkunft": "fabrik/assets/objekt.baum.laub (Meshy „Verdant Twist“), gerendert mit fabrik/baum_render.py, Krone umgefärbt von werkzeug/welt/baum_bilder.py",
    "modell3d": {
-    "url": "img/objekte3d/baum-laub.glb",
+    "url": "img/objekte3d/deko/baum-deko-laub.glb",
     "farbton": -70,
     "saett": 1.0,
     "hell": 0.85
@@ -8589,7 +8624,7 @@
    "spiegelbar": true,
    "herkunft": "fabrik/assets/objekt.baum.laub (Meshy „Verdant Twist“), gerendert mit fabrik/baum_render.py, Krone umgefärbt von werkzeug/welt/baum_bilder.py",
    "modell3d": {
-    "url": "img/objekte3d/baum-laub.glb",
+    "url": "img/objekte3d/deko/baum-deko-laub.glb",
     "farbton": 20,
     "saett": 0.85,
     "hell": 0.62
@@ -8619,7 +8654,7 @@
    "spiegelbar": true,
    "herkunft": "fabrik/assets/objekt.baum.tot (Meshy „Twisted Sentinel“), gerendert mit fabrik/baum_render.py",
    "modell3d": {
-    "url": "img/objekte3d/baum-tot.glb",
+    "url": "img/objekte3d/deko/baum-deko-tot.glb",
     "wind": 0.05
    }
   },

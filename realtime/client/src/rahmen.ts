@@ -6,7 +6,7 @@
  */
 import { uz } from "./uimass";
 import { mengenFenster } from "./mengenfenster";
-import { rucksackRezepte, benutzenHinweis, type Rezept } from "../../shared/handwerk";
+import { rucksackRezepte, rucksackRezepteFuer, benutzenHinweis, type Rezept } from "../../shared/handwerk";
 import { skillPlus } from "../../shared/wirkungen";
 import { BERUFE } from "../../shared/berufe";
 import { questStandB, questpunkte, questVerfolgt, questVerfolgen, handwerkBitten, wegsteinReiben } from "./welt";
@@ -171,6 +171,9 @@ const PLATZBILD: Record<Platz, string> = {
   kopf: SVG('<path d="M5 14c0-5 3-9 7-9s7 4 7 9v5h-4l-1-5h-4l-1 5H5z"/><path d="M9 10h6"/>'), beine: SVG('<path d="M7 3h10l1 7-2 11h-3l-1-9-1 9H8L6 10z"/>'),
   waffe: SVG('<path d="M5 19 15.5 8.5M14 5l5 5M12.5 6.5l5 5M6.5 15.5l2 2M4 20l2-2"/>'),
   brust: SVG('<path d="M8 4 4 7l2 4 2-1v10h8V10l2 1 2-4-4-3c-1 1.5-2.4 2-4 2s-3-.5-4-2z"/>'), nebenhand: SVG('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/>'),
+  /* Etappe 1 (hinter dem Schalter): Hals und Ring – Zeichen vorläufig, die Oberfläche gestaltet das Ausrüstungsfenster; Hände und Füße bleiben unsichtbar */
+  hals: SVG('<path d="M6 4c0 6 3 9 6 9s6-3 6-9"/><circle cx="12" cy="16.5" r="3"/>'), ring: SVG('<circle cx="12" cy="14" r="5.5"/><path d="M10 6.5 12 4l2 2.5"/>'),
+  haende: SVG('<path d="M8 20v-8l-2-3 1-2 3 3V5h2v6h1V4h2v7h1V6h2v9l-2 5z"/>'), fuesse: SVG('<path d="M8 4h4v9l6 3v3H6z"/>'),
 };
 function eigeneTasche(art: "rucksack" | "ausruestung", zu: () => void, ohneReiter = false): void {
   const inv = inventar(), menge = (wo: string) => (wo.startsWith("r") ? (inv.anzahl || [])[Number(wo.slice(1))] || 1 : 1), feld = (g: string | undefined, wo: string, platz?: Platz) => `<button type="button" class="ifeld${g ? " voll s-" + GEGENSTAENDE[g].seltenheit : ""}" data-wo="${wo}"${g ? ` data-g="${g}"` : ""} aria-label="${g ? GEGENSTAENDE[g].name : platz ? PLAETZE.find((p) => p.id === platz)!.name + " (leer)" : "leer"}">
@@ -217,6 +220,8 @@ function dingAktionen(wo: string, g: string): { kopf: string; farbe?: string; a:
   if (g === REISEKARTE) a.push({ text: "Reisen", sym: "🗺", tat: () => setTimeout(() => wegsteinMenue(true), 0) }); /* Phase 9 (#102): einmal am Tag frei – der Server weiß, ob heute noch */
   if (imRucksack && g === "wegstein") a.push({ text: "Reiben", sym: "✨", tat: () => setTimeout(wegsteinMenue, 0) /* erst nach dem Schließen dieses Menüs */ });   /* Phase 3a: Ziele wählen, der Server reist */
   if (imRucksack && !G.platz && !G.trank && !G.reise && g !== "splitter" && g !== "wegstein" && !petAusGegenstand(g)) a.push({ text: "Benutzen", sym: "✋", tat: () => { benutzen({ wo, g }); chatSystem(`${G.name} benutzen mit … (Werkstatt oder Gegenstand antippen)`); } });
+  if (imRucksack && inventarAmServer()) { const eigen = rucksackRezepteFuer(g); /* #221: aus dem Gegenstand allein (Flachs → Sehne drehen) – der erste Klick bleibt „Benutzen“ */
+    if (eigen.length) a.push({ text: eigen.length === 1 && eigen[0].ergebnis === "bogensehne" ? "Sehne drehen" : "Herstellen", sym: "🧵", tat: () => setTimeout(() => herstellAuswahl(eigen), 0) }); }
   const d = imRucksack ? (inventar().daten || [])[Number(wo.slice(1))] : (inventar().angelegtD || {})[wo as Platz]; /* #79 / #197: Daten des Exemplars */
   a.push({ text: "Untersuchen", sym: "🔍", tat: () => untersuchen(g, () => { /* zurück */ }, () => { /* zu */ }, d) });
   if (imRucksack && inventarAmServer() && ablegbar(g, d)) a.push({ text: "Fallen lassen", sym: "⬇️", tat: () => { if (!fallenGeschuetzt(g, d)) { fallenLassen(Number(wo.slice(1))); return; } /* wertvoll: erst bestätigen */
@@ -233,6 +238,9 @@ function wegsteinMenue(karte = false): void { const l = (inventar().ladungen || 
 function zusammensetzen(a: string, b: string): void {
   /* #221: in beiden Richtungen (Messer auf Stamm = Stamm auf Messer): alle Rucksack-Rezepte mit a und b als Zutat oder Werkzeug (shared/handwerk.ts) */
   const rs = rucksackRezepte(a, b); if (!rs.length) { chatSystem(benutzenHinweis(a, b)); return; } /* #221 Bugfix: sagen, was geht */
+  herstellAuswahl(rs); }
+/** Herstell-Auswahl über dem Chat für Rucksack-Rezepte (Schnitzen, Spannen, Sehne drehen): wie viele, bei mehreren Ergebnissen welches */
+function herstellAuswahl(rs: Rezept[]): void {
   const inv = inventar(), hat = (g: string) => inv.rucksack.reduce((n, x, i) => n + (x === g ? (inv.anzahl && inv.anzahl[i]) || 1 : 0), 0);
   const L = skillStand((inv.berufe || {}).handwerk || 0).L, wie = (r: Rezept) => Math.min(...r.zutaten.map((z) => Math.floor(Math.max(...z.g.map(hat)) / z.n)));
   const erg = rs.map((r) => { const G = GEGENSTAENDE[r.ergebnis]; return { id: r.id, name: G ? G.name : r.ergebnis, bild: G && G.bild, zeile: `${r.xp} XP · ${r.ticks} Ticks`, hoechstens: Math.max(1, wie(r)), zu: (r.beruf ? skillStand((inv.berufe || {})[r.beruf] || 0).L : L) < r.level ? `Level ${r.level}` : undefined }; });

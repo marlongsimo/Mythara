@@ -63,6 +63,8 @@ export async function dingTat(sb: Sb, nutzer: string, ort: string, id: string, w
 export async function untersucht(sb: Sb, nutzer: string, typ: string, wx: number | undefined, wy: number | undefined): Promise<void> { motorEreignis(sb, nutzer, { art: "untersuchen", ziel: typ, x: wx, y: wy }); }
 /** Ein Gegner wurde besiegt (die Sim meldet den, der am meisten Schaden gemacht hat) */
 export function erlegt(nutzer: string, typ: string): void { statZaehlen("sieg", typ); /* #217 */ const sb = sbJe.get(nutzer); if (sb) motorEreignis(sb, nutzer, { art: "erlegen", typ }); }
+/** Etappe 1: Jagdauftrag angenommen bzw. abgeschlossen (server/src/jagd.ts) – für Quests wie „Für die Wacht“ */
+export function jagdQuest(nutzer: string, art: "jagd_angenommen" | "jagd_fertig"): void { const sb = sbJe.get(nutzer); if (sb) motorEreignis(sb, nutzer, { art }); }
 /** Ein Angriff traf eine Zielscheibe (index.ts, Kampfwelt) */
 export function getroffen(nutzer: string, ziel: string, waffe: string): void { const sb = sbJe.get(nutzer); if (sb && (waffe === "nah" || waffe === "fern" || waffe === "magie")) motorEreignis(sb, nutzer, { art: "treffen", ziel, waffe }); }
 /** Darf der Spieler an der Zielscheibe üben? Schalter „zielscheibe_frei“ oder ein Questschritt, der Treffer verlangt */
@@ -85,6 +87,6 @@ HANDWERK_QUEST.pruefen = (nutzer, r) => motorSperre(nutzer, "herstellen", r.id, 
 HANDWERK_QUEST.schalter = (nutzer, id) => schalterAn(nutzer, id);   /* Werkstätten mit Quest-Schalter (Bindestein an der Linde nach B1) */
 HANDWERK_QUEST.weiter = (nutzer, r) => { const q = QUESTS.find((x) => x.id === r.quest); if (!q) return false; const st = qStand(nutzer, q.id);
   return q.schritte.some((S) => S.ereignis.art === "herstellen" && S.ereignis.rezept === r.id && QB.moeglich(q, st, S.id)); };
-HANDWERK_QUEST.fertig = (nutzer, r) => { const sb = sbJe.get(nutzer); if (sb) motorEreignis(sb, nutzer, { art: "herstellen", rezept: r.id }); };
+HANDWERK_QUEST.fertig = (nutzer, r) => { const sb = sbJe.get(nutzer); if (sb) motorEreignis(sb, nutzer, { art: "herstellen", rezept: r.wie || r.id /* #221: Rucksack-Weg zählt wie die Werkbank */ }); };
 /** Nur für Tests: Speicher leeren */
 export function questsVergessen(): void { motorVergessen(); hoerer.clear(); }

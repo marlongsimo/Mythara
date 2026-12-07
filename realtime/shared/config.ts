@@ -144,6 +144,7 @@ export interface MonsterDef { name: string; /** angezeigte Stufe – mit Werten 
   v2?: GegnerV3;
   /** Untersuchen (Bestiarium): kurzer Text über das Wesen */
   info?: string;
+  /** Jagdaufträge (Etappe 1, shared/jagd.ts): Menge je Auftrag (min … max), aus: nie als Auftrag; Lohn je Abschuss (fehlt: aus der Stufe) – trägt Integration ein */ jagd?: { min: number; max: number; aus?: boolean; splitter?: number; marken?: number };
   fest?: boolean; unsichtbar?: boolean; /** Zielscheibe: unverwundbar, greift nicht an, keine Beute; Treffer melden sich als Ereignis „treffer“ (Phase 2) */ zielscheibe?: boolean;
   /** #190 Übungspuppe (Ankerholm): eine Zielscheibe, die nur diese Kampfart trifft – andere Angriffe gehen ins Leere („spürt nur …“) */ nurArt?: "nah" | "fern" | "magie"; brut?: { art: string; takt: number; max: number; gesamt: number };
   spezial?: { name: string; laden: number; alle: number; radius: number; reich: number; schaden: [number, number]; art: Schadensart; bild?: string; mass?: [number, number, number] } }
@@ -435,7 +436,7 @@ Object.assign(MONSTER, {
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [18, 35] }] }, { wurf: [{ g: "wachtstein", chance: 25 }] }, { wurf: [{ g: "erz_schwarzeisen", chance: 10, anzahl: [1, 2] }] }, { wurf: [{ g: "@selten", chance: 100 / 80 }] }] },
   /** Der Graue Hauptmann: Mini-Boss, Stufe 52, Geist in Wachtrüstung (Gruft, Instanz – shared/bosse.ts) */
   grauer_hauptmann: { name: "Der Graue Hauptmann", stufe: 52, bild: "img/echtzeit/bandit.webp", hoehe: 135, lp: 260, tempo: 3.0, angriffswert: { nah: 60, fern: 0, magie: 0 }, abwehr: { nah: 60, fern: 55, magie: 45 }, r: 0.55, untot: true, boss: true, wiederkehr: 600,
-    angriff: { name: "Geisterklinge", art: "nah", schaden: [1, 15], takt: 2.5, reich: 1.9, aushol: 0 },
+    angriff: { name: "Glefe", art: "nah", schaden: [1, 15], takt: 2.5, reich: 1.9, aushol: 0 },
     v2: { staerke: 100, geschick: 70, defense: 60, magie: 40, staerkeBonus: 30, ticks: 5, abwehr: { nah: 30, fern: 30, magie: -5 } /* #178: schwach gegen Magie */ },
     info: "Der letzte Hauptmann von Grauwacht. Er hat seine Wacht nie beendet – und lässt die Toten nicht ruhen.",
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [150, 300] }] }, { wurf: [{ g: "wachtstein", chance: 100, anzahl: [2, 4] }] }, { wurf: [{ g: "seelenlicht", chance: 40, anzahl: [3, 6] }] }, { wurf: [{ g: "@selten", chance: 100 / 12 }, { g: "@episch", chance: 100 / 48 }, { g: "@legendaer", chance: 100 / 600 }] }] },
@@ -687,6 +688,13 @@ export const trefferchance = (a: number, d: number) => (a > d ? 1 - (d + 2) / (2
    ein von Hand gesetztes stufe zählt nicht mehr, sobald der Gegner Werte (v2) hat. Nur die Anzeige; das Gleichgewicht bleibt. ───────── */
 /** Stufe eines Gegners: aus seinen Werten; lp = sein Höchstleben (die Quest-Fassung eines Bosses hat weniger – Schnappschuss: max); ohne v2 die gesetzte Stufe */
 export const stufeVon = (art: string, lp?: number): number => { const M = MONSTER[art]; if (!M) return 1; return M.v2 ? gegnerStufe(M.v2, lp ?? M.lp) : M.stufe ?? 1; };
+/** Aggro wie in OSRS (Entscheidung des Nutzers 02.12.): ein Gegner greift einen Helden in der offenen Welt nur von selbst an, wenn dessen Kampfstufe höchstens doppelt
+ *  so hoch ist wie seine eigene Stufe. Bosse (und Instanzen, sim.ts) ausgenommen; aggressiv: false bleibt friedlich; aggroBisLevel gilt zusätzlich (strengere Grenze);
+ *  die Mooshocker nach „Der stille Rain“ (aggressivNach) greifen weiter unabhängig vom Level an. Zurück: bis zu welcher Kampfstufe er von selbst angreift (0 = nie, Infinity = immer) */
+export function aggroBisStufe(art: string): number { const M = MONSTER[art]; if (!M || M.aggressiv === false) return 0; if (M.boss) return Infinity;
+  const os = 2 * Math.max(1, Math.round(M.stufe ?? stufeVon(art))); return M.aggroBisLevel ? Math.min(os, M.aggroBisLevel - 1) : os; }
+/** Greift diese Gegnerart einen Helden dieser Kampfstufe von selbst an? */
+export const aggroGegen = (art: string, heldenlevel: number): boolean => heldenlevel <= aggroBisStufe(art);
 /* die gesetzte Stufe bleibt als planStufe (Stufe des Gebiets im Konzept, für die Planung und die Inhaltstests) */
 for (const art of Object.keys(MONSTER)) { const M = MONSTER[art]; if (M.v2) { M.planStufe = M.stufe; M.stufe = stufeVon(art); } }
 /* ───── Ausgabe 1: Gegnerfamilien für die Quest-Waffen (gegen: wild / untot, Quests 9d3174ba2). Hier gesetzt und nicht im Eintrag selbst –
@@ -709,3 +717,59 @@ const LEGENDAER_DROPS: [string[], string, number, boolean?][] = [
 ];
 for (const [arten, g, eins, stark] of LEGENDAER_DROPS) for (const art of arten) { const M = MONSTER[art]; if (!M) throw new Error("LEGENDAER_DROPS: unbekannter Gegner " + art);
   (M.drops ??= []).push({ ...(stark ? { stark: true } : {}), wurf: [{ g, chance: 100 / eins }] }); }
+/* ───── #226 Beutetabellen (Konzept doku/konzepte/beutetabellen.md, vom Nutzer abgesegnet 1.12.): je Gegner und Seltenheit 2–4 feste Gegenstände.
+   Der allgemeine Zufallswurf („@selten“, „@episch:Bogen“ …) entfällt: jeder Platzhalter in den drops (auch aus LEGENDAER_DROPS) wird durch die Teile
+   der Tabelle ersetzt – im selben Wurf, die Gesamtchance bleibt und verteilt sich gleichmäßig (1 : 256 mit 2 Teilen → je 1 : 512).
+   Fehlt einem Gegner mit Platzhalter die Tabelle (oder umgekehrt), bricht das Laden ab – so rutscht kein Zufallswurf durch (Test beutetabellen). ───── */
+export const BEUTE_TABELLE: Record<string, Partial<Record<"selten" | "episch" | "legendaer" | "mythisch", string[]>>> = {
+  wegelagerer_schleuder: { selten: ["mondkurzbogen", "mondlangbogen"] },
+  wegelagerer_knueppel: { selten: ["sternbrecher", "jaegerkapuze_selten", "jaegerhose_selten"] },
+  steinschlucker: { selten: ["eisenwachthelm", "eisenbeinschienen", "sternbrecher"] },
+  strandraeuber_saebel: { selten: ["eidschwert", "eiddolch"] },
+  strandraeuber_armbrust: { selten: ["sternarmbrust", "jaegerkapuze_selten"] },
+  riesenkrabbe: { selten: ["eisenwacht", "eisenbeinschienen", "eisenwachthelm"] },
+  mangrovenlurch: { selten: ["jaegerwams_selten", "jaegerhose_selten", "magierkapuze_selten"] },
+  graupelz: { selten: ["jaegerwams_selten", "jaegerhose_selten", "jaegerkapuze_selten"], episch: ["jaegerwams_episch", "jaegerkapuze_episch", "mondkurzbogen_episch"] },
+  rudelfuehrer: { selten: ["jaegerkapuze_selten", "jaegerwams_selten", "mondkurzbogen"] },
+  rabenpriester_akoluth: { selten: ["mondkurzbogen", "mondlangbogen", "magierkapuze_selten"], episch: ["mondkurzbogen_episch", "mondlangbogen_episch"] },
+  deserteur_armbrust: { selten: ["sternarmbrust", "jaegerhose_selten"] },
+  wiedergaenger: { selten: ["eidschwert", "eisenwachthelm", "eisenwacht"] },
+  deserteur_schwert: { selten: ["eidschwert", "eidzweihaender", "eisenbeinschienen"] },
+  steppenwolf: { selten: ["jaegerhose_selten", "jaegerkapuze_selten"] },
+  rabenpriester_akoluth_speer: { selten: ["sterndorn", "magierrobe_selten"], episch: ["sterndorn_episch", "magierrock_episch"] },
+  schlickkrebs: { selten: ["eisenwacht", "eisenbeinschienen", "eiddolch"] },
+  splitterreiher: { selten: ["mondlangbogen", "jaegerkapuze_selten", "magierkapuze_selten"] },
+  karawanenraeuber_bogen: { selten: ["mondkurzbogen", "sternarmbrust", "jaegerwams_selten"], episch: ["mondkurzbogen_episch", "sternarmbrust_episch", "jaegerhose_episch"], legendaer: ["mondkurzbogen_legendaer", "mondlangbogen_legendaer", "jaegerwams_legendaer"] },
+  eissplitter_waechter: { legendaer: ["magierrobe_legendaer", "magierkapuze_legendaer", "sternenszepter_legendaer"] },
+  glutgeist: { selten: ["sternenszepter", "magierrobe_selten", "magierrock_selten"], legendaer: ["sternenszepter_legendaer", "magierrock_legendaer", "magierkapuze_legendaer"] },
+  ockerhyaene: { selten: ["jaegerhose_selten", "jaegerwams_selten"], legendaer: ["jaegerhose_legendaer", "jaegerkapuze_legendaer"] },
+  glutskorpion: { selten: ["eiddolch", "sterndorn", "jaegerhose_selten"], legendaer: ["eiddolch_legendaer", "sterndorn_legendaer"] },
+  klippenadler: { selten: ["mondlangbogen", "mondkurzbogen"], legendaer: ["mondlangbogen_legendaer", "jaegerkapuze_legendaer"] },
+  hochlandwidder: { selten: ["jaegerwams_selten", "jaegerkapuze_selten", "eisenwachthelm"], legendaer: ["jaegerwams_legendaer", "jaegerhose_legendaer"] },
+  karawanenraeuber_saebel: { selten: ["eidschwert", "eiddolch", "jaegerwams_selten"], episch: ["eidschwert_episch", "eiddolch_episch"], legendaer: ["eidschwert_legendaer", "eiddolch_legendaer", "jaegerhose_legendaer"] },
+  kerkermeister: { selten: ["sterndorn", "eisenbeinschienen"], episch: ["sterndorn_episch", "eisenwachthelm_episch"], legendaer: ["sterndorn_legendaer", "magierrobe_legendaer", "magierrock_legendaer"] },
+  grabwaechter: { selten: ["eisenwachthelm", "eisenbeinschienen", "sternbrecher"], legendaer: ["eisenwachthelm_legendaer", "eisenbeinschienen_legendaer", "sternbrecher_legendaer"] },
+  federmutter: { selten: ["mondkurzbogen", "mondlangbogen", "jaegerkapuze_selten", "jaegerwams_selten"], legendaer: ["mondlangbogen_legendaer", "mondkurzbogen_legendaer", "jaegerkapuze_legendaer"] },
+  hochlandbaer: { selten: ["jaegerwams_selten", "jaegerhose_selten", "eidzweihaender"], legendaer: ["jaegerwams_legendaer", "jaegerhose_legendaer", "eidzweihaender_legendaer"] },
+  wrackkapitaen: { selten: ["eidschwert", "eiddolch", "sternarmbrust"], episch: ["eidschwert_episch", "sternarmbrust_episch", "jaegerkapuze_episch"], legendaer: ["eidschwert_legendaer", "sternarmbrust_legendaer", "eiddolch_legendaer"] },
+  turmwaechter: { selten: ["sternarmbrust", "eisenwacht", "sternenszepter"], episch: ["sternarmbrust_episch", "sternenszepter_episch", "eisenwacht_episch"], legendaer: ["sternarmbrust_legendaer", "eisenwacht_legendaer", "eisenwachthelm_legendaer"] },
+  frostwolf: { selten: ["jaegerkapuze_selten", "jaegerhose_selten"], legendaer: ["jaegerkapuze_legendaer", "jaegerwams_legendaer"] },
+  drakling: { selten: ["eisenwacht", "eidschwert", "mondkurzbogen"], episch: ["eisenwacht_episch", "eisenbeinschienen_episch", "eidschwert_episch"], legendaer: ["eisenwacht_legendaer", "eidschwert_legendaer"] },
+  tundraelch: { selten: ["jaegerwams_selten", "jaegerhose_selten"], legendaer: ["jaegerhose_legendaer", "jaegerwams_legendaer", "mondlangbogen_legendaer"], mythisch: ["jaegerwams_mythisch", "jaegerhose_mythisch", "jaegerkapuze_mythisch"] },
+  bergtroll: { selten: ["sternbrecher", "eidzweihaender", "eisenbeinschienen"], episch: ["sternbrecher_episch", "eidzweihaender_episch", "eisenwacht_episch"], legendaer: ["sternbrecher_legendaer", "eidzweihaender_legendaer", "eisenbeinschienen_legendaer"], mythisch: ["sternbrecher_mythisch", "eidzweihaender_mythisch", "eisenwacht_mythisch"] },
+  tjark: { selten: ["eidzweihaender", "eidschwert", "eisenwachthelm"], episch: ["eidzweihaender_episch", "eisenbeinschienen_episch", "eisenwachthelm_episch"], legendaer: ["eidzweihaender_legendaer", "eidschwert_legendaer", "eisenwachthelm_legendaer"] },
+  eisgolem: { selten: ["eisenwachthelm", "eisenwacht", "eisenbeinschienen", "sternbrecher"], episch: ["eisenwachthelm_episch", "eisenwacht_episch", "eisenbeinschienen_episch"], legendaer: ["eisenwachthelm_legendaer", "eisenwacht_legendaer"], mythisch: ["eisenwachthelm_mythisch", "eisenbeinschienen_mythisch", "eisenwacht_mythisch"] },
+  grauer_hauptmann: { selten: ["eidschwert", "eisenwacht", "eisenwachthelm"], episch: ["eidschwert_episch", "eisenwacht_episch", "eisenbeinschienen_episch", "eisenwachthelm_episch"], legendaer: ["eidschwert_legendaer", "eisenwacht_legendaer", "eisenbeinschienen_legendaer"], mythisch: ["eidschwert_mythisch", "eisenwacht_mythisch", "eisenwachthelm_mythisch", "eisenbeinschienen_mythisch"] },
+  oberster_rabenpriester: { selten: ["sternenszepter", "magierrobe_selten", "magierkapuze_selten"], episch: ["sternenszepter_episch", "magierrobe_episch", "magierrock_episch"], legendaer: ["sternenszepter_legendaer", "magierrobe_legendaer", "magierrock_legendaer"], mythisch: ["sternenszepter_mythisch", "magierrobe_mythisch", "magierrock_mythisch", "magierkapuze_mythisch"] },
+  sandmutter: { selten: ["sterndorn", "sternbrecher", "eiddolch"], episch: ["sterndorn_episch", "sternbrecher_episch", "eiddolch_episch"], legendaer: ["sterndorn_legendaer", "sternbrecher_legendaer"], mythisch: ["sterndorn_mythisch", "sternbrecher_mythisch", "eidzweihaender_mythisch", "eiddolch_mythisch"] },
+  frostwitwe: { episch: ["sternenszepter_episch", "magierrobe_episch", "magierrock_episch", "magierkapuze_episch"], legendaer: ["sternenszepter_legendaer", "magierrobe_legendaer", "magierrock_legendaer", "magierkapuze_legendaer"], mythisch: ["sternenszepter_mythisch", "magierrobe_mythisch", "magierrock_mythisch", "magierkapuze_mythisch"] },
+  sturmschwinge: { episch: ["mondlangbogen_episch", "mondkurzbogen_episch", "sternarmbrust_episch", "jaegerwams_episch"], legendaer: ["mondlangbogen_legendaer", "mondkurzbogen_legendaer", "sternarmbrust_legendaer", "jaegerhose_legendaer"], mythisch: ["mondlangbogen_mythisch", "mondkurzbogen_mythisch", "sternarmbrust_mythisch", "jaegerwams_mythisch"] },
+  grumhold: { episch: ["eidzweihaender_episch", "sternbrecher_episch", "eisenwacht_episch", "eisenbeinschienen_episch"], legendaer: ["eidzweihaender_legendaer", "sternbrecher_legendaer", "eisenwacht_legendaer", "eisenwachthelm_legendaer"], mythisch: ["eidzweihaender_mythisch", "sternbrecher_mythisch", "eisenwacht_mythisch", "eisenbeinschienen_mythisch"] },
+};
+for (const [art, M] of Object.entries(MONSTER)) for (const d of M.drops || []) {
+  if (!d.wurf.some((w) => w.g.startsWith("@"))) continue;
+  const T = BEUTE_TABELLE[art]; if (!T) throw new Error("BEUTE_TABELLE: Platzhalter ohne Tabelle bei " + art);
+  d.wurf = d.wurf.flatMap((w) => { if (!w.g.startsWith("@")) return [w]; const s = w.g.slice(1).split(":")[0] as keyof typeof T, teile = T[s];
+    if (!teile || !teile.length) throw new Error(`BEUTE_TABELLE: ${art} hat keine Teile für ${s}`);
+    return teile.map((g) => ({ ...w, g, chance: w.chance / teile.length })); }); }
+for (const art of Object.keys(BEUTE_TABELLE)) if (!MONSTER[art]) throw new Error("BEUTE_TABELLE: unbekannter Gegner " + art);

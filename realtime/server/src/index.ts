@@ -9,29 +9,34 @@
  *
  * Geheime Schlüssel gehören ausschließlich in die Umgebung dieses Servers (SUPABASE_SERVICE_KEY), nie in den Browser.
  */
-import { LP_REGEN_SEK, maxLp, SKILLS, levelAus } from "../../shared/kampfwerte";
+import { LP_REGEN_SEK, maxLp, SKILLS, levelAus, heldenlevel } from "../../shared/kampfwerte";
 import { SPRINT_TICK, erholungJeTick } from "../../shared/sprint";
 import { wirkungenAktiv } from "../../shared/wirkungen";
 import { createServer } from "node:http";
+import { gaesteErlaubt, GAESTE_TEXT } from "../../shared/gaeste";
 import { WebSocketServer, WebSocket } from "ws";
 import { TICK, ZUSTAND_JE, PROTOKOLL, HELDEN, MONSTER, K, setzeStaerke, STAERKE, HELDENSTUFE, HELDENEP, stufeAusEp } from "../../shared/config";
-import { Sim, Eingabe } from "../../shared/sim";
+import { Sim, Eingabe, angriffVerzoegern } from "../../shared/sim";
 import { setzeKarte, karteNehmen, GRUNDKARTE } from "../../shared/karte";
 import { KARTEN, FEIN, darfKaempfen, ORTSTUFE, STRECKEN, WELTZONEN, WELTZONE, weltRegionBei } from "../../shared/karten";
-import { anNutzer, weltAnAlle, weltChatAnAlle, weltAlleTrennen } from "./welt";
+import { anNutzer, weltAnAlle, weltChatAnAlle, weltAlleTrennen, stufeVon } from "./welt";
 import { planLaden, planSetzen, planSpeichern, planVon, updateStand, updateTakt, zeitpunktAus, instanzenGesperrt } from "./update";
 import { handelAlleAbbrechen } from "./handel";
 import { inventareAlleSichern, aufnehmen as invAufnehmen } from "./inventar";
 import { tempoMal } from "../../shared/wirkungen";
 import { todAn, todArtBei, todBuchen, haufenVon, meldungMerken } from "./tod";
-import { statStarten, statZaehlen, statXp, statBuchen, toeterVon } from "./statistik";
-import { weltVerbindung, wegsteinZielNehmen, stelleMerken , aussehenJe, imKampfPruefer, heilenMit, trankExtraMit, weltOnline, stufeSetzen, belegtAbweisen, systemAn, VOLLES_LEBEN } from "./welt";
+import { statStarten, statZaehlen, statXp, statBuchen, statBildzeitBuchen, toeterVon } from "./statistik";
+import { weltVerbindung, wegsteinZielNehmen, streuenMit, stelleMerken , aussehenJe, imKampfPruefer, heilenMit, trankExtraMit, kampfTaktMit, weltOnline, stufeSetzen, belegtAbweisen, systemAn, VOLLES_LEBEN } from "./welt";
 import * as Sitz from "./sitz";
 import { trankHeilungBei } from "../../shared/gegenstaende";
 import { HeldV1, heldV1Lesen, angelegtPruefen, kampfwerteVon, v1Takt, stilPruefen } from "./kampfv1";
-import { inventarLaden, inventarHoeren, inventarVon, bodenDazu, bedingungErfuellt, LOOT, waffeLadungVerbrauchen, hat as invHat, abgeben, berufXp } from "./inventar";
+import { inventarLaden, inventarHoeren, inventarVon, bodenDazu, bedingungErfuellt, LOOT, waffeLadungVerbrauchen, hat as invHat, abgeben, berufXp, merkerDazu, merkerHat } from "./inventar";
 import { geladen as istGeladen, beuteAufloesen, GEGENSTAENDE } from "../../shared/gegenstaende";
-import { erlegt, xpLiveSetzen, heldXpSetzen, getroffen, zielscheibeFrei, schalter } from "./quests";
+import { erlegt, xpLiveSetzen, heldXpSetzen, getroffen, zielscheibeFrei, schalter, regionGesperrt, jagdQuest } from "./quests";
+import { sonderVon } from "../../shared/schmuck";
+import { jagdEinrichten, jagdAbschuss, jagdTypVon } from "./jagd";
+import { sammelbuchEinrichten, sammelFund } from "./sammelbuch";
+import { kontoAngelegt } from "./gruender";
 import { angriffeHolen } from "./questmotor"; /* Folge.angriff (E3) */
 import { weltJeSpieler, instanzAus, bossSieg } from "./bosse";
 import { BOSSE } from "../../shared/bosse";
@@ -90,23 +95,41 @@ heldXpSetzen((nutzer) => { for (const Z of zonen.values()) for (const p of Z.spi
 /* Kräuterkunde (#133): Atemtrank gibt sofort Ausdauer, Moorfeuer (stark) kostet LP beim Trinken – am Helden der Kampfwelt */
 trankExtraMit((nutzer, ausdauer, kostet) => { for (const Z of zonen.values()) for (const p of Z.spieler) { if (!p.kampf || p.kampf.nutzer !== nutzer || !p.heldId) continue; const h = Z.sim.nach(p.heldId); if (!h || h.tot) continue;
   if (ausdauer && h.ausdauer) h.ausdauer.wert = h.ausdauer.wert + ausdauer; if (kostet) h.lp = Math.max(1, h.lp - kostet); return; } });
+/* Teleport-Streuung (welt.ts, Bot-Schutz): in der offenen Kampfwelt würfeln, mit ihren Gegnern */
+streuenMit((x, y) => { const K = KARTEN.welt, U = K && K.ursprung; if (!U) return { x, y }; const Z = zonen.get("welt");
+  const sim = (Z || zoneHolen("welt", "welt")).sim; /* keine offene Welt: jetzt eröffnen (der Held kommt gleich hinein) */ const q = sim.ankunftStreuen({ x: x - U[0], y: y - U[1] }); return { x: q.x + U[0], y: q.y + U[1] }; });
+/* Sammelbuch (shared/sammelbuch.ts, Migration 058): erster Fund im Chat, Altbestand einmal je Konto (Merker) */
+sammelbuchEinrichten({ sb, ansage: (nutzer, text) => systemAn(nutzer, text), merker: (nutzer, m) => merkerDazu(sb, nutzer, m), merkerHat });
+/* Jagdaufträge (Etappe 1, server/src/jagd.ts): Heldenlevel aus dem geladenen Helden; der Auftrag kommt an den Helden in der Simulation (×1,5 Kampf-XP je Treffer am Auftragsgegner) */
+jagdEinrichten({ sb, senden: (nutzer, m) => anNutzer(nutzer, m), frei: (nutzer, region) => !regionGesperrt(nutzer, region),
+  level: (nutzer) => { for (const Z of zonen.values()) for (const p of Z.spieler) if (p.v1 && p.kampf && p.kampf.nutzer === nutzer && !p.zoneWeg) return heldenlevel(p.v1.xp); return stufeVon(nutzer) || 1; },
+  quest: (nutzer, art) => jagdQuest(nutzer, art),
+  auftrag: (nutzer, typ) => { for (const Z of zonen.values()) for (const p of Z.spieler) if (p.kampf && p.kampf.nutzer === nutzer && p.heldId && !p.zoneWeg) Z.sim.jagdSetzen(p.heldId, typ); } });
+/* Zustände der Kampfwelt an die Browser: gesendet bzw. weggelassen (Puffer der Verbindung voll, ≥ 64 KB) – jede Minute in die Statistik (art „netz“, Wache: rpg_stat_tag) */
+const ZUSTAENDE = { gesendet: 0, uebersprungen: 0 };
+setInterval(() => { if (ZUSTAENDE.gesendet) statZaehlen("netz", "z_gesendet", 0, ZUSTAENDE.gesendet); if (ZUSTAENDE.uebersprungen) { statZaehlen("netz", "z_uebersprungen", 0, ZUSTAENDE.uebersprungen); console.log("Netz: Zustände weggelassen (Puffer voll):", ZUSTAENDE.uebersprungen, "von", ZUSTAENDE.gesendet + ZUSTAENDE.uebersprungen); } ZUSTAENDE.gesendet = 0; ZUSTAENDE.uebersprungen = 0; }, 60_000).unref();
+kampfTaktMit((nutzer) => { for (const Z of zonen.values()) for (const p of Z.spieler) { if (!p.kampf || p.kampf.nutzer !== nutzer || !p.heldId) continue; const h = Z.sim.nach(p.heldId); if (h && !h.tot) angriffVerzoegern(h); return; } });
+/** Etappe 1, Berserker-Amulett: solange getragen heilt Essen weniger (Tränke, Gebete nicht) */
+const essenMal = (nutzer: string, v: { art: string }): number => { if (v.art !== "Essen") return 1; const iv = inventarVon(nutzer); return 1 - (sonderVon(iv ? iv.angelegt : undefined).essenWeniger || 0); };
 heilenMit(async (nutzer, v) => {
   for (const Z of zonen.values()) for (const p of Z.spieler) { if (!p.kampf || p.kampf.nutzer !== nutzer || !p.heldId || p.zoneWeg) continue; const h = Z.sim.nach(p.heldId); if (!h || h.tot) continue;
-    const n = trankHeilungBei(v, h.lp, h.max); if (n <= 0) return { fehler: VOLLES_LEBEN };
+    const n = Math.floor(trankHeilungBei(v, h.lp, h.max) * essenMal(nutzer, v)); if (n <= 0) return { fehler: VOLLES_LEBEN };
     return { n, lp: Math.min(h.max, h.lp + n), max: h.max, anwenden: () => { h.lp = Math.min(h.max, h.lp + n); } }; }
   let r: { lp_stand?: { lp?: number; z?: number } | null; skill_lp?: number } | undefined;
   try { r = ((await sb(`/rest/v1/rpg_held?user_id=eq.${nutzer}&select=*`)) as typeof r[])[0]; } catch { return { fehler: "Gerade nicht möglich." }; }
   const max = maxLp(Number(r && r.skill_lp) || 0), ls = r && r.lp_stand, L = lebenJe.get(nutzer) || (ls && typeof ls.lp === "number" && typeof ls.z === "number" ? { lp: ls.lp, zeit: ls.z * 1000 } : undefined);
   const jetzt = L ? Math.min(max, L.lp + Math.floor((Date.now() - L.zeit) / 1000 / LP_REGEN_SEK)) : max;
-  const n = trankHeilungBei(v, jetzt, max); if (n <= 0) return { fehler: VOLLES_LEBEN };
+  const n = Math.floor(trankHeilungBei(v, jetzt, max) * essenMal(nutzer, v)); if (n <= 0) return { fehler: VOLLES_LEBEN };
   return { n, lp: jetzt + n, max, anwenden: () => { const neu = Math.min(max, jetzt + n), voll = neu >= max; if (voll) lebenJe.delete(nutzer); else lebenJe.set(nutzer, { lp: neu, zeit: Date.now() });
     void sb("/rest/v1/rpc/rpg_held_lp_setzen", { method: "POST", body: JSON.stringify({ p_user: nutzer, p_lp: voll ? null : neu }) }).catch((e) => console.error("LP speichern:", (e as Error).message)); } }; });
+/** Die gemeinsame Zone eines Gebiets holen – beim ersten Mal eröffnen (die Karte setzen, Gegner an ihre Lager) */
+function zoneHolen(karte: string, ort: string): Zone { let Z = zonen.get(karte); if (Z) return Z; const eigen = Boolean(KARTEN[karte] && KARTEN[karte].ursprung); /* Weltzonen: Gegner mit ihren eigenen Werten (Kampfregeln v1) */
+  setzeKarte(KARTEN[karte], FEIN); setzeStaerke(ORTSTUFE[ort] || 1, 1); for (const k of Object.keys(HELDENSTUFE)) delete HELDENSTUFE[k]; for (const k of Object.keys(HELDENEP)) delete HELDENEP[k];
+    Z = { karte, sim: Sim.welt((Date.now() ^ (Math.random() * 1e9)) >>> 0, undefined, eigen), spieler: new Set(), leerSeit: Date.now() /* ohne Spieler (Teleport-Streuung) schließt sie nach 2 min */ }; { const U = KARTEN[karte] && KARTEN[karte].ursprung; if (U) { Z.sim.ursprung = [U[0], U[1]]; const sim = Z.sim; if (WIND.regionen.length) sim.windBei = (x, y) => WIND.regionen.includes(weltRegionBei(U[0] + x, U[1] + y)); } } /* Instanzen, Türen, Heilorte stehen in Weltfeldern */
+  zonen.set(karte, Z); console.log("Welt: Zone", karte, "eröffnet"); return Z; }
 /** Einen Spieler in die gemeinsame Welt eines Gebiets setzen (die Zone entsteht beim ersten Spieler) – jede Person nur einmal */
 function zoneBetreten(p: Platz, karte: string, ort: string, typ: string, epWert: number, name: string, wo?: { x: number; y: number }): void {
-  let Z = zonen.get(karte); const eigen = Boolean(KARTEN[karte] && KARTEN[karte].ursprung); /* Weltzonen: Gegner mit ihren eigenen Werten (Kampfregeln v1) */
-  if (!Z) { setzeKarte(KARTEN[karte], FEIN); setzeStaerke(ORTSTUFE[ort] || 1, 1); for (const k of Object.keys(HELDENSTUFE)) delete HELDENSTUFE[k]; for (const k of Object.keys(HELDENEP)) delete HELDENEP[k];
-    Z = { karte, sim: Sim.welt((Date.now() ^ (Math.random() * 1e9)) >>> 0, undefined, eigen), spieler: new Set(), leerSeit: 0 }; { const U = KARTEN[karte] && KARTEN[karte].ursprung; if (U) { Z.sim.ursprung = [U[0], U[1]]; const sim = Z.sim; if (WIND.regionen.length) sim.windBei = (x, y) => WIND.regionen.includes(weltRegionBei(U[0] + x, U[1] + y)); } } /* Instanzen, Türen, Heilorte stehen in Weltfeldern */
-    zonen.set(karte, Z); console.log("Welt: Zone", karte, "eröffnet"); }
+  const Z = zoneHolen(karte, ort);
   const nutzer = p.kampf && p.kampf.nutzer;
   /* Jede Person nur einmal (das neue Gerät übernimmt). Im selben Gebiet übernimmt die neue Verbindung den stehenden Helden samt Leben, Stelle und Kampf –
      so rettet Neu-Einloggen nicht aus dem Kampf. In einem anderen Gebiet: ein stehender (abgebrochener) Held geht jetzt, eine offene Verbindung am Gebietsrand
@@ -120,7 +143,7 @@ function zoneBetreten(p: Platz, karte: string, ort: string, typ: string, epWert:
     q.ersetzt = true; zoneVerlassen(q); if (offen) try { q.ws.close(4409, "anderswo angemeldet"); } catch { /* zu */ } }
   { const t = weg, K = KARTEN[karte]; /* Wegstein: der Server setzt die Position (welt.ts), nicht der Browser – in der gemeinsamen Kampfwelt (ohne weltRegion) oder im Gebiet des Ziels */
     if (t && K && K.ursprung && (!K.weltRegion || K.weltRegion === t.region)) { wo = { x: t.x - K.ursprung[0], y: t.y - K.ursprung[1] }; void stelleMerken({ sb }, nutzer as string, t.region, t.x, t.y); /* das Gehen des alten Helden hat seine alte Stelle gemerkt */ } }
-  p.zone = Z; p.heldId = Z.sim.beitreten(typ, epWert, wo, p.v1 ? kampfwerteVon(p.v1) : undefined); { const a = p.kampf && p.kampf.nutzer ? ausdauerJe.get(p.kampf.nutzer) : undefined, h = Z.sim.nach(p.heldId) as { ausdauer?: { wert: number }; ausdauerDa?: boolean; kw?: { skills: { geschick?: number } } } | undefined;
+  p.zone = Z; p.heldId = Z.sim.beitreten(typ, epWert, wo, p.v1 ? kampfwerteVon(p.v1) : undefined); if (nutzer) Z.sim.jagdSetzen(p.heldId, jagdTypVon(nutzer)); /* Jagdauftrag (Etappe 1) */ { const a = p.kampf && p.kampf.nutzer ? ausdauerJe.get(p.kampf.nutzer) : undefined, h = Z.sim.nach(p.heldId) as { ausdauer?: { wert: number }; ausdauerDa?: boolean; kw?: { skills: { geschick?: number } } } | undefined;
     if (a && h && h.ausdauer) { const g = levelAus((h.kw && h.kw.skills.geschick) || 0, "geschick"), ticks = Math.floor((Date.now() - a.zeit) / 1000 / SPRINT_TICK); h.ausdauer.wert = Math.min(100, a.wert + ticks * erholungJeTick(g) / 100); h.ausdauerDa = true; /* der Browser darf sie nicht mehr setzen */ } } p.v1T = Date.now(); p.name = name; if (p.kampf) p.kampf.team = [typ]; Z.spieler.add(p); Z.leerSeit = 0;
   if (p.nachher) { for (const e of p.nachher) try { Z.sim.eingabe(e, p.heldId); } catch { /* egal */ } p.nachher = undefined; } /* Autoangriff und Sprint von vor dem Betreten */
   { const L = nutzer && p.v1 ? lebenJe.get(nutzer) || (p.v1.lpStand ? { lp: p.v1.lpStand.lp, zeit: p.v1.lpStand.z * 1000 } : undefined) : undefined, h = Z.sim.nach(p.heldId); /* aus dem Speicher, sonst aus der Datenbank (Migration 046) */
@@ -175,7 +198,8 @@ async function sb(pfad: string, init: RequestInit = {}): Promise<unknown> {
 async function nutzerAus(token: string): Promise<string | null> {
   if (!/^[A-Za-z0-9._-]{20,4000}$/.test(token)) return null;
   const r = await fetch(SB_URL + "/auth/v1/user", { headers: { apikey: SB_KEY, Authorization: "Bearer " + token }, signal: AbortSignal.timeout(8000) });
-  if (!r.ok) return null; const u = (await r.json()) as { id?: string; is_anonymous?: boolean }; return u.id && !u.is_anonymous ? u.id : null;
+  if (!r.ok) return null; const u = (await r.json()) as { id?: string; is_anonymous?: boolean; created_at?: string };
+  if (u.id && !u.is_anonymous) kontoAngelegt(u.id, u.created_at); /* Gründer-Pet: wann das Konto angelegt wurde */ return u.id && !u.is_anonymous ? u.id : null;
 }
 async function epLesen(nutzer: string): Promise<Record<string, number>> {
   const z = (await sb(`/rest/v1/rpg_echtzeit_werte?user_id=eq.${nutzer}&select=ep`)) as { ep: Record<string, number> }[]; return (z[0] && z[0].ep) || {};
@@ -238,7 +262,7 @@ function durchgaengeErstatten(): number { let n = 0;
   for (const Z of zonen.values()) for (const q of Z.spieler) { const nu = q.kampf && q.kampf.nutzer, key = q.heldId ? Z.sim.instanzVon(q.heldId) : undefined, I = key ? instanzAus(key) : null;
     if (nu && I && I.def.eintritt && I.nutzer === nu && I.fassung !== "leer") { invAufnehmen(sb, nu, I.def.eintritt, 1); systemAn(nu, `Update: ${(GEGENSTAENDE[I.def.eintritt] || { name: I.def.eintritt }).name} zurück – der Durchgang zählt nicht.`); n++; } }
   return n; }
-async function liveGehen(): Promise<void> { void statBuchen(sb); /* #217: Zähler vor dem Neustart buchen */
+async function liveGehen(): Promise<void> { void statBuchen(sb); void statBildzeitBuchen(sb); /* #217: Zähler (und Bildzeiten, 056) vor dem Neustart buchen */
   const erstattet = durchgaengeErstatten(), handel = handelAlleAbbrechen("Der Handel ist abgebrochen – Riftmere wird aktualisiert. Ihr behaltet beide eure Sachen.");
   const gesichert = SB_URL && SB_KEY ? await inventareAlleSichern(sb) : 0;
   const welt = weltAlleTrennen(4503, "update"); let kampf = 0;
@@ -266,6 +290,8 @@ function updateAnfrage(req: import("node:http").IncomingMessage, res: import("no
     if (SB_URL && SB_KEY) planSpeichern(sb, p).then(fertig).catch((x) => { console.error("Update-Plan speichern (Migration 054 eingespielt?):", (x as Error).message); antwort(200, { ok: true, gemerkt: false, ...zeigen() }); }); else fertig(); }); }
 const http = createServer((req, res) => { // Lebenszeichen für den Anbieter
   if (req.url === "/update") { updateAnfrage(req, res); return; }
+  if (req.url === "/gaeste") { /* Schalter Gastzugang (shared/gaeste.ts): darf man als Gast spielen? Die Anmeldeseite blendet „Als Gast spielen“ sonst aus */
+    res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*", "cache-control": "no-store" }); res.end(JSON.stringify({ an: gaesteErlaubt(process.env.GAESTE), text: GAESTE_TEXT })); return; }
   if (req.url === "/konto/belegt") { /* „Ins Spiel“ auf der Willkommensseite: ist das Konto schon auf einem anderen Gerät? (nur fragen, nichts nehmen) */
     const herkunft = String(req.headers.origin || ""), erlaubt = !HERKUNFT.length || HERKUNFT.includes(herkunft);
     const kopf = { "content-type": "application/json", ...(erlaubt ? { "access-control-allow-origin": herkunft, "access-control-allow-headers": "content-type, authorization", "access-control-allow-methods": "POST, OPTIONS", vary: "Origin" } : {}) };
@@ -432,12 +458,14 @@ setInterval(() => {
       const q = [...Z.spieler].find((o) => o.heldId === ev.besitzer), besitzer = (q && q.kampf && q.kampf.nutzer) || "";
       for (const [g0, n, nur] of ev.g) { if (nur && !(besitzer && bedingungErfuellt(besitzer, nur))) continue; const g = beuteAufloesen(g0); if (!g || !GEGENSTAENDE[g]) continue; /* „@selten“ … : eine zufällige Ausrüstung dieser Stufe */
         bodenDazu(K0.weltRegion || weltRegionBei(K0.ursprung[0] + ev.x, K0.ursprung[1] + ev.y), K0.ursprung[0] + ev.x, K0.ursprung[1] + ev.y, g, n, besitzer, LOOT);
+        if (besitzer) sammelFund(besitzer, g, n); /* Sammelbuch: zählt ab dem Fall */
         if (besitzer && SELTENER_FUND.has(GEGENSTAENDE[g].seltenheit)) systemAn(besitzer, `Seltener Fund: ${n > 1 ? n + " × " : ""}${GEGENSTAENDE[g].name}!`); } } } /* beute.md: seltene Funde im Chat */ /* die eine Kampfwelt: Region nach der Stelle */ /* bedingte Beute nur, wenn der Bezwinger die Bedingung erfüllt */
     for (const ev of z.ev) if (ev.a === "treffer") { /* Zielscheibe: Treffer zählen für Quests; wer über Fernkampf 10 ist (oder sie nicht freigeschaltet hat), lernt nichts */
       const q = [...Z.spieler].find((o) => o.heldId === ev.von), nutzer = q && q.kampf && q.kampf.nutzer; if (!q || !nutzer) continue; getroffen(nutzer, ev.typ, ev.art);
       if (jetzt - (q.zielHinweis || 0) > 60000) { const frei = zielscheibeFrei(nutzer), h = q.heldId ? Z.sim.nach(q.heldId) : undefined, fern = h && h.kw ? levelVon(h.kw.skills.fernkampf || 0, "fernkampf") : 0;
         const t = !frei ? "Die Wachen lassen hier nur üben, wer für sie arbeitet." : ev.art !== "fern" ? "An der Zielscheibe übt man mit Pfeil und Bogen." : fern >= ZIELSCHEIBE_BIS ? "Hier lernst du nichts mehr." : "";
         if (t) { q.zielHinweis = jetzt; systemAn(nutzer, t); } } }
+    { const U = KARTEN[Z.karte] && KARTEN[Z.karte].ursprung; for (const ev of z.ev) if (ev.a === "beteiligt") for (const id of ev.ids) { const q = [...Z.spieler].find((o) => o.heldId === id), nutzer = q && q.kampf && q.kampf.nutzer; if (nutzer) jagdAbschuss(nutzer, ev.typ, U ? { x: ev.x + U[0], y: ev.y + U[1] } : undefined); } } /* Jagdaufträge (Etappe 1) */
     for (const ev of z.ev) if (ev.a === "erlegt") { const q = [...Z.spieler].find((o) => o.heldId === ev.besitzer), nutzer = q && q.kampf && q.kampf.nutzer; if (nutzer) erlegt(nutzer, ev.typ); } /* Quests: Siege zählen (Quest 02: Mooshocker) */
     for (const ev of z.ev) if (ev.a === "hieb") { const q = [...Z.spieler].find((o) => o.heldId === ev.id); if (q && q.v1 && q.v1.geladen && q.kampf && q.kampf.nutzer) waffeLadungVerbrauchen(sb, q.kampf.nutzer); } /* Phase 5b: jeder Angriff mit geladener Waffe kostet eine Ladung, auch ein Fehlschlag */
     for (const ev of z.ev) if (ev.a === "welle") { const I = instanzAus(ev.instanz); if (I && I.def.welle) erlegt(I.nutzer, I.def.welle); } /* Instanz: eine Welle ist gefallen (B4: Versammlungshalle) */
@@ -460,7 +488,7 @@ setInterval(() => {
         if (!q.haengt || !h || h.tot || q.ersetzt || jetzt - (q.kampfZ || 0) >= KAMPF_RUHE_MS || jetzt - q.haengt >= HAENGEN_MS) { if (q.haengt) console.log("Welt:", q.name || "?", "verlässt die Welt nach dem Kampf"); zoneVerlassen(q); continue; } }
       else if (jetzt - q.zuletzt > RUHE_MS) { Sitz.abmelden(q.ws); q.ws.close(1000, "ruhe"); continue; } /* Zwangsabmeldung: das Konto ist frei */
       if (q.kampf && !q.kampf.fertig) for (const ev of z.ev) { if (ev.a === "ep" && ev.id === q.heldId) q.kampf.ep += ev.n; if (ev.a === "stufe") stufe = true; }
-      if (q.ws.readyState === WebSocket.OPEN && q.ws.bufferedAmount < 65536) q.ws.send(JSON.stringify({ t: "z", z: Z.sim.sichtFuer(z, q.heldId || 0) })); zwischenbuchen(q, Z.sim, jetzt);
+      if (q.ws.readyState === WebSocket.OPEN) { if (q.ws.bufferedAmount < 65536) { q.ws.send(JSON.stringify({ t: "z", z: Z.sim.sichtFuer(z, q.heldId || 0) })); ZUSTAENDE.gesendet++; } else ZUSTAENDE.uebersprungen++; } zwischenbuchen(q, Z.sim, jetzt); /* Zähler: Zustände wegen vollem Puffer weggelassen (Bugs 02.12.) */
       if (q.v1 && q.heldId && q.kampf && q.kampf.nutzer && jetzt - (q.v1T || 0) >= 1000) { q.v1T = jetzt; v1Takt(sb, q.kampf.nutzer, q.v1, Z.sim, q.heldId); } /* Skill-XP: Level prüfen, alle 10 s buchen */
       if (q.heldId && q.lvGemeldet !== undefined) { const w = Z.sim.nach(q.heldId) as { stufe?: number } | undefined; if (w && (w.stufe || 1) !== q.lvGemeldet) stufe = true; } /* Heldenlevel gestiegen (Skills): Namensschilder sofort neu */ }
     if (stufe) namenMelden(Z); }

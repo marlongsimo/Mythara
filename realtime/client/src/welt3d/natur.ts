@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { Teile, matrix, zufall, bausch, type Muster } from "./teile";
 
-export type Typ = { id: string; kategorie: string; bild: string; groesse: [number, number]; anker: [number, number]; massstab: number; kollision: { art: string; r?: number; x?: number; y?: number; b?: number; h?: number } | null; plan: boolean };
+export type Typ = { id: string; kategorie: string; bild: string; groesse: [number, number]; anker: [number, number]; massstab: number; kollision: { art: string; r?: number; x?: number; y?: number; b?: number; h?: number } | null; plan: boolean; /** #231: eigenes 3D-Modell (modell3d.url der Bibliothek) – statt des Bilds */ /** Bewuchs: Umfärben des Modells [farbton °, saett, hell] aus modell3d (deko3d.ts) */ ton?: [number, number, number]; glb?: string };
 
 const STAMM = "#5d4129";
 function krone(t: Teile, hoehe: number, breite: number, farben: string[], kugeln: number, saat: number, form = 1) {

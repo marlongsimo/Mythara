@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <link rel="manifest" href="mythara.webmanifest?v=mx4x1foj">
+  <link rel="manifest" href="mythara.webmanifest?v=mxcvapvn">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,10 +12,10 @@
   <title>Riftmere – Willkommen</title>
   <meta name="robots" content="noindex">
   <link rel="icon" href="../img/favicon.png" type="image/png">
-  <link rel="stylesheet" href="start.css?v=mx4x1foj">
-  <script src="start-passen.js?v=mx4x1foj"></script>
-  <script src="download.js?v=mx4x1foj"></script><!-- Erst-Download (Service Worker, client/src/download.ts): vor allem anderen, damit EZDownload.stand() gleich da ist -->
-  <script src="quer.js?v=mx4x1foj" defer></script>
+  <link rel="stylesheet" href="start.css?v=mxcvapvn">
+  <script src="start-passen.js?v=mxcvapvn"></script>
+  <script src="download.js?v=mxcvapvn"></script><!-- Erst-Download (Service Worker, client/src/download.ts): vor allem anderen, damit EZDownload.stand() gleich da ist -->
+  <script src="quer.js?v=mxcvapvn" defer></script>
   <style>
     /* Landing-Page: kommt bei jedem Besuch vor dem Spiel – Neuigkeiten, Nachrichten, „Ins Spiel“ */
     .lager { width: min(1120px, 96vw); padding: 56px clamp(16px, 3vw, 40px) 30px;
@@ -101,6 +101,23 @@
     #updatekarte .ukknopf button { padding: 10px 18px; font: 700 14px Cinzel, Georgia, serif; letter-spacing: .04em; cursor: pointer; border-radius: 3px; color: #ffe7b0; background: linear-gradient(#4a3a22, #2a1f12); border: 1px solid #c99a3c; }
     #updatekarte .ukknopf button.haupt { color: #fff; background: linear-gradient(#6a3fb0, #3f2370); border-color: #b48cff; }
     #updatekarte .ukknopf button:disabled { opacity: .5; cursor: default; }
+    /* Erst-Download der Spieldaten (wie OSRS): große Karte beim ersten Start, schmales Band nach einem Update. Daten: Ereignis „ez-download“ (Service Worker, Systeme) */
+    #ladekarte { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; padding: 16px; background: rgba(8,6,4,.72); }
+    #ladekarte[hidden], #ladeband[hidden] { display: none; }
+    #ladekarte .lk { --f: 9px; position: relative; isolation: isolate; width: min(480px, 100%); box-sizing: border-box; padding: 20px 22px 16px; text-align: center; background: #c99a3c; clip-path: polygon(var(--f) 0, calc(100% - var(--f)) 0, 100% var(--f), 100% calc(100% - var(--f)), calc(100% - var(--f)) 100%, var(--f) 100%, 0 calc(100% - var(--f)), 0 var(--f)); }
+    #ladekarte .lk::before { content: ""; position: absolute; inset: 2px; z-index: -1; background: linear-gradient(#2a2014, #15100a); clip-path: inherit; }
+    #ladekarte .lkgroesse { margin: -2px 0 12px; font: 600 13px Inter, sans-serif; color: #c9a24f; } #ladekarte h2 { margin: 0 0 4px; font: 700 20px Cinzel, Georgia, serif; letter-spacing: .05em; color: #ffe7b0; }
+    .ladebalken { position: relative; height: 14px; border-radius: 7px; background: #120d08; border: 1px solid #5a4528; overflow: hidden; }
+    .ladebalken i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #8a5a1c, #e0b252 70%, #ffe7a8); box-shadow: 0 0 10px rgba(224,178,82,.6); transition: width .25s linear; }
+    .ladezahlen { display: flex; justify-content: space-between; gap: 10px; margin-top: 7px; font: 600 13px Inter, sans-serif; color: #e9dcb8; font-variant-numeric: tabular-nums; } .ladezahlen span:last-child { color: #c9a24f; }
+    #ladekarte .lkhinweis { margin: 12px 0 0; font: 13px/1.45 Inter, sans-serif; color: #b9a57c; } #ladekarte .lkwlan { margin: 6px 0 0; font: 600 13px Inter, sans-serif; color: #8fd0ff; } #ladekarte .lkwlan[hidden] { display: none; }
+    #ladekarte .lkfrage[hidden], #ladekarte .lklauf[hidden] { display: none; } #ladekarte .lktext { margin: 4px 0 0; font: 15px/1.5 Inter, sans-serif; color: #f3e6c4; }
+    #ladekarte .lkknopf { margin-top: 16px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    #ladekarte .lkknopf button { padding: 10px 20px; font: 700 14px Cinzel, Georgia, serif; letter-spacing: .04em; cursor: pointer; border-radius: 3px; color: #ffe7b0; background: linear-gradient(#4a3a22, #2a1f12); border: 1px solid #c99a3c; }
+    #ladekarte .lkknopf button.haupt { color: #fff; background: linear-gradient(#6a3fb0, #3f2370); border-color: #b48cff; }
+    #ladeband { --f: 6px; position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 45; width: min(380px, calc(100vw - 24px)); box-sizing: border-box; padding: 8px 12px 9px; background: #c99a3c; clip-path: polygon(var(--f) 0, calc(100% - var(--f)) 0, 100% var(--f), 100% calc(100% - var(--f)), calc(100% - var(--f)) 100%, var(--f) 100%, 0 calc(100% - var(--f)), 0 var(--f)); isolation: isolate; }
+    #ladeband::before { content: ""; position: absolute; inset: 1.5px; z-index: -1; background: linear-gradient(rgba(42,32,18,.97), rgba(22,16,10,.97)); clip-path: inherit; }
+    #ladeband b { display: block; margin-bottom: 6px; font: 700 13px Cinzel, Georgia, serif; letter-spacing: .04em; color: #ffe7b0; } #ladeband .ladebalken { height: 9px; } #ladeband .ladezahlen { font-size: 12px; margin-top: 5px; }
   </style>
 </head>
 <body>
@@ -145,7 +162,7 @@
         <section class="kasten" id="k-welt" aria-labelledby="h-welt">
           <h2 id="h-welt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.9a15.7 15.7 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8 8 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4zm.8 2h2.9c.4 1.3.8 2.5 1.4 3.6A8 8 0 0 1 5.1 16zM8 8H5.1a8 8 0 0 1 4.3-3.6C8.8 5.5 8.4 6.7 8 8zm4 12c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4zm.3 5.6c.6-1.1 1-2.3 1.4-3.6h2.9a8 8 0 0 1-4.3 3.6zm1.7-5.6a16.5 16.5 0 0 0 0-4h3.4a8 8 0 0 1 0 4z"/></svg>Welt wählen</h2>
           <ul class="welten" id="welten" role="radiogroup" aria-label="Welt">
-            <li><button type="button" class="welt an" role="radio" aria-checked="true" data-welt="beta"><span class="punkt"></span><b>Riftmere 1</b><span class="online" id="welt-beta">… online</span></button></li>
+            <li><button type="button" class="welt an" role="radio" aria-checked="true" data-welt="beta"><span class="punkt"></span><b>Riftmere 1</b></button></li>
           </ul>
           <p class="welt-info">Alle Welten teilen dein Konto: Held, Inventar, Bank und Quests nimmst du überallhin mit.</p>
         </section>
@@ -154,6 +171,15 @@
         <button class="knopf" type="button" id="insspiel"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:#f3d895;stroke-width:2;stroke-linecap:round"><path d="M4 4l11 11M20 4 9 15M14 18l4 4M10 18l-4 4M13 16l3-3M11 16l-3-3"/></svg>Ins Spiel</button>
       </div>
       <p class="meldung" id="meldung" role="status"></p>
+      <div id="ladekarte" hidden role="dialog" aria-label="Spieldaten"><div class="lk">
+        <h2 id="lktitel">Riftmere lädt die Spieldaten</h2><p class="lkgroesse" id="lkgroesse"></p>
+        <div class="lkfrage" hidden><p class="lktext" id="lktext"></p><p class="lkwlan" hidden>📶 WLAN empfohlen</p>
+          <div class="lkknopf"><button type="button" class="haupt" id="lkstart">Download starten</button><button type="button" id="lkspaeter">Später</button></div></div>
+        <div class="lklauf"><div class="ladebalken" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+          <div class="ladezahlen"><span class="lmb">0 / 0 MB</span><span class="lzeit">wird berechnet …</span></div>
+          <p class="lkhinweis">Das passiert nur beim ersten Start und nach Updates. Danach startet Riftmere sofort.</p></div>
+      </div></div>
+      <div id="ladeband" hidden role="status"><b>Update wird geladen</b><div class="ladebalken"><i></i></div><div class="ladezahlen"><span class="lmb"></span><span class="lzeit"></span></div></div>
       <div id="updatekarte" hidden role="dialog" aria-label="Riftmere wird aktualisiert"><div class="uk">
         <h2>Riftmere wird aktualisiert</h2>
         <p class="ukstand"><i class="ukrad" aria-hidden="true"></i><span id="ukstand">Der neue Stand wird aufgespielt – das dauert meist nur wenige Minuten.</span></p>
@@ -224,11 +250,9 @@
     }).catch(() => { $("#neuigkeiten").innerHTML = '<li class="neu"><div><p>Neuigkeiten sind gerade nicht erreichbar.</p></div></li>'; });
 
     document.addEventListener("click", (e) => { const pm = $("#post-menue"); if (!pm.hidden && !pm.contains(e.target)) pm.hidden = true; });
-    /* Weltenwahl: bisher nur „Riftmere 1“ (intern „beta“) (immer gewählt); dahinter, wie viele gerade online sind (Statusseite des Spielservers) */
+    /* Weltenwahl: bisher nur „Riftmere 1“ (intern „beta“) (immer gewählt) */
     try { localStorage.setItem("rift_welt", "beta"); } catch (e) { /* privat */ }
-    { const weiter = new URLSearchParams(new URLSearchParams(location.search).get("weiter") || ""), ws = weiter.get("server") || new URLSearchParams(location.search).get("server") || "wss://mythara-echtzeit.onrender.com";
-      const zaehlen = () => fetch(ws.replace(/^ws/, "http").replace(/\/$/, "") + "/").then((r) => r.json()).then((d) => { const w = (d.welten || []).find((x) => x.id === "beta"); $("#welt-beta").textContent = (w ? w.online : 0) + " online"; }).catch(() => { $("#welt-beta").textContent = "– online"; });
-      zaehlen(); setInterval(zaehlen, 30000); }
+    /* keine Spielerzahl mehr (Wunsch des Nutzers 01.12.: eine 0 wirkt abschreckend) */
 
     /* Einstellungen: Angemeldet bleiben */
     const menue = $("#menue"), merken = $("#merken"); merken.checked = lies("mr-merken") !== "0";
@@ -301,6 +325,31 @@
       finally { fragt = false; knopf.removeAttribute("aria-busy"); }
       insSpiel(); };
   })();
-  </script>
+  
+  /* Erst-Download: Ereignis „ez-download“ { art: "erst" | "update", gesamt, geladen (Bytes), wartet?, fertig, fehler? } (Systeme: echtzeit/download.js, window.EZDownload).
+     wartet: erst bestätigen („Download starten“ → EZDownload.starten()) – beim ersten Start immer, bei Updates ab 20 MB; kleinere Updates: nur das schmale Band. */
+  (() => { const $ = (q) => document.querySelector(q), karte = $("#ladekarte"), band = $("#ladeband"); let start = 0, start0 = 0, artJetzt = "", letzt = null, spaeter = false;
+    const mb = (b) => (b / 1048576).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const zeit = (s) => s < 10 ? "gleich fertig" : s < 60 ? "noch etwa " + Math.ceil(s / 5) * 5 + " Sekunden" : "noch etwa " + Math.ceil(s / 60) + " Minute" + (Math.ceil(s / 60) > 1 ? "n" : "");
+    const handy = /Android|iPhone|iPad/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && matchMedia("(pointer: coarse)").matches);
+    const zeigen = (d) => { if (!d || !d.gesamt) return; letzt = d; const gross = Math.round(d.gesamt / 1048576);
+      if (d.fertig && d.fehler) { band.hidden = true; karte.hidden = false; $(".lkfrage").hidden = true; $(".lklauf").hidden = false; $("#lktitel").textContent = "Laden nicht möglich"; $("#lkgroesse").textContent = "";
+        karte.querySelector(".lzeit").textContent = ""; karte.querySelector(".lmb").textContent = d.fehler; karte.querySelector(".lkhinweis").textContent = "Gib etwas Speicherplatz frei und lade die Seite neu."; return; } /* Systeme: z. B. „Nicht genug Speicherplatz: …“ */
+      if (d.fertig) { karte.hidden = true; band.hidden = true; start = 0; return; } if (d.art !== artJetzt) { artJetzt = d.art; start = 0; } /* neuer Download: Rate neu messen */
+      if (d.wartet) { band.hidden = true; if (spaeter) return; karte.hidden = false; $(".lkfrage").hidden = false; $(".lklauf").hidden = true; $("#lkgroesse").textContent = "";
+        $("#lktitel").textContent = d.art === "update" ? "Update verfügbar" : "Willkommen in Riftmere";
+        $("#lktext").textContent = d.art === "update" ? "Das Update ist ca. " + gross + " MB groß und wird einmalig geladen." : "Riftmere muss einmalig die Spieldaten laden (ca. " + gross + " MB).";
+        $(".lkwlan").hidden = !handy; return; }
+      const el = d.art === "update" ? band : karte, anteil = Math.min(1, d.geladen / d.gesamt); if (el === band) karte.hidden = true; /* Update: immer das schmale Band, auch nach Bestätigung */
+      if (el === karte) { $("#lktitel").textContent = "Riftmere lädt die Spieldaten"; $("#lkgroesse").textContent = "ca. " + gross + " MB"; $(".lkfrage").hidden = true; $(".lklauf").hidden = false; }
+      if (!start) { start = performance.now(); start0 = d.geladen; } const s = (performance.now() - start) / 1000, rate = s > 1.5 ? (d.geladen - start0) / s : 0;
+      el.hidden = false; el.querySelector(".ladebalken i").style.width = (anteil * 100).toFixed(1) + "%"; el.querySelector(".lmb").textContent = mb(d.geladen) + " / " + mb(d.gesamt) + " MB";
+      el.querySelector(".lzeit").textContent = d.fehler ? d.fehler : rate > 0 ? zeit((d.gesamt - d.geladen) / rate) : "wird berechnet …"; };
+    $("#lkstart").onclick = () => { spaeter = false; $(".lkfrage").hidden = true; $(".lklauf").hidden = false; try { window.EZDownload && window.EZDownload.starten && window.EZDownload.starten(); } catch (e) { /* Systeme */ } };
+    $("#lkspaeter").onclick = () => { spaeter = true; karte.hidden = true; };
+    /* „Ins Spiel“, solange die Daten noch nicht geladen sind: erst die Karte */
+    $("#insspiel").addEventListener("click", (e) => { if (letzt && letzt.wartet && !letzt.fertig) { e.stopImmediatePropagation(); e.preventDefault(); spaeter = false; zeigen(letzt); } }, true);
+    addEventListener("ez-download", (e) => zeigen(e.detail)); try { if (window.EZDownload && typeof window.EZDownload.stand === "function") zeigen(window.EZDownload.stand()); } catch (e) { /* noch nichts */ } /* Systeme: echtzeit/download.js */ })();
+</script>
 </body>
 </html>

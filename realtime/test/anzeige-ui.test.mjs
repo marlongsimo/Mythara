@@ -101,9 +101,9 @@ try {
     await knopf.click(); await anna.waitForTimeout(200); check(await anna.evaluate(() => localStorage.getItem("ez_daecher_aus")) === "0", "Wieder aus"); }
   /* Welt wechseln: Fenster mit „Riftmere 1“ (aktuell) und Spielerzahl; kurz nach dem Kampf der Hinweis auf die Wartezeit */
   const wk = await anna.$('#ez-konto [data-t="welt"]'); check(Boolean(wk) && /Riftmere 1/.test(await wk.textContent()), "Einstellungen: „Welt · Beta ›“");
-  if (wk) { await anna.click('#ez-konto [data-t="welt"]', { timeout: 30000 }).catch(() => {}); /* über den Selektor: der gemerkte Knopf kann inzwischen neu gezeichnet sein (#109) */ await anna.waitForSelector("#ez-konto .weltliste", { timeout: 30000 }).catch(() => {}); await anna.waitForFunction(() => /\d+ online/.test((document.querySelector("#ez-konto .weltzeile") || {}).textContent || ""), null, { timeout: 30000 }).catch(() => {}); /* unter Last (#109) */
+  if (wk) { await anna.click('#ez-konto [data-t="welt"]', { timeout: 30000 }).catch(() => {}); /* über den Selektor: der gemerkte Knopf kann inzwischen neu gezeichnet sein (#109) */ await anna.waitForSelector("#ez-konto .weltliste", { timeout: 30000 }).catch(() => {}); await anna.waitForFunction(() => /Riftmere 1/.test((document.querySelector("#ez-konto .weltzeile") || {}).textContent || ""), null, { timeout: 30000 }).catch(() => {}); /* unter Last (#109) */
     const z = await anna.evaluate(() => [...document.querySelectorAll("#ez-konto .weltzeile")].map((b) => b.textContent.replace(/\s+/g, " ").trim()));
-    check(z.length === 1 && /Riftmere 1/.test(z[0]) && /aktuell/.test(z[0]) && /\d+ online/.test(z[0]), "Weltenfenster: " + z.join(" | "));
+    check(z.length === 1 && /Riftmere 1/.test(z[0]) && /aktuell/.test(z[0]) && !/online|\d+ unterwegs/.test(z[0]), "Weltenfenster: " + z.join(" | ") + " (ohne Spielerzahl, bcb740bc1)");
     const note = await anna.evaluate(() => document.querySelector("#ez-konto .weltnote").textContent); check(/Kampf: wechseln erst in \d+ s|Weitere Welten folgen/.test(note), "Hinweis: " + note);
     if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "welten-fenster.png" });
     await anna.click('#ez-konto [data-w="zurueck"]'); await anna.waitForTimeout(200); check(Boolean(await anna.$('#ez-konto [data-t="daecher"]')), "Zurück zu den Einstellungen"); }

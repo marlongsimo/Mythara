@@ -1,0 +1,21 @@
+{
+ "g": "mann",
+ "kleidung": [
+  "Guerteltasche"
+ ],
+ "frisur": "Hair_Spiky",
+ "bart": "Beard_Short",
+ "haarfarbe": "#a8542a",
+ "haut": "Oliv",
+ "morphs": {
+  "Schmal": 0.5
+ },
+ "farben": {
+  "Grund_Hemd": "#c8b890",
+  "Grund_Hose": "#6a5638"
+ },
+ "bewegungen": [
+  "ruhe",
+  "gehen"
+ ]
+}

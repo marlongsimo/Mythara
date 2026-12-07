@@ -10,6 +10,7 @@
  * Abschaltbar je Gerät: ?held3d=0 (wieder an: ?held3d=1).
  * Schnittstelle wie FigurLeinwand: stelle, blick, blickWinkel, setze, angriff, sterben, sichtbar, schritt, entfernen, geladen, bild.gruppe.
  */
+import { schattenFleck } from "./fleck";
 import { TICK } from "../../../shared/kampfwerte";
 import { TeleportEffekt } from "../echt3d/darsteller";
 import { Aufladung, SPLITTER_VIOLETT } from "../echt3d/aufladung";
@@ -23,7 +24,8 @@ import { FigurLeinwand } from "./figurleinwand";
 import { Held, HAARFARBEN, HAUTFARBEN, STARTWAFFEN, STANDARD } from "../../../shared/aussehen";
 import { FIGUR_MOBIL } from "../figurstufe";
 import { Deckung, datenAn, deckungIn, hautBezug, hautFest, hautStelle, verdecktDurch } from "./deckung";
-import { teilAnhaengen } from "./teilanhaengen";
+import { teilAnhaengen, hautTeilFaerben } from "./teilanhaengen";
+import { amulettAnlegen } from "./amulett";
 import { HELD4, Verzeichnis4, gebautVon, teilV4, verzeichnis4 } from "./held4";
 import { GEGENSTAENDE } from "../../../shared/gegenstaende";
 /** #204: Seltenheit des Gegenstands zu einer Teil-Kennung (für Grundsets, die es bei v4 nur je Stufe gibt) */
@@ -46,7 +48,12 @@ function glbStufe(url: string): Promise<{ scene: THREE.Object3D; animations: THR
   return gltfLader().loadAsync(url.replace(/\.glb$/, ".mobil.glb")).catch(() => gltfLader().loadAsync(url)); }
 /** Farbe, in der Haare und Bärte gebaut sind (fabrik/frisuren.py, fabrik/bart.py) und Bezugshelligkeit der Haut (img/figuren-fabrik/held.*: bezug.haut) */
 const GEBAUT: Record<string, [number, number, number]> = { mann: [59, 38, 24], frau: [110, 69, 41] }, HAUT_BEZUG: Record<string, number> = { mann: 203, frau: 210.3 }; /* nur für Grundfiguren ohne userData.haut_bezug (vor dem Baukasten, #201) */
-const teil = (id: string) => id.replace(/[.[\]:/]/g, ""); /* three.js entfernt diese Zeichen aus Knotennamen */
+const teil = (id: string) => id.replace(/[.[\]:/]/g, "");
+/* #234 Amulette: Ebene „amulett.<modell>“ (Gegenstand.ebenen, Integration) – das Modell liefert Figuren (img/objekte3d/schmuck/getragen/) */
+const AMULETT = /^amulett\./, amulettVorlagen = new Map<string, Promise<THREE.Object3D>>();
+const amulettVorlage = (modell: string): Promise<THREE.Object3D> => { let p = amulettVorlagen.get(modell); if (!p) { p = gltfLader().loadAsync("../img/objekte3d/schmuck/getragen/" + modell + ".glb").then((g) => { g.scene.userData = { ...g.scene.userData }; return g.scene; }); amulettVorlagen.set(modell, p); } return p; };
+/** für Prüfungen: wie lange das Anlegen dauerte (ms) */
+export const AMULETT_ZEIT: number[] = []; /* three.js entfernt diese Zeichen aus Knotennamen */
 /** Handknochen: v3 hand.R/hand.L, v4 RightHand/LeftHand (#204) */
 /** #204: Zughand an der Sehne (Anteil der Bewegung „bogen“) */
 const SEHNE_VON = 0.27, SEHNE_BIS = 0.69;
@@ -84,15 +91,21 @@ export class Held3D {
   private zustand = "ruhe"; private einmal = false; private gestorben = false; private blickW = Math.PI / 2; private dreh = Math.PI / 2; private weg = false; private an = true;
   fertig: (() => void) | null = null; private effekt: TeleportEffekt | null = null; private skala = 1;
   /** held: eigener Held oder Mitspieler (gefärbt, nur getragene Teile); gegner: ein Gegner-Modell (alle Teile, z. B. Dolch und Beuteschild) */
-  constructor(private szene: THREE.Scene, private hoehe: number, private held: (Held & { ich?: boolean }) | null, private waffenQuelle?: (() => string[]) | null, private gegner?: { datei: string; angriff: string; ersatz: string; mass?: number; stile?: string[]; namen?: Record<string, string> }) {
-    this.ersatz = new FigurLeinwand(szene, gegner ? gegner.ersatz : "", hoehe, held, waffenQuelle, true /* Bilder erst laden, wenn das 3D-Modell scheitert */); this.ersatz.aus = true; /* kein 2D-Bild, während das Modell lädt – nur wenn es nicht lädt */ szene.add(this.bild.gruppe);
+  constructor(private szene: THREE.Scene, private hoehe: number, private held: (Held & { ich?: boolean }) | null, private waffenQuelle?: (() => string[]) | null, private gegner?: { datei: string; angriff: string; ersatz: string; mass?: number; modellHoehe?: number; variante?: string; teile?: string[]; stile?: string[]; namen?: Record<string, string> }) {
+    this.ersatz = new FigurLeinwand(szene, gegner ? gegner.ersatz : "", hoehe, held, waffenQuelle, true /* Bilder erst laden, wenn das 3D-Modell scheitert */); this.ersatz.aus = true; /* kein 2D-Bild, während das Modell lädt – nur wenn es nicht lädt */ szene.add(this.bild.gruppe); schattenFleck(this.bild.gruppe, ((gegner && gegner.mass) || hoehe) / 1.8); /* Handy: Fleck statt Schatten (Held, Mitspieler, Gegner) */
     /* angelegte Teile (Waffe, Schild, Rüstung) gleich mitladen – nicht erst nach dem Grundmodell: dann stehen Held und Ausrüstung zusammen da */
     const fehlschlag = (e: unknown) => { console.warn("3D-Figur:", e); this.ersatz.aus = false; this.ersatz.jetztLaden(); this.ersatz.sichtbar(this.an); };
-    if (gegner || !held) { vorlage(gegner ? gegner.datei : "") .then((v) => this.aufbauen(v)).catch(fehlschlag); return; }
+    if (gegner || !held) { Promise.all([vorlage(gegner ? gegner.datei : ""), gegner ? modellJson(gegner.datei) : Promise.resolve(null)]).then(([v, j]) => { this.jsonHoehe = j ? j.hoehe : null; this.treffer = j ? j.treffer : {}; this.varianten = j ? j.varianten : {}; this.aufbauen(v); }).catch(fehlschlag); return; } /* Gegner: Standhöhe aus der json (Figuren 05.12.) */
     /* #204 Helden v4: Grundfigur held4<g> und ihr Verzeichnis (Teile, Frisuren, Bärte, Zuordnung v3 → v4) */
     const g = held.aussehen.g; void verzeichnis4(MODELLE, g).then((V) => { this.V = V; const ids = held.ich && waffenQuelle ? waffenQuelle() : STARTWAFFEN[held.waffe].waffen;
       for (const id of ids) if (AUSGELAGERT.test(id)) void teilVorlage(this.teilPfad(this.v4(id))).catch(() => { /* fehlt: später beim Anlegen gemeldet */ }); }).catch(() => { /* ohne Verzeichnis: unten */ });
     Promise.all([vorlage(HELD4[g]), verzeichnis4(MODELLE, g)]).then(([v, V]) => { this.V = V; this.aufbauen(v); }).catch(fehlschlag); }
+  /** Standhöhe des Gegnermodells aus seiner json (hoehe, Figuren 05.12.) – null: nicht angegeben */
+  private jsonHoehe: number | null = null;
+  /** Treffpunkt je Bewegung in Sekunden (json aktionen.<name>.mehr.treffer, Bild bei rate) – Figuren 05.12. */
+  private treffer: Record<string, number> = {};
+  /** #240: Varianten des Modells (json) */
+  private varianten: Record<string, string[]> = {};
   /** #204: Verzeichnis der Helden-Figur (v4) – null bei Gegnern */
   private V: Verzeichnis4 | null = null;
   /** Teil-Kennung der Gegenstände (v3) → Kennung der Datei der Figur */
@@ -120,7 +133,8 @@ export class Held3D {
         w.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !/^koerper/.test(o.name)) return; const mat = m.material as THREE.MeshStandardMaterial; mat.map = t; mat.needsUpdate = true; }); }).catch((e) => console.warn("Haut:", e)).finally(() => { this.hautDa = true; }); } else this.hautDa = true;
     this.fertigBauen(w); }
   private fertigBauen(w: THREE.Object3D) {
-    const s = ((this.gegner && this.gegner.mass) || this.hoehe) / 1.8; w.scale.setScalar(s); this.wurzel = w; this.bild.gruppe.add(w); this.mixer = new THREE.AnimationMixer(w);
+    if (this.gegner) { const sicht = gegnerTeileSichtbar(this.gegner, this.varianten); if (sicht) w.traverse((o) => { if (/^(waffe|schild)/.test(o.name) && !(o.parent && /^(waffe|schild)/.test(o.parent.name))) o.visible = sicht.has(o.name); }); } /* #240: nur die Teile der Variante (oberster Knoten je Teil) */
+    const s = ((this.gegner && this.gegner.mass) || this.hoehe) / gegnerModellHoehe(this.gegner, this.jsonHoehe); /* bisher: jedes Modell ~1,8 hoch; jetzt die echte (modellHoehe bzw. json) */ w.scale.setScalar(s); this.wurzel = w; this.bild.gruppe.add(w); this.mixer = new THREE.AnimationMixer(w);
     this.mixer.addEventListener("finished", () => { if (this.einmal) { this.einmal = false; this.anwenden(); const f = this.fertig; if (f) f(); } });
     this.zeigen(); this.anwenden(); this.ersatz.sichtbar(false); this.ersatz.entfernen(this.szene); }
   get geladen(): boolean { return Boolean(this.wurzel) || this.ersatz.geladen; }
@@ -139,7 +153,8 @@ export class Held3D {
     for (const [st, o] of this.stellen) o.visible = !verdeckt.has(st); /* verdeckte Körperstellen aus – sonst sticht der Körper durch die Rüstung */
     const soll = new Set([...ids, ...(A.frisur !== "glatze" && !haarAus ? ["kopf.haar." + A.frisur] : []), ...(A.g === "mann" && A.bart !== "ohne" && !bartAus ? ["kopf.bart." + A.bart] : [])].map(teil));
     this.soll = soll; const beil = Boolean(this.beil && this.beil.visible) || this.haendeFrei; for (const [n, o] of this.teile) o.visible = soll.has(n) && !(beil && this.verdeckt.test(n)); /* während eines Beilhiebs bleibt die Waffe weg */
-    for (const id of ids) { const n = teil(id); if (AUSGELAGERT.test(id) && !this.teile.has(n) && !this.ladend.has(n) && !this.fehlt.has(n)) { this.ladend.add(n); void this.teilLaden(id, n); } } }
+    for (const id of ids) { const n = teil(id); if (AUSGELAGERT.test(id) && !this.teile.has(n) && !this.ladend.has(n) && !this.fehlt.has(n)) { this.ladend.add(n); void this.teilLaden(id, n); } }
+    this.ids = ids; this.amulettPruefen(); }
   /** Teile, deren Datei nicht geladen werden konnte – nicht in jedem Bild neu versuchen */
   private fehlt = new Set<string>();
   private soll = new Set<string>(); private ladend = new Set<string>();
@@ -147,22 +162,36 @@ export class Held3D {
   private links: string[] = [];
   /** #201: Deckung je Teil (Knotenname) und die Körperstellen der Grundfigur */
   private deckung = new Map<string, Deckung>(); private stellen: [string, THREE.Object3D][] = [];
+  /** #234: das getragene Amulett (Ebene „amulett.<modell>“ → img/objekte3d/schmuck/getragen/<modell>.glb) – angelegt für diesen Stand von Brust, Helm und Kopf */
+  private ids: string[] = []; private amulett: { schluessel: string; obj: THREE.Object3D | null } | null = null; private amulettLaedt = "";
+  private amulettPruefen(): void { const w = this.wurzel; if (!w || this.weg || !this.held) return;
+    const a = this.ids.find((id) => AMULETT.test(id)), oben = this.ids.filter((id) => /^(ruestung|kopf)/.test(id)).sort(), schluessel = a ? a + "|" + oben.join() : "";
+    if ((this.amulett ? this.amulett.schluessel : "") === schluessel) return;
+    if (a && oben.some((id) => AUSGELAGERT.test(id) && this.ladend.has(teil(id)))) return; /* erst, wenn die Rüstung da ist (sie bestimmt die Oberfläche) */
+    if (this.amulett && this.amulett.obj) { const o = this.amulett.obj; o.removeFromParent(); o.traverse((m) => { const g = (m as THREE.Mesh).geometry; if (g) g.dispose(); }); }
+    this.amulett = schluessel ? { schluessel, obj: null } : null; if (!a || this.amulettLaedt === schluessel) return; this.amulettLaedt = schluessel;
+    void amulettVorlage(a.slice(8)).then((q) => { this.amulettLaedt = ""; if (this.weg || !this.amulett || this.amulett.schluessel !== schluessel || !this.wurzel) return;
+      const kopie = q.clone(true); kopie.traverse((m) => { const n = m as THREE.Mesh; if (n.isMesh) { n.geometry = n.geometry.clone(); n.castShadow = true; } }); /* je Held eine eigene Geometrie (sie wird angepasst) */
+      const t0 = performance.now(), o = amulettAnlegen(this.wurzel, kopie); if (o) { this.amulett.obj = o; AMULETT_ZEIT.push(performance.now() - t0); } })
+      .catch((e) => { this.amulettLaedt = ""; console.warn("Amulett fehlt:", a, e); }); }
   /** Ein ausgelagertes Teil laden und an das Skelett hängen (Knochen nach Namen, gleiche Grundhaltung: aus demselben Rig gebaut) */
   private async teilLaden(id: string, n: string): Promise<void> {
     try { const quelle = await teilVorlage(this.teilPfad(id)), w = this.wurzel; if (!w || this.weg || this.teile.has(n)) return;
-      const t = teilAnhaengen(quelle, w, n, id, true); if (t) { t.visible = this.soll.has(n); this.teile.set(n, t); const d = deckungIn(quelle); if (d) this.deckung.set(n, d); this.sehneMerken(id, quelle, t); } /* alle Netze des Teils (Umhänge, mehrteilige Waffen); #201: Deckung aus allen Netzen */
+      const t = teilAnhaengen(quelle, w, n, id, true); if (t) { if (this.held) this.mats.push(...(hautTeilFaerben(t, HAUTFARBEN[this.held.aussehen.haut].rgb) as THREE.MeshStandardMaterial[])); /* #233: Hautstellen der Rüstung (Löwenwacht) in der Hautfarbe */ t.visible = this.soll.has(n); this.teile.set(n, t); const d = deckungIn(quelle); if (d) this.deckung.set(n, d); this.sehneMerken(id, quelle, t); } /* alle Netze des Teils (Umhänge, mehrteilige Waffen); #201: Deckung aus allen Netzen */
     } catch (e) { console.warn("Teil fehlt:", id, e); this.fehlt.add(n); } finally { this.ladend.delete(n); }
+    if (!this.weg) this.amulettPruefen(); /* #234: die Kette hängt von der Rüstung ab – neu anlegen, sobald alle Teile da sind */
     if (this.deckung.has(n) && !this.weg) this.zeigen(); /* #201: erst jetzt ist bekannt, was das Teil verdeckt (nur nach Erfolg – sonst lüde zeigen() ein fehlendes Teil endlos neu) */ }
   stelle(x: number, y: number, z: number): void { this.bild.gruppe.position.set(x, y, z); if (!this.wurzel) this.ersatz.stelle(x, y, z); }
   blick(wx: number, wz: number): void { if (Math.hypot(wx, wz) > 1e-3) this.blickW = Math.atan2(wz, wx); this.ersatz.blick(wx, wz); }
   get blickWinkel(): number { return this.blickW; }
   setze(z: "ruhe" | "laufen" | "rennen" | "block" | "schild_laufen"): void { this.ersatz.setze(z === "rennen" ? "laufen" : z); if (this.gestorben || z === this.zustand) return; this.zustand = z; if (!this.einmal) this.anwenden(); }
   /** eine einmalige Bewegung, wenn das Modell sie hat (Rotmantel: rundumschlag, ruf, trinken) */
-  bewegungEinmal(name: string): void { if (this.gestorben || !this.mixer || !this.clips.has(name)) return; this.einmal = true; this.spiele(name, true, true); }
+  bewegungEinmal(name: string, vorlauf?: number): void { if (this.gestorben || !this.mixer || !this.clips.has(name)) return; this.einmal = true; this.spiele(name, true, true, ansageTempo(this.treffer[name], vorlauf)); } /* Ansage: Treffpunkt am Ende des Vorlaufs */
   /** Stilwechsel (Ereignis „stil“): die Angriffsbewegung des neuen Stils */
   private stilNr = 0; stil(nr: number): void { this.stilNr = nr; }
   angriff(): void { this.ersatz.angriff(); if (this.gestorben || !this.mixer) return; this.einmal = true; const a = this.gegner ? null : angriffFuer(this.held!.ich && this.waffenQuelle ? this.waffenQuelle() : STARTWAFFEN[this.held!.waffe].waffen); /* Bewegung zur angelegten Waffe */
     const n = this.gegner ? (this.gegner.stile && this.gegner.stile[this.stilNr]) || this.gegner.angriff : a && this.clips.has(a) ? a : a && ANGRIFF_ERSATZ[a] && this.clips.has(ANGRIFF_ERSATZ[a]) ? ANGRIFF_ERSATZ[a] : STARTWAFFEN[this.held!.waffe].angriff, c = this.clips.get(n);
+    if (this.gegner && c && this.treffer[n] !== undefined) { this.spiele(n, true, true, 1, angriffAb(this.treffer[n])); return; } /* Boss mit Treffpunkt: der Schlag sitzt kurz nach dem Schaden */
     this.spiele(n, true, true, c ? (c.duration * 1000) / HIEB_MS : 1); /* jeder Angriff dauert 2 Ticks, egal wie lang der Clip ist */ }
   /* ───────── Holzfällerei: Hieb mit dem Beil (das Beil liegt im Rucksack; während des Hiebs ist es in der rechten Hand, die angelegte Waffe ist so lange weg) ───────── */
   /** was während eines Werkzeugschlags verschwindet */ private verdeckt = /^waffe/; /** Werken ohne Werkzeug: Waffe und Schild sind weg */ private haendeFrei = false;
@@ -244,8 +273,8 @@ export class Held3D {
     /* nur beim Schuss, solange die Zughand an der Sehne ist (UEBERGABE.md: etwa 27 % bis 69 % der Bewegung „bogen“) – in Ruhe, beim Gehen und nach dem Lösen bleibt sie entspannt */
     const ak = this.aktion, anteil = ak && this.name === "bogen" ? ak.time / Math.max(1e-6, ak.getClip().duration) : -1, schuss = anteil >= SEHNE_VON && anteil <= SEHNE_BIS;
     for (const s of this.sehnen) { const wert = schuss ? Math.min(1, Math.max(0, (abstand - s.ruhe) / s.weg)) : 0; for (const m of s.netze) m.morphTargetInfluences![s.i] = wert; } }
-  private spiele(name: string, einmal: boolean, halten = einmal, tempo = 1) { const c = this.clips.get(name), m = this.mixer; if (!c || !m) return; if (this.name === name && !einmal) { if (this.aktion) this.aktion.timeScale = tempo; return; }
-    const neu = m.clipAction(c); neu.reset(); neu.setLoop(einmal ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); neu.clampWhenFinished = halten; neu.timeScale = tempo;
+  private spiele(name: string, einmal: boolean, halten = einmal, tempo = 1, ab = 0) { const c = this.clips.get(name), m = this.mixer; if (!c || !m) return; if (this.name === name && !einmal) { if (this.aktion) this.aktion.timeScale = tempo; return; }
+    const neu = m.clipAction(c); neu.reset(); neu.setLoop(einmal ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); neu.clampWhenFinished = halten; neu.timeScale = tempo; if (ab > 0) neu.time = Math.min(ab, c.duration - 0.01); /* Boss-Treffer: ab hier */
     if (this.aktion && this.aktion !== neu) neu.crossFadeFrom(this.aktion, 0.12, false); neu.play(); this.aktion = neu; this.name = name; }
   /** weiterrechnen; der Blick dreht weich zur Laufrichtung (Modell schaut nach +z, also Süden) */
   /* ───────── Geladene Waffe „(s)“ (Phase 5b, #47): violettes Splitterleuchten an der sichtbaren Waffe, solange sie Ladungen hat ───────── */
@@ -262,15 +291,42 @@ export class Held3D {
     const ziel = Math.atan2(Math.cos(this.blickW), Math.sin(this.blickW)); let d = ziel - this.dreh; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
     this.dreh += d * Math.min(1, dt * 12); this.wurzel.rotation.y = this.dreh; if (this.mixer) this.mixer.update(dt); this.sehneSpannen();
     const fx = this.effekt; if (fx) { fx.weiter(dt); this.wurzel.scale.multiplyScalar(this.skala); /* der Effekt zieht die Figur schmal und lang (Maßstab 1) – hier auf die Weltgröße */ this.wurzel.visible = !fx.vergangen; } }
-  entfernen(szene: THREE.Scene): void { this.weg = true; szene.remove(this.bild.gruppe); this.ersatz.entfernen(szene); if (this.mixer) this.mixer.stopAllAction(); for (const m of this.mats) m.dispose(); }
+  entfernen(szene: THREE.Scene): void { if (this.amulett && this.amulett.obj) this.amulett.obj.traverse((m) => { const g = (m as THREE.Mesh).geometry; if (g) g.dispose(); }); this.weg = true; szene.remove(this.bild.gruppe); this.ersatz.entfernen(szene); if (this.mixer) this.mixer.stopAllAction(); for (const m of this.mats) m.dispose(); }
 }
 /** Figur eines Helden: mit eigenem Aussehen als 3D-Modell (wenn eingeschaltet), sonst das bisherige Bild */
 export function heldenFigur3D(szene: THREE.Scene, figur: string, hoehe: number, eigen?: (Held & { ich?: boolean }) | null, quelle?: (() => string[]) | null): FigurLeinwand | Held3D {
   /* ohne eigenes Aussehen (Gast, ältere Mitspieler): der Basismann im Standardaussehen statt des alten Heldenbilds */
   return held3dAn() ? new Held3D(szene, hoehe, eigen || STANDARD, quelle) : new FigurLeinwand(szene, figur, hoehe, eigen, quelle); }
 export type FigurArt = FigurLeinwand | Held3D;
+/** Höhe, auf die sich die Skalierung eines Gegnermodells bezieht: modellHoehe (echte Größe im glb) oder die bisherige Grundgröße 1,8 */
+export const gegnerModellHoehe = (g?: { modellHoehe?: number } | null, json?: number | null): number =>
+  (g && typeof g.modellHoehe === "number" && g.modellHoehe > 0.05 ? g.modellHoehe : typeof json === "number" && json > 0.05 ? json : 1.8);
+/** Standhöhe aus der json des Modells (Figuren 05.12.: „hoehe“ in Metern, in Ruhe, ohne Effektgeometrie – Effektnetze liegen bis −8 m unter dem Boden,
+ *  darum nicht per Box3 messen). Je Datei einmal; fehlt sie oder die Angabe: null (dann 1,8 wie bisher). */
+export interface ModellJson { hoehe: number | null; /** Bewegung → Treffpunkt in Sekunden */ treffer: Record<string, number>; /** #240: Variante → sichtbare Teile */ varianten: Record<string, string[]> }
+/** aus der json: Standhöhe und Treffpunkte (aktionen.<name>.mehr.treffer = Bild, rate Bilder/s) */
+export function modellJsonLesen(j: unknown): ModellJson { const o = (j || {}) as { hoehe?: unknown; varianten?: unknown; aktionen?: Record<string, { rate?: number; mehr?: { treffer?: number } }> }, treffer: Record<string, number> = {}, varianten: Record<string, string[]> = {};
+  if (o.varianten && typeof o.varianten === "object") for (const [n, l] of Object.entries(o.varianten as Record<string, unknown>)) if (Array.isArray(l)) varianten[n] = l.filter((x): x is string => typeof x === "string");
+  for (const [n, a] of Object.entries(o.aktionen || {})) { const t = a && a.mehr && a.mehr.treffer; if (typeof t === "number" && t >= 0) treffer[n] = t / (a.rate && a.rate > 0 ? a.rate : 24); }
+  return { hoehe: typeof o.hoehe === "number" ? o.hoehe : null, treffer, varianten }; }
+const modellJsons = new Map<string, Promise<ModellJson | null>>();
+function modellJson(datei: string): Promise<ModellJson | null> { let p = modellJsons.get(datei);
+  if (!p) { p = fetch(MODELLE + datei + ".json").then((r) => (r.ok ? r.json() : null)).then((j) => (j ? modellJsonLesen(j) : null), () => null); modellJsons.set(datei, p); }
+  return p; }
+/** #240: welche Teile (Knotennamen wie im glb, ohne Punkte) ein Gegner zeigt – null: alle wie bisher (keine Angabe oder unbekannte Variante) */
+export function gegnerTeileSichtbar(g: { variante?: string; teile?: string[] }, varianten: Record<string, string[]>): Set<string> | null {
+  const l = g.teile || (g.variante ? varianten[g.variante] : undefined); if (!l) { if (g.variante) console.warn("Gegner-Variante fehlt in der json:", g.variante); return null; }
+  return new Set(l.map(teil)); }
+/** So lange nach dem Schaden (Ereignis „hieb“) ist der Treffpunkt eines Angriffs zu sehen (Sekunden) */
+export const TREFFER_NACH = 0.12;
+/** Boss-Treffer (Integration 05.12.): Angriff – ab welcher Stelle der Clip läuft (Treffpunkt kurz nach dem Schaden, dann in eigenem Tempo) */
+export const angriffAb = (treffer: number | undefined): number => (typeof treffer === "number" ? Math.max(0, treffer - TREFFER_NACH) : 0);
+/** Ansage: Tempo, damit der Treffpunkt am Ende des Vorlaufs liegt (0,25…4); ohne Angaben 1 */
+export const ansageTempo = (treffer: number | undefined, vorlauf: number | undefined): number =>
+  typeof treffer === "number" && treffer > 0 && typeof vorlauf === "number" && vorlauf > 0 ? Math.min(4, Math.max(0.25, treffer / vorlauf)) : 1;
 /** Gegner mit 3D-Modell (img/figuren-echt3d/): bis geladen das bisherige Bild der Fabrik */
-const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string; mass?: number; /** Angriffsbewegung je Stil (Stilwechsel) */ stile?: string[]; /** #160: Bewegung unter anderem Namen, z. B. { ruhe: "kreisen" } */ namen?: Record<string, string> }> = { bandit_dolch: { datei: "bandit3d", angriff: "stich", ersatz: "gegner.bandit.v003" },
+const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string; mass?: number; /** Höhe des Modells im glb (Einheiten), wenn es nicht in der Grundgröße 1,8 gebaut ist (Integration 05.12.: neue Bosse in echter Größe) – dann gilt MONSTER.hoehe (bzw. mass) als Zielhöhe */ modellHoehe?: number;
+  /** #240: Modell mit mehreren Waffen als Teilen (deserteur3d …): sichtbar nur die Teile dieser Variante (json „varianten“) bzw. diese Teile – alle übrigen Teile aus */ variante?: string; teile?: string[]; /** Angriffsbewegung je Stil (Stilwechsel) */ stile?: string[]; /** #160: Bewegung unter anderem Namen, z. B. { ruhe: "kreisen" } */ namen?: Record<string, string> }> = { bandit_dolch: { datei: "bandit_baukasten3d", variante: "messerstecher", angriff: "stich", ersatz: "gegner.bandit.v003" },
   /* Mooshocker: Modell in echter Größe (0,7 m hoch) im Maßstab der Helden (2,0 m statt 1,8 m); die Gegnerhöhe (Name, Lebensbalken) kommt aus MONSTER.hoehe */
   mooshocker: { datei: "mooshocker3d", angriff: "kopfstoss", ersatz: "gegner.bandit.v003", mass: 2.0 },
   /* #193 (Figuren ce2698f22, 59bc605bd, 18420751a): live sichtbare Gegner, bisher nur als 2D-Bild – die Junge Kröte nutzt das Modell der Riesenkröte (Höhe aus MONSTER.hoehe) */
@@ -283,14 +339,15 @@ const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string;
   kornsack: { datei: "kornsack3d", angriff: "treffer", ersatz: "gegner.bandit.v003" },
   alwine: { datei: "alwine3d", angriff: "zauber", ersatz: "gegner.bandit.v003" },
   /* #190 Ankerholm (Figuren fcd9aac98): Plünderer mit Axt, der Schwarze Ole mit Zweihänder (Rundumschlag: Bewegung „rundumschlag“) */
-  pluenderer: { datei: "bandit3d_pluenderer", angriff: "angriff_axt", ersatz: "gegner.bandit.v003" },
+  pluenderer: { datei: "bandit_baukasten3d", variante: "messerstecher", angriff: "stich", ersatz: "gegner.bandit.v003" },
   schwarzer_ole: { datei: "bandit3d_schwarzer_ole", angriff: "hieb2h", ersatz: "gegner.bandit.v003" },
   waldgolem: { datei: "waldgolem3d", angriff: "faustschlag", ersatz: "gegner.bandit.v003" },
   /* Phase 4 (#24): Banditen-Varianten und Hauptmann Rotmantel – eigene Modelle der Figuren-Fabrik, mit echtzeit=1 exportiert (Tempo stimmt) */
-  bandit_spaeher: { datei: "bandit3d_spaeher", angriff: "dolchwurf", ersatz: "gegner.bandit.v003" },
-  bandit_schlaeger: { datei: "bandit3d_schlaeger", angriff: "angriff_axt", ersatz: "gegner.bandit.v003" },
-  bandit_armbrust: { datei: "bandit3d_armbrust", angriff: "schiessen", ersatz: "gegner.bandit.v003" },
-  rotmantel: { datei: "banditenboss3d", angriff: "hieb2h", ersatz: "gegner.bandit.v003" },
+  /* Figuren 07.12.: ein Bandit-Baukasten, Waffen als Teile (#240) – Schwarzer Ole behält sein Modell */
+  bandit_spaeher: { datei: "bandit_baukasten3d", variante: "bogenschuetze", angriff: "bogen", ersatz: "gegner.bandit.v003", namen: { ruhe: "ruhe_bogen", gehen: "gehen_bogen" } },
+  bandit_schlaeger: { datei: "bandit_baukasten3d", variante: "schwertkaempfer", angriff: "hieb1h", ersatz: "gegner.bandit.v003" },
+  bandit_armbrust: { datei: "bandit_baukasten3d", variante: "armbrustschuetze", angriff: "schiessen", ersatz: "gegner.bandit.v003" },
+  rotmantel: { datei: "banditenboss3d", angriff: "hieb2h", ersatz: "gegner.bandit.v003", modellHoehe: 2.28 /* neues Modell 2.29 m, altes 1.81: Größe im Spiel wie bisher */ },
   kuh: { datei: "kuh3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 },
   zielscheibe: { datei: "zielscheibe3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 },
   /* #190 Übungspuppen (Ankerholm): die statischen Puppen-Modelle von Figuren (img/objekte3d/ankerholm/uebungspuppe_<farbe>.glb, ohne Bewegungen – sie stehen still; mass 1.8 = Maßstab 1 wie das Weltobjekt).
@@ -302,8 +359,8 @@ const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string;
   rabenpriester_akoluth: { datei: "rabenpriester_akoluth3d", angriff: "bogen", ersatz: "gegner.bandit.v003" },
   rabenpriester_akoluth_speer: { datei: "rabenpriester_akoluth3d", angriff: "stich2h", ersatz: "gegner.bandit.v003" },
   kerkermeister: { datei: "rabenpriester_akoluth3d", angriff: "stich2h", ersatz: "gegner.bandit.v003" }, /* C3: vorerst das Akoluth-Modell */
-  federmutter: { datei: "rabenpriester_federmutter3d", angriff: "zauber_stab", stile: ["zauber_stab", "bogen", "stich2h"], ersatz: "gegner.bandit.v003" },
-  oberster_rabenpriester: { datei: "oberster_rabenpriester3d", angriff: "doppelhieb", ersatz: "gegner.bandit.v003", mass: 2.6 },
+  federmutter: { datei: "rabenpriester_federmutter3d", angriff: "zauber_stab", stile: ["zauber_stab", "bogen", "stich2h"], ersatz: "gegner.bandit.v003", modellHoehe: 3.73 /* neues Modell 3.75 m, altes 1.81: Größe im Spiel wie bisher */ },
+  oberster_rabenpriester: { datei: "oberster_rabenpriester3d", angriff: "doppelhieb", ersatz: "gegner.bandit.v003", mass: 2.6, modellHoehe: 2.17 /* neues Modell 3.02 m, altes 2.5: Größe im Spiel wie bisher */ },
   /* Phase 7 (#40): Graufurt, Ostufer, Turm (Figuren #37) */
   schlickkrebs: { datei: "schlickkrebs3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
   splitterreiher: { datei: "splitterreiher3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
@@ -313,18 +370,18 @@ const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string;
   heidewolf: { datei: "heidewolf3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
   rudelfuehrer: { datei: "rudelfuehrer3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
   wiedergaenger: { datei: "wiedergaenger3d", angriff: "stich2h", ersatz: "gegner.bandit.v003" },
-  deserteur_schwert: { datei: "deserteur_schwert3d", angriff: "stich", ersatz: "gegner.bandit.v003" },
-  deserteur_armbrust: { datei: "deserteur_armbrust3d", angriff: "schiessen", ersatz: "gegner.bandit.v003" },
-  tjark: { datei: "tjark3d", angriff: "hieb2h", ersatz: "gegner.bandit.v003" },
+  deserteur_schwert: { datei: "deserteur3d", variante: "deserteur_schwert", angriff: "stich", ersatz: "gegner.bandit.v003" }, /* Figuren 07.12.: ein Modell, Waffen als Teile (#240) – Schild + Dolch */
+  deserteur_armbrust: { datei: "deserteur3d", variante: "deserteur_armbrust", angriff: "schiessen", ersatz: "gegner.bandit.v003" },
+  tjark: { datei: "tjark3d", angriff: "hieb2h", ersatz: "gegner.bandit.v003", modellHoehe: 3.18 /* neues Modell 3.2 m, altes 1.81: Größe im Spiel wie bisher */ },
   grabwaechter: { datei: "grabwaechter3d", angriff: "stich2h", ersatz: "gegner.bandit.v003" },
-  grauer_hauptmann: { datei: "grauer_hauptmann3d", angriff: "stich2h", ersatz: "gegner.bandit.v003" },
+  grauer_hauptmann: { datei: "grauer_hauptmann3d", angriff: "stich2h", ersatz: "gegner.bandit.v003", modellHoehe: 3.28 /* neues Modell 3.3 m, altes 1.81: Größe im Spiel wie bisher */ },
   /* Phase 9 (#86): Glutsande und der versandete Tempel (Figuren #75; bis die Modelle da sind, der Ersatz) */
   sandkriecher: { datei: "sandkriecher3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
   glutskorpion: { datei: "glutskorpion3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
-  karawanenraeuber_saebel: { datei: "karawanenraeuber_saebel3d", angriff: "stich", ersatz: "gegner.bandit.v003" },
-  karawanenraeuber_bogen: { datei: "karawanenraeuber_bogen3d", angriff: "schiessen", ersatz: "gegner.bandit.v003" },
+  karawanenraeuber_saebel: { datei: "wuestenkaempfer3d", variante: "saebelkaempfer", angriff: "hieb1h", ersatz: "gegner.bandit.v003" }, /* Figuren 07.12.: Wüstenkämpfer, Säbel + Schild */
+  karawanenraeuber_bogen: { datei: "wuestenkaempfer3d", variante: "bogenschuetze", angriff: "bogen", ersatz: "gegner.bandit.v003", namen: { ruhe: "ruhe_bogen", gehen: "gehen_bogen" } },
   glutgeist: { datei: "glutgeist3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
-  sandmutter: { datei: "sandmutter3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.4 },
+  sandmutter: { datei: "sandmutter3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.4, modellHoehe: 1.71 /* neues Modell 4.78 m, altes 5.03: Größe im Spiel wie bisher */ },
   /* Phase 10 (#92): Smaragdküste und Klippenhöhlen (Figuren #83, Modelle auf dem Figuren-Zweig) – Seevogel 1,4-mal so groß wie der Moorrabe, der Wrackkapitän durchscheinend */
   strandkrabbe: { datei: "strandkrabbe3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
   riesenkrabbe: { datei: "riesenkrabbe3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
@@ -332,7 +389,7 @@ const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string;
   strandraeuber_saebel: { datei: "strandraeuber_saebel3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
   strandraeuber_armbrust: { datei: "strandraeuber_armbrust3d", angriff: "schiessen", ersatz: "gegner.bandit.v003" },
   mangrovenlurch: { datei: "mangrovenlurch3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
-  wrackkapitaen: { datei: "wrackkapitaen3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
+  wrackkapitaen: { datei: "wrackkapitaen3d", angriff: "angriff", ersatz: "gegner.bandit.v003", modellHoehe: 3.09 /* neues Modell 3.31 m, altes 1.93: Größe im Spiel wie bisher */ },
   /* Süden (#126/#127, Figuren #121): Gegner und Tiere vom Figuren-Zweig */
   feldhase: { datei: "feldhase3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
   kraehenschwarm: { datei: "kraehe3d", angriff: "sturz", ersatz: "gegner.bandit.v003" },
@@ -354,9 +411,9 @@ const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string;
   klippenadler: { datei: "klippenadler3d", angriff: "sturz", ersatz: "gegner.bandit.v003", mass: 2.0 },
   /* #160: die Hüter der Hochlande – vorerst Platzhalter aus dem Bestand, bis Figuren die Modelle liefert (#159) */
   /* #160: die Hüter der Hochlande (Figuren 940ff531c, #159): Bewegungen der Ansagen stehen in shared/bosse.ts (Ansage.bewegung) */
-  grumhold: { datei: "grumhold3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 }, felsbrocken_waechter: { datei: "felsbrocken_waechter3d", angriff: "faustschlag", ersatz: "gegner.bandit.v003", mass: 2.0 },
-  sturmschwinge: { datei: "sturmschwinge3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0, namen: { ruhe: "kreisen", gehen: "fliegen" } },
-  frostwitwe: { datei: "frostwitwe3d", angriff: "zauber", ersatz: "gegner.bandit.v003", mass: 2.0 }, eissplitter_waechter: { datei: "eissplitter_waechter3d", angriff: "faustschlag", ersatz: "gegner.bandit.v003", mass: 2.0 },
+  grumhold: { datei: "grumhold3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0, modellHoehe: 1.76 /* neues Modell 3.53 m, altes 3.6: Größe im Spiel wie bisher */ }, felsbrocken_waechter: { datei: "felsbrocken_waechter3d", angriff: "faustschlag", ersatz: "gegner.bandit.v003", mass: 2.0 },
+  sturmschwinge: { datei: "sturmschwinge3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0, namen: { ruhe: "kreisen", gehen: "fliegen" }, modellHoehe: 1.82 /* neues Modell 2.83 m am Boden; altes ≈2,8 ohne Flughöhe (Knochen boden 1,73): Größe im Spiel wie bisher */ },
+  frostwitwe: { datei: "frostwitwe3d", angriff: "zauber", ersatz: "gegner.bandit.v003", mass: 2.0, modellHoehe: 3.16 /* neues Modell 3.3 m, altes 1.88: Größe im Spiel wie bisher */ }, eissplitter_waechter: { datei: "eissplitter_waechter3d", angriff: "faustschlag", ersatz: "gegner.bandit.v003", mass: 2.0 },
   bergtroll: { datei: "bergtroll3d", angriff: "faustschlag", ersatz: "gegner.bandit.v003", mass: 2.0 },
   tundraelch: { datei: "tundraelch3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 },
   frostwolf: { datei: "frostwolf3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 },

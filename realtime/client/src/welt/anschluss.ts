@@ -11,6 +11,7 @@
 import { nachWeltBereit } from "../ladezeit";
 import { fremdeArbeit } from "../arbeit";
 import { SPIEL_SYMBOLE, SPIEL_SYMBOL_NAMEN } from "../../../shared/kartensymbole";
+import { ladenSymbole, LADEN_SYMBOL_NAMEN } from "../ladensymbole";
 import { eigenesLevel } from "../skills";
 import { WELT, Welt, weltDatei } from "./welt";
 import { heldenhalle } from "../halle";
@@ -95,13 +96,13 @@ function teleport(s: WeltKern) { if (s.gesperrt) return; if (s.hier === "waldmar
   /* Mit Konto entscheidet der Server (je Konto 5 Minuten); Gäste und ohne Verbindung: der Zeitstempel auf dem Gerät */
   const nein = (rest: number) => { const m = Math.floor(rest / 60000), sek = Math.ceil((rest % 60000) / 1000) % 60; chatSystem(`Der Teleport sammelt noch Kraft – noch ${m > 0 ? `${m}:${String(sek).padStart(2, "0")} Minuten` : `${Math.max(1, sek)} Sekunden`}.`); };
   const lokal = () => { const rest = teleportRest(); if (rest > 0) { nein(rest); return; } los(); };
-  const los = () => { try { localStorage.setItem("ez_teleport_zuletzt", String(Date.now())); } catch { /* privat */ } reise(s); };
-  if (s.gesperrt) return; teleportFragen((ok, rest, gast) => { if (gast) lokal(); else if (ok) los(); else nein(rest); }, lokal); }
-function reise(s: WeltKern) { if (s.gesperrt) return;
+  const los = (ziel?: { x: number; y: number }) => { try { localStorage.setItem("ez_teleport_zuletzt", String(Date.now())); } catch { /* privat */ } reise(s, ziel); };
+  if (s.gesperrt) return; teleportFragen((ok, rest, gast, ziel) => { if (gast) lokal(); else if (ok) los(ziel); else nein(rest); }, lokal); }
+function reise(s: WeltKern, ziel?: { x: number; y: number }) { if (s.gesperrt) return;
   s.halt(); s.gesperrt = true; try { localStorage.removeItem("ez_welt_pos"); } catch { /* privat */ }
   if (kampf) kampf.abreise(true); /* der Server gibt den Helden frei (kein Zurückholen an die alte Stelle) */
   const ms = s.teleportAbreise(); /* 3D-Held: Lichtsäule, er vergeht im Licht – erst danach abblenden */
-  setTimeout(() => s.abblenden(300, () => { location.href = "./?von=teleport" + serverZusatz(); }), Math.max(0, ms - 250)); }
+  setTimeout(() => s.abblenden(300, () => { location.href = "./?von=teleport" + (ziel ? `&wx=${ziel.x}&wy=${ziel.y}` : "") + serverZusatz(); }), Math.max(0, ms - 250)); } /* ziel: vom Server gewürfelte Ankunft (Bot-Schutz) */
 /** Kampf in der offenen Welt: in einem Kampfgebiet (WELTZONEN) bewegt der Spielserver den Helden, Gegner und Treffer erscheinen an Ort und Stelle */
 let kampf: WeltKampf | null = null;
 const randAbstand = (s: WeltKern, z: { x0: number; y0: number; b: number; h: number }) => Math.min(s.ort.x - z.x0, s.ort.y - z.y0, z.x0 + z.b - s.ort.x, z.y0 + z.h - s.ort.y);
@@ -218,7 +219,7 @@ function regionBetreten(s: WeltKern, id: string, ux: number, uy: number, b: numb
 /** Die Übersichtskarte öffnen: Regionen aus dem Weltindex (gesperrte sind dort schon entfernt), die eigene Stelle läuft mit */
 function karteZeigen(s: WeltKern) {
   const idx = (s as unknown as { index?: { chunkFelder: number; regionen: Record<string, { region: { id: string; name: string; ursprung: number[]; chunks: number[] } }> } }).index; if (!idx) return;
-  uebersicht({ daten: WELT.daten, stand: WELT.stand, chunkFelder: idx.chunkFelder || 32, karte: (idx as unknown as { karte?: WeltkarteOpts["karte"] }).karte, symbolNamen: { ...SPIEL_SYMBOL_NAMEN, ...((idx as unknown as { kartensymbole?: Record<string, string> }).kartensymbole || {}) }, symbolBild: WELT.bild + "img/karte/symbole/", regionen: Object.values(idx.regionen).map((r) => ({ ...r.region, symbole: [...((r as unknown as { symbole?: { s: string; x: number; y: number }[] }).symbole || []), ...SPIEL_SYMBOLE.filter((q) => q.region === r.region.id)] })).filter((R) => !WELT.gesperrteRegionen.includes(R.id) && !(R as { ebene?: string }).ebene),
+  uebersicht({ daten: WELT.daten, stand: WELT.stand, chunkFelder: idx.chunkFelder || 32, karte: (idx as unknown as { karte?: WeltkarteOpts["karte"] }).karte, symbolNamen: { ...SPIEL_SYMBOL_NAMEN, ...LADEN_SYMBOL_NAMEN, ...((idx as unknown as { kartensymbole?: Record<string, string> }).kartensymbole || {}) }, symbolBild: WELT.bild + "img/karte/symbole/", regionen: Object.values(idx.regionen).map((r) => ({ ...r.region, symbole: ((w) => [...w, ...SPIEL_SYMBOLE.filter((q) => q.region === r.region.id), ...ladenSymbole(w).filter((q) => { const C = idx.chunkFelder || 32, u = r.region.ursprung, c = r.region.chunks; return q.x >= u[0] * C && q.x < (u[0] + c[0]) * C && q.y >= u[1] * C && q.y < (u[1] + c[1]) * C; })]) /* Läden nach der Fläche der Region (ihre Kennung aus WELTKAMPF passt nicht immer zum Weltindex) */((r as unknown as { symbole?: { s: string; x: number; y: number }[] }).symbole || []) })).filter((R) => !WELT.gesperrteRegionen.includes(R.id) && !(R as { ebene?: string }).ebene),
     ich: () => (s.ort ? { x: s.ort.x, y: s.ort.y } : null), hier: () => s.hier, namen: ORTSNAMEN });
 }
 

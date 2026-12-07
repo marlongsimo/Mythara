@@ -59,7 +59,7 @@ try {
   await bei(anna, EISEN); check(/Bergbau 10/.test((await nein(anna, EISEN.id)).text), "Eisen mit Level 1: „… brauchst du Bergbau 10.“");
   await bei(anna, KUPFER); const st = await nein(anna, KUPFER.id); check(st.tat === "start" && st.werkzeug === "spitzhacke_training", "Kupferader mit Trainings-Spitzhacke: es geht los");
   const t0 = Date.now(); const hieb = await warte(anna, (m) => m.t === "berg" && m.tat === "hieb", 3500); check(hieb && Date.now() - t0 > 1300, `Erster Schlag nach etwa 1,5 Sekunden (${Date.now() - t0} ms)`);
-  const riss = await warte(anna, (m) => m.t === "berg" && m.tat === "riss", 6000); check(riss && riss.ms === 1500, "Riss: die Adern glühen auf (1,5 s)");
+  const riss = await warte(anna, (m) => m.t === "berg" && m.tat === "riss", 40000); /* seit 02.12. nur nach einem erfolgreichen Schlag */ check(riss && riss.ms === 1500, "Riss: die Adern glühen auf (1,5 s)");
   sende(anna, { t: "berg", tat: "riss" }); const k = await warte(anna, (m) => m.t === "berg" && m.tat === "erz" && m.riss, 2000);
   check(k && k.n === 2 && k.xp === 60 && k.g === "erz_kupfer", `Riss angetippt: zwei Kupfererze und 50 % mehr XP (${k && k.n} Erze, ${k && k.xp} XP)`);
   const normal = await warte(anna, (m) => m.t === "berg" && m.tat === "erz" && !m.riss, 40000);

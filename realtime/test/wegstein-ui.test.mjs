@@ -1,5 +1,6 @@
 /* Wegstein mit zwei Browsern (Phase 3a): Anna (B1 fertig, 5 Ladungen) steht im Osthof, Ben an der Linde in Weidenhain.
    Ben sieht Bindestein und Seelenlichter; Anna reibt den Wegstein im Rucksack (Rechtsklick → Reiben → Ziel) und landet an der Linde –
+   Teleport-Streuung (Bot-Schutz): Ankunft zufällig im Bereich 4 × 6 um das Ziel – geprüft wird „höchstens 4,5 Felder entfernt“.
    Position vom Server, eine Ladung weniger, Ben sieht sie dort. Gerüst aus muehle-ui.test.mjs. Aufruf: node test/wegstein-ui.test.mjs (BILD=pfad/ für Fotos) */
 import { createRequire } from "node:module"; import { createServer } from "node:http"; import { spawn } from "node:child_process";
 const require = createRequire(import.meta.url), { chromium } = require("playwright");
@@ -80,34 +81,34 @@ try {
   check(ziele.some((t) => /Linde/.test(t)) && !ziele.some((t) => /Windmühle/.test(t)) && /5 Ladungen/.test(kopf), "Zielliste: nur die Linde (A3 nicht fertig), 5 Ladungen (" + ziele.join(" · ") + ")");
   if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "wegstein-ziele.png" });
   await anna.click('.ez-aktionen button:has-text("Linde")');
-  const da = await anna.waitForFunction(() => { const W = window.EZW.welt3d; return W.hier === "weidenhain" && Math.hypot(W.ort.x - 6452.5, W.ort.y - 6684.5) < 2.5 && !W.gesperrt; }, null, { timeout: 120000, polling: 500 } /* unter Last kommt die Antwort des Servers erst nach 15 s, der Sprung nach 25 s (#145) */).then(() => true, () => false);
+  const da = await anna.waitForFunction(() => { const W = window.EZW.welt3d; return W.hier === "weidenhain" && Math.hypot(W.ort.x - 6452.5, W.ort.y - 6684.5) < 4.5 && !W.gesperrt; }, null, { timeout: 120000, polling: 500 } /* unter Last kommt die Antwort des Servers erst nach 15 s, der Sprung nach 25 s (#145) */).then(() => true, () => false);
   const o = await anna.evaluate(() => ({ gesperrt: window.EZW.welt3d.gesperrt, x: window.EZW.welt3d.ort.x, y: window.EZW.welt3d.ort.y, hier: window.EZW.welt3d.hier, lad: (JSON.parse(localStorage.getItem("ez_inventar") || "{}").ladungen || {}).wegstein }));
-  check(da && o.lad === 4 && Math.hypot(o.x - 6452.5, o.y - 6684.5) < 3, `Anna ist an der Linde (gesperrt=${o.gesperrt} ${o.x.toFixed(1)}, ${o.y.toFixed(1)}, ${o.hier}), 4 Ladungen übrig (${o.lad})`);
+  check(da && o.lad === 4 && Math.hypot(o.x - 6452.5, o.y - 6684.5) < 4.5, `Anna ist an der Linde (gesperrt=${o.gesperrt} ${o.x.toFixed(1)}, ${o.y.toFixed(1)}, ${o.hier}), 4 Ladungen übrig (${o.lad})`);
   { const fd = await figurDa(anna); check(fd.ok, "Wegstein: Annas eigene Figur ist an der Linde wieder sichtbar (" + fd.grund + ")"); }
   await anna.waitForTimeout(4000); void (JSON.stringify(await anna.evaluate(() => { const W = window.EZW.welt3d; return { gesperrt: W.gesperrt, holt: [...W.daten.values()].filter((d) => d === "holt").length, blende: W.blende && W.blende.className }; })));
-  await ben.waitForFunction(() => { const K = window.EZK; return K && K.z && K.z.w.some((e) => { if (e[1] !== 1 || e[0] === K.ichId) return false; const n = K.namen.get(e[0]); return n && n.name === "Anna" && Math.hypot(K.zone.x0 + e[4] - 6452.5, K.zone.y0 + e[5] - 6684.5) < 3; }); }, null, { timeout: 40000, polling: 500 }).catch(() => {}); /* Ben sieht Anna unter Last etwas später (#145) */
+  await ben.waitForFunction(() => { const K = window.EZK; return K && K.z && K.z.w.some((e) => { if (e[1] !== 1 || e[0] === K.ichId) return false; const n = K.namen.get(e[0]); return n && n.name === "Anna" && Math.hypot(K.zone.x0 + e[4] - 6452.5, K.zone.y0 + e[5] - 6684.5) < 4.5; }); }, null, { timeout: 40000, polling: 500 }).catch(() => {}); /* Ben sieht Anna unter Last etwas später (#145) */
   const sieht = await ben.evaluate(() => { const W = window.EZW.welt3d, K = window.EZK, l = W.mit && W.mit.figuren ? [...W.mit.figuren.values()].map((f) => f.d.n + "@" + Math.round(f.d.wx) + "," + Math.round(f.d.wy)) : [];
     if (K && K.z) for (const e of K.z.w) if (e[1] === 1 && e[0] !== K.ichId) { const n = K.namen.get(e[0]); if (n) l.push(n.name + "@" + (K.zone.x0 + e[4]).toFixed(0) + "," + (K.zone.y0 + e[5]).toFixed(0)); }
     return l; });
-  check(sieht.some((t) => /^Anna@645[0-5],668[2-7]$/.test(t)), "Ben sieht Anna an der Linde: " + sieht.join(" | "));
+  check(sieht.some((t) => /^Anna@645[0-5],668[1-7]$/.test(t)), "Ben sieht Anna an der Linde: " + sieht.join(" | "));
   await anna.waitForTimeout(4000); const o2 = await anna.evaluate(() => ({ x: window.EZW.welt3d.ort.x, y: window.EZW.welt3d.ort.y, hier: window.EZW.welt3d.hier }));
-  check(Math.hypot(o2.x - 6452.5, o2.y - 6684.5) < 3 && o2.hier === "weidenhain", `8 s später steht Anna immer noch an der Linde – die Kampfwelt holt sie nicht zurück (${o2.x.toFixed(1)}, ${o2.y.toFixed(1)}, ${o2.hier})`);
+  check(Math.hypot(o2.x - 6452.5, o2.y - 6684.5) < 4.5 && o2.hier === "weidenhain", `8 s später steht Anna immer noch an der Linde – die Kampfwelt holt sie nicht zurück (${o2.x.toFixed(1)}, ${o2.y.toFixed(1)}, ${o2.hier})`);
   if (process.env.BILD) await ben.screenshot({ path: process.env.BILD + "wegstein-ankunft.png" });
   /* Heim-Teleport (Taste T): der Server setzt den Startpunkt der Waldmark – die Kampfwelt holt Anna nicht an die Linde zurück */
   await anna.mouse.click(640, 400); await anna.keyboard.press("t");
   await anna.waitForURL(/von=teleport/, { timeout: 60000 }).catch(() => {});
   await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen && window.EZK && window.EZK.bereit, null, { timeout: 120000 }).catch(() => {}); await anna.waitForFunction(() => { const s = document.getElementById("ez-start"); return !s || s.hidden; }, null, { timeout: 60000 }).catch(() => {}); /* Ladezeit 01.12.: die Figur steht vor dem Ende des Ladeschirms – erst danach klicken */
   await anna.waitForTimeout(8000); const h = await anna.evaluate(() => ({ x: window.EZW.welt3d.ort.x, y: window.EZW.welt3d.ort.y, hier: window.EZW.welt3d.hier }));
-  check(Math.hypot(h.x - 6448, h.y - 6437.5) < 3 && h.hier === "waldmark", `Heim-Teleport: Anna steht am Startpunkt der Waldmark und bleibt dort (${h.x.toFixed(1)}, ${h.y.toFixed(1)}, ${h.hier})`);
+  check(Math.hypot(h.x - 6448, h.y - 6437.5) < 4.5 && h.hier === "waldmark", `Heim-Teleport: Anna steht am Startpunkt der Waldmark und bleibt dort (${h.x.toFixed(1)}, ${h.y.toFixed(1)}, ${h.hier})`);
   /* Freunde-Teleport: zu Ben an die Linde – auch hier setzt der Server die Stelle */
   const bo = await ben.evaluate(() => ({ x: window.EZW.welt3d.ort.x, y: window.EZW.welt3d.ort.y }));
   let tp = false; for (let i = 0; i < 3 && !tp; i++) { await anna.click('button[aria-label="Freunde"]').catch(() => {}); tp = await anna.waitForSelector('[data-tp="Ben"]', { timeout: 40000 }).then(() => true, () => false); if (!tp) { await anna.keyboard.press("Escape"); await anna.waitForTimeout(1500); } }
   check(tp, "Freunde: „Teleport zu Ben“ angeboten");
   if (tp) { await anna.evaluate(() => [...document.querySelectorAll('[data-tp="Ben"]')].find((b) => b.offsetParent).click()); /* die Liste zeichnet sich laufend neu: direkt am Knopf auslösen */
-    const da2 = await anna.waitForFunction(([x, y]) => { const W = window.EZW.welt3d; return W.hier === "weidenhain" && Math.hypot(W.ort.x - x, W.ort.y - y) < 3 && !W.gesperrt; }, [bo.x, bo.y], { timeout: 120000, polling: 500 } /* unter Last kommt die Antwort des Servers erst nach 15 s, der Sprung nach 25 s (#145) */).then(() => true, () => false);
+    const da2 = await anna.waitForFunction(([x, y]) => { const W = window.EZW.welt3d; return W.hier === "weidenhain" && Math.hypot(W.ort.x - x, W.ort.y - y) < 4.5 && !W.gesperrt; }, [bo.x, bo.y], { timeout: 120000, polling: 500 } /* unter Last kommt die Antwort des Servers erst nach 15 s, der Sprung nach 25 s (#145) */).then(() => true, () => false);
     await anna.waitForTimeout(8000); const f = await anna.evaluate(() => ({ x: window.EZW.welt3d.ort.x, y: window.EZW.welt3d.ort.y, hier: window.EZW.welt3d.hier }));
     { const fd = await figurDa(anna); check(fd.ok, "Freunde-Teleport: Annas eigene Figur ist bei Ben sichtbar (" + fd.grund + ")"); }
-    check(da2 && Math.hypot(f.x - bo.x, f.y - bo.y) < 3, `Freunde-Teleport: Anna bei Ben (${bo.x.toFixed(1)}, ${bo.y.toFixed(1)}) und bleibt dort (${f.x.toFixed(1)}, ${f.y.toFixed(1)}, ${f.hier})`); }
+    check(da2 && Math.hypot(f.x - bo.x, f.y - bo.y) < 4.5, `Freunde-Teleport: Anna bei Ben (${bo.x.toFixed(1)}, ${bo.y.toFixed(1)}) und bleibt dort (${f.x.toFixed(1)}, ${f.y.toFixed(1)}, ${f.hier})`); }
   /* #68: öffentlicher Chat nach dem Teleport – der andere sieht die Sprechblase über dem Kopf (in der Kampfwelt zeigt der Kampf die Helden) */
   if (tp) for (const [von, an, text] of [[anna, ben, "Hallo Ben an der Linde"], [ben, anna, "Hallo Anna"]]) {
     await an.evaluate((t) => { window.__blase = false; new MutationObserver(() => { if ([...document.querySelectorAll(".ez-blase3d")].some((b) => b.textContent === t)) window.__blase = true; }).observe(document.body, { childList: true, subtree: true }); }, text);

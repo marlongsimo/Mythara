@@ -32,7 +32,7 @@ const steg = (x, y, id, s = 1) => { ding("dorf_bruecke_01", x, y, { id, ...(s !=
 const fischplatz = (id, fisch, stufe, x, y, dx, dy, text) => { let px = x, py = y; for (let i = 0; i < 40 && !"~wMo".includes(zeichen(px + dx, py + dy)); i++) { px += dx; py += dy; }
   const w = [px + dx, py + dy]; lies(id, px, py, text, { fisch, stufe }); vorschlag.fischplaetze.push({ id, fisch, stufe, x: +w[0].toFixed(1), y: +w[1].toFixed(1), stehplatz: [+px.toFixed(1), +py.toFixed(1)] }); };
 
-export const ORTE = { suedstrasse: [6446, 6770], kielmund: [6426, 7314], moewenbucht: [6214, 7160], kraeuterhof: [6418, 7064], leuchtturm: [6176, 7034], wrack: [6282, 7262], klippenhoehlen: [6180, 7090], mangroven: [6508, 7590] };
+export const ORTE = { suedstrasse: [6446, 6770], kielmund: [6426, 7314], moewenbucht: [6214, 7160], kraeuterhof: [6418, 7064], kraeuterhof_beet: [6378, 7071], leuchtturm: [6176, 7034], wrack: [6282, 7262], klippenhoehlen: [6180, 7090], mangroven: [6508, 7590] };
 
 /* ───── der Fluss Kiel: Quellsee, Lauf zur Küste ───── */
 const KIEL = [[6448, 7196], [6440, 7222], [6424, 7250], [6404, 7278], [6388, 7302], [6370, 7322], [6354, 7338], [6340, 7352]];
@@ -128,7 +128,10 @@ const HOEHLE_U = [357, 300], KAPITAEN_U = [359, 300];
   npc.push({ id: "fischerin_moewenbucht", rolle: "Fischerin", x: mx + 3, y: my + 3 }, { id: "raeucherer", rolle: "Räucherhütte", x: mx + 2.5, y: my + 8.6 }); }
 
 /* ───── Kräuterhof im Küstenwald, Eiben ───── */
-{ const [kx, ky] = ORTE.kraeuterhof; male(kx - 14, ky - 10, kx + 14, ky + 10, (x, y) => (Math.hypot((x - kx) / 13, (y - ky) / 9) < 1 ? (Math.abs(x - kx) < 8 && y > ky + 1 && y < ky + 7 ? "a" : welle(x, y) > 0.6 ? "," : ".") : null));
+{ const [kx, ky] = ORTE.kraeuterhof; male(kx - 14, ky - 10, kx + 14, ky + 10, (x, y) => (Math.hypot((x - kx) / 13, (y - ky) / 9) < 1 ? (welle(x, y) > 0.6 ? "," : ".") : null));
+  /* Etappe 1 (Skilling-Schwachstellen, 2.12.): die Beete liegen ~37 Felder westlich vom Haus (Bankkiste am Hof), nicht mehr direkt davor */
+  { const [bx, by] = ORTE.kraeuterhof_beet; male(bx - 6, by - 2, bx + 6, by + 2, () => "a"); ding("dorf_zaun_01", bx - 7.5, by + 3.4); ding("dorf_zaun_01", bx + 7.5, by + 3.4);
+    lies("kraeuterhof_beete", bx, by + 3.4, "Die Beete des Kräuterhofs – Ringelblumen, Moorglöckchen, Eisenhut und Nebelkraut, ein gutes Stück vom Hof entfernt."); }
   ding("dorf_kraeuterhaus_01", kx - 4, ky - 1, { id: "kraeuterhof_haus" }); ding("hand_kessel_01", kx + 4, ky - 2, { id: "kraeuterhof_kessel" }); ding("dorf_zaun_01", kx - 8, ky + 8); ding("dorf_zaun_01", kx + 8, ky + 8);
   lies("kraeuterhof", kx, ky + 0.6, "Der Kräuterhof. Beete voller Ringelblumen, Moorglöckchen, Eisenhut und Nebelkraut – ein zweites Kräutergebiet.");
   npc.push({ id: "kraeuterbaeuerin", rolle: "Kräuterhof", x: kx + 1, y: ky + 1 });
@@ -146,7 +149,9 @@ const HOEHLE_U = [357, 300], KAPITAEN_U = [359, 300];
     const kanal = Math.sin(x / 9 + Math.sin(y / 7)) * Math.sin(y / 11 - x / 23); return Math.abs(kanal) < 0.16 ? "o" : welle(x, y) > 0.8 ? "m" : "v"; });
   for (let i = 0; i < 60; i++) { const x = cx - 34 + wurf() * 68, y = cy - 20 + wurf() * 40; if (!"vm".includes(zeichen(x, y)) || objekte.some((o) => Math.hypot(o.x - x, o.y - y) < 3)) continue; ding(wurf() < 0.6 ? "stil_erle_tot_01" : "stil_laub_oliv", x, y, { s: +(0.7 + wurf() * 0.4).toFixed(2) }); }
   lies("mangroven", cx, cy - 27, "Die Mangroven. Wurzeln wie Finger im Brackwasser, schmale Wasserwege – irgendwann fahren hier Boote.");
-  let fx = cx, fy = cy; for (let r = 0; r < 20 && zeichen(fx, fy) !== "o"; r++) fx += 1; fischplatz("fischplatz_mangroven", "seeaal", 45, fx - 3, fy, 1, 0, "Im Brackwasser der Mangroven ziehen Seeaale."); }
+  /* Etappe 1 (Skilling-Schwachstellen, 2.12.): der Seeaal-Fangplatz liegt nicht mehr in den Mangroven (dort passt keine Bankkiste), sondern im Brackwasser
+     der Kielmündung, ~60 Felder von der Hafenbank in Kielmund; Kennung bleibt (shared: Fanggrund der Mangroven) */
+  fischplatz("fischplatz_mangroven", "seeaal", 45, 6408.5, 7277.5, -1, 0, "Im Brackwasser an der Kielmündung ziehen Seeaale."); }
 
 /* Küstenwald und Wege: ein paar Büsche an der Straße */
 for (let i = 0; i < 3000 && objekte.filter((o) => o.kueste).length < 50; i++) { const x = 6150 + wurf() * 360, y = 6780 + wurf() * 560;

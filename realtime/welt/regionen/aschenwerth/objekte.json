@@ -154,7 +154,6 @@
  {"id":"ruine_turmstumpf_27","objekt":"k_ruine_turmstumpf","x":55.5,"y":102.57},
  {"id":"schilf_94","objekt":"stil_schilf_02","x":19.37,"y":104.28,"spiegeln":true},
  {"id":"obelisk_40","objekt":"k_obelisk","x":61.5,"y":105.5},
- {"id":"obelisk_41","objekt":"k_obelisk","x":79.5,"y":105.5},
  {"id":"altar_stein_39","objekt":"k_altar_stein","x":70,"y":105.79},
  {"id":"schilf_106","objekt":"stil_schilf_02","x":36.28,"y":105.93},
  {"id":"ruine_mauer_tief_15","objekt":"k_ruine_mauer_tief","x":85.5,"y":106},

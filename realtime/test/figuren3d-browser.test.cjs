@@ -1,9 +1,9 @@
-/* Mythara – Browserprüfung der Figuren-Vorschau (echtzeit/figurenvorschau.html) und der Testszene (echtzeit/figurentest.html). Braucht den Testserver auf Port 8765. Aufruf: node test/figuren3d-browser.test.cjs */
+/* Mythara – Browserprüfung der Figuren-Vorschau (echtzeit/figurenvorschau.html) und der Testszene (echtzeit/figurentest.html). Seiten über test/ausliefern.mjs (kein Webserver nötig). Aufruf: node test/figuren3d-browser.test.cjs */
 const { chromium } = require('playwright'); const S = process.env.EZ_BILD || require('os').tmpdir(); let ok = true; const check = (b, t) => { console.log((b ? '✓ ' : '✗ ') + t); if (!b) ok = false; };
-(async () => { const b = await chromium.launch(); const fehler = [];
+(async () => { const { ausliefern } = await import('./ausliefern.mjs'); const b = await chromium.launch(); const fehler = []; /* Seiten über test/ausliefern.mjs – ohne eigenen Webserver auf 8765 (CI, parallel.mjs) */
   /* Vorschau */
   const p = await b.newPage({ viewport: { width: 1280, height: 860 } }); p.on('pageerror', (e) => fehler.push('vorschau: ' + e.message)); p.on('console', (m) => { if (m.type() === 'error') fehler.push('vorschau: ' + m.text()); });
-  await p.goto('http://localhost:8765/echtzeit/figurenvorschau.html'); await p.waitForFunction(() => window.VORSCHAU && Object.keys(window.VORSCHAU.atlas).length > 5, null, { timeout: 30000 }); await p.waitForTimeout(800);
+  await ausliefern(p); await p.goto('http://localhost:8765/echtzeit/figurenvorschau.html'); await p.waitForFunction(() => window.VORSCHAU && Object.keys(window.VORSCHAU.atlas).length > 5, null, { timeout: 30000 }); await p.waitForTimeout(800);
   const st = await p.evaluate(() => ({ ebenen: Object.keys(VORSCHAU.atlas), meld: VORSCHAU.meldungen.map((m) => m.art + ':' + m.text) }));
   check(!st.meld.some((m) => m.startsWith('fehler')), 'Vorschau lädt die Standardausrüstung ohne Fehlermeldung (' + st.ebenen.length + ' Ebenen)' + (st.meld.some((m) => m.startsWith('fehler')) ? ' ' + st.meld.join(' | ') : ''));
   check(await p.isVisible('#testmarke'), 'Vorschau zeigt den Hinweis TEST ASSET'); await p.screenshot({ path: S + '/v1-standard.png' });
@@ -32,7 +32,7 @@ const { chromium } = require('playwright'); const S = process.env.EZ_BILD || req
   await p.click('text=Splitter (legendär)'); await p.waitForTimeout(500); await p.click('#richtungen button[data-r="N"]'); await p.selectOption('#anim', 'walk'); await p.waitForTimeout(400); await p.screenshot({ path: S + '/v6-splitter-n.png' });
   /* Testszene mit echter Simulation */
   const t = await b.newPage({ viewport: { width: 1100, height: 700 } }); t.on('pageerror', (e) => fehler.push('test: ' + e.message)); t.on('console', (m) => { if (m.type() === 'error') fehler.push('test: ' + m.text()); });
-  await t.goto('http://localhost:8765/echtzeit/figurentest.html'); await t.waitForFunction(() => window.FT && window.FT.mc && window.FT.mc.container.length > 5, null, { timeout: 30000 }); await t.waitForTimeout(600);
+  await ausliefern(t); await t.goto('http://localhost:8765/echtzeit/figurentest.html'); await t.waitForFunction(() => window.FT && window.FT.mc && window.FT.mc.container.length > 5, null, { timeout: 30000 }); await t.waitForTimeout(600);
   const a0 = await t.evaluate(() => [FT.mc.animator.anim, FT.mc.animator.richtung, FT.mc.container.length]); check(a0[0] === 'idle', `Testszene: Krieger steht (${a0.join(', ')} Ebenen)`); await t.screenshot({ path: S + '/t1-start.png' });
   await t.keyboard.down('d'); await t.waitForTimeout(700); const a1 = await t.evaluate(() => [FT.mc.animator.anim, FT.mc.animator.richtung, FT.tempo.toFixed(2)]); await t.screenshot({ path: S + '/t2-geht.png' }); await t.keyboard.up('d');
   check(a1[0] === 'walk' || a1[0] === 'run', `Nach rechts laufen: ${a1[0]}, Richtung ${a1[1]}, ${a1[2]} m/s`); check(a1[1] === 'O', 'Richtung passt zur Bewegung (Osten)');

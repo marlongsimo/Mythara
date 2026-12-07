@@ -12,31 +12,31 @@
   "sperren": [
    {
     "art": "rechteck",
-    "x0": 307,
-    "y0": 141,
-    "x1": 308,
-    "y1": 142
+    "x0": 237,
+    "y0": 98,
+    "x1": 238,
+    "y1": 99
    },
    {
     "art": "rechteck",
-    "x0": 302,
-    "y0": 140,
-    "x1": 303,
-    "y1": 141
+    "x0": 233,
+    "y0": 98,
+    "x1": 234,
+    "y1": 99
    },
    {
     "art": "rechteck",
-    "x0": 303,
-    "y0": 135,
-    "x1": 304,
-    "y1": 136
+    "x0": 233,
+    "y0": 93,
+    "x1": 234,
+    "y1": 94
    },
    {
     "art": "rechteck",
-    "x0": 308,
-    "y0": 136,
-    "x1": 309,
-    "y1": 137
+    "x0": 238,
+    "y0": 93,
+    "x1": 239,
+    "y1": 94
    },
    {
     "art": "rechteck",
@@ -471,8 +471,8 @@
   {
    "id": "ko_515_l",
    "art": "lesen",
-   "x": 216.0,
-   "y": 123.2,
+   "x": 217.38,
+   "y": 125.29,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -559,8 +559,8 @@
   {
    "id": "ko_546_l",
    "art": "lesen",
-   "x": 1.64,
-   "y": 91.27,
+   "x": 10.41,
+   "y": 97.18,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -708,6 +708,17 @@
    "abgleich": "keiner",
    "daten": {
     "text": "Bergkristallleuchte. Ein Leuchtfeuer für die Boote draußen auf dem Wasser."
+   }
+  },
+  {
+   "id": "alm_bankkiste",
+   "art": "lesen",
+   "x": 276.5,
+   "y": 146.9,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Bankkiste von Hohe Alm. Was du hier einlegst, liegt auf deinem Konto."
    }
   }
  ],

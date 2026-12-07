@@ -96,6 +96,7 @@ TESTS=(
   inhalt-phase9
   inhalt-phase10
   bosse-116
+  gegner-hoehe
   boss-quest-machbar
   hueter
   gegner-stufe
@@ -117,6 +118,25 @@ TESTS=(
   statistik-welt
   rucksack-faecher
   messer
+  beutetabellen
+  laeden-staedte-welt
+  gehraster
+  bindestein-laden
+  werkstatt-modelle
+  boss-saeulen
+  fach-luecke-welt
+  wiki-bauen
+  essen-takt
+  bildzeit
+  jagd
+  sammelbuch
+  aggro-osrs
+  gruender
+  reise-pause
+  schmuck
+  lagerschein
+  splitternetz
+  teleport-streuen
   update
   update-welt
   tod-welt

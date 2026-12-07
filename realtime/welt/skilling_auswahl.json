@@ -1,5 +1,5 @@
 {
- "hinweis": "Skilling-Orte ausdünnen (KANON, Freigabe des Nutzers 28.11., A5): feste Auswahl aus skilling_plan.py. „weg“: Gruppen, die wegfallen (holz/erz: Name der Lichtung/Senke, fisch: Kennung des Fanggrunds, kraut: Kennung der Stelle). „quest“: bleiben immer. „land_arten“: jede Art je Land bleibt mindestens einmal. Gelesen von kraeuter.py, sammelstellen.mjs und test/welt-skilling.test.mjs; Integration streicht danach in shared/holz_standorte, bergbau_standorte und fanggruende.",
+ "hinweis": "Skilling-Orte ausdünnen (KANON, Freigabe des Nutzers 28.11., A5): feste Auswahl aus skilling_plan.py. „weg“: Gruppen, die wegfallen (holz/erz: Name der Lichtung/Senke, fisch: Kennung des Fanggrunds, kraut: Kennung der Stelle). „quest“: bleiben immer. „land_arten“: jede Art je Land bleibt mindestens einmal. Gelesen von kraeuter.py, sammelstellen.mjs und test/welt-skilling.test.mjs; Integration streicht danach in shared/holz_standorte, bergbau_standorte und fanggruende. „land_arten_ausnahmen“: bewusst weggefallene Arten je Land, mit Grund.",
  "vorher": 367,
  "nachher": 197,
  "weg": {
@@ -292,7 +292,6 @@
    "fisch/glutwels",
    "fisch/moorhecht",
    "fisch/muehlbarsch",
-   "fisch/seeaal",
    "fisch/wels",
    "holz/eibe",
    "holz/eiche",
@@ -389,5 +388,12 @@
    "kraut/eisenhut",
    "kraut/nebelkraut"
   ]
- }
+ },
+ "land_arten_ausnahmen": [
+  {
+   "land": "Glutsande",
+   "art": "fisch/seeaal",
+   "grund": "Skilling-Schwachstellen (Etappe 1, Freigabe 2.12.): der Seeaal-Fanggrund der Mangroven (fl_201_225) liegt jetzt an der Kielmündung (Küste, ~60 F zur Hafenbank); in den Mangroven passt keine Bankkiste."
+  }
+ ]
 }

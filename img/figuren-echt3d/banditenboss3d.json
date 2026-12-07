@@ -4,63 +4,90 @@
    "art": "koerper",
    "platz": null,
    "bewegungen": []
-  },
-  "waffe.zweihaender.warlord": {
-   "art": "starr",
-   "platz": "hand_r",
-   "bewegungen": []
   }
  },
  "aktionen": {
   "block": {
-   "bilder": 6,
-   "rate": 12,
+   "bilder": 25,
+   "rate": 24,
    "schleife": false
   },
   "gehen": {
-   "bilder": 8,
-   "rate": 8,
+   "bilder": 33,
+   "rate": 24,
    "schleife": true
   },
   "hieb2h": {
-   "bilder": 8,
-   "rate": 14,
-   "schleife": false
+   "bilder": 29,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 15
+   }
   },
   "laufen": {
-   "bilder": 8,
-   "rate": 11,
+   "bilder": 21,
+   "rate": 24,
    "schleife": true
   },
   "ruf": {
-   "bilder": 12,
-   "rate": 10,
+   "bilder": 41,
+   "rate": 24,
    "schleife": false
   },
   "ruhe": {
-   "bilder": 6,
-   "rate": 6,
+   "bilder": 65,
+   "rate": 24,
    "schleife": true
   },
   "rundumschlag": {
-   "bilder": 12,
-   "rate": 14,
-   "schleife": false
+   "bilder": 37,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 20
+   }
   },
   "tod": {
-   "bilder": 8,
-   "rate": 10,
-   "schleife": false
+   "bilder": 65,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "halten": 64
+   }
   },
   "treffer": {
-   "bilder": 5,
-   "rate": 12,
+   "bilder": 13,
+   "rate": 24,
    "schleife": false
   },
   "trinken": {
-   "bilder": 16,
-   "rate": 12,
+   "bilder": 57,
+   "rate": 24,
    "schleife": false
   }
- }
+ },
+ "punkte": {
+  "gesicht": [
+   0.046,
+   -0.23,
+   2.185
+  ],
+  "schwert_spitze": [
+   0.575,
+   -0.46,
+   0.0
+  ],
+  "schwert_griff": [
+   0.552,
+   -0.437,
+   1.472
+  ],
+  "hand_links": [
+   0.552,
+   -0.345,
+   1.725
+  ]
+ },
+ "hoehe": 2.29
 }
