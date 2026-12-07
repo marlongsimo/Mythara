@@ -1,6 +1,6 @@
 """Mythara Fabrik – flachere Handy-Fassung für Rüstungs- und Helmteile (.mobil.glb): weniger Dreiecke, flache Farben.
 
-  <blender-python> fabrik/ruestung_flach.py -- <ziel-ordner> <quelle.glb> [<quelle.glb> …] [ziel=450] [stufen=24]
+  <blender-python> fabrik/ruestung_flach.py -- <ziel-ordner> <quelle.glb> [<quelle.glb> …] [ziel=450] [stufen=24] [modus=palette|textur] [textur=512]
 
 Quellen: unkomprimierte glb (vorher `gltf-transform copy`; Blender liest kein Meshopt).
 Die Farbbilder dieser Teile sind Atlanten aus winzigen Inseln – einfach verkleinern zerstört sie. Deshalb:
@@ -19,6 +19,8 @@ ziel_ordner = a_[0]
 dateien = [x for x in a_[1:] if x.endswith(".glb")]
 opt = dict(x.split("=", 1) for x in a_ if "=" in x)
 ZIEL, STUFEN = int(opt.get("ziel", 450)), int(opt.get("stufen", 24))
+MODUS = opt.get("modus", "palette")   # "palette": eine Farbe je Dreieck (fleckig, siehe oben) · "textur": Farbbild behalten (verkleinert auf textur Pixel), ORM/Normal weg
+TEX = int(opt.get("textur", 512))
 PAL = 32   # Palette PAL×PAL Pixel
 
 def dreiecke(o): return sum(len(p.vertices) - 2 for p in o.data.polygons)
@@ -63,6 +65,24 @@ for q in dateien:
                     if "basecolor" in nm or "base_color" in nm or "albedo" in nm or (basis_img is None and "orm" not in nm and "normal" not in nm and "glut" not in nm and "emiss" not in nm): basis_img = n.image
                     if "glut" in nm or "emiss" in nm: emi_img = n.image
         if basis_img is None: continue
+        if MODUS == "textur":
+            t = dreiecke(o)
+            if t > ZIEL:
+                bpy.context.view_layer.objects.active = o
+                m = o.modifiers.new("vereinfachen", "DECIMATE"); m.ratio = ZIEL / t; m.use_collapse_triangulate = True
+                bpy.ops.object.modifier_move_to_index(modifier=m.name, index=0); bpy.ops.object.modifier_apply(modifier=m.name)
+            nt = mat.node_tree
+            for n in list(nt.nodes):
+                if n.type == "TEX_IMAGE" and n.image:
+                    if n.image is basis_img or n.image is emi_img:
+                        w, h = n.image.size
+                        if max(w, h) > TEX: f = TEX / max(w, h); n.image.scale(max(1, round(w * f)), max(1, round(h * f)))
+                    else: nt.nodes.remove(n)
+                elif n.type == "NORMAL_MAP": nt.nodes.remove(n)
+            bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+            if bsdf: bsdf.inputs["Metallic"].default_value = 0.1; bsdf.inputs["Roughness"].default_value = 0.8
+            kaesten = {}
+            continue
         bimg = roh(basis_img); eimg = roh(emi_img) if emi_img else None
         uvl = mesh.uv_layers.active.data
         # 1. Dreiecksfarben als Eckfarben merken
