@@ -32,5 +32,17 @@ check(Math.abs(tempo(30 / 24, 3) - 30 / 24 / 3) < 1e-9 && tempo(undefined, 3) ==
 check(/this\.spiele\(n, true, true, 1, angriffAb\(this\.treffer\[n\]\)\)/.test(s) && /this\.spiele\(name, true, true, ansageTempo\(this\.treffer\[name\], vorlauf\)\)/.test(s), "angriff() und bewegungEinmal() nutzen sie");
 { const k = readFileSync(new URL("../client/src/welt/kampf.ts", import.meta.url), "utf8"), k3 = readFileSync(new URL("../client/src/welt3d/kampf3d.ts", import.meta.url), "utf8");
   check(/this\.bewegung\(ev\.id, ev\.b \|\| "rundumschlag", ev\.t\)/.test(k) && /bewegungEinmal\(name, vorlauf\)/.test(k3), "Ansage reicht den Vorlauf durch (kampf.ts → kampf3d.ts → held3d)"); }
-check(/modellHoehe\?: number; stile\?/.test(s) && /\/\*\* Höhe des Modells im glb[^*]*\*\/ modellHoehe\?: number;/.test(s), "Feld modellHoehe in GEGNER3D und im Konstruktor");
+check(/modellHoehe\?: number; variante\?: string; teile\?: string\[\]; stile\?/.test(s) && /\/\*\* Höhe des Modells im glb[^*]*\*\/ modellHoehe\?: number;/.test(s), "Feld modellHoehe in GEGNER3D und im Konstruktor");
+/* #240: sichtbare Teile je Variante (deserteur3d, wuestenkaempfer3d) */
+{ const m = /export function gegnerTeileSichtbar\(g: \{ variante\?: string; teile\?: string\[\] \}, varianten: Record<string, string\[\]>\): Set<string> \| null \{\n  const l = (.*?); if \(!l\)/.exec(s);
+  check(Boolean(m), "gegnerTeileSichtbar vorhanden");
+  const teil = (id) => id.replace(/[.[\]:/]/g, ""), sicht = (g, v) => { const l = new Function("g", "varianten", "return " + m[1])(g, v); return l ? new Set(l.map(teil)) : null; };
+  const V = { deserteur_schwert: ["schild.beute", "waffe.dolch"], deserteur_armbrust: ["waffe.armbrust"] };
+  const a = sicht({ variante: "deserteur_schwert" }, V), b = sicht({ variante: "deserteur_armbrust" }, V);
+  check(a.has("schildbeute") && a.has("waffedolch") && !a.has("waffearmbrust") && b.has("waffearmbrust") && b.size === 1, "Variante aus der json: nur ihre Teile (Knotennamen ohne Punkte wie bei three.js)");
+  check(sicht({ teile: ["waffe.speer"], variante: "deserteur_schwert" }, V).has("waffespeer") && sicht({ teile: ["waffe.speer"] }, V).size === 1, "teile im Eintrag geht vor der Variante");
+  check(sicht({}, V) === null && sicht({ variante: "gibtsnicht" }, V) === null, "ohne Angabe oder unbekannte Variante: alle Teile wie bisher");
+  check(/varianten\[n\] = l\.filter/.test(s) && /this\.varianten = j \? j\.varianten : \{\}/.test(s), "json-Varianten werden mit dem Modell gelesen");
+  check(/const sicht = gegnerTeileSichtbar\(this\.gegner, this\.varianten\); if \(sicht\) w\.traverse\(\(o\) => \{ if \(\/\^\(waffe\|schild\)\/\.test\(o\.name\) && !\(o\.parent && \/\^\(waffe\|schild\)\/\.test\(o\.parent\.name\)\)\) o\.visible = sicht\.has\(o\.name\)/.test(s), "fertigBauen: oberster Knoten je Teil an/aus");
+  check(/variante\?: string; teile\?: string\[\];/.test(s), "Felder variante/teile in GEGNER3D"); }
 console.log(f ? `\n${f} Fehler` : "\nAlles grün"); process.exit(f ? 1 : 0);
