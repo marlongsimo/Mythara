@@ -198,7 +198,7 @@ export class Sim {
     return null; }
   /** Einen schon vorhandenen Helden auf die Kampfregeln v1 stellen (Rechnen im Browser: der Held entsteht dort mit der Simulation) */
   heldV1(id: number, kw: Kampfwerte): void { const w = this.nach(id); if (!w || !w.held) return; w.kw = kw; w.ausdauer = w.ausdauer || new Ausdauer(); if (w.spezE === undefined) w.spezE = 100; w.xpNeu = { ...NULL_XP }; w.stufe = kw.heldenlevel; w.max = kw.max; w.lp = kw.max; }
-  eigeneWerte = false; /** Etappe 2: Spezialangriffe an (Server: Schalter SPEZIAL/ETAPPE2_AN) */ spezialAn = false; /** in diesem Rechenschritt beginnt ein Kampf-Tick (alle 0,5 s) */ aufTick = true;
+  eigeneWerte = false; /** Etappe 2: Spezialangriffe an (Server: Schalter SPEZIAL/ETAPPE2_AN) */ spezialAn = false; /** #212 Admin-Welt (Filmstudio): nichts zählt – keine Beute, XP, Splitter, Siege; Helden fallen nicht unter 1 LP */ ohneWertung = false; /** in diesem Rechenschritt beginnt ein Kampf-Tick (alle 0,5 s) */ aufTick = true;
   /** Ein Spieler betritt die Welt mit seinem Helden und dessen Erfahrung. Zurück: Kennung des Helden. */
   /** Teleport-Ankunft streuen (Schutz gegen Bots, Nutzer 02.12.): ein zufälliges Feld im Bereich 4 × 6 Felder um p (Spalten −2 … +1, Zeilen −3 … +2 um das Feld von p),
    *  begehbar (kein Fels, kein Wasser, keine Wand), von keinem Wesen belegt, außer Reichweite aller Gegner (ihre Aggro-Reichweite + 1 Feld). Ist der Bereich blockiert,
@@ -329,7 +329,7 @@ export class Sim {
   /** Direkter Schaden ohne Würfe (Gift, Blutung, Brand, heiliges Licht): nur Schutzpunkte fangen ihn ab */
   private abziehen(z: Wesen, menge: number, von: Wesen | undefined, art?: string): void {
     if (z.tot || menge <= 0) return; if (von && von.schadenMal !== undefined && !von.held) menge *= von.schadenMal;
-    if (z.held && von && von.statist) { menge = Math.min(menge, Math.max(0, z.lp - 1)); if (menge <= 0) { this.ev.push({ a: "schaden", id: z.id, n: 0 }); return; } } /* #212: Statisten töten keinen Helden */
+    if (z.held && ((von && von.statist) || this.ohneWertung)) { menge = Math.min(menge, Math.max(0, z.lp - 1)); if (menge <= 0) { this.ev.push({ a: "schaden", id: z.id, n: 0 }); return; } } /* #212: Statisten töten keinen Helden */
     if (von && von.held && z.boss && z.boss.schwachBis !== undefined && z.boss.schwachBis > this.zeit) menge *= SCHWAECHE.mal; /* #175: Schwächefenster */
     if (z.ansage && z.ansage.a.unterbrechen && von && von.held) { z.ansage.getroffen = (z.ansage.getroffen || 0) + menge; /* #178 Unterbrechen: genug Schaden während der Ansage bricht sie ab */
       if (z.ansage.getroffen >= z.ansage.a.unterbrechen) { z.ansage = undefined; this.ev.push({ a: "text", id: z.id, t: "unterbrochen!" }); if (z.boss) { z.boss.schwachBis = this.zeit + SCHWAECHE.sek; this.ev.push({ a: "text", id: z.id, t: "verwundbar!" }); } } } let m = Math.max(1, Math.round(menge)); /* #116: Quest-Fassung */
@@ -337,12 +337,12 @@ export class Sim {
       const nur = MONSTER[z.typ].nurArt, kampfartVon = von && von.kw ? von.kw.waffe.art : "nah";
       if (nur && von && von.held && art !== "dauer" && kampfartVon !== nur) { this.ev.push({ a: "text", id: z.id, t: NUR_ART[nur] }); return; } /* #190 Übungspuppe: andere Kampfart geht ins Leere */
       if (von && von.held && art !== "dauer") { const kampfart = kampfartVon; this.ev.push({ a: "treffer", typ: z.typ, von: von.id, art: kampfart });
-        if (von.kw && von.xpNeu && von.zielscheibeFrei && kampfart === "fern" && levelAus(von.kw.skills.fernkampf || 0, "fernkampf") < ZIELSCHEIBE_BIS) { const ziel = xpZiel("fern", von.kw.stil), rest = von.xpRest || (von.xpRest = { ...NULL_XP });
+        if (!this.ohneWertung && von.kw && von.xpNeu && von.zielscheibeFrei && kampfart === "fern" && levelAus(von.kw.skills.fernkampf || 0, "fernkampf") < ZIELSCHEIBE_BIS) { const ziel = xpZiel("fern", von.kw.stil), rest = von.xpRest || (von.xpRest = { ...NULL_XP });
           for (const k of SKILLS) { const rate = ziel[k] || 0; if (!rate) continue; rest[k] += m * rate; const n = Math.floor(rest[k] + 1e-9); if (n) { rest[k] -= n; von.xpNeu[k] += n; von.kw.skills[k] += n; } } } }
       this.ev.push({ a: "schaden", id: z.id, n: m }); z.lp = z.max; return; }
     if (z.schutz > 0) { const a = Math.min(z.schutz, m); z.schutz -= a; m -= a; if (m <= 0) { this.ev.push({ a: "block", id: z.id }); return; } }
-    if (this.weltZeit && !z.held && !z.statist && von && von.held) { const a = this.anteile.get(z.id) || new Map<number, number>(); a.set(von.id, (a.get(von.id) || 0) + Math.min(m, Math.max(0, z.lp))); this.anteile.set(z.id, a); } /* Schadensanteil für die EP */
-    if (von && von.kw && von.xpNeu && art !== "dauer" && !z.statist) { const echt = Math.min(m, Math.max(0, z.lp)), ziel = xpZiel(von.kw.waffe.art, von.kw.stil); 
+    if (this.weltZeit && !z.held && !z.statist && !this.ohneWertung && von && von.held) { const a = this.anteile.get(z.id) || new Map<number, number>(); a.set(von.id, (a.get(von.id) || 0) + Math.min(m, Math.max(0, z.lp))); this.anteile.set(z.id, a); } /* Schadensanteil für die EP */
+    if (von && von.kw && von.xpNeu && art !== "dauer" && !z.statist && !this.ohneWertung) { const echt = Math.min(m, Math.max(0, z.lp)), ziel = xpZiel(von.kw.waffe.art, von.kw.stil); 
       /* v3: XP je tatsächlich abgezogenem Lebenspunkt nach Stil (z. B. 4 Geschick, oder je 1,33 an drei Skills) plus 1,33 LP-XP; Bruchteile bleiben als Rest stehen, gebucht werden ganze XP */
       const rest = von.xpRest || (von.xpRest = { ...NULL_XP });
       const mal = von.jagdTyp && von.jagdTyp === z.typ ? JAGD_XP_MAL : 1; /* Jagdauftrag (Etappe 1): ×1,5 Kampf-XP je Treffer am Auftragsgegner */
@@ -357,7 +357,8 @@ export class Sim {
     { const A = !z.held && MONSTER[z.typ].aufstehen; if (A && !this.erhoben.has(z.id)) { this.erhoben.add(z.id); z.lp = Math.round(z.max * A); z.betaeubt = 2.5; z.aushol = 0; z.dauer = []; this.ev.push({ a: "aufstehen", id: z.id, x: z.x, y: z.y }); return; } } /* liegt kurz, dann steht er wieder */
     z.lp = 0; z.tot = true; z.pfad = []; z.zielId = 0; z.dauer = []; z.aushol = 0; this.ev.push({ a: "tot", id: z.id });
     if (z.held) { z.wieder = K.WIEDER_HELD; return; }
-    if (z.statist) { z.weg = true; this.anteile.delete(z.id); return; } /* #212: keine Beute, keine Splitter, kein Sieg, zählt nirgends */
+    if (z.statist) { z.weg = true; this.anteile.delete(z.id); return; }
+    if (this.ohneWertung) { this.anteile.delete(z.id); if (this.weltZeit && !z.instanz && !z.helfer && !z.einmal) this.wiederkehr.push({ w: z, t: MONSTER[z.typ].wiederkehr ?? this.weltZeit, blinz: this.blinzStart.has(z.id) }); else z.weg = true; return; } /* #212 Admin-Welt: Gegner kehren wieder, aber nichts wird vergeben */ /* #212: keine Beute, keine Splitter, kein Sieg, zählt nirgends */
     this.besiegt++; const B = STAERKE.beute && z.lagerStufe !== undefined ? [1 + z.lagerStufe, 3 + 2 * z.lagerStufe] : STAERKE.beute, [a, b] = B || K.SPLITTER; /* gemeinsame Kampfwelt: Splitter nach der Stufe des Gebiets */ let n = a + Math.floor(this.zf() * (b - a + 1)); if (B && MONSTER[z.typ].boss) n *= STAERKE.bossMal;
     if (this.weltZeit) { /* Drop-Tabelle: die Beute gehört dem, der am meisten Schaden gemacht hat – bei Gleichstand dem, der den letzten Schlag gemacht hat (der Server legt sie auf den Boden) */
       const D = MONSTER[z.typ].drops, a = this.anteile.get(z.id); let besitzer = von && von.held ? von.id : 0, best = -1;

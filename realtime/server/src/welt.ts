@@ -65,7 +65,7 @@ import * as Sitz from "./sitz";
 export const aussehenJe = new Map<string, Held>();
 
 export interface WeltHilfen { nutzerAus(token: string): Promise<string | null>; sb(pfad: string, init?: RequestInit): Promise<unknown>; epLesen(nutzer: string): Promise<Record<string, number>>; gruppeHat(code: string, nutzer: string): boolean; /** Zonen Stufe 3: Kampfkanal über diese Verbindung öffnen (kanal.ts) */ kanalAuf?(k: Kanal, q: string): void }
-interface Spieler { /** #212: Admin (rpg_admins) – Filmmodus und Film-Befehle */ admin?: boolean; /** arbeitet gerade (#67, shared/arbeit.ts) */ w?: Arbeit; id: number; ws: WebSocket; nutzer: string; gast: boolean; name: string; held: string; /** gewähltes Aussehen und Startwaffe (Heldeneditor) */ a?: Held; stufe: number; ort: string; x: number; y: number; b: number; l: number; lp: number; max: number; raum: string;
+interface Spieler { /** #212: Admin (rpg_admins) – Filmmodus und Film-Befehle */ admin?: boolean; /** #212: in der Admin-Welt „Riftmere Admin“ (Filmstudio: eigene Zonen, nichts zählt) */ welt?: "admin"; /** arbeitet gerade (#67, shared/arbeit.ts) */ w?: Arbeit; id: number; ws: WebSocket; nutzer: string; gast: boolean; name: string; held: string; /** gewähltes Aussehen und Startwaffe (Heldeneditor) */ a?: Held; stufe: number; ort: string; x: number; y: number; b: number; l: number; lp: number; max: number; raum: string;
   chat: number[]; /** Seitenkennung des Geräts (ein Konto spielt nur auf einem Gerät) */ geraet?: string; /** wen er zuletzt in Sichtweite hatte (Ids) */ sichtKey?: string; /** Namen, die dieser Spieler blockiert hat (seine Nachrichten sieht er nicht) */ blockiert?: Set<string>; geaendert: boolean; zuletzt: number; wx?: number; wy?: number; gemerkt?: string; /** Inventar: abmelden vom Hörer; zuletzt geschickter Boden */ invAus?: () => void; boden?: string; /** Quests: abmelden vom Hörer */ questAus?: () => void }
 /** Orte der gemeinsamen Welt: die Basis, die Dörfer der Kampagnen und die Strecken */
 /* Alle Regionen der Welt kommen automatisch aus werkzeug/weltzonen.py (WELTREGIONEN) – neue Gebiete muss niemand von Hand eintragen */
@@ -87,6 +87,11 @@ export function weltAnAlle(m: object): number { for (const s of spieler) senden(
 export function weltChatAnAlle(text: string): void { const zeit = Date.now(); for (const s of spieler) senden(s, { t: "chat", kanal: "system", text, zeit }); }
 /** alle Verbindungen schließen (die close-Behandlung speichert Inventar und Stelle) */
 export function weltAlleTrennen(code: number, grund: string): number { const alle = [...spieler]; for (const s of alle) { try { s.ws.close(code, grund); } catch { /* zu */ } } return alle.length; }
+/** #212: die Admin-Welt (Filmstudio) und was dort erlaubt ist – alles andere (Handel, Bank, Laden, Sammeln, Handwerk, Quests, Teleport …) lehnt der Server ab */
+export const WELT_ADMIN = "admin" as const;
+const ADMIN_WELT_ERLAUBT = new Set(["pos", "chat", "ort", "ladezeit", "bildzeit", "dialogzu", "untersucht", "blockiert", "freunde", "zufreund", "freundanfrage", "pet", "leben"]);
+/** #212: In welcher Welt ist dieses Konto? (für die Kampfzonen: eigene Zonen der Admin-Welt) */
+export function weltVon(nutzer: string): "admin" | "" { for (const s of spieler) if (s.nutzer === nutzer && s.welt === WELT_ADMIN) return WELT_ADMIN; return ""; }
 /** #212: Ist dieses Konto gerade als Admin in der Welt angemeldet (Freigabe beim Anmelden geprüft)? Für Film-Befehle über den Kampfkanal */
 export function adminInWelt(nutzer: string): boolean { for (const s of spieler) if (s.nutzer === nutzer && s.admin) return true; return false; }
 /** #212: Ist dieses Konto Admin (Tabelle rpg_admins, wie rpg_ist_admin)? Einmal je Anmeldung; bei Fehlern nein */
@@ -171,13 +176,14 @@ const amOrt = (ort: string) => [...spieler].filter((s) => s.ort === ort);
 export const SICHT_WEIT = 40;
 /** Sehen sich a und b? In der offenen Welt nach Abstand der Weltstellen, an Orten ohne Weltstelle (alte Karten) nach gleichem Ort */
 const sehen = (a: Spieler, b: Spieler): boolean => a.wx !== undefined && a.wy !== undefined && b.wx !== undefined && b.wy !== undefined && WELTREGIONEN.includes(a.ort) && WELTREGIONEN.includes(b.ort)
-  ? Math.max(Math.abs(a.wx - b.wx), Math.abs(a.wy - b.wy)) <= SICHT_WEIT : a.ort === b.ort;
+  ? Math.max(Math.abs(a.wx - b.wx), Math.abs(a.wy - b.wy)) <= SICHT_WEIT && a.welt === b.welt : a.ort === b.ort && a.welt === b.welt; /* #212: Admin-Welt und Riftmere 1 sehen sich nicht */
 const nahBei = (a: Spieler) => [...spieler].filter((o) => o === a || sehen(a, o));
-function system(ort: string, text: string, ausser?: Spieler) { for (const s of amOrt(ort)) if (s !== ausser) senden(s, { t: "chat", kanal: "system", text, zeit: Date.now() }); }
+function system(ort: string, text: string, ausser?: Spieler) { for (const s of amOrt(ort)) if (s !== ausser && (!ausser || s.welt === ausser.welt)) senden(s, { t: "chat", kanal: "system", text, zeit: Date.now() }); }
 
 export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
   if (!holzBereit) { holzBereit = true; holzEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); bergEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler });
     pflanzenEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); lichterEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); fischEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); krautEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); wurmEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); handwerkEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m) }); } /* Holzfällerei (holz.ts): einmal einrichten */
+  const weltWahl = url.searchParams.get("weltid") === WELT_ADMIN; /* #212: der Browser möchte in die Admin-Welt – der Server prüft das Recht */
   const ort = url.searchParams.get("ort") || ""; if (!WELTORTE.has(ort)) { ws.close(4400, "ort unbekannt"); return; } if (spieler.size >= MAX_WELT) { ws.close(1013, "voll"); return; }
   let ladezeitDa = false, bildzeitZuletzt = 0, bildzeitEnde = false; let s: Spieler | null = null; const frist = setTimeout(() => { if (!s) ws.close(4401, "keine anmeldung"); }, 20000); /* 20 s: die 3D-Welt verbindet schon beim Laden (Ladezeit 01.12.), schwache Geräte stehen beim Übersetzen der Shader kurz still */ let fenster = Date.now(), n = 0;
   const kanal: { k: Kanal | null } = { k: null }; /* Zonen Stufe 3: die Kampfwelt als Kanal dieser Verbindung */
@@ -216,9 +222,11 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       for (const o of [...spieler]) if (o.nutzer === nutzer) { spieler.delete(o); try { o.ws.close(4409, "anderswo angemeldet"); } catch { /* zu */ } } /* jede Person nur einmal in der Welt (hierher kommt nur dasselbe Gerät, etwa ein zweiter Tab – andere weist der Sitz ab) */
       const raum = typeof e.raum === "string" && /^[A-Z]{6}$/.test(e.raum) && H.gruppeHat(e.raum, nutzer) ? e.raum : "";
       s = { id: naechste++, ws, nutzer, gast: false, geraet: String(e.geraet || "").slice(0, 40) || undefined, a: eigen || undefined, name: (profil[0] && profil[0].handle) || "Wanderer", held, stufe: eigen && hl ? hl : stufeAusEp(Number((ep as Record<string, number>)[held]) || 0), ort, x: 0, y: 0, b: 0, l: 0, lp: 0, max: 0, raum, chat: [], geaendert: true, zuletzt: jetzt };
+      if (weltWahl) { if (await istAdmin(H.sb, nutzer)) { s.welt = WELT_ADMIN; s.admin = true; } else senden(s, { t: "chat", kanal: "system", text: "Riftmere Admin ist nur für Admins – du bist in Riftmere 1.", zeit: jetzt }); } /* #212 */
       clearTimeout(frist); spieler.add(s); Sitz.drin(ws); statSitzung(ws, nutzer); /* #217 */ { const u = updateStand(), a = ankuendigung(); if (u) senden(s, u); if (a) senden(s, { t: "chat", kanal: "system", text: a, zeit: jetzt }); } /* #209: läuft der Countdown, gleich mitteilen */ senden(s, { t: "ich", id: s.id, name: s.name, held: s.held, stufe: s.stufe, ort, festerHeld: aktiv !== null, ...(Array.isArray(stelle) && stelle[0] ? { pos: stelle[0] } : {}) });
       system(ort, `${s.name} ist da.`, s); console.log("Welt:", s.name, "in", ort, "·", spieler.size, "unterwegs");
-      { const ich = s; void istAdmin(H.sb, nutzer).then((ja) => { if (!ja || !spieler.has(ich)) return; ich.admin = true; senden(ich, { t: "film", erlaubt: true }); }); } /* #212 Filmmodus: nur Admins (rpg_admins) */
+      { const ich = s; void istAdmin(H.sb, nutzer).then((ja) => { if (!ja || !spieler.has(ich)) return; ich.admin = true; senden(ich, { t: "film", erlaubt: true, ...(ich.welt === WELT_ADMIN ? { studio: true } : {}) }); }); } /* #212 Filmmodus: nur Admins (rpg_admins); in der Admin-Welt gleich an */
+      senden(s, { t: "weltid", id: s.welt === WELT_ADMIN ? WELT_ADMIN : "beta" }); /* #212: in welcher Welt der Browser wirklich ist */
       { const ich = s; void inventarLaden(H.sb, nutzer).then((iv) => { if (!iv || !spieler.has(ich)) return; senden(ich, { t: "inventar", inv: invFuerBrowser(iv.inv) }); if (jagdAn(process.env.JAGD)) { const j = jagdStand(nutzer); if (j) senden(ich, j); } /* Etappe 1: Jagdauftrag beim Anmelden */ { const wo = gruenderPruefen(H.sb, nutzer); if (wo) { senden(ich, { t: "pet", tat: "fund", id: GRUENDER.pet, wo }); senden(ich, { t: "chat", kanal: "system", text: gruenderText(wo), zeit: Date.now() }); } } /* Gründer-Pet (Schalter GRUENDER) */ void sammelbuchAnmelden(nutzer, inventarVon(nutzer)).catch((e) => console.error("Sammelbuch:", (e as Error).message)); /* Sammelbuch: Stand laden, Altbestand einmal */ ich.invAus = inventarHoeren(nutzer, (inv) => senden(ich, { t: "inventar", inv: invFuerBrowser(inv) })); }); } /* das Inventar gehört dem Server (Migration 043) */
       senden(s, { t: "baeume", weg: gefaellte() }); /* Holzfällerei: welche Bäume gerade Stumpf sind */
       { const l = haufenVon(nutzer); if (l.length) senden(s, { t: "todeshaufen", liste: l }); const m = meldungNehmen(nutzer); if (m) senden(s, { t: "chat", kanal: "system", text: m, zeit: jetzt }); } /* A3: eigene Todeshaufen (Karte) und die Todesmeldung, falls sie beim Neuladen nicht ankam */
@@ -230,6 +238,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
           teleportZiel(H, nutzer, fx, fy, ANKERHOLM.region); ich.wx = fx; ich.wy = fy; senden(ich, { t: "zurueck", x: fx, y: fy }); }); }); } /* Quests (Migration 045); gesperrte Regionen nur mit Freigabe (QuestDef.freigaben) */
       return; }
     s.zuletzt = jetzt;
+    if (s.welt === WELT_ADMIN && !ADMIN_WELT_ERLAUBT.has(String(e.t)) && !(e.t === "inv" && (e.tat === "anlegen" || e.tat === "ablegen"))) { senden(s, { t: "chat", kanal: "system", text: "In Riftmere Admin geht das nicht – hier wird nur gefilmt, nichts zählt.", zeit: jetzt }); return; } /* #212: Filmstudio – nichts gelangt in die normale Welt */
     if (e.t === "pos") { if (!zahl(e.x) || !zahl(e.y)) return; s.x = Math.round(e.x as number); s.y = Math.round(e.y as number); if (zahl(e.wx, 1e5) && zahl(e.wy, 1e5) && (e.wx as number) >= 0 && (e.wy as number) >= 0) { s.wx = Math.round((e.wx as number) * 100) / 100; s.wy = Math.round((e.wy as number) * 100) / 100; } s.b = zahl(e.b, 10) ? Math.round((e.b as number) * 100) / 100 : 0; s.l = e.l ? 1 : 0; s.w = s.l ? undefined : arbeitPruefen((e as { w?: unknown }).w); s.geaendert = true; /* #67: Arbeit (geprüft), wer läuft, arbeitet nicht */
       if (!s.gast && s.wx !== undefined && s.wy !== undefined) betreten(s.nutzer, s.ort, s.wx, s.wy); /* Quests: Stelle erreicht / Region betreten */ }
     else if (e.t === "inv") { /* Inventar: anlegen, ablegen, fallen lassen – der Server prüft alles selbst */
@@ -490,6 +499,6 @@ setInterval(() => { runde++; const jetzt = Date.now(), alle: Spieler[] = [];
   for (const s of alle) s.geaendert = false;
   if (runde % 5 === 0) handelTakt(jetzt); /* #65: Abstand, Kampf, Anfragen verfallen */
   if (runde % 5 === 0) { bodenAufraeumen(jetzt); /* einmal je Sekunde: jedem, was er am Boden sieht (nur wenn es sich geändert hat) */
-    for (const s of spieler) { const b = JSON.stringify(bodenSicht(s.ort, s.gast ? "" : s.nutzer, jetzt, s.wx !== undefined && s.wy !== undefined && WELTREGIONEN.includes(s.ort) ? { x: s.wx, y: s.wy } : undefined)); if (b === s.boden) continue; s.boden = b; senden(s, { t: "boden", liste: JSON.parse(b) }); } }
+    for (const s of spieler) { const b = s.welt === WELT_ADMIN ? "[]" : JSON.stringify(bodenSicht(s.ort, s.gast ? "" : s.nutzer, jetzt, s.wx !== undefined && s.wy !== undefined && WELTREGIONEN.includes(s.ort) ? { x: s.wx, y: s.wy } : undefined)); if (b === s.boden) continue; s.boden = b; senden(s, { t: "boden", liste: JSON.parse(b) }); } }
 }, 200);
 export const weltZahl = () => spieler.size;
