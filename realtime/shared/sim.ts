@@ -50,6 +50,8 @@ export const EINMAL_WEG = 20;
 export const imTickTakt = (): boolean => DT >= KAMPF_TICK - 1e-9;
 /** Flugzeit eines Geschosses im Tick-Takt (eigene Riftmere-Regel): 1 Tick, dazu 1 Tick je angefangene 5 Felder über die ersten 2 hinaus – 2 Felder: 1, 6 Felder: 2, 10 Felder: 3 */
 export const FLUG_FELDER_JE_TICK = 5;
+/** OSRS-Takt: eine Zeit in Sekunden auf ganze Ticks (nächster, mindestens 1) */
+export const aufTicks = (sek: number): number => Math.max(1, Math.round(sek / KAMPF_TICK)) * KAMPF_TICK;
 export const flugTicks = (felder: number): number => 1 + Math.max(0, Math.ceil((felder - 2) / FLUG_FELDER_JE_TICK));
 /** #212: höchstens so viele Statisten zugleich je Zone */
 export const STATISTEN_MAX = 30;
@@ -485,9 +487,9 @@ export class Sim {
     const A = this.waffe(w); if (w.held && (A as Modus).schild) return; /* mit erhobenem Schild wird nicht angegriffen */
     const V2 = this.v2Von(w), tick = Boolean(w.kw || V2);
     if (tick && !this.aufTick) return; /* v2: Angriffe fallen auf einen Kampf-Tick (0,5 s) – sonst beim nächsten Tick */
-    w.cdA = tick ? (V2 ? V2.ticks * KAMPF_TICK : A.takt) - DT / 2 : A.takt; w.blick = Math.atan2(z.y - w.y, z.x - w.x); /* knapp unter dem vollen Takt: der nächste Angriff fällt genau auf seinen Tick */
+    w.cdA = tick ? (V2 ? V2.ticks * KAMPF_TICK : A.takt) - DT / 2 : imTickTakt() ? aufTicks(A.takt) - DT / 2 : A.takt; /* OSRS-Takt: auch ältere Gegner im ganzen Tick */ w.blick = Math.atan2(z.y - w.y, z.x - w.x); /* knapp unter dem vollen Takt: der nächste Angriff fällt genau auf seinen Tick */
     if (w.boss) w.boss.angriffe++; /* Boss-Baukasten: Ansagen nach so vielen Grundangriffen */
-    const aus = tick ? 0 /* v2: kein Ausholen */ : w.held ? (A.art === "nah" ? 0 : K.AUSHOLEN_FERN) : (A as { aushol: number }).aushol;
+    const aus0 = tick ? 0 /* v2: kein Ausholen */ : w.held ? (A.art === "nah" ? 0 : K.AUSHOLEN_FERN) : (A as { aushol: number }).aushol, aus = aus0 > 0 && imTickTakt() ? aufTicks(aus0) : aus0; /* OSRS-Takt: Ausholen ganze Ticks (mindestens 1) */
     if (aus > 0) { w.aushol = aus; w.ausholZiel = z.id; w.pfad = []; this.ev.push({ a: w.held ? "anlegen" : "aushol", id: w.id, t: aus }); } /* Monster: sichtbare Warnung; Helden: die Schuss- oder Heilbewegung beginnt */
     else { const n = this.hiebeVon(w); for (let i = 0; i < n; i++) this.ausloesen(w, z); } /* Doppelhieb (BossPhase.hiebe): mehrere Treffer in einem Tick */
   }
