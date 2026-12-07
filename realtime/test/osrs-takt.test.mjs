@@ -25,6 +25,10 @@ taktSetzen(OSRS_TICK); check(imTickTakt(), "OSRS-Takt an: 2 Schritte je Sekunde"
     if (z.g.length) gesehen++; if (schussTick && (b.lp < lp0 || z.ev.some((e) => (e.a === "schaden" || e.a === "block" || e.a === "null") && e.id === b.id))) trefferTick = s.tick; }
   const soll = flugTicks(Math.hypot(b.x - h.x, b.y - h.y)); check(schussTick > 0 && trefferTick - schussTick === soll, `Pfeil über ${Math.hypot(b.x - h.x, b.y - h.y).toFixed(1)} Felder: Treffer ${trefferTick - schussTick} Ticks nach dem Schuss (Regel: ${soll})`);
   check(gesehen >= 1, `der Pfeil ist im Zustand sichtbar (${gesehen} Zustände)`); }
+/* Takt je Sim-Instanz: die Welt im OSRS-Takt, ein Kampagnenkampf daneben mit 20 Schritten/s */
+{ const welt = Sim.welt(3, undefined, true), kampagne = new Sim("schildwaechter", 5, []); kampagne.taktSetzen(20);
+  check(welt.dt === 0.5 && welt.tickTakt() && kampagne.dt === 0.05 && !kampagne.tickTakt(), "Takt je Instanz: Welt 0,5 s je Schritt, Kampagnenkampf 0,05 s (im selben Prozess)");
+  const z0 = kampagne.zeit; for (let i = 0; i < 20; i++) kampagne.schritt(); check(Math.abs(kampagne.zeit - z0 - 1) < 1e-6 || kampagne.phase !== "lauf", `Kampagne: 20 Schritte = 1 s Spielzeit (${(kampagne.zeit - z0).toFixed(2)})`); }
 /* alter Takt unverändert */
 taktSetzen(20); check(!imTickTakt(), "Standard: 20 Schritte je Sekunde, Geschosse fliegen wie bisher");
 { const { s, b, h } = aufbau("bogen", 6); s.eingabe({ t: "ziel", id: b.id }, h.id); let n = 0; for (let i = 0; i < 200; i++) { s.schritt(); if (s.geschosse.some((g) => g.ticks !== undefined)) n++; } check(n === 0, "im alten Takt keine Tick-Geschosse"); }

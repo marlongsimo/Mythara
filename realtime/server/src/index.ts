@@ -50,6 +50,8 @@ import { levelAus as levelVon } from "../../shared/kampfwerte";
 if (process.env.OSRS_TAKT === "an") { taktSetzen(OSRS_TICK); console.log("OSRS-Takt: " + OSRS_TICK + " Schritte je Sekunde"); }
 /** Zähler „alle 0,5 s“ im Zonentakt (vorher fest n % 10 bei 20 Schritten) */
 const HALBE_SEK = Math.max(1, Math.round(TICK / 2));
+/** Kampagnenkämpfe (alte Helden, eigene Sim je Platz) rechnen immer mit 20 Schritten je Sekunde */
+const KAMPAGNE_TICK = 20;
 
 /** Schalter, die Gegner kennen (MonsterDef.aggressivNach, #81) */
 const SCHALTER_GEGNER = [...new Set([...Object.values(MONSTER).map((m) => m.aggressivNach && m.aggressivNach.schalter), ...Object.values(BOSSE).flatMap((B) => B.phasen.flatMap((p) => (p.heilorte || []).map((h) => h.ausser)))].filter((s): s is string => Boolean(s)))]; /* auch Heilort.ausser (Becken getrübt) */
@@ -349,7 +351,7 @@ function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
   const p: Platz = { ws, sim: null, zuletzt: Date.now(), fenster: Date.now(), zahl: 0, zd: url.searchParams.get("zd") === "1" && process.env.ZDELTA !== "aus" /* Notschalter: ZDELTA=aus → wieder Vollzustände */ }; plaetze.add(p);
   console.log("Verbindung:", karte ? `Kampf ${ort}/${karte}` : "Riss", "· Held", held, "· Begleiter", mit.length);
   const los = () => ws.send(JSON.stringify({ t: "hallo", protokoll: PROTOKOLL, tick: TICK }));
-  if (!karte) { karteNehmen(GRUNDKARTE); Object.assign(STAERKE, { lp: 1, schaden: 1, beute: null, ep: 0 }); for (const k of Object.keys(HELDENSTUFE)) delete HELDENSTUFE[k]; for (const k of Object.keys(HELDENEP)) delete HELDENEP[k]; p.sim = new Sim(held, (Date.now() ^ (Math.random() * 1e9)) >>> 0, mit); los(); }
+  if (!karte) { karteNehmen(GRUNDKARTE); Object.assign(STAERKE, { lp: 1, schaden: 1, beute: null, ep: 0 }); for (const k of Object.keys(HELDENSTUFE)) delete HELDENSTUFE[k]; for (const k of Object.keys(HELDENEP)) delete HELDENEP[k]; p.sim = new Sim(held, (Date.now() ^ (Math.random() * 1e9)) >>> 0, mit); p.sim.taktSetzen(KAMPAGNE_TICK); /* OSRS-Takt gilt nur für die Welt */ los(); }
   else if (!KARTEN[karte] || !ORTSTUFE[ort] || !SB_URL || !SB_KEY) { console.log("Kampf abgelehnt: unbekannt oder Supabase nicht eingerichtet"); ws.close(4400, "kampf unbekannt"); plaetze.delete(p); return; }
   const frist = karte ? setTimeout(() => { if (!p.sim) { console.log("Kampf abgelehnt: keine Anmeldung binnen 10 s"); ws.close(4401, "keine anmeldung"); } }, 10000) : null;
   ws.on("message", async (roh) => {
@@ -389,7 +391,7 @@ function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
         if (!darfKaempfen(siege, ort, karte)) { console.log("Kampf abgelehnt: noch nicht freigeschaltet", ort, karte, [...siege].join(",")); ws.close(4403, "noch nicht freigeschaltet"); return; } /* Reihenfolge: erst der Kampf davor, erst die Kampagne davor */
         const R = raum && CODE.test(raum) ? raeume.get(raum) : undefined, gruppe = R && R.fuehrer === nutzer ? R : undefined, menschen = gruppe ? Math.min(3, [...gruppe.warten].filter((w) => w.nutzer !== nutzer).length + 1) : 1;
         setzeKarte(KARTEN[karte], FEIN); setzeStaerke(ORTSTUFE[ort], Math.max(1 + mit.length, menschen)); /* die Gegner richten sich nach der ganzen Gruppe */ for (const k of Object.keys(HELDENSTUFE)) delete HELDENSTUFE[k]; for (const k of Object.keys(HELDENEP)) delete HELDENEP[k]; for (const [h, v] of Object.entries(ep)) { HELDENEP[h] = Number(v) || 0; HELDENSTUFE[h] = stufeAusEp(HELDENEP[h]); }
-        p.sim = new Sim(held, (Date.now() ^ (Math.random() * 1e9)) >>> 0, mit); Sitz.drin(ws); if (frist) clearTimeout(frist); console.log("Kampf beginnt:", ort + "/" + karte, gruppe ? "(Koop " + gruppe.code + ")" : ""); if (ws.readyState === WebSocket.OPEN) los();
+        p.sim = new Sim(held, (Date.now() ^ (Math.random() * 1e9)) >>> 0, mit); p.sim.taktSetzen(KAMPAGNE_TICK); /* OSRS-Takt gilt nur für die Welt */ Sitz.drin(ws); if (frist) clearTimeout(frist); console.log("Kampf beginnt:", ort + "/" + karte, gruppe ? "(Koop " + gruppe.code + ")" : ""); if (ws.readyState === WebSocket.OPEN) los();
         if (gruppe) { gruppe.kampf = p; p.raum = gruppe.code; gruppe.zuletzt = Date.now(); const erwartet = [...gruppe.warten].filter((w) => w.nutzer !== nutzer).length; if (erwartet) p.start = { bis: Date.now() + 20000, erwartet, los: 0, zuletzt: "" }; losMelden(gruppe, ort, karte); }
       } catch (err) { console.error("Anmeldung fehlgeschlagen [Schlüssel in Render: " + SCHLUESSELART + "]:", (err as Error).message); ws.close(4503, "anmeldung nicht moeglich"); }
       return; }
@@ -514,7 +516,7 @@ setInterval(() => {
     if (jetzt - p.zuletzt > RUHE_MS) { Sitz.abmelden(p.ws); p.ws.close(1000, "ruhe"); continue; } // wer lange nichts tut, gibt den Platz frei
     if (!p.sim) continue;
     if (p.start && startHalt(p, jetzt)) { if (n % ZUSTAND_JE === 0 && p.ws.readyState === WebSocket.OPEN) { const z = p.sim.zustand(); p.ws.send(JSON.stringify({ t: "z", z })); if (p.mit) for (const m of p.mit) if (m.ws.readyState === WebSocket.OPEN) m.ws.send(JSON.stringify({ t: "z", z: { ...z, ich: p.sim.ichVon(m.heldId || 0) } })); } continue; } /* gemeinsamer Start: noch steht alles */
-    try { p.sim.schritt(); } catch (err) { console.error("Schritt:", (err as Error).stack); p.ws.close(1011, "fehler"); plaetze.delete(p); continue; }
+    try { for (let i = Math.max(1, Math.round(1 / TICK / p.sim.dt)); i > 0; i--) p.sim.schritt(); /* OSRS-Takt: Kampagnenkämpfe behalten 20 Schritte/s – mehrere je Zonentakt */ } catch (err) { console.error("Schritt:", (err as Error).stack); p.ws.close(1011, "fehler"); plaetze.delete(p); continue; }
     if (n % ZUSTAND_JE === 0 && p.ws.readyState === WebSocket.OPEN && p.ws.bufferedAmount < 65536) { const z = p.sim.zustand();
       if (p.kampf && !p.kampf.fertig) for (const ev of z.ev) if (ev.a === "ep") p.kampf.ep += ev.n; /* Erfahrung zählt der Server selbst mit */
       if (p.kampf && !p.kampf.gesiegt && z.phase === "sieg") void siegEintragen(p);
