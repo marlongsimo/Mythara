@@ -13,6 +13,7 @@
  *   Selbst fallen gelassen: 1 min nur für einen selbst, dann 10 min für alle. Danach verschwindet es.
  */
 import { weltVonKennung } from "../../shared/etappen";
+import { weltVonNutzer } from "./weltzuordnung";
 import { statXp } from "./statistik";
 import { PETS, petGegenstand } from "../../shared/pets";
 import { ANKERHOLM } from "../../shared/ankerholm";
@@ -61,7 +62,7 @@ const dKopie = (d?: Daten): Daten | undefined => (d ? { ...d } : undefined);
 const ohneSchein = (d?: Daten): Daten | undefined => { if (!d || !d.schein) return d; const x: Daten = { ...d }; delete x.schein; return Object.keys(x).length ? x : undefined; };
 /** Ladungen nur an Waffen ab Selten (Phase 5b) – sonst fallen sie weg */
 const datenFuer = (g: string, d?: Daten): Daten | undefined => { if (!d) return undefined; const G = GEGENSTAENDE[g], x: Daten = { ...d }; if (x.ladungen && !(G && G.waffe && WAFFE_LADEN[G.seltenheit])) delete x.ladungen; if (!x.ladungen) delete x.ladungArt; /* #180: die Art geht mit der Ladung */ return Object.keys(x).length ? x : undefined; };
-interface Eintrag { inv: Inv; waffe: Startwaffe; uhr?: ReturnType<typeof setTimeout>; hoerer: Set<(inv: Inv) => void> }
+interface Eintrag { inv: Inv; waffe: Startwaffe; uhr?: ReturnType<typeof setTimeout>; /** laufendes Speichern (inventarFrisch wartet darauf) */ schreibt?: Promise<void>; hoerer: Set<(inv: Inv) => void> }
 const je = new Map<string, Eintrag>(), laedt = new Map<string, Promise<Eintrag | null>>();
 const kopie = (i: Inv): Inv => ({ angelegt: { ...i.angelegt }, ...(i.angelegtD ? { angelegtD: Object.fromEntries(Object.entries(i.angelegtD).map(([k, d]) => [k, { ...d }])) } : {}), rucksack: i.rucksack.map((f) => (f === null ? null : typeof f === "string" ? f : f.d ? { ...f, d: { ...f.d } } : { ...f })), v: i.v, ...(i.bank ? { bank: i.bank.map((b) => (b[2] ? [b[0], b[1], { ...b[2] }] : [b[0], b[1]]) as BankFach) } : {}), ...(i.bankTabs ? { bankTabs: { ...i.bankTabs } } : {}), ...(i.bankPlatzhalter ? { bankPlatzhalter: true } : {}), ...(i.berufe ? { berufe: { ...i.berufe } } : {}), ...(i.ladungen ? { ladungen: { ...i.ladungen } } : {}), ...(i.wirkungen ? { wirkungen: i.wirkungen.map((w) => ({ ...w, werte: { ...w.werte } })) } : {}), ...(i.merker ? { merker: [...i.merker] } : {}), ...(i.warten ? { warten: { ...i.warten } } : {}), ...(i.pets ? { pets: [...i.pets] } : {}), ...(i.petAktiv ? { petAktiv: i.petAktiv } : {}), ...(i.jagd ? { jagd: { ...i.jagd } } : {}), ...(i.jagdmarken ? { jagdmarken: i.jagdmarken } : {}) });
 /** Bank aus unbekannter Quelle prüfen: nur bekannte Gegenstände, ganze Mengen 1 … BANK_MAX, jeder Gegenstand einmal, höchstens BANK_PLAETZE */
@@ -137,13 +138,19 @@ export function inventarHoeren(nutzer: string, f: (inv: Inv) => void): () => voi
 function geaendert(sb: Sb, nutzer: string, e: Eintrag) { petPruefen(e); for (const f of e.hoerer) try { f(kopie(e.inv)); } catch (x) { console.error("Inventar-Hörer:", (x as Error).message); } merken(sb, nutzer, e); }
 /** Speichern kurz nach der letzten Änderung (mehrere schnelle Änderungen = ein Speichern) */
 function merken(sb: Sb, nutzer: string, e: Eintrag) { if (e.uhr) clearTimeout(e.uhr); e.uhr = setTimeout(() => { e.uhr = undefined; void speichern(sb, nutzer, e); }, 1500); }
-async function speichern(sb: Sb, nutzer: string, e: Eintrag) {
+async function speichern(sb: Sb, nutzer: string, e: Eintrag) { const p = speichernJetzt(sb, nutzer, e); e.schreibt = p; try { await p; } finally { if (e.schreibt === p) e.schreibt = undefined; } }
+async function speichernJetzt(sb: Sb, nutzer: string, e: Eintrag) {
   try { await sb("/rest/v1/rpc/rpg_held_inventar_setzen", { method: "POST", body: JSON.stringify({ p_user: nutzer, p_inventar: e.inv }) }); }
   catch (x) { console.error("Inventar nicht gespeichert (Migration 043 eingespielt?):", (x as Error).message); } }
 /** Jetzt speichern (beim Gehen) */
 /** #209 Update: alle gemerkten Inventare sofort speichern (vor dem Trennen). Zurück: wie viele */
 export async function inventareAlleSichern(sb: Sb): Promise<number> { const offen = [...je.entries()].filter(([, e]) => e.uhr); for (const [, e] of offen) { clearTimeout(e.uhr); e.uhr = undefined; }
   await Promise.all(offen.map(([n, e]) => speichern(sb, n, e).catch((x) => console.error("Inventar sichern (Update):", (x as Error).message)))); return offen.length; }
+/** Tod und Weltwechsel (07.12.): beim Betreten einer Welt das Inventar frisch aus dem Konto lesen – erst Ausstehendes sichern bzw. laufendes Schreiben abwarten.
+ *  So kann kein Server mit altem Stand (andere Welt, anderer Prozess) gefallene oder gehandelte Sachen zurückschreiben. Hört hier noch jemand zu (Kampfzone), bleibt der Stand. */
+export async function inventarFrisch(sb: Sb, nutzer: string): Promise<void> { const e = je.get(nutzer); if (!e) return;
+  if (e.uhr) { clearTimeout(e.uhr); e.uhr = undefined; await speichern(sb, nutzer, e); } else if (e.schreibt) await e.schreibt.catch(() => undefined);
+  if (je.get(nutzer) === e && !e.hoerer.size && !e.uhr) je.delete(nutzer); }
 export function inventarSichern(sb: Sb, nutzer: string): void { const e = je.get(nutzer); if (!e || !e.uhr) return; clearTimeout(e.uhr); e.uhr = undefined; void speichern(sb, nutzer, e); }
 
 /* ───────── Aktionen (Rückgabe: Fehlertext für den Spieler oder null) ───────── */
@@ -400,15 +407,15 @@ export function bankPlatzhalterEntfernen(sb: Sb, nutzer: string, fach?: number):
   reiterOrdnen(e.inv); geaendert(sb, nutzer, e); return null; }
 
 /* ───────── Boden ───────── */
-export interface BodenDing { id: number; g: string; n: number; ort: string; x: number; y: number; besitzer: string; offenAb: number; bis: number; /** Daten je Exemplar (Phase 5a) */ d?: Daten; /** A3: gehört zu diesem Todeshaufen („Alles nehmen“) */ haufen?: number; /** Weltzustand je Welt (07.12.): liegt nur in dieser Welt ("beta" = Riftmere 1, "admin") – aus der Kennung des Besitzers */ welt: string }
+export interface BodenDing { id: number; g: string; n: number; ort: string; x: number; y: number; besitzer: string; offenAb: number; bis: number; /** Daten je Exemplar (Phase 5a) */ d?: Daten; /** A3: gehört zu diesem Todeshaufen („Alles nehmen“) */ haufen?: number; /** Weltzustand und Tod je Welt (07.12.): liegt nur in der Welt, in der es fiel (weltzuordnung.ts) */ welt: string }
 const boden = new Map<number, BodenDing>(); let nr = 1;
 const FALLEN_ZEIT = { privat: 60_000, offen: 10 * 60_000 };
 export const LOOT = { privat: 30_000, offen: 5 * 60_000 }, FALLEN = FALLEN_ZEIT, /** Questlohn, der nicht mehr in den Rucksack passte (#77, Entscheidung des Nutzers): dieselben Zeiten wie Fallengelassenes; Gebundenes sieht dabei nie ein anderer (bodenDazu: nur für den Besitzer, verschwindet nach privat + offen) */ QUESTLOHN = { privat: FALLEN_ZEIT.privat, offen: FALLEN_ZEIT.offen }, AUFHEBEN_WEIT = 0; /* Feldabstand: man muss auf dem Feld des Gegenstands stehen */
 /** Etwas auf den Boden legen. besitzer "": sofort für alle sichtbar */
 export function bodenDazu(ort: string, x: number, y: number, g: string, n: number, besitzer: string, zeiten: { privat: number; offen: number }, jetzt = Date.now(), d?: Daten, haufen?: number): BodenDing | null {
   if (!GEGENSTAENDE[g] || n < 1 || !Number.isFinite(x) || !Number.isFinite(y)) return null; const nurSelbst = Boolean(besitzer && (GEGENSTAENDE[g].untauschbar || (d && d.gebunden))) /* nicht tauschbar (Quest): sieht nie jemand anderes, liegt aber genauso lange */, offenAb = nurSelbst ? Number.MAX_SAFE_INTEGER : besitzer ? jetzt + zeiten.privat : jetzt;
-  const dd = datenFuer(g, d), b: BodenDing = { id: nr++, g, n: Math.floor(n), ort, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, besitzer, offenAb, bis: nurSelbst ? jetzt + zeiten.privat + zeiten.offen : offenAb + zeiten.offen, ...(dd ? { d: dd } : {}), ...(haufen ? { haufen } : {}), welt: weltVonKennung(besitzer) }; boden.set(b.id, b); return b; }
-const sichtbar = (d: BodenDing, nutzer: string, jetzt: number) => jetzt < d.bis && d.welt === weltVonKennung(nutzer) /* nur in der eigenen Welt */ && (jetzt >= d.offenAb || (nutzer !== "" && d.besitzer === nutzer));
+  const dd = datenFuer(g, d), b: BodenDing = { id: nr++, g, n: Math.floor(n), ort, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, besitzer, offenAb, bis: nurSelbst ? jetzt + zeiten.privat + zeiten.offen : offenAb + zeiten.offen, ...(dd ? { d: dd } : {}), ...(haufen ? { haufen } : {}), welt: weltVonNutzer(besitzer) }; boden.set(b.id, b); return b; }
+const sichtbar = (d: BodenDing, nutzer: string, jetzt: number) => jetzt < d.bis && d.welt === weltVonNutzer(nutzer) /* nur in der eigenen Welt */ && (jetzt >= d.offenAb || (nutzer !== "" && d.besitzer === nutzer));
 /** So weit (Weltfelder) sieht man Gegenstände am Boden – unabhängig von Regionsgrenzen (seit 26.11.2026) */
 export const BODEN_SICHT = 40;
 /** Was dieser Spieler am Boden sieht: in der offenen Welt alles im Umkreis seiner Weltstelle (wo), sonst (ohne Stelle) in seiner Region */
