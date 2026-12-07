@@ -48,7 +48,7 @@ const P = new URLSearchParams(location.search);
 const GEBIET: Record<string, string> = { kreuzwald: "kreuzwald", unterschlupf: "unterschlupf", welt: "welt" };
 /** Die Szene der offenen Welt, soweit der Kampf sie braucht */
 export interface WeltSzene extends Phaser.Scene { ort: { x: number; y: number }; held: string; figur: Phaser.GameObjects.Sprite; gesperrt: boolean; halt(): void }
-export interface Figur { blick?: number; /** kämpft gerade (bis performance.now) */ kampfBis?: number; typ: string; held: boolean; team: number; sp: Phaser.GameObjects.Sprite; nm: Phaser.GameObjects.Text; lb: Phaser.GameObjects.Graphics; x: number; y: number; zx: number; zy: number; laeuft: boolean; tot: boolean; lp: number; max: number; bits: number; schild: boolean; a?: string }
+export interface Figur { /** OSRS-Takt: Startpunkt der Bewegung zum neuen Ziel und ihr Beginn (performance.now) */ vx0?: number; vy0?: number; t0?: number; blick?: number; /** kämpft gerade (bis performance.now) */ kampfBis?: number; typ: string; held: boolean; team: number; sp: Phaser.GameObjects.Sprite; nm: Phaser.GameObjects.Text; lb: Phaser.GameObjects.Graphics; x: number; y: number; zx: number; zy: number; laeuft: boolean; tot: boolean; lp: number; max: number; bits: number; schild: boolean; a?: string }
 
 /** Die Kampfsteuerung mit den Bildern und Namen des Helden füllen – auch außerhalb eines Kampfgebiets (dort gedimmt) */
 /** Kampfregeln v1 (eigener Held): überall nur „Angreifen“ mit dem Symbol der angelegten Waffe – keine alten Fähigkeitstasten, kein Waffenwechsel */
@@ -68,6 +68,8 @@ function ohneServerMelden(grund: string): void {
   chatSystem(text); console.warn("Kampf ohne Server:", grund);
   const el = document.getElementById("ez-dorf-hilfe"); if (el) { el.textContent = text; el.style.display = ""; }
 }
+/** OSRS-Takt: ab diesem Abstand der Zustände (ms) gleiten Figuren linear über einen Tick (bei 20 Zuständen/s bleibt die weiche Annäherung) */
+const TAKT_LINEAR = 150;
 export class WeltKampf {
   geschosse = new Map<number, { g: Geschoss; x: number; y: number; von: number }>(); schussBeginn = new Map<number, number>();
   netz: Netz | null = null; karteZeit = 0; schildWar = false; z: Zustand | null = null; ichId = 0; bereit = false; vorbei = false; totGemeldet = false; art = "";
@@ -167,11 +169,15 @@ export class WeltKampf {
   mehrkampf(wx: number, wy: number): boolean { const K = KARTEN[this.zone.karte], x = wx - this.zone.x0, y = wy - this.zone.y0; return (K.mehrkampf || []).some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1); }
 
   /* ---------- Zustand vom Server (oder aus dem Browser) ---------- */
-  private zustand(z: Zustand) { if (this.vorbei || !this.eingetreten || this.betretenOffen) return; this.z = z; this.ichId = z.ich.id; const da = new Set<number>();
+  /** OSRS-Takt: gemessener Abstand der Zustände (ms, gleitend) – ab TAKT_LINEAR gleiten Figuren gleichmäßig über genau einen Tick statt der weichen Annäherung */
+  private zTakt = 50; private letzteZ = 0; private ichVon: { x: number; y: number; t: number; zx: number; zy: number } | null = null;
+  private tickTakt(): boolean { return this.zTakt >= TAKT_LINEAR; }
+  private zustand(z: Zustand) { if (this.vorbei || !this.eingetreten || this.betretenOffen) return; { const j = performance.now(), d = j - this.letzteZ; this.letzteZ = j; if (d > 0 && d < 2000) this.zTakt = this.zTakt * 0.7 + d * 0.3; }
+    this.z = z; this.ichId = z.ich.id; const da = new Set<number>(); const jetzt = performance.now();
     const mich = z.w.find((e) => e[0] === z.ich.id); /* eine Kampfwelt (Zonen Stufe 2): Figuren nur in Sichtweite anlegen (40 Felder, weg erst ab 52) – sonst lädt der Browser die Modelle aller Gegner der Welt auf einmal */
     for (const e of z.w) { const [id, held, typ, team, x, y, , lp, max, , tot] = e; if (id !== this.ichId && mich) { const d = Math.max(Math.abs(x - mich[4]), Math.abs(y - mich[5])); if (d > (this.figuren.has(id) ? 52 : 40)) continue; }
       da.add(id); if (id === this.ichId) continue; let f = this.figuren.get(id);
-      if (!f) f = this.neu(id, Boolean(held), typ, team, x, y); f.zx = x; f.zy = y; f.lp = lp; f.max = max; f.bits = e[9]; f.blick = e[6]; /* Blickrichtung vom Server: zum Gegner, mit dem gekämpft wird */
+      if (!f) f = this.neu(id, Boolean(held), typ, team, x, y); if (x !== f.zx || y !== f.zy) { f.vx0 = f.x; f.vy0 = f.y; f.t0 = jetzt; } f.zx = x; f.zy = y; f.lp = lp; f.max = max; f.bits = e[9]; f.blick = e[6]; /* Blickrichtung vom Server: zum Gegner, mit dem gekämpft wird */
       if (Boolean(tot) !== f.tot) { f.tot = Boolean(tot); this.figurSichtbar(f, !f.tot); if (!f.tot) { f.x = x; f.y = y; } } }
     for (const ev of z.ev) this.ereignis(ev); /* erst die Ereignisse (Schadenszahl/Hitsplat), dann Verschwundenes entfernen – sonst fehlt bei einem Treffer, der sofort tötet, die Zahl */
     for (const id of [...this.figuren.keys()]) if (!da.has(id)) { const f = this.figuren.get(id)!; this.figuren.delete(id); this.figurEntfernen(f); }
@@ -248,8 +254,13 @@ export class WeltKampf {
     { const j = performance.now(); for (const [id, G] of this.geschosse) if (!G.g.schritt(dt * 1000, j)) this.geschosse.delete(id); }
     /* der eigene Held mit erhobenem Schild (Torvald, Waffe „Schild“): Block im Stehen, Gang mit Schild – sonst wie die Welt es will */
     { const schild = Boolean(ich && !ich[10] && (ich[9] & BIT.schild)); this.eigeneHaltung(schild, (s as unknown as { laeuft: boolean }).laeuft); this.schildWar = schild; }
-    if (ich && this.bereit && !ich[10]) { const v = this.vorausStelle(this.zone.x0 + ich[4], this.zone.y0 + ich[5]), zx = v.x, zy = v.y; s.ort.x += (zx - s.ort.x) * k; s.ort.y += (zy - s.ort.y) * k; if (Math.hypot(zx - s.ort.x, zy - s.ort.y) > 3) { s.ort.x = zx; s.ort.y = zy; } }
-    for (const f of this.figuren.values()) { if (f.tot) { this.figurSichtbar(f, false); continue; } const vx = f.zx - f.x, vy = f.zy - f.y, lauf = Math.hypot(vx, vy) > 0.03; f.x += vx * k; f.y += vy * k;
+    if (ich && this.bereit && !ich[10] && this.tickTakt()) { /* OSRS-Takt: der eigene Held gleitet wie alle anderen über genau einen Tick (keine Vorausschau – der Server bewegt feldweise) */
+      const zx = this.zone.x0 + ich[4], zy = this.zone.y0 + ich[5], j = performance.now(); if (!this.ichVon || this.ichVon.zx !== zx || this.ichVon.zy !== zy) this.ichVon = { x: s.ort.x, y: s.ort.y, t: j, zx, zy };
+      const V = this.ichVon, a = Math.min(1, (j - V.t) / this.zTakt); if (Math.hypot(zx - V.x, zy - V.y) > 6) { s.ort.x = zx; s.ort.y = zy; } else { s.ort.x = V.x + (zx - V.x) * a; s.ort.y = V.y + (zy - V.y) * a; } }
+    else if (ich && this.bereit && !ich[10]) { const v = this.vorausStelle(this.zone.x0 + ich[4], this.zone.y0 + ich[5]), zx = v.x, zy = v.y; s.ort.x += (zx - s.ort.x) * k; s.ort.y += (zy - s.ort.y) * k; if (Math.hypot(zx - s.ort.x, zy - s.ort.y) > 3) { s.ort.x = zx; s.ort.y = zy; } }
+    const lin = this.tickTakt(), jetzt = performance.now();
+    for (const f of this.figuren.values()) { if (f.tot) { this.figurSichtbar(f, false); continue; } const vx = f.zx - f.x, vy = f.zy - f.y, lauf = Math.hypot(vx, vy) > 0.03;
+      if (lin && f.t0 !== undefined && Math.hypot(vx, vy) < 6) { const a = Math.min(1, (jetzt - f.t0) / this.zTakt); f.x = f.vx0! + (f.zx - f.vx0!) * a; f.y = f.vy0! + (f.zy - f.vy0!) * a; } /* OSRS-Takt: gleichmäßig von Feld zu Feld, genau ein Tick lang */ else { f.x += vx * k; f.y += vy * k; }
       const schild = Boolean(f.bits & BIT.schild), wechsel = lauf !== f.laeuft || schild !== f.schild; f.laeuft = lauf; f.schild = schild;
       const id = [...this.figuren.entries()].find(([, g]) => g === f)?.[0] || 0, n = f.held ? this.namen.get(id) : undefined;
       const t = f.held ? (n ? `${n.name} · Lv ${n.stufe}` : HELDEN[f.typ]?.name || "") : `${MONSTER[f.typ]?.name || f.typ} · Lv ${MONSTER[f.typ] ? stufeVon(f.typ, f.max > 1 ? f.max : undefined) : this.stufe}`; /* Weltzonen: Gegner mit eigenem Level und eigenen Werten */

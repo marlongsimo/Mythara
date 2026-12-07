@@ -8,8 +8,12 @@
  * Verteidigung senkt also die Trefferchance, nicht den Schaden. Torvalds Schild erhöht seinen Verteidigungswurf; Schutzpunkte fangen Schaden ab.
  */
 import { gegnerStufe, type GegnerV3 } from "./kampfwerte";
-export const TICK = 20;            // Rechenschritte je Sekunde (Server-Simulation)
-export const DT = 1 / TICK;
+export let TICK = 20;              // Rechenschritte je Sekunde (Server-Simulation)
+export let DT = 1 / TICK;
+/** OSRS-Takt (Wunsch des Nutzers 07.12.): Rechenschritte je Sekunde im OSRS-Takt – ein Schritt je Spiel-Tick (0,5 s) */
+export const OSRS_TICK = 2;
+/** Den Takt der Simulation setzen (Server beim Start: OSRS_TAKT=an → 2; sonst 20). Gilt für alle Importe (live gebunden). */
+export function taktSetzen(n: number): void { TICK = n; DT = 1 / n; }
 export const ZUSTAND_JE = 1;       // jeder Schritt geht an den Client: 20 Zustände je Sekunde
 export const PROTOKOLL = 2;
 
