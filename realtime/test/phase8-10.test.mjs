@@ -39,7 +39,7 @@ console.log("\nStadtstufen");
   check(!QB.figurDa(Q, F, "", { hat: () => false, verloren: () => false, schalter: an(["grauwacht_abtei"]) }) && QB.figurDa(Q, F, "", { hat: () => false, verloren: () => false, schalter: an(["grauwacht_burg"]) }), "Questfiguren mit Stufe: nur ab der Stufe da (Kontext.schalter)"); }
 
 console.log("\nGlocke");
-MONSTER.test_wiedergaenger = { ...MONSTER.bandit_dolch, name: "Test-Wiedergänger", lp: 60, aggressiv: true, aggroReich: 6, friedlichBei: WE.GLOCKE.friedlich };
+MONSTER.test_wiedergaenger = { ...MONSTER.bandit_dolch, name: "Test-Wiedergänger", stufe: 99 /* Aggro wie in OSRS (02.12.) */, lp: 60, aggressiv: true, aggroReich: 6, friedlichBei: WE.GLOCKE.friedlich };
 { check(WE.glockeLaeutet(Date.UTC(2026, 10, 27, 14, 0, 30)) && !WE.glockeLaeutet(Date.UTC(2026, 10, 27, 14, 1, 0)) && WE.glockeStunde(Date.UTC(2026, 10, 27, 14, 59)) !== WE.glockeStunde(Date.UTC(2026, 10, 27, 15, 0)), "zu jeder vollen Stunde eine Minute lang");
   const { s, h } = welt(21, P.x, P.y), w = gegner(s, "test_wiedergaenger", P.x + 2, P.y); h.schalterAn = [WE.GLOCKE.friedlich]; lauf(s, 2);
   check(!w.zielId, "während die Glocke läutet: der Wiedergänger greift nicht an");
@@ -66,7 +66,7 @@ MONSTER.test_geist = { ...MONSTER.bandit_dolch, name: "Test-Glutgeist", lp: 500,
   lauf(s, 1.1); check(!s.unangreifbar(g), "nach 1 s wieder angreifbar"); }
 
 console.log("\nSand-Auftauchen und Eingraben");
-MONSTER.test_kriecher = { ...MONSTER.bandit_dolch, name: "Test-Sandkriecher", lp: 80, eingegraben: { weit: 3, schaden: [9, 9] } };
+MONSTER.test_kriecher = { ...MONSTER.bandit_dolch, name: "Test-Sandkriecher", stufe: 99 /* Aggro wie in OSRS (02.12.) */, lp: 80, eingegraben: { weit: 3, schaden: [9, 9] } };
 { const { s, h } = welt(25, P.x, P.y), k = gegner(s, "test_kriecher", P.x + 6, P.y), ids = () => s.zustand().w.map((e) => e[0]);
   lauf(s, 1); check(k.vergraben && !ids().includes(k.id) && s.unangreifbar(k), "eingegraben: unsichtbar und unangreifbar");
   h.x = P.x + 4; h.pfad = []; const ev = lauf(s, 0.5, (e) => e.some((x) => x.a === "ansage")), A = ev.find((e) => e.a === "ansage");

@@ -13,6 +13,8 @@ Schreibt welt/plaene/skilling_ausduennen.json (bleibt/fällt weg je Gruppe, Zahl
 Aufruf (im Ordner realtime): python3 werkzeug/welt/skilling_plan.py
 """
 import json, os, re, math, glob
+# Bewusst weggefallene Arten je Land (mit Grund) – der Test welt-skilling verlangt sie nicht mehr
+LAND_AUSNAHMEN = [{'land': 'Glutsande', 'art': 'fisch/seeaal', 'grund': 'Skilling-Schwachstellen (Etappe 1, Freigabe 2.12.): der Seeaal-Fanggrund der Mangroven (fl_201_225) liegt jetzt an der Kielmündung (Küste, ~60 F zur Hafenbank); in den Mangroven passt keine Bankkiste.'}]
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
@@ -192,7 +194,7 @@ if '--festschreiben' in sys.argv:
                'vorher': len(G), 'nachher': sum(g['bleibt'] for g in G),
                'weg': {k: sorted({(g['name'] if k in ('holz', 'erz') else g['ids'][0]) for g in G if g['kat'] == k and not g['bleibt']}) for k in ('holz', 'erz', 'fisch', 'kraut')},
                'quest': {k: sorted({(g['name'] if k in ('holz', 'erz') else g['ids'][0]) for g in G if g['kat'] == k and g['quest']}) for k in ('holz', 'erz', 'fisch', 'kraut')},
-               'land_arten': {l: sorted(v) for l, v in sorted(lands.items())}},
+               'land_arten': {l: sorted(a for a in v if (l, a) not in {(x['land'], x['art']) for x in LAND_AUSNAHMEN}) for l, v in sorted(lands.items())}, 'land_arten_ausnahmen': LAND_AUSNAHMEN},
               open(os.path.join(W, 'skilling_auswahl.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
     print('festgeschrieben: welt/skilling_auswahl.json')
 

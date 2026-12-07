@@ -192,6 +192,17 @@
    "daten": {
     "text": "Sturmlager. Ein Jägerlager: Feuerstelle, ein Zelt und Spuren, die in den Wald führen."
    }
+  },
+  {
+   "id": "sturmlager_bankkiste",
+   "art": "lesen",
+   "x": 382.5,
+   "y": 395.9,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Bankkiste von Sturmlager. Was du hier einlegst, liegt auf deinem Konto."
+   }
   }
  ],
  "senken": [

@@ -55,6 +55,9 @@
     .tabelle th { text-align: right; font-weight: 600; color: var(--leise); padding: 4px 6px; border-bottom: 1px solid #4a3a22; cursor: pointer; white-space: nowrap; user-select: none; }
     .tabelle th:first-child, .tabelle td:first-child { text-align: left; width: 60%; } .tabelle.sp3 th:first-child { width: 44%; } .tabelle.sp4 th:first-child { width: 38%; } .tabelle.sp5 th:first-child { width: 30%; } .tabelle th.an { color: #ffd98a; }
     .tabelle td { text-align: right; padding: 4px 6px; border-bottom: 1px solid rgba(93,76,53,.35); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bz-titel { margin: 18px 2px 8px; font: 600 17px var(--titel); color: #ffd98a; letter-spacing: .04em; }
+    .tabellen.bildzeit .tabelle.sp7 { grid-column: 1 / -1; } .tabelle.sp7 th:first-child, .tabelle.sp7 td:first-child { width: 30%; } .tabelle.sp3 th:first-child, .tabelle.sp3 td:first-child { width: 55%; }
+    .tabelle td small { color: var(--leise); font-size: 11.5px; } .tabelle td.bz-anteil small { display: block; overflow: hidden; text-overflow: ellipsis; } .tabellen.bildzeit .tabelle:last-child th:first-child, .tabellen.bildzeit .tabelle:last-child td:first-child { width: 38%; } .tabellen.bildzeit .tabelle:last-child th:nth-child(3) { width: 84px; } .tabelle td.bz-anteil.rot b { color: #ff9c86; }
     .tabelle tr:last-child td { border-bottom: 0; } .tabelle td.rot { color: #ff9c86; } .tabelle .mehr { margin-top: 6px; width: 100%; }
     @media (max-width: 560px) { .wache { margin-top: 40px; padding-top: 36px; } .karte { padding: 10px; } }
   </style>
@@ -82,7 +85,7 @@
     try { if (window.supabase && c) db = window.supabase.createClient(c.supabaseUrl, c.supabasePublishableKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "rift-wache-auth", storage: window.sessionStorage } }); } catch (e) { db = null; }
     const rpc = async (fn, args) => { const { data, error } = await db.rpc(fn, args); if (error) throw new Error(error.message); return data; };
     let reiter = "meldungen", nurOffen = true, daten = null, uhr = 0;
-    let stat = null, statVon = "", statBis = "", statSort = {}, statAlle = {};
+    let stat = null, statVon = "", statBis = "", statSort = {}, statAlle = {}, bild = null, gebiete = null;
 
     function anmeldeFenster() {
       $("#tafel").classList.add("klein");
@@ -133,22 +136,37 @@
       $("#tafel").classList.remove("klein");
       const alle = (daten && daten.liste) || [], meld = alle.filter(istMeldung), rest = alle.filter((f) => !istMeldung(f));
       const offenM = meld.filter((f) => !f.gelesen).length, offenF = rest.filter((f) => !f.gelesen).length;
-      const zeig = (reiter === "meldungen" ? meld : rest).filter((f) => !nurOffen || !f.gelesen), istStat = reiter === "statistik";
+      const zeig = (reiter === "meldungen" ? meld : rest).filter((f) => !nurOffen || !f.gelesen), istStat = reiter === "statistik", istFilm = reiter === "filme";
       $("#inhalt").innerHTML = `<div class="kopfzeile"><div class="reiter" role="tablist">
           <button type="button" role="tab" data-r="meldungen" class="${reiter === "meldungen" ? "an" : ""}">Spielermeldungen${offenM ? `<b>${offenM}</b>` : ""}</button>
           <button type="button" role="tab" data-r="feedback" class="${reiter === "feedback" ? "an" : ""}">Feedback &amp; Bugs${offenF ? `<b>${offenF}</b>` : ""}</button>
-          <button type="button" role="tab" data-r="statistik" class="${istStat ? "an" : ""}">Statistik</button></div>
-        <div class="reiter">${istStat ? "" : `<label class="schalter"><input type="checkbox" id="offen" ${nurOffen ? "checked" : ""}> nur offene</label>`}
+          <button type="button" role="tab" data-r="statistik" class="${istStat ? "an" : ""}">Statistik</button>
+          <button type="button" role="tab" data-r="filme" class="${istFilm ? "an" : ""}">Filmszenen</button></div>
+        <div class="reiter">${istStat || istFilm ? "" : `<label class="schalter"><input type="checkbox" id="offen" ${nurOffen ? "checked" : ""}> nur offene</label>`}
           <button type="button" class="klein-knopf" id="neu">Aktualisieren</button><button type="button" class="klein-knopf" id="ab">Abmelden</button></div></div>
-        ${istStat ? `<div id="stat"></div>` : `<div class="liste">${zeig.map(karte).join("") || `<p class="leer">${nurOffen ? "Nichts Offenes – alles erledigt." : "Noch nichts eingegangen."}</p>`}</div>
+        ${istFilm ? `<div id="filme"><p class="leer">Lade Filmszenen …</p></div>` : istStat ? `<div id="stat"></div>` : `<div class="liste">${zeig.map(karte).join("") || `<p class="leer">${nurOffen ? "Nichts Offenes – alles erledigt." : "Noch nichts eingegangen."}</p>`}</div>
         <p class="unter" style="margin:4px 0 0;font-size:14px">Die neuesten 200 Einträge · aktualisiert sich jede Minute</p>`}`;
       document.querySelectorAll("[data-r]").forEach((b) => b.onclick = () => { reiter = b.dataset.r; zeichnen(); });
       if ($("#offen")) $("#offen").onchange = (e) => { nurOffen = e.target.checked; zeichnen(); };
-      $("#neu").onclick = () => (istStat ? statLaden() : laden(false)); if (istStat) { if (stat) statZeichnen(); else statLaden(); } $("#ab").onclick = abmelden;
+      $("#neu").onclick = () => (istFilm ? filmeZeichnen() : istStat ? statLaden() : laden(false)); if (istFilm) filmeZeichnen(); if (istStat) { if (stat) statZeichnen(); else statLaden(); } $("#ab").onclick = abmelden;
       document.querySelectorAll(".karte [data-id]").forEach((b) => b.onclick = async () => { b.disabled = true;
         try { daten = await rpc("rpg_admin_feedback_read", { p_id: b.dataset.id, p_gelesen: b.dataset.g === "1" }); zeichnen(); } catch (e) { fb(e.message, "fehler"); b.disabled = false; } });
     }
 
+
+    /* ---- Filmszenen (Nutzer 03.12.): Szenen von Figuren unter /schau/<id> (nicht verlinkt, noindex). Liste: schau/szenen.json ---- */
+    async function filmeZeichnen() {
+      const ziel = $("#filme"); if (!ziel) return;
+      try { const d = await (await fetch("../schau/szenen.json?t=" + Date.now(), { cache: "no-store" })).json(), L = d.szenen || [];
+        const a = (id, q, t) => `<a class="klein-knopf" href="../schau/${encodeURIComponent(id)}${q}" target="_blank" rel="noopener">${t}</a>`;
+        const ART = { spiel: "Spielszene", film: "Film", gemischt: "Spiel + Film", sequenz: "Sequenz" };
+        ziel.innerHTML = L.length ? `<div class="liste">${L.map((z0) => { const z = { ...z0, id: String(z0.datei || z0.id).replace(/\.html$/, ""), was: z0.beschreibung || z0.was || "", dauer_s: z0.dauer ?? z0.dauer_s, stand: z0.datum || z0.stand };
+          return `<article class="karte"><div class="oben"><h3>${esc(z.titel)}${z.art ? ` <span class="etikett">${esc(ART[z.art] || z.art)}</span>` : ""}</h3><span class="zeit">Stand ${esc(z.stand || "?")}${z.dauer_s ? ` · ${esc(z.dauer_s)} s` : ""}</span></div>
+          <div class="text">${esc(z.was)}</div>
+          <div class="unten" style="display:flex;gap:6px;flex-wrap:wrap">${a(z.id, "?auto=1&format=quer", "Quer 16:9")}${a(z.id, "?auto=1&format=hoch", "Hoch 9:16")}${a(z.id, "?auto=1&format=quer&ui=0", "Quer ohne Einblendungen")}${a(z.id, "?auto=1&format=hoch&ui=0", "Hoch ohne Einblendungen")}</div>
+          ${(z.shots || []).length ? `<details><summary>Einzelne Shots (${z.shots.length})</summary>${z.shots.map((h) => `<div style="margin:6px 0"><small>${esc(h.id)} – ${esc(h.was)} (${esc(h.dauer_s)} s)</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:3px">${a(z.id, "?auto=1&format=quer&shot=" + encodeURIComponent(h.id), "Quer")}${a(z.id, "?auto=1&format=hoch&shot=" + encodeURIComponent(h.id), "Hoch")}${a(z.id, "?auto=1&format=quer&ui=0&shot=" + encodeURIComponent(h.id), "Quer ohne Einbl.")}${a(z.id, "?auto=1&format=hoch&ui=0&shot=" + encodeURIComponent(h.id), "Hoch ohne Einbl.")}</div></div>`).join("")}</details>` : ""}</article>`; }).join("")}</div>`
+          : `<p class="leer">Noch keine Filmszenen eingetragen.</p>`; }
+      catch (e) { ziel.innerHTML = `<p class="leer">Filmszenen nicht erreichbar (${esc(e.message)}).</p>`; } }
 
     /* ---- Statistik (#217): Daten aus rpg_stat_auswertung(p_von, p_bis), nur für Admins (prüft die Datenbank) ---- */
     const tagText = (d) => d.toISOString().slice(0, 10);
@@ -158,9 +176,12 @@
     async function statLaden() {
       if (!statVon) zeitraumSetzen(7);
       const ziel = $("#stat"); if (ziel && !stat) ziel.innerHTML = `<p class="leer">Lade Statistik …</p>`;
+      /* Bildzeiten (Migration 056, Systeme): eigene Auswertung; fehlt sie noch, bleibt der Teil einfach weg */
+      const bz = rpc("rpg_stat_bildzeit_auswertung", { p_von: statVon, p_bis: statBis }).then((d) => { bild = d; }, () => { bild = null; });
+      if (!gebiete) gebiete = fetch("welt3d/index.json").then((r) => r.json()).then((d) => ({ n: Object.fromEntries((d.gebiete || []).map((g) => [g.id, g.name])), c: d.chunkFelder || 32 })).catch(() => ({ n: {}, c: 32 }));
       try { stat = await rpc("rpg_stat_auswertung", { p_von: statVon, p_bis: statBis }); fb(""); }
       catch (e) { fb(/does not exist|Could not find/i.test(e.message) ? "Die Auswertung ist auf dem Server noch nicht eingerichtet." : e.message, "fehler"); stat = stat || null; }
-      if (reiter === "statistik") statZeichnen(); }
+      await bz; gebiete = await gebiete; if (reiter === "statistik") statZeichnen(); }
     /* Antwort von Systeme (Migration 055) in Tabellenzeilen übersetzen; fehlt ein Anzeigename, steht die Kennung da */
     const GERAET = { handy: "Handy", rechner: "Rechner", tablet: "Tablet", desktop: "Desktop-App" };
     const kennung = (t) => String(t || "?").replace(/^./, (c) => c.toUpperCase());
@@ -206,8 +227,29 @@
           <div class="kachel"><span>Spielzeit pro Tag</span><b>${spiel.length ? Math.round(mittel(spiel) / 60) + " min" : "–"} <small>Median</small></b><span>${spiel.length ? "" : "nur die letzten 30 Tage"}</span></div>
           ${lz}</div>
         <div class="tabellen" style="margin-top:12px">${["bosse", "gegner", "quests", "berufe"].map((a) => tabelle(a, z[a])).join("")}</div>
+        ${bildzeiten()}
         <p class="unter" style="margin:8px 0 0;font-size:14px">${esc(new Date(statVon).toLocaleDateString("de-DE"))} – ${esc(new Date(statBis).toLocaleDateString("de-DE"))} (Berliner Zeit) · Spalte antippen zum Sortieren</p>`;
       statKnoepfe(); }
+    /* Bildzeiten je Gerät, GPU und Ort (rpg_stat_bildzeit_auswertung, Migration 056): unter 30 FPS oder mehr als 5 % Bilder über 33 ms rot */
+    const KLASSE = { iphone: "iPhone", ipad: "iPad", android: "Android", desktop: "Desktop", andere: "andere" };
+    const fps = (n) => n == null ? "–" : (Math.round(n * 10) / 10).toLocaleString("de-DE");
+    const pro = (n) => n == null ? "–" : (Math.round(n * 10) / 10).toLocaleString("de-DE") + " %";
+    const ms = (n) => n == null ? "–" : zahl(Math.round(n)) + " ms";
+    function ortName(o) { const m = /^([^/]+)\/c(-?\d+)_(-?\d+)$/.exec(o || ""); if (!m) return esc(o || "?"); const G = gebiete && gebiete.n || {};
+      return `${esc(G[m[1]] || kennung(m[1]))} <small>· Stück ${m[2]}, ${m[3]}</small>`; }
+    function bildTabelle(titel, kopf, zeilen) { return `<div class="tabelle sp${kopf.length}"><h3>${titel}</h3><table><thead><tr>${kopf.map((k) => `<th style="cursor:default">${k}</th>`).join("")}</tr></thead>
+      <tbody>${zeilen.join("") || `<tr><td colspan="${kopf.length}" style="text-align:center;color:var(--leise)">Keine Messungen im Zeitraum</td></tr>`}</tbody></table></div>`; }
+    function bildzeiten() { if (!bild) return "";
+      const ge = (bild.geraete || []).map((g) => { const rf = g.fps != null && g.fps < 30 ? ' class="rot"' : "", rp = (g.anteil_ueber33 || 0) > 5 ? ' class="rot"' : "";
+        return `<tr><td title="${esc(g.geraet)}">${esc(GERAET[g.geraet] || kennung(g.geraet))} <small>${esc(KLASSE[g.klasse] || g.klasse || "")}</small></td><td>${zahl(g.sitzungen)}</td><td${rf}><b>${fps(g.fps)}</b></td><td>${ms(g.p95_ms)}</td><td${rp}>${pro(g.anteil_ueber33)}</td><td>${pro(g.anteil_ueber100)}</td><td>${ms(g.haenger_max_ms)}</td></tr>`; });
+      const gpu = (bild.gpu || []).map((g) => `<tr><td title="${esc(g.gpu)}">${esc(g.gpu)}</td><td>${zahl(g.sitzungen)}</td><td${g.fps != null && g.fps < 30 ? ' class="rot"' : ""}>${fps(g.fps)}</td></tr>`);
+      /* Migration 060: anteil (Ruckler je Bilder, %, ab 600 Bildern) als Hauptzahl, Ruckler und Bilder klein; ohne anteil „–“ (stehen hinten) */
+      const orte = (bild.orte || []).map((o) => `<tr><td title="${esc(o.ort)}">${ortName(o.ort)}</td><td class="bz-anteil${o.anteil != null && o.anteil > 5 ? " rot" : ""}"><b>${o.anteil == null ? "–" : Number(o.anteil).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " %"}</b><small>${zahl(o.ruckler)}${o.bilder != null ? " von " + zahl(o.bilder) : ""}</small></td><td>${zahl(o.sitzungen)}</td></tr>`);
+      return `<h3 class="bz-titel">Bildzeiten</h3><div class="tabellen bildzeit">
+        ${bildTabelle("Je Gerät", ["Gerät", "Sitzungen", "FPS", "p95", "> 33 ms", "> 100 ms", "Hänger"], ge)}
+        ${bildTabelle("Grafikkarten", ["GPU", "Sitzungen", "FPS"], gpu)}
+        ${bildTabelle("Orte mit den meisten Rucklern", ["Ort", "Ruckler-Anteil", "Sitzungen"], orte)}</div>
+        <p class="unter" style="margin:6px 0 0;font-size:13px">FPS: Mittel nach Bildern · p95: Median der Meldungen · rot: unter 30 FPS oder mehr als 5 % der Bilder über 33 ms · Orte: Anteil der Ruckler an den Bildern (ab 600 Bildern), darunter Ruckler von Bildern</p>`; }
     function statKnoepfe() {
       document.querySelectorAll("[data-tage]").forEach((b) => b.onclick = () => { zeitraumSetzen(Number(b.dataset.tage)); statLaden(); });
       $("#szeig").onclick = () => { const v = $("#svon").value, b = $("#sbis").value; if (!v || !b || v > b) return fb("Bitte einen gültigen Zeitraum wählen.", "fehler"); statVon = v; statBis = b; statLaden(); };

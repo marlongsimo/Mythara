@@ -1,0 +1,23 @@
+{
+ "g": "mann",
+ "kleidung": [
+  "Hemd_Langarm",
+  "Hose_Lang",
+  "Kopftuch"
+ ],
+ "bart": "Beard_Full",
+ "haarfarbe": "#1c1a19",
+ "haut": "Braun",
+ "morphs": {
+  "Schmal": 0.3
+ },
+ "farben": {
+  "Hemd_Langarm_Farbe": "#b08850",
+  "Hose_Lang_Farbe": "#e6dcc8",
+  "Kopftuch_Farbe": "#e6dcc8"
+ },
+ "bewegungen": [
+  "ruhe",
+  "gehen"
+ ]
+}

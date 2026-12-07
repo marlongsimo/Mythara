@@ -9,6 +9,7 @@
 import { teleportAbreise } from "../echt3d/figur";
 import { symboleOrdnen } from "../symbolordnung";
 import Phaser from "phaser";
+import { datenOrdner, datenFetch } from "../daten";
 import { HELDEN } from "../../../shared/config";
 import { FELD_PX, CHUNK_FELDER, CHUNK_PX, HELD_PX, chunkName, inZone } from "../../../shared/welt/typen";
 import type { ChunkDaten, Region, Ausgang, Spawnzone, Platzierung, Interaktion, Figur, ObjektDef } from "../../../shared/welt/typen";
@@ -24,7 +25,8 @@ export const weltName = P.get("welt") || "";
 /** Adresse einer Datei der Welt (Chunks, Karten) bzw. eines Weltbilds (Gebäude, Bäume) – mit der Kennung des Weltbaus */
 export const weltDatei = (name: string): string => WELT.daten + name + (WELT.stand ? "?v=" + WELT.stand : "");
 export const weltBild = (pfad: string): string => WELT.bild + pfad + (WELT.stand ? "?v=" + WELT.stand : "");
-export const WELT = { start: weltName, bild: "../", daten: "welt/", /** Kennung des Weltbaus (welt.json „stand“): hängt an jeder Datei der Welt, damit Browser nach einem Umbau nicht alte Bilder zeigen */ stand: "",
+export const WELT = { start: weltName, bild: "../", /** Ordner der Weltdaten: von R2, solange es gilt (daten.ts, Leitstelle 05.12.: Umzug zu Cloudflare Pages), sonst lokal (setzbar: seite.ts) */
+  datenLokal: "welt/", get daten(): string { return this.datenLokal === "welt/" ? datenOrdner("echtzeit/welt/", "welt/") : this.datenLokal; }, set daten(v: string) { this.datenLokal = v; }, /** Kennung des Weltbaus (welt.json „stand“): hängt an jeder Datei der Welt, damit Browser nach einem Umbau nicht alte Bilder zeigen */ stand: "",
   hud: { profil: (_held: string): void => {}, titel: (_name: string, _unter: string): void => {}, karte: (): void => {} },
   ausgang: null as ((a: Ausgang) => boolean) | null,
   /** Region, in der man nach der Rückkehr aus einer Kampagne (?von=tor) steht – an ihrem ersten Startpunkt */
@@ -96,6 +98,7 @@ export class Welt extends Phaser.Scene {
   preload() {
     const D = HELDEN[this.held]; const B = WELT.bild; if (D.figur) this.load.image("figur-" + this.held, B + D.figur); if (D.lauf) this.load.spritesheet("lauf-" + this.held, B + D.lauf, { frameWidth: 176, frameHeight: 176 }); this.load.image(this.held, B + D.bild);
     /* Erst das Verzeichnis der Welt, dann gleich die Chunks rund um den Start: So steht der Held beim ersten Bild schon auf festem Boden */
+    this.load.crossOrigin = "anonymous"; /* Weltdaten können von R2 kommen (CORS) */
     this.load.json("welt", WELT.daten + "welt.json?t=" + Math.floor(Date.now() / 60000));   /* das Verzeichnis selbst höchstens eine Minute zwischenspeichern */
     if (WELT.laden) WELT.laden(this);
     this.load.once("filecomplete-json-welt", () => { const w = this.cache.json.get("welt") as WeltIndex; if (!w || !w.regionen) return; WELT.stand = (w as unknown as { stand?: string }).stand || ""; for (const g of WELT.gesperrteRegionen) delete w.regionen[g]; this.index = w; this.gueltigSetzen(); const s = this.startPunkt();
@@ -210,7 +213,7 @@ export class Welt extends Phaser.Scene {
   /** Einen Chunk holen: Gehraster und Objekte als Daten, das Bodenbild fertig entpackt – aber noch nicht als Textur */
   holen(st: Stueck) {
     st.stand = "holt"; const t0 = performance.now();
-    const daten = fetch(weltDatei(st.name + ".json")).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<ChunkDaten>; });
+    const daten = datenFetch(weltDatei(st.name + ".json")).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<ChunkDaten>; });
     const bild = new Image(); bild.decoding = "async"; if (!DREI) bild.src = weltDatei(st.name + ".webp");   /* in 3D wird der gemalte Boden nicht gebraucht */
     Promise.all([daten, DREI ? Promise.resolve() : bild.decode()]).then(([d]) => { if (this.stuecke.get(st.name) !== st) return; /* inzwischen wieder verworfen */
       st.daten = d; st.bild = DREI ? undefined : bild; st.stand = "bereit"; this.rasterDazu(d); this.mess.geholt++; this.mess.laengsteMs = Math.max(this.mess.laengsteMs, performance.now() - t0); })

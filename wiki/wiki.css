@@ -105,3 +105,40 @@ html, body { max-width: 100%; overflow-x: clip; }
 .wt td { overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
 @media (max-width: 560px) { .wt th[style*="width:30%"] { width: 40% !important; } .wt .ding img { width: 22px; height: 22px; } .wt .zut img { width: 16px; height: 16px; } }
 @media (max-width: 560px) { .wt .zut span { white-space: normal; } }
+
+/* Levelguides (Auftrag des Nutzers 02.12.) */
+.lgstufe { margin: 14px 0; padding: 14px 16px; border: 1px solid var(--rand, #5d4c35); border-radius: 10px; background: rgba(23,17,10,.55); scroll-margin-top: 80px; }
+.lgstufe h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 10px; }
+.lgband { display: inline-block; padding: 2px 9px; border-radius: 999px; font: 700 12px Inter, sans-serif; letter-spacing: .03em; color: #2a1a04; background: linear-gradient(#ffe08a, #c99a3c); }
+.lgraster { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 18px; align-items: start; }
+.lgraster dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 0; } .lgraster dt { color: #a8946a; font-size: 13px; padding-top: 2px; } .lgraster dd { margin: 0; min-width: 0; }
+.lgraster small, .lguebersicht small { color: #a8946a; }
+.lgxp { display: grid; gap: 8px; min-width: 150px; } .lgxp div { padding: 7px 12px; border-radius: 8px; background: rgba(0,0,0,.3); border: 1px solid rgba(201,154,60,.35); text-align: right; }
+.lgxp b { display: block; font: 700 18px Inter, sans-serif; color: #ffd36a; font-variant-numeric: tabular-nums; } .lgxp small { font-size: 11.5px; }
+.lgtipps { margin: 10px 0 0; padding-left: 20px; } .lgtipps li { margin: 3px 0; }
+@media (max-width: 600px) { .lgraster { grid-template-columns: 1fr; } .lgxp { grid-template-columns: 1fr 1fr; min-width: 0; } .lguebersicht .weg { display: none; } }
+.lgraster .ding { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; } .lgraster .ding img { width: 32px; height: 32px; object-fit: contain; flex: none; } .lgraster dd { font-family: Inter, sans-serif; font-size: 15px; }
+.lgstufe .lgtipps { font-size: 15px; }
+
+/* Kampfwerte (Wunsch des Nutzers 02.12.) */
+table.kw { max-width: 520px; } table.kw th { text-align: left; font-weight: 600; color: #cdb98a; width: 55%; background: none; border-bottom: 1px solid rgba(93,76,53,.35); text-transform: none; letter-spacing: 0; } table.kw td { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.kw-plus { color: #9fe07a; } .kw-minus { color: #ff9c86; } tr.kw-schwach th, tr.kw-schwach td { background: rgba(160,90,220,.12); }
+.kwstufen { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; max-width: 560px; margin: 4px 0 10px; }
+.kwstufen div { padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,.3); border: 1px solid rgba(201,154,60,.35); text-align: center; }
+.kwstufen small { display: block; font: 600 11.5px Inter, sans-serif; color: #a8946a; } .kwstufen b { font: 700 20px Inter, sans-serif; color: #ffd36a; font-variant-numeric: tabular-nums; }
+.kwboni, .kwverhalten { margin: 6px 0; font: 14px/1.5 Inter, sans-serif; color: #d8c69a; }
+
+/* Ausrüstung vergleichen */
+.afilter { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .afilter[hidden] { display: none; }
+.afilter button { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(201,154,60,.45); background: rgba(0,0,0,.25); color: #d8c69a; font: 600 13px Inter, sans-serif; cursor: pointer; }
+.afilter button.an { background: linear-gradient(#ffe08a, #c99a3c); color: #2a1a04; border-color: #ffe08a; }
+.atabelle { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table.aus th[data-sort] { cursor: pointer; user-select: none; white-space: nowrap; } table.aus th.an { color: #ffd36a; } table.aus th[aria-sort=ascending]::after { content: " ▴"; } table.aus th[aria-sort=descending]::after { content: " ▾"; }
+table.aus td small { display: block; color: #a8946a; font-size: 11.5px; } table.aus .leise { color: #6d5e44; } table.aus td.z { font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.aus .nurhandy, table.aus .kurz { display: none; }
+@media (max-width: 760px) { table.aus { table-layout: fixed; width: 100%; } table.aus .weg, table.aus .lang { display: none; } table.aus .nurhandy, table.aus .kurz { display: block; } table.aus th, table.aus td { padding: 6px 3px; font-size: 12.5px; } table.aus th.aname { width: 40%; } table.aus th.z { width: 12% !important; font-size: 11px; white-space: normal; } table.aus .ding { gap: 5px; } table.aus .ding img { width: 24px; height: 24px; } table.aus .ding span { overflow-wrap: anywhere; } }
+
+/* Ortsseiten */
+table.orte td small { display: block; color: #a8946a; font-size: 12px; font-weight: 400; } table.orte tr.schnell td { background: rgba(201,154,60,.1); }
+.ortliste { list-style: none; margin: 6px 0 12px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 14px; }
+.ortliste li { display: flex; align-items: center; gap: 8px; } .ortliste .ding { display: inline-flex; align-items: center; gap: 8px; } .ortliste .ding img { width: 28px; height: 28px; object-fit: contain; } .ortliste small { color: #a8946a; font-size: 12px; }

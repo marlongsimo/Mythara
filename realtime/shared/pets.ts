@@ -5,17 +5,20 @@
  * Gebunden: gespeichert im Spielerstand (Inventar-Feld pets, nicht im Rucksack – nicht handelbar, nicht verkaufbar, geht nicht verloren, auch nicht beim Tod).
  * Das aktive Pet folgt dem Spieler (alle sehen es), kämpft nicht; wegschicken und rufen. Modelle von Figuren (#170: ruhe, gehen, laufen, freude).
  */
-export interface PetDef { id: string; name: string; /** #180 (Nutzer 28.11.): nur als Beute (Rabenküken: Oberster Rabenpriester 1:2000) – kein Wurf beim Sammeln */ nurBeute?: boolean; /** Beruf (shared/berufe.ts) */ beruf: string; /** Modell img/figuren-echt3d/<datei>.glb */ datei: string; bild: string; /** für die Ansage: „… hat <tat> einen kleinen Begleiter gefunden!“ */ tat: string }
+export interface PetDef { id: string; name: string; /** Gründer-Pet (Leitstelle 02.12.): nur für Konten bis 31.12.2026, nie wieder, nicht im Sammelbuch, kein Wurf */ gruender?: boolean; /** eigener Text des Gegenstands (sonst „gefunden <tat>“) */ text?: string; /** #180 (Nutzer 28.11.): nur als Beute (Rabenküken: Oberster Rabenpriester 1:2000) – kein Wurf beim Sammeln */ nurBeute?: boolean; /** Beruf (shared/berufe.ts) */ beruf: string; /** Modell img/figuren-echt3d/<datei>.glb */ datei: string; bild: string; /** für die Ansage: „… hat <tat> einen kleinen Begleiter gefunden!“ */ tat: string }
 export const PETS: Record<string, PetDef> = {
   nagbert: { id: "nagbert", name: "Nagbert", beruf: "holzfaellerei", datei: "pet.nagbert", bild: "img/objekte3d/pets/pet.nagbert.webp", tat: "beim Holzfällen" },
   steinbert: { id: "steinbert", name: "Steinbert", beruf: "bergbau", datei: "pet.steinbert", bild: "img/objekte3d/pets/pet.steinbert.webp", tat: "beim Bergbau" },
   /* #180 (Entscheidung des Nutzers 28.11., gegenstaende-berufe.md Punkt 4): das Pet des Splitterbindens, fällt aber NUR beim Obersten Rabenpriester (1:2000), nicht beim Einfangen (Modell Figuren df9c8e87e) */
   rabenkueken: { id: "rabenkueken", name: "Rabenküken", beruf: "splitterbinden", nurBeute: true, datei: "pet.rabenkueken", bild: "img/objekte3d/pets/pet.rabenkueken.webp", tat: "beim Splitterbinden" },
+  /* Gründer-Pet (Leitstelle 02.12., Wunsch des Nutzers): rein kosmetisch, gebunden; Vergabe server/src/gruender.ts (Schalter GRUENDER, Etappe 1). Modell von Figuren */
+  splitterfuchs: { id: "splitterfuchs", name: "Splitterfuchs", beruf: "", gruender: true, datei: "pet.splitterfuchs_gruender", bild: "img/objekte3d/pets/pet.splitterfuchs_gruender.webp", tat: "als Gründer",
+    text: "Ein kleiner Fuchs mit splitterhellem Fell – ein Dank an alle, die Riftmere von Anfang an begleitet haben. Aus dem Rucksack heraus folgt er dir – alle sehen ihn. Gebunden: nicht handelbar." },
 };
 /** #170 (Entscheidung des Nutzers, KANON fd1014fd0): jedes Pet ist ein Gegenstand – im Rucksack, folgt von dort aus, darf in die Bank (gebunden: nicht handelbar) */
 export const petGegenstand = (id: string): string => "pet_" + id;
 export const petAusGegenstand = (g: string): string | null => (g.startsWith("pet_") && g.slice(4) in PETS ? g.slice(4) : null);
-export const petFuerBeruf = (beruf: string): PetDef | undefined => Object.values(PETS).find((p) => p.beruf === beruf && !p.nurBeute); /* #180: Beute-Pets nicht beim Sammeln */
+export const petFuerBeruf = (beruf: string): PetDef | undefined => Object.values(PETS).find((p) => p.beruf === beruf && !p.nurBeute && !p.gruender); /* #180: Beute-Pets nicht beim Sammeln */
 /** 1 : petNenner(Stufe) je Abbau (nie seltener als 1 : 60.000, nie häufiger als 1 : 1.000) */
 export const petNenner = (stufe: number): number => Math.max(1000, 60000 - 800 * Math.max(0, stufe));
 export const petChance = (stufe: number): number => 1 / petNenner(stufe);
@@ -32,3 +35,8 @@ export function petFolgen(p: { x: number; y: number }, ziel: { x: number; y: num
   if (d <= PET_FOLGE.abstand) return { x: p.x, y: p.y, dx: ax, dy: ay, tat: "ruhe" };
   const tat = d - PET_FOLGE.abstand > PET_FOLGE.laufenAb ? "laufen" : "gehen", s = Math.min(d - PET_FOLGE.abstand, (tat === "laufen" ? PET_FOLGE.laufen : PET_FOLGE.gehen) * dt);
   return { x: p.x + (ax / d) * s, y: p.y + (ay / d) * s, dx: ax, dy: ay, tat }; }
+
+/* ───────── Gründer-Pet (Leitstelle 02.12.): alle Konten, die bis 31.12.2026 (deutsche Zeit) bestehen, bekommen den Splitterfuchs – auch später beim Einloggen; danach nie wieder ───────── */
+export const GRUENDER = { pet: "splitterfuchs", /** Konto angelegt vor diesem Zeitpunkt (1.1.2027 0:00 Uhr deutscher Zeit) */ bis: Date.parse("2027-01-01T00:00:00+01:00"), merker: "gruender_splitterfuchs" };
+/** Darf dieses Konto den Gründer-Pet haben? angelegt: created_at des Kontos (ISO), unbekannt = nein */
+export function gruenderBerechtigt(angelegt: string | null | undefined): boolean { const t = angelegt ? Date.parse(angelegt) : NaN; return Number.isFinite(t) && t < GRUENDER.bis; }

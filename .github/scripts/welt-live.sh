@@ -39,6 +39,108 @@ REPO_URL="${REPO_URL:-https://github.com/${GITHUB_REPOSITORY:-marlongsimo/mythar
 ARBEIT="${ARBEIT:-$(mktemp -d)}"
 pushen() { if [ "${TROCKEN:-0}" = 1 ]; then echo "(trocken) git push origin $1"; else git push origin "$1"; fi; }
 
+# Cloudflare R2 (Stufe A, Freigabe des Nutzers 02.12.): Download-Pakete (echtzeit/pakete/*.rpk) liegen nur in R2, nicht im Repo und nicht auf main.
+# An, sobald die Secrets da sind (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY) und die Variablen R2_BUCKET, ASSET_BASIS. Auf R2 wird hier nie gelöscht.
+R2_AN=0
+if [ -n "${R2_ACCOUNT_ID:-}" ] && [ -n "${AWS_ACCESS_KEY_ID:-}" ] && [ -n "${AWS_SECRET_ACCESS_KEY:-}" ] && [ -n "${R2_BUCKET:-}" ] && [ -n "${ASSET_BASIS:-}" ]; then
+  R2_AN=1; export PAKETE=1 ASSET_BASIS DATEN_BASIS="$ASSET_BASIS" AWS_DEFAULT_REGION=auto; aws configure set default.s3.max_concurrent_requests 64 2>/dev/null || true; R2_EP="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"; echo "R2: an ($R2_BUCKET → $ASSET_BASIS)"
+else echo "R2: aus (Secrets oder Variablen fehlen) – Download ohne Pakete"; fi
+# Alle Pakete, die die Download-Liste von $1 nennt, müssen in R2 liegen: fehlende aus echtzeit/pakete/ hochladen; fehlt eines auch dort, bricht der Lauf ab (nichts nach main).
+r2_pakete() {
+  [ "$R2_AN" = 1 ] || return 0
+  local wollen da f n=0
+  wollen="$({ if [ "$1" = WORKTREE ]; then cat echtzeit/download-liste.json; else git show "$1:echtzeit/download-liste.json"; fi; } 2>/dev/null | python3 -c 'import sys,json; d=json.load(sys.stdin); [print(p[0]) for p in d.get("pakete") or []]' || true)"
+  [ -n "$wollen" ] || { echo "R2: Liste nennt keine Pakete"; return 0; }
+  da="$(aws s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix echtzeit/pakete/ --endpoint-url "$R2_EP" --query 'Contents[].Key' --output text)" || { echo "::error::R2 nicht erreichbar – nichts gepusht"; exit 1; }
+  while IFS= read -r f; do
+    printf '%s\n' $da | grep -qxF "$f" && continue
+    [ -f "$f" ] || { echo "::error::R2: Paket $f fehlt (weder in R2 noch gebaut) – nichts gepusht"; exit 1; }
+    aws s3 cp "$f" "s3://$R2_BUCKET/$f" --endpoint-url "$R2_EP" --only-show-errors --content-type application/octet-stream --cache-control "public, max-age=31536000, immutable" \
+      || { echo "::error::R2: Hochladen von $f fehlgeschlagen – nichts gepusht"; exit 1; }
+    n=$((n + 1))
+  done <<< "$wollen"
+  echo "R2: $(printf '%s\n' "$wollen" | wc -l) Pakete in der Liste, $n neu hochgeladen"
+}
+
+# Stufe B1 (Freigabe des Nutzers 02.12.): Modelle und Figurendaten (Muster wie DATEN_MUSTER in werkzeug/download-liste.mjs) zusätzlich in R2.
+# Pages behält sie (Rückfall). Welche Fassung in R2 liegt, steht in r2-daten-stand.json (Pfad → Git-Blob); hochgeladen wird nur, was sich geändert hat.
+R2_DATEN_MUSTER='^img/figuren-echt3d/.+\.(glb|json|webp)$|^img/objekte3d/.+\.glb$'
+r2_daten() {
+  [ "$R2_AN" = 1 ] || return 0
+  local alt="$ARBEIT/r2-alt.json" neu="$ARBEIT/r2-neu.json" ord="$ARBEIT/r2daten" n
+  rm -rf "$ord"; mkdir -p "$ord"
+  aws s3 cp "s3://$R2_BUCKET/r2-daten-stand.json" "$alt" --endpoint-url "$R2_EP" --only-show-errors 2>/dev/null || echo '{}' > "$alt"
+  # Muster aus der gebauten Download-Liste (datenMuster, Systeme: werkzeug/download-liste.mjs) – so bleiben Spiel und R2 gleich; sonst die feste Vorgabe
+  local muster="$R2_DATEN_MUSTER" liste
+  liste="$({ if [ "$1" = HEAD ] && [ -f echtzeit/download-liste.json ]; then cat echtzeit/download-liste.json; else git show "$1:echtzeit/download-liste.json"; fi; } 2>/dev/null | python3 -c 'import sys,json; d=json.load(sys.stdin); print("|".join(d.get("datenMuster") or []))' 2>/dev/null || true)"
+  [ -n "$liste" ] && muster="$liste"; echo "R2: Muster $muster"
+  git ls-tree -r "$1" | python3 -c '
+import sys, json, re
+muster = re.compile(sys.argv[1]); alt = json.load(open(sys.argv[2])); neu = {}; aendern = []
+for z in sys.stdin:
+    kopf, pfad = z.rstrip("\n").split("\t", 1); blob = kopf.split()[2]
+    if not muster.search(pfad): continue
+    neu[pfad] = blob
+    if alt.get(pfad) != blob: aendern.append(blob + " " + pfad)
+json.dump(neu, open(sys.argv[3], "w"), sort_keys=True); print("\n".join(aendern))' "$muster" "$alt" "$neu" > "$ARBEIT/r2-liste"
+  n=$(grep -c . "$ARBEIT/r2-liste" || true)
+  if [ "$n" -gt 0 ]; then
+    while read -r b f; do mkdir -p "$ord/$(dirname "$f")"; git cat-file blob "$b" > "$ord/$f"; done < "$ARBEIT/r2-liste"
+    aws s3 cp "$ord" "s3://$R2_BUCKET/" --recursive --exclude '*' --include "*.glb" --content-type model/gltf-binary --cache-control "public, max-age=300" --endpoint-url "$R2_EP" --only-show-errors \
+      || { echo "::error::R2: Hochladen der Spieldaten (.glb) fehlgeschlagen – nichts gepusht"; exit 1; }
+    # alles andere (json, webp, png, mp3, bin …): Inhaltsart rät aws nach der Endung
+    aws s3 cp "$ord" "s3://$R2_BUCKET/" --recursive --exclude '*.glb' --cache-control "public, max-age=300" --endpoint-url "$R2_EP" --only-show-errors \
+      || { echo "::error::R2: Hochladen der Spieldaten fehlgeschlagen – nichts gepusht"; exit 1; }
+  fi
+  aws s3api head-object --bucket "$R2_BUCKET" --key daten-probe.json --endpoint-url "$R2_EP" >/dev/null 2>&1 || { echo '{}' > "$ARBEIT/daten-probe.json"
+    aws s3 cp "$ARBEIT/daten-probe.json" "s3://$R2_BUCKET/daten-probe.json" --content-type application/json --cache-control "public, max-age=300" --endpoint-url "$R2_EP" --only-show-errors || { echo "::error::R2: daten-probe.json"; exit 1; }; }
+  aws s3 cp "$neu" "s3://$R2_BUCKET/r2-daten-stand.json" --content-type application/json --cache-control "no-store" --endpoint-url "$R2_EP" --only-show-errors || { echo "::error::R2: r2-daten-stand.json"; exit 1; }
+  echo "R2: Spieldaten – $n Dateien neu oder geändert hochgeladen"
+}
+
+# Cloudflare Pages (Auftrag des Nutzers 05.12., Projekt „riftmere“): derselbe Stand wie main als Direct Upload, GitHub Pages bleibt als Rückfall.
+# Aus, solange CLOUDFLARE_API_TOKEN fehlt. Nicht hochgeladen wird, was über R2 kommt (CF_OHNE) und Repo-Dateien; höchstens 20.000 Dateien, je ≤ 25 MiB.
+CF_PROJEKT="${CF_PROJEKT:-riftmere}"
+CF_OHNE='^(\.github/|github/|supabase/|doku/|realtime/|fabrik/|echtzeit/(welt|welt3d|musik)/|[^/]+\.md$|render\.yaml$|CNAME$)'
+cf_pages() {
+  [ -n "${CLOUDFLARE_API_TOKEN:-}" ] && [ -n "${R2_ACCOUNT_ID:-}" ] || { echo "Cloudflare Pages: aus (kein Token)"; return 0; }
+  local ord="$ARBEIT/cfpages" n
+  rm -rf "$ord"; mkdir -p "$ord"
+  git ls-tree -r "$1" | awk -F'\t' '{print $2}' | grep -Ev "$CF_OHNE" > "$ARBEIT/cf-liste"
+  n=$(wc -l < "$ARBEIT/cf-liste"); [ "$n" -le 19900 ] || { echo "::warning::Cloudflare Pages: $n Dateien – zu viele, übersprungen"; return 0; }
+  git archive "$1" $(cat "$ARBEIT/cf-liste") | tar -x -C "$ord"
+  cat > "$ord/_headers" <<'H'
+/*
+  X-Content-Type-Options: nosniff
+/*.html
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
+/echtzeit/sw.js
+  Cache-Control: no-cache
+/echtzeit/download-liste.json
+  Cache-Control: no-cache
+/echtzeit/download-stand.json
+  Cache-Control: no-cache
+/echtzeit/*.js
+  Cache-Control: no-cache
+/img/*
+  Cache-Control: public, max-age=300
+H
+  # Ohne 404.html liefert Pages für fehlende Dateien die Startseite mit 200 (SPA) – das Spiel braucht echte 404 (Rückfall von R2 auf die Seite)
+  [ -f "$ord/404.html" ] || printf '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Nicht gefunden – Riftmere</title><p>Diese Seite gibt es nicht. <a href="/">Zur Startseite</a></p>\n' > "$ord/404.html"
+  # Pages leitet x.html per 308 auf x um – der Service Worker und gespeicherte Links nutzen x.html: intern auf die Seite ohne Endung umschreiben (200)
+  ( cd "$ord" && find . -name '*.html' ! -name 'index.html' ! -name '404.html' | sed 's#^\.##' | while read -r h; do printf '%s %s 200\n' "$h" "${h%.html}"; done ) > "$ord/_redirects"
+  # Was nur auf R2 liegt (Welt, Musik), aber mit relativem Pfad geladen wird (z. B. schau/): weiter auf R2 (App & Desktop 05.12.)
+  for d in welt welt3d musik; do printf '/echtzeit/%s/* %sechtzeit/%s/:splat 302\n' "$d" "${ASSET_BASIS:-https://daten.mythara-dungeon.de/}" "$d"; done >> "$ord/_redirects"
+  echo "Cloudflare Pages: $(wc -l < "$ord/_redirects") Umschreibungen für .html"
+  export CLOUDFLARE_ACCOUNT_ID="$R2_ACCOUNT_ID"
+  npx --yes wrangler@3 pages project list 2>/dev/null | grep -q " $CF_PROJEKT " || npx --yes wrangler@3 pages project create "$CF_PROJEKT" --production-branch main >/dev/null 2>&1 || true
+  npx --yes wrangler@3 pages deploy "$ord" --project-name "$CF_PROJEKT" --branch main --commit-dirty=true 2>&1 | tail -3 \
+    || echo "::warning::Cloudflare Pages: Hochladen fehlgeschlagen (GitHub Pages bleibt aktuell)"
+  echo "Cloudflare Pages: $n Dateien → $CF_PROJEKT"
+}
+
 cd "$ARBEIT"
 if [ ! -d repo/.git ]; then git init -q repo; fi
 cd repo
@@ -90,6 +192,7 @@ if [ "${#NEU[@]}" -gt 0 ]; then
     node build.mjs
     node wiki/bauen.mjs ..   # #225: das Wiki aus den Spieldaten (alle Seiten, Suche, wiki/sitemap.xml) – bei jedem Lauf neu
     for t in kreuzwald einzelkampf welt-raster welt-daten; do node "test/$t.test.mjs" > "/tmp/test-$t.log" 2>&1 || { cat "/tmp/test-$t.log"; echo "::error::Test $t fehlgeschlagen – nichts gepusht"; exit 1; }; tail -1 "/tmp/test-$t.log"; done )
+  r2_daten HEAD; r2_pakete WORKTREE   # R2 vor feature (Render) und vor main
   git add -A realtime echtzeit wiki
   git diff --cached --quiet || git commit -q -m "Automatisch: Kampfraster und Spiel neu gebaut"
   pushen "HEAD:refs/heads/$ZIEL"
@@ -99,9 +202,9 @@ fi
 # main: neue und geänderte Dateien aus echtzeit/, img/, UI/ und .github/scripts/ übernehmen – ohne Auschecken.
 # .github/scripts (#85): der Workflow läuft von main und liest dieses Skript dort. Dateien unter .github/workflows/ darf das Token der Pipeline nicht ändern (GitHub) – die bleiben Handarbeit.
 # Gelöscht wird auf main nur, was in .github/main-loeschen.txt steht (einmalige Freigabe des Nutzers, #157) – nie etwas unter GESCHUETZT.
-MAIN_PFADE="echtzeit img UI wiki .github/scripts"
+MAIN_PFADE="echtzeit img UI wiki schau .github/scripts"   # schau: Filmszenen von Figuren (Nutzer 03.12., noindex, nur aus der Wache verlinkt)
 # Einzeldateien an der Wurzel von main (Quelle=Ziel), siehe seite/LIESMICH.md: die Startseite (#78) und die Weiterleitungen alter Einstiege
-MAIN_DATEIEN="realtime/client/startseite.html=index.html seite/manifest.webmanifest=manifest.webmanifest seite/spiel.html=spiel.html seite/robots.txt=robots.txt seite/sitemap.xml=sitemap.xml"
+MAIN_DATEIEN="realtime/client/startseite.html=index.html seite/manifest.webmanifest=manifest.webmanifest seite/spiel.html=spiel.html seite/robots.txt=robots.txt seite/sitemap.xml=sitemap.xml seite/bestenliste.html=bestenliste/index.html"
 GESCHUETZT='^(echtzeit/|fonts/|vendor/|supabase/|doku/|realtime/|img/startseite/|img/app/mythara-(180|192|512)|img/app/mythara-maske-512|img/favicon|\.github/|index\.html$|manifest\.webmanifest$|spiel\.html$|CNAME$|robots\.txt$|sitemap\.xml$|verbindung\.js$|UI/mythara-ui\.css$)'
 # Handy-Fassungen (*.mobil.glb, held3d.ts lädt sie bei Grafik „flüssig“ zuerst): liegt auf main eine, die dieser Stand nicht mehr liefert, die volle Fassung aber schon,
 # bleibt die alte liegen (hier wird nichts gelöscht) und Handys zeigen das alte Modell (29.11.: alter Held). Nur warnen – Abhilfe: neu bauen (Figuren) oder main-loeschen.txt.
@@ -110,6 +213,8 @@ ALT_MOBIL="$(comm -23 <(git ls-tree -r --name-only origin/main -- img | grep '\.
 if [ -n "$ALT_MOBIL" ]; then
   echo "::warning::$(printf '%s\n' "$ALT_MOBIL" | wc -l) veraltete Handy-Fassungen auf main (der Stand liefert nur noch die volle Fassung) – Handys mit „flüssig“ laden die alte, z. B. $(printf '%s\n' "$ALT_MOBIL" | head -3 | tr '\n' ' ')"
 fi
+r2_daten "$STAND"
+r2_pakete "$STAND"   # erst R2, dann main – sonst zeigt die neue Liste kurz auf fehlende Pakete
 export GIT_INDEX_FILE="$ARBEIT/main.index"
 git read-tree origin/main
 AENDERUNG="$(git diff --no-renames --name-only --diff-filter=AM origin/main "$STAND" -- $MAIN_PFADE)"; n=0
@@ -135,9 +240,10 @@ if git cat-file -e "$STAND:.github/main-loeschen.txt" 2>/dev/null; then
     git update-index --force-remove -- "$f"; weg=$((weg + 1))
   done < <(git show "$STAND:.github/main-loeschen.txt")
 fi
-if [ "$n" = 0 ] && [ "$weg" = 0 ]; then unset GIT_INDEX_FILE; echo "main: schon aktuell"; exit 0; fi
+if [ "$n" = 0 ] && [ "$weg" = 0 ]; then unset GIT_INDEX_FILE; echo "main: schon aktuell"; cf_pages origin/main; exit 0; fi
 echo "main: $n Dateien neu oder geändert, $weg gelöscht (main-loeschen.txt)"
 BAUM="$(git write-tree)"; unset GIT_INDEX_FILE
 COMMIT="$(git commit-tree "$BAUM" -p origin/main -m "Automatisch live: Spiel, Welt und Bilder aus $ZIEL ($(git rev-parse --short "$STAND"))$([ "$weg" -gt 0 ] && echo " – $weg Dateien laut main-loeschen.txt entfernt (#157)")")"
 pushen "$COMMIT:refs/heads/main"
 echo "main aktualisiert: $COMMIT"
+cf_pages "$COMMIT"   # Cloudflare Pages: derselbe Stand wie main

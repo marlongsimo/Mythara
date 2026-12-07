@@ -2,6 +2,7 @@
  * Mythara – Holzfällerei Ende zu Ende (shared/holz.ts, server/src/holz.ts): echter Spielserver, nachgebildete Supabase, Welt-Verbindung.
  * Ohne Beil / zu weit / zu niedriges Level → abgelehnt; mit Trainings-Holzbeil an der Eiche: Hiebe im Takt, Stamm in den Rucksack, XP im Inventar (berufe),
  * Kernschlag (zwei Stämme, 50 % mehr XP), Weggehen bricht ab; ein gefällter Baum ist für alle ein Stumpf; Gäste dürfen nicht.
+ * Moment (Kernschlag) nur nach einem erfolgreichen Hieb (Entscheidung des Nutzers 02.12.).
  * Lauf 1 mit HOLZ_FALL=0 (fällt nie) und HOLZ_KERN=1 (Kernschlag nach jedem Hieb), Lauf 2 mit HOLZ_FALL=100 (fällt beim ersten Stamm).
  * Aufruf: node test/holz-welt.test.mjs   (nach node build.mjs)
  */
@@ -57,7 +58,8 @@ try {
   await bei(anna, TANNE); check(/Holzfällerei 10/.test((await nein(anna, TANNE.id)).text), "Tanne mit Level 1: „… brauchst du Holzfällerei 10.“");
   await bei(anna, EICHE); const st = await nein(anna, EICHE.id); check(st.tat === "start" && st.werkzeug === "holzbeil_training", "Eiche mit Trainings-Holzbeil: es geht los");
   const t0 = Date.now(); const hieb = await warte(anna, (m) => m.t === "holz" && m.tat === "hieb", 3500); check(hieb && Date.now() - t0 > 1200 /* unter Last kommt er knapp vor 1500 ms */, `Erster Hieb nach etwa 2 Sekunden (${Date.now() - t0} ms)`);
-  const kern = await warte(anna, (m) => m.t === "holz" && m.tat === "kern", 6000); check(kern && kern.ms === 1500, "Kernschlag: die Adern glühen auf (1,5 s)");
+  const kern = await warte(anna, (m) => m.t === "holz" && m.tat === "kern", 40000); /* seit 02.12. nur nach einem erfolgreichen Hieb (Eiche L1: etwa jeder vierte) – bis dahin kann es dauern */ check(kern && kern.ms === 1500, "Kernschlag: die Adern glühen auf (1,5 s)");
+  { const i = anna.holz.findIndex((m) => m.tat === "kern"), vor = i > 0 ? anna.holz[i - 1] : null; check(vor && vor.tat === "stamm", `Kernschlag nur nach einem erfolgreichen Hieb (Nutzer 02.12.): davor „${vor && vor.tat}“`); }
   sende(anna, { t: "holz", tat: "kern" }); const k = await warte(anna, (m) => m.t === "holz" && m.tat === "stamm" && m.kern, 2000);
   check(k && k.n === 2 && k.xp === 75, `Kernschlag angetippt: zwei Eichenstämme und 50 % mehr XP (${k && k.n} Stämme, ${k && k.xp} XP)`);
   const normal = await warte(anna, (m) => m.t === "holz" && m.tat === "stamm" && !m.kern, 40000);

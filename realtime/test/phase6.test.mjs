@@ -25,7 +25,7 @@ function gegner(s, art, x, y) { const w = s["neu"](false, art, 1, { x, y }, true
 const P = freiBei();
 
 console.log("\nVerkleidung");
-MONSTER.test_novize = { ...MONSTER.bandit_dolch, name: "Test-Novize", lp: 40, aggressiv: true, aggroReich: 6, friedlichMit: ["test_kapuze"] };
+MONSTER.test_novize = { ...MONSTER.bandit_dolch, name: "Test-Novize", stufe: 99, lp: 40, aggressiv: true, aggroReich: 6, friedlichMit: ["test_kapuze"] }; /* Stufe 99: Aggro wie in OSRS (02.12.) gilt für jeden Testhelden */
 { const { s, h } = welt(11, P.x, P.y), n = gegner(s, "test_novize", P.x + 3, P.y); h.angelegt = ["test_kapuze"]; lauf(s, 3);
   check(!n.zielId && !n.wach, "mit der Kapuze angelegt: der Novize greift nicht von selbst an");
   h.angelegt = []; lauf(s, 2); check(n.zielId === h.id, "ohne Kapuze: er greift an"); }

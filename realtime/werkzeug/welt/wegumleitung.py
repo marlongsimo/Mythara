@@ -3,7 +3,8 @@ World Pipeline – Wege frei machen (Issue #198, Meldung des Nutzers 28.11.): ke
 Läuft in der Kette nach allen Generatoren und der Verdichtung, vor bauen.mjs; wiederholbar (Umwege im Gelände merkt es sich in welt/festland/wegumleitung_grund.json,
 --entfernen am Anfang der Kette stellt das Gelände wieder her).
 Für jedes Objekt (ohne Bewuchs), dessen Körper Wegfelder (Erdweg, Steinweg, Pflaster) so überdeckt, dass der Weg im Umkreis in Stücke zerfällt:
-  · lose Kleinteile (Felsen, Holzstapel, Karren, Trümmer, Banner …), auf die keine Quest und kein Laden verweist → fallen weg (auf Erd-/Steinweg auch ohne Schnitt),
+  · lose Kleinteile (Felsen, Holzstapel, Karren, Trümmer, Banner …) und kleine Stücke (Körper ≤ 1 Feld, z. B. Säulen), auf die keine Quest und kein Laden verweist → fallen weg
+    (lose Kleinteile auf Erd-/Steinweg auch ohne Schnitt),
   · alles andere (Häuser, Quest-Objekte) bleibt stehen → der Weg wird um den Körper herumgeführt (ein Feld Abstand, nur Gelände),
   · Stadtmauern, Burgtürme und Tore: bewusste Ausnahme (Wege enden am Tor) – siehe AUSNAHME_OBJEKTE.
 Aufruf (im Ordner realtime): python3 werkzeug/welt/wegumleitung.py [--entfernen]
@@ -147,7 +148,8 @@ for durchgang in range(5):   # wiederholen, bis nichts mehr dazukommt (ein wegge
             if o['objekt'].startswith(AUSNAHME_OBJEKTE):
                 if not durchgang: ausnahmen.append(f"{n}/{o['id']}")
                 continue
-            if o['objekt'] in LOSE and f'"{o["id"]}"' not in REF and f"'{o['id']}'" not in REF: raus.setdefault(n, set()).add(o['id']); weg_raus.append(f"{n}/{o['id']} ({o['objekt']})"); continue
+            klein = all(c_ - a_ <= 1.0 and d_ - b_ <= 1.0 for a_, b_, c_, d_ in welt_koerper(n, o))   # Säule, Pfahl, Stein: ein Umweg lohnt nicht
+            if (o['objekt'] in LOSE or klein) and f'"{o["id"]}"' not in REF and f"'{o['id']}'" not in REF: raus.setdefault(n, set()).add(o['id']); weg_raus.append(f"{n}/{o['id']} ({o['objekt']})"); continue
             # Umweg: die Wegstücke, in die der Weg zerfällt, mit dem kürzesten freien Pfad verbinden (begehbarer Boden, kein Körper – auch kein Baum – in 0,5 Feldern)
             stuecke, rest = [], set(fenster - andere - f)
             while rest:

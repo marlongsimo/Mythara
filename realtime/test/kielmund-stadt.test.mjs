@@ -25,7 +25,7 @@ console.log("\nZwei Banken");
 
 console.log("\nLäden");
 const L = Object.values(LAEDEN).filter((l) => IN(l.x, l.y) && !l.nurReden);
-check(L.length === 10 && L.every((l) => l.troedler || (l.waren.length && l.waren.every((w) => GEGENSTAENDE[w.g] && w.preis > 0))) && L.every((l) => ladenOffen(l, () => "")), `zehn Läden mit vorhandenen Waren, immer offen (${L.map((l) => l.name).join(", ")})`);
+check(L.length === 11 /* zehn Ladenplätze der Welt + Krämer am Fischmarkt (02.12.) */ && L.every((l) => l.troedler || (l.waren.length && l.waren.every((w) => GEGENSTAENDE[w.g] && w.preis > 0))) && L.every((l) => ladenOffen(l, () => "")), `elf Läden mit vorhandenen Waren, immer offen (${L.map((l) => l.name).join(", ")})`);
 welt(O && O.laeden.every((p) => L.some((l) => Math.hypot(l.x - p.x, l.y - p.y) < 0.01)), "jeder Ladenplatz der Welt hat seinen Händler");
 { const schlecht = L.filter((l) => !frei(l.x, l.y) || !frei(l.vor[0], l.vor[1])).map((l) => l.id); welt(!schlecht.length, `Händler und der Platz davor auf freiem Boden (${schlecht.join(", ") || "alle"})`); }
 

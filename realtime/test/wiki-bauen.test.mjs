@@ -28,7 +28,7 @@ try {
   check(existsSync(join(W, "wiki.css")) && existsSync(join(W, "suche.js")), "wiki.css und suche.js liegen bei");
 
   /* alle Seiten einlesen */
-  const seiten = []; for (const a of ["", "gegenstand", "beruf", "gegner", "quest", "laden"]) for (const n of readdirSync(join(W, a))) if (n.endsWith(".html")) seiten.push({ pfad: "/wiki/" + (a ? a + "/" : "") + n, html: readFileSync(join(W, a, n), "utf8") });
+  const seiten = []; for (const a of ["", ...readdirSync(W, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)]) for (const n of readdirSync(join(W, a))) if (n.endsWith(".html")) seiten.push({ pfad: "/wiki/" + (a ? a + "/" : "") + n, html: readFileSync(join(W, a, n), "utf8") });
   const ohneKopf = seiten.filter((s) => !/<title>[^<]+<\/title>/.test(s.html) || !/<meta name="description" content="[^"]*"/.test(s.html) || !/<link rel="canonical" href="https:\/\/riftmere\.de\/wiki\//.test(s.html));
   check(!ohneKopf.length, `Jede Seite hat Titel, Beschreibung und Canonical (${seiten.length})${ohneKopf.length ? ": " + ohneKopf.slice(0, 3).map((s) => s.pfad).join(", ") : ""}`);
   const pfade = new Set(seiten.map((s) => s.pfad)); for (const s of [...pfade]) if (s.endsWith("/index.html")) pfade.add(s.replace(/index\.html$/, ""));
@@ -43,7 +43,9 @@ try {
   const sm = readFileSync(join(W, "sitemap.xml"), "utf8"), locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   check(/^<\?xml version="1\.0" encoding="UTF-8"\?>/.test(sm) && locs.length === seiten.length && locs.every((u) => u.startsWith("https://riftmere.de/wiki/")), `wiki/sitemap.xml: ${locs.length} Adressen, alle unter /wiki/`);
   /* Stichproben aus echten Daten */
-  { const h = readFileSync(join(W, "gegner", "bergtroll.html"), "utf8"); check(/Bergtroll/.test(h) && /1 : 240|1 : 240/.test(h.replace(/ |&nbsp;/g, " ")), "Bergtroll: Seite mit Beute (Schwarzeisen-Teile je 1 : 240)"); }
+  { const h = readFileSync(join(W, "gegner", "bergtroll.html"), "utf8"); check(/Bergtroll/.test(h) && /1\/240 · /.test(h), "Bergtroll: Seite mit Beute (Schwarzeisen-Teile je 1/240)");
+    check(/<h3>Primäre Tabelle<\/h3>/.test(h) && /<i>Nichts<\/i>/.test(h), "Bergtroll: Beute als Tabellen mit Rest „Nichts“ (06.12.)"); }
+  { const h = readFileSync(join(W, "ort", "fahlen-weiten.html"), "utf8"); check(/img\/wiki\/orte\/fahlen-weiten\.webp/.test(h) && /Gebiet/.test(h), "Gebietsseite „Die Fahlen Weiten“ mit Kartenausschnitt (06.12.)"); }
   { const h = readFileSync(join(W, "gegenstand", "messer.html"), "utf8"); check(/Messer/.test(h) && /15/.test(h) && /Amboss/.test(h), "Messer: Laden (15) und Rezept (Amboss)"); }
 } finally { rmSync(ZIEL, { recursive: true, force: true }); }
 console.log(f ? `${f} Fehler` : "Wiki: alles in Ordnung"); process.exit(f ? 1 : 0);

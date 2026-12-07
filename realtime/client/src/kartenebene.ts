@@ -15,7 +15,7 @@ const ARTEN: { id: string; text: string; ab: number; sym: string[] }[] = [
   { id: "orte", text: "Orte", ab: 0, sym: [] },
   { id: "bank", text: "Bank", ab: 0, sym: ["bank"] },
   { id: "dungeon", text: "Dungeon · Boss", ab: 0, sym: ["dungeon"] },
-  { id: "laden", text: "Läden", ab: 1, sym: ["handwerkshaendler", "waffenhaendler", "ausruestungshaendler", "traenkehaendler", "friseur", "taverne", "faehre"] },
+  { id: "laden", text: "Läden", ab: 1, sym: ["handwerkshaendler", "waffenhaendler", "ausruestungshaendler", "traenkehaendler", "essenhaendler", "troedler", "friseur", "taverne", "faehre"] }, /* 02.12.: alle Läden aus shared/laeden.ts (ladensymbole.ts) */
   { id: "handwerk", text: "Handwerk", ab: 1, sym: ["amboss", "ofen", "werkbank", "bindestein"] },
   { id: "kochen", text: "Kochstellen", ab: 1, sym: ["kochstelle"] }, /* Wunsch des Nutzers (28.11.): Feuerstellen und Herde – Daten trägt Integration ein ({ s: "kochstelle", x, y }) */
   { id: "rohstoff", text: "Holz · Erz · Fisch", ab: 1, sym: ["holzfaellerei", "mine", "fanggrund"] }, /* Wunsch des Nutzers (01.12.): schon in „Gegend“ – dort kleiner und je Art gebündelt */
@@ -85,7 +85,7 @@ export function kartenEbene(k: KartenZugang): void {
     const R = (st === 2 ? 26 : 34) * m, gruppen: { sx: number; sy: number; cx: number; cy: number; s: string[]; n: number; name: string }[] = [];
     for (const q of symbole) { const A2 = ART_VON(q.s); if (A2.ab > st || aus.has(A2.id)) continue; const p = sch(q.x, q.y); if (!sichtbar(p.sx, p.sy)) continue;
       if (st === 1 && A2.id === "rohstoff") { const g = rohe.find((x) => x.s[0] === q.s && Math.hypot(x.sx - p.sx, x.sy - p.sy) < R * 1.4); if (g) g.n++; else rohe.push({ ...p, s: [q.s], n: 1, name: (o.symbolNamen || {})[q.s] || q.s }); continue; } /* Gegend: Rohstoffe je Art bündeln */
-      const g = gruppen.find((x) => Math.hypot(x.sx - p.sx, x.sy - p.sy) < R); if (g) { g.n++; if (!g.s.includes(q.s)) g.s.push(q.s); } else gruppen.push({ ...p, s: [q.s], n: 1, name: (o.symbolNamen || {})[q.s] || q.s }); }
+      const nm = (q as { n?: string }).n || (o.symbolNamen || {})[q.s] || q.s; /* Läden: ihr eigener Name */ const g = gruppen.find((x) => Math.hypot(x.sx - p.sx, x.sy - p.sy) < R); if (g) { g.n++; if (!g.s.includes(q.s)) g.s.push(q.s); if (!g.name.includes(nm)) g.name += " · " + nm; } else gruppen.push({ ...p, s: [q.s], n: 1, name: nm }); }
     for (const g of rohe) teile.push(`<div class="wk-sym roh" style="left:${g.sx}px;top:${g.sy}px" title="${esc(g.name)}${g.n > 1 ? ` (${g.n})` : ""}"><img src="${o.symbolBild || ""}${g.s[0]}.webp" alt="" draggable="false">${g.n > 1 ? `<b>×${g.n}</b>` : ""}</div>`);
     for (const g of gruppen) teile.push(`<div class="wk-sym${st === 0 ? " gross" : ""}" style="left:${g.sx}px;top:${g.sy}px" title="${esc(g.name)}"><img src="${o.symbolBild || ""}${g.s[0]}.webp" alt="" draggable="false">${g.s.length > 1 ? `<b>+${g.s.length - 1}</b>` : ""}</div>`);
     for (const h of todesorte()) { const p = sch(h.x, h.y), r = restzeit(h); teile.push(`<div class="wk-tod${r.privat ? "" : " offen"}" style="left:${p.sx}px;top:${p.sy}px" title="${esc(r.lang)}"><i>☠</i><b>${r.text}</b></div>`); } /* A3 Tod: immer, in jeder Stufe */
@@ -103,6 +103,12 @@ export function kartenEbene(k: KartenZugang): void {
   fl?.addEventListener("pointermove", mit);
   addEventListener("ez-karte-zoom", () => { ebene.style.opacity = "0"; setTimeout(() => { bauen(true); ebene.style.opacity = ""; }, 280); } /* nach dem Gleiten (uebersicht.ts: 260 ms) in der neuen Größe */);
   fl?.addEventListener("pointerup", () => setTimeout(() => { mit(); bauen(); }, 30));
+  /* Antippen eines Symbols (02.12., Läden): kurz den Namen zeigen – die Ebene selbst lässt Zeiger durch, daher hier über die Lage */
+  let tipp: { x: number; y: number } | null = null; fl?.addEventListener("pointerdown", (e) => { tipp = { x: e.clientX, y: e.clientY }; });
+  fl?.addEventListener("pointerup", (e) => { if (!tipp || Math.hypot(e.clientX - tipp.x, e.clientY - tipp.y) > 6) return;
+    const s2 = [...ebene.querySelectorAll<HTMLElement>(".wk-sym")].find((x) => { const r = x.getBoundingClientRect(); return e.clientX >= r.left - 4 && e.clientX <= r.right + 4 && e.clientY >= r.top - 4 && e.clientY <= r.bottom + 4; });
+    huelle.querySelector(".wk-schild")?.remove(); if (!s2 || !s2.title) return; const b = document.createElement("div"); b.className = "wk-schild"; b.textContent = s2.title;
+    const r = s2.getBoundingClientRect(), h = huelle.getBoundingClientRect(); b.style.cssText = `left:${r.left + r.width / 2 - h.left}px;top:${r.top - h.top - 6}px`; huelle.appendChild(b); setTimeout(() => b.remove(), 3000); });
   stil(); bauen(true);
   /* Restzeit der Todeshaufen: jede halbe Minute neu (nur solange die Karte offen ist und einer liegt) */
   const uhr = window.setInterval(() => { if (!huelle.isConnected) { clearInterval(uhr); return; } if (todesorte().length || leg.querySelector(".wk-todknopf")) bauen(true); }, 30_000);
@@ -111,6 +117,7 @@ export function kartenEbene(k: KartenZugang): void {
 
 let stilDa = false;
 function stil(): void { if (stilDa) return; stilDa = true; const s = document.createElement("style"); s.textContent = `
+#ez-uebersicht .wk-schild{position:absolute;z-index:6;transform:translate(-50%,-100%);max-width:min(320px,80vw);padding:5px 10px;border-radius:8px;background:rgba(20,14,8,.95);border:1px solid #d9ad55;color:#fff3d2;font:600 13px Inter,sans-serif;text-align:center;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.6)}
 #ez-uebersicht .wk-oben{position:absolute;inset:0;pointer-events:none;transition:opacity .15s}
 #ez-uebersicht .wk-sym,#ez-uebersicht .wk-n,#ez-uebersicht .wk-ortpunkt{transform:translate(-50%,-50%) scale(var(--wkm,1))}
 #ez-uebersicht .wk-sym{position:absolute;width:24px;height:24px;margin:0;border-radius:50%;background:radial-gradient(#3a2a14,#140e08);box-shadow:0 0 0 1.5px #d9ad55,0 0 0 3px rgba(0,0,0,.45);display:grid;place-items:center;pointer-events:none}

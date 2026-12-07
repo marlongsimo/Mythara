@@ -5,11 +5,11 @@
  * Belohnung zur Auswahl (#146): die Gegenstände nebeneinander, antippen = groß ansehen mit Werten, „… nehmen?“ – erst dann ist „Okay“ frei.
  * Ereignisse: „ez-quest-abholen“ (detail: Quest-Id), „ez-quest-abgeholt“ (detail: Antwort des Servers).
  */
-import { lohnListe, abschlussTitel, type LohnZeile } from "../../shared/questbau";
+import { lohnListe, abschlussTitel, ABHOLBEREIT, type LohnZeile } from "../../shared/questbau";
 import { questDef } from "../../shared/quests";
 import { GEGENSTAENDE, SELTENHEITEN, werteVon } from "../../shared/gegenstaende";
 import { SKILL_NAME, type Skill } from "../../shared/kampfwerte";
-import { questAbholen, questpunkte } from "./welt";
+import { questAbholen, questpunkte, questStandB } from "./welt";
 import { SKILL_ZEICHEN, BERUF_ZEICHEN, BERUF_NAME } from "./skills";
 import { gegenstandMalen } from "./rahmen";
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -28,7 +28,13 @@ function feld(z: LohnZeile): string {
   return "";
 }
 const offen = new Map<string, HTMLElement>();
+/* Satzwahl blitzte beim Start einer neuen Figur auf (Leitstelle 06.12.: anderes Konto zuvor auf demselben Gerät): das Fenster nur, solange der Stand des
+   eingeloggten Kontos „abholbereit“ ist – und zu, sobald der Server etwas anderes meldet. Abholen prüft ohnehin der Server (questmotor: nur abholbereit). */
+const wartet = new Map<string, number>(); /* Abholen gemeldet (Gespräch), der Stand kommt gleich nach – höchstens 4 s warten */
+addEventListener("ez-quest", () => { for (const [id, el] of [...offen]) if (questStandB(id) !== ABHOLBEREIT && !el.dataset.holt) { offen.delete(id); el.remove(); }
+  for (const [id, bis] of [...wartet]) { wartet.delete(id); if (performance.now() < bis && questStandB(id) === ABHOLBEREIT) dispatchEvent(new CustomEvent("ez-quest-abholen", { detail: id })); } });
 addEventListener("ez-quest-abholen", (e) => { const id = String((e as CustomEvent).detail || ""), q = questDef(id); if (!q || offen.has(id)) return;
+  if (questStandB(id) !== ABHOLBEREIT) { wartet.set(id, performance.now() + 4000); return; }
   const L = lohnListe(q), P = L.find((z) => z.art === "punkte"), felder = L.filter((z) => z.art !== "punkte" && z.art !== "wahl"),
     W = (L.find((z) => z.art === "wahl") as { art: "wahl"; optionen: Opt[] } | undefined)?.optionen || [];
   let gewaehlt = ""; const danach = ((q.belohnungText || "").split(/·\s*danach:\s*/i)[1] || "").trim();
@@ -46,7 +52,7 @@ addEventListener("ez-quest-abholen", (e) => { const id = String((e as CustomEven
     <div class="abgross" hidden></div></div>`;
   el.querySelectorAll<HTMLCanvasElement>("canvas[data-bild]").forEach((c) => gegenstandMalen(c, c.dataset.bild!));
   for (const t of ["pointerdown", "keydown", "keyup", "wheel"]) el.addEventListener(t, (ev) => ev.stopPropagation());
-  const knopf = el.querySelector(".okay") as HTMLButtonElement; knopf.onclick = () => { if (W.length && !gewaehlt) return; knopf.disabled = true; knopf.textContent = "…"; questAbholen(id, gewaehlt || undefined); };
+  const knopf = el.querySelector(".okay") as HTMLButtonElement; knopf.onclick = () => { if (W.length && !gewaehlt) return; knopf.disabled = true; knopf.textContent = "…"; el.dataset.holt = "1"; questAbholen(id, gewaehlt || undefined); };
   /* Auswahl: antippen → groß mit Werten, „… nehmen?“ → gewählt (Haken), dann ist „Okay“ frei; erneut antippen und anders wählen geht bis „Okay“ */
   const gross = el.querySelector(".abgross") as HTMLElement;
   el.addEventListener("click", (ev) => { const t = ev.target as HTMLElement, o = t.closest<HTMLElement>("[data-wahl]"); if (o) { const k = o.dataset.wahl!, O = W.find((x) => x.id === k); if (!O) return; const g = O.g, G = GEGENSTAENDE[g]; if (!G) return;

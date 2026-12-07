@@ -2,7 +2,7 @@
  * Die Kampfkarten der Kampagnen (aus dem Würfelspiel übernommen: 12 × 9 Felder, gemalte Bilder).
  * Zeilen als Text: „.“ frei, „~“ Wasser (versperrt den Weg, nicht die Sicht), Buchstaben sind Hindernisse (M Mauer, K Kiste/Sack, T Baum/Schilf).
  */
-import type { Lager, Probe } from "./karte";
+import type { Lager, Probe, KartenRaster } from "./karte";
 import { WALDWEG_ZEILEN, WALDWEG_START, WALDWEG_LAGER, WALDWEG_DEKO, WALDWEG_BAEUME } from "./waldweg";
 import { WELTKAMPF } from "./weltzonen";
 /* Zonen Stufe 2 (25.11.2026): EINE Kampfwelt für die ganze offene Welt. Alle Regionen (werkzeug/weltzonen.py) werden zu einer Karte „welt“
@@ -17,13 +17,21 @@ export const WELTZONE = { karte: "welt", x0: WELT_X0, y0: WELT_Y0, b: WELT_B, h:
 export const WELTZONEN: Record<string, { karte: string; x0: number; y0: number; b: number; h: number }> = Object.fromEntries(WELTKAMPF.map((z) => [z.region, WELTZONE]));
 /** Region an einer Stelle der Welt (Weltfelder) – für Beute am Boden und die gemerkte Stelle */
 export function weltRegionBei(wx: number, wy: number): string { let best = "", fl = Infinity; for (const z of WELTKAMPF) if (wx >= z.x0 && wy >= z.y0 && wx < z.x0 + z.b && wy < z.y0 + z.h && z.b * z.h < fl) { fl = z.b * z.h; best = z.region; } return best || "waldmark"; }
-/** Das Gehraster der ganzen Welt: frei, wo irgendeine Region frei ist (erst beim ersten Gebrauch gebaut, etwa 1,5 Mio. Felder) */
+/** Das Gehraster der ganzen Welt: frei, wo irgendeine Region frei ist (erst beim ersten Gebrauch gebaut, etwa 30 Mio. Felder).
+ *  Ladezeit (Leitstelle 02.12., Befund Bugs): direkt als Feld aus den Lauflängen (1 = versperrt, wie karte.ts FELS) – ohne den Umweg über Text-Zeilen,
+ *  die setzeKarte wieder zerlegt (vorher etwa 2,2 s am Rechner, 7–9 s am Handy). Wird nie beschrieben, darum teilen sich alle Simulationen dasselbe Feld. */
+let weltRasterFertig: KartenRaster | null = null;
+export function weltRaster(): KartenRaster { if (weltRasterFertig) return weltRasterFertig;
+  const fels = new Uint8Array(WELT_B * WELT_H).fill(1);
+  for (const z of WELTKAMPF) { const dx = z.x0 - WELT_X0, dy = z.y0 - WELT_Y0; (((z as { lauf?: string[] }).lauf) || z.zeilen).forEach((l, j) => { /* (alte weltzonen.ts ohne Lauflängen: dieselbe Schleife, nur längere Läufe) */
+    const o = (dy + j) * WELT_B; let i = dx, n = 0;
+    for (let k = 0; k < l.length; k++) { const c = l.charCodeAt(k); if (c >= 48 && c <= 57) { n = n * 10 + c - 48; continue; } const m = n || 1; n = 0; if (c === 46) fels.fill(0, o + i, o + i + m); i += m; } }); }
+  return (weltRasterFertig = { b: WELT_B, h: WELT_H, fels }); }
+/** Nur für Alt-Leser: das Raster als Text-Zeilen („.“ frei, „T“ versperrt) – langsam, setzeKarte nimmt das Raster direkt */
 let weltZeilenFertig: string[] | null = null;
-function weltZeilen(): string[] { if (weltZeilenFertig) return weltZeilenFertig;
-  const r = Array.from({ length: WELT_H }, () => new Uint8Array(WELT_B)); /* 0 = versperrt, 1 = frei */
-  for (const z of WELTKAMPF) { const dx = z.x0 - WELT_X0, dy = z.y0 - WELT_Y0; (((z as { lauf?: string[] }).lauf) || z.zeilen).forEach((l, j) => { /* (alte weltzonen.ts ohne Lauflängen: dieselbe Schleife, nur längere Läufe) */ const ziel = r[dy + j]; let i = dx; /* Lauflängen direkt (#122), ohne die Zeilen auszuschreiben */
-    for (const m of l.matchAll(/(\d*)([^\d])/g)) { const n = m[1] ? Number(m[1]) : 1; if (m[2] === ".") ziel.fill(1, i, i + n); i += n; } }); }
-  weltZeilenFertig = r.map((z) => { let t = ""; for (let i = 0; i < z.length; i += 4096) t += String.fromCharCode(...Array.from(z.subarray(i, i + 4096), (v) => (v ? 46 : 84))); return t; }); return weltZeilenFertig; }
+function weltZeilen(): string[] { if (weltZeilenFertig) return weltZeilenFertig; const R = weltRaster(), z: string[] = [];
+  for (let j = 0; j < R.h; j++) { let t = ""; for (let i = 0; i < R.b; i += 4096) t += String.fromCharCode(...Array.from(R.fels.subarray(j * R.b + i, j * R.b + Math.min(R.b, i + 4096)), (v) => (v ? 84 : 46))); z.push(t); }
+  return (weltZeilenFertig = z); }
 /** Lager aller Gebiete in der einen Kampfwelt (Positionen in halben Weltfeldern wie in weltzonen.ts, setzeKarte rechnet mit FEIN um) */
 const WELT_LAGER: Lager[] = (() => { let g = 0; return WELTKAMPF.flatMap((z) => { const dx = (z.x0 - WELT_X0) / 2, dy = (z.y0 - WELT_Y0) / 2, basis = g; g += z.lager.length + 1;
   return z.lager.map((l) => ({ ...l, x: l.x + dx, y: l.y + dy, ...(l.streif ? { streif: [l.streif[0] + dx, l.streif[1] + dy, l.streif[2] + dx, l.streif[3] + dy] } : {}) /* #143 */, gruppe: basis + l.gruppe, aggro: z.aggro, leine: z.leine, wandern: z.wandern, stufe: z.stufe })); }); })();
@@ -36,7 +44,7 @@ export interface Schleuse { x: number; y: number; quellen: number[][]; art: stri
 export interface Ausgang { x0: number; x1: number; y0: number; y1: number; nach: "waldmark" | "weidenhain" | "welt"; text: string }
 export interface KampfKarte { name: string; bild: string; zeilen: string[]; start: number[][]; lager: Lager[]; schleuse?: Schleuse; probe?: Probe; schuetz?: Lager[];
   /** Strecke statt Kampf: kein Sieg nötig, man verlässt sie über die Ausgänge */ weg?: boolean; ausgaenge?: Ausgang[];
-  /** Raster schon in Rechenfeldern; Aggro- und Leinenweite der Monster (Rechenfelder) */ feinZeilen?: boolean; aggro?: number; leine?: number;
+  /** Raster schon in Rechenfeldern; Aggro- und Leinenweite der Monster (Rechenfelder) */ feinZeilen?: boolean; /** fertiges Gehraster (große Karten, nur mit feinZeilen): setzeKarte nimmt es statt der Zeilen */ raster?: () => KartenRaster; aggro?: number; leine?: number;
   /** Gegner streifen ohne Ziel um ihr Lager (Rechenfelder) */ wandern?: number;
   /** Mehrkampf-Gebiete [x0, y0, x1, y1] in Rechenfeldern; sonst gilt in der offenen Welt Einzelkampf */ mehrkampf?: number[][];
   /** Teil der offenen Welt: Weltfeld der linken oberen Ecke und Region (für den Rückweg und die gemerkte Stelle) */ ursprung?: [number, number]; weltRegion?: string;
@@ -78,7 +86,7 @@ export const KARTEN: Record<string, KampfKarte> = {
   ...Object.fromEntries(WELTKAMPF.map((z): [string, KampfKarte] => [z.karte, { name: z.name, bild: "", zeilen: z.zeilen, feinZeilen: true, start: z.start, aggro: z.aggro, leine: z.leine, wandern: z.wandern, weg: true,
     ursprung: [z.x0, z.y0], weltRegion: z.region, lager: z.lager.map((l) => ({ ...l })), mehrkampf: z.mehrkampf }])),
   /* Die eine Kampfwelt (Zonen Stufe 2): alle Gebiete in einer Simulation. Grundwerte wie die meisten Regionen; je Lager die Werte seines Gebiets. */
-  welt: { name: "Die Splitterlande", bild: "", get zeilen() { return weltZeilen(); }, feinZeilen: true,
+  welt: { name: "Die Splitterlande", bild: "", get zeilen() { return weltZeilen(); }, raster: weltRaster, feinZeilen: true,
     start: [[(WELTKAMPF[0].start[0][0] + (WELTKAMPF[0].x0 - WELT_X0) / 2), (WELTKAMPF[0].start[0][1] + (WELTKAMPF[0].y0 - WELT_Y0) / 2)]], aggro: 5, leine: 14, wandern: 4, weg: true,
     ursprung: [WELT_X0, WELT_Y0], lager: WELT_LAGER.map((l) => ({ ...l })), mehrkampf: WELT_MEHRKAMPF } as KampfKarte,
   /* Der Kornspeicher: links das Tor, rechts das Loch zum Graben, dazwischen Säcke und Fässer */
