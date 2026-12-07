@@ -8,11 +8,12 @@
  * Verteidigung senkt also die Trefferchance, nicht den Schaden. Torvalds Schild erhöht seinen Verteidigungswurf; Schutzpunkte fangen Schaden ab.
  */
 import { gegnerStufe, type GegnerV3 } from "./kampfwerte";
-import { ETAPPE1_AN } from "./etappe1";
+import { etappeIrgendwo } from "./etappen";
 /** Etappe 1 (Nutzer 02.12.: Schmuck nur als Drop): Amulett der Wacht von den Deserteuren der Wacht, etwa 1 : 200 – erst mit dem Etappe-1-Schalter */
 /** Etappe 1 (Nutzer 02.12., über die Leitstelle): Trollzahn-Amulett (T70) vom Bergtroll, etwa 1 : 300 – erst mit dem Etappe-1-Schalter */
-const TROLLZAHN_AMULETT = ETAPPE1_AN ? [{ wurf: [{ g: "trollzahn_amulett", chance: 100 / 300 }] }] : [];
-const WACHT_AMULETT = ETAPPE1_AN ? [{ wurf: [{ g: "amulett_der_wacht", chance: 100 / 200 }] }] : [];
+/* Etappen je Welt (shared/etappen.ts): in den Tabellen, sobald Etappe 1 irgendwo an ist; „nur: etappe1“ – fallen nur für Spieler, in deren Welt sie an ist (server: BEDINGUNGEN) */
+const TROLLZAHN_AMULETT = etappeIrgendwo(1) ? [{ nur: "etappe1", wurf: [{ g: "trollzahn_amulett", chance: 100 / 300 }] }] : [];
+const WACHT_AMULETT = etappeIrgendwo(1) ? [{ nur: "etappe1", wurf: [{ g: "amulett_der_wacht", chance: 100 / 200 }] }] : [];
 export const TICK = 20;            // Rechenschritte je Sekunde (Server-Simulation)
 export const DT = 1 / TICK;
 export const ZUSTAND_JE = 1;       // jeder Schritt geht an den Client: 20 Zustände je Sekunde
@@ -782,7 +783,7 @@ for (const art of Object.keys(BEUTE_TABELLE)) if (!MONSTER[art]) throw new Error
 /* Etappe 1 (Nutzer 02.12., über die Leitstelle): Schmuck nur als Drop, erst mit dem Etappe-1-Schalter.
    Bernsteinamulett (T1) vom Banditen-Späher, Rabenanhänger (T50) von den Akoluthen, Hafenanhänger (T50, Reise nach Kielmund) von den Strandräubern,
    Berserker-Amulett (T50) von Tjark Sölde – passt zum Söldner, der im Nahkampf alles auf eine Karte setzt. */
-if (ETAPPE1_AN) for (const [art, g, n] of [["bandit_spaeher", "amulett_bernstein", 150], ["rabenpriester_akoluth", "rabenanhaenger", 200], ["rabenpriester_akoluth_speer", "rabenanhaenger", 200],
+if (etappeIrgendwo(1)) for (const [art, g, n] of [["bandit_spaeher", "amulett_bernstein", 150], ["rabenpriester_akoluth", "rabenanhaenger", 200], ["rabenpriester_akoluth_speer", "rabenanhaenger", 200],
   ["strandraeuber_saebel", "hafenanhaenger", 150], ["strandraeuber_armbrust", "hafenanhaenger", 150], ["tjark", "amulett_berserker", 50],
   /* mythisch (Freigabe 03.12.): wie die übrigen mythischen Boss-Drops 1 : 400 je Sieg */ ["oberster_rabenpriester", "federamulett", 400], ["tjark", "soeldnerring", 400]] as const) {
-  const M = MONSTER[art]; if (!M) throw new Error("Etappe-1-Schmuck: Gegner fehlt " + art); M.drops = [...(M.drops || []), { wurf: [{ g, chance: 100 / n }] }]; }
+  const M = MONSTER[art]; if (!M) throw new Error("Etappe-1-Schmuck: Gegner fehlt " + art); M.drops = [...(M.drops || []), { nur: "etappe1", wurf: [{ g, chance: 100 / n }] }]; }

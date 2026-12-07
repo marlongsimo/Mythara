@@ -12,6 +12,7 @@
  *   Beute eines Gegners: 30 s nur für den, der den meisten Schaden gemacht hat (bei Gleichstand den letzten Schlag), dann 5 min für alle.
  *   Selbst fallen gelassen: 1 min nur für einen selbst, dann 10 min für alle. Danach verschwindet es.
  */
+import { teilAn, weltVonKennung, etappeFuer } from "../../shared/etappen";
 import { statXp } from "./statistik";
 import { PETS, petGegenstand } from "../../shared/pets";
 import { ANKERHOLM } from "../../shared/ankerholm";
@@ -25,11 +26,10 @@ import { Startwaffe } from "../../shared/aussehen";
 import { BANK_PLAETZE, BANK_MAX, BANK_REITER } from "../../shared/bank";
 import { REISEKARTE, reiseTag, reiseMerker } from "../../shared/wegstein";
 import { lagerscheinAn, SCHEIN_MAX, istSchein, scheinMoeglich } from "../../shared/lagerschein";
-import { etappe1An } from "../../shared/etappe1";
 import { REISE_SCHMUCK, reiseRest, reiseDaten, reiseErlaubt } from "../../shared/schmuck";
 import { jagdStandPruefen, type JagdStand } from "../../shared/jagd";
 /** Etappe 1: Plätze, die man belegen darf – die sichtbaren, dazu Hals und Ring mit dem Schalter (Server-Umgebung SCHMUCK=an zum Testen); Hände und Füße noch nicht */
-const platzOffen = (p: Platz): boolean => (p === "hals" || p === "ring" ? etappe1An(process.env.SCHMUCK) : PLAETZE.some((x) => x.id === p)); /* Etappe 1: Hals und Ring nach dem Schalter (Server-Umgebung SCHMUCK=an/aus schlägt ETAPPE1_AN) */
+const platzOffen = (p: Platz, nutzer: string): boolean => (p === "hals" || p === "ring" ? teilAn(1, process.env.SCHMUCK, weltVonKennung(nutzer)) : PLAETZE.some((x) => x.id === p)); /* Etappen je Welt */ /* Etappe 1: Hals und Ring nach dem Schalter (Server-Umgebung SCHMUCK=an/aus schlägt ETAPPE1_AN) */
 
 type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
 export interface Inv { angelegt: Partial<Record<Platz, string>>; /** Daten der angelegten Exemplare (Phase 5a: Ladungen der Waffe, gebunden) */ angelegtD?: Partial<Record<Platz, Daten>>; /** #220: immer RUCKSACK_PLAETZE Fächer, leer = null */ rucksack: (Fach | null)[]; v?: number; /** Bank (shared/bank.ts): [Gegenstand, Menge, Daten?] – stapelt bei gleichen Daten */ bank?: BankFach[]; /** Reiter der Bank: Gegenstand → 1 … BANK_REITER (fehlt = ohne Reiter) */ bankTabs?: Record<string, number>; /** #117: Platzhalter an – wer alles abhebt, behält das Feld (Menge 0) */ bankPlatzhalter?: boolean; /** XP der Berufe (Holzfällerei …), nur der Server schreibt */ berufe?: Record<string, number>; /** Ladungen (shared/splitterbinden.ts): Gegenstand → Zahl, z. B. { wegstein: 10 } – nicht am Gegenstand, damit Stapel und Bank einfach bleiben */ ladungen?: Record<string, number>; /** laufende Wirkungen (shared/wirkungen.ts, Phase 3b) */ wirkungen?: Wirkung[]; /** einmalige Umstellungen, die schon geschehen sind (shared/berufe.ts) */ merker?: string[];
@@ -152,7 +152,7 @@ export function inventarSichern(sb: Sb, nutzer: string): void { const e = je.get
 /** Anlegen aus Fach i (#220: das Abgelegte kommt in dieses Fach; was zusätzlich weg muss – Nebenhand bei Zweihand –, ins erste freie; ein Schild legt die Zweihandwaffe in sein Fach) */
 export function anlegen(sb: Sb, nutzer: string, i: number): string | null { const e = je.get(nutzer); if (!e) return "Kein Inventar."; const R = e.inv.rucksack, f = istFach(i) ? R[i] : null, g = gVon(f), G = g ? GEGENSTAENDE[g] : null; if (!f || !g || !G) return "Diesen Gegenstand gibt es im Rucksack nicht.";
   if (istSchein(fachD(f))) return "Einen Lagerschein kannst du nicht anlegen – löse ihn an der Bank ein."; /* Etappe 1 */
-  if (!G.platz || !platzOffen(G.platz)) return "Das kann man nicht anlegen."; /* Etappe 1: Hals und Ring erst mit dem Schalter */
+  if (!G.platz || !platzOffen(G.platz, nutzer)) return "Das kann man nicht anlegen."; /* Etappe 1: Hals und Ring erst mit dem Schalter */
   /* Zweihänder und Speer belegen auch die Nebenhand; ein Schild bei angelegter Zweihandwaffe legt die Waffe ab. Was weg muss, kommt in den Rucksack. */
   const W = e.inv.angelegt.waffe, wegPlatz: Platz | null = G.zweihand && e.inv.angelegt.nebenhand ? "nebenhand" : G.platz === "nebenhand" && W && GEGENSTAENDE[W] && GEGENSTAENDE[W].zweihand ? "waffe" : null;
   const alt = e.inv.angelegt[G.platz], frei = freiIn(R) + (alt ? 0 : 1); /* freie Fächer, nachdem f sein Fach verlassen hat und alt hineingelegt ist */
@@ -191,6 +191,7 @@ export function aufnehmen(sb: Sb, nutzer: string, g: string, n: number, melden =
   const k = einlegen(e, g, n, d); if (k && melden) geaendert(sb, nutzer, e); if (k) for (const f of AUFGENOMMEN) f(nutzer, g, k); return k; }
 /** Bedingungen für Drop-Rolls (config.ts MonsterDef.drops nur), eingetragen von den Quests: „einsteigerquest“ – Quest 01 läuft (quests.ts) */
 export const BEDINGUNGEN = new Map<string, (nutzer: string) => boolean>();
+BEDINGUNGEN.set("etappe1", (nutzer) => etappeFuer(1, nutzer)); /* Etappen je Welt: Etappe-1-Beute (config.ts „nur: etappe1“) nur, wo Etappe 1 an ist */
 export function bedingungErfuellt(nutzer: string, name: string): boolean { const f = BEDINGUNGEN.get(name); return Boolean(f && nutzer && f(nutzer)); }
 /** Wer erfahren will, was jemand in den Rucksack bekommt (Quests: das Schriftstück) */
 export const AUFGENOMMEN: ((nutzer: string, g: string, n: number) => void)[] = [];
@@ -374,7 +375,7 @@ function einzahlen(e: Eintrag, g: string, n: number): string | null { const hat 
 /** fach: Index des Bankfachs (gleicher Gegenstand mit verschiedenen Daten, z. B. zwei geladene Waffen) – sonst das erste mit g */
 export function bankAbheben(sb: Sb, nutzer: string, g: string, n: number, fach?: number, alsSchein = false): string | null { const e = je.get(nutzer); if (!e) return "Kein Inventar.";
   const B = bankVon(e), i = fach !== undefined && Number.isInteger(fach) && B[fach] && B[fach][0] === g && B[fach][1] > 0 ? fach : B.findIndex((b) => b[0] === g && b[1] > 0); if (i < 0) return "Das liegt nicht in deiner Bank.";
-  const scheinAn = lagerscheinAn(process.env.LAGERSCHEIN); /* Etappe 1: Server-Umgebung LAGERSCHEIN=an/aus schlägt ETAPPE1_AN */
+  const scheinAn = lagerscheinAn(process.env.LAGERSCHEIN, weltVonKennung(nutzer)); /* Etappe 1: Server-Umgebung LAGERSCHEIN=an/aus schlägt ETAPPE1_AN */
   if (alsSchein && scheinAn && !scheinMoeglich(g, B[i][2])) return `${GEGENSTAENDE[g].name} kann kein Lagerschein werden.`;
   const schein = alsSchein && scheinAn, will = Math.min(n > 0 ? n : B[i][1], B[i][1]), k = einlegen(e, g, will, schein ? { ...(B[i][2] || {}), schein: true } : B[i][2]); if (!k) return "Dein Rucksack ist voll."; /* Etappe 1: „als Lagerschein abheben“ (Schalter aus: wie bisher) */
   B[i][1] -= k; if (B[i][1] <= 0) { if (e.inv.bankPlatzhalter && !B.some((b, j) => j !== i && b[0] === g)) B[i] = [g, 0]; /* #117: Platzhalter bleibt stehen */ else { B.splice(i, 1); reiterOrdnen(e.inv); } } geaendert(sb, nutzer, e); return k < will ? "Nicht alles passte in den Rucksack." : null; }

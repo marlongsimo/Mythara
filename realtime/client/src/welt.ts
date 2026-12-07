@@ -3,6 +3,7 @@
  * Verbindung zum Spielserver mit ?welt=1&ort=<ort> (nur mit Spielerkonto). Name, Held und Stufe bestimmt der Server.
  * Den Helden wechselt man nur in der Waldmark – der Server lehnt den Wechsel anderswo ab.
  */
+import { etappenHierSetzen } from "../../shared/etappen";
 import { arbeitMelden, arbeitJetzt, arbeitKey } from "./arbeit";
 import type { Arbeit } from "../../shared/arbeit";
 import { GAESTE_CODE } from "../../shared/gaeste";
@@ -109,6 +110,7 @@ async function verbinden() { if (verbindet || ws) return; verbindet = true; /* n
       questPunkte = Math.max(0, Math.floor(Number(m.punkte)) || 0); questBekannt = true; if (alt) questFortschritt(alt); window.dispatchEvent(new CustomEvent("ez-quest"));
       for (const q of QUESTS_B) if (questB[q.id] === "abholbereit") window.dispatchEvent(new CustomEvent("ez-quest-abholen", { detail: q.id })); } /* #77: Lohn wartet (auch nach dem Einloggen) – das Abschlussfenster zeigen */
     else if (m.t === "teleport") { const f = teleportWarten; teleportWarten = null; if (m.text && !m.ok) { chatSystem(String(m.text)); return; } /* #190: Ankerholm – kein Teleport, ein Satz statt Restzeit */ if (f) f(Boolean(m.ok), Number(m.rest) || 0, Boolean(m.gast), typeof m.x === "number" && typeof m.y === "number" ? { x: m.x, y: m.y } : undefined); } /* ziel: gestreute Ankunft (Bot-Schutz, Server) */
+    else if (m.t === "etappen") { etappenHierSetzen(Array.isArray(m.an) ? (m.an as number[]) : []); window.dispatchEvent(new CustomEvent("ez-etappen")); } /* Etappen je Welt (shared/etappen.ts, etappenbrowser.ts) */
     else if (m.t === "admin_stand") window.dispatchEvent(new CustomEvent("ez-admin-stand", { detail: m })); /* Migration 061: Spielstand der Admin-Welt (adminspielstand.ts) */
     else if (m.t === "qtext") { chatSystem(String(m.text || "")); window.dispatchEvent(new CustomEvent("ez-qtext", { detail: String(m.text || "") })); }
     else if (m.t === "dialog") { window.dispatchEvent(new CustomEvent("ez-dialog", { detail: m })); if (m.belohnung) belohnungBuchen(m.belohnung as Record<string, number>); if (m.splitter) chatSystem(`Belohnung: ${m.splitter} Splitter.`); if (m.abholen) window.dispatchEvent(new CustomEvent("ez-quest-abholen", { detail: String(m.abholen) })); }

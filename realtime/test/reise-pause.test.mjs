@@ -17,7 +17,7 @@ check(W.reisePauseMs("an") === 3000 && W.REISE_SPERRE_MS === 3000, "an: nur 3 s 
 check(W.reisePauseMs("an", "4000") === 4000 && W.reisePauseMs("aus", "500") === 500, "WEGSTEIN_PAUSE_MS (Tests) gewinnt");
 check(W.reiseKampfGesperrt() === true && W.reiseKampfGesperrt("aus") === true && W.reiseKampfGesperrt("an") === false, "Kampfsperre: aus wie heute; an: Flucht immer möglich (Nutzer 02.12.)");
 const src = readFileSync(new URL("../server/src/welt.ts", import.meta.url), "utf8");
-check((src.match(/\+ wegsteinPause\(\) - jetzt/g) || []).length === 2, "Wegstein/Splitternetz und Schmuck lesen die Pause je Anfrage");
+check((src.match(/\+ wegsteinPause\(s\.nutzer\) - jetzt/g) || []).length === 2, "Wegstein/Splitternetz und Schmuck lesen die Pause je Anfrage (Etappen je Welt: für die Welt des Spielers)");
 check(/TELEPORT_PAUSE_MS = Number\(process\.env\.TELEPORT_PAUSE_MS \|\| 5 \* 60 \* 1000\)/.test(src), "Heim-Teleport behält 5 min (Nutzer 02.12.)");
-check((src.match(/reiseKampfGesperrt\(process\.env\.REISE_OHNE_PAUSE\) && kampfPruefer\(s\.nutzer\)/g) || []).length === 2, "Wegstein/Splitternetz und Schmuck prüfen den Kampf nur mit Schalter aus");
+check((src.match(/reiseKampfGesperrt\(process\.env\.REISE_OHNE_PAUSE, weltVonKennung\(s\.nutzer\)\) && kampfPruefer\(s\.nutzer\)/g) || []).length === 2, "Wegstein/Splitternetz und Schmuck prüfen den Kampf nur mit Schalter aus (je Welt)");
 console.log(f ? `\n${f} Fehler` : "\nAlles grün"); process.exit(f ? 1 : 0);

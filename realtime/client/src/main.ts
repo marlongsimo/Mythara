@@ -4,6 +4,7 @@
  */
 import "./adminspeicher"; /* ganz zuerst: in Riftmere Admin eigener Namensraum im lokalen Speicher (Migration 061) */
 import "./adminspielstand"; /* Riftmere Admin: Spielstand wählen und setzen (window.RIFT_ADMIN) */
+import "./etappenbrowser"; /* Etappen je Welt: Plätze, Weltobjekte, Quests nach der Nachricht des Servers */
 import "./uimass"; /* Maßstab der Oberfläche (Bildpunkte, --uz) */
 import "./fehlermelden"; /* früh: sammelt die letzten Konsolenfehler für „Fehler melden“ */
 import "./updateband"; /* #209: Countdown-Band vor einem Update (hört auf „ez-update“) */

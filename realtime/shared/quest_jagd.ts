@@ -14,6 +14,7 @@
  * weiter jagen, oder nach einer Stunde ohne genug Marken: Auftrag kostenlos abgeben. Kein XP-Bonus beim Abschluss, sondern 1,5-fache XP während der Jagd.
  */
 
+import { etappeIrgendwo } from "./etappen";
 import type { QuestDef, Bed, QuestFigur } from "./questbau";
 import { Q1 } from "./quest01";
 import { ETAPPE1_AN } from "./etappe1";
@@ -126,7 +127,7 @@ const NEU_J: Bed = { phase: ["neu"] }, FERTIG_J: Bed = { phase: ["fertig"] }, LA
 export const FUER_DIE_WACHT = "weidenhain_fuer_die_wacht";
 /** Ist die Jagd an? Wie shared/jagd.ts jagdAn(): Schalter der Etappe 1, auf dem Server übersteuerbar mit JAGD=an/aus. Ohne Jagd gibt es keine Tafel –
  *  dann steht „Für die Wacht“ nur als Entwurf da und Runa bietet nichts an (Leitstelle 02.12.). */
-export const JAGD_JETZT: boolean = (() => { const e = typeof process !== "undefined" && process.env ? process.env.JAGD : undefined; return e === "an" ? true : e === "aus" ? false : ETAPPE1_AN; })();
+export const JAGD_JETZT: boolean = (() => { const e = typeof process !== "undefined" && process.env ? process.env.JAGD : undefined; return e === "an" ? true : e === "aus" ? false : etappeIrgendwo(1); })(); /* Etappen je Welt: in irgendeiner Welt an → die Quest ist da (Server); gestartet wird sie nur an der Tafel, und die gibt es nur, wo die Jagd an ist. Browser: questsFuerEtappen() */
 export const QUEST_FUER_DIE_WACHT: QuestDef = {
   id: FUER_DIE_WACHT, titel: "Für die Wacht", ort: "Weidenhain · Jagdtafel", start: "Sprich mit Jagdmeisterin Runa Eschwald an der Jagdtafel in Weidenhain.",
   logNeu: "An der Jagdtafel in Weidenhain hängen Zettel der Wacht. Eine junge Jägerin wartet daneben.",

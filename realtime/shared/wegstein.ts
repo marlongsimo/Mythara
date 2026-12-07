@@ -3,6 +3,7 @@
  * der Browser zeigt beim „Reiben“ die freigeschalteten Ziele, der Server prüft das Ziel, zieht eine Ladung ab und setzt die Position.
  * Neue Ziele kommen nur als Eintrag dazu (Rabenmoor nach C1, Graufurt …).
  */
+import { teilAn } from "./etappen";
 import type { Bed } from "./questbau";
 import { H_QUESTS } from "./hochlande";
 import { ETAPPE1_AN } from "./etappe1";
@@ -37,10 +38,10 @@ export const WEGSTEIN_PAUSE_MS = 2 * 60 * 1000;
 export const REISE_OHNE_PAUSE = ETAPPE1_AN, REISE_SPERRE_MS = 3000;
 /** Abklingzeit von Wegstein, Splitternetz und Reise-Schmuck (ms). env: REISE_OHNE_PAUSE ("an"/"aus"/leer); pauseEnv: WEGSTEIN_PAUSE_MS (nur Tests, gewinnt immer) */
 /** Schalter an? (env: REISE_OHNE_PAUSE "an"/"aus"/leer) */
-export const reiseOhnePauseAn = (env?: string): boolean => (env === "an" ? true : env === "aus" ? false : REISE_OHNE_PAUSE);
-export function reisePauseMs(env?: string, pauseEnv?: string): number {
-  if (pauseEnv) return Number(pauseEnv); return reiseOhnePauseAn(env) ? REISE_SPERRE_MS : WEGSTEIN_PAUSE_MS; }
+export const reiseOhnePauseAn = (env?: string, welt?: string): boolean => teilAn(1, env, welt); /* Etappen je Welt (etappen.ts): welt fehlt = diese Seite (Browser) */
+export function reisePauseMs(env?: string, pauseEnv?: string, welt?: string): number {
+  if (pauseEnv) return Number(pauseEnv); return reiseOhnePauseAn(env, welt) ? REISE_SPERRE_MS : WEGSTEIN_PAUSE_MS; }
 /** Entscheidung des Nutzers 02.12. („Eine Flucht sollte immer möglich sein.“): mit dem Schalter an springen Wegstein, Splitternetz und Schmuck auch mitten im Kampf */
-export const reiseKampfGesperrt = (env?: string): boolean => !reiseOhnePauseAn(env);
+export const reiseKampfGesperrt = (env?: string, welt?: string): boolean => !reiseOhnePauseAn(env, welt);
 /** Heim-Teleport (Taste T): Startpunkt der Waldmark (wie welt.json regionen.waldmark.start[0], test/wegstein-ui prüft das) */
 export const HEIM = { x: 6448, y: 6437.5, region: "waldmark" };
