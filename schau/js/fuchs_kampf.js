@@ -1,0 +1,1 @@
+import{a as f}from"./gemeinsam-SYDXAEYQ.js";import"./gemeinsam-T27HEOAQ.js";import"./gemeinsam-7HJD2QFK.js";import"./gemeinsam-F5YSXKSN.js";import"./gemeinsam-SAAOK3KN.js";import"./gemeinsam-4LULDUWP.js";f("kampf");

@@ -1,0 +1,829 @@
+{
+  "hinweis": "Schau-Szenen zum Selbstfilmen (Figuren & 3D). Aufnahme: <datei>?auto=1&format=quer bzw. hoch (Einzelheiten in LIESMICH.md).",
+  "szenen": [
+    {
+      "id": "fern",
+      "datei": "fern.html",
+      "titel": "Fernkampf an der Zielscheibe",
+      "beschreibung": "Eine Fernkämpferin in mythischer Sturmfeder-Rüstung schießt mit dem Seelenbogen auf die Zielscheibe der Waldmark: Bogen-Bewegung, Pfeilflug und Treffer im Takt des Spiels.",
+      "dauer": 20,
+      "art": "spiel",
+      "datum": "2026-12-01",
+      "quer": "fern.html?auto=1&format=quer",
+      "hoch": "fern.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "totale",
+          "ab_s": 0,
+          "dauer_s": 6,
+          "was": "Überblick: Schützin, Zielscheibe, Dorf der Waldmark",
+          "quer": "fern.html?auto=1&format=quer&shot=totale",
+          "hoch": "fern.html?auto=1&format=hoch&shot=totale"
+        },
+        {
+          "id": "nah",
+          "ab_s": 1,
+          "dauer_s": 6,
+          "was": "Schützin halbnah: Bogen spannen, Sehne, Schuss",
+          "quer": "fern.html?auto=1&format=quer&shot=nah",
+          "hoch": "fern.html?auto=1&format=hoch&shot=nah"
+        },
+        {
+          "id": "detail",
+          "ab_s": 2.5,
+          "dauer_s": 5,
+          "was": "Zielscheibe: Pfeile schlagen ein, Trefferzahlen",
+          "quer": "fern.html?auto=1&format=quer&shot=detail",
+          "hoch": "fern.html?auto=1&format=hoch&shot=detail"
+        },
+        {
+          "id": "orbit",
+          "ab_s": 0,
+          "dauer_s": 8,
+          "was": "langsame Kreisfahrt um die Schützin",
+          "quer": "fern.html?auto=1&format=quer&shot=orbit",
+          "hoch": "fern.html?auto=1&format=hoch&shot=orbit"
+        },
+        {
+          "id": "tief",
+          "ab_s": 3,
+          "dauer_s": 6,
+          "was": "Untersicht auf die Schützin beim Schießen",
+          "quer": "fern.html?auto=1&format=quer&shot=tief",
+          "hoch": "fern.html?auto=1&format=hoch&shot=tief"
+        }
+      ]
+    },
+    {
+      "id": "holz",
+      "datei": "holz.html",
+      "titel": "Holzfällen mit Aufstieg",
+      "beschreibung": "Ein Held in legendärer Waldläufer-Rüstung fällt eine Eibe in den Fahlen Weiten: Schläge im Takt des Spiels, Kernschlag, XP-Anzeige, „Holzfällerei Stufe 30“, die Eibe fällt.",
+      "dauer": 20,
+      "art": "spiel",
+      "datum": "2026-12-03",
+      "quer": "holz.html?auto=1&format=quer",
+      "hoch": "holz.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "totale",
+          "ab_s": 0,
+          "dauer_s": 6,
+          "was": "Überblick: Held geht an die Eibe, erste Schläge",
+          "quer": "holz.html?auto=1&format=quer&shot=totale",
+          "hoch": "holz.html?auto=1&format=hoch&shot=totale"
+        },
+        {
+          "id": "nah",
+          "ab_s": 2,
+          "dauer_s": 6,
+          "was": "Held halbnah, Beil und Späne",
+          "quer": "holz.html?auto=1&format=quer&shot=nah",
+          "hoch": "holz.html?auto=1&format=hoch&shot=nah"
+        },
+        {
+          "id": "detail",
+          "ab_s": 5.6,
+          "dauer_s": 4.5,
+          "was": "Kernschlag: die blauen Adern der Eibe glühen auf (6,7 s)",
+          "quer": "holz.html?auto=1&format=quer&shot=detail",
+          "hoch": "holz.html?auto=1&format=hoch&shot=detail"
+        },
+        {
+          "id": "aufstieg",
+          "ab_s": 9.8,
+          "dauer_s": 6,
+          "was": "Höhepunkt: Banner „Holzfällerei Stufe 30“ (11,2 s), die Eibe wird zum Stumpf (12,0 s)",
+          "quer": "holz.html?auto=1&format=quer&shot=aufstieg",
+          "hoch": "holz.html?auto=1&format=hoch&shot=aufstieg"
+        },
+        {
+          "id": "orbit",
+          "ab_s": 1,
+          "dauer_s": 8,
+          "was": "langsame Kreisfahrt um Held und Eibe",
+          "quer": "holz.html?auto=1&format=quer&shot=orbit",
+          "hoch": "holz.html?auto=1&format=hoch&shot=orbit"
+        }
+      ]
+    },
+    {
+      "id": "schmiede",
+      "datei": "schmiede.html",
+      "titel": "Erz, Esse, Amboss",
+      "beschreibung": "Ein Held in epischem Plattenpanzer baut bei Lehmfurt Schwarzeisen ab, schmilzt es an der Esse und schmiedet am Amboss einen Eiddolch.",
+      "dauer": 29,
+      "art": "spiel",
+      "datum": "2026-12-03",
+      "quer": "schmiede.html?auto=1&format=quer",
+      "hoch": "schmiede.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "totale",
+          "ab_s": 0,
+          "dauer_s": 6,
+          "was": "Überblick: Senke bei Lehmfurt, Held an der Schwarzeisenader",
+          "quer": "schmiede.html?auto=1&format=quer&shot=totale",
+          "hoch": "schmiede.html?auto=1&format=hoch&shot=totale"
+        },
+        {
+          "id": "abbau",
+          "ab_s": 2,
+          "dauer_s": 6,
+          "was": "Held halbnah: Hiebe mit der legendären Spitzhacke, Splitter",
+          "quer": "schmiede.html?auto=1&format=quer&shot=abbau",
+          "hoch": "schmiede.html?auto=1&format=hoch&shot=abbau"
+        },
+        {
+          "id": "riss",
+          "ab_s": 5.8,
+          "dauer_s": 4.5,
+          "was": "Riss: die Ader glüht auf (6,7 s), danach ist sie leer",
+          "quer": "schmiede.html?auto=1&format=quer&shot=riss",
+          "hoch": "schmiede.html?auto=1&format=hoch&shot=riss"
+        },
+        {
+          "id": "esse",
+          "ab_s": 18.8,
+          "dauer_s": 5,
+          "was": "in der Schmiede ohne Dach: Barren an der glühenden Esse (ab 19,4 s)",
+          "quer": "schmiede.html?auto=1&format=quer&shot=esse",
+          "hoch": "schmiede.html?auto=1&format=hoch&shot=esse"
+        },
+        {
+          "id": "amboss",
+          "ab_s": 24.4,
+          "dauer_s": 4.6,
+          "was": "Höhepunkt: Hammer am Amboss, die Glut (26,5 s), der Eiddolch ist fertig",
+          "quer": "schmiede.html?auto=1&format=quer&shot=amboss",
+          "hoch": "schmiede.html?auto=1&format=hoch&shot=amboss"
+        }
+      ]
+    },
+    {
+      "id": "grumhold",
+      "datei": "grumhold.html",
+      "titel": "Grumhold in der Trollhalle",
+      "beschreibung": "Ein Held in der Löwenwacht mit dem mythischen Eidzweihänder gegen Grumhold: Stampf-Ring und Felsbrocken mit roten Ansagefeldern, Ausweichen, Grumhold fällt.",
+      "dauer": 30,
+      "art": "spiel",
+      "datum": "2026-12-04",
+      "quer": "grumhold.html?auto=1&format=quer",
+      "hoch": "grumhold.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "totale",
+          "ab_s": 0,
+          "dauer_s": 6,
+          "was": "Überblick: Trollhalle, Held und Grumhold",
+          "quer": "grumhold.html?auto=1&format=quer&shot=totale",
+          "hoch": "grumhold.html?auto=1&format=hoch&shot=totale"
+        },
+        {
+          "id": "tief",
+          "ab_s": 1.5,
+          "dauer_s": 6,
+          "was": "Untersicht auf Grumhold beim Keulenhieb",
+          "quer": "grumhold.html?auto=1&format=quer&shot=tief",
+          "hoch": "grumhold.html?auto=1&format=hoch&shot=tief"
+        },
+        {
+          "id": "ring",
+          "ab_s": 7.6,
+          "dauer_s": 4.5,
+          "was": "Spezialangriff Stampf-Ring: rote Felder um Grumhold (8,3 s), von oben",
+          "quer": "grumhold.html?auto=1&format=quer&shot=ring",
+          "hoch": "grumhold.html?auto=1&format=hoch&shot=ring"
+        },
+        {
+          "id": "fels",
+          "ab_s": 8.6,
+          "dauer_s": 5,
+          "was": "Felsbrocken (9,0 s): rotes Feld am Held, er weicht aus",
+          "quer": "grumhold.html?auto=1&format=quer&shot=fels",
+          "hoch": "grumhold.html?auto=1&format=hoch&shot=fels"
+        },
+        {
+          "id": "nah",
+          "ab_s": 12,
+          "dauer_s": 6,
+          "was": "Held halbnah mit dem Eidzweihänder, Treffer",
+          "quer": "grumhold.html?auto=1&format=quer&shot=nah",
+          "hoch": "grumhold.html?auto=1&format=hoch&shot=nah"
+        },
+        {
+          "id": "faellt",
+          "ab_s": 22.5,
+          "dauer_s": 6,
+          "was": "Höhepunkt: Grumhold fällt (24,0 s)",
+          "quer": "grumhold.html?auto=1&format=quer&shot=faellt",
+          "hoch": "grumhold.html?auto=1&format=hoch&shot=faellt"
+        },
+        {
+          "id": "film_hieb",
+          "ab_s": 12.2,
+          "dauer_s": 6,
+          "was": "filmisch: Untersicht ganz nah am Held, ein Hieb mit dem Eidzweihänder in Zeitlupe",
+          "quer": "grumhold.html?auto=1&format=quer&shot=film_hieb",
+          "hoch": "grumhold.html?auto=1&format=hoch&shot=film_hieb"
+        },
+        {
+          "id": "film_faellt",
+          "ab_s": 23.2,
+          "dauer_s": 7,
+          "was": "filmisch: Grumhold fällt in Zeitlupe, tiefe Kreisfahrt",
+          "quer": "grumhold.html?auto=1&format=quer&shot=film_faellt",
+          "hoch": "grumhold.html?auto=1&format=hoch&shot=film_faellt"
+        }
+      ]
+    },
+    {
+      "id": "rabe",
+      "datei": "rabe.html",
+      "titel": "Der Oberste Rabenpriester",
+      "beschreibung": "Eine Magierin im Frostschleier mit dem mythischen Sternenszepter gegen den Obersten Rabenpriester im Thronsaal.",
+      "dauer": 30,
+      "art": "spiel",
+      "datum": "2026-12-04",
+      "quer": "rabe.html?auto=1&format=quer",
+      "hoch": "rabe.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "totale",
+          "ab_s": 0,
+          "dauer_s": 6,
+          "was": "Überblick: Thronsaal, Magierin und der Oberste Rabenpriester",
+          "quer": "rabe.html?auto=1&format=quer&shot=totale",
+          "hoch": "rabe.html?auto=1&format=hoch&shot=totale"
+        },
+        {
+          "id": "nah",
+          "ab_s": 1,
+          "dauer_s": 6,
+          "was": "Magierin halbnah: Zauber mit dem Sternenszepter",
+          "quer": "rabe.html?auto=1&format=quer&shot=nah",
+          "hoch": "rabe.html?auto=1&format=hoch&shot=nah"
+        },
+        {
+          "id": "erhebt",
+          "ab_s": 8.2,
+          "dauer_s": 5,
+          "was": "Höhepunkt: „erhebt sich!“ (8,9 s), er geht zum Splitterbecken und trinkt (10,4 s)",
+          "quer": "rabe.html?auto=1&format=quer&shot=erhebt",
+          "hoch": "rabe.html?auto=1&format=hoch&shot=erhebt"
+        },
+        {
+          "id": "rundum",
+          "ab_s": 11.8,
+          "dauer_s": 4.5,
+          "was": "Spezialangriff Rundumschlag: rote Felder um ihn (12,6 s), von oben",
+          "quer": "rabe.html?auto=1&format=quer&shot=rundum",
+          "hoch": "rabe.html?auto=1&format=hoch&shot=rundum"
+        },
+        {
+          "id": "tief",
+          "ab_s": 15,
+          "dauer_s": 5,
+          "was": "Untersicht auf den Obersten mit den Zwillingsklingen",
+          "quer": "rabe.html?auto=1&format=quer&shot=tief",
+          "hoch": "rabe.html?auto=1&format=hoch&shot=tief"
+        },
+        {
+          "id": "faellt",
+          "ab_s": 22.5,
+          "dauer_s": 6,
+          "was": "Höhepunkt: der Oberste fällt (24,0 s)",
+          "quer": "rabe.html?auto=1&format=quer&shot=faellt",
+          "hoch": "rabe.html?auto=1&format=hoch&shot=faellt"
+        },
+        {
+          "id": "film_zauber",
+          "ab_s": 1.6,
+          "dauer_s": 6,
+          "was": "filmisch: Magierin ganz nah von unten, eine Zauberkugel in Zeitlupe",
+          "quer": "rabe.html?auto=1&format=quer&shot=film_zauber",
+          "hoch": "rabe.html?auto=1&format=hoch&shot=film_zauber"
+        },
+        {
+          "id": "film_faellt",
+          "ab_s": 23.2,
+          "dauer_s": 7,
+          "was": "filmisch: der Oberste fällt in Zeitlupe, tiefe Kreisfahrt",
+          "quer": "rabe.html?auto=1&format=quer&shot=film_faellt",
+          "hoch": "rabe.html?auto=1&format=hoch&shot=film_faellt"
+        }
+      ]
+    },
+    {
+      "id": "pet",
+      "datei": "pet.html",
+      "titel": "Mit Steinbert unterwegs",
+      "beschreibung": "Ein Held in Sturmfeder-Rüstung geht eine Runde um den Marktplatz der Waldmark, Steinbert läuft hinterher.",
+      "dauer": 25,
+      "art": "spiel",
+      "datum": "2026-12-01",
+      "quer": "pet.html?auto=1&format=quer",
+      "hoch": "pet.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "totale",
+          "ab_s": 0,
+          "dauer_s": 6,
+          "was": "Überblick über den Waldmark-Markt, Held und Steinbert losgehen",
+          "quer": "pet.html?auto=1&format=quer&shot=totale",
+          "hoch": "pet.html?auto=1&format=hoch&shot=totale"
+        },
+        {
+          "id": "nah",
+          "ab_s": 3,
+          "dauer_s": 6,
+          "was": "Held halbnah beim Gehen, Steinbert folgt",
+          "quer": "pet.html?auto=1&format=quer&shot=nah",
+          "hoch": "pet.html?auto=1&format=hoch&shot=nah"
+        },
+        {
+          "id": "detail",
+          "ab_s": 6,
+          "dauer_s": 5,
+          "was": "Steinbert nah (tief, an der Seite des Helden)",
+          "quer": "pet.html?auto=1&format=quer&shot=detail",
+          "hoch": "pet.html?auto=1&format=hoch&shot=detail"
+        },
+        {
+          "id": "orbit",
+          "ab_s": 9,
+          "dauer_s": 8,
+          "was": "Kreisfahrt um die beiden auf dem Markt",
+          "quer": "pet.html?auto=1&format=quer&shot=orbit",
+          "hoch": "pet.html?auto=1&format=hoch&shot=orbit"
+        }
+      ]
+    },
+    {
+      "id": "markt",
+      "datei": "markt.html",
+      "titel": "Markt und Handel",
+      "beschreibung": "Spieler auf dem Markt der Waldmark mit Sprechblasen, zwei handeln im echten Handelsfenster.",
+      "dauer": 25,
+      "art": "spiel",
+      "datum": "2026-12-03",
+      "quer": "markt.html?auto=1&format=quer",
+      "hoch": "markt.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "totale",
+          "ab_s": 0,
+          "dauer_s": 6,
+          "was": "Überblick: Spieler am Markt, erste Sprechblasen",
+          "quer": "markt.html?auto=1&format=quer&shot=totale",
+          "hoch": "markt.html?auto=1&format=hoch&shot=totale"
+        },
+        {
+          "id": "gespraech",
+          "ab_s": 4.5,
+          "dauer_s": 6,
+          "was": "Arnulf und Mira verabreden den Handel (Sprechblasen)",
+          "quer": "markt.html?auto=1&format=quer&shot=gespraech",
+          "hoch": "markt.html?auto=1&format=hoch&shot=gespraech"
+        },
+        {
+          "id": "handel",
+          "ab_s": 9.3,
+          "dauer_s": 8,
+          "was": "Handelsfenster: Angebot, Zusammenfassung, Annehmen",
+          "quer": "markt.html?auto=1&format=quer&shot=handel",
+          "hoch": "markt.html?auto=1&format=hoch&shot=handel"
+        },
+        {
+          "id": "abschluss",
+          "ab_s": 17.2,
+          "dauer_s": 6,
+          "was": "Höhepunkt: Handel abgeschlossen (17,8 s), Dank und Glückwunsch",
+          "quer": "markt.html?auto=1&format=quer&shot=abschluss",
+          "hoch": "markt.html?auto=1&format=hoch&shot=abschluss"
+        },
+        {
+          "id": "orbit",
+          "ab_s": 0,
+          "dauer_s": 8,
+          "was": "Kreisfahrt über den Markt",
+          "quer": "markt.html?auto=1&format=quer&shot=orbit",
+          "hoch": "markt.html?auto=1&format=hoch&shot=orbit"
+        }
+      ]
+    },
+    {
+      "id": "kreuzwald",
+      "datei": "kreuzwald.html",
+      "titel": "Kampf im Kreuzwald",
+      "beschreibung": "Ein Held mit Eidschwert und Sternenschild auf der Lichtung der Banditen im Kreuzwald: Hiebe, Trefferzahlen, XP, der erste Bandit fällt, Beute aufheben, zwei weitere stürmen heran.",
+      "dauer": 27,
+      "art": "spiel",
+      "datum": "2026-12-04",
+      "quer": "kreuzwald.html?auto=1&format=quer",
+      "hoch": "kreuzwald.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "totale",
+          "ab_s": 0,
+          "dauer_s": 6,
+          "was": "Überblick: der Held kommt auf die Lichtung im Kreuzwald, der Bandit wartet",
+          "quer": "kreuzwald.html?auto=1&format=quer&shot=totale",
+          "hoch": "kreuzwald.html?auto=1&format=hoch&shot=totale"
+        },
+        {
+          "id": "nah",
+          "ab_s": 2.8,
+          "dauer_s": 6,
+          "was": "Held halbnah gegen den ersten Banditen: Hiebe, Trefferzahlen, XP",
+          "quer": "kreuzwald.html?auto=1&format=quer&shot=nah",
+          "hoch": "kreuzwald.html?auto=1&format=hoch&shot=nah"
+        },
+        {
+          "id": "beute",
+          "ab_s": 8.6,
+          "dauer_s": 4.5,
+          "was": "der Bandit fällt, Beute erscheint, der Held hebt sie auf",
+          "quer": "kreuzwald.html?auto=1&format=quer&shot=beute",
+          "hoch": "kreuzwald.html?auto=1&format=hoch&shot=beute"
+        },
+        {
+          "id": "ansturm",
+          "ab_s": 11.4,
+          "dauer_s": 5,
+          "was": "zwei Banditen stürmen heran, Kampf gegen zwei",
+          "quer": "kreuzwald.html?auto=1&format=quer&shot=ansturm",
+          "hoch": "kreuzwald.html?auto=1&format=hoch&shot=ansturm"
+        },
+        {
+          "id": "orbit",
+          "ab_s": 14,
+          "dauer_s": 8,
+          "was": "Kreisfahrt um den Kampf",
+          "quer": "kreuzwald.html?auto=1&format=quer&shot=orbit",
+          "hoch": "kreuzwald.html?auto=1&format=hoch&shot=orbit"
+        },
+        {
+          "id": "ende",
+          "ab_s": 21.5,
+          "dauer_s": 6,
+          "was": "der letzte Bandit fällt, der Held sammelt die Beute ein",
+          "quer": "kreuzwald.html?auto=1&format=quer&shot=ende",
+          "hoch": "kreuzwald.html?auto=1&format=hoch&shot=ende"
+        }
+      ]
+    },
+    {
+      "id": "kreuzwald_film",
+      "datei": "kreuzwald_film.html",
+      "titel": "Kampf im Kreuzwald (Film)",
+      "beschreibung": "Filmische Fassung im Abendlicht: Nahaufnahme beim Erheben des Schwerts, Banditen stürmen heran, Zeitlupe und Funken beim tödlichen Hieb, Kranfahrt über die Lichtung.",
+      "dauer": 26,
+      "art": "film",
+      "datum": "2026-12-04",
+      "quer": "kreuzwald_film.html?auto=1&format=quer",
+      "hoch": "kreuzwald_film.html?auto=1&format=hoch",
+      "shots": []
+    },
+    {
+      "id": "angeln",
+      "datei": "angeln.html",
+      "titel": "Angeln am Schilfsee",
+      "beschreibung": "Eine Anglerin am Steg des Schilfsees im Abendlicht: Auswerfen, Wellenkreise, das Wasser schäumt, drei Mühlbarsche, XP und „Fischen Stufe 20“. Filmische Shots und Spielansicht gemischt.",
+      "dauer": 25,
+      "art": "gemischt",
+      "datum": "2026-12-04",
+      "quer": "angeln.html?auto=1&format=quer",
+      "hoch": "angeln.html?auto=1&format=hoch",
+      "shots": []
+    },
+    {
+      "id": "reise",
+      "datei": "reise.html",
+      "titel": "Reise mit dem Wegstein",
+      "beschreibung": "Ein Magier an der Linde von Weidenhain nimmt den Wegstein, er leuchtet auf, die Lichtsäule trägt ihn fort – Ankunft am Wegstein von Kielmund, er läuft los zum Hafen.",
+      "dauer": 22,
+      "art": "gemischt",
+      "datum": "2026-12-03",
+      "quer": "reise.html?auto=1&format=quer",
+      "hoch": "reise.html?auto=1&format=hoch",
+      "shots": []
+    },
+    {
+      "id": "welt",
+      "datei": "welt.html",
+      "titel": "Die Welt im Abendlicht",
+      "beschreibung": "Ruhige Kamerafahrten im Abendlicht: über den Markt der Waldmark, Helden unterwegs, dann über die Dächer von Weidenhain bis zur Linde.",
+      "dauer": 25,
+      "art": "film",
+      "datum": "2026-12-03",
+      "quer": "welt.html?auto=1&format=quer",
+      "hoch": "welt.html?auto=1&format=hoch",
+      "shots": []
+    },
+    {
+      "id": "fuchs_erscheinen",
+      "datei": "fuchs_erscheinen.html",
+      "titel": "Splitterfuchs erscheint",
+      "beschreibung": "Nahaufnahme an der Linde von Weidenhain im Abendlicht: Splitter strömen zusammen, ein Blitz, der Gründer-Splitterfuchs erscheint neben dem Helden und freut sich.",
+      "dauer": 12,
+      "art": "film",
+      "datum": "2026-12-03",
+      "quer": "fuchs_erscheinen.html?auto=1&format=quer",
+      "hoch": "fuchs_erscheinen.html?auto=1&format=hoch",
+      "shots": []
+    },
+    {
+      "id": "fuchs_abend",
+      "datei": "fuchs_abend.html",
+      "titel": "Mit dem Splitterfuchs durch Weidenhain",
+      "beschreibung": "Held und Splitterfuchs gehen im Abendlicht durch Weidenhain zur Linde, die Kamera läuft tief am Boden neben dem Fuchs.",
+      "dauer": 18,
+      "art": "film",
+      "datum": "2026-12-03",
+      "quer": "fuchs_abend.html?auto=1&format=quer",
+      "hoch": "fuchs_abend.html?auto=1&format=hoch",
+      "shots": []
+    },
+    {
+      "id": "fuchs_stein",
+      "datei": "fuchs_stein.html",
+      "titel": "Splitterfuchs am Bindestein",
+      "beschreibung": "Der Splitterfuchs sitzt auf dem Bindestein im Steinring an der Linde, Kristalle funkeln, die Kamera kreist langsam.",
+      "dauer": 14,
+      "art": "film",
+      "datum": "2026-12-03",
+      "quer": "fuchs_stein.html?auto=1&format=quer",
+      "hoch": "fuchs_stein.html?auto=1&format=hoch",
+      "shots": []
+    },
+    {
+      "id": "fuchs_kampf",
+      "datei": "fuchs_kampf.html",
+      "titel": "Splitterfuchs schaut zu",
+      "beschreibung": "Der Splitterfuchs folgt dem Helden auf die Lichtung im Kreuzwald und schaut dem Kampf zu; als der Bandit fällt, freut er sich und läuft zum Helden.",
+      "dauer": 18,
+      "art": "gemischt",
+      "datum": "2026-12-04",
+      "quer": "fuchs_kampf.html?auto=1&format=quer",
+      "hoch": "fuchs_kampf.html?auto=1&format=hoch",
+      "shots": []
+    },
+    {
+      "id": "fuchs_schluss",
+      "datei": "fuchs_schluss.html",
+      "titel": "Gründer-Begleiter (Schlussbild)",
+      "beschreibung": "Held und Splitterfuchs von hinten vor der Weite der Glutsande-Steppe im Abendlicht, viel Himmel für Text („Gründer-Begleiter – nur bis 31.12.“).",
+      "dauer": 12,
+      "art": "film",
+      "datum": "2026-12-03",
+      "quer": "fuchs_schluss.html?auto=1&format=quer",
+      "hoch": "fuchs_schluss.html?auto=1&format=hoch",
+      "shots": []
+    },
+    {
+      "id": "riss",
+      "datei": "riss.html",
+      "titel": "Der Riss (Filmsequenz)",
+      "beschreibung": "Nacht in Weidenhain: der Held legt die Hände auf den Bindestein, die Kristalle leuchten, die Lichtsäule trägt ihn fort – Morgengrauen in der Steppe der Glutsande, Blick über die fremde Gegend. Ohne Einblendungen, sechs Einstellungen.",
+      "dauer": 34,
+      "art": "sequenz",
+      "datum": "2026-12-03",
+      "quer": "riss.html?auto=1&format=quer",
+      "hoch": "riss.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "nacht",
+          "ab_s": 0,
+          "dauer_s": 6,
+          "was": "Totale: Weidenhain bei Nacht, langsame Fahrt auf den Steinring zu",
+          "quer": "riss.html?auto=1&format=quer&shot=nacht",
+          "hoch": "riss.html?auto=1&format=hoch&shot=nacht"
+        },
+        {
+          "id": "gang",
+          "ab_s": 6,
+          "dauer_s": 5,
+          "was": "Halbnah: der Held geht zum Bindestein",
+          "quer": "riss.html?auto=1&format=quer&shot=gang",
+          "hoch": "riss.html?auto=1&format=hoch&shot=gang"
+        },
+        {
+          "id": "haende",
+          "ab_s": 11,
+          "dauer_s": 4,
+          "was": "Nah: er legt die Hände auf, die Kristalle leuchten auf",
+          "quer": "riss.html?auto=1&format=quer&shot=haende",
+          "hoch": "riss.html?auto=1&format=hoch&shot=haende"
+        },
+        {
+          "id": "saeule",
+          "ab_s": 15,
+          "dauer_s": 3.6,
+          "was": "Untersicht: Lichtsäule, Weißblende",
+          "quer": "riss.html?auto=1&format=quer&shot=saeule",
+          "hoch": "riss.html?auto=1&format=hoch&shot=saeule"
+        },
+        {
+          "id": "ankunft",
+          "ab_s": 18.4,
+          "dauer_s": 5.6,
+          "was": "Morgengrauen in der Glutsande-Steppe: die Säule vergeht, er sieht sich um",
+          "quer": "riss.html?auto=1&format=quer&shot=ankunft",
+          "hoch": "riss.html?auto=1&format=hoch&shot=ankunft"
+        },
+        {
+          "id": "weite",
+          "ab_s": 24,
+          "dauer_s": 10,
+          "was": "Kran über die fremde Gegend",
+          "quer": "riss.html?auto=1&format=quer&shot=weite",
+          "hoch": "riss.html?auto=1&format=hoch&shot=weite"
+        }
+      ]
+    },
+    {
+      "id": "hinterhalt",
+      "datei": "hinterhalt.html",
+      "titel": "Der Hinterhalt (Filmsequenz)",
+      "beschreibung": "Held und Splitterfuchs im Kreuzwald im Abendlicht: der Fuchs lauscht, drei Banditen brechen aus dem Waldrand, Kampf mit Zeitlupe und Funken, der letzte fällt, Beute glitzert, der Fuchs freut sich. Ohne Einblendungen, sieben Einstellungen.",
+      "dauer": 33,
+      "art": "sequenz",
+      "datum": "2026-12-04",
+      "quer": "hinterhalt.html?auto=1&format=quer",
+      "hoch": "hinterhalt.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "anmarsch",
+          "ab_s": 0,
+          "dauer_s": 6,
+          "was": "tief neben Fuchs und Held auf dem Weg durch den Kreuzwald",
+          "quer": "hinterhalt.html?auto=1&format=quer&shot=anmarsch",
+          "hoch": "hinterhalt.html?auto=1&format=hoch&shot=anmarsch"
+        },
+        {
+          "id": "lauschen",
+          "ab_s": 6,
+          "dauer_s": 3,
+          "was": "nah: der Fuchs bleibt stehen und lauscht",
+          "quer": "hinterhalt.html?auto=1&format=quer&shot=lauschen",
+          "hoch": "hinterhalt.html?auto=1&format=hoch&shot=lauschen"
+        },
+        {
+          "id": "ansturm",
+          "ab_s": 9,
+          "dauer_s": 2.2,
+          "was": "drei Banditen brechen aus dem Waldrand",
+          "quer": "hinterhalt.html?auto=1&format=quer&shot=ansturm",
+          "hoch": "hinterhalt.html?auto=1&format=hoch&shot=ansturm"
+        },
+        {
+          "id": "erster",
+          "ab_s": 11.2,
+          "dauer_s": 3.4,
+          "was": "Kreisfahrt: der erste fällt in Zeitlupe",
+          "quer": "hinterhalt.html?auto=1&format=quer&shot=erster",
+          "hoch": "hinterhalt.html?auto=1&format=hoch&shot=erster"
+        },
+        {
+          "id": "zuschauer",
+          "ab_s": 13.6,
+          "dauer_s": 3.4,
+          "was": "über den Fuchs hinweg auf den Kampf",
+          "quer": "hinterhalt.html?auto=1&format=quer&shot=zuschauer",
+          "hoch": "hinterhalt.html?auto=1&format=hoch&shot=zuschauer"
+        },
+        {
+          "id": "letzter",
+          "ab_s": 17,
+          "dauer_s": 4.5,
+          "was": "tief: der letzte Hieb in Zeitlupe, Funken",
+          "quer": "hinterhalt.html?auto=1&format=quer&shot=letzter",
+          "hoch": "hinterhalt.html?auto=1&format=hoch&shot=letzter"
+        },
+        {
+          "id": "ruhe",
+          "ab_s": 21.5,
+          "dauer_s": 11.5,
+          "was": "Beute glitzert, der Fuchs freut sich, Kran über die Lichtung",
+          "quer": "hinterhalt.html?auto=1&format=quer&shot=ruhe",
+          "hoch": "hinterhalt.html?auto=1&format=hoch&shot=ruhe"
+        }
+      ]
+    },
+    {
+      "id": "aufbruch",
+      "datei": "aufbruch.html",
+      "titel": "Der Aufbruch (Filmsequenz)",
+      "beschreibung": "Morgengrauen über Weidenhain: der Held kommt zur Jagdtafel, Jagdmeisterin Runa reicht ihm einen Auftrag, der Splitterfuchs springt heran, beide gehen über die Brücke aus dem Dorf in die Weite. Ohne Einblendungen, sechs Einstellungen.",
+      "dauer": 36,
+      "art": "sequenz",
+      "datum": "2026-12-03",
+      "quer": "aufbruch.html?auto=1&format=quer",
+      "hoch": "aufbruch.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "morgen",
+          "ab_s": 0,
+          "dauer_s": 6,
+          "was": "Totale: Morgengrauen über Weidenhain",
+          "quer": "aufbruch.html?auto=1&format=quer&shot=morgen",
+          "hoch": "aufbruch.html?auto=1&format=hoch&shot=morgen"
+        },
+        {
+          "id": "hervor",
+          "ab_s": 6,
+          "dauer_s": 5,
+          "was": "Halbnah: der Held kommt hinter dem Haus hervor",
+          "quer": "aufbruch.html?auto=1&format=quer&shot=hervor",
+          "hoch": "aufbruch.html?auto=1&format=hoch&shot=hervor"
+        },
+        {
+          "id": "runa",
+          "ab_s": 11,
+          "dauer_s": 4,
+          "was": "Runa an der Jagdtafel, der Held tritt heran",
+          "quer": "aufbruch.html?auto=1&format=quer&shot=runa",
+          "hoch": "aufbruch.html?auto=1&format=hoch&shot=runa"
+        },
+        {
+          "id": "auftrag",
+          "ab_s": 15,
+          "dauer_s": 4,
+          "was": "nah über Runas Schulter: sie reicht ihm den Auftrag",
+          "quer": "aufbruch.html?auto=1&format=quer&shot=auftrag",
+          "hoch": "aufbruch.html?auto=1&format=hoch&shot=auftrag"
+        },
+        {
+          "id": "fuchs",
+          "ab_s": 19,
+          "dauer_s": 4,
+          "was": "tief: der Splitterfuchs springt freudig heran",
+          "quer": "aufbruch.html?auto=1&format=quer&shot=fuchs",
+          "hoch": "aufbruch.html?auto=1&format=hoch&shot=fuchs"
+        },
+        {
+          "id": "weg",
+          "ab_s": 23,
+          "dauer_s": 13,
+          "was": "über die Brücke aus dem Dorf, Kran in den Morgen",
+          "quer": "aufbruch.html?auto=1&format=quer&shot=weg",
+          "hoch": "aufbruch.html?auto=1&format=hoch&shot=weg"
+        }
+      ]
+    },
+    {
+      "id": "montur",
+      "datei": "montur.html",
+      "titel": "Held in voller Montur",
+      "beschreibung": "Ein Held in der Löwenwacht mit mythischem Eidschwert und Sternenschild auf dem Marktplatz der Waldmark.",
+      "dauer": 19,
+      "art": "spiel",
+      "datum": "2026-12-03",
+      "quer": "montur.html?auto=1&format=quer",
+      "hoch": "montur.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "totale",
+          "ab_s": 0,
+          "dauer_s": 5,
+          "was": "Überblick: Held in voller Montur auf dem Marktplatz",
+          "quer": "montur.html?auto=1&format=quer&shot=totale",
+          "hoch": "montur.html?auto=1&format=hoch&shot=totale"
+        },
+        {
+          "id": "nah",
+          "ab_s": 4.5,
+          "dauer_s": 6,
+          "was": "drei Schwerthiebe mit dem mythischen Eidschwert, halbnah",
+          "quer": "montur.html?auto=1&format=quer&shot=nah",
+          "hoch": "montur.html?auto=1&format=hoch&shot=nah"
+        },
+        {
+          "id": "detail",
+          "ab_s": 9.8,
+          "dauer_s": 4.5,
+          "was": "Sternenschild hoch, nah",
+          "quer": "montur.html?auto=1&format=quer&shot=detail",
+          "hoch": "montur.html?auto=1&format=hoch&shot=detail"
+        },
+        {
+          "id": "orbit",
+          "ab_s": 0,
+          "dauer_s": 8,
+          "was": "Kreisfahrt um den Helden (Rüstung von allen Seiten)",
+          "quer": "montur.html?auto=1&format=quer&shot=orbit",
+          "hoch": "montur.html?auto=1&format=hoch&shot=orbit"
+        },
+        {
+          "id": "tief",
+          "ab_s": 4.8,
+          "dauer_s": 5,
+          "was": "Untersicht beim Hieb",
+          "quer": "montur.html?auto=1&format=quer&shot=tief",
+          "hoch": "montur.html?auto=1&format=hoch&shot=tief"
+        }
+      ]
+    }
+  ]
+}

@@ -43,7 +43,9 @@ try {
   const sm = readFileSync(join(W, "sitemap.xml"), "utf8"), locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   check(/^<\?xml version="1\.0" encoding="UTF-8"\?>/.test(sm) && locs.length === seiten.length && locs.every((u) => u.startsWith("https://riftmere.de/wiki/")), `wiki/sitemap.xml: ${locs.length} Adressen, alle unter /wiki/`);
   /* Stichproben aus echten Daten */
-  { const h = readFileSync(join(W, "gegner", "bergtroll.html"), "utf8"); check(/Bergtroll/.test(h) && /1 : 240|1 : 240/.test(h.replace(/ |&nbsp;/g, " ")), "Bergtroll: Seite mit Beute (Schwarzeisen-Teile je 1 : 240)"); }
+  { const h = readFileSync(join(W, "gegner", "bergtroll.html"), "utf8"); check(/Bergtroll/.test(h) && /1\/240 · /.test(h), "Bergtroll: Seite mit Beute (Schwarzeisen-Teile je 1/240)");
+    check(/<h3>Primäre Tabelle<\/h3>/.test(h) && /<i>Nichts<\/i>/.test(h), "Bergtroll: Beute als Tabellen mit Rest „Nichts“ (06.12.)"); }
+  { const h = readFileSync(join(W, "ort", "fahlen-weiten.html"), "utf8"); check(/img\/wiki\/orte\/fahlen-weiten\.webp/.test(h) && /Gebiet/.test(h), "Gebietsseite „Die Fahlen Weiten“ mit Kartenausschnitt (06.12.)"); }
   { const h = readFileSync(join(W, "gegenstand", "messer.html"), "utf8"); check(/Messer/.test(h) && /15/.test(h) && /Amboss/.test(h), "Messer: Laden (15) und Rezept (Amboss)"); }
 } finally { rmSync(ZIEL, { recursive: true, force: true }); }
 console.log(f ? `${f} Fehler` : "Wiki: alles in Ordnung"); process.exit(f ? 1 : 0);
