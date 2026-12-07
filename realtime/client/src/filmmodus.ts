@@ -8,7 +8,7 @@ import { MONSTER } from "../../shared/config";
 import { GEGENSTAENDE, SELTENHEITEN } from "../../shared/gegenstaende";
 export type Pose = { x: number; y: number; z: number; gieren: number; neigen: number; abstand: number };
 type Stand = { erlaubt: boolean; an: boolean; frei: boolean; kreis: unknown; fahrt: unknown; zeitlupe: number; namen: boolean; aus: unknown };
-interface FilmZugang { an(): void; aus(): void; frei(an: boolean): void; pose(): Pose; setze(p: Pose): void; fahrt(w: Pose[], s: number, weich?: boolean): void; fahrtStopp(): void; statisten(art: string, anzahl?: number): void; statistenWeg(): void; ausruestung(a: Record<string, string | null> | null): unknown;
+interface FilmZugang { an(): void; aus(): void; frei(an: boolean): void; pose(): Pose; setze(p: Pose): void; fahrt(w: Pose[], s: number, weich?: boolean): void; fahrtStopp(): void; statisten(art: string, anzahl?: number): void; statistenWeg(): void; ziele?(): unknown; teleport?(id: string): void; ausruestung(a: Record<string, string | null> | null): unknown;
   kreis(o: { tempo?: number; hoehe?: number; abstand?: number } | null): void; zeitlupe(f: number): void; namen(an: boolean): void; ausblenden(o: { hud?: boolean; chat?: boolean; minikarte?: boolean; namen?: boolean }): unknown; stand(): Stand; }
 const zugang = () => (window as unknown as { RIFT_FILM?: FilmZugang }).RIFT_FILM ?? null;
 const CSS = `
@@ -23,6 +23,7 @@ body.film #ez-film { opacity: 0; pointer-events: none; }
 body.film #ez-film-rand { animation: ez-film-weg 4s forwards; } @keyframes ez-film-weg { 0%, 70% { opacity: .6; } 100% { opacity: 0; } } /* beim Ausblenden kurz zu sehen, danach unsichtbar, aber die Ecke bleibt antippbar */ #ez-film b { font: 600 13px Cinzel, Georgia, serif; }
 #ez-film button { font: inherit; color: inherit; background: #241b10; border: 1px solid #4a3a28; border-radius: 7px; padding: 5px 8px; cursor: pointer; }
 #ez-film details { border-top: 1px solid #4a3a28; padding-top: 5px; } #ez-film summary { cursor: pointer; font-weight: 600; } #ez-film select, #ez-film input[type=number] { font: inherit; color: inherit; background: #241b10; border: 1px solid #4a3a28; border-radius: 6px; padding: 3px 4px; min-width: 0; width: 100%; box-sizing: border-box; } #ez-film .gitter { display: grid; grid-template-columns: auto 1fr; gap: 4px 6px; align-items: center; margin: 5px 0; } #ez-film { max-height: calc(100vh - 16px); overflow-y: auto; }
+#ez-film .zielliste { max-height: 170px; overflow-y: auto; margin-top: 4px; display: grid; gap: 2px; } #ez-film .zielliste h4 { margin: 6px 0 2px; font: 600 11px Cinzel, Georgia, serif; color: #c9a45a; } #ez-film .zielliste button { text-align: left; display: flex; justify-content: space-between; gap: 6px; } #ez-film .zielliste em { font-style: normal; opacity: .7; font-size: 11px; } #ez-film input[type=search] { font: inherit; color: inherit; background: #241b10; border: 1px solid #4a3a28; border-radius: 6px; padding: 4px 6px; width: 100%; box-sizing: border-box; margin-top: 4px; }
 #ez-film .reihe { display: flex; gap: 6px; flex-wrap: wrap; } #ez-film label { display: flex; gap: 6px; align-items: center; } #ez-film input[type=range] { flex: 1; min-width: 0; }
 `;
 
@@ -30,6 +31,10 @@ const NAMENFOLGE = Object.keys(SELTENHEITEN);
 const GEGNER = Object.entries(MONSTER).filter(([, m]) => !(m as { boss?: boolean }).boss).map(([id, m]) => [id, String((m as { name?: string }).name || id)] as const).sort((a, b) => a[1].localeCompare(b[1], "de"));
 const PLAETZE: Array<[string, string]> = [["waffe", "Waffe"], ["nebenhand", "Nebenhand"], ["kopf", "Kopf"], ["brust", "Brust"], ["beine", "Beine"]];
 const optionen = (platz: string) => `<option value="">(echt)</option><option value="-">leer</option>` + Object.values(GEGENSTAENDE).filter((g) => g.platz === platz).sort((a, b) => NAMENFOLGE.indexOf(a.seltenheit) - NAMENFOLGE.indexOf(b.seltenheit) || a.name.localeCompare(b.name, "de")).map((g) => `<option value="${g.id}">${g.name} (${g.seltenheit})</option>`).join("");
+type Ziel = { id: string; name: string; kategorie: string; region?: string; stufe?: number };
+const KATEGORIEN: Array<[string, string]> = [["stadt", "Städte"], ["region", "Regionen"], ["splitterstein", "Splittersteine"], ["boss", "Bosse"]];
+let ziele: Ziel[] = [], inAdminWelt = false;
+const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 let von: Pose | null = null, nach: Pose | null = null, menue: HTMLElement | null = null, erlaubt = false;
 const $ = <T extends HTMLElement>(s: string) => menue!.querySelector(s) as T;
 const aus = () => document.body.classList.contains("film");
@@ -55,6 +60,9 @@ export function filmmodusStart(): void {
       <div class="gitter">${PLAETZE.map(([p, n]) => `<span>${n}</span><select data-p="${p}">${optionen(p)}</select>`).join("")}</div>
       <div class="reihe"><button data-a="ansehen">Ansehen</button><button data-a="echt">Echte Ausrüstung</button></div>
       <small>Nichts wird gespeichert; beim Beenden wieder die echte Ausrüstung.</small></details>
+    <details data-o="teleport" hidden><summary>Teleport (Admin-Welt)</summary>
+      <input type="search" data-o="suche" placeholder="Ort oder Boss suchen …" aria-label="Teleportziel suchen">
+      <div class="zielliste" data-o="ziele"><small>Wird geladen …</small></div></details>
     <div class="reihe"><button data-a="zu">Beenden</button></div>
     <small data-o="info">Start und Ziel fehlen noch.</small>`;
   document.body.appendChild(menue);
@@ -80,10 +88,20 @@ export function filmmodusStart(): void {
     else if (a === "echt") { menue!.querySelectorAll<HTMLSelectElement>("select[data-p]").forEach((sel) => { sel.value = ""; }); z.ausruestung(null); info("Echte Ausrüstung."); }
     else if (a === "klein") menue!.classList.toggle("klein");
     else if (a === "zu") { menue!.hidden = true; z.aus(); document.body.classList.remove("film"); } };
+  const zeichneZiele = () => { const q = $<HTMLInputElement>("[data-o=suche]").value.trim().toLowerCase(), box = $("[data-o=ziele]"); if (!ziele.length) { box.innerHTML = "<small>Keine Ziele.</small>"; return; }
+    const treffer = ziele.filter((z) => !q || (z.name + " " + (z.region || "")).toLowerCase().includes(q));
+    box.innerHTML = treffer.length ? KATEGORIEN.map(([k, n]) => { const L = treffer.filter((z) => z.kategorie === k); return L.length ? `<h4>${n} (${L.length})</h4>` + L.map((z) => `<button data-z="${esc(z.id)}">${esc(z.name)}${z.stufe ? ` <em>Lv ${z.stufe}</em>` : z.region && z.kategorie !== "stadt" && z.kategorie !== "region" ? ` <em>${esc(z.region)}</em>` : ""}</button>`).join("") : ""; }).join("") : "<small>Nichts gefunden.</small>"; };
+  const tp = $<HTMLDetailsElement>("[data-o=teleport]"); tp.ontoggle = () => { if (tp.open) { zugang()?.ziele?.(); zeichneZiele(); } };
+  $<HTMLInputElement>("[data-o=suche]").oninput = zeichneZiele;
+  $("[data-o=ziele]").onclick = (e) => { const id = (e.target as HTMLElement).closest<HTMLElement>("[data-z]")?.dataset.z, z = zugang(); if (id && z?.teleport && erlaubt) { info("Teleport …"); z.teleport(id); } };
+  addEventListener("ez-welt-id", ((e: CustomEvent<{ id?: string }>) => { inAdminWelt = e.detail?.id === "admin"; tp.hidden = !inAdminWelt; }) as EventListener);
   addEventListener("keydown", (e) => { if (!erlaubt) return;
     if (e.key === "F8") { e.preventDefault(); if (aus()) ausblenden(false); else if (menue!.hidden) menue!.hidden = false; else ausblenden(true); }
     else if (e.key === "Escape" && aus()) ausblenden(false); });
   addEventListener("ez-film", ((e: CustomEvent<Partial<Stand>>) => { const d = e.detail || {}; erlaubt = Boolean(d.erlaubt); rand.hidden = !erlaubt;
     if (!erlaubt) { menue!.hidden = true; document.body.classList.remove("film"); }
-    if ((d as { fahrt?: unknown }).fahrt === "ende") info("Fahrt zu Ende."); }) as EventListener);
+    const dd = d as { fahrt?: unknown; ziele?: Ziel[]; teleport?: string; text?: string };
+    if (Array.isArray(dd.ziele)) { ziele = dd.ziele; zeichneZiele(); }
+    if (dd.teleport) info(dd.teleport === "ok" ? "Teleport: angekommen." : "Teleport: " + (dd.text || "fehlgeschlagen"));
+    if (dd.fahrt === "ende") info("Fahrt zu Ende."); }) as EventListener);
 }
