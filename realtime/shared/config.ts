@@ -8,8 +8,18 @@
  * Verteidigung senkt also die Trefferchance, nicht den Schaden. Torvalds Schild erhöht seinen Verteidigungswurf; Schutzpunkte fangen Schaden ab.
  */
 import { gegnerStufe, type GegnerV3 } from "./kampfwerte";
-export const TICK = 20;            // Rechenschritte je Sekunde (Server-Simulation)
-export const DT = 1 / TICK;
+import { etappeIrgendwo } from "./etappen";
+/** Etappe 1 (Nutzer 02.12.: Schmuck nur als Drop): Amulett der Wacht von den Deserteuren der Wacht, etwa 1 : 200 – erst mit dem Etappe-1-Schalter */
+/** Etappe 1 (Nutzer 02.12., über die Leitstelle): Trollzahn-Amulett (T70) vom Bergtroll, etwa 1 : 300 – erst mit dem Etappe-1-Schalter */
+/* Etappen je Welt (shared/etappen.ts): in den Tabellen, sobald Etappe 1 irgendwo an ist; „nur: etappe1“ – fallen nur für Spieler, in deren Welt sie an ist (server: BEDINGUNGEN) */
+const TROLLZAHN_AMULETT = etappeIrgendwo(1) ? [{ nur: "etappe1", wurf: [{ g: "trollzahn_amulett", chance: 100 / 300 }] }] : [];
+const WACHT_AMULETT = etappeIrgendwo(1) ? [{ nur: "etappe1", wurf: [{ g: "amulett_der_wacht", chance: 100 / 200 }] }] : [];
+export let TICK = 20;              // Rechenschritte je Sekunde (Server-Simulation)
+export let DT = 1 / TICK;
+/** OSRS-Takt (Wunsch des Nutzers 07.12.): Rechenschritte je Sekunde im OSRS-Takt – ein Schritt je Spiel-Tick (0,5 s) */
+export const OSRS_TICK = 2;
+/** Den Takt der Simulation setzen (Server beim Start: OSRS_TAKT=an → 2; sonst 20). Gilt für alle Importe (live gebunden). */
+export function taktSetzen(n: number): void { TICK = n; DT = 1 / n; }
 export const ZUSTAND_JE = 1;       // jeder Schritt geht an den Client: 20 Zustände je Sekunde
 export const PROTOKOLL = 2;
 
@@ -166,7 +176,7 @@ export const HELDENEP: Record<string, number> = {};
    Ist beute gesetzt (Kampagne), bleiben die Splitter am Boden liegen und werden im Darüberlaufen aufgehoben; der Kampf läuft nach dem Sieg weiter, bis man ihn verlässt. */
 export function setzeStaerke(stufe: number, helden: number): void { const g = 0.45 + 0.15 * stufe, n = Math.max(1, Math.min(3, helden)); STAERKE.lp = g * (0.5 + 0.5 * n); STAERKE.schaden = g * (1 + 0.1 * (n - 1)); STAERKE.beute = [1 + stufe, 3 + 2 * stufe]; STAERKE.ep = g; }
 export const MONSTER: Record<string, MonsterDef> = {
-  knochenwaechter: { name: "Knochenwächter", bild: "img/gegner/knochenwaechter.jpg", figur: "img/echtzeit/kw.webp", fuss: [0.62, 0.95], gross: 1.065, lauf: "img/echtzeit/kw-lauf.webp", laufMass: [0.52, 0.93, 0.65], hieb: "img/echtzeit/kw-hieb.webp", hiebMass: [0.55, 0.935, 0.75], links: true, lp: 150, tempo: 3.3, angriffswert: { nah: 70, fern: 0, magie: 0 }, abwehr: { nah: 70, fern: 55, magie: 35 }, r: 0.38, untot: true, anfaellig: "wucht",
+  knochenwaechter: { name: "Knochenwächter", familie: "gebein", bild: "img/gegner/knochenwaechter.jpg", figur: "img/echtzeit/kw.webp", fuss: [0.62, 0.95], gross: 1.065, lauf: "img/echtzeit/kw-lauf.webp", laufMass: [0.52, 0.93, 0.65], hieb: "img/echtzeit/kw-hieb.webp", hiebMass: [0.55, 0.935, 0.75], links: true, lp: 150, tempo: 3.3, angriffswert: { nah: 70, fern: 0, magie: 0 }, abwehr: { nah: 70, fern: 55, magie: 35 }, r: 0.38, untot: true, anfaellig: "wucht",
     angriff: { name: "Kurzschwert", art: "nah", schaden: [10, 20], takt: 1.2, reich: 1.5, aushol: 0.45 } }, // aushol: so lange holt er sichtbar aus – wer dann außer Reichweite ist, wird nicht getroffen
   /* Weidenhain. Werte aus dem Würfelspiel umgerechnet wie beim Knochenwächter (TP 13 → 150 LP, RK 13 → Verteidigung 70, Angriffsbonus +4 → 70, Schaden 1W6+2 → 10–20):
      Schlammkröte TP 18, RK 11, +4, 1W8+2, Reichweite 2 · Irrlicht TP 6, RK 14, +4, 1W6+1, Reichweite 4, flink · alte Unke TP 34, RK 12, +5, 1W8+3, holt vor dem Schlag Luft.
@@ -277,7 +287,7 @@ export const MONSTER: Record<string, MonsterDef> = {
     angriff: { name: "–", art: "nah", schaden: [0, 0], takt: 99, reich: 0, aushol: 0 }, info: "Eine Strohpuppe mit blauem Tuch. Sie spürt nur den Stab – Magie." },
   laich: { name: "Krötenlaich", bild: "img/gegner/schlammkroete.jpg", fest: true, unsichtbar: true, lp: 170, tempo: 0, angriffswert: { nah: 0, fern: 0, magie: 0 }, abwehr: { nah: 20, fern: 35, magie: 30 }, r: 0.6,
     angriff: { name: "–", art: "nah", schaden: [0, 0], takt: 99, reich: 0, aushol: 0 }, brut: { art: "kroetchen", takt: 9, max: 2, gesamt: 3 } }, // liegt im Tümpel; solange er heil ist, schlüpfen Junge
-  moorleiche: { name: "Moorleiche", bild: "img/gegner/moorleiche.jpg", figur: "img/echtzeit/moorleiche.webp", fuss: [0.433, 0.957], lauf: "img/echtzeit/moorleiche-lauf.webp", laufMass: [0.433, 0.957, 0.936], hieb: "img/echtzeit/moorleiche-hieb.webp", hiebMass: [0.438, 0.945, 0.912], ruhe: "img/echtzeit/moorleiche-ruhe.webp", ruheMass: [0.482, 0.979, 0.958], hoehe: 88, lp: 190, tempo: 1.9, angriffswert: { nah: 72, fern: 0, magie: 0 }, abwehr: { nah: 50, fern: 60, magie: 35 }, r: 0.38, untot: true, aufstehen: 0.5,
+  moorleiche: { name: "Moorleiche", familie: "gebein", bild: "img/gegner/moorleiche.jpg", figur: "img/echtzeit/moorleiche.webp", fuss: [0.433, 0.957], lauf: "img/echtzeit/moorleiche-lauf.webp", laufMass: [0.433, 0.957, 0.936], hieb: "img/echtzeit/moorleiche-hieb.webp", hiebMass: [0.438, 0.945, 0.912], ruhe: "img/echtzeit/moorleiche-ruhe.webp", ruheMass: [0.482, 0.979, 0.958], hoehe: 88, lp: 190, tempo: 1.9, angriffswert: { nah: 72, fern: 0, magie: 0 }, abwehr: { nah: 50, fern: 60, magie: 35 }, r: 0.38, untot: true, aufstehen: 0.5,
     angriff: { name: "Nasser Griff", art: "nah", schaden: [16, 28], takt: 1.9, reich: 1.6, aushol: 0.6 } }, // langsam und zäh; steht einmal wieder auf
   alwine: { name: "Alwine, die Stumme", bild: "img/gegner/alwine.jpg", figur: "img/echtzeit/alwine.webp", fuss: [0.456, 1.192], lauf: "img/echtzeit/alwine-lauf.webp", laufMass: [0.456, 1.192, 0.92], hieb: "img/echtzeit/alwine-hieb.webp", hiebMass: [0.436, 1.167, 0.906], hoehe: 120, lp: 1000, tempo: 2.4, angriffswert: { nah: 0, fern: 0, magie: 78 }, abwehr: { nah: 60, fern: 60, magie: 70 }, r: 0.5, boss: true, untot: true,
     angriff: { name: "Kalte Hand", art: "magie", schaden: [14, 24], takt: 1.8, reich: 5, aushol: 0.6 },
@@ -291,7 +301,7 @@ export const MONSTER: Record<string, MonsterDef> = {
     angriff: { name: "Zungenschlag", art: "nah", schaden: [8, 14], takt: 2.0, reich: 2.8, aushol: 0.5 }, /* viel Leben, leichter Standardangriff – gefährlich ist der Giftschwall */
     spezial: { name: "Giftschwall", laden: 4, alle: 11, radius: 2.4, reich: 5, schaden: [110, 150], art: "magie", bild: "img/echtzeit/unke-spezial.webp", mass: [0.49, 0.867, 0.803] } }, // holt lange Luft: wer dann aus der Reichweite geht, wird nicht getroffen
   /* Der Boss in der Siegelkammer. Werte frei gesetzt, nicht abgestimmt. */
-  knochenfuerst: { name: "Knochenfürst", bild: "img/gegner/grabritter.jpg", figur: "img/echtzeit/boss.webp", fuss: [0.55, 0.96], hoehe: 118, lauf: "img/echtzeit/boss-lauf.webp", laufMass: [0.5, 0.94, 0.66], hieb: "img/echtzeit/boss-hieb.webp", hiebMass: [0.5, 0.905, 0.6], ruhe: "img/echtzeit/boss-ruhe.webp", ruheMass: [0.48, 0.945, 0.91],
+  knochenfuerst: { name: "Knochenfürst", familie: "gebein", bild: "img/gegner/grabritter.jpg", figur: "img/echtzeit/boss.webp", fuss: [0.55, 0.96], hoehe: 118, lauf: "img/echtzeit/boss-lauf.webp", laufMass: [0.5, 0.94, 0.66], hieb: "img/echtzeit/boss-hieb.webp", hiebMass: [0.5, 0.905, 0.6], ruhe: "img/echtzeit/boss-ruhe.webp", ruheMass: [0.48, 0.945, 0.91],
     lp: 520, tempo: 3.0, angriffswert: { nah: 100, fern: 0, magie: 0 }, abwehr: { nah: 85, fern: 70, magie: 50 }, r: 0.55, untot: true, boss: true,
     angriff: { name: "Knochenklinge", art: "nah", schaden: [20, 36], takt: 1.7, reich: 1.9, aushol: 0.6 } },
 };
@@ -301,14 +311,14 @@ export const MONSTER: Record<string, MonsterDef> = {
 const RABE_INFO = "Ein Diener des Rabenordens.";
 Object.assign(MONSTER, {
   /** Moorrabe: Stufe 20, 25 LP, Max Hit 4, schnell, in Schwärmen (Federgänge, Moor bei Nacht) */
-  moorrabe: { name: "Moorrabe", stufe: 20, bild: "img/echtzeit/bandit.webp", hoehe: 70, lp: 25, tempo: 4.2, angriffswert: { nah: 20, fern: 0, magie: 0 }, abwehr: { nah: 15, fern: 10, magie: 15 }, r: 0.35,
+  moorrabe: { name: "Moorrabe", familie: "rabe", stufe: 20, bild: "img/echtzeit/bandit.webp", hoehe: 70, lp: 25, tempo: 4.2, angriffswert: { nah: 20, fern: 0, magie: 0 }, abwehr: { nah: 15, fern: 10, magie: 15 }, r: 0.35,
     angriff: { name: "Sturz", art: "nah", schaden: [1, 4], takt: 1.5, reich: 1.3, aushol: 0 },
     v2: { geschick: 22, staerke: 28, defense: 15, magie: 5, ticks: 3, abwehr: { nah: 0, fern: -5, magie: 5 } }, aggroReich: 5,
     heiler: { alle: 4, anteil: 0.03, radius: 14, nur: "federmutter" } /* #178: aus dem Nest gerufen heilen sie Ravena, bis man sie erschlägt (anderswo ist keine Federmutter in der Nähe) */,
     info: "Ein schwarzer Rabe, größer als jeder Rabe sein dürfte. Wo einer ist, sind mehr.",
     drops: [{ wurf: [{ g: "splitter", chance: 50, anzahl: [1, 3] }] }, { wurf: [{ g: "rabenfedern", chance: 40 }] }] },
   /** Rabenpriester-Novize: Stufe 28, 60 LP, Max Hit 7 (Magie), schwach gegen Fernkampf; friedlich gegen Helden mit Rabenkapuze (C2) */
-  rabenpriester_novize: { name: "Novize des Rabenordens", stufe: 28, bild: "img/echtzeit/bandit.webp", hoehe: 118, lp: 60, tempo: 2.8, angriffswert: { nah: 5, fern: 0, magie: 30 }, abwehr: { nah: 20, fern: 10, magie: 35 }, r: 0.4,
+  rabenpriester_novize: { name: "Novize des Rabenordens", familie: "rabe", stufe: 28, bild: "img/echtzeit/bandit.webp", hoehe: 118, lp: 60, tempo: 2.8, angriffswert: { nah: 5, fern: 0, magie: 30 }, abwehr: { nah: 20, fern: 10, magie: 35 }, r: 0.4,
     angriff: { name: "Rabenfluch", art: "magie", schaden: [1, 7], takt: 2.5, reich: 5, aushol: 0 }, friedlichMit: ["rabenkapuze"],
     v2: { magie: 70, geschick: 10, staerke: 10, defense: 20, ticks: 5, abwehr: { nah: 0, fern: -10, magie: 20 } },
     info: "Ein junger Priester in schwarzer Kutte. Er murmelt ohne Pause – Silben, die in den Ohren kleben bleiben. " + RABE_INFO,
@@ -338,8 +348,25 @@ Object.assign(MONSTER, {
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [15, 30] }] }, { wurf: [{ g: "rabenfedern", chance: 70, anzahl: [3, 6] }, { g: "seelenlicht", chance: 20 }] },
       { wurf: [{ g: "@selten:Speer", chance: 100 / 64 }, { g: "@episch:Speer", chance: 100 / 768 }] }, { wurf: [{ g: "federsiegel", chance: 100 / 10 }] },
       { nur: "c3_kerkerschluessel", wurf: [{ g: "kerkerschluessel", chance: 100 }] }] },
+  /** Der Sandfürst (Etappe 1, Nutzer 07.12.): Anführer der Karawanenräuber in den Glutsanden, Schläger, schwach gegen Magie; Sandsturm (angezeigte Fläche, ausweichen) und ruft Karawanenräuber. Lässt den Wüstenwind fallen. */
+  sandfuerst: { name: "Der Sandfürst", stufe: 62, bild: "img/echtzeit/bandit.webp", hoehe: 135, lp: 340, tempo: 2.8, angriffswert: { nah: 65, fern: 0, magie: 0 }, abwehr: { nah: 68, fern: 58, magie: 30 }, r: 0.7, boss: true, wiederkehr: 600,
+    angriff: { name: "Räuberspeer", art: "nah", schaden: [1, 17], takt: 3, reich: 1.9, aushol: 0 },
+    v2: { staerke: 108, geschick: 72, defense: 66, magie: 20, staerkeBonus: 28, ticks: 6, abwehr: { nah: 40, fern: 20, magie: -10 } /* schwach gegen Magie */ },
+    info: "Der Anführer der Karawanenräuber. Was der Wind der Glutsande übrig lässt, trägt er am Gürtel.",
+    drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [250, 500] }] }, { wurf: [{ g: "wachtstein", chance: 60, anzahl: [2, 5] }] }, { wurf: [{ g: "@selten", chance: 100 / 8 }, { g: "@episch", chance: 100 / 40 }] },
+      { nur: "etappe1", wurf: [{ g: "wuestenwind", chance: 100 / 150 }] }] },
+  /** Der Turmmeister (Etappe 1, Nutzer 07.12.): Gelehrter auf der obersten Turmebene des Grünen Turms, Taktiker, schwach gegen Nahkampf; wechselnder Schutz (Stil wechseln) und ein geladener Zauber (unterbrechen). Lässt das Arkanum fallen. */
+  turmmeister: { name: "Der Turmmeister", stufe: 64, bild: "img/echtzeit/bandit.webp", hoehe: 140, lp: 330, tempo: 3.0, angriffswert: { nah: 0, fern: 0, magie: 62 }, abwehr: { nah: 40, fern: 55, magie: 60 }, r: 0.5, boss: true, wiederkehr: 600,
+    angriff: { name: "Funkenwurf", art: "magie", schaden: [1, 14], takt: 2.5, reich: 6, aushol: 0 },
+    v2: { magie: 105, fernkampf: 40, staerke: 40, geschick: 40, defense: 62, staerkeBonus: 30 /* Taktiker: schwächere Grundangriffe */, ticks: 5, abwehr: { nah: -10, fern: 40, magie: 45 } /* schwach gegen Nahkampf */ },
+    stile: [{ sek: 20, name: "Schutz: Magie", angriff: { name: "Funkenwurf", art: "magie", schaden: [1, 14], takt: 2.5, reich: 6, aushol: 0 }, v2: { ticks: 5, abwehr: { nah: -10, fern: 40, magie: 85 } } },
+      { sek: 20, name: "Schutz: Fernkampf", text: "dreht die Siegelringe: Der Schutz gilt jetzt gegen Pfeile!", angriff: { name: "Funkenwurf", art: "magie", schaden: [1, 14], takt: 2.5, reich: 6, aushol: 0 }, v2: { ticks: 5, abwehr: { nah: -10, fern: 85, magie: 45 } } },
+      { sek: 20, name: "Schutz: Nahkampf", text: "dreht die Siegelringe: Der Schutz gilt jetzt gegen Klingen!", angriff: { name: "Funkenwurf", art: "magie", schaden: [1, 14], takt: 2.5, reich: 6, aushol: 0 }, v2: { ticks: 5, abwehr: { nah: 70, fern: 40, magie: 45 } } }],
+    info: "Der Meister des Grünen Turms. Wer ihn schlagen will, muss lernen, wann sein Schutz gilt – und seinen Zauber rechtzeitig stören.",
+    drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [250, 500] }] }, { wurf: [{ g: "seelenlicht", chance: 50, anzahl: [3, 6] }] }, { wurf: [{ g: "@selten", chance: 100 / 8 }, { g: "@episch", chance: 100 / 40 }] },
+      { nur: "etappe1", wurf: [{ g: "arkanum", chance: 100 / 150 }] }] },
   /** Federmutter Ravena: Mini-Boss, Stufe 40, 200 LP, Max Hit 12; wechselt alle 20 s Stab, Bogen, Speer (Stilwechsel) */
-  federmutter: { name: "Federmutter Ravena", stufe: 40, bild: "img/echtzeit/bandit.webp", hoehe: 128, lp: 200, tempo: 3.0, angriffswert: { nah: 45, fern: 45, magie: 45 }, abwehr: { nah: 45, fern: 45, magie: 45 }, r: 0.45, boss: true, wiederkehr: 300,
+  federmutter: { name: "Federmutter Ravena", familie: "rabe", stufe: 40, bild: "img/echtzeit/bandit.webp", hoehe: 128, lp: 200, tempo: 3.0, angriffswert: { nah: 45, fern: 45, magie: 45 }, abwehr: { nah: 45, fern: 45, magie: 45 }, r: 0.45, boss: true, wiederkehr: 300,
     angriff: { name: "Rabenstab", art: "magie", schaden: [1, 12], takt: 2.5, reich: 5, aushol: 0 },
     v2: { magie: 60, fernkampf: 60, staerke: 60, geschick: 55, defense: 45, staerkeBonus: 35 /* #178 Taktikerin: schwächere Grundangriffe */, ticks: 5, abwehr: { nah: 35, fern: -5, magie: 35 } /* #178: schwach gegen Fernkampf */ },
     stile: [{ sek: 20, name: "Stab", angriff: { name: "Rabenstab", art: "magie", schaden: [1, 12], takt: 2.5, reich: 5, aushol: 0 }, v2: { ticks: 5 } },
@@ -415,13 +442,13 @@ Object.assign(MONSTER, {
     angriff: { name: "Wachtschwert", art: "nah", schaden: [1, 9], takt: 2.5, reich: 1.6, aushol: 0 },
     v2: { staerke: 80, geschick: 55, defense: 45, magie: 10, ticks: 5, abwehr: { nah: 20, fern: 15, magie: 0 } },
     info: "Ein Wachtmann in grauem Wappenrock, das Wappen abgerissen. Er hat die Wacht verlassen – und verteidigt jetzt nur noch sich selbst.",
-    drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [10, 22] }] }, { wurf: [{ g: "barren_eisen", chance: 15 }] }, { wurf: [{ g: "heiltrank", chance: 8 }] }, { wurf: [{ g: "@selten:Schwert", chance: 100 / 128 }] }] },
+    drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [10, 22] }] }, { wurf: [{ g: "barren_eisen", chance: 15 }] }, { wurf: [{ g: "heiltrank", chance: 8 }] }, { wurf: [{ g: "@selten:Schwert", chance: 100 / 128 }] }, ...WACHT_AMULETT] },
   /** Deserteur mit Armbrust: Stufe 44, Fernkampf */
   deserteur_armbrust: { name: "Deserteur", stufe: 44, bild: "img/echtzeit/bandit.webp", hoehe: 120, lp: 75, tempo: 3.0, angriffswert: { nah: 10, fern: 50, magie: 0 }, abwehr: { nah: 35, fern: 45, magie: 30 }, r: 0.4,
     angriff: { name: "Bolzen", art: "fern", schaden: [1, 10], takt: 3, reich: 6, aushol: 0 },
     v2: { fernkampf: 90, geschick: 30, staerke: 20, defense: 40, magie: 10, ticks: 6, abwehr: { nah: 5, fern: 20, magie: 0 } },
     info: "Ein Wachtmann mit schwerer Armbrust. Er lädt langsam – aber er trifft.",
-    drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [10, 22] }] }, { wurf: [{ g: "barren_eisen", chance: 15 }] }, { wurf: [{ g: "heiltrank", chance: 8 }] }, { wurf: [{ g: "@selten:Armbrust", chance: 100 / 128 }] }] },
+    drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [10, 22] }] }, { wurf: [{ g: "barren_eisen", chance: 15 }] }, { wurf: [{ g: "heiltrank", chance: 8 }] }, { wurf: [{ g: "@selten:Armbrust", chance: 100 / 128 }] }, ...WACHT_AMULETT] },
   /** Tjark Sölde: Anführer der Deserteure (E3, „besiegen“) – wie Rotmantel: Rundumschlag, ruft seine Leute, trinkt */
   tjark: { name: "Tjark Sölde", stufe: 46, bild: "img/echtzeit/bandit.webp", hoehe: 128, lp: 220, tempo: 3.2, angriffswert: { nah: 55, fern: 0, magie: 0 }, abwehr: { nah: 55, fern: 50, magie: 35 }, r: 0.5, boss: true, wiederkehr: 600,
     angriff: { name: "Zweihänder", art: "nah", schaden: [1, 13], takt: 3, reich: 1.9, aushol: 0 },
@@ -624,7 +651,7 @@ Object.assign(MONSTER, {
     angriff: { name: "Keulenhieb", art: "nah", schaden: [1, 15], takt: 3, reich: 1.9, aushol: 0 }, spezial: { name: "Felsbrocken", reich: 6, laden: 1.5, radius: 1.5, schaden: [8, 16], alle: 12, art: "nah" },
     v2: { staerke: 110, geschick: 45, defense: 65, magie: 5, ticks: 6, abwehr: { nah: 20, fern: 15, magie: -10 } },
     info: "Ein Troll aus Stein und Moos. Wer ihm zu lange zusieht, bekommt einen Felsbrocken.",
-    drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [25, 45] }] }, { wurf: [{ g: "erz_splittereisen", chance: 20, anzahl: [1, 3] }, { g: "erz_ureisen", chance: 6 }] }, { wurf: [{ g: "@selten", chance: 100 / 80 }, { g: "@episch", chance: 100 / 600 }] }] },
+    drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [25, 45] }] }, { wurf: [{ g: "erz_splittereisen", chance: 20, anzahl: [1, 3] }, { g: "erz_ureisen", chance: 6 }] }, { wurf: [{ g: "@selten", chance: 100 / 80 }, { g: "@episch", chance: 100 / 600 }] }, ...TROLLZAHN_AMULETT] },
   /* ───── #160 (Block H): die drei Hüter der Hochlande (Bosse nach #116, Mechaniken in shared/bosse.ts) und ihre Helfer – Dreieck aus stark und schwach (widerstand).
      Werte der starken Fassung; Stufe nach den Boss-Regeln (#175) aus den Werten (kampfwerte.ts gegnerStufe): 150–200. Die Quest-Fassung (H4) ist schwächer (QUEST_MILDE in bosse.ts). Rüstung der Stufe 70 nur in der starken Fassung: der letzte Wurf (stark) – insgesamt 1 : 75 je Sieg, welches Teil gleich verteilt (Entscheidung des Nutzers, #160). Modelle vorerst Platzhalter (#159). ───── */
   /** Grumhold: uralter Bergtroll in der Trollhalle – Steinhaut (Nahkampf −50 %), schwach gegen Magie; Stampf-Ring, Felsbrocken, bei halbem Leben zwei Felsbrocken-Wächter, die ihn heilen */
@@ -752,6 +779,8 @@ export const BEUTE_TABELLE: Record<string, Partial<Record<"selten" | "episch" | 
   federmutter: { selten: ["mondkurzbogen", "mondlangbogen", "jaegerkapuze_selten", "jaegerwams_selten"], legendaer: ["mondlangbogen_legendaer", "mondkurzbogen_legendaer", "jaegerkapuze_legendaer"] },
   hochlandbaer: { selten: ["jaegerwams_selten", "jaegerhose_selten", "eidzweihaender"], legendaer: ["jaegerwams_legendaer", "jaegerhose_legendaer", "eidzweihaender_legendaer"] },
   wrackkapitaen: { selten: ["eidschwert", "eiddolch", "sternarmbrust"], episch: ["eidschwert_episch", "sternarmbrust_episch", "jaegerkapuze_episch"], legendaer: ["eidschwert_legendaer", "sternarmbrust_legendaer", "eiddolch_legendaer"] },
+  sandfuerst: { selten: ["sterndorn", "eiddolch", "jaegerwams_selten"], episch: ["sterndorn_episch", "eiddolch_episch", "jaegerwams_episch"] },
+  turmmeister: { selten: ["sternenszepter", "magierrobe_selten", "magierkapuze_selten"], episch: ["sternenszepter_episch", "magierrobe_episch", "magierkapuze_episch"] },
   turmwaechter: { selten: ["sternarmbrust", "eisenwacht", "sternenszepter"], episch: ["sternarmbrust_episch", "sternenszepter_episch", "eisenwacht_episch"], legendaer: ["sternarmbrust_legendaer", "eisenwacht_legendaer", "eisenwachthelm_legendaer"] },
   frostwolf: { selten: ["jaegerkapuze_selten", "jaegerhose_selten"], legendaer: ["jaegerkapuze_legendaer", "jaegerwams_legendaer"] },
   drakling: { selten: ["eisenwacht", "eidschwert", "mondkurzbogen"], episch: ["eisenwacht_episch", "eisenbeinschienen_episch", "eidschwert_episch"], legendaer: ["eisenwacht_legendaer", "eidschwert_legendaer"] },
@@ -773,3 +802,13 @@ for (const [art, M] of Object.entries(MONSTER)) for (const d of M.drops || []) {
     if (!teile || !teile.length) throw new Error(`BEUTE_TABELLE: ${art} hat keine Teile für ${s}`);
     return teile.map((g) => ({ ...w, g, chance: w.chance / teile.length })); }); }
 for (const art of Object.keys(BEUTE_TABELLE)) if (!MONSTER[art]) throw new Error("BEUTE_TABELLE: unbekannter Gegner " + art);
+
+/* Etappe 1 (Nutzer 02.12., über die Leitstelle): Schmuck nur als Drop, erst mit dem Etappe-1-Schalter.
+   Bernsteinamulett (T1) vom Banditen-Späher, Rabenanhänger (T50) von den Akoluthen, Hafenanhänger (T50, Reise nach Kielmund) von den Strandräubern,
+   Berserker-Amulett (T50) von Tjark Sölde – passt zum Söldner, der im Nahkampf alles auf eine Karte setzt. */
+if (etappeIrgendwo(1)) for (const [art, g, n] of [["bandit_spaeher", "amulett_bernstein", 150], ["rabenpriester_akoluth", "rabenanhaenger", 200], ["rabenpriester_akoluth_speer", "rabenanhaenger", 200],
+  ["strandraeuber_saebel", "hafenanhaenger", 150], ["strandraeuber_armbrust", "hafenanhaenger", 150], ["tjark", "amulett_berserker", 50],
+  /* Nischenwaffen (Nutzer 07.12.): Mondsichel von den Rabenpriester-Akolythen 1 : 250, Eisenwacht-Schildbogen von Tjark 1 : 200 (Wüstenwind und Arkanum fallen bei den neuen Bossen) */
+  ["rabenpriester_akoluth", "mondsichel", 250], ["rabenpriester_akoluth_speer", "mondsichel", 250], ["tjark", "eisenwacht_schildbogen", 200],
+  /* mythisch (Freigabe 03.12.): wie die übrigen mythischen Boss-Drops 1 : 400 je Sieg */ ["oberster_rabenpriester", "federamulett", 400], ["tjark", "soeldnerring", 400]] as const) {
+  const M = MONSTER[art]; if (!M) throw new Error("Etappe-1-Schmuck: Gegner fehlt " + art); M.drops = [...(M.drops || []), { nur: "etappe1", wurf: [{ g, chance: 100 / n }] }]; }

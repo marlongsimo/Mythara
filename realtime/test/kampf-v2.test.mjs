@@ -4,7 +4,7 @@
  * und viele Duelle Held Level 1 gegen Bandit Level 1 je Waffe und Stil (Siegquote, Dauer, Trefferquoten).
  * Aufruf: node test/kampf-v2.test.mjs   (nach node build.mjs)
  */
-import { fels, karteJetzt, Sim, KARTEN, FEIN, setzeKarte, STAERKE, MONSTER, kampfwerte, xpFuer, levelAus, heldenlevel, maxLp, startAusruestung, trefferChance, NULL_XP, schadenWurf, maxHit, maxHitMagie, gegnerWerte, STILE, SKILLS } from "./sim.gebaut.mjs";
+import { fels, karteJetzt, Sim, KARTEN, FEIN, setzeKarte, STAERKE, MONSTER, kampfwerte, xpFuer, levelAus, heldenlevel, maxLp, startAusruestung, trefferChance, NULL_XP, schadenWurf, maxHit, maxHitMagie, gegnerWerte, STILE, SKILLS, TICK as T } from "./sim.gebaut.mjs";
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
 const nah = (a, b) => Math.abs(a - b) < 1e-9, NULL = { ...NULL_XP };
 
@@ -49,13 +49,13 @@ function duell(seed, waffe, stil) {
 }
 /* Tick-Takt: alle Angriffe fallen auf ganze 0,5 s, Abstand = Takt */
 { const { s, b, h } = duell(3, "schwert", 1); s.eingabe({ t: "ziel", id: b.id }, h.id); const zeitH = [], zeitB = [];
-  for (let i = 0; i < 20 * 20 && !b.tot && !h.tot; i++) { s.schritt(); for (const e of s.zustand().ev) if (e.a === "hieb") (e.id === h.id ? zeitH : zeitB).push(s.tick); }
-  const aufTick = (l) => l.every((t) => t % 10 === 0), abst = (l) => l.slice(1).map((t, i) => (t - l[i]) / 20);
+  for (let i = 0; i < 20 * T && !b.tot && !h.tot; i++) { s.schritt(); for (const e of s.zustand().ev) if (e.a === "hieb") (e.id === h.id ? zeitH : zeitB).push(s.tick); }
+  const aufTick = (l) => l.every((t) => t % (T / 2) === 0), abst = (l) => l.slice(1).map((t, i) => (t - l[i]) / T);
   check(zeitH.length > 3 && aufTick(zeitH) && aufTick(zeitB), `Alle Angriffe fallen auf einen Kampf-Tick (0,5 s): Held ${zeitH.length}, Bandit ${zeitB.length} Angriffe`);
   check(abst(zeitH).every((d) => d === 2) && abst(zeitB).every((d) => d === 2), `Takt: Schwert alle 2,0 s (4 Ticks) · Dolch alle 2,0 s (4 Ticks) – ${[...new Set(abst(zeitH))].join("/")} s · ${[...new Set(abst(zeitB))].join("/")} s`); }
 /* Aggro: höchstens 15 Minuten, dann erst wieder nach 20 Feldern Abstand (oder neuem Betreten der Region) */
 { const { s, b, h } = duell(5, "schwert", 1); h.x = b.x - 3; h.y = b.y; b.wach = false; b.zielId = 0;
-  const greiftAn = (sek) => { for (let i = 0; i < sek * 20; i++) { s.schritt(); s.zustand(); if (b.zielId === h.id) return true; } return false; };
+  const greiftAn = (sek) => { for (let i = 0; i < sek * T; i++) { s.schritt(); s.zustand(); if (b.zielId === h.id) return true; } return false; };
   check(greiftAn(3), "Ein Held in Aggro-Reichweite wird angegriffen");
   b.zielId = 0; b.wach = false; b.pfad = []; b.x = b.heim.x; b.y = b.heim.y; h.x = b.x - 3; h.lp = h.max; h.aggroZeit = 15 * 60;
   check(!greiftAn(4), "Nach 15 Minuten am selben Ort greift der Bandit nicht mehr von selbst an");
@@ -63,7 +63,7 @@ function duell(seed, waffe, stil) {
   b.zielId = 0; b.wach = false; b.pfad = []; b.lp = b.max; b.x = b.heim.x; b.y = b.heim.y; h.aggroZeit = 15 * 60; h.x = b.x - 24; s.schritt(); h.x = b.x - 3; h.lp = h.max;
   check(greiftAn(4), `20 Felder weg und zurück: der Zähler beginnt neu, der Bandit greift wieder an (Zähler ${(h.aggroZeit ?? 0).toFixed(1)} s)`); }
 /* Autoangriff und Hinlaufen: an = wer mich angreift, bekommt Antwort; aus = nur angeklickte Gegner; Gegner anklicken = hinlaufen und angreifen */
-{ const hiebe = (s, id, sek) => { let n = 0; for (let i = 0; i < sek * 20; i++) { s.schritt(); for (const e of s.zustand().ev) if (e.a === "hieb" && e.id === id) n++; } return n; };
+{ const hiebe = (s, id, sek) => { let n = 0; for (let i = 0; i < sek * T; i++) { s.schritt(); for (const e of s.zustand().ev) if (e.a === "hieb" && e.id === id) n++; } return n; };
   { const { s, b, h } = duell(11, "schwert", 1); b.zielId = h.id; b.wach = true; check(hiebe(s, h.id, 4) > 0, "Autoangriff an (Standard): der Bandit greift an, der Held schlägt zurück"); }
   { const { s, b, h } = duell(11, "schwert", 1); s.eingabe({ t: "auto", an: false }, h.id); b.zielId = h.id; b.wach = true; check(hiebe(s, h.id, 4) === 0 && b.zielId === h.id, "Autoangriff aus: der Held steht still, obwohl er angegriffen wird");
     s.eingabe({ t: "ziel", id: b.id }, h.id); check(hiebe(s, h.id, 4) > 0, "… bis man den Gegner antippt"); }
@@ -71,37 +71,37 @@ function duell(seed, waffe, stil) {
     const x0 = h.x; s.eingabe({ t: "ziel", id: b.id }, h.id); const n = hiebe(s, h.id, 8);
     check(h.x > x0 + 5 && n > 0, `Gegner 8 Felder weit angetippt: der Held läuft hin (${(h.x - x0).toFixed(1)} Felder) und greift in Reichweite an (${n} Hiebe)`); }
   { const { s, b, h } = duell(13, "bogen", 1); s.eingabe({ t: "auto", an: false }, h.id); h.x = b.x - 12; b.zielId = 0; b.wach = false; h.aggroZeit = 15 * 60; const x0 = h.x;
-    s.eingabe({ t: "ziel", id: b.id }, h.id); let d = 0, gelaufen = 0; for (let i = 0; i < 8 * 20 && !d; i++) { s.schritt(); for (const e of s.zustand().ev) if (e.a === "hieb" && e.id === h.id) { d = Math.hypot(b.x - h.x, b.y - h.y); gelaufen = h.x - x0; } }
+    s.eingabe({ t: "ziel", id: b.id }, h.id); let d = 0, gelaufen = 0; for (let i = 0; i < 8 * T && !d; i++) { s.schritt(); for (const e of s.zustand().ev) if (e.a === "hieb" && e.id === h.id) { d = Math.hypot(b.x - h.x, b.y - h.y); gelaufen = h.x - x0; } }
     check(gelaufen > 3 && d < 6.3 && d > 4.5, `Bogen: läuft nur bis in Schussweite und schießt dann (${gelaufen.toFixed(1)} Felder gelaufen, erster Schuss aus ${d.toFixed(1)} Feldern, Reichweite 6)`); }
   { const { s, b, h } = duell(14, "schwert", 1); h.x = b.x - 8; s.eingabe({ t: "ziel", id: b.id }, h.id); s.schritt(); s.eingabe({ t: "lauf", x: h.x - 3, y: h.y }, h.id); for (let i = 0; i < 40; i++) s.schritt();
     check(h.zielId === 0 && h.x < b.x - 8, "Wegklicken (laufen) bricht den Angriff ab"); } }
 { const s2 = Sim.welt(9, undefined, true), h2 = s2.nach(s2.beitreten("schildwaechter", 0, { x: 50, y: 50 }, kampfwerte(NULL, startAusruestung("schwert"))));
-  for (let i = 0; i < 40; i++) s2.schritt(); check(h2.aggroZeit > 1.5 && h2.aggroZeit < 2.5, `Neues Betreten der Region: der Zähler beginnt bei 0 (${h2.aggroZeit.toFixed(2)} s nach 2 s)`); }
+  for (let i = 0; i < 2 * T; i++) s2.schritt(); check(h2.aggroZeit >= 1.5 - 1e-9 && h2.aggroZeit < 2.5, /* im Tick-Takt zählt der erste Tick als Anker: nach 2 s genau 1,5 s */ `Neues Betreten der Region: der Zähler beginnt bei 0 (${h2.aggroZeit.toFixed(2)} s nach 2 s)`); }
 /* Sprint im Kampfgebiet: der Server rechnet Tempo und Ausdauer selbst (shared/sprint.ts) */
-{ const weg = (an) => { const { s, b, h } = duell(41, "schwert", 1); b.x = b.heim.x = b.x + 80; const x0 = h.x; s.eingabe({ t: "sprint", an, wert: 100 }, h.id); const y0 = h.y; s.eingabe({ t: "richtung", x: 0, y: 1 }, h.id); for (let i = 0; i < 20; i++) s.schritt(); return { weg: h.y - y0, z: s.zustand(h.id).ich.ausdauer }; };
+{ const weg = (an) => { const { s, b, h } = duell(41, "schwert", 1); b.x = b.heim.x = b.x + 80; const x0 = h.x; s.eingabe({ t: "sprint", an, wert: 100 }, h.id); const y0 = h.y; s.eingabe({ t: "richtung", x: 0, y: 1 }, h.id); for (let i = 0; i < T; i++) s.schritt(); return { weg: h.y - y0, z: s.zustand(h.id).ich.ausdauer }; };
   const n = weg(false), sp = weg(true);
   check(Math.abs(n.weg - 2) < 0.01 && Math.abs(sp.weg - 4) < 0.01 && sp.z && sp.z[1] === 1 && sp.z[0] < 100 && n.z[0] === 100, `Felder: Gehen 1 Feld je Tick, Sprint 2 (${n.weg.toFixed(2)} → ${sp.weg.toFixed(2)} Felder in 1 s), Ausdauer ${sp.z && sp.z[0]} %, Zustand meldet sie`); }
 /* Die angelegte Waffe bestimmt die Kampfart – nicht die Startwaffe: Bogen aufheben = Pfeile, Zweihänder = Nahkampf mit 4 Ticks */
 { const kb = kampfwerte(NULL, { waffe: "jagdbogen" }), kz = kampfwerte(NULL, { waffe: "eidzweihaender" }), kd = kampfwerte(NULL, { waffe: "eiddolch_episch" });
-  const { s, b, h } = duell(81, "schwert", 1); s.kampfwerteSetzen(h.id, kb); h.x = b.x - 5; b.wach = false; s.eingabe({ t: "ziel", id: b.id }, h.id); let pfeil = false; for (let i = 0; i < 6 * 20 && !pfeil; i++) { s.schritt(); pfeil = s.geschosse.some((g) => g.von === h.id); }
+  const { s, b, h } = duell(81, "schwert", 1); s.kampfwerteSetzen(h.id, kb); h.x = b.x - 5; b.wach = false; s.eingabe({ t: "ziel", id: b.id }, h.id); let pfeil = false; for (let i = 0; i < 6 * T && !pfeil; i++) { s.schritt(); pfeil = s.geschosse.some((g) => g.von === h.id); }
   check(kb.waffe.art === "fern" && pfeil && kz.waffe.art === "nah" && kz.waffe.ticks === 7 && kd.waffe.ticks === 3, `Angelegte Waffe zählt: Schwert-Held mit Bogen schießt Pfeile (${pfeil}), Zweihänder Nahkampf 7 Ticks, Eiddolch (episch) 3 Ticks`); }
 /* Eigene Helden bekommen keine alten EP und Stufen (früher: „Aufstieg auf Stufe 5“ im ersten Kampf und dabei volles Leben) */
-{ const { s, b, h } = duell(72, "schwert", 2); s.kampfwerteSetzen(h.id, kampfwerte({ ...NULL, geschick: xpFuer(30), staerke: xpFuer(30), defense: xpFuer(30) }, startAusruestung("schwert"), 2)); /* stark genug, um sicher zu gewinnen */ const ev = [];  s.eingabe({ t: "ziel", id: b.id }, h.id); for (let i = 0; i < 30 * 20 && !b.tot && !h.tot; i++) { s.schritt(); for (const e of s.zustand().ev) ev.push(e); }
+{ const { s, b, h } = duell(72, "schwert", 2); s.kampfwerteSetzen(h.id, kampfwerte({ ...NULL, geschick: xpFuer(30), staerke: xpFuer(30), defense: xpFuer(30) }, startAusruestung("schwert"), 2)); /* stark genug, um sicher zu gewinnen */ const ev = [];  s.eingabe({ t: "ziel", id: b.id }, h.id); for (let i = 0; i < 30 * T && !b.tot && !h.tot; i++) { s.schritt(); for (const e of s.zustand().ev) ev.push(e); }
   const vor = h.lp; for (let i = 0; i < 4; i++) s.schritt(); check(b.tot && !h.tot && !ev.some((e) => e.a === "stufe" || e.a === "ep") && h.lp === vor, `Bandit besiegt: kein alter EP-Aufstieg, Leben bleibt (${h.lp} / ${h.max})`); }
 /* Felder und Schräge: schräg kostet wie gerade, Nahkampf nur von N/O/S/W, Fernkampf nach Feldabstand */
 { const mitteOk = (w) => Math.abs(w.x % 1 - 0.5) < 1e-6 && Math.abs(w.y % 1 - 0.5) < 1e-6, F = Math.floor;
   { const { s, b, h } = duell(51, "schwert", 1); b.x = b.heim.x += 80; for (let i = 0; i < 12; i++) s.schritt(); const x0 = h.x, y0 = h.y;
-    s.eingabe({ t: "richtung", x: 1, y: 1 }, h.id); for (let i = 0; i < 20; i++) s.schritt(); s.eingabe({ t: "richtung", x: 0, y: 0 }, h.id); for (let i = 0; i < 12; i++) s.schritt();
+    s.eingabe({ t: "richtung", x: 1, y: 1 }, h.id); for (let i = 0; i < T; i++) s.schritt(); s.eingabe({ t: "richtung", x: 0, y: 0 }, h.id); for (let i = 0; i < 12; i++) s.schritt();
     check(mitteOk(h) && Math.abs(h.x - x0 - (h.y - y0)) < 1e-6 && h.x - x0 >= 2 && h.x - x0 <= 3, `Schräg gehen: ${(h.x - x0).toFixed(0)} Felder schräg in gut 1 s (wie gerade), danach steht der Held auf einer Feldmitte`); }
   { const { s, b, h } = duell(52, "schwert", 1); s.eingabe({ t: "auto", an: false }, h.id); b.aggroReichSperre = true; b.zielId = 0; b.wach = false; h.aggroZeit = 15 * 60;
     b.x = b.heim.x = 112.5; b.y = b.heim.y = 6.5; h.x = 111.5; h.y = 5.5; for (let i = 0; i < 2; i++) s.schritt();
-    s.eingabe({ t: "ziel", id: b.id }, h.id); const lagen = []; for (let i = 0; i < 6 * 20; i++) { s.schritt(); for (const e of s.zustand().ev) if (e.a === "hieb" && e.id === h.id) lagen.push([F(h.x) - F(b.x), F(h.y) - F(b.y)]); }
+    s.eingabe({ t: "ziel", id: b.id }, h.id); const lagen = []; for (let i = 0; i < 6 * T; i++) { s.schritt(); for (const e of s.zustand().ev) if (e.a === "hieb" && e.id === h.id) lagen.push([F(h.x) - F(b.x), F(h.y) - F(b.y)]); }
     check(lagen.length > 0 && lagen.every(([dx, dy]) => Math.abs(dx) + Math.abs(dy) === 1), `Nahkampf schräg daneben: der Held tritt erst auf ein Feld N/O/S/W und schlägt dann (${lagen.length} Hiebe, Lagen ${JSON.stringify([...new Set(lagen.map(String))])})`); }
-  { const { s, b, h } = duell(53, "schwert", 1); const lagen = []; s.eingabe({ t: "ziel", id: b.id }, h.id); for (let i = 0; i < 15 * 20 && !b.tot && !h.tot; i++) { s.schritt(); for (const e of s.zustand().ev) if (e.a === "hieb" && e.id === b.id) lagen.push([F(h.x) - F(b.x), F(h.y) - F(b.y)]); }
+  { const { s, b, h } = duell(53, "schwert", 1); const lagen = []; s.eingabe({ t: "ziel", id: b.id }, h.id); for (let i = 0; i < 15 * T && !b.tot && !h.tot; i++) { s.schritt(); for (const e of s.zustand().ev) if (e.a === "hieb" && e.id === b.id) lagen.push([F(h.x) - F(b.x), F(h.y) - F(b.y)]); }
     check(lagen.length > 0 && lagen.every(([dx, dy]) => Math.abs(dx) + Math.abs(dy) === 1), `Der Bandit schlägt ebenfalls nur von N/O/S/W (${lagen.length} Hiebe)`); }
   { const { s, b, h } = duell(54, "bogen", 1); s.eingabe({ t: "auto", an: false }, h.id); b.aggroReichSperre = true; b.zielId = 0; b.wach = false; h.aggroZeit = 15 * 60;
     b.x = b.heim.x = 112.5; b.y = b.heim.y = 6.5; h.x = 104.5; h.y = 2.5; for (let i = 0; i < 2; i++) s.schritt(); s.eingabe({ t: "ziel", id: b.id }, h.id); let erst = null;
-    for (let i = 0; i < 6 * 20 && !erst; i++) { s.schritt(); for (const e of s.zustand().ev) if (e.a === "hieb" && e.id === h.id) erst = Math.max(Math.abs(F(h.x) - F(b.x)), Math.abs(F(h.y) - F(b.y))); }
+    for (let i = 0; i < 6 * T && !erst; i++) { s.schritt(); for (const e of s.zustand().ev) if (e.a === "hieb" && e.id === h.id) erst = Math.max(Math.abs(F(h.x) - F(b.x)), Math.abs(F(h.y) - F(b.y))); }
     check(erst === 6, `Bogen: schießt ab Feldabstand 6 (max(|dx|, |dy|)), auch schräg – erster Schuss aus ${erst} Feldern`); }
   /* Safespot: hinter einer langen Wand (mehr als 4 Felder Umweg) bleibt der Gegner stehen; hinter einem einzelnen Hindernis geht er kurz drumherum */
   { const frei = (i0, j0) => { for (let j = j0 - 6; j <= j0 + 6; j++) for (let i = i0 - 3; i <= i0 + 3; i++) if (fels(i, j)) return false; return true; };
@@ -109,18 +109,18 @@ function duell(seed, waffe, stil) {
       const { s, b, h } = duell(60 + Number(lang), "schwert", 1), KS = karteJetzt(); let p = null; for (let j = 20; j < KS.KH - 20 && !p; j++) for (let i = 20; i < KS.KB - 20 && !p; i++) if (frei(i, j)) p = { i, j };
       const wand = []; for (let d = lang ? -4 : 0; d <= (lang ? 4 : 0); d++) { const k = (p.j + d) * KS.KB + p.i; wand.push(k); KS.FELS[k] = 1; }
       s.eingabe({ t: "auto", an: false }, h.id); b.x = b.heim.x = p.i + 1.5; b.y = b.heim.y = p.j + 0.5; h.x = p.i - 0.5; h.y = p.j + 0.5; b.zielId = h.id; b.wach = true;
-      let hiebe = 0; const x0 = b.x, y0 = b.y; for (let i = 0; i < 8 * 20; i++) { s.schritt(); b.zielId = h.id; for (const e of s.zustand().ev) if (e.a === "hieb" && e.id === b.id) hiebe++; }
+      let hiebe = 0; const x0 = b.x, y0 = b.y; for (let i = 0; i < 8 * T; i++) { s.schritt(); b.zielId = h.id; for (const e of s.zustand().ev) if (e.a === "hieb" && e.id === b.id) hiebe++; }
       for (const k of wand) KS.FELS[k] = 0;
       check(lang ? hiebe === 0 && Math.abs(b.x - x0) <= 1 : hiebe > 0, `${text} (${hiebe} Hiebe, Bandit ${(b.x - x0).toFixed(1)}/${(b.y - y0).toFixed(1)} Felder bewegt)`); } } }
 
 /* Lebensregeneration: 1 LP je 100 Game-Ticks (50 s) */
-{ const { s, b, h } = duell(31, "schwert", 1); b.x = b.heim.x = b.x + 60; h.lp = 5; let t = 0; const lp0 = h.lp; for (; t < 151 * 20; t++) s.schritt();
+{ const { s, b, h } = duell(31, "schwert", 1); b.x = b.heim.x = b.x + 60; h.lp = 5; let t = 0; const lp0 = h.lp; for (; t < 151 * T; t++) s.schritt();
   check(h.lp === lp0 + 3, `Regeneration: in 151 s genau 3 LP (5 → ${h.lp}), also 1 LP je 50 s`); }
 /* XP nach Stil (v3): je abgezogenem LP die Raten des Stils, dazu 1,33 LP-XP; Bruchteile bleiben als Rest, gebucht werden ganze XP; ein Block gibt keine Defense-XP */
 for (const [waffe, stil, soll] of [["schwert", 0, { geschick: 4 }], ["schwert", 1, { geschick: 4 / 3, staerke: 4 / 3, defense: 4 / 3 }], ["schwert", 2, { staerke: 4 }], ["schwert", 3, { defense: 4 }],
   ["bogen", 0, { fernkampf: 4 }], ["bogen", 1, { fernkampf: 4 }], ["bogen", 2, { fernkampf: 2, defense: 2 }], ["stab", 0, { magie: 2 }], ["stab", 1, { magie: 2 }], ["stab", 2, { magie: 4 / 3, defense: 1 }]]) {
   const { s, b, h } = duell(21, waffe, stil); s.eingabe({ t: "ziel", id: b.id }, h.id); let abgezogen = 0, bloecke = 0;
-  for (let i = 0; i < 120 * 20 && !b.tot && !h.tot; i++) { h.lp = h.max; s.schritt(); for (const e of s.zustand().ev) { if (e.a === "schaden" && e.id === b.id) abgezogen += e.n; if (e.a === "block" && e.id === h.id) bloecke++; } }
+  for (let i = 0; i < 120 * T && !b.tot && !h.tot; i++) { h.lp = h.max; s.schritt(); for (const e of s.zustand().ev) { if (e.a === "schaden" && e.id === b.id) abgezogen += e.n; if (e.a === "block" && e.id === h.id) bloecke++; } }
   const x = s.xpAbholen(h.id) || NULL, echt = Math.min(b.max, abgezogen), ok = SKILLS.every((k) => x[k] === Math.floor(echt * ((soll[k] || 0) + (k === "lp" ? 4 / 3 : 0)) + 1e-9));
   check(ok && echt > 0, `XP ${waffe} Stil ${stil} (${STILE[waffe === "schwert" ? "nah" : waffe === "bogen" ? "fern" : "magie"][stil].name}): ${JSON.stringify(x)} für ${echt} abgezogene LP, ${bloecke} Blocks ohne XP`); }
 /* viele Duelle: Siegquote */
@@ -128,8 +128,8 @@ const ergebnis = [];
 for (const [waffe, stil] of [["schwert", 0], ["schwert", 1], ["schwert", 2], ["schwert", 3], ["bogen", 0], ["bogen", 1], ["bogen", 2], ["stab", 0], ["stab", 1], ["stab", 2]]) {
   let siege = 0, dauer = 0, rest = 0, tH = 0, aH = 0, tB = 0, aB = 0; const N = 120;
   for (let seed = 1; seed <= N; seed++) { const { s, b, h } = duell(seed * 7 + stil, waffe, stil); s.eingabe({ t: "ziel", id: b.id }, h.id); let t = 0;
-    for (; t < 150 * 20 && !b.tot && !h.tot; t++) { s.schritt(); for (const e of s.zustand().ev) { if (e.id === b.id && (e.a === "schaden" || e.a === "block")) { aH++; if (e.a === "schaden") tH++; } if (e.id === h.id && (e.a === "schaden" || e.a === "block")) { aB++; if (e.a === "schaden") tB++; } } }
-    if (b.tot) { siege++; dauer += t / 20; rest += h.lp / h.max; } }
+    for (; t < 150 * T && !b.tot && !h.tot; t++) { s.schritt(); for (const e of s.zustand().ev) { if (e.id === b.id && (e.a === "schaden" || e.a === "block")) { aH++; if (e.a === "schaden") tH++; } if (e.id === h.id && (e.a === "schaden" || e.a === "block")) { aB++; if (e.a === "schaden") tB++; } } }
+    if (b.tot) { siege++; dauer += t / T; rest += h.lp / h.max; } }
   ergebnis.push({ waffe, stil, siege: siege / N, dauer: dauer / Math.max(1, siege), rest: rest / Math.max(1, siege), qH: tH / Math.max(1, aH), qB: tB / Math.max(1, aB) }); }
 console.log("    Waffe   Stil  Siege   Dauer  LP übrig  Held trifft  Bandit trifft");
 for (const e of ergebnis) console.log(`    ${e.waffe.padEnd(7)} ${e.stil}    ${(e.siege * 100).toFixed(0).padStart(3)} %  ${e.dauer.toFixed(1).padStart(5)} s  ${(e.rest * 100).toFixed(0).padStart(4)} %     ${(e.qH * 100).toFixed(0).padStart(3)} %        ${(e.qB * 100).toFixed(0).padStart(3)} %`);
@@ -138,7 +138,7 @@ for (const e of ergebnis) console.log(`    ${e.waffe.padEnd(7)} ${e.stil}    ${(
 /* Geschossart für die Darstellung (alle Spieler sehen dasselbe): Armbrust → Bolzen, Bogen → Pfeil, Stab → Zauber */
 { const armbrust = kampfwerte(NULL, { waffe: "sternarmbrust_gewoehnlich" }, 0), bogen = kampfwerte(NULL, { waffe: "jagdbogen" }, 0), stab = kampfwerte(NULL, { waffe: "hirtenstab" }, 0);
   check(armbrust.waffe.geschoss === "bolzen" && bogen.waffe.geschoss === "pfeil" && stab.waffe.geschoss === undefined, "Geschossart nach der Waffe: Armbrust Bolzen, Bogen Pfeil, Stab ohne (Zauber)");
-  const arten = (waffe, kw) => { const { s, b, h } = duell(77, waffe, 0); h.kw = kw; s.eingabe({ t: "ziel", id: b.id }, h.id); const a = new Set(); for (let i = 0; i < 12 * 20 && !b.tot; i++) { s.schritt(); for (const g of s.zustand().g) a.add(g[3]); } return [...a].join(","); };
+  const arten = (waffe, kw) => { const { s, b, h } = duell(77, waffe, 0); h.kw = kw; s.eingabe({ t: "ziel", id: b.id }, h.id); const a = new Set(); for (let i = 0; i < 12 * T && !b.tot; i++) { s.schritt(); for (const g of s.zustand().g) a.add(g[3]); } return [...a].join(","); };
   const ab = arten("bogen", kampfwerte(NULL, { waffe: "sternarmbrust_gewoehnlich" }, 0)), bb = arten("bogen", bogen), sb = arten("stab", stab);
   check(ab === "bolzen" && bb === "pfeil" && sb === "blitz", `Der Server schickt die Art mit: Armbrust „${ab}“, Bogen „${bb}“, Stab „${sb}“`); }
 console.log(f ? `${f} Prüfung(en) fehlgeschlagen` : "Kampfregeln v3: alles in Ordnung"); process.exit(f ? 1 : 0);

@@ -39,7 +39,7 @@ export const QUEST_C2: QuestDef = {
   logNeu: "Mutter Hedda hat Ebbo bei sich aufgenommen und hört ihm seit zwei Nächten zu. Sie hat etwas herausgehört.",
   logAngeboten: "Mutter Hedda in Rabenmoor wartet mit dem Wachs und einem Lied, das man nicht mitsingen soll.",
   logAbgabe: "Federmutter Ravena ist gefallen, die Gruft auf Aschenwerth steht offen. Geh zurück zu Mutter Hedda.",
-  logFertig: "Unter der Gruft auf Aschenwerth liegt der Rabengrund. Dort sind die Verschwundenen – alle. Auch Liske, Jorins Schwester.",
+  logFertig: "Unter der Gruft auf Aschenwerth liegt der Rabengrund. Dort sind die Verschwundenen – alle. Auch Liske, Ivos Schwester.",
   geber: "hedda",
   figuren: [{ id: "hedda", name: "Mutter Hedda", modell: "npc.hedda", x: HEDDA[0], y: HEDDA[1], blick: [1, 0] }],
   voraussetzungen: [
@@ -115,7 +115,8 @@ export const QUEST_C2: QuestDef = {
         { id: "reihe_falsch", text: "Auge, Feder, Welle, Mond.", folge: [{ f: { weiter: true, zeilen: ["So singen sie es. Falsch herum, Kind. Damit keiner mitsingt.", "Dreh es um."] } }] },
         { id: "reihe_quer", text: "Feder, Mond, Auge, Welle.", folge: [{ f: { weiter: true, zeilen: ["Hast du überhaupt zugehört? Der Mond zieht das Wasser. Was kommt zuerst?"] } }] },
         { id: "fertig", text: "Ravena ist besiegt.", folge: [{ f: { abschluss: true, zeilen: ["Hedda nimmt deine Hand. Ihre ist kalt und zittert.",
-          "Unter dem Stein sind sie. Alle. Auch Liske. Jorins Schwester. Seit dem Frühjahr.", "Harm hat dir etwas gemacht, aus den Federn, die sie hinterlassen hat. Zieh es an. Und dann geh hinunter – aber nicht heute. Heute ruhst du dich aus."] } }] },
+          "Unter dem Stein sind sie. Alle. Auch Liske. Ivos Schwester. Seit dem Frühjahr.",
+          "Ravena hat für ihn gesammelt, weißt du. Jede Feder, die sie trug, ein Stück von jemandem. Sie machen nicht stark. Sie machen nur kalt.", "Harm hat dir etwas gemacht, aus den Federn, die sie hinterlassen hat. Zieh es an. Und dann geh hinunter – aber nicht heute. Heute ruhst du dich aus."] } }] },
         { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Geh mit trockenen Füßen."] } }] },
       ],
     },

@@ -4,6 +4,7 @@
  * Lange drücken / Rechtsklick: Menü mit allen Mengen und „Untersuchen“. Dazu Suche, „Rucksack einzahlen“ und „Ausrüstung einzahlen“.
  * Der Server prüft alles (Nähe zum Schalter, Platz, Mengen) und schickt das neue Inventar mit der Bank zurück.
  */
+import { lagerscheinAn, scheinMoeglich, istSchein } from "../../shared/lagerschein";
 import { GEGENSTAENDE, SELTENHEITEN, RUCKSACK_PLAETZE } from "../../shared/gegenstaende";
 import { BANK_PLAETZE, BANK_REITER } from "../../shared/bank";
 import { tafelZeigen, chatSystem } from "./welt";
@@ -43,7 +44,11 @@ function stueck(m: Menge): number | null {
 /** #208: eigene Anzahl im Fenster eingeben statt mit prompt() – das gibt es in der Desktop-App (Electron) nicht und wird in eingebetteten Browsern oft blockiert.
  *  Zifferntastatur auf dem Handy (inputmode numeric); Enter oder OK übernimmt, Esc bricht ab. dann: nach der Eingabe ausführen (Rechtsklick-Menü „X“) */
 let xFragen: (dann?: (n: number) => void) => void = () => { /* Bank zu */ };
-function bitte(tat: "ein" | "ab", g: string, m: Menge) { const n = stueck(m); if (n === null) return; if (!bankBitten({ tat, g, menge: n, ...(tat === "ein" && reiter ? { tab: reiter } : {}) })) chatSystem(keineBank()); }
+/** Etappe 1: „als Lagerschein abheben“ – Schalter nur im Browser gemerkt (wie die Menge) */
+let scheinModus = (() => { try { return localStorage.getItem("ez_bank_schein") === "1"; } catch { return false; } })();
+function bitte(tat: "ein" | "ab", g: string, m: Menge) { const n = stueck(m); if (n === null) return;
+  const schein = tat === "ab" && lagerscheinAn() && scheinModus; if (schein && !scheinMoeglich(g)) { chatSystem(`${GEGENSTAENDE[g] ? GEGENSTAENDE[g].name : g} kann kein Lagerschein werden.`); return; }
+  if (!bankBitten({ tat, g, menge: n, ...(tat === "ein" && reiter ? { tab: reiter } : {}), ...(schein ? { schein: true } : {}) })) chatSystem(keineBank()); }
 const mengeName = (m: Menge) => (m === "alle" ? "Alle" : m === "x" ? `X (${xWert})` : String(m));
 
 /** Das Bankfenster zeigen (vom Schalter oder aus dem Gespräch mit einem Bankmitarbeiter) */
@@ -55,7 +60,7 @@ export function bankZeigen(ort = "Bank der Splitterlande", kiste = false /* #167
     <div class="bkopf"><div class="breiter" role="tablist" aria-label="Reiter der Bank"></div><input type="search" class="bsuche" placeholder="Suchen …" aria-label="In der Bank suchen"><span class="bplatz"></span><button type="button" class="bsuchknopf" aria-label="Suchen" title="Suchen">${LUPE}</button></div>
     <div class="braster" role="list" aria-label="Bank"></div>
     <div class="bleiste"><span class="bmengen" role="group" aria-label="Menge">${([1, 5, 10, "x", "alle"] as Menge[]).map((m) => `<button type="button" class="bmenge" data-m="${m}">${m === "x" ? "X" : m === "alle" ? "Alle" : m}</button>`).join("")}</span><form class="bxein" hidden><input class="bxzahl" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="9" autocomplete="off" enterkeyhint="done" aria-label="Eigene Anzahl"><button type="submit" class="bxok">OK</button></form>
-      <span class="bluecke"></span><button type="button" class="bplatzh" aria-pressed="false" title="Platzhalter an/aus: Hebst du alles ab, bleibt das Feld stehen" aria-label="Platzhalter"><span class="bpsym" aria-hidden="true"></span><span class="bptext">Platzhalter</span></button><button type="button" class="balles" data-was="rucksack" title="Den ganzen Rucksack einzahlen" aria-label="Rucksack einzahlen"><img src="../img/echtzeit/leiste/rucksack.webp" alt=""><i>⬆</i></button><button type="button" class="balles" data-was="ausruestung" title="Alles Angelegte einzahlen" aria-label="Ausrüstung einzahlen"><img src="../img/echtzeit/leiste/ausruestung.webp" alt=""><i>⬆</i></button></div>
+      <span class="bluecke"></span><button type="button" class="bplatzh" aria-pressed="false" title="Platzhalter an/aus: Hebst du alles ab, bleibt das Feld stehen" aria-label="Platzhalter"><span class="bpsym" aria-hidden="true"></span><span class="bptext">Platzhalter</span></button>${lagerscheinAn() ? `<button type="button" class="bschein" aria-pressed="false" title="Als Lagerschein abheben: alles in einem Fach (nicht benutzbar, zum Tragen und Handeln)" aria-label="Lagerschein"><span class="bssym" aria-hidden="true"></span><span class="bptext">Lagerschein</span></button>` : ""}<button type="button" class="balles" data-was="rucksack" title="Den ganzen Rucksack einzahlen" aria-label="Rucksack einzahlen"><img src="../img/echtzeit/leiste/rucksack.webp" alt=""><i>⬆</i></button><button type="button" class="balles" data-was="ausruestung" title="Alles Angelegte einzahlen" aria-label="Ausrüstung einzahlen"><img src="../img/echtzeit/leiste/ausruestung.webp" alt=""><i>⬆</i></button></div>
     </div><div class="brechts"><h3 class="brs">Rucksack <small class="brzahl"></small></h3><div class="brucksack" role="list" aria-label="Rucksack"></div></div></div>`, () => { offen = false; xFragen = () => { /* Bank zu */ }; aus(); });
   /* Suche: hinter der Lupe (wie in OSRS), damit die Reiter Platz haben; Esc oder leer + Lupe schließt sie */
   { const kopf = f.querySelector(".bkopf") as HTMLElement, feld = f.querySelector(".bsuche") as HTMLInputElement;
@@ -65,7 +70,7 @@ export function bankZeigen(ort = "Bank der Splitterlande", kiste = false /* #167
   const raster = f.querySelector(".braster") as HTMLElement, rs = f.querySelector(".brucksack") as HTMLElement;
   const zeichnen = () => {
     const inv = inventar(), bank = inv.bank || [], q = suche.trim().toLowerCase();
-    (f.querySelector(".bplatz") as HTMLElement).textContent = `${bank.length} / ${BANK_PLAETZE}`; { const pz = f.querySelector(".bplatzh") as HTMLElement, an = Boolean(inv.bankPlatzhalter); pz.classList.toggle("an", an); pz.setAttribute("aria-pressed", String(an)); } (f.querySelector(".brzahl") as HTMLElement).textContent = `${inv.rucksack.filter(Boolean).length} / ${RUCKSACK_PLAETZE}`;
+    (f.querySelector(".bplatz") as HTMLElement).textContent = `${bank.length} / ${BANK_PLAETZE}`; { const pz = f.querySelector(".bplatzh") as HTMLElement, an = Boolean(inv.bankPlatzhalter); pz.classList.toggle("an", an); pz.setAttribute("aria-pressed", String(an)); } { const sc = f.querySelector<HTMLElement>(".bschein"); if (sc) { sc.classList.toggle("an", scheinModus); sc.setAttribute("aria-pressed", String(scheinModus)); } f.classList.toggle("scheinmodus", lagerscheinAn() && scheinModus); } (f.querySelector(".brzahl") as HTMLElement).textContent = `${inv.rucksack.filter(Boolean).length} / ${RUCKSACK_PLAETZE}`;
     /* Reiter wie in OSRS: „Alle“, je Reiter das Bild seines ersten Gegenstands, „+“ für einen neuen (Gegenstand hineinziehen oder lange drücken) */
     const tabs = inv.bankTabs || {}, anzahlReiter = Math.max(0, ...Object.values(tabs)); if (reiter > anzahlReiter) reiter = 0;
     const erster = (t: number) => (bank.find(([g]) => tabs[g] === t) || [""])[0];
@@ -75,11 +80,11 @@ export function bankZeigen(ort = "Bank der Splitterlande", kiste = false /* #167
     const ordnung = (g: string) => tabs[g] || 99, sicht = bank.map((b, i) => ({ b, i })).filter(({ b: [g] }) => (!q || GEGENSTAENDE[g].name.toLowerCase().includes(q)) && (!reiter || tabs[g] === reiter))
       .sort((a, z) => (reiter ? 0 : ordnung(a.b[0]) - ordnung(z.b[0])) || a.i - z.i); /* i = Platz in inv.bank (zum Tauschen, #117) */
     let vorher = -1; raster.innerHTML = sicht.length ? sicht.map(({ b: [g, n], i }) => { const G = GEGENSTAENDE[g], M = mengeText(n), o = ordnung(g), trenn = !reiter && vorher !== -1 && o !== vorher ? `<span class="btrenn" aria-hidden="true"></span>` : ""; vorher = o;
-      return `${trenn}<button type="button" class="bfach s-${G.seltenheit}${n ? "" : " platz"}" data-g="${g}" data-i="${i}" role="listitem" title="${esc(G.name)} ${n ? "×" + n.toLocaleString("de-DE") : "(Platzhalter)"}"><i data-bild="b:${g}" data-g2="${g}"></i><b style="color:${n ? M.farbe : "#9c8a66"}">${n ? M.t : "0"}</b></button>`; }).join("")
+      return `${trenn}<button type="button" class="bfach s-${G.seltenheit}${n ? "" : " platz"}${lagerscheinAn() && !scheinMoeglich(g) ? " keinschein" : ""}" data-g="${g}" data-i="${i}" role="listitem" title="${esc(G.name)} ${n ? "×" + n.toLocaleString("de-DE") : "(Platzhalter)"}"><i data-bild="b:${g}" data-g2="${g}"></i><b style="color:${n ? M.farbe : "#9c8a66"}">${n ? M.t : "0"}</b></button>`; }).join("")
       : `<p class="bleer">${bank.length ? "Nichts gefunden." : "Deine Bank ist leer. Tippe unten im Rucksack etwas an, um es einzuzahlen."}</p>`;
     const anz = inv.anzahl || [];
     rs.innerHTML = Array.from({ length: RUCKSACK_PLAETZE }, (_, i) => { const g = inv.rucksack[i]; if (!g) return `<span class="bfach leer"></span>`; const G = GEGENSTAENDE[g], n = anz[i] || 1, M = mengeText(n);
-      return `<button type="button" class="bfach s-${G.seltenheit}" data-g="${g}" data-i="${i}" title="${esc(G.name)}${n > 1 ? " ×" + n : ""}"><i data-bild="r${i}:${g}" data-g2="${g}"></i>${n > 1 ? `<b style="color:${M.farbe}">${M.t}</b>` : ""}</button>`; }).join("");
+      const sch = istSchein((inv.daten || [])[i]); return `<button type="button" class="bfach s-${G.seltenheit}${sch ? " schein" : ""}" data-g="${g}" data-i="${i}" title="${sch ? "Lagerschein: " + n + " × " : ""}${esc(G.name)}${!sch && n > 1 ? " ×" + n : ""}"><i data-bild="r${i}:${g}" data-g2="${g}"></i>${n > 1 ? `<b style="color:${M.farbe}">${M.t}</b>` : ""}</button>`; }).join("");
     f.querySelectorAll<HTMLElement>("i[data-bild]").forEach((p) => p.replaceWith(bild(p.dataset.bild!, p.dataset.g2!)));
     f.querySelectorAll<HTMLElement>(".bmenge").forEach((b) => b.classList.toggle("an", b.dataset.m === String(menge)));
     const xb = f.querySelector<HTMLElement>('.bmenge[data-m="x"]'); if (xb) xb.textContent = menge === "x" ? `X (${xWert})` : "X"; };
@@ -98,6 +103,7 @@ export function bankZeigen(ort = "Bank der Splitterlande", kiste = false /* #167
   f.querySelectorAll<HTMLElement>(".balles").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); bankBitten({ tat: "alles", was: b.dataset.was as "rucksack" | "ausruestung" }); }));
   raster.addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>(".bfach[data-g]"); if (!b) return; e.stopPropagation(); if (b.classList.contains("platz")) return; /* Platzhalter: nichts abzuheben */ bitte("ab", b.dataset.g!, menge); });
   (f.querySelector(".bplatzh") as HTMLElement).addEventListener("click", (e) => { e.stopPropagation(); bankBitten({ tat: "platzhalter", platzhalter: !inventar().bankPlatzhalter }); }); /* #117 */
+  f.querySelector(".bschein")?.addEventListener("click", (e) => { e.stopPropagation(); scheinModus = !scheinModus; try { localStorage.setItem("ez_bank_schein", scheinModus ? "1" : "0"); } catch { /* privat */ } zeichnen(); }); /* Etappe 1 */
   rs.addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>(".bfach[data-g]"); if (!b) return; e.stopPropagation(); bitte("ein", b.dataset.g!, menge); });
   const menue = (tat: "ein" | "ab", wort: string) => (e: { clientX: number; clientY: number; target: EventTarget | null }) => {
     const b = (e.target as HTMLElement | null)?.closest<HTMLElement>(".bfach[data-g]"); if (!b) return false; const g = b.dataset.g!, G = GEGENSTAENDE[g];

@@ -53,7 +53,7 @@ try {
   await anna.waitForFunction(() => window.EZW.welt3d.quest && window.EZW.welt3d.quest.objekte && window.EZW.welt3d.quest.objekte.length >= 7, null, { timeout: 30000 }).catch(() => {});
   await anna.waitForTimeout(2500);
   const lage = () => anna.evaluate(() => { const q = window.EZW.welt3d.quest; return { objekte: q.objekte.map((o) => ({ id: o.d.id, sicht: o.g.visible, ring: o.ring.visible, kaputt: o.kaputt ? o.kaputt.visible : null })), figuren: q.figuren.filter((f) => f.q === "osthof_der_stille_rain").map((f) => f.n.name), ort: window.EZW.ort && window.EZW.ort() }; });
-  let L = await lage();
+  let L = await lage(); for (let i = 0; i < 40 && !(L.objekte.filter((o) => /^(zaun|rute)\d/.test(o.id)).every((o) => o.sicht) && L.objekte.filter((o) => !/^(zaun|rute)\d/.test(o.id)).every((o) => !o.sicht)); i++) { await anna.waitForTimeout(500); L = await lage(); } /* die Sichtbarkeit der Questobjekte folgt dem Queststand erst kurz nach dem Laden – unter Last (CI) nicht sofort */
   /* #62: jedes Objekt steht auf dem Boden – auch zaun3 und rute4 im Chunk östlich (x ≥ 6560), der beim Aufbau noch nicht geladen ist */
   const boden = await anna.waitForFunction(() => { const q = window.EZW.welt3d.quest, M = window.EZW.welt3d.motor, l = q.objekte.filter((o) => /^(zaun|rute)\d/.test(o.d.id));
     const ab = l.map((o) => [o.d.id, +(o.g.position.y - M.hoehe(o.d.x, o.d.y)).toFixed(2)]); return l.length === 7 && ab.every(([, d]) => Math.abs(d) < 0.05) ? ab : false; }, null, { timeout: 60000, polling: 500 }).then((h) => h.jsonValue(), () => null);

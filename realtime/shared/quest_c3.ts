@@ -64,7 +64,7 @@ export const QUEST_C3: QuestDef = {
       schon: "Dein Moorwasser ist geweiht.", sonst: [{ wenn: NEU, text: "Der Bindestein zwischen den Wurzeln der Linde." }, { wenn: FERTIG, text: "Der Bindestein zwischen den Wurzeln der Linde." }] },
     { id: "c3_kaefige", name: "Käfige", x: KERKER[0], y: KERKER[1], modell: "stelle", tat: "benutzen", tatText: "Die Käfige aufschließen", weit: 3,
       braucht: { wenn: { hat: "kerkerschluessel" }, text: "Vier Käfige, schwere Schlösser. Ohne den Schlüssel des Kerkermeisters geht keiner auf." }, nehmen: [{ g: "kerkerschluessel" }],
-      text: "Ein Schloss nach dem anderen. Ebbos Bruder, zwei Fremde, die nicht wissen, welcher Tag ist – und ein Mädchen mit Jorins Augen. „Liske?“ Sie nickt. Sie folgen dir zur Treppe.",
+      text: "Ein Schloss nach dem anderen. Ebbos Bruder, zwei Fremde, die nicht wissen, welcher Tag ist – und ein Mädchen mit Ivos Augen. „Liske?“ Sie nickt. Sie folgen dir zur Treppe.",
       schon: "Die Käfige stehen offen und leer.", sonst: [{ wenn: NEU, text: "Vier Käfige an der Wand." }, { wenn: FERTIG, text: "Die Käfige stehen offen und leer." }] },
     { id: "c3_becken", name: "Splitterbecken", x: BECKEN[0], y: BECKEN[1], modell: "stelle", tat: "benutzen", tatText: "Das Moorwasser hineingießen", weit: 3,
       braucht: { wenn: { hat: "moorwasser_geweiht" }, text: "Das Becken ist voll von etwas, das wie Wasser aussieht und wie Splitter leuchtet. Ohne geweihtes Moorwasser trübst du es nicht." },
@@ -73,14 +73,15 @@ export const QUEST_C3: QuestDef = {
       schon: "Das Becken ist trüb.", sonst: [{ wenn: NEU, text: "Das Becken ist voll von etwas, das wie Wasser aussieht und wie Splitter leuchtet." }, { wenn: FERTIG, text: "Das Becken ist zerbrochen. Darüber schwebt ein stilles Licht." }] },
   ],
   /* Bindestein an der Linde: dasselbe Weidenhain wie B1 (Agnes) – das Moorwasser wird geweiht */
-  /* Hedda: gefasst, aber die Stimme bricht bei Liske. Liske: still, müde, will nach Hause zu Jorin. Bertold: feierlich, endlich erleichtert. */
+  /* Hedda: gefasst, aber die Stimme bricht bei Liske. Liske: still, müde, will nach Hause zu Ivo. Bertold: feierlich, endlich erleichtert. */
   dialoge: {
     hedda: {
       reden: [
-        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Du bist ausgeruht. Gut. Dann hör zu.", "Unter dem Stein ist ein Ort. Meine Großmutter nannte ihn den Rabengrund. Dort füttert einer ein Becken mit Splittern – und mit dem, was er den Leuten abnimmt."],
+        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Du bist ausgeruht. Gut. Dann hör zu.", "Unter dem Stein ist ein Ort. Meine Großmutter nannte ihn den Rabengrund. Dort füttert einer ein Becken mit Splittern – und mit dem, was er den Leuten abnimmt.",
+          "Früher trugen die Raben die Seelen hinauf zum Seelenstern. Seit er zerbrochen ist, will der Oberste sie selbst sammeln – und sich draußen auf der Insel, die wartet, einen neuen Stern bauen. Einen, der ihm gehört."],
           antworten: ["annehmen", "spaeter"] },
         { wenn: NEU, zeilen: ["Na, Kind? Krank oder neugierig? Beides kostet."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Liske schläft bei mir. Jorin weicht ihr nicht von der Seite.", "Danke, Kind. Das sag ich nicht oft."], antworten: ["tschuess"] },
+        { wenn: FERTIG, zeilen: ["Liske schläft bei mir. Ivo weicht ihr nicht von der Seite.", "Danke, Kind. Das sag ich nicht oft."], antworten: ["tschuess"] },
         { wenn: { ...LAEUFT, erledigt: ["oberster"] }, zeilen: ["Sie ist hier. Sie ist wirklich hier. Geh zu ihr."], antworten: ["tschuess"] },
         { wenn: { ...LAEUFT, erledigt: ["kaefige"] }, zeilen: ["Ebbos Bruder ist oben angekommen. Er sagt, du hast sie alle rausgelassen. Und Liske?", "…Dann geh und bring es zu Ende."], antworten: ["hilfe", "moorwasser", "tschuess"] },
         { zeilen: ["Durch die Gruft hinunter. Und vergiss das Moorwasser nicht."], antworten: ["hilfe", "moorwasser", "siegel", "tschuess"] },
@@ -100,7 +101,7 @@ export const QUEST_C3: QuestDef = {
     liske: {
       reden: [
         { wenn: { ...LAEUFT, erledigt: ["oberster"], offen: ["liske"] }, zeilen: ["Du bist die aus dem Kerker. Die mit dem Schlüssel.", "Ist er … ist er wirklich weg?"], antworten: ["sprechen"] },
-        { wenn: { erledigt: ["liske"] }, zeilen: ["Jorin sagt, im Langhaus wird gefeiert. Geh hin. Ich komm später. Ich bin noch so müde."], antworten: ["tschuess"] },
+        { wenn: { erledigt: ["liske"] }, zeilen: ["Ivo sagt, im Langhaus wird gefeiert. Geh hin. Ich komm später. Ich bin noch so müde."], antworten: ["tschuess"] },
         { wenn: FERTIG, zeilen: ["Ich träume noch von den Federn. Aber weniger."], antworten: ["tschuess"] },
         { zeilen: ["Ein Mädchen sitzt neben Hedda, in eine Decke gewickelt. Sie schaut auf das Moor hinaus."], antworten: ["tschuess"] },
       ],
