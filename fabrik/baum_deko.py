@@ -19,6 +19,7 @@ FARBEN = {
  "birke": dict(blatt=["#5d9438", "#72ab42", "#86be50", "#4b7f2c", "#a0d062"], rinde=["#5a3a1e", "#6e4826", "#47301a"]),
  "tot":   dict(blatt=["#6e6358", "#5c5247", "#80756a", "#4a4137", "#938878"], rinde=["#6e6358", "#5c5247", "#80756a"]),
  "moor":  dict(blatt=["#455d2a", "#566f33", "#677f3e", "#394d22", "#7c9448"], rinde=["#4a3a2a", "#5a4733", "#32261b"]),
+ "akazie": dict(blatt=["#6f9a3a", "#7fae42", "#93be4c", "#5e8830", "#b0cf5e"], rinde=["#5a4030", "#6b4e3a", "#47321f"]),
  "busch": dict(blatt=["#356a1f", "#448029", "#58983a", "#2b5a18", "#6fb046"], rinde=["#5a3f25", "#6e4a2a", "#3d2a18"]),
  "heide": dict(blatt=["#6b7a2f", "#7e8e3a", "#929f4a", "#566424", "#a8b45c"], rinde=["#5a3f25", "#6e4a2a", "#3d2a18"]),
 }
@@ -126,7 +127,13 @@ def heide(b):
         m = (math.cos(a) * d, math.sin(a) * d); u = b.ring(5, 0.0, 0.34, m, jit=0.1); sp = b.bm.verts.new((m[0], m[1], 0.9 + b.r.uniform(-.15, .3)))
         for k in range(5): b.fl([u[k], u[(k + 1) % 5], sp], "blatt")
 
-DEFS = [("baum-deko-laub", "laub", laub), ("baum-deko-tanne", "tanne", tanne), ("baum-deko-birke", "birke", birke), ("baum-deko-tot", "tot", tot), ("baum-deko-moor", "moor", moor),
+def akazie(b):    # flache Schirmkrone aus überlappenden Scheiben auf schlankem, leicht schiefem Stamm (Glutsande), ~5,8 m hoch
+    b.stamm(0, 4.4, 0.24, 0.1, n=5, m1=(0.35, 0.1), ringe=1)
+    for (x, y, z, r, n) in ((0.4, 0.1, 4.7, 2.0, 7), (-1.7, 0.6, 4.3, 1.5, 6), (2.0, -0.7, 4.2, 1.6, 6), (0.0, -1.2, 5.0, 1.2, 6)):
+        u = b.ring(n, z, r, (x, y), jit=0.12); o = b.ring(n, z + 0.45 + b.r.uniform(0, 0.4), r * 0.72, (x, y), dreh=0.2, jit=0.12)
+        b.band(u, o, "blatt"); b.fl(o[::-1] if False else o, "blatt")
+
+DEFS = [("baum-deko-laub", "laub", laub), ("baum-deko-tanne", "tanne", tanne), ("baum-deko-birke", "birke", birke), ("baum-deko-tot", "tot", tot), ("baum-deko-moor", "moor", moor), ("baum-deko-akazie", "akazie", akazie),
         ("busch-deko-rund", "busch", busch_rund), ("busch-deko-hoch", "busch", busch_hoch), ("busch-deko-heide", "heide", heide)]
 bpy.ops.wm.read_factory_settings(use_empty=True); ergebnis = []
 for name, art, f in DEFS:
