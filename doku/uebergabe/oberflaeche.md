@@ -1,4 +1,4 @@
-# Übergabe Rolle Oberfläche (Stand 07.12.2026)
+# Übergabe Rolle Oberfläche (Stand 07.12.2026, abends)
 
 Vorgänger-Sitzung: session_01TxcDgB4mevNoCcMXvpgjvs. Lies zuerst `CLAUDE.md`, `doku/STAND.md`, `doku/KANON.md`, `doku/konzepte/hud.md`.
 
@@ -72,6 +72,15 @@ Die Hilfsskripte liegen in `doku/uebergabe/oberflaeche-werkzeuge/`.
 - Kartensymbole: `splitterstein.webp` (offiziell von Figuren, **nicht überschreiben**) und `splitterstein_gebunden.webp`.
 - Server-Schalter: `SPLITTERNETZ=an`.
 
+### Filmmodus und Admin-Welt (#212, 07.12.)
+- Datei `client/src/filmmodus.ts`, aufgerufen mit `filmmodusStart()` in `welt3d/spielwelt.ts`. Kamera und Rechte kommen von Systeme (`welt3d/film.ts`, `window.RIFT_FILM`); der Server gibt nur Admin-Konten frei (Ereignis `ez-film` mit `erlaubt:true`, `ez-film-erlaubt`).
+- Menü (F8 oder Rand-Knopf links): Oberfläche aus (`body.film`), freie Kamera, Start/Ziel, Dauer, Fahrt, Kreis, Zeitlupe, Namensschilder, Gegner (Statisten), Ausrüstung (nur Ansicht), Teleport (nur Welt-ID „admin“, Liste per `RIFT_FILM.ziele()`, Sprung per `teleport(id)`). Menü einklappbar („–“); der Rand-Knopf holt die Oberfläche zurück (nach 3 s unsichtbar, Stelle bleibt antippbar).
+- Weltenwahl: `hud.ts` `WELTEN` mit „Riftmere Admin“ (nur sichtbar nach `ez-film-erlaubt`, „aktuell“ aus `ez-welt-id`).
+- Live: Filmmodus + Menü bis Gegner/Ausrüstung (703462c0b). Teleport: Zweig `claude/hotfix-admin-teleport-menue` (b105980f8, auf Systemes 979220991) liegt bei Integration. Weltenwahl-Eintrag 5d56144e6 als `claude/hotfix-weltenwahl`.
+- Vorschau-Trick: im Spiel-Preview `ez-film-erlaubt`/`ez-welt-id` selbst auslösen und `RIFT_FILM.ziele/teleport` ersetzen; echte Admin-Prüfung nur live.
+- Nicht gesehen (nur live mit Admin-Konto prüfbar): Statisten erscheinen, Ausrüstungswechsel am Helden, echter Teleport.
+- Auf `claude/oberflaeche` liegt ein alter Stash „Filmmenü: Teleport #212“ (gleicher Stand wie der Hotfix-Zweig), kann verworfen werden.
+
 ### Weitere eigene Module
 - `client/src/jagd.ts`: Jagd-Tab in der Leiste, Banner, Jagdmeisterin-Dialog über `shared/quest_jagd.ts`.
 - `client/src/sammelbuch.ts`: Sammelbuch, hinter dem Schalter `SAMMELBUCH_AN` in `anschluss.ts`.
@@ -80,6 +89,7 @@ Die Hilfsskripte liegen in `doku/uebergabe/oberflaeche-werkzeuge/`.
 
 ## 2. Offene Aufgaben und Issues
 - **Weidenhain-Linde**: Frage an den Nutzer, ob dort ein Splitterstein-Modell stehen soll. Noch keine Antwort; Welt braucht dann die Position.
+- **Spezialangriff-Knopf** (`.spezial` in `rahmen.ts`): Systeme (claude/systeme 9bde5eeeb, Etappe 2) bittet um Anschluss: Klick sendet `ez-spezial` `{an}`, Anzeige über `ez-spezialstand` `{energie, markiert, kann}`. Wartet auf die Reihenfolge der Leitstelle ("danach erstmal nichts Neues"); Vorschau für den Nutzer nötig.
 - **R2-Videos der Startseite**: Systeme plant, die Landing-Videos auf R2 zu legen. Umstellen erst, wenn Integration den Upload bestätigt und der Nutzer zugestimmt hat. Bisher unverändert.
 - **Ortsseiten im Wiki**: Die Zahl der Läden weicht leicht von der Zählung von Systeme ab (andere Zuordnung). Gemeldet, nicht gelöst.
 - **`claude/diagnose-link`** darf NICHT live gehen; die Leitstelle braucht den Link nicht mehr.
@@ -89,7 +99,7 @@ Die Hilfsskripte liegen in `doku/uebergabe/oberflaeche-werkzeuge/`.
   |---|---|
   | #237 | Geladene Waffen „(s)“ in Stufenfarbe, Splitter violett |
   | #225 | Wiki unter /wiki |
-  | #212 | Filmmodus für Admins |
+  | #212 | Filmmodus für Admins (Menü, Teleport, Admin-Welt gebaut; wartet auf Live-Prüfung durch den Nutzer) |
   | #194 | Kartenzeichen der Todeshaufen und „Alles nehmen“ |
   | #125 | Wahlfenster am Boss-Eingang |
   | #117 | Bank: Ziehen und Platzhalter |
@@ -131,6 +141,8 @@ Keine laufenden Zeitpläne oder Erinnerungen in dieser Sitzung.
 | claude/etappe1-jagd | 94214eb68, 52f14494f | Jagd-UI, Jagdmeisterin |
 | claude/sammelbuch-knopf | 383975fd2, 911e249be, 32888d493 | Knöpfe unter der Minikarte, Sammelbuch |
 | claude/etappe1-splitternetz | 1e42170cf9, 6d102fdbfc | Splitternetz-UI, Modellwechsel je Spieler |
+| claude/oberflaeche | 8090a4fb4, de2705e0d, 5d56144e6, 703462c0b | Filmmodus, Menü einklappbar, Weltenwahl Admin, Gegner/Ausrüstung |
+| claude/hotfix-admin-teleport-menue | b105980f8 | Teleport-Bereich im Filmmenü |
 | claude/diagnose-link | c7575bbe8 | **nicht live stellen** |
 
 Sitzungs-IDs:
@@ -139,6 +151,6 @@ Sitzungs-IDs:
 |---|---|
 | Leitstelle | session_01TxcDgDBfCJUBmFcgn7wFuD |
 | Integration | session_01TxcDgE19T8YxoXVtM1YLbF |
-| Systeme | session_01TxcDgE5j3LqSdTzrgFQR7Y |
+| Systeme | session_01TxcDgD1WWMr3RapebrCS9c (neu) |
 | Welt | session_01TxcDgCGDXB5iarBWHVLHjr |
 | Konzept | session_01TxcDgE1pPWKZD7XQMv1y1A |
