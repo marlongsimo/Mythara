@@ -17,6 +17,20 @@ check(Math.abs(skala({ datei: "x" }, 1.8) - 1) < 1e-9, "altes Modell (1,8): Skal
 check(Math.abs(skala({}, 2.4, 3.2) * 3.2 - 2.4) < 1e-9, "Höhe aus der json (Tjark 3,20): steht in MONSTER.hoehe im Spiel");
 check(hoehe({ modellHoehe: 3.0 }, 3.2) === 3.0 && hoehe({}, null) === 1.8 && hoehe({}, 0) === 1.8, "modellHoehe geht vor der json; json ohne hoehe: 1,8");
 check(/const s = \(\(this\.gegner && this\.gegner\.mass\) \|\| this\.hoehe\) \/ gegnerModellHoehe\(this\.gegner, this\.jsonHoehe\)/.test(s), "Held3D.fertigBauen nutzt sie");
-check(/Promise\.all\(\[vorlage\(gegner \? gegner\.datei : ""\), gegner \? jsonHoehe\(gegner\.datei\)/.test(s) && /typeof j\.hoehe === "number"/.test(s), "Gegner: json mit dem Modell geladen (einmal je Datei)");
+check(/Promise\.all\(\[vorlage\(gegner \? gegner\.datei : ""\), gegner \? modellJson\(gegner\.datei\)/.test(s) && /typeof o\.hoehe === "number"/.test(s), "Gegner: json mit dem Modell geladen (einmal je Datei)");
+
+/* Treffpunkt der Boss-Bewegungen (Integration 05.12., json aktionen.<name>.mehr.treffer – Bild bei rate) */
+const fn = (name, args) => { const m = new RegExp("export (?:const|function) " + name + "[^=]*= \\(([^)]*)\\)[^=]*=>\\s*([\\s\\S]*?);\\n").exec(s); return m ? new Function(...args, "TREFFER_NACH", "return " + m[2]) : null; };
+const ab = fn("angriffAb", ["treffer"]), tempo = fn("ansageTempo", ["treffer", "vorlauf"]), NACH = Number((/export const TREFFER_NACH = ([\d.]+)/.exec(s) || [])[1]);
+check(ab && tempo && NACH > 0 && NACH < 0.3, `Startstelle und Tempo vorhanden (Treffer ${NACH} s nach dem Schaden)`);
+check(Math.abs(ab(20 / 24, NACH) - (20 / 24 - NACH)) < 1e-9 && ab(0.05, NACH) === 0 && ab(undefined, NACH) === 0, "Angriff: Clip beginnt kurz vor dem Treffpunkt (rundumschlag Bild 20 → ab 0,71 s); ohne Angabe von vorn");
+check(Math.abs(tempo(30 / 24, 3) - 30 / 24 / 3) < 1e-9 && tempo(undefined, 3) === 1 && tempo(1, 0) === 1 && tempo(10, 1) === 4 && tempo(0.01, 10) === 0.25, "Ansage: Treffpunkt am Ende des Vorlaufs (grabessturm Bild 30, Vorlauf 3 s → Tempo 0,42); begrenzt 0,25…4");
+{ const m = /export function modellJsonLesen\(j: unknown\): ModellJson \{([\s\S]*?)\n  return \{ hoehe/.exec(s); check(Boolean(m), "modellJsonLesen vorhanden");
+  const lesen = (j) => { const o = j, treffer = {}; for (const [n, a] of Object.entries(o.aktionen || {})) { const t = a && a.mehr && a.mehr.treffer; if (typeof t === "number" && t >= 0) treffer[n] = t / (a.rate && a.rate > 0 ? a.rate : 24); } return treffer; };
+  const t = lesen({ hoehe: 3.3, aktionen: { grabessturm: { bilder: 49, rate: 24, mehr: { treffer: 30 } }, ruhe: { rate: 24 } } });
+  check(Math.abs(t.grabessturm - 1.25) < 1e-9 && !("ruhe" in t) && /t \/ \(a\.rate && a\.rate > 0 \? a\.rate : 24\)/.test(s), "json: Treffpunkt in Sekunden (Bild / rate), Bewegungen ohne treffer fehlen"); }
+check(/this\.spiele\(n, true, true, 1, angriffAb\(this\.treffer\[n\]\)\)/.test(s) && /this\.spiele\(name, true, true, ansageTempo\(this\.treffer\[name\], vorlauf\)\)/.test(s), "angriff() und bewegungEinmal() nutzen sie");
+{ const k = readFileSync(new URL("../client/src/welt/kampf.ts", import.meta.url), "utf8"), k3 = readFileSync(new URL("../client/src/welt3d/kampf3d.ts", import.meta.url), "utf8");
+  check(/this\.bewegung\(ev\.id, ev\.b \|\| "rundumschlag", ev\.t\)/.test(k) && /bewegungEinmal\(name, vorlauf\)/.test(k3), "Ansage reicht den Vorlauf durch (kampf.ts → kampf3d.ts → held3d)"); }
 check(/modellHoehe\?: number; stile\?/.test(s) && /\/\*\* Höhe des Modells im glb[^*]*\*\/ modellHoehe\?: number;/.test(s), "Feld modellHoehe in GEGNER3D und im Konstruktor");
 console.log(f ? `\n${f} Fehler` : "\nAlles grün"); process.exit(f ? 1 : 0);
