@@ -131,6 +131,8 @@ let tatUhr = 0;
 export function tatZeigen(text: string, lv?: { text: string; farbe: string }): void { if (!text || typeof document === "undefined") return; let el = document.getElementById("ez-tat");
   if (!el) { el = document.createElement("div"); el.id = "ez-tat"; el.setAttribute("role", "status"); document.body.appendChild(el); }
   el.textContent = text; if (lv) { const b = document.createElement("b"); b.className = "lvfarbe"; b.textContent = " " + lv.text; b.style.color = lv.farbe; el.appendChild(b); } /* #98: Gegner-Level in der Farbe des Abstands */ el.classList.add("an"); clearTimeout(tatUhr); tatUhr = window.setTimeout(() => el!.classList.remove("an"), 2200); }
+/** so lange (ms) läuft der vom Server bewegte Held nach der letzten Bewegung weiter (Laufbewegung ohne Neustart bei kurzen Pausen) */
+const LAUF_HALTEN_MS = 120;
 export class Spielwelt3D implements WeltKern {
   motor = new Welt3D(); index!: WeltIndex; raster = new WeltRaster(); daten = new Map<string, ChunkDaten | "holt">(); gueltig = new Set<string>();
   held = "schildwaechter"; ort = { x: 0, y: 0 }; rx = 0; ry = 0; laeuft = false; pfad: { x: number; y: number }[] = []; tasten: Record<string, boolean> = {};
@@ -523,7 +525,7 @@ export class Spielwelt3D implements WeltKern {
     this.gesperrt = true; location.href = z.art === "kampf" ? `./?ort=${encodeURIComponent(z.ort)}&kampf=${encodeURIComponent(z.kampf)}` : z.ort === "waldmark" ? "./?von=tor" : `./?ort=${encodeURIComponent(z.ort)}&eingang=1`;
   }
 
-  private vorher = { x: 0, y: 0 }; /** im Kampfgebiet: läuft der Held (vom Server bewegt)? */ private laeuftFremd = false;
+  private vorher = { x: 0, y: 0 }; /** im Kampfgebiet: läuft der Held (vom Server bewegt)? */ private laeuftFremd = false; private bewegtZeit = -1e9;
   /** Minikarte live aus der 3D-Welt: von oben, ohne Dächer, mit der Kamera gedreht. Neu gezeichnet alle 300 ms (Handy 450 ms) in einem größeren Ausschnitt;
    *  dazwischen wird das Bild in jedem Bild weich mit dem Helden verschoben und mit der Kamera gedreht – so läuft die Karte flüssig mit. */
   private karteLeinwand: HTMLCanvasElement | null = null; private karteZeit = 0; private karteStand: { x: number; y: number; g: number; massstab: number } | null = null;
@@ -608,6 +610,6 @@ export class Spielwelt3D implements WeltKern {
     if (performance.now() - this.gemerkt > 2000) { this.gemerkt = performance.now(); try { localStorage.setItem("ez_welt_pos", JSON.stringify([Math.round(o.x * 100) / 100, Math.round(o.y * 100) / 100, this.hier])); } catch { /* privat */ } }
     { const t = schildText(this.held); if (this.schild.textContent !== t) this.schild.textContent = t; schildAn(this.schild, this.motor, o.x, y + HOEHE + 0.35, o.y); }
     karteDrehen(this.motor.gieren); anschluss3D.schritt(this, dt); this.minikarte();
-    { const dx = this.ort.x - this.vorher.x, dy = this.ort.y - this.vorher.y; this.laeuftFremd = Math.hypot(dx, dy) > 0.4 * dt; if (this.laeuftFremd && this.imKampf && Math.hypot(this.rx, this.ry) < 0.05) this.figur.blick(dx, dy); } /* vom Server bewegt: Blick in Laufrichtung */
+    { const dx = this.ort.x - this.vorher.x, dy = this.ort.y - this.vorher.y; const jetzt = performance.now(); if (Math.hypot(dx, dy) > 0.4 * dt) this.bewegtZeit = jetzt; this.laeuftFremd = jetzt - this.bewegtZeit < LAUF_HALTEN_MS; /* OSRS-Takt: ein kurzer Halt zwischen zwei Feldern (Netz-Jitter) startet die Laufbewegung nicht neu */ if (this.laeuftFremd && this.imKampf && Math.hypot(this.rx, this.ry) < 0.05) this.figur.blick(dx, dy); } /* vom Server bewegt: Blick in Laufrichtung */
   }
 }

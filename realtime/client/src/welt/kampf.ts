@@ -70,6 +70,7 @@ function ohneServerMelden(grund: string): void {
 }
 /** OSRS-Takt: ab diesem Abstand der Zustände (ms) gleiten Figuren linear über einen Tick (bei 20 Zuständen/s bleibt die weiche Annäherung) */
 const TAKT_LINEAR = 150;
+import { gleiten, laeuftNoch } from "./gleiten";
 export class WeltKampf {
   geschosse = new Map<number, { g: Geschoss; x: number; y: number; von: number }>(); schussBeginn = new Map<number, number>();
   netz: Netz | null = null; karteZeit = 0; schildWar = false; z: Zustand | null = null; ichId = 0; bereit = false; vorbei = false; totGemeldet = false; art = "";
@@ -256,11 +257,11 @@ export class WeltKampf {
     { const schild = Boolean(ich && !ich[10] && (ich[9] & BIT.schild)); this.eigeneHaltung(schild, (s as unknown as { laeuft: boolean }).laeuft); this.schildWar = schild; }
     if (ich && this.bereit && !ich[10] && this.tickTakt()) { /* OSRS-Takt: der eigene Held gleitet wie alle anderen über genau einen Tick (keine Vorausschau – der Server bewegt feldweise) */
       const zx = this.zone.x0 + ich[4], zy = this.zone.y0 + ich[5], j = performance.now(); if (!this.ichVon || this.ichVon.zx !== zx || this.ichVon.zy !== zy) this.ichVon = { x: s.ort.x, y: s.ort.y, t: j, zx, zy };
-      const V = this.ichVon, a = Math.min(1, (j - V.t) / this.zTakt); if (Math.hypot(zx - V.x, zy - V.y) > 6) { s.ort.x = zx; s.ort.y = zy; } else { s.ort.x = V.x + (zx - V.x) * a; s.ort.y = V.y + (zy - V.y) * a; } }
+      const V = this.ichVon; if (Math.hypot(zx - V.x, zy - V.y) > 6) { s.ort.x = zx; s.ort.y = zy; } else [s.ort.x, s.ort.y] = gleiten(V.x, V.y, zx, zy, V.t, j, this.zTakt); }
     else if (ich && this.bereit && !ich[10]) { const v = this.vorausStelle(this.zone.x0 + ich[4], this.zone.y0 + ich[5]), zx = v.x, zy = v.y; s.ort.x += (zx - s.ort.x) * k; s.ort.y += (zy - s.ort.y) * k; if (Math.hypot(zx - s.ort.x, zy - s.ort.y) > 3) { s.ort.x = zx; s.ort.y = zy; } }
     const lin = this.tickTakt(), jetzt = performance.now();
-    for (const f of this.figuren.values()) { if (f.tot) { this.figurSichtbar(f, false); continue; } const vx = f.zx - f.x, vy = f.zy - f.y, lauf = Math.hypot(vx, vy) > 0.03;
-      if (lin && f.t0 !== undefined && Math.hypot(vx, vy) < 6) { const a = Math.min(1, (jetzt - f.t0) / this.zTakt); f.x = f.vx0! + (f.zx - f.vx0!) * a; f.y = f.vy0! + (f.zy - f.vy0!) * a; } /* OSRS-Takt: gleichmäßig von Feld zu Feld, genau ein Tick lang */ else { f.x += vx * k; f.y += vy * k; }
+    for (const f of this.figuren.values()) { if (f.tot) { this.figurSichtbar(f, false); continue; } const vx = f.zx - f.x, vy = f.zy - f.y, lauf = lin ? laeuftNoch(Math.hypot(vx, vy), f.t0, jetzt, this.zTakt) : Math.hypot(vx, vy) > 0.03; /* OSRS-Takt: zwischen zwei Feldern nicht auf „ruhe“ */
+      if (lin && f.t0 !== undefined && Math.hypot(vx, vy) < 6) [f.x, f.y] = gleiten(f.vx0!, f.vy0!, f.zx, f.zy, f.t0, jetzt, this.zTakt); /* OSRS-Takt: gleichmäßig von Feld zu Feld (gleiten.ts: etwas länger als ein Tick, Puffer gegen Jitter) */ else { f.x += vx * k; f.y += vy * k; }
       const schild = Boolean(f.bits & BIT.schild), wechsel = lauf !== f.laeuft || schild !== f.schild; f.laeuft = lauf; f.schild = schild;
       const id = [...this.figuren.entries()].find(([, g]) => g === f)?.[0] || 0, n = f.held ? this.namen.get(id) : undefined;
       const t = f.held ? (n ? `${n.name} · Lv ${n.stufe}` : HELDEN[f.typ]?.name || "") : `${MONSTER[f.typ]?.name || f.typ} · Lv ${MONSTER[f.typ] ? stufeVon(f.typ, f.max > 1 ? f.max : undefined) : this.stufe}`; /* Weltzonen: Gegner mit eigenem Level und eigenen Werten */
