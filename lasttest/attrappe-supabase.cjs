@@ -1,7 +1,7 @@
 /* Riftmere – Attrappe von Supabase nur für Lasttests (nie für echte Spieler).
- * Startet auf 127.0.0.1:PORT (Standard 8961). Jede Kennung "tok_bot_<n>" ist ein gültiger Testspieler mit eigener Kennung.
+ * Als CommonJS-Datei (läuft neben dem Spielserver im selben Prozess). Startet auf 127.0.0.1:PORT (Standard 8961). Jede Kennung "tok_bot_<n>" ist ein gültiger Testspieler mit eigener Kennung.
  * Schreibzugriffe werden angenommen und verworfen. Keine Verbindung zur echten Datenbank, keine Schlüssel. */
-import { createServer } from "node:http";
+const { createServer } = require("node:http");
 const PORT = Number(process.env.ATTRAPPE_PORT) || 8961;
 const id = (n) => "00000000-0000-0000-0000-" + String(n).padStart(12, "0");
 const nr = (t) => { const m = /^tok_bot_(\d+)$/.exec(t); return m ? Number(m[1]) : null; };

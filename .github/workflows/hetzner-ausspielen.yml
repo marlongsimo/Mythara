@@ -49,7 +49,16 @@ jobs:
           port() { case "$1" in riftmere1) echo 8787;; admin) echo 8788;; vorschau) echo 8789;; *) echo "unbekannte Welt $1" >&2; exit 1;; esac; }
           for W in ${{ inputs.welten }}; do
             P=$(port "$W")
-            scp -q realtime/server/dist/server.js "deploy@$HOST:/opt/riftmere/welten/$W/server.js.neu"
+            if [ "$W" = vorschau ]; then
+              # Testwelt: Server + Attrappe von Supabase (nur lokal, nie echte Daten) im selben Prozess, damit keine Root-Rechte nötig sind
+              mkdir -p /tmp/v && cp realtime/server/dist/server.js /tmp/v/server-real.js
+              curl -fsSL https://raw.githubusercontent.com/marlongsimo/Mythara/claude/project-thread-gv2v2u/lasttest/attrappe-supabase.cjs -o /tmp/v/attrappe.cjs
+              printf 'require("./attrappe.cjs");require("./server-real.js");\n' > /tmp/v/server.js
+              for F in server-real.js attrappe.cjs; do scp -q "/tmp/v/$F" "deploy@$HOST:/opt/riftmere/welten/$W/$F"; done
+              scp -q /tmp/v/server.js "deploy@$HOST:/opt/riftmere/welten/$W/server.js.neu"
+            else
+              scp -q realtime/server/dist/server.js "deploy@$HOST:/opt/riftmere/welten/$W/server.js.neu"
+            fi
             # Umgebung: über stdin an rift-env (landet nie in einer Befehlszeile oder im Log)
             { echo "PORT=$P"; echo "WELT=$W"; echo "WELT_NAME=$([ "$W" = riftmere1 ] && echo beta || echo "$W")"; echo "RENDER_GIT_COMMIT=$SHA"; if [ "$W" = vorschau ]; then echo "SUPABASE_URL=http://127.0.0.1:8961"; echo "SUPABASE_SERVICE_KEY=sb_secret_test"; else echo "SUPABASE_URL=$SUPABASE_URL"; echo "SUPABASE_SERVICE_KEY=$SUPABASE_SERVICE_KEY"; fi;
               echo "STAT_SALZ=$STAT_SALZ"; echo "UPDATE_SCHLUESSEL=$UPDATE_SCHLUESSEL"; echo "ERLAUBTE_HERKUNFT=$ERLAUBTE_HERKUNFT"; [ -n "$GAESTE" ] && echo "GAESTE=$GAESTE";
