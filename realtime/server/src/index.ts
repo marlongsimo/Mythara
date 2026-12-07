@@ -22,7 +22,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import { TICK, ZUSTAND_JE, PROTOKOLL, taktSetzen, OSRS_TICK, HELDEN, MONSTER, K, setzeStaerke, STAERKE, HELDENSTUFE, HELDENEP, stufeAusEp } from "../../shared/config";
 import { Sim, Eingabe, angriffVerzoegern } from "../../shared/sim";
 import { setzeKarte, karteNehmen, GRUNDKARTE } from "../../shared/karte";
-import { KARTEN, FEIN, darfKaempfen, ORTSTUFE, STRECKEN, WELTZONEN, WELTZONE, weltRegionBei } from "../../shared/karten";
+import { KARTEN, FEIN, darfKaempfen, ORTSTUFE, STRECKEN, WELTZONEN, WELTZONE, WELTGEBIETE, weltRegionBei } from "../../shared/karten";
 import { anNutzer, weltAnAlle, weltChatAnAlle, weltAlleTrennen, stufeVon, adminInWelt, weltVon } from "./welt";
 import { planLaden, planSetzen, planSpeichern, planVon, updateStand, updateTakt, zeitpunktAus, instanzenGesperrt } from "./update";
 import { handelAlleAbbrechen } from "./handel";
@@ -145,7 +145,7 @@ function zoneHolen(karte: string, ort: string, welt = ""): Zone { const key = we
   if (welt && OSRS_WELTEN.has(welt)) Z.sim.taktSetzen(OSRS_TICK); /* OSRS-Takt nur in diesen Welten (Riftmere 1 bleibt bei TICK) */
   if (welt) Z.welt = welt; /* #212 Admin-Welt: seit Migration 061 eigener Spielstand – Beute, XP, Splitter, Siege und (seit 07.12.) der Tod zählen dort, am Boden der Admin-Welt */
   Z.sim.spezialAn = teilAn(1, SPEZIAL_ENV, welt); /* Spezialangriffe je Welt (Etappe 1) */
-  if (teilAn(1, undefined, welt)) for (const g of ETAPPE1_GEGNER) if (g.karte === karte) Z.sim.etappeGegner(g.art, g.x, g.y); /* Etappe 1: Sandfürst und Turmmeister nur in den Welten der Etappe */
+  if (teilAn(1, undefined, welt)) for (const g of ETAPPE1_GEGNER) if (g.karte === karte || (karte === "welt" && WELTGEBIETE.has(g.karte))) Z.sim.etappeGegner(g.art, g.x, g.y); /* Etappe 1: Sandfürst und Turmmeister nur in den Welten der Etappe; die offene Welt ist EINE Zone „welt“ (die Gebiete der Weltzonen liegen darin), nicht eine Zone je Gebiet */
   zonen.set(key, Z); console.log("Welt: Zone", key, "eröffnet"); return Z; }
 /** Einen Spieler in die gemeinsame Welt eines Gebiets setzen (die Zone entsteht beim ersten Spieler) – jede Person nur einmal */
 function zoneBetreten(p: Platz, karte: string, ort: string, typ: string, epWert: number, name: string, wo?: { x: number; y: number }): void {
