@@ -25,6 +25,8 @@ export const SZENEN = {
   riss: ["Der Riss (Filmsequenz)", "Nacht in Weidenhain: der Held legt die Hände auf den Bindestein, die Kristalle leuchten, die Lichtsäule trägt ihn fort – Morgengrauen in der Steppe der Glutsande, Blick über die fremde Gegend. Ohne Einblendungen, sechs Einstellungen.", 34, "sequenz"],
   hinterhalt: ["Der Hinterhalt (Filmsequenz)", "Held und Splitterfuchs im Kreuzwald im Abendlicht: der Fuchs lauscht, drei Banditen brechen aus dem Waldrand, Kampf mit Zeitlupe und Funken, der letzte fällt, Beute glitzert, der Fuchs freut sich. Ohne Einblendungen, sieben Einstellungen.", 33, "sequenz"],
   aufbruch: ["Der Aufbruch (Filmsequenz)", "Morgengrauen über Weidenhain: der Held kommt zur Jagdtafel, Jagdmeisterin Runa reicht ihm einen Auftrag, der Splitterfuchs springt heran, beide gehen über die Brücke aus dem Dorf in die Weite. Ohne Einblendungen, sechs Einstellungen.", 36, "sequenz"],
+  hauptstaedte: ["Die drei Hauptstädte", "Überflug über Steinhag, Kielmund und Grauwacht mit geführter Kamera, je ein Ort in eigener Stimmung (Video „Was ist Riftmere?“, 07.12.).", 30, "film"],
+  regionen: ["Regionen im Überflug", "Glutsande im Morgenlicht, Hochlande im Schneetreiben, Smaragdküste am Leuchtturm und Rabenmoor im Nebel – Kameraflug über die Regionen (Video „Was ist Riftmere?“, 07.12.).", 28, "film"],
   montur: ["Held in voller Montur", "Ein Held in der Löwenwacht mit mythischem Eidschwert und Sternenschild auf dem Marktplatz der Waldmark.", 19, "spiel"],
 };
 if (existsSync(Z + "js")) rmSync(Z + "js", { recursive: true });
