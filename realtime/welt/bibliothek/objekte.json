@@ -21,7 +21,13 @@
    "tiefe": "fuss",
    "durchscheinend": true,
    "spiegelbar": true,
-   "herkunft": "vermutlich CC-BY 3.0 (zu bestätigen, img/welt/QUELLEN.md)"
+   "herkunft": "vermutlich CC-BY 3.0 (zu bestätigen, img/welt/QUELLEN.md)",
+   "modell3d": {
+    "url": "img/objekte3d/deko/baum-deko-laub.glb",
+    "farbton": 10,
+    "saett": 0.9,
+    "hell": 0.75
+   }
   },
   {
    "id": "wald_baum2",
@@ -44,7 +50,13 @@
    "tiefe": "fuss",
    "durchscheinend": true,
    "spiegelbar": true,
-   "herkunft": "vermutlich CC-BY 3.0 (zu bestätigen, img/welt/QUELLEN.md)"
+   "herkunft": "vermutlich CC-BY 3.0 (zu bestätigen, img/welt/QUELLEN.md)",
+   "modell3d": {
+    "url": "img/objekte3d/deko/baum-deko-laub.glb",
+    "farbton": 10,
+    "saett": 0.9,
+    "hell": 0.75
+   }
   },
   {
    "id": "wald_baum3",
@@ -67,7 +79,13 @@
    "tiefe": "fuss",
    "durchscheinend": true,
    "spiegelbar": true,
-   "herkunft": "vermutlich CC-BY 3.0 (zu bestätigen, img/welt/QUELLEN.md)"
+   "herkunft": "vermutlich CC-BY 3.0 (zu bestätigen, img/welt/QUELLEN.md)",
+   "modell3d": {
+    "url": "img/objekte3d/deko/baum-deko-laub.glb",
+    "farbton": 10,
+    "saett": 0.9,
+    "hell": 0.75
+   }
   },
   {
    "id": "wald_baum4",
@@ -90,7 +108,13 @@
    "tiefe": "fuss",
    "durchscheinend": true,
    "spiegelbar": true,
-   "herkunft": "vermutlich CC-BY 3.0 (zu bestätigen, img/welt/QUELLEN.md)"
+   "herkunft": "vermutlich CC-BY 3.0 (zu bestätigen, img/welt/QUELLEN.md)",
+   "modell3d": {
+    "url": "img/objekte3d/deko/baum-deko-laub.glb",
+    "farbton": 10,
+    "saett": 0.9,
+    "hell": 0.75
+   }
   },
   {
    "id": "wald_baum5",
@@ -113,7 +137,13 @@
    "tiefe": "fuss",
    "durchscheinend": true,
    "spiegelbar": true,
-   "herkunft": "offen – zu klären (img/welt/QUELLEN.md)"
+   "herkunft": "offen – zu klären (img/welt/QUELLEN.md)",
+   "modell3d": {
+    "url": "img/objekte3d/deko/baum-deko-laub.glb",
+    "farbton": 10,
+    "saett": 0.9,
+    "hell": 0.75
+   }
   },
   {
    "id": "wald_baum6",
@@ -14063,7 +14093,7 @@
    "spiegelbar": true,
    "herkunft": "fabrik/glutsande_objekte.py (Ockerlande, #172), gerendert mit fabrik/baum_render.py",
    "modell3d": {
-    "url": "img/objekte3d/glutsande/akazie.glb",
+    "url": "img/objekte3d/deko/baum-deko-akazie.glb",
     "wind": 0.05,
     "fest": false
    }
