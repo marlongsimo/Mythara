@@ -18,6 +18,10 @@ const code = (await build({ stdin: { contents: [
 const mod = { exports: {} }; new Function("module", "exports", "require", code)(mod, mod.exports, require); const D = mod.exports;
 const V = await import("./vorlagen.mjs");
 const BASIS = process.argv[2] || WURZEL, ZIEL = join(BASIS, "wiki"), G = D.GEGENSTAENDE;
+/* Etappe 1 (Ansage des Nutzers 07.12.): vor dem Live-Termin keine Spur im Wiki – Schmuck (Hals/Ring) kommt erst mit Etappe 1; die Quest „Für die Wacht“ blendet quests.ts schon selbst aus (JAGD_JETZT).
+   WIKI_ETAPPE1=an zeigt sie trotzdem (Vorschau), sonst gilt ETAPPE1_AN. */
+const ETAPPE1_WIKI = process.env.WIKI_ETAPPE1 === "an" || (process.env.WIKI_ETAPPE1 !== "aus" && Boolean(D.ETAPPE1_AN));
+if (!ETAPPE1_WIKI) for (const [id, g] of Object.entries(G)) if (g && (g.platz === "hals" || g.platz === "ring" || id === "pet_splitterfuchs")) delete G[id]; /* Gründer-Pet (Splitterfuchs) ebenfalls Etappe 1 */
 rmSync(ZIEL, { recursive: true, force: true }); for (const a of ["gegenstand", "beruf", "gegner", "quest", "laden", "levelguide", "ausruestung", "ort"]) mkdirSync(join(ZIEL, a), { recursive: true });
 const seiten = []; const schreib = (pfad, html) => { writeFileSync(join(BASIS, pfad), html); seiten.push(pfad); };
 
