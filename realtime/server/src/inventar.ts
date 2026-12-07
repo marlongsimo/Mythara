@@ -403,15 +403,15 @@ export function bankPlatzhalterEntfernen(sb: Sb, nutzer: string, fach?: number):
   reiterOrdnen(e.inv); geaendert(sb, nutzer, e); return null; }
 
 /* ───────── Boden ───────── */
-export interface BodenDing { id: number; g: string; n: number; ort: string; x: number; y: number; besitzer: string; offenAb: number; bis: number; /** Daten je Exemplar (Phase 5a) */ d?: Daten; /** A3: gehört zu diesem Todeshaufen („Alles nehmen“) */ haufen?: number }
+export interface BodenDing { id: number; g: string; n: number; ort: string; x: number; y: number; besitzer: string; offenAb: number; bis: number; /** Daten je Exemplar (Phase 5a) */ d?: Daten; /** A3: gehört zu diesem Todeshaufen („Alles nehmen“) */ haufen?: number; /** Weltzustand je Welt (07.12.): liegt nur in dieser Welt ("beta" = Riftmere 1, "admin") – aus der Kennung des Besitzers */ welt: string }
 const boden = new Map<number, BodenDing>(); let nr = 1;
 const FALLEN_ZEIT = { privat: 60_000, offen: 10 * 60_000 };
 export const LOOT = { privat: 30_000, offen: 5 * 60_000 }, FALLEN = FALLEN_ZEIT, /** Questlohn, der nicht mehr in den Rucksack passte (#77, Entscheidung des Nutzers): dieselben Zeiten wie Fallengelassenes; Gebundenes sieht dabei nie ein anderer (bodenDazu: nur für den Besitzer, verschwindet nach privat + offen) */ QUESTLOHN = { privat: FALLEN_ZEIT.privat, offen: FALLEN_ZEIT.offen }, AUFHEBEN_WEIT = 0; /* Feldabstand: man muss auf dem Feld des Gegenstands stehen */
 /** Etwas auf den Boden legen. besitzer "": sofort für alle sichtbar */
 export function bodenDazu(ort: string, x: number, y: number, g: string, n: number, besitzer: string, zeiten: { privat: number; offen: number }, jetzt = Date.now(), d?: Daten, haufen?: number): BodenDing | null {
   if (!GEGENSTAENDE[g] || n < 1 || !Number.isFinite(x) || !Number.isFinite(y)) return null; const nurSelbst = Boolean(besitzer && (GEGENSTAENDE[g].untauschbar || (d && d.gebunden))) /* nicht tauschbar (Quest): sieht nie jemand anderes, liegt aber genauso lange */, offenAb = nurSelbst ? Number.MAX_SAFE_INTEGER : besitzer ? jetzt + zeiten.privat : jetzt;
-  const dd = datenFuer(g, d), b: BodenDing = { id: nr++, g, n: Math.floor(n), ort, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, besitzer, offenAb, bis: nurSelbst ? jetzt + zeiten.privat + zeiten.offen : offenAb + zeiten.offen, ...(dd ? { d: dd } : {}), ...(haufen ? { haufen } : {}) }; boden.set(b.id, b); return b; }
-const sichtbar = (d: BodenDing, nutzer: string, jetzt: number) => jetzt < d.bis && (jetzt >= d.offenAb || (nutzer !== "" && d.besitzer === nutzer));
+  const dd = datenFuer(g, d), b: BodenDing = { id: nr++, g, n: Math.floor(n), ort, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, besitzer, offenAb, bis: nurSelbst ? jetzt + zeiten.privat + zeiten.offen : offenAb + zeiten.offen, ...(dd ? { d: dd } : {}), ...(haufen ? { haufen } : {}), welt: weltVonKennung(besitzer) }; boden.set(b.id, b); return b; }
+const sichtbar = (d: BodenDing, nutzer: string, jetzt: number) => jetzt < d.bis && d.welt === weltVonKennung(nutzer) /* nur in der eigenen Welt */ && (jetzt >= d.offenAb || (nutzer !== "" && d.besitzer === nutzer));
 /** So weit (Weltfelder) sieht man Gegenstände am Boden – unabhängig von Regionsgrenzen (seit 26.11.2026) */
 export const BODEN_SICHT = 40;
 /** Was dieser Spieler am Boden sieht: in der offenen Welt alles im Umkreis seiner Weltstelle (wo), sonst (ohne Stelle) in seiner Region */
