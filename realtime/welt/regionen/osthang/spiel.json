@@ -99,6 +99,8 @@
   {
    "id": "splitterstein_graufurt",
    "art": "lesen",
+   "objekt": "splitterstein_graufurt",
+   "ausbau": "etappe1",
    "x": 21.5,
    "y": 109.1,
    "radius": 1.8,

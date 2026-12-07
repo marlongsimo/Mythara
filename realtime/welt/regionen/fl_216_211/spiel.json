@@ -811,6 +811,8 @@
   {
    "id": "splitterstein_glutbrunn",
    "art": "lesen",
+   "objekt": "splitterstein_glutbrunn",
+   "ausbau": "etappe1",
    "x": 181.5,
    "y": 181.1,
    "radius": 1.8,
@@ -824,6 +826,7 @@
   {
    "id": "jagdtafel_glutbrunn",
    "art": "lesen",
+   "objekt": "jagdtafel_glutbrunn",
    "x": 242.5,
    "y": 205.7,
    "radius": 1.8,

@@ -960,6 +960,8 @@
   {
    "id": "splitterstein_hochpass",
    "art": "lesen",
+   "objekt": "splitterstein_hochpass",
+   "ausbau": "etappe1",
    "x": 46.5,
    "y": 235.1,
    "radius": 1.8,

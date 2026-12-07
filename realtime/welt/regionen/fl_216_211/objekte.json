@@ -488,9 +488,6 @@
  {"id":"ko_425_0","objekt":"moor_menhir_01","x":199.5,"y":407.5,"spiegeln":true},
  {"id":"ko_425_1","objekt":"moor_menhir_01","x":203.5,"y":406.5},
  {"id":"ko_425_2","objekt":"moor_menhir_01","x":201.5,"y":408.5},
- {"id":"splitterstein_glutbrunn","objekt":"splitterstein","x":181.5,"y":179.5,"ausbau_bis":"splitterstein_glutbrunn"},
- {"id":"splitterstein_glutbrunn_gebunden","objekt":"splitterstein_gebunden","x":181.5,"y":179.5,"ausbau":"splitterstein_glutbrunn"},
- {"id":"jagdtafel_glutbrunn","objekt":"jagdtafel","x":242.5,"y":204.5},
  {"id":"vd_fl_216_211_b1","objekt":"stil_erle_tot_02","x":266.5,"y":143.5,"s":0.91,"spiegeln":true},
  {"id":"vd_fl_216_211_b2","objekt":"stil_laub_oliv","x":265.5,"y":140.5,"s":1.02},
  {"id":"vd_fl_216_211_b3","objekt":"stil_busch_01","x":96.5,"y":292,"s":1.02,"spiegeln":true},
@@ -1509,5 +1506,8 @@
  {"id":"vd_fl_216_211_k105","objekt":"wegrand_ruine_bogen","x":191.19,"y":411.73,"dreh":90},
  {"id":"vd_fl_216_211_k106","objekt":"wegrand_feldstein_3","x":188,"y":422,"spiegeln":true},
  {"id":"vd_fl_216_211_k107","objekt":"wegrand_feldstein_3","x":114.85,"y":431.08,"spiegeln":true},
- {"id":"vd_fl_216_211_k108","objekt":"wegrand_feldstein_3","x":133,"y":433.5}
+ {"id":"vd_fl_216_211_k108","objekt":"wegrand_feldstein_3","x":133,"y":433.5},
+ {"id":"splitterstein_glutbrunn","objekt":"splitterstein","x":181.5,"y":179.5,"ausbau":"etappe1","ausbau_bis":"splitterstein_glutbrunn"},
+ {"id":"splitterstein_glutbrunn_gebunden","objekt":"splitterstein_gebunden","x":181.5,"y":179.5,"ausbau":"splitterstein_glutbrunn"},
+ {"id":"jagdtafel_glutbrunn","objekt":"jagdtafel","x":242.5,"y":204.5,"ausbau":"etappe1"}
 ]

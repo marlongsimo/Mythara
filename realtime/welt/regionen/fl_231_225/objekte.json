@@ -205,8 +205,6 @@
  {"id":"ko_414_0","objekt":"moor_menhir_01","x":70.5,"y":70.5},
  {"id":"ko_417_0","objekt":"k_ruine_mauer","x":154,"y":85,"spiegeln":true},
  {"id":"hirsehof_bankkiste","objekt":"steinhag_bankkiste","x":182.5,"y":362.51},
- {"id":"splitterstein_tafelrast","objekt":"splitterstein","x":50.5,"y":290.5,"ausbau_bis":"splitterstein_tafelrast"},
- {"id":"splitterstein_tafelrast_gebunden","objekt":"splitterstein_gebunden","x":50.5,"y":290.5,"ausbau":"splitterstein_tafelrast"},
  {"id":"vd_fl_231_225_b1","objekt":"ocker_akazie","x":59.5,"y":182.5,"s":1.1},
  {"id":"vd_fl_231_225_b2","objekt":"stil_laub_oliv","x":56.5,"y":180.5,"s":1.09},
  {"id":"vd_fl_231_225_b3","objekt":"ocker_akazie","x":59.5,"y":178.5,"s":0.91},
@@ -1383,5 +1381,7 @@
  {"id":"vd_fl_231_225_k24","objekt":"wegrand_bildstock","x":165.5,"y":371.5},
  {"id":"vd_fl_231_225_k25","objekt":"wegrand_bildstock","x":151.5,"y":394.5,"spiegeln":true},
  {"id":"vd_fl_231_225_k26","objekt":"wegrand_bildstock","x":152.5,"y":402.5,"spiegeln":true},
- {"id":"vd_fl_231_225_k27","objekt":"wegrand_bildstock","x":160.5,"y":412.5,"spiegeln":true}
+ {"id":"vd_fl_231_225_k27","objekt":"wegrand_bildstock","x":160.5,"y":412.5,"spiegeln":true},
+ {"id":"splitterstein_tafelrast","objekt":"splitterstein","x":50.5,"y":290.5,"ausbau":"etappe1","ausbau_bis":"splitterstein_tafelrast"},
+ {"id":"splitterstein_tafelrast_gebunden","objekt":"splitterstein_gebunden","x":50.5,"y":290.5,"ausbau":"splitterstein_tafelrast"}
 ]
