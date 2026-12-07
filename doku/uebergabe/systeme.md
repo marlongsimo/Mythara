@@ -63,6 +63,9 @@ Entscheidung des Nutzers: **Weg a**. Der Zweig geht **nur über `ausgabe/naechst
   - `server/src/sammeln.ts`: ein Zustand je Welt, Meldungen nur an dieselbe Welt, eigenes Nachwachsen. `inventar.ts`: Bodendinge tragen `welt`.
   - Sammeln und Bodenbeute sind in der Admin-Welt damit freigegeben. Beute aus Admin-Zonen liegt am Boden der Admin-Welt.
   - Riftmere 1 verhält sich wie vorher. Test: `weltzustand` (beide Richtungen, Nachwachsen je Welt, Boden).
+- **Tod in der Admin-Welt** (Entscheidung des Nutzers 07.12.): wie in Riftmere 1 – Sachen fallen aus dem Admin-Stand auf den Boden der Admin-Welt, Todeshaufen und Heimkehr ebenso. `Sim.keinTod` bleibt als Schalter, wird aber nicht mehr gesetzt.
+  - Die Admin-Welt zählt in keiner Statistik: Sitzungen, Siege, Bosssiege, Quests, XP und Tode.
+  - Test: `tod-admin-welt` mit Gegenprobe Ben in Riftmere 1, echtes Konto unberührt. Riftmere 1: `tod-welt` unverändert grün.
 - „frisch“ startet wie eine neue Figur auf Ankerholm. „mittel“ und „max“ starten nicht dort.
 - **Für den Gesamttest des Nutzers (Ziel 11.12.)** braucht es:
   1. die Ausgabe mit diesem Zweig,
