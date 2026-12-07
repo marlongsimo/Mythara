@@ -38,7 +38,7 @@ const TAKT = Math.round(1000 / 20);
 
 function serverStarten() {
   const env = { ...process.env, PORT: String(PORT), SUPABASE_URL: "http://localhost:" + SB_PORT, SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765", MAX_SPIELER: "2000", MAX_WELT: "2000" };
-  const [cmd, args] = process.env.KERNE ? ["taskset", ["-c", process.env.KERNE, process.execPath, "server/dist/server.js"]] : [process.execPath, ["server/dist/server.js"]];
+  const [cmd, args] = process.env.KERNE ? ["taskset", ["-c", process.env.KERNE, process.execPath, "server/dist/server.js"]] : [process.execPath, process.env.PROFIL ? ["--cpu-prof", "--cpu-prof-dir=" + process.env.PROFIL, "-e", "process.on('SIGTERM', () => process.exit(0)); require('./server/dist/server.js')"] : ["server/dist/server.js"]];
   const p = spawn(cmd, args, { env, stdio: ["ignore", "pipe", "pipe"] }); let log = ""; p.stdout.on("data", (d) => (log += d)); p.stderr.on("data", (d) => (log += d)); p.log = () => log; return p; }
 /* CPU (Sekunden) und RSS (MB) aus /proc – bei taskset ist der Kindprozess node selbst (taskset ersetzt sich per exec) */
 const HZ = 100; const procLesen = (pid) => { const s = readFileSync(`/proc/${pid}/stat`, "utf8").split(") ")[1].split(" "); return { cpu: (Number(s[11]) + Number(s[12])) / HZ, rss: Number(s[21]) * 4096 / 1048576 }; };
