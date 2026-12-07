@@ -16,12 +16,12 @@ check(await p.evaluate(() => !document.querySelector("#ez-stick").hidden), "Fing
 await finger("touchEnd"); await p.waitForTimeout(200); const b = await ort();
 check(b[0] - a[0] > 1 && b[1] - a[1] < -1, `Knüppel nach rechts: Der Held läuft am Bildschirm nach rechts (${(b[0] - a[0]).toFixed(1)} / ${(b[1] - a[1]).toFixed(1)} Felder)`);
 await p.waitForTimeout(300); const c = await ort(); check(Math.hypot(c[0] - b[0], c[1] - b[1]) < 0.05 && await p.evaluate(() => document.querySelector("#ez-stick").hidden), "Finger weg: Der Held bleibt stehen, der Knüppel verschwindet");
-// einen Gegner antippen: Er wird Ziel (auch wenn er zu weit weg ist), der Held läuft nicht von selbst hin
+// einen Gegner antippen: Er wird Ziel; ist er zu weit weg, läuft der Held zu ihm hin (sim.ts: angeklickter Gegner außer Reichweite → hinlaufen; Tipp „Kurz tippen läuft hin“)
 await p.evaluate(() => window.EZ.szene.cameras.main.setZoom(0.35)); await p.waitForTimeout(600); // weit herauszoomen, damit ein Gegner im Bild ist
 const tipp = await p.evaluate(() => { const s = window.EZ.szene, z = window.EZ.zustand(), g = z.w.filter((e) => e[3] !== 0).sort((x, y) => x[4] + x[5] - y[4] - y[5])[0], k = s.cameras.main, w = { x: (g[4] - g[5]) * 32, y: (g[4] + g[5]) * 16 - 4 };
-  return { id: g[0], x: (w.x - k.worldView.x) * k.zoom, y: (w.y - k.worldView.y) * k.zoom }; });
+  return { id: g[0], gx: g[4], gy: g[5], x: (w.x - k.worldView.x) * k.zoom, y: (w.y - k.worldView.y) * k.zoom }; });
 await p.touchscreen.tap(tipp.x, tipp.y); await p.waitForTimeout(400); const d = await ort();
-check(await p.evaluate((id) => window.EZ.zustand().ich.zielId === id, tipp.id) && Math.hypot(d[0] - c[0], d[1] - c[1]) < 0.05, "Gegner antippen: Er ist das Ziel; der Held läuft nicht von selbst hin");
+check(await p.evaluate((id) => window.EZ.zustand().ich.zielId === id, tipp.id) && Math.hypot(d[0] - tipp.gx, d[1] - tipp.gy) < Math.hypot(c[0] - tipp.gx, c[1] - tipp.gy) - 0.5, "Gegner antippen: Er ist das Ziel, und der Held läuft zu ihm hin");
 if (process.env.EZ_BILD) await p.screenshot({ path: process.env.EZ_BILD });
 check(fehler.length === 0, "keine Fehler" + (fehler.length ? " – " + fehler[0] : "")); await br.close();
 console.log(ok ? "\nHandy-Steuerung: alles in Ordnung" : "\nHandy-Steuerung: FEHLER"); process.exit(ok ? 0 : 1);
