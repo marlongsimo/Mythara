@@ -341,6 +341,15 @@ function kompression(): false | { threshold: number; zlibDeflateOptions: { level
   const n = (k: string, v: number) => (process.env[k] !== undefined && process.env[k] !== "" ? Number(process.env[k]) : v), kontext = (process.env.WS_KOMPR_KONTEXT || "nein") === "ja", fenster = n("WS_KOMPR_FENSTER", 12);
   return { threshold: n("WS_KOMPR_SCHWELLE", 256), zlibDeflateOptions: { level: n("WS_KOMPR_STUFE", 1), memLevel: n("WS_KOMPR_SPEICHER", 5), windowBits: fenster },
     serverNoContextTakeover: !kontext, clientNoContextTakeover: true /* Eingaben des Browsers sind klein: nichts merken */, concurrencyLimit: 10 /* serverMaxWindowBits bewusst nicht ausgehandelt: Safari am iPhone kommt mit kleinen Fenstern in der Aushandlung nicht überall zurecht; die Packstufe nutzt das kleine Fenster trotzdem, der Browser entpackt mit 15 */ }; }
+/** Rückstau beim Packen begrenzen: Das Packen läuft in Hintergrundfäden, die Nachrichten warten dabei im Speicher. Beim Ansturm (alle melden sich gleichzeitig an) wüchse das ohne Grenze auf einem halben Kern bis zum Speicherlimit.
+ *  Warten schon mehr als WS_KOMPR_STAU Bytes auf das Packen, geht die nächste Nachricht ungepackt hinaus (größer, aber sofort und ohne Speicher). */
+const STAU_MAX = process.env.WS_KOMPR_STAU !== undefined ? Number(process.env.WS_KOMPR_STAU) : 4_000_000; let stauBytes = 0, stauUngepackt = 0;
+if (process.env.WS_KOMPRESSION !== "aus" && STAU_MAX > 0) { const senden = WebSocket.prototype.send as (this: WebSocket, d: unknown, o?: unknown, cb?: unknown) => void;
+  (WebSocket.prototype as unknown as { send: unknown }).send = function (this: WebSocket, d: unknown, o?: unknown, cb?: unknown) {
+    if (typeof o === "function") { cb = o; o = undefined; } const opt = { ...((o as object) || {}) } as { compress?: boolean }, n = typeof d === "string" ? d.length : (d as { length?: number })?.length || 0;
+    if (opt.compress === undefined && n >= 256) { if (stauBytes > STAU_MAX) { opt.compress = false; stauUngepackt++; } else { stauBytes += n; const fertig = cb as ((e?: Error) => void) | undefined; cb = (e?: Error) => { stauBytes -= n; if (fertig) fertig(e); }; } }
+    return senden.call(this, d, opt, cb); }; }
+if (process.env.SPEICHER_LOG) setInterval(() => { const m = process.memoryUsage(); console.log("SPEICHER rss", Math.round(m.rss / 1e6), "heap", Math.round(m.heapUsed / 1e6), "stau", stauBytes, "ungepackt", stauUngepackt); }, 1000);
 const KOMPR = kompression(); console.log("Komprimierung der Verbindung:", KOMPR ? JSON.stringify({ schwelle: KOMPR.threshold, stufe: KOMPR.zlibDeflateOptions.level, speicher: KOMPR.zlibDeflateOptions.memLevel, fenster: KOMPR.zlibDeflateOptions.windowBits, kontext: !KOMPR.serverNoContextTakeover }) : "aus");
 const wss = new WebSocketServer({ server: http, maxPayload: 65536, perMessageDeflate: KOMPR, verifyClient: (info: { origin: string }) => { const ok = !HERKUNFT.length || HERKUNFT.includes(info.origin); if (!ok) console.log("Verbindung abgelehnt: Herkunft", info.origin); return ok; } });
 /* Ein Fehler in einer einzelnen Partie darf nicht den ganzen Server beenden: melden und weiterlaufen */

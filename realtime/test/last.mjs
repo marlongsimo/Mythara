@@ -51,7 +51,7 @@ function bot(i, zaehl) { return new Promise((fertig) => {
   ws.on("message", (roh) => { const t = String(roh);
     if (t.startsWith("K!")) { const m = JSON.parse(t.slice(2)); if (m.t === "zu") { zaehl.kanalZu++; B.kanalAuf = false; } return; }
     if (t[0] === "K") { let m; try { m = JSON.parse(t.slice(1)); } catch { return; }
-      if (m.t === "zd" && leser) { const z = leser.lesen(m.z); if (!z) return; m = { t: "z", z }; }
+      if (m.t === "zd" && leser) { const z = leser.lesen(m.z); if (!z) return; m = { t: "z", z }; if (process.env.DUMP && zaehl.dump.length < 400 && B.i === 3) zaehl.dump.push(t); }
       if (m.t === "z") { const j = performance.now(); if (B.letzteZ) B.zAbst.push(j - B.letzteZ); B.letzteZ = j; zaehl.z++; zaehl.bytes += t.length; B.z = m.z; if (m.z.ich && m.z.ich.id) B.held = m.z.ich.id; } return; }
     let m; try { m = JSON.parse(t); } catch { return; } zaehl.bytes += t.length;
     if (m.t === "ich") { B.ich = m.id; /* Kampfwelt öffnen, wie kampf.ts über kanal.ts */ ws.send("K!" + JSON.stringify({ t: "auf", q: `kampf=welt&ort=welt&lx=${(wx - U[0]).toFixed(2)}&ly=${(wy - U[1]).toFixed(2)}${ZD && DeltaLeser ? "&zd=1" : ""}` })); B.kanalAuf = true;
@@ -77,7 +77,7 @@ const ZD = process.env.ZD !== "0"; let DeltaLeser = null; if (ZD) { try { ({ Del
 const ergebnisse = [];
 for (const N of STUFEN) {
   const srv = serverStarten(); await schlaf(1500);
-  const zaehl = { z: 0, bytes: 0, zu: 0, fehler: 0, kanalZu: 0, chat: 0, angriffe: 0, codes: {} }; sbAnfragen = 0;
+  const zaehl = { z: 0, bytes: 0, zu: 0, fehler: 0, kanalZu: 0, chat: 0, angriffe: 0, codes: {}, dump: [] }; sbAnfragen = 0;
   const bots = []; for (let i = 0; i < N; i++) { bots.push(await bot(i, zaehl)); if (i % 10 === 9) await schlaf(100); } /* Anmeldung gestaffelt wie ein Ansturm (≈ 100/s) */
   await schlaf(5000); for (const b of bots) b.zAbst.length = 0; /* Einschwingen */
   const w0 = bots.map((b) => (b.ws._socket ? b.ws._socket.bytesRead : 0)), p0 = procLesen(srv.pid), t0 = performance.now(), z0 = zaehl.z, by0 = zaehl.bytes, rssMax = [];
@@ -89,7 +89,7 @@ for (const N of STUFEN) {
     zJeSpielerS: +((zaehl.z - z0) / sek / Math.max(1, lebend)).toFixed(1), zMittel: +(abst.reduce((a, b) => a + b, 0) / Math.max(1, abst.length)).toFixed(1), zP95: Math.round(pct(abst, 0.95)), zP99: Math.round(pct(abst, 0.99)), zMax: Math.round(Math.max(0, ...abst)),
     chatP50: Math.round(pct(rtt, 0.5)), chatP95: Math.round(pct(rtt, 0.95)), chatGesendet: zaehl.chat, chatZurueck: rtt.length, drahtKbitJeSpieler: Math.round(draht * 8 / 1000 / ((performance.now() - t0) / 1000) / Math.max(1, lebend)), kbitJeSpieler: Math.round((zaehl.bytes - by0) * 8 / 1000 / sek / Math.max(1, lebend)), abbrueche: zaehl.zu, kanalZu: zaehl.kanalZu, fehler: zaehl.fehler, angriffe: zaehl.angriffe, sbJeS: +(sbAnfragen / (sek + 5)).toFixed(1),
     weggelassen: (srv.log().match(/Zustände weggelassen.*?(\d+) von/g) || []).length, codes: JSON.stringify(zaehl.codes), serverFehler: (srv.log().match(/Unerwarteter Fehler|Welt-Schritt:/g) || []).length };
-  ergebnisse.push(r); console.log(JSON.stringify(r));
+  if (process.env.DUMP) (await import('node:fs')).writeFileSync(process.env.DUMP, zaehl.dump.join('\n')); ergebnisse.push(r); console.log(JSON.stringify(r));
   for (const b of bots) { for (const u of b.uhr) clearInterval(u); try { b.ws.close(); } catch { /* zu */ } }
   await schlaf(500); srv.erwartet = true; srv.kill(); await schlaf(800);
   if (process.env.LOG) console.log(srv.log().slice(-3000));
