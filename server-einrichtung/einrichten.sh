@@ -4,6 +4,7 @@
 #   DEPLOY_PUBKEY="ssh-ed25519 AAAA... github-deploy" DOMAIN=welt.riftmere.de bash einrichten.sh
 # Enthält keine Geheimnisse. Der öffentliche Deploy-Schlüssel ist öffentlich, der private liegt nur in GitHub.
 set -euo pipefail
+[ "$(id -u)" -eq 0 ] || { echo "Bitte als root ausführen (z. B. mit sudo -i oder: sudo DEPLOY_PUBKEY=... bash einrichten.sh)"; exit 1; }
 : "${DEPLOY_PUBKEY:?DEPLOY_PUBKEY fehlt (öffentlicher Schlüssel, Zeile beginnt mit ssh-ed25519)}"
 DOMAIN="${DOMAIN:-welt.riftmere.de}"
 export DEBIAN_FRONTEND=noninteractive
