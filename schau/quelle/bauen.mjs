@@ -29,6 +29,7 @@ export const SZENEN = {
   regionen: ["Regionen im Überflug", "Glutsande im Morgenlicht, Hochlande im Schneetreiben, Smaragdküste am Leuchtturm und Rabenmoor im Nebel – Kameraflug über die Regionen (Video „Was ist Riftmere?“, 07.12.).", 28, "film"],
   gruppenkampf: ["Gruppenkampf gegen Grumhold", "Krieger, Magierin und Bogenschützin gegen Grumhold in der Trollhalle: Zusammenspiel von Nah- und Fernkampf, Stampf-Ring und Felsbrocken mit Ansagefeldern, Ausweichen, Grumhold fällt (Video „Was ist Riftmere?“, 07.12.).", 30, "spiel"],
   kochen: ["Kräuter pflücken und Kochen", "Abend in Weidenhain: die Kräuterkundlerin pflückt Lindenblüten an der Linde (Tau-Moment, XP, Stufenaufstieg), geht zum Feuer und brät einen Hasenbraten mit Garpunkt (Video „Was ist Riftmere?“, 07.12.).", 24, "gemischt"],
+  binden: ["Splitterbinden am Bindestein", "Nacht in Weidenhain: die Magierin legt am Bindestein im Steinring Splitter auf – Resonanz-Moment, Ladungen, der Stein glüht und funkelt (Video „Was ist Riftmere?“, 07.12.).", 24, "gemischt"],
   montur: ["Held in voller Montur", "Ein Held in der Löwenwacht mit mythischem Eidschwert und Sternenschild auf dem Marktplatz der Waldmark.", 19, "spiel"],
 };
 if (existsSync(Z + "js")) rmSync(Z + "js", { recursive: true });
