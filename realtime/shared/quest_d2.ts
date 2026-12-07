@@ -64,7 +64,7 @@ export const QUEST_D2: QuestDef = {
   dialoge: {
     kord_ost: {
       reden: [
-        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Da. Siehst du's? Seit die Kette riss, brennt da drüben dieses Licht.", "Ich fahr dich her. Weiter geh ich nicht."], antworten: ["annehmen", "spaeter"] },
+        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Da. Siehst du's? Das grüne Licht im Turm. Brennt jede Nacht, seit Jahren – seit die Kette riss, sieht man es nur deutlicher.", "Ich fahr dich her. Weiter geh ich nicht."], antworten: ["annehmen", "spaeter"] },
         { wenn: NEU, zeilen: ["Zu Fuß hergekommen? Über den Pass? Respekt. Ich fahr dich zurück, wenn du willst."], antworten: ["tschuess"] },
         { wenn: FERTIG, zeilen: ["Dunkel da oben. Endlich. Ich schlaf wieder."], antworten: ["tschuess"] },
         { wenn: { ...LAEUFT, erledigt: ["kern"] }, zeilen: ["Das Licht ist aus! Ich hab's gesehen, vom Boot aus.", "Was hast du da oben gefunden? …Nein. Sag's der Hauptfrau, nicht mir."], antworten: ["tschuess"] },
