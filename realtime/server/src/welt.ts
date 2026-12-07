@@ -87,6 +87,8 @@ export function weltAnAlle(m: object): number { for (const s of spieler) senden(
 export function weltChatAnAlle(text: string): void { const zeit = Date.now(); for (const s of spieler) senden(s, { t: "chat", kanal: "system", text, zeit }); }
 /** alle Verbindungen schließen (die close-Behandlung speichert Inventar und Stelle) */
 export function weltAlleTrennen(code: number, grund: string): number { const alle = [...spieler]; for (const s of alle) { try { s.ws.close(code, grund); } catch { /* zu */ } } return alle.length; }
+/** #212: Ist dieses Konto gerade als Admin in der Welt angemeldet (Freigabe beim Anmelden geprüft)? Für Film-Befehle über den Kampfkanal */
+export function adminInWelt(nutzer: string): boolean { for (const s of spieler) if (s.nutzer === nutzer && s.admin) return true; return false; }
 /** #212: Ist dieses Konto Admin (Tabelle rpg_admins, wie rpg_ist_admin)? Einmal je Anmeldung; bei Fehlern nein */
 export async function istAdmin(sb: WeltHilfen["sb"], nutzer: string): Promise<boolean> { if (!/^[0-9a-f-]{36}$/i.test(nutzer)) return false;
   const r = await sb("/rest/v1/rpg_admins?select=user_id&user_id=eq." + nutzer).catch(() => null); return Array.isArray(r) && r.length > 0; }

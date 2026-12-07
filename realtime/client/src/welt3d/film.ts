@@ -7,6 +7,7 @@
  * Drehen und Abstand wie sonst (rechte Maustaste/zwei Finger, Mausrad), im Filmmodus mit weiteren Grenzen.
  */
 import * as THREE from "three";
+import { filmAnsichtSetzen } from "../filmansicht";
 
 export interface FilmPose { x: number; y: number; z: number; gieren: number; neigen: number; abstand: number }
 /** Was die Filmkamera vom Motor braucht (Welt3D) */
@@ -55,7 +56,7 @@ export class FilmKamera {
   melden(fahrt?: "ende"): void { if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("ez-film", { detail: this.stand(fahrt) })); }
   /* ---------- Zugang für die Oberfläche (window.RIFT_FILM) ---------- */
   ein(): void { if (!this.erlaubt) return; this.an = true; this.melden(); }
-  ausschalten(): void { this.an = false; this.frei = false; this.kreisDaten = null; this.fahrtDaten = null; this.tasten.clear(); this.m.zeitMal = 1; this.namen(true); this.melden(); }
+  ausschalten(): void { filmAnsichtSetzen(null); this.an = false; this.frei = false; this.kreisDaten = null; this.fahrtDaten = null; this.tasten.clear(); this.m.zeitMal = 1; this.namen(true); this.melden(); }
   freiSetzen(an: boolean): void { if (!this.an) return; this.frei = an; if (an) this.kreisDaten = null; this.tasten.clear(); this.melden(); }
   kreis(k: { tempo?: number; hoehe?: number; abstand?: number } | null): void { if (!this.an) return; this.kreisDaten = k ? { tempo: zahl(k.tempo, -2, 2, 0.15), ...(k.hoehe !== undefined ? { hoehe: zahl(k.hoehe, 0.05, 1.55, 0.6) } : {}), ...(k.abstand !== undefined ? { abstand: zahl(k.abstand, 1.5, 160, 20) } : {}) } : null; if (k) { this.frei = false; this.fahrtDaten = null; } this.melden(); }
   fahrt(punkte: FilmPose[], sekunden: number, istWeich = true): void { if (!this.an || !Array.isArray(punkte)) return; const P = punkte.filter(gueltig); if (P.length < 2) return; this.kreisDaten = null; this.fahrtDaten = { punkte: P.map((p) => ({ ...p })), dauer: zahl(sekunden, 0.5, 600, 10), t: 0, weich: istWeich !== false }; this.setze(P[0]); this.melden(); }
@@ -64,6 +65,8 @@ export class FilmKamera {
   namen(an: boolean): void { this.namenAn = an !== false; this.m.schilder.style.visibility = this.namenAn ? "" : "hidden"; }
   ausblenden(a: Partial<FilmAus>): FilmAus { if (!this.an && a && Object.values(a).some(Boolean)) return { ...this.aus }; this.aus = { hud: Boolean(a && a.hud), chat: Boolean(a && a.chat), minikarte: Boolean(a && a.minikarte), namen: Boolean(a && a.namen) }; this.namen(!this.aus.namen); this.melden(); return { ...this.aus }; }
 }
+/** Befehl über den Kampfkanal (kampf.ts hört auf „ez-film-befehl“) */
+const befehl = (m: Record<string, unknown>) => { if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("ez-film-befehl", { detail: m })); };
 const zahl = (v: unknown, lo: number, hi: number, std: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : std);
 const gueltig = (p: FilmPose | null | undefined): p is FilmPose => Boolean(p) && ["x", "y", "z", "gieren", "neigen", "abstand"].every((k) => typeof (p as unknown as Record<string, unknown>)[k] === "number" && Number.isFinite((p as unknown as Record<string, number>)[k]));
 
@@ -72,7 +75,12 @@ export function filmAnbinden(m: FilmMotor): FilmKamera {
   const F = new FilmKamera(m); m.film = F;
   const api = { an: () => F.ein(), aus: () => F.ausschalten(), frei: (an: boolean) => F.freiSetzen(an), pose: () => F.pose(), setze: (p: FilmPose) => F.setze(p),
     fahrt: (p: FilmPose[], s: number, w = true) => F.fahrt(p, s, w), fahrtStopp: () => F.fahrtStopp(), kreis: (k: { tempo?: number; hoehe?: number; abstand?: number } | null) => F.kreis(k),
-    zeitlupe: (f: number) => F.zeitlupe(f), namen: (an: boolean) => { F.namen(an); F.melden(); }, ausblenden: (a: Partial<FilmAus>) => F.ausblenden(a), stand: () => F.stand() };
+    zeitlupe: (f: number) => F.zeitlupe(f),
+    /** Ausrüstung nur zur Ansicht am eigenen Helden ({ brust: "…", waffe: "…" }, null = wieder die echte) – Rückgabe: was gilt */
+    ausruestung: (a: Record<string, string | null> | null) => (F.an || !a ? filmAnsichtSetzen(a) : null),
+    /** Statisten (Gegnerart, Anzahl bis 30) um den eigenen Helden in der Kampfwelt – der Server prüft Admin; ohne Beute, XP und Wertung */
+    statisten: (art: string, anzahl = 1) => { if (F.an) befehl({ t: "film_statisten", art: String(art), anzahl: Number(anzahl) || 1 }); },
+    statistenWeg: () => { if (F.an) befehl({ t: "film_statisten_weg" }); }, namen: (an: boolean) => { F.namen(an); F.melden(); }, ausblenden: (a: Partial<FilmAus>) => F.ausblenden(a), stand: () => F.stand() };
   if (typeof window !== "undefined") { (window as unknown as { RIFT_FILM: typeof api }).RIFT_FILM = api;
     window.addEventListener("ez-film-erlaubt", (e) => { F.erlaubt = Boolean((e as CustomEvent<{ erlaubt?: boolean }>).detail && (e as CustomEvent<{ erlaubt?: boolean }>).detail.erlaubt); if (!F.erlaubt && F.an) F.ausschalten(); else F.melden(); }); }
   return F;
