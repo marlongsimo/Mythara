@@ -48,6 +48,11 @@ interface Spec { /** #151: der Nachhall selbst (löst keine Passive aus) */ nach
 /** #143 Streifgebiet: so weit (Felder) liegt das nächste Ziel höchstens, Pause dazwischen (s) */
 /** Folge.angriff: so lange (s) ohne Ziel, dann geht der Gegner */
 export const EINMAL_WEG = 20;
+/** OSRS-Takt: rechnet die Simulation einen Schritt je Spiel-Tick (DT = 0,5 s)? Dann laufen Geschosse und Zeiten in ganzen Ticks */
+export const imTickTakt = (): boolean => DT >= KAMPF_TICK - 1e-9;
+/** Flugzeit eines Geschosses im Tick-Takt (eigene Riftmere-Regel): 1 Tick, dazu 1 Tick je angefangene 5 Felder über die ersten 2 hinaus – 2 Felder: 1, 6 Felder: 2, 10 Felder: 3 */
+export const FLUG_FELDER_JE_TICK = 5;
+export const flugTicks = (felder: number): number => 1 + Math.max(0, Math.ceil((felder - 2) / FLUG_FELDER_JE_TICK));
 /** #212: höchstens so viele Statisten zugleich je Zone */
 export const STATISTEN_MAX = 30;
 /** Ab dieser Reichweite schlägt eine Nahkampfwaffe im Feldmodus über ein Feld hinweg zu (Speer, Reichweite 2) */
@@ -73,7 +78,7 @@ export interface Wesen { cdS: number; ladeT: number; ladeX: number; ladeY: numbe
   /** Türen: für diesen Helden gesperrte Felder (Rechenfelder x0, y0, x1, y1) mit Text; wann zuletzt gemeldet */ sperren?: { f: number[]; t: string }[]; sperrZ?: number;
   /** Etappe 2 Spezialangriff (shared/spezial.ts): Energie 0–100, nächster Angriff markiert, Sekunden seit dem letzten Zuwachs; Verteidigung gesenkt bis (Rest in s, Steingolembogen) */ spezE?: number; spezMark?: boolean; spezT?: number; senkT?: number;
   /** #212 Filmmodus: Statist eines Admins – keine Beute, keine XP, kein Sieg, zählt nirgends; tötet keinen Helden */ statist?: boolean }
-export interface Geschoss { id: number; x: number; y: number; zielId: number; zx: number; zy: number; tempo: number; von: number; spec: Spec; knall: number; art: string }
+export interface Geschoss { id: number; x: number; y: number; zielId: number; zx: number; zy: number; tempo: number; von: number; spec: Spec; knall: number; art: string; /** OSRS-Takt: noch so viele Ticks im Flug; neu = in diesem Schritt abgeschossen (erst sichtbar, dann fliegen) */ ticks?: number; neu?: boolean }
 export type Ereignis = { a: "schaden"; id: number; n: number; art?: string } | { a: "null"; id: number } | { a: "block"; id: number } | { a: "heil"; id: number; n: number } | { a: "hieb"; id: number } | { a: "aushol"; id: number; t: number } | { a: "ep"; x: number; y: number; n: number; id?: number } | { a: "stufe"; id: number; s: number } | { a: "schleuse"; x: number; y: number } | { a: "auftauchen"; id: number; x: number; y: number } | { a: "blinzeln"; id: number; x: number; y: number } | { a: "aufstehen"; id: number; x: number; y: number } | { a: "laden"; id: number; x: number; y: number; r: number; t: number } | { a: "speien"; id: number; x: number; y: number; r: number } | { a: "anlegen"; id: number; t: number }
   /* Boss-Baukasten und Instanzen (shared/boss.ts): Felder leuchten t Sekunden vorher; neue Phase; trinkt/heilt; Boss besiegt (alle, die Schaden gemacht haben, Kampfdauer); Welle einer Kopie gefallen */
   | { a: "ansage"; id: number; name: string; felder: [number, number][]; t: number; /** #160: Bewegung des Modells */ b?: string } | { a: "bossphase"; id: number; nr: number; text?: string } | { a: "trinken"; id: number; t: number; text?: string }
@@ -447,7 +452,8 @@ export class Sim {
     bd = reich + 1; for (const o of this.feinde(w, reich + 1)) { const d = abstand(w, o); if (d < bd && ok(o)) { bd = d; best = o; } } return best;
   }
   private schwaechster(w: Wesen, reich: number, unter = 1): Wesen | null { let best: Wesen | null = null, bq = unter; for (const o of this.freunde(w, reich)) { const q = o.lp / o.max; if (q < bq && abstand(w, o) <= reich && (o === w || frei(w, o))) { bq = q; best = o; } } return best; }
-  private schuss(von: Wesen, z: Wesen | null, ort: Punkt, tempo: number, spec: Spec, art: string, knall = 0): void { this.geschosse.push({ id: this.lauf++, x: von.x, y: von.y, zielId: z ? z.id : 0, zx: ort.x, zy: ort.y, tempo, von: von.id, spec, knall, art }); }
+  private schuss(von: Wesen, z: Wesen | null, ort: Punkt, tempo: number, spec: Spec, art: string, knall = 0): void { const g: Geschoss = { id: this.lauf++, x: von.x, y: von.y, zielId: z ? z.id : 0, zx: ort.x, zy: ort.y, tempo, von: von.id, spec, knall, art };
+    if (imTickTakt()) { g.ticks = flugTicks(Math.hypot(ort.x - von.x, ort.y - von.y)); g.neu = true; } this.geschosse.push(g); }
 
   /* ---------- Fähigkeiten ---------- */
   private faehigkeit(w: Wesen, taste: Taste, ziel: Punkt): boolean {
@@ -656,7 +662,9 @@ export class Sim {
     if (!this.felder) for (const w of this.wesen) if (!w.tot) schieben(w); /* Feldmodus: keine Rempler, Figuren bleiben auf ihren Feldern */
     for (const w of this.wesen) if (!w.held && !w.tot && MONSTER[w.typ].fest) { w.x = w.heim.x; w.y = w.heim.y; } /* Festes bleibt, wo es ist, auch wenn jemand dagegenläuft */
     for (const g of this.geschosse) { const z = g.zielId ? this.nach(g.zielId) : undefined; if (z && !z.tot) { g.zx = z.x; g.zy = z.y; }
-      const d = Math.hypot(g.zx - g.x, g.zy - g.y), s = g.tempo * DT;
+      if (g.ticks !== undefined) { /* OSRS-Takt: feste Flugzeit in Ticks (flugTicks) – im Schussschritt sichtbar, dann je Tick ein gleiches Stück, im letzten Tick der Treffer */
+        if (g.neu) { g.neu = false; continue; } if (g.ticks > 1) { const f = 1 / g.ticks; g.x += (g.zx - g.x) * f; g.y += (g.zy - g.y) * f; g.ticks--; continue; } g.x = g.zx; g.y = g.zy; }
+      const d = Math.hypot(g.zx - g.x, g.zy - g.y), s = g.ticks !== undefined ? Infinity : g.tempo * DT;
       if (d > s) { g.x += (g.zx - g.x) / d * s; g.y += (g.zy - g.y) / d * s; if (g.knall && !begehbar(g.x, g.y)) { g.zx = g.x; g.zy = g.y; } else continue; }
       g.tempo = 0; const von = this.nach(g.von); if (!von) continue;
       if (g.knall) { this.ev.push({ a: "knall", x: g.zx, y: g.zy, r: g.knall, farbe: "feuer" }); this.flaeche(von, { x: g.zx, y: g.zy }, g.knall, g.spec, (o) => { if (g.spec.nach === "brand") this.dauerSchaden(o, "brand", K.GLUT.brand, K.GLUT.dauer, von); }); }
