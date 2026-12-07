@@ -326,7 +326,7 @@ export const ansageTempo = (treffer: number | undefined, vorlauf: number | undef
   typeof treffer === "number" && treffer > 0 && typeof vorlauf === "number" && vorlauf > 0 ? Math.min(4, Math.max(0.25, treffer / vorlauf)) : 1;
 /** Gegner mit 3D-Modell (img/figuren-echt3d/): bis geladen das bisherige Bild der Fabrik */
 const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string; mass?: number; /** Höhe des Modells im glb (Einheiten), wenn es nicht in der Grundgröße 1,8 gebaut ist (Integration 05.12.: neue Bosse in echter Größe) – dann gilt MONSTER.hoehe (bzw. mass) als Zielhöhe */ modellHoehe?: number;
-  /** #240: Modell mit mehreren Waffen als Teilen (deserteur3d …): sichtbar nur die Teile dieser Variante (json „varianten“) bzw. diese Teile – alle übrigen Teile aus */ variante?: string; teile?: string[]; /** Angriffsbewegung je Stil (Stilwechsel) */ stile?: string[]; /** #160: Bewegung unter anderem Namen, z. B. { ruhe: "kreisen" } */ namen?: Record<string, string> }> = { bandit_dolch: { datei: "bandit3d", angriff: "stich", ersatz: "gegner.bandit.v003" },
+  /** #240: Modell mit mehreren Waffen als Teilen (deserteur3d …): sichtbar nur die Teile dieser Variante (json „varianten“) bzw. diese Teile – alle übrigen Teile aus */ variante?: string; teile?: string[]; /** Angriffsbewegung je Stil (Stilwechsel) */ stile?: string[]; /** #160: Bewegung unter anderem Namen, z. B. { ruhe: "kreisen" } */ namen?: Record<string, string> }> = { bandit_dolch: { datei: "bandit_baukasten3d", variante: "messerstecher", angriff: "stich", ersatz: "gegner.bandit.v003" },
   /* Mooshocker: Modell in echter Größe (0,7 m hoch) im Maßstab der Helden (2,0 m statt 1,8 m); die Gegnerhöhe (Name, Lebensbalken) kommt aus MONSTER.hoehe */
   mooshocker: { datei: "mooshocker3d", angriff: "kopfstoss", ersatz: "gegner.bandit.v003", mass: 2.0 },
   /* #193 (Figuren ce2698f22, 59bc605bd, 18420751a): live sichtbare Gegner, bisher nur als 2D-Bild – die Junge Kröte nutzt das Modell der Riesenkröte (Höhe aus MONSTER.hoehe) */
@@ -339,14 +339,15 @@ const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string;
   kornsack: { datei: "kornsack3d", angriff: "treffer", ersatz: "gegner.bandit.v003" },
   alwine: { datei: "alwine3d", angriff: "zauber", ersatz: "gegner.bandit.v003" },
   /* #190 Ankerholm (Figuren fcd9aac98): Plünderer mit Axt, der Schwarze Ole mit Zweihänder (Rundumschlag: Bewegung „rundumschlag“) */
-  pluenderer: { datei: "bandit3d_pluenderer", angriff: "angriff_axt", ersatz: "gegner.bandit.v003" },
+  pluenderer: { datei: "bandit_baukasten3d", variante: "messerstecher", angriff: "stich", ersatz: "gegner.bandit.v003" },
   schwarzer_ole: { datei: "bandit3d_schwarzer_ole", angriff: "hieb2h", ersatz: "gegner.bandit.v003" },
   waldgolem: { datei: "waldgolem3d", angriff: "faustschlag", ersatz: "gegner.bandit.v003" },
   /* Phase 4 (#24): Banditen-Varianten und Hauptmann Rotmantel – eigene Modelle der Figuren-Fabrik, mit echtzeit=1 exportiert (Tempo stimmt) */
-  bandit_spaeher: { datei: "bandit3d_spaeher", angriff: "dolchwurf", ersatz: "gegner.bandit.v003" },
-  bandit_schlaeger: { datei: "bandit3d_schlaeger", angriff: "angriff_axt", ersatz: "gegner.bandit.v003" },
-  bandit_armbrust: { datei: "bandit3d_armbrust", angriff: "schiessen", ersatz: "gegner.bandit.v003" },
-  rotmantel: { datei: "banditenboss3d", angriff: "hieb2h", ersatz: "gegner.bandit.v003" },
+  /* Figuren 07.12.: ein Bandit-Baukasten, Waffen als Teile (#240) – Schwarzer Ole behält sein Modell */
+  bandit_spaeher: { datei: "bandit_baukasten3d", variante: "bogenschuetze", angriff: "bogen", ersatz: "gegner.bandit.v003", namen: { ruhe: "ruhe_bogen", gehen: "gehen_bogen" } },
+  bandit_schlaeger: { datei: "bandit_baukasten3d", variante: "schwertkaempfer", angriff: "hieb1h", ersatz: "gegner.bandit.v003" },
+  bandit_armbrust: { datei: "bandit_baukasten3d", variante: "armbrustschuetze", angriff: "schiessen", ersatz: "gegner.bandit.v003" },
+  rotmantel: { datei: "banditenboss3d", angriff: "hieb2h", ersatz: "gegner.bandit.v003", modellHoehe: 2.28 /* neues Modell 2.29 m, altes 1.81: Größe im Spiel wie bisher */ },
   kuh: { datei: "kuh3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 },
   zielscheibe: { datei: "zielscheibe3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 },
   /* #190 Übungspuppen (Ankerholm): die statischen Puppen-Modelle von Figuren (img/objekte3d/ankerholm/uebungspuppe_<farbe>.glb, ohne Bewegungen – sie stehen still; mass 1.8 = Maßstab 1 wie das Weltobjekt).
@@ -358,8 +359,8 @@ const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string;
   rabenpriester_akoluth: { datei: "rabenpriester_akoluth3d", angriff: "bogen", ersatz: "gegner.bandit.v003" },
   rabenpriester_akoluth_speer: { datei: "rabenpriester_akoluth3d", angriff: "stich2h", ersatz: "gegner.bandit.v003" },
   kerkermeister: { datei: "rabenpriester_akoluth3d", angriff: "stich2h", ersatz: "gegner.bandit.v003" }, /* C3: vorerst das Akoluth-Modell */
-  federmutter: { datei: "rabenpriester_federmutter3d", angriff: "zauber_stab", stile: ["zauber_stab", "bogen", "stich2h"], ersatz: "gegner.bandit.v003" },
-  oberster_rabenpriester: { datei: "oberster_rabenpriester3d", angriff: "doppelhieb", ersatz: "gegner.bandit.v003", mass: 2.6 },
+  federmutter: { datei: "rabenpriester_federmutter3d", angriff: "zauber_stab", stile: ["zauber_stab", "bogen", "stich2h"], ersatz: "gegner.bandit.v003", modellHoehe: 3.73 /* neues Modell 3.75 m, altes 1.81: Größe im Spiel wie bisher */ },
+  oberster_rabenpriester: { datei: "oberster_rabenpriester3d", angriff: "doppelhieb", ersatz: "gegner.bandit.v003", mass: 2.6, modellHoehe: 2.17 /* neues Modell 3.02 m, altes 2.5: Größe im Spiel wie bisher */ },
   /* Phase 7 (#40): Graufurt, Ostufer, Turm (Figuren #37) */
   schlickkrebs: { datei: "schlickkrebs3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
   splitterreiher: { datei: "splitterreiher3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
@@ -369,18 +370,18 @@ const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string;
   heidewolf: { datei: "heidewolf3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
   rudelfuehrer: { datei: "rudelfuehrer3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
   wiedergaenger: { datei: "wiedergaenger3d", angriff: "stich2h", ersatz: "gegner.bandit.v003" },
-  deserteur_schwert: { datei: "deserteur_schwert3d", angriff: "stich", ersatz: "gegner.bandit.v003" },
-  deserteur_armbrust: { datei: "deserteur_armbrust3d", angriff: "schiessen", ersatz: "gegner.bandit.v003" },
-  tjark: { datei: "tjark3d", angriff: "hieb2h", ersatz: "gegner.bandit.v003" },
+  deserteur_schwert: { datei: "deserteur3d", variante: "deserteur_schwert", angriff: "stich", ersatz: "gegner.bandit.v003" }, /* Figuren 07.12.: ein Modell, Waffen als Teile (#240) – Schild + Dolch */
+  deserteur_armbrust: { datei: "deserteur3d", variante: "deserteur_armbrust", angriff: "schiessen", ersatz: "gegner.bandit.v003" },
+  tjark: { datei: "tjark3d", angriff: "hieb2h", ersatz: "gegner.bandit.v003", modellHoehe: 3.18 /* neues Modell 3.2 m, altes 1.81: Größe im Spiel wie bisher */ },
   grabwaechter: { datei: "grabwaechter3d", angriff: "stich2h", ersatz: "gegner.bandit.v003" },
-  grauer_hauptmann: { datei: "grauer_hauptmann3d", angriff: "stich2h", ersatz: "gegner.bandit.v003" },
+  grauer_hauptmann: { datei: "grauer_hauptmann3d", angriff: "stich2h", ersatz: "gegner.bandit.v003", modellHoehe: 3.28 /* neues Modell 3.3 m, altes 1.81: Größe im Spiel wie bisher */ },
   /* Phase 9 (#86): Glutsande und der versandete Tempel (Figuren #75; bis die Modelle da sind, der Ersatz) */
   sandkriecher: { datei: "sandkriecher3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
   glutskorpion: { datei: "glutskorpion3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
-  karawanenraeuber_saebel: { datei: "karawanenraeuber_saebel3d", angriff: "stich", ersatz: "gegner.bandit.v003" },
-  karawanenraeuber_bogen: { datei: "karawanenraeuber_bogen3d", angriff: "schiessen", ersatz: "gegner.bandit.v003" },
+  karawanenraeuber_saebel: { datei: "wuestenkaempfer3d", variante: "saebelkaempfer", angriff: "hieb1h", ersatz: "gegner.bandit.v003" }, /* Figuren 07.12.: Wüstenkämpfer, Säbel + Schild */
+  karawanenraeuber_bogen: { datei: "wuestenkaempfer3d", variante: "bogenschuetze", angriff: "bogen", ersatz: "gegner.bandit.v003", namen: { ruhe: "ruhe_bogen", gehen: "gehen_bogen" } },
   glutgeist: { datei: "glutgeist3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
-  sandmutter: { datei: "sandmutter3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.4 },
+  sandmutter: { datei: "sandmutter3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.4, modellHoehe: 1.71 /* neues Modell 4.78 m, altes 5.03: Größe im Spiel wie bisher */ },
   /* Phase 10 (#92): Smaragdküste und Klippenhöhlen (Figuren #83, Modelle auf dem Figuren-Zweig) – Seevogel 1,4-mal so groß wie der Moorrabe, der Wrackkapitän durchscheinend */
   strandkrabbe: { datei: "strandkrabbe3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
   riesenkrabbe: { datei: "riesenkrabbe3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
@@ -388,7 +389,7 @@ const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string;
   strandraeuber_saebel: { datei: "strandraeuber_saebel3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
   strandraeuber_armbrust: { datei: "strandraeuber_armbrust3d", angriff: "schiessen", ersatz: "gegner.bandit.v003" },
   mangrovenlurch: { datei: "mangrovenlurch3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
-  wrackkapitaen: { datei: "wrackkapitaen3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
+  wrackkapitaen: { datei: "wrackkapitaen3d", angriff: "angriff", ersatz: "gegner.bandit.v003", modellHoehe: 3.09 /* neues Modell 3.31 m, altes 1.93: Größe im Spiel wie bisher */ },
   /* Süden (#126/#127, Figuren #121): Gegner und Tiere vom Figuren-Zweig */
   feldhase: { datei: "feldhase3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
   kraehenschwarm: { datei: "kraehe3d", angriff: "sturz", ersatz: "gegner.bandit.v003" },
@@ -410,9 +411,9 @@ const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string;
   klippenadler: { datei: "klippenadler3d", angriff: "sturz", ersatz: "gegner.bandit.v003", mass: 2.0 },
   /* #160: die Hüter der Hochlande – vorerst Platzhalter aus dem Bestand, bis Figuren die Modelle liefert (#159) */
   /* #160: die Hüter der Hochlande (Figuren 940ff531c, #159): Bewegungen der Ansagen stehen in shared/bosse.ts (Ansage.bewegung) */
-  grumhold: { datei: "grumhold3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 }, felsbrocken_waechter: { datei: "felsbrocken_waechter3d", angriff: "faustschlag", ersatz: "gegner.bandit.v003", mass: 2.0 },
-  sturmschwinge: { datei: "sturmschwinge3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0, namen: { ruhe: "kreisen", gehen: "fliegen" } },
-  frostwitwe: { datei: "frostwitwe3d", angriff: "zauber", ersatz: "gegner.bandit.v003", mass: 2.0 }, eissplitter_waechter: { datei: "eissplitter_waechter3d", angriff: "faustschlag", ersatz: "gegner.bandit.v003", mass: 2.0 },
+  grumhold: { datei: "grumhold3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0, modellHoehe: 1.76 /* neues Modell 3.53 m, altes 3.6: Größe im Spiel wie bisher */ }, felsbrocken_waechter: { datei: "felsbrocken_waechter3d", angriff: "faustschlag", ersatz: "gegner.bandit.v003", mass: 2.0 },
+  sturmschwinge: { datei: "sturmschwinge3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0, namen: { ruhe: "kreisen", gehen: "fliegen" }, modellHoehe: 1.82 /* neues Modell 2.83 m am Boden; altes ≈2,8 ohne Flughöhe (Knochen boden 1,73): Größe im Spiel wie bisher */ },
+  frostwitwe: { datei: "frostwitwe3d", angriff: "zauber", ersatz: "gegner.bandit.v003", mass: 2.0, modellHoehe: 3.16 /* neues Modell 3.3 m, altes 1.88: Größe im Spiel wie bisher */ }, eissplitter_waechter: { datei: "eissplitter_waechter3d", angriff: "faustschlag", ersatz: "gegner.bandit.v003", mass: 2.0 },
   bergtroll: { datei: "bergtroll3d", angriff: "faustschlag", ersatz: "gegner.bandit.v003", mass: 2.0 },
   tundraelch: { datei: "tundraelch3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 },
   frostwolf: { datei: "frostwolf3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 },

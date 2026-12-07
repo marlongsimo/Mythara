@@ -720,27 +720,27 @@
   {
    "id": "ko_25_2_ofen",
    "station": "backofen",
-   "x": 6439.2,
-   "y": 6498.6,
+   "x": 6441.2,
+   "y": 6484.6,
    "quelle": "Bauplan weidenhain_bauernhaus_01 (waldweg)",
    "innen": true,
    "gebaeude": "ko_25_2",
    "bauplan": "weidenhain_bauernhaus_01",
    "region": "waldweg",
    "innenraum": [
-    6438,
-    6498,
-    6444,
-    6502
+    6440,
+    6484,
+    6446,
+    6488
    ],
    "tuer": [
-    6441.5,
-    6502
+    6443.5,
+    6488
    ],
    "stehplatz": null,
    "von_aussen_in_greifweite": [
-    6437.85,
-    6500.75
+    6439.85,
+    6486.75
    ]
   },
   {
