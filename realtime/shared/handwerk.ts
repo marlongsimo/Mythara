@@ -14,6 +14,8 @@ import { H_QUESTS } from "./hochlande";
 import { SammelArt } from "./sammeln";
 import { zwischenteil } from "./gegenstaende";
 import { WAFFE_LADEN, AN_WAFFE } from "./splitterbinden";
+import { etappeIrgendwo } from "./etappen";
+import { SPEZ_LADEN_AB } from "./spezial";
 import KOCHSTELLEN from "./kochstellen.json";
 import { WELTKAMPF } from "./weltzonen";
 
@@ -219,6 +221,9 @@ for (const [sel, W] of Object.entries(WAFFE_LADEN)) {
   dazu({ id: `waffe_laden_${sel}_licht`, station: "bindestein", ergebnis: "ladung:" + AN_WAFFE, fuer: sel, level: W.level, zutaten: [{ g: ["splitter"], n: 1 }, { g: ["seelenlicht"], n: 1 }], xp: W.xp, ticks: 1, stufe: 0, gruppe: "Waffe laden" }); }
 /* #151: Waffen der Stufe 70 (GegenstandDef.passiv) – 1 Splitter je Ladung, Splitterbinden 70; nur für sie (fuer „stufe70“), die übrigen Lade-Rezepte nehmen sie nicht */
 dazu({ id: "waffe_laden_stufe70", station: "bindestein", ergebnis: "ladung:" + AN_WAFFE, fuer: "stufe70", level: 70, zutaten: [{ g: ["splitter"], n: 1 }], xp: 15, ticks: 1, stufe: 0, gruppe: "Waffe laden" });
+/* Etappe 1 (Nutzer 07.12.): Waffen mit Spezialangriff (GegenstandDef.spezial) lädt man erst ab Splitterbinden 60 – nur mit diesen Rezepten (fuer „spezial“) */
+if (etappeIrgendwo(1)) { dazu({ id: "waffe_laden_spezial", station: "bindestein", ergebnis: "ladung:" + AN_WAFFE, fuer: "spezial", level: SPEZ_LADEN_AB, zutaten: [{ g: ["splitter"], n: 2 }], xp: 10, ticks: 1, stufe: 0, gruppe: "Waffe laden" });
+  dazu({ id: "waffe_laden_spezial_licht", station: "bindestein", ergebnis: "ladung:" + AN_WAFFE, fuer: "spezial", level: SPEZ_LADEN_AB, zutaten: [{ g: ["splitter"], n: 1 }, { g: ["seelenlicht"], n: 1 }], xp: 10, ticks: 1, stufe: 0, gruppe: "Waffe laden" }); }
 /* Entladen: nur am Bindestein, die Splitter verfallen */
 /* Phase 6 (#17, #18): Federsiegel herstellen (zweiter Weg zum Thronsaal) und den Splitterkern in den Wegstein setzen (200 Ladungen, einmal) */
 /* Etappe 1 (Nutzer 02.12.): Amulett der Wacht aufladen – je Ladung 2 Splitter ODER 1 Seelenlicht (shared/schmuck.ts, nur mit dem Etappe-1-Schalter) */
