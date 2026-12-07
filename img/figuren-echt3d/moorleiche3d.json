@@ -4,43 +4,84 @@
    "art": "koerper",
    "platz": null,
    "bewegungen": []
-  },
-  "kopf.bart.wikinger": {
-   "art": "huelle",
-   "platz": "bart",
-   "bewegungen": []
-  },
-  "kopf.haar.scheitel": {
-   "art": "huelle",
-   "platz": "haar",
-   "bewegungen": []
   }
  },
  "aktionen": {
-  "faustschlag": {
-   "bilder": 9,
-   "rate": 8,
+  "auftauchen": {
+   "bilder": 41,
+   "rate": 24,
    "schleife": false
   },
+  "faustschlag": {
+   "bilder": 21,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 11
+   }
+  },
   "gehen": {
-   "bilder": 8,
-   "rate": 4,
+   "bilder": 33,
+   "rate": 24,
+   "schleife": true
+  },
+  "greifen": {
+   "bilder": 25,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 14
+   }
+  },
+  "laufen": {
+   "bilder": 21,
+   "rate": 24,
    "schleife": true
   },
   "ruhe": {
-   "bilder": 6,
-   "rate": 6,
+   "bilder": 49,
+   "rate": 24,
    "schleife": true
   },
   "tod": {
-   "bilder": 8,
-   "rate": 10,
-   "schleife": false
+   "bilder": 41,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "halten": 40
+   }
   },
   "treffer": {
-   "bilder": 5,
-   "rate": 8,
+   "bilder": 13,
+   "rate": 24,
    "schleife": false
   }
+ },
+ "punkte": {
+  "gesicht": [
+   0.0,
+   -0.38,
+   1.656
+  ],
+  "kopf_oben": [
+   0.0,
+   -0.27,
+   1.782
+  ],
+  "hand_r": [
+   -0.567,
+   0.054,
+   0.792
+  ],
+  "hand_l": [
+   0.522,
+   -0.198,
+   0.81
+  ],
+  "greifen_mitte": [
+   0.0,
+   -1.23,
+   0.67
+  ]
  }
 }
