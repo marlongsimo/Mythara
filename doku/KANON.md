@@ -575,3 +575,8 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 
 ## Holzfällen: Stehplatz (07.12.)
 - Entscheidung des Nutzers: Beim Holzfällen steht man mittig auf dem Feld nördlich, östlich, südlich oder westlich vor dem Baum und schlägt von dort zu. Es gibt keinen zusätzlichen Abstand zum Stamm. Umsetzung in #241 (Bugs). Anlass: Seit den neuen Baummodellen (#239) war der Test arbeit-ui rot.
+
+## Arbeitsplan ab 07.12. mittags (Nutzer)
+- **Etappe 2 und 3 werden vorerst nicht weitergebaut.** Was schon fertig ist, bleibt abgeschaltet auf den Zweigen: Spezialangriff (Systeme 9bde5eeeb), Grotte und Arenen (Welt), Grotten-Modelle (Figuren 65a0a6ed7), Liam-Entwürfe (Quests). Die Nischenwaffen #23 sind zurückgestellt.
+- **Alle NPCs sollen auf den neuen Baukasten umgestellt werden** (Figuren). Es ist ein reiner Modelltausch, Dialoge und Funktionen bleiben unverändert. Vorher bekommt der Nutzer eine Vorschau.
+- Vorrang haben: Etappe 1 (14.12.), die Server-Leistung (#244 und Bandbreite als Bugfix live, RAM prüfen) und der Filmmodus #212.
