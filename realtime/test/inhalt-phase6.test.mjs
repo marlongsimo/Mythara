@@ -91,7 +91,7 @@ console.log("\nC1 „Schwarze Federn“: Meilerpech, Novizenkapuze, Brückenplan
 
 console.log("\nC3 „Der Oberste Rabenpriester“: Kerkerschlüssel und Moorwasser");
 { const K = MONSTER.kerkermeister;
-  check(K && K.v2 && K.drops.some((R) => R.nur === "c3_kerkerschluessel" && R.wurf.some((w) => w.g === "kerkerschluessel" && w.chance === 100)), "der Kerkermeister trägt den Schlüssel (nur solange C3 ihn braucht)");
+  check(K && K.v2 && K.drops.some((R) => R.wurf.some((w) => (R.nur || w.nur) === "c3_kerkerschluessel" && w.g === "kerkerschluessel" && w.chance === 100)), "der Kerkermeister trägt den Schlüssel (nur solange C3 ihn braucht)");
   check(["kerkerschluessel", "moorwasser", "moorwasser_geweiht"].every((g) => GEGENSTAENDE[g] && GEGENSTAENDE[g].art === "Questgegenstand" && GEGENSTAENDE[g].untauschbar && GEGENSTAENDE[g].bild), "Kerkerschlüssel, Moorwasser und geweihtes Moorwasser: Questgegenstände mit Bild"); }
 
 console.log(f ? `\nInhalte Phase 6: ${f} FEHLER` : "\nInhalte Phase 6: alles in Ordnung");

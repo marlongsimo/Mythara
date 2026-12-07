@@ -144,7 +144,7 @@ export interface MonsterDef { name: string; /** angezeigte Stufe – mit Werten 
   /** sonst friedlich, aber gegen Helden, für die dieser Schalter an ist (QuestDef.schalter, setzt der Server), im Umkreis von weit Feldern aggressiv – z. B. Mooshocker nach ihrer Quest (#81) */ aggressivNach?: { schalter: string; weit: number }; /** greift nur Helden unter diesem Heldenlevel von selbst an (stärkere lässt er in Ruhe, bis sie angreifen) */ aggroBisLevel?: number;
   /** Drop-Tabelle (offene Welt) als Rolls: jeder Roll wählt höchstens einen Eintrag (Chancen in Prozent, zusammen ≤ 100; der Rest ist „nichts“).
    *  anzahl [min, max] (Standard 1). nur: der Roll zählt nur, wenn der Bezwinger diese Bedingung erfüllt (z. B. „einsteigerquest“ begonnen) – sonst fällt nichts. */
-  drops?: { nur?: string; /** #160: nur in der starken Fassung eines Bosses (nicht in der Quest-Kopie) */ stark?: boolean; wurf: { g: string; chance: number; anzahl?: [number, number]; /** nur dieser Treffer gilt nur in Welten mit der Bedingung (z. B. etappe1) */ nur?: string }[] }[];
+  drops?: { nur?: string; /** #160: nur in der starken Fassung eines Bosses (nicht in der Quest-Kopie) */ stark?: boolean; /** Immer-Wurf (primär): jeder Eintrag wird für sich gewürfelt, mehrere Treffer möglich (Beute-Regel, Nutzer 07.12.2026) */ alle?: boolean; wurf: { g: string; chance: number; anzahl?: [number, number]; /** nur in der starken Fassung (wie stark am Wurf) */ stark?: boolean; /** nur dieser Treffer gilt nur in Welten mit der Bedingung (z. B. etappe1) */ nur?: string }[] }[];
   /** Kampfregeln v3 (OSRS-Rechnung): die Skill-Level der Kampfart (Nahkampf: Geschick und Stärke; Fernkampf; Magie), Defense- und Magie-Level und Verteidigungsboni gegen alle drei Angriffsarten.
    *  Würfe und Max Hit rechnet kampfwerte.ts gegnerWerte() wie OSRS für Monster (Level + 9). Angriffstakt in Ticks (1 Tick = 0,5 s). */
   v2?: GegnerV3;
@@ -808,3 +808,17 @@ if (etappeIrgendwo(1)) for (const [art, g, n] of [["bandit_spaeher", "amulett_be
   ["rabenpriester_akoluth", "mondsichel", 250], ["rabenpriester_akoluth_speer", "mondsichel", 250], ["tjark", "eisenwacht_schildbogen", 200],
   /* mythisch (Freigabe 03.12.): wie die übrigen mythischen Boss-Drops 1 : 400 je Sieg */ ["oberster_rabenpriester", "federamulett", 400], ["tjark", "soeldnerring", 400]] as const) {
   const M = MONSTER[art]; if (!M) throw new Error("Etappe-1-Schmuck: Gegner fehlt " + art); M.drops = [...(M.drops || []), { nur: "etappe1", wurf: [{ g, chance: 100 / n }] }]; }
+
+/* ───── Beute-Regel (Nutzer 07.12.2026, nach OSRS): höchstens drei Würfe je Gegner.
+   Primär = „Immer“ (alle sicheren Treffer, jeder für sich), sekundär = Haupttabelle (ein gewichteter Treffer: Rohstoffe, Fänge, seltene Teile),
+   tertiär = seltenes Extra (episch und höher, Unikate, Pets, Etappe-1-Stücke). Die Einzelchancen bleiben; passt ein Wurf nicht (Summe über 100 %), wirft das der Test. */
+export function dreiWuerfe(drops: NonNullable<MonsterDef["drops"]>): NonNullable<MonsterDef["drops"]> {
+  if (drops.length <= 3 && drops.every((R) => !R.alle)) return drops;
+  const immer: typeof drops[number]["wurf"] = [], haupt: typeof immer = [], extra: typeof immer = [];
+  for (const R of drops) { const summe = R.wurf.reduce((a, d) => a + d.chance, 0);
+    for (const d of R.wurf) { const e = { ...d, ...(R.nur && !d.nur ? { nur: R.nur } : {}), ...(R.stark && !d.stark ? { stark: true } : {}) };
+      if (d.chance >= 100 || d.g === "splitter") immer.push(e); else if (/_(episch|legendaer|mythisch)$/.test(d.g) || /^pet_/.test(d.g) || e.nur === "etappe1" || summe < 6) extra.push(e); else haupt.push(e); } }
+  /* passt die Haupttabelle nicht in 100 %, wird der größte Treffer für sich gewürfelt (zu den „Immer“) – seine Chance bleibt */
+  while (haupt.reduce((a, d) => a + d.chance, 0) > 100) { haupt.sort((a, b) => b.chance - a.chance); immer.push(haupt.shift()!); }
+  return [{ alle: true, wurf: immer }, ...(haupt.length ? [{ wurf: haupt }] : []), ...(extra.length ? [{ wurf: extra }] : [])]; }
+for (const M of Object.values(MONSTER)) if (M.drops) M.drops = dreiWuerfe(M.drops);

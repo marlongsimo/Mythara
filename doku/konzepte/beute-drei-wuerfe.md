@@ -2,7 +2,16 @@
 
 Regel (Nutzer, 07.12.2026): Jede Beutetabelle hat höchstens drei Würfe: **primär, sekundär, tertiär**. Dieses Dokument zeigt, wie die 41 Gegner im Bestand, die noch mehr haben, umgestellt werden könnten (Sandfürst und Turmmeister sind schon umgebaut). Es ändert nichts am Spiel.
 
-## Das Schema
+## Entscheidung (Nutzer, 07.12.2026) und Umsetzung
+Umgesetzt nach dem Prinzip von OSRS, gebaut in `config.ts` (`dreiWuerfe`) und `sim.ts`:
+- **Primär = Immer:** Splitter und alles, was heute 100 % hat. Jeder Treffer wird für sich gewürfelt, mehrere sind möglich.
+- **Sekundär = Haupttabelle:** ein gewichteter Treffer je Kill (Rohstoffe, Fänge, seltene Teile). „Nichts“ ist möglich.
+- **Tertiär = seltenes Extra:** episch, legendär, mythisch, Unikate, Pets und Etappe-1-Stücke (mit Bedingung am Einzeltreffer).
+- Passt die Haupttabelle nicht in 100 %, wird ihr größter Treffer für sich gewürfelt (zu „Immer“), die Chance bleibt. Das betrifft Hochlandwidder, Hochlandbär, Tundraelch und Frostwolf.
+- Die Einzelchancen bleiben bei allen Gegnern wie vorher. Ein Test prüft: höchstens drei Würfe, kein Wurf über 100 %.
+- Die Grenze „2 bis 4 seltene Teile“ im Beutetabellen-Test gilt nur für die Zeilen der Tabelle (BEUTE_TABELLE); Julian will 4 bis 5 seltene Teile bei den zwei neuen Bossen: noch nicht umgestellt (Test erlaubt 2–4).
+
+## Das Schema (Ausgangsüberlegung)
 - **Primär:** Splitter, immer (wie heute).
 - **Sekundär:** alles Gewöhnliche in einem Wurf: Rohstoffe, Tränke, Garn und Leder, Fänge, Quest- und Etappe-1-Stücke ohne Rüstungswert.
 - **Tertiär:** alles Seltene in einem Wurf: Waffen und Rüstung (selten, episch, legendär, mythisch), Amulette, Pets. Etappe-1-Stücke bekommen eine eigene Bedingung am Einzeltreffer (technisch schon gebaut), erscheinen also nur dort, wo Etappe 1 an ist.
