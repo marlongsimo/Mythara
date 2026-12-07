@@ -50,11 +50,11 @@ function bot(i, zaehl) { return new Promise((fertig) => {
   const B = { ws, i, ich: 0, held: 0, letzteZ: 0, zAbst: [], chatRtt: [], chatOffen: new Map(), zu: null, z: null, kanalAuf: false, uhr: [] };
   ws.on("message", (roh) => { const t = String(roh);
     if (t.startsWith("K!")) { const m = JSON.parse(t.slice(2)); if (m.t === "zu") { zaehl.kanalZu++; B.kanalAuf = false; } return; }
-    if (t[0] === "K") { let m; try { m = JSON.parse(t.slice(1)); } catch { return; }
+    if (t[0] === "K") { if (process.env.ARTEN) { zaehl.arten = zaehl.arten || {}; zaehl.arten.K = (zaehl.arten.K || 0) + t.length; } let m; try { m = JSON.parse(t.slice(1)); } catch { return; }
       if (m.t === "zd" && leser) { const z = leser.lesen(m.z); if (!z) return; m = { t: "z", z }; if (process.env.DUMP && zaehl.dump.length < 400 && B.i === 3) zaehl.dump.push(t); }
       if (m.t === "z") { const j = performance.now(); if (B.letzteZ) B.zAbst.push(j - B.letzteZ); B.letzteZ = j; zaehl.z++; zaehl.bytes += t.length; B.z = m.z; if (m.z.ich && m.z.ich.id) B.held = m.z.ich.id; } return; }
-    let m; try { m = JSON.parse(t); } catch { return; } zaehl.bytes += t.length;
-    if (m.t === "ich") { B.ich = m.id; /* Kampfwelt öffnen, wie kampf.ts über kanal.ts */ ws.send("K!" + JSON.stringify({ t: "auf", q: `kampf=welt&ort=welt&lx=${(wx - U[0]).toFixed(2)}&ly=${(wy - U[1]).toFixed(2)}${ZD && DeltaLeser ? "&zd=1" : ""}` })); B.kanalAuf = true;
+    let m; try { m = JSON.parse(t); } catch { return; } zaehl.bytes += t.length; if (process.env.SDUMP && m.t === 'spieler' && B.i === 3 && (zaehl.sd = zaehl.sd || []).length < 60) zaehl.sd.push(t); if (process.env.ARTEN) { zaehl.arten = zaehl.arten || {}; zaehl.arten[m.t] = (zaehl.arten[m.t] || 0) + t.length; }
+    if (m.t === "ich") { B.ich = m.id; /* Kampfwelt öffnen, wie kampf.ts über kanal.ts */ ws.send("K!" + JSON.stringify({ t: "auf", q: `kampf=welt&ort=welt&lx=${(wx - U[0]).toFixed(2)}&ly=${(wy - U[1]).toFixed(2)}${ZD && DeltaLeser ? "&zd=" + (process.env.ZDV || 2) : ""}` })); B.kanalAuf = true;
       setTimeout(() => ws.send("K" + JSON.stringify({ t: "anmeldung", token: tok(i), geraet: "last-" + i })), 50); }
     if (m.t === "chat" && m.i === B.ich && B.chatOffen.has(m.text)) { B.chatRtt.push(performance.now() - B.chatOffen.get(m.text)); B.chatOffen.delete(m.text); } });
   ws.on("close", (code) => { B.zu = code; zaehl.zu++; zaehl.codes[code] = (zaehl.codes[code] || 0) + 1; });
@@ -89,7 +89,8 @@ for (const N of STUFEN) {
     zJeSpielerS: +((zaehl.z - z0) / sek / Math.max(1, lebend)).toFixed(1), zMittel: +(abst.reduce((a, b) => a + b, 0) / Math.max(1, abst.length)).toFixed(1), zP95: Math.round(pct(abst, 0.95)), zP99: Math.round(pct(abst, 0.99)), zMax: Math.round(Math.max(0, ...abst)),
     chatP50: Math.round(pct(rtt, 0.5)), chatP95: Math.round(pct(rtt, 0.95)), chatGesendet: zaehl.chat, chatZurueck: rtt.length, drahtKbitJeSpieler: Math.round(draht * 8 / 1000 / ((performance.now() - t0) / 1000) / Math.max(1, lebend)), kbitJeSpieler: Math.round((zaehl.bytes - by0) * 8 / 1000 / sek / Math.max(1, lebend)), abbrueche: zaehl.zu, kanalZu: zaehl.kanalZu, fehler: zaehl.fehler, angriffe: zaehl.angriffe, sbJeS: +(sbAnfragen / (sek + 5)).toFixed(1),
     weggelassen: (srv.log().match(/Zustände weggelassen.*?(\d+) von/g) || []).length, codes: JSON.stringify(zaehl.codes), serverFehler: (srv.log().match(/Unerwarteter Fehler|Welt-Schritt:/g) || []).length };
-  if (process.env.DUMP) (await import('node:fs')).writeFileSync(process.env.DUMP, zaehl.dump.join('\n')); ergebnisse.push(r); console.log(JSON.stringify(r));
+  if (process.env.DUMP) (await import('node:fs')).writeFileSync(process.env.DUMP, zaehl.dump.join('\n')); if (process.env.ARTEN) console.log('ARTEN KB', JSON.stringify(Object.fromEntries(Object.entries(zaehl.arten || {}).map(([k, v]) => [k, Math.round(v / 1000)]))));
+  if (process.env.SDUMP) (await import('node:fs')).writeFileSync(process.env.SDUMP, (zaehl.sd || []).join('\n')); ergebnisse.push(r); console.log(JSON.stringify(r));
   for (const b of bots) { for (const u of b.uhr) clearInterval(u); try { b.ws.close(); } catch { /* zu */ } }
   await schlaf(500); srv.erwartet = true; srv.kill(); await schlaf(800);
   if (process.env.LOG) console.log(srv.log().slice(-3000));
