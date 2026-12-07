@@ -77,9 +77,11 @@ Die Hilfsskripte liegen in `doku/uebergabe/oberflaeche-werkzeuge/`.
 - Menü (F8 oder Rand-Knopf links): Oberfläche aus (`body.film`), freie Kamera, Start/Ziel, Dauer, Fahrt, Kreis, Zeitlupe, Namensschilder, Gegner (Statisten), Ausrüstung (nur Ansicht), Teleport (nur Welt-ID „admin“, Liste per `RIFT_FILM.ziele()`, Sprung per `teleport(id)`). Menü einklappbar („–“); der Rand-Knopf holt die Oberfläche zurück (nach 3 s unsichtbar, Stelle bleibt antippbar).
 - Weltenwahl: `hud.ts` `WELTEN` mit „Riftmere Admin“ (nur sichtbar nach `ez-film-erlaubt`, „aktuell“ aus `ez-welt-id`).
 - Live: Filmmodus + Menü bis Gegner/Ausrüstung (703462c0b). Teleport: Zweig `claude/hotfix-admin-teleport-menue` (b105980f8, auf Systemes 979220991) liegt bei Integration. Weltenwahl-Eintrag 5d56144e6 als `claude/hotfix-weltenwahl`.
+- Spielstand der Admin-Welt: `client/src/adminmenue.ts` (eigenes Modul, hängt sich ins Filmmenü ein, nur Welt-ID „admin“, gegen `window.RIFT_ADMIN` von Systeme: Voreinstellungen, Skill/Level, Splitter, Gegenstand, Quests). Zweig `claude/admin-spielstand-menue` (fa0c419d46, auf Systemes `claude/admin-spielstand`), geht über `ausgabe/naechste`, braucht Migration 061. Merker nicht eingebaut (keine ID-Liste von Systeme).
+- Stolperfalle Vorschau: nach `node build.mjs` NICHT sofort `git checkout -- echtzeit` ausführen, bevor der Test fertig ist (sonst läuft er gegen den alten Stand); `film.test.mjs` braucht vorher den Bau.
 - Vorschau-Trick: im Spiel-Preview `ez-film-erlaubt`/`ez-welt-id` selbst auslösen und `RIFT_FILM.ziele/teleport` ersetzen; echte Admin-Prüfung nur live.
 - Nicht gesehen (nur live mit Admin-Konto prüfbar): Statisten erscheinen, Ausrüstungswechsel am Helden, echter Teleport.
-- Auf `claude/oberflaeche` liegt ein alter Stash „Filmmenü: Teleport #212“ (gleicher Stand wie der Hotfix-Zweig), kann verworfen werden.
+- Auf `claude/oberflaeche` liegt ein alter Stash „Filmmenü: Teleport #212“ (gleicher Stand wie der Hotfix-Zweig), kann verworfen werden (`git stash drop` blockt der Klassifizierer; liegen lassen ist harmlos).
 
 ### Weitere eigene Module
 - `client/src/jagd.ts`: Jagd-Tab in der Leiste, Banner, Jagdmeisterin-Dialog über `shared/quest_jagd.ts`.
@@ -143,6 +145,7 @@ Keine laufenden Zeitpläne oder Erinnerungen in dieser Sitzung.
 | claude/etappe1-splitternetz | 1e42170cf9, 6d102fdbfc | Splitternetz-UI, Modellwechsel je Spieler |
 | claude/oberflaeche | 8090a4fb4, de2705e0d, 5d56144e6, 703462c0b | Filmmodus, Menü einklappbar, Weltenwahl Admin, Gegner/Ausrüstung |
 | claude/hotfix-admin-teleport-menue | b105980f8 | Teleport-Bereich im Filmmenü |
+| claude/admin-spielstand-menue | fa0c419d46 | Spielstand-Bereich der Admin-Welt (Menü) |
 | claude/diagnose-link | c7575bbe8 | **nicht live stellen** |
 
 Sitzungs-IDs:
