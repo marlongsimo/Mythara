@@ -72,10 +72,18 @@ apt-get update && apt-get install -y caddy
 cat > /etc/caddy/Caddyfile <<X
 $DOMAIN {
   encode gzip
-  handle_path /r1* { reverse_proxy 127.0.0.1:8787 }
-  handle_path /admin* { reverse_proxy 127.0.0.1:8788 }
-  handle_path /vorschau* { reverse_proxy 127.0.0.1:8789 }
-  handle { reverse_proxy 127.0.0.1:8787 }
+  handle_path /r1* {
+    reverse_proxy 127.0.0.1:8787
+  }
+  handle_path /admin* {
+    reverse_proxy 127.0.0.1:8788
+  }
+  handle_path /vorschau* {
+    reverse_proxy 127.0.0.1:8789
+  }
+  handle {
+    reverse_proxy 127.0.0.1:8787
+  }
 }
 X
 
