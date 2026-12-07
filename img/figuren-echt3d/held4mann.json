@@ -1163,17 +1163,15 @@
    "art": "starr",
    "platz": "hand_r",
    "bewegungen": [
-    "gehen",
-    "gehen_2h",
-    "hieb2h",
-    "laufen",
-    "laufen_2h",
     "ruhe",
-    "ruhe_2h",
-    "tod"
+    "gehen",
+    "laufen",
+    "tod",
+    "stich",
+    "block"
    ],
    "datei": "held4mann.teile/waffe.sense.mondsichel.glb",
-   "hinweis": "Nischenwaffe Etappe 1 (Nutzer 07.12.): vorläufig die Handy-Fassung des Nutzers, noch nicht an die Hand ausgerichtet (Figuren: fabrik/waffe_ausrichten.py); Bewegungen wie waffe.eidzweihaender, Sonderbewegungen (hieb_sense, zauber_buch, spezial_*) folgen von Figuren"
+   "hinweis": "Nischenwaffe Etappe 1 (Nutzer 07.12.): Einhandwaffe mit dem normalen Säbel-Hieb; vorläufig die Handy-Fassung des Nutzers, noch nicht an die Hand ausgerichtet (Figuren)"
   },
   "waffe.speer.wuestenwind": {
    "art": "starr",

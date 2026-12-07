@@ -5,7 +5,7 @@
  * Aufruf: node test/nischenwaffen.test.mjs   (nach node build.mjs)
  */
 process.env.ETAPPE1_WELTEN = "admin"; /* Drops „nur: etappe1“ gibt es nur, wenn Etappe 1 irgendwo an ist */
-const { Sim, KARTEN, FEIN, setzeKarte, kampfwerte, startAusruestung, NULL_XP, DT, SPEZIAL, GEGENSTAENDE, MONSTER, BOSSE } = await import("./sim.gebaut.mjs");
+const { angriffFuer, teilAn, etappeAn, ETAPPE1_GEGNER, Sim, KARTEN, FEIN, setzeKarte, kampfwerte, startAusruestung, NULL_XP, DT, SPEZIAL, GEGENSTAENDE, MONSTER, BOSSE } = await import("./sim.gebaut.mjs");
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
 setzeKarte(KARTEN.kreuzwald, FEIN);
 const NULL = { ...NULL_XP };
@@ -16,6 +16,7 @@ for (const [id, [art, typ, lv]] of Object.entries(W)) { const G = GEGENSTAENDE[i
 check(GEGENSTAENDE.eisenwacht && GEGENSTAENDE.eisenwacht.platz === "brust", "Eisenwacht-Brustpanzer bleibt unberührt (eigene Kennung für den Schildbogen)");
 check(!GEGENSTAENDE.mondsichel.spezial && GEGENSTAENDE.mondsichel.waffe.gegen.untot === 0.25 && GEGENSTAENDE.mondsichel.waffe.gegen.rabe === 0.25, "Mondsichel: kein Spezialangriff, +25 % gegen Untote und Rabenkreaturen");
 check(GEGENSTAENDE.wuestenwind.spezial === "wirbelwind" && GEGENSTAENDE.arkanum.spezial === "arkansiegel" && GEGENSTAENDE.eisenwacht_schildbogen.spezial === "eisenschuss", "Spezialangriffe den Waffen zugeordnet");
+check(!GEGENSTAENDE.mondsichel.zweihand && angriffFuer(GEGENSTAENDE.mondsichel.ebenen) === "hieb1h", "Mondsichel: einhändig (Schild möglich), Hieb wie der Säbel (hieb1h)");
 /* Familien */
 for (const t of ["wiedergaenger", "rabenpriester_akoluth", "rabenpriester_akoluth_speer", "grabwaechter"]) check(MONSTER[t].familie === "untot", `${t}: Familie untot (wie bisher)`);
 for (const t of ["knochenwaechter", "moorleiche", "knochenfuerst"]) check(MONSTER[t].familie === "gebein", `${t}: Familie gebein (neu)`);
@@ -31,6 +32,10 @@ check(MONSTER.turmmeister.v2.abwehr.nah < 0 && MONSTER.turmmeister.stile.length 
 check(BOSSE.turmmeister.phasen[0].ansagen[0].unterbrechen > 0, "Turmmeister: geladener Zauber lässt sich unterbrechen");
 check(BOSSE.sandfuerst.phasen[1].ruf.art === "karawanenraeuber_saebel", "Sandfürst: ruft Karawanenräuber");
 { const s = Sim.welt(3, undefined, true); const n0 = s.wesen.length; const id = s.etappeGegner("sandfuerst", 7209, 6730); check(id > 0 && s.wesen.length === n0 + 1 && s.nach(id).typ === "sandfuerst", "Sim.etappeGegner stellt den Boss hin"); check(s.etappeGegner("gibtsnicht", 1, 1) === 0, "unbekannte Art: nichts"); }
+/* 3b. Gegenprobe: nur Etappe-1-Welten (hier: nur die Admin-Welt, ETAPPE1_WELTEN=admin) stellen die Bosse auf */
+check(teilAn(1, undefined, "admin") === true && teilAn(1, undefined, "") === false && etappeAn(1, "admin") && !etappeAn(1, "beta"), "Etappe 1 gilt nur in der Admin-Welt, nicht in Riftmere 1 (Server stellt Sandfürst und Turmmeister nur dort auf)");
+check(teilAn(1, "an", "") === true && teilAn(1, "aus", "admin") === false, "Übersteuerung SPEZIAL=an/aus gilt für alle Welten");
+for (const g of ETAPPE1_GEGNER) { const K = KARTEN[g.karte]; check(K && K.ursprung && MONSTER[g.art] && g.x >= K.ursprung[0] && g.y >= K.ursprung[1], `${g.art}: Karte ${g.karte} vorhanden, Feld ${g.x} × ${g.y} im Gebiet`); }
 /* 4. Spezialangriffe */
 function aufbau(waffe) {
   const s = Sim.welt(7, undefined, true); s.spezialAn = true; for (const g of s.wesen.filter((w) => !w.held)) { g.streifT = 1e9; g.pfad = []; g.x = g.heim.x = 5 + (g.id % 7) * 0.3; g.y = g.heim.y = 150; }
