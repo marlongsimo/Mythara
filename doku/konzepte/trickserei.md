@@ -84,15 +84,15 @@ Jeder Griff würfelt die Tabelle des Ziels: ① Hauptbeute, ② zweite Beute, �
 | Ziel (Beispiel) | ① Hauptbeute | ② zweite Beute | ③ seltene Beute |
 |---|---|---|---|
 | Bandit (Lv 1) | Splitter 1–4 (90 %) | Brot (25 %) | Kleiner Heiltrank (4 %) |
-| Dorfbewohner (Lv 5) | Splitter 2–6 (80 %) | Äpfel (30 %) · Garn 3–6 (20 %) | Wegerich-Beutel (3 %) |
+| Dorfbewohner (Lv 5) | Splitter 2–6 (80 %) | Äpfel (30 %) · Garn 3–6 (20 %) | Kleiner Heiltrank (3 %) |
 | Banditen-Späher (Lv 16) | Splitter 2–5 (90 %) | Leder (20 %) · Garn (15 %) | Kurzbogen Einfach (1/200) |
 | Bandit-Schläger (Lv 20) | Splitter 3–7 (90 %) | Eisenerz 1–3 (20 %) | **Schlüsselbund** (siehe Truhen), 5 % |
 | Rabenpriester (Lv 25–31) | Splitter 4–9 (90 %) | Rabenfedern 1–3 (50 %) · Seelenlicht (15 %) | Federsiegel (1/40) |
-| Strandräuber (Lv 27) | Splitter 5–10 (90 %) | Garn · Tannenstämme (je 15 %) | Fischköder-Beutel (4 %) |
+| Strandräuber (Lv 27) | Splitter 5–10 (90 %) | Garn · Tannenstämme (je 15 %) | Seelenlicht (4 %) |
 | Hafenarbeiter (Lv 35) | Splitter 5–12 (80 %) | Fisch roh · Seil (je 20 %) | Lagerschein (3 %, nur mit Etappe 1) |
 | Deserteur (Lv 38) | Splitter 6–14 (90 %) | Eisenbarren (15 %) · Heiltrank (10 %) | Wachtstein (5 %) |
 | Stadtwache (Lv 42) | Splitter 8–16 (80 %) | Heiltrank (15 %) | Schlüsselbund (5 %) |
-| Karawanenräuber (Lv 45) | Splitter 10–22 (90 %) | Garn · Leder (je 20 %) | Krebsschere/Federn-Beutel (5 %) |
+| Karawanenräuber (Lv 45) | Splitter 10–22 (90 %) | Garn · Leder (je 20 %) | Wolfsfell (5 %) |
 | Bergtroll (Lv 52) | Splitter 15–35 (90 %) | Eisenerz · Schwarzeisenerz (je 15 %) | Wachtstein (4 %) |
 | Zunftleute (Lv 55) | Splitter 15–30 (80 %) | Barren der Gegend (15 %) | Starker Heiltrank (5 %) |
 
@@ -133,15 +133,15 @@ Truhen geben **mehr** als ein Griff, weil sie seltener sind und man dafür eine 
 | Truhe | ① Hauptbeute | ② zweite Beute | ③ seltene Beute |
 |---|---|---|---|
 | Vorratskiste | Splitter 3–8 | Brot 2–4 · Äpfel 2–4 | Kleiner Heiltrank |
-| Bauerntruhe | Splitter 5–12 | Garn · Leder | Wegerich-Beutel |
+| Bauerntruhe | Splitter 5–12 | Garn · Leder | Kleiner Heiltrank |
 | Banditenkiste | Splitter 10–25 | Eisenerz · Eisenbarren | Selten-Waffe 1/150 |
-| Händlerkiste | Splitter 15–30 | Leder · Garn · Tannenstämme | Heiltrank-Bündel |
+| Händlerkiste | Splitter 15–30 | Leder · Garn · Tannenstämme | Heiltrank ×3 |
 | Moorkiste | Splitter 25–50 | Rabenfedern 3–6 · Seelenlicht | Federsiegel (1/20) |
-| Schmugglerkiste | Splitter 30–60 | Fisch roh · Seil · Garn | Seelenlicht-Bündel |
+| Schmugglerkiste | Splitter 30–60 | Fisch roh · Seil · Garn | Seelenlicht ×5 |
 | Karawanenkiste | Splitter 40–80 | Barren, Leder der Gegend | Wachtstein |
 | Wachtkiste | Splitter 50–100 | Heiltrank · starker Heiltrank | Wachtstein · Schlüsselbund |
-| Sandtruhe | Splitter 70–130 | Erze der Glutsande | Starker Trank-Bündel |
-| Hortkiste | Splitter 90–180 | Erz, Barren der Hochlande | Wachtstein · Splitterkern-Teil |
+| Sandtruhe | Splitter 70–130 | Erze der Glutsande | Starker Heiltrank ×2 |
+| Hortkiste | Splitter 90–180 | Erz, Barren der Hochlande | Wachtstein · Starker Heiltrank |
 | Frosttruhe | Splitter 120–240 | Frostkrone-Rohstoffe | Selten-Rüstung 1/200 |
 
 **Schlüsselbund:** Das Item gibt es schon (Quest B4). Als Beute ist es ein **Wegwerf-Schlüssel**, der eine Truhe **ohne Würfeln öffnet** (Chance 100 %, aber nur bis Mindestlevel der Truhe +10; verbraucht). Er soll Trickserei nicht aushebeln, sondern ein schönes Fundstück sein. Wenn Julian das nicht möchte: einfach aus den Tabellen streichen.
@@ -237,7 +237,7 @@ Grundsatz: **Fehlschlag tut weh, aber tötet nicht von allein.** Ein Held stirbt
 
 - **Meilensteine:** Level 25 „Flinke Finger“ (Versuch dauert 1 Tick weniger), 50 „Doppelgriff“ (5 % Chance auf zweite Hauptbeute), 75 „Leises Schuhwerk“ (Fehlschlag ruft keine Wächter), 99 Titel „Meistertrickser“.
 - **Ausrüstung** mit Trickserei-Bonus (Handschuhe, Schuhe), z. B. +3 unsichtbare Level, später je nach Entscheidung über Schmuck.
-- **Dietrich mit Stufen**, wenn Julian das möchte (bisher: kein Stufen-System bei Werkzeugen mit einer Stufe, Kanon 26.11.).
+- **Dietrich mit Stufen**, falls gewünscht (bisher: ein Dietrich ohne Stufen, wie die Angelrute, Kanon 26.11.).
 - **Taschenspieler-Quests** je Region (z. B. „den Schlüssel der Wache entwenden“).
 
 ---
@@ -275,7 +275,7 @@ Richtwerte in Arbeitstagen einer Sitzung (Tests inklusive). Reihenfolge nach Rol
 | 5 | **XP bei Fehlschlag**? | **Keine.** Sonst lohnt es sich, absichtlich zu scheitern. |
 | 6 | Abkürzung: **einmal Probe, dann dauerhaft** oder jedes Mal? | **Einmal, dann dauerhaft** (das ist die Idee „freischalten“). Danach keine XP mehr. |
 | 7 | Muss der Beruf **durch eine Quest freigeschaltet** werden? | **Nein.** Ab Anfang nutzbar, die Mini-Quest ist freiwillig (Dietrich und Starthilfe). |
-| 8 | Dürfen Truhen und Beute **seltene Ausrüstung** geben? | **Nur sehr selten** (Banditenkiste, Frosttruhe, siehe Tabelle). Schmuck der Etappe 1 (Hals/Ring) als Würfel ③ in den Truhen ab Level 38: Vorschlag, erst nach Rücksprache mit Systeme, **ja, aber nur die niedrigen Stufen**. |
+| 8 | Dürfen Truhen **seltene Ausrüstung oder Schmuck** (Etappe 1: Hals, Ring) geben? | **Ausrüstung nur sehr selten** (siehe Tabelle). **Niedrige Schmuckstufen als Würfel ③** ab Truhe-Level 38 wären schön, aber erst nach Rücksprache mit Systeme. |
 | 9 | **Schlüsselbund** als Wegwerf-Schlüssel behalten? | **Ja**, ein kleiner, aber schöner Fund. Wenn du ihn nicht willst, streichen wir ihn aus den Tabellen. |
 | 10 | Soll **Trickserei mit dem Gilden-Konzept** verknüpft werden? | **Jetzt nein.** Beide Konzepte bleiben getrennt, eine Verbindung bleibt später möglich. |
 | 11 | Spitze der Tabellen **Level 75** oder höher? | **75.** Level 76–100 über Meilensteine. Drachenarm und Frostkrone bringen später neue Ziele. |
