@@ -11,7 +11,7 @@
  */
 import { arbeitMelden, arbeitVon } from "../arbeit";
 import { weltBetreten, ladezeitMelden, bildzeitSenden, bossWahlBitten, chatSystem, fluestern, ichName, untersuchtMelden, mitKonto, weltIch, questGeladen, questStandB } from "../welt";
-import { markeDa, stufenSchluessel } from "../../../shared/stadtstufen";
+import { ausbauDa, markeDa, stufenSchluessel } from "../../../shared/stadtstufen";
 import { schalterAn } from "../../../shared/quests";
 import { SPRUENGE, INSTANZEN } from "../../../shared/bosse";
 import { imFeld } from "../../../shared/boss";
@@ -381,6 +381,7 @@ export class Spielwelt3D implements WeltKern {
     const v = this.vorhaben; if (v) { if (v.da()) { this.vorhaben = null; if (!this.gesperrt) v.tat(); } else if (!this.pfad.length && !this.schrittZiel) this.vorhaben = null; }
   }
   interaktion(a: Interaktion): { text: string; tat: () => void } | null {
+    if ((a.ausbau || a.ausbau_bis) && !ausbauDa(a.ausbau, a.ausbau_bis, stufenAn)) return null; /* Stadtstufen/Etappe 1: Objekt (noch) nicht da – nichts zu tun */
     const text = a.daten && typeof a.daten.text === "string" ? a.daten.text : "", tat = a.daten && typeof a.daten.tat === "string" ? a.daten.tat : "", knopf = a.daten && typeof a.daten.knopf === "string" ? a.daten.knopf : "";
     const ziel = a.daten && Array.isArray(a.daten.ziel) && a.daten.ziel.length === 2 ? (a.daten.ziel as number[]) : null;
     if (istBankkiste(a.id)) { const K = BANKKISTEN.find((k) => k.id === a.id)!; return { text: "Bankkiste", tat: () => bankZeigen(K.name, true) }; } /* #167: nur ablegen und abheben */
