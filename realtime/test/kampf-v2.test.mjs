@@ -76,7 +76,7 @@ function duell(seed, waffe, stil) {
   { const { s, b, h } = duell(14, "schwert", 1); h.x = b.x - 8; s.eingabe({ t: "ziel", id: b.id }, h.id); s.schritt(); s.eingabe({ t: "lauf", x: h.x - 3, y: h.y }, h.id); for (let i = 0; i < 40; i++) s.schritt();
     check(h.zielId === 0 && h.x < b.x - 8, "Wegklicken (laufen) bricht den Angriff ab"); } }
 { const s2 = Sim.welt(9, undefined, true), h2 = s2.nach(s2.beitreten("schildwaechter", 0, { x: 50, y: 50 }, kampfwerte(NULL, startAusruestung("schwert"))));
-  for (let i = 0; i < 40; i++) s2.schritt(); check(h2.aggroZeit > 1.5 && h2.aggroZeit < 2.5, `Neues Betreten der Region: der Zähler beginnt bei 0 (${h2.aggroZeit.toFixed(2)} s nach 2 s)`); }
+  for (let i = 0; i < 2 * T; i++) s2.schritt(); check(h2.aggroZeit >= 1.5 - 1e-9 && h2.aggroZeit < 2.5, /* im Tick-Takt zählt der erste Tick als Anker: nach 2 s genau 1,5 s */ `Neues Betreten der Region: der Zähler beginnt bei 0 (${h2.aggroZeit.toFixed(2)} s nach 2 s)`); }
 /* Sprint im Kampfgebiet: der Server rechnet Tempo und Ausdauer selbst (shared/sprint.ts) */
 { const weg = (an) => { const { s, b, h } = duell(41, "schwert", 1); b.x = b.heim.x = b.x + 80; const x0 = h.x; s.eingabe({ t: "sprint", an, wert: 100 }, h.id); const y0 = h.y; s.eingabe({ t: "richtung", x: 0, y: 1 }, h.id); for (let i = 0; i < T; i++) s.schritt(); return { weg: h.y - y0, z: s.zustand(h.id).ich.ausdauer }; };
   const n = weg(false), sp = weg(true);
