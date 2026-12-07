@@ -284,13 +284,13 @@ export class Sim {
   private binden(a: Wesen, z: Wesen): void { if (a.team === z.team || this.mehrkampfBei(z) || this.ohneBindung(a, z)) return; const bis = this.zeit + Sim.EINZEL_BINDUNG; a.kampfMit = z.id; z.kampfMit = a.id; a.kampfBis = bis; z.kampfBis = bis; }
   /** #244: Wesen nahe (x, y) – ab RASTER_AB Wesen aus dem räumlichen Raster (Obermenge im Rechteck ± r, Reihenfolge wie this.wesen), sonst alle */
   private raster = new Raster<Wesen>();
-  private nahe(x: number, y: number, r: number): Wesen[] { if (this.wesen.length < Sim.RASTER_AB || !(r < 200)) return this.wesen; if (!this.raster.gueltig(this.wesen, this.tick)) this.raster.bauen(this.wesen, this.tick); return this.raster.um(x, y, r); }
+  private nahe(x: number, y: number, r: number, ok: (o: Wesen) => boolean): Wesen[] { if (this.wesen.length < Sim.RASTER_AB || !(r < 200)) return this.wesen.filter(ok); if (!this.raster.gueltig(this.wesen, this.tick)) this.raster.bauen(this.wesen, this.tick); return this.raster.um(x, y, r, ok); }
   static RASTER_AB = 300;
   /** Feinde (lebend, sichtbar, dieselbe Welt); mit r nur die im Umkreis r um bei (sonst um w) – den genauen Abstand prüft der Aufrufer */
-  private feinde(w: Wesen, r?: number, bei?: Punkt): Wesen[] { return (r === undefined ? this.wesen : this.nahe(bei ? bei.x : w.x, bei ? bei.y : w.y, r)).filter((o) => !o.tot && !o.vergraben && o.team !== w.team && this.gleich(o, w) && !this.verborgen(w, o)); }
+  private feinde(w: Wesen, r?: number, bei?: Punkt): Wesen[] { const ok = (o: Wesen) => !o.tot && !o.vergraben && o.team !== w.team && this.gleich(o, w) && !this.verborgen(w, o); return r === undefined ? this.wesen.filter(ok) : this.nahe(bei ? bei.x : w.x, bei ? bei.y : w.y, r, ok); }
   /** Zielscheibe (#55): für einen Helden ohne Freigabe gibt es sie nicht – kein Ziel, kein Treffer, kein Gegenangriff (der Browser blendet sie aus) */
   private verborgen(w: Wesen, o: Wesen): boolean { return w.held && !w.zielscheibeFrei && !o.held && Boolean(MONSTER[o.typ] && MONSTER[o.typ].zielscheibe); }
-  private freunde(w: Wesen, r?: number, bei?: Punkt): Wesen[] { return (r === undefined ? this.wesen : this.nahe(bei ? bei.x : w.x, bei ? bei.y : w.y, r)).filter((o) => !o.tot && o.team === w.team && this.gleich(o, w)); }
+  private freunde(w: Wesen, r?: number, bei?: Punkt): Wesen[] { const ok = (o: Wesen) => !o.tot && o.team === w.team && this.gleich(o, w); return r === undefined ? this.wesen.filter(ok) : this.nahe(bei ? bei.x : w.x, bei ? bei.y : w.y, r, ok); }
   private untot(w: Wesen): boolean { return !w.held && Boolean(MONSTER[w.typ].untot); }
 
   /** Eine Eingabe des Spielers. Alles wird geprüft und begrenzt – der Client bestimmt nie ein Ergebnis. */

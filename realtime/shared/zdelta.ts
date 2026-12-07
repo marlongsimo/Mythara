@@ -13,13 +13,13 @@ type Zeile = Zustand["w"][number];
 export const KURZ = [0, 4, 5, 6, 7, 9, 10, 11, 12] as const;
 export type ZDelta = Partial<Omit<Zustand, "w" | "b">> & { v?: 1; w: unknown[][]; wx?: number[]; kx?: string[]; b?: Zustand["b"] };
 /** Was der Server je Verbindung zuletzt gesendet hat */
-export interface DeltaStand { w: Map<number, Zeile>; b: string; /** übrige Felder als JSON */ k: Record<string, string> }
+export interface DeltaStand { w: Map<number, Zeile>; /** zweite Tabelle zum Tauschen (kein Neuanlegen je Schritt) */ frei?: Map<number, Zeile>; b: string; /** übrige Felder als JSON */ k: Record<string, string> }
 /** immer gesendet (ändern sich je Schritt) */
 const IMMER = new Set(["tick", "ev", "g"]);
 
 /** Server: Änderung gegenüber stand (null = Grundstand). Gibt die Nachricht und den neuen Stand zurück. */
 export function deltaVon(z: Zustand, stand: DeltaStand | null): { d: ZDelta; stand: DeltaStand } {
-  const alt = stand ? stand.w : null, neu = new Map<number, Zeile>(), w: unknown[][] = [];
+  const alt = stand ? stand.w : null, neu = (stand && stand.frei) || new Map<number, Zeile>(), w: unknown[][] = []; neu.clear();
   for (const e of z.w) { const id = e[0] as number; neu.set(id, e); const a = alt && alt.get(id);
     if (!a || a[1] !== e[1] || a[2] !== e[2] || a[3] !== e[3] || a[8] !== e[8] || e.length !== a.length || e.length !== 13) { w.push(e as unknown[]); continue; }
     let gleich = true; for (const i of KURZ) if (a[i] !== e[i]) { gleich = false; break; } if (!gleich) w.push(KURZ.map((i) => e[i])); }
@@ -29,7 +29,7 @@ export function deltaVon(z: Zustand, stand: DeltaStand | null): { d: ZDelta; sta
   for (const [key, v] of Object.entries(rest)) { if (v === undefined) continue; if (IMMER.has(key)) { aus[key] = v; continue; } const j = JSON.stringify(v); k[key] = j; if (!stand || stand.k[key] !== j) aus[key] = v; }
   const weg = stand ? Object.keys(stand.k).filter((key) => !(key in k)) : []; /* Feld fällt weg (z. B. pr) */
   const d = { ...aus, w, ...(stand ? {} : { v: 1 as const }), ...(wx.length ? { wx } : {}), ...(weg.length ? { kx: weg } : {}), ...(!stand || bs !== stand.b ? { b: z.b || [] } : {}) } as ZDelta;
-  return { d, stand: { w: neu, b: bs, k } };
+  if (alt) alt.clear(); return { d, stand: { w: neu, frei: alt || undefined, b: bs, k } };
 }
 
 /** Browser: die Änderung auf den bisherigen Stand legen – zurück der volle Zustand (Reihenfolge: bisherige Wesen, neue hinten) */
