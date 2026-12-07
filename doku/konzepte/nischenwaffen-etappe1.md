@@ -22,3 +22,7 @@ Eintrag für `doku/KANON.md` (Abschnitt „Nischenwaffen Stufe 40–65“, Ergä
 - Sandfürst (Stufe 62, 340 LP, Schläger, schwach gegen Magie): Sandsturm auf angezeigter Fläche, ab 50 % ruft er zwei Karawanenräuber. Ort: Lager der Karawanenräuber (Glutsande, Feld 7209 × 6730). Tod: sicher.
 - Turmmeister (Stufe 64, 330 LP, Taktiker, schwach gegen Nahkampf): Schutz wechselt alle 20 s (Magie, Fernkampf, Nahkampf), geladener Zauber lässt sich unterbrechen. Ort: oberste Turmebene (Feld 10962 × 9612). Tod: sicher.
 - Der Eisenwacht-Brustpanzer behält seine Kennung `eisenwacht`; der Schildbogen heißt intern `eisenwacht_schildbogen`.
+
+## Regel für Drop-Tabellen (Nutzer, 07.12.2026) – für KANON
+- Jede Beute-Tabelle hat **höchstens drei Würfe**: primär, sekundär, tertiär. Keinen vierten.
+- Waffen und Teile aus Etappe 1 kommen in einen der drei Würfe (zum Beispiel in den Wurf der seltenen und epischen Teile), nicht als eigener Wurf.
