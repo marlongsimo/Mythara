@@ -161,6 +161,7 @@ TESTS=(
   gegnerlast
   zdelta
   film
+  osrs-takt
   gegner-vorbereitet
   streifgebiete
   belohnung-wahl
