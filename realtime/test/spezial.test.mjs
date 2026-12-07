@@ -1,10 +1,10 @@
 /*
- * Riftmere – Spezialangriff (Etappe 2, shared/spezial.ts + shared/sim.ts) ohne Server:
+ * Riftmere – Spezialangriff (Etappe 1, shared/spezial.ts + shared/sim.ts) ohne Server:
  * Energie +10 % je 30 s, Knopf markiert den nächsten Angriff (kostet 50 %), nur Waffe mit Spezial und geladen, Schalter aus = nichts,
  * Trefferwert × 1,15, Waldgottstab 75 % Schaden + 4 s Ranken (auch Boss), Steingolembogen Verteidigung −15 % für 10 s ohne Stapeln.
  * Aufruf: node test/spezial.test.mjs   (nach node build.mjs)
  */
-import { Sim, KARTEN, FEIN, setzeKarte, kampfwerte, startAusruestung, NULL_XP, DT, SPEZIAL, SPEZ_GENAU, ETAPPE2_AN, SKILLINGBOSSE_AN, MONSTER } from "./sim.gebaut.mjs";
+import { Sim, KARTEN, FEIN, setzeKarte, kampfwerte, startAusruestung, NULL_XP, DT, SPEZIAL, SPEZ_GENAU, MONSTER } from "./sim.gebaut.mjs";
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
 setzeKarte(KARTEN.kreuzwald, FEIN);
 const NULL = { ...NULL_XP };
@@ -17,7 +17,6 @@ function aufbau(spezial, an = true) {
 }
 const lauf = (s, sek) => { for (let i = 0; i < Math.round(sek / DT); i++) s.schritt(); };
 
-check(ETAPPE2_AN === false && SKILLINGBOSSE_AN === false, "Schalter Etappe 2 und Skilling-Bosse stehen aus");
 /* 1. Energie */
 { const { s, b, h } = aufbau("ranken"); b.x = b.heim.x = b.x + 40; check(h.spezE === 100, "Start mit 100 % Spezialenergie");
   h.spezE = 40; h.spezT = 0; lauf(s, 29.4); const vor = h.spezE; lauf(s, 0.6); check(vor === 40 && h.spezE === 50, `+10 % nach 30 s (vorher ${vor}, danach ${h.spezE})`);
