@@ -163,6 +163,7 @@ TESTS=(
   reihenfolge
   zdelta
   film
+  etappe1-ausbau
   gegner-vorbereitet
   streifgebiete
   belohnung-wahl
