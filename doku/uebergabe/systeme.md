@@ -66,6 +66,12 @@ Entscheidung des Nutzers: **Weg a**. Der Zweig geht **nur über `ausgabe/naechst
 - **Tod in der Admin-Welt** (Entscheidung des Nutzers 07.12.): wie in Riftmere 1 – Sachen fallen aus dem Admin-Stand auf den Boden der Admin-Welt, Todeshaufen und Heimkehr ebenso. `Sim.keinTod` bleibt als Schalter, wird aber nicht mehr gesetzt.
   - Die Admin-Welt zählt in keiner Statistik: Sitzungen, Siege, Bosssiege, Quests, XP und Tode.
   - Test: `tod-admin-welt` mit Gegenprobe Ben in Riftmere 1, echtes Konto unberührt. Riftmere 1: `tod-welt` unverändert grün.
+- **Tod je Welt allgemein** (Präzisierung des Nutzers 07.12.):
+  - Todeshaufen und Boden tragen die Welt, in der man starb (`server/src/weltzuordnung.ts`: Welt der aktiven Verbindung, sonst Kennung bzw. `WELT_NAME` des Servers). Man sieht und holt sie nur dort.
+  - Die fallenden Sachen verlassen das Konto sofort.
+  - Beim Betreten einer Welt liest der Server das Inventar frisch aus dem Konto (`inventarFrisch`, wartet auf laufendes Speichern). Ohne das brachte ein Server mit altem Speicherstand die gefallenen Sachen zurück; die Gegenprobe zeigte genau diese Doppelung.
+  - Test `tod-welten`: zwei Spielserver (r1/r2) an einer gemeinsamen Ersatz-Datenbank. Tod in A, in B nichts, zurück in A aufheben, am Ende genau der alte Stand.
+  - **Grenze, vor mehreren Servern lösen:** Die Gerätesperre (`sitz.ts`) gilt nur je Server. Wer zugleich in zwei Welten auf verschiedenen Servern angemeldet ist, könnte widersprüchlich schreiben. Vor Riftmere 2 auf eigenem Server braucht es eine kontoweite Sperre (z. B. Tabelle mit Lebenszeichen; Migration nur mit Okay).
 - „frisch“ startet wie eine neue Figur auf Ankerholm. „mittel“ und „max“ starten nicht dort.
 - **Für den Gesamttest des Nutzers (Ziel 11.12.)** braucht es:
   1. die Ausgabe mit diesem Zweig,
