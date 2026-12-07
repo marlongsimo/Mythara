@@ -31,6 +31,7 @@ export const SZENEN = {
   kochen: ["Kräuter pflücken und Kochen", "Abend in Weidenhain: die Kräuterkundlerin pflückt Lindenblüten an der Linde (Tau-Moment, XP, Stufenaufstieg), geht zum Feuer und brät einen Hasenbraten mit Garpunkt (Video „Was ist Riftmere?“, 07.12.).", 24, "gemischt"],
   binden: ["Splitterbinden am Bindestein", "Nacht in Weidenhain: die Magierin legt am Bindestein im Steinring Splitter auf – Resonanz-Moment, Ladungen, der Stein glüht und funkelt (Video „Was ist Riftmere?“, 07.12.).", 24, "gemischt"],
   heldeneditor: ["Heldeneditor", "Der Held entsteht: Geschlecht, Frisur, Bart, Haar- und Hautfarbe, Startwaffe – echte 3D-Helden des Spiels im Morgenlicht auf dem Markt der Waldmark, daneben die Auswahlkarte des Editors; Kamera kreist (Video „Was ist Riftmere?“, 07.12.).", 24, "film"],
+  levelup: ["Level-Up groß", "Die Magierin erreicht auf dem Markt der Waldmark eine neue Stufe: Szepter hoch, Lichtsäule, wandernde Ringe, Funken und Glanz, Kamera zieht aus der Untersicht nach oben; mit ui=1 das große Stufen-Banner (Video „Was ist Riftmere?“, 07.12.).", 20, "film"],
   montur: ["Held in voller Montur", "Ein Held in der Löwenwacht mit mythischem Eidschwert und Sternenschild auf dem Marktplatz der Waldmark.", 19, "spiel"],
 };
 if (existsSync(Z + "js")) rmSync(Z + "js", { recursive: true });
