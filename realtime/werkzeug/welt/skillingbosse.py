@@ -72,7 +72,7 @@ for key, a in ARENEN.items():
         pruef = aeste + deckung + [(BM[0], BM[1] + 3.2)]
     else:
         platten, boegen, adern = ring(*BM, 2.2, 4, math.pi / 4), ring(*BM, 7.5, 4, 0), ring(*BM, 10.2, 5, -math.pi / 2 + 0.4)
-        obj = [{'id': f'bohrwurm_kaverne_bogen_{i + 1}', 'objekt': 'hoehle_steinsaeule_01', 'x': x, 'y': y - 1.0} for i, (x, y) in enumerate(boegen)]   # Platzhalter, Felsbogen von Figuren
+        obj = [{'id': f'bohrwurm_kaverne_bogen_{i + 1}', 'objekt': 'felsbogen', 'x': x, 'y': y} for i, (x, y) in enumerate(boegen)]   # Felsbogen von Figuren (65a0a6ed), darunter sicher
         teil = {'boss': w(BM), 'platten': [w(p) for p in platten], 'felsboegen': [{**w(p), 'r': 1.5} for p in boegen], 'adern': [w(p) for p in adern]}
         pruef = boegen + adern
     for p in pruef + [ANKUNFT, AUSGANG]: assert frei(*p), f'{key}: kein Boden bei {p}'

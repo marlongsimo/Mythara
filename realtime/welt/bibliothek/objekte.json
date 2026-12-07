@@ -18846,6 +18846,296 @@
     "wind": 0,
     "fest": true
    }
+  },
+  {
+   "id": "grotten_mund",
+   "name": "Grottenmund",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_grotten_mund.webp",
+   "groesse": [
+    180,
+    166
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1.16,
+   "kollision": {
+    "art": "rechteck",
+    "x": -2.75,
+    "y": -2.75,
+    "b": 5.5,
+    "h": 4.5
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren 65a0a6ed (claude/tender-heisenberg-bruby2), Lichtergrotte Etappe 2; fabrik/grotte_deko.py",
+   "modell3d": {
+    "url": "img/objekte3d/grotte/grotten_mund.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "grotten_bindestein_hell",
+   "name": "Bindestein der Grotte (leuchtend)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_grotten_bindestein_hell.webp",
+   "groesse": [
+    110,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 0.47,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.5
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren 65a0a6ed (claude/tender-heisenberg-bruby2), Lichtergrotte Etappe 2; fabrik/grotte_deko.py",
+   "modell3d": {
+    "url": "img/objekte3d/grotte/grotten_bindestein_hell.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "grotten_bindestein_dunkel",
+   "name": "Bindestein der Grotte",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_grotten_bindestein_dunkel.webp",
+   "groesse": [
+    113,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 0.47,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.5
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren 65a0a6ed (claude/tender-heisenberg-bruby2), Lichtergrotte Etappe 2; fabrik/grotte_deko.py",
+   "modell3d": {
+    "url": "img/objekte3d/grotte/grotten_bindestein_dunkel.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "grotten_laterne_hell",
+   "name": "Laterne der Grotte (hell)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_grotten_laterne_hell.webp",
+   "groesse": [
+    53,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 0.43,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.22
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren 65a0a6ed (claude/tender-heisenberg-bruby2), Lichtergrotte Etappe 2; fabrik/grotte_deko.py",
+   "modell3d": {
+    "url": "img/objekte3d/grotte/grotten_laterne_hell.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "grotten_laterne_aus",
+   "name": "Laterne der Grotte (erloschen)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_grotten_laterne_aus.webp",
+   "groesse": [
+    53,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 0.43,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.22
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren 65a0a6ed (claude/tender-heisenberg-bruby2), Lichtergrotte Etappe 2; fabrik/grotte_deko.py",
+   "modell3d": {
+    "url": "img/objekte3d/grotte/grotten_laterne_aus.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "lichttruhe",
+   "name": "Lichtkiste",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_lichttruhe.webp",
+   "groesse": [
+    179,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 0.32,
+   "kollision": {
+    "art": "rechteck",
+    "x": -0.6,
+    "y": -0.45,
+    "b": 1.2,
+    "h": 0.6
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren 65a0a6ed (claude/tender-heisenberg-bruby2), Lichtergrotte Etappe 2; fabrik/grotte_deko.py",
+   "modell3d": {
+    "url": "img/objekte3d/grotte/lichttruhe.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "felsbogen",
+   "name": "Felsbogen",
+   "kategorie": "fels",
+   "bild": "img/welt/stil/wz_felsbogen.webp",
+   "groesse": [
+    180,
+    178
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 0.84,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren 65a0a6ed (claude/tender-heisenberg-bruby2), Lichtergrotte Etappe 2; fabrik/grotte_deko.py",
+   "modell3d": {
+    "url": "img/objekte3d/grotte/felsbogen.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "leuchtmoos",
+   "name": "Leuchtmoos",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/wz_leuchtmoos.webp",
+   "groesse": [
+    180,
+    95
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 0.4,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren 65a0a6ed (claude/tender-heisenberg-bruby2), Lichtergrotte Etappe 2; fabrik/grotte_deko.py",
+   "modell3d": {
+    "url": "img/objekte3d/grotte/leuchtmoos.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "stalagmit_gross",
+   "name": "Stalagmit",
+   "kategorie": "fels",
+   "bild": "img/welt/stil/wz_stalagmit_gross.webp",
+   "groesse": [
+    72,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 0.43,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.35
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren 65a0a6ed (claude/tender-heisenberg-bruby2), Lichtergrotte Etappe 2; fabrik/grotte_deko.py",
+   "modell3d": {
+    "url": "img/objekte3d/grotte/stalagmit_gross.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "stalagmit_klein",
+   "name": "Kleiner Stalagmit",
+   "kategorie": "fels",
+   "bild": "img/welt/stil/wz_stalagmit_klein.webp",
+   "groesse": [
+    91,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 0.19,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.2
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren 65a0a6ed (claude/tender-heisenberg-bruby2), Lichtergrotte Etappe 2; fabrik/grotte_deko.py",
+   "modell3d": {
+    "url": "img/objekte3d/grotte/stalagmit_klein.glb",
+    "wind": 0,
+    "fest": true
+   }
   }
  ]
 }

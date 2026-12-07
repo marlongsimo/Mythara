@@ -4,7 +4,7 @@ World Pipeline – Etappe 2 (live 30.12.): die Lichtergrotte (Konzept doku/konze
     Bindesteine, Laternen, Ankunft und Ausgang im Süden. Systeme macht daraus eine Instanz (InstanzDef, shared/bosse.ts): Rechteck feld, je Spieler eine Kopie.
   · Ohne Eingang ist die Region unerreichbar und damit harmlos. Den Eingang am Rand des Rabenmoors (Felsen, Grottenmund, Lesestelle „lichtergrotte_eingang“,
     Plätze für Liam den Weisen, die Lichtkiste und eine Bankkiste) setzt das Skript nur mit --eingang – erst zur Freigabe von Etappe 2 in die Kette nehmen.
-  · Bis Figuren liefert, stehen Platzhalter aus der Bibliothek (hoehle_tuer_01, k_fels_*, wz_bindestein, dorf_laterne_01, hoehle_truhe_01).
+  · Modelle von Figuren (65a0a6ed): grotten_mund, grotten_bindestein_hell/_dunkel (Systeme schaltet je id), grotten_laterne_hell/_aus, lichttruhe, leuchtmoos, stalagmit_*.
 Schreibt welt/lichtergrotte.json für Systeme (alles in Weltfeldern). Entfernt zuerst die eigenen Objekte: wiederholbar.
 Aufruf (im Ordner realtime): python3 werkzeug/welt/lichtergrotte.py [--eingang | --entfernen]
 """
@@ -35,17 +35,20 @@ ANKUNFT, AUSGANG = (32, 27.5), (32, 30.2)
 IRRWISCH = [(10, 10), (54, 10), (32, 24)]
 def frei(x, y): return gel[int(y)][int(x)] == 'h'
 for p in BINDE + LATERNEN + [ANKUNFT, AUSGANG] + IRRWISCH: assert frei(*p), f'kein Boden bei {p}'
-gobj = [{'id': f'lichtergrotte_bindestein_{i + 1}', 'objekt': 'wz_bindestein', 'x': x, 'y': y} for i, (x, y) in enumerate(BINDE)]
-gobj += [{'id': f'lichtergrotte_laterne_{i + 1}', 'objekt': 'dorf_laterne_01', 'x': x, 'y': y} for i, (x, y) in enumerate(LATERNEN)]
-gobj += [{'id': 'lichtergrotte_saeule_1', 'objekt': 'hoehle_steinsaeule_01', 'x': 26, 'y': 25.5}, {'id': 'lichtergrotte_saeule_2', 'objekt': 'hoehle_steinsaeule_01', 'x': 38, 'y': 25.5}]
+gobj = [{'id': f'lichtergrotte_bindestein_{i + 1}', 'objekt': 'grotten_bindestein_dunkel', 'x': x, 'y': y} for i, (x, y) in enumerate(BINDE)]
+gobj += [{'id': f'lichtergrotte_laterne_{i + 1}', 'objekt': 'grotten_laterne_hell', 'x': x, 'y': y} for i, (x, y) in enumerate(LATERNEN)]
+gobj += [{'id': 'lichtergrotte_saeule_1', 'objekt': 'stalagmit_gross', 'x': 26, 'y': 25.5}, {'id': 'lichtergrotte_saeule_2', 'objekt': 'stalagmit_gross', 'x': 38, 'y': 25.5}]
+# Leuchtmoos am Ufer, Stalagmiten an den Wänden (nur Schmuck; Figuren 65a0a6ed)
+gobj += [{'id': f'lichtergrotte_moos_{i + 1}', 'objekt': 'leuchtmoos', 'x': x, 'y': y} for i, (x, y) in enumerate([(26, 8), (38, 8), (21, 18), (43, 18), (11, 12.5), (53, 12.5), (32, 22)])]
+gobj += [{'id': f'lichtergrotte_stalagmit_{i + 1}', 'objekt': 'stalagmit_klein' if i % 2 else 'stalagmit_gross', 'x': x, 'y': y} for i, (x, y) in enumerate([(17, 5.5), (47, 5.5), (10, 19), (55, 17), (30, 3.6), (35, 3.8), (20, 24.5), (44, 24.5)])]
 # ---------- Eingang am Rand des Rabenmoors (nur mit --eingang) ----------
 TUER = (6375, 6726)                     # Grottenmund im Torf am Moorrand, westlich der Waldstraße (6381)
 DRAUSSEN = (TUER[0], TUER[1] + 2.4)
-EINGANG_OBJ = [('lichtergrotte_mund', 'hoehle_tuer_01', TUER[0], TUER[1] - 0.4), ('lichtergrotte_fels_1', 'k_fels_breit', TUER[0] - 2.6, TUER[1] - 0.6),
-               ('lichtergrotte_fels_2', 'k_fels_breit', TUER[0] + 2.6, TUER[1] - 0.6), ('lichtergrotte_fels_3', 'k_fels_gross', TUER[0], TUER[1] - 2.2),
-               ('lichtergrotte_lichtkiste', 'hoehle_truhe_01', TUER[0] - 3.5, TUER[1] + 3.0), ('lichtergrotte_bankkiste', 'steinhag_bankkiste', TUER[0] - 5.5, TUER[1] + 3.0)]
+EINGANG_OBJ = [('lichtergrotte_mund', 'grotten_mund', TUER[0], TUER[1] - 2.75), ('lichtergrotte_fels_1', 'k_fels_breit', TUER[0] - 4.2, TUER[1] - 1.4),
+               ('lichtergrotte_moos', 'leuchtmoos', TUER[0] + 1.8, TUER[1] + 0.6),
+               ('lichtergrotte_lichtkiste', 'lichttruhe', TUER[0] - 3.5, TUER[1] + 3.0), ('lichtergrotte_bankkiste', 'steinhag_bankkiste', TUER[0] - 5.5, TUER[1] + 3.0)]
 LIAM = (TUER[0] + 3.0, TUER[1] + 2.6)    # Platz für Liam den Weisen (Integration), Blick nach Westen zum Mund
-IDS_RM = {e[0] for e in EINGANG_OBJ} | {'lichtergrotte_eingang', 'lichtergrotte_lichtkiste', 'lichtergrotte_bankkiste'}
+IDS_RM = {e[0] for e in EINGANG_OBJ} | {'lichtergrotte_fels_2', 'lichtergrotte_fels_3', 'lichtergrotte_eingang', 'lichtergrotte_lichtkiste', 'lichtergrotte_bankkiste'}
 
 REG = {}
 for n in os.listdir(os.path.join(W, 'regionen')):
