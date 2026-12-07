@@ -8,25 +8,34 @@
  },
  "aktionen": {
   "gehen": {
-   "bilder": 33,
-   "rate": 24,
-   "schleife": true
-  },
-  "reden": {
-   "bilder": 73,
-   "rate": 24,
+   "bilder": 8,
+   "rate": 8,
    "schleife": true
   },
   "ruhe": {
-   "bilder": 73,
-   "rate": 24,
+   "bilder": 6,
+   "rate": 6,
    "schleife": true
   },
-  "winken": {
-   "bilder": 49,
-   "rate": 24,
+  "rundumschlag": {
+   "bilder": 12,
+   "rate": 14,
+   "schleife": false
+  },
+  "stich2h": {
+   "bilder": 8,
+   "rate": 14,
+   "schleife": false
+  },
+  "tod": {
+   "bilder": 8,
+   "rate": 10,
+   "schleife": false
+  },
+  "treffer": {
+   "bilder": 5,
+   "rate": 12,
    "schleife": false
   }
- },
- "hoehe": 1.7799999713897705
+ }
 }
