@@ -144,7 +144,7 @@ export interface MonsterDef { name: string; /** angezeigte Stufe – mit Werten 
   /** sonst friedlich, aber gegen Helden, für die dieser Schalter an ist (QuestDef.schalter, setzt der Server), im Umkreis von weit Feldern aggressiv – z. B. Mooshocker nach ihrer Quest (#81) */ aggressivNach?: { schalter: string; weit: number }; /** greift nur Helden unter diesem Heldenlevel von selbst an (stärkere lässt er in Ruhe, bis sie angreifen) */ aggroBisLevel?: number;
   /** Drop-Tabelle (offene Welt) als Rolls: jeder Roll wählt höchstens einen Eintrag (Chancen in Prozent, zusammen ≤ 100; der Rest ist „nichts“).
    *  anzahl [min, max] (Standard 1). nur: der Roll zählt nur, wenn der Bezwinger diese Bedingung erfüllt (z. B. „einsteigerquest“ begonnen) – sonst fällt nichts. */
-  drops?: { nur?: string; /** #160: nur in der starken Fassung eines Bosses (nicht in der Quest-Kopie) */ stark?: boolean; wurf: { g: string; chance: number; anzahl?: [number, number] }[] }[];
+  drops?: { nur?: string; /** #160: nur in der starken Fassung eines Bosses (nicht in der Quest-Kopie) */ stark?: boolean; wurf: { g: string; chance: number; anzahl?: [number, number]; /** nur dieser Treffer gilt nur in Welten mit der Bedingung (z. B. etappe1) */ nur?: string }[] }[];
   /** Kampfregeln v3 (OSRS-Rechnung): die Skill-Level der Kampfart (Nahkampf: Geschick und Stärke; Fernkampf; Magie), Defense- und Magie-Level und Verteidigungsboni gegen alle drei Angriffsarten.
    *  Würfe und Max Hit rechnet kampfwerte.ts gegnerWerte() wie OSRS für Monster (Level + 9). Angriffstakt in Ticks (1 Tick = 0,5 s). */
   v2?: GegnerV3;
@@ -349,9 +349,9 @@ Object.assign(MONSTER, {
     angriff: { name: "Räuberspeer", art: "nah", schaden: [1, 17], takt: 3, reich: 1.9, aushol: 0 },
     v2: { staerke: 108, geschick: 72, defense: 66, magie: 20, staerkeBonus: 28, ticks: 6, abwehr: { nah: 40, fern: 20, magie: -10 } /* schwach gegen Magie */ },
     info: "Der Anführer der Karawanenräuber. Was der Wind der Glutsande übrig lässt, trägt er am Gürtel.",
-    drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [250, 500] }] }, { wurf: [{ g: "wachtstein", chance: 60, anzahl: [2, 5] }] }, { wurf: [{ g: "@selten", chance: 100 / 8 }, { g: "@episch", chance: 100 / 40 }] },
-      { nur: "etappe1", wurf: [{ g: "wuestenwind", chance: 100 / 150 }] }] },
-  /** Der Turmmeister (Etappe 1, Nutzer 07.12.): Gelehrter auf der obersten Turmebene des Grünen Turms, Taktiker, schwach gegen Nahkampf; wechselnder Schutz (Stil wechseln) und ein geladener Zauber (unterbrechen). Lässt das Arkanum fallen. */
+    drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [250, 500] }] }, /* höchstens drei Würfe (Nutzer 07.12.): primär Splitter, sekundär selten + Rohstoffe, tertiär episch + Etappe-1-Waffe */
+      { wurf: [{ g: "@selten", chance: 100 / 8 }, { g: "wachtstein", chance: 30, anzahl: [2, 5] }, { g: "barren_splittereisen", chance: 8, anzahl: [1, 2] }] },
+      { wurf: [{ g: "@episch", chance: 100 / 40 }, { g: "wuestenwind", chance: 100 / 150, nur: "etappe1" }] }] },  /** Der Turmmeister (Etappe 1, Nutzer 07.12.): Gelehrter auf der obersten Turmebene des Grünen Turms, Taktiker, schwach gegen Nahkampf; wechselnder Schutz (Stil wechseln) und ein geladener Zauber (unterbrechen). Lässt das Arkanum fallen. */
   turmmeister: { name: "Der Turmmeister", stufe: 64, bild: "img/echtzeit/bandit.webp", hoehe: 140, lp: 330, tempo: 3.0, angriffswert: { nah: 0, fern: 0, magie: 62 }, abwehr: { nah: 40, fern: 55, magie: 60 }, r: 0.5, boss: true, wiederkehr: 600,
     angriff: { name: "Funkenwurf", art: "magie", schaden: [1, 14], takt: 2.5, reich: 6, aushol: 0 },
     v2: { magie: 105, fernkampf: 40, staerke: 40, geschick: 40, defense: 62, staerkeBonus: 30 /* Taktiker: schwächere Grundangriffe */, ticks: 5, abwehr: { nah: -10, fern: 40, magie: 45 } /* schwach gegen Nahkampf */ },
@@ -359,9 +359,9 @@ Object.assign(MONSTER, {
       { sek: 20, name: "Schutz: Fernkampf", text: "dreht die Siegelringe: Der Schutz gilt jetzt gegen Pfeile!", angriff: { name: "Funkenwurf", art: "magie", schaden: [1, 14], takt: 2.5, reich: 6, aushol: 0 }, v2: { ticks: 5, abwehr: { nah: -10, fern: 85, magie: 45 } } },
       { sek: 20, name: "Schutz: Nahkampf", text: "dreht die Siegelringe: Der Schutz gilt jetzt gegen Klingen!", angriff: { name: "Funkenwurf", art: "magie", schaden: [1, 14], takt: 2.5, reich: 6, aushol: 0 }, v2: { ticks: 5, abwehr: { nah: 70, fern: 40, magie: 45 } } }],
     info: "Der Meister des Grünen Turms. Wer ihn schlagen will, muss lernen, wann sein Schutz gilt – und seinen Zauber rechtzeitig stören.",
-    drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [250, 500] }] }, { wurf: [{ g: "seelenlicht", chance: 50, anzahl: [3, 6] }] }, { wurf: [{ g: "@selten", chance: 100 / 8 }, { g: "@episch", chance: 100 / 40 }] },
-      { nur: "etappe1", wurf: [{ g: "arkanum", chance: 100 / 150 }] }] },
-  /** Federmutter Ravena: Mini-Boss, Stufe 40, 200 LP, Max Hit 12; wechselt alle 20 s Stab, Bogen, Speer (Stilwechsel) */
+    drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [250, 500] }] }, /* höchstens drei Würfe (Nutzer 07.12.): primär Splitter, sekundär selten + Rohstoffe, tertiär episch + Etappe-1-Waffe */
+      { wurf: [{ g: "@selten", chance: 100 / 8 }, { g: "seelenlicht", chance: 30, anzahl: [3, 6] }, { g: "stamm_kernbaum", chance: 8, anzahl: [1, 2] }] },
+      { wurf: [{ g: "@episch", chance: 100 / 40 }, { g: "arkanum", chance: 100 / 150, nur: "etappe1" }] }] },  /** Federmutter Ravena: Mini-Boss, Stufe 40, 200 LP, Max Hit 12; wechselt alle 20 s Stab, Bogen, Speer (Stilwechsel) */
   federmutter: { name: "Federmutter Ravena", familie: "rabe", stufe: 40, bild: "img/echtzeit/bandit.webp", hoehe: 128, lp: 200, tempo: 3.0, angriffswert: { nah: 45, fern: 45, magie: 45 }, abwehr: { nah: 45, fern: 45, magie: 45 }, r: 0.45, boss: true, wiederkehr: 300,
     angriff: { name: "Rabenstab", art: "magie", schaden: [1, 12], takt: 2.5, reich: 5, aushol: 0 },
     v2: { magie: 60, fernkampf: 60, staerke: 60, geschick: 55, defense: 45, staerkeBonus: 35 /* #178 Taktikerin: schwächere Grundangriffe */, ticks: 5, abwehr: { nah: 35, fern: -5, magie: 35 } /* #178: schwach gegen Fernkampf */ },
