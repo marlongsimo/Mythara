@@ -55,11 +55,11 @@ export const BANKIERS: Bankier[] = [
   { id: "mattis", name: "Mattis Schober", titel: "Bankmitarbeiter", ort: "weidenhain", modell: "npc.bankmitarbeiter", x: 6436.5, y: 6675.1, blick: [0, 1], schalter: "bankschalter" },
 ];
 /* #169: je Bankgebäude ein Bankier hinter dem Schalter (Steinhag: Greta Pfand stand bisher vor dem Gebäude, jetzt hinter dem Schalter) */
-for (const B of BANKGEBAEUDE) BANKIERS.push({ id: B.id === "steinhag" ? "steinhag_bank" : B.id + "_bank", name: B.bankier[0], titel: B.bankier[1], ort: "waldmark", modell: "npc.bankmitarbeiter",
+for (const B of BANKGEBAEUDE) BANKIERS.push({ id: B.id === "steinhag" ? "steinhag_bank" : B.id + "_bank", name: B.bankier[0], titel: B.bankier[1], ort: "waldmark", modell: B.bankier[1].endsWith("in") ? "npc.bankmitarbeiterin" : "npc.bankmitarbeiter", /* Frauen: eigenes Modell (Figuren, Baukasten 07.12.) */
   x: B.x - 1.4, y: B.y - 3.7, blick: [0, 1], schalter: B.id + "_bankschalter", bank: "Bank von " + B.stadt });
-BANKIERS.push({ id: "kielmund_hafenbank", name: "Tjalda Münz", titel: "Bankmitarbeiterin", ort: "waldmark", modell: "npc.bankmitarbeiter", x: 6414, y: 7329.5, blick: [0, 1],
+BANKIERS.push({ id: "kielmund_hafenbank", name: "Tjalda Münz", titel: "Bankmitarbeiterin", ort: "waldmark", modell: "npc.bankmitarbeiterin", x: 6414, y: 7329.5, blick: [0, 1],
   schalter: "kielmund_hafenbank_bankschalter", bank: "Hafenbank von Kielmund" });
-BANKIERS.push({ id: "steinhag_zunftbank", name: "Barbara Schlägel", titel: "Bankmitarbeiterin", ort: "waldmark", modell: "npc.bankmitarbeiter", x: 7065, y: 5912.6, blick: [0, 1],
+BANKIERS.push({ id: "steinhag_zunftbank", name: "Barbara Schlägel", titel: "Bankmitarbeiterin", ort: "waldmark", modell: "npc.bankmitarbeiterin", x: 7065, y: 5912.6, blick: [0, 1],
   schalter: "steinhag_zunftbank_bankschalter", bank: "Zunftbank von Steinhag" });
 
 /** Gespräch (wie in OSRS): Gruß, dann drei Antworten */
