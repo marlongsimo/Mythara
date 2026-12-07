@@ -45,7 +45,7 @@ const HZ = 100; const procLesen = (pid) => { const s = readFileSync(`/proc/${pid
 
 function bot(i, zaehl) { return new Promise((fertig) => {
   const [ox, oy] = ORTE[i % ORTE.length], wx = ox + ((i * 7) % 11) - 5, wy = oy + ((i * 13) % 11) - 5;
-  const ws = new WebSocket(`ws://localhost:${PORT}/?welt=1&ort=${process.env.ORT || "waldmark"}`, { origin: "http://localhost:8765" });
+  const ws = new WebSocket(`ws://localhost:${PORT}/?welt=1&ort=${process.env.ORT || "waldmark"}${process.env.SDV === "0" ? "" : "&sd=1"}`, { origin: "http://localhost:8765" });
   const leser = ZD && DeltaLeser ? new DeltaLeser() : null;
   const B = { ws, i, ich: 0, held: 0, letzteZ: 0, zAbst: [], chatRtt: [], chatOffen: new Map(), zu: null, z: null, kanalAuf: false, uhr: [] };
   ws.on("message", (roh) => { const t = String(roh);

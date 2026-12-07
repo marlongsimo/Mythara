@@ -160,6 +160,7 @@ TESTS=(
   kraeuterkunde
   gegnerlast
   zdelta
+  spielerdelta
   film
   osrs-gleiten
   osrs-takt
