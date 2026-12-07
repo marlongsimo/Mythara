@@ -1336,6 +1336,9 @@
     "gehen",
     "laufen",
     "tod",
+    "ruhe_buch",
+    "gehen_buch",
+    "laufen_buch",
     "zauber_buch",
     "spezial_buch"
    ],

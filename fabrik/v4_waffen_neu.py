@@ -54,7 +54,8 @@ EINZEL = {
 }
 FOKUS_LAENGE = 0.50
 BUCH_GROESSE = 0.8                                                            # Zauberbuch auf 80 % (offen gut 40 cm breit)
-BUCH_ABSTAND = 0.035                                                          # Buchrücken so weit über der Griffmitte (Handfläche)
+BUCH_VOR = -0.10                                                               # Buch zur Mitte der Handfläche (Richtung Finger) verschoben
+BUCH_ABSTAND = 0.09                                                           # Buchrücken so weit über der Handfläche – das Buch schwebt (Nutzer 7.12.)
 PRUNK = {"Sword": "Ureisen", "Dagger": "Ureisen", "Greatsword": "Ureisen", "Mace": "Ureisen", "Spear": "Ureisen", "Axe": "Ureisen", "Pickaxe": "Ureisen", "Shield": "Ureisen",
          "Staff": "Weltenbaum", "Crossbow": "Weltenbaum", "Shortbow": "Weltenbaum", "Longbow": "Weltenbaum"}
 
@@ -125,7 +126,7 @@ def bauen(quelle, tid, stufe, befestigung):
     elif befestigung == "ring":                                               # Wurfring: Faust am Mittelsteg (Steg entlang X), Ring quer zum Unterarm
         W4 = F4R @ rahmen(Vector(), Vector((1, 0, 0)), Vector((0, 1, 0))).inverted() @ W0; knochen = "RightHand"
     elif befestigung == "buch":                                               # Zauberbuch offen auf der rechten Handfläche (Nutzer 3.12.: der Zauber kommt aus dem Buch): Buchrücken (Y) in Fingerrichtung, Seiten (+Z) weg von der Handfläche
-        W4 = F4R @ Matrix.Translation((0, 0, -BUCH_ABSTAND)) @ Matrix.Diagonal((-1, 1, -1, 1)) @ Matrix.Scale(BUCH_GROESSE, 4) @ W0; knochen = "RightHand"
+        W4 = F4R @ Matrix.Translation((0, BUCH_VOR, BUCH_ABSTAND)) @ Matrix.Scale(BUCH_GROESSE, 4) @ W0; knochen = "RightHand"
     elif befestigung == "hand":
         W4 = F4R @ rahmen(Vector(), Vector((0, 0, 1)), Vector((1, 0, 0))).inverted() @ W0; knochen = "RightHand"
     elif befestigung == "armbrust":
