@@ -83,13 +83,19 @@ Eine Höhle, etwa 26 × 20 Felder (Richtwert, Welt entscheidet), alles begehbar 
 - **Verloren:** sind **alle Laternen aus**, endet der Durchgang sofort. Man steht wieder vor der Grotte. Die XP aus den Aktionen sind schon gutgeschrieben, aber es gibt **keine End-XP, keine Marken, keine Lootchance**. Eintritt bleibt weg.
 - Liams Sätze dazu stehen schon in `quest_lichtergrotte.ts` (`erfolg`, `verloren`).
 
-## 4. Punkte und XP
+## 4. Punkte und XP (Wunsch von Julian 07.12.)
+
+Zwei Teile: kleine XP sofort, der große Batzen als Bonus nach einem geschafften Lauf, und der Bonus wächst mit dem Level.
 
 - **Punkte** zählen mit: Sammeln (1 je Licht), Binden (Wert des Lichts), Bringen (Wert plus Rettungsbonus), Verscheuchen (3).
-- **XP je Aktion** (sofort gutgeschrieben, sichtbar): kleine XP beim Sammeln, mehr beim Binden und Bringen. Das hält das Spiel lebendig.
-- **End-XP** nur bei Erfolg: nach Punkten mal Splitterbinden-Level, plus Zuschlag je brennender Laterne. Etwa die Hälfte der XP des Durchgangs.
-- **Ziel:** etwa 60 bis 70 % der XP des Waffenladens in gleicher Zeit (Beschluss 30.11.). Die Feinwerte (XP je Aktion, Faktoren) stellt Systeme nach einer Simulation wie bei der Takt-Umstellung ein, nicht nach Gefühl. Die Zahl hier ist das Ziel, nicht fertige Werte.
-- **Ausgleichsziel** (KANON 02.12.): insgesamt soll Splitterbinden etwa so schnell werden wie Holz und Fischen. Das ist der Prüfstein für die Feinabstimmung.
+- **Aktions-XP, sofort:** Jede Aktion gibt gleich XP, sichtbar im XP-Tropfen: Sammeln, Binden, Bringen, Verscheuchen. Sie sind klein und machen zusammen nur etwa **30 %** der XP eines guten Durchgangs. Auch bei einem verlorenen Lauf bleiben sie.
+- **Bonus-XP, nur bei Erfolg (etwa 70 %):** Am Ende kommt ein eigener großer XP-Drop. Er wächst mit dem Level:
+  - Bonus = Punkte × Faktor(Splitterbinden-Level) × Laternen-Zuschlag.
+  - Der Faktor steigt mit dem Level, ungefähr im Gleichschritt mit der XP-Kurve des Berufs. So bleibt der Bonus auf Stufe 80 so viel wert wie auf Stufe 10 und zählt nicht auf hohen Stufen zu wenig.
+  - Laternen-Zuschlag: je brennende Laterne etwa +10 % (5 Laternen = +50 %). Ein knapper Sieg gibt also deutlich weniger als ein glatter.
+  - Aktions-XP wachsen nur leicht mit dem Level, damit der Unterschied zwischen Erfolg und Misserfolg groß bleibt.
+- **Folge:** Es lohnt sich, den Lauf zu schaffen, nicht nur Lichter zu sammeln. Wer nach 8 Minuten aufgibt, behält nur die kleinen XP.
+- **Ziel:** insgesamt etwa 60 bis 70 % der XP des Waffenladens in gleicher Zeit (Beschluss 30.11.) und im Schnitt so schnell wie Holz und Fischen (KANON 02.12.). Die Feinwerte (Faktor je Level, XP je Aktion) stellt Systeme nach einer Simulation ein, nicht nach Gefühl. Die Aufteilung 30/70 ist die Vorgabe.
 
 ## 5. Belohnungen
 
