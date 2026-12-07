@@ -583,3 +583,9 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - **Filmmodus #212** (07.12., Freigabe des Nutzers): geht sofort live, nur für Admins. Wunsch des Nutzers: eine eigene **Admin-Welt**, die nur Admins sehen und betreten können. Sie ist als neues System bei Systeme angefragt.
 - **Server-Takt wie OSRS** (07.12., Nutzer direkt an Systeme: „komplett wie bei OSRS umstellen“): Die Simulation rechnet und sendet nur noch im 0,5-s-Takt, der Client stellt die Bewegung dazwischen weich dar, Geschosse treffen mit Tick-Verzögerung. Gebaut wird auf claude/osrs-takt hinter dem Schalter OSRS_TAKT. Live erst nach einer Vorschau und der Abnahme durch den Nutzer. Ziel: 250–400 Spieler je Welt auf einem Kern.
 - **NPC-Umstellung und leichte Skilling-Bäume (#239) gehen am 07.12. live** (Nutzer), vorgezogen aus der Ausgabe, zusammen mit #241.
+- **Reihenfolge ab 07.12. nachmittags** (Nutzer):
+  1. Umstellung auf den OSRS-Takt (zuerst Test in der Admin-Welt, dann Abnahme und live)
+  2. Saubere Integration von Etappe 1 zum 14.12.
+  3. Performance
+  4. Danach Etappe 2 (Lichtergrotte usw.), Ziel 30.12.
+  Die Skilling-Bosse hängen an den Modellen des Nutzers.
