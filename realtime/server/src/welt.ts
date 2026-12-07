@@ -24,7 +24,10 @@ import { HELDEN, stufeAusEp } from "../../shared/config";
 import { heldenlevel, skillXpPruefen, levelAus } from "../../shared/kampfwerte";
 import { ORTREIHE } from "../../shared/karten";
 import { WELTREGIONEN } from "../../shared/weltzonen";
-import { echt, virtuell } from "./adminstand";
+import { echt, virtuell, istVirtuell, standLaden, standSetzen } from "./adminstand";
+import { VOREINSTELLUNGEN, voreinstellung, setzen as standWertSetzen, ueberblick, type Voreinstellung, type Setzen } from "./adminvoreinstellung";
+import { inventarVergessen } from "./inventar";
+import { staendeVergessen } from "./questmotor";
 import { Held, heldPruefen, satzVon } from "../../shared/aussehen";
 import { questsLaden, questHoeren, reden, antworten, abholen, gespraechEnde, dingTat, untersucht, betreten, regionGesperrt, punkte, questStand, schalter } from "./quests";
 import { wegZiel, reisePauseMs, reiseKampfGesperrt, REISE_SPERRE_MS, HEIM, type WegZiel } from "../../shared/wegstein";
@@ -91,6 +94,7 @@ export function weltAlleTrennen(code: number, grund: string): number { const all
 /** #212: die Admin-Welt (Filmstudio) und was dort erlaubt ist – alles andere (Handel, Bank, Laden, Sammeln, Handwerk, Quests, Teleport …) lehnt der Server ab */
 export const WELT_ADMIN = "admin" as const;
 const ADMIN_WELT_ERLAUBT = new Set(["pos", "chat", "ort", "ladezeit", "bildzeit", "dialogzu", "untersucht", "blockiert", "freunde", "zufreund", "freundanfrage", "pet", "leben"]);
+ADMIN_WELT_ERLAUBT.add("admin_stand"); /* Migration 061: Spielstand der Admin-Welt wählen und setzen */
 /** #212: In welcher Welt ist dieses Konto? (für die Kampfzonen: eigene Zonen der Admin-Welt) */
 export function weltVon(nutzer: string): "admin" | "" { for (const s of spieler) if (s.nutzer === nutzer && s.welt === WELT_ADMIN) return WELT_ADMIN; return ""; }
 /** #212: Ist dieses Konto gerade als Admin in der Welt angemeldet (Freigabe beim Anmelden geprüft)? Für Film-Befehle über den Kampfkanal */
@@ -439,6 +443,18 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       if (!frei && !ladungAbziehen(H.sb, s.nutzer, "wegstein")) { nein("Der Wegstein ist leer. Lade ihn am Bindestein an der Linde in Weidenhain – 2 Splitter je Ladung."); return; }
       wegsteinZuletzt.set(s.nutzer, jetzt); alleStop(s); const q = teleportZiel(H, s.nutzer, z.x, z.y, z.region, true); s.wx = q.x; s.wy = q.y;
       senden(s, { t: "wegstein", ok: true, ziel, name: z.name, x: q.x, y: q.y, region: z.region, ladungen: invLadungen(s.nutzer, "wegstein"), ...(frei ? { reisekarte: true } : {}) }); }
+    else if (e.t === "admin_stand") { /* Admin-Welt (Migration 061, Wunsch des Nutzers 07.12.): eigenen Spielstand lesen, Voreinstellung wählen, Werte setzen – nur Admins in Riftmere Admin */
+      const ich = s, nu = s.nutzer, tat = String((e as { tat?: unknown }).tat || "");
+      if (!s.admin || s.welt !== WELT_ADMIN || !istVirtuell(nu)) { senden(s, { t: "admin_stand", ok: false, text: "Den Spielstand gibt es nur für Admins in Riftmere Admin." }); return; }
+      void standLaden(nu).then((st) => { if (!spieler.has(ich)) return;
+        if (tat === "lesen") { senden(ich, { t: "admin_stand", ok: true, stand: ueberblick(st) }); return; }
+        const iv = inventarVergessen(nu); if (iv) st.held.inventar = iv as unknown as Record<string, unknown>; /* der aktuelle Stand im Speicher gilt (noch nicht gesicherte Änderungen) */
+        let neu = st, f: string | null = null; const name = String((e as { name?: unknown }).name || "");
+        if (tat === "voreinstellung") { if ((VOREINSTELLUNGEN as readonly string[]).includes(name)) neu = voreinstellung(name as Voreinstellung, st); else f = "Diese Voreinstellung gibt es nicht."; }
+        else f = standWertSetzen(st, { ...(e as Record<string, unknown>), tat } as unknown as Setzen);
+        standSetzen(nu, neu); staendeVergessen(nu); alleStop(ich); /* Inventar und Quests kommen beim Neuladen frisch aus dem Stand */
+        senden(ich, { t: "admin_stand", ok: !f, text: f || (tat === "voreinstellung" ? `Spielstand: ${name}` : "Gesetzt."), stand: ueberblick(neu), neuLaden: true }); })
+        .catch((x) => { console.error("Admin-Stand:", (x as Error).message); senden(ich, { t: "admin_stand", ok: false, text: "Der Spielstand ist gerade nicht erreichbar." }); }); }
     else if (e.t === "bosswahl" && s) { /* #116: am Eingang nach der Quest – öffentlich oder eigene Instanz */ const nu = s.nutzer, t = bossWahlSetzen(nu, e.id, e.wahl, (sch) => schalter(nu, sch));
       senden(s, { t: "bosswahl", ok: Boolean(t), id: e.id, wahl: t ? e.wahl : undefined, text: t || "Das geht hier nicht." }); }
     else if (e.t === "faehre") { /* Phase 7 (#49): Überfahrt wie der Wegstein – der Server prüft und setzt die Stelle, der Browser zeigt die Überfahrt und springt */

@@ -130,6 +130,8 @@ export function inventarLaden(sb: Sb, nutzer: string): Promise<Eintrag | null> {
   laedt.set(nutzer, p); return p; }
 /** Gründer-Pet: Angaben zum Helden aus dem Laden (oder null) */
 export function heldAngaben(nutzer: string): { heldAm?: string; warInWelt: boolean } | null { const e = je.get(nutzer); return e ? { heldAm: e.heldAm, warInWelt: !!e.warInWelt } : null; }
+/** Admin-Welt (Migration 061): Inventar aus dem Speicher nehmen – gibt den aktuellen Stand zurück (ohne zu sichern); beim nächsten inventarLaden kommt es neu aus dem Stand */
+export function inventarVergessen(nutzer: string): Inv | null { const e = je.get(nutzer); if (!e) return null; if (e.uhr) clearTimeout(e.uhr); je.delete(nutzer); return e.inv; }
 /** Das geladene Inventar (Kopie) oder null */
 export function inventarVon(nutzer: string): Inv | null { const e = je.get(nutzer); return e ? kopie(e.inv) : null; }
 /** Bei jeder Änderung Bescheid bekommen (Welt-Verbindung schickt es dem Browser, das Kampfgebiet setzt die Kampfwerte neu). Zurück: abmelden */

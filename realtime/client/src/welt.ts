@@ -109,6 +109,7 @@ async function verbinden() { if (verbindet || ws) return; verbindet = true; /* n
       questPunkte = Math.max(0, Math.floor(Number(m.punkte)) || 0); questBekannt = true; if (alt) questFortschritt(alt); window.dispatchEvent(new CustomEvent("ez-quest"));
       for (const q of QUESTS_B) if (questB[q.id] === "abholbereit") window.dispatchEvent(new CustomEvent("ez-quest-abholen", { detail: q.id })); } /* #77: Lohn wartet (auch nach dem Einloggen) – das Abschlussfenster zeigen */
     else if (m.t === "teleport") { const f = teleportWarten; teleportWarten = null; if (m.text && !m.ok) { chatSystem(String(m.text)); return; } /* #190: Ankerholm – kein Teleport, ein Satz statt Restzeit */ if (f) f(Boolean(m.ok), Number(m.rest) || 0, Boolean(m.gast), typeof m.x === "number" && typeof m.y === "number" ? { x: m.x, y: m.y } : undefined); } /* ziel: gestreute Ankunft (Bot-Schutz, Server) */
+    else if (m.t === "admin_stand") window.dispatchEvent(new CustomEvent("ez-admin-stand", { detail: m })); /* Migration 061: Spielstand der Admin-Welt (adminspielstand.ts) */
     else if (m.t === "qtext") { chatSystem(String(m.text || "")); window.dispatchEvent(new CustomEvent("ez-qtext", { detail: String(m.text || "") })); }
     else if (m.t === "dialog") { window.dispatchEvent(new CustomEvent("ez-dialog", { detail: m })); if (m.belohnung) belohnungBuchen(m.belohnung as Record<string, number>); if (m.splitter) chatSystem(`Belohnung: ${m.splitter} Splitter.`); if (m.abholen) window.dispatchEvent(new CustomEvent("ez-quest-abholen", { detail: String(m.abholen) })); }
     else if (m.t === "bosswahl") { if (m.ok && (m.wahl === "oeffentlich" || m.wahl === "instanz")) bossWahlen.set(String(m.id), m.wahl); if (m.text) chatSystem(String(m.text)); const f = bossWahlWarten; bossWahlWarten = null; if (f) f(Boolean(m.ok)); } /* #125 */
@@ -163,6 +164,8 @@ export const bildzeitSenden = (m: object): void => senden(m);
 /* Zonen Stufe 3: Kampfverbindungen zum selben Server laufen als Kanal über diese Verbindung – ein Gerät, eine Verbindung */
 /** #212: gewählte Welt (Weltenwahl, localStorage „rift_welt“): "beta" = Riftmere 1, "admin" = Riftmere Admin (nur Admins, der Server prüft) */
 export function gewaehlteWelt(): string { try { return localStorage.getItem("rift_welt") || "beta"; } catch { return "beta"; } }
+/* Migration 061: Befehle für den Spielstand der Admin-Welt (adminspielstand.ts) über diese Verbindung – der Server prüft Admin und Welt */
+if (typeof window !== "undefined") window.addEventListener("ez-admin-stand-befehl", (e) => { const d = (e as CustomEvent<Record<string, unknown>>).detail; if (d && d.t === "admin_stand") senden(d); });
 kanalFabrikSetzen((url) => { const basis = serverAdresse(), s = ws; if (!s || s.readyState !== 1 || kanal || !basis || !url.startsWith(basis + "?")) return null;
   const k = new KanalWs((t) => { if (s.readyState === 1) s.send(t); }, (x) => { if (kanal === x) kanal = null; }, url.slice(basis.length + 1)); kanal = k; return k as unknown as WebSocket; });
 /** Auf die offene Welt-Verbindung warten (höchstens ms) – damit der Kampf als Kanal darüber läuft statt über eine zweite Verbindung */

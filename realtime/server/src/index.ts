@@ -197,7 +197,7 @@ function sb(pfad: string, init: RequestInit = {}): Promise<unknown> { return sbW
 const sbWeiche = weiche(sbRoh);
 async function sbRoh(pfad: string, init: RequestInit = {}): Promise<unknown> {
   const r = await fetch(SB_URL + pfad, { ...init, headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "content-type": "application/json", ...(init.headers || {}) } /* der Geheimschlüssel in beiden Köpfen: nur so arbeitet die Datenbank mit Server-Rechten (sonst als „anon“) */, signal: AbortSignal.timeout(8000) });
-  if (!r.ok) throw new Error("Supabase " + r.status + " " + (await r.text()).slice(0, 200)); return r.status === 204 ? null : r.json();
+  if (!r.ok) throw new Error("Supabase " + r.status + " " + (await r.text()).slice(0, 200)); if (r.status === 204) return null; const t = await r.text(); return t ? JSON.parse(t) : null; /* 201 mit „return=minimal“ (rpg_admin_stand): leerer Inhalt */
 }
 /** Wer ist angemeldet? Prüft das Token des Spielers bei Supabase. Gäste (anonyme Anmeldung) zählen nicht. */
 async function nutzerAus(token: string): Promise<string | null> {

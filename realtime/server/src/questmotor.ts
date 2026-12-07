@@ -26,6 +26,8 @@ export const alleStaende = (nutzer: string): Record<string, string> => Object.fr
 export function staendeLaden(nutzer: string, quests: Record<string, { s?: string }> | null | undefined, sb?: Sb): void {
   const m = new Map<string, string>(); for (const q of QUESTS) m.set(q.id, QB.gueltig(q, quests && quests[q.id] ? quests[q.id].s : "")); staende.set(nutzer, m); if (sb) sbJe.set(nutzer, sb); }
 export const staendeGeladen = (nutzer: string): boolean => staende.has(nutzer);
+/** Admin-Welt (Migration 061): Queststände aus dem Speicher nehmen – beim nächsten Laden kommen sie neu aus dem Stand */
+export const staendeVergessen = (nutzer: string): void => { staende.delete(nutzer); };
 
 let gemeldet: (nutzer: string) => void = () => { /* quests.ts */ };
 let xpGutschrift: (nutzer: string, xp: NonNullable<QB.Belohnung["xp"]>) => void = () => { /* quests.ts → index.ts */ };
