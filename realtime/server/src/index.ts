@@ -20,7 +20,7 @@ import { TICK, ZUSTAND_JE, PROTOKOLL, HELDEN, MONSTER, K, setzeStaerke, STAERKE,
 import { Sim, Eingabe, angriffVerzoegern } from "../../shared/sim";
 import { setzeKarte, karteNehmen, GRUNDKARTE } from "../../shared/karte";
 import { KARTEN, FEIN, darfKaempfen, ORTSTUFE, STRECKEN, WELTZONEN, WELTZONE, weltRegionBei } from "../../shared/karten";
-import { anNutzer, weltAnAlle, weltChatAnAlle, weltAlleTrennen, stufeVon, adminInWelt } from "./welt";
+import { anNutzer, weltAnAlle, weltChatAnAlle, weltAlleTrennen, stufeVon, adminInWelt, weltVon } from "./welt";
 import { planLaden, planSetzen, planSpeichern, planVon, updateStand, updateTakt, zeitpunktAus, instanzenGesperrt } from "./update";
 import { handelAlleAbbrechen } from "./handel";
 import { inventareAlleSichern, aufnehmen as invAufnehmen } from "./inventar";
@@ -77,7 +77,7 @@ interface Platz { /** Bandbreite: der Browser versteht Änderungen (?zd=1, share
   /** Kampfregeln v1: der eigene Held (Skill-XP, Ausrüstung) – ohne eigenen Helden die alten Kampfwerte */ v1?: HeldV1; v1T?: number; /** Eingaben vor dem Betreten der Zone (Autoangriff, Sprint) */ nachher?: Eingabe[]; /** Stil, den der Browser gemeldet hat, bevor der Held geladen war */ stilVorab?: unknown;
   /** zuletzt im Kampf (ms); Verbindung weg, Held bleibt noch (seit, ms); ersetzt = übernommen oder ins Nachbargebiet gewechselt: beim Schließen sofort weg */ kampfZ?: number; haengt?: number; ersetzt?: boolean }
 /** Eine gemeinsame Kampfwelt: eine Simulation für alle Spieler dort; Gegner kehren zurück, EP nach Schadensanteil (shared/sim.ts, Sim.welt) */
-interface Zone { karte: string; sim: Sim; spieler: Set<Platz>; leerSeit: number; /** Wind (#102): Nummer der letzten Böe */ boee?: number }
+interface Zone { /** #212: Welt der Zone ("admin" = Filmstudio, eigene Zonen, nichts zählt); leer = Riftmere 1 */ welt?: string; karte: string; sim: Sim; spieler: Set<Platz>; leerSeit: number; /** Wind (#102): Nummer der letzten Böe */ boee?: number }
 const zonen = new Map<string, Zone>();
 /** Lebenspunkte eines Kontos zwischen den Kampfgebieten (sonst wäre man nach jedem Betreten wieder voll): beim Verlassen gemerkt, beim Betreten plus Regeneration (1 LP je 50 s) */
 const lebenJe = new Map<string, { lp: number; zeit: number }>();
@@ -124,14 +124,15 @@ heilenMit(async (nutzer, v) => {
   return { n, lp: jetzt + n, max, anwenden: () => { const neu = Math.min(max, jetzt + n), voll = neu >= max; if (voll) lebenJe.delete(nutzer); else lebenJe.set(nutzer, { lp: neu, zeit: Date.now() });
     void sb("/rest/v1/rpc/rpg_held_lp_setzen", { method: "POST", body: JSON.stringify({ p_user: nutzer, p_lp: voll ? null : neu }) }).catch((e) => console.error("LP speichern:", (e as Error).message)); } }; });
 /** Die gemeinsame Zone eines Gebiets holen – beim ersten Mal eröffnen (die Karte setzen, Gegner an ihre Lager) */
-function zoneHolen(karte: string, ort: string): Zone { let Z = zonen.get(karte); if (Z) return Z; const eigen = Boolean(KARTEN[karte] && KARTEN[karte].ursprung); /* Weltzonen: Gegner mit ihren eigenen Werten (Kampfregeln v1) */
+function zoneHolen(karte: string, ort: string, welt = ""): Zone { const key = welt ? karte + "@" + welt : karte; /* #212: Admin-Welt mit eigenen Zonen */ let Z = zonen.get(key); if (Z) return Z; const eigen = Boolean(KARTEN[karte] && KARTEN[karte].ursprung); /* Weltzonen: Gegner mit ihren eigenen Werten (Kampfregeln v1) */
   setzeKarte(KARTEN[karte], FEIN); setzeStaerke(ORTSTUFE[ort] || 1, 1); for (const k of Object.keys(HELDENSTUFE)) delete HELDENSTUFE[k]; for (const k of Object.keys(HELDENEP)) delete HELDENEP[k];
     Z = { karte, sim: Sim.welt((Date.now() ^ (Math.random() * 1e9)) >>> 0, undefined, eigen), spieler: new Set(), leerSeit: Date.now() /* ohne Spieler (Teleport-Streuung) schließt sie nach 2 min */ }; { const U = KARTEN[karte] && KARTEN[karte].ursprung; if (U) { Z.sim.ursprung = [U[0], U[1]]; const sim = Z.sim; if (WIND.regionen.length) sim.windBei = (x, y) => WIND.regionen.includes(weltRegionBei(U[0] + x, U[1] + y)); } } /* Instanzen, Türen, Heilorte stehen in Weltfeldern */
-  zonen.set(karte, Z); console.log("Welt: Zone", karte, "eröffnet"); return Z; }
+  if (welt) { Z.welt = welt; Z.sim.ohneWertung = true; } /* #212: Filmstudio – keine Beute, XP, Splitter, Siege */
+  zonen.set(key, Z); console.log("Welt: Zone", key, "eröffnet"); return Z; }
 /** Einen Spieler in die gemeinsame Welt eines Gebiets setzen (die Zone entsteht beim ersten Spieler) – jede Person nur einmal */
 function zoneBetreten(p: Platz, karte: string, ort: string, typ: string, epWert: number, name: string, wo?: { x: number; y: number }): void {
-  const Z = zoneHolen(karte, ort);
   const nutzer = p.kampf && p.kampf.nutzer;
+  const Z = zoneHolen(karte, ort, nutzer ? weltVon(nutzer) : ""); /* #212: Admins in der Admin-Welt bekommen eigene Zonen */
   /* Jede Person nur einmal (das neue Gerät übernimmt). Im selben Gebiet übernimmt die neue Verbindung den stehenden Helden samt Leben, Stelle und Kampf –
      so rettet Neu-Einloggen nicht aus dem Kampf. In einem anderen Gebiet: ein stehender (abgebrochener) Held geht jetzt, eine offene Verbindung am Gebietsrand
      ist der eigene Wechsel ins Nachbargebiet (die alte Verbindung schließt gleich selbst), jede andere offene ist ein anderes Gerät und wird abgemeldet. */
@@ -458,27 +459,27 @@ setInterval(() => {
     if (!Z.spieler.size) { if (Z.leerSeit && jetzt - Z.leerSeit > 120000) { zonen.delete(key); console.log("Welt: Zone", key, "geschlossen"); } continue; }
     if (n % 10 === 0 && WIND.regionen.length) { const b = boeeNr(jetzt); if (Z.boee !== b) { if (Z.boee !== undefined) Z.sim.boee(WIND.vorlauf, WIND.dauer, WIND.minder); Z.boee = b; } } /* Wind (#102): Böe nach der Uhr */
     try { Z.sim.schritt(); } catch (err) { console.error("Welt-Schritt:", (err as Error).stack); continue; }
-    const z = Z.sim.zustand(); let stufe = false;
-    { const K0 = KARTEN[Z.karte]; if (K0 && K0.ursprung) for (const ev of z.ev) if (ev.a === "beute") { /* Beute auf den Boden der Region: 30 s nur für den Besitzer, dann 5 min für alle */
+    const z = Z.sim.zustand(); let stufe = false; const studio = Boolean(Z.welt); /* #212 Admin-Welt: keine Beute auf den Boden, keine Quests, Jagd, Ladungen, Bosszähler, Tod */
+    { const K0 = KARTEN[Z.karte]; if (K0 && K0.ursprung) for (const ev of studio ? [] : z.ev) if (ev.a === "beute") { /* Beute auf den Boden der Region: 30 s nur für den Besitzer, dann 5 min für alle */
       const q = [...Z.spieler].find((o) => o.heldId === ev.besitzer), besitzer = (q && q.kampf && q.kampf.nutzer) || "";
       for (const [g0, n, nur] of ev.g) { if (nur && !(besitzer && bedingungErfuellt(besitzer, nur))) continue; const g = beuteAufloesen(g0); if (!g || !GEGENSTAENDE[g]) continue; /* „@selten“ … : eine zufällige Ausrüstung dieser Stufe */
         bodenDazu(K0.weltRegion || weltRegionBei(K0.ursprung[0] + ev.x, K0.ursprung[1] + ev.y), K0.ursprung[0] + ev.x, K0.ursprung[1] + ev.y, g, n, besitzer, LOOT);
         if (besitzer) sammelFund(besitzer, g, n); /* Sammelbuch: zählt ab dem Fall */
         if (besitzer && SELTENER_FUND.has(GEGENSTAENDE[g].seltenheit)) systemAn(besitzer, `Seltener Fund: ${n > 1 ? n + " × " : ""}${GEGENSTAENDE[g].name}!`); } } } /* beute.md: seltene Funde im Chat */ /* die eine Kampfwelt: Region nach der Stelle */ /* bedingte Beute nur, wenn der Bezwinger die Bedingung erfüllt */
-    for (const ev of z.ev) if (ev.a === "treffer") { /* Zielscheibe: Treffer zählen für Quests; wer über Fernkampf 10 ist (oder sie nicht freigeschaltet hat), lernt nichts */
+    for (const ev of studio ? [] : z.ev) if (ev.a === "treffer") { /* Zielscheibe: Treffer zählen für Quests; wer über Fernkampf 10 ist (oder sie nicht freigeschaltet hat), lernt nichts */
       const q = [...Z.spieler].find((o) => o.heldId === ev.von), nutzer = q && q.kampf && q.kampf.nutzer; if (!q || !nutzer) continue; getroffen(nutzer, ev.typ, ev.art);
       if (jetzt - (q.zielHinweis || 0) > 60000) { const frei = zielscheibeFrei(nutzer), h = q.heldId ? Z.sim.nach(q.heldId) : undefined, fern = h && h.kw ? levelVon(h.kw.skills.fernkampf || 0, "fernkampf") : 0;
         const t = !frei ? "Die Wachen lassen hier nur üben, wer für sie arbeitet." : ev.art !== "fern" ? "An der Zielscheibe übt man mit Pfeil und Bogen." : fern >= ZIELSCHEIBE_BIS ? "Hier lernst du nichts mehr." : "";
         if (t) { q.zielHinweis = jetzt; systemAn(nutzer, t); } } }
-    { const U = KARTEN[Z.karte] && KARTEN[Z.karte].ursprung; for (const ev of z.ev) if (ev.a === "beteiligt") for (const id of ev.ids) { const q = [...Z.spieler].find((o) => o.heldId === id), nutzer = q && q.kampf && q.kampf.nutzer; if (nutzer) jagdAbschuss(nutzer, ev.typ, U ? { x: ev.x + U[0], y: ev.y + U[1] } : undefined); } } /* Jagdaufträge (Etappe 1) */
-    for (const ev of z.ev) if (ev.a === "erlegt") { const q = [...Z.spieler].find((o) => o.heldId === ev.besitzer), nutzer = q && q.kampf && q.kampf.nutzer; if (nutzer) erlegt(nutzer, ev.typ); } /* Quests: Siege zählen (Quest 02: Mooshocker) */
-    for (const ev of z.ev) if (ev.a === "hieb") { const q = [...Z.spieler].find((o) => o.heldId === ev.id); if (q && q.v1 && q.v1.geladen && q.kampf && q.kampf.nutzer) waffeLadungVerbrauchen(sb, q.kampf.nutzer); } /* Phase 5b: jeder Angriff mit geladener Waffe kostet eine Ladung, auch ein Fehlschlag */
-    for (const ev of z.ev) if (ev.a === "welle") { const I = instanzAus(ev.instanz); if (I && I.def.welle) erlegt(I.nutzer, I.def.welle); } /* Instanz: eine Welle ist gefallen (B4: Versammlungshalle) */
-    for (const ev of z.ev) if (ev.a === "boss") for (const id of ev.ids) { const q = [...Z.spieler].find((o) => o.heldId === id), nutzer = q && q.kampf && q.kampf.nutzer; /* Bosszähler und Bestzeit je Konto (Migration 050) */
+    { const U = KARTEN[Z.karte] && KARTEN[Z.karte].ursprung; for (const ev of studio ? [] : z.ev) if (ev.a === "beteiligt") for (const id of ev.ids) { const q = [...Z.spieler].find((o) => o.heldId === id), nutzer = q && q.kampf && q.kampf.nutzer; if (nutzer) jagdAbschuss(nutzer, ev.typ, U ? { x: ev.x + U[0], y: ev.y + U[1] } : undefined); } } /* Jagdaufträge (Etappe 1) */
+    for (const ev of studio ? [] : z.ev) if (ev.a === "erlegt") { const q = [...Z.spieler].find((o) => o.heldId === ev.besitzer), nutzer = q && q.kampf && q.kampf.nutzer; if (nutzer) erlegt(nutzer, ev.typ); } /* Quests: Siege zählen (Quest 02: Mooshocker) */
+    for (const ev of studio ? [] : z.ev) if (ev.a === "hieb") { const q = [...Z.spieler].find((o) => o.heldId === ev.id); if (q && q.v1 && q.v1.geladen && q.kampf && q.kampf.nutzer) waffeLadungVerbrauchen(sb, q.kampf.nutzer); } /* Phase 5b: jeder Angriff mit geladener Waffe kostet eine Ladung, auch ein Fehlschlag */
+    for (const ev of studio ? [] : z.ev) if (ev.a === "welle") { const I = instanzAus(ev.instanz); if (I && I.def.welle) erlegt(I.nutzer, I.def.welle); } /* Instanz: eine Welle ist gefallen (B4: Versammlungshalle) */
+    for (const ev of studio ? [] : z.ev) if (ev.a === "boss") for (const id of ev.ids) { const q = [...Z.spieler].find((o) => o.heldId === id), nutzer = q && q.kampf && q.kampf.nutzer; /* Bosszähler und Bestzeit je Konto (Migration 050) */
       if (nutzer) statZaehlen("boss_sieg", ev.typ, ev.sek); /* #217 */
       if (nutzer) void bossSieg(sb, nutzer, ev.typ, ev.sek).then((t) => systemAn(nutzer, t)).catch((e) => console.error("Bosszähler:", (e as Error).message)); }
     for (const q of [...Z.spieler]) { if (q.heldId && Z.sim.imKampf(q.heldId)) q.kampfZ = jetzt;
-      if (q.heldId && q.todFuer !== q.heldId && q.kampf && q.kampf.nutzer && todAn()) { const h = Z.sim.nach(q.heldId), K0 = KARTEN[Z.karte], nu = q.kampf.nutzer; /* A3 Tod: einmal je gefallenem Helden */
+      if (!studio && q.heldId && q.todFuer !== q.heldId && q.kampf && q.kampf.nutzer && todAn()) { const h = Z.sim.nach(q.heldId), K0 = KARTEN[Z.karte], nu = q.kampf.nutzer; /* A3 Tod: einmal je gefallenem Helden */
         if (h && h.tot && K0 && K0.ursprung && inventarVon(nu)) { q.todFuer = q.heldId; statZaehlen("tod", toeterVon(h, Z.sim.wesen)); /* #217 */ const r = todArtBei(h, Z.sim.wesen, [K0.ursprung[0], K0.ursprung[1]]), b = todBuchen(sb, nu, r.art, r.x, r.y);
           if (!systemAn(nu, b.text)) meldungMerken(nu, b.text); anNutzer(nu, { t: "todeshaufen", liste: haufenVon(nu), ...(b.haufen ? { neu: b.haufen.id } : {}) }); } }
       if (n % 10 === 0 && q.heldId && q.kampf) { const h = Z.sim.nach(q.heldId); if (h) { h.zielscheibeFrei = zielscheibeFrei(q.kampf.nutzer); { const nu = q.kampf.nutzer, gl = glockeLaeutet(Date.now()) && schalter(nu, GLOCKE.schalter); if (SCHALTER_GEGNER.length || gl || h.schalterAn) h.schalterAn = [...SCHALTER_GEGNER.filter((s) => schalter(nu, s)), ...(gl ? [GLOCKE.friedlich] : [])]; /* Glocke (#102): eine Minute friedlich */

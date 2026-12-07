@@ -82,6 +82,6 @@ export function filmAnbinden(m: FilmMotor): FilmKamera {
     statisten: (art: string, anzahl = 1) => { if (F.an) befehl({ t: "film_statisten", art: String(art), anzahl: Number(anzahl) || 1 }); },
     statistenWeg: () => { if (F.an) befehl({ t: "film_statisten_weg" }); }, namen: (an: boolean) => { F.namen(an); F.melden(); }, ausblenden: (a: Partial<FilmAus>) => F.ausblenden(a), stand: () => F.stand() };
   if (typeof window !== "undefined") { (window as unknown as { RIFT_FILM: typeof api }).RIFT_FILM = api;
-    window.addEventListener("ez-film-erlaubt", (e) => { F.erlaubt = Boolean((e as CustomEvent<{ erlaubt?: boolean }>).detail && (e as CustomEvent<{ erlaubt?: boolean }>).detail.erlaubt); if (!F.erlaubt && F.an) F.ausschalten(); else F.melden(); }); }
+    window.addEventListener("ez-film-erlaubt", (e) => { const d = (e as CustomEvent<{ erlaubt?: boolean; studio?: boolean }>).detail; F.erlaubt = Boolean(d && d.erlaubt); if (!F.erlaubt && F.an) F.ausschalten(); else if (F.erlaubt && d && d.studio && !F.an) F.ein(); /* Admin-Welt: gleich an */ else F.melden(); }); }
   return F;
 }
