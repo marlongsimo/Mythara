@@ -5,11 +5,11 @@ Die Leitstelle koordiniert die Rollen-Chats per `send_message` (claude-code-remo
 ## Rollen-Chats (Sitzungs-IDs)
 | Rolle | ID | Modell-Empfehlung |
 |---|---|---|
-| Integration | session_01TxcDgE19T8YxoXVtM1YLbF | Opus 5.5 |
-| Systeme | session_01TxcDgE5j3LqSdTzrgFQR7Y | Opus 5.5 |
+| Integration | session_01TxcDgAz29gavCjRTiXCBLB | Opus 5.5 |
+| Systeme | session_01TxcDgD1WWMr3RapebrCS9c | Opus 5.5 |
 | Bugs | session_01TxcDgCbmWBUtRdqteuxHgV | Sonnet 5.5 |
-| Oberfläche | session_01TxcDgB4mevNoCcMXvpgjvs | Sonnet 5.5 |
-| Figuren & 3D | session_01TxcDgCBymSgCktFtp5hokG | Sonnet 5.5 (war mit Fable 5.2 angelegt, zu teuer) |
+| Oberfläche | session_01TxcDgCpD7gBFUkXmCEAGru | Sonnet 5.5 |
+| Figuren & 3D | session_01TxcDgESXwAZpcE35R7ePiE | Sonnet 5.5 (war mit Fable 5.2 angelegt, zu teuer) |
 | Welt | session_01TxcDgCGDXB5iarBWHVLHjr | Sonnet 5.5 |
 | Quests | session_01TxcDgAb5mgznXSTmeAUJQt | Sonnet 5.5 |
 | Konzept | session_01TxcDgE1pPWKZD7XQMv1y1A | Opus 5.5 |
@@ -52,3 +52,7 @@ Die Leitstelle koordiniert die Rollen-Chats per `send_message` (claude-code-remo
 - Gewerbe und Steuern: Belege sammeln, anmelden spätestens vor ersten Einnahmen. Die Leitstelle bot eine Kostenliste an.
 - iOS 1.1 einreichen. Gäste-Sperre testen. Den Zweig `ausgabe/naechhge` auf GitHub löschen (geht nur durch den Nutzer).
 - YouTube- und TikTok-Profil-Links für sameAs im JSON-LD der Startseite. In der Search Console „Indexierung beantragen“ für die Startseite.
+
+
+## Neustart 07.12.
+Figuren, Systeme, Oberfläche und Integration laufen in neuen Sitzungen (IDs oben ersetzt). Ihre Übergaben liegen unter doku/uebergabe/<rolle>.md. Die alten Sitzungen sind stillgelegt und werden nach dem Okay des Nutzers archiviert.
