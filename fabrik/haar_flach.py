@@ -1,6 +1,6 @@
 """Mythara Fabrik – schlankere Haare und Bärte in der Handy-Körperdatei (held4mann.mobil.glb / held4frau.mobil.glb).
 
-  <blender-python> fabrik/haar_flach.py -- <quelle.glb> <ziel.glb> [haar=350] [bart=200] [textur=128]
+  <blender-python> fabrik/haar_flach.py -- <quelle.glb> <ziel.glb> [haar=350] [bart=200] [textur=128] [haende=300 nur_haende]
 
 Quelle unkomprimiert (vorher `gltf-transform copy`). Nur Netze `kopf.haar.*` und `kopf.bart.*`:
 Dreiecke per „Decimate (Collapse)“ auf haar/bart, Farbbild auf `textur` Pixel, ORM- und Normal-Bilder entfallen (Metall 0, Rauheit 0,9 fest).
@@ -13,6 +13,8 @@ a_ = sys.argv[sys.argv.index("--") + 1:]
 quelle, ziel = a_[0], a_[1]
 opt = dict(x.split("=", 1) for x in a_ if "=" in x)
 HAAR, BART, TEX = int(opt.get("haar", 350)), int(opt.get("bart", 200)), int(opt.get("textur", 128))
+HAENDE = int(opt.get("haende", 0))   # >0: auch koerper.haende auf so viele Dreiecke vereinfachen (Fingergewichte bleiben)
+NUR_HAENDE = "nur_haende" in a_
 def dreiecke(o): return sum(len(p.vertices) - 2 for p in o.data.polygons)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -20,14 +22,17 @@ bpy.ops.import_scene.gltf(filepath=os.path.abspath(quelle), merge_vertices=True)
 vor = nach = 0
 for o in [o for o in bpy.data.objects if o.type == "MESH"]:
     n = o.name
-    if not (n.startswith("kopf.haar") or n.startswith("kopf.bart")): continue
-    B = HAAR if n.startswith("kopf.haar") else BART
+    if n == "koerper.haende" and HAENDE:
+        B = HAENDE
+    elif NUR_HAENDE or not (n.startswith("kopf.haar") or n.startswith("kopf.bart")): continue
+    else: B = HAAR if n.startswith("kopf.haar") else BART
     t = dreiecke(o); vor += t
     if t > B:
         bpy.context.view_layer.objects.active = o
         m = o.modifiers.new("vereinfachen", "DECIMATE"); m.ratio = B / t; m.use_collapse_triangulate = True
         bpy.ops.object.modifier_move_to_index(modifier=m.name, index=0); bpy.ops.object.modifier_apply(modifier=m.name)
     nach += dreiecke(o)
+    if n == "koerper.haende": continue
     for mat in o.data.materials:
         if not mat or not mat.use_nodes: continue
         nt = mat.node_tree
