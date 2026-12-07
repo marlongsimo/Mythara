@@ -22,6 +22,8 @@ const BASIS = process.argv[2] || WURZEL, ZIEL = join(BASIS, "wiki"), G = D.GEGEN
    WIKI_ETAPPE1=an zeigt sie trotzdem (Vorschau), sonst gilt ETAPPE1_AN. */
 const ETAPPE1_WIKI = process.env.WIKI_ETAPPE1 === "an" || (process.env.WIKI_ETAPPE1 !== "aus" && Boolean(D.ETAPPE1_AN));
 if (!ETAPPE1_WIKI) for (const [id, g] of Object.entries(G)) if (g && (g.platz === "hals" || g.platz === "ring" || id === "pet_splitterfuchs")) delete G[id]; /* Gründer-Pet (Splitterfuchs) ebenfalls Etappe 1 */
+/* Nischenwaffen und die zwei neuen Bosse (Nutzer 07.12.) ebenfalls erst mit Etappe 1: keine Spur im Wiki, solange sie nicht live sind */
+if (!ETAPPE1_WIKI) { for (const id of ["mondsichel", "wuestenwind", "arkanum", "eisenwacht_schildbogen"]) delete G[id]; for (const id of ["sandfuerst", "turmmeister"]) if (D.MONSTER[id]) D.MONSTER[id].unsichtbar = true; }
 rmSync(ZIEL, { recursive: true, force: true }); for (const a of ["gegenstand", "beruf", "gegner", "quest", "laden", "levelguide", "ausruestung", "ort"]) mkdirSync(join(ZIEL, a), { recursive: true });
 const seiten = []; const schreib = (pfad, html) => { writeFileSync(join(BASIS, pfad), html); seiten.push(pfad); };
 
@@ -47,7 +49,7 @@ const sichtbar = (q) => !q.einsteiger;
 
 /* Wer was verkauft, welche Gegner was werfen, welche Quests was belohnen – einmal sammeln, dann je Gegenstand nachschlagen */
 const imLaden = {}; for (const L of Object.values(D.LAEDEN)) for (const w of L.waren || []) (imLaden[w.g] ??= []).push({ name: L.name, ort: ORT(L.id), preis: w.preis, id: L.id });
-const vonGegner = {}; for (const [mid, M] of Object.entries(D.MONSTER)) for (const d of M.drops || []) for (const w of d.wurf) if (G[w.g])
+const vonGegner = {}; for (const [mid, M] of Object.entries(D.MONSTER)) if (!M.unsichtbar) for (const d of M.drops || []) for (const w of d.wurf) if (G[w.g])
   (vonGegner[w.g] ??= []).push({ gegner: { id: mid, name: M.name, bild: gbild(mid), art: "gegner" }, chance: w.chance, anzahl: w.anzahl, nur: d.stark ? "nur in der starken Fassung" : d.nur ? "nur während einer Quest" : "" });
 
 /* ───── Orte (Wunsch des Nutzers 02.12.): realtime/wiki/orte.json von Systeme (werkzeug/wiki-reisewege.mjs) – Wege, Bank, Läden; fehlt die Datei, keine Ortsseiten ───── */

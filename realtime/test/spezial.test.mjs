@@ -49,7 +49,7 @@ const lauf = (s, sek) => { for (let i = 0; i < Math.round(sek / DT); i++) s.schr
   const x0 = b.x, y0 = b.y; b.wach = true; b.zielId = h.id; h.x += 4; lauf(s, 2); check(Math.hypot(b.x - x0, b.y - y0) < 0.01, "festgehalten: läuft nicht hinterher");
   lauf(s, 2.5); check(b.langsamT === 0, "nach 4 s wieder frei");
   const bossTyp = Object.keys(MONSTER).find((k) => MONSTER[k].boss); const boss = { ...b, typ: bossTyp, langsamT: 0, langsamF: 0 };
-  s.spezialWirkung(boss, "ranken"); check(boss.langsamF === 1 && boss.langsamT === 4, `Ranken wirken auch auf Bosse (${bossTyp})`); }
+  s.spezialWirkung(h, boss, "ranken", 1, 1); check(boss.langsamF === 1 && boss.langsamT === 4, `Ranken wirken auch auf Bosse (${bossTyp})`); }
 /* 6. Steingolembogen: voller Schaden, 10 s, ohne Stapeln */
 { const { s, b, h } = aufbau("bruch"); s.zf = () => 0.999; s.weltZeit = 0; h.kw.angriff.nah = 1e6; h.kw.waffe.schaden = [1, 40];
   const n0 = s.treffen(h, b, { grund: 1, art: "nah" }), n1 = s.treffen(h, b, { grund: 1, art: "nah", spezial: "bruch" });

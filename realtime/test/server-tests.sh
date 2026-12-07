@@ -175,6 +175,8 @@ TESTS=(
   admin-spielstand-welt
   etappen
   etappen-welt
+  spezial
+  nischenwaffen
   weltzustand
   gegner-vorbereitet
   streifgebiete
