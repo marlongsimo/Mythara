@@ -572,3 +572,6 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - Ausgangslage: Die Spielerfigur hat 82.306 Dreiecke (Mann) bzw. 41.650 (Frau), NPC Mann/Frau 85.348/43.513. Die neuen Gegner haben unter 2.000, die Bosse etwa 3.000.
 - **Neue Spielerfiguren baut der Nutzer selbst.** Zielwerte: Grundkörper ca. 1.200–1.500 Dreiecke, voll ausgerüstet 2.500–4.000. Das vorhandene Skelett bleibt, damit alle Animationen weiter passen.
 - Einbau danach hinter einem Schalter, mit Vergleichsszene (30 Figuren in einer Stadt) und Messung am iPhone. Live erst nach Freigabe durch den Nutzer.
+
+## Holzfällen: Stehplatz (07.12.)
+- Entscheidung des Nutzers: Beim Holzfällen steht man mittig auf dem Feld nördlich, östlich, südlich oder westlich vor dem Baum und schlägt von dort zu. Es gibt keinen zusätzlichen Abstand zum Stamm. Umsetzung in #241 (Bugs). Anlass: Seit den neuen Baummodellen (#239) war der Test arbeit-ui rot.
