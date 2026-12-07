@@ -91,11 +91,11 @@ export class Held3D {
   private zustand = "ruhe"; private einmal = false; private gestorben = false; private blickW = Math.PI / 2; private dreh = Math.PI / 2; private weg = false; private an = true;
   fertig: (() => void) | null = null; private effekt: TeleportEffekt | null = null; private skala = 1;
   /** held: eigener Held oder Mitspieler (gefärbt, nur getragene Teile); gegner: ein Gegner-Modell (alle Teile, z. B. Dolch und Beuteschild) */
-  constructor(private szene: THREE.Scene, private hoehe: number, private held: (Held & { ich?: boolean }) | null, private waffenQuelle?: (() => string[]) | null, private gegner?: { datei: string; angriff: string; ersatz: string; mass?: number; modellHoehe?: number; stile?: string[]; namen?: Record<string, string> }) {
+  constructor(private szene: THREE.Scene, private hoehe: number, private held: (Held & { ich?: boolean }) | null, private waffenQuelle?: (() => string[]) | null, private gegner?: { datei: string; angriff: string; ersatz: string; mass?: number; modellHoehe?: number; variante?: string; teile?: string[]; stile?: string[]; namen?: Record<string, string> }) {
     this.ersatz = new FigurLeinwand(szene, gegner ? gegner.ersatz : "", hoehe, held, waffenQuelle, true /* Bilder erst laden, wenn das 3D-Modell scheitert */); this.ersatz.aus = true; /* kein 2D-Bild, während das Modell lädt – nur wenn es nicht lädt */ szene.add(this.bild.gruppe); schattenFleck(this.bild.gruppe, ((gegner && gegner.mass) || hoehe) / 1.8); /* Handy: Fleck statt Schatten (Held, Mitspieler, Gegner) */
     /* angelegte Teile (Waffe, Schild, Rüstung) gleich mitladen – nicht erst nach dem Grundmodell: dann stehen Held und Ausrüstung zusammen da */
     const fehlschlag = (e: unknown) => { console.warn("3D-Figur:", e); this.ersatz.aus = false; this.ersatz.jetztLaden(); this.ersatz.sichtbar(this.an); };
-    if (gegner || !held) { Promise.all([vorlage(gegner ? gegner.datei : ""), gegner ? modellJson(gegner.datei) : Promise.resolve(null)]).then(([v, j]) => { this.jsonHoehe = j ? j.hoehe : null; this.treffer = j ? j.treffer : {}; this.aufbauen(v); }).catch(fehlschlag); return; } /* Gegner: Standhöhe aus der json (Figuren 05.12.) */
+    if (gegner || !held) { Promise.all([vorlage(gegner ? gegner.datei : ""), gegner ? modellJson(gegner.datei) : Promise.resolve(null)]).then(([v, j]) => { this.jsonHoehe = j ? j.hoehe : null; this.treffer = j ? j.treffer : {}; this.varianten = j ? j.varianten : {}; this.aufbauen(v); }).catch(fehlschlag); return; } /* Gegner: Standhöhe aus der json (Figuren 05.12.) */
     /* #204 Helden v4: Grundfigur held4<g> und ihr Verzeichnis (Teile, Frisuren, Bärte, Zuordnung v3 → v4) */
     const g = held.aussehen.g; void verzeichnis4(MODELLE, g).then((V) => { this.V = V; const ids = held.ich && waffenQuelle ? waffenQuelle() : STARTWAFFEN[held.waffe].waffen;
       for (const id of ids) if (AUSGELAGERT.test(id)) void teilVorlage(this.teilPfad(this.v4(id))).catch(() => { /* fehlt: später beim Anlegen gemeldet */ }); }).catch(() => { /* ohne Verzeichnis: unten */ });
@@ -104,6 +104,8 @@ export class Held3D {
   private jsonHoehe: number | null = null;
   /** Treffpunkt je Bewegung in Sekunden (json aktionen.<name>.mehr.treffer, Bild bei rate) – Figuren 05.12. */
   private treffer: Record<string, number> = {};
+  /** #240: Varianten des Modells (json) */
+  private varianten: Record<string, string[]> = {};
   /** #204: Verzeichnis der Helden-Figur (v4) – null bei Gegnern */
   private V: Verzeichnis4 | null = null;
   /** Teil-Kennung der Gegenstände (v3) → Kennung der Datei der Figur */
@@ -131,6 +133,7 @@ export class Held3D {
         w.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !/^koerper/.test(o.name)) return; const mat = m.material as THREE.MeshStandardMaterial; mat.map = t; mat.needsUpdate = true; }); }).catch((e) => console.warn("Haut:", e)).finally(() => { this.hautDa = true; }); } else this.hautDa = true;
     this.fertigBauen(w); }
   private fertigBauen(w: THREE.Object3D) {
+    if (this.gegner) { const sicht = gegnerTeileSichtbar(this.gegner, this.varianten); if (sicht) w.traverse((o) => { if (/^(waffe|schild)/.test(o.name) && !(o.parent && /^(waffe|schild)/.test(o.parent.name))) o.visible = sicht.has(o.name); }); } /* #240: nur die Teile der Variante (oberster Knoten je Teil) */
     const s = ((this.gegner && this.gegner.mass) || this.hoehe) / gegnerModellHoehe(this.gegner, this.jsonHoehe); /* bisher: jedes Modell ~1,8 hoch; jetzt die echte (modellHoehe bzw. json) */ w.scale.setScalar(s); this.wurzel = w; this.bild.gruppe.add(w); this.mixer = new THREE.AnimationMixer(w);
     this.mixer.addEventListener("finished", () => { if (this.einmal) { this.einmal = false; this.anwenden(); const f = this.fertig; if (f) f(); } });
     this.zeigen(); this.anwenden(); this.ersatz.sichtbar(false); this.ersatz.entfernen(this.szene); }
@@ -300,15 +303,20 @@ export const gegnerModellHoehe = (g?: { modellHoehe?: number } | null, json?: nu
   (g && typeof g.modellHoehe === "number" && g.modellHoehe > 0.05 ? g.modellHoehe : typeof json === "number" && json > 0.05 ? json : 1.8);
 /** Standhöhe aus der json des Modells (Figuren 05.12.: „hoehe“ in Metern, in Ruhe, ohne Effektgeometrie – Effektnetze liegen bis −8 m unter dem Boden,
  *  darum nicht per Box3 messen). Je Datei einmal; fehlt sie oder die Angabe: null (dann 1,8 wie bisher). */
-export interface ModellJson { hoehe: number | null; /** Bewegung → Treffpunkt in Sekunden */ treffer: Record<string, number> }
+export interface ModellJson { hoehe: number | null; /** Bewegung → Treffpunkt in Sekunden */ treffer: Record<string, number>; /** #240: Variante → sichtbare Teile */ varianten: Record<string, string[]> }
 /** aus der json: Standhöhe und Treffpunkte (aktionen.<name>.mehr.treffer = Bild, rate Bilder/s) */
-export function modellJsonLesen(j: unknown): ModellJson { const o = (j || {}) as { hoehe?: unknown; aktionen?: Record<string, { rate?: number; mehr?: { treffer?: number } }> }, treffer: Record<string, number> = {};
+export function modellJsonLesen(j: unknown): ModellJson { const o = (j || {}) as { hoehe?: unknown; varianten?: unknown; aktionen?: Record<string, { rate?: number; mehr?: { treffer?: number } }> }, treffer: Record<string, number> = {}, varianten: Record<string, string[]> = {};
+  if (o.varianten && typeof o.varianten === "object") for (const [n, l] of Object.entries(o.varianten as Record<string, unknown>)) if (Array.isArray(l)) varianten[n] = l.filter((x): x is string => typeof x === "string");
   for (const [n, a] of Object.entries(o.aktionen || {})) { const t = a && a.mehr && a.mehr.treffer; if (typeof t === "number" && t >= 0) treffer[n] = t / (a.rate && a.rate > 0 ? a.rate : 24); }
-  return { hoehe: typeof o.hoehe === "number" ? o.hoehe : null, treffer }; }
+  return { hoehe: typeof o.hoehe === "number" ? o.hoehe : null, treffer, varianten }; }
 const modellJsons = new Map<string, Promise<ModellJson | null>>();
 function modellJson(datei: string): Promise<ModellJson | null> { let p = modellJsons.get(datei);
   if (!p) { p = fetch(MODELLE + datei + ".json").then((r) => (r.ok ? r.json() : null)).then((j) => (j ? modellJsonLesen(j) : null), () => null); modellJsons.set(datei, p); }
   return p; }
+/** #240: welche Teile (Knotennamen wie im glb, ohne Punkte) ein Gegner zeigt – null: alle wie bisher (keine Angabe oder unbekannte Variante) */
+export function gegnerTeileSichtbar(g: { variante?: string; teile?: string[] }, varianten: Record<string, string[]>): Set<string> | null {
+  const l = g.teile || (g.variante ? varianten[g.variante] : undefined); if (!l) { if (g.variante) console.warn("Gegner-Variante fehlt in der json:", g.variante); return null; }
+  return new Set(l.map(teil)); }
 /** So lange nach dem Schaden (Ereignis „hieb“) ist der Treffpunkt eines Angriffs zu sehen (Sekunden) */
 export const TREFFER_NACH = 0.12;
 /** Boss-Treffer (Integration 05.12.): Angriff – ab welcher Stelle der Clip läuft (Treffpunkt kurz nach dem Schaden, dann in eigenem Tempo) */
@@ -317,7 +325,8 @@ export const angriffAb = (treffer: number | undefined): number => (typeof treffe
 export const ansageTempo = (treffer: number | undefined, vorlauf: number | undefined): number =>
   typeof treffer === "number" && treffer > 0 && typeof vorlauf === "number" && vorlauf > 0 ? Math.min(4, Math.max(0.25, treffer / vorlauf)) : 1;
 /** Gegner mit 3D-Modell (img/figuren-echt3d/): bis geladen das bisherige Bild der Fabrik */
-const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string; mass?: number; /** Höhe des Modells im glb (Einheiten), wenn es nicht in der Grundgröße 1,8 gebaut ist (Integration 05.12.: neue Bosse in echter Größe) – dann gilt MONSTER.hoehe (bzw. mass) als Zielhöhe */ modellHoehe?: number; /** Angriffsbewegung je Stil (Stilwechsel) */ stile?: string[]; /** #160: Bewegung unter anderem Namen, z. B. { ruhe: "kreisen" } */ namen?: Record<string, string> }> = { bandit_dolch: { datei: "bandit3d", angriff: "stich", ersatz: "gegner.bandit.v003" },
+const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string; mass?: number; /** Höhe des Modells im glb (Einheiten), wenn es nicht in der Grundgröße 1,8 gebaut ist (Integration 05.12.: neue Bosse in echter Größe) – dann gilt MONSTER.hoehe (bzw. mass) als Zielhöhe */ modellHoehe?: number;
+  /** #240: Modell mit mehreren Waffen als Teilen (deserteur3d …): sichtbar nur die Teile dieser Variante (json „varianten“) bzw. diese Teile – alle übrigen Teile aus */ variante?: string; teile?: string[]; /** Angriffsbewegung je Stil (Stilwechsel) */ stile?: string[]; /** #160: Bewegung unter anderem Namen, z. B. { ruhe: "kreisen" } */ namen?: Record<string, string> }> = { bandit_dolch: { datei: "bandit3d", angriff: "stich", ersatz: "gegner.bandit.v003" },
   /* Mooshocker: Modell in echter Größe (0,7 m hoch) im Maßstab der Helden (2,0 m statt 1,8 m); die Gegnerhöhe (Name, Lebensbalken) kommt aus MONSTER.hoehe */
   mooshocker: { datei: "mooshocker3d", angriff: "kopfstoss", ersatz: "gegner.bandit.v003", mass: 2.0 },
   /* #193 (Figuren ce2698f22, 59bc605bd, 18420751a): live sichtbare Gegner, bisher nur als 2D-Bild – die Junge Kröte nutzt das Modell der Riesenkröte (Höhe aus MONSTER.hoehe) */
