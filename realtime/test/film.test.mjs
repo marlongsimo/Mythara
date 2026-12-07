@@ -91,7 +91,7 @@ let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); i
     check(sieht(B2, ichId(C2)) && sieht(C2, ichId(B2)), "Gegenprobe: Ben und Carla (beide Riftmere 1) sehen sich");
     check(!sieht(B2, ichId(A2)) && !sieht(A2, ichId(B2)) && !sieht(C2, ichId(A2)), "Riftmere 1 und Riftmere Admin sehen sich nicht (gleiche Stelle)");
     const vor = A2.alle.length; A2.ws.send(JSON.stringify({ t: "holz", tat: "start", id: "x" })); A2.ws.send(JSON.stringify({ t: "berg", tat: "start", id: "x" })); A2.ws.send(JSON.stringify({ t: "aufheben", id: "x" })); await new Promise((r) => setTimeout(r, 800));
-    check(A2.alle.slice(vor).filter((m) => m.t === "chat" && /Riftmere Admin geht das nicht/.test(m.text || "")).length === 3, "Admin-Welt: Holz, Erz und Bodenbeute abgelehnt (gemeinsame Welt bleibt unberührt)");
+    check(A2.alle.slice(vor).filter((m) => m.t === "chat" && /Riftmere Admin geht das nicht/.test(m.text || "")).length === 0, "Admin-Welt: Holz, Erz und Bodenbeute erlaubt (Weltzustand je Welt, 07.12. – test/weltzustand.test.mjs prüft die Trennung)");
     { const v2 = A2.alle.length, vB = B2.alle.length; A2.ws.send(JSON.stringify({ t: "handel", tat: "anfrage", an: ichId(B2) })); await new Promise((r) => setTimeout(r, 800));
       check(!B2.alle.slice(vB).some((m) => m.t === "handel") && A2.alle.slice(v2).some((m) => m.t === "handel" && m.tat === "nein"), "Migration 061: Handel über die Weltgrenze (Admin → Riftmere 1) abgelehnt"); }
     const zone2 = (token) => new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8992/?kampf=welt_osthof&ort=welt_osthof&lx=70.5&ly=14.5", { origin: "http://localhost:8765" }), Z = { ws, w: [] };

@@ -59,9 +59,10 @@ Entscheidung des Nutzers: **Weg a**. Der Zweig geht **nur über `ausgabe/naechst
 | 5 | 728fa1c7d4 | Freigaben in der Admin-Welt: Laden, Bank, Quests, Handel unter Admins, Reisen, Handwerk, Etappe-1-Aktionen. Beute kommt direkt in den Rucksack. Kein Tod (`Sim.keinTod`). Handel nie über die Weltgrenze. |
 | 6 | f04b918f42 | **Etappen je Welt:** `shared/etappen.ts` (`etappeAn(n, welt)`, `teilAn`, `etappeFuer`, `etappeIrgendwo`), Server-Umgebung `ETAPPE<n>_WELTEN = alle\|admin\|aus`, Nachricht `{t:"etappen", an}`, `client/src/etappenbrowser.ts`. |
 
-- **Bewusst gesperrt in der Admin-Welt:** Holz, Bergbau, Pflücken, Fischen, Kräuter, Seelenlichter, Wurmäcker und Bodenbeute.
-  - Grund: Das ist gemeinsamer Weltzustand. Ein gefällter Baum wäre auch in Riftmere 1 ein Stumpf.
-  - Freigeben hieße Weltzustand je Welt, etwa ½ bis 1 Tag. **Entscheidung des Nutzers offen.**
+- **Weltzustand je Welt** (Entscheidung des Nutzers 07.12., KANON): Bäume, Adern, Pflanzen, Seelenlichter, Fanggründe, Kräuter, Wurmäcker und Bodenbeute gelten nur in der Welt, in der es passiert ist.
+  - `server/src/sammeln.ts`: ein Zustand je Welt, Meldungen nur an dieselbe Welt, eigenes Nachwachsen. `inventar.ts`: Bodendinge tragen `welt`.
+  - Sammeln und Bodenbeute sind in der Admin-Welt damit freigegeben. Beute aus Admin-Zonen liegt am Boden der Admin-Welt.
+  - Riftmere 1 verhält sich wie vorher. Test: `weltzustand` (beide Richtungen, Nachwachsen je Welt, Boden).
 - „frisch“ startet wie eine neue Figur auf Ankerholm. „mittel“ und „max“ starten nicht dort.
 - **Für den Gesamttest des Nutzers (Ziel 11.12.)** braucht es:
   1. die Ausgabe mit diesem Zweig,
@@ -97,7 +98,6 @@ Entscheidung des Nutzers: **Weg a**. Der Zweig geht **nur über `ausgabe/naechst
 1. **OSRS-Takt:** Abnahme 2 des Nutzers in der Admin-Welt abwarten, dann Feinschliff, dann live für alle. Das ist der einzige laufende Punkt. Sonst bereitstehen, falls Integration beim Zusammenführen oder bei Migration 061 etwas braucht.
 2. **Admin-Spielstand:**
    - Migration 061 einspielen (Integration + Okay des Nutzers).
-   - Entscheidung des Nutzers zum Sammeln in der Admin-Welt.
    - Bedienung durch Oberfläche.
 3. **Etappe 1 zum 14.12.:** Integration bei Bedarf unterstützen.
 4. **Performance:** Grenze sichtbarer Spieler auf dem Handy, kompaktere Kodierung. **NICHT anfangen** (Leitstelle 07.12., Ansage des Nutzers: nur Laufendes fertig machen).
