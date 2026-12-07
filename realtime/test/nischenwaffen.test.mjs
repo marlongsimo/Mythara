@@ -23,7 +23,11 @@ for (const t of ["knochenwaechter", "moorleiche", "knochenfuerst"]) check(MONSTE
 for (const t of ["rabenpriester_novize", "moorrabe", "federmutter"]) check(MONSTER[t].familie === "rabe", `${t}: Familie rabe (neu)`);
 /* 2. Drops (nur mit Etappe 1 – „nur“) */
 const drop = (typ, g) => (MONSTER[typ].drops || []).find((D) => D.wurf.some((d) => d.g === g));
-for (const [typ, g, n] of [["sandfuerst", "wuestenwind", 150], ["turmmeister", "arkanum", 150], ["tjark", "eisenwacht_schildbogen", 200], ["rabenpriester_akoluth", "mondsichel", 250], ["rabenpriester_akoluth_speer", "mondsichel", 250]]) {
+for (const [typ, g, n] of [["sandfuerst", "wuestenwind", 150], ["turmmeister", "arkanum", 150]]) {
+  const D = drop(typ, g), w = D && D.wurf.find((d) => d.g === g); check(w && w.nur === "etappe1" && Math.abs(w.chance - 100 / n) < 1e-9, `${typ} → ${g} 1 : ${n}, nur mit Etappe 1 (im tertiären Wurf)`);
+  check(MONSTER[typ].drops.length === 3, `${typ}: höchstens drei Würfe (primär, sekundär, tertiär)`);
+  check(MONSTER[typ].drops[2].wurf.some((d) => d.g.endsWith("_episch")) && MONSTER[typ].drops[1].wurf.some((d) => d.g.endsWith("_selten")), `${typ}: sekundär selten + Rohstoffe, tertiär episch + Waffe`); }
+for (const [typ, g, n] of [["tjark", "eisenwacht_schildbogen", 200], ["rabenpriester_akoluth", "mondsichel", 250], ["rabenpriester_akoluth_speer", "mondsichel", 250]]) {
   const D = drop(typ, g); check(D && D.nur === "etappe1" && Math.abs(D.wurf.find((d) => d.g === g).chance - 100 / n) < 1e-9, `${typ} → ${g} 1 : ${n}, nur mit Etappe 1`); }
 /* 3. Bosse */
 for (const [t, art] of [["sandfuerst", "schlaeger"], ["turmmeister", "taktiker"]]) check(MONSTER[t].boss && BOSSE[t] && BOSSE[t].art === art && BOSSE[t].tod === "sicher" && BOSSE[t].phasen.length === 2, `${t}: Boss (${art}), Tod sicher, zwei Phasen`);
