@@ -345,7 +345,7 @@ Object.assign(MONSTER, {
       { wurf: [{ g: "@selten:Speer", chance: 100 / 64 }, { g: "@episch:Speer", chance: 100 / 768 }] }, { wurf: [{ g: "federsiegel", chance: 100 / 10 }] },
       { nur: "c3_kerkerschluessel", wurf: [{ g: "kerkerschluessel", chance: 100 }] }] },
   /** Der Sandfürst (Etappe 1, Nutzer 07.12.): Anführer der Karawanenräuber in den Glutsanden, Schläger, schwach gegen Magie; Sandsturm (angezeigte Fläche, ausweichen) und ruft Karawanenräuber. Lässt den Wüstenwind fallen. */
-  sandfuerst: { name: "Der Sandfürst", stufe: 62, bild: "img/echtzeit/bandit.webp", hoehe: 150, lp: 340, tempo: 2.8, angriffswert: { nah: 65, fern: 0, magie: 0 }, abwehr: { nah: 68, fern: 58, magie: 30 }, r: 0.7, boss: true, wiederkehr: 600,
+  sandfuerst: { name: "Der Sandfürst", stufe: 62, bild: "img/echtzeit/bandit.webp", hoehe: 135, lp: 340, tempo: 2.8, angriffswert: { nah: 65, fern: 0, magie: 0 }, abwehr: { nah: 68, fern: 58, magie: 30 }, r: 0.7, boss: true, wiederkehr: 600,
     angriff: { name: "Räuberspeer", art: "nah", schaden: [1, 17], takt: 3, reich: 1.9, aushol: 0 },
     v2: { staerke: 108, geschick: 72, defense: 66, magie: 20, staerkeBonus: 28, ticks: 6, abwehr: { nah: 40, fern: 20, magie: -10 } /* schwach gegen Magie */ },
     info: "Der Anführer der Karawanenräuber. Was der Wind der Glutsande übrig lässt, trägt er am Gürtel.",
