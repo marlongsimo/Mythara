@@ -38,7 +38,8 @@ let sbEcht: Sb | null = null;
 export function standLaden(id: string): Promise<AdminStand> {
   const e = echt(id), da = staende.get(e); if (da) return Promise.resolve(da); const l = laedt.get(e); if (l) return l;
   const p = (async () => { const sb = sbEcht; let st: AdminStand | null = null;
-    if (sb) { const z = (await sb(`/rest/v1/rpg_admin_stand?user_id=eq.${e}&select=stand`)) as { stand: AdminStand }[]; if (z && z[0] && z[0].stand && z[0].stand.v === 1) st = z[0].stand; }
+    if (sb) { const z = (await sb(`/rest/v1/rpg_admin_stand?user_id=eq.${e}&select=stand`).catch((x) => { console.error("Admin-Stand laden (Migration 061 eingespielt?):", (x as Error).message); return null; })) as { stand: AdminStand }[] | null;
+      if (z && z[0] && z[0].stand && z[0].stand.v === 1) st = z[0].stand; } /* ohne Tabelle: frischer Stand nur im Speicher – das echte Konto bleibt trotzdem unberührt */
     if (!st) { let aussehen: Record<string, unknown> | null = null; /* nur beim allerersten Mal: Aussehen und Startwaffe des echten Helden (nur lesen) */
       if (sb) { const r = (await sb(`/rest/v1/rpg_held?user_id=eq.${e}&select=geschlecht,frisur,bart,haarfarbe,hautfarbe,waffe`).catch(() => [])) as Record<string, unknown>[]; aussehen = (r && r[0]) || null; }
       st = frischerStand(aussehen); staende.set(e, st); merken(e); }

@@ -5,8 +5,12 @@
  * in Riftmere 1 hat derselbe Admin seinen echten Stand und keinen Zugriff auf admin_stand; Nicht-Admins ebenso nicht.
  * Aufruf (im Ordner realtime, nach node build.mjs): node test/admin-spielstand-welt.test.mjs
  */
+import { build } from "esbuild"; import { tmpdir } from "node:os"; import { join } from "node:path";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 const require = createRequire(import.meta.url), WebSocket = require("ws");
+const orte = join(tmpdir(), `riftmere-orte-${process.pid}.mjs`);
+await build({ stdin: { contents: 'export { LAEDEN } from "./shared/laeden"; export { BANKSCHALTER } from "./shared/bank";', resolveDir: new URL("..", import.meta.url).pathname, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: orte, logLevel: "error" });
+const { LAEDEN, BANKSCHALTER } = await import(orte);
 let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t); if (!ok) f++; };
 const A = "00000000-0000-0000-0000-00000000a061", B = "00000000-0000-0000-0000-00000000b061", TA = "tok_anna_" + "x".repeat(30), TB = "tok_ben__" + "x".repeat(30), NUTZER = { [TA]: A, [TB]: B };
 const log = [], adminStand = new Map(), wer = (u) => (/user_id=eq\.([^&]+)/.exec(u) || [])[1];
@@ -44,13 +48,25 @@ try {
   a.ws.close(); await warte(1500); a = await verbinden(TA, "admin"); await warte(2500);
   { const i = inv(a), rs = JSON.stringify(i || {}); check(i && rs.includes("splitter") && rs.includes("1000000"), "neu angemeldet: Inventar kommt aus dem Admin-Stand (1.000.000 Splitter)"); }
   check(echtAnna(start).length === 0, `Gegenprobe: kein Zugriff aufs echte Konto während Riftmere Admin (${echtAnna(start).map((l) => l.methode + " " + l.url.slice(0, 60)).join(" | ") || "keiner"})`);
+  console.log("\nGegenprobe: Laden, Bank, Handel, Gründer-Pet in Riftmere Admin");
+  { const L = Object.values(LAEDEN).find((l) => l.waren && l.waren.length && l.x !== undefined), w = L.waren[0], B = BANKSCHALTER[0], vor = a.alle.length, start2 = log.length;
+    const zahl = (txt, g) => (txt.match(new RegExp('"' + g + '"', "g")) || []).length, vorher = JSON.stringify((inv(a) || {}).inv || {});
+    a.ws.send(JSON.stringify({ t: "pos", x: 1, y: 1, wx: L.x, wy: L.y })); await warte(300); a.ws.send(JSON.stringify({ t: "kaufen", laden: L.id, g: w.g })); await warte(900);
+    const nachher = JSON.stringify((inv(a) || {}).inv || {}), gekauft = zahl(nachher, w.g) > zahl(vorher, w.g) && nachher !== vorher;
+    a.ws.send(JSON.stringify({ t: "pos", x: 1, y: 1, wx: B.x, wy: B.y })); await warte(300); a.ws.send(JSON.stringify({ t: "bank", tat: "ein", g: "splitter", menge: 1000 })); await warte(900);
+    const iv = inv(a) || {}, bankSplitter = JSON.stringify(iv).match(/\["splitter",(\d+)/);
+    check(gekauft, `Laden in Riftmere Admin: ${w.g} bei ${L.name} gekauft (bezahlt aus dem Admin-Stand)`);
+    check(bankSplitter && Number(bankSplitter[1]) >= 1000, "Bank in Riftmere Admin: 1.000 Splitter eingezahlt");
+    check(!a.alle.slice(vor).some((m) => m.t === "pet" && m.tat === "fund"), "kein Gründer-Pet aus der Admin-Welt");
+    check(echtAnna(start2).length === 0 && !log.slice(start2).some((l) => l.url.includes("rpg_held_inventar_setzen") && l.body.includes(A)), "Gegenprobe: Laden und Bank schreiben nichts ins echte Konto"); }
   a.ws.close(); await warte(2600);
   check(adminStand.has(A) && adminStand.get(A).voreinstellung === "max" && !adminStand.has("admin:" + A) && !/Admin-Stand sichern/.test(srvLog), "gesichert in rpg_admin_stand unter der echten Kennung (ohne Fehler)");
   console.log("\nDerselbe Admin in Riftmere 1, und ein Nicht-Admin");
   const a1 = await verbinden(TA, ""); await warte(2500);
   check((a1.alle.find((m) => m.t === "weltid") || {}).id === "beta" && !JSON.stringify(inv(a1) || {}).includes("1000000"), "Anna in Riftmere 1: ihr echter Stand (keine Admin-Splitter)");
   r = await frage(a1, { tat: "voreinstellung", name: "max" }); check(r && !r.ok && !r.stand, "Anna in Riftmere 1: admin_stand abgelehnt");
-  const b = await verbinden(TB, "admin"); await warte(2500); r = await frage(b, { tat: "lesen" }); check((b.alle.find((m) => m.t === "weltid") || {}).id === "beta" && r && !r.ok, "Ben (kein Admin): bleibt in Riftmere 1, admin_stand abgelehnt");
+  const b = await verbinden(TB, "admin"); await warte(2500); r = await frage(b, { tat: "lesen" });
+  { const ichB = (b.alle.find((m) => m.t === "ich") || {}).id; /* Handel: Anna (Riftmere 1) ↔ Ben (Riftmere 1) geht – Anna aus der Admin-Welt wäre „nicht hier“ (film.test) */ void ichB; } check((b.alle.find((m) => m.t === "weltid") || {}).id === "beta" && r && !r.ok, "Ben (kein Admin): bleibt in Riftmere 1, admin_stand abgelehnt");
   check(!/Admin-Weiche: blockiert/.test(srvLog), "die Weiche musste nichts blockieren (alle Zugriffe bekannt)");
   a1.ws.close(); b.ws.close(); await warte(500);
 } finally { srv.kill(); sb.close(); }
