@@ -55,6 +55,9 @@ console.log("\nStufen je Splitterstein (Welt: ausbau / ausbau_bis splitterstein_
   check(ST.ausbauDa(undefined, K(ids[1]), gebunden), "ein gebundener Stein ändert die anderen nicht");
   check(!ST.ausbauDa("etappe1", K(id), keiner), "Etappe 1 aus: der Splitterstein (ausbau etappe1, ausbau_bis splitterstein_<id>) fehlt in jedem Fall");
   check(ST.stufenSchluessel(keiner) !== ST.stufenSchluessel(gebunden), "Binden ändert den Stufenschlüssel (der Browser baut neu)");
+  const neuerStein = `etappe1|${K(id)}`; /* Welt: <id>_splitter – ausbau etappe1, ausbau_bis splitterstein_<id> */
+  check(!ST.markeDa(neuerStein, keiner) && !ST.markeDa(neuerStein, gebunden), "gebackene Marke „etappe1|splitterstein_<id>“: solange Etappe 1 aus, nie da (beide Hälften zählen)");
+  ST.etappe1SichtSetzen(true); check(ST.markeDa(neuerStein, keiner) && !ST.markeDa(neuerStein, gebunden), "Etappe 1 an: ungebunden da, gebunden weg"); ST.etappe1SichtSetzen(false);
   check(ST.stufenSchluessel(keiner).split(",").every((x) => x === "0"), "ohne Schalter überall die erste Stufe"); }
 
 console.log(f ? `\n✗ ${f} Fehler` : "\n✓ alles gut"); process.exit(f ? 1 : 0);

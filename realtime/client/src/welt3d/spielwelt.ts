@@ -24,7 +24,7 @@ import { WELT_SPERREN, sperrAbstand } from "../../../shared/sperren";
 import { Schneesturm } from "./wetter3d";
 /** Stadtstufen: Schalter dieses Spielers (vor dem Laden der Quests: die erste Stufe) */
 const stufenAn = (s: string): boolean => { if (!questGeladen()) return false;
-  if (s.startsWith(STEIN_VOR)) { const st = splitterstein(s.slice(STEIN_VOR.length)); if (st) { const m = inventar().merker || []; return steinFreiStand(st, (id) => questStandB(id), (x) => m.includes(x)); } } /* Splitterstein frei: gebundenes Modell */
+  if (s.startsWith(STEIN_VOR)) { const st = splitterstein(s.slice(STEIN_VOR.length)); if (st) { const m = inventar().merker || []; return splitternetzAn() && steinFreiStand(st, (id) => questStandB(id), (x) => m.includes(x)); } } /* Splitterstein frei (nur mit Splitternetz): gebundenes Modell */
   return schalterAn((id) => questStandB(id), s); };
 const STEIN_VOR = steinMerker("");
 /** eigenes Heldenlevel (für die Levelfarbe der Gegner im Menü) */
@@ -65,7 +65,7 @@ import { LichterWelt } from "./lichter3d";
 import { FischWelt, WurmWelt } from "./fischen3d";
 import { SPIEL_SYMBOLE } from "../../../shared/kartensymbole";
 import { splitternetzAn } from "../../../shared/splitternetz";
-import { steinAntippen, steinSymbole, steinMarkeDa, steinSchluessel } from "../splitternetz";
+import { steinAntippen, steinSymbole } from "../splitternetz";
 import { wegsteinMenue } from "../rahmen";
 import { ladenSymbole } from "../ladensymbole";
 import { HandwerkWelt } from "./handwerk3d";
@@ -176,10 +176,9 @@ export class Spielwelt3D implements WeltKern {
     await this.uebersetzen(); await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(null))));
     const warm = new URLSearchParams(location.search).get("vorwaermen") !== "0"; /* #139: die Gegner um den Startplatz vorladen, bevor der Ladeschirm geht; die übrigen festen Modelle danach */
     const vorab = warm ? this.vorwaermen([...new Set([...this.gegnerUm(this.ort.x, this.ort.y, HANDY ? START_GEGNER_HANDY : VORLADEN_WEIT), ...(HANDY ? [] : VORWAERMEN)])]) : Promise.resolve(); /* die übrigen festen Modelle erst nach „Welt bereit“ (unten) */
-    this.motor.ausbauDa = (m) => steinMarkeDa(m) ?? markeDa(m, stufenAn); addEventListener("ez-quest", () => this.stufenPruefen()); addEventListener("ez-inventar", () => this.stufenPruefen()); /* Splitterstein gebunden (Merker, Systeme 23b4a9496) */
-    /* Etappe 1 (Wunsch des Nutzers 04.12.): gebundener Splitterstein je Spieler als eigenes Modell – Welt setzt „ausbau_bis: splitterstein_<id>“ am ungebundenen
-       und „ausbau: splitterstein_<id>“ am gebundenen Stein (splitternetz.ts steinMarkeDa); nach dem Binden neu zeichnen */
-    { let k = ""; const neu = () => { const n = steinSchluessel(); if (n !== k) { const erst = !k; k = n; if (!erst) this.motor.ausbauNeu(); } }; neu(); addEventListener("ez-inventar", neu); addEventListener("ez-splitterstein", neu); addEventListener("ez-quest", neu); }
+    /* Stadtstufen (auch Etappe 1: „etappe1“ und je Splitterstein „splitterstein_<id>“, shared/splitternetz.ts) – Bild und Sperrfelder aus derselben Prüfung (markeDa, beide Hälften der Marke);
+       nach dem Binden (Merker → ez-inventar) oder einer Quest baut stufenPruefen neu */
+    this.motor.ausbauDa = (m) => markeDa(m, stufenAn); addEventListener("ez-quest", () => this.stufenPruefen()); addEventListener("ez-inventar", () => this.stufenPruefen()); addEventListener("ez-splitterstein", () => this.stufenPruefen());
     this.quest = new QuestWelt(this); this.sperrenNeu(); /* Quest 01 (shared/quest01.ts) */
     this.haendler = new HaendlerWelt(this); /* Händler am Marktplatz (shared/laeden.ts) */
     this.bank = new BankWelt(this); /* Bankmitarbeiter hinter den Bankschaltern (shared/bank.ts) */
