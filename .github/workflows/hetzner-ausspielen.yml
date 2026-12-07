@@ -11,7 +11,7 @@ on:
         default: feature/realtime-engine
         required: true
       welten:
-        description: "Welten (Leerzeichen-getrennt): riftmere1 admin"
+        description: "Welten (Leerzeichen-getrennt): riftmere1 admin vorschau (vorschau = Testwelt, Quelle z. B. claude/osrs-takt)"
         default: "riftmere1 admin"
         required: true
 concurrency: { group: hetzner-ausspielen, cancel-in-progress: false }
@@ -46,14 +46,14 @@ jobs:
           GAESTE: ${{ vars.GAESTE || '' }}
         run: |
           set -eu; SHA=$(git rev-parse HEAD)
-          port() { case "$1" in riftmere1) echo 8787;; admin) echo 8788;; *) echo "unbekannte Welt $1" >&2; exit 1;; esac; }
+          port() { case "$1" in riftmere1) echo 8787;; admin) echo 8788;; vorschau) echo 8789;; *) echo "unbekannte Welt $1" >&2; exit 1;; esac; }
           for W in ${{ inputs.welten }}; do
             P=$(port "$W")
             scp -q realtime/server/dist/server.js "deploy@$HOST:/opt/riftmere/welten/$W/server.js.neu"
             # Umgebung: über stdin an rift-env (landet nie in einer Befehlszeile oder im Log)
             { echo "PORT=$P"; echo "WELT=$W"; echo "RENDER_GIT_COMMIT=$SHA"; echo "SUPABASE_URL=$SUPABASE_URL"; echo "SUPABASE_SERVICE_KEY=$SUPABASE_SERVICE_KEY";
               echo "STAT_SALZ=$STAT_SALZ"; echo "UPDATE_SCHLUESSEL=$UPDATE_SCHLUESSEL"; echo "ERLAUBTE_HERKUNFT=$ERLAUBTE_HERKUNFT"; [ -n "$GAESTE" ] && echo "GAESTE=$GAESTE";
-              [ "$W" = admin ] && echo "MAX_SPIELER=50" || echo "MAX_SPIELER=250"; [ "$W" = admin ] && echo "MAX_WELT=50" || echo "MAX_WELT=250"; true; } \
+              [ "$W" = vorschau ] && echo "OSRS_TAKT=an"; [ "$W" = admin ] && echo "MAX_SPIELER=50" || echo "MAX_SPIELER=250"; [ "$W" = admin ] && echo "MAX_WELT=50" || echo "MAX_WELT=250"; true; } \
               | ssh "deploy@$HOST" "sudo /usr/local/bin/rift-env $W"
             ssh "deploy@$HOST" "mv /opt/riftmere/welten/$W/server.js.neu /opt/riftmere/welten/$W/server.js && sudo /usr/bin/systemctl restart rift@$W && sleep 3 && sudo /usr/bin/systemctl is-active rift@$W"
             echo "Welt $W: neu gestartet ($SHA)"
