@@ -176,7 +176,7 @@ const zahl = (v: unknown, max = 20000) => typeof v === "number" && Number.isFini
 export const saeubern = (t: unknown): string => String(t ?? "").replace(/[\u0000-\u001f\u007f-\u009f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 160);
 const senden = (s: Spieler, m: object): boolean => { if (s.ws.readyState === WebSocket.OPEN && s.ws.bufferedAmount < 262144) { s.ws.send(JSON.stringify(m)); return true; } return false; };
 /** Verbindungen, die die Spielerliste als Änderung wollen (?sd=1); stand = was ihnen zuletzt gesendet wurde (null = nächstes Mal Grundstand). Notschalter: SPIELERD=aus */
-const SD = new WeakMap<WebSocket, { stand: Map<number, Map<string, string>> | null }>();
+const SD = new WeakMap<WebSocket, { stand: Map<number, Map<string, string>> | null; online?: number }>();
 /** Ein Konto spielt nur auf einem Gerät: siehe sitz.ts (Kontosperre) */
 /** Abgelehnt, weil das Konto auf einem anderen Gerät ist: der Browser zeigt „Es ist aktuell schon ein Gerät in Riftmere“ (rest: Sekunden bis zur Freigabe nach einem Verbindungsabbruch) */
 export function belegtAbweisen(ws: WebSocket, rest: number | null): void { try { ws.close(4410, "bereits angemeldet" + (rest !== null ? ";rest=" + Math.ceil(rest / 1000) : "")); } catch { /* zu */ } }
@@ -524,23 +524,30 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
 }
 
 /** 5-mal je Sekunde: jedem Spieler die anderen an seinem Ort melden (nur wenn sich etwas geändert hat, sonst alle 2 Sekunden) */
+/** Eintrag je Spieler für die Liste „Spieler in Sichtweite“ */
+const datenVon = (alle: Spieler[], jetzt: number) => new Map(alle.map((s) => [s, { i: s.id, n: s.name, h: s.held, ...(s.gast ? { g: 1 } : {}) /* Gast: nicht in der Kampfwelt – der Browser zeigt ihn als Mitspieler */, ...(s.a ? { a: s.a } : {}), s: s.stufe, x: s.x, y: s.y, ...(s.wx !== undefined && s.wy !== undefined ? { wx: s.wx, wy: s.wy } : {}), b: s.b, l: s.l, ...(s.w ? { w: s.w } : {}), ...(s.max ? { lp: s.lp, max: s.max } : {}), ...(() => { const p = s.gast ? undefined : petAktiv(s.nutzer); return p ? { p } : {}; })() /* #170: das Pet, das ihm folgt */ }]));
 let runde = 0;
 setInterval(() => { runde++; const jetzt = Date.now(), alle: Spieler[] = [];
   for (const s of spieler) { if (jetzt - s.zuletzt > 5.5 * 60 * 1000) { /* Inaktivität: der Browser meldet nach 5 Minuten selbst ab (abmeldung.ts), der Server nach 5½ – das gibt das Konto frei */ Sitz.abmelden(s.ws); try { s.ws.close(1000, "ruhe"); } catch { /* zu */ } continue; } alle.push(s); }
   /* jedem die Spieler in Sichtweite (offene Welt: nach Abstand, über Regionsgrenzen hinweg) – nur wenn sich dort etwas geändert hat, sonst alle 2 Sekunden */
-  const daten = new Map(alle.map((s) => [s, { i: s.id, n: s.name, h: s.held, ...(s.gast ? { g: 1 } : {}) /* Gast: nicht in der Kampfwelt – der Browser zeigt ihn als Mitspieler */, ...(s.a ? { a: s.a } : {}), s: s.stufe, x: s.x, y: s.y, ...(s.wx !== undefined && s.wy !== undefined ? { wx: s.wx, wy: s.wy } : {}), b: s.b, l: s.l, ...(s.w ? { w: s.w } : {}), ...(s.max ? { lp: s.lp, max: s.max } : {}), ...(() => { const p = s.gast ? undefined : petAktiv(s.nutzer); return p ? { p } : {}; })() /* #170: das Pet, das ihm folgt */ }]));
+  const daten = datenVon(alle, jetzt);
   const schicken: Spieler[] = [], quellen = new Map<Spieler, SQuelle>();
-  for (const s of alle) { const nah = alle.filter((o) => o !== s && sehen(s, o)), key = nah.map((o) => o.id).join(",");
+  for (const s of alle) { if (SD.has(s.ws)) continue; /* Spielerliste als Änderung: eigener Takt unten */ const nah = alle.filter((o) => o !== s && sehen(s, o)), key = nah.map((o) => o.id).join(",");
     if (!(s.geaendert || key !== s.sichtKey || nah.some((o) => o.geaendert) || runde % 10 === 0)) continue; s.sichtKey = key;
-    const sd = SD.get(s.ws);
-    if (sd) { /* Bandbreite: nur Änderungen der Spielerliste (shared/spielerdelta.ts) */
-      const r = spielerDeltaVon(nah.map((o) => { let q = quellen.get(o); if (!q) { q = sQuelle(daten.get(o) as SEintrag); quellen.set(o, q); } return q; }), sd.stand);
-      sd.stand = senden(s, { t: "spielerd", o: spieler.size, ...r.d }) ? r.stand : null; /* nicht gesendet (voller Puffer): als Nächstes wieder der Grundstand */ }
-    else senden(s, { t: "spieler", liste: nah.map((o) => daten.get(o)), online: spieler.size });
-    schicken.push(s); }
+    senden(s, { t: "spieler", liste: nah.map((o) => daten.get(o)), online: spieler.size }); schicken.push(s); }
   for (const s of alle) s.geaendert = false;
   if (runde % 5 === 0) handelTakt(jetzt); /* #65: Abstand, Kampf, Anfragen verfallen */
   if (runde % 5 === 0) { bodenAufraeumen(jetzt); /* einmal je Sekunde: jedem, was er am Boden sieht (nur wenn es sich geändert hat) */
     for (const s of spieler) { const b = JSON.stringify(bodenSicht(s.ort, s.gast ? "" : s.nutzer, jetzt, s.wx !== undefined && s.wy !== undefined && WELTREGIONEN.includes(s.ort) ? { x: s.wx, y: s.wy } : undefined)); if (b === s.boden) continue; s.boden = b; senden(s, { t: "boden", liste: JSON.parse(b) }); } }
 }, 200);
+/** Spielerliste als Änderung (?sd=1) im Spieltakt: 2-mal je Sekunde statt 5-mal, nur was neu, bewegt oder weg ist (shared/spielerdelta.ts); ohne Änderung nur alle 2 Sekunden ein Lebenszeichen.
+ *  Einstellbar: SPIELERLISTE_MS (Vorgabe 500 = ein OSRS-Schritt). Der Browser führt die Figuren weich nach (client/src/welt3d/mitspieler.ts). */
+const LISTE_MS = Math.max(100, Number(process.env.SPIELERLISTE_MS) || 500); let listeRunde = 0;
+setInterval(() => { listeRunde++; const jetzt = Date.now(), alle = [...spieler].filter((s) => jetzt - s.zuletzt <= 5.5 * 60 * 1000 && s.ws.readyState === WebSocket.OPEN); if (!alle.some((s) => SD.has(s.ws))) return;
+  const daten = datenVon(alle, jetzt), quellen = new Map<Spieler, SQuelle>(), lebenszeichen = listeRunde % Math.max(1, Math.round(2000 / LISTE_MS)) === 0;
+  for (const s of alle) { const sd = SD.get(s.ws); if (!sd) continue; const nah = alle.filter((o) => o !== s && sehen(s, o));
+    const r = spielerDeltaVon(nah.map((o) => { let q = quellen.get(o); if (!q) { q = sQuelle(daten.get(o) as SEintrag); quellen.set(o, q); } return q; }), sd.stand);
+    if (sd.stand && !r.d.l && !r.d.c && !r.d.w && sd.online === spieler.size && !lebenszeichen) continue; /* nichts Neues */
+    if (senden(s, { t: "spielerd", o: spieler.size, ...r.d })) { sd.stand = r.stand; sd.online = spieler.size; } else sd.stand = null; /* nicht gesendet (voller Puffer): als Nächstes wieder der Grundstand */ }
+}, LISTE_MS);
 export const weltZahl = () => spieler.size;
