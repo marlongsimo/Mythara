@@ -293,7 +293,7 @@ function menue3D(s: WeltKern) { zuFreundS = s;
       /* Etappe 1: Weltkarte und Sprint an der Minikarte; in der Leiste Jagdauftrag und (sobald es das gibt) Sammelbuch */
       rechteLeiste([...(jagd ? [{ id: "jagd", name: "Jagdauftrag", zeichen: "jagd" as const, tat: () => { seitenTab("jagd"); } }, ...(SAMMELBUCH_AN ? [{ id: "sammelbuch", name: "Sammelbuch", zeichen: "sammelbuch" as const, tat: () => { void sammelbuchFenster(); } }] : [])]
         : [{ id: "karte", ...knoepfe[0] }, { id: "sprint", ...knoepfe[1] }]), ...links]); onlineZeigen(); };
-    karteKnoepfe(); if (!karteMedien) { karteMedien = true; GROSS.addEventListener("change", karteKnoepfe); }
+    karteKnoepfe(); if (!karteMedien) { karteMedien = true; GROSS.addEventListener("change", karteKnoepfe); addEventListener("ez-etappen", karteKnoepfe); /* Etappen je Welt: Jagd-Knöpfe nach der Nachricht des Servers */ }
     boegenAufbauen(); tastenFuellen(s.held);
     const tasten: Record<string, () => void> = { b: rucksack, i: rucksack, c: ausruestung, p: () => tafel(s, spielerListe), t: () => teleport(s) }; /* #207: das Aussehen ändert man jetzt in Nias Salon (gegen Splitter), nicht mehr frei mit H */
     if (torOffen()) tasten.m = () => oeffne("welt", s); else tasten.m = () => karteZeigen(s);

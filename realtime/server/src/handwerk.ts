@@ -7,6 +7,7 @@
  *   · Glut (12 % je Stück): Fenster von 1,5 s; „handwerk“/„glut“ darin → beim nächsten Stück eine Einheit der häufigsten Zutat gespart, 50 % mehr XP.
  *   · Abbruch: Menge fertig, Zutaten aus, Rucksack voll, weggegangen, „stop“ oder Verbindung weg.
  */
+import { teilAn, weltVonKennung } from "../../shared/etappen";
 import { REZEPTE, rezept, Rezept, WERKZEUG_AN, STATIONEN, WERKSTAETTEN, HANDWERK_WEIT, GLUT_CHANCE, GLUT_MS, TICK_MS as SPIEL_TICK_MS, brennChance, werkstattErreichbar, rezeptBeruf, rucksackRezepte, rucksackRezepteFuer, benutzenHinweis } from "../../shared/handwerk";
 /** Takt fürs Herstellen; für Tests einstellbar (HANDWERK_TICK_MS, #27) */
 const TICK_MS = process.env.HANDWERK_TICK_MS !== undefined ? Number(process.env.HANDWERK_TICK_MS) : SPIEL_TICK_MS;
@@ -16,7 +17,6 @@ import "../../shared/zunft"; /* #167: Zunft-Stationen und -Türen eintragen */
 import { GEGENSTAENDE, fachG, type Daten } from "../../shared/gegenstaende";
 import { inventarVon, reiseBraucht, reiseLaden, besitzt } from "./inventar";
 import { reiseZiel, istSchmuck, SCHMUCK_HERSTELLBAR } from "../../shared/schmuck";
-import { etappe1An } from "../../shared/etappe1";
 import { aufnehmen, abgeben, anzahlVon, berufXp, berufXpDazu, platzFuer, ladungen, ladungenDazu, waffeLadung, waffeLadenDazu, waffeEntladen, wartenVon, wartenSetzen, ladungMax, merkerHat, merkerDazu } from "./inventar";
 import { LADUNG_MAX, RESONANZ_MAL, AN_WAFFE, WAFFE_LADUNG_MAX } from "../../shared/splitterbinden";
 
@@ -91,7 +91,7 @@ export function handwerkStart(s: HandwerkSpieler, id: string, menge: number): st
   const w = werkzeugVon(r); if (w && anzahlVon(s.nutzer, w) <= 0) return werkzeugText(w); /* #221: Messer im Rucksack */
   const f = fehlt(s.nutzer, r); if (f) return `Dir fehlt: ${f}.`;
   if (ladungZiel(r) === AN_WAFFE || entladen(r)) { const w = waffePasst(s.nutzer, r); if (w) return w; if (!passt(s.nutzer, r)) return `Mehr als ${WAFFE_LADUNG_MAX} Ladungen hält keine Waffe.`; } /* Phase 5b */
-  else if (reiseZiel(r.ergebnis)) { const g = reiseZiel(r.ergebnis)!, G = GEGENSTAENDE[g]; if (!etappe1An(process.env.SCHMUCK)) return "Dieses Rezept gibt es nicht."; if (!passt(s.nutzer, r)) return besitzt(s.nutzer).includes(g) ? `${G ? G.name : g} ist schon voll.` : `Du brauchst ${G ? G.name : g} bei dir (angelegt oder im Rucksack).`; } /* Etappe 1 */
+  else if (reiseZiel(r.ergebnis)) { const g = reiseZiel(r.ergebnis)!, G = GEGENSTAENDE[g]; if (!teilAn(1, process.env.SCHMUCK, weltVonKennung(s.nutzer))) return "Dieses Rezept gibt es nicht."; if (!passt(s.nutzer, r)) return besitzt(s.nutzer).includes(g) ? `${G ? G.name : g} ist schon voll.` : `Du brauchst ${G ? G.name : g} bei dir (angelegt oder im Rucksack).`; } /* Etappe 1 */
   else if (!passt(s.nutzer, r)) return ladungZiel(r) ? `Der ${GEGENSTAENDE[ladungZiel(r)!] ? GEGENSTAENDE[ladungZiel(r)!].name : "Stein"} ist voll – mehr als ${ladungMax(s.nutzer, ladungZiel(r)!)} Ladungen hält er nicht.` : "Dein Rucksack ist voll.";
   if (ladungZiel(r) && ladungZiel(r) !== AN_WAFFE && anzahlVon(s.nutzer, ladungZiel(r)!) <= 0) return `Du brauchst deinen ${GEGENSTAENDE[ladungZiel(r)!].name} im Rucksack.`;
   const n = Math.max(1, Math.min(1000, Math.floor(menge) || 1));

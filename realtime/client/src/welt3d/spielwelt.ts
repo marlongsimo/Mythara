@@ -178,7 +178,7 @@ export class Spielwelt3D implements WeltKern {
     const vorab = warm ? this.vorwaermen([...new Set([...this.gegnerUm(this.ort.x, this.ort.y, HANDY ? START_GEGNER_HANDY : VORLADEN_WEIT), ...(HANDY ? [] : VORWAERMEN)])]) : Promise.resolve(); /* die übrigen festen Modelle erst nach „Welt bereit“ (unten) */
     /* Stadtstufen (auch Etappe 1: „etappe1“ und je Splitterstein „splitterstein_<id>“, shared/splitternetz.ts) – Bild und Sperrfelder aus derselben Prüfung (markeDa, beide Hälften der Marke);
        nach dem Binden (Merker → ez-inventar) oder einer Quest baut stufenPruefen neu */
-    this.motor.ausbauDa = (m) => markeDa(m, stufenAn); addEventListener("ez-quest", () => this.stufenPruefen()); addEventListener("ez-inventar", () => this.stufenPruefen()); addEventListener("ez-splitterstein", () => this.stufenPruefen());
+    this.motor.ausbauDa = (m) => markeDa(m, stufenAn); addEventListener("ez-quest", () => this.stufenPruefen()); addEventListener("ez-inventar", () => this.stufenPruefen()); addEventListener("ez-splitterstein", () => this.stufenPruefen()); addEventListener("ez-etappen", () => this.stufenPruefen()); /* Etappen je Welt (Systeme f04b918f42) */
     this.quest = new QuestWelt(this); this.sperrenNeu(); /* Quest 01 (shared/quest01.ts) */
     this.haendler = new HaendlerWelt(this); /* Händler am Marktplatz (shared/laeden.ts) */
     this.bank = new BankWelt(this); /* Bankmitarbeiter hinter den Bankschaltern (shared/bank.ts) */

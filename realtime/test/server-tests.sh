@@ -170,6 +170,11 @@ TESTS=(
   zdelta
   film
   etappe1-ausbau
+  admin-stand
+  admin-speicher
+  admin-spielstand-welt
+  etappen
+  etappen-welt
   gegner-vorbereitet
   streifgebiete
   belohnung-wahl

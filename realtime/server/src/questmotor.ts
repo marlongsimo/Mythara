@@ -5,6 +5,9 @@
  * (Sammeln, Herstellen, Erlegen, Untersuchen, Aufheben, Betreten, Benutzen), bedingte Beute.
  * Belohnung: erst nachdem rpg_held_quest_abschluss den ersten Abschluss bestätigt hat (true) – Splitter und Gegenstände nie doppelt.
  */
+import { weltVonKennung } from "../../shared/etappen";
+import { jagdAn } from "../../shared/jagd";
+import { FUER_DIE_WACHT } from "../../shared/quest_jagd";
 import { statZaehlen } from "./statistik";
 import { beruf } from "../../shared/berufe";
 import * as QB from "../../shared/questbau";
@@ -26,6 +29,10 @@ export const alleStaende = (nutzer: string): Record<string, string> => Object.fr
 export function staendeLaden(nutzer: string, quests: Record<string, { s?: string }> | null | undefined, sb?: Sb): void {
   const m = new Map<string, string>(); for (const q of QUESTS) m.set(q.id, QB.gueltig(q, quests && quests[q.id] ? quests[q.id].s : "")); staende.set(nutzer, m); if (sb) sbJe.set(nutzer, sb); }
 export const staendeGeladen = (nutzer: string): boolean => staende.has(nutzer);
+/** Etappen je Welt: „Für die Wacht“ (Jagd, Etappe 1) gibt es nur, wo die Jagd an ist – sonst bietet niemand sie an und nichts zählt für sie */
+const questsFuer = (nutzer: string): typeof QUESTS => (jagdAn(process.env.JAGD, weltVonKennung(nutzer)) ? QUESTS : QUESTS.filter((q) => q.id !== FUER_DIE_WACHT));
+/** Admin-Welt (Migration 061): Queststände aus dem Speicher nehmen – beim nächsten Laden kommen sie neu aus dem Stand */
+export const staendeVergessen = (nutzer: string): void => { staende.delete(nutzer); };
 
 let gemeldet: (nutzer: string) => void = () => { /* quests.ts */ };
 let xpGutschrift: (nutzer: string, xp: NonNullable<QB.Belohnung["xp"]>) => void = () => { /* quests.ts → index.ts */ };
@@ -84,7 +91,7 @@ export interface MotorAntwort { dialog?: QB.Dialog; zeilen?: QB.Zeile[]; ende?: 
 /** Gehört die Figur zu einer Quest des Baukastens? */
 export const figurDa = (id: string): boolean => QUESTS.some((q) => q.figuren.some((f) => f.id === id));
 export function motorReden(sb: Sb, nutzer: string, id: string, wx: number | undefined, wy: number | undefined): MotorAntwort {
-  { const q = QB.figurQuest(QUESTS, (x) => qStand(nutzer, x), id, kontext(nutzer)), F = q && q.figuren.find((f) => f.id === id); if (!q || !F) return { fehler: "Hier ist niemand." }; /* Figur in mehreren Quests: die, bei der es etwas zu tun gibt */
+  { const q = QB.figurQuest(questsFuer(nutzer), (x) => qStand(nutzer, x), id, kontext(nutzer)), F = q && q.figuren.find((f) => f.id === id); if (!q || !F) return { fehler: "Hier ist niemand." }; /* Figur in mehreren Quests: die, bei der es etwas zu tun gibt */
     const k0 = kontext(nutzer), s1 = qStand(nutzer, q.id); if (!QB.figurDa(q, F, s1, k0)) return { fehler: "Hier ist niemand." }; /* QuestFigur.sichtbar (#49) */
     if (!QB.figurFolgt(q, F, s1, k0) && (wx === undefined || wy === undefined || Math.hypot(F.x - wx, F.y - wy) > (F.weit ?? QB.REDE_WEIT))) return { fehler: `Geh näher an ${F.name} heran.` }; /* wer folgt, ist beim Spieler */
     const k = k0, s0 = s1, s = nachziehen(nutzer, q, s0); if (s !== s0) void setzen(sb, nutzer, q, s); /* schon Dabeigehabtes zählt, bevor die Figur spricht */
@@ -170,7 +177,7 @@ export const abholbereitListe = (nutzer: string): string[] => QUESTS.filter((q) 
 export const objektDa = (id: string): boolean => QUESTS.some((q) => (q.objekte || []).some((o) => o.id === id));
 /** Ein Questobjekt antippen (untersuchen / aufheben): Text für den Spieler; nur nah dran */
 export async function motorObjekt(sb: Sb, nutzer: string, id: string, wx: number | undefined, wy: number | undefined): Promise<string> {
-  for (const q of QUESTS) { const O = (q.objekte || []).find((o) => o.id === id); if (!O) continue;
+  for (const q of questsFuer(nutzer)) { const O = (q.objekte || []).find((o) => o.id === id); if (!O) continue;
     if (wx === undefined || wy === undefined || Math.hypot(O.x - wx, O.y - wy) > (O.weit ?? 3.2)) return "Geh näher heran.";
     const s = qStand(nutzer, q.id), r = QB.objekt(q, s, id, kontext(nutzer)); if (!r) return "Hier ist nichts.";
     if (r.falsch) { if (r.stand !== s) await setzen(sb, nutzer, q, r.stand); return r.text; } /* Rätsel: falsche Reihenfolge – von vorn */
@@ -185,11 +192,11 @@ export async function motorObjekt(sb: Sb, nutzer: string, id: string, wx: number
 /* ───────── Sammeln, Herstellen, Erlegen … ───────── */
 /** Darf der Spieler dieses Questziel abbauen / dieses Questrezept herstellen? Text = nein; null = ja */
 export function motorSperre(nutzer: string, art: "sammeln" | "herstellen", ziel: string, questId?: string): string | null {
-  for (const q of QUESTS) { if (questId && q.id !== questId) continue; const r = QB.sperre(q, art, ziel, qStand(nutzer, q.id), kontext(nutzer)); if (r !== undefined) return r; }
+  for (const q of questsFuer(nutzer)) { if (questId && q.id !== questId) continue; const r = QB.sperre(q, art, ziel, qStand(nutzer, q.id), kontext(nutzer)); if (r !== undefined) return r; }
   return questId ? "Das geht noch nicht." : null; }
 /** Etwas ist geschehen (gesammelt, hergestellt, erlegt, untersucht …): Schritte erledigen, Zähler weiter */
 export function motorEreignis(sb: Sb, nutzer: string, e: QB.Meldung): void {
-  for (const q of QUESTS) { const s = qStand(nutzer, q.id), n = QB.ereignis(q, s, e); if (n !== s) void setzen(sb, nutzer, q, n); } }
+  for (const q of questsFuer(nutzer)) { const s = qStand(nutzer, q.id), n = QB.ereignis(q, s, e); if (n !== s) void setzen(sb, nutzer, q, n); } }
 
 /* ───────── Bedingte Beute und Aufheben ───────── */
 /* Drop-Tabellen (config.ts „nur: <name>“): die Bedingung kommt aus den Quest-Daten (QuestDef.beute) */

@@ -6,17 +6,17 @@
  *  – Rein optisch: keine Werte, untauschbar, nicht fallen lassen (welt.ts), Eintrag im Sammelbuch (Pets).
  *  – Einmal je Konto (Merker). Schalter GRUENDER (Etappe 1, Standard aus): live mit Etappe 1 auf das Wort des Nutzers.
  */
-import { etappe1An } from "../../shared/etappe1";
+import { teilAn, weltVonKennung } from "../../shared/etappen";
 import { GRUENDER, PETS, gruenderBerechtigt, petGegenstand } from "../../shared/pets";
 import { merkerHat, merkerDazu, petDazu, heldAngaben } from "./inventar";
 import { sammelPet } from "./sammelbuch";
 
 type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
-export const gruenderAn = (): boolean => etappe1An(process.env.GRUENDER);
+export const gruenderAn = (nutzer?: string): boolean => teilAn(1, process.env.GRUENDER, weltVonKennung(nutzer)); /* Etappen je Welt; in der Admin-Welt gibt es ohnehin kein Pet (kein Kontodatum) */
 
 /** Beim Betreten der Welt (Inventar geladen): Gründer-Pet geben, wenn berechtigt und noch nicht bekommen. Zurück: wohin (rucksack/bank) oder null */
 export function gruenderPruefen(sb: Sb, nutzer: string, jetzt = Date.now()): "rucksack" | "bank" | null {
-  if (!gruenderAn() || !nutzer || merkerHat(nutzer, GRUENDER.merker)) return null;
+  if (!gruenderAn(nutzer) || !nutzer || merkerHat(nutzer, GRUENDER.merker)) return null;
   const h = heldAngaben(nutzer); if (!h || !gruenderBerechtigt(h.heldAm, h.warInWelt, jetzt)) return null;
   const wo = petDazu(sb, nutzer, GRUENDER.pet); if (!wo) return null; /* schon da oder kein Platz (Rucksack und Bank voll): beim nächsten Mal wieder */
   merkerDazu(sb, nutzer, GRUENDER.merker); sammelPet(nutzer, GRUENDER.pet, jetzt); return wo;

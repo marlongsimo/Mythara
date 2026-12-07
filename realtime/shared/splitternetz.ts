@@ -8,13 +8,14 @@
  * Stellen: Ankunft zwei Felder südlich des Steins (Welt 02.12.: die Steine stehen etwas außerhalb der Orte an der Hauptstraße, Vorgabe des Nutzers; die Steine setzt Welt ab Fr 4.12. als Weltobjekte). Ohne Stelle und „später“ (Sandwaage) gesperrt.
  * Schalter: SPLITTERNETZ_AN (Ausgabe) bzw. Server-Umgebung SPLITTERNETZ=an/aus – solange aus, gelten die alten Wegstein-Ziele.
  */
+import { teilAn } from "./etappen";
 import type { Bed } from "./questbau";
 import { B1_ID, STEINHAG_QUEST } from "./wegstein";
 import { ETAPPE1_AN } from "./etappe1";
 import { stadtDazu } from "./stadtstufen";
 
 export const SPLITTERNETZ_AN = ETAPPE1_AN;
-export const splitternetzAn = (env?: string): boolean => (env === "an" ? true : env === "aus" ? false : SPLITTERNETZ_AN);
+export const splitternetzAn = (env?: string, welt?: string): boolean => teilAn(1, env, welt); /* Etappen je Welt (etappen.ts); SPLITTERNETZ_AN bleibt der Standard der Ausgabe */
 /** Preis fürs Binden am Stein (Splitter) */
 export const STEIN_PREIS = 250;
 /** So nah muss man am Stein stehen, um ihn zu binden (Felder) */

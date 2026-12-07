@@ -9,13 +9,14 @@
  *  – Abbruch kostet ABBRUCH_MARKEN; wer weniger hat, bricht nach ABBRUCH_FREI_MS kostenlos ab.
  * Der Stand liegt im Inventar (inv.jagd, inv.jagdmarken) und wird mit ihm gespeichert.
  */
+import { teilAn } from "./etappen";
 import { MONSTER, type MonsterDef } from "./config";
 import { BOSSE } from "./bosse";
 import { WELTKAMPF } from "./weltzonen";
 import { ETAPPE1_AN } from "./etappe1";
 
 export const JAGD_AN = ETAPPE1_AN;
-export const jagdAn = (env?: string): boolean => (env === "an" ? true : env === "aus" ? false : JAGD_AN);
+export const jagdAn = (env?: string, welt?: string): boolean => teilAn(1, env, welt); /* Etappen je Welt (etappen.ts) */
 /** So nah muss man an der Tafel stehen (Felder) */
 export const TAFEL_WEIT = 3;
 /** Angebote je Besuch an der Tafel */
