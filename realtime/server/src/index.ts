@@ -43,6 +43,7 @@ import { BOSSE } from "../../shared/bosse";
 import { GLOCKE, WIND, glockeLaeutet, glockeStunde, boeeNr } from "../../shared/weltereignisse";
 import { ZIELSCHEIBE_BIS } from "../../shared/sim";
 import { levelAus as levelVon } from "../../shared/kampfwerte";
+import { weiche, virtuell, sichernAlle } from "./adminstand";
 
 /** Schalter, die Gegner kennen (MonsterDef.aggressivNach, #81) */
 const SCHALTER_GEGNER = [...new Set([...Object.values(MONSTER).map((m) => m.aggressivNach && m.aggressivNach.schalter), ...Object.values(BOSSE).flatMap((B) => B.phasen.flatMap((p) => (p.heilorte || []).map((h) => h.ausser)))].filter((s): s is string => Boolean(s)))]; /* auch Heilort.ausser (Becken getrübt) */
@@ -191,7 +192,10 @@ function losMelden(R: Raum, ort: string, karte: string) { for (const w of R.wart
 setInterval(() => { const jetzt = Date.now(); for (const [c, R] of raeume) if (!R.warten.size && !R.kampf && jetzt - R.zuletzt > 30 * 60 * 1000) raeume.delete(c); }, 60000);
 
 /* ---------- Supabase (nur mit dem geheimen Schlüssel aus der Umgebung) ---------- */
-async function sb(pfad: string, init: RequestInit = {}): Promise<unknown> {
+/** Alle Zugriffe gehen durch die Weiche der Admin-Welt (adminstand.ts): Kennungen „admin:<uuid>“ erreichen das echte Konto nie */
+function sb(pfad: string, init: RequestInit = {}): Promise<unknown> { return sbWeiche(pfad, init); }
+const sbWeiche = weiche(sbRoh);
+async function sbRoh(pfad: string, init: RequestInit = {}): Promise<unknown> {
   const r = await fetch(SB_URL + pfad, { ...init, headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "content-type": "application/json", ...(init.headers || {}) } /* der Geheimschlüssel in beiden Köpfen: nur so arbeitet die Datenbank mit Server-Rechten (sonst als „anon“) */, signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error("Supabase " + r.status + " " + (await r.text()).slice(0, 200)); return r.status === 204 ? null : r.json();
 }
@@ -265,7 +269,7 @@ function durchgaengeErstatten(): number { let n = 0;
   return n; }
 async function liveGehen(): Promise<void> { void statBuchen(sb); void statBildzeitBuchen(sb); /* #217: Zähler (und Bildzeiten, 056) vor dem Neustart buchen */
   const erstattet = durchgaengeErstatten(), handel = handelAlleAbbrechen("Der Handel ist abgebrochen – Riftmere wird aktualisiert. Ihr behaltet beide eure Sachen.");
-  const gesichert = SB_URL && SB_KEY ? await inventareAlleSichern(sb) : 0;
+  const gesichert = SB_URL && SB_KEY ? await inventareAlleSichern(sb) : 0; if (SB_URL && SB_KEY) await sichernAlle(); /* Admin-Welt: eigene Spielstände (Migration 061) */
   const welt = weltAlleTrennen(4503, "update"); let kampf = 0;
   for (const Z of zonen.values()) for (const q of Z.spieler) { try { q.ws.close(4503, "update"); kampf++; } catch { /* zu */ } }
   for (const p of plaetze) { try { p.ws.close(4503, "update"); kampf++; } catch { /* zu */ } }
@@ -349,10 +353,11 @@ function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
       { const t = (e as { t: string }).t; if (t === "stil") { p.stilVorab = (e as { stil?: unknown }).stil; if (p.v1) p.v1.stil = stilPruefen(p.stilVorab); return; }
         if (t === "auto" || t === "sprint") { p.nachher = (p.nachher || []).filter((x) => (x as { t: string }).t !== t).concat([e]); return; } }
       if ((e as { t: string }).t !== "anmeldung" || p.kampf) return; p.kampf = neuerKampf(karte, ort, [held, ...mit]);
-      try { const nutzer = await nutzerAus(String(e.token || "")); if (!nutzer) { console.log("Kampf abgelehnt: Anmeldung von Supabase nicht bestätigt"); ws.close(4401, "anmeldung ungueltig"); return; }
+      try { let nutzer = await nutzerAus(String(e.token || "")); if (!nutzer) { console.log("Kampf abgelehnt: Anmeldung von Supabase nicht bestätigt"); ws.close(4401, "anmeldung ungueltig"); return; }
         { const g = Sitz.geraetVon((e as { geraet?: unknown }).geraet), b = Sitz.belegt(nutzer, g); /* Ein Konto, ein Gerät (sitz.ts): wer zuerst spielt, bleibt */
           if (b.belegt || !Sitz.nehmen(nutzer, g, ws)) { console.log("Kampf abgelehnt: Konto ist auf einem anderen Gerät"); belegtAbweisen(ws, b.belegt ? b.rest : null); return; }
           ws.once("close", (_c: number, grund: Buffer) => Sitz.los(ws, String(grund) === "abmelden")); }
+        if (weltVon(virtuell(nutzer)) === "admin") nutzer = virtuell(nutzer); /* Admin-Welt (Migration 061): eigener Spielstand – dieselbe Kennung wie die Weltverbindung */
         p.kampf.nutzer = nutzer; const [ep, siege] = await Promise.all([epLesen(nutzer), siegeLesen(nutzer)]);
         if (STRECKEN.has(karte)) { /* gemeinsame Kampfwelt: alle Spieler auf dieser Strecke teilen sich Simulation und Gegner */
           const [aktiv, profil, v1] = await Promise.all([sb(`/rest/v1/rpg_echtzeit_aktiver_held?user_id=eq.${nutzer}&select=held`).catch(() => []) as Promise<{ held: string }[]>, sb(`/rest/v1/rpg_profiles?user_id=eq.${nutzer}&select=handle`).catch(() => []) as Promise<{ handle: string }[]>, heldV1Lesen(sb, nutzer)]);
