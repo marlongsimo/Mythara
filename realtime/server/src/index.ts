@@ -138,7 +138,7 @@ function zoneHolen(karte: string, ort: string, welt = ""): Zone { const key = we
   setzeKarte(KARTEN[karte], FEIN); setzeStaerke(ORTSTUFE[ort] || 1, 1); for (const k of Object.keys(HELDENSTUFE)) delete HELDENSTUFE[k]; for (const k of Object.keys(HELDENEP)) delete HELDENEP[k];
     Z = { karte, sim: Sim.welt((Date.now() ^ (Math.random() * 1e9)) >>> 0, undefined, eigen), spieler: new Set(), leerSeit: Date.now() /* ohne Spieler (Teleport-Streuung) schließt sie nach 2 min */ }; { const U = KARTEN[karte] && KARTEN[karte].ursprung; if (U) { Z.sim.ursprung = [U[0], U[1]]; const sim = Z.sim; if (WIND.regionen.length) sim.windBei = (x, y) => WIND.regionen.includes(weltRegionBei(U[0] + x, U[1] + y)); } } /* Instanzen, Türen, Heilorte stehen in Weltfeldern */
   if (welt && OSRS_WELTEN.has(welt)) Z.sim.taktSetzen(OSRS_TICK); /* OSRS-Takt nur in diesen Welten (Riftmere 1 bleibt bei TICK) */
-  if (welt) { Z.welt = welt; Z.sim.ohneWertung = true; } /* #212: Filmstudio – keine Beute, XP, Splitter, Siege */
+  if (welt) { Z.welt = welt; Z.sim.keinTod = true; } /* #212 Admin-Welt: seit Migration 061 eigener Spielstand – Beute, XP, Splitter, Siege zählen dort; Helden fallen nicht (kein Todeshaufen auf dem gemeinsamen Boden) */
   zonen.set(key, Z); console.log("Welt: Zone", key, "eröffnet"); return Z; }
 /** Einen Spieler in die gemeinsame Welt eines Gebiets setzen (die Zone entsteht beim ersten Spieler) – jede Person nur einmal */
 function zoneBetreten(p: Platz, karte: string, ort: string, typ: string, epWert: number, name: string, wo?: { x: number; y: number }): void {
@@ -475,23 +475,25 @@ setInterval(() => {
     if (n % HALBE_SEK === 0 && WIND.regionen.length) { const b = boeeNr(jetzt); if (Z.boee !== b) { if (Z.boee !== undefined) Z.sim.boee(WIND.vorlauf, WIND.dauer, WIND.minder); Z.boee = b; } } /* Wind (#102): Böe nach der Uhr */
     { const je = Math.max(1, Math.round(Z.sim.dt * TICK)); if (n % je !== 0) continue; } /* OSRS-Takt je Welt: eine 2-Hz-Zone rechnet und sendet nur jeden je-ten Zonentakt */
     try { Z.sim.schritt(); } catch (err) { console.error("Welt-Schritt:", (err as Error).stack); continue; }
-    const z = Z.sim.zustand(); let stufe = false; const studio = Boolean(Z.welt); /* #212 Admin-Welt: keine Beute auf den Boden, keine Quests, Jagd, Ladungen, Bosszähler, Tod */
+    const z = Z.sim.zustand(); let stufe = false; const studio = Boolean(Z.welt); /* #212 Admin-Welt (Migration 061): Beute direkt in den Admin-Stand statt auf den gemeinsamen Boden, kein Sammelbuch, kein Tod; Quests, Jagd, Ladungen, Bosse zählen im Admin-Stand */
+    if (studio) for (const ev of z.ev) if (ev.a === "beute") { const q = [...Z.spieler].find((o) => o.heldId === ev.besitzer), nu = q && q.kampf && q.kampf.nutzer; if (!nu) continue;
+      for (const [g0, n, nur] of ev.g) { if (nur && !bedingungErfuellt(nu, nur)) continue; const g = beuteAufloesen(g0); if (!g || !GEGENSTAENDE[g]) continue; const ok = invAufnehmen(sb, nu, g, n); if (ok < n) systemAn(nu, `Rucksack voll – ${GEGENSTAENDE[g].name} bleibt liegen.`); } }
     { const K0 = KARTEN[Z.karte]; if (K0 && K0.ursprung) for (const ev of studio ? [] : z.ev) if (ev.a === "beute") { /* Beute auf den Boden der Region: 30 s nur für den Besitzer, dann 5 min für alle */
       const q = [...Z.spieler].find((o) => o.heldId === ev.besitzer), besitzer = (q && q.kampf && q.kampf.nutzer) || "";
       for (const [g0, n, nur] of ev.g) { if (nur && !(besitzer && bedingungErfuellt(besitzer, nur))) continue; const g = beuteAufloesen(g0); if (!g || !GEGENSTAENDE[g]) continue; /* „@selten“ … : eine zufällige Ausrüstung dieser Stufe */
         bodenDazu(K0.weltRegion || weltRegionBei(K0.ursprung[0] + ev.x, K0.ursprung[1] + ev.y), K0.ursprung[0] + ev.x, K0.ursprung[1] + ev.y, g, n, besitzer, LOOT);
         if (besitzer) sammelFund(besitzer, g, n); /* Sammelbuch: zählt ab dem Fall */
         if (besitzer && SELTENER_FUND.has(GEGENSTAENDE[g].seltenheit)) systemAn(besitzer, `Seltener Fund: ${n > 1 ? n + " × " : ""}${GEGENSTAENDE[g].name}!`); } } } /* beute.md: seltene Funde im Chat */ /* die eine Kampfwelt: Region nach der Stelle */ /* bedingte Beute nur, wenn der Bezwinger die Bedingung erfüllt */
-    for (const ev of studio ? [] : z.ev) if (ev.a === "treffer") { /* Zielscheibe: Treffer zählen für Quests; wer über Fernkampf 10 ist (oder sie nicht freigeschaltet hat), lernt nichts */
+    for (const ev of z.ev) if (ev.a === "treffer") { /* Zielscheibe: Treffer zählen für Quests; wer über Fernkampf 10 ist (oder sie nicht freigeschaltet hat), lernt nichts */
       const q = [...Z.spieler].find((o) => o.heldId === ev.von), nutzer = q && q.kampf && q.kampf.nutzer; if (!q || !nutzer) continue; getroffen(nutzer, ev.typ, ev.art);
       if (jetzt - (q.zielHinweis || 0) > 60000) { const frei = zielscheibeFrei(nutzer), h = q.heldId ? Z.sim.nach(q.heldId) : undefined, fern = h && h.kw ? levelVon(h.kw.skills.fernkampf || 0, "fernkampf") : 0;
         const t = !frei ? "Die Wachen lassen hier nur üben, wer für sie arbeitet." : ev.art !== "fern" ? "An der Zielscheibe übt man mit Pfeil und Bogen." : fern >= ZIELSCHEIBE_BIS ? "Hier lernst du nichts mehr." : "";
         if (t) { q.zielHinweis = jetzt; systemAn(nutzer, t); } } }
-    { const U = KARTEN[Z.karte] && KARTEN[Z.karte].ursprung; for (const ev of studio ? [] : z.ev) if (ev.a === "beteiligt") for (const id of ev.ids) { const q = [...Z.spieler].find((o) => o.heldId === id), nutzer = q && q.kampf && q.kampf.nutzer; if (nutzer) jagdAbschuss(nutzer, ev.typ, U ? { x: ev.x + U[0], y: ev.y + U[1] } : undefined); } } /* Jagdaufträge (Etappe 1) */
-    for (const ev of studio ? [] : z.ev) if (ev.a === "erlegt") { const q = [...Z.spieler].find((o) => o.heldId === ev.besitzer), nutzer = q && q.kampf && q.kampf.nutzer; if (nutzer) erlegt(nutzer, ev.typ); } /* Quests: Siege zählen (Quest 02: Mooshocker) */
-    for (const ev of studio ? [] : z.ev) if (ev.a === "hieb") { const q = [...Z.spieler].find((o) => o.heldId === ev.id); if (q && q.v1 && q.v1.geladen && q.kampf && q.kampf.nutzer) waffeLadungVerbrauchen(sb, q.kampf.nutzer); } /* Phase 5b: jeder Angriff mit geladener Waffe kostet eine Ladung, auch ein Fehlschlag */
-    for (const ev of studio ? [] : z.ev) if (ev.a === "welle") { const I = instanzAus(ev.instanz); if (I && I.def.welle) erlegt(I.nutzer, I.def.welle); } /* Instanz: eine Welle ist gefallen (B4: Versammlungshalle) */
-    for (const ev of studio ? [] : z.ev) if (ev.a === "boss") for (const id of ev.ids) { const q = [...Z.spieler].find((o) => o.heldId === id), nutzer = q && q.kampf && q.kampf.nutzer; /* Bosszähler und Bestzeit je Konto (Migration 050) */
+    { const U = KARTEN[Z.karte] && KARTEN[Z.karte].ursprung; for (const ev of z.ev) if (ev.a === "beteiligt") for (const id of ev.ids) { const q = [...Z.spieler].find((o) => o.heldId === id), nutzer = q && q.kampf && q.kampf.nutzer; if (nutzer) jagdAbschuss(nutzer, ev.typ, U ? { x: ev.x + U[0], y: ev.y + U[1] } : undefined); } } /* Jagdaufträge (Etappe 1) */
+    for (const ev of z.ev) if (ev.a === "erlegt") { const q = [...Z.spieler].find((o) => o.heldId === ev.besitzer), nutzer = q && q.kampf && q.kampf.nutzer; if (nutzer) erlegt(nutzer, ev.typ); } /* Quests: Siege zählen (Quest 02: Mooshocker) */
+    for (const ev of z.ev) if (ev.a === "hieb") { const q = [...Z.spieler].find((o) => o.heldId === ev.id); if (q && q.v1 && q.v1.geladen && q.kampf && q.kampf.nutzer) waffeLadungVerbrauchen(sb, q.kampf.nutzer); } /* Phase 5b: jeder Angriff mit geladener Waffe kostet eine Ladung, auch ein Fehlschlag */
+    for (const ev of z.ev) if (ev.a === "welle") { const I = instanzAus(ev.instanz); if (I && I.def.welle) erlegt(I.nutzer, I.def.welle); } /* Instanz: eine Welle ist gefallen (B4: Versammlungshalle) */
+    for (const ev of z.ev) if (ev.a === "boss") for (const id of ev.ids) { const q = [...Z.spieler].find((o) => o.heldId === id), nutzer = q && q.kampf && q.kampf.nutzer; /* Bosszähler und Bestzeit je Konto (Migration 050) */
       if (nutzer) statZaehlen("boss_sieg", ev.typ, ev.sek); /* #217 */
       if (nutzer) void bossSieg(sb, nutzer, ev.typ, ev.sek).then((t) => systemAn(nutzer, t)).catch((e) => console.error("Bosszähler:", (e as Error).message)); }
     for (const q of [...Z.spieler]) { if (q.heldId && Z.sim.imKampf(q.heldId)) q.kampfZ = jetzt;

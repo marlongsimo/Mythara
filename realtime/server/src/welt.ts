@@ -96,6 +96,9 @@ export function weltAlleTrennen(code: number, grund: string): number { const all
 export const WELT_ADMIN = "admin" as const;
 const ADMIN_WELT_ERLAUBT = new Set(["admin_ziele", "admin_teleport", "pos", "chat", "ort", "ladezeit", "bildzeit", "dialogzu", "untersucht", "blockiert", "freunde", "zufreund", "freundanfrage", "pet", "leben"]);
 ADMIN_WELT_ERLAUBT.add("admin_stand"); /* Migration 061: Spielstand der Admin-Welt wählen und setzen */
+/* Migration 061: mit eigenem Spielstand ist in der Admin-Welt erlaubt, was nur den eigenen Stand ändert (Laden, Bank, Inventar, Quests, Handel unter Admins, Reisen, Handwerk, Etappe 1 …).
+   Gesperrt bleibt, was die gemeinsame Welt verändert: Bäume, Adern, Pflanzen, Lichter, Fanggründe, Kräuter, Wurmäcker (werden für alle leer) und Bodenbeute (liegt für alle Welten) */
+for (const t of ["abholen", "antwort", "bank", "beten", "bosswahl", "faehre", "handel", "handwerk", "held", "inv", "jagd", "kaufen", "verkaufen", "qding", "rede", "salon", "schiff", "schmuck", "splitterstein", "teleport", "wegstein"]) ADMIN_WELT_ERLAUBT.add(t);
 /** #212: In welcher Welt ist dieses Konto? (für die Kampfzonen: eigene Zonen der Admin-Welt) */
 export function weltVon(nutzer: string): "admin" | "" { for (const s of spieler) if (s.nutzer === nutzer && s.welt === WELT_ADMIN) return WELT_ADMIN; return ""; }
 /** #212: Ist dieses Konto gerade als Admin in der Welt angemeldet (Freigabe beim Anmelden geprüft)? Für Film-Befehle über den Kampfkanal */

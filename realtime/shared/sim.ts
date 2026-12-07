@@ -208,7 +208,7 @@ export class Sim {
     return null; }
   /** Einen schon vorhandenen Helden auf die Kampfregeln v1 stellen (Rechnen im Browser: der Held entsteht dort mit der Simulation) */
   heldV1(id: number, kw: Kampfwerte): void { const w = this.nach(id); if (!w || !w.held) return; w.kw = kw; w.ausdauer = w.ausdauer || new Ausdauer(); w.xpNeu = { ...NULL_XP }; w.stufe = kw.heldenlevel; w.max = kw.max; w.lp = kw.max; }
-  eigeneWerte = false; /** #212 Admin-Welt (Filmstudio): nichts zählt – keine Beute, XP, Splitter, Siege; Helden fallen nicht unter 1 LP */ ohneWertung = false; /** in diesem Rechenschritt beginnt ein Kampf-Tick (alle 0,5 s) */ aufTick = true;
+  eigeneWerte = false; /** #212 Admin-Welt (Filmstudio): nichts zählt – keine Beute, XP, Splitter, Siege; Helden fallen nicht unter 1 LP */ ohneWertung = false; /** Admin-Welt mit eigenem Spielstand (Migration 061): Helden fallen nicht unter 1 LP, sonst zählt alles (im Admin-Stand) */ keinTod = false; /** in diesem Rechenschritt beginnt ein Kampf-Tick (alle 0,5 s) */ aufTick = true;
   /** Ein Spieler betritt die Welt mit seinem Helden und dessen Erfahrung. Zurück: Kennung des Helden. */
   /** Teleport-Ankunft streuen (Schutz gegen Bots, Nutzer 02.12.): ein zufälliges Feld im Bereich 4 × 6 Felder um p (Spalten −2 … +1, Zeilen −3 … +2 um das Feld von p),
    *  begehbar (kein Fels, kein Wasser, keine Wand), von keinem Wesen belegt, außer Reichweite aller Gegner (ihre Aggro-Reichweite + 1 Feld). Ist der Bereich blockiert,
@@ -338,7 +338,7 @@ export class Sim {
   /** Direkter Schaden ohne Würfe (Gift, Blutung, Brand, heiliges Licht): nur Schutzpunkte fangen ihn ab */
   private abziehen(z: Wesen, menge: number, von: Wesen | undefined, art?: string): void {
     if (z.tot || menge <= 0) return; if (von && von.schadenMal !== undefined && !von.held) menge *= von.schadenMal;
-    if (z.held && ((von && von.statist) || this.ohneWertung)) { menge = Math.min(menge, Math.max(0, z.lp - 1)); if (menge <= 0) { this.ev.push({ a: "schaden", id: z.id, n: 0 }); return; } } /* #212: Statisten töten keinen Helden */
+    if (z.held && ((von && von.statist) || this.ohneWertung || this.keinTod)) { menge = Math.min(menge, Math.max(0, z.lp - 1)); if (menge <= 0) { this.ev.push({ a: "schaden", id: z.id, n: 0 }); return; } } /* #212: Statisten töten keinen Helden */
     if (von && von.held && z.boss && z.boss.schwachBis !== undefined && z.boss.schwachBis > this.zeit) menge *= SCHWAECHE.mal; /* #175: Schwächefenster */
     if (z.ansage && z.ansage.a.unterbrechen && von && von.held) { z.ansage.getroffen = (z.ansage.getroffen || 0) + menge; /* #178 Unterbrechen: genug Schaden während der Ansage bricht sie ab */
       if (z.ansage.getroffen >= z.ansage.a.unterbrechen) { z.ansage = undefined; this.ev.push({ a: "text", id: z.id, t: "unterbrochen!" }); if (z.boss) { z.boss.schwachBis = this.zeit + SCHWAECHE.sek; this.ev.push({ a: "text", id: z.id, t: "verwundbar!" }); } } } let m = Math.max(1, Math.round(menge)); /* #116: Quest-Fassung */

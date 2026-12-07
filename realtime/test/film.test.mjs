@@ -90,8 +90,10 @@ let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); i
     const sieht = (x, id) => x.alle.some((m) => m.t === "spieler" && (m.liste || []).some((o) => o && o.i === id));
     check(sieht(B2, ichId(C2)) && sieht(C2, ichId(B2)), "Gegenprobe: Ben und Carla (beide Riftmere 1) sehen sich");
     check(!sieht(B2, ichId(A2)) && !sieht(A2, ichId(B2)) && !sieht(C2, ichId(A2)), "Riftmere 1 und Riftmere Admin sehen sich nicht (gleiche Stelle)");
-    const vor = A2.alle.length; A2.ws.send(JSON.stringify({ t: "kaufen", laden: "x", g: "y" })); A2.ws.send(JSON.stringify({ t: "bank", tat: "einzahlen" })); A2.ws.send(JSON.stringify({ t: "handel", tat: "anfrage", an: ichId(B2) })); await new Promise((r) => setTimeout(r, 800));
-    check(A2.alle.slice(vor).filter((m) => m.t === "chat" && /Riftmere Admin geht das nicht/.test(m.text || "")).length === 3, "Admin-Welt: Laden, Bank und Handel abgelehnt (nichts gelangt hinaus)");
+    const vor = A2.alle.length; A2.ws.send(JSON.stringify({ t: "holz", tat: "start", id: "x" })); A2.ws.send(JSON.stringify({ t: "berg", tat: "start", id: "x" })); A2.ws.send(JSON.stringify({ t: "aufheben", id: "x" })); await new Promise((r) => setTimeout(r, 800));
+    check(A2.alle.slice(vor).filter((m) => m.t === "chat" && /Riftmere Admin geht das nicht/.test(m.text || "")).length === 3, "Admin-Welt: Holz, Erz und Bodenbeute abgelehnt (gemeinsame Welt bleibt unberührt)");
+    { const v2 = A2.alle.length, vB = B2.alle.length; A2.ws.send(JSON.stringify({ t: "handel", tat: "anfrage", an: ichId(B2) })); await new Promise((r) => setTimeout(r, 800));
+      check(!B2.alle.slice(vB).some((m) => m.t === "handel") && A2.alle.slice(v2).some((m) => m.t === "handel" && m.tat === "nein"), "Migration 061: Handel über die Weltgrenze (Admin → Riftmere 1) abgelehnt"); }
     /* 3b. Teleport-Menü (Wunsch des Nutzers 07.12.): nur Admins in der Admin-Welt */
     { const antwort = async (x, m, t) => { const vor = x.alle.length; x.ws.send(JSON.stringify(m)); await new Promise((r) => setTimeout(r, 700)); return x.alle.slice(vor).find((n) => n.t === t); };
       const L = await antwort(A2, { t: "admin_ziele" }, "admin_ziele"), kat = new Set(((L && L.liste) || []).map((z) => z.kategorie));
