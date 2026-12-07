@@ -4,9 +4,9 @@
  * Mehrkampf (Gebiete der Karte, z. B. die Halle im Unterschlupf; hier auf einer Testkarte): viele gegen viele.
  * Aufruf (nach „node build.mjs“): node test/einzelkampf.test.mjs
  */
-import { Sim, KARTEN, FEIN, setzeKarte, setzeStaerke, ORTSTUFE } from "./sim.gebaut.mjs";
+import { Sim, KARTEN, FEIN, setzeKarte, setzeStaerke, ORTSTUFE, TICK as T } from "./sim.gebaut.mjs";
 let ok = true; const check = (b, t) => { console.log(`  ${b ? "✓" : "✗"} ${t}`); if (!b) ok = false; };
-const lauf = (s, sek) => { for (let i = 0; i < sek * 20; i++) s.schritt(); };
+const lauf = (s, sek) => { for (let i = 0; i < sek * T; i++) s.schritt(); };
 /* Die Banditen-Lichtung im Kreuzwald ist seit 22.11.2026 Einzelkampf. Mehrkampf wird auf einer Testkarte geprüft: Kreuzwald mit dem alten Lichtungs-Rechteck als Mehrkampf-Bereich. */
 check(!(KARTEN.kreuzwald.mehrkampf || []).length, "Kreuzwald (mit der Banditen-Lichtung): überall Einzelkampf");
 const M = [6522 - 6336, 6558 - 6464, 6586 - 6336, 6606 - 6464], K = { ...KARTEN.kreuzwald, mehrkampf: [M] }; setzeKarte(K, FEIN); setzeStaerke(ORTSTUFE.kreuzwald, 1);
