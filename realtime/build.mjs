@@ -11,6 +11,7 @@ const v = Date.now().toString(36), aus = fileURLToPath(new URL("../echtzeit/", i
     writeFileSync("shared/gegenstand_namen.ts", "/* Erzeugt von build.mjs aus fabrik/assets/…/datenblatt.json – nicht von Hand ändern. Anzeigenamen je Gegenstand-ID. */\nexport const NAMEN_AUS_DATENBLAETTERN: Record<string, string> = " + JSON.stringify(sortiert, null, 1) + ";\n"); } }
 mkdirSync(aus, { recursive: true });
 await build({ entryPoints: ["client/src/main.ts"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: aus + "spiel.js", legalComments: "none", define: { "__DATEN_BASIS__": JSON.stringify(process.env.DATEN_BASIS || ""), "process.env.NODE_ENV": '"production"' } });
+writeFileSync(aus + "server-ziel.js", readFileSync("client/server-ziel.js", "utf8")); /* Ziel des Spielservers, eine Stelle für den Serverwechsel */
 writeFileSync(aus + "index.html", readFileSync("client/index.html", "utf8").replaceAll("__V__", v));
 /* Login-Fenster und Landing-Page (seit 24.11.2026) mit gemeinsamer Gestaltung und den Neuigkeiten */
 writeFileSync(aus + "anmelden.html", readFileSync("client/anmelden.html", "utf8").replaceAll("__V__", v));
