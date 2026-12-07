@@ -581,3 +581,5 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - **Alle NPCs sollen auf den neuen Baukasten umgestellt werden** (Figuren). Es ist ein reiner Modelltausch, Dialoge und Funktionen bleiben unverändert. Vorher bekommt der Nutzer eine Vorschau.
 - Vorrang haben: Etappe 1 (14.12.), die Server-Leistung (#244 und Bandbreite als Bugfix live, RAM prüfen) und der Filmmodus #212.
 - **Filmmodus #212** (07.12., Freigabe des Nutzers): geht sofort live, nur für Admins. Wunsch des Nutzers: eine eigene **Admin-Welt**, die nur Admins sehen und betreten können. Sie ist als neues System bei Systeme angefragt.
+- **Server-Takt wie OSRS** (07.12., Nutzer direkt an Systeme: „komplett wie bei OSRS umstellen“): Die Simulation rechnet und sendet nur noch im 0,5-s-Takt, der Client stellt die Bewegung dazwischen weich dar, Geschosse treffen mit Tick-Verzögerung. Gebaut wird auf claude/osrs-takt hinter dem Schalter OSRS_TAKT. Live erst nach einer Vorschau und der Abnahme durch den Nutzer. Ziel: 250–400 Spieler je Welt auf einem Kern.
+- **NPC-Umstellung und leichte Skilling-Bäume (#239) gehen am 07.12. live** (Nutzer), vorgezogen aus der Ausgabe, zusammen mit #241.
