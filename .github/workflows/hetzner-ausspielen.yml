@@ -62,7 +62,7 @@ jobs:
             # Umgebung: über stdin an rift-env (landet nie in einer Befehlszeile oder im Log)
             { echo "PORT=$P"; echo "WELT=$W"; echo "WELT_NAME=$([ "$W" = riftmere1 ] && echo beta || echo "$W")"; echo "RENDER_GIT_COMMIT=$SHA"; if [ "$W" = vorschau ]; then echo "SUPABASE_URL=http://127.0.0.1:8961"; echo "SUPABASE_SERVICE_KEY=sb_secret_test"; else echo "SUPABASE_URL=$SUPABASE_URL"; echo "SUPABASE_SERVICE_KEY=$SUPABASE_SERVICE_KEY"; fi;
               echo "STAT_SALZ=$STAT_SALZ"; echo "UPDATE_SCHLUESSEL=$UPDATE_SCHLUESSEL"; echo "ERLAUBTE_HERKUNFT=$ERLAUBTE_HERKUNFT"; [ -n "$GAESTE" ] && echo "GAESTE=$GAESTE";
-              [ "$W" = vorschau ] && echo "OSRS_TAKT=an"; if [ "$W" = vorschau ]; then echo "MAX_SPIELER=300"; echo "MAX_WELT=300"; elif [ "$W" = admin ]; then echo "MAX_SPIELER=50"; echo "MAX_WELT=50"; else echo "MAX_SPIELER=250"; echo "MAX_WELT=250"; fi; true; } \
+              [ "$W" = vorschau ] && echo "OSRS_TAKT=an"; if [ "$W" = vorschau ]; then echo "MAX_SPIELER=1200"; echo "MAX_WELT=1200"; elif [ "$W" = admin ]; then echo "MAX_SPIELER=50"; echo "MAX_WELT=50"; else echo "MAX_SPIELER=250"; echo "MAX_WELT=250"; fi; true; } \
               | ssh "deploy@$HOST" "sudo /usr/local/bin/rift-env $W"
             ssh "deploy@$HOST" "mv /opt/riftmere/welten/$W/server.js.neu /opt/riftmere/welten/$W/server.js && sudo /usr/bin/systemctl restart rift@$W && sleep 3 && sudo /usr/bin/systemctl is-active rift@$W"
             echo "Welt $W: neu gestartet ($SHA)"
