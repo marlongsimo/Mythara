@@ -589,3 +589,5 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
   3. Performance
   4. Danach Etappe 2 (Lichtergrotte usw.), Ziel 30.12.
   Die Skilling-Bosse hängen an den Modellen des Nutzers.
+- **Grundregel für alle Etappen** (Nutzer 07.12.): Jede Etappe wird **zuerst nur in der Admin-Welt** eingeschaltet (Schalter je Welt, z. B. `ETAPPE<n>_WELTEN=admin`). Dort testet der Nutzer auf dem echten Server. Erst am Live-Termin wird die Etappe für alle Welten eingeschaltet. Der Code der Ausgabe darf dafür vorher live gehen, muss aber in den normalen Welten vollständig unsichtbar sein (Gegenprobe im Test).
+- **Admin-Teleport** (Nutzer 07.12.): In der Admin-Welt können Admins sich zu Orten, Splittersteinen und Bossen teleportieren.
