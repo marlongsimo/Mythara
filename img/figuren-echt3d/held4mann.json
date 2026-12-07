@@ -1158,6 +1158,69 @@
     "stich"
    ],
    "datei": "held4mann.teile/werkstueck.stamm.glb"
+  },
+  "waffe.sense.mondsichel": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "gehen",
+    "gehen_2h",
+    "hieb2h",
+    "laufen",
+    "laufen_2h",
+    "ruhe",
+    "ruhe_2h",
+    "tod"
+   ],
+   "datei": "held4mann.teile/waffe.sense.mondsichel.glb",
+   "hinweis": "Nischenwaffe Etappe 1 (Nutzer 07.12.): vorläufig die Handy-Fassung des Nutzers, noch nicht an die Hand ausgerichtet (Figuren: fabrik/waffe_ausrichten.py); Bewegungen wie waffe.eidzweihaender, Sonderbewegungen (hieb_sense, zauber_buch, spezial_*) folgen von Figuren"
+  },
+  "waffe.speer.wuestenwind": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "stich2h"
+   ],
+   "datei": "held4mann.teile/waffe.speer.wuestenwind.glb",
+   "hinweis": "Nischenwaffe Etappe 1 (Nutzer 07.12.): vorläufig die Handy-Fassung des Nutzers, noch nicht an die Hand ausgerichtet (Figuren: fabrik/waffe_ausrichten.py); Bewegungen wie waffe.speer, Sonderbewegungen (hieb_sense, zauber_buch, spezial_*) folgen von Figuren"
+  },
+  "waffe.buch.arkanum": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "zauber_stab"
+   ],
+   "datei": "held4mann.teile/waffe.buch.arkanum.glb",
+   "hinweis": "Nischenwaffe Etappe 1 (Nutzer 07.12.): vorläufig die Handy-Fassung des Nutzers, noch nicht an die Hand ausgerichtet (Figuren: fabrik/waffe_ausrichten.py); Bewegungen wie waffe.stab.hirte, Sonderbewegungen (hieb_sense, zauber_buch, spezial_*) folgen von Figuren"
+  },
+  "waffe.bogen.eisenwacht": {
+   "art": "starr",
+   "platz": "hand_l",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "bogen",
+    "ruhe_bogen",
+    "gehen_bogen",
+    "laufen_bogen"
+   ],
+   "datei": "held4mann.teile/waffe.bogen.eisenwacht.glb",
+   "sehne": {
+    "form": "Draw",
+    "ruhe_m": 0.166,
+    "weg_m": 0.62
+   },
+   "hinweis": "Nischenwaffe Etappe 1 (Nutzer 07.12.): vorläufig die Handy-Fassung des Nutzers, noch nicht an die Hand ausgerichtet (Figuren: fabrik/waffe_ausrichten.py); Bewegungen wie waffe.bogen.jagd, Sonderbewegungen (hieb_sense, zauber_buch, spezial_*) folgen von Figuren"
   }
  },
  "aktionen": {
