@@ -22,3 +22,11 @@ Rolle Quests, 07.12.2026. Grundlage: `doku/konzepte/splitterbinden-minispiel.md`
 - Welt legt Liams Platz fest.
 - Integration trägt den Laden ein.
 - Einführungsquest und „Der Brief des Ratsherrn“ (Schuhe der Leichtigkeit) folgen, sobald Ereignis und Gegenstand feststehen.
+
+## Stand 07.12.: Etappe 2 vorerst angehalten (Nutzer)
+
+- **Liams Texte:** fertig (`quest_lichtergrotte.ts`).
+- **Einführung „Was die Lichter wissen“** (`rabenmoor_was_die_lichter_wissen`): als Text vorbereitet in `doku/quests/entwuerfe/was_die_lichter_wissen.ts.txt`.
+  - Noch nicht im Code, weil die Ereignisse `grotte_betreten`/`grotte_erfolg` von Systeme fehlen. Kommen voraussichtlich um den 16.12.
+  - Einschalten über den Schalter `ETAPPE2_AN` (Server: `LICHTERGROTTE=an/aus`).
+- **„Der Brief des Ratsherrn“:** Der Lohn `schuhe_leichtigkeit` wartet auf den Gegenstand von Integration und das Feld für die Sprint-Wirkung (#243).
