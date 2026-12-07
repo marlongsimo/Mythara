@@ -25,10 +25,10 @@ for (const t of ["rabenpriester_novize", "moorrabe", "federmutter"]) check(MONST
 const drop = (typ, g) => (MONSTER[typ].drops || []).find((D) => D.wurf.some((d) => d.g === g));
 for (const [typ, g, n] of [["sandfuerst", "wuestenwind", 150], ["turmmeister", "arkanum", 150]]) {
   const D = drop(typ, g), w = D && D.wurf.find((d) => d.g === g); check(w && w.nur === "etappe1" && Math.abs(w.chance - 100 / n) < 1e-9, `${typ} → ${g} 1 : ${n}, nur mit Etappe 1 (im tertiären Wurf)`);
-  check(MONSTER[typ].drops.length === 3, `${typ}: höchstens drei Würfe (primär, sekundär, tertiär)`);
+  check(MONSTER[typ].drops.length <= 3, `${typ}: höchstens drei Würfe (primär, sekundär, tertiär)`);
   check(MONSTER[typ].drops[2].wurf.some((d) => d.g.endsWith("_episch")) && MONSTER[typ].drops[1].wurf.some((d) => d.g.endsWith("_selten")), `${typ}: sekundär selten + Rohstoffe, tertiär episch + Waffe`); }
 for (const [typ, g, n] of [["tjark", "eisenwacht_schildbogen", 200], ["rabenpriester_akoluth", "mondsichel", 250], ["rabenpriester_akoluth_speer", "mondsichel", 250]]) {
-  const D = drop(typ, g); check(D && D.nur === "etappe1" && Math.abs(D.wurf.find((d) => d.g === g).chance - 100 / n) < 1e-9, `${typ} → ${g} 1 : ${n}, nur mit Etappe 1`); }
+  const D = drop(typ, g), w = D && D.wurf.find((d) => d.g === g); check(w && (D.nur || w.nur) === "etappe1" && Math.abs(w.chance - 100 / n) < 1e-9, `${typ} → ${g} 1 : ${n}, nur mit Etappe 1`); }
 /* 3. Bosse */
 for (const [t, art] of [["sandfuerst", "schlaeger"], ["turmmeister", "taktiker"]]) check(MONSTER[t].boss && BOSSE[t] && BOSSE[t].art === art && BOSSE[t].tod === "sicher" && BOSSE[t].phasen.length === 2, `${t}: Boss (${art}), Tod sicher, zwei Phasen`);
 check(MONSTER.sandfuerst.v2.abwehr.magie < 0, "Sandfürst: schwach gegen Magie");
@@ -63,4 +63,10 @@ function aufbau(waffe) {
   const max = (z) => { let m = 0; for (let i = 0; i < 400; i++) { s.zf = () => Math.min(0.999999, (i + 0.5) / 400); m = Math.max(m, s.treffen(h, z, { grund: 1, art: "nah" })); } return m; };
   const u = max(gegner("rabenpriester_akoluth")), g = max(gegner("knochenwaechter")), r = max(gegner("moorrabe")), n = max(gegner("karawanenraeuber_saebel"));
   check(u > n && g > n && r > n && Math.abs(u / n - 1.25) < 0.1, `Max Hit gegen Untote ${u}, Gebein ${g}, Raben ${r}, sonst ${n} (+25 %)`); }
+/* 4. Beute-Regel (Nutzer 07.12.): dropsDrei (gilt nur in Welten mit dem Schalter): höchstens drei Würfe; ein Haupt-/Extra-Wurf übersteigt nie 100 %; primär ist der Immer-Wurf */
+/* Gegenprobe: normale Welten behalten die alte Beute – die Drei-Wurf-Tabelle liegt daneben und gilt nur mit Sim.beuteDrei (Schalter je Welt, Etappe 1) */
+{ const o = MONSTER.oberster_rabenpriester; check(o.drops.length > 3 && o.dropsDrei && o.dropsDrei.length <= 3, `Oberster Rabenpriester: alte Tabelle ${o.drops.length} Würfe bleibt, neue ${o.dropsDrei && o.dropsDrei.length}`);
+  const s0 = Sim.welt(3, undefined, false); check(s0.beuteDrei === false, "Sim: Beute in drei Würfen standardmäßig aus (normale Welten)"); }
+{ let zuviel = [], summe = []; for (const [k, M] of Object.entries(MONSTER)) { const D = M.dropsDrei || M.drops || []; if (D.length > 3) zuviel.push(k); for (const R of D) if (!R.alle && R.wurf.reduce((a, d) => a + d.chance, 0) > 100 + 1e-9) summe.push(k); }
+  check(!zuviel.length, "alle Gegner: höchstens drei Würfe" + (zuviel.length ? ": " + zuviel.join(", ") : "")); check(!summe.length, "kein Wurf über 100 %" + (summe.length ? ": " + summe.join(", ") : "")); }
 console.log(f ? `\n${f} Fehler` : "\nAlles grün"); process.exit(f ? 1 : 0);
