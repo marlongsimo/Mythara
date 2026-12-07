@@ -55,3 +55,4 @@ wache-bildzeit-ui
 handy-grafik-ui
 satzwahl-ui
 handy
+server-kampf

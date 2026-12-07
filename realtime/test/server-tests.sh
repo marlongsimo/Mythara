@@ -161,7 +161,6 @@ TESTS=(
   gegnerlast
   fuer-die-wacht-welt
   reihenfolge
-  server-kampf
   gegner-vorbereitet
   streifgebiete
   belohnung-wahl
