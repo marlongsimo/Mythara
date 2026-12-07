@@ -273,10 +273,25 @@ export const SETS: Record<string, SetBonus> = {
 export const aktiveSets = (angelegt: (string | undefined)[]) => Object.values(SETS).filter((s) => s.teile.every((t) => angelegt.includes(t)));
 /** Heilung durch den Set-Bonus für einen Treffer (zufall: 0..1, z. B. Math.random()); 0 bei Schaden 0 oder ohne Glück */
 export const setHeilung = (s: SetBonus, schaden: number, zufall: number) => (s.heilung && schaden > 0 && zufall < s.heilung.chance ? Math.round(schaden * s.heilung.anteil) : 0);
+/* Nischenwaffen Stufe 40–55 (Nutzer 03.12./07.12., Konzept doku/konzepte/waffen-spezial.md auf claude/konzept; Etappe 1, nur mit dem Schalter je Welt – die Drops stehen in config.ts).
+   Werte vorläufig (zwischen Hartwigs Eibenbogen/Lindenstab, Stufe 30, und den Stufe-70-Waffen); Modelle vom Nutzer, Handy-Fassung rund 500 Dreiecke (fabrik/assets/waffe.*).
+   Mondsichel: kein Spezialangriff, stattdessen +25 % Max Hit gegen Untote und Rabenkreaturen (gegen: untot = Rabenorden, Grabwächter, Wiedergänger …; gebein = Knochenwächter, Moorleiche, Knochenfürst; rabe = Novizen, Moorraben, Federmutter). */
+GEGENSTAENDE.mondsichel = { id: "mondsichel", name: "Mondsichel", platz: "waffe", art: "Sense", seltenheit: "episch", zweihand: true, ebenen: ["waffe.sense.mondsichel"],
+  anforderung: { skill: "staerke", level: 40 }, waffe: { art: "nah", ticks: 4, reich: 1, geschick: 34, staerke: 40, gegen: { untot: 0.25, rabe: 0.25, gebein: 0.25 } },
+  text: "Eine lange Sense mit bleicher Klinge, die im Mondlicht schimmert. Untote und Rabenkreaturen fürchten sie – +25 % gegen sie." };
+GEGENSTAENDE.wuestenwind = { id: "wuestenwind", name: "Wüstenwind", platz: "waffe", art: "Speer", seltenheit: "episch", zweihand: true, ebenen: ["waffe.speer.wuestenwind"],
+  anforderung: { skill: "geschick", level: 50 }, waffe: { art: "nah", ticks: 4, reich: 2, geschick: 44, staerke: 48 }, spezial: "wirbelwind",
+  text: "Der Speer des Sandfürsten, vom Wind der Glutsande geschliffen. Spezialangriff Wirbelwind: der Speer kreist, dann folgen zwei Stöße." };
+GEGENSTAENDE.arkanum = { id: "arkanum", name: "Arkanum", platz: "waffe", art: "Zauberbuch", seltenheit: "episch", ebenen: ["waffe.buch.arkanum"],
+  anforderung: { skill: "magie", level: 55 }, waffe: { art: "magie", ticks: 5, reich: 7, flug: 13, genau: 22, magieStaerke: 212 }, spezial: "arkansiegel",
+  text: "Das Zauberbuch des Turmmeisters. Spezialangriff Arkan-Siegel: das Ziel wehrt Magie 8 Sekunden lang um 10 % schlechter ab." };
+GEGENSTAENDE.eisenwacht_schildbogen = { id: "eisenwacht_schildbogen", name: "Eisenwacht-Schildbogen", platz: "waffe", art: "Schildbogen", seltenheit: "episch", ebenen: ["waffe.bogen.eisenwacht"],
+  anforderung: { skill: "fernkampf", level: 55 }, waffe: { art: "fern", ticks: 4, reich: 6, flug: 18, fernAngriff: 50, fernStaerke: 56 }, spezial: "eisenschuss",
+  text: "Ein Bogen mit eisernem Schild am Griff, Tjark Söldes Erbe. Spezialangriff Eisenschuss: trifft er, steigt deine Abwehr 15 Sekunden lang um den verursachten Schaden." };
 /** Angriffsbewegung der 3D-Figur je Waffenart (nur Darstellung – der Kampf rechnet weiter mit dem Ausrüstungssatz der Startwaffe) */
-export const ANGRIFF_JE_ART: Record<string, string> = { Holzbeil: "angriff", Spitzhacke: "angriff", Einhandschwert: "hieb1h", /* 1.12.: seitlicher Hieb (Figuren, held4 „hieb1h“); ohne die Bewegung: stich (ANGRIFF_ERSATZ) */ Streitkolben: "hieb_kolben", /* 1.12.: Rückhand von links unten nach rechts oben; ohne die Bewegung: angriff */ Speer: "stich2h", Dolch: "stich", Zweihandschwert: "hieb2h", Bogen: "bogen", Kurzbogen: "bogen", Stab: "zauber_stab", Armbrust: "armbrust1h" };
+export const ANGRIFF_JE_ART: Record<string, string> = { Holzbeil: "angriff", Spitzhacke: "angriff", Einhandschwert: "hieb1h", /* 1.12.: seitlicher Hieb (Figuren, held4 „hieb1h“); ohne die Bewegung: stich (ANGRIFF_ERSATZ) */ Streitkolben: "hieb_kolben", /* 1.12.: Rückhand von links unten nach rechts oben; ohne die Bewegung: angriff */ Speer: "stich2h", Dolch: "stich", Zweihandschwert: "hieb2h", Bogen: "bogen", Kurzbogen: "bogen", Stab: "zauber_stab", Armbrust: "armbrust1h", Sense: "hieb_sense", Zauberbuch: "zauber_buch", Schildbogen: "bogen" };
 /** Figuren ohne eine Bewegung nehmen diese (vor der Startwaffen-Bewegung) */
-export const ANGRIFF_ERSATZ: Record<string, string> = { hieb1h: "stich", hieb_kolben: "angriff" };
+export const ANGRIFF_ERSATZ: Record<string, string> = { hieb1h: "stich", hieb_kolben: "angriff", hieb_sense: "hieb2h", zauber_buch: "zauber_stab" };
 /** Angriffsbewegung zu den angelegten Figurenebenen (die Waffe in der Hand) – oder null, wenn keine bekannte Waffe angelegt ist */
 export function angriffFuer(ebenen: string[]): string | null {
   for (const g of Object.values(GEGENSTAENDE)) if (g.platz === "waffe" && g.ebenen && g.ebenen.some((e) => ebenen.includes(e)) && ANGRIFF_JE_ART[g.art]) return ANGRIFF_JE_ART[g.art];

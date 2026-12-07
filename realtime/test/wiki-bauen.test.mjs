@@ -20,10 +20,11 @@ try {
   const W = join(ZIEL, "wiki"), da = (art, id) => existsSync(join(W, art, `${encodeURIComponent(id)}.html`));
   const fehlt = (art, ids) => ids.filter((id) => !da(art, id));
   /* Etappe 1 erst mit ETAPPE1_AN im Wiki (bauen.mjs): Schmuck (Hals/Ring) und Gründer-Pet */
-  const e1 = (id) => { const g = D.GEGENSTAENDE[id]; return !D.ETAPPE1_AN && (g.platz === "hals" || g.platz === "ring" || id === "pet_splitterfuchs"); };
+  const e1 = (id) => { const g = D.GEGENSTAENDE[id]; return !D.ETAPPE1_AN && (g.platz === "hals" || g.platz === "ring" || id === "pet_splitterfuchs" || NISCHE.includes(id)); };
+  const NISCHE = ["mondsichel", "wuestenwind", "arkanum", "eisenwacht_schildbogen"], NISCHE_BOSSE = ["sandfuerst", "turmmeister"]; /* Nischenwaffen und neue Bosse: erst mit Etappe 1 im Wiki */
   { const da = Object.keys(D.GEGENSTAENDE).filter(e1).filter((id) => existsSync(join(ZIEL, "wiki", "gegenstand", id + ".html"))); check(!da.length, `Etappe 1 noch nicht im Wiki (${Object.keys(D.GEGENSTAENDE).filter(e1).length} Einträge ausgeblendet)${da.length ? ": sichtbar " + da.join(", ") : ""}`); }
   { const l = fehlt("gegenstand", Object.keys(D.GEGENSTAENDE).filter((id) => !e1(id))); check(!l.length, `Jeder Gegenstand hat eine Seite (${Object.keys(D.GEGENSTAENDE).length})${l.length ? ": fehlt " + l.slice(0, 5).join(", ") : ""}`); }
-  { const ids = Object.entries(D.MONSTER).filter(([, M]) => !M.unsichtbar).map(([id]) => id), l = fehlt("gegner", ids); check(!l.length, `Jeder Gegner hat eine Seite (${ids.length})${l.length ? ": fehlt " + l.slice(0, 5).join(", ") : ""}`); }
+  { const ids = Object.entries(D.MONSTER).filter(([id, M]) => !M.unsichtbar && (D.ETAPPE1_AN || !NISCHE_BOSSE.includes(id))).map(([id]) => id), l = fehlt("gegner", ids); check(!l.length, `Jeder Gegner hat eine Seite (${ids.length})${l.length ? ": fehlt " + l.slice(0, 5).join(", ") : ""}`); }
   { const ids = D.QUESTS.filter((q) => !q.einsteiger).map((q) => q.id), l = fehlt("quest", ids); check(!l.length, `Jede Quest hat eine Seite (${ids.length})${l.length ? ": fehlt " + l.slice(0, 5).join(", ") : ""}`); }
   { const ids = Object.keys(D.LAEDEN), l = fehlt("laden", ids); check(!l.length, `Jeder Laden hat eine Seite (${ids.length})${l.length ? ": fehlt " + l.slice(0, 5).join(", ") : ""}`); }
   { const ids = D.BERUFE.map((b) => b.id), l = fehlt("beruf", ids); check(!l.length, `Jeder Beruf hat eine Seite (${ids.length})`); }
