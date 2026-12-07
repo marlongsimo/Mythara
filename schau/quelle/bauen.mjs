@@ -33,6 +33,7 @@ export const SZENEN = {
   heldeneditor: ["Heldeneditor (07.12.)", "Der Held entsteht: Geschlecht, Frisur, Bart, Haar- und Hautfarbe, Startwaffe – echte 3D-Helden des Spiels im Morgenlicht auf dem Markt der Waldmark, daneben die Auswahlkarte des Editors; Kamera kreist (Video „Was ist Riftmere?“, 07.12.).", 24, "film"],
   levelup: ["Level-Up groß (07.12.)", "Die Magierin erreicht auf dem Markt der Waldmark eine neue Stufe: Szepter hoch, Lichtsäule, wandernde Ringe, Funken und Glanz, Kamera zieht aus der Untersicht nach oben; mit ui=1 das große Stufen-Banner (Video „Was ist Riftmere?“, 07.12.).", 20, "film"],
   bankdialog: ["Bank, Gespräch und Questbuch (07.12.)", "Weidenhain: der Held tritt an den Bankschalter, das echte Bankfenster mit Rucksack und Reitern öffnet sich; dann spricht er an der Linde mit der Questgeberin Agnes (Gesprächskasten des Spiels, Antwortwahl) und nimmt die Quest „Der Wegstein“ an – das Questbuch zeigt sie (Video „Was ist Riftmere?“, 07.12.).", 39, "gemischt"],
+  npc_vergleich: ["NPCs alt und neu (Vorschau)", "Vorschau zur Umstellung aller NPCs auf den neuen Baukasten: die schon umgestellten und 13 wichtige Questgeber, jeweils alt (links) und neu (rechts) auf einer Bühne mit Namen und Dreieckszahl; Kamera fährt an den Reihen entlang (Vorschau 07.12., zur Freigabe durch den Nutzer).", 60, "film"],
   montur: ["Held in voller Montur", "Ein Held in der Löwenwacht mit mythischem Eidschwert und Sternenschild auf dem Marktplatz der Waldmark.", 19, "spiel"],
 };
 if (existsSync(Z + "js")) rmSync(Z + "js", { recursive: true });
