@@ -160,6 +160,7 @@ TESTS=(
   kraeuterkunde
   gegnerlast
   zdelta
+  film
   gegner-vorbereitet
   streifgebiete
   belohnung-wahl
