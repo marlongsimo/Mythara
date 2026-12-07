@@ -132,6 +132,9 @@ export class WeltKampf {
     /* Angriffsstil (v2): dem Server melden, beim Rechnen im Browser die Werte neu setzen */
     const sprint = () => { if (!this.vorbei) n.sende({ t: "sprint", an: AUSDAUER.an, wert: AUSDAUER.wert } as unknown as Parameters<Netz["sende"]>[0]); }; /* Sprint: Stand beim Betreten, danach jedes Umschalten */
     window.addEventListener("ez-sprint", sprint); this.hoerer.push(sprint); this.v1Weg.push(() => window.removeEventListener("ez-sprint", sprint)); sprint();
+    /* #212 Filmmodus: Befehle des Admins (Statisten) an den Server – der prüft die Rechte */
+    const film = (e: Event) => { const d = (e as CustomEvent<{ t?: string }>).detail; if (!this.vorbei && d && typeof d.t === "string" && d.t.startsWith("film_")) n.sende(d as unknown as Parameters<Netz["sende"]>[0]); };
+    window.addEventListener("ez-film-befehl", film); this.v1Weg.push(() => window.removeEventListener("ez-film-befehl", film));
     const stil = () => { if (this.vorbei) return; n.sende({ t: "auto", an: autoLesen() } as unknown as Parameters<Netz["sende"]>[0]); /* Autoangriff an/aus */
       if (n.art === "server") n.sende({ t: "stil", stil: stilJetzt() } as unknown as Parameters<Netz["sende"]>[0]); else hoer(); };
     if (this.stilHoerer) window.removeEventListener("ez-stil", this.stilHoerer); window.addEventListener("ez-stil", stil); this.stilHoerer = stil; if (n.art === "server") { stil(); n.sende({ t: "ausruestung", angelegt: inventar().angelegt } as unknown as Parameters<Netz["sende"]>[0]); } }

@@ -29,8 +29,22 @@ let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); i
   R.zeitlupe(0.25); check(M.zeitMal === 0.25, "Zeitlupe setzt nur den Darstellungstakt (zeitMal)"); R.zeitlupe(0); check(M.zeitMal === 0.05, "Zeitlupe begrenzt (mindestens 0,05)");
   const a = R.ausblenden({ hud: true, namen: true }); check(a.hud && a.namen && !a.chat && M.schilder.style.visibility === "hidden" && ev.at(-1).aus.hud, "ausblenden gibt den Stand zurück und meldet ihn; Namensschilder aus");
   R.fahrt([{ x: NaN }], 3); check(!ev.at(-1).fahrt || ev.at(-1).fahrt === false, "ungültige Wegpunkte werden ignoriert");
+  { const r = R.ausruestung({ waffe: "ritterschwert", kopf: "ritterschwert", brust: null }); check(r && r.waffe === "ritterschwert" && !("kopf" in r) && r.brust === null, "Ausrüstung zur Ansicht: nur passende Gegenstände je Platz (Schwert nicht auf dem Kopf), null = leer");
+    check(R.ausruestung(null) === null, "Ausrüstung zur Ansicht zurücknehmen"); R.ausruestung({ waffe: "ritterschwert" }); }
   R.aus(); check(!F.an && !F.frei && M.zeitMal === 1 && M.schilder.style.visibility === "" && !taste("w"), "Aus: alles zurück (Zeit normal, Namen sichtbar, Tasten wieder beim Helden)");
   window.dispatchEvent(new CustomEvent("ez-film-erlaubt", { detail: { erlaubt: false } })); R.an(); check(!F.an, "Freigabe entzogen → bleibt aus"); }
+/* 1b. Ausrüstung zur Ansicht und Statisten (Sim) */
+{ const { Sim, KARTEN, FEIN, setzeKarte, kampfwerte, startAusruestung, NULL_XP, DT, STATISTEN_MAX } = await import("./sim.gebaut.mjs");
+  setzeKarte(KARTEN.kreuzwald, FEIN); const s = Sim.welt(5, undefined, true); const h = s.nach(s.beitreten("schildwaechter", 0, { x: 112, y: 6 }, kampfwerte({ ...NULL_XP }, startAusruestung("schwert"), 0)));
+  const ids = s.statisten("bandit_dolch", { x: h.x + 3, y: h.y }, 3); check(ids.length === 3 && ids.every((id) => s.nach(id).statist), "3 Statisten erscheinen beim Helden");
+  check(s.statisten("bandit_dolch", h, 500).length + 3 <= STATISTEN_MAX && s.statisten("gibtsnicht", h, 1).length === 0, `höchstens ${STATISTEN_MAX} je Zone, unbekannte Art: keine`);
+  s.ev.length = 0; for (let i = 0; i < Math.round(5 / DT); i++) s.schritt(); check(ids.every((id) => !s.nach(id).zielId), "Statisten greifen nicht von sich aus an (keine Aggro)");
+  const z = s.nach(ids[0]), xp0 = JSON.stringify(h.xpNeu), b0 = s.besiegt; s.weltZeit = s.weltZeit || 1; s.ev.length = 0; s.zf = () => 0.999; h.kw.angriff.nah = 1e6; h.kw.waffe.schaden = [50, 50];
+  for (let i = 0; i < 5 && !z.tot; i++) s.treffen(h, z, { grund: 1, art: "nah" });
+  check(z.tot && s.besiegt === b0 && JSON.stringify(h.xpNeu) === xp0 && !s.ev.some((e) => ["beute", "erlegt", "beteiligt", "splitter", "ep", "boss"].includes(e.a)), "Statist besiegt: keine Beute, keine XP, kein Sieg, keine Splitter");
+  s.schritt(); check(!s.nach(ids[0]), "besiegter Statist verschwindet (kehrt nicht wieder)");
+  const st = s.nach(ids[1]); st.kw = undefined; h.lp = 1; delete s.zf; s.ev.length = 0; for (let i = 0; i < 10; i++) s.abziehen ? 0 : 0; s["abziehen"](h, 99, st); check(h.lp === 1 && !h.tot, "Statisten töten keinen Helden (bleibt bei 1 LP)");
+  check(s.statistenWeg() >= 1 && (s.schritt(), !s.wesen.some((w) => w.statist && !w.tot)), "statistenWeg: alle weg"); }
 /* 2. Server: Freigabe nur für Admins */
 { const A = "00000000-0000-0000-0000-00000000a001", B = "00000000-0000-0000-0000-00000000b002", NUTZER = { ["tok_anna_" + "x".repeat(30)]: A, ["tok_ben__" + "x".repeat(30)]: B }, NAME = { [A]: "Anna", [B]: "Ben" };
   const wer = (u) => (/user_id=eq\.([^&]+)/.exec(u) || [])[1];
@@ -48,5 +62,12 @@ let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); i
   try { const a = await spieler("tok_anna_" + "x".repeat(30)), b = await spieler("tok_ben__" + "x".repeat(30)); await new Promise((r) => setTimeout(r, 2500));
     check(a.alle.some((m) => m.t === "ich") && a.alle.some((m) => m.t === "film" && m.erlaubt === true), "Admin (Anna, in rpg_admins) bekommt { t: \"film\", erlaubt: true }");
     check(b.alle.some((m) => m.t === "ich") && !b.alle.some((m) => m.t === "film"), "kein Admin (Ben): keine Freigabe");
-    a.ws.close(); b.ws.close(); } finally { srv.kill(); sb.close(); } }
+    const zone = (token) => new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8992/?kampf=welt_osthof&ort=welt_osthof&lx=70.5&ly=14.5", { origin: "http://localhost:8765" }), Z = { ws, w: [] };
+      ws.on("message", (r) => { const m = JSON.parse(String(r)); if (m.t === "z") Z.w = m.z.w; }); ws.on("open", () => { ws.send(JSON.stringify({ t: "anmeldung", token, geraet: "test-" + token.slice(4, 8) })); fertig(Z); }); });
+    const za = await zone("tok_anna_" + "x".repeat(30)), zb = await zone("tok_ben__" + "x".repeat(30)); await new Promise((r) => setTimeout(r, 2500));
+    const zahl = (Z) => Z.w.filter((e) => e[1] === 0 && e[2] === "bandit_dolch").length, a0 = zahl(za);
+    zb.ws.send(JSON.stringify({ t: "film_statisten", art: "bandit_dolch", anzahl: 4 })); await new Promise((r) => setTimeout(r, 800)); check(zahl(za) === a0, "kein Admin (Ben): Statisten-Befehl wirkt nicht");
+    za.ws.send(JSON.stringify({ t: "film_statisten", art: "bandit_dolch", anzahl: 4 })); await new Promise((r) => setTimeout(r, 800)); check(zahl(za) === a0 + 4, `Admin (Anna): 4 Statisten erscheinen (${a0} → ${zahl(za)})`);
+    za.ws.send(JSON.stringify({ t: "film_statisten_weg" })); await new Promise((r) => setTimeout(r, 800)); check(zahl(za) === a0, "Admin: Statisten wieder weg");
+    za.ws.close(); zb.ws.close(); a.ws.close(); b.ws.close(); } finally { srv.kill(); sb.close(); } }
 console.log(f ? `\n${f} Fehler` : "\nAlles grün"); process.exit(f ? 1 : 0);
