@@ -6,6 +6,8 @@
  * Startausrüstung bewusst schwach, aber klar verschieden: Upgrades sollen sich deutlich bemerkbar machen, die Heldenwerte zählen von Anfang an.
  */
 import { etappeIrgendwo } from "./etappen";
+import { ETAPPE1_AN } from "./etappe1";
+import type { SpezialId } from "./spezial";
 import { Startwaffe } from "./aussehen";
 import { NAMEN_AUS_DATENBLAETTERN } from "./gegenstand_namen";
 import { BILDER_AUS_FABRIK } from "./gegenstand_bilder";
@@ -31,6 +33,7 @@ export interface WaffenWerte { art: Art; /** Mehr Schaden gegen eine Gegnerfamil
 /** platz fehlt: nicht anlegbar (Währung, Questgegenstand). stapel: so viele passen in ein Rucksackfach (mit Zähler). modell3d: 3D-Modell am Boden. symbol: Bild im Rucksack ohne Figurenebene */
 export interface Gegenstand { id: string; name: string; platz?: Platz; art: string; seltenheit: Seltenheit; ebenen?: string[]; waffe?: WaffenWerte; abwehr?: Record<Art, number>; /** Boni von Rüstung/Schmuck auf Trefferwert und Max Hit (v3: die Ausrüstung zählt gesamt) */ bonus?: { geschick?: number; staerke?: number; fernAngriff?: number; fernStaerke?: number; genau?: number; magieStaerke?: number; /** #160: Magieschaden in Prozent (Max Hit der Magie × (1 + p/100)) */ magieSchaden?: number }; text: string;
   /** #151 Waffen der Stufe 70: passive Fähigkeit, solange die Waffe Ladungen hat (chance je Treffer) – geladen wird sie mit 1 Splitter je Ladung, Laden bindet sie */ passiv?: Passiv;
+  /** Etappe 2: Spezialangriff der Waffe (shared/spezial.ts) – nur geladen, über den Spezial-Knopf */ spezial?: SpezialId;
   /** nicht tauschbar (Questgegenstände) */ untauschbar?: boolean; /** Grundwert in Splittern für den Trödler (#88), wenn kein Laden ihn führt */ wert?: number;
   /** A3 Tod (shared/tod.ts): interner Wert für „die 5 wertvollsten“, wo es keinen Ladenwert gibt (Rohstoffe) – trägt Integration ein */ todWert?: number;
   /** #180: einmalige Reise (Wachtsiegel): benutzen verbraucht den Gegenstand und versetzt an diese Stelle (Weltfelder, Region) */ reise?: { x: number; y: number; region: string; text?: string }; stapel?: number; modell3d?: string; symbol?: "kristall" | "pergament" | "trank" | "trankrot"; /** Bild im Rucksack (freigestelltes Bild statt Figurenebene) */ bild?: string; /** zum Anlegen nötiges Skill-Level (Balancing 23.11.2026) */ anforderung?: { skill: AnfSkill; level: number }; /** belegt Waffe und Nebenhand (kein Schild) */ zweihand?: boolean; /** Verbrauch: Trank (VERBRAUCH[trank]) – im Rucksack trinken */ trank?: string }
@@ -270,10 +273,25 @@ export const SETS: Record<string, SetBonus> = {
 export const aktiveSets = (angelegt: (string | undefined)[]) => Object.values(SETS).filter((s) => s.teile.every((t) => angelegt.includes(t)));
 /** Heilung durch den Set-Bonus für einen Treffer (zufall: 0..1, z. B. Math.random()); 0 bei Schaden 0 oder ohne Glück */
 export const setHeilung = (s: SetBonus, schaden: number, zufall: number) => (s.heilung && schaden > 0 && zufall < s.heilung.chance ? Math.round(schaden * s.heilung.anteil) : 0);
+/* Nischenwaffen Stufe 40–55 (Nutzer 03.12./07.12., Konzept doku/konzepte/waffen-spezial.md auf claude/konzept; Etappe 1, nur mit dem Schalter je Welt – die Drops stehen in config.ts).
+   Werte vorläufig (zwischen Hartwigs Eibenbogen/Lindenstab, Stufe 30, und den Stufe-70-Waffen); Modelle vom Nutzer, Handy-Fassung rund 500 Dreiecke (fabrik/assets/waffe.*).
+   Mondsichel: kein Spezialangriff, stattdessen +25 % Max Hit gegen Untote und Rabenkreaturen (gegen: untot = Rabenorden, Grabwächter, Wiedergänger …; gebein = Knochenwächter, Moorleiche, Knochenfürst; rabe = Novizen, Moorraben, Federmutter). */
+GEGENSTAENDE.mondsichel = { id: "mondsichel", name: "Mondsichel", platz: "waffe", art: "Sense", seltenheit: "episch", zweihand: true, ebenen: ["waffe.sense.mondsichel"],
+  anforderung: { skill: "staerke", level: 40 }, waffe: { art: "nah", ticks: 4, reich: 1, geschick: 34, staerke: 40, gegen: { untot: 0.25, rabe: 0.25, gebein: 0.25 } },
+  text: "Eine lange Sense mit bleicher Klinge, die im Mondlicht schimmert. Untote und Rabenkreaturen fürchten sie – +25 % gegen sie." };
+GEGENSTAENDE.wuestenwind = { id: "wuestenwind", name: "Wüstenwind", platz: "waffe", art: "Speer", seltenheit: "episch", zweihand: true, ebenen: ["waffe.speer.wuestenwind"],
+  anforderung: { skill: "geschick", level: 50 }, waffe: { art: "nah", ticks: 4, reich: 2, geschick: 44, staerke: 48 }, spezial: "wirbelwind",
+  text: "Der Speer des Sandfürsten, vom Wind der Glutsande geschliffen. Spezialangriff Wirbelwind: der Speer kreist, dann folgen zwei Stöße." };
+GEGENSTAENDE.arkanum = { id: "arkanum", name: "Arkanum", platz: "waffe", art: "Zauberbuch", seltenheit: "episch", ebenen: ["waffe.buch.arkanum"],
+  anforderung: { skill: "magie", level: 55 }, waffe: { art: "magie", ticks: 5, reich: 7, flug: 13, genau: 22, magieStaerke: 212 }, spezial: "arkansiegel",
+  text: "Das Zauberbuch des Turmmeisters. Spezialangriff Arkan-Siegel: das Ziel wehrt Magie 8 Sekunden lang um 10 % schlechter ab." };
+GEGENSTAENDE.eisenwacht_schildbogen = { id: "eisenwacht_schildbogen", name: "Eisenwacht-Schildbogen", platz: "waffe", art: "Schildbogen", seltenheit: "episch", ebenen: ["waffe.bogen.eisenwacht"],
+  anforderung: { skill: "fernkampf", level: 55 }, waffe: { art: "fern", ticks: 4, reich: 6, flug: 18, fernAngriff: 50, fernStaerke: 56 }, spezial: "eisenschuss",
+  text: "Ein Bogen mit eisernem Schild am Griff, Tjark Söldes Erbe. Spezialangriff Eisenschuss: trifft er, steigt deine Abwehr 15 Sekunden lang um den verursachten Schaden." };
 /** Angriffsbewegung der 3D-Figur je Waffenart (nur Darstellung – der Kampf rechnet weiter mit dem Ausrüstungssatz der Startwaffe) */
-export const ANGRIFF_JE_ART: Record<string, string> = { Holzbeil: "angriff", Spitzhacke: "angriff", Einhandschwert: "hieb1h", /* 1.12.: seitlicher Hieb (Figuren, held4 „hieb1h“); ohne die Bewegung: stich (ANGRIFF_ERSATZ) */ Streitkolben: "hieb_kolben", /* 1.12.: Rückhand von links unten nach rechts oben; ohne die Bewegung: angriff */ Speer: "stich2h", Dolch: "stich", Zweihandschwert: "hieb2h", Bogen: "bogen", Kurzbogen: "bogen", Stab: "zauber_stab", Armbrust: "armbrust1h" };
+export const ANGRIFF_JE_ART: Record<string, string> = { Holzbeil: "angriff", Spitzhacke: "angriff", Einhandschwert: "hieb1h", /* 1.12.: seitlicher Hieb (Figuren, held4 „hieb1h“); ohne die Bewegung: stich (ANGRIFF_ERSATZ) */ Streitkolben: "hieb_kolben", /* 1.12.: Rückhand von links unten nach rechts oben; ohne die Bewegung: angriff */ Speer: "stich2h", Dolch: "stich", Zweihandschwert: "hieb2h", Bogen: "bogen", Kurzbogen: "bogen", Stab: "zauber_stab", Armbrust: "armbrust1h", Sense: "hieb_sense", Zauberbuch: "zauber_buch", Schildbogen: "bogen" };
 /** Figuren ohne eine Bewegung nehmen diese (vor der Startwaffen-Bewegung) */
-export const ANGRIFF_ERSATZ: Record<string, string> = { hieb1h: "stich", hieb_kolben: "angriff" };
+export const ANGRIFF_ERSATZ: Record<string, string> = { hieb1h: "stich", hieb_kolben: "angriff", hieb_sense: "hieb2h", zauber_buch: "zauber_stab" };
 /** Angriffsbewegung zu den angelegten Figurenebenen (die Waffe in der Hand) – oder null, wenn keine bekannte Waffe angelegt ist */
 export function angriffFuer(ebenen: string[]): string | null {
   for (const g of Object.values(GEGENSTAENDE)) if (g.platz === "waffe" && g.ebenen && g.ebenen.some((e) => ebenen.includes(e)) && ANGRIFF_JE_ART[g.art]) return ANGRIFF_JE_ART[g.art];

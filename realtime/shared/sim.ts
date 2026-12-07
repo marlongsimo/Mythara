@@ -22,6 +22,7 @@ import { JAGD_XP_MAL } from "./jagdxp";
 /** Teleport-Streuung: so weit (Felder) sucht ankunftStreuen ein freies Feld, wenn der Bereich 4 × 6 blockiert ist */
 export const STREU_SUCHE = 12;
 import { PASSIVE, SEELENBRAND, type PassivId } from "./gegenstaende"; /* #151 */
+import { SPEZIAL, SPEZ_KOSTEN, SPEZ_PLUS, SPEZ_ALLE_S, SPEZ_GENAU, type SpezialId } from "./spezial"; /* Etappe 2 */
 import { ansageFelder, phaseBei, INSTANZ_LEER, ANSAGE_VORLAUF, QUEST_STAERKE, BOSS_BEUTE_ANTEIL, STREIF_ANTEIL, SCHWAECHE, type BossFassung, type Ansage, type Ruf, type BossDef, type InstanzDef, type InstanzGegner } from "./boss";
 
 /** Max Hit × (1 + Bonus); der Bruchteil wird zur Chance auf +1 (sonst verpufft der Bonus bei kleinen Max Hits: 3 × 1,15 → 3) */
@@ -36,12 +37,13 @@ export type Eingabe =
   | { t: "modus" }                           // Kippschalter: zwischen erster und zweiter Waffe wechseln
   | { t: "halt" }
   | { t: "sprint"; an: boolean; wert?: number }  // Sprint an/aus (eigener Held, Kampfregeln v2); wert: Ausdauer in Prozent beim Betreten (nur einmal übernommen)
+  | { t: "spezial"; an: boolean }               // Etappe 2: Spezialangriff für den nächsten Angriff markieren (an) oder zurücknehmen
   | { t: "neu" };
 
 interface Dauer { t: number; jeSek: number; von: number; art: "blut" | "gift" | "brand" }
 /** Boss-Baukasten: Stand eines Bosskampfes (Phase, Grundangriffe und Sekunden seit der letzten Ansage, benutzte Heilorte „Phase:Nr“, Beginn des Kampfes) */
 interface BossLauf { phase: number; angriffe: number; t: number; heil: Record<string, number>; seit?: number; /** Schweben bis zu dieser Simulationszeit */ schwebBis?: number; /** eingegraben bis (BossPhase.eingraben) */ grabBis?: number; /** #160: nach dem Sturzflug am Boden bis */ bodenBis?: number; /** #175: Schwächefenster bis */ schwachBis?: number; /** #178: Sekunden je Ansage nach sek (Index in der Phase) – jede hat ihren eigenen Zähler */ tJe?: Record<number, number> }
-interface Spec { /** #151: der Nachhall selbst (löst keine Passive aus) */ nachhall?: boolean; grund: number; min?: number; /* Höchst- und Mindestschaden; ohne min: FAEHIG_MIN × grund */ art: Schadensart; flaeche?: boolean; wucht?: boolean; sicher?: boolean; mal?: number; untot?: number; nach?: string } // sicher: kein Trefferwurf (räumlich getroffen)
+interface Spec { /** #151: der Nachhall selbst (löst keine Passive aus) */ nachhall?: boolean; grund: number; min?: number; /* Höchst- und Mindestschaden; ohne min: FAEHIG_MIN × grund */ art: Schadensart; flaeche?: boolean; wucht?: boolean; sicher?: boolean; mal?: number; untot?: number; nach?: string; /** Etappe 2: Spezialangriff dieses Treffers */ spezial?: SpezialId } // sicher: kein Trefferwurf (räumlich getroffen)
 /** #122/#130: Gegner weiter als so viele Felder von jedem Helden ruhen (werden nicht gerechnet); jeder Spieler sieht Wesen bis SICHT_WEIT Felder */
 /** #143 Streifgebiet: so weit (Felder) liegt das nächste Ziel höchstens, Pause dazwischen (s) */
 /** Folge.angriff: so lange (s) ohne Ziel, dann geht der Gegner */
@@ -68,8 +70,9 @@ export interface Wesen { cdS: number; ladeT: number; ladeX: number; ladeY: numbe
   /** Boss-Baukasten: Stand des Kampfes; laufende Ansage (Rest in s, Felder, Angriff); Trinken am Heilort (Rest in s, Anteil des Lebens) */ boss?: BossLauf; ansage?: { t: number; felder: [number, number][]; a: Ansage; /** #175: wer bei der Ansage in der Gefahrenzone stand */ drin?: number[]; /** #178: Schaden während der Ansage (Unterbrechen) */ getroffen?: number }; trinkT?: number; trinkN?: number;
   /** #102: unangreifbar bis (Simulationszeit: Flackern, Eingraben des Bosses); Flackern-Takt; eingegraben (Sand-Auftauchen, nicht im Zustand) und die laufende Ansage dazu */ weg0?: number; flackerT?: number; /** Heiler: Zeit seit dem letzten Heilen */ heilT?: number; vergraben?: boolean; auftauchen?: { t: number; x: number; y: number };
   /** Stilwechsel (MonsterDef.stile): der laufende Stil und seine Zeit; Verkleidung: was der Held angelegt hat (setzt der Server, MonsterDef.friedlichMit) */ stil?: number; stilT?: number; angelegt?: string[];
-  /** Türen: für diesen Helden gesperrte Felder (Rechenfelder x0, y0, x1, y1) mit Text; wann zuletzt gemeldet */ sperren?: { f: number[]; t: string }[]; sperrZ?: number ;
-  /** #212 Filmmodus: Statist eines Admins – keine Beute, keine XP, kein Sieg, zählt nirgends; tötet keinen Helden */ statist?: boolean }
+  /** Türen: für diesen Helden gesperrte Felder (Rechenfelder x0, y0, x1, y1) mit Text; wann zuletzt gemeldet */ sperren?: { f: number[]; t: string }[]; sperrZ?: number;
+  /** #212 Filmmodus: Statist eines Admins – keine Beute, keine XP, kein Sieg, zählt nirgends; tötet keinen Helden */ statist?: boolean;
+  /** Spezialangriff (shared/spezial.ts, Etappe 1): Energie 0–100, nächster Angriff markiert, Sekunden seit dem letzten Zuwachs; Verteidigung gesenkt bis (Rest in s, Steingolembogen) */ spezE?: number; spezMark?: boolean; spezT?: number; senkT?: number; /** Arkan-Siegel: Magie-Abwehr gesenkt, Rest in s */ mrSenkT?: number; /** Eisenschuss: Abwehrzuwachs (alle Arten) und Rest in s */ abwehrPlus?: number; abwehrPlusT?: number }
 export interface Geschoss { id: number; x: number; y: number; zielId: number; zx: number; zy: number; tempo: number; von: number; spec: Spec; knall: number; art: string }
 export type Ereignis = { a: "schaden"; id: number; n: number; art?: string } | { a: "null"; id: number } | { a: "block"; id: number } | { a: "heil"; id: number; n: number } | { a: "hieb"; id: number } | { a: "aushol"; id: number; t: number } | { a: "ep"; x: number; y: number; n: number; id?: number } | { a: "stufe"; id: number; s: number } | { a: "schleuse"; x: number; y: number } | { a: "auftauchen"; id: number; x: number; y: number } | { a: "blinzeln"; id: number; x: number; y: number } | { a: "aufstehen"; id: number; x: number; y: number } | { a: "laden"; id: number; x: number; y: number; r: number; t: number } | { a: "speien"; id: number; x: number; y: number; r: number } | { a: "anlegen"; id: number; t: number }
   /* Boss-Baukasten und Instanzen (shared/boss.ts): Felder leuchten t Sekunden vorher; neue Phase; trinkt/heilt; Boss besiegt (alle, die Schaden gemacht haben, Kampfdauer); Welle einer Kopie gefallen */
@@ -77,7 +80,7 @@ export type Ereignis = { a: "schaden"; id: number; n: number; art?: string } | {
   | { a: "flackern"; id: number; t: number } | { a: "eingraben"; id: number; t: number } | { a: "boee"; id: number; t: number }
   | { a: "schweben"; id: number; t: number } | { a: "landen"; id: number; text?: string } | { a: "stil"; id: number; nr: number; name?: string; text?: string }
   | { a: "boss"; typ: string; ids: number[]; sek: number } | { a: "welle"; instanz: string; nr: number; fertig: boolean }
-  | { a: "knall"; x: number; y: number; r: number; farbe: string } | { a: "erlegt"; typ: string; besitzer: number } | { a: "beteiligt"; typ: string; ids: number[]; x: number; y: number } | { a: "treffer"; typ: string; von: number; art: string } | { a: "beute"; x: number; y: number; besitzer: number; /** Gegenstand, Anzahl, Bedingung (nur wenn der Bezwinger sie erfüllt – prüft der Server) */ g: [string, number, string?][] } | { a: "tot"; id: number } | { a: "splitter"; x: number; y: number; n: number } | { a: "stoss"; id: number } | { a: "text"; id: number; t: string };
+  | { a: "knall"; x: number; y: number; r: number; farbe: string } | { a: "erlegt"; typ: string; besitzer: number } | { a: "beteiligt"; typ: string; ids: number[]; x: number; y: number } | { a: "treffer"; typ: string; von: number; art: string } | { a: "beute"; x: number; y: number; besitzer: number; /** Gegenstand, Anzahl, Bedingung (nur wenn der Bezwinger sie erfüllt – prüft der Server) */ g: [string, number, string?][] } | { a: "tot"; id: number } | { a: "splitter"; x: number; y: number; n: number } | { a: "stoss"; id: number } | { a: "text"; id: number; t: string } | { a: "spezial"; id: number; s: SpezialId; anim: string } | { a: "ranken"; id: number; t: number } | { a: "bruch"; id: number; t: number };
 /* Merkmale je Wesen im Zustand, als Bits */
 export const BIT = { bollwerk: 1, betaeubt: 2, langsam: 4, dauer: 8, mal: 16, schild: 32, aushol: 64, schutz: 128 };
 /** Essen und Trinken im Kampf (Wunsch des Nutzers 1.12., wie im Genre üblich): kostet so viele Kampf-Ticks – der nächste Angriff verschiebt sich, das Ziel bleibt */
@@ -86,7 +89,7 @@ export const ESSEN_TICKS = 3;
 export function angriffVerzoegern(w: Wesen, ticks = ESSEN_TICKS): void { w.cdA = Math.max(w.cdA, ticks * KAMPF_TICK - DT / 2); }
 export interface Zustand { tick: number; phase: "lauf" | "sieg"; zeit: number; splitter: number; besiegt: number; monster: number;
   w: Array<[number, number, string, number, number, number, number, number, number, number, number, number, number]>; // id, held, typ, team, x, y, blick, lp, max, bits, tot, schutz, modus
-  g: Array<[number, number, number, string]>; b?: Array<[number, number, number, number]>; /* Beute am Boden: id, x, y, Anzahl */ ev: Ereignis[]; st?: Record<string, [number, number]>; sl?: [number, number, number, number]; pr?: number; /* Herausforderung: 0 läuft, 1 geschafft, 2 verfehlt */ /* Schleuse: x, y, offen (1/0), Fortschritt beim Schließen 0–1 */ /* Stufe und Erfahrung je Held im Team */ ich: { id: number; cdQ: number; cdE: number; cdR: number; zielId: number; wieder: number; modus: number; stufe?: number; ep?: number; /** Kampfregeln v2: Skill-XP gesamt und Angriffsstil (0, 1 = Normal, 2) */ xp?: SkillXp; stil?: number; /** Sprint: Ausdauer in Prozent, an (1/0) */ ausdauer?: [number, number] } }
+  g: Array<[number, number, number, string]>; b?: Array<[number, number, number, number]>; /* Beute am Boden: id, x, y, Anzahl */ ev: Ereignis[]; st?: Record<string, [number, number]>; sl?: [number, number, number, number]; pr?: number; /* Herausforderung: 0 läuft, 1 geschafft, 2 verfehlt */ /* Schleuse: x, y, offen (1/0), Fortschritt beim Schließen 0–1 */ /* Stufe und Erfahrung je Held im Team */ ich: { id: number; cdQ: number; cdE: number; cdR: number; zielId: number; wieder: number; modus: number; stufe?: number; ep?: number; /** Kampfregeln v2: Skill-XP gesamt und Angriffsstil (0, 1 = Normal, 2) */ xp?: SkillXp; stil?: number; /** Sprint: Ausdauer in Prozent, an (1/0) */ ausdauer?: [number, number]; /** Etappe 2: Spezialenergie (0–100), nächster Angriff markiert (1), Waffe kann Spezial (1) */ spez?: [number, number, number] } }
 
 export class Sim {
   tick = 0; zeit = 0; phase: "lauf" | "sieg" = "lauf"; splitter = 0; besiegt = 0; monsterZahl = 0;
@@ -142,6 +145,9 @@ export class Sim {
   private wegZu(a: Punkt, b: Punkt): Punkt[] { return weg(a, b, 0.3, this.felder); }
   /** Folge.angriff (E3, Tjark): ein Gegner erscheint an dieser Stelle und greift diesen Helden an; er kehrt nach dem Kampf nicht wieder und geht,
    *  wenn er EINMAL_WEG Sekunden kein Ziel hat */
+  /** Etappe 1: einen Gegner an Weltfeld (x, y) hinstellen wie die Lager der Karte (die Welt hat ihn nur dort, wo Etappe 1 gilt; shared/etappe1_gegner.ts). Zurück: seine Kennung (0: unbekannte Art) */
+  etappeGegner(art: string, x: number, y: number): number { if (!MONSTER[art]) return 0; const p0 = { x: x - this.ursprung[0], y: y - this.ursprung[1] }, p = this.felder ? mitte(p0) : p0, m = this.neu(false, art, 1, p, true, 0);
+    if (this.eigeneWerte) m.lp = m.max = MONSTER[art].lp; m.heim = { x: p.x, y: p.y }; return m.id; }
   /** #212 Filmmodus: Statisten (Gegner) um p0 – ohne Beute, XP und Wertung; verschwinden nach dem Tod. Zurück: ihre Kennungen */
   statisten(art: string, p0: Punkt, anzahl: number): number[] { if (!MONSTER[art] || MONSTER[art].boss || BOSSE[art]) return []; const ids: number[] = [];
     for (let i = 0; i < Math.max(1, Math.min(STATISTEN_MAX, Math.floor(anzahl) || 1)); i++) { const a = (i / Math.max(1, anzahl)) * 2 * Math.PI, q = naechstFrei({ x: p0.x + Math.cos(a) * (2 + i * 0.4), y: p0.y + Math.sin(a) * (2 + i * 0.4) }), p = this.felder ? mitte(q) : q;
@@ -194,8 +200,8 @@ export class Sim {
     for (const [dx, dy] of [r, [r[0], 0], [0, r[1]]] as [number, number][]) if ((dx || dy) && schrittFrei(ok, i, j, dx, dy)) return { x: i + dx + 0.5, y: j + dy + 0.5 };
     return null; }
   /** Einen schon vorhandenen Helden auf die Kampfregeln v1 stellen (Rechnen im Browser: der Held entsteht dort mit der Simulation) */
-  heldV1(id: number, kw: Kampfwerte): void { const w = this.nach(id); if (!w || !w.held) return; w.kw = kw; w.ausdauer = w.ausdauer || new Ausdauer(); w.xpNeu = { ...NULL_XP }; w.stufe = kw.heldenlevel; w.max = kw.max; w.lp = kw.max; }
-  eigeneWerte = false; /** #212 Admin-Welt (Filmstudio): nichts zählt – keine Beute, XP, Splitter, Siege; Helden fallen nicht unter 1 LP */ ohneWertung = false; /** Admin-Welt mit eigenem Spielstand (Migration 061): Helden fallen nicht unter 1 LP, sonst zählt alles (im Admin-Stand) */ keinTod = false; /** in diesem Rechenschritt beginnt ein Kampf-Tick (alle 0,5 s) */ aufTick = true;
+  heldV1(id: number, kw: Kampfwerte): void { const w = this.nach(id); if (!w || !w.held) return; w.kw = kw; w.ausdauer = w.ausdauer || new Ausdauer(); if (w.spezE === undefined) w.spezE = 100; w.xpNeu = { ...NULL_XP }; w.stufe = kw.heldenlevel; w.max = kw.max; w.lp = kw.max; }
+  eigeneWerte = false; /** #212 Admin-Welt (Filmstudio): nichts zählt – keine Beute, XP, Splitter, Siege; Helden fallen nicht unter 1 LP */ ohneWertung = false; /** Admin-Welt mit eigenem Spielstand (Migration 061): Helden fallen nicht unter 1 LP, sonst zählt alles (im Admin-Stand) */ keinTod = false; /** Spezialangriffe an (Server: je Welt, Etappe 1) */ spezialAn = false; /** in diesem Rechenschritt beginnt ein Kampf-Tick (alle 0,5 s) */ aufTick = true;
   /** Ein Spieler betritt die Welt mit seinem Helden und dessen Erfahrung. Zurück: Kennung des Helden. */
   /** Teleport-Ankunft streuen (Schutz gegen Bots, Nutzer 02.12.): ein zufälliges Feld im Bereich 4 × 6 Felder um p (Spalten −2 … +1, Zeilen −3 … +2 um das Feld von p),
    *  begehbar (kein Fels, kein Wasser, keine Wand), von keinem Wesen belegt, außer Reichweite aller Gegner (ihre Aggro-Reichweite + 1 Feld). Ist der Bereich blockiert,
@@ -214,7 +220,7 @@ export class Sim {
     const p = wo && Number.isFinite(wo.x) && Number.isFinite(wo.y) ? naechstFrei({ x: Math.max(0.5, Math.min(KB - 0.5, wo.x)), y: Math.max(0.5, Math.min(KH - 0.5, wo.y)) }) : null; /* wo: dort hinein, wo man in der Welt steht */
     const w = this.neu(true, typ, 0, p || START[n % START.length] || START[0], false);
     w.ep = Math.max(0, ep); w.stufe = stufeAusEp(w.ep); w.max = Math.round(HELDEN[typ].lp * (1 + STUFENBONUS(w.stufe).lp)); w.lp = w.max;
-    if (kw) { w.kw = kw; w.xpNeu = { ...NULL_XP }; w.stufe = kw.heldenlevel; w.max = kw.max; w.lp = w.max; w.ausdauer = new Ausdauer(); } return w.id; }
+    if (kw) { w.kw = kw; w.xpNeu = { ...NULL_XP }; w.stufe = kw.heldenlevel; w.max = kw.max; w.lp = w.max; w.ausdauer = new Ausdauer(); w.spezE = 100; } return w.id; }
   /** Jagdauftrag des Helden setzen (typ: Gegnerart, undefined: keiner) – der Server ruft es beim Betreten und bei jeder Änderung */
   jagdSetzen(id: number, typ?: string): void { const w = this.nach(id); if (w && w.held) w.jagdTyp = typ; }
   /** Kampfregeln v1: Ausrüstung oder Skills haben sich geändert – Werte neu setzen (Leben im selben Verhältnis) */
@@ -314,6 +320,7 @@ export class Sim {
     else if (e.t === "auto") { h.auto = e.an !== false; }
     else if (e.t === "halt") { h.pfad = []; h.zielId = 0; h.rx = 0; h.ry = 0; }
     else if (e.t === "sprint") { if (!h.ausdauer) return; if (!h.ausdauerDa && zahl(e.wert)) { h.ausdauer.wert = Math.max(0, Math.min(100, e.wert as number)); h.ausdauerDa = true; } h.ausdauer.setzen(e.an === true); }
+    else if (e.t === "spezial") { if (!this.spezialAn || !h.kw) return; h.spezMark = e.an === true && this.spezialBereit(h); }
     else if (e.t === "faehig") { if (h.kw) return; /* v1: keine Fähigkeiten */ if ((e.taste !== "q" && e.taste !== "e" && e.taste !== "r") || !zahl(e.x) || !zahl(e.y)) return; this.faehigkeit(h, e.taste, { x: e.x, y: e.y }); }
   }
   private wechsel(w: Wesen): void { if (w.cdM > 0 || w.aushol > 0 || w.betaeubt > 0) return; w.modus = w.modus ? 0 : 1; w.cdM = K.WECHSEL; w.zielId = 0; w.cdA = Math.max(w.cdA, 0.25); }
@@ -388,8 +395,10 @@ export class Sim {
     const wurf = (!s.sicher || Boolean(von.kw || z.kw)) && K.TREFFERWURF; /* v1: jeder Angriff würfelt */
     if (wurf) {
       const v2a = this.v2Von(von), v2z = this.v2Von(z), V2a = v2a ? gegnerWerte(v2a, s.art as Art) : undefined, V2z = v2z ? gegnerWerte(v2z, "nah") : undefined; /* v3: Gegner nach denselben Regeln wie die Helden (Skills + Ausrüstung) */
-      const a = von.kw ? von.kw.angriff[s.art as Art] : V2a ? V2a.treffer / (z.kw ? 1 : 64) /* gegen alte Heldentypen ohne Skills: OSRS-Wurf auf die alte Skala */ : (von.held ? HELDEN[von.typ].angriff : MONSTER[von.typ].angriffswert)[s.art] + (z.kw ? 0 : SB(von).angriff);
+      let a = von.kw ? von.kw.angriff[s.art as Art] : V2a ? V2a.treffer / (z.kw ? 1 : 64) /* gegen alte Heldentypen ohne Skills: OSRS-Wurf auf die alte Skala */ : (von.held ? HELDEN[von.typ].angriff : MONSTER[von.typ].angriffswert)[s.art] + (z.kw ? 0 : SB(von).angriff);
       let d = z.kw ? z.kw.abwehr[s.art as Art] : V2z ? (V2z.abwehr[s.art as Art] ?? 0) / (von.kw ? 1 : 64) : this.wert(z).abwehr[s.art] + (von.kw ? 0 : SB(z).abwehr); if (s.art === "magie") d += (z.mrPlusT > 0 ? K.SCHUTZKREIS.magie : 0) + (z.held && this.freunde(z).some((o) => o.typ === "lichtbringer" && abstand(o, z) <= K.BEISTAND.radius) ? K.BEISTAND.magie : 0); else if (z.bruchT > 0) d -= K.DURCHBRECHEN.abwehr;
+      if (s.spezial) a *= SPEZ_GENAU; /* Etappe 2: Spezialangriff +15 % Trefferwert (relativ) */ if (z.senkT && z.senkT > 0) d *= 1 - (SPEZIAL.bruch.senkung || 0); /* Steingolembogen: alle Verteidigungen −15 % */
+      if (s.art === "magie" && z.mrSenkT && z.mrSenkT > 0) d *= 1 - (SPEZIAL.arkansiegel.magieSenkung || 0); /* Arkanum: Magie-Abwehr −10 % */ if (z.abwehrPlusT && z.abwehrPlusT > 0 && z.abwehrPlus) d += z.abwehrPlus; /* Eisenwacht: Abwehr + verursachter Schaden */
       if (z.abwehrMal !== undefined) d *= z.abwehrMal; /* #160: Quest-Fassung leichter zu treffen */
       d = Math.max(0, d) / (1 - minder); // ein Block von 60 % heißt: der Verteidigungswurf reicht 2,5-mal so hoch
       const v1 = Boolean(von.kw || z.kw); /* v1: Angriffswurf Zufall(0, Angriff) gegen Blockwurf Zufall(0, Verteidigung); Blockwurf ≥ Angriffswurf → geblockt */
@@ -400,6 +409,7 @@ export class Sim {
     const fam = !z.held && MONSTER[z.typ] ? (MONSTER[z.typ] as { familie?: string }).familie : undefined, gegen = von.kw && von.kw.waffe.gegen && fam ? von.kw.waffe.gegen[fam] || 0 : 0; /* Waldsäbel: mehr Max Hit gegen Wesen des Waldes */
     let m = von.kw ? schadenWurf(gegen ? { ...von.kw.waffe, schaden: [von.kw.waffe.schaden[0], mehrMax(von.kw.waffe.schaden[1], gegen, this.zf())] } : von.kw.waffe, this.zf()) /* Wurf 1 … Max Hit */ : V3 ? 1 + Math.floor(this.zf() * V3.maxHit) /* Gegner v3: 1 … Max Hit aus Stärke und Waffe */ : z.kw ? min + Math.floor(this.zf() * (s.grund - min + 1)) : (min + this.zf() * (s.grund - min)) * (1 + SB(von).schaden);
     // 4 Boni
+    if (s.spezial && SPEZIAL[s.spezial].schadenMal) m *= SPEZIAL[s.spezial].schadenMal!; /* Waldgottstab: 75 % */
     if (s.mal && z.malT > 0) m *= 1 + s.mal;
     if (von.held && von.kw && von.kw.wut && von.lp < von.max * von.kw.wut.unter) m *= 1 + von.kw.wut.mal; /* Etappe 1: Berserker-Amulett – wenig Leben, mehr Schaden */
     if (s.wucht && !z.held && MONSTER[z.typ].anfaellig === "wucht") m *= 1 + K.WUCHT;
@@ -410,6 +420,7 @@ export class Sim {
     if (!wurf && minder > 0) { m *= 1 - (s.flaeche ? Math.min(minder, K.BLOCK.flaeche + (z.bollwerk > 0 ? K.BOLLWERK.plus : 0)) : minder); }
     // 6 Leben
     const vor = z.lp + z.schutz; this.abziehen(z, m, von); const n = Math.max(0, vor - (z.lp + z.schutz));
+    if (s.spezial) this.spezialWirkung(von, z, s.spezial, n, m);
     if (n > 0 && !von.held && !z.tot) { const G = MONSTER[von.typ] && MONSTER[von.typ].gift; if (G && this.zf() < G.chance) this.dauerSchaden(z, "gift", G.jeSek, G.dauer, von); } /* Gift (#102) */
     if (n > 0 && von.kw && von.kw.passiv && !s.nachhall && this.zf() < von.kw.passiv.chance) this.passiv(von, z, n, von.kw.passiv.id); /* #151: geladene Stufe-70-Waffe */
     if (n > 0 && von.kw && von.kw.gruen && !von.tot && this.zf() < von.kw.gruen.chance) this.heilen(von, von.kw.gruen.heilt, von); /* #180: grüne Ladung heilt selten */
@@ -491,10 +502,24 @@ export class Sim {
     const A = this.waffe(w); this.ev.push({ a: "hieb", id: w.id });
     if (A.art === "heil") { if (z.team === w.team && abstand(w, z) <= A.reich + 1) this.heilen(z, A.schaden[0] + this.zf() * (A.schaden[1] - A.schaden[0]), w); return; }
     if (z.tot || !this.inReich(w, z, A, true)) return; // wer inzwischen weg ist, wird nicht getroffen
-    const M = w.held && !w.kw ? (A as Modus) : null, spec: Spec = { grund: A.schaden[1] * (w.held || this.eigeneWerte ? 1 : STAERKE.schaden), min: A.schaden[0] * (w.held || this.eigeneWerte ? 1 : STAERKE.schaden), art: A.art as Schadensart, wucht: Boolean(M && M.wucht), untot: M ? M.untot : 0, mal: w.typ === "kopfgeldjaeger" && !w.kw ? K.MAL.plus : 0 }; /* v1: keine Zusatzwirkungen der alten Helden */
+    const sp = w.held && w.kw && w.spezMark ? this.spezialNehmen(w) : undefined;
+    const M = w.held && !w.kw ? (A as Modus) : null, spec: Spec = { ...(sp ? { spezial: sp } : {}), grund: A.schaden[1] * (w.held || this.eigeneWerte ? 1 : STAERKE.schaden), min: A.schaden[0] * (w.held || this.eigeneWerte ? 1 : STAERKE.schaden), art: A.art as Schadensart, wucht: Boolean(M && M.wucht), untot: M ? M.untot : 0, mal: w.typ === "kopfgeldjaeger" && !w.kw ? K.MAL.plus : 0 }; /* v1: keine Zusatzwirkungen der alten Helden */
     if (w.held && A.art !== "nah") { spec.nach = w.typ === "kopfgeldjaeger" && w.modus === 0 && !w.kw ? "durchbrechen" : ""; this.schuss(w, z, z, (A as Modus).flug || 14, spec, A.art === "magie" ? "blitz" : (w.kw && w.kw.waffe.geschoss) || "bolzen"); return; } /* die Art des Geschosses geht an alle Zuschauer (Pfeil oder Bolzen nach der Waffe) */
     const n = this.treffen(w, z, spec); if (n > 0 && !z.tot && !w.kw) this.nachTreffer(w, z, w.typ === "schildwaechter" ? (w.modus === 0 ? "festnageln" : "schildhieb") : w.typ === "assassine" && w.modus === 0 ? "dolch" : w.typ === "elementarist" ? "rueckstoss" : "");
   }
+  /** Etappe 2: Kann der Held einen Spezialangriff markieren? (Waffe mit Spezial, geladen, genug Energie; waffe: nur die Waffe prüfen) */
+  spezialBereit(h: Wesen, waffe = false): boolean { return Boolean(h.kw && h.kw.waffe.spezial && h.kw.geladen && (waffe || (h.spezE || 0) >= SPEZ_KOSTEN)); }
+  /** Der markierte Angriff wird zum Spezialangriff: 50 % Energie weg (die Ladung kostet er wie jeder Angriff, auch bei Fehlschlag) */
+  private spezialNehmen(w: Wesen): SpezialId | undefined { w.spezMark = false; if (!this.spezialAn || !this.spezialBereit(w)) return undefined;
+    const id = w.kw!.waffe.spezial!; w.spezE = (w.spezE || 0) - SPEZ_KOSTEN; this.ev.push({ a: "spezial", id: w.id, s: id, anim: SPEZIAL[id].anim }); return id; }
+  /** Wirkung eines getroffenen Spezialangriffs: Ranken halten fest (auch Bosse), Steinbruch senkt die Verteidigung (frischt nur auf) */
+  private spezialWirkung(von: Wesen, z: Wesen, id: SpezialId, n: number, m: number): void { const S = SPEZIAL[id];
+    if (S.zweiter && !z.tot) { this.abziehen(z, m, von); this.ev.push({ a: "text", id: von.id, t: S.name }); } /* Wirbelwind: zweiter Stoß gleich danach, selber Schaden */
+    if (z.tot) return;
+    if (S.fest) { this.langsam(z, 1, S.fest); z.pfad = []; this.ev.push({ a: "ranken", id: z.id, t: S.fest }); }
+    if (S.senkung && S.dauer) { z.senkT = S.dauer; this.ev.push({ a: "bruch", id: z.id, t: S.dauer }); }
+    if (S.magieSenkung && S.magieDauer) { z.mrSenkT = S.magieDauer; this.ev.push({ a: "text", id: z.id, t: S.name }); } /* Arkan-Siegel */
+    if (S.abwehrDauer && n > 0) { von.abwehrPlus = n; von.abwehrPlusT = S.abwehrDauer; this.ev.push({ a: "text", id: von.id, t: S.name + " +" + n }); } /* Eisenschuss: nicht stapelnd, ein neuer Treffer ersetzt */ }
   /** Was ein Treffer zusätzlich auslöst */
   private nachTreffer(von: Wesen, z: Wesen, was: string): void {
     if (was === "festnageln") { if (z.festSperre <= 0) { this.langsam(z, K.FESTNAGELN.langsam, K.FESTNAGELN.dauer); z.festSperre = K.FESTNAGELN.sperre; } }
@@ -570,6 +595,8 @@ export class Sim {
       // Erholung
       w.ruhe += DT; if (w.kw) { if (w.held) { w.erholT = (w.erholT || 0) + DT; if (w.erholT >= LP_REGEN_SEK) { w.erholT -= LP_REGEN_SEK; if (w.lp < w.max) w.lp = Math.min(w.max, w.lp + 1); } } /* v2: 1 LP je 100 Ticks */ } else { const E = K.ERHOLUNG; if (w.held && w.ruhe >= E.nach && w.lp < w.max) w.lp = Math.min(w.max, w.lp + w.max * E.jeSek * DT); } /* v1: 5 s nach dem letzten Angriff 4 % je Sekunde */
       if (w.ausdauer && w.kw) w.ausdauer.schritt(DT, w.rx !== 0 || w.ry !== 0 || w.pfad.length > 0, levelAus(w.kw.skills.geschick || 0, "geschick")); /* Sprint: Ausdauer im Game-Tick */
+      if (w.senkT && w.senkT > 0) w.senkT = Math.max(0, w.senkT - DT); if (w.mrSenkT && w.mrSenkT > 0) w.mrSenkT = Math.max(0, w.mrSenkT - DT); if (w.abwehrPlusT && w.abwehrPlusT > 0) { w.abwehrPlusT = Math.max(0, w.abwehrPlusT - DT); if (w.abwehrPlusT <= 0) w.abwehrPlus = 0; }
+      if (w.spezE !== undefined && w.spezE < 100) { w.spezT = (w.spezT || 0) + DT; if (w.spezT >= SPEZ_ALLE_S - DT / 2) { w.spezT = 0; w.spezE = Math.min(100, w.spezE + SPEZ_PLUS); } } else if (w.spezE !== undefined) w.spezT = 0; /* Etappe 2: +10 % alle 30 s */
       if (w.betaeubt > 0) { w.betaeubt = Math.max(0, w.betaeubt - DT); continue; }
       if (w.ladeT > 0) { w.ladeT -= DT; if (w.ladeT <= 0) { { const P = this.karte.PROBE, Sz = MONSTER[w.typ].spezial!; if (P && P.art === "ausweichen" && this.probe === 0 && this.wesen.some((o) => o.held && !o.tot && Math.hypot(o.x - w.ladeX, o.y - w.ladeY) <= Sz.radius + o.r)) this.probe = 2; } const S = MONSTER[w.typ].spezial!; this.ev.push({ a: "speien", id: w.id, x: w.ladeX, y: w.ladeY, r: S.radius }); this.flaeche(w, { x: w.ladeX, y: w.ladeY }, S.radius, { grund: S.schaden[1] * STAERKE.schaden, min: S.schaden[0] * STAERKE.schaden, art: S.art }); w.cdS = S.alle; } continue; } // wer lädt, steht
       if (w.ansage) { w.ansage.t -= DT; if (w.ansage.t <= 0) this.ansageTreffen(w); continue; } /* Boss: wer ansagt, steht */
@@ -812,7 +839,7 @@ export class Sim {
   private sieg(): void { this.phase = "sieg"; if (this.karte.PROBE && this.probe === 0) this.probe = 1; }
   /** Die Angaben zum eigenen Helden (für jeden Spieler einer Koop-Gruppe seine eigenen) */
   ichVon(id: number): Zustand["ich"] { const r = (v: number) => Math.round(v * 100) / 100, h = this.nach(id) || this.ich;
-    return { id: h.id, cdQ: r(h.cdQ), cdE: r(h.cdE), cdR: r(h.cdR), zielId: h.zielId, wieder: r(Math.max(0, h.wieder)), modus: h.modus, stufe: h.stufe || this.stufen[h.typ] || 1, ep: h.ep ?? (this.epStand[h.typ] || 0), ...(h.kw ? { xp: h.kw.skills, stil: h.kw.stil } : {}), ...(h.ausdauer ? { ausdauer: [Math.round(h.ausdauer.wert * 10) / 10, h.ausdauer.an ? 1 : 0] as [number, number] } : {}) }; }
+    return { id: h.id, cdQ: r(h.cdQ), cdE: r(h.cdE), cdR: r(h.cdR), zielId: h.zielId, wieder: r(Math.max(0, h.wieder)), modus: h.modus, stufe: h.stufe || this.stufen[h.typ] || 1, ep: h.ep ?? (this.epStand[h.typ] || 0), ...(h.kw ? { xp: h.kw.skills, stil: h.kw.stil } : {}), ...(h.ausdauer ? { ausdauer: [Math.round(h.ausdauer.wert * 10) / 10, h.ausdauer.an ? 1 : 0] as [number, number] } : {}), ...(this.spezialAn && h.kw && h.spezE !== undefined ? { spez: [Math.floor(h.spezE), h.spezMark ? 1 : 0, this.spezialBereit(h, true) ? 1 : 0] as [number, number, number] } : {}) }; }
   /** Stufe eines Helden aus seiner Erfahrung setzen (Koop: jeder bringt seine eigene mit) – Leben passt sich an */
   setzeErfahrung(typ: string, ep: number): void { this.bereit(); this.epStand[typ] = ep; this.stufen[typ] = stufeAusEp(ep); HELDENSTUFE[typ] = this.stufen[typ];
     for (const w of this.wesen) if (w.held && w.typ === typ) { const q = w.lp / w.max; w.max = Math.round(HELDEN[typ].lp * (1 + STUFENBONUS(this.stufen[typ]).lp)); w.lp = Math.max(1, Math.round(w.max * q)); } }
