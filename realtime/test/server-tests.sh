@@ -163,6 +163,12 @@ TESTS=(
   film
   osrs-gleiten
   osrs-takt
+  admin-stand
+  admin-speicher
+  admin-spielstand-welt
+  weltzustand
+  tod-admin-welt
+  tod-welten
   gegner-vorbereitet
   streifgebiete
   belohnung-wahl
