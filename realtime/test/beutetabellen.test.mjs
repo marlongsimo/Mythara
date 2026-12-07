@@ -33,7 +33,7 @@ for (const [art, T] of tabelle) {
 check(!falsch.length, `Tabelle stimmig (Gegner, Seltenheit, Waffe/Rüstung, im Wurf)${falsch.length ? ": " + falsch.slice(0, 6).join(" · ") : ""}`);
 
 /* Gesamtchance bleibt, gleichmäßig verteilt – Stichproben aus dem Konzept */
-const je = (art, id, stark = false) => (MONSTER[art].drops || []).filter((d) => Boolean(d.stark) === stark).flatMap((d) => d.wurf).find((w) => w.g === id)?.chance;
+const je = (art, id, stark = false) => (MONSTER[art].drops || []).flatMap((d) => d.wurf.map((w) => ({ ...w, stark: Boolean(d.stark || w.stark) }))).find((w) => w.g === id && w.stark === stark)?.chance;
 const nah = (a, b) => a !== undefined && Math.abs(a - b) < 1e-9;
 check(nah(je("wegelagerer_schleuder", "mondkurzbogen"), 100 / 512) && nah(je("wegelagerer_schleuder", "mondlangbogen"), 100 / 512), "Wegelagerer (Schleuder): Eiben-Kurz- und Langbogen je 1 : 512");
 check(nah(je("riesenkrabbe", "eisenwacht"), 100 / 1200), "Riesenkrabbe: Schwarzeisen-Brustpanzer 1 : 1200");
