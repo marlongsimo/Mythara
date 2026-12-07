@@ -14,9 +14,9 @@ Weitere Welten bekommen einen weiteren Port und einen weiteren Pfad.
 1. **Projekt** öffnen und auf **Server hinzufügen** klicken.
 2. **Standort:** Falkenstein (fsn1) oder Nürnberg (nbg1).
 3. **Image:** Ubuntu 24.04.
-4. **Typ:** *Dedicated vCPU* → **CCX13** (2 dedizierte vCPU, 8 GB RAM).
+4. **Typ:** *Regular Performance* → **CPX22** (2 vCPU, 4 GB RAM, Start). Bei Bedarf *Dedicated vCPU* → **CCX13** (2 dedizierte vCPU, 8 GB RAM).
    - Zwei Kerne reichen für Riftmere 1 und Admin.
-   - Eine weitere große Welt braucht einen weiteren Kern. Dann in der Console auf CCX23 (4 vCPU) hochstufen, ohne neu zu installieren.
+   - Eine weitere große Welt braucht einen weiteren Kern. Dann in der Console auf CCX23 (4 vCPU) bzw. CPX32 hochstufen, ohne neu zu installieren.
    - Gemessen (`realtime/test/last.mjs`): 100 Spieler brauchen nach Hotfix #244 etwa einen halben Kern. Für 250 je Welt sollte ein Kern reichen. Vor dem Umzug messe ich das noch einmal mit 250 Spielern.
 5. **Netzwerk:** IPv4 und IPv6 an.
 6. **SSH-Schlüssel:** deinen eigenen öffentlichen Schlüssel hinzufügen (für dich als `root`).
@@ -93,7 +93,18 @@ Beim Umzug:
    - `welt-live.sh`, der nach dem Push auch „Hetzner ausspielen“ anstößt
    - `render.yaml` als Rückfall stehen lassen
 
-## Kosten (ca., Stand Dezember 2026)
+## Kosten (Stand 07.12.2026, netto, Preise seit 15.06.2026 stark gestiegen)
 
-- CCX13: etwa 13–15 € im Monat, plus IPv4 und Traffic.
-- Traffic: 20 TB inklusive. Mit Bandbreiten-Hotfix rund 100–200 kbit/s je Spieler. 100 Spieler mit je 2 h am Tag ergeben weit unter 1 TB im Monat.
+- **CPX22** (2 geteilte vCPU, 4 GB): etwa 19,50 €/Monat. Empfohlener Start.
+- **CCX13** (2 dedizierte vCPU, 8 GB): etwa 43 €/Monat. CCX23 (4 vCPU): etwa 86 €/Monat.
+- Zuschlag IPv4: etwa 0,50 €/Monat.
+- Traffic: 20 TB inklusive bei CX/CPX-Tarifen. Bei CCX nicht bestätigt, vor der Bestellung prüfen.
+- Die günstigen CX-Tarife (CX23 etwa 5,50 €) waren im Herbst 2026 nicht bestellbar.
+- Bedarf: Mit Bandbreiten-Hotfix rund 100–200 kbit/s je Spieler. 100 Spieler mit je 2 h am Tag ergeben weit unter 1 TB im Monat.
+- Preise vor der Bestellung noch einmal auf hetzner.com prüfen.
+
+## Offen vor dem Umzug
+
+- Kontoweite Gerätesperre (Migration): Die Sperre liegt im Speicher je Prozess, bei einem Prozess je Welt greift sie sonst nicht mehr zwischen den Welten.
+- Rückfall auf Render im Client (nicht gebaut) und alle Stellen mit `mythara-echtzeit.onrender.com` (Anmelde-/Willkommensseiten, Workflows, Update-Skripte, Capacitor-App, Tauri-App, Tests).
+- Überwachung (Erreichbarkeit, Fehlermeldungen) und Server-Schnappschüsse.
