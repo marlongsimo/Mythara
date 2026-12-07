@@ -334,7 +334,15 @@ const http = createServer((req, res) => { // Lebenszeichen für den Anbieter
   res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*" });
   res.end(JSON.stringify({ ok: true, dienst: "mythara-echtzeit", stand: (process.env.RENDER_GIT_COMMIT || "lokal").slice(0, 8) /* welcher Commit läuft (Render setzt die Variable selbst) */, handwerk: true, protokoll: PROTOKOLL, spieler: plaetze.size, welten: [{ id: "beta", name: "Riftmere 1", online: weltOnline() }] /* Weltenwahl auf der Willkommensseite (bisher nur eine Welt) */, kampagnen: Boolean(SB_URL && SB_KEY) }));
 });
-const wss = new WebSocketServer({ server: http, maxPayload: 65536, verifyClient: (info: { origin: string }) => { const ok = !HERKUNFT.length || HERKUNFT.includes(info.origin); if (!ok) console.log("Verbindung abgelehnt: Herkunft", info.origin); return ok; } });
+/** Komprimierung der Verbindung (permessage-deflate): packt jede Nachricht vor dem Senden, der Browser entpackt von selbst. Ändert nichts an Regeln, Takt oder Schaden.
+ *  Einstellbar über Render (Notschalter: WS_KOMPRESSION=aus): Schwelle (Bytes, darunter nicht packen), Stufe 1–9 (1 = schnell, schont den halben Kern), Kontext-Übernahme (ja = bessere Packrate, mehr Speicher je Verbindung). */
+function kompression(): false | { threshold: number; zlibDeflateOptions: { level: number; memLevel: number; windowBits: number }; serverNoContextTakeover: boolean; clientNoContextTakeover: boolean; concurrencyLimit: number } {
+  if (process.env.WS_KOMPRESSION === "aus") return false;
+  const n = (k: string, v: number) => (process.env[k] !== undefined && process.env[k] !== "" ? Number(process.env[k]) : v), kontext = (process.env.WS_KOMPR_KONTEXT || "nein") === "ja", fenster = n("WS_KOMPR_FENSTER", 12);
+  return { threshold: n("WS_KOMPR_SCHWELLE", 256), zlibDeflateOptions: { level: n("WS_KOMPR_STUFE", 1), memLevel: n("WS_KOMPR_SPEICHER", 5), windowBits: fenster },
+    serverNoContextTakeover: !kontext, clientNoContextTakeover: true /* Eingaben des Browsers sind klein: nichts merken */, concurrencyLimit: 10 /* serverMaxWindowBits bewusst nicht ausgehandelt: Safari am iPhone kommt mit kleinen Fenstern in der Aushandlung nicht überall zurecht; die Packstufe nutzt das kleine Fenster trotzdem, der Browser entpackt mit 15 */ }; }
+const KOMPR = kompression(); console.log("Komprimierung der Verbindung:", KOMPR ? JSON.stringify({ schwelle: KOMPR.threshold, stufe: KOMPR.zlibDeflateOptions.level, speicher: KOMPR.zlibDeflateOptions.memLevel, fenster: KOMPR.zlibDeflateOptions.windowBits, kontext: !KOMPR.serverNoContextTakeover }) : "aus");
+const wss = new WebSocketServer({ server: http, maxPayload: 65536, perMessageDeflate: KOMPR, verifyClient: (info: { origin: string }) => { const ok = !HERKUNFT.length || HERKUNFT.includes(info.origin); if (!ok) console.log("Verbindung abgelehnt: Herkunft", info.origin); return ok; } });
 /* Ein Fehler in einer einzelnen Partie darf nicht den ganzen Server beenden: melden und weiterlaufen */
 process.on("uncaughtException", (e) => console.error("Unerwarteter Fehler:", e && (e as Error).stack || e));
 process.on("unhandledRejection", (e) => console.error("Unerwarteter Fehler (Zusage):", e && (e as Error).stack || e));
