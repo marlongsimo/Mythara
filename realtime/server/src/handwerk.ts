@@ -7,6 +7,7 @@
  *   · Glut (12 % je Stück): Fenster von 1,5 s; „handwerk“/„glut“ darin → beim nächsten Stück eine Einheit der häufigsten Zutat gespart, 50 % mehr XP.
  *   · Abbruch: Menge fertig, Zutaten aus, Rucksack voll, weggegangen, „stop“ oder Verbindung weg.
  */
+import { SPEZ_LADEN_AB } from "../../shared/spezial";
 import { REZEPTE, rezept, Rezept, WERKZEUG_AN, STATIONEN, WERKSTAETTEN, HANDWERK_WEIT, GLUT_CHANCE, GLUT_MS, TICK_MS as SPIEL_TICK_MS, brennChance, werkstattErreichbar, rezeptBeruf, rucksackRezepte, rucksackRezepteFuer, benutzenHinweis } from "../../shared/handwerk";
 /** Takt fürs Herstellen; für Tests einstellbar (HANDWERK_TICK_MS, #27) */
 const TICK_MS = process.env.HANDWERK_TICK_MS !== undefined ? Number(process.env.HANDWERK_TICK_MS) : SPIEL_TICK_MS;
@@ -58,6 +59,7 @@ const ladungZiel = (r: Rezept): string | null => (r.ergebnis.startsWith("ladung:
 const entladen = (r: Rezept): boolean => r.ergebnis === "entladen:" + AN_WAFFE;
 function waffePasst(nutzer: string, r: Rezept): string | null { const w = waffeLadung(nutzer), G = w && GEGENSTAENDE[w.g]; if (!w || !G || !G.waffe) return "Leg die Waffe an, die du laden willst.";
   if (entladen(r)) return w.n > 0 ? null : `${G.name} ist nicht geladen.`;
+  if (r.fuer === "spezial" || G.spezial) return r.fuer === "spezial" && G.spezial ? null : G.spezial ? `${G.name} lädst du erst ab Splitterbinden ${SPEZ_LADEN_AB} (Waffe mit Spezialangriff).` : `Dieses Binden ist für Waffen mit Spezialangriff – ${G.name} ist keine.`; /* Etappe 2 */
   if (r.fuer === "stufe70" || G.passiv) return r.fuer === "stufe70" && G.passiv ? null : G.passiv ? `${G.name} lädst du mit einem Splitter je Ladung (Waffe der Stufe 70).` : `Dieses Binden ist für Waffen der Stufe 70 – ${G.name} ist keine.`; /* #151 */
   if (!entladen(r) && w.n > 0 && (w.art || undefined) !== (r.ladungArt || undefined)) return `${G.name} trägt noch ${w.art === "gruen" ? "grüne" : "gewöhnliche"} Ladungen – erst am Bindestein entladen.`; /* #180: eine Art je Waffe */
   if (r.fuer && G.seltenheit !== r.fuer) return `Dieses Binden ist für ${r.fuer === "selten" ? "seltene" : r.fuer === "episch" ? "epische" : r.fuer === "legendaer" ? "legendäre" : "mythische"} Waffen – ${G.name} ist das nicht.`; return null; }

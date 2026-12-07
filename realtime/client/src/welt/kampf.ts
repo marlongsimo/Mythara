@@ -132,6 +132,9 @@ export class WeltKampf {
     /* Angriffsstil (v2): dem Server melden, beim Rechnen im Browser die Werte neu setzen */
     const sprint = () => { if (!this.vorbei) n.sende({ t: "sprint", an: AUSDAUER.an, wert: AUSDAUER.wert } as unknown as Parameters<Netz["sende"]>[0]); }; /* Sprint: Stand beim Betreten, danach jedes Umschalten */
     window.addEventListener("ez-sprint", sprint); this.hoerer.push(sprint); this.v1Weg.push(() => window.removeEventListener("ez-sprint", sprint)); sprint();
+    /* Etappe 2 Spezialangriff: die Oberfläche schickt „ez-spezial“ { an } (Knopf markiert den nächsten Angriff bzw. nimmt die Markierung zurück) */
+    const spezial = (e: Event) => { if (!this.vorbei) n.sende({ t: "spezial", an: Boolean((e as CustomEvent<{ an?: boolean }>).detail && (e as CustomEvent<{ an?: boolean }>).detail.an) } as unknown as Parameters<Netz["sende"]>[0]); };
+    window.addEventListener("ez-spezial", spezial); this.v1Weg.push(() => window.removeEventListener("ez-spezial", spezial));
     const stil = () => { if (this.vorbei) return; n.sende({ t: "auto", an: autoLesen() } as unknown as Parameters<Netz["sende"]>[0]); /* Autoangriff an/aus */
       if (n.art === "server") n.sende({ t: "stil", stil: stilJetzt() } as unknown as Parameters<Netz["sende"]>[0]); else hoer(); };
     if (this.stilHoerer) window.removeEventListener("ez-stil", this.stilHoerer); window.addEventListener("ez-stil", stil); this.stilHoerer = stil; if (n.art === "server") { stil(); n.sende({ t: "ausruestung", angelegt: inventar().angelegt } as unknown as Parameters<Netz["sende"]>[0]); } }
@@ -140,7 +143,11 @@ export class WeltKampf {
   /** Sprint beim Betreten: der Server übernimmt Ausdauer und Schalter erst, wenn sein Held da ist – bis er unseren Stand zurückmeldet, schicken wir ihn erneut und
    *  übernehmen seine Werte nicht (sonst stünde der Sprint nach jedem Gebietswechsel wieder auf aus und die Leiste auf voll) */
   private ausdauerDa = false; private ausdauerGesendet = 0;
-  private v1Xp(z: Zustand) { if (z.ich.ausdauer) { const [w, an] = z.ich.ausdauer;
+  /** Etappe 2: Stand der Spezialenergie an die Oberfläche („ez-spezialstand“ { energie 0–100, markiert, kann: die Waffe hat einen Spezialangriff und ist geladen }), nur bei Änderung */
+  private spezZuletzt = "";
+  private spezMelden(z: Zustand) { const s = z.ich.spez, k = s ? s.join() : ""; if (k === this.spezZuletzt) return; this.spezZuletzt = k;
+    window.dispatchEvent(new CustomEvent("ez-spezialstand", { detail: s ? { energie: s[0], markiert: s[1] === 1, kann: s[2] === 1 } : null })); }
+  private v1Xp(z: Zustand) { this.spezMelden(z); if (z.ich.ausdauer) { const [w, an] = z.ich.ausdauer;
       if (!this.ausdauerDa && (Math.abs(w - AUSDAUER.wert) > 2 || (an === 1) !== AUSDAUER.an)) { if (performance.now() - this.ausdauerGesendet > 400 && this.netz) { this.ausdauerGesendet = performance.now(); this.netz.sende({ t: "sprint", an: AUSDAUER.an, wert: AUSDAUER.wert } as unknown as Parameters<Netz["sende"]>[0]); } }
       else { this.ausdauerDa = true; ausdauerVomServer(z.ich.ausdauer); } } const x = z.ich.xp; if (!x) return; skillsSchreiben(x); xpDrops({ ...NULL_XP_K, ...x }); const st = stufenVon(x);
     if (st !== this.v1Stufen) { this.v1Stufen = st; const n = this.netz; if (n && n.art === "lokal" && n.sim) { const k = meineKampfwerte(x); if (k) n.sim.kampfwerteSetzen(z.ich.id, k); } } }
