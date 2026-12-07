@@ -46,13 +46,15 @@ const HZ = 100; const procLesen = (pid) => { const s = readFileSync(`/proc/${pid
 function bot(i, zaehl) { return new Promise((fertig) => {
   const [ox, oy] = ORTE[i % ORTE.length], wx = ox + ((i * 7) % 11) - 5, wy = oy + ((i * 13) % 11) - 5;
   const ws = new WebSocket(`ws://localhost:${PORT}/?welt=1&ort=${process.env.ORT || "waldmark"}`, { origin: "http://localhost:8765" });
+  const leser = ZD && DeltaLeser ? new DeltaLeser() : null;
   const B = { ws, i, ich: 0, held: 0, letzteZ: 0, zAbst: [], chatRtt: [], chatOffen: new Map(), zu: null, z: null, kanalAuf: false, uhr: [] };
   ws.on("message", (roh) => { const t = String(roh);
     if (t.startsWith("K!")) { const m = JSON.parse(t.slice(2)); if (m.t === "zu") { zaehl.kanalZu++; B.kanalAuf = false; } return; }
     if (t[0] === "K") { let m; try { m = JSON.parse(t.slice(1)); } catch { return; }
+      if (m.t === "zd" && leser) { const z = leser.lesen(m.z); if (!z) return; m = { t: "z", z }; }
       if (m.t === "z") { const j = performance.now(); if (B.letzteZ) B.zAbst.push(j - B.letzteZ); B.letzteZ = j; zaehl.z++; zaehl.bytes += t.length; B.z = m.z; if (m.z.ich && m.z.ich.id) B.held = m.z.ich.id; } return; }
     let m; try { m = JSON.parse(t); } catch { return; } zaehl.bytes += t.length;
-    if (m.t === "ich") { B.ich = m.id; /* Kampfwelt öffnen, wie kampf.ts über kanal.ts */ ws.send("K!" + JSON.stringify({ t: "auf", q: `kampf=welt&ort=welt&lx=${(wx - U[0]).toFixed(2)}&ly=${(wy - U[1]).toFixed(2)}` })); B.kanalAuf = true;
+    if (m.t === "ich") { B.ich = m.id; /* Kampfwelt öffnen, wie kampf.ts über kanal.ts */ ws.send("K!" + JSON.stringify({ t: "auf", q: `kampf=welt&ort=welt&lx=${(wx - U[0]).toFixed(2)}&ly=${(wy - U[1]).toFixed(2)}${ZD && DeltaLeser ? "&zd=1" : ""}` })); B.kanalAuf = true;
       setTimeout(() => ws.send("K" + JSON.stringify({ t: "anmeldung", token: tok(i), geraet: "last-" + i })), 50); }
     if (m.t === "chat" && m.i === B.ich && B.chatOffen.has(m.text)) { B.chatRtt.push(performance.now() - B.chatOffen.get(m.text)); B.chatOffen.delete(m.text); } });
   ws.on("close", (code) => { B.zu = code; zaehl.zu++; zaehl.codes[code] = (zaehl.codes[code] || 0) + 1; });
@@ -70,6 +72,8 @@ function bot(i, zaehl) { return new Promise((fertig) => {
   B.uhr.push(setInterval(() => { if (ws.readyState !== 1) return; const text = `hallo ${i} ${Date.now() % 100000}`; B.chatOffen.set(text, performance.now()); ws.send(JSON.stringify({ t: "chat", text })); zaehl.chat++; }, 18000 + (i % 10) * 400));
 }); }
 
+/* Bandbreite (Systeme #244): Kanal mit zd=1 bekommt nur Änderungen („zd“); ZD=0 misst den alten Vollzustand */
+const ZD = process.env.ZD !== "0"; let DeltaLeser = null; if (ZD) { try { ({ DeltaLeser } = await import("./sim.gebaut.mjs")); } catch { /* alter Stand */ } }
 const ergebnisse = [];
 for (const N of STUFEN) {
   const srv = serverStarten(); await schlaf(1500);
