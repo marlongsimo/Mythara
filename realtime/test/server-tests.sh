@@ -159,6 +159,7 @@ TESTS=(
   inhalt-sueden
   kraeuterkunde
   gegnerlast
+  zdelta
   gegner-vorbereitet
   streifgebiete
   belohnung-wahl
