@@ -108,3 +108,8 @@ Beim Umzug:
 - Kontoweite Gerätesperre (Migration): Die Sperre liegt im Speicher je Prozess, bei einem Prozess je Welt greift sie sonst nicht mehr zwischen den Welten.
 - Rückfall auf Render im Client (nicht gebaut) und alle Stellen mit `mythara-echtzeit.onrender.com` (Anmelde-/Willkommensseiten, Workflows, Update-Skripte, Capacitor-App, Tauri-App, Tests).
 - Überwachung (Erreichbarkeit, Fehlermeldungen) und Server-Schnappschüsse.
+
+## Anderer Anbieter (z. B. OVH, Netcup)
+
+Statt Schritt 1.8 (Cloud config) gilt: frisches Ubuntu 24.04 bestellen, per SSH als root anmelden und `server-einrichtung/einrichten.sh` ausführen
+(`DEPLOY_PUBKEY="ssh-ed25519 … github-deploy" DOMAIN=welt.riftmere.de bash einrichten.sh`). Alles Weitere (Secrets, DNS, Workflow) ist gleich. Die Secrets heißen weiter `HETZNER_*`.
