@@ -52,6 +52,8 @@ if (process.env.OSRS_TAKT === "an") { taktSetzen(OSRS_TICK); console.log("OSRS-T
 const HALBE_SEK = Math.max(1, Math.round(TICK / 2));
 /** Kampagnenkämpfe (alte Helden, eigene Sim je Platz) rechnen immer mit 20 Schritten je Sekunde */
 const KAMPAGNE_TICK = 20;
+/** OSRS-Takt nur in einzelnen Welten (Render, Wunsch des Nutzers 07.12.): OSRS_TAKT_WELTEN=admin → die Zonen der Admin-Welt rechnen 2 Schritte/s, Riftmere 1 bleibt unverändert */
+const OSRS_WELTEN = new Set((process.env.OSRS_TAKT_WELTEN || "").split(",").map((x) => x.trim()).filter(Boolean));
 
 /** Schalter, die Gegner kennen (MonsterDef.aggressivNach, #81) */
 const SCHALTER_GEGNER = [...new Set([...Object.values(MONSTER).map((m) => m.aggressivNach && m.aggressivNach.schalter), ...Object.values(BOSSE).flatMap((B) => B.phasen.flatMap((p) => (p.heilorte || []).map((h) => h.ausser)))].filter((s): s is string => Boolean(s)))]; /* auch Heilort.ausser (Becken getrübt) */
@@ -139,6 +141,7 @@ function zoneHolen(karte: string, ort: string, welt = ""): Zone { const key = we
   setzeKarte(KARTEN[karte], FEIN); setzeStaerke(ORTSTUFE[ort] || 1, 1); for (const k of Object.keys(HELDENSTUFE)) delete HELDENSTUFE[k]; for (const k of Object.keys(HELDENEP)) delete HELDENEP[k];
     Z = { karte, sim: Sim.welt((Date.now() ^ (Math.random() * 1e9)) >>> 0, undefined, eigen), spieler: new Set(), leerSeit: Date.now() /* ohne Spieler (Teleport-Streuung) schließt sie nach 2 min */ }; { const U = KARTEN[karte] && KARTEN[karte].ursprung; if (U) { Z.sim.ursprung = [U[0], U[1]]; const sim = Z.sim; if (WIND.regionen.length) sim.windBei = (x, y) => WIND.regionen.includes(weltRegionBei(U[0] + x, U[1] + y)); } } /* Instanzen, Türen, Heilorte stehen in Weltfeldern */
   Z.sim.spezialAn = SPEZIAL_AN; /* Etappe 2 */
+  if (welt && OSRS_WELTEN.has(welt)) Z.sim.taktSetzen(OSRS_TICK); /* OSRS-Takt nur in diesen Welten (Riftmere 1 bleibt bei TICK) */
   if (welt) { Z.welt = welt; Z.sim.ohneWertung = true; } /* #212: Filmstudio – keine Beute, XP, Splitter, Siege */
   zonen.set(key, Z); console.log("Welt: Zone", key, "eröffnet"); return Z; }
 /** Einen Spieler in die gemeinsame Welt eines Gebiets setzen (die Zone entsteht beim ersten Spieler) – jede Person nur einmal */
@@ -472,6 +475,7 @@ setInterval(() => {
   for (const [key, Z] of zonen) { /* gemeinsame Kampfwelten: ein Schritt für alle, jeder bekommt seinen Blick und nur seine EP */
     if (!Z.spieler.size) { if (Z.leerSeit && jetzt - Z.leerSeit > 120000) { zonen.delete(key); console.log("Welt: Zone", key, "geschlossen"); } continue; }
     if (n % HALBE_SEK === 0 && WIND.regionen.length) { const b = boeeNr(jetzt); if (Z.boee !== b) { if (Z.boee !== undefined) Z.sim.boee(WIND.vorlauf, WIND.dauer, WIND.minder); Z.boee = b; } } /* Wind (#102): Böe nach der Uhr */
+    { const je = Math.max(1, Math.round(Z.sim.dt * TICK)); if (n % je !== 0) continue; } /* OSRS-Takt je Welt: eine 2-Hz-Zone rechnet und sendet nur jeden je-ten Zonentakt */
     try { Z.sim.schritt(); } catch (err) { console.error("Welt-Schritt:", (err as Error).stack); continue; }
     const z = Z.sim.zustand(); let stufe = false; const studio = Boolean(Z.welt); /* #212 Admin-Welt: keine Beute auf den Boden, keine Quests, Jagd, Ladungen, Bosszähler, Tod */
     { const K0 = KARTEN[Z.karte]; if (K0 && K0.ursprung) for (const ev of studio ? [] : z.ev) if (ev.a === "beute") { /* Beute auf den Boden der Region: 30 s nur für den Besitzer, dann 5 min für alle */
