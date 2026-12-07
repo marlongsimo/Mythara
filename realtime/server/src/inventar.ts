@@ -127,6 +127,8 @@ export function inventarLaden(sb: Sb, nutzer: string): Promise<Eintrag | null> {
     if (!r.inventar && ankerholmAn() && ganzNeu(r)) e.inv = { angelegt: {}, rucksack: leererRucksack(), v: INV_STAND, merker: [UMSTELLUNG_SCHMIEDEN, ANKERHOLM.merker] }; /* #190: neue Figur – Start auf Ankerholm, ohne Waffe */ je.set(nutzer, e); if (petNachreichen(e)) merken(sb, nutzer, e); /* #170: früher gefundene Pets als Gegenstand */ if (!r.inventar || (Number((r.inventar as { v?: unknown }).v) || 1) < INV_STAND) merken(sb, nutzer, e); return e; })
     .catch((x) => { console.error("Inventar laden:", (x as Error).message); return null; }).finally(() => laedt.delete(nutzer));
   laedt.set(nutzer, p); return p; }
+/** Admin-Welt (Migration 061): Inventar aus dem Speicher nehmen – gibt den aktuellen Stand zurück (ohne zu sichern); beim nächsten inventarLaden kommt es neu aus dem Stand */
+export function inventarVergessen(nutzer: string): Inv | null { const e = je.get(nutzer); if (!e) return null; if (e.uhr) clearTimeout(e.uhr); je.delete(nutzer); return e.inv; }
 /** Das geladene Inventar (Kopie) oder null */
 export function inventarVon(nutzer: string): Inv | null { const e = je.get(nutzer); return e ? kopie(e.inv) : null; }
 /** Bei jeder Änderung Bescheid bekommen (Welt-Verbindung schickt es dem Browser, das Kampfgebiet setzt die Kampfwerte neu). Zurück: abmelden */
