@@ -40,7 +40,7 @@ import { dialogOffen, gespraechMit, schliessen as dialogSchliessen } from "../di
 /** So weit darf man sich während eines Gesprächs entfernen (Felder) */
 const GESPRAECH_WEIT = 5;
 /** #139: Gegner, deren Lager so nah am Startplatz liegen (Felder), lädt der Browser vor dem Ladeschirm-Ende; höchstens so lange (ms) wartet der Ladeschirm zusätzlich; die festen Modelle danach im Hintergrund */
-const VORLADEN_WEIT = 80, LADEN_MAX_MS = 12000, VORWAERMEN = ["bandit3d", "mooshocker3d", "stadtwache3d"], SPAETER = ["waldgolem3d", "banditenboss3d"];
+const VORLADEN_WEIT = 80, LADEN_MAX_MS = 12000, VORWAERMEN = ["bandit_baukasten3d", "mooshocker3d", "stadtwache3d"], SPAETER = ["waldgolem3d", "banditenboss3d"];
 /* Startpfad am Handy (Leitstelle 02.12., Ladezeit 14 s): vor dem Ladeschirm-Ende nur, was man dort sieht – Figuren bis zur Figurenweite (28 Felder) plus Rand,
    Gegner bis 40 Felder (statt 80, dazu nicht die festen VORWAERMEN); der Rest kommt gleich danach im Hintergrund, die Musik erst nach dem Ladeschirm */
 const START_FIGUREN_HANDY = 32, START_GEGNER_HANDY = 40;
