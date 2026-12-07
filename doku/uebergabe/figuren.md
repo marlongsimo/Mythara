@@ -1,10 +1,10 @@
-# Übergabe Rolle „Figuren & 3D“ (Stand 7.12.)
+# Übergabe Rolle „Figuren & 3D“ (Stand 7.12., abends)
 
 Zweig: `claude/tender-heisenberg-bruby2`. Zuständig: `fabrik/`, `img/figuren-*`, `img/objekte3d/`. Fremde Bereiche nur per Issue.
-Sitzungen: Integration `session_01TxcDgE19T8YxoXVtM1YLbF`, Leitstelle `session_01TxcDgDBfCJUBmFcgn7wFuD`, Welt `session_01TxcDgCGDXB5iarBWHVLHjr`.
+Sitzungen (Stand 7.12.): Integration `session_01TxcDgAz29gavCjRTiXCBLB`, Leitstelle `session_01TxcDgDBfCJUBmFcgn7wFuD`, Systeme `session_01TxcDgD1WWMr3RapebrCS9c`, Oberfläche `session_01TxcDgCpD7gBFUkXmCEAGru`, Welt `session_01TxcDgCGDXB5iarBWHVLHjr`. Die IDs wechseln mit neuen Sitzungen: im Zweifel bei der Leitstelle nachfragen. Meldung an Sitzungen: `mcp__claude-code-remote__send_message` (nicht `SendMessage`). Freigaben des Nutzers mit Wortlaut an die Leitstelle melden.
 
 ## 1. Werkzeuge und Befehle
-**Blender-Python:** pip-`bpy` (Blender 5.x). In der alten Sitzung lag es im Scratchpad (`…/scratchpad/bl/bin/python`) – in der neuen Sitzung neu anlegen: `python3 -m venv bl && bl/bin/pip install bpy pillow scipy`. Schreibweise unten: `$BL`.
+**Blender-Python:** pip-`bpy` (Blender 5.x, kein Grafiktreiber: nicht rendern, nur bauen/exportieren). Im Scratchpad neu anlegen: `python3 -m venv bl && bl/bin/pip install bpy pillow scipy`. **Bilder/Vorschauen:** Chromium (Playwright) mit three.js rendert glb (siehe Grotten-Stehbilder); `realtime/node_modules` per `cd realtime && npm ci`; Klon ist flach: `git fetch --deepen=300`. Schreibweise unten: `$BL`.
 **Meshopt:** `npx -y @gltf-transform/cli@4 meshopt <ein> <aus>` (komprimieren, Pflicht für CI `glb-pruefen`); `… copy <ein> <aus>` entpackt (Blender liest kein Meshopt). Alles auf einmal: `cd realtime && node werkzeug/modelle_komprimieren.mjs`. Nicht parallel mit `copy` auf dieselbe Ordnerstelle (Datei ging einmal verloren). CI `modelle-mobil`: jede `.mobil.glb` braucht die volle `.glb`.
 - **fabrik-Pipeline (Bild → 2D-Blätter):** siehe `fabrik/README.md` (referenz → anmalen → rig → rendern → packen → pruefung; `spiel_export.py`). Für die jetzigen 3D-Figuren kaum noch gebraucht.
 - **Helden-Baukasten v4:** Quellen `fabrik/assets/helden.v4/` (Mann/Frau, `UEBERGABE.md`, `inhalt.json`). Alle Spieldateien in einem Lauf: `BL=$BL fabrik/v4_spiel.sh <arbeitsordner> [img/figuren-echt3d]` → `held4mann/frau.glb/.json/.teile/`, Hauttexturen, `.mobil.glb`; danach Meshopt. Weitere: `v4_bauen.py`, `v4_bewegungen.py`, `v4_waffen*.py`, `v4_stufe(n).*`, `v4_bogen_stufen.py`.
@@ -16,19 +16,27 @@ Sitzungen: Integration `session_01TxcDgE19T8YxoXVtM1YLbF`, Leitstelle `session_0
 - **Animationslisten:** je Modell `<name>.json` `aktionen`; Helden-Bewegungen in `fabrik/v4_bewegungen.py`/`werk_bewegungen.py`/`angel_bewegungen.py`/`brau_bewegungen.py`.
 - **Deko-Modelle:** `$BL fabrik/baum_deko.py -- <zielordner> [vorschau.png]` erzeugt `baum-deko-{laub,tanne,birke,tot,moor,akazie}` und `busch-deko-{rund,hoch,heide}`; 128-px-Palette, Blattwerk im Texturviertel links oben, ≤120 Dreiecke (Akazie 90, 5,6 m). Danach Meshopt, nach `img/objekte3d/deko/`.
 
+## 1a. Neu seit 7.12.
+- **NPC-Baukasten (Meshy-Grundkörper):** Quelle vom Nutzer (ZIP „NPC_Baukasten_neu“). Läufer für bpy: `fabrik/npc_baukasten_neu/lauf.py|lauf2.py|export_npc.py`; Pipeline: `bau_npc.py` → `rig_npc.py` → `export_npc.py` (die Baukasten-Skripte selbst liegen nur in der ZIP, nicht im Repo – beim Nutzer anfordern). Rezepte: `fabrik/npc_baukasten_neu/rezepte_*.json` (Haendler/Bank, Questgeber, Rest). `NPC_FRAU_SCHLANK=1` macht Frauen schlanker (`_koerper_schlank.py`). **Alle genutzten NPC-Modelle sind umgestellt** (1300–2500 Dreiecke): 15 Baukasten-NPCs, 13 Questgeber, Stadtwache (`stadtwache3d`, `turmwaechter3d`, `wacht_graufurt3d`), `npcmann3d`, `npcfrau3d`, 36 weitere `npc.*`, neu `npc.bankmitarbeiterin`, `npc.haendler`, `npc.wache_dorf`. Nutzer: „NPCs frei“ (Leitstelle bestätigt); Integration hat sie für den 14.12. (vorgezogen live). Nicht umgestellt: 18 ungenutzte `npc.*` (Liste `fabrik/npc_baukasten_neu/LISTE.md`). Es fehlen Requisiten (Stock, Korb, Eimer, Schild); Frauen eher kräftig.
+- **Hände (Meshy-Modelle):** 102 Dateien korrigiert (`haende_umhaengen.mjs`, Commit fd0f13c4c), live als Hotfix. Danach 0 verwogene Punkte. Neue Meshy-Modelle künftig mit `node haende_umhaengen.mjs pruefen <glb>` prüfen.
+- **Schau-Szenen:** acht neue (hauptstaedte, regionen, heldeneditor, gruppenkampf, kochen, binden, levelup, bankdialog), `schau/quelle/ueberflug.ts` als Überflug-Baustein, `bauen.mjs` übernimmt Stile der Spielfenster aus `realtime/client/index.html`; `noindex`-Meta steckt in `seite.html`. Zum Prüfen: Playwright mit `?auto=1&ab=<s>`. Integration übernimmt nur `schau/`.
+- **Lichtergrotte (Etappe 2):** 10 Deko-Modelle in `img/objekte3d/grotte/` + `img/welt/stil/wz_*.webp` (Werkzeug `fabrik/grotte_deko.py`, Commit 65a0a6ed7). Welt hat sie in der Bibliothek, Integration übernimmt sie **nicht** (Etappe 2 gestoppt).
+- **Skilling-Bosse:** Steinbohrer (6 Erzteile) und Kranker Kernbaum (4 Rindenplatten) eingebaut, **nicht verdrahtet** (Commit 9dbff2fa5; Quellen `fabrik/assets/gegner.{steinbohrer,kranker_kernbaum}/v003`). Integration wartet auf Freigabe/Etappe 2; Erz-/Rindenteile wären neue Mechanik (Systeme).
+- **Bäume:** die leichten Holzfäller-Bäume (≤400 Dreiecke, `img/objekte3d/skilling/holzfaellerei/`) kommen laut Integration mit den NPCs vorgezogen live; zuvor waren die alten mit ~1800 Dreiecken live. Deko-Bäume ≤120 Dreiecke (`img/objekte3d/deko/`, Akazie auf meinem Zweig, Integration übernimmt 15.12.).
+- **Ein Merge** meines Zweigs in `ausgabe/naechste` ist wegen Binärkonflikten nicht sauber möglich: Integration übernimmt Dateien per Checkout aus den Commits.
+
 ## 2. Offene Aufgaben (Stand)
-- **#242 Deko-Bäume:** Akazie fertig (c9f85c1436), Integration übernimmt am 15.12. `wald_baum1–5` = `baum-deko-laub.glb` + Farbton + Skalierung ~1,3 (kein neues Modell); Welt stellt Bibliothek um. Nichts mehr von mir offen, außer der Nutzer will ein eigenes `baum-deko-wald`.
-- **Steingolembogen:** `waffe.steingolembogen.mobil.glb` (654 Dreiecke) liegt auf meinem Zweig, Integration hat sie ausgelassen, weil die volle `.glb` fehlt. Liefern, sobald der Bogen geplant ist (voll + mobil zusammen).
-- **Steinbohrer (Bergbau-Boss):** Einbau wartet, bis Integration den Eintrag in `bosse.ts` nennt (Erzteile erz.1–6).
-- **Hände/Finger-Gewichte übriger Meshy-Modelle (Task #28):** Liste ging am 4.12. an Leitstelle; Werkzeug `haende_umhaengen.mjs` vorhanden; Rest noch nicht durchgearbeitet.
-- **Neue Boss-Zips** vom Nutzer: eingebaut sind Grumhold, Frostwitwe, Oberster Rabenpriester, Sturmschwinge, Grauer Hauptmann, Sandmutter, Rotmantel (`banditenboss3d`), Tjark, Federmutter, Wrackkapitän, Moorleiche, Deserteur, Wüstenkämpfer, Bandit-Baukasten. Weitere abwarten.
-- Schwächen: Wrackkapitän `geisterflut` fehlt in der neuen Version; Rabenpriester `trinken` schwach (auf Wunsch nachbauen). Waldgott (Baumboss) noch nicht gebaut.
-- Weitere Aufträge: NPCs aus dem Baukasten ersetzen (#21, `fabrik/npc_baukasten.py`, UV-Naht-Problem beim vereinfachten Baukasten); Nischenwaffen 40–65 (#23, ab 8.12., bis 5.1.: 7 Waffen als Teile + Spezialbewegungen); Etappe 2 ist abgeschlossen.
+Nutzer 7.12.: **Etappe 2 und 3 vorerst nicht weiterbauen**, nach den laufenden Arbeiten nichts Neues.
+- **Nischenwaffen #23 (Etappe 3, 18.1.) – zurückgestellt.** Liste: `doku/konzepte/waffen-spezial.md` auf `claude/konzept` (Mondsichel, Wüstenwind, Seelenschnitter, Arkanum, Eisenwacht, Steingolem-Kriegshammer, Donnerrad). Vorarbeit liegt als **Entwurf** im Repo: Befestigungen in `fabrik/v4_waffen_neu.py` (EINZEL-Einträge, `ring`, `buch`), Bewegungen `hieb_hammer`, `hieb_glefe`, `wurf_ring`, `zauber_buch`, `spezial_*` in `fabrik/v4_bewegungen.py` (Prüfmeldungen „ZU WEIT“/„ARM IM RUMPF“ bei spezial_glefe/spezial_ring noch zu beheben). Quellen: `fabrik/assets/helden.v4/waffen/einzel/Weapon_*.glb` (1,6–3,7k Dreiecke, ausreichend leicht). Noch **nicht** in held4mann/held4frau gebaut; Nutzer will vorher GIFs der Bewegungen sehen. Bau-Befehl: `BL=$BL fabrik/v4_spiel.sh <arbeitsordner> <zielordner>` (zuerst in einen Zielordner außerhalb des Repos, dann Teile/JSON gezielt übernehmen, danach Handy-Fassungen mit `mobil_figuren.py`/`haar_flach.py` wie in Abschnitt 1). Alte große Waffen (`waffe.echoschneide` 13,6k, `waffe.langschwert` 11,9k Dreiecke) könnten verkleinert werden – offen, Nutzer hat nicht entschieden.
+- **Steingolembogen:** `waffe.steingolembogen.mobil.glb` (654 Dreiecke) liegt auf meinem Zweig, Integration hat sie ausgelassen (volle `.glb` fehlt). Liefern, sobald der Bogen geplant ist (voll + mobil zusammen).
+- **Hofmauer-Baukasten (ZIP vom Nutzer 7.12.):** 13 Teile, 20–54 Dreiecke, 7 Farbvarianten. Ich habe vorgeschlagen, ihn nach `img/objekte3d/hofmauer/` mit Stehbildern für die Welt-Bibliothek zu legen (~30 Min.). **Offen: Antwort des Nutzers.** Platzierung/Raster (2 m) entscheidet Welt.
+- **Waldgott (Baumboss)** noch nicht gebaut; Wrackkapitän `geisterflut` fehlt, Rabenpriester `trinken` schwach (auf Wunsch).
+- **NPCs aus dem Baukasten (#21):** erledigt (siehe 1a). Weitere NPCs nur über neue Rezepte.
 - Alte Banditen-/Deserteur-Dateien (`bandit3d*`, `deserteur_schwert3d`, `deserteur_armbrust3d`) **nicht löschen** ohne Zustimmung des Nutzers (live in Gebrauch).
-- Prüfung am Handy durch Integration/Nutzer: Bogen-Spannen und Haartönung der neuen Handy-Fassungen.
+- Prüfung am Handy durch Integration/Nutzer: Bogen-Spannen, Haartönung der Handy-Fassungen, NPCs in „reden“.
 
 ## 3. Zeitpläne / Erinnerungen
-Keine eigenen laufenden Zeitpläne dieser Sitzung. Integration hat sich eine Erinnerung zum 15.12. gestellt (Deko-Bäume aus #242 in `ausgabe/naechste`). Etappe-1-Live-Gang: 14.12.
+Keine eigenen laufenden Zeitpläne dieser Sitzung. Integration: Ausgabe 14.12. (Etappe 1), Erinnerung zum 15.12. für die Deko-Bäume (#242). Etappe 2 (Lichtergrotte, Skilling-Bosse) vorerst gestoppt.
 
 ## 4. Stolperfallen
 - Blender liest kein Meshopt → vorher `copy`. Formschlüssel + Decimate-Modifier geht nicht (daher `bogen_mobil.py`).
@@ -40,5 +48,5 @@ Keine eigenen laufenden Zeitpläne dieser Sitzung. Integration hat sich eine Eri
 - Stop-Hook meldet nicht eingecheckte Dateien → Skripte jeweils committen.
 
 ## 5. Zweig und Commits
-`claude/tender-heisenberg-bruby2`. Wichtig: c9f85c1436 Akazie; 044dcb1c79 Hände 300; 440168a71d Haare/Bärte; f0f0c4d80a Bögen mobil; 2e189f07ac Bandit-Baukasten; fe2b0df2da Moorleiche/Deserteur/Wüstenkämpfer; bogen_mobil 04082d0873; haar_flach 4317d69603.
+`claude/tender-heisenberg-bruby2`. Neu 7.12.: 45bfef748 acht Schau-Szenen; fd0f13c4c Hände (102 Dateien); 65a0a6ed7 Grotte; b5b610d6e/68f8a314b/fdc340626/06fa4fa62 NPC-Umstellung; 9dbff2fa5 Skilling-Bosse; 0370d2f53 NPC-Liste. Älter: c9f85c1436 Akazie; 044dcb1c79 Hände 300; 440168a71d Haare/Bärte; f0f0c4d80a Bögen mobil; 2e189f07ac Bandit-Baukasten; fe2b0df2da Moorleiche/Deserteur/Wüstenkämpfer; bogen_mobil 04082d0873; haar_flach 4317d69603.
 Kontext: Anweisungen stehen in `CLAUDE.md`, Konzept `doku/konzepte/ki-3d-asset-pipeline.md`, Arbeitsweise `doku/ARBEITSWEISE.md`.
