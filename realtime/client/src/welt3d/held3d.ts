@@ -254,7 +254,7 @@ export class Held3D {
   /** #204: Haltung zur Waffe, sofern die Figur die Bewegung hat – Bogen „_bogen“, Zweihänder „_2h“ (auf der Schulter),
    *  Speer und Stab „_aufrecht“ (Figuren 1377a0fc0: Spitze oben, nicht im Boden) – für ruhe, gehen, laufen */
   private mitHaltung(n: string): string { if (!this.held || this.gegner) return n; const ids = this.held.ich && this.waffenQuelle ? this.waffenQuelle() : STARTWAFFEN[this.held.waffe].waffen;
-    const a = angriffFuer(ids), z = a === "bogen" ? "_bogen" : a === "hieb2h" ? "_2h" : a === "stich2h" || a === "zauber_stab" ? "_aufrecht" : "";
+    const a = angriffFuer(ids), z = a === "bogen" ? "_bogen" : a === "hieb2h" ? "_2h" : a === "stich2h" || a === "zauber_stab" ? "_aufrecht" : a === "zauber_buch" ? "_buch" : "";
     return z && this.clips.has(n + z) ? n + z : n; }
   private anwenden() { if (this.angelClip && (this.zustand === "ruhe" || this.zustand === "")) { this.spiele(this.angelClip, false); return; } const z = this.zustand; if (z === "block") this.spiele(this.clips.has("block") ? "block" : "treffer" /* Mooshocker: zuckt zusammen */, true, true);
     else if (z === "rennen") this.spiele(this.mitHaltung("laufen"), false, false, 0.86);
