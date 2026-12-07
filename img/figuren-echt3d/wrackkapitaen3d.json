@@ -1,66 +1,83 @@
 {
  "teile": {
-  "kleidung.kapitaensrock": {
-   "art": "huelle",
-   "platz": "kutte",
-   "bewegungen": []
-  },
-  "kleidung.kopf.dreispitz": {
-   "art": "starr",
-   "platz": "kopf",
-   "bewegungen": []
-  },
   "koerper": {
    "art": "koerper",
    "platz": null,
-   "bewegungen": []
-  },
-  "waffe.krummsaebel": {
-   "art": "starr",
-   "platz": "hand_r",
    "bewegungen": []
   }
  },
  "aktionen": {
   "angriff": {
-   "bilder": 8,
-   "rate": 16,
-   "schleife": false
+   "bilder": 31,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 14
+   }
   },
   "block": {
-   "bilder": 6,
-   "rate": 12,
+   "bilder": 25,
+   "rate": 24,
    "schleife": false
   },
   "gehen": {
-   "bilder": 8,
-   "rate": 8,
+   "bilder": 33,
+   "rate": 24,
    "schleife": true
   },
   "laufen": {
-   "bilder": 8,
-   "rate": 11,
+   "bilder": 21,
+   "rate": 24,
    "schleife": true
   },
   "ruf": {
-   "bilder": 12,
-   "rate": 10,
+   "bilder": 41,
+   "rate": 24,
    "schleife": false
   },
   "ruhe": {
-   "bilder": 6,
-   "rate": 6,
+   "bilder": 65,
+   "rate": 24,
    "schleife": true
   },
+  "rundumschlag": {
+   "bilder": 37,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 20
+   }
+  },
   "tod": {
-   "bilder": 8,
-   "rate": 10,
-   "schleife": false
+   "bilder": 65,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "halten": 64
+   }
   },
   "treffer": {
-   "bilder": 5,
-   "rate": 12,
+   "bilder": 13,
+   "rate": 24,
    "schleife": false
   }
- }
+ },
+ "punkte": {
+  "gesicht": [
+   -0.07,
+   -0.33,
+   2.97
+  ],
+  "saebel_spitze": [
+   1.06,
+   -1.02,
+   3.23
+  ],
+  "laterne": [
+   -0.66,
+   0.1,
+   1.58
+  ]
+ },
+ "hoehe": 3.31
 }

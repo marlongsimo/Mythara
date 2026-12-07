@@ -60,7 +60,11 @@ export function paketeSchreiben(wurzel, dateien) {
   for (const f of readdirSync(ord)) if (!namen.has(f)) unlinkSync(join(ord, f)); /* alte Pakete weg */
   return pakete; }
 /** Stufe B (client/src/daten.ts DATEN_MUSTER – gleich halten, test/daten.test.mjs prüft es): diese Dateien holt das Spiel von DATEN_BASIS (R2), wenn der Bau sie setzt */
-export const DATEN_MUSTER = [/^img\/figuren-echt3d\/.+\.(glb|json|webp)$/, /^img\/objekte3d\/.+\.glb$/];
+export const DATEN_MUSTER = [/^img\/figuren-echt3d\/.+\.(glb|json|webp)$/, /^img\/objekte3d\/.+\.glb$/, /^echtzeit\/(welt|welt3d|musik)\/.+/];
+/** Was der Service Worker von R2 holt (Leitstelle/Nutzer 05.12. nach „Rate limit exceeded“ bei GitHub Pages): alle Bilder und Modelle (img/), die Weltdaten
+ *  (echtzeit/welt/, echtzeit/welt3d/) und die Musik – an Pages gehen dann nur noch Seiten, Skripte und die Versionsliste. Die Pipeline lädt diese Pfade nach R2
+ *  (vor main, kurze Cache-Zeit wie bei B1); fehlt eine Datei auf R2, holt der Service Worker sie von der Seite. Die Seite selbst (daten.ts) schreibt weiter nur DATEN_MUSTER um. */
+export const DATEN_MUSTER_SW = [...DATEN_MUSTER, /^img\//, /^echtzeit\/(welt|welt3d|musik)\//];
 export function listeSchreiben(wurzel = WURZEL, an = ERST_DOWNLOAD_AN || process.env.ERST_DOWNLOAD === "1") {
   const daten = /^https:\/\/|^http:\/\/localhost(:\d+)?\//.test(process.env.DATEN_BASIS || "") /* localhost nur für Tests */ ? process.env.DATEN_BASIS.replace(/\/?$/, "/") : ""; /* Stufe B: woher die Spieldaten kommen; leer: die Seite */
   const dateien = dateienSammeln(wurzel), stand = createHash("sha1").update(dateien.map((d) => d.join(" ")).join("\n") + (daten ? "\n" + daten : "")).digest("hex").slice(0, 12); /* neue Quelle = neuer Stand */
@@ -69,7 +73,7 @@ export function listeSchreiben(wurzel = WURZEL, an = ERST_DOWNLOAD_AN || process
   const pakete = PAKETE_AN || process.env.PAKETE === "1" ? paketeSchreiben(wurzel, dateien) : (paketeWeg(wurzel), []); /* Einträge bekommen als fünften Wert ihr Paket */
   const basis = process.env.ASSET_BASIS || ""; /* woher die Pakete kommen (z. B. Cloudflare R2, https://…/); leer: die Seite selbst */
   writeFileSync(join(wurzel, "echtzeit/download-liste.json"), JSON.stringify({ ...kopf, pakete, ...(basis && pakete.length ? { paketBasis: basis } : {}),
-    ...(daten ? { datenBasis: daten, datenMuster: DATEN_MUSTER.map((m) => m.source) } : {}), liste: dateien }));
+    ...(daten ? { datenBasis: daten, datenMuster: DATEN_MUSTER_SW.map((m) => m.source) } : {}), liste: dateien }));
   writeFileSync(join(wurzel, "echtzeit/download-stand.json"), JSON.stringify(kopf) + "\n");
   return kopf;
 }
