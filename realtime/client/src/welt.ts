@@ -112,6 +112,7 @@ async function verbinden() { if (verbindet || ws) return; verbindet = true; /* n
     else if (m.t === "qtext") { chatSystem(String(m.text || "")); window.dispatchEvent(new CustomEvent("ez-qtext", { detail: String(m.text || "") })); }
     else if (m.t === "dialog") { window.dispatchEvent(new CustomEvent("ez-dialog", { detail: m })); if (m.belohnung) belohnungBuchen(m.belohnung as Record<string, number>); if (m.splitter) chatSystem(`Belohnung: ${m.splitter} Splitter.`); if (m.abholen) window.dispatchEvent(new CustomEvent("ez-quest-abholen", { detail: String(m.abholen) })); }
     else if (m.t === "bosswahl") { if (m.ok && (m.wahl === "oeffentlich" || m.wahl === "instanz")) bossWahlen.set(String(m.id), m.wahl); if (m.text) chatSystem(String(m.text)); const f = bossWahlWarten; bossWahlWarten = null; if (f) f(Boolean(m.ok)); } /* #125 */
+    else if (m.t === "admin_ziele" || m.t === "admin_teleport") window.dispatchEvent(new CustomEvent(m.t === "admin_ziele" ? "ez-admin-ziele" : "ez-admin-teleport", { detail: m })); /* Admin-Welt: Teleport-Menü (film.ts, welt/anschluss.ts) */
     else if (m.t === "film") window.dispatchEvent(new CustomEvent("ez-film-erlaubt", { detail: { erlaubt: (m as { erlaubt?: boolean }).erlaubt === true, studio: (m as { studio?: boolean }).studio === true } }));
     else if (m.t === "weltid") { const id = String((m as { id?: unknown }).id || "beta"); try { if (id !== gewaehlteWelt()) localStorage.setItem("rift_welt", id); } catch { /* privat */ } window.dispatchEvent(new CustomEvent("ez-welt-id", { detail: { id } })); } /* #212: kein Admin → zurück nach Riftmere 1 */ /* #212 Filmmodus (nur Admins) */
     else if (m.t === "pet") window.dispatchEvent(new CustomEvent("ez-pet", { detail: m })); /* #170: Pet gefunden (Freude) */
@@ -210,6 +211,9 @@ export function fischBitten(tat: "start" | "stop" | "stroemung", id?: string): v
 export function wurmBitten(tat: "start" | "stop", id?: string): void { if (tat === "start") stelleMelden(); senden({ t: "wurm", tat, ...(id ? { id } : {}) }); }
 /** Wegstein reiben: der Server prüft Ziel, Ladung, Kampf und Abklingzeit und antwortet mit „wegstein“ */
 export function wegsteinReiben(ziel: string): void { stelleMelden(); senden({ t: "wegstein", ziel }); }
+/** Admin-Welt: Teleport-Ziele erfragen bzw. springen (aus film.ts über „ez-admin-befehl“; der Server prüft Admin und Welt; Antworten als ez-admin-ziele / ez-admin-teleport) */
+if (typeof window !== "undefined") window.addEventListener("ez-admin-befehl", (e) => { const d = (e as CustomEvent<{ t?: string; id?: string }>).detail || {};
+  if (d.t === "admin_ziele") senden({ t: "admin_ziele" }); else if (d.t === "admin_teleport") { stelleMelden(); senden({ t: "admin_teleport", id: String(d.id || "") }); } });
 /** Fähre (#49): übersetzen – der Server prüft Anleger und Schalter und antwortet mit { t: "faehre", ok, … } */
 /* ───────── #209 Update-Ablauf: Stand für die Oberfläche (Countdown-Band) ─────────
  * Ereignis „ez-update“ (detail: UpdateStand) bei jeder Nachricht des Servers: stufe „countdown“ (15 min vorher, auch beim Anmelden mitten im Countdown),

@@ -1,0 +1,46 @@
+/*
+ * Riftmere – Teleport-Ziele für Admins in der Admin-Welt (Wunsch des Nutzers 07.12., Leitstelle; Bedienung: Oberfläche im Filmmenü).
+ * Nur der Server rechnet die Liste (WELTKAMPF ist groß) und schickt sie dem Browser ({ t: "admin_ziele" }); er prüft auch jeden Sprung (rpg_admins, nur Admin-Welt).
+ * Kategorien:
+ *  – stadt: die Wegstein-Ziele (Ankunft wie beim Wegstein)
+ *  – region: jedes Kampfgebiet am Startpunkt (dort, wo man auch hineinkommt)
+ *  – splitterstein: alle gesetzten Splittersteine (Ankunft zwei Felder südlich, wie beim Sprung)
+ *  – boss: Gebiet des Bosses (BOSSE) – in Kammern am Eingang des Raums, im offenen Gelände ein freies Feld etwa BOSS_ABSTAND vom Boss, nie im Kampf
+ */
+import { WEGSTEIN_ZIELE } from "./wegstein";
+import { SPLITTERSTEINE, steinGesetzt } from "./splitternetz";
+import { WELTKAMPF, type WeltKampfGebiet } from "./weltzonen";
+import { BOSSE } from "./bosse";
+import { MONSTER } from "./config";
+
+export type AdminKategorie = "stadt" | "region" | "splitterstein" | "boss";
+export interface AdminZiel { id: string; name: string; kategorie: AdminKategorie; stufe?: number; /** Ankunft (Weltfelder) */ x: number; y: number; region: string }
+/** Bosse im offenen Gelände: so weit weg ankommen (Felder) */
+export const BOSS_ABSTAND = 12;
+/** Gebiete bis zu dieser Größe gelten als Kammer (Ankunft am Eingang = Startpunkt des Gebiets) */
+const KAMMER = 200;
+
+const frei = (g: WeltKampfGebiet, x: number, y: number): boolean => { const z = g.zeilen[Math.floor(y)]; return Boolean(z) && z[Math.floor(x)] === "."; };
+/** freies Feld (lokal) möglichst nah an (x, y), in Ringen nach außen */
+function freiesFeld(g: WeltKampfGebiet, x: number, y: number): [number, number] | null {
+  for (let r = 0; r < 20; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const a = Math.floor(x) + dx, b = Math.floor(y) + dy; if (frei(g, a, b)) return [a + 0.5, b + 0.5]; }
+  return null; }
+/** Ankunft vor einem Boss: Kammer → Startpunkt; offenes Gelände → BOSS_ABSTAND Felder Richtung Startpunkt, dort das nächste freie Feld */
+function bossAnkunft(g: WeltKampfGebiet, bx: number, by: number): [number, number] {
+  const s = g.start[0] || [bx, by]; if (g.b <= KAMMER && g.h <= KAMMER) return [s[0], s[1]];
+  const d = Math.hypot(s[0] - bx, s[1] - by) || 1, k = Math.min(1, BOSS_ABSTAND / d), f = freiesFeld(g, bx + (s[0] - bx) * k, by + (s[1] - by) * k); return f || [s[0], s[1]]; }
+
+let liste: AdminZiel[] | null = null;
+/** Alle Ziele (einmal gerechnet), sortiert nach Kategorie und Name */
+export function adminZiele(): AdminZiel[] {
+  if (liste) return liste; const aus: AdminZiel[] = [], namen = new Map<string, number>();
+  for (const z of WEGSTEIN_ZIELE) aus.push({ id: "stadt:" + z.id, name: z.name, kategorie: "stadt", x: z.x, y: z.y, region: z.region });
+  for (const g of WELTKAMPF) namen.set(g.name, (namen.get(g.name) || 0) + 1);
+  for (const g of WELTKAMPF) { const s = g.start[0]; if (!s) continue; aus.push({ id: "region:" + g.region, name: (namen.get(g.name) || 0) > 1 ? `${g.name} (${g.region})` : g.name, kategorie: "region", stufe: g.stufe, x: g.x0 + s[0], y: g.y0 + s[1], region: g.region }); }
+  for (const st of SPLITTERSTEINE) if (steinGesetzt(st)) aus.push({ id: "splitterstein:" + st.id, name: "Splitterstein " + st.name, kategorie: "splitterstein", x: st.x!, y: st.y!, region: st.region });
+  for (const g of WELTKAMPF) for (const l of g.lager) if (BOSSE[l.art]) { const [x, y] = bossAnkunft(g, l.x, l.y), M = MONSTER[l.art];
+    aus.push({ id: "boss:" + l.art + "@" + g.region, name: (M && M.name) || l.art, kategorie: "boss", stufe: (M && M.stufe) || g.stufe, x: g.x0 + x, y: g.y0 + y, region: g.region }); }
+  const reihe: AdminKategorie[] = ["stadt", "region", "splitterstein", "boss"];
+  aus.sort((a, b) => reihe.indexOf(a.kategorie) - reihe.indexOf(b.kategorie) || a.name.localeCompare(b.name, "de"));
+  liste = aus; return aus; }
+export const adminZiel = (id: string): AdminZiel | undefined => adminZiele().find((z) => z.id === id);
