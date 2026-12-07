@@ -94,13 +94,13 @@ Entscheidung des Nutzers: **Weg a**. Der Zweig geht **nur über `ausgabe/naechst
 
 ## 2. Offene Punkte
 
-1. **OSRS-Takt:** Abnahme 2 des Nutzers in der Admin-Welt abwarten, dann Feinschliff, dann live für alle.
+1. **OSRS-Takt:** Abnahme 2 des Nutzers in der Admin-Welt abwarten, dann Feinschliff, dann live für alle. Das ist der einzige laufende Punkt. Sonst bereitstehen, falls Integration beim Zusammenführen oder bei Migration 061 etwas braucht.
 2. **Admin-Spielstand:**
    - Migration 061 einspielen (Integration + Okay des Nutzers).
    - Entscheidung des Nutzers zum Sammeln in der Admin-Welt.
    - Bedienung durch Oberfläche.
 3. **Etappe 1 zum 14.12.:** Integration bei Bedarf unterstützen.
-4. **Performance:** Grenze sichtbarer Spieler auf dem Handy, kompaktere Kodierung. Erst nach Ansage.
+4. **Performance:** Grenze sichtbarer Spieler auf dem Handy, kompaktere Kodierung. **NICHT anfangen** (Leitstelle 07.12., Ansage des Nutzers: nur Laufendes fertig machen).
 5. **Etappe 2:** nach dem 14.12. (siehe oben und KANON „Skilling-Bosse – Beute im Detail“).
 6. Ältere Issues `rolle:systeme` (#215, #186, #179, #172, #171, #156, #155, #141): nur nach Rückfrage bei der Leitstelle.
 
