@@ -475,14 +475,12 @@ setInterval(() => {
     if (n % HALBE_SEK === 0 && WIND.regionen.length) { const b = boeeNr(jetzt); if (Z.boee !== b) { if (Z.boee !== undefined) Z.sim.boee(WIND.vorlauf, WIND.dauer, WIND.minder); Z.boee = b; } } /* Wind (#102): Böe nach der Uhr */
     { const je = Math.max(1, Math.round(Z.sim.dt * TICK)); if (n % je !== 0) continue; } /* OSRS-Takt je Welt: eine 2-Hz-Zone rechnet und sendet nur jeden je-ten Zonentakt */
     try { Z.sim.schritt(); } catch (err) { console.error("Welt-Schritt:", (err as Error).stack); continue; }
-    const z = Z.sim.zustand(); let stufe = false; const studio = Boolean(Z.welt); /* #212 Admin-Welt (Migration 061): Beute direkt in den Admin-Stand statt auf den gemeinsamen Boden, kein Sammelbuch, kein Tod; Quests, Jagd, Ladungen, Bosse zählen im Admin-Stand */
-    if (studio) for (const ev of z.ev) if (ev.a === "beute") { const q = [...Z.spieler].find((o) => o.heldId === ev.besitzer), nu = q && q.kampf && q.kampf.nutzer; if (!nu) continue;
-      for (const [g0, n, nur] of ev.g) { if (nur && !bedingungErfuellt(nu, nur)) continue; const g = beuteAufloesen(g0); if (!g || !GEGENSTAENDE[g]) continue; const ok = invAufnehmen(sb, nu, g, n); if (ok < n) systemAn(nu, `Rucksack voll – ${GEGENSTAENDE[g].name} bleibt liegen.`); } }
-    { const K0 = KARTEN[Z.karte]; if (K0 && K0.ursprung) for (const ev of studio ? [] : z.ev) if (ev.a === "beute") { /* Beute auf den Boden der Region: 30 s nur für den Besitzer, dann 5 min für alle */
+    const z = Z.sim.zustand(); let stufe = false; const studio = Boolean(Z.welt); /* #212 Admin-Welt (Migration 061): Beute auf den Boden der Admin-Welt (Weltzustand je Welt, 07.12.), kein Sammelbuch, kein Tod; Quests, Jagd, Ladungen, Bosse zählen im Admin-Stand */
+    { const K0 = KARTEN[Z.karte]; if (K0 && K0.ursprung) for (const ev of z.ev) if (ev.a === "beute") { /* Beute auf den Boden der Region: 30 s nur für den Besitzer, dann 5 min für alle */
       const q = [...Z.spieler].find((o) => o.heldId === ev.besitzer), besitzer = (q && q.kampf && q.kampf.nutzer) || "";
       for (const [g0, n, nur] of ev.g) { if (nur && !(besitzer && bedingungErfuellt(besitzer, nur))) continue; const g = beuteAufloesen(g0); if (!g || !GEGENSTAENDE[g]) continue; /* „@selten“ … : eine zufällige Ausrüstung dieser Stufe */
         bodenDazu(K0.weltRegion || weltRegionBei(K0.ursprung[0] + ev.x, K0.ursprung[1] + ev.y), K0.ursprung[0] + ev.x, K0.ursprung[1] + ev.y, g, n, besitzer, LOOT);
-        if (besitzer) sammelFund(besitzer, g, n); /* Sammelbuch: zählt ab dem Fall */
+        if (besitzer && !studio) sammelFund(besitzer, g, n); /* Sammelbuch: zählt ab dem Fall (nicht in der Admin-Welt) */
         if (besitzer && SELTENER_FUND.has(GEGENSTAENDE[g].seltenheit)) systemAn(besitzer, `Seltener Fund: ${n > 1 ? n + " × " : ""}${GEGENSTAENDE[g].name}!`); } } } /* beute.md: seltene Funde im Chat */ /* die eine Kampfwelt: Region nach der Stelle */ /* bedingte Beute nur, wenn der Bezwinger die Bedingung erfüllt */
     for (const ev of z.ev) if (ev.a === "treffer") { /* Zielscheibe: Treffer zählen für Quests; wer über Fernkampf 10 ist (oder sie nicht freigeschaltet hat), lernt nichts */
       const q = [...Z.spieler].find((o) => o.heldId === ev.von), nutzer = q && q.kampf && q.kampf.nutzer; if (!q || !nutzer) continue; getroffen(nutzer, ev.typ, ev.art);
