@@ -186,7 +186,7 @@ export function menueTafel(zu: () => void) {
       <button type="button" data-t="grafik" class="schalter${grafikStufe() === "scharf" ? " an" : ""}" role="switch" aria-checked="${grafikStufe() === "scharf"}"${GRAFIK_NUR_FLUESSIG ? ' disabled title="Auf Mobilgeräten nur flüssig"' : ""}><span>Grafik <small>${grafikStufe() === "scharf" ? "scharf" : GRAFIK_NUR_FLUESSIG ? "flüssig (Mobilgerät)" : "flüssig"}</small></span><i class="regler"></i></button>
       <p class="ehinweis" hidden>Figurenbilder wechseln nach dem Neuladen.</p>
     </div><div class="erechts">
-    <button type="button" class="weltknopf" data-t="welt"><span>Welt</span><b>Riftmere 1</b><i>›</i></button>
+    <button type="button" class="weltknopf" data-t="welt"><span>Welt</span><b>${(WELTEN.find((W) => W.id === aktuelleWelt()) || WELTEN[0]).name}</b><i>›</i></button>
     <button type="button" class="weltknopf" data-t="bilder"><span>Bilder prüfen</span><b></b><i>›</i></button>
     <button type="button" class="weltknopf" data-t="blockiert"><span>Blockierte Spieler</span><b>${blockierteNamen().length}</b><i>›</i></button>
     <button type="button" class="weltknopf fehlerknopf" data-t="fehler"${n ? "" : " disabled"}><span>Fehler melden</span><b>${n ? "" : "Nur mit Konto"}</b><i>›</i></button>
@@ -226,22 +226,27 @@ function blockiertFenster(tafel: HTMLElement): void {
     const b = t.closest<HTMLElement>("[data-frei]"); if (b) { blockieren(b.dataset.frei || "", false); zeichnen(); } }; }
 
 /* ---------- Welten (wie in OSRS): die verfügbaren Welten mit Spielerzahl; wechseln erst 10 s nach dem letzten Kampf. Bisher gibt es nur „Riftmere 1“ (id „beta“). ---------- */
-const WELTEN = [{ id: "beta", name: "Riftmere 1" }];
-const aktuelleWelt = (): string => { try { return localStorage.getItem("rift_welt") || "beta"; } catch { return "beta"; } };
+const WELTEN = [{ id: "beta", name: "Riftmere 1" }, { id: "admin", name: "Riftmere Admin" }];
+/* #212: „Riftmere Admin“ (Filmstudio) gibt es nur für Admins: der Server schickt „ez-film-erlaubt“; die echte Welt meldet „ez-welt-id“ */
+let adminErlaubt = false, serverWelt = "";
+if (typeof window !== "undefined") { window.addEventListener("ez-film-erlaubt", (e) => { adminErlaubt = Boolean((e as CustomEvent<{ erlaubt?: boolean }>).detail?.erlaubt); });
+  window.addEventListener("ez-welt-id", (e) => { const id = (e as CustomEvent<{ id?: string }>).detail?.id; if (id) serverWelt = id; }); }
+const sichtbareWelten = () => WELTEN.filter((W) => W.id !== "admin" || adminErlaubt || serverWelt === "admin" || aktuelleWelt() === "admin");
+const aktuelleWelt = (): string => { if (serverWelt) return serverWelt; try { return localStorage.getItem("rift_welt") || "beta"; } catch { return "beta"; } };
 function weltenFenster(tafel: HTMLElement): void {
-  const alt = tafel.innerHTML; const jetzt = aktuelleWelt();
+  const alt = tafel.innerHTML;
   let gezeichnet = ""; /* nur neu zeichnen, wenn sich etwas ändert: sonst ersetzt der Sekundentakt die Knöpfe zwischen Drücken und Loslassen, der Tipp geht verloren (#109) */
-  const zeichnen = () => { const warten = wechselWarten();
+  const zeichnen = () => { const warten = wechselWarten(), jetzt = aktuelleWelt();
     const html = `<i class="ecke a"></i><i class="ecke b"></i><i class="ecke c"></i><i class="ecke d"></i><button type="button" class="schliessen" data-w="zurueck" aria-label="Zurück">‹</button>
       <h2>Welt wechseln</h2><div class="zier"></div>
-      <ul class="weltliste">${WELTEN.map((W) => `<li><button type="button" class="weltzeile${W.id === jetzt ? " an" : ""}" data-welt="${W.id}" ${W.id === jetzt ? 'aria-current="true"' : ""}><span class="punkt"></span><b>${W.name}</b>${W.id === jetzt ? '<em>aktuell</em>' : `<em class="wechsel">Wechseln</em>`}</button></li>`).join("")}</ul>
-      <p class="klein weltnote">${warten > 0 ? `Im Kampf: wechseln erst in ${warten} s.` : WELTEN.length === 1 ? "Weitere Welten folgen. Dein Konto, Held, Inventar und Quests gelten in jeder Welt." : "Dein Konto, Held, Inventar und Quests gelten in jeder Welt."}</p>`;
+      <ul class="weltliste">${sichtbareWelten().map((W) => `<li><button type="button" class="weltzeile${W.id === jetzt ? " an" : ""}" data-welt="${W.id}" ${W.id === jetzt ? 'aria-current="true"' : ""}><span class="punkt"></span><b>${W.name}</b>${W.id === jetzt ? '<em>aktuell</em>' : `<em class="wechsel">Wechseln</em>`}</button></li>`).join("")}</ul>
+      <p class="klein weltnote">${warten > 0 ? `Im Kampf: wechseln erst in ${warten} s.` : jetzt === "admin" ? "Filmstudio – nur Admins, nichts zählt (keine Beute, XP, Handel, Bank)." : sichtbareWelten().length === 1 ? "Weitere Welten folgen. Dein Konto, Held, Inventar und Quests gelten in jeder Welt." : "Dein Konto, Held, Inventar und Quests gelten in jeder Welt."}</p>`;
     if (html !== gezeichnet || !tafel.querySelector(".weltliste")) { tafel.innerHTML = html; gezeichnet = html; } };
   zeichnen();
   const uhr = window.setInterval(() => { if (!tafel.isConnected || !tafel.querySelector(".weltliste")) { clearInterval(uhr); return; } zeichnen(); }, 1000);
   /* keine Spielerzahl je Welt (Wunsch des Nutzers 01.12.) */
   tafel.onclick = (e) => { const t = e.target as HTMLElement; e.stopPropagation();
     if (t.closest('[data-w="zurueck"]')) { clearInterval(uhr); tafel.onclick = null; tafel.innerHTML = alt; return; }
-    const b = t.closest<HTMLElement>("[data-welt]"); if (!b || b.dataset.welt === jetzt) return;
+    const b = t.closest<HTMLElement>("[data-welt]"); if (!b || b.dataset.welt === aktuelleWelt()) return;
     if (wechselWarten() > 0) { zeichnen(); return; }
     try { localStorage.setItem("rift_welt", b.dataset.welt!); } catch { /* privat */ } location.reload(); }; }
