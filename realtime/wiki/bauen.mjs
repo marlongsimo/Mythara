@@ -49,7 +49,9 @@ const sichtbar = (q) => !q.einsteiger;
 
 /* Wer was verkauft, welche Gegner was werfen, welche Quests was belohnen – einmal sammeln, dann je Gegenstand nachschlagen */
 const imLaden = {}; for (const L of Object.values(D.LAEDEN)) for (const w of L.waren || []) (imLaden[w.g] ??= []).push({ name: L.name, ort: ORT(L.id), preis: w.preis, id: L.id });
-const vonGegner = {}; for (const [mid, M] of Object.entries(D.MONSTER)) if (!M.unsichtbar) for (const d of M.drops || []) for (const w of d.wurf) if (G[w.g])
+/* Ab Etappe 1 gilt im Spiel „Beute in höchstens drei Würfen“ (config.ts: dropsDrei = dreiWuerfe(drops)) – das Wiki zeigt dann dieselben Tabellen */
+const beuteVon = (M) => (ETAPPE1_WIKI ? (M.dropsDrei || M.drops) : M.drops) || [];
+const vonGegner = {}; for (const [mid, M] of Object.entries(D.MONSTER)) if (!M.unsichtbar) for (const d of beuteVon(M)) for (const w of d.wurf) if (G[w.g])
   (vonGegner[w.g] ??= []).push({ gegner: { id: mid, name: M.name, bild: gbild(mid), art: "gegner" }, chance: w.chance, anzahl: w.anzahl, nur: d.stark ? "nur in der starken Fassung" : d.nur ? "nur während einer Quest" : "" });
 
 /* ───── Orte (Wunsch des Nutzers 02.12.): realtime/wiki/orte.json von Systeme (werkzeug/wiki-reisewege.mjs) – Wege, Bank, Läden; fehlt die Datei, keine Ortsseiten ───── */
@@ -117,7 +119,7 @@ for (const [id, M] of Object.entries(D.MONSTER)) { if (M.unsichtbar) continue;
   /* Beute wie im Spiel (shared/sim.ts): jeder Wurf (M.drops[i]) wird bei jedem Sieg einmal gewürfelt, höchstens ein Eintrag fällt; Rest = nichts */
   const istBoss = Boolean(M.boss || (D.BOSSE && D.BOSSE[id]));
   const ORD = ["Primäre Tabelle", "Sekundäre Tabelle", "Tertiäre Tabelle", "Quartäre Tabelle"]; let nr = 0;
-  const tabellen = (M.drops || []).map((d, ti) => { const summe = d.wurf.reduce((s, w) => s + w.chance, 0), immer = d.wurf.length === 1 && d.wurf[0].chance >= 100;
+  const tabellen = beuteVon(M).map((d, ti) => { const summe = d.wurf.reduce((s, w) => s + w.chance, 0), immer = d.wurf.length === 1 && d.wurf[0].chance >= 100;
     const titel = immer ? "Immer" : (ORD[nr++] || `Tabelle ${nr}`);
     const wuerfel = [immer ? "Fällt bei jedem Sieg." : `Wird bei jedem Sieg einmal gewürfelt – höchstens ein Eintrag fällt (zusammen ${V.bruch(Math.min(100, summe))}).`, d.stark ? "Nur in der starken Fassung." : "", d.nur ? "Nur während einer Quest." : "", istBoss && ti === 0 ? `Beim Boss würfelt jeder für sich, der mindestens ${Math.round((D.BOSS_BEUTE_ANTEIL || 0.1) * 100)} % seines Lebens abgezogen hat.` : ""].filter(Boolean).join(" ");
     return { titel, wuerfel, eintraege: [...d.wurf].sort((a, b) => b.chance - a.chance).map((w) => ({ ding: vw(w.g), chance: w.chance, anzahl: w.anzahl })), nichts: Math.max(0, 100 - summe) }; });
