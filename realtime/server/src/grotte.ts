@@ -35,7 +35,7 @@ const funken = (nutzer: string) => anzahlVon(nutzer, "lichtfunke"), marken = (nu
 export function grotteInfo(s: GrotteSpieler): void { senden(s, { t: "grotte", tat: "info", marken: marken(s.nutzer), funken: funken(s.nutzer), level: grotteLevel(s.nutzer), eintritt: GROTTE.eintritt, frei: !merkerHat(s.nutzer, ERSTER_FREI), laden: LADEN.map((l) => ({ ...l, name: GEGENSTAENDE[l.id] ? GEGENSTAENDE[l.id].name : l.id })) }); }
 
 export function grotteStartBefehl(s: GrotteSpieler): string | null {
-  if (!etappeFuer(2, s.nutzer) || !GEGENSTAENDE.lichtmarke) return "Die Lichtergrotte ist hier noch verschlossen.";
+  if (!etappeFuer(2, s.nutzer)) return "Die Lichtergrotte ist hier noch verschlossen.";
   if (s.gast) return "Die Lichtergrotte ist nur für angemeldete Helden.";
   if (sitze.has(s)) return "Du bist schon in der Grotte.";
   const frei = !merkerHat(s.nutzer, ERSTER_FREI);

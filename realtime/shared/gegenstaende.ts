@@ -26,7 +26,8 @@ export type AnfSkill = "geschick" | "staerke" | "fernkampf" | "magie" | "defense
 export const ANF_NAME: Record<AnfSkill, string> = { geschick: "Geschick", staerke: "Stärke", fernkampf: "Fernkampf", magie: "Magie", defense: "Defense" };
 /** Die sichtbaren Plätze (Ausrüstungsfenster, gültige Plätze beim Laden); Hals und Ring erst mit dem Etappe-1-Schalter */
 export const PLAETZE: { id: Platz; name: string }[] = [{ id: "kopf", name: "Kopf" }, { id: "waffe", name: "Waffe" }, { id: "brust", name: "Brust" }, { id: "beine", name: "Beine" }, { id: "nebenhand", name: "Nebenhand" },
-  ...(etappeIrgendwo(1) ? [{ id: "hals" as Platz, name: "Hals" }, { id: "ring" as Platz, name: "Ring" }] : [])]; /* Etappen je Welt: Server je Spieler (inventar.ts platzOffen), Browser je Seite (etappenbrowser.ts blendet ein/aus) */
+  ...(etappeIrgendwo(1) ? [{ id: "hals" as Platz, name: "Hals" }, { id: "ring" as Platz, name: "Ring" }] : []),
+  ...(etappeIrgendwo(2) ? [{ id: "haende" as Platz, name: "Hände" }, { id: "fuesse" as Platz, name: "Füße" }] : [])]; /* Etappe 2: Hände und Füße (Lichtergrotte-Laden) */ /* Etappen je Welt: Server je Spieler (inventar.ts platzOffen), Browser je Seite (etappenbrowser.ts blendet ein/aus) */
 /** Alle Plätze, die im Kampf zählen (auch die unsichtbaren) */
 export const ALLE_PLAETZE: Platz[] = ["waffe", "kopf", "nebenhand", "brust", "beine", "hals", "ring", "haende", "fuesse"];
 export interface WaffenWerte { art: Art; /** Mehr Schaden gegen eine Gegnerfamilie (MONSTER.familie), z. B. { wald: 0.15 } = +15 % Max Hit */ gegen?: Record<string, number>; /** Takt in Ticks (Normal-Stil) */ ticks: number; reich: number; flug?: number; geschick?: number; staerke?: number; /** Fernkampf: Angriffsbonus (Trefferwurf) und Stärkebonus (Max Hit, die Pfeile/Bolzen stecken in der Waffe); Magie: genau = magischer Angriffsbonus */ fernAngriff?: number; fernStaerke?: number; genau?: number; /** Magie: Stärkebonus (Max Hit) */ magieStaerke?: number }
@@ -1003,9 +1004,9 @@ GEGENSTAENDE.schiffsbeschlaege = { id: "schiffsbeschlaege", name: "Schiffsbeschl
     GEGENSTAENDE[basis + endung] = { ...B, id: basis + endung, name: `${B.name} ${zusatz}`, anforderung: { skill: "defense", level }, abwehr,
       text: `${B.text} Aufgewertet ${zusatz} – ${nurFern ? "hält Pfeile so gut ab wie die mythische Stufe" : "Abwehr wie die mythische Stufe"}.` }; } }
 
-/* Lichtergrotte (Etappe 2, Konzept doku/konzepte/lichtergrotte.md, etappe2-werte.md): Lichtmarken und die sechs Ladenteile (T1). Sichtbar erst, wo Etappe 2 an ist
-   (ETAPPE2_WELTEN). Lichtmarken: stapelbar, nicht tauschbar, nicht auf den Boden. Teile: Voraussetzung Defense 10, Modelle von Figuren (Ebenen ruestung.haende.* / ruestung.fuesse.*). */
-if (etappeIrgendwo(2)) {
+/* Lichtergrotte (Etappe 2, Konzept doku/konzepte/lichtergrotte.md, etappe2-werte.md): Lichtmarken und die sechs Ladenteile (T1). Gibt es nur über die Grotte (Server prüft Etappe 2 je Welt);
+   die Daten stehen immer da, damit der Browser sie kennt. Lichtmarken: stapelbar, nicht tauschbar, nicht auf den Boden. Teile: Voraussetzung Defense 10, Modelle von Figuren (Ebenen ruestung.haende.* / ruestung.fuesse.*). */
+{
   GEGENSTAENDE.lichtmarke = { id: "lichtmarke", name: "Lichtmarke", art: "Questgegenstand", seltenheit: "selten", untauschbar: true, stapel: 100000, bild: "img/objekte3d/symbole/lichtmarke.webp", modell3d: "img/objekte3d/lichtergrotte/lichtmarke.glb",
     text: "Ein kleiner, warmer Stein aus gebundenem Seelenlicht. Liam der Weise tauscht ihn in der Lichtergrotte gegen Handschuhe und Schuhe. Nicht handelbar." };
   GEGENSTAENDE.lichtfunke = { id: "lichtfunke", name: "Lichtfunke", art: "Questgegenstand", seltenheit: "gewoehnlich", untauschbar: true, stapel: 10, bild: "img/objekte3d/symbole/lichtmarke.webp",
