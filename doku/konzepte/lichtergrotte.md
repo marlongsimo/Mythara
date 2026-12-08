@@ -190,3 +190,21 @@ Mit Empfehlung. Wo du nichts sagst, gilt die Empfehlung.
 - Keine Gruppe im ersten Schritt.
 - Kein Pet aus der Kiste, keine Handelbarkeit der Marken.
 - Nichts davon geht vor dem Livegang von Etappe 2 in eine normale Welt. Pause für alles Neue gilt bis nach dem 14.12.
+
+## 12. Bau-Stand (08.12.2026)
+
+Gebaut und getestet (Zweig `claude/project-thread-8mr6ll`, alles hinter dem Etappe-2-Schalter, Standard aus):
+
+- **Regeln** (`realtime/shared/lichtergrotte.ts`, Karte `lichtergrotte_karte.ts`): sammeln, binden, bringen, Irrwisch, Laternen, Sieg und Niederlage, XP-Aufteilung 30 zu 70.
+- **Server** (`realtime/server/src/grotte.ts`, Anschluss in `welt.ts`): Eintritt (erster Durchgang frei, danach 15 Splitter), eigener Durchgang je Spieler, Aktions-XP sofort, Bonus-XP, Lichtmarken und Lichtfunke nach Erfolg, Lichtkiste, Liams Laden (6 Teile, je 200 Marken).
+- **Gegenstände:** Lichtmarke, Lichtfunke (die Lootchance, höchstens 10), die sechs Teile für Hände und Füße. Die Plätze Hände und Füße erscheinen, wo Etappe 2 an ist.
+- **Browser** (`realtime/client/src/grotte.ts`): Fenster mit Einstieg, Kiste und Laden, dazu eine Draufsicht auf die Grotte mit Lichtern, Laternen, Steinen und Irrwisch. Das ist die spielbare Fassung für die Admin-Welt. Die 3D-Fassung mit den Modellen von Figuren (`img/objekte3d/lichtergrotte/`) kommt als Nächstes.
+- **Modelle:** liegen im Repo (Liam `npc.liam`, 28 Grottenmodelle, 6 Ladenteile) und sind noch nicht in der Spielwelt eingebaut.
+
+**Einschalten (nur Admin-Welt):** Server-Umgebung `ETAPPE2_WELTEN=admin` (Render). Dann erscheint in der Admin-Welt links der Knopf „Lichtergrotte“. In den normalen Welten bleibt alles unsichtbar.
+
+**Noch offen:**
+- 3D-Grotte mit den Modellen und Liams Platz in der Welt (Welt legt den Platz fest).
+- Zutritt erst nach der Quest „Was die Lichter wissen“ und die Ereignisse `grotte_betreten` und `grotte_erfolg` für die Quest.
+- Lichtschweif (kosmetisch) aus der Kiste, Symbole für die sechs Teile im Rucksack.
+- Zahlenabgleich der XP gegen Holz und Fischen (Simulation).
