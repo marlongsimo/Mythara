@@ -1,7 +1,7 @@
 # Kanon – Namen und Entscheidungen
 
 Gepflegt von der Rolle Konzept & Review. **Entschieden** = vom Nutzer bestätigt, gilt. **Vorschlag** = noch offen, nicht als fest behandeln.
-Zuletzt aktualisiert: 26.11.2026.
+Zuletzt aktualisiert: 08.12.2026.
 
 ## Welt
 
@@ -601,3 +601,13 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - **Alwine und alte Unke sind nicht geplant** (Nutzer 07.12.).
 - **Lichtergrotte bleibt bei Etappe 2** (Nutzer 07.12.). Grotte, Arenen und Grotten-Modelle bleiben bis nach dem 14.12. abgeschaltet.
 - **Drop-Regel: höchstens drei Würfe je Beute-Tabelle** (Nutzer 07.12.): primär, sekundär, tertiär, keinen vierten. Waffen und Teile aus Etappe 1 kommen in einen der drei Würfe (z. B. in den der seltenen und epischen Teile), nicht als eigener Wurf. Sandfürst und Turmmeister folgen der Regel (drei Würfe, vier seltene und drei epische Teile). Die rund 42 älteren Gegner mit mehr als drei Würfen bleiben vorerst unverändert; ob sie angepasst werden, ist noch offen.
+
+## Betrieb und Arbeitsweise (Nutzer, 08.12.2026)
+- **Hauptserver ist Hetzner** (`welt.riftmere.de`). Render ist nur noch Rückfall und wird stillgelegt oder nur noch weiterleiten; nie zwei Server gleichzeitig auf dieselbe Datenbank.
+- **Ein Zielzweig** `feature/realtime-engine`; Threads mergen bei grünen Tests selbst und liefern selbst aus. Julian wird nur bei Inhalt und Spielrichtung, Geheimnissen, Löschen und Store-Veröffentlichungen gefragt.
+- **Neues kommt zuerst nur in die Admin-Welt.** Normale Welten bleiben unberührt, bis Julian sie freigibt.
+- **Zuständigkeit:** 3D-Modelle, Figuren, Animationen (`fabrik/`, `img/figuren-*`, `img/objekte3d/`) macht nur der Thread „Figuren“. Welt, Kacheln, Minikarten, Weltkarte (`realtime/welt/`) macht nur der Thread „Welt“. Andere Threads beauftragen diese beiden. Beide lesen vor ihrer Arbeit `doku/uebergabe/figuren.md` bzw. `doku/uebergabe/welt.md` und nutzen die dort beschriebenen Pipelines weiter. Sie liefern per PR; Sichtbares kommt vorher als Vorschau zu Julian.
+- **Bosse und Beute:** höchstens drei Würfe (primär, sekundär, tertiär), orientiert an OSRS.
+- **Statusmeldung:** zwischen 5 und 23 Uhr alle zwei Stunden ein kurzes Update.
+- **Menschliche Gegner** haben Heldengröße, menschliche Bosse höchstens 2 m.
+- **Etappe 2** (Lichtergrotte, Skilling-Bosse Kernbaum und Bohrwurm als Instanzen, Abwehrschuhe auch beim Bergtroll mit 1:200) ist vorbereitet und läuft zuerst nur in der Admin-Welt.
