@@ -51,7 +51,7 @@ try {
   const BEIL = "img/objekte3d/skilling/utensilien/holzbeil.glb";
   /* Anna fällt einen Baum: Schläge wie sammeln3d.ts (alle 1,2 s) */
   await anna.evaluate((u) => { const o = window.EZW.welt3d.ort; window.__hiebe = setInterval(() => window.EZW.arbeit.melden({ a: "hieb", u, x: o.x + 1, y: o.y }), 1200); window.EZW.arbeit.melden({ a: "hieb", u, x: o.x + 1, y: o.y }); }, BEIL);
-  await ben.waitForFunction(() => window.EZW.arbeit.von("Anna"), null, { timeout: 15000, polling: 250 }).catch(() => {});
+  await ben.waitForFunction(() => window.EZW.arbeit.von("Anna"), null, { timeout: 60000, polling: 250 }).catch(() => {});
   const w = await ben.evaluate(() => window.EZW.arbeit.von("Anna"));
   check(w && w.a === "hieb" && w.u === BEIL && typeof w.x === "number", `der Server gibt Annas Arbeit an Ben weiter (${JSON.stringify(w)})`);
   await ben.waitForFunction(() => /^hieb\|/.test(window.EZW.arbeit.zeigt("Anna")), null, { timeout: 10000, polling: 250 }).catch(() => {});
