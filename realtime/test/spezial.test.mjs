@@ -56,4 +56,9 @@ const lauf = (s, sek) => { for (let i = 0; i < Math.round(sek / DT); i++) s.schr
   check(n1 === n0 && b.senkT === 10, `Steinbruch: voller Schaden (${n0}/${n1}), Verteidigung 10 s gesenkt`);
   lauf(s, 5); s.treffen(h, b, { grund: 1, art: "nah", spezial: "bruch" }); check(b.senkT === 10, "neuer Treffer frischt nur auf (wieder 10 s, keine zweite Senkung)");
   lauf(s, 10.1); check(b.senkT === 0, "nach 10 s vorbei"); }
+/* 5. Filmmodus (Admin-Welt, film_spezial): Spezialangriff ohne passende Waffe, kostenlos, Leiste bleibt voll */
+{ const { s, b, h } = aufbau(undefined); s.eingabe({ t: "spezial", an: true }, h.id); check(!h.spezMark, "ohne filmSpezial: Waffe ohne Spezialangriff, kein Markieren");
+  h.filmSpezial = "wirbelwind"; h.spezE = 100; s.eingabe({ t: "spezial", an: true }, h.id); s.eingabe({ t: "ziel", id: b.id }, h.id); check(h.spezMark === true, "Film: Markieren geht ohne Waffe mit Spezialangriff");
+  const ev = []; for (let i = 0; i < Math.round(8 / DT); i++) { s.ev.length = 0; s.schritt(); ev.push(...s.ev); } const sp = ev.filter((e) => e.a === "spezial");
+  check(sp.length === 1 && sp[0].s === "wirbelwind" && h.spezE === 100, `Film: genau ein Wirbelwind (${sp.length}), Energie bleibt ${h.spezE}`); }
 console.log(f ? `\n${f} Fehler` : "\nAlles grün"); process.exit(f ? 1 : 0);
