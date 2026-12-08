@@ -616,3 +616,27 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
   - Quer für YouTube: Trailer 1,5–2,5 Min, Gameplay-Videos.
   - Musik nur lizenzfrei. Veröffentlicht wird durch den Nutzer.
   - Erster Auftrag: Teaser-Trailer Etappe 1 (Jagdaufträge, Nischenwaffen mit Spezialangriffen, Sandfürst und Turmmeister) plus 2–3 Hochkant-Clips.
+
+## Beute und Modelle (08.12.2026)
+- **Beute in höchstens drei Würfen** (immer, primär, sekundär, tertiär) gilt ab sofort in allen Welten. Das Wiki zeigt sie ebenfalls (#286, `BEUTE_DREI=an`).
+- **Schau-Szenen zu Etappe 1** (Waffen, Bosse) gehen erst am 14.12. online. Das Video-Werkzeug geht schon vorher.
+- **Schwere Gegnermodelle ersetzt** durch Low-Poly-Modelle mit etwa 1.000–1.200 Dreiecken (#290).
+- **Rabenpriester:** drei Modelle mit je einer Waffe (#293).
+  - Akoluth: Bogen
+  - Speer-Akoluth: Speer
+  - Kerkermeister: Hellebarde
+- **Neue Gegnermodelle (13):** liegen im Repo und werden erst mit dem Lagerplan eingebunden.
+  - Splittergnom, Knochenwächter, Splittergolem
+  - Eisfang, Donnereber, Blattgehörn, Mondgeist, Hochlandgreif
+  - Sandskorpion, Eisbergtroll, Sandsteingolem, Runenbrecher, Waldorakel
+
+## Gegner-Lager statt Streuung (08.12.2026, vorgemerkt für nach dem 14.12.)
+Grundlage ist der Plan von Welt: `doku/welt/lagerplan/` auf dem Zweig claude/mythara-world-pipeline-z4ynx5 mit 122 Lagern. Freigegeben mit diesen Änderungen:
+- **Lager:** Gegner thematisch je Region in Lagern gebündelt, je Art 2–5 Lager. Bosse und Quest-Kampforte bleiben, wo sie sind.
+- **Größe:** 6–12 Gegner je Lager. Die wichtigsten Trainingsgegner je Stufenbereich bekommen 4–5 Lager.
+- **Gesamtzahl:** etwa 1.200–1.400 Gegner, heute sind es 3.521. Die Wüsten (Glutsande, Ockerlande) dürfen nicht zu leer werden.
+- **Nachwachsen:** schneller als heute, festgelegt von Systeme.
+- **Wege:** Zwischen den Lagern stehen einzelne friedliche Tiere, damit die Welt lebendig bleibt. Die alte Regel #130 (höchstens etwa 25 Felder bis zum nächsten Gegnerplatz) entfällt.
+- **Splitterstadt:** Palisadenstadt der Splittergnome in den Hochlanden mit Stufe 50, dazu Außenlager. Palisade und Hütten müssen neu gebaut werden.
+- **Reihenfolge:** zuerst die Splitterstadt plus 4–5 neue Gegner, die übrigen neuen Gegner danach.
+- **Zeitpunkt:** nach dem 14.12., zusammen mit dem Performance-Paket. Vor der Umsetzung bekommt der Nutzer eine überarbeitete Karte zur Freigabe.
