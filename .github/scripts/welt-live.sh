@@ -198,8 +198,9 @@ STAND="origin/$ZIEL"
 # Neu bauen auch ohne neue Quellzweige: wurde nach dem letzten Stand von echtzeit/ (gebautes Spiel) etwas an Client, Gemeinsamem, Welt oder Bauskript
 # gemergt (Pull-Requests nach feature/realtime-engine, Regel 8.12.), ist das gebaute Spiel veraltet. Ohne Änderung am Ergebnis gibt es keinen Commit.
 BAUEN=0
-LETZTER="$(git log -1 --format=%H "origin/$ZIEL" -- echtzeit 2>/dev/null || true)"
-GEAENDERT="$(git diff --name-only "$LETZTER" "origin/$ZIEL" -- realtime/client realtime/shared realtime/welt realtime/build.mjs 2>/dev/null || true)"   # (nicht über grep -q: pipefail + SIGPIPE ergäbe „nein“)
+LETZTER="$(git log -1 --format=%H "origin/$ZIEL" -- echtzeit || true)"
+GEAENDERT="$(git diff --name-only "$LETZTER" "origin/$ZIEL" -- realtime/client realtime/shared realtime/welt realtime/build.mjs || true)"
+echo "Bau-Prüfung: letzter Bau ${LETZTER:0:8}, seither geändert: $(echo "$GEAENDERT" | wc -l) Dateien"   # (nicht über grep -q: pipefail + SIGPIPE ergäbe „nein“)
 if [ -n "$LETZTER" ] && [ -n "$GEAENDERT" ]; then BAUEN=1; echo "Gebautes Spiel ist älter als der Quelltext – wird neu gebaut"; fi
 if [ "${#NEU[@]}" -gt 0 ] || [ "$BAUEN" = 1 ]; then
   # Arbeitskopie nur mit dem, was zum Bauen nötig ist (die Figuren-Fabrik mit ihren großen Dateien bleibt außen vor)
