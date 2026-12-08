@@ -124,6 +124,7 @@ TESTS=(
   gehraster
   bindestein-laden
   lichtergrotte
+  lichtergrotte-server
   werkstatt-modelle
   boss-saeulen
   fach-luecke-welt
