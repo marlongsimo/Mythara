@@ -37,7 +37,7 @@ for v in bmx.verts:
             if b_.index not in seenx: seenx.add(b_.index); st.append(b_)
     if len(comp) <= 7:
         cc = sum((c.co for c in comp), Vector()) / len(comp)
-        if 0.035 < abs(cc.x) / HOEHE < 0.065 and cc.y / HOEHE < -0.28 and 0.74 < cc.z / HOEHE < 0.8:
+        if False and 0.035 < abs(cc.x) / HOEHE < 0.065 and cc.y / HOEHE < -0.28 and 0.74 < cc.z / HOEHE < 0.8:
             for c in comp: c.co = cc + (c.co - cc) * 0.5 + Vector((0, -0.004, 0.004))
 bmx.to_mesh(o.data); bmx.free(); o.data.update()
 
@@ -78,7 +78,7 @@ DAGV = set(v for p in me0.polygons[n_body:] for v in p.vertices)
 
 # ---------------- Farben ----------------
 FARBEN = {'haut': ['#c98a63', '#b87a56', '#d9996f'], 'hut': ['#7a3f3c', '#6a3432', '#8a4b46'], 'stoff': ['#7a4040', '#6a3636', '#8a4c4a'], 'leder': ['#5a3b2e', '#4a2f25', '#6a4636'], 'messing': ['#a8782f', '#92682a', '#bb8a3c'],
-    'bart': ['#efe8da', '#e0d8c8', '#f8f2e6'], 'kristall': ['#c04fe0', '#a83fc8', '#d46cf0'], 'stoff2': ['#b89a78', '#a48866', '#c8ab88'], 'stahl': ['#d4d8e0', '#bcc0c8', '#e6eaf0'], 'auge': ['#f6c8ff', '#eab4ff', '#fde4ff'], 'nase': ['#e39a7e', '#d48a6e', '#eeaa8c'], 'schatten': ['#3a2220', '#301c1a', '#442a26'], 'zahn': ['#e8dcc0', '#d8ccb0', '#f4ead2']}
+    'bart': ['#efe8da', '#e0d8c8', '#f8f2e6'], 'kristall': ['#c04fe0', '#a83fc8', '#d46cf0'], 'stoff2': ['#b89a78', '#a48866', '#c8ab88'], 'stahl': ['#d4d8e0', '#bcc0c8', '#e6eaf0'], 'auge': ['#e27bff', '#d260f8', '#f0a4ff'], 'nase': ['#e39a7e', '#d48a6e', '#eeaa8c'], 'schatten': ['#3a2220', '#301c1a', '#442a26'], 'zahn': ['#e8dcc0', '#d8ccb0', '#f4ead2']}
 KEY = list(FARBEN)
 def hexrgb(h): return tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
 N = 8; px = [0.0] * (N * N * 4)
@@ -121,13 +121,13 @@ def region(c, n, pg=None):
         if 0.04 < ax < 0.13 and 0.78 < z < 0.9 and -0.25 < y < -0.1: return 'messing'                  # Brillenzier am Hut (keine Brille im Gesicht)
         return 'kristall'                             # kleine Pyramiden-Inseln = Kristalle (auch die Brillensteine am Hut)
     if y > 0.1 and z > 0.35 and ax < 0.22: return 'leder'                                          # Rucksack
-    if y < -0.255 and 0.69 < z < 0.84 and ax < 0.11:                                                # Gesicht: ganz vorn am Kopf
-        if z >= 0.787: return 'bart'                                                                # weiße Brauen
-        if z >= 0.765: return 'nase' if ax < 0.025 else 'schatten'                                  # Nasenwurzel, dunkle Augenhöhlen
-        if z >= 0.742: return 'nase' if ax < 0.03 else 'haut'                                       # Nase, Wangen
-        if z >= 0.715: return 'schatten' if (ax < 0.035 and n.z < -0.2) else 'bart'                 # Mund, Schnurrbart
-        return 'bart'
-    if 0.55 < z <= 0.69 and ax < 0.11 and y < -0.2 and n.y < -0.3: return 'bart'                    # langer Bart vor der Brust
+    if y < -0.2 and 0.5 < z < 0.84 and ax < 0.115:                                                 # Gesicht von oben nach unten (Fehlbild 2: oben sitzt die Brille)
+        if z >= 0.742: return 'messing' if 0.022 < ax < 0.095 and y < -0.29 else 'leder'               # Schutzbrille auf der Stirn: Messingränder, Lederband
+        if z >= 0.703: return 'bart' if y < -0.27 else 'haut'                                          # weiße buschige Brauen
+        if z >= 0.668: return ('auge' if n.z > -0.5 else 'schatten') if (0.03 < ax < 0.088 and y < -0.27) else ('nase' if ax < 0.03 else 'haut')   # leuchtende Augen, Nasenwurzel
+        if z >= 0.607: return 'nase' if ax < 0.032 else ('schatten' if (ax < 0.07 and n.z < -0.4) else 'haut')    # Nase, Wangen
+        if z >= 0.585: return 'schatten' if ax < 0.045 else 'bart'                                     # Mund, Schnurrbart
+        return 'bart'                                                                                  # langer Bart
     if 0.78 < z < 0.84 and y < -0.12: return 'leder'                                                # Hutband über der Stirn
     if z > 0.80: return 'hut'
     if 0.66 < z <= 0.80 and y < -0.08: return 'bart' if (z < 0.745 and ax < 0.14 and y < -0.2) else ('haut' if (n.y < -0.2 and y < -0.17) else 'hut')
