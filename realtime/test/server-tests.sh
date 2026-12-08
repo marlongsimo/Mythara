@@ -171,6 +171,7 @@ TESTS=(
   fuer-die-wacht-welt
   reihenfolge
   zdelta
+  pets-minikarte
   spielerdelta
   film
   adminziele
