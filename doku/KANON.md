@@ -645,3 +645,13 @@ Grundlage ist der Plan von Welt: `doku/welt/lagerplan/` auf dem Zweig claude/myt
   - Splitterstadt mit 35 Bewohnern: 20 Splittergnome, 5 Splittergolems, 4 Runenbrecher, 4 Donnereber, 2 Hochlandgreife.
   - Grube in der Stadt: „Splittergrube“. Außenlager: „Gnomenmine“.
   - Umsetzung nach dem 14.12.
+
+## Tests und Merges: „Weg 1“ (08.12.2026)
+- **PRs der Rollen:** GitHub macht nur einen Schnellcheck. Reine Doku- oder Modell-PRs werden gar nicht geprüft.
+- **Integration sammelt** freigegebene PRs etwa 2× täglich in `claude/sammel-<datum>`.
+  - Die volle Suite läuft einmal lokal in ihrer Sitzung.
+  - Danach geht alles in einem Merge live.
+- **Bugfixe** gehen weiter einzeln und sofort live.
+- **Browser-Suite in GitHub:** nur auf Handstart und einmal nachts.
+- **Kein eigener Runner auf dem Spielserver.** Grund: öffentliches Repo und Live-Daten. Ein eigener Test-Server oder GitHub Team kommen nur, wenn Weg 1 nicht reicht.
+- **Spielserver:** welt.riftmere.de läuft auf dem VPS des Nutzers bei one.com (4 vCPU, 8 GB), nicht bei Hetzner. Die Workflow-Namen „hetzner-…“ sind historisch.
