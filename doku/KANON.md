@@ -605,3 +605,9 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - Die übrigen Rollen-Chats (Integration, Systeme, Oberfläche, Bugs, Quests, Konzept, App & Desktop) sind archiviert. Ihre Übergaben liegen unter doku/uebergabe/.
 - **Rückkehr zur Leitstelle** (Nutzer 08.12. abends): Das Claude-Code-Projekt wird nicht weiter genutzt. Leitstelle und Rollen-Chats sind wieder aktiv: Integration, Systeme, Oberfläche, Bugs, Quests, Figuren und Welt. Beibehalten wird der Ablauf aus der Projektzeit: ein Zielzweig feature/realtime-engine, Lieferung per PR, Server auf Hetzner. Integration mergt und hütet den Live-Stand. Inhalte und Sichtbares gehen nur auf das Wort des Nutzers live, Bugfixe sofort.
 - **OSRS-Takt auf Hetzner für alle Welten** (Nutzer 08.12.): Riftmere 1 und alle künftigen Welten laufen im 0,5-s-Takt (OSRS_TAKT=an im Ablauf „Hetzner ausspielen“), nicht nur die Admin-Welt.
+- **Tokensparend als Dauerregel** (Nutzer 08.12.): Alle Rollen arbeiten möglichst tokensparend:
+  - gezielt lesen statt ganze Dateien oder Verläufe
+  - kurze Meldungen im Format AUFGABE/ERGEBNIS/PR/LIVE/PRÜFEN/OFFEN
+  - keine Zwischenmeldungen ohne neuen Inhalt
+  - Bestätigungen nur, wenn nötig
+  - die Leitstelle fasst nur Ergebnisse und Entscheidungen zusammen
