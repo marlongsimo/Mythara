@@ -1,8 +1,8 @@
 {
  "start": [
   [
-   32,
-   27.5
+   16,
+   21
   ]
  ],
  "figuren": [],
@@ -16,8 +16,8 @@
   {
    "id": "lichtergrotte_ausgang",
    "art": "eingang",
-   "x": 32,
-   "y": 30.2,
+   "x": 16,
+   "y": 29.6,
    "radius": 2,
    "abgleich": "keiner",
    "daten": {

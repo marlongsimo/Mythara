@@ -1,7 +1,7 @@
 """
 World Pipeline – Etappe 2 (live 30.12.): die Lichtergrotte (Konzept doku/konzepte/splitterbinden-minispiel.md, KANON „Etappe 2“).
-  · Die Grotte ist eine eigene Untergrund-Region „lichtergrotte“ (Chunks 385|300, 64 × 32 Felder): Höhlenboden um einen stillen See, kleine Becken,
-    Bindesteine, Laternen, Ankunft und Ausgang im Süden. Systeme macht daraus eine Instanz (InstanzDef, shared/bosse.ts): Rechteck feld, je Spieler eine Kopie.
+  · Die Grotte ist eine eigene Untergrund-Region „lichtergrotte“ (Chunk 385|300, 32 × 32 Felder, darin der Raum 26 × 20): flacher Boden um ein Wasserbecken,
+    4 Bindesteine, 5 Laternen, Ankunft und Ausgang im Süden. Systeme macht daraus eine Instanz (InstanzDef, shared/bosse.ts): Rechteck feld, je Spieler eine Kopie.
   · Ohne Eingang ist die Region unerreichbar und damit harmlos. Den Eingang am Rand des Rabenmoors (Felsen, Grottenmund, Lesestelle „lichtergrotte_eingang“,
     Plätze für Liam den Weisen, die Lichtkiste und eine Bankkiste) setzt das Skript nur mit --eingang – erst zur Freigabe von Etappe 2 in die Kette nehmen.
   · Modelle von Figuren (65a0a6ed): grotten_mund, grotten_bindestein_hell/_dunkel (Systeme schaltet je id), grotten_laterne_hell/_aus, lichttruhe, leuchtmoos, stalagmit_*.
@@ -15,32 +15,37 @@ def schreibe_obj(d, obj):
     with open(os.path.join(d, 'objekte.json'), 'w', encoding='utf8') as f: f.write('[\n' + ',\n'.join(' ' + json.dumps(q, ensure_ascii=False, separators=(',', ':')) for q in obj) + ('\n' if obj else '') + ']\n')
 
 # ---------- die Grotte (Region) ----------
-GU = (385, 300); GB, GH = 64, 32; GX0, GY0 = GU[0] * C, GU[1] * C
-SEE = (32, 13.5, 10.5, 5.2)            # Mitte x, y, Halbachsen (Region)
-BECKEN = [(14, 9, 3.2, 2.2), (50, 9, 3.2, 2.2), (17, 21, 2.6, 1.8), (47, 21, 2.6, 1.8)]
+# Umbau 08.12. (Julian, Plan doku/konzepte/lichtergrotte-raum.md): ein begehbarer Raum von 26 × 20 Feldern in EINEM Chunk (32 × 32), flacher Boden,
+# ein Wasserbecken (nicht begehbar), Gang nach Süden zum Ausgang. Der Held läuft darin mit der normalen Steuerung; Systeme rechnet Weltstelle minus Ursprung.
+GU = (385, 300); GB, GH = 32, 32; GX0, GY0 = GU[0] * C, GU[1] * C
+RX0, RX1, RY0, RY1 = 3, 29, 4, 24      # Raum: x 3…29 (26 Felder), y 4…24 (20 Felder)
+SEE = (16, 10, 6.0, 3.2)               # Wasserbecken: Mitte x, y, Halbachsen (Region)
+BECKEN = []
 def in_ell(x, y, e, d=0): return ((x - e[0]) / (e[2] + d)) ** 2 + ((y - e[1]) / (e[3] + d)) ** 2 <= 1
 def zeichen(x, y):
     px, py = x + 0.5, y + 0.5
-    wand = 0.9 * math.sin(px / 3.1 + py / 4.7) + 0.6 * math.sin(py / 2.3 - px / 5.3)   # unruhiger Höhlenrand
-    innen = ((px - 32) / (25 + wand)) ** 2 + ((py - 15) / (12.5 + wand * 0.6)) ** 2 <= 1
-    gang = 29 <= px <= 35 and 24 <= py <= 31                                           # Gang zum Ausgang im Süden
+    wob = 0.45 * math.sin(px / 2.7 + py / 3.9) + 0.35 * math.sin(py / 2.1 - px / 4.3)   # unruhiger Rand, höchstens eine halbe Zelle
+    innen = RX0 + wob <= px <= RX1 - wob and RY0 + wob <= py <= RY1 - wob and min(px - RX0, RX1 - px) + min(py - RY0, RY1 - py) >= 3.2
+    gang = 14 <= px <= 18 and RY1 - 1 <= py <= 31                                      # Gang zum Ausgang im Süden
     if not (innen or gang): return 'F'
-    if any(in_ell(px, py, e) for e in [SEE] + BECKEN): return 'w'
+    if in_ell(px, py, SEE): return 'w'
     return 'h'
 gel = [''.join(zeichen(x, y) for x in range(GB)) for y in range(GH)]
-# Bindesteine am Seeufer (der aktive wandert, Systeme), Laternen an den Wänden, Ankunft/Ausgang im Gang
-BINDE = [(32, 6.2), (19.5, 14), (44.5, 14), (25, 21.2), (39, 21.2)]
-LATERNEN = [(9.5, 15), (54.5, 15), (22, 4.6), (42, 4.6), (13, 21.5), (51, 21.5)]
-ANKUNFT, AUSGANG = (32, 27.5), (32, 30.2)
-IRRWISCH = [(10, 10), (54, 10), (32, 24)]
+# 4 Bindesteine am Becken (der aktive wandert, Systeme), 5 Laternen an den Wänden, Ankunft/Ausgang im Gang
+BINDE = [(16, 5.8), (8.5, 10.5), (23.5, 10.5), (16, 16.5)]
+LATERNEN = [(5.8, 7.5), (26.2, 7.5), (5.8, 19), (26.2, 19), (16, 22.3)]
+ANKUNFT, AUSGANG = (16, 21), (16, 29.6)
+IRRWISCH = [(7.5, 6.5), (24.5, 6.5), (16, 19.5)]
 def frei(x, y): return gel[int(y)][int(x)] == 'h'
 for p in BINDE + LATERNEN + [ANKUNFT, AUSGANG] + IRRWISCH: assert frei(*p), f'kein Boden bei {p}'
 gobj = [{'id': f'lichtergrotte_bindestein_{i + 1}', 'objekt': 'grotten_bindestein_dunkel', 'x': x, 'y': y} for i, (x, y) in enumerate(BINDE)]
 gobj += [{'id': f'lichtergrotte_laterne_{i + 1}', 'objekt': 'grotten_laterne_hell', 'x': x, 'y': y} for i, (x, y) in enumerate(LATERNEN)]
-gobj += [{'id': 'lichtergrotte_saeule_1', 'objekt': 'stalagmit_gross', 'x': 26, 'y': 25.5}, {'id': 'lichtergrotte_saeule_2', 'objekt': 'stalagmit_gross', 'x': 38, 'y': 25.5}]
 # Leuchtmoos am Ufer, Stalagmiten an den Wänden (nur Schmuck; Figuren 65a0a6ed)
-gobj += [{'id': f'lichtergrotte_moos_{i + 1}', 'objekt': 'leuchtmoos', 'x': x, 'y': y} for i, (x, y) in enumerate([(26, 8), (38, 8), (21, 18), (43, 18), (11, 12.5), (53, 12.5), (32, 22)])]
-gobj += [{'id': f'lichtergrotte_stalagmit_{i + 1}', 'objekt': 'stalagmit_klein' if i % 2 else 'stalagmit_gross', 'x': x, 'y': y} for i, (x, y) in enumerate([(17, 5.5), (47, 5.5), (10, 19), (55, 17), (30, 3.6), (35, 3.8), (20, 24.5), (44, 24.5)])]
+MOOS = [(10.5, 8.2), (21.5, 8.2), (16, 13.6), (6.5, 13), (25.5, 13), (11, 19.5), (21, 19.5)]
+STAL = [(6, 5.5), (26, 5.5), (5.5, 22), (26.5, 22), (11, 5), (21, 5)]
+for p in MOOS + STAL: assert frei(*p), f'kein Boden bei {p}'
+gobj += [{'id': f'lichtergrotte_moos_{i + 1}', 'objekt': 'leuchtmoos', 'x': x, 'y': y} for i, (x, y) in enumerate(MOOS)]
+gobj += [{'id': f'lichtergrotte_stalagmit_{i + 1}', 'objekt': 'stalagmit_klein' if i % 2 else 'stalagmit_gross', 'x': x, 'y': y} for i, (x, y) in enumerate(STAL)]
 # ---------- Eingang am Rand des Rabenmoors (nur mit --eingang) ----------
 TUER = (6375, 6726)                     # Grottenmund im Torf am Moorrand, westlich der Waldstraße (6381)
 DRAUSSEN = (TUER[0], TUER[1] + 2.4)
