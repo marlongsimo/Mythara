@@ -28,6 +28,8 @@ const liste = () => { const t = readFileSync(new URL("./server-tests.sh", import
   return m[1].split("\n").map((z) => z.replace(/#.*/, "").trim()).filter(Boolean); };
 const args = process.argv.slice(2);
 let tests = args.includes("--browser") ? zeilen("./browser-tests.txt") : args.length ? args : liste();
+/* NUR_TESTS="a b": nur diese Tests (aus der Liste); "-" = keine. Kommt von test/auswahl.mjs (CI, nur in PRs) */
+if (process.env.NUR_TESTS) { const nur = new Set(process.env.NUR_TESTS.split(/\s+/).filter(Boolean)); tests = tests.filter((x) => nur.has(x)); }
 const WACKLER = new Set(zeilen("./wackler.txt"));
 const N = Math.max(1, Number(process.env.GLEICHZEITIG) || 6);
 const LOGS = process.env.TEST_LOGS || mkdtempSync(join(tmpdir(), "tests-")); mkdirSync(LOGS, { recursive: true });
