@@ -72,9 +72,20 @@ def region(c, n):
         if n.z > 0.6 and z > 0.55 and rnd.random() < 0.85: return 'moos'
         if z < 0.5 and ax < 0.22: return 'lumpen'
         return 'eisen'
+
+STIEL = set()
+if NAME == 'moosgrabwaechter':
+    lo = [v.co.copy() for v in me.vertices if v.co.x < -0.30 and 0.25 < v.co.z < 0.75]; ko = [v.co.copy() for v in me.vertices if v.co.x < -0.5 and v.co.z > 1.3]
+    A_ = sum(lo, Vector()) / max(1, len(lo)); B_ = sum(ko, Vector()) / max(1, len(ko)); d_ = (B_ - A_).normalized(); A_ = A_ - d_ * 0.40
+    def dseg(p): d = B_ - A_; t = max(0.0, min(1.0, (p - A_).dot(d) / d.length_squared)); return (p - (A_ + d * t)).length
+    for v in me.vertices:
+        if dseg(v.co) < 0.07 and v.co.z > 0.0 or (v.co.x < -0.40 and v.co.z < 0.4) or (v.co.x < -0.49 * (H / 2.05) and v.co.z > 0.15 * H): STIEL.add(v.index)
+    print('Stiel/Kolben:', len(STIEL), 'Punkte')
 vcol = {}
 for pg in me.polygons:
-    c = pg.center; n = pg.normal; r = region(c, n); ki = KEY.index(r); si = min(2, int(((n.z * 0.5 + 0.5) * 1.6 + rnd.random() * 0.5)) % 3) if r != 'holz' else rnd.randrange(3)
+    c = pg.center; n = pg.normal; r = region(c, n)
+    if STIEL and all(vi in STIEL for vi in pg.vertices): r = 'dunkel' if c.z / H > 0.8 else ('eisen' if c.z / H < 0.14 else 'holz')
+    ki = KEY.index(r); si = min(2, int(((n.z * 0.5 + 0.5) * 1.6 + rnd.random() * 0.5)) % 3) if r != 'holz' else rnd.randrange(3)
     u, v = uvfeld(ki, si)
     for li in pg.loop_indices: uv.data[li].uv = (u, v)
     pg.use_smooth = False
@@ -93,7 +104,7 @@ print('nachgewichtet', n_ohne)
 if NAME == 'moosgrabwaechter':                                                    # Streitkolben starr an die rechte Hand, Schild starr an den linken Unterarm (sonst verbiegen sie sich)
     for v in me.vertices:
         x = v.co.x / H; z = v.co.z / H
-        ziel = 'hand.R' if (x < -0.24 and z > 0.15) else ('unterarm.L' if (x > 0.24 and 0.14 < z < 0.86) else None)
+        ziel = 'hand.R' if v.index in STIEL else ('unterarm.L' if (x > 0.24 and 0.14 < z < 0.86) else None)
         if ziel:
             for g in list(v.groups): o.vertex_groups[g.group].remove([v.index])
             o.vertex_groups[ziel].add([v.index], 1.0, 'REPLACE')
