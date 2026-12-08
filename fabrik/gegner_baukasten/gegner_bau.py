@@ -34,18 +34,16 @@ N = 8; px = [0.0] * (N * N * 4)
 for ki, k in enumerate(KEY):
     for si, c in enumerate(FARBEN[k]):
         pass
-SW = 16  # Bild 16 × 16, jede Farbe ein 4 × 4-Feld: Spalte = Farbe, Zeile = Schattierung
+SW = 128  # Bild 128 × 128: Spalte = Farbe (8 px), Zeile = Schattierung (8 px); Blender-Bild beginnt unten links
 bild = bpy.data.images.new('pal_' + NAME, SW, SW, alpha=False); P = [0.0] * (SW * SW * 4)
-def lin(c): return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
 for ki, k in enumerate(KEY):
     for si, c in enumerate(FARBEN[k]):
         r, g, b = hexrgb(c)
-        for yy in range(4):
-            for xx in range(4):
-                X = (ki % 4) * 4 + xx; Y = (si + (ki // 4) * 3) * 1 + 0; Y = ((ki // 4) * 12 + si * 4 + yy) % SW
-                P[(Y * SW + X) * 4:(Y * SW + X) * 4 + 4] = (r, g, b, 1)
+        for yy in range(8):
+            for xx in range(8):
+                X = ki * 8 + xx; Y = si * 8 + yy; P[(Y * SW + X) * 4:(Y * SW + X) * 4 + 4] = (r, g, b, 1)
 bild.pixels = P; bild.pack(); bild.file_format = 'PNG'
-def uvfeld(ki, si): return (((ki % 4) * 4 + 2) / SW, 1 - ((((ki // 4) * 12 + si * 4 + 2) % SW) / SW))
+def uvfeld(ki, si): return ((ki * 8 + 4) / SW, (si * 8 + 4) / SW)
 mat = bpy.data.materials.new('farben'); mat.use_nodes = True; nt = mat.node_tree; bs = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
 t = nt.nodes.new('ShaderNodeTexImage'); t.image = bild; t.interpolation = 'Closest'; nt.links.new(t.outputs[0], bs.inputs['Base Color']); bs.inputs['Roughness'].default_value = 1.0; bs.inputs['Metallic'].default_value = 0.0
 o.data.materials.clear(); o.data.materials.append(mat)
