@@ -52,9 +52,9 @@ export const LICHTERHUETER = {
 import type { QuestDef, Bed, QuestFigur } from "./questbau";
 import { B1_ID } from "./wegstein";
 /** Liams Platz vor der Grotte: PLATZHALTER, bis Welt die Grotte baut (Rand des Rabenmoors) */
-export const LIAM_PLATZ: [number, number] = [6330.5, 6690.5];
-const LIAM: QuestFigur = { id: LICHTERHUETER.figur.id, name: LICHTERHUETER.figur.name, modell: LICHTERHUETER.figur.modell, x: LIAM_PLATZ[0], y: LIAM_PLATZ[1], blick: [0, 1] };
-const AGNES: QuestFigur = { id: "agnes", name: "Agnes", modell: "npc.agnes", x: 6450.5, y: 6681.6, blick: [0, 1] }; /* wie in quest_b1.ts */
+export const LIAM_PLATZ: [number, number] = [6378.0, 6728.6];
+const LIAM: QuestFigur = { id: LICHTERHUETER.figur.id, name: LICHTERHUETER.figur.name, modell: LICHTERHUETER.figur.modell, x: LIAM_PLATZ[0], y: LIAM_PLATZ[1], blick: [-1, 0] };
+const AGNES: QuestFigur = { id: "agnes", name: "Agnes", modell: "npc.agnes", x: 6450.5, y: 6681.6, blick: [-1, 0] }; /* wie in quest_b1.ts */
 const N: Bed = { phase: ["neu"] }, F: Bed = { phase: ["fertig"] }, L: Bed = { phase: ["laeuft"] };
 export const LICHTER_WISSEN = "rabenmoor_was_die_lichter_wissen";
 export const QUEST_LICHTER_WISSEN: QuestDef = {

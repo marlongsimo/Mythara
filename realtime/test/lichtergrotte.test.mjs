@@ -17,9 +17,9 @@ function spiele(level, seed, klug) {
   while (!z.ende) {
     const h = z.held; let ziel = null;
     if (klug) {
-      if (h.kristalle.length) { const l = [...z.laternen].sort((a, b) => (a.aus ? -1 : a.hell) - (b.aus ? -1 : b.hell))[0]; ziel = [l.x, l.y]; }
+      if (h.kristalle.length) { const d = (l) => Math.hypot(l.x - h.x, l.y - h.y), brauch = z.laternen.filter((l) => l.aus || l.hell < 75), l = (brauch.length ? brauch : z.laternen).sort((a, b) => d(a) - d(b) + (a.aus ? -6 : 0) - (b.aus ? -6 : 0))[0]; ziel = [l.x, l.y]; }
       else if (h.lichter.length >= 4 || (h.lichter.length && !z.lichter.some((l) => !l.gesperrt))) { const s = z.steine[z.aktiverStein]; ziel = [s.x, s.y]; }
-      else { const l = z.lichter.find((l) => !l.gesperrt); if (l) ziel = [l.x, l.y]; else if (h.lichter.length) { const s = z.steine[z.aktiverStein]; ziel = [s.x, s.y]; } }
+      else { const l = z.lichter.filter((l) => !l.gesperrt).sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y))[0]; if (l) ziel = [l.x, l.y]; else if (h.lichter.length) { const s = z.steine[z.aktiverStein]; ziel = [s.x, s.y]; } }
     }
     const ein = {}; if (ziel) { const [nx, ny] = G.grotteSchrittZu(h.x, h.y, ziel[0], ziel[1]); if (nx !== h.x || ny !== h.y) { ein.x = nx; ein.y = ny; } }
     if (klug && z.wische.length) ein.antippen = 0;
@@ -27,8 +27,8 @@ function spiele(level, seed, klug) {
   }
   return { z, lohn: G.grotteLohn(z), ev: sumEv };
 }
-console.log("\nLichtergrotte: Regeln");
-{ const a = spiele(10, 1, true); check(a.z.ende === "erfolg" && a.lohn.bonusXp > a.z.aktionsXp && a.lohn.marken >= 5 && a.lohn.lootchance, `aufmerksamer Spieler Stufe 10: Erfolg, Aktions-XP ${a.z.aktionsXp}, Bonus ${a.lohn.bonusXp}, ${a.lohn.marken} Marken, ${a.z.punkte} Punkte, Laternen brennen ${a.z.laternen.filter((l) => !l.aus).length}`);
+console.log("\nLichtergrotte: Regeln"); if (process.env.DBG) for (const L of [10, 30, 50, 70, 90]) { let sum = 0, n = 0; for (let sd = 1; sd <= 12; sd++) { const a = spiele(L, sd, true); if (a.z.ende === "erfolg") { sum += a.z.punkte; n++; } } console.log("PUNKTE", L, n, Math.round(sum / Math.max(1, n))); }
+{ const a = spiele(10, 1, true); if (process.env.DBG) console.log(JSON.stringify(a.ev), a.z.schritt, JSON.stringify(a.z.laternen.map((l)=>Math.round(l.hell)))); check(a.z.ende === "erfolg" && a.lohn.bonusXp > a.z.aktionsXp && a.lohn.marken >= 5 && a.lohn.lootchance, `aufmerksamer Spieler Stufe 10: Erfolg, Aktions-XP ${a.z.aktionsXp}, Bonus ${a.lohn.bonusXp}, ${a.lohn.marken} Marken, ${a.z.punkte} Punkte, Laternen brennen ${a.z.laternen.filter((l) => !l.aus).length}`);
   check(a.z.aktionsXp > 0 && a.ev.gesammelt > 0 && a.ev.gebunden > 0, "Aktions-XP kommen schon während des Durchgangs (gesammelt/gebunden)"); }
 { const a = spiele(10, 2, false); check(a.z.ende === "verloren" || a.z.ende === "abgebrochen", `Spieler, der nichts tut: ${a.z.ende} (nicht Erfolg)`); const l = a.lohn; check(l.bonusXp === 0 && l.marken === 0 && !l.lootchance, "ohne Erfolg: kein Bonus, keine Marken, keine Lootchance"); }
 { const lo = G.bonusXp(100, 10, 3), hi = G.bonusXp(100, 80, 3); check(hi > lo * 3, `Bonus wächst mit dem Level: Stufe 10 → ${lo}, Stufe 80 → ${hi} (je 100 Punkte, 3 Laternen)`); }

@@ -9,8 +9,8 @@ import { build } from "esbuild";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 const datei = join(tmpdir(), `riftmere-grotte-server-${process.pid}.mjs`);
-await build({ stdin: { contents: 'export * as G from "./server/src/grotte"; export * as I from "./server/src/inventar"; export { GEGENSTAENDE } from "./shared/gegenstaende";', resolveDir: new URL("..", import.meta.url).pathname, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
-const { G, I, GEGENSTAENDE } = await import(datei);
+await build({ stdin: { contents: 'export * as G from "./server/src/grotte"; export * as I from "./server/src/inventar"; export { GEGENSTAENDE } from "./shared/gegenstaende"; export { GROTTE_KARTE, GROTTE_MUND, GROTTE_ANKUNFT, grotteSchrittZu, grotteAusWelt, grotteInWelt } from "./shared/lichtergrotte_karte";', resolveDir: new URL("..", import.meta.url).pathname, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
+const { G, I, GEGENSTAENDE, GROTTE_KARTE: K, GROTTE_MUND, GROTTE_ANKUNFT, grotteSchrittZu, grotteAusWelt, grotteInWelt } = await import(datei);
 let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t); if (!ok) f++; };
 const sb = async (pfad) => (pfad.includes("rpg_held?") ? [{ waffe: "schwert", inventar: { angelegt: {}, rucksack: [{ g: "splitter", n: 100 }], v: 2 } }] : null);
 let seed = 42; const rng = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -35,12 +35,12 @@ let sobald = false, xpMitten = 0;
 for (let t = 0; t < 1300 && G.grotteAktiv(sp); t++) {
   const st = letzte("anna", "stand");
   if (st) { const h = st.held; let ziel = null;
-    if (h.k.length) { const l = st.laternen.map((x, i) => ({ ...x, i })).sort((a, b) => (a.aus ? -1 : a.h) - (b.aus ? -1 : b.h))[0], k = G.G ? null : null; void k; ziel = [[5, 3], [9, 2], [13, 2], [17, 2], [21, 3]][l.i]; }
-    else if (h.l.length >= 4 || (h.l.length && !st.lichter.some((x) => !x.g))) ziel = [[3, 15], [22, 6], [3, 3], [23, 16]][st.stein];
-    else { const li = st.lichter.find((x) => !x.g); ziel = li ? [li.x, li.y] : h.l.length ? [[3, 15], [22, 6], [3, 3], [23, 16]][st.stein] : null; }
+    if (h.k.length) { const d = (i) => Math.hypot(K.laternen[i][0] - h.x, K.laternen[i][1] - h.y), alle = st.laternen.map((x, i) => ({ ...x, i })), br = alle.filter((x) => x.aus || x.h < 75), l = (br.length ? br : alle).sort((a, b) => d(a.i) - d(b.i) + (a.aus ? -6 : 0) - (b.aus ? -6 : 0))[0]; ziel = K.laternen[l.i]; }
+    else if (h.l.length >= 4 || (h.l.length && !st.lichter.some((x) => !x.g))) ziel = K.steine[st.stein];
+    else { const li = st.lichter.filter((x) => !x.g).sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y))[0]; ziel = li ? [li.x, li.y] : h.l.length ? K.steine[st.stein] : null; }
     if (ziel) G.grotteNachricht(sp, { tat: "gehe", x: ziel[0], y: ziel[1] });
     if (st.wische.length) G.grotteNachricht(sp, { tat: "tippe", i: 0 });
-    if (t === 300) xpMitten = xp(); }
+    if (t === 300) xpMitten = xp(); if (process.env.DBG && t % 40 === 0) console.log(t, JSON.stringify(h), JSON.stringify(ziel), st.stein, st.lichter.length); }
   G.grotteTakt(); }
 const ende = letzte("anna", "ende");
 check(ende && !G.grotteAktiv(sp), `Durchgang zu Ende: ${ende && ende.ende}, Punkte ${ende && ende.punkte}`);
@@ -50,6 +50,30 @@ if (ende && ende.ende === "erfolg") {
   check(ende.marken > 0 && I.anzahlVon("anna", "lichtmarke") === ende.marken, `Lichtmarken im Rucksack: ${ende.marken}`);
   check(ende.funke === true && I.anzahlVon("anna", "lichtfunke") === 1, "ein Lichtfunke (Lootchance)");
 } else check(false, "der Bot schafft den Durchgang (sonst Test nicht aussagekräftig)");
+// Raum in der Welt: der eigene Held läuft (Weltstelle), Start nur am Grottenmund, Verlassen beendet den Durchgang
+{ const w = await held("bertha"); const sw = w; I.berufXpDazu(sb, "bertha", "splitterbinden", 0);
+  G.grotteNachricht(sw, { tat: "start", welt: true }); check(!G.grotteAktiv(sw) && letzte("bertha", "nein"), "Welt: weit weg vom Grottenmund geht es nicht");
+  sw.wx = GROTTE_MUND[0] + 1; sw.wy = GROTTE_MUND[1] + 1; G.grotteNachricht(sw, { tat: "start", welt: true });
+  const zb = (aus.bertha || []).find((m) => m.t === "zurueck");
+  check(G.grotteAktiv(sw) && zb && zb.x === GROTTE_ANKUNFT[0] && zb.y === GROTTE_ANKUNFT[1] && letzte("bertha", "start").karte.welt === true, "Welt: am Grottenmund startet es, der Held springt in den Raum");
+  let st2 = null, zelle = grotteAusWelt(sw.wx, sw.wy).map(Math.round), laeuft = 0;
+  for (let t = 0; t < 1300 && G.grotteAktiv(sw); t++) {
+    const st = letzte("bertha", "stand");
+    if (st) { const h = st.held; let ziel = null; const sx = (v, ax) => Math.round(v - (ax ? grotteInWelt(0, 0)[0] : grotteInWelt(0, 0)[1]) + 0);
+      const wl = (p) => [Math.round(p[0] - 0.5 - 0 ), Math.round(p[1] - 0.5)]; void sx; void wl;
+      const nach = (p) => [Math.round(p[0]), Math.round(p[1])]; const lw = (l) => grotteAusWelt(l.x, l.y);
+      if (h.k.length) { const d = (i) => Math.hypot(K.laternen[i][0] - h.x, K.laternen[i][1] - h.y), alle = st.laternen.map((x, i) => ({ ...x, i })), br = alle.filter((x) => x.aus || x.h < 75), l = (br.length ? br : alle).sort((a, b) => d(a.i) - d(b.i) + (a.aus ? -6 : 0) - (b.aus ? -6 : 0))[0]; ziel = nach(K.laternen[l.i]); }
+      else if (h.l.length >= 4 || (h.l.length && !st.lichter.some((x) => !x.g))) ziel = nach(K.steine[st.stein]);
+      else { const li = st.lichter.filter((x) => !x.g).sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y))[0]; ziel = li ? nach([li.x, li.y]) : h.l.length ? nach(K.steine[st.stein]) : null; }
+      if (ziel) { zelle = grotteSchrittZu(zelle[0], zelle[1], ziel[0], ziel[1]); const [wx, wy] = grotteInWelt(zelle[0], zelle[1]); sw.wx = wx; sw.wy = wy; }
+      if (st.wische.length) G.grotteNachricht(sw, { tat: "tippe", i: 0 }); st2 = st; laeuft++; }
+    G.grotteTakt(); }
+  const e2 = letzte("bertha", "ende");
+  check(e2 && e2.punkte > 0 && st2 && st2.welt === true, `Welt: Durchgang mit dem eigenen Helden (${e2 && e2.ende}, ${e2 && e2.punkte} Punkte)`);
+  // Verlassen: in den Raum, dann hinaus – nach 6 s ist der Durchgang aus
+  I.aufnehmen(sb, "bertha", "splitter", 50, false); sw.wx = GROTTE_MUND[0]; sw.wy = GROTTE_MUND[1]; G.grotteNachricht(sw, { tat: "start", welt: true });
+  const lebt = G.grotteAktiv(sw); sw.wx = GROTTE_MUND[0]; sw.wy = GROTTE_MUND[1]; for (let t = 0; t < 14; t++) G.grotteTakt();
+  check(lebt && !G.grotteAktiv(sw) && letzte("bertha", "ende").ende === "abgebrochen", "Welt: wer den Raum verlässt, beendet den Durchgang"); }
 // Kiste
 const vorher = I.anzahlVon("anna", "lichtfunke"); G.grotteNachricht(sp, { tat: "kiste" }); const k = letzte("anna", "kiste");
 check(vorher === 1 && k && k.wuerfe >= 1 && k.wuerfe <= 3 && k.beute.length > 0 && I.anzahlVon("anna", "lichtfunke") === 0, `Lichtkiste: ${k && k.wuerfe} Würfe, ${k && k.beute.map((b) => b.n + "× " + b.name).join(", ")}`);

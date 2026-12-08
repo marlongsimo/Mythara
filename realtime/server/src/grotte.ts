@@ -4,24 +4,28 @@
  *   · „gehe“ (Ziel), „tippe“ (Irrwisch), „ende“ (aufgeben). Alle 0,5 s ein Schritt (shared/lichtergrotte.ts), danach der Stand an den Browser.
  *   · XP je Aktion sofort (Beruf Splitterbinden); nach Erfolg Bonus-XP, Lichtmarken und ein Lichtfunke (Lootchance, höchstens 10 auf Vorrat).
  *   · „kiste“: ein Lichtfunke → 1–3 Würfe (50/35/15 %) aus der Tabelle des Konzepts. „kaufen“: Liams Laden, 6 Teile je 200 Lichtmarken.
- * Die Grotte läuft als eigener Raum (nicht in den Weltfeldern); die Zeit im Spiel läuft nicht weiter, wenn man sie verlässt (der Durchgang endet).
+ * Raum in der Welt (Plan doku/konzepte/lichtergrotte-raum.md): die Grotte ist die Region „lichtergrotte“ (Weltfelder 12320|9600…); der Held läuft mit der normalen Steuerung, der Server rechnet
+ * Weltstelle minus Ursprung. „start“ mit welt:true gilt am Grottenmund (Rabenmoor) und setzt den Helden in den Raum; verlässt er ihn, endet der Durchgang.
+ * Ohne welt:true läuft die Grotte im eigenen Fenster (Rückfall, Spielerstelle = Fensterfeld).
  */
 import { etappeFuer } from "../../shared/etappen";
 import { GEGENSTAENDE } from "../../shared/gegenstaende";
 import { levelAus } from "../../shared/kampfwerte";
 import { GROTTE, grotteStart, grotteSchritt, grotteLohn, kistenWuerfe, GROTTE_LICHTER, type GrotteZustand } from "../../shared/lichtergrotte";
-import { GROTTE_KARTE, GROTTE_QUELLEN, GROTTE_B, GROTTE_H, GROTTE_WASSER, grotteBegehbar, grotteSchrittZu } from "../../shared/lichtergrotte_karte";
+import { GROTTE_KARTE, GROTTE_QUELLEN, GROTTE_B, GROTTE_H, GROTTE_WASSER, GROTTE_URSPRUNG, GROTTE_ANKUNFT, GROTTE_MUND, grotteAusWelt, imGrottenFeld, grotteSchrittZu } from "../../shared/lichtergrotte_karte";
 import { motorEreignis, qStand } from "./questmotor";
 import { lage } from "../../shared/questbau";
 import { LICHTER_WISSEN, QUEST_LICHTER_WISSEN } from "../../shared/quest_lichtergrotte";
 import { besitztIrgendwo, aufnehmen, anzahlVon, abgeben, bezahlen, berufXp, berufXpDazu, platzFuer, merkerHat, merkerDazu } from "./inventar";
 
 type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
-export interface GrotteSpieler { nutzer: string; gast: boolean }
+/** wx/wy: Weltstelle des Spielers (vom Browser gemeldet; die Welt-Spieler-Objekte tragen sie) */
+export interface GrotteSpieler { nutzer: string; gast: boolean; wx?: number; wy?: number }
 export const BERUF_GROTTE = "splitterbinden", ERSTER_FREI = "grotte_erster_durchgang";
 export const TICK_MS = process.env.GROTTE_TICK_MS !== undefined ? Number(process.env.GROTTE_TICK_MS) : 500;
 export const LADEN: { id: string; preis: number }[] = ["haende_staerke", "fuesse_staerke", "haende_waldlaeufer", "fuesse_fernkampf", "haende_magie", "fuesse_magie"].map((id) => ({ id, preis: 200 }));
-interface Sitz { s: GrotteSpieler; z: GrotteZustand; ziel: [number, number] | null; antippen?: number; gutgeschrieben: number; r: () => number }
+/* welt: der Held ist der eigene Held in der Spielwelt (Raum in der Welt); sonst Fenster mit eigener Steuerung (Rückfall). draussen: Takte, seit denen der Held nicht im Raum war */
+interface Sitz { welt: boolean; draussen: number; s: GrotteSpieler; z: GrotteZustand; ziel: [number, number] | null; antippen?: number; gutgeschrieben: number; r: () => number }
 const sitze = new Map<GrotteSpieler, Sitz>();
 let sb: Sb = async () => null, senden: (s: GrotteSpieler, m: object) => void = () => {};
 export let zufall: () => number = Math.random;
@@ -32,29 +36,32 @@ export const grotteLevel = (nutzer: string): number => levelAus(berufXp(nutzer, 
 export const grotteAktiv = (s: GrotteSpieler): boolean => sitze.has(s);
 
 /** Karte und Regeln für den Browser */
-const karteNachricht = () => ({ b: GROTTE_B, h: GROTTE_H, wasser: GROTTE_WASSER, laternen: GROTTE_KARTE.laternen, steine: GROTTE_KARTE.steine, dauer: GROTTE.dauer, tragen: GROTTE.tragen, lichter: GROTTE_LICHTER.map((l) => ({ id: l.id, name: l.name, level: l.level })) });
+const karteNachricht = (welt: boolean) => ({ welt, ox: GROTTE_URSPRUNG[0] + 0.5, oy: GROTTE_URSPRUNG[1] + 0.5, b: GROTTE_B, h: GROTTE_H, wasser: GROTTE_WASSER, laternen: GROTTE_KARTE.laternen, steine: GROTTE_KARTE.steine, dauer: GROTTE.dauer, tragen: GROTTE.tragen, lichter: GROTTE_LICHTER.map((l) => ({ id: l.id, name: l.name, level: l.level })) });
 const funken = (nutzer: string) => anzahlVon(nutzer, "lichtfunke"), marken = (nutzer: string) => anzahlVon(nutzer, "lichtmarke");
 /** Stand für den Laden und die Kiste */
 export function grotteInfo(s: GrotteSpieler): void { senden(s, { t: "grotte", tat: "info", marken: marken(s.nutzer), funken: funken(s.nutzer), level: grotteLevel(s.nutzer), eintritt: GROTTE.eintritt, frei: !merkerHat(s.nutzer, ERSTER_FREI), laden: LADEN.map((l) => ({ ...l, name: GEGENSTAENDE[l.id] ? GEGENSTAENDE[l.id].name : l.id })) }); }
 
 /** Dem Questmotor melden (Quest „Was die Lichter wissen“) */
 function melden(nutzer: string, art: "grotte_betreten" | "grotte_erfolg"): void { try { motorEreignis(sb, nutzer, { art }); } catch { /* ohne Questmotor (Tests) */ } }
-export function grotteStartBefehl(s: GrotteSpieler): string | null {
+export function grotteStartBefehl(s: GrotteSpieler, welt = false): string | null {
   if (!etappeFuer(2, s.nutzer)) return "Die Lichtergrotte ist hier noch verschlossen.";
   if (s.gast) return "Die Lichtergrotte ist nur für angemeldete Helden.";
   if (sitze.has(s)) return "Du bist schon in der Grotte.";
   if (process.env.GROTTE_QUEST !== "aus" && lage(QUEST_LICHTER_WISSEN, qStand(s.nutzer, LICHTER_WISSEN)).phase === "neu") return "Liam lässt dich noch nicht hinein. Sprich zuerst mit Agnes an der Linde in Weidenhain (Quest „Was die Lichter wissen“).";
+  if (welt && (s.wx === undefined || s.wy === undefined || Math.hypot(s.wx - GROTTE_MUND[0], s.wy - GROTTE_MUND[1]) > 8)) return "Du bist zu weit vom Eingang der Lichtergrotte entfernt.";
   const frei = !merkerHat(s.nutzer, ERSTER_FREI);
   if (!frei) { const f = bezahlen(sb, s.nutzer, "splitter", GROTTE.eintritt); if (f) return `Der Eintritt kostet ${GROTTE.eintritt} Splitter. ${f}`; }
   else merkerDazu(sb, s.nutzer, ERSTER_FREI);
   const level = grotteLevel(s.nutzer), z = grotteStart(level, GROTTE_KARTE, zufall);
-  sitze.set(s, { s, z, ziel: null, gutgeschrieben: 0, r: zufall });
+  if (!welt) { z.held.x = Math.round(z.held.x - 0.5); z.held.y = Math.round(z.held.y - 0.5); } /* Fenster: ganze Felder */
+  sitze.set(s, { welt, draussen: 0, s, z, ziel: null, gutgeschrieben: 0, r: zufall });
   melden(s.nutzer, "grotte_betreten");
-  senden(s, { t: "grotte", tat: "start", karte: karteNachricht(), erster: frei, level });
+  if (welt) { s.wx = GROTTE_ANKUNFT[0]; s.wy = GROTTE_ANKUNFT[1]; senden(s, { t: "zurueck", x: GROTTE_ANKUNFT[0], y: GROTTE_ANKUNFT[1] }); } /* der Browser springt in den Raum; bis seine Stelle ankommt, gilt die Ankunft */
+  senden(s, { t: "grotte", tat: "start", karte: karteNachricht(welt), erster: frei, level });
   text(s, frei ? "Der erste Durchgang ist frei. Sammle Lichter, binde sie am leuchtenden Stein und bring die Kristalle zu den Laternen." : `${GROTTE.eintritt} Splitter für das Öl der Laternen. Viel Glück.`);
   return null; }
 
-export function grotteGehe(s: GrotteSpieler, x: unknown, y: unknown): void { const a = sitze.get(s); if (!a || !Number.isFinite(x) || !Number.isFinite(y)) return; a.ziel = [Math.max(0, Math.min(GROTTE_B - 1, Math.round(Number(x)))), Math.max(0, Math.min(GROTTE_H - 1, Math.round(Number(y))))]; }
+export function grotteGehe(s: GrotteSpieler, x: unknown, y: unknown): void { const a = sitze.get(s); if (!a || a.welt || !Number.isFinite(x) || !Number.isFinite(y)) return; a.ziel = [Math.max(0, Math.min(GROTTE_B - 1, Math.round(Number(x)))), Math.max(0, Math.min(GROTTE_H - 1, Math.round(Number(y))))]; }
 export function grotteTippe(s: GrotteSpieler, i: unknown): void { const a = sitze.get(s); if (a && Number.isInteger(i)) a.antippen = Number(i); }
 export function grotteEnde(s: GrotteSpieler, grund: "aufgegeben" | "weg" = "aufgegeben"): void { const a = sitze.get(s); if (!a) return; if (!a.z.ende) a.z.ende = "abgebrochen"; fertigMachen(a, grund); }
 
@@ -73,11 +80,14 @@ function fertigMachen(a: Sitz, grund: string): void {
 export function grotteTakt(): void {
   for (const a of [...sitze.values()]) {
     const h = a.z.held, ein: { x?: number; y?: number; antippen?: number } = {};
-    if (a.ziel) { const [nx, ny] = grotteSchrittZu(h.x, h.y, a.ziel[0], a.ziel[1]); if (nx === a.ziel[0] && ny === a.ziel[1]) a.ziel = null; if (nx !== h.x || ny !== h.y) { ein.x = nx; ein.y = ny; } else a.ziel = null; }
+    if (a.welt) { /* der eigene Held: Stelle aus der Welt; im Raum gehalten, außerhalb (mehr als 6 s) endet der Durchgang */
+      const w = a.s; if (w.wx !== undefined && w.wy !== undefined && imGrottenFeld(w.wx, w.wy)) { a.draussen = 0; const [px, py] = grotteAusWelt(w.wx, w.wy); ein.x = px; ein.y = py; }
+      else if (++a.draussen > 12 && !a.z.ende) a.z.ende = "abgebrochen"; }
+    else if (a.ziel) { const [nx, ny] = grotteSchrittZu(h.x, h.y, a.ziel[0], a.ziel[1]); if (nx === a.ziel[0] && ny === a.ziel[1]) a.ziel = null; if (nx !== h.x || ny !== h.y) { ein.x = nx; ein.y = ny; } else a.ziel = null; }
     if (a.antippen !== undefined) { ein.antippen = a.antippen; a.antippen = undefined; }
     const ev = grotteSchritt(a.z, ein, GROTTE_QUELLEN, a.r); xpBuchen(a);
     if (a.z.ende) { fertigMachen(a, "ende"); continue; }
-    senden(a.s, { t: "grotte", tat: "stand", s: a.z.schritt, held: { x: h.x, y: h.y, l: h.lichter, k: h.kristalle }, lichter: a.z.lichter.map((l) => ({ i: l.id, a: l.art, x: l.x, y: l.y, r: l.rest, g: l.gesperrt })),
+    senden(a.s, { t: "grotte", tat: "stand", welt: a.welt, s: a.z.schritt, held: { x: h.x, y: h.y, l: h.lichter, k: h.kristalle }, lichter: a.z.lichter.map((l) => ({ i: l.id, a: l.art, x: l.x, y: l.y, r: l.rest, g: l.gesperrt })),
       laternen: a.z.laternen.map((l) => ({ h: Math.round(l.hell), aus: l.aus })), stein: a.z.aktiverStein, vorlauf: a.z.naechsterWechsel - a.z.schritt <= GROTTE.steinVorlauf ? (a.z.aktiverStein + 1) % a.z.steine.length : -1, wische: a.z.wische.map((w) => ({ l: w.laterne })), punkte: a.z.punkte, xp: a.z.aktionsXp, ev: ev.filter((e) => e !== "licht_neu") });
   } }
 let uhr: ReturnType<typeof setInterval> | null = null;
@@ -123,9 +133,9 @@ export function grotteKaufen(s: GrotteSpieler, id: unknown): void {
   text(s, `${GEGENSTAENDE[L.id].name} gekauft.`); grotteInfo(s); }
 
 /** Alle „grotte“-Nachrichten des Browsers */
-export function grotteNachricht(s: GrotteSpieler, e: { tat?: unknown; x?: unknown; y?: unknown; i?: unknown; id?: unknown }): void {
+export function grotteNachricht(s: GrotteSpieler, e: { tat?: unknown; x?: unknown; y?: unknown; i?: unknown; id?: unknown; welt?: unknown }): void {
   if (!etappeFuer(2, s.nutzer)) return nein(s, "Die Lichtergrotte ist hier noch verschlossen.");
-  if (e.tat === "start") { const f = grotteStartBefehl(s); if (f) nein(s, f); }
+  if (e.tat === "start") { const f = grotteStartBefehl(s, e.welt === true); if (f) nein(s, f); }
   else if (e.tat === "gehe") grotteGehe(s, e.x, e.y);
   else if (e.tat === "tippe") grotteTippe(s, e.i);
   else if (e.tat === "ende") grotteEnde(s);

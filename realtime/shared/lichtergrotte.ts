@@ -51,7 +51,7 @@ export interface GrotteEingabe { x?: number; y?: number; antippen?: number }
 const XPH: [number, number][] = [[1, 5000], [6, 9800], [20, 18300], [40, 40800], [60, 83200], [85, 121500], [100, 130000]];
 export const xpProStunde = (level: number): number => { const L = Math.min(100, Math.max(1, level)); for (let i = 1; i < XPH.length; i++) if (L <= XPH[i][0]) { const [l0, x0] = XPH[i - 1], [l1, x1] = XPH[i]; return x0 + ((x1 - x0) * (L - l0)) / (l1 - l0); } return XPH[XPH.length - 1][1]; };
 /** Punkte eines guten Durchgangs (gemessen mit dem Test-Spieler, Tests: lichtergrotte.test.mjs): höhere Lichter geben mehr Punkte, also dort weniger XP je Punkt */
-export const punkteRichtwert = (level: number): number => (level >= 70 ? 208 : level >= 50 ? 160 : level >= 30 ? 148 : 124);
+export const punkteRichtwert = (level: number): number => (level >= 70 ? 287 : level >= 50 ? 228 : level >= 30 ? 193 : 155);
 /** XP je Punkt bei einem guten Durchgang (2 bis 3 brennende Laternen): der 10-Minuten-Anteil der Stunde */
 export const xpJePunkt = (level: number): number => xpProStunde(level) / 6 / punkteRichtwert(level);
 /** Aktions-XP, sofort: etwa 30 % der XP, im Verhältnis zu den Punkten der Aktion */
