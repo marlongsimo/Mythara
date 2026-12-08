@@ -49,8 +49,9 @@ const sichtbar = (q) => !q.einsteiger;
 
 /* Wer was verkauft, welche Gegner was werfen, welche Quests was belohnen – einmal sammeln, dann je Gegenstand nachschlagen */
 const imLaden = {}; for (const L of Object.values(D.LAEDEN)) for (const w of L.waren || []) (imLaden[w.g] ??= []).push({ name: L.name, ort: ORT(L.id), preis: w.preis, id: L.id });
-/* Ab Etappe 1 gilt im Spiel „Beute in höchstens drei Würfen“ (config.ts: dropsDrei = dreiWuerfe(drops)) – das Wiki zeigt dann dieselben Tabellen */
-const beuteVon = (M) => (ETAPPE1_WIKI ? (M.dropsDrei || M.drops) : M.drops) || [];
+/* Beute in höchstens drei Würfen gilt in allen Welten (Freigabe des Nutzers 08.12.; config.ts: dropsDrei = dreiWuerfe(drops)) – das Wiki zeigt dieselben Tabellen.
+   Etappe-1-Stücke („nur: etappe1“, fallen nur, wo Etappe 1 an ist – server/inventar.ts) bleiben bis dahin draußen: ihr Anteil zählt als „Nichts“. */
+const beuteVon = (M) => (M.dropsDrei || M.drops || []).map((R) => ETAPPE1_WIKI ? R : (R.nur === "etappe1" ? null : { ...R, wurf: R.wurf.filter((w) => w.nur !== "etappe1" && (w.g[0] === "@" || G[w.g])) })).filter((R) => R && R.wurf.length);
 const vonGegner = {}; for (const [mid, M] of Object.entries(D.MONSTER)) if (!M.unsichtbar) for (const d of beuteVon(M)) for (const w of d.wurf) if (G[w.g])
   (vonGegner[w.g] ??= []).push({ gegner: { id: mid, name: M.name, bild: gbild(mid), art: "gegner" }, chance: w.chance, anzahl: w.anzahl, nur: d.stark ? "nur in der starken Fassung" : d.nur ? "nur während einer Quest" : "" });
 
@@ -119,10 +120,10 @@ for (const [id, M] of Object.entries(D.MONSTER)) { if (M.unsichtbar) continue;
   /* Beute wie im Spiel (shared/sim.ts): jeder Wurf (M.drops[i]) wird bei jedem Sieg einmal gewürfelt, höchstens ein Eintrag fällt; Rest = nichts */
   const istBoss = Boolean(M.boss || (D.BOSSE && D.BOSSE[id]));
   const ORD = ["Primäre Tabelle", "Sekundäre Tabelle", "Tertiäre Tabelle", "Quartäre Tabelle"]; let nr = 0;
-  const tabellen = beuteVon(M).map((d, ti) => { const summe = d.wurf.reduce((s, w) => s + w.chance, 0), immer = d.wurf.length === 1 && d.wurf[0].chance >= 100;
-    const titel = immer ? "Immer" : (ORD[nr++] || `Tabelle ${nr}`);
-    const wuerfel = [immer ? "Fällt bei jedem Sieg." : `Wird bei jedem Sieg einmal gewürfelt – höchstens ein Eintrag fällt (zusammen ${V.bruch(Math.min(100, summe))}).`, d.stark ? "Nur in der starken Fassung." : "", d.nur ? "Nur während einer Quest." : "", istBoss && ti === 0 ? `Beim Boss würfelt jeder für sich, der mindestens ${Math.round((D.BOSS_BEUTE_ANTEIL || 0.1) * 100)} % seines Lebens abgezogen hat.` : ""].filter(Boolean).join(" ");
-    return { titel, wuerfel, eintraege: [...d.wurf].sort((a, b) => b.chance - a.chance).map((w) => ({ ding: vw(w.g), chance: w.chance, anzahl: w.anzahl })), nichts: Math.max(0, 100 - summe) }; });
+  const tabellen = beuteVon(M).map((d, ti) => { const summe = d.wurf.reduce((s, w) => s + w.chance, 0), immer = d.wurf.length === 1 && d.wurf[0].chance >= 100, jeder = Boolean(d.alle) && !immer; /* alle: jeder Eintrag wird für sich gewürfelt (dreiWuerfe: Primär = „Immer“) */
+    const titel = immer || jeder ? "Immer" : (ORD[nr++] || `Tabelle ${nr}`);
+    const wuerfel = [immer ? "Fällt bei jedem Sieg." : jeder ? "Jeder Eintrag wird bei jedem Sieg für sich gewürfelt – auch mehrere können fallen." : `Wird bei jedem Sieg einmal gewürfelt – höchstens ein Eintrag fällt (zusammen ${V.bruch(Math.min(100, summe))}).`, d.stark ? "Nur in der starken Fassung." : "", d.nur ? "Nur während einer Quest." : "", istBoss && ti === 0 ? `Beim Boss würfelt jeder für sich, der mindestens ${Math.round((D.BOSS_BEUTE_ANTEIL || 0.1) * 100)} % seines Lebens abgezogen hat.` : ""].filter(Boolean).join(" ");
+    return { titel, wuerfel, eintraege: [...d.wurf].sort((a, b) => b.chance - a.chance).map((w) => ({ ding: vw(w.g), chance: w.chance, anzahl: w.anzahl })), nichts: jeder ? 0 : Math.max(0, 100 - summe) }; });
   const drops = tabellen.flatMap((T) => T.eintraege);
   schreib(`wiki/gegner/${id}.html`, V.gegner({ id, name: M.name, bild: gbild(id), stufe: M.stufe, boss: Boolean(M.boss || /boss/i.test(M.familie || "")), text: M.info, werte, stufen, boni, abwehr: ab, schwaeche: schwach, verhalten, orte, drops, tabellen })); }
 
