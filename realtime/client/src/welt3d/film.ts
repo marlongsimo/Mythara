@@ -92,6 +92,10 @@ export function filmAnbinden(m: FilmMotor): FilmKamera {
     /** Spezialangriff für die Kamera (nur Admin-Welt mit Etappe 1): spezial("wirbelwind" | "arkansiegel" | "eisenschuss" | "ranken" | "bruch") macht die Leiste voll und den Angriff immer bereit, ohne passende Waffe; spezial(null) = wieder aus. Danach spezialMarkieren(true), dann zuschlagen */
     spezial: (id: string | null) => { if (F.an) befehl({ t: "film_spezial", id: id === null ? null : String(id) }); },
     /** den nächsten Angriff als Spezialangriff markieren (wie der Knopf in der Oberfläche) */
+    /** Held verliert keine Lebenspunkte (nur Admin-Welt, nur im Filmmodus; der Server prüft Admin) */
+    unverwundbar: (an = true) => { if (F.an) befehl({ t: "film_unverwundbar", an: an !== false }); },
+    /** Held greift den nächsten Gegner selbst an (nur Admin-Welt, nur im Filmmodus) */
+    angriff: (an = true) => { if (F.an) befehl({ t: "film_angriff", an: an !== false }); },
     spezialMarkieren: (an = true) => { if (F.an && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("ez-spezial", { detail: { an } })); },
     /** Admin-Welt: Teleport-Ziele (vom Server, zuletzt bekannte Liste; ein Aufruf fragt neu – die neue Liste kommt als ez-film mit detail.ziele) und Sprung (Antwort: ez-film mit detail.teleport "ok"/"fehler" und text) */
     ziele: (): AdminZielInfo[] => { adminBefehl({ t: "admin_ziele" }); return zieleListe.slice(); }, teleport: (id: string) => { if (F.erlaubt) adminBefehl({ t: "admin_teleport", id: String(id) }); }, namen: (an: boolean) => { F.namen(an); F.melden(); }, ausblenden: (a: Partial<FilmAus>) => F.ausblenden(a), stand: () => F.stand() };

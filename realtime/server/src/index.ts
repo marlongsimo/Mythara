@@ -439,6 +439,10 @@ function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
       const nu = p.kampf && p.kampf.nutzer; if (!nu || !adminInWelt(nu) || !p.zone || !p.heldId || !p.zone.sim.spezialAn) return; const h = p.zone.sim.nach(p.heldId); if (!h) return;
       const id = (e as { id?: unknown }).id; if (id === null || id === undefined || id === "") { h.filmSpezial = undefined; h.spezMark = false; console.log("Film: Spezial aus"); return; }
       if (!istSpezial(id)) return; h.filmSpezial = id; h.spezE = 100; console.log("Film: Spezial", id); return; }
+    if ((e as { t: string }).t === "film_unverwundbar" || (e as { t: string }).t === "film_angriff") { /* #212 Filmmodus: nur Admins in der Admin-Welt; { an } schaltet ein oder aus */
+      const nu = p.kampf && p.kampf.nutzer; if (!nu || !adminInWelt(nu) || !p.zone || !p.heldId) return; const h = p.zone.sim.nach(p.heldId); if (!h) return;
+      const an = (e as { an?: unknown }).an === true; if ((e as { t: string }).t === "film_unverwundbar") { h.filmGott = an || undefined; if (an) h.lp = h.max; } else { h.filmAngriff = an || undefined; if (!an) h.zielId = 0; }
+      console.log("Film:", (e as { t: string }).t, an ? "an" : "aus"); return; }
     if ((e as { t: string }).t === "film_statisten" || (e as { t: string }).t === "film_statisten_weg") { /* #212 Filmmodus: Statisten nur für Admins – ohne Beute, XP und Wertung (sim.ts statisten) */
       const nu = p.kampf && p.kampf.nutzer; if (!nu || !adminInWelt(nu) || !p.zone || !p.heldId) return; const h = p.zone.sim.nach(p.heldId); if (!h) return;
       if ((e as { t: string }).t === "film_statisten_weg") { const n = p.zone.sim.statistenWeg(); console.log("Film: Statisten weg", n); return; }

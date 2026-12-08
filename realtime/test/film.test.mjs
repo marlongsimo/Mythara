@@ -31,6 +31,7 @@ let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); i
   R.fahrt([{ x: NaN }], 3); check(!ev.at(-1).fahrt || ev.at(-1).fahrt === false, "ungültige Wegpunkte werden ignoriert");
   { const r = R.ausruestung({ waffe: "ritterschwert", kopf: "ritterschwert", brust: null }); check(r && r.waffe === "ritterschwert" && !("kopf" in r) && r.brust === null, "Ausrüstung zur Ansicht: nur passende Gegenstände je Platz (Schwert nicht auf dem Kopf), null = leer");
     check(R.ausruestung(null) === null, "Ausrüstung zur Ansicht zurücknehmen"); R.ausruestung({ waffe: "ritterschwert" }); }
+  { const bef = []; globalThis.window.addEventListener("ez-film-befehl", (e) => bef.push(e.detail)); R.unverwundbar(true); R.angriff(true); R.angriff(false); check(bef.length === 3 && bef[0].t === "film_unverwundbar" && bef[0].an === true && bef[1].t === "film_angriff" && bef[2].an === false, "Film: unverwundbar(true) und angriff(true/false) schicken ihre Befehle an den Server"); }
   { check(R.pet("nagbert") === "nagbert" && R.pet("gibtsnicht") === "nagbert", "Film-Pet: nur echte Pet-Ids"); check(R.pet(null) === null, "Film-Pet: null = keins"); check(R.pet(undefined) === undefined, "Film-Pet: undefined = das echte"); }
   R.aus(); check(!F.an && !F.frei && M.zeitMal === 1 && M.schilder.style.visibility === "" && !taste("w"), "Aus: alles zurück (Zeit normal, Namen sichtbar, Tasten wieder beim Helden)");
   window.dispatchEvent(new CustomEvent("ez-film-erlaubt", { detail: { erlaubt: false } })); R.an(); check(!F.an, "Freigabe entzogen → bleibt aus"); }
