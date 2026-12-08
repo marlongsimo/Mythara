@@ -23,7 +23,7 @@ export interface LichterhueterTexte {
 }
 
 export const LICHTERHUETER = {
-  figur: { id: "lichterhueter_liam", name: "Liam der Weise", modell: "npc.wanderer" },
+  figur: { id: "lichterhueter_liam", name: "Liam der Weise", modell: "npc.liam" },
   texte: {
     gruss: ["Leise, Kind. Hier drin schlafen welche. Nicht alle tief.",
       "Ah, Besuch. Die Lichter merken es schon – siehst du, wie sie flackern?",
