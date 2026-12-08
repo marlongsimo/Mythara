@@ -214,7 +214,7 @@ export class WeltKampf {
     else if (ev.a === "ansage") { this.ansageZeigen(ev.felder, ev.t); zahl(ev.id, ev.name + "!", "#ff7a5a"); this.bewegung(ev.id, ev.b || "rundumschlag", ev.t); } /* #160: eigene Bewegung der Ansage (stampfen, werfen, sturzflug, nova) */ /* Boss-Baukasten: die Felder leuchten, bevor es zuschlägt */
     else if (ev.a === "bossphase") { if (ev.text) zahl(ev.id, ev.text, "#ffb27a"); this.bewegung(ev.id, "ruf"); }
     else if (ev.a === "trinken") { zahl(ev.id, ev.text || "heilt sich", "#7dff9a"); this.bewegung(ev.id, "trinken"); }
-    else if (ev.a === "schweben") zahl(ev.id, "erhebt sich!", "#b9a7ff"); else if (ev.a === "landen") { zahl(ev.id, ev.text || "landet", "#b9a7ff"); this.bewegung(ev.id, "landen"); } /* #160: Sturmschwinge landet (letztes Bild bleibt) */ /* Schweben (#49): Flugbild macht die Oberfläche */
+    else if (ev.a === "schweben") { zahl(ev.id, "erhebt sich!", "#b9a7ff"); this.bewegung(ev.id, "abheben"); this.bossFlug(ev.id, true); } else if (ev.a === "landen") { zahl(ev.id, ev.text || "landet", "#b9a7ff"); this.bewegung(ev.id, "landen"); this.bossFlug(ev.id, false); } /* #160: Sturmschwinge landet (letztes Bild bleibt) */ /* Schweben (#49): Flugbild macht die Oberfläche */
     else if (ev.a === "stil") { if (ev.text || ev.name) zahl(ev.id, ev.text || ev.name!, "#ffb27a"); this.stil(ev.id, ev.nr); }
     else if (ev.a === "flackern") zahl(ev.id, "flackert", "#c9b6ff"); else if (ev.a === "eingraben") zahl(ev.id, "gräbt sich ein!", "#e0c27a"); /* #102: Bild macht die Oberfläche */
     else if (ev.a === "boee" && ev.id === this.ichId) zahl(ev.id, "Eine Böe kommt!", "#cfe3ff"); }
@@ -239,6 +239,8 @@ export class WeltKampf {
   /** Hitsplat wie in OSRS: Schaden > 0 rot, 0 (verfehlt, geblockt) blau. Die 2D-Welt zeigt weiter Zahlen */
   /** Eine besondere Bewegung des Modells (Boss: rundumschlag, ruf, trinken) – nur in 3D, wenn das Modell sie hat */
   protected bewegung(_id: number, _name: string, _vorlauf?: number): void { /* 2D: nichts */ }
+  /** Boss hebt ab (true) oder ist gelandet (false): in der Luft kreist er, am Boden steht er */
+  protected bossFlug(_id: number, _an: boolean): void { /* 2D: nichts */ }
   protected splat(id: number, n: number): void { this.zahl(id, n > 0 ? String(n) : "0", n > 0 ? (id === this.ichId ? "#ff6a5a" : "#ffe08a") : "#9cc8ff"); }
   /** Der eigene Held schaut in die Richtung des Servers – beim Kämpfen zu seinem Gegner (nur 3D) */ protected eigenerBlick(_winkel: number): void { /* 2D: nichts */ }
   /** Stilwechsel eines Gegners (3D: Angriffsbewegung je Stil) */
