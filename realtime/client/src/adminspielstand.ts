@@ -4,6 +4,7 @@
  *  – RIFT_ADMIN.voreinstellung(name)    → "frisch" | "mittel" | "max"
  *  – RIFT_ADMIN.setzen(wert)            → { tat: "skill", skill, level } | { tat: "splitter", anzahl } | { tat: "gegenstand", id, anzahl } |
  *                                         { tat: "quest", id, stand } ("" = zurücksetzen, "fertig") | { tat: "alleQuests", stand: "fertig" | "" } | { tat: "merker", id, an }
+ *  – RIFT_ADMIN.bossFassung(name)      → "stark" | "quest": Fassung der Bosse in den Boss-Kammern (ohne Neuladen)
  * Antwort immer als „ez-admin-stand“ mit { ok, text, stand }. Nach jeder Änderung lädt die Seite neu (Inventar, Quests und Kampfwerte frisch vom Server).
  * Der Server prüft Admin und Admin-Welt; außerhalb antwortet er mit ok: false.
  */
@@ -16,7 +17,8 @@ function namensraumLeeren(): void { try { const weg: string[] = []; for (let i =
 
 if (typeof window !== "undefined") {
   const api = { spielstand: () => befehl({ tat: "lesen" }), voreinstellung: (name: string) => befehl({ tat: "voreinstellung", name: String(name) }),
-    setzen: (w: Record<string, unknown>) => { if (w && typeof w === "object" && typeof w.tat === "string" && w.tat !== "lesen" && w.tat !== "voreinstellung") befehl(w); } };
+    /** Boss-Kammern der Admin-Welt: "stark" (Standard, wie nach der Quest) oder "quest" (schwächere Quest-Fassung, allein) */ bossFassung: (name: string) => befehl({ tat: "bossfassung", name: String(name) }),
+    setzen: (w: Record<string, unknown>) => { if (w && typeof w === "object" && typeof w.tat === "string" && w.tat !== "lesen" && w.tat !== "voreinstellung" && w.tat !== "bossfassung") befehl(w); } };
   (window as unknown as { RIFT_ADMIN: typeof api }).RIFT_ADMIN = api;
   window.addEventListener("ez-admin-stand", (e) => { const d = (e as CustomEvent<{ ok?: boolean; neuLaden?: boolean; text?: string }>).detail || {};
     if (d.neuLaden && adminSpeicherAn()) { if (d.ok && /^Spielstand:/.test(d.text || "")) namensraumLeeren(); setTimeout(() => location.reload(), 700); } });

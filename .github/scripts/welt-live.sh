@@ -38,6 +38,25 @@ NAME="marlongsimo"; MAIL="208301081+marlongsimo@users.noreply.github.com"
 REPO_URL="${REPO_URL:-https://github.com/${GITHUB_REPOSITORY:-marlongsimo/mythara}.git}"
 ARBEIT="${ARBEIT:-$(mktemp -d)}"
 pushen() { if [ "${TROCKEN:-0}" = 1 ]; then echo "(trocken) git push origin $1"; else git push origin "$1"; fi; }
+# feature pushen; ist feature inzwischen weitergerückt (PR gemergt, während der Lauf baute), neu holen und zusammenführen statt abzubrechen.
+# Erzeugte Dateien bleiben bei unserem Bau; ist das Spiel dadurch veraltet, baut der nächste Lauf neu (Bau-Prüfung oben). Höchstens 3 Versuche.
+ziel_pushen() {
+  local i
+  for i in 1 2 3; do
+    if [ "${TROCKEN:-0}" = 1 ]; then echo "(trocken) git push origin HEAD:refs/heads/$ZIEL"; return 0; fi
+    git push origin "HEAD:refs/heads/$ZIEL" && return 0
+    echo "::warning::$ZIEL ist weitergerückt – neu holen und zusammenführen (Versuch $i)"
+    git fetch -q --filter=blob:none origin "+refs/heads/$ZIEL:refs/remotes/origin/$ZIEL" || return 1
+    if ! git merge -q --no-edit -m "Automatisch: Merge $ZIEL (weitergerückt während des Laufs)" "origin/$ZIEL"; then
+      while IFS= read -r f; do
+        if [[ "$f" =~ $ERZEUGT ]]; then git checkout -q --ours -- "$f"; git add -- "$f"
+        else echo "::error::Konflikt in $f beim Nachziehen von $ZIEL – nichts gepusht"; git merge --abort; return 1; fi
+      done < <(git diff --name-only --diff-filter=U)
+      git commit -q --no-edit
+    fi
+  done
+  return 1
+}
 
 # Cloudflare R2 (Stufe A, Freigabe des Nutzers 02.12.): Download-Pakete (echtzeit/pakete/*.rpk) liegen nur in R2, nicht im Repo und nicht auf main.
 # An, sobald die Secrets da sind (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY) und die Variablen R2_BUCKET, ASSET_BASIS. Auf R2 wird hier nie gelöscht.
@@ -225,7 +244,7 @@ if [ "${#NEU[@]}" -gt 0 ] || [ "$BAUEN" = 1 ]; then
   r2_daten HEAD; r2_pakete WORKTREE   # R2 vor feature (Render) und vor main
   git add -A realtime echtzeit wiki
   git diff --cached --quiet || git commit -q -m "Automatisch: Kampfraster und Spiel neu gebaut"
-  pushen "HEAD:refs/heads/$ZIEL"
+  ziel_pushen || { echo "::error::$ZIEL ließ sich nicht pushen"; exit 1; }
   STAND="HEAD"
 fi
 server_nachziehen "$STAND" || true

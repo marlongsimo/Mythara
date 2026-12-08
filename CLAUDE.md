@@ -40,6 +40,7 @@ Jede Datei hat einen Bereich; wer in einem fremden Bereich etwas braucht, schrei
 `echtzeit/spiel.js`, `echtzeit/index.html`, `realtime/shared/weltzonen.ts`, `realtime/server/dist/`, `realtime/test/sim.gebaut.mjs` und andere gebaute Dateien nicht von Hand committen. Die Pipeline („Welt live“) baut sie.
 
 ## Arbeiten und Abgeben
+- **Tokensparend arbeiten** (Dauerregel des Nutzers): gezielt lesen statt ganzer Dateien oder Verläufe. Meldungen nur bei Ergebnis, Frage an den Nutzer oder Fehler – kurz im Format AUFGABE/ERGEBNIS/PR/LIVE/PRÜFEN/OFFEN. Keine Zwischenstände, keine reinen Bestätigungen.
 - Kleine Commits, Nachricht auf Deutsch: was und warum.
 - Im PR kurz schreiben, was sich ändert und wie getestet wurde.
 - Entscheidungen von Julian gehören in `doku/KANON.md` (die Leitstelle bzw. Konzept pflegt sie; andere schreiben sie in den PR).
