@@ -47,7 +47,7 @@ import { ANKERHOLM } from "../../shared/ankerholm";
 import { haufenVon, meldungNehmen, haufenLeer } from "./tod";
 import { bodenHaufen, haufenLiegt } from "./inventar";
 import { questDef } from "../../shared/quests";
-import { bossWahlSetzen } from "./bosse";
+import { bossWahlSetzen, adminBossFassungSetzen } from "./bosse";
 import { anzahlVon as invAnzahl, ladungen as invLadungen, ladungAbziehen, reisekarteFrei, reisekarteNutzen , petAktiv, petAktivSetzen } from "./inventar";
 import { aufnehmen, trankWirkungWeg, inventarLaden, inventarHoeren, inventarSichern, inventarVon, anlegen, ablegen, herausnehmen, tauschen, tauschenKompakt, fachAusBefehl, invFuerBrowser, bodenDazu, bodenAufheben, bodenSicht, bodenAufraeumen, FALLEN, kaufen, trankNehmen, wirkungSetzen, bankEinzahlen, bankReiter, bankAbheben, bankAlles, bankTauschen, bankPlatzhalterSetzen, bankPlatzhalterEntfernen } from "./inventar";
 import { nahAnBank, nahAnBankkiste, KISTE_TATEN, BANK_MAX } from "../../shared/bank";
@@ -467,6 +467,8 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
     else if (e.t === "admin_stand") { /* Admin-Welt (Migration 061, Wunsch des Nutzers 07.12.): eigenen Spielstand lesen, Voreinstellung wählen, Werte setzen – nur Admins in Riftmere Admin */
       const ich = s, nu = s.nutzer, tat = String((e as { tat?: unknown }).tat || "");
       if (!s.admin || s.welt !== WELT_ADMIN || !istVirtuell(nu)) { senden(s, { t: "admin_stand", ok: false, text: "Den Spielstand gibt es nur für Admins in Riftmere Admin." }); return; }
+      if (tat === "bossfassung") { const f = adminBossFassungSetzen(nu, (e as { name?: unknown }).name); /* Bug 08.12.: Boss-Kammern der Admin-Welt – starke oder Quest-Fassung */
+        senden(s, { t: "admin_stand", ok: Boolean(f), text: f ? `Boss-Kammern: ${f === "quest" ? "Quest-Fassung" : "starke Fassung"}.` : "Fassung: „stark“ oder „quest“." }); return; }
       void standLaden(nu).then((st) => { if (!spieler.has(ich)) return;
         if (tat === "lesen") { senden(ich, { t: "admin_stand", ok: true, stand: ueberblick(st) }); return; }
         const iv = inventarVergessen(nu); if (iv) st.held.inventar = iv as unknown as Record<string, unknown>; /* der aktuelle Stand im Speicher gilt (noch nicht gesicherte Änderungen) */
