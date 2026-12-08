@@ -4,7 +4,7 @@ import sys, json, subprocess, os, importlib.util
 fmt, ROH, G, MUSIK, OUT = sys.argv[1:6]
 SEG = sys.argv[6] if len(sys.argv) > 6 else os.path.join(os.path.dirname(__file__), "plan.py")
 spec = importlib.util.spec_from_file_location("plan", SEG); P = importlib.util.module_from_spec(spec); spec.loader.exec_module(P)
-LISTE = getattr(P, "HOCH", None) if fmt == "hoch" and hasattr(P, "HOCH") else P.QUER
+LISTE = P.SHORTS[os.environ["CLIP"]] if os.environ.get("CLIP") else P.QUER
 Q = fmt == "quer"; W, H = (1920, 1080) if Q else (1080, 1920); FPS = 30; B = P.B
 GRADE = ("eq=contrast=1.07:saturation=1.12:brightness=0.005,colorbalance=rs=-0.02:bs=0.03:rm=0.035:gm=0.01:bm=-0.035:rh=0.02:bh=-0.02,vignette=angle=0.42")
 BT = json.load(open(os.path.join(os.path.dirname(__file__), "..", "vorstellung", "beats.json")))["legend.mp3"]

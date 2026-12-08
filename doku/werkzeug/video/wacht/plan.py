@@ -3,6 +3,7 @@ python3 plan.py jobs <quer|hoch> <ausgabeordner> <n>   → schreibt n Auftragsda
 Schnittlänge je Segment = Vielfache eines Taktschlags (B = 60/99,4 s)."""
 import sys, json, os
 B = 0.60333
+OUT = ''
 def beats(n): return round(n * B, 4)
 # (id, szene, shot, ab (Handlungsbeginn in s), Schläge, Text)
 QUER = [
@@ -27,6 +28,16 @@ QUER = [
  ("f2", "fuchs_schluss", "", 2.0, 8, "anmelden"),
  ("z1", "riss", "weite", 24.0, 17, "ende"),
 ]
+# Hochkant-Clips (Shorts/TikTok, 1080×1920): Hook zuerst, schnelle Schnitte, Endtafel 2,4 s
+SHORTS = {
+ "jagd": [("jagd1", "hinterhalt", "erster", 11.2, 6, "jagd"), ("jagd2", "aufbruch", "runa", 11.0, 5, None), ("jagd3", "aufbruch", "auftrag", 15.0, 5, None),
+          ("jagd4", "hinterhalt", "ansturm", 9.0, 4, None), ("jagd5", "hinterhalt", "letzter", 17.0, 6, None), ("jagd6", "riss", "weite", 24.0, 5, "ende")],
+ "waffen": [("waf1", "etappe1_waffen", "speer", 3.6, 7, "speer"), ("waf2", "etappe1_waffen", "buch", 3.6, 7, "buch"), ("waf3", "etappe1_waffen", "bogen", 3.6, 7, "bogen"),
+            ("waf4", "etappe1_waffen", "sichel", 3.6, 7, "sichel"), ("waf5", "riss", "weite", 24.0, 5, "ende")],
+ "bosse": [("bos1", "etappe1_bosse", "sand_kampf", 4.6, 8, "sand"), ("bos2", "etappe1_bosse", "sand_auftritt", 1.0, 6, None), ("bos3", "etappe1_bosse", "turm_kampf", 3.6, 8, "turm"),
+           ("bos4", "etappe1_bosse", "turm_auftritt", 1.0, 6, None), ("bos5", "riss", "weite", 24.0, 5, "ende")] }
+def jobs_hoch():
+    return [{"szene": sz, "format": "hoch", "ui": 0, "fps": 30, "sek": beats(nb) + 0.4, "auf": 1.0, "ab": ab, "shot": sh, "out": f"{OUT}/{i}-hoch"} for L in SHORTS.values() for (i, sz, sh, ab, nb, tx) in L]
 def jobs(fmt, out, n):
     J = []
     for (i, sz, sh, ab, nb, tx) in QUER:
@@ -36,7 +47,7 @@ def jobs(fmt, out, n):
     return J
 if __name__ == "__main__":
     if sys.argv[1] == "jobs":
-        fmt, out, n = sys.argv[2], sys.argv[3], int(sys.argv[4]); J = jobs(fmt, out, n)
+        fmt, out, n = sys.argv[2], sys.argv[3], int(sys.argv[4]); OUT = out; J = jobs_hoch() if fmt == "hoch" else jobs(fmt, out, n)
         J.sort(key=lambda j: -j["sek"]); buckets = [[] for _ in range(n)]; last = [0] * n
         for j in J: k = last.index(min(last)); buckets[k].append(j); last[k] += j["sek"] + 15
         for k, b in enumerate(buckets): json.dump(b, open(f"{out}/jobs{k}.json", "w"), indent=1)
