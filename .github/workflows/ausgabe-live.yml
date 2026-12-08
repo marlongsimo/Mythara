@@ -14,7 +14,7 @@ on:
       quellen:
         description: "Ausgabe-Zweig"
         required: false
-        default: "ausgabe/naechste"
+        default: "feature/realtime-engine"
 
 permissions:
   contents: write

@@ -10,7 +10,7 @@ Stand der Regeln: 8.12.2026. Ausführlicher: `doku/ARBEITSWEISE.md`.
 
 ## Ein Zielzweig
 - **`feature/realtime-engine` ist der einzige Zielzweig.** Alles geht per PR dorthin – Bugfixes, neue Funktionen, Inhalte, Workflows (`.github/`).
-- Nie direkt auf `feature/realtime-engine` oder `main` pushen. `ausgabe/naechste` gibt es nicht mehr.
+- Nie direkt auf `feature/realtime-engine` oder `main` pushen. `ausgabe/naechste` ist abgeschafft.
 - Ein Merge auf `feature/realtime-engine` stellt den Server automatisch auf Hetzner (`welt.riftmere.de`) nach, das gebaute Spiel geht automatisch nach `main`. Niemand wartet auf eine „Integration“.
 
 ## Mergen
