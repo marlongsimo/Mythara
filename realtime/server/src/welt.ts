@@ -85,7 +85,9 @@ const alleStop = (s: Spieler) => { holzStop(s); bergStop(s); pflueckStop(s); lic
 const spieler = new Set<Spieler>(); let naechste = 1, holzBereit = false;
 /** Heim-Teleport: je Konto höchstens alle 5 Minuten (der Server merkt sich die Zeit – Browser-Speicher löschen oder ein anderes Gerät helfen nicht) */
 /** Wie viele gerade in der Welt sind (Weltenwahl auf der Willkommensseite) */
-export const weltOnline = (): number => spieler.size;
+export const weltOnline = (): number => { let n = 0; for (const s of spieler) if (s.welt !== "admin") n++; return n; }; /* Riftmere 1 ohne die Admin-Welt */
+/** Wie viele gerade in der Admin-Welt sind (nur Admins bekommen die Zahl zu sehen, /konto/welten) */
+export const adminOnline = (): number => { let n = 0; for (const s of spieler) if (s.welt === "admin") n++; return n; };
 /** Eine Systemzeile an einen Spieler (z. B. aus der Kampfwelt) */
 /** A3: eine Nachricht an alle Welt-Verbindungen dieses Kontos (Todeshaufen für die Karte) */
 export function anNutzer(nutzer: string, m: object): void { for (const s of spieler) if (s.nutzer === nutzer) senden(s, m); }
