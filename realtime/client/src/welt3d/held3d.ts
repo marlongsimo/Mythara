@@ -189,6 +189,8 @@ export class Held3D {
   bewegungEinmal(name: string, vorlauf?: number): void { if (this.gestorben || !this.mixer || !this.clips.has(name)) return; this.einmal = true; this.spiele(name, true, true, ansageTempo(this.treffer[name], vorlauf)); } /* Ansage: Treffpunkt am Ende des Vorlaufs */
   /** Stilwechsel (Ereignis „stil“): die Angriffsbewegung des neuen Stils */
   private stilNr = 0; stil(nr: number): void { this.stilNr = nr; }
+  /** Spezialangriff (Etappe 1): die Spezial-Bewegung der Waffe (z. B. spezial_speer) einmal spielen, falls das Modell sie hat. Zurück: ob sie lief */
+  spezialBewegung(name: string): boolean { if (this.gestorben || !this.mixer || !name || !this.clips.has(name)) return false; this.einmal = true; this.spiele(name, true, true, 1); return true; }
   angriff(): void { this.ersatz.angriff(); if (this.gestorben || !this.mixer) return; this.einmal = true; const a = this.gegner ? null : angriffFuer(this.held!.ich && this.waffenQuelle ? this.waffenQuelle() : STARTWAFFEN[this.held!.waffe].waffen); /* Bewegung zur angelegten Waffe */
     const n = this.gegner ? (this.gegner.stile && this.gegner.stile[this.stilNr]) || this.gegner.angriff : a && this.clips.has(a) ? a : a && ANGRIFF_ERSATZ[a] && this.clips.has(ANGRIFF_ERSATZ[a]) ? ANGRIFF_ERSATZ[a] : STARTWAFFEN[this.held!.waffe].angriff, c = this.clips.get(n);
     if (this.gegner && c && this.treffer[n] !== undefined) { this.spiele(n, true, true, 1, angriffAb(this.treffer[n])); return; } /* Boss mit Treffpunkt: der Schlag sitzt kurz nach dem Schaden */
