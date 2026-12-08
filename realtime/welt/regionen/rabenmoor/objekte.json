@@ -366,9 +366,9 @@
  {"id":"naht_819","objekt":"stil_eiche_01","x":127.5,"y":50.5,"s":1.14,"spiegeln":true},
  {"id":"naht_820","objekt":"stil_eiche_01","x":127.5,"y":67.5,"s":1.2},
  {"id":"ko_34_0","objekt":"moor_schrein_01","x":117,"y":94.95,"spiegeln":true},
- {"id":"lichtergrotte_mund","objekt":"grotten_mund","x":103,"y":67.25,"ausbau":"etappe2"},
- {"id":"lichtergrotte_fels_1","objekt":"k_fels_breit","x":98.8,"y":68.6,"ausbau":"etappe2"},
+ {"id":"lichtergrotte_mund","objekt":"grotten_mund","x":103,"y":67,"ausbau":"etappe2"},
+ {"id":"lichtergrotte_fels_1","objekt":"k_fels_breit","x":98.5,"y":69.04,"ausbau":"etappe2"},
  {"id":"lichtergrotte_moos","objekt":"leuchtmoos","x":104.8,"y":70.6,"ausbau":"etappe2"},
- {"id":"lichtergrotte_lichtkiste","objekt":"lichttruhe","x":99.5,"y":73.0,"ausbau":"etappe2"},
- {"id":"lichtergrotte_bankkiste","objekt":"steinhag_bankkiste","x":97.5,"y":73.0,"ausbau":"etappe2"}
+ {"id":"lichtergrotte_lichtkiste","objekt":"lichttruhe","x":99.5,"y":73,"ausbau":"etappe2"},
+ {"id":"lichtergrotte_bankkiste","objekt":"steinhag_bankkiste","x":97.5,"y":73,"ausbau":"etappe2"}
 ]

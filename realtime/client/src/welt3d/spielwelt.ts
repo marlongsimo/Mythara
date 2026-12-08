@@ -80,7 +80,8 @@ import { Welt3D } from "./motor";
 import { heldenFigur3D, FigurArt } from "./held3d";
 import { WELT, weltDatei } from "../welt/welt";
 import { datenFetch } from "../daten";
-import { GrotteImRaum } from "./grotteimraum";
+import { etappeHier } from "../../../shared/etappen";
+import { GrotteImRaum, LichtschweifSpur } from "./grotteimraum";
 import { anschluss3D, schildText, WeltKern } from "../welt/anschluss";
 import { HELDEN } from "../../../shared/config";
 import { WeltRaster } from "../../../shared/welt/raster";
@@ -610,8 +611,8 @@ export class Spielwelt3D implements WeltKern {
     if (this.meinPet && this.meinPet.id !== id) { this.motor.szene.remove(this.meinPet.npc.gruppe); this.meinPet = null; }
     if (id && PETS[id] && !this.meinPet) { this.meinPet = new PetFigur(this.motor, id, this.ort.x, this.ort.y); this.motor.szene.add(this.meinPet.npc.gruppe); }
     if (this.meinPet) this.meinPet.schritt(dt, { x: this.ort.x, z: this.ort.y }); }
-  private grotte: GrotteImRaum | null = null;
-  private bild(dt: number) { if (this.grotte) this.grotte.schritt(); if (this.schiffe) this.schiffe.schritt(dt); this.petSchritt(dt); this.simZeit += dt; this.ladungPruefen(dt); if (this.quest) this.quest.schritt(dt); if (this.haendler) this.haendler.schritt(dt); if (this.bank) this.bank.schritt(dt); if (this.holz) this.holz.schritt(dt); if (this.berg) this.berg.schritt(dt); if (this.pflanzen) this.pflanzen.schritt(dt); if (this.kraeuter) this.kraeuter.schritt(dt); if (this.lichter) this.lichter.schritt(dt); if (this.fische) this.fische.schritt(dt); if (this.wuermer) this.wuermer.schritt(dt); if (this.handwerk) this.handwerk.schritt(dt); this.gespraechWeite();
+  private grotte: GrotteImRaum | null = null; private schweif: LichtschweifSpur | null = null; private schweifBesitz = false; private schweifZeit = 0;
+  private bild(dt: number) { if (this.grotte) this.grotte.schritt(); { this.schweifZeit -= dt; if (this.schweifZeit <= 0) { this.schweifZeit = 2; this.schweifBesitz = etappeHier(2) && inventar().rucksack.some((f) => (typeof f === "string" ? f : (f as { g?: string }).g) === "lichtschweif"); } if (this.schweifBesitz && !this.schweif) this.schweif = new LichtschweifSpur(this.motor); if (this.schweif) this.schweif.schritt(dt, this.ort.x, this.ort.y, this.schweifBesitz); } /* Lichtschweif hinter dem Helden */ if (this.schiffe) this.schiffe.schritt(dt); this.petSchritt(dt); this.simZeit += dt; this.ladungPruefen(dt); if (this.quest) this.quest.schritt(dt); if (this.haendler) this.haendler.schritt(dt); if (this.bank) this.bank.schritt(dt); if (this.holz) this.holz.schritt(dt); if (this.berg) this.berg.schritt(dt); if (this.pflanzen) this.pflanzen.schritt(dt); if (this.kraeuter) this.kraeuter.schritt(dt); if (this.lichter) this.lichter.schritt(dt); if (this.fische) this.fische.schritt(dt); if (this.wuermer) this.wuermer.schritt(dt); if (this.handwerk) this.handwerk.schritt(dt); this.gespraechWeite();
     const o = this.ort; let [rx, ry] = this.gesperrt ? [0, 0] : this.welt(this.rx, this.ry); const direkt = Math.hypot(rx, ry) > 0.05, richtung: [number, number] | null = direkt ? [rx, ry] : null;
     if (direkt) { this.folgenEnde("selbst"); this.handelZiel = null; } else { this.folgenSchritt(dt); this.handelSchritt(); } /* selbst steuern: Folgen endet; sonst das nächste Laufziel hinter dem anderen */
     if (direkt) { this.pfad = []; this.marke.visible = false; }

@@ -21,8 +21,8 @@ const imWasser = (x: number, y: number): boolean => GROTTE_WASSER.some((w) => ((
 export const grotteBegehbar = (x: number, y: number): boolean => { const px = x + 0.5, py = y + 0.5; return x >= 0 && y >= 0 && x <= GROTTE_B - 1 && y <= GROTTE_H - 1 && Math.min(px, GROTTE_B - px) + Math.min(py, GROTTE_H - py) >= 3.2 && !imWasser(x, y); }; /* Ecken sind abgeschrägt wie im Weltraum (lichtergrotte.py) */
 export const GROTTE_KARTE = {
   eingang: [12.5, 16.5] as [number, number],
-  laternen: [[2.3, 3], [22.7, 3], [2.3, 14.5], [22.7, 14.5], [12.5, 17.8]] as [number, number][],
-  steine: [[12.5, 1.3], [5, 6], [20, 6], [12.5, 12]] as [number, number][],
+  laternen: [[2, 3], [23, 3], [2, 15], [23, 15], [13, 18]] as [number, number][],
+  steine: [[13, 1], [5, 6], [20, 6], [12.5, 12]] as [number, number][],
 };
 /** Quellen der Seelenlichter: Felder am Ufer der Becken (begehbar, dicht am Wasser) */
 export const GROTTE_QUELLEN: [number, number][] = (() => {

@@ -209,3 +209,9 @@ Gebaut und getestet (Zweig `claude/project-thread-8mr6ll`, alles hinter dem Etap
 - Grotte als Raum in der 3D-Spielwelt und Liams Platz dort (Welt legt den Platz fest; im Code steht ein Platzhalter am Rabenmoor).
 - Lichtschweif (kosmetisch) aus der Kiste, Symbole für die sechs Teile im Rucksack.
 - Zahlenabgleich der XP gegen Holz und Fischen (Simulation).
+
+### Stand 08.12. (Raum in der Spielwelt)
+- Die Grotte ist ein eigener Raum (Region `lichtergrotte`, Weltfelder 12320|9600…), erreichbar nur durch den Grottenmund im Rabenmoor. Eingang, Liam und Kisten tragen die Stufe `etappe2` (shared/stadtstufen.ts) und zeigen sich nur in Welten mit Etappe 2 (`ETAPPE2_WELTEN`).
+- Server rechnet Weltstelle minus Ursprung (shared/lichtergrotte_karte.ts); Start nur am Grottenmund, Verlassen des Raums beendet den Durchgang (6 s Gnade). Das Fenster mit Draufsicht/3D bleibt als Rückfall.
+- Browser: welt3d/grotteimraum.ts zeichnet Lichter, Irrwische, Bindestein und Laternen in die Spielwelt; Irrwisch antippen verscheucht ihn. Lichtschweif: Streifen hinter dem Helden, wenn er im Rucksack liegt.
+- Alle früheren Punkte „Noch offen“ zu Symbolen und Lichtschweif sind erledigt. Noch ungeprüft: Durchgang im echten Spiel mit Anmeldung (nur Einzelbilder der Szene und Server-Tests).
