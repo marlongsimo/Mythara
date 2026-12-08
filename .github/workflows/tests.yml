@@ -114,13 +114,12 @@ jobs:
 
   server:
     # Zusammenfassung unter dem alten Namen – die Pipeline „Welt live“ prüft genau diesen Job.
-    # Vorerst nur die Server-Teile: die Browser-Teile laufen daneben und zeigen ihr Ergebnis, bis sie sich in der CI bewährt haben
-    # (dann „browser“ in needs und in die Prüfung aufnehmen). Vor Ausgaben prüft Integration die Browser-Tests weiter lokal.
-    needs: [teil]
+    # Server- und Browser-Teile zählen für die Freigabe (Browser seit 8.12.2026, nachdem handel-, voraus-, zurueck-, arbeit- und quest01-ui unter Last stabil laufen).
+    needs: [teil, browser]
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Alle Server-Teile grün?
+      - name: Alle Teile grün?
         run: |
-          echo "Server: ${{ needs.teil.result }}"
-          test "${{ needs.teil.result }}" = success
+          echo "Server: ${{ needs.teil.result }}  Browser: ${{ needs.browser.result }}"
+          test "${{ needs.teil.result }}" = success && test "${{ needs.browser.result }}" = success
