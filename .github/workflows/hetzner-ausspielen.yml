@@ -52,7 +52,7 @@ jobs:
             if [ "$W" = vorschau ]; then
               # Testwelt: Server + Attrappe von Supabase (nur lokal, nie echte Daten) im selben Prozess, damit keine Root-Rechte nötig sind
               mkdir -p /tmp/v && cp realtime/server/dist/server.js /tmp/v/server-real.js
-              curl -fsSL https://raw.githubusercontent.com/marlongsimo/Mythara/claude/project-thread-gv2v2u/lasttest/attrappe-supabase.cjs -o /tmp/v/attrappe.cjs
+              curl -fsSL https://raw.githubusercontent.com/marlongsimo/Mythara/feature/realtime-engine/lasttest/attrappe-supabase.cjs -o /tmp/v/attrappe.cjs
               printf 'require("./attrappe.cjs");require("./server-real.js");\n' > /tmp/v/server.js
               for F in server-real.js attrappe.cjs; do scp -q "/tmp/v/$F" "deploy@$HOST:/opt/riftmere/welten/$W/$F"; done
               scp -q /tmp/v/server.js "deploy@$HOST:/opt/riftmere/welten/$W/server.js.neu"
