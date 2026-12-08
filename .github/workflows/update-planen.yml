@@ -1,7 +1,7 @@
 # Update planen (#209): nur für einen vom Nutzer festgelegten Termin – im Voraus (Datum) oder kurzfristig („jetzt“ = in 16 Minuten).
 # 1. setzt den Plan am Spielserver (Countdown 15 Minuten vorher im Spiel), 2. startet „Ausgabe live“ genau für diesen Termin.
 # „absagen“ nimmt den Plan zurück und bricht wartende „Ausgabe live“-Läufe ab. Kein täglicher Lauf, kein Cron.
-# Der Schlüssel liegt nur als Secret UPDATE_SCHLUESSEL vor (Render und GitHub) und wird nie ausgegeben. Ablauf: realtime/server/update-ablauf.md
+# Der Schlüssel liegt nur als Secret UPDATE_SCHLUESSEL vor (Hetzner und GitHub) und wird nie ausgegeben. Ablauf: realtime/server/update-ablauf.md
 name: Update planen
 
 on:

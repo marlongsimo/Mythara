@@ -5,7 +5,7 @@
 #    (gebautes Spiel, Kampfraster) werden aufgelöst und danach neu erzeugt; ein Konflikt in einer echten Quelldatei bricht ab
 #    (der Workflow schlägt fehl, es wird nichts gepusht).
 # 2. Danach: Kampfraster neu (werkzeug/weltzonen.py), Typprüfung, Spiel bauen, schnelle Tests – erst wenn alles grün ist, wird gepusht.
-#    Render baut den Spielserver aus feature/realtime-engine.
+#    Der Spielserver läuft auf Hetzner; „Hetzner ausspielen“ baut ihn aus feature/realtime-engine.
 # 3. main (die Webseite): Was in feature/realtime-engine unter echtzeit/, img/, UI/ und .github/scripts/ neu oder geändert ist, kommt nach main.
 #    Gelöscht wird auf main nur, was in .github/main-loeschen.txt steht (einmalige Freigabe des Nutzers, #157). Das geht ohne Auschecken (nur Git-Objekte).
 #
@@ -14,7 +14,7 @@ set -euo pipefail
 
 ZIEL="feature/realtime-engine"
 # Ausgaben (Entscheidung des Nutzers, 28.11.): ohne Angabe wird nichts eingemischt – der Zeitplan baut nur feature neu und bringt es nach main.
-# Neue Inhalte sammeln sich auf ausgabe/naechste und kommen auf Knopfdruck (Eingabe „quellen“), Hotfixes über claude/hotfix-<nr>.
+# Seit 8.12.: Änderungen gehen per PR direkt auf feature/realtime-engine (siehe CLAUDE.md). Früher: Inhalte sammelten sich auf ausgabe/naechste und kamen auf Knopfdruck (Eingabe „quellen“), Hotfixes über claude/hotfix-<nr>.
 QUELLEN="${QUELLEN:-}"
 # Zweige mit Änderungen unter diesen Pfaden haben einen Lauf des Workflows „Tests“ (Job „server“) – sie kommen nur mit grünem Lauf
 # auf ihrem Kopf-Commit durch (#22). Zweige, die nur Bilder, Modelle oder Doku ändern, brauchen keinen.
