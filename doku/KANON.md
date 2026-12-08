@@ -640,3 +640,8 @@ Grundlage ist der Plan von Welt: `doku/welt/lagerplan/` auf dem Zweig claude/myt
 - **Splitterstadt:** Palisadenstadt der Splittergnome in den Hochlanden mit Stufe 50, dazu Außenlager. Palisade und Hütten müssen neu gebaut werden.
 - **Reihenfolge:** zuerst die Splitterstadt plus 4–5 neue Gegner, die übrigen neuen Gegner danach.
 - **Zeitpunkt:** nach dem 14.12., zusammen mit dem Performance-Paket. Vor der Umsetzung bekommt der Nutzer eine überarbeitete Karte zur Freigabe.
+- **Endfreigabe 08.12.:** Lagerplan v2 (Commit 37b88d31a auf claude/mythara-world-pipeline-z4ynx5, `doku/welt/lagerplan/`).
+  - 162 Lager mit 1.344 Gegnern, dazu 248 friedliche Einzeltiere. Für die Tiere zuerst vorhandene Modelle nutzen: Feldhase, Schaf, Ente, Kuh, Fuchs.
+  - Splitterstadt mit 35 Bewohnern: 20 Splittergnome, 5 Splittergolems, 4 Runenbrecher, 4 Donnereber, 2 Hochlandgreife.
+  - Grube in der Stadt: „Splittergrube“. Außenlager: „Gnomenmine“.
+  - Umsetzung nach dem 14.12.
