@@ -1,0 +1,27 @@
+{
+ "basis": "NPC_Basis/NPC_Basis_Mann.glb",
+ "teile": [
+  "Schmied/NPC_Schmied_Mann.glb"
+ ],
+ "weg": [
+  "Base_PlainMale_Hands"
+ ],
+ "frisur": null,
+ "bart": "Beard_Short",
+ "falten": true,
+ "haut": "NPC_Basis/Hauttoene/PlainMale_Skin_Dunkel.jpg",
+ "morphs": {
+  "Alt": 0.8,
+  "NaseGross": 0.5
+ },
+ "farben": {
+  "NPC_Schmied_Kopftuch_Farbe": "#1d3a6e",
+  "Shirt": "#8a8478"
+ },
+ "bewegungen": [
+  "ruhe",
+  "gehen",
+  "laufen",
+  "werk_hammer"
+ ]
+}

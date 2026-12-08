@@ -1,0 +1,47 @@
+{
+ "name": "stufe",
+ "beschreibung": "Stufe für Hanglagen: rechte Hälfte 0,5 m höher – das nächste Stück rechts 0,5 m höher setzen",
+ "dreiecke": 45,
+ "dreiecke_je_knoten": {
+  "stufe": 45
+ },
+ "einheit": "1 = 1 Feld = 1 m",
+ "raster_m": 2,
+ "kacheln": [
+  1,
+  1
+ ],
+ "koordinaten": "Blender: x rechts, y nach innen/hinten, z oben. Im glb (Y oben): x, y=z, z=-y. Vorderseite/außen (Zinnen) = -Y Blender = +Z glb.",
+ "ursprung": "Mitte der Grundfläche auf dem Boden",
+ "anschluesse": [
+  {
+   "punkt": [
+    -1,
+    0
+   ],
+   "hinweis": "offenes Mauerende auf der Kachelkante"
+  },
+  {
+   "punkt": [
+    1,
+    0
+   ],
+   "hinweis": "offenes Mauerende auf der Kachelkante"
+  }
+ ],
+ "kollision": {
+  "art": "rechteck",
+  "x": -1,
+  "y": -0.32,
+  "b": 2,
+  "h": 0.64,
+  "hinweis": "Blender-Koordinaten in Feldern"
+ },
+ "materialien": {
+  "stein": "kachelndes Mauerwerk, 128 px = 2 m, Bild „stein“",
+  "farben": "Farbtafel 8 Spalten, Bild „farben“: holz, holz_dunkel, metall, kappe, akzent, dach, schatten, kante"
+ },
+ "knoten": [
+  "stufe"
+ ]
+}

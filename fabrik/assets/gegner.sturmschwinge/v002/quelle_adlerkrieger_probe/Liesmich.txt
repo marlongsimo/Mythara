@@ -1,0 +1,35 @@
+Gegner: Sturmschwinge (Adler-Mensch-Hybrid, Speerkämpfer, Angriff im Sturzflug) – Probe
+====================================================================================
+Datei: Gegner_Sturmschwinge.glb  (Blender 5.3, headless gebaut, nicht in einer Engine getestet)
+Überarbeitung des Adlerkriegers: gleicher Körper, Speer statt Bogen, grün-goldene Rüstung, helle Flügel.
+
+Größe: ca. 2,0 m, Spannweite ca. 4,2 m, Speer ca. 2,4 m. Blickrichtung -Y, Z oben, Meter, 30 fps.
+Dreiecke: ca. 50.800, GLB ca. 13 MB
+
+Aussehen
+- weißer Kopf und Hals, gelber Hakenschnabel, gelbe Krallen, braunes Körpergefieder (gebackene Textur)
+- helle Flügelfedern (cremeweiß mit grauen Querbändern) mit hell-goldenen Deckfedern, weißer Schwanzfächer
+- Rüstung grün-gold: Brustpanzer mit goldenem Adler-Emblem und grünem Leuchtstein, Schulterstücke aus drei
+  Lamellen, Gürtel, Schurz aus grünen Streifen mit Goldspitzen, goldene Armschienen, Armreife und Fußreife
+- Helm: Gold mit grünem Band, Stirnstein, grünem Helmbusch und goldenen Flügel-Zierden an den Seiten
+- Speer (Adler_Speer) am Knochen "Spear" (Kind von Hand_R): Holzschaft mit Ledergriff, Goldringen, grüner
+  Wicklung, goldener Blattspitze mit Flügelzier und zwei hellen Federn, goldener Schuh
+
+Skelett "Adler_Rig", 31 Knochen (wie Adlerkrieger, ohne Bow/String/Arrow, dafür Spear)
+
+Flughöhe: In den Flug-Clips hebt der Knochen Root den Körper 1,6 m an; der Objekt-Ursprung bleibt am Boden.
+
+Animationen
+  Idle          3,0 s  Schleife  am Boden, Speer aufrecht, Flügel angelegt, Vogel-Kopfdrehungen
+  Walk          1,0 s  Schleife  Zehengang mit aufrechtem Speer (ca. 1,3 m/s)
+  Takeoff       1,2 s            Absprung, Steigen auf 1,6 m
+  Fly_Hover     1,0 s  Schleife  Schweben, Speer schräg nach vorn
+  Fly_Forward   0,8 s  Schleife  Vorwärtsflug
+  Land          1,5 s            Sinkflug, Aufsetzen
+  Attack_Dive   2,4 s            STURZFLUG: aufsteigen und zurückziehen (bis 3,2 m), Flügel anlegen, Sturz nach
+                                 vorn unten mit Speer voran, Krallen vor; Treffer bei ca. 1,23 s etwa 1,9 m vor
+                                 dem Ursprung auf ca. 0,8 m Höhe; danach Auffangen und zurück zur Schwebeposition.
+                                 Der Clip endet am Startpunkt (kein Versatz nötig).
+  Attack_Stab   1,0 s            Speerstoß am Boden (Treffer ca. 0,43 s)
+  Hit           0,5 s            im Flug getroffen
+  Death         2,5 s            Absturz aus dem Flug, liegt auf dem Rücken

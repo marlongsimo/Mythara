@@ -1,0 +1,170 @@
+{
+ "teile": {
+  "erz.1": {
+   "art": "erz",
+   "platz": null,
+   "bewegungen": [],
+   "erz": "kupfer"
+  },
+  "erz.2": {
+   "art": "erz",
+   "platz": null,
+   "bewegungen": [],
+   "erz": "eisen"
+  },
+  "erz.3": {
+   "art": "erz",
+   "platz": null,
+   "bewegungen": [],
+   "erz": "sterneisen"
+  },
+  "erz.4": {
+   "art": "erz",
+   "platz": null,
+   "bewegungen": [],
+   "erz": "splittereisen"
+  },
+  "erz.5": {
+   "art": "erz",
+   "platz": null,
+   "bewegungen": [],
+   "erz": "ureisen"
+  },
+  "erz.6": {
+   "art": "erz",
+   "platz": null,
+   "bewegungen": [],
+   "erz": "kupfer"
+  },
+  "koerper": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  }
+ },
+ "aktionen": {
+  "abtauchen": {
+   "bilder": 49,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "halten": 48
+   }
+  },
+  "angriff": {
+   "bilder": 25,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 13
+   }
+  },
+  "ausbrechen": {
+   "bilder": 41,
+   "rate": 24,
+   "schleife": false
+  },
+  "bohrstoss": {
+   "bilder": 29,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 15
+   }
+  },
+  "erdstoss": {
+   "bilder": 37,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 18
+   }
+  },
+  "gehen": {
+   "bilder": 33,
+   "rate": 24,
+   "schleife": true
+  },
+  "ruf": {
+   "bilder": 41,
+   "rate": 24,
+   "schleife": false
+  },
+  "ruhe": {
+   "bilder": 73,
+   "rate": 24,
+   "schleife": true
+  },
+  "steinhagel": {
+   "bilder": 37,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 22
+   }
+  },
+  "tod": {
+   "bilder": 73,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "halten": 72
+   }
+  },
+  "treffer": {
+   "bilder": 13,
+   "rate": 24,
+   "schleife": false
+  }
+ },
+ "punkte": {
+  "bohrer_spitze": [
+   0.49,
+   -2.75,
+   2.69
+  ],
+  "gesicht": [
+   0.0,
+   -0.95,
+   1.9
+  ],
+  "erz.1": [
+   0.85,
+   0.6,
+   2.6
+  ],
+  "erz.2": [
+   -0.82,
+   1.4,
+   2.87
+  ],
+  "erz.3": [
+   0.3,
+   0.6,
+   2.88
+  ],
+  "erz.4": [
+   -0.5,
+   1.7,
+   2.69
+  ],
+  "erz.5": [
+   0.0,
+   2.65,
+   1.57
+  ],
+  "erz.6": [
+   1.56,
+   -0.2,
+   1.6
+  ]
+ },
+ "erze": {
+  "erz.1": "kupfer",
+  "erz.2": "eisen",
+  "erz.3": "sterneisen",
+  "erz.4": "splittereisen",
+  "erz.5": "ureisen",
+  "erz.6": "kupfer"
+ }
+}
