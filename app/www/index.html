@@ -54,7 +54,7 @@
     "use strict";
     // Plattform kommt von Capacitor („ios“ oder „android“), damit das Spiel weiß, in welcher App es läuft
     const PLATTFORM = (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform()) || "ios";
-    const SPIEL = "https://riftmere.de/echtzeit/anmelden.html?app=" + (PLATTFORM === "android" ? "android" : "ios"), SERVER = "https://mythara-echtzeit.onrender.com/";
+    const SPIEL = "https://riftmere.de/echtzeit/anmelden.html?app=" + (PLATTFORM === "android" ? "android" : "ios"), SERVER = "https://welt.riftmere.de/r1/";
     const $ = (s) => document.querySelector(s); let bereit = false, pruefe = 0;
     const zeigen = (an, text) => { $("#status").className = "status " + (an ? "an" : "aus"); $("#status-text").textContent = text; $("#spielen").disabled = !an; $("#hinweis").hidden = an; bereit = an; };
     async function pruefen() {
