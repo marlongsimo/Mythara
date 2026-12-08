@@ -13,6 +13,7 @@ import { etappeIrgendwo } from "./etappen";
 /** Etappe 1 (Nutzer 02.12., über die Leitstelle): Trollzahn-Amulett (T70) vom Bergtroll, etwa 1 : 300 – erst mit dem Etappe-1-Schalter */
 /* Etappen je Welt (shared/etappen.ts): in den Tabellen, sobald Etappe 1 irgendwo an ist; „nur: etappe1“ – fallen nur für Spieler, in deren Welt sie an ist (server: BEDINGUNGEN) */
 const TROLLZAHN_AMULETT = etappeIrgendwo(1) ? [{ nur: "etappe1", wurf: [{ g: "trollzahn_amulett", chance: 100 / 300 }] }] : [];
+const ABWEHRSCHUHE = etappeIrgendwo(2) ? [{ nur: "etappe2", wurf: [{ g: "fuesse_abwehr", chance: 100 / 200 }] }] : []; /* Etappe 2 (KANON 03.12.): Abwehrschuhe vom Wiedergänger, 1 : 200 */
 const WACHT_AMULETT = etappeIrgendwo(1) ? [{ nur: "etappe1", wurf: [{ g: "amulett_der_wacht", chance: 100 / 200 }] }] : [];
 export let TICK = 20;              // Rechenschritte je Sekunde (Server-Simulation)
 export let DT = 1 / TICK;
@@ -436,7 +437,7 @@ Object.assign(MONSTER, {
     angriff: { name: "Rostklinge", art: "nah", schaden: [1, 8], takt: 3, reich: 1.6, aushol: 0 }, friedlichBei: "glocke_laeutet",
     v2: { staerke: 70, geschick: 40, defense: 40, magie: 10, ticks: 6, abwehr: { nah: 15, fern: 25, magie: -10 } }, aggroReich: 4,
     info: "Ein Toter in rostiger Wachtrüstung. Er geht, als hätte er noch einen Befehl. Wenn die Glocke von Grauwacht schlägt, bleibt er stehen und lauscht.",
-    drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [8, 18] }] }, { wurf: [{ g: "seelenlicht", chance: 15 }] }, { wurf: [{ g: "@selten", chance: 100 / 256 }] }] },
+    drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [8, 18] }] }, { wurf: [{ g: "seelenlicht", chance: 15 }] }, { wurf: [{ g: "@selten", chance: 100 / 256 }] }, ...ABWEHRSCHUHE] },
   /** Deserteur mit Schwert: Stufe 42, flieht zum Lager (Grenzposten) */
   deserteur_schwert: { name: "Deserteur", stufe: 42, bild: "img/echtzeit/bandit.webp", hoehe: 120, lp: 85, tempo: 3.2, angriffswert: { nah: 45, fern: 0, magie: 0 }, abwehr: { nah: 45, fern: 40, magie: 30 }, r: 0.4, fliehen: 0.25,
     angriff: { name: "Wachtschwert", art: "nah", schaden: [1, 9], takt: 2.5, reich: 1.6, aushol: 0 },

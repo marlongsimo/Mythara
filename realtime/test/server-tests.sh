@@ -125,6 +125,7 @@ TESTS=(
   bindestein-laden
   lichtergrotte
   lichtergrotte-server
+  etappe2-schuhe
   werkstatt-modelle
   boss-saeulen
   fach-luecke-welt

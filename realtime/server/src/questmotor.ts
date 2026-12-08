@@ -6,7 +6,8 @@
  * Belohnung: erst nachdem rpg_held_quest_abschluss den ersten Abschluss bestätigt hat (true) – Splitter und Gegenstände nie doppelt.
  */
 import { istVirtuell } from "./adminstand";
-import { weltVonKennung } from "../../shared/etappen";
+import { weltVonKennung, etappeFuer } from "../../shared/etappen";
+import { ETAPPE2_QUESTLOHN } from "../../shared/etappe2";
 import { jagdAn } from "../../shared/jagd";
 import { FUER_DIE_WACHT } from "../../shared/quest_jagd";
 import { statZaehlen } from "./statistik";
@@ -162,6 +163,7 @@ export async function motorAbholen(sb: Sb, nutzer: string, id: string, wo?: { x?
     let boden = 0; const lohn = lohnGeber(sb, nutzer, bx, by, (n) => { boden += n; }), aus: MotorAbgeholt = { abgeholt: q.id, gegenstaende: [] };
     if (B.splitter) aus.splitter = lohn("splitter", B.splitter);
     for (const G of [...(B.gegenstaende || []), ...(gewaehlt ? QB.wahlTeile(gewaehlt) : [])]) { lohn(G.g, G.n || 1); aus.gegenstaende!.push(GEGENSTAENDE[G.g] ? GEGENSTAENDE[G.g].name : G.g); }
+    if (etappeFuer(2, nutzer)) for (const G of ETAPPE2_QUESTLOHN[q.id] || []) { lohn(G.g, G.n || 1); aus.gegenstaende!.push(GEGENSTAENDE[G.g] ? GEGENSTAENDE[G.g].name : G.g); } /* Etappe 2: zusätzlicher Lohn nur in Welten mit Etappe 2 */
     if (gewaehlt) aus.gewaehlt = QB.wahlKennung(gewaehlt);
     if (Object.values(X).some((v) => v)) { aus.belohnung = X; try { xpGutschrift(nutzer, X); } catch (e) { console.error("Quest-XP live:", (e as Error).message); } }
     for (const [b, n] of Object.entries(B.berufe || {})) if (n > 0) berufXpDazu(sb, nutzer, b, Math.min(QB.LOHN_JE_SKILL, n)); /* dieselbe Grenze wie in der Datenbank (Migration 051) */

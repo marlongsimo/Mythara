@@ -199,6 +199,7 @@ export function aufnehmen(sb: Sb, nutzer: string, g: string, n: number, melden =
 /** Bedingungen für Drop-Rolls (config.ts MonsterDef.drops nur), eingetragen von den Quests: „einsteigerquest“ – Quest 01 läuft (quests.ts) */
 export const BEDINGUNGEN = new Map<string, (nutzer: string) => boolean>();
 BEDINGUNGEN.set("etappe1", (nutzer) => etappeFuer(1, nutzer)); /* Etappen je Welt: Etappe-1-Beute (config.ts „nur: etappe1“) nur, wo Etappe 1 an ist */
+BEDINGUNGEN.set("etappe2", (nutzer) => etappeFuer(2, nutzer)); /* Etappe 2 je Welt: Beute „nur: etappe2“ */
 export function bedingungErfuellt(nutzer: string, name: string): boolean { const f = BEDINGUNGEN.get(name); return Boolean(f && nutzer && f(nutzer)); }
 /** Wer erfahren will, was jemand in den Rucksack bekommt (Quests: das Schriftstück) */
 export const AUFGENOMMEN: ((nutzer: string, g: string, n: number) => void)[] = [];
