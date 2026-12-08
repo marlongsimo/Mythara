@@ -17,7 +17,7 @@ for (const j of jobs) {
   page.on('pageerror', e => fehler.push(String(e)));
   page.on('console', m => { if (m.type() === 'error') fehler.push(m.text()); });
   await page.addInitScript(zeit);
-  const url = `http://localhost:8811/schau/${j.szene}.html?auto=1&format=${j.format}&shot=${j.shot}&ui=${j.ui}&saat=1&aufloesung=${AUF}${j.ab != null ? '&ab=' + j.ab : ''}`;
+  const url = `http://localhost:8811/schau/${j.szene}.html?auto=1&format=${j.format}&shot=${j.shot}&ui=${j.ui}&saat=1&aufloesung=${AUF}${j.ab != null ? '&ab=' + j.ab : ''}${j.extra ? '&' + j.extra : ''}`;
   const t0 = Date.now();
   try {
     await page.goto(url);

@@ -37,7 +37,7 @@ SHORTS = {
  "bosse": [("bos1", "etappe1_bosse", "sand_kampf", 4.6, 8, "sand"), ("bos2", "etappe1_bosse", "sand_auftritt", 1.0, 6, None), ("bos3", "etappe1_bosse", "turm_kampf", 3.6, 8, "turm"),
            ("bos4", "etappe1_bosse", "turm_auftritt", 1.0, 6, None), ("bos5", "riss", "weite", 24.0, 5, "ende")] }
 def jobs_hoch():
-    return [{"szene": sz, "format": "hoch", "ui": 0, "fps": 30, "sek": beats(nb) + 0.4, "auf": 1.0, "ab": ab, "shot": sh, "out": f"{OUT}/{i}-hoch"} for L in SHORTS.values() for (i, sz, sh, ab, nb, tx) in L]
+    return [{"szene": sz, "format": "hoch", "ui": 0, "fps": 30, "sek": beats(nb) + 0.4, "auf": 1.0, "ab": ab, "shot": sh, "extra": "hfov=1.7", "out": f"{OUT}/{i}-hoch"} for L in SHORTS.values() for (i, sz, sh, ab, nb, tx) in L]
 def jobs(fmt, out, n):
     J = []
     for (i, sz, sh, ab, nb, tx) in QUER:
