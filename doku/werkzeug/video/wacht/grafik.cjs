@@ -17,11 +17,16 @@ const K = {
   bosse: [['Zwei neue Bosse.'], 104, 100], sand: [['Der Sandfürst'], 96, 96], turm: [['Der Turmmeister'], 96, 96], reise: [['Neue Wege.', 'Neuer Schmuck.'], 84, 88],
   gruender: [['Nur bis 31.12.:','Dein Gründer-Begleiter'], 80, 84], anmelden: [['Jetzt anmelden.'], 96, 96],
   waffen: [['Neue Waffen.'], 100, 100] };
-const HK = { hookboss: ['Schaffst du', 'diesen Boss?'], hookmagie: ['Magie bricht', 'jeden Boss.'], hookwelt: ['Eine Welt.', 'Ein Browser.'], hookruhe: ['Zeit zum', 'Abschalten.'], hookfuchs: ['Nur bis 31.12.:', 'Dein Fuchs!'] };
+const HK = { hookboss: ['Schaffst du', 'diesen Boss?'], hookmagie: ['Magie bricht', 'jeden Boss.'], hookwelt: ['Eine Welt.', 'Ein Browser.'], hookruhe: ['Zeit zum', 'Abschalten.'], hookfuchs: ['Nur bis 31.12.:', 'Dein Fuchs!'], hookriss: ['Ein Riss', 'in der Welt.'], hookaufbruch: ['Jeder Held', 'beginnt irgendwo.'], hookhinter: ['Sie greifen', 'an!'], hookflug: ['Entdecke', 'Riftmere.'] };
+const KINO = { kino1: ['Etwas ist erwacht.'], kino2: ['Dein Weg beginnt.'], kauf1: ['Ein Auftrag.'], kauf2: ['Und dann: hinaus.'] };
 for (const [fmt, w, h] of [['quer', 1920, 1080], ['hoch', 1080, 1920]]) {
-  for (const [n, z] of Object.entries(HK)) { const q = fmt === 'quer', top = q ? 90 : 300, hh = q ? 300 : 400, fz = q ? 120 : 132;
+  for (const [n, z] of Object.entries(HK)) { const q = fmt === 'quer', top = q ? 90 : 300, hh = q ? 300 : 400, fz = q ? 110 : 108;
     const p = await b.newPage({ viewport: { width: w, height: h } });
     await p.setContent(`<html><head><style>${css(w, h)}</style></head><body><div class="s" style="background:radial-gradient(ellipse 85% ${hh}px at 50% ${top + hh / 2}px,rgba(0,0,0,.6),rgba(0,0,0,0))"></div><div class="box" style="top:${top}px;height:${hh}px"><div class="g" style="font-size:${fz}px;font-weight:800">${z.join('<br>')}</div></div></body></html>`);
+    await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200); await p.screenshot({ path: OUT + n + '-' + fmt + '.png', omitBackground: true }); await p.close(); }
+  for (const [n, z] of Object.entries(KINO)) { const q = fmt === 'quer', top = q ? 760 : 1020, hh = 200;
+    const p = await b.newPage({ viewport: { width: w, height: h } });
+    await p.setContent(`<html><head><style>${css(w, h)}</style></head><body><div class="s" style="background:radial-gradient(ellipse 80% ${hh}px at 50% ${top + hh / 2}px,rgba(0,0,0,.5),rgba(0,0,0,0))"></div><div class="box" style="top:${top}px;height:${hh}px"><div class="g" style="font-size:${q ? 74 : 70}px;font-weight:500;letter-spacing:.12em">${z.join('<br>')}</div></div></body></html>`);
     await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200); await p.screenshot({ path: OUT + n + '-' + fmt + '.png', omitBackground: true }); await p.close(); }
   for (const [n, gz] of [['cta', 'Jetzt kostenlos spielen'], ['cta2', 'Jetzt anmelden']]) { const q = fmt === 'quer';
     const p = await b.newPage({ viewport: { width: w, height: h } });
