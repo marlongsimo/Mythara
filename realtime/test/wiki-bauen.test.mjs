@@ -49,6 +49,8 @@ try {
   /* Stichproben aus echten Daten */
   { const h = readFileSync(join(W, "gegner", "bergtroll.html"), "utf8"); check(/Bergtroll/.test(h) && /1\/240 · /.test(h), "Bergtroll: Seite mit Beute (Schwarzeisen-Teile je 1/240)");
     check(/<h3>Primäre Tabelle<\/h3>/.test(h) && /<i>Nichts<\/i>/.test(h), "Bergtroll: Beute als Tabellen mit Rest „Nichts“ (06.12.)"); }
+  { const zuViel = readdirSync(join(W, "gegner")).filter((n) => /Quartäre Tabelle|Tabelle \d/.test(readFileSync(join(W, "gegner", n), "utf8")));
+    check(!zuViel.length, `Beute in höchstens drei Würfen (höchstens drei Tabellen) auf allen Gegnerseiten (08.12.)${zuViel.length ? ": " + zuViel.slice(0, 5).join(", ") : ""}`); }
   { const h = readFileSync(join(W, "ort", "fahlen-weiten.html"), "utf8"); check(/img\/wiki\/orte\/fahlen-weiten\.webp/.test(h) && /Gebiet/.test(h), "Gebietsseite „Die Fahlen Weiten“ mit Kartenausschnitt (06.12.)"); }
   { const h = readFileSync(join(W, "gegenstand", "messer.html"), "utf8"); check(/Messer/.test(h) && /15/.test(h) && /Amboss/.test(h), "Messer: Laden (15) und Rezept (Amboss)"); }
 } finally { rmSync(ZIEL, { recursive: true, force: true }); }
