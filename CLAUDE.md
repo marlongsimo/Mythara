@@ -1,7 +1,8 @@
 # Riftmere (Mythara) – Regeln für alle Claude-Sitzungen
 
-Viele Claude-Threads arbeiten parallel; ein Koordinator verteilt die Aufgaben, jeder Thread liefert seine Arbeit **selbst per Pull-Request** aus.
-Stand der Regeln: 8.12.2026. Ausführlicher: `doku/ARBEITSWEISE.md`.
+Mehrere Claude-Sitzungen arbeiten parallel, jede mit einer festen **Rolle**: Leitstelle (Koordination), Integration, Systeme, Oberfläche, Bugs, Quests, Figuren, Welt.
+Jede Rolle liefert ihre Arbeit **per Pull-Request** auf `feature/realtime-engine`; **nur die Integration mergt**.
+Stand der Regeln: 8.12.2026 (Rückkehr zu den Rollen-Chats). Ausführlicher: `doku/ARBEITSWEISE.md`.
 
 ## Vor jeder Arbeit
 1. `doku/STAND.md` (wo stehen wir) und `doku/KANON.md` (Namen, Entscheidungen) lesen.
@@ -11,10 +12,12 @@ Stand der Regeln: 8.12.2026. Ausführlicher: `doku/ARBEITSWEISE.md`.
 ## Ein Zielzweig
 - **`feature/realtime-engine` ist der einzige Zielzweig.** Alles geht per PR dorthin – Bugfixes, neue Funktionen, Inhalte, Workflows (`.github/`).
 - Nie direkt auf `feature/realtime-engine` oder `main` pushen. `ausgabe/naechste` ist abgeschafft.
-- Ein Merge auf `feature/realtime-engine` stellt den Server automatisch auf Hetzner (`welt.riftmere.de`) nach, das gebaute Spiel geht automatisch nach `main`. Niemand wartet auf eine „Integration“.
+- Ein Merge auf `feature/realtime-engine` stellt den Server automatisch auf Hetzner (`welt.riftmere.de`) nach, das gebaute Spiel geht automatisch nach `main`.
 
 ## Mergen
-- **Grüne Tests = der Thread darf seinen PR selbst mergen.** Keine Rückfrage an Julian nötig.
+- **Nur die Integration mergt** auf `feature/realtime-engine`. Die anderen Rollen stellen PRs und melden sie der Integration.
+- **Bugfixe:** bei grünen Tests mergt die Integration sofort.
+- **Inhalte und Sichtbares** (neue Funktionen, Gegenstände, Gegner, Welt, Oberfläche): erst nach Vorschau und **Wort des Nutzers** – direkt oder über die Leitstelle.
 - Rot: erst reparieren. Tests nie überspringen, abschalten oder auskommentieren.
 - Wackelnde Tests (stehen in `realtime/test/wackler.txt`): die CI wiederholt sie bei Rot einmal. Ist der Lauf danach grün, ist der PR frei. Wackelt ein Test immer wieder, ist das ein eigener Fehler: reparieren oder mit kurzer Begründung in `wackler.txt` eintragen – nicht bei Julian um eine Ausnahme bitten.
 - Browser-Tests (Job `browser`) zählen seit 8.12.2026 für die Freigabe: der Job `server` ist nur grün, wenn Server- und Browser-Teile grün sind.
@@ -39,11 +42,11 @@ Jede Datei hat einen Bereich; wer in einem fremden Bereich etwas braucht, schrei
 ## Arbeiten und Abgeben
 - Kleine Commits, Nachricht auf Deutsch: was und warum.
 - Im PR kurz schreiben, was sich ändert und wie getestet wurde.
-- Entscheidungen von Julian gehören in `doku/KANON.md` (der Konzept-Thread pflegt sie; andere schreiben sie in den PR).
-- Julian entscheidet nur über Inhalt und Richtung (was ins Spiel kommt). Alles Technische klären Threads und Koordinator selbst.
+- Entscheidungen von Julian gehören in `doku/KANON.md` (die Leitstelle bzw. Konzept pflegt sie; andere schreiben sie in den PR).
+- Julian entscheidet nur über Inhalt und Richtung (was ins Spiel kommt). Alles Technische klären die Rollen und die Leitstelle selbst.
 
 ## Nie
 - Geheime Schlüssel (Supabase Secret, Service-Role, Meshy-API-Key, Hetzner-Zugang …) in Dateien oder Logs schreiben. Im Browser steht nur der öffentliche Publishable Key (`verbindung.js`).
 - Auf `main` etwas löschen. `main` ist die Webseite und wird nur von der Pipeline befüllt.
 - Supabase-Migrationen ändern, die schon eingespielt sind – immer eine neue Migration mit Rückbau und Test. Einspielen ist Sache von Julian.
-- Einen Zweig löschen oder mit Gewalt (force) überschreiben, den ein anderer Thread angelegt hat.
+- Einen Zweig löschen oder mit Gewalt (force) überschreiben, den eine andere Rolle angelegt hat.
