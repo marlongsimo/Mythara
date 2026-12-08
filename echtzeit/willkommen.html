@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="de">
 <head>
-  <script src="server-ziel.js?v=mxegem4x"></script>
+  <script src="server-ziel.js?v=mxei5cbe"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <link rel="manifest" href="mythara.webmanifest?v=mxegem4x">
+  <link rel="manifest" href="mythara.webmanifest?v=mxei5cbe">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,10 +13,10 @@
   <title>Riftmere – Willkommen</title>
   <meta name="robots" content="noindex">
   <link rel="icon" href="../img/favicon.png" type="image/png">
-  <link rel="stylesheet" href="start.css?v=mxegem4x">
-  <script src="start-passen.js?v=mxegem4x"></script>
-  <script src="download.js?v=mxegem4x"></script><!-- Erst-Download (Service Worker, client/src/download.ts): vor allem anderen, damit EZDownload.stand() gleich da ist -->
-  <script src="quer.js?v=mxegem4x" defer></script>
+  <link rel="stylesheet" href="start.css?v=mxei5cbe">
+  <script src="start-passen.js?v=mxei5cbe"></script>
+  <script src="download.js?v=mxei5cbe"></script><!-- Erst-Download (Service Worker, client/src/download.ts): vor allem anderen, damit EZDownload.stand() gleich da ist -->
+  <script src="quer.js?v=mxei5cbe" defer></script>
   <style>
     /* Landing-Page: kommt bei jedem Besuch vor dem Spiel – Neuigkeiten, Nachrichten, „Ins Spiel“ */
     .lager { width: min(1120px, 96vw); padding: 56px clamp(16px, 3vw, 40px) 30px;
@@ -251,9 +251,21 @@
     }).catch(() => { $("#neuigkeiten").innerHTML = '<li class="neu"><div><p>Neuigkeiten sind gerade nicht erreichbar.</p></div></li>'; });
 
     document.addEventListener("click", (e) => { const pm = $("#post-menue"); if (!pm.hidden && !pm.contains(e.target)) pm.hidden = true; });
-    /* Weltenwahl: bisher nur „Riftmere 1“ (intern „beta“) (immer gewählt) */
-    try { localStorage.setItem("rift_welt", "beta"); } catch (e) { /* privat */ }
-    /* keine Spielerzahl mehr (Wunsch des Nutzers 01.12.: eine 0 wirkt abschreckend) */
+    /* Weltenwahl (Wunsch von Julian 08.12.): je Welt die Spielerzahl; Admins sehen zusätzlich „Riftmere Admin“.
+       Die Liste kommt vom Spielserver (POST /konto/welten): er prüft Token und rpg_admins – normale Spieler bekommen die Admin-Welt nie zu sehen. */
+    const WELTEN_STANDARD = [{ id: "beta", name: "Riftmere 1" }];
+    const weltWahl = () => { const w = lies("rift_welt"); return w === "admin" ? "admin" : "beta"; };
+    const weltenZeigen = (liste) => { let wahl = weltWahl(); if (!liste.some((w) => w.id === wahl)) wahl = "beta"; schreib("rift_welt", wahl); /* kein Recht (mehr) auf die Admin-Welt: zurück auf Riftmere 1 */
+      $("#welten").innerHTML = liste.map((w) => `<li><button type="button" class="welt${w.id === wahl ? " an" : ""}" role="radio" aria-checked="${w.id === wahl}" data-welt="${esc(w.id)}"><span class="punkt"></span><b>${esc(w.name)}</b>${typeof w.online === "number" ? `<span class="online">${w.online} online</span>` : ""}</button></li>`).join(""); };
+    $("#welten").onclick = (e) => { const b = e.target.closest(".welt[data-welt]"); if (!b) return; schreib("rift_welt", b.dataset.welt);
+      for (const x of document.querySelectorAll("#welten .welt")) { const an = x === b; x.classList.toggle("an", an); x.setAttribute("aria-checked", String(an)); } };
+    weltenZeigen(WELTEN_STANDARD);
+    const weltenLaden = async () => { try { const { data } = db ? await db.auth.getSession() : { data: { session: null } }; const s = data && data.session;
+        const weiterP = new URLSearchParams(new URLSearchParams(location.search).get("weiter") || ""), ws = weiterP.get("server") || new URLSearchParams(location.search).get("server") || (window.RIFT_SERVER_ZIEL || "wss://mythara-echtzeit.onrender.com");
+        const r = await fetch(ws.replace(/^ws/, "http").replace(/\/$/, "") + "/konto/welten", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + ((s && s.access_token) || "") }, body: "{}", signal: AbortSignal.timeout(6000) });
+        const a = r.ok ? await r.json() : null; if (a && Array.isArray(a.welten) && a.welten.length) weltenZeigen(a.welten);
+      } catch (e) { /* Server nicht erreichbar: Liste ohne Zahlen */ } };
+    weltenLaden(); setInterval(() => { if (!document.hidden) weltenLaden(); }, 30000);
 
     /* Einstellungen: Angemeldet bleiben */
     const menue = $("#menue"), merken = $("#merken"); merken.checked = lies("mr-merken") !== "0";
