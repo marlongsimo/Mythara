@@ -123,7 +123,7 @@ export class TierFigur {
 /** #170: ein Skilling-Pet, das seinem Spieler folgt (shared/pets.ts petFolgen; Modelle von Figuren mit ruhe, gehen, laufen, freude) */
 export class PetFigur {
   readonly npc: Npc3D; x: number; z: number; private freudeT = 0;
-  constructor(private u: Umgebung, readonly id: string, x: number, z: number) { this.npc = new Npc3D(PETS[id] ? PETS[id].datei : "pet.nagbert", undefined, 1.8); this.x = x + 1; this.z = z + 1; this.setzen(); }
+  constructor(private u: Umgebung, readonly id: string, x: number, z: number) { this.npc = new Npc3D(PETS[id] ? PETS[id].datei : "pet.nagbert", undefined, 1.8); this.x = x + 1; this.z = z + 1; this.npc.gruppe.userData.ohneKarte = true; /* Pets zeigt die Minikarte nicht */ this.setzen(); }
   private setzen() { this.npc.gruppe.position.set(this.x, this.u.hoehe(this.x, this.z), this.z); }
   /** Freude beim Fund: einmal die Bewegung „freude“ (1 s) */
   freude() { this.freudeT = 1; }
