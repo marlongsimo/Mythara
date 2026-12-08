@@ -21,6 +21,7 @@ import type { LadungArt } from "../../shared/gegenstaende";
 import { TOD, todAufteilen, type TodArt, type TodPlatz } from "../../shared/tod";
 import { Wirkung, wirkungenPruefen, wirkungenAktiv, wirkungDazu } from "../../shared/wirkungen";
 import { LADBAR, LADUNG_MAX, LADUNG_MAX_KERN, KERN_MERKER, WAFFE_LADEN, WAFFE_LADUNG_MAX } from "../../shared/splitterbinden";
+import { aktiveSets } from "../../shared/gegenstaende";
 import { GEGENSTAENDE, Platz, PLAETZE, ALLE_PLAETZE, RUCKSACK_PLAETZE, startAusruestung, Fach, fachG, fachN, fachD, Daten, datenPruefen, datenGleich, geladen, ablegbar, handelbar, anzeigeName } from "../../shared/gegenstaende";
 import { berufeUmstellen, UMSTELLUNG_SCHMIEDEN } from "../../shared/berufe";
 import { Startwaffe } from "../../shared/aussehen";
@@ -134,6 +135,11 @@ export function heldAngaben(nutzer: string): { heldAm?: string; warInWelt: boole
 /** Admin-Welt (Migration 061): Inventar aus dem Speicher nehmen – gibt den aktuellen Stand zurück (ohne zu sichern); beim nächsten inventarLaden kommt es neu aus dem Stand */
 export function inventarVergessen(nutzer: string): Inv | null { const e = je.get(nutzer); if (!e) return null; if (e.uhr) clearTimeout(e.uhr); je.delete(nutzer); return e.inv; }
 /** Das geladene Inventar (Kopie) oder null */
+/** Etappe 2 (Skilling-Bosse): Vorteil der angelegten Teile im Beruf – xpMal: je Teil +0,5 % XP; stufen: unsichtbare Stufen mit dem ganzen Set (nur beim Schlag). Nur in Welten mit Etappe 2 */
+export function berufVorteil(nutzer: string, beruf: string): { xpMal: number; stufen: number } {
+  const e = je.get(nutzer); if (!e || !etappeFuer(2, nutzer)) return { xpMal: 1, stufen: 0 }; const ids = Object.values(e.inv.angelegt) as string[];
+  const anteil = ids.reduce((a, id) => a + (GEGENSTAENDE[id] && GEGENSTAENDE[id].berufXp && GEGENSTAENDE[id].berufXp!.beruf === beruf ? GEGENSTAENDE[id].berufXp!.anteil : 0), 0);
+  return { xpMal: 1 + anteil, stufen: aktiveSets(ids).reduce((a, st) => a + (st.berufStufen && st.berufStufen.beruf === beruf ? st.berufStufen.plus : 0), 0) }; }
 export function inventarVon(nutzer: string): Inv | null { const e = je.get(nutzer); return e ? kopie(e.inv) : null; }
 /** Bei jeder Änderung Bescheid bekommen (Welt-Verbindung schickt es dem Browser, das Kampfgebiet setzt die Kampfwerte neu). Zurück: abmelden */
 export function inventarHoeren(nutzer: string, f: (inv: Inv) => void): () => void { const e = je.get(nutzer); if (!e) return () => {}; e.hoerer.add(f); return () => { e.hoerer.delete(f); }; }

@@ -126,6 +126,7 @@ TESTS=(
   lichtergrotte
   lichtergrotte-server
   etappe2-schuhe
+  etappe2-bossteile
   werkstatt-modelle
   boss-saeulen
   fach-luecke-welt
