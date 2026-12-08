@@ -18,7 +18,7 @@ import { MONSTER } from "./config";
 export type AdminKategorie = "stadt" | "region" | "splitterstein" | "boss";
 export interface AdminZiel { id: string; name: string; kategorie: AdminKategorie; stufe?: number; /** Ankunft (Weltfelder) */ x: number; y: number; region: string }
 /** Bosse im offenen Gelände: so weit weg ankommen (Felder) */
-export const BOSS_ABSTAND = 12;
+export const BOSS_ABSTAND = 8;
 /** Gebiete bis zu dieser Größe gelten als Kammer (Ankunft am Eingang = Startpunkt des Gebiets) */
 const KAMMER = 200;
 
@@ -29,7 +29,7 @@ function freiesFeld(g: WeltKampfGebiet, x: number, y: number): [number, number] 
   return null; }
 /** Ankunft vor einem Boss: Kammer → Startpunkt; offenes Gelände → BOSS_ABSTAND Felder Richtung Startpunkt, dort das nächste freie Feld */
 function bossAnkunft(g: WeltKampfGebiet, bx: number, by: number): [number, number] {
-  const s = g.start[0] || [bx, by]; if (g.b <= KAMMER && g.h <= KAMMER) return [s[0], s[1]];
+  const s = g.start[0] || [bx, by];
   const d = Math.hypot(s[0] - bx, s[1] - by) || 1, k = Math.min(1, BOSS_ABSTAND / d), f = freiesFeld(g, bx + (s[0] - bx) * k, by + (s[1] - by) * k); return f || [s[0], s[1]]; }
 
 let liste: AdminZiel[] | null = null;
@@ -40,7 +40,7 @@ export function adminZiele(): AdminZiel[] {
   for (const g of WELTKAMPF) namen.set(g.name, (namen.get(g.name) || 0) + 1);
   for (const g of WELTKAMPF) { const s = g.start[0]; if (!s) continue; aus.push({ id: "region:" + g.region, name: (namen.get(g.name) || 0) > 1 ? `${g.name} (${g.region})` : g.name, kategorie: "region", stufe: g.stufe, x: g.x0 + s[0], y: g.y0 + s[1], region: g.region }); }
   for (const st of SPLITTERSTEINE) if (steinGesetzt(st)) aus.push({ id: "splitterstein:" + st.id, name: "Splitterstein " + st.name, kategorie: "splitterstein", x: st.x!, y: st.y!, region: st.region });
-  for (const g of WELTKAMPF) for (const l of g.lager) if (BOSSE[l.art]) { const [x, y] = bossAnkunft(g, l.x, l.y), M = MONSTER[l.art];
+  for (const g of WELTKAMPF) for (const l of g.lager) if (BOSSE[l.art]) { const [x, y] = bossAnkunft(g, 2 * l.x, 2 * l.y) /* Lager stehen in halben Weltfeldern (karten.ts WELT_LAGER), Ankunft und Start in Weltfeldern */, M = MONSTER[l.art];
     aus.push({ id: "boss:" + l.art + "@" + g.region, name: (M && M.name) || l.art, kategorie: "boss", stufe: (M && M.stufe) || g.stufe, x: g.x0 + x, y: g.y0 + y, region: g.region }); }
   /* Etappe 1: Sandfürst und Turmmeister stehen nicht in den Lagern der Weltzonen (sie kommen erst mit dem Schalter, server/src/index.ts) – hier trotzdem als Ziele, nur wo Etappe 1 in der Admin-Welt gilt */
   if (etappeAn(1, "admin")) for (const e of ETAPPE1_GEGNER) { const g = WELTKAMPF.find((q) => q.karte === e.karte), M = MONSTER[e.art]; if (!g || !M) continue; const [x, y] = bossAnkunft(g, e.x - g.x0, e.y - g.y0);
