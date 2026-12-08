@@ -1,7 +1,7 @@
 # Ausgabe live (#209): wird nur von „Update planen“ für genau einen Termin gestartet – kein täglicher Lauf, kein Cron.
 # Wartet bis kurz nach dem Zeitpunkt (ein Lauf höchstens ~5 Stunden, danach startet er sich selbst neu und wartet weiter).
 # Live geht es nur, wenn der Server noch genau diesen Plan hat und alle getrennt hat (GET /update: stand.stufe == "laeuft").
-# Dann wie bisher: welt-live.sh (Zweig → feature/realtime-engine → Render startet den neuen Server; das Spiel → main).
+# Dann wie bisher: welt-live.sh (Zweig → feature/realtime-engine → „Hetzner ausspielen“ stellt den neuen Server nach; das Spiel → main).
 # Abgesagt wird über „Update planen“ (aktion absagen). Bugfixes gehen weiter einzeln über „Welt live“.
 name: Ausgabe live
 
@@ -14,7 +14,7 @@ on:
       quellen:
         description: "Ausgabe-Zweig"
         required: false
-        default: "ausgabe/naechste"
+        default: "feature/realtime-engine"
 
 permissions:
   contents: write
