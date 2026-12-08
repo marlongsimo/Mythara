@@ -7,7 +7,7 @@ spec = importlib.util.spec_from_file_location("plan", SEG); P = importlib.util.m
 LISTE = getattr(P, "HOCH", None) if fmt == "hoch" and hasattr(P, "HOCH") else P.QUER
 Q = fmt == "quer"; W, H = (1920, 1080) if Q else (1080, 1920); FPS = 30; B = P.B
 GRADE = ("eq=contrast=1.07:saturation=1.12:brightness=0.005,colorbalance=rs=-0.02:bs=0.03:rm=0.035:gm=0.01:bm=-0.035:rh=0.02:bh=-0.02,vignette=angle=0.42")
-BT = json.load(open(os.path.join(os.path.dirname(__file__), "..", "beats.json")))["legend.mp3"]
+BT = json.load(open(os.path.join(os.path.dirname(__file__), "..", "vorstellung", "beats.json")))["legend.mp3"]
 t, zeiten = 0.0, []
 for s in LISTE:
     t0 = t; t += s[4] * B; zeiten.append((t0, t))
