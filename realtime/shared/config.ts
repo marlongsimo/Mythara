@@ -148,7 +148,8 @@ export interface MonsterDef { name: string; /** angezeigte Stufe – mit Werten 
   /** sonst friedlich, aber gegen Helden, für die dieser Schalter an ist (QuestDef.schalter, setzt der Server), im Umkreis von weit Feldern aggressiv – z. B. Mooshocker nach ihrer Quest (#81) */ aggressivNach?: { schalter: string; weit: number }; /** greift nur Helden unter diesem Heldenlevel von selbst an (stärkere lässt er in Ruhe, bis sie angreifen) */ aggroBisLevel?: number;
   /** Drop-Tabelle (offene Welt) als Rolls: jeder Roll wählt höchstens einen Eintrag (Chancen in Prozent, zusammen ≤ 100; der Rest ist „nichts“).
    *  anzahl [min, max] (Standard 1). nur: der Roll zählt nur, wenn der Bezwinger diese Bedingung erfüllt (z. B. „einsteigerquest“ begonnen) – sonst fällt nichts. */
-  drops?: { nur?: string; /** #160: nur in der starken Fassung eines Bosses (nicht in der Quest-Kopie) */ stark?: boolean; wurf: { g: string; chance: number; anzahl?: [number, number] }[] }[];
+  drops?: { nur?: string; /** #160: nur in der starken Fassung eines Bosses (nicht in der Quest-Kopie) */ stark?: boolean; /** Immer-Wurf (primär): jeder Eintrag wird für sich gewürfelt, mehrere Treffer möglich (Beute-Regel, Nutzer 07.12.2026) */ alle?: boolean; wurf: { g: string; chance: number; anzahl?: [number, number]; /** nur in der starken Fassung (wie stark am Wurf) */ stark?: boolean; /** nur dieser Treffer gilt nur in Welten mit der Bedingung (z. B. etappe1) */ nur?: string }[] }[];
+  /** Beute in höchstens drei Würfen (dreiWuerfe, Regel des Nutzers 07.12.2026) – gilt nur in Welten mit Sim.beuteDrei, sonst drops */ dropsDrei?: NonNullable<MonsterDef["drops"]>;
   /** Kampfregeln v3 (OSRS-Rechnung): die Skill-Level der Kampfart (Nahkampf: Geschick und Stärke; Fernkampf; Magie), Defense- und Magie-Level und Verteidigungsboni gegen alle drei Angriffsarten.
    *  Würfe und Max Hit rechnet kampfwerte.ts gegnerWerte() wie OSRS für Monster (Level + 9). Angriffstakt in Ticks (1 Tick = 0,5 s). */
   v2?: GegnerV3;
@@ -353,9 +354,9 @@ Object.assign(MONSTER, {
     angriff: { name: "Räuberspeer", art: "nah", schaden: [1, 17], takt: 3, reich: 1.9, aushol: 0 },
     v2: { staerke: 108, geschick: 72, defense: 66, magie: 20, staerkeBonus: 28, ticks: 6, abwehr: { nah: 40, fern: 20, magie: -10 } /* schwach gegen Magie */ },
     info: "Der Anführer der Karawanenräuber. Was der Wind der Glutsande übrig lässt, trägt er am Gürtel.",
-    drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [250, 500] }] }, { wurf: [{ g: "wachtstein", chance: 60, anzahl: [2, 5] }] }, { wurf: [{ g: "@selten", chance: 100 / 8 }, { g: "@episch", chance: 100 / 40 }] },
-      { nur: "etappe1", wurf: [{ g: "wuestenwind", chance: 100 / 150 }] }] },
-  /** Der Turmmeister (Etappe 1, Nutzer 07.12.): Gelehrter auf der obersten Turmebene des Grünen Turms, Taktiker, schwach gegen Nahkampf; wechselnder Schutz (Stil wechseln) und ein geladener Zauber (unterbrechen). Lässt das Arkanum fallen. */
+    drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [250, 500] }] }, /* höchstens drei Würfe (Nutzer 07.12.): primär Splitter, sekundär selten + Rohstoffe, tertiär episch + Etappe-1-Waffe */
+      { wurf: [{ g: "@selten", chance: 100 / 8 }, { g: "wachtstein", chance: 30, anzahl: [2, 5] }, { g: "barren_splittereisen", chance: 8, anzahl: [1, 2] }] },
+      { wurf: [{ g: "@episch", chance: 100 / 40 }, { g: "wuestenwind", chance: 100 / 150, nur: "etappe1" }] }] },  /** Der Turmmeister (Etappe 1, Nutzer 07.12.): Gelehrter auf der obersten Turmebene des Grünen Turms, Taktiker, schwach gegen Nahkampf; wechselnder Schutz (Stil wechseln) und ein geladener Zauber (unterbrechen). Lässt das Arkanum fallen. */
   turmmeister: { name: "Der Turmmeister", stufe: 64, bild: "img/echtzeit/bandit.webp", hoehe: 140, lp: 330, tempo: 3.0, angriffswert: { nah: 0, fern: 0, magie: 62 }, abwehr: { nah: 40, fern: 55, magie: 60 }, r: 0.5, boss: true, wiederkehr: 600,
     angriff: { name: "Funkenwurf", art: "magie", schaden: [1, 14], takt: 2.5, reich: 6, aushol: 0 },
     v2: { magie: 105, fernkampf: 40, staerke: 40, geschick: 40, defense: 62, staerkeBonus: 30 /* Taktiker: schwächere Grundangriffe */, ticks: 5, abwehr: { nah: -10, fern: 40, magie: 45 } /* schwach gegen Nahkampf */ },
@@ -363,9 +364,9 @@ Object.assign(MONSTER, {
       { sek: 20, name: "Schutz: Fernkampf", text: "dreht die Siegelringe: Der Schutz gilt jetzt gegen Pfeile!", angriff: { name: "Funkenwurf", art: "magie", schaden: [1, 14], takt: 2.5, reich: 6, aushol: 0 }, v2: { ticks: 5, abwehr: { nah: -10, fern: 85, magie: 45 } } },
       { sek: 20, name: "Schutz: Nahkampf", text: "dreht die Siegelringe: Der Schutz gilt jetzt gegen Klingen!", angriff: { name: "Funkenwurf", art: "magie", schaden: [1, 14], takt: 2.5, reich: 6, aushol: 0 }, v2: { ticks: 5, abwehr: { nah: 70, fern: 40, magie: 45 } } }],
     info: "Der Meister des Grünen Turms. Wer ihn schlagen will, muss lernen, wann sein Schutz gilt – und seinen Zauber rechtzeitig stören.",
-    drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [250, 500] }] }, { wurf: [{ g: "seelenlicht", chance: 50, anzahl: [3, 6] }] }, { wurf: [{ g: "@selten", chance: 100 / 8 }, { g: "@episch", chance: 100 / 40 }] },
-      { nur: "etappe1", wurf: [{ g: "arkanum", chance: 100 / 150 }] }] },
-  /** Federmutter Ravena: Mini-Boss, Stufe 40, 200 LP, Max Hit 12; wechselt alle 20 s Stab, Bogen, Speer (Stilwechsel) */
+    drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [250, 500] }] }, /* höchstens drei Würfe (Nutzer 07.12.): primär Splitter, sekundär selten + Rohstoffe, tertiär episch + Etappe-1-Waffe */
+      { wurf: [{ g: "@selten", chance: 100 / 8 }, { g: "seelenlicht", chance: 30, anzahl: [3, 6] }, { g: "stamm_kernbaum", chance: 8, anzahl: [1, 2] }] },
+      { wurf: [{ g: "@episch", chance: 100 / 40 }, { g: "arkanum", chance: 100 / 150, nur: "etappe1" }] }] },  /** Federmutter Ravena: Mini-Boss, Stufe 40, 200 LP, Max Hit 12; wechselt alle 20 s Stab, Bogen, Speer (Stilwechsel) */
   federmutter: { name: "Federmutter Ravena", familie: "rabe", stufe: 40, bild: "img/echtzeit/bandit.webp", hoehe: 128, lp: 200, tempo: 3.0, angriffswert: { nah: 45, fern: 45, magie: 45 }, abwehr: { nah: 45, fern: 45, magie: 45 }, r: 0.45, boss: true, wiederkehr: 300,
     angriff: { name: "Rabenstab", art: "magie", schaden: [1, 12], takt: 2.5, reich: 5, aushol: 0 },
     v2: { magie: 60, fernkampf: 60, staerke: 60, geschick: 55, defense: 45, staerkeBonus: 35 /* #178 Taktikerin: schwächere Grundangriffe */, ticks: 5, abwehr: { nah: 35, fern: -5, magie: 35 } /* #178: schwach gegen Fernkampf */ },
@@ -779,8 +780,8 @@ export const BEUTE_TABELLE: Record<string, Partial<Record<"selten" | "episch" | 
   federmutter: { selten: ["mondkurzbogen", "mondlangbogen", "jaegerkapuze_selten", "jaegerwams_selten"], legendaer: ["mondlangbogen_legendaer", "mondkurzbogen_legendaer", "jaegerkapuze_legendaer"] },
   hochlandbaer: { selten: ["jaegerwams_selten", "jaegerhose_selten", "eidzweihaender"], legendaer: ["jaegerwams_legendaer", "jaegerhose_legendaer", "eidzweihaender_legendaer"] },
   wrackkapitaen: { selten: ["eidschwert", "eiddolch", "sternarmbrust"], episch: ["eidschwert_episch", "sternarmbrust_episch", "jaegerkapuze_episch"], legendaer: ["eidschwert_legendaer", "sternarmbrust_legendaer", "eiddolch_legendaer"] },
-  sandfuerst: { selten: ["sterndorn", "eiddolch", "jaegerwams_selten"], episch: ["sterndorn_episch", "eiddolch_episch", "jaegerwams_episch"] },
-  turmmeister: { selten: ["sternenszepter", "magierrobe_selten", "magierkapuze_selten"], episch: ["sternenszepter_episch", "magierrobe_episch", "magierkapuze_episch"] },
+  sandfuerst: { selten: ["sterndorn", "eiddolch", "jaegerwams_selten", "jaegerhose_selten"], episch: ["sterndorn_episch", "eiddolch_episch", "jaegerwams_episch"] },
+  turmmeister: { selten: ["sternenszepter", "magierrobe_selten", "magierkapuze_selten", "magierrock_selten"], episch: ["sternenszepter_episch", "magierrobe_episch", "magierkapuze_episch"] },
   turmwaechter: { selten: ["sternarmbrust", "eisenwacht", "sternenszepter"], episch: ["sternarmbrust_episch", "sternenszepter_episch", "eisenwacht_episch"], legendaer: ["sternarmbrust_legendaer", "eisenwacht_legendaer", "eisenwachthelm_legendaer"] },
   frostwolf: { selten: ["jaegerkapuze_selten", "jaegerhose_selten"], legendaer: ["jaegerkapuze_legendaer", "jaegerwams_legendaer"] },
   drakling: { selten: ["eisenwacht", "eidschwert", "mondkurzbogen"], episch: ["eisenwacht_episch", "eisenbeinschienen_episch", "eidschwert_episch"], legendaer: ["eisenwacht_legendaer", "eidschwert_legendaer"] },
@@ -812,3 +813,18 @@ if (etappeIrgendwo(1)) for (const [art, g, n] of [["bandit_spaeher", "amulett_be
   ["rabenpriester_akoluth", "mondsichel", 250], ["rabenpriester_akoluth_speer", "mondsichel", 250], ["tjark", "eisenwacht_schildbogen", 200],
   /* mythisch (Freigabe 03.12.): wie die übrigen mythischen Boss-Drops 1 : 400 je Sieg */ ["oberster_rabenpriester", "federamulett", 400], ["tjark", "soeldnerring", 400]] as const) {
   const M = MONSTER[art]; if (!M) throw new Error("Etappe-1-Schmuck: Gegner fehlt " + art); M.drops = [...(M.drops || []), { nur: "etappe1", wurf: [{ g, chance: 100 / n }] }]; }
+
+/* ───── Beute-Regel (Nutzer 07.12.2026, nach OSRS): höchstens drei Würfe je Gegner.
+   Primär = „Immer“ (alle sicheren Treffer, jeder für sich), sekundär = Haupttabelle (ein gewichteter Treffer: Rohstoffe, Fänge, seltene Teile),
+   tertiär = seltenes Extra (episch und höher, Unikate, Pets, Etappe-1-Stücke). Die Einzelchancen bleiben; passt ein Wurf nicht (Summe über 100 %), wirft das der Test. */
+export function dreiWuerfe(drops: NonNullable<MonsterDef["drops"]>): NonNullable<MonsterDef["drops"]> {
+  if (drops.length <= 3 && drops.every((R) => !R.alle)) return drops;
+  const immer: typeof drops[number]["wurf"] = [], haupt: typeof immer = [], extra: typeof immer = [];
+  for (const R of drops) { const summe = R.wurf.reduce((a, d) => a + d.chance, 0);
+    for (const d of R.wurf) { const e = { ...d, ...(R.nur && !d.nur ? { nur: R.nur } : {}), ...(R.stark && !d.stark ? { stark: true } : {}) };
+      if (d.chance >= 100 || d.g === "splitter") immer.push(e); else if (/_(episch|legendaer|mythisch)$/.test(d.g) || /^pet_/.test(d.g) || e.nur === "etappe1" || summe < 6) extra.push(e); else haupt.push(e); } }
+  /* passt die Haupttabelle nicht in 100 %, wird der größte Treffer für sich gewürfelt (zu den „Immer“) – seine Chance bleibt */
+  while (haupt.reduce((a, d) => a + d.chance, 0) > 100) { haupt.sort((a, b) => b.chance - a.chance); immer.push(haupt.shift()!); }
+  return [{ alle: true, wurf: immer }, ...(haupt.length ? [{ wurf: haupt }] : []), ...(extra.length ? [{ wurf: extra }] : [])]; }
+/* Nur in den Welten mit dem Schalter (Server: Sim.beuteDrei, je Welt wie Etappe 1; Umgebung BEUTE_DREI=an|aus): die neue Tabelle liegt NEBEN der alten (drops bleibt, wie sie war – normale Welten und das Wiki ändern sich nicht). */
+for (const M of Object.values(MONSTER)) if (M.drops) M.dropsDrei = dreiWuerfe(M.drops);

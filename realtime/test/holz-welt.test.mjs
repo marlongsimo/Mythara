@@ -77,6 +77,7 @@ try {
   check(Array.isArray(b2.baeume) && b2.baeume.length === 0, "Beim Anmelden: Stand der Bäume (alle stehen)");
   await bei(a2, EICHE); await nein(a2, EICHE.id); const gefallen = await warte(b2, (m) => m.t === "baeume" && m.weg.some(([id]) => id === EICHE.id), 40000);
   check(gefallen && gefallen.weg.find(([id]) => id === EICHE.id)[1] <= 20, `Die Eiche fällt: Ben sieht den Stumpf (wächst in ${gefallen && gefallen.weg[0][1]} s nach)`);
+  await schlaf(400); /* Die Verbindungen packen ihre Nachrichten (Komprimierung): Annas Nachricht kann Bens um wenige Millisekunden überholt werden – nicht sofort prüfen */
   const s2 = a2.holz.find((m) => m.tat === "stop"); check(s2 && s2.grund === "gefallen", "Anna hört auf: „gefallen“");
   check(/Stumpf/.test((await nein(a2, EICHE.id)).text || ""), "Am Stumpf: „Hier steht nur noch ein Stumpf …“");
   check(a2.inv.berufe.holzfaellerei === xp + 25, `Nach dem Neustart weiter gezählt: ${a2.inv.berufe.holzfaellerei} XP`);
