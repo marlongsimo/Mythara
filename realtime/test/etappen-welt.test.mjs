@@ -36,6 +36,9 @@ try {
   console.log("\nSplitterstein binden");
   { const ra = await antwort(a, { t: "splitterstein", id: "gibtsnicht" }, "splitterstein"), rb = await antwort(b, { t: "splitterstein", id: "gibtsnicht" }, "splitterstein");
     check(ra && !/kennt man noch nicht/.test(ra.text) && rb && /kennt man noch nicht/.test(rb.text), `Admin: Splitternetz an (${ra && ra.text}) · Riftmere 1: „kennt man noch nicht“`); }
+  console.log("\nTeleport-Ziele Etappe 1");
+  { const za = await antwort(a, { t: "admin_ziele" }, "admin_ziele"), ids = ((za && za.liste) || []).map((z) => z.id);
+    check(ids.includes("boss:sandfuerst@fl_216_198") && ids.includes("boss:turmmeister@turm_ebene3"), `Admin-Welt mit Etappe 1: Sandfürst und Turmmeister stehen in der Zielliste (${ids.filter((i) => /sandfuerst|turmmeister/.test(i)).join(", ")})`); }
   a.ws.close(); await warte(1500);
   console.log("\nGegenprobe: derselbe Admin in Riftmere 1");
   { const a1 = await verbinden(TA, ""); await warte(2500); const r = await antwort(a1, { t: "schmuck", ziel: "x" }, "schmuck"), s = await antwort(a1, { t: "splitterstein", id: "x" }, "splitterstein");

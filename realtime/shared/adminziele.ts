@@ -11,6 +11,8 @@ import { WEGSTEIN_ZIELE } from "./wegstein";
 import { SPLITTERSTEINE, steinGesetzt } from "./splitternetz";
 import { WELTKAMPF, type WeltKampfGebiet } from "./weltzonen";
 import { BOSSE } from "./bosse";
+import { ETAPPE1_GEGNER } from "./etappe1_gegner";
+import { etappeAn } from "./etappen";
 import { MONSTER } from "./config";
 
 export type AdminKategorie = "stadt" | "region" | "splitterstein" | "boss";
@@ -40,6 +42,9 @@ export function adminZiele(): AdminZiel[] {
   for (const st of SPLITTERSTEINE) if (steinGesetzt(st)) aus.push({ id: "splitterstein:" + st.id, name: "Splitterstein " + st.name, kategorie: "splitterstein", x: st.x!, y: st.y!, region: st.region });
   for (const g of WELTKAMPF) for (const l of g.lager) if (BOSSE[l.art]) { const [x, y] = bossAnkunft(g, l.x, l.y), M = MONSTER[l.art];
     aus.push({ id: "boss:" + l.art + "@" + g.region, name: (M && M.name) || l.art, kategorie: "boss", stufe: (M && M.stufe) || g.stufe, x: g.x0 + x, y: g.y0 + y, region: g.region }); }
+  /* Etappe 1: Sandfürst und Turmmeister stehen nicht in den Lagern der Weltzonen (sie kommen erst mit dem Schalter, server/src/index.ts) – hier trotzdem als Ziele, nur wo Etappe 1 in der Admin-Welt gilt */
+  if (etappeAn(1, "admin")) for (const e of ETAPPE1_GEGNER) { const g = WELTKAMPF.find((q) => q.karte === e.karte), M = MONSTER[e.art]; if (!g || !M) continue; const [x, y] = bossAnkunft(g, e.x - g.x0, e.y - g.y0);
+    aus.push({ id: "boss:" + e.art + "@" + g.region, name: M.name || e.art, kategorie: "boss", stufe: M.stufe || g.stufe, x: g.x0 + x, y: g.y0 + y, region: g.region }); }
   const reihe: AdminKategorie[] = ["stadt", "region", "splitterstein", "boss"];
   aus.sort((a, b) => reihe.indexOf(a.kategorie) - reihe.indexOf(b.kategorie) || a.name.localeCompare(b.name, "de"));
   liste = aus; return aus; }

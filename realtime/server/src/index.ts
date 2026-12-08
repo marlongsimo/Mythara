@@ -14,7 +14,7 @@ import { ETAPPE1_GEGNER } from "../../shared/etappe1_gegner";
 import { LP_REGEN_SEK, maxLp, SKILLS, levelAus, heldenlevel } from "../../shared/kampfwerte";
 import { SPRINT_TICK, erholungJeTick } from "../../shared/sprint";
 import { deltaVon, zdPacken, type DeltaStand } from "../../shared/zdelta";
-import { SPEZ_ALLE_S, SPEZ_PLUS } from "../../shared/spezial";
+import { SPEZ_ALLE_S, SPEZ_PLUS, istSpezial } from "../../shared/spezial";
 import { wirkungenAktiv } from "../../shared/wirkungen";
 import { createServer } from "node:http";
 import { gaesteErlaubt, GAESTE_TEXT } from "../../shared/gaeste";
@@ -423,6 +423,10 @@ function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
         if (gruppe) { gruppe.kampf = p; p.raum = gruppe.code; gruppe.zuletzt = Date.now(); const erwartet = [...gruppe.warten].filter((w) => w.nutzer !== nutzer).length; if (erwartet) p.start = { bis: Date.now() + 20000, erwartet, los: 0, zuletzt: "" }; losMelden(gruppe, ort, karte); }
       } catch (err) { console.error("Anmeldung fehlgeschlagen [Schlüssel in Render: " + SCHLUESSELART + "]:", (err as Error).message); ws.close(4503, "anmeldung nicht moeglich"); }
       return; }
+    if ((e as { t: string }).t === "film_spezial") { /* #212 Filmmodus: Spezialangriff für die Kamera – nur Admins in der Admin-Welt mit Etappe 1; { id } = Spezialangriff (Leiste voll, immer bereit), { id: null } = wieder aus */
+      const nu = p.kampf && p.kampf.nutzer; if (!nu || !adminInWelt(nu) || !p.zone || !p.heldId || !p.zone.sim.spezialAn) return; const h = p.zone.sim.nach(p.heldId); if (!h) return;
+      const id = (e as { id?: unknown }).id; if (id === null || id === undefined || id === "") { h.filmSpezial = undefined; h.spezMark = false; console.log("Film: Spezial aus"); return; }
+      if (!istSpezial(id)) return; h.filmSpezial = id; h.spezE = 100; console.log("Film: Spezial", id); return; }
     if ((e as { t: string }).t === "film_statisten" || (e as { t: string }).t === "film_statisten_weg") { /* #212 Filmmodus: Statisten nur für Admins – ohne Beute, XP und Wertung (sim.ts statisten) */
       const nu = p.kampf && p.kampf.nutzer; if (!nu || !adminInWelt(nu) || !p.zone || !p.heldId) return; const h = p.zone.sim.nach(p.heldId); if (!h) return;
       if ((e as { t: string }).t === "film_statisten_weg") { const n = p.zone.sim.statistenWeg(); console.log("Film: Statisten weg", n); return; }
