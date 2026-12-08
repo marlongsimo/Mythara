@@ -123,6 +123,7 @@ TESTS=(
   laeden-staedte-welt
   gehraster
   bindestein-laden
+  lichtergrotte
   werkstatt-modelle
   boss-saeulen
   fach-luecke-welt
