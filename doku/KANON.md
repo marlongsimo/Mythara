@@ -651,7 +651,7 @@ Grundlage ist der Plan von Welt: `doku/welt/lagerplan/` auf dem Zweig claude/myt
 - **Integration sammelt** freigegebene PRs etwa 2× täglich in `claude/sammel-<datum>`.
   - Die volle Suite läuft einmal lokal in ihrer Sitzung.
   - Danach geht alles in einem Merge live.
-- **Bugfixe** gehen weiter einzeln und sofort live.
+- **Bugfixe** gehen weiter einzeln und sofort live. Ebenso alles, wofür der Nutzer „sofort live“ sagt.
 - **Browser-Suite in GitHub:** nur auf Handstart und einmal nachts.
 - **Kein eigener Runner auf dem Spielserver.** Grund: öffentliches Repo und Live-Daten. Ein eigener Test-Server oder GitHub Team kommen nur, wenn Weg 1 nicht reicht.
 - **Spielserver:** welt.riftmere.de läuft auf dem VPS des Nutzers bei one.com (4 vCPU, 8 GB), nicht bei Hetzner. Die Workflow-Namen „hetzner-…“ sind historisch.
