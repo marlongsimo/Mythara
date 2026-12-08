@@ -31,6 +31,15 @@ Alte Sitzung: `session_01TxcDgE19T8YxoXVtM1YLbF`. Die neue Sitzung liest zuerst 
 
 **Kommunikation:** Antworten auf Deutsch, das Wichtigste ans Ende, keine Pull Requests. Commit-Trailer wie im System vorgegeben.
 
+**Sammel-Merge „Weg 1“ (feste Regel des Nutzers, 08.12.):**
+1. PRs der Rollen bekommen in GitHub nur noch den Schnellcheck (Umbau der CI: Test-Rechner, #283).
+2. Integration sammelt freigegebene PRs etwa 2× täglich (nachmittags und abends) oder sofort, wenn der Nutzer drängt, in einen Sammelzweig `claude/sammel-<datum>` (Beispiel `claude/sammel-0812`, PR #295). Die PRs werden nicht einzeln aufgefrischt und nicht einzeln neu getestet.
+3. Die volle Suite läuft EINMAL lokal in der Integrationssitzung: `node build.mjs`, dann `node test/parallel.mjs` (Server-Tests aus `server-tests.sh`) und `node test/parallel.mjs --browser`.
+4. Ist alles grün: den Sammelzweig mergen, mit einem einzigen Lauf von „Welt live“. Die einzelnen PRs gelten damit automatisch als gemergt.
+5. Bugfixes gehen weiter einzeln und sofort (Hotfix, lokaler Test des betroffenen Bereichs).
+6. Im Merge-Kommentar steht kurz, welche lokalen Tests grün waren.
+7. Wartende oder veraltete Läufe in Actions abbrechen (`POST actions/runs/<id>/cancel`), damit das Gratis-Kontingent nicht verstopft.
+
 ## 1. Pipelines und Werkzeuge
 
 ### Welt live (Bugfixes und Einzel-Live)
