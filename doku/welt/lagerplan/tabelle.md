@@ -237,20 +237,20 @@
 
 ## Friedliche Streutiere (einzeln, zwischen den Lagern)
 
-250 Tiere, mindestens 60 Felder von jedem Lager und 100 Felder untereinander (Positionen in streutiere.json). Arten sind Vorschläge; vorhanden ist nur der Feldhase, die übrigen brauchen Modelle (Figuren) oder fallen vorerst auf den Feldhasen zurück.
+250 Tiere, mindestens 60 Felder von jedem Lager und 100 Felder untereinander (Positionen in streutiere.json). Arten sind Vorschläge; vorhandene Modelle (img/figuren-echt3d): Schaf, Ente, Kuh, Fuchs (dazu Feldhase); diese zuerst nutzen, Kamel u. a. nur bei Bedarf neu.
 
 | Region | Tiere | Arten (Vorschlag) |
 |---|---:|---|
-| Waldmark & Umland | 17 | Feldhase, Reh |
-| Fahle Weiten | 32 | Schaf, Feldhase |
-| Grenzland | 3 | Feldhase, Strandvogel |
-| Smaragdküste | 12 | Reh, Strandvogel |
-| Hochlande | 43 | Bergziege, Murmeltier |
-| Drachenarm | 7 | Strandvogel, Bergziege |
-| Frostkrone | 25 | Schneehase, Robbe (Küste) |
-| Glutsande | 52 | Kamel, Echse |
-| Ockerlande | 58 | Kamel, Echse |
-| Splittermeer | 1 | Strandvogel |
+| Waldmark & Umland | 17 | Kuh, Schaf, Fuchs, Feldhase |
+| Fahle Weiten | 32 | Schaf, Fuchs, Feldhase |
+| Grenzland | 3 | Ente, Schaf, Feldhase |
+| Smaragdküste | 12 | Ente, Fuchs, Feldhase |
+| Hochlande | 43 | Schaf, Fuchs |
+| Drachenarm | 7 | Schaf, Ente |
+| Frostkrone | 25 | Fuchs, Schaf |
+| Glutsande | 52 | Fuchs (Wüste, später Kamel) |
+| Ockerlande | 58 | Fuchs (Wüste, später Kamel) |
+| Splittermeer | 1 | Ente |
 
 ## Splitterstadt – erste Umsetzungsstufe (4–5 neue Gegner)
 
@@ -323,15 +323,15 @@ Zusammen 35 Gegner in der Stadt; dazu 3 Außenlager (Steinbruch, Gnomenmine, Gno
 | Mangrovenlurch | 38 | 14 | 3 | 13 |
 | Steinschlucker | 26 | 12 | 2 | 12 |
 | Wiedergänger | 38 | 11 | 2 | 10 |
-| Krähenschwarm | 4 | 9 | 3 | 11 |
 | Irrlicht | 10 | 9 | 2 | 6 |
+| Krähenschwarm | 4 | 9 | 3 | 11 |
 | Moorleiche | 16 | 7 | 3 | 9 |
 | Feldhase | 3 | 5 | 2 | 7 |
 | Schlammkröte | 18 | 4 | 2 | 5 |
 | Schilfkröte | 12 | 4 | 2 | 8 |
-| Krötchen | 6 | 2 | 2 | 6 |
+| Wolf | 12 | 2 | 3 | 11 |
 | Wegelagerer | 20 | 2 | 0 | 0 |
 | Wegelagerer | 22 | 2 | 0 | 0 |
-| Wolf | 12 | 2 | 3 | 11 |
-| Der Graupelz | 30 | 1 | 0 | 0 |
+| Krötchen | 6 | 2 | 2 | 6 |
 | Wildbienen-Schwarm | 8 | 1 | 4 | 11 |
+| Der Graupelz | 30 | 1 | 0 | 0 |
