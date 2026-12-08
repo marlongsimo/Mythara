@@ -1,10 +1,12 @@
-# Riftmere – Tests nach jedem Push (Arbeitszweige der Claude-Sitzungen und feature/realtime-engine).
-# Server-Tests auf 4 Teile verteilt (gleich lang nach test/dauer.json), Browser-Tests (Playwright) auf 3 Teile.
-# Stufe 1 „Tests schneller“ (Nutzer 8.12.): weniger Jobs je Lauf (die Gratis-Rechner schaffen nur 20 gleichzeitig – der Stau war das Problem),
-# keine Doppelläufe (Push und PR desselben Zweigs teilen sich eine Sperre), im PR nur die betroffenen Tests (test/auswahl.mjs),
-# Browser-Teile im Playwright-Container (kein Chromium-Download/apt je Lauf). Auf feature/realtime-engine läuft IMMER alles. Wackler (test/wackler.txt) laufen bei Rot genau
-# einmal erneut und stehen im Bericht als „wackelt“; übersprungen wird nichts.
-# Der Job „server“ am Ende fasst alles zusammen – auf ihn wartet die Pipeline „Welt live“ (welt-live.sh, check_name=server).
+# Riftmere – Tests. „Weg 1“ (Nutzer 8.12.2026): GitHub macht nur einen SCHNELLEN SERVER-CHECK; die volle Suite (Server + Browser) läuft
+# lokal bei der Integration vor jedem Sammel-Merge (doku/ARBEITSWEISE.md).
+#   - PR / Push: nur Server-Tests, im PR nur die betroffenen (test/auswahl.mjs), auf mehrere Teile verteilt (1–8, je nach Menge).
+#     Reine Doku-, Modell- (.glb) und fabrik-PRs: kein Test. Push und PR desselben Zweigs teilen eine Sperre (kein Doppellauf).
+#   - Browser-Suite (Playwright, 3 Teile, Container): nur auf Handstart (Actions → Tests → Run workflow, Haken „browser“)
+#     und einmal nachts auf feature/realtime-engine als Sicherheitsnetz (Anstoß: .github/scripts/welt-live.sh, weil ein Zeitplan nur
+#     aus Dateien auf main läuft – tests.yml liegt nur auf feature).
+#   - Der Check „server“ meldet immer (grün = Server-Teile grün, Browser-Teile grün oder nicht gefordert). Die Pipeline „Welt live“ prüft ihn.
+# Wackler (test/wackler.txt) laufen bei Rot genau einmal erneut und stehen im Bericht als „wackelt“; übersprungen wird nichts.
 # Lokal dasselbe:  cd realtime && npm ci && node build.mjs && node test/parallel.mjs   (Browser: node test/parallel.mjs --browser)
 name: Tests
 
@@ -15,6 +17,11 @@ on:
   pull_request:
     branches: ["feature/realtime-engine"]
   workflow_dispatch:
+    inputs:
+      browser:
+        description: "Browser-Suite (Playwright) mitlaufen lassen"
+        type: boolean
+        default: true
 
 concurrency:
   group: tests-${{ github.head_ref || github.ref_name }}   # Push und PR desselben Zweigs: nur einer läuft
@@ -33,6 +40,8 @@ jobs:
       modus: ${{ steps.wahl.outputs.modus }}
       server_nur: ${{ steps.wahl.outputs.server_nur }}
       browser_nur: ${{ steps.wahl.outputs.browser_nur }}
+      n: ${{ steps.wahl.outputs.n }}
+      teile: ${{ steps.wahl.outputs.teile }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,15 +56,17 @@ jobs:
           KOPF: ${{ github.event.pull_request.head.sha }}
           REPO: ${{ github.repository }}
           REF: ${{ github.ref }}
+          BROWSER: ${{ github.event_name == 'workflow_dispatch' && inputs.browser && '1' || '0' }}
         run: |
-          # Auf feature/realtime-engine, bei Push und von Hand: immer alles. Nur Pull-Requests wählen aus.
+          # Nur Pull-Requests wählen aus; Push und Handstart: alle Server-Tests. Browser nur bei Handstart mit Haken.
+          export BROWSER
           VOLL=1
           if [ "$EVENT" = pull_request ] && gh api "repos/$REPO/compare/$BASIS...$KOPF" --paginate --jq '.files[].filename' > /tmp/dateien.txt 2>/dev/null && [ -s /tmp/dateien.txt ]; then VOLL=0; fi
           if [ "$VOLL" = 1 ]; then : > /tmp/dateien.txt; fi
-          { VOLL=$VOLL node realtime/test/auswahl.mjs < /tmp/dateien.txt || printf 'modus=voll\nserver_nur=\nbrowser_nur=\n'; } | tee -a "$GITHUB_OUTPUT"
+          { VOLL=$VOLL node realtime/test/auswahl.mjs < /tmp/dateien.txt || printf 'modus=voll\nserver_nur=\nbrowser_nur=-\nn=8\nteile=[1,2,3,4,5,6,7,8]\n'; } | tee -a "$GITHUB_OUTPUT"
 
   teil:
-    name: server ${{ matrix.teil }}/4
+    name: server ${{ matrix.teil }}/${{ needs.plan.outputs.n }}
     needs: plan
     if: needs.plan.outputs.server_nur != '-'
     runs-on: ubuntu-latest
@@ -63,7 +74,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        teil: [1, 2, 3, 4]
+        teil: ${{ fromJSON(needs.plan.outputs.teile) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -80,8 +91,8 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: realtime/package-lock.json
-      - name: Modelle Meshopt-komprimiert (alle .glb unter img/)
-        if: matrix.teil == 1
+      - name: Modelle Meshopt-komprimiert (alle .glb unter img/) – nur im vollen Lauf; PR-Änderungen prüft der Workflow „Modelle“
+        if: matrix.teil == 1 && needs.plan.outputs.modus == 'voll'
         run: node .github/scripts/glb-pruefen.mjs
       - name: Abhängigkeiten
         working-directory: realtime
@@ -90,17 +101,17 @@ jobs:
         working-directory: realtime
         run: python3 werkzeug/weltzonen.py > /dev/null
       - name: Typprüfung
-        if: matrix.teil == 1
+        if: matrix.teil == 1 && needs.plan.outputs.modus == 'voll'
         working-directory: realtime
         run: npx tsc --noEmit
       - name: Bauen
         working-directory: realtime
         run: node build.mjs
-      - name: Server-Tests (Teil ${{ matrix.teil }} von 4)
+      - name: Server-Tests (Teil ${{ matrix.teil }} von ${{ needs.plan.outputs.n }})
         working-directory: realtime
         env:
           NUR_TESTS: ${{ needs.plan.outputs.server_nur }}
-        run: SCHARD=${{ matrix.teil }}/4 GLEICHZEITIG=3 node test/parallel.mjs
+        run: SCHARD=${{ matrix.teil }}/${{ needs.plan.outputs.n }} GLEICHZEITIG=3 node test/parallel.mjs
 
   browser:
     name: browser ${{ matrix.teil }}/3
