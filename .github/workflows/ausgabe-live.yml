@@ -27,7 +27,7 @@ jobs:
     outputs:
       los: ${{ steps.zeit.outputs.los }}
     env:
-      SERVER: https://mythara-echtzeit.onrender.com
+      SERVER: https://welt.riftmere.de/r1
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       UM: ${{ github.event.inputs.um }}
       QUELLEN: ${{ github.event.inputs.quellen }}
@@ -60,7 +60,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 75   # R2-Upload (Welt/Bilder/Musik) vor main
     env:
-      SERVER: https://mythara-echtzeit.onrender.com
+      SERVER: https://welt.riftmere.de/r1
     steps:
       - uses: actions/checkout@v4
         with:

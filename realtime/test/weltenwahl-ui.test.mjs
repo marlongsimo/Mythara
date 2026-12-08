@@ -15,6 +15,7 @@ await ctx.route("**/vendor/supabase-js-*.js", (r) => r.fulfill({ contentType: "t
 await ctx.route("**/konto/loeschen", async (r) => { const a = JSON.parse(r.request().postData() || "{}"); ANFRAGEN.push({ pw: a.passwort, auth: r.request().headers().authorization });
   const ok = a.passwort === "geheim123"; await r.fulfill({ status: ok ? 200 : 403, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ ok, text: ok ? "Dein Konto ist gelöscht." : "Das Passwort stimmt nicht." }) }); });
 await ctx.route("https://mythara-echtzeit.onrender.com/", (r) => r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ ok: true, welten: [{ id: "beta", name: "Riftmere 1", online: 3 }] }) }));
+await ctx.route("https://welt.riftmere.de/r1/", (r) => r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ ok: true, welten: [{ id: "beta", name: "Riftmere 1", online: 3 }] }) }));
 await ctx.addInitScript(() => { if (!localStorage.getItem("test_t0")) { localStorage.setItem("test_t0", "1"); sessionStorage.setItem("fake_sitzung", JSON.stringify("anna")); localStorage.setItem("ez_probe", "5"); localStorage.setItem("ez_zoom", "1.2"); } });
 const WEG = []; p.on("framenavigated", (fr) => { if (fr === p.mainFrame()) WEG.push(fr.url().split("/").pop()); });
 try {

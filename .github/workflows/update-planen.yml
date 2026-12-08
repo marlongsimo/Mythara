@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      SERVER: https://mythara-echtzeit.onrender.com
+      SERVER: https://welt.riftmere.de/r1
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       AKTION: ${{ github.event.inputs.aktion }}
       DATUM: ${{ github.event.inputs.datum }}
