@@ -12,7 +12,7 @@ ob = [o for o in bpy.data.objects if o.type == "MESH"][0]; bpy.context.view_laye
 bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM"); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 me = ob.data; me.materials.clear()
 P = np.array([v.co[:] for v in me.vertices]); k = 1.8 / np.ptp(P[:, 2]); me.transform(Matrix.Scale(k, 4)); P = np.array([v.co[:] for v in me.vertices]); me.transform(Matrix.Translation(Vector((0, 0, -P[:, 2].min())))); P = np.array([v.co[:] for v in me.vertices])
-yr = float(np.median(P[(P[:, 2] > 0.9) & (P[:, 2] < 1.4) & (np.abs(P[:, 0]) < 0.15), 1]))
+print("ptp",np.ptp(P[:,2]),P.shape);yr = float(np.median(P[(P[:, 2] > 0.9) & (P[:, 2] < 1.4) & (np.abs(P[:, 0]) < 0.15), 1]))
 me.transform(Matrix.Translation(Vector((0.0, -yr, 0))))
 # unterteilen (flach, Form bleibt), damit die Punktfarben fein genug sind
 bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=2, use_grid_fill=True); bmesh.ops.triangulate(bm, faces=bm.faces[:]); bm.to_mesh(me); bm.free()
@@ -47,22 +47,22 @@ AO = ao_backen(); AO = np.clip(AO, 0, 1)
 me.color_attributes.remove(me.color_attributes["ao"]); me.materials.clear()
 ys = y  # vorn = -y
 if typ == "turm":
-    STEIN, STEIN2, MOOS, MOOS2, HOLZ, EISEN, GRUEN = lin("a39d90"), lin("7d786d"), lin("5d6b4a"), lin("3f5232"), lin("4a3524"), lin("2f3236"), lin("5cff9a")
+    STEIN, STEIN2, MOOS, MOOS2, HOLZ, EISEN, GRUEN = lin("8f8070"), lin("4a4540"), lin("5f7f30"), lin("33501f"), lin("4a3524"), lin("2f3236"), lin("5cff9a")
     c = mix(np.tile(STEIN, (len(P), 1)), np.tile(STEIN2, (len(P), 1)), (n1 - 0.5) * 2.2 + 0.35 + (n2 - 0.5) * 1.0)
     schaft = (x < -0.30) & (z < 1.45) & (np.abs(y) < 0.2); kopf_ = (x < -0.25) & (z >= 1.45)
     c = mix(c, np.tile(HOLZ, (len(P), 1)), schaft * sm(n2, 0.2, 0.5) * 0 + schaft * 1.0)
     c = mix(c, np.tile(EISEN, (len(P), 1)), kopf_ * 1.0)
-    moos = sm(N[:, 2] * 0.8 + (n1 - 0.5) * 1.3 + (n2 - 0.5) * 0.6 + sm(1.4 - z, 0, 1.4) * 0.35, 0.28, 0.62) * (1 - schaft * 0.6)
+    moos = sm(N[:, 2] * 0.8 + (n1 - 0.5) * 1.3 + (n2 - 0.5) * 0.6 + sm(1.4 - z, 0, 1.4) * 0.35, 0.24, 0.58) * (1 - schaft * 0.6)
     c = mix(c, mix(np.tile(MOOS, (len(P), 1)), np.tile(MOOS2, (len(P), 1)), n3), moos)
     c = c * (0.3 + 0.7 * AO)[:, None]
     # grünes Glühen: Augen (Helmschlitz vorn auf Augenhöhe) und Kanten des Schilds
     kopf_z = z.max() - 0.13; aug = (z > kopf_z - 0.035) & (z < kopf_z + 0.02) & (ys < -0.0) & (np.abs(x) < 0.07) & (N[:, 1] < -0.2)
     rand = (x > 0.12) & (ys < -0.1) & (AO > 0.9) & (n3 > 0.78) & (z > 0.4) & (z < 1.5)
-    glow = np.clip(aug * 1.0 + rand * 0.4, 0, 1)
+    glow = np.clip(aug * 1.0 + rand * 0.5, 0, 1)
 else:
-    EISEN, EISEN2, ROST, STOFF, STOFF2, HAUT, GRUEN = lin("3b3f45"), lin("565a60"), lin("6b4630"), lin("2e2824"), lin("3d4636"), lin("73816f"), lin("7dffd0")
+    EISEN, EISEN2, ROST, STOFF, STOFF2, HAUT, GRUEN = lin("2a2f3a"), lin("4c5866"), lin("8a4a24"), lin("55261c"), lin("2f6a45"), lin("5e7f66"), lin("5dffc0")
     c = mix(np.tile(EISEN, (len(P), 1)), np.tile(EISEN2, (len(P), 1)), (n1 - 0.5) * 1.4 + 0.4 + (n3 - 0.5) * 0.6)
-    c = mix(c, np.tile(ROST, (len(P), 1)), sm(n2 * 0.8 + n3 * 0.5 - 0.1 + (1 - AO) * 0.2, 0.55, 0.85) * 0.9)
+    c = mix(c, np.tile(ROST, (len(P), 1)), sm(n2 * 0.8 + n3 * 0.5 - 0.1 + (1 - AO) * 0.2, 0.55, 0.85) * 0.8)
     kopfz = z.max(); gesicht = (z > kopfz - 0.22) & (z < kopfz - 0.06) & (ys < 0.0) & (np.abs(x) < 0.09) & (N[:, 1] < -0.1)
     hand = (np.abs(x) > 0.5 * np.abs(x).max()) & (z > 0.45) & (z < 1.25) | (np.abs(x) > 0.62 * np.abs(x).max())
     stoff = ((np.abs(x) < 0.3) & (z > 0.5) & (z < 1.06) & (ys < -0.04)) | ((ys > 0.04) & (z > 0.4) & (z < 1.45) & (np.abs(x) < 0.42) & (N[:, 1] > 0.2)) | ((z > 0.15) & (z < 0.62) & (np.abs(x) < 0.3) & (ys < -0.05))
@@ -71,6 +71,7 @@ else:
     c = c * (0.28 + 0.72 * AO)[:, None]
     aug = (z > kopfz - 0.14) & (z < kopfz - 0.09) & (ys < 0.0) & (np.abs(x) > 0.012) & (np.abs(x) < 0.07) & (N[:, 1] < -0.2)
     glow = aug * 1.0
+g_ = c.mean(1, keepdims=True); c = np.clip(g_ + (c - g_) * 1.2, 0, None)  # kräftigere Farben
 # Glühen als Farbe (leuchtend, über dem Weiß): einfach hell einfärben
 c = mix(c, np.tile(GRUEN, (len(P), 1)) * 1.0, glow)
 # zurück nach sRGB für die Punktfarben des Modells (der Export nimmt Linearwerte; Blender legt die Punktfarben als Linear ab)
