@@ -121,7 +121,7 @@ for v in me.vertices:
             if w_ / sw > 0.08: o.vertex_groups[nm_].add([v.index], w_ / sw, 'REPLACE')
         n_ohne += 1
 print('nachgewichtet', n_ohne)
-EX = [('waffe', tuple(G['R']['hand']), tuple(G['R']['hand'] + Vector((0, -0.25 * H, -0.1 * H))), 'hand.R')]
+EX = [('griff', tuple(G['R']['hand']), tuple(G['R']['hand'] + Vector((0, -0.25 * H, -0.1 * H))), 'hand.R')]
 o['extrabones'] = json.dumps([[n, list(h), list(t), p] for n, h, t, p in EX])
 for n_, h_, t_, p_ in EX: o.vertex_groups.new(name=n_)
 def setze(v, grp):
