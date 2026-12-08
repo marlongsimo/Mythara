@@ -107,7 +107,9 @@ jobs:
     needs: plan
     if: needs.plan.outputs.browser_nur != '-'
     runs-on: ubuntu-latest
-    container: mcr.microsoft.com/playwright:v1.63.0-noble   # Chromium und Systembibliotheken schon drin (gleiche Version wie unten)
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble   # Chromium und Systembibliotheken schon drin (gleiche Version wie unten)
+      options: --ipc=host   # sonst nur 64 MB /dev/shm: Chromium rendert langsamer (grafik-handy-ui sah 0,9 statt 1 – Bildrate zu niedrig)
     timeout-minutes: 40
     strategy:
       fail-fast: false
