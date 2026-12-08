@@ -360,7 +360,7 @@ const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string;
   rabenpriester_akoluth_speer: { datei: "rabenpriester_akoluth3d", angriff: "stich2h", ersatz: "gegner.bandit.v003" },
   kerkermeister: { datei: "rabenpriester_akoluth3d", angriff: "stich2h", ersatz: "gegner.bandit.v003" }, /* C3: vorerst das Akoluth-Modell */
   federmutter: { datei: "rabenpriester_federmutter3d", angriff: "zauber_stab", stile: ["zauber_stab", "bogen", "stich2h"], ersatz: "gegner.bandit.v003", modellHoehe: 3.73 /* neues Modell 3.75 m, altes 1.81: Größe im Spiel wie bisher */ },
-  oberster_rabenpriester: { datei: "oberster_rabenpriester3d", angriff: "doppelhieb", ersatz: "gegner.bandit.v003", mass: 2.6, modellHoehe: 2.17 /* neues Modell 3.02 m, altes 2.5: Größe im Spiel wie bisher */ },
+  oberster_rabenpriester: { datei: "oberster_rabenpriester3d", angriff: "doppelhieb", ersatz: "gegner.bandit.v003", mass: 2.2, modellHoehe: 2.17 /* Modell 3.02 m; Nutzer 08.12.: menschlicher Boss nur wenig größer als der Held, höchstens 2 m */ },
   /* Phase 7 (#40): Graufurt, Ostufer, Turm (Figuren #37) */
   schlickkrebs: { datei: "schlickkrebs3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },
   splitterreiher: { datei: "splitterreiher3d", angriff: "angriff", ersatz: "gegner.bandit.v003" },

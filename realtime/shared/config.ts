@@ -189,7 +189,7 @@ export const MONSTER: Record<string, MonsterDef> = {
   /* Bandit Level 1 (Kampfregeln v1): 40 LP, Nahkampf-Angriff 5 (Stärke 2 + 3), Verteidigung 5/3/2, Dolch 3–6 alle 2 s – Schild und Dolch der Figur sind nur Optik.
      Kreuzwald: Banditen mit Dolch und Beuteschild (Figur aus der Fabrik, gegner.bandit v003). Für Anfänger: wenig Leben, schnelle, schwache Stiche;
      auf der Lichtung als Gegner der Stufe 3 (setzeStaerke), damit sie zu frischen Helden passen. */
-  bandit_dolch: { name: "Bandit", stufe: 1, bild: "img/echtzeit/bandit.webp", figur: "img/echtzeit/bandit.webp", fuss: [0.5, 0.94], lauf: "img/echtzeit/bandit.webp", laufMass: [0.5, 0.94, 0.84], hieb: "img/echtzeit/bandit.webp", hiebMass: [0.5, 0.94, 0.84], hoehe: 84, lp: 6, tempo: 2.9, angriffswert: { nah: 5, fern: 1, magie: 0 }, abwehr: { nah: 5, fern: 3, magie: 2 }, r: 0.3,
+  bandit_dolch: { name: "Bandit", stufe: 1, bild: "img/echtzeit/bandit.webp", figur: "img/echtzeit/bandit.webp", fuss: [0.5, 0.94], lauf: "img/echtzeit/bandit.webp", laufMass: [0.5, 0.94, 0.84], hieb: "img/echtzeit/bandit.webp", hiebMass: [0.5, 0.94, 0.84], hoehe: 96, lp: 6, tempo: 2.9, angriffswert: { nah: 5, fern: 1, magie: 0 }, abwehr: { nah: 5, fern: 3, magie: 2 }, r: 0.3,
     angriff: { name: "Dolch", art: "nah", schaden: [1, 1], takt: 2.0, reich: 1.5, aushol: 0 },
     /* v3 (Simulation 23.11.2026, Helden starten mit 10 LP und Max Hit 1): Nahkämpfer – Geschick 5 = Trefferwert 5 · Stärke 1 → Max Hit 1 (ab Stärke 7: 2) · Abwehr 4/4/3 · 6 LP */
     v2: { geschick: 1, staerke: 1, defense: 1, magie: 1, ticks: 4, abwehr: { nah: 0, fern: 0, magie: 0 } }, /* OSRS-Rechnung: ein Level-1-Monster ohne Boni (Simulation 23.11.2026) */
@@ -199,12 +199,12 @@ export const MONSTER: Record<string, MonsterDef> = {
       { nur: "einsteigerquest", wurf: [{ g: "hinweispergament", chance: 35 }] }] },
   /* #190 Ankerholm (Einsteiger-Insel, Quest „Gestrandet auf Ankerholm“): Gegner für Helden mit 10 LP und Max Hit 1 – Stufe 2 und 3, wenige Treffer.
      Modelle von Figuren (fcd9aac98): bandit3d_pluenderer (Axt), bandit3d_schwarzer_ole (Zweihänder, Rundumschlag angesagt, bosse.ts). Wer fällt, erwacht am Feuer (Systeme). */
-  pluenderer: { name: "Plünderer", stufe: 2, bild: "img/echtzeit/bandit.webp", hoehe: 86, lp: 8, tempo: 2.7, angriffswert: { nah: 5, fern: 0, magie: 0 }, abwehr: { nah: 4, fern: 3, magie: 2 }, r: 0.3,
+  pluenderer: { name: "Plünderer", stufe: 2, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 8, tempo: 2.7, angriffswert: { nah: 5, fern: 0, magie: 0 }, abwehr: { nah: 4, fern: 3, magie: 2 }, r: 0.3,
     angriff: { name: "Axt", art: "nah", schaden: [1, 1], takt: 2.4, reich: 1.5, aushol: 0 },
     v2: { geschick: 2, staerke: 1, defense: 1, magie: 1, ticks: 5, abwehr: { nah: 0, fern: 0, magie: 0 } }, wiederkehr: 30,
     info: "Seeräuber mit Äxten, die am Strand von Ankerholm nach Treibgut suchen – und nach Gestrandeten.",
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [1, 3] }] }] },
-  schwarzer_ole: { name: "Der Schwarze Ole", stufe: 3, bild: "img/echtzeit/bandit.webp", hoehe: 98, lp: 20, tempo: 2.6, angriffswert: { nah: 6, fern: 0, magie: 0 }, abwehr: { nah: 5, fern: 4, magie: 3 }, r: 0.35, boss: true, wiederkehr: 60,
+  schwarzer_ole: { name: "Der Schwarze Ole", stufe: 3, bild: "img/echtzeit/bandit.webp", hoehe: 100, lp: 20, tempo: 2.6, angriffswert: { nah: 6, fern: 0, magie: 0 }, abwehr: { nah: 5, fern: 4, magie: 3 }, r: 0.35, boss: true, wiederkehr: 60,
     angriff: { name: "Zweihänder", art: "nah", schaden: [1, 1], takt: 2.6, reich: 1.8, aushol: 0 },
     v2: { geschick: 3, staerke: 2, defense: 2, magie: 1, ticks: 5, abwehr: { nah: 0, fern: 0, magie: 0 } },
     info: "Der Anführer der Plünderer. Er schwingt seinen Zweihänder im Kreis – wer seinen Ruf hört, tritt einen Schritt zurück.",
@@ -240,7 +240,7 @@ export const MONSTER: Record<string, MonsterDef> = {
   /* Phase 4 „Westmark & erster Boss“ (doku/konzepte/phase-4.md, Beute doku/konzepte/beute.md): drei Banditen-Varianten und Hauptmann Rotmantel.
      Modelle img/figuren-echt3d/bandit3d_spaeher|_schlaeger|_armbrust.glb und banditenboss3d.glb (#24). Max Hit: Späher 3, Schläger 4, Armbrustschütze 5, Rotmantel 14.
      Ausrüstung der Stufe „Einfach“ und „Episch“ aus beute.md gibt es noch nicht – dafür steht Trainings- bzw. Selten-Ausrüstung. */
-  bandit_spaeher: { name: "Banditen-Späher", stufe: 18, bild: "img/echtzeit/bandit.webp", hoehe: 84, lp: 22, tempo: 3.2, angriffswert: { nah: 4, fern: 18, magie: 0 }, abwehr: { nah: 10, fern: 14, magie: 4 }, r: 0.3,
+  bandit_spaeher: { name: "Banditen-Späher", stufe: 18, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 22, tempo: 3.2, angriffswert: { nah: 4, fern: 18, magie: 0 }, abwehr: { nah: 10, fern: 14, magie: 4 }, r: 0.3,
     angriff: { name: "Schleuder", art: "fern", schaden: [1, 3], takt: 2.5, reich: 5.5, aushol: 0.4 }, fliehen: 0.25,
     v2: { fernkampf: 18, defense: 14, magie: 8, staerkeBonus: 10, ticks: 5, abwehr: { nah: 5, fern: 10, magie: 0 } },
     drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [3, 10] }] },
@@ -248,7 +248,7 @@ export const MONSTER: Record<string, MonsterDef> = {
       { wurf: [{ g: "jagdbogen", chance: 1.5 }] },
       { nur: "b3_karrenbrief", wurf: [{ g: "karrenbrief", chance: 100 }] }], /* B3: der fünfte Späher trägt ihn (Bedingung in quest_b3.ts: Zähler ≥ 4, Brief noch offen) */
     info: "Ein hagerer Kerl in Grün mit einer Schleuder am Gürtel. Er hält Abstand – und wenn es eng wird, rennt er zu seinen Kumpanen." },
-  bandit_schlaeger: { name: "Bandit-Schläger", stufe: 22, bild: "img/echtzeit/bandit.webp", hoehe: 94, lp: 34, tempo: 2.6, angriffswert: { nah: 22, fern: 0, magie: 0 }, abwehr: { nah: 20, fern: 14, magie: 4 }, r: 0.34,
+  bandit_schlaeger: { name: "Bandit-Schläger", stufe: 22, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 34, tempo: 2.6, angriffswert: { nah: 22, fern: 0, magie: 0 }, abwehr: { nah: 20, fern: 14, magie: 4 }, r: 0.34,
     angriff: { name: "Axthieb", art: "nah", schaden: [1, 4], takt: 3.0, reich: 1.5, aushol: 0 },
     v2: { geschick: 22, staerke: 24, defense: 20, magie: 5, staerkeBonus: 20, ticks: 6, abwehr: { nah: 15, fern: 10, magie: 0 } },
     drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [5, 12] }] },
@@ -256,7 +256,7 @@ export const MONSTER: Record<string, MonsterDef> = {
       { wurf: [{ g: "eidschwert", chance: 0.2 }, { g: "eiddolch", chance: 0.2 }, { g: "eidzweihaender", chance: 0.2 }, { g: "sternbrecher", chance: 0.2 }] },
       { nur: "b4_schluessel", wurf: [{ g: "schluesselbund", chance: 100 }] }],
     info: "Breite Schultern, eine schartige Axt und kein Wort zu viel. Er schlägt langsam, aber wer stehen bleibt, spürt es." },
-  bandit_armbrust: { name: "Armbrustschütze", stufe: 24, bild: "img/echtzeit/bandit.webp", hoehe: 84, lp: 28, tempo: 2.8, angriffswert: { nah: 4, fern: 26, magie: 0 }, abwehr: { nah: 12, fern: 18, magie: 6 }, r: 0.3,
+  bandit_armbrust: { name: "Armbrustschütze", stufe: 24, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 28, tempo: 2.8, angriffswert: { nah: 4, fern: 26, magie: 0 }, abwehr: { nah: 12, fern: 18, magie: 6 }, r: 0.3,
     angriff: { name: "Bolzen", art: "fern", schaden: [1, 5], takt: 3.0, reich: 6.5, aushol: 0.6 },
     v2: { fernkampf: 26, defense: 16, magie: 8, staerkeBonus: 30, ticks: 6, abwehr: { nah: 5, fern: 15, magie: 0 } },
     drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [5, 12] }] },
@@ -265,7 +265,7 @@ export const MONSTER: Record<string, MonsterDef> = {
     info: "Ocker gekleidet, die Armbrust immer gespannt. Er zielt lange – und trifft dann härter als die anderen." },
   /* Hauptmann Rotmantel (#16): Stufe 32, 120 LP, Max Hit 14, Zweihänder. Phasen, Rundumschlag, Ruf und Heiltrank stehen in shared/bosse.ts (Boss-Baukasten).
      Als Questgegner in der eigenen Kopie der Kammer (Instanz), danach öffentlich mit 3 Minuten Wiederkehr. Beute laut beute.md (ohne Episch und Rotmantels Klinge, die es noch nicht gibt). */
-  rotmantel: { name: "Hauptmann Rotmantel", stufe: 32, bild: "img/echtzeit/bandit.webp", hoehe: 100, lp: 120, tempo: 2.6, angriffswert: { nah: 34, fern: 0, magie: 0 }, abwehr: { nah: 30, fern: 24, magie: 8 }, r: 0.38, wiederkehr: 180,
+  rotmantel: { name: "Hauptmann Rotmantel", stufe: 32, bild: "img/echtzeit/bandit.webp", hoehe: 104, lp: 120, tempo: 2.6, angriffswert: { nah: 34, fern: 0, magie: 0 }, abwehr: { nah: 30, fern: 24, magie: 8 }, r: 0.38, wiederkehr: 180,
     angriff: { name: "Zweihandhieb", art: "nah", schaden: [2, 14], takt: 3.0, reich: 1.8, aushol: 0.3 },
     v2: { geschick: 34, staerke: 50, defense: 30, magie: 10, staerkeBonus: 88, ticks: 6, abwehr: { nah: 30, fern: 30, magie: -5 } /* #178: schwach gegen Magie */ },
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [80, 160] }] },
@@ -319,14 +319,14 @@ Object.assign(MONSTER, {
     info: "Ein schwarzer Rabe, größer als jeder Rabe sein dürfte. Wo einer ist, sind mehr.",
     drops: [{ wurf: [{ g: "splitter", chance: 50, anzahl: [1, 3] }] }, { wurf: [{ g: "rabenfedern", chance: 40 }] }] },
   /** Rabenpriester-Novize: Stufe 28, 60 LP, Max Hit 7 (Magie), schwach gegen Fernkampf; friedlich gegen Helden mit Rabenkapuze (C2) */
-  rabenpriester_novize: { name: "Novize des Rabenordens", familie: "rabe", stufe: 28, bild: "img/echtzeit/bandit.webp", hoehe: 118, lp: 60, tempo: 2.8, angriffswert: { nah: 5, fern: 0, magie: 30 }, abwehr: { nah: 20, fern: 10, magie: 35 }, r: 0.4,
+  rabenpriester_novize: { name: "Novize des Rabenordens", familie: "rabe", stufe: 28, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 60, tempo: 2.8, angriffswert: { nah: 5, fern: 0, magie: 30 }, abwehr: { nah: 20, fern: 10, magie: 35 }, r: 0.4,
     angriff: { name: "Rabenfluch", art: "magie", schaden: [1, 7], takt: 2.5, reich: 5, aushol: 0 }, friedlichMit: ["rabenkapuze"],
     v2: { magie: 70, geschick: 10, staerke: 10, defense: 20, ticks: 5, abwehr: { nah: 0, fern: -10, magie: 20 } },
     info: "Ein junger Priester in schwarzer Kutte. Er murmelt ohne Pause – Silben, die in den Ohren kleben bleiben. " + RABE_INFO,
     drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [8, 15] }] }, { wurf: [{ g: "rabenfedern", chance: 50, anzahl: [1, 3] }, { g: "seelenlicht", chance: 10 }] }, /* Moorglöckchen 15 % kommt mit Kräuterkunde (#29) */
       { wurf: [{ g: "sternenszepter", chance: 100 / 128 }] }] },
   /** Akoluth mit Bogen: Stufe 35, 85 LP, Max Hit 9 (Fernkampf), hält Abstand */
-  rabenpriester_akoluth: { name: "Akoluth des Rabenordens", stufe: 35, bild: "img/echtzeit/bandit.webp", hoehe: 122, lp: 85, tempo: 3.0, angriffswert: { nah: 10, fern: 40, magie: 0 }, abwehr: { nah: 35, fern: 35, magie: 25 }, r: 0.4,
+  rabenpriester_akoluth: { name: "Akoluth des Rabenordens", stufe: 35, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 85, tempo: 3.0, angriffswert: { nah: 10, fern: 40, magie: 0 }, abwehr: { nah: 35, fern: 35, magie: 25 }, r: 0.4,
     angriff: { name: "Rabenpfeil", art: "fern", schaden: [1, 9], takt: 2.0, reich: 6, aushol: 0 },
     v2: { fernkampf: 80, geschick: 30, staerke: 30, defense: 35, magie: 20, ticks: 4, abwehr: { nah: 5, fern: 15, magie: 0 } },
     info: "Ein Krieger des Ordens mit Langbogen und Federmantel. Er schießt, bevor man ihn sieht. " + RABE_INFO,
@@ -334,7 +334,7 @@ Object.assign(MONSTER, {
       { wurf: [{ g: "@selten:Bogen", chance: 100 / 96 }, { g: "@episch:Bogen", chance: 100 / 1024 }] }, { wurf: [{ g: "federsiegel", chance: 100 / 12 }] },
       { nur: "c2_federsiegel", wurf: [{ g: "federsiegel", chance: 100 }] }] },
   /** Akoluth mit Speer: Stufe 35, 95 LP, Max Hit 10 (Nahkampf), Ansturm */
-  rabenpriester_akoluth_speer: { name: "Akoluth des Rabenordens", stufe: 35, bild: "img/echtzeit/bandit.webp", hoehe: 122, lp: 95, tempo: 3.4, angriffswert: { nah: 40, fern: 0, magie: 0 }, abwehr: { nah: 40, fern: 30, magie: 25 }, r: 0.4,
+  rabenpriester_akoluth_speer: { name: "Akoluth des Rabenordens", stufe: 35, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 95, tempo: 3.4, angriffswert: { nah: 40, fern: 0, magie: 0 }, abwehr: { nah: 40, fern: 30, magie: 25 }, r: 0.4,
     angriff: { name: "Speerstoß", art: "nah", schaden: [1, 10], takt: 2.5, reich: 1.9, aushol: 0 },
     v2: { staerke: 90, geschick: 50, defense: 40, magie: 20, ticks: 5, abwehr: { nah: 15, fern: 5, magie: 0 } },
     info: "Ein Krieger des Ordens mit langem Speer und Federmantel. Er stürmt, sobald er dich sieht. " + RABE_INFO,
@@ -342,7 +342,7 @@ Object.assign(MONSTER, {
       { wurf: [{ g: "@selten:Speer", chance: 100 / 96 }, { g: "@episch:Speer", chance: 100 / 1024 }] }, { wurf: [{ g: "federsiegel", chance: 100 / 12 }] },
       { nur: "c2_federsiegel", wurf: [{ g: "federsiegel", chance: 100 }] }] },
   /** C3 (#118): der Kerkermeister im Kerker des Rabengrunds – ein Akoluth mit Speer, etwas zäher; trägt den Kerkerschlüssel (nur solange C3 ihn braucht) */
-  kerkermeister: { name: "Kerkermeister", stufe: 38, bild: "img/echtzeit/bandit.webp", hoehe: 126, lp: 130, tempo: 3.2, angriffswert: { nah: 44, fern: 0, magie: 0 }, abwehr: { nah: 44, fern: 32, magie: 26 }, r: 0.42,
+  kerkermeister: { name: "Kerkermeister", stufe: 38, bild: "img/echtzeit/bandit.webp", hoehe: 100, lp: 130, tempo: 3.2, angriffswert: { nah: 44, fern: 0, magie: 0 }, abwehr: { nah: 44, fern: 32, magie: 26 }, r: 0.42,
     angriff: { name: "Speerstoß", art: "nah", schaden: [1, 11], takt: 2.5, reich: 1.9, aushol: 0 },
     v2: { staerke: 98, geschick: 52, defense: 46, magie: 20, ticks: 5, abwehr: { nah: 17, fern: 6, magie: 0 } },
     info: "Er trägt einen schweren Schlüsselring am Gürtel und lacht, wenn die Käfige klirren. " + RABE_INFO,
@@ -350,14 +350,14 @@ Object.assign(MONSTER, {
       { wurf: [{ g: "@selten:Speer", chance: 100 / 64 }, { g: "@episch:Speer", chance: 100 / 768 }] }, { wurf: [{ g: "federsiegel", chance: 100 / 10 }] },
       { nur: "c3_kerkerschluessel", wurf: [{ g: "kerkerschluessel", chance: 100 }] }] },
   /** Der Sandfürst (Etappe 1, Nutzer 07.12.): Anführer der Karawanenräuber in den Glutsanden, Schläger, schwach gegen Magie; Sandsturm (angezeigte Fläche, ausweichen) und ruft Karawanenräuber. Lässt den Wüstenwind fallen. */
-  sandfuerst: { name: "Der Sandfürst", stufe: 62, bild: "img/echtzeit/bandit.webp", hoehe: 135, lp: 340, tempo: 2.8, angriffswert: { nah: 65, fern: 0, magie: 0 }, abwehr: { nah: 68, fern: 58, magie: 30 }, r: 0.7, boss: true, wiederkehr: 600,
+  sandfuerst: { name: "Der Sandfürst", stufe: 62, bild: "img/echtzeit/bandit.webp", hoehe: 106, lp: 340, tempo: 2.8, angriffswert: { nah: 65, fern: 0, magie: 0 }, abwehr: { nah: 68, fern: 58, magie: 30 }, r: 0.7, boss: true, wiederkehr: 600,
     angriff: { name: "Räuberspeer", art: "nah", schaden: [1, 17], takt: 3, reich: 1.9, aushol: 0 },
     v2: { staerke: 108, geschick: 72, defense: 66, magie: 20, staerkeBonus: 28, ticks: 6, abwehr: { nah: 40, fern: 20, magie: -10 } /* schwach gegen Magie */ },
     info: "Der Anführer der Karawanenräuber. Was der Wind der Glutsande übrig lässt, trägt er am Gürtel.",
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [250, 500] }] }, /* höchstens drei Würfe (Nutzer 07.12.): primär Splitter, sekundär selten + Rohstoffe, tertiär episch + Etappe-1-Waffe */
       { wurf: [{ g: "@selten", chance: 100 / 8 }, { g: "wachtstein", chance: 30, anzahl: [2, 5] }, { g: "barren_splittereisen", chance: 8, anzahl: [1, 2] }] },
       { wurf: [{ g: "@episch", chance: 100 / 40 }, { g: "wuestenwind", chance: 100 / 150, nur: "etappe1" }] }] },  /** Der Turmmeister (Etappe 1, Nutzer 07.12.): Gelehrter auf der obersten Turmebene des Grünen Turms, Taktiker, schwach gegen Nahkampf; wechselnder Schutz (Stil wechseln) und ein geladener Zauber (unterbrechen). Lässt das Arkanum fallen. */
-  turmmeister: { name: "Der Turmmeister", stufe: 64, bild: "img/echtzeit/bandit.webp", hoehe: 140, lp: 330, tempo: 3.0, angriffswert: { nah: 0, fern: 0, magie: 62 }, abwehr: { nah: 40, fern: 55, magie: 60 }, r: 0.5, boss: true, wiederkehr: 600,
+  turmmeister: { name: "Der Turmmeister", stufe: 64, bild: "img/echtzeit/bandit.webp", hoehe: 106, lp: 330, tempo: 3.0, angriffswert: { nah: 0, fern: 0, magie: 62 }, abwehr: { nah: 40, fern: 55, magie: 60 }, r: 0.5, boss: true, wiederkehr: 600,
     angriff: { name: "Funkenwurf", art: "magie", schaden: [1, 14], takt: 2.5, reich: 6, aushol: 0 },
     v2: { magie: 105, fernkampf: 40, staerke: 40, geschick: 40, defense: 62, staerkeBonus: 30 /* Taktiker: schwächere Grundangriffe */, ticks: 5, abwehr: { nah: -10, fern: 40, magie: 45 } /* schwach gegen Nahkampf */ },
     stile: [{ sek: 20, name: "Schutz: Magie", angriff: { name: "Funkenwurf", art: "magie", schaden: [1, 14], takt: 2.5, reich: 6, aushol: 0 }, v2: { ticks: 5, abwehr: { nah: -10, fern: 40, magie: 85 } } },
@@ -367,7 +367,7 @@ Object.assign(MONSTER, {
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [250, 500] }] }, /* höchstens drei Würfe (Nutzer 07.12.): primär Splitter, sekundär selten + Rohstoffe, tertiär episch + Etappe-1-Waffe */
       { wurf: [{ g: "@selten", chance: 100 / 8 }, { g: "seelenlicht", chance: 30, anzahl: [3, 6] }, { g: "stamm_kernbaum", chance: 8, anzahl: [1, 2] }] },
       { wurf: [{ g: "@episch", chance: 100 / 40 }, { g: "arkanum", chance: 100 / 150, nur: "etappe1" }] }] },  /** Federmutter Ravena: Mini-Boss, Stufe 40, 200 LP, Max Hit 12; wechselt alle 20 s Stab, Bogen, Speer (Stilwechsel) */
-  federmutter: { name: "Federmutter Ravena", familie: "rabe", stufe: 40, bild: "img/echtzeit/bandit.webp", hoehe: 128, lp: 200, tempo: 3.0, angriffswert: { nah: 45, fern: 45, magie: 45 }, abwehr: { nah: 45, fern: 45, magie: 45 }, r: 0.45, boss: true, wiederkehr: 300,
+  federmutter: { name: "Federmutter Ravena", familie: "rabe", stufe: 40, bild: "img/echtzeit/bandit.webp", hoehe: 104, lp: 200, tempo: 3.0, angriffswert: { nah: 45, fern: 45, magie: 45 }, abwehr: { nah: 45, fern: 45, magie: 45 }, r: 0.45, boss: true, wiederkehr: 300,
     angriff: { name: "Rabenstab", art: "magie", schaden: [1, 12], takt: 2.5, reich: 5, aushol: 0 },
     v2: { magie: 60, fernkampf: 60, staerke: 60, geschick: 55, defense: 45, staerkeBonus: 35 /* #178 Taktikerin: schwächere Grundangriffe */, ticks: 5, abwehr: { nah: 35, fern: -5, magie: 35 } /* #178: schwach gegen Fernkampf */ },
     stile: [{ sek: 20, name: "Stab", angriff: { name: "Rabenstab", art: "magie", schaden: [1, 12], takt: 2.5, reich: 5, aushol: 0 }, v2: { ticks: 5 } },
@@ -377,7 +377,7 @@ Object.assign(MONSTER, {
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [100, 200] }] }, { wurf: [{ g: "rabenfedern", chance: 100, anzahl: [5, 10] }] }, { wurf: [{ g: "seelenlicht", chance: 30, anzahl: [3, 6] }] },
       { wurf: [{ g: "@selten", chance: 5 }] }] },
   /** Der Oberste Rabenpriester: Boss, Stufe 55, 350 LP, Max Hit 18 (Doppelhieb), Thronsaal als Instanz (shared/bosse.ts) */
-  oberster_rabenpriester: { name: "Der Oberste Rabenpriester", stufe: 55, bild: "img/echtzeit/bandit.webp", hoehe: 160, lp: 350, tempo: 3.0, angriffswert: { nah: 60, fern: 0, magie: 40 }, abwehr: { nah: 60, fern: 55, magie: 50 }, r: 0.9, boss: true, wiederkehr: 600,
+  oberster_rabenpriester: { name: "Der Oberste Rabenpriester", stufe: 55, bild: "img/echtzeit/bandit.webp", hoehe: 106, lp: 350, tempo: 3.0, angriffswert: { nah: 60, fern: 0, magie: 40 }, abwehr: { nah: 60, fern: 55, magie: 50 }, r: 0.9, boss: true, wiederkehr: 600,
     angriff: { name: "Zwillingsklingen", art: "nah", schaden: [1, 18], takt: 2.0, reich: 2.2, aushol: 0 },
     v2: { staerke: 81, geschick: 70, defense: 60, magie: 60, staerkeBonus: 40 /* #178 Taktiker: schwächere Grundangriffe */, ticks: 4, abwehr: { nah: -5, fern: 30, magie: 35 } /* #178: Robe – schwach gegen Nahkampf */ },
     info: "Der Oberste des Rabenordens. Auf seinem Thron aus Federn und Splittern wartet er seit Jahren darauf, dass jemand kommt.",
@@ -404,7 +404,7 @@ Object.assign(MONSTER, {
     info: "Ein grauer Reiher mit Splittern statt Federn am Hals. Er schleudert sie, bevor man nah genug ist.",
     drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [15, 30] }] }, { wurf: [{ g: "federn", chance: 50, anzahl: [2, 4] }] }, { wurf: [{ g: "seelenlicht", chance: 10 }] }, { wurf: [{ g: "@selten", chance: 100 / 160 }] }] },
   /** Turmwächter: Stufe 58, gerüstete Steinfigur der Wacht, Rundumschlag mit Ansage (Fläche um sein Ziel) */
-  turmwaechter: { name: "Turmwächter", stufe: 58, bild: "img/echtzeit/bandit.webp", hoehe: 140, lp: 120, tempo: 2.2, angriffswert: { nah: 60, fern: 0, magie: 0 }, abwehr: { nah: 80, fern: 70, magie: 45 }, r: 0.55,
+  turmwaechter: { name: "Turmwächter", stufe: 58, bild: "img/echtzeit/bandit.webp", hoehe: 100, lp: 120, tempo: 2.2, angriffswert: { nah: 60, fern: 0, magie: 0 }, abwehr: { nah: 80, fern: 70, magie: 45 }, r: 0.55,
     angriff: { name: "Speerhieb", art: "nah", schaden: [1, 13], takt: 2.5, reich: 1.9, aushol: 0 },
     spezial: { name: "Rundumschlag", laden: 1, alle: 9, radius: 2.2, reich: 2, schaden: [8, 14], art: "nah" },
     v2: { staerke: 105, geschick: 70, defense: 85, magie: 20, ticks: 5, abwehr: { nah: 40, fern: 30, magie: -5 } }, aggroReich: 4,
@@ -439,19 +439,19 @@ Object.assign(MONSTER, {
     info: "Ein Toter in rostiger Wachtrüstung. Er geht, als hätte er noch einen Befehl. Wenn die Glocke von Grauwacht schlägt, bleibt er stehen und lauscht.",
     drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [8, 18] }] }, { wurf: [{ g: "seelenlicht", chance: 15 }] }, { wurf: [{ g: "@selten", chance: 100 / 256 }] }] },
   /** Deserteur mit Schwert: Stufe 42, flieht zum Lager (Grenzposten) */
-  deserteur_schwert: { name: "Deserteur", stufe: 42, bild: "img/echtzeit/bandit.webp", hoehe: 120, lp: 85, tempo: 3.2, angriffswert: { nah: 45, fern: 0, magie: 0 }, abwehr: { nah: 45, fern: 40, magie: 30 }, r: 0.4, fliehen: 0.25,
+  deserteur_schwert: { name: "Deserteur", stufe: 42, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 85, tempo: 3.2, angriffswert: { nah: 45, fern: 0, magie: 0 }, abwehr: { nah: 45, fern: 40, magie: 30 }, r: 0.4, fliehen: 0.25,
     angriff: { name: "Wachtschwert", art: "nah", schaden: [1, 9], takt: 2.5, reich: 1.6, aushol: 0 },
     v2: { staerke: 80, geschick: 55, defense: 45, magie: 10, ticks: 5, abwehr: { nah: 20, fern: 15, magie: 0 } },
     info: "Ein Wachtmann in grauem Wappenrock, das Wappen abgerissen. Er hat die Wacht verlassen – und verteidigt jetzt nur noch sich selbst.",
     drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [10, 22] }] }, { wurf: [{ g: "barren_eisen", chance: 15 }] }, { wurf: [{ g: "heiltrank", chance: 8 }] }, { wurf: [{ g: "@selten:Schwert", chance: 100 / 128 }] }, ...WACHT_AMULETT] },
   /** Deserteur mit Armbrust: Stufe 44, Fernkampf */
-  deserteur_armbrust: { name: "Deserteur", stufe: 44, bild: "img/echtzeit/bandit.webp", hoehe: 120, lp: 75, tempo: 3.0, angriffswert: { nah: 10, fern: 50, magie: 0 }, abwehr: { nah: 35, fern: 45, magie: 30 }, r: 0.4,
+  deserteur_armbrust: { name: "Deserteur", stufe: 44, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 75, tempo: 3.0, angriffswert: { nah: 10, fern: 50, magie: 0 }, abwehr: { nah: 35, fern: 45, magie: 30 }, r: 0.4,
     angriff: { name: "Bolzen", art: "fern", schaden: [1, 10], takt: 3, reich: 6, aushol: 0 },
     v2: { fernkampf: 90, geschick: 30, staerke: 20, defense: 40, magie: 10, ticks: 6, abwehr: { nah: 5, fern: 20, magie: 0 } },
     info: "Ein Wachtmann mit schwerer Armbrust. Er lädt langsam – aber er trifft.",
     drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [10, 22] }] }, { wurf: [{ g: "barren_eisen", chance: 15 }] }, { wurf: [{ g: "heiltrank", chance: 8 }] }, { wurf: [{ g: "@selten:Armbrust", chance: 100 / 128 }] }, ...WACHT_AMULETT] },
   /** Tjark Sölde: Anführer der Deserteure (E3, „besiegen“) – wie Rotmantel: Rundumschlag, ruft seine Leute, trinkt */
-  tjark: { name: "Tjark Sölde", stufe: 46, bild: "img/echtzeit/bandit.webp", hoehe: 128, lp: 220, tempo: 3.2, angriffswert: { nah: 55, fern: 0, magie: 0 }, abwehr: { nah: 55, fern: 50, magie: 35 }, r: 0.5, boss: true, wiederkehr: 600,
+  tjark: { name: "Tjark Sölde", stufe: 46, bild: "img/echtzeit/bandit.webp", hoehe: 104, lp: 220, tempo: 3.2, angriffswert: { nah: 55, fern: 0, magie: 0 }, abwehr: { nah: 55, fern: 50, magie: 35 }, r: 0.5, boss: true, wiederkehr: 600,
     angriff: { name: "Zweihänder", art: "nah", schaden: [1, 13], takt: 3, reich: 1.9, aushol: 0 },
     v2: { staerke: 95, geschick: 60, defense: 55, magie: 15, staerkeBonus: 6, ticks: 6, abwehr: { nah: -5, fern: 35, magie: 30 } /* #178: leichte Söldnerrüstung – schwach gegen Nahkampf */ },
     info: "Der Anführer der Deserteure. Einst ein guter Wachtmann, sagen sie in Grauwacht.",
@@ -485,13 +485,13 @@ Object.assign(MONSTER, {
     info: "Ein Skorpion mit glühendem Stachel. Wen er trifft, dem brennt das Gift noch lange in den Adern.",
     drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [14, 28] }] }, { wurf: [{ g: "giftdruese", chance: 30 }] }, { wurf: [{ g: "salz", chance: 25, anzahl: [1, 3] }] }, { wurf: [{ g: "@selten", chance: 100 / 200 }] }] },
   /** Karawanenräuber mit Säbel: Stufe 50, wie Banditen, flieht (Kanal-Lager) */
-  karawanenraeuber_saebel: { name: "Karawanenräuber", stufe: 50, bild: "img/echtzeit/bandit.webp", hoehe: 120, lp: 95, tempo: 3.4, angriffswert: { nah: 55, fern: 0, magie: 0 }, abwehr: { nah: 50, fern: 45, magie: 30 }, r: 0.4, fliehen: 0.25,
+  karawanenraeuber_saebel: { name: "Karawanenräuber", stufe: 50, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 95, tempo: 3.4, angriffswert: { nah: 55, fern: 0, magie: 0 }, abwehr: { nah: 50, fern: 45, magie: 30 }, r: 0.4, fliehen: 0.25,
     angriff: { name: "Säbel", art: "nah", schaden: [1, 11], takt: 2, reich: 1.6, aushol: 0 },
     v2: { staerke: 95, geschick: 70, defense: 50, magie: 10, ticks: 4, abwehr: { nah: 20, fern: 15, magie: 0 } },
     info: "Ein Räuber in Tüchern gegen den Sand, mit krummem Säbel. Wer die Karawanen überfällt, kennt keine Gnade – und läuft, wenn es eng wird.",
     drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [15, 30] }] }, { wurf: [{ g: "barren_splittereisen", chance: 12 }] }, { wurf: [{ g: "fisch_glutwels_roh", chance: 10 }] }, { wurf: [{ g: "@selten:Schwert", chance: 100 / 96 }, { g: "@episch:Schwert", chance: 100 / 800 }] }] },
   /** Karawanenräuber mit Bogen: Stufe 52, Fernkampf */
-  karawanenraeuber_bogen: { name: "Karawanenräuber", stufe: 52, bild: "img/echtzeit/bandit.webp", hoehe: 120, lp: 85, tempo: 3.2, angriffswert: { nah: 10, fern: 55, magie: 0 }, abwehr: { nah: 40, fern: 50, magie: 30 }, r: 0.4, fliehen: 0.25,
+  karawanenraeuber_bogen: { name: "Karawanenräuber", stufe: 52, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 85, tempo: 3.2, angriffswert: { nah: 10, fern: 55, magie: 0 }, abwehr: { nah: 40, fern: 50, magie: 30 }, r: 0.4, fliehen: 0.25,
     angriff: { name: "Wüstenbogen", art: "fern", schaden: [1, 11], takt: 2, reich: 6, aushol: 0 },
     v2: { fernkampf: 100, geschick: 40, staerke: 20, defense: 45, magie: 10, ticks: 4, abwehr: { nah: 5, fern: 20, magie: 0 } },
     info: "Ein Räuber mit Kurzbogen, das Gesicht hinter Tüchern. Er schießt aus dem Schatten der Kanalmauer.",
@@ -528,13 +528,13 @@ Object.assign(MONSTER, {
     info: "Eine Möwe mit der Spannweite eines Mannes. Sie stößt herab, wo jemand ihren Klippen zu nahe kommt.",
     drops: [{ wurf: [{ g: "splitter", chance: 60, anzahl: [2, 6] }] }, { wurf: [{ g: "federn", chance: 50, anzahl: [1, 3] }] }] },
   /** Strandräuber mit Säbel: Stufe 30, wie Banditen, Wrack und Klippenhöhlen (G1, G3) */
-  strandraeuber_saebel: { name: "Strandräuber", stufe: 30, bild: "img/echtzeit/bandit.webp", hoehe: 120, lp: 52, tempo: 3.2, angriffswert: { nah: 32, fern: 0, magie: 0 }, abwehr: { nah: 28, fern: 26, magie: 20 }, r: 0.4,
+  strandraeuber_saebel: { name: "Strandräuber", stufe: 30, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 52, tempo: 3.2, angriffswert: { nah: 32, fern: 0, magie: 0 }, abwehr: { nah: 28, fern: 26, magie: 20 }, r: 0.4,
     angriff: { name: "Säbelhieb", art: "nah", schaden: [1, 6], takt: 2.4, reich: 1.5, aushol: 0 },
     v2: { staerke: 40, geschick: 36, defense: 28, magie: 5, ticks: 4, abwehr: { nah: 10, fern: 5, magie: 0 } },
     info: "Was das Meer anspült, gehört ihnen – und was die Straße bringt, nehmen sie sich.",
     drops: [{ wurf: [{ g: "splitter", chance: 85, anzahl: [6, 15] }] }, { wurf: [{ g: "stamm_eibe", chance: 15 }] }, { wurf: [{ g: "erz_kupfer", chance: 8 }, { g: "erz_eisen", chance: 7 }] }, { wurf: [{ g: "@selten:Schwert", chance: 100 / 160 }] }] },
   /** Strandräuber mit Armbrust: Stufe 32, Fernkampf */
-  strandraeuber_armbrust: { name: "Strandräuber", stufe: 32, bild: "img/echtzeit/bandit.webp", hoehe: 120, lp: 48, tempo: 3.0, angriffswert: { nah: 10, fern: 36, magie: 0 }, abwehr: { nah: 24, fern: 32, magie: 20 }, r: 0.4,
+  strandraeuber_armbrust: { name: "Strandräuber", stufe: 32, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 48, tempo: 3.0, angriffswert: { nah: 10, fern: 36, magie: 0 }, abwehr: { nah: 24, fern: 32, magie: 20 }, r: 0.4,
     angriff: { name: "Bolzen", art: "fern", schaden: [1, 7], takt: 3, reich: 6, aushol: 0 },
     v2: { fernkampf: 55, geschick: 25, staerke: 15, defense: 28, magie: 5, ticks: 6, abwehr: { nah: 0, fern: 15, magie: 0 } },
     info: "Er hockt hinter Treibholz und wartet, bis jemand den Kopf hebt.",
@@ -589,13 +589,13 @@ Object.assign(MONSTER, {
     info: "Ein borstiger Keiler mit gelben Hauern. Er bricht durchs Unterholz wie ein Karren.",
     drops: [{ wurf: [{ g: "splitter", chance: 80, anzahl: [4, 9] }] }, { wurf: [{ g: "wildschweinfleisch", chance: 70 }] }, { wurf: [{ g: "leder_rau", chance: 20 }] }] },
   /** Wegelagerer mit Knüppel: Stufe 20, Südstraße, flieht */
-  wegelagerer_knueppel: { name: "Wegelagerer", stufe: 20, bild: "img/echtzeit/bandit.webp", hoehe: 120, lp: 40, tempo: 3.0, angriffswert: { nah: 20, fern: 0, magie: 0 }, abwehr: { nah: 18, fern: 16, magie: 12 }, r: 0.4, fliehen: 0.25,
+  wegelagerer_knueppel: { name: "Wegelagerer", stufe: 20, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 40, tempo: 3.0, angriffswert: { nah: 20, fern: 0, magie: 0 }, abwehr: { nah: 18, fern: 16, magie: 12 }, r: 0.4, fliehen: 0.25,
     angriff: { name: "Knüppel", art: "nah", schaden: [1, 4], takt: 2.4, reich: 1.5, aushol: 0 },
     v2: { staerke: 24, geschick: 20, defense: 18, magie: 1, ticks: 5, abwehr: { nah: 5, fern: 0, magie: 0 } },
     info: "Ein Mann mit einem Knüppel und schlechten Absichten. Wenn es eng wird, ist er schneller weg als gekommen.",
     drops: [{ wurf: [{ g: "splitter", chance: 85, anzahl: [5, 11] }] }, { wurf: [{ g: "brot", chance: 15 }, { g: "kleiner_heiltrank", chance: 8 }] }, { wurf: [{ g: "@selten", chance: 100 / 256 }] }] },
   /** Wegelagerer mit Schleuder: Stufe 22, Fernkampf, flieht */
-  wegelagerer_schleuder: { name: "Wegelagerer", stufe: 22, bild: "img/echtzeit/bandit.webp", hoehe: 120, lp: 36, tempo: 3.0, angriffswert: { nah: 6, fern: 22, magie: 0 }, abwehr: { nah: 14, fern: 20, magie: 12 }, r: 0.4, fliehen: 0.25,
+  wegelagerer_schleuder: { name: "Wegelagerer", stufe: 22, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 36, tempo: 3.0, angriffswert: { nah: 6, fern: 22, magie: 0 }, abwehr: { nah: 14, fern: 20, magie: 12 }, r: 0.4, fliehen: 0.25,
     angriff: { name: "Schleuderstein", art: "fern", schaden: [1, 4], takt: 2.6, reich: 5, aushol: 0 },
     v2: { fernkampf: 28, geschick: 15, staerke: 10, defense: 16, magie: 1, ticks: 5, abwehr: { nah: 0, fern: 5, magie: 0 } },
     info: "Er wirft Steine aus dem Gebüsch und rennt, sobald jemand auf ihn zukommt.",
