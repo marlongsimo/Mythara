@@ -195,11 +195,16 @@ for q in $QUELLEN; do
 done
 
 STAND="origin/$ZIEL"
-if [ "${#NEU[@]}" -gt 0 ]; then
+# Neu bauen auch ohne neue Quellzweige: wurde nach dem letzten Stand von echtzeit/ (gebautes Spiel) etwas an Client, Gemeinsamem, Welt oder Bauskript
+# gemergt (Pull-Requests nach feature/realtime-engine, Regel 8.12.), ist das gebaute Spiel veraltet. Ohne Änderung am Ergebnis gibt es keinen Commit.
+BAUEN=0
+LETZTER="$(git log -1 --format=%H "origin/$ZIEL" -- echtzeit 2>/dev/null || true)"
+if [ -n "$LETZTER" ] && git diff --name-only "$LETZTER" "origin/$ZIEL" -- realtime/client realtime/shared realtime/welt realtime/build.mjs 2>/dev/null | grep -q .; then BAUEN=1; echo "Gebautes Spiel ist älter als der Quelltext – wird neu gebaut"; fi
+if [ "${#NEU[@]}" -gt 0 ] || [ "$BAUEN" = 1 ]; then
   # Arbeitskopie nur mit dem, was zum Bauen nötig ist (die Figuren-Fabrik mit ihren großen Dateien bleibt außen vor)
   git sparse-checkout set realtime echtzeit img wiki   # img: die Formprüfung der Welt sieht nach, ob die Objektbilder da sind
   git checkout -q -B "$ZIEL" "origin/$ZIEL"
-  for q in "${NEU[@]}"; do
+  for q in ${NEU[@]+"${NEU[@]}"}; do
     if ! git merge -q --no-edit -m "Automatisch: Merge $q" "origin/$q"; then
       while IFS= read -r f; do
         if [[ "$f" =~ $ERZEUGT ]]; then git checkout -q --ours -- "$f"; git add -- "$f"
