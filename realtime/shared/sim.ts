@@ -23,6 +23,7 @@ import { JAGD_XP_MAL } from "./jagdxp";
 export const STREU_SUCHE = 12;
 import { PASSIVE, SEELENBRAND, type PassivId } from "./gegenstaende"; /* #151 */
 import { SPEZIAL, SPEZ_KOSTEN, SPEZ_PLUS, SPEZ_ALLE_S, SPEZ_GENAU, type SpezialId } from "./spezial"; /* Etappe 2 */
+import type { BossPhase } from "./boss";
 import { ansageFelder, phaseBei, INSTANZ_LEER, ANSAGE_VORLAUF, QUEST_STAERKE, BOSS_BEUTE_ANTEIL, STREIF_ANTEIL, SCHWAECHE, type BossFassung, type Ansage, type Ruf, type BossDef, type InstanzDef, type InstanzGegner } from "./boss";
 
 /** Max Hit × (1 + Bonus); der Bruchteil wird zur Chance auf +1 (sonst verpufft der Bonus bei kleinen Max Hits: 3 × 1,15 → 3) */
@@ -37,12 +38,15 @@ export type Eingabe =
   | { t: "modus" }                           // Kippschalter: zwischen erster und zweiter Waffe wechseln
   | { t: "halt" }
   | { t: "sprint"; an: boolean; wert?: number }  // Sprint an/aus (eigener Held, Kampfregeln v2); wert: Ausdauer in Prozent beim Betreten (nur einmal übernommen)
-  | { t: "spezial"; an: boolean }               // Etappe 2: Spezialangriff für den nächsten Angriff markieren (an) oder zurücknehmen
+  | { t: "spezial"; an: boolean }
+  | { t: "arbeit"; lv: number }                 // Etappe 2: ein Schlag für die Berufsphase eines Bosses in Reichweite (lv: Berufslevel, setzt der Server)               // Etappe 2: Spezialangriff für den nächsten Angriff markieren (an) oder zurücknehmen
   | { t: "neu" };
 
 interface Dauer { t: number; jeSek: number; von: number; art: "blut" | "gift" | "brand" }
 /** Boss-Baukasten: Stand eines Bosskampfes (Phase, Grundangriffe und Sekunden seit der letzten Ansage, benutzte Heilorte „Phase:Nr“, Beginn des Kampfes) */
-interface BossLauf { phase: number; angriffe: number; t: number; heil: Record<string, number>; seit?: number; /** Schweben bis zu dieser Simulationszeit */ schwebBis?: number; /** eingegraben bis (BossPhase.eingraben) */ grabBis?: number; /** #160: nach dem Sturzflug am Boden bis */ bodenBis?: number; /** #175: Schwächefenster bis */ schwachBis?: number; /** #178: Sekunden je Ansage nach sek (Index in der Phase) – jede hat ihren eigenen Zähler */ tJe?: Record<number, number> }
+/** Etappe 2: Reichweite (Felder) und Takt (s) der Schläge in der Berufsphase */
+export const ARBEIT_WEIT = 4, ARBEIT_TAKT = 1.5;
+interface BossLauf { /** Etappe 2: Berufsphase – offene Aufgaben und Schläge auf die laufende (BossPhase.aufgaben) */ aufgaben?: number; aufSchlag?: number; /** die Berufsphase, die diese Aufgaben gestellt hat (ein Treffer über die Grenze hinaus springt schon in die nächste Kampfphase) */ aufDef?: NonNullable<BossPhase["aufgaben"]>; phase: number; angriffe: number; t: number; heil: Record<string, number>; seit?: number; /** Schweben bis zu dieser Simulationszeit */ schwebBis?: number; /** eingegraben bis (BossPhase.eingraben) */ grabBis?: number; /** #160: nach dem Sturzflug am Boden bis */ bodenBis?: number; /** #175: Schwächefenster bis */ schwachBis?: number; /** #178: Sekunden je Ansage nach sek (Index in der Phase) – jede hat ihren eigenen Zähler */ tJe?: Record<number, number> }
 interface Spec { /** #151: der Nachhall selbst (löst keine Passive aus) */ nachhall?: boolean; grund: number; min?: number; /* Höchst- und Mindestschaden; ohne min: FAEHIG_MIN × grund */ art: Schadensart; flaeche?: boolean; wucht?: boolean; sicher?: boolean; mal?: number; untot?: number; nach?: string; /** Etappe 2: Spezialangriff dieses Treffers */ spezial?: SpezialId } // sicher: kein Trefferwurf (räumlich getroffen)
 /** #122/#130: Gegner weiter als so viele Felder von jedem Helden ruhen (werden nicht gerechnet); jeder Spieler sieht Wesen bis SICHT_WEIT Felder */
 /** #143 Streifgebiet: so weit (Felder) liegt das nächste Ziel höchstens, Pause dazwischen (s) */
@@ -75,7 +79,7 @@ export interface Wesen { cdS: number; ladeT: number; ladeX: number; ladeY: numbe
   /** Instanz (shared/boss.ts): die Kopie, zu der dieses Wesen gehört – es sieht und trifft nur Wesen derselben Kopie; welle: Nummer seiner Welle */ instanz?: string; welle?: number; /** #116: Schaden mal (Boss in der Quest-Kopie) */ schadenMal?: number; /** #160: Abwehr mal (Boss in der Quest-Kopie) */ abwehrMal?: number; /** aus den Gegnerplätzen der Welt (#130) */ gp?: boolean;
   /** vom Boss gerufen (Kennung des Bosses): kehrt nicht wieder; weg = verschwindet am Ende des Schritts */ helfer?: number; weg?: boolean; /** Folge.angriff (E3): erscheint einmal für einen Kampf, kehrt nicht wieder; einmalT: Zeit ohne Ziel */ einmal?: boolean; einmalT?: number;
   /** Boss-Baukasten: Stand des Kampfes; laufende Ansage (Rest in s, Felder, Angriff); Trinken am Heilort (Rest in s, Anteil des Lebens) */ boss?: BossLauf; ansage?: { t: number; felder: [number, number][]; a: Ansage; /** #175: wer bei der Ansage in der Gefahrenzone stand */ drin?: number[]; /** #178: Schaden während der Ansage (Unterbrechen) */ getroffen?: number }; trinkT?: number; trinkN?: number;
-  /** #102: unangreifbar bis (Simulationszeit: Flackern, Eingraben des Bosses); Flackern-Takt; eingegraben (Sand-Auftauchen, nicht im Zustand) und die laufende Ansage dazu */ weg0?: number; flackerT?: number; /** Heiler: Zeit seit dem letzten Heilen */ heilT?: number; vergraben?: boolean; auftauchen?: { t: number; x: number; y: number };
+  /** Etappe 2: nächster Schlag der Berufsphase frühestens */ arbeitBis?: number; /** #102: unangreifbar bis (Simulationszeit: Flackern, Eingraben des Bosses); Flackern-Takt; eingegraben (Sand-Auftauchen, nicht im Zustand) und die laufende Ansage dazu */ weg0?: number; flackerT?: number; /** Heiler: Zeit seit dem letzten Heilen */ heilT?: number; vergraben?: boolean; auftauchen?: { t: number; x: number; y: number };
   /** Stilwechsel (MonsterDef.stile): der laufende Stil und seine Zeit; Verkleidung: was der Held angelegt hat (setzt der Server, MonsterDef.friedlichMit) */ stil?: number; stilT?: number; angelegt?: string[];
   /** Türen: für diesen Helden gesperrte Felder (Rechenfelder x0, y0, x1, y1) mit Text; wann zuletzt gemeldet */ sperren?: { f: number[]; t: string }[]; sperrZ?: number;
   /** #212 Filmmodus: Statist eines Admins – keine Beute, keine XP, kein Sieg, zählt nirgends; tötet keinen Helden */ statist?: boolean;
@@ -84,7 +88,7 @@ export interface Geschoss { id: number; x: number; y: number; zielId: number; zx
 export type Ereignis = { a: "schaden"; id: number; n: number; art?: string } | { a: "null"; id: number } | { a: "block"; id: number } | { a: "heil"; id: number; n: number } | { a: "hieb"; id: number } | { a: "aushol"; id: number; t: number } | { a: "ep"; x: number; y: number; n: number; id?: number } | { a: "stufe"; id: number; s: number } | { a: "schleuse"; x: number; y: number } | { a: "auftauchen"; id: number; x: number; y: number } | { a: "blinzeln"; id: number; x: number; y: number } | { a: "aufstehen"; id: number; x: number; y: number } | { a: "laden"; id: number; x: number; y: number; r: number; t: number } | { a: "speien"; id: number; x: number; y: number; r: number } | { a: "anlegen"; id: number; t: number }
   /* Boss-Baukasten und Instanzen (shared/boss.ts): Felder leuchten t Sekunden vorher; neue Phase; trinkt/heilt; Boss besiegt (alle, die Schaden gemacht haben, Kampfdauer); Welle einer Kopie gefallen */
   | { a: "ansage"; id: number; name: string; felder: [number, number][]; t: number; /** #160: Bewegung des Modells */ b?: string } | { a: "bossphase"; id: number; nr: number; text?: string } | { a: "trinken"; id: number; t: number; text?: string }
-  | { a: "flackern"; id: number; t: number } | { a: "eingraben"; id: number; t: number } | { a: "boee"; id: number; t: number }
+  | { a: "aufgabe"; id: number; rest: number; text?: string } | { a: "arbeit"; besitzer: number; beruf: string; xp: number } | { a: "flackern"; id: number; t: number } | { a: "eingraben"; id: number; t: number } | { a: "boee"; id: number; t: number }
   | { a: "schweben"; id: number; t: number } | { a: "landen"; id: number; text?: string } | { a: "stil"; id: number; nr: number; name?: string; text?: string }
   | { a: "boss"; typ: string; ids: number[]; sek: number } | { a: "welle"; instanz: string; nr: number; fertig: boolean }
   | { a: "knall"; x: number; y: number; r: number; farbe: string } | { a: "erlegt"; typ: string; besitzer: number } | { a: "beteiligt"; typ: string; ids: number[]; x: number; y: number } | { a: "treffer"; typ: string; von: number; art: string } | { a: "beute"; x: number; y: number; besitzer: number; /** Gegenstand, Anzahl, Bedingung (nur wenn der Bezwinger sie erfüllt – prüft der Server) */ g: [string, number, string?][] } | { a: "tot"; id: number } | { a: "splitter"; x: number; y: number; n: number } | { a: "stoss"; id: number } | { a: "text"; id: number; t: string } | { a: "spezial"; id: number; s: SpezialId; anim: string } | { a: "ranken"; id: number; t: number } | { a: "bruch"; id: number; t: number };
@@ -283,8 +287,17 @@ export class Sim {
     if (!S || !S.v2) return D.v2; const k = w.typ + ":" + w.stil; let v = this.v2Cache.get(k); if (!v) { v = { ...(D.v2 || { ticks: 4, abwehr: { nah: 0, fern: 0, magie: 0 } }), ...S.v2 } as GegnerV3; this.v2Cache.set(k, v); } return v; }
   /** Schwebt dieser Boss gerade (BossPhase.schweben)? Dann erreicht ihn kein Nahkampf */
   schwebt(w: Wesen): boolean { return Boolean(w.boss && w.boss.schwebBis !== undefined && w.boss.schwebBis > this.zeit); }
+  /** Etappe 2 (Skilling-Bosse): ein Schlag für die Berufsphase des nächsten Bosses im Umkreis (ARBEIT_WEIT). Schläge einer Aufgabe = aufgerundet schlaege × (1 − lv ÷ 200), mindestens 1;
+   *  alle Helden im Umkreis zählen auf dieselbe Aufgabe; höchstens ein Schlag je ARBEIT_TAKT Sekunden. Berufs-XP je Schlag gehen als Ereignis an den Server. */
+  arbeiten(h: Wesen, lv: number): void {
+    if (!h.held || h.tot || (h.arbeitBis !== undefined && h.arbeitBis > this.zeit)) return;
+    for (const w of this.wesen) { const B = w.boss && !w.tot ? BOSSE[w.typ] : undefined; if (!B || !w.boss || !(w.boss.aufgaben || 0) || !this.gleich(h, w) || Math.hypot(w.x - h.x, w.y - h.y) > ARBEIT_WEIT) continue;
+      const A = w.boss.aufDef; if (!A) continue; h.arbeitBis = this.zeit + ARBEIT_TAKT; h.pfad = []; h.rx = 0; h.ry = 0;
+      w.boss.aufSchlag = (w.boss.aufSchlag || 0) + 1; this.ev.push({ a: "arbeit", besitzer: h.id, beruf: A.beruf, xp: A.xp });
+      if (w.boss.aufSchlag >= Math.max(1, Math.ceil(A.schlaege * (1 - lv / 200)))) { w.boss.aufSchlag = 0; w.boss.aufgaben = (w.boss.aufgaben || 1) - 1; this.ev.push(w.boss.aufgaben ? { a: "aufgabe", id: w.id, rest: w.boss.aufgaben } : { a: "aufgabe", id: w.id, rest: 0, ...(A.text ? { text: A.text } : {}) }); }
+      return; } }
   /** Gerade für alles unangreifbar (Flackern, eingegraben)? */
-  unangreifbar(w: Wesen): boolean { return Boolean(w.vergraben || (w.weg0 !== undefined && w.weg0 > this.zeit) || (w.boss && w.boss.grabBis !== undefined && w.boss.grabBis > this.zeit)); }
+  unangreifbar(w: Wesen): boolean { return Boolean(w.vergraben || (w.weg0 !== undefined && w.weg0 > this.zeit) || (w.boss && w.boss.grabBis !== undefined && w.boss.grabBis > this.zeit) || (w.boss && (w.boss.aufgaben || 0) > 0)); }
   /* ---------- Wind (#102): Böe mit Ansage, danach Fernkampf schwächer ---------- */
   /** liegt diese Stelle (Rechenfelder) im Wind-Gebiet? (setzt der Server nach shared/weltereignisse.ts) */
   windBei: (x: number, y: number) => boolean = () => false;
@@ -333,6 +346,7 @@ export class Sim {
     else if (e.t === "auto") { h.auto = e.an !== false; }
     else if (e.t === "halt") { h.pfad = []; h.zielId = 0; h.rx = 0; h.ry = 0; }
     else if (e.t === "sprint") { if (!h.ausdauer) return; if (!h.ausdauerDa && zahl(e.wert)) { h.ausdauer.wert = Math.max(0, Math.min(100, e.wert as number)); h.ausdauerDa = true; } h.ausdauer.setzen(e.an === true); }
+    else if (e.t === "arbeit") { if (zahl(e.lv)) this.arbeiten(h, Math.max(1, Math.min(200, Math.floor(e.lv as number)))); }
     else if (e.t === "spezial") { if (!this.spezialAn || !h.kw) return; h.spezMark = e.an === true && this.spezialBereit(h); }
     else if (e.t === "faehig") { if (h.kw) return; /* v1: keine Fähigkeiten */ if ((e.taste !== "q" && e.taste !== "e" && e.taste !== "r") || !zahl(e.x) || !zahl(e.y)) return; this.faehigkeit(h, e.taste, { x: e.x, y: e.y }); }
   }
@@ -718,6 +732,7 @@ export class Sim {
     const soll = Math.min(B.phasen.length - 1, phaseBei(B, w.lp / w.max));
     while (L.phase < soll) { L.phase++; L.tJe = {}; const N = B.phasen[L.phase]; this.ev.push(N.text ? { a: "bossphase", id: w.id, nr: L.phase, text: N.text } : { a: "bossphase", id: w.id, nr: L.phase }); if (N.ruf) this.rufen(w, N.ruf); L.angriffe = 0; L.t = 0;
       if (N.eingraben && N.eingraben > 0) { L.grabBis = this.zeit + N.eingraben; w.pfad = []; w.aushol = 0; this.ev.push({ a: "eingraben", id: w.id, t: N.eingraben }); }
+      if (N.aufgaben) { L.aufgaben = N.aufgaben.n; L.aufSchlag = 0; L.aufDef = N.aufgaben; } /* Etappe 2: Berufsphase */
       if (N.schweben && N.schweben > 0) { L.schwebBis = this.zeit + N.schweben; w.pfad = []; w.aushol = 0; this.ev.push({ a: "schweben", id: w.id, t: N.schweben }); } else L.schwebBis = undefined; }
     if (L.schwebBis !== undefined && L.schwebBis <= this.zeit) { L.schwebBis = undefined; const T = B.phasen[L.phase].landen; this.ev.push(T ? { a: "landen", id: w.id, text: T } : { a: "landen", id: w.id }); }
     const P = B.phasen[L.phase]; L.t += this.dt;

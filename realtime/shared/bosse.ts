@@ -13,6 +13,7 @@
  *   TUEREN: { id: "beutelager", feld: [10270, 9644, 10275, 9644], schalter: "beutelager_offen", zu: "Die Tür ist verschlossen. Jemand in der Wachstube hat den Schlüssel." }
  */
 import type { BossDef, InstanzDef, Tuer } from "./boss";
+import { etappeIrgendwo } from "./etappen";
 
 /* Phase 4 (#16, #60): Hauptmann Rotmantel laut doku/konzepte/phase-4.md – Rundumschlag alle 5 Angriffe, bei 50 % ruft er zwei Schläger, danach Rundumschlag alle 3 Angriffe.
    #178 (midgame-bosse.md): Schläger, schwach gegen Magie; eine Kernmechanik (Diener) – der Heiltrank am Thron fällt weg. */
@@ -199,3 +200,26 @@ for (const D of INSTANZEN) { const T = TOD_INSTANZ[D.id]; if (!T) continue; D.vo
 /* #190 Ankerholm: der Schwarze Ole – Mini-Boss für Einsteiger. Rundumschlag alle 4 Angriffe, vorher angesagt (zurücktreten), höchstens 2 Schaden bei 10 LP. */
 BOSSE.schwarzer_ole = { typ: "schwarzer_ole", art: "schlaeger", tod: "sicher", phasen: [
   { ab: 1, ansagen: [{ name: "Rundumschlag", alle: 4, felder: "rundum", schaden: [1, 2] }] } ] };
+
+/* ───────── Etappe 2: die Skilling-Bosse (doku/konzepte/skilling-bosse.md; Arenen: Region kernbaum_hain 12384…12415 × 9600…9631, bohrwurm_kaverne 12416…12447 × 9600…9631) ─────────
+   Kampfphasen wie jeder Boss, dazu Berufsphasen (BossPhase.aufgaben): unverwundbar, bis die Aufgaben mit dem Werkzeug erledigt sind. Die Lebensgrenzen der Berufsphasen
+   liegen knapp über der nächsten Kampfphase (0,7 / 0,35 → 0,69 / 0,34), damit der erste Treffer nach den Aufgaben die Kampfphase beginnt. Tod: sicher (die Bosse sind auch für Skiller).
+   Instanz je Spieler (Schalter „etappe2_arena“ = Etappe 2 in seiner Welt, server/src/quests.ts), in normaler Stärke. Platzhalter bis zu den Modellen des Nutzers. */
+if (etappeIrgendwo(2)) {
+  BOSSE.kernbaum = { typ: "kernbaum", art: "schlaeger", tod: "sicher", phasen: [
+    { ab: 1, ansagen: [{ name: "Wurzelpeitsche", alle: 4, felder: "linie", weite: 6, vorlauf: 3, schaden: [9, 15] }] },
+    { ab: 0.7, text: "Die Rinde verhärtet! Schlag die drei Rindenplatten ab.", aufgaben: { beruf: "holzfaellerei", n: 3, schlaege: 10, xp: 30, text: "Die Rinde splittert – der Kernbaum ist verwundbar." }, ansagen: [{ name: "Wurzelpeitsche", alle: 4, felder: "linie", weite: 6, vorlauf: 3, schaden: [9, 15] }] },
+    { ab: 0.69, text: "Faule Äste wachsen!", ansagen: [{ name: "Wurzelpeitsche", alle: 3, felder: "linie", weite: 6, vorlauf: 3, schaden: [9, 15] }, { name: "Astregen", sek: 6, felder: "ziel", weite: 1, vorlauf: 2, schaden: [8, 13] }] },
+    { ab: 0.35, text: "Er gräbt sich ein! Hack die Splitterwurzel durch.", aufgaben: { beruf: "holzfaellerei", n: 1, schlaege: 28, xp: 60, text: "Die Splitterwurzel ist durch – der Kernbaum taumelt." }, ansagen: [{ name: "Wurzelschlag", sek: 2.5, felder: "ziel", weite: 1, vorlauf: 2, schaden: [10, 16] }] },
+    { ab: 0.34, text: "Letzter Zorn!", hiebe: 1, ansagen: [{ name: "Blätterwirbel", sek: 5, felder: "ring", weite: 3, vorlauf: 3, schaden: [12, 18], deckung: true }, { name: "Wurzelpeitsche", alle: 3, felder: "linie", weite: 6, vorlauf: 2, schaden: [9, 15] }] } ] };
+  INSTANZEN.push({ id: "kernbaum_hain", name: "Der Hain des Kranken Kernbaums", feld: [12384, 9600, 12415, 9631], schalter: "etappe2_arena", questStaerke: { leben: 1, schaden: 1, abwehr: 1 },
+    gegner: [{ art: "kernbaum", x: 12400.5, y: 9614.5 }], text: "Der Hain schließt sich hinter dir. Die Bäume knarren, ohne dass Wind geht." });
+  BOSSE.bohrwurm = { typ: "bohrwurm", art: "schlaeger", tod: "sicher", phasen: [
+    { ab: 1, ansagen: [{ name: "Steinspucke", sek: 5, felder: "ziel", weite: 1, vorlauf: 3, schaden: [9, 15] }] },
+    { ab: 0.7, text: "Er rollt sich zusammen! Baue die vier Erzplatten ab.", aufgaben: { beruf: "bergbau", n: 4, schlaege: 9, xp: 30, text: "Der Erzpanzer ist offen – der Bohrwurm ist verwundbar." }, ansagen: [{ name: "Steinspucke", sek: 5, felder: "ziel", weite: 1, vorlauf: 3, schaden: [9, 15] }] },
+    { ab: 0.69, text: "Die Decke bröckelt! Such Deckung unter den Felsbögen.", ansagen: [{ name: "Einsturz", sek: 6, felder: "raum", vorlauf: 4, schaden: [10, 16], deckung: true }, { name: "Steinspucke", sek: 4, felder: "ziel", weite: 1, vorlauf: 2, schaden: [9, 15] }] },
+    { ab: 0.35, text: "Er gräbt sich ein! Folge den Erschütterungen und grabe ihn aus.", eingraben: 4, aufgaben: { beruf: "bergbau", n: 2, schlaege: 14, xp: 50, text: "Der Bohrwurm taucht wieder auf." }, ansagen: [{ name: "Erschütterung", sek: 3, felder: "ziel", weite: 1, vorlauf: 2, schaden: [10, 16] }] },
+    { ab: 0.34, text: "In die Enge getrieben!", ansagen: [{ name: "Rundumschlag", alle: 3, felder: "rundum", weite: 2, vorlauf: 2, schaden: [12, 18] }, { name: "Steinspucke", sek: 4, felder: "ziel", weite: 1, vorlauf: 2, schaden: [9, 15] }] } ] };
+  INSTANZEN.push({ id: "bohrwurm_kaverne", name: "Die Kaverne des Bohrwurms", feld: [12416, 9600, 12447, 9631], schalter: "etappe2_arena", questStaerke: { leben: 1, schaden: 1, abwehr: 1 },
+    gegner: [{ art: "bohrwurm", x: 12432.5, y: 9614.5 }], text: "Der Durchbruch bricht hinter dir zu. Etwas Großes mahlt durch den Fels." });
+}

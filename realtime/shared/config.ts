@@ -813,3 +813,24 @@ if (etappeIrgendwo(1)) for (const [art, g, n] of [["bandit_spaeher", "amulett_be
   ["rabenpriester_akoluth", "mondsichel", 250], ["rabenpriester_akoluth_speer", "mondsichel", 250], ["tjark", "eisenwacht_schildbogen", 200],
   /* mythisch (Freigabe 03.12.): wie die übrigen mythischen Boss-Drops 1 : 400 je Sieg */ ["oberster_rabenpriester", "federamulett", 400], ["tjark", "soeldnerring", 400]] as const) {
   const M = MONSTER[art]; if (!M) throw new Error("Etappe-1-Schmuck: Gegner fehlt " + art); M.drops = [...(M.drops || []), { nur: "etappe1", wurf: [{ g, chance: 100 / n }] }]; }
+
+/* ───── Etappe 2: die Skilling-Bosse (Konzept doku/konzepte/skilling-bosse.md, Beute KANON 03.12. / doku/konzepte/etappe2-werte.md §3–4) ─────
+   Niveau eines höheren Midgame-Bosses. Die Modelle baut der Nutzer: bis dahin der Platzhalter-Gegner. Erreichbar nur über die Arena-Zugänge der Welt (Stufe „etappe2“). */
+if (etappeIrgendwo(2)) {
+  MONSTER.kernbaum = { name: "Der Kranke Kernbaum", stufe: 55, bild: "img/echtzeit/bandit.webp", hoehe: 170, lp: 300, tempo: 2.2, angriffswert: { nah: 60, fern: 0, magie: 0 }, abwehr: { nah: 65, fern: 55, magie: 20 }, r: 1.2, boss: true, wiederkehr: 600,
+    angriff: { name: "Astschlag", art: "nah", schaden: [1, 15], takt: 2.5, reich: 2.4, aushol: 0 },
+    v2: { staerke: 100, geschick: 60, defense: 65, magie: 15, staerkeBonus: 25, ticks: 5, abwehr: { nah: 40, fern: 10, magie: -15 } /* schwach gegen Magie (Feuer gegen Holz) */ },
+    info: "Ein uralter Kernbaum mit einem Splitter in der Rinde. Er ist erwacht und wütet gegen alles, was eine Axt trägt.",
+    drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [80, 160] }] }, { wurf: [{ g: "stamm_kernbaum", chance: 100, anzahl: [4, 8] }] }, { wurf: [{ g: "stamm_weltenbaum", chance: 25, anzahl: [1, 3] }] }, { wurf: [{ g: "seelenlicht", chance: 30, anzahl: [1, 2] }] },
+      { wurf: [{ g: "magierrobe_episch", chance: 100 / 120 }, { g: "magierrock_episch", chance: 100 / 120 }, { g: "sternenszepter_episch", chance: 100 / 120 }] },
+      { wurf: [{ g: "magierrobe_legendaer", chance: 100 / 360 }, { g: "magierrock_legendaer", chance: 100 / 360 }, { g: "sternenszepter_legendaer", chance: 100 / 360 }] },
+      { wurf: [{ g: "waldmagier_robe", chance: 100 / 150 }, { g: "waldmagier_rock", chance: 100 / 150 }, { g: "waldgottstab", chance: 100 / 300 }] }] };
+  MONSTER.bohrwurm = { name: "Der Bohrwurm", stufe: 55, bild: "img/echtzeit/bandit.webp", hoehe: 160, lp: 300, tempo: 2.4, angriffswert: { nah: 60, fern: 0, magie: 0 }, abwehr: { nah: 70, fern: 60, magie: 45 }, r: 1.2, boss: true, wiederkehr: 600,
+    angriff: { name: "Schwanzhieb", art: "nah", schaden: [1, 15], takt: 2.5, reich: 2.4, aushol: 0 },
+    v2: { staerke: 100, geschick: 60, defense: 70, magie: 15, staerkeBonus: 25, ticks: 5, abwehr: { nah: 40, fern: -15, magie: 30 } /* schwach gegen Fernkampf (Augen und Panzerfugen) */ },
+    info: "Der Urahn aller Steinschlucker. Er frisst sich durch den Berg, und der Stollen der Bergmannszunft droht einzustürzen.",
+    drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [80, 160] }] }, { wurf: [{ g: "erz_splittereisen", chance: 100, anzahl: [5, 10] }] }, { wurf: [{ g: "erz_ureisen", chance: 25, anzahl: [2, 4] }] }, { wurf: [{ g: "barren_splittereisen", chance: 20, anzahl: [2, 4] }] },
+      { wurf: [{ g: "jaegerwams_episch", chance: 100 / 120 }, { g: "jaegerhose_episch", chance: 100 / 120 }, { g: "mondlangbogen_episch", chance: 100 / 120 }] },
+      { wurf: [{ g: "jaegerwams_legendaer", chance: 100 / 360 }, { g: "jaegerhose_legendaer", chance: 100 / 360 }, { g: "mondlangbogen_legendaer", chance: 100 / 360 }] },
+      { wurf: [{ g: "bergmann_jacke", chance: 100 / 150 }, { g: "bergmann_hose", chance: 100 / 150 }, { g: "steingolembogen", chance: 100 / 300 }] }] };
+}
