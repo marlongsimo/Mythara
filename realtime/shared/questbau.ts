@@ -118,6 +118,7 @@ export interface Folge {
   /** Gegenstände geben (vor dem Abschluss: Werkzeug, Ersatz – für den Lohn gibt es belohnung) */ geben?: Geben[];
   /** Gegenstände nehmen (fehlt einer, geht die Antwort nicht) */ nehmen?: { g: string; n?: number }[];
   /** wenn geben nichts zu geben hatte: diese Zeilen statt zeilen */ nichtsZuGeben?: Text[];
+  /** öffnet nach dem Gespräch ein Fenster im Browser (Lichtergrotte: „grotte“, Etappe 2) */ oeffne?: string;
   /** Figur wird Gegner (E3, Tjark): an ihrer Stelle erscheint dieser Gegner (config.ts) und greift den Spieler an; er kehrt nach dem Kampf nicht wieder.
    *  Die Figur tritt im Browser so lange beiseite (ANGRIFF_FIGUR_MS). Sein Tod meldet „erlegen“ wie jeder Gegner */ angriff?: string;
 }

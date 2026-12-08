@@ -88,7 +88,7 @@ const offen = new Map<string, { q: string; npc: string }>();
 const angriffe = new Map<string, { art: string; x: number; y: number }[]>();
 /** Wartende Angriffe dieses Spielers (Weltfelder) – danach leer */
 export function angriffeHolen(nutzer: string): { art: string; x: number; y: number }[] { const L = angriffe.get(nutzer); if (!L) return []; angriffe.delete(nutzer); return L; }
-export interface MotorAntwort { dialog?: QB.Dialog; zeilen?: QB.Zeile[]; ende?: boolean; fehler?: string; /** Kampf-XP (der Browser trägt sie nach) */ belohnung?: NonNullable<QB.Belohnung["xp"]>; splitter?: number; /** ein Teil des Lohns liegt am Boden */ amBoden?: boolean; /** Questpunkte für diesen Abschluss */ punkte?: number; /** #77: abgeschlossen, der Lohn dieser Quest wartet aufs Abholen */ abholen?: string; /** Folge.angriff: diese Figur ist jetzt ein Gegner (der Browser lässt sie beiseite treten) */ angriff?: string }
+export interface MotorAntwort { /** Folge.oeffne: der Browser öffnet dieses Fenster */ oeffne?: string; dialog?: QB.Dialog; zeilen?: QB.Zeile[]; ende?: boolean; fehler?: string; /** Kampf-XP (der Browser trägt sie nach) */ belohnung?: NonNullable<QB.Belohnung["xp"]>; splitter?: number; /** ein Teil des Lohns liegt am Boden */ amBoden?: boolean; /** Questpunkte für diesen Abschluss */ punkte?: number; /** #77: abgeschlossen, der Lohn dieser Quest wartet aufs Abholen */ abholen?: string; /** Folge.angriff: diese Figur ist jetzt ein Gegner (der Browser lässt sie beiseite treten) */ angriff?: string }
 /** Gehört die Figur zu einer Quest des Baukastens? */
 export const figurDa = (id: string): boolean => QUESTS.some((q) => q.figuren.some((f) => f.id === id));
 export function motorReden(sb: Sb, nutzer: string, id: string, wx: number | undefined, wy: number | undefined): MotorAntwort {
@@ -132,6 +132,7 @@ export async function motorAntworten(sb: Sb, nutzer: string, id: string, a: stri
     const F0 = q.figuren.find((x) => x.id === o.npc)!, bx = wo && Number.isFinite(wo.x) ? wo.x! : F0.x, by = wo && Number.isFinite(wo.y) ? wo.y! : F0.y; let boden = 0;
     const rein = (g: string, n: number): number => { const k0 = aufnehmen(sb, nutzer, g, n); if (k0 < n && bodenDazu(weltRegionBei(bx, by), bx, by, g, n - k0, nutzer, QUESTLOHN)) boden += n - k0; return n; };
     const r = geben(sb, nutzer, f.geben || [], k, rein); if (r.fehler) return { fehler: r.fehler }; neu = r.neu; if (boden) aus.amBoden = true;
+    if (f.oeffne) aus.oeffne = f.oeffne;
     if (f.angriff) { const F1 = q.figuren.find((x) => x.id === o.npc)!; angriffe.set(nutzer, [...(angriffe.get(nutzer) || []), { art: f.angriff, x: F1.x, y: F1.y }]); aus.angriff = F1.id; }
     const n = QB.nachFolge(q, s, f); if (n !== s) await setzen(sb, nutzer, q, n); }
   let zeilen = QB.folgeZeilen(q, o.npc, qStand(nutzer, q.id), f.geben && f.geben.length && !neu.length && f.nichtsZuGeben ? f.nichtsZuGeben : f.zeilen);

@@ -93,10 +93,11 @@ export const QUEST_LICHTER_WISSEN: QuestDef = {
       reden: [
         { wenn: { ...L, offen: ["liam"] }, zeilen: ["Agnes schickt dich? Dann bist du keiner, der nur Marken will. Gut.", LICHTERHUETER.texte.erklaerung[0], LICHTERHUETER.texte.erklaerung[1]], antworten: ["verstanden"] },
         { wenn: { ...L, alle: true }, zeilen: ["Du bist wieder draußen, und drinnen brennt noch Licht. Erzähl."], antworten: ["fertig"] },
-        { wenn: L, zeilen: [LICHTERHUETER.texte.erklaerung[2], LICHTERHUETER.texte.erklaerung[3]], antworten: ["tschuess"] },
-        { zeilen: [LICHTERHUETER.texte.gruss[2]], antworten: ["tschuess"] },
+        { wenn: L, zeilen: [LICHTERHUETER.texte.erklaerung[2], LICHTERHUETER.texte.erklaerung[3]], antworten: ["grotte", "tschuess"] },
+        { zeilen: [LICHTERHUETER.texte.gruss[2]], antworten: ["grotte", "tschuess"] },
       ],
       optionen: [
+        { id: "grotte", text: "Ich möchte zur Grotte (Eintritt, Kiste, Laden).", folge: [{ f: { oeffne: "grotte", zeilen: [LICHTERHUETER.texte.laden[0]] } }] },
         { id: "verstanden", text: "Ich bin bereit.", folge: [{ f: { erledige: ["liam"], zeilen: ["Dann geh. Und hör auf das Wasser – es sagt dir, wo das nächste Licht entsteht."] } }] },
         { id: "fertig", text: "Die Laternen brennen noch. Die Lichter sind ruhiger.", folge: [{ f: { abschluss: true,
           zeilen: ["Liam schließt die Augen und lauscht. Dann lächelt er.", LICHTERHUETER.texte.lore[1], "Hier, deine ersten Marken. Komm wieder, so oft du magst."] } }] },

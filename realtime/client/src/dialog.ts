@@ -7,7 +7,7 @@
 import { antworte, dialogZu } from "./welt";
 import type { Dialog, Zeile, Antwort } from "../../shared/questbau";
 
-type Nachricht = { npc: string; dialog?: Dialog; zeilen?: Zeile[]; ende?: boolean };
+type Nachricht = { oeffne?: string; npc: string; dialog?: Dialog; zeilen?: Zeile[]; ende?: boolean };
 /** Kopfbild zu einem Sprecher („Du“ = der eigene Held); die 3D-Welt setzt das (welt3d/quest3d.ts) */
 let bildnisFuer: (wer: string, npc: string) => Promise<string> = async () => "";
 export function bildnisseVon(f: typeof bildnisFuer): void { bildnisFuer = f; }
@@ -51,6 +51,7 @@ function zeichnen(): void {
   void bildnisFuer(wer, npcJetzt).then((u) => { if (u && schlange[0] === zeile && img.isConnected) img.src = u; }); }
 /** Eine Nachricht des Servers aufnehmen: Aussagen hinten an die Schlange, danach die Antworten (oder Ende) */
 function aufnehmen(m: Nachricht): void {
+  if (m.oeffne === "grotte") window.dispatchEvent(new CustomEvent("ez-grotte-oeffnen")); /* Liam: Fenster der Lichtergrotte (grotte.ts) */
   if (m.dialog) npcJetzt = m.npc;
   if (m.ende && !m.zeilen) { if (!wartet) { schliessen(); return; } }
   const eigene = wartet ? schlange.slice(0, 1) : []; wartet = false;

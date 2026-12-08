@@ -14,7 +14,7 @@ import { GROTTE_KARTE, GROTTE_QUELLEN, GROTTE_B, GROTTE_H, GROTTE_WASSER, grotte
 import { motorEreignis, qStand } from "./questmotor";
 import { lage } from "../../shared/questbau";
 import { LICHTER_WISSEN, QUEST_LICHTER_WISSEN } from "../../shared/quest_lichtergrotte";
-import { aufnehmen, anzahlVon, abgeben, bezahlen, berufXp, berufXpDazu, platzFuer, merkerHat, merkerDazu } from "./inventar";
+import { besitztIrgendwo, aufnehmen, anzahlVon, abgeben, bezahlen, berufXp, berufXpDazu, platzFuer, merkerHat, merkerDazu } from "./inventar";
 
 type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
 export interface GrotteSpieler { nutzer: string; gast: boolean }
@@ -94,6 +94,7 @@ export interface Wurf { g: string; n: number }
 /** Ein Beutewurf: Tabelle des Konzepts (Chancen je Wurf summieren sich auf 100 %: Erz 20, Holz 20, Fisch 18, Kräuter 14, Marken 12, Seelenlichter 8, Splitter 6, Splitterkern 1,8; der Rest ergibt Splitter) */
 export function kistenWurf(nutzer: string, r: () => number, level = grotteLevel(nutzer)): Wurf {
   const w = r() * 100, ziff = (a: number, b: number) => a + Math.floor(r() * (b - a + 1)); let acc = 0;
+  if (w >= 99.8 && !besitztIrgendwo(nutzer, "lichtschweif")) return { g: "lichtschweif", n: 1 }; /* 0,2 %: kosmetisch, nur einmal */
   const hit = (p: number) => (w < (acc += p));
   if (hit(20)) { const g = stufeFuer(nutzer, "bergbau", r); if (g) return { g, n: ziff(3, 8) }; }
   else if (hit(20)) { const g = stufeFuer(nutzer, "holzfaellerei", r); if (g) return { g, n: ziff(3, 8) }; }

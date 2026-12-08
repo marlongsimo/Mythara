@@ -64,4 +64,6 @@ G.grotteNachricht(sp, { tat: "kaufen", id: "lichtfunke" }); check(I.anzahlVon("a
 // Verteilung der Kiste
 { const z = new Map(); for (let i = 0; i < 4000; i++) { const w = G.kistenWurf("anna", rng, 60); z.set(w.g, (z.get(w.g) || 0) + 1); } const p = (g) => (100 * (z.get(g) || 0)) / 4000;
   check(p("lichtmarke") > 8 && p("lichtmarke") < 16 && p("splitter") > 3 && p("splitter") < 10, `Würfe: Marken ${p("lichtmarke").toFixed(1)} % (Soll 12), Splitter ${p("splitter").toFixed(1)} % (Soll 6)`); }
+{ const hoch = () => 0.9995, a = G.kistenWurf("anna", hoch, 60); check(a.g === "lichtschweif", "0,2 %: der Lichtschweif");
+  I.aufnehmen(sb, "anna", "lichtschweif", 1, false); const b = G.kistenWurf("anna", hoch, 60); check(b.g !== "lichtschweif", "wer ihn schon hat, bekommt ihn nicht noch einmal"); }
 console.log(f ? `\nLichtergrotte Server: ${f} FEHLER` : "\nLichtergrotte Server: alles in Ordnung"); process.exit(f ? 1 : 0);

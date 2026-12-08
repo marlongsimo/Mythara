@@ -35,7 +35,8 @@ function bauen(): void {
   wurzel = document.createElement("div"); wurzel.id = "ez-grotte"; document.body.appendChild(wurzel);
   cv = document.createElement("canvas"); leiste = document.createElement("div"); leiste.className = "leiste"; fenster = document.createElement("div"); fenster.className = "fenster"; meldung = document.createElement("div"); meldung.className = "meldung";
   cv.hidden = true; leiste.hidden = true; wurzel.append(fenster, leiste, cv, meldung);
-  knopf.onclick = () => { wurzel.classList.add("an"); ende = null; kisteText = ""; fehler = ""; befehl({ tat: "info" }); fensterZeigen(); };
+  const oeffnen = () => { wurzel.classList.add("an"); ende = null; kisteText = ""; fehler = ""; befehl({ tat: "info" }); fensterZeigen(); };
+  knopf.onclick = oeffnen; addEventListener("ez-grotte-oeffnen", oeffnen);
   const wahl = (e: PointerEvent) => { if (!g3) return; const w = g3.waehlen(e.clientX, e.clientY); if (!w) return; if (w.wisch !== undefined) befehl({ tat: "tippe", i: w.wisch }); else if (w.feld) befehl({ tat: "gehe", x: w.feld[0], y: w.feld[1] }); };
   wurzel.addEventListener("pointerdown", (e) => { if (g3 && e.target === g3.cv) wahl(e); });
   cv.addEventListener("pointerdown", (e) => { if (!karte || !stand) return; const r = cv.getBoundingClientRect(), z = cv.width / karte.b, px = ((e.clientX - r.left) / r.width) * cv.width, py = ((e.clientY - r.top) / r.height) * cv.height;
