@@ -17,7 +17,16 @@ const K = {
   bosse: [['Zwei neue Bosse.'], 104, 100], sand: [['Der Sandfürst'], 96, 96], turm: [['Der Turmmeister'], 96, 96], reise: [['Neue Wege.', 'Neuer Schmuck.'], 84, 88],
   gruender: [['Nur bis 31.12.:','Dein Gründer-Begleiter'], 80, 84], anmelden: [['Jetzt anmelden.'], 96, 96],
   waffen: [['Neue Waffen.'], 100, 100] };
+const HK = { hookboss: ['Schaffst du', 'diesen Boss?'], hookmagie: ['Magie bricht', 'jeden Boss.'], hookwelt: ['Eine Welt.', 'Ein Browser.'], hookruhe: ['Zeit zum', 'Abschalten.'], hookfuchs: ['Nur bis 31.12.:', 'Dein Fuchs!'] };
 for (const [fmt, w, h] of [['quer', 1920, 1080], ['hoch', 1080, 1920]]) {
+  for (const [n, z] of Object.entries(HK)) { const q = fmt === 'quer', top = q ? 90 : 300, hh = q ? 300 : 400, fz = q ? 120 : 132;
+    const p = await b.newPage({ viewport: { width: w, height: h } });
+    await p.setContent(`<html><head><style>${css(w, h)}</style></head><body><div class="s" style="background:radial-gradient(ellipse 85% ${hh}px at 50% ${top + hh / 2}px,rgba(0,0,0,.6),rgba(0,0,0,0))"></div><div class="box" style="top:${top}px;height:${hh}px"><div class="g" style="font-size:${fz}px;font-weight:800">${z.join('<br>')}</div></div></body></html>`);
+    await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200); await p.screenshot({ path: OUT + n + '-' + fmt + '.png', omitBackground: true }); await p.close(); }
+  for (const [n, gz] of [['cta', 'Jetzt kostenlos spielen'], ['cta2', 'Jetzt anmelden']]) { const q = fmt === 'quer';
+    const p = await b.newPage({ viewport: { width: w, height: h } });
+    await p.setContent(`<html><head><style>${css(w, h)}</style></head><body><div class="s" style="background:rgba(6,5,10,.68)"></div><div class="box" style="top:${q ? 100 : 420}px;height:${q ? 880 : 900}px"><img src="${LOGO}" style="width:${q ? 640 : 760}px;filter:drop-shadow(0 8px 30px rgba(0,0,0,.7))"><div class="g" style="font-size:${q ? 92 : 96}px;margin-top:40px;font-weight:800">${gz}</div><div class="w" style="font-size:${q ? 60 : 68}px;margin-top:28px;color:#ffe9b0">riftmere.de</div><div class="w" style="font-size:${q ? 34 : 38}px;margin-top:18px;opacity:.9">Direkt im Browser · kein Download</div></div></body></html>`);
+    await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300); await p.screenshot({ path: OUT + n + '-' + fmt + '.png', omitBackground: true }); await p.close(); }
   const q = fmt === 'quer', top = q ? 740 : 1000, hh = q ? 260 : 360;
   for (const [n, [z, fq, fh, sub]] of Object.entries(K)) {
     const p = await b.newPage({ viewport: { width: w, height: h } }); const fs_ = q ? fq : fh;

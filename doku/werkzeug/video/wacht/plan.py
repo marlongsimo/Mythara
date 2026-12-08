@@ -36,6 +36,23 @@ SHORTS = {
             ("waf4", "etappe1_waffen", "sichel", 3.6, 7, "sichel"), ("waf5", "riss", "weite", 24.0, 5, "ende")],
  "bosse": [("bos1", "etappe1_bosse", "sand_kampf", 4.6, 8, "sand"), ("bos2", "etappe1_bosse", "sand_auftritt", 1.0, 6, None), ("bos3", "etappe1_bosse", "turm_kampf", 3.6, 8, "turm"),
            ("bos4", "etappe1_bosse", "turm_auftritt", 1.0, 6, None), ("bos5", "riss", "weite", 24.0, 5, "ende")] }
+# Neue Shorts (Themen, Hook in den ersten Sekunden, klarer CTA am Ende); nur bestehende, bereits öffentliche Inhalte
+SHORTS2 = {
+ "boss": [("bo1", "grumhold", "film_hieb", 12.7, 5, "hookboss"), ("bo2", "grumhold", "ring", 8.0, 4, None), ("bo3", "grumhold", "fels", 9.0, 4, None), ("bo4", "grumhold", "nah", 13.0, 4, None),
+          ("bo5", "grumhold", "film_faellt", 23.2, 8, None), ("bo6", "grumhold", "totale", 3.0, 6, "cta")],
+ "magie": [("ma1", "rabe", "film_zauber", 3.0, 5, "hookmagie"), ("ma2", "rabe", "rundum", 12.0, 4, None), ("ma3", "rabe", "tief", 15.5, 4, None), ("ma4", "rabe", "erhebt", 8.4, 4, None),
+           ("ma5", "rabe", "film_faellt", 23.4, 8, None), ("ma6", "rabe", "totale", 1.0, 6, "cta")],
+ "welt": [("we1", "regionen", "", 14.0, 6, "hookwelt"), ("we2", "regionen", "", 0.0, 5, None), ("we3", "regionen", "", 7.0, 5, None), ("we4", "regionen", "", 21.0, 5, None), ("we5", "hauptstaedte", "", 20.0, 6, "cta")],
+ "ruhe": [("ru1", "angeln", "", 6.0, 6, "hookruhe"), ("ru2", "holz", "detail", 5.6, 4, None), ("ru3", "angeln", "", 14.0, 5, None), ("ru4", "holz", "aufstieg", 9.8, 8, None), ("ru5", "angeln", "", 18.0, 6, "cta")],
+ "fuchs": [("fu1", "fuchs_erscheinen", "", 2.5, 7, "hookfuchs"), ("fu2", "fuchs_abend", "", 4.0, 5, None), ("fu3", "fuchs_stein", "", 3.0, 5, None), ("fu4", "fuchs_schluss", "", 2.0, 8, "cta2")] }
+def jobs_hoch2():
+    J = []
+    for L in SHORTS2.values():
+        for (i, sz, sh, ab, nb, tx) in L:
+            j = {"szene": sz, "format": "hoch", "ui": 0, "fps": 30, "sek": beats(nb) + 0.4, "auf": 1.0, "ab": ab, "out": f"{OUT}/{i}-hoch"}
+            if sh: j["shot"] = sh
+            J.append(j)
+    return J
 def jobs_hoch():
     return [{"szene": sz, "format": "hoch", "ui": 0, "fps": 30, "sek": beats(nb) + 0.4, "auf": 1.0, "ab": ab, "shot": sh, "extra": "hfov=1.7", "out": f"{OUT}/{i}-hoch"} for L in SHORTS.values() for (i, sz, sh, ab, nb, tx) in L]
 def jobs(fmt, out, n):
@@ -47,7 +64,7 @@ def jobs(fmt, out, n):
     return J
 if __name__ == "__main__":
     if sys.argv[1] == "jobs":
-        fmt, out, n = sys.argv[2], sys.argv[3], int(sys.argv[4]); OUT = out; J = jobs_hoch() if fmt == "hoch" else jobs(fmt, out, n)
+        fmt, out, n = sys.argv[2], sys.argv[3], int(sys.argv[4]); OUT = out; J = (jobs_hoch2() if os.environ.get("NEU") else jobs_hoch()) if fmt == "hoch" else jobs(fmt, out, n)
         J.sort(key=lambda j: -j["sek"]); buckets = [[] for _ in range(n)]; last = [0] * n
         for j in J: k = last.index(min(last)); buckets[k].append(j); last[k] += j["sek"] + 15
         for k, b in enumerate(buckets): json.dump(b, open(f"{out}/jobs{k}.json", "w"), indent=1)
