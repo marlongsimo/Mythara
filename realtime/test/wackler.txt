@@ -10,4 +10,3 @@ holz-ui
 chat-schutz-ui
 e2-welt
 handel-ui   # 08.12.: einmal rot in der CI (Lauf zu e93ea9fa, 195 s unter Last: Bens Seite bekam die Anfrage nicht binnen 60 s), lokal 3× grün, in den 25 letzten Läufen sonst nie rot
-quest01-ui
