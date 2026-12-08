@@ -261,7 +261,7 @@
       for (const x of document.querySelectorAll("#welten .welt")) { const an = x === b; x.classList.toggle("an", an); x.setAttribute("aria-checked", String(an)); } };
     weltenZeigen(WELTEN_STANDARD);
     const weltenLaden = async () => { try { const { data } = db ? await db.auth.getSession() : { data: { session: null } }; const s = data && data.session;
-        const weiterP = new URLSearchParams(new URLSearchParams(location.search).get("weiter") || ""), ws = weiterP.get("server") || new URLSearchParams(location.search).get("server") || (window.RIFT_SERVER_ZIEL || "wss://mythara-echtzeit.onrender.com");
+        const weiterP = new URLSearchParams(new URLSearchParams(location.search).get("weiter") || ""), ws = weiterP.get("server") || new URLSearchParams(location.search).get("server") || (window.RIFT_SERVER_ZIEL || "wss://welt.riftmere.de/r1");
         const r = await fetch(ws.replace(/^ws/, "http").replace(/\/$/, "") + "/konto/welten", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + ((s && s.access_token) || "") }, body: "{}", signal: AbortSignal.timeout(6000) });
         const a = r.ok ? await r.json() : null; if (a && Array.isArray(a.welten) && a.welten.length) weltenZeigen(a.welten);
       } catch (e) { /* Server nicht erreichbar: Liste ohne Zahlen */ } };
@@ -280,7 +280,7 @@
       if (!pw) { info.textContent = "Bitte gib dein Passwort ein."; return; } if (!db) { info.textContent = "Keine Verbindung."; return; }
       info.textContent = "Wird gelöscht …"; $("#loesch").querySelector("button").disabled = true;
       try { const { data } = await db.auth.getSession(); const token = data.session && data.session.access_token;
-        const weiter = new URLSearchParams(new URLSearchParams(location.search).get("weiter") || ""), ws = weiter.get("server") || new URLSearchParams(location.search).get("server") || (window.RIFT_SERVER_ZIEL || "wss://mythara-echtzeit.onrender.com");
+        const weiter = new URLSearchParams(new URLSearchParams(location.search).get("weiter") || ""), ws = weiter.get("server") || new URLSearchParams(location.search).get("server") || (window.RIFT_SERVER_ZIEL || "wss://welt.riftmere.de/r1");
         const r = await fetch(ws.replace(/^ws/, "http").replace(/\/$/, "") + "/konto/loeschen", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + (token || "") }, body: JSON.stringify({ passwort: pw }) });
         const a = await r.json().catch(() => ({ ok: false, text: "Keine Antwort vom Server." }));
         if (!a.ok) { info.textContent = a.text || "Das hat nicht geklappt."; $("#loesch").querySelector("button").disabled = false; return; }
@@ -310,7 +310,7 @@
       else if (g === "update") { const k = $("#updatekarte"); k.hidden = false;
         let text = ""; try { text = sessionStorage.getItem("rift_update_text") || ""; } catch (e) { /* privat */ }
         const neu = (t) => { if (!t) return; const n = $("#ukneu"); n.hidden = false; n.innerHTML = "<b>Neu:</b> " + t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }; neu(text);
-        const weiterP = new URLSearchParams(new URLSearchParams(location.search).get("weiter") || ""), ws = weiterP.get("server") || new URLSearchParams(location.search).get("server") || (window.RIFT_SERVER_ZIEL || "wss://mythara-echtzeit.onrender.com");
+        const weiterP = new URLSearchParams(new URLSearchParams(location.search).get("weiter") || ""), ws = weiterP.get("server") || new URLSearchParams(location.search).get("server") || (window.RIFT_SERVER_ZIEL || "wss://welt.riftmere.de/r1");
         const url = ws.replace(/^ws/, "http").replace(/\/$/, "") + "/update";
         const fertig = () => { k.classList.add("fertig"); k.querySelector("h2").textContent = "Riftmere ist aktualisiert"; $("#ukstand").textContent = "Fertig – viel Spaß mit dem Neuen!"; const b = $("#ukspiel"); b.disabled = false; b.textContent = "Ins Spiel"; };
         const fragen = async () => { try { const r = await fetch(url, { signal: AbortSignal.timeout(6000) }); const a = r.ok ? await r.json() : null;
@@ -329,7 +329,7 @@
     $("#insspiel").onclick = async () => { if (fragt) return; fragt = true; const knopf = $("#insspiel"); knopf.setAttribute("aria-busy", "true");
       try { const { data } = db ? await db.auth.getSession() : { data: { session: null } }; const s = data && data.session;
         if (s && s.access_token && !(s.user && s.user.is_anonymous)) {
-          const weiterP = new URLSearchParams(new URLSearchParams(location.search).get("weiter") || ""), ws = weiterP.get("server") || new URLSearchParams(location.search).get("server") || (window.RIFT_SERVER_ZIEL || "wss://mythara-echtzeit.onrender.com");
+          const weiterP = new URLSearchParams(new URLSearchParams(location.search).get("weiter") || ""), ws = weiterP.get("server") || new URLSearchParams(location.search).get("server") || (window.RIFT_SERVER_ZIEL || "wss://welt.riftmere.de/r1");
           let geraet = ""; try { geraet = sessionStorage.getItem("rift_geraet") || ""; } catch (e) { /* privat */ }
           const r = await fetch(ws.replace(/^ws/, "http").replace(/\/$/, "") + "/konto/belegt", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + s.access_token }, body: JSON.stringify({ geraet }), signal: AbortSignal.timeout(5000) });
           const a = r.ok ? await r.json() : null;
