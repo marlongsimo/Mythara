@@ -1,0 +1,310 @@
+{
+ "schmied": {
+  "koerper": "mann",
+  "haut": 3,
+  "frisur": "kurz",
+  "haarfarbe": "#1e1a18",
+  "bart": "voll",
+  "teile": [
+   [
+    "hemd_kurz",
+    {
+     "farbe1": "#b8ab90",
+     "farbe2": "#8a7d66"
+    }
+   ],
+   [
+    "hose",
+    {
+     "farbe1": "#3e3428"
+    }
+   ],
+   [
+    "stiefel",
+    {
+     "leder": "#3a2416"
+    }
+   ],
+   [
+    "schuerze",
+    {
+     "farbe1": "#5a3a22"
+    }
+   ],
+   [
+    "guertel",
+    {
+     "leder": "#2a1a10",
+     "metall": "#9a9a9a"
+    }
+   ],
+   [
+    "armbaender",
+    {
+     "leder": "#2a1a10"
+    }
+   ]
+  ]
+ },
+ "marktfrau": {
+  "koerper": "frau",
+  "haut": 1,
+  "frisur": "zopf",
+  "haarfarbe": "#6b3f22",
+  "augen": "#4a6a3a",
+  "teile": [
+   [
+    "kleid",
+    {
+     "farbe1": "#8a3b2e",
+     "farbe2": "#e0d2b0"
+    }
+   ],
+   [
+    "schuerze",
+    {
+     "farbe1": "#e8e0cc"
+    }
+   ],
+   [
+    "schuhe",
+    {
+     "leder": "#4a2e1a"
+    }
+   ]
+  ]
+ },
+ "baeuerin": {
+  "koerper": "frau",
+  "haut": 4,
+  "frisur": "lang",
+  "haarfarbe": "#9a9590",
+  "teile": [
+   [
+    "hemd",
+    {
+     "farbe1": "#d8d0bc",
+     "farbe2": "#b0a890"
+    }
+   ],
+   [
+    "rock",
+    {
+     "farbe1": "#2f4a6a",
+     "farbe2": "#c8b070"
+    }
+   ],
+   [
+    "weste",
+    {
+     "farbe1": "#5a2a3a",
+     "metall": "#c8a040"
+    }
+   ],
+   [
+    "schuhe",
+    {
+     "leder": "#3a2416"
+    }
+   ],
+   [
+    "kopftuch",
+    {
+     "farbe1": "#b84a2a"
+    }
+   ]
+  ]
+ },
+ "wanderer": {
+  "koerper": "mann",
+  "haut": 0,
+  "frisur": "kurz",
+  "haarfarbe": "#c8a060",
+  "bart": "schnurr",
+  "teile": [
+   [
+    "tunika",
+    {
+     "farbe1": "#3f6a3a",
+     "farbe2": "#c8b46a"
+    }
+   ],
+   [
+    "hose",
+    {
+     "farbe1": "#6a4a2e"
+    }
+   ],
+   [
+    "stiefel",
+    {
+     "leder": "#4a2e1a"
+    }
+   ],
+   [
+    "guertel",
+    {
+     "leder": "#3a2416",
+     "metall": "#c8a040"
+    }
+   ],
+   [
+    "tasche",
+    {
+     "leder": "#6a4426"
+    }
+   ],
+   [
+    "hut",
+    {
+     "farbe1": "#5a4030",
+     "farbe2": "#8a2a22"
+    }
+   ],
+   [
+    "armbaender",
+    {
+     "leder": "#5a3a22"
+    }
+   ]
+  ]
+ },
+ "haendler": {
+  "koerper": "mann",
+  "haut": 2,
+  "frisur": "kurz",
+  "haarfarbe": "#3a2a1c",
+  "bart": "voll",
+  "teile": [
+   [
+    "tunika",
+    {
+     "farbe1": "#6a2a4a",
+     "farbe2": "#d8b860"
+    }
+   ],
+   [
+    "hose",
+    {
+     "farbe1": "#3a3040"
+    }
+   ],
+   [
+    "schuhe",
+    {
+     "leder": "#2a1a12"
+    }
+   ],
+   [
+    "weste",
+    {
+     "farbe1": "#2e4a3a",
+     "metall": "#d8b860"
+    }
+   ],
+   [
+    "guertel",
+    {
+     "leder": "#4a2a14",
+     "metall": "#d8b860"
+    }
+   ],
+   [
+    "tasche",
+    {
+     "leder": "#7a4a26"
+    }
+   ],
+   [
+    "hut",
+    {
+     "farbe1": "#2a2430",
+     "farbe2": "#b08a30"
+    }
+   ]
+  ]
+ },
+ "wache_dorf": {
+  "koerper": "mann",
+  "haut": 1,
+  "frisur": "kurz",
+  "haarfarbe": "#5a3a22",
+  "augen": "#3a4a5a",
+  "teile": [
+   [
+    "hemd",
+    {
+     "farbe1": "#7a7a80",
+     "farbe2": "#5a5a60"
+    }
+   ],
+   [
+    "hose",
+    {
+     "farbe1": "#3a3a3e"
+    }
+   ],
+   [
+    "stiefel",
+    {
+     "leder": "#2e2218"
+    }
+   ],
+   [
+    "weste",
+    {
+     "farbe1": "#2f4a7a",
+     "metall": "#c8c0a8"
+    }
+   ],
+   [
+    "guertel",
+    {
+     "leder": "#2a1a10",
+     "metall": "#b8b0a0"
+    }
+   ],
+   [
+    "kappe",
+    {
+     "metall": "#9a9aa0"
+    }
+   ]
+  ]
+ },
+ "liam": {
+  "koerper": "mann",
+  "haut": 0,
+  "frisur": "kurz",
+  "haarfarbe": "#d9d6cf",
+  "bart": "voll",
+  "teile": [
+   [
+    "tunika",
+    {
+     "farbe1": "#5f6a66",
+     "farbe2": "#46504c"
+    }
+   ],
+   [
+    "hose",
+    {
+     "farbe1": "#42484d"
+    }
+   ],
+   [
+    "stiefel",
+    {
+     "leder": "#3a2f27"
+    }
+   ],
+   [
+    "guertel",
+    {
+     "leder": "#2a1a10",
+     "metall": "#9a9a9a"
+    }
+   ]
+  ]
+ }
+}
