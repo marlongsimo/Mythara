@@ -56,13 +56,13 @@ try {
   const knopf = await anna.evaluate(() => [...document.querySelectorAll(".ez-aktionen button")].map((b) => b.textContent.trim()));
   check(knopf.some((t) => /Handeln/.test(t)), `Aktionsmenü bei Ben: „Handeln“ (${knopf.join(" · ")})`);
   await anna.evaluate(() => { const b = [...document.querySelectorAll(".ez-aktionen button")].find((x) => /Handeln/.test(x.textContent)); if (b) b.click(); });
-  await ben.waitForFunction(() => window.EZW.chat().some((c) => /Anna möchte mit dir handeln/.test(c.text || c)), null, { timeout: 20000, polling: 250 }).catch(() => {});
+  await ben.waitForFunction(() => window.EZW.chat().some((c) => /Anna möchte mit dir handeln/.test(c.text || c)), null, { timeout: 60000, polling: 250 }).catch(() => {});
   const a = await anna.evaluate(() => { const W = window.EZW.welt3d, b = W.spielerOrt("Ben"); return b ? Math.hypot(b.x - W.ort.x, b.y - W.ort.y) : 99; });
   check(await ben.evaluate(() => window.EZW.chat().some((c) => /Anna möchte mit dir handeln/.test(c.text || c))), `Anna läuft heran (${a.toFixed(1)} Felder) und fragt – Ben liest „Anna möchte mit dir handeln.“`);
   await ben.evaluate(() => window.EZW.welt3d.handeln("Anna"));
-  await anna.waitForSelector(".ez-handel", { timeout: 15000 }).catch(() => {}); await ben.waitForSelector(".ez-handel", { timeout: 5000 }).catch(() => {});
+  await anna.waitForSelector(".ez-handel", { timeout: 30000 }).catch(() => {}); await ben.waitForSelector(".ez-handel", { timeout: 30000 }).catch(() => {}); /* Bens Seite (SwiftShader, im Hintergrund) arbeitet die Nachrichten unter Last in Schüben ab: 5 s reichten in der CI nicht */
   check(await anna.evaluate(() => /Handel mit Ben/.test((document.querySelector(".ez-handel") || {}).textContent || "")) && await ben.evaluate(() => /Handel mit Anna/.test((document.querySelector(".ez-handel") || {}).textContent || "")), "bei beiden öffnet das Handelsfenster");
-  await ben.evaluate(() => document.querySelector(".ez-handel .nein").click());
+  await ben.evaluate(() => { const n = document.querySelector(".ez-handel .nein"); if (n) n.click(); });
   await anna.waitForFunction(() => !document.querySelector(".ez-handel"), null, { timeout: 10000, polling: 250 }).catch(() => {});
   check(await anna.evaluate(() => !document.querySelector(".ez-handel")) && await ben.evaluate(() => !document.querySelector(".ez-handel")), "Ben lehnt ab: das Fenster schließt sich bei beiden");
   check(fehlerSeite.length === 0, "Keine Fehler im Browser" + (fehlerSeite.length ? ": " + fehlerSeite.join(" | ") : ""));

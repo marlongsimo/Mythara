@@ -61,7 +61,7 @@ try {
   check(Math.abs(v[0] - 101) < 0.01 && v[1] === 100 && Math.abs(v[2] - 101.5) < 0.01 && v[3] === 100, `Vorausschau: 200 ms spät → +1 Feld bei 5 Feldern/s (${v[0]}), frisch → keine (${v[1]}), höchstens 300 ms (${v[2]}), im Stehen keine (${v[3]})`);
   /* laufen mit gebündelten Nachrichten */
   const r = await anna.evaluate(async () => { const W = window.EZW.welt3d, o = W.ort, x0 = o.x; let still = 0, n = 0, px = o.x, py = o.y; const t0 = performance.now();
-    await new Promise((ok) => { const f = () => { W.rx = 1; W.ry = 0; const d = Math.hypot(o.x - px, o.y - py); if (performance.now() - t0 > 800) { n++; if (d < 0.005) still++; } px = o.x; py = o.y; if (performance.now() - t0 > 5800) return ok(); requestAnimationFrame(f); }; requestAnimationFrame(f); });
+    await new Promise((ok) => { const f = () => { W.rx = 1; W.ry = 0; const d = Math.hypot(o.x - px, o.y - py); if (performance.now() - t0 > 800) { n++; if (d < 0.005) still++; } px = o.x; py = o.y; if (performance.now() - t0 > 5800 && (n >= 40 || performance.now() - t0 > 40000)) return ok(); /* mindestens 40 gezählte Bilder: auf einem langsamen Rechner (CI, SwiftShader) laufen in 5,8 s nur 25 */ requestAnimationFrame(f); }; requestAnimationFrame(f); });
     W.rx = 0; W.ry = 0; return { n, still, weit: +(o.x - x0).toFixed(1) }; });
   check(r.weit > 8, `Anna kommt voran (${r.weit} Felder in 5,8 s)`);
   check(r.n > 30 && r.still / r.n < 0.15, `kaum Stillstand trotz Nachrichten alle 250 ms: ${r.still} von ${r.n} Bildern still (${Math.round(100 * r.still / Math.max(1, r.n))} %)`);
