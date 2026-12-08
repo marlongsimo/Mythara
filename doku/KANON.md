@@ -611,3 +611,8 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
   - keine Zwischenmeldungen ohne neuen Inhalt
   - Bestätigungen nur, wenn nötig
   - die Leitstelle fasst nur Ergebnisse und Entscheidungen zusammen
+- **Rolle Video** (Nutzer 08.12., session_01TxcDgCwkYKcHDyZnrUAMiy, Sonnet): macht Trailer und Clips automatisch aus den schau-Szenen. Aufnahme parallel in der Cloud (Weg A, Ziel 10–20 Min), filmisch mit Nahaufnahmen.
+  - Hochkant für Shorts und TikTok: 15–45 s, Hook, große Texte.
+  - Quer für YouTube: Trailer 1,5–2,5 Min, Gameplay-Videos.
+  - Musik nur lizenzfrei. Veröffentlicht wird durch den Nutzer.
+  - Erster Auftrag: Teaser-Trailer Etappe 1 (Jagdaufträge, Nischenwaffen mit Spezialangriffen, Sandfürst und Turmmeister) plus 2–3 Hochkant-Clips.
