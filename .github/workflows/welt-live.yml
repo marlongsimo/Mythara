@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: write
+  actions: write # „Hetzner ausspielen“ anstoßen, wenn sich der Spielserver geändert hat
   checks: read   # Zweige nur mit grünem Lauf von „Tests“ zusammenführen (#22)
 
 concurrency:
@@ -46,6 +47,7 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_BUCKET: ${{ vars.R2_BUCKET }}
           ASSET_BASIS: ${{ vars.ASSET_BASIS }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}   # Cloudflare Pages „riftmere“ (Umzug 05.12.)
         run: |
           if [ -n "$QUELLEN_EINGABE" ]; then export QUELLEN="$QUELLEN_EINGABE"; fi
           bash .github/scripts/welt-live.sh

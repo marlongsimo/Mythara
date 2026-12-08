@@ -141,6 +141,29 @@ H
   echo "Cloudflare Pages: $n Dateien → $CF_PROJEKT"
 }
 
+# Spielserver auf dem eigenen Server (welt.riftmere.de) nachziehen (Wunsch des Nutzers 08.12.): Hat sich seit dem laufenden Stand etwas unter
+# realtime/server oder realtime/shared geändert, wird der Workflow „Hetzner ausspielen“ angestoßen. Reine Client-Änderungen lösen nichts aus,
+# der 15-Minuten-Lauf ändert also meist nichts. Der laufende Stand kommt aus der Gesundheitsabfrage des Servers („stand“ = Commit des letzten Ausspielens).
+# Fehler hier brechen die Pipeline nie ab (nur Warnung).
+SERVER_PFADE="realtime/server realtime/shared"
+SERVER_URL="${SERVER_URL:-https://welt.riftmere.de/r1/}"
+server_nachziehen() {  # $1 = Stand, der live sein soll
+  [ -n "${GH_TOKEN:-}" ] || { echo "Server: kein Token – nichts angestoßen"; return 0; }
+  local ziel live
+  ziel="$(git rev-parse "$1" 2>/dev/null)" || return 0
+  live="$(curl -fsS --max-time 15 "$SERVER_URL" 2>/dev/null | python3 -c 'import sys,json; print(json.load(sys.stdin).get("stand",""))' 2>/dev/null || true)"
+  if [ -z "$live" ]; then echo "::warning::Server: keine Antwort von $SERVER_URL – nichts angestoßen"; return 0; fi
+  if [ "${ziel:0:${#live}}" = "$live" ]; then echo "Server: schon auf $live"; return 0; fi
+  if full="$(git rev-parse -q --verify "$live^{commit}" 2>/dev/null)" && [ -z "$(git diff --no-renames --name-only "$full" "$ziel" -- $SERVER_PFADE)" ]; then
+    echo "Server: läuft $live, keine Server-Änderung bis ${ziel:0:8} – bleibt"; return 0; fi
+  echo "Server: läuft $live, neu ist ${ziel:0:8} mit Änderungen am Server – stoße „Hetzner ausspielen“ an"
+  if [ "${TROCKEN:-0}" = 1 ]; then echo "(trocken) Hetzner ausspielen $ziel"; return 0; fi
+  curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/${GITHUB_REPOSITORY:-marlongsimo/Mythara}/actions/workflows/hetzner-ausspielen.yml/dispatches" \
+    -d "{\"ref\":\"main\",\"inputs\":{\"quelle\":\"$ziel\",\"welten\":\"riftmere1 admin\"}}" >/dev/null \
+    || echo "::warning::Server: „Hetzner ausspielen“ ließ sich nicht anstoßen (Workflow auf main? Recht „actions: write“ im Workflow?)"
+}
+
 cd "$ARBEIT"
 if [ ! -d repo/.git ]; then git init -q repo; fi
 cd repo
@@ -198,6 +221,7 @@ if [ "${#NEU[@]}" -gt 0 ]; then
   pushen "HEAD:refs/heads/$ZIEL"
   STAND="HEAD"
 fi
+server_nachziehen "$STAND" || true
 
 # main: neue und geänderte Dateien aus echtzeit/, img/, UI/ und .github/scripts/ übernehmen – ohne Auschecken.
 # .github/scripts (#85): der Workflow läuft von main und liest dieses Skript dort. Dateien unter .github/workflows/ darf das Token der Pipeline nicht ändern (GitHub) – die bleiben Handarbeit.
