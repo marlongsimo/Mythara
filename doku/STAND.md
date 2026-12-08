@@ -5,10 +5,11 @@ Gepflegt von der Leitstelle. Zuletzt aktualisiert: **08.12.2026**. Ältere Absch
 ## Aktuell (08.12.2026)
 
 **Hosting und Pipeline (neu)**
-- **Hauptserver ist Hetzner (`welt.riftmere.de`).** Render ist nur noch Rückfall und wird stillgelegt; es darf nicht parallel in dieselbe Datenbank schreiben (Aufgabe offen, siehe unten).
+- **Hauptserver ist Hetzner (`welt.riftmere.de`).** Render ist pausiert (stillgelegt) und darf nicht parallel in dieselbe Datenbank schreiben.
 - **Ein Zielzweig:** `feature/realtime-engine`. Jeder Thread liefert per PR und merged bei grünen Tests selbst. Ein Merge zieht den Hetzner-Server nach, das gebaute Spiel geht automatisch nach `main` (Regeln: `CLAUDE.md`, Stand 08.12.).
 - Browser-Tests zählen für die Freigabe, wackelnde Tests stehen in `realtime/test/wackler.txt`.
-- Zuständigkeit: 3D-Modelle, Figuren, Animationen nur Thread „Figuren“. Welt, Kacheln, Karten nur Thread „Welt“. Andere Threads beauftragen diese beiden. Beide lesen vor der Arbeit `doku/uebergabe/figuren.md` bzw. `doku/uebergabe/welt.md`.
+- **Render ist pausiert (stillgelegt), Hetzner ist der einzige Server.**
+- Arbeitsaufteilung ab 08.12.: Figuren & 3D sowie Welt laufen als externe Fach-Chats über die Leitstelle. Die Threads „Figuren“ und „Welt“ ruhen. Modelle und Welt kommen per PR auf `feature/realtime-engine`, Sichtbares erst nach Julians Freigabe. Bedarf: kurzer Auftrag an Julian. Spieldaten (z. B. Gegner-Einträge) bekommen die Fach-Chats als fertigen Text. Übergaben: `doku/uebergabe/figuren.md`, `doku/uebergabe/welt.md`.
 
 **Heute (08.12.) umgesetzt**
 - Weltauswahl mit Spielerzahl je Welt, Admin-Welt für Admins sichtbar (#254). Online-Anzeige auf der App-Startseite entfernt.
@@ -24,7 +25,7 @@ Gepflegt von der Leitstelle. Zuletzt aktualisiert: **08.12.2026**. Ältere Absch
 
 **Noch zu erledigen**
 1. Etappe 1 „Die Wacht ruft“ live **Mo 14.12. 19:00** auf das Wort des Nutzers; bis dahin nur in der Admin-Welt (`ETAPPE1_WELTEN=admin`). Gesamttest 11.12. Wiki- und Newsfeed-Einträge erst zum Livegang.
-2. **Render stilllegen** bzw. nur noch weiterleiten (zwei Server dürfen nicht in dieselbe Datenbank schreiben). Aufgabe für den Server-Thread.
+2. Render: pausiert. Prüfen, dass es wirklich keine Merges mehr bekommt.
 3. Etappe 2 (Lichtergrotte, Ziel 30.12.): weiter zuerst nur in der Admin-Welt.
 4. OSRS-Takt: Feinschliff nach Rückmeldungen. Nutzer: Videoschnitt, Bogensehne am Handy prüfen.
 

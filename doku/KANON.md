@@ -603,10 +603,10 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - **Drop-Regel: höchstens drei Würfe je Beute-Tabelle** (Nutzer 07.12.): primär, sekundär, tertiär, keinen vierten. Waffen und Teile aus Etappe 1 kommen in einen der drei Würfe (z. B. in den der seltenen und epischen Teile), nicht als eigener Wurf. Sandfürst und Turmmeister folgen der Regel (drei Würfe, vier seltene und drei epische Teile). Die rund 42 älteren Gegner mit mehr als drei Würfen bleiben vorerst unverändert; ob sie angepasst werden, ist noch offen.
 
 ## Betrieb und Arbeitsweise (Nutzer, 08.12.2026)
-- **Hauptserver ist Hetzner** (`welt.riftmere.de`). Render ist nur noch Rückfall und wird stillgelegt oder nur noch weiterleiten; nie zwei Server gleichzeitig auf dieselbe Datenbank.
+- **Hauptserver ist Hetzner** (`welt.riftmere.de`). Render ist pausiert (stillgelegt), Hetzner ist der einzige Server; nie zwei Server gleichzeitig auf dieselbe Datenbank.
 - **Ein Zielzweig** `feature/realtime-engine`; Threads mergen bei grünen Tests selbst und liefern selbst aus. Julian wird nur bei Inhalt und Spielrichtung, Geheimnissen, Löschen und Store-Veröffentlichungen gefragt.
 - **Neues kommt zuerst nur in die Admin-Welt.** Normale Welten bleiben unberührt, bis Julian sie freigibt.
-- **Zuständigkeit:** 3D-Modelle, Figuren, Animationen (`fabrik/`, `img/figuren-*`, `img/objekte3d/`) macht nur der Thread „Figuren“. Welt, Kacheln, Minikarten, Weltkarte (`realtime/welt/`) macht nur der Thread „Welt“. Andere Threads beauftragen diese beiden. Beide lesen vor ihrer Arbeit `doku/uebergabe/figuren.md` bzw. `doku/uebergabe/welt.md` und nutzen die dort beschriebenen Pipelines weiter. Sie liefern per PR; Sichtbares kommt vorher als Vorschau zu Julian.
+- **Arbeitsaufteilung ab 08.12.:** Figuren & 3D sowie Welt laufen als externe Fach-Chats über die Leitstelle; die Threads „Figuren“ und „Welt“ ruhen. Ihre Arbeit kommt per PR auf `feature/realtime-engine`, Sichtbares erst nach Julians Freigabe. Wer Modelle oder Weltänderungen braucht, schreibt Julian einen kurzen Auftrag. Spieldaten (z. B. Gegner-Einträge) bekommen die Fach-Chats von Julian als fertigen Text. Übergaben: `doku/uebergabe/figuren.md`, `doku/uebergabe/welt.md`.
 - **Bosse und Beute:** höchstens drei Würfe (primär, sekundär, tertiär), orientiert an OSRS.
 - **Statusmeldung:** zwischen 5 und 23 Uhr alle zwei Stunden ein kurzes Update.
 - **Menschliche Gegner** haben Heldengröße, menschliche Bosse höchstens 2 m.
