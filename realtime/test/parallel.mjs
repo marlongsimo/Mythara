@@ -73,7 +73,7 @@ await new Promise((fertig) => {
         laufend.delete(x.t); writeFileSync(join(LOGS, x.t + ".log"), r.aus);
         const d = ((Date.now() - s) / 1000).toFixed(0).padStart(4); neu[x.t] = Math.round((Date.now() - s) / 1000);
         if (r.code === 0) console.log(`✓ ${x.t.padEnd(24)} ${d}s${r.wackler ? "  (wackelt: 2. Versuch grün)" : ""}`);
-        else { console.log(`✗ ${x.t.padEnd(24)} ${d}s`); console.log(r.aus.split("\n").slice(-40).join("\n")); fehler.push(x.t); }
+        else { console.log(`✗ ${x.t.padEnd(24)} ${d}s`); const zl = r.aus.split("\n"); const rot = zl.filter((z) => z.startsWith("✗")); if (rot.length) console.log("Rote Prüfungen:\n" + rot.join("\n")); console.log(zl.slice(-40).join("\n")); fehler.push(x.t); }
         weiter(); })(); }
   };
   weiter();
