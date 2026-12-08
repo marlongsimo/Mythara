@@ -1,6 +1,6 @@
 """Splittergnom v002 (Kapuze, Spitzhacke, Einzelteile; braucht ins.json neben roh_meshy.glb). Gegner aus einem rohen Meshy-Netz (nur Form, keine Farben, Bewegungen fehlen): skalieren, einfärben (Palette je Fläche nach Lage und Neigung), Gelenke setzen, automatische Gewichte.
-  <blender-python> lauf.py gegner_bau.py -- <roh.glb> <name> <hoehe_m> <ziel.blend>
-name: grabwaechter_neu | moosgrabwaechter. Die Gelenke stehen als Anteile der Gesamthöhe in SPEC (z = 0 Füße, x = Seite, − y = vorn).
+  <blender-python> lauf.py gnom2_bau.py -- <roh_meshy.glb> splittergnom <hoehe_m> <ziel.blend>      (ins.json aus inselkarte.py muss neben roh_meshy.glb liegen)
+Danach: lauf2.py <ziel.blend> gnom2_rig.py -- <rig.blend> (GEGNER=splittergnom LOS=0), dann export_npc.py. Vorgehen: VORGEHEN.md.
 Braucht die NPC-Baukasten-Skripte _skelett.py und _koerper.py (Ordner NPCZ, nur in der ZIP des Nutzers) für Skelett und automatische Gewichte."""
 import bpy, sys, os, json, math, random
 from mathutils import Vector
