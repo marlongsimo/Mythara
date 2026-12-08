@@ -23,6 +23,8 @@ QUER = [
  ("b3", "etappe1_bosse", "turm_auftritt", 0.0, 9, None),
  ("b4", "etappe1_bosse", "turm_kampf", 1.0, 13, "turm"),
  ("r1", "reise", "", 3.0, 10, "reise"),
+ ("f1", "fuchs_erscheinen", "", 3.0, 8, "gruender"),
+ ("f2", "fuchs_schluss", "", 2.0, 8, "anmelden"),
  ("z1", "riss", "weite", 24.0, 17, "ende"),
 ]
 def jobs(fmt, out, n):

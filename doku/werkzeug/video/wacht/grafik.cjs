@@ -15,6 +15,7 @@ const K = {
   wacht: [['Die Wacht ruft.'], 120, 112], jagd: [['Neue Jagdaufträge.'], 96, 96],
   sichel: [['Mondsichel'], 96, 96], speer: [['Wüstenwind'], 96, 96, 'Wirbelwind'], buch: [['Arkanum'], 96, 96, 'Arkan-Siegel'], bogen: [['Eisenwacht'], 96, 96, 'Eisenschuss'],
   bosse: [['Zwei neue Bosse.'], 104, 100], sand: [['Der Sandfürst'], 96, 96], turm: [['Der Turmmeister'], 96, 96], reise: [['Neue Wege.', 'Neuer Schmuck.'], 84, 88],
+  gruender: [['Nur bis 31.12.:','Dein Gründer-Begleiter'], 80, 84], anmelden: [['Jetzt anmelden.'], 96, 96],
   waffen: [['Neue Waffen.'], 100, 100] };
 for (const [fmt, w, h] of [['quer', 1920, 1080], ['hoch', 1080, 1920]]) {
   const q = fmt === 'quer', top = q ? 740 : 1000, hh = q ? 260 : 360;
