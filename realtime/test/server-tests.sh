@@ -172,6 +172,7 @@ TESTS=(
   zdelta
   spielerdelta
   film
+  adminziele
   etappe1-ausbau
   admin-stand
   admin-speicher
