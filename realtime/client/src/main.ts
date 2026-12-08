@@ -4,6 +4,7 @@
  */
 import "./adminspeicher"; /* ganz zuerst: in Riftmere Admin eigener Namensraum im lokalen Speicher (Migration 061) */
 import "./grotte"; /* Lichtergrotte (Etappe 2): Fenster und Draufsicht, nur wo der Server Etappe 2 meldet */
+import "./arbeitknopf"; /* Etappe 2: Schlag-Knopf der Berufsphase in Skilling-Bossen */
 import "./adminspielstand"; /* Riftmere Admin: Spielstand wählen und setzen (window.RIFT_ADMIN) */
 import "./etappenbrowser"; /* Etappen je Welt: Plätze, Weltobjekte, Quests nach der Nachricht des Servers */
 import "./uimass"; /* Maßstab der Oberfläche (Bildpunkte, --uz) */
