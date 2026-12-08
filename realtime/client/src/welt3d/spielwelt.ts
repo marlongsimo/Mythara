@@ -111,6 +111,7 @@ function bodenListe(): BodenDing[] { const j = performance.now(), alle = bodenAl
 import { GEGENSTAENDE, SELTENHEITEN } from "../../../shared/gegenstaende";
 import { gltfLader } from "./gltf";
 import { bildzeitStarten } from "../bildzeit";
+import { mitFilmPet } from "../filmansicht";
 import { filmmodusStart } from "../filmmodus"; /* #212 */
 import { adminMenueStart } from "../adminmenue"; /* #212: Spielstand der Admin-Welt */
 /** 3D-Modelle für Gegenstände am Boden (einmal laden, dann klonen) */
@@ -599,7 +600,7 @@ export class Spielwelt3D implements WeltKern {
     if (!f || !f.aufladen) return; const d = inventar().angelegtD, n = (d && d.waffe && d.waffe.ladungen) || 0; f.aufladen(n > 0, Math.min(1, n / 10)); }
   /* #170: das eigene Pet folgt dem Helden (inventar().petAktiv) */
   private meinPet: PetFigur | null = null;
-  private petSchritt(dt: number) { const id = inventar().petAktiv;
+  private petSchritt(dt: number) { const id = mitFilmPet(inventar().petAktiv);
     if (this.meinPet && this.meinPet.id !== id) { this.motor.szene.remove(this.meinPet.npc.gruppe); this.meinPet = null; }
     if (id && PETS[id] && !this.meinPet) { this.meinPet = new PetFigur(this.motor, id, this.ort.x, this.ort.y); this.motor.szene.add(this.meinPet.npc.gruppe); }
     if (this.meinPet) this.meinPet.schritt(dt, { x: this.ort.x, z: this.ort.y }); }
