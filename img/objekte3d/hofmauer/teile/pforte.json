@@ -1,0 +1,52 @@
+{
+ "name": "pforte",
+ "beschreibung": "Mauerstück mit kleiner Tür (0,9 × 1,9 m, Knoten pforte.tuer)",
+ "dreiecke": 50,
+ "dreiecke_je_knoten": {
+  "pforte": 42,
+  "pforte.tuer": 8
+ },
+ "einheit": "1 = 1 Feld = 1 m",
+ "raster_m": 2,
+ "kacheln": [
+  1,
+  1
+ ],
+ "koordinaten": "Blender: x rechts, y nach innen/hinten, z oben. Im glb (Y oben): x, y=z, z=-y. Vorderseite/außen (Zinnen) = -Y Blender = +Z glb.",
+ "ursprung": "Mitte der Grundfläche auf dem Boden",
+ "anschluesse": [
+  {
+   "punkt": [
+    -1,
+    0
+   ],
+   "hinweis": "offenes Mauerende auf der Kachelkante"
+  },
+  {
+   "punkt": [
+    1,
+    0
+   ],
+   "hinweis": "offenes Mauerende auf der Kachelkante"
+  }
+ ],
+ "kollision": {
+  "art": "rechteck",
+  "x": -1,
+  "y": -0.32,
+  "b": 2,
+  "h": 0.64,
+  "hinweis": "Blender-Koordinaten in Feldern"
+ },
+ "materialien": {
+  "stein": "kachelndes Mauerwerk, 128 px = 2 m, Bild „stein“",
+  "farben": "Farbtafel 8 Spalten, Bild „farben“: holz, holz_dunkel, metall, kappe, akzent, dach, schatten, kante"
+ },
+ "knoten": [
+  "pforte",
+  "pforte.tuer"
+ ],
+ "animation": {
+  "pforte_tuer": "Drehung um die Hochachse am Ursprung (Scharnier links)"
+ }
+}

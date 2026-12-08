@@ -869,18 +869,6 @@
       "shots": []
     },
     {
-      "id": "npc_vergleich",
-      "datei": "npc_vergleich.html",
-      "titel": "NPCs alt und neu (Vorschau)",
-      "beschreibung": "Vorschau zur Umstellung aller NPCs auf den neuen Baukasten: die schon umgestellten und 13 wichtige Questgeber, jeweils alt (links) und neu (rechts) auf einer Bühne mit Namen und Dreieckszahl; Kamera fährt an den Reihen entlang (Vorschau 07.12., zur Freigabe durch den Nutzer).",
-      "dauer": 60,
-      "art": "film",
-      "datum": "2026-12-07",
-      "quer": "npc_vergleich.html?auto=1&format=quer",
-      "hoch": "npc_vergleich.html?auto=1&format=hoch",
-      "shots": []
-    },
-    {
       "id": "montur",
       "datei": "montur.html",
       "titel": "Held in voller Montur",
