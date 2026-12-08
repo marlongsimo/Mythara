@@ -1,0 +1,105 @@
+{
+ "hinweis": "Lichtergrotte (lichtergrotte.py, Etappe 2): Region lichtergrotte als Instanz-Rechteck feld; Weltfelder. Eingang/Lichtkiste/Bankkiste/Liam stehen erst mit --eingang in der Welt.",
+ "region": "lichtergrotte",
+ "feld": [
+  12320,
+  9600,
+  12351,
+  9631
+ ],
+ "eingang_aktiv": true,
+ "eingang": {
+  "x": 6375,
+  "y": 6727.2
+ },
+ "draussen": {
+  "x": 6375,
+  "y": 6728.4
+ },
+ "ankunft": {
+  "x": 12336,
+  "y": 9621
+ },
+ "ausgang": {
+  "x": 12336,
+  "y": 9629.6
+ },
+ "liam": {
+  "x": 6378.0,
+  "y": 6728.6,
+  "blick": [
+   -1,
+   0
+  ]
+ },
+ "lichtkiste": {
+  "x": 6371.5,
+  "y": 6729.0
+ },
+ "bankkiste": {
+  "x": 6369.5,
+  "y": 6729.0
+ },
+ "bindesteine": [
+  {
+   "x": 12336,
+   "y": 9605.8
+  },
+  {
+   "x": 12328.5,
+   "y": 9610.5
+  },
+  {
+   "x": 12343.5,
+   "y": 9610.5
+  },
+  {
+   "x": 12336,
+   "y": 9616.5
+  }
+ ],
+ "laternen": [
+  {
+   "x": 12325.8,
+   "y": 9607.5
+  },
+  {
+   "x": 12346.2,
+   "y": 9607.5
+  },
+  {
+   "x": 12325.8,
+   "y": 9619
+  },
+  {
+   "x": 12346.2,
+   "y": 9619
+  },
+  {
+   "x": 12336,
+   "y": 9622.3
+  }
+ ],
+ "lichtfelder": [
+  [
+   12330.5,
+   9607.3,
+   12341.5,
+   9612.7
+  ]
+ ],
+ "irrwisch_start": [
+  {
+   "x": 12327.5,
+   "y": 9606.5
+  },
+  {
+   "x": 12344.5,
+   "y": 9606.5
+  },
+  {
+   "x": 12336,
+   "y": 9619.5
+  }
+ ]
+}

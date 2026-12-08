@@ -1,0 +1,34 @@
+{
+ "start": [
+  [
+   16,
+   21
+  ]
+ ],
+ "figuren": [],
+ "spawnzonen": [],
+ "ausgaenge": [],
+ "kollision": {
+  "sperren": [],
+  "freigeben": []
+ },
+ "interaktionen": [
+  {
+   "id": "lichtergrotte_ausgang",
+   "art": "eingang",
+   "x": 16,
+   "y": 29.6,
+   "radius": 2,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Hinaus ins Rabenmoor.",
+    "tat": "lichtergrotte_ausgang",
+    "knopf": "Hinaus",
+    "ziel": [
+     6375,
+     6728.4
+    ]
+   }
+  }
+ ]
+}
