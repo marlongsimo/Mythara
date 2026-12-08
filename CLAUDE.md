@@ -16,7 +16,7 @@ Stand der Regeln: 8.12.2026 (Rückkehr zu den Rollen-Chats). Ausführlicher: `do
 
 ## Mergen
 - **Nur die Integration mergt** auf `feature/realtime-engine`. Die anderen Rollen stellen PRs und melden sie der Integration.
-- **Bugfixe:** bei grünen Tests merged die Integration sofort.
+- **Bugfixe:** bei grünen Tests mergt die Integration sofort.
 - **Inhalte und Sichtbares** (neue Funktionen, Gegenstände, Gegner, Welt, Oberfläche): erst nach Vorschau und **Wort des Nutzers** – direkt oder über die Leitstelle.
 - Rot: erst reparieren. Tests nie überspringen, abschalten oder auskommentieren.
 - Wackelnde Tests (stehen in `realtime/test/wackler.txt`): die CI wiederholt sie bei Rot einmal. Ist der Lauf danach grün, ist der PR frei. Wackelt ein Test immer wieder, ist das ein eigener Fehler: reparieren oder mit kurzer Begründung in `wackler.txt` eintragen – nicht bei Julian um eine Ausnahme bitten.
