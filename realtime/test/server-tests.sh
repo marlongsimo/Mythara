@@ -170,6 +170,7 @@ TESTS=(
   fuer-die-wacht-welt
   reihenfolge
   zdelta
+  spielerdelta
   film
   etappe1-ausbau
   admin-stand

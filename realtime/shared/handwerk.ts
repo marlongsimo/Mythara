@@ -89,6 +89,7 @@ const r5 = (x: number) => (x >= 20 ? 5 * Math.round(x / 5) : Math.round(x));
 
 export interface Zutat { /** eine der Sorten (z. B. jedes Holz ab Eibe) */ g: string[]; n: number }
 export interface Rezept { id: string; station: StationId; ergebnis: string; level: number; zutaten: Zutat[]; xp: number; ticks: number; stufe: number; gruppe: string; /** nur mit dieser Quest (shared/quest03.ts) */ quest?: string; /** … oder mit einer dieser Quests (Süden #126: Eisenbänder auch für S4) */ auchQuest?: string[];
+  /** Gegenstand, der nach dem Herstellen in den Rucksack zurückkommt (Kochen mit Wasser: der leere Krug) */ zurueck?: string;
   /** Kochen: kann anbrennen – dann dieser Gegenstand, ohne XP (brennChance) */ verbrannt?: string;
   /** Kräuterkunde (#133): XP und Level dieses Berufs statt des Berufs der Werkstatt (Brauen am Kessel) */ beruf?: string;
   /** Fehlschlag statt Anbrennen: Grundchance auf Rezeptstufe und ab wie vielen Leveln darüber nie (Trüber Sud: 25 %, 20) */ brenn?: { grund: number; bis: number };
@@ -110,7 +111,7 @@ export const werkTat = (r: { station: StationId; gruppe: string; werkzeug?: stri
 export const MESSER = "messer";
 /** #221: Rucksack-Rezepte, bei denen a auf b benutzt wird – Zutat oder Werkzeug (Messer auf Stamm: alle Schnitzereien aus diesem Stamm; die Oberfläche lässt wählen) */
 export const rucksackRezepte = (a: string, b: string): Rezept[] => REZEPTE.filter((x) => x.station === "hand" && a !== b && [a, b].every((g) => x.werkzeug === g || x.zutaten.some((z) => z.g.includes(g))));
-const dazu = (r: Rezept) => { if (!REZEPTE.some((x) => x.id === r.id)) REZEPTE.push(r); };
+const dazu = (r: Rezept) => { if (r.station !== "brunnen" && r.zutaten.some((z) => z.g.includes("krug_wasser"))) r.zurueck = "krug"; /* der leere Krug kommt zurück */ if (!REZEPTE.some((x) => x.id === r.id)) REZEPTE.push(r); };
 
 /* Vorstufen */
 dazu({ id: "bogensehne", station: "werkbank", ergebnis: "bogensehne", level: 1, zutaten: [{ g: ["flachs"], n: 1 }], xp: SEHNE_XP, ticks: 2, stufe: 0, gruppe: "Sehne und Garn" });
