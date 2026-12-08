@@ -597,3 +597,9 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - **Tod je Welt** (Nutzer 07.12.): Auch in der Admin-Welt gibt es den Tod, mit derselben Regel wie in Riftmere 1, aber nur im Admin-Spielstand. Ein Todeshaufen gilt nur in der Welt, in der man gestorben ist. Er ist in anderen Welten weder sichtbar noch aufhebbar. Das gilt für alle Welten.
   - Umsetzung (Systeme 041a2bb59e): Beim Tod verlassen die fallenden Sachen sofort das Konto. Der Haufen liegt nur in der Welt des Todes. Dabei ist auch eine Doppelungslücke beim Weltwechsel behoben.
   - **Offen vor einer zweiten Welt auf eigenem Server:** Die Gerätesperre (ein Konto, ein Gerät) gilt heute nur je Server. Für mehrere Server braucht es eine kontoweite Sperre (Migration, Okay des Nutzers).
+
+## Arbeitsaufteilung ab 08.12.2026 (Nutzer)
+- **Entwicklungsabteilung = Claude-Code-Projekt** (chan_01UrgDuZs1hjJHCte5KvJpaJ): Code, Systeme, Oberfläche, Inhalte, Tests und Live. Ein Zielzweig feature/realtime-engine, Pull-Requests, Server auf Hetzner (welt.riftmere.de).
+- **Leitstelle (diese Sitzung) mit zwei externen Fach-Chats auf Opus:** Figuren & 3D (session_01TxcDgESXwAZpcE35R7ePiE) und Welt (session_01TxcDgCGDXB5iarBWHVLHjr). Aufträge zu Optik und Welt gehen über die Leitstelle. Die Fach-Chats melden an die Leitstelle und liefern per PR auf feature. Sichtbares wird nur nach Vorschau und Freigabe des Nutzers gemergt.
+- Projekt und Leitstelle können sich nicht direkt erreichen. Der Nutzer überträgt kurze Texte, die die Leitstelle fertig formuliert.
+- Die übrigen Rollen-Chats (Integration, Systeme, Oberfläche, Bugs, Quests, Konzept, App & Desktop) sind archiviert. Ihre Übergaben liegen unter doku/uebergabe/.
