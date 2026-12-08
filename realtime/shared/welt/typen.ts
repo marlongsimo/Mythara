@@ -213,6 +213,8 @@ export interface Interaktion {
   objekt?: string;
   abgleich: Abgleich;
   daten?: Record<string, unknown>;
+  /** Stadtstufen: beim Bau vom Objekt (objekt) übernommen oder selbst gesetzt – fehlt das Objekt für den Spieler, ist auch die Interaktion weg */
+  ausbau?: string; ausbau_bis?: string;
 }
 /** Wohin ein Ausgang führt */
 export type Reiseziel =

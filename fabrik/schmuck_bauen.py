@@ -12,7 +12,6 @@ Stücke (Wunsch des Nutzers über die Leitstelle, 02.12.):
   amulett_wacht                  „Amulett der Wacht“: Medaillon mit Wappen, Turm über drei Wellen
   federamulett                   mythisch: dunkles Amulett mit schwarzen Rabenfedern und violettem Splitter (ersetzt das alte Bild)
   soeldnerring                   mythisch: schwerer Siegelring aus dunklem Gold, gekreuzte Klingen, roter Stein (ersetzt das alte Bild)
-  ring_soeldner                  Söldnerring (Etappe 1, Drop von Tjark): dunkles Eisen, gekreuzte Klingen auf rotem Grund, glimmender Kratzer quer durchs Siegel
 
 getragen=1 (Amulette am Helden, Wunsch des Nutzers 02.12.) → img/objekte3d/schmuck/getragen/<id>.glb aus den Vorlagen des Nutzers
 (fabrik/assets/schmuck/<id>.glb, VORLAGEN: elf Amulette, gerigged mit Root/Chain/Pendant – Ruhehaltung, ohne Skelett). Die Kette läuft vom
@@ -204,32 +203,6 @@ def soeldnerring():
     for s in (-1, 1): kristall(0.16, 0.06, R, (s * 0.46, -0.5, 0.12), (math.pi / 2, 0, 0), seiten=5)
 
 
-def ring_soeldner():
-    """Söldnerring (mythisch, Drop von Tjark; Leitstelle 03.12.): schwerer Siegelring aus dunklem Eisen, im Siegel zwei gekreuzte Klingen aus hellem Stahl
-    auf dunkelrotem Grund, ein Kratzer quer durchs Siegel, der schwach rot glimmt (der gebrochene Eid des Söldners); Nieten auf dem Band."""
-    M = metall("schwarzeisen"); S = metall("silber"); D = metall("dunkelgold"); G = einfach("Siegel_Grund", (0.16, 0.03, 0.03), 0.2, 0.55)
-    K = bpy.data.materials.new("Kratzer"); K.use_nodes = True; bs = K.node_tree.nodes["Principled BSDF"]
-    bs.inputs["Base Color"].default_value = (0.05, 0.01, 0.01, 1); bs.inputs["Emission Color"].default_value = (1.0, 0.12, 0.05, 1); bs.inputs["Emission Strength"].default_value = 0.9
-    ring_t(0.62, 0.17, M, (0, 0, 0), flach=0.85, n=64, m=16)                                               # Band in der xy-Ebene
-    for k in range(9):                                                                                      # Nieten außen auf dem Band (gegenüber dem Siegel)
-        w = math.pi * (0.25 + 0.5 * k / 8); bpy.ops.mesh.primitive_uv_sphere_add(radius=0.045, segments=8, ring_count=5, location=(math.cos(w) * 0.78, math.sin(w) * 0.78, 0)); neu(bpy.context.object, S)
-    plan = bpy.data.objects.new("siegel", None); bpy.context.collection.objects.link(plan); plan.location = (0, -0.7, 0.15); plan.rotation_euler = (math.pi / 2 + 0.25, 0, 0)
-    stuecke = []
-    def an(o): o.parent = plan; stuecke.append(o); return o
-    an(zylinder(0.42, 0.17, M, (0, 0, 0), (0, 0, 0), n=8)); an(zylinder(0.35, 0.04, G, (0, 0, 0.075), (0, 0, 0), n=8))   # Platte (Achse = lokales z = Siegelseite) und roter Grund
-    for sgn in (-1, 1):                                                                                    # zwei gekreuzte Klingen: Klinge, Parierstange, Griff, Knauf
-        w = sgn * 0.7; c, sn = math.cos(w), math.sin(w)
-        def lage(t, h=0.11): return (sn * t, c * t, h)
-        an(quader((0.055, 0.46, 0.03), S, lage(0.05), (0, 0, -w)))
-        an(quader((0.17, 0.035, 0.035), S, lage(-0.19), (0, 0, -w)))
-        an(quader((0.035, 0.1, 0.035), D, lage(-0.25), (0, 0, -w)))
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.03, segments=8, ring_count=5, location=lage(-0.31)); an(neu(bpy.context.object, D))
-    an(quader((0.72, 0.03, 0.03), K, (0.0, 0.03, 0.135), (0, 0, 0.42)))                                    # der Kratzer quer durchs Siegel (über den Klingen)
-    bpy.context.view_layer.update()
-    for o in stuecke: mw = o.matrix_world.copy(); o.parent = None; o.matrix_world = mw
-    bpy.data.objects.remove(plan, do_unlink=True)
-
-
 def trollzahn():
     """Trollzahn-Amulett (T70): großer gelblicher Zahn, gebogen, mit eingeritzten Runen, an grober Lederschnur mit Wicklung"""
     h, r, n_r, n_s = 1.3, 0.22, 14, 16
@@ -268,7 +241,7 @@ for i, mt in enumerate(["kupfer", "schwarzeisen", "sterneisen", "splittereisen"]
 STUECKE["ring_kupfer"] = lambda: ring_stueck("kupfer", "gruen", 0)
 for i, mt in enumerate(["schwarzeisen", "sterneisen", "splittereisen"], 1):
     for art, f in ART_FARBE.items(): STUECKE[f"ring_{mt}_{art}"] = (lambda mt=mt, f=f, i=i: ring_stueck(mt, f, i))
-STUECKE["amulett_wacht"] = wacht; STUECKE["trollzahn_amulett"] = trollzahn; STUECKE["federamulett"] = federamulett; STUECKE["soeldnerring"] = soeldnerring; STUECKE["ring_soeldner"] = ring_soeldner
+STUECKE["amulett_wacht"] = wacht; STUECKE["trollzahn_amulett"] = trollzahn; STUECKE["federamulett"] = federamulett; STUECKE["soeldnerring"] = soeldnerring
 
 VORLAGEN = ["amulett_kupfer", "amulett_schwarzeisen", "amulett_sterneisen", "amulett_splittereisen", "amulett_wacht", "federamulett", "trollzahn_amulett",
             "amulett_berserker", "amulett_bernstein", "rabenanhaenger", "hafenanhaenger"]   # Vorlagen des Nutzers (02.12., gerigged: Root, Chain_01/02, Pendant …)

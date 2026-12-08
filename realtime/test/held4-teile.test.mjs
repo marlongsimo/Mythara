@@ -21,6 +21,7 @@ const T = (id, g = "mann") => { const G = GEGENSTAENDE[id]; return G && G.ebenen
 /* 1. jedes übersetzte Teil gibt es für beide Figuren (volle und Handy-Fassung) */
 const fehlt = [];
 for (const G of Object.values(GEGENSTAENDE)) for (const e of G.ebenen || []) for (const g of ["mann", "frau"]) {
+  if (/^amulett\./.test(e)) { const m = join(IMG, "../objekte3d/schmuck/getragen", e.slice(8) + ".glb"); if (g === "mann" && !existsSync(m)) fehlt.push(`${G.id} → objekte3d/schmuck/getragen/${e.slice(8)}.glb`); continue; } /* #234: Amulette nicht aus held4*.teile */
   const t = teilV4(e, V[g], G.seltenheit);
   for (const f of [`${t}.glb`, `${t}.mobil.glb`]) if (!existsSync(join(IMG, `held4${g}.teile`, f))) fehlt.push(`${G.id} → held4${g}.teile/${f}`);
 }

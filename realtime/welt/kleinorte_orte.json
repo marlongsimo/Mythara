@@ -60,8 +60,8 @@
    "name": "Brandstätte",
    "art": "ruine",
    "land": "Grenzland",
-   "x": 6568.0,
-   "y": 6559.0,
+   "x": 6561.6,
+   "y": 6567.5,
    "lesestelle": "ko_5_l",
    "besonders": false,
    "abseits": false,
@@ -84,8 +84,8 @@
    "name": "Rübenkreuz",
    "art": "schrein",
    "land": "Grenzland",
-   "x": 6377.6,
-   "y": 6500.4,
+   "x": 6376.6,
+   "y": 6500.1,
    "lesestelle": "ko_7_l",
    "besonders": false,
    "abseits": false,
@@ -108,8 +108,8 @@
    "name": "Hof am Dorfteich",
    "art": "hof",
    "land": "Grenzland",
-   "x": 6381.0,
-   "y": 6565.0,
+   "x": 6380.1,
+   "y": 6566.6,
    "lesestelle": "ko_9_l",
    "besonders": false,
    "abseits": false,
@@ -276,8 +276,8 @@
    "name": "Igelwarte",
    "art": "turm",
    "land": "Grenzland",
-   "x": 6454.0,
-   "y": 6580.2,
+   "x": 6455.4,
+   "y": 6578.9,
    "lesestelle": "ko_23_l",
    "besonders": false,
    "abseits": false,
@@ -300,8 +300,8 @@
    "name": "Spukhof",
    "art": "hof",
    "land": "Grenzland",
-   "x": 6441.1,
-   "y": 6501.8,
+   "x": 6443.5,
+   "y": 6488.2,
    "lesestelle": "ko_25_l",
    "besonders": false,
    "abseits": false,
@@ -409,7 +409,7 @@
    "art": "schrein",
    "land": "Grenzland",
    "x": 6388.9,
-   "y": 6750.5,
+   "y": 6750.7,
    "lesestelle": "ko_34_l",
    "besonders": false,
    "abseits": false,
@@ -3648,8 +3648,8 @@
    "name": "Plündererlager",
    "art": "banditen",
    "land": "Glutsande",
-   "x": 7018.3,
-   "y": 6699.7,
+   "x": 7018.0,
+   "y": 6700.0,
    "lesestelle": "ko_306_l",
    "besonders": false,
    "abseits": true,
@@ -3684,8 +3684,8 @@
    "name": "Im Dünental",
    "art": "ruine",
    "land": "Glutsande",
-   "x": 7181.9,
-   "y": 7061.2,
+   "x": 7183.7,
+   "y": 7059.3,
    "lesestelle": "ko_309_l",
    "besonders": false,
    "abseits": true,
@@ -3900,8 +3900,8 @@
    "name": "Sonnenruh",
    "art": "ruine",
    "land": "Glutsande",
-   "x": 7138.9,
-   "y": 6858.4,
+   "x": 7138.0,
+   "y": 6859.0,
    "lesestelle": "ko_327_l",
    "besonders": false,
    "abseits": false,
@@ -4620,8 +4620,8 @@
    "name": "Salzpferch",
    "art": "hirten",
    "land": "Glutsande",
-   "x": 7050.0,
-   "y": 7108.0,
+   "x": 7050.8,
+   "y": 7106.7,
    "lesestelle": "ko_387_l",
    "besonders": false,
    "abseits": false,
@@ -4968,8 +4968,8 @@
    "name": "Sonnenrast",
    "art": "lager",
    "land": "Ockerlande (Nord)",
-   "x": 6983.9,
-   "y": 7264.3,
+   "x": 6984.0,
+   "y": 7264.0,
    "lesestelle": "ko_416_l",
    "besonders": false,
    "abseits": false,
@@ -5232,8 +5232,8 @@
    "name": "Muschelmühle",
    "art": "muehle",
    "land": "Küste",
-   "x": 6170.0,
-   "y": 6871.1,
+   "x": 6165.0,
+   "y": 6870.9,
    "lesestelle": "ko_438_l",
    "besonders": false,
    "abseits": false,
@@ -5280,8 +5280,8 @@
    "name": "Kjells Hof",
    "art": "hof",
    "land": "Küste",
-   "x": 6127.3,
-   "y": 7002.0,
+   "x": 6124.2,
+   "y": 7005.0,
    "lesestelle": "ko_442_l",
    "besonders": false,
    "abseits": false,
@@ -5316,8 +5316,8 @@
    "name": "Wellenmühle",
    "art": "muehle",
    "land": "Küste",
-   "x": 6200.4,
-   "y": 7104.3,
+   "x": 6204.3,
+   "y": 7109.0,
    "lesestelle": "ko_445_l",
    "besonders": false,
    "abseits": false,
@@ -5340,8 +5340,8 @@
    "name": "Krabbenhof",
    "art": "hof",
    "land": "Küste",
-   "x": 6300.0,
-   "y": 7252.0,
+   "x": 6299.2,
+   "y": 7248.2,
    "lesestelle": "ko_447_l",
    "besonders": false,
    "abseits": false,
@@ -5460,8 +5460,8 @@
    "name": "Amaras Schrein",
    "art": "schrein",
    "land": "Süden/Westen",
-   "x": 6294.0,
-   "y": 7009.0,
+   "x": 6295.3,
+   "y": 7005.0,
    "lesestelle": "ko_457_l",
    "besonders": false,
    "abseits": false,
@@ -5568,8 +5568,8 @@
    "name": "Unterm Blätterdach",
    "art": "weiler",
    "land": "Süden/Westen",
-   "x": 6251.0,
-   "y": 7060.0,
+   "x": 6254.0,
+   "y": 7054.9,
    "lesestelle": "ko_466_l",
    "besonders": false,
    "abseits": false,
@@ -5616,8 +5616,8 @@
    "name": "Im Lianenwald",
    "art": "weiler",
    "land": "Süden/Westen",
-   "x": 6313.0,
-   "y": 7184.0,
+   "x": 6317.0,
+   "y": 7183.0,
    "lesestelle": "ko_470_l",
    "besonders": false,
    "abseits": false,
@@ -5712,8 +5712,8 @@
    "name": "Lager am Nebelbach",
    "art": "jaeger",
    "land": "Süden/Westen",
-   "x": 6385.0,
-   "y": 6946.4,
+   "x": 6385.1,
+   "y": 6946.3,
    "lesestelle": "ko_478_l",
    "besonders": false,
    "abseits": false,
@@ -5736,8 +5736,8 @@
    "name": "Tukanlager",
    "art": "jaeger",
    "land": "Süden/Westen",
-   "x": 6421.9,
-   "y": 6851.1,
+   "x": 6422.0,
+   "y": 6853.0,
    "lesestelle": "ko_480_l",
    "besonders": false,
    "abseits": false,
@@ -5748,8 +5748,8 @@
    "name": "Regenstein",
    "art": "stein",
    "land": "Süden/Westen",
-   "x": 6343.2,
-   "y": 6795.2,
+   "x": 6336.7,
+   "y": 6787.2,
    "lesestelle": "ko_481_l",
    "besonders": false,
    "abseits": false,
@@ -5844,7 +5844,7 @@
    "name": "Tukanwarte",
    "art": "turm",
    "land": "Süden/Westen",
-   "x": 6273.5,
+   "x": 6271.2,
    "y": 7146.7,
    "lesestelle": "ko_489_l",
    "besonders": false,
@@ -6528,7 +6528,7 @@
    "name": "Sturmkate",
    "art": "fischer",
    "land": "Hochlande",
-   "x": 6922.2,
+   "x": 6922.4,
    "y": 5951.0,
    "lesestelle": "ko_546_l",
    "besonders": false,
@@ -6996,8 +6996,8 @@
    "name": "Hochweiler",
    "art": "weiler",
    "land": "Hochlande",
-   "x": 7392.2,
-   "y": 5654.0,
+   "x": 7393.3,
+   "y": 5651.2,
    "lesestelle": "ko_585_l",
    "besonders": false,
    "abseits": false,
@@ -7428,8 +7428,8 @@
   [
    "Brandstätte",
    "Ruine",
-   6568.0,
-   6559.0
+   6561.6,
+   6567.5
   ],
   [
    "Moosschrein",
@@ -7440,8 +7440,8 @@
   [
    "Rübenkreuz",
    "Ort",
-   6377.6,
-   6500.4
+   6376.6,
+   6500.1
   ],
   [
    "Kiefernwarte",
@@ -7452,8 +7452,8 @@
   [
    "Hof am Dorfteich",
    "Gehöft",
-   6381.0,
-   6565.0
+   6380.1,
+   6566.6
   ],
   [
    "Nesselnest",
@@ -7536,8 +7536,8 @@
   [
    "Igelwarte",
    "Ort",
-   6454.0,
-   6580.2
+   6455.4,
+   6578.9
   ],
   [
    "Alkes Schrein",
@@ -7548,8 +7548,8 @@
   [
    "Spukhof",
    "Gehöft",
-   6441.1,
-   6501.8
+   6443.5,
+   6488.2
   ],
   [
    "Telses Schrein",
@@ -7603,7 +7603,7 @@
    "Bettlerschrein",
    "Ort",
    6388.9,
-   6750.5
+   6750.7
   ],
   [
    "Immes Turm",
@@ -9222,8 +9222,8 @@
   [
    "Plündererlager",
    "Lager",
-   7018.3,
-   6699.7
+   7018.0,
+   6700.0
   ],
   [
    "Am Rand der Glut",
@@ -9240,8 +9240,8 @@
   [
    "Im Dünental",
    "Ruine",
-   7181.9,
-   7061.2
+   7183.7,
+   7059.3
   ],
   [
    "Ziegenrast",
@@ -9348,8 +9348,8 @@
   [
    "Sonnenruh",
    "Ruine",
-   7138.9,
-   6858.4
+   7138.0,
+   6859.0
   ],
   [
    "Rußruh",
@@ -9708,8 +9708,8 @@
   [
    "Salzpferch",
    "Ort",
-   7050.0,
-   7108.0
+   7050.8,
+   7106.7
   ],
   [
    "Echsenlager",
@@ -9882,8 +9882,8 @@
   [
    "Sonnenrast",
    "Ort",
-   6983.9,
-   7264.3
+   6984.0,
+   7264.0
   ],
   [
    "Ockerruh",
@@ -10014,8 +10014,8 @@
   [
    "Muschelmühle",
    "Ort",
-   6170.0,
-   6871.1
+   6165.0,
+   6870.9
   ],
   [
    "Rifffeld",
@@ -10038,8 +10038,8 @@
   [
    "Kjells Hof",
    "Gehöft",
-   6127.3,
-   7002.0
+   6124.2,
+   7005.0
   ],
   [
    "Am Kliff",
@@ -10056,8 +10056,8 @@
   [
    "Wellenmühle",
    "Ort",
-   6200.4,
-   7104.3
+   6204.3,
+   7109.0
   ],
   [
    "Unterm Leuchtfeuer",
@@ -10068,8 +10068,8 @@
   [
    "Krabbenhof",
    "Gehöft",
-   6300.0,
-   7252.0
+   6299.2,
+   7248.2
   ],
   [
    "Am Strandhafer",
@@ -10128,8 +10128,8 @@
   [
    "Amaras Schrein",
    "Ort",
-   6294.0,
-   7009.0
+   6295.3,
+   7005.0
   ],
   [
    "Orchideennest",
@@ -10182,8 +10182,8 @@
   [
    "Unterm Blätterdach",
    "Ort",
-   6251.0,
-   7060.0
+   6254.0,
+   7054.9
   ],
   [
    "Kanoas Jagdhütte",
@@ -10206,8 +10206,8 @@
   [
    "Im Lianenwald",
    "Ort",
-   6313.0,
-   7184.0
+   6317.0,
+   7183.0
   ],
   [
    "Regenkreuz",
@@ -10254,8 +10254,8 @@
   [
    "Lager am Nebelbach",
    "Ort",
-   6385.0,
-   6946.4
+   6385.1,
+   6946.3
   ],
   [
    "Mangohof",
@@ -10266,14 +10266,14 @@
   [
    "Tukanlager",
    "Ort",
-   6421.9,
-   6851.1
+   6422.0,
+   6853.0
   ],
   [
    "Regenstein",
    "Ort",
-   6343.2,
-   6795.2
+   6336.7,
+   6787.2
   ],
   [
    "Mangobrunnen",
@@ -10320,7 +10320,7 @@
   [
    "Tukanwarte",
    "Ort",
-   6273.5,
+   6271.2,
    7146.7
   ],
   [
@@ -10662,7 +10662,7 @@
   [
    "Sturmkate",
    "Ort",
-   6922.2,
+   6922.4,
    5951.0
   ],
   [
@@ -10896,8 +10896,8 @@
   [
    "Hochweiler",
    "Ort",
-   7392.2,
-   5654.0
+   7393.3,
+   5651.2
   ],
   [
    "Rabenturm",

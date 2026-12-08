@@ -8,12 +8,14 @@
  * Stellen: Ankunft zwei Felder südlich des Steins (Welt 02.12.: die Steine stehen etwas außerhalb der Orte an der Hauptstraße, Vorgabe des Nutzers; die Steine setzt Welt ab Fr 4.12. als Weltobjekte). Ohne Stelle und „später“ (Sandwaage) gesperrt.
  * Schalter: SPLITTERNETZ_AN (Ausgabe) bzw. Server-Umgebung SPLITTERNETZ=an/aus – solange aus, gelten die alten Wegstein-Ziele.
  */
+import { teilAn } from "./etappen";
 import type { Bed } from "./questbau";
 import { B1_ID, STEINHAG_QUEST } from "./wegstein";
 import { ETAPPE1_AN } from "./etappe1";
+import { stadtDazu } from "./stadtstufen";
 
 export const SPLITTERNETZ_AN = ETAPPE1_AN;
-export const splitternetzAn = (env?: string): boolean => (env === "an" ? true : env === "aus" ? false : SPLITTERNETZ_AN);
+export const splitternetzAn = (env?: string, welt?: string): boolean => teilAn(1, env, welt); /* Etappen je Welt (etappen.ts); SPLITTERNETZ_AN bleibt der Standard der Ausgabe */
 /** Preis fürs Binden am Stein (Splitter) */
 export const STEIN_PREIS = 250;
 /** So nah muss man am Stein stehen, um ihn zu binden (Felder) */
@@ -66,3 +68,6 @@ export function bindenPruefen(z: Splitterstein | undefined, wo: { x?: number; y?
   if (wo.x === undefined || wo.y === undefined || Math.hypot(wo.x - z.x!, wo.y - z.y!) > STEIN_WEIT) return "Geh näher an den Splitterstein.";
   if (splitter < STEIN_PREIS) return `Zum Binden brauchst du ${STEIN_PREIS} Splitter.`;
   return null; }
+/* Stadtstufen je Stein (Welt 07.12., claude/etappe1-welt): ausbau „splitterstein_<id>“ zeigt sich, sobald der Stein für den Spieler frei ist (gebunden, Quest oder Übergang),
+   ausbau_bis „splitterstein_<id>“ verschwindet dann. Den Schalter „splitterstein_<id>“ beantwortet der Browser mit steinFreiStand (splitternetzfrei.ts) */
+for (const z of SPLITTERSTEINE) stadtDazu({ id: "stein_" + z.id, name: z.name, stufen: [{ id: z.id + "_offen" }, { id: steinMerker(z.id), schalter: steinMerker(z.id) }] });

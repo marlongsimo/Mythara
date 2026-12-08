@@ -152,7 +152,452 @@ Zuletzt aktualisiert: 26.11.2026.
 - **Feste Live-Zeiten** (3:00 und 16:00 Uhr deutscher Zeit, 15-Minuten-Countdown im Spiel, Bugfixes jederzeit) – Vorlage in #96 (geschlossen, „für später“).
 - Kutschennetz zwischen den Großstädten · Handelskontor (`doku/konzepte/handelskontor.md`) · Splitterinsel
 
-- **Einsteiger-Insel „Ankerholm“** (28.11., abgesegnet; `doku/konzepte/einsteiger-insel.md`): Ablauf für neue Accounts: Registrierung → Heldeneditor **nur Aussehen** (die Waffenwahl entfällt) → Quest „Gestrandet auf Ankerholm“ (~12 min, 8 Schritte: Holz, Erz/Schmelzen/Schmieden, Fischen/Kochen, drei Übungspuppen je eine Kampfart, Plünderer + Mini-Boss „Schwarzer Ole“) → im Abschlussfenster einen **Trainingssatz wählen** (Nah/Fern/Magie; die anderen verkauft Brann Hackebeil günstig) → **sofortige Ankunft am Anleger der Waldmark**, dort beginnt Quest 1. Die Insel ist **gemeinsam** für alle, der Fortschritt zählt je Spieler. **Pflicht nur für neue Figuren**; bestehende Figuren besuchen sie vorerst nicht. Die Insel ist **nicht** Teil der Schiffslinien.
+- **Einsteiger-Insel „Ankerholm“** (28.11., abgesegnet; `doku/konzepte/einsteiger-insel.md`): Ablauf für neue Accounts: Registrierung → Heldeneditor **nur Aussehen** (die Waffenwahl entfällt) → Quest „Gestrandet auf Ankerholm“ (~12 min, 8 Schritte: Holz, Erz/Schmelzen/Schmieden, Fischen/Kochen, drei Übungspuppen je eine Kampfart, Plünderer + Mini-Boss „Schwarzer Ole“) → im Abschlussfenster einen **Trainingssatz wählen** (Nah/Fern/Magie; die anderen verkauft Brann Hackebeil günstig) → **sofortige Ankunft am Anleger der Waldmark**, dort beginnt Quest 1. Die Insel ist **gemeinsam** für alle, der Fortschritt zählt je Spieler. **Pflicht nur für neue Figuren**; bestehende Figuren besuchen sie vorerst nicht. Die Insel ist **nicht** Teil der Schiffslinien. **Ankunft (28.11., #191):** Es gibt keinen Anleger. Man legt auf der Seeschwalbe ab, dann folgt ein Bildwechsel (Abblende), und man steht direkt in der Waldmark. Dort ist kein Schiff und kein Steg zu sehen. **Keine Begrüßung bei der Ankunft:** Die Erklärung kommt vorher auf der Insel. Telse sagt beim Ablegen, dass man jetzt in die Waldmark gebracht wird, um die Welt zu erkunden. In der Waldmark steht man einfach da, und die erste Quest spricht einen an. Hagan übernimmt dort keinen Ankerholm-Abschluss. **Zählt nicht als Quest** (28.11.): Die Einsteiger-Quest ist nur wie eine Quest aufgebaut. Sie bringt keine Questpunkte und steht nicht im Questbuch, in Zählern, Erfolgen oder Ranglisten. Es gibt keine „Quest angenommen/erledigt“-Meldungen. Den Fortschritt zeigt die Einsteiger-Hilfe. Das Abschlussfenster für die Satzwahl heißt „Bereit zum Ablegen“, nicht „Quest abgeschlossen“.
+
+- **Kleinorte Schritt 2 – Ockerlande** (28.11., Skizze `welt/plaene/kleinorte_schritt2.png`, Welt 440f3504): freigegeben, wie skizziert. Es gibt 5 Siedlungen (Rotbucht als Hafenstadt, die Dörfer Tonbrenn und Schneerast, die Ruine Wacht am Weißen Ende, ein Karawanenlager) und 126 Kleinorte im Abstand von 44–70 Feldern. **Die Siedlungen kommen zuerst.** Bedingung: Die bestehenden Ockerlande-Quests (Block I) müssen danach weiter passen, also Wege, Stellen, Figuren und Tests.
+
+- **Skilling-Orte ausdünnen (vorgemerkt, 28.11.):** Zu viele Arbeitsstellen (Holz, Erz, Fisch …) liegen dicht beieinander. Sie sollen später auf etwa **50 %** reduziert und besser verteilt werden. Das wird jetzt noch nicht umgesetzt, gilt aber schon als Richtschnur für neue Stellen (Kleinorte, Verdichtung). Höherrangige Stellen dürfen abgelegen liegen (siehe Dichte wie klassisches MMO).
+- **Weltkarte (Wunsch 28.11.):** Kochstellen als Kartensymbol. Beim Herauszoomen werden die Symbole auch kleiner, nicht nur weniger.
+
+- **Reine Anzeige-Hotfixes** (28.11., Freigabe des Nutzers): Ein Hotfix, der nur Client-Dateien ändert (Anzeige, keine Spiellogik, kein Server, nichts in shared), darf live gehen, wenn seine eigenen Tests grün sind (lokal und die dazugehörigen UI-Tests) und in der CI nur die bekannten wackelnden Welt-Durchspieltests rot sind. Integration nennt diese Tests beim Livegang. Alles andere bleibt bei „nur mit grünen Tests“. Bugs stabilisiert die wackelnden Welt-Tests mit Vorrang. Zusätzlich hat der Nutzer Integration direkt freigegeben, dass **f3-welt** (Glutgeister) bis zur Stabilisierung ein Wackelkandidat ist und kein Live-Stellen blockiert. Am 29.11. hat er **f-welt** (Glutskorpione unter Last) für den Livegang des großen Updates ebenso als Wackelkandidaten gelten lassen.
+
+- **Phasenplan nach Bereichen** (28.11.): Jede Ausgabe hat ein Thema, dazwischen gehen nur Bugfixes live.
+  - **Ausgabe 2 – Reisen & Bosse:** Schiffslinien, Midgame-Bosse (#178), Ockerlande-Siedlungen und Kleinorte Schritt 2. Die 4 kleinen Dorfaufgaben kommen **nicht** in Ausgabe 2. **Umfang (28.11.):** Zur Ausgabe gehören alle 7 fertigen Midgame-Bosse (Empfehlung der Leitstelle, der Nutzer hat nicht widersprochen). **Rotbucht wird der 5. Halt der Schiffslinien.** Die Boss-Drops **Umhänge und Amulette werden bis zur Ausgabe mit den Plätzen Hals/Ring/Umhang zurückgehalten**, die übrigen seltenen Drops wie der Rabenfokus sind aktiv. Dazu kommen die 3D-Modelle für Riesenkröte, Irrlicht und Moorleiche und der Mira-Fix.
+  - **Ausgabe 3 – Neue Spieler:** Einsteiger-Insel Ankerholm (#190), Heldeneditor nur für das Aussehen, Einsteiger-Hilfen, **„Wege sind sicher“** und **was beim Tod passiert** (Konzept folgt). Die Newsfeed-Artikel sind schon mit 1b live.
+  - **Ausgabe 4 – Welt & Karte:** Kleinorte Schritt 3 und 4, Entscheidung zu den Fahlen Weiten, Kochstellen auf der Karte, kleinere Kartensymbole beim Herauszoomen.
+  - **Ausgabe 5 – Handwerk & Skills:** Skilling-Orte auf 50 %, Gegnerbeute in die Berufe (#180), Anglerplätze bzw. Bot-Schutz.
+  - **Ausgabe 6 – Geschichte:** Block I mit der Ockermutter, Boss-Beute für Hals, Ring und Umhang. Passend dazu eventuell die Dorfaufgaben der Ockerlande.
+  - **Danach Endgame-Inhalte.**
+  - Technik läuft dauerhaft nebenher.
+  - **Rhythmus:** Ausgaben gehen nur live, wenn der Nutzer es sagt. Ist eine Ausgabe fertig und geprüft, meldet die Leitstelle das, und Integration wartet auf sein „live“. Bugfixes gehen weiter sofort live.
+
+- **Wege sind sicher** (28.11.): Auf klaren Wegen (Straßen, Feldwege, Questwege) darf man **nicht von Gegnern angegriffen** werden. Gegnerplätze und Streifgebiete liegen so, dass weder ihre Laufwege (Streifen, Wandern, Leine) noch ihre Aggro-Reichweite einen Weg erreichen. Ausnahmen gibt es nur bewusst, z. B. Wegelagerer in einer Quest. Ein Test prüft die Regel für die ganze Welt.
+- **Alte Unke und Alwine** (28.11., vorgemerkt für Ausgabe 6 – Geschichte): Beide stammen aus den alten Kampagnen-Kampfkarten und kommen als Bosse in die offene Welt, etwa ins Rabenmoor. Ihre 3D-Modelle sind fertig.
+
+- **Desktop-Spieler für Mac und Windows** (28.11.): eine schlanke Hülle (Vorschlag Tauri), die riftmere.de lädt, sodass Spiel-Updates ohne neuen Download ankommen. GitHub baut die `.dmg` und die `.exe`/`.msi`, die Dateien liegen als GitHub-Release, dazu eine Download-Seite auf riftmere.de. **Mac signiert und notarisiert** (Developer ID aus dem Apple-Konto des Nutzers), **Windows vorerst ohne Zertifikat** (Hinweis „Unbekannter Herausgeber“ bewusst in Kauf genommen). Dafür gibt es eine eigene Rolle bzw. einen eigenen Chat „App & Desktop“.
+
+- **Tod** (28.11., abgesegnet; `doku/konzepte/tod.md`), kommt mit Ausgabe 3:
+  - Man wacht immer in der Waldmark auf. Es gibt keine Schonzeit und kein Todesfenster, nur eine Chatzeile mit dem Todesort.
+  - Man behält die **5 wertvollsten Gegenstände** (nach Ladenwert, Stapel zählen mit Gesamtwert; Rohstoffe ohne Wert bekommen einen internen Wert) und **immer alles Nicht-Handelbare**. Die Bank ist sicher.
+  - **Splitter fallen immer ab.** „(s)“-Waffen verlieren ihre Ladung, die Waffe selbst bleibt.
+  - Der Rest landet auf einem **Todeshaufen** am Todesort: 30 min nur für den Besitzer, danach 30 min für alle, dann ist er weg. Die Todesstelle steht mit Restzeit auf Minikarte und Weltkarte, am Haufen gibt es „Alles nehmen“.
+  - Stirbt man in einer Instanz, liegt der Haufen vor dem Eingang.
+  - **Bosse** sind je Boss „sicher“ (man verliert nichts) oder „gefährlich“ (man verliert alles außer Nicht-Handelbarem). Am Eingang steht ein Warnschild. Quest-Fassungen und Minispiele sind sicher.
+  - In der Gruppe hat jeder seinen eigenen Haufen, jeder Tod ergibt einen eigenen Haufen.
+  - **Einstufung (28.11., bestätigt):** sicher sind Rotmantel (32), Federmutter (40), Wrackkapitän (40) und Tjark Sölde (46). Gefährlich sind der Graue Hauptmann (52), der Oberste Rabenpriester (55), die Sandmutter (60) und die Endgame-Hüter Grumhold, Sturmschwinge und Frostwitwe. Neue Bosse werden einzeln eingestuft.
+
+- **Desktop-Version 1.0.0** (28.11.): vom Nutzer zur Veröffentlichung freigegeben.
+
+- **Spielen nur noch über die Apps** (28.11.): Seit die Desktop-Downloads live sind, verlinkt die Webseite nicht mehr ins Spiel. Auf der Landing Page (riftmere.de) gibt es statt „Spielen“/„Anmelden“ einen **Download**: Mac und Windows, dazu **iOS und Android als „Demnächst“** (coming soon). Die Anmeldeseite und das Spiel bleiben unter ihrer Adresse erreichbar, für die Apps (iOS, Mac, Windows). Sie werden **nicht gesperrt**, aber nirgends mehr verlinkt (auch nicht in Impressum/Datenschutz „Zurück“ → stattdessen zur Startseite). In den Apps selbst bleibt „Ins Spiel“ natürlich.
+
+- **Ausgabe 4 – Welt & Karte freigegeben** (28.11.): Die Skizzen Kleinorte **Schritt 3** (Glutsande, Küste, Süden/Westen, 200 Orte) und **Schritt 4** (Hochlande, 125 Orte mit Adlerhorst, Eisernem Kreuz, Schlafendem Riesen) passen so. In den **Fahlen Weiten** wird der Bewuchs der Verdichtung **etwas lichter**, damit es am Handy beim Gehen flüssiger läuft. Das ist eine bewusste Ausnahme von Stärke 1, nur dort.
+
+- **Gegnerbeute in die Berufe (#180, A5)** (28.11., bestätigt; `doku/konzepte/gegnerbeute-berufe.md`):
+  - Der Verteilungsvorschlag gilt. Wachtstahl wertet die Eisenwacht-Rüstung auf, der Federköder wird ein zweiter Köder für Hering, Klippenbarsch und Seeaal.
+  - Neues Kochrezept „Scherenragout“ (Kessel, Stufe 55, Krebsschere + Wolfsfleisch).
+  - Kein Gift, die Giftdrüse bleibt vorerst ungenutzt.
+  - **Rabenküken = Pet des Splitterbindens**, nur beim Obersten Rabenpriester (1:2000).
+  - **Interne Werte** für Rohstoffe ohne Ladenwert (für die Tod-Regel): Wert ≈ 2 × Berufsstufe, Barren und Leder doppelt so viel wie ihr Rohstoff.
+
+- **Skilling-Orte ausdünnen – Plan freigegeben** (28.11., A5): Welts Plan (Karte `realtime/welt/plaene/skilling_ausduennen.png`, cf645c3e) gilt. Von 343 Arbeitsstellen bleiben 189 (55 %), 28 Quest-Stellen bleiben fest. Anfängerstellen bleiben nahe an den Orten, hohe Stufen bevorzugt abseits, je Art gibt es einen Mindestabstand, und jedes Land behält jede Art mindestens einmal.
+
+- **Angeln gegen Bots** (28.11., A5): Vorerst nur ein **unregelmäßiger Wechsel**. Die Weiterzieh-Chance streut je Stelle, und gelegentlich wechselt eine Stelle mitten im Wurf. Mehr Abstand zwischen den Stellen und ein Protokoll auffälliger Konten sind zurückgestellt.
+- **Schmieden ab Stufe 1** (28.11., kommt schon mit **Ausgabe 3**, passend zu Ankerholm): **Trainingsschwert** und **Trainingsschild** sind am Amboss ab Schmieden 1 schmiedbar, je aus **1 Kupferbarren**. So gibt es auf Stufe 1 etwas zum Leveln.
+
+- **Kräuter mit der Hand** (28.11., A5): Kräuter werden **ohne Werkzeug** gepflückt. Die **Sichel fällt ganz weg**: kein Rezept mehr an der Werkbank, nicht mehr im Laden. Vorhandene Sicheln bleiben im Inventar und lassen sich verkaufen. Texte wie „Ohne sie reißt man die Pflanzen nur aus“ werden angepasst, ebenso die Beschreibung in berufe.ts.
+
+- **Skilling-Bosse** (28.11., bestätigt, **vorgemerkt für Ausgabe 6**, noch nicht verteilen; `doku/konzepte/skilling-bosse.md`):
+  - Normaler Bosskampf mit zwei Berufsphasen, in denen der Boss unverwundbar ist, bis man mit dem Werkzeug die Aufgabe erledigt. Das Berufslevel senkt die Zahl der Schläge, es gibt kein Mindestlevel.
+  - Lohn: Kampf- und Berufs-XP, Pet-Chance 1:400. Allein oder 2–4 Spieler, Tod sicher.
+  - **„Der Kranke Kernbaum“** (Holzfällerei, Erlengrund, schwach gegen Magie): Lebendzweig und Kernholzgewand.
+  - **„Der Bohrwurm“** (Bergbau, Steinhag, schwach gegen Fernkampf): Bohrbolzer und Stollengänger.
+  - Grundsatz: **vorerst kein Flächenschaden** bei Waffen.
+
+- **Weiler aus Kleinorten** (28.11., A4, präzisiert): **Alle geeigneten Kleinorte** werden zu Weilern mit 3–4 Gebäuden: Höfe, Hirtenlager, Fischerhütten, Almen und Lager, grob 30–40 % aller Kleinorte. Passt die Handy-Leistung, geht es weiter Richtung 50 %. Steinkreise, Schreine, Ruinen und Besonderheiten bleiben, wie sie sind. Der Baustil richtet sich nach dem Land. „Wege sind sicher“ und „keine Gebäude auf Wegen“ (#198) gelten auch hier. **Entscheidung (29.11.):** Es gilt **Variante a**: Nur Höfe und Fischerhütten werden Weiler, etwa 100 Orte, je 3 Häuser in verschiedenen Formen im Landesstil, beim Gehen bei 87 % der Bildrate. Hirten, Lager, Köhler, Mühlen, Türme und Leuchtfeuer folgen erst, wenn an anderer Stelle Leistung frei wird. Das kommt als kleines eigenes Update nach dem großen.
+
+- **Android nur als APK** (28.11.): Die Android-App gibt es nur als APK zum Herunterladen über die Download-Seite, nicht im Play Store. Sie ist mit dem dauerhaften Schlüssel des Nutzers signiert und nutzt dieselbe Hülle wie iOS (Capacitor, `?app=android`). Auf der Download-Seite steht dafür ein Android-Knopf statt „Demnächst“, mit einer Hilfe zu „unbekannten Quellen“.
+
+- **Großes Update statt einzelner Ausgaben** (28.11., Entscheidung des Nutzers): **Ausgabe 3 + 4 + 5 gehen gemeinsam live**, zusammen mit der Heldenänderung, an der der Nutzer gerade arbeitet, und mit der Korrektur „Gebäude auf Wegen“ (#198). Danach kommen die **Weiler** als kleines eigenes Update, dann **Bosse/Endgame**. Das sind die Inhalte von Ausgabe 6: Ockermutter, Boss-Beute Hals/Ring/Umhang, Skilling-Bosse, Unke und Alwine, danach das Endgame. Live geht es weiterhin nur auf das „live“ des Nutzers.
+
+- **Helden-Baukasten** (29.11., vom Nutzer abgenommen): Die Grundfiguren sind Tripo-Körper (Mann mit Glatzkopf, Frau „plainfemale“). Rüstungen werden als Module für Kopf, Oberteil und Beine gebaut. Jedes Teil gibt an, welche Körperstellen es verdeckt. Helme blenden Haare und Bart nach Regel aus, der Hals steckt 5 cm im Kragen. Helden aus dem Editor behalten Frisur, Bart, Haar- und Hautfarbe. Der Baukasten kommt als eigener Stand nach dem großen Update. **Nachbesserung (29.11., Entscheidungen des Nutzers):** Der Tripo-Körper besteht aus drei Modulen: Kopf, Oberteil und Hose. Die Frau hat Kopf 62 %, Oberkörper 82 % und 4 cm weiter vorn, Beine 112 %. Der Hüftschnitt liegt bei allen Rüstungen und Körpern bei 1,05 m. Das Oberteil überlappt die Hose um 2 cm, Helme reichen über den Kragen. Unter Helmen ist der Hals sichtbar, wo Platz ist. Zuerst war eine Hautfarbe für alle vorgesehen. **Auf Wunsch des Nutzers sind die 5 Hautfarben wieder da** (Figuren 9dc032b1a, Client #202: Haut nur färben, wo `userData.haut === true`).
+
+- **Helden v3 live** (29.11., main 67c0c0119, Figuren a76ef7398): Alle Rüstungsteile hängen direkt am Skelett, es gibt keine Löcher mehr. Es gibt Halsansatz und Kragen, die Frau hat eine eigene Löwenwacht, und Waffen greifen in die Hand, auch mit Handschuhen. Bis zu Helden v4 ist v3 der Stand.
+- **Helden v4 „Helden-Remake“ – aufgehoben für später** (29.11., Entscheidung des Nutzers, Aufgabe für Konzept & Review, im Fahrplan nach Bosse/Endgame einplanen):
+  - Grundlage ist der Baukasten PlainMale_Modular des Nutzers: ein Skelett mit 43 Knochen samt Fingern.
+  - Körper und Rüstung belegen 5 Plätze: Kopf/Helm, Oberkörper, Unterkörper, Hände, Füße. Alles ist gemeinsam verwogen, Stufen unterscheiden sich nur über die Textur (gleiches Netz).
+  - Die 26 Bewegungen werden übertragen, mit Griff-Faust; Figuren hat das getestet. Waffen sitzen an einem festen Griffpunkt.
+  - Die Frau steht auf demselben Skelett. Frisuren, Bärte und Hautregeln werden übernommen.
+  - **Vorerst keine Handschuhe und Schuhe als eigene Plätze** (Entscheidung des Nutzers): Oberteile werden ohne Handteile gebaut, Unterteile ohne Schuhe. Hände und Füße kommen immer vom Grundkörper und werden nie ausgeblendet. Es bleibt bei den 3 Rüstungsplätzen Kopf, Brust und Beine, ein Auftrag an Systeme ist nicht nötig.
+  - **Bauregeln, damit Handschuhe und Schuhe später nahtlos dazukommen:**
+    - Alle Oberteile enden an derselben Handgelenk-Linie, alle Unterteile an derselben Knöchel-Linie wie der Grundkörper.
+    - `haende` und `fuesse` bleiben eigene Körperstellen des Grundkörpers.
+    - Oberteile verdecken nie die Hände, Unterteile nie die Füße.
+    - Später verdecken nur Handschuhe und Schuhe diese Stellen und überlappen die Ärmel- bzw. Hosenkante leicht.
+  - **Grundhaltung in allen Bewegungen** (Entscheidung des Nutzers): Die Beine stehen wie im Idle des v4-Modells, Oberschenkel etwa 7° nach außen, Füße 35 cm auseinander. Die Arme stehen 12° weiter vom Körper weg als im Modell. Beim Übertragen bleibt diese Haltung, die Bewegung kommt dazu.
+  - Quellen und alle v4-Entscheidungen liegen in `fabrik/assets/helden.v4/` (README, inhalt.json), Figuren ab ca55a9087 auf claude/tender-heisenberg-bruby2.
+  - **Stand 30.11.:** Die Spieldateien sind fertig (Figuren ed9ebd920, nur ab e2b1c040b verwenden, davor waren die Waffen um 90° verdreht). Sie liegen neben v3, laden aber noch nichts und sind noch nicht live-fähig. Übergabe: `fabrik/assets/helden.v4/UEBERGABE.md`. Es fehlen noch: Systeme #204 (Client auf held4, dazu #203), Integration #205 (Gegenstände zuordnen), ein Probelauf im echten Client und danach eine Ausgabe. Gespeicherte Helden bleiben unverändert, der Client übersetzt Frisuren und Bärte beim Laden.
+  - **Abgenommen (Nutzer 30.11.):**
+    - Alle 30 Bewegungen.
+    - Bogen: starr in der linken Hand. Im Stehen, Gehen und Laufen hängt er waagerecht am Arm, beim Schießen hebt sich der gestreckte Arm und der Bogen steht senkrecht.
+    - Ein neuer Trainingsbogen ersetzt den Einsteigerbogen zu Beginn. Es gibt ihn als Wachbogen und in 5 Stufen. **Die 5 Stufen werden keine eigenen Gegenstände** (Nutzer 30.11.): Der Startbogen (`jagdbogen`) bleibt der einzige Trainingsbogen und bekommt nur das neue Modell.
+    - **Kurz- und Langbogen** (Nutzer 30.11.): Ihre neuen Modelle werden aus dem Trainingsbogen gebaut und ersetzen die bisherigen in allen Stufen. Der Trainingsbogen selbst hat keine Stufen.
+    - Stufenfärbung der Grundsets Plattenpanzer, Waldläufer und Magier.
+    - Fellhaube: neues v4-Modell. Der Bart bleibt sichtbar, wo man das ganze Gesicht sieht.
+    - Weiter drei Rüstungsplätze.
+    - Rüstungsteile blenden die Körperstellen darunter weiterhin aus. Der Körper wird nicht unter der Rüstung mitgezeichnet.
+    - **Neue Standardwaffen, Schild und Werkzeuge** (Nutzer 30.11., Figuren 172f5b693): zwölf Reihen nach Modellen des Nutzers, Training bis Legendär aus dem Grundmodell, Mythisch aus einem eigenen Prunkmodell.
+      - **Stufenfarben der Waffen = Seltenheitsfarben des Spiels.** Leuchten ab Episch.
+      - **Der Schild ist ein Spitzschild, die breite Seite zeigt nach oben.**
+      - Die Einzelstücke, Hammer, Angelrute, Sichel, Fischreuse, Trainings- und Wachbogen behalten ihr Modell.
+  - **Einordnung der Sets:** Gladiator ist das Nahkampf-Boss-Set, Goldadler das Fernkampf-Boss-Set, Frostmagier das Magie-Boss-Set, Rabenmoor die Quest-Rüstung aus Rabenmoor. **Die Spielnamen bleiben Löwenwacht, Sturmfeder und Frostschleier** (Nutzer 30.11.). Gladiator, Goldadler und Frostmagier sind nur die Namen der Modelle.
+  - **Jetzt einbauen** (Nutzer 30.11.): Systeme (#204, #203) und Integration (#205) beenden dafür die Pause. Live geht v4 als Ausgabe auf das „live“ des Nutzers. **Migration 052** (erlaubt neue Frisuren und Bärte beim Speichern) ist vom Nutzer freigegeben (30.11.) und wird beim Live eingespielt.
+  - Alle Sets werden auf diesem Körper neu erzeugt.
+
+- **iOS-App freigegeben** (30.11.): Apple hat die iOS-App im ersten Durchgang freigegeben. Auf der Download-Seite soll „demnächst“ bei iOS durch den App-Store-Link ersetzt werden, sobald der Nutzer ihn nennt.
+
+- **8 neue Modelle über bestehende Gegner** (30.11., vom Nutzer abgesegnet; Details: `doku/konzepte/neue-modelle-30-11.md`). Alle sind handelbar und machen keinen Flächenschaden.
+
+  | Gegenstand | Art, Voraussetzung | Wirkung | Quelle | Chance |
+  |---|---|---|---|---|
+  | Hörnerhelm | Kopf, Stufe 45 | +4 Stärke | Tjark Sölde | 1:150 |
+  | Federhut | Kopf, Stufe 40 | +4 Fernkampf-Stärke | Federmutter Ravena | 1:150 |
+  | Sternenhut | Kopf, Stufe 45 | +3 % Magieschaden | Kerkermeister | 1:400 |
+  | Wüstenwind | Speer, Stufe 50 | 2 Felder Reichweite | Karawanenräuber | 1:500 |
+  | Seelenschnitter | Glefe, zweihändig, Stufe 55 | beim Töten +2 Leben | Grauer Hauptmann | 1:200 |
+  | Mondsichel | Sense, Geschick 40 | +10 % Max Hit gegen Untote und Rabenkult | normale Rabensoldaten (Novize, beide Akoluthen) | 1:250 |
+  | Arkanum | Zauberbuch, einhändig, Stufe 55 | jeder 5. Zauber kommt sofort | Turmwächter | 1:400 |
+  | Donnerrad | Chakram, Stufe 65 | kehrt zurück, braucht keine Munition; Takt 2 und Reichweite 4 (Kurzbogen im Spiel: 3/5), etwa 90 % Max Hit, keine Betäubung | Sturmschwinge | 1:150 |
+
+  Dafür nötig:
+  - Figuren: Hüte für Mann und Frau nach den Helm-Regeln, Animationen für Stangenwaffe, Wurf und Buch-Zaubern.
+  - Systeme: die Waffenarten Stangenwaffe, Wurfring und Zauberbuch sowie die Kniffe.
+  - Integration: Werte und Drops.
+
+  **Werte** (vom Nutzer bestätigt, Tabelle in der Konzeptdatei): Sie liegen zwischen Legendär (45) und Mythisch (65) der jeweiligen Art. Wüstenwind ist ein flinker Speer mit Takt 3 statt 4 und etwa 85 % der Werte. Die Kopfteile laufen über die vorhandenen bonus-Felder.
+
+  Die Quelldateien hat der Nutzer hochgeladen. **Auf Halt** (Nutzer 30.11.): Die Arbeit beginnt erst nach der Pause, und auch dann erst auf sein Wort.
+
+- **Neue Gegenstände immer ins Skillbuch** (Regel des Nutzers, 30.11.): Jeder neue Gegenstand muss im Skillbuch erscheinen.
+  - Ausrüstung erscheint dort automatisch unter „Ausrüstung“ des Kampf-Skills, aber nur, wenn sie in `gegenstaende.ts` ein Feld `anforderung` (Skill + Level) hat. Ohne dieses Feld fehlt sie.
+  - Hergestelltes erscheint über das Rezept, Rohstoffe über Adern, Bäume, Fische usw.
+  - Integration prüft das bei jedem neuen Gegenstand, Review prüft es stichprobenartig.
+  - Gilt zuerst für die 8 neuen Modelle, z. B. Mondsichel mit Geschick 40 und die anderen mit ihrer Stufe.
+
+- **Nias Salon in Waldmark** (Wunsch des Nutzers 30.11., #207): Den Salon gibt es schon: `waldmark_salon_01` am Markt, Figur `npc.nia`, Tür bisher „öffnet bald“. Nach Helden v4 wird er geöffnet: Gegen einen Preis ändert man bei Nia das Aussehen seines Helden, wie im Heldeneditor. Werte, Klasse und Fortschritt bleiben unverändert.
+  - **Preis:** 500 Splitter je Änderung (Nutzer 30.11.).
+  - **Geschlechtswechsel:** ja, zum selben Preis. Die angelegte Rüstung passt sich an.
+  - **Dialog** (von Konzept, Name auf Nia angepasst):
+    - Nia: „Na, wer schaut mich da aus dem Spiegel an? Neuer Schnitt, neue Farbe, ein ganz neues Gesicht? Für 500 Splitter mach ich aus dir, wen du willst.“
+    - Auswahl: „Zeig mir den Spiegel.“ öffnet den Heldeneditor, nur das Aussehen. Oder: „Ein andermal.“
+    - Danach: „Steht dir. Und falls nicht: Ich bin jeden Tag hier.“
+  - Die Figur „Lene Spiegel“ aus Konzepts Vorschlag entfällt.
+  - **Migration 053** (Nutzer 30.11. freigegeben): Ein bestehender Held lässt sich nicht mehr kostenlos im Heldeneditor ändern, die freie Taste H fällt weg. Änderungen gibt es nur noch bei Nia. Gebaut: Systeme a9374c9ff.
+
+- **Fahrplan der Konzepte – verbindlich** (Entscheidung des Nutzers 30.11.; Bild `doku/konzepte/fahrplan-konzepte.png`): Er gilt nach dem großen Update (A3+A4+A5), und an ihn wird sich gehalten. Er ersetzt die frühere Reihenfolge „Bosse/Endgame (A6)“.
+  1. **Grundlagen:**
+     - Lagerscheine (`lagerscheine.md`)
+     - Splitternetz mit 13 Splittersteinen (`splittersteine.md`)
+     - Plätze Amulett und Ring
+  2. **Ausrüstung & Skilling:**
+     - Plätze Hände und Füße (nach den Bauregeln von Helden v4)
+     - neue Modelle (`neue-modelle-30-11.md`, weiter auf Halt bis zur Freigabe)
+     - Lichtergrotte (`splitterbinden-minispiel.md`, Lohn Handschuhe und Schuhe über Lichtmarken)
+     - Skilling-Bosse (`skilling-bosse.md`)
+  3. **Endgame Stufe 70:** die Rissgrube zu Ende denken (Werte der Echos, Segen-Liste, Gruppen-Skalierung, Rissstein ja/nein) und dann bauen, dazu der Platz Rücken (Umhang).
+  4. **Wirtschaft:** Sandwaage und Handelskontor (`handelskontor.md`).
+  5. **Endgame Stufe 80:** Raid-Konzept festlegen (Ablauf, Bosse, T80-Beute des Nutzers, Ort: Drachenarm öffnen oder anderswo) und dann bauen.
+
+  **Start:** Die Pause endet am **Freitag, 4. Dez.** (Nutzer 30.11.). Ab dann wird der Fahrplan Stück für Stück ausgearbeitet, Etappe für Etappe in der festgelegten Reihenfolge.
+  **Zeitrahmen, „relativ verbindlich“** (Nutzer 30.11.):
+
+  | Etappe | Zeitraum |
+  |---|---|
+  | 1 | 8.–14. Dez. |
+  | 2 (mit Ausgabe 6) | 15. Dez.–4. Jan. |
+  | 3 | 5.–25. Jan. |
+  | 4 | 26. Jan.–8. Feb. |
+  | 5 | 9. Feb.–Mitte März |
+
+  Die Pause dauert bis etwa 7. Dez.
+
+  **Feste Live-Termine** (Nutzer 30.11., jeweils 19:00 Uhr mit Countdown):
+
+  | Etappe | Teaser im Newsfeed (ca. 1 Woche vorher) | Live |
+  |---|---|---|
+  | 1 | Mo 7.12. | Mo 14.12. |
+  | 2 | Mi 23.12. | Mi 30.12. |
+  | 3 | Mo 11.1. | Mo 18.1. |
+  | 4 | Mo 1.2. | Mo 8.2. |
+  | 5 | Mo 8.3. | Mo 15.3. |
+
+  Die Etappe 3 ist damit eine Woche kürzer als ihr Fenster, dafür passt sie zu „Mitte Januar“ im Spieler-Fahrplan.
+
+  **Newsfeed je Update** (Nutzer 30.11.):
+  - Etwa eine Woche vor jedem Termin erscheint ein Teaser zum geplanten Update.
+  - Beim Livegang wird der Teaser gelöscht und durch den Update-Newsfeed ersetzt.
+  - Den Text schlägt Konzept vor, der Nutzer gibt ihn frei, Integration trägt ihn ein.
+  - Integration plant jeden Termin kurz vorher in „Update planen“ ein.
+  - Im Newsfeed wird der neueste Eintrag immer etwas hervorgehoben (Nutzer 30.11.; Oberfläche, mit Vorschau zur Abnahme).
+
+- **Neuer Ablauf für Updates** (Nutzer 30.11., Ausarbeitung in `doku/konzepte/update-ablauf.md`):
+  - Updates (alles außer Bugfixes) gehen zu einem **vorher vom Nutzer genannten Zeitpunkt** automatisch live.
+  - Davor läuft für alle Spieler ein 15-Minuten-Countdown.
+  - Beim Livegang werden alle hinausgeworfen und landen auf der Willkommensseite.
+  - Bugfixes gehen weiter einzeln und sofort live.
+  - Damit gilt: Der Nutzer gibt das „live“, indem er den Zeitpunkt nennt.
+  - **Updates gehen fest um 19:00 Uhr live** (Nutzer 30.11.). Die Einzelheiten stehen ohne offene Punkte in `update-ablauf.md`.
+  - **Fahrplan-Newsfeed:** Die Zeile „Anfang Dezember – Das große Update“ ist entfernt, weil das große Update schon live ist. Seit 30.11. steht er im Newsfeed (main 833f767bd).
+  - **Umsetzung (#209, Nutzer 30.11.):**
+    - Migration 054 (Tabelle für den Update-Plan) ist freigegeben.
+    - Integration erzeugt den Schlüssel `UPDATE_SCHLUESSEL` selbst und setzt ihn direkt auf Render und als GitHub-Secret. Er steht nie in einer Datei oder im Chat.
+    - Die Pipeline wird umgebaut, mit den Workflows „Update planen“ und „Ausgabe live“. **Es gibt keinen täglichen Lauf** (Korrektur des Nutzers 30.11.): Live geht nur an Tagen, die der Nutzer festlegt, kurzfristig („jetzt live“) oder im Voraus mit Datum. Nur dieser Termin bekommt Countdown und Live-Lauf.
+    - Server: Systeme 3c54691f7. Countdown-Band: Oberfläche, mit Abnahme durch den Nutzer.
+
+  **Der Umhang als Boss-Drop entfällt vorerst**, auch in A6. Er kommt erst mit dem Rücken-Platz in Etappe 3.
+
+  Die Einzelentscheidungen stehen in den Konzeptdateien:
+  - **Lagerscheine:** Name, Hintergrund, Verkauf, Boden. Eingelöst werden sie am Bankschalter, an der Bankkiste und bei Bankmitarbeitern mit Mengenfenster.
+  - **Splitternetz:** 13 Steine, freigeschaltet durch Besuchen, Reise für 250 Splitter. Kein Stein in der Waldmark; Nordsaum statt Osthof, Graufurt statt Ostufer-Turm, dazu der Hochpass.
+    - **Plätze am Wegstein nach Splitterbinden-Level** (Nutzer 30.11.): 4 ab Level 1 (nach Quest B1), dann +1 je 10 Level, ab Level 90 also alle 13.
+    - Jeder gebundene Stein belegt einen Platz, auch die Quest-Steine (Weidenhain, Kielmund, Steinhag).
+    - Tauschen geht: einen Stein lösen, einen anderen binden. Erneutes Binden kostet wieder 250 Splitter, Quest-Steine kosten nichts.
+    - Binden geht nur nach einem Besuch, außer bei Quest-Steinen.
+  - **Lichtergrotte:** eine Instanz mit Lichterhüter und dem Kreislauf sammeln, binden, bringen.
+    - XP gibt es sofort, End-XP nur bei Erfolg. Der Lauf ist verloren, wenn alle Laternen aus sind.
+    - Lichtmarken liegen im Rucksack oder in der Bank. Ablegen zerstört sie nach Bestätigung.
+    - An der Lichtkiste gibt es 1, 2 oder 3 Würfe (50/35/15 %). Die Rohstoffe richten sich nach den eigenen Berufsleveln.
+    - Dazu Lagerscheine und „Alles in die Bank“. Kein Rabenküken.
+  - **Handelskontor:** an der Sandwaage in den Glutsanden. Keine Gebühr, keine Kaufgrenzen, Handel nur am Kontor. Chat-Meldungen kommen auch gesammelt beim Login. 6 Plätze.
+
+- **Rezepte der Waffen** (Nutzer 30.11., #210, gilt für alle Stufen):
+  - **Nahkampf und Schild nur aus Barren.** Holz nur an der Esse für den Barren. Je Waffe: Dolch 2, Schwert 3, Speer 3, Streitkolben 4, Zweihänder 5 (ohne Urleder), Schild 4.
+  - **Fernkampf nur aus Stämmen + Sehne.** Kurzbogen 2, Langbogen 3, Armbrust 3 (ohne Barren).
+  - **Magie nur aus Stämmen, ohne Garn.** Stab 4.
+  - Rüstungen und Werkzeuge bleiben unverändert.
+
+- **Fehlermeldungen von Spielern** (Nutzer 30.11.):
+  - Im Spielmenü kommt ein Knopf „Fehler melden“ (Oberfläche). Er nutzt `rpg_feedback_send` mit art „bug“.
+  - Die Leitstelle sichtet die Meldungen alle 12 Stunden (8:41 und 20:41 Uhr), nur lesend über Supabase.
+  - Echte Fehler werden als Issue an Bugs gegeben, **ohne Spielernamen oder persönliche Angaben, weil das Repository öffentlich ist.**
+  - Die Spielerstatistik fürs Balancing kommt auf die Admin-Seite „Wache“ (Planung am 1.12.).
+
+- **Plan für den 1.12.** (Nutzer 30.11.):
+  - Sichtbarkeit bei Google
+  - Werbemaßnahmen
+  - Spielerstatistik auf der Wache
+  - **Erst-Download wie bei OSRS:**
+    - Beim ersten Start lädt die App alle Spieldaten einmal mit Fortschrittsbalken und speichert sie auf dem Gerät.
+    - Danach kommt alles vom Gerät, nach Updates werden nur geänderte Dateien nachgeladen.
+    - Beteiligt: Systeme (Zwischenspeicher mit Versionsliste), Oberfläche (Ladefenster), App & Desktop (iPhone: App-Bound Domains, neue App-Version).
+    - **Messung von Bugs (30.11.):** Bis die eigene Figur geladen ist, dauert es am Desktop 16 s, am Handy 9 s, gemessen in schnellem Netz.
+    - Hebel 1: NPC- und Gegner-Modelle nach Bedarf statt alle vorab (20,6 MB), ca. 6–7 s Gewinn.
+    - Hebel 2: Weltverbindung früher öffnen und die Kacheln um den Helden zuerst laden, ca. 3–5 s.
+    - Hebel 3: Musik erst später laden, ca. 1–3 s.
+    - **Entscheidung (Nutzer 1.12.):** Zuerst Hebel 1 und das Entpacken der Modelle in einem Web Worker. Den Erst-Download planen und fertig bauen, aber vorerst ausgeschaltet lassen, nicht live.
+    - Das Ladefenster ist abgenommen (Oberfläche 25e41ec5a): ein Hinweis mit „Download starten“ bzw. „Später“, „WLAN empfohlen“ nur am Handy, bei Updates ab 20 MB mit Nachfrage.
+  - Der Render-Server läuft im bezahlten Tarif und schläft nicht.
+
+- **Messer und Bogenbau** (Nutzer 1.12., #221):
+  - **Im Rucksack** mit Messer: Stamm → ungespannter Bogen bzw. Armbrustschaft, dann + Sehne → fertig. Nur im Stehen, je 2 Ticks, mit Mengenfenster. Die XP verteilen sich auf die Schritte.
+  - **An der Werkbank:** kein Messer nötig, alles in einem Schritt mit voller XP.
+  - **Trainingsbogen** herstellbar ab Handwerk 1.
+  - **Messer:** beim Handwerker kaufbar und schmiedbar aus 1 Kupferbarren ab Schmieden 1.
+  - **Werkbank-Menü** mit Reitern.
+  - „Benutzen auf“ geht in beide Richtungen (Messer↔Holz, Bogen (u)↔Sehne). Danach erscheint das Mengenfenster als Overlay über dem Chat, mit Auswahl des Ergebnisses und 1/5/10/X/Alle. Der ungespannte Bogen heißt „Bogen (u)“.
+  - Neue Bewegungen „schnitzen“ und „bogen_spannen“ (Figuren).
+  - **Bogensehne auch im Rucksack** (Nutzer 1.12.): Flachs → Sehne von Hand, im Stehen, 2 Ticks, immer gleiche XP. **XP-Regel:** Schnitzen und Spannen bekommen je die Hälfte der Werkbank-XP der fertigen Waffe. So bringt der Weg unterwegs (Sehne + Schnitzen + Spannen) genauso viel XP wie die Werkbank (Sehne + Waffe).
+  - Beim Schnitzen hält der Held in der linken Hand ein Werkstück: **ein Stamm für alle Schnitzrezepte** (Nutzer 1.12., Figuren 2a4b5a89a).
+
+- **Tipp zum Fallenlassen** (Nutzer 1.12.): Ein Symbol oben im Rucksack schaltet den Modus. Ist er an, lässt ein kurzer Tipp den Gegenstand fallen, langes Drücken öffnet das Menü. Am PC geht Shift + Klick. Schutz: Gegenstände ab Episch, Questgegenstände, gebundene Dinge und Splitter nur über das Menü mit Bestätigung. Ist der Modus aktiv, sieht man es deutlich (roter Rand).
+
+- **Riftmere-Wiki** (Nutzer 1.12., #225): Es wird automatisch aus den Spieldaten unter riftmere.de/wiki erzeugt, eine erste Fassung bis 7.12. **Alles ist offen:** genaue Drop-Chancen und Quests mit Lösungsweg. Integration baut den Generator, Oberfläche das Design. Später kommt eventuell eine Community-Bearbeitung dazu.
+
+- **Eigene Beutetabellen pro Gegner** (Nutzer 1.12., #226): Statt zufälliger Ausrüstung aus dem ganzen Spiel bekommt jeder Gegner konkrete Gegenstände je Seltenheit, 2–4 pro Seltenheit, passend zu Gegner und Gebiet. Die bisherigen Gesamtchancen dienen als Richtwert. Vom Nutzer abgesegnet (1.12.), Tabelle in `doku/konzepte/beutetabellen.md`: 43 Gegner und Bosse. **Der allgemeine Zufallswurf entfällt.** Die Gesamtchancen verteilen sich gleichmäßig auf die Teile. Integration trägt ein.
+
+- **Größe von Haustieren** (Nutzer 1.12.): Jedes Haustier reicht einem Spieler bis zur Hüfte, etwa 1,05 m. Das gilt auch für künftige Pets. Technisch: Höhe im Stand in der Pet-Datei = 1,05 m × 2,0/1,8 ≈ 1,17. Werkzeug für neue Pets: `fabrik/pet_groesse.py`. Umgesetzt in Figuren e3d8dc350 (Nagbert, Steinbert, Rabenküken).
 
 ## Offen (Fragen an den Nutzer)
 
+
+## Essen und Trinken im Kampf kosten Takte (Nutzer, 01.12.2026)
+- Essen oder Trank verschiebt den nächsten Angriff um 3 Ticks (1,5 s); Ziel und Angriff bleiben, kein neues Anklicken.
+- Eigene Sperren: Essen 1 Bissen je 3 Ticks, Trank getrennt je 3 Ticks (beides im selben Takt möglich); die Angriffsverzögerung zählt nur einmal.
+- Auftrag an Systeme; geht mit der nächsten Ausgabe.
+
+## Etappe 1 – Antworten des Nutzers (01.12.2026)
+- **Lagerschein beim Tod:** wie im Genre üblich – ein Schein zählt Stück für Stück; man behält nur so viele Stücke, wie unter die 5 wertvollsten fallen, der Rest fällt (als Schein). Beispiel: 10 Eidschwerter als Schein → 5 bleiben, 5 fallen; 500 Eisenerz fallen ganz.
+- **Splitterstein binden:** am Stein selbst, 250 Splitter.
+- **Amulett und Ring:** noch offen („überlege ich mir noch“) – nichts vorbauen.
+- Offene Kleinfragen (was Schein werden darf, Obergrenze, Bank-Schalter, Zusammenlegen, Übergang Osthof/Ostufer, Sandwaage gesperrt): ohne Antwort gelten ab 4.12. die Vorschläge von Systeme.
+
+## Amulett und Ring (Nutzer, 02.12.2026) – Etappe 1
+- Je ein Platz „Hals“ und „Ring“; Heldenlevel-Kachel raus aus der Ausrüstung (steht bei Stile). Kreuz 3×5: · Kopf · / Umhang Hals · / Waffe Brust Schild / · Beine · / Hände Füße Ring (Umhang, Hände, Füße erst sichtbar, wenn es Gegenstände gibt).
+- **Schmuck vorerst NUR als Drop** (Nutzer 02.12., ersetzt die Herstellungsidee): keine Fassung an der Esse, kein Splitter am Bindestein, keine Metallleiter. Schmuck ist Ergänzung, Stufen T1, T50, T70.
+- **Entweder Teleport oder Boni**: Reise-Schmuck hat keine Werte, Werte-Schmuck teleportiert nicht. Werte nur Angriffsboni, keine Abwehr.
+- Reise-Schmuck mit Ladungen (Ladung = 2 Splitter oder 1 Seelenlicht, Aufladen am Bindestein): zuerst „Amulett der Wacht“ (Drop; 5 Ladungen; Graufurt, Grauwacht, Passwacht/Hochpass). Mythisch: Federamulett (Oberster Rabenpriester), Söldnerring (Tjark).
+- Freigegeben: Trollzahn-Amulett (T70, +8 alle Angriffsarten, Bergtroll ca. 1 : 300). Weitere Amulette/Ringe entwirft der Nutzer selbst – nichts eigenmächtig ergänzen.
+
+## Teleports kosten nur beim Aufladen (Nutzer, 02.12.2026)
+- Jeder Teleport (Wegstein, Reise-Schmuck, Splitternetz …) verbraucht nur eine Ladung; Splitter bzw. Seelenlicht kosten nur beim Aufladen am Bindestein – wie bei geladenen Waffen.
+- Amulett der Wacht: Drop der Deserteure (Schwert/Armbrust), ca. 1 : 200 (Integration, vom Nutzer überlassen).
+- Ausnahmen (Nutzer 02.12.): Schiffslinien behalten ihren Fahrpreis (20–60 Splitter), das einmalige Binden eines Splittersteins kostet weiter 250 Splitter.
+- Splittersteine liegen etwas außerhalb der Ortschaften (am Hauptweg vor dem Ort), nicht an den Wegsteinen im Ort. Reise-Schmuck hat eigene Ankunftspunkte im Ort (Nutzer 02.12.).
+- **Zufällige Ankunft bei Teleports** (Nutzer 02.12., Botschutz): Jeder Teleport landet zufällig auf einem freien, begehbaren Feld in einem 4 × 6-Bereich um den Ankunftspunkt (Wegstein, Splitternetz, Reise-Schmuck, Heim, Wachtsiegel; Freund: zufällig neben dem Freund).
+
+## Jagdaufträge (Nutzer, 02.12.2026) – Etappe 1
+- Jagdtafel der Wacht mit Jagdmeisterin daneben (siehe unten: Weidenhain, Grauwacht, Glutbrunn). Tafel antippen → Overlay mit **3 zufälligen Aufträgen** passend zum Kampflevel; einen wählen → eingebucht (immer nur einer).
+- **Mengenspanne je Gegner** (eigene Spanne im Gegner-Eintrag).
+- **Abbruch kostet Jagdmarken** (Vorschlag 5; ohne genug Marken nach 1 h kostenlos).
+- Lohn: Schaden am Auftragsgegner gibt **1,5-fache Kampf-XP je Treffer** (z. B. 5 Schaden: 30 statt 20 XP, sofort wie normale Kampf-XP; kein Abschlussbonus); am Ende Splitter und Jagdmarken. Laden für Jagdmarken später.
+- Mit offenem Auftrag öffnet die Tafel den **Dialog der Jagdmeisterin** („Du hast schon einen Auftrag …“); dort neuen Auftrag gegen Jagdmarken bestätigen.
+- Oberfläche: **Weltkarte wandert unter die Minimap**, an ihren Platz in der Leiste kommt das **Jagdauftrag-Symbol**.
+- Jagdmeisterinnen (Namen freigegeben 02.12.): **Runa Eschwald**, **Kaja Hornfeld**, **Thora Brenner** (Quests, `quest_jagd.ts`). Tafeln: **Weidenhain (Runa) · Grauwacht (Thora) · Glutbrunn (Kaja)**, Angebote bevorzugt aus der Umgebung der Tafel; Einführungsquest „Für die Wacht“ bei Runa (freigegeben 02.12.).
+
+## Lore-Kern (Nutzer, 02.12.2026) – Grundlage für alle neuen Inhalte
+Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
+- **Seelenstern**: Über der Welt hing der Seelenstern, in den die Seelen der Toten heimkehrten. Als der Himmel riss (vor gut 30 Jahren), zerbrach er; die **Splitter** sind geronnene Seelenkraft – sie machen stärker, nicht besser.
+- **Namen**: Mythara = altes Reich der Magier (vor ~1000 J.); **Riftmere** = alter Name des Splittermeers (erster Riss) und heute Gelehrtenname des Landes; Splitterlande = Volksname.
+- **Zeitlinie**: Mythara → Magierkrieg → erster Riss → Gründung der Wacht (Siegelorte, Amt „der Bote“) → Himmelsriss → Zerfall der Wacht → heute.
+- **Rabenorden** will die Seelen sammeln und einen neuen Stern bauen. **Taube Splitter** = Kleingeld; **Splitterbinden erlöst** Seelenlichter. Splitterkraft = grün (violett nur verdorben beim Orden).
+- **Glaube**: der Wachende (Wacht, Kapellen) · alte Mächte (Waldgott, Linde, Gezeiten) · der Rabe (einst Seelenführer).
+- **Kapitel je Ausgabe** und „Was sich zu ändern lohnt“ (Pakete A/B/C) siehe Leitfaden.
+
+## Meister-Zeichen (Nutzer, 02.12.2026) – Etappe 3 (18.01.)
+- Skill auf Stufe 100 → Meister-Zeichen (Schulterstück, eigener Platz „Zeichen“), Serie der 15 Modelle freigegeben. Konzept (verbindlich): `doku/konzepte/meister-zeichen.md` (Fassung Konzept-Chat, vom Nutzer abgesegnet). Die 15 Modelle liegen bei Figuren.
+- Preis **25.000 Splitter** je Zeichen, **Zeichen der Splitterlande 100.000**.
+- Jedes Zeichen gibt **Boni UND einen Teleport** zu seinem Meister (unbegrenzt, 30 min Abklingzeit) – die Regel „Teleport ODER Boni“ gilt nur für Schmuck, nicht für Meister-Zeichen. Zeichen der Splitterlande teleportiert zu jedem Meister.
+- Vergabe durch Meister-NPCs (u. a. Walburga, Eckhart, Klaas, Mira, Agnes, Okko, Hartwig, Hedda, Eberhard, Gunhild, Wigand Fels) plus neu: **Bertram Harzer** (Holz, Erlengrund), **Gisela Kesselring** (Kochen, Haferstedt), **Brunhild Rothe** (Stärke/Geschick, Kaserne Grauwacht).
+- Titel je Skill, Aura nur im Stehen (abschaltbar), Geste „Meistergruß“.
+
+## Flüssigkeit am Handy (Nutzer, 02.12.2026)
+- Sofort: Bildzeiten anonym messen (Statistik), mitwachsende Auflösung am Handy (aus bei „Grafik: scharf“), Handy-Schatten als Flecken, kürzere Sichtweite mit Nebel. Bild-Änderungen erst nach Vorher/Nachher-Freigabe.
+- Nach dem 14.12.: Nachbar-Gebiete vorladen und Aufbau verteilen, Instanzieren/Zusammenfassen, später KTX2.
+- Migration **056** (Bildzeiten, `rpg_stat_bildzeit`) vom Nutzer freigegeben und eingespielt (02.12.); Datenschutz-Satz zur Bildrate freigegeben.
+- Bewegung des eigenen Helden (Nutzer 02.12.): nach dem Vorausschau-Hotfix wird ein **Darstellungs-Puffer** als Einstellung gebaut (Start 0,15 s; 0,3/0,5 s zum Ausprobieren umschaltbar). „Weg im Client laufen“ (4–6 Tage) vorerst nicht.
+- **Gründer-Pet: Splitterfuchs** (Nutzer 02.12.; Modell vom Nutzer, liegt bei Figuren): kleiner Fuchs aus grünem Splitterkristall, für alle Konten bis 31.12., rein kosmetisch, nicht handelbar, danach nie wieder erhältlich. Vergabe (Systeme) und Eintrag (Integration) folgen, wenn das Modell da ist.
+
+## Bestenliste & Sammelbuch (Nutzer, 02.12.2026)
+- **Bestenliste** sofort (live heute/morgen): eigene Website-Seite, verlinkt von der Landingpage; je Skill die besten 50 mit Level und Gesamt-XP, durchklickbar. Opt-out „nicht in der Bestenliste anzeigen“.
+- **Sammelbuch**: kommt (Konzept bei Systeme). Leiste: Sprint-Knopf wandert unter die Minikarte (zur Weltkarte), an seinen Platz in der Leiste der Sammelbuch-Knopf.
+- **Sammelbuch** (Nutzer 02.12.): Reiter Drops (selten+), Boss-Siege (erster Sieg, Anzahl, Bestzeit), Quests, Pets. Drops zählen **ab dem Fallen**; leere Plätze als blasses Bild mit Namen; Altbestand (heutiger Besitz) zählt als gesammelt ohne Datum; **nur das eigene Buch** (vorerst nicht öffentlich). Migration 058 (Systeme), Freigabe durch Nutzer.
+- Bestenliste: Migration **057** eingespielt (Nutzer-Okay 02.12.); **059**: Admins erscheinen auch (Konto des Nutzers ehrlich gespielt), eingespielt 02.12. **Kein Schalter** zum Ausblenden – alle Konten erscheinen; Widerspruch per Kontakt aus dem Impressum (technisch `rpg_bestenliste_aus`). Datenschutz-Absatz freigegeben (Fassung ohne Schalter).
+- Sammelbuch: Migration **058** eingespielt (Nutzer-Okay 02.12.). 47 Gegner-Seiten, 86 Drop-Plätze (ab Seltenheit Set), 3 Pets, Bosse (aus 050), Quests (aus 045).
+- Splitterbinden (Nutzer 02.12.): Analyse zeigt ~0,5× XP/h gegenüber Holz/Fischen auf Stufe 10–35 und 45–65. **Keine Sofort-Änderung**; Ausgleich über die **Lichtergrotte (30.12.)** als **Minispiel nach `doku/konzepte/splitterbinden-minispiel.md`** (nicht als Trainingsort) – Ziel: insgesamt etwa so schnell wie Holz/Fischen.
+- **Keine Abklingzeit bei Teleports** (Nutzer 02.12.): Meister-Zeichen, Wegstein/Splitternetz, Reise-Schmuck. Heim-Teleport behält seine Abklingzeit (5 min). Keine Kampfsperre – Flucht per Teleport bleibt erlaubt. Umsetzung mit der nächsten passenden Ausgabe.
+
+## Sammeln: Moment und Bankkisten (Nutzer, 02.12.2026)
+- Der **Moment** (Kernschlag, Riss, Strömung, Tau) kommt nur noch nach einem **erfolgreichen** Versuch – Level und Werkzeug sollen wieder mehr zählen. **Zeitnah** (nicht erst 14.12.).
+- Schwachstellen beim Banken: **keine Kisten mitten im Nichts**. Je Ort: Sammelstelle näher an Siedlung/Bank, Teleport näher, oder Kiste nur wo es zur Welt passt (Lager, Weiler, Zunft). Skilling soll nicht geschenkt sein – echte Abwägung „fallen lassen für XP/h“ vs. „banken für Geld/Weiterverwertung“ (Richtwert: banken ≈ 70–80 % der XP/h). Zeitnah.
+- **Levelguides je Skill ins Wiki** (Daten von Systeme, Seiten von Integration).
+- Erkenntnis: Abklingzeiten bremsen kaum (0–3 %); Engpass ist der Weg zur Bank.
+- Migration **060** (Bildzeiten: Anteil der Ruckler je Ort) eingespielt (Nutzer-Okay 02.12.); nur Auswertungsfunktion.
+- **Gastzugang abgeschaltet** (Nutzer 02.12.): keine neuen Gäste; bestehende Gäste werden zur Registrierung geführt (Fortschritt bleibt). Anonyme Anmeldung in Supabase bleibt technisch an.
+- Bestehende Bankkisten (Möwenbucht, Rabenmoor, Kaue, Zunft, Mühlgraben) bleiben, wo sie sind (Nutzer 02.12.); neue Lösungen nur an den Schwachstellen. Levelguides ins Wiki.
+
+## Aggro wie OSRS (Entscheidung des Nutzers 02.12.)
+- Gegner in der offenen Welt greifen einen Helden nur noch von selbst an, wenn dessen Kampfstufe höchstens doppelt so hoch ist wie die Stufe des Gegners (wie OSRS).
+- Ausnahme: Der Mooshocker bleibt nach „Der stille Rain“ aggressiv, unabhängig vom Level.
+- Gegner, die bisher nicht aggressiv waren, bleiben friedlich. Die 15-Minuten-Aggrozeit bleibt.
+- Die Farbe hinter der Gegnerstufe zeigt nur die Gefahr an, sie steuert keine Aggro.
+
+## Spieldaten-Auslieferung (Entscheidung des Nutzers 02.12.)
+- Der Erst-Download war wegen 18.000 Einzeldateien langsam. Bis zur neuen Ablage laden mehr Dateien gleichzeitig, ohne Pakete, damit main nicht wächst.
+- Große Spieldaten (Modelle, Texturen, Musik, Download-Pakete) ziehen auf Cloudflare R2 um. Die Website bleibt auf GitHub Pages. Gründe: Grenze von 1 GB je Seite, etwa 100 GB Verkehr im Monat, Repo-Größe. Der Start ist am 03.12. mit dem Nutzer.
+- main soll künftig ohne alte Geschichte geschrieben werden. Das wird erst nach dem ausdrücklichen Okay des Nutzers zum konkreten Plan umgesetzt.
+- Händler: in jeder größeren Stadt mindestens ein Händler mit kleiner Auswahl, in Hauptstädten auch ein Krämer. Brot, Mehl und Äpfel dürfen verkauft werden, die neuen Läden sind gleich offen.
+- **Stand 02.12. 23:43 UTC – live:**
+  - R2-Bucket `riftmere-daten` unter https://daten.mythara-dungeon.de/, mit CORS für riftmere.de. Die Zweitdomain mythara-dungeon.de liegt bei Cloudflare, riftmere.de bleibt bei GitHub und INWX.
+  - Stufe A: Download-Pakete über R2.
+  - Stufe B1: 3D-Figuren und 3D-Objekte über R2, mit Rückfall auf Pages.
+  - Messung: Erst-Download 10–50 s statt 380 s.
+  - Ausstehend: B2 (Ordner aus main entfernen) nach etwa einer Woche stabilem Betrieb, nur mit ausdrücklichem Okay des Nutzers. Aufräumen der Repo-Geschichte (fabrik/ 1,6 GB) erst nach eigenem Plan.
+
+## Etappe 1 – weitere Entscheidungen (Nutzer, 03.12.2026)
+- **Federamulett** (Mythisch, Hals, Drop Oberster Rabenpriester): Magie-Genauigkeit +7, Magiestärke +5, braucht Magie 45. **Söldnerring** (Mythisch, Ring, Drop Tjark): Geschick +5, Stärke +5, braucht Geschick 40. Keine Abwehr.
+- **Gründer-Pet Splitterfuchs:** Jedes Konto (kein Gast), das bis 31.12.2026 23:59 (Berlin) einen Helden erstellt hat und in der Welt war. Nur optisch, untauschbar. Danach keine neue Vergabe.
+- Thoras Jagdtafel trägt das Wacht-Zeichen, kein eigenes Wappen.
+- Der Teaser-Text für den 7.12. ist freigegeben (Titel „Bald in Riftmere: Die Wacht ruft“).
+- REISE_OHNE_PAUSE geht am 14.12. zusammen mit ETAPPE1_AN an. SCHMUCK_HERSTELLBAR bleibt aus.
+
+## Etappe 2 – erste Entscheidungen (Nutzer, 03.12.2026)
+- Der Lichterhüter heißt **Liam der Weise**.
+- Lichtergrotte: Eintritt **15 Splitter je Durchgang** (Vorschlag des Nutzers; Konzept ordnet die Wirtschaft ein).
+- Handschuhe und Schuhe (Lohn der Lichtergrotte): zunächst nur **T1**, mit moderaten Werten, aber eine spürbare Verbesserung als Anreiz. Die Modelle kommen vom Nutzer über Figuren.
+- Skilling-Bosse: Die **seltene Beute** gibt der Nutzer über Figuren vor. Die **normale Beute** ist stilgerecht: Holz bzw. Erz und Barren, dazu seltener Waffen oder Rüstung passend zum Kampfstil, auf dem Niveau eines höheren Midgame-Bosses.
+- Laden der Lichtergrotte (Liam der Weise): **nur 6 Teile**, je ein Satz Handschuhe und Schuhe für Stärke, Magie und Waldläufer (Fernkampf). Abwehrschuhe und Schuhe der Leichtigkeit bekommen eine andere Quelle, die noch offen ist (Nutzer 03.12.).
+
+## Skilling-Bosse – Beute im Detail (Nutzer, 03.12.2026, Etappe 2)
+- **Sets als Drop nur Oberteil und Unterteil.** Kernbaum: Waldmagier (Robe, Rock). Bohrwurm: Bergmann (Jacke, Hose). Handschuhe und Schuhe der Pakete gehören nicht dazu.
+- **Werte:** im Bereich T50–65 des jeweiligen Stils, aber als **Nischenprodukte** mit anderer Werteaufteilung, die in manchen Situationen besser ist. Sie ersetzen nichts und sind nicht allgemein besser als normale Teile.
+- **Berufsvorteil:** je angelegtem Teil +0,5 % XP bei der jeweiligen Tätigkeit (Waldmagier: Holzfällerei, Bergmann: Bergbau). Mit beiden Teilen gibt es als Set-Bonus +3 unsichtbare Level im Beruf, also öfter Erfolg beim Schlag.
+- **Waffen mit Spezialangriff** über den bestehenden Spezial-Knopf. Aufladen am Bindestein mit Splitterbinden etwa 60. Ein Spezialangriff kostet 50 % Spezialenergie und eine Ladung. Er zählt +15 % Genauigkeit, ist aber ein normaler Trefferwurf, und die Ladung geht auch bei Fehlschlag weg.
+  - **Waldgottstab:** Bei Treffer macht er nur 75 % des gewürfelten Schadens, hält den Gegner dafür 4 s mit Ranken fest. Animation für den Spieler und Ranken-Treffer am Gegner, kürzer als die ganze Festhaltezeit.
+  - **Steingolembogen:** größere Reichweite als ein Langbogen, einen Tick langsamer, mehr Schaden. Spezialangriff: Bei Treffer werden alle Verteidigungen des Gegners um 15 % gesenkt, voller Schaden.
+- Geklärt (Nutzer 03.12.):
+  - Das Bergmann-Set ist **Fernkampf**, das Waldmagier-Set **Magie**.
+  - Spezialenergie lädt wie im Vorbild OSRS: +10 % alle 30 s (50 Ticks). 50 % sind also nach etwa 2,5 Minuten wieder voll.
+  - +15 % Genauigkeit heißt: Der Trefferwert steigt um 15 % (relativ, nicht um 15 Prozentpunkte).
+  - Die Verteidigungssenkung des Bogens hält **10 s**, ohne Stapeln (ein neuer Treffer frischt nur auf).
+  - Der Spezialangriff wird erst mit dem nächsten regulären Angriffstakt der Waffe ausgeführt (Knopf markiert den nächsten Angriff).
+  - Die **Ranken wirken auch auf Bosse.** Der Stab ist bewusst ein Nischenprodukt, stärker gegen niedrigere Bosse; Bosse mit Fernkampf oder Magie greifen trotzdem an.
+- **Werte für Etappe 2 freigegeben** (Nutzer 03.12., „Ja perfekt“): `doku/konzepte/etappe2-werte.md`, Stand claude/konzept 9f5951f41.
+  - Liams Laden: 6 T1-Teile, je 200 Lichtmarken, braucht Verteidigung 10.
+  - Abwehrschuhe: Drop beim Wiedergänger, 1 : 200.
+  - Schuhe der Leichtigkeit: Lohn der Quest „Der Brief des Ratsherrn“.
+  - Normale und seltene Beute der Skilling-Bosse, Waldgottstab und Steingolembogen, Eintritt 15 Splitter.
+
+## Nischenwaffen Stufe 40–65 (Nutzer über Konzept, 03.12.2026)
+- Freigegeben: `doku/konzepte/waffen-spezial.md` (claude/konzept). Die Effekte sind nur Optik.
+- Regeln: kein Flächenschaden, keine Betäubung oder Verlangsamung durch Spezialangriffe (Ausnahme: die Ranken des Waldgottstabs laut KANON). Spezialangriffe erst ab Stufe 50, darunter nur Passiv-Wirkungen. Kosten: 50 % Energie und eine Ladung.
+- Neue Waffen: Steingolem-Kriegshammer (Grumhold 1 : 200) und Eisenwacht-Schildbogen (Tjark 1 : 200).
+- Neue Bosse: der Sandfürst (Glutsande, Wüstenwind) und der Turmmeister (Grüner Turm, Arkanum).
+- Zeitpunkt: **Etappe 3 (18.1.)**. In Etappe 2 kommen nur das Spezialangriff-System, der Waldgottstab und der Steingolembogen. Tod bei Sandfürst und Turmmeister wie bei den übrigen Midgame-Bossen. Figuren legt die Waffen an und baut die Animationen (Nutzer 03.12.).
+- Nutzer 03.12. (über Figuren):
+  - Geladene Waffen „(s)“ leuchten in der Farbe ihrer Stufe, nur die Splitter bleiben violett (#237, Oberfläche).
+  - Für die Nischenwaffen sind die normalen Angriffe und die 6 Spezialangriffe als GIF abgenommen. Das Zauberbuch wird in der rechten Hand gehalten, der Zauber kommt aus dem Buch. Normale Angriffe haben kaum Effekte, Spezialangriffe die volle Optik. Figuren baut ab 8.12., Übergabe bis 5.1.
+- **Trailer und Werbeclips** (Nutzer 03.12.): eine bunte Mischung aus filmischen Szenen und Gameplay, mit geführter Kamera. Die Filmszenen liegen unter riftmere.de/schau/ und stehen in der Wache im Reiter „Filmszenen“, mit Titel, Beschreibung und Datum.
+- **Grumhold mit neuem Modell** (Nutzer 04.12., über Figuren): Er wird zum „Uralten Bergtroll“ des Nutzers, mit Steinhaut voller Risse, Fellumhang, Widderhörnern, eisblauen Runen und einem Steinhammer. Die Kampfregeln bleiben, getauscht wird nur das Modell. Figuren baut es ab 8.12. ein (fabrik/assets/gegner.grumhold/v002).
+- **Sturmschwinge mit neuem Modell** (Nutzer 04.12., über Figuren): Korrektur 05.12.: Eingebaut ist v002 als gepanzerter Sturmadler mit Hakenschnabel, Eiskristallen und Schulterstacheln, OHNE Speer. Der Grundangriff bleibt „Krallen“. Die Kampfregeln bleiben. Figuren baut es ab 8.12. ein (fabrik/assets/gegner.sturmschwinge/v002).
+- **Bäume und Wälder** (Nutzer 05.12.): Die Wälder in Waldmark und Kreuzwald werden gelichtet (etwa jeder zweite Deko-Baum, gezielt; Skilling-Bäume bleiben). Deko-Bäume und Büsche bekommen einfache 3D-Modelle mit 80–120 Dreiecken, Skilling-Bäume 300–400 Dreiecke, beides in Anlehnung an OSRS. Es gibt vorher eine Vorschau, live geht es nach dem 14.12.
+- **Bosse mit neuen Modellen ersetzen** (Nutzer 05.12.): Grumhold als Bergtroll v002 und die Sturmschwinge als Adlerkrieger v002. Für den Rabenkönig ist noch offen, welchen Boss er ersetzt.
+- **Alle 9 Boss-Modelle v002** (Nutzer 05.12., Figuren): Grumhold, Sturmschwinge, Frostwitwe, Oberster Rabenpriester (Rabe in Bronzerüstung mit Zwillingsklingen; der Rabenkönig liegt als Reserve), Federmutter, Grauer Hauptmann, Sandmutter, Tjark, Wrackkapitän. Je 3.000–4.000 Dreiecke. Live mit der nächsten Ausgabe nach Prüfung im Spiel.
+
+## Hosting: Umzug zu Cloudflare Pages (05.12.)
+- Auslöser: GitHub Pages hat den Nutzer per IP gesperrt („Rate limit exceeded“), weil der Service Worker tausende Weltdaten-Chunks einzeln holte.
+- Sofortmaßnahmen (Bugfix): Pages höchstens 6 Abrufe gleichzeitig, bei 429/503 Pause 20 s bis 5 min (a9a390de2c). Weltdaten, Bilder und Musik kommen von R2, Updates als Pakete (52f8d71bcc).
+- Entscheidung des Nutzers: riftmere.de zieht komplett zu Cloudflare Pages um („dieser Fehler soll nie wieder vorkommen“). Die Domain wechselt die Nameserver von INWX zu Cloudflare. GitHub bleibt Code-Speicher, GitHub Pages bleibt vorerst Rückfall. Auf main wird nichts gelöscht ohne eigenes Okay (B2).
+- **Vollzogen 05.12. abends:** Die Nameserver von riftmere.de stehen auf Cloudflare (becky/vern). riftmere.de und www kommen von Cloudflare Pages (Projekt „riftmere“). welt/, welt3d/ und musik/ werden per 302 an R2 weitergeleitet. Mail (ImprovMX) und die Google-Bestätigung sind übernommen. GitHub Pages bleibt Rückfall. Später aufräumen: riftmere.pages.dev aus Supabase-Redirects und R2-CORS entfernen.
+
+## Spielerfiguren (07.12.)
+- Ausgangslage: Die Spielerfigur hat 82.306 Dreiecke (Mann) bzw. 41.650 (Frau), NPC Mann/Frau 85.348/43.513. Die neuen Gegner haben unter 2.000, die Bosse etwa 3.000.
+- **Neue Spielerfiguren baut der Nutzer selbst.** Zielwerte: Grundkörper ca. 1.200–1.500 Dreiecke, voll ausgerüstet 2.500–4.000. Das vorhandene Skelett bleibt, damit alle Animationen weiter passen.
+- Einbau danach hinter einem Schalter, mit Vergleichsszene (30 Figuren in einer Stadt) und Messung am iPhone. Live erst nach Freigabe durch den Nutzer.
+
+## Holzfällen: Stehplatz (07.12.)
+- Entscheidung des Nutzers: Beim Holzfällen steht man mittig auf dem Feld nördlich, östlich, südlich oder westlich vor dem Baum und schlägt von dort zu. Es gibt keinen zusätzlichen Abstand zum Stamm. Umsetzung in #241 (Bugs). Anlass: Seit den neuen Baummodellen (#239) war der Test arbeit-ui rot.
+
+## Arbeitsplan ab 07.12. mittags (Nutzer)
+- **Etappe 2 und 3 werden vorerst nicht weitergebaut.** Was schon fertig ist, bleibt abgeschaltet auf den Zweigen: Spezialangriff (Systeme 9bde5eeeb), Grotte und Arenen (Welt), Grotten-Modelle (Figuren 65a0a6ed7), Liam-Entwürfe (Quests). Die Nischenwaffen #23 sind zurückgestellt.
+- **Alle NPCs sollen auf den neuen Baukasten umgestellt werden** (Figuren). Es ist ein reiner Modelltausch, Dialoge und Funktionen bleiben unverändert. Vorher bekommt der Nutzer eine Vorschau.
+- Vorrang haben: Etappe 1 (14.12.), die Server-Leistung (#244 und Bandbreite als Bugfix live, RAM prüfen) und der Filmmodus #212.
+- **Filmmodus #212** (07.12., Freigabe des Nutzers): geht sofort live, nur für Admins. Wunsch des Nutzers: eine eigene **Admin-Welt**, die nur Admins sehen und betreten können. Sie ist als neues System bei Systeme angefragt.
+- **Server-Takt wie OSRS** (07.12., Nutzer direkt an Systeme: „komplett wie bei OSRS umstellen“): Die Simulation rechnet und sendet nur noch im 0,5-s-Takt, der Client stellt die Bewegung dazwischen weich dar, Geschosse treffen mit Tick-Verzögerung. Gebaut wird auf claude/osrs-takt hinter dem Schalter OSRS_TAKT. Live erst nach einer Vorschau und der Abnahme durch den Nutzer. Ziel: 250–400 Spieler je Welt auf einem Kern.
+- **NPC-Umstellung und leichte Skilling-Bäume (#239) gehen am 07.12. live** (Nutzer), vorgezogen aus der Ausgabe, zusammen mit #241.
+- **Reihenfolge ab 07.12. nachmittags** (Nutzer):
+  1. Umstellung auf den OSRS-Takt (zuerst Test in der Admin-Welt, dann Abnahme und live)
+  2. Saubere Integration von Etappe 1 zum 14.12.
+  3. Performance
+  4. Danach Etappe 2 (Lichtergrotte usw.), Ziel 30.12.
+  Die Skilling-Bosse hängen an den Modellen des Nutzers.
+- **Grundregel für alle Etappen** (Nutzer 07.12.): Jede Etappe wird **zuerst nur in der Admin-Welt** eingeschaltet (Schalter je Welt, z. B. `ETAPPE<n>_WELTEN=admin`). Dort testet der Nutzer auf dem echten Server. Erst am Live-Termin wird die Etappe für alle Welten eingeschaltet. Der Code der Ausgabe darf dafür vorher live gehen, muss aber in den normalen Welten vollständig unsichtbar sein (Gegenprobe im Test).
+- **Admin-Teleport** (Nutzer 07.12.): In der Admin-Welt können Admins sich zu Orten, Splittersteinen und Bossen teleportieren.
+- **Admin-Welt mit eigenem Spielstand** (Nutzer 07.12.): In der Admin-Welt hat jeder Admin einen eigenen, vom echten Konto getrennten Spielstand (Inventar, Bank, Ausrüstung, Merker, Splitter, Level). Der Spielstand ist wählbar bzw. setzbar: Voreinstellungen von „frisch“ bis „Max-Account“, dazu einzelne Werte. Das gilt nur in der Admin-Welt. Nichts davon gelangt in die normalen Welten. Darauf baut der Etappen-Schalter je Welt auf.
+- **Pause nach den laufenden Arbeiten** (Nutzer 07.12.): Alle laufenden Arbeiten werden noch fertiggestellt und live gestellt: Admin-Spielstand, Etappen-Schalter, OSRS-Takt-Abnahme, Admin-Teleport und Etappe 1 am 14.12. Danach wird erstmal nichts Neues begonnen. Der Nutzer testet „Claude Code Projekte (Beta)“ als Ersatz für die einzelnen Rollen-Chats.
+- **Eigener Weltzustand je Welt** (Nutzer 07.12.): Jede Welt hat ihren eigenen Zustand für Ressourcen und Bodenbeute. Ein gefällter Baum, eine leere Erzader oder ein abgefischter Fanggrund gilt nur in der Welt, in der es passiert ist. Das gilt für die Admin-Welt und für alle künftigen Welten (Riftmere 2 …). Damit wird auch Sammeln in der Admin-Welt freigegeben.
+- **Tod je Welt** (Nutzer 07.12.): Auch in der Admin-Welt gibt es den Tod, mit derselben Regel wie in Riftmere 1, aber nur im Admin-Spielstand. Ein Todeshaufen gilt nur in der Welt, in der man gestorben ist. Er ist in anderen Welten weder sichtbar noch aufhebbar. Das gilt für alle Welten.
+  - Umsetzung (Systeme 041a2bb59e): Beim Tod verlassen die fallenden Sachen sofort das Konto. Der Haufen liegt nur in der Welt des Todes. Dabei ist auch eine Doppelungslücke beim Weltwechsel behoben.
+  - **Offen vor einer zweiten Welt auf eigenem Server:** Die Gerätesperre (ein Konto, ein Gerät) gilt heute nur je Server. Für mehrere Server braucht es eine kontoweite Sperre (Migration, Okay des Nutzers).
+- **Nischenwaffen, Spezialangriffe und zwei neue Bosse schon in Etappe 1** (Nutzer 07.12.): Die vier Nischenwaffen (Mondsichel, Wüstenwind, Arkanum, Eisenwacht-Schildbogen) kommen mit Animationen in Etappe 1 statt Etappe 3, dazu das Spezialangriff-System (Wirbelwind, Arkan-Siegel, Eisenschuss) und die Bosse Sandfürst (Glutsande, lässt Wüstenwind fallen) und Turmmeister (Grüner Turm, lässt Arkanum fallen). Alles nur hinter dem Etappe-1-Schalter je Welt, zuerst nur Admin-Welt. Werte und Beutequoten siehe `doku/konzepte/nischenwaffen-etappe1.md`. **Das ersetzt den früheren Eintrag, der die Nischenwaffen zurückstellte.**
+- **Alwine und alte Unke sind nicht geplant** (Nutzer 07.12.).
+- **Lichtergrotte bleibt bei Etappe 2** (Nutzer 07.12.). Grotte, Arenen und Grotten-Modelle bleiben bis nach dem 14.12. abgeschaltet.
+- **Drop-Regel: höchstens drei Würfe je Beute-Tabelle** (Nutzer 07.12.): primär, sekundär, tertiär, keinen vierten. Waffen und Teile aus Etappe 1 kommen in einen der drei Würfe (z. B. in den der seltenen und epischen Teile), nicht als eigener Wurf. Sandfürst und Turmmeister folgen der Regel (drei Würfe, vier seltene und drei epische Teile). Die rund 42 älteren Gegner mit mehr als drei Würfen bleiben vorerst unverändert; ob sie angepasst werden, ist noch offen.

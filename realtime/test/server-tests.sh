@@ -96,6 +96,7 @@ TESTS=(
   inhalt-phase9
   inhalt-phase10
   bosse-116
+  gegner-hoehe
   boss-quest-machbar
   hueter
   gegner-stufe
@@ -111,6 +112,7 @@ TESTS=(
   a5-bausteine
   fang-wandern
   wachtsiegel-welt
+  fuer-die-wacht-welt
   salon-welt
   seo-kopf
   statistik
@@ -126,6 +128,7 @@ TESTS=(
   fach-luecke-welt
   wiki-bauen
   essen-takt
+  reihenfolge
   bildzeit
   jagd
   sammelbuch
@@ -135,10 +138,16 @@ TESTS=(
   schmuck
   lagerschein
   splitternetz
+  splitternetz-modell
+  lagerschein
+  schmuck
+  jagd
   teleport-streuen
   update
   update-welt
   tod-welt
+  tod-admin-welt
+  tod-welten
   tod-orte
   gegnerbeute-berufe
   welt-skilling
@@ -158,6 +167,25 @@ TESTS=(
   inhalt-sueden
   kraeuterkunde
   gegnerlast
+  fuer-die-wacht-welt
+  reihenfolge
+  zdelta
+  spielerdelta
+  film
+  adminziele
+  etappe1-ausbau
+  admin-stand
+  admin-speicher
+  admin-spielstand-welt
+  etappen
+  etappen-welt
+  spezial
+  nischenwaffen
+  weltzustand
+  osrs-gleiten
+  osrs-takt
+  tod-admin-welt
+  tod-welten
   gegner-vorbereitet
   streifgebiete
   belohnung-wahl

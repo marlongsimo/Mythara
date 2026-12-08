@@ -1301,6 +1301,65 @@
    "art": "koerper",
    "platz": null,
    "bewegungen": []
+  },
+  "waffe.sense.mondsichel": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "stich",
+    "block"
+   ],
+   "datei": "held4frau.teile/waffe.sense.mondsichel.glb"
+  },
+  "waffe.speer.wuestenwind": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "stich2h",
+    "spezial_speer"
+   ],
+   "datei": "held4frau.teile/waffe.speer.wuestenwind.glb"
+  },
+  "waffe.buch.arkanum": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "ruhe_buch",
+    "gehen_buch",
+    "laufen_buch",
+    "zauber_buch",
+    "spezial_buch"
+   ],
+   "datei": "held4frau.teile/waffe.buch.arkanum.glb"
+  },
+  "waffe.bogen.eisenwacht": {
+   "art": "starr",
+   "platz": "hand_l",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "bogen",
+    "bogen_spannen",
+    "ruhe_bogen",
+    "gehen_bogen",
+    "laufen_bogen",
+    "spezial_schildbogen"
+   ],
+   "datei": "held4frau.teile/waffe.bogen.eisenwacht.glb"
   }
  },
  "aktionen": {
@@ -1458,6 +1517,22 @@
   },
   "zauber_stab": {
    "dauer": 1.0,
+   "schleife": false
+  },
+  "zauber_buch": {
+   "dauer": 1.0,
+   "schleife": false
+  },
+  "spezial_speer": {
+   "dauer": 2.0,
+   "schleife": false
+  },
+  "spezial_buch": {
+   "dauer": 2.0,
+   "schleife": false
+  },
+  "spezial_schildbogen": {
+   "dauer": 2.0,
    "schleife": false
   }
  },

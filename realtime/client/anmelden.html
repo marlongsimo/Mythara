@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
+  <script src="server-ziel.js?v=__V__"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="manifest" href="mythara.webmanifest?v=__V__">
@@ -67,7 +68,7 @@
     const Q = new URLSearchParams(location.search); let gaesteZu = false, gastText = "Bitte registriere dich, dein Fortschritt bleibt erhalten.";
     if (Q.get("ansicht") === "registrieren") ansicht = "registrieren";
     const gastHinweis = () => { if (Q.get("grund") === "gast" || gaesteZu) fb(gastText); };
-    { const weiterQ = new URLSearchParams(Q.get("weiter") || ""), srv = (weiterQ.get("server") || Q.get("server") || "wss://mythara-echtzeit.onrender.com").replace(/^ws/, "http").replace(/\/$/, "");
+    { const weiterQ = new URLSearchParams(Q.get("weiter") || ""), srv = (weiterQ.get("server") || Q.get("server") || (window.RIFT_SERVER_ZIEL || "wss://mythara-echtzeit.onrender.com")).replace(/^ws/, "http").replace(/\/$/, "");
       fetch(srv + "/gaeste", { cache: "no-store" }).then((r) => r.json()).then((j) => { if (!j || j.an !== false) return; gaesteZu = true; if (j.text) gastText = j.text; const b = $("#gast"); if (b) b.remove(); }).catch(() => { /* Server nicht erreichbar: wie bisher */ }); }
 
     async function anmelden() {

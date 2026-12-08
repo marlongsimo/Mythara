@@ -346,6 +346,7 @@
  {"id":"vd_westmark_k7","objekt":"wegrand_zaun_flecht","x":30.89,"y":71.4,"dreh":90},
  {"id":"vd_westmark_k8","objekt":"wegrand_feldstein_2","x":28.5,"y":79.5},
  {"id":"vd_westmark_k9","objekt":"wegrand_feldstein_2","x":32.5,"y":96.5},
- {"id":"vd_westmark_k10","objekt":"wegrand_feldstein_2","x":23.5,"y":105.5,"spiegeln":true},
- {"id":"vd_westmark_k11","objekt":"wegrand_feldstein_2","x":31.5,"y":132.5,"spiegeln":true}
+ {"id":"vd_westmark_k10","objekt":"wegrand_feldstein_2","x":43.5,"y":100.5,"spiegeln":true},
+ {"id":"vd_westmark_k11","objekt":"wegrand_feldstein_2","x":24.5,"y":105.5},
+ {"id":"vd_westmark_k12","objekt":"wegrand_wegkreuz_stein","x":37.5,"y":140.5,"spiegeln":true}
 ]

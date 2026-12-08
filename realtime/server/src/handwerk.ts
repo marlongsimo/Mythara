@@ -7,6 +7,8 @@
  *   · Glut (12 % je Stück): Fenster von 1,5 s; „handwerk“/„glut“ darin → beim nächsten Stück eine Einheit der häufigsten Zutat gespart, 50 % mehr XP.
  *   · Abbruch: Menge fertig, Zutaten aus, Rucksack voll, weggegangen, „stop“ oder Verbindung weg.
  */
+import { teilAn, weltVonKennung } from "../../shared/etappen";
+import { SPEZ_LADEN_AB } from "../../shared/spezial";
 import { REZEPTE, rezept, Rezept, WERKZEUG_AN, STATIONEN, WERKSTAETTEN, HANDWERK_WEIT, GLUT_CHANCE, GLUT_MS, TICK_MS as SPIEL_TICK_MS, brennChance, werkstattErreichbar, rezeptBeruf, rucksackRezepte, rucksackRezepteFuer, benutzenHinweis } from "../../shared/handwerk";
 /** Takt fürs Herstellen; für Tests einstellbar (HANDWERK_TICK_MS, #27) */
 const TICK_MS = process.env.HANDWERK_TICK_MS !== undefined ? Number(process.env.HANDWERK_TICK_MS) : SPIEL_TICK_MS;
@@ -16,7 +18,6 @@ import "../../shared/zunft"; /* #167: Zunft-Stationen und -Türen eintragen */
 import { GEGENSTAENDE, fachG, type Daten } from "../../shared/gegenstaende";
 import { inventarVon, reiseBraucht, reiseLaden, besitzt } from "./inventar";
 import { reiseZiel, istSchmuck, SCHMUCK_HERSTELLBAR } from "../../shared/schmuck";
-import { etappe1An } from "../../shared/etappe1";
 import { aufnehmen, abgeben, anzahlVon, berufXp, berufXpDazu, platzFuer, ladungen, ladungenDazu, waffeLadung, waffeLadenDazu, waffeEntladen, wartenVon, wartenSetzen, ladungMax, merkerHat, merkerDazu } from "./inventar";
 import { LADUNG_MAX, RESONANZ_MAL, AN_WAFFE, WAFFE_LADUNG_MAX } from "../../shared/splitterbinden";
 
@@ -58,6 +59,7 @@ const ladungZiel = (r: Rezept): string | null => (r.ergebnis.startsWith("ladung:
 const entladen = (r: Rezept): boolean => r.ergebnis === "entladen:" + AN_WAFFE;
 function waffePasst(nutzer: string, r: Rezept): string | null { const w = waffeLadung(nutzer), G = w && GEGENSTAENDE[w.g]; if (!w || !G || !G.waffe) return "Leg die Waffe an, die du laden willst.";
   if (entladen(r)) return w.n > 0 ? null : `${G.name} ist nicht geladen.`;
+  if (r.fuer === "spezial" || G.spezial) return r.fuer === "spezial" && G.spezial ? null : G.spezial ? `${G.name} lädst du erst ab Splitterbinden ${SPEZ_LADEN_AB} (Waffe mit Spezialangriff).` : `Dieses Binden ist für Waffen mit Spezialangriff – ${G.name} ist keine.`; /* Etappe 2 */
   if (r.fuer === "stufe70" || G.passiv) return r.fuer === "stufe70" && G.passiv ? null : G.passiv ? `${G.name} lädst du mit einem Splitter je Ladung (Waffe der Stufe 70).` : `Dieses Binden ist für Waffen der Stufe 70 – ${G.name} ist keine.`; /* #151 */
   if (!entladen(r) && w.n > 0 && (w.art || undefined) !== (r.ladungArt || undefined)) return `${G.name} trägt noch ${w.art === "gruen" ? "grüne" : "gewöhnliche"} Ladungen – erst am Bindestein entladen.`; /* #180: eine Art je Waffe */
   if (r.fuer && G.seltenheit !== r.fuer) return `Dieses Binden ist für ${r.fuer === "selten" ? "seltene" : r.fuer === "episch" ? "epische" : r.fuer === "legendaer" ? "legendäre" : "mythische"} Waffen – ${G.name} ist das nicht.`; return null; }
@@ -91,7 +93,7 @@ export function handwerkStart(s: HandwerkSpieler, id: string, menge: number): st
   const w = werkzeugVon(r); if (w && anzahlVon(s.nutzer, w) <= 0) return werkzeugText(w); /* #221: Messer im Rucksack */
   const f = fehlt(s.nutzer, r); if (f) return `Dir fehlt: ${f}.`;
   if (ladungZiel(r) === AN_WAFFE || entladen(r)) { const w = waffePasst(s.nutzer, r); if (w) return w; if (!passt(s.nutzer, r)) return `Mehr als ${WAFFE_LADUNG_MAX} Ladungen hält keine Waffe.`; } /* Phase 5b */
-  else if (reiseZiel(r.ergebnis)) { const g = reiseZiel(r.ergebnis)!, G = GEGENSTAENDE[g]; if (!etappe1An(process.env.SCHMUCK)) return "Dieses Rezept gibt es nicht."; if (!passt(s.nutzer, r)) return besitzt(s.nutzer).includes(g) ? `${G ? G.name : g} ist schon voll.` : `Du brauchst ${G ? G.name : g} bei dir (angelegt oder im Rucksack).`; } /* Etappe 1 */
+  else if (reiseZiel(r.ergebnis)) { const g = reiseZiel(r.ergebnis)!, G = GEGENSTAENDE[g]; if (!teilAn(1, process.env.SCHMUCK, weltVonKennung(s.nutzer))) return "Dieses Rezept gibt es nicht."; if (!passt(s.nutzer, r)) return besitzt(s.nutzer).includes(g) ? `${G ? G.name : g} ist schon voll.` : `Du brauchst ${G ? G.name : g} bei dir (angelegt oder im Rucksack).`; } /* Etappe 1 */
   else if (!passt(s.nutzer, r)) return ladungZiel(r) ? `Der ${GEGENSTAENDE[ladungZiel(r)!] ? GEGENSTAENDE[ladungZiel(r)!].name : "Stein"} ist voll – mehr als ${ladungMax(s.nutzer, ladungZiel(r)!)} Ladungen hält er nicht.` : "Dein Rucksack ist voll.";
   if (ladungZiel(r) && ladungZiel(r) !== AN_WAFFE && anzahlVon(s.nutzer, ladungZiel(r)!) <= 0) return `Du brauchst deinen ${GEGENSTAENDE[ladungZiel(r)!].name} im Rucksack.`;
   const n = Math.max(1, Math.min(1000, Math.floor(menge) || 1));
@@ -134,6 +136,7 @@ function fertigStueck(a: Arbeit): boolean {
   { const w = werkzeugVon(r); if (w && anzahlVon(s.nutzer, w) <= 0) { handwerkStop(s, "werkzeug"); return false; } }   /* Hammer oder Messer unterwegs abgelegt */
   const altD = r.aufwertung ? datenVonZutat(s.nutzer, sorte(s.nutzer, r.zutaten[0].g, 1) || r.zutaten[0].g[0]) : undefined; /* #180 Aufwertung: gebunden bleibt gebunden */
   for (let i = 0; i < r.zutaten.length; i++) { const z = r.zutaten[i], n = Math.max(0, z.n - (i === spar ? 1 : 0)), g = sorte(s.nutzer, z.g, n); if (!g) continue; for (let k = 0; k < n; k++) abgeben(sb, s.nutzer, g); }
+  if (r.zurueck) aufnehmen(sb, s.nutzer, r.zurueck, 1, false); /* leerer Krug zurück (auch bei Anbrennen) */
   let stueck = 1;
   /* Kochen: Anbrennen (sinkt mit dem Level, ab +30 nie; Garpunkt schützt) – dann der verbrannte Gegenstand, ohne XP, zählt nicht für Quests */
   const verbrannt = kochen && !glut && wuerfel() < (BRENN !== undefined ? BRENN : brennChance(rezeptLevel(s.nutzer, r), r));

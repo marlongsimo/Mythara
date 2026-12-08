@@ -48,7 +48,7 @@ const P = new URLSearchParams(location.search);
 const GEBIET: Record<string, string> = { kreuzwald: "kreuzwald", unterschlupf: "unterschlupf", welt: "welt" };
 /** Die Szene der offenen Welt, soweit der Kampf sie braucht */
 export interface WeltSzene extends Phaser.Scene { ort: { x: number; y: number }; held: string; figur: Phaser.GameObjects.Sprite; gesperrt: boolean; halt(): void }
-export interface Figur { blick?: number; /** kämpft gerade (bis performance.now) */ kampfBis?: number; typ: string; held: boolean; team: number; sp: Phaser.GameObjects.Sprite; nm: Phaser.GameObjects.Text; lb: Phaser.GameObjects.Graphics; x: number; y: number; zx: number; zy: number; laeuft: boolean; tot: boolean; lp: number; max: number; bits: number; schild: boolean; a?: string }
+export interface Figur { /** OSRS-Takt: Startpunkt der Bewegung zum neuen Ziel und ihr Beginn (performance.now) */ vx0?: number; vy0?: number; t0?: number; blick?: number; /** kämpft gerade (bis performance.now) */ kampfBis?: number; typ: string; held: boolean; team: number; sp: Phaser.GameObjects.Sprite; nm: Phaser.GameObjects.Text; lb: Phaser.GameObjects.Graphics; x: number; y: number; zx: number; zy: number; laeuft: boolean; tot: boolean; lp: number; max: number; bits: number; schild: boolean; a?: string }
 
 /** Die Kampfsteuerung mit den Bildern und Namen des Helden füllen – auch außerhalb eines Kampfgebiets (dort gedimmt) */
 /** Kampfregeln v1 (eigener Held): überall nur „Angreifen“ mit dem Symbol der angelegten Waffe – keine alten Fähigkeitstasten, kein Waffenwechsel */
@@ -68,6 +68,9 @@ function ohneServerMelden(grund: string): void {
   chatSystem(text); console.warn("Kampf ohne Server:", grund);
   const el = document.getElementById("ez-dorf-hilfe"); if (el) { el.textContent = text; el.style.display = ""; }
 }
+/** OSRS-Takt: ab diesem Abstand der Zustände (ms) gleiten Figuren linear über einen Tick (bei 20 Zuständen/s bleibt die weiche Annäherung) */
+const TAKT_LINEAR = 150;
+import { gleiten, laeuftNoch } from "./gleiten";
 export class WeltKampf {
   geschosse = new Map<number, { g: Geschoss; x: number; y: number; von: number }>(); schussBeginn = new Map<number, number>();
   netz: Netz | null = null; karteZeit = 0; schildWar = false; z: Zustand | null = null; ichId = 0; bereit = false; vorbei = false; totGemeldet = false; art = "";
@@ -132,6 +135,12 @@ export class WeltKampf {
     /* Angriffsstil (v2): dem Server melden, beim Rechnen im Browser die Werte neu setzen */
     const sprint = () => { if (!this.vorbei) n.sende({ t: "sprint", an: AUSDAUER.an, wert: AUSDAUER.wert } as unknown as Parameters<Netz["sende"]>[0]); }; /* Sprint: Stand beim Betreten, danach jedes Umschalten */
     window.addEventListener("ez-sprint", sprint); this.hoerer.push(sprint); this.v1Weg.push(() => window.removeEventListener("ez-sprint", sprint)); sprint();
+    /* #212 Filmmodus: Befehle des Admins (Statisten) an den Server – der prüft die Rechte */
+    const film = (e: Event) => { const d = (e as CustomEvent<{ t?: string }>).detail; if (!this.vorbei && d && typeof d.t === "string" && d.t.startsWith("film_")) n.sende(d as unknown as Parameters<Netz["sende"]>[0]); };
+    window.addEventListener("ez-film-befehl", film); this.v1Weg.push(() => window.removeEventListener("ez-film-befehl", film));
+    /* Etappe 2 Spezialangriff: die Oberfläche schickt „ez-spezial“ { an } (Knopf markiert den nächsten Angriff bzw. nimmt die Markierung zurück) */
+    const spezial = (e: Event) => { if (!this.vorbei) n.sende({ t: "spezial", an: Boolean((e as CustomEvent<{ an?: boolean }>).detail && (e as CustomEvent<{ an?: boolean }>).detail.an) } as unknown as Parameters<Netz["sende"]>[0]); };
+    window.addEventListener("ez-spezial", spezial); this.v1Weg.push(() => window.removeEventListener("ez-spezial", spezial));
     const stil = () => { if (this.vorbei) return; n.sende({ t: "auto", an: autoLesen() } as unknown as Parameters<Netz["sende"]>[0]); /* Autoangriff an/aus */
       if (n.art === "server") n.sende({ t: "stil", stil: stilJetzt() } as unknown as Parameters<Netz["sende"]>[0]); else hoer(); };
     if (this.stilHoerer) window.removeEventListener("ez-stil", this.stilHoerer); window.addEventListener("ez-stil", stil); this.stilHoerer = stil; if (n.art === "server") { stil(); n.sende({ t: "ausruestung", angelegt: inventar().angelegt } as unknown as Parameters<Netz["sende"]>[0]); } }
@@ -140,7 +149,11 @@ export class WeltKampf {
   /** Sprint beim Betreten: der Server übernimmt Ausdauer und Schalter erst, wenn sein Held da ist – bis er unseren Stand zurückmeldet, schicken wir ihn erneut und
    *  übernehmen seine Werte nicht (sonst stünde der Sprint nach jedem Gebietswechsel wieder auf aus und die Leiste auf voll) */
   private ausdauerDa = false; private ausdauerGesendet = 0;
-  private v1Xp(z: Zustand) { if (z.ich.ausdauer) { const [w, an] = z.ich.ausdauer;
+  /** Etappe 2: Stand der Spezialenergie an die Oberfläche („ez-spezialstand“ { energie 0–100, markiert, kann: die Waffe hat einen Spezialangriff und ist geladen }), nur bei Änderung */
+  private spezZuletzt = "";
+  private spezMelden(z: Zustand) { const s = z.ich.spez, k = s ? s.join() : ""; if (k === this.spezZuletzt) return; this.spezZuletzt = k;
+    window.dispatchEvent(new CustomEvent("ez-spezialstand", { detail: s ? { energie: s[0], markiert: s[1] === 1, kann: s[2] === 1 } : null })); }
+  private v1Xp(z: Zustand) { this.spezMelden(z); if (z.ich.ausdauer) { const [w, an] = z.ich.ausdauer;
       if (!this.ausdauerDa && (Math.abs(w - AUSDAUER.wert) > 2 || (an === 1) !== AUSDAUER.an)) { if (performance.now() - this.ausdauerGesendet > 400 && this.netz) { this.ausdauerGesendet = performance.now(); this.netz.sende({ t: "sprint", an: AUSDAUER.an, wert: AUSDAUER.wert } as unknown as Parameters<Netz["sende"]>[0]); } }
       else { this.ausdauerDa = true; ausdauerVomServer(z.ich.ausdauer); } } const x = z.ich.xp; if (!x) return; skillsSchreiben(x); xpDrops({ ...NULL_XP_K, ...x }); const st = stufenVon(x);
     if (st !== this.v1Stufen) { this.v1Stufen = st; const n = this.netz; if (n && n.art === "lokal" && n.sim) { const k = meineKampfwerte(x); if (k) n.sim.kampfwerteSetzen(z.ich.id, k); } } }
@@ -164,11 +177,15 @@ export class WeltKampf {
   mehrkampf(wx: number, wy: number): boolean { const K = KARTEN[this.zone.karte], x = wx - this.zone.x0, y = wy - this.zone.y0; return (K.mehrkampf || []).some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1); }
 
   /* ---------- Zustand vom Server (oder aus dem Browser) ---------- */
-  private zustand(z: Zustand) { if (this.vorbei || !this.eingetreten || this.betretenOffen) return; this.z = z; this.ichId = z.ich.id; const da = new Set<number>();
+  /** OSRS-Takt: gemessener Abstand der Zustände (ms, gleitend) – ab TAKT_LINEAR gleiten Figuren gleichmäßig über genau einen Tick statt der weichen Annäherung */
+  private zTakt = 50; private letzteZ = 0; private ichVon: { x: number; y: number; t: number; zx: number; zy: number } | null = null;
+  private tickTakt(): boolean { return this.zTakt >= TAKT_LINEAR; }
+  private zustand(z: Zustand) { if (this.vorbei || !this.eingetreten || this.betretenOffen) return; { const j = performance.now(), d = j - this.letzteZ; this.letzteZ = j; if (d > 0 && d < 2000) this.zTakt = this.zTakt * 0.7 + d * 0.3; }
+    this.z = z; this.ichId = z.ich.id; const da = new Set<number>(); const jetzt = performance.now();
     const mich = z.w.find((e) => e[0] === z.ich.id); /* eine Kampfwelt (Zonen Stufe 2): Figuren nur in Sichtweite anlegen (40 Felder, weg erst ab 52) – sonst lädt der Browser die Modelle aller Gegner der Welt auf einmal */
     for (const e of z.w) { const [id, held, typ, team, x, y, , lp, max, , tot] = e; if (id !== this.ichId && mich) { const d = Math.max(Math.abs(x - mich[4]), Math.abs(y - mich[5])); if (d > (this.figuren.has(id) ? 52 : 40)) continue; }
       da.add(id); if (id === this.ichId) continue; let f = this.figuren.get(id);
-      if (!f) f = this.neu(id, Boolean(held), typ, team, x, y); f.zx = x; f.zy = y; f.lp = lp; f.max = max; f.bits = e[9]; f.blick = e[6]; /* Blickrichtung vom Server: zum Gegner, mit dem gekämpft wird */
+      if (!f) f = this.neu(id, Boolean(held), typ, team, x, y); if (x !== f.zx || y !== f.zy) { f.vx0 = f.x; f.vy0 = f.y; f.t0 = jetzt; } f.zx = x; f.zy = y; f.lp = lp; f.max = max; f.bits = e[9]; f.blick = e[6]; /* Blickrichtung vom Server: zum Gegner, mit dem gekämpft wird */
       if (Boolean(tot) !== f.tot) { f.tot = Boolean(tot); this.figurSichtbar(f, !f.tot); if (!f.tot) { f.x = x; f.y = y; } } }
     for (const ev of z.ev) this.ereignis(ev); /* erst die Ereignisse (Schadenszahl/Hitsplat), dann Verschwundenes entfernen – sonst fehlt bei einem Treffer, der sofort tötet, die Zahl */
     for (const id of [...this.figuren.keys()]) if (!da.has(id)) { const f = this.figuren.get(id)!; this.figuren.delete(id); this.figurEntfernen(f); }
@@ -193,7 +210,8 @@ export class WeltKampf {
     else if (ev.a === "stufe" && ev.id === this.ichId) zahl(this.ichId, `Stufe ${ev.s}!`, "#ffd75e");
     else if (ev.a === "text") zahl(ev.id, ev.t, "#ffd98a");
     else if (ev.a === "hieb" || ev.a === "anlegen") this.hieb(ev.id);
-    else if (ev.a === "ansage") { this.ansageZeigen(ev.felder, ev.t); zahl(ev.id, ev.name + "!", "#ff7a5a"); this.bewegung(ev.id, ev.b || "rundumschlag"); } /* #160: eigene Bewegung der Ansage (stampfen, werfen, sturzflug, nova) */ /* Boss-Baukasten: die Felder leuchten, bevor es zuschlägt */
+    else if ((ev as unknown as { a: string }).a === "spezial") { const e = ev as unknown as { id: number; anim?: string }, sp = e.id === this.ichId ? this.s.figur : this.figuren.get(e.id)?.sp; if (sp && typeof (sp as unknown as { spezialBewegung?: unknown }).spezialBewegung === "function") (sp as unknown as { spezialBewegung(n: string): boolean }).spezialBewegung(e.anim || ""); } /* Etappe 1: Spezialangriff – die Spezial-Bewegung der Waffe (Server schickt anim) */
+    else if (ev.a === "ansage") { this.ansageZeigen(ev.felder, ev.t); zahl(ev.id, ev.name + "!", "#ff7a5a"); this.bewegung(ev.id, ev.b || "rundumschlag", ev.t); } /* #160: eigene Bewegung der Ansage (stampfen, werfen, sturzflug, nova) */ /* Boss-Baukasten: die Felder leuchten, bevor es zuschlägt */
     else if (ev.a === "bossphase") { if (ev.text) zahl(ev.id, ev.text, "#ffb27a"); this.bewegung(ev.id, "ruf"); }
     else if (ev.a === "trinken") { zahl(ev.id, ev.text || "heilt sich", "#7dff9a"); this.bewegung(ev.id, "trinken"); }
     else if (ev.a === "schweben") zahl(ev.id, "erhebt sich!", "#b9a7ff"); else if (ev.a === "landen") { zahl(ev.id, ev.text || "landet", "#b9a7ff"); this.bewegung(ev.id, "landen"); } /* #160: Sturmschwinge landet (letztes Bild bleibt) */ /* Schweben (#49): Flugbild macht die Oberfläche */
@@ -220,7 +238,7 @@ export class WeltKampf {
     s.tweens.add({ targets: o, y: p.y - 34, alpha: 0, duration: 900, onComplete: () => o.destroy() }); }
   /** Hitsplat wie in OSRS: Schaden > 0 rot, 0 (verfehlt, geblockt) blau. Die 2D-Welt zeigt weiter Zahlen */
   /** Eine besondere Bewegung des Modells (Boss: rundumschlag, ruf, trinken) – nur in 3D, wenn das Modell sie hat */
-  protected bewegung(_id: number, _name: string): void { /* 2D: nichts */ }
+  protected bewegung(_id: number, _name: string, _vorlauf?: number): void { /* 2D: nichts */ }
   protected splat(id: number, n: number): void { this.zahl(id, n > 0 ? String(n) : "0", n > 0 ? (id === this.ichId ? "#ff6a5a" : "#ffe08a") : "#9cc8ff"); }
   /** Der eigene Held schaut in die Richtung des Servers – beim Kämpfen zu seinem Gegner (nur 3D) */ protected eigenerBlick(_winkel: number): void { /* 2D: nichts */ }
   /** Stilwechsel eines Gegners (3D: Angriffsbewegung je Stil) */
@@ -245,8 +263,13 @@ export class WeltKampf {
     { const j = performance.now(); for (const [id, G] of this.geschosse) if (!G.g.schritt(dt * 1000, j)) this.geschosse.delete(id); }
     /* der eigene Held mit erhobenem Schild (Torvald, Waffe „Schild“): Block im Stehen, Gang mit Schild – sonst wie die Welt es will */
     { const schild = Boolean(ich && !ich[10] && (ich[9] & BIT.schild)); this.eigeneHaltung(schild, (s as unknown as { laeuft: boolean }).laeuft); this.schildWar = schild; }
-    if (ich && this.bereit && !ich[10]) { const v = this.vorausStelle(this.zone.x0 + ich[4], this.zone.y0 + ich[5]), zx = v.x, zy = v.y; s.ort.x += (zx - s.ort.x) * k; s.ort.y += (zy - s.ort.y) * k; if (Math.hypot(zx - s.ort.x, zy - s.ort.y) > 3) { s.ort.x = zx; s.ort.y = zy; } }
-    for (const f of this.figuren.values()) { if (f.tot) { this.figurSichtbar(f, false); continue; } const vx = f.zx - f.x, vy = f.zy - f.y, lauf = Math.hypot(vx, vy) > 0.03; f.x += vx * k; f.y += vy * k;
+    if (ich && this.bereit && !ich[10] && this.tickTakt()) { /* OSRS-Takt: der eigene Held gleitet wie alle anderen über genau einen Tick (keine Vorausschau – der Server bewegt feldweise) */
+      const zx = this.zone.x0 + ich[4], zy = this.zone.y0 + ich[5], j = performance.now(); if (!this.ichVon || this.ichVon.zx !== zx || this.ichVon.zy !== zy) this.ichVon = { x: s.ort.x, y: s.ort.y, t: j, zx, zy };
+      const V = this.ichVon; if (Math.hypot(zx - V.x, zy - V.y) > 6) { s.ort.x = zx; s.ort.y = zy; } else [s.ort.x, s.ort.y] = gleiten(V.x, V.y, zx, zy, V.t, j, this.zTakt); }
+    else if (ich && this.bereit && !ich[10]) { const v = this.vorausStelle(this.zone.x0 + ich[4], this.zone.y0 + ich[5]), zx = v.x, zy = v.y; s.ort.x += (zx - s.ort.x) * k; s.ort.y += (zy - s.ort.y) * k; if (Math.hypot(zx - s.ort.x, zy - s.ort.y) > 3) { s.ort.x = zx; s.ort.y = zy; } }
+    const lin = this.tickTakt(), jetzt = performance.now();
+    for (const f of this.figuren.values()) { if (f.tot) { this.figurSichtbar(f, false); continue; } const vx = f.zx - f.x, vy = f.zy - f.y, lauf = lin ? laeuftNoch(Math.hypot(vx, vy), f.t0, jetzt, this.zTakt) : Math.hypot(vx, vy) > 0.03; /* OSRS-Takt: zwischen zwei Feldern nicht auf „ruhe“ */
+      if (lin && f.t0 !== undefined && Math.hypot(vx, vy) < 6) [f.x, f.y] = gleiten(f.vx0!, f.vy0!, f.zx, f.zy, f.t0, jetzt, this.zTakt); /* OSRS-Takt: gleichmäßig von Feld zu Feld (gleiten.ts: etwas länger als ein Tick, Puffer gegen Jitter) */ else { f.x += vx * k; f.y += vy * k; }
       const schild = Boolean(f.bits & BIT.schild), wechsel = lauf !== f.laeuft || schild !== f.schild; f.laeuft = lauf; f.schild = schild;
       const id = [...this.figuren.entries()].find(([, g]) => g === f)?.[0] || 0, n = f.held ? this.namen.get(id) : undefined;
       const t = f.held ? (n ? `${n.name} · Lv ${n.stufe}` : HELDEN[f.typ]?.name || "") : `${MONSTER[f.typ]?.name || f.typ} · Lv ${MONSTER[f.typ] ? stufeVon(f.typ, f.max > 1 ? f.max : undefined) : this.stufe}`; /* Weltzonen: Gegner mit eigenem Level und eigenen Werten */

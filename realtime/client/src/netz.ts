@@ -7,9 +7,11 @@
 import { TICK, ZUSTAND_JE } from "../../shared/config";
 import { abmelden, kuerzlichAktiv, beimAbmelden, restAus } from "./abmeldung";
 import { Sim, Eingabe, Zustand } from "../../shared/sim";
+import { DeltaLeser, type ZDelta } from "../../shared/zdelta";
 
 /** Adresse des Spielservers */
-export const SPIELSERVER = "wss://mythara-echtzeit.onrender.com";
+/* Ziel kommt aus server-ziel.js (eine Stelle für den Serverwechsel); fehlt es, gilt Render */
+export const SPIELSERVER: string = (globalThis as { RIFT_SERVER_ZIEL?: string }).RIFT_SERVER_ZIEL || "wss://mythara-echtzeit.onrender.com";
 /** Den Server vorsorglich wecken (der kostenlose Dienst schläft nach einer Pause): ein einfacher Abruf seiner Startseite. Einmal je Seitenaufruf. */
 let geweckt = false;
 export function wecken(): void { if (geweckt) return; geweckt = true; try { void fetch(SPIELSERVER.replace(/^wss:/, "https:").replace(/^ws:/, "http:") + "/", { mode: "no-cors", cache: "no-store" }).catch(() => { /* egal */ }); } catch { /* egal */ } }
@@ -38,11 +40,11 @@ export function verbinde(url: string, held: string, mit: string[], beiZustand: (
     const ersatz0 = ersatz; ersatz = (grund: string) => { clearInterval(anzeige); ersatz0(grund); };
     const versuche = () => {
       if (erledigt) return; if (Date.now() - beginn > FRIST) { ersatz("Server antwortet nicht" + (spur ? " [" + versuch + " Versuche, zuletzt: " + spur + "]" : "")); return; } versuch++;
-      try { const voll = url + (url.includes("?") ? "&" : "?") + "held=" + encodeURIComponent(held) + "&mit=" + encodeURIComponent(mit.join(",")); ws = (kanalFabrik && kanalFabrik(voll)) || new WebSocket(voll); } catch { ersatz("Serveradresse ungültig"); return; }
+      try { const voll = url + (url.includes("?") ? "&" : "?") + "held=" + encodeURIComponent(held) + "&mit=" + encodeURIComponent(mit.join(",")) + "&zd=1"; /* versteht Änderungen statt Vollzustand */ ws = (kanalFabrik && kanalFabrik(voll)) || new WebSocket(voll); } catch { ersatz("Serveradresse ungültig"); return; }
       const dieser = ws; let offenGewesen = false, offen = false; const austragen = beimAbmelden(() => dieser.close(1000, "abmelden")); /* Abmelden gibt das Konto frei (sitz.ts) */ dieser.onopen = () => { offen = true; if (erste) dieser.send(JSON.stringify(erste)); };
-      dieser.onmessage = (ev) => { let m: { t: string; z?: Zustand }; try { m = JSON.parse(String(ev.data)); } catch { return; }
+      const leser = new DeltaLeser(); /* je Verbindung ein eigener Stand */ dieser.onmessage = (ev) => { let m: { t: string; z?: Zustand }; try { m = JSON.parse(String(ev.data)); } catch { return; }
         if (m.t === "hallo" && !erledigt) { erledigt = true; offenGewesen = true; clearInterval(anzeige); beiArt("server", ""); const puls = setInterval(() => { if (dieser.readyState !== 1) { clearInterval(puls); return; } if (kuerzlichAktiv()) dieser.send('{"t":"da"}'); }, 60000); /* Lebenszeichen gegen die Inaktivität (abmeldung.ts) */ fertig({ art: "server", sende: (e) => { if (dieser.readyState === 1) dieser.send(JSON.stringify(e)); }, ende: () => dieser.close() }); }
-        else if (m.t === "z" && m.z) beiZustand(m.z); else window.dispatchEvent(new CustomEvent("ez-server", { detail: m })); };
+        else if (m.t === "z" && m.z) beiZustand(m.z); else if (m.t === "zd" && m.z) { const z = leser.lesen(m.z as unknown as ZDelta); if (z) beiZustand(z); } /* Bandbreite: nur Änderungen (shared/zdelta.ts) */ else window.dispatchEvent(new CustomEvent("ez-server", { detail: m })); };
       dieser.onclose = (ev) => { austragen(); if (ev.code === 4503) { abmelden("update"); return; } /* #209 Update */ if (ev.code === 4410) { abmelden("bereits", restAus(ev.reason)); return; } if (offenGewesen && ev.code === 4409) { abmelden("anderes"); return; } if (offenGewesen && ev.code === 1000 && ev.reason === "ruhe") { abmelden("ruhe"); return; } /* anderes Gerät / untätig: zur Willkommensseite */ spur = (offen ? "verbunden, dann getrennt" : "keine Verbindung") + ", Code " + ev.code + (ev.reason ? " " + ev.reason : ""); if (!offenGewesen && ev.code >= 4400 && ev.code < 4600) { ersatz(ev.code === 4403 ? "dieser Kampf ist noch nicht freigeschaltet" : ev.code === 4401 ? "Anmeldung vom Server nicht angenommen" : ev.code === 4503 ? "Konto gerade nicht erreichbar" : "Server kennt diesen Kampf nicht"); return; } /* abgelehnt: nicht weiter versuchen */ if (offenGewesen) { if (beiVerlust) beiVerlust(spur); else beiArt("server", "Verbindung getrennt – bitte neu laden"); } /* Kampfwelt: verbindet sich selbst neu (kampf.ts) */ else if (!erledigt) setTimeout(versuche, Math.min(4000, 800 * versuch)); }; // noch nicht wach: gleich noch einmal
       dieser.onerror = () => { /* onclose folgt */ };
     };

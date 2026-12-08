@@ -128,8 +128,8 @@ BEWEGUNGEN += [
 
 HAMMER_HALT = dict(waffeR=(-0.09, -0.40, -0.10, -0.12, -0.1, 1.0), faustR=1, faustL=1, greifL=0.18, ellbogenR=(-0.8, -0.2, -0.5), ellbogenL=(0.8, -0.2, -0.5))   # Kriegshammer vor dem Körper, Kopf oben, linke Hand unter der rechten
 RING_HALT = dict(waffeR=(-0.27, -0.18, -0.18, 0, -1, 0.2), faustR=1, ellbogenR=(-0.5, 0.5, -0.8))         # Wurfring an der rechten Hüfte, Steg nach vorn
-BUCH_DREH = 90                                                              # Unterarm so weit nach außen gedreht, dass die Handfläche (mit dem Buch) nach oben zeigt
-BUCH_HALT = dict(armR=(18, 14, 0), ellR=(74, BUCH_DREH), handR=(0, 0, 0), faustR=0.35)                  # Zauberbuch offen auf der Handfläche vor der rechten Brust
+BUCH_DREH = -90                                                              # Unterarm so weit nach außen gedreht, dass die Handfläche (mit dem Buch) nach oben zeigt
+BUCH_HALT = dict(armR=(18, 14, 0), ellR=(74, BUCH_DREH), handR=(0, 0, 0), faustR=0.0)                   # Zauberbuch schwebt über der offenen, nach oben gedrehten Handfläche vor der rechten Brust (Finger gestreckt)
 SCHULTER = dict(waffeR=(-0.25, -0.05, 0.13, 0, 0.72, 0.7), faustR=1, faustL=0.45)   # Zweihänder liegt auf der rechten Schulter
 ANGEL = (-0.22, -0.36, -0.02, 0, -0.75, 0.66)                                # Angel schräg nach vorn oben
 SCHILD = dict(armL=(24, 10, 100), ellL=(80, 0), handL=(0, 0, 0), faustL=1)   # Schild beim Gehen vor Brust und Bauch, Oberkante unter dem Kinn
@@ -140,6 +140,9 @@ BEWEGUNGEN += [
     ("ruhe_aufrecht", None, True, "Idle", [K(0, **AUFRECHT)]),
     ("gehen_aufrecht", None, True, "Walk", [K(0, **AUFRECHT)]),
     ("laufen_aufrecht", None, True, "Run", [K(0, **AUFRECHT)]),
+    ("ruhe_buch", None, True, "Idle", [K(0, **BUCH_HALT)]),
+    ("gehen_buch", None, True, "Walk", [K(0, **BUCH_HALT)]),
+    ("laufen_buch", None, True, "Run", [K(0, **BUCH_HALT)]),
     ("ruhe_bogen", None, True, "Idle", [K(0, **BOGEN)]),
     ("gehen_bogen", None, True, "Walk", [K(0, **BOGEN)]),
     ("laufen_bogen", None, True, "Run", [K(0, **BOGEN)]),

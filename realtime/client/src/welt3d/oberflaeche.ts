@@ -24,7 +24,7 @@ export function rechteLeiste(knoepfe: LeistenKnopf[]): void {
 /** Beide Leisten unten rechts nebeneinander (Wunsch des Nutzers 01.12., Vorbild OSRS): gleiche, kleinere Knöpfe; Platz von unter der Minikarte bis unten */
 function rechtsEinpassen(): void { const el = document.getElementById("ez-leiste-r"), l = document.getElementById("ez-leiste"); if (!el) return;
   const klein = innerHeight < 520, a = klein ? 4 : 6, n = Math.max(1, el.childElementCount, l ? l.childElementCount : 0);
-  const rund = document.querySelector("#ez-kartenrahmen .rund") as HTMLElement | null, unten = rund ? rund.getBoundingClientRect().bottom + 10 : 0;
+  const rund = document.querySelector("#ez-kartenrahmen .rund") as HTMLElement | null, orb = document.querySelector("#ez-kartenrahmen .ez-kartenorb") as HTMLElement | null, unten = Math.max(rund ? rund.getBoundingClientRect().bottom + 10 : 0, orb ? orb.getBoundingClientRect().bottom + 6 : 0); /* Etappe 1: runde Knöpfe unter der Minikarte */
   const frei = (innerHeight - unten - 10) / uz() - 18 - 34, /* 34: Platz für Solo/Multi über den Leisten */ g = Math.max(26, Math.min(42, Math.floor((frei - a * (n - 1)) / n))); /* in verkleinertem Maß (--uz, Bildpunkte) */
   for (const x of [el, l]) if (x) { x.style.setProperty("--g", g + "px"); x.style.setProperty("--a", a + "px"); }
   const spalte = g + 14; if (l) { l.style.left = "auto"; l.style.right = `calc(max(10px, env(safe-area-inset-right)) + ${spalte + 4}px)`; }
