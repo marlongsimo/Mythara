@@ -199,12 +199,13 @@ Gebaut und getestet (Zweig `claude/project-thread-8mr6ll`, alles hinter dem Etap
 - **Server** (`realtime/server/src/grotte.ts`, Anschluss in `welt.ts`): Eintritt (erster Durchgang frei, danach 15 Splitter), eigener Durchgang je Spieler, Aktions-XP sofort, Bonus-XP, Lichtmarken und Lichtfunke nach Erfolg, Lichtkiste, Liams Laden (6 Teile, je 200 Marken).
 - **Gegenstände:** Lichtmarke, Lichtfunke (die Lootchance, höchstens 10), die sechs Teile für Hände und Füße. Die Plätze Hände und Füße erscheinen, wo Etappe 2 an ist.
 - **Browser** (`realtime/client/src/grotte.ts`): Fenster mit Einstieg, Kiste und Laden, dazu eine Draufsicht auf die Grotte mit Lichtern, Laternen, Steinen und Irrwisch. Das ist die spielbare Fassung für die Admin-Welt. Die 3D-Fassung mit den Modellen von Figuren (`img/objekte3d/lichtergrotte/`) kommt als Nächstes.
-- **Modelle:** liegen im Repo (Liam `npc.liam`, 28 Grottenmodelle, 6 Ladenteile) und sind noch nicht in der Spielwelt eingebaut.
+- **3D-Ansicht** (`realtime/client/src/grotte3d.ts`): die Grotte mit den Modellen von Figuren (Lichter, Laternen, Bindesteine, Irrwisch, Felsen, Pilze), im selben Fenster, mit Umschalter zur Draufsicht. Sie ist eine eigene Szene im Fenster, noch nicht in der Spielwelt.
+- **Quest-Sperre:** Zutritt erst, wenn „Was die Lichter wissen“ angenommen ist (Agnes an der Linde). Die Quest ist eingebaut (Ereignisse `grotte_betreten`, `grotte_erfolg`). Zum Testen hebt `GROTTE_QUEST=aus` die Sperre auf.
+- **Modelle:** Liam `npc.liam` (Quest und Texte umgestellt), die 6 Ladenteile sind noch nicht am Helden sichtbar eingebaut (Ebenen `ruestung.haende.*`, `ruestung.fuesse.*` liegen bei Figuren).
 
 **Einschalten (nur Admin-Welt):** Server-Umgebung `ETAPPE2_WELTEN=admin` (Render). Dann erscheint in der Admin-Welt links der Knopf „Lichtergrotte“. In den normalen Welten bleibt alles unsichtbar.
 
 **Noch offen:**
-- 3D-Grotte mit den Modellen und Liams Platz in der Welt (Welt legt den Platz fest).
-- Zutritt erst nach der Quest „Was die Lichter wissen“ und die Ereignisse `grotte_betreten` und `grotte_erfolg` für die Quest.
+- Grotte als Raum in der 3D-Spielwelt und Liams Platz dort (Welt legt den Platz fest; im Code steht ein Platzhalter am Rabenmoor).
 - Lichtschweif (kosmetisch) aus der Kiste, Symbole für die sechs Teile im Rucksack.
 - Zahlenabgleich der XP gegen Holz und Fischen (Simulation).

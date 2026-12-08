@@ -11,6 +11,9 @@ import { GEGENSTAENDE } from "../../shared/gegenstaende";
 import { levelAus } from "../../shared/kampfwerte";
 import { GROTTE, grotteStart, grotteSchritt, grotteLohn, kistenWuerfe, GROTTE_LICHTER, type GrotteZustand } from "../../shared/lichtergrotte";
 import { GROTTE_KARTE, GROTTE_QUELLEN, GROTTE_B, GROTTE_H, GROTTE_WASSER, grotteBegehbar, grotteSchrittZu } from "../../shared/lichtergrotte_karte";
+import { motorEreignis, qStand } from "./questmotor";
+import { lage } from "../../shared/questbau";
+import { LICHTER_WISSEN, QUEST_LICHTER_WISSEN } from "../../shared/quest_lichtergrotte";
 import { aufnehmen, anzahlVon, abgeben, bezahlen, berufXp, berufXpDazu, platzFuer, merkerHat, merkerDazu } from "./inventar";
 
 type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
@@ -34,15 +37,19 @@ const funken = (nutzer: string) => anzahlVon(nutzer, "lichtfunke"), marken = (nu
 /** Stand für den Laden und die Kiste */
 export function grotteInfo(s: GrotteSpieler): void { senden(s, { t: "grotte", tat: "info", marken: marken(s.nutzer), funken: funken(s.nutzer), level: grotteLevel(s.nutzer), eintritt: GROTTE.eintritt, frei: !merkerHat(s.nutzer, ERSTER_FREI), laden: LADEN.map((l) => ({ ...l, name: GEGENSTAENDE[l.id] ? GEGENSTAENDE[l.id].name : l.id })) }); }
 
+/** Dem Questmotor melden (Quest „Was die Lichter wissen“) */
+function melden(nutzer: string, art: "grotte_betreten" | "grotte_erfolg"): void { try { motorEreignis(sb, nutzer, { art }); } catch { /* ohne Questmotor (Tests) */ } }
 export function grotteStartBefehl(s: GrotteSpieler): string | null {
   if (!etappeFuer(2, s.nutzer)) return "Die Lichtergrotte ist hier noch verschlossen.";
   if (s.gast) return "Die Lichtergrotte ist nur für angemeldete Helden.";
   if (sitze.has(s)) return "Du bist schon in der Grotte.";
+  if (process.env.GROTTE_QUEST !== "aus" && lage(QUEST_LICHTER_WISSEN, qStand(s.nutzer, LICHTER_WISSEN)).phase === "neu") return "Liam lässt dich noch nicht hinein. Sprich zuerst mit Agnes an der Linde in Weidenhain (Quest „Was die Lichter wissen“).";
   const frei = !merkerHat(s.nutzer, ERSTER_FREI);
   if (!frei) { const f = bezahlen(sb, s.nutzer, "splitter", GROTTE.eintritt); if (f) return `Der Eintritt kostet ${GROTTE.eintritt} Splitter. ${f}`; }
   else merkerDazu(sb, s.nutzer, ERSTER_FREI);
   const level = grotteLevel(s.nutzer), z = grotteStart(level, GROTTE_KARTE, zufall);
   sitze.set(s, { s, z, ziel: null, gutgeschrieben: 0, r: zufall });
+  melden(s.nutzer, "grotte_betreten");
   senden(s, { t: "grotte", tat: "start", karte: karteNachricht(), erster: frei, level });
   text(s, frei ? "Der erste Durchgang ist frei. Sammle Lichter, binde sie am leuchtenden Stein und bring die Kristalle zu den Laternen." : `${GROTTE.eintritt} Splitter für das Öl der Laternen. Viel Glück.`);
   return null; }
@@ -57,6 +64,7 @@ function fertigMachen(a: Sitz, grund: string): void {
   if (lohn.bonusXp) berufXpDazu(sb, n, BERUF_GROTTE, lohn.bonusXp);
   if (lohn.marken && platzFuer(n, "lichtmarke")) marken = aufnehmen(sb, n, "lichtmarke", lohn.marken) ? lohn.marken : 0;
   if (lohn.lootchance && funken(n) < GROTTE.lootchanceMax && platzFuer(n, "lichtfunke")) funke = Boolean(aufnehmen(sb, n, "lichtfunke", 1));
+  if (a.z.ende === "erfolg") melden(n, "grotte_erfolg");
   const nachher = grotteLevel(n);
   senden(a.s, { t: "grotte", tat: "ende", ende: a.z.ende, grund, punkte: a.z.punkte, aktionsXp: a.z.aktionsXp, bonusXp: lohn.bonusXp, marken, funke, laternen: a.z.laternen.filter((l) => !l.aus).length, aufstieg: nachher > vorher ? nachher : 0 });
   grotteInfo(a.s); }

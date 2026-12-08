@@ -4,7 +4,7 @@
  * Lichtkiste (Funke → Beute), Liams Laden (200 Marken je Teil), Abbruch ohne Lohn.
  * Aufruf (im Ordner realtime): node test/lichtergrotte-server.test.mjs
  */
-process.env.ETAPPE2_WELTEN = "alle"; process.env.GROTTE_TICK_MS = "0";
+process.env.ETAPPE2_WELTEN = "alle"; process.env.GROTTE_TICK_MS = "0"; process.env.GROTTE_QUEST = "aus";
 import { build } from "esbuild";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -59,6 +59,8 @@ G.grotteNachricht(sp, { tat: "kaufen", id: "haende_magie" }); check(!I.besitzt("
 const m0 = I.anzahlVon("anna", "lichtmarke"); I.aufnehmen(sb, "anna", "lichtmarke", 200, false); G.grotteNachricht(sp, { tat: "kaufen", id: "haende_magie" });
 check(I.anzahlVon("anna", "haende_magie") === 1 && I.anzahlVon("anna", "lichtmarke") === m0, "Laden: 200 Marken gegen Magie-Handschuhe");
 G.grotteNachricht(sp, { tat: "kaufen", id: "lichtfunke" }); check(I.anzahlVon("anna", "lichtfunke") === 0, "nur die sechs Teile stehen im Laden");
+// Quest-Sperre: ohne „Was die Lichter wissen“ kein Zutritt (GROTTE_QUEST=aus hebt das auf, wie oben im Test)
+{ process.env.GROTTE_QUEST = "an"; const b = await held("bert"); G.grotteNachricht(b, { tat: "start" }); const n = letzte("bert", "nein"); check(n && /Agnes/.test(n.text) && !G.grotteAktiv(b), "ohne die Einführungsquest bleibt die Grotte zu (Hinweis auf Agnes)"); process.env.GROTTE_QUEST = "aus"; }
 // Verteilung der Kiste
 { const z = new Map(); for (let i = 0; i < 4000; i++) { const w = G.kistenWurf("anna", rng, 60); z.set(w.g, (z.get(w.g) || 0) + 1); } const p = (g) => (100 * (z.get(g) || 0)) / 4000;
   check(p("lichtmarke") > 8 && p("lichtmarke") < 16 && p("splitter") > 3 && p("splitter") < 10, `Würfe: Marken ${p("lichtmarke").toFixed(1)} % (Soll 12), Splitter ${p("splitter").toFixed(1)} % (Soll 6)`); }
