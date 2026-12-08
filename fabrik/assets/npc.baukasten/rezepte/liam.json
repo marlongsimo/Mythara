@@ -1,0 +1,28 @@
+{
+ "g": "mann",
+ "kleidung": [
+  "Hemd_Langarm",
+  "Gehrock",
+  "Hose_Lang",
+  "Stiefel"
+ ],
+ "bart": "Beard_Long",
+ "haarfarbe": "#d9d6cf",
+ "falten": true,
+ "haut": "Hell",
+ "morphs": {
+  "Alt": 1.0,
+  "Kantig": 0.2
+ },
+ "farben": {
+  "Hemd_Langarm_Farbe": "#cfcab8",
+  "Gehrock_Farbe": "#5f6a66",
+  "Hose_Lang_Farbe": "#42484d",
+  "Stiefel_Farbe": "#3a2f27"
+ },
+ "hinweis": "Liam der Weise (Lichterhüter, Lichtergrotte): alter Mann, graue Kutte (Gehrock), weißer Bart. Stock und Laterne kommen als Teile dazu (Laterne: img/objekte3d/lichtergrotte/laterne_hell.glb, Maßstab ~0,25 an hand_l), sobald der Baukasten sie hat. Noch NICHT gebacken: die Baukasten-Dateien (fabrik/assets/npc.baukasten/NPC_*) liegen nur auf Julians Rechner. Backen: <blender-python> fabrik/npc_baukasten.py -- fabrik/assets/npc.baukasten/rezepte/liam.json img/figuren-echt3d/npc.liam.glb <bewegungen.glb>",
+ "bewegungen": [
+  "ruhe",
+  "gehen"
+ ]
+}
