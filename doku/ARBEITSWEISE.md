@@ -25,6 +25,7 @@ Alle Befehle im Ordner `realtime/`, nach `node build.mjs` (Integration) bzw. `np
 | Worldbuilding | `node test/welt-daten.test.mjs`, `welt-raster`, `welt-grenzen`, `welt-bau`, `kreuzwald` (dieselben prüft auch die Pipeline) |
 
 GitHub führt nach jedem Push auf einen `claude/…`-Zweig und auf `feature/realtime-engine` die Server-Tests aus (Workflow „Tests“, `.github/workflows/tests.yml`).
+**Seit 8.12. („Weg 1“):** GitHub macht im PR nur einen schnellen **Server-Check** (nur die betroffenen Tests, Doku-/Modell-/fabrik-PRs ohne Tests, Ziel unter 5 Minuten). Die **volle Suite inkl. Browser** läuft lokal bei der Integration vor jedem Sammel-Merge. Die Browser-Suite läuft auf GitHub nur auf Handstart (Actions → Tests → „Run workflow“, Haken „browser“) und einmal nachts auf `feature/realtime-engine` (Anstoß durch „Welt live“). Der Check `server` meldet immer.
 Das Ergebnis steht auf GitHub unter **Actions** und als Haken/Kreuz neben dem Commit.
 
 Die Tests der anderen Bereiche (Quest-Prüfer, Figuren, Welt) stehen jeweils als `test/*.test.mjs` im Ordner `realtime/`; GitHub führt sie nach jedem Push auf einen `claude/…`-Zweig aus (Workflow „Tests“, `.github/workflows/tests.yml`).

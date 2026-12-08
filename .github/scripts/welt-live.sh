@@ -164,6 +164,26 @@ server_nachziehen() {  # $1 = Stand, der live sein soll
     || echo "::warning::Server: „Hetzner ausspielen“ ließ sich nicht anstoßen (Workflow auf main? Recht „actions: write“ im Workflow?)"
 }
 
+# Browser-Suite einmal pro Nacht (Nutzer 8.12., „Weg 1“): Die CI prüft im PR nur Server-Tests; die Browser-Suite (Playwright) läuft auf Handstart und
+# als Sicherheitsnetz hier: nachts zwischen 01 und 04 Uhr UTC, einmal pro Tag, auf dem Stand von feature/realtime-engine. Ein Zeitplan in tests.yml
+# selbst würde nie laufen (Zeitpläne nur aus Dateien auf main, tests.yml liegt nur auf feature) – darum stößt der 15-Minuten-Lauf sie an.
+# Fehler hier brechen die Pipeline nie ab (nur Warnung).
+nachts_browser() {
+  [ -n "${GH_TOKEN:-}" ] || return 0
+  local h heute n api
+  h="$(date -u +%H)"; { [ "$h" -ge 1 ] && [ "$h" -lt 4 ]; } || return 0
+  heute="$(date -u +%F)"; api="https://api.github.com/repos/${GITHUB_REPOSITORY:-marlongsimo/Mythara}/actions/workflows/tests.yml"
+  n="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+      "$api/runs?event=workflow_dispatch&branch=$ZIEL&created=%3E%3D${heute}T00:00:00Z&per_page=1" 2>/dev/null \
+      | python3 -c 'import sys,json; print(json.load(sys.stdin).get("total_count",0))' 2>/dev/null || echo fehler)"
+  [ "$n" = 0 ] || { [ "$n" = fehler ] && echo "::warning::Nacht-Browser: Abfrage fehlgeschlagen – nichts angestoßen"; return 0; }
+  echo "Nacht-Browser: heute noch kein Lauf – stoße „Tests“ mit Browser-Suite auf $ZIEL an"
+  if [ "${TROCKEN:-0}" = 1 ]; then echo "(trocken) Tests mit Browser auf $ZIEL"; return 0; fi
+  curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/dispatches" \
+    -d "{\"ref\":\"$ZIEL\",\"inputs\":{\"browser\":\"true\"}}" >/dev/null \
+    || echo "::warning::Nacht-Browser: „Tests“ ließ sich nicht anstoßen (Recht „actions: write“? Workflow nur auf $ZIEL)"
+}
+
 cd "$ARBEIT"
 if [ ! -d repo/.git ]; then git init -q repo; fi
 cd repo
@@ -229,6 +249,7 @@ if [ "${#NEU[@]}" -gt 0 ] || [ "$BAUEN" = 1 ]; then
   STAND="HEAD"
 fi
 server_nachziehen "$STAND" || true
+nachts_browser || true
 
 # main: neue und geänderte Dateien aus echtzeit/, img/, UI/ und .github/scripts/ übernehmen – ohne Auschecken.
 # .github/scripts (#85): der Workflow läuft von main und liest dieses Skript dort. Dateien unter .github/workflows/ darf das Token der Pipeline nicht ändern (GitHub) – die bleiben Handarbeit.
