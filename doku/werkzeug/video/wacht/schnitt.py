@@ -6,7 +6,8 @@ SEG = sys.argv[6] if len(sys.argv) > 6 else os.path.join(os.path.dirname(__file_
 spec = importlib.util.spec_from_file_location("plan", SEG); P = importlib.util.module_from_spec(spec); spec.loader.exec_module(P)
 CLIP = os.environ.get("CLIP"); LISTE = (P.SHORTS2.get(CLIP) or P.SHORTS[CLIP]) if CLIP else P.QUER
 Q = fmt == "quer"; W, H = (1920, 1080) if Q else (1080, 1920); FPS = 30; B = P.B
-GRADE = ("eq=contrast=1.07:saturation=1.12:brightness=0.005,colorbalance=rs=-0.02:bs=0.03:rm=0.035:gm=0.01:bm=-0.035:rh=0.02:bh=-0.02,vignette=angle=0.42")
+GRADE0 = ("eq=contrast=1.07:saturation=1.12:brightness=0.005,colorbalance=rs=-0.02:bs=0.03:rm=0.035:gm=0.01:bm=-0.035:rh=0.02:bh=-0.02,vignette=angle=0.42")
+ST = getattr(P, "STYLE", {}).get(os.environ.get("CLIP") or "", {}); GRADE = ST.get("grade", GRADE0); GRAIN = ST.get("grain", 0)
 BT = json.load(open(os.path.join(os.path.dirname(__file__), "..", "vorstellung", "beats.json")))["legend.mp3"]
 t, zeiten = 0.0, []
 for s in LISTE:
@@ -15,7 +16,7 @@ TOTAL = t; fr = [round(b * FPS) - round(a * FPS) for a, b in zeiten]
 args = ["ffmpeg", "-y", "-loglevel", "error"]; fc = []
 for i, (s, n) in enumerate(zip(LISTE, fr)):
     args += ["-framerate", str(FPS), "-i", f"{ROH}/{s[0]}-{fmt}/f%05d.jpg"]
-    fc.append(f"[{i}:v]trim=end_frame={n},setpts=PTS-STARTPTS,scale={W}:{H}:flags=lanczos,setsar=1,format=gbrp,{GRADE},format=yuv420p[s{i}]")
+    fc.append(f"[{i}:v]trim=end_frame={n},setpts=PTS-STARTPTS,scale={W}:{H}:flags=lanczos,setsar=1,format=gbrp,{GRADE}{(",noise=alls=" + str(GRAIN) + ":allf=t") if GRAIN else ""},format=yuv420p[s{i}]")
 fc.append("".join(f"[s{i}]" for i in range(len(LISTE))) + f"concat=n={len(LISTE)}:v=1:a=0,format=rgb24[v0]")
 last, k = "v0", len(LISTE)
 for (s, (a, b)) in zip(LISTE, zeiten):
@@ -29,7 +30,7 @@ for (s, (a, b)) in zip(LISTE, zeiten):
     fc.append(f + f"[t{k}]"); fc.append(f"[{last}][t{k}]overlay=x=0:y='max(0,22*(1-(t-{ein:.3f})/0.4))':enable='between(t,{ein:.3f},{aus:.3f})'[v{k}]"); last = f"v{k}"; k += 1
 fc.append(f"[{last}]fade=t=out:st={TOTAL - 0.4 if CLIP else TOTAL - 1.5:.3f}:d={0.4 if CLIP else 1.5},format=yuv420p[vout]")
 # Musik: Schläge b0 .. b105, dann Schleife ab Schlag 49 (gleiche Taktlage, weil ganze Schläge)
-b0, e1, l0 = (BT[24] if CLIP else BT[0]), BT[105], BT[49]; teile = [(b0, e1)]; dauer = e1 - b0
+b0, e1, l0 = (BT[ST.get('musik', 24)] if CLIP else BT[0]), BT[105], BT[49]; teile = [(b0, e1)]; dauer = e1 - b0
 while dauer < TOTAL + 1: teile.append((l0, BT[min(len(BT) - 1, 105)] if False else 69.0)); dauer += 69.0 - l0
 m = len(LISTE) + len([1 for s in LISTE if s[5]])
 for (a, b) in teile: args += ["-ss", f"{a:.3f}", "-t", f"{b - a:.3f}", "-i", MUSIK]

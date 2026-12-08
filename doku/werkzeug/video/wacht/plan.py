@@ -45,9 +45,27 @@ SHORTS2 = {
  "welt": [("we1", "regionen", "", 14.0, 6, "hookwelt"), ("we2", "regionen", "", 0.0, 5, None), ("we3", "regionen", "", 7.0, 5, None), ("we4", "regionen", "", 21.0, 5, None), ("we5", "hauptstaedte", "", 20.0, 6, "cta")],
  "ruhe": [("ru1", "angeln", "", 6.0, 6, "hookruhe"), ("ru2", "holz", "detail", 5.6, 4, None), ("ru3", "angeln", "", 14.0, 5, None), ("ru4", "holz", "aufstieg", 9.8, 8, None), ("ru5", "angeln", "", 18.0, 6, "cta")],
  "fuchs": [("fu1", "fuchs_erscheinen", "", 2.5, 7, "hookfuchs"), ("fu2", "fuchs_abend", "", 4.0, 5, None), ("fu3", "fuchs_stein", "", 3.0, 5, None), ("fu4", "fuchs_schluss", "", 2.0, 8, "cta2")] }
+# Kino-Shorts (30–38 s): Cold-Open, Filmkörnung, eigene Farbstimmung je Clip, CTA am Ende
+STYLE = {
+ "kino_riss":   {"grade": "eq=contrast=1.1:saturation=0.95:brightness=-0.01,colorbalance=rs=-0.05:bs=0.08:rm=-0.03:bm=0.06:rh=-0.02:bh=0.03,vignette=angle=0.5", "grain": 9, "musik": 0},
+ "kino_aufbruch": {"grade": "eq=contrast=1.06:saturation=1.15:brightness=0.01,colorbalance=rs=0.04:bs=-0.05:rm=0.05:bm=-0.05:rh=0.04:bh=-0.03,vignette=angle=0.4", "grain": 6, "musik": 12},
+ "kino_hinterhalt": {"grade": "eq=contrast=1.18:saturation=1.2:brightness=-0.015,colorbalance=rs=0.02:bs=-0.03:rm=0.03,vignette=angle=0.55", "grain": 4, "musik": 40},
+ "kino_fuchs":  {"grade": "eq=contrast=1.05:saturation=1.25:brightness=0.015,colorbalance=rm=-0.02:bm=0.04:gm=0.02,vignette=angle=0.4", "grain": 5, "musik": 24},
+ "kino_flug":   {"grade": "eq=contrast=1.04:saturation=1.1,vignette=angle=0.35", "grain": 0, "musik": 24} }
+SHORTS3 = {
+ "kino_riss": [("kr1", "riss", "saeule", 16.2, 4, "hookriss"), ("kr2", "riss", "nacht", 0.0, 12, None), ("kr3", "riss", "gang", 6.5, 8, "kino1"), ("kr4", "riss", "haende", 11.0, 8, None),
+               ("kr5", "riss", "saeule", 15.0, 7, None), ("kr6", "riss", "ankunft", 19.0, 8, "kino2"), ("kr7", "riss", "weite", 24.5, 11, None), ("kr8", "riss", "weite", 31.2, 5, "cta")],
+ "kino_aufbruch": [("ka1", "aufbruch", "fuchs", 20.0, 4, "hookaufbruch"), ("ka2", "aufbruch", "morgen", 0.0, 10, None), ("ka3", "aufbruch", "hervor", 6.0, 8, None), ("ka4", "aufbruch", "runa", 11.0, 7, "kauf1"),
+                   ("ka5", "aufbruch", "auftrag", 15.0, 6, None), ("ka6", "aufbruch", "weg", 24.0, 14, "kauf2"), ("ka7", "aufbruch", "weg", 32.4, 5, "cta")],
+ "kino_hinterhalt": [("kh1", "hinterhalt", "erster", 11.6, 5, "hookhinter"), ("kh2", "hinterhalt", "anmarsch", 0.0, 8, None), ("kh3", "hinterhalt", "lauschen", 6.0, 5, None), ("kh4", "hinterhalt", "ansturm", 9.0, 4, None),
+                     ("kh5", "hinterhalt", "erster", 11.2, 6, None), ("kh6", "hinterhalt", "zuschauer", 13.6, 5, None), ("kh7", "hinterhalt", "letzter", 17.0, 8, None), ("kh8", "hinterhalt", "ruhe", 23.0, 6, "cta")],
+ "kino_fuchs": [("kf1", "fuchs_erscheinen", "", 5.5, 7, "hookfuchs"), ("kf2", "fuchs_abend", "", 3.0, 8, None), ("kf3", "fuchs_stein", "", 4.0, 7, None), ("kf4", "fuchs_kampf", "", 8.0, 7, None), ("kf5", "fuchs_schluss", "", 2.0, 9, "cta2")],
+ "kino_flug": [("kl1", "regionen", "", 14.0, 4, "hookflug"), ("kl2", "hauptstaedte", "", 0.0, 10, None), ("kl3", "hauptstaedte", "", 10.0, 10, None), ("kl4", "hauptstaedte", "", 20.0, 10, None),
+               ("kl5", "regionen", "", 0.0, 8, None), ("kl6", "regionen", "", 7.0, 8, None), ("kl7", "regionen", "", 21.0, 5, "cta")] }
+SHORTS2.update(SHORTS3)
 def jobs_hoch2():
     J = []
-    for L in SHORTS2.values():
+    for L in (SHORTS3 if os.environ.get('NEU') == '3' else SHORTS2).values():
         for (i, sz, sh, ab, nb, tx) in L:
             j = {"szene": sz, "format": "hoch", "ui": 0, "fps": 30, "sek": beats(nb) + 0.4, "auf": 1.0, "ab": ab, "out": f"{OUT}/{i}-hoch"}
             if sh: j["shot"] = sh
