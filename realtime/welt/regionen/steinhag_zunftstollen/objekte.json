@@ -12,5 +12,6 @@
  {"id":"zunftstollen_grubenholz_7","objekt":"hochland_grubenholz","x":19,"y":35.5,"spiegeln":true},
  {"id":"zunftstollen_grubenholz_8","objekt":"hochland_grubenholz","x":47,"y":32.5},
  {"id":"zunftstollen_tisch_9","objekt":"hoehle_tisch_01","x":32,"y":44.6},
- {"id":"zunftstollen_holzstapel_10","objekt":"dorf_holzstapel_01","x":36,"y":53}
+ {"id":"zunftstollen_holzstapel_10","objekt":"dorf_holzstapel_01","x":36,"y":53},
+ {"id":"bohrwurm_kaverne_durchbruch","objekt":"hoehle_tuer_01","x":8.5,"y":17.0,"ausbau":"etappe2"}
 ]

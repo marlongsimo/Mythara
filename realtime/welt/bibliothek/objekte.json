@@ -19022,6 +19022,32 @@
     "wind": 0,
     "fest": true
    }
+  },
+  {
+   "id": "felsbogen",
+   "name": "Felsbogen",
+   "kategorie": "fels",
+   "bild": "img/welt/stil/wz_felsbogen.webp",
+   "groesse": [
+    180,
+    178
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 0.84,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren 65a0a6ed (claude/tender-heisenberg-bruby2), Lichtergrotte Etappe 2; fabrik/grotte_deko.py",
+   "modell3d": {
+    "url": "img/objekte3d/grotte/felsbogen.glb",
+    "wind": 0,
+    "fest": true
+   }
   }
  ]
 }
