@@ -33,6 +33,10 @@ export function bossWahlSetzen(nutzer: string, id: unknown, wahl: unknown, an: (
 /** Nur für Tests */
 export function wahlenVergessen(): void { wahlen.clear(); }
 
+/** Riftmere Admin: Hüter, deren Kammer sonst leer wäre (Quest weder laufend noch erledigt), stehen dort öffentlich – sonst sieht man zum Testen nichts.
+ *  Gilt nur für die „danach“-Schalter und nur, solange die Quest-Fassung dieser Kammer nicht läuft (damit sie weiter einzeln prüfbar bleibt). */
+export const bossOffenFuerAdmin = (s: string, an: (schalter: string) => boolean): boolean => INSTANZEN.some((d) => d.danach === s && !an(d.schalter));
+
 /** Rucksack für den Eintritt: hat er den Gegenstand, einen abgeben */
 /** #209: Hinweis, wenn eine Instanz kurz vor dem Update nicht mehr betreten werden kann */
 export const UPDATE_SPERRE = "Gleich kommt ein Update – bis dahin beginnt hier kein neuer Durchgang.";
