@@ -210,7 +210,7 @@ export class WeltKampf {
     else if (ev.a === "stufe" && ev.id === this.ichId) zahl(this.ichId, `Stufe ${ev.s}!`, "#ffd75e");
     else if (ev.a === "text") zahl(ev.id, ev.t, "#ffd98a");
     else if (ev.a === "hieb" || ev.a === "anlegen") this.hieb(ev.id);
-    else if ((ev as unknown as { a: string }).a === "spezial") { const e = ev as unknown as { id: number; anim?: string }, sp = e.id === this.ichId ? this.s.figur : this.figuren.get(e.id)?.sp; if (sp && typeof (sp as unknown as { spezialBewegung?: unknown }).spezialBewegung === "function") (sp as unknown as { spezialBewegung(n: string): boolean }).spezialBewegung(e.anim || ""); } /* Etappe 1: Spezialangriff – die Spezial-Bewegung der Waffe (Server schickt anim) */
+    else if ((ev as unknown as { a: string }).a === "spezial") this.spezialZeigen(ev as unknown as { id: number; s: string; anim?: string; z?: number }); /* Etappe 1: Spezialangriff – Bewegung und Effekt (nur die 3D-Welt zeigt sie) */
     else if (ev.a === "ansage") { this.ansageZeigen(ev.felder, ev.t); zahl(ev.id, ev.name + "!", "#ff7a5a"); this.bewegung(ev.id, ev.b || "rundumschlag", ev.t); } /* #160: eigene Bewegung der Ansage (stampfen, werfen, sturzflug, nova) */ /* Boss-Baukasten: die Felder leuchten, bevor es zuschlägt */
     else if (ev.a === "bossphase") { if (ev.text) zahl(ev.id, ev.text, "#ffb27a"); this.bewegung(ev.id, "ruf"); }
     else if (ev.a === "trinken") { zahl(ev.id, ev.text || "heilt sich", "#7dff9a"); this.bewegung(ev.id, "trinken"); }
@@ -243,6 +243,8 @@ export class WeltKampf {
   /** Der eigene Held schaut in die Richtung des Servers – beim Kämpfen zu seinem Gegner (nur 3D) */ protected eigenerBlick(_winkel: number): void { /* 2D: nichts */ }
   /** Stilwechsel eines Gegners (3D: Angriffsbewegung je Stil) */
   protected stil(_id: number, _nr: number): void { /* 2D: nichts */ }
+  /** Spezialangriff gezeigt (Etappe 1): in der 3D-Welt Bewegung der Waffe und Partikel; hier nichts */
+  protected spezialZeigen(_ev: { id: number; s: string; anim?: string; z?: number }): void {}
   protected hieb(id: number) { const sp = id === this.ichId ? this.s.figur : this.figuren.get(id)?.sp; if (sp && "richte" in sp) sp.play("hieb-x"); }
 
   /* ---------- jedes Bild ---------- */

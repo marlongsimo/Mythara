@@ -87,7 +87,7 @@ export type Ereignis = { a: "schaden"; id: number; n: number; art?: string } | {
   | { a: "flackern"; id: number; t: number } | { a: "eingraben"; id: number; t: number } | { a: "boee"; id: number; t: number }
   | { a: "schweben"; id: number; t: number } | { a: "landen"; id: number; text?: string } | { a: "stil"; id: number; nr: number; name?: string; text?: string }
   | { a: "boss"; typ: string; ids: number[]; sek: number } | { a: "welle"; instanz: string; nr: number; fertig: boolean }
-  | { a: "knall"; x: number; y: number; r: number; farbe: string } | { a: "erlegt"; typ: string; besitzer: number } | { a: "beteiligt"; typ: string; ids: number[]; x: number; y: number } | { a: "treffer"; typ: string; von: number; art: string } | { a: "beute"; x: number; y: number; besitzer: number; /** Gegenstand, Anzahl, Bedingung (nur wenn der Bezwinger sie erfüllt – prüft der Server) */ g: [string, number, string?][] } | { a: "tot"; id: number } | { a: "splitter"; x: number; y: number; n: number } | { a: "stoss"; id: number } | { a: "text"; id: number; t: string } | { a: "spezial"; id: number; s: SpezialId; anim: string } | { a: "ranken"; id: number; t: number } | { a: "bruch"; id: number; t: number };
+  | { a: "knall"; x: number; y: number; r: number; farbe: string } | { a: "erlegt"; typ: string; besitzer: number } | { a: "beteiligt"; typ: string; ids: number[]; x: number; y: number } | { a: "treffer"; typ: string; von: number; art: string } | { a: "beute"; x: number; y: number; besitzer: number; /** Gegenstand, Anzahl, Bedingung (nur wenn der Bezwinger sie erfüllt – prüft der Server) */ g: [string, number, string?][] } | { a: "tot"; id: number } | { a: "splitter"; x: number; y: number; n: number } | { a: "stoss"; id: number } | { a: "text"; id: number; t: string } | { a: "spezial"; id: number; s: SpezialId; anim: string; z?: number } | { a: "ranken"; id: number; t: number } | { a: "bruch"; id: number; t: number };
 /* Merkmale je Wesen im Zustand, als Bits */
 export const BIT = { bollwerk: 1, betaeubt: 2, langsam: 4, dauer: 8, mal: 16, schild: 32, aushol: 64, schutz: 128 };
 /** Essen und Trinken im Kampf (Wunsch des Nutzers 1.12., wie im Genre üblich): kostet so viele Kampf-Ticks – der nächste Angriff verschiebt sich, das Ziel bleibt */
@@ -516,7 +516,7 @@ export class Sim {
     const A = this.waffe(w); this.ev.push({ a: "hieb", id: w.id });
     if (A.art === "heil") { if (z.team === w.team && abstand(w, z) <= A.reich + 1) this.heilen(z, A.schaden[0] + this.zf() * (A.schaden[1] - A.schaden[0]), w); return; }
     if (z.tot || !this.inReich(w, z, A, true)) return; // wer inzwischen weg ist, wird nicht getroffen
-    const sp = w.held && w.kw && w.spezMark ? this.spezialNehmen(w) : undefined;
+    const sp = w.held && w.kw && w.spezMark ? this.spezialNehmen(w, z) : undefined;
     const M = w.held && !w.kw ? (A as Modus) : null, spec: Spec = { ...(sp ? { spezial: sp } : {}), grund: A.schaden[1] * (w.held || this.eigeneWerte ? 1 : STAERKE.schaden), min: A.schaden[0] * (w.held || this.eigeneWerte ? 1 : STAERKE.schaden), art: A.art as Schadensart, wucht: Boolean(M && M.wucht), untot: M ? M.untot : 0, mal: w.typ === "kopfgeldjaeger" && !w.kw ? K.MAL.plus : 0 }; /* v1: keine Zusatzwirkungen der alten Helden */
     if (w.held && A.art !== "nah") { spec.nach = w.typ === "kopfgeldjaeger" && w.modus === 0 && !w.kw ? "durchbrechen" : ""; this.schuss(w, z, z, (A as Modus).flug || 14, spec, A.art === "magie" ? "blitz" : (w.kw && w.kw.waffe.geschoss) || "bolzen"); return; } /* die Art des Geschosses geht an alle Zuschauer (Pfeil oder Bolzen nach der Waffe) */
     const n = this.treffen(w, z, spec); if (n > 0 && !z.tot && !w.kw) this.nachTreffer(w, z, w.typ === "schildwaechter" ? (w.modus === 0 ? "festnageln" : "schildhieb") : w.typ === "assassine" && w.modus === 0 ? "dolch" : w.typ === "elementarist" ? "rueckstoss" : "");
@@ -524,8 +524,8 @@ export class Sim {
   /** Etappe 2: Kann der Held einen Spezialangriff markieren? (Waffe mit Spezial, geladen, genug Energie; waffe: nur die Waffe prüfen) */
   spezialBereit(h: Wesen, waffe = false): boolean { if (h.filmSpezial && h.kw) return true; /* Filmmodus (Admin-Welt): Spezialangriff ohne passende Waffe */ return Boolean(h.kw && h.kw.waffe.spezial && h.kw.geladen && (waffe || (h.spezE || 0) >= SPEZ_KOSTEN)); }
   /** Der markierte Angriff wird zum Spezialangriff: 50 % Energie weg (die Ladung kostet er wie jeder Angriff, auch bei Fehlschlag) */
-  private spezialNehmen(w: Wesen): SpezialId | undefined { w.spezMark = false; if (!this.spezialAn || !this.spezialBereit(w)) return undefined;
-    const id = w.filmSpezial || w.kw!.waffe.spezial!; if (!w.filmSpezial) w.spezE = (w.spezE || 0) - SPEZ_KOSTEN; /* Filmmodus: kostenlos */ this.ev.push({ a: "spezial", id: w.id, s: id, anim: SPEZIAL[id].anim }); return id; }
+  private spezialNehmen(w: Wesen, z?: Wesen): SpezialId | undefined { w.spezMark = false; if (!this.spezialAn || !this.spezialBereit(w)) return undefined;
+    const id = w.filmSpezial || w.kw!.waffe.spezial!; if (!w.filmSpezial) w.spezE = (w.spezE || 0) - SPEZ_KOSTEN; /* Filmmodus: kostenlos */ this.ev.push({ a: "spezial", id: w.id, s: id, anim: SPEZIAL[id].anim, ...(z ? { z: z.id } : {}) }); return id; }
   /** Wirkung eines getroffenen Spezialangriffs: Ranken halten fest (auch Bosse), Steinbruch senkt die Verteidigung (frischt nur auf) */
   private spezialWirkung(von: Wesen, z: Wesen, id: SpezialId, n: number, m: number): void { const S = SPEZIAL[id];
     if (S.zweiter && !z.tot) { this.abziehen(z, m, von); this.ev.push({ a: "text", id: von.id, t: S.name }); } /* Wirbelwind: zweiter Stoß gleich danach, selber Schaden */

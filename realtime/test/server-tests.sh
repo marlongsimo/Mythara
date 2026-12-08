@@ -173,6 +173,7 @@ TESTS=(
   spielerdelta
   film
   adminziele
+  spezialfx
   etappe1-ausbau
   admin-stand
   admin-speicher
