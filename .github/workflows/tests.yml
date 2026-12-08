@@ -149,7 +149,8 @@ jobs:
     # Zusammenfassung unter dem alten Namen – die Pipeline „Welt live“ prüft genau diesen Job. Meldet immer (if: always()).
     # Server- und Browser-Teile zählen für die Freigabe (Browser seit 8.12.2026). „skipped“ heißt: laut Plan nichts zu testen.
     needs: [plan, teil, browser]
-    if: always()
+    # Ein durch die gemeinsame Sperre verdrängter Lauf (plan abgebrochen) meldet nichts – sonst stünde dort ein falsches Rot (oder Grün) für denselben Commit.
+    if: always() && needs.plan.result != 'cancelled'
     runs-on: ubuntu-latest
     steps:
       - name: Alle Teile grün?
