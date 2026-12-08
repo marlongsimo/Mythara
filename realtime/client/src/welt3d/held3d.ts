@@ -423,6 +423,10 @@ const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string;
   eisgolem: { datei: "eisgolem3d", angriff: "faustschlag", ersatz: "gegner.bandit.v003", mass: 2.0 },
   drakling: { datei: "drakling3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 } /* Bodengegner (Figuren 7cd8342fd) */ }; /* Zielscheibe (Phase 2): festes Modell in Metern, ohne Bewegungen (fabrik/waldland_dinge.py) */ /* Kuh in echter Größe (Modell in Metern), wie der Mooshocker */
 /** #139: die Modelldatei einer Gegnerart (für das Vorladen beim Einloggen) – oder undefined */
-export const gegnerModell = (typ: string): string | undefined => (GEGNER3D[typ] ? GEGNER3D[typ].datei : undefined);
+/** Meshy-Modelle (08.12.): Turmwächter und Grabwächter, bemalt und geriggt – vorerst nur in Riftmere Admin, die normalen Welten behalten ihr Modell, bis Julian sie freigibt */
+const MESHY_ADMIN: Record<string, string> = { turmwaechter: "turmwaechter3d_meshy", grabwaechter: "grabwaechter3d_meshy" };
+const adminWelt = (): boolean => { try { return localStorage.getItem("rift_welt") === "admin"; } catch { return false; } };
+const gegnerDef = (typ: string) => { const G = GEGNER3D[typ]; return G && MESHY_ADMIN[typ] && adminWelt() ? { ...G, datei: MESHY_ADMIN[typ] } : G; };
+export const gegnerModell = (typ: string): string | undefined => { const G = gegnerDef(typ); return G ? G.datei : undefined; };
 export function gegnerFigur3D(szene: THREE.Scene, typ: string, ersatz: string, hoehe: number): FigurArt {
-  const G = GEGNER3D[typ]; return G && held3dAn() ? new Held3D(szene, hoehe, null, null, G) : new FigurLeinwand(szene, ersatz, hoehe, null); }
+  const G = gegnerDef(typ); return G && held3dAn() ? new Held3D(szene, hoehe, null, null, G) : new FigurLeinwand(szene, ersatz, hoehe, null); }
