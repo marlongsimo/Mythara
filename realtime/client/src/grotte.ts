@@ -3,13 +3,15 @@
  * hier nur Anzeige und Bedienung: ein Fenster mit Einstieg (Hineingehen, Lichtkiste, Liams Laden) und eine Draufsicht auf die Grotte.
  * Bedienung: auf ein Feld tippen = dorthin laufen; auf einen Irrwisch tippen = verscheuchen. Sammeln, Binden und Bringen geschehen von selbst im Vorbeilaufen bzw. Stehen.
  * Nachrichten: Server → Ereignis „ez-grotte“ (welt.ts); Browser → Ereignis „ez-grotte-befehl“ (welt.ts sendet { t: "grotte", … }).
- * Die 3D-Fassung mit den Modellen von Figuren kommt später; diese Draufsicht ist die spielbare Fassung für die Admin-Welt.
+ * Raum in der Welt (doku/konzepte/lichtergrotte-raum.md): wer am Grottenmund hineingeht, läuft mit seinem eigenen Helden in der Spielwelt (welt3d/grotteimraum.ts zeichnet Lichter,
+ * Kristalle und Irrwische); hier bleibt dann nur eine schmale Leiste oben. Das Fenster mit Draufsicht/3D ist der Rückfall (Start aus dem Fenster).
  */
 import { etappeHier, etappenHoeren } from "../../shared/etappen";
 import { Grotte3D, webglDa } from "./grotte3d";
+import { chatSystem } from "./welt";
 
 type L = { i: number; a: string; x: number; y: number; r: number; g: boolean };
-interface Karte { b: number; h: number; wasser: { x: number; y: number; rx: number; ry: number }[]; laternen: [number, number][]; steine: [number, number][]; dauer: number; tragen: number; lichter: { id: string; name: string; level: number }[] }
+interface Karte { welt?: boolean; ox?: number; oy?: number; b: number; h: number; wasser: { x: number; y: number; rx: number; ry: number }[]; laternen: [number, number][]; steine: [number, number][]; dauer: number; tragen: number; lichter: { id: string; name: string; level: number }[] }
 interface Stand { s: number; held: { x: number; y: number; l: string[]; k: string[] }; lichter: L[]; laternen: { h: number; aus: boolean }[]; stein: number; vorlauf: number; wische: { l: number }[]; punkte: number; xp: number; ev: string[] }
 const FARBE: Record<string, string> = { irrlicht: "#c9ffe0", nebellicht: "#6fe0c8", mondlicht: "#cfe3ff", sternlicht: "#ffe9a8" };
 const befehl = (m: Record<string, unknown>) => window.dispatchEvent(new CustomEvent("ez-grotte-befehl", { detail: m }));
@@ -22,8 +24,10 @@ const CSS = `
 #ez-grotte .fenster { max-width: min(92vw, 440px); background: #10262a; border: 1px solid #3a8a80; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
 #ez-grotte button { font: inherit; color: #e6fff4; background: #1b4a44; border: 1px solid #4aa090; border-radius: 8px; padding: 6px 10px; cursor: pointer; } #ez-grotte button:disabled { opacity: .45; cursor: default; }
 #ez-grotte h3 { margin: 0; font: 600 16px Cinzel, Georgia, serif; color: #9fe8c8; } #ez-grotte .laden { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; font-size: 13px; }
+#ez-grotte-hud { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 45; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; align-items: center; padding: 5px 10px; font: 12px Georgia, serif; color: #d8efe6; background: rgba(8, 24, 26, .82); border: 1px solid #2c5a58; border-radius: 8px; max-width: 96vw; } #ez-grotte-hud b { color: #9fe8c8; } #ez-grotte-hud[hidden] { display: none; } #ez-grotte-hud button { font: inherit; color: #e6fff4; background: #1b4a44; border: 1px solid #4aa090; border-radius: 6px; padding: 2px 8px; cursor: pointer; }
 #ez-grotte [hidden] { display: none !important; } #ez-grotte .meldung { min-height: 1.3em; color: #ffd9a0; font-size: 13px; }`;
 
+let hud: HTMLElement, weltModus = false;
 let wurzel: HTMLElement, knopf: HTMLButtonElement, cv: HTMLCanvasElement, leiste: HTMLElement, fenster: HTMLElement, meldung: HTMLElement;
 let g3: Grotte3D | null = null, ansicht3d = true;
 let karte: Karte | null = null, stand: Stand | null = null, laeuft = false, heldAnz = { x: 0, y: 0 }, info: { marken: number; funken: number; level: number; eintritt: number; frei: boolean; laden: { id: string; name: string; preis: number }[] } | null = null;
@@ -35,6 +39,7 @@ function bauen(): void {
   wurzel = document.createElement("div"); wurzel.id = "ez-grotte"; document.body.appendChild(wurzel);
   cv = document.createElement("canvas"); leiste = document.createElement("div"); leiste.className = "leiste"; fenster = document.createElement("div"); fenster.className = "fenster"; meldung = document.createElement("div"); meldung.className = "meldung";
   cv.hidden = true; leiste.hidden = true; wurzel.append(fenster, leiste, cv, meldung);
+  hud = document.createElement("div"); hud.id = "ez-grotte-hud"; hud.hidden = true; document.body.appendChild(hud);
   const oeffnen = () => { wurzel.classList.add("an"); ende = null; kisteText = ""; fehler = ""; befehl({ tat: "info" }); fensterZeigen(); };
   knopf.onclick = oeffnen; addEventListener("ez-grotte-oeffnen", oeffnen);
   const wahl = (e: PointerEvent) => { if (!g3) return; const w = g3.waehlen(e.clientX, e.clientY); if (!w) return; if (w.wisch !== undefined) befehl({ tat: "tippe", i: w.wisch }); else if (w.feld) befehl({ tat: "gehe", x: w.feld[0], y: w.feld[1] }); };
@@ -49,13 +54,15 @@ const sichtbar = () => { if (knopf) knopf.hidden = !etappeHier(2); };
 
 function nachricht(m: Record<string, unknown>): void {
   switch (m.tat) {
-    case "start": karte = m.karte as Karte; stand = null; laeuft = true; ende = null; fehler = ""; heldAnz = { x: karte.b / 2, y: karte.h - 2 }; fenster.hidden = true; leiste.hidden = false; ansichtSetzen(); passen(); break;
-    case "stand": stand = m as unknown as Stand; if (g3) g3.stand(stand); if (!heldAnz.x && !heldAnz.y) heldAnz = { x: stand.held.x, y: stand.held.y }; if (stand.ev.includes("laterne_aus") || stand.ev.includes("gebunden")) meldung.textContent = stand.ev.includes("laterne_aus") ? "Eine Laterne ist erloschen. Bring ihr drei Kristalle." : ""; break;
-    case "ende": laeuft = false; g3?.abbauen(); g3?.cv.remove(); g3 = null; ende = m as unknown as typeof ende; stand = null; break;
+    case "start": karte = m.karte as Karte; stand = null; laeuft = true; ende = null; fehler = ""; weltModus = Boolean(karte.welt); heldAnz = { x: karte.b / 2, y: karte.h - 2 }; leisteLetzt = "";
+      if (weltModus) { wurzel.classList.remove("an"); hud.hidden = false; fenster.hidden = true; leiste.hidden = true; cv.hidden = true; chatSystem(String(m.erster ? "Lichtergrotte: der erste Durchgang ist frei." : "Lichtergrotte: Eintritt bezahlt.")); break; }
+      fenster.hidden = true; leiste.hidden = false; ansichtSetzen(); passen(); break;
+    case "stand": stand = m as unknown as Stand; if (weltModus) { leisteZeigen(); if (stand.ev.includes("laterne_aus")) chatSystem("Eine Laterne ist erloschen. Bring ihr drei Kristalle."); return; } if (g3) g3.stand(stand); if (!heldAnz.x && !heldAnz.y) heldAnz = { x: stand.held.x, y: stand.held.y }; if (stand.ev.includes("laterne_aus") || stand.ev.includes("gebunden")) meldung.textContent = stand.ev.includes("laterne_aus") ? "Eine Laterne ist erloschen. Bring ihr drei Kristalle." : ""; break;
+    case "ende": if (weltModus) { weltModus = false; hud.hidden = true; wurzel.classList.add("an"); } laeuft = false; g3?.abbauen(); g3?.cv.remove(); g3 = null; ende = m as unknown as typeof ende; stand = null; break;
     case "info": info = m as unknown as typeof info; break;
     case "kiste": kisteText = `Lichtkiste (${m.wuerfe} Wurf${m.wuerfe === 1 ? "" : "e"}): ` + (m.beute as { n: number; name: string }[]).map((b) => `${b.n}× ${b.name}`).join(", "); break;
-    case "nein": fehler = String(m.text || ""); break;
-    case "text": meldung.textContent = String(m.text || ""); break;
+    case "nein": fehler = String(m.text || ""); if (!wurzel.classList.contains("an")) { chatSystem(fehler); return; } break;
+    case "text": meldung.textContent = String(m.text || ""); if (weltModus) { chatSystem(String(m.text || "")); return; } break;
   }
   fensterZeigen();
 }
@@ -107,9 +114,9 @@ let leisteLetzt = "";
 function leisteZeigen(): void {
   if (!karte || !stand) return;
   const rest = Math.max(0, karte.dauer - stand.s), min = Math.floor(rest / 120), sek = Math.floor((rest / 2) % 60), brenn = stand.laternen.filter((l) => !l.aus).length;
-  const html = `<span>Zeit <b>${min}:${String(sek).padStart(2, "0")}</b></span><span>Trägst <b>${stand.held.l.length}</b> Lichter · <b>${stand.held.k.length}</b> Kristalle</span><span>Laternen <b>${brenn}/${karte.laternen.length}</b></span><span>Punkte <b>${stand.punkte}</b> · XP <b>${stand.xp}</b></span><button data-a="ansicht">${g3 ? "Draufsicht" : "3D"}</button><button data-a="ende">Aufgeben</button>`;
-  if (html === leisteLetzt) return; leisteLetzt = html; leiste.innerHTML = html;
-  (leiste.querySelector("[data-a=ende]") as HTMLButtonElement).onclick = () => befehl({ tat: "ende" });
-  (leiste.querySelector("[data-a=ansicht]") as HTMLButtonElement).onclick = () => { ansicht3d = !g3; leisteLetzt = ""; ansichtSetzen(); if (stand && g3) g3.stand(stand); };
+  const ziel = weltModus ? hud : leiste, html = `<span>Zeit <b>${min}:${String(sek).padStart(2, "0")}</b></span><span>Trägst <b>${stand.held.l.length}</b> Lichter · <b>${stand.held.k.length}</b> Kristalle</span><span>Laternen <b>${brenn}/${karte.laternen.length}</b></span><span>Punkte <b>${stand.punkte}</b> · XP <b>${stand.xp}</b></span>${weltModus ? "" : `<button data-a="ansicht">${g3 ? "Draufsicht" : "3D"}</button>`}<button data-a="ende">Aufgeben</button>`;
+  if (html === leisteLetzt) return; leisteLetzt = html; ziel.innerHTML = html;
+  (ziel.querySelector("[data-a=ende]") as HTMLButtonElement).onclick = () => befehl({ tat: "ende" });
+  const av = ziel.querySelector("[data-a=ansicht]") as HTMLButtonElement | null; if (av) av.onclick = () => { ansicht3d = !g3; leisteLetzt = ""; ansichtSetzen(); if (stand && g3) g3.stand(stand); };
 }
 if (typeof window !== "undefined" && typeof document !== "undefined") { if (document.body) bauen(); else addEventListener("DOMContentLoaded", bauen); }
