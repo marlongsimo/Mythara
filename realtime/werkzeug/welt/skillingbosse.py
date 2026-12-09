@@ -16,7 +16,6 @@ def schreibe_obj(d, obj):
 def schreibe(d, datei, daten): json.dump(daten, open(os.path.join(d, datei), 'w', encoding='utf8'), indent=1, ensure_ascii=False)
 ring = lambda cx, cy, r, n, a0=0: [(round(cx + r * math.cos(a0 + i * 2 * math.pi / n), 1), round(cy + r * math.sin(a0 + i * 2 * math.pi / n), 1)) for i in range(n)]
 
-E2 = 'etappe2'                                   # Stufe der Scheinstadt „etappe2“ (shared/stadtstufen.ts): Zugänge zeigen sich nur, wo Etappe 2 in der Welt an ist
 BM = (16, 14)                                    # Boss-Mitte in beiden Arenen (Region)
 ARENEN = {
  'kernbaum': dict(region='kernbaum_hain', name='Der Hain des Kranken Kernbaums', unter='Hinter dem Holzfällerhof in Erlengrund (Instanz)', u=(387, 300), ebene='draussen', biom='wald',
@@ -85,8 +84,8 @@ for key, a in ARENEN.items():
     zid, ex, ey, text, knopf = a['zugang']
     if eingang:
         n = a['zregion']; r = REG[n]; ux, uy = r['ursprung'][0] * C, r['ursprung'][1] * C; dz = os.path.join(W, 'regionen', n)
-        zo = lies(dz, 'objekte.json') + [{'id': i, 'objekt': o, 'x': round(x - ux, 2), 'y': round(y - uy, 2), 'ausbau': E2} for i, o, x, y in a['zugang_obj']]
-        sp = lies(dz, 'spiel.json'); sp.setdefault('interaktionen', []).append({'id': zid, 'art': 'eingang', 'ausbau': E2, 'x': round(ex - ux, 2), 'y': round(ey - uy, 2), 'radius': 2, 'abgleich': 'keiner',
+        zo = lies(dz, 'objekte.json') + [{'id': i, 'objekt': o, 'x': round(x - ux, 2), 'y': round(y - uy, 2)} for i, o, x, y in a['zugang_obj']]
+        sp = lies(dz, 'spiel.json'); sp.setdefault('interaktionen', []).append({'id': zid, 'art': 'eingang', 'x': round(ex - ux, 2), 'y': round(ey - uy, 2), 'radius': 2, 'abgleich': 'keiner',
                                                                                 'daten': {'text': text, 'tat': zid, 'knopf': knopf, 'ziel': [gx + ANKUNFT[0], gy + ANKUNFT[1]]}})
         schreibe_obj(dz, zo); schreibe(dz, 'spiel.json', sp)
     aus[key] = {'region': a['region'], 'feld': [gx, gy, gx + C - 1, gy + C - 1], 'eingang': {'x': ex, 'y': ey, 'id': zid}, 'draussen': {'x': zx, 'y': zy},

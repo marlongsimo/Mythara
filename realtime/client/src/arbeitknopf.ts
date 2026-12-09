@@ -1,5 +1,5 @@
 /*
- * Riftmere – Etappe 2: Knopf für die Berufsphase der Skilling-Bosse (Kranker Kernbaum, Bohrwurm; doku/konzepte/skilling-bosse.md).
+ * Riftmere – Etappe 2: Knopf für die Berufsphase der Skilling-Bosse (Kranker Kernbaum, Steinbohrer; doku/konzepte/skilling-bosse.md).
  * Solange der Boss unverwundbar ist, bis Aufgaben mit dem Werkzeug erledigt sind (Ereignis „ez-arbeit“ { rest, beruf } aus welt/kampf.ts), steht ein Knopf unten in der Mitte:
  * ein Tipp = ein Schlag (Ereignis „ez-arbeit-schlag“), ein zweiter Tipp schaltet das Dauerschlagen ein. Level und Werkzeug prüft der Server.
  */

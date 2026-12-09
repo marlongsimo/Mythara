@@ -216,10 +216,10 @@ if (etappeIrgendwo(2)) {
     gegner: [{ art: "kernbaum", x: 12400.5, y: 9614.5 }], text: "Der Hain schließt sich hinter dir. Die Bäume knarren, ohne dass Wind geht." });
   BOSSE.bohrwurm = { typ: "bohrwurm", art: "schlaeger", tod: "sicher", phasen: [
     { ab: 1, ansagen: [{ name: "Steinspucke", sek: 5, felder: "ziel", weite: 1, vorlauf: 3, schaden: [9, 15] }] },
-    { ab: 0.7, text: "Er rollt sich zusammen! Baue die vier Erzplatten ab.", aufgaben: { beruf: "bergbau", n: 4, schlaege: 9, xp: 30, text: "Der Erzpanzer ist offen – der Bohrwurm ist verwundbar." }, ansagen: [{ name: "Steinspucke", sek: 5, felder: "ziel", weite: 1, vorlauf: 3, schaden: [9, 15] }] },
+    { ab: 0.7, text: "Er rollt sich zusammen! Baue die vier Erzplatten ab.", aufgaben: { beruf: "bergbau", n: 4, schlaege: 9, xp: 30, text: "Der Erzpanzer ist offen – der Steinbohrer ist verwundbar." }, ansagen: [{ name: "Steinspucke", sek: 5, felder: "ziel", weite: 1, vorlauf: 3, schaden: [9, 15] }] },
     { ab: 0.69, text: "Die Decke bröckelt! Such Deckung unter den Felsbögen.", ansagen: [{ name: "Einsturz", sek: 6, felder: "raum", vorlauf: 4, schaden: [10, 16], deckung: true }, { name: "Steinspucke", sek: 4, felder: "ziel", weite: 1, vorlauf: 2, schaden: [9, 15] }] },
-    { ab: 0.35, text: "Er gräbt sich ein! Folge den Erschütterungen und grabe ihn aus.", eingraben: 4, aufgaben: { beruf: "bergbau", n: 2, schlaege: 14, xp: 50, text: "Der Bohrwurm taucht wieder auf." }, ansagen: [{ name: "Erschütterung", sek: 3, felder: "ziel", weite: 1, vorlauf: 2, schaden: [10, 16] }] },
+    { ab: 0.35, text: "Er gräbt sich ein! Folge den Erschütterungen und grabe ihn aus.", eingraben: 4, aufgaben: { beruf: "bergbau", n: 2, schlaege: 14, xp: 50, text: "Der Steinbohrer taucht wieder auf." }, ansagen: [{ name: "Erschütterung", sek: 3, felder: "ziel", weite: 1, vorlauf: 2, schaden: [10, 16] }] },
     { ab: 0.34, text: "In die Enge getrieben!", ansagen: [{ name: "Rundumschlag", alle: 3, felder: "rundum", weite: 2, vorlauf: 2, schaden: [12, 18] }, { name: "Steinspucke", sek: 4, felder: "ziel", weite: 1, vorlauf: 2, schaden: [9, 15] }] } ] };
-  INSTANZEN.push({ id: "bohrwurm_kaverne", name: "Die Kaverne des Bohrwurms", feld: [12416, 9600, 12447, 9631], schalter: "etappe2_arena", questStaerke: { leben: 1, schaden: 1, abwehr: 1 },
+  INSTANZEN.push({ id: "bohrwurm_kaverne", name: "Die Kaverne des Steinbohrers", feld: [12416, 9600, 12447, 9631], schalter: "etappe2_arena", questStaerke: { leben: 1, schaden: 1, abwehr: 1 },
     gegner: [{ art: "bohrwurm", x: 12432.5, y: 9614.5 }], text: "Der Durchbruch bricht hinter dir zu. Etwas Großes mahlt durch den Fels." });
 }

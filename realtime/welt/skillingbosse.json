@@ -1,6 +1,6 @@
 {
  "hinweis": "Arenen der Skilling-Bosse (skillingbosse.py, Etappe 2): je Region ein Instanz-Rechteck feld; Weltfelder. Zugänge erst mit --eingang.",
- "eingang_aktiv": true,
+ "eingang_aktiv": false,
  "kernbaum": {
   "region": "kernbaum_hain",
   "feld": [

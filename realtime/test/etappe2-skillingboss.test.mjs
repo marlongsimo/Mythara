@@ -1,5 +1,5 @@
 /*
- * Riftmere – Etappe 2: Skilling-Bosse (Kranker Kernbaum, Bohrwurm). Ohne Server-Prozess: Gegner, Phasen, Berufsphase (unverwundbar, bis die Aufgaben
+ * Riftmere – Etappe 2: Skilling-Bosse (Kranker Kernbaum, Steinbohrer). Ohne Server-Prozess: Gegner, Phasen, Berufsphase (unverwundbar, bis die Aufgaben
  * mit dem Werkzeug erledigt sind, Schläge nach Berufslevel, Berufs-XP-Ereignis), Beute, Arenen.
  * Aufruf (im Ordner realtime): node test/etappe2-skillingboss.test.mjs
  */
@@ -21,7 +21,7 @@ for (const t of ["kernbaum", "bohrwurm"]) {
   check(MONSTER[t].drops.every((R) => R.wurf.reduce((a, w) => a + w.chance, 0) <= 100.0001), `${t}: je Wurf höchstens 100 %`);
   check(BOSSE[t].phasen.filter((p) => p.aufgaben).length === 2, `${t}: zwei Berufsphasen`);
 }
-check(MONSTER.kernbaum.v2.abwehr.magie < 0 && MONSTER.bohrwurm.v2.abwehr.fern < 0, "Schwächen: Kernbaum gegen Magie, Bohrwurm gegen Fernkampf");
+check(MONSTER.kernbaum.v2.abwehr.magie < 0 && MONSTER.bohrwurm.v2.abwehr.fern < 0, "Schwächen: Kernbaum gegen Magie, Steinbohrer gegen Fernkampf");
 check(MONSTER.kernbaum.drops.some((R) => R.wurf.some((w) => w.g === "waldgottstab" && Math.abs(w.chance - 100 / 300) < 1e-9)) && MONSTER.bohrwurm.drops.some((R) => R.wurf.some((w) => w.g === "steingolembogen")), "seltene Beute: Waldgottstab und Steingolembogen 1 : 300");
 const I = INSTANZEN.filter((d) => d.schalter === "etappe2_arena");
 check(I.length === 2 && I.every((d) => d.gegner.length === 1 && d.questStaerke.leben === 1), "zwei Instanzen mit dem Boss in normaler Stärke");

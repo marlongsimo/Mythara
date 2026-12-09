@@ -19048,6 +19048,64 @@
     "wind": 0,
     "fest": true
    }
+  },
+  {
+   "id": "grotten_bindestein_hell",
+   "name": "Bindestein der Grotte (leuchtend)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_grotten_bindestein_hell.webp",
+   "groesse": [
+    110,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 0.47,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.5
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren 65a0a6ed (claude/tender-heisenberg-bruby2), Lichtergrotte Etappe 2; fabrik/grotte_deko.py",
+   "modell3d": {
+    "url": "img/objekte3d/grotte/grotten_bindestein_hell.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "grotten_laterne_aus",
+   "name": "Laterne der Grotte (erloschen)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_grotten_laterne_aus.webp",
+   "groesse": [
+    53,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 0.43,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.22
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren 65a0a6ed (claude/tender-heisenberg-bruby2), Lichtergrotte Etappe 2; fabrik/grotte_deko.py",
+   "modell3d": {
+    "url": "img/objekte3d/grotte/grotten_laterne_aus.glb",
+    "wind": 0,
+    "fest": true
+   }
   }
  ]
 }
