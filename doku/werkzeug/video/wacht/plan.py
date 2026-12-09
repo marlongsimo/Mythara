@@ -91,6 +91,15 @@ def jobs_tb():
     for nm, ex in (("tbalt", "alt=1"), ("tbneu", "")):
         J.append(dict({"szene": "tagebuch", "format": "quer", "ui": 0, "fps": 30, "sek": beats(30) + 0.4, "auf": 1.0, "ab": 0.0, "shot": "modell", "out": f"{OUT}/{nm}-quer"}, **({"extra": ex} if ex else {})))
     return J
+STYLE.update({k: {"grade": "eq=contrast=1.05:saturation=1.1,vignette=angle=0.3", "grain": 0, "musik": 4, "vol": 0.55} for k in ("tb4", "tb5")})
+SHORTS6 = {
+ "tb4": [("tg1", "tagebuch2", "i_strand", 1.0, 5, "hooksack"), ("tg2", "tagebuch2", "i_arvid", 2.0, 5, "sack1"), ("tg3", "tagebuch2", "i_tod", 0.8, 9, [("sack2a", 0, 4), ("sack2b", 4, 9)]),
+         ("tg4", "tagebuch2", "i_hauke", 2.0, 5, "sack3"), ("tg5", "tagebuch2", "i_arvid", 4.5, 5, "sack4"), ("tg6", "tagebuch2", "i_merle", 2.0, 5, "sack5"), ("tg7", "tagebuch2", "i_telse", 2.0, 5, "sack6"),
+         ("tg8", "tagebuch2", "i_strand", 4.0, 5, "sack7"), ("tg9", "tagebuch2", "i_strand", 6.0, 4, "sack8"), ("tg10", "tagebuch2", "i_telse", 5.0, 6, "sackfrage")],
+ "tb5": [("ts1", "plan", "", 0, 11, "hookstadt"), ("ts2", "tagebuch2", "s_kran", 0.0, 14, "stadt1"), ("ts3", "tagebuch2", "s_nah", 1.0, 13, [("stadt2", 0, 6), ("stadtfrage", 6, None)])] }
+SHORTS2.update(SHORTS6)
+def jobs_tb2():
+    return [{"szene": sz, "format": "hoch", "ui": 0, "fps": 30, "sek": beats(nb) + 0.4, "auf": 1.0, "ab": ab, "shot": sh, "out": f"{OUT}/{i}-hoch"} for L in SHORTS6.values() for (i, sz, sh, ab, nb, tx) in L if sz != "plan"]
 def jobs_hoch4():
     return [dict({"szene": sz, "format": "hoch", "ui": 0 if sz == "regionen" else 1, "fps": 30, "sek": beats(nb) + 0.4, "auf": 1.0, "ab": ab, "out": f"{OUT}/{i}-hoch"}, **({"shot": sh} if sh else {}))
             for L in SHORTS4.values() for (i, sz, sh, ab, nb, tx) in L if sz != "phone"]
@@ -113,7 +122,7 @@ def jobs(fmt, out, n):
     return J
 if __name__ == "__main__":
     if sys.argv[1] == "jobs":
-        fmt, out, n = sys.argv[2], sys.argv[3], int(sys.argv[4]); OUT = out; J = (jobs_tb() if os.environ.get("NEU") == "5" else jobs_hoch4() if os.environ.get("NEU") == "4" else jobs_hoch2() if os.environ.get("NEU") else jobs_hoch()) if fmt == "hoch" else jobs(fmt, out, n)
+        fmt, out, n = sys.argv[2], sys.argv[3], int(sys.argv[4]); OUT = out; J = (jobs_tb2() if os.environ.get("NEU") == "6" else jobs_tb() if os.environ.get("NEU") == "5" else jobs_hoch4() if os.environ.get("NEU") == "4" else jobs_hoch2() if os.environ.get("NEU") else jobs_hoch()) if fmt == "hoch" else jobs(fmt, out, n)
         J.sort(key=lambda j: -j["sek"]); buckets = [[] for _ in range(n)]; last = [0] * n
         for j in J: k = last.index(min(last)); buckets[k].append(j); last[k] += j["sek"] + 15
         for k, b in enumerate(buckets): json.dump(b, open(f"{out}/jobs{k}.json", "w"), indent=1)

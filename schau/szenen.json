@@ -929,6 +929,18 @@
       ]
     },
     {
+      "id": "tagebuch2",
+      "datei": "tagebuch2.html",
+      "titel": "Entwickler-Tagebuch: Ankerholm und Splitterstadt (Plan)",
+      "beschreibung": "Einsteigerinsel Ankerholm mit Arvid, Hauke, Merle, Telse und dem Tod am Feuer; Splitterstadt als Modell-Zusammenstellung auf der geplanten Wiese (nicht in der Welt gebaut). Shots: i_strand, i_tod, i_arvid, i_hauke, i_merle, i_telse, s_kran, s_nah.",
+      "dauer": 9,
+      "art": "film",
+      "datum": "2026-12-09",
+      "quer": "tagebuch2.html?auto=1&format=quer",
+      "hoch": "tagebuch2.html?auto=1&format=hoch",
+      "shots": []
+    },
+    {
       "id": "hauptstaedte",
       "datei": "hauptstaedte.html",
       "titel": "Die drei Hauptstädte (07.12.)",
