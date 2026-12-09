@@ -1245,6 +1245,9 @@
     #ez-rucksacktab .ifeld.gewaehlt { outline: 2px solid #ffe08a; outline-offset: -2px; }
     #ez-konto .tafel.laden .lkoerper { grid-template-columns: minmax(0, 1fr); }
     #ez-konto .tafel.bank .bkoerper { grid-template-columns: minmax(0, 1fr) !important; }
+    /* das Fenster darf den Rucksack rechts nie überdecken: Breite = Bildschirm − Rucksack (--rs, von laden.ts/bank.ts gesetzt), im Maß der Oberfläche (zoom --uz) */
+    #ez-konto.mitrucksack > .tafel { width: min(620px, calc((100vw - var(--rs, 0px) - 22px) / var(--uz, 1))) !important; max-width: calc((100vw - var(--rs, 0px) - 22px) / var(--uz, 1)) !important; box-sizing: border-box; }
+    #ez-konto.mitrucksack > .tafel.bank { width: min(760px, calc((100vw - var(--rs, 0px) - 22px) / var(--uz, 1))) !important; }
   </style>
   <a id="ez-heim" href="../" title="Zur Startseite von Mythara">← Mythara <span>Splitterlande · Beta</span></a>
   <div class="ez-kasten" id="ez-dorf-titel">Die Stadt</div><div class="ez-kasten" id="ez-dorf-hilfe"></div><button type="button" id="ez-dorf-knopf" hidden></button>

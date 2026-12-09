@@ -36,7 +36,7 @@ export function ladenZeigen(id: LadenId): void {
         <span class="lname" style="color:${S.farbe}">${esc(G.name)}</span><span class="lpreis${geld() < w.preis ? " zuteuer" : ""}">◆ ${w.preis}</span></button>`; }).join("")}</div>
     </div>
     <p class="lpreiszeile" aria-live="polite">Tippe rechts im Rucksack auf einen Gegenstand: ${esc(vorname)} sagt dir, was er zahlt.</p>
-    <form class="lxein" hidden><label>Wie viele verkaufen? <input class="lxzahl" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="9" autocomplete="off" enterkeyhint="done"></label><button type="submit" class="lxok">OK</button></form>`, () => { offen = null; xFragen = () => { /* Laden zu */ }; aus(); rucksackUebernehmen(null); const k = document.getElementById("ez-konto"); if (k) { k.classList.remove("mitrucksack"); k.style.paddingRight = ""; } removeEventListener("resize", lageRs); removeEventListener("ez-massneu", lageRs); });
+    <form class="lxein" hidden><label>Wie viele verkaufen? <input class="lxzahl" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="9" autocomplete="off" enterkeyhint="done"></label><button type="submit" class="lxok">OK</button></form>`, () => { offen = null; xFragen = () => { /* Laden zu */ }; aus(); rucksackUebernehmen(null); const k = document.getElementById("ez-konto"); if (k) { k.classList.remove("mitrucksack"); k.style.paddingRight = ""; k.style.removeProperty("--rs"); } removeEventListener("resize", lageRs); removeEventListener("ez-massneu", lageRs); });
   { const form = f.querySelector(".lxein") as HTMLFormElement, feld = form.querySelector(".lxzahl") as HTMLInputElement; let danach: ((z: number) => void) | null = null;
     const zu = () => { form.hidden = true; danach = null; };
     xFragen = (dann) => { danach = dann; feld.value = String(xWert); form.hidden = false; feld.focus(); feld.select(); };
@@ -61,7 +61,7 @@ export function ladenZeigen(id: LadenId): void {
       aktionsMenue(px, py, [{ kopf: G.name, farbe: SELTENHEITEN[G.seltenheit].farbe, aktionen: [...a, { text: "Untersuchen", sym: "🔍", tat: () => gegenstandUntersuchen(g, () => ladenZeigen(id)) }] }]); } };
   rucksackUebernehmen(uebernahme);
   /* der Laden steht links, der Rucksack rechts daneben; der Hintergrund dunkelt das Spiel nicht mehr ab */
-  const lageRs = () => { const k = document.getElementById("ez-konto"), t = document.getElementById("ez-rucksacktab"); if (!k || !t || offen !== id) return; const r = t.getBoundingClientRect(); k.style.paddingRight = r.width ? Math.round(innerWidth - r.left + 12) + "px" : ""; };
+  const lageRs = () => { const k = document.getElementById("ez-konto"), t = document.getElementById("ez-rucksacktab"); if (!k || !t || offen !== id) return; const r = t.getBoundingClientRect(); const px = r.width ? Math.round(innerWidth - r.left + 12) : 0; k.style.paddingRight = px ? px + "px" : ""; if (px) k.style.setProperty("--rs", px + "px"); else k.style.removeProperty("--rs"); };
   { const k = document.getElementById("ez-konto"); if (k) k.classList.add("mitrucksack"); } lageRs(); addEventListener("resize", lageRs); addEventListener("ez-massneu", lageRs); setTimeout(lageRs, 60);
   f.querySelectorAll<HTMLCanvasElement>("canvas[data-bild]").forEach((c) => gegenstandMalen(c, c.dataset.bild!));
   const raster = f.querySelector(".lraster") as HTMLElement;
