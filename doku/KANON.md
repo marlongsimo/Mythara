@@ -710,3 +710,8 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Rennen** (Nutzer 09.12.): Neu rennen bzw. sprinten geht schon ab 3 % Laufenergie statt ab 20 %.
 - **Insel östlich der Glutsande** (Nutzer 09.12.): bleibt vorerst unerreichbar und ist für späteren Inhalt reserviert. Eine edle Steinbrücke der Wacht führt hin, ist aber nach dem ersten Viertel eingestürzt. Man sieht die Trümmer weiterlaufen, kommt aber nicht hinüber. Modelle: Figuren. Einbau: Welt, mit dem Lagerplan. Lager 105 wird aufs Festland verlegt.
 - **Wälle um Ortschaften** (Nutzer 09.12.): Größere Orte bekommen einen thematischen Wall (Palisade, Steinmauer, Sandstein …). Tore an allen Straßen, nichts Wichtiges wird eingeschlossen. Die Wälle sind die Grundlage für spätere Abkürzungen der Trickserei. Plan mit Karte von Welt, Einbau im großen Welt-Update nach dem 14.12.
+- **Big Update, Entscheidungen** (Nutzer 09.12.):
+  - Der neue Beruf heißt **„Gaunerei“**; das Konzept (doku/konzepte/big-update/trickserei.md auf claude/big-update) ist gemerkt, gebaut wird später (Vorschlag Etappe 4a/4b, 08.02./22.02.).
+  - Die 40 Lagerverschiebungen sind übernommen, die 16 Questlager kommen zusätzlich dazu.
+  - Der Wall-Plan (doku/welt/waelle/) ist freigegeben.
+  - **Lagerplan und Wälle gehen am 09.12. sofort live** (Wort des Nutzers), zunächst nur mit vorhandenen Gegnern und Behelfsteilen. Neue Gegner, die Splitterstadt und echte Torhäuser folgen.
