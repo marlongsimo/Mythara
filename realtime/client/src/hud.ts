@@ -11,7 +11,7 @@ import { dropsAn, dropsSetzen, daecherAus, daecherAusSetzen } from "./skills";
 import { musikAus, musikAusSetzen } from "./musik";
 import { grafikStufe, GRAFIK_SCHLUESSEL, GRAFIK_NUR_FLUESSIG, type Grafik } from "./welt3d/motor";
 import { eigenesLevel } from "./skills";
-import { t as ue, uebersetzen, sprache, spracheSetzen, type Sprache } from "../../shared/sprache";
+import { t as ue, sprache } from "../../shared/sprache";
 import { profilZeigen } from "./held";
 import { HELDEN, stufeAusEp, EP_BIS, STUFE_MAX } from "../../shared/config";
 import { KARTEN, KAMPFFOLGE, ORTREIHE } from "../../shared/karten";
@@ -189,7 +189,7 @@ export function menueTafel(zu: () => void) {
       <button type="button" data-t="grafik" class="schalter${grafikStufe() === "scharf" ? " an" : ""}" role="switch" aria-checked="${grafikStufe() === "scharf"}"${GRAFIK_NUR_FLUESSIG ? ' disabled title="Auf Mobilgeräten nur flüssig"' : ""}><span>Grafik <small>${grafikStufe() === "scharf" ? "scharf" : GRAFIK_NUR_FLUESSIG ? "flüssig (Mobilgerät)" : "flüssig"}</small></span><i class="regler"></i></button>
       <p class="ehinweis" hidden>Figurenbilder wechseln nach dem Neuladen.</p>
     </div><div class="erechts">
-    <div class="sprachzeile"><span>${ue("Sprache")}</span><button type="button" data-t="sprache" data-s="de" class="${sprache() === "de" ? "an" : ""}">Deutsch</button><button type="button" data-t="sprache" data-s="en" class="${sprache() === "en" ? "an" : ""}">English</button></div>
+    <div class="sprachzeile"><span>${ue("Sprache")}: ${sprache() === "en" ? "English" : "Deutsch"}</span><small>${ue("Im Startbildschirm änderbar.")}</small></div>
     <button type="button" class="weltknopf" data-t="welt"><span>${ue("Welt")}</span><b>${(WELTEN.find((W) => W.id === aktuelleWelt()) || WELTEN[0]).name}</b><i>›</i></button>
     <button type="button" class="weltknopf" data-t="bilder"><span>${ue("Bilder prüfen")}</span><b></b><i>›</i></button>
     <button type="button" class="weltknopf" data-t="blockiert"><span>${ue("Blockierte Spieler")}</span><b>${blockierteNamen().length}</b><i>›</i></button>
@@ -198,7 +198,6 @@ export function menueTafel(zu: () => void) {
     <p class="klein">Riftmere · <a href="datenschutz.html" target="_blank" rel="noopener">${ue("Datenschutz")}</a> · <a href="impressum.html" target="_blank" rel="noopener">${ue("Impressum")}</a></p></div>`;
   f.onpointerdown = (e) => e.stopPropagation(); f.onkeydown = (e) => e.stopPropagation(); f.onkeyup = (e) => e.stopPropagation();
   f.onclick = (e) => { const t = (e.target as HTMLElement).closest("[data-t]") as HTMLElement | null; if (e.target === f) { schliessen(); return; } if (!t) return; const w = t.dataset.t;
-    if (w === "sprache") { const neu = t.dataset.s as Sprache; if (neu === sprache()) return; spracheSetzen(neu); const h = f.querySelector<HTMLElement>(".ehinweis"); if (h) { h.hidden = false; h.textContent = uebersetzen("Das Spiel lädt neu.", neu); } setTimeout(() => location.reload(), 700); return; } /* Sprachwechsel = Neuladen */
     if (w === "welt") { weltenFenster(f.querySelector(".tafel") as HTMLElement); return; }
     if (w === "bilder") { const r = bilderPruefen(); (t.querySelector("b") as HTMLElement).textContent = `${r.ok} ok · ${r.fehler} Fehler · ${r.offen} offen`;
       let p = f.querySelector<HTMLElement>(".bilderbericht"); if (!p) { p = document.createElement("p"); p.className = "klein bilderbericht"; t.after(p); }

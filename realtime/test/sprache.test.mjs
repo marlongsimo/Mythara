@@ -25,18 +25,18 @@ for (const f of dateien) {
   const q = readFileSync(f, "utf8");
   for (const m of q.matchAll(RE)) { const text = m[2].replace(/\\(["'`\\])/g, "$1").replace(/\\n/g, "\n"); if (/[A-Za-zÄÖÜäöü]/.test(text) && !/^[#.\[]/.test(text) && !/\$\{/.test(text)) { if (!gefunden.has(text)) gefunden.set(text, f.slice(wurzel.length)); } }
 }
+/* Texte, die die Startseiten (client/*.html, client/src/anmelden*.ts) im DOM umsetzen, zählen als benutzt */
+const seiten = readdirSync(join(wurzel, "client")).filter((n) => n.endsWith(".html")).map((n) => readFileSync(join(wurzel, "client", n), "utf8")).concat(dateien.filter((f) => /client\/src\/(anmelden|konto|seitensprache)/.test(f)).map((f) => readFileSync(f, "utf8"))).join("\n");
 const offenDatei = join(wurzel, "test/sprache-offen.txt");
 const offen = new Set(existsSync(offenDatei) ? readFileSync(offenDatei, "utf8").split("\n").map((z) => z.trim()).filter((z) => z && !z.startsWith("#")) : []);
 const fehler = [];
 for (const [de, f] of gefunden) if (!EN[de] && !offen.has(de)) fehler.push(`fehlt Englisch: „${de}“ (${f})`);
 for (const de of Object.keys(EN)) {
-  if (!gefunden.has(de) && !DATEN_SCHLUESSEL(de)) fehler.push(`verwaist (kein Satz mehr im Code): „${de}“`);
+  if (!gefunden.has(de) && !seiten.includes(de)) fehler.push(`verwaist (kein Satz mehr im Code): „${de}“`);
   const ph = (x) => (x.match(/\{\w+\}/g) || []).sort().join(",");
   if (ph(de) !== ph(EN[de])) fehler.push(`Platzhalter verschieden: „${de}“`);
   if (!String(EN[de]).trim()) fehler.push(`leer: „${de}“`);
 }
 for (const de of offen) if (EN[de]) fehler.push(`in sprache-offen.txt, aber schon übersetzt – Zeile streichen: „${de}“`);
-/* Einträge, die nicht über t("…") laufen (Namen aus Datenblättern, Daten) gelten als belegt, wenn sie hier ein Präfix tragen – folgt mit den Daten-Etappen */
-function DATEN_SCHLUESSEL(_de) { return false; }
 if (fehler.length) { console.log(fehler.join("\n")); console.log(`Sprachtest: ${fehler.length} Fehler`); process.exit(1); }
 console.log(`Sprachtest ok: ${gefunden.size} Texte im Code, ${Object.keys(EN).length} englische Einträge, ${offen.size} offen`);
