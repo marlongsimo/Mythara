@@ -29,8 +29,9 @@ const gleich = (t, g, c) => chance(t, g).length === 1 && Math.abs(chance(t, g)[0
 check(gleich("kernbaum", "waldgottstab", 100 / 200) && gleich("bohrwurm", "steingolembogen", 100 / 200), "seltene Beute: Waldgottstab und Steingolembogen 1 : 200 (KANON 09.12.)");
 check(["mondkurzbogen", "sternenszepter"].every((g) => gleich("kernbaum", g, 100 / 64)) && ["mondlangbogen", "sterndorn"].every((g) => gleich("bohrwurm", g, 100 / 64)), "sekundär: seltene Waffen je 1 : 64");
 check(["waldmagier_robe", "waldmagier_rock"].every((g) => gleich("kernbaum", g, 100 / 128)) && ["bergmann_jacke", "bergmann_hose"].every((g) => gleich("bohrwurm", g, 100 / 128)), "tertiär: Berufskleidung je 1 : 128");
-check(["pet_kernsetzling", "magierkapuze_legendaer", "magierrobe_legendaer"].every((g) => gleich("kernbaum", g, 100 / 400)) && ["pet_steinbohrer", "jaegerkapuze_legendaer", "jaegerwams_legendaer"].every((g) => gleich("bohrwurm", g, 100 / 400)), "tertiär: Pet und Legendäres je 1 : 400");
-check(MONSTER.kernbaum.drops[0].wurf.some((w) => w.g === "stamm_kernbaum" && w.anzahl[0] === 4 && w.anzahl[1] === 8) && MONSTER.bohrwurm.drops[0].wurf.some((w) => w.g === "erz_splittereisen" && w.anzahl[0] === 3 && w.anzahl[1] === 6), "immer: Kernbaumstämme 4–8, Splittereisenerz 3–6");
+check(gleich("kernbaum", "pet_kernsetzling", 100 / 400) && gleich("bohrwurm", "pet_steinbohrer", 100 / 400), "tertiär: Pet 1 : 400");
+check(["magierkapuze_legendaer", "magierrobe_legendaer"].every((g) => gleich("kernbaum", g, 100 / 480)) && ["jaegerkapuze_legendaer", "jaegerwams_legendaer"].every((g) => gleich("bohrwurm", g, 100 / 480)), "tertiär: Legendäres je 1 : 480 (Nutzer 09.12.)");
+check(MONSTER.kernbaum.drops[0].wurf.some((w) => w.g === "stamm_kernbaum" && w.anzahl[0] === 2 && w.anzahl[1] === 4) && MONSTER.bohrwurm.drops[0].wurf.some((w) => w.g === "erz_splittereisen" && w.anzahl[0] === 1 && w.anzahl[1] === 3), "immer: Kernbaumstämme 2–4, Splittereisenerz 1–3 (Nutzer 09.12.)");
 const I = INSTANZEN.filter((d) => d.schalter === "etappe2_arena");
 check(I.length === 2 && I.every((d) => d.gegner.length === 1 && d.questStaerke.leben === 1), "zwei Instanzen mit dem Boss in normaler Stärke");
 
