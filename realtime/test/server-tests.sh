@@ -109,6 +109,7 @@ TESTS=(
   ankerholm
   ankerholm-welt
   ankerholm-quest-welt
+  ankerholm-treibholz
   tod
   a5-bausteine
   fang-wandern
