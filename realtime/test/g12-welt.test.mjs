@@ -33,7 +33,13 @@ try {
     for (let runde = 0; runde < 3 && !fertigR(); runde++) for (const [x, y] of [R, [6496, 7166]]) if (!fertigR()) await kampfBis(I, x + 1, y, ["wegelagerer_knueppel", "wegelagerer_schleuder"], () => fertigR(), 120000);
     check(fertigR(), `Vier Wegelagerer am Lager der Südstraße besiegt (Knüppel ${QB.zaehler(G1, I.b[G1.id] || "", "raeuber_knueppel")}, Schleuder ${QB.zaehler(G1, I.b[G1.id] || "", "raeuber_schleuder")})`); }
   await objekt(I, G1, "g1_wagen"); check(erl(I, G1, "wagen") && anzahl(I, "frachtbrief") === 1, "Der Wagen: Frachtbrief gefunden");
-  { const sp = anzahl(I, "splitter"); check(await sprich(I, G1, "kranich", "brief_geben") && fertig(I, G1) && anzahl(I, "frachtbrief") === 0 && anzahl(I, "splitter") >= sp + 400, `G1 bei Kranich in Kielmund abgegeben, Lohn abgeholt (${anzahl(I, "splitter") - sp} Splitter)`); }
+  /* Othmars Briefe (früher „Briefe nach Süden“, seit der Questprüfung Teil von G1) */
+  check(!(await sprich(I, G1, "kranich", "brief_kranich")) || !erl(I, G1, "brief_kranich"), "Kranich nimmt Othmars Brief erst nach den sechs anderen");
+  for (const id of ["rike", "imme", "ebba", "bodo", "odila", "kuno"]) await sprich(I, G1, id, "brief_" + id);
+  check(["rike", "imme", "ebba", "bodo", "odila", "kuno"].every((id) => erl(I, G1, "brief_" + id)) && anzahl(I, "brot") >= 1 && anzahl(I, "seelenlicht") >= 3,
+    "Sechs Briefe entlang der Südstraße abgegeben (Brot, Seelenlicht … zurück)");
+  check(await sprich(I, G1, "kranich", "brief_kranich") && erl(I, G1, "brief_kranich") && !fertig(I, G1), "Othmars letzter Brief bei Kranich, die Quest läuft noch");
+  { const sp = anzahl(I, "splitter"); check(await sprich(I, G1, "kranich", "brief_geben") && fertig(I, G1) && anzahl(I, "frachtbrief") === 0 && anzahl(I, "splitter") >= sp + 500, `G1 bei Kranich in Kielmund abgegeben, Lohn abgeholt (${anzahl(I, "splitter") - sp} Splitter)`); }
   { const { WEGSTEIN_ZIELE } = await import("./sim.gebaut.mjs").catch(() => ({})); const Z = (WEGSTEIN_ZIELE || []).find((z) => z.quest === G1.id);
     check(Boolean(Z), `Wegstein-Ziel Kielmund nach G1 (${Z ? Z.id : "fehlt in shared/wegstein.ts"})`); }
 

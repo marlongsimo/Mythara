@@ -29,7 +29,7 @@ for (const B of BS) {
     /* alle alten Schritte von A in alter Reihenfolge; danach höchstens „(abgabe)“: die alte Abgabe von A, gesetzt nur wenn A fertig war */
     const echt = A.schritte.filter((s) => s.alt !== "(abgabe)"), ab = A.schritte.filter((s) => s.alt === "(abgabe)");
     check(gleich(echt.map((s) => [s.alt, s.anzahl || 0]), altA.schritte.map((s) => [s.id, s.anzahl || 0])) && A.schritte.indexOf(echt[echt.length - 1]) === echt.length - 1, `${A.id}: nimmtAuf nennt alle alten Schritte in alter Reihenfolge`);
-    check(ab.length === 1 && ids.includes(ab[0].neu), `${A.id}: die alte Abgabe ist ein Schritt in ${B.id} (${ab[0] && ab[0].neu})`);
+    check(ab.length <= 1 && ab.every((x) => ids.includes(x.neu)), `${A.id}: die alte Abgabe ist ein Schritt in ${B.id} (${ab[0] ? ab[0].neu : "keine eigene – A endet mit B"})`);
     const weg = A.schritte.filter((s) => !ids.includes(s.neu)).map((s) => s.alt);
     if (weg.length) console.log(`    (${A.id}: entfallen: ${weg.join(", ")})`);
     check(A.schritte.filter((s) => ids.includes(s.neu)).every((s) => ids.indexOf(s.neu) >= altB.schritte.length), `${A.id}: neue Schritte hinten in ${B.id}`);

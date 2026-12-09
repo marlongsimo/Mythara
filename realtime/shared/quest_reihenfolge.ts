@@ -11,10 +11,10 @@ export const EMPFOHLEN: string[] = [
   /* Weidenhain und der nahe Süden (Berufe bis Stufe 15) */
   "schilfsee_der_alte_hecht", "waldmark_miras_rezeptbuch", "heckenhof_saat_und_kraehen", "weidenhain_wasser_auf_die_muehle",
   "weidenhain_der_wegstein", "weidenhain_fuer_die_wacht", "waldmark_die_taverne_oeffnet", "kreuzstein_licht_am_kreuzstein",
-  "erlengrund_klemmende_saege", "lehmfurt_die_furt", "weidenhain_briefe_nach_sueden",
+  "erlengrund_klemmende_saege", "lehmfurt_die_furt",
   /* Westmark und Küste (Heldenlevel 15–25) */
   "obstwiesen_fallobst", "kueste_die_suedstrasse", "westmark_das_rote_banner", "kueste_der_kraeuterhof", "kueste_netze_fuer_die_moewenbucht",
-  "kielmund_lichter_im_nebel", "kielmund_brief_des_ratsherrn", "kielmund_kiel_auf_stapel", "kielmund_suppe_fuer_die_altstadt", "kueste_das_leuchtfeuer",
+  "kielmund_brief_des_ratsherrn", "kielmund_kiel_auf_stapel", "kueste_das_leuchtfeuer",
   "erlengrund_der_graupelz", "nordwald_hartwigs_eibenbogen", "weidenhain_der_stab_der_linde",
   /* Raben-Trilogie (Heldenlevel 30) und das Wrack */
   "rabenmoor_schwarze_federn", "aschenwerth_gesang_der_spiralsteine", "rabengrund_der_oberste", "kueste_was_das_wrack_verschweigt",

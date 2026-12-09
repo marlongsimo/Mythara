@@ -20,7 +20,12 @@ for (const { q, wartet } of [...QUESTS.map((q) => ({ q })), ...ENTWUERFE]) {
   if (!/^[a-z0-9_]{1,40}$/.test(q.id)) fehler.push("Quest-ID passt nicht in die Datenbank");
   if (new Set(ids).size !== ids.length) fehler.push("Schritt-IDs doppelt");
   if (q.schritte.length > 20) fehler.push("mehr als 20 Schritte (Stand zu lang)");
-  q.schritte.forEach((s, i) => { for (const n of s.nach || []) { const j = ids.indexOf(n); if (j < 0) fehler.push(`${s.id}: unbekannter Vorgänger ${n}`); }
+  /* Questprüfung (09.12., #307): in zusammengelegten Quests stehen die angehängten Schritte hinten, auch wenn sie in der Geschichte zuerst kommen –
+     ein Vorgänger darf also weiter hinten stehen, nur ein Kreis (ein Schritt wartet über „nach“ auf sich selbst) ist ein Fehler */
+  const kreis = (start) => { const gesehen = new Set(), offen = [...(q.schritte.find((x) => x.id === start).nach || [])];
+    while (offen.length) { const n = offen.pop(); if (n === start) return true; if (gesehen.has(n)) continue; gesehen.add(n); const S = q.schritte.find((x) => x.id === n); if (S) offen.push(...(S.nach || [])); } return false; };
+  q.schritte.forEach((s) => { for (const n of s.nach || []) if (!ids.includes(n)) fehler.push(`${s.id}: unbekannter Vorgänger ${n}`);
+    if (kreis(s.id)) fehler.push(`${s.id}: wartet über „nach“ auf sich selbst`);
     if (!s.text || !s.log) fehler.push(`${s.id}: Text fehlt`);
     if (s.ereignis.art === "herstellen" && !REZEPTE.some((r) => r.id === s.ereignis.rezept)) baustein(`${s.id}: Rezept ${s.ereignis.rezept} gibt es nicht`); });
   /* „nach“ ohne Kreis (seit dem Questumbau 09.12. dürfen Vorgänger auch weiter hinten stehen: die Schritte einer aufgelösten Quest werden angehängt, damit alte Stände ihre Bit-Positionen behalten) */
