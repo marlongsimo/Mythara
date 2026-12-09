@@ -1,4 +1,4 @@
-/* Mythara – Sprint (shared/sprint.ts): 2 Felder je Tick, Verbrauch und Erholung nach der Grundformel der Laufenergie mit Geschick statt Agility, Tick 0,5 s,
+/* Mythara – Sprint (shared/sprint.ts): 2 Felder je Tick, Verbrauch und Erholung nach der Grundformel der Laufenergie mit Geschick, Tick 0,5 s,
    Erholung erst nach 1,5 s, Neustart ab 20 %. Aufruf: node test/sprint.test.mjs */
 import { build } from "esbuild"; import { fileURLToPath } from "node:url"; import path from "node:path"; import fs from "node:fs";
 const HIER = path.dirname(fileURLToPath(import.meta.url)), AUS = path.join(HIER, ".sprint.gebaut.mjs");

@@ -1,5 +1,7 @@
 # Phase 3 „Weidenhain & Riedwiesen“
 
+> Hinweis 09.12.: Die unten genannten Quest-PDFs (`doku/quests/4-berufe.pdf`, `5-fahrplan.pdf`, `6-weltkonzept.pdf`) sind entfernt und veraltet, siehe `doku/veraltete-pdfs.md`.
+
 Konzept vom 26.11.2026 (Rolle Konzept & Review). Grundlage: `doku/quests/2-hinter-der-sperre.pdf`, `doku/quests/4-berufe.pdf`.
 Baut auf: Quest-Baukasten (`schalter`, `drehen`, Ereignisse `sammeln/herstellen/erlegen/treffen/untersuchen/objekt/aufheben/betreten/benutzen`),
 Berufe-Liste (`shared/berufe.ts`), Essen (`brot`, Art „Essen“), Heim-Teleport (`client/src/welt/anschluss.ts`).

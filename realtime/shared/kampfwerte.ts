@@ -19,7 +19,7 @@
  * Verteidigung: Nahkampf und Fernkampf = (Defense + Stilbonus + 8) × (Rüstungsbonus + 64); Magie = (⌊0,7 × Magie⌋ + ⌊0,3 × (Defense + Stilbonus + 8)⌋) × (Magie-Rüstungsbonus + 64).
  *   Metallrüstung senkt den Fernkampf- und Magie-Angriff (negative Boni).
  * XP werden intern mit Nachkommastellen geführt (Rest je Skill), gebucht werden ganze XP.
- * Heldenlevel (wie das Combat Level, ohne Prayer) = ⌊0,25 × (Defense + Lebenspunkte) + max(0,325 × (Geschick + Stärke), 0,325 × (Fernkampf + ⌊Fernkampf ÷ 2⌋), 0,325 × (Magie + ⌊Magie ÷ 2⌋))⌋. Erholung: 1 LP je 100 Game-Ticks (50 s), immer (LP_REGEN_TICKS).
+ * Heldenlevel (Kampfstufe aus den Kampf-Skills) = ⌊0,25 × (Defense + Lebenspunkte) + max(0,325 × (Geschick + Stärke), 0,325 × (Fernkampf + ⌊Fernkampf ÷ 2⌋), 0,325 × (Magie + ⌊Magie ÷ 2⌋))⌋. Erholung: 1 LP je 100 Game-Ticks (50 s), immer (LP_REGEN_TICKS).
  * Gegner wie Monster (config.ts MonsterDef.v2): Level der Kampfart, Defense, Magie, optional Angriffs- und Stärkebonus, Verteidigungsboni je Angriffsart, Ticks.
  */
 import type { SpezialId } from "./spezial";
@@ -91,7 +91,7 @@ export const LP_START_LEVEL = 10;
 export const xpEffektiv = (xp: number, skill?: Skill): number => (skill === "lp" ? (xp || 0) + xpFuer(LP_START_LEVEL) : xp || 0);
 /** Skilllevel aus XP (1–100) */
 export function levelAus(xp: number, skill?: Skill): number { xp = xpEffektiv(xp, skill); let L = 1; while (L < SKILL_MAX && xp >= xpFuer(L + 1, skill)) L++; return L; }
-/** Heldenlevel wie das Combat Level (Attack = Geschick, Strength = Stärke, Hitpoints = Lebenspunkte; Prayer gibt es nicht = 0) */
+/** Heldenlevel = Kampfstufe aus Geschick, Stärke, Defense, Lebenspunkten, Fernkampf und Magie */
 export const heldenlevel = (x: SkillXp): number => { const L = (k: Skill) => levelAus(x[k] || 0, k), f = L("fernkampf"), m = L("magie");
   return Math.floor(0.25 * (L("defense") + L("lp")) + Math.max(0.325 * (L("geschick") + L("staerke")), 0.325 * (f + Math.floor(f / 2)), 0.325 * (m + Math.floor(m / 2)))); };
 /** Max-LP = Lebenspunkte-Level (Start Level 10 = 10 LP, Level 99 = 99 LP) */
@@ -155,7 +155,7 @@ export const trefferChance = (a: number, v: number): number => (a <= 0 ? 0 : v <
  *  Skills fehlen = Level 1, Angriffs- und Stärkebonus fehlen = 0. Lebenspunkte stehen eigens am Gegner (MonsterDef.lp). */
 export interface GegnerV3 { geschick?: number; staerke?: number; fernkampf?: number; magie?: number; defense?: number; /** Angriffsbonus (Trefferwurf) und Stärkebonus (Max Hit) */ angriffBonus?: number; staerkeBonus?: number;
   /** Angriffstakt in Ticks */ ticks: number; /** Verteidigungsboni je Angriffsart */ abwehr: Record<Art, number> }
-/** #175 Boss-Regeln: Stufe eines Gegners aus seinen Werten – wie das Heldenlevel (Combat Level), die Lebenspunkte zählen wie das LP-Level.
+/** #175 Boss-Regeln: Stufe eines Gegners aus seinen Werten – wie das Heldenlevel, die Lebenspunkte zählen wie das LP-Level.
  *  Ein Held mit allen Skills auf 100 hat etwa 115; Bosse dürfen weit darüber liegen (viel Leben, hohe Einzelwerte) – besiegbar über ihre Schwäche und Mechanik. */
 export const gegnerStufe = (v: GegnerV3, lp: number): number => { const L = (n?: number) => Math.max(1, n || 1), f = L(v.fernkampf), m = L(v.magie);
   return Math.floor(0.25 * (L(v.defense) + Math.max(1, lp)) + Math.max(0.325 * (L(v.geschick) + L(v.staerke)), 0.325 * (f + Math.floor(f / 2)), 0.325 * (m + Math.floor(m / 2)))); };

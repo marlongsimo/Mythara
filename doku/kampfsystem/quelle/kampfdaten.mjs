@@ -16,7 +16,7 @@ for (const w of ["schwert", "bogen", "stab"]) {
 const ausruestung = Object.keys(GEGENSTAENDE).filter((id) => GEGENSTAENDE[id].platz).map(teil);
 const B = MONSTER.bandit_dolch, bw = gegnerWerte(B.v2, "nah");
 const bandit = { lp: B.lp, v2: B.v2, treffer: bw.treffer, maxHit: bw.maxHit, abwehr: bw.abwehr, drops: B.drops };
-/* Beispiel: Level 20 in allem, Mithril-Platte, Stab oder Kurzbogen – zeigt die Abzüge der Metallrüstung */
+/* Beispiel: Level 20 in allem, Metallrüstung der Stufe Selten, Stab oder Kurzbogen – zeigt die Abzüge der Metallrüstung */
 const x20 = { ...NULL, geschick: xpFuer(20), staerke: xpFuer(20), defense: xpFuer(20), fernkampf: xpFuer(20), magie: xpFuer(20) };
 const platte = { kopf: "eisenwachthelm", brust: "eisenwacht", beine: "eisenbeinschienen", nebenhand: "sternenschild" };
 const beispiel = [["Kurzbogen (Selten)", "mondkurzbogen", "fern"], ["Zauberstab (Selten)", "sternenszepter", "magie"], ["Schwert (Selten)", "eidschwert", "nah"]]

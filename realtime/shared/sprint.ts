@@ -1,8 +1,8 @@
 /*
  * Mythara – Sprint: 2 Felder je Tick statt 1 („Felder und Schräge“, shared/feld.ts), solange Ausdauer da ist („Sprintkonzept v1.0“), Verbrauch und Erholung nach der klassischen Formel der Laufenergie,
- * bei uns mit dem Geschick-Level an Stelle von Agility (ohne Gewicht):
+ * bei uns mit dem Geschick-Level (ohne Gewicht):
  *   Ausdauer intern 0–10 000 (= 0–100 %), verarbeitet je Game-Tick (0,5 s).
- *   Verbrauch je Tick beim Sprinten:      67 × (1 − Geschick ÷ 300)          (Grundformel: (67 + 67 × Gewicht ÷ 64) × (1 − Agility ÷ 300), Gewicht 0)
+ *   Verbrauch je Tick beim Sprinten:      67 × (1 − Geschick ÷ 300)          (Grundformel: (67 + 67 × Gewicht ÷ 64) × (1 − Geschick ÷ 300), Gewicht 0)
  *   Erholung je Tick beim Gehen/Stehen:   Geschick ÷ 6 + 8
  *   → Geschick 1: rund 75 s Sprint, leer bis voll gut 10 Minuten; Geschick 99: rund 112 s Sprint, voll in knapp 3½ Minuten.
  * Aus dem Sprintkonzept bleiben: Erholung erst 3 Ticks (1,5 s) nach dem Sprintende, neu sprinten erst ab 20 %.

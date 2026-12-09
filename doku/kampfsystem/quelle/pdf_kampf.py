@@ -64,7 +64,7 @@ s.append(tab(["Begriff", "Bedeutung"], [
     ["Tick", "0,5 Sekunden. Jeder Angriff dauert eine ganze Zahl von Ticks und fällt auf einen Tick."],
     ["Feld / Feldabstand", "Kleinste Einheit der Welt; Abstand = max(|dx|, |dy|), schräg zählt wie gerade."],
     ["Skills", "Sechs Skills, Level 1–100: Geschick, Stärke, Fernkampf, Magie, Lebenspunkte, Defense. Sie steigen nur durch XP."],
-    ["Heldenlevel", "Wie das Combat Level (ohne Prayer): ⌊0,25 × (Defense + Lebenspunkte) + max(0,325 × (Geschick + Stärke), 0,325 × (Fernkampf + ⌊Fernkampf ÷ 2⌋), 0,325 × (Magie + ⌊Magie ÷ 2⌋))⌋. Ein neuer Held hat Level 3."],
+    ["Heldenlevel", "Kampfstufe aus den Kampf-Skills: ⌊0,25 × (Defense + Lebenspunkte) + max(0,325 × (Geschick + Stärke), 0,325 × (Fernkampf + ⌊Fernkampf ÷ 2⌋), 0,325 × (Magie + ⌊Magie ÷ 2⌋))⌋. Ein neuer Held hat Level 3."],
     ["Lebenspunkte", "Start auf Level 10. Max-LP = Lebenspunkte-Level (10 … 99)."],
     ["Effektives Level", "Helden: Skill-Level + Stilbonus + 8. Gegner: Skill-Level + 9 (wie Monster)."],
     ["Wurfwert", "Effektives Level × (Ausrüstungsbonus + 64). Negative Boni senken den Wurf; nie unter 0."],
@@ -138,7 +138,7 @@ for w, d in D4["start"].items():
     s.append(KeepTogether(blk))
 
 s.append(Paragraph("7  Waffen", H1))
-s.append(p("Training ↔ Bronze/Leder/Zauberrobe, Einfach (Level 10) ↔ Black, Selten (Level 20) ↔ Mithril, Episch (35) ↔ Adamant, Legendär (45) ↔ Rune, Mythisch (65) ↔ Dragon – die Boni sind feste Tabellenwerte. Nahkampf hat Reichweite 1 Feld."))
+s.append(p("Stufen: Training (Level 1), Einfach (10), Selten (20), Episch (35), Legendär (45), Mythisch (65) – die Boni sind feste Tabellenwerte. Nahkampf hat Reichweite 1 Feld."))
 A = D4["ausruestung"]; FERTIG = ("anfaenger", "gewoehnlich", "selten", "episch", "legendaer", "mythisch")
 wz = [a for a in A if a["waffe"] and a["seltenheit"] in FERTIG]
 wz.sort(key=lambda a: (FERTIG.index(a["seltenheit"]), a["waffe"]["art"]))
@@ -154,10 +154,10 @@ OR = ["kopf", "brust", "beine", "nebenhand"]
 rz.sort(key=lambda a: (FERTIG.index(a["seltenheit"]), OR.index(a["platz"]) if a["platz"] in OR else 9))
 s.append(tab(["Teil", "Stufe", "Platz", "Benötigt", "Abwehr Nah / Fern / Magie", "Auf den Angriff"],
              [[a["name"], SN[a["seltenheit"]], PL.get(a["platz"], a["platz"]), anf(a), ab(a["abwehr"]), rmal(a)] for a in rz], [42, 15, 18, 22, 40, 37], klein=True))
-s.append(Paragraph("Beispiel Level 20 in allem, volle Mithril-Platte mit Schild: " + " · ".join(f"{b['n']}: Angriffswurf {de(b['ohne'])} → {de(b['mit'])}" for b in D4["beispiel"])
+s.append(Paragraph("Beispiel Level 20 in allem, volle Metallrüstung der Stufe Selten mit Schild: " + " · ".join(f"{b['n']}: Angriffswurf {de(b['ohne'])} → {de(b['mit'])}" for b in D4["beispiel"])
                    + f". Abwehrwurf damit {de(D4['abwehr20']['nah'])} / {de(D4['abwehr20']['fern'])} / {de(D4['abwehr20']['magie'])}.", K))
 rest = [a for a in A if a["seltenheit"] not in FERTIG]
-s.append(p("Leder: Grüner, Blauer, Schwarzer Drachenleder-Satz ab Episch. Roben: Mystik, Unendlichkeit, Ahrim ab Episch. Die Läden verkaufen nur bis Selten."))
+s.append(p("Leder-Sätze und Roben gibt es in jeder Stufe ab Episch. Die Läden verkaufen nur bis Selten."))
 
 s.append(Paragraph("9  Gegner", H1))
 s.append(p("Gegner rechnen wie Monster: eine Kampfart mit ihren Skill-Leveln (Nahkampf: Geschick und Stärke; Fernkampf; Magie), ein Defense- und ein Magie-Level, "
