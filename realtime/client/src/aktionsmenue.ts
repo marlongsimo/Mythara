@@ -4,6 +4,7 @@
  * Gruppen: je Ziel an der Stelle eine Kopfzeile (Name in der Farbe seiner Art) und darunter die Aktionen; Gegenstände am Boden als Liste
  * (je Gegenstand aufheben, daneben eine Lupe zum Untersuchen) mit „Alles aufheben“ unten. Schließt bei Klick daneben, Esc oder nach einer Aktion.
  */
+import { tippEinmal } from "./einsteigertipps";
 export interface Aktion { text: string; sym: string; tat: () => void; farbe?: string; anzahl?: number; lupe?: () => void; haupt?: boolean }
 export interface Gruppe { kopf: string; farbe?: string; aktionen: Aktion[]; liste?: boolean; /** Level hinter dem Namen, in eigener Farbe (Gegner: nach Schwierigkeit) */ lv?: { text: string; farbe: string } }
 /** Farben je Art (wie die Namen über den Köpfen) */
@@ -14,7 +15,7 @@ export const menueOffen = (): boolean => Boolean(offen);
 export function menueZu(): void { if (offen) offen.remove(); offen = null; if (aus) { aus(); aus = null; } }
 /** Das Menü an Bildschirmpunkt (px, py) zeigen */
 export function aktionsMenue(px: number, py: number, gruppen: Gruppe[]): void {
-  menueZu(); const g = gruppen.filter((x) => x.aktionen.length); if (!g.length) return;
+  tippEinmal("aktionsmenue"); menueZu(); const g = gruppen.filter((x) => x.aktionen.length); if (!g.length) return;
   const m = document.createElement("div"); m.className = "ez-aktionen"; m.setAttribute("role", "menu"); const alle: Aktion[] = [];
   const knopf = (a: Aktion, klasse = "") => { const i = alle.push(a) - 1; return `<button type="button" role="menuitem" class="${klasse}${a.haupt ? " alles" : ""}" data-i="${i}"><span class="sy">${a.sym}</span><b${a.farbe ? ` style="color:${a.farbe}"` : ""}>${esc(a.text)}</b>${a.anzahl && a.anzahl > 1 ? `<em>×${a.anzahl}</em>` : ""}</button>`; };
   m.innerHTML = g.map((x) => (x.kopf ? `<div class="kopf"><i style="background:${x.farbe || FARBE.objekt}"></i>${esc(x.kopf)}${x.lv ? ` <b class="lv" style="color:${x.lv.farbe}">${esc(x.lv.text)}</b>` : ""}</div>` : `<div class="trenn"></div>`) + (x.liste

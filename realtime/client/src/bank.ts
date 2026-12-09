@@ -9,6 +9,7 @@ import { GEGENSTAENDE, SELTENHEITEN, RUCKSACK_PLAETZE } from "../../shared/gegen
 import { BANK_PLAETZE, BANK_REITER } from "../../shared/bank";
 import { tafelZeigen, chatSystem } from "./welt";
 import { kontoName } from "./konto";
+import { tippEinmal } from "./einsteigertipps";
 /** Warum es gerade keine Bank gibt: ohne Konto – oder (mit Konto) noch keine Verbindung zum Spielserver */
 const LUPE = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>`;
 const keineBank = (): string => (kontoName() ? "Keine Verbindung zum Spielserver – die Bank öffnet sich, sobald er wieder erreichbar ist. Versuch es gleich noch einmal." : "Eine Bank gibt es mit Konto (Menü → Anmelden).");
@@ -54,7 +55,7 @@ const mengeName = (m: Menge) => (m === "alle" ? "Alle" : m === "x" ? `X (${xWert
 /** Das Bankfenster zeigen (vom Schalter oder aus dem Gespräch mit einem Bankmitarbeiter) */
 export function bankZeigen(ort = "Bank der Splitterlande", kiste = false /* #167: Bankkiste der Zunft – nur ablegen und abheben */): void {
   if (!inventarAmServer()) { chatSystem(keineBank()); return; }
-  offen = true; suche = ""; let aus = () => { /* abmelden */ };
+  tippEinmal("bank"); offen = true; suche = ""; let aus = () => { /* abmelden */ };
   const f = tafelZeigen("bank", `<h2>${esc(ort)}</h2><div class="zier"></div>
     <div class="bkoerper"><div class="blinks">
     <div class="bkopf"><div class="breiter" role="tablist" aria-label="Reiter der Bank"></div><input type="search" class="bsuche" placeholder="Suchen …" aria-label="In der Bank suchen"><span class="bplatz"></span><button type="button" class="bsuchknopf" aria-label="Suchen" title="Suchen">${LUPE}</button></div>
