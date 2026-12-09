@@ -15,7 +15,7 @@ Regeln stehen in `CLAUDE.md` und `doku/ARBEITSWEISE.md`, Entscheidungen des Nutz
 
 **Ansage des Nutzers (07.12., über die Leitstelle):** Laufende Sachen fertigstellen, danach erst einmal nichts Neues.
 Prioritäten danach, sobald es weitergeht:
-1. OSRS-Takt: Abnahme und Feinschliff.
+1. Spieltakt: Abnahme und Feinschliff.
 2. Etappe-1-Integration zum 14.12. unterstützen.
 3. Performance: Grenze sichtbarer Spieler auf dem Handy, kompaktere Kodierung.
 4. Etappe 2. **Nichts an Etappe 2 vor dem 14.12.**
@@ -24,20 +24,20 @@ Prioritäten danach, sobald es weitergeht:
 
 ## 1. Stand: was fertig ist
 
-### OSRS-Takt (Simulation 2 Schritte/s, ein Schritt je Spiel-Tick 0,5 s)
-- **Live, nur in der Admin-Welt.** Render-Umgebung `OSRS_TAKT_WELTEN=admin`. Riftmere 1 läuft weiter mit 20 Hz.
-  - Hotfixe: `claude/hotfix-osrs-admin` (0a487ad0d2) und `claude/hotfix-osrs-anim` (ab941879eb, Laufen ohne Ruckeln: `client/src/welt/gleiten.ts`).
-- **Hauptzweig `claude/osrs-takt` (27b40500d0):**
+### Spieltakt (Simulation 2 Schritte/s, ein Schritt je Spiel-Tick 0,5 s)
+- **Live, nur in der Admin-Welt.** Render-Umgebung `SPIELTAKT_WELTEN=admin`. Riftmere 1 läuft weiter mit 20 Hz.
+  - Hotfixe: 0a487ad0d2 (Admin-Welt) und ab941879eb (Laufen ohne Ruckeln: `client/src/welt/gleiten.ts`).
+- **Hauptstand 27b40500d0:**
   - Takt je Sim-Instanz (`Sim.taktSetzen`, `tickTakt`); Kampagnenkämpfe bleiben bei 20 Hz.
   - Geschossregel `flugTicks`.
-  - Server-Schalter `OSRS_TAKT=an` (alle Welten) bzw. `OSRS_TAKT_WELTEN`.
+  - Server-Schalter `SPIELTAKT=an` (alle Welten) bzw. `SPIELTAKT_WELTEN`.
   - Der Client misst den Zustandsabstand.
 - **Abnahme 1 des Nutzers:**
   - Laufen abgehackt: behoben, live.
   - Waldsäbel: gemessen, genau 3 Ticks, nichts zu ändern; der Nutzer sagte selbst „kann auch nur Gefühl sein“.
 - Last (2 Hz): 50/100/250 Spieler bei 14/21/32 % CPU.
-- **Offen:** nächster Test des Nutzers, dann Abnahmepunkte und danach live für alle (`OSRS_TAKT=an`).
-- Tests: `osrs-takt`, `osrs-gleiten`, `film` (2-Hz-Prüfung), Kampftests in beiden Takten:
+- **Offen:** nächster Test des Nutzers, dann Abnahmepunkte und danach live für alle (`SPIELTAKT=an`).
+- Tests: `spieltakt`, `takt-gleiten`, `film` (2-Hz-Prüfung), Kampftests in beiden Takten:
   `node -e "import('./test/sim.gebaut.mjs').then(m=>{m.taktSetzen(2); return import('./test/<t>.test.mjs')})"`.
 
 ### Admin-Welt „Riftmere Admin“ (#212) und Filmmodus
@@ -104,7 +104,7 @@ Entscheidung des Nutzers: **Weg a**. Der Zweig geht **nur über `ausgabe/naechst
 
 ## 2. Offene Punkte
 
-1. **OSRS-Takt:** Abnahme 2 des Nutzers in der Admin-Welt abwarten, dann Feinschliff, dann live für alle. Das ist der einzige laufende Punkt. Sonst bereitstehen, falls Integration beim Zusammenführen oder bei Migration 061 etwas braucht.
+1. **Spieltakt:** Abnahme 2 des Nutzers in der Admin-Welt abwarten, dann Feinschliff, dann live für alle. Das ist der einzige laufende Punkt. Sonst bereitstehen, falls Integration beim Zusammenführen oder bei Migration 061 etwas braucht.
 2. **Admin-Spielstand:**
    - Migration 061 einspielen (Integration + Okay des Nutzers).
    - Bedienung durch Oberfläche.

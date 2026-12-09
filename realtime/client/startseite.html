@@ -8,7 +8,12 @@
        mit allen Angaben. Wer die Adresse im Browser öffnet, sieht diese Seite. Mit ?start bleibt man in jedem Fall hier. */
     (function () {
       try {
-        var q = location.search;
+        var q = location.search, h = /[?&]q=([A-Za-z0-9_-]{1,24})(?=&|#|$)/.exec(q);
+        if (h) { /* Werbelink ?q=<kennung> (Herkunftszählung, Auftrag 09.12.): ohne Speicher auf dem Gerät – Besuch melden, Kennung nur in dieser Seite (window.RIFT_Q), hier bleiben */
+          window.RIFT_Q = h[1].toLowerCase(); window.RIFT_MELDEN = function (m) { try { var ziel = (window.RIFT_SERVER_ZIEL || "wss://welt.riftmere.de/r1").replace(/^ws/, "http");
+            if (navigator.sendBeacon) navigator.sendBeacon(ziel + "/herkunft", JSON.stringify(m)); } catch (e) { /* ohne Beacon: nicht zählen */ } };
+          window.RIFT_MELDEN({ q: window.RIFT_Q });
+          q = q.replace(/([?&])q=[^&#]*&?/, "$1").replace(/[?&]$/, ""); history.replaceState(null, "", location.pathname + q + location.hash); if (q.length <= 1) return; }
         if (/[?&]start\b/.test(q)) return;
         var app = matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || navigator.standalone === true;
         if (q.length > 1 || app) location.replace("echtzeit/" + q + location.hash);
@@ -240,7 +245,10 @@
       var ua = navigator.userAgent || "", ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
       var mac = !ios && /Macintosh|Mac OS X/.test(ua), win = /Windows/.test(ua);
       var ziel = ios ? "https://apps.apple.com/de/app/riftmere/id6839329696" : android ? "echtzeit/download.html#android" : mac ? "echtzeit/download.html#mac" : win ? "echtzeit/download.html#windows" : "echtzeit/download.html";
-      document.querySelectorAll("[data-spielen]").forEach(function (a) { a.href = ziel; if (ios) { a.target = "_blank"; a.rel = "noopener"; } });
+      /* Werbelink (?q=…): Klick zählen (Plattform), iPhone: App-Store-Kampagne ct=<kennung> – zählt Installationen in App Store Connect; braucht APPLE_PT (Anbieter-Kennung aus App Store Connect → Analytics → Kampagnen), leer: ohne */
+      var APPLE_PT = "", kq = window.RIFT_Q, wo = ios ? "ios" : android ? "android" : mac ? "mac" : win ? "windows" : "andere";
+      if (kq && ios && APPLE_PT) ziel = "https://apps.apple.com/app/apple-store/id6839329696?pt=" + APPLE_PT + "&ct=" + encodeURIComponent(kq) + "&mt=8";
+      document.querySelectorAll("[data-spielen]").forEach(function (a) { a.href = ziel; if (ios) { a.target = "_blank"; a.rel = "noopener"; } if (kq) a.addEventListener("click", function () { window.RIFT_MELDEN({ q: kq, klick: wo }); }); });
       /* Video: am Rechner immer, am Handy nur bei schneller Verbindung; nie bei „Daten sparen“ oder „weniger Bewegung“ */
       var v = $(".film video"), c = navigator.connection || {}, mobil = ios || android || matchMedia("(pointer: coarse)").matches;
       var schnell = !c.saveData && (!mobil || !c.effectiveType || c.effectiveType === "4g"); /* ohne Angabe (Safari): Video, das Standbild ist ohnehin zuerst da */

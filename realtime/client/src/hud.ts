@@ -225,7 +225,7 @@ function blockiertFenster(tafel: HTMLElement): void {
     if (t.closest('[data-w="zurueck"]')) { tafel.onclick = null; tafel.innerHTML = alt; const z = tafel.querySelector('[data-t="blockiert"] b'); if (z) z.textContent = String(blockierteNamen().length); return; }
     const b = t.closest<HTMLElement>("[data-frei]"); if (b) { blockieren(b.dataset.frei || "", false); zeichnen(); } }; }
 
-/* ---------- Welten (wie in OSRS): die verfügbaren Welten mit Spielerzahl; wechseln erst 10 s nach dem letzten Kampf. Bisher gibt es nur „Riftmere 1“ (id „beta“). ---------- */
+/* ---------- Welten: die verfügbaren Welten mit Spielerzahl; wechseln erst 10 s nach dem letzten Kampf. Bisher gibt es nur „Riftmere 1“ (id „beta“). ---------- */
 const WELTEN = [{ id: "beta", name: "Riftmere 1" }, { id: "admin", name: "Riftmere Admin" }];
 /* #212: „Riftmere Admin“ (Filmstudio) gibt es nur für Admins: der Server schickt „ez-film-erlaubt“; die echte Welt meldet „ez-welt-id“ */
 let adminErlaubt = false, serverWelt = "";

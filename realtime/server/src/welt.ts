@@ -549,7 +549,7 @@ setInterval(() => { runde++; const jetzt = Date.now(), alle: Spieler[] = [];
     for (const s of spieler) { const b = JSON.stringify(bodenSicht(s.ort, s.gast ? "" : s.nutzer, jetzt, s.wx !== undefined && s.wy !== undefined && WELTREGIONEN.includes(s.ort) ? { x: s.wx, y: s.wy } : undefined)); if (b === s.boden) continue; s.boden = b; senden(s, { t: "boden", liste: JSON.parse(b) }); } }
 }, 200);
 /** Spielerliste als Änderung (?sd=1) im Spieltakt: 2-mal je Sekunde statt 5-mal, nur was neu, bewegt oder weg ist (shared/spielerdelta.ts); ohne Änderung nur alle 2 Sekunden ein Lebenszeichen.
- *  Einstellbar: SPIELERLISTE_MS (Vorgabe 500 = ein OSRS-Schritt). Der Browser führt die Figuren weich nach (client/src/welt3d/mitspieler.ts). */
+ *  Einstellbar: SPIELERLISTE_MS (Vorgabe 500 = ein Spiel-Tick). Der Browser führt die Figuren weich nach (client/src/welt3d/mitspieler.ts). */
 const LISTE_MS = Math.max(100, Number(process.env.SPIELERLISTE_MS) || 500); let listeRunde = 0;
 setInterval(() => { listeRunde++; const jetzt = Date.now(), alle = [...spieler].filter((s) => jetzt - s.zuletzt <= 5.5 * 60 * 1000 && s.ws.readyState === WebSocket.OPEN); if (!alle.some((s) => SD.has(s.ws))) return;
   const daten = datenVon(alle, jetzt), quellen = new Map<Spieler, SQuelle>(), lebenszeichen = listeRunde % Math.max(1, Math.round(2000 / LISTE_MS)) === 0;

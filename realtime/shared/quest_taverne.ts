@@ -9,6 +9,7 @@
  * Gegenstände brot (vorhanden), fisch_bachling_gebraten, fischsuppe; Stationen Herd und Kessel in der Taverne mit den Schaltern oben.
  */
 import type { QuestDef, Bed } from "./questbau";
+import { A3 } from "./quest_a3";
 
 export const TAVERNE = "waldmark_die_taverne_oeffnet";
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
@@ -26,7 +27,8 @@ export const QUEST_TAVERNE: QuestDef = {
   logFertig: "Die Taverne der Waldmark hat wieder offen. Hilde Krug verkauft einfache Gerichte, und an Herd und Kessel darfst du selbst kochen.",
   geber: "hilde",
   figuren: [{ id: "hilde", name: "Hilde Krug", modell: "npc.hilde", x: HILDE[0], y: HILDE[1], blick: [0, 1] }],
-  voraussetzungen: [{ text: "Kochen 10", wenn: { skill: { k: "kochen", min: 10 } } }],
+  voraussetzungen: [{ text: "Kochen 10", wenn: { skill: { k: "kochen", min: 10 } } },
+    /* Questprüfung 09.12.: das Brot gibt es erst, wenn die Mühle mahlt und Grete backt */ { text: "„Die Mühle steht still“ abgeschlossen", wenn: { quest: { id: A3, phase: ["fertig"] } } }],
   schritte: [
     { id: "brot", text: "Ein Brot bringen", ereignis: { art: "antwort" }, bei: "hilde", gruppe: "proben",
       log: "Bring Hilde Krug drei Proben: ein Brot, einen gebratenen Bachling und eine Fischsuppe ({n:proben})." },

@@ -54,7 +54,7 @@ try {
   await tun(anna, { tat: "ab", g: "heiltrank", menge: 2 }); check(imRucksack(anna, "heiltrank") === 2 && bank(anna).heiltrank === 1, "2 Heiltränke abgehoben, 1 bleibt");
   await tun(anna, { tat: "ab", g: "nichtda", menge: 1 }); check(anna.chat.some((t) => /nicht in deiner Bank/.test(t)), "Unbekanntes kann man nicht abheben");
   await tun(anna, { tat: "ein", g: "splitter", menge: -5 }); check(anna.chat.some((t) => /versteht/.test(t)), "Ungültige Menge wird abgelehnt");
-  /* Reiter wie in OSRS: Splitter in einen neuen Reiter, Lücken werden geschlossen, Unsinn abgelehnt */
+  /* Reiter: Splitter in einen neuen Reiter, Lücken werden geschlossen, Unsinn abgelehnt */
   const tabs = () => (anna.inv && anna.inv.bankTabs) || {};
   await tun(anna, { tat: "tab", g: "splitter", tab: 1 }); check(tabs().splitter === 1, `Splitter in Reiter 1 gelegt (${JSON.stringify(tabs())})`);
   await tun(anna, { tat: "tab", g: "splitter", tab: 5 }); check(anna.chat.some((t) => /Mehr Reiter|gibt es nicht/.test(t)) && tabs().splitter === 1, "Reiter 5 ohne Reiter 2–4: abgelehnt");

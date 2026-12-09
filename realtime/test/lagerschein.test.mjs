@@ -53,7 +53,7 @@ console.log("\nHandel, Boden, Bank");
   check(gleich(b0, bestand("c")), "Bank: nichts verloren, nichts doppelt");
   process.env.LAGERSCHEIN = "aus"; check(I.bankAbheben(sb, "c", "erz_eisen", 3, undefined, true) === null && R("c").filter((x) => x && (x === "erz_eisen" || x.g === "erz_eisen")).length === 3 && !R("c").some((x) => x && x.d && x.d.schein), "Schalter aus: „als Lagerschein abheben“ gibt normale Gegenstände (3 Fächer)"); delete process.env.LAGERSCHEIN; }
 
-console.log("\nTod (wie in OSRS, Nutzer 01.12.): ein Schein zählt Stück für Stück");
+console.log("\nTod (wie, Nutzer 01.12.): ein Schein zählt Stück für Stück");
 { await laden("t", [{ g: "eidschwert", n: 10, d: S }, { g: "erz_eisen", n: 500, d: S }, "hirtenstab"], { angelegt: { waffe: "ritterschwert" } });
   const vor = bestand("t"), weg = I.todAnwenden(sb, "t", "normal"), r = R("t"), nach = bestand("t"), gefallen = {};
   for (const p of weg) gefallen[p.g] = (gefallen[p.g] || 0) + p.n;

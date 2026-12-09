@@ -80,7 +80,7 @@ try {
     check(z && z.text === "Die gesperrte Straße" && /aktiv/.test(z.klasse), `Quest-Tab: nur der Titel in einer Zeile, gestartet = dunkel mit heller Schrift (${JSON.stringify(z)})`); }
   await klick(anna, "#ez-queststab .qzeile"); await anna.waitForTimeout(400);
   { const d = await anna.evaluate(() => { const t = document.querySelector("#ez-konto .tafel.questinfo"); if (!t) return null; return { vor: /Voraussetzungen\s*Keine/.test(t.textContent), jetzt: (t.querySelector(".qjetzt") || {}).textContent || "", erledigt: t.querySelectorAll(".qschritte li").length, knopf: (t.querySelector("[data-qv]") || {}).textContent || "" }; });
-    check(d && d.vor && /Bürgermeister von Waldmark braucht Hilfe/.test(d.jetzt) && d.erledigt === 0 && /Verfolgen/.test(d.knopf), `Kurz antippen: Details auf Pergament – Voraussetzungen, aktueller Schritt, „Verfolgen“ oben rechts (${JSON.stringify(d)})`); }
+    check(d && d.vor && /Bürgermeister der Waldmark braucht Hilfe/.test(d.jetzt) && d.erledigt === 0 && /Verfolgen/.test(d.knopf), `Kurz antippen: Details auf Pergament – Voraussetzungen, aktueller Schritt, „Verfolgen“ oben rechts (${JSON.stringify(d)})`); }
   if (BILD) await anna.screenshot({ path: BILD + "quest-details.png" });
   await klick(anna, "#ez-konto .tafel.questinfo [data-qv]"); await anna.waitForTimeout(500);
   check(await anna.evaluate(() => /Wird verfolgt/.test(document.querySelector("#ez-konto [data-qv]").textContent) && /verfolgt/.test(document.querySelector("#ez-queststab .qzeile").className)), "Verfolgen in den Details: Knopf „Wird verfolgt“, Zeile im Tab hell mit dunkler Schrift");
@@ -140,7 +140,10 @@ try {
   if (BILD) await ben.screenshot({ path: BILD + "quest-sperre.png", timeout: 90000 }).catch(() => {});
   { const q = await ben.evaluate(() => { const W = window.EZW.welt3d; return W.motor.bildschirm(6442.5, W.motor.hoehe(6442.5, 6643.5) + 1, 6643.5); }); await ben.mouse.click(q.x, q.y, { button: "right" }); await ben.waitForTimeout(400);
     const m = await ben.evaluate(() => [...document.querySelectorAll(".ez-aktionen button")].map((b) => b.textContent)); check(m[0] === "💬Sprechen", `Rechtsklick auf Raban (ganze Figur, Brusthöhe): ${JSON.stringify(m)}`);
-    await menueKlick(ben, "Sprechen"); } /* kurz antippen läuft nur hin; reden über lange drücken / Rechtsklick */
+    await ben.keyboard.press("Escape"); await ben.mouse.click(8, 8, { button: "right" }).catch(() => {}); await ben.waitForTimeout(300);
+    await ben.mouse.click(q.x, q.y); /* 09.12. Variante B: kurz antippen/klicken = hinlaufen und sofort sprechen (langes Drücken/Rechtsklick: Aktionsmenü) */
+    await ben.waitForFunction(() => { const d = document.getElementById("ez-gespraech"); return d && d.offsetHeight > 0; }, null, { timeout: 30000 }).catch(() => {});
+    check(await ben.evaluate(() => { const d = document.getElementById("ez-gespraech"); return !!d && d.offsetHeight > 0; }), "Kurzer Klick auf Raban: hinlaufen und sofort sprechen (Dialog offen)"); }
   await ben.waitForFunction(() => { const d = document.getElementById("ez-gespraech"); return d && d.offsetHeight > 0; }, null, { timeout: 60000 }).catch(() => {});
   { const { gesehen, o } = await bisWahl(ben); check(gesehen.some((g) => /Bestätigung/.test(g.text)) && o && o.antworten.includes("durch"), `Raban: „Der Bote aus Waldmark hat uns die Bestätigung gebracht“ – Antwort „Nach Weidenhain weitergehen“${o && o.antworten.includes("durch") ? "" : " (" + JSON.stringify({ gesehen: gesehen.map((g) => g.name + ": " + g.text.slice(0, 40)), o }) + ")"}`);
     if (o) await ben.keyboard.press(String(o.antworten.indexOf("durch") + 1)); }

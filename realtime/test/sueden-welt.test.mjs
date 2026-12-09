@@ -1,5 +1,5 @@
 /*
-* Riftmere – Süden (#124): Quests S5 „Die Furt“, S9 „Briefe nach Süden“ und S6 „Schafe zählen“ Ende zu Ende, S4 „Klemmende Säge“ bis zu den Eisenbändern – echter Spielserver, nachgebildete Supabase, Lohn mit „abholen“ (#77).
+* Riftmere – Süden (#124): Quests S5 „Die Furt“, Othmars Briefe (früher S9, seit der Questprüfung Teil von G1 „Die Südstraße“) und S6 „Schafe zählen“ Ende zu Ende, S4 „Klemmende Säge“ bis zu den Eisenbändern – echter Spielserver, nachgebildete Supabase, Lohn mit „abholen“ (#77).
  * Ute spielt beide ganz, Bea (ohne Bergbau 15, Heldenlevel 1) ist die Gegenprobe.
  * Aufruf: node test/sueden-welt.test.mjs   (nach node build.mjs)
  */
@@ -16,8 +16,9 @@ const roh = () => ({ geschlecht: "mann", frisur: "kurz", bart: "ohne", haarfarbe
 const MERKER = ["schmieden"], viel = (g, n) => Array.from({ length: n }, () => g);
 const KAMPF = { skill_staerke: xpFuer(12), skill_geschick: xpFuer(12), skill_defense: xpFuer(12), skill_lp: xpFuer(12), skill_fernkampf: xpFuer(12), skill_magie: xpFuer(12) };
 const HELD = {
-  /* Ute: Bergbau 15, Heldenlevel ab 10 – darf S5 und S9 */
-  [A]: { ...roh(), ...KAMPF, inventar: { angelegt: { waffe: "trainingsschwert" }, rucksack: ["hammer", "sichel", { g: "leeres_flaeschchen", n: 2 }, { g: "splitter", n: 20 }], v: 2, merker: MERKER, berufe: { bergbau: xpFuer(15), holzfaellerei: xpFuer(10), schmieden: xpFuer(12), kraeuterkunde: xpFuer(20) } }, quests: { die_gesperrte_strasse: { s: "fertig" }, weidenhain_wasser_auf_die_muehle: { s: "fertig" } } },
+  /* Ute: Bergbau 15 – darf S5; G1 „Die Südstraße“ läuft schon (die Briefe sind seit der Questprüfung Teil davon), die Briefe an Bodo und Kuno sind schon abgegeben
+     (auftrag_1280: Bits brief_bodo, brief_kuno) – sonst ginge ihr Brief im Gespräch vor S4/S5 */
+  [A]: { ...roh(), ...KAMPF, inventar: { angelegt: { waffe: "trainingsschwert" }, rucksack: ["hammer", "sichel", { g: "leeres_flaeschchen", n: 2 }, { g: "splitter", n: 20 }], v: 2, merker: MERKER, berufe: { bergbau: xpFuer(15), holzfaellerei: xpFuer(10), schmieden: xpFuer(12), kraeuterkunde: xpFuer(20), kochen: xpFuer(5) } }, quests: { die_gesperrte_strasse: { s: "fertig" }, weidenhain_wasser_auf_die_muehle: { s: "fertig" }, kueste_die_suedstrasse: { s: "auftrag_1280" } } },
   /* Bea: ohne Bergbau, Heldenlevel 1 */
   [B]: { ...roh(), inventar: { angelegt: { waffe: "trainingsschwert" }, rucksack: [{ g: "splitter", n: 20 }], v: 2, merker: MERKER } } };
 const SETZEN = [], ABSCHLUSS = [], GUTSCHRIFT = [];
@@ -66,9 +67,9 @@ async function sammeln(s, art, id, x, y, g, n, ms = 120000) { await stelle(s, x 
 async function herstellen(s, x, y, rezept, menge = 1) { if (x !== null) await stelle(s, x + 1.2, y); s.handwerk = []; sende(s, { t: "handwerk", tat: "start", rezept, menge });
   const a = (await warte(s, (m) => m.t === "handwerk" && (m.tat === "nein" || m.tat === "start"))) || {}; if (a.tat !== "start") return a.text || "?";
   await (s.handwerk.find((m) => m.tat === "stop") || warte(s, (m) => m.t === "handwerk" && m.tat === "stop", 90000)); await schlaf(300); return "ok"; }
-const S5 = QUESTS.find((q) => q.id === "lehmfurt_die_furt"), S9 = QUESTS.find((q) => q.id === "weidenhain_briefe_nach_sueden");
-const S4 = QUESTS.find((q) => q.id === "erlengrund_klemmende_saege"), S6 = QUESTS.find((q) => q.id === "heckenhof_schafe_zaehlen");
-const AMBOSS = [6470.4, 6427.6], S2 = QUESTS.find((q) => q.id === "summweide_der_verschwundene_stock");
+const S5 = QUESTS.find((q) => q.id === "lehmfurt_die_furt"), S9 = QUESTS.find((q) => q.id === "kueste_die_suedstrasse"); /* Othmars Briefe: seit der Questprüfung in G1 */
+const S4 = QUESTS.find((q) => q.id === "erlengrund_klemmende_saege"), S6 = QUESTS.find((q) => q.id === "heckenhof_saat_und_kraehen") /* Questumbau 09.12.: „Schafe zählen“ ist Teil von „Der Heckenhof“ */;
+const AMBOSS = [6470.4, 6427.6];
 const RINGEL = [[6410.5, 6914.5, "sueden_ringelblume_1"], [6416.5, 6914.5, "sueden_ringelblume_2"], [6422.5, 6914.5, "sueden_ringelblume_3"]];
 const fig = (Q, id) => Q.figuren.find((x) => x.id === id), obj = (Q, id) => Q.objekte.find((o) => o.id === id);
 const zu = async (s, F) => stelle(s, F.x + 1, F.y);
@@ -79,7 +80,7 @@ const ding5 = async (s, id) => { const o = obj(S5, id); await stelle(s, o.x, o.y
 try {
   const ute = await spieler(TA), bea = await spieler(TB);
   for (const s of [ute, bea]) await warte(s, (m) => m.t === "inventar"); await schlaf(400);
-  check(Boolean(S5 && S9), "S5 „Die Furt“ und S9 „Briefe nach Süden“ sind im Spiel");
+  check(Boolean(S5 && S9) && !QUESTS.some((q) => q.id === "weidenhain_briefe_nach_sueden"), "S5 „Die Furt“ und G1 „Die Südstraße“ (mit Othmars Briefen) sind im Spiel, „Briefe nach Süden“ ist aufgegangen");
 
   console.log("S5 „Die Furt“");
   await zu(bea, fig(S5, "kuno")); let d = await rede(bea, "kuno");
@@ -97,26 +98,22 @@ try {
   const K0 = { hat: () => false, verloren: () => false }, an = (st) => [].concat(S5.schalter.lehmfurt_trittsteine).some((b) => QB.gilt(S5, st, b, K0));
   check(an(ute.b[S5.id]) && !an(bea.b[S5.id] || ""), "Schalter lehmfurt_trittsteine: bei Ute an, bei Bea aus");
 
-  console.log("S9 „Briefe nach Süden“");
+  console.log("G1 „Die Südstraße“: Othmars Briefe (früher S9)");
   await zu(bea, fig(S9, "othmar")); d = await rede(bea, "othmar");
-  check(d && d.dialog && !d.dialog.antworten.some((a) => a.id === "annehmen"), "Bea (Heldenlevel unter 10): kein Annehmen");
-  /* Das Heldenlevel kennt der Server aus der Kampfverbindung (wie im Spiel: der Held steht in der Welt) */
-  { const O = fig(S9, "othmar"), z = await kampf(TA, O.x + 1, O.y); await schlaf(1000);
-    await zu(ute, O); await rede(ute, "othmar"); await sag(ute, "othmar", "annehmen"); await schlaf(400); z.ws.close(); }
-  check(stand(ute, S9).phase === "laeuft", "Ute nimmt S9 an");
+  check(d && d.dialog && !d.dialog.antworten.some((a) => a.id === "annehmen"), "Bea (Heldenlevel unter 20): kein Annehmen");
+  check(stand(ute, S9).phase === "laeuft", "Bei Ute läuft G1");
   await zu(ute, fig(S9, "kranich")); d = await rede(ute, "kranich");
-  check(d && d.dialog && !d.dialog.antworten.some((a) => a.id === "brief_kranich"), "Kranich nimmt den letzten Brief erst nach den sechs anderen");
-  const GABE = { rike: ["brot", 1], imme: ["kleiner_heiltrank", 1], ebba: ["fisch_muehlbarsch_gebraten", 1], bodo: ["stamm_eiche", 1], odila: ["seelenlicht", 1], kuno: ["barren_kupfer", 1] };
+  check(d && d.dialog && !d.dialog.antworten.some((a) => a.id === "brief_kranich") && QB.erledigt(S9, ute.b[S9.id], "brief_kuno"), "Kranich nimmt den letzten Brief erst nach den sechs anderen");
+  const GABE = { rike: ["brot", 1], imme: ["kleiner_heiltrank", 1], ebba: ["fisch_muehlbarsch_gebraten", 1], odila: ["seelenlicht", 1] };
   for (const [id, [g, n]] of Object.entries(GABE)) { const vor = anzahl(ute, g); await zu(ute, fig(S9, id)); await rede(ute, id); await sag(ute, id, "brief_" + id); await schlaf(700);
     check(QB.erledigt(S9, ute.b[S9.id], "brief_" + id) && anzahl(ute, g) === vor + n, `Brief an ${fig(S9, id).name}: ${n}× ${g} (${vor} → ${anzahl(ute, g)})`); }
-  const sp1 = anzahl(ute, "splitter");
   await zu(ute, fig(S9, "kranich")); await rede(ute, "kranich"); d = await sag(ute, "kranich", "brief_kranich"); await schlaf(600);
-  const ab = ABSCHLUSS.find((a) => a.p_user === A && a.p_quest === S9.id);
-  check(ute.b[S9.id] === "fertig" && ab && ab.p_punkte === 1 && anzahl(ute, "splitter") >= sp1 + 100, `S9 fertig bei Kranich in Kielmund: 1 Questpunkt, 100 Splitter (${anzahl(ute, "splitter") - sp1})`);
+  check(QB.erledigt(S9, ute.b[S9.id], "brief_kranich") && stand(ute, S9).phase === "laeuft" && !ABSCHLUSS.some((a) => a.p_user === A && a.p_quest === S9.id),
+    "Der letzte Brief bei Kranich in Kielmund; G1 läuft weiter (der Getreidewagen fehlt noch)");
 
-  console.log("S6 „Schafe zählen“");
-  await zu(ute, fig(S6, "tamme")); await rede(ute, "tamme"); await sag(ute, "tamme", "annehmen"); await schlaf(400);
-  check(stand(ute, S6).phase === "laeuft", "Ute nimmt S6 an");
+  console.log("S1 „Der Heckenhof“ (Tammes Schafe)");
+  await zu(ute, fig(S6, "rike")); await rede(ute, "rike"); await sag(ute, "rike", "annehmen"); await schlaf(400);
+  check(stand(ute, S6).phase === "laeuft", "Ute nimmt den Heckenhof bei Rike an (Kochen 5)");
   const sch = S6.figuren.filter((x) => x.id.startsWith("schaf_"));
   check(sch.length === 5 && sch.every((x) => x.modell === "schaf3d" && x.folgt && x.beiseite), "Fünf Schafe als Questfiguren (schaf3d), sie folgen und stehen danach im Pferch");
   { const g = obj(S6, "s6_gatter"); await stelle(ute, g.x, g.y - 1); const t = await ding(ute, "s6_gatter"); check(!QB.erledigt(S6, ute.b[S6.id], "gatter") && /Noch nicht alle/.test(t), "Gatter vor den Schafen: noch nicht alle da"); }
@@ -126,9 +123,9 @@ try {
   check(sch.every((x) => QB.figurFolgt(S6, x, ute.b[S6.id], K1)), "… und sie folgen Ute");
   { const g = obj(S6, "s6_gatter"); await stelle(ute, g.x, g.y - 1); await ding(ute, "s6_gatter"); }
   check(QB.erledigt(S6, ute.b[S6.id], "gatter") && sch.every((x) => !QB.figurFolgt(S6, x, ute.b[S6.id], K1)), "Gatter zu: die Schafe folgen nicht mehr (sie stehen im Pferch)");
-  const km = anzahl(ute, "kuhfleisch");
-  await zu(ute, fig(S6, "tamme")); await rede(ute, "tamme"); await sag(ute, "tamme", "fertig"); await schlaf(600);
-  check(ute.b[S6.id] === "fertig" && anzahl(ute, "kuhfleisch") === km + 2, `S6 fertig, Lohn abgeholt: 2 Kuhfleisch (${anzahl(ute, "kuhfleisch") - km})`);
+  await zu(ute, fig(S6, "tamme")); await rede(ute, "tamme"); await sag(ute, "tamme", "gezaehlt"); await schlaf(600);
+  check(stand(ute, S6).phase === "laeuft" && QB.erledigt(S6, ute.b[S6.id], "gezaehlt"), "Tamme zählt siebzehn – der Schafteil ist erledigt, abgegeben wird bei Rike");
+  check(S6.punkte === 2 && S6.belohnung.gegenstaende.some((g) => g.g === "kuhfleisch" && g.n === 2), "Der Heckenhof: 2 Questpunkte, 2 Kuhfleisch im Lohn");
 
   console.log("S4 „Klemmende Säge“ (bis zu den Eisenbändern)");
   await zu(ute, fig(S4, "bodo")); await rede(ute, "bodo"); await sag(ute, "bodo", "annehmen"); await schlaf(400);
@@ -137,19 +134,6 @@ try {
   check(QB.erledigt(S4, ute.b[S4.id], "tebbe"), "Tebbe verrät, wie man Eisenbänder legt");
   { const r = await herstellen(ute, ...AMBOSS, "eisenbaender"); check(r === "ok" && anzahl(ute, "eisenband") === 2 && QB.erledigt(S4, ute.b[S4.id], "baender"), `Eisenbänder am Amboss auch während S4 (${r}, ${anzahl(ute, "eisenband")})`); }
   { const o = obj(S4, "s4_rad"); await stelle(ute, o.x, o.y - 1); const t = await ding(ute, "s4_rad"); check(!QB.erledigt(S4, ute.b[S4.id], "rad") && anzahl(ute, "eisenband") === 2, "Ohne Eichenstämme: das Rad bleibt kaputt, die Bänder bleiben (" + t.slice(0, 40) + ")"); }
-
-  console.log("S2 „Der verschwundene Stock“");
-  await zu(ute, fig(S2, "imme")); await rede(ute, "imme"); await sag(ute, "imme", "annehmen"); await schlaf(400);
-  check(stand(ute, S2).phase === "laeuft", "Ute nimmt S2 an (Kräuterkunde 10)");
-  for (const id of ["s2_summen_1", "s2_summen_2", "s2_summen_3", "s2_stock"]) { const o = S2.objekte.find((x) => x.id === id); await stelle(ute, o.x, o.y - 1); await ding(ute, id); }
-  check(QB.erledigt(S2, ute.b[S2.id], "stock"), "Dem Summen gefolgt, den Stock aufgerichtet");
-  { let i = 0; const t0 = Date.now(); while (anzahl(ute, "ringelblume") < 6 && Date.now() - t0 < 90000) { const [x, y, id] = RINGEL[i++ % 3]; await sammeln(ute, "kraut", id, x, y, "ringelblume", Math.min(6, anzahl(ute, "ringelblume") + 1), 15000); }
-    check(anzahl(ute, "ringelblume") >= 6 && QB.erledigt(S2, ute.b[S2.id], "blumen"), `Sechs Ringelblumen mit der Hand (${anzahl(ute, "ringelblume")})`); }
-  /* auf langsamen Rechnern kommt beim Sammeln manchmal eine Blume mehr – darum relativ prüfen */
-  { const rb = anzahl(ute, "ringelblume"); await zu(ute, fig(S2, "mira")); await rede(ute, "mira"); await sag(ute, "mira", "blumen_mira"); await schlaf(300);
-    check(QB.erledigt(S2, ute.b[S2.id], "mira") && anzahl(ute, "ringelblume") === rb - 3, "Drei Ringelblumen an Mira in der Waldmark"); }
-  { const vor = anzahl(ute, "kleiner_heiltrank"), rb = anzahl(ute, "ringelblume"); await zu(ute, fig(S2, "imme")); await rede(ute, "imme"); await sag(ute, "imme", "abgeben"); await schlaf(600);
-    check(ute.b[S2.id] === "fertig" && anzahl(ute, "ringelblume") === rb - 3 && anzahl(ute, "kleiner_heiltrank") === vor + 1, "S2 fertig, Lohn abgeholt: ein kleiner Heiltrank"); }
 
   console.log("Miras Rezeptbuch (Waldmark, Rabenmoor)");
   { const M = QUESTS.find((q) => q.id === "waldmark_miras_rezeptbuch"), WEG = ["wegerich_1", "wegerich_3", "wegerich_4"].map((id) => { const k = KRAUT.stellen.find((s) => s.id === id); return [k.x, k.y, id]; }); /* Plätze aus Welts Daten – Welt darf sie verschieben */
@@ -168,7 +152,19 @@ try {
   { const K = QUESTS.find((q) => q.id === "kueste_der_kraeuterhof"), kob = (id) => K.objekte.find((o) => o.id === id);
     await zu(ute, fig(K, "frieda")); await rede(ute, "frieda"); await sag(ute, "frieda", "annehmen"); await schlaf(400);
     check(stand(ute, K).phase === "laeuft", "Ute nimmt den Kräuterhof an (nach Miras Rezeptbuch, Kräuterkunde 20)");
-    await zu(ute, fig(K, "mira")); await rede(ute, "mira"); await sag(ute, "mira", "samen_nehmen"); await schlaf(300);
+    /* Questumbau 09.12.: „Der verschwundene Stock“ gehört dazu – die Samen gibt Imme in Summweide */
+    /* Kräuter stapeln nicht: für die sechs Ringelblumen Platz schaffen (Eisenbänder, Seelenlicht, kleine Heiltränke braucht hier keiner mehr) */
+    for (const g of ["eisenband", "seelenlicht", "kleiner_heiltrank", "kleiner_heiltrank"]) { const i = (ute.inv.rucksack || []).findIndex((x) => (typeof x === "string" ? x : x.g) === g); if (i < 0) continue;
+      sende(ute, { t: "inv", tat: "fallen", i }); await warte(ute, (m) => m.t === "inventar"); }
+    for (const id of ["s2_summen_1", "s2_summen_2", "s2_summen_3", "s2_stock"]) { const o = kob(id); await stelle(ute, o.x, o.y - 1); await ding(ute, id); }
+    check(QB.erledigt(K, ute.b[K.id], "stock"), "Dem Summen gefolgt, Immes Stock aufgerichtet");
+    { let i = 0; const t0 = Date.now(); while (anzahl(ute, "ringelblume") < 6 && Date.now() - t0 < 90000) { const [x, y, id] = RINGEL[i++ % 3]; await sammeln(ute, "kraut", id, x, y, "ringelblume", Math.min(6, anzahl(ute, "ringelblume") + 1), 15000); }
+      check(anzahl(ute, "ringelblume") >= 6 && QB.erledigt(K, ute.b[K.id], "blumen"), `Sechs Ringelblumen mit der Hand (${anzahl(ute, "ringelblume")})`); }
+    /* auf langsamen Rechnern kommt beim Sammeln manchmal eine Blume mehr – darum relativ prüfen */
+    { const rb = anzahl(ute, "ringelblume"); await zu(ute, fig(K, "mira")); await rede(ute, "mira"); await sag(ute, "mira", "blumen_mira"); await schlaf(300);
+      check(QB.erledigt(K, ute.b[K.id], "mira") && anzahl(ute, "ringelblume") === rb - 3, "Drei Ringelblumen an Mira in der Waldmark"); }
+    { const rb = anzahl(ute, "ringelblume"); await zu(ute, fig(K, "imme")); await rede(ute, "imme"); await sag(ute, "imme", "abgeben"); await schlaf(600);
+      check(QB.erledigt(K, ute.b[K.id], "imme") && QB.erledigt(K, ute.b[K.id], "samen") && anzahl(ute, "ringelblume") === rb - 3 && anzahl(ute, "ringelblumensamen") === 1, "Drei Ringelblumen an Imme – sie gibt die Samen für Frieda"); }
     /* #144: Hedda gibt den Ableger bei vollem Rucksack – er liegt am Boden neben Ute (nur für sie), der Schritt ist erledigt; Platz schaffen, aufheben, weiter */
     { let i = 0; const t0 = Date.now(); while ((ute.inv.rucksack || []).length < 24 && Date.now() - t0 < 90000) { const [x, y, id] = RINGEL[i++ % 3]; await sammeln(ute, "kraut", id, x, y, "ringelblume", anzahl(ute, "ringelblume") + 1, 15000); } } /* Kräuter stapeln nicht: bis der Rucksack voll ist */
     const voll = (ute.inv.rucksack || []).length; await zu(ute, fig(K, "hedda")); await rede(ute, "hedda"); const d0 = ute.dialoge.length; await sag(ute, "hedda", "ableger_bitten"); await schlaf(1500);
@@ -179,7 +175,7 @@ try {
     if ((ute.inv.rucksack || []).length >= 24) await warte(ute, () => (ute.inv.rucksack || []).length < 24, 5000); /* Platz ist erst da, wenn der Server das Fallenlassen bestätigt hat */
     /* aufheben: unter Last (CI) kam „aufheben“ vor der neuen Stelle an und wurde als zu weit abgewiesen – nach dem Hinstellen kurz warten, bis zu dreimal versuchen */
     for (let v = 0; amBoden && v < 3 && anzahl(ute, "moorgloeckchen_ableger") === 0; v++) { await stelle(ute, amBoden.x, amBoden.y); await schlaf(400 + v * 600); sende(ute, { t: "aufheben", id: amBoden.i }); await warte(ute, (m) => m.t === "inventar", 3000); await schlaf(300); }
-    check(anzahl(ute, "ringelblumensamen") === 1 && anzahl(ute, "moorgloeckchen_ableger") === 1, "Samen von Mira, Ableger von Hedda");
+    check(anzahl(ute, "ringelblumensamen") === 1 && anzahl(ute, "moorgloeckchen_ableger") === 1, "Samen von Imme, Ableger von Hedda");
     for (const id of ["kh_beet_1", "kh_beet_2"]) { const o = kob(id); await stelle(ute, o.x, o.y - 1); await ding(ute, id); }
     check(QB.erledigt(K, ute.b[K.id], "beet_1") && QB.erledigt(K, ute.b[K.id], "beet_2"), "Beide Beete angelegt");
     let i = 0; const t0 = Date.now(); while (anzahl(ute, "ringelblume") < 2 && Date.now() - t0 < 60000) { const [x, y, id] = RINGEL[i++ % 3]; await sammeln(ute, "kraut", id, x, y, "ringelblume", anzahl(ute, "ringelblume") + 1, 15000); }
@@ -190,5 +186,5 @@ try {
   check(!/Server-Fehler|TypeError|ReferenceError/.test(log), "Keine Fehler im Server-Log");
 } catch (e) { console.error(e); f++; }
 srv.kill(); sb.close();
-console.log(f ? `\nSüden (S2, S4, S5, S6, S9) Miras Rezeptbuch und Kräuterhof: ${f} FEHLER` : "\nSüden (S2, S4, S5, S6, S9) Miras Rezeptbuch und Kräuterhof: alles in Ordnung");
+console.log(f ? `\nSüden (S1, S4, S5, S9) Miras Rezeptbuch und Kräuterhof: ${f} FEHLER` : "\nSüden (S1, S4, S5, S9) Miras Rezeptbuch und Kräuterhof: alles in Ordnung");
 process.exit(f ? 1 : 0);

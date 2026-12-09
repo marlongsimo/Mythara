@@ -178,11 +178,11 @@ ort("steinhag_burgwache_2", { name: "Burgwache", spruch: "", haendler: "Burgwach
 ort("steinhag_zunftmeisterin", { name: "Zunftmeisterin", spruch: "", haendler: "Zunftmeisterin Walburga", modell: "npc.bergfrau", x: 7060, y: 5943.5, nurReden: true, /* Welt c29d415b: vor dem Hof der Zunftschmiede, beim Abstieg */
   gruss: "Die Zunft nimmt nur Meister. Bergbau oder Schmieden auf Stufe 60 – dann stehen dir Stollen und Essen offen.", tschuess: "Glück auf.",
   zeilen: ["Unten im Stollen liegt alles von Eisen bis Ureisen, dicht beieinander. Dazu Schmelzofen und Bankkiste – kurze Wege.", "Vier Essen, zwei Ambosse. Wer hier schmiedet, verliert keine Zeit."] });
-ort("steinhag_stollenwache", { name: "Zunftwache", spruch: "", haendler: "Zunftwächter Bodo", modell: "stadtwache3d", x: 7063, y: 5945.5, blick: [1, 0], nurReden: true, questFigur: "zunftwache",
+ort("steinhag_stollenwache", { name: "Zunftwache", spruch: "", haendler: "Zunftwächter Gero", modell: "stadtwache3d", x: 7063, y: 5945.5, blick: [1, 0], nurReden: true, questFigur: "zunftwache",
   gruss: "Der Stollen der Bergmannszunft. Nur für Meister – Bergbau ab Stufe 60.", tschuess: "Glück auf.", zeilen: ["Ich frag nicht nach dem Namen. Ich frag nach der Hacke – und wie lange du sie schon schwingst."] });
 /* #168 Zunfthäuser (Welt c29d415b): am Tor jeder Zunft eine Wache (sagt, ab welcher Stufe es offen ist), dazu die Meister der Zunftschmiede und der Fischerzunft */
 for (const [id, zunft, wer, x, y, b, gruss] of [
-  ["zunft_wache_holzfaellerhof", "Holzfällerhof", "Hofwächter Jost", 6397.5, 7007.4, [0, 1], "Der Hain gehört der Zunft. Holzfällerei ab Stufe 60 – dann zeig ich dir die Kernbäume."],
+  ["zunft_wache_holzfaellerhof", "Holzfällerhof", "Hofwächter Raimund", 6397.5, 7007.4, [0, 1], "Der Hain gehört der Zunft. Holzfällerei ab Stufe 60 – dann zeig ich dir die Kernbäume."],
   ["zunft_wache_kochzunft", "Kochzunft", "Küchenwächterin Rieke", 6228, 6965.5, [-1, 0], "In die Zunftküche kommt nur, wer Kochen auf Stufe 60 hat. Sonst verbrennt hier zu viel."],
   ["zunft_wache_kraeutergarten", "Kräutergarten der Heilkundigen", "Gärtnerin Lene", 6459.5, 6439.5, [-1, 0], "Die Beete der Heilkundigen. Kräuterkunde ab Stufe 60 – vorher trampelst du mir nur den Eisenhut platt."],
   ["zunft_wache_fischerzunft", "Fischerzunft", "Stegwächter Hinnerk", 6403.5, 7354.5, [1, 0], "Der Steg gehört der Fischerzunft. Fischen ab Stufe 60, dann darfst du an die Aale."],
@@ -197,7 +197,7 @@ ort("zunft_meisterfischer", { name: "Meisterfischer", spruch: "", haendler: "Mei
 /* ───── #174 Hauptstadt Kielmund (Welt 7a15f6624, welt/kielmund_orte.json): zehn Ladenplätze – drei Stände am Kai, drei Marktstände im Kaufmannsviertel,
    vier Ladenhäuser; nur vorhandene Waren (Konzept hauptstaedte.md: dazu Fischhändler, Schiffsbedarf, Gewürze). Stände: Händler dahinter, Kunde davor (3,2 Felder). ───── */
 const stand = (x: number, y: number) => ({ x, y, blick: [0, -1] as [number, number], vor: [x, y - 3.2] as [number, number] });
-ort("kielmund_fischmarkt", { questFigur: "wiebke_hering", name: "Fang vom Kai", spruch: "Was heute Nacht ins Netz ging.", haendler: "Wiebke Hering", modell: "npc.hafen_frau", ...stand(6404, 7309.2),
+ort("kielmund_fischmarkt", { questFigur: "wiebke_hering", name: "Fang vom Kai", spruch: "Was heute Nacht ins Netz ging.", haendler: "Anke Hering", modell: "npc.hafen_frau", ...stand(6404, 7309.2),
   gruss: "Hering, Barsch, Aal – frischer kriegst du's nur, wenn du selbst rausfährst.", tschuess: "Wind von achtern!",
   waren: [W("fisch_hering_roh", 4), W("fisch_hering_gebraten", 8), W("fisch_klippenbarsch_gebraten", 11), W("fisch_seeaal_gebraten", 14)] });
 ort("kielmund_schiffsbedarf", { name: "Tau und Teer", spruch: "Was ein Fischer braucht.", haendler: "Klaas Knoten", modell: "npc.hafen_mann", ...stand(6412.5, 7323.2),
@@ -218,7 +218,7 @@ ort("troedler_kielmund", { name: "Strandgut", spruch: "Ich nehm alles – fast a
   gruss: "Was das Meer anspült und die Leute nicht mehr brauchen – ich kauf's.", tschuess: "Komm wieder, wenn der Rucksack drückt." });
 ort("kielmund_traenke", { name: "Salbe und Sud", spruch: "Gegen Salzwunden und Seekrankheit.", haendler: "Imke Salbei", modell: "npc.kraeuterfrau", x: 6424, y: 7276.2,
   gruss: "Ein Heiltrank vor der Fahrt hat noch keinem geschadet.", tschuess: "Gute Besserung – falls nötig.", waren: [W("kleiner_heiltrank", 35), W("heiltrank", 150), W("leeres_flaeschchen", 2)] });
-ort("kielmund_baecker", { questFigur: "hanne_kombuese", name: "Kombüse", spruch: "Brot und Suppe für die Mannschaft.", haendler: "Hanne Kombüse", modell: "npc.baecker", x: 6454, y: 7372.2,
+ort("kielmund_baecker", { questFigur: "hanne_kombuese", name: "Kombüse", spruch: "Brot und Suppe für die Mannschaft.", haendler: "Gesche", modell: "npc.baecker", x: 6454, y: 7372.2,
   gruss: "Schiffszwieback hab ich keinen – aber Brot und Fischsuppe, frisch.", tschuess: "Mahlzeit!", waren: [W("brot", 8), W("mehl", 3), W("fischsuppe", 15)] });
 /* Wachen, Wahrzeichen und Hafenleben (Plätze der Welt, kielmund_orte.json → npc) */
 ort("kielmund_torwache_nord", { name: "Torwache", spruch: "", haendler: "Torwache am Nordtor", modell: "stadtwache3d", x: 6448.5, y: 7265, blick: [0, -1], nurReden: true,
@@ -397,7 +397,7 @@ ort("hochland_senn", { name: "Senn", spruch: "", haendler: "Senn Bartl", modell:
 ort("hochland_einsiedler", { questFigur: "einsiedler", name: "Einsiedler", spruch: "", haendler: "Der Einsiedler", modell: "npc.hirte2", x: 7341, y: 5665.4, nurReden: true,
   gruss: "Ah, ein Wanderer. Setz dich. Der See erzählt dir mehr als ich.", tschuess: "Geh mit den Steinen.",
   zeilen: ["Ich schreibe die Geschichte der Hochlande auf. Sie ist älter als die Splitter.", "Am Grauhorn stehen Steinmänner. Jeder erzählt von einem, der nicht zurückkam."] });
-ort("hochland_furtwache", { questFigur: "furtwache", name: "Wache an der Furt", spruch: "", haendler: "Wache Odo", modell: "stadtwache3d", x: 6725, y: 5763, blick: [1, 0], nurReden: true,
+ort("hochland_furtwache", { questFigur: "furtwache", name: "Wache an der Furt", spruch: "", haendler: "Wache Ewald", modell: "stadtwache3d", x: 6725, y: 5763, blick: [1, 0], nurReden: true,
   gruss: "Die Brücke trägt. Drüben beginnen die Hochlande – und die Trolle.", tschuess: "Pass auf dich auf.", zeilen: ["Früher kamen hier jeden Tag Erzwagen aus Steinhag. Seit Wochen keiner mehr."] });
 /* Quests 99ce952fe: die Wache am Holzfällerhof ist Questfigur (sonst stünde sie doppelt) */
 Object.assign(LAEDEN.zunft_wache_holzfaellerhof, { questFigur: "hofwaechter_jost" });

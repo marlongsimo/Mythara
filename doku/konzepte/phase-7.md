@@ -1,5 +1,7 @@
 # Phase 7 „Karte nach außen“ – Graufurt, die Fährkette und der Grüne Turm
 
+> Hinweis 09.12.: Die unten genannten Quest-PDFs (`doku/quests/4-berufe.pdf`, `5-fahrplan.pdf`, `6-weltkonzept.pdf`) sind entfernt und veraltet, siehe `doku/veraltete-pdfs.md`.
+
 Konzept vom 26.11.2026 (Leitstelle). Grundlage: Fahrplan `doku/quests/5-fahrplan.pdf` (Phase 7), Weltkonzept `doku/quests/6-weltkonzept.pdf` (W1 „Grenzland vollenden“).
 **Wird jetzt vorgearbeitet (Welt, Figuren, Quest-Entwürfe); eingebaut wird nach Phase 6.**
 Alle neuen Namen sind **Vorschläge**, bis der Nutzer sie bestätigt (`doku/KANON.md`).

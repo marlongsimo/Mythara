@@ -1,5 +1,5 @@
 """Mythara Fabrik – die sechs Holzfällerei-Bäume (Eiche, Tanne, Eibe, Moorweide, Kernbaum, Weltenbaum-Setzling) samt Stümpfen.
-Vorgaben: höchstens 400 Dreiecke, 5,5 m hoch (Modelle werden zuerst in Kleinmaß gebaut und dann auf 5,5 m skaliert), Stamm höchstens 1 m breit (ein Tile), Krone darf bis 2 m über die Nachbarfelder ragen wie bei OSRS (wird am Ende eingepasst), kantig, Textur trägt die Arbeit.
+Vorgaben: höchstens 400 Dreiecke, 5,5 m hoch (Modelle werden zuerst in Kleinmaß gebaut und dann auf 5,5 m skaliert), Stamm höchstens 1 m breit (ein Tile), Krone darf bis 2 m über die Nachbarfelder ragen (wird am Ende eingepasst), kantig, Textur trägt die Arbeit.
 Blaue Adern in Rinde und Laub: der Shader in client/welt3d/sammeln3d.ts lässt alles Blaue (Farbton ~210°) pulsieren und beim Kernschlag aufglühen.
   <blender-python> fabrik/baum_holz.py -- <ziel_ordner> [vorschau_ordner]
 Schreibt holz-<art>-neu.glb und holz-<art>-neu-stumpf.glb (Texturen eingebettet)."""

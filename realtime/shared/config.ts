@@ -2,7 +2,7 @@
  * Mythara Echtzeit – die Wertetabelle (Kampfsystem 0.1). Server und Client lesen dieselben Zahlen.
  * Längen in Feldern, Zeiten in Sekunden. Wer am Balancing dreht, ändert nur diese Datei.
  *
- * Treffer nach dem Prinzip von Old School RuneScape, zwei getrennte Würfe:
+ * Treffer nach dem Prinzip von klassischen Online-Rollenspielen, zwei getrennte Würfe:
  *  1. Trefferwurf: Der Angreifer würfelt 0 bis Angriffswert (für Nahkampf, Fernkampf oder Magie), der Verteidiger 0 bis Verteidigungswert für genau diese Art. Der höhere Angriffswurf trifft.
  *  2. Schadenswurf: Bei einem Treffer wird zwischen Mindest- und Höchstschaden der Waffe gewürfelt.
  * Verteidigung senkt also die Trefferchance, nicht den Schaden. Torvalds Schild erhöht seinen Verteidigungswurf; Schutzpunkte fangen Schaden ab.
@@ -17,9 +17,9 @@ const ABWEHRSCHUHE = etappeIrgendwo(2) ? [{ nur: "etappe2", wurf: [{ g: "fuesse_
 const WACHT_AMULETT = etappeIrgendwo(1) ? [{ nur: "etappe1", wurf: [{ g: "amulett_der_wacht", chance: 100 / 200 }] }] : [];
 export let TICK = 20;              // Rechenschritte je Sekunde (Server-Simulation)
 export let DT = 1 / TICK;
-/** OSRS-Takt (Wunsch des Nutzers 07.12.): Rechenschritte je Sekunde im OSRS-Takt – ein Schritt je Spiel-Tick (0,5 s) */
-export const OSRS_TICK = 2;
-/** Den Takt der Simulation setzen (Server beim Start: OSRS_TAKT=an → 2; sonst 20). Gilt für alle Importe (live gebunden). */
+/** Spieltakt (Wunsch des Nutzers 07.12.): Rechenschritte je Sekunde im Spieltakt – ein Schritt je Spiel-Tick (0,5 s) */
+export const SPIEL_TICK = 2;
+/** Den Takt der Simulation setzen (Server beim Start: SPIELTAKT=an → 2; sonst 20). Gilt für alle Importe (live gebunden). */
 export function taktSetzen(n: number): void { TICK = n; DT = 1 / n; }
 export const ZUSTAND_JE = 1;       // jeder Schritt geht an den Client: 20 Zustände je Sekunde
 export const PROTOKOLL = 2;
@@ -151,8 +151,8 @@ export interface MonsterDef { name: string; /** angezeigte Stufe – mit Werten 
    *  anzahl [min, max] (Standard 1). nur: der Roll zählt nur, wenn der Bezwinger diese Bedingung erfüllt (z. B. „einsteigerquest“ begonnen) – sonst fällt nichts. */
   drops?: { nur?: string; /** #160: nur in der starken Fassung eines Bosses (nicht in der Quest-Kopie) */ stark?: boolean; /** Immer-Wurf (primär): jeder Eintrag wird für sich gewürfelt, mehrere Treffer möglich (Beute-Regel, Nutzer 07.12.2026) */ alle?: boolean; wurf: { g: string; chance: number; anzahl?: [number, number]; /** nur in der starken Fassung (wie stark am Wurf) */ stark?: boolean; /** nur dieser Treffer gilt nur in Welten mit der Bedingung (z. B. etappe1) */ nur?: string }[] }[];
   /** Beute in höchstens drei Würfen (dreiWuerfe, Regel des Nutzers 07.12.2026) – gilt nur in Welten mit Sim.beuteDrei, sonst drops */ dropsDrei?: NonNullable<MonsterDef["drops"]>;
-  /** Kampfregeln v3 (OSRS-Rechnung): die Skill-Level der Kampfart (Nahkampf: Geschick und Stärke; Fernkampf; Magie), Defense- und Magie-Level und Verteidigungsboni gegen alle drei Angriffsarten.
-   *  Würfe und Max Hit rechnet kampfwerte.ts gegnerWerte() wie OSRS für Monster (Level + 9). Angriffstakt in Ticks (1 Tick = 0,5 s). */
+  /** Kampfregeln v3 (Wurf-Rechnung): die Skill-Level der Kampfart (Nahkampf: Geschick und Stärke; Fernkampf; Magie), Defense- und Magie-Level und Verteidigungsboni gegen alle drei Angriffsarten.
+   *  Würfe und Max Hit rechnet kampfwerte.ts gegnerWerte() für Monster (Level + 9). Angriffstakt in Ticks (1 Tick = 0,5 s). */
   v2?: GegnerV3;
   /** Untersuchen (Bestiarium): kurzer Text über das Wesen */
   info?: string;
@@ -193,7 +193,7 @@ export const MONSTER: Record<string, MonsterDef> = {
   bandit_dolch: { name: "Bandit", stufe: 1, bild: "img/echtzeit/bandit.webp", figur: "img/echtzeit/bandit.webp", fuss: [0.5, 0.94], lauf: "img/echtzeit/bandit.webp", laufMass: [0.5, 0.94, 0.84], hieb: "img/echtzeit/bandit.webp", hiebMass: [0.5, 0.94, 0.84], hoehe: 96, lp: 6, tempo: 2.9, angriffswert: { nah: 5, fern: 1, magie: 0 }, abwehr: { nah: 5, fern: 3, magie: 2 }, r: 0.3,
     angriff: { name: "Dolch", art: "nah", schaden: [1, 1], takt: 2.0, reich: 1.5, aushol: 0 },
     /* v3 (Simulation 23.11.2026, Helden starten mit 10 LP und Max Hit 1): Nahkämpfer – Geschick 5 = Trefferwert 5 · Stärke 1 → Max Hit 1 (ab Stärke 7: 2) · Abwehr 4/4/3 · 6 LP */
-    v2: { geschick: 1, staerke: 1, defense: 1, magie: 1, ticks: 4, abwehr: { nah: 0, fern: 0, magie: 0 } }, /* OSRS-Rechnung: ein Level-1-Monster ohne Boni (Simulation 23.11.2026) */
+    v2: { geschick: 1, staerke: 1, defense: 1, magie: 1, ticks: 4, abwehr: { nah: 0, fern: 0, magie: 0 } }, /* Wurf-Rechnung: ein Level-1-Monster ohne Boni (Simulation 23.11.2026) */
     drops: [ /* 1. Splitter · 2. Ausrüstung oder Kleiner Heiltrank · 3. Hinweispergament, nur mit dem Quest-Auftrag, es zu sichern */
       { wurf: [{ g: "splitter", chance: 95, anzahl: [1, 5] }, { g: "splitter", chance: 5, anzahl: [15, 20] }] },
       { wurf: [{ g: "ritterschwert", chance: 1 }, { g: "rundschild", chance: 1 }, { g: "jagdbogen", chance: 1 }, { g: "hirtenstab", chance: 1 }, { g: "lederpanzer", chance: 1 }, { g: "magiepanzer", chance: 1 }, { g: "kleiner_heiltrank", chance: 8 }] }, /* 2. Wurf: je 1 % Trainingsausrüstung, 8 % Kleiner Heiltrank */
@@ -210,7 +210,7 @@ export const MONSTER: Record<string, MonsterDef> = {
     v2: { geschick: 3, staerke: 2, defense: 2, magie: 1, ticks: 5, abwehr: { nah: 0, fern: 0, magie: 0 } },
     info: "Der Anführer der Plünderer. Er schwingt seinen Zweihänder im Kreis – wer seinen Ruf hört, tritt einen Schritt zurück.",
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [5, 10] }] }] },
-  /* Mooshocker (Quest „Der stille Rain“, Osthof, 23.11.2026): passiver Trainingsgegner wie die Sand Crab in OSRS – viel Leben, Max Hit 1, langsam, greift nie von selbst an.
+  /* Mooshocker (Quest „Der stille Rain“, Osthof, 23.11.2026): passiver Trainingsgegner – viel Leben, Max Hit 1, langsam, greift nie von selbst an.
      Für Helden um Kampflevel 5–6 gedacht (gut eine Minute je Mooshocker), ab Level 1 machbar. Modell img/figuren-echt3d/mooshocker3d.glb. */
   mooshocker: { name: "Mooshocker", familie: "wald", stufe: 1, bild: "img/echtzeit/bandit.webp", hoehe: 62, lp: 40, tempo: 1.5, angriffswert: { nah: 1, fern: 0, magie: 0 }, abwehr: { nah: 1, fern: 1, magie: 1 }, r: 0.4, aggressiv: false,
     /* #81: nach „Der stille Rain“ greifen sie den Helden im Umkreis von 8 Feldern an (Schalter aus shared/quest02.ts); ein Wurf Beute, keine Ausrüstung (Wegerich folgt, sobald es den Gegenstand gibt) */
@@ -226,7 +226,7 @@ export const MONSTER: Record<string, MonsterDef> = {
     v2: { geschick: 1, staerke: 1, defense: 1, magie: 1, angriffBonus: -60, ticks: 6, abwehr: { nah: 0, fern: 0, magie: 0 } },
     drops: [{ wurf: [{ g: "kuhhaut", chance: 100 }] }, { wurf: [{ g: "kuhfleisch", chance: 100 }] }] /* Phase 3b: Kuhfleisch für den Bauerneintopf */,
     info: "Eine gutmütige Kuh mit kastanienbraunen Flecken. Sie kaut, schaut und stößt höchstens einmal mit dem Kopf, wenn man sie ärgert." },
-  /* Waldgolem (Nordwald, verfallene Feste, 24.11.2026): Level 15, wie ein OSRS-Monster – schlägt selten, aber hart (Max Hit 5 aus Stärke 36), langsam (6 Ticks),
+  /* Waldgolem (Nordwald, verfallene Feste, 24.11.2026): Level 15, wie ein klassisches Monster – schlägt selten, aber hart (Max Hit 5 aus Stärke 36), langsam (6 Ticks),
      Holz: Pfeile bleiben stecken (+20 Fern), Magie trifft gut (−10). Greift nur Helden unter Level 15 von selbst an. Modell img/figuren-echt3d/waldgolem3d.glb.
      Simulation (Heldenlevel 15, Einfach-Ausrüstung, ohne Tränke): Schwert 90 % Siege, 42 s, 62 % LP übrig · Bogen 83 %, 34 s, 45 % · Stab 89 %, 24 s, 51 %. */
   waldgolem: { name: "Waldgolem", familie: "wald", stufe: 15, bild: "img/echtzeit/bandit.webp", hoehe: 134, lp: 30, tempo: 1.6, angriffswert: { nah: 6, fern: 0, magie: 0 }, abwehr: { nah: 12, fern: 12, magie: 3 }, r: 0.5, aggroBisLevel: 15, aggroReich: 4,
@@ -717,7 +717,7 @@ export const trefferchance = (a: number, d: number) => (a > d ? 1 - (d + 2) / (2
    ein von Hand gesetztes stufe zählt nicht mehr, sobald der Gegner Werte (v2) hat. Nur die Anzeige; das Gleichgewicht bleibt. ───────── */
 /** Stufe eines Gegners: aus seinen Werten; lp = sein Höchstleben (die Quest-Fassung eines Bosses hat weniger – Schnappschuss: max); ohne v2 die gesetzte Stufe */
 export const stufeVon = (art: string, lp?: number): number => { const M = MONSTER[art]; if (!M) return 1; return M.v2 ? gegnerStufe(M.v2, lp ?? M.lp) : M.stufe ?? 1; };
-/** Aggro wie in OSRS (Entscheidung des Nutzers 02.12.): ein Gegner greift einen Helden in der offenen Welt nur von selbst an, wenn dessen Kampfstufe höchstens doppelt
+/** Aggro (Entscheidung des Nutzers 02.12.): ein Gegner greift einen Helden in der offenen Welt nur von selbst an, wenn dessen Kampfstufe höchstens doppelt
  *  so hoch ist wie seine eigene Stufe. Bosse (und Instanzen, sim.ts) ausgenommen; aggressiv: false bleibt friedlich; aggroBisLevel gilt zusätzlich (strengere Grenze);
  *  die Mooshocker nach „Der stille Rain“ (aggressivNach) greifen weiter unabhängig vom Level an. Zurück: bis zu welcher Kampfstufe er von selbst angreift (0 = nie, Infinity = immer) */
 export function aggroBisStufe(art: string): number { const M = MONSTER[art]; if (!M || M.aggressiv === false) return 0; if (M.boss) return Infinity;
@@ -835,7 +835,7 @@ if (etappeIrgendwo(2)) {
       { wurf: [{ g: "jaegerwams_legendaer", chance: 100 / 360 }, { g: "jaegerhose_legendaer", chance: 100 / 360 }, { g: "mondlangbogen_legendaer", chance: 100 / 360 }] },
       { wurf: [{ g: "bergmann_jacke", chance: 100 / 150 }, { g: "bergmann_hose", chance: 100 / 150 }, { g: "steingolembogen", chance: 100 / 300 }] }, { wurf: [{ g: "pet_steinbohrer", chance: 100 / 400 }] } /* Pet Mini-Steinbohrer (Nutzer 09.12., Modell Figuren #316); 1 : 400 */] };
 }
-/* ───── Beute-Regel (Nutzer 07.12.2026, nach OSRS): höchstens drei Würfe je Gegner.
+/* ───── Beute-Regel (Nutzer 07.12.2026): höchstens drei Würfe je Gegner.
    Primär = „Immer“ (alle sicheren Treffer, jeder für sich), sekundär = Haupttabelle (ein gewichteter Treffer: Rohstoffe, Fänge, seltene Teile),
    tertiär = seltenes Extra (episch und höher, Unikate, Pets, Etappe-1-Stücke). Die Einzelchancen bleiben; passt ein Wurf nicht (Summe über 100 %), wirft das der Test. */
 export function dreiWuerfe(drops: NonNullable<MonsterDef["drops"]>): NonNullable<MonsterDef["drops"]> {

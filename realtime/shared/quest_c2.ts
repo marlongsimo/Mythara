@@ -74,7 +74,7 @@ export const QUEST_C2: QuestDef = {
       schon: "„Erst der Mond, dann die Welle.“", sonst: [{ wenn: NEU, text: "Spiralsteine im Kreis, mitten im Moor. Es ist still hier. Zu still." }, { wenn: FERTIG, text: "Der Kreis schweigt." }] },
     { id: "c2_kreis_insel", name: "Steinkreis auf Aschenwerth", x: KREIS_INSEL[0], y: KREIS_INSEL[1], modell: "stelle", tat: "untersuchen", tatText: "Lauschen", weit: 4,
       text: "Hier singen sie lauter, falsch herum, wie Hedda gesagt hat. Du drehst es im Kopf um: „…dann die Feder, die fällt, zuletzt das Auge, das alles sieht.“ ({n:lauschen})",
-      schon: "„Dann die Feder, zuletzt das Auge.“", sonst: [{ wenn: NEU, text: "Sieben Steine im Kreis, mit Spiralen bedeckt." }, { wenn: FERTIG, text: "Der Kreis schweigt. Die Gruft steht offen." }] },
+      schon: "„Dann die Feder, zuletzt das Auge.“", sonst: [{ wenn: NEU, text: "Vier Steine im Kreis, mit Spiralen bedeckt." }, { wenn: FERTIG, text: "Der Kreis schweigt. Die Gruft steht offen." }] },
     stein("mond", "Der Stein mit dem Mond summt, als du ihn berührst. Die Spirale leuchtet silbern auf ({n:steine}).", [
       { wenn: { offen: ["silben"] }, text: "Ein Stein mit einem Mond. Ohne das Lied weißt du nicht, was er will." }]),
     stein("welle", "Der Stein mit der Welle antwortet, tiefer als der erste. Zwei Spiralen leuchten ({n:steine}).", [
@@ -97,7 +97,7 @@ export const QUEST_C2: QuestDef = {
         { wenn: { ...LAEUFT, erledigt: ["silben"] }, zeilen: ["Mond, Welle, Feder, Auge. Richtig herum. Geh und sing's ihnen vor – mit den Händen."], antworten: ["hilfe", "tschuess"] },
         { wenn: { ...LAEUFT, erledigt: [...LAUSCHEN, "siegel"], anzahl: { g: "federsiegel", min: 3 } }, zeilen: ["Du hast gehört, was sie singen? Und drei Siegel? Gut.", "Dann sag mir: in welcher Reihenfolge?"],
           antworten: ["reihe_richtig", "reihe_falsch", "reihe_quer", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: [...LAUSCHEN, "siegel"], offen: ["silben"] }, zeilen: ["Drei Siegel brauch ich, Kind. Drei. Du hast nicht mehr alle bei dir.", "Die Akoluthen tragen genug davon."], antworten: ["hilfe", "tschuess"] },
+        { wenn: { ...LAEUFT, erledigt: [...LAUSCHEN, "siegel"], offen: ["silben"] }, zeilen: ["Drei Siegel brauch ich, Kind. Drei. Du hast noch nicht alle.", "Die Akoluthen tragen genug davon."], antworten: ["hilfe", "tschuess"] },
         { wenn: { ...LAEUFT, erledigt: LAUSCHEN }, zeilen: ["Beide Kreise gehört. Jetzt die Siegel. Ohne Siegel rührt sich kein Stein."], antworten: ["hilfe", "tschuess"] },
         { zeilen: ["Wachs in die Ohren, Kapuze auf den Kopf. Und dann hör hin, wenn sie singen."], antworten: ["hilfe", "wachs", "tschuess"] },
       ],
@@ -110,7 +110,7 @@ export const QUEST_C2: QuestDef = {
         { id: "wachs", text: "Ich habe das Wachs verloren.", folge: [{ f: { weiter: true, geben: [{ g: "moorwachs", name: "einen Klumpen Moorglöckchen-Wachs", fehlt: true }], zeilen: ["Hier. Ich hab genug davon. Und pass besser auf deine Ohren auf."],
           nichtsZuGeben: ["Du hast doch welches, Kind. Schau in deine Taschen."] } }] },
         { id: "reihe_richtig", text: "Mond, Welle, Feder, Auge.", wenn: { anzahl: { g: "federsiegel", min: 3 } }, folge: [{ f: { erledige: ["silben"], nehmen: [{ g: "federsiegel", n: 3 }],
-          zeilen: ["Hedda schließt die Augen und summt es leise. Einmal. Zweimal.", "Ja. So geht es. Richtig herum. Die Siegel nehm ich – die legst du nicht auf die Steine, die verbrenne ich. Du brauchst nur die Hände.",
+          zeilen: ["Hedda schließt die Augen und summt es leise. Einmal. Zweimal.", "Ja. So geht es. Richtig herum. Die Siegel nehm ich – die legst du nicht auf die Steine, die heb ich auf. Du brauchst nur die Hände.",
             "Geh. Und wenn sich der Stein öffnet: renn nicht hinein. Erst kommt etwas heraus."] } }] },
         { id: "reihe_falsch", text: "Auge, Feder, Welle, Mond.", folge: [{ f: { weiter: true, zeilen: ["So singen sie es. Falsch herum, Kind. Damit keiner mitsingt.", "Dreh es um."] } }] },
         { id: "reihe_quer", text: "Feder, Mond, Auge, Welle.", folge: [{ f: { weiter: true, zeilen: ["Hast du überhaupt zugehört? Der Mond zieht das Wasser. Was kommt zuerst?"] } }] },

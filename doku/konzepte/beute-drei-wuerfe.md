@@ -3,7 +3,7 @@
 Regel (Nutzer, 07.12.2026): Jede Beutetabelle hat höchstens drei Würfe: **primär, sekundär, tertiär**. Dieses Dokument zeigt, wie die 41 Gegner im Bestand, die noch mehr haben, umgestellt werden könnten (Sandfürst und Turmmeister sind schon umgebaut). Es ändert nichts am Spiel.
 
 ## Entscheidung (Nutzer, 07.12.2026) und Umsetzung
-Umgesetzt nach dem Prinzip von OSRS, gebaut in `config.ts` (`dreiWuerfe`) und `sim.ts`:
+Umgesetzt nach dem Prinzip klassischer Online-Rollenspiele, gebaut in `config.ts` (`dreiWuerfe`) und `sim.ts`:
 - **Primär = Immer:** Splitter und alles, was heute 100 % hat. Jeder Treffer wird für sich gewürfelt, mehrere sind möglich.
 - **Sekundär = Haupttabelle:** ein gewichteter Treffer je Kill (Rohstoffe, Fänge, seltene Teile). „Nichts“ ist möglich.
 - **Tertiär = seltenes Extra:** episch, legendär, mythisch, Unikate, Pets und Etappe-1-Stücke (mit Bedingung am Einzeltreffer).
@@ -15,7 +15,7 @@ Umgesetzt nach dem Prinzip von OSRS, gebaut in `config.ts` (`dreiWuerfe`) und `s
 - **Primär:** Splitter, immer (wie heute).
 - **Sekundär:** alles Gewöhnliche in einem Wurf: Rohstoffe, Tränke, Garn und Leder, Fänge, Quest- und Etappe-1-Stücke ohne Rüstungswert.
 - **Tertiär:** alles Seltene in einem Wurf: Waffen und Rüstung (selten, episch, legendär, mythisch), Amulette, Pets. Etappe-1-Stücke bekommen eine eigene Bedingung am Einzeltreffer (technisch schon gebaut), erscheinen also nur dort, wo Etappe 1 an ist.
-- In einem Wurf fällt **höchstens ein** Treffer, wie bei OSRS. Die Einzelchancen bleiben erhalten, solange ihre Summe 100 % nicht übersteigt.
+- In einem Wurf fällt **höchstens ein** Treffer. Die Einzelchancen bleiben erhalten, solange ihre Summe 100 % nicht übersteigt.
 
 ## Das Problem
 Ein Wurf kann nur dann alle Einzelchancen behalten, wenn die Summe höchstens 100 % ist. Bei vielen Gegnern liegen im Sekundär-Wurf mehrere Rohstoffe mit hohen Chancen (zum Beispiel Wildbret 100 % und Leder 100 %). Diese Zeilen sind in der Tabelle unten markiert. Drei Auswege:

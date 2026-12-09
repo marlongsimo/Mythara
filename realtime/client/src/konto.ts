@@ -113,7 +113,7 @@ function fenster(danach?: () => void) {
   f.onclick = (e) => { const el = (e.target as HTMLElement).closest("[data-t],[data-held]") as HTMLElement | null; if (e.target === f) { fertig(); return; } if (!el) return;
     if (el.dataset.held) { held = el.dataset.held; zeige(); } /* gemerkt wird erst beim Schließen – und nur, wenn der Wechsel gilt */ else if (el.dataset.t === "zu") fertig(); else if (el.dataset.t === "aussehen") location.href = "held.html?weiter=" + encodeURIComponent(location.search); else if (el.dataset.t === "ab") void abmelden(); else if (el.dataset.t === "hin") zurAnmeldung(); };
 }
-/** Abmelden im Spiel (wie der Logout in OSRS): speichern und zur Willkommensseite – angemeldet bleibt man dort; erst ihr Abmelde-Knopf meldet ab und führt zur Anmeldeseite */
+/** Abmelden im Spiel (wie der Logout): speichern und zur Willkommensseite – angemeldet bleibt man dort; erst ihr Abmelde-Knopf meldet ab und führt zur Anmeldeseite */
 async function abmelden() {
   clearTimeout(takt); await speichern();
   kontoFreigeben(); /* Verbindungen mit „abmelden“ schließen: das Konto ist sofort frei für ein anderes Gerät (Server: sitz.ts) */
