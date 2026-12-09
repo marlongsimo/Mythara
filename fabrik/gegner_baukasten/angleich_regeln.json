@@ -1,0 +1,5 @@
+{
+ "ente": {"farben": {"entenleib": "#6e6252", "entenbrust": "#7a4a32", "entenkopf": "#3d6638", "halsring": "#d8d2bf", "entenschnabel": "#c98a3a", "auge": "#1e1a18"}, "kleiner": {"^auge$": 0.55}, "weg": ["^glanz$"], "streuung": 0.1},
+ "kraehe": {"farben": {"kraehe": "#2c2a30", "kraehe_schnabel": "#3a3434", "auge": "#8a6a2a", "kraehe_grau": "#4a4850", "kraehe_dunkel": "#24222a"}, "streuung": 0.14},
+ "wildbienen": {"farben": {"biene_gelb": "#c09038", "biene_schwarz": "#2e2a28", "fluegel": "#c8ccc4"}, "streuung": 0.1}
+}
