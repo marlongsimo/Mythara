@@ -11,6 +11,7 @@ function wendeAlles(s: Sprache): void {
   const b = document.getElementById("sprachwahl"); if (b) b.setAttribute("aria-label", uebersetzen("Sprache", s));
   for (const k of Array.from(document.querySelectorAll<HTMLElement>("#sprachwahl button"))) { const an = k.dataset.s === s; k.classList.toggle("an", an); k.setAttribute("aria-pressed", String(an)); }
   document.documentElement.lang = s;
+  const T = document.querySelector("title"); if (T) { const de = T.getAttribute("data-de") ?? T.textContent ?? ""; const neu = uebersetzen(de, s); if (neu !== de || T.hasAttribute("data-de")) { T.setAttribute("data-de", de); T.textContent = neu; } }
 }
 
 function starte(): void {

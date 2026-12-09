@@ -10,14 +10,20 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { build } from "esbuild";
-import { sammeln, dateienUnter } from "./sprache-sammler.mjs";
+import { sammeln, dateienUnter, jsonTexte } from "./sprache-sammler.mjs";
+import { laufzeitTexte } from "./sprache-laufzeitdaten.mjs";
 const wurzel = fileURLToPath(new URL("../", import.meta.url));
 const { outputFiles } = await build({ entryPoints: [join(wurzel, "shared/sprache/en.ts")], bundle: true, write: false, format: "esm", target: "es2020", loader: { ".json": "json" } });
 const modul = await import("data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64")), EN = modul.EN, LAUFZEIT = modul.LAUFZEIT;
 
 /* Quellen: Oberfläche (Client + HTML-Seiten) und Texte, die über t()/vorlage()/Chat-Meldung laufen (Server, shared) */
-const quellen = [...dateienUnter(wurzel, ["client/src"], /\.ts$/), ...dateienUnter(wurzel, ["client"], /\.html$/).filter((f) => /client\/(index|willkommen|anmelden|held)\.html$/.test(f)) /* Rechtstexte, Startseite und Wiki folgen später */];
+const quellen = [...dateienUnter(wurzel, ["client/src"], /\.ts$/), ...dateienUnter(wurzel, ["client"], /\.html$/).filter((f) => /client\/(index|willkommen|anmelden|held|startseite|datenschutz|impressum|kontakt|download|bestenliste)\.html$/.test(f))];
 const gefunden = sammeln(quellen, wurzel);
+/* Laufende Spieldaten (Gegenstände, Fangstellen, Vorkommen …): Namen und Texte, die erst beim Laden entstehen */
+for (const [t, x] of await laufzeitTexte(wurzel)) if (!gefunden.has(t)) gefunden.set(t, x);
+/* Website-Daten und Wiki: Vorlagen, Levelguides, Orte, Neuigkeiten */
+for (const [t, x] of sammeln([join(wurzel, "wiki/vorlagen.mjs"), join(wurzel, "wiki/bauen.mjs")], wurzel, new Set(["name", "titel", "text", "kurz", "hinweis", "beschreibung"]))) if (!gefunden.has(t)) gefunden.set(t, x);
+for (const [t, x] of jsonTexte(["wiki/levelguides.json", "wiki/orte.json", "client/neuigkeiten.json"].map((f) => join(wurzel, f)), wurzel, new Set(["id", "bild", "datum", "art", "slug", "icon"]))) if (!gefunden.has(t)) gefunden.set(t, x);
 /* Spieldaten (shared/*.ts inkl. Quests und Dialoge, ohne Weltdaten): Namen und Texte über typische Felder; gegenstand_namen.ts: alle Werte. */
 const FELDER = new Set(["name", "titel", "klasse", "rolle", "text", "beschreibung", "kurz", "hinweis", "kopf", "label", "bezeichnung", "anzeige", "info", "lang", "untertitel"]);
 for (const f of dateienUnter(wurzel, ["shared"], /\.ts$/).filter((f) => !/\/(weltzonen|quest_entwuerfe)[^/]*$|\/sprache\/|\/shared\/welt\//.test(f))) {

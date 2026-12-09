@@ -14,7 +14,8 @@ function text(n: Node, s: Sprache): void {
   const el = n.parentElement; if (!el || el.closest(AUS)) return;
   const roh = ORIG.get(n) ?? (n.nodeValue || ""); if (!BUCHSTABE.test(roh)) return;
   const kern = roh.trim(); if (!kern) return;
-  const neu = uebersetzen(kern, s); if (neu === kern) return;
+  const schluessel = kern.replace(/\s+/g, " "); /* Zeilenumbrüche im HTML-Quelltext zählen als ein Leerzeichen */
+  const neu = uebersetzen(schluessel, s); if (neu === schluessel) return;
   const aktuell = n.nodeValue || ""; if (!ORIG.has(n) || aktuell === roh) ORIG.set(n, roh);
   const wert = roh.replace(kern, () => neu); if (aktuell !== wert) n.nodeValue = wert;
 }

@@ -22,6 +22,7 @@ function ausHtml(roh, ein) {
 }
 /* Kein Anzeigetext: Shader, Code-Reste, reine Platzhalter */
 function keinText(t) {
+  if (/Deusch|Fuchsloch|Bretten|@riftmere|^contact@/.test(t)) return true; /* Anschrift und Adressen bleiben unübersetzt */
   const k = t.replace(/\{\d+\}/g, "").replace(/\s+/g, " ").trim();
   return !/[A-Za-zÄÖÜäöüß]{3}/.test(k) || /^</.test(t) || /^disabled /.test(t) || /\b(vec[234]|uniform|varying|float|#include|gl_|node werkzeug)\b/.test(t) || /Bilder\/s \{1\}/.test(t) || /^Erstes Bild:/.test(t) || /(totalEmissive|transformed|diffuseColor|#include)|^\.[\w-]+,|^(MYTHARA)$|^(noch keiner|Gerät: \{1\}|Vollbild möglich|nicht möglich: orientation)/.test(t) || /^(voll s-|ifeld voll ez-ziehgeist|i)$/.test(t) || /BEUTE_TABELLE|Geheimschlüssel|service_role|^FALSCH: das ist|^(Schlüssel fehlt|Kein JSON|Zeitpunkt fehlt|Nicht erlaubt|Fassung: |– die Admin-Welt)|Migration|eingespielt|Supabase|Render|STAT_|Port \{1\}|Hetzner|SUPABASE|kein gemeinsamer kampf|^go die|Sieg nicht eingetragen|^Update: live|Schritte je Sekunde|fehlt in der json|passt nicht aufs Skelett/.test(t);
 }
@@ -57,4 +58,18 @@ export function dateienUnter(wurzel, ordner, endung = /\.(ts|html)$/) {
   const aus = [];
   const gehe = (d) => { for (const n of readdirSync(d)) { const f = join(d, n); if (n === "node_modules" || n === "dist" || n === "en.ts") continue; if (statSync(f).isDirectory()) gehe(f); else if (endung.test(n)) aus.push(f); } };
   for (const o of ordner) gehe(join(wurzel, o)); return aus;
+}
+
+/** Texte aus JSON-Dateien (Wiki-Levelguides, Orte, Neuigkeiten): alle Zeichenketten, die wie Anzeigetext aussehen (Buchstaben, Leerzeichen oder Umlaut; keine Kennungen, Daten, Adressen, Dateinamen) */
+export function jsonTexte(dateien, wurzel, ausser = new Set()) {
+  const aus = new Map();
+  for (const f of dateien) {
+    const rec = (o, schl) => {
+      if (typeof o === "string") { const t = o.trim(); if (t && !ausser.has(schl) && /[A-Za-zÄÖÜäöü]{2}/.test(t) && (/\s/.test(t) || /[äöüÄÖÜß]/.test(t) || /^[A-ZÄÖÜ][a-zäöüß]+$/.test(t)) && !/^(\d{4}-\d\d-\d\d|https?:|\/|[a-z0-9_.-]+$)/.test(t) && !aus.has(t)) aus.set(t, f.slice(wurzel.length)); }
+      else if (Array.isArray(o)) o.forEach((x) => rec(x, schl));
+      else if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) rec(v, k);
+    };
+    rec(JSON.parse(readFileSync(f, "utf8")), "");
+  }
+  return aus;
 }
