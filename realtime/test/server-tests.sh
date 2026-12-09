@@ -98,6 +98,7 @@ TESTS=(
   bosse-116
   rucksack-voll
   quest-umrechnung
+  questumbau
   admin-bosskammern
   gegner-hoehe
   boss-quest-machbar

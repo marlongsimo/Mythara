@@ -1,7 +1,7 @@
 # Kanon – Namen und Entscheidungen
 
 Gepflegt von der Rolle Konzept & Review. **Entschieden** = vom Nutzer bestätigt, gilt. **Vorschlag** = noch offen, nicht als fest behandeln.
-Zuletzt aktualisiert: 08.12.2026.
+Zuletzt aktualisiert: 26.11.2026.
 
 ## Welt
 
@@ -45,10 +45,10 @@ Zuletzt aktualisiert: 08.12.2026.
 - **Schmieden** ist ein eigener Beruf (Esse, Amboss); **Handwerk** behält die Werkbank.
 - **Neue Berufe:** Fischen, Kochen, Kräuterkunde, Splitterbinden.
 - **Splitterbinden:** keine Splitterwaage. Lädt Teleport-Gegenstände und Waffen (ab Stufe Selten, „… (s)“), 2 Splitter je Ladung, +10 % Werte, 1 Ladung je Angriff, leer = normal. Geladene Waffen **nicht handelbar**; Entladen nur am Bindestein, die Splitter verfallen. Laden **nur am Bindestein**.
-- **XP-Kurve:** eigene Riftmere-Tabelle (kein Bezug mehr auf OSRS).
+- **XP-Kurve:** eigene Riftmere-Tabelle (eigene Werte).
 - **Waffen und Rüstungen** heißen nach ihrem Material.
 - **Repository:** Altbestand (Würfelspiel, 2D/Phaser-Reste, alte Bodenbilder, ungenutzte Bilder) **wird aufgeräumt** *(26.11., ersetzt „bleibt“)*: einmaliger Auftrag „Aufräumen“, erst Liste mit Nachweis „nirgends verwendet“, der Nutzer gibt frei; Löschen auf `main` nur mit seinem ausdrücklichen einmaligen Okay. Konzept-PDFs, `fabrik/`-Quellen und Supabase-Migrationen bleiben.
-- **Abstand zu OSRS:** keine OSRS-Begriffe in Spiel, Code-Kommentaren und Konzepten.
+- **Abstand zu Vorbildern:** keine fremden Spielnamen oder -begriffe in Spiel, Code-Kommentaren und Konzepten.
 
 - **Wegstein:** Ladungen (2 Splitter je Ladung) **und** 2 Minuten Abklingzeit. *(26.11.)*
 - **Tränke (Kräuterkunde):** Rezepte sind **fest je Level verfügbar**, wie bei der Ausrüstung – kein Entdecken durch Ausprobieren, kein persönliches Rezeptbuch.
@@ -385,7 +385,7 @@ Zuletzt aktualisiert: 08.12.2026.
   - Sichtbarkeit bei Google
   - Werbemaßnahmen
   - Spielerstatistik auf der Wache
-  - **Erst-Download wie bei OSRS:**
+  - **Erst-Download einmalig:**
     - Beim ersten Start lädt die App alle Spieldaten einmal mit Fortschrittsbalken und speichert sie auf dem Gerät.
     - Danach kommt alles vom Gerät, nach Updates werden nur geänderte Dateien nachgeladen.
     - Beteiligt: Systeme (Zwischenspeicher mit Versionsliste), Oberfläche (Ladefenster), App & Desktop (iPhone: App-Bound Domains, neue App-Version).
@@ -494,8 +494,8 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - **Gastzugang abgeschaltet** (Nutzer 02.12.): keine neuen Gäste; bestehende Gäste werden zur Registrierung geführt (Fortschritt bleibt). Anonyme Anmeldung in Supabase bleibt technisch an.
 - Bestehende Bankkisten (Möwenbucht, Rabenmoor, Kaue, Zunft, Mühlgraben) bleiben, wo sie sind (Nutzer 02.12.); neue Lösungen nur an den Schwachstellen. Levelguides ins Wiki.
 
-## Aggro wie OSRS (Entscheidung des Nutzers 02.12.)
-- Gegner in der offenen Welt greifen einen Helden nur noch von selbst an, wenn dessen Kampfstufe höchstens doppelt so hoch ist wie die Stufe des Gegners (wie OSRS).
+## Aggro nach Kampfstufe (Entscheidung des Nutzers 02.12.)
+- Gegner in der offenen Welt greifen einen Helden nur noch von selbst an, wenn dessen Kampfstufe höchstens doppelt so hoch ist wie die Stufe des Gegners.
 - Ausnahme: Der Mooshocker bleibt nach „Der stille Rain“ aggressiv, unabhängig vom Level.
 - Gegner, die bisher nicht aggressiv waren, bleiben friedlich. Die 15-Minuten-Aggrozeit bleibt.
 - Die Farbe hinter der Gegnerstufe zeigt nur die Gefahr an, sie steuert keine Aggro.
@@ -535,7 +535,7 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
   - **Steingolembogen:** größere Reichweite als ein Langbogen, einen Tick langsamer, mehr Schaden. Spezialangriff: Bei Treffer werden alle Verteidigungen des Gegners um 15 % gesenkt, voller Schaden.
 - Geklärt (Nutzer 03.12.):
   - Das Bergmann-Set ist **Fernkampf**, das Waldmagier-Set **Magie**.
-  - Spezialenergie lädt wie im Vorbild OSRS: +10 % alle 30 s (50 Ticks). 50 % sind also nach etwa 2,5 Minuten wieder voll.
+  - Spezialenergie lädt: +10 % alle 30 s (50 Ticks). 50 % sind also nach etwa 2,5 Minuten wieder voll.
   - +15 % Genauigkeit heißt: Der Trefferwert steigt um 15 % (relativ, nicht um 15 Prozentpunkte).
   - Die Verteidigungssenkung des Bogens hält **10 s**, ohne Stapeln (ein neuer Treffer frischt nur auf).
   - Der Spezialangriff wird erst mit dem nächsten regulären Angriffstakt der Waffe ausgeführt (Knopf markiert den nächsten Angriff).
@@ -558,7 +558,7 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - **Trailer und Werbeclips** (Nutzer 03.12.): eine bunte Mischung aus filmischen Szenen und Gameplay, mit geführter Kamera. Die Filmszenen liegen unter riftmere.de/schau/ und stehen in der Wache im Reiter „Filmszenen“, mit Titel, Beschreibung und Datum.
 - **Grumhold mit neuem Modell** (Nutzer 04.12., über Figuren): Er wird zum „Uralten Bergtroll“ des Nutzers, mit Steinhaut voller Risse, Fellumhang, Widderhörnern, eisblauen Runen und einem Steinhammer. Die Kampfregeln bleiben, getauscht wird nur das Modell. Figuren baut es ab 8.12. ein (fabrik/assets/gegner.grumhold/v002).
 - **Sturmschwinge mit neuem Modell** (Nutzer 04.12., über Figuren): Korrektur 05.12.: Eingebaut ist v002 als gepanzerter Sturmadler mit Hakenschnabel, Eiskristallen und Schulterstacheln, OHNE Speer. Der Grundangriff bleibt „Krallen“. Die Kampfregeln bleiben. Figuren baut es ab 8.12. ein (fabrik/assets/gegner.sturmschwinge/v002).
-- **Bäume und Wälder** (Nutzer 05.12.): Die Wälder in Waldmark und Kreuzwald werden gelichtet (etwa jeder zweite Deko-Baum, gezielt; Skilling-Bäume bleiben). Deko-Bäume und Büsche bekommen einfache 3D-Modelle mit 80–120 Dreiecken, Skilling-Bäume 300–400 Dreiecke, beides in Anlehnung an OSRS. Es gibt vorher eine Vorschau, live geht es nach dem 14.12.
+- **Bäume und Wälder** (Nutzer 05.12.): Die Wälder in Waldmark und Kreuzwald werden gelichtet (etwa jeder zweite Deko-Baum, gezielt; Skilling-Bäume bleiben). Deko-Bäume und Büsche bekommen einfache 3D-Modelle mit 80–120 Dreiecken, Skilling-Bäume 300–400 Dreiecke, bewusst schlicht. Es gibt vorher eine Vorschau, live geht es nach dem 14.12.
 - **Bosse mit neuen Modellen ersetzen** (Nutzer 05.12.): Grumhold als Bergtroll v002 und die Sturmschwinge als Adlerkrieger v002. Für den Rabenkönig ist noch offen, welchen Boss er ersetzt.
 - **Alle 9 Boss-Modelle v002** (Nutzer 05.12., Figuren): Grumhold, Sturmschwinge, Frostwitwe, Oberster Rabenpriester (Rabe in Bronzerüstung mit Zwillingsklingen; der Rabenkönig liegt als Reserve), Federmutter, Grauer Hauptmann, Sandmutter, Tjark, Wrackkapitän. Je 3.000–4.000 Dreiecke. Live mit der nächsten Ausgabe nach Prüfung im Spiel.
 
@@ -581,10 +581,10 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - **Alle NPCs sollen auf den neuen Baukasten umgestellt werden** (Figuren). Es ist ein reiner Modelltausch, Dialoge und Funktionen bleiben unverändert. Vorher bekommt der Nutzer eine Vorschau.
 - Vorrang haben: Etappe 1 (14.12.), die Server-Leistung (#244 und Bandbreite als Bugfix live, RAM prüfen) und der Filmmodus #212.
 - **Filmmodus #212** (07.12., Freigabe des Nutzers): geht sofort live, nur für Admins. Wunsch des Nutzers: eine eigene **Admin-Welt**, die nur Admins sehen und betreten können. Sie ist als neues System bei Systeme angefragt.
-- **Server-Takt wie OSRS** (07.12., Nutzer direkt an Systeme: „komplett wie bei OSRS umstellen“): Die Simulation rechnet und sendet nur noch im 0,5-s-Takt, der Client stellt die Bewegung dazwischen weich dar, Geschosse treffen mit Tick-Verzögerung. Gebaut wird auf claude/osrs-takt hinter dem Schalter OSRS_TAKT. Live erst nach einer Vorschau und der Abnahme durch den Nutzer. Ziel: 250–400 Spieler je Welt auf einem Kern.
+- **Server-Takt (Spieltakt)** (07.12., Nutzer direkt an Systeme: komplett auf festen Takt umstellen): Die Simulation rechnet und sendet nur noch im 0,5-s-Takt, der Client stellt die Bewegung dazwischen weich dar, Geschosse treffen mit Tick-Verzögerung. Gebaut hinter einem Schalter (heute SPIELTAKT). Live erst nach einer Vorschau und der Abnahme durch den Nutzer. Ziel: 250–400 Spieler je Welt auf einem Kern.
 - **NPC-Umstellung und leichte Skilling-Bäume (#239) gehen am 07.12. live** (Nutzer), vorgezogen aus der Ausgabe, zusammen mit #241.
 - **Reihenfolge ab 07.12. nachmittags** (Nutzer):
-  1. Umstellung auf den OSRS-Takt (zuerst Test in der Admin-Welt, dann Abnahme und live)
+  1. Umstellung auf den Spieltakt (zuerst Test in der Admin-Welt, dann Abnahme und live)
   2. Saubere Integration von Etappe 1 zum 14.12.
   3. Performance
   4. Danach Etappe 2 (Lichtergrotte usw.), Ziel 30.12.
@@ -592,22 +592,88 @@ Freigegeben: `doku/konzepte/lore-leitfaden.md` Abschnitte 1–7.
 - **Grundregel für alle Etappen** (Nutzer 07.12.): Jede Etappe wird **zuerst nur in der Admin-Welt** eingeschaltet (Schalter je Welt, z. B. `ETAPPE<n>_WELTEN=admin`). Dort testet der Nutzer auf dem echten Server. Erst am Live-Termin wird die Etappe für alle Welten eingeschaltet. Der Code der Ausgabe darf dafür vorher live gehen, muss aber in den normalen Welten vollständig unsichtbar sein (Gegenprobe im Test).
 - **Admin-Teleport** (Nutzer 07.12.): In der Admin-Welt können Admins sich zu Orten, Splittersteinen und Bossen teleportieren.
 - **Admin-Welt mit eigenem Spielstand** (Nutzer 07.12.): In der Admin-Welt hat jeder Admin einen eigenen, vom echten Konto getrennten Spielstand (Inventar, Bank, Ausrüstung, Merker, Splitter, Level). Der Spielstand ist wählbar bzw. setzbar: Voreinstellungen von „frisch“ bis „Max-Account“, dazu einzelne Werte. Das gilt nur in der Admin-Welt. Nichts davon gelangt in die normalen Welten. Darauf baut der Etappen-Schalter je Welt auf.
-- **Pause nach den laufenden Arbeiten** (Nutzer 07.12.): Alle laufenden Arbeiten werden noch fertiggestellt und live gestellt: Admin-Spielstand, Etappen-Schalter, OSRS-Takt-Abnahme, Admin-Teleport und Etappe 1 am 14.12. Danach wird erstmal nichts Neues begonnen. Der Nutzer testet „Claude Code Projekte (Beta)“ als Ersatz für die einzelnen Rollen-Chats.
+- **Pause nach den laufenden Arbeiten** (Nutzer 07.12.): Alle laufenden Arbeiten werden noch fertiggestellt und live gestellt: Admin-Spielstand, Etappen-Schalter, Spieltakt-Abnahme, Admin-Teleport und Etappe 1 am 14.12. Danach wird erstmal nichts Neues begonnen. Der Nutzer testet „Claude Code Projekte (Beta)“ als Ersatz für die einzelnen Rollen-Chats.
 - **Eigener Weltzustand je Welt** (Nutzer 07.12.): Jede Welt hat ihren eigenen Zustand für Ressourcen und Bodenbeute. Ein gefällter Baum, eine leere Erzader oder ein abgefischter Fanggrund gilt nur in der Welt, in der es passiert ist. Das gilt für die Admin-Welt und für alle künftigen Welten (Riftmere 2 …). Damit wird auch Sammeln in der Admin-Welt freigegeben.
 - **Tod je Welt** (Nutzer 07.12.): Auch in der Admin-Welt gibt es den Tod, mit derselben Regel wie in Riftmere 1, aber nur im Admin-Spielstand. Ein Todeshaufen gilt nur in der Welt, in der man gestorben ist. Er ist in anderen Welten weder sichtbar noch aufhebbar. Das gilt für alle Welten.
   - Umsetzung (Systeme 041a2bb59e): Beim Tod verlassen die fallenden Sachen sofort das Konto. Der Haufen liegt nur in der Welt des Todes. Dabei ist auch eine Doppelungslücke beim Weltwechsel behoben.
   - **Offen vor einer zweiten Welt auf eigenem Server:** Die Gerätesperre (ein Konto, ein Gerät) gilt heute nur je Server. Für mehrere Server braucht es eine kontoweite Sperre (Migration, Okay des Nutzers).
-- **Nischenwaffen, Spezialangriffe und zwei neue Bosse schon in Etappe 1** (Nutzer 07.12.): Die vier Nischenwaffen (Mondsichel, Wüstenwind, Arkanum, Eisenwacht-Schildbogen) kommen mit Animationen in Etappe 1 statt Etappe 3, dazu das Spezialangriff-System (Wirbelwind, Arkan-Siegel, Eisenschuss) und die Bosse Sandfürst (Glutsande, lässt Wüstenwind fallen) und Turmmeister (Grüner Turm, lässt Arkanum fallen). Alles nur hinter dem Etappe-1-Schalter je Welt, zuerst nur Admin-Welt. Werte und Beutequoten siehe `doku/konzepte/nischenwaffen-etappe1.md`. **Das ersetzt den früheren Eintrag, der die Nischenwaffen zurückstellte.**
-- **Alwine und alte Unke sind nicht geplant** (Nutzer 07.12.).
-- **Lichtergrotte bleibt bei Etappe 2** (Nutzer 07.12.). Grotte, Arenen und Grotten-Modelle bleiben bis nach dem 14.12. abgeschaltet.
-- **Drop-Regel: höchstens drei Würfe je Beute-Tabelle** (Nutzer 07.12.): primär, sekundär, tertiär, keinen vierten. Waffen und Teile aus Etappe 1 kommen in einen der drei Würfe (z. B. in den der seltenen und epischen Teile), nicht als eigener Wurf. Sandfürst und Turmmeister folgen der Regel (drei Würfe, vier seltene und drei epische Teile). Die rund 42 älteren Gegner mit mehr als drei Würfen bleiben vorerst unverändert; ob sie angepasst werden, ist noch offen.
 
-## Betrieb und Arbeitsweise (Nutzer, 08.12.2026)
-- **Hauptserver ist Hetzner** (`welt.riftmere.de`). Render ist pausiert (stillgelegt), Hetzner ist der einzige Server; nie zwei Server gleichzeitig auf dieselbe Datenbank.
-- **Ein Zielzweig** `feature/realtime-engine`; Threads mergen bei grünen Tests selbst und liefern selbst aus. Julian wird nur bei Inhalt und Spielrichtung, Geheimnissen, Löschen und Store-Veröffentlichungen gefragt.
-- **Neues kommt zuerst nur in die Admin-Welt.** Normale Welten bleiben unberührt, bis Julian sie freigibt.
-- **Arbeitsaufteilung ab 08.12.:** Figuren & 3D sowie Welt laufen als externe Fach-Chats über die Leitstelle; die Threads „Figuren“ und „Welt“ ruhen. Ihre Arbeit kommt per PR auf `feature/realtime-engine`, Sichtbares erst nach Julians Freigabe. Wer Modelle oder Weltänderungen braucht, schreibt Julian einen kurzen Auftrag. Spieldaten (z. B. Gegner-Einträge) bekommen die Fach-Chats von Julian als fertigen Text. Übergaben: `doku/uebergabe/figuren.md`, `doku/uebergabe/welt.md`.
-- **Bosse und Beute:** höchstens drei Würfe (primär, sekundär, tertiär), orientiert an OSRS.
-- **Statusmeldung:** zwischen 5 und 23 Uhr alle zwei Stunden ein kurzes Update.
-- **Menschliche Gegner** haben Heldengröße, menschliche Bosse höchstens 2 m.
-- **Etappe 2** (Lichtergrotte, Skilling-Bosse Kernbaum und Bohrwurm als Instanzen, Abwehrschuhe auch beim Bergtroll mit 1:200) ist vorbereitet und läuft zuerst nur in der Admin-Welt.
+## Arbeitsaufteilung ab 08.12.2026 (Nutzer)
+- **Entwicklungsabteilung = Claude-Code-Projekt** (chan_01UrgDuZs1hjJHCte5KvJpaJ): Code, Systeme, Oberfläche, Inhalte, Tests und Live. Ein Zielzweig feature/realtime-engine, Pull-Requests, Server auf Hetzner (welt.riftmere.de).
+- **Leitstelle (diese Sitzung) mit zwei externen Fach-Chats auf Opus:** Figuren & 3D (session_01TxcDgESXwAZpcE35R7ePiE) und Welt (session_01TxcDgCGDXB5iarBWHVLHjr). Aufträge zu Optik und Welt gehen über die Leitstelle. Die Fach-Chats melden an die Leitstelle und liefern per PR auf feature. Sichtbares wird nur nach Vorschau und Freigabe des Nutzers gemergt.
+- Projekt und Leitstelle können sich nicht direkt erreichen. Der Nutzer überträgt kurze Texte, die die Leitstelle fertig formuliert.
+- Die übrigen Rollen-Chats (Integration, Systeme, Oberfläche, Bugs, Quests, Konzept, App & Desktop) sind archiviert. Ihre Übergaben liegen unter doku/uebergabe/.
+- **Rückkehr zur Leitstelle** (Nutzer 08.12. abends): Das Claude-Code-Projekt wird nicht weiter genutzt. Leitstelle und Rollen-Chats sind wieder aktiv: Integration, Systeme, Oberfläche, Bugs, Quests, Figuren und Welt. Beibehalten wird der Ablauf aus der Projektzeit: ein Zielzweig feature/realtime-engine, Lieferung per PR, Spielserver auf dem one.com-VPS (Workflow heißt historisch „Hetzner ausspielen“). Integration mergt und hütet den Live-Stand. Inhalte und Sichtbares gehen nur auf das Wort des Nutzers live, Bugfixe sofort.
+- **Spieltakt auf dem Spielserver für alle Welten** (Nutzer 08.12.): Riftmere 1 und alle künftigen Welten laufen im 0,5-s-Takt (SPIELTAKT=an im Ablauf „Hetzner ausspielen“), nicht nur die Admin-Welt.
+- **Tokensparend als Dauerregel** (Nutzer 08.12.): Alle Rollen arbeiten möglichst tokensparend:
+  - gezielt lesen statt ganze Dateien oder Verläufe
+  - kurze Meldungen im Format AUFGABE/ERGEBNIS/PR/LIVE/PRÜFEN/OFFEN
+  - keine Zwischenmeldungen ohne neuen Inhalt
+  - Bestätigungen nur, wenn nötig
+  - die Leitstelle fasst nur Ergebnisse und Entscheidungen zusammen
+- **Rolle Video** (Nutzer 08.12., session_01TxcDgCwkYKcHDyZnrUAMiy, Sonnet): macht Trailer und Clips automatisch aus den schau-Szenen. Aufnahme parallel in der Cloud (Weg A, Ziel 10–20 Min), filmisch mit Nahaufnahmen.
+  - Hochkant für Shorts und TikTok: 15–45 s, Hook, große Texte.
+  - Quer für YouTube: Trailer 1,5–2,5 Min, Gameplay-Videos.
+  - Musik nur lizenzfrei. Veröffentlicht wird durch den Nutzer.
+  - Erster Auftrag: Teaser-Trailer Etappe 1 (Jagdaufträge, Nischenwaffen mit Spezialangriffen, Sandfürst und Turmmeister) plus 2–3 Hochkant-Clips.
+
+## Beute und Modelle (08.12.2026)
+- **Beute in höchstens drei Würfen** (immer, primär, sekundär, tertiär) gilt ab sofort in allen Welten. Das Wiki zeigt sie ebenfalls (#286, `BEUTE_DREI=an`).
+- **Schau-Szenen zu Etappe 1** (Waffen, Bosse) gehen erst am 14.12. online. Das Video-Werkzeug geht schon vorher.
+- **Schwere Gegnermodelle ersetzt** durch Low-Poly-Modelle mit etwa 1.000–1.200 Dreiecken (#290).
+- **Rabenpriester:** drei Modelle mit je einer Waffe (#293).
+  - Akoluth: Bogen
+  - Speer-Akoluth: Speer
+  - Kerkermeister: Hellebarde
+- **Neue Gegnermodelle (13):** liegen im Repo und werden erst mit dem Lagerplan eingebunden.
+  - Splittergnom, Knochenwächter, Splittergolem
+  - Eisfang, Donnereber, Blattgehörn, Mondgeist, Hochlandgreif
+  - Sandskorpion, Eisbergtroll, Sandsteingolem, Runenbrecher, Waldorakel
+
+## Gegner-Lager statt Streuung (08.12.2026, vorgemerkt für nach dem 14.12.)
+Grundlage ist der Plan von Welt: `doku/welt/lagerplan/` auf dem Zweig claude/mythara-world-pipeline-z4ynx5 mit 122 Lagern. Freigegeben mit diesen Änderungen:
+- **Lager:** Gegner thematisch je Region in Lagern gebündelt, je Art 2–5 Lager. Bosse und Quest-Kampforte bleiben, wo sie sind.
+- **Größe:** 6–12 Gegner je Lager. Die wichtigsten Trainingsgegner je Stufenbereich bekommen 4–5 Lager.
+- **Gesamtzahl:** etwa 1.200–1.400 Gegner, heute sind es 3.521. Die Wüsten (Glutsande, Ockerlande) dürfen nicht zu leer werden.
+- **Nachwachsen:** schneller als heute, festgelegt von Systeme.
+- **Wege:** Zwischen den Lagern stehen einzelne friedliche Tiere, damit die Welt lebendig bleibt. Die alte Regel #130 (höchstens etwa 25 Felder bis zum nächsten Gegnerplatz) entfällt.
+- **Splitterstadt:** Palisadenstadt der Splittergnome in den Hochlanden mit Stufe 50, dazu Außenlager. Palisade und Hütten müssen neu gebaut werden.
+- **Reihenfolge:** zuerst die Splitterstadt plus 4–5 neue Gegner, die übrigen neuen Gegner danach.
+- **Zeitpunkt:** nach dem 14.12., zusammen mit dem Performance-Paket. Vor der Umsetzung bekommt der Nutzer eine überarbeitete Karte zur Freigabe.
+- **Endfreigabe 08.12.:** Lagerplan v2 (Commit 37b88d31a auf claude/mythara-world-pipeline-z4ynx5, `doku/welt/lagerplan/`).
+  - 162 Lager mit 1.344 Gegnern, dazu 248 friedliche Einzeltiere. Für die Tiere zuerst vorhandene Modelle nutzen: Feldhase, Schaf, Ente, Kuh, Fuchs.
+  - Splitterstadt mit 35 Bewohnern: 20 Splittergnome, 5 Splittergolems, 4 Runenbrecher, 4 Donnereber, 2 Hochlandgreife.
+  - Grube in der Stadt: „Splittergrube“. Außenlager: „Gnomenmine“.
+  - Umsetzung nach dem 14.12.
+
+## Tests und Merges: „Weg 1“ (08.12.2026)
+- **PRs der Rollen:** GitHub macht nur einen Schnellcheck. Reine Doku- oder Modell-PRs werden gar nicht geprüft.
+- **Integration sammelt** freigegebene PRs etwa 2× täglich in `claude/sammel-<datum>`.
+  - Die volle Suite läuft einmal lokal in ihrer Sitzung.
+  - Danach geht alles in einem Merge live.
+- **Bugfixe** gehen weiter einzeln und sofort live. Ebenso alles, wofür der Nutzer „sofort live“ sagt.
+- **Browser-Suite in GitHub:** nur auf Handstart und einmal nachts.
+- **Kein eigener Runner auf dem Spielserver.** Grund: öffentliches Repo und Live-Daten. Ein eigener Test-Server oder GitHub Team kommen nur, wenn Weg 1 nicht reicht.
+- **Spielserver:** welt.riftmere.de läuft auf dem VPS des Nutzers bei one.com (4 vCPU, 8 GB), nicht bei Hetzner. Die Workflow-Namen „hetzner-…“ sind historisch.
+
+## Rechtliches und Werbung (09.12.2026)
+- **Impressum:** zweiter Kontaktweg ist ein Kontaktformular (Supabase), keine Telefonnummer. Keine USt-IdNr. vorhanden.
+- **Auftragsverarbeitung:** Mit one.com/dogado und Cloudflare besteht laut Nutzer ein AVV.
+- **Datenschutz:** Schriften liefern wir selbst aus, kein Google Fonts. Kein TikTok-Pixel und keine Cookies von Dritten. Die Herkunft wird nur anonym über `?q=` gezählt.
+- **Werbetexte:** nicht „ohne Download“ und nicht „im Browser“. Stattdessen: „Ein MMORPG. Kostenlos. Am PC und am Handy.“
+- **Keine Fremdnamen** (Nutzer 09.12.): Alle Verweise auf fremde Spiele verschwinden aus Repo, Spiel, Wiki und Doku und werden durch eigene Begriffe ersetzt. Der Takt heißt „Spieltakt“, die Umgebungsvariable SPIELTAKT. Umsetzung: Integration, als ein PR.
+- **Figuren antippen** (Nutzer 09.12., ersetzt 28.11.): Kurzes Tippen oder Klicken auf einen NPC heißt hinlaufen und sprechen. Langes Drücken oder Rechtsklick öffnet das Aktionsmenü. Dazu kommen einmalige Tipps für Einsteiger (Rucksack, Bank, Handel, Wegstein, Kampfstile).
+- **Quests 64 → 51** (Nutzer 09.12.): Plan von Quests freigegeben (doku/quests/questpruefung.html). Es gibt 8 Zusammenlegungen, 5 Quests werden Aufgaben bzw. Jagdaufträge. Aufgaben geben keine Questpunkte. „Lichter im Nebel“ rückt hinter „Das rote Banner“. Die Fortschritte bleiben erhalten, die Stände werden beim Login umgerechnet. Umsetzung nach dem 14.12. Neue Quests kommen künftig gezielt mit Etappen, lieber groß und mehrteilig als viele kleine.
+- **Etappe 2 Klärungen** (Nutzer 09.12.): Der Bergbau-Skillingboss ist der „Steinbohrer“, das Modell liefert der Nutzer (Zip vom 05.12.). Abwehrschuhe fallen beim **Bergtroll** (1:200), nicht beim Wiedergänger. Die seltene Beute der Skilling-Bosse ist noch offen, der Nutzer gibt sie vor. Systeme beginnt mit der Logik der Lichtergrotte, sobald Kapazität frei ist (hinter dem Schalter).
+- **Pets der Skilling-Bosse** (Nutzer 09.12.): Beide droppen 1:400. Steinbohrer: verkleinerter Mini-Steinbohrer. Kranker Kernbaum: kleiner Setzling. Der Boss Steinbohrer bleibt in der großen Fassung (5.548 Dreiecke).
+
+## Quest-Umbau und Geschichte (09.12.2026, Quests nach Dialogprüfung)
+- **Umfang:** 51 Quests (mit „Drei Wildschweine“ bis 14.12.), 4 Aufgaben, Ankerholm. Questpunkte für neue Spieler: 83. Aufgaben sind vorerst nicht wiederholbar; Wiederholbares bieten die Jagdaufträge.
+- **Liskes Bruder** heißt Ivo, der Bote.
+- **Wachtmann und Wachmann:** „Wachtmann“ meint einen Mann der Wacht (Raban, Wigand), „Wachmann“ die Stadtwache (Steinhag).
+- **Fährkette:** Sie riss im Frühjahr. Die Karawanen bleiben schon seit dem Himmelsriss aus.
+- **Tempel in den Glutsanden:** Er ist älter als die Wacht. Ihr Zeichen dort wurde später eingeritzt, „der Bote“ ist ihr späterer Name.
+- **Grumhold** liegt seit dem Himmelsriss auf dem Kern. Der Bote kehrte nie zurück.
+- **Anrede:** Alle Figuren duzen den Spieler.
+- **Umbenannt, um doppelte Namen zu vermeiden:** Wache Ewald (Furt), Hauer Tilo, Karawanenmeister Amir Weit, Wachmann Berno, Zunftwächter Gero, Gesche (Kombüse), Anke Hering, Hafenmeisterin Ilka Bergh.
+- **Quest umbenannt:** „Wasser auf die Mühle“ heißt jetzt „Das Wehr“.
