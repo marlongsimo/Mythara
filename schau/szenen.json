@@ -863,6 +863,35 @@
       ]
     },
     {
+      "id": "etappe1_werbung",
+      "datei": "etappe1_werbung.html",
+      "titel": "Etappe 1: TikTok-Werbung (mit Oberfläche)",
+      "beschreibung": "Sandfürst-Kampf mit Sandsturm-Feld, Wirbelwind, Boss fällt, Beute; Kill, seltene Beute, anlegen. Spielbild mit Oberfläche (?ui=1), Hochkant-Kameras. Shots: boss, beute. Nur lokal in der Schau (Etappe 1, ab 14.12.).",
+      "dauer": 17,
+      "art": "spiel",
+      "datum": "2026-12-09",
+      "quer": "etappe1_werbung.html?auto=1&format=quer",
+      "hoch": "etappe1_werbung.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "boss",
+          "ab_s": 0,
+          "dauer_s": 17.5,
+          "was": "TikTok: Sandfürst – Sandsturm, Spezialangriff, er fällt, Beute (mit Oberfläche, Hochkant)",
+          "quer": "etappe1_werbung.html?auto=1&format=quer&shot=boss",
+          "hoch": "etappe1_werbung.html?auto=1&format=hoch&shot=boss"
+        },
+        {
+          "id": "beute",
+          "ab_s": 0,
+          "dauer_s": 15.5,
+          "was": "TikTok: Kill, seltene Beute, anlegen, Held sieht anders aus (mit Oberfläche, Hochkant)",
+          "quer": "etappe1_werbung.html?auto=1&format=quer&shot=beute",
+          "hoch": "etappe1_werbung.html?auto=1&format=hoch&shot=beute"
+        }
+      ]
+    },
+    {
       "id": "hauptstaedte",
       "datei": "hauptstaedte.html",
       "titel": "Die drei Hauptstädte (07.12.)",
