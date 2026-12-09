@@ -1,5 +1,5 @@
 /* Mythara – Sprint (shared/sprint.ts): 2 Felder je Tick, Verbrauch und Erholung nach der Grundformel der Laufenergie mit Geschick, Tick 0,5 s,
-   Erholung erst nach 1,5 s, Neustart ab 20 %. Aufruf: node test/sprint.test.mjs */
+   Erholung erst nach 1,5 s, Neustart ab 3 % (Nutzer 09.12.). Aufruf: node test/sprint.test.mjs */
 import { build } from "esbuild"; import { fileURLToPath } from "node:url"; import path from "node:path"; import fs from "node:fs";
 const HIER = path.dirname(fileURLToPath(import.meta.url)), AUS = path.join(HIER, ".sprint.gebaut.mjs");
 await build({ entryPoints: [path.join(HIER, "..", "shared", "sprint.ts")], bundle: true, platform: "node", format: "esm", outfile: AUS, logLevel: "error" }); const S = await import(AUS); fs.unlinkSync(AUS);
@@ -13,7 +13,8 @@ const erhol = (L) => { const a = new S.Ausdauer(); a.einheiten = 0; let t = 0; w
 check(erhol(1) > 600 && erhol(1) < 620 && erhol(99) > 200 && erhol(99) < 210, `Erholung leer → voll: Geschick 1 ${erhol(1)} s, Geschick 99 ${erhol(99)} s`);
 { const a = new S.Ausdauer(); a.umschalten(); check(a.faktor === 2, "Sprint: 2 Felder je Tick statt 1 (für alle Geschick-Stufen gleich)");
   for (let i = 0; i < 400 && a.an; i++) a.schritt(0.5, true, 1); check(!a.an && a.wert === 0 && a.faktor === 1, "Bei 0 % endet der Sprint von selbst");
-  check(!a.umschalten() && !a.an, "Neu sprinten erst ab 20 % Ausdauer");
+  check(!a.umschalten() && !a.an, "Neu sprinten erst ab 3 % Ausdauer (bei 0 % nicht)");
+  { const c = new S.Ausdauer(); c.wert = 2.9; check(!c.umschalten() && !c.an, "2,9 %: noch kein Sprint"); c.wert = 3; check(c.umschalten() && c.an, "ab 3 %: Sprint geht wieder (Nutzer 09.12., vorher 20 %)"); check(S.SPRINT_MIN === 3, "SPRINT_MIN = 3"); }
   a.schritt(1.4, false, 1); check(a.wert === 0, "Erholung beginnt erst 1,5 s (3 Ticks) nach dem Sprintende"); a.schritt(1.1, false, 1); check(a.wert > 0, `… danach füllt sie sich (${a.wert.toFixed(2)} %)`);
   const b = new S.Ausdauer(); b.umschalten(); for (let i = 0; i < 20; i++) b.schritt(0.5, false, 1); check(b.wert === 100, "Sprint an, aber stehen bleiben: kein Verbrauch"); }
 console.log(f ? `${f} Prüfung(en) fehlgeschlagen` : "Sprint: alles in Ordnung"); process.exit(f ? 1 : 0);
