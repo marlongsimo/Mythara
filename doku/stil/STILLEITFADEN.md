@@ -119,9 +119,10 @@ Heute gilt überall dasselbe Licht (Sonne warm `#ffdcae`, Nebel `#b9cfe0` 60–1
 
 Jedes Modell aus Meshy oder Tripo läuft durch diese Schritte, bevor es ins Spiel geht:
 
-1. **Erzeugen mit Stil-Prompt:** „low poly, faceted, hand-painted texture, muted earthy colors, stylized fantasy, matte“. Kein „realistic“ oder „photorealistic“ und kein „cute“.
+1. **Nur die Form erzeugen** (Entscheidung Julian, 9.12.): Meshy **ohne Textur** (`should_texture: false`, Modell `meshy-t2`, `target_polycount` = Budget). Das kostet 5 statt 15 Credits, und die Farben kommen sicher aus unserer Palette.
+   **Konkreter Form-Prompt** statt Stilwörtern: Haltung, Proportionen, welche Teile groß und kantig sind (Kopf, Mähne, Pfoten, Waffe), Gelenke, Größe in Metern, dazu „big sharp flat facets, no smooth surfaces, no fine detail“. Kein „realistic“, kein „cute“.
 2. **Dreiecke reduzieren** auf das Budget aus Abschnitt 4 (Bohrkopf, Gesicht und Hände zuletzt).
-3. **Textur:** auf 128–512 px verkleinern, leicht entsättigen und an die Palette angleichen. **Metall-, Rauheits- und Normalmaps entfernen**, Rauheit 0,9, Metall 0.
+3. **Färben:** Flächenfarben aus der Palette nach Körperzonen (Rücken dunkler, Bauch und Kehle hell, Beine und Pfoten dunkel, Nase, Akzente), ±8 % Streuung je Fläche, Rauheit 0,9, Metall 0 (`fabrik/meshy_faerben.py`). Kommt doch ein Modell mit Textur: auf 128–512 px verkleinern, an die Palette angleichen, Metall-, Rauheits- und Normalmaps entfernen.
 4. **Facetten:** flach schattieren (Normalen je Fläche).
 5. **Leuchten** nur über eine eigene Leuchtmaske für Augen, Splitter und Runen.
 6. **Skelett und Bewegungen** über den Gegner-Baukasten (`fabrik/gegner_baukasten/VORGEHEN.md`).
