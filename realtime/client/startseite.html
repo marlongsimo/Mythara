@@ -136,6 +136,7 @@
     @media (max-height: 520px) and (orientation: landscape) { .hero { padding-top: 58px; padding-bottom: 14px; } h1 img { width: min(250px, 36vw); } .satz { font-size: 14px; max-width: 40em; } .spielen { padding: 12px 26px; font-size: 18px; } .hero-inhalt { gap: 9px; } }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .live i { animation: none; } }
   </style>
+<script>try{window.EZ_LOCALE=localStorage.getItem("ez_sprache")==="en"||(!localStorage.getItem("ez_sprache")&&!/^de/i.test(navigator.language||"de"))?"en-US":"de-DE";}catch(e){window.EZ_LOCALE="de-DE";}document.documentElement.setAttribute("data-sprache-neuladen","");</script>
 </head>
 <body>
   <header class="kopf">
@@ -270,13 +271,13 @@
       /* Nächstes Update: Termine jeweils 19:00 Berliner Zeit (Konzept, KANON) */
       var TERMINE = [["2026-12-14T19:00:00+01:00", "Bequemer reisen"], ["2026-12-30T19:00:00+01:00", ""], ["2027-01-18T19:00:00+01:00", ""], ["2027-02-08T19:00:00+01:00", ""], ["2027-03-15T19:00:00+01:00", ""]];
       var t = TERMINE.map(function (x) { return [new Date(x[0]), x[1]]; }).filter(function (x) { return x[0] > new Date(); })[0];
-      if (t) { $("#u-was").textContent = t[1] || "Nächstes Update"; $("#u-wann").textContent = t[0].toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric", timeZone: "Europe/Berlin" }) + ", 19:00 Uhr";
+      if (t) { $("#u-was").textContent = t[1] || "Nächstes Update"; $("#u-wann").textContent = t[0].toLocaleDateString((window.EZ_LOCALE || "de-DE"), { weekday: "short", day: "numeric", month: "numeric", timeZone: "Europe/Berlin" }) + (window.EZ_LOCALE === "en-US" ? ", 7:00 PM" : ", 19:00 Uhr");
         var ticken = function () { var d = Math.max(0, t[0] - new Date()); $("#u-t").textContent = Math.floor(d / 864e5); $("#u-s").textContent = Math.floor(d / 36e5) % 24; $("#u-m").textContent = Math.floor(d / 6e4) % 60; };
         ticken(); setInterval(ticken, 30000); } else $(".countdown").hidden = true;
       /* Neuigkeiten (dieselben wie im Spiel): die letzten 3, „Alle Neuigkeiten“ klappt den Rest auf */
       fetch("echtzeit/neuigkeiten.json").then(function (r) { return r.json(); }).then(function (d) {
         var l = d.neuigkeiten || [];
-        $(".neues .liste").innerHTML = l.map(function (n, i) { var dt = new Date(n.datum); return "<li" + (i >= 3 ? " hidden" : "") + "><time>" + (isNaN(dt) ? "" : dt.toLocaleDateString("de-DE", { day: "numeric", month: "long" })) + "</time><b>" + e(n.titel) + "</b><p>" + e(n.text) + "</p></li>"; }).join("");
+        $(".neues .liste").innerHTML = l.map(function (n, i) { var dt = new Date(n.datum); return "<li" + (i >= 3 ? " hidden" : "") + "><time>" + (isNaN(dt) ? "" : dt.toLocaleDateString((window.EZ_LOCALE || "de-DE"), { day: "numeric", month: "long" })) + "</time><b>" + e(n.titel) + "</b><p>" + e(n.text) + "</p></li>"; }).join("");
         var m = $(".neues .mehr"); if (l.length > 3) { m.hidden = false; m.onclick = function () { $(".neues").classList.add("alle"); m.hidden = true; }; }
       }).catch(function () { $(".neues").hidden = true; });
       /* Bestenliste: die besten 3 (Gesamt-Level), öffentlich */
@@ -287,7 +288,7 @@
       addEventListener("ez-top3", function () { var cfg = window.MR_MULTIPLAYER_CONFIG; if (!window.supabase || !cfg) { $(".top3").hidden = true; return; }
         try { window.supabase.createClient(cfg.supabaseUrl, cfg.supabasePublishableKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }).rpc("rpg_bestenliste", { p_skill: "gesamt" }).then(function (r) {
           var l = (r.data && r.data.liste) || []; if (r.error || !l.length) { $(".top3").hidden = true; return; }
-          $(".top3").innerHTML = l.slice(0, 3).map(function (z, i) { return '<li><span class="platz">' + (i + 1) + "</span><b>" + e(z.name) + "</b><small>Level " + Number(z.level).toLocaleString("de-DE") + "</small></li>"; }).join(""); }); } catch (x) { $(".top3").hidden = true; } });
+          $(".top3").innerHTML = l.slice(0, 3).map(function (z, i) { return '<li><span class="platz">' + (i + 1) + "</span><b>" + e(z.name) + "</b><small>Level " + Number(z.level).toLocaleString((window.EZ_LOCALE || "de-DE")) + "</small></li>"; }).join(""); }); } catch (x) { $(".top3").hidden = true; } });
       /* Bilder groß */
       var g = $(".gross"); document.querySelectorAll("[data-gross]").forEach(function (b) { b.onclick = function () { g.querySelector("img").src = b.dataset.gross; g.hidden = false; }; }); g.onclick = function () { g.hidden = true; };
     })();

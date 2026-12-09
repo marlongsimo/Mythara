@@ -36,6 +36,8 @@ function mustersammlung(): Muster[] {
 /** Zusammengesetzte Anzeigetexte („Name: Beschreibung“, „Karte (K)“, „A · B“, „Quest – nicht gestartet“): an festen Trennern teilen und die Teile einzeln übersetzen */
 const TRENNER = [": ", " – ", " · ", " (", " / ", " – "];
 function zerlegt(de: string): string | null {
+  if (de.startsWith("› ")) { const b = de.slice(2), eb = uebersetzen(b, "en"); if (eb !== b) return "› " + eb; }
+  if (de.length > 3 && de.endsWith(" ·")) { const a = de.slice(0, -2), ea = uebersetzen(a, "en"); if (ea !== a) return ea + " ·"; }
   for (const t of TRENNER) {
     const i = de.indexOf(t); if (i <= 0) continue;
     const a = de.slice(0, i), b = de.slice(i + t.length);

@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { build } from "esbuild";
+import { readdirSync as lesVz } from "node:fs";
 import { sammeln, dateienUnter, jsonTexte } from "./sprache-sammler.mjs";
 import { laufzeitTexte } from "./sprache-laufzeitdaten.mjs";
 const wurzel = fileURLToPath(new URL("../", import.meta.url));
@@ -21,6 +22,9 @@ const quellen = [...dateienUnter(wurzel, ["client/src"], /\.ts$/), ...dateienUnt
 const gefunden = sammeln(quellen, wurzel);
 /* Laufende Spieldaten (Gegenstände, Fangstellen, Vorkommen …): Namen und Texte, die erst beim Laden entstehen */
 for (const [t, x] of await laufzeitTexte(wurzel)) if (!gefunden.has(t)) gefunden.set(t, x);
+/* Untertitel der Gebiete (region.json je Gebiet unter welt/regionen) erscheinen im Wiki und auf der Karte */
+{ const dir = join(wurzel, "welt/regionen"); const dat = existsSync(dir) ? lesVz(dir).map((n) => join(dir, n, "region.json")).filter((f) => existsSync(f)) : [];
+  for (const [t, x] of jsonTexte(dat, wurzel, new Set(), new Set(["untertitel", "name"]))) if (!gefunden.has(t)) gefunden.set(t, x); }
 /* Website-Daten und Wiki: Vorlagen, Levelguides, Orte, Neuigkeiten */
 for (const [t, x] of sammeln([join(wurzel, "wiki/vorlagen.mjs"), join(wurzel, "wiki/bauen.mjs")], wurzel, new Set(["name", "titel", "text", "kurz", "hinweis", "beschreibung"]))) if (!gefunden.has(t)) gefunden.set(t, x);
 for (const [t, x] of jsonTexte(["wiki/levelguides.json", "wiki/orte.json", "client/neuigkeiten.json"].map((f) => join(wurzel, f)), wurzel, new Set(["id", "bild", "datum", "art", "slug", "icon"]))) if (!gefunden.has(t)) gefunden.set(t, x);

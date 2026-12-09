@@ -16,13 +16,14 @@ function wendeAlles(s: Sprache): void {
 
 function starte(): void {
   const css = document.createElement("style");
-  css.textContent = "#sprachwahl{position:fixed;top:10px;right:12px;z-index:50;display:flex;gap:0;border:1px solid #4d3f2c;border-radius:8px;overflow:hidden;background:rgba(10,9,8,.8);font:600 13px Cinzel,Georgia,serif}"
+  const oben = /anmelden|willkommen|held/.test(location.pathname); /* Spielseiten: oben rechts; Website und Wiki: unten rechts, damit Navigation und Suche frei bleiben */
+  css.textContent = "#sprachwahl{position:fixed;" + (oben ? "top:10px;" : "bottom:12px;") + "right:12px;z-index:50;display:flex;gap:0;border:1px solid #4d3f2c;border-radius:8px;overflow:hidden;background:rgba(10,9,8,.8);font:600 13px Cinzel,Georgia,serif}"
     + "#sprachwahl button{padding:7px 12px;border:0;background:transparent;color:#eadcb6;cursor:pointer;font:inherit;min-height:34px}"
     + "#sprachwahl button+button{border-left:1px solid #4d3f2c}#sprachwahl button.an{background:#6b4f1c;color:#f0d48a}#sprachwahl button:hover{color:#f0d48a}";
   document.head.appendChild(css);
   const d = document.createElement("div"); d.id = "sprachwahl"; d.setAttribute("role", "group"); d.setAttribute("data-nicht-uebersetzen", "");
   d.innerHTML = '<button type="button" data-s="de">Deutsch</button><button type="button" data-s="en">English</button>';
-  d.onclick = (e) => { const k = (e.target as HTMLElement).closest("button[data-s]") as HTMLElement | null; if (!k) return; spracheSetzen(k.dataset.s as Sprache); wendeAlles(sprache()); };
+  d.onclick = (e) => { const k = (e.target as HTMLElement).closest("button[data-s]") as HTMLElement | null; if (!k) return; spracheSetzen(k.dataset.s as Sprache); if (document.documentElement.hasAttribute("data-sprache-neuladen")) { location.reload(); return; } /* Seiten, die Daten/Zeiten per Skript formatieren, laden neu */ wendeAlles(sprache()); };
   document.body.appendChild(d); wendeAlles(sprache());
   const mo = new MutationObserver(() => { mo.disconnect(); wendeAlles(sprache()); mo.observe(document.body, { childList: true, subtree: true }); });
   mo.observe(document.body, { childList: true, subtree: true });

@@ -21,7 +21,8 @@ Stand: 9.12.2026. Deutsch ist Grundsprache und Rückfall. Fehlt ein englischer T
 - Zusammengesetzte Anzeigetexte („Name: Text“, „A · B“, „Karte (K)“) werden an diesen Trennern geteilt und die Teile einzeln übersetzt.
 - Mehrzahl immer als ganze Wörter wählen (`n === 1 ? "Ladung" : "Ladungen"`), keine Endungen mit Platzhalter („Ladung{2}“).
 - Tests: `cd realtime && node test/sprache.test.mjs`. Fehlende Texte als Liste: `FEHLENDE=/pfad/liste.json node test/sprache.test.mjs`. Browser-Tests laufen mit `LANGUAGE=de` (macht `test/parallel.mjs`).
+- Laufende Spieldaten (Gegenstände, Fangstellen …) liest der Sprachtest direkt aus den geladenen Modulen (`test/sprache-laufzeitdaten.mjs`).
 - Vorschau-Bilder: `node test/sprache-vorschau.mjs <ordner>` (nach `node build.mjs`; `SPRACHEN=en GERAET=pc`).
 
 ## Stand der Übersetzung
-Oberfläche, HUD, Heldeneditor, Startbildschirm, Gegenstände, Gegner, Fähigkeiten, Läden, Quests und Dialoge, Servermeldungen. Offen: Wiki, Website, Neuigkeiten, Rechtstexte (bewusst später).
+Oberfläche, HUD, Heldeneditor, Startbildschirm, Gegenstände, Gegner, Fähigkeiten, Läden, Quests und Dialoge, Servermeldungen. Website (Startseite, Download, Bestenliste, Kontakt), Wiki, Neuigkeiten und Rechtstexte (Impressum, Datenschutz): übersetzt über `seitensprache.js` (Schalter unten rechts; Startseite/Bestenliste/Willkommen laden beim Wechsel neu, weil sie Daten und Zeiten per Skript formatieren). Die englischen Rechtstexte sind eine Lesehilfe; maßgeblich bleibt die deutsche Fassung. Neue Wiki-Texte: in `wiki/vorlagen.mjs`/`bauen.mjs` deutsch schreiben, den englischen Satz in `en/neu.json` ergänzen (der Sprachtest meldet fehlende).
