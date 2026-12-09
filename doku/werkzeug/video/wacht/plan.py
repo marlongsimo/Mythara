@@ -71,6 +71,26 @@ SHORTS4 = {
  "w_beute": [("wbe1", "etappe1_werbung", "beute", 0.0, 21, "hookbeute"), ("wbe2", "etappe1_werbung", "beute", 12.7, 5, "ctaw")],
  "w_fuchs": [("wf1", "fuchs_erscheinen", "", 5.5, 7, "hookfuchs3"), ("wf2", "fuchs_abend", "", 3.0, 6, "hookfuchs4"), ("wf3", "fuchs_stein", "", 4.0, 5, None), ("wf4", "fuchs_schluss", "", 2.0, 7, "ctaw")] }
 SHORTS2.update(SHORTS4)
+# Entwickler-Tagebuch (Ich-Form, Texttafeln, echtes Spielbild, Frage am Ende, kein Logo): 5 Clips geplant, 3 mit vorhandenem Material
+STYLE.update({"tb1": {"grade": "eq=contrast=1.05:saturation=1.1,vignette=angle=0.3", "grain": 0, "musik": 4, "vol": 0.55},
+              "tb2": {"grade": "eq=contrast=1.05:saturation=1.1,vignette=angle=0.3", "grain": 0, "musik": 4, "vol": 0.55},
+              "tb3": {"grade": "eq=contrast=1.05:saturation=1.1,vignette=angle=0.3", "grain": 0, "musik": 12, "vol": 0.55}})
+SHORTS5 = {
+ "tb1": [("tbsplit", "split", "", 0, 30, [("tb1hook", 0, 3), ("tb1lab", 3, 22), ("tb1alt", 11, 22), ("tb1frage", 22, None)])],
+ "tb2": [("tb2a", "tagebuch", "boss_modell", 0.0, 12, [("tb2hook", 0, 5), ("tb2n1", 5, 12)]), ("tb2b", "tagebuch", "boss_bewegung", 0.5, 13, [("tb2n2", 1, 13)]),
+         ("tb2c", "grumhold", "ring", 8.5, 8, [("tb2n3", 1, 8)]), ("tb2d", "grumhold", "nah", 13.0, 7, None), ("tb2e", "grumhold", "film_faellt", 24.0, 8, "tb2frage")],
+ "tb3": [("tb3a", "grumhold", "ring", 9.5, 4, "hooktb3"), ("tb3b", "holz", "aufstieg", 10.8, 5, "tb3n1"), ("tb3c", "angeln", "", 8.0, 5, "tb3n2"), ("tb3d", "regionen", "", 14.0, 5, "tb3n3"),
+         ("tb3e", "fuchs_abend", "", 6.0, 5, "tb3n4"), ("tb3f", "gruppenkampf", "", 14.0, 5, None), ("tb3g", "gruppenkampf", "", 22.0, 7, "tb3frage")] }
+SHORTS2.update(SHORTS5)
+def jobs_tb():
+    J = []
+    for L in SHORTS5.values():
+        for (i, sz, sh, ab, nb, tx) in L:
+            if sz == "split": continue
+            J.append(dict({"szene": sz, "format": "hoch", "ui": 0 if sz in ("regionen", "tagebuch") else 1, "fps": 30, "sek": beats(nb) + 0.4, "auf": 1.0, "ab": ab, "out": f"{OUT}/{i}-hoch"}, **({"shot": sh} if sh else {})))
+    for nm, ex in (("tbalt", "alt=1"), ("tbneu", "")):
+        J.append(dict({"szene": "tagebuch", "format": "quer", "ui": 0, "fps": 30, "sek": beats(30) + 0.4, "auf": 1.0, "ab": 0.0, "shot": "modell", "out": f"{OUT}/{nm}-quer"}, **({"extra": ex} if ex else {})))
+    return J
 def jobs_hoch4():
     return [dict({"szene": sz, "format": "hoch", "ui": 0 if sz == "regionen" else 1, "fps": 30, "sek": beats(nb) + 0.4, "auf": 1.0, "ab": ab, "out": f"{OUT}/{i}-hoch"}, **({"shot": sh} if sh else {}))
             for L in SHORTS4.values() for (i, sz, sh, ab, nb, tx) in L if sz != "phone"]
@@ -93,7 +113,7 @@ def jobs(fmt, out, n):
     return J
 if __name__ == "__main__":
     if sys.argv[1] == "jobs":
-        fmt, out, n = sys.argv[2], sys.argv[3], int(sys.argv[4]); OUT = out; J = (jobs_hoch4() if os.environ.get("NEU") == "4" else jobs_hoch2() if os.environ.get("NEU") else jobs_hoch()) if fmt == "hoch" else jobs(fmt, out, n)
+        fmt, out, n = sys.argv[2], sys.argv[3], int(sys.argv[4]); OUT = out; J = (jobs_tb() if os.environ.get("NEU") == "5" else jobs_hoch4() if os.environ.get("NEU") == "4" else jobs_hoch2() if os.environ.get("NEU") else jobs_hoch()) if fmt == "hoch" else jobs(fmt, out, n)
         J.sort(key=lambda j: -j["sek"]); buckets = [[] for _ in range(n)]; last = [0] * n
         for j in J: k = last.index(min(last)); buckets[k].append(j); last[k] += j["sek"] + 15
         for k, b in enumerate(buckets): json.dump(b, open(f"{out}/jobs{k}.json", "w"), indent=1)
