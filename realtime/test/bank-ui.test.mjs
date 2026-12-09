@@ -78,9 +78,9 @@ try {
     check(r.tafel === "none" && r.konto === "none" && (r.fach === null || r.fach === "none") && r.fachStopp !== false, "Bank: Text und Fächer nicht markierbar (" + JSON.stringify(r) + ")");
     check(r.input === "kein Feld" || (r.input === "text" && r.inputStopp === false), "Bank: Eingabefeld bleibt markier- und tippbar");
     check(r.bildStopp === "kein Bild" || r.bildStopp === true, "Bank: Bilder lassen sich nicht ziehen (kein Geisterbild)"); }
-  await anna.click('.tafel.bank .brucksack .bfach[data-g="splitter"]'); await anna.waitForFunction(() => /"splitter",1\]/.test(localStorage.getItem("ez_inventar") || ""), null, { timeout: 5000 }).catch(() => {});
+  await anna.click('#ez-rucksacktab .ifeld.voll[data-g="splitter"]'); await anna.waitForFunction(() => /"splitter",1\]/.test(localStorage.getItem("ez_inventar") || ""), null, { timeout: 5000 }).catch(() => {});
   check(await inBank(anna, "splitter") === 1 && await imRucksack(anna, "splitter") === 11, "Menge 1: ein Splitter eingezahlt (Rucksack 11)");
-  await anna.click('.tafel.bank .bmenge[data-m="alle"]'); await anna.click('.tafel.bank .brucksack .bfach[data-g="splitter"]'); await anna.waitForTimeout(800);
+  await anna.click('.tafel.bank .bmenge[data-m="alle"]'); await anna.click('#ez-rucksacktab .ifeld.voll[data-g="splitter"]'); await anna.waitForTimeout(800);
   check(await inBank(anna, "splitter") === 12 && await imRucksack(anna, "splitter") === 0, "Menge „Alle“: alle Splitter in der Bank (12)");
   check(await anna.evaluate(() => (document.querySelector('.tafel.bank .braster .bfach[data-g="splitter"] b') || {}).textContent === "12"), "Im Bankraster steht die Menge (12, gelb)");
   /* Reiter: Splitter per Rechtsklick „In neuen Reiter“ – oben erscheint Reiter 1 mit dem Bild der Splitter */
@@ -102,9 +102,9 @@ try {
     check(await anna.evaluate(() => document.querySelector(".tafel.bank .bxein").hidden && document.querySelector('.tafel.bank .bmenge[data-m="x"]').textContent === "X (3)" && document.querySelector('.tafel.bank .bmenge[data-m="x"]').classList.contains("an")), "X: Enter übernimmt – Knopf „X (3)“ gewählt, Feld zu");
     await anna.click('.tafel.bank .braster .bfach[data-g="splitter"]'); await anna.waitForTimeout(800);
     check(await inBank(anna, "splitter") === 4 && await imRucksack(anna, "splitter") === 8, `X (3) in der Bank angetippt: 3 abgehoben (Bank ${await inBank(anna, "splitter")}, Rucksack ${await imRucksack(anna, "splitter")})`);
-    await anna.click('.tafel.bank .brucksack .bfach[data-g="splitter"]'); await anna.waitForTimeout(800);
+    await anna.click('#ez-rucksacktab .ifeld.voll[data-g="splitter"]'); await anna.waitForTimeout(800);
     check(await inBank(anna, "splitter") === 7 && await imRucksack(anna, "splitter") === 5, "X (3) im Rucksack angetippt: 3 eingezahlt, ohne erneute Frage");
-    await anna.click('.tafel.bank .brucksack .bfach[data-g="splitter"]', { button: "right" }); await anna.waitForTimeout(300); await anna.click('.ez-aktionen button:has-text("X (3)")'); await anna.waitForTimeout(300);
+    await anna.click('#ez-rucksacktab .ifeld.voll[data-g="splitter"]', { button: "right" }); await anna.waitForTimeout(300); await anna.click('.ez-aktionen button:has-text("X (3)")'); await anna.waitForTimeout(300);
     await anna.fill(".tafel.bank .bxzahl", "2"); await anna.click(".tafel.bank .bxok"); await anna.waitForTimeout(800);
     check(await inBank(anna, "splitter") === 9 && await imRucksack(anna, "splitter") === 3, `Menü „X“: Feld, 2 eingegeben, OK – 2 eingezahlt (Bank ${await inBank(anna, "splitter")})`);
     check(dialoge === 0, `X öffnet keinen Browser-Dialog (prompt) (${dialoge})`); anna.off("dialog", zaehle); }
