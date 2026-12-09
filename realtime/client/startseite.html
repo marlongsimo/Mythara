@@ -8,7 +8,12 @@
        mit allen Angaben. Wer die Adresse im Browser öffnet, sieht diese Seite. Mit ?start bleibt man in jedem Fall hier. */
     (function () {
       try {
-        var q = location.search;
+        var q = location.search, h = /[?&]q=([A-Za-z0-9_-]{1,24})(?=&|#|$)/.exec(q);
+        if (h) { /* Werbelink ?q=<kennung> (Herkunftszählung, Auftrag 09.12.): nur im sessionStorage merken (kein Cookie, nichts von Dritten), einmal je Sitzung als Besuch melden, hier bleiben */
+          var k = h[1].toLowerCase();
+          try { if (sessionStorage.getItem("rift_q") !== k) { sessionStorage.setItem("rift_q", k); var ziel = (window.RIFT_SERVER_ZIEL || "wss://welt.riftmere.de/r1").replace(/^ws/, "http");
+            if (navigator.sendBeacon) navigator.sendBeacon(ziel + "/herkunft", JSON.stringify({ q: k })); } } catch (e) { /* ohne Speicher: nicht zählen */ }
+          q = q.replace(/([?&])q=[^&#]*&?/, "$1").replace(/[?&]$/, ""); history.replaceState(null, "", location.pathname + q + location.hash); if (q.length <= 1) return; }
         if (/[?&]start\b/.test(q)) return;
         var app = matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || navigator.standalone === true;
         if (q.length > 1 || app) location.replace("echtzeit/" + q + location.hash);
