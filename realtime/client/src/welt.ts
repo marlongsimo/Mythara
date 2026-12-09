@@ -148,6 +148,7 @@ async function verbinden() { if (verbindet || ws) return; verbindet = true; /* n
     else if (m.t === "wegstein") window.dispatchEvent(new CustomEvent("ez-wegstein", { detail: m })); /* Wegstein: Antwort des Servers (welt/anschluss.ts) */
     else if (m.t === "schmuck") window.dispatchEvent(new CustomEvent("ez-schmuck", { detail: m }));
     /* Etappe 1: Reise-Schmuck gerieben (welt/anschluss.ts) – „jagd“ steht oben (mit Chat bei Fehler) */
+    else if (m.t === "grotte") window.dispatchEvent(new CustomEvent("ez-grotte", { detail: m })); /* Lichtergrotte (grotte.ts, Etappe 2) */
     else if (m.t === "handwerk") window.dispatchEvent(new CustomEvent("ez-handwerk", { detail: m })); /* Handwerk an den Werkstätten (welt3d/handwerk3d.ts) */
     else if (m.t === "update") { updateLetzt = { ...(m as unknown as UpdateStand), versatz: Number(m.jetzt) - Date.now() }; window.dispatchEvent(new CustomEvent("ez-update", { detail: updateJetzt() })); } /* #209 Update-Countdown (Band: Oberfläche) */
     else if (m.t === "salon") window.dispatchEvent(new CustomEvent("ez-salon", { detail: m })); /* #207 Nias Salon: ok (neues Aussehen) oder nein (Grund) */
@@ -172,6 +173,7 @@ export const bildzeitSenden = (m: object): void => senden(m);
 export function gewaehlteWelt(): string { try { return localStorage.getItem("rift_welt") || "beta"; } catch { return "beta"; } }
 /* Migration 061: Befehle für den Spielstand der Admin-Welt (adminspielstand.ts) über diese Verbindung – der Server prüft Admin und Welt */
 if (typeof window !== "undefined") window.addEventListener("ez-admin-stand-befehl", (e) => { const d = (e as CustomEvent<Record<string, unknown>>).detail; if (d && d.t === "admin_stand") senden(d); });
+if (typeof window !== "undefined") window.addEventListener("ez-grotte-befehl", (e) => { const d = (e as CustomEvent<Record<string, unknown>>).detail; if (d && typeof d.tat === "string") senden({ t: "grotte", ...d }); }); /* Lichtergrotte: Befehle des Fensters (grotte.ts) */
 kanalFabrikSetzen((url) => { const basis = serverAdresse(), s = ws; if (!s || s.readyState !== 1 || kanal || !basis || !url.startsWith(basis + "?")) return null;
   const k = new KanalWs((t) => { if (s.readyState === 1) s.send(t); }, (x) => { if (kanal === x) kanal = null; }, url.slice(basis.length + 1)); kanal = k; return k as unknown as WebSocket; });
 /** Auf die offene Welt-Verbindung warten (höchstens ms) – damit der Kampf als Kanal darüber läuft statt über eine zweite Verbindung */

@@ -231,6 +231,24 @@
    "daten": {
     "text": "Die Bankkiste der Zunft. Was du hier einlegst, liegt auch auf deinem Konto in der Stadt."
    }
+  },
+  {
+   "id": "bohrwurm_kaverne_eingang",
+   "art": "eingang",
+   "ausbau": "etappe2",
+   "x": 8.5,
+   "y": 18.2,
+   "radius": 2,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein frischer Durchbruch in der Wand. Dahinter dröhnt und mahlt etwas Großes durch den Fels.",
+    "tat": "bohrwurm_kaverne_eingang",
+    "knopf": "Hindurchkriechen",
+    "ziel": [
+     12432,
+     9628
+    ]
+   }
   }
  ],
  "senken": [

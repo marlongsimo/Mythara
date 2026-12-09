@@ -19,8 +19,8 @@ const HANDY = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)
 const lamberts = new Map<string, THREE.MeshLambertMaterial>();
 export function lambert(q: THREE.Material, m: THREE.Mesh): THREE.Material {
   const s = q as THREE.MeshStandardMaterial; if (!s || !(s as { isMeshStandardMaterial?: boolean }).isMeshStandardMaterial) return q;
-  const vc = Boolean(m.geometry && m.geometry.getAttribute("color")), k = [s.color.getHexString(), s.map ? s.map.uuid : "", vc ? 1 : 0, s.transparent ? s.opacity : 1, s.alphaTest, s.side].join("|");
-  let l = lamberts.get(k); if (!l) { l = new THREE.MeshLambertMaterial({ color: s.color.clone(), map: s.map, vertexColors: vc, transparent: s.transparent, opacity: s.opacity, alphaTest: s.alphaTest, side: s.side }); l.name = s.name; lamberts.set(k, l); }
+  const vc = Boolean(m.geometry && m.geometry.getAttribute("color")), k = [s.color.getHexString(), s.map ? s.map.uuid : "", vc ? 1 : 0, s.transparent ? s.opacity : 1, s.alphaTest, s.side, s.emissive ? s.emissive.getHexString() : "", s.emissiveIntensity ?? 1, s.emissiveMap ? s.emissiveMap.uuid : ""].join("|");
+  let l = lamberts.get(k); if (!l) { l = new THREE.MeshLambertMaterial({ color: s.color.clone(), map: s.map, vertexColors: vc, transparent: s.transparent, opacity: s.opacity, alphaTest: s.alphaTest, side: s.side, emissive: s.emissive ? s.emissive.clone() : undefined, emissiveIntensity: s.emissiveIntensity, emissiveMap: s.emissiveMap }); l.name = s.name; lamberts.set(k, l); }
   return l; }
 /** Vorwärmen (Leitstelle 02.12., Stocken beim Rennen): eine frisch geladene Vorlage wird erst mit renderer.compileAsync übersetzt (Shader, mit den Lichtern der Szene),
  *  bevor ein Klon in die Welt kommt – sonst übersetzt der Browser beim ersten Zeichnen mitten im Lauf (unter iOS ein spürbarer Hänger). motor.ts / welt3d.ts melden sich an. */

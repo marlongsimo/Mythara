@@ -69,6 +69,8 @@ export type Ereignis =
   | { art: "treffen"; ziel: string; waffe?: "nah" | "fern" | "magie" } /* ein Angriff trifft ein Ziel (Zielscheibe), optional nur mit dieser Kampfart – zählt mit „anzahl“ */
   | { art: "jagd_angenommen" }                             /* Etappe 1: einen Jagdauftrag an einer Tafel angenommen */
   | { art: "jagd_fertig" }                                  /* Etappe 1: einen Jagdauftrag abgeschlossen (zählt mit „anzahl“) */
+  | { art: "grotte_betreten" }                              /* Etappe 2: die Lichtergrotte betreten (Durchgang begonnen) */
+  | { art: "grotte_erfolg" }                                /* Etappe 2: einen Durchgang der Lichtergrotte geschafft */
   | { art: "antwort" };                                      /* nur über eine Dialogantwort (erledige) */
 /** Was dem Motor gemeldet wird (Stelle in Weltfeldern, wo es geschah) */
 export type Meldung = Exclude<Ereignis, { art: "antwort" }> & { x?: number; y?: number };
@@ -116,6 +118,7 @@ export interface Folge {
   /** Gegenstände geben (vor dem Abschluss: Werkzeug, Ersatz – für den Lohn gibt es belohnung) */ geben?: Geben[];
   /** Gegenstände nehmen (fehlt einer, geht die Antwort nicht) */ nehmen?: { g: string; n?: number }[];
   /** wenn geben nichts zu geben hatte: diese Zeilen statt zeilen */ nichtsZuGeben?: Text[];
+  /** öffnet nach dem Gespräch ein Fenster im Browser (Lichtergrotte: „grotte“, Etappe 2) */ oeffne?: string;
   /** Figur wird Gegner (E3, Tjark): an ihrer Stelle erscheint dieser Gegner (config.ts) und greift den Spieler an; er kehrt nach dem Kampf nicht wieder.
    *  Die Figur tritt im Browser so lange beiseite (ANGRIFF_FIGUR_MS). Sein Tod meldet „erlegen“ wie jeder Gegner */ angriff?: string;
 }
@@ -358,7 +361,7 @@ function passt(e: Ereignis, m: Meldung): boolean { if (e.art !== m.art) return f
     case "betreten": return (!e.region || e.region === (m as typeof e).region) && nah(e.bei);
     case "benutzen": return e.g === (m as typeof e).g && e.ziel === (m as typeof e).ziel;
     case "treffen": return e.ziel === (m as typeof e).ziel && (!e.waffe || e.waffe === (m as typeof e).waffe);
-    case "jagd_angenommen": case "jagd_fertig": return true;
+    case "jagd_angenommen": case "jagd_fertig": case "grotte_betreten": case "grotte_erfolg": return true;
     default: return false; } }
 /** Etwas ist geschehen: neuer Stand (oder derselbe). Schritte mit „anzahl“ zählen mit. */
 export function ereignis(q: QuestDef, s: string, m: Meldung): string { let l = lage(q, s); if (l.phase !== "laeuft") return s; const zs = zaehlSchritte(q);

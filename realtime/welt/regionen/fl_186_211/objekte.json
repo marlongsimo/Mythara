@@ -1618,5 +1618,6 @@
  {"id":"vd_fl_186_211_k65","objekt":"wegrand_heuhaufen","x":305,"y":410.5},
  {"id":"vd_fl_186_211_k66","objekt":"wegrand_heuhaufen","x":300,"y":422},
  {"id":"vd_fl_186_211_k67","objekt":"wegrand_brunnen_feld","x":293.7,"y":438.5},
- {"id":"vd_fl_186_211_k68","objekt":"wegrand_heuhaufen","x":306.5,"y":436,"spiegeln":true}
+ {"id":"vd_fl_186_211_k68","objekt":"wegrand_heuhaufen","x":306.5,"y":436,"spiegeln":true},
+ {"id":"kernbaum_hain_schild","objekt":"welt_wegweiser_01","x":462.5,"y":263.5,"ausbau":"etappe2"}
 ]

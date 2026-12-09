@@ -8,3 +8,7 @@ export const ETAPPE2_AN = false;
 export const SKILLINGBOSSE_AN = false;
 /** Ein Teil der Etappe an? env: Wert der Server-Umgebung ("an"/"aus"/leer) */
 export const etappe2An = (env?: string, standard = ETAPPE2_AN): boolean => (env === "an" ? true : env === "aus" ? false : standard);
+/** Etappe 2: Lohn, der zu bestehenden Quests dazukommt – nur für Spieler in Welten mit Etappe 2 (server/src/questmotor.ts; in den anderen Welten bleibt der Lohn wie er war) */
+export const ETAPPE2_QUESTLOHN: Record<string, { g: string; n?: number }[]> = {
+  kielmund_brief_des_ratsherrn: [{ g: "fuesse_leichtigkeit" }], /* Schuhe der Leichtigkeit (KANON 03.12.) */
+};

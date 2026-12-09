@@ -159,6 +159,49 @@
    "daten": {
     "text": "Bettlerschrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
    }
+  },
+  {
+   "id": "lichtergrotte_eingang",
+   "art": "eingang",
+   "ausbau": "etappe2",
+   "x": 103,
+   "y": 71.2,
+   "radius": 2,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Lichtergrotte. Aus dem Spalt im Fels dringt ein stilles, blaues Leuchten.",
+    "tat": "lichtergrotte_eingang",
+    "knopf": "Hineingehen",
+    "ziel": [
+     12336,
+     9621
+    ]
+   }
+  },
+  {
+   "id": "lichtergrotte_lichtkiste",
+   "art": "lesen",
+   "ausbau": "etappe2",
+   "x": 99.5,
+   "y": 74.19999999999982,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "art": "lichtkiste",
+    "text": "Die Lichtkiste."
+   }
+  },
+  {
+   "id": "lichtergrotte_bankkiste",
+   "art": "lesen",
+   "ausbau": "etappe2",
+   "x": 97.5,
+   "y": 74.39999999999964,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Bankkiste an der Lichtergrotte. Was du hier einlegst, liegt auf deinem Konto."
+   }
   }
  ],
  "ausgaenge": [],

@@ -6,7 +6,9 @@
  * Belohnung: erst nachdem rpg_held_quest_abschluss den ersten Abschluss bestätigt hat (true) – Splitter und Gegenstände nie doppelt.
  */
 import { istVirtuell } from "./adminstand";
-import { weltVonKennung } from "../../shared/etappen";
+import { weltVonKennung, etappeFuer } from "../../shared/etappen";
+import { ETAPPE2_QUESTLOHN } from "../../shared/etappe2";
+import { LICHTER_WISSEN } from "../../shared/quest_lichtergrotte";
 import { jagdAn } from "../../shared/jagd";
 import { FUER_DIE_WACHT } from "../../shared/quest_jagd";
 import { statZaehlen } from "./statistik";
@@ -41,7 +43,8 @@ export function staendeLaden(nutzer: string, quests: Record<string, { s?: string
   staende.set(nutzer, m); if (sb) sbJe.set(nutzer, sb); }
 export const staendeGeladen = (nutzer: string): boolean => staende.has(nutzer);
 /** Etappen je Welt: „Für die Wacht“ (Jagd, Etappe 1) gibt es nur, wo die Jagd an ist – sonst bietet niemand sie an und nichts zählt für sie */
-const questsFuer = (nutzer: string): typeof QUESTS => (jagdAn(process.env.JAGD, weltVonKennung(nutzer)) ? QUESTS : QUESTS.filter((q) => q.id !== FUER_DIE_WACHT));
+const questsFuer = (nutzer: string): typeof QUESTS => { const jagd = jagdAn(process.env.JAGD, weltVonKennung(nutzer)), e2 = etappeFuer(2, nutzer);
+  return jagd && e2 ? QUESTS : QUESTS.filter((q) => (jagd || q.id !== FUER_DIE_WACHT) && (e2 || q.id !== LICHTER_WISSEN)); }; /* Etappe 2 je Welt: „Was die Lichter wissen“ nur, wo Etappe 2 an ist */
 /** Admin-Welt (Migration 061): Queststände aus dem Speicher nehmen – beim nächsten Laden kommen sie neu aus dem Stand */
 export const staendeVergessen = (nutzer: string): void => { staende.delete(nutzer); };
 
@@ -99,7 +102,7 @@ const offen = new Map<string, { q: string; npc: string }>();
 const angriffe = new Map<string, { art: string; x: number; y: number }[]>();
 /** Wartende Angriffe dieses Spielers (Weltfelder) – danach leer */
 export function angriffeHolen(nutzer: string): { art: string; x: number; y: number }[] { const L = angriffe.get(nutzer); if (!L) return []; angriffe.delete(nutzer); return L; }
-export interface MotorAntwort { dialog?: QB.Dialog; zeilen?: QB.Zeile[]; ende?: boolean; fehler?: string; /** Kampf-XP (der Browser trägt sie nach) */ belohnung?: NonNullable<QB.Belohnung["xp"]>; splitter?: number; /** ein Teil des Lohns liegt am Boden */ amBoden?: boolean; /** Questpunkte für diesen Abschluss */ punkte?: number; /** #77: abgeschlossen, der Lohn dieser Quest wartet aufs Abholen */ abholen?: string; /** Folge.angriff: diese Figur ist jetzt ein Gegner (der Browser lässt sie beiseite treten) */ angriff?: string }
+export interface MotorAntwort { /** Folge.oeffne: der Browser öffnet dieses Fenster */ oeffne?: string; dialog?: QB.Dialog; zeilen?: QB.Zeile[]; ende?: boolean; fehler?: string; /** Kampf-XP (der Browser trägt sie nach) */ belohnung?: NonNullable<QB.Belohnung["xp"]>; splitter?: number; /** ein Teil des Lohns liegt am Boden */ amBoden?: boolean; /** Questpunkte für diesen Abschluss */ punkte?: number; /** #77: abgeschlossen, der Lohn dieser Quest wartet aufs Abholen */ abholen?: string; /** Folge.angriff: diese Figur ist jetzt ein Gegner (der Browser lässt sie beiseite treten) */ angriff?: string }
 /** Gehört die Figur zu einer Quest des Baukastens? */
 export const figurDa = (id: string): boolean => QUESTS.some((q) => q.figuren.some((f) => f.id === id));
 export function motorReden(sb: Sb, nutzer: string, id: string, wx: number | undefined, wy: number | undefined): MotorAntwort {
@@ -143,6 +146,7 @@ export async function motorAntworten(sb: Sb, nutzer: string, id: string, a: stri
     const F0 = q.figuren.find((x) => x.id === o.npc)!, bx = wo && Number.isFinite(wo.x) ? wo.x! : F0.x, by = wo && Number.isFinite(wo.y) ? wo.y! : F0.y; let boden = 0;
     const rein = (g: string, n: number): number => { const k0 = aufnehmen(sb, nutzer, g, n); if (k0 >= n) return n; if (bodenDazu(weltRegionBei(bx, by), bx, by, g, n - k0, nutzer, QUESTLOHN)) { boden += n - k0; return n; } return k0; }; /* #305: nur zählen, was wirklich ankam */
     const r = geben(sb, nutzer, f.geben || [], k, rein); if (r.fehler) return { fehler: r.fehler }; neu = r.neu; if (boden) aus.amBoden = true;
+    if (f.oeffne) aus.oeffne = f.oeffne;
     if (f.angriff) { const F1 = q.figuren.find((x) => x.id === o.npc)!; angriffe.set(nutzer, [...(angriffe.get(nutzer) || []), { art: f.angriff, x: F1.x, y: F1.y }]); aus.angriff = F1.id; }
     const n = QB.nachFolge(q, s, f); if (n !== s) await setzen(sb, nutzer, q, n); }
   let zeilen = QB.folgeZeilen(q, o.npc, qStand(nutzer, q.id), f.geben && f.geben.length && !neu.length && f.nichtsZuGeben ? f.nichtsZuGeben : f.zeilen);
@@ -172,6 +176,7 @@ export async function motorAbholen(sb: Sb, nutzer: string, id: string, wo?: { x?
     let boden = 0; const lohn = lohnGeber(sb, nutzer, bx, by, (n) => { boden += n; }), aus: MotorAbgeholt = { abgeholt: q.id, gegenstaende: [] };
     if (B.splitter) aus.splitter = lohn("splitter", B.splitter);
     for (const G of [...(B.gegenstaende || []), ...(gewaehlt ? QB.wahlTeile(gewaehlt) : [])]) { lohn(G.g, G.n || 1); aus.gegenstaende!.push(GEGENSTAENDE[G.g] ? GEGENSTAENDE[G.g].name : G.g); }
+    if (etappeFuer(2, nutzer)) for (const G of ETAPPE2_QUESTLOHN[q.id] || []) { lohn(G.g, G.n || 1); aus.gegenstaende!.push(GEGENSTAENDE[G.g] ? GEGENSTAENDE[G.g].name : G.g); } /* Etappe 2: zusätzlicher Lohn nur in Welten mit Etappe 2 */
     if (gewaehlt) aus.gewaehlt = QB.wahlKennung(gewaehlt);
     if (Object.values(X).some((v) => v)) { aus.belohnung = X; try { xpGutschrift(nutzer, X); } catch (e) { console.error("Quest-XP live:", (e as Error).message); } }
     for (const [b, n] of Object.entries(B.berufe || {})) if (n > 0) berufXpDazu(sb, nutzer, b, Math.min(QB.LOHN_JE_SKILL, n)); /* dieselbe Grenze wie in der Datenbank (Migration 051) */

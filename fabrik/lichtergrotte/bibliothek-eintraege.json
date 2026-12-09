@@ -1,0 +1,817 @@
+{
+ "hinweis": "Bibliothekseinträge für realtime/welt/bibliothek/objekte.json (Welt trägt sie ein; nicht platziert). Modelle in Feldern (Held = 2,0), Maßstab 1.",
+ "objekte": [
+  {
+   "id": "lg_seelenlicht_irrlicht",
+   "name": "Irrlicht",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_lg_seelenlicht_irrlicht.webp",
+   "groesse": [
+    139,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/seelenlicht_irrlicht.glb",
+    "wind": 0.02,
+    "fest": false,
+    "schweben": {
+     "hoehe": 0.55,
+     "hub": 0.26,
+     "takt": 2.6,
+     "pendel": 0.45
+    }
+   }
+  },
+  {
+   "id": "lg_kristall_irrlicht",
+   "name": "Kristall (Irrlicht)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_lg_kristall_irrlicht.webp",
+   "groesse": [
+    96,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/kristall_irrlicht.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "lg_seelenlicht_nebellicht",
+   "name": "Nebellicht",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_lg_seelenlicht_nebellicht.webp",
+   "groesse": [
+    156,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/seelenlicht_nebellicht.glb",
+    "wind": 0.02,
+    "fest": false,
+    "schweben": {
+     "hoehe": 0.55,
+     "hub": 0.2,
+     "takt": 3.8,
+     "pendel": 0.45
+    }
+   }
+  },
+  {
+   "id": "lg_seelenlicht_nebellicht_gesperrt",
+   "name": "Nebellicht (gesperrt)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_lg_seelenlicht_nebellicht_gesperrt.webp",
+   "groesse": [
+    121,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/seelenlicht_nebellicht_gesperrt.glb",
+    "wind": 0.02,
+    "fest": false,
+    "schweben": {
+     "hoehe": 0.55,
+     "hub": 0.2,
+     "takt": 3.8,
+     "pendel": 0.45
+    }
+   }
+  },
+  {
+   "id": "lg_kristall_nebellicht",
+   "name": "Kristall (Nebellicht)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_lg_kristall_nebellicht.webp",
+   "groesse": [
+    88,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/kristall_nebellicht.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "lg_seelenlicht_mondlicht",
+   "name": "Mondlicht",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_lg_seelenlicht_mondlicht.webp",
+   "groesse": [
+    180,
+    174
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/seelenlicht_mondlicht.glb",
+    "wind": 0.02,
+    "fest": false,
+    "schweben": {
+     "hoehe": 0.55,
+     "hub": 0.22,
+     "takt": 3.2,
+     "pendel": 0.45
+    }
+   }
+  },
+  {
+   "id": "lg_seelenlicht_mondlicht_gesperrt",
+   "name": "Mondlicht (gesperrt)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_lg_seelenlicht_mondlicht_gesperrt.webp",
+   "groesse": [
+    130,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/seelenlicht_mondlicht_gesperrt.glb",
+    "wind": 0.02,
+    "fest": false,
+    "schweben": {
+     "hoehe": 0.55,
+     "hub": 0.22,
+     "takt": 3.2,
+     "pendel": 0.45
+    }
+   }
+  },
+  {
+   "id": "lg_kristall_mondlicht",
+   "name": "Kristall (Mondlicht)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_lg_kristall_mondlicht.webp",
+   "groesse": [
+    82,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/kristall_mondlicht.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "lg_seelenlicht_sternlicht",
+   "name": "Sternlicht",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_lg_seelenlicht_sternlicht.webp",
+   "groesse": [
+    172,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/seelenlicht_sternlicht.glb",
+    "wind": 0.02,
+    "fest": false,
+    "schweben": {
+     "hoehe": 0.55,
+     "hub": 0.18,
+     "takt": 4.4,
+     "pendel": 0.45
+    }
+   }
+  },
+  {
+   "id": "lg_seelenlicht_sternlicht_gesperrt",
+   "name": "Sternlicht (gesperrt)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_lg_seelenlicht_sternlicht_gesperrt.webp",
+   "groesse": [
+    135,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/seelenlicht_sternlicht_gesperrt.glb",
+    "wind": 0.02,
+    "fest": false,
+    "schweben": {
+     "hoehe": 0.55,
+     "hub": 0.18,
+     "takt": 4.4,
+     "pendel": 0.45
+    }
+   }
+  },
+  {
+   "id": "lg_kristall_sternlicht",
+   "name": "Kristall (Sternlicht)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_lg_kristall_sternlicht.webp",
+   "groesse": [
+    77,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/kristall_sternlicht.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "lg_laterne_hell",
+   "name": "Laterne hell",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_lg_laterne_hell.webp",
+   "groesse": [
+    50,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.2
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/laterne_hell.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "lg_laterne_schwach",
+   "name": "Laterne schwach",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_lg_laterne_schwach.webp",
+   "groesse": [
+    50,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.2
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/laterne_schwach.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "lg_laterne_aus",
+   "name": "Laterne aus",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_lg_laterne_aus.webp",
+   "groesse": [
+    50,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.2
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/laterne_aus.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "lg_bindestein_dunkel",
+   "name": "Bindestein dunkel",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_lg_bindestein_dunkel.webp",
+   "groesse": [
+    104,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.5
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/bindestein_dunkel.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "lg_bindestein_glimmt",
+   "name": "Bindestein glimmt",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_lg_bindestein_glimmt.webp",
+   "groesse": [
+    101,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.5
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/bindestein_glimmt.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "lg_bindestein_hell",
+   "name": "Bindestein hell",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_lg_bindestein_hell.webp",
+   "groesse": [
+    95,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.5
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/bindestein_hell.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "lg_lichtmarke",
+   "name": "Lichtmarke",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/wz_lg_lichtmarke.webp",
+   "groesse": [
+    164,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/lichtmarke.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "lg_irrwisch",
+   "name": "Irrwisch",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_lg_irrwisch.webp",
+   "groesse": [
+    150,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/irrwisch.glb",
+    "wind": 0,
+    "fest": false,
+    "schweben": {
+     "hoehe": 0.6,
+     "hub": 0.2,
+     "takt": 4.0,
+     "pendel": 0.3
+    }
+   }
+  },
+  {
+   "id": "lg_lichtkiste",
+   "name": "Lichtkiste",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_lg_lichtkiste.webp",
+   "groesse": [
+    159,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -0.5,
+    "y": -0.33,
+    "b": 1.0,
+    "h": 0.66
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/lichtkiste.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "lg_fels_klein",
+   "name": "Fels (klein)",
+   "kategorie": "fels",
+   "bild": "img/welt/stil/wz_lg_fels_klein.webp",
+   "groesse": [
+    180,
+    92
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.3
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/fels_klein.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "lg_fels_mittel",
+   "name": "Fels (mittel)",
+   "kategorie": "fels",
+   "bild": "img/welt/stil/wz_lg_fels_mittel.webp",
+   "groesse": [
+    180,
+    88
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.55
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/fels_mittel.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "lg_fels_gross",
+   "name": "Fels (gross)",
+   "kategorie": "fels",
+   "bild": "img/welt/stil/wz_lg_fels_gross.webp",
+   "groesse": [
+    180,
+    106
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 1.0
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/fels_gross.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "lg_moos",
+   "name": "Moos",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/wz_lg_moos.webp",
+   "groesse": [
+    180,
+    41
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/moos.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "lg_pilz_klein",
+   "name": "Leuchtpilz (klein)",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/wz_lg_pilz_klein.webp",
+   "groesse": [
+    171,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/pilz_klein.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "lg_pilz_gruppe",
+   "name": "Leuchtpilz (gruppe)",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/wz_lg_pilz_gruppe.webp",
+   "groesse": [
+    180,
+    135
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/pilz_gruppe.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "lg_pilz_gross",
+   "name": "Leuchtpilz (gross)",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/wz_lg_pilz_gross.webp",
+   "groesse": [
+    171,
+    180
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.25
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/pilz_gross.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "lg_lichtschweif",
+   "name": "Lichtschweif",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/wz_lg_lichtschweif.webp",
+   "groesse": [
+    125,
+    61
+   ],
+   "anker": [
+    0.5,
+    0.99
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren (Cloud), Lichtergrotte Etappe 2; fabrik/lichtergrotte/modelle.mjs",
+   "modell3d": {
+    "url": "img/objekte3d/lichtergrotte/lichtschweif.glb",
+    "wind": 0,
+    "fest": true
+   }
+  }
+ ]
+}

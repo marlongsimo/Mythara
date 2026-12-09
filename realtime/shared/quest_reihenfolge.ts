@@ -17,7 +17,7 @@ export const EMPFOHLEN: string[] = [
   "kielmund_brief_des_ratsherrn", "kielmund_kiel_auf_stapel", "kueste_das_leuchtfeuer",
   "erlengrund_der_graupelz", "nordwald_hartwigs_eibenbogen", "weidenhain_der_stab_der_linde",
   /* Raben-Trilogie (Heldenlevel 30) und das Wrack */
-  "rabenmoor_schwarze_federn", "aschenwerth_gesang_der_spiralsteine", "rabengrund_der_oberste", "kueste_was_das_wrack_verschweigt",
+  "rabenmoor_schwarze_federn", "rabenmoor_was_die_lichter_wissen" /* Etappe 2: Lichtergrotte */, "aschenwerth_gesang_der_spiralsteine", "rabengrund_der_oberste", "kueste_was_das_wrack_verschweigt",
   /* Graufurt, Ostufer, Grauwacht (Heldenlevel 35–45) */
   "graufurt_die_faehrkette", "graufurt_wels_im_trueben", "ostufer_das_gruene_licht", "festland_karte_des_boten", "grauwacht_der_weg", "heidrast_mettes_schafe",
   "pechtann_drei_wildschweine", "pechtann_die_verlorenen_harzeimer", "grauwacht_ruhelose_graeber", "grauwacht_die_glocke",

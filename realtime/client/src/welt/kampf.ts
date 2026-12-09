@@ -141,6 +141,8 @@ export class WeltKampf {
     window.addEventListener("ez-film-befehl", film); this.v1Weg.push(() => window.removeEventListener("ez-film-befehl", film));
     /* Etappe 2 Spezialangriff: die Oberfläche schickt „ez-spezial“ { an } (Knopf markiert den nächsten Angriff bzw. nimmt die Markierung zurück) */
     const spezial = (e: Event) => { if (!this.vorbei) n.sende({ t: "spezial", an: Boolean((e as CustomEvent<{ an?: boolean }>).detail && (e as CustomEvent<{ an?: boolean }>).detail.an) } as unknown as Parameters<Netz["sende"]>[0]); };
+    const schlag = (e: Event) => { if (!this.vorbei) n.sende({ t: "arbeit", beruf: (e as CustomEvent<{ beruf?: string }>).detail && (e as CustomEvent<{ beruf?: string }>).detail.beruf } as never); }; /* Etappe 2: ein Schlag für die Berufsphase – Level und Werkzeug prüft der Server */
+    window.addEventListener("ez-arbeit-schlag", schlag); this.v1Weg.push(() => window.removeEventListener("ez-arbeit-schlag", schlag));
     window.addEventListener("ez-spezial", spezial); this.v1Weg.push(() => window.removeEventListener("ez-spezial", spezial));
     const stil = () => { if (this.vorbei) return; n.sende({ t: "auto", an: autoLesen() } as unknown as Parameters<Netz["sende"]>[0]); /* Autoangriff an/aus */
       if (n.art === "server") n.sende({ t: "stil", stil: stilJetzt() } as unknown as Parameters<Netz["sende"]>[0]); else hoer(); };
@@ -214,6 +216,7 @@ export class WeltKampf {
     else if ((ev as unknown as { a: string }).a === "spezial") this.spezialZeigen(ev as unknown as { id: number; s: string; anim?: string; z?: number }); /* Etappe 1: Spezialangriff – Bewegung und Effekt (nur die 3D-Welt zeigt sie) */
     else if (ev.a === "ansage") { this.ansageZeigen(ev.felder, ev.t); zahl(ev.id, ev.name + "!", "#ff7a5a"); this.bewegung(ev.id, ev.b || "rundumschlag", ev.t); } /* #160: eigene Bewegung der Ansage (stampfen, werfen, sturzflug, nova) */ /* Boss-Baukasten: die Felder leuchten, bevor es zuschlägt */
     else if (ev.a === "bossphase") { if (ev.text) zahl(ev.id, ev.text, "#ffb27a"); this.bewegung(ev.id, "ruf"); }
+    else if (ev.a === "aufgabe") { if (ev.text) zahl(ev.id, ev.text, "#9fe8a0"); window.dispatchEvent(new CustomEvent("ez-arbeit", { detail: { id: ev.id, rest: ev.rest, beruf: ev.beruf } })); } /* Etappe 2: Berufsphase eines Skilling-Bosses (arbeitknopf.ts) */
     else if (ev.a === "trinken") { zahl(ev.id, ev.text || "heilt sich", "#7dff9a"); this.bewegung(ev.id, "trinken"); }
     else if (ev.a === "schweben") { zahl(ev.id, "erhebt sich!", "#b9a7ff"); this.bewegung(ev.id, "abheben"); this.bossFlug(ev.id, true); } else if (ev.a === "landen") { zahl(ev.id, ev.text || "landet", "#b9a7ff"); this.bewegung(ev.id, "landen"); this.bossFlug(ev.id, false); } /* #160: Sturmschwinge landet (letztes Bild bleibt) */ /* Schweben (#49): Flugbild macht die Oberfläche */
     else if (ev.a === "stil") { if (ev.text || ev.name) zahl(ev.id, ev.text || ev.name!, "#ffb27a"); this.stil(ev.id, ev.nr); }

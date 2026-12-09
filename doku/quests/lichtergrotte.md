@@ -3,7 +3,7 @@
 Rolle Quests, 07.12.2026. Grundlage: `doku/konzepte/splitterbinden-minispiel.md`, `doku/konzepte/etappe2-werte.md`.
 
 - **Daten:** `realtime/shared/quest_lichtergrotte.ts` (`LICHTERHUETER`).
-- **Figur:** Liam der Weise, Kennung `lichterhueter_liam`, Modell vorläufig `npc.wanderer`, vor der Grotte am Rand des Rabenmoors. Den Platz legt Welt fest.
+- **Figur:** Liam der Weise, Kennung `lichterhueter_liam`, Modell vorläufig `npc.liam`, vor der Grotte am Rand des Rabenmoors. Den Platz legt Welt fest.
 - **Ton:** alt, freundlich, leise; nennt jeden „Kind“. Hütet die Grotte seit dem Himmelsriss.
 - **Lore:** Seelenlichter sind Seelen, die nach dem Zerbrechen des Seelensterns ihren Weg verloren haben. Wer sie bindet, trägt sie ein Stück weiter zur Ruhe (Lore-Kern).
 

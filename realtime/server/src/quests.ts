@@ -4,6 +4,7 @@
  * Der Server führt den Stand je Spieler, prüft jede Antwort, schickt Dialoge nur an den, der spricht, und bucht den Abschluss genau einmal.
  * Ohne Migration 045 (Spalte fehlt): Stand nur im Arbeitsspeicher, Speichern scheitert mit Meldung im Log – das Spiel läuft weiter.
  */
+import { etappeFuer } from "../../shared/etappen";
 import { istVirtuell } from "./adminstand";
 import { statZaehlen } from "./statistik";
 import { QUESTS, zielscheibeFrei as zielscheibeFreiB } from "../../shared/quests";
@@ -71,7 +72,7 @@ export function getroffen(nutzer: string, ziel: string, waffe: string): void { c
 /** Darf der Spieler an der Zielscheibe üben? Schalter „zielscheibe_frei“ oder ein Questschritt, der Treffer verlangt */
 export function zielscheibeFrei(nutzer: string): boolean { return zielscheibeFreiB((id) => questStand(nutzer, id)); }
 /** Weltzustand je Spieler (QuestDef.schalter) */
-export const schalter = (nutzer: string, id: string): boolean => schalterAn(nutzer, id);
+export const schalter = (nutzer: string, id: string): boolean => (id === "etappe2_arena" ? etappeFuer(2, nutzer) : schalterAn(nutzer, id)); /* „etappe2_arena“: Etappe 2 in der Welt des Spielers (Arenen der Skilling-Bosse, shared/bosse.ts) */
 /** Region betreten / Stelle erreicht (welt.ts) */
 const BETRETEN = QUESTS.some((q) => q.schritte.some((x) => x.ereignis.art === "betreten"));
 export function betreten(nutzer: string, region: string, wx: number, wy: number): void { if (!BETRETEN) return; const sb = sbJe.get(nutzer); if (sb) motorEreignis(sb, nutzer, { art: "betreten", region, x: wx, y: wy }); }

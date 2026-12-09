@@ -425,7 +425,10 @@ const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string;
   tundraelch: { datei: "tundraelch3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 },
   frostwolf: { datei: "frostwolf3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 },
   eisgolem: { datei: "eisgolem3d", angriff: "faustschlag", ersatz: "gegner.bandit.v003", mass: 2.0 },
-  drakling: { datei: "drakling3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 } /* Bodengegner (Figuren 7cd8342fd) */ }; /* Zielscheibe (Phase 2): festes Modell in Metern, ohne Bewegungen (fabrik/waldland_dinge.py) */ /* Kuh in echter Größe (Modell in Metern), wie der Mooshocker */
+  drakling: { datei: "drakling3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 } /* Bodengegner (Figuren 7cd8342fd) */,
+  /* Etappe 2: Skilling-Bosse (Figuren 9dbff2fa5; LIESMICH: Kernbaum 6,3 m, Steinbohrer 3,4 m – im Spiel wie die Hüter etwa doppelt so groß wie die Grundgröße, Feinabstimmung nach Sicht) */
+  kernbaum: { datei: "kranker_kernbaum3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0, modellHoehe: 3.15 },
+  bohrwurm: { datei: "steinbohrer3d", angriff: "bohrstoss", ersatz: "gegner.bandit.v003", mass: 2.0, modellHoehe: 1.7 } /* „Der Steinbohrer“ (intern bohrwurm) */ }; /* Zielscheibe (Phase 2): festes Modell in Metern, ohne Bewegungen (fabrik/waldland_dinge.py) */ /* Kuh in echter Größe (Modell in Metern), wie der Mooshocker */
 /** #139: die Modelldatei einer Gegnerart (für das Vorladen beim Einloggen) – oder undefined */
 /** Meshy-Modelle (08.12.): Turmwächter und Grabwächter, bemalt und geriggt – vorerst nur in Riftmere Admin, die normalen Welten behalten ihr Modell, bis Julian sie freigibt */
 const MESHY_ADMIN: Record<string, string> = { turmwaechter: "turmwaechter3d_meshy", grabwaechter: "grabwaechter3d_meshy" };

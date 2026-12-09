@@ -129,6 +129,11 @@ TESTS=(
   laeden-staedte-welt
   gehraster
   bindestein-laden
+  lichtergrotte
+  lichtergrotte-server
+  etappe2-schuhe
+  etappe2-bossteile
+  etappe2-skillingboss
   werkstatt-modelle
   boss-saeulen
   fach-luecke-welt

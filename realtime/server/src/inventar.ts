@@ -21,6 +21,7 @@ import type { LadungArt } from "../../shared/gegenstaende";
 import { TOD, todAufteilen, type TodArt, type TodPlatz } from "../../shared/tod";
 import { Wirkung, wirkungenPruefen, wirkungenAktiv, wirkungDazu } from "../../shared/wirkungen";
 import { LADBAR, LADUNG_MAX, LADUNG_MAX_KERN, KERN_MERKER, WAFFE_LADEN, WAFFE_LADUNG_MAX } from "../../shared/splitterbinden";
+import { aktiveSets } from "../../shared/gegenstaende";
 import { GEGENSTAENDE, Platz, PLAETZE, ALLE_PLAETZE, RUCKSACK_PLAETZE, startAusruestung, Fach, fachG, fachN, fachD, Daten, datenPruefen, datenGleich, geladen, ablegbar, handelbar, anzeigeName } from "../../shared/gegenstaende";
 import { berufeUmstellen, UMSTELLUNG_SCHMIEDEN } from "../../shared/berufe";
 import { Startwaffe } from "../../shared/aussehen";
@@ -30,7 +31,7 @@ import { lagerscheinAn, SCHEIN_MAX, istSchein, scheinMoeglich } from "../../shar
 import { REISE_SCHMUCK, reiseRest, reiseDaten, reiseErlaubt } from "../../shared/schmuck";
 import { jagdStandPruefen, type JagdStand } from "../../shared/jagd";
 /** Etappe 1: Plätze, die man belegen darf – die sichtbaren, dazu Hals und Ring mit dem Schalter (Server-Umgebung SCHMUCK=an zum Testen); Hände und Füße noch nicht */
-const platzOffen = (p: Platz, nutzer: string): boolean => (p === "hals" || p === "ring" ? teilAn(1, process.env.SCHMUCK, weltVonKennung(nutzer)) : PLAETZE.some((x) => x.id === p)); /* Etappen je Welt */ /* Etappe 1: Hals und Ring nach dem Schalter (Server-Umgebung SCHMUCK=an/aus schlägt ETAPPE1_AN) */
+const platzOffen = (p: Platz, nutzer: string): boolean => (p === "hals" || p === "ring" ? teilAn(1, process.env.SCHMUCK, weltVonKennung(nutzer)) : p === "haende" || p === "fuesse" ? etappeFuer(2, nutzer) : PLAETZE.some((x) => x.id === p)); /* Etappen je Welt */ /* Etappe 1: Hals und Ring nach dem Schalter (Server-Umgebung SCHMUCK=an/aus schlägt ETAPPE1_AN) */
 
 type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
 export interface Inv { angelegt: Partial<Record<Platz, string>>; /** Daten der angelegten Exemplare (Phase 5a: Ladungen der Waffe, gebunden) */ angelegtD?: Partial<Record<Platz, Daten>>; /** #220: immer RUCKSACK_PLAETZE Fächer, leer = null */ rucksack: (Fach | null)[]; v?: number; /** Bank (shared/bank.ts): [Gegenstand, Menge, Daten?] – stapelt bei gleichen Daten */ bank?: BankFach[]; /** Reiter der Bank: Gegenstand → 1 … BANK_REITER (fehlt = ohne Reiter) */ bankTabs?: Record<string, number>; /** #117: Platzhalter an – wer alles abhebt, behält das Feld (Menge 0) */ bankPlatzhalter?: boolean; /** XP der Berufe (Holzfällerei …), nur der Server schreibt */ berufe?: Record<string, number>; /** Ladungen (shared/splitterbinden.ts): Gegenstand → Zahl, z. B. { wegstein: 10 } – nicht am Gegenstand, damit Stapel und Bank einfach bleiben */ ladungen?: Record<string, number>; /** laufende Wirkungen (shared/wirkungen.ts, Phase 3b) */ wirkungen?: Wirkung[]; /** einmalige Umstellungen, die schon geschehen sind (shared/berufe.ts) */ merker?: string[];
@@ -134,6 +135,11 @@ export function heldAngaben(nutzer: string): { heldAm?: string; warInWelt: boole
 /** Admin-Welt (Migration 061): Inventar aus dem Speicher nehmen – gibt den aktuellen Stand zurück (ohne zu sichern); beim nächsten inventarLaden kommt es neu aus dem Stand */
 export function inventarVergessen(nutzer: string): Inv | null { const e = je.get(nutzer); if (!e) return null; if (e.uhr) clearTimeout(e.uhr); je.delete(nutzer); return e.inv; }
 /** Das geladene Inventar (Kopie) oder null */
+/** Etappe 2 (Skilling-Bosse): Vorteil der angelegten Teile im Beruf – xpMal: je Teil +0,5 % XP; stufen: unsichtbare Stufen mit dem ganzen Set (nur beim Schlag). Nur in Welten mit Etappe 2 */
+export function berufVorteil(nutzer: string, beruf: string): { xpMal: number; stufen: number } {
+  const e = je.get(nutzer); if (!e || !etappeFuer(2, nutzer)) return { xpMal: 1, stufen: 0 }; const ids = Object.values(e.inv.angelegt) as string[];
+  const anteil = ids.reduce((a, id) => a + (GEGENSTAENDE[id] && GEGENSTAENDE[id].berufXp && GEGENSTAENDE[id].berufXp!.beruf === beruf ? GEGENSTAENDE[id].berufXp!.anteil : 0), 0);
+  return { xpMal: 1 + anteil, stufen: aktiveSets(ids).reduce((a, st) => a + (st.berufStufen && st.berufStufen.beruf === beruf ? st.berufStufen.plus : 0), 0) }; }
 export function inventarVon(nutzer: string): Inv | null { const e = je.get(nutzer); return e ? kopie(e.inv) : null; }
 /** Bei jeder Änderung Bescheid bekommen (Welt-Verbindung schickt es dem Browser, das Kampfgebiet setzt die Kampfwerte neu). Zurück: abmelden */
 export function inventarHoeren(nutzer: string, f: (inv: Inv) => void): () => void { const e = je.get(nutzer); if (!e) return () => {}; e.hoerer.add(f); return () => { e.hoerer.delete(f); }; }
@@ -199,6 +205,7 @@ export function aufnehmen(sb: Sb, nutzer: string, g: string, n: number, melden =
 /** Bedingungen für Drop-Rolls (config.ts MonsterDef.drops nur), eingetragen von den Quests: „einsteigerquest“ – Quest 01 läuft (quests.ts) */
 export const BEDINGUNGEN = new Map<string, (nutzer: string) => boolean>();
 BEDINGUNGEN.set("etappe1", (nutzer) => etappeFuer(1, nutzer)); /* Etappen je Welt: Etappe-1-Beute (config.ts „nur: etappe1“) nur, wo Etappe 1 an ist */
+BEDINGUNGEN.set("etappe2", (nutzer) => etappeFuer(2, nutzer)); /* Etappe 2 je Welt: Beute „nur: etappe2“ */
 export function bedingungErfuellt(nutzer: string, name: string): boolean { const f = BEDINGUNGEN.get(name); return Boolean(f && nutzer && f(nutzer)); }
 /** Wer erfahren will, was jemand in den Rucksack bekommt (Quests: das Schriftstück) */
 export const AUFGENOMMEN: ((nutzer: string, g: string, n: number) => void)[] = [];

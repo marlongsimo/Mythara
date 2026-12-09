@@ -965,6 +965,24 @@
    "daten": {
     "text": "Die Bankkiste von Kräuterhof. Was du hier einlegst, liegt auf deinem Konto."
    }
+  },
+  {
+   "id": "kernbaum_hain_eingang",
+   "art": "eingang",
+   "ausbau": "etappe2",
+   "x": 463.5,
+   "y": 264.6,
+   "radius": 2,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein schmaler Pfad führt hinter dem Holzfällerhof in einen stillen Hain. Die Bäume dort knarren, ohne dass Wind geht.",
+    "tat": "kernbaum_hain_eingang",
+    "knopf": "Hineingehen",
+    "ziel": [
+     12400,
+     9628
+    ]
+   }
   }
  ],
  "senken": [

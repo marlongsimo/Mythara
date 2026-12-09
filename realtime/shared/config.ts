@@ -13,6 +13,7 @@ import { etappeIrgendwo } from "./etappen";
 /** Etappe 1 (Nutzer 02.12., über die Leitstelle): Trollzahn-Amulett (T70) vom Bergtroll, etwa 1 : 300 – erst mit dem Etappe-1-Schalter */
 /* Etappen je Welt (shared/etappen.ts): in den Tabellen, sobald Etappe 1 irgendwo an ist; „nur: etappe1“ – fallen nur für Spieler, in deren Welt sie an ist (server: BEDINGUNGEN) */
 const TROLLZAHN_AMULETT = etappeIrgendwo(1) ? [{ nur: "etappe1", wurf: [{ g: "trollzahn_amulett", chance: 100 / 300 }] }] : [];
+const ABWEHRSCHUHE = etappeIrgendwo(2) ? [{ nur: "etappe2", wurf: [{ g: "fuesse_abwehr", chance: 100 / 200 }] }] : []; /* Etappe 2 (KANON 03.12.): Abwehrschuhe vom Wiedergänger und (Nordwunsch 08.12.) vom Bergtroll, je 1 : 200 */
 const WACHT_AMULETT = etappeIrgendwo(1) ? [{ nur: "etappe1", wurf: [{ g: "amulett_der_wacht", chance: 100 / 200 }] }] : [];
 export let TICK = 20;              // Rechenschritte je Sekunde (Server-Simulation)
 export let DT = 1 / TICK;
@@ -437,7 +438,7 @@ Object.assign(MONSTER, {
     angriff: { name: "Rostklinge", art: "nah", schaden: [1, 8], takt: 3, reich: 1.6, aushol: 0 }, friedlichBei: "glocke_laeutet",
     v2: { staerke: 70, geschick: 40, defense: 40, magie: 10, ticks: 6, abwehr: { nah: 15, fern: 25, magie: -10 } }, aggroReich: 4,
     info: "Ein Toter in rostiger Wachtrüstung. Er geht, als hätte er noch einen Befehl. Wenn die Glocke von Grauwacht schlägt, bleibt er stehen und lauscht.",
-    drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [8, 18] }] }, { wurf: [{ g: "seelenlicht", chance: 15 }] }, { wurf: [{ g: "@selten", chance: 100 / 256 }] }] },
+    drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [8, 18] }] }, { wurf: [{ g: "seelenlicht", chance: 15 }] }, { wurf: [{ g: "@selten", chance: 100 / 256 }] }, ...ABWEHRSCHUHE] },
   /** Deserteur mit Schwert: Stufe 42, flieht zum Lager (Grenzposten) */
   deserteur_schwert: { name: "Deserteur", stufe: 42, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 85, tempo: 3.2, angriffswert: { nah: 45, fern: 0, magie: 0 }, abwehr: { nah: 45, fern: 40, magie: 30 }, r: 0.4, fliehen: 0.25,
     angriff: { name: "Wachtschwert", art: "nah", schaden: [1, 9], takt: 2.5, reich: 1.6, aushol: 0 },
@@ -652,7 +653,7 @@ Object.assign(MONSTER, {
     angriff: { name: "Keulenhieb", art: "nah", schaden: [1, 15], takt: 3, reich: 1.9, aushol: 0 }, spezial: { name: "Felsbrocken", reich: 6, laden: 1.5, radius: 1.5, schaden: [8, 16], alle: 12, art: "nah" },
     v2: { staerke: 110, geschick: 45, defense: 65, magie: 5, ticks: 6, abwehr: { nah: 20, fern: 15, magie: -10 } },
     info: "Ein Troll aus Stein und Moos. Wer ihm zu lange zusieht, bekommt einen Felsbrocken.",
-    drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [25, 45] }] }, { wurf: [{ g: "erz_splittereisen", chance: 20, anzahl: [1, 3] }, { g: "erz_ureisen", chance: 6 }] }, { wurf: [{ g: "@selten", chance: 100 / 80 }, { g: "@episch", chance: 100 / 600 }] }, ...TROLLZAHN_AMULETT] },
+    drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [25, 45] }] }, { wurf: [{ g: "erz_splittereisen", chance: 20, anzahl: [1, 3] }, { g: "erz_ureisen", chance: 6 }] }, { wurf: [{ g: "@selten", chance: 100 / 80 }, { g: "@episch", chance: 100 / 600 }] }, ...TROLLZAHN_AMULETT, ...ABWEHRSCHUHE] },
   /* ───── #160 (Block H): die drei Hüter der Hochlande (Bosse nach #116, Mechaniken in shared/bosse.ts) und ihre Helfer – Dreieck aus stark und schwach (widerstand).
      Werte der starken Fassung; Stufe nach den Boss-Regeln (#175) aus den Werten (kampfwerte.ts gegnerStufe): 150–200. Die Quest-Fassung (H4) ist schwächer (QUEST_MILDE in bosse.ts). Rüstung der Stufe 70 nur in der starken Fassung: der letzte Wurf (stark) – insgesamt 1 : 75 je Sieg, welches Teil gleich verteilt (Entscheidung des Nutzers, #160). Modelle vorerst Platzhalter (#159). ───── */
   /** Grumhold: uralter Bergtroll in der Trollhalle – Steinhaut (Nahkampf −50 %), schwach gegen Magie; Stampf-Ring, Felsbrocken, bei halbem Leben zwei Felsbrocken-Wächter, die ihn heilen */
@@ -814,6 +815,29 @@ if (etappeIrgendwo(1)) for (const [art, g, n] of [["bandit_spaeher", "amulett_be
   /* mythisch (Freigabe 03.12.): wie die übrigen mythischen Boss-Drops 1 : 400 je Sieg */ ["oberster_rabenpriester", "federamulett", 400], ["tjark", "soeldnerring", 400]] as const) {
   const M = MONSTER[art]; if (!M) throw new Error("Etappe-1-Schmuck: Gegner fehlt " + art); M.drops = [...(M.drops || []), { nur: "etappe1", wurf: [{ g, chance: 100 / n }] }]; }
 
+/* ───── Etappe 2: die Skilling-Bosse (Konzept doku/konzepte/skilling-bosse.md, Beute KANON 03.12. / doku/konzepte/etappe2-werte.md §3–4) ─────
+   Niveau eines höheren Midgame-Bosses. Die Modelle baut der Nutzer: bis dahin der Platzhalter-Gegner. Erreichbar nur über die Arena-Zugänge der Welt (Stufe „etappe2“). */
+if (etappeIrgendwo(2)) {
+  MONSTER.kernbaum = { name: "Der Kranke Kernbaum", stufe: 143 /* aus den Kampfwerten berechnet (KANON 27.11.) */, bild: "img/echtzeit/bandit.webp", hoehe: 170, lp: 300, tempo: 2.2, angriffswert: { nah: 60, fern: 0, magie: 0 }, abwehr: { nah: 65, fern: 55, magie: 20 }, r: 1.2, boss: true, wiederkehr: 600,
+    angriff: { name: "Astschlag", art: "nah", schaden: [1, 15], takt: 2.5, reich: 2.4, aushol: 0 },
+    v2: { staerke: 100, geschick: 60, defense: 65, magie: 15, staerkeBonus: 25, ticks: 5, abwehr: { nah: 40, fern: 10, magie: -15 } /* schwach gegen Magie (Feuer gegen Holz) */ },
+    info: "Ein uralter Kernbaum mit einem Splitter in der Rinde. Er ist erwacht und wütet gegen alles, was eine Axt trägt.",
+    /* Beute KANON 09.12. („Ja perfekt“, angepasst: Legendäres 1:480, Immer-Menge halbiert): drei Würfe – immer / Haupttabelle (primär gängige Stämme, sekundär Seltener Kurzbogen oder Seltener Zauberstab je 1:64 und größere Mengen) / tertiär; keine Axt. Splitter wie bei allen Etappe-2-Bossen. */
+    drops: [{ alle: true, wurf: [{ g: "splitter", chance: 100, anzahl: [80, 160] }, { g: "stamm_kernbaum", chance: 100, anzahl: [2, 4] }] },
+      { wurf: [{ g: "stamm_eibe", chance: 16.71875, anzahl: [5, 15] }, { g: "stamm_eiche", chance: 16.71875, anzahl: [5, 15] }, { g: "stamm_tanne", chance: 16.71875, anzahl: [5, 15] }, { g: "stamm_moorweide", chance: 16.71875, anzahl: [5, 15] },
+        { g: "mondkurzbogen", chance: 100 / 64 }, { g: "sternenszepter", chance: 100 / 64 }, { g: "stamm_kernbaum", chance: 10, anzahl: [10, 20] }, { g: "stamm_eibe", chance: 10, anzahl: [20, 40] }, { g: "barren_waldstein", chance: 10, anzahl: [15, 30] }] },
+      { wurf: [{ g: "waldmagier_robe", chance: 100 / 128 }, { g: "waldmagier_rock", chance: 100 / 128 }, { g: "waldgottstab", chance: 100 / 200 }, { g: "pet_kernsetzling", chance: 100 / 400 } /* Pet (Nutzer 09.12., Modell Figuren #316) */, { g: "magierkapuze_legendaer", chance: 100 / 480 }, { g: "magierrobe_legendaer", chance: 100 / 480 }] }] };
+  MONSTER.bohrwurm = { name: "Der Steinbohrer", stufe: 144 /* aus den Kampfwerten berechnet (KANON 27.11.) */, bild: "img/echtzeit/bandit.webp", hoehe: 160, lp: 300, tempo: 2.4, angriffswert: { nah: 60, fern: 0, magie: 0 }, abwehr: { nah: 70, fern: 60, magie: 45 }, r: 1.2, boss: true, wiederkehr: 600,
+    angriff: { name: "Schwanzhieb", art: "nah", schaden: [1, 15], takt: 2.5, reich: 2.4, aushol: 0 },
+    v2: { staerke: 100, geschick: 60, defense: 70, magie: 15, staerkeBonus: 25, ticks: 5, abwehr: { nah: 40, fern: -15, magie: 30 } /* schwach gegen Fernkampf (Augen und Panzerfugen) */ },
+    info: "Der Urahn aller Steinschlucker. Er frisst sich durch den Berg, und der Stollen der Bergmannszunft droht einzustürzen.",
+    /* Beute KANON 09.12. („Ja perfekt“, angepasst: Legendäres 1:480, Immer-Menge halbiert): drei Würfe – immer / Haupttabelle (primär gängige Erze und Barren, sekundär Seltener Langbogen oder Seltener Speer je 1:64 und größere Mengen) / tertiär; keine Spitzhacke. Splitter wie bei allen Etappe-2-Bossen. */
+    drops: [{ alle: true, wurf: [{ g: "splitter", chance: 100, anzahl: [80, 160] }, { g: "erz_splittereisen", chance: 100, anzahl: [1, 3] }] },
+      { wurf: [{ g: "erz_kupfer", chance: 9.553571, anzahl: [5, 15] }, { g: "barren_kupfer", chance: 9.553571, anzahl: [5, 15] }, { g: "erz_waldstein", chance: 9.553571, anzahl: [5, 15] }, { g: "barren_waldstein", chance: 9.553571, anzahl: [5, 15] },
+        { g: "erz_eisen", chance: 9.553571, anzahl: [5, 15] }, { g: "barren_eisen", chance: 9.553571, anzahl: [5, 15] }, { g: "barren_glockenbronze", chance: 9.553572, anzahl: [5, 15] },
+        { g: "mondlangbogen", chance: 100 / 64 }, { g: "sterndorn", chance: 100 / 64 }, { g: "barren_splittereisen", chance: 10, anzahl: [4, 8] }, { g: "barren_eisen", chance: 10, anzahl: [15, 30] }, { g: "erz_waldstein", chance: 10, anzahl: [20, 40] }] },
+      { wurf: [{ g: "bergmann_jacke", chance: 100 / 128 }, { g: "bergmann_hose", chance: 100 / 128 }, { g: "steingolembogen", chance: 100 / 200 }, { g: "pet_steinbohrer", chance: 100 / 400 } /* Pet (Nutzer 09.12., Modell Figuren #316) */, { g: "jaegerkapuze_legendaer", chance: 100 / 480 }, { g: "jaegerwams_legendaer", chance: 100 / 480 }] }] };
+}
 /* ───── Beute-Regel (Nutzer 07.12.2026): höchstens drei Würfe je Gegner.
    Primär = „Immer“ (alle sicheren Treffer, jeder für sich), sekundär = Haupttabelle (ein gewichteter Treffer: Rohstoffe, Fänge, seltene Teile),
    tertiär = seltenes Extra (episch und höher, Unikate, Pets, Etappe-1-Stücke). Die Einzelchancen bleiben; passt ein Wurf nicht (Summe über 100 %), wirft das der Test. */

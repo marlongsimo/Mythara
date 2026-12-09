@@ -80,6 +80,8 @@ import { Welt3D } from "./motor";
 import { heldenFigur3D, FigurArt } from "./held3d";
 import { WELT, weltDatei } from "../welt/welt";
 import { datenFetch } from "../daten";
+import { etappeHier } from "../../../shared/etappen";
+import { GrotteImRaum, LichtschweifSpur } from "./grotteimraum";
 import { anschluss3D, schildText, WeltKern } from "../welt/anschluss";
 import { HELDEN } from "../../../shared/config";
 import { WeltRaster } from "../../../shared/welt/raster";
@@ -191,6 +193,10 @@ export class Spielwelt3D implements WeltKern {
     this.holz = new HolzWelt(this); /* Holzfällerei: Bäume auf den Lichtungen (shared/holz.ts) */
     this.berg = new BergWelt(this); /* Bergbau: Erzadern in den Senken (shared/bergbau.ts) */
     this.pflanzen = new PflanzenWelt(this); this.kraeuter = new KraeuterWelt(this); /* Kräuterkunde (#133) */ this.lichter = new LichterWelt(this); /* Splitterbinden: Seelenlichter (Phase 3a) */ this.fische = new FischWelt(this); this.wuermer = new WurmWelt(this); /* Fischen (Phase 3b) */ this.handwerk = new HandwerkWelt(this); /* Handwerk: Flachs und Hanf im Osthof, Werkstätten in der Waldmark (shared/handwerk.ts) */
+    addEventListener("ez-grotte", (e) => { const m = (e as CustomEvent).detail as { tat?: string; welt?: boolean; karte?: { welt?: boolean; ox: number; oy: number; laternen: [number, number][]; steine: [number, number][] } }; /* Lichtergrotte als Raum in der Welt (grotteimraum.ts) */
+      if (m.tat === "start" && m.karte && m.karte.welt) { this.grotte?.abbauen(); this.grotte = new GrotteImRaum(this.motor, m.karte); }
+      else if (m.tat === "stand" && m.welt && this.grotte) this.grotte.setze(m as unknown as Parameters<GrotteImRaum["setze"]>[0]);
+      else if (m.tat === "ende" && this.grotte) { this.grotte.abbauen(); this.grotte = null; } });
     addEventListener("ez-pet", (e) => { const m = (e as CustomEvent).detail as { tat?: string }; if (m.tat === "fund" && this.meinPet) this.meinPet.freude(); else if (m.tat === "fund") setTimeout(() => this.meinPet && this.meinPet.freude(), 400); }); /* #170 */
     addEventListener("ez-getrunken", () => { const f = this.figur as { trinken?: () => number }; if (f.trinken) f.trinken(); }); /* Trank: Hand zum Mund */
     addEventListener("keydown", (e) => { if (e.key === "Shift" && !e.repeat && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) this.sprint(); }); /* Umschalt: Sprint an/aus */
@@ -255,7 +261,7 @@ export class Spielwelt3D implements WeltKern {
   sprint() { if (!this.ausdauer.an && this.ausdauer.wert < SPRINT_MIN) { chatSystem(`Zu erschöpft – sprinten geht wieder ab ${SPRINT_MIN} % Ausdauer.`); return; } this.ausdauer.umschalten(); this.sprintKnopf(); window.dispatchEvent(new CustomEvent("ez-sprint")); }
   private knopfAn: boolean | null = null;
   private sprintKnopf() { document.querySelectorAll<HTMLElement>('[aria-label="Sprint"]').forEach((b) => { b.classList.toggle("an", this.ausdauer.an); b.setAttribute("aria-pressed", String(this.ausdauer.an)); }); }
-  private sprintSchritt(dt: number, laeuft: boolean) { const jetzt = performance.now(); if (jetzt - this.geschickZeit > 2000) { this.geschickZeit = jetzt; this.geschickLv = levelAus(skillsLesen().geschick, "geschick"); }
+  private sprintSchritt(dt: number, laeuft: boolean) { const jetzt = performance.now(); if (jetzt - this.geschickZeit > 2000) { this.geschickZeit = jetzt; { const fu = (inventar().angelegt as Record<string, string | undefined>).fuesse, sp = fu && GEGENSTAENDE[fu] ? GEGENSTAENDE[fu].sprintSpar || 0 : 0; this.ausdauer.verbrauchMal = etappeHier(2) ? 1 - sp : 1; } /* Etappe 2: Schuhe der Leichtigkeit */ this.geschickLv = levelAus(skillsLesen().geschick, "geschick"); }
     if (!this.imKampf) this.ausdauer.schritt(dt, laeuft, this.geschickLv); /* im Kampfgebiet rechnet der Server */ if (this.knopfAn !== this.ausdauer.an) { this.knopfAn = this.ausdauer.an; this.sprintKnopf(); } /* auch wenn der Server umschaltet oder der Knopf neu gebaut wurde */
     const w = Math.round(this.ausdauer.wert); if (w !== this.gelbZuletzt) { this.gelbZuletzt = w; gelbAnzeigen(w / 100); } }
   /** Shader vorwärmen: die Modelle einmal unsichtbar-klein unter den Boden stellen, übersetzen lassen (parallel, wenn der Browser es kann), wieder entfernen */
@@ -314,7 +320,7 @@ export class Spielwelt3D implements WeltKern {
       if (st.weit < 10) return; const m = this.motor, dx = e.clientX - this.zugX, dy = e.clientY - this.zugY; this.zugX = e.clientX; this.zugY = e.clientY;
       m.gieren -= dx * 0.006; m.neigen = Math.max(0.42, Math.min(1.35, m.neigen + dy * 0.004)); });
     const los = (e: PointerEvent) => { finger.delete(e.pointerId); const st = this.stick; if (!st || e.pointerId !== st.id) return; this.stick = null; if (st.menue) { if (e.timeStamp - st.t >= 450) return; menueZu(); st.menue = false; } /* #136: das Menü kam nur, weil das Gerät ruckelte – der Finger war kurz unten: wieder zu, als Tippen werten */
-      if (st.weit < 12 && e.timeStamp - st.t < 500 && !this.gesperrt) { const b = this.motor.boden(e.clientX, e.clientY);
+      if (st.weit < 12 && e.timeStamp - st.t < 500 && !this.gesperrt) { if (this.grotte) { const w = this.grotte.wisch(e.clientX, e.clientY); if (w >= 0) { dispatchEvent(new CustomEvent("ez-grotte-befehl", { detail: { tat: "tippe", i: w } })); return; } } /* Lichtergrotte: Irrwisch verscheuchen */ const b = this.motor.boden(e.clientX, e.clientY);
         /* kurz tippen / Linksklick = die erste Aktion: an einer Stelle mit Handlung (Figur, Treppe, Tür, Ausgang, Gegenstand) hingehen und handeln */
         const stelle = this.stelleAmSchirm(e.clientX, e.clientY, true) || (b ? this.anStelle(b.x, b.z) : null); /* Quest-NPC (09.12., Entscheidung des Nutzers, Variante B): kurz = hinlaufen (ein Feld davor, zu ihm gedreht) und sofort sprechen – das macht ausfuehren() unten; langes Drücken öffnet weiter das Aktionsmenü */ if (stelle) /* kurz: Figuren als ganze Gestalt, Türen/Treppen nur am Boden – sonst erst dorthin gehen */ { this.ausfuehren(stelle, stelle.knoepfe ? stelle.knoepfe[stelle.knoepfe.length - 1].tat : stelle.tat); return; } this.wahlWeg();
         { const g = anschluss3D.kampfAmSchirm(e.clientX, e.clientY); if (anschluss3D.kampfAntippenSchirm(e.clientX, e.clientY) || (b && anschluss3D.kampfAntippen(b.x, b.z))) { if (g && !g.held && g.team !== 0) tatZeigen(`Angriff: ${g.name}`, g.stufe ? { text: `Lvl ${g.stufe}`, farbe: (g.farbe || levelFarbe(g.stufe - eigenesLv())) } : undefined); return; } } /* Gegner: ganze Figur, sonst der Boden darunter */
@@ -401,6 +407,8 @@ export class Spielwelt3D implements WeltKern {
   }
   interaktion(a: Interaktion): { text: string; tat: () => void } | null {
     if ((a.ausbau || a.ausbau_bis) && !ausbauDa(a.ausbau, a.ausbau_bis, stufenAn)) return null; /* Stadtstufen/Etappe 1: Objekt (noch) nicht da – nichts zu tun */
+    if (a.id === "lichtergrotte_eingang") return { text: "Hineingehen", tat: () => dispatchEvent(new CustomEvent("ez-grotte-befehl", { detail: { tat: "start", welt: true } })) }; /* Lichtergrotte (Etappe 2): der Server prüft Nähe, Quest und Eintritt und setzt den Helden in den Raum */
+    if (a.daten && a.daten.art === "lichtkiste") return { text: "Lichtkiste", tat: () => dispatchEvent(new CustomEvent("ez-grotte-oeffnen")) };
     if (splitternetzAn() && a.daten && a.daten.art === "splitterstein" && typeof a.daten.stein === "string") { const id = a.daten.stein; return { text: "Splitterstein", tat: () => steinAntippen(id, () => wegsteinMenue()) }; } /* Etappe 1: Splitternetz (client/src/splitternetz.ts) */
     const text = a.daten && typeof a.daten.text === "string" ? a.daten.text : "", tat = a.daten && typeof a.daten.tat === "string" ? a.daten.tat : "", knopf = a.daten && typeof a.daten.knopf === "string" ? a.daten.knopf : "";
     const ziel = a.daten && Array.isArray(a.daten.ziel) && a.daten.ziel.length === 2 ? (a.daten.ziel as number[]) : null;
@@ -607,7 +615,8 @@ export class Spielwelt3D implements WeltKern {
     if (this.meinPet && this.meinPet.id !== id) { this.motor.szene.remove(this.meinPet.npc.gruppe); this.meinPet = null; }
     if (id && PETS[id] && !this.meinPet) { this.meinPet = new PetFigur(this.motor, id, this.ort.x, this.ort.y); this.motor.szene.add(this.meinPet.npc.gruppe); }
     if (this.meinPet) this.meinPet.schritt(dt, { x: this.ort.x, z: this.ort.y }); }
-  private bild(dt: number) { if (this.schiffe) this.schiffe.schritt(dt); this.petSchritt(dt); this.simZeit += dt; this.ladungPruefen(dt); if (this.quest) this.quest.schritt(dt); if (this.haendler) this.haendler.schritt(dt); if (this.bank) this.bank.schritt(dt); if (this.holz) this.holz.schritt(dt); if (this.berg) this.berg.schritt(dt); if (this.pflanzen) this.pflanzen.schritt(dt); if (this.kraeuter) this.kraeuter.schritt(dt); if (this.lichter) this.lichter.schritt(dt); if (this.fische) this.fische.schritt(dt); if (this.wuermer) this.wuermer.schritt(dt); if (this.handwerk) this.handwerk.schritt(dt); this.gespraechWeite();
+  private grotte: GrotteImRaum | null = null; private schweif: LichtschweifSpur | null = null; private schweifBesitz = false; private schweifZeit = 0;
+  private bild(dt: number) { if (this.grotte) this.grotte.schritt(); { this.schweifZeit -= dt; if (this.schweifZeit <= 0) { this.schweifZeit = 2; this.schweifBesitz = etappeHier(2) && inventar().rucksack.some((f) => (typeof f === "string" ? f : (f as { g?: string }).g) === "lichtschweif"); } if (this.schweifBesitz && !this.schweif) this.schweif = new LichtschweifSpur(this.motor); if (this.schweif) this.schweif.schritt(dt, this.ort.x, this.ort.y, this.schweifBesitz); } /* Lichtschweif hinter dem Helden */ if (this.schiffe) this.schiffe.schritt(dt); this.petSchritt(dt); this.simZeit += dt; this.ladungPruefen(dt); if (this.quest) this.quest.schritt(dt); if (this.haendler) this.haendler.schritt(dt); if (this.bank) this.bank.schritt(dt); if (this.holz) this.holz.schritt(dt); if (this.berg) this.berg.schritt(dt); if (this.pflanzen) this.pflanzen.schritt(dt); if (this.kraeuter) this.kraeuter.schritt(dt); if (this.lichter) this.lichter.schritt(dt); if (this.fische) this.fische.schritt(dt); if (this.wuermer) this.wuermer.schritt(dt); if (this.handwerk) this.handwerk.schritt(dt); this.gespraechWeite();
     const o = this.ort; let [rx, ry] = this.gesperrt ? [0, 0] : this.welt(this.rx, this.ry); const direkt = Math.hypot(rx, ry) > 0.05, richtung: [number, number] | null = direkt ? [rx, ry] : null;
     if (direkt) { this.folgenEnde("selbst"); this.handelZiel = null; } else { this.folgenSchritt(dt); this.handelSchritt(); } /* selbst steuern: Folgen endet; sonst das nächste Laufziel hinter dem anderen */
     if (direkt) { this.pfad = []; this.marke.visible = false; }
