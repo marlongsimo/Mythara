@@ -18,7 +18,7 @@ const F = sammelBeruf({
   taktMs: FANG_TAKT_MS, weit: ANGEL_WEIT, momentChance: STROEMUNG_CHANCE, momentMs: STROEMUNG_MS, tatErtrag: "fang", tatMoment: "stroemung", grundLeer: "weiter",
   wandern: { ziele: () => FANGSTELLEN, gruppe: (id) => (fangstelle(id) || { grund: "" }).grund, aktiv: (g) => (fanggrund(g) || { aktiv: 1 }).aktiv, ms: WANDER_MS },
   erlaubt: (nutzer, z) => { const sch = fangSchalter(z.id); return sch && !HANDWERK_QUEST.schalter(nutzer, sch) ? "Hier ist nur trübes, stilles Wasser. Solange das Wehr nicht hält, steht hier kein Fisch." : null; },
-  ohneKoeder: (a) => `Ohne ${name(a.koeder || "wurm")} beißt hier nichts. Würmer gräbt man auf den Äckern des Osthofs.`,
+  ohneKoeder: (a) => `Ohne ${name(a.koeder || "wurm")} beißt hier nichts. Würmer gräbt man auf den Äckern des Osthofs. Auf Ankerholm hat Merle am Kochplatz welche.`,
   selten: (nutzer, id) => seltenerFang(nutzer, id), /* #126 */
   texte: { gast: "Fischen geht mit Konto (Menü → Anmelden).", unbekannt: "Hier sind keine Fische.", nah: "Geh näher ans Wasser.",
     ohneWerkzeug: "Du brauchst eine Angelrute im Rucksack (für den Moorhecht eine Reuse).", werkzeugLevel: (l) => `Mit diesem Gerät fischst du erst ab Fischen ${l}.`,
