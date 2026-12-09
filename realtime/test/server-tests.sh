@@ -96,6 +96,7 @@ TESTS=(
   inhalt-phase9
   inhalt-phase10
   bosse-116
+  quest-umrechnung
   admin-bosskammern
   gegner-hoehe
   boss-quest-machbar
