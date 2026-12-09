@@ -110,7 +110,7 @@ function geben(sb: Sb, nutzer: string, L: QB.Geben[], k: QB.Kontext, rein: (g: s
   for (const G of L) {
     if (G.verloren) { if (!k.verloren(G.g)) return { neu, fehler: "Das hast du doch noch." }; if (!aufnehmen(sb, nutzer, G.g, 1)) return { neu, fehler: "Dein Rucksack ist voll." }; neu.push(G.name); continue; }
     if (G.fehlt) { const da = besitzt(nutzer), re = G.gleich ? new RegExp(G.gleich) : null; if (da.includes(G.g) || (re && da.some((x) => re.test(x)))) continue; }
-    if (rein(G.g, 1)) neu.push(G.name); }
+    if (rein(G.g, 1)) neu.push(G.name); else return { neu, fehler: "Dein Rucksack ist voll." }; } /* #305: passte nirgends hin (auch nicht an den Boden) – nicht als „nichts zu geben“ ausgeben */
   return { neu }; }
 
 /** wo: Stelle des Spielers (Weltfelder) – dort landet Lohn, der nicht mehr in den Rucksack passt */
@@ -131,7 +131,7 @@ export async function motorAntworten(sb: Sb, nutzer: string, id: string, a: stri
     await setzen(sb, nutzer, q, QB.ABHOLBEREIT); if (boden) aus.amBoden = true; aus.abholen = q.id; }
   else { /* #144: was die Figur mitten in der Quest gibt und nicht mehr in den Rucksack passt, liegt am Boden neben dem Spieler (nur für ihn, nach den Boden-Regeln) – sonst wäre der Schritt erledigt, der Gegenstand weg und die Quest hinge */
     const F0 = q.figuren.find((x) => x.id === o.npc)!, bx = wo && Number.isFinite(wo.x) ? wo.x! : F0.x, by = wo && Number.isFinite(wo.y) ? wo.y! : F0.y; let boden = 0;
-    const rein = (g: string, n: number): number => { const k0 = aufnehmen(sb, nutzer, g, n); if (k0 < n && bodenDazu(weltRegionBei(bx, by), bx, by, g, n - k0, nutzer, QUESTLOHN)) boden += n - k0; return n; };
+    const rein = (g: string, n: number): number => { const k0 = aufnehmen(sb, nutzer, g, n); if (k0 >= n) return n; if (bodenDazu(weltRegionBei(bx, by), bx, by, g, n - k0, nutzer, QUESTLOHN)) { boden += n - k0; return n; } return k0; }; /* #305: nur zählen, was wirklich ankam */
     const r = geben(sb, nutzer, f.geben || [], k, rein); if (r.fehler) return { fehler: r.fehler }; neu = r.neu; if (boden) aus.amBoden = true;
     if (f.oeffne) aus.oeffne = f.oeffne;
     if (f.angriff) { const F1 = q.figuren.find((x) => x.id === o.npc)!; angriffe.set(nutzer, [...(angriffe.get(nutzer) || []), { art: f.angriff, x: F1.x, y: F1.y }]); aus.angriff = F1.id; }
