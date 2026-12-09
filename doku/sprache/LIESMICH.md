@@ -15,5 +15,13 @@ Stand: 9.12.2026. Deutsch ist Grundsprache und Rückfall. Fehlt ein englischer T
 4. Wer einen deutschen Satz ändert, ändert den Schlüssel in `en.ts` mit.
 5. Kann ein Text nicht gleich übersetzt werden, steht er mit Begründung in `test/sprache-offen.txt` (eine Zeile je Satz). Die Liste soll schrumpfen.
 
+## Wo die englischen Texte liegen
+`realtime/shared/sprache/en.ts` fügt zusammen: `en/ui*.json` (Oberfläche), `en/dat*.json` (Gegenstände, Gegner, Läden …), `en/q*.json` (Quests, Dialoge), `en/s*.json` (Servermeldungen), `en/laufzeit.json` (erst zur Laufzeit zusammengesetzte Texte und Einzelwörter, vom Waisen-Test ausgenommen), `en/neu.json` (**hier tragen andere Rollen neue Sätze ein**). Alle Dateien sind flache Objekte `{"deutscher Satz": "English sentence"}`.
+- Zahlen/Namen im Satz: `{1}`, `{2}` (Reihenfolge der `${…}`), in Quests auch `{n:id}` und `{reihe}`. Ein Schlüssel mit Platzhaltern passt auch auf den fertig zusammengesetzten Text.
+- Zusammengesetzte Anzeigetexte („Name: Text“, „A · B“, „Karte (K)“) werden an diesen Trennern geteilt und die Teile einzeln übersetzt.
+- Mehrzahl immer als ganze Wörter wählen (`n === 1 ? "Ladung" : "Ladungen"`), keine Endungen mit Platzhalter („Ladung{2}“).
+- Tests: `cd realtime && node test/sprache.test.mjs`. Fehlende Texte als Liste: `FEHLENDE=/pfad/liste.json node test/sprache.test.mjs`. Browser-Tests laufen mit `LANGUAGE=de` (macht `test/parallel.mjs`).
+- Vorschau-Bilder: `node test/sprache-vorschau.mjs <ordner>` (nach `node build.mjs`; `SPRACHEN=en GERAET=pc`).
+
 ## Stand der Übersetzung
-Gerüst, Einstellungen, einige Chat-Meldungen. Folgen: Oberfläche/Hilfe, Gegenstände/Gegner, Dialoge, Quests (Reihenfolge laut Auftrag).
+Oberfläche, HUD, Heldeneditor, Startbildschirm, Gegenstände, Gegner, Fähigkeiten, Läden, Quests und Dialoge, Servermeldungen. Offen: Wiki, Website, Neuigkeiten, Rechtstexte (bewusst später).
