@@ -84,7 +84,12 @@ for (const E of ebenen) {
     for (let g = 0; g < ng; g++) { const reihe = stuecke.filter((s0) => s0.g === g); if (reihe.length < 2) continue; const IB = { insel_bruecke_kopf: 0, insel_bruecke_bruch: -300, insel_bruecke_truemmer_a: -300, insel_bruecke_truemmer_b: -129, insel_bruecke_kopf_insel: -19 };   /* Inselbrücke: der Client setzt jedes glb mit der Unterkante auf den Boden; die Fahrbahn liegt 3 m über z = 0 (Wasserlinie), die Pfeiler gehen bis 3 m darunter – darum steht jedes Stück auf seiner Unterkante (cm), dann liegen alle Fahrbahnen gleich hoch */
       if (reihe.some((s0) => s0.o in IB)) { for (const s0 of reihe) for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const xx = Math.floor(s0.x) + dx, yy = Math.floor(s0.y) + dy; if (xx >= 0 && yy >= 0 && xx < W && yy < Hh) hoehe[yy * W + xx] = IB[s0.o] ?? 0; } continue; }
       const L = Math.round(Math.min(...reihe.map((s0) => hAn(s0.x, s0.y))));
-      for (const s0 of reihe) for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const xx = Math.floor(s0.x) + dx, yy = Math.floor(s0.y) + dy; if (xx >= 0 && yy >= 0 && xx < W && yy < Hh) hoehe[yy * W + xx] = L; } } }   /* genau L: jedes Stück der Reihe steht gleich hoch */
+      for (const s0 of reihe) for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const xx = Math.floor(s0.x) + dx, yy = Math.floor(s0.y) + dy; if (xx >= 0 && yy >= 0 && xx < W && yy < Hh) hoehe[yy * W + xx] = L; } }
+    /* Inselbrücke, Ostseite: der Block des Inselkopfs (Fahrbahn 3 m) endet sonst mit einer senkrechten Kante am Strand – das Gelände steigt als Rampe (9 m lang, seitlich auslaufend) bis an die Fahrbahnhöhe */
+    for (const k of stuecke.filter((q) => q.o === "insel_bruecke_kopf_insel")) { const cy_ = k.y + 0.77, x1 = k.x + 2.1;
+      for (let yy = Math.floor(cy_ - 7); yy <= Math.ceil(cy_ + 7); yy++) for (let xx = Math.floor(x1); xx <= Math.ceil(x1 + 9); xx++) { if (xx < 0 || yy < 0 || xx >= W || yy >= Hh) continue;
+        const wx = Math.max(0, 1 - (xx - x1) / 9), wy = Math.max(0, Math.min(1, 1 - (Math.abs(yy - cy_) - 3.4) / 3.5)), i = yy * W + xx, nat = hoehe[i];
+        if (wx * wy > 0 && nat < 300) hoehe[i] = Math.round(nat + (300 - nat) * wx * wy); } } }   /* genau L: jedes Stück der Reihe steht gleich hoch */
   /* je Chunk schreiben */
   const geh = new Map(); for (let cy = cy0; cy < cy1; cy++) for (let cx = cx0; cx < cx1; cx++) { const f = join(ECHTZEIT, `${cx}_${cy}.json`); if (existsSync(f)) geh.set(`${cx}_${cy}`, JSON.parse(readFileSync(f, "utf8"))); }
   for (let cy = cy0; cy < cy1; cy++) for (let cx = cx0; cx < cx1; cx++) { const d2 = geh.get(`${cx}_${cy}`); if (!d2) continue;
