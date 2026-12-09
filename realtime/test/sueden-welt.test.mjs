@@ -1,5 +1,5 @@
 /*
-* Riftmere – Süden (#124): Quests S5 „Die Furt“, S9 „Briefe nach Süden“ und S6 „Schafe zählen“ Ende zu Ende, S4 „Klemmende Säge“ bis zu den Eisenbändern – echter Spielserver, nachgebildete Supabase, Lohn mit „abholen“ (#77).
+* Riftmere – Süden (#124): Quests S5 „Die Furt“, Othmars Briefe (früher S9, seit der Questprüfung Teil von G1 „Die Südstraße“) und S6 „Schafe zählen“ Ende zu Ende, S4 „Klemmende Säge“ bis zu den Eisenbändern – echter Spielserver, nachgebildete Supabase, Lohn mit „abholen“ (#77).
  * Ute spielt beide ganz, Bea (ohne Bergbau 15, Heldenlevel 1) ist die Gegenprobe.
  * Aufruf: node test/sueden-welt.test.mjs   (nach node build.mjs)
  */
@@ -16,8 +16,9 @@ const roh = () => ({ geschlecht: "mann", frisur: "kurz", bart: "ohne", haarfarbe
 const MERKER = ["schmieden"], viel = (g, n) => Array.from({ length: n }, () => g);
 const KAMPF = { skill_staerke: xpFuer(12), skill_geschick: xpFuer(12), skill_defense: xpFuer(12), skill_lp: xpFuer(12), skill_fernkampf: xpFuer(12), skill_magie: xpFuer(12) };
 const HELD = {
-  /* Ute: Bergbau 15, Heldenlevel ab 10 – darf S5 und S9 */
-  [A]: { ...roh(), ...KAMPF, inventar: { angelegt: { waffe: "trainingsschwert" }, rucksack: ["hammer", "sichel", { g: "leeres_flaeschchen", n: 2 }, { g: "splitter", n: 20 }], v: 2, merker: MERKER, berufe: { bergbau: xpFuer(15), holzfaellerei: xpFuer(10), schmieden: xpFuer(12), kraeuterkunde: xpFuer(20) } }, quests: { die_gesperrte_strasse: { s: "fertig" }, weidenhain_wasser_auf_die_muehle: { s: "fertig" } } },
+  /* Ute: Bergbau 15 – darf S5; G1 „Die Südstraße“ läuft schon (die Briefe sind seit der Questprüfung Teil davon), die Briefe an Bodo und Kuno sind schon abgegeben
+     (auftrag_1280: Bits brief_bodo, brief_kuno) – sonst ginge ihr Brief im Gespräch vor S4/S5 */
+  [A]: { ...roh(), ...KAMPF, inventar: { angelegt: { waffe: "trainingsschwert" }, rucksack: ["hammer", "sichel", { g: "leeres_flaeschchen", n: 2 }, { g: "splitter", n: 20 }], v: 2, merker: MERKER, berufe: { bergbau: xpFuer(15), holzfaellerei: xpFuer(10), schmieden: xpFuer(12), kraeuterkunde: xpFuer(20) } }, quests: { die_gesperrte_strasse: { s: "fertig" }, weidenhain_wasser_auf_die_muehle: { s: "fertig" }, kueste_die_suedstrasse: { s: "auftrag_1280" } } },
   /* Bea: ohne Bergbau, Heldenlevel 1 */
   [B]: { ...roh(), inventar: { angelegt: { waffe: "trainingsschwert" }, rucksack: [{ g: "splitter", n: 20 }], v: 2, merker: MERKER } } };
 const SETZEN = [], ABSCHLUSS = [], GUTSCHRIFT = [];
@@ -66,7 +67,7 @@ async function sammeln(s, art, id, x, y, g, n, ms = 120000) { await stelle(s, x 
 async function herstellen(s, x, y, rezept, menge = 1) { if (x !== null) await stelle(s, x + 1.2, y); s.handwerk = []; sende(s, { t: "handwerk", tat: "start", rezept, menge });
   const a = (await warte(s, (m) => m.t === "handwerk" && (m.tat === "nein" || m.tat === "start"))) || {}; if (a.tat !== "start") return a.text || "?";
   await (s.handwerk.find((m) => m.tat === "stop") || warte(s, (m) => m.t === "handwerk" && m.tat === "stop", 90000)); await schlaf(300); return "ok"; }
-const S5 = QUESTS.find((q) => q.id === "lehmfurt_die_furt"), S9 = QUESTS.find((q) => q.id === "weidenhain_briefe_nach_sueden");
+const S5 = QUESTS.find((q) => q.id === "lehmfurt_die_furt"), S9 = QUESTS.find((q) => q.id === "kueste_die_suedstrasse"); /* Othmars Briefe: seit der Questprüfung in G1 */
 const S4 = QUESTS.find((q) => q.id === "erlengrund_klemmende_saege"), S6 = QUESTS.find((q) => q.id === "heckenhof_schafe_zaehlen");
 const AMBOSS = [6470.4, 6427.6], S2 = QUESTS.find((q) => q.id === "summweide_der_verschwundene_stock");
 const RINGEL = [[6410.5, 6914.5, "sueden_ringelblume_1"], [6416.5, 6914.5, "sueden_ringelblume_2"], [6422.5, 6914.5, "sueden_ringelblume_3"]];
@@ -79,7 +80,7 @@ const ding5 = async (s, id) => { const o = obj(S5, id); await stelle(s, o.x, o.y
 try {
   const ute = await spieler(TA), bea = await spieler(TB);
   for (const s of [ute, bea]) await warte(s, (m) => m.t === "inventar"); await schlaf(400);
-  check(Boolean(S5 && S9), "S5 „Die Furt“ und S9 „Briefe nach Süden“ sind im Spiel");
+  check(Boolean(S5 && S9) && !QUESTS.some((q) => q.id === "weidenhain_briefe_nach_sueden"), "S5 „Die Furt“ und G1 „Die Südstraße“ (mit Othmars Briefen) sind im Spiel, „Briefe nach Süden“ ist aufgegangen");
 
   console.log("S5 „Die Furt“");
   await zu(bea, fig(S5, "kuno")); let d = await rede(bea, "kuno");
@@ -97,22 +98,18 @@ try {
   const K0 = { hat: () => false, verloren: () => false }, an = (st) => [].concat(S5.schalter.lehmfurt_trittsteine).some((b) => QB.gilt(S5, st, b, K0));
   check(an(ute.b[S5.id]) && !an(bea.b[S5.id] || ""), "Schalter lehmfurt_trittsteine: bei Ute an, bei Bea aus");
 
-  console.log("S9 „Briefe nach Süden“");
+  console.log("G1 „Die Südstraße“: Othmars Briefe (früher S9)");
   await zu(bea, fig(S9, "othmar")); d = await rede(bea, "othmar");
-  check(d && d.dialog && !d.dialog.antworten.some((a) => a.id === "annehmen"), "Bea (Heldenlevel unter 10): kein Annehmen");
-  /* Das Heldenlevel kennt der Server aus der Kampfverbindung (wie im Spiel: der Held steht in der Welt) */
-  { const O = fig(S9, "othmar"), z = await kampf(TA, O.x + 1, O.y); await schlaf(1000);
-    await zu(ute, O); await rede(ute, "othmar"); await sag(ute, "othmar", "annehmen"); await schlaf(400); z.ws.close(); }
-  check(stand(ute, S9).phase === "laeuft", "Ute nimmt S9 an");
+  check(d && d.dialog && !d.dialog.antworten.some((a) => a.id === "annehmen"), "Bea (Heldenlevel unter 20): kein Annehmen");
+  check(stand(ute, S9).phase === "laeuft", "Bei Ute läuft G1");
   await zu(ute, fig(S9, "kranich")); d = await rede(ute, "kranich");
-  check(d && d.dialog && !d.dialog.antworten.some((a) => a.id === "brief_kranich"), "Kranich nimmt den letzten Brief erst nach den sechs anderen");
-  const GABE = { rike: ["brot", 1], imme: ["kleiner_heiltrank", 1], ebba: ["fisch_muehlbarsch_gebraten", 1], bodo: ["stamm_eiche", 1], odila: ["seelenlicht", 1], kuno: ["barren_kupfer", 1] };
+  check(d && d.dialog && !d.dialog.antworten.some((a) => a.id === "brief_kranich") && QB.erledigt(S9, ute.b[S9.id], "brief_kuno"), "Kranich nimmt den letzten Brief erst nach den sechs anderen");
+  const GABE = { rike: ["brot", 1], imme: ["kleiner_heiltrank", 1], ebba: ["fisch_muehlbarsch_gebraten", 1], odila: ["seelenlicht", 1] };
   for (const [id, [g, n]] of Object.entries(GABE)) { const vor = anzahl(ute, g); await zu(ute, fig(S9, id)); await rede(ute, id); await sag(ute, id, "brief_" + id); await schlaf(700);
     check(QB.erledigt(S9, ute.b[S9.id], "brief_" + id) && anzahl(ute, g) === vor + n, `Brief an ${fig(S9, id).name}: ${n}× ${g} (${vor} → ${anzahl(ute, g)})`); }
-  const sp1 = anzahl(ute, "splitter");
   await zu(ute, fig(S9, "kranich")); await rede(ute, "kranich"); d = await sag(ute, "kranich", "brief_kranich"); await schlaf(600);
-  const ab = ABSCHLUSS.find((a) => a.p_user === A && a.p_quest === S9.id);
-  check(ute.b[S9.id] === "fertig" && ab && ab.p_punkte === 1 && anzahl(ute, "splitter") >= sp1 + 100, `S9 fertig bei Kranich in Kielmund: 1 Questpunkt, 100 Splitter (${anzahl(ute, "splitter") - sp1})`);
+  check(QB.erledigt(S9, ute.b[S9.id], "brief_kranich") && stand(ute, S9).phase === "laeuft" && !ABSCHLUSS.some((a) => a.p_user === A && a.p_quest === S9.id),
+    "Der letzte Brief bei Kranich in Kielmund; G1 läuft weiter (der Getreidewagen fehlt noch)");
 
   console.log("S6 „Schafe zählen“");
   await zu(ute, fig(S6, "tamme")); await rede(ute, "tamme"); await sag(ute, "tamme", "annehmen"); await schlaf(400);
