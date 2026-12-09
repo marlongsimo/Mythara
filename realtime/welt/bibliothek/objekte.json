@@ -20176,9 +20176,9 @@
    "kollision": {
     "art": "rechteck",
     "x": -3.0,
-    "y": -3.0,
-    "b": 6.0,
-    "h": 6.0
+    "y": -2.62,
+    "b": 6.2,
+    "h": 5.24
    },
    "tiefe": "fuss",
    "durchscheinend": true,
@@ -20208,9 +20208,9 @@
    "kollision": {
     "art": "rechteck",
     "x": -2.25,
-    "y": -1.7,
-    "b": 4.5,
-    "h": 3.4
+    "y": -2.13,
+    "b": 4.93,
+    "h": 4.26
    },
    "tiefe": "fuss",
    "durchscheinend": true,
@@ -20291,10 +20291,10 @@
    "massstab": 1,
    "kollision": {
     "art": "rechteck",
-    "x": -3.0,
-    "y": -3.0,
-    "b": 6.0,
-    "h": 6.0
+    "x": -3.35,
+    "y": -2.63,
+    "b": 5.45,
+    "h": 6.79
    },
    "tiefe": "fuss",
    "durchscheinend": true,

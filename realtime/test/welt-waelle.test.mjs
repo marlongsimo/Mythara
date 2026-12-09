@@ -49,4 +49,14 @@ for (const e of D) {
 }
 { const arten = new Set(OBJ.filter((o) => o.objekt.startsWith("wall_")).map((o) => o.objekt)), fehlt = [...arten].filter((a) => !(BIB[a]?.modell3d && existsSync(new URL("../../" + BIB[a].modell3d.url, import.meta.url))));
   check(arten.size > 0 && fehlt.length === 0, `Wall-Bauteile #333: ${arten.size} Arten verbaut, Modelle vorhanden${fehlt.length ? " – fehlt: " + fehlt.join(", ") : ""}`); }
+{ /* Nutzer 09.12.: Kein Wallstück liegt auf einem Weg, keines läuft in ein Haus (Gebäudekörper), Brückenteile stoßen bündig aneinander */
+  const dr = (a, c, e, g, d) => d === 90 ? [-g, a, -c, e] : d === 180 ? [-e, -g, -a, -c] : d === 270 ? [c, -e, g, -a] : [a, c, e, g];
+  const kasten = (o) => { const k = BIB[o.objekt]?.kollision; if (!k) return []; const l = k.art === "rechteck" ? [[k.x, k.y, k.x + k.b, k.y + k.h]] : k.art === "gebaeude" ? k.koerper.map((q) => [q.x0, q.y0, q.x1, q.y1]) : []; return l.map((q) => dr(...q, o.dreh || 0)).map(([a, c, e, g]) => [o.x + a, o.y + c, o.x + e, o.y + g]); };
+  const wall = OBJ.filter((o) => o.id?.startsWith("wl_")), haeuser = OBJ.filter((o) => BIB[o.objekt]?.kategorie === "gebaeude" && BIB[o.objekt]?.kollision?.art === "gebaeude");
+  const aufWeg = [], inHaus = [];
+  for (const o of wall) for (const q of kasten(o)) {
+    for (let x = Math.floor(q[0] + 0.3); x < Math.ceil(q[2] - 0.3); x++) for (let y = Math.floor(q[1] + 0.3); y < Math.ceil(q[3] - 0.3); y++) if ("ekpd".includes(G.get(`${x},${y}`) ?? "-")) aufWeg.push(`${o.id}@${x}|${y}`);
+    for (const h of haeuser) for (const r of kasten(h)) if (q[0] < r[2] + 0.3 && r[0] < q[2] + 0.3 && q[1] < r[3] + 0.3 && r[1] < q[3] + 0.3) inHaus.push(`${o.id}/${h.id}`); }
+  check(aufWeg.length === 0, `Wallstücke liegen auf keinem Weg (${aufWeg.length}${aufWeg.length ? ": " + aufWeg.slice(0, 3).join(", ") : ""})`);
+  check(inHaus.length === 0, `Wallstücke laufen in kein Haus (${inHaus.length}${inHaus.length ? ": " + inHaus.slice(0, 3).join(", ") : ""})`); }
 console.log(f ? `\nWälle: ${f} FEHLER` : "\nWälle: alles in Ordnung"); process.exit(f ? 1 : 0);

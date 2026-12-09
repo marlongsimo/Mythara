@@ -60,10 +60,12 @@ for n, r in REG.items():
 
 D = lies(W, 'waelle.json'); gesamt = 0; weg = []
 WAND = [(r['x0'] + o['x'], r['y0'] + o['y']) for r in REG.values() for o in r['obj'] if any(k in str(o.get('objekt')) for k in ('palisade', 'mauer'))]   # schon vorhandene Wände (Zäune zählen nicht: sie sind klein und lassen Lücken)
+PFAD = set('ekpd')
 WASSER = set(c for c, a in ARTEN.items() if not a.get('begehbar', True) and ('wasser' in str(a.get('name', '')).lower() or 'fluss' in str(a.get('name', '')).lower() or 'see' in str(a.get('name', '')).lower()))
 wasser_n = 0
+D_GEAENDERT = []
 TEIL = {'Sandstein': ('wall_sandstein_', 'torhaus', 'torbogen'), 'Steinmauer': ('wall_grau_', 'torhaus', 'torbogen'), 'Lehmmauer': ('wall_lehm_', 'torhaus', 'torbogen'), 'Planken': ('wall_planken_', 'tor', 'tor')}
-HALB = {'torhaus': 5.0, 'torbogen': 3.0, 'tor': 3.0}   # halbe Breite des Torteils (Torhaus 10 m, Torbogen 6 m, Planken-Tor 6 m)
+HALB = {'torhaus': 5.15, 'torbogen': 3.1, 'tor': 3.3}   # halbe Breite des Torteils (Torhaus 10 m, Torbogen 6 m, Planken-Tor 6 m)
 def teile_ring(e, stuecke, innen):
     pre, t_gross, t_klein = TEIL[e['material']]; planken = e['material'] == 'Planken'
     eck_id = 'wall_planken_ecke' if planken else pre + 'ecke'; ger_id = 'wall_planken_gerade' if planken else pre + 'gerade'
@@ -73,7 +75,7 @@ def teile_ring(e, stuecke, innen):
         for pt, richt in (((a, k) if ri == 'h' else (k, a), 'E' if ri == 'h' else 'S'), ((c, k) if ri == 'h' else (k, c), 'W' if ri == 'h' else 'N')):
             ende.setdefault(pt, set()).add(richt)
     ecken = {pt: r for pt, r in ende.items() if len(r) == 2 and (r & {'E', 'W'}) and (r & {'N', 'S'})}
-    DREH = {frozenset('ES'): 0, frozenset('SW'): 90, frozenset('WN'): 180, frozenset('NE'): 270}
+    DREH = {frozenset('EN'): 0, frozenset('ES'): 90, frozenset('SW'): 180, frozenset('WN'): 270}   # Eckteil im Modell: Schenkel nach +x (Osten) und -z (Norden); Drehung im Uhrzeigersinn
     n = 0
     def setze(obj, x, y, dreh, tag):
         nonlocal n
@@ -98,9 +100,27 @@ def teile_ring(e, stuecke, innen):
         else: aussen = innen(k - 1, a)
         dreh = (0 if aussen else 180) if ri == 'h' else (270 if aussen else 90)
         tore = sorted([(quer(t)[1], t) for t in e['tore'] if quer(t)[0] and lo - 0.5 <= quer(t)[1] <= hi + 0.5], key=lambda v: v[0])
+        # Wege, die den Lauf kreuzen, bekommen von selbst ein Tor (Weg-Zeichen unter der Wandlinie: ein Feld beidseits)
+        pf = [u for u in range(int(math.floor(a)), int(math.ceil(c))) if any(feld((u + 0.5, k + d)[0] if ri == 'h' else k + d, (k + d) if ri == 'h' else u + 0.5) in PFAD for d in (-1.0, -0.5, 0.5, 1.0))]
+        iv = []
+        for u in pf:
+            if iv and u - iv[-1][1] <= 3: iv[-1][1] = u + 1
+            else: iv.append([u, u + 1])
+        weite = [(u0 + u1) / 2 for (u0, u1) in iv if (u1 - u0) + 1.5 > 6]
+        tore = [(mm, t) for mm, t in tore if not any(abs(mm - wm) < 5 for wm in weite)]    # ein Weg breiter als ein Tor: offene Lücke statt Torhaus
+        for (u0, u1) in iv:
+            m0 = (u0 + u1) / 2; op = (u1 - u0) + 1.5
+            if any(abs(m0 - mm) < HALB[(t_gross if t['breite'] >= 6 else t_klein)] + op / 2 for mm, t in tore): continue
+            tore.append((m0, {'x': m0 if ri == 'h' else k, 'y': k if ri == 'h' else m0, 'breite': 6 if op > 4 else 4, 'offen': op}))
+            gx, gy = (m0, k) if ri == 'h' else (k, m0)    # das Tor auch in welt/waelle.json vermerken (Daten, auf die sich die Tests stützen)
+            for t2 in e['tore']:
+                if abs(t2['x'] - gx) < 5 and abs(t2['y'] - gy) < 5 and op > 6 and t2['breite'] < math.ceil(op): t2['breite'] = int(math.ceil(op)); D_GEAENDERT.append(1)    # offene Lücke breiter als das vermerkte Tor
+            if not any(abs(t2['x'] - gx) < 2 and abs(t2['y'] - gy) < 2 for t2 in e['tore']): e['tore'].append({'x': gx, 'y': gy, 'breite': int(math.ceil(op)), 'auto': True}); D_GEAENDERT.append(1)
+        tore.sort(key=lambda v: v[0])
         pos = lo; luecken = []
         for (m, t) in tore:
             art = t_gross if t['breite'] >= 6 else t_klein
+            if t.get('offen', 0) > 6: art = 'offen'; h = t['offen'] / 2; m = min(max(m, lo + h), hi - h); luecken.append((pos, m - h)); pos = m + h; continue
             if hi - lo < 2 * HALB[art] + 0.01 and not planken: art = t_klein    # Lauf zu kurz für das Torhaus: Torbogen
             h = HALB[art]
             if hi - lo < 2 * h: print(f"  Hinweis {e['ort']}: Lauf {ri}{k} ({lo}-{hi}) zu kurz für Tor bei {m} – offene Lücke"); h = t['breite'] / 2; art = 'offen'
@@ -108,7 +128,7 @@ def teile_ring(e, stuecke, innen):
             if m - h < pos - 0.01: continue    # Tore zu dicht: das zweite entfällt (Hinweis unten)
             luecken.append((pos, m - h)); gx, gy = (m, k) if ri == 'h' else (k, m)
             if art == 'offen': pass
-            elif art in ('torhaus',): setze(pre + 'torhaus', gx, gy, dreh, 'tor'); [setze(pre + 'sockel', *( (gx + sg * 4, gy) if ri == 'h' else (gx, gy + sg * 4) ), 0, 'sockel') for sg in (-1, 1)]
+            elif art in ('torhaus',): setze(pre + 'torhaus', gx, gy, dreh, 'tor'); [setze(pre + 'sockel', *( (gx + sg * 4.15, gy) if ri == 'h' else (gx, gy + sg * 4.15) ), 0, 'sockel') for sg in (-1, 1)]
             elif art == 'torbogen': setze(pre + 'torbogen', gx, gy, dreh, 'tor')
             else: setze('wall_planken_tor', gx, gy, dreh, 'tor')
             pos = m + h
@@ -177,6 +197,20 @@ for e in D:
             if dreh: o['dreh'] = dreh
             r['obj'].append(o); r['aend'] = True
     print(f"  {e['ort']}: {n} Stücke ({e['material']}), {len(e['tore'])} Tore, {len(e.get('einzuege', []))} Einzüge")
+# Bäume, deren Krone eine Palisade verdeckt (Test welt-waldmark, Sichtbarkeit): in Waldmark vor dem Wall (bis 7,5 m südlich) entfernen – der Wall soll zu sehen sein
+BAUMGONE = 0
+for rn in ('waldmark',):
+    r = REG.get(rn)
+    if not r: continue
+    wl = [(r['x0'] + o['x'], r['y0'] + o['y']) for o in r['obj'] if str(o.get('id', '')).startswith('wl_')]
+    keep = []
+    for o in r['obj']:
+        b = BIB.get(o.get('objekt')); wx, wy = r['x0'] + o['x'], r['y0'] + o['y']
+        if b and b.get('kategorie') == 'bewuchs' and not str(o.get('id', '')).startswith('wl_') and any(abs(wx - px) < 6.0 and -0.5 < wy - py < 7.5 for px, py in wl): BAUMGONE += 1; r['aend'] = True; continue
+        keep.append(o)
+    r['obj'] = keep
+print(f'{BAUMGONE} Bäume vor dem Waldmarker Wall entfernt')
+if D_GEAENDERT: open(os.path.join(W, 'waelle.json'), 'w', encoding='utf8').write(json.dumps(D, ensure_ascii=False, indent=1))
 for r in REG.values():
     if r.get('aend'): schreibe_obj(r['d'], r['obj'])
 print(f'{wasser_n} Palisaden-Durchlässe (Wasser)'); print(f'{gesamt} Wallstücke gesetzt, {len(weg)} wegen Gebäuden entfallen: {weg[:12]}')

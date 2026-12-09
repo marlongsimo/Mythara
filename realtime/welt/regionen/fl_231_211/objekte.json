@@ -795,9 +795,9 @@
  {"id":"vd_fl_231_211_b724","objekt":"stil_busch_01","x":24.5,"y":234.5,"s":1.06,"spiegeln":true},
  {"id":"vd_fl_231_211_b725","objekt":"stil_busch_02","x":291.5,"y":211.5,"s":0.9},
  {"id":"vd_fl_231_211_b726","objekt":"stil_busch_02","x":292.5,"y":215.5,"s":1.1},
- {"id":"ib_kopf","objekt":"insel_bruecke_kopf","x":221,"y":96},
- {"id":"ib_bruch","objekt":"insel_bruecke_bruch","x":226.5,"y":96},
- {"id":"ib_truemmer_a","objekt":"insel_bruecke_truemmer_a","x":230.5,"y":95.5},
- {"id":"ib_truemmer_b","objekt":"insel_bruecke_truemmer_b","x":234,"y":94},
- {"id":"ib_kopf_insel","objekt":"insel_bruecke_kopf_insel","x":240,"y":92.5}
+ {"id":"ib_kopf","objekt":"insel_bruecke_kopf","x":220.9,"y":96},
+ {"id":"ib_bruch","objekt":"insel_bruecke_bruch","x":226.25,"y":96},
+ {"id":"ib_truemmer_a","objekt":"insel_bruecke_truemmer_a","x":232,"y":96},
+ {"id":"ib_truemmer_b","objekt":"insel_bruecke_truemmer_b","x":235.2,"y":96},
+ {"id":"ib_kopf_insel","objekt":"insel_bruecke_kopf_insel","x":241.13,"y":95.74}
 ]
