@@ -31,7 +31,7 @@ Gepflegt von der Leitstelle. Zuletzt aktualisiert: **07.12.2026, nachmittags**. 
 
 **Geparkt**
 - Etappe 2 (Lichtergrotte, Spezialangriff fertig und aus, Grotte und Arenen gebaut) und Etappe 3 (Nischenwaffen). Wieder aufnehmen nach dem 14.12.
-- Hetzner-Umzug (vorbereitet auf claude/hetzner). Vorerst bleibt Render. Vor einer zweiten Welt auf eigenem Server braucht es eine kontoweite Gerätesperre (Migration).
+- Spielserver läuft seit 08.12. auf dem VPS des Nutzers bei one.com (welt.riftmere.de), Render ist angehalten. Die Workflow-Namen „hetzner-…“ sind historisch. Vor einer zweiten Welt auf einem eigenen Server braucht es eine kontoweite Gerätesperre.
 - Hofmauer-Baukasten nur abgelegt (img/objekte3d/hofmauer, Figuren 85e4d9c8b), nicht eingebaut.
 - Spielergrenze je Welt (Vorschlag 150 Render bzw. 250 nach OSRS-Takt) und Sichtgrenze am Handy: Entscheidung nach dem Takt-Test.
 - Drehbuch „Was ist Riftmere?“: Die Frage zur Stimme ist offen.
