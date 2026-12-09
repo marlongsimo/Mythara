@@ -97,7 +97,7 @@ export interface Bed {
   /** … oder hat ihn nirgends mehr (auch nicht in der Bank) */ verloren?: string;
   /** mindestens so viele davon bei sich */ anzahl?: { g: string; min: number };
   /** eine andere Quest ist in dieser Phase */ quest?: { id: string; phase: Phase[] };
-  /** Skill-Level mindestens (Kampfskill oder Beruf) */ skill?: { k: string; min: number };
+  /** Skill-Level mindestens (Kampfskill oder Beruf); k als Liste: eines davon genügt (z. B. Holzkunst oder Schneiderei) */ skill?: { k: string | string[]; min: number };
   /** Heldenlevel mindestens */ heldenlevel?: number;
   /** alle Voraussetzungen der Quest erfüllt */ voraussetzungen?: boolean;
   /** #190: der Spieler trägt diesen Merker (Inventar, z. B. „ankerholm“ für neue Figuren) */ merker?: string;
@@ -260,7 +260,7 @@ export function gilt(q: QuestDef, s: string, b: Bed | undefined, k: Kontext = OH
   if (b.verloren && !k.verloren(b.verloren)) return false;
   if (b.anzahl && !(k.anzahl && k.anzahl(b.anzahl.g) >= b.anzahl.min)) return false;
   if (b.quest && !(k.quest && b.quest.phase.includes(k.quest(b.quest.id)))) return false;
-  if (b.skill && !(k.skill && k.skill(b.skill.k) >= b.skill.min)) return false;
+  if (b.skill && !(k.skill && Math.max(...(Array.isArray(b.skill.k) ? b.skill.k : [b.skill.k]).map((n) => k.skill!(n))) >= b.skill.min)) return false;
   if (b.heldenlevel !== undefined && !(k.heldenlevel && k.heldenlevel() >= b.heldenlevel)) return false;
   if (b.voraussetzungen && (q.abgeloest && lage(q, s).phase === "neu" || !(q.voraussetzungen || []).every((v) => gilt(q, s, v.wenn, k)))) return false; /* #307: abgelöst – neuen Spielern nicht mehr angeboten */
   if (b.merker && !(k.merker && k.merker(b.merker))) return false;

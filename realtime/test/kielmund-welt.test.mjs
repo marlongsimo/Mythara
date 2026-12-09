@@ -18,7 +18,7 @@ const Q = (id) => QUESTS.find((q) => q.id === id);
 const LI = Q("kueste_was_das_wrack_verschweigt"), KIEL = Q("kielmund_kiel_auf_stapel"), SUPPE = Q("kueste_netze_fuer_die_moewenbucht"), BRIEF = Q("kielmund_brief_des_ratsherrn");
 const W = await starte({ sb: 8865, srv: 8866, helden: { /* localhost:8865 · localhost:8866 */
   ida: starkerHeld({ fertig: [...VOR, "obstwiesen_fallobst", "westmark_das_rote_banner"], angelegt: MYTHISCH }),
-  bea: starkerHeld({ fertig: VOR, berufe: { handwerk: 30, schmieden: 30 }, rucksack: ["hammer", ...viel("garn", 4), ...viel("erz_eisen", 4), ...viel("stamm_tanne", 2)] }),
+  bea: starkerHeld({ fertig: VOR, berufe: { schneiderei: 30, schmieden: 30 }, rucksack: ["hammer", ...viel("garn", 4), ...viel("erz_eisen", 4), ...viel("stamm_tanne", 2)] }),
   cora: starkerHeld({ fertig: VOR, staende: { [SUPPE.id]: mit(SUPPE, ["netz", "netz_geben", "heringe", "raeuchern", "heringe_geben"]) }, berufe: { fischen: 40, kochen: 99 }, rucksack: ["angelrute", { g: "wurm", n: 40 }, ...viel("garn", 4), ...viel("krug_wasser", 2)] }),
   dora: starkerHeld({ fertig: VOR }),
   tom: starkerHeld({}) } });
@@ -48,7 +48,7 @@ try {
   async function kiel() {
     console.log("„Kiel auf Stapel“");
     check(await mitHeld(bea, KIEL, "okko", "annehmen") && stand(bea, KIEL).phase === "laeuft", "Bea nimmt die Quest bei Werftmeister Okko Spant an (Handwerk 15, Schmieden 15)");
-    { const r = await bis(bea, KIEL, "segel", 6456, 7327.4 + 1.2, "stoff_hanf"); check(erl(bea, KIEL, "segel") && anzahl(bea, "stoff_hanf") === 2, `Zwei Bahnen Segeltuch an der Werkbank (${r})`); }
+    { const r = await bis(bea, KIEL, "segel", 6453, 7327.4 + 1.2, "stoff_hanf"); check(erl(bea, KIEL, "segel") && anzahl(bea, "stoff_hanf") === 2, `Zwei Bahnen Segeltuch am Schneidertisch (${r})`); }
     { const r = await bis(bea, KIEL, "eisen", 6447.4, 7321.8 + 1.2, "barren_eisen"); check(erl(bea, KIEL, "eisen") && anzahl(bea, "barren_eisen") === 2, `Zwei Eisenbarren an der Esse, mit Tanne geheizt (${r})`); }
     check(await sprich(bea, KIEL, "hofwaechter_jost", "brief_geben") && erl(bea, KIEL, "holz") && anzahl(bea, "stamm_eiche") === 2, "Quer: Hofwächter Raimund am Holzfällerhof in Erlengrund schickt zwei Eichenstämme");
     await objekt(bea, KIEL, "kk_stapellauf"); check(erl(bea, KIEL, "stapellauf") && anzahl(bea, "stamm_eiche") === 0, "Stapellauf an der Werft – das Boot schwimmt");

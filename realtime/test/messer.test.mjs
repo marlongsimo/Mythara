@@ -19,7 +19,7 @@ const echt = Boolean(GEGENSTAENDE[MESSER]); if (!echt) GEGENSTAENDE[MESSER] = { 
 console.log(`\nMesser (${echt ? "Gegenstand eingetragen" : "Gegenstand fehlt noch – für den Test angelegt"})`);
 const DB = {}, sb = async (pfad) => { if (pfad.startsWith("/rest/v1/rpg_held?")) { const u = /user_id=eq\.([^&]+)/.exec(pfad)[1]; return DB[u] ? [DB[u]] : []; } return null; };
 const nachrichten = []; H.handwerkEinrichten({ sb, senden: (s, m) => nachrichten.push({ s, ...m }) });
-const laden = async (u, rucksack, berufe = { handwerk: 400_000 }) => { DB[u] = { waffe: "bogen", quests: { x: 1 }, inventar: { angelegt: {}, rucksack, v: 3, berufe } }; return I.inventarLaden(sb, u); };
+const laden = async (u, rucksack, berufe = { holzkunst: 400_000 }) => { DB[u] = { waffe: "bogen", quests: { x: 1 }, inventar: { angelegt: {}, rucksack, v: 3, berufe } }; return I.inventarLaden(sb, u); };
 let uhr = Date.now() + 1000; const takt = (n = 1) => { for (let k = 0; k < n; k++) { uhr += 1000; H.handwerkTakt(uhr); } };
 const stopp = (s) => nachrichten.filter((m) => m.s === s && m.tat === "stop").pop();
 const TEIL = "ungespannt_mondkurzbogen_gewoehnlich", BOGEN = "mondkurzbogen_gewoehnlich", SPANNEN = BOGEN + "_spannen";
@@ -34,14 +34,14 @@ console.log("\nRezepte");
   check(rucksackRezepte("bogensehne", TEIL).map((r) => r.id).join() === SPANNEN && rucksackRezepte("stamm_tanne", "stamm_tanne").length === 0, "Sehne auf ungespannten Bogen: genau das Spannen"); }
 
 console.log("\nSchnitzen und Spannen");
-{ await laden("anna", [MESSER, ...Array(5).fill("stamm_tanne"), { g: "bogensehne", n: 1 }]); const s = { nutzer: "anna", gast: false, wx: 100.5, wy: 100.5 }, xp0 = I.berufXp("anna", "handwerk");
+{ await laden("anna", [MESSER, ...Array(5).fill("stamm_tanne"), { g: "bogensehne", n: 1 }]); const s = { nutzer: "anna", gast: false, wx: 100.5, wy: 100.5 }, xp0 = I.berufXp("anna", "holzkunst");
   check(H.handwerkStart(s, TEIL, 5) === null, "Start: Menge 5 gewünscht");
   takt(4); const fertig = nachrichten.filter((m) => m.s === s && m.tat === "fertig").length;
   check(I.anzahlVon("anna", TEIL) === 2 && I.anzahlVon("anna", "stamm_tanne") === 1 && I.anzahlVon("anna", MESSER) === 1 && fertig === 2 && stopp(s) && stopp(s).grund === "zutaten", `zwei geschnitzt (5 Stämme reichen für 2), dann Ende „zutaten“; das Messer bleibt (${fertig} fertig)`);
-  check(I.berufXp("anna", "handwerk") === xp0 + 2 * rezept(TEIL).xp, "XP je geschnitztem Stück");
+  check(I.berufXp("anna", "holzkunst") === xp0 + 2 * rezept(TEIL).xp, "XP je geschnitztem Stück");
   check(H.handwerkStart(s, SPANNEN, 3) === null, "Spannen: Menge 3 gewünscht"); takt(3);
   check(I.anzahlVon("anna", BOGEN) === 1 && I.anzahlVon("anna", TEIL) === 1 && I.anzahlVon("anna", "bogensehne") === 0 && stopp(s).grund === "zutaten", "eine Sehne: ein Bogen, dann Ende (nichts verloren)");
-  check(I.berufXp("anna", "handwerk") === xp0 + 2 * rezept(TEIL).xp + rezept(SPANNEN).xp, "XP fürs Spannen"); }
+  check(I.berufXp("anna", "holzkunst") === xp0 + 2 * rezept(TEIL).xp + rezept(SPANNEN).xp, "XP fürs Spannen"); }
 
 console.log("\nOhne Messer");
 { await laden("ben", ["stamm_tanne", "stamm_tanne"]); const s = { nutzer: "ben", gast: false, wx: 50.5, wy: 50.5 };
@@ -85,7 +85,7 @@ console.log("\nBugfix: Trainingsbogen im Rucksack, Meldungen");
   await laden("gina", [MESSER, "apfel"]); const g = { nutzer: "gina", gast: false, wx: 95.5, wy: 95.5 }; nachrichten.length = 0; H.handwerkWahl(g, MESSER, "apfel");
   check(nachrichten[0] && nachrichten[0].tat === "nein" && /schnitzt du Holzstämme/.test(nachrichten[0].text), `Server-Auswahl ohne Treffer: „${nachrichten[0] && nachrichten[0].text}“`);
   const zuNiedrig = rezept("ungespannt_mondkurzbogen_gewoehnlich"); await laden("hans", [MESSER, "stamm_tanne", "stamm_tanne"], {});
-  check(/Handwerk \d+/.test(H.handwerkStart({ nutzer: "hans", gast: false, wx: 1, wy: 1 }, zuNiedrig.id, 1) || ""), `zu niedriges Level: „${H.handwerkStart({ nutzer: "hans", gast: false, wx: 1, wy: 1 }, zuNiedrig.id, 1)}“`); }
+  check(/Holzkunst \d+/.test(H.handwerkStart({ nutzer: "hans", gast: false, wx: 1, wy: 1 }, zuNiedrig.id, 1) || ""), `zu niedriges Level: „${H.handwerkStart({ nutzer: "hans", gast: false, wx: 1, wy: 1 }, zuNiedrig.id, 1)}“`); }
 
 console.log("\nSehne von Hand und XP-Rechnung (Nutzer 1.12.: den ganzen Bogen unterwegs bauen, ohne XP-Verlust)");
 { const hand = rezept("bogensehne_hand"), bank = rezept("bogensehne");
@@ -99,11 +99,11 @@ console.log("\nSehne von Hand und XP-Rechnung (Nutzer 1.12.: den ganzen Bogen un
     if (werkbank !== rucksack || Math.abs(teil.xp - sp.xp) > 1 || sp.wie !== w.id) schlecht.push(w.ergebnis); }
   if (process.env.RECHNUNG) console.log(zeilen.join("\n"));
   check(fern.length >= 16 && !schlecht.length, `${fern.length} Bögen und Armbrüste: Rucksack gesamt = Werkbank gesamt, Schnitzen und Spannen je die Hälfte (±1)${schlecht.length ? " – falsch: " + schlecht.join(", ") : ""}; z. B. ${zeilen[0]}`);
-  await laden("ida", ["flachs", "flachs", "flachs"], {}); const s = { nutzer: "ida", gast: false, wx: 99.5, wy: 99.5 }, xp0 = I.berufXp("ida", "handwerk");
+  await laden("ida", ["flachs", "flachs", "flachs"], {}); const s = { nutzer: "ida", gast: false, wx: 99.5, wy: 99.5 }, xp0 = I.berufXp("ida", "holzkunst");
   nachrichten.length = 0; H.handwerkWahl(s, "flachs", ""); const w = nachrichten.find((m) => m.s === s) || {};
   check(w.tat === "wahl" && w.rezepte.length === 1 && w.rezepte[0].id === "bogensehne_hand" && w.rezepte[0].max === 3, `Server-Auswahl für Flachs allein: Sehne von Hand, max ${w.rezepte && w.rezepte[0].max}`);
   check(H.handwerkStart(s, "bogensehne_hand", 3) === null, "drei Sehnen von Hand gewünscht"); takt(1); s.wx += 2; takt(1);
-  check(I.anzahlVon("ida", "bogensehne") === 1 && I.anzahlVon("ida", "flachs") === 2 && stopp(s).grund === "bewegt" && I.berufXp("ida", "handwerk") === xp0 + bank.xp, "eine Sehne, dann losgegangen: Abbruch „bewegt“, XP wie an der Werkbank"); }
+  check(I.anzahlVon("ida", "bogensehne") === 1 && I.anzahlVon("ida", "flachs") === 2 && stopp(s).grund === "bewegt" && I.berufXp("ida", "holzkunst") === xp0 + bank.xp, "eine Sehne, dann losgegangen: Abbruch „bewegt“, XP wie an der Werkbank"); }
 
 console.log("\nBewegung");
 check(werkTat(rezept(TEIL)) === "messer" && werkTat(rezept(SPANNEN)) === "spannen" && werkTat(rezept(BOGEN)) === "schnitzen", "Werk-Art: Schnitzen im Rucksack „messer“, Spannen „spannen“, Werkbank wie bisher „schnitzen“");

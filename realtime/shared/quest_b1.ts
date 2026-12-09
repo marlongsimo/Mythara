@@ -2,7 +2,7 @@
  * Riftmere – Quest B1 „Der Wegstein“ (Phase 3a, 26.11.2026), Daten für den Quest-Baukasten (shared/questbau.ts).
  * Grundlage: doku/quests/2-hinter-der-sperre.pdf (claude/relaxed-sagan-erl6lf). Agnes an der Linde im Steinring in Weidenhain.
  * Quellstein und Quellwasser an der Quelle der Obstwiesen, Span vom Totholz der Linde (Holzfällerei 15), 250 Splitter für den geweihten Splitter,
- * an der Werkbank den Wegstein fügen (Handwerk 10), am Erntefeuer weihen, zurück zu Agnes.
+ * an der Werkbank den Wegstein fügen (Holzkunst 10), am Erntefeuer weihen, zurück zu Agnes.
  * Lohn: der Wegstein mit 10 Ladungen, 400 Magie-XP, Splitterbinden-XP, 1 Questpunkt; danach der Bindestein an der Linde (Schalter bindestein_linde)
  * und das Wegstein-Ziel „Weidenhain – die Linde“ (shared/wegstein.ts).
  */
@@ -27,7 +27,7 @@ export const QUEST_B1: QuestDef = {
   voraussetzungen: [
     { text: "„Die gesperrte Straße“ abgeschlossen", wenn: { quest: { id: "die_gesperrte_strasse", phase: ["fertig"] } } },
     { text: "Holzfällerei 15", wenn: { skill: { k: "holzfaellerei", min: 15 } } },
-    { text: "Handwerk 10", wenn: { skill: { k: "handwerk", min: 10 } } },
+    { text: "Holzkunst 10", wenn: { skill: { k: "holzkunst", min: 10 } } },
   ],
   schritte: [
     { id: "quelle", text: "Quellstein und Quellwasser holen", ereignis: { art: "objekt", id: "b1_quelle" }, wo: QUELLE,
@@ -37,7 +37,7 @@ export const QUEST_B1: QuestDef = {
     { id: "opfer", text: "250 Splitter für die Wurzeln der Linde", ereignis: { art: "antwort" }, bei: "agnes",
       log: "Gib Agnes 250 Splitter für die Wurzeln der Linde. Dafür bekommst du einen geweihten Splitter." },
     { id: "fuegen", text: "Den Wegstein an der Werkbank fügen", ereignis: { art: "herstellen", rezept: "wegstein_ungeweiht" }, nach: ["quelle", "span", "opfer"], wo: WERKBANK,
-      log: "Füg an der Werkbank im Osthof Quellstein, Lindenspan und geweihten Splitter zum Wegstein (Handwerk 10)." },
+      log: "Füg an der Werkbank im Osthof Quellstein, Lindenspan und geweihten Splitter zum Wegstein (Holzkunst 10)." },
     { id: "weihen", text: "Den Wegstein am Erntefeuer weihen", ereignis: { art: "objekt", id: "b1_feuer" }, nach: ["fuegen"], wo: FEUER,
       log: "Gieß das Quellwasser auf den Stein und halt ihn über das Erntefeuer auf dem Dorfplatz von Weidenhain." },
   ],
@@ -80,7 +80,7 @@ export const QUEST_B1: QuestDef = {
         { id: "wie", text: "Wie funktioniert so ein Stein?", folge: [{ f: { weiter: true, zeilen: ["Der Splitter merkt sich die Linde, das Wasser merkt sich den Weg. Reibst du den Stein, zieht es dich zurück.",
           "Aber jede Reise kostet Kraft. Die legst du am Bindestein hinein – zwei Splitter für eine Reise."] } }] },
         { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Die Linde wartet. Sie hat Zeit. Ich … weniger."] } }] },
-        { id: "was_fehlt", text: "Was fehlt mir denn?", folge: [{ f: { weiter: true, zeilen: ["Erst die gesperrte Straße – ohne sie kommt keiner zu uns. Dann Holzfällerei 15 und Handwerk 10.", "Das steht auch in deinem Questlog."] } }] },
+        { id: "was_fehlt", text: "Was fehlt mir denn?", folge: [{ f: { weiter: true, zeilen: ["Erst die gesperrte Straße – ohne sie kommt keiner zu uns. Dann Holzfällerei 15 und Holzkunst 10.", "Das steht auch in deinem Questlog."] } }] },
         { id: "hilfe", text: "Wie war das noch?", folge: [{ f: { weiter: true, zeilen: HILFE } }] },
         /* Etappe 1 „Die Siegelsteine erwachen“ (Lore-Kern, KANON 02.12.): die Splittersteine sind die alten Siegelorte der Wacht */
         { id: "siegelsteine", text: "Draußen im Land stehen große Steine mit Splittern darin. Was sind das?", folge: [{ f: { weiter: true, zeilen: [
