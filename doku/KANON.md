@@ -726,3 +726,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
   - Jede Nacht um 03:17 zieht die Rolle Englisch Fehlendes nach und vereinheitlicht die Begriffe per kleinem PR (geplante Aufgabe).
   - Ein fehlender englischer Text blockiert keinen Merge; bis zum Nachtlauf erscheint der deutsche.
 - **Stil-Leitfaden** (Nutzer 09.12.): Figuren erstellt einen Leitfaden für einen einheitlichen, wiedererkennbaren Look (Bestandsaufnahme, Paletten, Proportionen, Budgets, Regeln für Meshy, Angleich-Liste, Vorher/Nachher). Nach der Freigabe gilt er für alle neuen Modelle. Das Angleichen bestehender Modelle wird ein eigener Auftrag.
+- **Stil-Leitfaden freigegeben** (Nutzer 09.12.): doku/stil/STILLEITFADEN.md (#347) mit „warmer, handgemachter Low-Poly-Fantasy“, facettiert, gemalt, gedeckten Erdtönen; Leuchten nur für Magie. Er gilt für alle neuen Modelle. Angleichen zuerst bei den 17 hochpoligen NPCs, danach bei den Comic-Flachmodellen.
