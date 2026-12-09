@@ -1,42 +1,52 @@
 # Stand – wo wir im Fahrplan stehen
 
-Gepflegt von der Leitstelle. Zuletzt aktualisiert: **07.12.2026, nachmittags**. Ältere Abschnitte weiter unten sind Verlauf.
+Gepflegt von der Leitstelle. Zuletzt aktualisiert: **09.12.2026, abends**. Ältere Abschnitte weiter unten sind Verlauf.
 
-## Aktuell (07.12.2026)
+## Aktuell (09.12.2026)
 
-**Heute live gegangen**
-- Hosting: riftmere.de läuft komplett über Cloudflare Pages (05.12.), Spieldaten kommen von R2, www wird umgeleitet. Die GitHub-Pages-Sperre ist damit behoben.
-- Server-Leistung: räumliches Raster (#244), Änderungsversand (Bandbreite etwa −80 %), NODE_OPTIONS 320 MB. Render Starter trägt jetzt etwa 80–120 Spieler.
-- Modelle: Hand-Korrektur von 102 Modellen, neue NPCs mit dem Baukasten (82 Modelle), Skilling-Bäume mit kräftigerem Stamm (268–366 Dreiecke), Handy-Fassungen, Bandit-Varianten, Moorleiche, Deserteure, Karawanenräuber.
-- Admin-Werkzeuge: Admin-Welt „Riftmere Admin“ (Weltenwahl), Filmmodus #212 (F8) mit Statisten und Ausrüstung zur Ansicht, Admin-Teleport (103 Ziele), Spieltakt nur in der Admin-Welt zum Testen.
-- Website: Startseite SEO 2, Wiki mit 78 Ortsseiten, Kartenausschnitten und Beutetabellen je Wurf, 8 neue Filmszenen, NPC-Vorschau.
-- Teaser Etappe 1 im Newsfeed.
+**Technik**
+- Spielserver: VPS des Nutzers bei one.com (welt.riftmere.de, 4 vCPU, 8 GB). Render ist angehalten. Die Workflows heißen historisch „hetzner-…“.
+- Spieltakt: 2 Schritte/s in allen Welten (Umgebung SPIELTAKT).
+- Website, Spiel und Wiki laufen auf Cloudflare Pages (riftmere.de), die Spieldaten auf R2.
+- Ablauf „Weg 1“: PRs bekommen nur einen Schnellcheck. Integration sammelt etwa 2× täglich, testet einmal lokal und stellt dann live. Bugfixe und „sofort live“ gehen einzeln.
 
-**Heute nachmittag dazu** (Stand 16:50)
-- Admin-Teleport mit Menü: live.
-- Migration 061 rpg_admin_stand: vom Nutzer eingespielt (07.12.).
-- Gerade auf dem Weg live (Admin-Hotfix, ohne Etappe 1):
-  - eigener Spielstand der Admin-Welt mit Menü (Voreinstellungen frisch/mittel/max, Werte setzen)
-  - Weltzustand je Welt (Bäume, Adern, Fanggründe, Bodenbeute)
-  - Tod je Welt: Haufen nur in der Welt des Todes
-  - Fix gegen eine Doppelung beim Weltwechsel
-- Danach: Spieltakt (2 Schritte/s) für das ganze Spiel (Live-Wort des Nutzers). Rückweg: Render-Variable zurück auf admin.
+**Live seit 08./09.12.**
+- Beute in höchstens drei Würfen in allen Welten und im Wiki.
+- Gegnermodelle: Low-Poly-Modelle mit ~1.000–1.200 Dreiecken statt bis zu 14.000. Neu dazu Rabenorden (Bogen, Speer, Kerkermeister) und der Schwarze Ole (3.164).
+- Einsteigerinsel Ankerholm: 7 Sackgassen behoben. Tod auf der Insel ohne Verlust. Texte und Hilfe korrigiert.
+- Quests: Umbau von 64 auf 51 plus 4 Aufgaben, Dialogprüfung (40 Punkte). Die Stände werden beim Login umgerechnet.
+- Bedienung: Antippen = Sprechen, Einsteiger-Tipps. Festes Dialogfenster in Chatgröße mit Seiten, ohne Scrollen.
+- Boss-Effekte: Effekte im Modell bei allen 13 Bossen mit Spezialangriffen. Einschlag-Effekte im Client, Kamerawackeln und Ansagefelder in Elementfarbe. Beides lässt sich abschalten.
+- Recht: Impressum mit Kontaktformular (Migration 062). Datenschutz aktualisiert (one.com, Cloudflare, Supabase). Eigene Schriften statt Google Fonts.
+- Werbe-Zählung über `?q=` ohne Gerätespeicher. Ansicht: Wache → Statistik → Herkunft.
+- Keine Fremdnamen mehr im Repo.
 
-**Noch zu erledigen, dann Pause** (Nutzer 07.12.: alle laufenden Arbeiten fertigstellen, danach erstmal nichts Neues)
-1. **10.12. (Erinnerung Integration 09:37):** Ausgabe vorab live, Etappe 1 nur in der Admin-Welt (ETAPPE1_WELTEN=admin, etappeAn je Welt), vorher Gegenprobe Riftmere 1. Danach testet der Nutzer in der Admin-Welt.
-2. **11.12.:** Gesamttest.
-3. **Etappe 1 „Die Wacht ruft“ live Mo 14.12. 19:00** auf das Wort des Nutzers. Wiki- und Newsfeed-Einträge erst dann.
-4. Spieltakt: Feinschliff nach Rückmeldungen.
-5. Nutzer: Videoschnitt (Video B, Trailer „Die Wacht ruft“), Bogensehne am Handy prüfen.
+**Termine**
+1. **11.12.:** Gesamttest des Nutzers in der Admin-Welt (Etappe 1, Boss-Effekte).
+2. **12.12.:** Integration bringt claude/etappe1-live auf den neuesten Stand und lässt die volle Suite laufen.
+3. **13.12.:** Integration plant über „Update planen“ den Start ein: 14.12., 19:00, mit Countdown. Das Live-Wort des Nutzers liegt vor.
+4. **14.12., 19:00:** Etappe 1 „Die Wacht ruft“ für alle (ETAPPE1_AN). Dazu Wiki, Schau-Szenen (#284) und Neuigkeiten. Ab da TikTok-Werbung.
+5. **16.12.:** Auswertung der Testwoche „2 Clips pro Nacht“.
+6. **30.12., 19:00:** Etappe 2, Teaser am 23.12.
 
-**Geparkt**
-- Etappe 2 (Lichtergrotte, Spezialangriff fertig und aus, Grotte und Arenen gebaut) und Etappe 3 (Nischenwaffen). Wieder aufnehmen nach dem 14.12.
-- Spielserver läuft seit 08.12. auf dem VPS des Nutzers bei one.com (welt.riftmere.de), Render ist angehalten. Die Workflow-Namen „hetzner-…“ sind historisch. Vor einer zweiten Welt auf einem eigenen Server braucht es eine kontoweite Gerätesperre.
-- Hofmauer-Baukasten nur abgelegt (img/objekte3d/hofmauer, Figuren 85e4d9c8b), nicht eingebaut.
-- Spielergrenze je Welt (Vorschlag 150 Render bzw. 250 nach Spieltakt) und Sichtgrenze am Handy: Entscheidung nach dem Takt-Test.
-- Drehbuch „Was ist Riftmere?“: Die Frage zur Stimme ist offen.
+**Fertig und wartend**
+- **Etappe 2 (#315):** Lichtergrotte (Liam, Lichtmarken, Laden), Kranker Kernbaum und Steinbohrer (Stufe 143/144), Set-Boni, Pets 1:400, Beute laut KANON. Nach dem 14.12. zuerst in die Admin-Welt. Offen: Zugänge der Arenen (Welt), Gegenstände und Laden (Integration), Wiki und Teaser.
+- **Lagerplan v2 freigegeben** (162 Lager, 1.344 Gegner, Splitterstadt). Die Gebäude liegen im Repo. Umsetzung nach dem 14.12.
+- 13 neue Gegnermodelle liegen im Repo, noch nicht eingebunden.
 
-**Sitzungen** (seit Neustart 07.12.): Übergaben in doku/uebergabe/<rolle>.md. IDs siehe doku/uebergabe/leitstelle.md.
+**Vermarktung**
+- TikTok und YouTube: täglich Clips seit etwa 02.12., je ~75–180 Aufrufe. Noch keine Anmeldungen.
+- Neu: 5 Clips im Stil eines Entwickler-Tagebuchs. Ab 10.12. nachts automatisch 2 Clips (Testwoche).
+- 4 TikTok-Werbeclips fertig. Werbung ab 14.12. auf riftmere.de/?q=tiktok1.
+- Vorgeschlagen, noch nicht entschieden: Einstieg prüfen und „Direkt spielen“-Knopf, Android im Play Store, Discord-Server.
+
+**Später**
+- Performance-Paket (kompaktere Daten, Sichtgrenze), Spielergrenze je Welt.
+- Etappe 3 am 18.01. (Umhänge, Rissgrube, Meister-Zeichen).
+- Abo-Modell „Plus“: Idee besprochen, frühestens Ende Januar.
+- Kontoweite Sperre vor einer zweiten Welt auf eigenem Server.
+
+**Sitzungen:** Übergaben in doku/uebergabe/<rolle>.md. Die IDs stehen in doku/uebergabe/leitstelle.md.
 
 ## Verlauf (Stand 28.11.)
 
