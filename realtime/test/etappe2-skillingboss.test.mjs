@@ -18,11 +18,19 @@ console.log("\nDaten");
 for (const t of ["kernbaum", "bohrwurm"]) {
   check(MONSTER[t] && MONSTER[t].boss && MONSTER[t].v2 && BOSSE[t] && BOSSE[t].tod === "sicher" && BOSSE[t].phasen.length === 5, `${t}: Boss mit fünf Phasen, Tod sicher`);
   check(MONSTER[t].drops.flatMap((R) => R.wurf.map((w) => w.g)).every((g) => GEGENSTAENDE[g]), `${t}: alle Beute-Gegenstände gibt es`);
-  check(MONSTER[t].drops.every((R) => R.wurf.reduce((a, w) => a + w.chance, 0) <= 100.0001), `${t}: je Wurf höchstens 100 %`);
+  check(MONSTER[t].drops.every((R) => R.alle || R.wurf.reduce((a, w) => a + w.chance, 0) <= 100.0001), `${t}: je Wurf höchstens 100 %`);
+  check(MONSTER[t].drops.length === 3 && MONSTER[t].drops[0].alle && !MONSTER[t].drops[1].alle && !MONSTER[t].drops[2].alle, `${t}: drei Würfe (immer, Haupttabelle, tertiär)`);
+  check(!MONSTER[t].drops.flatMap((R) => R.wurf.map((w) => w.g)).some((g) => /axt|spitzhacke|hacke/.test(g) || GEGENSTAENDE[g].platz === "werkzeug"), `${t}: keine Axt oder Spitzhacke als Beute (KANON 09.12.)`);
   check(BOSSE[t].phasen.filter((p) => p.aufgaben).length === 2, `${t}: zwei Berufsphasen`);
 }
 check(MONSTER.kernbaum.v2.abwehr.magie < 0 && MONSTER.bohrwurm.v2.abwehr.fern < 0, "Schwächen: Kernbaum gegen Magie, Steinbohrer gegen Fernkampf");
-check(MONSTER.kernbaum.drops.some((R) => R.wurf.some((w) => w.g === "waldgottstab" && Math.abs(w.chance - 100 / 300) < 1e-9)) && MONSTER.bohrwurm.drops.some((R) => R.wurf.some((w) => w.g === "steingolembogen")), "seltene Beute: Waldgottstab und Steingolembogen 1 : 300");
+const chance = (t, g) => MONSTER[t].drops.flatMap((R) => R.wurf).filter((w) => w.g === g).map((w) => w.chance);
+const gleich = (t, g, c) => chance(t, g).length === 1 && Math.abs(chance(t, g)[0] - c) < 1e-9;
+check(gleich("kernbaum", "waldgottstab", 100 / 200) && gleich("bohrwurm", "steingolembogen", 100 / 200), "seltene Beute: Waldgottstab und Steingolembogen 1 : 200 (KANON 09.12.)");
+check(["mondkurzbogen", "sternenszepter"].every((g) => gleich("kernbaum", g, 100 / 64)) && ["mondlangbogen", "sterndorn"].every((g) => gleich("bohrwurm", g, 100 / 64)), "sekundär: seltene Waffen je 1 : 64");
+check(["waldmagier_robe", "waldmagier_rock"].every((g) => gleich("kernbaum", g, 100 / 128)) && ["bergmann_jacke", "bergmann_hose"].every((g) => gleich("bohrwurm", g, 100 / 128)), "tertiär: Berufskleidung je 1 : 128");
+check(["pet_kernsetzling", "magierkapuze_legendaer", "magierrobe_legendaer"].every((g) => gleich("kernbaum", g, 100 / 400)) && ["pet_steinbohrer", "jaegerkapuze_legendaer", "jaegerwams_legendaer"].every((g) => gleich("bohrwurm", g, 100 / 400)), "tertiär: Pet und Legendäres je 1 : 400");
+check(MONSTER.kernbaum.drops[0].wurf.some((w) => w.g === "stamm_kernbaum" && w.anzahl[0] === 4 && w.anzahl[1] === 8) && MONSTER.bohrwurm.drops[0].wurf.some((w) => w.g === "erz_splittereisen" && w.anzahl[0] === 3 && w.anzahl[1] === 6), "immer: Kernbaumstämme 4–8, Splittereisenerz 3–6");
 const I = INSTANZEN.filter((d) => d.schalter === "etappe2_arena");
 check(I.length === 2 && I.every((d) => d.gegner.length === 1 && d.questStaerke.leben === 1), "zwei Instanzen mit dem Boss in normaler Stärke");
 

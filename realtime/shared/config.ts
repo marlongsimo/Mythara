@@ -822,18 +822,21 @@ if (etappeIrgendwo(2)) {
     angriff: { name: "Astschlag", art: "nah", schaden: [1, 15], takt: 2.5, reich: 2.4, aushol: 0 },
     v2: { staerke: 100, geschick: 60, defense: 65, magie: 15, staerkeBonus: 25, ticks: 5, abwehr: { nah: 40, fern: 10, magie: -15 } /* schwach gegen Magie (Feuer gegen Holz) */ },
     info: "Ein uralter Kernbaum mit einem Splitter in der Rinde. Er ist erwacht und wütet gegen alles, was eine Axt trägt.",
-    drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [80, 160] }] }, { wurf: [{ g: "stamm_kernbaum", chance: 100, anzahl: [4, 8] }] }, { wurf: [{ g: "stamm_weltenbaum", chance: 25, anzahl: [1, 3] }] }, { wurf: [{ g: "seelenlicht", chance: 30, anzahl: [1, 2] }] },
-      { wurf: [{ g: "magierrobe_episch", chance: 100 / 120 }, { g: "magierrock_episch", chance: 100 / 120 }, { g: "sternenszepter_episch", chance: 100 / 120 }] },
-      { wurf: [{ g: "magierrobe_legendaer", chance: 100 / 360 }, { g: "magierrock_legendaer", chance: 100 / 360 }, { g: "sternenszepter_legendaer", chance: 100 / 360 }] },
-      { wurf: [{ g: "waldmagier_robe", chance: 100 / 150 }, { g: "waldmagier_rock", chance: 100 / 150 }, { g: "waldgottstab", chance: 100 / 300 }] }, { wurf: [{ g: "pet_kernsetzling", chance: 100 / 400 }] } /* Pet Kernsetzling (Nutzer 09.12., Modell Figuren #316); 1 : 400 */] };
+    /* Beute KANON 09.12. („Ja perfekt“): drei Würfe – immer / Haupttabelle (primär gängige Stämme, sekundär Seltener Kurzbogen oder Seltener Zauberstab je 1:64 und größere Mengen) / tertiär; keine Axt. Splitter wie bei allen Etappe-2-Bossen. */
+    drops: [{ alle: true, wurf: [{ g: "splitter", chance: 100, anzahl: [80, 160] }, { g: "stamm_kernbaum", chance: 100, anzahl: [4, 8] }] },
+      { wurf: [{ g: "stamm_eibe", chance: 16.71875, anzahl: [5, 15] }, { g: "stamm_eiche", chance: 16.71875, anzahl: [5, 15] }, { g: "stamm_tanne", chance: 16.71875, anzahl: [5, 15] }, { g: "stamm_moorweide", chance: 16.71875, anzahl: [5, 15] },
+        { g: "mondkurzbogen", chance: 100 / 64 }, { g: "sternenszepter", chance: 100 / 64 }, { g: "stamm_kernbaum", chance: 10, anzahl: [10, 20] }, { g: "stamm_eibe", chance: 10, anzahl: [20, 40] }, { g: "barren_waldstein", chance: 10, anzahl: [15, 30] }] },
+      { wurf: [{ g: "waldmagier_robe", chance: 100 / 128 }, { g: "waldmagier_rock", chance: 100 / 128 }, { g: "waldgottstab", chance: 100 / 200 }, { g: "pet_kernsetzling", chance: 100 / 400 } /* Pet (Nutzer 09.12., Modell Figuren #316) */, { g: "magierkapuze_legendaer", chance: 100 / 400 }, { g: "magierrobe_legendaer", chance: 100 / 400 }] }] };
   MONSTER.bohrwurm = { name: "Der Steinbohrer", stufe: 144 /* aus den Kampfwerten berechnet (KANON 27.11.) */, bild: "img/echtzeit/bandit.webp", hoehe: 160, lp: 300, tempo: 2.4, angriffswert: { nah: 60, fern: 0, magie: 0 }, abwehr: { nah: 70, fern: 60, magie: 45 }, r: 1.2, boss: true, wiederkehr: 600,
     angriff: { name: "Schwanzhieb", art: "nah", schaden: [1, 15], takt: 2.5, reich: 2.4, aushol: 0 },
     v2: { staerke: 100, geschick: 60, defense: 70, magie: 15, staerkeBonus: 25, ticks: 5, abwehr: { nah: 40, fern: -15, magie: 30 } /* schwach gegen Fernkampf (Augen und Panzerfugen) */ },
     info: "Der Urahn aller Steinschlucker. Er frisst sich durch den Berg, und der Stollen der Bergmannszunft droht einzustürzen.",
-    drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [80, 160] }] }, { wurf: [{ g: "erz_splittereisen", chance: 100, anzahl: [5, 10] }] }, { wurf: [{ g: "erz_ureisen", chance: 25, anzahl: [2, 4] }] }, { wurf: [{ g: "barren_splittereisen", chance: 20, anzahl: [2, 4] }] },
-      { wurf: [{ g: "jaegerwams_episch", chance: 100 / 120 }, { g: "jaegerhose_episch", chance: 100 / 120 }, { g: "mondlangbogen_episch", chance: 100 / 120 }] },
-      { wurf: [{ g: "jaegerwams_legendaer", chance: 100 / 360 }, { g: "jaegerhose_legendaer", chance: 100 / 360 }, { g: "mondlangbogen_legendaer", chance: 100 / 360 }] },
-      { wurf: [{ g: "bergmann_jacke", chance: 100 / 150 }, { g: "bergmann_hose", chance: 100 / 150 }, { g: "steingolembogen", chance: 100 / 300 }] }, { wurf: [{ g: "pet_steinbohrer", chance: 100 / 400 }] } /* Pet Mini-Steinbohrer (Nutzer 09.12., Modell Figuren #316); 1 : 400 */] };
+    /* Beute KANON 09.12. („Ja perfekt“): drei Würfe – immer / Haupttabelle (primär gängige Erze und Barren, sekundär Seltener Langbogen oder Seltener Speer je 1:64 und größere Mengen) / tertiär; keine Spitzhacke. Splitter wie bei allen Etappe-2-Bossen. */
+    drops: [{ alle: true, wurf: [{ g: "splitter", chance: 100, anzahl: [80, 160] }, { g: "erz_splittereisen", chance: 100, anzahl: [3, 6] }] },
+      { wurf: [{ g: "erz_kupfer", chance: 9.553571, anzahl: [5, 15] }, { g: "barren_kupfer", chance: 9.553571, anzahl: [5, 15] }, { g: "erz_waldstein", chance: 9.553571, anzahl: [5, 15] }, { g: "barren_waldstein", chance: 9.553571, anzahl: [5, 15] },
+        { g: "erz_eisen", chance: 9.553571, anzahl: [5, 15] }, { g: "barren_eisen", chance: 9.553571, anzahl: [5, 15] }, { g: "barren_glockenbronze", chance: 9.553572, anzahl: [5, 15] },
+        { g: "mondlangbogen", chance: 100 / 64 }, { g: "sterndorn", chance: 100 / 64 }, { g: "barren_splittereisen", chance: 10, anzahl: [4, 8] }, { g: "barren_eisen", chance: 10, anzahl: [15, 30] }, { g: "erz_waldstein", chance: 10, anzahl: [20, 40] }] },
+      { wurf: [{ g: "bergmann_jacke", chance: 100 / 128 }, { g: "bergmann_hose", chance: 100 / 128 }, { g: "steingolembogen", chance: 100 / 200 }, { g: "pet_steinbohrer", chance: 100 / 400 } /* Pet (Nutzer 09.12., Modell Figuren #316) */, { g: "jaegerkapuze_legendaer", chance: 100 / 400 }, { g: "jaegerwams_legendaer", chance: 100 / 400 }] }] };
 }
 /* ───── Beute-Regel (Nutzer 07.12.2026): höchstens drei Würfe je Gegner.
    Primär = „Immer“ (alle sicheren Treffer, jeder für sich), sekundär = Haupttabelle (ein gewichteter Treffer: Rohstoffe, Fänge, seltene Teile),
