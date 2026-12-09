@@ -702,3 +702,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
   - jaegerkapuze_legendaer und jaegerwams_legendaer je 1:400
 - **Nachtrag** (Nutzer 09.12., nach Abgleich durch Integration): Legendäre Rüstung bei den Skilling-Bossen 1:480 statt 1:400. Immer-Wurf: stamm_kernbaum 2–4, erz_splittereisen 1–3.
 - **Texte für Etappe 1 am 14.12.** (Nutzer 09.12.): Neuigkeiten-Titel „Die Wacht ruft“, Text und Countdown-Kurztext wie von der Leitstelle vorgeschlagen. Umsetzung: Integration, Zweig claude/etappe1-live.
+- **Live-Wort Etappe 1** (Nutzer 09.12.): Etappe 1 geht am **Mo 14.12.2026 um 19:00** für alle live. Integration plant das Update am 13.12. über „Update planen“ mit Countdown ein; ohne weitere Rückfrage, außer der Test ist rot oder beim Gesamttest am 11.12. fällt etwas auf.
