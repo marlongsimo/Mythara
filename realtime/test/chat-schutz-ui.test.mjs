@@ -64,7 +64,7 @@ try {
   check(z.some((x) => /marschieren nach Osthof, die Kühe fressen\./.test(x)), "Harmlose Wörter bleiben");
   /* 2) Chat durchsichtig, Schrift hell mit Rand */
   const st = await anna.evaluate(() => { const l = getComputedStyle(document.querySelector("#ez-chat .liste")); return { bg: l.backgroundImage + " " + l.backgroundColor, c: l.color, sh: l.textShadow }; });
-  check(/rgba\(14, 10, 6, 0\.3\)/.test(st.bg) && st.c === "rgb(251, 241, 216)" && /rgb\(0, 0, 0\)/.test(st.sh), "Chat durchsichtig, helle Schrift mit dunklem Rand");
+  /* Leder-Look (Standard an): gleiche Durchsichtigkeit, nur andere Farbwerte (rgba(30,18,8,.36)→.24) */ check(/rgba\(14, 10, 6, 0\.3\)|rgba\(30, 18, 8, 0\.36\)/.test(st.bg) && st.c === "rgb(251, 241, 216)" && /rgb\(0, 0, 0\)/.test(st.sh), "Chat durchsichtig, helle Schrift mit dunklem Rand");
   if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "chat-durchsichtig.png" });
   /* 3) Namen antippen → Karte mit Blockieren und Melden */
   await anna.click('#ez-chat .liste a.cn[data-cn="Ben"]'); await anna.waitForSelector("#ez-konto .reihe.schutz", { timeout: 30000 });
