@@ -716,3 +716,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
   - Der Wall-Plan (doku/welt/waelle/) ist freigegeben.
   - **Lagerplan und Wälle gehen am 09.12. sofort live** (Wort des Nutzers), zunächst nur mit vorhandenen Gegnern und Behelfsteilen. Neue Gegner, die Splitterstadt und echte Torhäuser folgen.
 - **Handwerk geteilt** (Nutzer 09.12.): Aus Handwerk werden **Holzkunst** (64 Rezepte) und **Schneiderei** (50 Rezepte) laut doku/konzepte/big-update/handwerk-teilung.md. Beide starten mit dem alten Stand. Neuer Schneidertisch neben jeder Werkbank. Meister-Zeichen der Schneiderei: „Goldene Spule“. Die Bestenliste zählt beide Berufe getrennt. Umbau durch Big Update. Live am Wochenende 12.12. (Wunsch des Nutzers), vor Englisch und vor Etappe 1; wenn nicht sauber, nach dem 14.12.
+- **Leder-Look** (Nutzer 09.12.): Der Leder-Look der Oberfläche (#325) ist für alle standardmäßig an. Wer ihn in den Einstellungen ausschaltet, behält ihn aus.
