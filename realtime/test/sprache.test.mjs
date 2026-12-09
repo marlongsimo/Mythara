@@ -50,14 +50,20 @@ if (process.argv.includes("--offen-schreiben")) {
 }
 const offen = new Set(existsSync(offenDatei) ? readFileSync(offenDatei, "utf8").split("\n").filter((z) => z && !z.startsWith("#")).map((z) => z.replace(/\\n/g, "\n")) : []);
 if (process.env.FEHLENDE) { writeFileSync(process.env.FEHLENDE, JSON.stringify([...gefunden].filter(([de]) => !EN[de] && !offen.has(de)).map(([de, datei]) => ({ de, datei })))); } /* Hilfe für Übersetzer: Liste der fehlenden Texte */
-const fehler = [];
+const fehler = [], warnungen = []; /* fehler = hart rot (kaputte Einträge), warnungen = fehlende/verwaiste Einträge (blockieren nichts, der Nachtlauf zieht sie nach) */
 const ph = (x) => (x.match(/\{[\w:]+\}/g) || []).sort().join(",");
-for (const [de, f] of gefunden) if (!EN[de] && !offen.has(de)) fehler.push(`fehlt Englisch: „${de}“ (${f})`);
+for (const [de, f] of gefunden) if (!EN[de] && !offen.has(de)) warnungen.push(`fehlt Englisch: „${de}“ (${f})`);
 for (const de of Object.keys(EN)) {
-  if (!gefunden.has(de) && !seiten.includes(de) && !LAUFZEIT[de]) fehler.push(`verwaist (kein Satz mehr im Code): „${de}“`);
+  if (!gefunden.has(de) && !seiten.includes(de) && !LAUFZEIT[de]) warnungen.push(`verwaist (kein Satz mehr im Code): „${de}“`);
   if (ph(de) !== ph(EN[de])) fehler.push(`Platzhalter verschieden: „${de}“`);
   if (!String(EN[de]).trim()) fehler.push(`leer: „${de}“`);
 }
-for (const de of offen) { if (EN[de]) fehler.push(`steht in sprache-offen.txt, ist aber übersetzt – Zeile streichen: „${de}“`); else if (!gefunden.has(de)) fehler.push(`steht in sprache-offen.txt, kommt aber nicht mehr vor – Zeile streichen: „${de}“`); }
-if (fehler.length) { console.log(fehler.slice(0, 60).join("\n")); if (fehler.length > 60) console.log(`… und ${fehler.length - 60} weitere`); console.log(`Sprachtest: ${fehler.length} Fehler`); process.exit(1); }
-console.log(`Sprachtest ok: ${gefunden.size} Texte im Code, ${Object.keys(EN).length} englische Einträge, ${offen.size} offen`);
+for (const de of offen) { if (EN[de]) warnungen.push(`steht in sprache-offen.txt, ist aber übersetzt – Zeile streichen: „${de}“`); else if (!gefunden.has(de)) warnungen.push(`steht in sprache-offen.txt, kommt aber nicht mehr vor – Zeile streichen: „${de}“`); }
+if (warnungen.length) {
+  console.log(warnungen.slice(0, 60).join("\n")); if (warnungen.length > 60) console.log(`… und ${warnungen.length - 60} weitere`);
+  console.log(`Sprachtest WARNUNG: ${warnungen.length} Einträge fehlen oder sind verwaist – bitte in shared/sprache/en/neu.json nachtragen (siehe doku/sprache/LIESMICH.md); der Nachtlauf (03:17) zieht sie sonst nach. Das blockiert nichts.`);
+  if (process.env.GITHUB_ACTIONS) console.log(`::warning title=Sprachtest::${warnungen.length} englische Einträge fehlen oder sind verwaist (siehe Log, doku/sprache/LIESMICH.md)`);
+  if (process.env.WARNUNGEN) writeFileSync(process.env.WARNUNGEN, JSON.stringify(warnungen)); /* Liste für den Nachtlauf */
+}
+if (fehler.length) { console.log(fehler.slice(0, 60).join("\n")); console.log(`Sprachtest: ${fehler.length} Fehler (Platzhalter oder leere Einträge)`); process.exit(1); }
+console.log(`Sprachtest ok${warnungen.length ? " (mit Warnungen)" : ""}: ${gefunden.size} Texte im Code, ${Object.keys(EN).length} englische Einträge, ${offen.size} offen`);

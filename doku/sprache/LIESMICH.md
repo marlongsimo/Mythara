@@ -1,28 +1,32 @@
-# Sprache (Deutsch/Englisch) – Anleitung für alle Rollen
+# Englisch im Spiel – Anleitung für alle Rollen
 
-Stand: 9.12.2026. Deutsch ist Grundsprache und Rückfall. Fehlt ein englischer Text, erscheint der deutsche.
+Stand: 9.12.2026. Deutsch ist Grundsprache und Rückfall: fehlt ein englischer Satz, erscheint der deutsche. Der Spielablauf ist in beiden Sprachen gleich.
 
-## Prinzip „Deutsch als Schlüssel“
-- Der deutsche Satz ist der Schlüssel. Die englischen Texte stehen in `realtime/shared/sprache/en.ts` (`"deutscher Satz": "English sentence"`).
-- **Client**: `t("Satz")` (in `hud.ts` als `ue(...)`, wo `t` schon vergeben ist). **Mit Werten**: `t("Du hast {n} Splitter.", { n: 5 })` – immer ein ganzer Satz mit Platzhaltern, nie Satzteile zusammenkleben.
-- **Server**: Chat-Systemmeldungen (`t: "chat", kanal: "system", text: "…"`) werden beim Senden automatisch in die Sprache der Verbindung gesetzt. Mit Zahlen oder Namen: `text: vorlage("Du hast {n} Splitter.", { n })` (aus `shared/sprache`).
-- Sprache: je Gerät (`localStorage` „ez_sprache“), Standard Gerätesprache (de → Deutsch, sonst Englisch). Der Browser nennt sie dem Server in der Anmeldung. Wechsel in den Einstellungen lädt das Spiel neu.
+## Was du bei neuen deutschen Texten tust (Regel A)
+1. **Deutschen Satz wie gewohnt schreiben** – im Quelltext, in Quests, Spieldaten, Wiki-Vorlagen, HTML-Seiten. Nichts weiter am Code ändern.
+2. **Englische Fassung gleich mit eintragen**: in `realtime/shared/sprache/en/neu.json`, ein Eintrag je Satz:
+   `"Der deutsche Satz genau so.": "The English sentence."`
+   (Eine Zeile je Satz, am Ende kein Komma nach dem letzten Eintrag.)
+3. **Prüfen**: `cd realtime && node test/sprache.test.mjs`
+4. **Deutschen Satz geändert?** Dann den Schlüssel in der `en/*.json` mit ändern (Suche nach dem alten Satz), sonst fällt er still auf Deutsch zurück.
 
-## Was du bei neuen Texten tust
-1. Den deutschen Satz wie gewohnt schreiben, aber über `t(...)` bzw. als Chat-Text/`vorlage(...)` ausgeben.
-2. Den englischen Satz in `en.ts` eintragen. Begriffe aus `doku/sprache/glossar.md` verwenden (Ton: Fantasy, leicht altertümlich, gut verständlich). Keine Begriffe oder Namen aus anderen Spielen.
-3. `node test/sprache.test.mjs` laufen lassen (Teil der Server-Tests). Er meldet: fehlenden Eintrag, **verwaisten** Eintrag (der deutsche Satz steht nirgends mehr – etwa weil jemand den deutschen Text geändert hat), verschiedene Platzhalter, leere Texte.
-4. Wer einen deutschen Satz ändert, ändert den Schlüssel in `en.ts` mit.
-5. Kann ein Text nicht gleich übersetzt werden, steht er mit Begründung in `test/sprache-offen.txt` (eine Zeile je Satz). Die Liste soll schrumpfen.
+## Schreibregeln
+- **Platzhalter**: Zahlen/Namen als `{1}`, `{2}` (Reihenfolge der `${…}` im Satz), in Quests `{n:id}` und `{reihe}`. Beide Seiten brauchen **dieselben** Platzhalter.
+- **Ganze Sätze**, keine zusammengeklebten Satzteile und keine Mehrzahl-Endungen mit Platzhalter. Mehrzahl als ganze Wörter wählen: `n === 1 ? "Ladung" : "Ladungen"`.
+- **Ton**: Fantasy, leicht altertümlich, gut verständlich; amerikanisches Englisch (color, armor, gray).
+- **Begriffe**: `doku/sprache/glossar.md` (z. B. Splitterstein → Shardstone). Keine Begriffe oder Namen aus anderen Spielen. Siedlungsnamen bleiben deutsch.
 
-## Wo die englischen Texte liegen
-`realtime/shared/sprache/en.ts` fügt zusammen: `en/ui*.json` (Oberfläche), `en/dat*.json` (Gegenstände, Gegner, Läden …), `en/q*.json` (Quests, Dialoge), `en/s*.json` (Servermeldungen), `en/laufzeit.json` (erst zur Laufzeit zusammengesetzte Texte und Einzelwörter, vom Waisen-Test ausgenommen), `en/neu.json` (**hier tragen andere Rollen neue Sätze ein**). Alle Dateien sind flache Objekte `{"deutscher Satz": "English sentence"}`.
-- Zahlen/Namen im Satz: `{1}`, `{2}` (Reihenfolge der `${…}`), in Quests auch `{n:id}` und `{reihe}`. Ein Schlüssel mit Platzhaltern passt auch auf den fertig zusammengesetzten Text.
-- Zusammengesetzte Anzeigetexte („Name: Text“, „A · B“, „Karte (K)“) werden an diesen Trennern geteilt und die Teile einzeln übersetzt.
-- Mehrzahl immer als ganze Wörter wählen (`n === 1 ? "Ladung" : "Ladungen"`), keine Endungen mit Platzhalter („Ladung{2}“).
-- Tests: `cd realtime && node test/sprache.test.mjs`. Fehlende Texte als Liste: `FEHLENDE=/pfad/liste.json node test/sprache.test.mjs`. Browser-Tests laufen mit `LANGUAGE=de` (macht `test/parallel.mjs`).
-- Laufende Spieldaten (Gegenstände, Fangstellen …) liest der Sprachtest direkt aus den geladenen Modulen (`test/sprache-laufzeitdaten.mjs`).
-- Vorschau-Bilder: `node test/sprache-vorschau.mjs <ordner>` (nach `node build.mjs`; `SPRACHEN=en GERAET=pc`).
+## Was der Test sagt
+- **Warnung** (blockiert nichts): englischer Eintrag fehlt oder ist verwaist (der deutsche Satz steht nirgends mehr). Der **Nachtlauf um 03:17** übersetzt und vereinheitlicht das und stellt einen kleinen PR. Trag den Satz trotzdem gleich ein (Regel A).
+- **Rot** (bricht ab): falsche Platzhalter oder leerer englischer Text. Das muss repariert werden.
 
-## Stand der Übersetzung
-Oberfläche, HUD, Heldeneditor, Startbildschirm, Gegenstände, Gegner, Fähigkeiten, Läden, Quests und Dialoge, Servermeldungen. Website (Startseite, Download, Bestenliste, Kontakt), Wiki, Neuigkeiten und Rechtstexte (Impressum, Datenschutz): übersetzt über `seitensprache.js` (Schalter unten rechts; Startseite/Bestenliste/Willkommen laden beim Wechsel neu, weil sie Daten und Zeiten per Skript formatieren). Die englischen Rechtstexte sind eine Lesehilfe; maßgeblich bleibt die deutsche Fassung. Neue Wiki-Texte: in `wiki/vorlagen.mjs`/`bauen.mjs` deutsch schreiben, den englischen Satz in `en/neu.json` ergänzen (der Sprachtest meldet fehlende).
+## Technik in Kürze
+- `realtime/shared/sprache/en.ts` fügt `en/*.json` zusammen: `ui*` Oberfläche, `dat*`/`lz*` Spieldaten, `q*` Quests und Dialoge, `s*` Servermeldungen, `web*` Website/Wiki/Rechtstexte, `laufzeit.json` (erst zur Laufzeit zusammengesetzte Texte und Einzelwörter, vom Waisen-Test ausgenommen), **`neu.json` (hier tragen alle neue Sätze ein)**.
+- Deutsch ist der Schlüssel. Schlüssel mit Platzhaltern passen auch auf den fertig zusammengesetzten Text. Zusammengesetzte Anzeigen („Name: Text“, „A · B“, „Karte (K)“) werden an diesen Trennern geteilt.
+- Sprache: Wahl auf dem Startbildschirm und oben in Website/Wiki (DE | EN), je Gerät gespeichert, Standard Gerätesprache. Im Spiel gibt es keinen Wechsel; Client und Server bekommen die Sprache beim Verbinden.
+- Browser-Tests laufen mit `LANGUAGE=de` (macht `test/parallel.mjs`; bei direktem `node test/x.mjs` selbst davorsetzen).
+- Hilfen: `FEHLENDE=/pfad/liste.json node test/sprache.test.mjs` schreibt die fehlenden Texte; `WARNUNGEN=/pfad.json` die Warnungen. Vorschaubilder: `node test/sprache-vorschau.mjs <ordner>` (nach `node build.mjs`).
+
+## Stand
+Übersetzt: Oberfläche, HUD, Heldeneditor, Startbildschirm, Gegenstände, Gegner, Fähigkeiten, Läden, Quests und Dialoge, Servermeldungen, Website (Startseite, Download, Bestenliste, Kontakt), Wiki, Neuigkeiten, Impressum und Datenschutz.
+Die englischen Rechtstexte sind eine Lesehilfe (Hinweis „The German version prevails.“ steht oben auf der Seite); maßgeblich bleibt Deutsch.
