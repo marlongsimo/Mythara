@@ -1,0 +1,10 @@
+import { buildSync } from "esbuild";
+import { writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+const R="/home/user/Mythara/realtime";
+buildSync({ stdin: { contents: 'export { MONSTER } from "./shared/config"; export {BOSSE} from "./shared/bosse";', resolveDir: R, loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: "m.mjs", logLevel: "error" });
+const m = await import(pathToFileURL("./m.mjs").href);
+const o={};
+for(const [k,D] of Object.entries(m.MONSTER)) o[k]={name:D.name,stufe:D.stufe,plan:D.planStufe,v2:!!D.v2,boss:!!D.boss||!!m.BOSSE[k],fest:!!D.fest,ziel:!!D.zielscheibe,lp:D.lp,jagd:D.jagd};
+writeFileSync("monster.json",JSON.stringify(o));
+console.log(Object.keys(o).length);
