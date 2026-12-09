@@ -4,6 +4,7 @@
  * Rucksack und Ausrüstung als Tafeln (noch ohne Gegenstände – das Grundgerüst für das kommende Inventar).
  * Unten rechts liegen im Kampf die Aktionen 1–4 (links läuft man mit dem Steuerknüppel), unten in der Mitte der Chat (welt.ts).
  */
+import { tippEinmal } from "./einsteigertipps";
 import { jagdTabHtml, jagdTabKlick } from "./jagd";
 import { uz } from "./uimass";
 import { mengenFenster } from "./mengenfenster";
@@ -248,7 +249,7 @@ function schmuckMenue(g: string, wo: string): void { const R = REISE_SCHMUCK[g];
   const ort = imRucksack ? fachOder(Number(wo.slice(1))) : { platz: wo };
   aktionsMenue(innerWidth / 2, innerHeight / 2, [{ kopf: `${G ? G.name : g} · ${rest} / ${R.ladungen} Ladung${rest === 1 ? "" : "en"}`, farbe: G && SELTENHEITEN[G.seltenheit] ? SELTENHEITEN[G.seltenheit].farbe : undefined,
     aktionen: R.ziele.map((z) => ({ text: z.name, sym: "✨", tat: () => schmuckReiben(z.id, ort) })) }]); }
-export function wegsteinMenue(karte = false): void { const l = (inventar().ladungen || {}).wegstein || 0, ziele: { id: string; name: string }[] = splitternetzAn() ? freieSteine() : wegzieleFrei((id) => questStandB(id)); /* Etappe 1: das Splitternetz statt der alten Ziele */
+export function wegsteinMenue(karte = false): void { tippEinmal("wegstein"); const l = (inventar().ladungen || {}).wegstein || 0, ziele: { id: string; name: string }[] = splitternetzAn() ? freieSteine() : wegzieleFrei((id) => questStandB(id)); /* Etappe 1: das Splitternetz statt der alten Ziele */
   if (!ziele.length) { chatSystem("Der Stein bleibt kalt – er kennt noch keinen Ort. Agnes an der Linde in Weidenhain weiß mehr."); return; }
   if (karte) { aktionsMenue(innerWidth / 2, innerHeight / 2, [{ kopf: "Reisekarte · einmal am Tag frei", farbe: SELTENHEITEN.selten.farbe, aktionen: ziele.map((z) => ({ text: z.name, sym: "🗺", tat: () => wegsteinReiben(z.id) })) }]); return; }
   if (!l) { chatSystem("Der Wegstein ist leer. Lade ihn am Bindestein an der Linde in Weidenhain – 2 Splitter je Ladung."); return; }

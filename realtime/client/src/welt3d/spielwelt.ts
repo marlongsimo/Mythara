@@ -85,7 +85,7 @@ import { HELDEN } from "../../../shared/config";
 import { WeltRaster } from "../../../shared/welt/raster";
 import { CHUNK_FELDER, chunkName, inZone } from "../../../shared/welt/typen";
 /** Eine Stelle, an der man etwas tun kann: wohin gehen, was der Knopf sagt, was passiert und ob man schon dort ist */
-interface Stelle { /** eine Figur zum Reden (kurz antippen: nur hingehen, reden über lange drücken) */ npc?: boolean; /** „Sprechen“ im Menü, wenn es etwas anderes ist als kurzes Antippen (Händlerin, die auch Questfigur ist) */ reden?: () => void; x: number; y: number; text: string; tat: () => void; da: () => boolean; /** mehrere Knöpfe untereinander (z. B. je Gegenstand am Boden und „Alles aufheben“) */ knoepfe?: { text: string; tat: () => void }[]; /** weitere Aktionen im Aktionsmenü nach der ersten (Händler: „Laden ansehen“) */ mehr?: { text: string; sym: string; tat: () => void }[] }
+interface Stelle { /** eine Figur zum Reden (kurz antippen: hinlaufen und sofort sprechen; lange drücken: Aktionsmenü) */ npc?: boolean; /** „Sprechen“ im Menü, wenn es etwas anderes ist als kurzes Antippen (Händlerin, die auch Questfigur ist) */ reden?: () => void; x: number; y: number; text: string; tat: () => void; da: () => boolean; /** mehrere Knöpfe untereinander (z. B. je Gegenstand am Boden und „Alles aufheben“) */ knoepfe?: { text: string; tat: () => void }[]; /** weitere Aktionen im Aktionsmenü nach der ersten (Händler: „Laden ansehen“) */ mehr?: { text: string; sym: string; tat: () => void }[] }
 import type { ChunkDaten, Region, Ausgang, Spawnzone, Interaktion } from "../../../shared/welt/typen";
 import { aktiverHeld } from "../held";
 import { angelegteEbenen, inventarVomServerDa, inventar, petBitten } from "../inventar";
@@ -112,6 +112,7 @@ import { GEGENSTAENDE, SELTENHEITEN } from "../../../shared/gegenstaende";
 import { gltfLader } from "./gltf";
 import { bildzeitStarten } from "../bildzeit";
 import { mitFilmPet } from "../filmansicht";
+import { tippsStart } from "../einsteigertipps"; /* O3 */
 import { filmmodusStart } from "../filmmodus"; /* #212 */
 import { adminMenueStart } from "../adminmenue"; /* #212: Spielstand der Admin-Welt */
 /** 3D-Modelle für Gegenstände am Boden (einmal laden, dann klonen) */
@@ -162,7 +163,7 @@ export class Spielwelt3D implements WeltKern {
     await this.strom(true); performance.mark("ez:raster"); const frei = this.raster.naechstFrei(s); if (frei) this.ort = { x: frei.x, y: frei.y };
     document.body.classList.add("dorf", "stadt", "welt3d"); $("#ez-dorf-titel").style.display = "none"; $("#ez-dorf-hilfe").textContent = HANDY ? "Tippen: dorthin gehen · ziehen: Kamera drehen · zwei Finger: Zoom" : "Klick: dorthin gehen · ziehen: Kamera drehen · Mausrad: Zoom";
     await this.motor.start(behaelter, this.ort.x, this.ort.y); performance.mark("ez:motor");
-    filmmodusStart(); adminMenueStart(); /* #212: Menü erst nach Freigabe durch den Server (nur Admins) */
+    tippsStart(); filmmodusStart(); adminMenueStart(); /* #212: Menü erst nach Freigabe durch den Server (nur Admins) */
     bildzeitStarten(() => `${this.hier || "?"}/c${Math.floor(this.ort.x / C)}_${Math.floor(this.ort.y / C)}`, this.motor.r ? this.motor.r.getContext() : null, bildzeitSenden, () => !this.motor.ladeschirm); /* Bildzeiten messen (Statistik, Migration 056) */
     const h = aktiverHeld(); this.figur = heldenFigur3D(this.motor.szene, MODUL[this.held] || "held.krieger", HOEHE, h ? { ...h, ich: true } : null, angelegteEbenen); /* eigener Held: 3D-Modell */
     addEventListener("ez-held-neu", () => { const n = aktiverHeld(); if (!n) return; const alt = this.figur, w = alt.blickWinkel; /* #207 Nias Salon: neues Aussehen – die Figur tauschen, ohne neu zu laden */
@@ -313,7 +314,7 @@ export class Spielwelt3D implements WeltKern {
     const los = (e: PointerEvent) => { finger.delete(e.pointerId); const st = this.stick; if (!st || e.pointerId !== st.id) return; this.stick = null; if (st.menue) { if (e.timeStamp - st.t >= 450) return; menueZu(); st.menue = false; } /* #136: das Menü kam nur, weil das Gerät ruckelte – der Finger war kurz unten: wieder zu, als Tippen werten */
       if (st.weit < 12 && e.timeStamp - st.t < 500 && !this.gesperrt) { const b = this.motor.boden(e.clientX, e.clientY);
         /* kurz tippen / Linksklick = die erste Aktion (wie OSRS): an einer Stelle mit Handlung (Figur, Treppe, Tür, Ausgang, Gegenstand) hingehen und handeln */
-        const stelle = this.stelleAmSchirm(e.clientX, e.clientY, true) || (b ? this.anStelle(b.x, b.z) : null); if (stelle && stelle.npc) { this.wahlWeg(); const v = this.vorFigur(stelle, () => {}); if (v.da()) { v.tat(); return; } this.gehe(v.x, v.y); this.vorhaben = this.pfad.length ? v : null; return; } /* Quest-NPC: kurz = nur hingehen, ein Feld davor, und zu ihm drehen (reden: lange drücken) */ if (stelle) /* kurz: Figuren als ganze Gestalt, Türen/Treppen nur am Boden – sonst erst dorthin gehen */ { this.ausfuehren(stelle, stelle.knoepfe ? stelle.knoepfe[stelle.knoepfe.length - 1].tat : stelle.tat); return; } this.wahlWeg();
+        const stelle = this.stelleAmSchirm(e.clientX, e.clientY, true) || (b ? this.anStelle(b.x, b.z) : null); /* Quest-NPC (09.12., Entscheidung des Nutzers, Variante B): kurz = hinlaufen (ein Feld davor, zu ihm gedreht) und sofort sprechen – das macht ausfuehren() unten; langes Drücken öffnet weiter das Aktionsmenü */ if (stelle) /* kurz: Figuren als ganze Gestalt, Türen/Treppen nur am Boden – sonst erst dorthin gehen */ { this.ausfuehren(stelle, stelle.knoepfe ? stelle.knoepfe[stelle.knoepfe.length - 1].tat : stelle.tat); return; } this.wahlWeg();
         { const g = anschluss3D.kampfAmSchirm(e.clientX, e.clientY); if (anschluss3D.kampfAntippenSchirm(e.clientX, e.clientY) || (b && anschluss3D.kampfAntippen(b.x, b.z))) { if (g && !g.held && g.team !== 0) tatZeigen(`Angriff: ${g.name}`, g.stufe ? { text: `Lvl ${g.stufe}`, farbe: (g.farbe || levelFarbe(g.stufe - eigenesLv())) } : undefined); return; } } /* Gegner: ganze Figur, sonst der Boden darunter */
         if (anschluss3D.spielerBei(e.clientX, e.clientY)) { this.menueBei(e.clientX, e.clientY); return; } /* Mitspieler: gleich das Menü (Flüstern, Freund hinzufügen …) */
         this.motor.klick(e.clientX, e.clientY); } };
