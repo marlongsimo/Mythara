@@ -63,6 +63,18 @@ SHORTS3 = {
  "kino_flug": [("kl1", "regionen", "", 14.0, 4, "hookflug"), ("kl2", "hauptstaedte", "", 0.0, 10, None), ("kl3", "hauptstaedte", "", 10.0, 10, None), ("kl4", "hauptstaedte", "", 20.0, 10, None),
                ("kl5", "regionen", "", 0.0, 8, None), ("kl6", "regionen", "", 7.0, 8, None), ("kl7", "regionen", "", 21.0, 5, "cta")] }
 SHORTS2.update(SHORTS3)
+# TikTok-Werbung ab 14.12.: Spielbild mit Oberfläche (ui=1), Text mittig, CTA „riftmere.de · kostenlos im Browser“ + Gründer-Hinweis
+STYLE.update({k: {"grade": "eq=contrast=1.06:saturation=1.12:brightness=0.005,vignette=angle=0.38", "grain": 0, "musik": 24} for k in ("w_download", "w_boss", "w_beute", "w_fuchs")})
+SHORTS4 = {
+ "w_download": [("ph1", "phone", "", 0, 4, "hookk1"), ("wd1", "grumhold", "ring", 9.5, 5, "hookk2"), ("wd2", "gruppenkampf", "", 10.0, 5, "hookk3"), ("wd3", "fuchs_abend", "", 6.0, 5, None),
+                ("wd4", "regionen", "", 14.0, 5, None), ("wd5", "gruppenkampf", "", 20.0, 6, "ctaw")],
+ "w_boss": [("wb1", "etappe1_werbung", "boss", 0.0, 22, "hookboss2"), ("wb2", "etappe1_werbung", "boss", 13.2, 8, "ctaw")],
+ "w_beute": [("wbe1", "etappe1_werbung", "beute", 0.0, 21, "hookbeute"), ("wbe2", "etappe1_werbung", "beute", 12.7, 5, "ctaw")],
+ "w_fuchs": [("wf1", "fuchs_erscheinen", "", 5.5, 7, "hookfuchs3"), ("wf2", "fuchs_abend", "", 3.0, 6, "hookfuchs4"), ("wf3", "fuchs_stein", "", 4.0, 5, None), ("wf4", "fuchs_schluss", "", 2.0, 7, "ctaw")] }
+SHORTS2.update(SHORTS4)
+def jobs_hoch4():
+    return [dict({"szene": sz, "format": "hoch", "ui": 0 if sz == "regionen" else 1, "fps": 30, "sek": beats(nb) + 0.4, "auf": 1.0, "ab": ab, "out": f"{OUT}/{i}-hoch"}, **({"shot": sh} if sh else {}))
+            for L in SHORTS4.values() for (i, sz, sh, ab, nb, tx) in L if sz != "phone"]
 def jobs_hoch2():
     J = []
     for L in (SHORTS3 if os.environ.get('NEU') == '3' else SHORTS2).values():
@@ -82,7 +94,7 @@ def jobs(fmt, out, n):
     return J
 if __name__ == "__main__":
     if sys.argv[1] == "jobs":
-        fmt, out, n = sys.argv[2], sys.argv[3], int(sys.argv[4]); OUT = out; J = (jobs_hoch2() if os.environ.get("NEU") else jobs_hoch()) if fmt == "hoch" else jobs(fmt, out, n)
+        fmt, out, n = sys.argv[2], sys.argv[3], int(sys.argv[4]); OUT = out; J = (jobs_hoch4() if os.environ.get("NEU") == "4" else jobs_hoch2() if os.environ.get("NEU") else jobs_hoch()) if fmt == "hoch" else jobs(fmt, out, n)
         J.sort(key=lambda j: -j["sek"]); buckets = [[] for _ in range(n)]; last = [0] * n
         for j in J: k = last.index(min(last)); buckets[k].append(j); last[k] += j["sek"] + 15
         for k, b in enumerate(buckets): json.dump(b, open(f"{out}/jobs{k}.json", "w"), indent=1)

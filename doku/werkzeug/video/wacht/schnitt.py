@@ -22,7 +22,7 @@ last, k = "v0", len(LISTE)
 for (s, (a, b)) in zip(LISTE, zeiten):
     tx = s[5]
     if not tx: continue
-    ENDK = tx in ("ende", "cta", "cta2"); HOOK = tx.startswith("hook")
+    ENDK = tx in ("ende", "cta", "cta2", "ctaw"); HOOK = tx.startswith("hook")
     ein, aus = a + (3.0 if tx == "ende" else 0.4 if ENDK else 0.05 if HOOK else 0.35), (TOTAL if ENDK else min(a + 3.2, b - 0.3) if HOOK else b - 0.3)
     args += ["-loop", "1", "-framerate", str(FPS), "-t", f"{TOTAL:.3f}", "-i", f"{G}/{tx}-{fmt}.png"]
     f = f"[{k}:v]format=rgba,fade=t=in:st={ein:.3f}:d={'1.4' if tx == 'ende' else '0.4' if ENDK else '0.25' if HOOK else '0.45'}:alpha=1"
