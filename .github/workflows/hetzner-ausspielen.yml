@@ -46,6 +46,8 @@ jobs:
           GAESTE: ${{ vars.GAESTE || '' }}
         run: |
           set -eu; SHA=$(git rev-parse HEAD)
+          # Etappe 1 folgt dem Schalter im Code (shared/etappe1.ts ETAPPE1_AN): false → nur Admin-Welt, true → alle Welten (Freischaltung 14.12. in einem Schritt)
+          E1=admin; grep -Eq "ETAPPE1_AN *= *true" realtime/shared/etappe1.ts && E1=alle; echo "Etappe 1: $E1"
           port() { case "$1" in riftmere1) echo 8787;; admin) echo 8788;; vorschau) echo 8789;; *) echo "unbekannte Welt $1" >&2; exit 1;; esac; }
           for W in ${{ inputs.welten }}; do
             P=$(port "$W")
@@ -61,7 +63,7 @@ jobs:
             fi
             # Umgebung: über stdin an rift-env (landet nie in einer Befehlszeile oder im Log)
             { echo "PORT=$P"; echo "WELT=$W"; echo "WELT_NAME=$([ "$W" = riftmere1 ] && echo beta || echo "$W")"; echo "RENDER_GIT_COMMIT=$SHA"; if [ "$W" = vorschau ]; then echo "SUPABASE_URL=http://127.0.0.1:8961"; echo "SUPABASE_SERVICE_KEY=sb_secret_test"; else echo "SUPABASE_URL=$SUPABASE_URL"; echo "SUPABASE_SERVICE_KEY=$SUPABASE_SERVICE_KEY"; fi;
-              echo "STAT_SALZ=$STAT_SALZ"; echo "UPDATE_SCHLUESSEL=$UPDATE_SCHLUESSEL"; echo "ERLAUBTE_HERKUNFT=$ERLAUBTE_HERKUNFT"; [ -n "$GAESTE" ] && echo "GAESTE=$GAESTE"; echo "ETAPPE1_WELTEN=admin"; echo "SPIELTAKT=an"; echo "BEUTE_DREI=an"; # Etappe 1 nur in der Admin-Welt; Spieltakt (0,5 s) und Beute in höchstens drei Würfen in allen Welten (Entscheidungen des Nutzers 08.12.)
+              echo "STAT_SALZ=$STAT_SALZ"; echo "UPDATE_SCHLUESSEL=$UPDATE_SCHLUESSEL"; echo "ERLAUBTE_HERKUNFT=$ERLAUBTE_HERKUNFT"; [ -n "$GAESTE" ] && echo "GAESTE=$GAESTE"; echo "ETAPPE1_WELTEN=$E1"; echo "SPIELTAKT=an"; echo "BEUTE_DREI=an"; # Etappe 1 nach ETAPPE1_AN (siehe oben); Spieltakt (0,5 s) und Beute in höchstens drei Würfen in allen Welten (Entscheidungen des Nutzers 08.12.)
               if [ "$W" = vorschau ]; then echo "MAX_SPIELER=1200"; echo "MAX_WELT=1200"; elif [ "$W" = admin ]; then echo "MAX_SPIELER=50"; echo "MAX_WELT=50"; else echo "MAX_SPIELER=250"; echo "MAX_WELT=250"; fi; true; } \
               | ssh "deploy@$HOST" "sudo /usr/local/bin/rift-env $W"
             ssh "deploy@$HOST" "mv /opt/riftmere/welten/$W/server.js.neu /opt/riftmere/welten/$W/server.js && sudo /usr/bin/systemctl restart rift@$W && sleep 3 && sudo /usr/bin/systemctl is-active rift@$W"
