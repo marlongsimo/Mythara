@@ -1,0 +1,3510 @@
+{
+"hinweis": "Gegner-Lager v2 (Welt, Nutzer 09.12.): lager = Gruppen (g: Art → Anzahl), streutiere = einzelne Tiere. Gelesen von werkzeug/weltzonen.py; ersetzt die Gegnerplätze #130 und die Streifgebiete #143. Quelle: Lagerplan v2 (doku/welt/lagerplan, Zweig claude/mythara-world-pipeline-z4ynx5) mit den Verschiebungen aus doku/konzepte/big-update/lager-quests.md; Skript doku/welt/lagerplan/lager_v2_bauen.py. Nicht von Hand ändern, ohne die Prüfregeln zu beachten (test/welt-lager.test.mjs, welt-wegsicher).",
+"lager": [
+{
+"nr": 1,
+"name": "Mooslichtung",
+"reg": "Waldmark & Umland",
+"x": 6431,
+"y": 6539,
+"g": {
+"mooshocker": 7
+},
+"st": [
+1,
+1
+]
+},
+{
+"nr": 2,
+"name": "Moosgarten",
+"reg": "Waldmark & Umland",
+"x": 6589,
+"y": 6747,
+"g": {
+"mooshocker": 8,
+"wildbienen_schwarm": 4
+},
+"st": [
+1,
+8
+]
+},
+{
+"nr": 3,
+"name": "Teichufer",
+"reg": "Waldmark & Umland",
+"x": 6510,
+"y": 6646,
+"g": {
+"mooshocker": 6,
+"kroetchen": 4
+},
+"st": [
+1,
+6
+]
+},
+{
+"nr": 4,
+"name": "Räuberhütte",
+"reg": "Waldmark & Umland",
+"x": 6546,
+"y": 6586,
+"g": {
+"bandit_dolch": 8
+},
+"st": [
+1,
+1
+]
+},
+{
+"nr": 5,
+"name": "Dolchbande",
+"reg": "Waldmark & Umland",
+"x": 6612,
+"y": 6671,
+"g": {
+"bandit_dolch": 5,
+"kraehenschwarm": 4
+},
+"st": [
+1,
+4
+]
+},
+{
+"nr": 6,
+"name": "Hasenwiese",
+"reg": "Waldmark & Umland",
+"x": 6384,
+"y": 6544,
+"g": {
+"feldhase": 4,
+"wildbienen_schwarm": 2
+},
+"st": [
+3,
+8
+]
+},
+{
+"nr": 7,
+"name": "Heckenhof-Felder",
+"reg": "Waldmark & Umland",
+"x": 6400,
+"y": 6620,
+"g": {
+"feldhase": 3,
+"kraehenschwarm": 3
+},
+"st": [
+3,
+4
+]
+},
+{
+"nr": 8,
+"name": "Imkerlichtung",
+"reg": "Waldmark & Umland",
+"x": 6310,
+"y": 6408,
+"g": {
+"wildbienen_schwarm": 3,
+"fuchs": 3
+},
+"st": [
+8,
+14
+]
+},
+{
+"nr": 9,
+"name": "Eberbruch",
+"reg": "Waldmark & Umland",
+"x": 6295,
+"y": 6430,
+"g": {
+"wildschwein": 5,
+"fuchs": 3
+},
+"st": [
+14,
+18
+]
+},
+{
+"nr": 10,
+"name": "Waldlager Nord",
+"reg": "Waldmark & Umland",
+"x": 6531,
+"y": 6318,
+"g": {
+"bandit_spaeher": 6,
+"bandit_schlaeger": 3
+},
+"st": [
+18,
+22
+]
+},
+{
+"nr": 11,
+"name": "Fuchsbau",
+"reg": "Waldmark & Umland",
+"x": 6747,
+"y": 6406,
+"g": {
+"fuchs": 5,
+"wildschwein": 4
+},
+"st": [
+14,
+18
+]
+},
+{
+"nr": 12,
+"name": "Suhle am Schilf",
+"reg": "Waldmark & Umland",
+"x": 6385,
+"y": 6592,
+"g": {
+"wildschwein": 3,
+"schilfkroete": 4
+},
+"st": [
+12,
+18
+]
+},
+{
+"nr": 13,
+"name": "Krötentümpel",
+"reg": "Waldmark & Umland",
+"x": 6371,
+"y": 6772,
+"g": {
+"schilfkroete": 4,
+"kroetchen": 2,
+"schlammkroete": 2
+},
+"st": [
+6,
+18
+]
+},
+{
+"nr": 14,
+"name": "Irrlichtmoor",
+"reg": "Waldmark & Umland",
+"x": 6336,
+"y": 6788,
+"g": {
+"irrlicht": 4,
+"moorleiche": 3
+},
+"st": [
+10,
+16
+]
+},
+{
+"nr": 15,
+"name": "Rabenturm",
+"reg": "Waldmark & Umland",
+"x": 6391,
+"y": 6594,
+"g": {
+"kraehenschwarm": 4,
+"irrlicht": 2
+},
+"st": [
+4,
+10
+]
+},
+{
+"nr": 16,
+"name": "Alter Kirchhof",
+"reg": "Waldmark & Umland",
+"x": 6621,
+"y": 6539,
+"g": {
+"moorleiche": 4,
+"wiedergaenger": 5
+},
+"st": [
+16,
+38
+]
+},
+{
+"nr": 17,
+"name": "Wolfsklamm",
+"reg": "Waldmark & Umland",
+"x": 6358,
+"y": 6350,
+"g": {
+"wolf": 6
+},
+"st": [
+12,
+12
+]
+},
+{
+"nr": 18,
+"name": "Furtwache",
+"reg": "Waldmark & Umland",
+"x": 6678,
+"y": 6630,
+"g": {
+"wegelagerer": 7,
+"bandit_schlaeger": 5
+},
+"st": [
+20,
+22
+]
+},
+{
+"nr": 19,
+"name": "Straßensperre",
+"reg": "Waldmark & Umland",
+"x": 6594,
+"y": 6529,
+"g": {
+"wegelagerer": 7,
+"bandit_armbrust": 5
+},
+"st": [
+20,
+24
+]
+},
+{
+"nr": 20,
+"name": "Banditenlager West",
+"reg": "Waldmark & Umland",
+"x": 6200,
+"y": 6450,
+"g": {
+"bandit_spaeher": 5,
+"bandit_schlaeger": 2,
+"wegelagerer": 1
+},
+"st": [
+18,
+22
+]
+},
+{
+"nr": 21,
+"name": "Steinhain",
+"reg": "Waldmark & Umland",
+"x": 6692,
+"y": 6633,
+"g": {
+"waldgolem": 8
+},
+"st": [
+15,
+15
+]
+},
+{
+"nr": 22,
+"name": "Steinkreis",
+"reg": "Waldmark & Umland",
+"x": 6311,
+"y": 6343,
+"g": {
+"waldgolem": 6
+},
+"st": [
+15,
+15
+]
+},
+{
+"nr": 23,
+"name": "Banditenfeste",
+"reg": "Fahle Weiten",
+"x": 6152,
+"y": 6100,
+"g": {
+"bandit_armbrust": 4,
+"bandit_spaeher": 2,
+"bandit_schlaeger": 2
+},
+"st": [
+18,
+24
+]
+},
+{
+"nr": 24,
+"name": "Heiderevier Süd",
+"reg": "Fahle Weiten",
+"x": 6221,
+"y": 6246,
+"g": {
+"heidewolf": 7
+},
+"st": [
+32,
+32
+]
+},
+{
+"nr": 25,
+"name": "Heiderevier Nord",
+"reg": "Fahle Weiten",
+"x": 6583,
+"y": 6032,
+"g": {
+"heidewolf": 6
+},
+"st": [
+32,
+32
+]
+},
+{
+"nr": 26,
+"name": "Heiderevier Ost",
+"reg": "Fahle Weiten",
+"x": 6798,
+"y": 5950,
+"g": {
+"heidewolf": 6
+},
+"st": [
+32,
+32
+]
+},
+{
+"nr": 27,
+"name": "Wolfsheide",
+"reg": "Fahle Weiten",
+"x": 6200,
+"y": 5896,
+"g": {
+"wolf": 3,
+"heidewolf": 3
+},
+"st": [
+12,
+32
+]
+},
+{
+"nr": 28,
+"name": "Verlassener Posten",
+"reg": "Fahle Weiten",
+"x": 6157,
+"y": 5672,
+"g": {
+"deserteur_schwert": 4,
+"deserteur_armbrust": 4
+},
+"st": [
+42,
+44
+]
+},
+{
+"nr": 29,
+"name": "Deserteurslager",
+"reg": "Fahle Weiten",
+"x": 6190,
+"y": 5567,
+"g": {
+"deserteur_schwert": 3,
+"deserteur_armbrust": 3,
+"seevogel": 2
+},
+"st": [
+26,
+44
+]
+},
+{
+"nr": 30,
+"name": "Möwenfelsen",
+"reg": "Fahle Weiten",
+"x": 6202,
+"y": 5521,
+"g": {
+"seevogel": 5,
+"strandraeuber": 3
+},
+"st": [
+26,
+30
+]
+},
+{
+"nr": 31,
+"name": "Nebelmoor",
+"reg": "Fahle Weiten",
+"x": 6400,
+"y": 5980,
+"g": {
+"wiedergaenger": 5,
+"moorleiche": 2
+},
+"st": [
+16,
+38
+]
+},
+{
+"nr": 32,
+"name": "Donnerheide",
+"reg": "Fahle Weiten",
+"x": 6698,
+"y": 6200,
+"g": {
+"donnereber": 6
+},
+"st": [
+40,
+40
+]
+},
+{
+"nr": 33,
+"name": "Eberwiese",
+"reg": "Fahle Weiten",
+"x": 6821,
+"y": 6151,
+"g": {
+"donnereber": 6
+},
+"st": [
+40,
+40
+]
+},
+{
+"nr": 34,
+"name": "Krabbenstrand",
+"reg": "Grenzland",
+"x": 6047,
+"y": 6511,
+"g": {
+"strandkrabbe": 6,
+"seevogel": 2
+},
+"st": [
+22,
+26
+]
+},
+{
+"nr": 35,
+"name": "Muschelbank",
+"reg": "Grenzland",
+"x": 6037,
+"y": 6643,
+"g": {
+"strandkrabbe": 5,
+"riesenkrabbe": 2
+},
+"st": [
+22,
+34
+]
+},
+{
+"nr": 36,
+"name": "Strandwache",
+"reg": "Smaragdküste",
+"x": 6154,
+"y": 6896,
+"g": {
+"strandraeuber": 4,
+"wegelagerer": 3
+},
+"st": [
+20,
+30
+]
+},
+{
+"nr": 37,
+"name": "Riffküste",
+"reg": "Smaragdküste",
+"x": 6111,
+"y": 7118,
+"g": {
+"riesenkrabbe": 3,
+"strandraeuber": 3,
+"seevogel": 2
+},
+"st": [
+26,
+34
+]
+},
+{
+"nr": 38,
+"name": "Mangrovenschlamm",
+"reg": "Smaragdküste",
+"x": 6241,
+"y": 7057,
+"g": {
+"mangrovenlurch": 5,
+"schlammkroete": 3
+},
+"st": [
+18,
+38
+]
+},
+{
+"nr": 39,
+"name": "Lurchbucht",
+"reg": "Smaragdküste",
+"x": 6384,
+"y": 7228,
+"g": {
+"mangrovenlurch": 6
+},
+"st": [
+38,
+38
+]
+},
+{
+"nr": 40,
+"name": "Dschungelruine",
+"reg": "Smaragdküste",
+"x": 6318,
+"y": 6866,
+"g": {
+"waldgolem": 4,
+"blattgehoern": 4
+},
+"st": [
+15,
+36
+]
+},
+{
+"nr": 41,
+"name": "Räubernest",
+"reg": "Smaragdküste",
+"x": 6282,
+"y": 6852,
+"g": {
+"bandit_spaeher": 4,
+"bandit_schlaeger": 2,
+"wegelagerer": 2
+},
+"st": [
+18,
+22
+]
+},
+{
+"nr": 42,
+"name": "Orakelhain",
+"reg": "Smaragdküste",
+"x": 6400,
+"y": 7449,
+"g": {
+"waldorakel": 3,
+"blattgehoern": 3
+},
+"st": [
+36,
+38
+]
+},
+{
+"nr": 43,
+"name": "Moosmaske",
+"reg": "Smaragdküste",
+"x": 6369,
+"y": 7490,
+"g": {
+"waldorakel": 4,
+"mangrovenlurch": 2
+},
+"st": [
+38,
+38
+]
+},
+{
+"nr": 44,
+"name": "Felsschlund",
+"reg": "Smaragdküste",
+"x": 6288,
+"y": 7162,
+"g": {
+"steinschlucker": 6
+},
+"st": [
+26,
+26
+]
+},
+{
+"nr": 45,
+"name": "Widderweide West",
+"reg": "Hochlande",
+"x": 7024,
+"y": 5963,
+"g": {
+"hochlandwidder": 7
+},
+"st": [
+52,
+52
+]
+},
+{
+"nr": 46,
+"name": "Widderweide Nord",
+"reg": "Hochlande",
+"x": 7163,
+"y": 5594,
+"g": {
+"hochlandwidder": 6,
+"steppenwolf": 2
+},
+"st": [
+46,
+52
+]
+},
+{
+"nr": 47,
+"name": "Widderweide Ost",
+"reg": "Hochlande",
+"x": 7552,
+"y": 5600,
+"g": {
+"hochlandwidder": 6
+},
+"st": [
+52,
+52
+]
+},
+{
+"nr": 48,
+"name": "Windkamm",
+"reg": "Hochlande",
+"x": 7647,
+"y": 6021,
+"g": {
+"hochlandwidder": 5,
+"klippenadler": 3
+},
+"st": [
+52,
+56
+]
+},
+{
+"nr": 49,
+"name": "Steppenpass",
+"reg": "Hochlande",
+"x": 7303,
+"y": 6180,
+"g": {
+"hochlandwidder": 5,
+"steppenwolf": 3
+},
+"st": [
+46,
+52
+]
+},
+{
+"nr": 50,
+"name": "Wolfsrudel Mitte",
+"reg": "Hochlande",
+"x": 7251,
+"y": 5850,
+"g": {
+"steppenwolf": 7
+},
+"st": [
+46,
+46
+]
+},
+{
+"nr": 51,
+"name": "Wolfsrudel Ost",
+"reg": "Hochlande",
+"x": 7599,
+"y": 5750,
+"g": {
+"steppenwolf": 6
+},
+"st": [
+46,
+46
+]
+},
+{
+"nr": 52,
+"name": "Bärenhöhle",
+"reg": "Hochlande",
+"x": 7101,
+"y": 5699,
+"g": {
+"hochlandbaer": 4,
+"bergtroll": 2
+},
+"st": [
+54,
+58
+]
+},
+{
+"nr": 53,
+"name": "Honigtal",
+"reg": "Hochlande",
+"x": 7499,
+"y": 5950,
+"g": {
+"hochlandbaer": 6
+},
+"st": [
+54,
+54
+]
+},
+{
+"nr": 54,
+"name": "Bärengrund",
+"reg": "Hochlande",
+"x": 6981,
+"y": 6275,
+"g": {
+"hochlandbaer": 6
+},
+"st": [
+54,
+54
+]
+},
+{
+"nr": 55,
+"name": "Adlerklippen",
+"reg": "Hochlande",
+"x": 7695,
+"y": 5504,
+"g": {
+"klippenadler": 6,
+"hochlandgreif": 2
+},
+"st": [
+56,
+60
+]
+},
+{
+"nr": 56,
+"name": "Trollsteig",
+"reg": "Hochlande",
+"x": 7201,
+"y": 5500,
+"g": {
+"bergtroll": 6
+},
+"st": [
+58,
+58
+]
+},
+{
+"nr": 57,
+"name": "Trollbrücke",
+"reg": "Frostkrone",
+"x": 6705,
+"y": 5591,
+"g": {
+"bergtroll": 6
+},
+"st": [
+58,
+58
+]
+},
+{
+"nr": 58,
+"name": "Greifenhorst",
+"reg": "Hochlande",
+"x": 7401,
+"y": 5450,
+"g": {
+"hochlandgreif": 6
+},
+"st": [
+60,
+60
+]
+},
+{
+"nr": 59,
+"name": "Greifenspitze",
+"reg": "Drachenarm",
+"x": 7961,
+"y": 5792,
+"g": {
+"hochlandgreif": 6
+},
+"st": [
+60,
+60
+]
+},
+{
+"nr": 60,
+"name": "Steinbruch",
+"reg": "Hochlande",
+"x": 7561,
+"y": 5699,
+"g": {
+"splittergolem": 3,
+"splittergnom": 3
+},
+"st": [
+50,
+56
+]
+},
+{
+"nr": 61,
+"name": "Golemhalde",
+"reg": "Hochlande",
+"x": 7021,
+"y": 5449,
+"g": {
+"splittergolem": 4,
+"bergtroll": 2
+},
+"st": [
+56,
+58
+]
+},
+{
+"nr": 62,
+"name": "Splitterfeld",
+"reg": "Drachenarm",
+"x": 8036,
+"y": 5914,
+"g": {
+"splittergolem": 4,
+"drakling": 2
+},
+"st": [
+56,
+66
+]
+},
+{
+"nr": 63,
+"name": "Runenfeld",
+"reg": "Hochlande",
+"x": 7372,
+"y": 5713,
+"g": {
+"runenbrecher": 6
+},
+"st": [
+58,
+58
+]
+},
+{
+"nr": 64,
+"name": "Brecherlager",
+"reg": "Hochlande",
+"x": 7795,
+"y": 5875,
+"g": {
+"runenbrecher": 6
+},
+"st": [
+58,
+58
+]
+},
+{
+"nr": 65,
+"name": "Donnerhang",
+"reg": "Hochlande",
+"x": 6967,
+"y": 6173,
+"g": {
+"donnereber": 6
+},
+"st": [
+40,
+40
+]
+},
+{
+"nr": 66,
+"name": "Hirschhain",
+"reg": "Smaragdküste",
+"x": 6333,
+"y": 7176,
+"g": {
+"blattgehoern": 6
+},
+"st": [
+36,
+36
+]
+},
+{
+"nr": 67,
+"name": "Orakelstein",
+"reg": "Smaragdküste",
+"x": 6326,
+"y": 7110,
+"g": {
+"waldorakel": 6
+},
+"st": [
+38,
+38
+]
+},
+{
+"nr": 68,
+"name": "Mondlichtung",
+"reg": "Hochlande",
+"x": 7402,
+"y": 5600,
+"g": {
+"mondgeist": 6
+},
+"st": [
+56,
+56
+]
+},
+{
+"nr": 69,
+"name": "Mondwald",
+"reg": "Hochlande",
+"x": 7050,
+"y": 5781,
+"g": {
+"mondgeist": 6
+},
+"st": [
+56,
+56
+]
+},
+{
+"nr": 70,
+"name": "Alte Wachburg",
+"reg": "Hochlande",
+"x": 7405,
+"y": 6214,
+"g": {
+"knochenwaechter": 6
+},
+"st": [
+52,
+52
+]
+},
+{
+"nr": 71,
+"name": "Klippenschlund",
+"reg": "Grenzland",
+"x": 6056,
+"y": 6404,
+"g": {
+"steinschlucker": 6
+},
+"st": [
+26,
+26
+]
+},
+{
+"nr": 72,
+"name": "Gnomenwache Süd",
+"reg": "Hochlande",
+"x": 7631,
+"y": 5971,
+"g": {
+"splittergnom": 6
+},
+"st": [
+50,
+50
+]
+},
+{
+"nr": 74,
+"name": "Gnomenmine",
+"reg": "Hochlande",
+"x": 7641,
+"y": 5699,
+"g": {
+"splittergnom": 6
+},
+"st": [
+50,
+50
+]
+},
+{
+"nr": 75,
+"name": "Drachenhorst",
+"reg": "Drachenarm",
+"x": 7928,
+"y": 5761,
+"g": {
+"drakling": 4,
+"glutgeist": 3
+},
+"st": [
+56,
+66
+]
+},
+{
+"nr": 76,
+"name": "Drachenzahn",
+"reg": "Drachenarm",
+"x": 8081,
+"y": 5936,
+"g": {
+"drakling": 3,
+"klippenadler": 3
+},
+"st": [
+56,
+66
+]
+},
+{
+"nr": 77,
+"name": "Klippenküste",
+"reg": "Hochlande",
+"x": 7870,
+"y": 5705,
+"g": {
+"klippenadler": 7
+},
+"st": [
+56,
+56
+]
+},
+{
+"nr": 78,
+"name": "Elchweide",
+"reg": "Frostkrone",
+"x": 6549,
+"y": 5671,
+"g": {
+"tundraelch": 7
+},
+"st": [
+62,
+62
+]
+},
+{
+"nr": 79,
+"name": "Elchtal",
+"reg": "Frostkrone",
+"x": 6800,
+"y": 5699,
+"g": {
+"tundraelch": 6
+},
+"st": [
+62,
+62
+]
+},
+{
+"nr": 80,
+"name": "Schneeweide",
+"reg": "Frostkrone",
+"x": 7000,
+"y": 5250,
+"g": {
+"tundraelch": 5,
+"frostwolf": 3
+},
+"st": [
+62,
+64
+]
+},
+{
+"nr": 81,
+"name": "Frostwolfhöhle",
+"reg": "Frostkrone",
+"x": 6609,
+"y": 5174,
+"g": {
+"frostwolf": 6,
+"eisfang": 2
+},
+"st": [
+64,
+66
+]
+},
+{
+"nr": 82,
+"name": "Wolfsgrat",
+"reg": "Frostkrone",
+"x": 7189,
+"y": 5237,
+"g": {
+"frostwolf": 6
+},
+"st": [
+64,
+64
+]
+},
+{
+"nr": 83,
+"name": "Eisfang-Tal",
+"reg": "Frostkrone",
+"x": 6743,
+"y": 5115,
+"g": {
+"eisfang": 6
+},
+"st": [
+66,
+66
+]
+},
+{
+"nr": 84,
+"name": "Eisfang-Steig",
+"reg": "Frostkrone",
+"x": 7033,
+"y": 5075,
+"g": {
+"eisfang": 4,
+"frostwolf": 2
+},
+"st": [
+64,
+66
+]
+},
+{
+"nr": 85,
+"name": "Eisgolemhalde",
+"reg": "Frostkrone",
+"x": 6862,
+"y": 5202,
+"g": {
+"eisgolem": 6
+},
+"st": [
+72,
+72
+]
+},
+{
+"nr": 86,
+"name": "Frostmauer",
+"reg": "Frostkrone",
+"x": 7301,
+"y": 5314,
+"g": {
+"eisgolem": 4,
+"eisbergtroll": 2
+},
+"st": [
+70,
+72
+]
+},
+{
+"nr": 87,
+"name": "Gletscherbruch",
+"reg": "Frostkrone",
+"x": 6559,
+"y": 5305,
+"g": {
+"eisgolem": 6
+},
+"st": [
+72,
+72
+]
+},
+{
+"nr": 88,
+"name": "Trollgipfel",
+"reg": "Frostkrone",
+"x": 7002,
+"y": 5142,
+"g": {
+"eisbergtroll": 6
+},
+"st": [
+70,
+70
+]
+},
+{
+"nr": 89,
+"name": "Eisklippen",
+"reg": "Frostkrone",
+"x": 7097,
+"y": 5171,
+"g": {
+"klippenadler": 6
+},
+"st": [
+56,
+56
+]
+},
+{
+"nr": 90,
+"name": "Runenwacht",
+"reg": "Frostkrone",
+"x": 6799,
+"y": 5400,
+"g": {
+"runenbrecher": 6
+},
+"st": [
+58,
+58
+]
+},
+{
+"nr": 91,
+"name": "Mondsee",
+"reg": "Frostkrone",
+"x": 6601,
+"y": 5451,
+"g": {
+"mondgeist": 6
+},
+"st": [
+56,
+56
+]
+},
+{
+"nr": 92,
+"name": "Karawanenüberfall",
+"reg": "Glutsande",
+"x": 6701,
+"y": 6900,
+"g": {
+"karawanenraeuber": 10
+},
+"st": [
+50,
+50
+]
+},
+{
+"nr": 93,
+"name": "Räuberoase",
+"reg": "Glutsande",
+"x": 6949,
+"y": 6600,
+"g": {
+"karawanenraeuber": 8
+},
+"st": [
+50,
+50
+]
+},
+{
+"nr": 94,
+"name": "Raubfeste",
+"reg": "Ockerlande",
+"x": 7199,
+"y": 7500,
+"g": {
+"karawanenraeuber": 10
+},
+"st": [
+50,
+50
+]
+},
+{
+"nr": 95,
+"name": "Wüstenposten",
+"reg": "Ockerlande",
+"x": 7600,
+"y": 7401,
+"g": {
+"karawanenraeuber": 8
+},
+"st": [
+50,
+50
+]
+},
+{
+"nr": 96,
+"name": "Dünenlager Ost",
+"reg": "Glutsande",
+"x": 7524,
+"y": 6498,
+"g": {
+"karawanenraeuber": 8
+},
+"st": [
+50,
+50
+]
+},
+{
+"nr": 97,
+"name": "Aasfeld",
+"reg": "Glutsande",
+"x": 7249,
+"y": 6550,
+"g": {
+"ockerhyaene": 8
+},
+"st": [
+50,
+50
+]
+},
+{
+"nr": 98,
+"name": "Hyänenhöhle",
+"reg": "Ockerlande",
+"x": 7050,
+"y": 7301,
+"g": {
+"ockerhyaene": 8
+},
+"st": [
+50,
+50
+]
+},
+{
+"nr": 99,
+"name": "Salzebene",
+"reg": "Ockerlande",
+"x": 7452,
+"y": 7046,
+"g": {
+"ockerhyaene": 6
+},
+"st": [
+50,
+50
+]
+},
+{
+"nr": 100,
+"name": "Skorpionsenke",
+"reg": "Glutsande",
+"x": 6701,
+"y": 6849,
+"g": {
+"glutskorpion": 8
+},
+"st": [
+48,
+48
+]
+},
+{
+"nr": 101,
+"name": "Hitzesenke",
+"reg": "Glutsande",
+"x": 7001,
+"y": 6892,
+"g": {
+"glutskorpion": 8
+},
+"st": [
+48,
+48
+]
+},
+{
+"nr": 102,
+"name": "Glutklippe",
+"reg": "Glutsande",
+"x": 7301,
+"y": 7199,
+"g": {
+"glutskorpion": 8
+},
+"st": [
+48,
+48
+]
+},
+{
+"nr": 103,
+"name": "Skorpionnest West",
+"reg": "Glutsande",
+"x": 6555,
+"y": 6999,
+"g": {
+"sandskorpion": 10
+},
+"st": [
+44,
+44
+]
+},
+{
+"nr": 104,
+"name": "Skorpionnest Mitte",
+"reg": "Glutsande",
+"x": 7149,
+"y": 6600,
+"g": {
+"sandskorpion": 10
+},
+"st": [
+44,
+44
+]
+},
+{
+"nr": 105,
+"name": "Skorpionnest Ost",
+"reg": "Ockerlande",
+"x": 7580,
+"y": 7040,
+"g": {
+"sandskorpion": 8
+},
+"st": [
+44,
+44
+]
+},
+{
+"nr": 106,
+"name": "Salzsee West",
+"reg": "Glutsande",
+"x": 6575,
+"y": 6854,
+"g": {
+"splitterreiher": 9
+},
+"st": [
+50,
+50
+]
+},
+{
+"nr": 107,
+"name": "Salzsee Süd",
+"reg": "Ockerlande",
+"x": 7101,
+"y": 7599,
+"g": {
+"splitterreiher": 8
+},
+"st": [
+50,
+50
+]
+},
+{
+"nr": 108,
+"name": "Salzsee Ost",
+"reg": "Glutsande",
+"x": 7299,
+"y": 6510,
+"g": {
+"splitterreiher": 8
+},
+"st": [
+50,
+50
+]
+},
+{
+"nr": 109,
+"name": "Deltamündung",
+"reg": "Ockerlande",
+"x": 7621,
+"y": 7091,
+"g": {
+"schlickkrebs": 8
+},
+"st": [
+45,
+45
+]
+},
+{
+"nr": 110,
+"name": "Schilfdelta",
+"reg": "Ockerlande",
+"x": 7499,
+"y": 7700,
+"g": {
+"schlickkrebs": 6
+},
+"st": [
+45,
+45
+]
+},
+{
+"nr": 111,
+"name": "Inselstrand",
+"reg": "Splittermeer",
+"x": 8220,
+"y": 6437,
+"g": {
+"schlickkrebs": 4,
+"strandraeuber": 4
+},
+"st": [
+30,
+45
+]
+},
+{
+"nr": 112,
+"name": "Geisterfeuer",
+"reg": "Glutsande",
+"x": 7000,
+"y": 6700,
+"g": {
+"glutgeist": 8
+},
+"st": [
+56,
+56
+]
+},
+{
+"nr": 113,
+"name": "Aschenfeld",
+"reg": "Ockerlande",
+"x": 7200,
+"y": 7401,
+"g": {
+"glutgeist": 8
+},
+"st": [
+56,
+56
+]
+},
+{
+"nr": 114,
+"name": "Gräberfeld A",
+"reg": "Ockerlande",
+"x": 6949,
+"y": 7700,
+"g": {
+"grabwaechter": 8,
+"knochenwaechter": 4
+},
+"st": [
+48,
+52
+]
+},
+{
+"nr": 115,
+"name": "Gräberfeld B",
+"reg": "Ockerlande",
+"x": 7299,
+"y": 7850,
+"g": {
+"grabwaechter": 8
+},
+"st": [
+48,
+48
+]
+},
+{
+"nr": 116,
+"name": "Hügelgrab",
+"reg": "Glutsande",
+"x": 6600,
+"y": 7100,
+"g": {
+"grabwaechter": 8
+},
+"st": [
+48,
+48
+]
+},
+{
+"nr": 117,
+"name": "Totenstadt",
+"reg": "Glutsande",
+"x": 7096,
+"y": 6500,
+"g": {
+"knochenwaechter": 8
+},
+"st": [
+52,
+52
+]
+},
+{
+"nr": 118,
+"name": "Sandsteinruine West",
+"reg": "Ockerlande",
+"x": 6999,
+"y": 7500,
+"g": {
+"sandsteingolem": 6
+},
+"st": [
+54,
+54
+]
+},
+{
+"nr": 119,
+"name": "Sandsteinruine Mitte",
+"reg": "Ockerlande",
+"x": 7493,
+"y": 7828,
+"g": {
+"sandsteingolem": 6
+},
+"st": [
+54,
+54
+]
+},
+{
+"nr": 120,
+"name": "Sandsteinruine Ost",
+"reg": "Ockerlande",
+"x": 7738,
+"y": 7396,
+"g": {
+"sandsteingolem": 6
+},
+"st": [
+54,
+54
+]
+},
+{
+"nr": 121,
+"name": "Wolfspfad",
+"reg": "Ockerlande",
+"x": 7401,
+"y": 7550,
+"g": {
+"steppenwolf": 8
+},
+"st": [
+46,
+46
+]
+},
+{
+"nr": 122,
+"name": "Eiswolfspitze",
+"reg": "Ockerlande",
+"x": 7301,
+"y": 8000,
+"g": {
+"frostwolf": 8,
+"eisbergtroll": 4
+},
+"st": [
+64,
+70
+]
+},
+{
+"nr": 123,
+"name": "Karawanenstraße Nord",
+"reg": "Glutsande",
+"x": 7252,
+"y": 6846,
+"g": {
+"karawanenraeuber": 9,
+"ockerhyaene": 3
+},
+"st": [
+50,
+50
+]
+},
+{
+"nr": 124,
+"name": "Oasenüberfall",
+"reg": "Glutsande",
+"x": 6860,
+"y": 7117,
+"g": {
+"karawanenraeuber": 8,
+"glutskorpion": 4
+},
+"st": [
+48,
+50
+]
+},
+{
+"nr": 125,
+"name": "Hyänenbau Mitte",
+"reg": "Glutsande",
+"x": 7109,
+"y": 7090,
+"g": {
+"ockerhyaene": 9,
+"sandskorpion": 3
+},
+"st": [
+44,
+50
+]
+},
+{
+"nr": 126,
+"name": "Hyänenbau Süd",
+"reg": "Ockerlande",
+"x": 7821,
+"y": 7693,
+"g": {
+"ockerhyaene": 9,
+"steppenwolf": 3
+},
+"st": [
+46,
+50
+]
+},
+{
+"nr": 127,
+"name": "Skorpiongrube Nord",
+"reg": "Glutsande",
+"x": 7425,
+"y": 6683,
+"g": {
+"glutskorpion": 9,
+"sandskorpion": 3
+},
+"st": [
+44,
+48
+]
+},
+{
+"nr": 128,
+"name": "Skorpiongrube Süd",
+"reg": "Ockerlande",
+"x": 7962,
+"y": 7418,
+"g": {
+"glutskorpion": 9,
+"sandskorpion": 3
+},
+"st": [
+44,
+48
+]
+},
+{
+"nr": 129,
+"name": "Skorpionnest Rand",
+"reg": "Ockerlande",
+"x": 7100,
+"y": 7842,
+"g": {
+"sandskorpion": 10,
+"glutskorpion": 2
+},
+"st": [
+44,
+48
+]
+},
+{
+"nr": 130,
+"name": "Salzpfanne Nord",
+"reg": "Ockerlande",
+"x": 7562,
+"y": 6871,
+"g": {
+"splitterreiher": 9,
+"schlickkrebs": 3
+},
+"st": [
+45,
+50
+]
+},
+{
+"nr": 131,
+"name": "Salzpfanne Süd",
+"reg": "Ockerlande",
+"x": 7658,
+"y": 7589,
+"g": {
+"splitterreiher": 9,
+"ockerhyaene": 3
+},
+"st": [
+50,
+50
+]
+},
+{
+"nr": 132,
+"name": "Wolfspfad Nord",
+"reg": "Glutsande",
+"x": 7279,
+"y": 7019,
+"g": {
+"steppenwolf": 10,
+"ockerhyaene": 2
+},
+"st": [
+46,
+50
+]
+},
+{
+"nr": 133,
+"name": "Wolfspfad Süd",
+"reg": "Ockerlande",
+"x": 7395,
+"y": 7362,
+"g": {
+"steppenwolf": 10,
+"glutskorpion": 2
+},
+"st": [
+46,
+48
+]
+},
+{
+"nr": 134,
+"name": "Aschenlager",
+"reg": "Glutsande",
+"x": 6863,
+"y": 6800,
+"g": {
+"glutgeist": 9,
+"knochenwaechter": 3
+},
+"st": [
+52,
+56
+]
+},
+{
+"nr": 135,
+"name": "Geisterquelle",
+"reg": "Ockerlande",
+"x": 7538,
+"y": 7195,
+"g": {
+"glutgeist": 9,
+"grabwaechter": 3
+},
+"st": [
+48,
+56
+]
+},
+{
+"nr": 136,
+"name": "Grabkammern Nord",
+"reg": "Glutsande",
+"x": 6853,
+"y": 6958,
+"g": {
+"grabwaechter": 9,
+"knochenwaechter": 3
+},
+"st": [
+48,
+52
+]
+},
+{
+"nr": 137,
+"name": "Grabkammern Süd",
+"reg": "Ockerlande",
+"x": 6874,
+"y": 7786,
+"g": {
+"grabwaechter": 9,
+"knochenwaechter": 3
+},
+"st": [
+48,
+52
+]
+},
+{
+"nr": 138,
+"name": "Sandsteinhain Nord",
+"reg": "Glutsande",
+"x": 7093,
+"y": 6752,
+"g": {
+"sandsteingolem": 8,
+"sandskorpion": 4
+},
+"st": [
+44,
+54
+]
+},
+{
+"nr": 139,
+"name": "Sandsteinhain Süd",
+"reg": "Ockerlande",
+"x": 6910,
+"y": 7764,
+"g": {
+"sandsteingolem": 8,
+"glutskorpion": 4
+},
+"st": [
+48,
+54
+]
+},
+{
+"nr": 140,
+"name": "Räuberfestung Süd",
+"reg": "Ockerlande",
+"x": 7295,
+"y": 7645,
+"g": {
+"karawanenraeuber": 12
+},
+"st": [
+50,
+50
+]
+},
+{
+"nr": 141,
+"name": "Plünderer West",
+"reg": "Ockerlande",
+"x": 6902,
+"y": 7790,
+"g": {
+"karawanenraeuber": 9,
+"steppenwolf": 3
+},
+"st": [
+46,
+50
+]
+},
+{
+"nr": 142,
+"name": "Raststation",
+"reg": "Ockerlande",
+"x": 7303,
+"y": 7655,
+"g": {
+"karawanenraeuber": 8,
+"ockerhyaene": 4
+},
+"st": [
+50,
+50
+]
+},
+{
+"nr": 143,
+"name": "Delta Süd",
+"reg": "Ockerlande",
+"x": 7485,
+"y": 7981,
+"g": {
+"schlickkrebs": 9,
+"splitterreiher": 3
+},
+"st": [
+45,
+50
+]
+},
+{
+"nr": 144,
+"name": "Schlickbank",
+"reg": "Ockerlande",
+"x": 7067,
+"y": 6948,
+"g": {
+"schlickkrebs": 9,
+"splitterreiher": 3
+},
+"st": [
+45,
+50
+]
+},
+{
+"nr": 145,
+"name": "Dünenmeer Mitte",
+"reg": "Ockerlande",
+"x": 6908,
+"y": 7269,
+"g": {
+"ockerhyaene": 7,
+"glutskorpion": 5
+},
+"st": [
+48,
+50
+]
+},
+{
+"nr": 146,
+"name": "Staubebene",
+"reg": "Glutsande",
+"x": 7257,
+"y": 6714,
+"g": {
+"steppenwolf": 7,
+"glutskorpion": 5
+},
+"st": [
+46,
+48
+]
+},
+{
+"nr": 147,
+"name": "Moosdickicht",
+"reg": "Waldmark & Umland",
+"x": 6879,
+"y": 6429,
+"g": {
+"mooshocker": 10,
+"wildbienen_schwarm": 2
+},
+"st": [
+1,
+8
+]
+},
+{
+"nr": 148,
+"name": "Räubergrund",
+"reg": "Waldmark & Umland",
+"x": 6164,
+"y": 6586,
+"g": {
+"bandit_dolch": 7,
+"bandit_schlaeger": 2
+},
+"st": [
+1,
+22
+]
+},
+{
+"nr": 149,
+"name": "Räuberhöhle",
+"reg": "Waldmark & Umland",
+"x": 6828,
+"y": 6666,
+"g": {
+"bandit_dolch": 8,
+"wegelagerer": 4
+},
+"st": [
+1,
+20
+]
+},
+{
+"nr": 150,
+"name": "Eberlichtung",
+"reg": "Waldmark & Umland",
+"x": 6867,
+"y": 6549,
+"g": {
+"wildschwein": 9,
+"fuchs": 3
+},
+"st": [
+14,
+18
+]
+},
+{
+"nr": 151,
+"name": "Heiderevier West",
+"reg": "Fahle Weiten",
+"x": 6359,
+"y": 5759,
+"g": {
+"heidewolf": 6,
+"wolf": 2
+},
+"st": [
+12,
+32
+]
+},
+{
+"nr": 152,
+"name": "Deserteursposten Ost",
+"reg": "Fahle Weiten",
+"x": 6445,
+"y": 6170,
+"g": {
+"deserteur_schwert": 6,
+"deserteur_armbrust": 3
+},
+"st": [
+42,
+44
+]
+},
+{
+"nr": 153,
+"name": "Deserteursgraben",
+"reg": "Fahle Weiten",
+"x": 6025,
+"y": 5787,
+"g": {
+"deserteur_schwert": 5,
+"deserteur_armbrust": 3
+},
+"st": [
+42,
+44
+]
+},
+{
+"nr": 154,
+"name": "Adlerhorst",
+"reg": "Hochlande",
+"x": 7177,
+"y": 6080,
+"g": {
+"klippenadler": 6,
+"hochlandgreif": 2
+},
+"st": [
+56,
+60
+]
+},
+{
+"nr": 155,
+"name": "Trollhöhle",
+"reg": "Hochlande",
+"x": 7345,
+"y": 6017,
+"g": {
+"bergtroll": 6,
+"hochlandbaer": 2
+},
+"st": [
+54,
+58
+]
+},
+{
+"nr": 156,
+"name": "Elchhang",
+"reg": "Frostkrone",
+"x": 6726,
+"y": 5269,
+"g": {
+"tundraelch": 6,
+"frostwolf": 2
+},
+"st": [
+62,
+64
+]
+},
+{
+"nr": 157,
+"name": "Eisgolemspitze",
+"reg": "Frostkrone",
+"x": 7107,
+"y": 5362,
+"g": {
+"eisgolem": 6,
+"eisfang": 2
+},
+"st": [
+66,
+72
+]
+},
+{
+"nr": 158,
+"name": "Eisklippen Nord",
+"reg": "Frostkrone",
+"x": 6944,
+"y": 5383,
+"g": {
+"klippenadler": 6,
+"eisbergtroll": 2
+},
+"st": [
+56,
+70
+]
+},
+{
+"nr": 159,
+"name": "Dschungelpfad",
+"reg": "Smaragdküste",
+"x": 6066,
+"y": 6779,
+"g": {
+"blattgehoern": 4,
+"waldorakel": 3
+},
+"st": [
+36,
+38
+]
+},
+{
+"nr": 160,
+"name": "Wilde Küste",
+"reg": "Smaragdküste",
+"x": 6381,
+"y": 6853,
+"g": {
+"strandraeuber": 5,
+"riesenkrabbe": 3
+},
+"st": [
+30,
+34
+]
+},
+{
+"nr": 161,
+"name": "Drachenklippe",
+"reg": "Drachenarm",
+"x": 8025,
+"y": 6207,
+"g": {
+"drakling": 5,
+"klippenadler": 3
+},
+"st": [
+56,
+66
+]
+},
+{
+"nr": 162,
+"name": "Greifenwand",
+"reg": "Drachenarm",
+"x": 8227,
+"y": 6168,
+"g": {
+"hochlandgreif": 4,
+"klippenadler": 3
+},
+"st": [
+56,
+60
+]
+}
+],
+"streutiere": [
+{
+"x": 6538,
+"y": 7470,
+"art": "ente"
+},
+{
+"x": 6778,
+"y": 7219,
+"art": "fuchs"
+},
+{
+"x": 7378,
+"y": 6611,
+"art": "fuchs"
+},
+{
+"x": 7439,
+"y": 7616,
+"art": "fuchs"
+},
+{
+"x": 6706,
+"y": 7000,
+"art": "fuchs"
+},
+{
+"x": 7090,
+"y": 5605,
+"art": "schaf"
+},
+{
+"x": 6475,
+"y": 6284,
+"art": "kuh"
+},
+{
+"x": 6531,
+"y": 6610,
+"art": "schaf"
+},
+{
+"x": 6944,
+"y": 6764,
+"art": "fuchs"
+},
+{
+"x": 6276,
+"y": 5861,
+"art": "schaf"
+},
+{
+"x": 7717,
+"y": 7476,
+"art": "fuchs"
+},
+{
+"x": 6188,
+"y": 6308,
+"art": "fuchs"
+},
+{
+"x": 7147,
+"y": 5280,
+"art": "fuchs"
+},
+{
+"x": 7323,
+"y": 7506,
+"art": "fuchs"
+},
+{
+"x": 6805,
+"y": 5750,
+"art": "schaf"
+},
+{
+"x": 6766,
+"y": 6112,
+"art": "feldhase"
+},
+{
+"x": 7150,
+"y": 7303,
+"art": "fuchs"
+},
+{
+"x": 6492,
+"y": 6992,
+"art": "fuchs"
+},
+{
+"x": 7662,
+"y": 7390,
+"art": "fuchs"
+},
+{
+"x": 7081,
+"y": 7030,
+"art": "fuchs"
+},
+{
+"x": 6509,
+"y": 7192,
+"art": "fuchs"
+},
+{
+"x": 7044,
+"y": 6043,
+"art": "fuchs"
+},
+{
+"x": 6588,
+"y": 6906,
+"art": "fuchs"
+},
+{
+"x": 6459,
+"y": 6090,
+"art": "schaf"
+},
+{
+"x": 7247,
+"y": 6116,
+"art": "schaf"
+},
+{
+"x": 6901,
+"y": 7597,
+"art": "fuchs"
+},
+{
+"x": 6458,
+"y": 5811,
+"art": "fuchs"
+},
+{
+"x": 6291,
+"y": 6009,
+"art": "feldhase"
+},
+{
+"x": 6894,
+"y": 6161,
+"art": "schaf"
+},
+{
+"x": 6253,
+"y": 6124,
+"art": "fuchs"
+},
+{
+"x": 7623,
+"y": 5829,
+"art": "fuchs"
+},
+{
+"x": 6720,
+"y": 7522,
+"art": "fuchs"
+},
+{
+"x": 6250,
+"y": 6515,
+"art": "fuchs"
+},
+{
+"x": 7106,
+"y": 7400,
+"art": "fuchs"
+},
+{
+"x": 7898,
+"y": 5939,
+"art": "schaf"
+},
+{
+"x": 7522,
+"y": 5458,
+"art": "fuchs"
+},
+{
+"x": 6585,
+"y": 7359,
+"art": "fuchs"
+},
+{
+"x": 6885,
+"y": 5438,
+"art": "fuchs"
+},
+{
+"x": 7012,
+"y": 7196,
+"art": "fuchs"
+},
+{
+"x": 7122,
+"y": 5466,
+"art": "schaf"
+},
+{
+"x": 7827,
+"y": 5786,
+"art": "fuchs"
+},
+{
+"x": 7201,
+"y": 6872,
+"art": "fuchs"
+},
+{
+"x": 6900,
+"y": 5659,
+"art": "schaf"
+},
+{
+"x": 6108,
+"y": 5826,
+"art": "feldhase"
+},
+{
+"x": 7430,
+"y": 6064,
+"art": "schaf"
+},
+{
+"x": 6061,
+"y": 5718,
+"art": "schaf"
+},
+{
+"x": 6809,
+"y": 6354,
+"art": "feldhase"
+},
+{
+"x": 6123,
+"y": 6420,
+"art": "ente"
+},
+{
+"x": 6570,
+"y": 5754,
+"art": "fuchs"
+},
+{
+"x": 6912,
+"y": 5244,
+"art": "schaf"
+},
+{
+"x": 6987,
+"y": 7772,
+"art": "fuchs"
+},
+{
+"x": 7202,
+"y": 5689,
+"art": "fuchs"
+},
+{
+"x": 6615,
+"y": 7199,
+"art": "fuchs"
+},
+{
+"x": 7232,
+"y": 5992,
+"art": "schaf"
+},
+{
+"x": 7235,
+"y": 7819,
+"art": "fuchs"
+},
+{
+"x": 6179,
+"y": 5986,
+"art": "fuchs"
+},
+{
+"x": 7571,
+"y": 6065,
+"art": "fuchs"
+},
+{
+"x": 7241,
+"y": 7085,
+"art": "fuchs"
+},
+{
+"x": 7135,
+"y": 6733,
+"art": "fuchs"
+},
+{
+"x": 6391,
+"y": 7132,
+"art": "feldhase"
+},
+{
+"x": 7201,
+"y": 7967,
+"art": "fuchs"
+},
+{
+"x": 7325,
+"y": 5816,
+"art": "schaf"
+},
+{
+"x": 7260,
+"y": 6750,
+"art": "fuchs"
+},
+{
+"x": 6903,
+"y": 5546,
+"art": "fuchs"
+},
+{
+"x": 7361,
+"y": 5500,
+"art": "schaf"
+},
+{
+"x": 7421,
+"y": 5959,
+"art": "fuchs"
+},
+{
+"x": 6746,
+"y": 5851,
+"art": "feldhase"
+},
+{
+"x": 7026,
+"y": 7563,
+"art": "fuchs"
+},
+{
+"x": 6926,
+"y": 5821,
+"art": "schaf"
+},
+{
+"x": 6783,
+"y": 5307,
+"art": "fuchs"
+},
+{
+"x": 7263,
+"y": 5582,
+"art": "fuchs"
+},
+{
+"x": 6633,
+"y": 6735,
+"art": "kuh"
+},
+{
+"x": 7271,
+"y": 7262,
+"art": "fuchs"
+},
+{
+"x": 7136,
+"y": 7663,
+"art": "fuchs"
+},
+{
+"x": 7630,
+"y": 7647,
+"art": "fuchs"
+},
+{
+"x": 7953,
+"y": 6163,
+"art": "schaf"
+},
+{
+"x": 7645,
+"y": 7284,
+"art": "fuchs"
+},
+{
+"x": 7234,
+"y": 5421,
+"art": "schaf"
+},
+{
+"x": 7341,
+"y": 6845,
+"art": "fuchs"
+},
+{
+"x": 6334,
+"y": 6239,
+"art": "schaf"
+},
+{
+"x": 6866,
+"y": 7475,
+"art": "fuchs"
+},
+{
+"x": 6507,
+"y": 5903,
+"art": "schaf"
+},
+{
+"x": 6245,
+"y": 7119,
+"art": "ente"
+},
+{
+"x": 7362,
+"y": 6992,
+"art": "fuchs"
+},
+{
+"x": 7540,
+"y": 5769,
+"art": "fuchs"
+},
+{
+"x": 7029,
+"y": 6604,
+"art": "fuchs"
+},
+{
+"x": 7524,
+"y": 7497,
+"art": "fuchs"
+},
+{
+"x": 7373,
+"y": 7177,
+"art": "fuchs"
+},
+{
+"x": 7001,
+"y": 5417,
+"art": "schaf"
+},
+{
+"x": 6624,
+"y": 5873,
+"art": "fuchs"
+},
+{
+"x": 7721,
+"y": 5622,
+"art": "fuchs"
+},
+{
+"x": 6850,
+"y": 6008,
+"art": "feldhase"
+},
+{
+"x": 7008,
+"y": 5669,
+"art": "schaf"
+},
+{
+"x": 7323,
+"y": 7388,
+"art": "fuchs"
+},
+{
+"x": 7136,
+"y": 5787,
+"art": "fuchs"
+},
+{
+"x": 7321,
+"y": 7748,
+"art": "fuchs"
+},
+{
+"x": 7495,
+"y": 7762,
+"art": "fuchs"
+},
+{
+"x": 6679,
+"y": 7276,
+"art": "fuchs"
+},
+{
+"x": 7455,
+"y": 7384,
+"art": "fuchs"
+},
+{
+"x": 6545,
+"y": 5402,
+"art": "schaf"
+},
+{
+"x": 6790,
+"y": 5523,
+"art": "fuchs"
+},
+{
+"x": 6694,
+"y": 6029,
+"art": "schaf"
+},
+{
+"x": 7299,
+"y": 7616,
+"art": "fuchs"
+},
+{
+"x": 6609,
+"y": 6180,
+"art": "fuchs"
+},
+{
+"x": 7382,
+"y": 7930,
+"art": "fuchs"
+},
+{
+"x": 6985,
+"y": 7100,
+"art": "fuchs"
+},
+{
+"x": 6609,
+"y": 6332,
+"art": "fuchs"
+},
+{
+"x": 6552,
+"y": 6475,
+"art": "feldhase"
+},
+{
+"x": 7204,
+"y": 7564,
+"art": "fuchs"
+},
+{
+"x": 7091,
+"y": 7755,
+"art": "fuchs"
+},
+{
+"x": 7483,
+"y": 5345,
+"art": "schaf"
+},
+{
+"x": 6608,
+"y": 7609,
+"art": "fuchs"
+},
+{
+"x": 7736,
+"y": 7670,
+"art": "fuchs"
+},
+{
+"x": 8169,
+"y": 6142,
+"art": "ente"
+},
+{
+"x": 7436,
+"y": 5841,
+"art": "fuchs"
+},
+{
+"x": 7465,
+"y": 7112,
+"art": "fuchs"
+},
+{
+"x": 6439,
+"y": 5448,
+"art": "schaf"
+},
+{
+"x": 6335,
+"y": 6886,
+"art": "feldhase"
+},
+{
+"x": 6512,
+"y": 6773,
+"art": "kuh"
+},
+{
+"x": 7255,
+"y": 6621,
+"art": "fuchs"
+},
+{
+"x": 6385,
+"y": 7028,
+"art": "ente"
+},
+{
+"x": 6363,
+"y": 6789,
+"art": "schaf"
+},
+{
+"x": 6974,
+"y": 7352,
+"art": "fuchs"
+},
+{
+"x": 6558,
+"y": 6014,
+"art": "feldhase"
+},
+{
+"x": 7635,
+"y": 5479,
+"art": "schaf"
+},
+{
+"x": 7183,
+"y": 7201,
+"art": "fuchs"
+},
+{
+"x": 7548,
+"y": 5914,
+"art": "fuchs"
+},
+{
+"x": 6704,
+"y": 5374,
+"art": "fuchs"
+},
+{
+"x": 7429,
+"y": 5679,
+"art": "schaf"
+},
+{
+"x": 7449,
+"y": 7272,
+"art": "fuchs"
+},
+{
+"x": 6107,
+"y": 6566,
+"art": "fuchs"
+},
+{
+"x": 7484,
+"y": 6938,
+"art": "fuchs"
+},
+{
+"x": 6075,
+"y": 6694,
+"art": "schaf"
+},
+{
+"x": 7574,
+"y": 7140,
+"art": "fuchs"
+},
+{
+"x": 7795,
+"y": 7562,
+"art": "fuchs"
+},
+{
+"x": 8262,
+"y": 6327,
+"art": "schaf"
+},
+{
+"x": 6785,
+"y": 6801,
+"art": "fuchs"
+},
+{
+"x": 6912,
+"y": 6900,
+"art": "fuchs"
+},
+{
+"x": 6612,
+"y": 5274,
+"art": "schaf"
+},
+{
+"x": 6765,
+"y": 6657,
+"art": "feldhase"
+},
+{
+"x": 6926,
+"y": 6666,
+"art": "fuchs"
+},
+{
+"x": 7798,
+"y": 7801,
+"art": "fuchs"
+},
+{
+"x": 6107,
+"y": 6235,
+"art": "schaf"
+},
+{
+"x": 6770,
+"y": 6216,
+"art": "fuchs"
+},
+{
+"x": 6897,
+"y": 7051,
+"art": "fuchs"
+},
+{
+"x": 6092,
+"y": 6852,
+"art": "fuchs"
+},
+{
+"x": 7410,
+"y": 6502,
+"art": "fuchs"
+},
+{
+"x": 6792,
+"y": 7610,
+"art": "fuchs"
+},
+{
+"x": 6793,
+"y": 5200,
+"art": "fuchs"
+},
+{
+"x": 6261,
+"y": 6394,
+"art": "kuh"
+},
+{
+"x": 6625,
+"y": 5510,
+"art": "schaf"
+},
+{
+"x": 6761,
+"y": 6485,
+"art": "schaf"
+},
+{
+"x": 6914,
+"y": 6544,
+"art": "fuchs"
+},
+{
+"x": 6791,
+"y": 7055,
+"art": "fuchs"
+},
+{
+"x": 7337,
+"y": 5395,
+"art": "fuchs"
+},
+{
+"x": 7963,
+"y": 5858,
+"art": "schaf"
+},
+{
+"x": 6468,
+"y": 6393,
+"art": "feldhase"
+},
+{
+"x": 6658,
+"y": 5677,
+"art": "fuchs"
+},
+{
+"x": 6463,
+"y": 7537,
+"art": "feldhase"
+},
+{
+"x": 6200,
+"y": 6778,
+"art": "ente"
+},
+{
+"x": 8064,
+"y": 6059,
+"art": "ente"
+},
+{
+"x": 6773,
+"y": 5623,
+"art": "schaf"
+},
+{
+"x": 6884,
+"y": 7700,
+"art": "fuchs"
+},
+{
+"x": 7690,
+"y": 6113,
+"art": "schaf"
+},
+{
+"x": 6650,
+"y": 7436,
+"art": "fuchs"
+},
+{
+"x": 6141,
+"y": 7013,
+"art": "feldhase"
+},
+{
+"x": 6901,
+"y": 7191,
+"art": "fuchs"
+},
+{
+"x": 7115,
+"y": 7515,
+"art": "fuchs"
+},
+{
+"x": 6633,
+"y": 6609,
+"art": "kuh"
+},
+{
+"x": 6707,
+"y": 7138,
+"art": "fuchs"
+},
+{
+"x": 6325,
+"y": 5689,
+"art": "feldhase"
+},
+{
+"x": 7485,
+"y": 5577,
+"art": "fuchs"
+},
+{
+"x": 6487,
+"y": 6886,
+"art": "fuchs"
+},
+{
+"x": 6955,
+"y": 5997,
+"art": "schaf"
+},
+{
+"x": 7362,
+"y": 6730,
+"art": "fuchs"
+},
+{
+"x": 7622,
+"y": 5590,
+"art": "fuchs"
+},
+{
+"x": 8166,
+"y": 6041,
+"art": "schaf"
+},
+{
+"x": 6301,
+"y": 7262,
+"art": "ente"
+},
+{
+"x": 7115,
+"y": 6205,
+"art": "schaf"
+},
+{
+"x": 6447,
+"y": 5701,
+"art": "schaf"
+},
+{
+"x": 7548,
+"y": 7326,
+"art": "fuchs"
+},
+{
+"x": 7121,
+"y": 5957,
+"art": "fuchs"
+},
+{
+"x": 7715,
+"y": 5728,
+"art": "schaf"
+},
+{
+"x": 7187,
+"y": 6539,
+"art": "fuchs"
+},
+{
+"x": 7025,
+"y": 5319,
+"art": "fuchs"
+},
+{
+"x": 6396,
+"y": 5916,
+"art": "fuchs"
+},
+{
+"x": 6353,
+"y": 6527,
+"art": "schaf"
+},
+{
+"x": 7623,
+"y": 7537,
+"art": "fuchs"
+},
+{
+"x": 7393,
+"y": 7828,
+"art": "fuchs"
+},
+{
+"x": 7253,
+"y": 6965,
+"art": "fuchs"
+},
+{
+"x": 7537,
+"y": 7041,
+"art": "fuchs"
+},
+{
+"x": 6447,
+"y": 7408,
+"art": "fuchs"
+},
+{
+"x": 7534,
+"y": 7600,
+"art": "fuchs"
+},
+{
+"x": 7976,
+"y": 6009,
+"art": "ente"
+},
+{
+"x": 7307,
+"y": 5925,
+"art": "fuchs"
+},
+{
+"x": 7724,
+"y": 5837,
+"art": "schaf"
+},
+{
+"x": 7007,
+"y": 6504,
+"art": "fuchs"
+},
+{
+"x": 7037,
+"y": 6818,
+"art": "fuchs"
+},
+{
+"x": 7949,
+"y": 7484,
+"art": "fuchs"
+},
+{
+"x": 6980,
+"y": 6989,
+"art": "fuchs"
+},
+{
+"x": 6358,
+"y": 6089,
+"art": "feldhase"
+},
+{
+"x": 6629,
+"y": 7710,
+"art": "fuchs"
+},
+{
+"x": 7653,
+"y": 7929,
+"art": "fuchs"
+},
+{
+"x": 7023,
+"y": 7677,
+"art": "fuchs"
+},
+{
+"x": 6778,
+"y": 6906,
+"art": "fuchs"
+},
+{
+"x": 6279,
+"y": 5435,
+"art": "schaf"
+},
+{
+"x": 7224,
+"y": 7718,
+"art": "fuchs"
+},
+{
+"x": 7193,
+"y": 5881,
+"art": "fuchs"
+},
+{
+"x": 6659,
+"y": 6425,
+"art": "fuchs"
+},
+{
+"x": 6071,
+"y": 6330,
+"art": "feldhase"
+},
+{
+"x": 6613,
+"y": 7039,
+"art": "fuchs"
+},
+{
+"x": 6713,
+"y": 7892,
+"art": "fuchs"
+},
+{
+"x": 7142,
+"y": 6083,
+"art": "schaf"
+},
+{
+"x": 7354,
+"y": 6138,
+"art": "fuchs"
+},
+{
+"x": 7239,
+"y": 5321,
+"art": "schaf"
+},
+{
+"x": 7812,
+"y": 5680,
+"art": "schaf"
+},
+{
+"x": 6712,
+"y": 6300,
+"art": "fuchs"
+},
+{
+"x": 7031,
+"y": 6145,
+"art": "fuchs"
+},
+{
+"x": 6480,
+"y": 5540,
+"art": "fuchs"
+},
+{
+"x": 7807,
+"y": 7287,
+"art": "fuchs"
+},
+{
+"x": 7007,
+"y": 5547,
+"art": "schaf"
+},
+{
+"x": 6218,
+"y": 6621,
+"art": "feldhase"
+},
+{
+"x": 6698,
+"y": 5159,
+"art": "schaf"
+},
+{
+"x": 7499,
+"y": 6138,
+"art": "fuchs"
+},
+{
+"x": 6503,
+"y": 6187,
+"art": "feldhase"
+},
+{
+"x": 7417,
+"y": 7495,
+"art": "fuchs"
+},
+{
+"x": 7238,
+"y": 7451,
+"art": "fuchs"
+},
+{
+"x": 7671,
+"y": 5923,
+"art": "schaf"
+},
+{
+"x": 6486,
+"y": 7081,
+"art": "fuchs"
+},
+{
+"x": 7284,
+"y": 7909,
+"art": "fuchs"
+},
+{
+"x": 7053,
+"y": 5218,
+"art": "fuchs"
+}
+]
+}
