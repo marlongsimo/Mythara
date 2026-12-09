@@ -33,6 +33,17 @@ function mustersammlung(): Muster[] {
   }
   muster.sort((a, b) => b.fest - a.fest); return muster;
 }
+/** Zusammengesetzte Anzeigetexte („Name: Beschreibung“, „Karte (K)“, „A · B“, „Quest – nicht gestartet“): an festen Trennern teilen und die Teile einzeln übersetzen */
+const TRENNER = [": ", " – ", " · ", " (", " / ", " – "];
+function zerlegt(de: string): string | null {
+  for (const t of TRENNER) {
+    const i = de.indexOf(t); if (i <= 0) continue;
+    const a = de.slice(0, i), b = de.slice(i + t.length);
+    const klammer = t === " (" && b.endsWith(")"), ea = uebersetzen(a, "en"), eb = klammer ? uebersetzen(b.slice(0, -1), "en") + ")" : uebersetzen(b, "en");
+    if (ea !== a || eb !== b) return ea + t + eb;
+  }
+  return null;
+}
 /** Übersetzt für eine bestimmte Sprache (Server: je Verbindung). Reihenfolge: Satz mit Werten w, genauer Treffer, Muster; sonst Deutsch. */
 export function uebersetzen(de: string, sprache: Sprache, w?: Werte): string {
   if (sprache !== "en") return fuellen(de, w);
@@ -40,6 +51,7 @@ export function uebersetzen(de: string, sprache: Sprache, w?: Werte): string {
   if (!zwischen.has(de)) {
     let r: string | null = null;
     if (/[A-Za-zÄÖÜäöü]/.test(de)) for (const m of mustersammlung()) { const x = m.re.exec(de); if (x) { const wert: Werte = {}; m.namen.forEach((n, i) => { wert[n] = uebersetzen(x[i + 1], "en"); }); r = fuellen(m.en, wert); break; } }
+    if (r === null) r = zerlegt(de);
     if (zwischen.size > 5000) zwischen.clear(); zwischen.set(de, r);
   }
   return fuellen(zwischen.get(de) ?? de, w);
