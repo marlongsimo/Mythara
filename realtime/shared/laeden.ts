@@ -182,7 +182,7 @@ ort("steinhag_stollenwache", { name: "Zunftwache", spruch: "", haendler: "Zunftw
   gruss: "Der Stollen der Bergmannszunft. Nur für Meister – Bergbau ab Stufe 60.", tschuess: "Glück auf.", zeilen: ["Ich frag nicht nach dem Namen. Ich frag nach der Hacke – und wie lange du sie schon schwingst."] });
 /* #168 Zunfthäuser (Welt c29d415b): am Tor jeder Zunft eine Wache (sagt, ab welcher Stufe es offen ist), dazu die Meister der Zunftschmiede und der Fischerzunft */
 for (const [id, zunft, wer, x, y, b, gruss] of [
-  ["zunft_wache_holzfaellerhof", "Holzfällerhof", "Hofwächter Jost", 6397.5, 7007.4, [0, 1], "Der Hain gehört der Zunft. Holzfällerei ab Stufe 60 – dann zeig ich dir die Kernbäume."],
+  ["zunft_wache_holzfaellerhof", "Holzfällerhof", "Hofwächter Raimund", 6397.5, 7007.4, [0, 1], "Der Hain gehört der Zunft. Holzfällerei ab Stufe 60 – dann zeig ich dir die Kernbäume."],
   ["zunft_wache_kochzunft", "Kochzunft", "Küchenwächterin Rieke", 6228, 6965.5, [-1, 0], "In die Zunftküche kommt nur, wer Kochen auf Stufe 60 hat. Sonst verbrennt hier zu viel."],
   ["zunft_wache_kraeutergarten", "Kräutergarten der Heilkundigen", "Gärtnerin Lene", 6459.5, 6439.5, [-1, 0], "Die Beete der Heilkundigen. Kräuterkunde ab Stufe 60 – vorher trampelst du mir nur den Eisenhut platt."],
   ["zunft_wache_fischerzunft", "Fischerzunft", "Stegwächter Hinnerk", 6403.5, 7354.5, [1, 0], "Der Steg gehört der Fischerzunft. Fischen ab Stufe 60, dann darfst du an die Aale."],
