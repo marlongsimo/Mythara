@@ -1,0 +1,194 @@
+{
+ "_hinweis": "Questlager (Kampforte der Quests, Oberwelt) für den Lagerplan: Diese Gegner MÜSSEN an diesen Stellen stehen, sonst bleiben die Quests (und 7 Server-Tests) hängen. Aus welt/questkampforte.json und den Quest-Schritten „erlegen“. soll = so viele muss der Spieler erlegen; vorschlag_anzahl = so viele Gegner am Platz (Bosse und Einzelfiguren 1), mit schnellem Nachwachsen. Abstand zu anderen Lagern ≥ 60 Felder (Lager-Verschiebungen in doku/konzepte/big-update/lager-quests.md).",
+ "questlager": [
+  {
+   "quest": "osthof_der_stille_rain",
+   "schritt": "kampf",
+   "art": "mooshocker",
+   "x": 6578,
+   "y": 6411,
+   "soll": 3,
+   "vorschlag_anzahl": 5
+  },
+  {
+   "quest": "obstwiesen_fallobst",
+   "schritt": "spaeher",
+   "art": "bandit_spaeher",
+   "x": 6285.5,
+   "y": 6575.5,
+   "soll": 5,
+   "vorschlag_anzahl": 7
+  },
+  {
+   "quest": "rabenmoor_schwarze_federn",
+   "schritt": "novizen",
+   "art": "rabenpriester_novize",
+   "x": 6242,
+   "y": 6734.4,
+   "soll": 3,
+   "vorschlag_anzahl": 5
+  },
+  {
+   "quest": "grauwacht_der_weg",
+   "schritt": "rudel",
+   "art": "rudelfuehrer",
+   "x": 6650,
+   "y": 5840,
+   "soll": 1,
+   "vorschlag_anzahl": 1
+  },
+  {
+   "quest": "grauwacht_fahnenflucht",
+   "schritt": "tjark",
+   "art": "tjark",
+   "x": 6640.5,
+   "y": 6113.5,
+   "soll": 1,
+   "vorschlag_anzahl": 1
+  },
+  {
+   "quest": "heidrast_mettes_schafe",
+   "schritt": "woelfe",
+   "art": "heidewolf",
+   "x": 6535,
+   "y": 5850,
+   "soll": 5,
+   "vorschlag_anzahl": 7
+  },
+  {
+   "quest": "glutsande_ende_des_grases",
+   "schritt": "raeuber_saebel",
+   "art": "karawanenraeuber_saebel",
+   "x": 7114,
+   "y": 6852,
+   "soll": 2,
+   "vorschlag_anzahl": 4
+  },
+  {
+   "quest": "glutsande_ende_des_grases",
+   "schritt": "raeuber_bogen",
+   "art": "karawanenraeuber_bogen",
+   "x": 7114,
+   "y": 6852,
+   "soll": 1,
+   "vorschlag_anzahl": 4
+  },
+  {
+   "quest": "glutsande_salz_und_feuer",
+   "schritt": "skorpione",
+   "art": "glutskorpion",
+   "x": 7330,
+   "y": 6646,
+   "soll": 5,
+   "vorschlag_anzahl": 7
+  },
+  {
+   "quest": "kueste_die_suedstrasse",
+   "schritt": "raeuber_knueppel",
+   "art": "wegelagerer_knueppel",
+   "x": 6432,
+   "y": 6950,
+   "soll": 2,
+   "vorschlag_anzahl": 4
+  },
+  {
+   "quest": "kueste_die_suedstrasse",
+   "schritt": "raeuber_schleuder",
+   "art": "wegelagerer_schleuder",
+   "x": 6432,
+   "y": 6950,
+   "soll": 2,
+   "vorschlag_anzahl": 4
+  },
+  {
+   "quest": "kueste_was_das_wrack_verschweigt",
+   "schritt": "raeuber_saebel",
+   "art": "strandraeuber_saebel",
+   "x": 6280,
+   "y": 7262,
+   "soll": 2,
+   "vorschlag_anzahl": 4
+  },
+  {
+   "quest": "kueste_was_das_wrack_verschweigt",
+   "schritt": "raeuber_armbrust",
+   "art": "strandraeuber_armbrust",
+   "x": 6280,
+   "y": 7262,
+   "soll": 2,
+   "vorschlag_anzahl": 4
+  },
+  {
+   "quest": "heckenhof_saat_und_kraehen",
+   "schritt": "kraehen",
+   "art": "kraehenschwarm",
+   "x": 6479,
+   "y": 6820,
+   "soll": 3,
+   "vorschlag_anzahl": 5
+  },
+  {
+   "quest": "erlengrund_der_graupelz",
+   "schritt": "graupelz",
+   "art": "graupelz",
+   "x": 6342,
+   "y": 6970.4,
+   "soll": 1,
+   "vorschlag_anzahl": 1
+  },
+  {
+   "quest": "hochlande_ueber_den_pass",
+   "schritt": "trolle",
+   "art": "bergtroll",
+   "x": 6946,
+   "y": 5624,
+   "soll": 2,
+   "vorschlag_anzahl": 4
+  },
+  {
+   "quest": "hochlande_hueter_der_hochlande",
+   "schritt": "sturmschwinge",
+   "art": "sturmschwinge",
+   "x": 7028.5,
+   "y": 5549.5,
+   "soll": 1,
+   "vorschlag_anzahl": 1
+  },
+  {
+   "quest": "hochlande_hueter_der_hochlande",
+   "schritt": "frostwitwe",
+   "art": "frostwitwe",
+   "x": 6950.5,
+   "y": 5633.5,
+   "soll": 1,
+   "vorschlag_anzahl": 1
+  },
+  {
+   "quest": "kielmund_lichter_im_nebel",
+   "schritt": "raeuber",
+   "art": "strandraeuber_saebel",
+   "x": 6280,
+   "y": 7262,
+   "soll": 1,
+   "vorschlag_anzahl": 4
+  },
+  {
+   "quest": "ockerlande_die_karawanenstrasse",
+   "schritt": "hyaenen",
+   "art": "ockerhyaene",
+   "x": 6972,
+   "y": 7226,
+   "soll": 3,
+   "vorschlag_anzahl": 5
+  },
+  {
+   "quest": "pechtann_drei_wildschweine",
+   "schritt": "schweine",
+   "art": "wildschwein",
+   "x": 6280,
+   "y": 6175,
+   "soll": 3,
+   "vorschlag_anzahl": 5
+  }
+ ]
+}
