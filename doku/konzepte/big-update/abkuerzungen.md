@@ -102,7 +102,7 @@ Aufwand bei Welt: je Stelle ½ bis 1 Tag. Erst nach Freigabe des Beruf-Kerns bau
 
 ## 5a. Wall-Schlupfe (Plan der Welt vom 09.12., `doku/welt/waelle/abkuerzungen.json`)
 
-Welt umgibt 11 Orte mit Wällen (Tore offen). Die Wälle erzeugen genau die Hindernisse, die der Waldmark fehlten. 15 Stellen mit mindestens 40 Schritten Ersparnis, Radius 1,5 F, Stufe je Ort gestaffelt (Weidenhain 5, Graufurt 15, Haferstedt 20, Kielmund 25, Hügelgrund 30, Grauwacht 35, Steinhag 40, Rotlehm 50). Sie ersetzen Nr. 7 und 8 und kommen zu den 26 übrigen hinzu (**41 Stellen**). Waldmark hat keine (ein Tor), Glutbrunn und Rotbucht noch keine.
+Welt umgibt 11 Orte mit Wällen (Tore offen). Die Wälle erzeugen genau die Hindernisse, die der Waldmark fehlten. 14 Stellen (wall_haferstedt_3 hat Welt gestrichen) mit mindestens 40 Schritten Ersparnis, Radius 1,5 F, Stufe je Ort gestaffelt (Weidenhain 5, Graufurt 15, Haferstedt 20, Kielmund 25, Hügelgrund 30, Grauwacht 35, Steinhag 40, Rotlehm 50). Sie ersetzen Nr. 7 und 8 und kommen zu den 26 übrigen hinzu (**40 Stellen**). Waldmark hat keine (ein Tor), Glutbrunn und Rotbucht noch keine.
 
 | Id | Ort | Art | Stufe | Von x\|y | Nach x\|y | Lücke | Weg ohne (Schritte) |
 |---|---|---|---:|---|---|---|---:|
@@ -112,7 +112,6 @@ Welt umgibt 11 Orte mit Wällen (Tore offen). Die Wälle erzeugen genau die Hind
 | wall_kielmund_2 | Kielmund | schlupf | 28 | 6497\|7350.5 | 6503\|7350.5 | 6 F | 56 |
 | wall_haferstedt_1 | Haferstedt | luecke | 20 | 6220.5\|6917 | 6220.5\|6911 | 6 F | 177 |
 | wall_haferstedt_2 | Haferstedt | luecke | 23 | 6258\|6926.5 | 6264\|6926.5 | 6 F | 106 |
-| wall_haferstedt_3 | Haferstedt | luecke | 27 | 6172\|7022.5 | 6166\|7022.5 | 6 F | 90 |
 | wall_steinhag_1 | Steinhag | schlupf | 40 | 6968.5\|5947 | 6968.5\|5953 | 6 F | 100 |
 | wall_steinhag_2 | Steinhag | schlupf | 43 | 7014.5\|5947 | 7014.5\|5953 | 6 F | 90 |
 | wall_huegelgrund_1 | Hügelgrund | luecke | 30 | 6175.5\|5756 | 6175.5\|5750 | 6 F | 149 |
@@ -122,7 +121,7 @@ Welt umgibt 11 Orte mit Wällen (Tore offen). Die Wälle erzeugen genau die Hind
 | wall_weidenhain_2 | Weidenhain | luecke | 8 | 6484.5\|6662 | 6484.5\|6656 | 6 F | 111 |
 | wall_graufurt_1 | Graufurt | schlupf | 15 | 6687.5\|6568 | 6687.5\|6574 | 6 F | 73 |
 
-Gegenprüfung gegen Questfiguren und Questorte (Abstand der Enden): Wall-Schlupfe sind passiv und lassen Quests unberührt. Nur **wall_haferstedt_3** liegt 12–14 F von den Leuchtfeuer-Schritten (Linse, Feuer): verlegen oder streichen. Alle anderen sind 25–60 F von Figuren entfernt (in Orten stehen Quest-Figuren an den Toren), das genügt; die Regel „45 F“ gilt nur außerhalb von Orten. Weidenhain 1 liegt 44 F am Wasser-auf-die-Mühle-Schritt: ok.
+Gegenprüfung gegen Questfiguren und Questorte (Abstand der Enden): Wall-Schlupfe sind passiv und lassen Quests unberührt. Die einzige Kollision (wall_haferstedt_3 an den Leuchtfeuer-Schritten) ist von Welt gestrichen. Alle anderen sind 25–60 F von Figuren entfernt (in Orten stehen Quest-Figuren an den Toren), das genügt; die Regel „45 F“ gilt nur außerhalb von Orten. Weidenhain 1 liegt 44 F am Wasser-auf-die-Mühle-Schritt: ok.
 
 ## 6. Was jede Rolle bauen muss
 
