@@ -9,7 +9,8 @@
  *   · Freischalten des Berufs nach Schritt 1, hier als Schalter gaunerei_frei (Bed: Schritt „haende“ erledigt). Wenn der Motor es anders löst, passe ich es an.
  *   · Gegenstände: dietrich_training, wurfseil, glueckskiesel
  * Braucht von Welt: Strohmann mit Glöckchen am Bettlerschrein, Holzkiste in der Räuberhütte (Lager 4, lager-quests.md),
- *   Abkürzung „moorsteg“ (Nr. 1) mit Ziel am Rabenmoor, dazu eine Stelle für Spatz am Moorende (MOORENDE unten ist ein Platzhalter).
+ *   Abkürzung „moorsteg“ (= ab_moorsteg_am_rabenmoor in shared/abkuerzungen.json, Big Update mappt). Freischaltung über gaunerei_frei bestätigt (Big Update 09.12.).
+ *   Erst zu shared/quest_gaunerei.ts, wenn die Bausteine auf claude/gaunerei stehen.
  *
  * Figur: Spatz (Tilde Linnert), Wanderin und Gelegenheitsdiebin. Flink, frech, nie gemein. Stiehlt nur von denen, die es nicht merken, und redet zu viel.
  *   Die Wacht kennt sie und lässt sie gewähren, solange sie in Weidenhain nichts mitgehen lässt. Duzt alle.
@@ -19,11 +20,12 @@ import type { QuestDef, Bed } from "./questbau";
 
 export const FLINKE_FINGER = "weidenhain_flinke_finger";
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
-const SCHREIN: [number, number] = [6389, 6751];          /* Bettlerschrein am Rand von Weidenhain */
-const STROHMANN: [number, number] = [6391, 6752];        /* Platzhalter, Welt setzt ihn */
+const SCHREIN: [number, number] = [6387, 6751];          /* Spatz neben dem Bettlerschrein am Rand von Weidenhain */
+const STROHMANN: [number, number] = [6389, 6751];        /* Strohmann am Bettlerschrein (Big Update 09.12.; Welt setzt genau) */
 const MOOSRAIN = "moosrain";                               /* Mooshocker am Moosrain (Osthof), wie in quest02 */
-const HUETTE = "raeuberhuette_kiste";                      /* Holzkiste in der Räuberhütte (Lager 4) */
-const MOORENDE: [number, number] = [0, 0];               /* Platzhalter: Ende des Moorstegs am Rabenmoor (Welt) */
+const HUETTE = "raeuberhuette_kiste";                      /* Holzkiste in der Räuberhütte (Lager 4 auf der Lichtung, Issue #344) */
+const HUETTE_XY: [number, number] = [6546, 6586];
+const MOORENDE: [number, number] = [6205.5, 6764.5];     /* Ende des Moorstegs (ab_moorsteg_am_rabenmoor, von 6223.5|6746.5) */
 
 const HILFE = ["Erst der Strohmann hier. Hand rein, Hand raus. Wenn's klingelt, warst du zu langsam.",
   "Dann ein Mooshocker am Moosrain. Die tragen allerlei im Moos. Sie merken's kaum, und wenn doch, gähnen sie.",
@@ -51,7 +53,7 @@ export const QUEST_FLINKE_FINGER: QuestDef = {
       log: "Spatz hat einen Strohmann mit Glöckchen aufgestellt. Nimm ihm den Beutel ab, ohne dass es klingelt." },
     { id: "griff", text: "Der erste Griff: einen Mooshocker beklauen", ereignis: { art: "beklauen", ziel: "mooshocker" }, nach: ["haende"], wo: MOOSRAIN,
       log: "Am Moosrain beim Osthof tragen die Mooshocker allerlei im Moos. Nimm einem etwas ab, bevor er es merkt." },
-    { id: "kiste", text: "Eine Kiste, ein Schloss: die Holzkiste in der Räuberhütte knacken", ereignis: { art: "knacken", truhe: HUETTE }, nach: ["griff"], wo: HUETTE,
+    { id: "kiste", text: "Eine Kiste, ein Schloss: die Holzkiste in der Räuberhütte knacken", ereignis: { art: "knacken", truhe: HUETTE }, nach: ["griff"], wo: HUETTE_XY,
       log: "In der Räuberhütte steht eine Holzkiste mit einem guten Schloss. Knack es mit dem Dietrich von Spatz." },
     { id: "moorsteg", text: "Über den Moorsteg: die Abkürzung zum Rabenmoor nehmen", ereignis: { art: "abkuerzung", id: "moorsteg" }, nach: ["kiste"],
       log: "Spatz kennt einen Steg durchs Moor, den kaum einer benutzt. Nimm ihn bis zum Rabenmoor. Sie wartet am Ende." },
