@@ -32,3 +32,25 @@ Einheitliche Begriffe. Eigennamen (Orte, Figuren) bleiben, wo sie gut klingen. K
 | Jagdauftrag / Jagdmarke | Hunt Contract / Hunt Mark |
 | Kampagne | Campaign |
 | Splitterlande | Shardlands |
+
+## Gegenstände (Materialien und Stufen)
+Seltenheiten: gewöhnlich Common · selten Rare · episch Epic · legendär Legendary · mythisch Mythic.
+| Deutsch | English |
+|---|---|
+| Eisen- | Iron |
+| Sterneisen- | Star-iron |
+| Splittereisen- | Shard-iron |
+| Ureisen- | Primal Iron |
+| Schwarzeisen- | Blackiron |
+| Trainings- | Training |
+| Tannen- | Fir |
+| Eiben- | Yew |
+| Kernholz- | Heartwood |
+| Moorweiden- | Bogwillow |
+| Weltenbaum- | Worldtree |
+| Grobtuch / Feintuch / Mondtuch / Splittertuch / Weltentuch | Coarse Cloth / Fine Cloth / Moon Cloth / Shard Cloth / Worldcloth |
+| Weichleder / Hartleder / Moorleder / Splitterleder / Urleder | Soft Leather / Hard Leather / Bog Leather / Shard Leather / Primal Leather |
+| Rabenorden | Raven Order |
+| Dolch / Schwert / Speer / Zweihänder | Dagger / Sword / Spear / Greatsword |
+| Helm / Brustpanzer / Beinschienen | Helm / Breastplate / Greaves |
+| Schild / Stab / Bogen / Armbrust | Shield / Staff / Bow / Crossbow |
