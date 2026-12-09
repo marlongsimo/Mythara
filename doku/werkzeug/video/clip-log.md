@@ -1,0 +1,33 @@
+# Clip-Log (Rolle Video) – damit sich nichts wiederholt
+Stand 09.12.2026. Pro Clip: Name, Thema/Kategorie, Hook, Frage/CTA, Länge, Status. Werkzeug: `doku/werkzeug/video/wacht/` (plan.py, grafik.cjs, schnitt.py, phone.cjs); Szenen in `schau/`.
+
+## Regeln (Nutzer, 09.12.)
+- Kein „im Browser“, kein „ohne Download“, kein „sofort“. Plattformformulierung: „Ein MMORPG. Kostenlos. Am PC und am Handy.“
+- Keine fremden Spielnamen (auch kein OSRS). Keine konkreten Zahlen oder Wahrscheinlichkeiten zu Beute.
+- Etappe-1-Inhalte (Nischenwaffen, Sandfürst, Turmmeister, Jagdaufträge, Spezialangriffe) erst ab 14.12. veröffentlichen.
+- Musik: nur CC0, „A Legend Will Rise“ (CodeManu, opengameart.org); gern leise.
+- Format Tagebuch: Ich-Form, Texttafeln groß und mittig, am Ende eine Frage an die Zuschauer, kein Logo, höchstens klein riftmere.de.
+
+## Geliefert
+| Datei | Kategorie | Hook | Ende | Länge | Hinweis |
+|---|---|---|---|---|---|
+| riftmere-wacht-ruft-quer | Teaser Etappe 1 | „Die Wacht ruft.“ | Endtafel mit Datum | 1:55 | erst ab 14.12. |
+| riftmere-wacht-ruft-{jagd,waffen,bosse}-hoch | Teaser-Shorts | Zeitlupe/Boss | Endtafel | ca. 19 s | erst ab 14.12. |
+| riftmere-short-{boss,magie,welt,ruhe,fuchs}-hoch | Themen-Shorts | Textkarte | „Jetzt kostenlos spielen · riftmere.de“ | 15–19 s | neu geschnitten ohne Browser |
+| riftmere-kino_{riss,aufbruch,hinterhalt,flug,fuchs}-hoch | Kino (Riss, Aufbruch, Hinterhalt, Überflug, Fuchs) | Textkarte | CTA | 23–38 s | neu geschnitten |
+| riftmere-tiktok-w_download | Werbung „Kostenlos“ | „Ein MMORPG.“ / „Kostenlos.“ / „Am PC und am Handy.“ | riftmere.de · kostenlos spielen + Gründer-Zeile | 16 s | |
+| riftmere-tiktok-w_boss | Werbung Boss (Sandfürst) | „Würdest du den schaffen?“ | CTA | 18 s | erst ab 14.12. |
+| riftmere-tiktok-w_beute | Werbung Beute | „Endlich gedroppt 👀“ | CTA | 16 s | erst ab 14.12. |
+| riftmere-tiktok-w_fuchs | Werbung Gründer-Fuchs | „Diesen Begleiter gibt's nur bis 31.12.“ | CTA | 15 s | |
+
+## Tagebuch (neues Format ab 09.12.)
+| Nr. | Thema | Frage am Ende | Status |
+|---|---|---|---|
+| 1 | Vorher/Nachher Gegnermodell (bandit3d 34.431 → bandit_baukasten3d 1.729 Dreiecke, gemessen) | „Welches gefällt euch besser?“ | in Arbeit |
+| 2 | So entsteht ein Boss (Grumhold: Modell, Bewegung, Kampf) | „Welcher Boss soll als Nächstes kommen?“ | in Arbeit |
+| 3 | „Mein Spiel hatte 7 Sackgassen“ (Einsteigerinsel) | „Was nervt euch am meisten in MMOs?“ | offen: Material fehlt (welche Sackgassen?) |
+| 4 | „Eine Stadt für Gnome“ (Splitterstadt) | „Wie soll die Stadt heißen?“ | offen: Stadt/Karte nicht im Repo gefunden |
+| 5 | 1 Mensch, 1 MMO (Zusammenschnitt) | „Würdet ihr das spielen?“ | in Arbeit |
+
+## Ideen für Kategorie Tagebuch (noch nicht verwendet)
+Wache und Filmmodus zeigen, Modellvergleich weiterer Gegner (held.mann 235.691 → 18.893 Dreiecke mobil), Beute-Würfe erklären (ohne Zahlen), Fehlersuche mit Humor.
