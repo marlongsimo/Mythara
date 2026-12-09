@@ -1,6 +1,6 @@
 # Stil-Leitfaden Riftmere
 
-Stand 9.12.2026, Figuren. **Entwurf, gilt nach Freigabe durch Julian für alle neuen Modelle.**
+Stand 9.12.2026, Figuren. **Von Julian freigegeben (9.12.), gilt für alle neuen Modelle.**
 Das Angleichen bestehender Modelle ist ein eigener Auftrag (Liste in Abschnitt 9).
 
 ## 1. Grundcharakter
