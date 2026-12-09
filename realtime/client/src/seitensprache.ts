@@ -4,26 +4,13 @@
  * ohne Neuladen um. Ersetzt wird Text, der genau einem deutschen Schlüssel aus shared/sprache/en.ts entspricht. Im Spiel gibt es keinen Wechsel.
  */
 import { sprache, spracheSetzen, uebersetzen, type Sprache } from "../../shared/sprache";
+import { wende } from "./domsprache";
 
-const ORIG = new WeakMap<Node, string>();
-const ATTR = ["title", "aria-label", "placeholder"];
-
-function wende(s: Sprache): void {
-  document.documentElement.lang = s;
-  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  for (let n = w.nextNode(); n; n = w.nextNode()) {
-    const el = n.parentElement; if (!el || el.closest("script,style,[data-nicht-uebersetzen]")) continue;
-    const roh = ORIG.get(n) ?? (n.nodeValue || ""); const kern = roh.trim(); if (!kern) continue;
-    const neu = uebersetzen(kern, s); if (neu === kern && !ORIG.has(n)) continue;
-    ORIG.set(n, roh); n.nodeValue = roh.replace(kern, neu);
-  }
-  for (const el of Array.from(document.querySelectorAll<HTMLElement>("[title],[aria-label],[placeholder]"))) for (const a of ATTR) {
-    const k = "data-de-" + a, de = el.getAttribute(k) ?? el.getAttribute(a); if (!de) continue;
-    const neu = uebersetzen(de, s); if (neu === de && !el.hasAttribute(k)) continue;
-    el.setAttribute(k, de); el.setAttribute(a, neu);
-  }
-  const t = uebersetzen("Sprache", s); const b = document.getElementById("sprachwahl"); if (b) b.setAttribute("aria-label", t);
+function wendeAlles(s: Sprache): void {
+  wende(document.body, s);
+  const b = document.getElementById("sprachwahl"); if (b) b.setAttribute("aria-label", uebersetzen("Sprache", s));
   for (const k of Array.from(document.querySelectorAll<HTMLElement>("#sprachwahl button"))) { const an = k.dataset.s === s; k.classList.toggle("an", an); k.setAttribute("aria-pressed", String(an)); }
+  document.documentElement.lang = s;
 }
 
 function starte(): void {
@@ -34,9 +21,9 @@ function starte(): void {
   document.head.appendChild(css);
   const d = document.createElement("div"); d.id = "sprachwahl"; d.setAttribute("role", "group"); d.setAttribute("data-nicht-uebersetzen", "");
   d.innerHTML = '<button type="button" data-s="de">Deutsch</button><button type="button" data-s="en">English</button>';
-  d.onclick = (e) => { const k = (e.target as HTMLElement).closest("button[data-s]") as HTMLElement | null; if (!k) return; spracheSetzen(k.dataset.s as Sprache); wende(sprache()); };
-  document.body.appendChild(d); wende(sprache());
-  const mo = new MutationObserver(() => { mo.disconnect(); wende(sprache()); mo.observe(document.body, { childList: true, subtree: true }); });
+  d.onclick = (e) => { const k = (e.target as HTMLElement).closest("button[data-s]") as HTMLElement | null; if (!k) return; spracheSetzen(k.dataset.s as Sprache); wendeAlles(sprache()); };
+  document.body.appendChild(d); wendeAlles(sprache());
+  const mo = new MutationObserver(() => { mo.disconnect(); wendeAlles(sprache()); mo.observe(document.body, { childList: true, subtree: true }); });
   mo.observe(document.body, { childList: true, subtree: true });
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", starte); else starte();

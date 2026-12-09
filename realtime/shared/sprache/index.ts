@@ -18,9 +18,31 @@ export const ausGeraet = (kennung: string | undefined | null): Sprache => (/^de\
 export function fuellen(text: string, w?: Werte): string {
   return w ? text.replace(/\{(\w+)\}/g, (m, k: string) => (k in w ? String(w[k]) : m)) : text;
 }
-/** Übersetzt für eine bestimmte Sprache (Server: je Verbindung) */
+/* Muster: Schlüssel mit {platzhalter} passen auch auf fertig zusammengesetzte Texte („Du hast 5 Splitter.“ ↔ „Du hast {n} Splitter.“).
+   So übersetzt der Server auch Sätze, die er mit Zahlen oder Namen füllt, ohne dass jede Stelle umgebaut wird. Die gefundenen Werte werden selbst übersetzt (Namen). */
+interface Muster { re: RegExp; en: string; namen: string[]; fest: number }
+let muster: Muster[] | null = null;
+const zwischen = new Map<string, string | null>();
+function mustersammlung(): Muster[] {
+  if (muster) return muster; muster = [];
+  for (const de of Object.keys(EN)) {
+    if (!/\{\w+\}/.test(de) || !EN[de]) continue;
+    const namen: string[] = []; let fest = 0;
+    const re = "^" + de.split(/(\{\w+\})/).map((t) => { const m = /^\{(\w+)\}$/.exec(t); if (m) { namen.push(m[1]); return "([\\s\\S]+?)"; } fest += t.length; return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("") + "$";
+    muster.push({ re: new RegExp(re), en: EN[de], namen, fest });
+  }
+  muster.sort((a, b) => b.fest - a.fest); return muster;
+}
+/** Übersetzt für eine bestimmte Sprache (Server: je Verbindung). Reihenfolge: Satz mit Werten w, genauer Treffer, Muster; sonst Deutsch. */
 export function uebersetzen(de: string, sprache: Sprache, w?: Werte): string {
-  return fuellen(sprache === "en" && Object.prototype.hasOwnProperty.call(EN, de) && EN[de] ? EN[de] : de, w);
+  if (sprache !== "en") return fuellen(de, w);
+  if (Object.prototype.hasOwnProperty.call(EN, de) && EN[de]) return fuellen(EN[de], w);
+  if (!zwischen.has(de)) {
+    let r: string | null = null;
+    if (/[A-Za-zÄÖÜäöü]/.test(de)) for (const m of mustersammlung()) { const x = m.re.exec(de); if (x) { const wert: Werte = {}; m.namen.forEach((n, i) => { wert[n] = uebersetzen(x[i + 1], "en"); }); r = fuellen(m.en, wert); break; } }
+    if (zwischen.size > 5000) zwischen.clear(); zwischen.set(de, r);
+  }
+  return fuellen(zwischen.get(de) ?? de, w);
 }
 /** Markiert einen Text samt Werten zum späteren Übersetzen (Server: Chat-Meldungen mit Zahlen/Namen) */
 export const vorlage = (de: string, w?: Werte): Vorlage => ({ __t: de, ...(w ? { w } : {}) });

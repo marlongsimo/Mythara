@@ -1,0 +1,49 @@
+/*
+ * Riftmere – sammelt die deutschen Anzeigetexte aus dem Quellcode (für test/sprache.test.mjs und werkzeug/sprache-liste.mjs).
+ * Gefunden werden: (1) Text in HTML-Vorlagen (Template-Strings mit Tags) und HTML-Dateien, auch title/aria-label/placeholder,
+ * (2) Textliterale, die deutsch aussehen (Umlaute oder häufige deutsche Wörter). Ausdrücke ${…} werden zu {1}, {2} … (Muster, siehe shared/sprache).
+ */
+import ts from "typescript";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+
+const WOERTER = /\b(der|die|das|den|dem|des|und|oder|nicht|kein|keine|du|dich|dir|dein|deine|deinen|ein|eine|einen|zu|zum|zur|mit|für|ist|sind|im|auf|von|vom|bei|nach|wird|hast|kannst|kann|alle|bitte|noch|nur|wenn|wie|was|wer|hier|dort|gerade|schon|mehr|neu|gibt|musst|brauchst|wirst|dein|ihr|sein|sich|als|aus|um|über|unter|zurück|weiter|fertig|offen|leer|voll|gewonnen|verloren)\b/i;
+const TECHNISCH = /^(?:[a-z0-9_.:\/#?&=%@+\-]+|[a-z]+[A-Z]\w*|[A-Z0-9_]+|\W*|https?:.*|[\w-]+\.(?:png|jpg|webp|json|js|ts|css|html|glb|mp3|ogg))$/;
+export function deutschAussehend(s) {
+  const t = s.trim(); if (t.length < 3 || !/[A-Za-zÄÖÜäöüß]/.test(t)) return false;
+  if (TECHNISCH.test(t) || /[{};]\s*$/.test(t) && /[:=]/.test(t)) return false;
+  if (/[äöüÄÖÜß]/.test(t)) return !/^[\w$.\[\]()'"`,\s-]*$/.test(t) || WOERTER.test(t) || t.includes(" ");
+  return t.includes(" ") && WOERTER.test(t);
+}
+const TAG = /<[^>]*>/g, ATTR = /\b(?:title|aria-label|placeholder|alt)="([^"]*)"/g;
+function ausHtml(roh, ein) {
+  for (const m of roh.matchAll(ATTR)) ein(m[1]);
+  for (const stuck of roh.replace(/<(script|style)[\s\S]*?<\/\1>/gi, "").replace(/<!--[\s\S]*?-->/g, "").split(TAG)) { const t = stuck.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim(); if (t && /[A-Za-zÄÖÜäöüß]/.test(t) && !/^[{}\d\s.,:;·\-–—|/()%+*=✕×›‹←→↑↓▾▸•…]*$/.test(t)) ein(t); }
+}
+/** Gibt Map<text, Datei> zurück */
+export function sammeln(dateien, wurzel) {
+  const aus = new Map(); const rel = (f) => f.slice(wurzel.length);
+  for (const f of dateien) {
+    const q = readFileSync(f, "utf8");
+    const ein = (t) => { t = t.trim(); if (t && !aus.has(t)) aus.set(t, rel(f)); };
+    if (f.endsWith(".html")) { ausHtml(q.replace(/\$\{[^}]*\}/g, ""), ein); continue; }
+    const sf = ts.createSourceFile(f, q, ts.ScriptTarget.ES2020, true);
+    const besuche = (n) => {
+      if (ts.isTemplateExpression(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
+        let s = "", i = 0; if (ts.isNoSubstitutionTemplateLiteral(n)) s = n.text; else { s = n.head.text; for (const sp of n.templateSpans) { s += "\u0001" + sp.literal.text; } }
+        let k = 0; const mitPlatz = s.replace(/\u0001/g, () => "{" + (++k) + "}");
+        if (/<[a-zA-Z/]/.test(s)) ausHtml(mitPlatz, ein); else if (deutschAussehend(mitPlatz.replace(/\{\d+\}/g, "x"))) ein(mitPlatz);
+        if (ts.isTemplateExpression(n)) for (const sp of n.templateSpans) besuche(sp.expression); return;
+      }
+      if (ts.isStringLiteral(n)) { const t = n.text; if (/<[a-zA-Z]/.test(t)) ausHtml(t, ein); else if (deutschAussehend(t)) ein(t); }
+      ts.forEachChild(n, besuche);
+    };
+    besuche(sf);
+  }
+  return aus;
+}
+export function dateienUnter(wurzel, ordner, endung = /\.(ts|html)$/) {
+  const aus = [];
+  const gehe = (d) => { for (const n of readdirSync(d)) { const f = join(d, n); if (n === "node_modules" || n === "dist" || n === "en.ts") continue; if (statSync(f).isDirectory()) gehe(f); else if (endung.test(n)) aus.push(f); } };
+  for (const o of ordner) gehe(join(wurzel, o)); return aus;
+}
