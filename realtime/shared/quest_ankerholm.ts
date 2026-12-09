@@ -161,12 +161,13 @@ export const QUEST_ANKERHOLM: QuestDef = {
       reden: [
         { wenn: L(["erz"], ["mast"]), zeilen: ["Arvid sieht nicht auf. Er feilt an einer Schiene, die schon glatt ist.", "Telse schickt dich? Dann brauchen wir Beschläge. Kupfer. Hier wächst es aus dem Fels."], antworten: ["arvid_auftrag", "tschuess"] },
         { wenn: L(["beschlaege"], ["mast"]), zeilen: ["Das Kupfer ist weich. Man muss es nicht zwingen. Nur überreden."], antworten: ["arvid_auftrag", "tschuess"] },
+        { wenn: { ...LAEUFT, erledigt: ["beschlaege"], verloren: "schiffsbeschlaege" }, zeilen: ["Die Beschläge sind weg? Dann eben noch einmal. Kupfer, Esse, Amboss. Du kennst den Weg."], antworten: ["arvid_auftrag", "tschuess"] }, /* Hotfix: verlorene Beschläge neu schmieden (Hammer und Treibholz fehlen sonst) */
         { wenn: { ...LAEUFT, erledigt: ["beschlaege"] }, zeilen: ["Ordentliche Arbeit. Telse wird es nicht sagen. Aber sie wird es merken."], antworten: ["tschuess"] },
         { wenn: FERTIG, zeilen: ["Der Mast hält. Ich hab nachgesehen. Zweimal."], antworten: ["tschuess"] },
         { zeilen: ["Arvid hämmert. Er hört dich nicht."], antworten: ["tschuess"] },
       ],
       optionen: [
-        { id: "arvid_auftrag", text: "Wie mache ich Beschläge?", folge: [{ f: { geben: [G("spitzhacke_training", "Trainings-Spitzhacke"), G("hammer", "Hammer"), { ...G("stamm_eiche", "Treibholz (Eichenstamm)"), gleich: "^stamm_" }],
+        { id: "arvid_auftrag", text: "Wie mache ich Beschläge?", folge: [{ f: { geben: [G("spitzhacke_training", "Trainings-Spitzhacke"), G("hammer", "Hammer"), { ...G("stamm_eiche", "Treibholz (Eichenstamm)"), gleich: "^stamm_(eiche|tanne|eibe|moorweide|kernbaum|weltenbaum)$" } /* nur Holz für die Esse (handwerk.ts HOLZ) – ein übriger Kiefernstamm zählt nicht, sonst kein Treibholz und kein Barren */],
           nichtsZuGeben: ["Du hast alles, was du brauchst. Erz von den grünen Adern, ein Scheit in die Esse, dann auf den Amboss."],
           zeilen: ["Erst das Erz. Ein Brocken von den grünen Adern da drüben reicht. Dann in die Esse damit, mit einem Scheit Treibholz. Daraus wird ein Barren.",
             "Den Barren auf den Amboss, mit dem Hammer hier. Dann hämmerst du ihn zu Beschlägen. Ich zeig's dir nicht, du siehst es ja."] } }] },
@@ -176,7 +177,7 @@ export const QUEST_ANKERHOLM: QuestDef = {
     merle_haff: {
       reden: [
         { wenn: L(["fische"], ["beschlaege"]), zeilen: ["Merle winkt mit einem Holzlöffel. „Du! Ja, du! Hast du Hunger? Ich auch. Alle haben Hunger. Und ich hab nichts im Topf.“"], antworten: ["merle_auftrag", "tschuess"] },
-        { wenn: L(["kosten"], ["braten"]), zeilen: ["Das riecht ja! Gib her, gib her. Ich muss doch probieren, ob's taugt."], antworten: ["kosten", "tschuess"] },
+        { wenn: L(["kosten"], ["braten"]), zeilen: ["Das riecht ja! Gib her, gib her. Ich muss doch probieren, ob's taugt."], antworten: ["kosten", "merle_auftrag", "tschuess"] }, /* Hotfix: beide Fische gegessen – Angel und Würmer gibt es wieder */
         { wenn: L(["braten"], ["fische"]), zeilen: ["Fisch beißt am liebsten früh. Oder spät. Oder dann, wenn du nicht hinsiehst."], antworten: ["merle_auftrag", "tschuess"] },
         { wenn: { ...LAEUFT, erledigt: ["kosten"] }, zeilen: ["Hast du Hauke schon getroffen? Der alte Mann am Leuchtfeuer? Er hat mir gewinkt. Ich glaub, er ist einsam."], antworten: ["tschuess"] },
         { wenn: FERTIG, zeilen: ["Iss was! Du bist ganz blass."], antworten: ["tschuess"] },
@@ -198,9 +199,9 @@ export const QUEST_ANKERHOLM: QuestDef = {
           "Hauke Morn, Wacht von Ankerholm. Das Feuer hier hab ich am Brennen gehalten, damit keiner auf die Riffe läuft. Ihr seid trotzdem draufgelaufen."], antworten: ["hauke_auftrag", "tschuess"] },
         { wenn: L(["puppe_magie"], ["puppe_nah"]), zeilen: ["Drei Puppen, drei Wege. Rot für das Schwert, grün für den Bogen, blau für den Stab. Jede spürt nur ihre Art."], antworten: ["hauke_auftrag", "tschuess"] },
         { wenn: L(["ole"], ["puppe_magie"]), zeilen: ["Hörst du das? Rufe in der Bucht. Die Plünderer. Der Sturm hat Splitter auf die Insel geworfen, und die wollen sie haben.",
-          "Ihr Anführer heißt Ole. Der Schwarze Ole. Er schlägt um sich, wenn man ihm zu nahe kommt. Dann tritt zurück."], antworten: ["tschuess"] },
+          "Ihr Anführer heißt Ole. Der Schwarze Ole. Er schlägt um sich, wenn man ihm zu nahe kommt. Dann tritt zurück."], antworten: ["hauke_auftrag", "tschuess"] }, /* Hotfix: verlorene Übungswaffen gibt er wieder aus (fehlt) */
         { wenn: L(["zurueck"], ["ole"]), zeilen: ["Der Schwarze Ole kommt nicht wieder. Das hab ich lange nicht gesehen.", "Du hast alle drei Wege versucht. Gib mir meine Übungswaffen zurück. Deine eigenen suchst du dir bei Telse aus."],
-          antworten: ["zurueckgeben", "tschuess"] },
+          antworten: ["zurueckgeben", "hauke_auftrag", "tschuess"] }, /* Hotfix: fehlt eine Übungswaffe, gibt er sie neu – sonst steckte „zurueckgeben“ fest */
         { wenn: { ...LAEUFT, erledigt: ["zurueck"] }, zeilen: ["Geh zur Seeschwalbe. Und grüß das Festland von mir. Vielleicht komm ich irgendwann nach."], antworten: ["tschuess"] },
         { wenn: FERTIG, zeilen: ["Das Feuer brennt noch."], antworten: ["tschuess"] },
         { zeilen: ["Hauke schaut aufs Meer."], antworten: ["tschuess"] },
