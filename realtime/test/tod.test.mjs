@@ -58,6 +58,7 @@ ROWS.ben = [{ waffe: "schwert", inventar: { angelegt: { waffe: "ritterschwert" }
 
 console.log("\nWelche Regel gilt");
 const IQ = INSTANZEN.find((d) => d.gegner && d.gegner.some((g) => BOSSE[g.art])) || INSTANZEN[0];
+{ const h = { id: 1, typ: "schildwaechter", x: 52, y: 42, held: true }, p = { id: 2, typ: "bandit_dolch", x: 53, y: 42, zielId: 1 }; const a = T.todArtBei(h, [h, p], [12160, 9600]); check(a.art === "sicher", `Ankerholm (Einsteiger-Insel, Bucht der Plünderer): Tod ist sicher, kein Haufen (${a.art} · ${a.grund})`); check(T.todArtBei(h, [h, p], [6400, 6400]).art === "normal", "Gegenprobe Waldmark: normaler Tod"); }
 { const h = { id: 1, typ: "schildwaechter", x: 10, y: 10, held: true, instanz: `${IQ.id}:anna:quest` }; const a = T.todArtBei(h, [h], [0, 0]); check(a.art === "sicher", `Quest-Fassung (${IQ.id}): immer sicher`); }
 { const alt = IQ.vor, altTod = IQ.tod; IQ.vor = [100, 200]; IQ.tod = "gefaehrlich"; const h = { id: 1, typ: "schildwaechter", x: 10, y: 10, held: true, instanz: `${IQ.id}:anna:stark` }; const a = T.todArtBei(h, [h], [0, 0]);
   check(a.art === "gefaehrlich" && a.x === 100 && a.y === 200, "Instanz (starke Fassung): Regel der Instanz, Haufen vor dem Eingang (vor)"); IQ.vor = alt; IQ.tod = altTod; }
