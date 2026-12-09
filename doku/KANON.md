@@ -721,3 +721,7 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Gaunerei vorbereiten** (Nutzer 09.12.): Big Update baut den Beruf vollständig hinter einem Schalter (zuerst Admin-Welt), mit Figuren, Welt und Quests. Live erst auf das Wort des Nutzers.
 - **Englische Rechtstexte** (Nutzer 09.12.): Impressum und Datenschutz auf Englisch sind nur eine Lesehilfe und tragen oben den Hinweis „The German version prevails“.
 - **Migration 063** (Bestenliste mit Holzkunst und Schneiderei) am 09.12. vom Nutzer eingespielt und von der Leitstelle geprüft.
+- **Englisch dauerhaft** (Nutzer 09.12., „A und B“):
+  - Jede Rolle trägt für neue deutsche Texte gleich die englische Fassung ein.
+  - Jede Nacht um 03:17 zieht die Rolle Englisch Fehlendes nach und vereinheitlicht die Begriffe per kleinem PR (geplante Aufgabe).
+  - Ein fehlender englischer Text blockiert keinen Merge; bis zum Nachtlauf erscheint der deutsche.
