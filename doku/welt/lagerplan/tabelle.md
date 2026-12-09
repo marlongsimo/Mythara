@@ -2,7 +2,7 @@
 
 **Heute:** 3521 Gegnerplätze (3527 Gegner, 47 Arten). **Geplant:** 162 Lager mit zusammen **1344 Gegnern** (−62 %), 60 Arten (47 alte, 13 neue).
 
-**Änderungen nach Freigabe (KANON „Gegner-Lager statt Streuung“):** 6–12 Gegner je Lager, wichtige Trainingsgegner je Stufenbereich mit 4–5 Lagern (Wüstenarten bis 11, weil die Wüsten deutlich mehr Lager bekommen und etwas mehr Gegner je Lager), dazu 250 einzelne friedliche Tiere zwischen den Lagern; Regel #130 entfällt. „Splittergrube“ ist jetzt eindeutig: **Splittergrube = die Grube in der Stadt**, das Außenlager heißt **Gnomenmine**.
+**Änderungen nach Freigabe (KANON „Gegner-Lager statt Streuung“):** 6–12 Gegner je Lager, wichtige Trainingsgegner je Stufenbereich mit 4–5 Lagern (Wüstenarten bis 11, weil die Wüsten deutlich mehr Lager bekommen und etwas mehr Gegner je Lager), dazu 241 einzelne friedliche Tiere zwischen den Lagern; Regel #130 entfällt. „Splittergrube“ ist jetzt eindeutig: **Splittergrube = die Grube in der Stadt**, das Außenlager heißt **Gnomenmine**.
 
 ## Zahlen je Region
 
@@ -15,8 +15,8 @@
 | Hochlande | 40–60 | 558 | 27 | 206 |
 | Drachenarm | 56–66 | 111 | 6 | 40 |
 | Frostkrone | 56–72 | 363 | 18 | 119 |
-| Glutsande | 44–56 | 762 | 24 | 239 |
-| Ockerlande | 44–70 | 732 | 30 | 296 |
+| Glutsande | 44–56 | 762 | 23 | 227 |
+| Ockerlande | 44–70 | 732 | 31 | 308 |
 | Splittermeer | 30–45 | 16 | 1 | 8 |
 | Endlose Meer | – | 2 | 0 | 0 |
 | **Summe** | | **3521** | **162** | **1344** |
@@ -191,7 +191,6 @@
 | 134 | Aschenlager | Glutgeist (56) × 9, Knochenwächter (52) × 3 | 12 |
 | 136 | Grabkammern Nord | Grabwächter (48) × 9, Knochenwächter (52) × 3 | 12 |
 | 138 | Sandsteinhain Nord | Sandsteingolem (54) × 8, Sandskorpion (44) × 4 | 12 |
-| 144 | Schlickbank | Schlickkrebs (45) × 9, Splitterreiher (50) × 3 | 12 |
 | 146 | Staubebene | Steppenwolf (46) × 7, Glutskorpion (48) × 5 | 12 |
 
 ### Ockerlande
@@ -227,6 +226,7 @@
 | 141 | Plünderer West | Karawanenräuber (50) × 9, Steppenwolf (46) × 3 | 12 |
 | 142 | Raststation | Karawanenräuber (50) × 8, Ockerhyäne (50) × 4 | 12 |
 | 143 | Delta Süd | Schlickkrebs (45) × 9, Splitterreiher (50) × 3 | 12 |
+| 144 | Schlickbank | Schlickkrebs (45) × 9, Splitterreiher (50) × 3 | 12 |
 | 145 | Dünenmeer Mitte | Ockerhyäne (50) × 7, Glutskorpion (48) × 5 | 12 |
 
 ### Splittermeer
@@ -237,20 +237,19 @@
 
 ## Friedliche Streutiere (einzeln, zwischen den Lagern)
 
-250 Tiere, mindestens 60 Felder von jedem Lager und 100 Felder untereinander (Positionen in streutiere.json). Arten sind Vorschläge; vorhandene Modelle (img/figuren-echt3d): Schaf, Ente, Kuh, Fuchs (dazu Feldhase); diese zuerst nutzen, Kamel u. a. nur bei Bedarf neu.
+241 Tiere, mindestens 60 Felder von jedem Lager und 100 Felder untereinander (Positionen in streutiere.json). Arten sind Vorschläge; vorhandene Modelle (img/figuren-echt3d): Schaf, Ente, Kuh, Fuchs (dazu Feldhase); diese zuerst nutzen, Kamel u. a. nur bei Bedarf neu.
 
 | Region | Tiere | Arten (Vorschlag) |
 |---|---:|---|
-| Waldmark & Umland | 17 | Kuh, Schaf, Fuchs, Feldhase |
-| Fahle Weiten | 32 | Schaf, Fuchs, Feldhase |
-| Grenzland | 3 | Ente, Schaf, Feldhase |
-| Smaragdküste | 12 | Ente, Fuchs, Feldhase |
-| Hochlande | 43 | Schaf, Fuchs |
-| Drachenarm | 7 | Schaf, Ente |
-| Frostkrone | 25 | Fuchs, Schaf |
-| Glutsande | 52 | Fuchs (Wüste, später Kamel) |
-| Ockerlande | 58 | Fuchs (Wüste, später Kamel) |
-| Splittermeer | 1 | Ente |
+| Waldmark & Umland | 13 | Kuh, Schaf, Fuchs, Feldhase |
+| Fahle Weiten | 29 | Schaf, Fuchs, Feldhase |
+| Grenzland | 4 | Ente, Schaf, Feldhase |
+| Smaragdküste | 11 | Ente, Fuchs, Feldhase |
+| Hochlande | 45 | Schaf, Fuchs |
+| Drachenarm | 8 | Schaf, Ente |
+| Frostkrone | 27 | Fuchs, Schaf |
+| Glutsande | 53 | Fuchs (Wüste, später Kamel) |
+| Ockerlande | 51 | Fuchs (Wüste, später Kamel) |
 
 ## Splitterstadt – erste Umsetzungsstufe (4–5 neue Gegner)
 
@@ -284,6 +283,22 @@ Zusammen 35 Gegner in der Stadt; dazu 3 Außenlager (Steinbruch, Gnomenmine, Gno
 | Runenbrecher | 2,1 m | 58 | Frostkrone, Hochlande | Runenfelder, Axtkämpfer | Runenfeld (6), Brecherlager (6), Splitterstadt (Palisadenstadt) (4), Runenwacht (6) | ergänzt |
 | Waldorakel | 1,9 m | 38 | Smaragdküste | Orakelhaine, Stab-Kaster | Orakelhain (3), Moosmaske (4), Orakelstein (6), Dschungelpfad (3) | ergänzt |
 
+## Inselbrücke (Entscheidung des Nutzers 09.12.)
+
+Edle Steinbrücke zur grünen Insel, nach dem ersten Viertel eingestürzt: man sieht, dass sie weitergeht, kommt aber nicht hinüber. Die Insel bleibt für späteren Inhalt offen, vorerst keine Fähre.
+
+| Punkt | Vorschlag |
+|---|---|
+| Ort | schmalste Stelle (19 Felder Wasser), gegenüber dem Versunkenen Turm |
+| Achse | von (7611 / 6848) auf dem Festland nach (7634 / 6844) auf der Insel, rund 23 Felder lang, Fahrbahn 4 Felder breit |
+| begehbar | die ersten rund 6 Felder, von x 7611 bis zur **Bruchkante bei (7617 / 6847)**; dort Kollision, man bleibt stehen |
+| sichtbar | Pfeilerstümpfe und Bogenreste im Wasser bis x 7627, auf der Inselseite ein stehender Stumpf ab x 7629 |
+| Gelände | Brückenfelder 7611–7617 als Steinweg begehbar (Wasserfelder 7614–7617 freigeben), dahinter Wasser bleibt gesperrt |
+| Modelle | Figuren, img/objekte3d/inselbruecke/; Einbau nach deren Freigabe |
+| Lore-Haken | Interaktion „untersuchen“ an der Bruchkante, Radius 2,5: „Die Brücke der Wacht. Seit dem Himmelsriss endet sie hier.“ (Text mit Quests abzustimmen) |
+| Lager 105 | „Skorpionnest Ost“ ist aufs Festland verlegt; die 63 Füllplätze der Insel entfallen mit dem Lagerplan |
+
+
 ## Alte Arten: Lager heute → geplant
 
 | Art | Stufe | Plätze heute | Lager | Gegner geplant |
@@ -312,14 +327,14 @@ Zusammen 35 Gegner in der Stadt; dazu 3 Außenlager (Steinbruch, Gnomenmine, Gno
 | Eisgolem | 72 | 47 | 4 | 22 |
 | Riesenkrabbe | 34 | 38 | 3 | 8 |
 | Waldgolem | 15 | 33 | 3 | 18 |
-| Strandkrabbe | 22 | 32 | 2 | 11 |
 | Bandit-Schläger | 22 | 32 | 6 | 16 |
+| Strandkrabbe | 22 | 32 | 2 | 11 |
 | Seevogel | 26 | 31 | 4 | 11 |
 | Drakling | 66 | 30 | 4 | 14 |
 | Deserteur | 42 | 27 | 4 | 18 |
 | Wildschwein | 18 | 18 | 4 | 21 |
-| Deserteur | 44 | 16 | 4 | 13 |
 | Fuchs | 14 | 16 | 4 | 14 |
+| Deserteur | 44 | 16 | 4 | 13 |
 | Mangrovenlurch | 38 | 14 | 3 | 13 |
 | Steinschlucker | 26 | 12 | 2 | 12 |
 | Wiedergänger | 38 | 11 | 2 | 10 |
@@ -330,8 +345,8 @@ Zusammen 35 Gegner in der Stadt; dazu 3 Außenlager (Steinbruch, Gnomenmine, Gno
 | Schlammkröte | 18 | 4 | 2 | 5 |
 | Schilfkröte | 12 | 4 | 2 | 8 |
 | Wolf | 12 | 2 | 3 | 11 |
+| Krötchen | 6 | 2 | 2 | 6 |
 | Wegelagerer | 20 | 2 | 0 | 0 |
 | Wegelagerer | 22 | 2 | 0 | 0 |
-| Krötchen | 6 | 2 | 2 | 6 |
 | Wildbienen-Schwarm | 8 | 1 | 4 | 11 |
 | Der Graupelz | 30 | 1 | 0 | 0 |
