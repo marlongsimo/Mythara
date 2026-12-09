@@ -55,5 +55,21 @@
 "Die Glutsande": "The Ember Sands",
 "Kernbaum-Tal": "Heartwood Valley",
 "Die Hochlande": "The Highlands",
-"Die Ockerlande": "The Ochre Lands"
+"Die Ockerlande": "The Ochre Lands",
+"Du schöpfst {1}.": "You draw {1}.",
+"Du kochst {1}.": "You cook {1}.",
+"Du stellst {1} her.": "You craft {1}.",
+"Du schöpfst {1} – {2}! {3}50 % mehr XP.": "You draw {1} – {2}! {3}50% more XP.",
+"Du kochst {1} – {2}! {3}50 % mehr XP.": "You cook {1} – {2}! {3}50% more XP.",
+"Du stellst {1} her – {2}! {3}50 % mehr XP.": "You craft {1} – {2}! {3}50% more XP.",
+"Eine Zutat gespart, ": "One ingredient saved, ",
+"Resonanz": "Resonance",
+"Garpunkt": "Doneness",
+"Glut": "Ember",
+"deinem Freund": "your friend",
+"Danke, dass du von Anfang an dabei bist! Der {1} begleitet dich jetzt – er liegt in deinem Rucksack.": "Thank you for being here from the start! The {1} now accompanies you – it lies in your backpack.",
+"Danke, dass du von Anfang an dabei bist! Der {1} begleitet dich jetzt – er liegt in deiner Bank.": "Thank you for being here from the start! The {1} now accompanies you – it lies in your bank.",
+"Du schöpfst {1} – {2}! 50 % mehr XP.": "You draw {1} – {2}! 50% more XP.",
+"Du kochst {1} – {2}! 50 % mehr XP.": "You cook {1} – {2}! 50% more XP.",
+"Du stellst {1} her – {2}! 50 % mehr XP.": "You craft {1} – {2}! 50% more XP."
 }
