@@ -144,6 +144,9 @@ export const wahlKennung = (w: WahlOption): string => w.id || w.g;
 /** Alle Teile einer Wahl (der Gegenstand und die übrigen Teile eines Satzes) */
 export const wahlTeile = (w: WahlOption): { g: string; n: number }[] => [{ g: w.g, n: w.n || 1 }, ...(w.mit || []).map((m) => ({ g: m.g, n: m.n || 1 }))];
 
+/** #307: eine alte Quest A, die in dieser Quest aufgeht. schritte: ALLE Schritte von A in ihrer alten Reihenfolge (für die gespeicherten Bits),
+ *  neu = der Schritt in dieser Quest (gleiche id oder umbenannt), anzahl wie in A (nur Zählschritte). punkte: Questpunkte, die A hatte */
+export interface Aufnahme { id: string; punkte?: number; schritte: { alt: string; neu: string; anzahl?: number }[] }
 export interface QuestDef {
   id: string; titel: string; ort: string;
   /** Questlog: „So startest du“ */ start: string;
@@ -165,6 +168,11 @@ export interface QuestDef {
   /** ein Satz für das Abschlussfenster, in der Stimme des Abgebers (#95; höchstens etwa 140 Zeichen) */ glueckwunsch?: string;
   belohnung?: Belohnung;
   /** Stände aus der Zeit vor dem Baukasten übersetzen (null = unbekannt) */ alt?: (s: string) => string | null;
+  /** #307 Zusammenlegen: diese Quest (B) nimmt alte Quests (A) auf. Die Schritte von B behalten Reihenfolge und ids, die aus A kommen hinten dran.
+   *  Beim Login wird der gespeicherte Stand umgerechnet (aufnehmen) – idempotent; A steht nicht mehr in QUESTS, zählt aber in Bedingungen als fertig (aufgenommenFertig). */
+  nimmtAuf?: Aufnahme[];
+  /** #307: Lohn von B in der alten Höhe – den bekommt, wer eine aufgenommene Quest schon fertig hatte (ohne Angabe: belohnung) */ belohnungAlt?: Belohnung;
+  /** #307: abgelöst (wird zur Aufgabe) – wer sie fertig hat oder gerade macht, behält sie; neuen Spielern wird sie nicht mehr angeboten */ abgeloest?: boolean;
   /** Einführung: Marker und Pfeil auch ohne Verfolgen, solange die Quest nicht angenommen ist */ einfuehrung?: boolean;
   /** Baumstamm-Sperren in der Welt (je Spieler) */ schranken?: Schranke[];
   /** Sperre (Schranke-ID) oder Region → offen, wenn eine der Bedingungen gilt. Gilt gleich auf dem Server (Zurückschicken, Teleport) und im Browser (Stämme, Gehraster). */
@@ -200,6 +208,25 @@ export function lage(q: QuestDef, s: string): Lage { const n = zaehlSchritte(q).
 export const stand = (l: Lage): string => (l.phase === "laeuft" ? `auftrag_${l.bits}` + (l.z.some((x) => x) ? l.z.map((x) => "_" + x).join("") : "") + (l.r !== undefined ? `_r${l.r}` : "") : l.phase === "fertig" ? (l.abholen ? ABHOLBEREIT : "fertig") : l.angeboten ? "angeboten" : "");
 /** Wartet der Lohn dieser Quest aufs Abholen (#77)? */
 export const abholbereit = (s: string): boolean => s === ABHOLBEREIT;
+/* ───────── #307 Zusammenlegen ───────── */
+/** Stand von B nach der Aufnahme der alten Quests (roh: gespeicherter Stand je alter Quest-Kennung). Idempotent: Bits werden vereinigt, Zähler das Maximum.
+ *  B fertig oder abholbereit: bleibt. A neu/angeboten: nichts. A fertig, abholbereit oder läuft: die Schritte von A sind in B gesetzt, B läuft. */
+export function aufnehmen(q: QuestDef, sB: string, roh: (id: string) => string): string {
+  if (!q.nimmtAuf || !q.nimmtAuf.length || sB === "fertig" || sB === ABHOLBEREIT) return sB;
+  let l = lage(q, sB); const zs = zaehlSchritte(q);
+  for (const A of q.nimmtAuf) { const sA = roh(A.id) || ""; const voll = sA === "fertig" || sA === ABHOLBEREIT, m = voll ? null : MUSTER.exec(sA); if (!voll && !m) continue;
+    const bitsA = m ? Number(m[1]) : 0, zA = m && m[2] ? m[2].slice(1).split("_").map(Number) : []; let j = 0, mit = false;
+    A.schritte.forEach((S, i) => { const zi = S.anzahl ? j++ : -1, ni = idx(q, S.neu); if (ni < 0) return; const Z = q.schritte[ni];
+      if (voll || bitsA & (1 << i)) { l = { ...l, bits: l.bits | (1 << ni), z: Z.anzahl ? l.z.map((v, k) => (zs[k] === Z ? Z.anzahl! : v)) : l.z }; mit = true; }
+      else if (zi >= 0 && Z.anzahl && zA[zi]) { const k = zs.indexOf(Z), v = Math.min(Z.anzahl, zA[zi]); if (k >= 0 && v > l.z[k]) { const z = [...l.z]; z[k] = v; l = { ...l, z, bits: v >= Z.anzahl ? l.bits | (1 << ni) : l.bits }; mit = true; } } });
+    if (mit && l.phase === "neu") l = { ...l, phase: "laeuft", angeboten: true }; }
+  return stand(l); }
+/** Zählt die alte Quest a (in b aufgegangen) als fertig? – wenn sie selbst fertig gespeichert ist oder b fertig ist */
+export const aufgenommenFertig = (sA: string, sB: string): boolean => sA === "fertig" || sB === "fertig" || sB === ABHOLBEREIT;
+/** Lohn beim Abschluss von B: in der alten Höhe, wer eine aufgenommene Quest schon fertig hatte (kein Lohn doppelt) */
+export const lohnVon = (q: QuestDef, roh: (id: string) => string): Belohnung | undefined => (q.belohnungAlt && (q.nimmtAuf || []).some((A) => roh(A.id) === "fertig") ? q.belohnungAlt : q.belohnung);
+/** Questpunkte, die der Abschluss von B noch bringt (die Punkte fertiger aufgenommener Quests zählen schon) */
+export const punkteBeiAbschluss = (q: QuestDef, roh: (id: string) => string): number => Math.max(0, questPunkteVon(q) - (q.nimmtAuf || []).reduce((n, A) => n + (roh(A.id) === "fertig" ? A.punkte || 0 : 0), 0));
 /** Gespeicherten Stand prüfen (ältere Formate übersetzt die Quest; Unbekanntes wird zu "") */
 export function gueltig(q: QuestDef, s: unknown): string { if (typeof s !== "string") return ""; const a = q.alt ? q.alt(s) : null; const t = a !== null ? a : s;
   const r = stand(lage(q, t)); return r === t ? r : ""; }
@@ -232,7 +259,7 @@ export function gilt(q: QuestDef, s: string, b: Bed | undefined, k: Kontext = OH
   if (b.quest && !(k.quest && b.quest.phase.includes(k.quest(b.quest.id)))) return false;
   if (b.skill && !(k.skill && k.skill(b.skill.k) >= b.skill.min)) return false;
   if (b.heldenlevel !== undefined && !(k.heldenlevel && k.heldenlevel() >= b.heldenlevel)) return false;
-  if (b.voraussetzungen && !(q.voraussetzungen || []).every((v) => gilt(q, s, v.wenn, k))) return false;
+  if (b.voraussetzungen && (q.abgeloest && lage(q, s).phase === "neu" || !(q.voraussetzungen || []).every((v) => gilt(q, s, v.wenn, k)))) return false; /* #307: abgelöst – neuen Spielern nicht mehr angeboten */
   if (b.merker && !(k.merker && k.merker(b.merker))) return false;
   return true; }
 
