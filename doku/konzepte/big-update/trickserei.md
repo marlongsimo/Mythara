@@ -155,8 +155,8 @@ Quellen:
 
 ## 8. Werkzeuge und seltene Funde
 
-**Werkzeug:** Dietrich Stufe 0–5 mit den Stufen der Axt und Spitzhacke (Level 1, 10, 20, 35, 45, 65); Herstellung beim Schmieden und Handwerk wie die anderen Werkzeuge (Rezepte: Schmieden 1/20/45, Handwerk 10/35/65). Höhere Stufe = schnellerer Griff (Takte), weniger Klemmer.
-**Wurfseil** (Handwerk, ab Stufe 20, verbrauchbar, 12 Splitter): senkt die nötige Stufe einer Seil- oder Kletter-Abkürzung um 5. Ohne Wurfseil ändert sich nichts.
+**Werkzeug:** Dietrich Stufe 0–5 mit den Stufen der Axt und Spitzhacke (Level 1, 10, 20, 35, 45, 65); Herstellung beim Schmieden (Kopf) und in der Holzkunst (Griff; Handwerk ist in Holzkunst und Schneiderei geteilt, siehe `handwerk-teilung.md`). Höhere Stufe = schnellerer Griff (Takte), weniger Klemmer.
+**Wurfseil** (Schneiderei, ab Stufe 20, verbrauchbar, 12 Splitter): senkt die nötige Stufe einer Seil- oder Kletter-Abkürzung um 5. Ohne Wurfseil ändert sich nichts.
 
 **Seltene Funde** (je Erfolg, ab 1:300 bis 1:1.000; Zierde und Quatsch, kein Kampfwert):
 
@@ -182,7 +182,7 @@ Quellen:
 
 ## 10. Meister-Zeichen bei Stufe 100 (Idee)
 
-**„Silberelster“** nach der Serie der 15 Meister-Zeichen (KANON 02.12.). Die Elster stiehlt Glänzendes: ein Schulterstück mit einer silbernen Elster, die ein grünes Splitterstück im Schnabel hält. Zugehörig:
+**„Silberelster“** nach der Serie der Meister-Zeichen (KANON 02.12.). Die Elster stiehlt Glänzendes: ein Schulterstück mit einer silbernen Elster, die ein grünes Splitterstück im Schnabel hält. Zugehörig:
 
 - **Titel:** „Silberelster“. **Geste:** „Taschenspiel“ (die Elster pickt, man zeigt eine leere Hand).
 - **Meisterin:** **Lene Nimmer**, Wirtin in einer Hinterstube in Graufurt (neben „Zur Furt“, Alma Furtner), ehemals Spähfrau der Wacht und die erste, die den Moorsteg und die Furtklamm-Seile spannte. Name frei (kein Treffer).
