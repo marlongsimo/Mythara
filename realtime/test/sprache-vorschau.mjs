@@ -9,7 +9,7 @@ const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...proce
 await new Promise((r) => setTimeout(r, 1500));
 const br = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessPermissionPrompt"] });
 try {
-  for (const [gerät, vp, mob] of [["pc", { width: 1280, height: 720 }, false], ["handy", { width: 844, height: 390 }, true]]) for (const sp of ["de", "en"]) {
+  for (const [gerät, vp, mob] of [["pc", { width: 1280, height: 720 }, false], ["handy", { width: 844, height: 390 }, true]].filter((g) => !process.env.GERAET || g[0] === process.env.GERAET)) for (const sp of (process.env.SPRACHEN || "de,en").split(",")) {
     const ctx = await br.newContext({ viewport: vp, isMobile: mob, hasTouch: mob, deviceScaleFactor: 1, locale: sp === "de" ? "de-DE" : "en-US" }), p = await ctx.newPage();
     await ctx.route("http://localhost:8765/**", dateien); await ctx.route("**/vendor/supabase-js-*.js", (r) => r.fulfill({ contentType: "text/javascript", body: FAKE_GAST }));
     await ctx.addInitScript((s) => { try { localStorage.setItem("ez_sprache", s); } catch {} const t = setInterval(() => { const f = window.EZ_UNTAETIG; if (f) { f(-864e5); clearInterval(t); } }, 200); }, sp);

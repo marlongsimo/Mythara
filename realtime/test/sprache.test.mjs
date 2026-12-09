@@ -18,6 +18,11 @@ const modul = await import("data:text/javascript;base64," + Buffer.from(outputFi
 /* Quellen: Oberfläche (Client + HTML-Seiten) und Texte, die über t()/vorlage()/Chat-Meldung laufen (Server, shared) */
 const quellen = [...dateienUnter(wurzel, ["client/src"], /\.ts$/), ...dateienUnter(wurzel, ["client"], /\.html$/).filter((f) => /client\/(index|willkommen|anmelden|held)\.html$/.test(f)) /* Rechtstexte, Startseite und Wiki folgen später */];
 const gefunden = sammeln(quellen, wurzel);
+/* Spieldaten (shared/*.ts ohne Quests, Weltdaten): Namen und Texte über typische Felder; gegenstand_namen.ts: alle Werte. Quests/Dialoge folgen in einer eigenen Etappe. */
+const FELDER = new Set(["name", "titel", "klasse", "rolle", "text", "beschreibung", "kurz", "hinweis", "kopf", "label", "bezeichnung", "anzeige", "info", "lang", "untertitel"]);
+for (const f of dateienUnter(wurzel, ["shared"], /\.ts$/).filter((f) => !/\/(quest|weltzonen)[^/]*$|\/sprache\/|\/shared\/welt\//.test(f))) {
+  for (const [t, x] of sammeln([f], wurzel, f.endsWith("gegenstand_namen.ts") ? { has: () => true } : FELDER)) if (!gefunden.has(t)) gefunden.set(t, x);
+}
 const RE = /(?:\b(?:t|ue|vorlage|uebersetzen)\(\s*|kanal: "system", text: )(["'`])((?:\\.|(?!\1)[^\\])*)\1/g;
 for (const f of dateienUnter(wurzel, ["shared", "server/src", "client/src"], /\.ts$/)) {
   if (f.endsWith("sprache/en.ts") || f.endsWith("sprache/index.ts")) continue;

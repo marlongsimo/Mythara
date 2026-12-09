@@ -3,6 +3,11 @@ import ui1 from "./en/ui1.json";
 import ui2 from "./en/ui2.json";
 import ui3 from "./en/ui3.json";
 import ui4 from "./en/ui4.json";
+import dat1 from "./en/dat1.json";
+import dat2 from "./en/dat2.json";
+import dat3 from "./en/dat3.json";
+import dat4 from "./en/dat4.json";
+import dat5 from "./en/dat5.json";
 import laufzeit from "./en/laufzeit.json";
 import neu from "./en/neu.json";
 
@@ -111,4 +116,4 @@ const HAND: Record<string, string> = {
 /** Alle englischen Texte. ui*.json: Oberfläche (Client); weitere Bereiche folgen */
 /** Texte, die erst zur Laufzeit zusammengesetzt werden (nicht im Quelltext zu finden): vom Waisen-Test ausgenommen */
 export const LAUFZEIT: Record<string, string> = laufzeit;
-export const EN: Record<string, string> = { ...ui1, ...ui2, ...ui3, ...ui4, ...LAUFZEIT, ...neu, ...HAND };
+export const EN: Record<string, string> = { ...ui1, ...ui2, ...ui3, ...ui4, ...dat1, ...dat2, ...dat3, ...dat4, ...dat5, ...LAUFZEIT, ...neu, ...HAND };
