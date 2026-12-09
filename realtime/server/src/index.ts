@@ -29,6 +29,7 @@ import { handelAlleAbbrechen } from "./handel";
 import { inventareAlleSichern, aufnehmen as invAufnehmen } from "./inventar";
 import { tempoMal } from "../../shared/wirkungen";
 import { todAn, todArtBei, todBuchen, haufenVon, meldungMerken } from "./tod";
+import { herkunftMelden, herkunftTabelle } from "./herkunft";
 import { statStarten, statZaehlen, statXp, statBuchen, statBildzeitBuchen, toeterVon } from "./statistik";
 import { weltVerbindung, wegsteinZielNehmen, streuenMit, stelleMerken , aussehenJe, imKampfPruefer, heilenMit, trankExtraMit, kampfTaktMit, weltOnline, adminOnline, istAdmin, stufeSetzen, belegtAbweisen, systemAn, VOLLES_LEBEN } from "./welt";
 import * as Sitz from "./sitz";
@@ -316,6 +317,23 @@ function updateAnfrage(req: import("node:http").IncomingMessage, res: import("no
     if (SB_URL && SB_KEY) planSpeichern(sb, p).then(fertig).catch((x) => { console.error("Update-Plan speichern (Migration 054 eingespielt?):", (x as Error).message); antwort(200, { ok: true, gemerkt: false, ...zeigen() }); }); else fertig(); }); }
 const http = createServer((req, res) => { // Lebenszeichen für den Anbieter
   if (req.url === "/update") { updateAnfrage(req, res); return; }
+  if (req.url === "/herkunft" || req.url === "/herkunft/auswertung") { /* Herkunftszählung (herkunft.ts, Auftrag 09.12.): Besuch oder Klick über einen Werbelink bzw. Tabelle für Admins */
+    const herkunft = String(req.headers.origin || ""), erlaubt = !HERKUNFT.length || HERKUNFT.includes(herkunft);
+    const kopf = { "content-type": "application/json", "cache-control": "no-store", ...(erlaubt ? { "access-control-allow-origin": herkunft, "access-control-allow-headers": "content-type, authorization", "access-control-allow-methods": "POST, OPTIONS", vary: "Origin" } : {}) };
+    if (req.method === "OPTIONS") { res.writeHead(erlaubt ? 204 : 403, kopf); res.end(); return; }
+    if (req.method !== "POST" || !erlaubt) { res.writeHead(403, kopf); res.end(JSON.stringify({ ok: false })); return; }
+    let b = ""; req.on("data", (c) => { b += c; if (b.length > 2000) req.destroy(); });
+    req.on("end", () => { let e: { q?: unknown; klick?: unknown; tage?: unknown } = {}; try { e = JSON.parse(b || "{}"); } catch { /* leer */ }
+      if (req.url === "/herkunft") { const adresse = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim(); /* nur für die Bremse im Speicher */
+        res.writeHead(204, kopf); res.end(); herkunftMelden(e, adresse); return; }
+      if (!SB_URL || !SB_KEY) { res.writeHead(503, kopf); res.end(JSON.stringify({ ok: false })); return; }
+      nutzerAus(String(req.headers.authorization || "").replace(/^Bearer /, "")).then(async (nutzer) => {
+        if (!nutzer || !(await istAdmin(sb, nutzer))) { res.writeHead(403, kopf); res.end(JSON.stringify({ ok: false })); return; }
+        const tage = Math.max(1, Math.min(400, Math.round(Number(e.tage)) || 60)), von = new Date(Date.now() - tage * 864e5).toISOString().slice(0, 10);
+        const zeilen = (await sb(`/rest/v1/rpg_stat_tag?art=in.(herkunft_besuch,herkunft_klick)&tag=gte.${von}&select=art,schluessel,anzahl`)) as { art: string; schluessel: string; anzahl: number }[];
+        res.writeHead(200, kopf); res.end(JSON.stringify({ ok: true, von, tabelle: herkunftTabelle(zeilen || []) })); })
+        .catch(() => { res.writeHead(503, kopf); res.end(JSON.stringify({ ok: false })); }); });
+    return; }
   if (req.url === "/gaeste") { /* Schalter Gastzugang (shared/gaeste.ts): darf man als Gast spielen? Die Anmeldeseite blendet „Als Gast spielen“ sonst aus */
     res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*", "cache-control": "no-store" }); res.end(JSON.stringify({ an: gaesteErlaubt(process.env.GAESTE), text: GAESTE_TEXT })); return; }
   if (req.url === "/konto/welten") { /* Willkommensseite „Welt wählen“: Welten mit Spielerzahl; die Admin-Welt steht nur in der Antwort für Konten in rpg_admins (Server prüft Token und Tabelle) */
