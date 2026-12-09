@@ -9,8 +9,8 @@ import { starte, starkerHeld, roh, QUESTS } from "./questwelt.mjs";
 
 const viel = (g, n) => Array.from({ length: n }, () => g);
 const W = await starte({ sb: 8881, srv: 8882, helden: { /* localhost:8881 · localhost:8882 */
-  ida: starkerHeld({ fertig: ["nordwald_waldsaebel"] /* Hartwig bietet sonst zuerst den Waldsäbel (Q3) an */, berufe: { holzfaellerei: 40, handwerk: 10 }, rucksack: ["holzbeil_einfach", "flachs", ...viel("moorgloeckchen", 2)] }),
-  cora: starkerHeld({ berufe: { splitterbinden: 40 }, rucksack: ["heiltrank"] }),
+  ida: starkerHeld({ fertig: ["nordwald_waldsaebel", "waldmark_sehnen_fuer_den_wachturm" /* Zielscheibe (Questumbau 09.12.) */] /* Hartwig bietet sonst zuerst den Waldsäbel (Q3) an */, berufe: { holzfaellerei: 40, handwerk: 10 }, rucksack: ["holzbeil_einfach", "flachs", ...viel("moorgloeckchen", 2)] }),
+  cora: starkerHeld({ fertig: ["waldmark_sehnen_fuer_den_wachturm"], berufe: { splitterbinden: 40 }, rucksack: ["heiltrank"] }),
   tom: { ...roh(), inventar: { angelegt: { waffe: "trainingsschwert" }, rucksack: [], v: 2 } } } });
 const { check, spieler, sprich, objekt, stand, erl, fertig, kampf, anzahl, schlaf, sammeln, herstellen, sende, stelle } = W;
 const Q = (id) => QUESTS.find((q) => q.id === id);

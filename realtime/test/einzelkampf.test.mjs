@@ -17,7 +17,7 @@ const E = { x: 112, y: 6 }; check(!s.mehrkampfBei(E) && s.mehrkampfBei({ x: (M[0
 const setze = (w, x, y) => { w.x = w.heim.x = x; w.y = w.heim.y = y; w.pfad = []; w.zielId = 0; w.wach = false; };
 setze(b1, E.x, E.y); setze(b2, E.x + 3, E.y); setze(b3, 20, 150); setze(b4, 24, 150);
 const a = s.nach(s.beitreten("schildwaechter", 300, { x: E.x - 1.2, y: E.y })), b = s.nach(s.beitreten("schildwaechter", 300, { x: E.x, y: E.y + 1.2 }));
-b1.zielId = a.id; /* Bandit 1 hat Anna im Blick: im Tick-Takt handeln Gegner im selben Tick vor den Helden (wie OSRS) – ohne das griffe er zuerst Ben an, der 1,2 Felder neben ihm steht */ s.eingabe({ t: "ziel", id: b1.id }, a.id); lauf(s, 2.5);
+b1.zielId = a.id; /* Bandit 1 hat Anna im Blick: im Tick-Takt handeln Gegner im selben Tick vor den Helden – ohne das griffe er zuerst Ben an, der 1,2 Felder neben ihm steht */ s.eingabe({ t: "ziel", id: b1.id }, a.id); lauf(s, 2.5);
 check(a.kampfMit === b1.id && b1.kampfMit === a.id, "Anna greift Bandit 1 an: die beiden sind im Einzelkampf gebunden");
 const lpVorher = b1.lp; s.zustand(); s.eingabe({ t: "ziel", id: b1.id }, b.id); const ev = s.zustand().ev;
 check(b.zielId !== b1.id && ev.some((e) => e.a === "text" && /jemand anderem/.test(e.t)), "Ben kann Bandit 1 nicht als Ziel nehmen („Kämpft schon mit jemand anderem“)");

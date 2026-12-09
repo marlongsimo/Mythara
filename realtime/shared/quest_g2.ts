@@ -16,8 +16,8 @@ import { LEUCHTTURM, KIELMUND, LINDE } from "./quest_g_orte";
 export const G2 = "kueste_das_leuchtfeuer";
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
 const HILFE = ["Öl: fünf Heringe vom Kai, ausgekocht im Kessel hier. Tran stinkt, aber er brennt.",
-  "Und Glut: Mit Öl allein sieht dich keiner auf See. Der alte Wärter hat einen Splitter hineingebunden, an einem Bindestein. Der nächste steht an der Linde in Weidenhain. Ein Seelenlicht und ein paar Splitter.",
-  "Dann die Linse. Die ist blind vom Salz. Poliert sie, mit ruhiger Hand. Und dann – Feuer."];
+  "Und Glut: Mit Öl allein sieht dich keiner auf See. Der alte Wärter hat einen Splitter hineingebunden, an einem Bindestein. Der nächste steht an der Linde in Weidenhain. Ein Seelenlicht und fünf Splitter.",
+  "Dann die Linse. Die ist blind vom Salz. Polier sie, mit ruhiger Hand. Und dann – Feuer."];
 
 export const QUEST_G2: QuestDef = {
   id: G2, titel: "Das Leuchtfeuer", ort: "Kielmund · Leuchtturm · Weidenhain", start: "Sprich mit der Leuchtturmwärterin Wiebke Strand am Leuchtturm bei Kielmund.",

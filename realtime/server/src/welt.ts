@@ -47,7 +47,7 @@ import { ANKERHOLM } from "../../shared/ankerholm";
 import { haufenVon, meldungNehmen, haufenLeer } from "./tod";
 import { bodenHaufen, haufenLiegt } from "./inventar";
 import { questDef } from "../../shared/quests";
-import { bossWahlSetzen } from "./bosse";
+import { bossWahlSetzen, adminBossFassungSetzen } from "./bosse";
 import { anzahlVon as invAnzahl, ladungen as invLadungen, ladungAbziehen, reisekarteFrei, reisekarteNutzen , petAktiv, petAktivSetzen } from "./inventar";
 import { aufnehmen, trankWirkungWeg, inventarLaden, inventarHoeren, inventarSichern, inventarVon, anlegen, ablegen, herausnehmen, tauschen, tauschenKompakt, fachAusBefehl, invFuerBrowser, bodenDazu, bodenAufheben, bodenSicht, bodenAufraeumen, FALLEN, kaufen, trankNehmen, wirkungSetzen, bankEinzahlen, bankReiter, bankAbheben, bankAlles, bankTauschen, bankPlatzhalterSetzen, bankPlatzhalterEntfernen } from "./inventar";
 import { nahAnBank, nahAnBankkiste, KISTE_TATEN, BANK_MAX } from "../../shared/bank";
@@ -411,7 +411,8 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
     else if (e.t === "dialogzu") gespraechEnde(s.nutzer);
     else if (e.t === "handel") handelNachricht(H.sb, s, e as Record<string, unknown>); /* #65: Handel zwischen Spielern (handel.ts) */
     else if (e.t === "abholen") { /* #77: „Okay“ im Abschlussfenster – der Server bucht den Lohn genau einmal */
-      if (s.gast) return; const r = await abholen(H.sb, s.nutzer, String((e as { id?: unknown }).id || "").slice(0, KENNUNG_MAX), { x: s.wx, y: s.wy }, String((e as { wahl?: unknown }).wahl || "").slice(0, 40)); /* #146: { t: "abholen", id, wahl: g } */
+      if (s.gast) return; const aid = String((e as { id?: unknown }).id || "").slice(0, KENNUNG_MAX), aq = questDef(aid), am = aq && aq.ankunft; /* Hotfix 09.12.: mit Ankunft (Ankerholm → Waldmark) fällt, was nicht in den Rucksack passt, an der Ankunftsstelle zu Boden – sonst läge es unerreichbar auf der Insel */
+      const r = await abholen(H.sb, s.nutzer, aid, am ? { x: am.x, y: am.y } : { x: s.wx, y: s.wy }, String((e as { wahl?: unknown }).wahl || "").slice(0, 40)); /* #146: { t: "abholen", id, wahl: g } */
       if (r.fehler) senden(s, { t: "chat", kanal: "system", text: r.fehler, zeit: jetzt }); senden(s, { t: "abgeholt", ...r });
       { const q = r.abgeholt ? questDef(r.abgeholt) : undefined, A = q && q.ankunft; /* #190: nach dem Abholen an einen festen Punkt (Ankerholm → Waldmark; Bildwechsel im Browser) */
         if (A && !r.schon) { alleStop(s); teleportZiel(H, s.nutzer, A.x, A.y, A.region); s.wx = A.x; s.wy = A.y; senden(s, { t: "zurueck", x: A.x, y: A.y, ...(A.text ? { text: A.text } : {}) }); } } }
@@ -467,6 +468,8 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
     else if (e.t === "admin_stand") { /* Admin-Welt (Migration 061, Wunsch des Nutzers 07.12.): eigenen Spielstand lesen, Voreinstellung wählen, Werte setzen – nur Admins in Riftmere Admin */
       const ich = s, nu = s.nutzer, tat = String((e as { tat?: unknown }).tat || "");
       if (!s.admin || s.welt !== WELT_ADMIN || !istVirtuell(nu)) { senden(s, { t: "admin_stand", ok: false, text: "Den Spielstand gibt es nur für Admins in Riftmere Admin." }); return; }
+      if (tat === "bossfassung") { const f = adminBossFassungSetzen(nu, (e as { name?: unknown }).name); /* Bug 08.12.: Boss-Kammern der Admin-Welt – starke oder Quest-Fassung */
+        senden(s, { t: "admin_stand", ok: Boolean(f), text: f ? `Boss-Kammern: ${f === "quest" ? "Quest-Fassung" : "starke Fassung"}.` : "Fassung: „stark“ oder „quest“." }); return; }
       void standLaden(nu).then((st) => { if (!spieler.has(ich)) return;
         if (tat === "lesen") { senden(ich, { t: "admin_stand", ok: true, stand: ueberblick(st) }); return; }
         const iv = inventarVergessen(nu); if (iv) st.held.inventar = iv as unknown as Record<string, unknown>; /* der aktuelle Stand im Speicher gilt (noch nicht gesicherte Änderungen) */
@@ -544,7 +547,7 @@ setInterval(() => { runde++; const jetzt = Date.now(), alle: Spieler[] = [];
     for (const s of spieler) { const b = JSON.stringify(bodenSicht(s.ort, s.gast ? "" : s.nutzer, jetzt, s.wx !== undefined && s.wy !== undefined && WELTREGIONEN.includes(s.ort) ? { x: s.wx, y: s.wy } : undefined)); if (b === s.boden) continue; s.boden = b; senden(s, { t: "boden", liste: JSON.parse(b) }); } }
 }, 200);
 /** Spielerliste als Änderung (?sd=1) im Spieltakt: 2-mal je Sekunde statt 5-mal, nur was neu, bewegt oder weg ist (shared/spielerdelta.ts); ohne Änderung nur alle 2 Sekunden ein Lebenszeichen.
- *  Einstellbar: SPIELERLISTE_MS (Vorgabe 500 = ein OSRS-Schritt). Der Browser führt die Figuren weich nach (client/src/welt3d/mitspieler.ts). */
+ *  Einstellbar: SPIELERLISTE_MS (Vorgabe 500 = ein Spiel-Tick). Der Browser führt die Figuren weich nach (client/src/welt3d/mitspieler.ts). */
 const LISTE_MS = Math.max(100, Number(process.env.SPIELERLISTE_MS) || 500); let listeRunde = 0;
 setInterval(() => { listeRunde++; const jetzt = Date.now(), alle = [...spieler].filter((s) => jetzt - s.zuletzt <= 5.5 * 60 * 1000 && s.ws.readyState === WebSocket.OPEN); if (!alle.some((s) => SD.has(s.ws))) return;
   const daten = datenVon(alle, jetzt), quellen = new Map<Spieler, SQuelle>(), lebenszeichen = listeRunde % Math.max(1, Math.round(2000 / LISTE_MS)) === 0;

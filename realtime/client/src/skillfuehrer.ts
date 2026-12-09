@@ -1,5 +1,5 @@
 /*
- * Mythara – Skill-Übersicht der Berufe (wie der Skill Guide in OSRS, in unserem Stil): Skill im Tab antippen →
+ * Mythara – Skill-Übersicht der Berufe (Übersicht je Skill, in unserem Stil): Skill im Tab antippen →
  * Reiter (Bäume, Werkzeuge, Rezepte …), je Zeile Level, Bild, Name und XP; was man schon kann, leuchtet, der Rest ist abgedunkelt.
  */
 import { KRAEUTER } from "../../shared/kraeuter";

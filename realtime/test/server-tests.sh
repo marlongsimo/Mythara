@@ -96,6 +96,10 @@ TESTS=(
   inhalt-phase9
   inhalt-phase10
   bosse-116
+  rucksack-voll
+  quest-umrechnung
+  questumbau
+  admin-bosskammern
   gegner-hoehe
   boss-quest-machbar
   hueter
@@ -108,6 +112,8 @@ TESTS=(
   ankerholm
   ankerholm-welt
   ankerholm-quest-welt
+  ankerholm-treibholz
+  ankerholm-sackgassen
   tod
   a5-bausteine
   fang-wandern
@@ -132,7 +138,7 @@ TESTS=(
   bildzeit
   jagd
   sammelbuch
-  aggro-osrs
+  aggro
   gruender
   reise-pause
   schmuck
@@ -170,6 +176,7 @@ TESTS=(
   fuer-die-wacht-welt
   reihenfolge
   zdelta
+  pets-minikarte
   spielerdelta
   film
   adminziele
@@ -183,8 +190,8 @@ TESTS=(
   spezial
   nischenwaffen
   weltzustand
-  osrs-gleiten
-  osrs-takt
+  takt-gleiten
+  spieltakt
   tod-admin-welt
   tod-welten
   gegner-vorbereitet

@@ -19,8 +19,9 @@ type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
 /** Schlüssel einer Kopie: Raum, Konto (später: Gruppe) und Fassung (#116: quest ohne Zusatz, stark mit „:stark“) */
 export const instanzSchluessel = (def: InstanzDef, nutzer: string, fassung: BossFassung = "quest"): string => def.id + ":" + nutzer + (fassung === "quest" ? "" : ":" + fassung);
 /** Aus dem Schlüssel einer Kopie: Raum, Konto und Fassung */
-export function instanzAus(key: string): { def: InstanzDef; nutzer: string; fassung: BossFassung } | null { const [id, nutzer, f] = key.split(":"); if (!id || !nutzer) return null;
-  const def = INSTANZEN.find((d) => d.id === id); return def ? { def, nutzer, fassung: f === "stark" || f === "leer" ? f : "quest" } : null; }
+export function instanzAus(key: string): { def: InstanzDef; nutzer: string; fassung: BossFassung } | null { const teile = key.split(":"), id = teile[0], letzt = teile[teile.length - 1];
+  const fassung: BossFassung = teile.length > 2 && (letzt === "stark" || letzt === "leer") ? letzt : "quest", nutzer = teile.slice(1, fassung === "quest" ? undefined : -1).join(":"); /* Kennungen der Admin-Welt („admin:…“) enthalten selbst einen Doppelpunkt */
+  if (!id || !nutzer) return null; const def = INSTANZEN.find((d) => d.id === id); return def ? { def, nutzer, fassung } : null; }
 
 /* ───────── #116: Wahl am Eingang nach der Quest (öffentlich · eigene Instanz) – je Konto und Instanz, im Speicher des Servers (Standard öffentlich) ───────── */
 const wahlen = new Map<string, BossWahl>();
@@ -28,14 +29,29 @@ const wahlen = new Map<string, BossWahl>();
 export const bossWahl = (nutzer: string, id: string): BossWahl => wahlen.get(nutzer + "|" + id) || BOSS_WAHL_STANDARD;
 /** Wahl setzen ({ t: "bosswahl", id, wahl }); nur nach der Quest (InstanzDef.danach an). Zurück: Text für den Chat oder null (ungültig) */
 export function bossWahlSetzen(nutzer: string, id: unknown, wahl: unknown, an: (schalter: string) => boolean): string | null {
-  const d = INSTANZEN.find((x) => x.id === id); if (!d || !d.danach || !an(d.danach) || (wahl !== "oeffentlich" && wahl !== "instanz")) return null;
+  an = bossSchalter(nutzer, an); const d = INSTANZEN.find((x) => x.id === id); if (!d || !d.danach || !an(d.danach) || (wahl !== "oeffentlich" && wahl !== "instanz")) return null;
   wahlen.set(nutzer + "|" + d.id, wahl); return wahl === "instanz" ? `${d.name}: eigene Instanz – du kämpfst allein${d.eintritt ? ` (Eintritt: ${(GEGENSTAENDE[d.eintritt] || { name: d.eintritt }).name})` : ""}.` : `${d.name}: öffentlich – wer da ist, kämpft mit.`; }
 /** Nur für Tests */
 export function wahlenVergessen(): void { wahlen.clear(); }
 
-/** Riftmere Admin: Hüter, deren Kammer sonst leer wäre (Quest weder laufend noch erledigt), stehen dort öffentlich – sonst sieht man zum Testen nichts.
- *  Gilt nur für die „danach“-Schalter und nur, solange die Quest-Fassung dieser Kammer nicht läuft (damit sie weiter einzeln prüfbar bleibt). */
-export const bossOffenFuerAdmin = (s: string, an: (schalter: string) => boolean): boolean => INSTANZEN.some((d) => d.danach === s && !an(d.schalter));
+/* ───────── Admin-Welt: Boss-Kammern nie leer (Bug 08.12.) ─────────
+ * Der Admin-Stand hat oft keinen Queststand – instanzFassung gab dann „leer“ (vor der Quest kein Boss). Für Admins in der Admin-Welt
+ * (virtuelle Kennung „admin:…“) gilt in jeder Boss-Kammer mit „danach“ die gewählte Fassung: stark (Standard, wie nach der Quest) oder quest.
+ * Riftmere 1 und alle anderen Welten bleiben unverändert (normale Kennungen). */
+export type AdminBossFassung = "stark" | "quest";
+const ADMIN_VOR = "admin:", adminFassungen = new Map<string, AdminBossFassung>();
+const istAdminWelt = (nutzer: string): boolean => nutzer.startsWith(ADMIN_VOR);
+export const adminBossFassung = (nutzer: string): AdminBossFassung => adminFassungen.get(nutzer) || "stark";
+/** Fassung wählen (RIFT_ADMIN.bossFassung) – nur für Kennungen der Admin-Welt. Zurück: die neue Fassung oder null (ungültig) */
+export function adminBossFassungSetzen(nutzer: string, f: unknown): AdminBossFassung | null {
+  if (!istAdminWelt(nutzer) || (f !== "stark" && f !== "quest")) return null; adminFassungen.set(nutzer, f); return f; }
+/** Schalter eines Spielers für Kammern und Türen: in der Admin-Welt mit der gewählten Fassung je Boss-Kammer, sonst unverändert */
+export function bossSchalter(nutzer: string, an: (schalter: string) => boolean): (schalter: string) => boolean {
+  if (!istAdminWelt(nutzer)) return an; const f = adminBossFassung(nutzer), danach = new Set<string>(), quest = new Set<string>();
+  for (const d of INSTANZEN) if (d.danach) { danach.add(d.danach); quest.add(d.schalter); }
+  return (s) => (danach.has(s) ? f === "stark" : quest.has(s) ? f === "quest" || an(s) : an(s)); }
+/** Nur für Tests */
+export function adminFassungenVergessen(): void { adminFassungen.clear(); }
 
 /** Rucksack für den Eintritt: hat er den Gegenstand, einen abgeben */
 /** #209: Hinweis, wenn eine Instanz kurz vor dem Update nicht mehr betreten werden kann */
@@ -45,7 +61,7 @@ const OHNE: Beutel = { hat: () => false, abgeben: () => false }, abgewiesen = ne
 /** Jede Sekunde für einen Helden: Kopie und Türen nach seinem Queststand. wx/wy: seine Stelle in Weltfeldern.
  *  Zurück: Text für den Chat (Kopie betreten: InstanzDef.text; Eintritt fehlt: InstanzDef.ohne) oder null */
 export function weltJeSpieler(sim: Sim, heldId: number, nutzer: string, wx: number, wy: number, an: (schalter: string) => boolean, beutel: Beutel = OHNE): string | null {
-  const wahl = (id: string) => bossWahl(nutzer, id);
+  const wahl = (id: string) => bossWahl(nutzer, id); an = bossSchalter(nutzer, an); /* Admin-Welt: Boss-Kammern nie leer */
   const vorher = sim.instanzVon(heldId); let def = INSTANZEN.length ? instanzBei(INSTANZEN, wx, wy, an, wahl) : null; const fassung: BossFassung = def ? instanzFassung(def, an, wahl(def.id)) || "quest" : "quest";
   let key = def ? instanzSchluessel(def, nutzer, fassung) : undefined, text: string | null = null;
   const neu = Boolean(key && (key !== vorher || !sim.instanzDa(key))); /* betritt die Kopie (oder sie ist inzwischen abgebaut: ein neuer Versuch) */

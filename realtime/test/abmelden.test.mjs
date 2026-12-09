@@ -1,5 +1,5 @@
 /*
- * Mythara – Abmelden wie OSRS, mit dem echten Spielserver (server/dist/server.js) und nachgebildeter Supabase:
+ * Mythara – Abmelden, mit dem echten Spielserver (server/dist/server.js) und nachgebildeter Supabase:
  *  · Verbindung weg im Kampf: der Held bleibt stehen und kämpft weiter (bis 10 s ohne Kampf, höchstens 60 s), dann geht er.
  *  · Dieselbe Seite verbindet neu (Funkloch, Neuladen) und übernimmt denselben Helden (keine zwei Helden); eine noch offene alte Verbindung bekommt 4409.
  *  · Ein anderes Gerät kommt nicht hinein (4410, Kontosperre sitz.ts – siehe ein-geraet.test.mjs).

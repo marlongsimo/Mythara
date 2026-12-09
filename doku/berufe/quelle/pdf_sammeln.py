@@ -24,7 +24,7 @@ s += li(["<b>Jeder Stufe des Kampfsystems eine Rohstoffstufe:</b> Training (1), 
          "<b>Server entscheidet alles:</b> Abstand, Level, Werkzeug, ob der Baum noch steht, Erfolg, XP und was in den Rucksack kommt. Der Browser zeigt nur an.",
          "<b>Gemeinsame Welt:</b> Ein gefällter Baum ist für alle ein Stumpf, eine abgebaute Ader für alle erschöpft – bis sie nachwächst.",
          "<b>Nicht nur warten:</b> Wer zuschaut und im richtigen Moment tippt (Kernschlag beim Holz, Riss beim Bergbau), sammelt rund ein Fünftel mehr. Wer nur wartet, kommt trotzdem voran.",
-         "<b>Die neuen Skills zählen nicht ins Heldenlevel</b> – das bleibt die Kampfstufe. Gleiche XP-Kurve wie die Kampf-Skills (85 % OSRS, Level 1 bis 100)."])
+         "<b>Die neuen Skills zählen nicht ins Heldenlevel</b> – das bleibt die Kampfstufe. Gleiche XP-Kurve wie die Kampf-Skills (85 % der klassischen XP-Kurve, Level 1 bis 100)."])
 s.append(PageBreak())
 
 # ---------- Ablauf ----------
@@ -36,7 +36,7 @@ s += li(["Baum oder Erzader antippen → <b>„Fällen“</b> bzw. <b>„Abbauen
          "Jeder Baum und jede Ader hat einen <b>Vorrat</b> (zufällig in einer Spanne). Ist er leer: Baumstumpf bzw. graue, leere Ader, die nach einer festen Zeit <b>für alle nachwächst</b>."])
 s.append(Paragraph("Erfolgschance", H2))
 s.append(kasten("<b>Chance je Versuch</b> = (lo + 8 · W) · (99 − L) / 98 + (hi + 8 · W) · (L − 1) / 98, geteilt durch 256 (höchstens 95 %)<br/>"
-                "L = Skill-Level, W = Werkzeugstufe 0 bis 5 (Kupfer … Ur), lo/hi = Werte des Rohstoffs. Wie in OSRS: Level und Werkzeug machen schneller, nicht ertragreicher."))
+                "L = Skill-Level, W = Werkzeugstufe 0 bis 5 (Kupfer … Ur), lo/hi = Werte des Rohstoffs. Level und Werkzeug machen schneller, nicht ertragreicher."))
 s.append(Paragraph("Kernschlag und Riss – der aktive Moment", H2))
 s.append(p("Ungefähr bei jedem achten Versuch leuchtet am Stamm eine <b>Kerbe</b> (Holz) bzw. in der Ader ein <b>Riss</b> (Bergbau) für <b>1,5 Sekunden</b> auf. "
            "Tippt man ihn an, gelingt dieser Versuch sicher, bringt <b>zwei Stücke</b> und <b>50 % mehr XP</b>. Tippt man nicht, läuft alles normal weiter. "
@@ -96,7 +96,7 @@ for titel, key in (("Holz", "holz"), ("Bergbau", "erz")):
         w = r["werte"]; rows.append([f"<b>{r['name']}</b>"] + [f"{c} % · {de(n)}/h · {de(x)} XP/h" for (_L, _s, c, n, x) in w])
     s.append(Paragraph(titel, H2)); s.append(tab(["Rohstoff", "Mindestlevel", "Mindestlevel + 20", "Level 99, bestes Werkzeug"], rows, [30, 48, 48, 48], klein=True))
 s.append(Paragraph("Einordnung", H2))
-s += li(["Immer am ergiebigsten Rohstoff, ohne Bankwege und Kernschlag: Level 10 nach rund <b>6 Minuten</b>, 30 nach 40 Minuten, 50 nach 2½ Stunden, 70 nach 9 Stunden, <b>99 nach rund 95 Stunden</b>. Mit Wegen zum Lager real eher 120 bis 150 Stunden – in der Größenordnung von OSRS.",
+s += li(["Immer am ergiebigsten Rohstoff, ohne Bankwege und Kernschlag: Level 10 nach rund <b>6 Minuten</b>, 30 nach 40 Minuten, 50 nach 2½ Stunden, 70 nach 9 Stunden, <b>99 nach rund 95 Stunden</b>. Mit Wegen zum Lager real eher 120 bis 150 Stunden – in der Größenordnung klassischer Online-Rollenspiele.",
          "Die besten Rohstoffe geben die meisten XP, sind aber langsam und selten – wer Menge will, sammelt eine Stufe darunter.",
          "Erste Werte zum Ausprobieren; nach dem Einbau prüfen wir sie im Spiel und passen lo/hi, Vorrat und Nachwachsen an."])
 s.append(PageBreak())

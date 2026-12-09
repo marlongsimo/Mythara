@@ -56,7 +56,7 @@ export const QUEST_MIRA: QuestDef = {
           "Aber Hedda gibt nichts her, ohne zu prüfen, wer fragt. Zeig ihr, dass du mit Kräutern umgehen kannst: Sammel fünf Wegerich, brau einen Kleinen Heiltrank im Kräuterhaus.",
           "Hier, ein Fläschchen für den Trank. Und dann ab nach Rabenmoor. Kräuter pflückst du mit der Hand – mehr brauchst du nicht."] } }] },
         { id: "hedda_wer", text: "Wer ist Mutter Hedda?", folge: [{ f: { weiter: true, zeilen: ["Die beste Kräuterfrau zwischen hier und dem Meer. Und die mürrischste.",
-          "Sie wohnt draußen in Rabenmoor, auf der letzten trockenen Insel. Was ich kann, hab ich von ihr. Das sag ich ihr aber nicht."] } }] },
+          "Sie wohnt draußen in Rabenmoor, auf der letzten trockenen Insel. Vieles von dem, was ich kann, hab ich von ihr. Das sag ich ihr aber nicht."] } }] },
         { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Schon gut. Ich such weiter in meinem Kopf. Irgendwo da drin muss es ja sein."] } }] },
         { id: "hilfe", text: "Wie war das noch?", folge: [{ f: { weiter: true, zeilen: HILFE } }] },
         { id: "abgeben", text: "Das Rezeptheft zurückgeben.", wenn: { hat: "rezeptheft" }, folge: [{ f: { abschluss: true, nehmen: [{ g: "rezeptheft" }],

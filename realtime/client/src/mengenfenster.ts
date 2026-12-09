@@ -1,5 +1,5 @@
 /*
- * Riftmere – Herstell-Auswahl „Wie viele?“ (#221, Wunsch des Nutzers 01.12., Vorbild OSRS):
+ * Riftmere – Herstell-Auswahl „Wie viele?“ (#221, Wunsch des Nutzers 01.12.):
  * nach „Benutzen auf“ im Rucksack (in beiden Richtungen, z. B. Messer auf Stamm oder Stamm auf Messer) liegt über dem Chat ein Kasten:
  * oben die möglichen Ergebnisse (Bild + Name, z. B. Kurzbogen (u), Langbogen (u), Armbrustschaft), darunter 1 / 5 / 10 / X / Alle.
  * Erst die Menge wählen (wird gemerkt), dann das Ergebnis antippen – bei nur einem Ergebnis startet auch ein Mengenknopf sofort.

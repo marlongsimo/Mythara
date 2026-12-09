@@ -110,7 +110,7 @@ export const QUEST_C1: QuestDef = {
     joost: {
       reden: [
         { wenn: { ...LAEUFT, offen: ["joost"] }, zeilen: ["Rüber? Nein. Nein, nein.", "Da drüben singen sie. Jede Nacht. Ich hab's gehört, ich war zu nah dran."], antworten: ["bruecke_frage"] },
-        { wenn: { ...LAEUFT, erledigt: ["ebbo"] }, zeilen: ["Ebbo! Er kam über die Brücke gerannt, als wär der Teufel hinter ihm. Ich hab ihn zu Hedda gebracht."], antworten: ["tschuess"] },
+        { wenn: { ...LAEUFT, erledigt: ["ebbo"] }, zeilen: ["Ebbo! Er kam über die Brücke gerannt, als wär der Rabe hinter ihm. Ich hab ihn zu Hedda gebracht."], antworten: ["tschuess"] },
         { wenn: FERTIG, zeilen: ["Die Fische beißen wieder. Seit du drüben warst, ist das Singen leiser. Oder ich hör weniger hin."], antworten: ["tschuess"] },
         { zeilen: ["Fisch? Hab ich. Fragen? Lieber nicht."], antworten: ["tschuess"] },
       ],
@@ -122,7 +122,7 @@ export const QUEST_C1: QuestDef = {
     },
     gisbert: {
       reden: [
-        { wenn: { ...LAEUFT, erledigt: ["joost"], offen: ["gisbert"] }, zeilen: ["Die Brücke nach Aschenwerth? Hab ich mit meinem Vater gebaut. Das Holz kam aus Rabenmoor.", "Moorweide, ja. Aber nicht jede."], antworten: ["weiden_frage", "tschuess"] },
+        { wenn: { ...LAEUFT, erledigt: ["joost"], offen: ["gisbert"] }, zeilen: ["Die Brücke nach Aschenwerth? Hab ich mit meinem Vater gebaut. Das Holz hab ich damals geliefert, Moorweide, aus dem Moor geschlagen.", "Moorweide, ja. Aber nicht jede."], antworten: ["weiden_frage", "tschuess"] },
         { zeilen: ["Äpfel? Hab ich. Fragen? Auch."], antworten: ["tschuess"] },
       ],
       optionen: [

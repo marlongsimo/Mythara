@@ -167,7 +167,7 @@
       "beschreibung": "Ein Held in der Löwenwacht mit dem mythischen Eidzweihänder gegen Grumhold: Stampf-Ring und Felsbrocken mit roten Ansagefeldern, Ausweichen, Grumhold fällt.",
       "dauer": 30,
       "art": "spiel",
-      "datum": "2026-12-07",
+      "datum": "2026-12-09",
       "quer": "grumhold.html?auto=1&format=quer",
       "hoch": "grumhold.html?auto=1&format=hoch",
       "shots": [
@@ -244,7 +244,7 @@
       "beschreibung": "Eine Magierin im Frostschleier mit dem mythischen Sternenszepter gegen den Obersten Rabenpriester im Thronsaal.",
       "dauer": 30,
       "art": "spiel",
-      "datum": "2026-12-07",
+      "datum": "2026-12-09",
       "quer": "rabe.html?auto=1&format=quer",
       "hoch": "rabe.html?auto=1&format=hoch",
       "shots": [
@@ -419,7 +419,7 @@
       "beschreibung": "Ein Held mit Eidschwert und Sternenschild auf der Lichtung der Banditen im Kreuzwald: Hiebe, Trefferzahlen, XP, der erste Bandit fällt, Beute aufheben, zwei weitere stürmen heran.",
       "dauer": 27,
       "art": "spiel",
-      "datum": "2026-12-07",
+      "datum": "2026-12-09",
       "quer": "kreuzwald.html?auto=1&format=quer",
       "hoch": "kreuzwald.html?auto=1&format=hoch",
       "shots": [
@@ -480,7 +480,7 @@
       "beschreibung": "Filmische Fassung im Abendlicht: Nahaufnahme beim Erheben des Schwerts, Banditen stürmen heran, Zeitlupe und Funken beim tödlichen Hieb, Kranfahrt über die Lichtung.",
       "dauer": 26,
       "art": "film",
-      "datum": "2026-12-07",
+      "datum": "2026-12-09",
       "quer": "kreuzwald_film.html?auto=1&format=quer",
       "hoch": "kreuzwald_film.html?auto=1&format=hoch",
       "shots": []
@@ -564,7 +564,7 @@
       "beschreibung": "Der Splitterfuchs folgt dem Helden auf die Lichtung im Kreuzwald und schaut dem Kampf zu; als der Bandit fällt, freut er sich und läuft zum Helden.",
       "dauer": 18,
       "art": "gemischt",
-      "datum": "2026-12-07",
+      "datum": "2026-12-09",
       "quer": "fuchs_kampf.html?auto=1&format=quer",
       "hoch": "fuchs_kampf.html?auto=1&format=hoch",
       "shots": []
@@ -649,7 +649,7 @@
       "beschreibung": "Held und Splitterfuchs im Kreuzwald im Abendlicht: der Fuchs lauscht, drei Banditen brechen aus dem Waldrand, Kampf mit Zeitlupe und Funken, der letzte fällt, Beute glitzert, der Fuchs freut sich. Ohne Einblendungen, sieben Einstellungen.",
       "dauer": 33,
       "art": "sequenz",
-      "datum": "2026-12-07",
+      "datum": "2026-12-09",
       "quer": "hinterhalt.html?auto=1&format=quer",
       "hoch": "hinterhalt.html?auto=1&format=hoch",
       "shots": [

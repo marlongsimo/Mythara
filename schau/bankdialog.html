@@ -6,7 +6,7 @@
 const Q=new URLSearchParams(location.search);if(Q.get("auto")==="1"||Q.has("saat")){let z=(Number(Q.get("saat"))||1)>>>0;Math.random=()=>{z=(z+0x6D2B79F5)>>>0;let t=z;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
 if(Q.get("ui")==="0"){const s=document.createElement("style");s.textContent=".ez-splat,.ez-zahl3d,.ez-balken3d,.ez-name3d,.ez-blase3d,#ez-stufe,#ez-xpdrops,.ez-handel,#ez-dorf-hilfe{display:none!important}";document.head.appendChild(s);}
 }</script>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>/* Schriften selbst ausgeliefert statt Google Fonts (Datenschutz, 09.12.) */@font-face{font-family:"Cinzel";src:url("/fonts/cinzel-latin-600-normal.woff2") format("woff2");font-weight:500 700;font-display:swap}@font-face{font-family:"Cormorant Garamond";src:url("/fonts/cormorant-garamond-latin-400-normal.woff2") format("woff2");font-weight:300 500;font-display:swap}@font-face{font-family:"Cormorant Garamond";src:url("/fonts/cormorant-garamond-latin-600-normal.woff2") format("woff2");font-weight:600 700;font-display:swap}@font-face{font-family:"Cormorant Garamond";src:url("/fonts/cormorant-garamond-latin-400-italic.woff2") format("woff2");font-weight:300 700;font-style:italic;font-display:swap}@font-face{font-family:"Inter";src:url("/fonts/inter-latin-400-normal.woff2") format("woff2");font-weight:300 500;font-display:swap}@font-face{font-family:"Inter";src:url("/fonts/inter-latin-600-normal.woff2") format("woff2");font-weight:600 800;font-display:swap}</style>
 <style>
 :root{color-scheme:dark;--ink:#f4ede4;--dim:#b9ad9f;--akzent:#d6b066;--karte:rgba(20,14,9,.82)}
 html,body{height:100%;margin:0;background:#000;color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
@@ -196,7 +196,7 @@ body.auto{cursor:none}
 #ez-konto .tafel.laden .lname { font: 600 11.5px Inter, sans-serif; line-height: 1.2; text-align: center; min-height: 2.4em; display: flex; align-items: center; }
 #ez-konto .tafel.laden .lpreis { font: 700 12.5px Inter, sans-serif; color: #e8d6ff; }
 #ez-konto .tafel.laden .lpreis.zuteuer { color: #c36a5a; }
-/* Bank (client/src/bank.ts): Raster der Bank, Mengen-Leiste, Rucksack darunter – wie OSRS */
+/* Bank (client/src/bank.ts): Raster der Bank, Mengen-Leiste, Rucksack darunter – */
     #ez-konto .tafel.bank { width: min(640px, calc(100vw - 24px)); max-height: min(92vh, 760px); overflow: auto; }
 #ez-konto .tafel.bank .bkopf { display: flex; gap: 8px; align-items: center; margin: 2px 2px 8px; }
 #ez-konto .tafel.bank .bsuche { flex: 1; min-width: 0; padding: 6px 10px; border-radius: 8px; border: 1px solid #6d5632; background: #140f0a; color: #f1e3c2; font: 13px Inter, sans-serif; }
@@ -223,7 +223,7 @@ body.auto{cursor:none}
 /* 16px: iOS zoomt sonst beim Fokus */ #ez-konto .tafel.bank .bluecke { flex: 1; }
 #ez-konto .tafel.bank .brs { margin: 8px 2px 5px; font: 600 13px Cinzel, Georgia, serif; color: #e9c46a; }
 #ez-konto .tafel.bank .brucksack { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 360px; }
-/* wie in OSRS: Bank links, Rucksack rechts daneben (4 × 7), kompakt; im schmalen Hochformat untereinander */
+/*: Bank links, Rucksack rechts daneben (4 × 7), kompakt; im schmalen Hochformat untereinander */
     #ez-konto .tafel.bank .breiter { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 2px 5px; }
 /* nie seitlich scrollen (hud.md): Reiter brechen um */ #ez-konto .tafel.bank .breiter::-webkit-scrollbar { display: none; }
 #ez-konto .tafel.bank .breit { flex: 0 0 auto; width: 42px; height: 38px; margin: 0; padding: 2px; display: grid; place-items: center; border-radius: 7px 7px 2px 2px; border: 1px solid #5a4629; border-bottom-width: 2px; background: linear-gradient(#2a2116, #17110b); color: #e9d3a0; font: 700 17px Inter, sans-serif; cursor: pointer; }
@@ -443,7 +443,7 @@ body.auto{cursor:none}
 #ez-konto .tafel.freunde .fneu input { flex: 1; min-width: 0; height: 32px; border-radius: 0; border: 1px solid #6d5632; background: #120d08; font: 13.5px Inter, sans-serif; }
 #ez-konto .tafel.freunde .fneu button { width: auto; height: 32px; padding: 0 12px; font: 600 12.5px Cinzel, Georgia, serif; }
 #ez-konto .tafel.freunde .foffen, #ez-konto .tafel.freunde .fhinweis { flex: none; margin: 0; font-size: 11.5px; color: #a8946a; text-align: left; }
-/* Gespräch wie die klassische Chatbox (OSRS): Pergament, Kopfbild links (Figur) oder rechts (du), Name dunkelrot, Text schwarz, „fortfahren“ blau */
+/* Gespräch wie die klassische Chatbox: Pergament, Kopfbild links (Figur) oder rechts (du), Name dunkelrot, Text schwarz, „fortfahren“ blau */
     #ez-gespraech { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); width: min(540px, calc(100vw - 20px)); z-index: 12; cursor: pointer; user-select: none;
       border: 3px solid #3d3121; border-radius: 4px; box-shadow: 0 0 0 2px #7a6644, 0 6px 22px rgba(0,0,0,.6); background: #d8c9a0 linear-gradient(180deg, #e3d6b0, #cdbd92); font: 15px "Trebuchet MS", Verdana, sans-serif; color: #000; }
 #ez-gespraech[hidden] { display: none !important; }
@@ -476,7 +476,28 @@ body.auto{cursor:none}
 #ez-gespraech .bild { width: 80px; height: 80px; }
 #ez-gespraech .mitte { justify-items: start; text-align: left; gap: 4px; }
 #ez-gespraech.ich .mitte { justify-items: end; text-align: right; }
-#ez-gespraech .name { color: #ffd36a; font: 600 14px Cinzel, Georgia, serif; letter-spacing: .04em; }
+/* feste Größe (09.12.): die Höhe setzt dialog.ts (= ausgeklapptes Chatfenster); langer Text in Seiten, Antworten scrollen im Fenster */
+    #ez-gespraech { box-sizing: border-box; }
+#ez-gespraech .kasten { height: 100%; box-sizing: border-box; overflow: hidden; }
+#ez-gespraech .mitte { align-self: stretch; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
+#ez-gespraech .text { flex: 1; min-height: 0; overflow: hidden; }
+#ez-gespraech .fuss { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; }
+#ez-gespraech .fuss .seiten { font: 600 11px Inter, sans-serif; font-style: normal; color: #a9946a; }
+#ez-gespraech.ich .mitte { align-items: stretch; }
+#ez-gespraech.wahl .kasten { display: flex; flex-direction: column; }
+#ez-gespraech.wahl .antworten { position: relative; flex: 1; min-height: 0; overflow: hidden; align-content: start; }
+#ez-gespraech .antworten button[hidden], #ez-gespraech .mehr[hidden] { display: none; }
+#ez-gespraech.wahl .titel { margin: 0 0 4px; flex: 0 0 auto; }
+#ez-gespraech .antworten button.eng { padding: 3px 8px; font-size: 12px; line-height: 1.2; }
+#ez-gespraech .antworten button.enger { padding: 2px 6px; font-size: 11px; line-height: 1.15; gap: 5px; }
+/* eine Antwort, die allein nicht ins Fenster passt: kleiner, nie abgeschnitten */
+    #ez-gespraech .mehr { border: 0; background: none; padding: 0; color: #c99a3c; font: 600 11.5px Cinzel, Georgia, serif; letter-spacing: .05em; cursor: pointer; }
+#ez-gespraech .mehr::after { content: " ▸"; }
+#ez-gespraech .mehr:hover { color: #ffe08a; }
+#ez-gespraech.wahl .fuss { margin-top: 3px; flex: 0 0 auto; min-height: 16px; }
+#ez-gespraech.wahl .fuss .titel { margin: 0 auto 0 0; font-size: 11.5px; }
+/* Titel in der Fußzeile: mehr Platz für die Antworten */
+    #ez-gespraech .name { color: #ffd36a; font: 600 14px Cinzel, Georgia, serif; letter-spacing: .04em; }
 #ez-gespraech.ich .name { color: #cdb98a; }
 #ez-gespraech .text { color: #f3e3b5; font: 14px/1.4 Inter, sans-serif; max-width: none; }
 #ez-gespraech .weiter { color: #c99a3c; font: 600 11.5px Cinzel, Georgia, serif; letter-spacing: .05em; }

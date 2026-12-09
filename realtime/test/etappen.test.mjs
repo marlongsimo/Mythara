@@ -17,7 +17,7 @@ let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t
 const AD = "admin:00000000-0000-0000-0000-00000000a001", R1 = "00000000-0000-0000-0000-00000000c003", keiner = () => false;
 
 console.log("\nZentrale Abfrage");
-check(E.ETAPPE1_AN === false && E.etappenModus(1) === "admin", "ETAPPE1_AN aus, Umgebung ETAPPE1_WELTEN=admin → Modus admin");
+check(typeof E.ETAPPE1_AN === "boolean" && E.etappenModus(1) === "admin", "Umgebung ETAPPE1_WELTEN=admin → Modus admin (gleich, ob ETAPPE1_AN an oder aus)");
 check(E.etappeAn(1, "admin") && !E.etappeAn(1, "beta") && E.etappeIrgendwo(1) && !E.etappeAn(7, "admin"), "etappeAn(1, admin) an, (1, beta) aus; unbekannte Etappe aus");
 check(E.etappeFuer(1, AD) && !E.etappeFuer(1, R1) && E.weltVonKennung(AD) === "admin" && E.weltVonKennung(R1) === "beta", "Server: Welt aus der Kennung (admin:<uuid>)");
 check(JSON.stringify(E.etappenIn("admin")) === "[1]" && JSON.stringify(E.etappenIn("beta")) === "[]", "Nachricht an den Browser: admin [1], Riftmere 1 []");

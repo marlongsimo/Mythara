@@ -63,7 +63,7 @@ export function jagdAbbrechen(nutzer: string): string | null { if (!H) return "D
 export function jagdAbschuss(nutzer: string, typ: string, wo?: { x: number; y: number }): JagdLohn | null { if (!H || !an(nutzer)) return null;
   const j = jagdVon(nutzer); if (!j || !j.stand || j.stand.typ !== typ) return null; const s = { ...j.stand, ist: j.stand.ist + 1 };
   if (s.ist < s.soll) { jagdSetzen(H.sb, nutzer, s); H.senden(nutzer, { t: "jagd", abschuss: { typ, ist: s.ist, soll: s.soll } }); return null; }
-  /* fertig: Lohn sofort (wie Slayer in OSRS): Splitter und Marken – die Kampf-XP gab es schon je Treffer (×1,5) */
+  /* fertig: Lohn sofort (wie ein Kopfgeldauftrag): Splitter und Marken – die Kampf-XP gab es schon je Treffer (×1,5) */
   const L = jagdLohn(typ, s.soll); jagdSetzen(H.sb, nutzer, undefined);
   if (L.splitter) { const k = aufnehmen(H.sb, nutzer, "splitter", L.splitter); if (k < L.splitter && wo) bodenDazu(weltRegionBei(wo.x, wo.y), wo.x, wo.y, "splitter", L.splitter - k, nutzer, QUESTLOHN); }
   if (L.marken) jagdmarkenDazu(H.sb, nutzer, L.marken); H.auftrag(nutzer, undefined);

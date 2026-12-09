@@ -17,7 +17,7 @@ export const HEDDA: QuestFigur = { id: "hedda", name: "Mutter Hedda", modell: "n
 export const MIRA: QuestFigur = { id: "mira", name: "Mira Kräuterlieb", modell: "npc.kraeuterfrau", x: 6456, y: 6441, blick: [0, -1] }; /* Waldmark */
 
 /* ───── Bewohner der Hochlande (shared/laeden.ts) ───── */
-export const ODO: QuestFigur = { id: "furtwache", name: "Wache Odo", modell: "stadtwache3d", x: 6725, y: 5763, blick: [1, 0] };              /* hochland_furtwache */
+export const ODO: QuestFigur = { id: "furtwache", name: "Wache Ewald", modell: "stadtwache3d", x: 6725, y: 5763, blick: [1, 0] };              /* hochland_furtwache */
 export const HILDE: QuestFigur = { id: "bergvoegtin", name: "Hilde Erzgrund", modell: "npc.kauffrau", x: 6991, y: 5880, blick: [0, 1] };     /* steinhag_vogt: Bergvögtin */
 export const WENDEL: QuestFigur = { id: "wendel", name: "Steiger Wendel", modell: "npc.bergmann", x: 7124, y: 5811, blick: [1, 0] };  /* hochland_steiger */
 export const GESCHE: QuestFigur = { id: "gesche", name: "Bergfrau Gesche", modell: "npc.bergfrau", x: 7116, y: 5821.5, blick: [0, 1] }; /* hochland_bergfrau */

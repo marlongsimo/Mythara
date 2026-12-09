@@ -38,7 +38,7 @@ export const QUEST_A2: QuestDef = {
   ],
   objekte: [
     { id: "a2_obelisk", name: "Obelisk", x: 6373.5, y: 6374.2, modell: "stelle", tat: "untersuchen", tatText: "Den Obelisken untersuchen", weit: 3.2,
-      text: "Ein Obelisk für die Gefallenen der Feste. Hunderte Namen, kaum noch lesbar. Darunter eine Zeile, die jemand mit Gewalt ausgekratzt hat: Die Zahl der Gefallenen ist ausgekratzt. Über allem ein verwittertes Wappen – ein Turm.",
+      text: "Ein Obelisk für die Gefallenen der Feste. Hunderte Namen, kaum noch lesbar. Darunter eine Zeile, die jemand mit Gewalt ausgekratzt hat – die Zahl der Gefallenen. Über allem ein verwittertes Wappen – ein Turm.",
       schon: "Die ausgekratzte Zahl lässt dich nicht los.", sonst: [] },
     { id: "a2_gruft", name: "Gruft", x: 6373.5, y: 6361.5, modell: "stelle", tat: "benutzen", tatText: "Das Wappen abreiben", weit: 3.2,
       braucht: { wenn: { hat: "kohle" }, text: "Über der Tür der Gruft ist ein Wappen in den Stein gehauen. Mit Kohle und Pergament könntest du es abreiben." },
@@ -66,9 +66,9 @@ export const QUEST_A2: QuestDef = {
         { zeilen: ["Der Friedhof liegt im Nordwald, nordwestlich der Waldmark. Sieh dir den Obelisken an."], antworten: ["hilfe", "pergament", "tschuess"] },
       ],
       optionen: [
-        { id: "annehmen", text: "Ich sehe mir die Feste an. (Quest annehmen)", folge: [{ f: { start: true, geben: PERGAMENT, zeilen: ["Gott sei es gedankt. Nimm dieses Pergament – für einen Abrieb, falls du ein Wappen findest.",
+        { id: "annehmen", text: "Ich sehe mir die Feste an. (Quest annehmen)", folge: [{ f: { start: true, geben: PERGAMENT, zeilen: ["Der Wachende sei gedankt. Nimm dieses Pergament – für einen Abrieb, falls du ein Wappen findest.",
           "Fang beim Friedhof im Nordwald an. Auf dem Obelisken stehen die Namen der Gefallenen. Wenn irgendwo noch etwas steht, dann dort."],
-          nichtsZuGeben: ["Gott sei es gedankt. Fang beim Friedhof im Nordwald an. Auf dem Obelisken stehen die Namen der Gefallenen."] } }] },
+          nichtsZuGeben: ["Der Wachende sei gedankt. Fang beim Friedhof im Nordwald an. Auf dem Obelisken stehen die Namen der Gefallenen."] } }] },
         { id: "feste", text: "Was ist mit der Feste?", folge: [{ f: { weiter: true, zeilen: ["Verfallen, seit Menschengedenken. Und die Golems in ihren Mauern sind nicht von selbst entstanden – so viel weiß ich.",
           "Auf dem Friedhof verwittert ein Wappen mit einem Turm. Mehr ist nicht geblieben."] } }] },
         { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Die Toten warten. Sie haben Zeit."] } }] },

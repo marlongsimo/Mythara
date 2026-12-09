@@ -56,7 +56,7 @@ export const QUEST_F2: QuestDef = {
         { wenn: FERTIG, zeilen: ["Salz! Weißes Gold! Willst du welches? Für dich zum Freundespreis."], antworten: ["tschuess"] },
         { wenn: { ...LAEUFT, alle: true }, zeilen: ["Riechst du das? Salz in der Luft! Komm her!"], antworten: ["fertig"] },
         { wenn: { ...LAEUFT, erledigt: ["pfanne"] }, zeilen: ["Das Blech sitzt! Jetzt Feuer drunter. Langsam, sonst springt's."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["skorpione", "blech"] }, zeilen: ["Skorpione weg, Blech da. Zur Pfanne, aber zack!"], antworten: ["hilfe", "tschuess"] },
+        { wenn: { ...LAEUFT, erledigt: ["skorpione", "blech"] }, zeilen: ["Skorpione weg, Blech da. Zur Pfanne, ohne Verzug!"], antworten: ["hilfe", "tschuess"] },
         { wenn: { ...LAEUFT, erledigt: ["skorpione"] }, zeilen: ["Ruhe in den Pfannen. Hörst du? Kein Zischen. Herrlich.", "Jetzt das Blech."], antworten: ["hilfe", "tschuess"] },
         { zeilen: ["Fünf Skorpione. Und ein Blech. Mehr will ich gar nicht."], antworten: ["hilfe", "tschuess"] },
       ],

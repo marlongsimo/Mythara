@@ -1,0 +1,213 @@
+<title>Riftmere Questprüfung</title>
+<meta name="claude:search" content="Ein Prüfbericht über alle Quests eines Rollenspiels: oben die wichtigsten Vorschläge und Zahlen vorher und nachher, darunter die Questketten je Region als Pfeilketten und eine vollständige Tabelle mit Empfehlung und Grund je Quest. Farbige Marken zeigen behalten, zusammenlegen oder zu Aufgabe. Ähnlich einem Revisionsbericht oder Inhaltsaudit.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+/* VOICE work, a document to read and decide on
+   IDEA a survey map legend: regions, routes, marks for what changes
+   PICTURE quest chains per region as routes of stations, coloured by verdict
+   COLOUR sea #bfe3ee band, land white, ink #13242e, route magenta for merges, contour brown for tasks
+   TYPE Overpass 800 + Overpass
+   LAYOUT title and figures in a sea band; top proposals; route map; table; migration */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#123341);--ink:light-dark(#13242e,#e6eef2);--mute:light-dark(#4d6270,#9fb3bf);--line:light-dark(#c9d6dc,#24414f);--z:light-dark(#d6127e,#ff5fb0);--a:light-dark(#a8551b,#e39a5e);--b:light-dark(#2f6f8a,#7cc2de);--card:light-dark(#ffffff,#112630)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+.sea{background:var(--sea)}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 12px;max-width:22ch}
+h2{font-size:24px;line-height:1.15;letter-spacing:-.01em;font-weight:800;margin:0 0 14px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:18px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:14px;margin-top:22px}
+.fg{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.fg b{display:block;font-size:clamp(30px,4vw,40px);font-weight:800;line-height:1;white-space:nowrap}
+.fg span{color:var(--mute);font-size:14px}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.tp{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+.tp h3{margin:0 0 6px;font-size:18px;line-height:1.25}
+.tp p{font-size:15px;margin:0}
+.k{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;color:#fff;white-space:nowrap}
+.kB{background:var(--b)}.kZ{background:var(--z)}.kA{background:var(--a)}.kU{background:var(--b);background:transparent;color:var(--b);border:1.5px solid var(--b)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 18px;font-size:14px;color:var(--mute)}
+.reg{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 20px;padding:14px 0;border-top:1px solid var(--line)}
+.reg h3{margin:0;font-size:17px}
+.reg h3 small{display:block;color:var(--mute);font-weight:400;font-size:14px}
+.ch{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
+.st{font-size:14px;padding:3px 9px;border-radius:5px;border:1.5px solid var(--b);background:var(--card);white-space:nowrap}
+.st.Z{border-color:var(--z);color:var(--z);font-weight:600}
+.st.A{border-color:var(--a);color:var(--a);border-style:dashed}
+.st.E{opacity:.6;border-style:dotted}
+.ar{color:var(--mute);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{text-align:left;font-weight:600;color:var(--mute);border-bottom:2px solid var(--ink);padding:8px 8px}
+td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+td.t{font-weight:600}
+td.t small{display:block;font-weight:400;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.filt{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.filt button{font:inherit;font-size:14px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:36px}
+.filt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+ul{margin:0 0 12px;padding-left:20px;max-width:75ch}
+li{margin-bottom:6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px 40px}
+@media(max-width:700px){.reg{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;display:flex;justify-content:space-between;gap:12px}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;flex:none}.stack td.t{display:block}.stack td.t::before{content:none}}
+</style>
+
+<section class="band sea"><div class="in">
+<h1>Aus 64 Quests werden 51, ohne dass eine Freischaltung verloren geht</h1>
+<p class="lead">Prüfung aller Quests auf <code>feature/realtime-engine</code> (Stand 09.12.). Nur Analyse und Vorschlag, im Code ist nichts geändert. Gestrichen wird keine Quest ganz: Jede hat eine Belohnung oder ändert die Welt. Die Kürzung kommt aus 8 Zusammenlegungen und 5 Umwandlungen in Aufgaben oder Jagdaufträge.</p>
+<div class="figs">
+<div class="fg"><b>64 → 51</b><span>Quests (ohne die 2 Entwürfe)</span></div>
+<div class="fg"><b>8</b><span>Zusammenlegungen, 16 Quests werden zu 8</span></div>
+<div class="fg"><b>5</b><span>werden Aufgabe oder Jagdauftrag</span></div>
+<div class="fg"><b>87 → 82</b><span>Questpunkte (Zusammenlegungen behalten die Summe)</span></div>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Die fünf wichtigsten Vorschläge</h2>
+<div class="top">
+<div class="tp"><h3>1. „Briefe nach Süden“ in „Die Südstraße“ aufgehen lassen</h3><p>Gleicher Geber (Othmar), gleiche Empfängerin (Kranich), gleiche Straße. Die Briefe werden Zwischenschritte der Südstraße. Die Südstraße schaltet 7 Küstenquests frei, deshalb bleibt ihre Kennung.</p></div>
+<div class="tp"><h3>2. Wigands zwei Quests zu einer</h3><p>„Fahnenflucht“ (2 Schritte) führt direkt in „Das Grab des Grauen Hauptmanns“. Zusammen sind es 7 Schritte, 5 QP. Die Kennung vom Grab bleibt, weil „Über den Pass“ (Zugang zu den Hochlanden) daran hängt.</p></div>
+<div class="tp"><h3>3. Küste: Netze und Suppe zu einer Quest</h3><p>Beide schicken dich Heringe fangen und räuchern, beide brauchen Bente. Die Suppe braucht die Räucherhütte, die erst „Netze“ freischaltet, und prüft das nicht. Zusammengelegt ist diese versteckte Abhängigkeit weg.</p></div>
+<div class="tp"><h3>4. Wrack-Strang: „Lichter im Nebel“ wird der erste Teil von „Was das Wrack verschweigt“</h3><p>Gleiches Wrack, gleiche Strandräuber, gleiche Abgabe bei Kranich. Zusammen sind es 14 Schritte, die Grenze liegt bei 16. Dadurch rückt auch „Lichter“ hinter „Das rote Banner“; das muss der Nutzer entscheiden.</p></div>
+<div class="tp"><h3>5. Kurze Koch- und Fischquests als wiederholbare Aufgaben</h3><p>„Wels im Trüben“, „Der Strom trägt“ und „Eintopf für die Kumpel“ sind jeweils „fang X, koch Y“. Als Aufgabe beim selben Geber können sie öfter gemacht werden. „Mettes Schafe“ und „Drei Wildschweine“ werden Jagdaufträge an der Tafel.</p></div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<h2>Questketten je Region</h2>
+<div class="legend"><span><span class="k kB">behalten</span></span><span><span class="k kZ">zusammenlegen</span></span><span><span class="k kA">zu Aufgabe</span></span><span>gepunktet: Entwurf · → schaltet frei</span></div>
+<div id="karte"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<h2>Alle 64 Quests mit Empfehlung</h2>
+<div class="filt" id="filt"></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Quest</th><th>Region</th><th>Empfehlung</th><th>Grund</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div></section>
+
+<section class="band sea"><div class="in two">
+<div>
+<h2>Fortschritt bestehender Spieler bleibt erhalten</h2>
+<ul>
+<li><b>Zusammenlegen:</b> Die Quest, an der etwas hängt, behält ihre Kennung. Die aufgelöste Kennung bleibt als „gilt als erledigt“ bestehen, damit alte Voraussetzungen weiter greifen.</li>
+<li><b>Einmalige Umrechnung beim Login:</b> Wer A fertig hat und B nicht, landet im neuen Stand an Schritt 1 von B. Wer mitten in A ist, behält seine Schritte. Wer beides hat, ist fertig. Dafür braucht es eine Umrechnungsfunktion im Questmotor; das ist ein Issue für Systeme.</li>
+<li><b>Keine doppelten Belohnungen:</b> Wer einen Teil schon abgeschlossen hat, bekommt dessen Lohn nicht noch einmal.</li>
+<li><b>Zu Aufgabe:</b> Erledigte Quests bleiben in der Liste und zählen ihre QP weiter. Schalter wie <code>alma_pastete</code> bleiben gesetzt. Neue Spieler bekommen sie über die Aufgabe.</li>
+<li><b>Prüfen vor Live:</b> ein Test pro Zusammenlegung mit den Ständen „A fertig“, „A halb“ und „beides fertig“.</li>
+</ul>
+</div>
+<div>
+<h2>Versteckte Abhängigkeiten, auch ohne Umbau zu klären</h2>
+<ul>
+<li>„Hartwigs Eibenbogen“ und „Der Stab der Linde“ verlangen Treffer an der Zielscheibe. Die schaltet erst „Sehnen für den Wachturm“ frei, und das prüfen die beiden Quests nicht.</li>
+<li>„Die Taverne öffnet“ verlangt ein Brot. Die Bäckerei öffnet erst nach „Die Mühle steht still“.</li>
+<li>„Suppe für die Altstadt“ braucht die Räucherhütte aus „Netze für die Möwenbucht“. Vorschlag 3 löst das.</li>
+<li>„Der Säbel des Waldgottes“ hat keine Voraussetzung, Bogen und Stab dagegen Heldenstufe 25. Das Waffentrio sollte einheitlich sein. Die Berufe-Einführung darin lehrt Ankerholm inzwischen schon.</li>
+</ul>
+<h2>Entscheidungen für den Nutzer</h2>
+<ul>
+<li>Darf „Lichter im Nebel“ hinter „Das rote Banner“ rücken? Wenn nicht, werden beide verkettet statt zusammengelegt.</li>
+<li>„Drei Wildschweine“ (Pechtann) ist gerade erst live: jetzt schon zum Jagdauftrag machen oder erst bei der Umsetzung?</li>
+<li>Sollen Aufgaben Questpunkte geben? Ohne sinkt die Summe von 87 auf 82.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band"><div class="in"><p style="color:var(--mute);font-size:14px">Rolle Quests, 09.12. Umsetzung erst nach Freigabe des Nutzers, frühestens ab 14.12. Quelle: die 64 Quests aus <code>realtime/shared/quest*.ts</code> mit Voraussetzungen, Schritten, Lohn und Schaltern.</p></div></section>
+
+<script>
+{
+const Q=[
+["ankerholm_gestrandet","Gestrandet auf Ankerholm","Einstieg","B","","Einsteiger-Insel, zählt nicht als Quest. Lehrt alle Berufe und die Waffenwahl."],
+["die_gesperrte_strasse","Die gesperrte Straße","Waldmark","B","","Schaltet 11 Quests frei, Kern des Einstiegs."],
+["osthof_der_stille_rain","Der stille Rain","Waldmark","U","","Bleibt wegen des Schalters moosrain_wach. 11 Schritte für 20 Splitter: auf etwa 6 Schritte kürzen."],
+["nordwald_waldsaebel","Der Säbel des Waldgottes","Waldmark","U","","Gehört zum Waffentrio. Die Berufe-Einführung wiederholt Ankerholm; Voraussetzung an Bogen und Stab angleichen."],
+["waldmark_sehnen_fuer_den_wachturm","Sehnen für den Wachturm","Waldmark","B","","Schaltet die Zielscheibe frei, die Bogen und Stab brauchen."],
+["nordwald_das_wappen_mit_dem_turm","Das Wappen mit dem Turm","Waldmark","B","","Kapelle und Bindestein, Beginn des Graufurt-Strangs."],
+["osthof_die_muehle_steht_still","Die Mühle steht still","Waldmark","B","","Öffnet die Bäckerei. Der Titel ist leicht mit „Wasser auf die Mühle“ zu verwechseln."],
+["weidenhain_der_wegstein","Der Wegstein","Waldmark","B","","Bindestein Linde, also Reise."],
+["weidenhain_schilf_und_schnur","Schilf und Schnur","Waldmark","Z","schilfsee_der_alte_hecht","Fischen-Einführung mit Lambert; der Hecht setzt sie am selben See fort. Zusammen 6 Schritte."],
+["schilfsee_der_alte_hecht","Der alte Hecht","Waldmark","Z","weidenhain_schilf_und_schnur","Wird zum zweiten Teil von „Schilf und Schnur“. Die Trophäe bleibt."],
+["waldmark_die_taverne_oeffnet","Die Taverne öffnet","Waldmark","B","","Öffnet die Taverne. Brot-Abhängigkeit klären."],
+["weidenhain_wasser_auf_die_muehle","Wasser auf die Mühle","Waldmark","B","","Wehr und Werkstatt, Voraussetzung für die Säge. Umbenennen in „Das Wehr“."],
+["waldmark_miras_rezeptbuch","Miras Rezeptbuch","Waldmark","B","","Kräuter-Einführung, Voraussetzung für den Kräuterhof."],
+["kueste_der_kraeuterhof","Der Kräuterhof","Waldmark","B","","Beete als Weltänderung. Nimmt die Summweide auf."],
+["summweide_der_verschwundene_stock","Der verschwundene Stock","Waldmark","Z","kueste_der_kraeuterhof","Ringelblumen für Mira gibt es doppelt. Imme liefert dem Kräuterhof stattdessen die Samen."],
+["heckenhof_saat_und_kraehen","Saat und Krähen","Waldmark","Z","heckenhof_schafe_zaehlen","Gleicher Hof, beides kleine Hofarbeit. Wird eine Quest „Der Heckenhof“."],
+["heckenhof_schafe_zaehlen","Schafe zählen","Waldmark","Z","heckenhof_saat_und_kraehen","Wie oben. Zusammen 10 Schritte."],
+["erlengrund_klemmende_saege","Klemmende Säge","Waldmark","B","","Öffnet die Sägemühle, Voraussetzung für den Graupelz."],
+["erlengrund_der_graupelz","Der Graupelz","Waldmark","B","","Benanntes Tier mit Trophäe. Zu großer Stufenabstand zur Säge, um sie zusammenzulegen."],
+["lehmfurt_die_furt","Die Furt","Waldmark","B","","Trittsteine als Weltänderung."],
+["kreuzstein_licht_am_kreuzstein","Licht am Kreuzstein","Waldmark","B","","Splitterbinden-Einführung, heilt die Kapelle."],
+["nordwald_hartwigs_eibenbogen","Hartwigs Eibenbogen","Waldmark","B","","Waffentrio (Fernkampf). Fehlende Voraussetzung: die Zielscheibe."],
+["weidenhain_der_stab_der_linde","Der Stab der Linde","Waldmark","B","","Waffentrio (Magie). Fehlende Voraussetzung: die Zielscheibe."],
+["obstwiesen_fallobst","Fallobst","Westmark & Rabenmoor","B","","Beginn des Rotmantel-Strangs."],
+["westmark_das_rote_banner","Das rote Banner","Westmark & Rabenmoor","B","","Unterschlupf und Instanz, schaltet Rabenmoor und Wrack frei."],
+["rabenmoor_schwarze_federn","Schwarze Federn","Westmark & Rabenmoor","B","","Brücke nach Aschenwerth."],
+["aschenwerth_gesang_der_spiralsteine","Der Gesang der Spiralsteine","Westmark & Rabenmoor","B","","Gruft und Federmutter-Kammer."],
+["rabengrund_der_oberste","Der Oberste Rabenpriester","Westmark & Rabenmoor","B","","Endkampf des Strangs, Bindestein."],
+["kueste_die_suedstrasse","Die Südstraße","Küste & Kielmund","B","","Schaltet 7 Küstenquests frei und nimmt die Briefe auf."],
+["weidenhain_briefe_nach_sueden","Briefe nach Süden","Küste & Kielmund","Z","kueste_die_suedstrasse","Gleiche Leute, gleiche Straße wie die Südstraße."],
+["kueste_das_leuchtfeuer","Das Leuchtfeuer","Küste & Kielmund","B","","Entzündet das Leuchtfeuer."],
+["kielmund_lichter_im_nebel","Lichter im Nebel","Küste & Kielmund","Z","kueste_was_das_wrack_verschweigt","Gleiches Wrack und gleiche Räuber. Wird zum ersten Teil der Wrack-Quest."],
+["kueste_was_das_wrack_verschweigt","Was das Wrack verschweigt","Küste & Kielmund","Z","kielmund_lichter_im_nebel","Behält ihre Kennung und den Bosskampf. Zusammen 14 Schritte."],
+["kueste_netze_fuer_die_moewenbucht","Netze für die Möwenbucht","Küste & Kielmund","Z","kielmund_suppe_fuer_die_altstadt","Behält die Kennung (Räucherhütte). Hering und Bente kommen doppelt vor."],
+["kielmund_suppe_fuer_die_altstadt","Suppe für die Altstadt","Küste & Kielmund","Z","kueste_netze_fuer_die_moewenbucht","Hängt still an der Räucherhütte, die Netze freischaltet."],
+["kielmund_kiel_auf_stapel","Kiel auf Stapel","Küste & Kielmund","B","","Neues Boot als Weltänderung."],
+["kielmund_brief_des_ratsherrn","Der Brief des Ratsherrn","Küste & Kielmund","B","","Botengang, aber die Belohnung ist geplant (#243). Behalten, bis das geklärt ist."],
+["graufurt_die_faehrkette","Die Fährkette","Graufurt & Grauwacht","B","","Fähre, Zugang nach Osten."],
+["ostufer_das_gruene_licht","Das grüne Licht","Graufurt & Grauwacht","B","","Schaltet Grauwacht, Glutsande und die Karte frei."],
+["graufurt_wels_im_trueben","Wels im Trüben","Graufurt & Grauwacht","A","","„Fang und koch“ in 2 Schritten. Wird Almas wiederholbare Aufgabe. Der Schalter alma_pastete bleibt."],
+["grauwacht_der_weg","Der Weg nach Grauwacht","Graufurt & Grauwacht","B","","Dornenwall und Abtei, schaltet 5 Quests frei."],
+["grauwacht_die_glocke","Die Glocke","Graufurt & Grauwacht","B","","Bindestein Abtei."],
+["grauwacht_fahnenflucht","Fahnenflucht","Graufurt & Grauwacht","Z","grauwacht_grab_des_hauptmanns","2 Schritte, gleicher Geber, führt direkt ins Grab."],
+["grauwacht_grab_des_hauptmanns","Das Grab des Grauen Hauptmanns","Graufurt & Grauwacht","Z","grauwacht_fahnenflucht","Behält die Kennung, weil „Über den Pass“ daran hängt. 7 Schritte, 5 QP."],
+["heidrast_mettes_schafe","Mettes Schafe","Graufurt & Grauwacht","A","","Wölfe erlegen und kochen. Wird ein Jagdauftrag „Heidewölfe“ plus ein Rezept bei Mette."],
+["grauwacht_ruhelose_graeber","Ruhelose Gräber","Graufurt & Grauwacht","B","","Einzige Splitterbinden-Quest im Norden."],
+["pechtann_drei_wildschweine","Drei Wildschweine für die Jägerin","Graufurt & Grauwacht","A","","Ist im Kern schon ein Jagdauftrag. Sigrun bekommt eine eigene Tafel. Zeitpunkt entscheidet der Nutzer."],
+["pechtann_die_verlorenen_harzeimer","Die verlorenen Harzeimer","Graufurt & Grauwacht","B","","Kurz, führt aber zur Pechhütte."],
+["festland_karte_des_boten","Die Karte des Boten","Graufurt & Grauwacht","B","","Reisekarte, 4 QP."],
+["hochlande_ueber_den_pass","Über den Pass","Hochlande & Steinhag","B","","Zugang zu den Hochlanden, schaltet 7 Quests frei."],
+["hochlande_kaese_fuer_die_passwacht","Käse für die Passwacht","Hochlande & Steinhag","B","","Öffnet Afras Laden."],
+["hochlande_tiefer_als_erlaubt","Tiefer als erlaubt","Hochlande & Steinhag","B","","Stollen und Urkammer, Voraussetzung für die Hüter."],
+["hochlande_hueter_der_hochlande","Die Hüter der Hochlande","Hochlande & Steinhag","B","","Drei Bosse, 4 QP."],
+["hochlande_einsiedler_vom_spiegelsee","Der Einsiedler vom Spiegelsee","Hochlande & Steinhag","B","","Kessel am Spiegelsee."],
+["steinhag_dieb_vom_bergmarkt","Der Dieb vom Bergmarkt","Hochlande & Steinhag","Z","steinhag_die_burgwache","Beide sind Wachdienst in Steinhag. Ragnhild setzt dich auf den Dieb an."],
+["steinhag_die_burgwache","Die Burgwache","Hochlande & Steinhag","Z","steinhag_dieb_vom_bergmarkt","Wie oben. Die Rückwege nach Graufurt und Grauwacht fallen weg."],
+["steinhag_eintopf_fuer_die_kumpel","Eintopf für die Kumpel","Hochlande & Steinhag","A","","Kochen und ausliefern. Wird Ruprechts wiederholbare Aufgabe."],
+["glutsande_ende_des_grases","Ende des Grases","Glutsande & Ockerlande","B","","Zugang zu den Glutsanden."],
+["glutsande_salz_und_feuer","Salz und Feuer","Glutsande & Ockerlande","B","","Ruwens Salz als Weltänderung."],
+["glutsande_der_strom_traegt","Der Strom trägt","Glutsande & Ockerlande","A","","„Fang und koch“ in 2 Schritten. Wird Nalias Aufgabe."],
+["glutsande_versandeter_tempel","Der versandete Tempel","Glutsande & Ockerlande","B","","Boss, Ureisen, 3 QP."],
+["ockerlande_die_karawanenstrasse","Die Karawanenstraße","Glutsande & Ockerlande","B","","Zugang zu den Ockerlanden."],
+["ockerlande_wasser_fuer_dornhag","Wasser für Dornhag","Glutsande & Ockerlande","B","","Voraussetzung für den Ockermutter-Entwurf."],
+["ockerlande_der_tafelberg","Der Tafelberg","Glutsande & Ockerlande","B","","Verbindet Tempel und Ockerlande."]
+];
+const NAME={B:"behalten",U:"behalten, umbauen",Z:"zusammenlegen",A:"zu Aufgabe"};
+const T=Object.fromEntries(Q.map(q=>[q[0],q[1]]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tb=document.getElementById("tb");
+let f="alle";
+function render(){tb.innerHTML=Q.filter(q=>f==="alle"||q[3]===f||(f==="B"&&q[3]==="U")).map(q=>`<tr><td class="t">${esc(q[1])}<small>${esc(q[0])}</small></td><td data-l="Region">${esc(q[2])}</td><td data-l="Empfehlung"><span class="k k${q[3]}">${NAME[q[3]]}</span>${q[4]?`<br><small>mit „${esc(T[q[4]])}“</small>`:""}</td><td data-l="Grund">${esc(q[5])}</td></tr>`).join("")}
+const cnt=k=>Q.filter(q=>k==="alle"||q[3]===k||(k==="B"&&q[3]==="U")).length;
+const fl=document.getElementById("filt");
+fl.innerHTML=[["alle","Alle"],["B","Behalten"],["Z","Zusammenlegen"],["A","Zu Aufgabe"]].map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k==="alle"}">${l} (${cnt(k)})</button>`).join("");
+fl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;f=b.dataset.k;fl.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
+render();
+const S=(t,c="")=>`<span class="st ${c}">${esc(t)}</span>`,A='<span class="ar">→</span>';
+const R=[
+["Einstieg & Waldmark","23 → 20",[[S("Ankerholm"),S("Gesperrte Straße"),S("Wegstein")],[S("Gesperrte Straße"),S("Schilf und Schnur + Alter Hecht","Z")],[S("Gesperrte Straße"),S("Miras Rezeptbuch"),S("Kräuterhof + Summweide","Z")],[S("Gesperrte Straße"),S("Wasser auf die Mühle"),S("Klemmende Säge"),S("Graupelz")],[S("Gesperrte Straße"),S("Heckenhof (Saat + Schafe)","Z")],[S("Sehnen für den Wachturm"),S("Eibenbogen"),S("Stab der Linde"),S("Waldsäbel")],[S("Mühle steht still"),S("Taverne öffnet")],[S("Stiller Rain"),S("Lehmfurt"),S("Kreuzstein"),S("Für die Wacht","E")]]],
+["Westmark & Rabenmoor","5 → 5",[[S("Fallobst"),S("Das rote Banner"),S("Schwarze Federn"),S("Spiralsteine"),S("Rabenpriester")]]],
+["Küste & Kielmund","9 → 6",[[S("Südstraße + Briefe","Z"),S("Leuchtfeuer")],[S("Südstraße + Briefe","Z"),S("Lichter + Wrack","Z")],[S("Südstraße + Briefe","Z"),S("Netze + Suppe","Z")],[S("Südstraße + Briefe","Z"),S("Kiel auf Stapel"),S("Brief des Ratsherrn")]]],
+["Graufurt & Grauwacht","12 → 8",[[S("Wappen mit dem Turm"),S("Fährkette"),S("Grünes Licht"),S("Weg nach Grauwacht"),S("Glocke"),S("Fahnenflucht + Grab","Z")],[S("Grünes Licht"),S("Karte des Boten")],[S("Weg nach Grauwacht"),S("Ruhelose Gräber"),S("Harzeimer")],[S("Mettes Schafe","A"),S("Drei Wildschweine","A"),S("Wels im Trüben","A")]]],
+["Hochlande & Steinhag","8 → 6",[[S("Fahnenflucht + Grab","Z"),S("Über den Pass"),S("Tiefer als erlaubt"),S("Hüter der Hochlande")],[S("Über den Pass"),S("Käse"),S("Einsiedler"),S("Dieb + Burgwache","Z")],[S("Eintopf für die Kumpel","A")]]],
+["Glutsande & Ockerlande","7 → 6",[[S("Grünes Licht"),S("Ende des Grases"),S("Salz und Feuer"),S("Der Strom trägt","A")],[S("Ende des Grases"),S("Versandeter Tempel"),S("Tafelberg")],[S("Ende des Grases"),S("Karawanenstraße"),S("Wasser für Dornhag"),S("Ockermutter","E")]]]
+];
+document.getElementById("karte").innerHTML=R.map(([n,z,ch])=>`<div class="reg"><h3>${esc(n)}<small>${z} Quests</small></h3><div>${ch.map(c=>`<div class="ch">${c.join(A)}</div>`).join("")}</div></div>`).join("");
+}
+</script>
