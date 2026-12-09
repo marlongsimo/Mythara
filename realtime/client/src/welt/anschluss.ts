@@ -316,7 +316,7 @@ function menue3D(s: WeltKern) { zuFreundS = s;
 /** Was beim Betreten jeder Welt gilt (2D und 3D): Hinweis nach einem Tod, Heldenwahl im Profil, Menü rechts als Spalte, Hinweis „sicherer Ort“. Zurück: Aufräumen */
 function betretenAllgemein(s: WeltKern): () => void {
     const q = new URLSearchParams(location.search);
-    if (q.get("von") === "tod") { setTimeout(() => chatSystem("Du bist gefallen und in der Waldmark wieder zu dir gekommen."), 300); q.delete("von"); history.replaceState(null, "", "?" + q.toString()); }
+    if (q.get("von") === "tod") { { let insel = false; try { insel = sessionStorage.getItem("ez_tod_insel") === "1"; sessionStorage.removeItem("ez_tod_insel"); } catch { /* privat */ } setTimeout(() => chatSystem(insel ? "Du bist gefallen und am Feuer der Mannschaft wieder zu dir gekommen." : "Du bist gefallen und in der Waldmark wieder zu dir gekommen."), 300); } /* Ankerholm: am Feuer (Hotfix 09.12.) */ q.delete("von"); history.replaceState(null, "", "?" + q.toString()); }
     const heldWahl = (ev: Event) => { const h = String((ev as CustomEvent).detail || ""); if (!h || h === s.held) return; ev.preventDefault(); if (!nurWaldmark(s)) return; s.gesperrt = true; weltHeld(h); setTimeout(() => location.reload(), 3000); };
     window.addEventListener("ez-held-wahl", heldWahl);
     document.body.classList.add("offenewelt"); /* Menü rechts als Spalte, Kampfsteuerung immer sichtbar */
