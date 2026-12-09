@@ -5,9 +5,11 @@ Farbe: eine leuchtende Zelle der vorhandenen Farbtafel (UV eines schon leuchtend
   <blender-python> lauf.py boss_effekt.py -- <boss.glb ungepackt> <ziel.glb> <effekt>
 
 Effekte:
-  sturmboe   Sturmschwinge: Windring am Boden, der nach außen läuft (bis etwa 3 m), dazu drei Windbänder als Wirbel vom Boden zur Vogelhöhe
+  sturmboe       Sturmschwinge: Windring am Boden, der nach außen läuft (bis etwa 3 m), dazu drei Windbänder als Wirbel vom Boden zur Vogelhöhe
+  saebelwirbel   Wrackkapitän (rundumschlag = Säbelwirbel und Geisterflut): geistergrüner Klingenbogen, der der Säbelspitze folgt,
+                 dazu ein Geisterring am Boden beim Treffpunkt (Farbe der vorhandenen Geisterwelle fx_welle)
 """
-import bpy, sys, math
+import bpy, sys, math, json, os
 from mathutils import Vector
 
 a = sys.argv[sys.argv.index("--") + 1:]; IN, OUT, ART = a[0], a[1], a[2]
@@ -89,6 +91,42 @@ if ART == "sturmboe":
     for fc in anim_utils.action_get_channelbag_for_slot(act, act.slots[0]).fcurves:
         if "fx_" in fc.data_path:
             for kp in fc.keyframe_points: kp.interpolation = "CONSTANT" if kp.co.x in (0, 8, 11, 28, 29) else "LINEAR"
+
+if ART == "saebelwirbel":
+    uv = leucht_uv("fx_welle")
+    # Säbelspitze je Bild messen (vor dem Anbauen): Winkel um die Hochachse, Abstand, Höhe
+    act = bpy.data.actions["rundumschlag"]; arm.animation_data.action = act
+    sc = bpy.context.scene; n = int(act.frame_range[1]); spitze = []
+    for f in range(n + 1):
+        sc.frame_set(f); pb = arm.pose.bones["saebel"]; t = arm.matrix_world @ pb.tail; m = arm.matrix_world @ arm.pose.bones["wurzel"].head
+        spitze.append((math.atan2(t.y - m.y, t.x - m.x), math.hypot(t.x - m.x, t.y - m.y), t.z))
+    w = [spitze[0][0]]
+    for f in range(1, n + 1):
+        d = spitze[f][0] - spitze[f - 1][0]; d -= 2 * math.pi * round(d / (2 * math.pi)); w.append(w[-1] + d)
+    schnell = [f for f in range(1, n + 1) if abs(w[f] - w[f - 1]) > math.radians(9)]
+    von, bis = schnell[0], min(n, schnell[-1] + 2); dreh = 1 if w[bis] > w[von] else -1
+    R = sum(spitze[f][1] for f in schnell) / len(schnell); H = sum(spitze[f][2] for f in schnell) / len(schnell)
+    print("Säbel: Drehung", round(math.degrees(w[bis] - w[von])), "Grad, Bilder", von, "bis", bis, "Radius", round(R, 2), "Höhe", round(H, 2))
+    knochen("fx_bogen"); knochen("fx_geistring")
+    vs, fs = [], []; N = 14; SPANNE = math.radians(160)
+    for i in range(N + 1):                                                                       # i = 0 vorne an der Klinge, i = N hinten (ausgelaufen)
+        t = i / N; a = -dreh * SPANNE * t; b = 0.42 * (1 - t) ** 1.3 + 0.01; r0, r1 = R * 0.45, R * 1.02
+        c, s_ = math.cos(a), math.sin(a)
+        vs += [(r0 * c, r0 * s_, H - b * 0.3), (r1 * c, r1 * s_, H + b * 0.15 - 0.05 * t)]
+    for i in range(N): fs.append((2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1))
+    anhaengen([netz("bogen", vs, fs)], "fx_bogen", uv)
+    anhaengen([netz("geistring", *ring(1.0, 0.09, 0.22, 18)), netz("geistring2", *ring(0.7, 0.05, 0.12, 14))], "fx_geistring", uv)
+    kb = {0: (False, 1.0, 0), von - 1: (False, 1.0, math.degrees(w[von]))}
+    for f in range(von, bis + 1): kb[f] = (True, 1.0 if f < bis - 1 else 0.7, math.degrees(w[f]))
+    kb[bis + 1] = (False, 1.0, math.degrees(w[bis])); kb[n] = (False, 1.0, math.degrees(w[bis]))
+    schluessel("rundumschlag", "fx_bogen", kb)
+    T = int(json.load(open(os.environ["JSON"]))["aktionen"]["rundumschlag"]["mehr"]["treffer"]) if os.environ.get("JSON") else 20
+    schluessel("rundumschlag", "fx_geistring", {0: (False, 0.4, 0), T - 3: (False, 0.4, 0), T - 2: (True, 0.5, 0), T + 3: (True, 1.5, 30), T + 8: (True, 2.0, 50), T + 9: (False, 2.0, 50), n: (False, 0.4, 0)})
+    from bpy_extras import anim_utils
+    sprung = {von - 1, bis, T - 3, T + 8}
+    for fc in anim_utils.action_get_channelbag_for_slot(act, act.slots[0]).fcurves:
+        if "fx_" in fc.data_path:
+            for kp in fc.keyframe_points: kp.interpolation = "CONSTANT" if int(kp.co.x) in sprung or kp.co.x == 0 else "LINEAR"
 
 arm.animation_data.action = None
 for o in bpy.data.objects: o.select_set(o in (arm, k))
