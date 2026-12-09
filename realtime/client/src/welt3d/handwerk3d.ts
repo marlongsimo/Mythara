@@ -66,7 +66,7 @@ export class HandwerkWelt {
   constructor(private u: Umgebung) { addEventListener("ez-handwerk", (e) => this.nachricht((e as CustomEvent).detail)); }
   private get figur(): Werkzeugfigur | null { const f = this.u.figur as Partial<Werkzeugfigur> | null; return f && typeof f.beilHieb === "function" ? (f as Werkzeugfigur) : null; }
   private async werkbankLaden(S: Werkstatt) { this.laedt.add(S.id);
-    try { const g = await gltfLader().loadAsync(S.station === "schneidertisch" ? "../img/objekte3d/skilling/handwerk/schneidertisch.glb" : "../img/objekte3d/skilling/handwerk/werkbank.glb"), o = g.scene, box = new THREE.Box3().setFromObject(o), s = box.getSize(new THREE.Vector3());
+    try { const g = await gltfLader().loadAsync(S.station === "schneidertisch" ? "../img/objekte3d/schneidertisch.glb" : "../img/objekte3d/skilling/handwerk/werkbank.glb"), o = g.scene, box = new THREE.Box3().setFromObject(o), s = box.getSize(new THREE.Vector3());
       o.scale.setScalar(1.6 / Math.max(0.01, s.x, s.z)); o.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
       o.position.set(S.x, this.u.motor.hoehe(S.x, S.y), S.y); this.u.motor.szene.add(o); this.baenke.set(S.id, o);
     } catch (e) { console.warn("Handwerk: Werkbank oder Schneidertisch fehlt", e); } }
