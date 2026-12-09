@@ -8,6 +8,7 @@
  * Gemerkte Stelle: Spielerkonten melden mit „pos“ auch Weltfelder (wx, wy); beim Gehen (und alle zwei Minuten) speichert der Server sie
  * (rpg_echtzeit_position, Migration 039) und schickt sie beim nächsten Anmelden mit „ich“ (pos) zurück – auch auf einem anderen Gerät.
  */
+import { uebersetzen, istSprache, istVorlage, type Sprache } from "../../shared/sprache";
 import { spielerDeltaVon, sQuelle, type SQuelle, type SEintrag } from "../../shared/spielerdelta";
 import { weltZuordnungSetzen, WELT_HIER, weltVonNutzer } from "./weltzuordnung";
 import { teilAn, weltVonKennung, etappenIn } from "../../shared/etappen";
@@ -175,7 +176,11 @@ const MAX_WELT = Number(process.env.MAX_WELT || 150); /* so viele gleichzeitig i
 const zahl = (v: unknown, max = 20000) => typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= max;
 /** Chattext säubern: keine Steuerzeichen, keine spitzen Klammern, höchstens 160 Zeichen */
 export const saeubern = (t: unknown): string => String(t ?? "").replace(/[\u0000-\u001f\u007f-\u009f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 160);
-const senden = (s: Spieler, m: object): boolean => { if (s.ws.readyState === WebSocket.OPEN && s.ws.bufferedAmount < 262144) { s.ws.send(JSON.stringify(m)); return true; } return false; };
+/* Sprache je Verbindung (Deutsch als Schlüssel, shared/sprache): der Browser nennt sie in der Anmeldung; ohne Angabe bleibt es Deutsch */
+const sprachen = new WeakMap<WebSocket, Sprache>();
+/** Chat-Texte werden hier in die Sprache des Empfängers gesetzt; ein Text kann auch eine Vorlage mit Werten sein */
+function inSprache(m: object, sp: Sprache): object { const c = m as { t?: string; text?: unknown }; if (c.t !== "chat" || (typeof c.text !== "string" && !istVorlage(c.text))) return m; return { ...c, text: istVorlage(c.text) ? uebersetzen(c.text.__t, sp, c.text.w) : uebersetzen(c.text as string, sp) }; }
+const senden = (s: Spieler, m: object): boolean => { if (s.ws.readyState === WebSocket.OPEN && s.ws.bufferedAmount < 262144) { s.ws.send(JSON.stringify(inSprache(m, sprachen.get(s.ws) || "de"))); return true; } return false; };
 /** Verbindungen, die die Spielerliste als Änderung wollen (?sd=1); stand = was ihnen zuletzt gesendet wurde (null = nächstes Mal Grundstand). Notschalter: SPIELERD=aus */
 const SD = new WeakMap<WebSocket, { stand: Map<number, Map<string, string>> | null; online?: number }>();
 /** Ein Konto spielt nur auf einem Gerät: siehe sitz.ts (Kontosperre) */
@@ -210,7 +215,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
     const jetzt = Date.now(); if (jetzt - fenster > 1000) { fenster = jetzt; n = 0; } if (++n > 30) return; /* Schutz vor Überflutung */
     let e: { wahl?: unknown; alle?: unknown; platzhalter?: unknown; typ?: string; ziel?: string; rezept?: string; tab?: unknown; fach?: unknown; j?: unknown; nach?: unknown; laden?: string; g?: string; anName?: string; namen?: unknown; ort?: unknown; geraet?: string; wieder?: boolean; n?: string; menge?: unknown; was?: string; angenommen?: boolean; t?: string; token?: string; held?: string; aussehen?: unknown; raum?: string; x?: number; y?: number; wx?: number; wy?: number; b?: number; l?: number; lp?: number; max?: number; kanal?: string; text?: string; an?: number; tat?: string; i?: number; platz?: string; id?: number; ids?: number[]; npc?: string; a?: string };
     try { e = JSON.parse(String(roh)); } catch { return; }
-    if (!s) { if (e.t !== "anmeldung") return;
+    if (!s) { if (e.t !== "anmeldung") return; if (istSprache((e as { sprache?: unknown }).sprache)) sprachen.set(ws, (e as { sprache: Sprache }).sprache);
       if (anmeldungZu()) { try { ws.send(JSON.stringify(updateStand())); ws.close(4503, "update"); } catch { /* zu */ } return; } /* #209: der Live-Gang läuft – erst mit dem neuen Stand wieder anmelden */
       if (!e.token) { /* Gast: sichtbar mit selbst gewähltem Helden, ohne Stufe, ohne Chat und ohne Speichern */
         if (!gaesteErlaubt(process.env.GAESTE)) { try { ws.send(JSON.stringify({ t: "gast_aus", text: GAESTE_TEXT })); ws.close(GAESTE_CODE, "gaeste aus"); } catch { /* zu */ } return; } /* Schalter Gastzugang (shared/gaeste.ts) */

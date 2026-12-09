@@ -11,6 +11,7 @@ import { dropsAn, dropsSetzen, daecherAus, daecherAusSetzen } from "./skills";
 import { musikAus, musikAusSetzen } from "./musik";
 import { grafikStufe, GRAFIK_SCHLUESSEL, GRAFIK_NUR_FLUESSIG, type Grafik } from "./welt3d/motor";
 import { eigenesLevel } from "./skills";
+import { t as ue, uebersetzen, sprache, spracheSetzen, type Sprache } from "../../shared/sprache";
 import { profilZeigen } from "./held";
 import { HELDEN, stufeAusEp, EP_BIS, STUFE_MAX } from "../../shared/config";
 import { KARTEN, KAMPFFOLGE, ORTREIHE } from "../../shared/karten";
@@ -177,25 +178,27 @@ export function menueTafel(zu: () => void) {
   const f = $("#ez-konto"); f.hidden = false; const n = kontoName();
   const schliessen = () => { removeEventListener("keydown", esc, true); f.hidden = true; f.innerHTML = ""; zu(); };
   const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); schliessen(); } }; addEventListener("keydown", esc, true);
-  f.innerHTML = `<div class="tafel menue"><i class="ecke a"></i><i class="ecke b"></i><i class="ecke c"></i><i class="ecke d"></i><button type="button" class="schliessen" data-t="zu" aria-label="Schließen">✕</button>
-    <h2>Einstellungen</h2><div class="zier"></div>
+  f.innerHTML = `<div class="tafel menue"><i class="ecke a"></i><i class="ecke b"></i><i class="ecke c"></i><i class="ecke d"></i><button type="button" class="schliessen" data-t="zu" aria-label="${ue("Schließen")}">✕</button>
+    <h2>${ue("Einstellungen")}</h2><div class="zier"></div>
     <div class="espalten"><div class="einst">
-      <button type="button" data-t="drops" class="schalter${dropsAn() ? " an" : ""}" role="switch" aria-checked="${dropsAn()}"><span>XP-Drops anzeigen</span><i class="regler"></i></button>
-      <button type="button" data-t="daecher" class="schalter${daecherAus() ? " an" : ""}" role="switch" aria-checked="${daecherAus()}"><span>Dächer immer ausblenden</span><i class="regler"></i></button>
-      <button type="button" data-t="musik" class="schalter${musikAus() ? "" : " an"}" role="switch" aria-checked="${!musikAus()}"><span>Musik</span><i class="regler"></i></button>
-      <button type="button" data-t="fx" class="schalter${(lies("ez_fx_aus") === "1") ? "" : " an"}" role="switch" aria-checked="${!(lies("ez_fx_aus") === "1")}"><span>Kampfeffekte (Partikel)</span><i class="regler"></i></button>
-      <button type="button" data-t="wackeln" class="schalter${(lies("ez_wackeln_aus") === "1") ? "" : " an"}" role="switch" aria-checked="${!(lies("ez_wackeln_aus") === "1")}"><span>Kamerawackeln</span><i class="regler"></i></button>
+      <button type="button" data-t="drops" class="schalter${dropsAn() ? " an" : ""}" role="switch" aria-checked="${dropsAn()}"><span>${ue("XP-Drops anzeigen")}</span><i class="regler"></i></button>
+      <button type="button" data-t="daecher" class="schalter${daecherAus() ? " an" : ""}" role="switch" aria-checked="${daecherAus()}"><span>${ue("Dächer immer ausblenden")}</span><i class="regler"></i></button>
+      <button type="button" data-t="musik" class="schalter${musikAus() ? "" : " an"}" role="switch" aria-checked="${!musikAus()}"><span>${ue("Musik")}</span><i class="regler"></i></button>
+      <button type="button" data-t="fx" class="schalter${(lies("ez_fx_aus") === "1") ? "" : " an"}" role="switch" aria-checked="${!(lies("ez_fx_aus") === "1")}"><span>${ue("Kampfeffekte (Partikel)")}</span><i class="regler"></i></button>
+      <button type="button" data-t="wackeln" class="schalter${(lies("ez_wackeln_aus") === "1") ? "" : " an"}" role="switch" aria-checked="${!(lies("ez_wackeln_aus") === "1")}"><span>${ue("Kamerawackeln")}</span><i class="regler"></i></button>
       <button type="button" data-t="grafik" class="schalter${grafikStufe() === "scharf" ? " an" : ""}" role="switch" aria-checked="${grafikStufe() === "scharf"}"${GRAFIK_NUR_FLUESSIG ? ' disabled title="Auf Mobilgeräten nur flüssig"' : ""}><span>Grafik <small>${grafikStufe() === "scharf" ? "scharf" : GRAFIK_NUR_FLUESSIG ? "flüssig (Mobilgerät)" : "flüssig"}</small></span><i class="regler"></i></button>
       <p class="ehinweis" hidden>Figurenbilder wechseln nach dem Neuladen.</p>
     </div><div class="erechts">
-    <button type="button" class="weltknopf" data-t="welt"><span>Welt</span><b>${(WELTEN.find((W) => W.id === aktuelleWelt()) || WELTEN[0]).name}</b><i>›</i></button>
-    <button type="button" class="weltknopf" data-t="bilder"><span>Bilder prüfen</span><b></b><i>›</i></button>
-    <button type="button" class="weltknopf" data-t="blockiert"><span>Blockierte Spieler</span><b>${blockierteNamen().length}</b><i>›</i></button>
-    <button type="button" class="weltknopf fehlerknopf" data-t="fehler"${n ? "" : " disabled"}><span>Fehler melden</span><b>${n ? "" : "Nur mit Konto"}</b><i>›</i></button>
-    ${n ? `<button type="button" class="abmelden" data-t="ab">Abmelden <small>${n}</small></button>` : `<button type="button" class="abmelden" data-t="hin">Anmelden</button>`}</div></div>
-    <p class="klein">Riftmere · <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a> · <a href="impressum.html" target="_blank" rel="noopener">Impressum</a></p></div>`;
+    <div class="sprachzeile"><span>${ue("Sprache")}</span><button type="button" data-t="sprache" data-s="de" class="${sprache() === "de" ? "an" : ""}">Deutsch</button><button type="button" data-t="sprache" data-s="en" class="${sprache() === "en" ? "an" : ""}">English</button></div>
+    <button type="button" class="weltknopf" data-t="welt"><span>${ue("Welt")}</span><b>${(WELTEN.find((W) => W.id === aktuelleWelt()) || WELTEN[0]).name}</b><i>›</i></button>
+    <button type="button" class="weltknopf" data-t="bilder"><span>${ue("Bilder prüfen")}</span><b></b><i>›</i></button>
+    <button type="button" class="weltknopf" data-t="blockiert"><span>${ue("Blockierte Spieler")}</span><b>${blockierteNamen().length}</b><i>›</i></button>
+    <button type="button" class="weltknopf fehlerknopf" data-t="fehler"${n ? "" : " disabled"}><span>${ue("Fehler melden")}</span><b>${n ? "" : ue("Nur mit Konto")}</b><i>›</i></button>
+    ${n ? `<button type="button" class="abmelden" data-t="ab">${ue("Abmelden")} <small>${n}</small></button>` : `<button type="button" class="abmelden" data-t="hin">${ue("Anmelden")}</button>`}</div></div>
+    <p class="klein">Riftmere · <a href="datenschutz.html" target="_blank" rel="noopener">${ue("Datenschutz")}</a> · <a href="impressum.html" target="_blank" rel="noopener">${ue("Impressum")}</a></p></div>`;
   f.onpointerdown = (e) => e.stopPropagation(); f.onkeydown = (e) => e.stopPropagation(); f.onkeyup = (e) => e.stopPropagation();
   f.onclick = (e) => { const t = (e.target as HTMLElement).closest("[data-t]") as HTMLElement | null; if (e.target === f) { schliessen(); return; } if (!t) return; const w = t.dataset.t;
+    if (w === "sprache") { const neu = t.dataset.s as Sprache; if (neu === sprache()) return; spracheSetzen(neu); const h = f.querySelector<HTMLElement>(".ehinweis"); if (h) { h.hidden = false; h.textContent = uebersetzen("Das Spiel lädt neu.", neu); } setTimeout(() => location.reload(), 700); return; } /* Sprachwechsel = Neuladen */
     if (w === "welt") { weltenFenster(f.querySelector(".tafel") as HTMLElement); return; }
     if (w === "bilder") { const r = bilderPruefen(); (t.querySelector("b") as HTMLElement).textContent = `${r.ok} ok · ${r.fehler} Fehler · ${r.offen} offen`;
       let p = f.querySelector<HTMLElement>(".bilderbericht"); if (!p) { p = document.createElement("p"); p.className = "klein bilderbericht"; t.after(p); }
