@@ -1,5 +1,7 @@
 # Mythara – Spielüberblick
 
+**Das PDF ist seit 09.12. entfernt (veraltet, alter Stand in der git-Historie, siehe `doku/veraltete-pdfs.md`). Das Skript passt nicht mehr zum heutigen Spielcode.**
+
 `Mythara-Spielueberblick.pdf`: Spielprinzip, Kampfsystem (Kurzfassung v4), Weltkarte mit Figuren/Händlern/Gegnern, Gegner, Quests, Händler und alle Gegenstände.
 Alle Zahlen kommen aus dem Spielcode.
 

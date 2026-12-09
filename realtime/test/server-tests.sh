@@ -97,6 +97,8 @@ TESTS=(
   inhalt-phase10
   bosse-116
   rucksack-voll
+  quest-umrechnung
+  questumbau
   admin-bosskammern
   gegner-hoehe
   boss-quest-machbar
@@ -136,7 +138,7 @@ TESTS=(
   bildzeit
   jagd
   sammelbuch
-  aggro-osrs
+  aggro
   gruender
   reise-pause
   schmuck
@@ -188,8 +190,8 @@ TESTS=(
   spezial
   nischenwaffen
   weltzustand
-  osrs-gleiten
-  osrs-takt
+  takt-gleiten
+  spieltakt
   tod-admin-welt
   tod-welten
   gegner-vorbereitet

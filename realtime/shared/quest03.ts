@@ -20,7 +20,7 @@ const SPLITTER = ["Niemand weiß genau, woher sie kommen. Sie fielen in der Nach
   "Die kleinen, mit denen ihr beim Bäcker zahlt, sind taub – erloschen, da ist nichts mehr drin. Aber die glühenden, die frisch in der Erde liegen … von denen halt dich fern, wenn du nicht weißt, was du tust."];
 
 export const QUEST3: QuestDef = {
-  id: Q3, titel: "Der Säbel des Waldgottes", ort: "Einführung in die Berufe · Nordwald", geber: "foerster",
+  id: Q3, titel: "Der Säbel des Waldgottes", ort: "Nordwald", geber: "foerster",
   start: "Sprich mit Förster Hartwig am Waldweg, gleich westlich der Waldmark, wo der Nordwald beginnt.",
   logNeu: "Förster Hartwig steht am Waldweg, gleich westlich der Waldmark, wo der Nordwald beginnt. Er sucht jemanden, der ihm hilft.",
   logFertig: "Du hast den Waldsäbel geschmiedet. Er trifft, was die Splitter verändert haben, härter – Waldgolems und Mooshocker.",

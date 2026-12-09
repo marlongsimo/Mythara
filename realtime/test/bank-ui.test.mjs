@@ -1,6 +1,6 @@
 /* Bank im Spiel (Browser, echter Spielserver, nachgebildete Supabase; Grundgerüst aus inventar-ui.test.mjs): In der Bank der Waldmark stehen zwei Bankmitarbeiter
    hinter den Schaltern (und einer in Weidenhain). Schalter antippen → Bankfenster; im Rucksack antippen = einzahlen (Menge 1 bzw. „Alle“), in der Bank = abheben (5);
-   Bankmitarbeiter antippen → Gespräch wie in OSRS → „Ich möchte auf mein Bankkonto zugreifen“ öffnet die Bank. Aufruf: node test/bank-ui.test.mjs (BILD=pfad/ für Fotos) */
+   Bankmitarbeiter antippen → Gespräch → „Ich möchte auf mein Bankkonto zugreifen“ öffnet die Bank. Aufruf: node test/bank-ui.test.mjs (BILD=pfad/ für Fotos) */
 import { createRequire } from "node:module"; import { createServer } from "node:http"; import { spawn } from "node:child_process";
 const require = createRequire(import.meta.url), { chromium } = require("playwright");
 let fehler = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) fehler++; };
@@ -75,7 +75,7 @@ try {
   check(await inBank(anna, "splitter") === 1 && await imRucksack(anna, "splitter") === 11, "Menge 1: ein Splitter eingezahlt (Rucksack 11)");
   await anna.click('.tafel.bank .bmenge[data-m="alle"]'); await anna.click('.tafel.bank .brucksack .bfach[data-g="splitter"]'); await anna.waitForTimeout(800);
   check(await inBank(anna, "splitter") === 12 && await imRucksack(anna, "splitter") === 0, "Menge „Alle“: alle Splitter in der Bank (12)");
-  check(await anna.evaluate(() => (document.querySelector('.tafel.bank .braster .bfach[data-g="splitter"] b') || {}).textContent === "12"), "Im Bankraster steht die Menge (12, gelb wie in OSRS)");
+  check(await anna.evaluate(() => (document.querySelector('.tafel.bank .braster .bfach[data-g="splitter"] b') || {}).textContent === "12"), "Im Bankraster steht die Menge (12, gelb)");
   /* Reiter: Splitter per Rechtsklick „In neuen Reiter“ – oben erscheint Reiter 1 mit dem Bild der Splitter */
   await anna.click('.tafel.bank .braster .bfach[data-g="splitter"]', { button: "right" }); await anna.click('.ez-aktionen button:has-text("In neuen Reiter")');
   check(await anna.waitForSelector('.tafel.bank .breiter .breit[data-r="1"] :is(canvas,img.dbild)', { timeout: 10000 }).then(() => true).catch(() => false), "Bank-Reiter: „In neuen Reiter“ legt Reiter 1 an (mit Bild)");
@@ -111,7 +111,7 @@ try {
   check(await imRucksack(anna, "ritterschwert") === 1, "Über das Menü abgehoben: Schwert wieder im Rucksack");
   await anna.keyboard.press("Escape"); await anna.waitForTimeout(300); if (await anna.$("#ez-konto .tafel.bank")) { await anna.keyboard.press("Escape"); await anna.waitForTimeout(300); }
   check(!(await anna.$("#ez-konto .tafel.bank")), "Bankfenster mit Escape geschlossen");
-  /* Bankmitarbeiter antippen → Gespräch wie in OSRS */
+  /* Bankmitarbeiter antippen → Gespräch */
   { const q = await schirm(anna, 6479.4, 6427.3, 1.3); await anna.mouse.click(q.x, q.y); }
   await anna.waitForFunction(() => { const t = (document.getElementById("ez-gespraech") || {}).textContent || ""; window.__gesehen = (window.__gesehen || "") + " ¦ " + t; return /Wie kann ich dir helfen|Bankkonto zugreifen/.test(t); }, null, { timeout: 45000, polling: 100 }).catch(() => {});
   if (process.env.DEBUG) console.log("DEBUG3", (await anna.evaluate(() => (window.__gesehen || "").slice(-600))));

@@ -11,7 +11,7 @@ let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); i
 const A = "00000000-0000-0000-0000-00000000f001", B = "00000000-0000-0000-0000-00000000f002", C = "00000000-0000-0000-0000-00000000f003", D = "00000000-0000-0000-0000-00000000f004", E = "00000000-0000-0000-0000-00000000f005";
 const TA = "tok_fred_" + "x".repeat(30), TB = "tok_gina_" + "x".repeat(30), TC = "tok_hugo_" + "x".repeat(30), TD = "tok_ida__" + "x".repeat(30), TE = "tok_jule_" + "x".repeat(30);
 const NUTZER = { [TA]: A, [TB]: B, [TC]: C, [TD]: D, [TE]: E }, NAME = { [A]: "Fred", [B]: "Gina", [C]: "Hugo", [D]: "Ida", [E]: "Jule" };
-const roh = () => ({ geschlecht: "mann", frisur: "kurz", bart: "ohne", haarfarbe: "braun", hautfarbe: "hell", waffe: "schwert", skill_lp: 0, lp_stand: null, quests: { die_gesperrte_strasse: { s: "fertig" } } });
+const roh = () => ({ geschlecht: "mann", frisur: "kurz", bart: "ohne", haarfarbe: "braun", hautfarbe: "hell", waffe: "schwert", skill_lp: 0, lp_stand: null, quests: { die_gesperrte_strasse: { s: "fertig" }, osthof_die_muehle_steht_still: { s: "fertig" } } });
 const MERKER = ["schmieden"], BALD = Date.now() + 120_000;
 const roheFische = (n) => Array.from({ length: n }, () => "fisch_bachling_roh");
 const HELD = {
@@ -151,7 +151,7 @@ try {
   r = await essen(fred, "fisch_bachling_gebraten"); check(r && /voll/.test(r.text || ""), "Gebratener Fisch bei vollem Leben bleibt im Rucksack");
 
   console.log("Quest „Schilf und Schnur“");
-  { const Q = QUESTS.find((q) => q.id === "weidenhain_schilf_und_schnur"), L = Q.figuren[0]; check(Boolean(Q), "Die Quest ist im Spiel (shared/quests.ts)");
+  { const Q = QUESTS.find((q) => q.id === "schilfsee_der_alte_hecht"), L = Q.figuren[0]; check(Boolean(Q), "Die Quest ist im Spiel (shared/quests.ts)");
     await stelle(ida, L.x + 1, L.y); let d = await rede(ida, "lambert"); check(d && d.dialog && d.dialog.antworten.some((a) => a.id === "annehmen"), "Lambert bietet die Quest an");
     await sag(ida, "lambert", "annehmen"); await schlaf(500); check(stand(ida, Q).phase === "laeuft" && anzahl(ida, "angelrute") === 1, "Angenommen – Lambert gibt seine alte Angelrute");
     await sag(ida, "lambert", "rute"); await schlaf(300); check(anzahl(ida, "angelrute") === 1, "Eine zweite Rute gibt es nicht");
@@ -163,9 +163,10 @@ try {
     for (let i = 0; i < 6 && !anzahl(ida, "fisch_bachling_gebraten"); i++) await herstellen(ida, ...FEUER, "fisch_bachling_gebraten");
     check(anzahl(ida, "fisch_bachling_gebraten") === 1 && QB.erledigt(Q, ida.b[Q.id], "braten"), `Ein Bachling gebraten (verbrannte zählen nicht: ${anzahl(ida, "fisch_bachling_verbrannt")})`);
     await stelle(ida, L.x + 1, L.y); await rede(ida, "lambert"); await sag(ida, "lambert", "abgeben"); await schlaf(800);
-    const ab = ABSCHLUSS.find((a) => a.p_user === D && a.p_quest === Q.id);
-    check(ida.b[Q.id] === "fertig" && ab && ab.p_punkte === 1 && anzahl(ida, "wurm") >= 20 && anzahl(ida, "fisch_bachling_gebraten") === 0, `Fertig: 1 Questpunkt, 20 Würmer (${anzahl(ida, "wurm")})`);
-    check(((ida.inv.berufe || {}).fischen || 0) >= 250 + 60 && ((ida.inv.berufe || {}).kochen || 0) >= 120 + 30, `Lohn: Fischen- und Kochen-XP (${(ida.inv.berufe || {}).fischen} / ${(ida.inv.berufe || {}).kochen})`); }
+    /* Questumbau 09.12.: „Der alte Hecht“ gehört jetzt dazu – Lambert kostet (Schritt kosten), gibt 20 Würmer und schickt zu Ebba an den Schilfsee */
+    check(stand(ida, Q).phase === "laeuft" && QB.erledigt(Q, ida.b[Q.id], "kosten") && anzahl(ida, "wurm") >= 20 && anzahl(ida, "fisch_bachling_gebraten") === 0, `Lambert kostet: 20 Würmer (${anzahl(ida, "wurm")}), weiter zum Schilfsee`);
+    { const d = await rede(ida, "lambert"); check(/Ebba/.test(JSON.stringify(d || {})), "Lambert schickt dich zu Ebba Ried"); }
+    check(Q.figuren.some((x) => x.id === "ebba") && Q.abgabe === "ebba" && Q.punkte === 2, "Abgabe bei Ebba am Schilfsee, 2 Questpunkte"); }
 
   console.log("Quest „Die Taverne öffnet“");
   { const Q = QUESTS.find((q) => q.id === "waldmark_die_taverne_oeffnet"), H = Q.figuren[0], TK = [6428.5, 6426];

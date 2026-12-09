@@ -1,6 +1,6 @@
 /*
  * Mythara – die Bankmitarbeiter (shared/bank.ts): je einer hinter den beiden Schaltern der Bank der Waldmark und einer im Schalterhäuschen von Weidenhain.
- * Wie in OSRS: kurz antippen = hingehen und reden („Ich möchte auf mein Bankkonto zugreifen“ öffnet die Bank), lange drücken / Rechtsklick dazu „Bank“ = gleich öffnen.
+ * kurz antippen = hingehen und reden („Ich möchte auf mein Bankkonto zugreifen“ öffnet die Bank), lange drücken / Rechtsklick dazu „Bank“ = gleich öffnen.
  * Den Schalter selbst antippen öffnet die Bank direkt (spielwelt.ts, Interaktionen „bankschalter…“).
  */
 import { BANKIERS, Bankier, BANKSCHALTER, BANK_GRUSS, BANK_ANTWORTEN, BANK_ORT, BANK_TSCHUESS } from "../../../shared/bank";
@@ -14,7 +14,7 @@ interface Umgebung { motor: Welt3D; ort: { x: number; y: number } }
 interface Figur { b: Bankier; npc: Npc3D; nm: HTMLElement }
 const vorname = (b: Bankier) => b.name.split(" ")[0];
 const bankName = (b: Bankier) => b.bank || (b.ort === "weidenhain" ? "Bankschalter Weidenhain" : "Bank der Waldmark");
-/** Gespräch mit dem Bankmitarbeiter (wie OSRS): Gruß, dann „Konto“, „Was ist das hier?“ oder „Nichts, danke“ */
+/** Gespräch mit dem Bankmitarbeiter: Gruß, dann „Konto“, „Was ist das hier?“ oder „Nichts, danke“ */
 export function bankierReden(b: Bankier): void {
   const antworten = BANK_ANTWORTEN.map((a) => ({ ...a }));
   lokalesGespraech(b.name, [{ wer: b.name, text: BANK_GRUSS }], antworten, (id) => {

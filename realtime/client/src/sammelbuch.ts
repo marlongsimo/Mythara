@@ -1,5 +1,5 @@
 /*
- * Riftmere – das Sammelbuch (Entscheidungen des Nutzers 02.12.: wie das Collection Log in OSRS; Daten: Systeme, shared/sammelbuch.ts, Migration 058).
+ * Riftmere – das Sammelbuch (Entscheidungen des Nutzers 02.12.: Sammlung aller Funde; Daten: Systeme, shared/sammelbuch.ts, Migration 058).
  *  – Großes Fenster in der Mitte: oben Gesamtfortschritt und Reiter (Bosse · Gegner · Quests · Pets), links die Seiten mit „hat / von“,
  *    rechts die Plätze als Raster. Gesammeltes in Farbe, Fehlendes grau mit lesbarem Namen. Antippen zeigt unten Datum und Anzahl.
  *  – Boss-Seiten zeigen oben Siege, Bestzeit und den ersten Sieg. Altbestand (am: null): „schon vorher besessen“.

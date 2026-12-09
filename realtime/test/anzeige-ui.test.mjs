@@ -1,4 +1,4 @@
-/* Anzeige im Spiel (25.11.2026): Gegner-Level in OSRS-Farben, Aktionstext oben mittig („Angreifen: Bandit“, „Fällen: Eiche“), Menü-Schalter „Dächer immer ausblenden“.
+/* Anzeige im Spiel (25.11.2026): Gegner-Level in Schwierigkeitsfarben, Aktionstext oben mittig („Angreifen: Bandit“, „Fällen: Eiche“), Menü-Schalter „Dächer immer ausblenden“.
    Aufruf: node test/anzeige-ui.test.mjs (BILD=pfad/ für Fotos). Gerüst aus quest03-ui.test.mjs (Quest 03 im Spiel, Gerüst aus holz-ui.test.mjs): Anna im Nordwald zwischen Förster Hartwig, dem Baum des Waldgottes und dem Waldstein.
    Förster sichtbar mit „!“ (Quest verfolgt), Antippen → „Mit Hartwig sprechen“, Baum und Stein stehen da. Aufruf: node test/quest03-ui.test.mjs (BILD=pfad/ für Fotos)
    Herkunft des Gerüsts: Holzfällerei im Spiel (Browser, echter Spielserver, nachgebildete Supabase; Grundgerüst aus bank-ui.test.mjs): Anna steht auf der Lichtung südlich der Waldmark,

@@ -1,11 +1,11 @@
-/* Mythara – Sprint (shared/sprint.ts): 2 Felder je Tick, Verbrauch und Erholung nach der OSRS-Formel der Laufenergie mit Geschick statt Agility, Tick 0,5 s,
+/* Mythara – Sprint (shared/sprint.ts): 2 Felder je Tick, Verbrauch und Erholung nach der Grundformel der Laufenergie mit Geschick, Tick 0,5 s,
    Erholung erst nach 1,5 s, Neustart ab 20 %. Aufruf: node test/sprint.test.mjs */
 import { build } from "esbuild"; import { fileURLToPath } from "node:url"; import path from "node:path"; import fs from "node:fs";
 const HIER = path.dirname(fileURLToPath(import.meta.url)), AUS = path.join(HIER, ".sprint.gebaut.mjs");
 await build({ entryPoints: [path.join(HIER, "..", "shared", "sprint.ts")], bundle: true, platform: "node", format: "esm", outfile: AUS, logLevel: "error" }); const S = await import(AUS); fs.unlinkSync(AUS);
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
 const nah = (a, b, e = 1e-9) => Math.abs(a - b) < e;
-check(nah(S.verbrauchJeTick(1), 67 * (1 - 1 / 300)) && nah(S.verbrauchJeTick(99), 67 * (1 - 99 / 300)), "Verbrauch je Tick = 67 × (1 − Geschick ÷ 300) (OSRS-Formel ohne Gewicht)");
+check(nah(S.verbrauchJeTick(1), 67 * (1 - 1 / 300)) && nah(S.verbrauchJeTick(99), 67 * (1 - 99 / 300)), "Verbrauch je Tick = 67 × (1 − Geschick ÷ 300) (Grundformel ohne Gewicht)");
 check(nah(S.erholungJeTick(1), 1 / 6 + 8) && nah(S.erholungJeTick(99), 99 / 6 + 8), "Erholung je Tick = Geschick ÷ 6 + 8");
 const lauf = (L) => { const a = new S.Ausdauer(); a.umschalten(); let t = 0; while (a.an && t < 1000) { a.schritt(0.5, true, L); t += 0.5; } return t; };
 check(lauf(1) === 75 && lauf(99) === 111.5, `Sprintdauer: Geschick 1 ${lauf(1)} s, Geschick 50 ${lauf(50)} s, Geschick 99 ${lauf(99)} s (99 sprintet ~49 % länger)`);

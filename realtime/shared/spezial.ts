@@ -1,6 +1,6 @@
 /*
  * Riftmere – Spezialangriff (Etappe 1, KANON „Skilling-Bosse – Beute im Detail“).
- * Energie 0–100 %, +10 % alle 30 s (wie OSRS: 50 Ticks à 0,6 s). Der Knopf markiert den nächsten regulären Angriff der Waffe;
+ * Energie 0–100 %, +10 % alle 30 s (50 Ticks à 0,6 s). Der Knopf markiert den nächsten regulären Angriff der Waffe;
  * der kostet dann 50 % Energie (und wie jeder Angriff mit geladener Waffe eine Ladung, auch bei Fehlschlag) und zählt mit Trefferwert × 1,15.
  * Nur Waffen mit `spezial` (gegenstaende.ts) und nur geladen (Aufladen am Bindestein ab Splitterbinden SPEZ_LADEN_AB).
  * Schalter: Etappe 1 je Welt (shared/etappen.ts); der Server setzt Sim.spezialAn je Zone.

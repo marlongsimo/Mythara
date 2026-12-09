@@ -30,7 +30,7 @@ export const LICHTERHUETER = {
       "Willkommen an der Grotte. Ich bin Liam. Die Leute sagen ‚der Weise‘. Ich sag, ich bin nur alt genug, um zuzuhören."],
     erklaerung: ["Drinnen entstehen Lichter über dem Wasser. Sammel sie ein, bevor sie verlöschen – sie warten nicht lange.",
       "Dann zum Bindestein, der gerade leuchtet. Bleib dort stehen, und die Lichter werden zu Kristallen. Der Stein wandert, also halt die Augen offen.",
-      "Die Kristalle bringst du zu den Laternen. Jede Laterne wird langsam dunkel; ein Kristall macht sie wieder hell. Und wenn ein Irrwisch an einer zehrt: antippen, dann flieht er.",
+      "Die Kristalle bringst du zu den Laternen. Jede Laterne wird langsam dunkel; ein Kristall macht sie wieder hell. Und wenn ein Irrwisch an einer zehrt: schlag nach ihm, dann flieht er.",
       "Brennt am Ende noch eine Laterne, war es ein guter Durchgang. Dann gibt es Lichtmarken, und an der Kiste hier draußen vielleicht noch mehr."],
     lore: ["Als der Seelenstern zerbrach, verloren die Toten ihren Weg nach Hause. Manche irren seither übers Moor. Die Müdesten finden hierher.",
       "Wer ein Licht bindet, nimmt ihm nichts. Er trägt es ein Stück weiter. In die Laterne, in den Wegstein, in eine Klinge – jeder Schritt bringt es näher an die Ruhe.",

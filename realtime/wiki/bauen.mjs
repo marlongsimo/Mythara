@@ -111,7 +111,7 @@ for (const [id, M] of Object.entries(D.MONSTER)) { if (M.unsichtbar) continue;
   /* Fundorte: Kampfgebiete (WELTKAMPF) und Instanzen der Bosse (bosse.ts INSTANZEN – Name des Gebiets der Instanz) */
   const orte = [...new Set([...(D.WELTKAMPF || []).filter((z) => (z.lager || []).some((l) => l.art === id)).map((z) => z.name),
     ...(D.INSTANZEN || []).filter((I) => (I.gegner || []).some((x) => x.art === id)).map((I) => gebietVonRegion(I.id) || I.name)])].map((name) => ({ name }));
-  /* Aggro wie in OSRS (Systeme, config.ts aggroBisStufe: 0 = nie, Infinity = immer); fehlt die Funktion noch, die alte Angabe */
+  /* Aggro (Systeme, config.ts aggroBisStufe: 0 = nie, Infinity = immer); fehlt die Funktion noch, die alte Angabe */
   const bis = typeof D.CFG.aggroBisStufe === "function" ? D.CFG.aggroBisStufe(id) : null;
   const qN = M.aggressivNach && D.QUESTS.find((q) => JSON.stringify(q).includes(`"${M.aggressivNach.schalter}"`));
   const aggro = M.aggressivNach ? `Greift nicht von selbst an – nach der Quest${qN ? ` „${qN.titel}“` : ""} aber jeden in der Nähe.` : bis === null ? (M.aggressiv === false ? "Greift nicht von selbst an." : "Greift von selbst an.")

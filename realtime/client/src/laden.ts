@@ -5,6 +5,7 @@
 import { LAEDEN, LadenId, WAEHRUNG, ankaufPreis } from "../../shared/laeden";
 import { GEGENSTAENDE, SELTENHEITEN, RUCKSACK_PLAETZE } from "../../shared/gegenstaende";
 import { tafelZeigen, chatSystem } from "./welt";
+import { tippEinmal } from "./einsteigertipps";
 import { inventar, kaufenBitten, verkaufenBitten } from "./inventar";
 import { gegenstandMalen, gegenstandUntersuchen } from "./rahmen";
 import { aktionsMenue, langDruecken } from "./aktionsmenue";
@@ -26,7 +27,7 @@ function verkaufen(id: LadenId, i: number, n: number | "x"): void {
   if (!verkaufenBitten(id, i, n)) chatSystem("Verkaufen geht mit Konto (Menü → Anmelden)."); }
 /** Den Laden in der Bildschirmmitte zeigen */
 export function ladenZeigen(id: LadenId): void {
-  const L = LAEDEN[id]; offen = id; let aus = () => { /* abmelden */ };
+  tippEinmal("laden"); const L = LAEDEN[id]; offen = id; let aus = () => { /* abmelden */ };
   const vorname = L.haendler.split(" ")[0];
   const f = tafelZeigen("laden", `<h2>${esc(L.name)}</h2><p class="lspruch">${esc(L.spruch)}</p><div class="zier"></div>
     <div class="lkopf"><span>${esc(L.haendler)}</span><b class="lgeld">◆ <i>${geld()}</i> Splitter</b></div>

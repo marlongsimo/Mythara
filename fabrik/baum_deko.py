@@ -1,4 +1,4 @@
-"""Mythara Fabrik – Deko-Bäume und -Büsche im Stil von OSRS (80–120 Dreiecke): grobe Kuppel-/Kegelkronen mit unruhigem Rand, Wurzelansatz am Stamm,
+"""Mythara Fabrik – Deko-Bäume und -Büsche im kantigen Low-Poly-Stil (80–120 Dreiecke): grobe Kuppel-/Kegelkronen mit unruhigem Rand, Wurzelansatz am Stamm,
 das Blattwerk steckt in einer gesprenkelten 128-px-Textur (hart gefiltert, wie dort).
 
   <blender-python> fabrik/baum_deko.py -- <zielordner> [<vorschau.png>]

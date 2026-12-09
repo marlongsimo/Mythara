@@ -7,7 +7,7 @@
 #   /opt/riftmere/welten/<welt>/server.js   – gebauter Server (eine Datei, kommt vom Workflow)
 #   /etc/riftmere/<welt>.env                 – Umgebung je Welt (PORT, Supabase …, vom Workflow, nur root/riftmere lesbar)
 #   rift@<welt>.service                      – ein Node-Prozess je Welt (riftmere1 → Port 8787, admin → 8788)
-#   Caddy: https://welt.riftmere.de/r1 → 8787, /admin → 8788, /vorschau → 8789 (Testwelt, z. B. OSRS-Takt; nur per ?server=) (WSS, Zertifikat automatisch)
+#   Caddy: https://welt.riftmere.de/r1 → 8787, /admin → 8788, /vorschau → 8789 (Testwelt, z. B. Spieltakt; nur per ?server=) (WSS, Zertifikat automatisch)
 
 package_update: true
 package_upgrade: true

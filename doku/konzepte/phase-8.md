@@ -1,5 +1,7 @@
 # Phase 8 „Der Weg nach Grauwacht“ – Fahle Weiten (W3) und Grauwacht
 
+> Hinweis 09.12.: Die unten genannten Quest-PDFs (`doku/quests/4-berufe.pdf`, `5-fahrplan.pdf`, `6-weltkonzept.pdf`) sind entfernt und veraltet, siehe `doku/veraltete-pdfs.md`.
+
 Konzept vom 26.11.2026 (Leitstelle). Grundlage: Weltkonzept `doku/quests/6-weltkonzept.pdf` (W3, Großstadt ③ Grauwacht), Phase 7 (`phase-7.md`, Ysolde und die Glocke).
 **Vorarbeit jetzt** (Welt, Figuren, Quest-Entwürfe), Einbau nach Phase 7. Alle Namen sind **Vorschläge**.
 
