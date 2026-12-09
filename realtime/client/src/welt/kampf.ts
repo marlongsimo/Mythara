@@ -212,7 +212,7 @@ export class WeltKampf {
     else if (ev.a === "text") zahl(ev.id, ev.t, "#ffd98a");
     else if (ev.a === "hieb" || ev.a === "anlegen") this.hieb(ev.id);
     else if ((ev as unknown as { a: string }).a === "spezial") this.spezialZeigen(ev as unknown as { id: number; s: string; anim?: string; z?: number }); /* Etappe 1: Spezialangriff – Bewegung und Effekt (nur die 3D-Welt zeigt sie) */
-    else if (ev.a === "ansage") { this.ansageZeigen(ev.felder, ev.t); zahl(ev.id, ev.name + "!", "#ff7a5a"); this.bewegung(ev.id, ev.b || "rundumschlag", ev.t); } /* #160: eigene Bewegung der Ansage (stampfen, werfen, sturzflug, nova) */ /* Boss-Baukasten: die Felder leuchten, bevor es zuschlägt */
+    else if (ev.a === "ansage") { this.ansageZeigen(ev.felder, ev.t, ev.name, ev.id); zahl(ev.id, ev.name + "!", "#ff7a5a"); this.bewegung(ev.id, ev.b || "rundumschlag", ev.t); } /* #160: eigene Bewegung der Ansage (stampfen, werfen, sturzflug, nova) */ /* Boss-Baukasten: die Felder leuchten, bevor es zuschlägt */
     else if (ev.a === "bossphase") { if (ev.text) zahl(ev.id, ev.text, "#ffb27a"); this.bewegung(ev.id, "ruf"); }
     else if (ev.a === "trinken") { zahl(ev.id, ev.text || "heilt sich", "#7dff9a"); this.bewegung(ev.id, "trinken"); }
     else if (ev.a === "schweben") { zahl(ev.id, "erhebt sich!", "#b9a7ff"); this.bewegung(ev.id, "abheben"); this.bossFlug(ev.id, true); } else if (ev.a === "landen") { zahl(ev.id, ev.text || "landet", "#b9a7ff"); this.bewegung(ev.id, "landen"); this.bossFlug(ev.id, false); } /* #160: Sturmschwinge landet (letztes Bild bleibt) */ /* Schweben (#49): Flugbild macht die Oberfläche */
@@ -222,7 +222,7 @@ export class WeltKampf {
   /** Folgen (#54): Stelle (Weltfelder) eines anderen Helden in diesem Kampfgebiet, nach seinem Namen – null: nicht (mehr) hier */
   heldOrt(name: string): { x: number; y: number } | null { for (const [id, f] of this.figuren) { if (!f.held || f.tot || id === this.ichId) continue; const n = this.namen.get(id); if (n && n.name === name) return { x: this.zone.x0 + f.zx, y: this.zone.y0 + f.zy }; } return null; }
   /** Ansage: diese Felder (Rechenfelder, Mitte) leuchten t Sekunden rot – wer dann noch darauf steht, wird getroffen */
-  protected ansageZeigen(felder: [number, number][], t: number): void { const s = this.s;
+  protected ansageZeigen(felder: [number, number][], t: number, _name?: string, _id?: number): void { const s = this.s;
     for (const [x, y] of felder) { const r = s.add.rectangle((this.zone.x0 + x) * FELD_PX, (this.zone.y0 + y) * FELD_PX, FELD_PX - 2, FELD_PX - 2, 0xff3a2a, 0.45).setDepth(2);
       s.tweens.add({ targets: r, alpha: 0.85, duration: Math.max(100, t * 1000), onComplete: () => r.destroy() }); } }
   /* ---------- Darstellung (2D, Phaser) – die 3D-Welt überschreibt diese Haken (welt3d/kampf3d.ts) ---------- */

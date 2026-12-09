@@ -183,6 +183,8 @@ export function menueTafel(zu: () => void) {
       <button type="button" data-t="drops" class="schalter${dropsAn() ? " an" : ""}" role="switch" aria-checked="${dropsAn()}"><span>XP-Drops anzeigen</span><i class="regler"></i></button>
       <button type="button" data-t="daecher" class="schalter${daecherAus() ? " an" : ""}" role="switch" aria-checked="${daecherAus()}"><span>Dächer immer ausblenden</span><i class="regler"></i></button>
       <button type="button" data-t="musik" class="schalter${musikAus() ? "" : " an"}" role="switch" aria-checked="${!musikAus()}"><span>Musik</span><i class="regler"></i></button>
+      <button type="button" data-t="fx" class="schalter${(lies("ez_fx_aus") === "1") ? "" : " an"}" role="switch" aria-checked="${!(lies("ez_fx_aus") === "1")}"><span>Kampfeffekte (Partikel)</span><i class="regler"></i></button>
+      <button type="button" data-t="wackeln" class="schalter${(lies("ez_wackeln_aus") === "1") ? "" : " an"}" role="switch" aria-checked="${!(lies("ez_wackeln_aus") === "1")}"><span>Kamerawackeln</span><i class="regler"></i></button>
       <button type="button" data-t="grafik" class="schalter${grafikStufe() === "scharf" ? " an" : ""}" role="switch" aria-checked="${grafikStufe() === "scharf"}"${GRAFIK_NUR_FLUESSIG ? ' disabled title="Auf Mobilgeräten nur flüssig"' : ""}><span>Grafik <small>${grafikStufe() === "scharf" ? "scharf" : GRAFIK_NUR_FLUESSIG ? "flüssig (Mobilgerät)" : "flüssig"}</small></span><i class="regler"></i></button>
       <p class="ehinweis" hidden>Figurenbilder wechseln nach dem Neuladen.</p>
     </div><div class="erechts">
@@ -202,6 +204,7 @@ export function menueTafel(zu: () => void) {
     if (w === "fehler") { if (!n) return; removeEventListener("keydown", esc, true); f.innerHTML = ""; fehlerMeldenFenster(zu); return; } /* Fehler melden (nur mit Konto) */
     if (w === "blockiert") { blockiertFenster(f.querySelector(".tafel") as HTMLElement); return; }
     if (w === "daecher") { daecherAusSetzen(!daecherAus()); t.classList.toggle("an", daecherAus()); t.setAttribute("aria-checked", String(daecherAus())); return; }
+    if (w === "fx" || w === "wackeln") { const k = w === "fx" ? "ez_fx_aus" : "ez_wackeln_aus", aus = !(lies(k) === "1"); try { localStorage.setItem(k, aus ? "1" : "0"); } catch { /* privat */ } t.classList.toggle("an", !aus); t.setAttribute("aria-checked", String(!aus)); return; }
     if (w === "musik") { musikAusSetzen(!musikAus()); t.classList.toggle("an", !musikAus()); t.setAttribute("aria-checked", String(!musikAus())); return; }
     if (w === "grafik") { if (GRAFIK_NUR_FLUESSIG) return; /* #224 */ const g: Grafik = grafikStufe() === "scharf" ? "fluessig" : "scharf"; /* #110: wirkt sofort (Pixelverhältnis, Bäume, Figuren); die Figurenbilder erst nach dem Neuladen */
       const M = (window as unknown as { EZW?: { welt3d?: { motor?: { grafikSetzen?: (g: Grafik) => void } } } }).EZW?.welt3d?.motor; if (M && M.grafikSetzen) M.grafikSetzen(g); else { try { localStorage.setItem(GRAFIK_SCHLUESSEL, g); } catch { /* privat */ } }
