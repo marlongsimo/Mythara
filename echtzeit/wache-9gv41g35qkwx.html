@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="referrer" content="no-referrer">
   <link rel="icon" href="../img/favicon.png" type="image/png">
-  <link rel="stylesheet" href="start.css?v=mxfr84ha">
+  <link rel="stylesheet" href="start.css?v=mxfyqaik">
   <style>
     /* Admin-Seite „Wache“ (25.11.2026): eigener Link, eigene Anmeldung. Zugriff nur für Konten in rpg_admins – das prüft die Datenbank
        (rpg_admin_feedback, rpg_admin_feedback_read aus Migration 032), nicht diese Seite. Eigene Sitzung (rift-wache-auth), nur bis der Tab zu ist. */
@@ -74,6 +74,7 @@
   </main>
   <script src="../vendor/supabase-js-2.45.4.js"></script>
   <script src="../verbindung.js"></script>
+  <script src="server-ziel.js"></script>
   <script>
   (() => {
     "use strict";
@@ -181,7 +182,17 @@
       if (!gebiete) gebiete = fetch("welt3d/index.json").then((r) => r.json()).then((d) => ({ n: Object.fromEntries((d.gebiete || []).map((g) => [g.id, g.name])), c: d.chunkFelder || 32 })).catch(() => ({ n: {}, c: 32 }));
       try { stat = await rpc("rpg_stat_auswertung", { p_von: statVon, p_bis: statBis }); fb(""); }
       catch (e) { fb(/does not exist|Could not find/i.test(e.message) ? "Die Auswertung ist auf dem Server noch nicht eingerichtet." : e.message, "fehler"); stat = stat || null; }
-      await bz; gebiete = await gebiete; if (reiter === "statistik") statZeichnen(); }
+      herkunftLaden().then(() => { if (reiter === "statistik" && stat && herkunft) statZeichnen(); }); /* blockiert die übrige Statistik nicht */ await bz; gebiete = await gebiete; if (reiter === "statistik") statZeichnen(); }
+    /* Herkunft aus Werbelinks (?q=…, server/src/herkunft.ts): Tabelle je Kennung vom Spielserver, nur für Admins (prüft der Server); nur Summen */
+    let herkunft = null;
+    async function herkunftLaden() { try { const t = (await db.auth.getSession()).data.session, ziel = (window.RIFT_SERVER_ZIEL || "wss://welt.riftmere.de/r1").replace(/^ws/, "http");
+      const tage = Math.max(1, Math.ceil((Date.now() - Date.parse(statVon)) / 864e5) + 1);
+      const r = await fetch(ziel + "/herkunft/auswertung", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + (t ? t.access_token : "") }, body: JSON.stringify({ tage }) });
+      const d = await r.json(); herkunft = d && d.ok ? d.tabelle : null; } catch (e) { herkunft = null; } }
+    function herkunftZeigen() { if (!herkunft) return "";
+      const zeilen = herkunft.map((z) => `<tr><td>${esc(z.kennung)}</td><td>${zahl(z.besuche)}</td><td><b>${zahl(z.klicks)}</b></td><td>${zahl(z.je.ios)}</td><td>${zahl(z.je.android)}</td><td>${zahl(z.je.mac + z.je.windows)}</td><td>${zahl(z.je.andere)}</td></tr>`);
+      return `<h3 class="bz-titel">Herkunft (Werbelinks ?q=…)</h3><div class="tabellen bildzeit">${bildTabelle("Je Kennung", ["Kennung", "Besuche", "Klicks „Spielen“", "iPhone", "Android", "Mac/Windows", "andere"], zeilen)}</div>
+        <p class="unter" style="margin:6px 0 0;font-size:13px">Nur Summen, ohne IP oder Konto, ohne Speicher auf dem Gerät · Installationen und Wiederkehr am iPhone: App Store Connect → Kampagnen</p>`; }
     /* Antwort von Systeme (Migration 055) in Tabellenzeilen übersetzen; fehlt ein Anzeigename, steht die Kennung da */
     const GERAET = { handy: "Handy", rechner: "Rechner", tablet: "Tablet", desktop: "Desktop-App" };
     const kennung = (t) => String(t || "?").replace(/^./, (c) => c.toUpperCase());
@@ -228,6 +239,7 @@
           ${lz}</div>
         <div class="tabellen" style="margin-top:12px">${["bosse", "gegner", "quests", "berufe"].map((a) => tabelle(a, z[a])).join("")}</div>
         ${bildzeiten()}
+        ${herkunftZeigen()}
         <p class="unter" style="margin:8px 0 0;font-size:14px">${esc(new Date(statVon).toLocaleDateString("de-DE"))} – ${esc(new Date(statBis).toLocaleDateString("de-DE"))} (Berliner Zeit) · Spalte antippen zum Sortieren</p>`;
       statKnoepfe(); }
     /* Bildzeiten je Gerät, GPU und Ort (rpg_stat_bildzeit_auswertung, Migration 056): unter 30 FPS oder mehr als 5 % Bilder über 33 ms rot */
