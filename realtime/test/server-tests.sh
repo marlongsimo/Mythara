@@ -97,6 +97,7 @@ TESTS=(
   inhalt-phase10
   bosse-116
   rucksack-voll
+  quest-umrechnung
   admin-bosskammern
   gegner-hoehe
   boss-quest-machbar

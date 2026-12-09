@@ -2,7 +2,7 @@
  * Riftmere – alle Quests des Baukastens (shared/questbau.ts). Eine Liste für Server (questmotor.ts), Browser und Tests.
  * Neue Quest: Datei shared/questNN.ts mit den Daten anlegen und hier eintragen – sonst nichts.
  */
-import { schalter as schalterVon, moeglich, gilt, type QuestDef } from "./questbau";
+import { schalter as schalterVon, moeglich, gilt, lage, type QuestDef, type Phase } from "./questbau";
 import { WEGSTEIN_ZIELE, type WegZiel } from "./wegstein";
 import { QUEST1 } from "./quest01";
 import { QUEST2 } from "./quest02";
@@ -62,6 +62,10 @@ import { QUEST_FUER_DIE_WACHT, JAGD_JETZT } from "./quest_jagd";
 
 export const QUESTS: QuestDef[] = [QUEST1, QUEST2, QUEST3, QUEST_A1, QUEST_A2, QUEST_A3, QUEST_B1, QUEST_SCHILF, QUEST_TAVERNE, QUEST_B2, QUEST_B3, QUEST_B4, QUEST_MIRA, QUEST_KRAEUTERHOF, QUEST_C1, QUEST_C2, QUEST_C3, QUEST_D1, QUEST_D2, QUEST_D3, QUEST_E1, QUEST_E2, QUEST_E3, QUEST_E4, QUEST_SCHAFE, QUEST_GRAEBER, QUEST_F1, QUEST_F2, QUEST_F3, QUEST_F4, QUEST_KARTE, QUEST_G1, QUEST_G2, QUEST_G3, QUEST_G4, QUEST_S1, QUEST_S2, QUEST_S3, QUEST_S4, QUEST_S5, QUEST_S6, QUEST_S7, QUEST_S8, QUEST_S9, QUEST_H1, QUEST_H2, QUEST_H3, QUEST_H4, QUEST_H_EINSIEDLER, QUEST_STEINHAG_DIEB, QUEST_STEINHAG_BURGWACHE, QUEST_STEINHAG_EINTOPF, QUEST_KIELMUND_LICHTER, QUEST_KIELMUND_KIEL, QUEST_KIELMUND_SUPPE, QUEST_KIELMUND_BRIEF, QUEST_I1, QUEST_I2, QUEST_I3, QUEST_EIBENBOGEN, QUEST_LINDENSTAB, QUEST_PECHTANN_WILDSCHWEINE, QUEST_PECHTANN_HARZEIMER, QUEST_ANKERHOLM, ...(JAGD_JETZT ? [QUEST_FUER_DIE_WACHT] : []) /* nur mit Jagd (Tafel) */];
 export const questDef = (id: string): QuestDef | undefined => QUESTS.find((q) => q.id === id);
+/** #307 Zusammenlegen: alte Quest-Kennung → die Quest, in der sie aufging (QuestDef.nimmtAuf) */
+export const aufgegangen = (): Map<string, QuestDef> => new Map(QUESTS.flatMap((q) => (q.nimmtAuf || []).map((A) => [A.id, q] as [string, QuestDef])));
+/** Phase einer Quest für Bedingungen (Bed quest) – auch für aufgegangene alte Kennungen: deren Stand ist "fertig" oder "" (Server: alleStaende) */
+export const questPhase = (id: string, s: string): Phase => { const d = questDef(id); return d ? lage(d, s).phase : s === "fertig" ? "fertig" : "neu"; };
 
 /** Ist ein Schalter je Spieler an (irgendeine Quest schaltet ihn ein)? stand: Stand einer Quest für diesen Spieler */
 export function schalterAn(stand: (id: string) => string, id: string): boolean {
