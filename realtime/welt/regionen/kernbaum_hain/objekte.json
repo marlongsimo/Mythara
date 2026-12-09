@@ -1,7 +1,0 @@
-[
- {"id":"kernbaum_hain_baum","objekt":"holz_kernbaum_01","x":16.5,"y":14.5,"s":1.6},
- {"id":"kernbaum_hain_stamm_1","objekt":"wald_baumstamm_02","x":21.5,"y":19},
- {"id":"kernbaum_hain_stamm_2","objekt":"wald_baumstamm_01","x":11,"y":18.9},
- {"id":"kernbaum_hain_stamm_3","objekt":"wald_baumstamm_02","x":10.5,"y":9},
- {"id":"kernbaum_hain_stamm_4","objekt":"wald_baumstamm_01","x":21,"y":8.9}
-]
