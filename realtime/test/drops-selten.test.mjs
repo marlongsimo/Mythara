@@ -14,7 +14,7 @@ let ok = true; const check = (b, t) => { console.log(`  ${b ? "✓" : "✗"} ${t
 /* fester Zufall, damit der Test nicht wackelt */
 let s = 20261127; const zf = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 2 ** 32; };
 const kills = (art, n, quest = false) => { const D = MONSTER[art].drops || [], z = {}; for (let i = 0; i < n; i++) for (const R of D) { if (R.stark && quest) continue; let r = zf() * 100;
-  for (const d of R.wurf) { if (r < d.chance) { z[d.g] = (z[d.g] || 0) + 1; break; } r -= d.chance; } } return z; };
+  for (const d of R.wurf) { if (d.stark && quest) continue; if (R.alle) { if (zf() * 100 < d.chance) z[d.g] = (z[d.g] || 0) + 1; continue; } if (r < d.chance) { z[d.g] = (z[d.g] || 0) + 1; break; } r -= d.chance; } } return z; };
 /* #226: Platzhalter sind durch feste Teile ersetzt – gezählt wird jetzt nach der Seltenheit der gefallenen Ausrüstung */
 const nachSel = (z, sel) => Object.entries(z).reduce((n, [g, k]) => n + (GEGENSTAENDE[g] && GEGENSTAENDE[g].platz && GEGENSTAENDE[g].seltenheit === sel ? k : 0), 0);
 const N = 10000, nahe = (ist, eins) => Math.abs(ist - N / eins) <= Math.max(4, 4 * Math.sqrt(N / eins)); /* vier Standardabweichungen */

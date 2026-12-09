@@ -1,0 +1,87 @@
+{
+ "teile": {
+  "koerper": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  }
+ },
+ "aktionen": {
+  "auftauchen": {
+   "bilder": 41,
+   "rate": 24,
+   "schleife": false
+  },
+  "faustschlag": {
+   "bilder": 21,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 11
+   }
+  },
+  "gehen": {
+   "bilder": 33,
+   "rate": 24,
+   "schleife": true
+  },
+  "greifen": {
+   "bilder": 25,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 14
+   }
+  },
+  "laufen": {
+   "bilder": 21,
+   "rate": 24,
+   "schleife": true
+  },
+  "ruhe": {
+   "bilder": 49,
+   "rate": 24,
+   "schleife": true
+  },
+  "tod": {
+   "bilder": 41,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "halten": 40
+   }
+  },
+  "treffer": {
+   "bilder": 13,
+   "rate": 24,
+   "schleife": false
+  }
+ },
+ "punkte": {
+  "gesicht": [
+   0.0,
+   -0.38,
+   1.656
+  ],
+  "kopf_oben": [
+   0.0,
+   -0.27,
+   1.782
+  ],
+  "hand_r": [
+   -0.567,
+   0.054,
+   0.792
+  ],
+  "hand_l": [
+   0.522,
+   -0.198,
+   0.81
+  ],
+  "greifen_mitte": [
+   0.0,
+   -1.23,
+   0.67
+  ]
+ }
+}

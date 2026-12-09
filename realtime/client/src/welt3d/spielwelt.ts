@@ -113,6 +113,7 @@ function bodenListe(): BodenDing[] { const j = performance.now(), alle = bodenAl
 import { GEGENSTAENDE, SELTENHEITEN } from "../../../shared/gegenstaende";
 import { gltfLader } from "./gltf";
 import { bildzeitStarten } from "../bildzeit";
+import { mitFilmPet } from "../filmansicht";
 import { filmmodusStart } from "../filmmodus"; /* #212 */
 import { adminMenueStart } from "../adminmenue"; /* #212: Spielstand der Admin-Welt */
 /** 3D-Modelle für Gegenstände am Boden (einmal laden, dann klonen) */
@@ -198,7 +199,9 @@ export class Spielwelt3D implements WeltKern {
     addEventListener("ez-pet", (e) => { const m = (e as CustomEvent).detail as { tat?: string }; if (m.tat === "fund" && this.meinPet) this.meinPet.freude(); else if (m.tat === "fund") setTimeout(() => this.meinPet && this.meinPet.freude(), 400); }); /* #170 */
     addEventListener("ez-getrunken", () => { const f = this.figur as { trinken?: () => number }; if (f.trinken) f.trinken(); }); /* Trank: Hand zum Mund */
     addEventListener("keydown", (e) => { if (e.key === "Shift" && !e.repeat && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) this.sprint(); }); /* Umschalt: Sprint an/aus */
-    addEventListener("ez-zurueck", (e) => { const m = (e as CustomEvent).detail as { x: number; y: number }; if (typeof m.x === "number" && typeof m.y === "number") this.springen(m.x, m.y); }); /* ohne Freigabe hinter der Sperre: zurück */
+    addEventListener("ez-zurueck", (e) => { const m = (e as CustomEvent).detail as { x: number; y: number }; if (typeof m.x !== "number" || typeof m.y !== "number") return;
+      try { localStorage.setItem("ez_welt_pos", JSON.stringify([m.x, m.y])); } catch { /* privat */ } /* Hotfix 09.12. (Ankerholm → Waldmark): die neue Stelle sofort merken – lädt man vor dem Sprung neu, stand man sonst wieder auf der Insel */
+      const los = (n: number) => { if (!this.gesperrt) this.springen(m.x, m.y); else if (n > 0) setTimeout(() => los(n - 1), 300); }; los(40); });  /* ein offenes Fenster (gesperrt) verschluckte den Sprung: bis 12 s nachholen */ /* ohne Freigabe hinter der Sperre: zurück */
     this.profil(); anschluss3D.betreten(this);
     (window as unknown as Record<string, unknown>).EZW = Object.assign((window as unknown as { EZW?: object }).EZW || {}, { szene: this, welt3d: this, ort: () => this.ort, raster: this.raster, gehe: (x: number, y: number) => this.gehe(x, y), npcOffen, /* Ladezeit 01.12., für Prüfungen */
       /* #67, für Prüfungen */ arbeit: { melden: arbeitMelden, von: arbeitVon, zeigt: (n: string) => { const z = anschluss3D.kampfArbeitZeigt(n); if (z) return z; const m = (this as unknown as { mit?: { figuren?: Map<number, { d: { n: string }; ar?: { zeigt: string } }> } }).mit; for (const f of (m && m.figuren ? m.figuren.values() : [])) if (f.d.n === n) return f.ar ? f.ar.zeigt : ""; return ""; } } });
@@ -607,7 +610,7 @@ export class Spielwelt3D implements WeltKern {
     if (!f || !f.aufladen) return; const d = inventar().angelegtD, n = (d && d.waffe && d.waffe.ladungen) || 0; f.aufladen(n > 0, Math.min(1, n / 10)); }
   /* #170: das eigene Pet folgt dem Helden (inventar().petAktiv) */
   private meinPet: PetFigur | null = null;
-  private petSchritt(dt: number) { const id = inventar().petAktiv;
+  private petSchritt(dt: number) { const id = mitFilmPet(inventar().petAktiv);
     if (this.meinPet && this.meinPet.id !== id) { this.motor.szene.remove(this.meinPet.npc.gruppe); this.meinPet = null; }
     if (id && PETS[id] && !this.meinPet) { this.meinPet = new PetFigur(this.motor, id, this.ort.x, this.ort.y); this.motor.szene.add(this.meinPet.npc.gruppe); }
     if (this.meinPet) this.meinPet.schritt(dt, { x: this.ort.x, z: this.ort.y }); }

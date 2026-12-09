@@ -8,6 +8,7 @@
  * Gemerkte Stelle: Spielerkonten melden mit „pos“ auch Weltfelder (wx, wy); beim Gehen (und alle zwei Minuten) speichert der Server sie
  * (rpg_echtzeit_position, Migration 039) und schickt sie beim nächsten Anmelden mit „ich“ (pos) zurück – auch auf einem anderen Gerät.
  */
+import { spielerDeltaVon, sQuelle, type SQuelle, type SEintrag } from "../../shared/spielerdelta";
 import { weltZuordnungSetzen, WELT_HIER, weltVonNutzer } from "./weltzuordnung";
 import { teilAn, weltVonKennung, etappenIn } from "../../shared/etappen";
 import { steinFreiStand } from "../../shared/splitternetzfrei";
@@ -46,7 +47,7 @@ import { ANKERHOLM } from "../../shared/ankerholm";
 import { haufenVon, meldungNehmen, haufenLeer } from "./tod";
 import { bodenHaufen, haufenLiegt } from "./inventar";
 import { questDef } from "../../shared/quests";
-import { bossWahlSetzen } from "./bosse";
+import { bossWahlSetzen, adminBossFassungSetzen } from "./bosse";
 import { anzahlVon as invAnzahl, ladungen as invLadungen, ladungAbziehen, reisekarteFrei, reisekarteNutzen , petAktiv, petAktivSetzen } from "./inventar";
 import { aufnehmen, trankWirkungWeg, inventarLaden, inventarHoeren, inventarSichern, inventarVon, anlegen, ablegen, herausnehmen, tauschen, tauschenKompakt, fachAusBefehl, invFuerBrowser, bodenDazu, bodenAufheben, bodenSicht, bodenAufraeumen, FALLEN, kaufen, trankNehmen, wirkungSetzen, bankEinzahlen, bankReiter, bankAbheben, bankAlles, bankTauschen, bankPlatzhalterSetzen, bankPlatzhalterEntfernen } from "./inventar";
 import { nahAnBank, nahAnBankkiste, KISTE_TATEN, BANK_MAX } from "../../shared/bank";
@@ -85,7 +86,9 @@ const alleStop = (s: Spieler) => { holzStop(s); bergStop(s); pflueckStop(s); lic
 const spieler = new Set<Spieler>(); let naechste = 1, holzBereit = false;
 /** Heim-Teleport: je Konto höchstens alle 5 Minuten (der Server merkt sich die Zeit – Browser-Speicher löschen oder ein anderes Gerät helfen nicht) */
 /** Wie viele gerade in der Welt sind (Weltenwahl auf der Willkommensseite) */
-export const weltOnline = (): number => spieler.size;
+export const weltOnline = (): number => { let n = 0; for (const s of spieler) if (s.welt !== "admin") n++; return n; }; /* Riftmere 1 ohne die Admin-Welt */
+/** Wie viele gerade in der Admin-Welt sind (nur Admins bekommen die Zahl zu sehen, /konto/welten) */
+export const adminOnline = (): number => { let n = 0; for (const s of spieler) if (s.welt === "admin") n++; return n; };
 /** Eine Systemzeile an einen Spieler (z. B. aus der Kampfwelt) */
 /** A3: eine Nachricht an alle Welt-Verbindungen dieses Kontos (Todeshaufen für die Karte) */
 export function anNutzer(nutzer: string, m: object): void { for (const s of spieler) if (s.nutzer === nutzer) senden(s, m); }
@@ -173,7 +176,9 @@ const MAX_WELT = Number(process.env.MAX_WELT || 150); /* so viele gleichzeitig i
 const zahl = (v: unknown, max = 20000) => typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= max;
 /** Chattext säubern: keine Steuerzeichen, keine spitzen Klammern, höchstens 160 Zeichen */
 export const saeubern = (t: unknown): string => String(t ?? "").replace(/[\u0000-\u001f\u007f-\u009f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 160);
-const senden = (s: Spieler, m: object) => { if (s.ws.readyState === WebSocket.OPEN && s.ws.bufferedAmount < 262144) s.ws.send(JSON.stringify(m)); };
+const senden = (s: Spieler, m: object): boolean => { if (s.ws.readyState === WebSocket.OPEN && s.ws.bufferedAmount < 262144) { s.ws.send(JSON.stringify(m)); return true; } return false; };
+/** Verbindungen, die die Spielerliste als Änderung wollen (?sd=1); stand = was ihnen zuletzt gesendet wurde (null = nächstes Mal Grundstand). Notschalter: SPIELERD=aus */
+const SD = new WeakMap<WebSocket, { stand: Map<number, Map<string, string>> | null; online?: number }>();
 /** Ein Konto spielt nur auf einem Gerät: siehe sitz.ts (Kontosperre) */
 /** Abgelehnt, weil das Konto auf einem anderen Gerät ist: der Browser zeigt „Es ist aktuell schon ein Gerät in Riftmere“ (rest: Sekunden bis zur Freigabe nach einem Verbindungsabbruch) */
 export function belegtAbweisen(ws: WebSocket, rest: number | null): void { try { ws.close(4410, "bereits angemeldet" + (rest !== null ? ";rest=" + Math.ceil(rest / 1000) : "")); } catch { /* zu */ } }
@@ -193,6 +198,7 @@ const nahBei = (a: Spieler) => [...spieler].filter((o) => o === a || sehen(a, o)
 function system(ort: string, text: string, ausser?: Spieler) { for (const s of amOrt(ort)) if (s !== ausser && (!ausser || s.welt === ausser.welt)) senden(s, { t: "chat", kanal: "system", text, zeit: Date.now() }); }
 
 export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
+  if (url.searchParams.get("sd") === "1" && process.env.SPIELERD !== "aus") SD.set(ws, { stand: null });
   if (!holzBereit) { holzBereit = true; holzEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); bergEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler });
     pflanzenEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); lichterEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); fischEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); krautEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); wurmEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); handwerkEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m) }); grotteEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m) }); grotteUhr(); } /* Holzfällerei (holz.ts): einmal einrichten */
   const weltWahl = url.searchParams.get("weltid") === WELT_ADMIN; /* #212: der Browser möchte in die Admin-Welt – der Server prüft das Recht */
@@ -407,7 +413,8 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
     else if (e.t === "dialogzu") gespraechEnde(s.nutzer);
     else if (e.t === "handel") handelNachricht(H.sb, s, e as Record<string, unknown>); /* #65: Handel zwischen Spielern (handel.ts) */
     else if (e.t === "abholen") { /* #77: „Okay“ im Abschlussfenster – der Server bucht den Lohn genau einmal */
-      if (s.gast) return; const r = await abholen(H.sb, s.nutzer, String((e as { id?: unknown }).id || "").slice(0, KENNUNG_MAX), { x: s.wx, y: s.wy }, String((e as { wahl?: unknown }).wahl || "").slice(0, 40)); /* #146: { t: "abholen", id, wahl: g } */
+      if (s.gast) return; const aid = String((e as { id?: unknown }).id || "").slice(0, KENNUNG_MAX), aq = questDef(aid), am = aq && aq.ankunft; /* Hotfix 09.12.: mit Ankunft (Ankerholm → Waldmark) fällt, was nicht in den Rucksack passt, an der Ankunftsstelle zu Boden – sonst läge es unerreichbar auf der Insel */
+      const r = await abholen(H.sb, s.nutzer, aid, am ? { x: am.x, y: am.y } : { x: s.wx, y: s.wy }, String((e as { wahl?: unknown }).wahl || "").slice(0, 40)); /* #146: { t: "abholen", id, wahl: g } */
       if (r.fehler) senden(s, { t: "chat", kanal: "system", text: r.fehler, zeit: jetzt }); senden(s, { t: "abgeholt", ...r });
       { const q = r.abgeholt ? questDef(r.abgeholt) : undefined, A = q && q.ankunft; /* #190: nach dem Abholen an einen festen Punkt (Ankerholm → Waldmark; Bildwechsel im Browser) */
         if (A && !r.schon) { alleStop(s); teleportZiel(H, s.nutzer, A.x, A.y, A.region); s.wx = A.x; s.wy = A.y; senden(s, { t: "zurueck", x: A.x, y: A.y, ...(A.text ? { text: A.text } : {}) }); } } }
@@ -463,6 +470,8 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
     else if (e.t === "admin_stand") { /* Admin-Welt (Migration 061, Wunsch des Nutzers 07.12.): eigenen Spielstand lesen, Voreinstellung wählen, Werte setzen – nur Admins in Riftmere Admin */
       const ich = s, nu = s.nutzer, tat = String((e as { tat?: unknown }).tat || "");
       if (!s.admin || s.welt !== WELT_ADMIN || !istVirtuell(nu)) { senden(s, { t: "admin_stand", ok: false, text: "Den Spielstand gibt es nur für Admins in Riftmere Admin." }); return; }
+      if (tat === "bossfassung") { const f = adminBossFassungSetzen(nu, (e as { name?: unknown }).name); /* Bug 08.12.: Boss-Kammern der Admin-Welt – starke oder Quest-Fassung */
+        senden(s, { t: "admin_stand", ok: Boolean(f), text: f ? `Boss-Kammern: ${f === "quest" ? "Quest-Fassung" : "starke Fassung"}.` : "Fassung: „stark“ oder „quest“." }); return; }
       void standLaden(nu).then((st) => { if (!spieler.has(ich)) return;
         if (tat === "lesen") { senden(ich, { t: "admin_stand", ok: true, stand: ueberblick(st) }); return; }
         const iv = inventarVergessen(nu); if (iv) st.held.inventar = iv as unknown as Record<string, unknown>; /* der aktuelle Stand im Speicher gilt (noch nicht gesicherte Änderungen) */
@@ -523,13 +532,15 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
 }
 
 /** 5-mal je Sekunde: jedem Spieler die anderen an seinem Ort melden (nur wenn sich etwas geändert hat, sonst alle 2 Sekunden) */
+/** Eintrag je Spieler für die Liste „Spieler in Sichtweite“ */
+const datenVon = (alle: Spieler[], jetzt: number) => new Map(alle.map((s) => [s, { i: s.id, n: s.name, h: s.held, ...(s.gast ? { g: 1 } : {}) /* Gast: nicht in der Kampfwelt – der Browser zeigt ihn als Mitspieler */, ...(s.a ? { a: s.a } : {}), s: s.stufe, x: s.x, y: s.y, ...(s.wx !== undefined && s.wy !== undefined ? { wx: s.wx, wy: s.wy } : {}), b: s.b, l: s.l, ...(s.w ? { w: s.w } : {}), ...(s.max ? { lp: s.lp, max: s.max } : {}), ...(() => { const p = s.gast ? undefined : petAktiv(s.nutzer); return p ? { p } : {}; })() /* #170: das Pet, das ihm folgt */ }]));
 let runde = 0;
 setInterval(() => { runde++; const jetzt = Date.now(), alle: Spieler[] = [];
   for (const s of spieler) { if (jetzt - s.zuletzt > 5.5 * 60 * 1000) { /* Inaktivität: der Browser meldet nach 5 Minuten selbst ab (abmeldung.ts), der Server nach 5½ – das gibt das Konto frei */ Sitz.abmelden(s.ws); try { s.ws.close(1000, "ruhe"); } catch { /* zu */ } continue; } alle.push(s); }
   /* jedem die Spieler in Sichtweite (offene Welt: nach Abstand, über Regionsgrenzen hinweg) – nur wenn sich dort etwas geändert hat, sonst alle 2 Sekunden */
-  const daten = new Map(alle.map((s) => [s, { i: s.id, n: s.name, h: s.held, ...(s.gast ? { g: 1 } : {}) /* Gast: nicht in der Kampfwelt – der Browser zeigt ihn als Mitspieler */, ...(s.a ? { a: s.a } : {}), s: s.stufe, x: s.x, y: s.y, ...(s.wx !== undefined && s.wy !== undefined ? { wx: s.wx, wy: s.wy } : {}), b: s.b, l: s.l, ...(s.w ? { w: s.w } : {}), ...(s.max ? { lp: s.lp, max: s.max } : {}), ...(() => { const p = s.gast ? undefined : petAktiv(s.nutzer); return p ? { p } : {}; })() /* #170: das Pet, das ihm folgt */ }]));
-  const schicken: Spieler[] = [];
-  for (const s of alle) { const nah = alle.filter((o) => o !== s && sehen(s, o)), key = nah.map((o) => o.id).join(",");
+  const daten = datenVon(alle, jetzt);
+  const schicken: Spieler[] = [], quellen = new Map<Spieler, SQuelle>();
+  for (const s of alle) { if (SD.has(s.ws)) continue; /* Spielerliste als Änderung: eigener Takt unten */ const nah = alle.filter((o) => o !== s && sehen(s, o)), key = nah.map((o) => o.id).join(",");
     if (!(s.geaendert || key !== s.sichtKey || nah.some((o) => o.geaendert) || runde % 10 === 0)) continue; s.sichtKey = key;
     senden(s, { t: "spieler", liste: nah.map((o) => daten.get(o)), online: spieler.size }); schicken.push(s); }
   for (const s of alle) s.geaendert = false;
@@ -537,4 +548,14 @@ setInterval(() => { runde++; const jetzt = Date.now(), alle: Spieler[] = [];
   if (runde % 5 === 0) { bodenAufraeumen(jetzt); /* einmal je Sekunde: jedem, was er am Boden sieht (nur wenn es sich geändert hat) */
     for (const s of spieler) { const b = JSON.stringify(bodenSicht(s.ort, s.gast ? "" : s.nutzer, jetzt, s.wx !== undefined && s.wy !== undefined && WELTREGIONEN.includes(s.ort) ? { x: s.wx, y: s.wy } : undefined)); if (b === s.boden) continue; s.boden = b; senden(s, { t: "boden", liste: JSON.parse(b) }); } }
 }, 200);
+/** Spielerliste als Änderung (?sd=1) im Spieltakt: 2-mal je Sekunde statt 5-mal, nur was neu, bewegt oder weg ist (shared/spielerdelta.ts); ohne Änderung nur alle 2 Sekunden ein Lebenszeichen.
+ *  Einstellbar: SPIELERLISTE_MS (Vorgabe 500 = ein OSRS-Schritt). Der Browser führt die Figuren weich nach (client/src/welt3d/mitspieler.ts). */
+const LISTE_MS = Math.max(100, Number(process.env.SPIELERLISTE_MS) || 500); let listeRunde = 0;
+setInterval(() => { listeRunde++; const jetzt = Date.now(), alle = [...spieler].filter((s) => jetzt - s.zuletzt <= 5.5 * 60 * 1000 && s.ws.readyState === WebSocket.OPEN); if (!alle.some((s) => SD.has(s.ws))) return;
+  const daten = datenVon(alle, jetzt), quellen = new Map<Spieler, SQuelle>(), lebenszeichen = listeRunde % Math.max(1, Math.round(2000 / LISTE_MS)) === 0;
+  for (const s of alle) { const sd = SD.get(s.ws); if (!sd) continue; const nah = alle.filter((o) => o !== s && sehen(s, o));
+    const r = spielerDeltaVon(nah.map((o) => { let q = quellen.get(o); if (!q) { q = sQuelle(daten.get(o) as SEintrag); quellen.set(o, q); } return q; }), sd.stand);
+    if (sd.stand && !r.d.l && !r.d.c && !r.d.w && sd.online === spieler.size && !lebenszeichen) continue; /* nichts Neues */
+    if (senden(s, { t: "spielerd", o: spieler.size, ...r.d })) { sd.stand = r.stand; sd.online = spieler.size; } else sd.stand = null; /* nicht gesendet (voller Puffer): als Nächstes wieder der Grundstand */ }
+}, LISTE_MS);
 export const weltZahl = () => spieler.size;

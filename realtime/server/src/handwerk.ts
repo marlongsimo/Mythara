@@ -136,6 +136,7 @@ function fertigStueck(a: Arbeit): boolean {
   { const w = werkzeugVon(r); if (w && anzahlVon(s.nutzer, w) <= 0) { handwerkStop(s, "werkzeug"); return false; } }   /* Hammer oder Messer unterwegs abgelegt */
   const altD = r.aufwertung ? datenVonZutat(s.nutzer, sorte(s.nutzer, r.zutaten[0].g, 1) || r.zutaten[0].g[0]) : undefined; /* #180 Aufwertung: gebunden bleibt gebunden */
   for (let i = 0; i < r.zutaten.length; i++) { const z = r.zutaten[i], n = Math.max(0, z.n - (i === spar ? 1 : 0)), g = sorte(s.nutzer, z.g, n); if (!g) continue; for (let k = 0; k < n; k++) abgeben(sb, s.nutzer, g); }
+  if (r.zurueck) aufnehmen(sb, s.nutzer, r.zurueck, 1, false); /* leerer Krug zurück (auch bei Anbrennen) */
   let stueck = 1;
   /* Kochen: Anbrennen (sinkt mit dem Level, ab +30 nie; Garpunkt schützt) – dann der verbrannte Gegenstand, ohne XP, zählt nicht für Quests */
   const verbrannt = kochen && !glut && wuerfel() < (BRENN !== undefined ? BRENN : brennChance(rezeptLevel(s.nutzer, r), r));

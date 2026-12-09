@@ -1,0 +1,105 @@
+#cloud-config
+# Riftmere – Spielserver auf Hetzner Cloud (Ubuntu 24.04). Beim Anlegen des Servers unter „Cloud config“ einfügen.
+# Enthält KEINE Geheimnisse. Die Umgebungswerte (Supabase-Schlüssel usw.) schreibt der GitHub-Workflow „Hetzner ausspielen“.
+# Einzige Stelle zum Anpassen: der öffentliche Deploy-Schlüssel unten (ssh_authorized_keys von „deploy“) und ggf. der Hostname in der Caddyfile.
+#
+# Aufbau:
+#   /opt/riftmere/welten/<welt>/server.js   – gebauter Server (eine Datei, kommt vom Workflow)
+#   /etc/riftmere/<welt>.env                 – Umgebung je Welt (PORT, Supabase …, vom Workflow, nur root/riftmere lesbar)
+#   rift@<welt>.service                      – ein Node-Prozess je Welt (riftmere1 → Port 8787, admin → 8788)
+#   Caddy: https://welt.riftmere.de/r1 → 8787, /admin → 8788, /vorschau → 8789 (Testwelt, z. B. OSRS-Takt; nur per ?server=) (WSS, Zertifikat automatisch)
+
+package_update: true
+package_upgrade: true
+packages: [ufw, fail2ban, curl, ca-certificates, gnupg, debian-keyring, debian-archive-keyring, apt-transport-https, unattended-upgrades]
+
+users:
+  - name: riftmere            # führt die Spielserver aus, kein Login
+    system: true
+    shell: /usr/sbin/nologin
+  - name: deploy              # nur für den GitHub-Workflow (SSH-Schlüssel), darf nur Dateien ablegen und die Dienste neu starten
+    shell: /bin/bash
+    ssh_authorized_keys:
+      - "ssh-ed25519 HIER_DEN_OEFFENTLICHEN_DEPLOY_SCHLUESSEL_EINFUEGEN github-deploy"
+
+write_files:
+  - path: /etc/ssh/sshd_config.d/10-riftmere.conf
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin prohibit-password
+  - path: /etc/sudoers.d/deploy
+    permissions: "0440"
+    content: |
+      deploy ALL=(root) NOPASSWD: /usr/bin/systemctl restart rift@*, /usr/bin/systemctl start rift@*, /usr/bin/systemctl enable rift@*, /usr/bin/systemctl is-active rift@*, /usr/local/bin/rift-env
+  - path: /usr/local/bin/rift-env
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      # rift-env <welt> – liest die Umgebung der Welt von stdin und legt sie geschützt ab (vom Workflow per sudo aufgerufen)
+      set -eu; W="$1"; [[ "$W" =~ ^[a-z0-9_-]{1,20}$ ]] || { echo "Weltname ungültig"; exit 1; }
+      umask 077; cat > "/etc/riftmere/$W.env.neu"; chown root:riftmere "/etc/riftmere/$W.env.neu"; chmod 0640 "/etc/riftmere/$W.env.neu"
+      mv "/etc/riftmere/$W.env.neu" "/etc/riftmere/$W.env"
+  - path: /etc/systemd/system/rift@.service
+    content: |
+      [Unit]
+      Description=Riftmere Spielserver (Welt %i)
+      After=network-online.target
+      Wants=network-online.target
+      [Service]
+      User=riftmere
+      WorkingDirectory=/opt/riftmere/welten/%i
+      EnvironmentFile=/etc/riftmere/%i.env
+      Environment=NODE_ENV=production
+      ExecStart=/usr/bin/node --max-old-space-size=1024 server.js
+      Restart=always
+      RestartSec=2
+      LimitNOFILE=65535
+      NoNewPrivileges=true
+      ProtectSystem=strict
+      ProtectHome=true
+      ReadWritePaths=/opt/riftmere/welten/%i
+      [Install]
+      WantedBy=multi-user.target
+  - path: /etc/caddy/Caddyfile
+    content: |
+      welt.riftmere.de {
+        encode gzip
+        handle_path /r1* {
+          reverse_proxy 127.0.0.1:8787
+        }
+        handle_path /admin* {
+          reverse_proxy 127.0.0.1:8788
+        }
+        handle_path /vorschau* {
+          reverse_proxy 127.0.0.1:8789
+        }
+        handle {
+          reverse_proxy 127.0.0.1:8787
+        }
+      }
+
+runcmd:
+  # Node 22 (NodeSource)
+  - curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+  - apt-get install -y nodejs
+  # Caddy (offizielles Paketarchiv)
+  - curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+  - curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' -o /etc/apt/sources.list.d/caddy-stable.list
+  - apt-get update && apt-get install -y caddy
+  # Ordner: deploy legt Dateien ab, riftmere liest
+  - mkdir -p /etc/riftmere /opt/riftmere/welten/riftmere1 /opt/riftmere/welten/admin /opt/riftmere/welten/vorschau
+  - chown root:riftmere /etc/riftmere && chmod 0750 /etc/riftmere
+  - chown -R deploy:riftmere /opt/riftmere && chmod -R 0775 /opt/riftmere
+  # Firewall: nur SSH, HTTP (Zertifikat) und HTTPS
+  - ufw default deny incoming
+  - ufw default allow outgoing
+  - ufw allow 22/tcp
+  - ufw allow 80/tcp
+  - ufw allow 443/tcp
+  - ufw --force enable
+  - systemctl enable --now fail2ban
+  - systemctl restart ssh
+  - systemctl daemon-reload
+  - systemctl enable rift@riftmere1 rift@admin
+  - systemctl restart caddy

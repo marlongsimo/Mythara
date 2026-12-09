@@ -96,6 +96,7 @@ TESTS=(
   inhalt-phase9
   inhalt-phase10
   bosse-116
+  admin-bosskammern
   gegner-hoehe
   boss-quest-machbar
   hueter
@@ -108,6 +109,8 @@ TESTS=(
   ankerholm
   ankerholm-welt
   ankerholm-quest-welt
+  ankerholm-treibholz
+  ankerholm-sackgassen
   tod
   a5-bausteine
   fang-wandern
@@ -175,7 +178,11 @@ TESTS=(
   fuer-die-wacht-welt
   reihenfolge
   zdelta
+  pets-minikarte
+  spielerdelta
   film
+  adminziele
+  spezialfx
   etappe1-ausbau
   admin-stand
   admin-speicher

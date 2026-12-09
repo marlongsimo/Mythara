@@ -7,7 +7,7 @@
  * Drehen und Abstand wie sonst (rechte Maustaste/zwei Finger, Mausrad), im Filmmodus mit weiteren Grenzen.
  */
 import * as THREE from "three";
-import { filmAnsichtSetzen } from "../filmansicht";
+import { filmAnsichtSetzen, filmPetSetzen } from "../filmansicht";
 
 /** Teleport-Ziel der Admin-Welt (shared/adminziele.ts, ohne Koordinaten) */
 export interface AdminZielInfo { id: string; name: string; kategorie: "stadt" | "region" | "splitterstein" | "boss"; region: string; stufe?: number }
@@ -60,7 +60,7 @@ export class FilmKamera {
   melden(fahrt?: "ende"): void { if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("ez-film", { detail: this.stand(fahrt) })); }
   /* ---------- Zugang für die Oberfläche (window.RIFT_FILM) ---------- */
   ein(): void { if (!this.erlaubt) return; this.an = true; this.melden(); }
-  ausschalten(): void { filmAnsichtSetzen(null); this.an = false; this.frei = false; this.kreisDaten = null; this.fahrtDaten = null; this.tasten.clear(); this.m.zeitMal = 1; this.namen(true); this.melden(); }
+  ausschalten(): void { filmAnsichtSetzen(null); filmPetSetzen(undefined); this.an = false; this.frei = false; this.kreisDaten = null; this.fahrtDaten = null; this.tasten.clear(); this.m.zeitMal = 1; this.namen(true); this.melden(); }
   freiSetzen(an: boolean): void { if (!this.an) return; this.frei = an; if (an) this.kreisDaten = null; this.tasten.clear(); this.melden(); }
   kreis(k: { tempo?: number; hoehe?: number; abstand?: number } | null): void { if (!this.an) return; this.kreisDaten = k ? { tempo: zahl(k.tempo, -2, 2, 0.15), ...(k.hoehe !== undefined ? { hoehe: zahl(k.hoehe, 0.05, 1.55, 0.6) } : {}), ...(k.abstand !== undefined ? { abstand: zahl(k.abstand, 1.5, 160, 20) } : {}) } : null; if (k) { this.frei = false; this.fahrtDaten = null; } this.melden(); }
   fahrt(punkte: FilmPose[], sekunden: number, istWeich = true): void { if (!this.an || !Array.isArray(punkte)) return; const P = punkte.filter(gueltig); if (P.length < 2) return; this.kreisDaten = null; this.fahrtDaten = { punkte: P.map((p) => ({ ...p })), dauer: zahl(sekunden, 0.5, 600, 10), t: 0, weich: istWeich !== false }; this.setze(P[0]); this.melden(); }
@@ -84,9 +84,19 @@ export function filmAnbinden(m: FilmMotor): FilmKamera {
     zeitlupe: (f: number) => F.zeitlupe(f),
     /** Ausrüstung nur zur Ansicht am eigenen Helden ({ brust: "…", waffe: "…" }, null = wieder die echte) – Rückgabe: was gilt */
     ausruestung: (a: Record<string, string | null> | null) => (F.an || !a ? filmAnsichtSetzen(a) : null),
+    /** Pet nur zur Ansicht (nagbert | steinbert | rabenkueken | splitterfuchs, null = keins, undefined = das echte) – nur im Filmmodus, ändert nichts am Inventar */
+    pet: (id?: string | null) => (F.an || id === undefined ? filmPetSetzen(id) : undefined),
     /** Statisten (Gegnerart, Anzahl bis 30) um den eigenen Helden in der Kampfwelt – der Server prüft Admin; ohne Beute, XP und Wertung */
     statisten: (art: string, anzahl = 1) => { if (F.an) befehl({ t: "film_statisten", art: String(art), anzahl: Number(anzahl) || 1 }); },
     statistenWeg: () => { if (F.an) befehl({ t: "film_statisten_weg" }); },
+    /** Spezialangriff für die Kamera (nur Admin-Welt mit Etappe 1): spezial("wirbelwind" | "arkansiegel" | "eisenschuss" | "ranken" | "bruch") macht die Leiste voll und den Angriff immer bereit, ohne passende Waffe; spezial(null) = wieder aus. Danach spezialMarkieren(true), dann zuschlagen */
+    spezial: (id: string | null) => { if (F.an) befehl({ t: "film_spezial", id: id === null ? null : String(id) }); },
+    /** den nächsten Angriff als Spezialangriff markieren (wie der Knopf in der Oberfläche) */
+    /** Held verliert keine Lebenspunkte (nur Admin-Welt, nur im Filmmodus; der Server prüft Admin) */
+    unverwundbar: (an = true) => { if (F.an) befehl({ t: "film_unverwundbar", an: an !== false }); },
+    /** Held greift den nächsten Gegner selbst an (nur Admin-Welt, nur im Filmmodus) */
+    angriff: (an = true) => { if (F.an) befehl({ t: "film_angriff", an: an !== false }); },
+    spezialMarkieren: (an = true) => { if (F.an && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("ez-spezial", { detail: { an } })); },
     /** Admin-Welt: Teleport-Ziele (vom Server, zuletzt bekannte Liste; ein Aufruf fragt neu – die neue Liste kommt als ez-film mit detail.ziele) und Sprung (Antwort: ez-film mit detail.teleport "ok"/"fehler" und text) */
     ziele: (): AdminZielInfo[] => { adminBefehl({ t: "admin_ziele" }); return zieleListe.slice(); }, teleport: (id: string) => { if (F.erlaubt) adminBefehl({ t: "admin_teleport", id: String(id) }); }, namen: (an: boolean) => { F.namen(an); F.melden(); }, ausblenden: (a: Partial<FilmAus>) => F.ausblenden(a), stand: () => F.stand() };
   if (typeof window !== "undefined") { (window as unknown as { RIFT_FILM: typeof api }).RIFT_FILM = api;

@@ -71,6 +71,7 @@ function ohneServerMelden(grund: string): void {
 /** OSRS-Takt: ab diesem Abstand der Zustände (ms) gleiten Figuren linear über einen Tick (bei 20 Zuständen/s bleibt die weiche Annäherung) */
 const TAKT_LINEAR = 150;
 import { gleiten, laeuftNoch } from "./gleiten";
+import { aufAnkerholm } from "../../../shared/ankerholm";
 export class WeltKampf {
   geschosse = new Map<number, { g: Geschoss; x: number; y: number; von: number }>(); schussBeginn = new Map<number, number>();
   netz: Netz | null = null; karteZeit = 0; schildWar = false; z: Zustand | null = null; ichId = 0; bereit = false; vorbei = false; totGemeldet = false; art = "";
@@ -196,7 +197,7 @@ export class WeltKampf {
         const j = performance.now(), zx = this.zone.x0 + ich[4], zy = this.zone.y0 + ich[5], a = this.ichServer, tick = z.tick;
         if (a && tick > a.tick) { const d = (tick - a.tick) / TICK, vx = (zx - a.x) / d, vy = (zy - a.y) / d; this.ichV = Math.hypot(vx, vy) < VORAUS_TEMPO ? { x: vx, y: vy } : { x: 0, y: 0 }; } /* Tempo nach der Server-Zeit (Takt), nicht nach der Ankunft: gebündelt ankommende Nachrichten verfälschen es sonst */
         this.ichServer = { x: zx, y: zy, t: j, tick }; }  if (!this.bereit) { this.bereit = true; const zx = this.zone.x0 + ich[4], zy = this.zone.y0 + ich[5]; if (Math.hypot(zx - this.s.ort.x, zy - this.s.ort.y) > 3) { this.s.ort.x = zx; this.s.ort.y = zy; } } /* nah dran: nicht springen – die Glättung (schritt) führt weich zur Stelle des Servers */
-      if (ich[10] && !this.totGemeldet) { this.totGemeldet = true; this.s.halt(); this.s.gesperrt = true; const t = $("#ez-dorf-hilfe"); t.textContent = "Du bist gefallen – deine Gefährten tragen dich zurück in die Waldmark …"; t.style.display = ""; setTimeout(() => this.gefallen(), 1800); } }
+      if (ich[10] && !this.totGemeldet) { this.totGemeldet = true; this.s.halt(); this.s.gesperrt = true; const t = $("#ez-dorf-hilfe"), insel = aufAnkerholm(this.zone.x0 + ich[4], this.zone.y0 + ich[5]); try { if (insel) sessionStorage.setItem("ez_tod_insel", "1"); else sessionStorage.removeItem("ez_tod_insel"); } catch { /* privat */ } t.textContent = insel ? "Du bist gefallen – Telses Leute tragen dich zurück ans Feuer …" : "Du bist gefallen – deine Gefährten tragen dich zurück in die Waldmark …"; /* Ankerholm: Tod ohne Verlust am Feuer (Hotfix 09.12.) */ t.style.display = ""; setTimeout(() => this.gefallen(), 1800); } }
     this.hud(z); }
   protected neu(id: number, held: boolean, typ: string, team: number, x: number, y: number): Figur { const s = this.s, D = held ? HELDEN[typ] : MONSTER[typ], nA = held ? this.namen.get(id) : undefined, eigen = nA && nA.a ? heldPruefen(nA.a) : null, hoch = held ? HELD_PX : HELD_PX * ((D && (D as { hoehe?: number }).hoehe) || 88) / 96;
     const fu = (D && (D as { fuss?: number[] }).fuss) || [0.5, 0.94], sp = heldenFigur(s, x * FELD_PX, y * FELD_PX, typ, hoch, undefined, eigen).setOrigin(fu[0], fu[1]); sp.setScale(hoch * ((D as { gross?: number }).gross || 1) / sp.height);
@@ -212,11 +213,12 @@ export class WeltKampf {
     else if (ev.a === "stufe" && ev.id === this.ichId) zahl(this.ichId, `Stufe ${ev.s}!`, "#ffd75e");
     else if (ev.a === "text") zahl(ev.id, ev.t, "#ffd98a");
     else if (ev.a === "hieb" || ev.a === "anlegen") this.hieb(ev.id);
+    else if ((ev as unknown as { a: string }).a === "spezial") this.spezialZeigen(ev as unknown as { id: number; s: string; anim?: string; z?: number }); /* Etappe 1: Spezialangriff – Bewegung und Effekt (nur die 3D-Welt zeigt sie) */
     else if (ev.a === "ansage") { this.ansageZeigen(ev.felder, ev.t); zahl(ev.id, ev.name + "!", "#ff7a5a"); this.bewegung(ev.id, ev.b || "rundumschlag", ev.t); } /* #160: eigene Bewegung der Ansage (stampfen, werfen, sturzflug, nova) */ /* Boss-Baukasten: die Felder leuchten, bevor es zuschlägt */
     else if (ev.a === "bossphase") { if (ev.text) zahl(ev.id, ev.text, "#ffb27a"); this.bewegung(ev.id, "ruf"); }
     else if (ev.a === "aufgabe") { if (ev.text) zahl(ev.id, ev.text, "#9fe8a0"); window.dispatchEvent(new CustomEvent("ez-arbeit", { detail: { id: ev.id, rest: ev.rest, beruf: ev.beruf } })); } /* Etappe 2: Berufsphase eines Skilling-Bosses (arbeitknopf.ts) */
     else if (ev.a === "trinken") { zahl(ev.id, ev.text || "heilt sich", "#7dff9a"); this.bewegung(ev.id, "trinken"); }
-    else if (ev.a === "schweben") zahl(ev.id, "erhebt sich!", "#b9a7ff"); else if (ev.a === "landen") { zahl(ev.id, ev.text || "landet", "#b9a7ff"); this.bewegung(ev.id, "landen"); } /* #160: Sturmschwinge landet (letztes Bild bleibt) */ /* Schweben (#49): Flugbild macht die Oberfläche */
+    else if (ev.a === "schweben") { zahl(ev.id, "erhebt sich!", "#b9a7ff"); this.bewegung(ev.id, "abheben"); this.bossFlug(ev.id, true); } else if (ev.a === "landen") { zahl(ev.id, ev.text || "landet", "#b9a7ff"); this.bewegung(ev.id, "landen"); this.bossFlug(ev.id, false); } /* #160: Sturmschwinge landet (letztes Bild bleibt) */ /* Schweben (#49): Flugbild macht die Oberfläche */
     else if (ev.a === "stil") { if (ev.text || ev.name) zahl(ev.id, ev.text || ev.name!, "#ffb27a"); this.stil(ev.id, ev.nr); }
     else if (ev.a === "flackern") zahl(ev.id, "flackert", "#c9b6ff"); else if (ev.a === "eingraben") zahl(ev.id, "gräbt sich ein!", "#e0c27a"); /* #102: Bild macht die Oberfläche */
     else if (ev.a === "boee" && ev.id === this.ichId) zahl(ev.id, "Eine Böe kommt!", "#cfe3ff"); }
@@ -241,10 +243,14 @@ export class WeltKampf {
   /** Hitsplat wie in OSRS: Schaden > 0 rot, 0 (verfehlt, geblockt) blau. Die 2D-Welt zeigt weiter Zahlen */
   /** Eine besondere Bewegung des Modells (Boss: rundumschlag, ruf, trinken) – nur in 3D, wenn das Modell sie hat */
   protected bewegung(_id: number, _name: string, _vorlauf?: number): void { /* 2D: nichts */ }
+  /** Boss hebt ab (true) oder ist gelandet (false): in der Luft kreist er, am Boden steht er */
+  protected bossFlug(_id: number, _an: boolean): void { /* 2D: nichts */ }
   protected splat(id: number, n: number): void { this.zahl(id, n > 0 ? String(n) : "0", n > 0 ? (id === this.ichId ? "#ff6a5a" : "#ffe08a") : "#9cc8ff"); }
   /** Der eigene Held schaut in die Richtung des Servers – beim Kämpfen zu seinem Gegner (nur 3D) */ protected eigenerBlick(_winkel: number): void { /* 2D: nichts */ }
   /** Stilwechsel eines Gegners (3D: Angriffsbewegung je Stil) */
   protected stil(_id: number, _nr: number): void { /* 2D: nichts */ }
+  /** Spezialangriff gezeigt (Etappe 1): in der 3D-Welt Bewegung der Waffe und Partikel; hier nichts */
+  protected spezialZeigen(_ev: { id: number; s: string; anim?: string; z?: number }): void {}
   protected hieb(id: number) { const sp = id === this.ichId ? this.s.figur : this.figuren.get(id)?.sp; if (sp && "richte" in sp) sp.play("hieb-x"); }
 
   /* ---------- jedes Bild ---------- */

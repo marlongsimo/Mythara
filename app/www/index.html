@@ -54,17 +54,17 @@
     "use strict";
     // Plattform kommt von Capacitor („ios“ oder „android“), damit das Spiel weiß, in welcher App es läuft
     const PLATTFORM = (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform()) || "ios";
-    const SPIEL = "https://riftmere.de/echtzeit/anmelden.html?app=" + (PLATTFORM === "android" ? "android" : "ios"), SERVER = "https://mythara-echtzeit.onrender.com/";
+    const SPIEL = "https://riftmere.de/echtzeit/anmelden.html?app=" + (PLATTFORM === "android" ? "android" : "ios"), SERVER = "https://welt.riftmere.de/r1/";
     const $ = (s) => document.querySelector(s); let bereit = false, pruefe = 0;
-    const zeigen = (an, text) => { $("#status").className = "status " + (an ? "an" : "aus"); $("#status-text").textContent = text; $("#spielen").disabled = !an; $("#hinweis").hidden = an; bereit = an; };
+    const zeigen = (an, text) => { $("#status").className = "status " + (an ? "an" : "aus"); $("#status-text").textContent = text; $("#status").style.display = an ? "none" : ""; /* verbunden: gar keine Anzeige */ $("#spielen").disabled = !an; $("#hinweis").hidden = an; bereit = an; };
     async function pruefen() {
       clearTimeout(pruefe);
       if (!navigator.onLine) { zeigen(false, "Keine Internetverbindung"); pruefe = setTimeout(pruefen, 5000); return; }
       try {
         const st = new AbortController(), t = setTimeout(() => st.abort(), 9000);
         const r = await fetch(SERVER + "?t=" + Date.now(), { cache: "no-store", signal: st.signal }); clearTimeout(t);
-        const d = await r.json(); const w = (d.welten || [])[0];
-        zeigen(true, (w ? w.name : "Riftmere 1") + " · " + (w ? w.online : (d.spieler || 0)) + " online");
+        await r.json(); /* nur erreichbar? – keine Spielerzahl auf der Startseite (Wunsch von Julian 08.12.) */
+        zeigen(true, "");
         pruefe = setTimeout(pruefen, 30000);
       } catch (e) { zeigen(false, navigator.onLine ? "Die Splitterlande sind gerade nicht erreichbar" : "Keine Internetverbindung"); pruefe = setTimeout(pruefen, 5000); }
     }

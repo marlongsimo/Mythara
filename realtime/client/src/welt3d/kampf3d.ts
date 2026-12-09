@@ -20,6 +20,7 @@ import { MONSTER } from "../../../shared/config";
 import { heldPruefen, aussehenSchluessel } from "../../../shared/aussehen";
 import type { KARTEN } from "../../../shared/karten";
 import { Geschosse3D, GeschossArt } from "./geschosse3d";
+import { SpezialFx3D } from "./spezialfx";
 
 const HOEHE = 2.0, MODUL: Record<string, string> = { schildwaechter: "held.krieger", bandit_dolch: "gegner.bandit.v003" };
 interface Bild { fl: FigurArt; nm: HTMLElement; lb: HTMLElement; h: number; /** #67 */ id?: number; ar?: ArbeitAnzeige }
@@ -48,7 +49,7 @@ export class WeltKampf3D extends WeltKampf {
       const s = naechste(x, y, -1, 3), art: GeschossArt = a === "feuer" ? "feuer" : a === "blitz" ? "zauber" : a === "pfeil" ? "pfeil" : "bolzen";
       return { art, x: s ? x0 + s[4] : x, y: s ? y0 + s[5] : y, von: s ? s[0] : -1 }; },
       (x, y, von) => { const e = naechste(x, y, von, 2.5); return e ? { x: x0 + e[4], y: y0 + e[5] } : null; });
-    this.flug.schritt(dt); this.ansageSchritt(); }
+    this.flug.schritt(dt); if (this.fxMap) this.fxMap.schritt(dt); this.ansageSchritt(); }
   /* Ansagen des Boss-Baukastens: rote Felder am Boden, kräftiger bis zum Schlag, dann weg */
   private ansagenListe?: { g: THREE.Group; mat: THREE.MeshBasicMaterial; von: number; bis: number }[];
   protected ansageZeigen(felder: [number, number][], t: number) { const M = this.w.motor, g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: 0xff3a2a, transparent: true, opacity: 0.3, depthWrite: false }), geo = new THREE.PlaneGeometry(0.92, 0.92);
@@ -57,7 +58,7 @@ export class WeltKampf3D extends WeltKampf {
   private ansageSchritt() { const L = this.ansagenListe; if (!L || !L.length) return; const jetzt = performance.now();
     for (const a of [...L]) { if (jetzt >= a.bis) { this.w.motor.szene.remove(a.g); a.g.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); a.mat.dispose(); L.splice(L.indexOf(a), 1); continue; }
       const k = (jetzt - a.von) / (a.bis - a.von); a.mat.opacity = 0.3 + 0.5 * k + 0.1 * Math.sin(jetzt / 60); } }
-  protected bildEnde() { lebenAnzeigen(null); if (this.geschosseMap) this.geschosseMap.alleWeg(); for (const [, b] of this.bilder) { b.fl.entfernen(this.w.motor.szene); b.nm.remove(); b.lb.remove(); } this.bilder.clear();
+  protected bildEnde() { lebenAnzeigen(null); if (this.geschosseMap) this.geschosseMap.alleWeg(); if (this.fxMap) this.fxMap.alleWeg(); for (const [, b] of this.bilder) { b.fl.entfernen(this.w.motor.szene); b.nm.remove(); b.lb.remove(); } this.bilder.clear();
     if (this.ring) { this.w.motor.szene.remove(this.ring); this.ring = undefined; } if (this.ichBalken) { this.ichBalken.remove(); this.ichBalken = undefined; } }
   protected neu(id: number, held: boolean, typ: string, team: number, x: number, y: number): Figur {
     const nA = held ? this.namen.get(id) : undefined, eigen = nA && nA.a ? heldPruefen(nA.a) : null, h = held ? HOEHE : HOEHE * (((MONSTER[typ] as { hoehe?: number } | undefined)?.hoehe) || 88) / 96;
@@ -96,7 +97,15 @@ export class WeltKampf3D extends WeltKampf {
   protected zahl(id: number, t: string, farbe: string) { { const f = id === this.ichId ? undefined : this.figuren.get(id); if (f) f.kampfBis = Math.max(f.kampfBis || 0, performance.now() + 3000); } /* getroffen = im Kampf */ const p = this.stelle(id); if (!p) return; const m = this.w.motor, el = document.createElement("div"); el.className = "ez-zahl3d"; el.textContent = t; el.style.color = farbe; document.body.appendChild(el);
     const y0 = m.hoehe(p.x, p.z) + p.h, t0 = performance.now(), lauf = () => { const a = (performance.now() - t0) / 900; if (a >= 1) { el.remove(); return; } el.style.opacity = String(1 - a * a); schildAn(el, m, p.x, y0 + a * 0.9, p.z); requestAnimationFrame(lauf); }; lauf(); }
   protected bewegung(id: number, name: string, vorlauf?: number) { const f = this.figuren.get(id), b = f && this.bilder.get(f); if (b && "bewegungEinmal" in b.fl) b.fl.bewegungEinmal(name, vorlauf); } /* Ansage: Treffpunkt am Ende des Vorlaufs (held3d) */
+  protected bossFlug(id: number, an: boolean) { const f = this.figuren.get(id), b = f && this.bilder.get(f), fl = b && (b.fl as unknown as { flugSetzen?: (a: boolean) => void }); if (fl && fl.flugSetzen) fl.flugSetzen(an); }
   protected stil(id: number, nr: number) { const f = this.figuren.get(id), b = f && this.bilder.get(f), fl = b && (b.fl as unknown as { stil?: (n: number) => void }); if (fl && fl.stil) fl.stil(nr); }
+  /* Spezialangriffe (Etappe 1): Partikel und Ringe (spezialfx.ts) dazu die Spezial-Bewegung der Figur */
+  private fxMap?: SpezialFx3D;
+  private get fx(): SpezialFx3D { return this.fxMap || (this.fxMap = new SpezialFx3D(this.w.motor.szene, (x, z) => this.w.motor.hoehe(x, z))); }
+  protected spezialZeigen(ev: { id: number; s: string; anim?: string; z?: number }): void {
+    const fig = ev.id === this.ichId ? (this.w.figur as unknown) : (() => { const f = this.figuren.get(ev.id), b = f && this.bilder.get(f); return b ? (b.fl as unknown) : undefined; })();
+    if (fig && ev.anim && typeof (fig as { spezialBewegung?: unknown }).spezialBewegung === "function") (fig as { spezialBewegung(n: string): boolean }).spezialBewegung(ev.anim);
+    const v = this.stelle(ev.id), z = ev.z !== undefined ? this.stelle(ev.z) : null; if (v) this.fx.start(ev.s, v, z); }
   protected hieb(id: number) { const bis = performance.now() + 3000; /* wer zuschlägt, kämpft: 3 s lang zum Gegner schauen */
     if (id === this.ichId) { this.ichKampfBis = bis; this.w.figur.angriff(); return; } const f = this.figuren.get(id), b = f && this.bilder.get(f); if (f) f.kampfBis = bis; if (b) b.fl.angriff(); }
   protected eigeneHaltung(schild: boolean, _laeuft: boolean) { this.w.schildHoch = schild; }

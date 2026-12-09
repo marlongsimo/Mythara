@@ -12,6 +12,7 @@ import { FilmKamera, filmAnbinden } from "./film"; /* #212 */
 import { karteDeckt } from "../uebersicht";
 import GELAENDE from "../../../welt/bibliothek/gelaende.json";
 import * as THREE from "three";
+import { karteVerbergen } from "./karteverbergen";
 import { bauen, gebaeudeDrehen, type Bauplan, type Gebaeude } from "./bauten";
 import { drehe } from "../../../shared/welt/bau";
 import { modell, modellFern, istBaum, istReihe, setzeKenney, STEGE, type Typ, type KenneyModell } from "./natur";
@@ -337,7 +338,7 @@ export class Welt3D {
     const H = this.held, k = this.karteKam, h = felder / 2; k.left = -h; k.right = h; k.top = h; k.bottom = -h; k.updateProjectionMatrix();
     k.position.set(H.x, this.gelaendeHoehe(H.x, H.z) + 200, H.z); k.up.set(-Math.sin(this.gieren), 0, -Math.cos(this.gieren)); k.lookAt(H.x, 0, H.z);
     const daecher: THREE.Object3D[] = []; for (const s of this.st.values()) for (const b of s.bauten) for (const d of b.daecher) if (d.visible) { d.visible = false; daecher.push(d); }
-    const figuren: THREE.Object3D[] = []; this.szene.traverse((o) => { if (o.visible && (o as THREE.Mesh).isMesh && (o as THREE.Mesh).material instanceof THREE.ShaderMaterial && o.parent && o.parent.type === "Group" && o.renderOrder >= 10) { figuren.push(o); o.visible = false; } });
+    const figuren = karteVerbergen(this.szene); /* Figurenbilder und Pets (ohneKarte) nicht ins Kartenbild */
     /* Nebel nur weit wegschieben statt abschalten: sonst braucht jedes Material ein zweites Shaderprogramm (Haken beim ersten Kartenbild) */
     const nebel = this.szene.fog as THREE.Fog | null, nah = nebel ? nebel.near : 0, fern = nebel ? nebel.far : 0, schatten = this.r.shadowMap.autoUpdate, belichtung = this.r.toneMappingExposure, himmel = this.himmelLicht.intensity;
     if (nebel) { nebel.near = 1e5; nebel.far = 1e5 + 1; } this.r.shadowMap.autoUpdate = false;

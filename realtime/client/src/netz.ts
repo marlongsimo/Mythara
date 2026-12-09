@@ -10,7 +10,8 @@ import { Sim, Eingabe, Zustand } from "../../shared/sim";
 import { DeltaLeser, type ZDelta } from "../../shared/zdelta";
 
 /** Adresse des Spielservers */
-export const SPIELSERVER = "wss://mythara-echtzeit.onrender.com";
+/* Ziel kommt aus server-ziel.js (eine Stelle für den Serverwechsel); fehlt es, gilt Hetzner (welt.riftmere.de, Render ist stillgelegt 08.12.) */
+export const SPIELSERVER: string = (globalThis as { RIFT_SERVER_ZIEL?: string }).RIFT_SERVER_ZIEL || "wss://welt.riftmere.de/r1";
 /** Den Server vorsorglich wecken (der kostenlose Dienst schläft nach einer Pause): ein einfacher Abruf seiner Startseite. Einmal je Seitenaufruf. */
 let geweckt = false;
 export function wecken(): void { if (geweckt) return; geweckt = true; try { void fetch(SPIELSERVER.replace(/^wss:/, "https:").replace(/^ws:/, "http:") + "/", { mode: "no-cors", cache: "no-store" }).catch(() => { /* egal */ }); } catch { /* egal */ } }
