@@ -8,6 +8,7 @@ import { bilderPruefen } from "./rahmen";
 import { blockieren, blockierteNamen } from "./welt";
 import { fehlerMeldenFenster } from "./fehlermelden";
 import { dropsAn, dropsSetzen, daecherAus, daecherAusSetzen } from "./skills";
+import { massNeu } from "./uimass";
 import { musikAus, musikAusSetzen } from "./musik";
 import { grafikStufe, GRAFIK_SCHLUESSEL, GRAFIK_NUR_FLUESSIG, type Grafik } from "./welt3d/motor";
 import { eigenesLevel } from "./skills";
@@ -229,7 +230,7 @@ function blockiertFenster(tafel: HTMLElement): void {
 
 /* ---------- Welten: die verfügbaren Welten mit Spielerzahl; wechseln erst 10 s nach dem letzten Kampf. Bisher gibt es nur „Riftmere 1“ (id „beta“). ---------- */
 /** Leder-Look (Test, 09.12.): Schalter in den Einstellungen, Standard aus; ?leder=1 schaltet ihn auf diesem Gerät ein, ?leder=0 aus (bleibt gemerkt). Wirkt über die Klasse body.leder (Stile in index.html), ändert keine Abmessungen. */
-const ledersetzen = (an: boolean): void => { document.body.classList.toggle("leder", an); };
+const ledersetzen = (an: boolean): void => { document.body.classList.toggle("leder", an); massNeu(); dispatchEvent(new Event("resize")); };
 { try { const q = new URLSearchParams(location.search).get("leder"); if (q === "1" || q === "0") localStorage.setItem("ez_leder", q); } catch { /* privat */ } ledersetzen(lies("ez_leder") === "1"); }
 const WELTEN = [{ id: "beta", name: "Riftmere 1" }, { id: "admin", name: "Riftmere Admin" }];
 /* #212: „Riftmere Admin“ (Filmstudio) gibt es nur für Admins: der Server schickt „ez-film-erlaubt“; die echte Welt meldet „ez-welt-id“ */

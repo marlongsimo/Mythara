@@ -103,10 +103,10 @@ try {
   { const lk = await anna.$('#ez-konto [data-t="leder"]'); check(Boolean(lk), "Einstellungen: Schalter „Leder-Look (Test)“ ist da");
     if (lk) { const klasse = () => anna.evaluate(() => document.body.classList.contains("leder")), speicher = () => anna.evaluate(() => localStorage.getItem("ez_leder"));
       check(!(await klasse()) && (await speicher()) === null, "Leder-Look: standardmäßig aus");
-      const mass = () => anna.evaluate(() => { const r = document.querySelector("#ez-konto .tafel").getBoundingClientRect(); return Math.round(r.width) + "x" + Math.round(r.height); });
-      const m0 = await mass(); await anna.click('#ez-konto [data-t="leder"]'); await anna.waitForTimeout(250);
+      const uzw = () => anna.evaluate(() => Number(getComputedStyle(document.documentElement).getPropertyValue("--uz"))), hoehe = await anna.evaluate(() => innerHeight), u0 = await uzw();
+      await anna.click('#ez-konto [data-t="leder"]'); await anna.waitForTimeout(300);
       check((await klasse()) && (await speicher()) === "1", "Leder-Look: Schalter an → body.leder, gemerkt");
-      check((await mass()) === m0, "Leder-Look: das Einstellungsfenster behält seine Größe (" + m0 + ")");
+      const erwartet = Math.round(0.86 * Math.min(1.5, Math.max(0.82, hoehe / 720)) * 100) / 100; check(Math.abs((await uzw()) - erwartet) < 0.011, `Leder-Look: Oberfläche passt sich der Bildschirmhöhe an (--uz ${u0} → ${await uzw()}, erwartet ${erwartet} bei ${hoehe} px)`);
       await anna.click('#ez-konto [data-t="leder"]'); await anna.waitForTimeout(250);
       check(!(await klasse()) && (await speicher()) === "0", "Leder-Look: wieder aus"); } }
   /* Welt wechseln: Fenster mit „Riftmere 1“ (aktuell) und Spielerzahl; kurz nach dem Kampf der Hinweis auf die Wartezeit */
