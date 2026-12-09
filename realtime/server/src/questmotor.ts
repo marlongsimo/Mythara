@@ -27,12 +27,13 @@ export const qStand = (nutzer: string, id: string): string => (staende.get(nutze
 /** Alle Stände eines Spielers (für den Browser) */
 export const alleStaende = (nutzer: string): Record<string, string> => Object.fromEntries([...QUESTS.map((q) => q.id), ...aufgegangen().keys()].map((id) => [id, qStand(nutzer, id)])); /* #307: aufgegangene alte Quests als "fertig" oder "" (Bedingungen im Browser) */
 /** #307: gespeicherter Stand der aufgegangenen alten Quests je Spieler (ändert sich nie mehr; Lohn und Punkte hängen daran) */
-const rohJe = new Map<string, Map<string, string>>();
+const rohJe = new Map<string, Map<string, string>>(), fertigUmJe = new Map<string, Map<string, number>>();
 const roh = (nutzer: string) => (id: string): string => (rohJe.get(nutzer) || new Map<string, string>()).get(id) || "";
 /** Gespeicherte Stände übernehmen (aus rpg_held.quests; ältere Formate übersetzt die Quest) */
 export function staendeLaden(nutzer: string, quests: Record<string, { s?: string }> | null | undefined, sb?: Sb): void {
   const m = new Map<string, string>(); for (const q of QUESTS) m.set(q.id, QB.gueltig(q, quests && quests[q.id] ? quests[q.id].s : ""));
   /* #307 Zusammenlegen: die alten Stände (A) in B umrechnen – bei jedem Laden gleich (idempotent); gespeichert wird nur, wenn sich B ändert */
+  const um = new Map<string, number>(); for (const q of QUESTS) if (q.aufgabe && quests && quests[q.id] && quests[q.id].s === "fertig") um.set(q.id, Number((quests[q.id] as { z?: unknown }).z)); fertigUmJe.set(nutzer, um); /* #307: alte Abschlüsse von Aufgaben */
   const r = new Map<string, string>(); for (const id of aufgegangen().keys()) { const v = quests && quests[id] ? quests[id].s : ""; r.set(id, typeof v === "string" ? v : ""); } rohJe.set(nutzer, r);
   for (const q of QUESTS) if (q.nimmtAuf && q.nimmtAuf.length) { const vor = m.get(q.id) || "", nach = QB.aufnehmen(q, vor, roh(nutzer)); m.set(q.id, nach);
     if (nach !== vor && sb) void sb("/rest/v1/rpc/rpg_held_quest_setzen", { method: "POST", body: JSON.stringify({ p_user: nutzer, p_quest: q.id, p_stand: nach }) }).catch((e) => console.error(`Umrechnung ${q.id} speichern:`, (e as Error).message));
@@ -74,7 +75,7 @@ export const schalterAn = (nutzer: string, id: string): boolean => schalterAnB((
 /* ───────── Abschluss (genau einmal) ───────── */
 /** Questpunkte des Spielers: immer aus den Queststand-Daten abgeleitet (Σ punkte aller abgeschlossenen Quests) – auch für Abschlüsse vor Migration 048.
  *  rpg_held.questpunkte ist nur eine Kopie, die der Server nachführt (punkteAbgleichen). */
-export const questpunkte = (nutzer: string): number => QUESTS.reduce((n, q) => n + (qStand(nutzer, q.id) === "fertig" ? QB.questPunkteVon(q)
+export const questpunkte = (nutzer: string): number => QUESTS.reduce((n, q) => n + (qStand(nutzer, q.id) === "fertig" ? QB.questPunkteVon(q) + QB.altePunkte(q, (fertigUmJe.get(nutzer) || new Map<string, number>()).get(q.id)) /* #307: Aufgaben – alte Punkte bleiben */
   : (q.nimmtAuf || []).reduce((a, A) => a + (roh(nutzer)(A.id) === "fertig" ? A.punkte || 0 : 0), 0) /* #307: fertige alte Quests behalten ihre Punkte, bis B fertig ist */), 0); /* #190: Einsteiger zählen nicht */
 /** Die gespeicherte Kopie (rpg_held.questpunkte) an den abgeleiteten Wert angleichen – über rpg_held_questpunkte_setzen (Migration 049); fehlt sie, bleibt es beim Anzeigen */
 let ohne049 = false;
@@ -217,4 +218,4 @@ for (const q of QUESTS) for (const [name, b] of Object.entries(q.beute || {})) {
 AUFGENOMMEN.push((nutzer, g) => { const sb = sbJe.get(nutzer); if (sb) motorEreignis(sb, nutzer, { art: "aufheben", g }); });
 
 /** Nur für Tests */
-export function motorVergessen(): void { staende.clear(); rohJe.clear(); offen.clear(); sbJe.clear(); ohne049 = false; }
+export function motorVergessen(): void { staende.clear(); rohJe.clear(); fertigUmJe.clear(); offen.clear(); sbJe.clear(); ohne049 = false; }

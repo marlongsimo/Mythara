@@ -74,4 +74,12 @@ check(!QB.gilt(W, "", { voraussetzungen: true }, k) && !QB.gilt(W, "angeboten", 
 check(QB.gilt(W, "auftrag_0", { voraussetzungen: true }, k) && QB.lage(W, "fertig").phase === "fertig", "wer sie macht oder fertig hat, behält sie");
 await held("gina", { test_w: { s: "fertig" } }); check(QM.questpunkte("gina") === 1, "fertig: Punkte bleiben");
 
+console.log("\n5 · Aufgabe statt Quest (aufgabe, aufgabeSeit)");
+const A5 = { ...W, id: "test_aufgabe", abgeloest: undefined, aufgabe: true, aufgabeSeit: "2026-12-09T12:00:00Z", punkte: 2 }; QUESTS.push(A5);
+check(QB.questPunkteVon(A5) === 0 && QB.abschlussTitel(A5) === "Aufgabe erledigt!" && QB.gilt(A5, "", { voraussetzungen: true }, k), "Aufgabe: weiter angeboten, keine Questpunkte, eigener Abschlusstitel");
+await held("hans", { test_aufgabe: { s: "fertig", z: Date.parse("2026-12-01T10:00:00Z") / 1000 } }); check(QM.questpunkte("hans") === 2, "vor aufgabeSeit fertig: alte Punkte bleiben (2)");
+await held("ida", { test_aufgabe: { s: "fertig", z: Date.parse("2026-12-10T10:00:00Z") / 1000 } }); check(QM.questpunkte("ida") === 0, "danach fertig: keine Punkte");
+await held("jan", { test_aufgabe: { s: "abholbereit" } }); const ab3 = await QM.motorAbholen(sb, "jan", "test_aufgabe");
+check(ABSCHLUSS.at(-1).p_quest === "test_aufgabe" && ABSCHLUSS.at(-1).p_punkte === 0 && !ab3.punkte, "Abholen einer Aufgabe: gebucht ohne Punkte");
+
 console.log(f ? `\n✗ ${f} Prüfung(en) fehlgeschlagen` : "\nQuest-Umrechnung: alles in Ordnung"); process.exit(f ? 1 : 0);

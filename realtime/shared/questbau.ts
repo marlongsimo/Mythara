@@ -172,6 +172,9 @@ export interface QuestDef {
    *  Beim Login wird der gespeicherte Stand umgerechnet (aufnehmen) – idempotent; A steht nicht mehr in QUESTS, zählt aber in Bedingungen als fertig (aufgenommenFertig). */
   nimmtAuf?: Aufnahme[];
   /** #307: Lohn von B in der alten Höhe – den bekommt, wer eine aufgenommene Quest schon fertig hatte (ohne Angabe: belohnung) */ belohnungAlt?: Belohnung;
+  /** #307 (Quests, Nutzer): Aufgabe statt Quest – wird weiter angeboten, bringt keine Questpunkte, keine Meldungen „Neue Quest“/„Quest abgeschlossen“.
+   *  Wer sie vor aufgabeSeit (ISO-Zeit) fertig hatte, behält ihre alten punkte. Wiederholbar ist sie noch nicht (der Abschluss in der Datenbank gilt einmal je Quest) */
+  aufgabe?: true; aufgabeSeit?: string;
   /** #307: abgelöst (wird zur Aufgabe) – wer sie fertig hat oder gerade macht, behält sie; neuen Spielern wird sie nicht mehr angeboten */ abgeloest?: boolean;
   /** Einführung: Marker und Pfeil auch ohne Verfolgen, solange die Quest nicht angenommen ist */ einfuehrung?: boolean;
   /** Baumstamm-Sperren in der Welt (je Spieler) */ schranken?: Schranke[];
@@ -270,11 +273,13 @@ export function lohnListe(q: QuestDef): LohnZeile[] { const B = q.belohnung || {
   for (const [k, n] of Object.entries(B.xp || {})) if (n) aus.push({ art: "xp", k, n }); for (const [k, n] of Object.entries(B.berufe || {})) if (n) aus.push({ art: "beruf", k, n });
   if (B.splitter) aus.push({ art: "splitter", n: B.splitter }); for (const G of B.gegenstaende || []) aus.push({ art: "gegenstand", g: G.g, n: G.n || 1 });
   if (B.wahl && B.wahl.length) aus.push({ art: "wahl", optionen: B.wahl.map((W) => ({ g: W.g, n: W.n || 1, id: wahlKennung(W), ...(W.name ? { name: W.name } : {}), mit: wahlTeile(W).slice(1) })) });
-  for (const [g, n] of Object.entries(B.ladungen || {})) if (n) aus.push({ art: "ladungen", g, n }); if (q.punkte && !q.einsteiger) aus.push({ art: "punkte", n: Math.min(10, q.punkte) }); return aus; }
+  for (const [g, n] of Object.entries(B.ladungen || {})) if (n) aus.push({ art: "ladungen", g, n }); if (questPunkteVon(q)) aus.push({ art: "punkte", n: questPunkteVon(q) }); return aus; }
 /** Questpunkte, die diese Quest bringt (Einsteiger-Quests: keine) */
-export const questPunkteVon = (q: QuestDef): number => (q.einsteiger ? 0 : Math.min(10, q.punkte || 0));
+export const questPunkteVon = (q: QuestDef): number => (q.einsteiger || q.aufgabe ? 0 : Math.min(10, q.punkte || 0)); /* #307: Aufgaben bringen keine Punkte */
+/** #307: Punkte einer Aufgabe für alte Abschlüsse (vor aufgabeSeit) – die behält der Spieler */
+export const altePunkte = (q: QuestDef, fertigUm: number | undefined): number => (q.aufgabe && q.aufgabeSeit && fertigUm !== undefined && fertigUm * 1000 < Date.parse(q.aufgabeSeit) ? Math.min(10, q.punkte || 0) : 0);
 /** Überschrift des Abschlussfensters */
-export const abschlussTitel = (q: QuestDef): string => q.abschlussTitel || (q.einsteiger ? "Bereit zum Ablegen" : "Quest abgeschlossen!");
+export const abschlussTitel = (q: QuestDef): string => q.abschlussTitel || (q.einsteiger ? "Bereit zum Ablegen" : q.aufgabe ? "Aufgabe erledigt!" : "Quest abgeschlossen!");
 
 /* ───────── Texte ───────── */
 /** Fortschritt eines Zählers oder einer Gruppe: „2/3“ */
