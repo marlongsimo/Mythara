@@ -1,5 +1,5 @@
 /*
- * Mythara – „Benutzen“ wie in OSRS: einen Gegenstand im Rucksack wählen (erste Aktion bei Dingen ohne eigenen Zweck, etwa Stämme),
+ * Mythara – „Benutzen“: einen Gegenstand im Rucksack wählen (erste Aktion bei Dingen ohne eigenen Zweck, etwa Stämme),
  * dann eine Werkstatt antippen (zeigt die Rezepte mit diesem Gegenstand) oder einen anderen Gegenstand („Nichts Interessantes passiert.“).
  */
 export interface Benutzt { wo: string; g: string }

@@ -5,7 +5,7 @@
  * Inventar: je Konto im Arbeitsspeicher, geladen aus rpg_held.inventar (Migration 043; fehlt es, aus der Startwaffe), gespeichert über
  *   rpg_held_inventar_setzen (nur service_role) kurz nach jeder Änderung und beim Gehen. Form: { angelegt: {waffe, brust, nebenhand}, rucksack: [id | {g, n}, …], v }.
  *   Stapelbare Gegenstände (z. B. Splitter) liegen als {g, n} in einem Fach. v: Stand (2: Startausrüstung mit Rüstung zu Bogen und Stab; 3: feste Fächer, #220).
- *   #220 (wie OSRS): der Rucksack hat immer RUCKSACK_PLAETZE feste Fächer, ein leeres Fach ist null. Neues kommt ins erste freie Fach (nach dem Auffüllen
+ *   #220: der Rucksack hat immer RUCKSACK_PLAETZE feste Fächer, ein leeres Fach ist null. Neues kommt ins erste freie Fach (nach dem Auffüllen
  *   von Stapeln), Herausnehmen lässt eine Lücke, Tauschen auf ein leeres Fach verschiebt. Ein Stand v2 (kompakte Liste) wird verlustfrei auf Fach 0 … n−1 gelegt.
  *   Übergang: dem Browser geht der Rucksack weiter kompakt (rucksack) und zusätzlich mit Lücken (faecher); Befehle nehmen fach (0 … 23) oder den alten Index i.
  * Boden: je Region (Weltfelder), nur im Arbeitsspeicher.
@@ -367,7 +367,7 @@ const bankVon = (e: Eintrag): BankFach[] => (e.inv.bank = e.inv.bank || []);
 /** Einzahlen: n Stück von g aus dem Rucksack (alle Fächer, hinten zuerst) in die Bank; n ≤ 0 = alle. Zurück: Fehlertext oder null */
 export function bankEinzahlen(sb: Sb, nutzer: string, g: string, n: number, tab = 0): string | null { const e = je.get(nutzer); if (!e) return "Kein Inventar.";
   const neu = !bankVon(e).some((b) => b[0] === g), r = einzahlen(e, g, n); if (r !== null) return r;
-  if (neu && Number.isInteger(tab) && tab >= 1 && tab <= BANK_REITER && new Set(Object.values(e.inv.bankTabs || {})).has(tab)) { (e.inv.bankTabs = e.inv.bankTabs || {})[g] = tab; } /* neu Eingezahltes landet im offenen Reiter (wie in OSRS) */
+  if (neu && Number.isInteger(tab) && tab >= 1 && tab <= BANK_REITER && new Set(Object.values(e.inv.bankTabs || {})).has(tab)) { (e.inv.bankTabs = e.inv.bankTabs || {})[g] = tab; } /* neu Eingezahltes landet im offenen Reiter */
   geaendert(sb, nutzer, e); return null; }
 function einzahlen(e: Eintrag, g: string, n: number): string | null { const hat = e.inv.rucksack.reduce((s, f) => s + (gVon(f) === g ? nVon(f) : 0), 0); if (!hat) return "Das hast du nicht im Rucksack.";
   const B = bankVon(e), fach = B.find((b) => b[0] === g); if (!fach && B.length >= BANK_PLAETZE) return "Deine Bank ist voll.";
@@ -438,7 +438,7 @@ export function todAnwenden(sb: Sb, nutzer: string, art: TodArt): { g: string; n
   const I = e.inv; let geaendertJa = false; /* die Ladung geht verloren, die Waffe bleibt (Kanon) */
   for (const d of Object.values(I.angelegtD || {})) if (d && d.ladungen) { delete d.ladungen; geaendertJa = true; }
   for (const f of I.rucksack) if (f && typeof f !== "string" && f.d && f.d.ladungen) { delete f.d.ladungen; geaendertJa = true; }
-  /* Etappe 1, Lagerschein beim Tod wie in OSRS (Nutzer 01.12.): ein Schein ist kein Platz mit Gesamtwert, sondern zählt Stück für Stück –
+  /* Etappe 1, Lagerschein beim Tod (Nutzer 01.12.): ein Schein ist kein Platz mit Gesamtwert, sondern zählt Stück für Stück –
      er geht mit höchstens TOD.behalten Einzelstücken in die Rangliste, behalten wird nur, was davon unter die wertvollsten fällt; der Rest fällt immer */
   const scheinI = new Set<number>(), plaetze: TodPlatz[] = [...(Object.keys(I.angelegt) as Platz[]).filter((p) => I.angelegt[p]).map((p) => ({ g: I.angelegt[p]!, n: 1, d: I.angelegtD && I.angelegtD[p], angelegt: p })),
     ...I.rucksack.flatMap((f, i): TodPlatz[] => { if (!f) return []; const d = typeof f === "string" ? undefined : f.d;

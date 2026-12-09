@@ -1,5 +1,5 @@
 /*
- * Mythara – das Bankfenster (shared/bank.ts), wie in OSRS: links die Bank als Raster (alles stapelt, Mengen in Gelb/Weiß/Grün), rechts daneben der eigene Rucksack (4 × 7); im schmalen Hochformat darunter.
+ * Mythara – das Bankfenster (shared/bank.ts): links die Bank als Raster (alles stapelt, Mengen in Gelb/Weiß/Grün), rechts daneben der eigene Rucksack (4 × 7); im schmalen Hochformat darunter.
  * Kurz antippen: in der Bank = abheben, im Rucksack = einzahlen – jeweils so viel, wie bei „Menge“ gewählt ist (1, 5, 10, X oder Alle).
  * Lange drücken / Rechtsklick: Menü mit allen Mengen und „Untersuchen“. Dazu Suche, „Rucksack einzahlen“ und „Ausrüstung einzahlen“.
  * Der Server prüft alles (Nähe zum Schalter, Platz, Mengen) und schickt das neue Inventar mit der Bank zurück.
@@ -29,7 +29,7 @@ function bild(schluessel: string, g: string): HTMLElement { let c = bilder.get(s
     if (G && !G.symbol) c = dingImg(G, "", 72, 72); else { const k = document.createElement("canvas"); k.width = k.height = 72; gegenstandMalen(k, g); c = k; } bilder.set(schluessel, c); } return c; }
 export const bankOffen = (): boolean => offen;
 
-/** Mengen wie in OSRS: bis 99.999 gelb, ab 100.000 weiß in K, ab 10 Mio. grün in M */
+/** Mengen: bis 99.999 gelb, ab 100.000 weiß in K, ab 10 Mio. grün in M */
 export function mengeText(n: number): { t: string; farbe: string } {
   if (n >= 10_000_000) return { t: Math.floor(n / 1_000_000) + "M", farbe: "#4be06a" };
   if (n >= 100_000) return { t: Math.floor(n / 1000) + "K", farbe: "#ffffff" };
@@ -62,7 +62,7 @@ export function bankZeigen(ort = "Bank der Splitterlande", kiste = false /* #167
     <div class="bleiste"><span class="bmengen" role="group" aria-label="Menge">${([1, 5, 10, "x", "alle"] as Menge[]).map((m) => `<button type="button" class="bmenge" data-m="${m}">${m === "x" ? "X" : m === "alle" ? "Alle" : m}</button>`).join("")}</span><form class="bxein" hidden><input class="bxzahl" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="9" autocomplete="off" enterkeyhint="done" aria-label="Eigene Anzahl"><button type="submit" class="bxok">OK</button></form>
       <span class="bluecke"></span><button type="button" class="bplatzh" aria-pressed="false" title="Platzhalter an/aus: Hebst du alles ab, bleibt das Feld stehen" aria-label="Platzhalter"><span class="bpsym" aria-hidden="true"></span><span class="bptext">Platzhalter</span></button>${lagerscheinAn() ? `<button type="button" class="bschein" aria-pressed="false" title="Als Lagerschein abheben: alles in einem Fach (nicht benutzbar, zum Tragen und Handeln)" aria-label="Lagerschein"><span class="bssym" aria-hidden="true"></span><span class="bptext">Lagerschein</span></button>` : ""}<button type="button" class="balles" data-was="rucksack" title="Den ganzen Rucksack einzahlen" aria-label="Rucksack einzahlen"><img src="../img/echtzeit/leiste/rucksack.webp" alt=""><i>⬆</i></button><button type="button" class="balles" data-was="ausruestung" title="Alles Angelegte einzahlen" aria-label="Ausrüstung einzahlen"><img src="../img/echtzeit/leiste/ausruestung.webp" alt=""><i>⬆</i></button></div>
     </div><div class="brechts"><h3 class="brs">Rucksack <small class="brzahl"></small></h3><div class="brucksack" role="list" aria-label="Rucksack"></div></div></div>`, () => { offen = false; xFragen = () => { /* Bank zu */ }; aus(); });
-  /* Suche: hinter der Lupe (wie in OSRS), damit die Reiter Platz haben; Esc oder leer + Lupe schließt sie */
+  /* Suche: hinter der Lupe, damit die Reiter Platz haben; Esc oder leer + Lupe schließt sie */
   { const kopf = f.querySelector(".bkopf") as HTMLElement, feld = f.querySelector(".bsuche") as HTMLInputElement;
     (f.querySelector(".bsuchknopf") as HTMLElement).addEventListener("click", (e) => { e.stopPropagation(); const an = !kopf.classList.contains("sucht"); kopf.classList.toggle("sucht", an);
       if (an) feld.focus(); else if (suche) { suche = ""; feld.value = ""; zeichnen(); } }); }
@@ -71,7 +71,7 @@ export function bankZeigen(ort = "Bank der Splitterlande", kiste = false /* #167
   const zeichnen = () => {
     const inv = inventar(), bank = inv.bank || [], q = suche.trim().toLowerCase();
     (f.querySelector(".bplatz") as HTMLElement).textContent = `${bank.length} / ${BANK_PLAETZE}`; { const pz = f.querySelector(".bplatzh") as HTMLElement, an = Boolean(inv.bankPlatzhalter); pz.classList.toggle("an", an); pz.setAttribute("aria-pressed", String(an)); } { const sc = f.querySelector<HTMLElement>(".bschein"); if (sc) { sc.classList.toggle("an", scheinModus); sc.setAttribute("aria-pressed", String(scheinModus)); } f.classList.toggle("scheinmodus", lagerscheinAn() && scheinModus); } (f.querySelector(".brzahl") as HTMLElement).textContent = `${inv.rucksack.filter(Boolean).length} / ${RUCKSACK_PLAETZE}`;
-    /* Reiter wie in OSRS: „Alle“, je Reiter das Bild seines ersten Gegenstands, „+“ für einen neuen (Gegenstand hineinziehen oder lange drücken) */
+    /* Reiter: „Alle“, je Reiter das Bild seines ersten Gegenstands, „+“ für einen neuen (Gegenstand hineinziehen oder lange drücken) */
     const tabs = inv.bankTabs || {}, anzahlReiter = Math.max(0, ...Object.values(tabs)); if (reiter > anzahlReiter) reiter = 0;
     const erster = (t: number) => (bank.find(([g]) => tabs[g] === t) || [""])[0];
     (f.querySelector(".breiter") as HTMLElement).innerHTML = `<button type="button" class="breit${reiter === 0 ? " an" : ""}" data-r="0" role="tab" aria-selected="${reiter === 0}" title="Alle Gegenstände">∞</button>`

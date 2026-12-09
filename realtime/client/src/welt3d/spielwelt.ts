@@ -138,7 +138,7 @@ export function welt3dAn(): boolean {
 /** „Eiche fällen“ → „Fällen: Eiche“, „Mit Hartwig sprechen“ → „Sprechen: Hartwig“ … (für die Anzeige oben mittig) */
 export function tatText(t: string): string { let m = /^Mit (.+) sprechen$/.exec(t); if (m) return "Sprechen: " + m[1];
   m = /^(.+) (fällen|abbauen|benutzen|pflücken|untersuchen|öffnen|betreten|lesen|aufheben)$/.exec(t); if (m) return m[2].charAt(0).toUpperCase() + m[2].slice(1) + ": " + m[1]; return t; }
-/** Oben mittig kurz zeigen, was gerade gemacht wird (wie der Aktionstext in OSRS) */
+/** Oben mittig kurz zeigen, was gerade gemacht wird (wie der Aktionstext) */
 let tatUhr = 0;
 export function tatZeigen(text: string, lv?: { text: string; farbe: string }): void { if (!text || typeof document === "undefined") return; let el = document.getElementById("ez-tat");
   if (!el) { el = document.createElement("div"); el.id = "ez-tat"; el.setAttribute("role", "status"); document.body.appendChild(el); }
@@ -301,7 +301,7 @@ export class Spielwelt3D implements WeltKern {
     const taste = (ev: KeyboardEvent, an: boolean) => { const k = ev.key.toLowerCase(); if (!["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) return;
       if ((ev.target as HTMLElement).closest && (ev.target as HTMLElement).closest("input, textarea, select")) return; ev.preventDefault(); this.tasten[k] = an; const t = this.tasten;
       this.rx = (t.d || t.arrowright ? 1 : 0) - (t.a || t.arrowleft ? 1 : 0); this.ry = (t.s || t.arrowdown ? 1 : 0) - (t.w || t.arrowup ? 1 : 0); };
-    void taste; /* kein Laufen mit WASD/Pfeiltasten mehr – nur Klicken/Tippen (wie OSRS) */
+    void taste; /* kein Laufen mit WASD/Pfeiltasten mehr – nur Klicken/Tippen */
     addEventListener("keydown", (ev) => { if ((ev.key === "e" || ev.key === "E" || ev.key === "Enter") && !ev.repeat && this.nah && !this.gesperrt && !(ev.target as HTMLElement).closest?.("input, textarea")) this.nah.tat(); });
     addEventListener("blur", () => { this.tasten = {}; this.rx = 0; this.ry = 0; });
     const el = this.motor.r.domElement, finger = new Set<number>();
@@ -314,7 +314,7 @@ export class Spielwelt3D implements WeltKern {
       m.gieren -= dx * 0.006; m.neigen = Math.max(0.42, Math.min(1.35, m.neigen + dy * 0.004)); });
     const los = (e: PointerEvent) => { finger.delete(e.pointerId); const st = this.stick; if (!st || e.pointerId !== st.id) return; this.stick = null; if (st.menue) { if (e.timeStamp - st.t >= 450) return; menueZu(); st.menue = false; } /* #136: das Menü kam nur, weil das Gerät ruckelte – der Finger war kurz unten: wieder zu, als Tippen werten */
       if (st.weit < 12 && e.timeStamp - st.t < 500 && !this.gesperrt) { const b = this.motor.boden(e.clientX, e.clientY);
-        /* kurz tippen / Linksklick = die erste Aktion (wie OSRS): an einer Stelle mit Handlung (Figur, Treppe, Tür, Ausgang, Gegenstand) hingehen und handeln */
+        /* kurz tippen / Linksklick = die erste Aktion: an einer Stelle mit Handlung (Figur, Treppe, Tür, Ausgang, Gegenstand) hingehen und handeln */
         const stelle = this.stelleAmSchirm(e.clientX, e.clientY, true) || (b ? this.anStelle(b.x, b.z) : null); if (stelle && stelle.npc) { this.wahlWeg(); const v = this.vorFigur(stelle, () => {}); if (v.da()) { v.tat(); return; } this.gehe(v.x, v.y); this.vorhaben = this.pfad.length ? v : null; return; } /* Quest-NPC: kurz = nur hingehen, ein Feld davor, und zu ihm drehen (reden: lange drücken) */ if (stelle) /* kurz: Figuren als ganze Gestalt, Türen/Treppen nur am Boden – sonst erst dorthin gehen */ { this.ausfuehren(stelle, stelle.knoepfe ? stelle.knoepfe[stelle.knoepfe.length - 1].tat : stelle.tat); return; } this.wahlWeg();
         { const g = anschluss3D.kampfAmSchirm(e.clientX, e.clientY); if (anschluss3D.kampfAntippenSchirm(e.clientX, e.clientY) || (b && anschluss3D.kampfAntippen(b.x, b.z))) { if (g && !g.held && g.team !== 0) tatZeigen(`Angriff: ${g.name}`, g.stufe ? { text: `Lvl ${g.stufe}`, farbe: (g.farbe || levelFarbe(g.stufe - eigenesLv())) } : undefined); return; } } /* Gegner: ganze Figur, sonst der Boden darunter */
         if (anschluss3D.spielerBei(e.clientX, e.clientY)) { this.menueBei(e.clientX, e.clientY); return; } /* Mitspieler: gleich das Menü (Flüstern, Freund hinzufügen …) */
@@ -405,7 +405,7 @@ export class Spielwelt3D implements WeltKern {
     const ziel = a.daten && Array.isArray(a.daten.ziel) && a.daten.ziel.length === 2 ? (a.daten.ziel as number[]) : null;
     if (jagdAn() && (jagdtafel(a.id) || (a.art as string) === "jagdtafel" || (a.daten && a.daten.art === "jagdtafel"))) { const id = (a.daten && typeof a.daten.tafel === "string" && a.daten.tafel) || a.id; return { text: "Jagdtafel", tat: () => jagdSenden({ tat: "tafel", id }) }; } /* Etappe 1: Jagdaufträge (client/src/jagd.ts) */
     if (istBankkiste(a.id)) { const K = BANKKISTEN.find((k) => k.id === a.id)!; return { text: "Bankkiste", tat: () => bankZeigen(K.name, true) }; } /* #167: nur ablegen und abheben */
-    if (istBankschalter(a.id)) return { text: "Bank", tat: () => bankZeigen(a.id === "bankschalter" ? "Bankschalter Weidenhain" : "Bank der Waldmark") }; /* Bankschalter (shared/bank.ts): gleich die Bank, wie in OSRS */
+    if (istBankschalter(a.id)) return { text: "Bank", tat: () => bankZeigen(a.id === "bankschalter" ? "Bankschalter Weidenhain" : "Bank der Waldmark") }; /* Bankschalter (shared/bank.ts): gleich die Bank */
     { const zu = this.quest ? this.quest.eingangZu(a.id) : null; if (zu) return { text: knopf || "Betreten", tat: () => { const el = $("#ez-dorf-hilfe"); el.textContent = zu; el.style.display = ""; } }; } /* Wappentür (#40): verschlossen */
     if (ziel) { const S = SPRUENGE[a.id]; /* Phase 4: manche Sprünge erst mit Quest-Schalter (shared/bosse.ts) */
       return { text: /hinauf|hoch/i.test(knopf) ? "Hoch" : /hinab|hinunter|runter/i.test(knopf) ? "Runter" : knopf || "Hinabsteigen",
@@ -629,6 +629,6 @@ export class Spielwelt3D implements WeltKern {
     if (performance.now() - this.gemerkt > 2000) { this.gemerkt = performance.now(); try { localStorage.setItem("ez_welt_pos", JSON.stringify([Math.round(o.x * 100) / 100, Math.round(o.y * 100) / 100, this.hier])); } catch { /* privat */ } }
     { const t = schildText(this.held); if (this.schild.textContent !== t) this.schild.textContent = t; schildAn(this.schild, this.motor, o.x, y + HOEHE + 0.35, o.y); }
     karteDrehen(this.motor.gieren); anschluss3D.schritt(this, dt); this.minikarte();
-    { const dx = this.ort.x - this.vorher.x, dy = this.ort.y - this.vorher.y; const jetzt = performance.now(); if (Math.hypot(dx, dy) > 0.4 * dt) this.bewegtZeit = jetzt; this.laeuftFremd = jetzt - this.bewegtZeit < LAUF_HALTEN_MS; /* OSRS-Takt: ein kurzer Halt zwischen zwei Feldern (Netz-Jitter) startet die Laufbewegung nicht neu */ if (this.laeuftFremd && this.imKampf && Math.hypot(this.rx, this.ry) < 0.05) this.figur.blick(dx, dy); } /* vom Server bewegt: Blick in Laufrichtung */
+    { const dx = this.ort.x - this.vorher.x, dy = this.ort.y - this.vorher.y; const jetzt = performance.now(); if (Math.hypot(dx, dy) > 0.4 * dt) this.bewegtZeit = jetzt; this.laeuftFremd = jetzt - this.bewegtZeit < LAUF_HALTEN_MS; /* Spieltakt: ein kurzer Halt zwischen zwei Feldern (Netz-Jitter) startet die Laufbewegung nicht neu */ if (this.laeuftFremd && this.imKampf && Math.hypot(this.rx, this.ry) < 0.05) this.figur.blick(dx, dy); } /* vom Server bewegt: Blick in Laufrichtung */
   }
 }

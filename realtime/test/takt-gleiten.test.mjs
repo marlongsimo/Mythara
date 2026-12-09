@@ -1,8 +1,8 @@
 /*
- * Riftmere – Gleiten im OSRS-Takt (Abnahme 07.12.: „Laufen sieht abgehackt aus“), client/src/welt/gleiten.ts.
+ * Riftmere – Gleiten im Spieltakt (Abnahme 07.12.: „Laufen sieht abgehackt aus“), client/src/welt/gleiten.ts.
  * Simuliert eine laufende Figur: alle 500 ms (± Netz-Jitter) ein Zustand mit 1 Feld weiter, der Browser zeichnet mit 60 Bildern/s.
  * Vergleicht die alte Regel (genau ein Tick, „läuft“ nur mit Reststrecke) mit der neuen (GLEIT Ticks, LAUF_NACH).
- * Aufruf (im Ordner realtime): node test/osrs-gleiten.test.mjs
+ * Aufruf (im Ordner realtime): node test/takt-gleiten.test.mjs
  */
 import { build } from "esbuild";
 import { tmpdir } from "node:os";

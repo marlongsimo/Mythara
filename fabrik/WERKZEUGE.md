@@ -17,7 +17,7 @@ Jedes Skript nennt Aufruf und Eingaben in seinem Kopf (`head -20 fabrik/<datei>`
 | `bart.py` | stilisierte Bärte auf dem Gesicht eines Grundkörpers erzeugen (Blender-Python, gleiche Machart wie frisuren.py). |
 | `baukasten.py` | Baukasten-Eingang: ein neues Teil (Rüstung, Kleidung, Waffe, Schild) zu einer fertigen Figur hinzufügen. |
 | `baum_blatttextur.py` | Beispielbäume mit sehr wenigen Dreiecken, bei denen die Textur die Arbeit macht: kurzer dicker Stamm mit Wurzelanlauf (Rindentextur), eine große kantige Krone aus Sechsecken-Ringen (kachelnde Blatttextur mit zwei Blattgrößen, dunk |
-| `baum_deko.py` | Deko-Bäume und -Büsche im Stil von OSRS (80–120 Dreiecke): grobe Kuppel-/Kegelkronen mit unruhigem Rand, Wurzelansatz am Stamm, das Blattwerk steckt in einer gesprenkelten 128-px-Textur (hart gefiltert, wie dort). |
+| `baum_deko.py` | Deko-Bäume und -Büsche im kantigen Low-Poly-Stil (80–120 Dreiecke): grobe Kuppel-/Kegelkronen mit unruhigem Rand, Wurzelansatz am Stamm, das Blattwerk steckt in einer gesprenkelten 128-px-Textur (hart gefiltert, wie dort). |
 | `baum_export.py` | einen Meshy-Baum als 3D-Spieldatei für die offene Welt ausgeben (Blender).   python3 fabrik/baum_export.py -- <meshy.blend> <ziel.glb> <höhe in m> [textur=1024] [luecken=1] luecken=1: graue Füllflächen und schwarze Lücken der Text |
 | `baum_holz.py` | die sechs Holzfällerei-Bäume (Eiche, Tanne, Eibe, Moorweide, Kernbaum, Weltenbaum-Setzling) samt Stümpfen. Vorgaben: höchstens 400 Dreiecke, 5,5 m hoch (Modelle werden zuerst in Kleinmaß gebaut und dann auf 5,5 m skaliert), Stamm  |
 | `baum_lowpoly.py` | Beispielbäume mit sehr wenigen Dreiecken (kantiger Stil der Spielwelt): Laubbaum (ca. 90) und Nadelbaum (ca. 60).   <blender-python> fabrik/baum_lowpoly.py -- <ziel_ordner> [vorschau_ordner] Schreibt baum-lowpoly-laub.glb und baum |
@@ -57,7 +57,7 @@ Jedes Skript nennt Aufruf und Eingaben in seinem Kopf (`head -20 fabrik/<datei>`
 | `graufurt_wacht.py` | die Wacht von Graufurt aus der Stadtwache: Blau → Schiefergrau-Blau (der graue Fluss) und auf dem Schild das Wappen „Turm über drei Wellen“ (Quest A2): drei silberne Wellenlinien unter dem Turm, in die Textur gemalt. |
 | `griff_versetzen.py` | starre Teile (Waffen, Schilde) am Knochen verschieben, ohne Blender (nur das glTF-JSON, die Netze bleiben komprimiert). |
 | `grotte_deko.py` | Deko-Modelle der Lichtergrotte (Etappe 2, Auftrag Welt/Leitstelle 7.12.): wenige Dreiecke (höchstens 300), 128-px-Palette (Stein, Moos, Holz, Metall), Leuchtteile als eigenes Material mit Emission (hell) oder dunkel (aus). 1 Einhe |
-| `grundfigur_tauschen.py` | Körper einer Grundfigur (basemann3d/basefrau3d) gegen einen neuen tauschen (modularer Baukasten, „wie RuneScape“). |
+| `grundfigur_tauschen.py` | Körper einer Grundfigur (basemann3d/basefrau3d) gegen einen neuen tauschen (modularer Baukasten, „wie in klassischen Online-Rollenspielen“). |
 | `grundkoerper.py` | einen unbekleideten Grundkörper (z. B. aus Meshy, ohne Textur) für die Fabrik vorbereiten. |
 | `grundstruktur.py` | eine neue Grundstruktur (Mann, Frau, …) nach der Vorlage anlegen. |
 | `haar_anpassen.py` | Frisuren und Bärte von einer Grundfigur auf eine andere übertragen (z. B. auf einen neuen Grundkörper). |

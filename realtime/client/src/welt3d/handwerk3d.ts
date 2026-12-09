@@ -91,7 +91,7 @@ export class HandwerkWelt {
   private werkHalt() { if (this.werkZeit) clearTimeout(this.werkZeit); this.werkZeit = null; arbeitMelden(null); }
   private hinweis(text: string, ms: number) { const el = document.getElementById("ez-dorf-hilfe"); if (!el) return; el.textContent = text; el.style.display = ""; setTimeout(() => { if (el.textContent === text) { el.textContent = ""; el.style.display = "none"; } }, ms); }
 
-  /** Das Herstellfenster einer Werkstatt (wie in OSRS: Bilder nach Gruppe; antippen → Zutaten und Menge). nur: nur Rezepte mit diesem Gegenstand („Benutzen“) */
+  /** Das Herstellfenster einer Werkstatt (wie: Bilder nach Gruppe; antippen → Zutaten und Menge). nur: nur Rezepte mit diesem Gegenstand („Benutzen“) */
   fenster(st: WeltStation, nur = ""): void { const S = STATIONEN[st], L = handLevel(st), B = beruf(berufAn(st))!, wz = WERKZEUG_AN[st], ohne = wz && imRucksack(wz) <= 0 ? wz : ""; this.offen = st;
     if (!document.getElementById("ez-handwerk-stil")) { const s = document.createElement("style"); s.id = "ez-handwerk-stil"; s.textContent = `
 #ez-konto .tafel.handwerk { width: min(640px, 100%); text-align: left; max-height: 90vh; display: flex; flex-direction: column; }

@@ -65,7 +65,7 @@ let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); i
     if (req.url.startsWith("/rest/v1/rpg_held?")) return send(200, [{ geschlecht: "mann", frisur: "kurz", bart: "ohne", haarfarbe: "braun", hautfarbe: "hell", waffe: "schwert", inventar: null, quests: {} }]);
     if (req.url.startsWith("/rest/v1/rpc/")) return send(200, true);
     send(200, []); }); }).listen(8991);
-  const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8992", OSRS_TAKT_WELTEN: "admin", SUPABASE_URL: "http://localhost:8991", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
+  const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8992", SPIELTAKT_WELTEN: "admin", SUPABASE_URL: "http://localhost:8991", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
   await new Promise((r) => setTimeout(r, 1200));
   const spieler = (token) => new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8992/?welt=1&ort=waldmark", { origin: "http://localhost:8765" }), s = { ws, alle: [] };
     ws.on("message", (r) => s.alle.push(JSON.parse(String(r)))); ws.on("open", () => { ws.send(JSON.stringify({ t: "anmeldung", token, geraet: "test-" + token.slice(4, 8) })); fertig(s); }); });
@@ -109,7 +109,7 @@ let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); i
       ws.on("message", (r) => { const m = JSON.parse(String(r)); if (m.t === "z") { Z.w = m.z.w; Z.n = (Z.n || 0) + 1; } }); ws.on("open", () => { ws.send(JSON.stringify({ t: "anmeldung", token, geraet: "test-" + token.slice(4, 8) })); fertig(Z); }); });
     const ZA = await zone2("tok_anna_" + "x".repeat(30)), ZB = await zone2("tok_ben__" + "x".repeat(30)); await new Promise((r) => setTimeout(r, 2500));
     const helden = (Z) => Z.w.filter((e) => e[1] === 1).length;
-    { ZA.n = 0; ZB.n = 0; await new Promise((r) => setTimeout(r, 2000)); check(ZA.n >= 3 && ZA.n <= 6 && ZB.n >= 30, `OSRS_TAKT_WELTEN=admin: Admin-Welt 2 Zustände/s (${ZA.n} in 2 s), Riftmere 1 unverändert 20/s (${ZB.n} in 2 s)`); }
+    { ZA.n = 0; ZB.n = 0; await new Promise((r) => setTimeout(r, 2000)); check(ZA.n >= 3 && ZA.n <= 6 && ZB.n >= 30, `SPIELTAKT_WELTEN=admin: Admin-Welt 2 Zustände/s (${ZA.n} in 2 s), Riftmere 1 unverändert 20/s (${ZB.n} in 2 s)`); }
     check(helden(ZA) === 1 && helden(ZB) === 1, `eigene Kampfzonen: an derselben Stelle sieht jeder nur sich (Admin ${helden(ZA)}, Ben ${helden(ZB)})`);
     for (const x of [ZA, ZB, A2, B2, C2]) x.ws.close(); await new Promise((r) => setTimeout(r, 1500));
     { const A3 = await weltSpieler("tok_anna_" + "x".repeat(30), ""); await new Promise((r) => setTimeout(r, 2500)); const vor = A3.alle.length; A3.ws.send(JSON.stringify({ t: "admin_teleport", id: "region:waldmark" })); A3.ws.send(JSON.stringify({ t: "admin_ziele" })); await new Promise((r) => setTimeout(r, 800));

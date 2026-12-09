@@ -1,11 +1,11 @@
 /*
- * Mythara – Aktionsmenü im Pergament-Stil (wie der Rechtsklick in OSRS, im Stil der Tabs): erscheint direkt am angeklickten Ziel.
+ * Mythara – Aktionsmenü im Pergament-Stil (wie der Rechtsklick, im Stil der Tabs): erscheint direkt am angeklickten Ziel.
  * PC: Rechtsklick (oder Maustaste halten) · Handy: lange drücken. Kurz tippen / Linksklick führt weiter die erste Aktion aus.
  * Gruppen: je Ziel an der Stelle eine Kopfzeile (Name in der Farbe seiner Art) und darunter die Aktionen; Gegenstände am Boden als Liste
  * (je Gegenstand aufheben, daneben eine Lupe zum Untersuchen) mit „Alles aufheben“ unten. Schließt bei Klick daneben, Esc oder nach einer Aktion.
  */
 export interface Aktion { text: string; sym: string; tat: () => void; farbe?: string; anzahl?: number; lupe?: () => void; haupt?: boolean }
-export interface Gruppe { kopf: string; farbe?: string; aktionen: Aktion[]; liste?: boolean; /** Level hinter dem Namen, in eigener Farbe (Gegner: nach Schwierigkeit wie in OSRS) */ lv?: { text: string; farbe: string } }
+export interface Gruppe { kopf: string; farbe?: string; aktionen: Aktion[]; liste?: boolean; /** Level hinter dem Namen, in eigener Farbe (Gegner: nach Schwierigkeit) */ lv?: { text: string; farbe: string } }
 /** Farben je Art (wie die Namen über den Köpfen) */
 export const FARBE = { figur: "#ffd86a", spieler: "#ffffff", objekt: "#7fd4ff", gegner: "#ff8a6a", ding: "#ff9a2e" };
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
