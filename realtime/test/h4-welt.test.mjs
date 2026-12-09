@@ -20,7 +20,7 @@ ALLES = ant(erg(ALLES, { art: "objekt", id: "h4_runen" }), "einsiedler"); ALLES 
 const held = (angelegt, mehr = {}) => starkerHeld({ fertig: VOR, angelegt, ...mehr });
 const BOGEN = { ...MYTHISCH, waffe: "mondlangbogen_mythisch", nebenhand: undefined };
 const W = await starte({ sb: 8861, srv: 8862, helden: { /* localhost:8861 · localhost:8862 */
-  ida: held(MYTHISCH), ella: held(BOGEN), cora: held(MYTHISCH), dora: held(MYTHISCH, { staende: { [H4_ID]: ALLES } }), tom: starkerHeld({ fertig: VOR.slice(0, 6) }) } });
+  ida: held(MYTHISCH), ella: held(BOGEN), cora: held(MYTHISCH), dora: held(MYTHISCH, { staende: { [H4_ID]: ALLES } }), tom: starkerHeld({ fertig: VOR.slice(0, 5) }) } });
 const { check, spieler, sprich, objekt, stand, erl, fertig, kampf, kaempfen, stelle, schlaf, sende } = W;
 const H4 = H4Q;
 const K0 = { hat: () => false, verloren: () => false };

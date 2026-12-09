@@ -47,7 +47,7 @@ try {
       check(erl(bea, TOPF, "kochen") && anzahl(bea, "bauerneintopf") >= 2, `Zwei Bauerneintöpfe am Herd der Taverne (${r}, ${anzahl(bea, "bauerneintopf")})`); }
     check(await sprich(bea, TOPF, "zunftwache", "eintopf_bodo") && erl(bea, TOPF, "zunft"), "Zunftwächter Bodo am Stollen bekommt seinen Eintopf");
     check(await sprich(bea, TOPF, "wendel", "eintopf_wendel") && erl(bea, TOPF, "wendel"), "Steiger Wendel am Erzberg bekommt seinen Eintopf");
-    check(await sprich(bea, TOPF, "ruprecht", "fertig") && fertig(bea, TOPF) && anzahl(bea, "bauerneintopf") >= 2, "Abgabe bei Ruprecht, Lohn abgeholt (zwei Eintöpfe)");
+    check(await sprich(bea, TOPF, "ruprecht", "fertig") && fertig(bea, TOPF) && anzahl(bea, "bauerneintopf") >= 1, "Abgabe bei Ruprecht, Lohn abgeholt (ein Eintopf – Aufgabe seit dem Questumbau)");
   }
   await Promise.all([burgwache(), eintopf()]);
 } catch (e) { console.error(e); check(false, "Ausnahme: " + e.message); }
