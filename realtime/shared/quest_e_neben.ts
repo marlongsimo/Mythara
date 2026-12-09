@@ -26,7 +26,7 @@ export const QUEST_SCHAFE: QuestDef = {
   schritte: [
     { id: "woelfe", text: "Fünf Heidewölfe besiegen", ereignis: { art: "erlegen", typ: "heidewolf" }, anzahl: 5, wo: HEIDE,
       log: "Besieg auf der Heide um Heidrast fünf Heidewölfe ({n:woelfe}). Sie jagen zu dritt." },
-    { id: "fleisch", text: "Das gerissene Schaf von Mette holen", ereignis: { art: "antwort" }, nach: ["woelfe"], bei: "mette",
+    { id: "fleisch", text: "Mette von den erlegten Wölfen berichten", ereignis: { art: "antwort" }, nach: ["woelfe"], bei: "mette",
       log: "Die Wölfe sind fort. Geh zurück zu Mette." },
     { id: "eintopf", text: "Einen Hammeleintopf kochen", ereignis: { art: "herstellen", rezept: "hammeleintopf" }, nach: ["fleisch"], wo: ABTEI.kueche,
       log: "Koch am Herd der Abteiküche in Grauwacht einen Hammeleintopf – mit einer Ringelblume aus den Obstwiesen als Würze, wie Mette es will." },

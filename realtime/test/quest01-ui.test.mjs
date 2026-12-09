@@ -80,7 +80,7 @@ try {
     check(z && z.text === "Die gesperrte Straße" && /aktiv/.test(z.klasse), `Quest-Tab: nur der Titel in einer Zeile, gestartet = dunkel mit heller Schrift (${JSON.stringify(z)})`); }
   await klick(anna, "#ez-queststab .qzeile"); await anna.waitForTimeout(400);
   { const d = await anna.evaluate(() => { const t = document.querySelector("#ez-konto .tafel.questinfo"); if (!t) return null; return { vor: /Voraussetzungen\s*Keine/.test(t.textContent), jetzt: (t.querySelector(".qjetzt") || {}).textContent || "", erledigt: t.querySelectorAll(".qschritte li").length, knopf: (t.querySelector("[data-qv]") || {}).textContent || "" }; });
-    check(d && d.vor && /Bürgermeister von Waldmark braucht Hilfe/.test(d.jetzt) && d.erledigt === 0 && /Verfolgen/.test(d.knopf), `Kurz antippen: Details auf Pergament – Voraussetzungen, aktueller Schritt, „Verfolgen“ oben rechts (${JSON.stringify(d)})`); }
+    check(d && d.vor && /Bürgermeister der Waldmark braucht Hilfe/.test(d.jetzt) && d.erledigt === 0 && /Verfolgen/.test(d.knopf), `Kurz antippen: Details auf Pergament – Voraussetzungen, aktueller Schritt, „Verfolgen“ oben rechts (${JSON.stringify(d)})`); }
   if (BILD) await anna.screenshot({ path: BILD + "quest-details.png" });
   await klick(anna, "#ez-konto .tafel.questinfo [data-qv]"); await anna.waitForTimeout(500);
   check(await anna.evaluate(() => /Wird verfolgt/.test(document.querySelector("#ez-konto [data-qv]").textContent) && /verfolgt/.test(document.querySelector("#ez-queststab .qzeile").className)), "Verfolgen in den Details: Knopf „Wird verfolgt“, Zeile im Tab hell mit dunkler Schrift");

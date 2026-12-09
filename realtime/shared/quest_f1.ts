@@ -60,7 +60,7 @@ export const QUEST_F1: QuestDef = {
       optionen: [
         { id: "annehmen", text: "Ich bringe deinen Brief. (Quest annehmen)", folge: [{ f: { start: true, geben: [{ g: "kords_brief", name: "Kords Brief", fehlt: true }],
           zeilen: ["Gut. Übers Ostufer, durch den Pass im Südosten, bis das Gras aufhört.", "An Selma Dornfeld, an der Karawanenrast. Wenn sie noch da ist. …Wenn nicht, wirf ihn in den Strom."] } }] },
-        { id: "brief_wer", text: "An wen ist der Brief?", folge: [{ f: { weiter: true, zeilen: ["Geht dich nichts an.", "…Eine Händlerin. Sie kam mit der Karawane bis zum Fluss, jeden Herbst. Dann riss die Kette, und keiner kam mehr."] } }] },
+        { id: "brief_wer", text: "An wen ist der Brief?", folge: [{ f: { weiter: true, zeilen: ["Geht dich nichts an.", "…Eine Händlerin. Sie kam mit der Karawane bis zum Fluss, jeden Herbst. Dann kam der Himmelsriss, und keiner kam mehr."] } }] },
         { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Zwanzig Jahre hat er gewartet. Auf einen Tag kommt's nicht an."] } }] },
         { id: "hilfe", text: "Wie war das noch?", folge: [{ f: { weiter: true, zeilen: HILFE } }] },
         { id: "brief_neu", text: "Ich habe den Brief verloren.", folge: [{ f: { weiter: true, geben: [{ g: "kords_brief", name: "Kords Brief", fehlt: true }], zeilen: ["Verloren? …Dann schreib ich ihn halt noch mal. Hab ihn ja auswendig."],

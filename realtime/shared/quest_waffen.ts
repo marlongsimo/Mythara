@@ -152,7 +152,7 @@ export const QUEST_LINDENSTAB: QuestDef = {
           "Er braucht Licht: drei Irrlichter aus dem Rabenmoor. Und Mira in der Waldmark muss ihn binden, sonst bricht er.", "Dann leg alles auf den Bindestein hier. Er weiß, was zu tun ist."] } }] },
         { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Der Zweig wartet. Die Linde hat Geduld."] } }] },
         { id: "fertig", text: "Dreimal getroffen. Der Stab gehorcht.", folge: [{ f: { abschluss: true, zeilen: ["Agnes legt die Hand auf den Stab, dann auf die Linde.",
-          "Dann gehört er dir. Was nicht leben sollte – Wiedergänger, die Raben des Kults –, wird ihn spüren. Trag ihn gut."] } }] },
+          "Dann gehört er dir. Was nicht leben sollte – Wiedergänger, die Raben des Ordens –, wird ihn spüren. Trag ihn gut."] } }] },
         tschuess("Die Linde hört dich."),
       ],
     },
