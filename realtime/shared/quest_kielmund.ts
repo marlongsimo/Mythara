@@ -7,7 +7,7 @@
  * Alle vier nach G1 „Die Südstraße“ (man ist in Kielmund angekommen). Namen (Vorschlag Quests): Hafenmeisterin Ilka Bergh, Werftmeister Okko Spant, Ratsherr Edzard Wellmann;
  * die Priesterin heißt schon Schwester Maren (laeden.ts).
  *  1. „Lichter im Nebel“ (Schmuggler): Kisten ohne Siegel am Kai · QUER Wiebke Strand am Leuchtfeuer · drei falsche Lichtzeichen an der Küste · zwei Strandräuber am Wrack · Liste der Hehler · Ende bei Jasper Kranich.
- *  2. „Kiel auf Stapel“ (Werft): Segeltuch an der Werkbank (Handwerk), Eisenbarren für die Beschläge an der Esse (Schmieden) · QUER Hofwächter Jost am Holzfällerhof in Erlengrund schickt Eichenstämme · Stapellauf.
+ *  2. „Kiel auf Stapel“ (Werft): Segeltuch an der Werkbank (Handwerk), Eisenbarren für die Beschläge an der Esse (Schmieden) · QUER Hofwächter Raimund am Holzfällerhof in Erlengrund schickt Eichenstämme · Stapellauf.
  *  3. „Suppe für die Altstadt“ (Tempel): Mühlbarsche vom Fischmarkt · Heringe am Kai fangen · QUER Bente Möller in der Möwenbucht (Garn für ihre Netze, sie schickt Heringe) ·
  *     Fischsuppe am Kessel, Räucherheringe in der Räucherhütte · Speisung vor dem Tempel.
  *  4. „Der Brief des Ratsherrn“ (Botengang): eine versiegelte Nachricht durch alle vier Viertel, jeder gibt etwas mit.
@@ -40,7 +40,7 @@ export const MAREN: QuestFigur = { id: "maren", name: "Schwester Maren", modell:
 export const WIEBKE_HERING: QuestFigur = { id: "wiebke_hering", name: "Anke Hering", modell: "npc.hafen_frau", x: 6404, y: 7309.2, blick: [0, -1], weit: 4 }; /* kielmund_fischmarkt */
 const SAMIRA: QuestFigur = { id: "samira", name: "Samira Pfeffer", modell: "npc.kauffrau", x: 6440, y: 7307.2, blick: [0, -1], weit: 4 };         /* kielmund_gewuerze */
 const HANNE: QuestFigur = { id: "hanne_kombuese", name: "Gesche Kombüse", modell: "npc.baecker", x: 6454, y: 7372.2, blick: [0, 1] };          /* kielmund_baecker */
-const JOST: QuestFigur = { id: "hofwaechter_jost", name: "Hofwächter Jost", modell: "stadtwache3d", x: 6397.5, y: 7007.4, blick: [0, 1] };    /* zunft_wache_holzfaellerhof */
+const JOST: QuestFigur = { id: "hofwaechter_jost", name: "Hofwächter Raimund", modell: "stadtwache3d", x: 6397.5, y: 7007.4, blick: [0, 1] };    /* zunft_wache_holzfaellerhof */
 
 export const tschuess = (zeile: string): Option => ({ id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: [zeile] } }] });
 
@@ -61,7 +61,7 @@ export const QUEST_KIELMUND_KIEL: QuestDef = {
     { id: "eisen", text: "Zwei Eisenbarren für die Beschläge schmelzen", ereignis: { art: "herstellen", rezept: "barren_eisen" }, anzahl: 2, wo: "esse",
       log: "Für Nägel und Beschläge braucht Okko Eisen: Schmilz an einer Esse zwei Eisenbarren ({n:eisen})." },
     { id: "holz", text: "Eichenholz vom Holzfällerhof in Erlengrund holen", ereignis: { art: "antwort" }, bei: "hofwaechter_jost",
-      log: "Gutes Eichenholz gibt es nur am Holzfällerhof in Erlengrund. Bring Okkos Brief zu Hofwächter Jost – er schickt eine Ladung." },
+      log: "Gutes Eichenholz gibt es nur am Holzfällerhof in Erlengrund. Bring Okkos Brief zu Hofwächter Raimund – er schickt eine Ladung." },
     { id: "stapellauf", text: "Das Boot vom Stapel lassen", ereignis: { art: "objekt", id: "kk_stapellauf" }, nach: ["segel", "eisen", "holz"], wo: WERFT,
       log: "Segeltuch, Eisen und Eichenholz sind da. Bring alles zur Werft – dann geht das Boot vom Stapel." },
   ],
@@ -72,7 +72,7 @@ export const QUEST_KIELMUND_KIEL: QuestDef = {
       text: "Okko schlägt die letzten Nägel ein, das Segel wird angeschlagen. Dann ziehen alle an den Keilen – und das Boot rutscht mit einem Klatschen ins Hafenbecken.", schon: "Das Boot schwimmt.",
       sonst: [{ wenn: NEU, text: "Ein halbes Boot auf der Helling. Ohne Segel, ohne Beschläge." }, { wenn: FERTIG, text: "Die Helling ist leer. Das Boot liegt im Hafen." }] },
   ],
-  /* Okko: Werftmeister, alt, wortkarg, redet mit dem Holz. Jost: Hofwächter der Holzfäller-Zunft, gemütlich, stolz auf seine Eichen. */
+  /* Okko: Werftmeister, alt, wortkarg, redet mit dem Holz. Raimund: Hofwächter der Holzfäller-Zunft, gemütlich, stolz auf seine Eichen. */
   dialoge: {
     okko: {
       reden: [
@@ -85,7 +85,7 @@ export const QUEST_KIELMUND_KIEL: QuestDef = {
       ],
       optionen: [
         { id: "annehmen", text: "Ich besorge, was fehlt. (Quest annehmen)", folge: [{ f: { start: true, zeilen: ["Hm. Gut.", "Zwei Bahnen Segeltuch – Hanftuch, an der Werkbank gewebt. Zwei Eisenbarren für die Beschläge.",
-          "Und Eiche. Die gute kommt vom Holzfällerhof in Erlengrund. Hier, mein Brief für Jost. Er weiß, was ich brauche.", "Aber heiz die Esse mit Tanne, nicht mit meiner Eiche. Hörst du?"] } }] },
+          "Und Eiche. Die gute kommt vom Holzfällerhof in Erlengrund. Hier, mein Brief für Raimund. Er weiß, was ich brauche.", "Aber heiz die Esse mit Tanne, nicht mit meiner Eiche. Hörst du?"] } }] },
         { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Das Holz wartet. Ich auch."] } }] },
         { id: "fertig", text: "Das Boot ist im Wasser.", folge: [{ f: { abschluss: true, zeilen: ["Okko legt die Hand auf den Bug. Lange.", "Gutes Holz. Gutes Eisen. Gute Arbeit. Mehr sag ich nicht. Hier – für dich."] } }] },
         tschuess("Wind von achtern."),
@@ -100,12 +100,12 @@ export const QUEST_KIELMUND_KIEL: QuestDef = {
       ],
       optionen: [
         { id: "brief_geben", text: "Okko braucht Eiche für ein neues Fischerboot.", folge: [{ f: { erledige: ["holz"], geben: [{ g: "stamm_eiche", name: "Eichenstamm" }, { g: "stamm_eiche", name: "Eichenstamm" }],
-          zeilen: ["Jost liest den Brief und lacht. „Der alte Okko. Schreibt wie er redet: drei Worte, zwei davon Eiche.“", "Er pfeift. Zwei Zunftleute rollen Stämme heran.",
+          zeilen: ["Raimund liest den Brief und lacht. „Der alte Okko. Schreibt wie er redet: drei Worte, zwei davon Eiche.“", "Er pfeift. Zwei Zunftleute rollen Stämme heran.",
           "Zwei Stämme, gerade gewachsen, ohne Ast. Die besten, die ich habe. Sag ihm, das nächste Boot will ich sehen."] } }] },
         { id: "holz_neu", text: "Die Eiche ist weg – ich habe sie in der Esse verfeuert.", folge: [
           { wenn: { anzahl: { g: "stamm_eiche", min: 2 } }, f: { weiter: true, zeilen: ["Weg? Du hast doch noch zwei Stämme bei dir. Ab nach Kielmund damit."] } },
           { f: { weiter: true, geben: [{ g: "stamm_eiche", name: "Eichenstamm" }, { g: "stamm_eiche", name: "Eichenstamm" }],
-            zeilen: ["Jost reibt sich die Stirn. „In der Esse. Die beste Eiche der Zunft. In der Esse.“", "Er pfeift noch einmal. „Zwei. Die letzten. Und diesmal heizt du mit Tanne.“"] } }] },
+            zeilen: ["Raimund reibt sich die Stirn. „In der Esse. Die beste Eiche der Zunft. In der Esse.“", "Er pfeift noch einmal. „Zwei. Die letzten. Und diesmal heizt du mit Tanne.“"] } }] },
         tschuess("Komm wieder, wenn du so weit bist."),
       ],
     },
