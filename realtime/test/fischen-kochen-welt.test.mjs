@@ -163,9 +163,10 @@ try {
     for (let i = 0; i < 6 && !anzahl(ida, "fisch_bachling_gebraten"); i++) await herstellen(ida, ...FEUER, "fisch_bachling_gebraten");
     check(anzahl(ida, "fisch_bachling_gebraten") === 1 && QB.erledigt(Q, ida.b[Q.id], "braten"), `Ein Bachling gebraten (verbrannte zählen nicht: ${anzahl(ida, "fisch_bachling_verbrannt")})`);
     await stelle(ida, L.x + 1, L.y); await rede(ida, "lambert"); await sag(ida, "lambert", "abgeben"); await schlaf(800);
-    const ab = ABSCHLUSS.find((a) => a.p_user === D && a.p_quest === Q.id);
-    check(ida.b[Q.id] === "fertig" && ab && ab.p_punkte === 1 && anzahl(ida, "wurm") >= 20 && anzahl(ida, "fisch_bachling_gebraten") === 0, `Fertig: 1 Questpunkt, 20 Würmer (${anzahl(ida, "wurm")})`);
-    check(((ida.inv.berufe || {}).fischen || 0) >= 250 + 60 && ((ida.inv.berufe || {}).kochen || 0) >= 120 + 30, `Lohn: Fischen- und Kochen-XP (${(ida.inv.berufe || {}).fischen} / ${(ida.inv.berufe || {}).kochen})`); }
+    /* Questumbau 09.12.: „Der alte Hecht“ gehört jetzt dazu – Lambert kostet (Schritt kosten), gibt 20 Würmer und schickt zu Ebba an den Schilfsee */
+    check(stand(ida, Q).phase === "laeuft" && QB.erledigt(Q, ida.b[Q.id], "kosten") && anzahl(ida, "wurm") >= 20 && anzahl(ida, "fisch_bachling_gebraten") === 0, `Lambert kostet: 20 Würmer (${anzahl(ida, "wurm")}), weiter zum Schilfsee`);
+    { const d = await rede(ida, "lambert"); check(/Ebba/.test(JSON.stringify(d || {})), "Lambert schickt dich zu Ebba Ried"); }
+    check(Q.figuren.some((x) => x.id === "ebba") && Q.abgabe === "ebba" && Q.punkte === 2, "Abgabe bei Ebba am Schilfsee, 2 Questpunkte"); }
 
   console.log("Quest „Die Taverne öffnet“");
   { const Q = QUESTS.find((q) => q.id === "waldmark_die_taverne_oeffnet"), H = Q.figuren[0], TK = [6428.5, 6426];
