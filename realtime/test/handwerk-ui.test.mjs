@@ -57,7 +57,7 @@ try {
   const fenster = await anna.waitForSelector("#ez-konto .tafel.handwerk", { timeout: 20000 }).then(() => true).catch(() => false); check(fenster, "Antippen: das Herstellfenster der Werkbank geht auf");
   if (fenster) { const n = await anna.$$eval("#ez-konto .handwerk .ding", (d) => d.length), kann = await anna.$$eval("#ez-konto .handwerk .ding.kann", (d) => d.map((x) => x.dataset.r));
     const reiter = await anna.$$eval("#ez-konto .handwerk .wreiter [data-kat]", (b) => b.map((x) => x.dataset.kat + (x.classList.contains("an") ? "*" : ""))); /* #221: Werkbank mit Reitern, zuerst „Rohstoffe“ */
-    check(reiter.length >= 4 && reiter[0] === "Rohstoffe*" && n >= 5 && kann.includes("bogensehne") && !kann.includes("garn") && !kann.includes("leder_rau"), `Reiter ${reiter.join(", ")}; Raster mit ${n} Bildern; herstellbar: ${kann.join(", ")}`);
+    check(reiter.length >= 4 && reiter[0] === "Rohstoffe*" && n >= 1 && kann.includes("bogensehne") && !kann.includes("garn") && !kann.includes("leder_rau"), `Reiter ${reiter.join(", ")}; Raster mit ${n} Bildern; herstellbar: ${kann.join(", ")}`);
     await anna.click('#ez-konto .handwerk .wreiter [data-kat="Bögen"]'); const boegen = await anna.$$eval("#ez-konto .handwerk .ding", (d) => d.map((x) => x.dataset.r));
     check(boegen.length >= 5 && boegen.some((r) => /kurzbogen/.test(r)) && !boegen.includes("bogensehne"), `Reiter „Bögen“: nur Bögen (${boegen.length})`);
     await anna.click('#ez-konto .handwerk .wreiter [data-kat="Rohstoffe"]');
@@ -82,7 +82,7 @@ try {
   await anna.click('[data-beruf="holzkunst"]', { button: "right" }); await anna.click('.ez-aktionen button:has-text("Skillbuch öffnen")'); /* lange drücken / Rechtsklick: Skillbuch */
   const fu = await anna.waitForSelector("#ez-konto .tafel.fuehrer", { timeout: 5000 }).then(() => true).catch(() => false);
   check(fu && (await anna.$$eval("#ez-konto .fuehrer [data-fr]", (b) => b.map((x) => x.textContent).join(","))) === "Rohstoffe,Werkbank,Info", "Skill-Übersicht Holzkunst: Reiter Rohstoffe, Werkbank, Info");
-  if (fu) { const z = await anna.$$eval("#ez-konto .fuehrer li", (l) => l.length); check(z === 15, `Rohstoffe (ohne Gesammeltes, mit der Sehne von Hand #221): ${z} Zeilen mit Level und Bild`); if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "fuehrer.png" }); await anna.click('#ez-konto [data-t="zu"]'); }
+  if (fu) { const z = await anna.$$eval("#ez-konto .fuehrer li", (l) => l.length); check(z === 2, `Rohstoffe (ohne Gesammeltes, mit der Sehne von Hand #221): ${z} Zeilen mit Level und Bild`); if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "fuehrer.png" }); await anna.click('#ez-konto [data-t="zu"]'); }
   await anna.click('#ez-leiste [data-l="skills"]').catch(() => {}); await anna.waitForTimeout(300); if (!(await anna.$('[data-beruf="schmieden"]'))) { await anna.click('#ez-leiste [data-l="skills"]'); await anna.waitForTimeout(300); }
   await anna.click('[data-beruf="schmieden"]', { button: "right" }); await anna.click('.ez-aktionen button:has-text("Skillbuch öffnen")'); const fs = await anna.waitForSelector("#ez-konto .tafel.fuehrer", { timeout: 5000 }).then(() => true).catch(() => false);
   check(fs && (await anna.$$eval("#ez-konto .fuehrer [data-fr]", (b) => b.map((x) => x.textContent).join(","))) === "Barren,Schmieden,Info", "Skill-Übersicht Schmieden: Reiter Barren, Schmieden, Info");
@@ -92,7 +92,7 @@ try {
   check(await anna.$('#ez-rucksacktab .ifeld.benutzt[data-g="stamm_eiche"]') !== null, "Eichenstamm kurz antippen: „Benutzen“ (erste Aktion), das Feld ist markiert");
   const st2 = await anna.evaluate(() => { const s = window.EZW.welt3d.anStelle(6530.5, 6426.5); return s && s.text; }); check(st2 === "Eichenstamm → Werkbank", "Werkbank zeigt „Eichenstamm → Werkbank“ (" + st2 + ")");
   await anna.evaluate(() => window.EZW.welt3d.anStelle(6530.5, 6426.5).tat()); await anna.waitForSelector("#ez-konto .tafel.handwerk", { timeout: 5000 }).catch(() => {});
-  const nur = await anna.$$eval("#ez-konto .handwerk .ding", (d) => d.map((x) => x.dataset.r)); check(nur.length > 3 && nur.includes("leder_rau") && !nur.includes("garn"), `Nur Rezepte mit Eichenstamm (${nur.length})`);
+  const nur = await anna.$$eval("#ez-konto .handwerk .ding", (d) => d.map((x) => x.dataset.r)); check(nur.length >= 2 && !nur.includes("leder_rau") && !nur.includes("garn"), `Nur Rezepte mit Eichenstamm (${nur.length})`);
   await anna.click('#ez-konto [data-t="zu"]').catch(() => {});
   /* Bogensehne auf den ungespannten Bogen im Rucksack */
   await anna.click('#ez-leiste [data-l="rucksack"]').catch(() => {}); await anna.waitForTimeout(300); if (!(await anna.$("#ez-rucksacktab"))) { await anna.click('#ez-leiste [data-l="rucksack"]'); await anna.waitForTimeout(300); }

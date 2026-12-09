@@ -6,7 +6,7 @@ import { KRAEUTER } from "../../shared/kraeuter";
 import { GEGENSTAENDE } from "../../shared/gegenstaende";
 import { BAEUME, BEILE } from "../../shared/holz";
 import { ADERN, SPITZHACKEN } from "../../shared/bergbau";
-import { REZEPTE, Rezept } from "../../shared/handwerk";
+import { REZEPTE, Rezept, zutatText } from "../../shared/handwerk";
 import { FISCHE, FISCH_GERAETE } from "../../shared/fischen";
 import { LICHTER } from "../../shared/splitterbinden";
 import { berufAn } from "../../shared/berufe";
@@ -19,7 +19,7 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const nameVon = (g: string) => (GEGENSTAENDE[g] ? GEGENSTAENDE[g].name : g);
 const werkzeugZeilen = (liste: { g: string; level: number; stufe: number }[], was: string): Zeile[] =>
   liste.map((w) => ({ level: w.level, g: w.g, name: nameVon(w.g), text: w.stufe ? `${was} schneller (Stufe ${w.stufe})` : "Das erste Werkzeug" }));
-const rezeptZeile = (r: Rezept): Zeile => ({ level: r.level, g: r.ergebnis, name: nameVon(r.ergebnis), text: `${r.station === "hand" ? "Im Rucksack zusammensetzen · " : ""}${r.xp} XP · ${r.zutaten.map((z) => `${z.n} × ${z.g.map(nameVon).join(" / ")}`).join(", ")}` });
+const rezeptZeile = (r: Rezept): Zeile => ({ level: r.level, g: r.ergebnis, name: nameVon(r.ergebnis), text: `${r.station === "hand" ? "Im Rucksack zusammensetzen · " : ""}${r.xp} XP · ${r.zutaten.map((z) => `${z.n} × ${zutatText(z.g, nameVon)}`).join(", ")}` });
 const nachLevel = (z: Zeile[]) => [...z].sort((a, b) => a.level - b.level);
 
 /** Die Reiter eines Berufs */

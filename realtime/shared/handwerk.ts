@@ -403,3 +403,12 @@ for (const [id, ort, dx, dy] of [["kielmund", "fl_201_225", -3, 0], ["steinhag",
 /** Was die Schneiderei herstellt: Garn, Stoff, Leder, Fell, Roben, Kapuzen, Hosen, Röcke, Wämser, Aufwertungen und die Netze und Taue der Aufträge (Rezept-Zuordnung: doku/konzepte/big-update/handwerk-rezepte.csv) */
 export const istSchneiderei = (r: { id: string; gruppe: string }): boolean => ["garn", "stoff_hanf", "fischernetz", "hanftau"].includes(r.id) || ["Leder", "Stoff", "Fell", "Aufwertung"].includes(r.gruppe) || /^(Kapuze|Hose|Rock|Wams|Robe) /.test(r.gruppe);
 for (const r of REZEPTE) if (r.station === "werkbank" && !r.beruf && istSchneiderei(r)) r.station = "schneidertisch";
+
+/** Die Hölzer vom schwächsten zum stärksten (Stufe der Bäume in shared/holz.ts) */
+const HOELZER = ["stamm_eiche", "stamm_tanne", "stamm_eibe", "stamm_moorweide", "stamm_kernbaum", "stamm_weltenbaum"];
+/** Wie eine Zutat im Herstellfenster heißt: eine Sorte mit ihrem Namen, jedes Holz „Irgendein Holz“, ab einer Stufe „Eibenstamm oder besser“, sonst die Sorten mit „ / “ */
+export function zutatText(g: string[], name: (g: string) => string): string {
+  if (g.length === 1) return name(g[0]);
+  const i = HOELZER.indexOf(g[0]);
+  if (i >= 0 && g.length === HOELZER.length - i && g.every((x, k) => x === HOELZER[i + k])) return i === 0 ? "Irgendein Holz" : `${name(g[0])} oder besser`;
+  return g.map(name).join(" / "); }

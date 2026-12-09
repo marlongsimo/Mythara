@@ -12,7 +12,7 @@ import { gltfLader } from "./gltf";
 import { GEGENSTAENDE } from "../../../shared/gegenstaende";
 import { questDef, schalterAn } from "../../../shared/quests";
 import { laeuft as laeuftB } from "../../../shared/questbau";
-import { STATIONEN, WERKSTAETTEN, Werkstatt, StationId, WeltStation, WERKZEUG_AN, rezepteAn, rezept, Rezept, HANDWERK_WEIT, werkTat, WerkTat, werkstattErreichbar, versperrt } from "../../../shared/handwerk";
+import { STATIONEN, WERKSTAETTEN, Werkstatt, StationId, WeltStation, WERKZEUG_AN, rezepteAn, rezept, Rezept, HANDWERK_WEIT, werkTat, WerkTat, werkstattErreichbar, versperrt, zutatText } from "../../../shared/handwerk";
 import { chatSystem, handwerkBitten, tafelZeigen, questStandB } from "../welt";
 import { berufDrop, skillStand, BERUF_NAME } from "../skills";
 import { inventar } from "../inventar";
@@ -134,7 +134,7 @@ export class HandwerkWelt {
     const tafel = f.querySelector(".tafel") as HTMLElement, info = tafel.querySelector(".info") as HTMLElement;
     const zeigen = (r: Rezept) => { const G = { name: ergName(r) }, n = wieOft(r), offen = L >= r.level;
       tafel.querySelectorAll(".ding.wahl").forEach((x) => x.classList.remove("wahl")); tafel.querySelector(`.ding[data-r="${r.id}"]`)?.classList.add("wahl");
-      const zut = r.zutaten.map((z) => { const da = sorteDa(z), g = z.g.find((x) => imRucksack(x) >= z.n) || z.g[0]; return `<span>${bild(g)}<i class="${da >= z.n ? "da" : "nicht"}">${da}/${z.n}</i> ${esc(z.g.map((x) => (GEGENSTAENDE[x] ? GEGENSTAENDE[x].name : x)).join(" / "))}</span>`; }).join("");
+      const zut = r.zutaten.map((z) => { const da = sorteDa(z), g = z.g.find((x) => imRucksack(x) >= z.n) || z.g[0]; return `<span>${bild(g)}<i class="${da >= z.n ? "da" : "nicht"}">${da}/${z.n}</i> ${esc(zutatText(z.g, (x) => (GEGENSTAENDE[x] ? GEGENSTAENDE[x].name : x)))}</span>`; }).join("");
       info.innerHTML = `<div class="kopfzeile"><b>${esc(G.name)}</b><small>Level ${r.level} · ${r.xp} XP je Stück · ${r.ticks} Ticks</small></div><div class="zeile"><div class="zut">${zut}</div>
         ${!offen ? `<small class="hinweis">Braucht ${B.name} ${r.level}.</small>` : ohne ? `<small class="hinweis">Braucht einen ${esc(GEGENSTAENDE[ohne].name)} im Rucksack.</small>` : n <= 0 ? `<small class="hinweis">Zutaten fehlen.</small>` : `<div class="menge">${(ladungVon(r) ? [1, 10, 50] : [1, 5, 10]).filter((k) => k < n).map((k) => `<button type="button" data-t="hw" data-r="${r.id}" data-n="${k}">${k}</button>`).join("")}<button type="button" class="haupt" data-t="hw" data-r="${r.id}" data-n="${n}">${n > 1 ? `Alle (${n})` : "Herstellen"}</button></div>`}</div>`; };
     tafel.addEventListener("click", (e) => { const t = e.target as HTMLElement, d = t.closest(".ding") as HTMLElement | null;

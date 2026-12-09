@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readFileSync } from "node:fs";
 const datei = join(tmpdir(), `riftmere-handwerkteilung-${process.pid}.mjs`), R = new URL("..", import.meta.url).pathname;
-await build({ stdin: { contents: 'export * from "./shared/berufe"; export { REZEPTE, rezeptBeruf, WERKSTAETTEN, STATIONEN, BERUF_HAND } from "./shared/handwerk"; export { QUESTS } from "./shared/quests"; export { gilt } from "./shared/questbau";',
+await build({ stdin: { contents: 'export * from "./shared/berufe"; export { REZEPTE, rezeptBeruf, WERKSTAETTEN, STATIONEN, BERUF_HAND, zutatText } from "./shared/handwerk"; export { QUESTS } from "./shared/quests"; export { gilt } from "./shared/questbau";',
   resolveDir: R, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
 const M = await import(datei);
 let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t); if (!ok) f++; };
@@ -73,5 +73,16 @@ const q = M.QUESTS.find((x) => x.id === eines[0]), B = { skill: { k: ["holzkunst
 const ctx = (h, s) => ({ hat: () => false, verloren: () => false, skill: (k) => ({ holzkunst: h, schneiderei: s })[k] || 0 });
 check(M.gilt(q, "", B, ctx(25, 0)) && M.gilt(q, "", B, ctx(0, 30)) && !M.gilt(q, "", B, ctx(24, 24)), "Bedingung „eines von beiden“: eine Hälfte genügt, keine reicht nicht");
 check(M.gilt(q, "", { skill: { k: "holzkunst", min: 10 } }, ctx(10, 0)) && !M.gilt(q, "", { skill: { k: "holzkunst", min: 10 } }, ctx(9, 99)), "Bedingung mit einem Beruf wie bisher");
+
+
+console.log("\nZutaten im Herstellfenster");
+const nm = (g) => ({ stamm_eiche: "Eichenstamm", stamm_tanne: "Tannenstamm", stamm_eibe: "Eibenstamm", stamm_moorweide: "Moorweidenstamm", stamm_kernbaum: "Kernbaumstamm", stamm_weltenbaum: "Weltenbaumstamm", flachs: "Flachs" })[g] || g;
+const alle = ["stamm_eiche", "stamm_tanne", "stamm_eibe", "stamm_moorweide", "stamm_kernbaum", "stamm_weltenbaum"];
+check(M.zutatText(["stamm_tanne"], nm) === "Tannenstamm", "eine Sorte: ihr Name");
+check(M.zutatText(alle, nm) === "Irgendein Holz", "jedes Holz möglich: „Irgendein Holz“");
+check(M.zutatText(alle.slice(2), nm) === "Eibenstamm oder besser", "ab einer Stufe: „Eibenstamm oder besser“");
+check(M.zutatText(["flachs", "hanf"], nm) === "Flachs / hanf", "andere Mehrfach-Zutaten: wie bisher mit „ / “");
+const rau = M.REZEPTE.find((r) => r.id === "leder_rau");
+check(M.zutatText(rau.zutaten[1].g, nm) === "Irgendein Holz", "Raues Leder: „Irgendein Holz“ statt der sechs Stämme");
 
 console.log(f ? `\n${f} Fehler` : "\nalles ok"); process.exit(f ? 1 : 0);
