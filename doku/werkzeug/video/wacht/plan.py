@@ -66,8 +66,7 @@ SHORTS2.update(SHORTS3)
 # TikTok-Werbung ab 14.12.: Spielbild mit Oberfläche (ui=1), Text mittig, CTA „riftmere.de · kostenlos im Browser“ + Gründer-Hinweis
 STYLE.update({k: {"grade": "eq=contrast=1.06:saturation=1.12:brightness=0.005,vignette=angle=0.38", "grain": 0, "musik": 24} for k in ("w_download", "w_boss", "w_beute", "w_fuchs")})
 SHORTS4 = {
- "w_download": [("ph1", "phone", "", 0, 4, "hookk1"), ("wd1", "grumhold", "ring", 9.5, 5, "hookk2"), ("wd2", "gruppenkampf", "", 10.0, 5, "hookk3"), ("wd3", "fuchs_abend", "", 6.0, 5, None),
-                ("wd4", "regionen", "", 14.0, 5, None), ("wd5", "gruppenkampf", "", 20.0, 6, "ctaw")],
+ "w_download": [("wd1", "grumhold", "ring", 9.5, 5, "hookk1"), ("wd2", "gruppenkampf", "", 10.0, 5, "hookk2"), ("wd3", "fuchs_abend", "", 6.0, 5, "hookk3"), ("wd4", "regionen", "", 14.0, 5, None), ("wd5", "gruppenkampf", "", 20.0, 6, "ctaw")],
  "w_boss": [("wb1", "etappe1_werbung", "boss", 0.0, 22, "hookboss2"), ("wb2", "etappe1_werbung", "boss", 13.2, 8, "ctaw")],
  "w_beute": [("wbe1", "etappe1_werbung", "beute", 0.0, 21, "hookbeute"), ("wbe2", "etappe1_werbung", "beute", 12.7, 5, "ctaw")],
  "w_fuchs": [("wf1", "fuchs_erscheinen", "", 5.5, 7, "hookfuchs3"), ("wf2", "fuchs_abend", "", 3.0, 6, "hookfuchs4"), ("wf3", "fuchs_stein", "", 4.0, 5, None), ("wf4", "fuchs_schluss", "", 2.0, 7, "ctaw")] }
