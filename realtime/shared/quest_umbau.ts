@@ -1,19 +1,15 @@
 /*
  * Riftmere – Umbau der Quests nach der Questprüfung (Nutzer 09.12., doku/quests/questpruefung.html): 64 → 51 Quests.
- * Acht Quests gehen in eine andere auf (UMBAU), ihre alten Stände rechnet der Questmotor einmal beim Login um (Systeme, #307).
+ * Acht Quests gehen in eine andere auf (QuestDef.nimmtAuf in der bleibenden Quest B, Motor: Systeme #307/#309).
  *
- * UMBAU_ALT: die Schrittlisten, Belohnungen und Questpunkte VOR dem Umbau (Stand feature/realtime-engine 09.12.). Damit liest der Motor alte Stände
- * (Schritt-Bits in dieser Reihenfolge, Zähler der Schritte mit anzahl) und schreibt sie über die Schritt-IDs in die neue Quest. Nie ändern.
- * UMBAU: bleibt = die Quest, die bleibt (Kennung unverändert); nimmtAuf = die aufgelöste Quest und die Schritte, die in „bleibt“ zu ihr gehören.
- *   · Schritt-IDs sind in der neuen Quest dieselben wie in der alten (A oder B); umbenannt = alte ID → neue ID, falls nötig.
- *   · Alte Quest A fertig ⇒ alle Schritte in nimmtAuf[].schritte gesetzt; A gilt weiter als „fertig“, wenn diese Schritte in „bleibt“ erledigt sind
- *     (Voraussetzungen, Läden, Questbuch).
- *   · Lohn und Questpunkte von „bleibt“ sind die Summe von A und B; wer A schon fertig hatte, bekommt den Teil aus UMBAU_ALT[A] nicht noch einmal.
+ * UMBAU_ALT: die Schrittlisten, Belohnungen und Questpunkte VOR dem Umbau (Stand feature/realtime-engine 09.12.). Nie ändern.
+ * Wofür: Der Motor liest gespeicherte Stände über die Bit-Reihenfolge. test/questumbau.test.mjs prüft damit, dass B seine alten Schritte
+ * in alter Reihenfolge vorn behält, dass nimmtAuf die alten Schritte von A vollständig und in alter Reihenfolge nennt,
+ * und dass belohnungAlt und punkte stimmen.
  */
 import type { Belohnung } from "./questbau";
 
 export interface AltQuest { id: string; punkte: number; belohnung: Belohnung; schritte: { id: string; anzahl?: number }[] }
-export interface Umbau { bleibt: string; nimmtAuf: { id: string; schritte: string[]; umbenannt?: Record<string, string> }[]; umbenannt?: Record<string, string> }
 
 export const UMBAU_ALT: Record<string, AltQuest> = {
   weidenhain_schilf_und_schnur: { id: "weidenhain_schilf_und_schnur", punkte: 1, belohnung: {"berufe":{"fischen":250,"kochen":120},"gegenstaende":[{"g":"wurm","n":20}]},
@@ -49,9 +45,3 @@ export const UMBAU_ALT: Record<string, AltQuest> = {
   steinhag_dieb_vom_bergmarkt: { id: "steinhag_dieb_vom_bergmarkt", punkte: 1, belohnung: {"xp":{"geschick":1500},"splitter":250},
     schritte: [{ id: "spur_1" }, { id: "spur_2" }, { id: "spur_3" }, { id: "fenn" }, { id: "merit" }] },
 };
-
-export const UMBAU: Umbau[] = [
-];
-
-/** Kennungen der aufgelösten Quests */
-export const AUFGELOEST: string[] = UMBAU.flatMap((u) => u.nimmtAuf.map((a) => a.id));

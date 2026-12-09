@@ -1,70 +1,64 @@
 /*
- * Riftmere – Questumbau nach der Questprüfung (09.12., shared/quest_umbau.ts, #307): Prüft die Umbau-Daten und rechnet alte Stände beispielhaft um.
- * 1. Daten: jede bleibende Quest gibt es, jede aufgelöste nicht mehr; jede alte Schritt-ID (A und B) findet sich in der neuen Quest wieder;
- *    die Schritte von A sind in der neuen Quest benannt; keine Voraussetzung zeigt noch auf eine aufgelöste Quest.
- * 2. Umrechnung (Bezugsrechnung über die Schritt-IDs, so wie #307 sie im Motor braucht): A fertig, A halb, beide fertig, B fertig und A offen, A fertig und B halb.
- * Aufruf: node test/questumbau.test.mjs
+ * Riftmere – Questumbau nach der Questprüfung (09.12.): die acht echten Zusammenlegungen gegen den Motor aus #307/#309 (QB.aufnehmen, lohnVon, punkteBeiAbschluss).
+ * 1. Daten: B behält seine alten Schritte (shared/quest_umbau.ts UMBAU_ALT) in alter Reihenfolge vorn; nimmtAuf nennt die alten Schritte von A vollständig,
+ *    in alter Reihenfolge und mit derselben anzahl; jede neue Schritt-ID gibt es in B; A steht nicht mehr in QUESTS; punkte und belohnungAlt stimmen.
+ * 2. Umrechnung alter Stände: A fertig, A halb, beide fertig, B fertig und A offen, A fertig und B halb, nichts angefangen.
+ * 3. Kein Lohn doppelt: wer A fertig hatte, bekommt B in alter Höhe und nur die Questpunkte von B.
+ * Aufruf (im Ordner realtime): node test/questumbau.test.mjs
  */
 import { build } from "esbuild";
-import { tmpdir } from "node:os"; import { join } from "node:path"; import { writeFileSync } from "node:fs";
-const datei = join(tmpdir(), "questumbau.gebaut.mjs");
-const r = await build({ stdin: { contents: 'export * from "./shared/quests"; export * as QB from "./shared/questbau"; export * as U from "./shared/quest_umbau";', resolveDir: process.cwd(), loader: "ts" },
-  bundle: true, format: "esm", platform: "node", write: false, logLevel: "error" });
-writeFileSync(datei, r.outputFiles[0].text);
-const { QUESTS, QB, U } = await import(datei);
-let f = 0; const check = (ok, t) => { console.log(`${ok ? "✓" : "✗"} ${t}`); if (!ok) f++; };
-const def = (id) => QUESTS.find((q) => q.id === id);
+import { tmpdir } from "node:os"; import { join } from "node:path";
+const datei = join(tmpdir(), `riftmere-questumbau-${process.pid}.mjs`);
+await build({ stdin: { contents: 'export { QUESTS } from "./shared/quests"; export * as QB from "./shared/questbau"; export { UMBAU_ALT } from "./shared/quest_umbau";',
+  resolveDir: new URL("..", import.meta.url).pathname, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
+const { QUESTS, QB, UMBAU_ALT } = await import(datei);
+let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t); if (!ok) f++; };
+const gleich = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const roh = (o) => (id) => o[id] || "";
 
-/* ── 1. Daten ── */
-check(U.UMBAU.length === 8, `Acht Zusammenlegungen (${U.UMBAU.length})`);
-for (const u of U.UMBAU) {
-  const B = def(u.bleibt), ids = new Set((B ? B.schritte : []).map((s) => s.id));
-  check(!!B, `${u.bleibt} bleibt`);
-  if (!B) continue;
-  const um = u.umbenannt || {};
-  check(U.UMBAU_ALT[u.bleibt].schritte.every((s) => ids.has(um[s.id] || s.id)), `${u.bleibt}: alle alten Schritte da`);
-  for (const a of u.nimmtAuf) {
-    const uma = a.umbenannt || {};
-    check(!def(a.id), `${a.id} ist aufgelöst`);
-    check(!!U.UMBAU_ALT[a.id], `${a.id}: alter Stand festgehalten`);
-    check(U.UMBAU_ALT[a.id].schritte.every((s) => ids.has(uma[s.id] || s.id) && a.schritte.includes(uma[s.id] || s.id)), `${a.id}: alle alten Schritte in ${u.bleibt} und dem Teil von A zugeordnet`);
-    check(a.schritte.every((id) => ids.has(id)), `${a.id}: Teil-Schritte gibt es in ${u.bleibt}`);
-    check(B.schritte.filter((s) => a.schritte.includes(s.id)).every((s) => !s.anzahl || U.UMBAU_ALT[a.id].schritte.some((o) => (uma[o.id] || o.id) === s.id && (o.anzahl || 0) <= s.anzahl) || !U.UMBAU_ALT[a.id].schritte.some((o) => (uma[o.id] || o.id) === s.id)), `${a.id}: Zähler passen`);
+const BS = QUESTS.filter((q) => q.nimmtAuf && q.nimmtAuf.length);
+console.log("\n1 · Daten");
+check(BS.length === 8 && BS.every((q) => UMBAU_ALT[q.id]), `Acht bleibende Quests mit nimmtAuf (${BS.map((q) => q.id).join(", ")})`);
+for (const B of BS) {
+  const altB = UMBAU_ALT[B.id], ids = B.schritte.map((s) => s.id);
+  check(altB.schritte.every((s, i) => B.schritte[i] && B.schritte[i].id === s.id && (B.schritte[i].anzahl || 0) === (s.anzahl || 0)), `${B.id}: alte Schritte vorn, alte Reihenfolge und Zähler`);
+  for (const A of B.nimmtAuf) {
+    const altA = UMBAU_ALT[A.id];
+    check(!!altA && !QUESTS.some((q) => q.id === A.id), `${A.id}: aufgelöst, alter Stand festgehalten`);
+    if (!altA) continue;
+    check(gleich(A.schritte.map((s) => [s.alt, s.anzahl || 0]), altA.schritte.map((s) => [s.id, s.anzahl || 0])), `${A.id}: nimmtAuf nennt alle alten Schritte in alter Reihenfolge`);
+    check(A.schritte.every((s) => ids.includes(s.neu) && ids.indexOf(s.neu) >= altB.schritte.length), `${A.id}: neue Schritte hinten in ${B.id}`);
+    check(A.schritte.every((s) => !s.anzahl || (B.schritte.find((x) => x.id === s.neu) || {}).anzahl >= s.anzahl), `${A.id}: Zähler in ${B.id} mindestens so groß`);
+    check((A.punkte || 0) === altA.punkte, `${A.id}: Questpunkte von A (${A.punkte})`);
   }
+  check((B.punkte || 0) === altB.punkte + B.nimmtAuf.reduce((n, A) => n + (A.punkte || 0), 0), `${B.id}: Questpunkte = A + B (${B.punkte})`);
+  check(gleich(B.belohnungAlt, altB.belohnung), `${B.id}: belohnungAlt = alter Lohn von B`);
+  check(B.schritte.length <= 16, `${B.id}: höchstens 16 Schritte (${B.schritte.length})`);
 }
-const weg = new Set(U.AUFGELOEST);
-const zeigt = (b) => !b || typeof b !== "object" ? [] : [...(b.quest ? [b.quest.id] : []), ...Object.values(b).flatMap((v) => (Array.isArray(v) ? v.flatMap(zeigt) : typeof v === "object" ? zeigt(v) : []))];
-check(QUESTS.every((q) => (q.voraussetzungen || []).every((v) => zeigt(v.wenn).every((id) => !weg.has(id)))), "Keine Voraussetzung zeigt auf eine aufgelöste Quest");
 
-/* ── 2. Bezugsrechnung ── */
-function erledigt(q, s) { const l = QB.lage(q, s); const z = QB.lage(q, s).z; const zs = q.schritte.filter((x) => x.anzahl);
-  const fertig = new Set(), zaehl = {}; q.schritte.forEach((x, i) => { if (l.bits & (1 << i)) fertig.add(x.id); });
-  zs.forEach((x, i) => { zaehl[x.id] = z[i]; }); return { l, fertig, zaehl }; }
-export function umrechnen(u, staende) {
-  const B = def(u.bleibt), sB = staende[u.bleibt] || "";
-  const lb = erledigt(U.UMBAU_ALT[u.bleibt], sB);
-  if (lb.l.phase === "fertig") return sB;
-  const um = u.umbenannt || {}, fertig = new Set(), zaehl = {}; let etwas = lb.l.phase === "laeuft";
-  for (const id of lb.fertig) fertig.add(um[id] || id); for (const [id, n] of Object.entries(lb.zaehl)) zaehl[um[id] || id] = n;
-  for (const a of u.nimmtAuf) { const la = erledigt(U.UMBAU_ALT[a.id], staende[a.id] || ""), uma = a.umbenannt || {};
-    if (la.l.phase === "fertig") { a.schritte.forEach((id) => fertig.add(id)); etwas = true; }
-    else if (la.l.phase === "laeuft") { etwas = true; for (const id of la.fertig) fertig.add(uma[id] || id); for (const [id, n] of Object.entries(la.zaehl)) zaehl[uma[id] || id] = n; } }
-  if (!etwas) return sB;
-  let bits = 0; B.schritte.forEach((x, i) => { if (fertig.has(x.id)) bits |= 1 << i; });
-  const z = B.schritte.filter((x) => x.anzahl).map((x) => (fertig.has(x.id) ? x.anzahl : Math.min(zaehl[x.id] || 0, x.anzahl)));
-  return QB.stand({ phase: "laeuft", bits, z, angeboten: true });
+console.log("\n2 · Umrechnung alter Stände");
+const altStand = (alt, erledigt) => { let b = 0; alt.schritte.forEach((s, i) => { if (erledigt.includes(s.id)) b |= 1 << i; });
+  return QB.stand({ phase: "laeuft", bits: b, z: alt.schritte.filter((s) => s.anzahl).map((s) => (erledigt.includes(s.id) ? s.anzahl : 0)), angeboten: true }); };
+const fertigIn = (B, s) => { const l = QB.lage(B, s); return new Set(B.schritte.filter((x, i) => l.bits & (1 << i)).map((x) => x.id)); };
+for (const B of BS) {
+  const A = B.nimmtAuf[0], altA = UMBAU_ALT[A.id], altB = UMBAU_ALT[B.id]; if (!altA) continue;
+  const teilA = A.schritte.map((s) => s.neu);
+  { const s = QB.aufnehmen(B, "", roh({ [A.id]: "fertig" })), e = fertigIn(B, s);
+    check(QB.lage(B, s).phase === "laeuft" && teilA.every((id) => e.has(id)) && e.size === teilA.length, `${B.id}: A fertig → A-Teil gesetzt, Rest offen (${s})`); }
+  { const s = QB.aufnehmen(B, "", roh({ [A.id]: altStand(altA, [altA.schritte[0].id]) })), e = fertigIn(B, s);
+    check(e.size === 1 && e.has(A.schritte[0].neu), `${B.id}: A halb → genau der erste A-Schritt (${s})`); }
+  check(QB.aufnehmen(B, "fertig", roh({ [A.id]: "fertig" })) === "fertig", `${B.id}: beide fertig → fertig`);
+  check(QB.aufnehmen(B, "fertig", roh({})) === "fertig", `${B.id}: B fertig, A offen → fertig`);
+  { const sB = altStand(altB, [altB.schritte[0].id]), s = QB.aufnehmen(B, sB, roh({ [A.id]: "fertig" })), e = fertigIn(B, s);
+    check(e.has(altB.schritte[0].id) && teilA.every((id) => e.has(id)) && e.size === teilA.length + 1, `${B.id}: A fertig, B halb → beides übernommen (${s})`);
+    check(QB.aufnehmen(B, s, roh({ [A.id]: "fertig" })) === s, `${B.id}: zweimal umgerechnet → gleich (idempotent)`); }
+  check(QB.aufnehmen(B, "", roh({})) === "", `${B.id}: nichts angefangen → bleibt leer`);
 }
-const alt = (id, schritte) => { const q = U.UMBAU_ALT[id]; let b = 0; const z = q.schritte.filter((x) => x.anzahl).map((x) => (schritte.includes(x.id) ? x.anzahl : 0));
-  q.schritte.forEach((x, i) => { if (schritte.includes(x.id)) b |= 1 << i; }); return QB.stand({ phase: "laeuft", bits: b, z, angeboten: true }); };
-for (const u of U.UMBAU) {
-  const B = def(u.bleibt); if (!B) continue; const a = u.nimmtAuf[0], aAlt = U.UMBAU_ALT[a.id], bAlt = U.UMBAU_ALT[u.bleibt], um = u.umbenannt || {}, uma = a.umbenannt || {};
-  const neu = (s) => erledigt(B, s);
-  { const n = neu(umrechnen(u, { [a.id]: "fertig" })); check(n.l.phase === "laeuft" && a.schritte.every((id) => n.fertig.has(id)) && n.fertig.size === a.schritte.length, `${u.bleibt}: A fertig → A-Teil gesetzt, Rest offen`); }
-  { const erst = aAlt.schritte[0].id, n = neu(umrechnen(u, { [a.id]: alt(a.id, [erst]) })); check(n.l.phase === "laeuft" && n.fertig.has(uma[erst] || erst) && n.fertig.size === 1, `${u.bleibt}: A halb → genau dieser Schritt`); }
-  check(umrechnen(u, { [a.id]: "fertig", [u.bleibt]: "fertig" }) === "fertig", `${u.bleibt}: beide fertig → fertig`);
-  check(umrechnen(u, { [u.bleibt]: "fertig" }) === "fertig", `${u.bleibt}: B fertig, A offen → fertig`);
-  { const erst = bAlt.schritte[0].id, n = neu(umrechnen(u, { [a.id]: "fertig", [u.bleibt]: alt(u.bleibt, [erst]) }));
-    check(n.l.phase === "laeuft" && n.fertig.has(um[erst] || erst) && a.schritte.every((id) => n.fertig.has(id)), `${u.bleibt}: A fertig, B halb → beides übernommen`); }
-  check(umrechnen(u, {}) === "", `${u.bleibt}: nichts angefangen → bleibt leer`);
+
+console.log("\n3 · Kein Lohn doppelt");
+for (const B of BS) {
+  const A = B.nimmtAuf[0];
+  check(gleich(QB.lohnVon(B, roh({ [A.id]: "fertig" })), UMBAU_ALT[B.id].belohnung) && gleich(QB.lohnVon(B, roh({})), B.belohnung), `${B.id}: Lohn alt mit A fertig, voll ohne`);
+  check(QB.punkteBeiAbschluss(B, roh({ [A.id]: "fertig" })) === UMBAU_ALT[B.id].punkte && QB.punkteBeiAbschluss(B, roh({})) === B.punkte, `${B.id}: Questpunkte ohne doppelte`);
 }
-console.log(f ? `${f} Fehler` : "Questumbau: alles in Ordnung"); process.exit(f ? 1 : 0);
+console.log(f ? `\n${f} Fehler` : "\nQuestumbau: alles in Ordnung"); process.exit(f ? 1 : 0);
