@@ -9,8 +9,8 @@ export const EMPFOHLEN: string[] = [
   "die_gesperrte_strasse", "nordwald_waldsaebel", "waldmark_sehnen_fuer_den_wachturm", "osthof_die_muehle_steht_still", "osthof_der_stille_rain",
   "nordwald_das_wappen_mit_dem_turm",
   /* Weidenhain und der nahe Süden (Berufe bis Stufe 15) */
-  "weidenhain_schilf_und_schnur", "waldmark_miras_rezeptbuch", "heckenhof_schafe_zaehlen", "heckenhof_saat_und_kraehen", "weidenhain_wasser_auf_die_muehle",
-  "weidenhain_der_wegstein", "weidenhain_fuer_die_wacht", "waldmark_die_taverne_oeffnet", "summweide_der_verschwundene_stock", "kreuzstein_licht_am_kreuzstein", "schilfsee_der_alte_hecht",
+  "schilfsee_der_alte_hecht", "waldmark_miras_rezeptbuch", "heckenhof_saat_und_kraehen", "weidenhain_wasser_auf_die_muehle",
+  "weidenhain_der_wegstein", "weidenhain_fuer_die_wacht", "waldmark_die_taverne_oeffnet", "kreuzstein_licht_am_kreuzstein",
   "erlengrund_klemmende_saege", "lehmfurt_die_furt", "weidenhain_briefe_nach_sueden",
   /* Westmark und Küste (Heldenlevel 15–25) */
   "obstwiesen_fallobst", "kueste_die_suedstrasse", "westmark_das_rote_banner", "kueste_der_kraeuterhof", "kueste_netze_fuer_die_moewenbucht",

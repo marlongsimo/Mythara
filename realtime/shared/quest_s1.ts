@@ -134,4 +134,7 @@ export const QUEST_S1: QuestDef = {
   belohnungText: "Belohnung: Handwerk 300, Kochen 200, Geschick 300 XP, 2 Brot, 2 Kuhfleisch, 110 Splitter",
   belohnung: { xp: { geschick: 300 }, berufe: { handwerk: 300, kochen: 200 }, splitter: 110, gegenstaende: [{ g: "brot", n: 2 }, { g: "kuhfleisch", n: 2 }] },
   punkte: 2,
+  /* Questprüfung 09.12. (#307): „heckenhof_schafe_zaehlen“ ist hier aufgegangen – alte Stände rechnet der Motor beim Login um; „(abgabe)“ = die alte Abgabe von A, gesetzt, wenn A fertig war */
+  nimmtAuf: [{ id: "heckenhof_schafe_zaehlen", punkte: 1, schritte: [{ alt: "schaf_1", neu: "schaf_1" }, { alt: "schaf_2", neu: "schaf_2" }, { alt: "schaf_3", neu: "schaf_3" }, { alt: "schaf_4", neu: "schaf_4" }, { alt: "schaf_5", neu: "schaf_5" }, { alt: "gatter", neu: "gatter" }, { alt: "(abgabe)", neu: "gezaehlt" }] }],
+  belohnungAlt: { berufe: { handwerk: 300, kochen: 200 }, splitter: 60, gegenstaende: [{ g: "brot", n: 2 }] },
 };

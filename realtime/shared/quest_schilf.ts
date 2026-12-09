@@ -14,7 +14,9 @@
 import type { QuestDef, Bed, Geben } from "./questbau";
 import { SCHILFSEE, EBBA } from "./quest_s_orte";
 
-export const SCHILF = "weidenhain_schilf_und_schnur";
+/* Questumbau 09.12.: die Quest trägt die Kennung von „Der alte Hecht“ (der späteren Quest), damit, wer „Schilf und Schnur“ fertig hatte,
+ * den Hecht-Teil weiterspielen kann – die alte Kennung weidenhain_schilf_und_schnur ist hier aufgegangen (nimmtAuf, #307). */
+export const SCHILF = "schilfsee_der_alte_hecht";
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
 /** Lambert am Mühlgraben, oberhalb der Wassermühle (Vorschlag, Welt prüft die Stelle) */
 const LAMBERT: [number, number] = [6462.5, 6687.5] /* 6463,5 · 6686,5 war im Gehraster gesperrt (Mühlengebäude) – das freie Ufer-Feld daneben (Integration, 26.11.) */, ACKER: [number, number] = [6512.5, 6440.5], GRABEN: [number, number] = [6464.5, 6688.5], FEUER: [number, number] = [6442, 6687.9];
@@ -35,22 +37,23 @@ export const QUEST_SCHILF: QuestDef = {
   figuren: [{ id: "lambert", name: "Lambert Schilf", modell: "npc.lambert", x: LAMBERT[0], y: LAMBERT[1], blick: [1, 0] }, EBBA],
   voraussetzungen: [{ text: "„Die gesperrte Straße“ abgeschlossen", wenn: { quest: { id: "die_gesperrte_strasse", phase: ["fertig"] } } }],
   schritte: [
-    { id: "wuermer", text: "Würmer graben", ereignis: { art: "sammeln", ziel: "wurmacker" }, anzahl: 3, wo: ACKER,
-      log: "Grab auf den Äckern des Osthofs nach Würmern ({n:wuermer})." },
-    { id: "fang", text: "Drei Bachlinge fangen", ereignis: { art: "sammeln", ziel: "bachling" }, anzahl: 3, nach: ["wuermer"], wo: GRABEN,
-      log: "Fang im Mühlgraben von Weidenhain drei Bachlinge – Angelrute und Würmer im Rucksack ({n:fang})." },
-    { id: "braten", text: "Einen Bachling am Erntefeuer braten", ereignis: { art: "herstellen", rezept: "fisch_bachling_gebraten" }, nach: ["fang"], wo: FEUER,
-      log: "Brat einen Bachling am Erntefeuer auf dem Dorfplatz von Weidenhain. Verbrennt er, versuch es mit dem nächsten." },
-    /* neu beim Umbau: früher die Abgabe von „Schilf und Schnur“ – direkt nach den alten Schritten (Umrechnung #307) */
-    { id: "kosten", text: "Lambert den Bachling kosten lassen", ereignis: { art: "antwort" }, nach: ["braten"], bei: "lambert", wo: "lambert",
-      log: "Bring den gebratenen Bachling Lambert Schilf am Mühlgraben in Weidenhain." },
-    /* früher „Der alte Hecht“ (schilfsee_der_alte_hecht), hinten angehängt (Umrechnung #307) */
+    /* „Der alte Hecht“ – die alten Schritte dieser Kennung, vorn in alter Reihenfolge */
     { id: "koeder", text: "Drei Mühlbarsche fangen", ereignis: { art: "sammeln", ziel: "muehlbarsch" }, anzahl: 3, nach: ["kosten"], wo: SCHILFSEE.steg,
       log: "Lambert schickt dich zu Ebba Ried an den Schilfsee. Fang dort drei Mühlbarsche als Köder – sie beißen ab Fischen 10 ({n:koeder})." },
     { id: "hecht", text: "Den alten Hecht fangen", ereignis: { art: "sammeln", ziel: "alter_hecht" }, nach: ["koeder"], wo: SCHILFSEE.steg,
       log: "Angle am Steg des Schilfsees nach dem alten Hecht. Er beißt selten. Sehr selten." },
     { id: "lambert", text: "Lambert den Hecht zeigen", ereignis: { art: "antwort" }, nach: ["hecht"], bei: "lambert", wo: "lambert",
       log: "Zeig den alten Hecht Lambert Schilf am Mühlgraben in Weidenhain. Er glaubt es sonst nicht." },
+    /* früher „Schilf und Schnur“ (weidenhain_schilf_und_schnur) – in der Geschichte zuerst, hier hinten angehängt (Umrechnung #307) */
+    { id: "wuermer", text: "Würmer graben", ereignis: { art: "sammeln", ziel: "wurmacker" }, anzahl: 3, wo: ACKER,
+      log: "Grab auf den Äckern des Osthofs nach Würmern ({n:wuermer})." },
+    { id: "fang", text: "Drei Bachlinge fangen", ereignis: { art: "sammeln", ziel: "bachling" }, anzahl: 3, nach: ["wuermer"], wo: GRABEN,
+      log: "Fang im Mühlgraben von Weidenhain drei Bachlinge – Angelrute und Würmer im Rucksack ({n:fang})." },
+    { id: "braten", text: "Einen Bachling am Erntefeuer braten", ereignis: { art: "herstellen", rezept: "fisch_bachling_gebraten" }, nach: ["fang"], wo: FEUER,
+      log: "Brat einen Bachling am Erntefeuer auf dem Dorfplatz von Weidenhain. Verbrennt er, versuch es mit dem nächsten." },
+    /* neu beim Umbau: früher die Abgabe von „Schilf und Schnur“ („(abgabe)“ in nimmtAuf) */
+    { id: "kosten", text: "Lambert den Bachling kosten lassen", ereignis: { art: "antwort" }, nach: ["braten"], bei: "lambert", wo: "lambert",
+      log: "Bring den gebratenen Bachling Lambert Schilf am Mühlgraben in Weidenhain." },
   ],
   /* Lambert: leise, langsam, redet über Fische wie über Nachbarn. Kein Satz zu viel – der Graben hört mit. Je Schritt eine eigene Begrüßung. */
   dialoge: {
@@ -126,4 +129,7 @@ export const QUEST_SCHILF: QuestDef = {
   belohnungText: "Belohnung: Fischen 850 und Kochen 120 XP, 80 Splitter, 20 Würmer · Lambert gibt dir seine alte Angelrute, wenn du keine hast · danach: der alte Hecht an der Wand der Reusenkate",
   belohnung: { berufe: { fischen: 850, kochen: 120 }, splitter: 80, gegenstaende: [{ g: "wurm", n: 20 }] },
   punkte: 2,
+  /* Questprüfung 09.12. (#307): „weidenhain_schilf_und_schnur“ ist hier aufgegangen – alte Stände rechnet der Motor beim Login um; „(abgabe)“ = die alte Abgabe von A, gesetzt, wenn A fertig war */
+  nimmtAuf: [{ id: "weidenhain_schilf_und_schnur", punkte: 1, schritte: [{ alt: "wuermer", neu: "wuermer", anzahl: 3 }, { alt: "fang", neu: "fang", anzahl: 3 }, { alt: "braten", neu: "braten" }, { alt: "(abgabe)", neu: "kosten" }] }],
+  belohnungAlt: { berufe: { fischen: 600 }, splitter: 80, gegenstaende: [{ g: "wurm", n: 20 }] },
 };

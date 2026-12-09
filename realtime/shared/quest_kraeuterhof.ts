@@ -159,4 +159,7 @@ export const QUEST_KRAEUTERHOF: QuestDef = {
   belohnungText: "Belohnung: Kräuterkunde 2.900 XP, 350 Splitter, 1 kleiner Heiltrank · danach: auf dem Kräuterhof wachsen Ringelblume und Moorglöckchen, Imme verkauft Heiltränke",
   belohnung: { berufe: { kraeuterkunde: 2900 }, splitter: 350, gegenstaende: [{ g: "kleiner_heiltrank" }] },
   punkte: 2,
+  /* Questprüfung 09.12. (#307): „summweide_der_verschwundene_stock“ ist hier aufgegangen – alte Stände rechnet der Motor beim Login um; „(abgabe)“ = die alte Abgabe von A, gesetzt, wenn A fertig war */
+  nimmtAuf: [{ id: "summweide_der_verschwundene_stock", punkte: 1, schritte: [{ alt: "summen_1", neu: "summen_1" }, { alt: "summen_2", neu: "summen_2" }, { alt: "summen_3", neu: "summen_3" }, { alt: "stock", neu: "stock" }, { alt: "blumen", neu: "blumen", anzahl: 6 }, { alt: "mira", neu: "mira" }, { alt: "(abgabe)", neu: "imme" }] }],
+  belohnungAlt: { berufe: { kraeuterkunde: 2500 }, splitter: 300 },
 };
