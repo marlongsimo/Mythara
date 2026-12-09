@@ -36,7 +36,7 @@ const MODELLE = "../img/figuren-echt3d/", P = new URLSearchParams(location.searc
 /* ausgelagerte Teile (Rüstungen, Helme): eigene Dateien <figur>.teile/<id>.glb (Figuren-Fabrik, wie echt3d/darsteller.ts) – erst beim Anlegen geladen */
 /** Beil und Spitzhacke in der Hand größer (sie wirkten sehr klein, 26.11.2026) */
 /** Werkzeug-Modell (img/objekte3d/skilling/utensilien/<art>[.<stufe>].glb) → gleichnamiges Waffenteil der Figur (base…3d.teile/waffe.<art>[.<stufe>].glb, Figuren-Fabrik) */
-const werkzeugTeil = (url: string): string => { const m = /((?:holzbeil|spitzhacke|angelrute|hammer|messer)(?:\.\w+)?)\.glb$/.exec(url); return m ? "waffe." + m[1] : ""; }; /* #203: auch der Hammer (Schmieden); #221: das Messer (Schnitzen im Rucksack) */
+const werkzeugTeil = (url: string): string => { const m = /((?:holzbeil|spitzhacke|angelrute|hammer|messer|dietrich)(?:\.\w+)?)\.glb$/.exec(url); return m ? "waffe." + m[1] : ""; }; /* #203: auch der Hammer (Schmieden); #221: das Messer (Schnitzen im Rucksack) */
 /** Ruhe-Bewegung (Stehen) halb so schnell: dauert doppelt so lang (26.11.2026) */
 export const RUHE_TEMPO = 0.5;
 /** Welches Werkzeug der eigene Held angelegt hat (Modell-Adresse oder "") – gesetzt von spielwelt.ts */
