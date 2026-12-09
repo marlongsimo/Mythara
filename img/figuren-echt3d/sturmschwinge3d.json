@@ -67,7 +67,10 @@
   "sturmboe": {
    "bilder": 37,
    "rate": 24,
-   "schleife": false
+   "schleife": false,
+   "mehr": {
+    "treffer": 16
+   }
   }
  },
  "punkte": {
