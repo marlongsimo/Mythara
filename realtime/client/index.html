@@ -1238,6 +1238,13 @@
       background: radial-gradient(circle at 35% 35%, #ffb0a0, #c0281a 55%, #5a0a06); border: 1.5px solid #e8c46a; box-shadow: 0 0 0 1px #000, 0 0 6px rgba(255,80,50,.6); }
     body.welt3d #ez-kartenrahmen .ez-werte .lauf .stein { width: 8px; height: 8px; bottom: -5px; background: radial-gradient(circle at 35% 35%, #fff4b0, #d8a820 55%, #6a4a06); box-shadow: 0 0 0 1px #000, 0 0 6px rgba(255,210,70,.6); }
     body.welt3d #ez-kartenrahmen .ez-werte .zahl { position: absolute; left: 0; right: 0; bottom: 9px; z-index: 1; text-align: center; font: 800 11px Cinzel, Georgia, serif; color: #fff4e0; text-shadow: 0 0 2px #000, 0 0 3px #000, 0 1px 2px #000; }
+    /* Laden/Handel/Bank: Fenster links, der normale Rucksack rechts daneben (rucksackUebernehmen); die übrigen Leistensymbole ruhen (09.12., Wunsch des Nutzers) */
+    #ez-konto.mitrucksack { background: transparent !important; pointer-events: none; place-items: center start; }
+    #ez-konto.mitrucksack > .tafel { pointer-events: auto; }
+    body.rucksack-gesperrt #ez-leiste button:not([data-l="rucksack"]), body.rucksack-gesperrt #ez-leiste-r button:not([data-l="rucksack"]) { opacity: .32; pointer-events: none; filter: grayscale(.7); }
+    #ez-rucksacktab .ifeld.gewaehlt { outline: 2px solid #ffe08a; outline-offset: -2px; }
+    #ez-konto .tafel.laden .lkoerper { grid-template-columns: minmax(0, 1fr); }
+    #ez-konto .tafel.bank .bkoerper { grid-template-columns: minmax(0, 1fr) !important; }
   </style>
   <a id="ez-heim" href="../" title="Zur Startseite von Mythara">← Mythara <span>Splitterlande · Beta</span></a>
   <div class="ez-kasten" id="ez-dorf-titel">Die Stadt</div><div class="ez-kasten" id="ez-dorf-hilfe"></div><button type="button" id="ez-dorf-knopf" hidden></button>

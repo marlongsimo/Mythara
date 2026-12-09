@@ -14,7 +14,7 @@ import { tippEinmal } from "./einsteigertipps";
 const LUPE = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>`;
 const keineBank = (): string => (kontoName() ? "Keine Verbindung zum Spielserver – die Bank öffnet sich, sobald er wieder erreichbar ist. Versuch es gleich noch einmal." : "Eine Bank gibt es mit Konto (Menü → Anmelden).");
 import { inventar, bankBitten, inventarAmServer } from "./inventar";
-import { gegenstandMalen, gegenstandUntersuchen, dingImg } from "./rahmen";
+import { gegenstandMalen, gegenstandUntersuchen, dingImg, rucksackUebernehmen } from "./rahmen";
 import { aktionsMenue, langDruecken, menueZu } from "./aktionsmenue";
 
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -62,16 +62,16 @@ export function bankZeigen(ort = "Bank der Splitterlande", kiste = false /* #167
     <div class="braster" role="list" aria-label="Bank"></div>
     <div class="bleiste"><span class="bmengen" role="group" aria-label="Menge">${([1, 5, 10, "x", "alle"] as Menge[]).map((m) => `<button type="button" class="bmenge" data-m="${m}">${m === "x" ? "X" : m === "alle" ? "Alle" : m}</button>`).join("")}</span><form class="bxein" hidden><input class="bxzahl" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="9" autocomplete="off" enterkeyhint="done" aria-label="Eigene Anzahl"><button type="submit" class="bxok">OK</button></form>
       <span class="bluecke"></span><button type="button" class="bplatzh" aria-pressed="false" title="Platzhalter an/aus: Hebst du alles ab, bleibt das Feld stehen" aria-label="Platzhalter"><span class="bpsym" aria-hidden="true"></span><span class="bptext">Platzhalter</span></button>${lagerscheinAn() ? `<button type="button" class="bschein" aria-pressed="false" title="Als Lagerschein abheben: alles in einem Fach (nicht benutzbar, zum Tragen und Handeln)" aria-label="Lagerschein"><span class="bssym" aria-hidden="true"></span><span class="bptext">Lagerschein</span></button>` : ""}<button type="button" class="balles" data-was="rucksack" title="Den ganzen Rucksack einzahlen" aria-label="Rucksack einzahlen"><img src="../img/echtzeit/leiste/rucksack.webp" alt=""><i>⬆</i></button><button type="button" class="balles" data-was="ausruestung" title="Alles Angelegte einzahlen" aria-label="Ausrüstung einzahlen"><img src="../img/echtzeit/leiste/ausruestung.webp" alt=""><i>⬆</i></button></div>
-    </div><div class="brechts"><h3 class="brs">Rucksack <small class="brzahl"></small></h3><div class="brucksack" role="list" aria-label="Rucksack"></div></div></div>`, () => { offen = false; xFragen = () => { /* Bank zu */ }; aus(); });
+    </div></div>`, () => { offen = false; xFragen = () => { /* Bank zu */ }; aus(); rucksackUebernehmen(null); const k = document.getElementById("ez-konto"); if (k) { k.classList.remove("mitrucksack"); k.style.paddingRight = ""; } removeEventListener("resize", lageRs); removeEventListener("ez-massneu", lageRs); });
   /* Suche: hinter der Lupe, damit die Reiter Platz haben; Esc oder leer + Lupe schließt sie */
   { const kopf = f.querySelector(".bkopf") as HTMLElement, feld = f.querySelector(".bsuche") as HTMLInputElement;
     (f.querySelector(".bsuchknopf") as HTMLElement).addEventListener("click", (e) => { e.stopPropagation(); const an = !kopf.classList.contains("sucht"); kopf.classList.toggle("sucht", an);
       if (an) feld.focus(); else if (suche) { suche = ""; feld.value = ""; zeichnen(); } }); }
   if (kiste) { f.classList.add("kiste"); reiter = 0; const R = f.querySelector(".breiter") as HTMLElement | null; if (R) R.style.display = "none"; } /* #167: Bankkiste – keine Reiter */
-  const raster = f.querySelector(".braster") as HTMLElement, rs = f.querySelector(".brucksack") as HTMLElement;
+  const raster = f.querySelector(".braster") as HTMLElement;
   const zeichnen = () => {
     const inv = inventar(), bank = inv.bank || [], q = suche.trim().toLowerCase();
-    (f.querySelector(".bplatz") as HTMLElement).textContent = `${bank.length} / ${BANK_PLAETZE}`; { const pz = f.querySelector(".bplatzh") as HTMLElement, an = Boolean(inv.bankPlatzhalter); pz.classList.toggle("an", an); pz.setAttribute("aria-pressed", String(an)); } { const sc = f.querySelector<HTMLElement>(".bschein"); if (sc) { sc.classList.toggle("an", scheinModus); sc.setAttribute("aria-pressed", String(scheinModus)); } f.classList.toggle("scheinmodus", lagerscheinAn() && scheinModus); } (f.querySelector(".brzahl") as HTMLElement).textContent = `${inv.rucksack.filter(Boolean).length} / ${RUCKSACK_PLAETZE}`;
+    (f.querySelector(".bplatz") as HTMLElement).textContent = `${bank.length} / ${BANK_PLAETZE}`; { const pz = f.querySelector(".bplatzh") as HTMLElement, an = Boolean(inv.bankPlatzhalter); pz.classList.toggle("an", an); pz.setAttribute("aria-pressed", String(an)); } { const sc = f.querySelector<HTMLElement>(".bschein"); if (sc) { sc.classList.toggle("an", scheinModus); sc.setAttribute("aria-pressed", String(scheinModus)); } f.classList.toggle("scheinmodus", lagerscheinAn() && scheinModus); }
     /* Reiter: „Alle“, je Reiter das Bild seines ersten Gegenstands, „+“ für einen neuen (Gegenstand hineinziehen oder lange drücken) */
     const tabs = inv.bankTabs || {}, anzahlReiter = Math.max(0, ...Object.values(tabs)); if (reiter > anzahlReiter) reiter = 0;
     const erster = (t: number) => (bank.find(([g]) => tabs[g] === t) || [""])[0];
@@ -82,10 +82,9 @@ export function bankZeigen(ort = "Bank der Splitterlande", kiste = false /* #167
       .sort((a, z) => (reiter ? 0 : ordnung(a.b[0]) - ordnung(z.b[0])) || a.i - z.i); /* i = Platz in inv.bank (zum Tauschen, #117) */
     let vorher = -1; raster.innerHTML = sicht.length ? sicht.map(({ b: [g, n], i }) => { const G = GEGENSTAENDE[g], M = mengeText(n), o = ordnung(g), trenn = !reiter && vorher !== -1 && o !== vorher ? `<span class="btrenn" aria-hidden="true"></span>` : ""; vorher = o;
       return `${trenn}<button type="button" class="bfach s-${G.seltenheit}${n ? "" : " platz"}${lagerscheinAn() && !scheinMoeglich(g) ? " keinschein" : ""}" data-g="${g}" data-i="${i}" role="listitem" title="${esc(G.name)} ${n ? "×" + n.toLocaleString("de-DE") : "(Platzhalter)"}"><i data-bild="b:${g}" data-g2="${g}"></i><b style="color:${n ? M.farbe : "#9c8a66"}">${n ? M.t : "0"}</b></button>`; }).join("")
-      : `<p class="bleer">${bank.length ? "Nichts gefunden." : "Deine Bank ist leer. Tippe unten im Rucksack etwas an, um es einzuzahlen."}</p>`;
+      : `<p class="bleer">${bank.length ? "Nichts gefunden." : "Deine Bank ist leer. Tippe rechts im Rucksack etwas an, um es einzuzahlen."}</p>`;
     const anz = inv.anzahl || [];
-    rs.innerHTML = Array.from({ length: RUCKSACK_PLAETZE }, (_, i) => { const g = inv.rucksack[i]; if (!g) return `<span class="bfach leer"></span>`; const G = GEGENSTAENDE[g], n = anz[i] || 1, M = mengeText(n);
-      const sch = istSchein((inv.daten || [])[i]); return `<button type="button" class="bfach s-${G.seltenheit}${sch ? " schein" : ""}" data-g="${g}" data-i="${i}" title="${sch ? "Lagerschein: " + n + " × " : ""}${esc(G.name)}${!sch && n > 1 ? " ×" + n : ""}"><i data-bild="r${i}:${g}" data-g2="${g}"></i>${n > 1 ? `<b style="color:${M.farbe}">${M.t}</b>` : ""}</button>`; }).join("");
+
     f.querySelectorAll<HTMLElement>("i[data-bild]").forEach((p) => p.replaceWith(bild(p.dataset.bild!, p.dataset.g2!)));
     f.querySelectorAll<HTMLElement>(".bmenge").forEach((b) => b.classList.toggle("an", b.dataset.m === String(menge)));
     const xb = f.querySelector<HTMLElement>('.bmenge[data-m="x"]'); if (xb) xb.textContent = menge === "x" ? `X (${xWert})` : "X"; };
@@ -105,7 +104,6 @@ export function bankZeigen(ort = "Bank der Splitterlande", kiste = false /* #167
   raster.addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>(".bfach[data-g]"); if (!b) return; e.stopPropagation(); if (b.classList.contains("platz")) return; /* Platzhalter: nichts abzuheben */ bitte("ab", b.dataset.g!, menge); });
   (f.querySelector(".bplatzh") as HTMLElement).addEventListener("click", (e) => { e.stopPropagation(); bankBitten({ tat: "platzhalter", platzhalter: !inventar().bankPlatzhalter }); }); /* #117 */
   f.querySelector(".bschein")?.addEventListener("click", (e) => { e.stopPropagation(); scheinModus = !scheinModus; try { localStorage.setItem("ez_bank_schein", scheinModus ? "1" : "0"); } catch { /* privat */ } zeichnen(); }); /* Etappe 1 */
-  rs.addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>(".bfach[data-g]"); if (!b) return; e.stopPropagation(); bitte("ein", b.dataset.g!, menge); });
   const menue = (tat: "ein" | "ab", wort: string) => (e: { clientX: number; clientY: number; target: EventTarget | null }) => {
     const b = (e.target as HTMLElement | null)?.closest<HTMLElement>(".bfach[data-g]"); if (!b) return false; const g = b.dataset.g!, G = GEGENSTAENDE[g];
     if (b.classList.contains("platz")) { aktionsMenue(e.clientX, e.clientY, [{ kopf: G.name + " · Platzhalter", farbe: "#9c8a66", aktionen: [ /* #117 */
@@ -127,7 +125,15 @@ export function bankZeigen(ort = "Bank der Splitterlande", kiste = false /* #167
     const r = ziel.closest<HTMLElement>(".breit"), g = (inventar().bank || [])[von]?.[0]; if (!g) return;
     if (r) { const n = Math.max(0, ...Object.values(inventar().bankTabs || {})); bankBitten({ tat: "tab", g, tab: r.dataset.r === "neu" ? n + 1 : Number(r.dataset.r) || 0 }); return; }
     const b = ziel.closest<HTMLElement>(".bfach[data-i]"); if (b && Number(b.dataset.i) !== von) bankBitten({ tat: "tauschen", a: von, b: Number(b.dataset.i) }); });
-  langDruecken(raster, menue("ab", "Abheben")); langDruecken(rs, menue("ein", "Einzahlen"));
+  langDruecken(raster, menue("ab", "Abheben"));
+  /* Dein Rucksack ist das normale Seitenfenster rechts (wie beim Handel, gesperrt geöffnet; die übrigen Leistensymbole ruhen): antippen = einzahlen, lange drücken = Menü */
+  const einMenue = menue("ein", "Einzahlen");
+  rucksackUebernehmen({ titel: "Bank – antippen: einzahlen, lange drücken: Menü",
+    klasse: (wo) => { const i = Number(wo.slice(1)), inv = inventar(); return wo[0] === "r" && i >= 0 && i < 100 && inv.rucksack[i] && istSchein((inv.daten || [])[i]) ? "schein" : ""; },
+    klick: (wo, g, px, py, lang) => { if (wo[0] !== "r" || Number(wo.slice(1)) >= 100 || !g) return; if (!lang) { bitte("ein", g, menge); return; }
+      const t = document.createElement("span"); t.className = "bfach"; t.dataset.g = g; einMenue({ clientX: px, clientY: py, target: t }); } });
+  const lageRs = () => { const k = document.getElementById("ez-konto"), t = document.getElementById("ez-rucksacktab"); if (!k || !t || !offen) return; const r = t.getBoundingClientRect(); k.style.paddingRight = r.width ? Math.round(innerWidth - r.left + 12) + "px" : ""; };
+  { const k = document.getElementById("ez-konto"); if (k) k.classList.add("mitrucksack"); } lageRs(); addEventListener("resize", lageRs); addEventListener("ez-massneu", lageRs); setTimeout(lageRs, 60);
   const neu = () => { if (!f.isConnected || !offen) { aus(); return; } zeichnen(); };
   addEventListener("ez-inventar", neu); aus = () => removeEventListener("ez-inventar", neu);
 }
