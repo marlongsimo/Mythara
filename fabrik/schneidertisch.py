@@ -27,8 +27,11 @@ L, T, H = 1.8, 0.8, 0.9                                                       # 
 _kiste = kiste
 def kiste(name, ort, mass, mat, dreh=(0, 0, 0), fase=0.012):                 # ohne Fase (0) kein Bevel-Modifier, sonst bricht das Backen ab
     o = _kiste(name, ort, mass, mat, dreh, max(fase, 0.0001))
-    if fase <= 0: o.modifiers.clear()
+    if fase <= 0 or max(mass) < 0.5: o.modifiers.clear()                         # sparsam (Ziel ~2000 Dreiecke): Fasen nur an großen Teilen
+    elif o.modifiers: o.modifiers[0].segments = 1
     return o
+_zyl = zyl
+def zyl(name, ort, r, h, mat, dreh=(0, 0, 0), n=16): return _zyl(name, ort, r, h, mat, dreh, min(n, 8))
 def stoff(name, farbe, rau=0.95):
     m = bpy.data.materials.new(name); m.use_nodes = True; bs = m.node_tree.nodes["Principled BSDF"]; bs.inputs["Base Color"].default_value = list(farbe) + [1]; bs.inputs["Roughness"].default_value = rau; return m
 KETTE = stoff("kettfaden", (0.55, 0.48, 0.34)); TUCH = stoff("tuch_rot", (0.42, 0.05, 0.04)); TUCH2 = stoff("tuch_blau", (0.05, 0.09, 0.24)); TUCH3 = stoff("tuch_hell", (0.6, 0.52, 0.36))
@@ -49,11 +52,11 @@ zyl("kettbaum", ((X0 + X1) / 2, YW, H + 0.88), 0.035, X1 - X0 + 0.12, HELL, (0, 
 zyl("brustbaum", ((X0 + X1) / 2, YW - 0.12, H + 0.16), 0.03, X1 - X0 + 0.1, HELL, (0, math.radians(90), 0), 12)
 w = math.atan2(0.12, 0.72)
 kiste("kette", ((X0 + X1) / 2, YW - 0.06, H + 0.52), (X1 - X0 - 0.08, 0.004, 0.72), KETTE, (w, 0, 0), 0.0)                        # Kettfäden als Fläche
-for k in range(9): kiste(f"faden{k}", (X0 + 0.07 + k * (X1 - X0 - 0.14) / 8, YW - 0.065, H + 0.52), (0.006, 0.006, 0.72), SCHNUR, (w, 0, 0), 0.0)
+for k in range(5): kiste(f"faden{k}", (X0 + 0.1 + k * (X1 - X0 - 0.2) / 4, YW - 0.065, H + 0.52), (0.006, 0.006, 0.72), SCHNUR, (w, 0, 0), 0.0)
 kiste("gewebe", ((X0 + X1) / 2, YW - 0.105, H + 0.3), (X1 - X0 - 0.08, 0.008, 0.26), TUCH, (w, 0, 0), 0.0)                          # schon gewebtes Tuch
 for k in range(3): kiste(f"streifen{k}", ((X0 + X1) / 2, YW - 0.112, H + 0.22 + k * 0.07), (X1 - X0 - 0.08, 0.006, 0.02), TUCH3, (w, 0, 0), 0.0)
 kiste("litzenstab", ((X0 + X1) / 2, YW - 0.05, H + 0.6), (X1 - X0 + 0.04, 0.03, 0.03), DUNKEL, (w, 0, 0))
-bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=0.09, location=(-0.45, -0.22, H + 0.035)); s_ = bpy.context.object; s_.scale = (1.4, 0.35, 0.25); s_.data.materials.append(HELL)   # Schiffchen
+bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=4, radius=0.09, location=(-0.45, -0.22, H + 0.035)); s_ = bpy.context.object; s_.scale = (1.4, 0.35, 0.25); s_.data.materials.append(HELL)   # Schiffchen
 zyl("spule_im_schiff", (-0.45, -0.22, H + 0.05), 0.012, 0.12, GARN[0], (0, math.radians(90), 0), 8)
 # ---------------- Gerbrahmen rechts (x = 0.35 … 0.85): Rahmen aus Stangen, leicht nach hinten geneigt, eingespannte Haut mit Schnüren
 GX, GY, GW, GH = 0.6, 0.22, 0.5, 0.78; nei = math.radians(-12)
