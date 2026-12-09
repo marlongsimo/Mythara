@@ -97,6 +97,7 @@ TESTS=(
   inhalt-phase10
   bosse-116
   quest-umrechnung
+  rucksack-voll
   admin-bosskammern
   gegner-hoehe
   boss-quest-machbar
@@ -110,6 +111,8 @@ TESTS=(
   ankerholm
   ankerholm-welt
   ankerholm-quest-welt
+  ankerholm-treibholz
+  ankerholm-sackgassen
   tod
   a5-bausteine
   fang-wandern

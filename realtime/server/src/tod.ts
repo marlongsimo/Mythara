@@ -12,6 +12,7 @@ import { weltRegionBei } from "../../shared/karten";
 import { bodenDazu, todAnwenden } from "./inventar";
 type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
 import { instanzAus } from "./bosse";
+import { aufAnkerholm } from "../../shared/ankerholm";
 
 /** Schalter (shared/tod.ts); TOD=1 schaltet ihn zum Testen ein, TOD=0 aus */
 export const todAn = (): boolean => process.env.TOD === "0" ? false : TOD.an || process.env.TOD === "1";
@@ -31,6 +32,7 @@ export function todArtBei(h: TodWesen, wesen: TodWesen[], u: [number, number]): 
       if (I.fassung === "quest") return { art: "sicher", x: vor[0], y: vor[1], grund: "quest" }; /* Quest-Fassung: immer sicher */
       const B = (I.def.gegner || []).map((g) => BOSSE[g.art]).find((b) => b && b.tod);
       return { art: I.def.tod || (B && B.tod) || "normal", x: vor[0], y: vor[1], grund: "instanz" }; } }
+  if (aufAnkerholm(x, y)) return { art: "sicher", x, y, grund: "ankerholm" }; /* Einsteiger-Insel: am Feuer erwachen, ohne Verlust (doku/konzepte/einsteiger-insel.md) */
   /* offene Welt: ein Boss, der ihn angreift (oder ganz nah ist) */
   const boss = wesen.filter((w) => !w.held && !w.tot && BOSSE[w.typ] && (w.zielId === h.id || Math.hypot(w.x - h.x, w.y - h.y) < 20)).sort((a, b) => Number(b.zielId === h.id) - Number(a.zielId === h.id))[0];
   const t = boss && BOSSE[boss.typ].tod; return { art: t || "normal", x, y, grund: t ? "boss" : "normal" }; }
@@ -38,7 +40,7 @@ export function todArtBei(h: TodWesen, wesen: TodWesen[], u: [number, number]): 
 /** Den Tod buchen: Inventar aufteilen, Haufen legen. Zurück: der neue Haufen (oder null) und der Satz für den Chat */
 export function todBuchen(sb: Sb, nutzer: string, art: TodArt, x: number, y: number, jetzt = Date.now()): { haufen: Todeshaufen | null; text: string } {
   const region = weltRegionBei(x, y), ort = regionName(region);
-  if (art === "sicher") return { haufen: null, text: "Du bist gefallen – hier verliert niemand etwas. Du wachst in der Waldmark auf." };
+  if (art === "sicher") return { haufen: null, text: aufAnkerholm(x, y) ? "Du bist gefallen – hier verliert niemand etwas. Telses Leute tragen dich zurück ans Feuer." : "Du bist gefallen – hier verliert niemand etwas. Du wachst in der Waldmark auf." };
   const faellt = todAnwenden(sb, nutzer, art), id = nr++; let n = 0;
   for (const s of faellt) { const b = bodenDazu(region, x, y, s.g, s.n, nutzer, TOD.zeiten, jetzt, s.d, id); if (b) n++; }
   if (!n) return { haufen: null, text: "Du bist gefallen. Du hattest nichts dabei, was liegen bleibt – du wachst in der Waldmark auf." };
