@@ -235,3 +235,11 @@ Gründe: Etappe 3 am 18.01. ist schon voll (Umhänge, Rissgrube, Meister-Zeichen
 8. **Name der Meisterin und der Einführungsfigur** (Lene Nimmer, Spatz)? **Ja, oder eigene Namen.**
 9. **Abkürzungen:** Fluss bei Graufurt vor der Fähren-Quest nutzbar? **Ja.**
 10. **Truhen in Banditenlagern mit Alarm-Falle:** ja? **Ja, mild (Alarm ohne Schaden).**
+
+## 15. Spätere Nutzung: die grüne Insel (Hinweis der Leitstelle)
+
+Die große grüne Insel östlich der Glutsande bleibt für späteren Inhalt offen (nur eine eingestürzte Steinbrücke als Ausblick). Sie ist in **keinem** Lager, keiner Abkürzung und keiner Quest dieses Konzepts eingeplant; Lager 105 zieht aufs Festland. Was später zu Gaunerei passt:
+
+- **Schatzinsel:** Verstecke und Truhen der höchsten Stufen (Meistertresore 90–100), erreichbar nur über eine Abkürzung (Seil über die Brückenlücke, Stufe 85+). Das würde das Stufenband 73–100 mit Zielen füllen (Abschnitt 6.1).
+- **Beklau-Ziele:** Elite-Gegner und Schmuggler der Insel als Stufe-80+-Ziele.
+- **Meister-Quest:** Lene Nimmers Abschlussprüfung für das Meister-Zeichen.
