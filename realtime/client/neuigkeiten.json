@@ -2,6 +2,17 @@
   "hinweis": "Neuigkeiten und Nachrichten der Landing-Page (willkommen.html). Neueste zuerst. bild: Datei in img/echtzeit/start/ (kristall, rabe, lager, burg, insel). Nachrichten: art system (roter Punkt) oder info (goldener Punkt); jede id wird einmal als ungelesen gezählt.",
   "neuigkeiten": [
     {
+      "id": "n-etappe1-live",
+      "datum": "2026-12-14",
+      "bild": "kristall",
+      "titel": "Die Wacht ruft",
+      "aufhaenger": "Die Splittersteine sind erwacht: Binde sie und reise in Windeseile durch ganz Riftmere.",
+      "text": "Die Splittersteine sind erwacht: Binde sie und reise in Windeseile durch ganz Riftmere. Nimm Jagdaufträge der Wacht an, stelle dich dem Sandfürsten und dem Turmmeister und erbeute neue Waffen mit mächtigen Spezialangriffen. Dazu kommen Schmuckplätze, Lagerscheine, und für alle, die bis zum 31.12. dabei sind, der Splitterfuchs als Gründer-Begleiter.",
+      "artikel": [
+        "Die Splittersteine sind erwacht: Binde sie und reise in Windeseile durch ganz Riftmere. Nimm Jagdaufträge der Wacht an, stelle dich dem Sandfürsten und dem Turmmeister und erbeute neue Waffen mit mächtigen Spezialangriffen. Dazu kommen Schmuckplätze, Lagerscheine, und für alle, die bis zum 31.12. dabei sind, der Splitterfuchs als Gründer-Begleiter."
+      ]
+    },
+    {
       "id": "n-etappe1-teaser",
       "datum": "2026-12-07",
       "bild": "kristall",
