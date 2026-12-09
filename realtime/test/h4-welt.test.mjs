@@ -10,7 +10,7 @@
  */
 import { starte, starkerHeld, standNach, MYTHISCH, QUESTS, QB } from "./questwelt.mjs";
 
-const VOR = ["ostufer_das_gruene_licht", "grauwacht_der_weg", "grauwacht_die_glocke", "grauwacht_fahnenflucht", "grauwacht_grab_des_hauptmanns", "hochlande_ueber_den_pass", "hochlande_tiefer_als_erlaubt"];
+const VOR = ["ostufer_das_gruene_licht", "grauwacht_der_weg", "grauwacht_die_glocke", "grauwacht_grab_des_hauptmanns", "hochlande_ueber_den_pass", "hochlande_tiefer_als_erlaubt"];
 const H4_ID = "hochlande_hueter_der_hochlande", H4Q = QUESTS.find((q) => q.id === H4_ID);
 /* alle drei Stränge erledigt – der Reihe nach (Antworten und Ereignisse abwechselnd, wie im Spiel) */
 const ant = (st, id) => QB.nachFolge(H4Q, st, { erledige: [id], zeilen: [] }), erg = (st, m) => QB.ereignis(H4Q, st, m);
