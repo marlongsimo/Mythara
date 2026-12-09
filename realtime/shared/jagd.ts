@@ -11,6 +11,7 @@
  */
 import { teilAn } from "./etappen";
 import { MONSTER, type MonsterDef } from "./config";
+import { SKILL_MAX } from "./kampfwerte";
 import { BOSSE } from "./bosse";
 import { WELTKAMPF } from "./weltzonen";
 import { ETAPPE1_AN } from "./etappe1";
@@ -43,6 +44,10 @@ export interface JagdLohn { splitter: number; marken: number }
 export interface JagdAngebot { nr: number; typ: string; name: string; stufe: number; n: number; lohn: JagdLohn; /** Regionen, in denen die Art lebt */ regionen: string[] }
 
 const stufeVon = (D: MonsterDef): number => Math.max(1, Math.round(D.stufe ?? D.planStufe ?? 1));
+/** Höchstes Heldenlevel (alle Kampf-Skills auf SKILL_MAX; gleiche Formel wie heldenlevel/gegnerStufe) */
+export const HELD_MAX = Math.floor(0.25 * 2 * SKILL_MAX + 0.325 * 2 * SKILL_MAX);
+/** Stufe für das Level-Fenster: wer stärker ist als jeder Held, zählt wie HELD_MAX – sonst käme er nie an die Tafel (Bugfix 09.12.: Eisgolem, Stufe 131) */
+export const fensterStufe = (D: MonsterDef): number => Math.min(stufeVon(D), HELD_MAX);
 /** Kommt diese Gegnerart als Auftrag in Frage? (kein Boss, keine Zielscheibe, nicht fest, nicht ausgeschlossen) */
 export function jagdbar(typ: string): boolean { const D = MONSTER[typ]; return Boolean(D && !D.boss && !BOSSE[typ] && !D.zielscheibe && !D.fest && !D.unsichtbar && !(D.jagd && D.jagd.aus) && D.lp > 0); }
 /** Wo die Art in der Welt lebt (Regionen mit einem Lager dieser Art) */
@@ -58,7 +63,7 @@ export function jagdLohn(typ: string, n: number): JagdLohn { const D = MONSTER[t
   return { splitter: Math.max(0, Math.round(je * n)), marken: Math.max(0, Math.round(marken)) }; }
 /** Die passenden Arten für einen Helden: level = Heldenlevel, frei(region) = darf er dorthin */
 export function jagdKandidaten(level: number, frei: (region: string) => boolean): string[] {
-  return [...JAGD_REGIONEN.entries()].filter(([typ, reg]) => jagdbar(typ) && reg.some(frei) && (() => { const s = stufeVon(MONSTER[typ]); return s >= level - UNTER && s <= level + UEBER; })()).map(([typ]) => typ).sort(); }
+  return [...JAGD_REGIONEN.entries()].filter(([typ, reg]) => jagdbar(typ) && reg.some(frei) && (() => { const s = fensterStufe(MONSTER[typ]); return s >= level - UNTER && s <= level + UEBER; })()).map(([typ]) => typ).sort(); }
 /** Mitte jeder Region (Weltfelder) – für die Nähe zur Tafel */
 const REGION_MITTE = new Map(WELTKAMPF.map((z) => [z.region, { x: z.x0 + z.b / 2, y: z.y0 + z.h / 2 }]));
 /** Wie stark eine Art bei der Auswahl zählt: 1, oder (Nähe an) nach Entfernung ihrer nächsten Region zur Tafel */
