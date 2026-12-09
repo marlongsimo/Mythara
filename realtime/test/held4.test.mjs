@@ -16,7 +16,7 @@ let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); i
 
 console.log("Teile: v3-Kennungen der Gegenstände → Dateien von v4");
 for (const g of ["mann", "frau"]) { const V = JSON.parse(readFileSync(join(IMG, `held4${g}.json`), "utf8")), fehlt = [], seltenheit = new Map();
-  for (const G of Object.values(M.GEGENSTAENDE)) for (const e of G.ebenen || []) if (!seltenheit.has(e)) seltenheit.set(e, G.seltenheit);
+  for (const G of Object.values(M.GEGENSTAENDE)) for (const e of G.ebenen || []) if (!seltenheit.has(e) && !/^amulett\./.test(e)) seltenheit.set(e, G.seltenheit); /* #234: Amulette kommen aus img/objekte3d/schmuck/getragen/ (held3d.ts), nicht aus held4*.teile */
   for (const [id, s] of seltenheit) { const v = M.teilV4(id, V, s); if (!existsSync(join(IMG, `held4${g}.teile`, v + ".glb"))) fehlt.push(`${id} → ${v}`); }
   check(fehlt.length === 0, `held4${g}: alle ${seltenheit.size} Teile der Gegenstände haben eine Datei${fehlt.length ? " – fehlt: " + fehlt.join(", ") : ""}`); }
 { const V = JSON.parse(readFileSync(join(IMG, "held4mann.json"), "utf8")), t = (id, s) => M.teilV4(id, V, s);

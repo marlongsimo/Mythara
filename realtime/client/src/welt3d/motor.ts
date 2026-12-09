@@ -8,9 +8,11 @@
  * Alle Koordinaten sind Weltfelder wie in der 2D-Welt und auf dem Server (x Osten, z = y der Welt nach Süden, Höhe nach oben).
  */
 import { daecherAus } from "../skills";
+import { FilmKamera, filmAnbinden } from "./film"; /* #212 */
 import { karteDeckt } from "../uebersicht";
 import GELAENDE from "../../../welt/bibliothek/gelaende.json";
 import * as THREE from "three";
+import { karteVerbergen } from "./karteverbergen";
 import { bauen, gebaeudeDrehen, type Bauplan, type Gebaeude } from "./bauten";
 import { drehe } from "../../../shared/welt/bau";
 import { modell, modellFern, istBaum, istReihe, setzeKenney, STEGE, type Typ, type KenneyModell } from "./natur";
@@ -102,6 +104,7 @@ export class Welt3D {
   st = new Map<string, Stueck>(); laedt = new Set<string>(); warte: string[] = []; vorhanden = new Set<string>(); naechsterBlick = 0; private naechsterAnlegen = 0;
   held = { x: 0, z: 0, blick: 1, lauf: 0 }; /** Reisende (Südstraße #126, Erzweg Phase 11) – je Reise angelegt, sobald der Held in die Nähe ihres Weges kommt */ reisende: ReisenderFigur[] | null = null; private reiseDa = new Set<string>(); /** Tiere zur Stimmung (Phase 11), je Platz angelegt */ tiere: TierFigur[] = []; private tierDa = new Set<string>(); pfad: { x: number; z: number }[] = []; tasten: Record<string, boolean> = {};
   gieren = 0.6; neigen = 0.95; abstand = 26; ziel = new THREE.Vector3(); uhr = new THREE.Clock();
+  /** #212 Filmmodus (film.ts, nur Admins): eigene Kamera, Zeitlupe nur in der Darstellung (der Server rechnet unverändert) */ film: FilmKamera | null = null; zeitMal = 1;
   ebene = ""; art = "oberwelt";
   feuerLichter: THREE.PointLight[] = [];
   bilder = new THREE.TextureLoader(); bildMat = new Map<string, THREE.SpriteMaterial>(); bildTex = new Map<string, THREE.Texture>();
@@ -152,22 +155,24 @@ export class Welt3D {
   /** Ladezeit 01.12.: sind alle Chunks bis r (Standard: der ganze Bauradius) um den Helden geholt und fertig gebaut? Vor „Welt bereit“ – sonst ploppte etwas auf und das Bauen kostete im Spiel Bilder */
   /** true, solange der Ladeschirm über der Welt liegt (die Spielwelt setzt es bei „Welt bereit“ zurück) */
   ladeschirm = true;
-  nahGebaut(r = RADIUS): boolean { const hx = Math.floor(this.held.x / C), hz = Math.floor(this.held.z / C);
+  /** Mittelpunkt für das Laden der Chunks: der Held – im Filmmodus mit freier Kamera oder Fahrt das Kameraziel (#212) */
+  mitte(): { x: number; z: number } { return this.film && this.film.fuehrt() ? { x: this.ziel.x, z: this.ziel.z } : this.held; }
+  nahGebaut(r = RADIUS): boolean { const hx = Math.floor(this.mitte().x / C), hz = Math.floor(this.mitte().z / C);
     for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) { const k = hx + dx + "_" + (hz + dz); if (!this.vorhanden.has(k)) continue; const s = this.st.get(k); if (!s || !s.gebaut || this.warte.includes(k)) return false; } return true; }
   async alleGeladen() { for (let i = 0; i < 300 && this.laedt.size; i++) await new Promise((r) => setTimeout(r, 30)); }
 
   /* ───────── Chunks laden, bauen, freigeben ───────── */
   /** Chunks bis ring um den Helden holen – die nächsten zuerst, höchstens HOLEN_ZUGLEICH Anfragen zugleich (Ladezeit 01.12.: kein Stau vor Modellen und Verbindung) */
-  nachladen(ring = RADIUS + 1) { const hx = Math.floor(this.held.x / C), hz = Math.floor(this.held.z / C);
+  nachladen(ring = RADIUS + 1) { const hx = Math.floor(this.mitte().x / C), hz = Math.floor(this.mitte().z / C);
     /* Daten einen Ring weiter holen als gebaut wird (RADIUS + 1): beim Überqueren einer Chunk-Grenze liegen sie schon bereit */
     const fehlt: [number, string][] = [];
     for (let dz = -ring; dz <= ring; dz++) for (let dx = -ring; dx <= ring; dx++) { const k = hx + dx + "_" + (hz + dz); if (this.vorhanden.has(k) && !this.st.has(k) && !this.laedt.has(k)) fehlt.push([Math.max(Math.abs(dx), Math.abs(dz)) * 10 + Math.hypot(dx, dz), k]); }
     fehlt.sort((a, b) => a[0] - b[0]); for (const [, k] of fehlt) { if (this.laedt.size >= HOLEN_ZUGLEICH) break; this.laedt.add(k); void this.holen(k, ring); }
     for (const [k, s] of this.st) if (Math.max(Math.abs(s.d.cx - hx), Math.abs(s.d.cy - hz)) > RADIUS + 2) this.freigeben(k); }
   /** Liegt der Chunk im Bau-Radius um den Helden? */
-  private imRadius(k: string, r = RADIUS): boolean { const s = this.st.get(k); return !!s && Math.max(Math.abs(s.d.cx - Math.floor(this.held.x / C)), Math.abs(s.d.cy - Math.floor(this.held.z / C))) <= r; }
+  private imRadius(k: string, r = RADIUS): boolean { const s = this.st.get(k); return !!s && Math.max(Math.abs(s.d.cx - Math.floor(this.mitte().x / C)), Math.abs(s.d.cy - Math.floor(this.mitte().z / C))) <= r; }
   /** Im Spiel: je Bild höchstens ein Bauschritt (Gelände, dann Dinge, dann Figuren – auf drei Bilder verteilt), der nächste Chunk zuerst */
-  private bauSchritt(): void { const hx = this.held.x / C - 0.5, hz = this.held.z / C - 0.5; let best = -1, bd = Infinity;
+  private bauSchritt(): void { const hx = this.mitte().x / C - 0.5, hz = this.mitte().z / C - 0.5; let best = -1, bd = Infinity;
     for (let i = 0; i < this.warte.length; i++) { const s = this.st.get(this.warte[i]); if (!s) continue; const d = Math.max(Math.abs(s.d.cx - hx), Math.abs(s.d.cy - hz)); if (d <= RADIUS + 0.5 && d < bd) { bd = d; best = i; } }
     if (best < 0) return; const k = this.warte[best], s = this.st.get(k)!; s.stufe = (s.stufe || 0) + 1;
     if (s.stufe === 1) { s.gebaut = true; this.gelaende(s); } else if (s.stufe === 2) { s.plaene = []; this.dinge(s); this.lodSetzen(s); }
@@ -333,7 +338,7 @@ export class Welt3D {
     const H = this.held, k = this.karteKam, h = felder / 2; k.left = -h; k.right = h; k.top = h; k.bottom = -h; k.updateProjectionMatrix();
     k.position.set(H.x, this.gelaendeHoehe(H.x, H.z) + 200, H.z); k.up.set(-Math.sin(this.gieren), 0, -Math.cos(this.gieren)); k.lookAt(H.x, 0, H.z);
     const daecher: THREE.Object3D[] = []; for (const s of this.st.values()) for (const b of s.bauten) for (const d of b.daecher) if (d.visible) { d.visible = false; daecher.push(d); }
-    const figuren: THREE.Object3D[] = []; this.szene.traverse((o) => { if (o.visible && (o as THREE.Mesh).isMesh && (o as THREE.Mesh).material instanceof THREE.ShaderMaterial && o.parent && o.parent.type === "Group" && o.renderOrder >= 10) { figuren.push(o); o.visible = false; } });
+    const figuren = karteVerbergen(this.szene); /* Figurenbilder und Pets (ohneKarte) nicht ins Kartenbild */
     /* Nebel nur weit wegschieben statt abschalten: sonst braucht jedes Material ein zweites Shaderprogramm (Haken beim ersten Kartenbild) */
     const nebel = this.szene.fog as THREE.Fog | null, nah = nebel ? nebel.near : 0, fern = nebel ? nebel.far : 0, schatten = this.r.shadowMap.autoUpdate, belichtung = this.r.toneMappingExposure, himmel = this.himmelLicht.intensity;
     if (nebel) { nebel.near = 1e5; nebel.far = 1e5 + 1; } this.r.shadowMap.autoUpdate = false;
@@ -358,16 +363,17 @@ export class Welt3D {
   /** Weltpunkt → Punkt in der Ebene (Bildpunkte des 3D-Bilds) oder null */
   aufEbene(x: number, y: number, z: number): { x: number; y: number } | null { const v = new THREE.Vector3(x, y, z).project(this.kamera); if (v.z > 1) return null; const el = this.r.domElement; return { x: (v.x + 1) / 2 * el.clientWidth, y: (1 - v.y) / 2 * el.clientHeight }; }
   eingaben() {
+    if (!this.film) filmAnbinden(this); /* #212 */ const G = () => (this.film ? this.film.grenzen() : { abstand: [9, 60], neigen: [0.42, 1.35] });
     const el = this.r.domElement; let dreht = false, lx = 0, ly = 0; const finger = new Map<number, { x: number; y: number }>(); let pinch = 0, winkel = 0;
     el.addEventListener("contextmenu", (e) => e.preventDefault());
     el.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch") { finger.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (finger.size === 2) { const [a, b] = [...finger.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); winkel = Math.atan2(b.y - a.y, b.x - a.x); } return; }
       if (e.button === 1 || e.button === 2) { dreht = true; lx = e.clientX; ly = e.clientY; el.setPointerCapture(e.pointerId); e.preventDefault(); } });
     el.addEventListener("pointermove", (e) => { if (e.pointerType === "touch") { if (!finger.has(e.pointerId)) return; finger.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (finger.size === 2) { const [a, b] = [...finger.values()], d = Math.hypot(a.x - b.x, a.y - b.y), w = Math.atan2(b.y - a.y, b.x - a.x); if (pinch) this.abstand = Math.max(9, Math.min(60, this.abstand * pinch / d)); let dw = w - winkel; if (dw > Math.PI) dw -= 2 * Math.PI; if (dw < -Math.PI) dw += 2 * Math.PI; this.gieren += dw; pinch = d; winkel = w; } return; }
-      if (!dreht) return; const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; this.gieren -= dx * 0.006; this.neigen = Math.max(0.42, Math.min(1.35, this.neigen + dy * 0.004)); });
+        if (finger.size === 2) { const [a, b] = [...finger.values()], d = Math.hypot(a.x - b.x, a.y - b.y), w = Math.atan2(b.y - a.y, b.x - a.x); if (pinch) this.abstand = Math.max(G().abstand[0], Math.min(G().abstand[1], this.abstand * pinch / d)); let dw = w - winkel; if (dw > Math.PI) dw -= 2 * Math.PI; if (dw < -Math.PI) dw += 2 * Math.PI; this.gieren += dw; pinch = d; winkel = w; } return; }
+      if (!dreht) return; const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; this.gieren -= dx * 0.006; this.neigen = Math.max(G().neigen[0], Math.min(G().neigen[1], this.neigen + dy * 0.004)); });
     const los = (e: PointerEvent) => { finger.delete(e.pointerId); if (finger.size < 2) pinch = 0; if (e.button === 1 || e.button === 2) dreht = false; };
     el.addEventListener("pointerup", los); el.addEventListener("pointercancel", los);
-    el.addEventListener("wheel", (e) => { e.preventDefault(); this.abstand = Math.max(9, Math.min(60, this.abstand * (1 + Math.sign(e.deltaY) * 0.1))); }, { passive: false });
+    el.addEventListener("wheel", (e) => { e.preventDefault(); this.abstand = Math.max(G().abstand[0], Math.min(G().abstand[1], this.abstand * (1 + Math.sign(e.deltaY) * 0.1))); }, { passive: false });
   }
   /** Zwei Finger liegen auf dem Bild (dann steuert das Spiel nicht mit dem Stick) */
   get zweiFinger(): boolean { return false; }
@@ -397,7 +403,7 @@ export class Welt3D {
     let roh = this.uhr.getDelta() + this.gesammelt; this.gesammelt = 0;
     if (karteDeckt() && roh < 0.1) { this.gesammelt = roh; return; }
     this.aufloesungPruefen(roh);
-    const dt = Math.min(DT_MAX, roh), H = this.held; ZEIT.value += dt;   /* auf schwachen Geräten bis 0,1 s je Bild – sonst liefe der Held dort langsamer */
+    const dt = Math.min(DT_MAX, roh) * this.zeitMal, H = this.held; ZEIT.value += dt; /* #212 Zeitlupe: zeitMal < 1 */   /* auf schwachen Geräten bis 0,1 s je Bild – sonst liefe der Held dort langsamer */
     /* fertig geladene Chunks bauen: einer je Bild, damit nichts ruckelt */
     if (this.warte.length) { this.bauSchritt(); if (this.ladeschirm) { const t = performance.now(); while (this.warte.length && performance.now() - t < 60) { const n = this.warte.length; this.bauSchritt(); if (this.warte.length === n && !this.warte.some((k) => this.imRadius(k))) break; } } } /* Ladezeit 01.12.: hinter dem Ladeschirm mehrere Bauschritte je Bild (bis 60 ms) – dort ruckelt nichts sichtbar */
     this.lodPruefen();
@@ -416,7 +422,7 @@ export class Welt3D {
       for (const t of this.tiere) { const an = Math.hypot(t.x - hx, t.z - hz) < W; t.npc.gruppe.visible = an; if (an) t.schritt(dt); } /* fern der Helden: nicht gerechnet */ }
     const y = this.hoehe(H.x, H.z);
     /* Kamera folgt; Nebel bis an den Rand der geladenen Chunks */
-    this.ziel.lerp(new THREE.Vector3(H.x, y + 1.1, H.z), this.ziel.lengthSq() ? 0.18 : 1);
+    if (!(this.film && this.film.schritt(dt / (this.zeitMal || 1)))) this.ziel.lerp(new THREE.Vector3(H.x, y + 1.1, H.z), this.ziel.lengthSq() ? 0.18 : 1); /* #212: Filmkamera (frei, Fahrt) in echter Zeit */
     const cp = Math.cos(this.neigen), sp = Math.sin(this.neigen); this.kamera.position.set(this.ziel.x + Math.sin(this.gieren) * cp * this.abstand, this.ziel.y + sp * this.abstand, this.ziel.z + Math.cos(this.gieren) * cp * this.abstand); this.kamera.lookAt(this.ziel);
     const hier = this.chunkBei(H.x, H.z); if (hier) this.stimmung(hier.d.ebene, hier.d.art); else this.stimmung(this.ebene || "oberwelt", this.art); const unten = this.art !== "oberwelt" && this.art !== "draussen", fog = this.szene.fog as THREE.Fog;
     const weit = Math.min((RADIUS + 0.4) * C, unten ? 34 + this.abstand : HANDY ? 36 + this.abstand * 1.1 : 60 + this.abstand * 1.8); fog.far = weit; fog.near = unten ? 6 + this.abstand * 0.4 : weit * (HANDY ? 0.6 : 0.45); /* Handy: kürzere Sichtweite (02.12.: 36 statt 42 + Abstand); der Nebel setzt erst spät ein, damit die Farben satt bleiben (Freigabe des Nutzers) */

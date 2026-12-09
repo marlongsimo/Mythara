@@ -14,6 +14,8 @@ import { H_QUESTS } from "./hochlande";
 import { SammelArt } from "./sammeln";
 import { zwischenteil } from "./gegenstaende";
 import { WAFFE_LADEN, AN_WAFFE } from "./splitterbinden";
+import { etappeIrgendwo } from "./etappen";
+import { SPEZ_LADEN_AB } from "./spezial";
 import KOCHSTELLEN from "./kochstellen.json";
 import { WELTKAMPF } from "./weltzonen";
 
@@ -87,6 +89,7 @@ const r5 = (x: number) => (x >= 20 ? 5 * Math.round(x / 5) : Math.round(x));
 
 export interface Zutat { /** eine der Sorten (z. B. jedes Holz ab Eibe) */ g: string[]; n: number }
 export interface Rezept { id: string; station: StationId; ergebnis: string; level: number; zutaten: Zutat[]; xp: number; ticks: number; stufe: number; gruppe: string; /** nur mit dieser Quest (shared/quest03.ts) */ quest?: string; /** … oder mit einer dieser Quests (Süden #126: Eisenbänder auch für S4) */ auchQuest?: string[];
+  /** Gegenstand, der nach dem Herstellen in den Rucksack zurückkommt (Kochen mit Wasser: der leere Krug) */ zurueck?: string;
   /** Kochen: kann anbrennen – dann dieser Gegenstand, ohne XP (brennChance) */ verbrannt?: string;
   /** Kräuterkunde (#133): XP und Level dieses Berufs statt des Berufs der Werkstatt (Brauen am Kessel) */ beruf?: string;
   /** Fehlschlag statt Anbrennen: Grundchance auf Rezeptstufe und ab wie vielen Leveln darüber nie (Trüber Sud: 25 %, 20) */ brenn?: { grund: number; bis: number };
@@ -108,7 +111,7 @@ export const werkTat = (r: { station: StationId; gruppe: string; werkzeug?: stri
 export const MESSER = "messer";
 /** #221: Rucksack-Rezepte, bei denen a auf b benutzt wird – Zutat oder Werkzeug (Messer auf Stamm: alle Schnitzereien aus diesem Stamm; die Oberfläche lässt wählen) */
 export const rucksackRezepte = (a: string, b: string): Rezept[] => REZEPTE.filter((x) => x.station === "hand" && a !== b && [a, b].every((g) => x.werkzeug === g || x.zutaten.some((z) => z.g.includes(g))));
-const dazu = (r: Rezept) => { if (!REZEPTE.some((x) => x.id === r.id)) REZEPTE.push(r); };
+const dazu = (r: Rezept) => { if (r.station !== "brunnen" && r.zutaten.some((z) => z.g.includes("krug_wasser"))) r.zurueck = "krug"; /* der leere Krug kommt zurück */ if (!REZEPTE.some((x) => x.id === r.id)) REZEPTE.push(r); };
 
 /* Vorstufen */
 dazu({ id: "bogensehne", station: "werkbank", ergebnis: "bogensehne", level: 1, zutaten: [{ g: ["flachs"], n: 1 }], xp: SEHNE_XP, ticks: 2, stufe: 0, gruppe: "Sehne und Garn" });
@@ -219,8 +222,17 @@ for (const [sel, W] of Object.entries(WAFFE_LADEN)) {
   dazu({ id: `waffe_laden_${sel}_licht`, station: "bindestein", ergebnis: "ladung:" + AN_WAFFE, fuer: sel, level: W.level, zutaten: [{ g: ["splitter"], n: 1 }, { g: ["seelenlicht"], n: 1 }], xp: W.xp, ticks: 1, stufe: 0, gruppe: "Waffe laden" }); }
 /* #151: Waffen der Stufe 70 (GegenstandDef.passiv) – 1 Splitter je Ladung, Splitterbinden 70; nur für sie (fuer „stufe70“), die übrigen Lade-Rezepte nehmen sie nicht */
 dazu({ id: "waffe_laden_stufe70", station: "bindestein", ergebnis: "ladung:" + AN_WAFFE, fuer: "stufe70", level: 70, zutaten: [{ g: ["splitter"], n: 1 }], xp: 15, ticks: 1, stufe: 0, gruppe: "Waffe laden" });
+/* Etappe 1 (Nutzer 07.12.): Waffen mit Spezialangriff (GegenstandDef.spezial) lädt man erst ab Splitterbinden 60 – nur mit diesen Rezepten (fuer „spezial“) */
+if (etappeIrgendwo(1)) { dazu({ id: "waffe_laden_spezial", station: "bindestein", ergebnis: "ladung:" + AN_WAFFE, fuer: "spezial", level: SPEZ_LADEN_AB, zutaten: [{ g: ["splitter"], n: 2 }], xp: 10, ticks: 1, stufe: 0, gruppe: "Waffe laden" });
+  dazu({ id: "waffe_laden_spezial_licht", station: "bindestein", ergebnis: "ladung:" + AN_WAFFE, fuer: "spezial", level: SPEZ_LADEN_AB, zutaten: [{ g: ["splitter"], n: 1 }, { g: ["seelenlicht"], n: 1 }], xp: 10, ticks: 1, stufe: 0, gruppe: "Waffe laden" }); }
 /* Entladen: nur am Bindestein, die Splitter verfallen */
 /* Phase 6 (#17, #18): Federsiegel herstellen (zweiter Weg zum Thronsaal) und den Splitterkern in den Wegstein setzen (200 Ladungen, einmal) */
+/* Etappe 1 (Nutzer 02.12.): Amulett der Wacht aufladen – je Ladung 2 Splitter ODER 1 Seelenlicht (shared/schmuck.ts, nur mit dem Etappe-1-Schalter) */
+dazu({ id: "wacht_laden", station: "bindestein", ergebnis: "reise:amulett_der_wacht", level: 1, zutaten: [{ g: ["splitter"], n: 2 }], xp: 2, ticks: 1, stufe: 0, gruppe: "Amulett der Wacht" });
+dazu({ id: "wacht_laden_licht", station: "bindestein", ergebnis: "reise:amulett_der_wacht", level: 1, zutaten: [{ g: ["seelenlicht"], n: 1 }], xp: 2, ticks: 1, stufe: 0, gruppe: "Amulett der Wacht" });
+/* Etappe 1 (Nutzer 02.12.): Hafenanhänger aufladen – wie das Amulett der Wacht */
+dazu({ id: "hafen_laden", station: "bindestein", ergebnis: "reise:hafenanhaenger", level: 1, zutaten: [{ g: ["splitter"], n: 2 }], xp: 2, ticks: 1, stufe: 0, gruppe: "Hafenanhänger" });
+dazu({ id: "hafen_laden_licht", station: "bindestein", ergebnis: "reise:hafenanhaenger", level: 1, zutaten: [{ g: ["seelenlicht"], n: 1 }], xp: 2, ticks: 1, stufe: 0, gruppe: "Hafenanhänger" });
 dazu({ id: "federsiegel", station: "bindestein", ergebnis: "federsiegel", level: 30, zutaten: [{ g: ["rabenfedern"], n: 25 }, { g: ["splitter"], n: 50 }], xp: 120, ticks: 6, stufe: 2, gruppe: "Siegel" });
 dazu({ id: "splitterkern_einsetzen", station: "bindestein", ergebnis: "merker:splitterkern_wegstein", level: 1, zutaten: [{ g: ["splitterkern"], n: 1 }], xp: 50, ticks: 4, stufe: 2, gruppe: "Wegstein" });
 dazu({ id: "waffe_entladen", station: "bindestein", ergebnis: "entladen:" + AN_WAFFE, level: 1, zutaten: [], xp: 0, ticks: 1, stufe: 0, gruppe: "Waffe laden" });

@@ -51,7 +51,7 @@ on:
 ```
 
 1. Nur weitermachen, wenn es in Berlin gerade 19:00–19:30 Uhr ist (`TZ=Europe/Berlin date +%H`) und der Server einen fälligen Live-Gang meldet: `GET /update` liefert `stand.stufe == "laeuft"`. Dann hat der alte Server alle sauber getrennt und speichert nichts mehr.
-2. `ausgabe/naechste` in `feature/realtime-engine` zusammenführen. Render baut daraus den neuen Server und startet ihn neu.
+2. `ausgabe/naechste` in `feature/realtime-engine` zusammenführen. Hetzner ("Hetzner ausspielen") stellt daraus den neuen Server nach.
 3. Das Spiel bauen und nach `main` stellen, wie bisher (`welt-live.sh`).
 4. Warten, bis `GET /` den neuen `stand` (Commit) meldet. Dann ist der neue Server da, der Plan ist gelöscht und die Anmeldung offen.
 

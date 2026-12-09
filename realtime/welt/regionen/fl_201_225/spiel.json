@@ -388,8 +388,7 @@
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
-    "text": "Die kleine Schmiede von Lehmfurt: Esse und Amboss, Erz aus dem Steinbruch nebenan.",
-    "station": "esse_amboss"
+    "text": "Die kleine Schmiede von Lehmfurt: Esse und Amboss, Erz aus dem Steinbruch nebenan."
    }
   },
   {
@@ -846,6 +845,21 @@
    "abgleich": "keiner",
    "daten": {
     "text": "Farnnest. Ein verlassenes Lager. Die Asche ist noch warm – sie sind nicht weit."
+   }
+  },
+  {
+   "id": "splitterstein_rotlehm",
+   "art": "lesen",
+   "objekt": "splitterstein_rotlehm",
+   "ausbau": "etappe1",
+   "x": 393.5,
+   "y": 70.1,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "art": "splitterstein",
+    "stein": "rotlehm",
+    "text": "Der Splitterstein von Rotlehm."
    }
   }
  ],

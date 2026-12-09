@@ -5,12 +5,12 @@
  * Gebunden: gespeichert im Spielerstand (Inventar-Feld pets, nicht im Rucksack – nicht handelbar, nicht verkaufbar, geht nicht verloren, auch nicht beim Tod).
  * Das aktive Pet folgt dem Spieler (alle sehen es), kämpft nicht; wegschicken und rufen. Modelle von Figuren (#170: ruhe, gehen, laufen, freude).
  */
-export interface PetDef { id: string; name: string; /** Gründer-Pet (Leitstelle 02.12.): nur für Konten bis 31.12.2026, nie wieder, nicht im Sammelbuch, kein Wurf */ gruender?: boolean; /** eigener Text des Gegenstands (sonst „gefunden <tat>“) */ text?: string; /** #180 (Nutzer 28.11.): nur als Beute (Rabenküken: Oberster Rabenpriester 1:2000) – kein Wurf beim Sammeln */ nurBeute?: boolean; /** Beruf (shared/berufe.ts) */ beruf: string; /** Modell img/figuren-echt3d/<datei>.glb */ datei: string; bild: string; /** für die Ansage: „… hat <tat> einen kleinen Begleiter gefunden!“ */ tat: string }
+export interface PetDef { id: string; name: string; /** Gründer-Pet (Nutzer 03.12.): wer bis 31.12.2026 einen Helden hat und in der Welt war; nie wieder vergeben, rein optisch, kein Wurf */ gruender?: boolean; /** eigener Text des Gegenstands (sonst „gefunden <tat>“) */ text?: string; /** #180 (Nutzer 28.11.): nur als Beute (Rabenküken: Oberster Rabenpriester 1:2000) – kein Wurf beim Sammeln */ nurBeute?: boolean; /** Beruf (shared/berufe.ts) */ beruf: string; /** Modell img/figuren-echt3d/<datei>.glb */ datei: string; bild: string; /** für die Ansage: „… hat <tat> einen kleinen Begleiter gefunden!“ */ tat: string }
 export const PETS: Record<string, PetDef> = {
   nagbert: { id: "nagbert", name: "Nagbert", beruf: "holzfaellerei", datei: "pet.nagbert", bild: "img/objekte3d/pets/pet.nagbert.webp", tat: "beim Holzfällen" },
   steinbert: { id: "steinbert", name: "Steinbert", beruf: "bergbau", datei: "pet.steinbert", bild: "img/objekte3d/pets/pet.steinbert.webp", tat: "beim Bergbau" },
   /* #180 (Entscheidung des Nutzers 28.11., gegenstaende-berufe.md Punkt 4): das Pet des Splitterbindens, fällt aber NUR beim Obersten Rabenpriester (1:2000), nicht beim Einfangen (Modell Figuren df9c8e87e) */
-  rabenkueken: { id: "rabenkueken", name: "Rabenküken", beruf: "splitterbinden", nurBeute: true, datei: "pet.rabenkueken", bild: "img/objekte3d/pets/pet.rabenkueken.webp", tat: "beim Splitterbinden" },
+  rabenkueken: { id: "rabenkueken", name: "Rabenküken", beruf: "splitterbinden", nurBeute: true, datei: "pet.rabenkueken", bild: "img/objekte3d/pets/pet.rabenkueken.webp", tat: "beim Obersten Rabenpriester" /* Lore-Kern 02.12.: Beute des Obersten Rabenpriesters */ },
   /* Gründer-Pet (Leitstelle 02.12., Wunsch des Nutzers): rein kosmetisch, gebunden; Vergabe server/src/gruender.ts (Schalter GRUENDER, Etappe 1). Modell von Figuren */
   splitterfuchs: { id: "splitterfuchs", name: "Splitterfuchs", beruf: "", gruender: true, datei: "pet.splitterfuchs_gruender", bild: "img/objekte3d/pets/pet.splitterfuchs_gruender.webp", tat: "als Gründer",
     text: "Ein kleiner Fuchs mit splitterhellem Fell – ein Dank an alle, die Riftmere von Anfang an begleitet haben. Aus dem Rucksack heraus folgt er dir – alle sehen ihn. Gebunden: nicht handelbar." },
@@ -36,7 +36,11 @@ export function petFolgen(p: { x: number; y: number }, ziel: { x: number; y: num
   const tat = d - PET_FOLGE.abstand > PET_FOLGE.laufenAb ? "laufen" : "gehen", s = Math.min(d - PET_FOLGE.abstand, (tat === "laufen" ? PET_FOLGE.laufen : PET_FOLGE.gehen) * dt);
   return { x: p.x + (ax / d) * s, y: p.y + (ay / d) * s, dx: ax, dy: ay, tat }; }
 
-/* ───────── Gründer-Pet (Leitstelle 02.12.): alle Konten, die bis 31.12.2026 (deutsche Zeit) bestehen, bekommen den Splitterfuchs – auch später beim Einloggen; danach nie wieder ───────── */
-export const GRUENDER = { pet: "splitterfuchs", /** Konto angelegt vor diesem Zeitpunkt (1.1.2027 0:00 Uhr deutscher Zeit) */ bis: Date.parse("2027-01-01T00:00:00+01:00"), merker: "gruender_splitterfuchs" };
-/** Darf dieses Konto den Gründer-Pet haben? angelegt: created_at des Kontos (ISO), unbekannt = nein */
-export function gruenderBerechtigt(angelegt: string | null | undefined): boolean { const t = angelegt ? Date.parse(angelegt) : NaN; return Number.isFinite(t) && t < GRUENDER.bis; }
+/* ───────── Gründer-Pet (Entscheidung des Nutzers 03.12.: „jeder, der sich bis zum 31.12. anmeldet und einen Helden erstellt hat und in der Welt war; nur optisch“) ─────────
+ * Berechtigt: Konto (kein Gast), Held angelegt vor dem Stichtag (rpg_held.created_at) UND vor dem Stichtag in der Welt gewesen.
+ * „In der Welt gewesen“ ohne neue Migration: der Spielserver legt das Inventar (rpg_held.inventar) erst in der Welt an, Quests gibt es nur dort –
+ * wer heute vor dem Stichtag die Welt betritt, ist es ohnehin. Vergabe beim Betreten der Welt (auch nach dem Stichtag für die, die es erfüllen); danach nie neu. */
+export const GRUENDER = { pet: "splitterfuchs", /** Stichtag: 1.1.2027 0:00 Uhr deutscher Zeit */ bis: Date.parse("2027-01-01T00:00:00+01:00"), merker: "gruender_splitterfuchs" };
+/** Darf dieser Held den Gründer-Pet haben? heldAm: rpg_held.created_at (ISO, unbekannt = nein); warInWelt: schon vor diesem Besuch in der Welt gewesen (Inventar/Quests gespeichert) */
+export function gruenderBerechtigt(heldAm: string | null | undefined, warInWelt: boolean, jetzt = Date.now()): boolean {
+  const t = heldAm ? Date.parse(heldAm) : NaN; return Number.isFinite(t) && t < GRUENDER.bis && (jetzt < GRUENDER.bis || warInWelt); }

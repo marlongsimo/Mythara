@@ -1,0 +1,26 @@
+{
+ "basis": "NPC_Basis/NPC_Basis_Frau.glb",
+ "teile": [
+  "Schmied/NPC_Schmied_Frau.glb"
+ ],
+ "weg": [
+  "Base_PlainFemale_Hands"
+ ],
+ "frisur": null,
+ "bart": null,
+ "narbe": true,
+ "haut": "NPC_Basis/Hauttoene/PlainFemale_Skin_Braun.jpg",
+ "morphs": {
+  "Rund": 0.5
+ },
+ "farben": {
+  "NPC_Schmied_Schuerze_Farbe": "#2a1a10",
+  "NPC_Schmied_Kopftuch_Farbe": "#3e5a2a"
+ },
+ "bewegungen": [
+  "ruhe",
+  "gehen",
+  "laufen",
+  "werk_hammer"
+ ]
+}

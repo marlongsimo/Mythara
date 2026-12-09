@@ -114,7 +114,7 @@ BOSSE.oberster_rabenpriester = { typ: "oberster_rabenpriester", art: "taktiker",
   { ab: 0.3, text: "Schwarze Flügel tragen ihn empor: „Der alte Stern ist zerbrochen. Draußen auf der Insel baue ich einen neuen!“", schweben: 12, landen: "landet vor dem Altar", ansagen: [{ name: "Rundumschlag", alle: 3, felder: "rundum", schaden: [8, 14] }], heilorte: [BECKEN] } ] };
 INSTANZEN.push({ id: "thronsaal", name: "Der Thronsaal", feld: [10752, 9600, 10783, 9631], schalter: "rabenpriester_thronsaal", danach: "rabenpriester_danach",
   gegner: [{ art: "oberster_rabenpriester", x: 10768.5, y: 9607.5 }], eintritt: "federsiegel",
-  ohne: "Der Altar am Tor bleibt kalt – ohne Federsiegel öffnet sich der Thronsaal nicht.", text: "Das Federsiegel zerfällt zu Asche. Der Thronsaal gehört dir – für diesen Versuch." });
+  ohne: "Der Altar am Tor bleibt kalt – ohne Federsiegel öffnet sich der Thronsaal nicht.", text: "Das Federsiegel zerfällt zu Asche. Der Thronsaal gehört dir – für diesen Versuch. Im Becken treiben Lichter, matt wie ertrunkene Sterne." });
 
 /* ───────── #160 (Block H): die drei Hüter der Hochlande – eine Quest für alle drei (H4), Boss-Regel #116 (vor der Quest leer, in der Quest allein und schwächer,
    danach öffentlich oder eigene Instanz). Dreieck aus stark und schwach (MonsterDef.widerstand in config.ts). Gefährliche Angriffe werden vorher angezeigt. ─────────
@@ -167,11 +167,23 @@ const QUEST_MILDE: Record<string, { leben: number; schaden: number; abwehr?: num
   horst_grauhorn: { leben: 0.25, schaden: 0.3, abwehr: 0.5 }, eishoehle_hochpass: { leben: 0.25, schaden: 0.3, abwehr: 0.5 }, hauptmann_gruft: { leben: 0.4, schaden: 0.5 }, tempel_kammer: { leben: 0.35, schaden: 0.4 }, wrack_kajuete: { leben: 0.4, schaden: 0.4 } };
 for (const D of INSTANZEN) if (QUEST_MILDE[D.id] && !D.questStaerke) D.questStaerke = QUEST_MILDE[D.id];
 
+/* ───────── Etappe 1 (Nutzer 07.12.): zwei neue Midgame-Bosse in der offenen Welt (Plätze: shared/etappe1_gegner.ts), nur mit dem Etappe-1-Schalter ─────────
+   Sandfürst (Glutsande): Schläger, schwach gegen Magie – Sandsturm auf angezeigter Fläche (ausweichen), unter der Hälfte rufen er Karawanenräuber.
+   Turmmeister (Grüner Turm, oberste Ebene): Taktiker, schwach gegen Nahkampf – wechselnder Schutz (MONSTER.stile, Stil wechseln) und ein geladener Zauber, den man unterbrechen kann. */
+BOSSE.sandfuerst = { typ: "sandfuerst", art: "schlaeger", phasen: [
+  { ab: 1, ansagen: [{ name: "Sandsturm", sek: 6, felder: "ziel", weite: 2, vorlauf: 2.5, schaden: [11, 17] }] },
+  { ab: 0.5, text: "Der Sandfürst stößt ins Horn: „Karawane – zu mir!“", ruf: { art: "karawanenraeuber_saebel", n: 2, weite: 3, text: "Zwei Karawanenräuber stürmen herbei!" },
+    ansagen: [{ name: "Sandsturm", sek: 5, felder: "ziel", weite: 2, vorlauf: 2.5, schaden: [11, 17] }, { name: "Rundumschlag", alle: 4, felder: "rundum", schaden: [9, 15] }] } ] };
+BOSSE.turmmeister = { typ: "turmmeister", art: "taktiker", phasen: [
+  { ab: 1, ansagen: [{ name: "Geladener Zauber", bewegung: "zauber", sek: 9, felder: "ziel", weite: 1, vorlauf: 3, schaden: [10, 16], art: "magie", unterbrechen: 10 }] },
+  { ab: 0.5, text: "Der Turmmeister hebt den Stab: „Genug der Lektion. Jetzt die Prüfung.“",
+    ansagen: [{ name: "Geladener Zauber", bewegung: "zauber", sek: 6, felder: "ziel", weite: 1, vorlauf: 3, schaden: [10, 16], art: "magie", unterbrechen: 10 }] } ] };
+
 /* ───────── A3 Tod (doku/konzepte/tod.md): sicher oder gefährlich je Boss, Todeshaufen vor dem Eingang – Inhalt der Integration ─────────
    Vom Nutzer bestätigt (28.11., KANON a149c0aea): sicher Rotmantel, Federmutter, Wrackkapitän, Tjark Sölde; gefährlich Grauer Hauptmann, Oberster Rabenpriester, Sandmutter, Grumhold, Sturmschwinge, Frostwitwe.
    Die Quest-Fassung jedes Bosses ist immer sicher (shared/tod.ts). vor: freies Feld am Eingang in der offenen Welt (Interaktionen „eingang“ bis nach oben verfolgt). */
 const TOD_BOSS: Record<string, "sicher" | "gefaehrlich"> = {
-  federmutter: "sicher", wrackkapitaen: "sicher", tjark: "sicher",
+  federmutter: "sicher", wrackkapitaen: "sicher", tjark: "sicher", sandfuerst: "sicher", turmmeister: "sicher", /* Etappe 1: wie die übrigen Midgame-Bosse (KANON, Nutzer 07.12.) */
   grauer_hauptmann: "gefaehrlich", oberster_rabenpriester: "gefaehrlich", sandmutter: "gefaehrlich",
   grumhold: "gefaehrlich", sturmschwinge: "gefaehrlich", frostwitwe: "gefaehrlich" };
 for (const [typ, t] of Object.entries(TOD_BOSS)) if (BOSSE[typ]) BOSSE[typ].tod = t;

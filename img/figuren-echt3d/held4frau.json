@@ -1029,6 +1029,214 @@
    ],
    "datei": "held4frau.teile/waffe.messer.glb"
   },
+  "werkstueck.stamm": {
+   "art": "starr",
+   "platz": "hand_l",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "werk_schnitzen",
+    "schnitzen",
+    "stich"
+   ],
+   "datei": "held4frau.teile/werkstueck.stamm.glb"
+  },
+  "ruestung.haende.staerke": {
+   "art": "huelle",
+   "platz": "haende",
+   "verdeckt": [
+    "haende"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/ruestung.haende.staerke.glb"
+  },
+  "ruestung.haende.waldlaeufer": {
+   "art": "huelle",
+   "platz": "haende",
+   "verdeckt": [
+    "haende"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/ruestung.haende.waldlaeufer.glb"
+  },
+  "ruestung.haende.magie": {
+   "art": "huelle",
+   "platz": "haende",
+   "verdeckt": [
+    "haende"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/ruestung.haende.magie.glb"
+  },
+  "ruestung.fuesse.abwehr": {
+   "art": "huelle",
+   "platz": "fuesse",
+   "verdeckt": [
+    "fuesse"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/ruestung.fuesse.abwehr.glb"
+  },
+  "ruestung.fuesse.fernkampf": {
+   "art": "huelle",
+   "platz": "fuesse",
+   "verdeckt": [
+    "fuesse"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/ruestung.fuesse.fernkampf.glb"
+  },
+  "ruestung.fuesse.leichtigkeit": {
+   "art": "huelle",
+   "platz": "fuesse",
+   "verdeckt": [
+    "fuesse"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/ruestung.fuesse.leichtigkeit.glb"
+  },
+  "ruestung.fuesse.magie": {
+   "art": "huelle",
+   "platz": "fuesse",
+   "verdeckt": [
+    "fuesse"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/ruestung.fuesse.magie.glb"
+  },
+  "ruestung.fuesse.staerke": {
+   "art": "huelle",
+   "platz": "fuesse",
+   "verdeckt": [
+    "fuesse"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/ruestung.fuesse.staerke.glb"
+  },
+  "kopf.helm.fernkampfhut": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [
+    "schaedel"
+   ],
+   "haar": false,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/kopf.helm.fernkampfhut.glb"
+  },
+  "kopf.helm.magiehut": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [
+    "schaedel"
+   ],
+   "haar": false,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/kopf.helm.magiehut.glb"
+  },
+  "kopf.helm.staerkehelm": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [
+    "schaedel"
+   ],
+   "haar": false,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/kopf.helm.staerkehelm.glb"
+  },
+  "ruestung.beine.waldmagier": {
+   "art": "huelle",
+   "platz": "beine",
+   "verdeckt": [
+    "beine",
+    "hose"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/ruestung.beine.waldmagier.glb"
+  },
+  "ruestung.brust.waldmagier": {
+   "art": "huelle",
+   "platz": "brust",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/ruestung.brust.waldmagier.glb"
+  },
+  "ruestung.beine.bergmann": {
+   "art": "huelle",
+   "platz": "beine",
+   "verdeckt": [
+    "beine",
+    "hose"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/ruestung.beine.bergmann.glb"
+  },
+  "ruestung.brust.bergmann": {
+   "art": "huelle",
+   "platz": "brust",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true,
+   "bewegungen": [],
+   "datei": "held4frau.teile/ruestung.brust.bergmann.glb"
+  },
+  "waffe.waldgottstab": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "zauber_stab"
+   ],
+   "datei": "held4frau.teile/waffe.waldgottstab.glb"
+  },
+  "waffe.steingolembogen": {
+   "art": "starr",
+   "platz": "hand_l",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "bogen",
+    "ruhe_bogen",
+    "gehen_bogen",
+    "laufen_bogen"
+   ],
+   "datei": "held4frau.teile/waffe.steingolembogen.glb"
+  },
   "kopf.haar.bob": {
    "art": "huelle",
    "platz": "haar",
@@ -1094,7 +1302,49 @@
    "platz": null,
    "bewegungen": []
   },
-  "werkstueck.stamm": {
+  "waffe.sense.mondsichel": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "stich",
+    "block"
+   ],
+   "datei": "held4frau.teile/waffe.sense.mondsichel.glb"
+  },
+  "waffe.speer.wuestenwind": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "stich2h",
+    "spezial_speer"
+   ],
+   "datei": "held4frau.teile/waffe.speer.wuestenwind.glb"
+  },
+  "waffe.buch.arkanum": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "ruhe_buch",
+    "gehen_buch",
+    "laufen_buch",
+    "zauber_buch",
+    "spezial_buch"
+   ],
+   "datei": "held4frau.teile/waffe.buch.arkanum.glb"
+  },
+  "waffe.bogen.eisenwacht": {
    "art": "starr",
    "platz": "hand_l",
    "bewegungen": [
@@ -1102,11 +1352,14 @@
     "gehen",
     "laufen",
     "tod",
-    "werk_schnitzen",
-    "schnitzen",
-    "stich"
+    "bogen",
+    "bogen_spannen",
+    "ruhe_bogen",
+    "gehen_bogen",
+    "laufen_bogen",
+    "spezial_schildbogen"
    ],
-   "datei": "held4frau.teile/werkstueck.stamm.glb"
+   "datei": "held4frau.teile/waffe.bogen.eisenwacht.glb"
   }
  },
  "aktionen": {
@@ -1214,6 +1467,14 @@
    "dauer": 1.2,
    "schleife": true
   },
+  "spezial_bogen": {
+   "dauer": 2.0,
+   "schleife": false
+  },
+  "spezial_stab": {
+   "dauer": 2.0,
+   "schleife": false
+  },
   "stich": {
    "dauer": 1.0,
    "schleife": false
@@ -1256,6 +1517,22 @@
   },
   "zauber_stab": {
    "dauer": 1.0,
+   "schleife": false
+  },
+  "zauber_buch": {
+   "dauer": 1.0,
+   "schleife": false
+  },
+  "spezial_speer": {
+   "dauer": 2.0,
+   "schleife": false
+  },
+  "spezial_buch": {
+   "dauer": 2.0,
+   "schleife": false
+  },
+  "spezial_schildbogen": {
+   "dauer": 2.0,
    "schleife": false
   }
  },

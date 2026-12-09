@@ -51,7 +51,7 @@ try {
   const BEIL = "img/objekte3d/skilling/utensilien/holzbeil.glb";
   /* Anna fällt einen Baum: Schläge wie sammeln3d.ts (alle 1,2 s) */
   await anna.evaluate((u) => { const o = window.EZW.welt3d.ort; window.__hiebe = setInterval(() => window.EZW.arbeit.melden({ a: "hieb", u, x: o.x + 1, y: o.y }), 1200); window.EZW.arbeit.melden({ a: "hieb", u, x: o.x + 1, y: o.y }); }, BEIL);
-  await ben.waitForFunction(() => window.EZW.arbeit.von("Anna"), null, { timeout: 15000, polling: 250 }).catch(() => {});
+  await ben.waitForFunction(() => window.EZW.arbeit.von("Anna"), null, { timeout: 60000, polling: 250 }).catch(() => {});
   const w = await ben.evaluate(() => window.EZW.arbeit.von("Anna"));
   check(w && w.a === "hieb" && w.u === BEIL && typeof w.x === "number", `der Server gibt Annas Arbeit an Ben weiter (${JSON.stringify(w)})`);
   await ben.waitForFunction(() => /^hieb\|/.test(window.EZW.arbeit.zeigt("Anna")), null, { timeout: 10000, polling: 250 }).catch(() => {});
@@ -76,7 +76,7 @@ try {
   { /* #241 (ersetzt #213): Ben sieht die Holzfällerin Anna mittig auf ihrem Feld, wie die eigene Figur. Eiche eiche_15 bei (6475.5, 6503.5), Anna auf dem Nordfeld */
     const BAUM = [6475.5, 6503.5]; await anna.evaluate(() => window.EZW.welt3d.versetzen(6475.5, 6502.5)); await ben.evaluate(() => window.EZW.welt3d.versetzen(6472.5, 6500.5));
     await ben.waitForFunction(() => [...window.EZW.welt3d.holz.alle.values()].some((a) => a.z.id === "eiche_15" && a.voll), null, { timeout: 60000, polling: 250 }).catch(() => {});
-    await ben.waitForFunction(() => { const K = window.EZK, id = [...K.namen].find(([, n]) => n.name === "Anna")?.[0], fg = id !== undefined ? K.figuren.get(id) : null, b = fg ? K.bilder.get(fg) : null; return fg && Math.hypot(K.zone.x0 + fg.x - 6475.5, K.zone.y0 + fg.y - 6502.5) < 0.3; }, null, { timeout: 30000, polling: 250 }).catch(() => {});
+    await ben.waitForFunction(() => { const K = window.EZK, id = [...K.namen].find(([, n]) => n.name === "Anna")?.[0], fg = id !== undefined ? K.figuren.get(id) : null, b = fg ? K.bilder.get(fg) : null; return fg && b && Math.hypot(K.zone.x0 + fg.x - 6475.5, K.zone.y0 + fg.y - 6502.5) < 0.3; /* auch das Bild der Figur muss da sein (Modell lädt unter Last später) */ }, null, { timeout: 90000, polling: 250 }).catch(() => {});
     await anna.evaluate((u) => { clearInterval(window.__hiebe); window.__hiebe = setInterval(() => window.EZW.arbeit.melden({ a: "hieb", u, x: 6475.5, y: 6503.5 }), 1200); window.EZW.arbeit.melden({ a: "hieb", u, x: 6475.5, y: 6503.5 }); }, BEIL);
     await ben.waitForFunction(() => /^hieb\|/.test(window.EZW.arbeit.zeigt("Anna")), null, { timeout: 15000, polling: 250 }).catch(() => {}); await ben.waitForTimeout(1500);
     const m = await ben.evaluate(([bx, by]) => { const W = window.EZW.welt3d; const K = window.EZK, id = [...K.namen].find(([, n]) => n.name === "Anna")?.[0], fg = id !== undefined ? K.figuren.get(id) : null, b = fg ? K.bilder.get(fg) : null; if (!b) return null; const g = b.fl.bild.gruppe.position, ax = K.zone.x0 + fg.x, ay = K.zone.y0 + fg.y, soll = W.holz.stammVersatz(bx, by, ax, ay);

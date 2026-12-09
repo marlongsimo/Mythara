@@ -14,6 +14,7 @@
  * weiter jagen, oder nach einer Stunde ohne genug Marken: Auftrag kostenlos abgeben. Kein XP-Bonus beim Abschluss, sondern 1,5-fache XP während der Jagd.
  */
 
+import { etappeIrgendwo } from "./etappen";
 import type { QuestDef, Bed, QuestFigur } from "./questbau";
 import { Q1 } from "./quest01";
 import { ETAPPE1_AN } from "./etappe1";
@@ -39,7 +40,7 @@ export interface Jagdmeisterin { /** Kennung der Tafel (Systeme: shared/jagd.ts 
 export const JAGD_MEISTERINNEN: Jagdmeisterin[] = [
   {
     tafel: "jagdtafel_weidenhain", ort: "Weidenhain",
-    figur: { id: "jagdmeisterin_runa", name: "Jagdmeisterin Runa Eschwald", modell: "npc.wanderin", platz: [6458.5, 6690.5] /* Tafel 6460.5 | 6690.5 */ },
+    figur: { id: "jagdmeisterin_runa", name: "Jagdmeisterin Runa Eschwald", modell: "npc.runa", platz: [6458.5, 6690.5] /* Tafel 6460.5 | 6690.5 */ },
     texte: {
       gruss: ["Wanderer! Die Tafel ist frisch behängt. Such dir was aus – die Wege warten nicht.",
         "Schön, dass du da bist. Aus dem Rabenmoor kommt wieder allerhand herüber, und die Mühle braucht ruhige Wege.",
@@ -65,7 +66,7 @@ export const JAGD_MEISTERINNEN: Jagdmeisterin[] = [
   },
   {
     tafel: "jagdtafel_glutbrunn", ort: "Glutbrunn",
-    figur: { id: "jagdmeisterin_kaja", name: "Jagdmeisterin Kaja Hornfeld", modell: "npc.sennerin", platz: [7152.5, 6956.5] /* Tafel 7154.5 | 6956.5, Stadtmitte */ },
+    figur: { id: "jagdmeisterin_kaja", name: "Jagdmeisterin Kaja Hornfeld", modell: "npc.kaja", platz: [7152.5, 6956.5] /* Tafel 7154.5 | 6956.5, Stadtmitte */ },
     texte: {
       gruss: ["Du riechst nach Sand. Gut. Dann bist du schon eine Weile hier draußen. Ich hab Arbeit.",
         "Drei Zettel, drei Fährten. Such dir eine aus, bevor ich's selbst mache.",
@@ -90,7 +91,7 @@ export const JAGD_MEISTERINNEN: Jagdmeisterin[] = [
   },
   {
     tafel: "jagdtafel_grauwacht", ort: "Grauwacht",
-    figur: { id: "jagdmeisterin_thora", name: "Jagdmeisterin Thora Brenner", modell: "npc.bergfrau", platz: [6710.5, 5754.5] /* Tafel 6712.5 | 5754.5, Markt am Brunnen */ },
+    figur: { id: "jagdmeisterin_thora", name: "Jagdmeisterin Thora Brenner", modell: "npc.thora", platz: [6710.5, 5754.5] /* Tafel 6712.5 | 5754.5, Markt am Brunnen */ },
     texte: {
       gruss: ["Setz dich nicht, wir haben keine Stühle mehr. Aber Aufträge, die haben wir.",
         "Noch einer, der nach Grauwacht findet. Gut. Die Heide braucht Leute.",
@@ -126,7 +127,7 @@ const NEU_J: Bed = { phase: ["neu"] }, FERTIG_J: Bed = { phase: ["fertig"] }, LA
 export const FUER_DIE_WACHT = "weidenhain_fuer_die_wacht";
 /** Ist die Jagd an? Wie shared/jagd.ts jagdAn(): Schalter der Etappe 1, auf dem Server übersteuerbar mit JAGD=an/aus. Ohne Jagd gibt es keine Tafel –
  *  dann steht „Für die Wacht“ nur als Entwurf da und Runa bietet nichts an (Leitstelle 02.12.). */
-export const JAGD_JETZT: boolean = (() => { const e = typeof process !== "undefined" && process.env ? process.env.JAGD : undefined; return e === "an" ? true : e === "aus" ? false : ETAPPE1_AN; })();
+export const JAGD_JETZT: boolean = (() => { const e = typeof process !== "undefined" && process.env ? process.env.JAGD : undefined; return e === "an" ? true : e === "aus" ? false : etappeIrgendwo(1); })(); /* Etappen je Welt: in irgendeiner Welt an → die Quest ist da (Server); gestartet wird sie nur an der Tafel, und die gibt es nur, wo die Jagd an ist. Browser: questsFuerEtappen() */
 export const QUEST_FUER_DIE_WACHT: QuestDef = {
   id: FUER_DIE_WACHT, titel: "Für die Wacht", ort: "Weidenhain · Jagdtafel", start: "Sprich mit Jagdmeisterin Runa Eschwald an der Jagdtafel in Weidenhain.",
   logNeu: "An der Jagdtafel in Weidenhain hängen Zettel der Wacht. Eine junge Jägerin wartet daneben.",

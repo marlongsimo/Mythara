@@ -25,6 +25,14 @@ export const SZENEN = {
   riss: ["Der Riss (Filmsequenz)", "Nacht in Weidenhain: der Held legt die Hände auf den Bindestein, die Kristalle leuchten, die Lichtsäule trägt ihn fort – Morgengrauen in der Steppe der Glutsande, Blick über die fremde Gegend. Ohne Einblendungen, sechs Einstellungen.", 34, "sequenz"],
   hinterhalt: ["Der Hinterhalt (Filmsequenz)", "Held und Splitterfuchs im Kreuzwald im Abendlicht: der Fuchs lauscht, drei Banditen brechen aus dem Waldrand, Kampf mit Zeitlupe und Funken, der letzte fällt, Beute glitzert, der Fuchs freut sich. Ohne Einblendungen, sieben Einstellungen.", 33, "sequenz"],
   aufbruch: ["Der Aufbruch (Filmsequenz)", "Morgengrauen über Weidenhain: der Held kommt zur Jagdtafel, Jagdmeisterin Runa reicht ihm einen Auftrag, der Splitterfuchs springt heran, beide gehen über die Brücke aus dem Dorf in die Weite. Ohne Einblendungen, sechs Einstellungen.", 36, "sequenz"],
+  hauptstaedte: ["Die drei Hauptstädte (07.12.)", "Überflug über Steinhag, Kielmund und Grauwacht mit geführter Kamera, je ein Ort in eigener Stimmung (Video „Was ist Riftmere?“, 07.12.).", 30, "film"],
+  regionen: ["Regionen im Überflug (07.12.)", "Glutsande im Morgenlicht, Hochlande im Schneetreiben, Smaragdküste am Leuchtturm und Rabenmoor im Nebel – Kameraflug über die Regionen (Video „Was ist Riftmere?“, 07.12.).", 28, "film"],
+  gruppenkampf: ["Gruppenkampf gegen Grumhold (07.12.)", "Krieger, Magierin und Bogenschützin gegen Grumhold in der Trollhalle: Zusammenspiel von Nah- und Fernkampf, Stampf-Ring und Felsbrocken mit Ansagefeldern, Ausweichen, Grumhold fällt (Video „Was ist Riftmere?“, 07.12.).", 30, "spiel"],
+  kochen: ["Kräuter pflücken und Kochen (07.12.)", "Abend in Weidenhain: die Kräuterkundlerin pflückt Lindenblüten an der Linde (Tau-Moment, XP, Stufenaufstieg), geht zum Feuer und brät einen Hasenbraten mit Garpunkt (Video „Was ist Riftmere?“, 07.12.).", 24, "gemischt"],
+  binden: ["Splitterbinden am Bindestein (07.12.)", "Nacht in Weidenhain: die Magierin legt am Bindestein im Steinring Splitter auf – Resonanz-Moment, Ladungen, der Stein glüht und funkelt (Video „Was ist Riftmere?“, 07.12.).", 24, "gemischt"],
+  heldeneditor: ["Heldeneditor (07.12.)", "Der Held entsteht: Geschlecht, Frisur, Bart, Haar- und Hautfarbe, Startwaffe – echte 3D-Helden des Spiels im Morgenlicht auf dem Markt der Waldmark, daneben die Auswahlkarte des Editors; Kamera kreist (Video „Was ist Riftmere?“, 07.12.).", 24, "film"],
+  levelup: ["Level-Up groß (07.12.)", "Die Magierin erreicht auf dem Markt der Waldmark eine neue Stufe: Szepter hoch, Lichtsäule, wandernde Ringe, Funken und Glanz, Kamera zieht aus der Untersicht nach oben; mit ui=1 das große Stufen-Banner (Video „Was ist Riftmere?“, 07.12.).", 20, "film"],
+  bankdialog: ["Bank, Gespräch und Questbuch (07.12.)", "Weidenhain: der Held tritt an den Bankschalter, das echte Bankfenster mit Rucksack und Reitern öffnet sich; dann spricht er an der Linde mit der Questgeberin Agnes (Gesprächskasten des Spiels, Antwortwahl) und nimmt die Quest „Der Wegstein“ an – das Questbuch zeigt sie (Video „Was ist Riftmere?“, 07.12.).", 39, "gemischt"],
   montur: ["Held in voller Montur", "Ein Held in der Löwenwacht mit mythischem Eidschwert und Sternenschild auf dem Marktplatz der Waldmark.", 19, "spiel"],
 };
 if (existsSync(Z + "js")) rmSync(Z + "js", { recursive: true });
@@ -33,8 +41,12 @@ await build({ entryPoints: Object.keys(SZENEN).map((n) => Q + n + ".ts"), bundle
   /* Gegenstandsbilder rechnet das Spiel relativ zur Seitenadresse; die Szenen setzen ihre Basis auf echtzeit/ – dort relativ zur Basis */
   plugins: [{ name: "basis", setup(p) { p.onLoad({ filter: /rahmen\.ts$/ }, (a) => ({ contents: readFileSync(a.path, "utf8").replace('new URL("../" + G.bild, location.href)', 'new URL("../" + G.bild, document.baseURI)'), loader: "ts" })); } }] });
 const lies = (f) => (existsSync(Q + f) ? readFileSync(Q + f, "utf8") : "");
+/* Stile der Spiel-Fenster (Bank, Gespräch) aus dem Client übernehmen: oberste Regeln (auch @media) mit Klammerzählung, behalten wird, was #ez-konto oder #ez-gespraech nennt */
+const spielCss = () => { const h = readFileSync(Z + "../realtime/client/index.html", "utf8"), m = /<style[^>]*>([\s\S]*?)<\/style>/g, aus = []; let q;
+  while ((q = m.exec(h))) { const c = q[1]; let tief = 0, start = 0; for (let i = 0; i < c.length; i++) { if (c[i] === "{") tief++; else if (c[i] === "}") { tief--; if (tief === 0) { const regel = c.slice(start, i + 1); if (/#ez-konto|#ez-gespraech/.test(regel.slice(0, regel.indexOf("{")))) aus.push(regel.trim()); start = i + 1; } } } }
+  return aus.join("\n"); };
 for (const [n, [titel, text]] of Object.entries(SZENEN)) {
-  const html = readFileSync(Q + "seite.html", "utf8").replaceAll("__TITEL__", titel).replace("__TEXT__", text + " Läuft in Schleife.").replace("__STIL__", () => lies(n + ".css"))
+  const html = readFileSync(Q + "seite.html", "utf8").replaceAll("__TITEL__", titel).replace("__TEXT__", text + " Läuft in Schleife.").replace("__STIL__", () => lies(n + ".css") + (n === "bankdialog" ? spielCss() : ""))
     .replace("__ZEILEN__", () => lies(n + ".zeilen.html")).replace("__BUEHNE__", "").replace("__JS__", "../schau/js/" + n + ".js");
   writeFileSync(Z + n + ".html", html); }
 /* Liste für die Wache (Tab „Filmszenen“, Integration): Titel, Beschreibung, Dauer, Datum (erstes Einchecken der Quelle, sonst heute), Art (spiel/film) und Aufnahme-Adressen */

@@ -12,6 +12,8 @@
  *   Beute eines Gegners: 30 s nur für den, der den meisten Schaden gemacht hat (bei Gleichstand den letzten Schlag), dann 5 min für alle.
  *   Selbst fallen gelassen: 1 min nur für einen selbst, dann 10 min für alle. Danach verschwindet es.
  */
+import { weltVonNutzer } from "./weltzuordnung";
+import { teilAn, weltVonKennung, etappeFuer } from "../../shared/etappen";
 import { statXp } from "./statistik";
 import { PETS, petGegenstand } from "../../shared/pets";
 import { ANKERHOLM } from "../../shared/ankerholm";
@@ -25,11 +27,10 @@ import { Startwaffe } from "../../shared/aussehen";
 import { BANK_PLAETZE, BANK_MAX, BANK_REITER } from "../../shared/bank";
 import { REISEKARTE, reiseTag, reiseMerker } from "../../shared/wegstein";
 import { lagerscheinAn, SCHEIN_MAX, istSchein, scheinMoeglich } from "../../shared/lagerschein";
-import { etappe1An } from "../../shared/etappe1";
 import { REISE_SCHMUCK, reiseRest, reiseDaten, reiseErlaubt } from "../../shared/schmuck";
 import { jagdStandPruefen, type JagdStand } from "../../shared/jagd";
 /** Etappe 1: Plätze, die man belegen darf – die sichtbaren, dazu Hals und Ring mit dem Schalter (Server-Umgebung SCHMUCK=an zum Testen); Hände und Füße noch nicht */
-const platzOffen = (p: Platz): boolean => (p === "hals" || p === "ring" ? etappe1An(process.env.SCHMUCK) : PLAETZE.some((x) => x.id === p)); /* Etappe 1: Hals und Ring nach dem Schalter (Server-Umgebung SCHMUCK=an/aus schlägt ETAPPE1_AN) */
+const platzOffen = (p: Platz, nutzer: string): boolean => (p === "hals" || p === "ring" ? teilAn(1, process.env.SCHMUCK, weltVonKennung(nutzer)) : PLAETZE.some((x) => x.id === p)); /* Etappen je Welt */ /* Etappe 1: Hals und Ring nach dem Schalter (Server-Umgebung SCHMUCK=an/aus schlägt ETAPPE1_AN) */
 
 type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
 export interface Inv { angelegt: Partial<Record<Platz, string>>; /** Daten der angelegten Exemplare (Phase 5a: Ladungen der Waffe, gebunden) */ angelegtD?: Partial<Record<Platz, Daten>>; /** #220: immer RUCKSACK_PLAETZE Fächer, leer = null */ rucksack: (Fach | null)[]; v?: number; /** Bank (shared/bank.ts): [Gegenstand, Menge, Daten?] – stapelt bei gleichen Daten */ bank?: BankFach[]; /** Reiter der Bank: Gegenstand → 1 … BANK_REITER (fehlt = ohne Reiter) */ bankTabs?: Record<string, number>; /** #117: Platzhalter an – wer alles abhebt, behält das Feld (Menge 0) */ bankPlatzhalter?: boolean; /** XP der Berufe (Holzfällerei …), nur der Server schreibt */ berufe?: Record<string, number>; /** Ladungen (shared/splitterbinden.ts): Gegenstand → Zahl, z. B. { wegstein: 10 } – nicht am Gegenstand, damit Stapel und Bank einfach bleiben */ ladungen?: Record<string, number>; /** laufende Wirkungen (shared/wirkungen.ts, Phase 3b) */ wirkungen?: Wirkung[]; /** einmalige Umstellungen, die schon geschehen sind (shared/berufe.ts) */ merker?: string[];
@@ -60,7 +61,7 @@ const dKopie = (d?: Daten): Daten | undefined => (d ? { ...d } : undefined);
 const ohneSchein = (d?: Daten): Daten | undefined => { if (!d || !d.schein) return d; const x: Daten = { ...d }; delete x.schein; return Object.keys(x).length ? x : undefined; };
 /** Ladungen nur an Waffen ab Selten (Phase 5b) – sonst fallen sie weg */
 const datenFuer = (g: string, d?: Daten): Daten | undefined => { if (!d) return undefined; const G = GEGENSTAENDE[g], x: Daten = { ...d }; if (x.ladungen && !(G && G.waffe && WAFFE_LADEN[G.seltenheit])) delete x.ladungen; if (!x.ladungen) delete x.ladungArt; /* #180: die Art geht mit der Ladung */ return Object.keys(x).length ? x : undefined; };
-interface Eintrag { inv: Inv; waffe: Startwaffe; uhr?: ReturnType<typeof setTimeout>; hoerer: Set<(inv: Inv) => void> }
+interface Eintrag { inv: Inv; waffe: Startwaffe; /** Gründer-Pet: wann der Held angelegt wurde, ob er vor diesem Besuch schon in der Welt war (Inventar oder Quests gespeichert) */ heldAm?: string; warInWelt?: boolean; uhr?: ReturnType<typeof setTimeout>; /** laufendes Speichern (inventarFrisch wartet darauf) */ schreibt?: Promise<void>; hoerer: Set<(inv: Inv) => void> }
 const je = new Map<string, Eintrag>(), laedt = new Map<string, Promise<Eintrag | null>>();
 const kopie = (i: Inv): Inv => ({ angelegt: { ...i.angelegt }, ...(i.angelegtD ? { angelegtD: Object.fromEntries(Object.entries(i.angelegtD).map(([k, d]) => [k, { ...d }])) } : {}), rucksack: i.rucksack.map((f) => (f === null ? null : typeof f === "string" ? f : f.d ? { ...f, d: { ...f.d } } : { ...f })), v: i.v, ...(i.bank ? { bank: i.bank.map((b) => (b[2] ? [b[0], b[1], { ...b[2] }] : [b[0], b[1]]) as BankFach) } : {}), ...(i.bankTabs ? { bankTabs: { ...i.bankTabs } } : {}), ...(i.bankPlatzhalter ? { bankPlatzhalter: true } : {}), ...(i.berufe ? { berufe: { ...i.berufe } } : {}), ...(i.ladungen ? { ladungen: { ...i.ladungen } } : {}), ...(i.wirkungen ? { wirkungen: i.wirkungen.map((w) => ({ ...w, werte: { ...w.werte } })) } : {}), ...(i.merker ? { merker: [...i.merker] } : {}), ...(i.warten ? { warten: { ...i.warten } } : {}), ...(i.pets ? { pets: [...i.pets] } : {}), ...(i.petAktiv ? { petAktiv: i.petAktiv } : {}), ...(i.jagd ? { jagd: { ...i.jagd } } : {}), ...(i.jagdmarken ? { jagdmarken: i.jagdmarken } : {}) });
 /** Bank aus unbekannter Quelle prüfen: nur bekannte Gegenstände, ganze Mengen 1 … BANK_MAX, jeder Gegenstand einmal, höchstens BANK_PLAETZE */
@@ -123,10 +124,15 @@ export function inventarLaden(sb: Sb, nutzer: string): Promise<Eintrag | null> {
   const da = je.get(nutzer); if (da) return Promise.resolve(da); const l = laedt.get(nutzer); if (l) return l;
   const p = (sb(`/rest/v1/rpg_held?user_id=eq.${nutzer}&select=*`) as Promise<({ waffe: string; inventar?: unknown } & Record<string, unknown>)[]>).then((z) => {
     const r = z && z[0]; if (!r || !["schwert", "bogen", "stab"].includes(String(r.waffe))) return null; const waffe = r.waffe as Startwaffe;
-    const e: Eintrag = { inv: invPruefen(r.inventar, waffe), waffe, hoerer: new Set() };
+    const e: Eintrag = { inv: invPruefen(r.inventar, waffe), waffe, hoerer: new Set(), heldAm: typeof r.created_at === "string" ? r.created_at : undefined,
+      warInWelt: Boolean(r.inventar) || Boolean(r.quests && typeof r.quests === "object" && Object.keys(r.quests as object).length) };
     if (!r.inventar && ankerholmAn() && ganzNeu(r)) e.inv = { angelegt: {}, rucksack: leererRucksack(), v: INV_STAND, merker: [UMSTELLUNG_SCHMIEDEN, ANKERHOLM.merker] }; /* #190: neue Figur – Start auf Ankerholm, ohne Waffe */ je.set(nutzer, e); if (petNachreichen(e)) merken(sb, nutzer, e); /* #170: früher gefundene Pets als Gegenstand */ if (!r.inventar || (Number((r.inventar as { v?: unknown }).v) || 1) < INV_STAND) merken(sb, nutzer, e); return e; })
     .catch((x) => { console.error("Inventar laden:", (x as Error).message); return null; }).finally(() => laedt.delete(nutzer));
   laedt.set(nutzer, p); return p; }
+/** Gründer-Pet: Angaben zum Helden aus dem Laden (oder null) */
+export function heldAngaben(nutzer: string): { heldAm?: string; warInWelt: boolean } | null { const e = je.get(nutzer); return e ? { heldAm: e.heldAm, warInWelt: !!e.warInWelt } : null; }
+/** Admin-Welt (Migration 061): Inventar aus dem Speicher nehmen – gibt den aktuellen Stand zurück (ohne zu sichern); beim nächsten inventarLaden kommt es neu aus dem Stand */
+export function inventarVergessen(nutzer: string): Inv | null { const e = je.get(nutzer); if (!e) return null; if (e.uhr) clearTimeout(e.uhr); je.delete(nutzer); return e.inv; }
 /** Das geladene Inventar (Kopie) oder null */
 export function inventarVon(nutzer: string): Inv | null { const e = je.get(nutzer); return e ? kopie(e.inv) : null; }
 /** Bei jeder Änderung Bescheid bekommen (Welt-Verbindung schickt es dem Browser, das Kampfgebiet setzt die Kampfwerte neu). Zurück: abmelden */
@@ -134,20 +140,26 @@ export function inventarHoeren(nutzer: string, f: (inv: Inv) => void): () => voi
 function geaendert(sb: Sb, nutzer: string, e: Eintrag) { petPruefen(e); for (const f of e.hoerer) try { f(kopie(e.inv)); } catch (x) { console.error("Inventar-Hörer:", (x as Error).message); } merken(sb, nutzer, e); }
 /** Speichern kurz nach der letzten Änderung (mehrere schnelle Änderungen = ein Speichern) */
 function merken(sb: Sb, nutzer: string, e: Eintrag) { if (e.uhr) clearTimeout(e.uhr); e.uhr = setTimeout(() => { e.uhr = undefined; void speichern(sb, nutzer, e); }, 1500); }
-async function speichern(sb: Sb, nutzer: string, e: Eintrag) {
+async function speichern(sb: Sb, nutzer: string, e: Eintrag) { const p = speichernJetzt(sb, nutzer, e); e.schreibt = p; try { await p; } finally { if (e.schreibt === p) e.schreibt = undefined; } }
+async function speichernJetzt(sb: Sb, nutzer: string, e: Eintrag) {
   try { await sb("/rest/v1/rpc/rpg_held_inventar_setzen", { method: "POST", body: JSON.stringify({ p_user: nutzer, p_inventar: e.inv }) }); }
   catch (x) { console.error("Inventar nicht gespeichert (Migration 043 eingespielt?):", (x as Error).message); } }
 /** Jetzt speichern (beim Gehen) */
 /** #209 Update: alle gemerkten Inventare sofort speichern (vor dem Trennen). Zurück: wie viele */
 export async function inventareAlleSichern(sb: Sb): Promise<number> { const offen = [...je.entries()].filter(([, e]) => e.uhr); for (const [, e] of offen) { clearTimeout(e.uhr); e.uhr = undefined; }
   await Promise.all(offen.map(([n, e]) => speichern(sb, n, e).catch((x) => console.error("Inventar sichern (Update):", (x as Error).message)))); return offen.length; }
+/** Tod und Weltwechsel (07.12.): beim Betreten einer Welt das Inventar frisch aus dem Konto lesen – erst Ausstehendes sichern bzw. laufendes Schreiben abwarten.
+ *  So kann kein Server mit altem Stand (andere Welt, anderer Prozess) gefallene oder gehandelte Sachen zurückschreiben. Hört hier noch jemand zu (Kampfzone), bleibt der Stand. */
+export async function inventarFrisch(sb: Sb, nutzer: string): Promise<void> { const e = je.get(nutzer); if (!e) return;
+  if (e.uhr) { clearTimeout(e.uhr); e.uhr = undefined; await speichern(sb, nutzer, e); } else if (e.schreibt) await e.schreibt.catch(() => undefined);
+  if (je.get(nutzer) === e && !e.hoerer.size && !e.uhr) je.delete(nutzer); }
 export function inventarSichern(sb: Sb, nutzer: string): void { const e = je.get(nutzer); if (!e || !e.uhr) return; clearTimeout(e.uhr); e.uhr = undefined; void speichern(sb, nutzer, e); }
 
 /* ───────── Aktionen (Rückgabe: Fehlertext für den Spieler oder null) ───────── */
 /** Anlegen aus Fach i (#220: das Abgelegte kommt in dieses Fach; was zusätzlich weg muss – Nebenhand bei Zweihand –, ins erste freie; ein Schild legt die Zweihandwaffe in sein Fach) */
 export function anlegen(sb: Sb, nutzer: string, i: number): string | null { const e = je.get(nutzer); if (!e) return "Kein Inventar."; const R = e.inv.rucksack, f = istFach(i) ? R[i] : null, g = gVon(f), G = g ? GEGENSTAENDE[g] : null; if (!f || !g || !G) return "Diesen Gegenstand gibt es im Rucksack nicht.";
   if (istSchein(fachD(f))) return "Einen Lagerschein kannst du nicht anlegen – löse ihn an der Bank ein."; /* Etappe 1 */
-  if (!G.platz || !platzOffen(G.platz)) return "Das kann man nicht anlegen."; /* Etappe 1: Hals und Ring erst mit dem Schalter */
+  if (!G.platz || !platzOffen(G.platz, nutzer)) return "Das kann man nicht anlegen."; /* Etappe 1: Hals und Ring erst mit dem Schalter */
   /* Zweihänder und Speer belegen auch die Nebenhand; ein Schild bei angelegter Zweihandwaffe legt die Waffe ab. Was weg muss, kommt in den Rucksack. */
   const W = e.inv.angelegt.waffe, wegPlatz: Platz | null = G.zweihand && e.inv.angelegt.nebenhand ? "nebenhand" : G.platz === "nebenhand" && W && GEGENSTAENDE[W] && GEGENSTAENDE[W].zweihand ? "waffe" : null;
   const alt = e.inv.angelegt[G.platz], frei = freiIn(R) + (alt ? 0 : 1); /* freie Fächer, nachdem f sein Fach verlassen hat und alt hineingelegt ist */
@@ -186,6 +198,7 @@ export function aufnehmen(sb: Sb, nutzer: string, g: string, n: number, melden =
   const k = einlegen(e, g, n, d); if (k && melden) geaendert(sb, nutzer, e); if (k) for (const f of AUFGENOMMEN) f(nutzer, g, k); return k; }
 /** Bedingungen für Drop-Rolls (config.ts MonsterDef.drops nur), eingetragen von den Quests: „einsteigerquest“ – Quest 01 läuft (quests.ts) */
 export const BEDINGUNGEN = new Map<string, (nutzer: string) => boolean>();
+BEDINGUNGEN.set("etappe1", (nutzer) => etappeFuer(1, nutzer)); /* Etappen je Welt: Etappe-1-Beute (config.ts „nur: etappe1“) nur, wo Etappe 1 an ist */
 export function bedingungErfuellt(nutzer: string, name: string): boolean { const f = BEDINGUNGEN.get(name); return Boolean(f && nutzer && f(nutzer)); }
 /** Wer erfahren will, was jemand in den Rucksack bekommt (Quests: das Schriftstück) */
 export const AUFGENOMMEN: ((nutzer: string, g: string, n: number) => void)[] = [];
@@ -369,7 +382,7 @@ function einzahlen(e: Eintrag, g: string, n: number): string | null { const hat 
 /** fach: Index des Bankfachs (gleicher Gegenstand mit verschiedenen Daten, z. B. zwei geladene Waffen) – sonst das erste mit g */
 export function bankAbheben(sb: Sb, nutzer: string, g: string, n: number, fach?: number, alsSchein = false): string | null { const e = je.get(nutzer); if (!e) return "Kein Inventar.";
   const B = bankVon(e), i = fach !== undefined && Number.isInteger(fach) && B[fach] && B[fach][0] === g && B[fach][1] > 0 ? fach : B.findIndex((b) => b[0] === g && b[1] > 0); if (i < 0) return "Das liegt nicht in deiner Bank.";
-  const scheinAn = lagerscheinAn(process.env.LAGERSCHEIN); /* Etappe 1: Server-Umgebung LAGERSCHEIN=an/aus schlägt ETAPPE1_AN */
+  const scheinAn = lagerscheinAn(process.env.LAGERSCHEIN, weltVonKennung(nutzer)); /* Etappe 1: Server-Umgebung LAGERSCHEIN=an/aus schlägt ETAPPE1_AN */
   if (alsSchein && scheinAn && !scheinMoeglich(g, B[i][2])) return `${GEGENSTAENDE[g].name} kann kein Lagerschein werden.`;
   const schein = alsSchein && scheinAn, will = Math.min(n > 0 ? n : B[i][1], B[i][1]), k = einlegen(e, g, will, schein ? { ...(B[i][2] || {}), schein: true } : B[i][2]); if (!k) return "Dein Rucksack ist voll."; /* Etappe 1: „als Lagerschein abheben“ (Schalter aus: wie bisher) */
   B[i][1] -= k; if (B[i][1] <= 0) { if (e.inv.bankPlatzhalter && !B.some((b, j) => j !== i && b[0] === g)) B[i] = [g, 0]; /* #117: Platzhalter bleibt stehen */ else { B.splice(i, 1); reiterOrdnen(e.inv); } } geaendert(sb, nutzer, e); return k < will ? "Nicht alles passte in den Rucksack." : null; }
@@ -397,15 +410,15 @@ export function bankPlatzhalterEntfernen(sb: Sb, nutzer: string, fach?: number):
   reiterOrdnen(e.inv); geaendert(sb, nutzer, e); return null; }
 
 /* ───────── Boden ───────── */
-export interface BodenDing { id: number; g: string; n: number; ort: string; x: number; y: number; besitzer: string; offenAb: number; bis: number; /** Daten je Exemplar (Phase 5a) */ d?: Daten; /** A3: gehört zu diesem Todeshaufen („Alles nehmen“) */ haufen?: number }
+export interface BodenDing { id: number; g: string; n: number; ort: string; x: number; y: number; besitzer: string; offenAb: number; bis: number; /** Daten je Exemplar (Phase 5a) */ d?: Daten; /** A3: gehört zu diesem Todeshaufen („Alles nehmen“) */ haufen?: number; /** Weltzustand und Tod je Welt (07.12.): liegt nur in der Welt, in der es fiel (weltzuordnung.ts) */ welt: string }
 const boden = new Map<number, BodenDing>(); let nr = 1;
 const FALLEN_ZEIT = { privat: 60_000, offen: 10 * 60_000 };
 export const LOOT = { privat: 30_000, offen: 5 * 60_000 }, FALLEN = FALLEN_ZEIT, /** Questlohn, der nicht mehr in den Rucksack passte (#77, Entscheidung des Nutzers): dieselben Zeiten wie Fallengelassenes; Gebundenes sieht dabei nie ein anderer (bodenDazu: nur für den Besitzer, verschwindet nach privat + offen) */ QUESTLOHN = { privat: FALLEN_ZEIT.privat, offen: FALLEN_ZEIT.offen }, AUFHEBEN_WEIT = 0; /* Feldabstand: man muss auf dem Feld des Gegenstands stehen */
 /** Etwas auf den Boden legen. besitzer "": sofort für alle sichtbar */
 export function bodenDazu(ort: string, x: number, y: number, g: string, n: number, besitzer: string, zeiten: { privat: number; offen: number }, jetzt = Date.now(), d?: Daten, haufen?: number): BodenDing | null {
   if (!GEGENSTAENDE[g] || n < 1 || !Number.isFinite(x) || !Number.isFinite(y)) return null; const nurSelbst = Boolean(besitzer && (GEGENSTAENDE[g].untauschbar || (d && d.gebunden))) /* nicht tauschbar (Quest): sieht nie jemand anderes, liegt aber genauso lange */, offenAb = nurSelbst ? Number.MAX_SAFE_INTEGER : besitzer ? jetzt + zeiten.privat : jetzt;
-  const dd = datenFuer(g, d), b: BodenDing = { id: nr++, g, n: Math.floor(n), ort, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, besitzer, offenAb, bis: nurSelbst ? jetzt + zeiten.privat + zeiten.offen : offenAb + zeiten.offen, ...(dd ? { d: dd } : {}), ...(haufen ? { haufen } : {}) }; boden.set(b.id, b); return b; }
-const sichtbar = (d: BodenDing, nutzer: string, jetzt: number) => jetzt < d.bis && (jetzt >= d.offenAb || (nutzer !== "" && d.besitzer === nutzer));
+  const dd = datenFuer(g, d), b: BodenDing = { id: nr++, g, n: Math.floor(n), ort, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, besitzer, offenAb, bis: nurSelbst ? jetzt + zeiten.privat + zeiten.offen : offenAb + zeiten.offen, ...(dd ? { d: dd } : {}), ...(haufen ? { haufen } : {}), welt: weltVonNutzer(besitzer) }; boden.set(b.id, b); return b; }
+const sichtbar = (d: BodenDing, nutzer: string, jetzt: number) => jetzt < d.bis && d.welt === weltVonNutzer(nutzer) /* nur in der eigenen Welt */ && (jetzt >= d.offenAb || (nutzer !== "" && d.besitzer === nutzer));
 /** So weit (Weltfelder) sieht man Gegenstände am Boden – unabhängig von Regionsgrenzen (seit 26.11.2026) */
 export const BODEN_SICHT = 40;
 /** Was dieser Spieler am Boden sieht: in der offenen Welt alles im Umkreis seiner Weltstelle (wo), sonst (ohne Stelle) in seiner Region */

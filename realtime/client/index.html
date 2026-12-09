@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
+  <script src="server-ziel.js?v=__V__"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <script>/* iOS-App: bis an den Rand zeichnen, damit env(safe-area-inset-*) die Insel/Notch kennt – Leiste, Chat und Karte rücken dann daneben (nur in der App) */
@@ -408,6 +409,11 @@
     #ez-kartenrahmen .rund #ez-karte, body.stadt #ez-kartenrahmen .rund #ez-karte { display: block; position: absolute; left: 0; top: 0; width: calc(var(--zk, 2.4) * 100%); border-radius: 0; border: 0; background-size: 100% 100%; will-change: transform; }
     #ez-kartenrahmen.rund-an .nord { top: -6px; z-index: 3; }
     #ez-kartenrahmen.rund-an #ez-zoom { bottom: auto; top: 182px; z-index: 3; }
+    /* Etappe 1: Weltkarte als runder Knopf unten links an der Minikarte (der Leistenplatz gehört dem Jagdauftrag) */
+    #ez-sprintknopf { position: absolute; z-index: 4; left: calc(50% - 50px); top: 214px; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 2px solid #b08a3c; background: radial-gradient(circle at 50% 35%, #3a2b18, #140e08 70%); box-shadow: 0 0 0 1px #000, 0 4px 10px rgba(0,0,0,.6); cursor: pointer; display: grid; place-items: center; overflow: hidden; }
+    #ez-sprintknopf img.rbild { width: 100%; height: 100%; display: block; } #ez-sprintknopf.an { border-color: #ffe08a; box-shadow: 0 0 0 1px #000, 0 0 12px rgba(255,214,110,.9); }
+    #ez-kartenknopf { position: absolute; z-index: 4; left: calc(50% + 6px); top: 214px; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 2px solid #b08a3c; background: radial-gradient(circle at 50% 35%, #3a2b18, #140e08 70%); box-shadow: 0 0 0 1px #000, 0 4px 10px rgba(0,0,0,.6); cursor: pointer; display: grid; place-items: center; overflow: hidden; }
+    #ez-kartenknopf img.rbild { width: 100%; height: 100%; display: block; } #ez-kartenknopf:hover { border-color: #f0d48a; }
     #ez-kartenrahmen .rknoepfe { display: flex; justify-content: center; gap: 8px; margin-top: 26px; }
     #ez-kartenrahmen .rknoepfe button { display: grid; justify-items: center; gap: 2px; padding: 0; border: 0; background: none; color: #f0d48a; cursor: pointer; font: inherit; }
     #ez-kartenrahmen .rknoepfe span { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 50% 35%, #3a2b18, #140e08 70%); border: 2px solid #b08a3c; box-shadow: 0 0 0 1px #000, 0 4px 10px rgba(0,0,0,.6); }
@@ -420,7 +426,7 @@
     body.kampagne #ez-frage { right: calc(max(10px, env(safe-area-inset-right)) + 246px); top: max(10px, env(safe-area-inset-top)); }
     body.kampagne .ez-chat { width: min(520px, calc(100vw - 420px)); }
     @media (max-width: 700px), (max-height: 500px) {
-      #ez-kartenrahmen .rund { width: 156px; height: 156px; border-width: 3px; } #ez-kartenrahmen.rund-an #ez-zoom { top: 140px; transform: translateX(-50%) scale(.8); }
+      #ez-kartenrahmen .rund { width: 156px; height: 156px; border-width: 3px; } #ez-kartenrahmen.rund-an #ez-zoom { top: 140px; transform: translateX(-50%) scale(.8); } #ez-kartenknopf { width: 36px; height: 36px; top: 166px; left: calc(50% + 4px); } #ez-sprintknopf { width: 36px; height: 36px; top: 166px; left: calc(50% - 40px); }
       #ez-kartenrahmen .rknoepfe { margin-top: 16px; gap: 4px; } #ez-kartenrahmen .rknoepfe span { width: 32px; height: 32px; } #ez-kartenrahmen .rknoepfe svg { width: 17px; height: 17px; } #ez-kartenrahmen .rknoepfe small { font-size: 8.5px; }
       body.kampagne #ez-frage { right: calc(max(10px, env(safe-area-inset-right)) + 124px); }
       body.kampagne #ez-oben { top: calc(max(10px, env(safe-area-inset-top)) + 44px); left: 50%; right: auto; transform: translateX(-50%); }
@@ -587,10 +593,10 @@
     #ez-konto .tafel.bank { --f: 7px; }
     #ez-konto .tafel.bank .bkopf { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; } #ez-konto .tafel.bank .bkopf .breiter { flex: 1; min-width: 0; margin: 0; }
     #ez-konto .tafel.bank .bsuche { display: none; flex: 1; } #ez-konto .tafel.bank .bkopf.sucht .bsuche { display: block; } #ez-konto .tafel.bank .bkopf.sucht .breiter { display: none; }
-    #ez-konto .tafel.bank .bsuchknopf, #ez-konto .tafel.bank .breit, #ez-konto .tafel.bank .bfach, #ez-konto .tafel.bank .bmenge, #ez-konto .tafel.bank .balles, #ez-konto .tafel.bank .bplatzh {
+    #ez-konto .tafel.bank .bsuchknopf, #ez-konto .tafel.bank .breit, #ez-konto .tafel.bank .bfach, #ez-konto .tafel.bank .bmenge, #ez-konto .tafel.bank .balles, #ez-konto .tafel.bank .bplatzh, #ez-konto .tafel.bank .bschein {
       position: relative; isolation: isolate; border: 0 !important; border-radius: 0 !important; background: #6d5632 !important; box-shadow: none !important;
       clip-path: polygon(var(--f) 0, calc(100% - var(--f)) 0, 100% var(--f), 100% calc(100% - var(--f)), calc(100% - var(--f)) 100%, var(--f) 100%, 0 calc(100% - var(--f)), 0 var(--f)); }
-    #ez-konto .tafel.bank .bsuchknopf::before, #ez-konto .tafel.bank .breit::before, #ez-konto .tafel.bank .bfach::before, #ez-konto .tafel.bank .bmenge::before, #ez-konto .tafel.bank .balles::before, #ez-konto .tafel.bank .bplatzh::before {
+    #ez-konto .tafel.bank .bsuchknopf::before, #ez-konto .tafel.bank .breit::before, #ez-konto .tafel.bank .bfach::before, #ez-konto .tafel.bank .bmenge::before, #ez-konto .tafel.bank .balles::before, #ez-konto .tafel.bank .bplatzh::before, #ez-konto .tafel.bank .bschein::before {
       content: ""; position: absolute; inset: 1.5px; z-index: -1; background: radial-gradient(#241b10, #120d08); clip-path: inherit; }
     #ez-konto .tafel.bank .bsuchknopf { flex: none; width: 34px; height: 34px; margin: 0; padding: 0; display: grid; place-items: center; color: #e9cf8e; cursor: pointer; } #ez-konto .tafel.bank .bkopf.sucht .bsuchknopf { background: #ffd36a !important; }
     #ez-konto .tafel.bank .breit { width: 38px; height: 34px; color: #e9cf8e; } #ez-konto .tafel.bank .breit.an { background: #ffd36a !important; } #ez-konto .tafel.bank .breit.an::before { background: radial-gradient(#4a3a1e, #241a0c); } #ez-konto .tafel.bank .breit.neu { background: #4a3a24 !important; }
@@ -617,7 +623,12 @@
     .ez-name3d.haendler small { display: block; font-size: 10.5px; color: #e9c46a; font-style: italic; }
     /* Quest-Tab: nur Titel in einer Zeile; dunkel + grau = nicht gestartet · dunkel + hell = gestartet · hell + dunkel = verfolgt; Reiter „Abgeschlossen“ */
     .seitentab .qreiter { display: flex; gap: 4px; margin: 6px 0 4px; flex: none; } .seitentab .qreiter button { flex: 1; padding: 6px 4px; border-radius: 7px 7px 0 0; border: 1.5px solid #6d5632; border-bottom-color: #c99a3c; background: #1a140d; color: #a8946a; font: 600 12.5px Cinzel, Georgia, serif; cursor: pointer; }
+    .seitentab .qreiter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; min-width: 0; } .seitentab .qreiter button { min-width: 0; padding: 5px 4px; font-size: 12px; border-radius: 7px; border-bottom-color: #6d5632; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .seitentab .qreiter button.an { border-bottom-color: #c99a3c; } .seitentab .qreiter em { font-style: normal; opacity: .75; }
+    .seitentab .qsort { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; flex: none; font: 600 11.5px Cinzel, Georgia, serif; color: #a8946a; }
+    .seitentab .qsort select { flex: 1; min-width: 0; padding: 4px 6px; border-radius: 6px; border: 1.5px solid #6d5632; background: #1a140d; color: #ffe7b0; font: 600 12px Inter, sans-serif; }
+    .seitentab .qzeile { display: flex !important; align-items: center; gap: 0; } .seitentab .qzeile span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; } .seitentab .qqp { flex: none; margin-left: 6px; font: 700 11px Inter, sans-serif; font-style: normal; opacity: .8; }
     .seitentab .qreiter button.an { background: linear-gradient(#3a2e1c, #2a2014); color: #ffe7b0; border-color: #c99a3c; border-bottom-color: transparent; }
+    .seitentab .qreiter button.an { border-bottom-color: #c99a3c; } .seitentab .qliste, .seitentab .qliste li { min-width: 0; }
     .seitentab .qliste { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; overflow: auto; } .seitentab .qzeile { display: block; width: 100%; padding: 9px 10px; border-radius: 8px; text-align: left; font: 600 14px Cinzel, Georgia, serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; -webkit-touch-callout: none; }
     .seitentab .qzeile.neu { background: #17120c; border: 1.5px solid #4a3c26; color: #7d7462; } .seitentab .qzeile.aktiv { background: #1f1810; border: 1.5px solid #8a6a3a; color: #ffe7b0; }
     .seitentab .qzeile.verfolgt { background: linear-gradient(#f3e3b8, #dcc48c); border: 1.5px solid #c99a3c; color: #2e2110; } .seitentab .qzeile.fertig { background: #17120c; border: 1.5px solid #4a3c26; color: #b9a57c; }
@@ -816,8 +827,8 @@
     .tab-ausruestung .kopf, .tab-skills .kopf, .wertefenster .kopf, .tab-rucksack .kopf, .tab-stil .kopf, .tab-quests .kopf { position: relative; flex: none; justify-content: flex-start; align-items: center; gap: 8px; min-height: 26px; padding: 0 36px 7px 0; }
     .tab-ausruestung .kopf::after, .tab-skills .kopf::after, .wertefenster .kopf::after, .tab-rucksack .kopf::after, .tab-stil .kopf::after, .tab-quests .kopf::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, #c99a3c 15%, #c99a3c 85%, transparent); }
     .tab-ausruestung .kopf::before, .tab-skills .kopf::before, .wertefenster .kopf::before, .tab-rucksack .kopf::before, .tab-stil .kopf::before, .tab-quests .kopf::before { content: ""; position: absolute; left: 50%; bottom: -3px; width: 6px; height: 6px; transform: translateX(-50%) rotate(45deg); background: #1c150d; border: 1px solid #e0b860; z-index: 1; }
-    .seitentab .kreuz { --z: min(78px, calc((100cqw - 12px) / 3), calc((100cqh - 46px) / 3)); flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, var(--z)); grid-template-rows: repeat(3, var(--z)); grid-template-areas: "held kopf ." "waffe brust nebenhand" ". beine ."; gap: 6px; justify-content: center; align-content: center; }
-    .kreuz [data-wo="kopf"] { grid-area: kopf; } .kreuz [data-wo="waffe"] { grid-area: waffe; } .kreuz [data-wo="brust"] { grid-area: brust; } .kreuz [data-wo="nebenhand"] { grid-area: nebenhand; } .kreuz [data-wo="beine"] { grid-area: beine; } .kreuz .held { grid-area: held; }
+    .seitentab .kreuz { --zeilen: 3; --z: min(78px, calc((100cqw - 12px) / 3), calc((100cqh - 46px - (var(--zeilen) - 1) * 6px) / var(--zeilen))); flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, var(--z)); grid-template-rows: repeat(var(--zeilen), var(--z)); grid-template-areas: ". kopf ." "waffe brust nebenhand" ". beine ."; gap: 6px; justify-content: center; align-content: center; } /* Reihen und Felder setzt kreuzRaster() (rahmen.ts) je nach Schalter */
+    .kreuz [data-wo="kopf"] { grid-area: kopf; } .kreuz [data-wo="waffe"] { grid-area: waffe; } .kreuz [data-wo="brust"] { grid-area: brust; } .kreuz [data-wo="nebenhand"] { grid-area: nebenhand; } .kreuz [data-wo="beine"] { grid-area: beine; } .kreuz .held { grid-area: held; } .kreuz [data-wo="hals"] { grid-area: hals; } .kreuz [data-wo="ring"] { grid-area: ring; } .kreuz [data-wo="umhang"] { grid-area: umhang; } .kreuz [data-wo="haende"] { grid-area: haende; } .kreuz [data-wo="fuesse"] { grid-area: fuesse; }
     .kreuz .ifeld, .skachel, .tab-rucksack .traster .ifeld { --f: 7px; position: relative; display: grid; place-items: center; width: auto; height: auto; align-self: stretch; justify-self: stretch; /* füllt die Rasterzelle ohne Prozent: WebKit (iPhone-App, Safari) rechnet Prozente unter zoom zu klein */ min-width: 0; padding: 0; border: 0 !important; border-radius: 0; background: #6d5632; cursor: pointer; box-shadow: none !important; overflow: visible;
       clip-path: polygon(var(--f) 0, calc(100% - var(--f)) 0, 100% var(--f), 100% calc(100% - var(--f)), calc(100% - var(--f)) 100%, var(--f) 100%, 0 calc(100% - var(--f)), 0 var(--f)); -webkit-touch-callout: none; user-select: none; }
     .kreuz .ifeld::before, .skachel::before, .tab-rucksack .traster .ifeld::before { content: ""; position: absolute; inset: 1.5px; background: radial-gradient(#241b10, #120d08); clip-path: inherit; }
@@ -834,6 +845,18 @@
     .tab-rucksack .tfallen { flex: none; width: 28px; height: 28px; margin-left: 4px; padding: 4px; display: grid; place-items: center; border-radius: 7px; border: 1.5px solid #6a5232; background: #1a140d; color: #b9a57c; cursor: pointer; }
     .tab-rucksack .tfallen svg { width: 100%; height: 100%; } .tab-rucksack .tfallen.an { color: #fff0d0; border-color: #ff7a5a; background: radial-gradient(#b2361f, #5e140a); box-shadow: 0 0 10px rgba(255,110,70,.8); }
     .seitentab.tab-rucksack.tippfallen { outline: 3px solid #ff4a2e; outline-offset: -5px; box-shadow: 0 0 20px rgba(255,74,46,.7), inset 0 0 22px rgba(255,60,30,.45); }
+    .ifeld .ireise { position: absolute; z-index: 2; right: 3px; bottom: 2px; min-width: 15px; padding: 0 4px; border-radius: 8px; background: rgba(20,40,70,.85); border: 1px solid #7fb4ff; color: #dcebff; font: 700 11px/15px Inter, sans-serif; text-align: center; } /* Etappe 1: Ladungen des Reise-Schmucks */
+    /* Etappe 1: Lagerscheine – Pergament-Rahmen und Schein-Zeichen (Ecke oben rechts); in der Bank der Schalter „Lagerschein“ */
+    .ifeld.schein::after, #ez-konto .tafel.bank .bfach.schein::after { content: ""; position: absolute; z-index: 3; right: 2px; top: 2px; width: 13px; height: 15px; border-radius: 2px; background: linear-gradient(#f3e3b5, #d4b97c); box-shadow: 0 0 0 1px #6a5232, 0 1px 2px rgba(0,0,0,.6); clip-path: polygon(0 0, 70% 0, 100% 25%, 100% 100%, 0 100%); }
+    /* Pergament statt dunklem Fach (Wunsch des Nutzers 02.12.): heller Grund mit Rand und Fasern, darauf der Gegenstand */
+    .tab-rucksack .traster .ifeld.schein, #ez-konto .tafel.bank .bfach.schein { background: #8a6a3a !important; }
+    .tab-rucksack .traster .ifeld.schein::before, #ez-konto .tafel.bank .bfach.schein::before { background: radial-gradient(ellipse at 50% 45%, #f4e6c2 0%, #e6d09c 55%, #c9a866 100%), repeating-linear-gradient(8deg, rgba(120,90,40,.08) 0 2px, transparent 2px 6px) !important; background-blend-mode: multiply; }
+    .tab-rucksack .traster .ifeld.schein .menge, #ez-konto .tafel.bank .bfach.schein > b { color: #3a2a12 !important; text-shadow: 0 0 2px rgba(255,240,200,.9) !important; }
+    #ez-konto .tafel.bank .bschein { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px !important; }
+    #ez-konto .tafel.bank .bschein .bssym { width: 12px; height: 15px; border-radius: 2px; border: 1.5px solid #c9a24f; clip-path: polygon(0 0, 70% 0, 100% 25%, 100% 100%, 0 100%); }
+    #ez-konto .tafel.bank .bschein.an .bssym { background: #f3e3b5; box-shadow: 0 0 6px rgba(255,211,106,.6); } #ez-konto .tafel.bank .bschein.an { color: #ffe08a; }
+    #ez-konto.scheinmodus .tafel.bank .bfach.keinschein:not(.platz) { opacity: .35; }
+    @media (max-height: 500px) { #ez-konto .tafel.bank .bschein .bptext { display: none; } }
     .tab-rucksack .traster .ifeld.gewaehlt, .tab-rucksack .traster .ifeld.ziel { background: #ffe08a; } .tab-rucksack .traster .ifeld.benutzt { background: #ffffff; } .tab-rucksack .traster .ifeld.zieht { opacity: .35; }
     .tab-stil .tinhalt { gap: 8px; } .tab-stil .kopf { gap: 10px; }
     .tab-stil .swaffe { --f: 6px; flex: none; position: relative; width: 38px; height: 38px; display: grid; place-items: center; background: #b08a3c; clip-path: polygon(var(--f) 0, calc(100% - var(--f)) 0, 100% var(--f), 100% calc(100% - var(--f)), calc(100% - var(--f)) 100%, var(--f) 100%, 0 calc(100% - var(--f)), 0 var(--f)); }
@@ -978,7 +1001,7 @@
     .wertefenster { position: fixed; z-index: 9; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px; border: 1.5px solid #c99a3c; background: linear-gradient(#261d12, #16100a); color: #f3e3b5; box-shadow: 0 8px 30px rgba(0,0,0,.6); font: 13px Georgia, serif; }
     .wertefenster .kopf b { font: 600 15px Cinzel, Georgia, serif; color: #ffe7b0; } .wertefenster .tzu { position: absolute; right: 0; top: -2px; width: 28px; height: 28px; padding: 0; border-radius: 7px; border: 2px solid #e0b252; background: linear-gradient(#d0412f, #8c1c12); color: #fff3d0; font: 700 15px/1 Georgia, serif; cursor: pointer; }
     .wertefenster .wrumpf { flex: 1; min-height: 0; display: grid; grid-template-columns: auto minmax(80px, 1fr) auto; gap: 12px; align-items: center; container-type: size; }
-    .wertefenster .kreuz { --z: min(64px, calc((100cqh - 12px) / 3), calc((100cqw - 230px) / 3)); display: grid; grid-template-columns: repeat(3, var(--z)); grid-template-rows: repeat(3, var(--z)); grid-template-areas: ". kopf ." "waffe brust nebenhand" ". beine ."; gap: 6px; }
+    .wertefenster .kreuz { --zeilen: 3; --z: min(64px, calc((100cqh - 12px - (var(--zeilen) - 1) * 6px) / var(--zeilen)), calc((100cqw - 230px) / 3)); display: grid; grid-template-columns: repeat(3, var(--z)); grid-template-rows: repeat(var(--zeilen), var(--z)); grid-template-areas: ". kopf ." "waffe brust nebenhand" ". beine ."; gap: 6px; }
     .wertefenster.ohneplaetze .kreuz { display: none; } .wertefenster.ohneplaetze .wrumpf { grid-template-columns: minmax(80px, 1fr) auto; }
     .wertefenster .buehne { align-self: stretch; position: relative; display: grid; place-items: center; min-height: 0; border-radius: 10px; background: radial-gradient(ellipse at 50% 62%, #3a2e1c, #120d08 72%); overflow: hidden; }
     .wertefenster .buehne img { max-width: 100%; max-height: calc(100% - 18px); object-fit: contain; } .wertefenster .buehne small { position: absolute; bottom: 4px; left: 0; right: 0; text-align: center; font: 600 10px Cinzel, Georgia, serif; color: #b9a57c; }

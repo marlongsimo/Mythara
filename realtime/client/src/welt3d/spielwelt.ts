@@ -9,9 +9,13 @@
  * Die Figuren bleiben die bisherigen Bilder (welt3d/figurleinwand.ts), als Aufsteller in der 3D-Welt.
  * Standard seit 22.11.2026 – ?welt3d=0 schaltet auf einem Gerät zurück in die 2D-Welt (gemerkt), ?welt3d=1 wieder in die 3D-Welt.
  */
+import { jagdAn, jagdtafel } from "../../../shared/jagd";
+import { jagdSenden } from "../welt";
 import { arbeitMelden, arbeitVon } from "../arbeit";
 import { weltBetreten, ladezeitMelden, bildzeitSenden, bossWahlBitten, chatSystem, fluestern, ichName, untersuchtMelden, mitKonto, weltIch, questGeladen, questStandB } from "../welt";
-import { markeDa, stufenSchluessel } from "../../../shared/stadtstufen";
+import { ausbauDa, markeDa, stufenSchluessel } from "../../../shared/stadtstufen";
+import { splitterstein, steinMerker } from "../../../shared/splitternetz";
+import { steinFreiStand } from "../../../shared/splitternetzfrei";
 import { schalterAn } from "../../../shared/quests";
 import { SPRUENGE, INSTANZEN } from "../../../shared/bosse";
 import { imFeld } from "../../../shared/boss";
@@ -19,7 +23,10 @@ import { bossWahlFenster } from "../bosswahl";
 import { WELT_SPERREN, sperrAbstand } from "../../../shared/sperren";
 import { Schneesturm } from "./wetter3d";
 /** Stadtstufen: Schalter dieses Spielers (vor dem Laden der Quests: die erste Stufe) */
-const stufenAn = (s: string): boolean => questGeladen() && schalterAn((id) => questStandB(id), s);
+const stufenAn = (s: string): boolean => { if (!questGeladen()) return false;
+  if (s.startsWith(STEIN_VOR)) { const st = splitterstein(s.slice(STEIN_VOR.length)); if (st) { const m = inventar().merker || []; return splitternetzAn() && steinFreiStand(st, (id) => questStandB(id), (x) => m.includes(x)); } } /* Splitterstein frei (nur mit Splitternetz): gebundenes Modell */
+  return schalterAn((id) => questStandB(id), s); };
+const STEIN_VOR = steinMerker("");
 /** eigenes Heldenlevel (für die Levelfarbe der Gegner im Menü) */
 const eigenesLv = (): number => { const i = weltIch(); return i && i.stufe ? i.stufe : 1; };
 import { MONSTER } from "../../../shared/config";
@@ -57,6 +64,9 @@ import { KraeuterWelt } from "./kraeuter3d";
 import { LichterWelt } from "./lichter3d";
 import { FischWelt, WurmWelt } from "./fischen3d";
 import { SPIEL_SYMBOLE } from "../../../shared/kartensymbole";
+import { splitternetzAn } from "../../../shared/splitternetz";
+import { steinAntippen, steinSymbole } from "../splitternetz";
+import { wegsteinMenue } from "../rahmen";
 import { ladenSymbole } from "../ladensymbole";
 import { HandwerkWelt } from "./handwerk3d";
 import { bankZeigen } from "../bank";
@@ -101,6 +111,9 @@ function bodenListe(): BodenDing[] { const j = performance.now(), alle = bodenAl
 import { GEGENSTAENDE, SELTENHEITEN } from "../../../shared/gegenstaende";
 import { gltfLader } from "./gltf";
 import { bildzeitStarten } from "../bildzeit";
+import { mitFilmPet } from "../filmansicht";
+import { filmmodusStart } from "../filmmodus"; /* #212 */
+import { adminMenueStart } from "../adminmenue"; /* #212: Spielstand der Admin-Welt */
 /** 3D-Modelle für Gegenstände am Boden (einmal laden, dann klonen) */
 const modelle = new Map<string, Promise<THREE.Object3D>>();
 /** #196: Bilder der Gegenstände als Textur (einmal laden, für alle Haufen derselben Art) */
@@ -130,6 +143,8 @@ let tatUhr = 0;
 export function tatZeigen(text: string, lv?: { text: string; farbe: string }): void { if (!text || typeof document === "undefined") return; let el = document.getElementById("ez-tat");
   if (!el) { el = document.createElement("div"); el.id = "ez-tat"; el.setAttribute("role", "status"); document.body.appendChild(el); }
   el.textContent = text; if (lv) { const b = document.createElement("b"); b.className = "lvfarbe"; b.textContent = " " + lv.text; b.style.color = lv.farbe; el.appendChild(b); } /* #98: Gegner-Level in der Farbe des Abstands */ el.classList.add("an"); clearTimeout(tatUhr); tatUhr = window.setTimeout(() => el!.classList.remove("an"), 2200); }
+/** so lange (ms) läuft der vom Server bewegte Held nach der letzten Bewegung weiter (Laufbewegung ohne Neustart bei kurzen Pausen) */
+const LAUF_HALTEN_MS = 120;
 export class Spielwelt3D implements WeltKern {
   motor = new Welt3D(); index!: WeltIndex; raster = new WeltRaster(); daten = new Map<string, ChunkDaten | "holt">(); gueltig = new Set<string>();
   held = "schildwaechter"; ort = { x: 0, y: 0 }; rx = 0; ry = 0; laeuft = false; pfad: { x: number; y: number }[] = []; tasten: Record<string, boolean> = {};
@@ -147,6 +162,7 @@ export class Spielwelt3D implements WeltKern {
     await this.strom(true); performance.mark("ez:raster"); const frei = this.raster.naechstFrei(s); if (frei) this.ort = { x: frei.x, y: frei.y };
     document.body.classList.add("dorf", "stadt", "welt3d"); $("#ez-dorf-titel").style.display = "none"; $("#ez-dorf-hilfe").textContent = HANDY ? "Tippen: dorthin gehen · ziehen: Kamera drehen · zwei Finger: Zoom" : "Klick: dorthin gehen · ziehen: Kamera drehen · Mausrad: Zoom";
     await this.motor.start(behaelter, this.ort.x, this.ort.y); performance.mark("ez:motor");
+    filmmodusStart(); adminMenueStart(); /* #212: Menü erst nach Freigabe durch den Server (nur Admins) */
     bildzeitStarten(() => `${this.hier || "?"}/c${Math.floor(this.ort.x / C)}_${Math.floor(this.ort.y / C)}`, this.motor.r ? this.motor.r.getContext() : null, bildzeitSenden, () => !this.motor.ladeschirm); /* Bildzeiten messen (Statistik, Migration 056) */
     const h = aktiverHeld(); this.figur = heldenFigur3D(this.motor.szene, MODUL[this.held] || "held.krieger", HOEHE, h ? { ...h, ich: true } : null, angelegteEbenen); /* eigener Held: 3D-Modell */
     addEventListener("ez-held-neu", () => { const n = aktiverHeld(); if (!n) return; const alt = this.figur, w = alt.blickWinkel; /* #207 Nias Salon: neues Aussehen – die Figur tauschen, ohne neu zu laden */
@@ -164,7 +180,9 @@ export class Spielwelt3D implements WeltKern {
     await this.uebersetzen(); await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(null))));
     const warm = new URLSearchParams(location.search).get("vorwaermen") !== "0"; /* #139: die Gegner um den Startplatz vorladen, bevor der Ladeschirm geht; die übrigen festen Modelle danach */
     const vorab = warm ? this.vorwaermen([...new Set([...this.gegnerUm(this.ort.x, this.ort.y, HANDY ? START_GEGNER_HANDY : VORLADEN_WEIT), ...(HANDY ? [] : VORWAERMEN)])]) : Promise.resolve(); /* die übrigen festen Modelle erst nach „Welt bereit“ (unten) */
-    this.motor.ausbauDa = (m) => markeDa(m, stufenAn); addEventListener("ez-quest", () => this.stufenPruefen());
+    /* Stadtstufen (auch Etappe 1: „etappe1“ und je Splitterstein „splitterstein_<id>“, shared/splitternetz.ts) – Bild und Sperrfelder aus derselben Prüfung (markeDa, beide Hälften der Marke);
+       nach dem Binden (Merker → ez-inventar) oder einer Quest baut stufenPruefen neu */
+    this.motor.ausbauDa = (m) => markeDa(m, stufenAn); addEventListener("ez-quest", () => this.stufenPruefen()); addEventListener("ez-inventar", () => this.stufenPruefen()); addEventListener("ez-splitterstein", () => this.stufenPruefen()); addEventListener("ez-etappen", () => this.stufenPruefen()); /* Etappen je Welt (Systeme f04b918f42) */
     this.quest = new QuestWelt(this); this.sperrenNeu(); /* Quest 01 (shared/quest01.ts) */
     this.haendler = new HaendlerWelt(this); /* Händler am Marktplatz (shared/laeden.ts) */
     this.bank = new BankWelt(this); /* Bankmitarbeiter hinter den Bankschaltern (shared/bank.ts) */
@@ -379,8 +397,11 @@ export class Spielwelt3D implements WeltKern {
     const v = this.vorhaben; if (v) { if (v.da()) { this.vorhaben = null; if (!this.gesperrt) v.tat(); } else if (!this.pfad.length && !this.schrittZiel) this.vorhaben = null; }
   }
   interaktion(a: Interaktion): { text: string; tat: () => void } | null {
+    if ((a.ausbau || a.ausbau_bis) && !ausbauDa(a.ausbau, a.ausbau_bis, stufenAn)) return null; /* Stadtstufen/Etappe 1: Objekt (noch) nicht da – nichts zu tun */
+    if (splitternetzAn() && a.daten && a.daten.art === "splitterstein" && typeof a.daten.stein === "string") { const id = a.daten.stein; return { text: "Splitterstein", tat: () => steinAntippen(id, () => wegsteinMenue()) }; } /* Etappe 1: Splitternetz (client/src/splitternetz.ts) */
     const text = a.daten && typeof a.daten.text === "string" ? a.daten.text : "", tat = a.daten && typeof a.daten.tat === "string" ? a.daten.tat : "", knopf = a.daten && typeof a.daten.knopf === "string" ? a.daten.knopf : "";
     const ziel = a.daten && Array.isArray(a.daten.ziel) && a.daten.ziel.length === 2 ? (a.daten.ziel as number[]) : null;
+    if (jagdAn() && (jagdtafel(a.id) || (a.art as string) === "jagdtafel" || (a.daten && a.daten.art === "jagdtafel"))) { const id = (a.daten && typeof a.daten.tafel === "string" && a.daten.tafel) || a.id; return { text: "Jagdtafel", tat: () => jagdSenden({ tat: "tafel", id }) }; } /* Etappe 1: Jagdaufträge (client/src/jagd.ts) */
     if (istBankkiste(a.id)) { const K = BANKKISTEN.find((k) => k.id === a.id)!; return { text: "Bankkiste", tat: () => bankZeigen(K.name, true) }; } /* #167: nur ablegen und abheben */
     if (istBankschalter(a.id)) return { text: "Bank", tat: () => bankZeigen(a.id === "bankschalter" ? "Bankschalter Weidenhain" : "Bank der Waldmark") }; /* Bankschalter (shared/bank.ts): gleich die Bank, wie in OSRS */
     { const zu = this.quest ? this.quest.eingangZu(a.id) : null; if (zu) return { text: knopf || "Betreten", tat: () => { const el = $("#ez-dorf-hilfe"); el.textContent = zu; el.style.display = ""; } }; } /* Wappentür (#40): verschlossen */
@@ -521,7 +542,7 @@ export class Spielwelt3D implements WeltKern {
     this.gesperrt = true; location.href = z.art === "kampf" ? `./?ort=${encodeURIComponent(z.ort)}&kampf=${encodeURIComponent(z.kampf)}` : z.ort === "waldmark" ? "./?von=tor" : `./?ort=${encodeURIComponent(z.ort)}&eingang=1`;
   }
 
-  private vorher = { x: 0, y: 0 }; /** im Kampfgebiet: läuft der Held (vom Server bewegt)? */ private laeuftFremd = false;
+  private vorher = { x: 0, y: 0 }; /** im Kampfgebiet: läuft der Held (vom Server bewegt)? */ private laeuftFremd = false; private bewegtZeit = -1e9;
   /** Minikarte live aus der 3D-Welt: von oben, ohne Dächer, mit der Kamera gedreht. Neu gezeichnet alle 300 ms (Handy 450 ms) in einem größeren Ausschnitt;
    *  dazwischen wird das Bild in jedem Bild weich mit dem Helden verschoben und mit der Kamera gedreht – so läuft die Karte flüssig mit. */
   private karteLeinwand: HTMLCanvasElement | null = null; private karteZeit = 0; private karteStand: { x: number; y: number; g: number; massstab: number } | null = null;
@@ -579,7 +600,7 @@ export class Spielwelt3D implements WeltKern {
     if (!f || !f.aufladen) return; const d = inventar().angelegtD, n = (d && d.waffe && d.waffe.ladungen) || 0; f.aufladen(n > 0, Math.min(1, n / 10)); }
   /* #170: das eigene Pet folgt dem Helden (inventar().petAktiv) */
   private meinPet: PetFigur | null = null;
-  private petSchritt(dt: number) { const id = inventar().petAktiv;
+  private petSchritt(dt: number) { const id = mitFilmPet(inventar().petAktiv);
     if (this.meinPet && this.meinPet.id !== id) { this.motor.szene.remove(this.meinPet.npc.gruppe); this.meinPet = null; }
     if (id && PETS[id] && !this.meinPet) { this.meinPet = new PetFigur(this.motor, id, this.ort.x, this.ort.y); this.motor.szene.add(this.meinPet.npc.gruppe); }
     if (this.meinPet) this.meinPet.schritt(dt, { x: this.ort.x, z: this.ort.y }); }
@@ -606,6 +627,6 @@ export class Spielwelt3D implements WeltKern {
     if (performance.now() - this.gemerkt > 2000) { this.gemerkt = performance.now(); try { localStorage.setItem("ez_welt_pos", JSON.stringify([Math.round(o.x * 100) / 100, Math.round(o.y * 100) / 100, this.hier])); } catch { /* privat */ } }
     { const t = schildText(this.held); if (this.schild.textContent !== t) this.schild.textContent = t; schildAn(this.schild, this.motor, o.x, y + HOEHE + 0.35, o.y); }
     karteDrehen(this.motor.gieren); anschluss3D.schritt(this, dt); this.minikarte();
-    { const dx = this.ort.x - this.vorher.x, dy = this.ort.y - this.vorher.y; this.laeuftFremd = Math.hypot(dx, dy) > 0.4 * dt; if (this.laeuftFremd && this.imKampf && Math.hypot(this.rx, this.ry) < 0.05) this.figur.blick(dx, dy); } /* vom Server bewegt: Blick in Laufrichtung */
+    { const dx = this.ort.x - this.vorher.x, dy = this.ort.y - this.vorher.y; const jetzt = performance.now(); if (Math.hypot(dx, dy) > 0.4 * dt) this.bewegtZeit = jetzt; this.laeuftFremd = jetzt - this.bewegtZeit < LAUF_HALTEN_MS; /* OSRS-Takt: ein kurzer Halt zwischen zwei Feldern (Netz-Jitter) startet die Laufbewegung nicht neu */ if (this.laeuftFremd && this.imKampf && Math.hypot(this.rx, this.ry) < 0.05) this.figur.blick(dx, dy); } /* vom Server bewegt: Blick in Laufrichtung */
   }
 }

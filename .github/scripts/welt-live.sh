@@ -5,7 +5,7 @@
 #    (gebautes Spiel, Kampfraster) werden aufgelöst und danach neu erzeugt; ein Konflikt in einer echten Quelldatei bricht ab
 #    (der Workflow schlägt fehl, es wird nichts gepusht).
 # 2. Danach: Kampfraster neu (werkzeug/weltzonen.py), Typprüfung, Spiel bauen, schnelle Tests – erst wenn alles grün ist, wird gepusht.
-#    Render baut den Spielserver aus feature/realtime-engine.
+#    Der Spielserver läuft auf Hetzner; „Hetzner ausspielen“ baut ihn aus feature/realtime-engine.
 # 3. main (die Webseite): Was in feature/realtime-engine unter echtzeit/, img/, UI/ und .github/scripts/ neu oder geändert ist, kommt nach main.
 #    Gelöscht wird auf main nur, was in .github/main-loeschen.txt steht (einmalige Freigabe des Nutzers, #157). Das geht ohne Auschecken (nur Git-Objekte).
 #
@@ -14,7 +14,7 @@ set -euo pipefail
 
 ZIEL="feature/realtime-engine"
 # Ausgaben (Entscheidung des Nutzers, 28.11.): ohne Angabe wird nichts eingemischt – der Zeitplan baut nur feature neu und bringt es nach main.
-# Neue Inhalte sammeln sich auf ausgabe/naechste und kommen auf Knopfdruck (Eingabe „quellen“), Hotfixes über claude/hotfix-<nr>.
+# Seit 8.12.: Änderungen gehen per PR direkt auf feature/realtime-engine (siehe CLAUDE.md). Früher: Inhalte sammelten sich auf ausgabe/naechste und kamen auf Knopfdruck (Eingabe „quellen“), Hotfixes über claude/hotfix-<nr>.
 QUELLEN="${QUELLEN:-}"
 # Zweige mit Änderungen unter diesen Pfaden haben einen Lauf des Workflows „Tests“ (Job „server“) – sie kommen nur mit grünem Lauf
 # auf ihrem Kopf-Commit durch (#22). Zweige, die nur Bilder, Modelle oder Doku ändern, brauchen keinen.
@@ -38,6 +38,25 @@ NAME="marlongsimo"; MAIL="208301081+marlongsimo@users.noreply.github.com"
 REPO_URL="${REPO_URL:-https://github.com/${GITHUB_REPOSITORY:-marlongsimo/mythara}.git}"
 ARBEIT="${ARBEIT:-$(mktemp -d)}"
 pushen() { if [ "${TROCKEN:-0}" = 1 ]; then echo "(trocken) git push origin $1"; else git push origin "$1"; fi; }
+# feature pushen; ist feature inzwischen weitergerückt (PR gemergt, während der Lauf baute), neu holen und zusammenführen statt abzubrechen.
+# Erzeugte Dateien bleiben bei unserem Bau; ist das Spiel dadurch veraltet, baut der nächste Lauf neu (Bau-Prüfung oben). Höchstens 3 Versuche.
+ziel_pushen() {
+  local i
+  for i in 1 2 3; do
+    if [ "${TROCKEN:-0}" = 1 ]; then echo "(trocken) git push origin HEAD:refs/heads/$ZIEL"; return 0; fi
+    git push origin "HEAD:refs/heads/$ZIEL" && return 0
+    echo "::warning::$ZIEL ist weitergerückt – neu holen und zusammenführen (Versuch $i)"
+    git fetch -q --filter=blob:none origin "+refs/heads/$ZIEL:refs/remotes/origin/$ZIEL" || return 1
+    if ! git merge -q --no-edit -m "Automatisch: Merge $ZIEL (weitergerückt während des Laufs)" "origin/$ZIEL"; then
+      while IFS= read -r f; do
+        if [[ "$f" =~ $ERZEUGT ]]; then git checkout -q --ours -- "$f"; git add -- "$f"
+        else echo "::error::Konflikt in $f beim Nachziehen von $ZIEL – nichts gepusht"; git merge --abort; return 1; fi
+      done < <(git diff --name-only --diff-filter=U)
+      git commit -q --no-edit
+    fi
+  done
+  return 1
+}
 
 # Cloudflare R2 (Stufe A, Freigabe des Nutzers 02.12.): Download-Pakete (echtzeit/pakete/*.rpk) liegen nur in R2, nicht im Repo und nicht auf main.
 # An, sobald die Secrets da sind (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY) und die Variablen R2_BUCKET, ASSET_BASIS. Auf R2 wird hier nie gelöscht.
@@ -141,6 +160,29 @@ H
   echo "Cloudflare Pages: $n Dateien → $CF_PROJEKT"
 }
 
+# Spielserver auf dem eigenen Server (welt.riftmere.de) nachziehen (Wunsch des Nutzers 08.12.): Hat sich seit dem laufenden Stand etwas unter
+# realtime/server oder realtime/shared geändert, wird der Workflow „Hetzner ausspielen“ angestoßen. Reine Client-Änderungen lösen nichts aus,
+# der 15-Minuten-Lauf ändert also meist nichts. Der laufende Stand kommt aus der Gesundheitsabfrage des Servers („stand“ = Commit des letzten Ausspielens).
+# Fehler hier brechen die Pipeline nie ab (nur Warnung).
+SERVER_PFADE="realtime/server realtime/shared"
+SERVER_URL="${SERVER_URL:-https://welt.riftmere.de/r1/}"
+server_nachziehen() {  # $1 = Stand, der live sein soll
+  [ -n "${GH_TOKEN:-}" ] || { echo "Server: kein Token – nichts angestoßen"; return 0; }
+  local ziel live
+  ziel="$(git rev-parse "$1" 2>/dev/null)" || return 0
+  live="$(curl -fsS --max-time 15 "$SERVER_URL" 2>/dev/null | python3 -c 'import sys,json; print(json.load(sys.stdin).get("stand",""))' 2>/dev/null || true)"
+  if [ -z "$live" ]; then echo "::warning::Server: keine Antwort von $SERVER_URL – nichts angestoßen"; return 0; fi
+  if [ "${ziel:0:${#live}}" = "$live" ]; then echo "Server: schon auf $live"; return 0; fi
+  if full="$(git rev-parse -q --verify "$live^{commit}" 2>/dev/null)" && [ -z "$(git diff --no-renames --name-only "$full" "$ziel" -- $SERVER_PFADE)" ]; then
+    echo "Server: läuft $live, keine Server-Änderung bis ${ziel:0:8} – bleibt"; return 0; fi
+  echo "Server: läuft $live, neu ist ${ziel:0:8} mit Änderungen am Server – stoße „Hetzner ausspielen“ an"
+  if [ "${TROCKEN:-0}" = 1 ]; then echo "(trocken) Hetzner ausspielen $ziel"; return 0; fi
+  curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/${GITHUB_REPOSITORY:-marlongsimo/Mythara}/actions/workflows/hetzner-ausspielen.yml/dispatches" \
+    -d "{\"ref\":\"main\",\"inputs\":{\"quelle\":\"$ziel\",\"welten\":\"riftmere1 admin\"}}" >/dev/null \
+    || echo "::warning::Server: „Hetzner ausspielen“ ließ sich nicht anstoßen (Workflow auf main? Recht „actions: write“ im Workflow?)"
+}
+
 cd "$ARBEIT"
 if [ ! -d repo/.git ]; then git init -q repo; fi
 cd repo
@@ -172,11 +214,18 @@ for q in $QUELLEN; do
 done
 
 STAND="origin/$ZIEL"
-if [ "${#NEU[@]}" -gt 0 ]; then
+# Neu bauen auch ohne neue Quellzweige: wurde nach dem letzten Stand von echtzeit/ (gebautes Spiel) etwas an Client, Gemeinsamem, Welt oder Bauskript
+# gemergt (Pull-Requests nach feature/realtime-engine, Regel 8.12.), ist das gebaute Spiel veraltet. Ohne Änderung am Ergebnis gibt es keinen Commit.
+BAUEN=0
+LETZTER="$(git log -1 --format=%H "origin/$ZIEL" -- echtzeit/spiel.js || true)"
+GEAENDERT="$(git diff --name-only "$LETZTER" "origin/$ZIEL" -- realtime/client realtime/shared realtime/welt realtime/build.mjs || true)"
+echo "Bau-Prüfung: letzter Bau ${LETZTER:0:8}, seither geändert: $(echo "$GEAENDERT" | wc -l) Dateien"   # (nicht über grep -q: pipefail + SIGPIPE ergäbe „nein“)
+if [ -n "$LETZTER" ] && [ -n "$GEAENDERT" ]; then BAUEN=1; echo "Gebautes Spiel ist älter als der Quelltext – wird neu gebaut"; fi
+if [ "${#NEU[@]}" -gt 0 ] || [ "$BAUEN" = 1 ]; then
   # Arbeitskopie nur mit dem, was zum Bauen nötig ist (die Figuren-Fabrik mit ihren großen Dateien bleibt außen vor)
   git sparse-checkout set realtime echtzeit img wiki   # img: die Formprüfung der Welt sieht nach, ob die Objektbilder da sind
   git checkout -q -B "$ZIEL" "origin/$ZIEL"
-  for q in "${NEU[@]}"; do
+  for q in ${NEU[@]+"${NEU[@]}"}; do
     if ! git merge -q --no-edit -m "Automatisch: Merge $q" "origin/$q"; then
       while IFS= read -r f; do
         if [[ "$f" =~ $ERZEUGT ]]; then git checkout -q --ours -- "$f"; git add -- "$f"
@@ -195,9 +244,10 @@ if [ "${#NEU[@]}" -gt 0 ]; then
   r2_daten HEAD; r2_pakete WORKTREE   # R2 vor feature (Render) und vor main
   git add -A realtime echtzeit wiki
   git diff --cached --quiet || git commit -q -m "Automatisch: Kampfraster und Spiel neu gebaut"
-  pushen "HEAD:refs/heads/$ZIEL"
+  ziel_pushen || { echo "::error::$ZIEL ließ sich nicht pushen"; exit 1; }
   STAND="HEAD"
 fi
+server_nachziehen "$STAND" || true
 
 # main: neue und geänderte Dateien aus echtzeit/, img/, UI/ und .github/scripts/ übernehmen – ohne Auschecken.
 # .github/scripts (#85): der Workflow läuft von main und liest dieses Skript dort. Dateien unter .github/workflows/ darf das Token der Pipeline nicht ändern (GitHub) – die bleiben Handarbeit.

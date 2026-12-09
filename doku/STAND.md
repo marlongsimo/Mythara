@@ -1,9 +1,45 @@
 # Stand – wo wir im Fahrplan stehen
 
-Gepflegt von der Rolle Konzept & Review. Zuletzt aktualisiert: **28.11.2026, 06:30 UTC**.
-Fahrplan: `doku/quests/5-fahrplan.pdf` · Weltkonzept: `doku/quests/6-weltkonzept.pdf` · Arbeitsweise: `doku/ARBEITSWEISE.md`
+Gepflegt von der Leitstelle. Zuletzt aktualisiert: **08.12.2026**. Ältere Abschnitte weiter unten sind Verlauf.
 
-## Fahrplan (Grenzland)
+## Aktuell (08.12.2026)
+
+**Hosting und Pipeline (neu)**
+- **Hauptserver ist Hetzner (`welt.riftmere.de`).** Render ist pausiert (stillgelegt) und darf nicht parallel in dieselbe Datenbank schreiben.
+- **Ein Zielzweig:** `feature/realtime-engine`. Jeder Thread liefert per PR und merged bei grünen Tests selbst. Ein Merge zieht den Hetzner-Server nach, das gebaute Spiel geht automatisch nach `main` (Regeln: `CLAUDE.md`, Stand 08.12.).
+- Browser-Tests zählen für die Freigabe, wackelnde Tests stehen in `realtime/test/wackler.txt`.
+- **Render ist pausiert (stillgelegt), Hetzner ist der einzige Server.**
+- Arbeitsaufteilung ab 08.12.: Figuren & 3D sowie Welt laufen als externe Fach-Chats über die Leitstelle. Die Threads „Figuren“ und „Welt“ ruhen. Modelle und Welt kommen per PR auf `feature/realtime-engine`, Sichtbares erst nach Julians Freigabe. Bedarf: kurzer Auftrag an Julian. Spieldaten (z. B. Gegner-Einträge) bekommen die Fach-Chats als fertigen Text. Übergaben: `doku/uebergabe/figuren.md`, `doku/uebergabe/welt.md`.
+
+**Heute (08.12.) umgesetzt**
+- Weltauswahl mit Spielerzahl je Welt, Admin-Welt für Admins sichtbar (#254). Online-Anzeige auf der App-Startseite entfernt.
+- iOS 1.1.1 (Build 13) in TestFlight.
+- Neuigkeiten-Kasten (#262: im Querformat nicht mehr abgeschnitten).
+- Menschliche Gegner auf Heldengröße, menschliche Bosse höchstens 2 m; Turmwächter mit Speer und Schild (#261).
+- Neue Turm- und Grabwächter-Modelle, nur Admin-Welt (#263).
+- Spezial-Bewegungen der Waffen werden im Client gespielt (#264); Spezial-Effekte und Partikel (#267).
+- Etappe-1-Kacheln aller Regionen inklusive Jagdtafeln (#265, #266 Bau-Stand der Welt).
+- Filmmodus: Pet-Wechsel, Unverwundbar/Angriff, Spezial ohne Waffe (#251, #252, #260).
+- Kochen: leerer Krug kommt zurück (#247). Browser-Tests stabilisiert (#253).
+- Etappe 2 vorbereitet (nur Admin-Welt): Lichtergrotte, Skilling-Bosse Kernbaum und Bohrwurm als Instanzen, Abwehrschuhe auch beim Bergtroll (1:200).
+
+**Noch zu erledigen**
+1. Etappe 1 „Die Wacht ruft“ live **Mo 14.12. 19:00** auf das Wort des Nutzers; bis dahin nur in der Admin-Welt (`ETAPPE1_WELTEN=admin`). Gesamttest 11.12. Wiki- und Newsfeed-Einträge erst zum Livegang.
+2. Render: pausiert. Prüfen, dass es wirklich keine Merges mehr bekommt.
+3. Etappe 2 (Lichtergrotte, Ziel 30.12.): weiter zuerst nur in der Admin-Welt.
+4. OSRS-Takt: Feinschliff nach Rückmeldungen. Nutzer: Videoschnitt, Bogensehne am Handy prüfen.
+
+**Geparkt**
+- Kontoweite Gerätesperre (Migration) vor einer zweiten Welt auf eigenem Server.
+- Hofmauer-Baukasten nur abgelegt (`img/objekte3d/hofmauer`).
+- Spielergrenze je Welt und Sichtgrenze am Handy: Entscheidung nach dem Takt-Test.
+- Drehbuch „Was ist Riftmere?“: Frage zur Stimme offen.
+
+**Sitzungen:** Übergaben in `doku/uebergabe/<rolle>.md`.
+
+## Verlauf (Stand 28.11.)
+
+### Fahrplan (Grenzland)
 
 | Phase | Inhalt | Stand |
 |---|---|---|
@@ -74,10 +110,23 @@ Fahrplan: `doku/quests/5-fahrplan.pdf` · Weltkonzept: `doku/quests/6-weltkonzep
 
 ## Ausgaben (ab 27.11.: gesammelt live, nur Bugfixes einzeln)
 
+**29.11.: Großes Update live** (main 53b5fc03f): Ausgabe 3 + 4 + 5 und der Helden-Baukasten in einem Livegang. Als Nächstes kommen die Weiler (kleines Update), danach Bosse/Endgame.
+
+**30.11.: Helden v4 live** (main f0a953708, Migration 052 aktiv, ohne Newsfeed). iOS-App im App Store, Download-Seite mit iPhone-Karte (main 52d3c9c58).
+
+**29.11.: Helden-Hotfixe 1–4 live** (zuletzt Helden v3, main 67c0c0119). **Weiler live** (main d611750f2, Newsfeed „Weiler am Wegesrand“); danach Pipeline-Fix --no-renames, 7 fehlende Minikarten-Kacheln nachgeliefert (main e4ce22347). Alle Chats pausieren auf Wunsch des Nutzers. Nächstes: Bosse/Endgame (A6), später Helden v4.
+
 | Ausgabe | Inhalt | Stand |
 |---|---|---|
 | **1 – App-Start** | Ockerlande, Kielmund-Quests, Gegnerstufe + Gefahrenfarbe, Pets als Gegenstände, Sperren + Schneesturm, Weltkarte mit Zoomstufen, Händler-Staffel, Legendär-/Mythisch-Drops, Quest-Waffen, Brücken, Kielmund-Mole, Grenzland-Verdichtung | ✅ **live** (28.11., main 9582f6a60) |
-| **1b** | volle Verdichtung aller Länder, Kleinorte Schritt 1 (167), Ockerton C, Pechtann + 2 Aufgaben | 🟡 Welt/Quests bauen, live direkt nach Fertigstellung |
-| **2** | 2–3 Midgame-Bosse (#178), Schiffslinien (Schiff + Kapitän fertig) | 🟡 vorbereitet |
+| Hotfixes 28.11. | Rucksack #188 (img-Fächer: e48078655; WebKit-Größe 188-3 folgt), Nachrichten geleert (d9f500370), Newsfeed Ausgabe 1 (8bb35c438) | 🟡 188-3 noch offen |
+| **1b** ✅ live 28.11. (main b85b2cfd0) | volle Verdichtung (Leistung feb2bce3), Kleinorte Schritt 1 (167), Ockerton C, Pechtann + 2 Aufgaben, Waffen-Quests + I3, Joris Ankunftsrede, Oberfläche (Ladebild, Bank #117, Pets, Grafik-Schalter, Boss-Eingang, neue Weltkarte), Kennungen, Modelle wieder komprimiert | ✅ **live** |
+| **2 – Reisen & Bosse** | Schiffslinien (5 Häfen inkl. Rotbucht), 7 Midgame-Bosse (#178, ohne Umhang-/Amulett-Drops), Ockerlande Schritt 2 (5 Siedlungen + 124 Kleinorte), 3D-Modelle Moor-Gegner, Karte ohne Ortsumrisse | ✅ **live** 28.11. (main 576990cfa) |
+| **3 – Neue Spieler** | Ankerholm (#190, zählt nicht als Quest), Heldeneditor nur Aussehen, Einsteiger-Hilfen, Wege sind sicher, Tod-Regeln mit Boss-Einstufung, Download-Zeile | 🟡 in Arbeit (Welt/Figuren/Quests Entwurf fertig, Systeme folgt) |
+| **4 – Welt & Karte** | Kleinorte 3 + 4 (freigegeben, als Entwurf gebaut), Fahle Weiten lichter (Kochstellen/Symbolgröße schon mit 1b live) | 🟡 freigegeben, wartet auf A3 |
+| **5 – Handwerk & Skills** | Skilling-Orte ausgedünnt (203 von 367), Gegnerbeute #180 komplett, Rabenküken-Pet, Kräuter ohne Sichel, Angeln unregelmäßig, Wachtsiegel | 🟡 weit, auf claude/ausgabe-5 |
+| **6 – Geschichte** | Ockermutter (I4), Boss-Beute Hals/Ring/Umhang, ggf. Dorfaufgaben Ockerlande | ⏳ |
+| **danach** | Endgame-Inhalte | ⏳ |
+| Außerhalb der Ausgaben | Apps 1.0.3: Mac (signiert), Windows, Android-APK; Download-Seite; Startseite nur „Herunterladen“ (iPhone folgt); Hotfixes Rucksack #188, Gäste sichtbar, Boden-Bilder #196, Besonderheiten im Infofenster #197 | ✅ live 28.11. (main b3e47e0fa) |
 | läuft | Leere Flächen füllen (KANON 28.11.): Dorf Pechtann im Westwald, danach die größten Flächen der Reihe nach; Dichte nach MMO-Vorbild | 🟡 Welt baut |
 | später | übrige Midgame-Bosse, Block I I3/I4 (Ockermutter), Gegnerbeute #180, weitere Verdichtung | ⏳ |

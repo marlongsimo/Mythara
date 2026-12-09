@@ -8,9 +8,12 @@
  * Positionen gehen relativ zur Region an den Server (Bildpunkte, wie seine Prüfung sie erwartet); der Server bleibt unverändert.
  */
 
+import { sammelbuchFenster } from "../sammelbuch";
+import { jagdAn } from "../../../shared/jagd";
 import { nachWeltBereit } from "../ladezeit";
 import { fremdeArbeit } from "../arbeit";
 import { SPIEL_SYMBOLE, SPIEL_SYMBOL_NAMEN } from "../../../shared/kartensymbole";
+import { steinSymbole, STEIN_SYMBOL_NAMEN } from "../splitternetz";
 import { ladenSymbole, LADEN_SYMBOL_NAMEN } from "../ladensymbole";
 import { eigenesLevel } from "../skills";
 import { WELT, Welt, weltDatei } from "./welt";
@@ -19,7 +22,7 @@ import { weltkarte } from "../weltkarte";
 import { uebersicht, type WeltkarteOpts } from "../uebersicht";
 import { hudProfil, hudTitel, hudKarte, hudMenue, menueTafel, ZEICHEN } from "../hud";
 import { wecken } from "../netz";
-import { karteZoom, rundeKarte, karteFolgen, rahmenTasten, taschenTafel, questTafel, baldTafel, stilTab, seitenTab, skillTafel, ladenTafel, RKnopf } from "../rahmen";
+import { karteZoom, rundeKarte, karteFolgen, rahmenTasten, taschenTafel, questTafel, baldTafel, stilTab, seitenTab, skillTafel, ladenTafel, RKnopf, rbild } from "../rahmen";
 import { leisteAufbauen, leisteOnline, boegenAufbauen, kartenBogen, rechteLeiste } from "../welt3d/oberflaeche";
 import { LAEDEN } from "../../../shared/laden";
 import { LAEDEN as LAEDEN_ECHT, LadenId, ladenOffen as ladenOffenB } from "../../../shared/laeden";
@@ -219,7 +222,7 @@ function regionBetreten(s: WeltKern, id: string, ux: number, uy: number, b: numb
 /** Die Übersichtskarte öffnen: Regionen aus dem Weltindex (gesperrte sind dort schon entfernt), die eigene Stelle läuft mit */
 function karteZeigen(s: WeltKern) {
   const idx = (s as unknown as { index?: { chunkFelder: number; regionen: Record<string, { region: { id: string; name: string; ursprung: number[]; chunks: number[] } }> } }).index; if (!idx) return;
-  uebersicht({ daten: WELT.daten, stand: WELT.stand, chunkFelder: idx.chunkFelder || 32, karte: (idx as unknown as { karte?: WeltkarteOpts["karte"] }).karte, symbolNamen: { ...SPIEL_SYMBOL_NAMEN, ...LADEN_SYMBOL_NAMEN, ...((idx as unknown as { kartensymbole?: Record<string, string> }).kartensymbole || {}) }, symbolBild: WELT.bild + "img/karte/symbole/", regionen: Object.values(idx.regionen).map((r) => ({ ...r.region, symbole: ((w) => [...w, ...SPIEL_SYMBOLE.filter((q) => q.region === r.region.id), ...ladenSymbole(w).filter((q) => { const C = idx.chunkFelder || 32, u = r.region.ursprung, c = r.region.chunks; return q.x >= u[0] * C && q.x < (u[0] + c[0]) * C && q.y >= u[1] * C && q.y < (u[1] + c[1]) * C; })]) /* Läden nach der Fläche der Region (ihre Kennung aus WELTKAMPF passt nicht immer zum Weltindex) */((r as unknown as { symbole?: { s: string; x: number; y: number }[] }).symbole || []) })).filter((R) => !WELT.gesperrteRegionen.includes(R.id) && !(R as { ebene?: string }).ebene),
+  uebersicht({ daten: WELT.daten, stand: WELT.stand, chunkFelder: idx.chunkFelder || 32, karte: (idx as unknown as { karte?: WeltkarteOpts["karte"] }).karte, symbolNamen: { ...SPIEL_SYMBOL_NAMEN, ...STEIN_SYMBOL_NAMEN, ...LADEN_SYMBOL_NAMEN, ...((idx as unknown as { kartensymbole?: Record<string, string> }).kartensymbole || {}) }, symbolBild: WELT.bild + "img/karte/symbole/", regionen: Object.values(idx.regionen).map((r) => ({ ...r.region, symbole: ((w) => [...w, ...SPIEL_SYMBOLE.filter((q) => q.region === r.region.id), ...[...ladenSymbole(w), ...steinSymbole()].filter((q) => { const C = idx.chunkFelder || 32, u = r.region.ursprung, c = r.region.chunks; return q.x >= u[0] * C && q.x < (u[0] + c[0]) * C && q.y >= u[1] * C && q.y < (u[1] + c[1]) * C; })]) /* Läden nach der Fläche der Region (ihre Kennung aus WELTKAMPF passt nicht immer zum Weltindex) */((r as unknown as { symbole?: { s: string; x: number; y: number }[] }).symbole || []) })).filter((R) => !WELT.gesperrteRegionen.includes(R.id) && !(R as { ebene?: string }).ebene),
     ich: () => (s.ort ? { x: s.ort.x, y: s.ort.y } : null), hier: () => s.hier, namen: ORTSNAMEN });
 }
 
@@ -253,6 +256,18 @@ addEventListener("ez-wegstein", (e) => { const m = (e as CustomEvent).detail as 
   (document.querySelector("#ez-konto .tafel .schliessen") as HTMLElement | null)?.click();
   chatSystem((m as { reisekarte?: boolean }).reisekarte ? `Die Reisekarte bringt dich nach ${m.name || "Hause"} – der freie Sprung für heute ist verbraucht.` : `Du reibst den Wegstein … er bringt dich nach ${m.name || "Hause"}. (${m.ladungen ?? 0} Ladung${m.ladungen === 1 ? "" : "en"} übrig)`);
   const x = m.x, y = m.y, ms = s.teleportAbreise(); setTimeout(() => w.springen!(x, y), Math.max(0, ms - 250)); });
+/** Etappe 1: Reise-Schmuck (Amulett der Wacht) – wie der Wegstein: der Server hat geprüft, eine Ladung genommen und die Stelle gesetzt */
+addEventListener("ez-schmuck", (e) => { const m = (e as CustomEvent).detail as { ok?: boolean; text?: string; name?: string; x?: number; y?: number; rest?: number; g?: string };
+  if (!m.ok || typeof m.x !== "number" || typeof m.y !== "number") { chatSystem(m.text || "Der Schmuck bleibt still."); return; }
+  const s = zuFreundS, w = s as unknown as { springen?: (x: number, y: number) => void } | null; if (!s || !w || !w.springen) return;
+  (document.querySelector("#ez-konto .tafel .schliessen") as HTMLElement | null)?.click();
+  chatSystem(`Du reibst das Amulett … es bringt dich nach ${m.name || "Hause"}. (${m.rest ?? 0} Ladung${m.rest === 1 ? "" : "en"} übrig)`);
+  const x = m.x, y = m.y, ms = s.teleportAbreise(); setTimeout(() => w.springen!(x, y), Math.max(0, ms - 250)); });
+/** Admin-Welt: Teleport aus dem Filmmenü – der Server hat geprüft und die Stelle gesetzt; Lichtsäule und Sprung wie beim Wegstein */
+addEventListener("ez-admin-teleport", (e) => { const m = (e as CustomEvent).detail as { ok?: boolean; text?: string; name?: string; x?: number; y?: number };
+  if (!m.ok || typeof m.x !== "number" || typeof m.y !== "number") { chatSystem(m.text || "Teleport geht nicht."); return; }
+  const s = zuFreundS, w = s as unknown as { springen?: (x: number, y: number) => void } | null; if (!s || !w || !w.springen) return;
+  chatSystem(`Teleport: ${m.name || "Ziel"}`); const x = m.x, y = m.y, ms = s.teleportAbreise(); setTimeout(() => w.springen!(x, y), Math.max(0, ms - 250)); });
 /* Fähre (#49): kurze Überfahrt (Blende mit Text), dann springt der Held ans andere Ufer – die Stelle hat der Server schon gesetzt */
 addEventListener("ez-faehre", (e) => { const m = (e as CustomEvent).detail as { ok?: boolean; text?: string; von?: string; nach?: string; x?: number; y?: number; dauer?: number };
   if (!m.ok || typeof m.x !== "number" || typeof m.y !== "number") { chatSystem(m.text || "Die Fähre legt nicht ab."); return; }
@@ -262,6 +277,14 @@ addEventListener("ez-faehre", (e) => { const m = (e as CustomEvent).detail as { 
   b.style.cssText = "position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(10,18,28,.0);color:#e8eef5;font:600 20px/1.4 system-ui,sans-serif;transition:background .6s;pointer-events:none";
   document.body.appendChild(b); requestAnimationFrame(() => { b.style.background = "rgba(10,18,28,.92)"; });
   setTimeout(() => w.springen!(x, y), ms - 400); setTimeout(() => { b.style.background = "rgba(10,18,28,0)"; b.textContent = ""; setTimeout(() => b.remove(), 700); }, ms); });
+/** Etappe 1: runde Knöpfe links unten an der Minikarte (Weltkarte, Sprint; null: entfernen). aria-label "Sprint" hält spielwelt.ts sprintKnopf() aktuell (an/aus). */
+function kartenknopf(id: string, name: string, zeichen: string, taste: string, tat: (() => void) | null): void { const r = document.getElementById("ez-kartenrahmen"); let b = document.getElementById(id) as HTMLButtonElement | null;
+  if (!tat || !r) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement("button"); b.id = id; b.className = "ez-kartenorb"; b.type = "button"; b.setAttribute("aria-label", name); b.title = `${name} (${taste})`; b.innerHTML = rbild(zeichen); r.appendChild(b);
+    b.addEventListener("pointerdown", (e) => e.stopPropagation()); }
+  b.onclick = (e) => { e.stopPropagation(); tat(); }; }
+/** Sammelbuch (kommt mit dem Sammelbuch-System): bis dahin aus; dann nimmt es den Platz des Sprints in der Leiste */
+const SAMMELBUCH_AN = false;
 function menue3D(s: WeltKern) { zuFreundS = s;
     const rucksack = () => { if (!seitenTab("rucksack")) tafel(s, (zu) => taschenTafel("rucksack", s.held, zu, true)); }, ausruestung = () => { if (!seitenTab("ausruestung")) tafel(s, (zu) => taschenTafel("ausruestung", s.held, zu, true)); }; /* mit eigenem Held: Tabs neben der Leiste */
     const knoepfe: RKnopf[] = [{ name: "Karte", zeichen: "karte", taste: "K", tat: () => karteZeigen(s) }, { name: "Sprint", zeichen: "sprint", taste: "Umschalt", tat: () => { const w = s as unknown as { sprint?: () => void }; if (w.sprint) w.sprint(); else chatSystem("Sprinten geht in der 3D-Welt."); } }];
@@ -270,8 +293,12 @@ function menue3D(s: WeltKern) { zuFreundS = s;
       { id: "einstellungen", name: "Einstellungen", zeichen: "einstellungen" as const, tat: () => oeffne("menue", s) }];
     /* seit 25.11.2026: keine Knöpfe mehr an der Minikarte – alle in der rechten Leiste unten rechts (PC, iPad, Handy gleich) */
     const karteKnoepfe = () => { rundeKarte(zoomJetzt, []); kartenBogen([]);
-      rechteLeiste([{ id: "karte", ...knoepfe[0] }, { id: "sprint", ...knoepfe[1] }, ...links]); onlineZeigen(); };
-    karteKnoepfe(); if (!karteMedien) { karteMedien = true; GROSS.addEventListener("change", karteKnoepfe); }
+      /* Etappe 1 (Jagdaufträge): die Weltkarte zieht unter die Minikarte, an ihren Platz in der Leiste kommt der Jagdauftrag */
+      const jagd = jagdAn(); kartenknopf("ez-kartenknopf", "Weltkarte", "karte", "K", jagd ? () => karteZeigen(s) : null); kartenknopf("ez-sprintknopf", "Sprint", "sprint", "Umschalt", jagd ? knoepfe[1].tat : null);
+      /* Etappe 1: Weltkarte und Sprint an der Minikarte; in der Leiste Jagdauftrag und (sobald es das gibt) Sammelbuch */
+      rechteLeiste([...(jagd ? [{ id: "jagd", name: "Jagdauftrag", zeichen: "jagd" as const, tat: () => { seitenTab("jagd"); } }, ...(SAMMELBUCH_AN ? [{ id: "sammelbuch", name: "Sammelbuch", zeichen: "sammelbuch" as const, tat: () => { void sammelbuchFenster(); } }] : [])]
+        : [{ id: "karte", ...knoepfe[0] }, { id: "sprint", ...knoepfe[1] }]), ...links]); onlineZeigen(); };
+    karteKnoepfe(); if (!karteMedien) { karteMedien = true; GROSS.addEventListener("change", karteKnoepfe); addEventListener("ez-etappen", karteKnoepfe); /* Etappen je Welt: Jagd-Knöpfe nach der Nachricht des Servers */ }
     boegenAufbauen(); tastenFuellen(s.held);
     const tasten: Record<string, () => void> = { b: rucksack, i: rucksack, c: ausruestung, p: () => tafel(s, spielerListe), t: () => teleport(s) }; /* #207: das Aussehen ändert man jetzt in Nias Salon (gegen Splitter), nicht mehr frei mit H */
     if (torOffen()) tasten.m = () => oeffne("welt", s); else tasten.m = () => karteZeigen(s);

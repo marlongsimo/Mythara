@@ -23,7 +23,7 @@ console.log("\nPlätze");
   check(B.SAMMEL_SEITEN.every((s) => MONSTER[s.id] && s.plaetze.every((g) => (MONSTER[s.id].drops || []).some((d) => d.wurf.some((w) => w.g === g)))), "jede Seite = ein Gegner, jeder Platz aus seiner Beutetabelle");
   check(B.SAMMEL_SEITEN.some((s) => s.boss), "Bosse haben Seiten");
   check(B.SAMMEL_SEITEN.every((s, i, a) => i === 0 || a[i - 1].stufe <= s.stufe), "Seiten nach Stufe");
-  check(B.SAMMEL_PETS.length === Object.values(PETS).filter((p) => !p.gruender).length, "alle Pets auf der Pet-Seite (ohne Gründer-Pet)");
+  check(B.SAMMEL_PETS.length === Object.values(PETS).length && B.SAMMEL_PETS.includes("splitterfuchs"), "alle Pets auf der Pet-Seite (mit Gründer-Pet)");
   const g0 = B.SAMMEL_SEITEN[0].plaetze[0], fp = B.sammelFortschritt({ drops: [{ g: g0, am: null, anzahl: 0 }], pets: [{ id: "nagbert", am: null }] });
   check(fp.gesamt[0] === 2 && fp.gesamt[1] === alle.length + B.SAMMEL_PETS.length && fp.seiten[B.SAMMEL_SEITEN[0].id][0] === 1 && fp.pets[0] === 1, `Fortschritt ${fp.gesamt[0]}/${fp.gesamt[1]}`); }
 

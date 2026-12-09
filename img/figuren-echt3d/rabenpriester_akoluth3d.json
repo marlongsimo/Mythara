@@ -16,18 +16,6 @@
     "tod",
     "bogen"
    ]
-  },
-  "waffe.speer.einfach": {
-   "art": "starr",
-   "platz": "hand_r",
-   "bewegungen": [
-    "ruhe",
-    "gehen",
-    "laufen",
-    "treffer",
-    "tod",
-    "stich2h"
-   ]
   }
  },
  "aktionen": {
@@ -50,11 +38,6 @@
    "bilder": 6,
    "rate": 6,
    "schleife": true
-  },
-  "stich2h": {
-   "bilder": 8,
-   "rate": 14,
-   "schleife": false
   },
   "tod": {
    "bilder": 8,
