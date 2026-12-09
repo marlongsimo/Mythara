@@ -7,7 +7,7 @@
  */
 import { starte, starkerHeld, QUESTS, QB } from "./questwelt.mjs";
 
-const E = ["ostufer_das_gruene_licht", "grauwacht_der_weg", "grauwacht_die_glocke", "grauwacht_fahnenflucht", "grauwacht_grab_des_hauptmanns"];
+const E = ["ostufer_das_gruene_licht", "grauwacht_der_weg", "grauwacht_die_glocke", "grauwacht_grab_des_hauptmanns"];
 const RUESTUNG = { waffe: "eidschwert_mythisch", brust: "eisenwacht_mythisch", beine: "eisenbeinschienen_mythisch", kopf: "eisenwachthelm_mythisch", nebenhand: "sternenschild_mythisch" };
 const geruestet = (h) => { h.inventar.angelegt = { ...RUESTUNG }; return h; };
 const viel = (g, n) => Array.from({ length: n }, () => g);
