@@ -35,8 +35,8 @@ Stufe = Stufe im neuen Beruf, die zum Benutzen nötig ist. Von/Nach sind begehba
 | 4 | Waldmark | Furtklamm-Seil | Seil | 22 | 6735\|6496 | 6719\|6512 | 16 F | 639 | 623 = 156 s | Furtwache 62 F |
 | 5 | Waldmark | Furtklamm-Sprung | springen | 28 | 6724\|6460 | 6739\|6475 | 15 F | 723 | 708 = 177 s | Fuchsbau 94 F |
 | 6 | Waldmark | Mauerspalt am Ostufer | Mauerspalt | 20 | 6899\|6584 | 6890\|6593 | 9 F | 229 | 220 = 55 s | Räuberoase 56 F |
-| 7 | Smaragdküste | Mauerspalt Kielmund Süd | Mauerspalt | 25 | 6389\|7378 | 6386\|7381 | 3 F | 401 | 398 = 100 s | Orakelhain 72 F |
-| 8 | Smaragdküste | Mauerspalt Kielmund Ost | Mauerspalt | 30 | 6501\|7352 | 6498\|7355 | 3 F | 235 | 232 = 58 s | Lios Hof 39 F |
+| ~~7~~ | Smaragdküste | ~~Mauerspalt Kielmund Süd~~ (entfällt, ersetzt durch Wall-Schlupf, Abschnitt 5a) | Mauerspalt | 25 | 6389\|7378 | 6386\|7381 | 3 F | 401 | 398 = 100 s | Orakelhain 72 F |
+| ~~8~~ | Smaragdküste | ~~Mauerspalt Kielmund Ost~~ (entfällt, ersetzt durch Wall-Schlupf, Abschnitt 5a) | Mauerspalt | 30 | 6501\|7352 | 6498\|7355 | 3 F | 235 | 232 = 58 s | Lios Hof 39 F |
 | 9 | Smaragdküste | Südfluss-Furt Kieselbank | Baumstamm | 32 | 6751\|7553 | 6761\|7563 | 10 F | 442 | 432 = 108 s | Schwarze Mühle 17 F |
 | 10 | Smaragdküste | Südfluss-Seil | Seil | 38 | 6779\|7664 | 6795\|7680 | 16 F | 670 | 654 = 164 s | Krabbenhütte 10 F |
 | 11 | Fahle Weiten | Fjord bei Josts Turm | schwimmen | 30 | 6664\|5567 | 6638\|5593 | 26 F | 448 | 422 = 106 s | Trollbrücke 55 F |
@@ -99,6 +99,30 @@ Das Gelände der Waldmark ist offen (kein Fels, keine Klippe). Das Skript findet
 4. **Wallgraben** der Alten Wachruine (6320\|6232): Mauerlücke (Stufe 10).
 
 Aufwand bei Welt: je Stelle ½ bis 1 Tag. Erst nach Freigabe des Beruf-Kerns bauen.
+
+## 5a. Wall-Schlupfe (Plan der Welt vom 09.12., `doku/welt/waelle/abkuerzungen.json`)
+
+Welt umgibt 11 Orte mit Wällen (Tore offen). Die Wälle erzeugen genau die Hindernisse, die der Waldmark fehlten. 15 Stellen mit mindestens 40 Schritten Ersparnis, Radius 1,5 F, Stufe je Ort gestaffelt (Weidenhain 5, Graufurt 15, Haferstedt 20, Kielmund 25, Hügelgrund 30, Grauwacht 35, Steinhag 40, Rotlehm 50). Sie ersetzen Nr. 7 und 8 und kommen zu den 26 übrigen hinzu (**41 Stellen**). Waldmark hat keine (ein Tor), Glutbrunn und Rotbucht noch keine.
+
+| Id | Ort | Art | Stufe | Von x\|y | Nach x\|y | Lücke | Weg ohne (Schritte) |
+|---|---|---|---:|---|---|---|---:|
+| wall_grauwacht_1 | Grauwacht | schlupf | 35 | 6670.5\|5701 | 6670.5\|5695 | 6 F | 62 |
+| wall_grauwacht_2 | Grauwacht | schlupf | 38 | 6730.5\|5801 | 6730.5\|5807 | 6 F | 56 |
+| wall_kielmund_1 | Kielmund | schlupf | 25 | 6398.5\|7270 | 6398.5\|7264 | 6 F | 83 |
+| wall_kielmund_2 | Kielmund | schlupf | 28 | 6497\|7350.5 | 6503\|7350.5 | 6 F | 56 |
+| wall_haferstedt_1 | Haferstedt | luecke | 20 | 6220.5\|6917 | 6220.5\|6911 | 6 F | 177 |
+| wall_haferstedt_2 | Haferstedt | luecke | 23 | 6258\|6926.5 | 6264\|6926.5 | 6 F | 106 |
+| wall_haferstedt_3 | Haferstedt | luecke | 27 | 6172\|7022.5 | 6166\|7022.5 | 6 F | 90 |
+| wall_steinhag_1 | Steinhag | schlupf | 40 | 6968.5\|5947 | 6968.5\|5953 | 6 F | 100 |
+| wall_steinhag_2 | Steinhag | schlupf | 43 | 7014.5\|5947 | 7014.5\|5953 | 6 F | 90 |
+| wall_huegelgrund_1 | Hügelgrund | luecke | 30 | 6175.5\|5756 | 6175.5\|5750 | 6 F | 149 |
+| wall_huegelgrund_2 | Hügelgrund | luecke | 33 | 6199\|5770.5 | 6205\|5770.5 | 6 F | 86 |
+| wall_rotlehm_1 | Rotlehm | schlupf | 50 | 6775.5\|7294 | 6775.5\|7288 | 6 F | 101 |
+| wall_weidenhain_1 | Weidenhain | luecke | 5 | 6481.5\|6739 | 6481.5\|6745 | 6 F | 84 |
+| wall_weidenhain_2 | Weidenhain | luecke | 8 | 6484.5\|6662 | 6484.5\|6656 | 6 F | 111 |
+| wall_graufurt_1 | Graufurt | schlupf | 15 | 6687.5\|6568 | 6687.5\|6574 | 6 F | 73 |
+
+Gegenprüfung gegen Questfiguren und Questorte (Abstand der Enden): Wall-Schlupfe sind passiv und lassen Quests unberührt. Nur **wall_haferstedt_3** liegt 12–14 F von den Leuchtfeuer-Schritten (Linse, Feuer): verlegen oder streichen. Alle anderen sind 25–60 F von Figuren entfernt (in Orten stehen Quest-Figuren an den Toren), das genügt; die Regel „45 F“ gilt nur außerhalb von Orten. Weidenhain 1 liegt 44 F am Wasser-auf-die-Mühle-Schritt: ok.
 
 ## 6. Was jede Rolle bauen muss
 
