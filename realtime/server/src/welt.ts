@@ -411,7 +411,8 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
     else if (e.t === "dialogzu") gespraechEnde(s.nutzer);
     else if (e.t === "handel") handelNachricht(H.sb, s, e as Record<string, unknown>); /* #65: Handel zwischen Spielern (handel.ts) */
     else if (e.t === "abholen") { /* #77: „Okay“ im Abschlussfenster – der Server bucht den Lohn genau einmal */
-      if (s.gast) return; const r = await abholen(H.sb, s.nutzer, String((e as { id?: unknown }).id || "").slice(0, KENNUNG_MAX), { x: s.wx, y: s.wy }, String((e as { wahl?: unknown }).wahl || "").slice(0, 40)); /* #146: { t: "abholen", id, wahl: g } */
+      if (s.gast) return; const aid = String((e as { id?: unknown }).id || "").slice(0, KENNUNG_MAX), aq = questDef(aid), am = aq && aq.ankunft; /* Hotfix 09.12.: mit Ankunft (Ankerholm → Waldmark) fällt, was nicht in den Rucksack passt, an der Ankunftsstelle zu Boden – sonst läge es unerreichbar auf der Insel */
+      const r = await abholen(H.sb, s.nutzer, aid, am ? { x: am.x, y: am.y } : { x: s.wx, y: s.wy }, String((e as { wahl?: unknown }).wahl || "").slice(0, 40)); /* #146: { t: "abholen", id, wahl: g } */
       if (r.fehler) senden(s, { t: "chat", kanal: "system", text: r.fehler, zeit: jetzt }); senden(s, { t: "abgeholt", ...r });
       { const q = r.abgeholt ? questDef(r.abgeholt) : undefined, A = q && q.ankunft; /* #190: nach dem Abholen an einen festen Punkt (Ankerholm → Waldmark; Bildwechsel im Browser) */
         if (A && !r.schon) { alleStop(s); teleportZiel(H, s.nutzer, A.x, A.y, A.region); s.wx = A.x; s.wy = A.y; senden(s, { t: "zurueck", x: A.x, y: A.y, ...(A.text ? { text: A.text } : {}) }); } } }
