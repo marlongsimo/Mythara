@@ -26,7 +26,10 @@ function keinText(t) {
   return !/[A-Za-zÄÖÜäöüß]{3}/.test(k) || /^</.test(t) || /^disabled /.test(t) || /\b(vec[234]|uniform|varying|float|#include|gl_|node werkzeug)\b/.test(t) || /Bilder\/s \{1\}/.test(t) || /^Erstes Bild:/.test(t) || /(totalEmissive|transformed|diffuseColor|#include)|^\.[\w-]+,|^(MYTHARA)$|^(noch keiner|Gerät: \{1\}|Vollbild möglich|nicht möglich: orientation)/.test(t) || /^(voll s-|ifeld voll ez-ziehgeist|i)$/.test(t) || /BEUTE_TABELLE|fehlt in der json|passt nicht aufs Skelett/.test(t);
 }
 /** Gibt Map<text, Datei> zurück */
+/* lockere Prüfung für Quest-Dateien: fast jedes Textliteral dort ist Anzeigetext (auch kurze Zeilen ohne typische Wörter, Ortszeilen „A · B“) */
+export function locker(t) { const x = t.trim(); return x.length >= 4 && /[A-Za-zäöüÄÖÜ]{3}/.test(x) && /\s|[äöüß]/.test(x) && !/^[a-z0-9_ ,.:;#\/{}()\[\]-]+$/.test(x) && !/^(import|export|phase|nur)\b/.test(x) && !/px (Georgia|Cinzel|Inter)/.test(x) && !/\b(const|function|return)\b/.test(x); }
 export function sammeln(dateien, wurzel, eigenschaften = null) {
+  const lockerDatei = (f) => /\/quest[^/]*\.ts$/.test(f) && !/entwuerfe/.test(f);
   const aus = new Map(); const rel = (f) => f.slice(wurzel.length);
   for (const f of dateien) {
     const q = readFileSync(f, "utf8");
@@ -37,11 +40,11 @@ export function sammeln(dateien, wurzel, eigenschaften = null) {
       if (ts.isTemplateExpression(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
         let s = "", i = 0; if (ts.isNoSubstitutionTemplateLiteral(n)) s = n.text; else { s = n.head.text; for (const sp of n.templateSpans) { s += "\u0001" + sp.literal.text; } }
         let k = 0; const mitPlatz = s.replace(/\u0001/g, () => "{" + (++k) + "}");
-        if (/<[a-zA-Z/]/.test(s)) ausHtml(mitPlatz, ein); else if (deutschAussehend(mitPlatz.replace(/\{\d+\}/g, "x"))) ein(mitPlatz);
+        if (/<[a-zA-Z/]/.test(s)) ausHtml(mitPlatz, ein); else if (deutschAussehend(mitPlatz.replace(/\{\d+\}/g, "x")) || (lockerDatei(f) && locker(mitPlatz))) ein(mitPlatz);
         if (ts.isTemplateExpression(n)) for (const sp of n.templateSpans) besuche(sp.expression); return;
       }
       if (eigenschaften && ts.isPropertyAssignment(n) && n.name && (ts.isIdentifier(n.name) || ts.isStringLiteral(n.name)) && eigenschaften.has(n.name.text) && ts.isStringLiteral(n.initializer) && /[A-Za-zÄÖÜäöü]{2}/.test(n.initializer.text) && !/^[a-z0-9_.\/-]+$/.test(n.initializer.text)) ein(n.initializer.text);
-      if (ts.isStringLiteral(n)) { const t = n.text; if (/<[a-zA-Z]/.test(t)) ausHtml(t, ein); else if (deutschAussehend(t)) ein(t); }
+      if (ts.isStringLiteral(n)) { const t = n.text; if (/<[a-zA-Z]/.test(t)) ausHtml(t, ein); else if (deutschAussehend(t) || (lockerDatei(f) && locker(t))) ein(t); }
       ts.forEachChild(n, besuche);
     };
     besuche(sf);

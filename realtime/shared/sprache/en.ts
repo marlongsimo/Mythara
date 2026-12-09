@@ -16,6 +16,7 @@ import q5 from "./en/q5.json";
 import q6 from "./en/q6.json";
 import q7 from "./en/q7.json";
 import q8 from "./en/q8.json";
+import q9 from "./en/q9.json";
 import laufzeit from "./en/laufzeit.json";
 import neu from "./en/neu.json";
 
@@ -124,4 +125,4 @@ const HAND: Record<string, string> = {
 /** Alle englischen Texte. ui*.json: Oberfläche (Client); weitere Bereiche folgen */
 /** Texte, die erst zur Laufzeit zusammengesetzt werden (nicht im Quelltext zu finden): vom Waisen-Test ausgenommen */
 export const LAUFZEIT: Record<string, string> = laufzeit;
-export const EN: Record<string, string> = { ...ui1, ...ui2, ...ui3, ...ui4, ...dat1, ...dat2, ...dat3, ...dat4, ...dat5, ...q1, ...q2, ...q3, ...q4, ...q5, ...q6, ...q7, ...q8, ...LAUFZEIT, ...neu, ...HAND };
+export const EN: Record<string, string> = { ...ui1, ...ui2, ...ui3, ...ui4, ...dat1, ...dat2, ...dat3, ...dat4, ...dat5, ...q1, ...q2, ...q3, ...q4, ...q5, ...q6, ...q7, ...q8, ...q9, ...LAUFZEIT, ...neu, ...HAND };

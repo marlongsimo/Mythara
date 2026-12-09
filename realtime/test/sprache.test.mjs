@@ -37,6 +37,7 @@ if (process.argv.includes("--offen-schreiben")) {
   console.log(`sprache-offen.txt: ${o.length} Zeilen`); process.exit(0);
 }
 const offen = new Set(existsSync(offenDatei) ? readFileSync(offenDatei, "utf8").split("\n").filter((z) => z && !z.startsWith("#")).map((z) => z.replace(/\\n/g, "\n")) : []);
+if (process.env.FEHLENDE) { writeFileSync(process.env.FEHLENDE, JSON.stringify([...gefunden].filter(([de]) => !EN[de] && !offen.has(de)).map(([de, datei]) => ({ de, datei })))); } /* Hilfe für Übersetzer: Liste der fehlenden Texte */
 const fehler = [];
 const ph = (x) => (x.match(/\{[\w:]+\}/g) || []).sort().join(",");
 for (const [de, f] of gefunden) if (!EN[de] && !offen.has(de)) fehler.push(`fehlt Englisch: „${de}“ (${f})`);
