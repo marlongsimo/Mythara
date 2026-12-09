@@ -677,3 +677,26 @@ Grundlage ist der Plan von Welt: `doku/welt/lagerplan/` auf dem Zweig claude/myt
 - **Anrede:** Alle Figuren duzen den Spieler.
 - **Umbenannt, um doppelte Namen zu vermeiden:** Wache Ewald (Furt), Hauer Tilo, Karawanenmeister Amir Weit, Wachmann Berno, Zunftwächter Gero, Gesche (Kombüse), Anke Hering, Hafenmeisterin Ilka Bergh.
 - **Quest umbenannt:** „Wasser auf die Mühle“ heißt jetzt „Das Wehr“.
+
+## Beute der Skilling-Bosse, Etappe 2 (Nutzer 09.12.2026, „Ja perfekt“)
+Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke als Boss-Beute gibt es nicht. Es gilt die Regel mit höchstens drei Würfen. In die Tabellen kommen nur Gegenstände, die es schon gibt. Die Chancen sind Vorschläge, die Integration mit den übrigen Bossen abgleicht.
+
+**Kranker Kernbaum (Magie)**
+- Immer: stamm_kernbaum 4–8.
+- Primär: gängige Stämme (Eibe, Eiche, Tanne, Moorweide), 5–15.
+- Sekundär: Mondkurzbogen oder Sternenszepter (selten), je 1:64. Dazu Kernbaum- und Eibenstämme sowie Waldsteinbarren in größerer Menge.
+- Tertiär:
+  - Waldmagier-Robe und -Rock je 1:128
+  - Waldgottstab 1:200
+  - Kernsetzling 1:400
+  - magierkapuze_legendaer und magierrobe_legendaer je 1:400
+
+**Steinbohrer (Fernkampf)**
+- Immer: erz_splittereisen 3–6.
+- Primär: gängige Erze und Barren (Kupfer, Waldstein, Eisen, Glockenbronze), 5–15.
+- Sekundär: Mondlangbogen oder Sterndorn (selten), je 1:64. Dazu Splittereisen- und Eisenbarren sowie Waldsteinerz in größerer Menge.
+- Tertiär:
+  - Bergmann-Jacke und -Hose je 1:128
+  - Steingolembogen 1:200
+  - Mini-Steinbohrer 1:400
+  - jaegerkapuze_legendaer und jaegerwams_legendaer je 1:400
