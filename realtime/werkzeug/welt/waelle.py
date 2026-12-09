@@ -63,9 +63,39 @@ WAND = [(r['x0'] + o['x'], r['y0'] + o['y']) for r in REG.values() for o in r['o
 PFAD = set('ekpd')
 WASSER = set(c for c, a in ARTEN.items() if not a.get('begehbar', True) and ('wasser' in str(a.get('name', '')).lower() or 'fluss' in str(a.get('name', '')).lower() or 'see' in str(a.get('name', '')).lower()))
 wasser_n = 0
-D_GEAENDERT = []
+D_GEAENDERT = []; WEGGEKAPPT = []
 TEIL = {'Sandstein': ('wall_sandstein_', 'torhaus', 'torbogen'), 'Steinmauer': ('wall_grau_', 'torhaus', 'torbogen'), 'Lehmmauer': ('wall_lehm_', 'torhaus', 'torbogen'), 'Planken': ('wall_planken_', 'tor', 'tor')}
 HALB = {'torhaus': 5.15, 'torbogen': 3.1, 'tor': 3.3}   # halbe Breite des Torteils (Torhaus 10 m, Torbogen 6 m, Planken-Tor 6 m)
+def feld_setzen(x, y, ch):
+    n = region_von(x, y)
+    if not n: return
+    r = REG[n]; j, i = int(math.floor(y)) - r['y0'], int(math.floor(x)) - r['x0']
+    z = r['gel'][j]; r['gel'][j] = z[:i] + ch + z[i + 1:]; r['gel_aend'] = True
+def ersatz_zeichen(x, y):
+    from collections import Counter
+    c = Counter(feld(x + dx, y + dy) for dx in range(-3, 4) for dy in range(-3, 4))
+    for ch, _ in c.most_common():
+        if ch and ch not in PFAD and ch not in SPERR: return ch
+    return 'f'
+def wege_pruefen(e, stuecke):
+    """Wege, die eine Wandlinie kreuzen: ab 3 Feldern Breite ein Tor (in waelle.json vermerkt), schmale Pfade (1–2 Felder) werden an der Mauer gekappt (Gelände: Pfad -> Umgebung)."""
+    for (ri, k, a, c) in stuecke:
+        def zelle(u, d): return (u + 0.5, k + d) if ri == 'h' else (k + d, u + 0.5)
+        pf = [u for u in range(int(math.floor(a)), int(math.ceil(c))) if any(feld(*zelle(u, d)) in PFAD for d in (-1.5, -0.5, 0.5, 1.5))]
+        iv = []
+        for u in pf:
+            if iv and u - iv[-1][1] <= 2: iv[-1][1] = u + 1
+            else: iv.append([u, u + 1])
+        for (u0, u1) in iv:
+            w = u1 - u0
+            if w <= 2:     # kleiner Pfad: kappen
+                for u in range(u0 - 1, u1 + 1):
+                    for d in (-2.0, -1.0, 0.0, 1.0):
+                        x, y = zelle(u, d)
+                        if feld(x, y) in PFAD: feld_setzen(x, y, ersatz_zeichen(x, y)); WEGGEKAPPT.append(1)
+            else:
+                m0 = (u0 + u1) / 2; gx, gy = (m0, k) if ri == 'h' else (k, m0)
+                if not any(abs(t['x'] - gx) < 3 and abs(t['y'] - gy) < 3 for t in e['tore']): e['tore'].append({'x': gx, 'y': gy, 'breite': int(math.ceil(w + 1.5)), 'auto': True}); D_GEAENDERT.append(1)
 def teile_ring(e, stuecke, innen):
     pre, t_gross, t_klein = TEIL[e['material']]; planken = e['material'] == 'Planken'
     eck_id = 'wall_planken_ecke' if planken else pre + 'ecke'; ger_id = 'wall_planken_gerade' if planken else pre + 'gerade'
@@ -164,6 +194,7 @@ for e in D:
                 while y <= y1 + 2 and innen(k - 1, y) != innen(k, y): y += 1
                 stuecke.append(('v', k, a, y))
             else: y += 1
+    wege_pruefen(e, stuecke)   # Nutzer 09.12.: Hauptwege bekommen ein Tor, kleine Pfade enden an der Mauer
     if e['material'] in TEIL:   # PR #333: echte 3,3-m-Bauteile (Ecken, Torhaus, Torbogen, Planken-Hafentor)
         n = teile_ring(e, stuecke, innen); gesamt += n
         print(f"  {e['ort']}: {n} Teile ({e['material']}, Bauteile #333), {len(e['tore'])} Tore, {len(e.get('einzuege', []))} Einzüge"); continue
@@ -197,20 +228,21 @@ for e in D:
             if dreh: o['dreh'] = dreh
             r['obj'].append(o); r['aend'] = True
     print(f"  {e['ort']}: {n} Stücke ({e['material']}), {len(e['tore'])} Tore, {len(e.get('einzuege', []))} Einzüge")
-# Bäume, deren Krone eine Palisade verdeckt (Test welt-waldmark, Sichtbarkeit): in Waldmark vor dem Wall (bis 7,5 m südlich) entfernen – der Wall soll zu sehen sein
+# Bäume, deren Krone eine Palisade verdeckt (Test welt-waldmark, Sichtbarkeit): in Waldmark vor dem Wall (bis 10 m südlich) entfernen – der Wall soll zu sehen sein
 BAUMGONE = 0
-for rn in ('waldmark',):
-    r = REG.get(rn)
-    if not r: continue
-    wl = [(r['x0'] + o['x'], r['y0'] + o['y']) for o in r['obj'] if str(o.get('id', '')).startswith('wl_')]
-    keep = []
-    for o in r['obj']:
-        b = BIB.get(o.get('objekt')); wx, wy = r['x0'] + o['x'], r['y0'] + o['y']
-        if b and b.get('kategorie') == 'bewuchs' and not str(o.get('id', '')).startswith('wl_') and any(abs(wx - px) < 6.0 and -0.5 < wy - py < 7.5 for px, py in wl): BAUMGONE += 1; r['aend'] = True; continue
-        keep.append(o)
-    r['obj'] = keep
+wl = [(r['x0'] + o['x'], r['y0'] + o['y']) for r in REG.values() for o in r['obj'] if str(o.get('id', '')).startswith('wl_waldmark')]
+if wl:
+    for r in REG.values():
+        keep = []
+        for o in r['obj']:
+            b = BIB.get(o.get('objekt')); wx, wy = r['x0'] + o['x'], r['y0'] + o['y']
+            if b and b.get('kategorie') == 'bewuchs' and not str(o.get('id', '')).startswith('wl_') and any(abs(wx - px) < 7.0 and -0.5 < wy - py < 10.0 for px, py in wl): BAUMGONE += 1; r['aend'] = True; continue
+            keep.append(o)
+        r['obj'] = keep
 print(f'{BAUMGONE} Bäume vor dem Waldmarker Wall entfernt')
 if D_GEAENDERT: open(os.path.join(W, 'waelle.json'), 'w', encoding='utf8').write(json.dumps(D, ensure_ascii=False, indent=1))
 for r in REG.values():
+    if r.get('gel_aend'): open(os.path.join(r['d'], 'gelaende.txt'), 'w', encoding='utf8').write('\n'.join(r['gel']) + '\n')
+for r in REG.values():
     if r.get('aend'): schreibe_obj(r['d'], r['obj'])
-print(f'{wasser_n} Palisaden-Durchlässe (Wasser)'); print(f'{gesamt} Wallstücke gesetzt, {len(weg)} wegen Gebäuden entfallen: {weg[:12]}')
+print(f'{len(WEGGEKAPPT)} Pfadfelder an der Mauer gekappt'); print(f'{wasser_n} Palisaden-Durchlässe (Wasser)'); print(f'{gesamt} Wallstücke gesetzt, {len(weg)} wegen Gebäuden entfallen: {weg[:12]}')
