@@ -1047,6 +1047,13 @@
     #ez-gespraech .rahmen { position: relative; isolation: isolate; flex: 0 0 84px; height: 84px; background: #8a6a3a; clip-path: polygon(var(--f) 0, calc(100% - var(--f)) 0, 100% var(--f), 100% calc(100% - var(--f)), calc(100% - var(--f)) 100%, var(--f) 100%, 0 calc(100% - var(--f)), 0 var(--f)); } #ez-gespraech .rahmen::before { content: ""; position: absolute; inset: 1.5px; z-index: -1; background: radial-gradient(#3a2c16, #120d08); clip-path: inherit; }
     #ez-gespraech .bild { width: 80px; height: 80px; }
     #ez-gespraech .mitte { justify-items: start; text-align: left; gap: 4px; } #ez-gespraech.ich .mitte { justify-items: end; text-align: right; }
+    /* feste Größe (09.12.): die Höhe setzt dialog.ts (= ausgeklapptes Chatfenster); langer Text in Seiten, Antworten scrollen im Fenster */
+    #ez-gespraech { box-sizing: border-box; } #ez-gespraech .kasten { height: 100%; box-sizing: border-box; overflow: hidden; }
+    #ez-gespraech .mitte { align-self: stretch; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
+    #ez-gespraech .text { flex: 1; min-height: 0; overflow: hidden; }
+    #ez-gespraech .fuss { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; } #ez-gespraech .fuss .seiten { font: 600 11px Inter, sans-serif; font-style: normal; color: #a9946a; }
+    #ez-gespraech.ich .mitte { align-items: stretch; }
+    #ez-gespraech.wahl .kasten { display: flex; flex-direction: column; } #ez-gespraech.wahl .antworten { flex: 1; min-height: 0; overflow-y: auto; align-content: start; }
     #ez-gespraech .name { color: #ffd36a; font: 600 14px Cinzel, Georgia, serif; letter-spacing: .04em; } #ez-gespraech.ich .name { color: #cdb98a; }
     #ez-gespraech .text { color: #f3e3b5; font: 14px/1.4 Inter, sans-serif; max-width: none; }
     #ez-gespraech .weiter { color: #c99a3c; font: 600 11.5px Cinzel, Georgia, serif; letter-spacing: .05em; } #ez-gespraech .weiter::after { content: " ▸"; } #ez-gespraech:hover .weiter { color: #ffe08a; text-shadow: none; }
