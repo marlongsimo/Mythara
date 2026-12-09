@@ -226,6 +226,9 @@ function blockiertFenster(tafel: HTMLElement): void {
     const b = t.closest<HTMLElement>("[data-frei]"); if (b) { blockieren(b.dataset.frei || "", false); zeichnen(); } }; }
 
 /* ---------- Welten: die verfügbaren Welten mit Spielerzahl; wechseln erst 10 s nach dem letzten Kampf. Bisher gibt es nur „Riftmere 1“ (id „beta“). ---------- */
+/** Kein Markieren im Spiel (09.12.): auch wenn irgendwo ein Stil Text markierbar macht, wird das Markieren außerhalb von Eingabefeldern verhindert; Bilder lassen sich nicht ziehen (kein Geisterbild). */
+addEventListener("selectstart", (e) => { const t = e.target as Node | null, el = t && (t.nodeType === 1 ? (t as HTMLElement) : t.parentElement); if (el && el.closest("input, textarea, select, [contenteditable='true'], .tafel.gruppe .code")) return; e.preventDefault(); });
+addEventListener("dragstart", (e) => { const t = e.target as HTMLElement | null; if (t && (t.tagName === "IMG" || t.tagName === "A")) e.preventDefault(); }, true);
 const WELTEN = [{ id: "beta", name: "Riftmere 1" }, { id: "admin", name: "Riftmere Admin" }];
 /* #212: „Riftmere Admin“ (Filmstudio) gibt es nur für Admins: der Server schickt „ez-film-erlaubt“; die echte Welt meldet „ez-welt-id“ */
 let adminErlaubt = false, serverWelt = "";

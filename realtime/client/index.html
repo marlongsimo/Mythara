@@ -1238,6 +1238,10 @@
       background: radial-gradient(circle at 35% 35%, #ffb0a0, #c0281a 55%, #5a0a06); border: 1.5px solid #e8c46a; box-shadow: 0 0 0 1px #000, 0 0 6px rgba(255,80,50,.6); }
     body.welt3d #ez-kartenrahmen .ez-werte .lauf .stein { width: 8px; height: 8px; bottom: -5px; background: radial-gradient(circle at 35% 35%, #fff4b0, #d8a820 55%, #6a4a06); box-shadow: 0 0 0 1px #000, 0 0 6px rgba(255,210,70,.6); }
     body.welt3d #ez-kartenrahmen .ez-werte .zahl { position: absolute; left: 0; right: 0; bottom: 9px; z-index: 1; text-align: center; font: 800 11px Cinzel, Georgia, serif; color: #fff4e0; text-shadow: 0 0 2px #000, 0 0 3px #000, 0 1px 2px #000; }
+    /* Kein Markieren im Spiel (Fehlermeldung 09.12.): langes Drücken oder Ziehen (Bank, Rucksack, Laden, Handel, Dialog, Menüs …) markierte Text. Überall aus – außer Eingabefelder und der Gruppen-Code zum Abschreiben. Auch keine Lupe/Kontextmenü beim langen Drücken (iPhone) und keine Geisterbilder beim Ziehen von Bildern. */
+    html, body, #ez-konto, #ez-konto *, #ez-wahl, #ez-wahl *, #ez-gespraech, #ez-gespraech *, .ez-chat, .ez-chat *, .seitentab, .seitentab *, #ez-herstellen, #ez-herstellen * { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; }
+    input, textarea, select, [contenteditable="true"], #ez-konto input, #ez-konto textarea, #ez-konto select, #ez-wahl input, .ez-chat input, #ez-herstellen input, #ez-konto .tafel.gruppe .code { -webkit-user-select: text !important; user-select: text !important; -webkit-touch-callout: default !important; }
+    img, svg, canvas, a { -webkit-user-drag: none; -webkit-touch-callout: none; }
   </style>
   <a id="ez-heim" href="../" title="Zur Startseite von Mythara">← Mythara <span>Splitterlande · Beta</span></a>
   <div class="ez-kasten" id="ez-dorf-titel">Die Stadt</div><div class="ez-kasten" id="ez-dorf-hilfe"></div><button type="button" id="ez-dorf-knopf" hidden></button>
