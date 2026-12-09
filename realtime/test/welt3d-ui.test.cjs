@@ -20,7 +20,7 @@ const BILD = process.env.BILD || '';
       return { c: [c.left, c.top, c.right, c.bottom], l: [l.left, l.top, l.right, l.bottom], k, namen: [...document.querySelectorAll('#ez-leiste button')].map((x) => x.getAttribute('aria-label')), h: innerHeight, w: innerWidth, rl: (document.getElementById('ez-leiste-r') || document.body).getBoundingClientRect().left }; });
     check(lage.c[0] < 30 && lage.c[1] < 30, `Chat links oben (${lage.c.map(Math.round).join(', ')})`);
     check(lage.namen.join(',') === 'Angriffsstil,Quests,Rucksack,Ausrüstung,Skills', `Leiste: ${lage.namen.join(' · ')}`);
-    /* HUD rechts (Wunsch des Nutzers 01.12., wie OSRS): beide Leisten nebeneinander unten rechts, hochkant */
+    /* HUD rechts (Wunsch des Nutzers 01.12.): beide Leisten nebeneinander unten rechts, hochkant */
     check(lage.l[2] > lage.w * 0.7 && lage.l[2] <= lage.rl + 1 && Math.abs(lage.h - lage.l[3] - 10) < 10 && lage.k.every((q, i) => !i || Math.abs(q[0] - lage.k[0][0]) < 1), `Leiste hochkant fest unten rechts neben der rechten Leiste (Knopf ${Math.round(lage.k[0][2])} px)`);
     /* Chat einklappen: nach oben, die Leiste rückt hoch */
     const zu0 = await p.evaluate(() => document.getElementById('ez-chat').classList.contains('zu'));

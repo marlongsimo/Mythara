@@ -25,7 +25,7 @@ import { SpezialFx3D } from "./spezialfx";
 const HOEHE = 2.0, MODUL: Record<string, string> = { schildwaechter: "held.krieger", bandit_dolch: "gegner.bandit.v003" };
 interface Bild { fl: FigurArt; nm: HTMLElement; lb: HTMLElement; h: number; /** #67 */ id?: number; ar?: ArbeitAnzeige }
 
-/** Wie in OSRS: der Level eines Gegners in der Farbe des Abstands zum eigenen Level – höher: gelb → orange → rot (ab +10), gleich: gelb, niedriger: gelbgrün → grün (ab −10) */
+/** der Level eines Gegners in der Farbe des Abstands zum eigenen Level – höher: gelb → orange → rot (ab +10), gleich: gelb, niedriger: gelbgrün → grün (ab −10) */
 export function levelFarbe(d: number): string { const k = Math.max(-10, Math.min(10, d)); if (k === 0) return "#ffff00";
   if (k > 0) return `rgb(255,${Math.round(255 - 255 * k / 10)},0)`; return `rgb(${Math.round(255 + 255 * k / 10)},255,0)`; }
 export class WeltKampf3D extends WeltKampf {
@@ -111,10 +111,10 @@ export class WeltKampf3D extends WeltKampf {
   protected eigeneHaltung(schild: boolean, _laeuft: boolean) { this.w.schildHoch = schild; }
   /** Der eigene Held: steht er, schaut er zu seinem Gegner (Blick vom Server) */
   protected eigenerBlick(winkel: number): void { if (!this.w.laeuft && this.ichKampfBis > performance.now() && Number.isFinite(winkel)) (this.w.figur as { blick(x: number, z: number): void }).blick(Math.cos(winkel), Math.sin(winkel)); }
-  /** Hitsplat wie in OSRS: roter Fleck mit dem Schaden, blauer Fleck mit 0 (verfehlt oder geblockt); bleibt kurz an der Figur stehen */
+  /** Hitsplat: roter Fleck mit dem Schaden, blauer Fleck mit 0 (verfehlt oder geblockt); bleibt kurz an der Figur stehen */
   protected splat(id: number, n: number): void { const p = this.stelle(id); if (!p) return; const m = this.w.motor, el = document.createElement("div"), jetzt = performance.now();
     el.className = "ez-splat " + (n > 0 ? "rot" : "blau"); el.innerHTML = `<b>${n > 0 ? n : 0}</b>`; document.body.appendChild(el);
-    const alt = (this.splats.get(id) || []).filter((t) => jetzt - t < 1000), versatz = alt.length % 3; alt.push(jetzt); this.splats.set(id, alt);   /* mehrere zugleich: leicht versetzt wie in OSRS */
+    const alt = (this.splats.get(id) || []).filter((t) => jetzt - t < 1000), versatz = alt.length % 3; alt.push(jetzt); this.splats.set(id, alt);   /* mehrere zugleich: leicht versetzt */
     const dx = [0, -0.35, 0.35][versatz], dy = [0, 0.3, 0.3][versatz], y0 = m.hoehe(p.x, p.z) + p.h * 0.62 + dy;
     const lauf = () => { const a = (performance.now() - jetzt) / 1100; if (a >= 1) { el.remove(); return; } el.style.opacity = a > 0.75 ? String(1 - (a - 0.75) / 0.25) : "1"; schildAn(el, m, p.x + dx, y0, p.z); requestAnimationFrame(lauf); }; lauf(); }
   private splats = new Map<number, number[]>(); private ichKampfBis = 0;

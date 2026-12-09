@@ -44,7 +44,7 @@ def laubbaum():
     return "baum-lowpoly-laub"
 
 def eiche():
-    """Baum im Stil der Bäume aus RuneScape-Spielen (Entwurf, eigene Form): breiter Wurzelanlauf, gegabelter Stamm mit sichtbaren Ästen,
+    """Baum im Stil der Bäume klassischer Online-Rollenspiele (Entwurf, eigene Form): breiter Wurzelanlauf, gegabelter Stamm mit sichtbaren Ästen,
     flache, breite Laubplatten (gedrückte Klumpen) in mattem Grün mit dunkler Unterseite, unregelmäßig und etwas schief. Etwa 150 Dreiecke."""
     rnd = random.Random(11); rinde = mat("rinde", "#6e5233")
     bm = bmesh.new(); kegel(bm, 0, 0.55, 0.50, 0.27, 7, 0.2); kegel(bm, 0.55, 2.3, 0.27, 0.15, 7, 0.2)                    # 28: Anlauf + Stamm

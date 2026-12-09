@@ -1,5 +1,5 @@
 /*
- * Riftmere – Service Worker für den Erst-Download (Auftrag 01.12., wie bei OSRS): einmal alles laden, danach aus dem Speicher des Geräts.
+ * Riftmere – Service Worker für den Erst-Download (Auftrag 01.12.): einmal alles laden, danach aus dem Speicher des Geräts.
  * Gebaut nach echtzeit/sw.js, Bereich echtzeit/ (die Seiten dort holen über ihn auch ../img/ und ../vendor/).
  *
  * Versionsliste: echtzeit/download-liste.json (werkzeug/download-liste.mjs beim Bauen) – je Datei Pfad, Größe, Prüfsumme, Gerät.

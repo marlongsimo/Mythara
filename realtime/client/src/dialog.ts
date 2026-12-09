@@ -1,5 +1,5 @@
 /*
- * Mythara – Gespräche mit Questfiguren im Stil der klassischen Chatbox (wie OSRS): unten ein Pergamentkasten, immer eine Aussage auf einmal.
+ * Mythara – Gespräche mit Questfiguren im Stil der klassischen Chatbox: unten ein Pergamentkasten, immer eine Aussage auf einmal.
  * Spricht die Figur, steht ihr Kopfbild links und ihr Name oben; sprichst du, steht dein Bildnis rechts. Darunter „Klicke hier, um fortzufahren“
  * (oder Leertaste). Nach der letzten Aussage: „Wähle eine Antwort“ mit den Antworten als Liste (auch Tasten 1–9) – die gewählte sagt dein Held,
  * dann antwortet die Figur. Privat: der Server schickt Gespräche nur an den, der spricht ({t:"dialog", npc, dialog?, zeilen?, ende?}, welt.ts → „ez-dialog“).

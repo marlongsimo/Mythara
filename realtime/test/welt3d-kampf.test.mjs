@@ -71,7 +71,7 @@ try {
   check(xpSumme() > 0 && XPBUCH.every((x) => x.p_staerke === 0 && x.p_defense === 0 && x.p_fernkampf === 0 && x.p_magie === 0), `Stil „Akkurat“ gilt vom ersten Schlag an: XP nur an Geschick (${xpSumme()}), Stärke und Defense 0`);
   { const d = await anna.evaluate(() => window.__drops); check(d.length > 0 && d.every((x) => x.bilder > 0 && /\+\d/.test(x.text)), `XP-Drops mit Zeichen am oberen Rand (${d.length}, z. B. „${d[0] && d[0].text}“)`); }
   check(XPBUCH.every((x) => x.p_lp > 0 && x.p_geschick > x.p_lp), "Akkurat: 4 XP je Lebenspunkt an Geschick, 1,33 XP an Lebenspunkte");
-  check(blocks > 0 && treffer > 0, `Hitsplats wie in OSRS: rot mit Schaden, blau mit 0 statt „geblockt“ (${treffer} rot, ${blocks} blau)`);
+  check(blocks > 0 && treffer > 0, `Hitsplats: rot mit Schaden, blau mit 0 statt „geblockt“ (${treffer} rot, ${blocks} blau)`);
   { const b = await anna.waitForFunction(() => { const W = window.EZW.welt3d; return W.bodenBild && W.bodenBild.size > 0 ? [...W.bodenBild.keys()].length : 0; }, null, { timeout: 30000, polling: 500 }).then((h) => h.jsonValue()).catch(() => 0);
     check(b > 0, `Beute der Banditen liegt am Boden (Splitter aus dem ersten Wurf, ${b} Stück sichtbar)`); }
   { const lp = await anna.evaluate(() => { const K = window.EZK, ich = K.z.w.find((e) => e[0] === K.z.ich.id); return { text: (document.querySelector("#ez-kartenrahmen .lpzahl") || {}).textContent, soll: ich ? `${Math.round(ich[7])} / ${ich[8]}` : "" }; });

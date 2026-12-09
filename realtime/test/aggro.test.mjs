@@ -1,10 +1,10 @@
 /*
- * Riftmere – Aggro wie in OSRS (Entscheidung des Nutzers 02.12.), ohne Server:
+ * Riftmere – Aggro (Entscheidung des Nutzers 02.12.), ohne Server:
  *  – ein Gegner greift einen Helden in der offenen Welt nur von selbst an, wenn dessen Kampfstufe höchstens doppelt so hoch ist wie die Stufe des Gegners
  *    (Bandit mit Dolch, Stufe 2: Held 4 wird angegriffen, Held 5 nicht)
  *  – aggressiv: false bleibt friedlich; aggroBisLevel gilt zusätzlich (Waldgolem: bis 14); Bosse ausgenommen
  *  – Mooshocker nach „Der stille Rain“ (aggressivNach) greifen weiter unabhängig vom Level an
- * Aufruf: node test/aggro-osrs.test.mjs   (nach node build.mjs)
+ * Aufruf: node test/aggro.test.mjs   (nach node build.mjs)
  */
 import { Sim, MONSTER, KARTEN, FEIN, setzeKarte, kampfwerte, NULL_XP, xpFuer, heldenlevel, startAusruestung, aggroBisStufe, aggroGegen, TICK as T } from "./sim.gebaut.mjs";
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
@@ -33,4 +33,4 @@ check(X4 && X5 && X40, "Testhelden mit Kampfstufe 4, 5 und 40");
   if (T) { const m = probe("mooshocker", X40, "moosrain_wach", "welt_waldmark"), o = probe("mooshocker", X40, undefined, "welt_waldmark");
     check(m && m.an, `Mooshocker nach „Der stille Rain“: greift auch Kampfstufe ${m && m.lv} an`); check(o && !o.an, "Mooshocker ohne den Schalter: friedlich"); }
   else check(false, "Mooshocker in der Waldmark gefunden"); }
-console.log(f ? `\n${f} Fehler` : "\nAggro wie in OSRS: alles in Ordnung"); process.exit(f ? 1 : 0);
+console.log(f ? `\n${f} Fehler` : "\nAggro: alles in Ordnung"); process.exit(f ? 1 : 0);

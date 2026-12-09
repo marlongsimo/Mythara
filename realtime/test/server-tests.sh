@@ -133,7 +133,7 @@ TESTS=(
   bildzeit
   jagd
   sammelbuch
-  aggro-osrs
+  aggro
   gruender
   reise-pause
   schmuck
@@ -185,8 +185,8 @@ TESTS=(
   spezial
   nischenwaffen
   weltzustand
-  osrs-gleiten
-  osrs-takt
+  takt-gleiten
+  spieltakt
   tod-admin-welt
   tod-welten
   gegner-vorbereitet

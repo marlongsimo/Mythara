@@ -1,11 +1,11 @@
 /*
  * Mythara – Kampf- und Progressionsregeln v3 (eigener Held). Eine Quelle für Simulation, Server und Anzeige.
- * Grundlage (23.11.2026): „Kampf-XP & Kampfstile – Grundlagen“, „Nahkampf / Max-Hit – OSRS-basierte Schadensformel“, „Fernkampf – OSRS-basierte Regelübernahme“,
+ * Grundlage (23.11.2026): „Kampf-XP & Kampfstile – Grundlagen“, „Nahkampf / Max-Hit – klassische Schadensformel“, „Fernkampf – klassische Regelübernahme“,
  *   „Magie: Überarbeitung der Kampfstile“.
  *
  * Tick: 1 Tick = 0,5 Sekunden. Jeder Angriff dauert eine ganze Zahl von Ticks und fällt auf einen Tick.
  * Sechs Skills (Level 1–100), alle mit derselben Riftmere-Kurve (XP_KURVE, feste Tabelle: Level 2 = 71, Level 10 = 981, Level 99 = 11.079.266, Level 100 = 12.232.486).
- * Trefferwurf (OSRS-Rechnung, seit 23.11.2026): Zufall(0, Angriffswurf) gegen Zufall(0, Verteidigungswurf des Ziels für diese Angriffsart); Treffer nur, wenn der Angriffswurf strikt höher ist.
+ * Trefferwurf (Wurf-Rechnung, seit 23.11.2026): Zufall(0, Angriffswurf) gegen Zufall(0, Verteidigungswurf des Ziels für diese Angriffsart); Treffer nur, wenn der Angriffswurf strikt höher ist.
  *   Jeder Wurf = effektives Level × (Ausrüstungsbonus + 64); effektives Level = Level + Stilbonus + 8 (Helden) bzw. Level + 9 (Gegner).
  * Schadenswurf (bleibt Mythara): ganzzahlig 1 … Max Hit.
  * Nahkampf – 4 Stile:  Angriffswurf = (Geschick + Stilbonus + 8) × (Geschick-Bonus der Ausrüstung + 64);  Max Hit = ⌊0,5 + (Stärke + Stilbonus + 8) × (W + 64) ÷ 640⌋ (mind. 1), W = Summe aller Stärkeboni der Ausrüstung.
@@ -17,10 +17,10 @@
  * Lebenspunkte: Startlevel 10 (feste Start-XP dazu); 1,33 XP je tatsächlich verursachtem Schadenspunkt (jeder Stil); Max-LP = LP-Level (Start 10).
  * Defense: bekommt XP nur noch über die Stile (kein XP mehr je Block). Die Stilboni auf Defense zählen für die Verteidigung gegen Nah- und Fernkampf.
  * Verteidigung: Nahkampf und Fernkampf = (Defense + Stilbonus + 8) × (Rüstungsbonus + 64); Magie = (⌊0,7 × Magie⌋ + ⌊0,3 × (Defense + Stilbonus + 8)⌋) × (Magie-Rüstungsbonus + 64).
- *   Metallrüstung senkt wie in OSRS den Fernkampf- und Magie-Angriff (negative Boni).
+ *   Metallrüstung senkt den Fernkampf- und Magie-Angriff (negative Boni).
  * XP werden intern mit Nachkommastellen geführt (Rest je Skill), gebucht werden ganze XP.
- * Heldenlevel (wie das Combat Level in OSRS, ohne Prayer) = ⌊0,25 × (Defense + Lebenspunkte) + max(0,325 × (Geschick + Stärke), 0,325 × (Fernkampf + ⌊Fernkampf ÷ 2⌋), 0,325 × (Magie + ⌊Magie ÷ 2⌋))⌋. Erholung: 1 LP je 100 Game-Ticks (50 s), immer (LP_REGEN_TICKS).
- * Gegner wie OSRS-Monster (config.ts MonsterDef.v2): Level der Kampfart, Defense, Magie, optional Angriffs- und Stärkebonus, Verteidigungsboni je Angriffsart, Ticks.
+ * Heldenlevel (wie das Combat Level, ohne Prayer) = ⌊0,25 × (Defense + Lebenspunkte) + max(0,325 × (Geschick + Stärke), 0,325 × (Fernkampf + ⌊Fernkampf ÷ 2⌋), 0,325 × (Magie + ⌊Magie ÷ 2⌋))⌋. Erholung: 1 LP je 100 Game-Ticks (50 s), immer (LP_REGEN_TICKS).
+ * Gegner wie Monster (config.ts MonsterDef.v2): Level der Kampfart, Defense, Magie, optional Angriffs- und Stärkebonus, Verteidigungsboni je Angriffsart, Ticks.
  */
 import type { SpezialId } from "./spezial";
 import { sonderVon } from "./schmuck";
@@ -91,7 +91,7 @@ export const LP_START_LEVEL = 10;
 export const xpEffektiv = (xp: number, skill?: Skill): number => (skill === "lp" ? (xp || 0) + xpFuer(LP_START_LEVEL) : xp || 0);
 /** Skilllevel aus XP (1–100) */
 export function levelAus(xp: number, skill?: Skill): number { xp = xpEffektiv(xp, skill); let L = 1; while (L < SKILL_MAX && xp >= xpFuer(L + 1, skill)) L++; return L; }
-/** Heldenlevel wie das Combat Level in OSRS (Attack = Geschick, Strength = Stärke, Hitpoints = Lebenspunkte; Prayer gibt es nicht = 0) */
+/** Heldenlevel wie das Combat Level (Attack = Geschick, Strength = Stärke, Hitpoints = Lebenspunkte; Prayer gibt es nicht = 0) */
 export const heldenlevel = (x: SkillXp): number => { const L = (k: Skill) => levelAus(x[k] || 0, k), f = L("fernkampf"), m = L("magie");
   return Math.floor(0.25 * (L("defense") + L("lp")) + Math.max(0.325 * (L("geschick") + L("staerke")), 0.325 * (f + Math.floor(f / 2)), 0.325 * (m + Math.floor(m / 2)))); };
 /** Max-LP = Lebenspunkte-Level (Start Level 10 = 10 LP, Level 99 = 99 LP) */
@@ -100,10 +100,10 @@ export const maxLp = (lpXp: number): number => levelAus(lpXp || 0, "lp");
 export const FAEUSTE: WaffenWerte = { art: "nah", ticks: 2, reich: NAH_REICH, geschick: 0, staerke: 0 };
 /** Gültiger Stil-Index für eine Kampfart (sonst der Standard 1) */
 export const stilIndex = (s: number | undefined, art: Art = "nah"): number => (typeof s === "number" && Number.isInteger(s) && s >= 0 && s < STILE[art].length ? s : 1);
-/** Max Hit nach der OSRS-Grundformel: ⌊0,5 + (Level + Stilbonus + 8) × (Ausrüstungsbonus + 64) ÷ 640⌋, mindestens 1.
+/** Max Hit nach der Grundformel: ⌊0,5 + (Level + Stilbonus + 8) × (Ausrüstungsbonus + 64) ÷ 640⌋, mindestens 1.
  *  Magie (vereinfacht, grund = 0): effektive Magie = Magie-Level + Stilbonus, ohne die +8. */
 export const maxHit = (level: number, stilbonus: number, ausruestung: number, grund = 8): number => Math.max(1, Math.floor(0.5 + (level + stilbonus + grund) * (ausruestung + 64) / 640));
-/** OSRS-Wurfwert (Angriff oder Verteidigung): effektives Level × (Bonus + 64), nie unter 0 */
+/** Wurfwert (Angriff oder Verteidigung): effektives Level × (Bonus + 64), nie unter 0 */
 export const wurfWert = (effLevel: number, bonus: number): number => Math.max(0, effLevel) * Math.max(0, bonus + 64);
 export const maxHitMagie = (level: number, stilbonus: number, magieStaerke: number): number => maxHit(level, stilbonus, magieStaerke, 0);
 
@@ -126,11 +126,11 @@ export function kampfwerte(x: SkillXp, angelegt: Partial<Record<Platz, string>>,
   const sets = aktiveSets(Object.values(angelegt));
   for (const S0 of sets) if (S0.bonus) { for (const k of ["geschick", "staerke", "fernAngriff", "fernStaerke", "genau", "magieStaerke"] as const) aus[k] += S0.bonus[k] || 0; magieSchaden += S0.bonus.magieSchaden || 0; }
   magieSchaden += extra.magieSchaden || 0; /* #176: Splittersicht */
-  /* OSRS: Verteidigungswurf = effektives Defense-Level × (Bonus + 64); gegen Magie zählt 70 % Magie-Level und 30 % effektive Defense */
+  /* Verteidigungswurf = effektives Defense-Level × (Bonus + 64); gegen Magie zählt 70 % Magie-Level und 30 % effektive Defense */
   const effDef = lv.defense + p("defense") + 8;
   const abwehr: Record<Art, number> = { nah: wurfWert(effDef, ab.nah), fern: wurfWert(effDef, ab.fern), magie: wurfWert(Math.floor(0.7 * lv.magie) + Math.floor(0.3 * effDef), ab.magie) };
   const angriff: Record<Art, number> = { nah: 0, fern: 0, magie: 0 }; let schaden: [number, number]; const plus = 0, ticks = Math.max(1, W.ticks + (S.ticks || 0)), reich = W.reich + (S.reich || 0);
-  /* OSRS: Angriffswurf = (Level + Stilbonus + 8) × (Angriffsbonus + 64) */
+  /* Angriffswurf = (Level + Stilbonus + 8) × (Angriffsbonus + 64) */
   if (W.art === "nah") { angriff.nah = wurfWert(lv.geschick + p("geschick") + 8, aus.geschick); schaden = [1, maxHit(lv.staerke, p("staerke"), aus.staerke)]; }
   else if (W.art === "fern") { angriff.fern = wurfWert(lv.fernkampf + p("fernkampf") + 8, aus.fernAngriff); schaden = [1, maxHit(lv.fernkampf, p("fernkampf"), aus.fernStaerke)]; }
   else { angriff.magie = wurfWert(lv.magie + p("magie") + 8, aus.genau); schaden = [1, Math.round(maxHitMagie(lv.magie, p("magie"), aus.magieStaerke) * (1 + magieSchaden / 100))]; /* #160: % Magieschaden auf den Max Hit (gerundet, damit +2 % schon ab Max Hit 25 zählen) */ }
@@ -149,13 +149,13 @@ export function skillXpPruefen(v: unknown): SkillXp { const o = (v || {}) as Par
 /** Trefferchance bei stetigen Würfen (Anzeige und Balancing): A gegen V */
 export const trefferChance = (a: number, v: number): number => (a <= 0 ? 0 : v <= 0 ? 1 : a >= v ? 1 - v / (2 * a) : a / (2 * v));
 
-/** Gegner nach den OSRS-Regeln für Monster: eine Kampfart (Nahkampf, Fernkampf oder Magie) mit den Skill-Leveln dafür
+/** Gegner nach den Regeln für Monster: eine Kampfart (Nahkampf, Fernkampf oder Magie) mit den Skill-Leveln dafür
  *  – Nahkampf: Geschick und Stärke, Fernkampf: Fernkampf, Magie: Magie –, ein Defense-Level und Verteidigungsboni gegen alle drei Angriffsarten.
- *  Wie in OSRS: effektives Level = Level + 9 (Monster haben keinen Stil), Wurf = effektives Level × (Bonus + 64); gegen Magie verteidigt das Magie-Level.
+ *  effektives Level = Level + 9 (Monster haben keinen Stil), Wurf = effektives Level × (Bonus + 64); gegen Magie verteidigt das Magie-Level.
  *  Skills fehlen = Level 1, Angriffs- und Stärkebonus fehlen = 0. Lebenspunkte stehen eigens am Gegner (MonsterDef.lp). */
 export interface GegnerV3 { geschick?: number; staerke?: number; fernkampf?: number; magie?: number; defense?: number; /** Angriffsbonus (Trefferwurf) und Stärkebonus (Max Hit) */ angriffBonus?: number; staerkeBonus?: number;
   /** Angriffstakt in Ticks */ ticks: number; /** Verteidigungsboni je Angriffsart */ abwehr: Record<Art, number> }
-/** #175 Boss-Regeln: Stufe eines Gegners aus seinen Werten – wie das Heldenlevel (Combat Level in OSRS), die Lebenspunkte zählen wie das LP-Level.
+/** #175 Boss-Regeln: Stufe eines Gegners aus seinen Werten – wie das Heldenlevel (Combat Level), die Lebenspunkte zählen wie das LP-Level.
  *  Ein Held mit allen Skills auf 100 hat etwa 115; Bosse dürfen weit darüber liegen (viel Leben, hohe Einzelwerte) – besiegbar über ihre Schwäche und Mechanik. */
 export const gegnerStufe = (v: GegnerV3, lp: number): number => { const L = (n?: number) => Math.max(1, n || 1), f = L(v.fernkampf), m = L(v.magie);
   return Math.floor(0.25 * (L(v.defense) + Math.max(1, lp)) + Math.max(0.325 * (L(v.geschick) + L(v.staerke)), 0.325 * (f + Math.floor(f / 2)), 0.325 * (m + Math.floor(m / 2)))); };

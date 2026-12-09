@@ -27,7 +27,7 @@ addEventListener("ez-handel", (e) => { const m = (e as CustomEvent).detail as { 
   else if (m.tat === "offen") { stand = { mit: m.mit, stufe: m.stufe, ich: m.ich, er: m.er, freiIch: m.freiIch, freiEr: m.freiEr }; anfragenVon.delete(m.mit); fensterZeigen(); }
   else if (m.tat === "zu" || m.tat === "fertig") { stand = null; fensterZu(); } });
 
-/* ───── Handelsfenster (#71, Vorbild OSRS, Wunsch des Nutzers 01.12.) ─────
+/* ───── Handelsfenster (#71, Wunsch des Nutzers 01.12.) ─────
  * Schritt 1: links dein Angebot, rechts das des anderen (je mit Wert in Splittern), dazwischen freie Plätze, Annehmen/Ablehnen und der Stand.
  * Dein Rucksack ist das normale Seitenfenster – gesperrt geöffnet, solange gehandelt wird (rahmen.ts rucksackUebernehmen): antippen bietet 1 Stück an
  * (Stapel und Splitter: Menge wählen), lange drücken/Rechtsklick: 1 · 5 · 10 · Alle · Anzahl …; im eigenen Angebot antippen nimmt zurück.

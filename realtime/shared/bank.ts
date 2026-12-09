@@ -1,6 +1,6 @@
 /*
  * Mythara – die Bank (seit 24.11.2026): ein Konto je Held, überall dasselbe – in der Bank der Waldmark (zwei Schalter) und am Bankschalter in Weidenhain.
- * Wie in OSRS: Bankmitarbeiter antippen → Gespräch („Ich möchte auf mein Konto zugreifen“) oder lange drücken → „Bank“; den Schalter antippen → gleich die Bank.
+ * Bankmitarbeiter antippen → Gespräch („Ich möchte auf mein Konto zugreifen“) oder lange drücken → „Bank“; den Schalter antippen → gleich die Bank.
  * Im Bankfenster stapelt alles (auch Waffen und Rüstung). Der Server rechnet allein (server/src/inventar.ts): Nähe zum Schalter, Platz, Mengen.
  * Gespeichert wird die Bank im Inventar des Helden (rpg_held.inventar, Feld „bank“) – dieselbe Spalte und Funktion wie der Rucksack, keine neue Tabelle.
  * Stellen: Weltfelder. Die Schalter stehen in den Weltdaten (welt/regionen/waldmark|weidenhain/spiel.json, Interaktionen „bankschalter…“);
@@ -9,7 +9,7 @@
 
 /** So viele verschiedene Gegenstände fasst ein Bankkonto */
 export const BANK_PLAETZE = 200;
-/** Reiter der Bank (wie in OSRS): höchstens so viele; ein leerer Reiter verschwindet, die folgenden rücken auf */
+/** Reiter der Bank: höchstens so viele; ein leerer Reiter verschwindet, die folgenden rücken auf */
 export const BANK_REITER = 9;
 /** Höchstmenge je Gegenstand in der Bank */
 export const BANK_MAX = 2_147_483_647;
@@ -62,7 +62,7 @@ BANKIERS.push({ id: "kielmund_hafenbank", name: "Tjalda Münz", titel: "Bankmita
 BANKIERS.push({ id: "steinhag_zunftbank", name: "Barbara Schlägel", titel: "Bankmitarbeiterin", ort: "waldmark", modell: "npc.bankmitarbeiterin", x: 7065, y: 5912.6, blick: [0, 1],
   schalter: "steinhag_zunftbank_bankschalter", bank: "Zunftbank von Steinhag" });
 
-/** Gespräch (wie in OSRS): Gruß, dann drei Antworten */
+/** Gespräch: Gruß, dann drei Antworten */
 export const BANK_GRUSS = "Guten Tag. Wie kann ich dir helfen?";
 export const BANK_ANTWORTEN = [
   { id: "konto", text: "Ich möchte auf mein Bankkonto zugreifen." },
