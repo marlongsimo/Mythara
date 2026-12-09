@@ -662,3 +662,4 @@ Grundlage ist der Plan von Welt: `doku/welt/lagerplan/` auf dem Zweig claude/myt
 - **Datenschutz:** Schriften liefern wir selbst aus, kein Google Fonts. Kein TikTok-Pixel und keine Cookies von Dritten. Die Herkunft wird nur anonym über `?q=` gezählt.
 - **Werbetexte:** nicht „ohne Download“ und nicht „im Browser“. Stattdessen: „Ein MMORPG. Kostenlos. Am PC und am Handy.“
 - **Keine Fremdnamen** (Nutzer 09.12.): Alle Verweise auf fremde Spiele verschwinden aus Repo, Spiel, Wiki und Doku und werden durch eigene Begriffe ersetzt. Der Takt heißt „Spieltakt“, die Umgebungsvariable SPIELTAKT. Umsetzung: Integration, als ein PR.
+- **Figuren antippen** (Nutzer 09.12., ersetzt 28.11.): Kurzes Tippen oder Klicken auf einen NPC heißt hinlaufen und sprechen. Langes Drücken oder Rechtsklick öffnet das Aktionsmenü. Dazu kommen einmalige Tipps für Einsteiger (Rucksack, Bank, Handel, Wegstein, Kampfstile).
