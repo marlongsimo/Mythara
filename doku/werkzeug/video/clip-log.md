@@ -23,11 +23,11 @@ Stand 09.12.2026. Pro Clip: Name, Thema/Kategorie, Hook, Frage/CTA, Länge, Stat
 ## Tagebuch (neues Format ab 09.12.)
 | Nr. | Thema | Frage am Ende | Status |
 |---|---|---|---|
-| 1 | Vorher/Nachher Gegnermodell (bandit3d 34.431 → bandit_baukasten3d 1.729 Dreiecke, gemessen) | „Welches gefällt euch besser?“ | in Arbeit |
-| 2 | So entsteht ein Boss (Grumhold: Modell, Bewegung, Kampf) | „Welcher Boss soll als Nächstes kommen?“ | in Arbeit |
-| 3 | „Mein Spiel hatte 7 Sackgassen“ (Einsteigerinsel) | „Was nervt euch am meisten in MMOs?“ | offen: Material fehlt (welche Sackgassen?) |
-| 4 | „Eine Stadt für Gnome“ (Splitterstadt) | „Wie soll die Stadt heißen?“ | offen: Stadt/Karte nicht im Repo gefunden |
-| 5 | 1 Mensch, 1 MMO (Zusammenschnitt) | „Würdet ihr das spielen?“ | in Arbeit |
+| 1 | Vorher/Nachher Gegnermodell (bandit3d 34.431 → bandit_baukasten3d 1.729 Dreiecke, gemessen) | „Welches gefällt euch besser?“ | geliefert (tagebuch-tb1, 18 s) |
+| 2 | So entsteht ein Boss (Grumhold: Modell, Bewegung, Kampf) | „Welcher Boss soll als Nächstes kommen?“ | geliefert (tagebuch-tb2, 29 s) |
+| 3 | „Mein Spiel hatte 7 Sackgassen“ (Einsteigerinsel) | „Was nervt euch am meisten in MMOs?“ | geliefert (tagebuch-tb4, 33 s; Material: F1–F7 aus #311/#301/#306/#308, Ankerholm-Orte aus quest_ankerholm.ts) |
+| 4 | „Eine Stadt für Gnome“ (Splitterstadt) | „Wie soll die Stadt heißen?“ | geliefert (tagebuch-tb5, 23 s; Plan aus Zweig claude/mythara-world-pipeline-z4ynx5, Modelle img/objekte3d/splitterstadt; als Plan erzählt, nicht spielbar) |
+| 5 | 1 Mensch, 1 MMO (Zusammenschnitt) | „Würdet ihr das spielen?“ | geliefert (tagebuch-tb3, 22 s) |
 
 ## Ideen für Kategorie Tagebuch (noch nicht verwendet)
 Wache und Filmmodus zeigen, Modellvergleich weiterer Gegner (held.mann 235.691 → 18.893 Dreiecke mobil), Beute-Würfe erklären (ohne Zahlen), Fehlersuche mit Humor.
