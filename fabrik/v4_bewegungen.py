@@ -386,6 +386,16 @@ BEWEGUNGEN += [
         K(0.70, armR=(44, -8, 0), ellR=(80, 0), handR=(0, 0, 20), armL=(38, -8, 0), ellL=(92, 0), handL=(0, 0, 20)),
         K(1.40, armR=(40, -6, 0), ellR=(88, 0), handR=(0, 0, -15), armL=(40, -6, 0), ellL=(88, 0), handL=(0, 0, -15)),
     ]),
+    # Schneiderei (Big Update, Wunsch des Nutzers 09.12.): nähen – die linke Hand hält den Stoff vor dem Bauch, die rechte sticht die Nadel hinein
+    # und zieht den Faden in einem langen Bogen nach rechts oben heraus, dann zurück zum nächsten Stich; Blick auf die Hände
+    ("werk_naehen", 1.6, True, None, [
+        K(0.00, ruecken=(12, 0, 0), kopf=(26, 0, 4), waffeL=(0.11, -0.29, -0.18, -1.0, -0.2, 0.1), faustL=0.75, waffeR=(-0.05, -0.30, -0.14, 0.2, -0.3, -0.9), faustR=0.9),
+        K(0.30, waffeR=(-0.01, -0.31, -0.20, 0.2, -0.3, -0.9)),
+        K(0.55, waffeR=(-0.10, -0.30, -0.10, -0.3, -0.2, 0.9), kopf=(22, 0, -2)),
+        K(0.90, waffeR=(-0.32, -0.26, 0.10, -0.6, 0.0, 0.8), kopf=(14, 0, -14), ruecken=(9, 0, -5)),
+        K(1.15, waffeR=(-0.28, -0.27, 0.05, -0.6, 0.0, 0.8)),
+        K(1.60, ruecken=(12, 0, 0), kopf=(26, 0, 4), waffeR=(-0.05, -0.30, -0.14, 0.2, -0.3, -0.9)),
+    ]),
     # Angeln: auswerfen (über die Schulter zurück, nach vorn), warten (Schleife), einholen
     ("angeln", 2.5, False, None, [
         K(0.00, waffeR=(-0.24, -0.26, -0.10, 0, -0.5, 0.86), faustR=1, **NULL),
