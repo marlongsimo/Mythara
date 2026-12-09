@@ -38,7 +38,8 @@ const WERK: Record<WerkTat, { clips: string[]; werkzeug: string; /** Teil in der
   haemmern: { clips: ["werk_hammer", "angriff"], werkzeug: HAMMER },
   weben: { clips: ["werk_weben", "trinken"], werkzeug: "" },              // Hände vor dem Körper
   schnitzen: { clips: ["werk_schnitzen", "stich"], werkzeug: "" },
-  fuegen: { clips: ["werk_fuegen", "trinken"], werkzeug: "" },            // zusammenfügen, nähen
+  fuegen: { clips: ["werk_fuegen", "trinken"], werkzeug: "" },            // zusammenfügen
+  naehen: { clips: ["werk_naehen", "werk_fuegen", "trinken"], werkzeug: "" }, // Schneiderei (Figuren: werk_naehen; bis dahin werk_fuegen)
   /* #221: im Rucksack – eigene Bewegungen von Figuren („schnitzen“: Messer und Werkstück, „bogen_spannen“), bis dahin vorhandene */
   messer: { clips: ["schnitzen", "werk_schnitzen", "stich"], werkzeug: MESSER_MODELL, links: "werkstueck.stamm" }, /* Figuren 2a4b5a89a: immer derselbe Stamm */
   spannen: { clips: ["bogen_spannen", "werk_fuegen", "trinken"], werkzeug: "" },
