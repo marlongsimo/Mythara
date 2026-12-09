@@ -102,23 +102,6 @@
   "luecke": 6
  },
  {
-  "id": "wall_haferstedt_3",
-  "ort": "Haferstedt",
-  "art": "luecke",
-  "von": [
-   6172,
-   7022.5
-  ],
-  "nach": [
-   6166,
-   7022.5
-  ],
-  "radius": 1.5,
-  "stufe": 27,
-  "fussweg_schritte": 90,
-  "luecke": 6
- },
- {
   "id": "wall_steinhag_1",
   "ort": "Steinhag",
   "art": "schlupf",

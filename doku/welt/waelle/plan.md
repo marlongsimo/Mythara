@@ -119,3 +119,4 @@ Leistung: ein Ring von 450 m = 225 Stücke × 50 Dreiecke ≈ 11 000 Dreiecke je
 - **Glutbrunn, Rotbucht: noch keine Stelle** (Ring wird erst um die Sammelstellen gezogen).
 - Verworfen: Kielmund Süd (Ende nicht begehbar), Steinhag SW (spart 20), Rotlehm Süd (spart 32).
 - Kielmund-Stellen ersetzen Nr. 7 und 8 in Big Updates Liste.
+- Gestrichen auf Rückmeldung Big Update: `wall_haferstedt_3` (12–14 Felder an Linse und Feuer von „Das Leuchtfeuer“). Bleiben 14 Stellen; Glutbrunn (Stufe 45) und Rotbucht (Stufe 55) werden nachgeliefert.
