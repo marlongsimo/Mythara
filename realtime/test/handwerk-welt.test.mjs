@@ -45,7 +45,7 @@ try {
   check(Array.isArray(anna.pflanzen) && anna.pflanzen.length === 0, "Beim Anmelden: Stand der Pflanzen (alle voll)");
   await bei(anna, WERKBANK, 6); check(/näher/.test((await mach(anna, "bogensehne")).text || ""), "Zu weit weg: „Geh näher an die Werkbank.“");
   await bei(anna, SCHNEIDERTISCH); check(/Schneiderei 10/.test((await mach(anna, "leder_weich")).text || ""), "Weiches Leder mit Level 1 am Schneidertisch: „… brauchst du Schneiderei 10.“");
-  await bei(anna, WERKBANK); check(/näher an den Schneidertisch/.test((await mach(anna, "garn")).text || ""), "Garn gibt es nicht mehr an der Werkbank: „Geh näher an den Schneidertisch.“");
+  await bei(anna, WERKBANK, -2.5); check(/näher an den Schneidertisch/.test((await mach(anna, "garn")).text || ""), "Garn gibt es nicht mehr an der Werkbank: „Geh näher an den Schneidertisch.“");
   await bei(ben, SCHNEIDERTISCH); check(/fehlt/.test((await mach(ben, "garn")).text || ""), "Ohne Hanf: „Dir fehlt: 1 × Hanf.“");
   check((await mach(anna, "gibtsnicht")).text === "Dieses Rezept gibt es nicht.", "Unbekanntes Rezept abgelehnt");
   { const t = await mach(anna, "jagdbogen"); check(t.tat === "nein" && t.text !== "Dieses Rezept gibt es nicht.", `Trainingsbogen: das Rezept gibt es (#221, Werkbank ab Handwerk 1) – hier nur nicht machbar („${t.text}“)`); }
