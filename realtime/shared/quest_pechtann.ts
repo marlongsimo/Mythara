@@ -123,7 +123,7 @@ export const QUEST_PECHTANN_HARZEIMER: QuestDef = {
     },
   },
   glueckwunsch: "Acht Eimer Harz! Das gibt Pech bis zum Frühjahr.",
-  belohnungText: "Belohnung: Holzfällerei 800 XP, Handwerk 400 XP, 150 Splitter",
-  belohnung: { berufe: { holzfaellerei: 800, handwerk: 400 }, splitter: 150 },
+  belohnungText: "Belohnung: Holzfällerei 800 XP, Holzkunst 400 XP, 150 Splitter",
+  belohnung: { berufe: { holzfaellerei: 800, holzkunst: 400 }, splitter: 150 },
   punkte: 1,
 };

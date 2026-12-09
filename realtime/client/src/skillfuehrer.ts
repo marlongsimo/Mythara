@@ -29,7 +29,8 @@ function reiter(k: string): [string, Zeile[]][] {
   const an = (f: (r: Rezept) => boolean) => nachLevel(REZEPTE.filter((r) => !r.quest && f(r)).map(rezeptZeile)), roh = ["Sehne und Garn", "Leder", "Stoff"];
   if (k === "schmieden") return [["Barren", an((r) => r.station === "esse")], ["Schmieden", an((r) => r.station === "amboss")]];
   if (k === "kraeuterkunde") return [["Kräuter", Object.values(KRAEUTER).map((a) => ({ level: a.level, g: a.ertrag, name: a.name, text: `${a.xp} XP je Kraut · mit der Hand` }))], ["Brauen", an((r) => r.beruf === "kraeuterkunde")]]; /* #133 */
-  if (k === "handwerk") return [["Rohstoffe", an((r) => roh.includes(r.gruppe))], ["Werkbank", an((r) => (r.station === "werkbank" || r.station === "hand") && !roh.includes(r.gruppe))]];
+  if (k === "holzkunst") return [["Rohstoffe", an((r) => berufAn(r.station) === "holzkunst" && roh.includes(r.gruppe))], ["Werkbank", an((r) => berufAn(r.station) === "holzkunst" && !roh.includes(r.gruppe))]];
+  if (k === "schneiderei") return [["Rohstoffe", an((r) => berufAn(r.station) === "schneiderei" && roh.includes(r.gruppe))], ["Schneidertisch", an((r) => berufAn(r.station) === "schneiderei" && !roh.includes(r.gruppe))]];
   if (k === "fischen") return [["Fische", nachLevel(Object.values(FISCHE).filter((f) => !f.quest).map((f) => ({ level: f.level, g: f.ertrag, name: f.name, text: `${f.xp} XP je Fisch · mit ${nameVon(f.werkzeug || "")}${f.koeder ? " und " + nameVon(f.koeder) : ""}` })))],
     ["Geräte", FISCH_GERAETE.map((w) => ({ level: w.level, g: w.g, name: nameVon(w.g), text: w.level > 1 ? "Für Fische, die nicht an die Angel gehen" : "Das erste Gerät" }))]];
   if (k === "kochen") return [["Rezepte", an((r) => berufAn(r.station) === "kochen")]];

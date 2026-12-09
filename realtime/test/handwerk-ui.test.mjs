@@ -67,14 +67,14 @@ try {
     const zwei = await anna.waitForFunction(() => { const i = JSON.parse(localStorage.getItem("ez_inventar") || "{}"); return (i.rucksack || []).filter((g) => g === "bogensehne").length === 2; }, null, { timeout: 30000 }).then(() => true).catch(() => false);
     check(zwei, "Zwei Bogensehnen im Rucksack");
     const banner = await anna.waitForFunction(() => { const b = document.getElementById("ez-stufe"); return b ? b.textContent : false; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null);
-    check(banner === "Du hast Handwerk Stufe 21 erreicht!", `Aufstieg: Banner oben „${banner}“`);
+    check(banner === "Du hast Holzkunst Stufe 21 erreicht!", `Aufstieg: Banner oben „${banner}“`);
     if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "stufe-banner.png" }); }
   await anna.click('#ez-leiste [data-l="skills"]'); await anna.waitForTimeout(400);
-  { const b = await anna.$$eval("[data-beruf]", (l) => l.map((x) => x.dataset.beruf).join(",")); check(b === "holzfaellerei,bergbau,schmieden,handwerk,splitterbinden,fischen,kochen,kraeuterkunde", `Skill-Tab: Berufe aus shared/berufe.ts (${b})`); if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "skills-tab.png" }); }
-  await anna.click('[data-beruf="handwerk"]'); check(await anna.evaluate(() => /Handwerk/.test(document.querySelector("#ez-skillstab .sfuss")?.textContent || "") && !!document.querySelector('#ez-skillstab .skachel.an[data-beruf="handwerk"]')), "Beruf kurz antippen: XP-Leiste unten (Name, Level, XP)");
-  await anna.click('[data-beruf="handwerk"]', { button: "right" }); await anna.click('.ez-aktionen button:has-text("Skillbuch öffnen")'); /* lange drücken / Rechtsklick: Skillbuch */
+  { const b = await anna.$$eval("[data-beruf]", (l) => l.map((x) => x.dataset.beruf).join(",")); check(b === "holzfaellerei,bergbau,schmieden,holzkunst,schneiderei,splitterbinden,fischen,kochen,kraeuterkunde", `Skill-Tab: Berufe aus shared/berufe.ts (${b})`); if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "skills-tab.png" }); }
+  await anna.click('[data-beruf="holzkunst"]'); check(await anna.evaluate(() => /Holzkunst/.test(document.querySelector("#ez-skillstab .sfuss")?.textContent || "") && !!document.querySelector('#ez-skillstab .skachel.an[data-beruf="holzkunst"]')), "Beruf kurz antippen: XP-Leiste unten (Name, Level, XP)");
+  await anna.click('[data-beruf="holzkunst"]', { button: "right" }); await anna.click('.ez-aktionen button:has-text("Skillbuch öffnen")'); /* lange drücken / Rechtsklick: Skillbuch */
   const fu = await anna.waitForSelector("#ez-konto .tafel.fuehrer", { timeout: 5000 }).then(() => true).catch(() => false);
-  check(fu && (await anna.$$eval("#ez-konto .fuehrer [data-fr]", (b) => b.map((x) => x.textContent).join(","))) === "Rohstoffe,Werkbank,Info", "Skill-Übersicht Handwerk: Reiter Rohstoffe, Werkbank, Info");
+  check(fu && (await anna.$$eval("#ez-konto .fuehrer [data-fr]", (b) => b.map((x) => x.textContent).join(","))) === "Rohstoffe,Werkbank,Info", "Skill-Übersicht Holzkunst: Reiter Rohstoffe, Werkbank, Info");
   if (fu) { const z = await anna.$$eval("#ez-konto .fuehrer li", (l) => l.length); check(z === 15, `Rohstoffe (ohne Gesammeltes, mit der Sehne von Hand #221): ${z} Zeilen mit Level und Bild`); if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "fuehrer.png" }); await anna.click('#ez-konto [data-t="zu"]'); }
   await anna.click('#ez-leiste [data-l="skills"]').catch(() => {}); await anna.waitForTimeout(300); if (!(await anna.$('[data-beruf="schmieden"]'))) { await anna.click('#ez-leiste [data-l="skills"]'); await anna.waitForTimeout(300); }
   await anna.click('[data-beruf="schmieden"]', { button: "right" }); await anna.click('.ez-aktionen button:has-text("Skillbuch öffnen")'); const fs = await anna.waitForSelector("#ez-konto .tafel.fuehrer", { timeout: 5000 }).then(() => true).catch(() => false);

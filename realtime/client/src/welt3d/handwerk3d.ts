@@ -56,7 +56,7 @@ export function imRucksack(g: string): number { const i = inventar(); let n = 0;
 const sorteDa = (z: { g: string[]; n: number }) => Math.max(...z.g.map(imRucksack));
 /** Wie oft das Rezept mit dem Rucksack geht */
 export const wieOft = (r: Rezept): number => Math.min(...r.zutaten.map((z) => Math.floor(sorteDa(z) / z.n)));
-/** Beruf und Level dieser Werkstatt (Esse und Amboss: Schmieden, sonst Handwerk – shared/berufe.ts) */
+/** Beruf und Level dieser Werkstatt (Esse und Amboss: Schmieden, Werkbank: Holzkunst, Schneidertisch: Schneiderei, sonst … – shared/berufe.ts) */
 const handLevel = (st: StationId) => skillStand((inventar().berufe || {})[berufAn(st)] || 0).L;
 
 const KOCHEN_ST = new Set(["feuer", "backofen", "herd", "kessel", "brunnen"]), momentName = (st: string | null) => (st === "bindestein" ? "Resonanz" : st && KOCHEN_ST.has(st) ? "Garpunkt" : "Glut");
@@ -66,10 +66,10 @@ export class HandwerkWelt {
   constructor(private u: Umgebung) { addEventListener("ez-handwerk", (e) => this.nachricht((e as CustomEvent).detail)); }
   private get figur(): Werkzeugfigur | null { const f = this.u.figur as Partial<Werkzeugfigur> | null; return f && typeof f.beilHieb === "function" ? (f as Werkzeugfigur) : null; }
   private async werkbankLaden(S: Werkstatt) { this.laedt.add(S.id);
-    try { const g = await gltfLader().loadAsync("../img/objekte3d/skilling/handwerk/werkbank.glb"), o = g.scene, box = new THREE.Box3().setFromObject(o), s = box.getSize(new THREE.Vector3());
+    try { const g = await gltfLader().loadAsync(S.station === "schneidertisch" ? "../img/objekte3d/skilling/handwerk/schneidertisch.glb" : "../img/objekte3d/skilling/handwerk/werkbank.glb"), o = g.scene, box = new THREE.Box3().setFromObject(o), s = box.getSize(new THREE.Vector3());
       o.scale.setScalar(1.6 / Math.max(0.01, s.x, s.z)); o.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
       o.position.set(S.x, this.u.motor.hoehe(S.x, S.y), S.y); this.u.motor.szene.add(o); this.baenke.set(S.id, o);
-    } catch (e) { console.warn("Handwerk: Werkbank fehlt", e); } }
+    } catch (e) { console.warn("Handwerk: Werkbank oder Schneidertisch fehlt", e); } }
   private nachricht(m: { tat: string; rezept?: string; station?: StationId; name?: string; xp?: number; beruf?: string; glut?: boolean; gespart?: boolean; rest?: number; aufstieg?: number; grund?: string; text?: string; ms?: number }) {
     const f = this.figur, st = m.station || this.station, S = st && st !== "hand" ? STATIONEN[st] : null;
     if (m.tat === "start") { this.aktiv = m.rezept || null; this.station = m.station || null; const r = m.rezept ? rezept(m.rezept) : null; if (r) this.werkLos(r);
@@ -77,7 +77,7 @@ export class HandwerkWelt {
     else if (m.tat === "fertig") { const lad = (m as { ladungen?: number; stueck?: number }); if (typeof lad.ladungen === "number") chatSystem(`Der Stein summt: ${lad.stueck && lad.stueck > 1 ? `Resonanz! ${lad.stueck} Ladungen` : "eine Ladung"} – jetzt ${lad.ladungen}.`);
       else if ((m as { verbrannt?: boolean }).verbrannt) chatSystem(m.beruf === "kraeuterkunde" ? `Der Sud ist trüb geworden – ${m.name || "nichts"}. Das nächste wird besser.` : `Zu lange auf dem Feuer – ${m.name || "es"}. Das nächste wird besser.`);
       else chatSystem(`Du ${this.station && KOCHEN_ST.has(this.station) ? (this.station === "brunnen" ? "schöpfst" : "kochst") : "stellst"} ${m.name || "etwas"}${this.station && KOCHEN_ST.has(this.station) ? "" : " her"}${m.glut ? ` – ${momentName(this.station)}! ${m.gespart ? "Eine Zutat gespart, " : ""}50 % mehr XP.` : "."}`); const b = m.beruf || "handwerk"; berufDrop(b, m.xp || 0);
-      if (m.aufstieg) chatSystem(`Glückwunsch! ${BERUF_NAME[b] || "Handwerk"} ist jetzt Level ${m.aufstieg}.`); /* Banner oben: skills.ts stufenPruefen */ }
+      if (m.aufstieg) chatSystem(`Glückwunsch! ${BERUF_NAME[b] || "Beruf"} ist jetzt Level ${m.aufstieg}.`); /* Banner oben: skills.ts stufenPruefen */ }
     else if (m.tat === "glut") { this.glutBis = performance.now() + (m.ms || 1500); this.hinweis(this.station === "bindestein" ? "Resonanz! Schnell den Stein antippen" : this.station && KOCHEN_ST.has(this.station) ? "Garpunkt! Schnell antippen – es gelingt sicher" : "Glut! Schnell die Werkstatt antippen", m.ms || 1500); }
     else if (m.tat === "stop") { this.aktiv = null; this.glutBis = 0; this.werkHalt(); if (f) f.beilWeg();
       if (m.grund === "voll") chatSystem("Dein Rucksack ist voll."); else if (m.grund === "zutaten") chatSystem("Dir sind die Zutaten ausgegangen."); else if (m.grund === "werkzeug") chatSystem(this.station === "bindestein" ? "Ohne Wegstein im Rucksack geht es nicht weiter." : "Ohne Hammer im Rucksack geht es nicht weiter."); }
@@ -124,7 +124,7 @@ export class HandwerkWelt {
       return `<button type="button" class="ding ${!offen ? "zu" : n > 0 && !ohne ? "kann" : "fehlt"}" data-r="${r.id}" title="${esc(G.name)} – Level ${r.level}" aria-label="${esc(G.name)}">${bild(ergBild(r))}<span class="lv">${r.level}</span></button>`; };
     const nurName = nur && GEGENSTAENDE[nur] ? GEGENSTAENDE[nur].name : "";
     /* #221: Werkbank mit Reitern (Rohstoffe, Bögen, Armbrüste, Stäbe, Leder, Stoff, Aufträge) statt einer langen Liste */
-    const reiter = st === "werkbank" && !nur ? KATEGORIEN.filter((k) => rs.some((r) => katVon(r) === k)) : [];
+    const reiter = (st === "werkbank" || st === "schneidertisch") && !nur ? KATEGORIEN.filter((k) => rs.some((r) => katVon(r) === k)) : [];
     if (!reiter.includes(werkbankReiter)) werkbankReiter = reiter[0] || ""; const kat = werkbankReiter;
     const f = tafelZeigen("handwerk", `<div class="skopf"><img class="skillbild" src="../${B.symbolKlein}" alt="" width="40" height="40"><div><h2>${S.name}</h2><small>${nurName ? `${esc(nurName)} benutzen · ` : ""}${S.tun} · ${B.name} Level ${L}${ohne ? ` · <b style="color:#e07a6a">ohne ${esc(GEGENSTAENDE[ohne].name)}</b>` : ""}</small></div></div><div class="zier"></div>
       ${reiter.length > 1 ? `<div class="wreiter" role="tablist">${reiter.map((k) => `<button type="button" role="tab" data-kat="${k}" class="${k === kat ? "an" : ""}" aria-selected="${k === kat}">${k}</button>`).join("")}</div>` : ""}
@@ -159,7 +159,7 @@ export class HandwerkWelt {
       mehr: [{ text: "Untersuchen", sym: "🔍", tat: () => chatSystem(`${S.name}: hier wird ${S.tun === "Werken" ? "gewerkt" : S.tun === "Schmelzen" ? "geschmolzen" : S.tun === "Binden" ? "Kraft in Steine gebunden" : "geschmiedet"} (${rezepteAn(S.id).filter((r) => !r.quest).length} Rezepte).`) }] }; }
   /** Wo die Werkstätten stehen (Antippen am Bildschirm) */
   punkte(): { x: number; y: number; h: number }[] { return WERKSTAETTEN.filter((S) => Math.hypot(S.x - this.u.ort.x, S.y - this.u.ort.y) < 40).map((S) => ({ x: S.x, y: S.y, h: 1.0 })); }
-  schritt(_dt: number): void { for (const S of WERKSTAETTEN) { if (S.station !== "werkbank") continue; const nah = Math.hypot(S.x - this.u.ort.x, S.y - this.u.ort.y) < 60;
+  schritt(_dt: number): void { for (const S of WERKSTAETTEN) { if (S.station !== "werkbank" && S.station !== "schneidertisch") continue; const nah = Math.hypot(S.x - this.u.ort.x, S.y - this.u.ort.y) < 60;
     if (nah && !this.laedt.has(S.id)) void this.werkbankLaden(S); const o = this.baenke.get(S.id); if (o) o.visible = nah; } }
   /** für Tests */ get fensterOffen(): StationId | null { return this.offen; }
 }
