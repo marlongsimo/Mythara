@@ -23,6 +23,12 @@ const zeigtWahl = () => Boolean(wahl) && schlange.length === 0;
 function kasten(): HTMLElement { let d = document.getElementById("ez-gespraech"); if (d) return d;
   const neu = document.createElement("section"); neu.id = "ez-gespraech"; neu.hidden = true; neu.setAttribute("aria-live", "polite"); document.body.appendChild(neu);
   for (const t of ["pointerdown", "pointerup", "keydown", "keyup", "wheel"]) neu.addEventListener(t, (e) => e.stopPropagation());
+  { /* Wischen scrollt die Antwortliste (die Seite sperrt Wischgesten für die Kamera, deshalb hier selbst); wer gezogen hat, wählt danach nichts */
+    let zug: { id: number; y: number; top: number; weit: number } | null = null, gezogen = false;
+    neu.addEventListener("pointerdown", (e) => { gezogen = false; const l = (e.target as HTMLElement).closest<HTMLElement>(".antworten"); zug = e.pointerType === "mouse" || !l ? null : { id: e.pointerId, y: e.clientY, top: l.scrollTop, weit: 0 }; });
+    neu.addEventListener("pointermove", (e) => { if (!zug || e.pointerId !== zug.id) return; const l = neu.querySelector<HTMLElement>(".antworten"); if (!l) return; const dy = e.clientY - zug.y; zug.weit = Math.max(zug.weit, Math.abs(dy)); if (zug.weit > 6) { gezogen = true; l.scrollTop = zug.top - dy; } });
+    const ende = (e: PointerEvent) => { if (zug && e.pointerId === zug.id) zug = null; }; neu.addEventListener("pointerup", ende); neu.addEventListener("pointercancel", ende);
+    neu.addEventListener("click", (e) => { if (gezogen) { gezogen = false; e.stopPropagation(); e.preventDefault(); } }, true); }
   neu.addEventListener("click", (e) => { e.stopPropagation(); const b = (e.target as HTMLElement).closest<HTMLElement>("[data-a]");
     if (b && b.dataset.a === "__zu") { schliessen(true); return; }
     if (zeigtWahl()) { if (b) waehlen(b.dataset.a!); return; } weiter(); });
