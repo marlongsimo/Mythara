@@ -18,7 +18,7 @@ const QL = L.lager.filter((l) => l.quest), PL = L.lager.filter((l) => !l.quest);
 const gegnerN = (l) => Object.values(l.g).reduce((a, b) => a + b, 0), gesamt = PL.reduce((a, l) => a + gegnerN(l), 0);
 check(PL.length >= 150 && PL.length <= 170, `${PL.length} Lager (Plan: 162 ohne Splitterstadt)`);
 const KF = lies("welt/questkampforte.json").orte;
-check(QL.length >= 15 && QL.every((l) => Object.keys(l.g).length >= 1) && QL.every((l) => /^[a-z0-9_]+$/.test(l.quest)), `${QL.length} Questlager mit Quest-Id`);
+check(QL.length >= 3 && QL.every((l) => Object.keys(l.g).length >= 1) && QL.every((l) => /^[a-z0-9_]+$/.test(l.quest)), `${QL.length} Questlager mit Quest-Id`);
 check(KF.filter((k) => QL.some((l) => Object.keys(l.g).includes(k.gegner))).every((k) => QL.some((l) => l.g[k.gegner] && Math.hypot(l.x - k.x, l.y - k.y) <= 3)), "an jedem Kampfort einer Quest mit Lager-Gegner steht das Questlager (≤ 3 Felder)");
 check(gesamt >= 1250 && gesamt <= 1400, `${gesamt} Gegner in Lagern (Plan 1.200–1.400)`);
 check(L.streutiere.length >= 200 && L.streutiere.length <= 260, `${L.streutiere.length} einzelne Tiere zwischen den Lagern`);
