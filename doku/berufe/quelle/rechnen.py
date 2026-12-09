@@ -1,6 +1,6 @@
 import json
-# Versuch alle 4 Ticks (2 s). Chance(L) linear zwischen lo (bei Level 1) und hi (bei 99), /256 wie OSRS; Werkzeug-Stufe s (0..5) gibt +s*8 auf lo und hi.
-# 85-%-Kurve wie Kampf: XP-Werte daher ~OSRS
+# Versuch alle 4 Ticks (2 s). Chance(L) linear zwischen lo (bei Level 1) und hi (bei 99), /256; Werkzeug-Stufe s (0..5) gibt +s*8 auf lo und hi.
+# 85-%-Kurve wie Kampf: XP-Werte daher ~klassische Kurve
 HOLZ = [  # name, baum, level, xp, lo, hi, vorrat, nachwachsen s
  ("Tannenholz", "Tanne", 1, 25, 64, 200, (1, 3), 20),
  ("Eichenholz", "Eiche", 10, 40, 32, 150, (3, 6), 30),

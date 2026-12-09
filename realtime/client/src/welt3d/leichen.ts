@@ -1,6 +1,6 @@
 /*
  * Mythara – wo gerade ein besiegter Gegner liegt (kampf3d.ts meldet, spielwelt.ts fragt): Beute, die dort neu auftaucht,
- * wird erst gezeigt (und ist erst antippbar), wenn die Leiche verschwunden ist – wie in OSRS.
+ * wird erst gezeigt (und ist erst antippbar), wenn die Leiche verschwunden ist.
  */
 const leichen: { x: number; y: number; ab: number; bis: number }[] = [];
 /** Ein Gegner fällt bei (x, y) (Weltfelder) und ist nach ms Millisekunden weg */

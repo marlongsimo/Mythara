@@ -34,7 +34,7 @@ const seite = async ({ ohneDb = false, gaeste = null } = {}) => {
   await ausliefern(ctx);
   await ctx.route("**/vendor/supabase-js-*.js", (r) => r.fulfill({ contentType: "text/javascript", body: ohneDb ? "/* nicht erreichbar */" : FAKE }));
   await ctx.route("**/echtzeit/willkommen.html*", (r) => r.fulfill({ contentType: "text/html", body: "<!doctype html><title>Willkommen</title><p>Landung</p>" }));
-  await ctx.route("https://mythara-echtzeit.onrender.com/**", (r) => gaeste ? r.fulfill({ contentType: "application/json", body: JSON.stringify(gaeste), headers: { "access-control-allow-origin": "*" } }) : r.abort());
+  await ctx.route(/^https:\/\/(mythara-echtzeit\.onrender\.com|welt\.riftmere\.de)\//, (r) => gaeste ? r.fulfill({ contentType: "application/json", body: JSON.stringify(gaeste), headers: { "access-control-allow-origin": "*" } }) : r.abort());
   return { ctx, p, f };
 };
 const meldung = (p) => p.textContent("#meldung"), log = (p) => p.evaluate(() => JSON.parse(sessionStorage.getItem("fake_log") || "[]"));

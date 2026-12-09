@@ -6,7 +6,7 @@
  */
 import { starte, starkerHeld, QUESTS, QB } from "./questwelt.mjs";
 
-const VOR = ["ostufer_das_gruene_licht", "grauwacht_der_weg", "grauwacht_die_glocke", "grauwacht_fahnenflucht", "grauwacht_grab_des_hauptmanns", "hochlande_ueber_den_pass"];
+const VOR = ["ostufer_das_gruene_licht", "grauwacht_der_weg", "grauwacht_die_glocke", "grauwacht_grab_des_hauptmanns", "hochlande_ueber_den_pass"];
 const viel = (g, n) => Array.from({ length: n }, () => g);
 const W = await starte({ sb: 8859, srv: 8860, helden: { /* localhost:8859 · localhost:8860 */
   bea: starkerHeld({ fertig: VOR, berufe: { kochen: 90 } }), /* Kochen 90: der Käselaib (Stufe 45) verbrennt dann kaum */

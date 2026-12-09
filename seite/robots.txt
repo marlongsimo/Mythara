@@ -3,6 +3,7 @@
 User-agent: *
 Allow: /
 Disallow: /echtzeit/wache-
+Disallow: /schau/
 Disallow: /realtime/
 Disallow: /supabase/
 Disallow: /doku/

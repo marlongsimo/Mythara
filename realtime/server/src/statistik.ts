@@ -49,7 +49,7 @@ function zeitAnrechnen(s: { nutzer: string; letzt: number; geraet?: string }, je
 /** Sitzung endet: Spielzeit anrechnen */
 export function statSitzungEnde(schluessel: object, jetzt = Date.now()): void { const s = sitzungen.get(schluessel); if (!s) return; sitzungen.delete(schluessel); zeitAnrechnen(s, jetzt); }
 /** XP in einem Beruf oder Kampfskill (nutzer leer: nur gebündelt) */
-export function statXp(nutzer: string, beruf: string, n: number, jetzt = Date.now()): void { if (!(n > 0)) return; statZaehlen("xp", beruf, n, 1, jetzt);
+export function statXp(nutzer: string, beruf: string, n: number, jetzt = Date.now()): void { if (!(n > 0) || nutzer.startsWith("admin:")) return; /* die Admin-Welt (eigener Spielstand) zählt nicht */ statZaehlen("xp", beruf, n, 1, jetzt);
   const z = nutzer ? zeile(nutzer, jetzt) : null; if (z) z.xp[beruf] = (z.xp[beruf] || 0) + n; }
 const ms = (v: unknown): number | null => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= 0 && n <= 600000 ? n : null; };
 /** Ladezeit eines Einstiegs (der Browser meldet sie einmal); geraet „handy“ oder „rechner“. schluessel: die Verbindung (für das Gerät der Spielerzeile) */

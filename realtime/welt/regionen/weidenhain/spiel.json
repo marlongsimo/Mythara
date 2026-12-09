@@ -146,6 +146,8 @@
   {
    "id": "splitterstein_weidenhain_linde",
    "art": "lesen",
+   "objekt": "splitterstein_weidenhain_linde",
+   "ausbau": "etappe1",
    "x": 54.5,
    "y": 28.1,
    "radius": 1.8,
@@ -159,6 +161,7 @@
   {
    "id": "jagdtafel_weidenhain",
    "art": "lesen",
+   "objekt": "jagdtafel_weidenhain",
    "x": 60.5,
    "y": 35.7,
    "radius": 1.8,

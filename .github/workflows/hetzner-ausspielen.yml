@@ -1,0 +1,76 @@
+# Riftmere – Spielserver auf Hetzner ausspielen (Vorbereitung Umzug von Render, Leitstelle 07.12.).
+# Baut realtime/ am gewählten Stand, kopiert server/dist/server.js per SSH auf den Server, schreibt die Umgebung je Welt
+# (aus GitHub-Secrets, nie im Log) und startet die Dienste rift@<welt> neu. Danach Prüfung über https://<host>/<pfad>/.
+# Start: Actions → „Hetzner ausspielen“ → Zweig/Commit und Welten wählen. Später zusätzlich aus welt-live.sh aufrufbar.
+name: Hetzner ausspielen
+on:
+  workflow_dispatch:
+    inputs:
+      quelle:
+        description: "Zweig oder Commit mit dem Server-Stand"
+        default: feature/realtime-engine
+        required: true
+      welten:
+        description: "Welten (Leerzeichen-getrennt): riftmere1 admin vorschau (vorschau = Testwelt, Quelle z. B. ein claude/…-Zweig)"
+        default: "riftmere1 admin"
+        required: true
+concurrency: { group: hetzner-ausspielen, cancel-in-progress: false }
+permissions: { contents: read }
+jobs:
+  ausspielen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HOST: ${{ secrets.HETZNER_HOST }}
+      DOMAIN: ${{ vars.HETZNER_DOMAIN || 'welt.riftmere.de' }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.quelle }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: realtime/package-lock.json }
+      - name: Server bauen
+        working-directory: realtime
+        run: npm ci --include=dev && node build.mjs && ls -l server/dist/server.js
+      - name: SSH einrichten
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.HETZNER_SSH_KEY }}" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "${{ secrets.HETZNER_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Ausspielen
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          STAT_SALZ: ${{ secrets.STAT_SALZ }}
+          UPDATE_SCHLUESSEL: ${{ secrets.UPDATE_SCHLUESSEL }}
+          ERLAUBTE_HERKUNFT: ${{ vars.ERLAUBTE_HERKUNFT || 'https://riftmere.de,https://www.riftmere.de,https://mythara-dungeon.de' }}
+          GAESTE: ${{ vars.GAESTE || '' }}
+        run: |
+          set -eu; SHA=$(git rev-parse HEAD)
+          # Etappe 1 folgt dem Schalter im Code (shared/etappe1.ts ETAPPE1_AN): false → nur Admin-Welt, true → alle Welten (Freischaltung 14.12. in einem Schritt)
+          E1=admin; grep -Eq "ETAPPE1_AN *= *true" realtime/shared/etappe1.ts && E1=alle; echo "Etappe 1: $E1"
+          port() { case "$1" in riftmere1) echo 8787;; admin) echo 8788;; vorschau) echo 8789;; *) echo "unbekannte Welt $1" >&2; exit 1;; esac; }
+          for W in ${{ inputs.welten }}; do
+            P=$(port "$W")
+            if [ "$W" = vorschau ]; then
+              # Testwelt: Server + Attrappe von Supabase (nur lokal, nie echte Daten) im selben Prozess, damit keine Root-Rechte nötig sind
+              mkdir -p /tmp/v && cp realtime/server/dist/server.js /tmp/v/server-real.js
+              curl -fsSL https://raw.githubusercontent.com/marlongsimo/Mythara/feature/realtime-engine/lasttest/attrappe-supabase.cjs -o /tmp/v/attrappe.cjs
+              printf 'require("./attrappe.cjs");require("./server-real.js");\n' > /tmp/v/server.js
+              for F in server-real.js attrappe.cjs; do scp -q "/tmp/v/$F" "deploy@$HOST:/opt/riftmere/welten/$W/$F"; done
+              scp -q /tmp/v/server.js "deploy@$HOST:/opt/riftmere/welten/$W/server.js.neu"
+            else
+              scp -q realtime/server/dist/server.js "deploy@$HOST:/opt/riftmere/welten/$W/server.js.neu"
+            fi
+            # Umgebung: über stdin an rift-env (landet nie in einer Befehlszeile oder im Log)
+            { echo "PORT=$P"; echo "WELT=$W"; echo "WELT_NAME=$([ "$W" = riftmere1 ] && echo beta || echo "$W")"; echo "RENDER_GIT_COMMIT=$SHA"; if [ "$W" = vorschau ]; then echo "SUPABASE_URL=http://127.0.0.1:8961"; echo "SUPABASE_SERVICE_KEY=sb_secret_test"; else echo "SUPABASE_URL=$SUPABASE_URL"; echo "SUPABASE_SERVICE_KEY=$SUPABASE_SERVICE_KEY"; fi;
+              echo "STAT_SALZ=$STAT_SALZ"; echo "UPDATE_SCHLUESSEL=$UPDATE_SCHLUESSEL"; echo "ERLAUBTE_HERKUNFT=$ERLAUBTE_HERKUNFT"; [ -n "$GAESTE" ] && echo "GAESTE=$GAESTE"; echo "ETAPPE1_WELTEN=$E1"; echo "SPIELTAKT=an"; echo "BEUTE_DREI=an"; # Etappe 1 nach ETAPPE1_AN (siehe oben); Spieltakt (0,5 s) und Beute in höchstens drei Würfen in allen Welten (Entscheidungen des Nutzers 08.12.)
+              if [ "$W" = vorschau ]; then echo "MAX_SPIELER=1200"; echo "MAX_WELT=1200"; elif [ "$W" = admin ]; then echo "MAX_SPIELER=50"; echo "MAX_WELT=50"; else echo "MAX_SPIELER=250"; echo "MAX_WELT=250"; fi; true; } \
+              | ssh "deploy@$HOST" "sudo /usr/local/bin/rift-env $W"
+            ssh "deploy@$HOST" "mv /opt/riftmere/welten/$W/server.js.neu /opt/riftmere/welten/$W/server.js && sudo /usr/bin/systemctl restart rift@$W && sleep 3 && sudo /usr/bin/systemctl is-active rift@$W"
+            echo "Welt $W: neu gestartet ($SHA)"
+          done
+      - name: Prüfen
+        run: |
+          sleep 5
+          for W in ${{ inputs.welten }}; do pfad=$([ "$W" = riftmere1 ] && echo r1 || echo "$W")
+            curl -fsS "https://$DOMAIN/$pfad/" | tee /dev/stderr | grep -q '"ok":true' && echo "✓ $W antwortet"; done

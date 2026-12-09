@@ -9,13 +9,15 @@
  *  – Abbruch kostet ABBRUCH_MARKEN; wer weniger hat, bricht nach ABBRUCH_FREI_MS kostenlos ab.
  * Der Stand liegt im Inventar (inv.jagd, inv.jagdmarken) und wird mit ihm gespeichert.
  */
+import { teilAn } from "./etappen";
 import { MONSTER, type MonsterDef } from "./config";
+import { SKILL_MAX } from "./kampfwerte";
 import { BOSSE } from "./bosse";
 import { WELTKAMPF } from "./weltzonen";
 import { ETAPPE1_AN } from "./etappe1";
 
 export const JAGD_AN = ETAPPE1_AN;
-export const jagdAn = (env?: string): boolean => (env === "an" ? true : env === "aus" ? false : JAGD_AN);
+export const jagdAn = (env?: string, welt?: string): boolean => teilAn(1, env, welt); /* Etappen je Welt (etappen.ts) */
 /** So nah muss man an der Tafel stehen (Felder) */
 export const TAFEL_WEIT = 3;
 /** Angebote je Besuch an der Tafel */
@@ -29,7 +31,12 @@ export const NAEHE_GEWICHT = 2, NAEHE_WEITE = 300; /* freigegeben vom Nutzer 02.
 export const ABBRUCH_MARKEN = 5, ABBRUCH_FREI_MS = 60 * 60 * 1000;
 /** Die Jagdtafeln (Integration trägt die Stellen ein: Weidenhain, Grauwacht, Glutbrunn – Kennungen jagdtafel_weidenhain/_grauwacht/_glutbrunn wie in quest_jagd.ts) */
 export interface Jagdtafel { id: string; name: string; region: string; x: number; y: number }
-export const JAGD_TAFELN: Jagdtafel[] = [];
+export const JAGD_TAFELN: Jagdtafel[] = [
+  /* Stellen von Welt (02.12.), daneben je die Jagdmeisterin: Runa Eschwald 6458,5|6690,5 · Thora Brenner 6710,5|5754,5 · Kaja Hornfeld 7152,5|6956,5 */
+  { id: "jagdtafel_weidenhain", name: "Jagdtafel von Weidenhain", region: "weidenhain", x: 6460.5, y: 6690.5 },
+  { id: "jagdtafel_grauwacht", name: "Jagdtafel von Grauwacht", region: "fl_201_169", x: 6712.5, y: 5754.5 },
+  { id: "jagdtafel_glutbrunn", name: "Jagdtafel von Glutbrunn", region: "fl_216_211", x: 7154.5, y: 6956.5 },
+];
 export const jagdtafel = (id: string): Jagdtafel | undefined => JAGD_TAFELN.find((t) => t.id === id);
 /** Der laufende Auftrag (im Inventar) */
 export interface JagdStand { typ: string; soll: number; ist: number; /** angenommen (ms) */ seit: number }
@@ -37,6 +44,10 @@ export interface JagdLohn { splitter: number; marken: number }
 export interface JagdAngebot { nr: number; typ: string; name: string; stufe: number; n: number; lohn: JagdLohn; /** Regionen, in denen die Art lebt */ regionen: string[] }
 
 const stufeVon = (D: MonsterDef): number => Math.max(1, Math.round(D.stufe ?? D.planStufe ?? 1));
+/** Höchstes Heldenlevel (alle Kampf-Skills auf SKILL_MAX; gleiche Formel wie heldenlevel/gegnerStufe) */
+export const HELD_MAX = Math.floor(0.25 * 2 * SKILL_MAX + 0.325 * 2 * SKILL_MAX);
+/** Stufe für das Level-Fenster: wer stärker ist als jeder Held, zählt wie HELD_MAX – sonst käme er nie an die Tafel (Bugfix 09.12.: Eisgolem, Stufe 131) */
+export const fensterStufe = (D: MonsterDef): number => Math.min(stufeVon(D), HELD_MAX);
 /** Kommt diese Gegnerart als Auftrag in Frage? (kein Boss, keine Zielscheibe, nicht fest, nicht ausgeschlossen) */
 export function jagdbar(typ: string): boolean { const D = MONSTER[typ]; return Boolean(D && !D.boss && !BOSSE[typ] && !D.zielscheibe && !D.fest && !D.unsichtbar && !(D.jagd && D.jagd.aus) && D.lp > 0); }
 /** Wo die Art in der Welt lebt (Regionen mit einem Lager dieser Art) */
@@ -52,7 +63,7 @@ export function jagdLohn(typ: string, n: number): JagdLohn { const D = MONSTER[t
   return { splitter: Math.max(0, Math.round(je * n)), marken: Math.max(0, Math.round(marken)) }; }
 /** Die passenden Arten für einen Helden: level = Heldenlevel, frei(region) = darf er dorthin */
 export function jagdKandidaten(level: number, frei: (region: string) => boolean): string[] {
-  return [...JAGD_REGIONEN.entries()].filter(([typ, reg]) => jagdbar(typ) && reg.some(frei) && (() => { const s = stufeVon(MONSTER[typ]); return s >= level - UNTER && s <= level + UEBER; })()).map(([typ]) => typ).sort(); }
+  return [...JAGD_REGIONEN.entries()].filter(([typ, reg]) => jagdbar(typ) && reg.some(frei) && (() => { const s = fensterStufe(MONSTER[typ]); return s >= level - UNTER && s <= level + UEBER; })()).map(([typ]) => typ).sort(); }
 /** Mitte jeder Region (Weltfelder) – für die Nähe zur Tafel */
 const REGION_MITTE = new Map(WELTKAMPF.map((z) => [z.region, { x: z.x0 + z.b / 2, y: z.y0 + z.h / 2 }]));
 /** Wie stark eine Art bei der Auswahl zählt: 1, oder (Nähe an) nach Entfernung ihrer nächsten Region zur Tafel */

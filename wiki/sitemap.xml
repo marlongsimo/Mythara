@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Riftmere-Wiki (#225), erzeugt von realtime/wiki/bauen.mjs -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://riftmere.de/wiki/ausruestung/</loc></url>
   <url><loc>https://riftmere.de/wiki/beruf/bergbau.html</loc></url>
   <url><loc>https://riftmere.de/wiki/beruf/fischen.html</loc></url>
   <url><loc>https://riftmere.de/wiki/beruf/handwerk.html</loc></url>
@@ -489,7 +490,9 @@
   <url><loc>https://riftmere.de/wiki/laden/fahleweiten_reifbach.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/fahleweiten_weiherhof.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/fahleweiten_wollhag.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/laden/glutbrunn_basar.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/graufurt_alma.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/laden/graufurt_furtmarkt.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/grauwacht_gerberei.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/grauwacht_stand_1.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/grauwacht_stand_2.html</loc></url>
@@ -507,6 +510,7 @@
   <url><loc>https://riftmere.de/wiki/laden/haferstedt_taverne.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/haferstedt_vogt.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/handwerker.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/laden/heidrast_dorfladen.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/hochland_bergfrau.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/hochland_bergmann.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/hochland_einsiedler.html</loc></url>
@@ -536,9 +540,19 @@
   <url><loc>https://riftmere.de/wiki/laden/kielmund_waffen.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/kielmund_werkzeug.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/kornspeicher.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/laden/kraemer_grauwacht.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/laden/kraemer_kielmund.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/laden/kraemer_rotbucht.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/laden/kraemer_rotlehm.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/laden/kraemer_steinhag.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/laden/kraemer_waldmark.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/laden/moewenbucht_raeucherkate.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/netzbucht_fischer.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/netzbucht_netze.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/obstwiesen.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/laden/pechtann_laden.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/laden/rabenmoor_kraemer.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/laden/rotbucht_salz.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/rotlehm_karawanenhof_1.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/rotlehm_ruestung.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/rotlehm_stand_1.html</loc></url>
@@ -549,6 +563,7 @@
   <url><loc>https://riftmere.de/wiki/laden/sandquell_herberge.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/sandquell_markt.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/sandquell_quelle.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/laden/schneerast_stube.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/steinhag_allerlei.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/steinhag_backstube.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/steinhag_burgvogt.html</loc></url>
@@ -570,6 +585,7 @@
   <url><loc>https://riftmere.de/wiki/laden/steinhag_zunftbedarf.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/steinhag_zunftmeisterin.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/tafelrast_stand.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/laden/tonbrenn_krueger.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/traenke.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/troedler_faehrhafen_graufurt.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/troedler_haferstedt.html</loc></url>
@@ -583,6 +599,7 @@
   <url><loc>https://riftmere.de/wiki/laden/troedler_sandquell.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/troedler_steinhag.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/waffen.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/laden/weidenhain_kraemer.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/zunft_meisterfischer.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/zunft_meisterschmied.html</loc></url>
   <url><loc>https://riftmere.de/wiki/laden/zunft_wache_fischerzunft.html</loc></url>
@@ -599,6 +616,84 @@
   <url><loc>https://riftmere.de/wiki/levelguide/kraeuterkunde.html</loc></url>
   <url><loc>https://riftmere.de/wiki/levelguide/schmieden.html</loc></url>
   <url><loc>https://riftmere.de/wiki/levelguide/splitterbinden.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/ankerholm.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/archiv.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/aschenwerth.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/bau-der-ockermutter.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/brunnenkreis.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/die_waldmark.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/dornhag.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/drachenarm.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/einsiedelei.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/eishoehle-der-frostwitwe.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/endlose-meer.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/erlengrund.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/erzberg_bergwerk.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/fahlen-weiten.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/frostkrone.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/gebaeude-prototyp.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/glutbrunn.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/glutsande.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/grab-des-grauen-hauptmanns.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/grabkammer-am-osthang.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/grabkammer-am-westhang.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/graufurt.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/grauwacht.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/grenzland.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/gruft-des-grauen-hauptmanns.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/haferstedt.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/heidrast.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/hochlande.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/hoehle-im-roten-tisch.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/hohe_alm.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/horst-der-sturmschwinge.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/huegelgrund.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/kaesekeller.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/kajuete-des-kapitaens.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/kammer-der-sandmutter.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/kammer-des-anfuehrers.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/kammer-unter-dem-steinkreis.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/kielmund.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/klippenhoehlen.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/kohlstatt.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/kreuzwald.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/lehmfurt.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/moewenbucht.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/nordsaum.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/nordwald.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/obstwiesen.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/ockerlande.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/osthang.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/osthof.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/ostufer.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/passwacht.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/pechtann.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/rabengrund.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/rabenmoor.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/ratssaal.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/reifbach.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/riedwiesen.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/rotbucht.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/rotlehm.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/sandquell.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/schneerast.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/smaragdkueste.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/splittermeer.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/steinhag.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/stollen-der-bergmannszunft.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/tafelrast.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/thronsaal.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/tonbrenn.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/turm-ruestkammer.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/turm-wachstube.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/turm-waechterstube.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/turmdach.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/unterschlupf.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/versandete-tempel.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/weidenhain.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/westmark.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/wollhag.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/aschenwerth_gesang_der_spiralsteine.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/die_gesperrte_strasse.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/erlengrund_der_graupelz.html</loc></url>
@@ -612,11 +707,9 @@
   <url><loc>https://riftmere.de/wiki/quest/graufurt_wels_im_trueben.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/grauwacht_der_weg.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/grauwacht_die_glocke.html</loc></url>
-  <url><loc>https://riftmere.de/wiki/quest/grauwacht_fahnenflucht.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/grauwacht_grab_des_hauptmanns.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/grauwacht_ruhelose_graeber.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/heckenhof_saat_und_kraehen.html</loc></url>
-  <url><loc>https://riftmere.de/wiki/quest/heckenhof_schafe_zaehlen.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/heidrast_mettes_schafe.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/hochlande_einsiedler_vom_spiegelsee.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/hochlande_hueter_der_hochlande.html</loc></url>
@@ -626,8 +719,6 @@
   <url><loc>https://riftmere.de/wiki/quest/</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/kielmund_brief_des_ratsherrn.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/kielmund_kiel_auf_stapel.html</loc></url>
-  <url><loc>https://riftmere.de/wiki/quest/kielmund_lichter_im_nebel.html</loc></url>
-  <url><loc>https://riftmere.de/wiki/quest/kielmund_suppe_fuer_die_altstadt.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/kreuzstein_licht_am_kreuzstein.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/kueste_das_leuchtfeuer.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/kueste_der_kraeuterhof.html</loc></url>
@@ -651,16 +742,12 @@
   <url><loc>https://riftmere.de/wiki/quest/rabenmoor_schwarze_federn.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/schilfsee_der_alte_hecht.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/steinhag_die_burgwache.html</loc></url>
-  <url><loc>https://riftmere.de/wiki/quest/steinhag_dieb_vom_bergmarkt.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/steinhag_eintopf_fuer_die_kumpel.html</loc></url>
-  <url><loc>https://riftmere.de/wiki/quest/summweide_der_verschwundene_stock.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/waldmark_die_taverne_oeffnet.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/waldmark_miras_rezeptbuch.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/waldmark_sehnen_fuer_den_wachturm.html</loc></url>
-  <url><loc>https://riftmere.de/wiki/quest/weidenhain_briefe_nach_sueden.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/weidenhain_der_stab_der_linde.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/weidenhain_der_wegstein.html</loc></url>
-  <url><loc>https://riftmere.de/wiki/quest/weidenhain_schilf_und_schnur.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/weidenhain_wasser_auf_die_muehle.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/westmark_das_rote_banner.html</loc></url>
 </urlset>

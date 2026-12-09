@@ -74,6 +74,7 @@
   </main>
   <script src="../vendor/supabase-js-2.45.4.js"></script>
   <script src="../verbindung.js"></script>
+  <script src="server-ziel.js"></script>
   <script>
   (() => {
     "use strict";
@@ -136,22 +137,37 @@
       $("#tafel").classList.remove("klein");
       const alle = (daten && daten.liste) || [], meld = alle.filter(istMeldung), rest = alle.filter((f) => !istMeldung(f));
       const offenM = meld.filter((f) => !f.gelesen).length, offenF = rest.filter((f) => !f.gelesen).length;
-      const zeig = (reiter === "meldungen" ? meld : rest).filter((f) => !nurOffen || !f.gelesen), istStat = reiter === "statistik";
+      const zeig = (reiter === "meldungen" ? meld : rest).filter((f) => !nurOffen || !f.gelesen), istStat = reiter === "statistik", istFilm = reiter === "filme";
       $("#inhalt").innerHTML = `<div class="kopfzeile"><div class="reiter" role="tablist">
           <button type="button" role="tab" data-r="meldungen" class="${reiter === "meldungen" ? "an" : ""}">Spielermeldungen${offenM ? `<b>${offenM}</b>` : ""}</button>
           <button type="button" role="tab" data-r="feedback" class="${reiter === "feedback" ? "an" : ""}">Feedback &amp; Bugs${offenF ? `<b>${offenF}</b>` : ""}</button>
-          <button type="button" role="tab" data-r="statistik" class="${istStat ? "an" : ""}">Statistik</button></div>
-        <div class="reiter">${istStat ? "" : `<label class="schalter"><input type="checkbox" id="offen" ${nurOffen ? "checked" : ""}> nur offene</label>`}
+          <button type="button" role="tab" data-r="statistik" class="${istStat ? "an" : ""}">Statistik</button>
+          <button type="button" role="tab" data-r="filme" class="${istFilm ? "an" : ""}">Filmszenen</button></div>
+        <div class="reiter">${istStat || istFilm ? "" : `<label class="schalter"><input type="checkbox" id="offen" ${nurOffen ? "checked" : ""}> nur offene</label>`}
           <button type="button" class="klein-knopf" id="neu">Aktualisieren</button><button type="button" class="klein-knopf" id="ab">Abmelden</button></div></div>
-        ${istStat ? `<div id="stat"></div>` : `<div class="liste">${zeig.map(karte).join("") || `<p class="leer">${nurOffen ? "Nichts Offenes – alles erledigt." : "Noch nichts eingegangen."}</p>`}</div>
+        ${istFilm ? `<div id="filme"><p class="leer">Lade Filmszenen …</p></div>` : istStat ? `<div id="stat"></div>` : `<div class="liste">${zeig.map(karte).join("") || `<p class="leer">${nurOffen ? "Nichts Offenes – alles erledigt." : "Noch nichts eingegangen."}</p>`}</div>
         <p class="unter" style="margin:4px 0 0;font-size:14px">Die neuesten 200 Einträge · aktualisiert sich jede Minute</p>`}`;
       document.querySelectorAll("[data-r]").forEach((b) => b.onclick = () => { reiter = b.dataset.r; zeichnen(); });
       if ($("#offen")) $("#offen").onchange = (e) => { nurOffen = e.target.checked; zeichnen(); };
-      $("#neu").onclick = () => (istStat ? statLaden() : laden(false)); if (istStat) { if (stat) statZeichnen(); else statLaden(); } $("#ab").onclick = abmelden;
+      $("#neu").onclick = () => (istFilm ? filmeZeichnen() : istStat ? statLaden() : laden(false)); if (istFilm) filmeZeichnen(); if (istStat) { if (stat) statZeichnen(); else statLaden(); } $("#ab").onclick = abmelden;
       document.querySelectorAll(".karte [data-id]").forEach((b) => b.onclick = async () => { b.disabled = true;
         try { daten = await rpc("rpg_admin_feedback_read", { p_id: b.dataset.id, p_gelesen: b.dataset.g === "1" }); zeichnen(); } catch (e) { fb(e.message, "fehler"); b.disabled = false; } });
     }
 
+
+    /* ---- Filmszenen (Nutzer 03.12.): Szenen von Figuren unter /schau/<id> (nicht verlinkt, noindex). Liste: schau/szenen.json ---- */
+    async function filmeZeichnen() {
+      const ziel = $("#filme"); if (!ziel) return;
+      try { const d = await (await fetch("../schau/szenen.json?t=" + Date.now(), { cache: "no-store" })).json(), L = d.szenen || [];
+        const a = (id, q, t) => `<a class="klein-knopf" href="../schau/${encodeURIComponent(id)}${q}" target="_blank" rel="noopener">${t}</a>`;
+        const ART = { spiel: "Spielszene", film: "Film", gemischt: "Spiel + Film", sequenz: "Sequenz" };
+        ziel.innerHTML = L.length ? `<div class="liste">${L.map((z0) => { const z = { ...z0, id: String(z0.datei || z0.id).replace(/\.html$/, ""), was: z0.beschreibung || z0.was || "", dauer_s: z0.dauer ?? z0.dauer_s, stand: z0.datum || z0.stand };
+          return `<article class="karte"><div class="oben"><h3>${esc(z.titel)}${z.art ? ` <span class="etikett">${esc(ART[z.art] || z.art)}</span>` : ""}</h3><span class="zeit">Stand ${esc(z.stand || "?")}${z.dauer_s ? ` · ${esc(z.dauer_s)} s` : ""}</span></div>
+          <div class="text">${esc(z.was)}</div>
+          <div class="unten" style="display:flex;gap:6px;flex-wrap:wrap">${a(z.id, "?auto=1&format=quer", "Quer 16:9")}${a(z.id, "?auto=1&format=hoch", "Hoch 9:16")}${a(z.id, "?auto=1&format=quer&ui=0", "Quer ohne Einblendungen")}${a(z.id, "?auto=1&format=hoch&ui=0", "Hoch ohne Einblendungen")}</div>
+          ${(z.shots || []).length ? `<details><summary>Einzelne Shots (${z.shots.length})</summary>${z.shots.map((h) => `<div style="margin:6px 0"><small>${esc(h.id)} – ${esc(h.was)} (${esc(h.dauer_s)} s)</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:3px">${a(z.id, "?auto=1&format=quer&shot=" + encodeURIComponent(h.id), "Quer")}${a(z.id, "?auto=1&format=hoch&shot=" + encodeURIComponent(h.id), "Hoch")}${a(z.id, "?auto=1&format=quer&ui=0&shot=" + encodeURIComponent(h.id), "Quer ohne Einbl.")}${a(z.id, "?auto=1&format=hoch&ui=0&shot=" + encodeURIComponent(h.id), "Hoch ohne Einbl.")}</div></div>`).join("")}</details>` : ""}</article>`; }).join("")}</div>`
+          : `<p class="leer">Noch keine Filmszenen eingetragen.</p>`; }
+      catch (e) { ziel.innerHTML = `<p class="leer">Filmszenen nicht erreichbar (${esc(e.message)}).</p>`; } }
 
     /* ---- Statistik (#217): Daten aus rpg_stat_auswertung(p_von, p_bis), nur für Admins (prüft die Datenbank) ---- */
     const tagText = (d) => d.toISOString().slice(0, 10);
@@ -166,7 +182,17 @@
       if (!gebiete) gebiete = fetch("welt3d/index.json").then((r) => r.json()).then((d) => ({ n: Object.fromEntries((d.gebiete || []).map((g) => [g.id, g.name])), c: d.chunkFelder || 32 })).catch(() => ({ n: {}, c: 32 }));
       try { stat = await rpc("rpg_stat_auswertung", { p_von: statVon, p_bis: statBis }); fb(""); }
       catch (e) { fb(/does not exist|Could not find/i.test(e.message) ? "Die Auswertung ist auf dem Server noch nicht eingerichtet." : e.message, "fehler"); stat = stat || null; }
-      await bz; gebiete = await gebiete; if (reiter === "statistik") statZeichnen(); }
+      herkunftLaden().then(() => { if (reiter === "statistik" && stat && herkunft) statZeichnen(); }); /* blockiert die übrige Statistik nicht */ await bz; gebiete = await gebiete; if (reiter === "statistik") statZeichnen(); }
+    /* Herkunft aus Werbelinks (?q=…, server/src/herkunft.ts): Tabelle je Kennung vom Spielserver, nur für Admins (prüft der Server); nur Summen */
+    let herkunft = null;
+    async function herkunftLaden() { try { const t = (await db.auth.getSession()).data.session, ziel = (window.RIFT_SERVER_ZIEL || "wss://welt.riftmere.de/r1").replace(/^ws/, "http");
+      const tage = Math.max(1, Math.ceil((Date.now() - Date.parse(statVon)) / 864e5) + 1);
+      const r = await fetch(ziel + "/herkunft/auswertung", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + (t ? t.access_token : "") }, body: JSON.stringify({ tage }) });
+      const d = await r.json(); herkunft = d && d.ok ? d.tabelle : null; } catch (e) { herkunft = null; } }
+    function herkunftZeigen() { if (!herkunft) return "";
+      const zeilen = herkunft.map((z) => `<tr><td>${esc(z.kennung)}</td><td>${zahl(z.besuche)}</td><td><b>${zahl(z.klicks)}</b></td><td>${zahl(z.je.ios)}</td><td>${zahl(z.je.android)}</td><td>${zahl(z.je.mac + z.je.windows)}</td><td>${zahl(z.je.andere)}</td></tr>`);
+      return `<h3 class="bz-titel">Herkunft (Werbelinks ?q=…)</h3><div class="tabellen bildzeit">${bildTabelle("Je Kennung", ["Kennung", "Besuche", "Klicks „Spielen“", "iPhone", "Android", "Mac/Windows", "andere"], zeilen)}</div>
+        <p class="unter" style="margin:6px 0 0;font-size:13px">Nur Summen, ohne IP oder Konto, ohne Speicher auf dem Gerät · Installationen und Wiederkehr am iPhone: App Store Connect → Kampagnen</p>`; }
     /* Antwort von Systeme (Migration 055) in Tabellenzeilen übersetzen; fehlt ein Anzeigename, steht die Kennung da */
     const GERAET = { handy: "Handy", rechner: "Rechner", tablet: "Tablet", desktop: "Desktop-App" };
     const kennung = (t) => String(t || "?").replace(/^./, (c) => c.toUpperCase());
@@ -213,6 +239,7 @@
           ${lz}</div>
         <div class="tabellen" style="margin-top:12px">${["bosse", "gegner", "quests", "berufe"].map((a) => tabelle(a, z[a])).join("")}</div>
         ${bildzeiten()}
+        ${herkunftZeigen()}
         <p class="unter" style="margin:8px 0 0;font-size:14px">${esc(new Date(statVon).toLocaleDateString("de-DE"))} – ${esc(new Date(statBis).toLocaleDateString("de-DE"))} (Berliner Zeit) · Spalte antippen zum Sortieren</p>`;
       statKnoepfe(); }
     /* Bildzeiten je Gerät, GPU und Ort (rpg_stat_bildzeit_auswertung, Migration 056): unter 30 FPS oder mehr als 5 % Bilder über 33 ms rot */

@@ -37,6 +37,11 @@ const zahl = (n) => Number(n).toLocaleString("de-DE");
 /** Chance in % als „1 : 400 (0,25 %)“ – unter 1 % als Verhältnis, sonst in Prozent */
 export function chanceText(p) { if (!(p > 0)) return "–"; if (p >= 100) return "immer"; const pr = p.toLocaleString("de-DE", { maximumFractionDigits: p < 1 ? 3 : 1 }) + " %";
   return p < 5 ? `1 : ${zahl(Math.round(100 / p))}<small>${pr}</small>` : pr; }
+/** Chance (in %) als Bruch und Prozent, z. B. „1/65 · 1,54 %“ – exakt, wie das Spiel würfelt (Integration 06.12., Wunsch des Nutzers) */
+export function bruch(p) { if (!(p > 0)) return "–"; if (p >= 100 - 1e-9) return "1/1 · 100 %"; const q = p / 100, n = 1 / q, pr = p.toLocaleString("de-DE", { maximumFractionDigits: p < 0.1 ? 4 : p < 1 ? 3 : 2 }) + " %";
+  if (n >= 2 && Math.abs(n - Math.round(n)) / n < 0.002) return `1/${zahl(Math.round(n))} · ${pr}`;
+  let h0 = 0, h1 = 1, k0 = 1, k1 = 0, x = q; for (let i = 0; i < 24; i++) { const a = Math.floor(x), h2 = a * h1 + h0, k2 = a * k1 + k0; h0 = h1; h1 = h2; k0 = k1; k1 = k2; if (Math.abs(h1 / k1 - q) < q * 1e-6 || x - a < 1e-12) break; x = 1 / (x - a); }
+  return `${zahl(h1)}/${zahl(k1)} · ${pr}`; }
 const ding = (v, groesse = "") => { if (!v) return ""; const u = adresse(v.art || "gegenstand", v.id);
   return `<a class="ding${v.seltenheit ? " s-" + v.seltenheit : ""}" href="${u}">${v.bild ? `<img src="${esc(bildUrl(v.bild))}" alt="" loading="lazy"${groesse}>` : ""}<span>${esc(v.name)}</span></a>`; };
 const zutaten = (l) => `<span class="zut">${(l || []).map((z) => `<span>${z.bild ? `<img src="${esc(bildUrl(z.bild))}" alt="" loading="lazy">` : ""}<a href="${adresse(z.art || "gegenstand", z.id)}">${esc(z.name)}</a>${z.n > 1 ? ` ×${z.n}` : ""}</span>`).join("")}</span>`;
@@ -55,7 +60,7 @@ export function seite({ titel, beschreibung = "", pfad = "/wiki/", brot = [], ar
 <meta name="description" content="${esc(beschreibung)}"><link rel="canonical" href="https://riftmere.de${esc(pfad)}">
 <meta property="og:site_name" content="Riftmere"><meta property="og:title" content="${esc(titel)} – Riftmere-Wiki"><meta property="og:description" content="${esc(beschreibung)}"><meta property="og:locale" content="de_DE">
 <link rel="icon" href="/img/favicon.png" type="image/png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;600;700&display=swap">
+<style>/* Schriften selbst ausgeliefert statt Google Fonts (Datenschutz, 09.12.) */@font-face{font-family:"Cinzel";src:url("/fonts/cinzel-latin-600-normal.woff2") format("woff2");font-weight:500 700;font-display:swap}@font-face{font-family:"Cormorant Garamond";src:url("/fonts/cormorant-garamond-latin-400-normal.woff2") format("woff2");font-weight:300 500;font-display:swap}@font-face{font-family:"Cormorant Garamond";src:url("/fonts/cormorant-garamond-latin-600-normal.woff2") format("woff2");font-weight:600 700;font-display:swap}@font-face{font-family:"Cormorant Garamond";src:url("/fonts/cormorant-garamond-latin-400-italic.woff2") format("woff2");font-weight:300 700;font-style:italic;font-display:swap}@font-face{font-family:"Inter";src:url("/fonts/inter-latin-400-normal.woff2") format("woff2");font-weight:300 500;font-display:swap}@font-face{font-family:"Inter";src:url("/fonts/inter-latin-600-normal.woff2") format("woff2");font-weight:600 800;font-display:swap}</style>
 <link rel="stylesheet" href="/wiki/wiki.css">
 </head>
 <body>
@@ -63,7 +68,7 @@ export function seite({ titel, beschreibung = "", pfad = "/wiki/", brot = [], ar
   <a class="wname" href="/wiki/">Riftmere <small>WIKI</small></a>
   <div class="wsuche" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
     <input id="wsuche" type="search" placeholder="Suchen: Gegenstand, Gegner, Quest …" autocomplete="off" aria-label="Wiki durchsuchen" aria-controls="wtreffer"><ul id="wtreffer" hidden></ul></div>
-  <nav class="wnav" aria-label="Bereiche">${nav}<a href="/">Zum Spiel</a></nav>
+  <nav class="wnav" aria-label="Bereiche">${nav}<a href="/">Riftmere spielen</a></nav>
 </div></header>
 <main class="wseite">
 ${brot.length ? `<p class="brot"><a href="/wiki/">Wiki</a>${brot.map((b) => ` › ${b.u ? `<a href="${esc(b.u)}">${esc(b.t)}</a>` : esc(b.t)}`).join("")}</p>` : ""}
@@ -71,7 +76,7 @@ ${brot.length ? `<p class="brot"><a href="/wiki/">Wiki</a>${brot.map((b) => ` �
 ${inhalt}
 </article>
 </main>
-<footer class="wfuss"><span>Automatisch aus den Spieldaten erzeugt – immer auf dem Stand des Spiels · <a href="/">riftmere.de</a> · <a href="/impressum.html">Impressum</a></span></footer>
+<footer class="wfuss"><span>Automatisch aus den Spieldaten erzeugt – immer auf dem Stand des Spiels · <a href="/">Riftmere spielen</a> · <a href="/echtzeit/impressum.html">Impressum</a> · <a href="/echtzeit/datenschutz.html">Datenschutz</a></span></footer>
 <script src="/wiki/suche.js" defer></script>
 </body>
 </html>
@@ -89,7 +94,8 @@ export function gegenstand(d) {
   const laeden = h.laeden && h.laeden.length ? `<h3>Läden</h3><table class="wt"><thead><tr><th>Laden</th><th class="weg">Ort</th><th class="z" style="width:90px">Preis</th></tr></thead><tbody>${h.laeden.map((l) => `<tr><td>${esc(l.name)}</td><td class="weg">${l.ort ? ortLink(l.ort) : ""}</td><td class="z">${zahl(l.preis)} Splitter</td></tr>`).join("")}</tbody></table>` : "";
   const rezepte = h.rezepte && h.rezepte.length ? `<h3>Herstellen</h3><table class="wt"><thead><tr><th class="lv">Lv</th><th>Zutaten</th><th style="width:30%">Wo</th></tr></thead><tbody>${h.rezepte.map((r) => `<tr><td class="lv">${r.level}</td><td>${zutaten(r.zutaten)}</td><td>${esc(station(r.station))}<br><small>${esc(r.beruf || "")}</small></td></tr>`).join("")}</tbody></table>` : "";
   const drops = h.drops && h.drops.length ? `<h3>Beute von</h3><table class="wt"><thead><tr><th>Gegner</th><th class="z" style="width:70px">Menge</th><th class="z" style="width:110px">Chance</th></tr></thead><tbody>${[...h.drops].sort((a, b) => b.chance - a.chance).map((x) => `<tr${x.chance < 1 ? ' class="selten-zeile"' : ""}><td>${ding({ ...x.gegner, art: "gegner" })}${x.nur ? `<br><small>${esc(x.nur)}</small>` : ""}</td><td class="z">${anzahl(x.anzahl)}</td><td class="z chance">${chanceText(x.chance)}</td></tr>`).join("")}</tbody></table>` : "";
-  const woher = laeden + rezepte + drops;
+  const fundorte = h.fundorte && h.fundorte.length ? `<h3>Fundorte</h3><p>${h.fundorte.map((o) => ortLink(o)).join(" · ")}</p>` : "";
+  const woher = fundorte + laeden + rezepte + drops;
   const verw = d.verwendung && d.verwendung.length ? `<h2>Verwendung</h2><table class="wt"><thead><tr><th>Ergebnis</th><th style="width:34%">Wo</th><th class="lv">Lv</th></tr></thead><tbody>${d.verwendung.map((v) => `<tr><td>${ding(v.ergebnis)}</td><td>${esc(station(v.station))}<br><small>${esc(v.beruf || "")}</small></td><td class="lv">${v.level}</td></tr>`).join("")}</tbody></table>` : "";
   return seite({ titel: d.name, art: "gegenstand", pfad: adresse("gegenstand", d.id), beschreibung: `${d.name} (${SELTEN[d.seltenheit] || ""} ${d.art}) in Riftmere: Werte, Herkunft und Verwendung.`,
     brot: [{ t: ARTEN.gegenstand, u: adresse("gegenstand") }, { t: d.name }],
@@ -103,6 +109,7 @@ export function beruf(d) {
     brot: [{ t: ARTEN.beruf, u: adresse("beruf") }, { t: d.name }],
     inhalt: `<h1 style="display:flex;align-items:center;gap:12px">${d.symbol ? `<img src="${esc(bildUrl(d.symbol))}" alt="" width="44" height="44">` : ""}${esc(d.name)}</h1><p class="unter">${zeilen.length} Rezepte · Level 1 bis ${zeilen.length ? zeilen[zeilen.length - 1].level : 1}</p>
 ${d.text ? `<p>${esc(d.text)}</p>` : ""}
+${d.fundorte && d.fundorte.length ? `<h2>Fundorte</h2><table class="wt"><thead><tr><th class="lv">Lv</th><th>Rohstoff</th><th>Gebiete</th></tr></thead><tbody>${d.fundorte.map((f) => `<tr><td class="lv">${f.level}</td><td>${ding(f.ding)}</td><td>${f.orte.map((o) => ortLink(o)).join(" · ") || "–"}</td></tr>`).join("")}</tbody></table>` : ""}
 <h2>Rezepte nach Level</h2>
 ${(() => { const b = [...new Set(zeilen.map((r) => Math.floor(r.level / 10) * 10))]; return b.length > 2 ? `<nav class="spruenge" aria-label="Zu Level springen">${b.map((x) => `<a href="#lv-${x}">${x || 1}–${x + 9}</a>`).join("")}</nav>` : ""; })()}
 <table class="wt"><thead><tr><th class="lv">Lv</th><th style="width:30%">Ergebnis</th><th>Zutaten</th><th class="z" style="width:64px">XP</th><th class="weg" style="width:110px">Wo</th></tr></thead><tbody>
@@ -120,7 +127,9 @@ function gegnerWerte(d) {
   return st || ab || bo || ve ? `<h2>Kampfwerte</h2>${st}${bo}${ab}${ve}` : ""; }
 export function gegner(d) {
   const box = infobox(d.bild, [["Kampfstufe", `<b>${d.stufe ?? "?"}</b>`], d.boss ? ["Art", '<span class="marke s-legendaer">Boss</span>'] : null, ...(d.werte || []).map(([k, w]) => [k, esc(w)])], true);
-  const drops = d.drops && d.drops.length ? `<table class="wt"><thead><tr><th>Gegenstand</th><th class="z" style="width:70px">Menge</th><th class="z" style="width:110px">Chance</th></tr></thead><tbody>${[...d.drops].sort((a, b) => b.chance - a.chance).map((x) => `<tr${x.chance < 1 ? ' class="selten-zeile"' : ""}><td>${ding(x.ding)}${x.nur ? `<br><small>${esc(x.nur)}</small>` : ""}</td><td class="z">${anzahl(x.anzahl)}</td><td class="z chance">${chanceText(x.chance)}</td></tr>`).join("")}</tbody></table>` : "<p>Keine Beute bekannt.</p>";
+  /* Beutetabellen (06.12.): je Wurf eine Tabelle – jeder Wurf wird bei jedem Sieg genau einmal gewürfelt, höchstens ein Eintrag fällt; „Nichts“ ist der Rest */
+  const tabellen = d.tabellen && d.tabellen.length ? d.tabellen.map((T) => `<h3>${esc(T.titel)}</h3><p class="unter" style="font-size:13px">${esc(T.wuerfel)}</p><table class="wt"><thead><tr><th>Gegenstand</th><th class="z" style="width:70px">Menge</th><th class="z" style="width:170px">Chance</th></tr></thead><tbody>${T.eintraege.map((x) => `<tr${x.chance < 1 ? ' class="selten-zeile"' : ""}><td>${ding(x.ding)}</td><td class="z">${anzahl(x.anzahl)}</td><td class="z chance">${bruch(x.chance)}</td></tr>`).join("")}${T.nichts > 1e-9 ? `<tr><td><i>Nichts</i></td><td class="z">–</td><td class="z chance">${bruch(T.nichts)}</td></tr>` : ""}</tbody></table>`).join("") : "";
+  const drops = tabellen || (d.drops && d.drops.length ? `<table class="wt"><thead><tr><th>Gegenstand</th><th class="z" style="width:70px">Menge</th><th class="z" style="width:110px">Chance</th></tr></thead><tbody>${[...d.drops].sort((a, b) => b.chance - a.chance).map((x) => `<tr${x.chance < 1 ? ' class="selten-zeile"' : ""}><td>${ding(x.ding)}${x.nur ? `<br><small>${esc(x.nur)}</small>` : ""}</td><td class="z">${anzahl(x.anzahl)}</td><td class="z chance">${chanceText(x.chance)}</td></tr>`).join("")}</tbody></table>` : "<p>Keine Beute bekannt.</p>");
   return seite({ titel: d.name, art: "gegner", pfad: adresse("gegner", d.id), beschreibung: `${d.name} (Kampfstufe ${d.stufe}) in Riftmere: Fundorte, Werte und Beute mit genauen Chancen.`,
     brot: [{ t: ARTEN.gegner, u: adresse("gegner") }, { t: d.name }],
     inhalt: `<h1>${esc(d.name)}</h1><p class="unter">${d.boss ? "Boss · " : ""}Kampfstufe ${d.stufe ?? "?"}</p>
@@ -213,10 +222,12 @@ export function ort(d) {
   return seite({ titel: d.name, art: "ort", pfad: adresse("ort", d.id), beschreibung: `${d.name} in Riftmere: Läden, Bank, Quests, Gegner in der Nähe und der schnellste Weg dorthin.`,
     brot: [{ t: ARTEN.ort, u: adresse("ort") }, { t: d.name }],
     inhalt: `<h1>${esc(d.name)}</h1><p class="unter">${esc(d.art || "Ort")}${d.regionName ? ` · ${esc(d.regionName)}` : ""}${d.untertitel ? ` · ${esc(d.untertitel)}` : ""}</p>
-<div class="zwei">${box}<div><h2>So kommst du hin</h2>${wege}
-<h2>Im Ort</h2><h3>Läden</h3>${liste(d.laeden, "Keine Läden.")}${d.bank ? "<p>🏦 Hier gibt es eine Bank.</p>" : ""}
+${d.bild ? `<p class="ortkarte"><img src="${esc(bildUrl(d.bild))}" alt="Karte: ${esc(d.name)}" style="width:100%;max-width:720px;border-radius:10px"></p>` : ""}
+<div class="zwei">${box}<div>${W.length || d.art !== "Gebiet" ? `<h2>So kommst du hin</h2>${wege}` : ""}${d.teile && d.teile.length ? `<h2>Gehört zu</h2><p>${d.teile.map((t) => ortLink(t)).join(" · ")}</p>` : ""}
+<h2>${d.art === "Gebiet" ? "Im Gebiet" : "Im Ort"}</h2><h3>Läden</h3>${liste(d.laeden, "Keine Läden.")}${d.bank ? "<p>🏦 Hier gibt es eine Bank.</p>" : ""}
 <h2>Quests</h2>${liste(d.quests, "Hier beginnt keine Quest.")}
-<h2>Gegner in der Nähe</h2>${liste(d.gegner, "Keine Gegner in der Nähe.")}</div></div>` }); }
+<h2>Gegner in der Nähe</h2>${liste(d.gegner, "Keine Gegner in der Nähe.")}
+${d.rohstoffe && d.rohstoffe.length ? `<h2>Rohstoffe</h2>${liste(d.rohstoffe, "")}` : ""}</div></div>` }); }
 
 /** Startseite des Wikis */
 export function start(d) {

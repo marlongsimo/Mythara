@@ -100,7 +100,7 @@ s += li([f"<b>Rucksack mit 24 Plätzen</b> und fünf Ausrüstungsplätze: Waffe,
          "<b>Splitter</b> sind die Währung (stapelbar). Man bekommt sie als Beute und als Questbelohnung und gibt sie bei den Händlern aus.",
          "Beute fällt auf den Boden: <b>30 Sekunden</b> nur für den sichtbar, der den meisten Schaden gemacht hat, danach <b>5 Minuten</b> für alle.",
          "Ausrüstung hat <b>Anforderungen</b> (z. B. Geschick 20); geprüft wird beim Anlegen auf dem Server."])
-s.append(Paragraph("Abmelden und mehrere Geräte (Regeln wie OSRS)", H2))
+s.append(Paragraph("Abmelden und mehrere Geräte", H2))
 s += li(["Nach <b>5 Minuten ohne Eingabe</b> wird man aus dem Spiel abgemeldet (Willkommensseite mit Hinweis, „Ins Spiel“ führt zurück).",
          "Wird die Verbindung <b>im Kampf</b> getrennt (Seite zu, Netz weg, Abmelden), bleibt der Held stehen und wehrt sich, bis 10 Sekunden ohne Kampf vergangen sind – höchstens 60 Sekunden. Ohne Kampf geht er sofort.",
          "<b>Ein Konto, ein Held:</b> Meldet man sich auf einem zweiten Gerät an, übernimmt das neue Gerät denselben Helden (mit Leben und Stelle); das alte wird abgemeldet."])
@@ -109,12 +109,12 @@ s.append(PageBreak())
 # ---------- 2 Kampf ----------
 s.append(Paragraph("2 · Kampfsystem (Kurzfassung v4)", H1))
 s.append(p("Der Kampf läuft in <b>Ticks zu 0,5 Sekunden</b>. Jede Waffe hat ein Tempo in Ticks (Dolch schneller, Zweihänder langsamer). Ein Angriff besteht aus "
-           "<b>Trefferwurf</b> gegen <b>Abwehrwurf</b> und, wenn er trifft, einem <b>Schadenswurf</b> zwischen 0 und dem Max Hit – wie in OSRS."))
+           "<b>Trefferwurf</b> gegen <b>Abwehrwurf</b> und, wenn er trifft, einem <b>Schadenswurf</b> zwischen 0 und dem Max Hit."))
 s.append(kasten("<b>Wurf</b> = effektives Level × (Ausrüstungsbonus + 64)<br/>"
                 "<b>Effektives Level (Held)</b> = Level + Stil-Bonus + 8 &nbsp;·&nbsp; <b>(Gegner)</b> = Level + 9<br/>"
                 "<b>Abwehr gegen Magie</b> = (⌊0,7 · Magie⌋ + ⌊0,3 · eff. Defense⌋) × (Bonus + 64)<br/>"
                 "<b>Max Hit Nah/Fern</b> = ⌊0,5 + (Level + Stil + 8) × (Stärkebonus + 64) / 640⌋ &nbsp;·&nbsp; <b>Magie</b> = Level × (Magie-Stärke + 64) / 640"))
-s.append(p("Ist der Angriffswurf größer als der Abwehrwurf, trifft der Schlag (Trefferchance nach der OSRS-Rechnung). <b>Metallrüstung</b> schwächt Fernkampf- und Magie-Angriffe "
+s.append(p("Ist der Angriffswurf größer als der Abwehrwurf, trifft der Schlag (Trefferchance nach der Wurf-Rechnung). <b>Metallrüstung</b> schwächt Fernkampf- und Magie-Angriffe "
            "(negative Boni), Roben und Leder schützen dafür schlechter gegen Klingen."))
 s.append(Paragraph("Angriffsstile", H2))
 rows = []
@@ -126,7 +126,7 @@ s += li(["<b>Einzelkampf:</b> In der offenen Welt kämpft ein Gegner nur mit ein
          "<b>Autoangriff</b> (Standard an): Wer angegriffen wird, schlägt sofort zurück.",
          "<b>Aggressive Gegner</b> greifen an, sobald man zu nahe kommt; manche nur Helden unter einem bestimmten Heldenlevel (Waldgolem: unter 15).",
          "Geschosse (Pfeil, Bolzen, Zauber) fliegen sichtbar zum Ziel; alle Mitspieler sehen das richtige Geschoss.",
-         "XP-Kurve: 85 % der OSRS-Kurve für alle Skills – Level 10 bei 981 XP, Level 99 bei 11.079.266 XP, Level 100 bei 12.232.486 XP."])
+         "XP-Kurve: 85 % der klassischen XP-Kurve für alle Skills – Level 10 bei 981 XP, Level 99 bei 11.079.266 XP, Level 100 bei 12.232.486 XP."])
 s.append(PageBreak())
 
 # ---------- 3 Karte ----------

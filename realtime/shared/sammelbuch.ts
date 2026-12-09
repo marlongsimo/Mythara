@@ -1,7 +1,7 @@
 /*
- * Riftmere – Sammelbuch (Entscheidungen des Nutzers 02.12.): wie ein Collection Log.
+ * Riftmere – Sammelbuch (Entscheidungen des Nutzers 02.12.): eine Sammlung aller Funde.
  *  – Drops zählen ab dem FALL (nicht erst beim Aufheben), nur für den Besitzer der Beute.
- *  – Leere Plätze sind sichtbar (Name und Bild, grau), wie in OSRS.
+ *  – Leere Plätze sind sichtbar (Name und Bild, grau).
  *  – Altbestand zählt: was schon im Rucksack, angelegt oder in der Bank liegt, wird einmal beim Anmelden eingetragen (ohne Datum).
  *  – Nur das eigene Buch.
  * Die Plätze stehen hier (aus den Beutetabellen errechnet), die Datenbank (Migration 058) kennt nur das Gesammelte.
@@ -38,7 +38,7 @@ export const SAMMEL_SEITEN: SammelSeite[] = seitenBauen();
 /** Alle Drop-Plätze (ein Gegenstand kann auf mehreren Seiten stehen, zählt aber einmal) */
 export const SAMMEL_DROPS: ReadonlySet<string> = new Set(SAMMEL_SEITEN.flatMap((s) => s.plaetze));
 /** Die Pet-Seite */
-export const SAMMEL_PETS: string[] = Object.keys(PETS).filter((id) => !PETS[id].gruender); /* Gründer-Pet: kein Platz (Neue könnten ihn nie füllen) */
+export const SAMMEL_PETS: string[] = Object.keys(PETS); /* mit Gründer-Pet (Leitstelle 03.12.: Eintrag im Sammelbuch; Neue sehen den Platz leer) */
 
 /** Zählt diese gefallene Beute im Sammelbuch? */
 export const dropZaehlt = (g: string): boolean => SAMMEL_DROPS.has(g);

@@ -1,6 +1,6 @@
 /*
  * Mythara – gemeinsame Regeln der Sammelberufe (Holzfällerei: shared/holz.ts, Bergbau: shared/bergbau.ts; Server: server/src/sammeln.ts).
- * Erfolgschance je Versuch wie in OSRS: lo bei Level 1, hi bei Level 99 (je /256), +8 je Werkzeugstufe, höchstens 95 %.
+ * Erfolgschance je Versuch: lo bei Level 1, hi bei Level 99 (je /256), +8 je Werkzeugstufe, höchstens 95 %.
  * Level und Werkzeug machen schneller, nicht ertragreicher. Pro Stück mit 25 % zusätzlich 5–15 Splitter.
  */
 export interface SammelArt { name: string; level: number; xp: number; /** Erfolgschance: lo bei Level 1, hi bei 99 (je /256), +8 je Werkzeugstufe */ lo: number; hi: number;

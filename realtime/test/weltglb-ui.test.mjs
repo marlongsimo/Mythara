@@ -17,9 +17,9 @@ const web = createServer((req, res) => { const p = join(WURZEL, decodeURICompone
   res.writeHead(200, { "content-type": TYP[extname(p)] || "application/octet-stream" }); res.end(readFileSync(p)); }).listen(8944);
 const br = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }), fehler = [];
 try {
-  /* an der Straße bei 6490,5 | 5879,5 steht ein Bildstock (wegrand_bildstock), in der Nähe Feldsteine */
+  /* an der Straße bei 6546,5 | 6561,5 steht ein Bildstock (wegrand_bildstock, von verdichten.py – kann je Bau wandern; Welt 05.12.) */
   const p = await br.newPage({ viewport: { width: 900, height: 600 } }); p.on("pageerror", (e) => fehler.push(String(e)));
-  await p.goto("http://localhost:8944/echtzeit/welt3d.html?x=6490.5&y=5882&schatten=0&pruefen=1");
+  await p.goto("http://localhost:8944/echtzeit/welt3d.html?x=6546.5&y=6564&schatten=0&pruefen=1");
   const da = await p.waitForFunction(() => (window.EZ_WELTGLB || []).some((g) => /bildstock/.test(g.url)), null, { timeout: 60000 }).then(() => true).catch(() => false);
   const l = await p.evaluate(() => window.EZ_WELTGLB || []);
   check(da, `Bildstock als 3D-Modell geladen (${l.length} glb-Objekte in der Nähe: ${[...new Set(l.map((g) => g.url.split("/").pop()))].slice(0, 6).join(", ")})`);

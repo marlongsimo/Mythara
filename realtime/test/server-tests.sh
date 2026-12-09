@@ -98,6 +98,11 @@ TESTS=(
   inhalt-phase9
   inhalt-phase10
   bosse-116
+  rucksack-voll
+  quest-umrechnung
+  questumbau
+  admin-bosskammern
+  gegner-hoehe
   boss-quest-machbar
   hueter
   gegner-stufe
@@ -109,10 +114,13 @@ TESTS=(
   ankerholm
   ankerholm-welt
   ankerholm-quest-welt
+  ankerholm-treibholz
+  ankerholm-sackgassen
   tod
   a5-bausteine
   fang-wandern
   wachtsiegel-welt
+  fuer-die-wacht-welt
   salon-welt
   seo-kopf
   statistik
@@ -128,19 +136,26 @@ TESTS=(
   fach-luecke-welt
   wiki-bauen
   essen-takt
+  reihenfolge
   bildzeit
   jagd
   sammelbuch
-  aggro-osrs
+  aggro
   gruender
   reise-pause
   schmuck
   lagerschein
   splitternetz
+  splitternetz-modell
+  lagerschein
+  schmuck
+  jagd
   teleport-streuen
   update
   update-welt
   tod-welt
+  tod-admin-welt
+  tod-welten
   tod-orte
   gegnerbeute-berufe
   welt-skilling
@@ -160,6 +175,27 @@ TESTS=(
   inhalt-sueden
   kraeuterkunde
   gegnerlast
+  fuer-die-wacht-welt
+  reihenfolge
+  zdelta
+  pets-minikarte
+  spielerdelta
+  film
+  adminziele
+  spezialfx
+  etappe1-ausbau
+  admin-stand
+  admin-speicher
+  admin-spielstand-welt
+  etappen
+  etappen-welt
+  spezial
+  nischenwaffen
+  weltzustand
+  takt-gleiten
+  spieltakt
+  tod-admin-welt
+  tod-welten
   gegner-vorbereitet
   streifgebiete
   belohnung-wahl

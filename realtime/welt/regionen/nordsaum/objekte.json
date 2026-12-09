@@ -750,7 +750,7 @@
  {"id":"b0323","objekt":"stil_tanne_01","x":31.5,"y":47.5,"s":1.22,"spiegeln":true},
  {"id":"b1482","objekt":"stil_tanne_01","x":115.5,"y":47.5,"s":1.03},
  {"id":"b0649","objekt":"stil_tanne_01","x":178.5,"y":47.5,"s":1.02},
- {"id":"b1949","objekt":"stil_eiche_02","x":301.5,"y":47.5,"s":1.09},
+ {"id":"b1949","objekt":"stil_eiche_02","x":301.5,"y":47.5,"s":1.25},
  {"id":"b0591","objekt":"stil_linde_01","x":371.5,"y":47.5,"s":1.08,"spiegeln":true},
  {"id":"b1057","objekt":"stil_linde_01","x":28.5,"y":47.5,"s":1.03,"spiegeln":true},
  {"id":"b0417","objekt":"stil_linde_01","x":161.5,"y":47.5,"s":1.02},
@@ -1058,12 +1058,12 @@
  {"id":"ko_37_0","objekt":"moor_schrein_01","x":71,"y":3.95,"spiegeln":true},
  {"id":"ko_50_0","objekt":"welt_zelt_01","x":151,"y":4},
  {"id":"ko_54_0","objekt":"wald_meiler_01","x":188,"y":61},
- {"id":"splitterstein_nordsaum","objekt":"splitterstein","x":299.5,"y":45.5,"ausbau_bis":"splitterstein_nordsaum"},
- {"id":"splitterstein_nordsaum_gebunden","objekt":"splitterstein_gebunden","x":299.5,"y":45.5,"ausbau":"splitterstein_nordsaum"},
  {"id":"vd_nordsaum_k1","objekt":"wegrand_wegkreuz_stein","x":103.5,"y":33.5,"spiegeln":true},
  {"id":"vd_nordsaum_k2","objekt":"wegrand_wegkreuz_stein","x":163.5,"y":27.5},
  {"id":"vd_nordsaum_k3","objekt":"wegrand_wegkreuz_stein","x":211.5,"y":27.5,"spiegeln":true},
  {"id":"vd_nordsaum_k4","objekt":"wegrand_wegkreuz_stein","x":220.5,"y":26.5,"spiegeln":true},
  {"id":"vd_nordsaum_k5","objekt":"wegrand_wegkreuz_stein","x":234.5,"y":34.5,"spiegeln":true},
- {"id":"vd_nordsaum_k6","objekt":"wegrand_wegkreuz_stein","x":39.5,"y":42.5}
+ {"id":"vd_nordsaum_k6","objekt":"wegrand_wegkreuz_stein","x":39.5,"y":42.5},
+ {"id":"splitterstein_nordsaum","objekt":"splitterstein","x":299.5,"y":45.5,"ausbau":"etappe1","ausbau_bis":"splitterstein_nordsaum"},
+ {"id":"splitterstein_nordsaum_gebunden","objekt":"splitterstein_gebunden","x":299.5,"y":45.5,"ausbau":"splitterstein_nordsaum"}
 ]

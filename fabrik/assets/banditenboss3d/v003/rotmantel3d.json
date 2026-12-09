@@ -1,0 +1,92 @@
+{
+ "teile": {
+  "koerper": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  }
+ },
+ "aktionen": {
+  "block": {
+   "bilder": 25,
+   "rate": 24,
+   "schleife": false
+  },
+  "gehen": {
+   "bilder": 33,
+   "rate": 24,
+   "schleife": true
+  },
+  "hieb2h": {
+   "bilder": 29,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 15
+   }
+  },
+  "laufen": {
+   "bilder": 21,
+   "rate": 24,
+   "schleife": true
+  },
+  "ruf": {
+   "bilder": 41,
+   "rate": 24,
+   "schleife": false
+  },
+  "ruhe": {
+   "bilder": 65,
+   "rate": 24,
+   "schleife": true
+  },
+  "rundumschlag": {
+   "bilder": 37,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 20
+   }
+  },
+  "tod": {
+   "bilder": 65,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "halten": 64
+   }
+  },
+  "treffer": {
+   "bilder": 13,
+   "rate": 24,
+   "schleife": false
+  },
+  "trinken": {
+   "bilder": 57,
+   "rate": 24,
+   "schleife": false
+  }
+ },
+ "punkte": {
+  "gesicht": [
+   0.046,
+   -0.23,
+   2.185
+  ],
+  "schwert_spitze": [
+   0.575,
+   -0.46,
+   0.0
+  ],
+  "schwert_griff": [
+   0.552,
+   -0.437,
+   1.472
+  ],
+  "hand_links": [
+   0.552,
+   -0.345,
+   1.725
+  ]
+ }
+}

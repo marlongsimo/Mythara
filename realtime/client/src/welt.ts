@@ -3,6 +3,8 @@
  * Verbindung zum Spielserver mit ?welt=1&ort=<ort> (nur mit Spielerkonto). Name, Held und Stufe bestimmt der Server.
  * Den Helden wechselt man nur in der Waldmark – der Server lehnt den Wechsel anderswo ab.
  */
+import { SpielerLeser, type SDelta } from "../../shared/spielerdelta";
+import { etappenHierSetzen } from "../../shared/etappen";
 import { arbeitMelden, arbeitJetzt, arbeitKey } from "./arbeit";
 import type { Arbeit } from "../../shared/arbeit";
 import { GAESTE_CODE } from "../../shared/gaeste";
@@ -91,7 +93,8 @@ if (typeof document !== "undefined") {
   addEventListener("online", () => { versuch = 0; if (!ws) void verbinden(); else if (ws.readyState === WebSocket.OPEN && Date.now() - letzteNachricht > 2500) neuVerbinden("Netz wieder da"); }); }
 async function verbinden() { if (verbindet || ws) return; verbindet = true; /* nie zwei Verbindungen zugleich: während auf das Token gewartet wird, gibt es noch keine – ein zweiter Aufruf öffnete sonst eine zweite (der Server wirft dann eine hinaus) */
   let token = ""; try { token = kontoName() ? await kontoToken() : ""; } finally { verbindet = false; } if (kontoName() && !token) return; if (ws) return; const g = gruppe(); /* ohne Konto: als Gast */
-  const s = new WebSocket(serverAdresse() + "?welt=1&ort=" + encodeURIComponent(ort)); ws = s;
+  const spielerLeser = new SpielerLeser(); /* je Verbindung ein eigener Stand */
+  const s = new WebSocket(serverAdresse() + "?welt=1&ort=" + encodeURIComponent(ort) + (gewaehlteWelt() === "admin" ? "&weltid=admin" : "") + "&sd=1" /* versteht die Spielerliste als Änderung (shared/spielerdelta.ts) */); ws = s; /* #212: Riftmere Admin – der Server prüft das Recht */
   const austragen = beimAbmelden(() => s.close(1000, "abmelden")); /* Abmelden gibt das Konto auf dem Server frei (sitz.ts) */
   { const puls = setInterval(() => { if (ws !== s || s.readyState > 1) { clearInterval(puls); return; } if (s.readyState === 1 && kuerzlichAktiv()) s.send('{"t":"da"}'); }, 60000); } /* Lebenszeichen gegen die Inaktivität (abmeldung.ts) */
   s.onopen = () => { if (!verbindungMs) verbindungMs = Math.round(performance.now()); versuch = 0; letzteNachricht = Date.now(); pulseOffen = 0; s.send(JSON.stringify({ t: "anmeldung", token, held: lokalerHeld(), aussehen: aktiverHeld() || undefined, raum: g ? g.code : "", geraet: GERAET, wieder: verbundenGewesen })); gesendet = { x: NaN, y: NaN, t: 0, l: -1 }; };
@@ -101,6 +104,7 @@ async function verbinden() { if (verbindet || ws) return; verbindet = true; /* n
     if (m.t === "puls") return;
     if (m.t === "ich") { window.dispatchEvent(new CustomEvent("ez-welt-verbunden")); /* die Kampfwelt verbindet sich wieder (kampf.ts) */ ich = m as unknown as Ich; heldMerken(ich.held); ichOffen = !hand.ich; if (hand.ich) hand.ich(ich); ladezeitSchicken(); verbundenGewesen = true; sitz("rift_verbunden", "1"); if (blockiert.size) senden({ t: "blockiert", namen: [...blockiert] }); /* erst nach der Anmeldung – vorher verwirft der Server jede andere Nachricht */ }
     else if (m.t === "stufe") { if (ich && typeof m.stufe === "number") ich.stufe = m.stufe; }
+    else if (m.t === "spielerd") { const l = spielerLeser.lesen(m as unknown as SDelta); if (l) { fremde = l as unknown as Fremder[]; online = Number(m.o) || fremde.length + 1; if (hand.spieler) hand.spieler(fremde); window.dispatchEvent(new CustomEvent("ez-welt-spieler")); } }
     else if (m.t === "spieler") { fremde = m.liste as Fremder[]; online = Number(m.online) || fremde.length + 1; if (hand.spieler) hand.spieler(fremde); window.dispatchEvent(new CustomEvent("ez-welt-spieler")); }
     else if (m.t === "inventar") { inventarSender(senden); inventarVomServer(m.inv as Parameters<typeof inventarVomServer>[0]); }
     else if (m.t === "quests") { const alt = questBekannt ? { ...questB } : null;
@@ -109,9 +113,14 @@ async function verbinden() { if (verbindet || ws) return; verbindet = true; /* n
       questPunkte = Math.max(0, Math.floor(Number(m.punkte)) || 0); questBekannt = true; if (alt) questFortschritt(alt); window.dispatchEvent(new CustomEvent("ez-quest"));
       for (const q of QUESTS_B) if (questB[q.id] === "abholbereit") window.dispatchEvent(new CustomEvent("ez-quest-abholen", { detail: q.id })); } /* #77: Lohn wartet (auch nach dem Einloggen) – das Abschlussfenster zeigen */
     else if (m.t === "teleport") { const f = teleportWarten; teleportWarten = null; if (m.text && !m.ok) { chatSystem(String(m.text)); return; } /* #190: Ankerholm – kein Teleport, ein Satz statt Restzeit */ if (f) f(Boolean(m.ok), Number(m.rest) || 0, Boolean(m.gast), typeof m.x === "number" && typeof m.y === "number" ? { x: m.x, y: m.y } : undefined); } /* ziel: gestreute Ankunft (Bot-Schutz, Server) */
+    else if (m.t === "etappen") { etappenHierSetzen(Array.isArray(m.an) ? (m.an as number[]) : []); window.dispatchEvent(new CustomEvent("ez-etappen")); } /* Etappen je Welt (shared/etappen.ts, etappenbrowser.ts) */
+    else if (m.t === "admin_stand") window.dispatchEvent(new CustomEvent("ez-admin-stand", { detail: m })); /* Migration 061: Spielstand der Admin-Welt (adminspielstand.ts) */
     else if (m.t === "qtext") { chatSystem(String(m.text || "")); window.dispatchEvent(new CustomEvent("ez-qtext", { detail: String(m.text || "") })); }
     else if (m.t === "dialog") { window.dispatchEvent(new CustomEvent("ez-dialog", { detail: m })); if (m.belohnung) belohnungBuchen(m.belohnung as Record<string, number>); if (m.splitter) chatSystem(`Belohnung: ${m.splitter} Splitter.`); if (m.abholen) window.dispatchEvent(new CustomEvent("ez-quest-abholen", { detail: String(m.abholen) })); }
     else if (m.t === "bosswahl") { if (m.ok && (m.wahl === "oeffentlich" || m.wahl === "instanz")) bossWahlen.set(String(m.id), m.wahl); if (m.text) chatSystem(String(m.text)); const f = bossWahlWarten; bossWahlWarten = null; if (f) f(Boolean(m.ok)); } /* #125 */
+    else if (m.t === "admin_ziele" || m.t === "admin_teleport") window.dispatchEvent(new CustomEvent(m.t === "admin_ziele" ? "ez-admin-ziele" : "ez-admin-teleport", { detail: m })); /* Admin-Welt: Teleport-Menü (film.ts, welt/anschluss.ts) */
+    else if (m.t === "film") window.dispatchEvent(new CustomEvent("ez-film-erlaubt", { detail: { erlaubt: (m as { erlaubt?: boolean }).erlaubt === true, studio: (m as { studio?: boolean }).studio === true } }));
+    else if (m.t === "weltid") { const id = String((m as { id?: unknown }).id || "beta"); try { if (id !== gewaehlteWelt()) localStorage.setItem("rift_welt", id); } catch { /* privat */ } window.dispatchEvent(new CustomEvent("ez-welt-id", { detail: { id } })); } /* #212: kein Admin → zurück nach Riftmere 1 */ /* #212 Filmmodus (nur Admins) */
     else if (m.t === "pet") window.dispatchEvent(new CustomEvent("ez-pet", { detail: m })); /* #170: Pet gefunden (Freude) */
     else if (m.t === "handel") window.dispatchEvent(new CustomEvent("ez-handel", { detail: m })); /* #65: Handel (client/src/handel.ts) */
     else if (m.t === "abgeholt") { /* #77: der Server hat den Lohn gebucht (genau einmal) */ if (m.belohnung) belohnungBuchen(m.belohnung as Record<string, number>);
@@ -135,7 +144,10 @@ async function verbinden() { if (verbindet || ws) return; verbindet = true; /* n
     else if (m.t === "faehre") window.dispatchEvent(new CustomEvent("ez-faehre", { detail: m }));
     else if (m.t === "schiff") window.dispatchEvent(new CustomEvent("ez-schiff", { detail: m }));
     else if (m.t === "todeshaufen") window.dispatchEvent(new CustomEvent("ez-todeshaufen", { detail: m })); /* A3 Tod: eigene Todeshaufen { liste: [{ id, x, y, region, offenAb, bis, n }], neu? } – Karte (Oberfläche) */ /* Schiffslinien (Ausgabe 2): Ziele oder Überfahrt (welt3d/schiffe3d.ts) */ /* Fähre (#49): Antwort des Servers (welt/anschluss.ts) */
+    else if (m.t === "splitterstein") window.dispatchEvent(new CustomEvent("ez-splitterstein", { detail: m })); /* Etappe 1: Antwort beim Binden (splitternetz.ts) */
     else if (m.t === "wegstein") window.dispatchEvent(new CustomEvent("ez-wegstein", { detail: m })); /* Wegstein: Antwort des Servers (welt/anschluss.ts) */
+    else if (m.t === "schmuck") window.dispatchEvent(new CustomEvent("ez-schmuck", { detail: m }));
+    /* Etappe 1: Reise-Schmuck gerieben (welt/anschluss.ts) – „jagd“ steht oben (mit Chat bei Fehler) */
     else if (m.t === "handwerk") window.dispatchEvent(new CustomEvent("ez-handwerk", { detail: m })); /* Handwerk an den Werkstätten (welt3d/handwerk3d.ts) */
     else if (m.t === "update") { updateLetzt = { ...(m as unknown as UpdateStand), versatz: Number(m.jetzt) - Date.now() }; window.dispatchEvent(new CustomEvent("ez-update", { detail: updateJetzt() })); } /* #209 Update-Countdown (Band: Oberfläche) */
     else if (m.t === "salon") window.dispatchEvent(new CustomEvent("ez-salon", { detail: m })); /* #207 Nias Salon: ok (neues Aussehen) oder nein (Grund) */
@@ -156,6 +168,10 @@ const senden = (m: object) => { if (ws && ws.readyState === 1) ws.send(JSON.stri
 /** Bildzeiten (client/src/bildzeit.ts) an den Spielserver */
 export const bildzeitSenden = (m: object): void => senden(m);
 /* Zonen Stufe 3: Kampfverbindungen zum selben Server laufen als Kanal über diese Verbindung – ein Gerät, eine Verbindung */
+/** #212: gewählte Welt (Weltenwahl, localStorage „rift_welt“): "beta" = Riftmere 1, "admin" = Riftmere Admin (nur Admins, der Server prüft) */
+export function gewaehlteWelt(): string { try { return localStorage.getItem("rift_welt") || "beta"; } catch { return "beta"; } }
+/* Migration 061: Befehle für den Spielstand der Admin-Welt (adminspielstand.ts) über diese Verbindung – der Server prüft Admin und Welt */
+if (typeof window !== "undefined") window.addEventListener("ez-admin-stand-befehl", (e) => { const d = (e as CustomEvent<Record<string, unknown>>).detail; if (d && d.t === "admin_stand") senden(d); });
 kanalFabrikSetzen((url) => { const basis = serverAdresse(), s = ws; if (!s || s.readyState !== 1 || kanal || !basis || !url.startsWith(basis + "?")) return null;
   const k = new KanalWs((t) => { if (s.readyState === 1) s.send(t); }, (x) => { if (kanal === x) kanal = null; }, url.slice(basis.length + 1)); kanal = k; return k as unknown as WebSocket; });
 /** Auf die offene Welt-Verbindung warten (höchstens ms) – damit der Kampf als Kanal darüber läuft statt über eine zweite Verbindung */
@@ -179,8 +195,8 @@ export const questStandB = (id: string): string => questB[id] || "";
 function questFortschritt(alt: Record<string, string>): void {
   /* Quests des Baukastens: erledigte Schritte und neue Quest im Chat (Questobjekte melden sich selbst mit ihrem Text) */
   for (const q of QUESTS_B) { const a = alt[q.id] || "", n = questStandB(q.id);
-    for (const x of neuErledigt(q, a, n)) if (x.ereignis.art !== "objekt") chatSystem(q.einsteiger ? `${x.text} – erledigt.` : `Quest „${q.titel}“: ${x.text} – erledigt.`);
-    if (q.einsteiger) continue; /* #190: zählt nicht als Quest – keine Meldung „Neue Quest“, kein Banner */
+    for (const x of neuErledigt(q, a, n)) if (x.ereignis.art !== "objekt") chatSystem(q.einsteiger ? `${x.text} – erledigt.` : q.aufgabe ? `Aufgabe „${q.titel}“: ${x.text} – erledigt.` : `Quest „${q.titel}“: ${x.text} – erledigt.`);
+    if (q.einsteiger || q.aufgabe) continue; /* #307: Aufgaben – keine Meldung „Neue Quest“; #190: zählt nicht als Quest – keine Meldung „Neue Quest“, kein Banner */
     if (laeuftB(q, n) && lageB(q, a).phase === "neu") chatSystem(`Neue Quest: „${q.titel}“ (Quest-Tab).`);
     if ((n === "fertig" || n === "abholbereit") && a !== "fertig" && a !== "abholbereit") stufenBanner(`Quest abgeschlossen: ${q.titel}`, "📜"); } }
 /** Quest verfolgen (im Quest-Tab abgehakt): Pfeil am Helden zum nächsten Ziel */
@@ -205,7 +221,16 @@ export function lichtBitten(tat: "start" | "stop", id?: string): void { if (tat 
 export function fischBitten(tat: "start" | "stop" | "stroemung", id?: string): void { if (tat === "start") stelleMelden(); senden({ t: "fisch", tat, ...(id ? { id } : {}) }); }
 export function wurmBitten(tat: "start" | "stop", id?: string): void { if (tat === "start") stelleMelden(); senden({ t: "wurm", tat, ...(id ? { id } : {}) }); }
 /** Wegstein reiben: der Server prüft Ziel, Ladung, Kampf und Abklingzeit und antwortet mit „wegstein“ */
+/** Etappe 1: Jagdaufträge – Nachricht an den Server ({t:"jagd", tat, …}) */
+export function jagdSenden(m: { tat: "tafel"; id: string } | { tat: "waehlen"; nr: number } | { tat: "abbrechen" } | { tat: "tauschen"; id: string } | { tat: "stand" }): void { senden({ t: "jagd", ...m }); }
+/** Etappe 1: Splitterstein binden (250 Splitter, Server prüft Nähe und Preis) */
+export function steinBinden(id: string): void { stelleMelden(); senden({ t: "splitterstein", id }); } /* stelleMelden: der Server prüft die Nähe zum Stein (Systeme 04.12.) */
 export function wegsteinReiben(ziel: string): void { stelleMelden(); senden({ t: "wegstein", ziel }); }
+/** Etappe 1: Reise-Schmuck reiben (Amulett der Wacht) – angelegt ({ platz }) oder aus dem Rucksack ({ fach }); der Server prüft Ladungen, Kampf und Pause */
+export function schmuckReiben(ziel: string, wo: { platz: string } | { fach: number } | { i: number }): void { stelleMelden(); senden({ t: "schmuck", ziel, ...wo }); }
+/** Admin-Welt: Teleport-Ziele erfragen bzw. springen (aus film.ts über „ez-admin-befehl“; der Server prüft Admin und Welt; Antworten als ez-admin-ziele / ez-admin-teleport) */
+if (typeof window !== "undefined") window.addEventListener("ez-admin-befehl", (e) => { const d = (e as CustomEvent<{ t?: string; id?: string }>).detail || {};
+  if (d.t === "admin_ziele") senden({ t: "admin_ziele" }); else if (d.t === "admin_teleport") { stelleMelden(); senden({ t: "admin_teleport", id: String(d.id || "") }); } });
 /** Fähre (#49): übersetzen – der Server prüft Anleger und Schalter und antwortet mit { t: "faehre", ok, … } */
 /* ───────── #209 Update-Ablauf: Stand für die Oberfläche (Countdown-Band) ─────────
  * Ereignis „ez-update“ (detail: UpdateStand) bei jeder Nachricht des Servers: stufe „countdown“ (15 min vorher, auch beim Anmelden mitten im Countdown),

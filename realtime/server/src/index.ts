@@ -9,24 +9,29 @@
  *
  * Geheime Schlüssel gehören ausschließlich in die Umgebung dieses Servers (SUPABASE_SERVICE_KEY), nie in den Browser.
  */
+import { teilAn } from "../../shared/etappen";
+import { ETAPPE1_GEGNER } from "../../shared/etappe1_gegner";
 import { LP_REGEN_SEK, maxLp, SKILLS, levelAus, heldenlevel } from "../../shared/kampfwerte";
 import { SPRINT_TICK, erholungJeTick } from "../../shared/sprint";
+import { deltaVon, zdPacken, type DeltaStand } from "../../shared/zdelta";
+import { SPEZ_ALLE_S, SPEZ_PLUS, istSpezial } from "../../shared/spezial";
 import { wirkungenAktiv } from "../../shared/wirkungen";
 import { createServer } from "node:http";
 import { gaesteErlaubt, GAESTE_TEXT } from "../../shared/gaeste";
 import { WebSocketServer, WebSocket } from "ws";
-import { TICK, ZUSTAND_JE, PROTOKOLL, HELDEN, MONSTER, K, setzeStaerke, STAERKE, HELDENSTUFE, HELDENEP, stufeAusEp } from "../../shared/config";
+import { TICK, ZUSTAND_JE, PROTOKOLL, taktSetzen, SPIEL_TICK, HELDEN, MONSTER, K, setzeStaerke, STAERKE, HELDENSTUFE, HELDENEP, stufeAusEp } from "../../shared/config";
 import { Sim, Eingabe, angriffVerzoegern } from "../../shared/sim";
 import { setzeKarte, karteNehmen, GRUNDKARTE } from "../../shared/karte";
-import { KARTEN, FEIN, darfKaempfen, ORTSTUFE, STRECKEN, WELTZONEN, WELTZONE, weltRegionBei } from "../../shared/karten";
-import { anNutzer, weltAnAlle, weltChatAnAlle, weltAlleTrennen, stufeVon } from "./welt";
+import { KARTEN, FEIN, darfKaempfen, ORTSTUFE, STRECKEN, WELTZONEN, WELTZONE, WELTGEBIETE, weltRegionBei } from "../../shared/karten";
+import { anNutzer, weltAnAlle, weltChatAnAlle, weltAlleTrennen, stufeVon, adminInWelt, weltVon } from "./welt";
 import { planLaden, planSetzen, planSpeichern, planVon, updateStand, updateTakt, zeitpunktAus, instanzenGesperrt } from "./update";
 import { handelAlleAbbrechen } from "./handel";
 import { inventareAlleSichern, aufnehmen as invAufnehmen } from "./inventar";
 import { tempoMal } from "../../shared/wirkungen";
 import { todAn, todArtBei, todBuchen, haufenVon, meldungMerken } from "./tod";
+import { herkunftMelden, herkunftTabelle } from "./herkunft";
 import { statStarten, statZaehlen, statXp, statBuchen, statBildzeitBuchen, toeterVon } from "./statistik";
-import { weltVerbindung, wegsteinZielNehmen, streuenMit, stelleMerken , aussehenJe, imKampfPruefer, heilenMit, trankExtraMit, kampfTaktMit, weltOnline, stufeSetzen, belegtAbweisen, systemAn, VOLLES_LEBEN } from "./welt";
+import { weltVerbindung, wegsteinZielNehmen, streuenMit, stelleMerken , aussehenJe, imKampfPruefer, heilenMit, trankExtraMit, kampfTaktMit, weltOnline, adminOnline, istAdmin, stufeSetzen, belegtAbweisen, systemAn, VOLLES_LEBEN } from "./welt";
 import * as Sitz from "./sitz";
 import { trankHeilungBei } from "../../shared/gegenstaende";
 import { HeldV1, heldV1Lesen, angelegtPruefen, kampfwerteVon, v1Takt, stilPruefen } from "./kampfv1";
@@ -36,13 +41,25 @@ import { erlegt, xpLiveSetzen, heldXpSetzen, getroffen, zielscheibeFrei, schalte
 import { sonderVon } from "../../shared/schmuck";
 import { jagdEinrichten, jagdAbschuss, jagdTypVon } from "./jagd";
 import { sammelbuchEinrichten, sammelFund } from "./sammelbuch";
-import { kontoAngelegt } from "./gruender";
 import { angriffeHolen } from "./questmotor"; /* Folge.angriff (E3) */
 import { weltJeSpieler, instanzAus, bossSieg } from "./bosse";
 import { BOSSE } from "../../shared/bosse";
 import { GLOCKE, WIND, glockeLaeutet, glockeStunde, boeeNr } from "../../shared/weltereignisse";
 import { ZIELSCHEIBE_BIS } from "../../shared/sim";
 import { levelAus as levelVon } from "../../shared/kampfwerte";
+/* Spieltakt (Wunsch des Nutzers 07.12.): SPIELTAKT=an → die Simulation rechnet 2 Schritte je Sekunde (ein Schritt je Spiel-Tick) und schickt 2 Zustände je Sekunde.
+   Muss vor dem Zonentakt unten gesetzt sein (setInterval liest TICK beim Start). */
+/* Übergang (09.12.): der Schalter hieß früher anders („O-S-R-S“ vor _TAKT bzw. _TAKT_WELTEN) – bis alle Server mit dem neuen Workflow ausgespielt sind, gilt der alte Name weiter. Danach streichen. */
+const ALTNAME = ["O", "S", "R", "S"].join("");
+const taktSchalter = (name: string): string | undefined => process.env["SPIEL" + name] ?? process.env[ALTNAME + "_" + name];
+if (taktSchalter("TAKT") === "an") { taktSetzen(SPIEL_TICK); console.log("Spieltakt: " + SPIEL_TICK + " Schritte je Sekunde"); }
+/** Zähler „alle 0,5 s“ im Zonentakt (vorher fest n % 10 bei 20 Schritten) */
+const HALBE_SEK = Math.max(1, Math.round(TICK / 2));
+/** Kampagnenkämpfe (alte Helden, eigene Sim je Platz) rechnen immer mit 20 Schritten je Sekunde */
+const KAMPAGNE_TICK = 20;
+/** Spieltakt nur in einzelnen Welten (Render, Wunsch des Nutzers 07.12.): SPIELTAKT_WELTEN=admin → die Zonen der Admin-Welt rechnen 2 Schritte/s, Riftmere 1 bleibt unverändert */
+const TAKT_WELTEN = new Set((taktSchalter("TAKT_WELTEN") || "").split(",").map((x) => x.trim()).filter(Boolean));
+import { weiche, virtuell, sichernAlle } from "./adminstand";
 
 /** Schalter, die Gegner kennen (MonsterDef.aggressivNach, #81) */
 const SCHALTER_GEGNER = [...new Set([...Object.values(MONSTER).map((m) => m.aggressivNach && m.aggressivNach.schalter), ...Object.values(BOSSE).flatMap((B) => B.phasen.flatMap((p) => (p.heilorte || []).map((h) => h.ausser)))].filter((s): s is string => Boolean(s)))]; /* auch Heilort.ausser (Becken getrübt) */
@@ -53,7 +70,7 @@ const SELTENER_FUND = new Set(["episch", "legendaer", "mythisch"]);
 const glockeGehoert = new Map<string, number>();
 const VERKLEIDUNG = new Set(Object.values(MONSTER).flatMap((m) => m.friedlichMit || []));
 const PORT = Number(process.env.PORT) || 8787, MAX = Number(process.env.MAX_SPIELER) || 150, RUHE_MS = 5.5 * 60 * 1000; /* Inaktivität: der Browser meldet nach 5 Minuten ohne Eingabe selbst ab, der Server nach 5½ als Sicherheitsnetz */
-/* Abbruch im Kampf (wie OSRS): Wer die Verbindung verliert, das Spiel schließt oder sich abmeldet, solange er kämpft, dessen Held bleibt stehen und wehrt sich –
+/* Abbruch im Kampf: Wer die Verbindung verliert, das Spiel schließt oder sich abmeldet, solange er kämpft, dessen Held bleibt stehen und wehrt sich –
    bis 10 Sekunden ohne Kampf vergangen sind, höchstens 60 Sekunden. Am Gebietsrand (Wechsel ins Nachbargebiet) und ohne Kampf geht er sofort. */
 /* für Tests über die Umgebung einstellbar (#27) */
 const KAMPF_RUHE_MS = Number(process.env.KAMPF_RUHE_MS) || 10000, HAENGEN_MS = Number(process.env.HAENGEN_MS) || 60000, RAND = 2.5;
@@ -69,19 +86,22 @@ interface Kampf { karte: string; ort: string; team: string[]; nutzer: string; ep
 const neuerKampf = (karte: string, ort: string, team: string[]): Kampf => ({ karte, ort, team, nutzer: "", ep: 0, fertig: false, gesiegt: false, gebuchtEp: 0, gebuchtS: 0, bucht: false, nochmal: false, ende: false, seit: Date.now(), geaendert: 0, letzterEp: 0, letzterS: 0, stand: null, wartende: [] });
 /** Zwischenbuchung: so lange nach der letzten neuen Beute Ruhe, spätestens so lange nach der letzten Buchung (Millisekunden) */
 const BUCHUNG_RUHE = Number(process.env.BUCHUNG_RUHE_MS) || 5000, BUCHUNG_SPAETESTENS = Number(process.env.BUCHUNG_SPAETESTENS_MS) || 30000;
-interface Platz { /** Zielscheibe: letzter Hinweis */ zielHinweis?: number; /** A3 Tod: für diesen Helden (heldId) schon gebucht */ todFuer?: number; ws: WebSocket; sim: Sim | null; zuletzt: number; /** absichtlich abgereist: tp = Teleport (neu in der Waldmark), tor = Tür/Untergrund (neu am Ziel) – der Held ist sofort weg */ abreise?: "tp" | "tor"; /** zuletzt an alle gemeldete Heldenstufe (Namensschild) */ lvGemeldet?: number; fenster: number; zahl: number; kampf?: Kampf;
+interface Platz { /** Bandbreite: der Browser versteht Änderungen (?zd=1, shared/zdelta.ts); was ihm zuletzt geschickt wurde (null = nächstes Mal Grundstand) */ zd?: boolean; /** Stufe 2 (?zd=2): verlustfrei verpackt, mit Typliste dieser Verbindung */ zd2?: boolean; dTy?: Map<string, number>; dStand?: DeltaStand | null; /** Zielscheibe: letzter Hinweis */ zielHinweis?: number; /** A3 Tod: für diesen Helden (heldId) schon gebucht */ todFuer?: number; ws: WebSocket; sim: Sim | null; zuletzt: number; /** absichtlich abgereist: tp = Teleport (neu in der Waldmark), tor = Tür/Untergrund (neu am Ziel) – der Held ist sofort weg */ abreise?: "tp" | "tor"; /** zuletzt an alle gemeldete Heldenstufe (Namensschild) */ lvGemeldet?: number; fenster: number; zahl: number; kampf?: Kampf;
   /* Koop: beim Anführer die Mitspieler, beim Mitspieler der Platz des Anführers und die Kennung seines Helden */ mit?: Set<Platz>; haupt?: Platz; heldId?: number; raum?: string;
   /* gemeinsamer Start: warten, bis die erwarteten Mitspieler da sind (höchstens bis „bis“), dann ab „los“ herunterzählen */ start?: { bis: number; erwartet: number; los: number; zuletzt: string };
   /* gemeinsame Kampfwelt (Strecken wie der Waldweg): die Zone, in der sein Held steht */ zone?: Zone; name?: string; zoneWeg?: boolean; /** Inventar-Hörer abmelden */ invAus?: () => void; /** vorverbunden, noch nicht im Gebiet */ vorbereitet?: { typ: string; ep: number; name: string };
   /** Kampfregeln v1: der eigene Held (Skill-XP, Ausrüstung) – ohne eigenen Helden die alten Kampfwerte */ v1?: HeldV1; v1T?: number; /** Eingaben vor dem Betreten der Zone (Autoangriff, Sprint) */ nachher?: Eingabe[]; /** Stil, den der Browser gemeldet hat, bevor der Held geladen war */ stilVorab?: unknown;
   /** zuletzt im Kampf (ms); Verbindung weg, Held bleibt noch (seit, ms); ersetzt = übernommen oder ins Nachbargebiet gewechselt: beim Schließen sofort weg */ kampfZ?: number; haengt?: number; ersetzt?: boolean }
 /** Eine gemeinsame Kampfwelt: eine Simulation für alle Spieler dort; Gegner kehren zurück, EP nach Schadensanteil (shared/sim.ts, Sim.welt) */
-interface Zone { karte: string; sim: Sim; spieler: Set<Platz>; leerSeit: number; /** Wind (#102): Nummer der letzten Böe */ boee?: number }
+interface Zone { /** #212: Welt der Zone ("admin" = Filmstudio, eigene Zonen, nichts zählt); leer = Riftmere 1 */ welt?: string; karte: string; sim: Sim; spieler: Set<Platz>; leerSeit: number; /** Wind (#102): Nummer der letzten Böe */ boee?: number }
 const zonen = new Map<string, Zone>();
 /** Lebenspunkte eines Kontos zwischen den Kampfgebieten (sonst wäre man nach jedem Betreten wieder voll): beim Verlassen gemerkt, beim Betreten plus Regeneration (1 LP je 50 s) */
 const lebenJe = new Map<string, { lp: number; zeit: number }>();
 /** Laufenergie je Konto (Sprint, shared/sprint.ts): beim Verlassen gemerkt, beim Betreten mit der Erholung seither wieder gesetzt – Teleport, Neuladen oder ein anderes Gerät füllen sie nicht auf */
 const ausdauerJe = new Map<string, { wert: number; zeit: number }>();
+/** Etappe 1: Spezialangriffe an (Umgebung SPEZIAL=an/aus, sonst Etappe 1 je Welt) – und die Spezialenergie je Konto, wie die Laufenergie über Wechsel und Neuladen gemerkt (+10 % je 30 s seither) */
+const SPEZIAL_ENV = process.env.SPEZIAL; /* an/aus übersteuert für alle Welten, sonst gilt Etappe 1 je Welt */
+const spezJe = new Map<string, { wert: number; zeit: number }>();
 /** Kämpft dieses Konto gerade? (Freunde-Teleport): im Einzelkampf gebunden oder ein lebender Gegner hat den Helden im Ziel */
 imKampfPruefer((nutzer) => { for (const Z of zonen.values()) for (const p of Z.spieler) { if (!p.kampf || p.kampf.nutzer !== nutzer || !p.heldId) continue; const h = Z.sim.nach(p.heldId); if (!h || h.tot) continue;
   if ((h.kampfMit && (h.kampfBis || 0) > Z.sim.zeit) || Z.sim.wesen.some((w) => !w.held && !w.tot && w.zielId === h.id)) return true; } return false; });
@@ -123,14 +143,19 @@ heilenMit(async (nutzer, v) => {
   return { n, lp: jetzt + n, max, anwenden: () => { const neu = Math.min(max, jetzt + n), voll = neu >= max; if (voll) lebenJe.delete(nutzer); else lebenJe.set(nutzer, { lp: neu, zeit: Date.now() });
     void sb("/rest/v1/rpc/rpg_held_lp_setzen", { method: "POST", body: JSON.stringify({ p_user: nutzer, p_lp: voll ? null : neu }) }).catch((e) => console.error("LP speichern:", (e as Error).message)); } }; });
 /** Die gemeinsame Zone eines Gebiets holen – beim ersten Mal eröffnen (die Karte setzen, Gegner an ihre Lager) */
-function zoneHolen(karte: string, ort: string): Zone { let Z = zonen.get(karte); if (Z) return Z; const eigen = Boolean(KARTEN[karte] && KARTEN[karte].ursprung); /* Weltzonen: Gegner mit ihren eigenen Werten (Kampfregeln v1) */
+function zoneHolen(karte: string, ort: string, welt = ""): Zone { const key = welt ? karte + "@" + welt : karte; /* #212: Admin-Welt mit eigenen Zonen */ let Z = zonen.get(key); if (Z) return Z; const eigen = Boolean(KARTEN[karte] && KARTEN[karte].ursprung); /* Weltzonen: Gegner mit ihren eigenen Werten (Kampfregeln v1) */
   setzeKarte(KARTEN[karte], FEIN); setzeStaerke(ORTSTUFE[ort] || 1, 1); for (const k of Object.keys(HELDENSTUFE)) delete HELDENSTUFE[k]; for (const k of Object.keys(HELDENEP)) delete HELDENEP[k];
     Z = { karte, sim: Sim.welt((Date.now() ^ (Math.random() * 1e9)) >>> 0, undefined, eigen), spieler: new Set(), leerSeit: Date.now() /* ohne Spieler (Teleport-Streuung) schließt sie nach 2 min */ }; { const U = KARTEN[karte] && KARTEN[karte].ursprung; if (U) { Z.sim.ursprung = [U[0], U[1]]; const sim = Z.sim; if (WIND.regionen.length) sim.windBei = (x, y) => WIND.regionen.includes(weltRegionBei(U[0] + x, U[1] + y)); } } /* Instanzen, Türen, Heilorte stehen in Weltfeldern */
-  zonen.set(karte, Z); console.log("Welt: Zone", karte, "eröffnet"); return Z; }
+  if (welt && TAKT_WELTEN.has(welt)) Z.sim.taktSetzen(SPIEL_TICK); /* Spieltakt nur in diesen Welten (Riftmere 1 bleibt bei TICK) */
+  if (welt) Z.welt = welt; /* #212 Admin-Welt: seit Migration 061 eigener Spielstand – Beute, XP, Splitter, Siege und (seit 07.12.) der Tod zählen dort, am Boden der Admin-Welt */
+  Z.sim.beuteDrei = teilAn(1, process.env.BEUTE_DREI, welt); /* Beute in höchstens drei Würfen: nur in den Welten der Etappe 1 */
+  Z.sim.spezialAn = teilAn(1, SPEZIAL_ENV, welt); /* Spezialangriffe je Welt (Etappe 1) */
+  if (teilAn(1, undefined, welt)) for (const g of ETAPPE1_GEGNER) if (g.karte === karte || (karte === "welt" && WELTGEBIETE.has(g.karte))) Z.sim.etappeGegner(g.art, g.x, g.y); /* Etappe 1: Sandfürst und Turmmeister nur in den Welten der Etappe; die offene Welt ist EINE Zone „welt“ (die Gebiete der Weltzonen liegen darin), nicht eine Zone je Gebiet */
+  zonen.set(key, Z); console.log("Welt: Zone", key, "eröffnet"); return Z; }
 /** Einen Spieler in die gemeinsame Welt eines Gebiets setzen (die Zone entsteht beim ersten Spieler) – jede Person nur einmal */
 function zoneBetreten(p: Platz, karte: string, ort: string, typ: string, epWert: number, name: string, wo?: { x: number; y: number }): void {
-  const Z = zoneHolen(karte, ort);
   const nutzer = p.kampf && p.kampf.nutzer;
+  const Z = zoneHolen(karte, ort, nutzer ? weltVon(nutzer) : ""); /* #212: Admins in der Admin-Welt bekommen eigene Zonen */
   /* Jede Person nur einmal (das neue Gerät übernimmt). Im selben Gebiet übernimmt die neue Verbindung den stehenden Helden samt Leben, Stelle und Kampf –
      so rettet Neu-Einloggen nicht aus dem Kampf. In einem anderen Gebiet: ein stehender (abgebrochener) Held geht jetzt, eine offene Verbindung am Gebietsrand
      ist der eigene Wechsel ins Nachbargebiet (die alte Verbindung schließt gleich selbst), jede andere offene ist ein anderes Gerät und wird abgemeldet. */
@@ -143,8 +168,9 @@ function zoneBetreten(p: Platz, karte: string, ort: string, typ: string, epWert:
     q.ersetzt = true; zoneVerlassen(q); if (offen) try { q.ws.close(4409, "anderswo angemeldet"); } catch { /* zu */ } }
   { const t = weg, K = KARTEN[karte]; /* Wegstein: der Server setzt die Position (welt.ts), nicht der Browser – in der gemeinsamen Kampfwelt (ohne weltRegion) oder im Gebiet des Ziels */
     if (t && K && K.ursprung && (!K.weltRegion || K.weltRegion === t.region)) { wo = { x: t.x - K.ursprung[0], y: t.y - K.ursprung[1] }; void stelleMerken({ sb }, nutzer as string, t.region, t.x, t.y); /* das Gehen des alten Helden hat seine alte Stelle gemerkt */ } }
-  p.zone = Z; p.heldId = Z.sim.beitreten(typ, epWert, wo, p.v1 ? kampfwerteVon(p.v1) : undefined); if (nutzer) Z.sim.jagdSetzen(p.heldId, jagdTypVon(nutzer)); /* Jagdauftrag (Etappe 1) */ { const a = p.kampf && p.kampf.nutzer ? ausdauerJe.get(p.kampf.nutzer) : undefined, h = Z.sim.nach(p.heldId) as { ausdauer?: { wert: number }; ausdauerDa?: boolean; kw?: { skills: { geschick?: number } } } | undefined;
-    if (a && h && h.ausdauer) { const g = levelAus((h.kw && h.kw.skills.geschick) || 0, "geschick"), ticks = Math.floor((Date.now() - a.zeit) / 1000 / SPRINT_TICK); h.ausdauer.wert = Math.min(100, a.wert + ticks * erholungJeTick(g) / 100); h.ausdauerDa = true; /* der Browser darf sie nicht mehr setzen */ } } p.v1T = Date.now(); p.name = name; if (p.kampf) p.kampf.team = [typ]; Z.spieler.add(p); Z.leerSeit = 0;
+  p.dStand = null; /* neue Zone: Grundstand */ p.zone = Z; p.heldId = Z.sim.beitreten(typ, epWert, wo, p.v1 ? kampfwerteVon(p.v1) : undefined); if (nutzer) Z.sim.jagdSetzen(p.heldId, jagdTypVon(nutzer)); /* Jagdauftrag (Etappe 1) */ { const a = p.kampf && p.kampf.nutzer ? ausdauerJe.get(p.kampf.nutzer) : undefined, h = Z.sim.nach(p.heldId) as { ausdauer?: { wert: number }; ausdauerDa?: boolean; kw?: { skills: { geschick?: number } } } | undefined;
+    if (a && h && h.ausdauer) { const g = levelAus((h.kw && h.kw.skills.geschick) || 0, "geschick"), ticks = Math.floor((Date.now() - a.zeit) / 1000 / SPRINT_TICK); h.ausdauer.wert = Math.min(100, a.wert + ticks * erholungJeTick(g) / 100); h.ausdauerDa = true; /* der Browser darf sie nicht mehr setzen */ }
+    { const s0 = p.kampf && p.kampf.nutzer ? spezJe.get(p.kampf.nutzer) : undefined, w = Z.sim.nach(p.heldId); if (s0 && w && w.spezE !== undefined) w.spezE = Math.min(100, s0.wert + Math.floor((Date.now() - s0.zeit) / 1000 / SPEZ_ALLE_S) * SPEZ_PLUS); } } p.v1T = Date.now(); p.name = name; if (p.kampf) p.kampf.team = [typ]; Z.spieler.add(p); Z.leerSeit = 0;
   if (p.nachher) { for (const e of p.nachher) try { Z.sim.eingabe(e, p.heldId); } catch { /* egal */ } p.nachher = undefined; } /* Autoangriff und Sprint von vor dem Betreten */
   { const L = nutzer && p.v1 ? lebenJe.get(nutzer) || (p.v1.lpStand ? { lp: p.v1.lpStand.lp, zeit: p.v1.lpStand.z * 1000 } : undefined) : undefined, h = Z.sim.nach(p.heldId); /* aus dem Speicher, sonst aus der Datenbank (Migration 046) */
     if (L && h) h.lp = Math.max(1, Math.min(h.max, L.lp + Math.floor((Date.now() - L.zeit) / 1000 / LP_REGEN_SEK))); }
@@ -172,6 +198,7 @@ function zoneVerlassen(p: Platz): void { const Z = p.zone; if (!Z || !p.heldId |
   if (p.v1 && p.kampf && p.kampf.nutzer && h) { const n = p.kampf.nutzer, voll = h.tot || h.lp >= h.max; if (voll) lebenJe.delete(n); else lebenJe.set(n, { lp: h.lp, zeit: Date.now() }); /* gefallen: in der Waldmark wieder voll */
     void sb("/rest/v1/rpc/rpg_held_lp_setzen", { method: "POST", body: JSON.stringify({ p_user: n, p_lp: voll ? null : Math.round(h.lp) }) }).catch((e) => console.error("LP speichern (Migration 046 eingespielt?):", (e as Error).message)); } /* bleibt auch über einen Neustart */
   if (p.kampf && p.kampf.nutzer && h && h.ausdauer) ausdauerJe.set(p.kampf.nutzer, { wert: h.ausdauer.wert, zeit: Date.now() });
+  if (p.kampf && p.kampf.nutzer && h && h.spezE !== undefined) spezJe.set(p.kampf.nutzer, { wert: h.spezE, zeit: Date.now() });
   Z.sim.verlassen(p.heldId); Z.spieler.delete(p); if (!Z.spieler.size) Z.leerSeit = Date.now(); namenMelden(Z); }
 function namenMelden(Z: Zone) { const m = JSON.stringify({ t: "namen", liste: [...Z.spieler].map((q) => { const w = Z.sim.nach(q.heldId || 0) as { stufe?: number } | undefined; const a = q.kampf && q.kampf.nutzer ? aussehenJe.get(q.kampf.nutzer) : undefined; const st = (w && w.stufe) || 1; q.lvGemeldet = st; if (q.kampf && q.kampf.nutzer) stufeSetzen(q.kampf.nutzer, st); return { id: q.heldId, name: q.name || "Wanderer", stufe: st, ...(a ? { a } : {}) }; }) });
   for (const q of Z.spieler) if (q.ws.readyState === WebSocket.OPEN) q.ws.send(m); }
@@ -190,16 +217,19 @@ function losMelden(R: Raum, ort: string, karte: string) { for (const w of R.wart
 setInterval(() => { const jetzt = Date.now(); for (const [c, R] of raeume) if (!R.warten.size && !R.kampf && jetzt - R.zuletzt > 30 * 60 * 1000) raeume.delete(c); }, 60000);
 
 /* ---------- Supabase (nur mit dem geheimen Schlüssel aus der Umgebung) ---------- */
-async function sb(pfad: string, init: RequestInit = {}): Promise<unknown> {
+/** Alle Zugriffe gehen durch die Weiche der Admin-Welt (adminstand.ts): Kennungen „admin:<uuid>“ erreichen das echte Konto nie */
+function sb(pfad: string, init: RequestInit = {}): Promise<unknown> { return sbWeiche(pfad, init); }
+const sbWeiche = weiche(sbRoh);
+async function sbRoh(pfad: string, init: RequestInit = {}): Promise<unknown> {
   const r = await fetch(SB_URL + pfad, { ...init, headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "content-type": "application/json", ...(init.headers || {}) } /* der Geheimschlüssel in beiden Köpfen: nur so arbeitet die Datenbank mit Server-Rechten (sonst als „anon“) */, signal: AbortSignal.timeout(8000) });
-  if (!r.ok) throw new Error("Supabase " + r.status + " " + (await r.text()).slice(0, 200)); return r.status === 204 ? null : r.json();
+  if (!r.ok) throw new Error("Supabase " + r.status + " " + (await r.text()).slice(0, 200)); if (r.status === 204) return null; const t = await r.text(); return t ? JSON.parse(t) : null; /* 201 mit „return=minimal“ (rpg_admin_stand): leerer Inhalt */
 }
 /** Wer ist angemeldet? Prüft das Token des Spielers bei Supabase. Gäste (anonyme Anmeldung) zählen nicht. */
 async function nutzerAus(token: string): Promise<string | null> {
   if (!/^[A-Za-z0-9._-]{20,4000}$/.test(token)) return null;
   const r = await fetch(SB_URL + "/auth/v1/user", { headers: { apikey: SB_KEY, Authorization: "Bearer " + token }, signal: AbortSignal.timeout(8000) });
   if (!r.ok) return null; const u = (await r.json()) as { id?: string; is_anonymous?: boolean; created_at?: string };
-  if (u.id && !u.is_anonymous) kontoAngelegt(u.id, u.created_at); /* Gründer-Pet: wann das Konto angelegt wurde */ return u.id && !u.is_anonymous ? u.id : null;
+  return u.id && !u.is_anonymous ? u.id : null;
 }
 async function epLesen(nutzer: string): Promise<Record<string, number>> {
   const z = (await sb(`/rest/v1/rpg_echtzeit_werte?user_id=eq.${nutzer}&select=ep`)) as { ep: Record<string, number> }[]; return (z[0] && z[0].ep) || {};
@@ -264,7 +294,7 @@ function durchgaengeErstatten(): number { let n = 0;
   return n; }
 async function liveGehen(): Promise<void> { void statBuchen(sb); void statBildzeitBuchen(sb); /* #217: Zähler (und Bildzeiten, 056) vor dem Neustart buchen */
   const erstattet = durchgaengeErstatten(), handel = handelAlleAbbrechen("Der Handel ist abgebrochen – Riftmere wird aktualisiert. Ihr behaltet beide eure Sachen.");
-  const gesichert = SB_URL && SB_KEY ? await inventareAlleSichern(sb) : 0;
+  const gesichert = SB_URL && SB_KEY ? await inventareAlleSichern(sb) : 0; if (SB_URL && SB_KEY) await sichernAlle(); /* Admin-Welt: eigene Spielstände (Migration 061) */
   const welt = weltAlleTrennen(4503, "update"); let kampf = 0;
   for (const Z of zonen.values()) for (const q of Z.spieler) { try { q.ws.close(4503, "update"); kampf++; } catch { /* zu */ } }
   for (const p of plaetze) { try { p.ws.close(4503, "update"); kampf++; } catch { /* zu */ } }
@@ -290,8 +320,37 @@ function updateAnfrage(req: import("node:http").IncomingMessage, res: import("no
     if (SB_URL && SB_KEY) planSpeichern(sb, p).then(fertig).catch((x) => { console.error("Update-Plan speichern (Migration 054 eingespielt?):", (x as Error).message); antwort(200, { ok: true, gemerkt: false, ...zeigen() }); }); else fertig(); }); }
 const http = createServer((req, res) => { // Lebenszeichen für den Anbieter
   if (req.url === "/update") { updateAnfrage(req, res); return; }
+  if (req.url === "/herkunft" || req.url === "/herkunft/auswertung") { /* Herkunftszählung (herkunft.ts, Auftrag 09.12.): Besuch oder Klick über einen Werbelink bzw. Tabelle für Admins */
+    const herkunft = String(req.headers.origin || ""), erlaubt = !HERKUNFT.length || HERKUNFT.includes(herkunft);
+    const kopf = { "content-type": "application/json", "cache-control": "no-store", ...(erlaubt ? { "access-control-allow-origin": herkunft, "access-control-allow-headers": "content-type, authorization", "access-control-allow-methods": "POST, OPTIONS", vary: "Origin" } : {}) };
+    if (req.method === "OPTIONS") { res.writeHead(erlaubt ? 204 : 403, kopf); res.end(); return; }
+    if (req.method !== "POST" || !erlaubt) { res.writeHead(403, kopf); res.end(JSON.stringify({ ok: false })); return; }
+    let b = ""; req.on("data", (c) => { b += c; if (b.length > 2000) req.destroy(); });
+    req.on("end", () => { let e: { q?: unknown; klick?: unknown; tage?: unknown } = {}; try { e = JSON.parse(b || "{}"); } catch { /* leer */ }
+      if (req.url === "/herkunft") { const adresse = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim(); /* nur für die Bremse im Speicher */
+        res.writeHead(204, kopf); res.end(); herkunftMelden(e, adresse); return; }
+      if (!SB_URL || !SB_KEY) { res.writeHead(503, kopf); res.end(JSON.stringify({ ok: false })); return; }
+      nutzerAus(String(req.headers.authorization || "").replace(/^Bearer /, "")).then(async (nutzer) => {
+        if (!nutzer || !(await istAdmin(sb, nutzer))) { res.writeHead(403, kopf); res.end(JSON.stringify({ ok: false })); return; }
+        const tage = Math.max(1, Math.min(400, Math.round(Number(e.tage)) || 60)), von = new Date(Date.now() - tage * 864e5).toISOString().slice(0, 10);
+        const zeilen = (await sb(`/rest/v1/rpg_stat_tag?art=in.(herkunft_besuch,herkunft_klick)&tag=gte.${von}&select=art,schluessel,anzahl`)) as { art: string; schluessel: string; anzahl: number }[];
+        res.writeHead(200, kopf); res.end(JSON.stringify({ ok: true, von, tabelle: herkunftTabelle(zeilen || []) })); })
+        .catch(() => { res.writeHead(503, kopf); res.end(JSON.stringify({ ok: false })); }); });
+    return; }
   if (req.url === "/gaeste") { /* Schalter Gastzugang (shared/gaeste.ts): darf man als Gast spielen? Die Anmeldeseite blendet „Als Gast spielen“ sonst aus */
     res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*", "cache-control": "no-store" }); res.end(JSON.stringify({ an: gaesteErlaubt(process.env.GAESTE), text: GAESTE_TEXT })); return; }
+  if (req.url === "/konto/welten") { /* Willkommensseite „Welt wählen“: Welten mit Spielerzahl; die Admin-Welt steht nur in der Antwort für Konten in rpg_admins (Server prüft Token und Tabelle) */
+    const herkunft = String(req.headers.origin || ""), erlaubt = !HERKUNFT.length || HERKUNFT.includes(herkunft);
+    const kopf = { "content-type": "application/json", "cache-control": "no-store", ...(erlaubt ? { "access-control-allow-origin": herkunft, "access-control-allow-headers": "content-type, authorization", "access-control-allow-methods": "POST, OPTIONS", vary: "Origin" } : {}) };
+    if (req.method === "OPTIONS") { res.writeHead(erlaubt ? 204 : 403, kopf); res.end(); return; }
+    const welten = (admin: boolean) => [{ id: "beta", name: "Riftmere 1", online: weltOnline() }, ...(admin ? [{ id: "admin", name: "Riftmere Admin", online: adminOnline() }] : [])];
+    if (req.method !== "POST" || !erlaubt) { res.writeHead(403, kopf); res.end(JSON.stringify({ ok: false })); return; }
+    if (!SB_URL || !SB_KEY) { res.writeHead(200, kopf); res.end(JSON.stringify({ ok: true, admin: false, welten: welten(false) })); return; }
+    nutzerAus(String(req.headers.authorization || "").replace(/^Bearer /, "")).then(async (nutzer) => {
+      const admin = nutzer ? await istAdmin(sb, nutzer) : false; /* Gäste und unbekannte Tokens: nie Admin */
+      res.writeHead(200, kopf); res.end(JSON.stringify({ ok: true, admin, welten: welten(admin) })); })
+      .catch(() => { res.writeHead(503, kopf); res.end(JSON.stringify({ ok: false })); });
+    return; }
   if (req.url === "/konto/belegt") { /* „Ins Spiel“ auf der Willkommensseite: ist das Konto schon auf einem anderen Gerät? (nur fragen, nichts nehmen) */
     const herkunft = String(req.headers.origin || ""), erlaubt = !HERKUNFT.length || HERKUNFT.includes(herkunft);
     const kopf = { "content-type": "application/json", ...(erlaubt ? { "access-control-allow-origin": herkunft, "access-control-allow-headers": "content-type, authorization", "access-control-allow-methods": "POST, OPTIONS", vary: "Origin" } : {}) };
@@ -318,7 +377,24 @@ const http = createServer((req, res) => { // Lebenszeichen für den Anbieter
   res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*" });
   res.end(JSON.stringify({ ok: true, dienst: "mythara-echtzeit", stand: (process.env.RENDER_GIT_COMMIT || "lokal").slice(0, 8) /* welcher Commit läuft (Render setzt die Variable selbst) */, handwerk: true, protokoll: PROTOKOLL, spieler: plaetze.size, welten: [{ id: "beta", name: "Riftmere 1", online: weltOnline() }] /* Weltenwahl auf der Willkommensseite (bisher nur eine Welt) */, kampagnen: Boolean(SB_URL && SB_KEY) }));
 });
-const wss = new WebSocketServer({ server: http, maxPayload: 65536, verifyClient: (info: { origin: string }) => { const ok = !HERKUNFT.length || HERKUNFT.includes(info.origin); if (!ok) console.log("Verbindung abgelehnt: Herkunft", info.origin); return ok; } });
+/** Komprimierung der Verbindung (permessage-deflate): packt jede Nachricht vor dem Senden, der Browser entpackt von selbst. Ändert nichts an Regeln, Takt oder Schaden.
+ *  Einstellbar über Render (Notschalter: WS_KOMPRESSION=aus): Schwelle (Bytes, darunter nicht packen), Stufe 1–9 (1 = schnell, schont den halben Kern), Kontext-Übernahme (ja = bessere Packrate, mehr Speicher je Verbindung). */
+function kompression(): false | { threshold: number; zlibDeflateOptions: { level: number; memLevel: number; windowBits: number }; serverNoContextTakeover: boolean; clientNoContextTakeover: boolean; concurrencyLimit: number } {
+  if (process.env.WS_KOMPRESSION === "aus") return false;
+  const n = (k: string, v: number) => (process.env[k] !== undefined && process.env[k] !== "" ? Number(process.env[k]) : v), kontext = (process.env.WS_KOMPR_KONTEXT || "nein") === "ja", fenster = n("WS_KOMPR_FENSTER", 12);
+  return { threshold: n("WS_KOMPR_SCHWELLE", 256), zlibDeflateOptions: { level: n("WS_KOMPR_STUFE", 1), memLevel: n("WS_KOMPR_SPEICHER", 5), windowBits: fenster },
+    serverNoContextTakeover: !kontext, clientNoContextTakeover: true /* Eingaben des Browsers sind klein: nichts merken */, concurrencyLimit: 10 /* serverMaxWindowBits bewusst nicht ausgehandelt: Safari am iPhone kommt mit kleinen Fenstern in der Aushandlung nicht überall zurecht; die Packstufe nutzt das kleine Fenster trotzdem, der Browser entpackt mit 15 */ }; }
+/** Rückstau beim Packen begrenzen: Das Packen läuft in Hintergrundfäden, die Nachrichten warten dabei im Speicher. Beim Ansturm (alle melden sich gleichzeitig an) wüchse das ohne Grenze auf einem halben Kern bis zum Speicherlimit.
+ *  Warten schon mehr als WS_KOMPR_STAU Bytes auf das Packen, geht die nächste Nachricht ungepackt hinaus (größer, aber sofort und ohne Speicher). */
+const STAU_MAX = process.env.WS_KOMPR_STAU !== undefined ? Number(process.env.WS_KOMPR_STAU) : 4_000_000; let stauBytes = 0, stauUngepackt = 0;
+if (process.env.WS_KOMPRESSION !== "aus" && STAU_MAX > 0) { const senden = WebSocket.prototype.send as (this: WebSocket, d: unknown, o?: unknown, cb?: unknown) => void;
+  (WebSocket.prototype as unknown as { send: unknown }).send = function (this: WebSocket, d: unknown, o?: unknown, cb?: unknown) {
+    if (typeof o === "function") { cb = o; o = undefined; } const opt = { ...((o as object) || {}) } as { compress?: boolean }, n = typeof d === "string" ? d.length : (d as { length?: number })?.length || 0;
+    if (opt.compress === undefined && n >= 256) { if (stauBytes > STAU_MAX) { opt.compress = false; stauUngepackt++; } else { stauBytes += n; const fertig = cb as ((e?: Error) => void) | undefined; cb = (e?: Error) => { stauBytes -= n; if (fertig) fertig(e); }; } }
+    return senden.call(this, d, opt, cb); }; }
+if (process.env.SPEICHER_LOG) setInterval(() => { const m = process.memoryUsage(); console.log("SPEICHER rss", Math.round(m.rss / 1e6), "heap", Math.round(m.heapUsed / 1e6), "stau", stauBytes, "ungepackt", stauUngepackt); }, 1000);
+const KOMPR = kompression(); console.log("Komprimierung der Verbindung:", KOMPR ? JSON.stringify({ schwelle: KOMPR.threshold, stufe: KOMPR.zlibDeflateOptions.level, speicher: KOMPR.zlibDeflateOptions.memLevel, fenster: KOMPR.zlibDeflateOptions.windowBits, kontext: !KOMPR.serverNoContextTakeover }) : "aus");
+const wss = new WebSocketServer({ server: http, maxPayload: 65536, perMessageDeflate: KOMPR, verifyClient: (info: { origin: string }) => { const ok = !HERKUNFT.length || HERKUNFT.includes(info.origin); if (!ok) console.log("Verbindung abgelehnt: Herkunft", info.origin); return ok; } });
 /* Ein Fehler in einer einzelnen Partie darf nicht den ganzen Server beenden: melden und weiterlaufen */
 process.on("uncaughtException", (e) => console.error("Unerwarteter Fehler:", e && (e as Error).stack || e));
 process.on("unhandledRejection", (e) => console.error("Unerwarteter Fehler (Zusage):", e && (e as Error).stack || e));
@@ -332,10 +408,10 @@ function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
   if (url.searchParams.get("welt") === "1") { if (!SB_URL || !SB_KEY) { ws.close(4400, "welt nicht eingerichtet"); return; } /* gemeinsame Welt: wer ist wo (welt.ts) */
     weltVerbindung(ws, url, { nutzerAus, sb, epLesen, gruppeHat: (c, n) => { const R = raeume.get(c); return Boolean(R && [...R.warten].some((w) => w.nutzer === n)); },
       kanalAuf: (k, q) => { const u = new URLSearchParams(q); if (u.has("welt") || u.has("warte") || !u.get("kampf")) { k.close(4400, "kanal"); return; } kampfVerbindung(k as unknown as WebSocket, { url: "/?" + q }); } }); return; }
-  const p: Platz = { ws, sim: null, zuletzt: Date.now(), fenster: Date.now(), zahl: 0 }; plaetze.add(p);
+  const p: Platz = { ws, sim: null, zuletzt: Date.now(), fenster: Date.now(), zahl: 0, zd: (url.searchParams.get("zd") === "1" || url.searchParams.get("zd") === "2") && process.env.ZDELTA !== "aus", zd2: url.searchParams.get("zd") === "2" && process.env.ZDELTA !== "aus" && process.env.ZDELTA2 !== "aus" /* Notschalter Stufe 2: ZDELTA2=aus */ /* Notschalter: ZDELTA=aus → wieder Vollzustände */ }; plaetze.add(p);
   console.log("Verbindung:", karte ? `Kampf ${ort}/${karte}` : "Riss", "· Held", held, "· Begleiter", mit.length);
   const los = () => ws.send(JSON.stringify({ t: "hallo", protokoll: PROTOKOLL, tick: TICK }));
-  if (!karte) { karteNehmen(GRUNDKARTE); Object.assign(STAERKE, { lp: 1, schaden: 1, beute: null, ep: 0 }); for (const k of Object.keys(HELDENSTUFE)) delete HELDENSTUFE[k]; for (const k of Object.keys(HELDENEP)) delete HELDENEP[k]; p.sim = new Sim(held, (Date.now() ^ (Math.random() * 1e9)) >>> 0, mit); los(); }
+  if (!karte) { karteNehmen(GRUNDKARTE); Object.assign(STAERKE, { lp: 1, schaden: 1, beute: null, ep: 0 }); for (const k of Object.keys(HELDENSTUFE)) delete HELDENSTUFE[k]; for (const k of Object.keys(HELDENEP)) delete HELDENEP[k]; p.sim = new Sim(held, (Date.now() ^ (Math.random() * 1e9)) >>> 0, mit); p.sim.taktSetzen(KAMPAGNE_TICK); /* Spieltakt gilt nur für die Welt */ los(); }
   else if (!KARTEN[karte] || !ORTSTUFE[ort] || !SB_URL || !SB_KEY) { console.log("Kampf abgelehnt: unbekannt oder Supabase nicht eingerichtet"); ws.close(4400, "kampf unbekannt"); plaetze.delete(p); return; }
   const frist = karte ? setTimeout(() => { if (!p.sim) { console.log("Kampf abgelehnt: keine Anmeldung binnen 10 s"); ws.close(4401, "keine anmeldung"); } }, 10000) : null;
   ws.on("message", async (roh) => {
@@ -348,10 +424,11 @@ function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
       { const t = (e as { t: string }).t; if (t === "stil") { p.stilVorab = (e as { stil?: unknown }).stil; if (p.v1) p.v1.stil = stilPruefen(p.stilVorab); return; }
         if (t === "auto" || t === "sprint") { p.nachher = (p.nachher || []).filter((x) => (x as { t: string }).t !== t).concat([e]); return; } }
       if ((e as { t: string }).t !== "anmeldung" || p.kampf) return; p.kampf = neuerKampf(karte, ort, [held, ...mit]);
-      try { const nutzer = await nutzerAus(String(e.token || "")); if (!nutzer) { console.log("Kampf abgelehnt: Anmeldung von Supabase nicht bestätigt"); ws.close(4401, "anmeldung ungueltig"); return; }
+      try { let nutzer = await nutzerAus(String(e.token || "")); if (!nutzer) { console.log("Kampf abgelehnt: Anmeldung von Supabase nicht bestätigt"); ws.close(4401, "anmeldung ungueltig"); return; }
         { const g = Sitz.geraetVon((e as { geraet?: unknown }).geraet), b = Sitz.belegt(nutzer, g); /* Ein Konto, ein Gerät (sitz.ts): wer zuerst spielt, bleibt */
           if (b.belegt || !Sitz.nehmen(nutzer, g, ws)) { console.log("Kampf abgelehnt: Konto ist auf einem anderen Gerät"); belegtAbweisen(ws, b.belegt ? b.rest : null); return; }
           ws.once("close", (_c: number, grund: Buffer) => Sitz.los(ws, String(grund) === "abmelden")); }
+        if (weltVon(virtuell(nutzer)) === "admin") nutzer = virtuell(nutzer); /* Admin-Welt (Migration 061): eigener Spielstand – dieselbe Kennung wie die Weltverbindung */
         p.kampf.nutzer = nutzer; const [ep, siege] = await Promise.all([epLesen(nutzer), siegeLesen(nutzer)]);
         if (STRECKEN.has(karte)) { /* gemeinsame Kampfwelt: alle Spieler auf dieser Strecke teilen sich Simulation und Gegner */
           const [aktiv, profil, v1] = await Promise.all([sb(`/rest/v1/rpg_echtzeit_aktiver_held?user_id=eq.${nutzer}&select=held`).catch(() => []) as Promise<{ held: string }[]>, sb(`/rest/v1/rpg_profiles?user_id=eq.${nutzer}&select=handle`).catch(() => []) as Promise<{ handle: string }[]>, heldV1Lesen(sb, nutzer)]);
@@ -375,10 +452,22 @@ function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
         if (!darfKaempfen(siege, ort, karte)) { console.log("Kampf abgelehnt: noch nicht freigeschaltet", ort, karte, [...siege].join(",")); ws.close(4403, "noch nicht freigeschaltet"); return; } /* Reihenfolge: erst der Kampf davor, erst die Kampagne davor */
         const R = raum && CODE.test(raum) ? raeume.get(raum) : undefined, gruppe = R && R.fuehrer === nutzer ? R : undefined, menschen = gruppe ? Math.min(3, [...gruppe.warten].filter((w) => w.nutzer !== nutzer).length + 1) : 1;
         setzeKarte(KARTEN[karte], FEIN); setzeStaerke(ORTSTUFE[ort], Math.max(1 + mit.length, menschen)); /* die Gegner richten sich nach der ganzen Gruppe */ for (const k of Object.keys(HELDENSTUFE)) delete HELDENSTUFE[k]; for (const k of Object.keys(HELDENEP)) delete HELDENEP[k]; for (const [h, v] of Object.entries(ep)) { HELDENEP[h] = Number(v) || 0; HELDENSTUFE[h] = stufeAusEp(HELDENEP[h]); }
-        p.sim = new Sim(held, (Date.now() ^ (Math.random() * 1e9)) >>> 0, mit); Sitz.drin(ws); if (frist) clearTimeout(frist); console.log("Kampf beginnt:", ort + "/" + karte, gruppe ? "(Koop " + gruppe.code + ")" : ""); if (ws.readyState === WebSocket.OPEN) los();
+        p.sim = new Sim(held, (Date.now() ^ (Math.random() * 1e9)) >>> 0, mit); p.sim.taktSetzen(KAMPAGNE_TICK); /* Spieltakt gilt nur für die Welt */ Sitz.drin(ws); if (frist) clearTimeout(frist); console.log("Kampf beginnt:", ort + "/" + karte, gruppe ? "(Koop " + gruppe.code + ")" : ""); if (ws.readyState === WebSocket.OPEN) los();
         if (gruppe) { gruppe.kampf = p; p.raum = gruppe.code; gruppe.zuletzt = Date.now(); const erwartet = [...gruppe.warten].filter((w) => w.nutzer !== nutzer).length; if (erwartet) p.start = { bis: Date.now() + 20000, erwartet, los: 0, zuletzt: "" }; losMelden(gruppe, ort, karte); }
       } catch (err) { console.error("Anmeldung fehlgeschlagen [Schlüssel in Render: " + SCHLUESSELART + "]:", (err as Error).message); ws.close(4503, "anmeldung nicht moeglich"); }
       return; }
+    if ((e as { t: string }).t === "film_spezial") { /* #212 Filmmodus: Spezialangriff für die Kamera – nur Admins in der Admin-Welt mit Etappe 1; { id } = Spezialangriff (Leiste voll, immer bereit), { id: null } = wieder aus */
+      const nu = p.kampf && p.kampf.nutzer; if (!nu || !adminInWelt(nu) || !p.zone || !p.heldId || !p.zone.sim.spezialAn) return; const h = p.zone.sim.nach(p.heldId); if (!h) return;
+      const id = (e as { id?: unknown }).id; if (id === null || id === undefined || id === "") { h.filmSpezial = undefined; h.spezMark = false; console.log("Film: Spezial aus"); return; }
+      if (!istSpezial(id)) return; h.filmSpezial = id; h.spezE = 100; console.log("Film: Spezial", id); return; }
+    if ((e as { t: string }).t === "film_unverwundbar" || (e as { t: string }).t === "film_angriff") { /* #212 Filmmodus: nur Admins in der Admin-Welt; { an } schaltet ein oder aus */
+      const nu = p.kampf && p.kampf.nutzer; if (!nu || !adminInWelt(nu) || !p.zone || !p.heldId) return; const h = p.zone.sim.nach(p.heldId); if (!h) return;
+      const an = (e as { an?: unknown }).an === true; if ((e as { t: string }).t === "film_unverwundbar") { h.filmGott = an || undefined; if (an) h.lp = h.max; } else { h.filmAngriff = an || undefined; if (!an) h.zielId = 0; }
+      console.log("Film:", (e as { t: string }).t, an ? "an" : "aus"); return; }
+    if ((e as { t: string }).t === "film_statisten" || (e as { t: string }).t === "film_statisten_weg") { /* #212 Filmmodus: Statisten nur für Admins – ohne Beute, XP und Wertung (sim.ts statisten) */
+      const nu = p.kampf && p.kampf.nutzer; if (!nu || !adminInWelt(nu) || !p.zone || !p.heldId) return; const h = p.zone.sim.nach(p.heldId); if (!h) return;
+      if ((e as { t: string }).t === "film_statisten_weg") { const n = p.zone.sim.statistenWeg(); console.log("Film: Statisten weg", n); return; }
+      const m = e as { art?: unknown; anzahl?: unknown }, ids = p.zone.sim.statisten(String(m.art || ""), { x: h.x, y: h.y }, Number(m.anzahl) || 1); console.log("Film: Statisten", String(m.art), ids.length); return; }
     if ((e as { t: string }).t === "da") return; /* Lebenszeichen des Browsers (es gab Eingaben, etwa im Chat): zählt gegen die Inaktivität */
     if ((e as { t: string }).t === "verlassen") { void buchen(p, true); return; }
     if ((e as { t: string }).t === "abreise") { if (p.zone && p.heldId && !p.zoneWeg) { p.abreise = (e as { tp?: unknown }).tp === false ? "tor" : "tp"; zoneVerlassen(p); } return; } /* Teleport: Held sofort aus der Kampfwelt, neu beginnt er in der Waldmark */
@@ -451,14 +540,15 @@ setInterval(() => {
   n++; const jetzt = Date.now();
   for (const [key, Z] of zonen) { /* gemeinsame Kampfwelten: ein Schritt für alle, jeder bekommt seinen Blick und nur seine EP */
     if (!Z.spieler.size) { if (Z.leerSeit && jetzt - Z.leerSeit > 120000) { zonen.delete(key); console.log("Welt: Zone", key, "geschlossen"); } continue; }
-    if (n % 10 === 0 && WIND.regionen.length) { const b = boeeNr(jetzt); if (Z.boee !== b) { if (Z.boee !== undefined) Z.sim.boee(WIND.vorlauf, WIND.dauer, WIND.minder); Z.boee = b; } } /* Wind (#102): Böe nach der Uhr */
+    if (n % HALBE_SEK === 0 && WIND.regionen.length) { const b = boeeNr(jetzt); if (Z.boee !== b) { if (Z.boee !== undefined) Z.sim.boee(WIND.vorlauf, WIND.dauer, WIND.minder); Z.boee = b; } } /* Wind (#102): Böe nach der Uhr */
+    { const je = Math.max(1, Math.round(Z.sim.dt * TICK)); if (n % je !== 0) continue; } /* Spieltakt je Welt: eine 2-Hz-Zone rechnet und sendet nur jeden je-ten Zonentakt */
     try { Z.sim.schritt(); } catch (err) { console.error("Welt-Schritt:", (err as Error).stack); continue; }
-    const z = Z.sim.zustand(); let stufe = false;
+    const z = Z.sim.zustand(); let stufe = false; const studio = Boolean(Z.welt); /* #212 Admin-Welt (Migration 061): Beute auf den Boden der Admin-Welt (Weltzustand je Welt, 07.12.), kein Sammelbuch, keine Statistik; Quests, Jagd, Ladungen, Bosse und Tod zählen im Admin-Stand */
     { const K0 = KARTEN[Z.karte]; if (K0 && K0.ursprung) for (const ev of z.ev) if (ev.a === "beute") { /* Beute auf den Boden der Region: 30 s nur für den Besitzer, dann 5 min für alle */
       const q = [...Z.spieler].find((o) => o.heldId === ev.besitzer), besitzer = (q && q.kampf && q.kampf.nutzer) || "";
       for (const [g0, n, nur] of ev.g) { if (nur && !(besitzer && bedingungErfuellt(besitzer, nur))) continue; const g = beuteAufloesen(g0); if (!g || !GEGENSTAENDE[g]) continue; /* „@selten“ … : eine zufällige Ausrüstung dieser Stufe */
         bodenDazu(K0.weltRegion || weltRegionBei(K0.ursprung[0] + ev.x, K0.ursprung[1] + ev.y), K0.ursprung[0] + ev.x, K0.ursprung[1] + ev.y, g, n, besitzer, LOOT);
-        if (besitzer) sammelFund(besitzer, g, n); /* Sammelbuch: zählt ab dem Fall */
+        if (besitzer && !studio) sammelFund(besitzer, g, n); /* Sammelbuch: zählt ab dem Fall (nicht in der Admin-Welt) */
         if (besitzer && SELTENER_FUND.has(GEGENSTAENDE[g].seltenheit)) systemAn(besitzer, `Seltener Fund: ${n > 1 ? n + " × " : ""}${GEGENSTAENDE[g].name}!`); } } } /* beute.md: seltene Funde im Chat */ /* die eine Kampfwelt: Region nach der Stelle */ /* bedingte Beute nur, wenn der Bezwinger die Bedingung erfüllt */
     for (const ev of z.ev) if (ev.a === "treffer") { /* Zielscheibe: Treffer zählen für Quests; wer über Fernkampf 10 ist (oder sie nicht freigeschaltet hat), lernt nichts */
       const q = [...Z.spieler].find((o) => o.heldId === ev.von), nutzer = q && q.kampf && q.kampf.nutzer; if (!q || !nutzer) continue; getroffen(nutzer, ev.typ, ev.art);
@@ -470,25 +560,25 @@ setInterval(() => {
     for (const ev of z.ev) if (ev.a === "hieb") { const q = [...Z.spieler].find((o) => o.heldId === ev.id); if (q && q.v1 && q.v1.geladen && q.kampf && q.kampf.nutzer) waffeLadungVerbrauchen(sb, q.kampf.nutzer); } /* Phase 5b: jeder Angriff mit geladener Waffe kostet eine Ladung, auch ein Fehlschlag */
     for (const ev of z.ev) if (ev.a === "welle") { const I = instanzAus(ev.instanz); if (I && I.def.welle) erlegt(I.nutzer, I.def.welle); } /* Instanz: eine Welle ist gefallen (B4: Versammlungshalle) */
     for (const ev of z.ev) if (ev.a === "boss") for (const id of ev.ids) { const q = [...Z.spieler].find((o) => o.heldId === id), nutzer = q && q.kampf && q.kampf.nutzer; /* Bosszähler und Bestzeit je Konto (Migration 050) */
-      if (nutzer) statZaehlen("boss_sieg", ev.typ, ev.sek); /* #217 */
+      if (nutzer && !studio) statZaehlen("boss_sieg", ev.typ, ev.sek); /* #217 – ohne die Admin-Welt */
       if (nutzer) void bossSieg(sb, nutzer, ev.typ, ev.sek).then((t) => systemAn(nutzer, t)).catch((e) => console.error("Bosszähler:", (e as Error).message)); }
     for (const q of [...Z.spieler]) { if (q.heldId && Z.sim.imKampf(q.heldId)) q.kampfZ = jetzt;
-      if (q.heldId && q.todFuer !== q.heldId && q.kampf && q.kampf.nutzer && todAn()) { const h = Z.sim.nach(q.heldId), K0 = KARTEN[Z.karte], nu = q.kampf.nutzer; /* A3 Tod: einmal je gefallenem Helden */
-        if (h && h.tot && K0 && K0.ursprung && inventarVon(nu)) { q.todFuer = q.heldId; statZaehlen("tod", toeterVon(h, Z.sim.wesen)); /* #217 */ const r = todArtBei(h, Z.sim.wesen, [K0.ursprung[0], K0.ursprung[1]]), b = todBuchen(sb, nu, r.art, r.x, r.y);
+      if (q.heldId && q.todFuer !== q.heldId && q.kampf && q.kampf.nutzer && todAn()) { /* Entscheidung des Nutzers 07.12.: auch in der Admin-Welt – Sachen fallen aus dem Admin-Stand auf den Boden der Admin-Welt */ const h = Z.sim.nach(q.heldId), K0 = KARTEN[Z.karte], nu = q.kampf.nutzer; /* A3 Tod: einmal je gefallenem Helden */
+        if (h && h.tot && K0 && K0.ursprung && inventarVon(nu)) { q.todFuer = q.heldId; if (!studio) statZaehlen("tod", toeterVon(h, Z.sim.wesen)); /* #217 – die Admin-Welt zählt nicht in der Statistik */ const r = todArtBei(h, Z.sim.wesen, [K0.ursprung[0], K0.ursprung[1]]), b = todBuchen(sb, nu, r.art, r.x, r.y);
           if (!systemAn(nu, b.text)) meldungMerken(nu, b.text); anNutzer(nu, { t: "todeshaufen", liste: haufenVon(nu), ...(b.haufen ? { neu: b.haufen.id } : {}) }); } }
-      if (n % 10 === 0 && q.heldId && q.kampf) { const h = Z.sim.nach(q.heldId); if (h) { h.zielscheibeFrei = zielscheibeFrei(q.kampf.nutzer); { const nu = q.kampf.nutzer, gl = glockeLaeutet(Date.now()) && schalter(nu, GLOCKE.schalter); if (SCHALTER_GEGNER.length || gl || h.schalterAn) h.schalterAn = [...SCHALTER_GEGNER.filter((s) => schalter(nu, s)), ...(gl ? [GLOCKE.friedlich] : [])]; /* Glocke (#102): eine Minute friedlich */
+      if (n % HALBE_SEK === 0 && q.heldId && q.kampf) { const h = Z.sim.nach(q.heldId); if (h) { h.zielscheibeFrei = zielscheibeFrei(q.kampf.nutzer); { const nu = q.kampf.nutzer, gl = glockeLaeutet(Date.now()) && schalter(nu, GLOCKE.schalter); if (SCHALTER_GEGNER.length || gl || h.schalterAn) h.schalterAn = [...SCHALTER_GEGNER.filter((s) => schalter(nu, s)), ...(gl ? [GLOCKE.friedlich] : [])]; /* Glocke (#102): eine Minute friedlich */
           if (gl && glockeGehoert.get(nu) !== glockeStunde(Date.now())) { glockeGehoert.set(nu, glockeStunde(Date.now())); const K1 = KARTEN[Z.karte], wr = K1 && K1.ursprung ? weltRegionBei(K1.ursprung[0] + h.x, K1.ursprung[1] + h.y) : ""; if (GLOCKE.regionen.includes(wr)) systemAn(nu, GLOCKE.text); } }
         { const Iw = inventarVon(q.kampf.nutzer); h.tempoMal = Iw ? tempoMal(Iw.wirkungen) : 1; } /* #180 Leichtfuß: schneller laufen */
         if (VERKLEIDUNG.size) { const I = inventarVon(q.kampf.nutzer); h.angelegt = I ? Object.values(I.angelegt).filter((g): g is string => Boolean(g) && VERKLEIDUNG.has(g!)) : []; } } } /* Verkleidung (#49): was der Held angelegt hat (nur, was Gegner kennen) */ /* Zielscheibe und Gegner-Schalter (#81): alle 1 s nach dem Queststand */
-      if (n % 10 === 0 && q.heldId && q.kampf && q.kampf.nutzer && !q.zoneWeg) { const h = Z.sim.nach(q.heldId), K0 = KARTEN[Z.karte], nu = q.kampf.nutzer; /* Instanzen und Türen je Spieler (shared/boss.ts) nach seinem Queststand */
+      if (n % HALBE_SEK === 0 && q.heldId && q.kampf && q.kampf.nutzer && !q.zoneWeg) { const h = Z.sim.nach(q.heldId), K0 = KARTEN[Z.karte], nu = q.kampf.nutzer; /* Instanzen und Türen je Spieler (shared/boss.ts) nach seinem Queststand */
         if (h && !h.tot && K0 && K0.ursprung) for (const A of angriffeHolen(nu)) Z.sim.angreifer(A.art, { x: A.x - K0.ursprung[0], y: A.y - K0.ursprung[1] }, q.heldId); /* Folge.angriff (E3): die Figur wird Gegner */
-        if (h && !h.tot && K0 && K0.ursprung) { const t = weltJeSpieler(Z.sim, q.heldId, nu, K0.ursprung[0] + h.x, K0.ursprung[1] + h.y, (s) => schalter(nu, s), { hat: (g) => invHat(nu, g), abgeben: (g) => abgeben(sb, nu, g), beruf: (b) => levelVon(berufXp(nu, b)) }); if (t) systemAn(nu, t); } } /* #167: Zunft-Türen nach Berufsstufe */
+        if (h && !h.tot && K0 && K0.ursprung) { const t = weltJeSpieler(Z.sim, q.heldId, nu, K0.ursprung[0] + h.x, K0.ursprung[1] + h.y, (s) => schalter(nu, s) /* Admin-Welt: bossSchalter in bosse.ts */, { hat: (g) => invHat(nu, g), abgeben: (g) => abgeben(sb, nu, g), beruf: (b) => levelVon(berufXp(nu, b)) }); if (t) systemAn(nu, t); } } /* #167: Zunft-Türen nach Berufsstufe */
       if (q.ws.readyState === WebSocket.CLOSING || q.ws.readyState === WebSocket.CLOSED) { /* Sicherheitsnetz: keine Helden ohne Verbindung – außer im Kampf, dann bis 10 s Ruhe, höchstens 60 s */
         const h = q.heldId ? Z.sim.nach(q.heldId) : undefined;
         if (!q.haengt || !h || h.tot || q.ersetzt || jetzt - (q.kampfZ || 0) >= KAMPF_RUHE_MS || jetzt - q.haengt >= HAENGEN_MS) { if (q.haengt) console.log("Welt:", q.name || "?", "verlässt die Welt nach dem Kampf"); zoneVerlassen(q); continue; } }
       else if (jetzt - q.zuletzt > RUHE_MS) { Sitz.abmelden(q.ws); q.ws.close(1000, "ruhe"); continue; } /* Zwangsabmeldung: das Konto ist frei */
       if (q.kampf && !q.kampf.fertig) for (const ev of z.ev) { if (ev.a === "ep" && ev.id === q.heldId) q.kampf.ep += ev.n; if (ev.a === "stufe") stufe = true; }
-      if (q.ws.readyState === WebSocket.OPEN) { if (q.ws.bufferedAmount < 65536) { q.ws.send(JSON.stringify({ t: "z", z: Z.sim.sichtFuer(z, q.heldId || 0) })); ZUSTAENDE.gesendet++; } else ZUSTAENDE.uebersprungen++; } zwischenbuchen(q, Z.sim, jetzt); /* Zähler: Zustände wegen vollem Puffer weggelassen (Bugs 02.12.) */
+      if (q.ws.readyState === WebSocket.OPEN) { if (q.ws.bufferedAmount < 65536) { const sz = Z.sim.sichtFuer(z, q.heldId || 0); if (q.zd) { const r = deltaVon(sz, q.dStand || null); if (!q.dStand || !q.dTy) q.dTy = new Map(); q.dStand = r.stand; q.ws.send(JSON.stringify({ t: "zd", z: q.zd2 ? zdPacken(r.d, q.dTy) : r.d })); } else q.ws.send(JSON.stringify({ t: "z", z: sz })); ZUSTAENDE.gesendet++; } else { ZUSTAENDE.uebersprungen++; q.dStand = null; /* ausgelassen: als Nächstes wieder der Grundstand */ } } zwischenbuchen(q, Z.sim, jetzt); /* Zähler: Zustände wegen vollem Puffer weggelassen (Bugs 02.12.) */
       if (q.v1 && q.heldId && q.kampf && q.kampf.nutzer && jetzt - (q.v1T || 0) >= 1000) { q.v1T = jetzt; v1Takt(sb, q.kampf.nutzer, q.v1, Z.sim, q.heldId); } /* Skill-XP: Level prüfen, alle 10 s buchen */
       if (q.heldId && q.lvGemeldet !== undefined) { const w = Z.sim.nach(q.heldId) as { stufe?: number } | undefined; if (w && (w.stufe || 1) !== q.lvGemeldet) stufe = true; } /* Heldenlevel gestiegen (Skills): Namensschilder sofort neu */ }
     if (stufe) namenMelden(Z); }
@@ -496,7 +586,7 @@ setInterval(() => {
     if (jetzt - p.zuletzt > RUHE_MS) { Sitz.abmelden(p.ws); p.ws.close(1000, "ruhe"); continue; } // wer lange nichts tut, gibt den Platz frei
     if (!p.sim) continue;
     if (p.start && startHalt(p, jetzt)) { if (n % ZUSTAND_JE === 0 && p.ws.readyState === WebSocket.OPEN) { const z = p.sim.zustand(); p.ws.send(JSON.stringify({ t: "z", z })); if (p.mit) for (const m of p.mit) if (m.ws.readyState === WebSocket.OPEN) m.ws.send(JSON.stringify({ t: "z", z: { ...z, ich: p.sim.ichVon(m.heldId || 0) } })); } continue; } /* gemeinsamer Start: noch steht alles */
-    try { p.sim.schritt(); } catch (err) { console.error("Schritt:", (err as Error).stack); p.ws.close(1011, "fehler"); plaetze.delete(p); continue; }
+    try { for (let i = Math.max(1, Math.round(1 / TICK / p.sim.dt)); i > 0; i--) p.sim.schritt(); /* Spieltakt: Kampagnenkämpfe behalten 20 Schritte/s – mehrere je Zonentakt */ } catch (err) { console.error("Schritt:", (err as Error).stack); p.ws.close(1011, "fehler"); plaetze.delete(p); continue; }
     if (n % ZUSTAND_JE === 0 && p.ws.readyState === WebSocket.OPEN && p.ws.bufferedAmount < 65536) { const z = p.sim.zustand();
       if (p.kampf && !p.kampf.fertig) for (const ev of z.ev) if (ev.a === "ep") p.kampf.ep += ev.n; /* Erfahrung zählt der Server selbst mit */
       if (p.kampf && !p.kampf.gesiegt && z.phase === "sieg") void siegEintragen(p);

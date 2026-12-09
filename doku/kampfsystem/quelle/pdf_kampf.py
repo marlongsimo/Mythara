@@ -53,9 +53,9 @@ AN = {"geschick": "Geschick", "staerke": "Stärke", "fernkampf": "Fernkampf", "m
 KA = {"nah": "Nahkampf", "fern": "Fernkampf", "magie": "Magie"}
 anf = lambda a: f"{AN[a['anforderung']['skill']]} {a['anforderung']['level']}" if a.get("anforderung") else "–"
 s = []
-s += [Paragraph("Kampfsystem v4", T), Paragraph("Mythara – Splitterlande · Treffer, Abwehr und Ausrüstung nach der OSRS-Rechnung · Stand 23.11.2026", U)]
-s.append(p("Kampfsystem v4 ersetzt alle früheren Fassungen (v2, v3). Neu gegenüber v3: Angriff und Verteidigung sind <b>Würfe nach OSRS</b> "
-           "(effektives Level × (Bonus + 64)) statt Summen, die Ausrüstung trägt <b>OSRS-Werte</b> (auch die Abzüge der Metallrüstung auf Fernkampf und Magie), "
+s += [Paragraph("Kampfsystem v4", T), Paragraph("Mythara – Splitterlande · Treffer, Abwehr und Ausrüstung nach der Wurf-Rechnung · Stand 23.11.2026", U)]
+s.append(p("Kampfsystem v4 ersetzt alle früheren Fassungen (v2, v3). Neu gegenüber v3: Angriff und Verteidigung sind <b>Würfe</b> "
+           "(effektives Level × (Bonus + 64)) statt Summen, die Ausrüstung trägt <b>feste Tabellenwerte</b> (auch die Abzüge der Metallrüstung auf Fernkampf und Magie), "
            "und der Bandit ist ein Level-1-Monster ohne Boni. Unverändert aus v3: Ticks, Max-Hit-Formeln, Stile, XP je Schaden, 85-%-XP-Kurve, Lebenspunkte ab Level 10, Heldenlevel. "
            "Alle Zahlen stammen aus dem Code (shared/kampfwerte.ts, gegenstaende.ts, config.ts, sim.ts); der Spielserver rechnet Treffer, Schaden und XP allein."))
 
@@ -64,13 +64,13 @@ s.append(tab(["Begriff", "Bedeutung"], [
     ["Tick", "0,5 Sekunden. Jeder Angriff dauert eine ganze Zahl von Ticks und fällt auf einen Tick."],
     ["Feld / Feldabstand", "Kleinste Einheit der Welt; Abstand = max(|dx|, |dy|), schräg zählt wie gerade."],
     ["Skills", "Sechs Skills, Level 1–100: Geschick, Stärke, Fernkampf, Magie, Lebenspunkte, Defense. Sie steigen nur durch XP."],
-    ["Heldenlevel", "Wie das Combat Level in OSRS (ohne Prayer): ⌊0,25 × (Defense + Lebenspunkte) + max(0,325 × (Geschick + Stärke), 0,325 × (Fernkampf + ⌊Fernkampf ÷ 2⌋), 0,325 × (Magie + ⌊Magie ÷ 2⌋))⌋. Ein neuer Held hat Level 3."],
+    ["Heldenlevel", "Kampfstufe aus den Kampf-Skills: ⌊0,25 × (Defense + Lebenspunkte) + max(0,325 × (Geschick + Stärke), 0,325 × (Fernkampf + ⌊Fernkampf ÷ 2⌋), 0,325 × (Magie + ⌊Magie ÷ 2⌋))⌋. Ein neuer Held hat Level 3."],
     ["Lebenspunkte", "Start auf Level 10. Max-LP = Lebenspunkte-Level (10 … 99)."],
-    ["Effektives Level", "Helden: Skill-Level + Stilbonus + 8. Gegner: Skill-Level + 9 (wie Monster in OSRS)."],
+    ["Effektives Level", "Helden: Skill-Level + Stilbonus + 8. Gegner: Skill-Level + 9 (wie Monster)."],
     ["Wurfwert", "Effektives Level × (Ausrüstungsbonus + 64). Negative Boni senken den Wurf; nie unter 0."],
 ], [34, 140]))
 
-s.append(Paragraph("2  Trefferwurf (OSRS)", H1))
+s.append(Paragraph("2  Trefferwurf", H1))
 s.append(formel("Angreifer würfelt Zufall(0, <b>Angriffswurf</b>), Ziel würfelt Zufall(0, <b>Verteidigungswurf</b> gegen diese Angriffsart).<br/>Treffer nur, wenn der Angriffswurf strikt höher ist. Trefferchance: A ≥ V → 1 − V ÷ (2A), sonst A ÷ (2V)."))
 s.append(tab(["Wurf", "Formel"], [
     ["Angriff Nahkampf", "(Geschick + Stilbonus + 8) × (Geschick-Bonus der Ausrüstung + 64)"],
@@ -109,7 +109,7 @@ s += li(["Dazu in jedem Stil: 1,33 Lebenspunkte-XP je Schadenspunkt.",
          "Ein Block gibt keine XP. Defense steigt nur über die Stile."])
 
 s.append(Paragraph("5  XP-Kurve", H1))
-s.append(p("Alle sechs Skills: 85 % der kumulierten OSRS-XP je Level, kaufmännisch gerundet (Level 100 = OSRS-Formel eine Stufe weiter). Lebenspunkte beginnen mit den XP für Level 10."))
+s.append(p("Alle sechs Skills: 85 % der kumulierten XP der klassischen Kurve je Level, kaufmännisch gerundet (Level 100 = Formel eine Stufe weiter). Lebenspunkte beginnen mit den XP für Level 10."))
 xp = D4["xp"]; h = (len(xp) + 1) // 2
 s.append(tab(["Level", "Gesamt-XP", "Level", "Gesamt-XP"], [[de(xp[i][0]), de(xp[i][1]), de(xp[i + h][0]) if i + h < len(xp) else "", de(xp[i + h][1]) if i + h < len(xp) else ""] for i in range(h)], [25, 45, 25, 45]))
 
@@ -138,7 +138,7 @@ for w, d in D4["start"].items():
     s.append(KeepTogether(blk))
 
 s.append(Paragraph("7  Waffen", H1))
-s.append(p("Training ↔ Bronze/Leder/Zauberrobe, Einfach (Level 10) ↔ Black, Selten (Level 20) ↔ Mithril, Episch (35) ↔ Adamant, Legendär (45) ↔ Rune, Mythisch (65) ↔ Dragon – die Boni sind OSRS-Werte. Nahkampf hat Reichweite 1 Feld."))
+s.append(p("Stufen: Training (Level 1), Einfach (10), Selten (20), Episch (35), Legendär (45), Mythisch (65) – die Boni sind feste Tabellenwerte. Nahkampf hat Reichweite 1 Feld."))
 A = D4["ausruestung"]; FERTIG = ("anfaenger", "gewoehnlich", "selten", "episch", "legendaer", "mythisch")
 wz = [a for a in A if a["waffe"] and a["seltenheit"] in FERTIG]
 wz.sort(key=lambda a: (FERTIG.index(a["seltenheit"]), a["waffe"]["art"]))
@@ -148,19 +148,19 @@ s.append(tab(["Waffe", "Stufe", "Kampfart", "Benötigt", "Ticks", "Reichw.", "An
 s.append(Paragraph("Zweihänder (2H) belegen Waffe und Nebenhand. Der Speer hat eine kleine eigene Abwehr (Einfach +5 bis Mythisch +15 gegen Nah- und Fernkampf).", K))
 
 s.append(Paragraph("8  Rüstung und Schilde", H1))
-s.append(p("Abwehr Nahkampf = Mittel aus Stich, Hieb und Wucht in OSRS. Metallrüstung senkt den Fernkampf- und Magie-Angriff (volle Helme −3/−6, Plattenpanzer −15/−30, Beinschienen −11/−21, Kite-Schilde −2/−8); Leder hebt den Fernkampf-Angriff, Roben die Magie."))
+s.append(p("Abwehr Nahkampf = Mittel aus Stich, Hieb und Wucht. Metallrüstung senkt den Fernkampf- und Magie-Angriff (volle Helme −3/−6, Plattenpanzer −15/−30, Beinschienen −11/−21, Kite-Schilde −2/−8); Leder hebt den Fernkampf-Angriff, Roben die Magie."))
 rz = [a for a in A if not a["waffe"] and a["seltenheit"] in FERTIG]
 OR = ["kopf", "brust", "beine", "nebenhand"]
 rz.sort(key=lambda a: (FERTIG.index(a["seltenheit"]), OR.index(a["platz"]) if a["platz"] in OR else 9))
 s.append(tab(["Teil", "Stufe", "Platz", "Benötigt", "Abwehr Nah / Fern / Magie", "Auf den Angriff"],
              [[a["name"], SN[a["seltenheit"]], PL.get(a["platz"], a["platz"]), anf(a), ab(a["abwehr"]), rmal(a)] for a in rz], [42, 15, 18, 22, 40, 37], klein=True))
-s.append(Paragraph("Beispiel Level 20 in allem, volle Mithril-Platte mit Schild: " + " · ".join(f"{b['n']}: Angriffswurf {de(b['ohne'])} → {de(b['mit'])}" for b in D4["beispiel"])
+s.append(Paragraph("Beispiel Level 20 in allem, volle Metallrüstung der Stufe Selten mit Schild: " + " · ".join(f"{b['n']}: Angriffswurf {de(b['ohne'])} → {de(b['mit'])}" for b in D4["beispiel"])
                    + f". Abwehrwurf damit {de(D4['abwehr20']['nah'])} / {de(D4['abwehr20']['fern'])} / {de(D4['abwehr20']['magie'])}.", K))
 rest = [a for a in A if a["seltenheit"] not in FERTIG]
-s.append(p("Leder: Grüner, Blauer, Schwarzer Drachenleder-Satz ab Episch. Roben: Mystik, Unendlichkeit, Ahrim ab Episch. Die Läden verkaufen nur bis Selten."))
+s.append(p("Leder-Sätze und Roben gibt es in jeder Stufe ab Episch. Die Läden verkaufen nur bis Selten."))
 
 s.append(Paragraph("9  Gegner", H1))
-s.append(p("Gegner rechnen wie Monster in OSRS: eine Kampfart mit ihren Skill-Leveln (Nahkampf: Geschick und Stärke; Fernkampf; Magie), ein Defense- und ein Magie-Level, "
+s.append(p("Gegner rechnen wie Monster: eine Kampfart mit ihren Skill-Leveln (Nahkampf: Geschick und Stärke; Fernkampf; Magie), ein Defense- und ein Magie-Level, "
            "Verteidigungsboni gegen alle drei Angriffsarten, optional Angriffs- und Stärkebonus, eigene Lebenspunkte und ein Takt. Kein Stil, keine Ausrüstung."))
 B = D4["bandit"]; v = B["v2"]
 s.append(tab(["Bandit (Kreuzwald)", "Wert"], [
@@ -173,7 +173,7 @@ s.append(Paragraph("Simulation 23.11.2026: je Stil 120 Duelle Level-1-Held mit S
 s += li(["Aggro: Gegner greifen von selbst an, wenn ein Held in ihrem Umkreis steht (meist 4–5 Felder); nach 15 Minuten am selben Ort nicht mehr.",
          "Leine: Entfernt sich ein Gegner zu weit vom Lager (meist 10–14 Felder), kehrt er um und heilt sich.",
          "Einzelkampf in der offenen Welt: ein Gegner gegen einen Helden; in Mehrkampf-Gebieten viele gegen viele.",
-         "Bewegung wie in OSRS: direkt aufs Ziel, höchstens ein kurzer Umweg – Safespots sind möglich."])
+         "Bewegung: direkt aufs Ziel, höchstens ein kurzer Umweg – Safespots sind möglich."])
 
 s.append(Paragraph("10  Bewegung, Sprint, Regeneration", H1))
 s += li(["Gehen 1 Feld je Tick, Sprint 2 Felder je Tick, solange Ausdauer da ist.",

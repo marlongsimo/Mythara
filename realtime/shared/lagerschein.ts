@@ -8,13 +8,14 @@
  *  – entsteht nur an der Bank („als Lagerschein abheben“), solange LAGERSCHEIN_AN aus ist, gar nicht
  * Offen beim Nutzer (Leitstelle, 01.12.): was Schein werden darf, Regel beim Tod, Obergrenze.
  */
+import { teilAn } from "./etappen";
 import { GEGENSTAENDE, type Daten, handelbar } from "./gegenstaende";
 import { BANK_MAX } from "./bank";
 import { ETAPPE1_AN } from "./etappe1";
 /** Schalter: Lagerscheine an (erst mit Etappe 1 auf das Wort des Nutzers) */
 export const LAGERSCHEIN_AN = ETAPPE1_AN;
 /** An? env: Server-Umgebung LAGERSCHEIN ("an"/"aus" schlägt ETAPPE1_AN) */
-export const lagerscheinAn = (env?: string): boolean => (env === "an" ? true : env === "aus" ? false : LAGERSCHEIN_AN);
+export const lagerscheinAn = (env?: string, welt?: string): boolean => teilAn(1, env, welt); /* Etappen je Welt (etappen.ts) */
 /** Höchstzahl in einem Schein (Vorschlag: wie ein Bankfach) */
 export const SCHEIN_MAX = BANK_MAX;
 /** Ist dieses Fach ein Lagerschein? */

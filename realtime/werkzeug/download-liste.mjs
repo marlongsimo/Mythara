@@ -9,16 +9,16 @@
  */
 import { readdirSync, statSync, readFileSync, writeFileSync, existsSync, mkdirSync, unlinkSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { join, dirname } from "node:path";
+import { join, dirname, resolve } from "node:path"; import { fileURLToPath } from "node:url";
 
-const WURZEL = new URL("../../", import.meta.url).pathname.replace(/\/$/, "");
+const WURZEL = fileURLToPath(new URL("../../", import.meta.url)).replace(/[\\/]$/, ""); /* fileURLToPath: unter Windows sonst „/D:/…“ (App & Desktop 02.12.) */
 /** was das Spiel lädt (Ordner und Dateien ab der Wurzel) */
 export const MIT = ["echtzeit", "img/figuren-echt3d", "img/objekte3d", "img/echtzeit", "img/welt", "img/gegner", "img/karte", "img/symbole", "img/fx", "img/mythara", "img/figuren", "img/figuren3d", "img/app", "img/favicon.svg", "img/favicon.png", "vendor/supabase-js-2.45.4.js", "verbindung.js"];
 /** was nicht dazugehört: Test- und Werkzeugseiten, Prototypen, alte Teile von Helden v3 (basemann3d/basefrau3d.teile), die Liste selbst */
 export const OHNE = [/^echtzeit\/(figurentest|welt3d|figurenvorschau|animationen|wache-|figur3d)[^/]*$/, /^echtzeit\/_/, /^echtzeit\/download-(liste|stand)\.json$/, /^echtzeit\/pakete\//, /^img\/figuren-echt3d\/base(mann|frau)3d\.teile\//, /\.(md|txt|py|blend|psd)$/, /(^|\/)\./];
 
 /** Prüfsummen merken (Pfad, Größe, Änderungszeit) – sonst dauert jeder Bau eine halbe Minute; in einem frischen Checkout (Pipeline) wird alles neu gerechnet */
-const ZWISCHEN = new URL("../node_modules/.cache/download-liste.json", import.meta.url).pathname;
+const ZWISCHEN = fileURLToPath(new URL("../node_modules/.cache/download-liste.json", import.meta.url));
 export function dateienSammeln(wurzel = WURZEL) {
   const aus = []; let alt = {}; try { alt = JSON.parse(readFileSync(ZWISCHEN, "utf8")); } catch { /* erstes Mal */ } const neu = {};
   const geh = (rel) => { const voll = join(wurzel, rel); if (!existsSync(voll)) return; const st = statSync(voll);
@@ -60,7 +60,11 @@ export function paketeSchreiben(wurzel, dateien) {
   for (const f of readdirSync(ord)) if (!namen.has(f)) unlinkSync(join(ord, f)); /* alte Pakete weg */
   return pakete; }
 /** Stufe B (client/src/daten.ts DATEN_MUSTER – gleich halten, test/daten.test.mjs prüft es): diese Dateien holt das Spiel von DATEN_BASIS (R2), wenn der Bau sie setzt */
-export const DATEN_MUSTER = [/^img\/figuren-echt3d\/.+\.(glb|json|webp)$/, /^img\/objekte3d\/.+\.glb$/];
+export const DATEN_MUSTER = [/^img\/figuren-echt3d\/.+\.(glb|json|webp)$/, /^img\/objekte3d\/.+\.glb$/, /^echtzeit\/(welt|welt3d|musik)\/.+/];
+/** Was der Service Worker von R2 holt (Leitstelle/Nutzer 05.12. nach „Rate limit exceeded“ bei GitHub Pages): alle Bilder und Modelle (img/), die Weltdaten
+ *  (echtzeit/welt/, echtzeit/welt3d/) und die Musik – an Pages gehen dann nur noch Seiten, Skripte und die Versionsliste. Die Pipeline lädt diese Pfade nach R2
+ *  (vor main, kurze Cache-Zeit wie bei B1); fehlt eine Datei auf R2, holt der Service Worker sie von der Seite. Die Seite selbst (daten.ts) schreibt weiter nur DATEN_MUSTER um. */
+export const DATEN_MUSTER_SW = [...DATEN_MUSTER, /^img\//, /^echtzeit\/(welt|welt3d|musik)\//];
 export function listeSchreiben(wurzel = WURZEL, an = ERST_DOWNLOAD_AN || process.env.ERST_DOWNLOAD === "1") {
   const daten = /^https:\/\/|^http:\/\/localhost(:\d+)?\//.test(process.env.DATEN_BASIS || "") /* localhost nur für Tests */ ? process.env.DATEN_BASIS.replace(/\/?$/, "/") : ""; /* Stufe B: woher die Spieldaten kommen; leer: die Seite */
   const dateien = dateienSammeln(wurzel), stand = createHash("sha1").update(dateien.map((d) => d.join(" ")).join("\n") + (daten ? "\n" + daten : "")).digest("hex").slice(0, 12); /* neue Quelle = neuer Stand */
@@ -69,10 +73,10 @@ export function listeSchreiben(wurzel = WURZEL, an = ERST_DOWNLOAD_AN || process
   const pakete = PAKETE_AN || process.env.PAKETE === "1" ? paketeSchreiben(wurzel, dateien) : (paketeWeg(wurzel), []); /* Einträge bekommen als fünften Wert ihr Paket */
   const basis = process.env.ASSET_BASIS || ""; /* woher die Pakete kommen (z. B. Cloudflare R2, https://…/); leer: die Seite selbst */
   writeFileSync(join(wurzel, "echtzeit/download-liste.json"), JSON.stringify({ ...kopf, pakete, ...(basis && pakete.length ? { paketBasis: basis } : {}),
-    ...(daten ? { datenBasis: daten, datenMuster: DATEN_MUSTER.map((m) => m.source) } : {}), liste: dateien }));
+    ...(daten ? { datenBasis: daten, datenMuster: DATEN_MUSTER_SW.map((m) => m.source) } : {}), liste: dateien }));
   writeFileSync(join(wurzel, "echtzeit/download-stand.json"), JSON.stringify(kopf) + "\n");
   return kopf;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) { const t0 = Date.now(), k = listeSchreiben();
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) { const t0 = Date.now(), k = listeSchreiben();
   console.log(`download-liste: ${k.dateien} Dateien · Handy ${(k.handy / 1e6).toFixed(0)} MB · Rechner ${(k.rechner / 1e6).toFixed(0)} MB · Stand ${k.stand} (${Date.now() - t0} ms)`); }

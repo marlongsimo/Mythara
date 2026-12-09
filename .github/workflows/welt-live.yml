@@ -1,5 +1,5 @@
 # Arbeitsstände automatisch live stellen: neue Commits der Welt-Pipeline und der Figuren-Fabrik nach feature/realtime-engine
-# (Spielserver, Render) und das gebaute Spiel nach main (Webseite). Einzelheiten: .github/scripts/welt-live.sh
+# (Spielserver, danach automatisch Hetzner) und das gebaute Spiel nach main (Webseite). Einzelheiten: .github/scripts/welt-live.sh
 name: Welt live
 
 on:
@@ -11,9 +11,14 @@ on:
         description: "Arbeitszweige (durch Leerzeichen getrennt; leer = nichts einmischen, nur neu bauen)"
         required: false
         default: ""
+      ohne_testpruefung:
+        description: "Nur auf ausdrückliches Wort des Nutzers: Zweige auch ohne grünen Testlauf zusammenführen"
+        required: false
+        default: "0"
 
 permissions:
   contents: write
+  actions: write # „Hetzner ausspielen“ anstoßen, wenn sich der Spielserver geändert hat
   checks: read   # Zweige nur mit grünem Lauf von „Tests“ zusammenführen (#22)
 
 concurrency:
@@ -23,7 +28,7 @@ concurrency:
 jobs:
   live:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60   # erster Voll-Upload nach R2 (~20.000 Dateien)
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,6 +40,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           QUELLEN_EINGABE: ${{ github.event.inputs.quellen }}
+          OHNE_TESTPRUEFUNG: ${{ github.event.inputs.ohne_testpruefung }}
+          # Cloudflare R2 (Stufe A): Download-Pakete; ohne diese Werte läuft alles wie bisher ohne Pakete
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          ASSET_BASIS: ${{ vars.ASSET_BASIS }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}   # Cloudflare Pages „riftmere“ (Umzug 05.12.)
         run: |
           if [ -n "$QUELLEN_EINGABE" ]; then export QUELLEN="$QUELLEN_EINGABE"; fi
           bash .github/scripts/welt-live.sh

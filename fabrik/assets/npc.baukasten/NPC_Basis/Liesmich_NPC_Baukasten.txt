@@ -1,0 +1,35 @@
+NPC-Baukasten (Splitterlande) – Mann 1,80 m / Frau 1,70 m
+Alle Dateien nutzen dasselbe Skelett: Skeleton_Humanoid, 43 Knochen. Animationen (Idle, Walk, Run) liegen nur in der Basis.
+
+1) BASIS-PERSON  NPC_Basis_<Mann|Frau>.glb
+- Körper in 5 Slots: NPC_<Mann|Frau>_Head / _UpperBody / _Hands / _LowerBody / _Feet
+  (Grundkleidung: Leinenhemd kurzarm, Hose kurz, Gürtel, Schuhe)
+- Materialien: Skin (Hauttextur tauschen: Hauttoene/*.jpg), Grund_Hemd, Grund_Hose, Grund_Guertel, Grund_Schuhe
+  -> Grund_* = graue Textur x Farbwert (baseColorFactor) = frei umfärbbar
+- Frisuren Hair_*, Bärte Beard_* (Mann), Gesichtsdetails Kopf_Falten / Kopf_Narbe
+- Kopf-Morphs: Kantig, Rund, Schmal, Alt, NaseGross (0..1). Haare, Bärte, Hut und Kopftuch haben dieselben Morphs.
+
+2) KLEIDUNG UND UTENSILIEN  <Teil>_<Mann|Frau>.glb  (je Teil eine Datei, frei kombinierbar)
+Ersetzt einen Basis-Slot (Basis-Teil ausblenden):
+- Oberteil   Hemd_Langarm, Gehrock        -> ersetzt NPC_*_UpperBody
+- Unterteil  Hose_Lang, Rock_Lang         -> ersetzt NPC_*_LowerBody
+- Füße       Stiefel                      -> ersetzt NPC_*_Feet
+- Hände      Handschuhe                   -> ersetzt NPC_*_Hands
+Liegt zusätzlich drüber:
+- Weste      über Grundhemd oder Hemd_Langarm (nicht mit Gehrock)
+- Schuerze   über allem außer Gehrock
+- Kopf       Hut, Kopftuch                -> Frisur (Hair_*) ausblenden, Bart bleibt
+- Utensilien am Gürtel, feste Plätze, gleichzeitig tragbar:
+             Hammer (rechts), Guerteltasche (links hinten), Geldbeutel (links vorn),
+             Schluesselbund (rechts vorn), Buch (links hinten unten)
+             (mit Gehrock: Utensilien weglassen oder nur Geldbeutel/Schlüssel)
+
+Umfärben: Materialien <Teil>_Farbe (Hauptfarbe) und <Teil>_Farbe2 (Zweitfarbe: Hemdbrust beim Gehrock, Hutband)
+= graue Textur x Farbwert. Metall, Holz, Nieten und Knöpfe haben feste Farben.
+
+Beispiele:
+- Schmied:   Basis + Schuerze + Kopftuch + Handschuhe + Hammer + Guerteltasche
+- Kaufmann:  Gehrock + Hose_Lang + Stiefel + Hut + Geldbeutel
+- Bauer:     Hemd_Langarm + Weste + Hut + Guerteltasche
+- Gelehrter: Hemd_Langarm + Hose_Lang + Stiefel + Buch + Schluesselbund
+- Wirtin:    Hemd_Langarm + Rock_Lang + Schuerze + Schluesselbund + Geldbeutel

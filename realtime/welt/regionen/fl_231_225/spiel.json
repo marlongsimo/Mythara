@@ -574,8 +574,8 @@
   {
    "id": "ko_316_l",
    "art": "lesen",
-   "x": 28.11,
-   "y": 9.08,
+   "x": 24.0,
+   "y": 6.8,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -662,6 +662,8 @@
   {
    "id": "splitterstein_tafelrast",
    "art": "lesen",
+   "objekt": "splitterstein_tafelrast",
+   "ausbau": "etappe1",
    "x": 50.5,
    "y": 292.1,
    "radius": 1.8,

@@ -1,0 +1,25 @@
+{
+ "name": "zaun_aufsatz",
+ "beschreibung": "Holzlattenzaun als Aufsatz: gleiche Kachel und Drehung wie „niedrig“ (sitzt auf 1,0 m)",
+ "dreiecke": 38,
+ "dreiecke_je_knoten": {
+  "zaun_aufsatz": 38
+ },
+ "einheit": "1 = 1 Feld = 1 m",
+ "raster_m": 2,
+ "kacheln": [
+  1,
+  1
+ ],
+ "koordinaten": "Blender: x rechts, y nach innen/hinten, z oben. Im glb (Y oben): x, y=z, z=-y. Vorderseite/außen (Zinnen) = -Y Blender = +Z glb.",
+ "ursprung": "Mitte der Grundfläche auf dem Boden",
+ "anschluesse": [],
+ "kollision": null,
+ "materialien": {
+  "stein": "kachelndes Mauerwerk, 128 px = 2 m, Bild „stein“",
+  "farben": "Farbtafel 8 Spalten, Bild „farben“: holz, holz_dunkel, metall, kappe, akzent, dach, schatten, kante"
+ },
+ "knoten": [
+  "zaun_aufsatz"
+ ]
+}

@@ -1,5 +1,5 @@
 /*
- * Riftmere – Quest 01 „Die gesperrte Straße“ (Einführung in Waldmark), als Daten für den Quest-Baukasten (shared/questbau.ts, Fahrplan Phase 1c, 26.11.2026).
+ * Riftmere – Quest 01 „Die gesperrte Straße“ (Einführung in der Waldmark), als Daten für den Quest-Baukasten (shared/questbau.ts, Fahrplan Phase 1c, 26.11.2026).
  * Grundlage: Designdossier „Mythara_Quest01_Die_gesperrte_Strasse“ (22.11.2026): Ort Weidenhain, Informationen auf dem Osthof,
  *   Belohnung 150 XP je Kampfskill + 100 LP + 200 Defense, Schriftstück = Hinweispergament (35 % je Bandit, nur solange das Schriftstück
  *   gesichert werden soll), sichtbare Sperren an drei Stellen, für jeden Spieler nach seinem eigenen Stand.
@@ -26,17 +26,17 @@ function wache(selbst: string): { reden: Rede[]; optionen: Option[] } {
   return {
     reden: [
       { wenn: { ...LAEUFT, erledigt: ["fenna"], offen: ["wachen"] }, zeilen: [...z("Raban", "Halt. Der Weg ist gesperrt. Kein Durchlass ohne Anweisung."),
-        ...z(ICH, "Ich komme aus Waldmark. Auf dem Osthof wurde ein Wagen ausgeraubt. Die Spur führt in den Kreuzwald."),
+        ...z(ICH, "Ich komme aus der Waldmark. Auf dem Osthof wurde ein Wagen ausgeraubt. Die Spur führt in den Kreuzwald."),
         ...z("Raban", "Das ist nicht der erste Bericht. Ein Karren verschwindet, ein anderer kommt leer zurück. Jeder erzählt etwas anderes. Keiner kann uns sagen, wen er gesehen hat."),
         ...z("Tilda", "Einer der Fuhrleute sprach von Bewegung auf der Lichtung östlich des Weges. Wir fanden dort Spuren, aber sie waren alt und vom Regen verwischt. Wenn du wirklich helfen willst, sieh dir die Lichtung an. Aber geh nicht davon aus, dass dort nur ein einzelner Mann sitzt."),
-        ...z("Raban", "Bring einen Beleg, der die Bande mit den Überfällen verbindet. Dann kann der Bürgermeister von Waldmark bei uns vorsprechen.")],
+        ...z("Raban", "Bring einen Beleg, der die Bande mit den Überfällen verbindet. Dann kann der Bürgermeister der Waldmark bei uns vorsprechen.")],
         antworten: ["lager", "eskorte", "warum"] },
-      { wenn: { ...LAEUFT, erledigt: ["vorzeigen"], offen: ["durch"] }, zeilen: [...z("Raban", "Du bist zurück. Der Bote aus Waldmark hat uns die Bestätigung gebracht. Der Bürgermeister steht für deinen Bericht ein."),
+      { wenn: { ...LAEUFT, erledigt: ["vorzeigen"], offen: ["durch"] }, zeilen: [...z("Raban", "Du bist zurück. Der Bote aus der Waldmark hat uns die Bestätigung gebracht. Der Bürgermeister steht für deinen Bericht ein."),
         ...z(ICH, "Dann ist die Sperre aufgehoben?"), ...z("Raban", "Für dich ist der Weg frei. Wir bleiben noch im Dienst, aber wir halten dich nicht länger zurück."),
         ...z("Tilda", "Wenn du nach Weidenhain gehst, sprich mit dem Bürgermeister. Er soll selbst hören, was auf dem Papier stand.")],
         antworten: ["durch", "festnehmen"] },
       { wenn: { erledigt: ["durch"] }, zeilen: z(selbst, "Der Weg ist frei. Gute Reise."), antworten: [ENDE] },
-      { wenn: { ...LAEUFT, erledigt: ["wachen"] }, zeilen: z(selbst, "Ohne Bestätigung aus Waldmark lassen wir niemanden durch. Bring dem Bürgermeister einen Beleg."), antworten: [ENDE] },
+      { wenn: { ...LAEUFT, erledigt: ["wachen"] }, zeilen: z(selbst, "Ohne Bestätigung aus der Waldmark lassen wir niemanden durch. Bring dem Bürgermeister einen Beleg."), antworten: [ENDE] },
       { zeilen: z(selbst, "Halt. Der Weg ist gesperrt. Kein Durchlass ohne Anweisung."), antworten: [ENDE] },
     ],
     optionen: [
@@ -57,7 +57,7 @@ export const QUEST1: QuestDef = {
   id: Q1, titel: "Die gesperrte Straße", ort: "Einführung · Waldmark", einfuehrung: true,
   start: "Jori spricht dich auf dem Marktplatz der Waldmark an.",
   logNeu: "Sprich mit Jori in der Waldmark.",
-  logAngeboten: "Ein Kind in Waldmark bittet dich um Hilfe. Sprich Jori noch einmal an, wenn du es dir überlegt hast.",
+  logAngeboten: "Ein Kind in der Waldmark bittet dich um Hilfe. Sprich Jori noch einmal an, wenn du es dir überlegt hast.",
   logAbgabe: "Der Weg ist offen. Sprich mit dem Bürgermeister von Weidenhain auf dem Dorfplatz.",
   logFertig: "Die Sperre ist für dich aufgehoben. Weidenhain und Rabenmoor sind erreichbar. Das Schriftstück deutet auf einen Unterschlupf unter einem Haus hin – die Spur führt weiter nach Rabenmoor.",
   geber: "jori", abgabe: "othmar",
@@ -71,8 +71,8 @@ export const QUEST1: QuestDef = {
     { id: "othmar", name: "Othmar Rehn", modell: "npc.alter_bauer", x: 6451.5, y: 6688.5, blick: [0, -1] },
   ],
   schritte: [
-    { id: "hagan", text: "Mit dem Bürgermeister von Waldmark sprechen", ereignis: { art: "antwort" }, bei: "hagan",
-      log: "Der Bürgermeister von Waldmark braucht Hilfe. Finde heraus, warum der Handel nach Weidenhain zum Erliegen gekommen ist. Er ist im Rathaus am Marktplatz." },
+    { id: "hagan", text: "Mit dem Bürgermeister der Waldmark sprechen", ereignis: { art: "antwort" }, bei: "hagan",
+      log: "Der Bürgermeister der Waldmark braucht Hilfe. Finde heraus, warum der Handel nach Weidenhain zum Erliegen gekommen ist. Er ist im Rathaus am Marktplatz." },
     { id: "fenna", text: "Fenna auf dem Osthof befragen", ereignis: { art: "antwort" }, nach: ["hagan"], bei: "fenna",
       log: "Sprich mit Fenna auf dem Osthof (östlich von Waldmark, an der Steinstraße). Vielleicht hat dort jemand etwas über die Überfälle erfahren." },
     { id: "wachen", text: "Die Wachen an der Straßensperre befragen", ereignis: { art: "antwort" }, nach: ["fenna"], bei: ["raban", "tilda"],
@@ -80,7 +80,7 @@ export const QUEST1: QuestDef = {
     { id: "beweis", text: "Das Schriftstück der Banditen sichern", ereignis: { art: "aufheben", g: SCHRIFTSTUECK }, nach: ["wachen"], wo: [6546, 6586] /* Lichtung im Kreuzwald */,
       log: "Die Wachen bestätigen die Überfälle. Suche das Banditenlager auf der Lichtung im Kreuzwald, besiege die Banditen und sichere das Schriftstück, das einer von ihnen bei sich trägt." },
     { id: "vorzeigen", text: "Das Schriftstück dem Bürgermeister zeigen", ereignis: { art: "antwort" }, nach: ["beweis"], bei: "hagan",
-      log: "Bringe das Schriftstück zum Bürgermeister von Waldmark." },
+      log: "Bringe das Schriftstück zum Bürgermeister der Waldmark." },
     { id: "durch", text: "Zur Straßensperre zurückkehren", ereignis: { art: "antwort" }, nach: ["vorzeigen"], bei: ["raban", "tilda"],
       log: "Der Bürgermeister hat den Hinweis bestätigt. Kehre zur Straßensperre zurück." },
   ],
@@ -150,7 +150,7 @@ export const QUEST1: QuestDef = {
     tilda: wache("Tilda"),
     othmar: {
       reden: [
-        { wenn: { ...LAEUFT, alle: true }, zeilen: ["Du bist also derjenige, der den Bericht aus dem Kreuzwald gebracht hat. Ich habe die Nachricht aus Waldmark erhalten. Die Sperre war notwendig, aber sie hat auch die Falschen getroffen.",
+        { wenn: { ...LAEUFT, alle: true }, zeilen: ["Du bist also derjenige, der den Bericht aus dem Kreuzwald gebracht hat. Ich habe die Nachricht aus der Waldmark erhalten. Die Sperre war notwendig, aber sie hat auch die Falschen getroffen.",
           ...z(ICH, "Die Banditen haben Wagen überfallen. Das Schriftstück sagt, dass sie die Ladung zu einem Versteck unter einem Haus bringen. Die Lichtung war nur ein Lager."),
           "Dann endet die Sache nicht hier. Ich werde die Sperre für den normalen Verkehr aufheben lassen. Der Weg nach Weidenhain steht dir offen – und du kannst nun auch weiter nach Rabenmoor reisen.",
           "Das Schriftstück ist ein Anfang, kein Ende. Unter einem Haus, bei alten Fässern … Wenn du wieder bereit bist, werden wir diesem Hinweis nachgehen. Nimm diese Anerkennung an. Du hast Waldmark und Weidenhain einen wichtigen Dienst erwiesen."],

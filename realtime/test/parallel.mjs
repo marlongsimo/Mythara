@@ -28,6 +28,8 @@ const liste = () => { const t = readFileSync(new URL("./server-tests.sh", import
   return m[1].split("\n").map((z) => z.replace(/#.*/, "").trim()).filter(Boolean); };
 const args = process.argv.slice(2);
 let tests = args.includes("--browser") ? zeilen("./browser-tests.txt") : args.length ? args : liste();
+/* NUR_TESTS="a b": nur diese Tests (aus der Liste); "-" = keine. Kommt von test/auswahl.mjs (CI, nur in PRs) */
+if (process.env.NUR_TESTS) { const nur = new Set(process.env.NUR_TESTS.split(/\s+/).filter(Boolean)); tests = tests.filter((x) => nur.has(x)); }
 const WACKLER = new Set(zeilen("./wackler.txt"));
 const N = Math.max(1, Number(process.env.GLEICHZEITIG) || 6);
 const LOGS = process.env.TEST_LOGS || mkdtempSync(join(tmpdir(), "tests-")); mkdirSync(LOGS, { recursive: true });
@@ -73,7 +75,7 @@ await new Promise((fertig) => {
         laufend.delete(x.t); writeFileSync(join(LOGS, x.t + ".log"), r.aus);
         const d = ((Date.now() - s) / 1000).toFixed(0).padStart(4); neu[x.t] = Math.round((Date.now() - s) / 1000);
         if (r.code === 0) console.log(`✓ ${x.t.padEnd(24)} ${d}s${r.wackler ? "  (wackelt: 2. Versuch grün)" : ""}`);
-        else { console.log(`✗ ${x.t.padEnd(24)} ${d}s`); console.log(r.aus.split("\n").slice(-40).join("\n")); fehler.push(x.t); }
+        else { console.log(`✗ ${x.t.padEnd(24)} ${d}s`); const zl = r.aus.split("\n"); const rot = zl.filter((z) => z.startsWith("✗")); if (rot.length) console.log("Rote Prüfungen:\n" + rot.join("\n")); console.log(zl.slice(-40).join("\n")); fehler.push(x.t); }
         weiter(); })(); }
   };
   weiter();

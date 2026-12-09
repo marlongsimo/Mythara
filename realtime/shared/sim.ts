@@ -17,10 +17,12 @@ import { DT, HELDEN, MONSTER, type MonsterDef, aggroGegen, K, HELDENREIHE, Modus
 const SB = (w: { held: boolean; typ: string; stufe?: number }) => STUFENBONUS(w.held ? w.stufe || HELDENSTUFE[w.typ] || 1 : 1); /* gemeinsame Welt: jeder Held hat seine eigene Stufe */
 import { karteJetzt, karteNehmen, KartenStand, SchleuseStand, SCHUETZ, Punkt, START, LAGER, abstand, frei, schieben, weg, naechstFrei, begehbar, fels, KB, KH } from "./karte";
 import { BOSSE } from "./bosse";
+import { Raster } from "./raster"; /* #244 */
 import { JAGD_XP_MAL } from "./jagdxp";
 /** Teleport-Streuung: so weit (Felder) sucht ankunftStreuen ein freies Feld, wenn der Bereich 4 × 6 blockiert ist */
 export const STREU_SUCHE = 12;
 import { PASSIVE, SEELENBRAND, type PassivId } from "./gegenstaende"; /* #151 */
+import { SPEZIAL, SPEZ_KOSTEN, SPEZ_PLUS, SPEZ_ALLE_S, SPEZ_GENAU, type SpezialId } from "./spezial"; /* Etappe 2 */
 import { ansageFelder, phaseBei, INSTANZ_LEER, ANSAGE_VORLAUF, QUEST_STAERKE, BOSS_BEUTE_ANTEIL, STREIF_ANTEIL, SCHWAECHE, type BossFassung, type Ansage, type Ruf, type BossDef, type InstanzDef, type InstanzGegner } from "./boss";
 
 /** Max Hit × (1 + Bonus); der Bruchteil wird zur Chance auf +1 (sonst verpufft der Bonus bei kleinen Max Hits: 3 × 1,15 → 3) */
@@ -35,16 +37,26 @@ export type Eingabe =
   | { t: "modus" }                           // Kippschalter: zwischen erster und zweiter Waffe wechseln
   | { t: "halt" }
   | { t: "sprint"; an: boolean; wert?: number }  // Sprint an/aus (eigener Held, Kampfregeln v2); wert: Ausdauer in Prozent beim Betreten (nur einmal übernommen)
+  | { t: "spezial"; an: boolean }               // Etappe 2: Spezialangriff für den nächsten Angriff markieren (an) oder zurücknehmen
   | { t: "neu" };
 
 interface Dauer { t: number; jeSek: number; von: number; art: "blut" | "gift" | "brand" }
 /** Boss-Baukasten: Stand eines Bosskampfes (Phase, Grundangriffe und Sekunden seit der letzten Ansage, benutzte Heilorte „Phase:Nr“, Beginn des Kampfes) */
 interface BossLauf { phase: number; angriffe: number; t: number; heil: Record<string, number>; seit?: number; /** Schweben bis zu dieser Simulationszeit */ schwebBis?: number; /** eingegraben bis (BossPhase.eingraben) */ grabBis?: number; /** #160: nach dem Sturzflug am Boden bis */ bodenBis?: number; /** #175: Schwächefenster bis */ schwachBis?: number; /** #178: Sekunden je Ansage nach sek (Index in der Phase) – jede hat ihren eigenen Zähler */ tJe?: Record<number, number> }
-interface Spec { /** #151: der Nachhall selbst (löst keine Passive aus) */ nachhall?: boolean; grund: number; min?: number; /* Höchst- und Mindestschaden; ohne min: FAEHIG_MIN × grund */ art: Schadensart; flaeche?: boolean; wucht?: boolean; sicher?: boolean; mal?: number; untot?: number; nach?: string } // sicher: kein Trefferwurf (räumlich getroffen)
+interface Spec { /** #151: der Nachhall selbst (löst keine Passive aus) */ nachhall?: boolean; grund: number; min?: number; /* Höchst- und Mindestschaden; ohne min: FAEHIG_MIN × grund */ art: Schadensart; flaeche?: boolean; wucht?: boolean; sicher?: boolean; mal?: number; untot?: number; nach?: string; /** Etappe 2: Spezialangriff dieses Treffers */ spezial?: SpezialId } // sicher: kein Trefferwurf (räumlich getroffen)
 /** #122/#130: Gegner weiter als so viele Felder von jedem Helden ruhen (werden nicht gerechnet); jeder Spieler sieht Wesen bis SICHT_WEIT Felder */
 /** #143 Streifgebiet: so weit (Felder) liegt das nächste Ziel höchstens, Pause dazwischen (s) */
 /** Folge.angriff: so lange (s) ohne Ziel, dann geht der Gegner */
 export const EINMAL_WEG = 20;
+/** Spieltakt: rechnet die Simulation einen Schritt je Spiel-Tick (DT = 0,5 s)? Dann laufen Geschosse und Zeiten in ganzen Ticks */
+export const imTickTakt = (): boolean => DT >= KAMPF_TICK - 1e-9;
+/** Flugzeit eines Geschosses im Tick-Takt (eigene Riftmere-Regel): 1 Tick, dazu 1 Tick je angefangene 5 Felder über die ersten 2 hinaus – 2 Felder: 1, 6 Felder: 2, 10 Felder: 3 */
+export const FLUG_FELDER_JE_TICK = 5;
+/** Spieltakt: eine Zeit in Sekunden auf ganze Ticks (nächster, mindestens 1) */
+export const aufTicks = (sek: number): number => Math.max(1, Math.round(sek / KAMPF_TICK)) * KAMPF_TICK;
+export const flugTicks = (felder: number): number => 1 + Math.max(0, Math.ceil((felder - 2) / FLUG_FELDER_JE_TICK));
+/** #212: höchstens so viele Statisten zugleich je Zone */
+export const STATISTEN_MAX = 30;
 /** Ab dieser Reichweite schlägt eine Nahkampfwaffe im Feldmodus über ein Feld hinweg zu (Speer, Reichweite 2) */
 export const NAH_LANG = 2;
 export const STREIF_SCHRITT = 18, STREIF_PAUSE: [number, number] = [3, 12];
@@ -65,26 +77,34 @@ export interface Wesen { cdS: number; ladeT: number; ladeX: number; ladeY: numbe
   /** Boss-Baukasten: Stand des Kampfes; laufende Ansage (Rest in s, Felder, Angriff); Trinken am Heilort (Rest in s, Anteil des Lebens) */ boss?: BossLauf; ansage?: { t: number; felder: [number, number][]; a: Ansage; /** #175: wer bei der Ansage in der Gefahrenzone stand */ drin?: number[]; /** #178: Schaden während der Ansage (Unterbrechen) */ getroffen?: number }; trinkT?: number; trinkN?: number;
   /** #102: unangreifbar bis (Simulationszeit: Flackern, Eingraben des Bosses); Flackern-Takt; eingegraben (Sand-Auftauchen, nicht im Zustand) und die laufende Ansage dazu */ weg0?: number; flackerT?: number; /** Heiler: Zeit seit dem letzten Heilen */ heilT?: number; vergraben?: boolean; auftauchen?: { t: number; x: number; y: number };
   /** Stilwechsel (MonsterDef.stile): der laufende Stil und seine Zeit; Verkleidung: was der Held angelegt hat (setzt der Server, MonsterDef.friedlichMit) */ stil?: number; stilT?: number; angelegt?: string[];
-  /** Türen: für diesen Helden gesperrte Felder (Rechenfelder x0, y0, x1, y1) mit Text; wann zuletzt gemeldet */ sperren?: { f: number[]; t: string }[]; sperrZ?: number }
-export interface Geschoss { id: number; x: number; y: number; zielId: number; zx: number; zy: number; tempo: number; von: number; spec: Spec; knall: number; art: string }
+  /** Türen: für diesen Helden gesperrte Felder (Rechenfelder x0, y0, x1, y1) mit Text; wann zuletzt gemeldet */ sperren?: { f: number[]; t: string }[]; sperrZ?: number;
+  /** #212 Filmmodus: Statist eines Admins – keine Beute, keine XP, kein Sieg, zählt nirgends; tötet keinen Helden */ statist?: boolean;
+  /** Spezialangriff (shared/spezial.ts, Etappe 1): Energie 0–100, nächster Angriff markiert, Sekunden seit dem letzten Zuwachs; Verteidigung gesenkt bis (Rest in s, Steingolembogen) */ spezE?: number; /** Filmmodus (Admin-Welt, nur gesetzt über film_spezial): dieser Spezialangriff geht immer, ohne Waffe, Ladung und Energie */ filmSpezial?: SpezialId; /** Filmmodus (Admin-Welt): verliert keine Lebenspunkte */ filmGott?: boolean; /** Filmmodus (Admin-Welt): greift den nächsten Gegner selbst an */ filmAngriff?: boolean; spezMark?: boolean; spezT?: number; senkT?: number; /** Arkan-Siegel: Magie-Abwehr gesenkt, Rest in s */ mrSenkT?: number; /** Eisenschuss: Abwehrzuwachs (alle Arten) und Rest in s */ abwehrPlus?: number; abwehrPlusT?: number }
+export interface Geschoss { id: number; x: number; y: number; zielId: number; zx: number; zy: number; tempo: number; von: number; spec: Spec; knall: number; art: string; /** Spieltakt: noch so viele Ticks im Flug; neu = in diesem Schritt abgeschossen (erst sichtbar, dann fliegen) */ ticks?: number; neu?: boolean }
 export type Ereignis = { a: "schaden"; id: number; n: number; art?: string } | { a: "null"; id: number } | { a: "block"; id: number } | { a: "heil"; id: number; n: number } | { a: "hieb"; id: number } | { a: "aushol"; id: number; t: number } | { a: "ep"; x: number; y: number; n: number; id?: number } | { a: "stufe"; id: number; s: number } | { a: "schleuse"; x: number; y: number } | { a: "auftauchen"; id: number; x: number; y: number } | { a: "blinzeln"; id: number; x: number; y: number } | { a: "aufstehen"; id: number; x: number; y: number } | { a: "laden"; id: number; x: number; y: number; r: number; t: number } | { a: "speien"; id: number; x: number; y: number; r: number } | { a: "anlegen"; id: number; t: number }
   /* Boss-Baukasten und Instanzen (shared/boss.ts): Felder leuchten t Sekunden vorher; neue Phase; trinkt/heilt; Boss besiegt (alle, die Schaden gemacht haben, Kampfdauer); Welle einer Kopie gefallen */
   | { a: "ansage"; id: number; name: string; felder: [number, number][]; t: number; /** #160: Bewegung des Modells */ b?: string } | { a: "bossphase"; id: number; nr: number; text?: string } | { a: "trinken"; id: number; t: number; text?: string }
   | { a: "flackern"; id: number; t: number } | { a: "eingraben"; id: number; t: number } | { a: "boee"; id: number; t: number }
   | { a: "schweben"; id: number; t: number } | { a: "landen"; id: number; text?: string } | { a: "stil"; id: number; nr: number; name?: string; text?: string }
   | { a: "boss"; typ: string; ids: number[]; sek: number } | { a: "welle"; instanz: string; nr: number; fertig: boolean }
-  | { a: "knall"; x: number; y: number; r: number; farbe: string } | { a: "erlegt"; typ: string; besitzer: number } | { a: "beteiligt"; typ: string; ids: number[]; x: number; y: number } | { a: "treffer"; typ: string; von: number; art: string } | { a: "beute"; x: number; y: number; besitzer: number; /** Gegenstand, Anzahl, Bedingung (nur wenn der Bezwinger sie erfüllt – prüft der Server) */ g: [string, number, string?][] } | { a: "tot"; id: number } | { a: "splitter"; x: number; y: number; n: number } | { a: "stoss"; id: number } | { a: "text"; id: number; t: string };
+  | { a: "knall"; x: number; y: number; r: number; farbe: string } | { a: "erlegt"; typ: string; besitzer: number } | { a: "beteiligt"; typ: string; ids: number[]; x: number; y: number } | { a: "treffer"; typ: string; von: number; art: string } | { a: "beute"; x: number; y: number; besitzer: number; /** Gegenstand, Anzahl, Bedingung (nur wenn der Bezwinger sie erfüllt – prüft der Server) */ g: [string, number, string?][] } | { a: "tot"; id: number } | { a: "splitter"; x: number; y: number; n: number } | { a: "stoss"; id: number } | { a: "text"; id: number; t: string } | { a: "spezial"; id: number; s: SpezialId; anim: string; z?: number } | { a: "ranken"; id: number; t: number } | { a: "bruch"; id: number; t: number };
 /* Merkmale je Wesen im Zustand, als Bits */
 export const BIT = { bollwerk: 1, betaeubt: 2, langsam: 4, dauer: 8, mal: 16, schild: 32, aushol: 64, schutz: 128 };
 /** Essen und Trinken im Kampf (Wunsch des Nutzers 1.12., wie im Genre üblich): kostet so viele Kampf-Ticks – der nächste Angriff verschiebt sich, das Ziel bleibt */
 export const ESSEN_TICKS = 3;
 /** Den nächsten Angriff des Wesens um ticks Kampf-Ticks verschieben – höchstens auf so viel, nicht addiert (Essen und Trank im selben Takt: zählt einmal) */
-export function angriffVerzoegern(w: Wesen, ticks = ESSEN_TICKS): void { w.cdA = Math.max(w.cdA, ticks * KAMPF_TICK - DT / 2); }
+export function angriffVerzoegern(w: Wesen, ticks = ESSEN_TICKS, dt = DT): void { w.cdA = Math.max(w.cdA, ticks * KAMPF_TICK - dt / 2); }
 export interface Zustand { tick: number; phase: "lauf" | "sieg"; zeit: number; splitter: number; besiegt: number; monster: number;
   w: Array<[number, number, string, number, number, number, number, number, number, number, number, number, number]>; // id, held, typ, team, x, y, blick, lp, max, bits, tot, schutz, modus
-  g: Array<[number, number, number, string]>; b?: Array<[number, number, number, number]>; /* Beute am Boden: id, x, y, Anzahl */ ev: Ereignis[]; st?: Record<string, [number, number]>; sl?: [number, number, number, number]; pr?: number; /* Herausforderung: 0 läuft, 1 geschafft, 2 verfehlt */ /* Schleuse: x, y, offen (1/0), Fortschritt beim Schließen 0–1 */ /* Stufe und Erfahrung je Held im Team */ ich: { id: number; cdQ: number; cdE: number; cdR: number; zielId: number; wieder: number; modus: number; stufe?: number; ep?: number; /** Kampfregeln v2: Skill-XP gesamt und Angriffsstil (0, 1 = Normal, 2) */ xp?: SkillXp; stil?: number; /** Sprint: Ausdauer in Prozent, an (1/0) */ ausdauer?: [number, number] } }
+  g: Array<[number, number, number, string]>; b?: Array<[number, number, number, number]>; /* Beute am Boden: id, x, y, Anzahl */ ev: Ereignis[]; st?: Record<string, [number, number]>; sl?: [number, number, number, number]; pr?: number; /* Herausforderung: 0 läuft, 1 geschafft, 2 verfehlt */ /* Schleuse: x, y, offen (1/0), Fortschritt beim Schließen 0–1 */ /* Stufe und Erfahrung je Held im Team */ ich: { id: number; cdQ: number; cdE: number; cdR: number; zielId: number; wieder: number; modus: number; stufe?: number; ep?: number; /** Kampfregeln v2: Skill-XP gesamt und Angriffsstil (0, 1 = Normal, 2) */ xp?: SkillXp; stil?: number; /** Sprint: Ausdauer in Prozent, an (1/0) */ ausdauer?: [number, number]; /** Etappe 2: Spezialenergie (0–100), nächster Angriff markiert (1), Waffe kann Spezial (1) */ spez?: [number, number, number] } }
 
 export class Sim {
+  /** Takt dieser Simulation (s je Schritt): beim Anlegen der globale (config DT); Kampagnenkämpfe auf dem Server behalten 1/20 auch im Spieltakt der Welt */
+  dt = DT;
+  /** Schritte je Sekunde für diese Simulation setzen (vor dem ersten Schritt) */
+  taktSetzen(n: number): void { this.dt = 1 / n; }
+  /** Spieltakt dieser Simulation: ein Schritt je Spiel-Tick */
+  tickTakt(): boolean { return this.dt >= KAMPF_TICK - 1e-9; }
   tick = 0; zeit = 0; phase: "lauf" | "sieg" = "lauf"; splitter = 0; besiegt = 0; monsterZahl = 0;
   wesen: Wesen[] = []; geschosse: Geschoss[] = []; ev: Ereignis[] = []; beute: { id: number; x: number; y: number; n: number }[] = [];
   private lauf = 1; private zs: number; private begleiter: string[];
@@ -110,7 +130,7 @@ export class Sim {
     const w: Wesen = { id: this.lauf++, held, typ, team, bot, x: p.x, y: p.y, r: held ? K.R_HELD : MONSTER[typ].r, blick: 0, lp, max: lp, pfad: [], zielId: 0, cdA: 0, cdQ: 0, cdE: 0, cdR: 0, cdM: 0, cdS: 5, ladeT: 0, ladeX: 0, ladeY: 0, modus: 0, tot: false, wieder: 0, heim: { x: p.x, y: p.y }, gruppe, neuWeg: 0, rx: 0, ry: 0, fuehrer: 0,
       aushol: 0, ausholZiel: 0, bollwerk: 0, betaeubt: 0, langsamT: 0, langsamF: 0, dauer: [], dauerRest: 0, malT: 0, bruchT: 0, bruchSperre: 0, festSperre: 0, schutz: 0, schutzT: 0, mrPlusT: 0, spottT: 0, spottId: 0, giftHiebe: 0, ruhe: 99, wach: false };
     if (!held && MONSTER[typ].eingegraben) w.vergraben = true; /* Sand-Auftauchen (#102) */
-    this.wesen.push(w); return w;
+    this.wesen.push(w); this.wesenStand++; return w;
   }
   private aufbau(): void {
     this.wesen = []; this.geschosse = []; this.beute = []; this.tick = 0; this.zeit = 0; this.phase = "lauf"; this.splitter = 0; this.besiegt = 0; this.lauf = 1;
@@ -138,16 +158,27 @@ export class Sim {
   private wegZu(a: Punkt, b: Punkt): Punkt[] { return weg(a, b, 0.3, this.felder); }
   /** Folge.angriff (E3, Tjark): ein Gegner erscheint an dieser Stelle und greift diesen Helden an; er kehrt nach dem Kampf nicht wieder und geht,
    *  wenn er EINMAL_WEG Sekunden kein Ziel hat */
+  /** Etappe 1: einen Gegner an Weltfeld (x, y) hinstellen wie die Lager der Karte (die Welt hat ihn nur dort, wo Etappe 1 gilt; shared/etappe1_gegner.ts). Zurück: seine Kennung (0: unbekannte Art) */
+  etappeGegner(art: string, x: number, y: number): number { if (!MONSTER[art]) return 0; const p0 = { x: x - this.ursprung[0], y: y - this.ursprung[1] }, p = this.felder ? mitte(p0) : p0, m = this.neu(false, art, 1, p, true, 0);
+    if (this.eigeneWerte) m.lp = m.max = MONSTER[art].lp; m.heim = { x: p.x, y: p.y }; return m.id; }
+  /** #212 Filmmodus: Statisten (Gegner) um p0 – ohne Beute, XP und Wertung; verschwinden nach dem Tod. Zurück: ihre Kennungen */
+  statisten(art: string, p0: Punkt, anzahl: number): number[] { if (!MONSTER[art] || MONSTER[art].boss || BOSSE[art]) return []; const ids: number[] = [];
+    for (let i = 0; i < Math.max(1, Math.min(STATISTEN_MAX, Math.floor(anzahl) || 1)); i++) { const a = (i / Math.max(1, anzahl)) * 2 * Math.PI, q = naechstFrei({ x: p0.x + Math.cos(a) * (2 + i * 0.4), y: p0.y + Math.sin(a) * (2 + i * 0.4) }), p = this.felder ? mitte(q) : q;
+      if (this.wesen.filter((w) => w.statist && !w.tot).length >= STATISTEN_MAX) break;
+      const m = this.neu(false, art, 1, p, true, 0); if (this.eigeneWerte) m.lp = m.max = MONSTER[art].lp; Object.assign(m, { statist: true, heim: { x: p.x, y: p.y }, streifT: 1e9 }); this.ev.push({ a: "auftauchen", id: m.id, x: m.x, y: m.y }); ids.push(m.id); }
+    return ids; }
+  /** #212: alle Statisten weg (ids: nur diese) */
+  statistenWeg(ids?: number[]): number { let n = 0; for (const w of this.wesen) if (w.statist && !w.tot && (!ids || ids.includes(w.id))) { w.tot = true; w.weg = true; w.lp = 0; this.ev.push({ a: "tot", id: w.id }); n++; } return n; }
   angreifer(art: string, p0: Punkt, zielId: number): Wesen | null { if (!MONSTER[art]) return null; const q = naechstFrei(p0), p = this.felder ? mitte(q) : q;
     const m = this.neu(false, art, 1, p, true, 0); if (this.eigeneWerte) m.lp = m.max = MONSTER[art].lp; Object.assign(m, { einmal: true, wach: true, zielId, heim: { x: p.x, y: p.y } }); this.monsterZahl++;
     this.ev.push({ a: "auftauchen", id: m.id, x: m.x, y: m.y }); return m; }
   /** #143 Streifgebiet: von Ziel zu Ziel (je STREIF_SCHRITT Felder weit, im Rechteck), dazwischen eine Pause. heim wandert mit dem Tier: die Leine gilt ab der Stelle,
    *  an der ein Kampf beginnt, danach geht es dorthin zurück; die Wiederkehr steht an der letzten Stelle im Gebiet */
   private streifen(w: Wesen): void { const [x0, y0, x1, y1] = w.streif!;
-    if (w.lp < w.max) w.lp = Math.min(w.max, w.lp + w.max * K.HEIM_HEILUNG * DT);
+    if (w.lp < w.max) w.lp = Math.min(w.max, w.lp + w.max * K.HEIM_HEILUNG * this.dt);
     if (w.pfad.length) { w.heim.x = w.x; w.heim.y = w.y; return; }
-    if (abstand(w, w.heim) > 1.5) { w.neuWeg -= DT; if (w.neuWeg <= 0) { w.pfad = this.wegZu(w, w.heim); w.neuWeg = 1; } return; } /* nach dem Kampf: zurück */
-    w.streifT = (w.streifT ?? this.zf() * STREIF_PAUSE[1]) - DT; if (w.streifT > 0) return;
+    if (abstand(w, w.heim) > 1.5) { w.neuWeg -= this.dt; if (w.neuWeg <= 0) { w.pfad = this.wegZu(w, w.heim); w.neuWeg = 1; } return; } /* nach dem Kampf: zurück */
+    w.streifT = (w.streifT ?? this.zf() * STREIF_PAUSE[1]) - this.dt; if (w.streifT > 0) return;
     w.streifT = STREIF_PAUSE[0] + this.zf() * (STREIF_PAUSE[1] - STREIF_PAUSE[0]);
     for (let i = 0; i < 6; i++) { const a = this.zf() * Math.PI * 2, r = 4 + this.zf() * STREIF_SCHRITT, k = (v: number, lo: number, hi: number) => Math.floor(Math.min(hi - 0.5, Math.max(lo + 0.5, v))) + 0.5;
       const p = { x: k(w.x + Math.cos(a) * r, x0, x1), y: k(w.y + Math.sin(a) * r, y0, y1) }; if (!begehbar(p.x, p.y)) continue;
@@ -169,7 +200,7 @@ export class Sim {
     const belegt = (p: Punkt) => this.wesen.some((o) => o !== w && o !== z && !o.tot && !o.held && !w.held && feldAbstand(o.pfad.length ? o.pfad[o.pfad.length - 1] : o, p) === 0);
     const k = kreuzFelder(z).filter((p) => !fels(Math.floor(p.x), Math.floor(p.y))).sort((a, b) => schrittLaenge(w, a) - schrittLaenge(w, b));
     return k.find((p) => !belegt(p)) || k[0] || { x: z.x, y: z.y }; }
-  /** Gegner im Feldmodus (wie OSRS): ein Schritt direkt aufs Ziel – schräg, sonst waagerecht oder senkrecht. Geht das nicht, nur ein kurzer Umweg
+  /** Gegner im Feldmodus: ein Schritt direkt aufs Ziel – schräg, sonst waagerecht oder senkrecht. Geht das nicht, nur ein kurzer Umweg
    *  (höchstens UMWEG Felder länger als der gerade Abstand); sonst bleibt er stehen – Safespots bleiben möglich, aber nicht trivial */
   private dummerSchritt(w: Wesen, ziel: Punkt): Punkt[] {
     const i = Math.floor(w.x), j = Math.floor(w.y), zi = Math.floor(ziel.x), zj = Math.floor(ziel.y), dx = Math.sign(zi - i), dy = Math.sign(zj - j); if (!dx && !dy) return [];
@@ -182,8 +213,8 @@ export class Sim {
     for (const [dx, dy] of [r, [r[0], 0], [0, r[1]]] as [number, number][]) if ((dx || dy) && schrittFrei(ok, i, j, dx, dy)) return { x: i + dx + 0.5, y: j + dy + 0.5 };
     return null; }
   /** Einen schon vorhandenen Helden auf die Kampfregeln v1 stellen (Rechnen im Browser: der Held entsteht dort mit der Simulation) */
-  heldV1(id: number, kw: Kampfwerte): void { const w = this.nach(id); if (!w || !w.held) return; w.kw = kw; w.ausdauer = w.ausdauer || new Ausdauer(); w.xpNeu = { ...NULL_XP }; w.stufe = kw.heldenlevel; w.max = kw.max; w.lp = kw.max; }
-  eigeneWerte = false; /** in diesem Rechenschritt beginnt ein Kampf-Tick (alle 0,5 s) */ aufTick = true;
+  heldV1(id: number, kw: Kampfwerte): void { const w = this.nach(id); if (!w || !w.held) return; w.kw = kw; w.ausdauer = w.ausdauer || new Ausdauer(); if (w.spezE === undefined) w.spezE = 100; w.xpNeu = { ...NULL_XP }; w.stufe = kw.heldenlevel; w.max = kw.max; w.lp = kw.max; }
+  eigeneWerte = false; /** #212 Admin-Welt (Filmstudio): nichts zählt – keine Beute, XP, Splitter, Siege; Helden fallen nicht unter 1 LP */ ohneWertung = false; /** Admin-Welt mit eigenem Spielstand (Migration 061): Helden fallen nicht unter 1 LP, sonst zählt alles (im Admin-Stand) */ keinTod = false; /** Spezialangriffe an (Server: je Welt, Etappe 1) */ spezialAn = false; /** Beute in höchstens drei Würfen (Server: je Welt, Etappe 1) */ beuteDrei = false; /** in diesem Rechenschritt beginnt ein Kampf-Tick (alle 0,5 s) */ aufTick = true;
   /** Ein Spieler betritt die Welt mit seinem Helden und dessen Erfahrung. Zurück: Kennung des Helden. */
   /** Teleport-Ankunft streuen (Schutz gegen Bots, Nutzer 02.12.): ein zufälliges Feld im Bereich 4 × 6 Felder um p (Spalten −2 … +1, Zeilen −3 … +2 um das Feld von p),
    *  begehbar (kein Fels, kein Wasser, keine Wand), von keinem Wesen belegt, außer Reichweite aller Gegner (ihre Aggro-Reichweite + 1 Feld). Ist der Bereich blockiert,
@@ -202,7 +233,7 @@ export class Sim {
     const p = wo && Number.isFinite(wo.x) && Number.isFinite(wo.y) ? naechstFrei({ x: Math.max(0.5, Math.min(KB - 0.5, wo.x)), y: Math.max(0.5, Math.min(KH - 0.5, wo.y)) }) : null; /* wo: dort hinein, wo man in der Welt steht */
     const w = this.neu(true, typ, 0, p || START[n % START.length] || START[0], false);
     w.ep = Math.max(0, ep); w.stufe = stufeAusEp(w.ep); w.max = Math.round(HELDEN[typ].lp * (1 + STUFENBONUS(w.stufe).lp)); w.lp = w.max;
-    if (kw) { w.kw = kw; w.xpNeu = { ...NULL_XP }; w.stufe = kw.heldenlevel; w.max = kw.max; w.lp = w.max; w.ausdauer = new Ausdauer(); } return w.id; }
+    if (kw) { w.kw = kw; w.xpNeu = { ...NULL_XP }; w.stufe = kw.heldenlevel; w.max = kw.max; w.lp = w.max; w.ausdauer = new Ausdauer(); w.spezE = 100; } return w.id; }
   /** Jagdauftrag des Helden setzen (typ: Gegnerart, undefined: keiner) – der Server ruft es beim Betreten und bei jeder Änderung */
   jagdSetzen(id: number, typ?: string): void { const w = this.nach(id); if (w && w.held) w.jagdTyp = typ; }
   /** Kampfregeln v1: Ausrüstung oder Skills haben sich geändert – Werte neu setzen (Leben im selben Verhältnis) */
@@ -213,8 +244,12 @@ export class Sim {
   /** Steht dieser Held gerade im Kampf? (gebunden, greift einen Feind an oder wird angegriffen) – für Abmelden und Verbindungsabbruch */
   imKampf(id: number): boolean { const h = this.nach(id); if (!h || !h.held || h.tot) return false; if (this.gebunden(h)) return true;
     if (h.zielId) { const z = this.nach(h.zielId); if (z && !z.tot && z.team !== h.team) return true; }
-    return this.wesen.some((o) => !o.tot && o.team !== h.team && o.zielId === id); }
-  verlassen(id: number): void { const i = this.wesen.findIndex((w) => w.id === id && w.held); if (i < 0) return; this.wesen.splice(i, 1);
+    if (this.wesen.length < Sim.RASTER_AB) return this.wesen.some((o) => !o.tot && o.team !== h.team && o.zielId === id);
+    if (this.zielTick !== this.tick || this.zielN !== this.wesen.length) { this.zielTick = this.tick; this.zielN = this.wesen.length; this.zielAuf.clear(); /* #244: wer zielt auf wen – einmal je Schritt statt je Abfrage */
+      for (const o of this.wesen) if (!o.tot && o.zielId) { const l = this.zielAuf.get(o.zielId); if (l) l.push(o); else this.zielAuf.set(o.zielId, [o]); } }
+    const l = this.zielAuf.get(id); return Boolean(l && l.some((o) => !o.tot && o.team !== h.team && o.zielId === id)); }
+  private zielAuf = new Map<number, Wesen[]>(); private zielTick = -1; private zielN = -1;
+  verlassen(id: number): void { this.zielTick = -1; const i = this.wesen.findIndex((w) => w.id === id && w.held); if (i < 0) return; this.wesenStand++; this.wesen.splice(i, 1);
     for (const w of this.wesen) { if (w.zielId === id) { w.zielId = 0; w.pfad = []; } if (w.spottId === id) { w.spottId = 0; w.spottT = 0; } } for (const a of this.anteile.values()) a.delete(id); }
   /** Seelensplitter, die dieser Held in der Welt aufgehoben hat */
   splitterVon(id: number): number { return this.splitterJe.get(id) || 0; }
@@ -229,7 +264,15 @@ export class Sim {
     for (const w of this.wesen) { if (!w.held || w.team !== 0) continue; const vor = this.stufen[w.typ] || 1; this.epStand[w.typ] = (this.epStand[w.typ] || 0) + n; const nach = Math.max(vor, stufeAusEp(this.epStand[w.typ]));
       if (nach <= vor) continue; this.stufen[w.typ] = nach; HELDENSTUFE[w.typ] = nach; w.max = Math.round(HELDEN[w.typ].lp * (1 + STUFENBONUS(nach).lp)); if (!w.tot) w.lp = w.max; this.ev.push({ a: "stufe", id: w.id, s: nach }); }
   }
-  nach(id: number): Wesen | undefined { return this.wesen.find((w) => w.id === id); }
+  /** #244: Wesen nach Kennung – Tabelle, neu gebaut, wenn sich die Liste geändert hat (neues Array, andere Länge, push/splice zählen wesenStand) */
+  nach(id: number): Wesen | undefined { if (this.idArr !== this.wesen || this.idN !== this.wesen.length || this.idStand !== this.wesenStand) { this.idJe.clear(); for (const w of this.wesen) if (!this.idJe.has(w.id)) this.idJe.set(w.id, w); this.idArr = this.wesen; this.idN = this.wesen.length; this.idStand = this.wesenStand; } return this.idJe.get(id); }
+  private idJe = new Map<number, Wesen>(); private idArr: Wesen[] | null = null; private idN = -1; private idStand = -1; private wesenStand = 0;
+  /** #244: Helden in Zellen (einmal je Schritt): steht ein Held (je Achse) höchstens weit entfernt? lebend: nur lebende Helden */
+  private heldZellen = new Map<number, Wesen[]>(); private hzTick = -1; private hzN = -1; private static HZ = 32;
+  heldIn(x: number, y: number, weit: number, lebend: boolean): boolean { const C = Sim.HZ, k = (cx: number, cy: number) => (cx + 32768) * 65536 + (cy + 32768);
+    if (this.hzTick !== this.tick || this.hzN !== this.wesen.length) { this.hzTick = this.tick; this.hzN = this.wesen.length; this.heldZellen.clear(); for (const o of this.wesen) if (o.held) { const kk = k(Math.floor(o.x / C), Math.floor(o.y / C)), l = this.heldZellen.get(kk); if (l) l.push(o); else this.heldZellen.set(kk, [o]); } }
+    const R = Math.ceil((weit + 1) / C), cx = Math.floor(x / C), cy = Math.floor(y / C); /* + 1: Helden bewegen sich im Schritt höchstens 1 Feld seit dem Bau */
+    for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) { const l = this.heldZellen.get(k(cx + i, cy + j)); if (l) for (const o of l) if ((!lebend || !o.tot) && Math.abs(o.x - x) <= weit && Math.abs(o.y - y) <= weit) return true; } return false; }
   private wert(w: Wesen) { return w.held ? HELDEN[w.typ] : MONSTER[w.typ]; }
   /** Der Angriff, der gerade gilt: beim Helden der gewählte Waffenmodus */
   waffe(w: Wesen): Modus | { art: Schadensart; schaden: [number, number]; takt: number; reich: number; aushol: number } { if (w.kw) return { name: "Waffe", text: "", ...w.kw.waffe } as Modus; return w.held ? HELDEN[w.typ].modi[w.modus] : this.angVon(w); }
@@ -266,10 +309,15 @@ export class Sim {
   private ohneBindung(a: Wesen, z: Wesen): boolean { const boss = (w: Wesen) => !w.held && Boolean(MONSTER[w.typ].boss || BOSSE[w.typ]); return Boolean(a.instanz || z.instanz || a.helfer || z.helfer || boss(a) || boss(z)); }
   darf(a: Wesen, z: Wesen): boolean { if (!this.gleich(a, z)) return false; if (a.team === z.team || this.mehrkampfBei(z) || this.ohneBindung(a, z)) return true; const ga = this.gebunden(a), gz = this.gebunden(z); return (!ga || ga === z) && (!gz || gz === a); }
   private binden(a: Wesen, z: Wesen): void { if (a.team === z.team || this.mehrkampfBei(z) || this.ohneBindung(a, z)) return; const bis = this.zeit + Sim.EINZEL_BINDUNG; a.kampfMit = z.id; z.kampfMit = a.id; a.kampfBis = bis; z.kampfBis = bis; }
-  private feinde(w: Wesen): Wesen[] { return this.wesen.filter((o) => !o.tot && !o.vergraben && o.team !== w.team && this.gleich(o, w) && !this.verborgen(w, o)); }
+  /** #244: Wesen nahe (x, y) – ab RASTER_AB Wesen aus dem räumlichen Raster (Obermenge im Rechteck ± r, Reihenfolge wie this.wesen), sonst alle */
+  private raster = new Raster<Wesen>();
+  private nahe(x: number, y: number, r: number): Wesen[] { if (this.wesen.length < Sim.RASTER_AB || !(r < 200)) return this.wesen; if (!this.raster.gueltig(this.wesen, this.tick)) this.raster.bauen(this.wesen, this.tick); return this.raster.um(x, y, r); }
+  static RASTER_AB = 300;
+  /** Feinde (lebend, sichtbar, dieselbe Welt); mit r nur die im Umkreis r um bei (sonst um w) – den genauen Abstand prüft der Aufrufer */
+  private feinde(w: Wesen, r?: number, bei?: Punkt): Wesen[] { return (r === undefined ? this.wesen : this.nahe(bei ? bei.x : w.x, bei ? bei.y : w.y, r)).filter((o) => !o.tot && !o.vergraben && o.team !== w.team && this.gleich(o, w) && !this.verborgen(w, o)); }
   /** Zielscheibe (#55): für einen Helden ohne Freigabe gibt es sie nicht – kein Ziel, kein Treffer, kein Gegenangriff (der Browser blendet sie aus) */
   private verborgen(w: Wesen, o: Wesen): boolean { return w.held && !w.zielscheibeFrei && !o.held && Boolean(MONSTER[o.typ] && MONSTER[o.typ].zielscheibe); }
-  private freunde(w: Wesen): Wesen[] { return this.wesen.filter((o) => !o.tot && o.team === w.team && this.gleich(o, w)); }
+  private freunde(w: Wesen, r?: number, bei?: Punkt): Wesen[] { return (r === undefined ? this.wesen : this.nahe(bei ? bei.x : w.x, bei ? bei.y : w.y, r)).filter((o) => !o.tot && o.team === w.team && this.gleich(o, w)); }
   private untot(w: Wesen): boolean { return !w.held && Boolean(MONSTER[w.typ].untot); }
 
   /** Eine Eingabe des Spielers. Alles wird geprüft und begrenzt – der Client bestimmt nie ein Ergebnis. */
@@ -285,6 +333,7 @@ export class Sim {
     else if (e.t === "auto") { h.auto = e.an !== false; }
     else if (e.t === "halt") { h.pfad = []; h.zielId = 0; h.rx = 0; h.ry = 0; }
     else if (e.t === "sprint") { if (!h.ausdauer) return; if (!h.ausdauerDa && zahl(e.wert)) { h.ausdauer.wert = Math.max(0, Math.min(100, e.wert as number)); h.ausdauerDa = true; } h.ausdauer.setzen(e.an === true); }
+    else if (e.t === "spezial") { if (!this.spezialAn || !h.kw) return; h.spezMark = e.an === true && this.spezialBereit(h); }
     else if (e.t === "faehig") { if (h.kw) return; /* v1: keine Fähigkeiten */ if ((e.taste !== "q" && e.taste !== "e" && e.taste !== "r") || !zahl(e.x) || !zahl(e.y)) return; this.faehigkeit(h, e.taste, { x: e.x, y: e.y }); }
   }
   private wechsel(w: Wesen): void { if (w.cdM > 0 || w.aushol > 0 || w.betaeubt > 0) return; w.modus = w.modus ? 0 : 1; w.cdM = K.WECHSEL; w.zielId = 0; w.cdA = Math.max(w.cdA, 0.25); }
@@ -295,7 +344,8 @@ export class Sim {
   private schutzGeben(z: Wesen, punkte: number, dauer: number): void { z.schutz = Math.max(z.schutz, punkte); z.schutzT = dauer; }
   /** Direkter Schaden ohne Würfe (Gift, Blutung, Brand, heiliges Licht): nur Schutzpunkte fangen ihn ab */
   private abziehen(z: Wesen, menge: number, von: Wesen | undefined, art?: string): void {
-    if (z.tot || menge <= 0) return; if (von && von.schadenMal !== undefined && !von.held) menge *= von.schadenMal;
+    if (z.tot || menge <= 0 || (z.held && z.filmGott)) return; if (von && von.schadenMal !== undefined && !von.held) menge *= von.schadenMal;
+    if (z.held && ((von && von.statist) || this.ohneWertung || this.keinTod)) { menge = Math.min(menge, Math.max(0, z.lp - 1)); if (menge <= 0) { this.ev.push({ a: "schaden", id: z.id, n: 0 }); return; } } /* #212: Statisten töten keinen Helden */
     if (von && von.held && z.boss && z.boss.schwachBis !== undefined && z.boss.schwachBis > this.zeit) menge *= SCHWAECHE.mal; /* #175: Schwächefenster */
     if (z.ansage && z.ansage.a.unterbrechen && von && von.held) { z.ansage.getroffen = (z.ansage.getroffen || 0) + menge; /* #178 Unterbrechen: genug Schaden während der Ansage bricht sie ab */
       if (z.ansage.getroffen >= z.ansage.a.unterbrechen) { z.ansage = undefined; this.ev.push({ a: "text", id: z.id, t: "unterbrochen!" }); if (z.boss) { z.boss.schwachBis = this.zeit + SCHWAECHE.sek; this.ev.push({ a: "text", id: z.id, t: "verwundbar!" }); } } } let m = Math.max(1, Math.round(menge)); /* #116: Quest-Fassung */
@@ -303,12 +353,12 @@ export class Sim {
       const nur = MONSTER[z.typ].nurArt, kampfartVon = von && von.kw ? von.kw.waffe.art : "nah";
       if (nur && von && von.held && art !== "dauer" && kampfartVon !== nur) { this.ev.push({ a: "text", id: z.id, t: NUR_ART[nur] }); return; } /* #190 Übungspuppe: andere Kampfart geht ins Leere */
       if (von && von.held && art !== "dauer") { const kampfart = kampfartVon; this.ev.push({ a: "treffer", typ: z.typ, von: von.id, art: kampfart });
-        if (von.kw && von.xpNeu && von.zielscheibeFrei && kampfart === "fern" && levelAus(von.kw.skills.fernkampf || 0, "fernkampf") < ZIELSCHEIBE_BIS) { const ziel = xpZiel("fern", von.kw.stil), rest = von.xpRest || (von.xpRest = { ...NULL_XP });
+        if (!this.ohneWertung && von.kw && von.xpNeu && von.zielscheibeFrei && kampfart === "fern" && levelAus(von.kw.skills.fernkampf || 0, "fernkampf") < ZIELSCHEIBE_BIS) { const ziel = xpZiel("fern", von.kw.stil), rest = von.xpRest || (von.xpRest = { ...NULL_XP });
           for (const k of SKILLS) { const rate = ziel[k] || 0; if (!rate) continue; rest[k] += m * rate; const n = Math.floor(rest[k] + 1e-9); if (n) { rest[k] -= n; von.xpNeu[k] += n; von.kw.skills[k] += n; } } } }
       this.ev.push({ a: "schaden", id: z.id, n: m }); z.lp = z.max; return; }
     if (z.schutz > 0) { const a = Math.min(z.schutz, m); z.schutz -= a; m -= a; if (m <= 0) { this.ev.push({ a: "block", id: z.id }); return; } }
-    if (this.weltZeit && !z.held && von && von.held) { const a = this.anteile.get(z.id) || new Map<number, number>(); a.set(von.id, (a.get(von.id) || 0) + Math.min(m, Math.max(0, z.lp))); this.anteile.set(z.id, a); } /* Schadensanteil für die EP */
-    if (von && von.kw && von.xpNeu && art !== "dauer") { const echt = Math.min(m, Math.max(0, z.lp)), ziel = xpZiel(von.kw.waffe.art, von.kw.stil); 
+    if (this.weltZeit && !z.held && !z.statist && !this.ohneWertung && von && von.held) { const a = this.anteile.get(z.id) || new Map<number, number>(); a.set(von.id, (a.get(von.id) || 0) + Math.min(m, Math.max(0, z.lp))); this.anteile.set(z.id, a); } /* Schadensanteil für die EP */
+    if (von && von.kw && von.xpNeu && art !== "dauer" && !z.statist && !this.ohneWertung) { const echt = Math.min(m, Math.max(0, z.lp)), ziel = xpZiel(von.kw.waffe.art, von.kw.stil); 
       /* v3: XP je tatsächlich abgezogenem Lebenspunkt nach Stil (z. B. 4 Geschick, oder je 1,33 an drei Skills) plus 1,33 LP-XP; Bruchteile bleiben als Rest stehen, gebucht werden ganze XP */
       const rest = von.xpRest || (von.xpRest = { ...NULL_XP });
       const mal = von.jagdTyp && von.jagdTyp === z.typ ? JAGD_XP_MAL : 1; /* Jagdauftrag (Etappe 1): ×1,5 Kampf-XP je Treffer am Auftragsgegner */
@@ -323,9 +373,11 @@ export class Sim {
     { const A = !z.held && MONSTER[z.typ].aufstehen; if (A && !this.erhoben.has(z.id)) { this.erhoben.add(z.id); z.lp = Math.round(z.max * A); z.betaeubt = 2.5; z.aushol = 0; z.dauer = []; this.ev.push({ a: "aufstehen", id: z.id, x: z.x, y: z.y }); return; } } /* liegt kurz, dann steht er wieder */
     z.lp = 0; z.tot = true; z.pfad = []; z.zielId = 0; z.dauer = []; z.aushol = 0; this.ev.push({ a: "tot", id: z.id });
     if (z.held) { z.wieder = K.WIEDER_HELD; return; }
+    if (z.statist) { z.weg = true; this.anteile.delete(z.id); return; }
+    if (this.ohneWertung) { this.anteile.delete(z.id); if (this.weltZeit && !z.instanz && !z.helfer && !z.einmal) this.wiederkehr.push({ w: z, t: MONSTER[z.typ].wiederkehr ?? this.weltZeit, blinz: this.blinzStart.has(z.id) }); else z.weg = true; return; } /* #212 Admin-Welt: Gegner kehren wieder, aber nichts wird vergeben */ /* #212: keine Beute, keine Splitter, kein Sieg, zählt nirgends */
     this.besiegt++; const B = STAERKE.beute && z.lagerStufe !== undefined ? [1 + z.lagerStufe, 3 + 2 * z.lagerStufe] : STAERKE.beute, [a, b] = B || K.SPLITTER; /* gemeinsame Kampfwelt: Splitter nach der Stufe des Gebiets */ let n = a + Math.floor(this.zf() * (b - a + 1)); if (B && MONSTER[z.typ].boss) n *= STAERKE.bossMal;
     if (this.weltZeit) { /* Drop-Tabelle: die Beute gehört dem, der am meisten Schaden gemacht hat – bei Gleichstand dem, der den letzten Schlag gemacht hat (der Server legt sie auf den Boden) */
-      const D = MONSTER[z.typ].drops, a = this.anteile.get(z.id); let besitzer = von && von.held ? von.id : 0, best = -1;
+      const D = this.beuteDrei ? MONSTER[z.typ].dropsDrei || MONSTER[z.typ].drops : MONSTER[z.typ].drops, a = this.anteile.get(z.id); let besitzer = von && von.held ? von.id : 0, best = -1;
       if (a) for (const [id, n] of a) if (n > best || (n === best && von && id === von.id)) { best = n; besitzer = id; }
       const istBoss = Boolean(MONSTER[z.typ].boss || BOSSE[z.typ]); /* #116: beim Boss bekommt jeder einen eigenen Wurf (und den Sieg), der genug Schaden gemacht hat */
       const alle = istBoss && a ? [...a].filter(([id, n]) => id !== besitzer && n >= z.max * BOSS_BEUTE_ANTEIL && Boolean(this.nach(id)?.held)).map(([id]) => id) : [], empf = besitzer ? [besitzer, ...alle] : alle;
@@ -335,7 +387,7 @@ export class Sim {
         if (ids.length) this.ev.push({ a: "boss", typ: z.typ, ids, sek: Math.round((this.zeit - (z.boss && z.boss.seit !== undefined ? z.boss.seit : this.zeit)) * 10) / 10 }); } /* Quests zählen Siege (wer am meisten Schaden gemacht hat) */
       const questKopie = Boolean(z.instanz && this.inst.get(z.instanz)?.fassung === "quest"); /* #160: Würfe mit stark nur außerhalb der Quest-Kopie */
       if (D && D.length) for (const b of empf.length ? empf : [besitzer]) {
-        const g: [string, number, string?][] = []; for (const R of D) { if (R.stark && questKopie) continue; let z = this.zf() * 100; for (const d of R.wurf) { if (z < d.chance) { const [lo, hi] = d.anzahl || [1, 1], n = lo + Math.floor(this.zf() * (hi - lo + 1)); g.push(R.nur ? [d.g, n, R.nur] : [d.g, n]); break; } z -= d.chance; } } /* je Roll höchstens ein Treffer */
+        const g: [string, number, string?][] = []; for (const R of D) { if (R.stark && questKopie) continue; let z = this.zf() * 100; for (const d of R.wurf) { if (d.stark && questKopie) continue; if (R.alle) { if (this.zf() * 100 < d.chance) { const [lo, hi] = d.anzahl || [1, 1], n = lo + Math.floor(this.zf() * (hi - lo + 1)); const nur = R.nur || d.nur; g.push(nur ? [d.g, n, nur] : [d.g, n]); } continue; } if (z < d.chance) { const [lo, hi] = d.anzahl || [1, 1], n = lo + Math.floor(this.zf() * (hi - lo + 1)); { const nur = R.nur || d.nur; g.push(nur ? [d.g, n, nur] : [d.g, n]); } break; } z -= d.chance; } } /* je Roll höchstens ein Treffer */
         if (g.length) this.ev.push({ a: "beute", x: z.x, y: z.y, besitzer: b, g }); } }
     if (STAERKE.ep > 0) { const e = Math.max(1, Math.round(MONSTER[z.typ].lp * STAERKE.ep / 10)); if (this.weltZeit) this.epVerteilen(z, e); else { this.ev.push({ a: "ep", x: z.x, y: z.y, n: e }); this.erfahrung(e); } }
     if (this.weltZeit) { this.anteile.delete(z.id); if (z.helfer || z.einmal) z.weg = true; else if (!z.instanz) this.wiederkehr.push({ w: z, t: MONSTER[z.typ].wiederkehr ?? this.weltZeit, blinz: this.blinzStart.has(z.id) }); } /* Gerufene und Gegner einer Kopie kehren nicht wieder */ /* Schadensanteile gelten nur für dieses Leben */ /* kommt nach einer Weile zurück */
@@ -350,14 +402,16 @@ export class Sim {
     let minder = 0; const winkel = (a: number, b: number) => { let d = Math.abs(a - b) % (2 * Math.PI); if (d > Math.PI) d = 2 * Math.PI - d; return d; };
     if (von.kw || z.kw) { von.ruhe = 0; z.ruhe = 0; } /* Kampfregeln v1: jeder Angriff (auch ein geblockter) zählt als Kampf – keine Erholung */
     if (z.held && !z.kw && HELDEN[z.typ].modi[z.modus].schild) { if (winkel(Math.atan2(von.y - z.y, von.x - z.x), z.blick) <= K.BLOCK.winkel * Math.PI / 180) minder = K.BLOCK[s.art] + (z.bollwerk > 0 ? K.BOLLWERK.plus : 0); }
-    else if (z.held && !z.kw) { const t = this.freunde(z).find((o) => o.bollwerk > 0 && o !== z && abstand(o, z) <= 1.8); if (t && winkel(Math.atan2(von.y - t.y, von.x - t.x), Math.atan2(z.y - t.y, z.x - t.x)) > Math.PI / 2) minder = K.BOLLWERK.hinter; }
+    else if (z.held && !z.kw) { const t = this.freunde(z, 1.8).find((o) => o.bollwerk > 0 && o !== z && abstand(o, z) <= 1.8); if (t && winkel(Math.atan2(von.y - t.y, von.x - t.x), Math.atan2(z.y - t.y, z.x - t.x)) > Math.PI / 2) minder = K.BOLLWERK.hinter; }
     minder = Math.min(K.MINDERUNG_MAX, minder);
     // 2 Trefferwurf: Angriffswert des Angreifers gegen den Verteidigungswert des Ziels für diese Angriffsart
     const wurf = (!s.sicher || Boolean(von.kw || z.kw)) && K.TREFFERWURF; /* v1: jeder Angriff würfelt */
     if (wurf) {
       const v2a = this.v2Von(von), v2z = this.v2Von(z), V2a = v2a ? gegnerWerte(v2a, s.art as Art) : undefined, V2z = v2z ? gegnerWerte(v2z, "nah") : undefined; /* v3: Gegner nach denselben Regeln wie die Helden (Skills + Ausrüstung) */
-      const a = von.kw ? von.kw.angriff[s.art as Art] : V2a ? V2a.treffer / (z.kw ? 1 : 64) /* gegen alte Heldentypen ohne Skills: OSRS-Wurf auf die alte Skala */ : (von.held ? HELDEN[von.typ].angriff : MONSTER[von.typ].angriffswert)[s.art] + (z.kw ? 0 : SB(von).angriff);
+      let a = von.kw ? von.kw.angriff[s.art as Art] : V2a ? V2a.treffer / (z.kw ? 1 : 64) /* gegen alte Heldentypen ohne Skills: Trefferwurf auf die alte Skala */ : (von.held ? HELDEN[von.typ].angriff : MONSTER[von.typ].angriffswert)[s.art] + (z.kw ? 0 : SB(von).angriff);
       let d = z.kw ? z.kw.abwehr[s.art as Art] : V2z ? (V2z.abwehr[s.art as Art] ?? 0) / (von.kw ? 1 : 64) : this.wert(z).abwehr[s.art] + (von.kw ? 0 : SB(z).abwehr); if (s.art === "magie") d += (z.mrPlusT > 0 ? K.SCHUTZKREIS.magie : 0) + (z.held && this.freunde(z).some((o) => o.typ === "lichtbringer" && abstand(o, z) <= K.BEISTAND.radius) ? K.BEISTAND.magie : 0); else if (z.bruchT > 0) d -= K.DURCHBRECHEN.abwehr;
+      if (s.spezial) a *= SPEZ_GENAU; /* Etappe 2: Spezialangriff +15 % Trefferwert (relativ) */ if (z.senkT && z.senkT > 0) d *= 1 - (SPEZIAL.bruch.senkung || 0); /* Steingolembogen: alle Verteidigungen −15 % */
+      if (s.art === "magie" && z.mrSenkT && z.mrSenkT > 0) d *= 1 - (SPEZIAL.arkansiegel.magieSenkung || 0); /* Arkanum: Magie-Abwehr −10 % */ if (z.abwehrPlusT && z.abwehrPlusT > 0 && z.abwehrPlus) d += z.abwehrPlus; /* Eisenwacht: Abwehr + verursachter Schaden */
       if (z.abwehrMal !== undefined) d *= z.abwehrMal; /* #160: Quest-Fassung leichter zu treffen */
       d = Math.max(0, d) / (1 - minder); // ein Block von 60 % heißt: der Verteidigungswurf reicht 2,5-mal so hoch
       const v1 = Boolean(von.kw || z.kw); /* v1: Angriffswurf Zufall(0, Angriff) gegen Blockwurf Zufall(0, Verteidigung); Blockwurf ≥ Angriffswurf → geblockt */
@@ -368,6 +422,7 @@ export class Sim {
     const fam = !z.held && MONSTER[z.typ] ? (MONSTER[z.typ] as { familie?: string }).familie : undefined, gegen = von.kw && von.kw.waffe.gegen && fam ? von.kw.waffe.gegen[fam] || 0 : 0; /* Waldsäbel: mehr Max Hit gegen Wesen des Waldes */
     let m = von.kw ? schadenWurf(gegen ? { ...von.kw.waffe, schaden: [von.kw.waffe.schaden[0], mehrMax(von.kw.waffe.schaden[1], gegen, this.zf())] } : von.kw.waffe, this.zf()) /* Wurf 1 … Max Hit */ : V3 ? 1 + Math.floor(this.zf() * V3.maxHit) /* Gegner v3: 1 … Max Hit aus Stärke und Waffe */ : z.kw ? min + Math.floor(this.zf() * (s.grund - min + 1)) : (min + this.zf() * (s.grund - min)) * (1 + SB(von).schaden);
     // 4 Boni
+    if (s.spezial && SPEZIAL[s.spezial].schadenMal) m *= SPEZIAL[s.spezial].schadenMal!; /* Waldgottstab: 75 % */
     if (s.mal && z.malT > 0) m *= 1 + s.mal;
     if (von.held && von.kw && von.kw.wut && von.lp < von.max * von.kw.wut.unter) m *= 1 + von.kw.wut.mal; /* Etappe 1: Berserker-Amulett – wenig Leben, mehr Schaden */
     if (s.wucht && !z.held && MONSTER[z.typ].anfaellig === "wucht") m *= 1 + K.WUCHT;
@@ -378,6 +433,7 @@ export class Sim {
     if (!wurf && minder > 0) { m *= 1 - (s.flaeche ? Math.min(minder, K.BLOCK.flaeche + (z.bollwerk > 0 ? K.BOLLWERK.plus : 0)) : minder); }
     // 6 Leben
     const vor = z.lp + z.schutz; this.abziehen(z, m, von); const n = Math.max(0, vor - (z.lp + z.schutz));
+    if (s.spezial) this.spezialWirkung(von, z, s.spezial, n, m);
     if (n > 0 && !von.held && !z.tot) { const G = MONSTER[von.typ] && MONSTER[von.typ].gift; if (G && this.zf() < G.chance) this.dauerSchaden(z, "gift", G.jeSek, G.dauer, von); } /* Gift (#102) */
     if (n > 0 && von.kw && von.kw.passiv && !s.nachhall && this.zf() < von.kw.passiv.chance) this.passiv(von, z, n, von.kw.passiv.id); /* #151: geladene Stufe-70-Waffe */
     if (n > 0 && von.kw && von.kw.gruen && !von.tot && this.zf() < von.kw.gruen.chance) this.heilen(von, von.kw.gruen.heilt, von); /* #180: grüne Ladung heilt selten */
@@ -397,18 +453,19 @@ export class Sim {
   private sprung(w: Wesen, richtung: number, weite: number, beiGegner?: (o: Wesen) => void): void {
     const dx = Math.cos(richtung), dy = Math.sin(richtung);
     for (let s = 0; s < weite; s += 0.15) { const nx = w.x + dx * 0.15, ny = w.y + dy * 0.15; if (!begehbar(nx + dx * w.r, ny + dy * w.r)) break; w.x = nx; w.y = ny;
-      if (beiGegner) { const o = this.feinde(w).find((o) => abstand(w, o) < w.r + o.r + 0.15); if (o) { beiGegner(o); break; } } }
+      if (beiGegner) { const o = this.feinde(w, w.r + 3).find((o) => abstand(w, o) < w.r + o.r + 0.15); if (o) { beiGegner(o); break; } } }
     schieben(w); w.pfad = [];
   }
-  private flaeche(von: Wesen, ort: Punkt, radius: number, s: Spec, je?: (o: Wesen) => void): void { for (const o of this.feinde(von)) if (Math.hypot(o.x - ort.x, o.y - ort.y) <= radius + o.r) { this.treffen(von, o, Object.assign({ flaeche: true, sicher: true }, s)); if (je && !o.tot) je(o); } }
+  private flaeche(von: Wesen, ort: Punkt, radius: number, s: Spec, je?: (o: Wesen) => void): void { for (const o of this.feinde(von, radius + 2, ort)) if (Math.hypot(o.x - ort.x, o.y - ort.y) <= radius + o.r) { this.treffen(von, o, Object.assign({ flaeche: true, sicher: true }, s)); if (je && !o.tot) je(o); } }
   /** Das Ziel einer gezielten Fähigkeit: das gewählte Ziel, sonst der Gegner am nächsten zum angegebenen Punkt, sonst der nächste überhaupt – immer in Reichweite und mit Sicht */
   private zielBei(w: Wesen, punkt: Punkt, reich: number): Wesen | null {
     const ok = (o: Wesen | undefined) => Boolean(o && !o.tot && o.team !== w.team && abstand(w, o) - o.r <= reich && frei(w, o)); const g = this.nach(w.zielId); if (ok(g)) return g as Wesen;
-    let best: Wesen | null = null, bd = 2.5; for (const o of this.feinde(w)) { const d = Math.hypot(o.x - punkt.x, o.y - punkt.y); if (d < bd && ok(o)) { bd = d; best = o; } } if (best) return best;
-    bd = reich + 1; for (const o of this.feinde(w)) { const d = abstand(w, o); if (d < bd && ok(o)) { bd = d; best = o; } } return best;
+    let best: Wesen | null = null, bd = 2.5; for (const o of this.feinde(w, 2.5, punkt)) { const d = Math.hypot(o.x - punkt.x, o.y - punkt.y); if (d < bd && ok(o)) { bd = d; best = o; } } if (best) return best;
+    bd = reich + 1; for (const o of this.feinde(w, reich + 1)) { const d = abstand(w, o); if (d < bd && ok(o)) { bd = d; best = o; } } return best;
   }
-  private schwaechster(w: Wesen, reich: number, unter = 1): Wesen | null { let best: Wesen | null = null, bq = unter; for (const o of this.freunde(w)) { const q = o.lp / o.max; if (q < bq && abstand(w, o) <= reich && (o === w || frei(w, o))) { bq = q; best = o; } } return best; }
-  private schuss(von: Wesen, z: Wesen | null, ort: Punkt, tempo: number, spec: Spec, art: string, knall = 0): void { this.geschosse.push({ id: this.lauf++, x: von.x, y: von.y, zielId: z ? z.id : 0, zx: ort.x, zy: ort.y, tempo, von: von.id, spec, knall, art }); }
+  private schwaechster(w: Wesen, reich: number, unter = 1): Wesen | null { let best: Wesen | null = null, bq = unter; for (const o of this.freunde(w, reich)) { const q = o.lp / o.max; if (q < bq && abstand(w, o) <= reich && (o === w || frei(w, o))) { bq = q; best = o; } } return best; }
+  private schuss(von: Wesen, z: Wesen | null, ort: Punkt, tempo: number, spec: Spec, art: string, knall = 0): void { const g: Geschoss = { id: this.lauf++, x: von.x, y: von.y, zielId: z ? z.id : 0, zx: ort.x, zy: ort.y, tempo, von: von.id, spec, knall, art };
+    if (this.tickTakt()) { g.ticks = flugTicks(Math.hypot(ort.x - von.x, ort.y - von.y)); g.neu = true; } this.geschosse.push(g); }
 
   /* ---------- Fähigkeiten ---------- */
   private faehigkeit(w: Wesen, taste: Taste, ziel: Punkt): boolean {
@@ -418,15 +475,15 @@ export class Sim {
     if (w.typ === "schildwaechter") {
       if (taste === "q") { w.blick = richtung; this.ev.push({ a: "stoss", id: w.id }); this.sprung(w, richtung, K.STOSS.weite, (o) => { this.treffen(w, o, { grund: K.STOSS.schaden, art: "nah", wucht: true, sicher: true }); if (!o.tot) this.stossen(o, Math.cos(richtung), Math.sin(richtung), K.STOSS.zurueck); w.zielId = o.id; }); }
       else if (taste === "e") w.bollwerk = K.BOLLWERK.dauer;
-      else { const S = K.SCHILD_GRAUWACHT; for (const o of this.feinde(w)) if (abstand(w, o) <= S.radius) { o.spottT = S.spott; o.spottId = w.id; o.zielId = w.id; o.wach = true; } for (const o of this.freunde(w)) if (abstand(w, o) <= S.radius) this.schutzGeben(o, S.schutz, S.schutzDauer); this.ev.push({ a: "knall", x: w.x, y: w.y, r: S.radius, farbe: "licht" }); }
+      else { const S = K.SCHILD_GRAUWACHT; for (const o of this.feinde(w, S.radius)) if (abstand(w, o) <= S.radius) { o.spottT = S.spott; o.spottId = w.id; o.zielId = w.id; o.wach = true; } for (const o of this.freunde(w, S.radius)) if (abstand(w, o) <= S.radius) this.schutzGeben(o, S.schutz, S.schutzDauer); this.ev.push({ a: "knall", x: w.x, y: w.y, r: S.radius, farbe: "licht" }); }
     } else if (w.typ === "elementarist") {
       if (taste === "q") { const o = nahBei(K.FROST.reich); this.ev.push({ a: "knall", x: o.x, y: o.y, r: K.FROST.radius, farbe: "eis" }); this.flaeche(w, o, K.FROST.radius, { grund: K.FROST.schaden, art: "magie" }, (g) => this.langsam(g, K.FROST.langsam, K.FROST.dauer)); }
       else if (taste === "e") { const o = nahBei(K.DONNER.reich); this.ev.push({ a: "knall", x: o.x, y: o.y, r: K.DONNER.radius, farbe: "blitz" }); this.flaeche(w, o, K.DONNER.radius, { grund: K.DONNER.schaden, art: "magie" }, (g) => this.stossen(g, g.x - o.x || 0.01, g.y - o.y, K.DONNER.zurueck)); }
       else this.schuss(w, null, nahBei(K.GLUT.reich), K.GLUT.flug, { grund: K.GLUT.schaden, art: "magie", nach: "brand" }, "feuer", K.GLUT.radius);
     } else if (w.typ === "lichtbringer") {
       if (taste === "q") { const g = this.nach(w.zielId), z = g && !g.tot && g.team === w.team && abstand(w, g) <= K.WORT.reich ? g : this.schwaechster(w, K.WORT.reich); if (!z) ok = false; else this.heilen(z, K.WORT.heilung, w); }
-      else if (taste === "e") { const S = K.SCHUTZKREIS; for (const o of this.freunde(w)) if (abstand(w, o) <= S.radius) { this.schutzGeben(o, S.schutz, S.dauer); o.mrPlusT = S.dauer; } this.ev.push({ a: "knall", x: w.x, y: w.y, r: S.radius, farbe: "licht" }); }
-      else { const S = K.GOETTLICH; for (const o of this.freunde(w)) if (abstand(w, o) <= S.radius) this.heilen(o, o.max * S.anteil, w); for (const o of this.feinde(w)) if (abstand(w, o) <= S.radius && this.untot(o)) this.abziehen(o, S.heilig, w, "licht"); this.ev.push({ a: "knall", x: w.x, y: w.y, r: S.radius, farbe: "licht" }); }
+      else if (taste === "e") { const S = K.SCHUTZKREIS; for (const o of this.freunde(w, S.radius)) if (abstand(w, o) <= S.radius) { this.schutzGeben(o, S.schutz, S.dauer); o.mrPlusT = S.dauer; } this.ev.push({ a: "knall", x: w.x, y: w.y, r: S.radius, farbe: "licht" }); }
+      else { const S = K.GOETTLICH; for (const o of this.freunde(w, S.radius)) if (abstand(w, o) <= S.radius) this.heilen(o, o.max * S.anteil, w); for (const o of this.feinde(w, S.radius)) if (abstand(w, o) <= S.radius && this.untot(o)) this.abziehen(o, S.heilig, w, "licht"); this.ev.push({ a: "knall", x: w.x, y: w.y, r: S.radius, farbe: "licht" }); }
     } else if (w.typ === "assassine") {
       if (taste === "q") { const z = this.zielBei(w, ziel, K.STICH.weite); if (!z) ok = false; else { const hin = Math.atan2(z.y - w.y, z.x - w.x); let d = Math.abs(Math.atan2(w.y - z.y, w.x - z.x) - z.blick) % (2 * Math.PI); if (d > Math.PI) d = 2 * Math.PI - d; const hinten = d > Math.PI * 2 / 3;
           this.sprung(w, hin, Math.max(0, abstand(w, z) - w.r - z.r - 0.1)); w.blick = hin; this.ev.push({ a: "stoss", id: w.id }); this.treffen(w, z, { grund: K.STICH.schaden * (hinten ? 1 + K.STICH.hinten : 1), art: "nah", sicher: true }); if (hinten) this.ev.push({ a: "text", id: z.id, t: "von hinten" }); w.zielId = z.id; } }
@@ -447,9 +504,9 @@ export class Sim {
     const A = this.waffe(w); if (w.held && (A as Modus).schild) return; /* mit erhobenem Schild wird nicht angegriffen */
     const V2 = this.v2Von(w), tick = Boolean(w.kw || V2);
     if (tick && !this.aufTick) return; /* v2: Angriffe fallen auf einen Kampf-Tick (0,5 s) – sonst beim nächsten Tick */
-    w.cdA = tick ? (V2 ? V2.ticks * KAMPF_TICK : A.takt) - DT / 2 : A.takt; w.blick = Math.atan2(z.y - w.y, z.x - w.x); /* knapp unter dem vollen Takt: der nächste Angriff fällt genau auf seinen Tick */
+    w.cdA = tick ? (V2 ? V2.ticks * KAMPF_TICK : A.takt) - this.dt / 2 : this.tickTakt() ? aufTicks(A.takt) - this.dt / 2 : A.takt; /* Spieltakt: auch ältere Gegner im ganzen Tick */ w.blick = Math.atan2(z.y - w.y, z.x - w.x); /* knapp unter dem vollen Takt: der nächste Angriff fällt genau auf seinen Tick */
     if (w.boss) w.boss.angriffe++; /* Boss-Baukasten: Ansagen nach so vielen Grundangriffen */
-    const aus = tick ? 0 /* v2: kein Ausholen */ : w.held ? (A.art === "nah" ? 0 : K.AUSHOLEN_FERN) : (A as { aushol: number }).aushol;
+    const aus0 = tick ? 0 /* v2: kein Ausholen */ : w.held ? (A.art === "nah" ? 0 : K.AUSHOLEN_FERN) : (A as { aushol: number }).aushol, aus = aus0 > 0 && this.tickTakt() ? aufTicks(aus0) : aus0; /* Spieltakt: Ausholen ganze Ticks (mindestens 1) */
     if (aus > 0) { w.aushol = aus; w.ausholZiel = z.id; w.pfad = []; this.ev.push({ a: w.held ? "anlegen" : "aushol", id: w.id, t: aus }); } /* Monster: sichtbare Warnung; Helden: die Schuss- oder Heilbewegung beginnt */
     else { const n = this.hiebeVon(w); for (let i = 0; i < n; i++) this.ausloesen(w, z); } /* Doppelhieb (BossPhase.hiebe): mehrere Treffer in einem Tick */
   }
@@ -459,10 +516,24 @@ export class Sim {
     const A = this.waffe(w); this.ev.push({ a: "hieb", id: w.id });
     if (A.art === "heil") { if (z.team === w.team && abstand(w, z) <= A.reich + 1) this.heilen(z, A.schaden[0] + this.zf() * (A.schaden[1] - A.schaden[0]), w); return; }
     if (z.tot || !this.inReich(w, z, A, true)) return; // wer inzwischen weg ist, wird nicht getroffen
-    const M = w.held && !w.kw ? (A as Modus) : null, spec: Spec = { grund: A.schaden[1] * (w.held || this.eigeneWerte ? 1 : STAERKE.schaden), min: A.schaden[0] * (w.held || this.eigeneWerte ? 1 : STAERKE.schaden), art: A.art as Schadensart, wucht: Boolean(M && M.wucht), untot: M ? M.untot : 0, mal: w.typ === "kopfgeldjaeger" && !w.kw ? K.MAL.plus : 0 }; /* v1: keine Zusatzwirkungen der alten Helden */
+    const sp = w.held && w.kw && w.spezMark ? this.spezialNehmen(w, z) : undefined;
+    const M = w.held && !w.kw ? (A as Modus) : null, spec: Spec = { ...(sp ? { spezial: sp } : {}), grund: A.schaden[1] * (w.held || this.eigeneWerte ? 1 : STAERKE.schaden), min: A.schaden[0] * (w.held || this.eigeneWerte ? 1 : STAERKE.schaden), art: A.art as Schadensart, wucht: Boolean(M && M.wucht), untot: M ? M.untot : 0, mal: w.typ === "kopfgeldjaeger" && !w.kw ? K.MAL.plus : 0 }; /* v1: keine Zusatzwirkungen der alten Helden */
     if (w.held && A.art !== "nah") { spec.nach = w.typ === "kopfgeldjaeger" && w.modus === 0 && !w.kw ? "durchbrechen" : ""; this.schuss(w, z, z, (A as Modus).flug || 14, spec, A.art === "magie" ? "blitz" : (w.kw && w.kw.waffe.geschoss) || "bolzen"); return; } /* die Art des Geschosses geht an alle Zuschauer (Pfeil oder Bolzen nach der Waffe) */
     const n = this.treffen(w, z, spec); if (n > 0 && !z.tot && !w.kw) this.nachTreffer(w, z, w.typ === "schildwaechter" ? (w.modus === 0 ? "festnageln" : "schildhieb") : w.typ === "assassine" && w.modus === 0 ? "dolch" : w.typ === "elementarist" ? "rueckstoss" : "");
   }
+  /** Etappe 2: Kann der Held einen Spezialangriff markieren? (Waffe mit Spezial, geladen, genug Energie; waffe: nur die Waffe prüfen) */
+  spezialBereit(h: Wesen, waffe = false): boolean { if (h.filmSpezial && h.kw) return true; /* Filmmodus (Admin-Welt): Spezialangriff ohne passende Waffe */ return Boolean(h.kw && h.kw.waffe.spezial && h.kw.geladen && (waffe || (h.spezE || 0) >= SPEZ_KOSTEN)); }
+  /** Der markierte Angriff wird zum Spezialangriff: 50 % Energie weg (die Ladung kostet er wie jeder Angriff, auch bei Fehlschlag) */
+  private spezialNehmen(w: Wesen, z?: Wesen): SpezialId | undefined { w.spezMark = false; if (!this.spezialAn || !this.spezialBereit(w)) return undefined;
+    const id = w.filmSpezial || w.kw!.waffe.spezial!; if (!w.filmSpezial) w.spezE = (w.spezE || 0) - SPEZ_KOSTEN; /* Filmmodus: kostenlos */ this.ev.push({ a: "spezial", id: w.id, s: id, anim: SPEZIAL[id].anim, ...(z ? { z: z.id } : {}) }); return id; }
+  /** Wirkung eines getroffenen Spezialangriffs: Ranken halten fest (auch Bosse), Steinbruch senkt die Verteidigung (frischt nur auf) */
+  private spezialWirkung(von: Wesen, z: Wesen, id: SpezialId, n: number, m: number): void { const S = SPEZIAL[id];
+    if (S.zweiter && !z.tot) { this.abziehen(z, m, von); this.ev.push({ a: "text", id: von.id, t: S.name }); } /* Wirbelwind: zweiter Stoß gleich danach, selber Schaden */
+    if (z.tot) return;
+    if (S.fest) { this.langsam(z, 1, S.fest); z.pfad = []; this.ev.push({ a: "ranken", id: z.id, t: S.fest }); }
+    if (S.senkung && S.dauer) { z.senkT = S.dauer; this.ev.push({ a: "bruch", id: z.id, t: S.dauer }); }
+    if (S.magieSenkung && S.magieDauer) { z.mrSenkT = S.magieDauer; this.ev.push({ a: "text", id: z.id, t: S.name }); } /* Arkan-Siegel */
+    if (S.abwehrDauer && n > 0) { von.abwehrPlus = n; von.abwehrPlusT = S.abwehrDauer; this.ev.push({ a: "text", id: von.id, t: S.name + " +" + n }); } /* Eisenschuss: nicht stapelnd, ein neuer Treffer ersetzt */ }
   /** Was ein Treffer zusätzlich auslöst */
   private nachTreffer(von: Wesen, z: Wesen, was: string): void {
     if (was === "festnageln") { if (z.festSperre <= 0) { this.langsam(z, K.FESTNAGELN.langsam, K.FESTNAGELN.dauer); z.festSperre = K.FESTNAGELN.sperre; } }
@@ -477,28 +548,28 @@ export class Sim {
     const art = this.waffe(w).art, nah = art === "nah";
     if (this.felder ? this.inReich(w, z, { art, reich }) : abstand(w, z) - z.r <= reich && frei(w, z)) { w.pfad = []; w.blick = Math.atan2(z.y - w.y, z.x - w.x); if (w.cdA <= 0) this.angriff(w, z); return; }
     if (this.felder && !w.held) { if (!w.pfad.length) w.pfad = this.dummerSchritt(w, this.zielFeld(w, z, nah)); return; } /* Gegner: „dumm“ aufs Ziel zu, kurze Umwege */
-    w.neuWeg -= DT; if (w.neuWeg <= 0 || !w.pfad.length) { w.pfad = this.wegZu(w, this.zielFeld(w, z, nah)); w.neuWeg = 0.3; }
+    w.neuWeg -= this.dt; if (w.neuWeg <= 0 || !w.pfad.length) { w.pfad = this.wegZu(w, this.zielFeld(w, z, nah)); w.neuWeg = 0.3; }
   }
   /** aggro: nur Helden, die der Gegner noch von selbst angreift (offene Welt: höchstens AGGRO_DAUER, dann erst wieder nach 20 Feldern oder neuem Betreten der Region) */
-  private naechsterGegner(w: Wesen, weit: number, aggro = false): Wesen | null { let best: Wesen | null = null, bd = weit; for (const o of this.feinde(w)) { if (this.weltZeit && !this.darf(w, o)) continue; if (aggro && this.weltZeit && o.held && (o.aggroZeit ?? 0) >= K.AGGRO_DAUER) continue; if (aggro && o.held && !w.held) { const bis = MONSTER[w.typ] && MONSTER[w.typ].aggroBisLevel; if (bis && (o.kw ? o.kw.heldenlevel : 1) >= bis) continue; if (this.weltZeit && !w.instanz && !BOSSE[w.typ] && !aggroGegen(w.typ, o.kw ? o.kw.heldenlevel : 1)) continue; /* Aggro wie in OSRS (Nutzer 02.12.): nur bis zur doppelten Stufe des Gegners – nicht Bosse, nicht in Instanzen */ const F = MONSTER[w.typ] && MONSTER[w.typ].friedlichMit; if (F && o.angelegt && o.angelegt.some((g) => F.includes(g))) continue; /* Verkleidung (#49) */
+  private naechsterGegner(w: Wesen, weit: number, aggro = false): Wesen | null { let best: Wesen | null = null, bd = weit; for (const o of this.feinde(w, weit + 1)) { if (this.weltZeit && !this.darf(w, o)) continue; if (aggro && this.weltZeit && o.held && (o.aggroZeit ?? 0) >= K.AGGRO_DAUER) continue; if (aggro && o.held && !w.held) { const bis = MONSTER[w.typ] && MONSTER[w.typ].aggroBisLevel; if (bis && (o.kw ? o.kw.heldenlevel : 1) >= bis) continue; if (this.weltZeit && !w.instanz && !BOSSE[w.typ] && !aggroGegen(w.typ, o.kw ? o.kw.heldenlevel : 1)) continue; /* Aggro (Nutzer 02.12.): nur bis zur doppelten Stufe des Gegners – nicht Bosse, nicht in Instanzen */ const F = MONSTER[w.typ] && MONSTER[w.typ].friedlichMit; if (F && o.angelegt && o.angelegt.some((g) => F.includes(g))) continue; /* Verkleidung (#49) */
       const GL = MONSTER[w.typ] && MONSTER[w.typ].friedlichBei; if (GL && (o.schalterAn || []).includes(GL)) continue; /* Glocke (#102) */ } /* starke Helden lässt er in Ruhe (bis sie angreifen) */ const d = this.felder ? feldAbstand(w, o) : abstand(w, o);
       if (aggro && o.held && o.kw && o.kw.bemerken !== undefined && d > weit * o.kw.bemerken) continue; /* Nebelschleier (#133): man wird erst später bemerkt */ if (d < bd && frei(w, o)) { bd = d; best = o; } } return best; }
 
   /* ---------- Begleiter (vom Rechner gespielte Helden) ---------- */
   private begleiterZug(w: Wesen): void {
     const f = this.nach(w.fuehrer), D = HELDEN[w.typ]; let ziel: Wesen | undefined;
-    const folgen = () => { if (f && !f.tot && abstand(w, f) > 2.4) { w.neuWeg -= DT; if (w.neuWeg <= 0) { w.pfad = this.wegZu(w, { x: f.x - Math.cos(f.blick) * 1.2, y: f.y - Math.sin(f.blick) * 1.2 }); w.neuWeg = 0.4; } } };
+    const folgen = () => { if (f && !f.tot && abstand(w, f) > 2.4) { w.neuWeg -= this.dt; if (w.neuWeg <= 0) { w.pfad = this.wegZu(w, { x: f.x - Math.cos(f.blick) * 1.2, y: f.y - Math.sin(f.blick) * 1.2 }); w.neuWeg = 0.4; } } };
     /* Gefahr am Boden: Lädt ein Gegner einen Flächenangriff und der Begleiter steht darin, läuft er auf dem kürzesten Weg hinaus – in Richtung des Anführers, wenn der schon draußen ist. */
     for (const g of this.wesen) { if (g.held || g.tot || g.ladeT <= 0) continue; const S = MONSTER[g.typ].spezial!, d = Math.hypot(w.x - g.ladeX, w.y - g.ladeY), rand = S.radius + w.r + 0.5; if (d >= rand) continue;
       let wx = w.x - g.ladeX, wy = w.y - g.ladeY; if (f && !f.tot && Math.hypot(f.x - g.ladeX, f.y - g.ladeY) > rand) { wx = f.x - g.ladeX; wy = f.y - g.ladeY; } const l = Math.hypot(wx, wy) || 1;
-      w.neuWeg -= DT; if (w.neuWeg <= 0 || !w.pfad.length) { w.pfad = this.wegZu(w, naechstFrei({ x: g.ladeX + wx / l * (rand + 0.8), y: g.ladeY + wy / l * (rand + 0.8) })); w.neuWeg = 0.5; } w.zielId = 0; return; }
+      w.neuWeg -= this.dt; if (w.neuWeg <= 0 || !w.pfad.length) { w.pfad = this.wegZu(w, naechstFrei({ x: g.ladeX + wx / l * (rand + 0.8), y: g.ladeY + wy / l * (rand + 0.8) })); w.neuWeg = 0.5; } w.zielId = 0; return; }
     if (f && !f.tot && abstand(w, f) > 8) { w.zielId = 0; folgen(); return; }
     if (w.typ === "lichtbringer") { // heilen, wer es braucht; sonst mit dem Streitkolben helfen
       const v = this.schwaechster(w, 12, 0.92), feind = this.naechsterGegner(w, 2.6);
       if (v && v.lp / v.max < 0.6 && w.cdQ <= 0 && abstand(w, v) <= K.WORT.reich) { w.zielId = v.id; this.faehigkeit(w, "q", v); }
       if (w.cdR <= 0 && this.freunde(w).filter((o) => o.lp / o.max < 0.45 && abstand(w, o) <= K.GOETTLICH.radius).length >= (this.freunde(w).length > 1 ? 2 : 1)) this.faehigkeit(w, "r", w);
       if (feind && w.cdE <= 0 && w.lp / w.max < 0.8) this.faehigkeit(w, "e", w);
-      if (v) { if (w.modus !== 0) this.wechsel(w); if (w.modus === 0) { if (abstand(w, v) > D.modi[0].reich - 0.5) { w.neuWeg -= DT; if (w.neuWeg <= 0) { w.pfad = this.wegZu(w, v); w.neuWeg = 0.3; } } else { w.pfad = []; if (w.cdA <= 0 && w.aushol <= 0) this.angriff(w, v); } } return; }
+      if (v) { if (w.modus !== 0) this.wechsel(w); if (w.modus === 0) { if (abstand(w, v) > D.modi[0].reich - 0.5) { w.neuWeg -= this.dt; if (w.neuWeg <= 0) { w.pfad = this.wegZu(w, v); w.neuWeg = 0.3; } } else { w.pfad = []; if (w.cdA <= 0 && w.aushol <= 0) this.angriff(w, v); } } return; }
       if (feind) { if (w.modus !== 1) this.wechsel(w); if (w.modus === 1) this.jagen(w, feind, D.modi[1].reich); return; }
       folgen(); return;
     }
@@ -507,7 +578,7 @@ export class Sim {
     if (!ziel) { folgen(); return; }
     const d = abstand(w, ziel);
     if (w.typ === "schildwaechter") { const soll = w.lp / w.max < 0.35 ? 1 : w.lp / w.max > 0.6 ? 0 : w.modus; if (w.modus !== soll) this.wechsel(w); if (w.modus === 1) w.blick = Math.atan2(ziel.y - w.y, ziel.x - w.x); /* angeschlagen: Schild hoch, bis er sich erholt hat */ if (w.cdQ <= 0 && d < K.STOSS.weite && d > 1.2) this.faehigkeit(w, "q", ziel); if (w.cdE <= 0 && w.modus === 1) this.faehigkeit(w, "e", ziel); if (w.cdR <= 0 && this.feinde(w).filter((o) => abstand(w, o) < 5 && o.zielId && o.zielId !== w.id).length >= 2) this.faehigkeit(w, "r", w); }
-    else if (w.typ === "elementarist") { if (d < 8 && frei(w, ziel)) { const viele = this.feinde(w).filter((o) => abstand(o, ziel as Wesen) < 2.5).length; if (w.cdR <= 0 && viele >= 2) this.faehigkeit(w, "r", ziel); if (w.cdQ <= 0) this.faehigkeit(w, "q", ziel); if (w.cdE <= 0 && d < 7) this.faehigkeit(w, "e", ziel); } }
+    else if (w.typ === "elementarist") { if (d < 8 && frei(w, ziel)) { const viele = this.feinde(w, 2.5, ziel).filter((o) => abstand(o, ziel as Wesen) < 2.5).length; if (w.cdR <= 0 && viele >= 2) this.faehigkeit(w, "r", ziel); if (w.cdQ <= 0) this.faehigkeit(w, "q", ziel); if (w.cdE <= 0 && d < 7) this.faehigkeit(w, "e", ziel); } }
     else if (w.typ === "assassine") { if (w.cdE <= 0 && d < 3) this.faehigkeit(w, "e", ziel); if (w.cdQ <= 0 && d < K.STICH.weite && d > 1.4) this.faehigkeit(w, "q", ziel); if (w.cdR <= 0 && d < K.HINRICHTUNG.reich && ziel.lp / ziel.max < 0.6) this.faehigkeit(w, "r", ziel); }
     else if (w.typ === "kopfgeldjaeger") { if (d < 9 && frei(w, ziel)) { if (w.cdQ <= 0) this.faehigkeit(w, "q", ziel); if (w.cdE <= 0) this.faehigkeit(w, "e", ziel); if (w.cdR <= 0 && ziel.lp > 60) this.faehigkeit(w, "r", ziel); } }
     const A = D.modi[w.modus];
@@ -517,32 +588,36 @@ export class Sim {
 
   /* ---------- ein Rechenschritt (DT Sekunden) ---------- */
   schritt(): void { this.bereit();
-    this.tick++; this.aufTick = this.tick % Math.round(KAMPF_TICK / DT) === 0; if (this.phase !== "lauf" && !STAERKE.beute) return; if (this.phase === "lauf") this.zeit += DT;
+    for (const w of this.wesen) if (w.held && !w.tot && w.filmGott) { if (w.lp < w.max) w.lp = w.max; } /* Filmmodus (Admin-Welt): unverwundbar */
+    if (this.aufTick) for (const w of this.wesen) if (w.held && !w.tot && w.filmAngriff && !w.bot) { const z = w.zielId ? this.nach(w.zielId) : undefined; if (z && !z.tot) continue; let best: Wesen | undefined, bd = 14; for (const o of this.feinde(w, 14)) { if (o.held) continue; const d = abstand(w, o); if (d < bd) { bd = d; best = o; } } if (best) this.eingabe({ t: "ziel", id: best.id }, w.id); } /* Filmmodus (Admin-Welt): nächsten Gegner selbst angreifen */
+    this.tick++; this.aufTick = this.tick % Math.round(KAMPF_TICK / this.dt) === 0; if (this.phase !== "lauf" && !STAERKE.beute) return; if (this.phase === "lauf") this.zeit += this.dt;
     { const P = this.karte.PROBE; if (P && P.art === "schleuse" && this.probe === 0 && this.sl && this.sl.offen && this.zeit > (P.wert || 0)) this.probe = 2; } /* zu spät */
     if (this.beute.length) this.beute = this.beute.filter((b) => { const h = this.wesen.find((w) => w.held && !w.tot && Math.hypot(w.x - b.x, w.y - b.y) < 0.9); if (!h) return true; this.splitter += b.n; if (this.weltZeit) this.splitterJe.set(h.id, this.splitterVon(h.id) + b.n); this.ev.push({ a: "splitter", x: b.x, y: b.y, n: b.n }); return false; });
-    if (this.wiederkehr.length) { for (const q of this.wiederkehr) q.t -= DT; for (const q of this.wiederkehr.filter((x) => x.t <= 0)) { const w = q.w; /* der Gegner steht wieder an seinem Lager */ if (w.heim0) { w.heim = w.heim0; w.heim0 = undefined; }
+    if (this.wiederkehr.length) { for (const q of this.wiederkehr) q.t -= this.dt; for (const q of this.wiederkehr.filter((x) => x.t <= 0)) { const w = q.w; /* der Gegner steht wieder an seinem Lager */ if (w.heim0) { w.heim = w.heim0; w.heim0 = undefined; }
         Object.assign(w, { tot: false, lp: w.max, x: w.heim.x, y: w.heim.y, pfad: [], zielId: 0, wach: false, dauer: [], dauerRest: 0, aushol: 0, ladeT: 0, betaeubt: 0, spottT: 0, schutz: 0, flucht: 0, geflohen: false, boss: undefined, ansage: undefined, trinkT: 0, weg0: undefined, flackerT: 0, auftauchen: undefined, vergraben: Boolean(MONSTER[w.typ].eingegraben) }); this.erhoben.delete(w.id); if (q.blinz) this.blinzler.add(w.id); if (!w.vergraben) this.ev.push({ a: "auftauchen", id: w.id, x: w.x, y: w.y }); }
       this.wiederkehr = this.wiederkehr.filter((x) => x.t > 0); }
     if (this.weltZeit) for (const w of this.wesen) if (w.held && !w.tot) { /* Aggro-Zeitmesser: läuft, solange der Held in der Nähe seines Ankers bleibt */
-      if (!w.aggroAnker || Math.hypot(w.x - w.aggroAnker.x, w.y - w.aggroAnker.y) >= K.AGGRO_RUECKSETZEN) { w.aggroAnker = { x: w.x, y: w.y }; w.aggroZeit = 0; } else w.aggroZeit = (w.aggroZeit ?? 0) + DT; }
+      if (!w.aggroAnker || Math.hypot(w.x - w.aggroAnker.x, w.y - w.aggroAnker.y) >= K.AGGRO_RUECKSETZEN) { w.aggroAnker = { x: w.x, y: w.y }; w.aggroZeit = 0; } else w.aggroZeit = (w.aggroZeit ?? 0) + this.dt; }
     if (this.inst.size) this.instanzSchritt();
     /* #122/#130: in der großen Kampfwelt ruhen Gegner fern aller Helden (nicht wach, ohne Ziel, ohne Dauerschaden) – sie werden erst gerechnet, wenn jemand näher als AKTIV_WEIT kommt */
-    const helden = this.weltZeit || this.wesen.length > GROSS ? this.wesen.filter((o) => o.held && !o.tot) : null, ruht = (w: Wesen) => Boolean(helden && helden.length) && !w.held && !w.zielId && !w.dauer.length && !w.helfer && !w.instanz && w.lp >= w.max && helden!.every((o) => Math.abs(o.x - w.x) > AKTIV_WEIT || Math.abs(o.y - w.y) > AKTIV_WEIT);
+    const helden = this.weltZeit || this.wesen.length > GROSS ? this.wesen.filter((o) => o.held && !o.tot) : null, ruht = (w: Wesen) => Boolean(helden && helden.length) && !w.held && !w.zielId && !w.dauer.length && !w.helfer && !w.instanz && w.lp >= w.max && !this.heldIn(w.x, w.y, AKTIV_WEIT, true); /* #244: Heldenzellen statt aller Helden */
     for (const w of this.wesen) {
       if (!w.tot && ruht(w)) continue;
-      if (w.tot) { if (w.held) { w.wieder -= DT; if (w.wieder <= 0) { w.tot = false; w.lp = w.max; const p = START[Math.max(0, this.wesen.filter((o) => o.held).indexOf(w))] || START[0]; w.x = p.x; w.y = p.y; w.pfad = []; w.zielId = 0; w.ruhe = 99; } } continue; }
-      for (const k of ["cdA", "cdQ", "cdE", "cdR", "cdM", "cdS", "bollwerk", "langsamT", "malT", "bruchT", "bruchSperre", "festSperre", "mrPlusT", "spottT"] as const) if (w[k] > 0) w[k] = Math.max(0, w[k] - DT);
-      if (w.schutzT > 0) { w.schutzT -= DT; if (w.schutzT <= 0) w.schutz = 0; }
+      if (w.tot) { if (w.held) { w.wieder -= this.dt; if (w.wieder <= 0) { w.tot = false; w.lp = w.max; const p = START[Math.max(0, this.wesen.filter((o) => o.held).indexOf(w))] || START[0]; w.x = p.x; w.y = p.y; w.pfad = []; w.zielId = 0; w.ruhe = 99; } } continue; }
+      for (const k of ["cdA", "cdQ", "cdE", "cdR", "cdM", "cdS", "bollwerk", "langsamT", "malT", "bruchT", "bruchSperre", "festSperre", "mrPlusT", "spottT"] as const) if (w[k] > 0) w[k] = Math.max(0, w[k] - this.dt);
+      if (w.schutzT > 0) { w.schutzT -= this.dt; if (w.schutzT <= 0) w.schutz = 0; }
       // Gift, Blutung, Brand: läuft weiter, wird alle halbe Sekunde abgezogen
-      if (w.dauer.length) { for (const d of w.dauer) { w.dauerRest += d.jeSek * DT; d.t -= DT; } const art = w.dauer[0].art, von = this.nach(w.dauer[0].von); w.dauer = w.dauer.filter((d) => d.t > 0); if (w.dauerRest >= 3 || !w.dauer.length) { const n = w.dauerRest; w.dauerRest = 0; this.abziehen(w, n, von, art); if (w.tot) continue; } }
+      if (w.dauer.length) { for (const d of w.dauer) { w.dauerRest += d.jeSek * this.dt; d.t -= this.dt; } const art = w.dauer[0].art, von = this.nach(w.dauer[0].von); w.dauer = w.dauer.filter((d) => d.t > 0); if (w.dauerRest >= 3 || !w.dauer.length) { const n = w.dauerRest; w.dauerRest = 0; this.abziehen(w, n, von, art); if (w.tot) continue; } }
       // Erholung
-      w.ruhe += DT; if (w.kw) { if (w.held) { w.erholT = (w.erholT || 0) + DT; if (w.erholT >= LP_REGEN_SEK) { w.erholT -= LP_REGEN_SEK; if (w.lp < w.max) w.lp = Math.min(w.max, w.lp + 1); } } /* v2: 1 LP je 100 Ticks */ } else { const E = K.ERHOLUNG; if (w.held && w.ruhe >= E.nach && w.lp < w.max) w.lp = Math.min(w.max, w.lp + w.max * E.jeSek * DT); } /* v1: 5 s nach dem letzten Angriff 4 % je Sekunde */
-      if (w.ausdauer && w.kw) w.ausdauer.schritt(DT, w.rx !== 0 || w.ry !== 0 || w.pfad.length > 0, levelAus(w.kw.skills.geschick || 0, "geschick")); /* Sprint: Ausdauer im Game-Tick */
-      if (w.betaeubt > 0) { w.betaeubt = Math.max(0, w.betaeubt - DT); continue; }
-      if (w.ladeT > 0) { w.ladeT -= DT; if (w.ladeT <= 0) { { const P = this.karte.PROBE, Sz = MONSTER[w.typ].spezial!; if (P && P.art === "ausweichen" && this.probe === 0 && this.wesen.some((o) => o.held && !o.tot && Math.hypot(o.x - w.ladeX, o.y - w.ladeY) <= Sz.radius + o.r)) this.probe = 2; } const S = MONSTER[w.typ].spezial!; this.ev.push({ a: "speien", id: w.id, x: w.ladeX, y: w.ladeY, r: S.radius }); this.flaeche(w, { x: w.ladeX, y: w.ladeY }, S.radius, { grund: S.schaden[1] * STAERKE.schaden, min: S.schaden[0] * STAERKE.schaden, art: S.art }); w.cdS = S.alle; } continue; } // wer lädt, steht
-      if (w.ansage) { w.ansage.t -= DT; if (w.ansage.t <= 0) this.ansageTreffen(w); continue; } /* Boss: wer ansagt, steht */
-      if (w.trinkT && w.trinkT > 0) { w.trinkT -= DT; if (w.trinkT <= 0) this.heilen(w, (w.trinkN || 0) * w.max); continue; } /* Heilort: wer trinkt, steht */
-      if (w.aushol > 0) { w.aushol -= DT; if (w.aushol <= 0) { const z = this.nach(w.ausholZiel); if (z) for (let i = this.hiebeVon(w); i > 0; i--) this.ausloesen(w, z); } continue; } // wer ausholt, steht
+      w.ruhe += this.dt; if (w.kw) { if (w.held) { w.erholT = (w.erholT || 0) + this.dt; if (w.erholT >= LP_REGEN_SEK) { w.erholT -= LP_REGEN_SEK; if (w.lp < w.max) w.lp = Math.min(w.max, w.lp + 1); } } /* v2: 1 LP je 100 Ticks */ } else { const E = K.ERHOLUNG; if (w.held && w.ruhe >= E.nach && w.lp < w.max) w.lp = Math.min(w.max, w.lp + w.max * E.jeSek * this.dt); } /* v1: 5 s nach dem letzten Angriff 4 % je Sekunde */
+      if (w.ausdauer && w.kw) w.ausdauer.schritt(this.dt, w.rx !== 0 || w.ry !== 0 || w.pfad.length > 0, levelAus(w.kw.skills.geschick || 0, "geschick")); /* Sprint: Ausdauer im Game-Tick */
+      if (w.senkT && w.senkT > 0) w.senkT = Math.max(0, w.senkT - this.dt); if (w.mrSenkT && w.mrSenkT > 0) w.mrSenkT = Math.max(0, w.mrSenkT - this.dt); if (w.abwehrPlusT && w.abwehrPlusT > 0) { w.abwehrPlusT = Math.max(0, w.abwehrPlusT - this.dt); if (w.abwehrPlusT <= 0) w.abwehrPlus = 0; }
+      if (w.spezE !== undefined && w.spezE < 100) { w.spezT = (w.spezT || 0) + this.dt; if (w.spezT >= SPEZ_ALLE_S - this.dt / 2) { w.spezT = 0; w.spezE = Math.min(100, w.spezE + SPEZ_PLUS); } } else if (w.spezE !== undefined) w.spezT = 0; /* Etappe 2: +10 % alle 30 s */
+      if (w.betaeubt > 0) { w.betaeubt = Math.max(0, w.betaeubt - this.dt); continue; }
+      if (w.ladeT > 0) { w.ladeT -= this.dt; if (w.ladeT <= 0) { { const P = this.karte.PROBE, Sz = MONSTER[w.typ].spezial!; if (P && P.art === "ausweichen" && this.probe === 0 && this.wesen.some((o) => o.held && !o.tot && Math.hypot(o.x - w.ladeX, o.y - w.ladeY) <= Sz.radius + o.r)) this.probe = 2; } const S = MONSTER[w.typ].spezial!; this.ev.push({ a: "speien", id: w.id, x: w.ladeX, y: w.ladeY, r: S.radius }); this.flaeche(w, { x: w.ladeX, y: w.ladeY }, S.radius, { grund: S.schaden[1] * STAERKE.schaden, min: S.schaden[0] * STAERKE.schaden, art: S.art }); w.cdS = S.alle; } continue; } // wer lädt, steht
+      if (w.ansage) { w.ansage.t -= this.dt; if (w.ansage.t <= 0) this.ansageTreffen(w); continue; } /* Boss: wer ansagt, steht */
+      if (w.trinkT && w.trinkT > 0) { w.trinkT -= this.dt; if (w.trinkT <= 0) this.heilen(w, (w.trinkN || 0) * w.max); continue; } /* Heilort: wer trinkt, steht */
+      if (w.aushol > 0) { w.aushol -= this.dt; if (w.aushol <= 0) { const z = this.nach(w.ausholZiel); if (z) for (let i = this.hiebeVon(w); i > 0; i--) this.ausloesen(w, z); } continue; } // wer ausholt, steht
       let ziel = w.zielId ? this.nach(w.zielId) : undefined; if (ziel && ziel.tot) { ziel = undefined; w.zielId = 0; }
       if (!w.held && MONSTER[w.typ].fest) { const B = MONSTER[w.typ].brut; if (B) this.brueten(w, B); continue; } /* Laich: bewegt sich nicht, greift nicht an, brütet */
       if (!w.held && MONSTER[w.typ].brut && w.wach) this.brueten(w, MONSTER[w.typ].brut!); /* Bosse, die Hilfe rufen */
@@ -551,10 +626,10 @@ export class Sim {
         const D = MONSTER[w.typ]; if (w.spottT > 0) { const s = this.nach(w.spottId); if (s && !s.tot) { ziel = s; w.zielId = s.id; } }
         if (w.vergraben || w.auftauchen) { this.grabSchritt(w, D); continue; } /* Sand-Auftauchen (#102) */
         if (D.friedlichBei) { if (ziel && ziel.held && (ziel.schalterAn || []).includes(D.friedlichBei)) { ziel = undefined; w.zielId = 0; w.wach = false; w.pfad = []; } } /* Glocke (#102) */
-        if (D.heiler && ziel) { const Hh = D.heiler; w.heilT = (w.heilT || 0) + DT; if (w.heilT >= Hh.alle) { /* Heiler (Grünlicht): der schwächste Verbündete in der Nähe */
-          let o: Wesen | null = null; for (const f of this.freunde(w)) if (!f.held && f !== w && (!Hh.nur || f.typ === Hh.nur) && f.lp < f.max * 0.85 && abstand(w, f) <= Hh.radius && (!o || f.lp / f.max < o.lp / o.max)) o = f;
+        if (D.heiler && ziel) { const Hh = D.heiler; w.heilT = (w.heilT || 0) + this.dt; if (w.heilT >= Hh.alle) { /* Heiler (Grünlicht): der schwächste Verbündete in der Nähe */
+          let o: Wesen | null = null; for (const f of this.freunde(w, Hh.radius)) if (!f.held && f !== w && (!Hh.nur || f.typ === Hh.nur) && f.lp < f.max * 0.85 && abstand(w, f) <= Hh.radius && (!o || f.lp / f.max < o.lp / o.max)) o = f;
           if (o) { w.heilT = 0; this.heilen(o, o.max * Hh.anteil, w); this.ev.push({ a: "text", id: w.id, t: "heilt" }); } } }
-        if (D.flackern && ziel) { w.flackerT = (w.flackerT || 0) + DT; if (w.flackerT >= D.flackern.alle) { w.flackerT = 0; w.weg0 = this.zeit + D.flackern.dauer; this.ev.push({ a: "flackern", id: w.id, t: D.flackern.dauer }); } }
+        if (D.flackern && ziel) { w.flackerT = (w.flackerT || 0) + this.dt; if (w.flackerT >= D.flackern.alle) { w.flackerT = 0; w.weg0 = this.zeit + D.flackern.dauer; this.ev.push({ a: "flackern", id: w.id, t: D.flackern.dauer }); } }
         if (D.stile && D.stile.length) this.stilSchritt(w, D, ziel);
         if (this.fliehen(w, D, ziel)) { /* läuft zum Kumpan */ }
         else if (BOSSE[w.typ] && this.bossSchritt(w, BOSSE[w.typ], ziel)) { /* Boss: Ansage, Heilort */ }
@@ -562,23 +637,23 @@ export class Sim {
         const LEINE = w.lagerLeine ?? this.karte.LEINE ?? K.LEINE, WANDERN = w.lagerWandern ?? this.karte.WANDERN;
         if (ziel && (this.felder ? feldAbstand(ziel, w.heim) : abstand(ziel, w.heim)) > LEINE && w.spottT <= 0) { ziel = undefined; w.zielId = 0; w.wach = false; w.pfad = []; }
         if (!ziel && D.aggressiv === false && D.aggressivNach) { const A = D.aggressivNach; let best: Wesen | null = null, bd = A.weit + 0.01; /* #81: nur gegen Helden mit diesem Schalter */
-          for (const o of this.feinde(w)) { if (!o.held || !(o.schalterAn || []).includes(A.schalter) || (this.weltZeit && !this.darf(w, o))) continue; const d = this.felder ? feldAbstand(o, w) : abstand(o, w); if (d < bd && frei(w, o)) { bd = d; best = o; } }
+          for (const o of this.feinde(w, A.weit + 1)) { if (!o.held || !(o.schalterAn || []).includes(A.schalter) || (this.weltZeit && !this.darf(w, o))) continue; const d = this.felder ? feldAbstand(o, w) : abstand(o, w); if (d < bd && frei(w, o)) { bd = d; best = o; } }
           if (best) { ziel = best; w.zielId = best.id; w.wach = true; } }
-        if (!ziel && D.aggressiv !== false) { const o = this.naechsterGegner(w, D.aggroReich ?? w.lagerAggro ?? this.karte.AGGRO ?? K.AGGRO, true); if (o && (this.felder ? feldAbstand(o, w.heim) : abstand(o, w.heim)) <= LEINE) { ziel = o; w.zielId = o.id; w.wach = true; this.wecken(w); } }
+        if (!ziel && D.aggressiv !== false && !w.statist) { const o = this.naechsterGegner(w, D.aggroReich ?? w.lagerAggro ?? this.karte.AGGRO ?? K.AGGRO, true); if (o && (this.felder ? feldAbstand(o, w.heim) : abstand(o, w.heim)) <= LEINE) { ziel = o; w.zielId = o.id; w.wach = true; this.wecken(w); } }
         if (ziel && D.spezial && w.cdS <= 0 && abstand(w, ziel) <= D.spezial.reich) { w.ladeT = D.spezial.laden; w.ladeX = ziel.x; w.ladeY = ziel.y; w.pfad = []; w.blick = Math.atan2(ziel.y - w.y, ziel.x - w.x); this.ev.push({ a: "laden", id: w.id, x: ziel.x, y: ziel.y, r: D.spezial.radius, t: D.spezial.laden }); }
         else if (ziel) this.jagen(w, ziel, this.angVon(w).reich);
-        else if (w.einmal && (w.einmalT = (w.einmalT || 0) + DT) > EINMAL_WEG) { w.tot = true; w.weg = true; this.ev.push({ a: "tot", id: w.id }); } /* Folge.angriff: ohne Gegner geht er */
+        else if (w.einmal && (w.einmalT = (w.einmalT || 0) + this.dt) > EINMAL_WEG) { w.tot = true; w.weg = true; this.ev.push({ a: "tot", id: w.id }); } /* Folge.angriff: ohne Gegner geht er */
         else if (w.streif) this.streifen(w); /* #143: Streifgebiet – jedes Tier für sich */
         else if (WANDERN > 0 && abstand(w, w.heim) <= WANDERN + 1.5) { /* streifen: ab und zu zu einer neuen Stelle um das Lager, dazwischen stehen bleiben */
-          if (w.lp < w.max) w.lp = Math.min(w.max, w.lp + w.max * K.HEIM_HEILUNG * DT);
-          if (!w.pfad.length) { w.streifT = (w.streifT ?? this.zf() * 3) - DT; if (w.streifT <= 0) { const a = this.zf() * Math.PI * 2, r = this.zf() * WANDERN, p = { x: w.heim.x + Math.cos(a) * r, y: w.heim.y + Math.sin(a) * r };
+          if (w.lp < w.max) w.lp = Math.min(w.max, w.lp + w.max * K.HEIM_HEILUNG * this.dt);
+          if (!w.pfad.length) { w.streifT = (w.streifT ?? this.zf() * 3) - this.dt; if (w.streifT <= 0) { const a = this.zf() * Math.PI * 2, r = this.zf() * WANDERN, p = { x: w.heim.x + Math.cos(a) * r, y: w.heim.y + Math.sin(a) * r };
             if (begehbar(p.x, p.y)) w.pfad = this.wegZu(w, p); w.streifT = 2.5 + this.zf() * 4.5; } } }
-        else if (abstand(w, w.heim) > 0.3) { w.neuWeg -= DT; if (w.neuWeg <= 0 || !w.pfad.length) { w.pfad = this.wegZu(w, w.heim); w.neuWeg = 1; } }
-        else if (w.lp < w.max) w.lp = Math.min(w.max, w.lp + w.max * (D.boss ? K.HEIM_HEILUNG_BOSS : K.HEIM_HEILUNG) * DT); }
+        else if (abstand(w, w.heim) > 0.3) { w.neuWeg -= this.dt; if (w.neuWeg <= 0 || !w.pfad.length) { w.pfad = this.wegZu(w, w.heim); w.neuWeg = 1; } }
+        else if (w.lp < w.max) w.lp = Math.min(w.max, w.lp + w.max * (D.boss ? K.HEIM_HEILUNG_BOSS : K.HEIM_HEILUNG) * this.dt); }
       } else if (w.bot) this.begleiterZug(w);
       else { // der Held des Spielers: Er läuft nur, wohin gesteuert wird
         const A = this.waffe(w), faehrt = w.rx !== 0 || w.ry !== 0, v = this.tempo(w);
-        if (faehrt) { if (this.felder) { if (!w.pfad.length) { const n = this.richtungsFeld(w); if (n) w.pfad = [n]; } } else w.x += w.rx * v * DT, w.y += w.ry * v * DT; w.blick = Math.atan2(w.ry, w.rx); }
+        if (faehrt) { if (this.felder) { if (!w.pfad.length) { const n = this.richtungsFeld(w); if (n) w.pfad = [n]; } } else w.x += w.rx * v * this.dt, w.y += w.ry * v * this.dt; w.blick = Math.atan2(w.ry, w.rx); }
         if (w.held && (A as Modus).schild) { // Schild erhoben: kein Angriff. Torvald wendet den Schild dem gewählten Gegner zu, sonst dem nächsten in der Nähe.
           const g = ziel && ziel.team !== w.team && abstand(w, ziel) < 10 ? ziel : this.naechsterGegner(w, 5); if (g) w.blick = Math.atan2(g.y - w.y, g.x - w.x);
         } else if (A.art === "heil") { // Heilstab: gewählter Verbündeter, sonst wer am schwersten verletzt ist
@@ -587,13 +662,13 @@ export class Sim {
           if (ziel && this.weltZeit && !this.darf(w, ziel)) { ziel = undefined; w.zielId = 0; this.ev.push({ a: "text", id: w.id, t: "Kämpft schon mit jemand anderem" }); }
           const nah = A.art === "nah", darf = nah || !faehrt; // Fernkämpfer schießen nur im Stehen
           /* Autoangriff: wer steht, kein Ziel hat und angegriffen wird, schlägt zurück (nur gegen den, der ihn angreift) */
-          if (!ziel && !faehrt && !w.pfad.length && w.auto !== false) ziel = this.feinde(w).filter((o) => o.zielId === w.id && (this.felder ? feldAbstand(w, o) <= Math.max(1, Math.floor(A.reich)) : abstand(w, o) - o.r <= Math.max(nah ? 2.2 : 0, A.reich) + 0.3)).sort((a, b) => abstand(w, a) - abstand(w, b))[0];
+          if (!ziel && !faehrt && !w.pfad.length && w.auto !== false) ziel = this.feinde(w, Math.max(2.2, A.reich) + 3).filter((o) => o.zielId === w.id && (this.felder ? feldAbstand(w, o) <= Math.max(1, Math.floor(A.reich)) : abstand(w, o) - o.r <= Math.max(nah ? 2.2 : 0, A.reich) + 0.3)).sort((a, b) => abstand(w, a) - abstand(w, b))[0];
           /* angeklickter Gegner außer Reichweite: hinlaufen (der Weg wird alle 0,4 s neu gesucht, das Ziel bewegt sich), in Reichweite stehen bleiben und angreifen */
-          if (ziel && ziel.id === w.zielId && !faehrt) { const weit = this.felder ? !this.inReich(w, ziel, A) : abstand(w, ziel) - ziel.r > A.reich - 0.15 || !frei(w, ziel); if (weit) { w.neuWeg -= DT; if (w.neuWeg <= 0 || !w.pfad.length) { w.pfad = this.wegZu(w, this.zielFeld(w, ziel, nah)); w.neuWeg = 0.4; } } else if (w.pfad.length) w.pfad = []; }
+          if (ziel && ziel.id === w.zielId && !faehrt) { const weit = this.felder ? !this.inReich(w, ziel, A) : abstand(w, ziel) - ziel.r > A.reich - 0.15 || !frei(w, ziel); if (weit) { w.neuWeg -= this.dt; if (w.neuWeg <= 0 || !w.pfad.length) { w.pfad = this.wegZu(w, this.zielFeld(w, ziel, nah)); w.neuWeg = 0.4; } } else if (w.pfad.length) w.pfad = []; }
           if (ziel && darf && (this.felder ? this.inReich(w, ziel, A) : abstand(w, ziel) - ziel.r <= A.reich && frei(w, ziel))) { if (!faehrt || nah) w.blick = Math.atan2(ziel.y - w.y, ziel.x - w.x); if (w.cdA <= 0) this.angriff(w, ziel); } }
       }
       if (this.felder && !w.pfad.length && !inMitte(w) && w.aushol <= 0) w.pfad = [mitte(w)]; /* Feldmodus: wer steht, steht auf einer Feldmitte */
-      if (w.pfad.length && w.aushol <= 0) { const F = this.felder; let rest = (F ? this.feldTempo(w) : this.tempo(w)) * DT; // laufen (Wegpunkte; Feldmodus: Schritte, schräg = gerade)
+      if (w.pfad.length && w.aushol <= 0) { const F = this.felder; let rest = (F ? this.feldTempo(w) : this.tempo(w)) * this.dt; // laufen (Wegpunkte; Feldmodus: Schritte, schräg = gerade)
         while (rest > 1e-9 && w.pfad.length) { const p = w.pfad[0]; if (w.sperren && this.gesperrt(w, p) && !this.gesperrt(w, w)) { w.pfad = []; this.sperrMelden(w, p); break; } /* Tür zu (nur für diesen Helden) */ const d = F ? schrittLaenge(w, p) : abstand(w, p); if (d <= rest + 1e-9) { w.x = p.x; w.y = p.y; rest -= d; w.pfad.shift();
             if (F && !w.pfad.length && w.held && !w.bot && (w.rx || w.ry)) { const n = this.richtungsFeld(w); if (n) { w.pfad = [n]; w.blick = Math.atan2(w.ry, w.rx); } } } else { w.blick = Math.atan2(p.y - w.y, p.x - w.x); w.x += (p.x - w.x) / d * rest; w.y += (p.y - w.y) / d * rest; rest = 0; } } }
     }
@@ -605,7 +680,9 @@ export class Sim {
     if (!this.felder) for (const w of this.wesen) if (!w.tot) schieben(w); /* Feldmodus: keine Rempler, Figuren bleiben auf ihren Feldern */
     for (const w of this.wesen) if (!w.held && !w.tot && MONSTER[w.typ].fest) { w.x = w.heim.x; w.y = w.heim.y; } /* Festes bleibt, wo es ist, auch wenn jemand dagegenläuft */
     for (const g of this.geschosse) { const z = g.zielId ? this.nach(g.zielId) : undefined; if (z && !z.tot) { g.zx = z.x; g.zy = z.y; }
-      const d = Math.hypot(g.zx - g.x, g.zy - g.y), s = g.tempo * DT;
+      if (g.ticks !== undefined) { /* Spieltakt: feste Flugzeit in Ticks (flugTicks) – im Schussschritt sichtbar, dann je Tick ein gleiches Stück, im letzten Tick der Treffer */
+        if (g.neu) { g.neu = false; continue; } if (g.ticks > 1) { const f = 1 / g.ticks; g.x += (g.zx - g.x) * f; g.y += (g.zy - g.y) * f; g.ticks--; continue; } g.x = g.zx; g.y = g.zy; }
+      const d = Math.hypot(g.zx - g.x, g.zy - g.y), s = g.ticks !== undefined ? Infinity : g.tempo * this.dt;
       if (d > s) { g.x += (g.zx - g.x) / d * s; g.y += (g.zy - g.y) / d * s; if (g.knall && !begehbar(g.x, g.y)) { g.zx = g.x; g.zy = g.y; } else continue; }
       g.tempo = 0; const von = this.nach(g.von); if (!von) continue;
       if (g.knall) { this.ev.push({ a: "knall", x: g.zx, y: g.zy, r: g.knall, farbe: "feuer" }); this.flaeche(von, { x: g.zx, y: g.zy }, g.knall, g.spec, (o) => { if (g.spec.nach === "brand") this.dauerSchaden(o, "brand", K.GLUT.brand, K.GLUT.dauer, von); }); }
@@ -617,7 +694,7 @@ export class Sim {
   /* ---------- Fliehen (MonsterDef.fliehen, z. B. Banditen-Späher): einmal je Leben zum nächsten Kumpan laufen, dort weiterkämpfen ---------- */
   /** Der nächste Kumpan (kein Held, nicht fest, greift selbst an, dieselbe Welt), höchstens 20 Felder weit – aus dem eigenen Lager zuerst */
   private kumpan(w: Wesen): Wesen | null { let best: Wesen | null = null, bd = 20;
-    for (const o of this.freunde(w)) { if (o === w || o.held || o.flucht) continue; const M = MONSTER[o.typ]; if (!M || M.fest || M.zielscheibe || M.aggressiv === false) continue;
+    for (const o of this.freunde(w, 21)) { if (o === w || o.held || o.flucht) continue; const M = MONSTER[o.typ]; if (!M || M.fest || M.zielscheibe || M.aggressiv === false) continue;
       const d = abstand(w, o) - (w.gruppe && o.gruppe === w.gruppe ? 0.5 : 0); if (d < bd) { bd = d; best = o; } }
     return best; }
   /** true: das Wesen flieht gerade (läuft zum Kumpan und greift nicht an) */
@@ -627,7 +704,7 @@ export class Sim {
     if (w.flucht) { const k = this.nach(w.flucht);
       if (!k || k.tot || !this.gleich(w, k)) { w.flucht = 0; return false; }
       if (nah(k)) { w.flucht = 0; w.pfad = []; mitnehmen(k); this.ev.push({ a: "text", id: k.id, t: "Hilfe!" }); return false; } /* angekommen: der Kumpan kämpft mit */
-      w.neuWeg -= DT; if (w.neuWeg <= 0 || !w.pfad.length) { w.pfad = this.wegZu(w, this.felder ? this.zielFeld(w, k, true) : k); w.neuWeg = 0.4; } return true; }
+      w.neuWeg -= this.dt; if (w.neuWeg <= 0 || !w.pfad.length) { w.pfad = this.wegZu(w, this.felder ? this.zielFeld(w, k, true) : k); w.neuWeg = 0.4; } return true; }
     if (!D.fliehen || w.geflohen || !ziel || w.lp <= 0 || w.lp / w.max >= D.fliehen) return false;
     w.geflohen = true; const k = this.kumpan(w); if (!k) return false;
     if (nah(k)) { mitnehmen(k); return false; }
@@ -645,14 +722,14 @@ export class Sim {
       if (N.eingraben && N.eingraben > 0) { L.grabBis = this.zeit + N.eingraben; w.pfad = []; w.aushol = 0; this.ev.push({ a: "eingraben", id: w.id, t: N.eingraben }); }
       if (N.schweben && N.schweben > 0) { L.schwebBis = this.zeit + N.schweben; w.pfad = []; w.aushol = 0; this.ev.push({ a: "schweben", id: w.id, t: N.schweben }); } else L.schwebBis = undefined; }
     if (L.schwebBis !== undefined && L.schwebBis <= this.zeit) { L.schwebBis = undefined; const T = B.phasen[L.phase].landen; this.ev.push(T ? { a: "landen", id: w.id, text: T } : { a: "landen", id: w.id }); }
-    const P = B.phasen[L.phase]; L.t += DT;
+    const P = B.phasen[L.phase]; L.t += this.dt;
     if (P.flug && L.schwebBis === undefined && !(L.bodenBis !== undefined && L.bodenBis > this.zeit)) { L.schwebBis = this.zeit + 1e6; L.bodenBis = undefined; w.pfad = []; w.aushol = 0; this.ev.push({ a: "schweben", id: w.id, t: 0 }); } /* #160: steigt (wieder) auf */
     for (const [i, H] of (P.heilorte || []).entries()) { const k = L.phase + ":" + i; if ((L.heil[k] || 0) >= (H.mal ?? 1) || w.lp / w.max >= H.unter) continue;
       if (H.ausser && (ziel.schalterAn || []).includes(H.ausser)) continue; /* Becken getrübt (Schalter des Ziels) */
       const hx = H.x - this.ursprung[0], hy = H.y - this.ursprung[1];
       if (Math.hypot(w.x - hx, w.y - hy) <= H.r) { L.heil[k] = (L.heil[k] || 0) + 1; w.trinkT = H.dauer ?? 1.5; w.trinkN = H.menge; w.pfad = []; this.ev.push(H.text ? { a: "trinken", id: w.id, t: w.trinkT, text: H.text } : { a: "trinken", id: w.id, t: w.trinkT }); return true; }
-      if (H.hingehen) { w.neuWeg -= DT; if (w.neuWeg <= 0 || !w.pfad.length) { w.pfad = this.wegZu(w, { x: hx, y: hy }); w.neuWeg = 0.5; } return true; } }
-    const tJe = L.tJe || (L.tJe = {}); (P.ansagen || []).forEach((A, i) => { if (A.sek) tJe[i] = (tJe[i] || 0) + DT; });
+      if (H.hingehen) { w.neuWeg -= this.dt; if (w.neuWeg <= 0 || !w.pfad.length) { w.pfad = this.wegZu(w, { x: hx, y: hy }); w.neuWeg = 0.5; } return true; } }
+    const tJe = L.tJe || (L.tJe = {}); (P.ansagen || []).forEach((A, i) => { if (A.sek) tJe[i] = (tJe[i] || 0) + this.dt; });
     for (const [i, A] of (P.ansagen || []).entries()) { if (!(A.alle ? L.angriffe >= A.alle : A.sek ? (tJe[i] || 0) >= A.sek : false)) continue;
       if (A.alle) L.angriffe = 0; else { L.t = 0; tJe[i] = 0; } /* #160: je Auslöser eigener Zähler – eine Ansage nach Sekunden setzt die nach Angriffen nicht zurück */ const I = w.instanz ? this.inst.get(w.instanz) : undefined, o = this.ursprung, R = I ? [I.def.feld[0] - o[0], I.def.feld[1] - o[1], I.def.feld[2] - o[0], I.def.feld[3] - o[1]] as [number, number, number, number] : undefined;
       const t = (A.vorlauf ?? ANSAGE_VORLAUF) * KAMPF_TICK, felder = ansageFelder(A, w.x, w.y, ziel.x, ziel.y, R).filter(([x, y]) => !fels(Math.floor(x), Math.floor(y)) && (!A.deckung || frei(w, { x, y }))); /* Deckung: Windschatten hinter Säulen bleibt frei */
@@ -663,7 +740,7 @@ export class Sim {
     return false; }
   /** Sand-Auftauchen: eingegraben warten, bis ein Held nah ist; dann sein Feld ansagen, auftauchen und treffen */
   private grabSchritt(w: Wesen, D: MonsterDef): void { const E = D.eingegraben; if (!E) { w.vergraben = false; w.auftauchen = undefined; return; }
-    if (w.auftauchen) { w.auftauchen.t -= DT; if (w.auftauchen.t > 0) return; const A = w.auftauchen; w.auftauchen = undefined; w.vergraben = false; w.x = A.x; w.y = A.y; this.ev.push({ a: "auftauchen", id: w.id, x: w.x, y: w.y }); this.ev.push({ a: "hieb", id: w.id });
+    if (w.auftauchen) { w.auftauchen.t -= this.dt; if (w.auftauchen.t > 0) return; const A = w.auftauchen; w.auftauchen = undefined; w.vergraben = false; w.x = A.x; w.y = A.y; this.ev.push({ a: "auftauchen", id: w.id, x: w.x, y: w.y }); this.ev.push({ a: "hieb", id: w.id });
       const mal = this.eigeneWerte ? 1 : STAERKE.schaden, fx = Math.floor(A.x), fy = Math.floor(A.y);
       for (const o of this.feinde(w)) if (Math.floor(o.x) === fx && Math.floor(o.y) === fy) { this.abziehen(o, Math.round((E.schaden[0] + Math.floor(this.zf() * (E.schaden[1] - E.schaden[0] + 1))) * mal), w); o.ruhe = 0; if (!w.zielId) w.zielId = o.id; }
       if (!w.zielId) { const o = this.naechsterGegner(w, E.weit + 2); if (o) w.zielId = o.id; } w.wach = true; w.cdA = Math.max(w.cdA, KAMPF_TICK * 2); return; }
@@ -672,7 +749,7 @@ export class Sim {
   /** Stilwechsel: im Kampf reihum die Stile, je sek Sekunden; ohne Ziel und wieder heil zurück zum ersten */
   private stilSchritt(w: Wesen, D: MonsterDef, ziel: Wesen | undefined): void { const S = D.stile!;
     if (!ziel) { if (w.stil !== undefined && w.lp >= w.max) { w.stil = undefined; w.stilT = 0; } return; }
-    if (w.stil === undefined) { w.stil = 0; w.stilT = 0; } w.stilT = (w.stilT || 0) + DT; if (w.stilT < S[w.stil].sek) return;
+    if (w.stil === undefined) { w.stil = 0; w.stilT = 0; } w.stilT = (w.stilT || 0) + this.dt; if (w.stilT < S[w.stil].sek) return;
     w.stilT = 0; w.stil = (w.stil + 1) % S.length; const N = S[w.stil]; w.aushol = 0;
     const e: Ereignis = { a: "stil", id: w.id, nr: w.stil }; if (N.name) e.name = N.name; if (N.text) e.text = N.text; this.ev.push(e); }
   /** Die Ansage schlägt zu: jeder Gegner, der noch auf einem der Felder steht, nimmt Schaden (kein Trefferwurf) */
@@ -728,20 +805,28 @@ export class Sim {
   /** Je Kopie: Wellen nachschicken (die nächste, wenn die vorige gefallen ist), leere Kopien nach INSTANZ_LEER Sekunden abbauen */
   private instanzSchritt(): void {
     for (const [key, I] of [...this.inst]) { const helden = this.wesen.filter((w) => w.held && w.instanz === key);
-      if (!helden.length) { I.leer += DT; if (I.leer >= INSTANZ_LEER) { this.wesen = this.wesen.filter((w) => w.held || w.instanz !== key); this.inst.delete(key); } continue; }
+      if (!helden.length) { I.leer += this.dt; if (I.leer >= INSTANZ_LEER) { this.wesen = this.wesen.filter((w) => w.held || w.instanz !== key); this.inst.delete(key); } continue; }
       if (I.def.eintritt && helden.every((h) => h.tot)) { this.instanzWeg(key); continue; } /* Eintritt je Versuch: wer darin fällt, beginnt von vorn (mit neuem Siegel) */
       I.leer = 0; const W = I.def.wellen; if (!W || I.fertig) continue;
       if (I.da) { if (this.wesen.some((w) => !w.held && !w.tot && w.instanz === key && w.welle === I.welle)) continue;
         I.da = false; I.welle++; I.fertig = I.welle >= W.length; I.pause = I.def.pause ?? 3; this.ev.push({ a: "welle", instanz: key, nr: I.welle, fertig: I.fertig }); continue; }
-      I.pause -= DT; if (I.pause > 0) continue; I.da = true; const ziel = helden.find((h) => !h.tot);
+      I.pause -= this.dt; if (I.pause > 0) continue; I.da = true; const ziel = helden.find((h) => !h.tot);
       for (const g of W[I.welle]) { const m = this.instanzGegner(key, g, I.welle); if (m && ziel) { m.wach = true; m.zielId = ziel.id; } } } }
-  /** Der Zustand für einen Spieler: ohne die Wesen anderer Kopien (Instanzen), ihre Geschosse und Ereignisse */
-  sichtFuer(z: Zustand, id: number): Zustand { const ich = this.ichVon(id), h = this.nach(id);
-    /* #122/#130: nur Gegner in der Nähe (SICHT_WEIT Felder) – die ganze Welt hat Tausende; Helden immer */ const nah = (e: Zustand["w"][number]) => e[1] === 1 || !h || (Math.abs((e[4] as number) - h.x) <= SICHT_WEIT && Math.abs((e[5] as number) - h.y) <= SICHT_WEIT);
-    if (!this.inst.size && !this.wesen.some((w) => w.instanz)) return { ...z, ich, w: this.weltZeit ? z.w.filter(nah) : z.w };
-    const k = this.instanzVon(id) || "", fremd = new Set(this.wesen.filter((w) => (w.instanz || "") !== k).map((w) => w.id)), fremdG = new Set(this.geschosse.filter((g) => fremd.has(g.von)).map((g) => g.id));
-    return { ...z, ich, w: z.w.filter((e) => !fremd.has(e[0]) && (!this.weltZeit || nah(e))), g: z.g.filter((g) => !fremdG.has(g[0])),
-      ev: z.ev.filter((e) => !("id" in e) || !fremd.has((e as { id: number }).id)) }; }
+  /** Der Zustand für einen Spieler: nur seine Instanz; in der Weltzone nur, was in SICHT_WEIT Feldern um seinen Helden liegt –
+   *  Wesen (auch fremde Helden, #244), Geschosse und Ereignisse (nach der Stelle ihres Wesens bzw. ihrer x/y). Vorher bekam jeder alle Helden und alle Ereignisse der Welt (Bandbreite wuchs mit dem Quadrat der Spieler). */
+  sichtFuer(z: Zustand, id: number): Zustand { const ich = this.ichVon(id), h = this.nach(id), welt = Boolean(this.weltZeit && h);
+    const nahP = (x: number, y: number) => !h || (Math.abs(x - h.x) <= SICHT_WEIT && Math.abs(y - h.y) <= SICHT_WEIT);
+    if (this.instTick !== this.tick) { this.instTick = this.tick; this.instDa = this.inst.size > 0 || this.wesen.some((w) => w.instanz); }
+    let fremd: Set<number> | null = null, fremdG: Set<number> | null = null;
+    if (this.instDa) { const k = this.instanzVon(id) || ""; fremd = new Set(this.wesen.filter((w) => (w.instanz || "") !== k).map((w) => w.id)); const f = fremd; fremdG = new Set(this.geschosse.filter((g) => f.has(g.von)).map((g) => g.id)); }
+    if (!welt && !fremd) return { ...z, ich };
+    const w = z.w.filter((e) => (!fremd || !fremd.has(e[0])) && (!welt || e[0] === id || nahP(e[4] as number, e[5] as number)));
+    const g = z.g.filter((x) => (!fremdG || !fremdG.has(x[0])) && (!welt || nahP(x[1] as number, x[2] as number)));
+    const ev = z.ev.filter((e) => { const o = e as { id?: number; x?: number; y?: number };
+      if (typeof o.id === "number") { if (fremd && fremd.has(o.id)) return false; if (!welt || o.id === id) return true; const q = this.nach(o.id); return !q || nahP(q.x, q.y); }
+      return !welt || typeof o.x !== "number" || typeof o.y !== "number" || nahP(o.x, o.y); });
+    return { ...z, ich, w, g, ev }; }
+  private instTick = -1; private instDa = false;
 
   /* ---------- Türen (shared/boss.ts): je Held gesperrte Felder ---------- */
   /** Die für diesen Helden geschlossenen Türen (Weltfelder x0, y0, x1, y1, Ecken eingeschlossen) mit ihrem Text – setzt der Server nach dem Queststand */
@@ -754,8 +839,8 @@ export class Sim {
   /** Offene Schleuse: Gegner kriechen in Wellen aus dem Wasser und sammeln sich am Hebel. Wer drei Sekunden ungestört am Hebel steht, schließt sie; ein Treffer fängt von vorn an. */
   private schleuse(sl: SchleuseStand & { offen: boolean; fort: number; warte: number; raus: number }): void {
     const nah = this.wesen.some((h) => h.held && !h.bot && !h.tot && h.ruhe > 0.05 && Math.hypot(h.x - sl.x, h.y - sl.y) < 1.4); /* jeder Spieler kann den Hebel halten */
-    if (nah) { sl.fort = Math.min(1, sl.fort + DT / 3); if (sl.fort >= 1) { sl.offen = false; { const P = this.karte.PROBE; if (P && P.art === "schleuse" && this.probe === 0) this.probe = this.zeit <= (P.wert || 0) ? 1 : 2; } this.ev.push({ a: "schleuse", x: sl.x, y: sl.y }); if (this.besiegt >= this.monsterZahl) this.sieg(); return; } } else sl.fort = 0;
-    sl.warte -= DT; if (sl.warte > 0 || sl.raus >= sl.gesamt) return; sl.warte = sl.takt;
+    if (nah) { sl.fort = Math.min(1, sl.fort + this.dt / 3); if (sl.fort >= 1) { sl.offen = false; { const P = this.karte.PROBE; if (P && P.art === "schleuse" && this.probe === 0) this.probe = this.zeit <= (P.wert || 0) ? 1 : 2; } this.ev.push({ a: "schleuse", x: sl.x, y: sl.y }); if (this.besiegt >= this.monsterZahl) this.sieg(); return; } } else sl.fort = 0;
+    sl.warte -= this.dt; if (sl.warte > 0 || sl.raus >= sl.gesamt) return; sl.warte = sl.takt;
     if (this.wesen.filter((w) => !w.held && !w.tot && w.gruppe >= 100).length >= sl.max) return;
     const p = sl.quellen[Math.floor(this.zf() * sl.quellen.length)], m = this.neu(false, sl.art, 1, { x: p.x, y: p.y }, true, 100 + this.lauf);
     m.wach = true; m.heim = { x: sl.x, y: sl.y }; /* sie ziehen zum Hebel und verteidigen ihn */ this.monsterZahl++; sl.raus++; this.ev.push({ a: "auftauchen", id: m.id, x: p.x, y: p.y });
@@ -764,7 +849,7 @@ export class Sim {
   private brueten(w: Wesen, B: { art: string; takt: number; max: number; gesamt: number }): void {
     let b = this.brut.get(w.id); if (!b) { b = { t: B.takt * 0.4, n: 0, junge: [] }; this.brut.set(w.id, b); }
     if (b.n >= B.gesamt || !this.wesen.some((h) => h.held && !h.tot && abstand(h, w) < 9)) return;
-    b.t -= DT; if (b.t > 0) return; b.t = B.takt; b.junge = b.junge.filter((id) => { const j = this.nach(id); return j && !j.tot; }); if (b.junge.length >= B.max) return;
+    b.t -= this.dt; if (b.t > 0) return; b.t = B.takt; b.junge = b.junge.filter((id) => { const j = this.nach(id); return j && !j.tot; }); if (b.junge.length >= B.max) return;
     const a = this.zf() * Math.PI * 2, p = naechstFrei({ x: w.x + Math.cos(a) * 1.1, y: w.y + Math.sin(a) * 1.1 }), j = this.neu(false, B.art, 1, p, true, 200 + this.lauf);
     j.wach = true; j.heim = { x: w.x, y: w.y }; b.n++; b.junge.push(j.id); this.monsterZahl++; this.ev.push({ a: "auftauchen", id: j.id, x: p.x, y: p.y });
   }
@@ -772,7 +857,7 @@ export class Sim {
   private sieg(): void { this.phase = "sieg"; if (this.karte.PROBE && this.probe === 0) this.probe = 1; }
   /** Die Angaben zum eigenen Helden (für jeden Spieler einer Koop-Gruppe seine eigenen) */
   ichVon(id: number): Zustand["ich"] { const r = (v: number) => Math.round(v * 100) / 100, h = this.nach(id) || this.ich;
-    return { id: h.id, cdQ: r(h.cdQ), cdE: r(h.cdE), cdR: r(h.cdR), zielId: h.zielId, wieder: r(Math.max(0, h.wieder)), modus: h.modus, stufe: h.stufe || this.stufen[h.typ] || 1, ep: h.ep ?? (this.epStand[h.typ] || 0), ...(h.kw ? { xp: h.kw.skills, stil: h.kw.stil } : {}), ...(h.ausdauer ? { ausdauer: [Math.round(h.ausdauer.wert * 10) / 10, h.ausdauer.an ? 1 : 0] as [number, number] } : {}) }; }
+    return { id: h.id, cdQ: r(h.cdQ), cdE: r(h.cdE), cdR: r(h.cdR), zielId: h.zielId, wieder: r(Math.max(0, h.wieder)), modus: h.modus, stufe: h.stufe || this.stufen[h.typ] || 1, ep: h.ep ?? (this.epStand[h.typ] || 0), ...(h.kw ? { xp: h.kw.skills, stil: h.kw.stil } : {}), ...(h.ausdauer ? { ausdauer: [Math.round(h.ausdauer.wert * 10) / 10, h.ausdauer.an ? 1 : 0] as [number, number] } : {}), ...(this.spezialAn && h.kw && h.spezE !== undefined ? { spez: [Math.floor(h.spezE), h.spezMark ? 1 : 0, this.spezialBereit(h, true) ? 1 : 0] as [number, number, number] } : {}) }; }
   /** Stufe eines Helden aus seiner Erfahrung setzen (Koop: jeder bringt seine eigene mit) – Leben passt sich an */
   setzeErfahrung(typ: string, ep: number): void { this.bereit(); this.epStand[typ] = ep; this.stufen[typ] = stufeAusEp(ep); HELDENSTUFE[typ] = this.stufen[typ];
     for (const w of this.wesen) if (w.held && w.typ === typ) { const q = w.lp / w.max; w.max = Math.round(HELDEN[typ].lp * (1 + STUFENBONUS(this.stufen[typ]).lp)); w.lp = Math.max(1, Math.round(w.max * q)); } }
@@ -788,7 +873,7 @@ export class Sim {
     const r = (v: number) => Math.round(v * 100) / 100, h = this.ich, ev = this.ev; this.ev = [];
     const bits = (w: Wesen) => (w.bollwerk > 0 ? BIT.bollwerk : 0) | (w.betaeubt > 0 ? BIT.betaeubt : 0) | (w.langsamT > 0 ? BIT.langsam : 0) | (w.dauer.length ? BIT.dauer : 0) | (w.malT > 0 ? BIT.mal : 0) | (w.held && HELDEN[w.typ].modi[w.modus].schild ? BIT.schild : 0) | (w.aushol > 0 ? BIT.aushol : 0) | (w.schutz > 0 ? BIT.schutz : 0);
     return { tick: this.tick, phase: this.phase, zeit: Math.round(this.zeit * 10) / 10, splitter: this.splitter, besiegt: this.besiegt, monster: this.monsterZahl, b: this.beute.map((q) => [q.id, q.x, q.y, q.n]),
-      w: ((G) => this.wesen.filter((w) => w.held || (!w.tot && !w.vergraben && (!G || G.some((o) => Math.abs(w.x - o.x) <= SICHT_WEIT && Math.abs(w.y - o.y) <= SICHT_WEIT)))))(this.wesen.length > GROSS ? (this.weltZeit ? this.wesen.filter((o) => o.held) : [h]) : null).map( /* große Welt: nur Wesen in Sicht irgendeines Helden (ohne Server: des eigenen) */ /* ohne Server (Browser rechnet selbst) in der großen Welt: nur die Nähe */(w) => [w.id, w.held ? 1 : 0, w.typ, w.team, r(w.x), r(w.y), r(w.blick), Math.round(w.lp), w.max, bits(w), w.tot ? 1 : 0, Math.round(w.schutz), w.modus]),
+      w: ((G) => this.wesen.filter((w) => w.held || (!w.tot && !w.vergraben && (!G || (G === true ? this.heldIn(w.x, w.y, SICHT_WEIT, false) : G.some((o) => Math.abs(w.x - o.x) <= SICHT_WEIT && Math.abs(w.y - o.y) <= SICHT_WEIT))))))(this.wesen.length > GROSS ? (this.weltZeit ? true as const : [h]) : null).map( /* große Welt: nur Wesen in Sicht irgendeines Helden (ohne Server: des eigenen) */ /* ohne Server (Browser rechnet selbst) in der großen Welt: nur die Nähe */(w) => [w.id, w.held ? 1 : 0, w.typ, w.team, r(w.x), r(w.y), r(w.blick), Math.round(w.lp), w.max, bits(w), w.tot ? 1 : 0, Math.round(w.schutz), w.modus]),
       g: this.geschosse.map((g) => [g.id, r(g.x), r(g.y), g.art]), ev, ich: this.ichVon(h.id),
       pr: this.karte.PROBE ? this.probe : undefined,
       sl: this.sl ? [r(this.sl.x), r(this.sl.y), this.sl.offen ? 1 : 0, r(this.sl.fort)] : undefined,

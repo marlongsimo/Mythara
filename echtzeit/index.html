@@ -1,14 +1,15 @@
 <!doctype html>
 <html lang="de">
 <head>
+  <script src="server-ziel.js?v=mxggaoj4"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <script>/* iOS-App: bis an den Rand zeichnen, damit env(safe-area-inset-*) die Insel/Notch kennt – Leiste, Chat und Karte rücken dann daneben (nur in der App) */
   if (/RiftmereApp/.test(navigator.userAgent)) { document.documentElement.classList.add("app"); document.querySelector('meta[name="viewport"]').content += ", viewport-fit=cover"; }</script>
   <meta name="robots" content="noindex">
-  <script src="download.js?v=mx6riibs"></script><!-- Erst-Download (Service Worker, client/src/download.ts): vor allem anderen, damit EZDownload.stand() gleich da ist -->
+  <script src="download.js?v=mxggaoj4"></script><!-- Erst-Download (Service Worker, client/src/download.ts): vor allem anderen, damit EZDownload.stand() gleich da ist -->
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="manifest" href="mythara.webmanifest?v=mx6riibs">
+  <link rel="manifest" href="mythara.webmanifest?v=mxggaoj4">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Riftmere">
@@ -408,6 +409,11 @@
     #ez-kartenrahmen .rund #ez-karte, body.stadt #ez-kartenrahmen .rund #ez-karte { display: block; position: absolute; left: 0; top: 0; width: calc(var(--zk, 2.4) * 100%); border-radius: 0; border: 0; background-size: 100% 100%; will-change: transform; }
     #ez-kartenrahmen.rund-an .nord { top: -6px; z-index: 3; }
     #ez-kartenrahmen.rund-an #ez-zoom { bottom: auto; top: 182px; z-index: 3; }
+    /* Etappe 1: Weltkarte als runder Knopf unten links an der Minikarte (der Leistenplatz gehört dem Jagdauftrag) */
+    #ez-sprintknopf { position: absolute; z-index: 4; left: calc(50% - 50px); top: 214px; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 2px solid #b08a3c; background: radial-gradient(circle at 50% 35%, #3a2b18, #140e08 70%); box-shadow: 0 0 0 1px #000, 0 4px 10px rgba(0,0,0,.6); cursor: pointer; display: grid; place-items: center; overflow: hidden; }
+    #ez-sprintknopf img.rbild { width: 100%; height: 100%; display: block; } #ez-sprintknopf.an { border-color: #ffe08a; box-shadow: 0 0 0 1px #000, 0 0 12px rgba(255,214,110,.9); }
+    #ez-kartenknopf { position: absolute; z-index: 4; left: calc(50% + 6px); top: 214px; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 2px solid #b08a3c; background: radial-gradient(circle at 50% 35%, #3a2b18, #140e08 70%); box-shadow: 0 0 0 1px #000, 0 4px 10px rgba(0,0,0,.6); cursor: pointer; display: grid; place-items: center; overflow: hidden; }
+    #ez-kartenknopf img.rbild { width: 100%; height: 100%; display: block; } #ez-kartenknopf:hover { border-color: #f0d48a; }
     #ez-kartenrahmen .rknoepfe { display: flex; justify-content: center; gap: 8px; margin-top: 26px; }
     #ez-kartenrahmen .rknoepfe button { display: grid; justify-items: center; gap: 2px; padding: 0; border: 0; background: none; color: #f0d48a; cursor: pointer; font: inherit; }
     #ez-kartenrahmen .rknoepfe span { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 50% 35%, #3a2b18, #140e08 70%); border: 2px solid #b08a3c; box-shadow: 0 0 0 1px #000, 0 4px 10px rgba(0,0,0,.6); }
@@ -420,7 +426,7 @@
     body.kampagne #ez-frage { right: calc(max(10px, env(safe-area-inset-right)) + 246px); top: max(10px, env(safe-area-inset-top)); }
     body.kampagne .ez-chat { width: min(520px, calc(100vw - 420px)); }
     @media (max-width: 700px), (max-height: 500px) {
-      #ez-kartenrahmen .rund { width: 156px; height: 156px; border-width: 3px; } #ez-kartenrahmen.rund-an #ez-zoom { top: 140px; transform: translateX(-50%) scale(.8); }
+      #ez-kartenrahmen .rund { width: 156px; height: 156px; border-width: 3px; } #ez-kartenrahmen.rund-an #ez-zoom { top: 140px; transform: translateX(-50%) scale(.8); } #ez-kartenknopf { width: 36px; height: 36px; top: 166px; left: calc(50% + 4px); } #ez-sprintknopf { width: 36px; height: 36px; top: 166px; left: calc(50% - 40px); }
       #ez-kartenrahmen .rknoepfe { margin-top: 16px; gap: 4px; } #ez-kartenrahmen .rknoepfe span { width: 32px; height: 32px; } #ez-kartenrahmen .rknoepfe svg { width: 17px; height: 17px; } #ez-kartenrahmen .rknoepfe small { font-size: 8.5px; }
       body.kampagne #ez-frage { right: calc(max(10px, env(safe-area-inset-right)) + 124px); }
       body.kampagne #ez-oben { top: calc(max(10px, env(safe-area-inset-top)) + 44px); left: 50%; right: auto; transform: translateX(-50%); }
@@ -554,7 +560,7 @@
     #ez-konto .tafel.laden .lware:hover { border-color: #c99a3c; } #ez-konto .tafel.laden .lware.s-selten { border-color: #3f8a46; } #ez-konto .tafel.laden .lware :is(canvas,img.dbild) { width: 58px; height: 58px; }
     #ez-konto .tafel.laden .lname { font: 600 11.5px Inter, sans-serif; line-height: 1.2; text-align: center; min-height: 2.4em; display: flex; align-items: center; }
     #ez-konto .tafel.laden .lpreis { font: 700 12.5px Inter, sans-serif; color: #e8d6ff; } #ez-konto .tafel.laden .lpreis.zuteuer { color: #c36a5a; }
-    /* Bank (client/src/bank.ts): Raster der Bank, Mengen-Leiste, Rucksack darunter – wie OSRS */
+    /* Bank (client/src/bank.ts): Raster der Bank, Mengen-Leiste, Rucksack darunter – */
     #ez-konto .tafel.bank { width: min(640px, calc(100vw - 24px)); max-height: min(92vh, 760px); overflow: auto; }
     #ez-konto .tafel.bank .bkopf { display: flex; gap: 8px; align-items: center; margin: 2px 2px 8px; } #ez-konto .tafel.bank .bsuche { flex: 1; min-width: 0; padding: 6px 10px; border-radius: 8px; border: 1px solid #6d5632; background: #140f0a; color: #f1e3c2; font: 13px Inter, sans-serif; }
     #ez-konto .tafel.bank .bplatz { font: 700 12.5px Inter, sans-serif; color: #d8c59a; white-space: nowrap; }
@@ -571,7 +577,7 @@
     #ez-konto .tafel.bank .bxein { display: inline-flex; gap: 4px; align-items: center; margin: 0; } #ez-konto .tafel.bank .bxein[hidden] { display: none; } /* #208: eigene Anzahl */
     #ez-konto .tafel.bank .bxzahl { width: 86px; height: 30px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; border: 1px solid #e9c46a; background: #120d07; color: #fff3cf; font: 700 16px Inter, sans-serif; } /* 16px: iOS zoomt sonst beim Fokus */ #ez-konto .tafel.bank .bluecke { flex: 1; }
     #ez-konto .tafel.bank .brs { margin: 8px 2px 5px; font: 600 13px Cinzel, Georgia, serif; color: #e9c46a; } #ez-konto .tafel.bank .brucksack { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 360px; }
-    /* wie in OSRS: Bank links, Rucksack rechts daneben (4 × 7), kompakt; im schmalen Hochformat untereinander */
+    /*: Bank links, Rucksack rechts daneben (4 × 7), kompakt; im schmalen Hochformat untereinander */
     #ez-konto .tafel.bank .breiter { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 2px 5px; } /* nie seitlich scrollen (hud.md): Reiter brechen um */ #ez-konto .tafel.bank .breiter::-webkit-scrollbar { display: none; }
     #ez-konto .tafel.bank .breit { flex: 0 0 auto; width: 42px; height: 38px; margin: 0; padding: 2px; display: grid; place-items: center; border-radius: 7px 7px 2px 2px; border: 1px solid #5a4629; border-bottom-width: 2px; background: linear-gradient(#2a2116, #17110b); color: #e9d3a0; font: 700 17px Inter, sans-serif; cursor: pointer; }
     #ez-konto .tafel.bank .breit :is(canvas,img.dbild) { width: 32px; height: 32px; } #ez-konto .tafel.bank .breit.an { border-color: #e9c46a; background: linear-gradient(#5a4220, #2a1e0e); } #ez-konto .tafel.bank .breit.neu { color: #9a8458; border-style: dashed; }
@@ -587,10 +593,10 @@
     #ez-konto .tafel.bank { --f: 7px; }
     #ez-konto .tafel.bank .bkopf { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; } #ez-konto .tafel.bank .bkopf .breiter { flex: 1; min-width: 0; margin: 0; }
     #ez-konto .tafel.bank .bsuche { display: none; flex: 1; } #ez-konto .tafel.bank .bkopf.sucht .bsuche { display: block; } #ez-konto .tafel.bank .bkopf.sucht .breiter { display: none; }
-    #ez-konto .tafel.bank .bsuchknopf, #ez-konto .tafel.bank .breit, #ez-konto .tafel.bank .bfach, #ez-konto .tafel.bank .bmenge, #ez-konto .tafel.bank .balles, #ez-konto .tafel.bank .bplatzh {
+    #ez-konto .tafel.bank .bsuchknopf, #ez-konto .tafel.bank .breit, #ez-konto .tafel.bank .bfach, #ez-konto .tafel.bank .bmenge, #ez-konto .tafel.bank .balles, #ez-konto .tafel.bank .bplatzh, #ez-konto .tafel.bank .bschein {
       position: relative; isolation: isolate; border: 0 !important; border-radius: 0 !important; background: #6d5632 !important; box-shadow: none !important;
       clip-path: polygon(var(--f) 0, calc(100% - var(--f)) 0, 100% var(--f), 100% calc(100% - var(--f)), calc(100% - var(--f)) 100%, var(--f) 100%, 0 calc(100% - var(--f)), 0 var(--f)); }
-    #ez-konto .tafel.bank .bsuchknopf::before, #ez-konto .tafel.bank .breit::before, #ez-konto .tafel.bank .bfach::before, #ez-konto .tafel.bank .bmenge::before, #ez-konto .tafel.bank .balles::before, #ez-konto .tafel.bank .bplatzh::before {
+    #ez-konto .tafel.bank .bsuchknopf::before, #ez-konto .tafel.bank .breit::before, #ez-konto .tafel.bank .bfach::before, #ez-konto .tafel.bank .bmenge::before, #ez-konto .tafel.bank .balles::before, #ez-konto .tafel.bank .bplatzh::before, #ez-konto .tafel.bank .bschein::before {
       content: ""; position: absolute; inset: 1.5px; z-index: -1; background: radial-gradient(#241b10, #120d08); clip-path: inherit; }
     #ez-konto .tafel.bank .bsuchknopf { flex: none; width: 34px; height: 34px; margin: 0; padding: 0; display: grid; place-items: center; color: #e9cf8e; cursor: pointer; } #ez-konto .tafel.bank .bkopf.sucht .bsuchknopf { background: #ffd36a !important; }
     #ez-konto .tafel.bank .breit { width: 38px; height: 34px; color: #e9cf8e; } #ez-konto .tafel.bank .breit.an { background: #ffd36a !important; } #ez-konto .tafel.bank .breit.an::before { background: radial-gradient(#4a3a1e, #241a0c); } #ez-konto .tafel.bank .breit.neu { background: #4a3a24 !important; }
@@ -617,7 +623,12 @@
     .ez-name3d.haendler small { display: block; font-size: 10.5px; color: #e9c46a; font-style: italic; }
     /* Quest-Tab: nur Titel in einer Zeile; dunkel + grau = nicht gestartet · dunkel + hell = gestartet · hell + dunkel = verfolgt; Reiter „Abgeschlossen“ */
     .seitentab .qreiter { display: flex; gap: 4px; margin: 6px 0 4px; flex: none; } .seitentab .qreiter button { flex: 1; padding: 6px 4px; border-radius: 7px 7px 0 0; border: 1.5px solid #6d5632; border-bottom-color: #c99a3c; background: #1a140d; color: #a8946a; font: 600 12.5px Cinzel, Georgia, serif; cursor: pointer; }
+    .seitentab .qreiter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; min-width: 0; } .seitentab .qreiter button { min-width: 0; padding: 5px 4px; font-size: 12px; border-radius: 7px; border-bottom-color: #6d5632; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .seitentab .qreiter button.an { border-bottom-color: #c99a3c; } .seitentab .qreiter em { font-style: normal; opacity: .75; }
+    .seitentab .qsort { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; flex: none; font: 600 11.5px Cinzel, Georgia, serif; color: #a8946a; }
+    .seitentab .qsort select { flex: 1; min-width: 0; padding: 4px 6px; border-radius: 6px; border: 1.5px solid #6d5632; background: #1a140d; color: #ffe7b0; font: 600 12px Inter, sans-serif; }
+    .seitentab .qzeile { display: flex !important; align-items: center; gap: 0; } .seitentab .qzeile span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; } .seitentab .qqp { flex: none; margin-left: 6px; font: 700 11px Inter, sans-serif; font-style: normal; opacity: .8; }
     .seitentab .qreiter button.an { background: linear-gradient(#3a2e1c, #2a2014); color: #ffe7b0; border-color: #c99a3c; border-bottom-color: transparent; }
+    .seitentab .qreiter button.an { border-bottom-color: #c99a3c; } .seitentab .qliste, .seitentab .qliste li { min-width: 0; }
     .seitentab .qliste { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; overflow: auto; } .seitentab .qzeile { display: block; width: 100%; padding: 9px 10px; border-radius: 8px; text-align: left; font: 600 14px Cinzel, Georgia, serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; -webkit-touch-callout: none; }
     .seitentab .qzeile.neu { background: #17120c; border: 1.5px solid #4a3c26; color: #7d7462; } .seitentab .qzeile.aktiv { background: #1f1810; border: 1.5px solid #8a6a3a; color: #ffe7b0; }
     .seitentab .qzeile.verfolgt { background: linear-gradient(#f3e3b8, #dcc48c); border: 1.5px solid #c99a3c; color: #2e2110; } .seitentab .qzeile.fertig { background: #17120c; border: 1.5px solid #4a3c26; color: #b9a57c; }
@@ -816,8 +827,8 @@
     .tab-ausruestung .kopf, .tab-skills .kopf, .wertefenster .kopf, .tab-rucksack .kopf, .tab-stil .kopf, .tab-quests .kopf { position: relative; flex: none; justify-content: flex-start; align-items: center; gap: 8px; min-height: 26px; padding: 0 36px 7px 0; }
     .tab-ausruestung .kopf::after, .tab-skills .kopf::after, .wertefenster .kopf::after, .tab-rucksack .kopf::after, .tab-stil .kopf::after, .tab-quests .kopf::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, #c99a3c 15%, #c99a3c 85%, transparent); }
     .tab-ausruestung .kopf::before, .tab-skills .kopf::before, .wertefenster .kopf::before, .tab-rucksack .kopf::before, .tab-stil .kopf::before, .tab-quests .kopf::before { content: ""; position: absolute; left: 50%; bottom: -3px; width: 6px; height: 6px; transform: translateX(-50%) rotate(45deg); background: #1c150d; border: 1px solid #e0b860; z-index: 1; }
-    .seitentab .kreuz { --z: min(78px, calc((100cqw - 12px) / 3), calc((100cqh - 46px) / 3)); flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, var(--z)); grid-template-rows: repeat(3, var(--z)); grid-template-areas: "held kopf ." "waffe brust nebenhand" ". beine ."; gap: 6px; justify-content: center; align-content: center; }
-    .kreuz [data-wo="kopf"] { grid-area: kopf; } .kreuz [data-wo="waffe"] { grid-area: waffe; } .kreuz [data-wo="brust"] { grid-area: brust; } .kreuz [data-wo="nebenhand"] { grid-area: nebenhand; } .kreuz [data-wo="beine"] { grid-area: beine; } .kreuz .held { grid-area: held; }
+    .seitentab .kreuz { --zeilen: 3; --z: min(78px, calc((100cqw - 12px) / 3), calc((100cqh - 46px - (var(--zeilen) - 1) * 6px) / var(--zeilen))); flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, var(--z)); grid-template-rows: repeat(var(--zeilen), var(--z)); grid-template-areas: ". kopf ." "waffe brust nebenhand" ". beine ."; gap: 6px; justify-content: center; align-content: center; } /* Reihen und Felder setzt kreuzRaster() (rahmen.ts) je nach Schalter */
+    .kreuz [data-wo="kopf"] { grid-area: kopf; } .kreuz [data-wo="waffe"] { grid-area: waffe; } .kreuz [data-wo="brust"] { grid-area: brust; } .kreuz [data-wo="nebenhand"] { grid-area: nebenhand; } .kreuz [data-wo="beine"] { grid-area: beine; } .kreuz .held { grid-area: held; } .kreuz [data-wo="hals"] { grid-area: hals; } .kreuz [data-wo="ring"] { grid-area: ring; } .kreuz [data-wo="umhang"] { grid-area: umhang; } .kreuz [data-wo="haende"] { grid-area: haende; } .kreuz [data-wo="fuesse"] { grid-area: fuesse; }
     .kreuz .ifeld, .skachel, .tab-rucksack .traster .ifeld { --f: 7px; position: relative; display: grid; place-items: center; width: auto; height: auto; align-self: stretch; justify-self: stretch; /* füllt die Rasterzelle ohne Prozent: WebKit (iPhone-App, Safari) rechnet Prozente unter zoom zu klein */ min-width: 0; padding: 0; border: 0 !important; border-radius: 0; background: #6d5632; cursor: pointer; box-shadow: none !important; overflow: visible;
       clip-path: polygon(var(--f) 0, calc(100% - var(--f)) 0, 100% var(--f), 100% calc(100% - var(--f)), calc(100% - var(--f)) 100%, var(--f) 100%, 0 calc(100% - var(--f)), 0 var(--f)); -webkit-touch-callout: none; user-select: none; }
     .kreuz .ifeld::before, .skachel::before, .tab-rucksack .traster .ifeld::before { content: ""; position: absolute; inset: 1.5px; background: radial-gradient(#241b10, #120d08); clip-path: inherit; }
@@ -834,6 +845,18 @@
     .tab-rucksack .tfallen { flex: none; width: 28px; height: 28px; margin-left: 4px; padding: 4px; display: grid; place-items: center; border-radius: 7px; border: 1.5px solid #6a5232; background: #1a140d; color: #b9a57c; cursor: pointer; }
     .tab-rucksack .tfallen svg { width: 100%; height: 100%; } .tab-rucksack .tfallen.an { color: #fff0d0; border-color: #ff7a5a; background: radial-gradient(#b2361f, #5e140a); box-shadow: 0 0 10px rgba(255,110,70,.8); }
     .seitentab.tab-rucksack.tippfallen { outline: 3px solid #ff4a2e; outline-offset: -5px; box-shadow: 0 0 20px rgba(255,74,46,.7), inset 0 0 22px rgba(255,60,30,.45); }
+    .ifeld .ireise { position: absolute; z-index: 2; right: 3px; bottom: 2px; min-width: 15px; padding: 0 4px; border-radius: 8px; background: rgba(20,40,70,.85); border: 1px solid #7fb4ff; color: #dcebff; font: 700 11px/15px Inter, sans-serif; text-align: center; } /* Etappe 1: Ladungen des Reise-Schmucks */
+    /* Etappe 1: Lagerscheine – Pergament-Rahmen und Schein-Zeichen (Ecke oben rechts); in der Bank der Schalter „Lagerschein“ */
+    .ifeld.schein::after, #ez-konto .tafel.bank .bfach.schein::after { content: ""; position: absolute; z-index: 3; right: 2px; top: 2px; width: 13px; height: 15px; border-radius: 2px; background: linear-gradient(#f3e3b5, #d4b97c); box-shadow: 0 0 0 1px #6a5232, 0 1px 2px rgba(0,0,0,.6); clip-path: polygon(0 0, 70% 0, 100% 25%, 100% 100%, 0 100%); }
+    /* Pergament statt dunklem Fach (Wunsch des Nutzers 02.12.): heller Grund mit Rand und Fasern, darauf der Gegenstand */
+    .tab-rucksack .traster .ifeld.schein, #ez-konto .tafel.bank .bfach.schein { background: #8a6a3a !important; }
+    .tab-rucksack .traster .ifeld.schein::before, #ez-konto .tafel.bank .bfach.schein::before { background: radial-gradient(ellipse at 50% 45%, #f4e6c2 0%, #e6d09c 55%, #c9a866 100%), repeating-linear-gradient(8deg, rgba(120,90,40,.08) 0 2px, transparent 2px 6px) !important; background-blend-mode: multiply; }
+    .tab-rucksack .traster .ifeld.schein .menge, #ez-konto .tafel.bank .bfach.schein > b { color: #3a2a12 !important; text-shadow: 0 0 2px rgba(255,240,200,.9) !important; }
+    #ez-konto .tafel.bank .bschein { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px !important; }
+    #ez-konto .tafel.bank .bschein .bssym { width: 12px; height: 15px; border-radius: 2px; border: 1.5px solid #c9a24f; clip-path: polygon(0 0, 70% 0, 100% 25%, 100% 100%, 0 100%); }
+    #ez-konto .tafel.bank .bschein.an .bssym { background: #f3e3b5; box-shadow: 0 0 6px rgba(255,211,106,.6); } #ez-konto .tafel.bank .bschein.an { color: #ffe08a; }
+    #ez-konto.scheinmodus .tafel.bank .bfach.keinschein:not(.platz) { opacity: .35; }
+    @media (max-height: 500px) { #ez-konto .tafel.bank .bschein .bptext { display: none; } }
     .tab-rucksack .traster .ifeld.gewaehlt, .tab-rucksack .traster .ifeld.ziel { background: #ffe08a; } .tab-rucksack .traster .ifeld.benutzt { background: #ffffff; } .tab-rucksack .traster .ifeld.zieht { opacity: .35; }
     .tab-stil .tinhalt { gap: 8px; } .tab-stil .kopf { gap: 10px; }
     .tab-stil .swaffe { --f: 6px; flex: none; position: relative; width: 38px; height: 38px; display: grid; place-items: center; background: #b08a3c; clip-path: polygon(var(--f) 0, calc(100% - var(--f)) 0, 100% var(--f), 100% calc(100% - var(--f)), calc(100% - var(--f)) 100%, var(--f) 100%, 0 calc(100% - var(--f)), 0 var(--f)); }
@@ -978,7 +1001,7 @@
     .wertefenster { position: fixed; z-index: 9; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px; border: 1.5px solid #c99a3c; background: linear-gradient(#261d12, #16100a); color: #f3e3b5; box-shadow: 0 8px 30px rgba(0,0,0,.6); font: 13px Georgia, serif; }
     .wertefenster .kopf b { font: 600 15px Cinzel, Georgia, serif; color: #ffe7b0; } .wertefenster .tzu { position: absolute; right: 0; top: -2px; width: 28px; height: 28px; padding: 0; border-radius: 7px; border: 2px solid #e0b252; background: linear-gradient(#d0412f, #8c1c12); color: #fff3d0; font: 700 15px/1 Georgia, serif; cursor: pointer; }
     .wertefenster .wrumpf { flex: 1; min-height: 0; display: grid; grid-template-columns: auto minmax(80px, 1fr) auto; gap: 12px; align-items: center; container-type: size; }
-    .wertefenster .kreuz { --z: min(64px, calc((100cqh - 12px) / 3), calc((100cqw - 230px) / 3)); display: grid; grid-template-columns: repeat(3, var(--z)); grid-template-rows: repeat(3, var(--z)); grid-template-areas: ". kopf ." "waffe brust nebenhand" ". beine ."; gap: 6px; }
+    .wertefenster .kreuz { --zeilen: 3; --z: min(64px, calc((100cqh - 12px - (var(--zeilen) - 1) * 6px) / var(--zeilen)), calc((100cqw - 230px) / 3)); display: grid; grid-template-columns: repeat(3, var(--z)); grid-template-rows: repeat(var(--zeilen), var(--z)); grid-template-areas: ". kopf ." "waffe brust nebenhand" ". beine ."; gap: 6px; }
     .wertefenster.ohneplaetze .kreuz { display: none; } .wertefenster.ohneplaetze .wrumpf { grid-template-columns: minmax(80px, 1fr) auto; }
     .wertefenster .buehne { align-self: stretch; position: relative; display: grid; place-items: center; min-height: 0; border-radius: 10px; background: radial-gradient(ellipse at 50% 62%, #3a2e1c, #120d08 72%); overflow: hidden; }
     .wertefenster .buehne img { max-width: 100%; max-height: calc(100% - 18px); object-fit: contain; } .wertefenster .buehne small { position: absolute; bottom: 4px; left: 0; right: 0; text-align: center; font: 600 10px Cinzel, Georgia, serif; color: #b9a57c; }
@@ -997,7 +1020,7 @@
     [aria-label="Sprint"].an { border-color: #ffe08a !important; box-shadow: 0 0 14px rgba(255,224,138,.85) !important; background: radial-gradient(#7a5a28, #2e2010) !important; }
     .seitentab .tquest { flex: 1; display: grid; align-content: start; gap: 4px; padding: 8px 10px; border-radius: 9px; border: 1.5px solid #8a6a3a; background: linear-gradient(#2e2519, #1a140d); overflow: auto; }
     .seitentab .tquest b { font: 600 15px Cinzel, Georgia, serif; color: #ffe7b0; } .seitentab .tquest small { color: #a8946a; font-size: 11.5px; } .seitentab .tquest p { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: #f3e3b5; } .seitentab .tquest.fertig b::after { content: " ✓"; color: #8fd06a; }
-    /* Gespräch wie die klassische Chatbox (OSRS): Pergament, Kopfbild links (Figur) oder rechts (du), Name dunkelrot, Text schwarz, „fortfahren“ blau */
+    /* Gespräch wie die klassische Chatbox: Pergament, Kopfbild links (Figur) oder rechts (du), Name dunkelrot, Text schwarz, „fortfahren“ blau */
     #ez-gespraech { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); width: min(540px, calc(100vw - 20px)); z-index: 12; cursor: pointer; user-select: none;
       border: 3px solid #3d3121; border-radius: 4px; box-shadow: 0 0 0 2px #7a6644, 0 6px 22px rgba(0,0,0,.6); background: #d8c9a0 linear-gradient(180deg, #e3d6b0, #cdbd92); font: 15px "Trebuchet MS", Verdana, sans-serif; color: #000; }
     #ez-gespraech[hidden] { display: none !important; }
@@ -1024,6 +1047,17 @@
     #ez-gespraech .rahmen { position: relative; isolation: isolate; flex: 0 0 84px; height: 84px; background: #8a6a3a; clip-path: polygon(var(--f) 0, calc(100% - var(--f)) 0, 100% var(--f), 100% calc(100% - var(--f)), calc(100% - var(--f)) 100%, var(--f) 100%, 0 calc(100% - var(--f)), 0 var(--f)); } #ez-gespraech .rahmen::before { content: ""; position: absolute; inset: 1.5px; z-index: -1; background: radial-gradient(#3a2c16, #120d08); clip-path: inherit; }
     #ez-gespraech .bild { width: 80px; height: 80px; }
     #ez-gespraech .mitte { justify-items: start; text-align: left; gap: 4px; } #ez-gespraech.ich .mitte { justify-items: end; text-align: right; }
+    /* feste Größe (09.12.): die Höhe setzt dialog.ts (= ausgeklapptes Chatfenster); langer Text in Seiten, Antworten scrollen im Fenster */
+    #ez-gespraech { box-sizing: border-box; } #ez-gespraech .kasten { height: 100%; box-sizing: border-box; overflow: hidden; }
+    #ez-gespraech .mitte { align-self: stretch; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
+    #ez-gespraech .text { flex: 1; min-height: 0; overflow: hidden; }
+    #ez-gespraech .fuss { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; } #ez-gespraech .fuss .seiten { font: 600 11px Inter, sans-serif; font-style: normal; color: #a9946a; }
+    #ez-gespraech.ich .mitte { align-items: stretch; }
+    #ez-gespraech.wahl .kasten { display: flex; flex-direction: column; } #ez-gespraech.wahl .antworten { position: relative; flex: 1; min-height: 0; overflow: hidden; align-content: start; }
+    #ez-gespraech .antworten button[hidden], #ez-gespraech .mehr[hidden] { display: none; } #ez-gespraech.wahl .titel { margin: 0 0 4px; flex: 0 0 auto; }
+    #ez-gespraech .antworten button.eng { padding: 3px 8px; font-size: 12px; line-height: 1.2; } #ez-gespraech .antworten button.enger { padding: 2px 6px; font-size: 11px; line-height: 1.15; gap: 5px; } /* eine Antwort, die allein nicht ins Fenster passt: kleiner, nie abgeschnitten */
+    #ez-gespraech .mehr { border: 0; background: none; padding: 0; color: #c99a3c; font: 600 11.5px Cinzel, Georgia, serif; letter-spacing: .05em; cursor: pointer; } #ez-gespraech .mehr::after { content: " ▸"; } #ez-gespraech .mehr:hover { color: #ffe08a; }
+    #ez-gespraech.wahl .fuss { margin-top: 3px; flex: 0 0 auto; min-height: 16px; } #ez-gespraech.wahl .fuss .titel { margin: 0 auto 0 0; font-size: 11.5px; } /* Titel in der Fußzeile: mehr Platz für die Antworten */
     #ez-gespraech .name { color: #ffd36a; font: 600 14px Cinzel, Georgia, serif; letter-spacing: .04em; } #ez-gespraech.ich .name { color: #cdb98a; }
     #ez-gespraech .text { color: #f3e3b5; font: 14px/1.4 Inter, sans-serif; max-width: none; }
     #ez-gespraech .weiter { color: #c99a3c; font: 600 11.5px Cinzel, Georgia, serif; letter-spacing: .05em; } #ez-gespraech .weiter::after { content: " ▸"; } #ez-gespraech:hover .weiter { color: #ffe08a; text-shadow: none; }
@@ -1091,7 +1125,7 @@
     .tafel.bald .bald-zeichen { display: grid; place-items: center; margin: 18px auto 6px; width: 84px; height: 84px; border-radius: 50%; color: #f0d48a; background: radial-gradient(circle at 50% 35%, #3a2b18, #140e08 70%); border: 2px solid #b08a3c; }
     .tafel.bald .bald-zeichen svg { width: 46px; height: 46px; } .tafel.bald { text-align: center; }
     #ez-kampfart .kurz { display: none; font-style: normal; }
-    /* 3D-Welt: Solo/Multi/Sicher klein unten rechts in der Ecke (wie in OSRS) */
+    /* 3D-Welt: Solo/Multi/Sicher klein unten rechts in der Ecke */
     body.welt3d #ez-kampfart, body.welt3d #ez-kartenrahmen.rund-an #ez-kampfart { display: flex !important; position: fixed; z-index: 6; left: auto; top: auto; right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom));
       width: auto; height: auto; margin: 0; padding: 5px 12px 5px 8px; gap: 6px; border-radius: 10px; background: rgba(19,14,9,.78); border: 1px solid #b08a3c; box-shadow: 0 2px 8px rgba(0,0,0,.5); font: 700 12px Cinzel, Georgia, serif; pointer-events: auto; }
     body.welt3d #ez-kampfart::before, body.welt3d #ez-kampfart::after { display: none; }
@@ -1143,13 +1177,13 @@
     @media (min-height: 700px) { .seitentab.tab-stil .stile.pergament .stil { padding: 9px 10px; } .seitentab.tab-stil .stile.pergament .stil b { font-size: 15px; } .seitentab.tab-stil .kipp small { display: block; } }
       /* ===== Rechte Leiste und Werte-Balken (25.11.2026) ===== */
     #ez-leiste-r { display: none; }
-    /* Wunsch des Nutzers (01.12., Vorbild OSRS): beide Leisten rechts, kleiner; die linke Leiste ohne Rahmen-Abstand zur rechten */
+    /* Wunsch des Nutzers (01.12.: beide Leisten rechts, kleiner; die linke Leiste ohne Rahmen-Abstand zur rechten */
     body.welt3d.hud-rechts #ez-leiste, body.welt3d.hud-rechts #ez-leiste-r { padding: 6px 5px; border-radius: 12px; }
     /* Fächer quadratisch und gleichmäßig (Wunsch des Nutzers 01.12.): Zeilen nach dem Inhalt, nicht gestreckt */
     body.hud-rechts .seitentab .traster { grid-template-rows: none; grid-auto-rows: auto; align-content: start; flex: none; } body.hud-rechts .tab-rucksack .tinhalt { container-type: size; } body.hud-rechts .tab-rucksack .traster { --rz: min(calc((100cqw - 15px) / 4), calc((100cqh - 44px - 25px) / 6)); grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: var(--rz); gap: 5px; flex: none; overflow: visible; } body.hud-rechts .tab-rucksack .traster .ifeld { aspect-ratio: auto; width: auto; height: auto; } /* Fächer füllen die ganze Breite (Wunsch des Nutzers 01.12.), Höhe aus dem Platz */ /* 4 × 6 große Fächer (Wunsch des Nutzers), bei wenig Höhe scrollt es */
-    /* Skills im schmalen Seitenfenster rechts: 3 Spalten wie OSRS, oben ausgerichtet, große Kacheln */
+    /* Skills im schmalen Seitenfenster rechts: 3 Spalten, oben ausgerichtet, große Kacheln */
     body.hud-rechts .seitentab .sraster { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; align-content: start; flex: none; overflow-y: auto; } body.hud-rechts .seitentab .sraster .skachel { aspect-ratio: 1.7; height: auto; display: flex; align-items: center; justify-content: center; gap: 4%; padding: 0 5% 3px; }
-    body.hud-rechts .seitentab .sraster .skachel img { width: auto; height: 82%; aspect-ratio: 1; flex: none; } /* Symbol links, Level rechts – beide mittig auf einer Linie (Wunsch des Nutzers, wie OSRS) */
+    body.hud-rechts .seitentab .sraster .skachel img { width: auto; height: 82%; aspect-ratio: 1; flex: none; } /* Symbol links, Level rechts – beide mittig auf einer Linie (Wunsch des Nutzers) */
     body.hud-rechts .seitentab .sraster .skachel em { position: relative; right: auto; bottom: auto; min-width: 1.4em; text-align: center; font-size: 16px; } body.hud-rechts .seitentab .sraster { flex: 1; min-height: 0; } body.hud-rechts .seitentab .sfuss.leer { grid-template-columns: 1fr; } body.hud-rechts .seitentab .sfuss.leer small { text-align: left; margin-top: 0; }
     body.hud-rechts .tab-quests .qreiter button { white-space: nowrap; font-size: 11px; letter-spacing: 0; padding: 4px 3px; } /* „Abgeschlossen 1“ in einer Zeile */
     body.hud-rechts .tab-rucksack.handel .traster { --rz: min(calc((100cqw - 15px) / 4), calc((100cqh - 44px - 25px - 36px) / 6)); } /* Handel: Platz für die Hinweiszeile */
@@ -1204,6 +1238,58 @@
       background: radial-gradient(circle at 35% 35%, #ffb0a0, #c0281a 55%, #5a0a06); border: 1.5px solid #e8c46a; box-shadow: 0 0 0 1px #000, 0 0 6px rgba(255,80,50,.6); }
     body.welt3d #ez-kartenrahmen .ez-werte .lauf .stein { width: 8px; height: 8px; bottom: -5px; background: radial-gradient(circle at 35% 35%, #fff4b0, #d8a820 55%, #6a4a06); box-shadow: 0 0 0 1px #000, 0 0 6px rgba(255,210,70,.6); }
     body.welt3d #ez-kartenrahmen .ez-werte .zahl { position: absolute; left: 0; right: 0; bottom: 9px; z-index: 1; text-align: center; font: 800 11px Cinzel, Georgia, serif; color: #fff4e0; text-shadow: 0 0 2px #000, 0 0 3px #000, 0 1px 2px #000; }
+    /* Kein Markieren im Spiel (Fehlermeldung 09.12.): langes Drücken oder Ziehen (Bank, Rucksack, Laden, Handel, Dialog, Menüs …) markierte Text. Überall aus – außer Eingabefelder und der Gruppen-Code zum Abschreiben. Auch keine Lupe/Kontextmenü beim langen Drücken (iPhone) und keine Geisterbilder beim Ziehen von Bildern. */
+    html, body, #ez-konto, #ez-konto *, #ez-wahl, #ez-wahl *, #ez-gespraech, #ez-gespraech *, .ez-chat, .ez-chat *, .seitentab, .seitentab *, #ez-herstellen, #ez-herstellen * { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; }
+    input, textarea, select, [contenteditable="true"], #ez-konto input, #ez-konto textarea, #ez-konto select, #ez-wahl input, .ez-chat input, #ez-herstellen input, #ez-konto .tafel.gruppe .code { -webkit-user-select: text !important; user-select: text !important; -webkit-touch-callout: default !important; }
+    img, svg, canvas, a { -webkit-user-drag: none; -webkit-touch-callout: none; }
+    /* ===== Leder-Look (Test, 09.12.): nur mit body.leder (Einstellungen „Leder-Look (Test)“ oder ?leder=1), Standard aus. Ändert nur Farbe, Textur und Schatten – keine Abmessungen. ===== */
+    body.leder { --leder: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='l' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='3' seed='7' result='n'/><feDiffuseLighting in='n' lighting-color='%23d9a566' surfaceScale='2.4'><feDistantLight azimuth='235' elevation='58'/></feDiffuseLighting><feComponentTransfer><feFuncR type='linear' slope='.66'/><feFuncG type='linear' slope='.5'/><feFuncB type='linear' slope='.36'/></feComponentTransfer></filter><rect width='160' height='160' filter='url(%23l)'/></svg>"); --naht: #ecd08e; --rand: #1c120a; --messing: #c9a24a; }
+    body.welt3d.leder #ez-leiste button.mitbild, body.welt3d.leder #ez-leiste-r button.mitbild { background: var(--leder), #6b4a2b !important; background-size: 120px, auto !important; border-radius: 50% !important; border: 0 !important; overflow: visible; box-shadow: 0 0 0 2px var(--rand), 0 0 0 4px #4a2f18, 0 4px 6px 2px rgba(0,0,0,.55), inset 0 -4px 6px rgba(0,0,0,.45), inset 0 3px 3px rgba(255,220,160,.25) !important; outline: 2px dashed var(--naht); outline-offset: -5px; }
+    body.welt3d.leder #ez-leiste button.mitbild img, body.welt3d.leder #ez-leiste-r button.mitbild img { width: 96% !important; height: 96% !important; filter: drop-shadow(1px 0 0 #1c120a) drop-shadow(-1px 0 0 #1c120a) drop-shadow(0 1px 0 #1c120a) drop-shadow(0 -1px 0 #1c120a) drop-shadow(0 2px 2px rgba(0,0,0,.6)) !important; }
+    body.welt3d.leder #ez-leiste button.mitbild:hover, body.welt3d.leder #ez-leiste-r button.mitbild:hover { box-shadow: 0 0 0 2px var(--rand), 0 0 0 4px var(--messing), 0 0 10px 3px rgba(240,200,120,.5), inset 0 -4px 6px rgba(0,0,0,.45) !important; }
+    body.leder .seitentab, body.leder .tafel, body.leder #ez-gespraech .kasten { background: linear-gradient(rgba(0,0,0,.12), rgba(0,0,0,.4)), var(--leder), #5e4125 !important; background-size: auto, 150px, auto !important; clip-path: none !important; border-color: var(--rand) !important; border-radius: 14px !important; box-shadow: 0 0 0 2px var(--rand), 0 0 0 5px #4a2f18, 0 0 0 7px var(--rand), 0 8px 14px 4px rgba(0,0,0,.55), inset 0 3px 4px rgba(255,220,160,.2) !important; outline: 2px dashed var(--naht); outline-offset: -8px; }
+    body.leder .seitentab i.ecke, body.leder .tafel i.ecke { width: 11px !important; height: 11px !important; border-radius: 50% !important; background: radial-gradient(circle at 35% 30%, #ffe9a8, #c9a24a 55%, #6a4c14) !important; border: 1px solid #1c120a !important; box-shadow: 0 1px 2px rgba(0,0,0,.6) !important; clip-path: none !important; }
+    body.leder .seitentab .zier, body.leder .tafel .zier { background: none !important; border-top: 2px dotted rgba(236,208,142,.5) !important; height: 0 !important; }
+    body.leder .seitentab h2, body.leder .tafel h2, body.leder .seitentab .kopf b { color: #f6e2b0 !important; text-shadow: 0 2px 0 #1c120a, 0 0 6px rgba(0,0,0,.5); letter-spacing: .06em; }
+    body.leder .seitentab .ifeld, body.leder .seitentab .tfeld, body.leder .seitentab .skachel, body.leder .tafel .ifeld, body.leder .tafel .bfeld, body.leder .tafel .lfeld { background: rgba(28,14,6,.55) !important; border-color: #2f1c0e !important; border-radius: 7px !important; clip-path: none !important; box-shadow: inset 0 3px 5px rgba(0,0,0,.7), 0 1px 0 rgba(255,220,160,.18) !important; }
+    body.leder .seitentab .ifeld.voll, body.leder .tafel .ifeld.voll { border-color: var(--messing) !important; }
+    body.leder .seitentab .schliessen, body.leder .seitentab .x, body.leder .tafel .schliessen { background: #8a2f22 !important; border-color: var(--rand) !important; border-radius: 50% !important; box-shadow: inset 0 2px 2px rgba(255,160,130,.5), 0 2px 3px rgba(0,0,0,.6) !important; }
+    body.leder .ez-chat { border-radius: 14px; background: rgba(40,24,12,.16) !important; box-shadow: 0 0 0 2px var(--rand), 0 0 0 4px rgba(90,58,30,.7), 0 0 0 6px var(--rand), 0 6px 12px 2px rgba(0,0,0,.35) !important; outline: 2px dashed rgba(236,208,142,.6); outline-offset: -6px; }
+    body.leder .ez-chat .reiter button { background: rgba(74,47,24,.55) !important; color: #f3e1b8 !important; border: 1px solid rgba(28,18,10,.9) !important; border-radius: 8px 8px 0 0 !important; box-shadow: inset 0 2px 2px rgba(255,220,160,.2); }
+    body.leder .ez-chat .reiter button.an { background: rgba(138,99,34,.75) !important; color: #fff3c8 !important; }
+    body.leder .ez-chat .liste { background: linear-gradient(rgba(30,18,8,.36), rgba(30,18,8,.24)) !important; color: #fbf1d8 !important; border: 1px solid rgba(28,18,10,.7) !important; border-radius: 6px !important; box-shadow: inset 0 3px 5px rgba(0,0,0,.3); }
+    body.leder .ez-chat .liste p, body.leder .ez-chat .liste b, body.leder .ez-chat .liste time { color: #fbf1d8 !important; }
+    body.leder .ez-chat .eingabe input, body.leder .ez-chat .eingabe select, body.leder .ez-chat .eingabe button { background: rgba(28,16,8,.55) !important; border: 1px solid rgba(28,18,10,.9) !important; color: #f3e1b8 !important; border-radius: 6px !important; }
+    body.leder .ez-werte .bal .rinne { background: #1a0d06 !important; border-radius: 9px !important; box-shadow: 0 0 0 2px var(--rand), 0 0 0 5px var(--messing), 0 0 0 7px var(--rand), inset 0 0 8px #000, 0 3px 6px 3px rgba(0,0,0,.5) !important; overflow: hidden; }
+    body.leder .ez-werte .bal .fuell { background: linear-gradient(90deg, rgba(255,255,255,.5), rgba(255,255,255,0) 38%, rgba(0,0,0,.28)), linear-gradient(#e8503c, #8a1a12) !important; border-radius: 7px !important; box-shadow: inset 0 3px 3px rgba(255,255,255,.4) !important; }
+    body.leder .ez-werte .bal.lauf .fuell { background: linear-gradient(90deg, rgba(255,255,255,.5), rgba(255,255,255,0) 38%, rgba(0,0,0,.28)), linear-gradient(#f4c850, #9a6a14) !important; }
+    body.leder .ez-werte .medaille { background: radial-gradient(circle at 35% 30%, #ffe9a8, #c9a24a 55%, #6a4c14) !important; border: 2px solid var(--rand) !important; border-radius: 50% !important; box-shadow: 0 2px 3px rgba(0,0,0,.6), 0 0 0 2px #4a2f18 !important; }
+    body.leder #ez-kartenrahmen.rund-an .ring { background: linear-gradient(rgba(0,0,0,.1), rgba(0,0,0,.4)), var(--leder), #6b4a2b !important; background-size: auto, 150px, auto !important; -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - .1 * var(--m) - 1px), #000 calc(100% - .1 * var(--m)), #000 calc(100% - 1.5px), transparent 100%) !important; mask: radial-gradient(circle closest-side, transparent calc(100% - .1 * var(--m) - 1px), #000 calc(100% - .1 * var(--m)), #000 calc(100% - 1.5px), transparent 100%) !important; filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000) drop-shadow(0 3px 4px rgba(0,0,0,.55)) !important; }
+    body.leder #ez-kartenrahmen.rund-an .rund { box-shadow: 0 0 0 3px var(--messing), 0 0 0 5px var(--rand), 0 8px 18px rgba(0,0,0,.65), inset 0 0 14px rgba(0,0,0,.6) !important; }
+    body.leder #ez-kartenrahmen .nord { background: radial-gradient(circle at 35% 30%, #ffe9a8, #c9a24a 55%, #6a4c14) !important; color: #2a170a !important; border: 2px solid var(--rand) !important; box-shadow: 0 2px 3px rgba(0,0,0,.6) !important; }
+    /* freigestellte Leistensymbole (ohne Goldring) */
+    body.leder img[src*="/echtzeit/leiste/"][src$="/ausruestung.webp"] { content: url("../img/echtzeit/leiste-frei/ausruestung.webp"); }
+    body.leder img[src*="/echtzeit/leiste/"][src$="/einstellungen.webp"] { content: url("../img/echtzeit/leiste-frei/einstellungen.webp"); }
+    body.leder img[src*="/echtzeit/leiste/"][src$="/jagd.webp"] { content: url("../img/echtzeit/leiste-frei/jagd.webp"); }
+    body.leder img[src*="/echtzeit/leiste/"][src$="/karte.webp"] { content: url("../img/echtzeit/leiste-frei/karte.webp"); }
+    body.leder img[src*="/echtzeit/leiste/"][src$="/quests.webp"] { content: url("../img/echtzeit/leiste-frei/quests.webp"); }
+    body.leder img[src*="/echtzeit/leiste/"][src$="/rucksack.webp"] { content: url("../img/echtzeit/leiste-frei/rucksack.webp"); }
+    body.leder img[src*="/echtzeit/leiste/"][src$="/sammelbuch.webp"] { content: url("../img/echtzeit/leiste-frei/sammelbuch.webp"); }
+    body.leder img[src*="/echtzeit/leiste/"][src$="/skills.webp"] { content: url("../img/echtzeit/leiste-frei/skills.webp"); }
+    body.leder img[src*="/echtzeit/leiste/"][src$="/spieler.webp"] { content: url("../img/echtzeit/leiste-frei/spieler.webp"); }
+    body.leder img[src*="/echtzeit/leiste/"][src$="/sprint.webp"] { content: url("../img/echtzeit/leiste-frei/sprint.webp"); }
+    body.leder img[src*="/echtzeit/leiste/"][src$="/stil.webp"] { content: url("../img/echtzeit/leiste-frei/stil.webp"); }
+    body.leder img[src*="/echtzeit/leiste/"][src$="/teleport.webp"] { content: url("../img/echtzeit/leiste-frei/teleport.webp"); }
+    /* Laden/Handel/Bank: Fenster links, der normale Rucksack rechts daneben (rucksackUebernehmen); die übrigen Leistensymbole ruhen (09.12., Wunsch des Nutzers) */
+    #ez-konto.mitrucksack { background: transparent !important; pointer-events: none; place-items: center start; }
+    #ez-konto.mitrucksack > .tafel { pointer-events: auto; }
+    body.rucksack-gesperrt #ez-leiste button:not([data-l="rucksack"]), body.rucksack-gesperrt #ez-leiste-r button:not([data-l="rucksack"]) { opacity: .32; pointer-events: none; filter: grayscale(.7); }
+    #ez-rucksacktab .ifeld.gewaehlt { outline: 2px solid #ffe08a; outline-offset: -2px; }
+    #ez-konto .tafel.laden .lkoerper { grid-template-columns: minmax(0, 1fr); }
+    #ez-konto .tafel.bank .bkoerper { grid-template-columns: minmax(0, 1fr) !important; }
+    /* das Fenster darf den Rucksack rechts nie überdecken: Breite = Bildschirm − Rucksack (--rs, von laden.ts/bank.ts gesetzt), im Maß der Oberfläche (zoom --uz) */
+    #ez-konto.mitrucksack > .tafel { width: min(620px, calc((100vw - var(--rs, 0px) - 22px) / var(--uz, 1))) !important; max-width: calc((100vw - var(--rs, 0px) - 22px) / var(--uz, 1)) !important; box-sizing: border-box; }
+    #ez-konto.mitrucksack > .tafel.bank { width: min(760px, calc((100vw - var(--rs, 0px) - 22px) / var(--uz, 1))) !important; }
   </style>
   <a id="ez-heim" href="../" title="Zur Startseite von Mythara">← Mythara <span>Splitterlande · Beta</span></a>
   <div class="ez-kasten" id="ez-dorf-titel">Die Stadt</div><div class="ez-kasten" id="ez-dorf-hilfe"></div><button type="button" id="ez-dorf-knopf" hidden></button>
@@ -1225,6 +1311,6 @@
      dann gleich dorthin, ohne vorher spiel.js (über 4 MB) zu laden und zu starten. Dieselben Bedingungen wie in main.ts; Testaufrufe (?server, ?los) laden wie bisher */
     (function () { var weg = false; try { var q = new URLSearchParams(location.search); weg = !q.has("server") && !q.has("los") && Boolean(window.supabase && window.MR_MULTIPLAYER_CONFIG) && sessionStorage.getItem("ez__lager") !== "1"; } catch (e) { weg = false; }
       if (weg) { location.replace("willkommen.html" + (location.search ? "?weiter=" + encodeURIComponent(location.search) : "")); return; }
-      var s = document.createElement("script"); s.src = "spiel.js?v=mx6riibs"; s.async = false; document.body.appendChild(s); })();</script>
+      var s = document.createElement("script"); s.src = "spiel.js?v=mxggaoj4"; s.async = false; document.body.appendChild(s); })();</script>
 </body>
 </html>

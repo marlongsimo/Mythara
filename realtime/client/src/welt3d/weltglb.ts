@@ -17,7 +17,7 @@ const HANDY = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)
  *  mitten im Lauf übersetzt werden, und teurere Lichtrechnung. Die übrige Welt rechnet mit Lambert; die Modelle bekommen dasselbe (Farbe, Bild, Vertexfarben bleiben),
  *  gleiche Materialien werden geteilt. */
 const lamberts = new Map<string, THREE.MeshLambertMaterial>();
-function lambert(q: THREE.Material, m: THREE.Mesh): THREE.Material {
+export function lambert(q: THREE.Material, m: THREE.Mesh): THREE.Material {
   const s = q as THREE.MeshStandardMaterial; if (!s || !(s as { isMeshStandardMaterial?: boolean }).isMeshStandardMaterial) return q;
   const vc = Boolean(m.geometry && m.geometry.getAttribute("color")), k = [s.color.getHexString(), s.map ? s.map.uuid : "", vc ? 1 : 0, s.transparent ? s.opacity : 1, s.alphaTest, s.side].join("|");
   let l = lamberts.get(k); if (!l) { l = new THREE.MeshLambertMaterial({ color: s.color.clone(), map: s.map, vertexColors: vc, transparent: s.transparent, opacity: s.opacity, alphaTest: s.alphaTest, side: s.side }); l.name = s.name; lamberts.set(k, l); }

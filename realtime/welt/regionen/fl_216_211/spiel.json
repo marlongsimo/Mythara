@@ -393,8 +393,8 @@
   {
    "id": "ko_309_l",
    "art": "lesen",
-   "x": 269.93,
-   "y": 311.39,
+   "x": 271.75,
+   "y": 309.54,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -404,8 +404,8 @@
   {
    "id": "ko_313_l",
    "art": "lesen",
-   "x": 39.34,
-   "y": 124.82,
+   "x": 36.0,
+   "y": 121.8,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -448,8 +448,8 @@
   {
    "id": "ko_327_l",
    "art": "lesen",
-   "x": 226.91,
-   "y": 108.59,
+   "x": 226.0,
+   "y": 109.2,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -690,8 +690,8 @@
   {
    "id": "ko_387_l",
    "art": "lesen",
-   "x": 138.0,
-   "y": 358.8,
+   "x": 138.82,
+   "y": 357.55,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -811,6 +811,8 @@
   {
    "id": "splitterstein_glutbrunn",
    "art": "lesen",
+   "objekt": "splitterstein_glutbrunn",
+   "ausbau": "etappe1",
    "x": 181.5,
    "y": 181.1,
    "radius": 1.8,
@@ -824,6 +826,7 @@
   {
    "id": "jagdtafel_glutbrunn",
    "art": "lesen",
+   "objekt": "jagdtafel_glutbrunn",
    "x": 242.5,
    "y": 205.7,
    "radius": 1.8,

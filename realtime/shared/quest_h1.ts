@@ -1,7 +1,7 @@
 /*
  * Riftmere – Quest H1 „Über den Pass“ (Phase 11, Hochlande, Einstieg), Daten für den Quest-Baukasten (shared/questbau.ts).
  * Grundlage: doku/konzepte/phase-11.md (Block H, freigegeben 27.11., #161). Nach Block E (E4): Wigand Fels auf der Burg Grauwacht: Seit Wochen kommen keine Erzwagen mehr aus Steinhag.
- * QUER: Merit Stahl in Graufurt wartet auf das Erz für ihre Schmiede. Über die Brücke zur Furt (Wache Odo) nach Steinhag zur Bergvögtin Hilde Erzgrund;
+ * QUER: Merit Stahl in Graufurt wartet auf das Erz für ihre Schmiede. Über die Brücke zur Furt (Wache Ewald) nach Steinhag zur Bergvögtin Hilde Erzgrund;
  * am Hochpass die Bergtrolle vertreiben (Wächter Ansgar), auf der Hohen Alm Sennerin Afra Bescheid geben. Abgabe bei Hilde.
  * Lohn: Stärke und Defense je 1.500 XP, 500 Splitter, 1 Questpunkt; Wegstein-Ziel Steinhag (shared/wegstein.ts, STEINHAG_QUEST), die Läden in Steinhag
  * (Integration: laeden.ts „wenn“), Schalter erzwagen_steinhag (die Erzwagen fahren wieder, Reisende auf der Straße, #118).
@@ -15,7 +15,7 @@ export const H1 = H_QUESTS.h1;
 const E4 = "grauwacht_grab_des_hauptmanns"; /* Wigand bietet vorher E4 an (figurQuest: die erste angebotene Quest spricht) */
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
 const BOTEN = ["ansgar", "afra"];
-const HILFE = ["Die Brücke zur Furt, östlich der Burg. Odo hält dort Wache, er kennt den Weg.",
+const HILFE = ["Die Brücke zur Furt, östlich der Burg. Ewald hält dort Wache, er kennt den Weg.",
   "Drüben liegt Steinhag, die Bergstadt am See. Die Bergvögtin heißt Hilde Erzgrund. Frag sie, warum die Wagen nicht mehr kommen.",
   "Und geh vorher bei Merit in Graufurt vorbei. Sie wartet auf das Erz mehr als ich."];
 
@@ -34,8 +34,8 @@ export const QUEST_H1: QuestDef = {
   schritte: [
     { id: "merit", text: "Merit Stahl in Graufurt nach dem Erz fragen", ereignis: { art: "antwort" }, bei: "merit",
       log: "Wigand sagt, Merit Stahl in Graufurt warte auf das Erz aus Steinhag mehr als er. Frag sie, was sie braucht." },
-    { id: "furtwache", text: "Mit Odo an der Brücke zur Furt reden", ereignis: { art: "antwort" }, bei: "furtwache",
-      log: "Östlich der Burg führt die Brücke zur Furt in die Hochlande. Wache Odo steht dort und kennt den Weg." },
+    { id: "furtwache", text: "Mit Ewald an der Brücke zur Furt reden", ereignis: { art: "antwort" }, bei: "furtwache",
+      log: "Östlich der Burg führt die Brücke zur Furt in die Hochlande. Wache Ewald steht dort und kennt den Weg." },
     { id: "bergvoegtin", text: "Die Bergvögtin in Steinhag sprechen", ereignis: { art: "antwort" }, nach: ["furtwache"], bei: "bergvoegtin", wo: STEINHAG,
       log: "Hinter der Furt liegt Steinhag, die Bergstadt am See. Frag die Bergvögtin Hilde Erzgrund, warum die Erzwagen nicht mehr fahren." },
     { id: "trolle", text: "Zwei Bergtrolle am Hochpass vertreiben", ereignis: { art: "erlegen", typ: "bergtroll" }, anzahl: 2, nach: ["bergvoegtin"], wo: PASS_TROLLE,
@@ -46,7 +46,7 @@ export const QUEST_H1: QuestDef = {
       log: "Die Alm liegt südöstlich von Steinhag. Sag Sennerin Afra, dass die Wagen wieder fahren – sie schickt ihren Käse mit." },
   ],
   /* Wigand: Hauptmann, knapp, militärisch, seit E3 wieder mit Leuten. Merit: Hauptfrau, sachlich, rechnet in Wagen und Klingen.
-     Odo: Wache, gutmütig, gelangweilt. Hilde: Bergvögtin, stolz, müde, spricht wie jemand, der Leute im Berg verloren hat.
+     Ewald: Wache, gutmütig, gelangweilt. Hilde: Bergvögtin, stolz, müde, spricht wie jemand, der Leute im Berg verloren hat.
      Ansgar: Passwächter, schweigsam, trockener Humor. Afra: Sennerin, herzlich, laut, Mundart der Alm („Pfiat di“). */
   dialoge: {
     wigand: {
@@ -59,7 +59,7 @@ export const QUEST_H1: QuestDef = {
         { zeilen: ["Über die Furt nach Steinhag. Frag die Bergvögtin."], antworten: ["hilfe", "tschuess"] },
       ],
       optionen: [
-        { id: "annehmen", text: "Ich gehe nach Steinhag. (Quest annehmen)", folge: [{ f: { start: true, zeilen: ["Gut. Die Brücke zur Furt liegt östlich der Burg, Odo steht dort Wache.",
+        { id: "annehmen", text: "Ich gehe nach Steinhag. (Quest annehmen)", folge: [{ f: { start: true, zeilen: ["Gut. Die Brücke zur Furt liegt östlich der Burg, Ewald steht dort Wache.",
           "Drüben liegt Steinhag. Frag die Bergvögtin, was los ist. Und wenn du kannst: mach den Weg frei.", "Ach – Merit in Graufurt wartet auch auf das Erz. Sag ihr, dass du gehst. Sie wird dir etwas mitgeben wollen."] } }] },
         { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Das Eisen läuft uns nicht weg. Die Trolle vielleicht auch nicht."] } }] },
         { id: "hilfe", text: "Wie war das noch?", folge: [{ f: { weiter: true, zeilen: HILFE } }] },
@@ -92,7 +92,7 @@ export const QUEST_H1: QuestDef = {
     },
     bergvoegtin: {
       reden: [
-        { wenn: { ...LAEUFT, offen: ["bergvoegtin"] }, zeilen: ["Ein Fremder aus dem Tal. Von Grauwacht? …Dann lebt die Burg noch.", "Ihr wollt wissen, wo die Wagen bleiben."], antworten: ["wagen_fragen", "tschuess"] },
+        { wenn: { ...LAEUFT, offen: ["bergvoegtin"] }, zeilen: ["Ein Fremder aus dem Tal. Von Grauwacht? …Dann lebt die Burg noch.", "Du willst wissen, wo die Wagen bleiben."], antworten: ["wagen_fragen", "tschuess"] },
         { wenn: { ...LAEUFT, alle: true }, zeilen: ["Brun hat mir schon einen Läufer geschickt. Der Pass ist frei, und Afra schickt ihren Käse mit.", "Setz dich. Du hast dir etwas verdient."], antworten: ["fertig"] },
         { wenn: { ...LAEUFT, offen: ["trolle"] }, zeilen: ["Die Trolle am Hochpass. Zwei sind es mindestens, die Ansgar jeden Tag sieht."], antworten: ["hilfe_hilde", "tschuess"] },
         { wenn: LAEUFT, zeilen: ["Ansgar an der Passwacht, Afra auf der Alm. Erst wenn beide Bescheid wissen, schicke ich die Wagen."], antworten: ["hilfe_hilde", "tschuess"] },

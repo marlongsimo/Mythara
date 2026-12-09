@@ -956,6 +956,8 @@
   {
    "id": "splitterstein_erlengrund",
    "art": "lesen",
+   "objekt": "splitterstein_erlengrund",
+   "ausbau": "etappe1",
    "x": 14.5,
    "y": 254.1,
    "radius": 1.8,
