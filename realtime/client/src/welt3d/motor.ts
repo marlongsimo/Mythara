@@ -103,6 +103,8 @@ export class Welt3D {
   licht = new THREE.DirectionalLight(0xffdcae, 2.9); himmelLicht = new THREE.HemisphereLight(0xc6dcff, 0x5a4a30, 1.1); fackel = new THREE.PointLight(0xffb060, 0, 16, 1.4);
   st = new Map<string, Stueck>(); laedt = new Set<string>(); warte: string[] = []; vorhanden = new Set<string>(); naechsterBlick = 0; private naechsterAnlegen = 0;
   held = { x: 0, z: 0, blick: 1, lauf: 0 }; /** Reisende (Südstraße #126, Erzweg Phase 11) – je Reise angelegt, sobald der Held in die Nähe ihres Weges kommt */ reisende: ReisenderFigur[] | null = null; private reiseDa = new Set<string>(); /** Tiere zur Stimmung (Phase 11), je Platz angelegt */ tiere: TierFigur[] = []; private tierDa = new Set<string>(); pfad: { x: number; z: number }[] = []; tasten: Record<string, boolean> = {};
+  /** kurzes Kamerawackeln: stärke (Weltfelder, ~0,1–0,8), dauer in Sekunden; klingt linear ab */
+  private wackelBis = 0; private wackelDauer = 1; private wackelStaerke = 0; schuettle(staerke: number, dauer: number): void { this.wackelBis = performance.now() + dauer * 1000; this.wackelDauer = dauer * 1000; this.wackelStaerke = staerke; }
   gieren = 0.6; neigen = 0.95; abstand = 26; ziel = new THREE.Vector3(); uhr = new THREE.Clock();
   /** #212 Filmmodus (film.ts, nur Admins): eigene Kamera, Zeitlupe nur in der Darstellung (der Server rechnet unverändert) */ film: FilmKamera | null = null; zeitMal = 1;
   ebene = ""; art = "oberwelt";
@@ -423,7 +425,7 @@ export class Welt3D {
     const y = this.hoehe(H.x, H.z);
     /* Kamera folgt; Nebel bis an den Rand der geladenen Chunks */
     if (!(this.film && this.film.schritt(dt / (this.zeitMal || 1)))) this.ziel.lerp(new THREE.Vector3(H.x, y + 1.1, H.z), this.ziel.lengthSq() ? 0.18 : 1); /* #212: Filmkamera (frei, Fahrt) in echter Zeit */
-    const cp = Math.cos(this.neigen), sp = Math.sin(this.neigen); this.kamera.position.set(this.ziel.x + Math.sin(this.gieren) * cp * this.abstand, this.ziel.y + sp * this.abstand, this.ziel.z + Math.cos(this.gieren) * cp * this.abstand); this.kamera.lookAt(this.ziel);
+    const cp = Math.cos(this.neigen), sp = Math.sin(this.neigen); this.kamera.position.set(this.ziel.x + Math.sin(this.gieren) * cp * this.abstand, this.ziel.y + sp * this.abstand, this.ziel.z + Math.cos(this.gieren) * cp * this.abstand); this.kamera.lookAt(this.ziel); if (this.wackelBis > performance.now()) { const k = (this.wackelBis - performance.now()) / this.wackelDauer, a = this.wackelStaerke * k; this.kamera.position.x += (Math.random() - 0.5) * a; this.kamera.position.y += (Math.random() - 0.5) * a; this.kamera.position.z += (Math.random() - 0.5) * a; } /* Kamerawackeln (Boss-Einschläge), nur Darstellung */
     const hier = this.chunkBei(H.x, H.z); if (hier) this.stimmung(hier.d.ebene, hier.d.art); else this.stimmung(this.ebene || "oberwelt", this.art); const unten = this.art !== "oberwelt" && this.art !== "draussen", fog = this.szene.fog as THREE.Fog;
     const weit = Math.min((RADIUS + 0.4) * C, unten ? 34 + this.abstand : HANDY ? 36 + this.abstand * 1.1 : 60 + this.abstand * 1.8); fog.far = weit; fog.near = unten ? 6 + this.abstand * 0.4 : weit * (HANDY ? 0.6 : 0.45); /* Handy: kürzere Sichtweite (02.12.: 36 statt 42 + Abstand); der Nebel setzt erst spät ein, damit die Farben satt bleiben (Freigabe des Nutzers) */
     if (this.nachNebel) this.nachNebel(dt, fog); /* #186 Wetter: Schneesturm */

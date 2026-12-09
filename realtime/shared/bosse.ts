@@ -171,9 +171,9 @@ for (const D of INSTANZEN) if (QUEST_MILDE[D.id] && !D.questStaerke) D.questStae
    Sandfürst (Glutsande): Schläger, schwach gegen Magie – Sandsturm auf angezeigter Fläche (ausweichen), unter der Hälfte rufen er Karawanenräuber.
    Turmmeister (Grüner Turm, oberste Ebene): Taktiker, schwach gegen Nahkampf – wechselnder Schutz (MONSTER.stile, Stil wechseln) und ein geladener Zauber, den man unterbrechen kann. */
 BOSSE.sandfuerst = { typ: "sandfuerst", art: "schlaeger", phasen: [
-  { ab: 1, ansagen: [{ name: "Sandsturm", sek: 6, felder: "ziel", weite: 2, vorlauf: 2.5, schaden: [11, 17] }] },
+  { ab: 1, ansagen: [{ name: "Sandsturm", bewegung: "sandsturm", sek: 6, felder: "ziel", weite: 2, vorlauf: 2.5, schaden: [11, 17] }] },
   { ab: 0.5, text: "Der Sandfürst stößt ins Horn: „Karawane – zu mir!“", ruf: { art: "karawanenraeuber_saebel", n: 2, weite: 3, text: "Zwei Karawanenräuber stürmen herbei!" },
-    ansagen: [{ name: "Sandsturm", sek: 5, felder: "ziel", weite: 2, vorlauf: 2.5, schaden: [11, 17] }, { name: "Rundumschlag", alle: 4, felder: "rundum", schaden: [9, 15] }] } ] };
+    ansagen: [{ name: "Sandsturm", bewegung: "sandsturm", sek: 5, felder: "ziel", weite: 2, vorlauf: 2.5, schaden: [11, 17] }, { name: "Rundumschlag", alle: 4, felder: "rundum", schaden: [9, 15] }] } ] };
 BOSSE.turmmeister = { typ: "turmmeister", art: "taktiker", phasen: [
   { ab: 1, ansagen: [{ name: "Geladener Zauber", bewegung: "zauber", sek: 9, felder: "ziel", weite: 1, vorlauf: 3, schaden: [10, 16], art: "magie", unterbrechen: 10 }] },
   { ab: 0.5, text: "Der Turmmeister hebt den Stab: „Genug der Lektion. Jetzt die Prüfung.“",
