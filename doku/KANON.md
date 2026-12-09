@@ -700,3 +700,5 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
   - Steingolembogen 1:200
   - Mini-Steinbohrer 1:400
   - jaegerkapuze_legendaer und jaegerwams_legendaer je 1:400
+- **Nachtrag** (Nutzer 09.12., nach Abgleich durch Integration): Legendäre Rüstung bei den Skilling-Bossen 1:480 statt 1:400. Immer-Wurf: stamm_kernbaum 2–4, erz_splittereisen 1–3.
+- **Texte für Etappe 1 am 14.12.** (Nutzer 09.12.): Neuigkeiten-Titel „Die Wacht ruft“, Text und Countdown-Kurztext wie von der Leitstelle vorgeschlagen. Umsetzung: Integration, Zweig claude/etappe1-live.
