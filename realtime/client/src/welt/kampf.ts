@@ -71,6 +71,7 @@ function ohneServerMelden(grund: string): void {
 /** OSRS-Takt: ab diesem Abstand der Zustände (ms) gleiten Figuren linear über einen Tick (bei 20 Zuständen/s bleibt die weiche Annäherung) */
 const TAKT_LINEAR = 150;
 import { gleiten, laeuftNoch } from "./gleiten";
+import { aufAnkerholm } from "../../../shared/ankerholm";
 export class WeltKampf {
   geschosse = new Map<number, { g: Geschoss; x: number; y: number; von: number }>(); schussBeginn = new Map<number, number>();
   netz: Netz | null = null; karteZeit = 0; schildWar = false; z: Zustand | null = null; ichId = 0; bereit = false; vorbei = false; totGemeldet = false; art = "";
@@ -194,7 +195,7 @@ export class WeltKampf {
         const j = performance.now(), zx = this.zone.x0 + ich[4], zy = this.zone.y0 + ich[5], a = this.ichServer, tick = z.tick;
         if (a && tick > a.tick) { const d = (tick - a.tick) / TICK, vx = (zx - a.x) / d, vy = (zy - a.y) / d; this.ichV = Math.hypot(vx, vy) < VORAUS_TEMPO ? { x: vx, y: vy } : { x: 0, y: 0 }; } /* Tempo nach der Server-Zeit (Takt), nicht nach der Ankunft: gebündelt ankommende Nachrichten verfälschen es sonst */
         this.ichServer = { x: zx, y: zy, t: j, tick }; }  if (!this.bereit) { this.bereit = true; const zx = this.zone.x0 + ich[4], zy = this.zone.y0 + ich[5]; if (Math.hypot(zx - this.s.ort.x, zy - this.s.ort.y) > 3) { this.s.ort.x = zx; this.s.ort.y = zy; } } /* nah dran: nicht springen – die Glättung (schritt) führt weich zur Stelle des Servers */
-      if (ich[10] && !this.totGemeldet) { this.totGemeldet = true; this.s.halt(); this.s.gesperrt = true; const t = $("#ez-dorf-hilfe"); t.textContent = "Du bist gefallen – deine Gefährten tragen dich zurück in die Waldmark …"; t.style.display = ""; setTimeout(() => this.gefallen(), 1800); } }
+      if (ich[10] && !this.totGemeldet) { this.totGemeldet = true; this.s.halt(); this.s.gesperrt = true; const t = $("#ez-dorf-hilfe"), insel = aufAnkerholm(this.zone.x0 + ich[4], this.zone.y0 + ich[5]); try { if (insel) sessionStorage.setItem("ez_tod_insel", "1"); else sessionStorage.removeItem("ez_tod_insel"); } catch { /* privat */ } t.textContent = insel ? "Du bist gefallen – Telses Leute tragen dich zurück ans Feuer …" : "Du bist gefallen – deine Gefährten tragen dich zurück in die Waldmark …"; /* Ankerholm: Tod ohne Verlust am Feuer (Hotfix 09.12.) */ t.style.display = ""; setTimeout(() => this.gefallen(), 1800); } }
     this.hud(z); }
   protected neu(id: number, held: boolean, typ: string, team: number, x: number, y: number): Figur { const s = this.s, D = held ? HELDEN[typ] : MONSTER[typ], nA = held ? this.namen.get(id) : undefined, eigen = nA && nA.a ? heldPruefen(nA.a) : null, hoch = held ? HELD_PX : HELD_PX * ((D && (D as { hoehe?: number }).hoehe) || 88) / 96;
     const fu = (D && (D as { fuss?: number[] }).fuss) || [0.5, 0.94], sp = heldenFigur(s, x * FELD_PX, y * FELD_PX, typ, hoch, undefined, eigen).setOrigin(fu[0], fu[1]); sp.setScale(hoch * ((D as { gross?: number }).gross || 1) / sp.height);
