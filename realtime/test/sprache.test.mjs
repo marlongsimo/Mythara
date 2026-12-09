@@ -23,6 +23,8 @@ const FELDER = new Set(["name", "titel", "klasse", "rolle", "text", "beschreibun
 for (const f of dateienUnter(wurzel, ["shared"], /\.ts$/).filter((f) => !/\/(weltzonen|quest_entwuerfe)[^/]*$|\/sprache\/|\/shared\/welt\//.test(f))) {
   for (const [t, x] of sammeln([f], wurzel, f.endsWith("gegenstand_namen.ts") ? { has: () => true } : FELDER)) if (!gefunden.has(t)) gefunden.set(t, x);
 }
+/* Server: Meldungen an Spieler (Chat-System, Kampf, Quests, Tod, Handel …) – der Browser setzt sie über die Muster um */
+for (const f of dateienUnter(wurzel, ["server/src"], /\.ts$/)) for (const [t, x] of sammeln([f], wurzel, new Set(["text", "fehler", "hinweis", "meldung"]))) if (!gefunden.has(t)) gefunden.set(t, x);
 const RE = /(?:\b(?:t|ue|vorlage|uebersetzen)\(\s*|kanal: "system", text: )(["'`])((?:\\.|(?!\1)[^\\])*)\1/g;
 for (const f of dateienUnter(wurzel, ["shared", "server/src", "client/src"], /\.ts$/)) {
   if (f.endsWith("sprache/en.ts") || f.endsWith("sprache/index.ts")) continue;

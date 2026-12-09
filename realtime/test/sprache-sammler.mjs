@@ -23,7 +23,7 @@ function ausHtml(roh, ein) {
 /* Kein Anzeigetext: Shader, Code-Reste, reine Platzhalter */
 function keinText(t) {
   const k = t.replace(/\{\d+\}/g, "").replace(/\s+/g, " ").trim();
-  return !/[A-Za-zÄÖÜäöüß]{3}/.test(k) || /^</.test(t) || /^disabled /.test(t) || /\b(vec[234]|uniform|varying|float|#include|gl_|node werkzeug)\b/.test(t) || /Bilder\/s \{1\}/.test(t) || /^Erstes Bild:/.test(t) || /(totalEmissive|transformed|diffuseColor|#include)|^\.[\w-]+,|^(MYTHARA)$|^(noch keiner|Gerät: \{1\}|Vollbild möglich|nicht möglich: orientation)/.test(t) || /^(voll s-|ifeld voll ez-ziehgeist|i)$/.test(t) || /BEUTE_TABELLE|fehlt in der json|passt nicht aufs Skelett/.test(t);
+  return !/[A-Za-zÄÖÜäöüß]{3}/.test(k) || /^</.test(t) || /^disabled /.test(t) || /\b(vec[234]|uniform|varying|float|#include|gl_|node werkzeug)\b/.test(t) || /Bilder\/s \{1\}/.test(t) || /^Erstes Bild:/.test(t) || /(totalEmissive|transformed|diffuseColor|#include)|^\.[\w-]+,|^(MYTHARA)$|^(noch keiner|Gerät: \{1\}|Vollbild möglich|nicht möglich: orientation)/.test(t) || /^(voll s-|ifeld voll ez-ziehgeist|i)$/.test(t) || /BEUTE_TABELLE|Geheimschlüssel|service_role|^FALSCH: das ist|^(Schlüssel fehlt|Kein JSON|Zeitpunkt fehlt|Nicht erlaubt|Fassung: |– die Admin-Welt)|Migration|eingespielt|Supabase|Render|STAT_|Port \{1\}|Hetzner|SUPABASE|kein gemeinsamer kampf|^go die|Sieg nicht eingetragen|^Update: live|Schritte je Sekunde|fehlt in der json|passt nicht aufs Skelett/.test(t);
 }
 /** Gibt Map<text, Datei> zurück */
 /* lockere Prüfung für Quest-Dateien: fast jedes Textliteral dort ist Anzeigetext (auch kurze Zeilen ohne typische Wörter, Ortszeilen „A · B“) */
@@ -36,7 +36,9 @@ export function sammeln(dateien, wurzel, eigenschaften = null) {
     const ein = (t) => { t = t.trim(); if (t && !keinText(t) && !aus.has(t)) aus.set(t, rel(f)); };
     if (f.endsWith(".html")) { ausHtml(q.replace(/\$\{[^}]*\}/g, ""), ein); continue; }
     const sf = ts.createSourceFile(f, q, ts.ScriptTarget.ES2020, true);
+    if (/server\/src\/wortfilter\.ts$/.test(f)) continue; /* Wortliste, keine Anzeigetexte */
     const besuche = (n) => {
+      if (ts.isCallExpression(n) && /^(console\.\w+|[\w.]+\.close)$/.test(n.expression.getText(sf))) return; /* Logzeilen und Schließgründe sind keine Spielertexte */
       if (ts.isTemplateExpression(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
         let s = "", i = 0; if (ts.isNoSubstitutionTemplateLiteral(n)) s = n.text; else { s = n.head.text; for (const sp of n.templateSpans) { s += "\u0001" + sp.literal.text; } }
         let k = 0; const mitPlatz = s.replace(/\u0001/g, () => "{" + (++k) + "}");
