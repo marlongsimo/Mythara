@@ -19,19 +19,24 @@ let lokal: ((id: string) => Zeile[] | "zu") | null = null;
 export function lokalesGespraech(wer: string, zeilen: Zeile[], antworten: Antwort[], beiWahl: (id: string) => Zeile[] | "zu"): void {
   schliessen(true); npcJetzt = "lokal:" + wer; lokal = beiWahl; schlange = zeilen; wahl = antworten; wartet = false; zeichnen(); }
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+/** Antworten in Seiten (kein Scrollen): wseiten = Indizes der Antworten je Seite, wseite = aktuelle Seite */
+let wseiten: number[][] = [[]], wseite = 0;
+function mehr(): void { wseite = (wseite + 1) % wseiten.length; wahlSeiteZeigen(); }
+function wahlSeiteZeigen(): void { const d = document.getElementById("ez-gespraech"); if (!d) return; const L = d.querySelector<HTMLElement>(".antworten"); if (!L) return;
+  const sicht = new Set(wseiten[wseite] || []); L.querySelectorAll<HTMLElement>("[data-i]").forEach((b) => { b.hidden = !sicht.has(Number(b.dataset.i)); });
+  const m = d.querySelector<HTMLElement>('[data-w="mehr"]'), n = d.querySelector<HTMLElement>(".seiten"); if (m) m.hidden = wseiten.length < 2; if (n) n.textContent = wseiten.length > 1 ? `${wseite + 1}/${wseiten.length}` : ""; }
+/** gemessen im echten Fenster: so viele Antworten je Seite, wie vollständig hineinpassen (eine einzelne zu hohe Antwort bekommt eine Seite für sich in kleinerer Schrift) */
+function wahlPaginieren(): void { const d = document.getElementById("ez-gespraech"), L = d && d.querySelector<HTMLElement>(".antworten"); if (!L) return;
+  const B = [...L.querySelectorAll<HTMLElement>("[data-i]")]; B.forEach((b) => { b.hidden = false; }); const H = L.clientHeight; B.forEach((b) => { b.classList.remove("eng", "enger"); if (b.offsetHeight > H) { b.classList.add("eng"); if (b.offsetHeight > H) b.classList.add("enger"); } }); wseiten = []; let cur: number[] = [], top0 = 0;
+  B.forEach((b, i) => { const unten = b.offsetTop + b.offsetHeight; if (cur.length && unten - top0 > H + 1) { wseiten.push(cur); cur = []; } if (!cur.length) top0 = b.offsetTop; cur.push(i); });
+  if (cur.length) wseiten.push(cur); if (!wseiten.length) wseiten = [[]]; wseite = 0; wahlSeiteZeigen(); }
 const zeigtWahl = () => Boolean(wahl) && schlange.length === 0;
 function kasten(): HTMLElement { let d = document.getElementById("ez-gespraech"); if (d) return d;
   const neu = document.createElement("section"); neu.id = "ez-gespraech"; neu.hidden = true; neu.setAttribute("aria-live", "polite"); document.body.appendChild(neu);
   for (const t of ["pointerdown", "pointerup", "keydown", "keyup", "wheel"]) neu.addEventListener(t, (e) => e.stopPropagation());
-  { /* Wischen scrollt die Antwortliste (die Seite sperrt Wischgesten für die Kamera, deshalb hier selbst); wer gezogen hat, wählt danach nichts */
-    let zug: { id: number; y: number; top: number; weit: number } | null = null, gezogen = false;
-    neu.addEventListener("pointerdown", (e) => { gezogen = false; const l = (e.target as HTMLElement).closest<HTMLElement>(".antworten"); zug = e.pointerType === "mouse" || !l ? null : { id: e.pointerId, y: e.clientY, top: l.scrollTop, weit: 0 }; });
-    neu.addEventListener("pointermove", (e) => { if (!zug || e.pointerId !== zug.id) return; const l = neu.querySelector<HTMLElement>(".antworten"); if (!l) return; const dy = e.clientY - zug.y; zug.weit = Math.max(zug.weit, Math.abs(dy)); if (zug.weit > 6) { gezogen = true; l.scrollTop = zug.top - dy; } });
-    const ende = (e: PointerEvent) => { if (zug && e.pointerId === zug.id) zug = null; }; neu.addEventListener("pointerup", ende); neu.addEventListener("pointercancel", ende);
-    neu.addEventListener("click", (e) => { if (gezogen) { gezogen = false; e.stopPropagation(); e.preventDefault(); } }, true); }
   neu.addEventListener("click", (e) => { e.stopPropagation(); const b = (e.target as HTMLElement).closest<HTMLElement>("[data-a]");
     if (b && b.dataset.a === "__zu") { schliessen(true); return; }
-    if (zeigtWahl()) { if (b) waehlen(b.dataset.a!); return; } weiter(); });
+    if (zeigtWahl()) { if ((e.target as HTMLElement).closest('[data-w="mehr"]')) { mehr(); return; } if (b) waehlen(b.dataset.a!); return; } weiter(); });
   return neu; }
 export function schliessen(melden = false): void { const d = document.getElementById("ez-gespraech"); if (d) { d.hidden = true; d.innerHTML = ""; } if (melden && npcJetzt && !npcJetzt.startsWith("lokal:")) dialogZu(); npcJetzt = ""; schlange = []; wahl = null; wartet = false; lokal = null; }
 /** Mit wem gerade gesprochen wird: Quest-Id (jori, raban …) oder „lokal:Name“ (Händler) */
@@ -60,10 +65,10 @@ function paginieren(t: HTMLElement, text: string): string[] {
 /** die aktuelle Seite und der Hinweis „1/3“ */
 function seiteZeigen(): void { const d = document.getElementById("ez-gespraech"), t = d && d.querySelector<HTMLElement>(".text"), n = d && d.querySelector<HTMLElement>(".seiten"); if (!t) return;
   t.textContent = seiten[seite] || ""; if (n) n.textContent = seiten.length > 1 ? `${seite + 1}/${seiten.length}` : ""; }
-addEventListener("resize", () => { lage(); if (dialogOffen() && !zeigtWahl()) { seitenFuer = null; zeichnen(); } });
+addEventListener("resize", () => { lage(); if (dialogOffen()) { seitenFuer = null; zeichnen(); } });
 function zeichnen(): void {
   const d = kasten(), x = `<button type="button" class="zu" data-a="__zu" aria-label="Gespräch beenden">✕</button>`;
-  if (zeigtWahl()) { d.className = "wahl"; d.innerHTML = `<div class="kasten"><b class="titel">Wähle eine Antwort</b><div class="antworten">${wahl!.map((a, i) => `<button type="button" data-a="${esc(a.id)}"><i>${i + 1}.</i> ${esc(a.text)}</button>`).join("")}</div></div>${x}`; d.hidden = false; lage(); return; }
+  if (zeigtWahl()) { d.className = "wahl"; d.innerHTML = `<div class="kasten"><div class="antworten">${wahl!.map((a, i) => `<button type="button" data-a="${esc(a.id)}" data-i="${i}"><i>${i + 1}.</i> ${esc(a.text)}</button>`).join("")}</div><div class="fuss"><b class="titel">Wähle eine Antwort</b><em class="seiten"></em><button type="button" class="mehr" data-w="mehr" hidden>Mehr</button></div></div>${x}`; d.hidden = false; lage(); wahlPaginieren(); return; }
   const z = schlange[0]; if (!z) { schliessen(); return; }
   const ich = z.wer === "Du"; d.className = ich ? "ich" : "npc";
   d.innerHTML = `<div class="kasten"><span class="rahmen"><img class="bild" alt=""></span><div class="mitte"><b class="name">${esc(ich ? "Du" : z.wer)}</b><p class="text">${esc(z.text)}</p><div class="fuss"><em class="seiten"></em><span class="weiter">${wartet ? "…" : "Weiter"}</span></div></div></div>${x}`;
@@ -81,5 +86,5 @@ function aufnehmen(m: Nachricht): void {
   if (!schlange.length && !wahl) { schliessen(); return; } zeichnen(); }
 addEventListener("ez-dialog", (e) => aufnehmen((e as CustomEvent).detail as Nachricht));
 addEventListener("keydown", (e) => { if (!dialogOffen()) return; if (e.key === "Escape") { schliessen(true); return; }
-  if (zeigtWahl()) { if (/^[1-9]$/.test(e.key) && wahl![Number(e.key) - 1]) waehlen(wahl![Number(e.key) - 1].id); return; }
+  if (zeigtWahl()) { if (/^[1-9]$/.test(e.key) && wahl![Number(e.key) - 1]) waehlen(wahl![Number(e.key) - 1].id); else if ((e.key === " " || e.key === "Enter") && wseiten.length > 1) { e.preventDefault(); mehr(); } return; }
   if (e.key === " " || e.key === "Enter") { e.preventDefault(); weiter(); } });

@@ -1053,7 +1053,11 @@
     #ez-gespraech .text { flex: 1; min-height: 0; overflow: hidden; }
     #ez-gespraech .fuss { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; } #ez-gespraech .fuss .seiten { font: 600 11px Inter, sans-serif; font-style: normal; color: #a9946a; }
     #ez-gespraech.ich .mitte { align-items: stretch; }
-    #ez-gespraech.wahl .kasten { display: flex; flex-direction: column; } #ez-gespraech.wahl .antworten { flex: 1; min-height: 0; overflow-y: auto; align-content: start; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #c99a3c #1c150d; }
+    #ez-gespraech.wahl .kasten { display: flex; flex-direction: column; } #ez-gespraech.wahl .antworten { position: relative; flex: 1; min-height: 0; overflow: hidden; align-content: start; }
+    #ez-gespraech .antworten button[hidden], #ez-gespraech .mehr[hidden] { display: none; } #ez-gespraech.wahl .titel { margin: 0 0 4px; flex: 0 0 auto; }
+    #ez-gespraech .antworten button.eng { padding: 3px 8px; font-size: 12px; line-height: 1.2; } #ez-gespraech .antworten button.enger { padding: 2px 6px; font-size: 11px; line-height: 1.15; gap: 5px; } /* eine Antwort, die allein nicht ins Fenster passt: kleiner, nie abgeschnitten */
+    #ez-gespraech .mehr { border: 0; background: none; padding: 0; color: #c99a3c; font: 600 11.5px Cinzel, Georgia, serif; letter-spacing: .05em; cursor: pointer; } #ez-gespraech .mehr::after { content: " ▸"; } #ez-gespraech .mehr:hover { color: #ffe08a; }
+    #ez-gespraech.wahl .fuss { margin-top: 3px; flex: 0 0 auto; min-height: 16px; } #ez-gespraech.wahl .fuss .titel { margin: 0 auto 0 0; font-size: 11.5px; } /* Titel in der Fußzeile: mehr Platz für die Antworten */
     #ez-gespraech .name { color: #ffd36a; font: 600 14px Cinzel, Georgia, serif; letter-spacing: .04em; } #ez-gespraech.ich .name { color: #cdb98a; }
     #ez-gespraech .text { color: #f3e3b5; font: 14px/1.4 Inter, sans-serif; max-width: none; }
     #ez-gespraech .weiter { color: #c99a3c; font: 600 11.5px Cinzel, Georgia, serif; letter-spacing: .05em; } #ez-gespraech .weiter::after { content: " ▸"; } #ez-gespraech:hover .weiter { color: #ffe08a; text-shadow: none; }
