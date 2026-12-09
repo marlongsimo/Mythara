@@ -20,8 +20,8 @@ console.log("\nZentrale Abfrage");
 check(E.ETAPPE1_AN === false && E.etappenModus(1) === "admin", "ETAPPE1_AN aus, Umgebung ETAPPE1_WELTEN=admin → Modus admin");
 check(E.etappeAn(1, "admin") && !E.etappeAn(1, "beta") && E.etappeIrgendwo(1) && !E.etappeAn(7, "admin"), "etappeAn(1, admin) an, (1, beta) aus; unbekannte Etappe aus");
 check(E.etappeFuer(1, AD) && !E.etappeFuer(1, R1) && E.weltVonKennung(AD) === "admin" && E.weltVonKennung(R1) === "beta", "Server: Welt aus der Kennung (admin:<uuid>)");
-check(JSON.stringify(E.etappenIn("admin")) === "[1]" && JSON.stringify(E.etappenIn("beta")) === "[]", "Nachricht an den Browser: admin [1], Riftmere 1 []");
-{ const m = E.etappenAusUmgebung({ ETAPPE1_WELTEN: "alle", ETAPPE3_WELTEN: "admin", ETAPPE2_WELTEN: "quatsch" }); check(m[1] === "alle" && m[3] === "admin" && m[2] === undefined, "künftige Etappen hängen sich an (ETAPPE3_WELTEN), Unsinn bleibt beim Standard"); }
+check(JSON.stringify(E.etappenIn("admin")) === "[1,2]" && JSON.stringify(E.etappenIn("beta")) === "[]", "Nachricht an den Browser: admin [1,2] (Etappe 2 standardmäßig nur Admin-Welt), Riftmere 1 []");
+{ const m = E.etappenAusUmgebung({ ETAPPE1_WELTEN: "alle", ETAPPE3_WELTEN: "admin", ETAPPE2_WELTEN: "quatsch" }); check(m[1] === "alle" && m[3] === "admin" && m[2] === "admin", "künftige Etappen hängen sich an (ETAPPE3_WELTEN), Unsinn bleibt beim Standard (Etappe 2: admin)"); }
 
 console.log("\nTeil-Schalter je Welt (Server) – Riftmere 1 aus, Admin an");
 for (const [name, fn] of [["Splitternetz", E.splitternetzAn], ["Jagd", E.jagdAn], ["Lagerschein", E.lagerscheinAn]]) check(fn(undefined, "admin") && !fn(undefined, "beta") && fn("an", "beta") && !fn("aus", "admin"), `${name}: Admin an, Riftmere 1 aus; Umgebung an/aus übersteuert für alle Welten`);
