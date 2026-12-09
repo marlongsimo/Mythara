@@ -33,7 +33,7 @@ const warte = (s, fn, ms = 4000) => new Promise((r) => { const t = setTimeout(()
 const sende = (s, m) => s.ws.send(JSON.stringify(m)), schlaf = (ms) => new Promise((r) => setTimeout(r, ms));
 const anzahl = (s, g) => (s.inv.rucksack || []).reduce((n, x) => n + ((typeof x === "string" ? x : x.g) === g ? (typeof x === "string" ? 1 : x.n) : 0), 0);
 const faecher = (s, g) => (s.inv.rucksack || []).filter((x) => (typeof x === "string" ? x : x.g) === g).length;
-const WERKBANK = { x: 6530.5, y: 6426.5 }, AMBOSS = { x: 6470.4, y: 6427.6 }, ESSE = { x: 6467.4, y: 6427.8 }, FLACHS = { id: "flachs_1", x: 6506.5, y: 6412.5 };
+const WERKBANK = { x: 6530.5, y: 6426.5 }, SCHNEIDERTISCH = { x: 6533.5, y: 6426.5 }, AMBOSS = { x: 6470.4, y: 6427.6 }, ESSE = { x: 6467.4, y: 6427.8 }, FLACHS = { id: "flachs_1", x: 6506.5, y: 6412.5 };
 const TA = "tok_anna_" + "x".repeat(30), TB = "tok_ben__" + "x".repeat(30);
 const bei = async (s, b, d = 1.2) => { sende(s, { t: "pos", x: 0, y: 0, wx: b.x + d, wy: b.y }); await schlaf(150); };
 const mach = async (s, rezept, menge = 1) => { s.handwerk = []; sende(s, { t: "handwerk", tat: "start", rezept, menge }); return (await warte(s, (m) => m.t === "handwerk" && (m.tat === "nein" || m.tat === "start"))) || {}; };
@@ -41,11 +41,12 @@ const ende = async (s, ms = 15000) => s.handwerk.find((m) => m.tat === "stop") |
 try {
   await starten({ HANDWERK_GLUT: "0", PFLANZE_FALL: "0" });
   const anna = await spieler(TA, "waldmark"), ben = await spieler(TB, "waldmark"); await warte(anna, (m) => m.t === "inventar"); await warte(ben, (m) => m.t === "inventar");
-  { const b = ben.inv.berufe || {}; check(levelAus(b.handwerk) === 15 && levelAus(b.schmieden) === 15 && (ben.inv.merker || []).includes("schmieden"), `Umstellung: alter Stand Handwerk 15 → Schmieden 15, Handwerk bleibt 15 (${JSON.stringify(b)})`); }
+  { const b = ben.inv.berufe || {}; check(levelAus(b.handwerk) === 15 && levelAus(b.schmieden) === 15 && levelAus(b.holzkunst) === 15 && levelAus(b.schneiderei) === 15 && (ben.inv.merker || []).includes("schmieden") && (ben.inv.merker || []).includes("handwerkteilung"), `Umstellung: alter Stand Handwerk 15 → Schmieden, Holzkunst und Schneiderei 15 (${JSON.stringify(b)})`); }
   check(Array.isArray(anna.pflanzen) && anna.pflanzen.length === 0, "Beim Anmelden: Stand der Pflanzen (alle voll)");
   await bei(anna, WERKBANK, 6); check(/näher/.test((await mach(anna, "bogensehne")).text || ""), "Zu weit weg: „Geh näher an die Werkbank.“");
-  await bei(anna, WERKBANK); check(/Handwerk 10/.test((await mach(anna, "leder_weich")).text || ""), "Weiches Leder mit Level 1: „… brauchst du Handwerk 10.“");
-  await bei(ben, WERKBANK); check(/fehlt/.test((await mach(ben, "garn")).text || ""), "Ohne Hanf: „Dir fehlt: 1 × Hanf.“");
+  await bei(anna, SCHNEIDERTISCH); check(/Schneiderei 10/.test((await mach(anna, "leder_weich")).text || ""), "Weiches Leder mit Level 1 am Schneidertisch: „… brauchst du Schneiderei 10.“");
+  await bei(anna, WERKBANK); check(/näher an den Schneidertisch/.test((await mach(anna, "garn")).text || ""), "Garn gibt es nicht mehr an der Werkbank: „Geh näher an den Schneidertisch.“");
+  await bei(ben, SCHNEIDERTISCH); check(/fehlt/.test((await mach(ben, "garn")).text || ""), "Ohne Hanf: „Dir fehlt: 1 × Hanf.“");
   check((await mach(anna, "gibtsnicht")).text === "Dieses Rezept gibt es nicht.", "Unbekanntes Rezept abgelehnt");
   { const t = await mach(anna, "jagdbogen"); check(t.tat === "nein" && t.text !== "Dieses Rezept gibt es nicht.", `Trainingsbogen: das Rezept gibt es (#221, Werkbank ab Handwerk 1) – hier nur nicht machbar („${t.text}“)`); }
   { const r = await mach(anna, "ritterschwert"); check(r.tat === "nein" && r.text !== "Dieses Rezept gibt es nicht.", `Trainingsschwert gibt es seit A3 am Amboss (Schmieden 1), nicht an der Werkbank („${r.text}“)`); }
@@ -54,7 +55,7 @@ try {
   check(e1 && e1.grund === "zutaten" && fe.length === 2 && fe.every((m) => m.g === "bogensehne" && m.xp === 4), `Zwei Flachs → zwei Bogensehnen (je 4 XP), dann „Zutaten aus“ (${fe.length}, ${e1 && e1.grund})`);
   check(Date.now() - t0 > 1800, `Je Stück 2 Ticks (${Date.now() - t0} ms für zwei)`); await schlaf(200);
   check(anzahl(anna, "flachs") === 0 && faecher(anna, "bogensehne") === 2, `Rucksack: Flachs weg, zwei Bogensehnen in zwei Fächern (stapeln nicht: ${faecher(anna, "bogensehne")})`);
-  await mach(anna, "garn", 4); const e2 = await ende(anna); await schlaf(200);
+  await bei(anna, SCHNEIDERTISCH); await mach(anna, "garn", 4); const e2 = await ende(anna); await schlaf(200);
   check(e2 && e2.grund === "fertig" && anzahl(anna, "garn") === 4 && faecher(anna, "garn") === 1 && anzahl(anna, "hanf") === 0, `Vier Hanf → vier Garn in einem Fach (${anzahl(anna, "garn")} in ${faecher(anna, "garn")})`);
   await mach(anna, "leder_rau"); const e3 = await ende(anna); await schlaf(200);
   check(e3 && e3.grund === "fertig" && anzahl(anna, "leder_rau") === 1 && anzahl(anna, "kuhhaut") === 0 && anzahl(anna, "stamm_eiche") === 1, "Kuhhaut + Eichenstamm → Raues Leder");
@@ -64,7 +65,7 @@ try {
     const r = await mach(anna, "barren_kupfer"); check(r.tat === "nein" && /näher an die Esse/.test(r.text || ""), `Außen ${wo} an der Schmiedewand: die Esse geht nicht durch die Mauer (${r.text || r.tat})`); if (r.tat === "start") { sende(anna, { t: "handwerk", tat: "stop" }); await ende(anna); } }
   await bei(anna, ESSE); const s4 = await mach(anna, "barren_kupfer"); const e4 = s4.tat === "start" ? await ende(anna) : null; await schlaf(200);
   check(e4 && e4.grund === "fertig" && anzahl(anna, "barren_kupfer") === 1 && anzahl(anna, "erz_kupfer") === 0, `An der Esse: Kupfererz + Holz → Kupferbarren (${s4.text || s4.tat})`);
-  const xp1 = anna.inv.berufe && anna.inv.berufe.handwerk; check(xp1 > 16, `Handwerk-XP der Werkbank im Inventar (berufe.handwerk): ${xp1}`);
+  const xp1 = (anna.inv.berufe.holzkunst || 0) + (anna.inv.berufe.schneiderei || 0); check(xp1 > 16 && anna.inv.berufe.holzkunst > 0 && anna.inv.berufe.schneiderei > 0, `XP von Werkbank und Schneidertisch im Inventar (berufe.holzkunst + schneiderei): ${xp1}`);
   { const fe = anna.handwerk.find((m) => m.tat === "fertig"), sch = anna.inv.berufe.schmieden; check(fe && fe.beruf === "schmieden" && sch === fe.xp, `Esse gibt Schmieden-XP, nicht Handwerk (${sch})`); }
   /* Weggehen bricht ab */
   await bei(anna, WERKBANK); const s5 = await mach(anna, "stoff_hanf", 2); await bei(anna, WERKBANK, 8); const w = await ende(anna, 3000); check(w && w.grund === "weg", `Weggegangen: das Herstellen hört auf (${s5.text || s5.tat}, ${w && w.grund})`);
@@ -78,7 +79,7 @@ try {
     const h0 = await warte(anna, (m) => m.t === "pflanze" && (m.tat === "start" || m.tat === "nein")); const h1 = h0 && h0.tat === "start" ? await warte(anna, (m) => m.t === "pflanze" && m.tat === "ernte", 30000) : null;
     check(h1 && h1.g === "flachs", `Heckenhof: Flachs pflücken gibt Flachs (${h0 && (h0.text || h0.tat)})`); sende(anna, { t: "pflanze", tat: "stop" }); }
   await schlaf(1800);
-  const gesp = GESPEICHERT[GESPEICHERT.length - 1]; check(gesp && gesp.p_inventar.berufe && gesp.p_inventar.berufe.handwerk >= xp1, "Die XP sind gespeichert (rpg_held_inventar_setzen, berufe.handwerk)");
+  const gesp = GESPEICHERT[GESPEICHERT.length - 1]; check(gesp && gesp.p_inventar.berufe && (gesp.p_inventar.berufe.holzkunst || 0) + (gesp.p_inventar.berufe.schneiderei || 0) >= xp1, "Die XP sind gespeichert (rpg_held_inventar_setzen, berufe.holzkunst und schneiderei)");
   const gast = await spieler(null, "waldmark"); await schlaf(400); await bei(gast, WERKBANK); check(/Konto/.test((await mach(gast, "bogensehne")).text || ""), "Gast: Handwerk nur mit Konto"); gast.ws.close();
   anna.ws.close(); ben.ws.close(); srv.kill(); await schlaf(400);
   /* Lauf 2: Glut; dazu zwei Eichenstämme und Handwerk 5 für den Bogen in zwei Schritten */
@@ -97,7 +98,7 @@ try {
   await bei(a2, AMBOSS); const hb = await mach(a2, "holzbeil_einfach"); const eh = hb.tat === "start" ? await ende(a2) : null; await schlaf(200);
   check(eh && eh.grund === "fertig" && anzahl(a2, "holzbeil_einfach") === 1 && anzahl(a2, "hammer") === 1 && anzahl(a2, "barren_eisen") === 0, `Amboss mit Hammer: Eisenbarren + Tannenstamm → Holzbeil, der Hammer bleibt (${hb.text || hb.tat})`);
   /* #221: Bogen an der Werkbank in einem Schritt (Stamm + Sehne, volle XP), ohne Messer und ohne Zwischenstufe */
-  const sehnen0 = anzahl(a2, "bogensehne"), xp0 = a2.inv.berufe.handwerk;
+  const sehnen0 = anzahl(a2, "bogensehne"), xp0 = a2.inv.berufe.holzkunst;
   await bei(a2, WERKBANK); const u = await mach(a2, "mondkurzbogen_gewoehnlich"); const eu = u.tat === "start" ? await ende(a2) : null; await schlaf(200);
   const fu = a2.handwerk.find((m) => m.tat === "fertig");
   check(eu && eu.grund === "fertig" && anzahl(a2, "mondkurzbogen_gewoehnlich") === 1 && anzahl(a2, "stamm_tanne") === 0 && anzahl(a2, "bogensehne") === sehnen0 - 1 && anzahl(a2, "ungespannt_mondkurzbogen_gewoehnlich") === 2,
@@ -109,7 +110,7 @@ try {
   const t2 = Date.now(), z = await mach(a2, "mondkurzbogen_gewoehnlich_spannen"); const ez = z.tat === "start" ? await ende(a2) : null; const t3 = Date.now(); await schlaf(200); const fz = a2.handwerk.find((m) => m.tat === "fertig");
   check(z.tat === "start" && z.ms === 2 * 500 && ez && ez.grund === "fertig" && anzahl(a2, "mondkurzbogen_gewoehnlich") === 2 && anzahl(a2, "ungespannt_mondkurzbogen_gewoehnlich") === 1 && anzahl(a2, "bogensehne") === sehnen0 - 2 && t3 - t2 >= 900,
     `Im Rucksack (weit weg von der Werkbank): Bogensehne auf den ungespannten Bogen → Kurzbogen nach ${t3 - t2} ms (${z.text || z.tat}, ${fz && fz.xp} XP)`);
-  check(fu && fz && fu.xp > fz.xp && a2.inv.berufe.handwerk >= xp0 + fu.xp + fz.xp, `XP: Werkbank alles in einem Schritt (${fu && fu.xp}), Spannen nur sein Anteil (${fz && fz.xp})`);
+  check(fu && fz && fu.xp > fz.xp && a2.inv.berufe.holzkunst >= xp0 + fu.xp + fz.xp, `XP: Werkbank alles in einem Schritt (${fu && fu.xp}), Spannen nur sein Anteil (${fz && fz.xp})`);
   /* nur im Stehen: wer beim Spannen losgeht, bricht ab – nichts verbraucht */
   const z2 = await mach(a2, "mondkurzbogen_gewoehnlich_spannen"); await schlaf(300); await bei(a2, WERKBANK, 44); const eb = await ende(a2, 3000); await schlaf(200);
   check(z2.tat === "start" && eb && eb.grund === "bewegt" && anzahl(a2, "ungespannt_mondkurzbogen_gewoehnlich") === 1 && anzahl(a2, "mondkurzbogen_gewoehnlich") === 2,

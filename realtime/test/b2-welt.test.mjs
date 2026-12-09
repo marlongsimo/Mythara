@@ -15,7 +15,7 @@ const MERKER = ["schmieden"], viel = (g, n) => Array.from({ length: n }, () => g
 const HELD = {
   /* Kai: erfüllt die Voraussetzungen, hat alles für die Tafeln, Bänder und das Tau dabei (6 Tannen, 3 Eisenbarren, 4 Garn, Hammer), dazu Angelrute und Würmer */
   [A]: { ...roh(), inventar: { angelegt: { waffe: "trainingsschwert" }, rucksack: ["hammer", "angelrute", { g: "wurm", n: 5 }, ...viel("stamm_tanne", 6), ...viel("barren_eisen", 3), { g: "garn", n: 4 }, { g: "splitter", n: 20 }], v: 2, merker: MERKER,
-    berufe: { holzfaellerei: xpFuer(10), bergbau: xpFuer(10), handwerk: xpFuer(15), schmieden: xpFuer(15) } } },
+    berufe: { holzfaellerei: xpFuer(10), bergbau: xpFuer(10), holzkunst: xpFuer(15), schmieden: xpFuer(15) } } },
   /* Lea: ohne Voraussetzungen */
   [B]: { ...roh(), inventar: { angelegt: { waffe: "trainingsschwert" }, rucksack: [{ g: "splitter", n: 20 }], v: 2, merker: MERKER } } };
 const SETZEN = [], ABSCHLUSS = [], GUTSCHRIFT = [];
@@ -75,7 +75,7 @@ try {
 
   console.log("Vor der Quest");
   await stelle(lea, F("tebbe").x + 1, F("tebbe").y); let d = await rede(lea, "tebbe"); check(d && d.dialog && !d.dialog.antworten.some((a) => a.id === "annehmen"), "Lea (ohne Holz 10, Bergbau 10, Handwerk 15): kein Annehmen");
-  check(/Wehr wieder hält|Tebbes Werkbank/.test(await herstellen(kai, ...SCHUPPEN, "garn")), "Werkbank in Tebbes Schuppen: gesperrt");
+  check(/Wehr wieder hält|Tebbes Werkbank/.test(await herstellen(kai, ...SCHUPPEN, "bogensehne")), "Werkbank in Tebbes Schuppen: gesperrt");
   { const z = FANGSTELLEN.filter((x) => x.grund === "wehrkolk")[0]; await stelle(kai, z.x + 1.2, z.y); kai.fisch = []; sende(kai, { t: "fisch", tat: "start", id: z.id }); const m = await warte(kai, (m) => m.t === "fisch" && (m.tat === "nein" || m.tat === "start")); sende(kai, { t: "fisch", tat: "stop" });
     check(m && (m.tat === "nein" && /Wehr|ruh|weiter|Fische/.test(m.text)), `Wehrkolk vor B2: keine Fische (${m && (m.text || m.tat)})`); }
   check(/leer|Mühle/.test(await (async () => { await stelle(kai, 6433.4, 6680.6); return kaufen(kai, "kornspeicher", "mehl"); })()), "Hanne verkauft noch kein Mehl");
@@ -102,8 +102,8 @@ try {
   check(kai.b[Q.id] === "fertig" && ab && ab.p_punkte === 1 && anzahl(kai, "splitter") >= 320, `B2 fertig: 1 Questpunkt, 300 Splitter (${anzahl(kai, "splitter")})`);
 
   console.log("Nach der Quest");
-  check(await herstellen(kai, ...SCHUPPEN, "garn") !== "?" && !/gesperrt|Wehr wieder hält|näher/.test(await herstellen(kai, ...SCHUPPEN, "garn")), "Werkbank in Tebbes Schuppen: jetzt nutzbar");
-  check(/näher an die Werkbank/.test(await herstellen(kai, 6446.9 - 1.2, 6670.9, "garn")), "Werkbank in Tebbes Schuppen von hinten durch die Rückwand: nicht bedienbar (#57)");
+  check(await herstellen(kai, ...SCHUPPEN, "bogensehne") !== "?" && !/gesperrt|Wehr wieder hält|näher/.test(await herstellen(kai, ...SCHUPPEN, "bogensehne")), "Werkbank in Tebbes Schuppen: jetzt nutzbar");
+  check(/näher an die Werkbank/.test(await herstellen(kai, 6446.9 - 1.2, 6670.9, "bogensehne")), "Werkbank in Tebbes Schuppen von hinten durch die Rückwand: nicht bedienbar (#57)");
   { const z = FANGSTELLEN.filter((x) => x.grund === "wehrkolk").find((x) => !kai.ruht.has(x.id)); await stelle(kai, z.x + 1.2, z.y); kai.fisch = []; sende(kai, { t: "fisch", tat: "start", id: z.id }); const m = await warte(kai, (m) => m.t === "fisch" && (m.tat === "nein" || m.tat === "start")); sende(kai, { t: "fisch", tat: "stop" });
     check(m && (m.tat === "start" || /Fischen 10/.test(m.text || "")), `Wehrkolk nach B2: Fische da (${m && (m.text || m.tat)})`); }
   { const z = FANGSTELLEN.filter((x) => x.grund === "wehrkolk").find((x) => !lea.ruht.has(x.id)); await stelle(lea, z.x + 1.2, z.y); lea.fisch = []; sende(lea, { t: "fisch", tat: "start", id: z.id }); const m = await warte(lea, (m) => m.t === "fisch" && (m.tat === "nein" || m.tat === "start")); sende(lea, { t: "fisch", tat: "stop" });
