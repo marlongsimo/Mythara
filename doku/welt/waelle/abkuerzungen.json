@@ -1,0 +1,257 @@
+[
+ {
+  "id": "wall_grauwacht_1",
+  "ort": "Grauwacht",
+  "art": "schlupf",
+  "von": [
+   6670.5,
+   5701
+  ],
+  "nach": [
+   6670.5,
+   5695
+  ],
+  "radius": 1.5,
+  "stufe": 35,
+  "fussweg_schritte": 62,
+  "luecke": 6
+ },
+ {
+  "id": "wall_grauwacht_2",
+  "ort": "Grauwacht",
+  "art": "schlupf",
+  "von": [
+   6730.5,
+   5801
+  ],
+  "nach": [
+   6730.5,
+   5807
+  ],
+  "radius": 1.5,
+  "stufe": 38,
+  "fussweg_schritte": 56,
+  "luecke": 6
+ },
+ {
+  "id": "wall_kielmund_1",
+  "ort": "Kielmund",
+  "art": "schlupf",
+  "von": [
+   6398.5,
+   7270
+  ],
+  "nach": [
+   6398.5,
+   7264
+  ],
+  "radius": 1.5,
+  "stufe": 25,
+  "fussweg_schritte": 83,
+  "luecke": 6
+ },
+ {
+  "id": "wall_kielmund_2",
+  "ort": "Kielmund",
+  "art": "schlupf",
+  "von": [
+   6497,
+   7350.5
+  ],
+  "nach": [
+   6503,
+   7350.5
+  ],
+  "radius": 1.5,
+  "stufe": 28,
+  "fussweg_schritte": 56,
+  "luecke": 6
+ },
+ {
+  "id": "wall_haferstedt_1",
+  "ort": "Haferstedt",
+  "art": "luecke",
+  "von": [
+   6220.5,
+   6917
+  ],
+  "nach": [
+   6220.5,
+   6911
+  ],
+  "radius": 1.5,
+  "stufe": 20,
+  "fussweg_schritte": 177,
+  "luecke": 6
+ },
+ {
+  "id": "wall_haferstedt_2",
+  "ort": "Haferstedt",
+  "art": "luecke",
+  "von": [
+   6258,
+   6926.5
+  ],
+  "nach": [
+   6264,
+   6926.5
+  ],
+  "radius": 1.5,
+  "stufe": 23,
+  "fussweg_schritte": 106,
+  "luecke": 6
+ },
+ {
+  "id": "wall_haferstedt_3",
+  "ort": "Haferstedt",
+  "art": "luecke",
+  "von": [
+   6172,
+   7022.5
+  ],
+  "nach": [
+   6166,
+   7022.5
+  ],
+  "radius": 1.5,
+  "stufe": 27,
+  "fussweg_schritte": 90,
+  "luecke": 6
+ },
+ {
+  "id": "wall_steinhag_1",
+  "ort": "Steinhag",
+  "art": "schlupf",
+  "von": [
+   6968.5,
+   5947
+  ],
+  "nach": [
+   6968.5,
+   5953
+  ],
+  "radius": 1.5,
+  "stufe": 40,
+  "fussweg_schritte": 100,
+  "luecke": 6
+ },
+ {
+  "id": "wall_steinhag_2",
+  "ort": "Steinhag",
+  "art": "schlupf",
+  "von": [
+   7014.5,
+   5947
+  ],
+  "nach": [
+   7014.5,
+   5953
+  ],
+  "radius": 1.5,
+  "stufe": 43,
+  "fussweg_schritte": 90,
+  "luecke": 6
+ },
+ {
+  "id": "wall_huegelgrund_1",
+  "ort": "Hügelgrund",
+  "art": "luecke",
+  "von": [
+   6175.5,
+   5756
+  ],
+  "nach": [
+   6175.5,
+   5750
+  ],
+  "radius": 1.5,
+  "stufe": 30,
+  "fussweg_schritte": 149,
+  "luecke": 6
+ },
+ {
+  "id": "wall_huegelgrund_2",
+  "ort": "Hügelgrund",
+  "art": "luecke",
+  "von": [
+   6199,
+   5770.5
+  ],
+  "nach": [
+   6205,
+   5770.5
+  ],
+  "radius": 1.5,
+  "stufe": 33,
+  "fussweg_schritte": 86,
+  "luecke": 6
+ },
+ {
+  "id": "wall_rotlehm_1",
+  "ort": "Rotlehm",
+  "art": "schlupf",
+  "von": [
+   6775.5,
+   7294
+  ],
+  "nach": [
+   6775.5,
+   7288
+  ],
+  "radius": 1.5,
+  "stufe": 50,
+  "fussweg_schritte": 101,
+  "luecke": 6
+ },
+ {
+  "id": "wall_weidenhain_1",
+  "ort": "Weidenhain",
+  "art": "luecke",
+  "von": [
+   6481.5,
+   6739
+  ],
+  "nach": [
+   6481.5,
+   6745
+  ],
+  "radius": 1.5,
+  "stufe": 5,
+  "fussweg_schritte": 84,
+  "luecke": 6
+ },
+ {
+  "id": "wall_weidenhain_2",
+  "ort": "Weidenhain",
+  "art": "luecke",
+  "von": [
+   6484.5,
+   6662
+  ],
+  "nach": [
+   6484.5,
+   6656
+  ],
+  "radius": 1.5,
+  "stufe": 8,
+  "fussweg_schritte": 111,
+  "luecke": 6
+ },
+ {
+  "id": "wall_graufurt_1",
+  "ort": "Graufurt",
+  "art": "schlupf",
+  "von": [
+   6687.5,
+   6568
+  ],
+  "nach": [
+   6687.5,
+   6574
+  ],
+  "radius": 1.5,
+  "stufe": 15,
+  "fussweg_schritte": 73,
+  "luecke": 6
+ }
+]

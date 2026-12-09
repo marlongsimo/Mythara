@@ -112,3 +112,10 @@ Leistung: ein Ring von 450 m = 225 Stücke × 50 Dreiecke ≈ 11 000 Dreiecke je
 - Steinhag/Kielmund haben viele Pflasterflächen – die Zahl der Tore (9) wird beim Feinschliff auf die echten Straßen reduziert.
 - Glutbrunn und Rotbucht: Ring muss um Sammelstellen herumgezogen werden.
 - Abkürzungs-Stufen mit Big Update abstimmen.
+
+## Nachtrag 09.12. – Abkürzungen für Big Update (`abkuerzungen.json`)
+15 Stellen mit id, art (schlupf | kletter | luecke), von/nach (begehbare Felder je 3 m innen/außen), Radius 1,5, Lücke 6 Felder, Stufe (1. Stelle = Ortsstufe, weitere +3 bis +5) und Fußweg ohne Abkürzung (Schritte, Dijkstra auf dem Gehraster mit Wall und offenen Toren). Nur Stellen mit ≥ 40 Schritten Ersparnis, ≥ 45 Felder von Questkampforten.
+- **Waldmark: keine Abkürzung** (Tor bleibt das einzige) – ersetzt die zwei Stellen oben.
+- **Glutbrunn, Rotbucht: noch keine Stelle** (Ring wird erst um die Sammelstellen gezogen).
+- Verworfen: Kielmund Süd (Ende nicht begehbar), Steinhag SW (spart 20), Rotlehm Süd (spart 32).
+- Kielmund-Stellen ersetzen Nr. 7 und 8 in Big Updates Liste.
