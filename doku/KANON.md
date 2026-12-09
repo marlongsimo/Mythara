@@ -719,3 +719,5 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Leder-Look** (Nutzer 09.12.): Der Leder-Look der Oberfläche (#325) ist für alle an. Es gibt keinen Schalter in den Einstellungen, sondern einen Server-Schalter `LEDER=an|aus` (Standard an), der für alle gilt.
 - **Handwerk-Teilung live** (Nutzer 09.12.): #339 geht sofort live, zusammen mit Migration 063.
 - **Gaunerei vorbereiten** (Nutzer 09.12.): Big Update baut den Beruf vollständig hinter einem Schalter (zuerst Admin-Welt), mit Figuren, Welt und Quests. Live erst auf das Wort des Nutzers.
+- **Englische Rechtstexte** (Nutzer 09.12.): Impressum und Datenschutz auf Englisch sind nur eine Lesehilfe und tragen oben den Hinweis „The German version prevails“.
+- **Migration 063** (Bestenliste mit Holzkunst und Schneiderei) am 09.12. vom Nutzer eingespielt und von der Leitstelle geprüft.
