@@ -23,5 +23,8 @@
 "Gürtel": "Belt",
 "Beine": "Legs",
 "Nebenhand": "Off hand",
-"Alle": "All"
+"Alle": "All",
+"Nahkampf": "Melee",
+"Fernkampf": "Ranged",
+"Magie": "Magic"
 }
