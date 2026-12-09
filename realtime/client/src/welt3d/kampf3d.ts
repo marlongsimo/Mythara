@@ -20,7 +20,7 @@ import { MONSTER } from "../../../shared/config";
 import { heldPruefen, aussehenSchluessel } from "../../../shared/aussehen";
 import type { KARTEN } from "../../../shared/karten";
 import { Geschosse3D, GeschossArt } from "./geschosse3d";
-import { SpezialFx3D } from "./spezialfx";
+import { SpezialFx3D, ansageInfo, ELEMENT_FARBE } from "./spezialfx";
 
 const HOEHE = 2.0, MODUL: Record<string, string> = { schildwaechter: "held.krieger", bandit_dolch: "gegner.bandit.v003" };
 interface Bild { fl: FigurArt; nm: HTMLElement; lb: HTMLElement; h: number; /** #67 */ id?: number; ar?: ArbeitAnzeige }
@@ -51,10 +51,13 @@ export class WeltKampf3D extends WeltKampf {
       (x, y, von) => { const e = naechste(x, y, von, 2.5); return e ? { x: x0 + e[4], y: y0 + e[5] } : null; });
     this.flug.schritt(dt); if (this.fxMap) this.fxMap.schritt(dt); this.ansageSchritt(); }
   /* Ansagen des Boss-Baukastens: rote Felder am Boden, kräftiger bis zum Schlag, dann weg */
-  private ansagenListe?: { g: THREE.Group; mat: THREE.MeshBasicMaterial; von: number; bis: number }[];
-  protected ansageZeigen(felder: [number, number][], t: number) { const M = this.w.motor, g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: 0xff3a2a, transparent: true, opacity: 0.3, depthWrite: false }), geo = new THREE.PlaneGeometry(0.92, 0.92);
+  private ansagenListe?: { g: THREE.Group; mat: THREE.MeshBasicMaterial; von: number; bis: number }[]; private ansageAkten: { name: string; id: number; felder: [number, number][]; bis: number; fertig?: boolean }[] = [];
+  protected ansageZeigen(felder: [number, number][], t: number, name = "", id = -1) { const M = this.w.motor, g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: ELEMENT_FARBE[ansageInfo(name).el], transparent: true, opacity: 0.3, depthWrite: false }), geo = new THREE.PlaneGeometry(0.92, 0.92);
     geo.rotateX(-Math.PI / 2); for (const [x, y] of felder) { const wx = this.zone.x0 + x, wy = this.zone.y0 + y, m = new THREE.Mesh(geo, mat); m.position.set(wx, M.hoehe(wx, wy) + 0.06, wy); m.renderOrder = 4; g.add(m); }
-    M.szene.add(g); const jetzt = performance.now(); (this.ansagenListe || (this.ansagenListe = [])).push({ g, mat, von: jetzt, bis: jetzt + Math.max(150, t * 1000) }); }
+    M.szene.add(g); const jetzt = performance.now(); (this.ansagenListe || (this.ansagenListe = [])).push({ g, mat, von: jetzt, bis: jetzt + Math.max(150, t * 1000) }); this.ansageAkten = this.ansageAkten.filter((x) => jetzt < x.bis + 3000); this.ansageAkten.push({ name, id, felder, bis: jetzt + Math.max(150, t * 1000) }); }
+  /** Einschlag der Ansage (der Server meldet „hieb“, wenn sie trifft; unterbrochene Ansagen schlagen nicht ein): Effekt am Ort der getroffenen Felder, dazu ggf. Kamerawackeln */
+  private ansageTreffer(id: number) { const jetzt = performance.now(); const a = this.ansageAkten.find((x) => x.id === id && !x.fertig && jetzt < x.bis + 1500); if (!a || !a.name) return; a.fertig = true;
+    const M = this.w.motor, z = this.zone, cells = a.felder.map(([x, y]) => ({ x: z.x0 + x, z: z.y0 + y })), boss = this.stelle(id); const w = this.fx.boss(a.name, cells, boss); if (w > 0) M.schuettle(w, 0.45); }
   private ansageSchritt() { const L = this.ansagenListe; if (!L || !L.length) return; const jetzt = performance.now();
     for (const a of [...L]) { if (jetzt >= a.bis) { this.w.motor.szene.remove(a.g); a.g.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); a.mat.dispose(); L.splice(L.indexOf(a), 1); continue; }
       const k = (jetzt - a.von) / (a.bis - a.von); a.mat.opacity = 0.3 + 0.5 * k + 0.1 * Math.sin(jetzt / 60); } }
@@ -106,7 +109,7 @@ export class WeltKampf3D extends WeltKampf {
     const fig = ev.id === this.ichId ? (this.w.figur as unknown) : (() => { const f = this.figuren.get(ev.id), b = f && this.bilder.get(f); return b ? (b.fl as unknown) : undefined; })();
     if (fig && ev.anim && typeof (fig as { spezialBewegung?: unknown }).spezialBewegung === "function") (fig as { spezialBewegung(n: string): boolean }).spezialBewegung(ev.anim);
     const v = this.stelle(ev.id), z = ev.z !== undefined ? this.stelle(ev.z) : null; if (v) this.fx.start(ev.s, v, z); }
-  protected hieb(id: number) { const bis = performance.now() + 3000; /* wer zuschlägt, kämpft: 3 s lang zum Gegner schauen */
+  protected hieb(id: number) { this.ansageTreffer(id); const bis = performance.now() + 3000; /* wer zuschlägt, kämpft: 3 s lang zum Gegner schauen */
     if (id === this.ichId) { this.ichKampfBis = bis; this.w.figur.angriff(); return; } const f = this.figuren.get(id), b = f && this.bilder.get(f); if (f) f.kampfBis = bis; if (b) b.fl.angriff(); }
   protected eigeneHaltung(schild: boolean, _laeuft: boolean) { this.w.schildHoch = schild; }
   /** Der eigene Held: steht er, schaut er zu seinem Gegner (Blick vom Server) */
