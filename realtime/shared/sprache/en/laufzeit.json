@@ -4,5 +4,15 @@
 "{1} / {2} EP": "{1} / {2} XP",
 "Klick: dorthin gehen · ziehen: Kamera drehen · Mausrad: Zoom": "Click: walk there · drag: turn camera · mouse wheel: zoom",
 "Tippen: dorthin gehen · ziehen: Kamera drehen · zwei Finger: Zoom": "Tap: walk there · drag: turn camera · two fingers: zoom",
-"Einzelkampf": "Solo fight"
+"Einzelkampf": "Solo fight",
+"Questpunkt": "Quest point",
+"Questpunkte": "Quest points",
+"Dein Rucksack ist voll – {1} Gegenstand liegt zu deinen Füßen.": "Your backpack is full – {1} item lies at your feet.",
+"Dein Rucksack ist voll – {1} Gegenstände liegen zu deinen Füßen.": "Your backpack is full – {1} items lie at your feet.",
+"Du reibst den Wegstein … er bringt dich nach {1}. ({2} {3} übrig)": "You rub the Waystone … it takes you to {1}. ({2} {3} left)",
+"Du reibst das Amulett … es bringt dich nach {1}. ({2} {3} übrig)": "You rub the amulet … it takes you to {1}. ({2} {3} left)",
+"Ladung": "charge",
+"Ladungen": "charges",
+"Jagdmarke": "Hunt Mark",
+"Jagdmarken": "Hunt Marks"
 }

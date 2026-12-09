@@ -254,14 +254,14 @@ addEventListener("ez-wegstein", (e) => { const m = (e as CustomEvent).detail as 
   if (!m.ok || typeof m.x !== "number" || typeof m.y !== "number") { chatSystem(m.text || "Der Stein bleibt kalt."); return; }
   const s = zuFreundS, w = s as unknown as { springen?: (x: number, y: number) => void } | null; if (!s || !w || !w.springen) return;
   (document.querySelector("#ez-konto .tafel .schliessen") as HTMLElement | null)?.click();
-  chatSystem((m as { reisekarte?: boolean }).reisekarte ? `Die Reisekarte bringt dich nach ${m.name || "Hause"} – der freie Sprung für heute ist verbraucht.` : `Du reibst den Wegstein … er bringt dich nach ${m.name || "Hause"}. (${m.ladungen ?? 0} Ladung${m.ladungen === 1 ? "" : "en"} übrig)`);
+  chatSystem((m as { reisekarte?: boolean }).reisekarte ? `Die Reisekarte bringt dich nach ${m.name || "Hause"} – der freie Sprung für heute ist verbraucht.` : `Du reibst den Wegstein … er bringt dich nach ${m.name || "Hause"}. (${m.ladungen ?? 0} ${m.ladungen === 1 ? "Ladung" : "Ladungen"} übrig)`);
   const x = m.x, y = m.y, ms = s.teleportAbreise(); setTimeout(() => w.springen!(x, y), Math.max(0, ms - 250)); });
 /** Etappe 1: Reise-Schmuck (Amulett der Wacht) – wie der Wegstein: der Server hat geprüft, eine Ladung genommen und die Stelle gesetzt */
 addEventListener("ez-schmuck", (e) => { const m = (e as CustomEvent).detail as { ok?: boolean; text?: string; name?: string; x?: number; y?: number; rest?: number; g?: string };
   if (!m.ok || typeof m.x !== "number" || typeof m.y !== "number") { chatSystem(m.text || "Der Schmuck bleibt still."); return; }
   const s = zuFreundS, w = s as unknown as { springen?: (x: number, y: number) => void } | null; if (!s || !w || !w.springen) return;
   (document.querySelector("#ez-konto .tafel .schliessen") as HTMLElement | null)?.click();
-  chatSystem(`Du reibst das Amulett … es bringt dich nach ${m.name || "Hause"}. (${m.rest ?? 0} Ladung${m.rest === 1 ? "" : "en"} übrig)`);
+  chatSystem(`Du reibst das Amulett … es bringt dich nach ${m.name || "Hause"}. (${m.rest ?? 0} ${m.rest === 1 ? "Ladung" : "Ladungen"} übrig)`);
   const x = m.x, y = m.y, ms = s.teleportAbreise(); setTimeout(() => w.springen!(x, y), Math.max(0, ms - 250)); });
 /** Admin-Welt: Teleport aus dem Filmmenü – der Server hat geprüft und die Stelle gesetzt; Lichtsäule und Sprung wie beim Wegstein */
 addEventListener("ez-admin-teleport", (e) => { const m = (e as CustomEvent).detail as { ok?: boolean; text?: string; name?: string; x?: number; y?: number };
