@@ -8,6 +8,7 @@
 import { istVirtuell } from "./adminstand";
 import { weltVonKennung, etappeFuer } from "../../shared/etappen";
 import { ETAPPE2_QUESTLOHN } from "../../shared/etappe2";
+import { LICHTER_WISSEN } from "../../shared/quest_lichtergrotte";
 import { jagdAn } from "../../shared/jagd";
 import { FUER_DIE_WACHT } from "../../shared/quest_jagd";
 import { statZaehlen } from "./statistik";
@@ -32,7 +33,8 @@ export function staendeLaden(nutzer: string, quests: Record<string, { s?: string
   const m = new Map<string, string>(); for (const q of QUESTS) m.set(q.id, QB.gueltig(q, quests && quests[q.id] ? quests[q.id].s : "")); staende.set(nutzer, m); if (sb) sbJe.set(nutzer, sb); }
 export const staendeGeladen = (nutzer: string): boolean => staende.has(nutzer);
 /** Etappen je Welt: „Für die Wacht“ (Jagd, Etappe 1) gibt es nur, wo die Jagd an ist – sonst bietet niemand sie an und nichts zählt für sie */
-const questsFuer = (nutzer: string): typeof QUESTS => (jagdAn(process.env.JAGD, weltVonKennung(nutzer)) ? QUESTS : QUESTS.filter((q) => q.id !== FUER_DIE_WACHT));
+const questsFuer = (nutzer: string): typeof QUESTS => { const jagd = jagdAn(process.env.JAGD, weltVonKennung(nutzer)), e2 = etappeFuer(2, nutzer);
+  return jagd && e2 ? QUESTS : QUESTS.filter((q) => (jagd || q.id !== FUER_DIE_WACHT) && (e2 || q.id !== LICHTER_WISSEN)); }; /* Etappe 2 je Welt: „Was die Lichter wissen“ nur, wo Etappe 2 an ist */
 /** Admin-Welt (Migration 061): Queststände aus dem Speicher nehmen – beim nächsten Laden kommen sie neu aus dem Stand */
 export const staendeVergessen = (nutzer: string): void => { staende.delete(nutzer); };
 
