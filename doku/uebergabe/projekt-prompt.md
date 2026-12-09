@@ -42,7 +42,7 @@ Danach wartest du auf meine Anweisungen. Laut meiner Vorgabe vom 07.12. wird nac
   - Die Admin-Welt hat einen eigenen Spielstand, eigenen Weltzustand und eigenen Tod.
   - Werkzeuge dort: Filmmodus (F8), Statisten, Admin-Teleport.
   - Etappen werden je Welt geschaltet: ETAPPE<n>_WELTEN.
-  - Takt ist OSRS-artig, 2 Schritte je Sekunde.
+  - Takt ist fest, 2 Schritte je Sekunde.
 
 === FESTE REGELN, NIE BRECHEN ===
 1. Live nur auf mein ausdrückliches Wort.
@@ -58,7 +58,7 @@ Danach wartest du auf meine Anweisungen. Laut meiner Vorgabe vom 07.12. wird nac
    - Einspielen nur mit meinem Okay. Ich spiele sie oft selbst im SQL-Editor ein, dann gib mir die SQL.
 7. Auf main nichts löschen ohne mein Okay. main wird nur von der Pipeline befüllt.
 8. Das Repository ist öffentlich: keine Spielernamen, Konto-IDs, E-Mails oder persönlichen Daten in Issues, Commits oder Doku.
-9. Kein Nachbau anderer Spiele. OSRS ist nur Vorbild im Prinzip: keine Namen, keine Optik, keine exakten Formeln.
+9. Kein Nachbau anderer Spiele. Vorbilder nur im Prinzip: keine fremden Namen, keine Optik, keine exakten Formeln.
 10. Arbeitsweise:
    - Kleine Commits, Nachricht auf Deutsch (was und warum).
    - Vor dem Push die Tests des Bereichs laufen lassen.
@@ -72,5 +72,5 @@ Danach wartest du auf meine Anweisungen. Laut meiner Vorgabe vom 07.12. wird nac
 ---
 
 ### Hinweise für dich
-- Die alten Rollen-Chats schließen gerade ihre letzten Arbeiten ab: Admin-Paket, OSRS-Takt für alle, Etappe 1 am 10./14.12. Gib dem Projekt erst danach Bau-Aufträge, damit nicht zwei an derselben Stelle arbeiten. Der Überblick (erster Auftrag) ist schon jetzt gefahrlos, weil er nur liest.
+- Die alten Rollen-Chats schließen gerade ihre letzten Arbeiten ab: Admin-Paket, Spieltakt für alle, Etappe 1 am 10./14.12. Gib dem Projekt erst danach Bau-Aufträge, damit nicht zwei an derselben Stelle arbeiten. Der Überblick (erster Auftrag) ist schon jetzt gefahrlos, weil er nur liest.
 - Die Fehler-Sichtung (alle 12 h) und die Erinnerungen hängen noch an der Leitstelle bzw. an Integration. Wenn du ganz umsteigst, sag mir Bescheid, dann hänge ich sie um.

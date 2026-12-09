@@ -8,7 +8,7 @@ Gepflegt von der Leitstelle. Zuletzt aktualisiert: **07.12.2026, nachmittags**. 
 - Hosting: riftmere.de läuft komplett über Cloudflare Pages (05.12.), Spieldaten kommen von R2, www wird umgeleitet. Die GitHub-Pages-Sperre ist damit behoben.
 - Server-Leistung: räumliches Raster (#244), Änderungsversand (Bandbreite etwa −80 %), NODE_OPTIONS 320 MB. Render Starter trägt jetzt etwa 80–120 Spieler.
 - Modelle: Hand-Korrektur von 102 Modellen, neue NPCs mit dem Baukasten (82 Modelle), Skilling-Bäume mit kräftigerem Stamm (268–366 Dreiecke), Handy-Fassungen, Bandit-Varianten, Moorleiche, Deserteure, Karawanenräuber.
-- Admin-Werkzeuge: Admin-Welt „Riftmere Admin“ (Weltenwahl), Filmmodus #212 (F8) mit Statisten und Ausrüstung zur Ansicht, Admin-Teleport (103 Ziele), OSRS-Takt nur in der Admin-Welt zum Testen.
+- Admin-Werkzeuge: Admin-Welt „Riftmere Admin“ (Weltenwahl), Filmmodus #212 (F8) mit Statisten und Ausrüstung zur Ansicht, Admin-Teleport (103 Ziele), Spieltakt nur in der Admin-Welt zum Testen.
 - Website: Startseite SEO 2, Wiki mit 78 Ortsseiten, Kartenausschnitten und Beutetabellen je Wurf, 8 neue Filmszenen, NPC-Vorschau.
 - Teaser Etappe 1 im Newsfeed.
 
@@ -20,20 +20,20 @@ Gepflegt von der Leitstelle. Zuletzt aktualisiert: **07.12.2026, nachmittags**. 
   - Weltzustand je Welt (Bäume, Adern, Fanggründe, Bodenbeute)
   - Tod je Welt: Haufen nur in der Welt des Todes
   - Fix gegen eine Doppelung beim Weltwechsel
-- Danach: OSRS-Takt (2 Schritte/s) für das ganze Spiel (Live-Wort des Nutzers). Rückweg: Render-Variable zurück auf admin.
+- Danach: Spieltakt (2 Schritte/s) für das ganze Spiel (Live-Wort des Nutzers). Rückweg: Render-Variable zurück auf admin.
 
 **Noch zu erledigen, dann Pause** (Nutzer 07.12.: alle laufenden Arbeiten fertigstellen, danach erstmal nichts Neues)
 1. **10.12. (Erinnerung Integration 09:37):** Ausgabe vorab live, Etappe 1 nur in der Admin-Welt (ETAPPE1_WELTEN=admin, etappeAn je Welt), vorher Gegenprobe Riftmere 1. Danach testet der Nutzer in der Admin-Welt.
 2. **11.12.:** Gesamttest.
 3. **Etappe 1 „Die Wacht ruft“ live Mo 14.12. 19:00** auf das Wort des Nutzers. Wiki- und Newsfeed-Einträge erst dann.
-4. OSRS-Takt: Feinschliff nach Rückmeldungen.
+4. Spieltakt: Feinschliff nach Rückmeldungen.
 5. Nutzer: Videoschnitt (Video B, Trailer „Die Wacht ruft“), Bogensehne am Handy prüfen.
 
 **Geparkt**
 - Etappe 2 (Lichtergrotte, Spezialangriff fertig und aus, Grotte und Arenen gebaut) und Etappe 3 (Nischenwaffen). Wieder aufnehmen nach dem 14.12.
 - Spielserver läuft seit 08.12. auf dem VPS des Nutzers bei one.com (welt.riftmere.de), Render ist angehalten. Die Workflow-Namen „hetzner-…“ sind historisch. Vor einer zweiten Welt auf einem eigenen Server braucht es eine kontoweite Gerätesperre.
 - Hofmauer-Baukasten nur abgelegt (img/objekte3d/hofmauer, Figuren 85e4d9c8b), nicht eingebaut.
-- Spielergrenze je Welt (Vorschlag 150 Render bzw. 250 nach OSRS-Takt) und Sichtgrenze am Handy: Entscheidung nach dem Takt-Test.
+- Spielergrenze je Welt (Vorschlag 150 Render bzw. 250 nach Spieltakt) und Sichtgrenze am Handy: Entscheidung nach dem Takt-Test.
 - Drehbuch „Was ist Riftmere?“: Die Frage zur Stimme ist offen.
 
 **Sitzungen** (seit Neustart 07.12.): Übergaben in doku/uebergabe/<rolle>.md. IDs siehe doku/uebergabe/leitstelle.md.
