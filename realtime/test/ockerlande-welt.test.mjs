@@ -24,11 +24,11 @@ const ort = async (s, region, x, y) => { sende(s, { t: "ort", ort: region }); aw
 try {
   const [ida, bea, cora, tom] = await Promise.all(["ida", "bea", "cora", "tom"].map((n) => spieler(n)));
   check(I1 && I2, "I1 und I2 sind im Spiel" + (I3 ? ", I3 auch" : " (I3 wartet als Entwurf)"));
-  check(!(await mitHeld(tom, I1, "ruben", "annehmen")), "Tom (ohne „Ende des Grases“): Ruben bietet I1 nicht an");
+  check(!(await mitHeld(tom, I1, "ruben", "annehmen")), "Tom (ohne „Ende des Grases“): Amir bietet I1 nicht an");
 
   async function karawane() {
     console.log("I1 „Die Karawanenstraße“");
-    check(await mitHeld(ida, I1, "ruben", "annehmen") && stand(ida, I1).phase === "laeuft", "Ida nimmt I1 bei Ruben Weit in Sandquell an (nach F1, Heldenlevel 45)");
+    check(await mitHeld(ida, I1, "ruben", "annehmen") && stand(ida, I1).phase === "laeuft", "Ida nimmt I1 bei Amir Weit in Sandquell an (nach F1, Heldenlevel 45)");
     check(await sprich(ida, I1, "selma", "route_fragen") && erl(ida, I1, "selma"), "Quer: Selma Dornfeld in Glutbrunn kennt die Route");
     check(await sprich(ida, I1, "tarik", "karawane_fragen") && erl(ida, I1, "tarik"), "Brunnenwächter Tarik am Brunnenkreis");
     for (const i of [1, 2]) await objekt(ida, I1, "i1_rast_" + i);

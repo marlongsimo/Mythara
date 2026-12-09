@@ -70,7 +70,7 @@ export const QUEST_C3: QuestDef = {
       braucht: { wenn: { hat: "moorwasser_geweiht" }, text: "Das Becken ist voll von etwas, das wie Wasser aussieht und wie Splitter leuchtet. Ohne geweihtes Moorwasser trübst du es nicht." },
       nehmen: [{ g: "moorwasser_geweiht" }],
       text: "Das braune Moorwasser zieht in Schlieren durch das Leuchten. Das Becken wird trüb, das Licht matt. Irgendwo hinter dem Tor schreit etwas.",
-      schon: "Das Becken ist trüb.", sonst: [{ wenn: NEU, text: "Das Becken ist voll von etwas, das wie Wasser aussieht und wie Splitter leuchtet." }, { wenn: FERTIG, text: "Das Becken ist zerbrochen. Darüber schwebt ein stilles Licht." }] },
+      schon: "Das Becken ist trüb.", sonst: [{ wenn: NEU, text: "Das Becken ist voll von etwas, das wie Wasser aussieht und wie Splitter leuchtet." }, { wenn: FERTIG, text: "Das Becken ist klar. Darüber schwebt ein stilles Licht." }] },
   ],
   /* Bindestein an der Linde: dasselbe Weidenhain wie B1 (Agnes) – das Moorwasser wird geweiht */
   /* Hedda: gefasst, aber die Stimme bricht bei Liske. Liske: still, müde, will nach Hause zu Ivo. Bertold: feierlich, endlich erleichtert. */
@@ -120,7 +120,7 @@ export const QUEST_C3: QuestDef = {
       optionen: [
         { id: "fest", text: "Mitfeiern. (Quest abschließen)", folge: [{ f: { abschluss: true, zeilen: ["Das Torffeuer brennt hoch, Joost spielt Fiedel, schlecht. Ebbo lacht zum ersten Mal.",
           "Bertold steht auf, und es wird still. Harm reicht ihm etwas Schwarzes, Glänzendes.", "Aus den Federn des Obersten. Harm hat ihn geschmiedet, ich überreiche ihn. Für den, der Liske nach Hause gebracht hat.",
-          "Und der Splitter, den er gesammelt hat … das Becken ist zerbrochen, aber es leuchtet noch. Hedda sagt, man kann dort jetzt Steine laden. Wie an der Linde in Weidenhain."] } }] },
+          "Und der Splitter, den er gesammelt hat … das Becken ist gereinigt, und es leuchtet noch. Hedda sagt, man kann dort jetzt Steine laden. Wie an der Linde in Weidenhain."] } }] },
         { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Geh mit trockenen Füßen."] } }] },
       ],
     },

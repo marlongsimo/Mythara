@@ -34,7 +34,7 @@ const setzen = (wo: "oben" | "mitte" | "unten", text: string, extra: { g: string
   nehmen: [{ g: "schuetztafel" }, { g: "eisenband", n: 2 }, ...extra], text, schon: "Die Tafel sitzt fest. Das Wasser staut sich dahinter.", sonst });
 
 export const QUEST_B2: QuestDef = {
-  id: B2, titel: "Wasser auf die Mühle", ort: "Weidenhain · Kreuzwald · Nordsaum · Osthof", start: "Sprich mit Tebbe an der Wassermühle in Weidenhain.",
+  id: B2, titel: "Das Wehr", ort: "Weidenhain · Kreuzwald · Nordsaum · Osthof", start: "Sprich mit Tebbe an der Wassermühle in Weidenhain.",
   logNeu: "Das Mühlrad in Weidenhain steht still. Tebbe, der Müller, steht am Mühlgraben und schaut auf das Wehr.",
   logAngeboten: "Tebbe an der Wassermühle in Weidenhain braucht noch Hilfe am Wehr.",
   logAbgabe: "Das Wehr hält, das Mühlrad dreht sich. Sag Tebbe an der Wassermühle Bescheid.",
@@ -55,7 +55,7 @@ export const QUEST_B2: QuestDef = {
       gruppe: "ueberlaeufe", wo: [UEB[w][0], UEB[w][1]] as [number, number], log: "Untersuch die drei Überläufe am Wehr von Weidenhain ({n:ueberlaeufe})." })),
     { id: "tafeln", text: "Drei Schütztafeln bauen", ereignis: { art: "herstellen", rezept: "schuetztafel" }, anzahl: 3, wo: WERKBANK,
       log: "Fäll sechs Tannen (Nordsaum oder Lichtung im Kreuzwald) und bau an der Werkbank im Osthof drei Schütztafeln, je zwei Tannenstämme ({n:tafeln})." },
-    { id: "baender", text: "Sechs Eisenbänder schmieden", ereignis: { art: "herstellen", rezept: "eisenbaender" }, anzahl: 3, wo: "amboss",
+    { id: "baender", text: "Drei Eisenbarren zu Eisenbändern schmieden", ereignis: { art: "herstellen", rezept: "eisenbaender" }, anzahl: 3, wo: "amboss",
       log: "Bau in den Senken des Kreuzwalds sechs Eisenerz ab, schmilz an der Esse drei Eisenbarren und schmiede am Amboss aus jedem zwei Eisenbänder ({n:baender} Barren)." },
     { id: "tau", text: "Ein Hanftau drehen", ereignis: { art: "herstellen", rezept: "hanftau" }, wo: WERKBANK,
       log: "Pflück im Osthof vier Hanf, spinn daraus Garn und dreh an der Werkbank ein Hanftau." },

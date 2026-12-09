@@ -85,14 +85,14 @@ export const QUEST_B1: QuestDef = {
         /* Etappe 1 „Die Siegelsteine erwachen“ (Lore-Kern, KANON 02.12.): die Splittersteine sind die alten Siegelorte der Wacht */
         { id: "siegelsteine", text: "Draußen im Land stehen große Steine mit Splittern darin. Was sind das?", folge: [{ f: { weiter: true, zeilen: [
           "Agnes legt die Hand auf die Rinde, als müsse sie die Linde um Erlaubnis fragen.",
-          "Das sind Siegelsteine. Älter als die Wacht, älter als mein Großvater und seiner. Nach dem Krieg der Magier hat man an ihnen den ersten Riss verschlossen – einen Stein nach dem anderen, quer durchs Land.",
+          "Das sind Siegelsteine. Älter als die Wacht, älter als mein Großvater und seiner. Nach dem Magierkrieg hat man an ihnen den ersten Riss verschlossen – einen Stein nach dem anderen, quer durchs Land.",
           "Der Bote der Wacht ritt von Siegel zu Siegel, damit keiner einschlief. Auf seiner Karte, sagen sie, waren sie alle verzeichnet.",
           "Seit der Himmel riss, schlafen sie. Aber sie hören noch. Gib einem davon zweihundertfünfzig Splitter, wie der Linde – dann wacht er auf, und er trägt dich zum nächsten, der schon wach ist.",
           "Vielleicht ist das alles, was von der Wacht übrig ist: Steine, die auf jemanden warten, der sie wieder weckt."] } }] },
         { id: "opfern", text: "250 Splitter geben.", wenn: { anzahl: { g: "splitter", min: 250 } }, folge: [{ f: { erledige: ["opfer"], nehmen: [{ g: "splitter", n: 250 }], geben: [{ g: "geweihter_splitter", name: "einen geweihten Splitter" }],
           zeilen: ["Agnes legt die Splitter zwischen die Wurzeln, einen nach dem anderen. Einer bleibt in ihrer Hand – er schimmert grünlich.", "Der hier ist geweiht. Pass auf ihn auf."] } }] },
         { id: "abgeben", text: "Den Wegstein zeigen.", wenn: { hat: "wegstein" }, folge: [{ f: { abschluss: true,
-          zeilen: ["Agnes legt den Stein auf den Bindestein zwischen den Wurzeln und zwei Splitter daneben. Der Stein summt.", "Zehn Reisen hab ich hineingelegt. Danach lädst du ihn selbst – hier, am Bindestein.",
+          zeilen: ["Agnes legt den Stein auf den Bindestein zwischen den Wurzeln und zwanzig Splitter daneben. Der Stein summt.", "Zwanzig Splitter hab ich hineingelegt, zehn Reisen weit. Danach lädst du ihn selbst – hier, am Bindestein.",
             "Reib ihn im Rucksack, und er bringt dich heim zur Linde."] } }] },
         { id: "neuer", text: "Einen neuen Wegstein nehmen.", wenn: { verloren: "wegstein" }, folge: [{ f: { geben: NEUER, zeilen: ["Hier. Und diesmal binde ihn fest.", "Die Ladungen? Die stecken nicht im Stein, die stecken in dir. Sie sind noch da."],
           nichtsZuGeben: ["Du hast ihn doch noch. Schau in den Rucksack – oder in die Bank."] } }] },

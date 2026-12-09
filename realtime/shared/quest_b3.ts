@@ -23,7 +23,7 @@ const HILFE = ["Drei Spuren hier bei den Kisten, Richtung Westen. Schau sie dir 
 export const QUEST_B3: QuestDef = {
   id: B3, titel: "Fallobst", ort: "Obstwiesen · Westmark · Weidenhain", start: "Sprich mit Gisbert Ast bei seinen leeren Apfelkisten in den Obstwiesen.",
   logNeu: "In den Obstwiesen steht ein Bauer vor drei leeren Kisten und kratzt sich am Kopf.",
-  logAngeboten: "Gisbert Ast in den Obstwiesen fehlen drei Kisten Äpfel. Er hofft noch auf dich.",
+  logAngeboten: "Dem Bauern Gisbert Ast in den Obstwiesen fehlen drei Kisten Äpfel. Er hofft noch auf dich.",
   logAbgabe: "Gisbert hat seine Kisten. Bring den Karrenbrief zu Othmar Rehn in Weidenhain – „an R.“ muss jemand lesen, der die Gegend kennt.",
   logFertig: "Othmar Rehn hat den Karrenbrief gelesen: „R.“ ist Hauptmann Rotmantel, und er lebt. Gisbert Ast verkauft wieder Äpfel.",
   geber: "gisbert", abgabe: "othmar",
@@ -100,7 +100,7 @@ export const QUEST_B3: QuestDef = {
         { wenn: { ...LAEUFT, alle: true, hat: "karrenbrief" }, zeilen: ["Du kommst aus der Westmark? Man sieht's an den Stiefeln.", "Was hast du da?"], antworten: ["brief_zeigen", "tschuess"] },
         { wenn: { ...LAEUFT, alle: true }, zeilen: ["Gisbert hat mir erzählt, du hättest einen Brief gefunden. Wo ist er?"], antworten: ["tschuess"] },
         { wenn: FERTIG, zeilen: ["Rotmantel. Ich krieg den Namen nicht aus dem Kopf."], antworten: ["tschuess"] },
-        { zeilen: ["Weidenhain hat wieder Gäste, seit die Straße offen ist. Nicht alle davon sind mir lieb."], antworten: ["tschuess"] },
+        { zeilen: ["Gisberts Äpfel sind wieder auf dem Markt. Riecht nach Herbst."], antworten: ["tschuess"] },
       ],
       optionen: [
         { id: "brief_zeigen", text: "Den Karrenbrief zeigen.", wenn: { hat: "karrenbrief" }, folge: [{ f: { abschluss: true, nehmen: [{ g: "karrenbrief" }],

@@ -26,7 +26,7 @@ export const QUEST_SCHAFE: QuestDef = {
   schritte: [
     { id: "woelfe", text: "Fünf Heidewölfe besiegen", ereignis: { art: "erlegen", typ: "heidewolf" }, anzahl: 5, wo: HEIDE,
       log: "Besieg auf der Heide um Heidrast fünf Heidewölfe ({n:woelfe}). Sie jagen zu dritt." },
-    { id: "fleisch", text: "Das gerissene Schaf von Mette holen", ereignis: { art: "antwort" }, nach: ["woelfe"], bei: "mette",
+    { id: "fleisch", text: "Mette von den erlegten Wölfen berichten", ereignis: { art: "antwort" }, nach: ["woelfe"], bei: "mette",
       log: "Die Wölfe sind fort. Geh zurück zu Mette." },
     { id: "eintopf", text: "Einen Hammeleintopf kochen", ereignis: { art: "herstellen", rezept: "hammeleintopf" }, nach: ["fleisch"], wo: ABTEI.kueche,
       log: "Koch am Herd der Abteiküche in Grauwacht einen Hammeleintopf – mit einer Ringelblume aus den Obstwiesen als Würze, wie Mette es will." },
@@ -45,7 +45,7 @@ export const QUEST_SCHAFE: QuestDef = {
         { zeilen: ["Die Wölfe. Draußen auf der Heide. Fünf, dann reden wir."], antworten: ["tschuess"] },
       ],
       optionen: [
-        { id: "annehmen", text: "Ich halte dir die Wölfe vom Leib. (Quest annehmen)", folge: [{ f: { start: true, zeilen: ["Fünf Stück. Dann trauen sie sich nicht mehr her. Wölfe zählen auch."] } }] },
+        { id: "annehmen", text: "Ich halte dir die Wölfe vom Leib. (Aufgabe annehmen)", folge: [{ f: { start: true, zeilen: ["Fünf Stück. Dann trauen sie sich nicht mehr her. Wölfe zählen auch."] } }] },
         { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Zweiundvierzig, morgen."] } }] },
         { id: "fleisch_nehmen", text: "Das Schaf nehmen.", folge: [{ f: { erledige: ["fleisch"], geben: [{ g: "hammelfleisch", name: "Hammelfleisch" }],
           zeilen: ["Hier. Bring's den Schwestern in der Abtei, die haben einen Herd. Ein Eintopf draus. Mehr will ich nicht. Nur was Warmes.", "Und tu eine Ringelblume rein. Aus den Obstwiesen, im Süden. Meine Mutter kam von dort. Ohne schmeckt's nach nichts."] } }] },
@@ -56,9 +56,10 @@ export const QUEST_SCHAFE: QuestDef = {
     },
   },
   glueckwunsch: "Der Eintopf ist gut, und die Wölfe sind fort. Mehr braucht Heidrast nicht.",
-  belohnungText: "Belohnung: Kochen 600, Stärke 300 XP, 150 Splitter",
-  belohnung: { xp: { staerke: 300 }, berufe: { kochen: 600 }, splitter: 150 },
-  punkte: 1,
+  belohnungText: "Belohnung: Kochen 300, Stärke 150 XP, 60 Splitter",
+  /* Questprüfung 09.12.: eine Aufgabe, keine Quest – keine Questpunkte, kleine Belohnung (ab Etappe 1 ein Jagdauftrag) */
+  belohnung: { xp: { staerke: 150 }, berufe: { kochen: 300 }, splitter: 60 },
+  aufgabe: true, aufgabeSeit: "2026-12-09T18:00:00Z", punkte: 1, /* wer sie vorher fertig hatte, behält den Questpunkt */
 };
 
 export const GRAEBER_ID = "grauwacht_ruhelose_graeber";

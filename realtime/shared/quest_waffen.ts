@@ -10,6 +10,9 @@
  * Neu (Integration): Gegenstände eibenbogen_hartwig, lindenstab (Werte oben, Modelle Mondlangbogen bzw. Hirtenstab, Bild von Figuren); Gegnerfamilien „wild“ und „untot“ in config.ts (familie, wie „wald“).
  */
 import type { QuestDef, Bed, QuestFigur, Voraussetzung, Option } from "./questbau";
+import { A1 } from "./quest_a1";
+/* Questprüfung 09.12.: Bogen und Stab enden mit Treffern an der Zielscheibe – die steht erst nach „Sehnen für den Wachturm“ */
+const ZIELSCHEIBE: Voraussetzung = { text: "„Sehnen für den Wachturm“ abgeschlossen", wenn: { quest: { id: A1, phase: ["fertig"] } } };
 
 type Feld = [number, number];
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
@@ -39,7 +42,7 @@ export const QUEST_EIBENBOGEN: QuestDef = {
   logFertig: "Hartwigs Eibenbogen gehört jetzt dir. Er hat schon drei Jäger überlebt – und jedes Tier im Wald kennt ihn.",
   geber: "foerster",
   figuren: [HARTWIG, HEDDA],
-  voraussetzungen: [HELD25, { text: "Fernkampf 30", wenn: { skill: { k: "fernkampf", min: 30 } } }],
+  voraussetzungen: [HELD25, ZIELSCHEIBE, { text: "Fernkampf 30", wenn: { skill: { k: "fernkampf", min: 30 } } }],
   schritte: [
     { id: "eibe", text: "Einen Eibenstamm am Waldweg fällen", ereignis: { art: "sammeln", ziel: "eibe" }, wo: EIBE,
       log: "Hartwig braucht Eibenholz, gerade gewachsen. Am Waldweg steht eine alte Eibe. Fäll einen Stamm." },
@@ -109,7 +112,7 @@ export const QUEST_LINDENSTAB: QuestDef = {
   logFertig: "Der Stab der Linde gehört jetzt dir. In ihm schläft ein wenig vom Licht des Bindesteins – und was nicht leben sollte, fürchtet es.",
   geber: "agnes",
   figuren: [AGNES, MIRA],
-  voraussetzungen: [HELD25, { text: "Magie 30", wenn: { skill: { k: "magie", min: 30 } } }, { text: "Splitterbinden 20", wenn: { skill: { k: "splitterbinden", min: 20 } } }],
+  voraussetzungen: [HELD25, ZIELSCHEIBE, { text: "Magie 30", wenn: { skill: { k: "magie", min: 30 } } }, { text: "Splitterbinden 20", wenn: { skill: { k: "splitterbinden", min: 20 } } }],
   schritte: [
     { id: "zweig", text: "Den leuchtenden Zweig der Linde nehmen", ereignis: { art: "objekt", id: "ws_zweig" }, wo: LINDE_ZWEIG,
       log: "Agnes erlaubt dir, den leuchtenden Zweig von der alten Linde zu nehmen. Vorsichtig." },
@@ -149,7 +152,7 @@ export const QUEST_LINDENSTAB: QuestDef = {
           "Er braucht Licht: drei Irrlichter aus dem Rabenmoor. Und Mira in der Waldmark muss ihn binden, sonst bricht er.", "Dann leg alles auf den Bindestein hier. Er weiß, was zu tun ist."] } }] },
         { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Der Zweig wartet. Die Linde hat Geduld."] } }] },
         { id: "fertig", text: "Dreimal getroffen. Der Stab gehorcht.", folge: [{ f: { abschluss: true, zeilen: ["Agnes legt die Hand auf den Stab, dann auf die Linde.",
-          "Dann gehört er dir. Was nicht leben sollte – Wiedergänger, die Raben des Kults –, wird ihn spüren. Trag ihn gut."] } }] },
+          "Dann gehört er dir. Was nicht leben sollte – Wiedergänger, die Raben des Ordens –, wird ihn spüren. Trag ihn gut."] } }] },
         tschuess("Die Linde hört dich."),
       ],
     },
