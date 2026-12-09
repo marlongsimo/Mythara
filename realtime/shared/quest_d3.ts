@@ -48,7 +48,7 @@ export const QUEST_D3: QuestDef = {
         { zeilen: ["Welse beißen am Fährhafen, wenn's trüb ist. Also immer."], antworten: ["hilfe", "tschuess"] },
       ],
       optionen: [
-        { id: "annehmen", text: "Ich fange dir Welse. (Quest annehmen)", folge: [{ f: { start: true, zeilen: ["Gut! Drei Graufurter Welse, aus dem Hafen. Und dann kochst du sie mir. Zwei Pasteten.", "Mehl hab ich keins mehr. Das gute kommt aus Weidenhain, von Hanne Kalk. Das andere ist Sägemehl.",
+        { id: "annehmen", text: "Ich fange dir Welse. (Aufgabe annehmen)", folge: [{ f: { start: true, zeilen: ["Gut! Drei Graufurter Welse, aus dem Hafen. Und dann kochst du sie mir. Zwei Pasteten.", "Mehl hab ich keins mehr. Das gute kommt aus Weidenhain, von Hanne Kalk. Das andere ist Sägemehl.",
           "Mein Herd steht dir offen. Aber putz ihn danach."] } }] },
         { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Dann eben Suppe aus Steinen. Wie letzte Woche."] } }] },
         { id: "hilfe", text: "Wie war das noch?", folge: [{ f: { weiter: true, zeilen: HILFE } }] },
@@ -63,4 +63,5 @@ export const QUEST_D3: QuestDef = {
   belohnungText: "Belohnung: Fischen 400, Kochen 400 XP, 60 Splitter · danach: Alma verkauft Welspastete",
   /* Questprüfung 09.12.: eine Aufgabe, keine Quest – keine Questpunkte, kleine Belohnung */
   belohnung: { berufe: { fischen: 400, kochen: 400 }, splitter: 60 },
+  aufgabe: true, aufgabeSeit: "2026-12-09T18:00:00Z", punkte: 1, /* wer sie vorher fertig hatte, behält den Questpunkt */
 };

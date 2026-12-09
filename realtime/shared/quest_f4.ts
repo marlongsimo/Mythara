@@ -44,7 +44,7 @@ export const QUEST_F4: QuestDef = {
         { zeilen: ["Rute rein, Wurm dran, warten. Glutwelse sind geduldig. Sei geduldiger."], antworten: ["tschuess"] },
       ],
       optionen: [
-        { id: "annehmen", text: "Zeig es mir. (Quest annehmen)", folge: [{ f: { start: true, zeilen: ["Zwei Glutwelse. Dann zum Herd in der Stadt. Salz hast du? Ruwen hat welches, seit du ihm geholfen hast."] } }] },
+        { id: "annehmen", text: "Zeig es mir. (Aufgabe annehmen)", folge: [{ f: { start: true, zeilen: ["Zwei Glutwelse. Dann zum Herd in der Stadt. Salz hast du? Ruwen hat welches, seit du ihm geholfen hast."] } }] },
         { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Der Strom ist morgen auch noch da."] } }] },
         { id: "abgeben", text: "Den Glutwels mit Salzkruste geben.", wenn: { hat: "glutwels_salzkruste" }, folge: [{ f: { abschluss: true, nehmen: [{ g: "glutwels_salzkruste" }],
           zeilen: ["Nalia schlägt die Kruste mit einem Stein auf. Dampf steigt auf. Sie isst mit den Fingern, schweigend.", "So hat meine Großmutter ihn gemacht. Genau so. Jetzt kannst du's auch."] } }] },
@@ -58,4 +58,5 @@ export const QUEST_F4: QuestDef = {
   belohnungText: "Belohnung: Fischen 2.000, Kochen 2.000 XP, 120 Splitter · danach: das Rezept Glutwels mit Salzkruste",
   /* Questprüfung 09.12.: eine Aufgabe, keine Quest – keine Questpunkte, kleine Belohnung */
   belohnung: { berufe: { fischen: 2000, kochen: 2000 }, splitter: 120 },
+  aufgabe: true, aufgabeSeit: "2026-12-09T18:00:00Z", punkte: 1, /* wer sie vorher fertig hatte, behält den Questpunkt */
 };

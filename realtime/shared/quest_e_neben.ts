@@ -45,7 +45,7 @@ export const QUEST_SCHAFE: QuestDef = {
         { zeilen: ["Die Wölfe. Draußen auf der Heide. Fünf, dann reden wir."], antworten: ["tschuess"] },
       ],
       optionen: [
-        { id: "annehmen", text: "Ich halte dir die Wölfe vom Leib. (Quest annehmen)", folge: [{ f: { start: true, zeilen: ["Fünf Stück. Dann trauen sie sich nicht mehr her. Wölfe zählen auch."] } }] },
+        { id: "annehmen", text: "Ich halte dir die Wölfe vom Leib. (Aufgabe annehmen)", folge: [{ f: { start: true, zeilen: ["Fünf Stück. Dann trauen sie sich nicht mehr her. Wölfe zählen auch."] } }] },
         { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Zweiundvierzig, morgen."] } }] },
         { id: "fleisch_nehmen", text: "Das Schaf nehmen.", folge: [{ f: { erledige: ["fleisch"], geben: [{ g: "hammelfleisch", name: "Hammelfleisch" }],
           zeilen: ["Hier. Bring's den Schwestern in der Abtei, die haben einen Herd. Ein Eintopf draus. Mehr will ich nicht. Nur was Warmes.", "Und tu eine Ringelblume rein. Aus den Obstwiesen, im Süden. Meine Mutter kam von dort. Ohne schmeckt's nach nichts."] } }] },
@@ -59,6 +59,7 @@ export const QUEST_SCHAFE: QuestDef = {
   belohnungText: "Belohnung: Kochen 300, Stärke 150 XP, 60 Splitter",
   /* Questprüfung 09.12.: eine Aufgabe, keine Quest – keine Questpunkte, kleine Belohnung (ab Etappe 1 ein Jagdauftrag) */
   belohnung: { xp: { staerke: 150 }, berufe: { kochen: 300 }, splitter: 60 },
+  aufgabe: true, aufgabeSeit: "2026-12-09T18:00:00Z", punkte: 1, /* wer sie vorher fertig hatte, behält den Questpunkt */
 };
 
 export const GRAEBER_ID = "grauwacht_ruhelose_graeber";
