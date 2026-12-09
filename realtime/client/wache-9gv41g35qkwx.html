@@ -190,10 +190,9 @@
       const r = await fetch(ziel + "/herkunft/auswertung", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + (t ? t.access_token : "") }, body: JSON.stringify({ tage }) });
       const d = await r.json(); herkunft = d && d.ok ? d.tabelle : null; } catch (e) { herkunft = null; } }
     function herkunftZeigen() { if (!herkunft) return "";
-      const quote = (z, w) => { const f = z.faellig[w], n = z.zurueck[w]; return f ? `${zahl(n)} <small>/ ${zahl(f)} · ${Math.round((n / f) * 100)} %</small>` : (n ? zahl(n) : "–"); };
-      const zeilen = herkunft.map((z) => `<tr><td>${esc(z.kennung)}</td><td>${zahl(z.besuche)}</td><td><b>${zahl(z.konten)}</b></td><td>${quote(z, "1")}</td><td>${quote(z, "7")}</td><td>${quote(z, "30")}</td></tr>`);
-      return `<h3 class="bz-titel">Herkunft (Werbelinks ?q=…)</h3><div class="tabellen bildzeit">${bildTabelle("Je Kennung", ["Kennung", "Besuche", "Neue Konten", "Tag 1", "Tag 7", "Tag 30"], zeilen)}</div>
-        <p class="unter" style="margin:6px 0 0;font-size:13px">Tag 1/7/30: wieder eingeloggt / Konten, deren Tag schon erreicht ist · nur Summen, ohne IP, E-Mail oder Konto · Besuche je Browser-Sitzung</p>`; }
+      const zeilen = herkunft.map((z) => `<tr><td>${esc(z.kennung)}</td><td>${zahl(z.besuche)}</td><td><b>${zahl(z.klicks)}</b></td><td>${zahl(z.je.ios)}</td><td>${zahl(z.je.android)}</td><td>${zahl(z.je.mac + z.je.windows)}</td><td>${zahl(z.je.andere)}</td></tr>`);
+      return `<h3 class="bz-titel">Herkunft (Werbelinks ?q=…)</h3><div class="tabellen bildzeit">${bildTabelle("Je Kennung", ["Kennung", "Besuche", "Klicks „Spielen“", "iPhone", "Android", "Mac/Windows", "andere"], zeilen)}</div>
+        <p class="unter" style="margin:6px 0 0;font-size:13px">Nur Summen, ohne IP oder Konto, ohne Speicher auf dem Gerät · Installationen und Wiederkehr am iPhone: App Store Connect → Kampagnen</p>`; }
     /* Antwort von Systeme (Migration 055) in Tabellenzeilen übersetzen; fehlt ein Anzeigename, steht die Kennung da */
     const GERAET = { handy: "Handy", rechner: "Rechner", tablet: "Tablet", desktop: "Desktop-App" };
     const kennung = (t) => String(t || "?").replace(/^./, (c) => c.toUpperCase());

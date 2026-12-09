@@ -97,7 +97,6 @@ TESTS=(
   inhalt-phase10
   bosse-116
   admin-bosskammern
-  herkunft
   gegner-hoehe
   boss-quest-machbar
   hueter

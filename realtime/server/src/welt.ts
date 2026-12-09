@@ -47,7 +47,6 @@ import { ANKERHOLM } from "../../shared/ankerholm";
 import { haufenVon, meldungNehmen, haufenLeer } from "./tod";
 import { bodenHaufen, haufenLiegt } from "./inventar";
 import { questDef } from "../../shared/quests";
-import { herkunftAnmeldung, kontoSeit, type HerkunftMeldung } from "./herkunft";
 import { bossWahlSetzen, adminBossFassungSetzen } from "./bosse";
 import { anzahlVon as invAnzahl, ladungen as invLadungen, ladungAbziehen, reisekarteFrei, reisekarteNutzen , petAktiv, petAktivSetzen } from "./inventar";
 import { aufnehmen, trankWirkungWeg, inventarLaden, inventarHoeren, inventarSichern, inventarVon, anlegen, ablegen, herausnehmen, tauschen, tauschenKompakt, fachAusBefehl, invFuerBrowser, bodenDazu, bodenAufheben, bodenSicht, bodenAufraeumen, FALLEN, kaufen, trankNehmen, wirkungSetzen, bankEinzahlen, bankReiter, bankAbheben, bankAlles, bankTauschen, bankPlatzhalterSetzen, bankPlatzhalterEntfernen } from "./inventar";
@@ -224,7 +223,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
         e.geraet = g; ws.once("close", (_c: number, grund: Buffer) => Sitz.los(ws, String(grund) === "abmelden")); }
       if (ws.readyState !== WebSocket.OPEN) return; /* während der Anmeldung schon wieder zu */
       /* Admin-Welt (Migration 061): ein Admin spielt dort unter „admin:<uuid>“ – alles Weitere (Held, Inventar, Quests, Stelle …) liest und schreibt die Weiche im eigenen Spielstand */
-      const adminWelt = weltWahl && (await istAdmin(H.sb, nutzer)); if (adminWelt) nutzer = virtuell(nutzer); { const hk = herkunftAnmeldung(nutzer, (e as { herkunft?: HerkunftMeldung }).herkunft, kontoSeit(nutzer)); if (hk) try { ws.send(JSON.stringify(hk)); } catch { /* zu */ } } /* Herkunftszählung (herkunft.ts) */
+      const adminWelt = weltWahl && (await istAdmin(H.sb, nutzer)); if (adminWelt) nutzer = virtuell(nutzer);
       if (![...spieler].some((o) => o.nutzer === nutzer)) await inventarFrisch(H.sb, nutzer); /* Tod und Weltwechsel (07.12.): Inventar frisch aus dem Konto – kein alter Stand aus einer anderen Welt */
       const [profil, aktiv, ep, stelle] = await Promise.all([
         H.sb(`/rest/v1/rpg_profiles?user_id=eq.${nutzer}&select=handle`).catch(() => []) as Promise<{ handle: string }[]>,

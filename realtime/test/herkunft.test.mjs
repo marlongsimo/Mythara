@@ -1,59 +1,51 @@
 /*
- * Riftmere – Herkunftszählung für Werbelinks (server/src/herkunft.ts, Auftrag 09.12.): Besuche, neue Konten, Wiederkehr an Tag 1/7/30 – nur Summen.
+ * Riftmere – Herkunftszählung für Werbelinks (server/src/herkunft.ts, Auftrag 09.12.): Besuche und Klicks auf „Spielen“ je Kennung und Plattform –
+ * nur Summen, ohne Speicher auf dem Gerät (kein Cookie, kein sessionStorage/localStorage). Startseite im Browser mit nachgebildetem Beacon.
  * Aufruf (im Ordner realtime): node test/herkunft.test.mjs
  */
 import { build } from "esbuild";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+const { chromium } = createRequire(import.meta.url)("playwright");
 const datei = join(tmpdir(), `riftmere-herkunft-${process.pid}.mjs`);
-await build({ stdin: { contents: 'export * from "./server/src/herkunft"; export { statStand, statZuruecksetzen } from "./server/src/statistik";', resolveDir: new URL("..", import.meta.url).pathname, loader: "ts" },
+await build({ stdin: { contents: 'export * from "./server/src/herkunft"; export { statStand } from "./server/src/statistik";', resolveDir: new URL("..", import.meta.url).pathname, loader: "ts" },
   bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
 const H = await import(datei);
 let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t); if (!ok) f++; };
-const T0 = Date.parse("2026-12-14T12:00:00+01:00"), TAG = 864e5, SEIT = "2026-12-14T11:00:00Z";
-const zaehler = () => H.statStand(T0 + 40 * TAG).tag.filter((z) => z.art.startsWith("herkunft_"));
+const T0 = Date.parse("2026-12-14T12:00:00+01:00");
+const zaehler = () => H.statStand(T0).tag.filter((z) => z.art.startsWith("herkunft_"));
 const summe = (art, s) => zaehler().filter((z) => z.art === art && (s === undefined || z.schluessel === s)).reduce((a, z) => a + z.anzahl, 0);
 
-console.log("\n1 · Kennung und Besuche");
+console.log("\n1 · Server: Besuche und Klicks");
 check(H.kennungAus("TikTok1") === "tiktok1" && H.kennungAus("a b") === null && H.kennungAus("x".repeat(25)) === null && H.kennungAus("<s>") === null, "Kennung: klein, nur a–z 0–9 _ -, höchstens 24 Zeichen");
-check(H.herkunftBesuch("tiktok1", "1.2.3.4", T0) && !H.herkunftBesuch("??", "1.2.3.4", T0), "Besuch mit gültiger Kennung zählt, ungültige nicht");
-for (let i = 0; i < 30; i++) H.herkunftBesuch("tiktok1", "5.6.7.8", T0);
-check(summe("herkunft_besuch", "tiktok1") === 21, `Bremse: höchstens 20 Besuche je Adresse und 10 Minuten (gezählt ${summe("herkunft_besuch", "tiktok1")} = 1 + 20)`);
+check(H.herkunftMelden({ q: "tiktok1" }, "1.2.3.4", T0) && !H.herkunftMelden({ q: "??" }, "1.2.3.4", T0), "Besuch mit gültiger Kennung zählt, ungültige nicht");
+H.herkunftMelden({ q: "tiktok1", klick: "ios" }, "1.2.3.4", T0); H.herkunftMelden({ q: "tiktok1", klick: "unsinn" }, "1.2.3.4", T0);
+check(summe("herkunft_klick", "tiktok1|ios") === 1 && summe("herkunft_klick", "tiktok1|andere") === 1, "Klick je Plattform; Unbekanntes zählt als „andere“");
+for (let i = 0; i < 30; i++) H.herkunftMelden({ q: "tiktok1" }, "5.6.7.8", T0);
+check(summe("herkunft_besuch", "tiktok1") === 21, `Bremse: höchstens 20 Meldungen je Adresse und 10 Minuten (Besuche ${summe("herkunft_besuch", "tiktok1")} = 1 + 20)`);
 check(zaehler().every((z) => !/\d+\.\d+\.\d+\.\d+/.test(z.schluessel)), "keine Adresse in den Zählern");
+const z = H.herkunftTabelle(zaehler()).find((x) => x.kennung === "tiktok1");
+check(z && z.besuche === 21 && z.klicks === 2 && z.je.ios === 1 && z.je.andere === 1 && Object.keys(z).sort().join() === "besuche,je,kennung,klicks", "Tabelle für die Wache: nur Summen je Kennung");
 
-console.log("\n2 · Neues Konto");
-const a = H.herkunftAnmeldung("u-anna", { q: "tiktok1" }, SEIT, T0 + 3600e3);
-check(a && a.konto === true && summe("herkunft_konto", "tiktok1|2026-12-14") === 1, "neues Konto mit Kennung: gezählt unter Kennung und Erstellungstag, Browser behält die Kennung");
-H.herkunftAnmeldung("u-anna", { q: "tiktok1" }, SEIT, T0 + 7200e3);
-check(summe("herkunft_konto") === 1, "zweite Anmeldung desselben Kontos zählt nicht doppelt");
-const alt = H.herkunftAnmeldung("u-alt", { q: "tiktok1" }, "2026-11-01T10:00:00Z", T0);
-check(alt && alt.weg === true && summe("herkunft_konto") === 1, "altes Konto (vor dem Werbelink angelegt): zählt nicht, Kennung wird vergessen");
-check(H.herkunftAnmeldung("admin:u-anna", { q: "tiktok1" }, SEIT, T0) === null && H.herkunftAnmeldung("u-x", undefined, SEIT, T0) === null, "Admin-Welt und Anmeldung ohne Kennung: nichts");
-check(zaehler().every((z) => !z.schluessel.includes("u-anna")), "keine Konto-Kennung in den Zählern");
-
-console.log("\n3 · Wiederkehr an Tag 1, 7 und 30");
-const mit = (tage) => ({ q: "tiktok1", konto: true, tage });
-const r1 = H.herkunftAnmeldung("u-anna", mit([]), SEIT, T0 + TAG);
-check(r1 && r1.tag === 1 && summe("herkunft_zurueck", "tiktok1|2026-12-14|1") === 1, "Tag 1: gezählt");
-H.herkunftAnmeldung("u-anna", mit([1]), SEIT, T0 + TAG + 3600e3);
-check(summe("herkunft_zurueck", "tiktok1|2026-12-14|1") === 1, "Tag 1 nur einmal");
-check(H.herkunftAnmeldung("u-anna", mit([1]), SEIT, T0 + 3 * TAG) === null && summe("herkunft_zurueck") === 1, "Tag 3: nichts");
-H.herkunftAnmeldung("u-anna", mit([1]), SEIT, T0 + 7 * TAG);
-const r30 = H.herkunftAnmeldung("u-anna", mit([1, 7]), SEIT, T0 + 30 * TAG);
-check(summe("herkunft_zurueck", "tiktok1|2026-12-14|7") === 1 && summe("herkunft_zurueck", "tiktok1|2026-12-14|30") === 1 && r30.weg === true, "Tag 7 und Tag 30 gezählt; nach Tag 30 vergisst der Browser die Kennung");
-check(H.herkunftAnmeldung("u-anna", mit([1, 7]), SEIT, T0 + 31 * TAG).weg === true, "nach Tag 30: Kennung weg");
-
-console.log("\n4 · Tabelle für die Wache");
-const tab = H.herkunftTabelle(zaehler(), T0 + 10 * TAG), z = tab.find((x) => x.kennung === "tiktok1");
-check(z && z.besuche === 21 && z.konten === 1 && z.zurueck["1"] === 1 && z.zurueck["7"] === 1, "Summen je Kennung: Besuche, Konten, Wiederkehr");
-check(z.faellig["1"] === 1 && z.faellig["7"] === 1 && z.faellig["30"] === 0, "fällig: Tag 30 ist am 10. Tag noch nicht erreicht (keine falsche Quote)");
-check(Object.keys(z).sort().join() === "besuche,faellig,kennung,konten,zurueck", "die Tabelle enthält nur Summen");
-
-console.log("\n5 · Startseite und Spiel");
-const seite = readFileSync(new URL("../client/startseite.html", import.meta.url), "utf8"), spiel = readFileSync(new URL("../client/src/herkunft.ts", import.meta.url), "utf8");
-check(/sessionStorage\.setItem\("rift_q"/.test(seite) && !/document\.cookie/.test(seite) && /sendBeacon\(ziel \+ "\/herkunft"/.test(seite), "Startseite: Kennung nur im sessionStorage, Besuch per Beacon an den eigenen Server, kein Cookie");
-check(/if \(q\.length <= 1\) return;/.test(seite), "Startseite: mit ?q= allein bleibt man auf der Startseite (keine Weiterleitung ins Spiel)");
-check(!/document\.cookie/.test(spiel) && /removeItem\(LS\)/.test(spiel), "Spiel: kein Cookie, Kennung wird auf „weg“ gelöscht");
+console.log("\n2 · Startseite im Browser");
+const html = readFileSync(new URL("../client/startseite.html", import.meta.url), "utf8");
+check(!/sessionStorage|localStorage|document\.cookie/.test(html.slice(0, html.indexOf("</head>"))) && !/RIFT_Q[^\n]*Storage/.test(html), "kein Cookie und kein Web-Speicher für die Kennung");
+const br = await chromium.launch();
+for (const [nm, ua] of [["iphone", "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148"], ["rechner", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"]]) {
+  const p = await (await br.newContext({ userAgent: ua })).newPage(); const fehler = []; p.on("pageerror", (e) => fehler.push(e.message));
+  await p.addInitScript(() => { window.__b = []; Object.defineProperty(navigator, "sendBeacon", { value: (u, d) => { window.__b.push([u, JSON.parse(d)]); return true; } }); });
+  await p.route("http://x.test/**", (r) => r.request().url().split("?")[0] === "http://x.test/" ? r.fulfill({ contentType: "text/html", body: html.replaceAll("__V__", "1") }) : r.fulfill({ status: 404, body: "" }));
+  await p.goto("http://x.test/?q=TikTok1"); await p.waitForTimeout(300);
+  const s = await p.evaluate(() => ({ url: location.href, b: window.__b, speicher: sessionStorage.length + localStorage.length, cookie: document.cookie }));
+  check(s.url === "http://x.test/" && s.b.length === 1 && /\/r1\/herkunft$/.test(s.b[0][0]) && s.b[0][1].q === "tiktok1" && !s.b[0][1].klick, `${nm}: Besuch gemeldet, ?q aus der Adresse, auf der Startseite geblieben`);
+  check(s.speicher === 0 && s.cookie === "", `${nm}: nichts im Web-Speicher, kein Cookie`);
+  await p.evaluate(() => { const a = document.querySelector("[data-spielen]"); a.addEventListener("click", (e) => e.preventDefault()); a.click(); });
+  const k = await p.evaluate(() => window.__b.slice(1));
+  check(k.length === 1 && k[0][1].q === "tiktok1" && k[0][1].klick === (nm === "iphone" ? "ios" : "windows"), `${nm}: Klick auf „Jetzt kostenlos spielen“ gemeldet (${k[0] && k[0][1].klick})`);
+  check(fehler.length === 0, `${nm}: keine Fehler auf der Seite${fehler.length ? " – " + fehler[0] : ""}`);
+  if (nm === "rechner") { await p.goto("http://x.test/?start"); await p.waitForTimeout(200); check((await p.evaluate(() => window.__b.length)) === 0, "ohne ?q: nichts gemeldet"); } }
+await br.close();
 
 console.log(f ? `\n✗ ${f} Prüfung(en) fehlgeschlagen` : "\nHerkunft: alles in Ordnung"); process.exit(f ? 1 : 0);
