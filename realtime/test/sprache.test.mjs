@@ -18,9 +18,9 @@ const modul = await import("data:text/javascript;base64," + Buffer.from(outputFi
 /* Quellen: Oberfläche (Client + HTML-Seiten) und Texte, die über t()/vorlage()/Chat-Meldung laufen (Server, shared) */
 const quellen = [...dateienUnter(wurzel, ["client/src"], /\.ts$/), ...dateienUnter(wurzel, ["client"], /\.html$/).filter((f) => /client\/(index|willkommen|anmelden|held)\.html$/.test(f)) /* Rechtstexte, Startseite und Wiki folgen später */];
 const gefunden = sammeln(quellen, wurzel);
-/* Spieldaten (shared/*.ts ohne Quests, Weltdaten): Namen und Texte über typische Felder; gegenstand_namen.ts: alle Werte. Quests/Dialoge folgen in einer eigenen Etappe. */
+/* Spieldaten (shared/*.ts inkl. Quests und Dialoge, ohne Weltdaten): Namen und Texte über typische Felder; gegenstand_namen.ts: alle Werte. */
 const FELDER = new Set(["name", "titel", "klasse", "rolle", "text", "beschreibung", "kurz", "hinweis", "kopf", "label", "bezeichnung", "anzeige", "info", "lang", "untertitel"]);
-for (const f of dateienUnter(wurzel, ["shared"], /\.ts$/).filter((f) => !/\/(quest|weltzonen)[^/]*$|\/sprache\/|\/shared\/welt\//.test(f))) {
+for (const f of dateienUnter(wurzel, ["shared"], /\.ts$/).filter((f) => !/\/(weltzonen|quest_entwuerfe)[^/]*$|\/sprache\/|\/shared\/welt\//.test(f))) {
   for (const [t, x] of sammeln([f], wurzel, f.endsWith("gegenstand_namen.ts") ? { has: () => true } : FELDER)) if (!gefunden.has(t)) gefunden.set(t, x);
 }
 const RE = /(?:\b(?:t|ue|vorlage|uebersetzen)\(\s*|kanal: "system", text: )(["'`])((?:\\.|(?!\1)[^\\])*)\1/g;
@@ -38,7 +38,7 @@ if (process.argv.includes("--offen-schreiben")) {
 }
 const offen = new Set(existsSync(offenDatei) ? readFileSync(offenDatei, "utf8").split("\n").filter((z) => z && !z.startsWith("#")).map((z) => z.replace(/\\n/g, "\n")) : []);
 const fehler = [];
-const ph = (x) => (x.match(/\{\w+\}/g) || []).sort().join(",");
+const ph = (x) => (x.match(/\{[\w:]+\}/g) || []).sort().join(",");
 for (const [de, f] of gefunden) if (!EN[de] && !offen.has(de)) fehler.push(`fehlt Englisch: „${de}“ (${f})`);
 for (const de of Object.keys(EN)) {
   if (!gefunden.has(de) && !seiten.includes(de) && !LAUFZEIT[de]) fehler.push(`verwaist (kein Satz mehr im Code): „${de}“`);

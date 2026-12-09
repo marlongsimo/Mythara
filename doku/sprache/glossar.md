@@ -54,3 +54,6 @@ Seltenheiten: gewöhnlich Common · selten Rare · episch Epic · legendär Lege
 | Dolch / Schwert / Speer / Zweihänder | Dagger / Sword / Spear / Greatsword |
 | Helm / Brustpanzer / Beinschienen | Helm / Breastplate / Greaves |
 | Schild / Stab / Bogen / Armbrust | Shield / Staff / Bow / Crossbow |
+
+## Schreibweise
+Amerikanisches Englisch (color, armor, gray, harbor, saber, defense). Siedlungsnamen bleiben deutsch (Graufurt, Grauwacht, Rabenmoor, Passwacht, Heckenhof …).
