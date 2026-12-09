@@ -52,8 +52,8 @@ export const ANKERHOLM_HILFE: Record<string, { pc: string; handy: string }> = {
   gestrandet: { pc: "Klick auf den Boden, um dorthin zu laufen. Ziehe mit der rechten Maustaste, um die Kamera zu drehen. Klick eine Figur an, um mit ihr zu sprechen.",
     handy: "Tippe auf den Boden, um dorthin zu laufen. Wische mit zwei Fingern, um die Kamera zu drehen. Tippe eine Figur an, um mit ihr zu sprechen." },
   mast: { pc: "Klick einen Baum an, um ihn mit dem Holzbeil zu fällen. Die Stämme landen in deinem Rucksack.", handy: "Tippe einen Baum an, um ihn mit dem Holzbeil zu fällen. Die Stämme landen in deinem Rucksack." },
-  beschlaege: { pc: "Klick eine Erzader an, um sie abzubauen. Am Ofen schmilzt du Erz zu Barren, am Amboss schmiedest du daraus. Wähle dort im Fenster, was du herstellen willst.",
-    handy: "Tippe eine Erzader an, um sie abzubauen. Am Ofen schmilzt du Erz zu Barren, am Amboss schmiedest du daraus. Wähle dort im Fenster, was du herstellen willst." },
+  beschlaege: { pc: "Klick eine Erzader an, um sie abzubauen. An der Esse schmilzt du Erz zu Barren, am Amboss schmiedest du daraus. Wähle dort im Fenster, was du herstellen willst.",
+    handy: "Tippe eine Erzader an, um sie abzubauen. An der Esse schmilzt du Erz zu Barren, am Amboss schmiedest du daraus. Wähle dort im Fenster, was du herstellen willst." },
   proviant: { pc: "Klick die Fischstelle am Steg an, um zu angeln. Am Feuer brätst du den Fang. Essen heilt: Klick dazu den Fisch im Rucksack an.",
     handy: "Tippe die Fischstelle am Steg an, um zu angeln. Am Feuer brätst du den Fang. Essen heilt: Tippe dazu den Fisch im Rucksack an." },
   lehre: { pc: "Leg eine Waffe an, indem du sie im Rucksack anklickst. Dann klick eine Übungspuppe an. Jede Puppe zeigt mit ihrer Farbe, welche Kampfart sie spürt.",
@@ -69,7 +69,7 @@ export const ANKERHOLM_HILFE: Record<string, { pc: string; handy: string }> = {
  * Merle: fröhlich, redet beim Arbeiten, Küstenkind. Hauke: alt, langsam, einsam, freut sich über Gesellschaft, mehr als er zeigt. */
 export const QUEST_ANKERHOLM: QuestDef = {
   id: ANKERHOLM_QUEST, titel: "Gestrandet auf Ankerholm", ort: "Ankerholm · Waldmark", start: "Sprich mit Kapitänin Telse Brack am Feuer der Mannschaft.",
-  logNeu: "Du erwachst im nassen Sand. Hinter dir liegt die Seeschwalbe schief auf dem Riff, der Mast gebrochen.",
+  logNeu: "Du kommst am Feuer der Mannschaft zu dir. Hinter dir liegt die Seeschwalbe schief auf dem Riff, der Mast gebrochen.",
   logAngeboten: "Kapitänin Telse Brack sitzt am Feuer der Mannschaft.",
   logAbgabe: "Die Seeschwalbe ist geflickt. Bring Telse die Beschläge und leg mit ihr ab: Sie bringt dich in die Waldmark.",
   logFertig: "Ankerholm liegt hinter dir. Die Seeschwalbe hat dich in die Waldmark gebracht, um die Splitterlande zu erkunden.",
@@ -85,13 +85,13 @@ export const QUEST_ANKERHOLM: QuestDef = {
     /* 2. Ein neuer Mast */
     { id: "kiefern", text: "Drei Kiefernstämme fällen", ereignis: { art: "sammeln", ziel: "kiefer" }, anzahl: 3, nach: ["telse_brack"], gruppe: "mast", wo: O.hain,
       log: "Telse braucht einen neuen Mast. Fäll im Kiefernhain drei Kiefern ({n:kiefern})." },
-    { id: "mast", text: "Die Stämme zum Wrack bringen", ereignis: { art: "antwort" }, nach: ["kiefern"], gruppe: "mast", bei: "telse_brack", wo: "telse_brack",
+    { id: "mast", text: "Die Stämme zu Telse bringen", ereignis: { art: "antwort" }, nach: ["kiefern"], gruppe: "mast", bei: "telse_brack", wo: "telse_brack",
       log: "Bring Telse die drei Kiefernstämme." },
     /* 3. Beschläge */
-    { id: "erz", text: "Zwei Kupfererz abbauen", ereignis: { art: "sammeln", ziel: "kupfer" }, anzahl: 2, nach: ["mast"], gruppe: "beschlaege", bei: "arvid_thorn", wo: O.adern,
-      log: "Für den Mast braucht es Beschläge. Hol dir bei Arvid Thorn in der Schmiede im Osten eine Spitzhacke und bau an den Kupferadern zwei Kupfererz ab ({n:erz})." },
+    { id: "erz", text: "Ein Kupfererz abbauen", ereignis: { art: "sammeln", ziel: "kupfer" }, anzahl: 1, nach: ["mast"], gruppe: "beschlaege", bei: "arvid_thorn", wo: O.adern,
+      log: "Für den Mast braucht es Beschläge. Hol dir bei Arvid Thorn in der Schmiede im Osten eine Spitzhacke und bau an den Kupferadern ein Kupfererz ab." },
     { id: "barren", text: "Einen Kupferbarren schmelzen", ereignis: { art: "herstellen", rezept: "barren_kupfer" }, nach: ["erz"], gruppe: "beschlaege", wo: O.schmiede,
-      log: "Schmilz am Ofen einen Kupferbarren. Als Brennholz nimmst du Arvids Treibholz." },
+      log: "Schmilz an der Esse einen Kupferbarren. Als Brennholz nimmst du Arvids Treibholz." },
     { id: "beschlaege", text: "Schiffsbeschläge schmieden", ereignis: { art: "herstellen", rezept: "schiffsbeschlaege" }, nach: ["barren"], gruppe: "beschlaege", wo: O.schmiede,
       log: "Schmiede am Amboss die Schiffsbeschläge." },
     /* 4. Proviant */
@@ -136,7 +136,7 @@ export const QUEST_ANKERHOLM: QuestDef = {
           "Gib mir die Beschläge, dann legen wir ab. Wir bringen dich zum Festland, in die Waldmark. Dort fangen alle an, die neu in die Splitterlande kommen. Von da an gehört die Welt dir: erkunde sie.",
           "Und in der Kiste da liegt Ausrüstung, die keiner mehr braucht. Such dir aus, was zu deinem Weg passt."], antworten: ["ablegen", "noch_nicht"] },
         { wenn: L(["zurueck"], ["mast"]), zeilen: ["Arvid sagt, ohne Beschläge hält mir der Mast keine halbe Stunde. Hilf ihm. Und dann hilf, wem du sonst begegnest. So geht das auf See."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Na, Landratte? Ist das Festland so, wie du dachtest?"], antworten: ["tschuess"] },
+        { wenn: FERTIG, zeilen: ["Die Segel stehen. Nimm dir aus der Kiste, was zu dir passt, dann geht es los."], antworten: ["tschuess"] },
         { zeilen: ["Was ist?"], antworten: ["tschuess"] },
       ],
       optionen: [
@@ -152,7 +152,7 @@ export const QUEST_ANKERHOLM: QuestDef = {
         { id: "ablegen", text: "Hier sind die Beschläge. Ich bin bereit, legen wir ab.", folge: [{ f: { abschluss: true, nehmen: [{ g: "schiffsbeschlaege" }],
           zeilen: ["Telse schlägt die Beschläge selbst an den Mast. „Alle Mann an Bord! Wir segeln! Und du: Nimm dir aus der Kiste, was zu dir passt.“",
             "Die Seeschwalbe gleitet vom Riff. Ankerholm wird klein, dann ist es nur noch ein Licht hinter euch.",
-            "„Wir legen an der Küste an. Von dort bringt dich ein Fuhrwerk in die Waldmark. Sieh dich um, hilf, wo du kannst – die Splitterlande warten auf dich.“"] } }] },
+            "„Wir bringen dich geradewegs in die Waldmark. Sieh dich um, hilf, wo du kannst – die Splitterlande warten auf dich.“"] } }] },
         { id: "noch_nicht", text: "Noch nicht.", folge: [{ f: { zeilen: ["Dann beeil dich. Der Wind wartet nicht ewig."] } }] },
         { id: "tschuess", text: "Bis später.", folge: [{ f: { zeilen: ["Mhm."] } }] },
       ],
@@ -167,8 +167,8 @@ export const QUEST_ANKERHOLM: QuestDef = {
       ],
       optionen: [
         { id: "arvid_auftrag", text: "Wie mache ich Beschläge?", folge: [{ f: { geben: [G("spitzhacke_training", "Trainings-Spitzhacke"), G("hammer", "Hammer"), { ...G("stamm_eiche", "Treibholz (Eichenstamm)"), gleich: "^stamm_" }],
-          nichtsZuGeben: ["Du hast alles, was du brauchst. Erz von den grünen Adern, ein Scheit in den Ofen, dann auf den Amboss."],
-          zeilen: ["Erst das Erz. Zwei Brocken von den grünen Adern da drüben. Dann in den Ofen damit, mit einem Scheit Treibholz. Daraus wird ein Barren.",
+          nichtsZuGeben: ["Du hast alles, was du brauchst. Erz von den grünen Adern, ein Scheit in die Esse, dann auf den Amboss."],
+          zeilen: ["Erst das Erz. Ein Brocken von den grünen Adern da drüben reicht. Dann in die Esse damit, mit einem Scheit Treibholz. Daraus wird ein Barren.",
             "Den Barren auf den Amboss, mit dem Hammer hier. Dann hämmerst du ihn zu Beschlägen. Ich zeig's dir nicht, du siehst es ja."] } }] },
         { id: "tschuess", text: "Bis später.", folge: [{ f: { zeilen: ["Mhm."] } }] },
       ],
