@@ -398,8 +398,8 @@ dazu({ id: "rundschild", station: "amboss", ergebnis: "rundschild", level: 1, zu
 
 /* Handwerkteilung (Nutzer 09.12.2026): Holzkunst behält die Werkbank, die Schneiderei bekommt den Schneidertisch neben jeder Werkbank.
    Standorte als Vorschlag (nächstes begehbares Feld neben der Werkbank), Welt bestätigt sie und baut die Modelle. */
-for (const [id, ort, dx, dy] of [["kielmund", "fl_201_225", -3, 0], ["steinhag", "fl_216_183", 3, 0], ["glutbrunn", "fl_216_211", 3, 0], ["rabenmoor", "rabenmoor", -3, 0], ["saegemuehle", "fl_186_211", 3, 0], ["weidenhain", "weidenhain", 0, -3]] as [string, string, number, number][]) {
-  const W = WERKSTAETTEN.find((w) => w.id === "werkbank_" + id); if (W) WERKSTAETTEN.push({ id: "schneidertisch_" + id, station: "schneidertisch", x: W.x + dx, y: W.y + dy, ort }); }
+for (const [id, ort, dx, dy] of [["kielmund", "fl_201_225", -3, 0], ["steinhag", "fl_216_183", 3, 0], ["glutbrunn", "fl_216_211", 3, 0], ["rabenmoor", "rabenmoor", -3, 0], ["saegemuehle", "fl_186_211", 3, 0], ["weidenhain", "weidenhain", 3, 0]] as [string, string, number, number][]) {
+  const W = WERKSTAETTEN.find((w) => w.id === "werkbank_" + id); if (W) WERKSTAETTEN.push({ id: "schneidertisch_" + id, station: "schneidertisch", x: W.x + dx, y: W.y + dy, ort, ...(W.schalter ? { schalter: W.schalter, gesperrt: W.gesperrt } : {}) }); } /* Weidenhain: wie Tebbes Werkbank erst nutzbar, wenn das Wehr hält */
 /** Was die Schneiderei herstellt: Garn, Stoff, Leder, Fell, Roben, Kapuzen, Hosen, Röcke, Wämser, Aufwertungen und die Netze und Taue der Aufträge (Rezept-Zuordnung: doku/konzepte/big-update/handwerk-rezepte.csv) */
 export const istSchneiderei = (r: { id: string; gruppe: string }): boolean => ["garn", "stoff_hanf", "fischernetz", "hanftau"].includes(r.id) || ["Leder", "Stoff", "Fell", "Aufwertung"].includes(r.gruppe) || /^(Kapuze|Hose|Rock|Wams|Robe) /.test(r.gruppe);
 for (const r of REZEPTE) if (r.station === "werkbank" && !r.beruf && istSchneiderei(r)) r.station = "schneidertisch";

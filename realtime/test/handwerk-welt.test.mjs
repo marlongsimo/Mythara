@@ -83,8 +83,8 @@ try {
   const gast = await spieler(null, "waldmark"); await schlaf(400); await bei(gast, WERKBANK); check(/Konto/.test((await mach(gast, "bogensehne")).text || ""), "Gast: Handwerk nur mit Konto"); gast.ws.close();
   anna.ws.close(); ben.ws.close(); srv.kill(); await schlaf(400);
   /* Lauf 2: Glut; dazu zwei Eichenstämme und Handwerk 5 für den Bogen in zwei Schritten */
-  HELD[A].inventar.rucksack.push("stamm_tanne", "stamm_tanne", "ungespannt_mondkurzbogen_gewoehnlich", "ungespannt_mondkurzbogen_gewoehnlich", "bogensehne", "bogensehne", "hammer", "barren_eisen", "stamm_tanne", "bogensehne"); HELD[A].inventar.berufe = { ...(HELD[A].inventar.berufe || {}), handwerk: 5000, schmieden: 5000 };
-  HELD[B].inventar.rucksack = ["barren_eisen", "stamm_tanne"]; HELD[B].inventar.berufe = { handwerk: 5000, schmieden: 5000 };
+  HELD[A].inventar.rucksack.push("stamm_tanne", "stamm_tanne", "ungespannt_mondkurzbogen_gewoehnlich", "ungespannt_mondkurzbogen_gewoehnlich", "bogensehne", "bogensehne", "hammer", "barren_eisen", "stamm_tanne", "bogensehne"); HELD[A].inventar.berufe = { ...(HELD[A].inventar.berufe || {}), holzkunst: 5000, schmieden: 5000 };
+  HELD[B].inventar.rucksack = ["barren_eisen", "stamm_tanne"]; HELD[B].inventar.berufe = { holzkunst: 5000, schmieden: 5000 };
   await starten({ HANDWERK_GLUT: "1" });
   const a2 = await spieler(TA, "waldmark"); await warte(a2, (m) => m.t === "inventar"); await schlaf(300); const garn0 = anzahl(a2, "garn");
   await bei(a2, WERKBANK); await mach(a2, "stoff_hanf", 2); const g = await warte(a2, (m) => m.t === "handwerk" && m.tat === "glut", 6000);

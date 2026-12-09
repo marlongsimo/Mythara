@@ -79,7 +79,7 @@ const passt = (nutzer: string, r: Rezept) => { if (entladen(r)) return true; { c
 const merkerZiel = (r: Rezept): string | null => (r.ergebnis.startsWith("merker:") ? r.ergebnis.slice(7) : null);
 const passtG = (nutzer: string, r: Rezept) => platzFuer(nutzer, r.ergebnis) || r.zutaten.some((z) => z.g.some((g) => GEGENSTAENDE[g] && !GEGENSTAENDE[g].stapel && anzahlVon(nutzer, g) > 0));
 
-const ARTIKEL: Partial<Record<string, string>> = { bindestein: "den", amboss: "den", feuer: "ein", backofen: "einen", herd: "einen", kessel: "einen", brunnen: "einen" };
+const ARTIKEL: Partial<Record<string, string>> = { bindestein: "den", amboss: "den", schneidertisch: "den", feuer: "ein", backofen: "einen", herd: "einen", kessel: "einen", brunnen: "einen" };
 /** Mit dem Herstellen beginnen. Zurück: Fehlertext oder null */
 export function handwerkStart(s: HandwerkSpieler, id: string, menge: number): string | null {
   if (s.gast) return "Handwerk geht mit Konto (Menü → Anmelden).";
