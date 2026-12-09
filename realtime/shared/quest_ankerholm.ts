@@ -166,7 +166,7 @@ export const QUEST_ANKERHOLM: QuestDef = {
         { zeilen: ["Arvid hämmert. Er hört dich nicht."], antworten: ["tschuess"] },
       ],
       optionen: [
-        { id: "arvid_auftrag", text: "Wie mache ich Beschläge?", folge: [{ f: { geben: [G("spitzhacke_training", "Trainings-Spitzhacke"), G("hammer", "Hammer"), { ...G("stamm_eiche", "Treibholz (Eichenstamm)"), gleich: "^stamm_" }],
+        { id: "arvid_auftrag", text: "Wie mache ich Beschläge?", folge: [{ f: { geben: [G("spitzhacke_training", "Trainings-Spitzhacke"), G("hammer", "Hammer"), { ...G("stamm_eiche", "Treibholz (Eichenstamm)"), gleich: "^stamm_(eiche|tanne|eibe|moorweide|kernbaum|weltenbaum)$" } /* nur Holz für die Esse (handwerk.ts HOLZ) – ein übriger Kiefernstamm zählt nicht, sonst kein Treibholz und kein Barren */],
           nichtsZuGeben: ["Du hast alles, was du brauchst. Erz von den grünen Adern, ein Scheit in den Ofen, dann auf den Amboss."],
           zeilen: ["Erst das Erz. Zwei Brocken von den grünen Adern da drüben. Dann in den Ofen damit, mit einem Scheit Treibholz. Daraus wird ein Barren.",
             "Den Barren auf den Amboss, mit dem Hammer hier. Dann hämmerst du ihn zu Beschlägen. Ich zeig's dir nicht, du siehst es ja."] } }] },
