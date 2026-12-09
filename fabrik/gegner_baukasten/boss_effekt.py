@@ -332,22 +332,9 @@ if ART == "sandfuerst":
     schluessel("sandsturm", "fx_sandwirbel", {0: (False, 0.2, 0), 7: (False, 0.2, 0), 8: (True, 0.3, 0), 14: (True, 0.8, 200), 20: (True, 1.0, 400), 26: (True, 1.2, 620), 32: (True, 1.3, 820), 35: (True, 0.5, 900), 36: (False, 0.2, 900), S - 1: (False, 0.2, 0)})
     sprunghaft("sandsturm", {0, 7, 35})
 
-if ART == "ole":
-    stahl = farb_uv((215, 215, 222)) or leucht_mat("fx_klinge", (235, 235, 240), 0.5); staub = farb_uv((170, 150, 120)) or leucht_mat("fx_staub", (180, 160, 128), 0.15)
-    # Das alte Modell dreht sich im Rundumschlag kaum (Hand bleibt vorn) – die Spur läuft deshalb selbst einmal um ihn herum, auf Hüfthöhe
-    n = int(bpy.data.actions["rundumschlag"].frame_range[1]); knochen("fx_bogen"); vs, fs = [], []; N = 14
-    for i in range(N + 1):
-        t = i / N; a_ = -math.radians(200) * t; b = 0.4 * (1 - t) ** 1.3 + 0.01; c, s_ = math.cos(a_), math.sin(a_)
-        vs += [(0.6 * c, 0.6 * s_, 0.95 - b * 0.3), (1.45 * c, 1.45 * s_, 0.95 + b * 0.15)]
-    for i in range(N): fs.append((2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1))
-    (anhaengen_mat if isinstance(stahl, bpy.types.Material) else anhaengen)([netz("bogen", vs, fs)], "fx_bogen", stahl)
-    kb = {0: (False, 1, 0), 5: (False, 1, 0)}
-    for i, f in enumerate(range(6, 15)): kb[f] = (True, 1.0, 360 * i / 8 + 90)
-    kb[15] = (False, 1, 0); kb[n] = (False, 1, 0); schluessel("rundumschlag", "fx_bogen", kb)
-    knochen("fx_staubring")
-    (anhaengen_mat if isinstance(staub, bpy.types.Material) else anhaengen)([netz("st", *versetzt(wolke(0.14 + 0.04 * (i % 3)), math.cos(2 * math.pi * i / 12), math.sin(2 * math.pi * i / 12), 0.06, 0.3 * i, 0.7 * i)) for i in range(12)], "fx_staubring", staub)
-    schluessel("rundumschlag", "fx_staubring", {0: (False, 0.4, 0), 9: (False, 0.4, 0), 10: (True, 0.6, 0), 14: (True, 1.5, 30), 18: (True, 1.9, 50), n: (False, 1.9, 50)})
-    sprunghaft("rundumschlag", {0, 5, 14, 9, 18})
+if ART == "ole":                                                                                 # Schwarzer Ole (neues Modell 09.12.): Klingenspur des Zweihänders beim Rundumschlag, Staubring
+    hell = farb_uv((228, 220, 200)); staub = farb_uv((74, 58, 48))
+    klingenbogen("rundumschlag", "griff", 1.0, hell, staub, treffer_von("rundumschlag", 20), breite=0.45, staub=True)
 
 arm.animation_data.action = None
 for o in bpy.data.objects: o.select_set(o == arm or (o.type == "MESH" and o.parent == arm))   # auch Waffen-Netze (Federmutter)
