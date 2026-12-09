@@ -18,7 +18,9 @@ console.log("\nScheinstadt etappe1");
 const E = ST.STAEDTE.find((s) => s.id === "etappe1");
 check(!!E && E.stufen[0].id === "etappe1_aus" && !E.stufen[0].schalter && E.stufen[1].id === "etappe1" && E.stufen[1].schalter === "etappe1_an", "etappe1_aus → etappe1 (Schalter etappe1_an)");
 check(new Set(ST.STAEDTE.flatMap((s) => s.stufen.map((x) => x.id))).size === ST.STAEDTE.flatMap((s) => s.stufen).length, "keine Stufe doppelt");
-check(ST.ETAPPE1_AN === false, "ETAPPE1_AN ist aus (vor dem 14.12.)");
+check(typeof ST.ETAPPE1_AN === "boolean", "ETAPPE1_AN ist ein Schalter (an oder aus)");
+ST.etappe1SichtSetzen(ST.ETAPPE1_AN); check(!ST.ETAPPE1_AN === !ST.ausbauDa("etappe1", undefined, keiner), "Sicht beim Laden folgt ETAPPE1_AN");
+ST.etappe1SichtSetzen(false); /* ab hier Etappe 1 aus gesetzt: gleich, ob ETAPPE1_AN an oder aus */
 
 console.log("\nSichtbarkeit folgt ETAPPE1_AN, nicht den Quests");
 check(!ST.ausbauDa("etappe1", undefined, keiner) && !ST.markeDa("etappe1|", keiner), "aus: Jagdtafel/Splitterstein nicht da");
