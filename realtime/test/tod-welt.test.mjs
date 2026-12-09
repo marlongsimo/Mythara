@@ -12,7 +12,7 @@ import { build } from "esbuild";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { writeFileSync, unlinkSync } from "node:fs";
-import { starte, starkerHeld, roh, QUESTS, INSTANZEN, standNach } from "./questwelt.mjs";
+import { starte, starkerHeld, roh, QUESTS, INSTANZEN, standNach, QB } from "./questwelt.mjs";
 
 const GRUFT = INSTANZEN.find((d) => d.id === "hauptmann_gruft"), HAUPTMANN = GRUFT && GRUFT.gegner[0], VOR = GRUFT && GRUFT.vor;
 const UHR = join(tmpdir(), `riftmere-tod-uhr-${process.pid}`), BOSSDATEI = join(tmpdir(), `riftmere-tod-bosse-${process.pid}.mjs`);
@@ -21,7 +21,11 @@ const { BOSSE } = await import(BOSSDATEI);
 const vorspulen = (ms) => writeFileSync(UHR, String(ms)); vorspulen(0);
 
 const F1 = QUESTS.find((q) => q.id === "glutsande_ende_des_grases"), G3 = QUESTS.find((q) => q.id === "kueste_was_das_wrack_verschweigt"), E4 = QUESTS.find((q) => q.id === "grauwacht_grab_des_hauptmanns");
-const ZEUGEN = standNach(G3, [...Array(2).fill({ art: "erlegen", typ: "strandraeuber_saebel" }), ...Array(2).fill({ art: "erlegen", typ: "strandraeuber_armbrust" }), { art: "objekt", id: "g3_kiste" }], ["bertold", "merit"]);
+/* Questumbau 09.12.: „Lichter im Nebel“ ist der erste Teil von G3 (nimmtAuf) – erst danach zählen die Strandräuber im Wrack und die Kajüte öffnet */
+const LICHTER = [...G3.nimmtAuf[0].schritte.map((x) => x.neu)];
+let ZEUGEN = standNach(G3, [], LICHTER);
+for (const m of [...Array(2).fill({ art: "erlegen", typ: "strandraeuber_saebel" }), ...Array(2).fill({ art: "erlegen", typ: "strandraeuber_armbrust" }), { art: "objekt", id: "g3_kiste" }]) ZEUGEN = QB.ereignis(G3, ZEUGEN, m);
+for (const id of ["bertold", "merit"]) ZEUGEN = QB.nachFolge(G3, ZEUGEN, { erledige: [id], zeilen: [] });
 const QUESTDING = "holz_waldgott"; /* untauschbar */
 /** ein schwacher Held (Kampfskills 0) mit diesem Inventar */
 const schwach = (inventar, quests = {}) => ({ ...roh(), quests: { die_gesperrte_strasse: { s: "fertig" }, ...quests }, skill_geschick: 0, skill_staerke: 0, skill_defense: 0, skill_fernkampf: 0, skill_magie: 0, inventar: { v: 2, ...inventar } });
