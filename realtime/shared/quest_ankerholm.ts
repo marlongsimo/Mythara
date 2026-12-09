@@ -49,15 +49,15 @@ export const ANKERHOLM_QUEST = "ankerholm_gestrandet";
 
 /** Ein Satz Bedienung je Abschnitt (Gruppe): am Rechner / am Handy. Die Oberfläche zeigt ihn unter dem Zielpfeil (#190). */
 export const ANKERHOLM_HILFE: Record<string, { pc: string; handy: string }> = {
-  gestrandet: { pc: "Klick auf den Boden, um dorthin zu laufen. Ziehe mit der rechten Maustaste, um die Kamera zu drehen. Klick eine Figur an, um mit ihr zu sprechen.",
-    handy: "Tippe auf den Boden, um dorthin zu laufen. Wische mit zwei Fingern, um die Kamera zu drehen. Tippe eine Figur an, um mit ihr zu sprechen." },
+  gestrandet: { pc: "Klick auf den Boden, um dorthin zu laufen. Ziehe mit der rechten Maustaste, um die Kamera zu drehen. Zum Sprechen klickst du eine Figur mit der rechten Maustaste an und wählst „Sprechen“.",
+    handy: "Tippe auf den Boden, um dorthin zu laufen. Wische mit einem Finger, um die Kamera zu drehen (zwei Finger zoomen). Zum Sprechen drückst du lange auf eine Figur und wählst „Sprechen“." },
   mast: { pc: "Klick einen Baum an, um ihn mit dem Holzbeil zu fällen. Die Stämme landen in deinem Rucksack.", handy: "Tippe einen Baum an, um ihn mit dem Holzbeil zu fällen. Die Stämme landen in deinem Rucksack." },
   beschlaege: { pc: "Klick eine Erzader an, um sie abzubauen. Am Ofen schmilzt du Erz zu Barren, am Amboss schmiedest du daraus. Wähle dort im Fenster, was du herstellen willst.",
     handy: "Tippe eine Erzader an, um sie abzubauen. Am Ofen schmilzt du Erz zu Barren, am Amboss schmiedest du daraus. Wähle dort im Fenster, was du herstellen willst." },
   proviant: { pc: "Klick die Fischstelle am Steg an, um zu angeln. Am Feuer brätst du den Fang. Essen heilt: Klick dazu den Fisch im Rucksack an.",
     handy: "Tippe die Fischstelle am Steg an, um zu angeln. Am Feuer brätst du den Fang. Essen heilt: Tippe dazu den Fisch im Rucksack an." },
-  lehre: { pc: "Leg eine Waffe an, indem du sie im Rucksack anklickst. Dann klick eine Übungspuppe an. Jede Puppe zeigt mit ihrer Farbe, welche Kampfart sie spürt.",
-    handy: "Leg eine Waffe an, indem du sie im Rucksack antippst. Dann tippe eine Übungspuppe an. Jede Puppe zeigt mit ihrer Farbe, welche Kampfart sie spürt." },
+  lehre: { pc: "Leg eine Waffe an: Öffne den Rucksack, klick die Waffe an und wähle „Anlegen“. Dann klick eine Übungspuppe an. Jede Puppe zeigt mit ihrer Farbe, welche Kampfart sie spürt.",
+    handy: "Leg eine Waffe an: Öffne den Rucksack, tippe die Waffe an und wähle „Anlegen“. Dann tippe eine Übungspuppe an. Jede Puppe zeigt mit ihrer Farbe, welche Kampfart sie spürt." },
   pluenderer: { pc: "Klick einen Gegner an, um ihn anzugreifen. Leuchtet der Boden rot, geh aus dem Kreis. Klick Beute am Boden an, um sie aufzuheben.",
     handy: "Tippe einen Gegner an, um ihn anzugreifen. Leuchtet der Boden rot, lauf aus dem Kreis. Tippe Beute am Boden an, um sie aufzuheben." },
   zurueck: { pc: "Sprich mit Hauke, um ihm die Übungswaffen zurückzugeben. Was du in der Hand hältst, nimmt er auch.", handy: "Sprich mit Hauke, um ihm die Übungswaffen zurückzugeben. Was du in der Hand hältst, nimmt er auch." },
