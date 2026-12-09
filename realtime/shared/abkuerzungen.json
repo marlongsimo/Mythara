@@ -1,0 +1,485 @@
+{
+ "_hinweis": "Abkürzungen der Gaunerei (Konzept doku/konzepte/big-update/abkuerzungen.md). Weltfelder. Von und Nach sind begehbare Felder beidseits der Lücke (Feldmitte), die Abkürzung gilt in beide Richtungen. Welt prüft jede Stelle (begehbar, Lücke ≤ 40, nur gesperrte Felder dazwischen, Fußweg ≥ 200 Schritte, ≥ 45 Felder von Questorten und Quest-Kampforten, in Orten ≥ 15 von Figuren) und ergänzt die Wall-Stellen (claude/mythara-world-pipeline: doku/welt/waelle/abkuerzungen.json) sowie Glutbrunn (45) und Rotbucht (55). Art: schlupf | kletter | spalte | seil | schwimmen | sprung | baumstamm. stufe = nötige Stufe in der Gaunerei. fussweg_schritte: kürzester Fußweg ohne Abkürzung in Schritten (1 Schritt = 1 Feld = 0,5 s Gehen, 0,25 s Sprint). Hinter dem Schalter GAUNEREI_AN (shared/gaunerei.ts).",
+ "schema": {
+  "id": "ab_<name>",
+  "name": "Anzeigename",
+  "region": "Region",
+  "art": "…",
+  "von": "[x, y]",
+  "nach": "[x, y]",
+  "radius": "Auslöser in Feldern (1,5)",
+  "stufe": "1–100",
+  "luecke": "Felder zwischen von und nach",
+  "fussweg_schritte": "Umweg ohne Abkürzung"
+ },
+ "stellen": [
+  {
+   "id": "ab_moorsteg_am_rabenmoor",
+   "name": "Moorsteg am Rabenmoor",
+   "region": "Waldmark",
+   "art": "sprung",
+   "von": [
+    6223.5,
+    6746.5
+   ],
+   "nach": [
+    6205.5,
+    6764.5
+   ],
+   "radius": 1.5,
+   "stufe": 3,
+   "luecke": 18,
+   "fussweg_schritte": 374
+  },
+  {
+   "id": "ab_schilfseil_ueber_den_moorsee",
+   "name": "Schilfseil über den Moorsee",
+   "region": "Waldmark",
+   "art": "seil",
+   "von": [
+    6184.5,
+    6737.5
+   ],
+   "nach": [
+    6184.5,
+    6767.5
+   ],
+   "radius": 1.5,
+   "stufe": 12,
+   "luecke": 30,
+   "fussweg_schritte": 421
+  },
+  {
+   "id": "ab_kiesbank_an_der_furt",
+   "name": "Kiesbank an der Furt",
+   "region": "Waldmark",
+   "art": "baumstamm",
+   "von": [
+    6725.5,
+    6592.5
+   ],
+   "nach": [
+    6735.5,
+    6602.5
+   ],
+   "radius": 1.5,
+   "stufe": 15,
+   "luecke": 10,
+   "fussweg_schritte": 492
+  },
+  {
+   "id": "ab_furtklamm_seil",
+   "name": "Furtklamm-Seil",
+   "region": "Waldmark",
+   "art": "seil",
+   "von": [
+    6735.5,
+    6496.5
+   ],
+   "nach": [
+    6719.5,
+    6512.5
+   ],
+   "radius": 1.5,
+   "stufe": 22,
+   "luecke": 16,
+   "fussweg_schritte": 639
+  },
+  {
+   "id": "ab_furtklamm_sprung",
+   "name": "Furtklamm-Sprung",
+   "region": "Waldmark",
+   "art": "sprung",
+   "von": [
+    6724.5,
+    6460.5
+   ],
+   "nach": [
+    6739.5,
+    6475.5
+   ],
+   "radius": 1.5,
+   "stufe": 28,
+   "luecke": 15,
+   "fussweg_schritte": 723
+  },
+  {
+   "id": "ab_mauerspalt_am_ostufer",
+   "name": "Mauerspalt am Ostufer",
+   "region": "Waldmark",
+   "art": "schlupf",
+   "von": [
+    6899.5,
+    6584.5
+   ],
+   "nach": [
+    6890.5,
+    6593.5
+   ],
+   "radius": 1.5,
+   "stufe": 20,
+   "luecke": 9,
+   "fussweg_schritte": 229
+  },
+  {
+   "id": "ab_suedfluss_furt_kieselbank",
+   "name": "Südfluss-Furt Kieselbank",
+   "region": "Smaragdküste",
+   "art": "baumstamm",
+   "von": [
+    6751.5,
+    7553.5
+   ],
+   "nach": [
+    6761.5,
+    7563.5
+   ],
+   "radius": 1.5,
+   "stufe": 32,
+   "luecke": 10,
+   "fussweg_schritte": 442
+  },
+  {
+   "id": "ab_suedfluss_seil",
+   "name": "Südfluss-Seil",
+   "region": "Smaragdküste",
+   "art": "seil",
+   "von": [
+    6779.5,
+    7664.5
+   ],
+   "nach": [
+    6795.5,
+    7680.5
+   ],
+   "radius": 1.5,
+   "stufe": 38,
+   "luecke": 16,
+   "fussweg_schritte": 670
+  },
+  {
+   "id": "ab_fjord_bei_josts_turm",
+   "name": "Fjord bei Josts Turm",
+   "region": "Fahle Weiten",
+   "art": "schwimmen",
+   "von": [
+    6664.5,
+    5567.5
+   ],
+   "nach": [
+    6638.5,
+    5593.5
+   ],
+   "radius": 1.5,
+   "stufe": 30,
+   "luecke": 26,
+   "fussweg_schritte": 448
+  },
+  {
+   "id": "ab_kalte_hoehle_felsspalte",
+   "name": "Kalte Höhle (Felsspalte)",
+   "region": "Fahle Weiten",
+   "art": "spalte",
+   "von": [
+    6847.5,
+    5716.5
+   ],
+   "nach": [
+    6855.5,
+    5716.5
+   ],
+   "radius": 1.5,
+   "stufe": 38,
+   "luecke": 8,
+   "fussweg_schritte": 229
+  },
+  {
+   "id": "ab_steinhag_schwimmstrecke",
+   "name": "Steinhag-Schwimmstrecke",
+   "region": "Fahle Weiten",
+   "art": "schwimmen",
+   "von": [
+    6882.5,
+    5900.5
+   ],
+   "nach": [
+    6844.5,
+    5938.5
+   ],
+   "radius": 1.5,
+   "stufe": 42,
+   "luecke": 38,
+   "fussweg_schritte": 366
+  },
+  {
+   "id": "ab_klamm_bei_klammnest",
+   "name": "Klamm bei Klammnest",
+   "region": "Hochlande",
+   "art": "seil",
+   "von": [
+    6995.5,
+    6112.5
+   ],
+   "nach": [
+    6958.5,
+    6149.5
+   ],
+   "radius": 1.5,
+   "stufe": 48,
+   "luecke": 37,
+   "fussweg_schritte": 792
+  },
+  {
+   "id": "ab_alter_stollen_spalte",
+   "name": "Alter Stollen (Spalte)",
+   "region": "Hochlande",
+   "art": "spalte",
+   "von": [
+    7532.5,
+    5420.5
+   ],
+   "nach": [
+    7540.5,
+    5428.5
+   ],
+   "radius": 1.5,
+   "stufe": 52,
+   "luecke": 8,
+   "fussweg_schritte": 426
+  },
+  {
+   "id": "ab_steinbockgrat",
+   "name": "Steinbockgrat",
+   "region": "Hochlande",
+   "art": "kletter",
+   "von": [
+    7572.5,
+    5414.5
+   ],
+   "nach": [
+    7608.5,
+    5450.5
+   ],
+   "radius": 1.5,
+   "stufe": 56,
+   "luecke": 36,
+   "fussweg_schritte": 469
+  },
+  {
+   "id": "ab_strom_bei_glutbrunn_west",
+   "name": "Strom bei Glutbrunn West",
+   "region": "Glutsande",
+   "art": "schwimmen",
+   "von": [
+    7069.5,
+    6962.5
+   ],
+   "nach": [
+    7069.5,
+    6987.5
+   ],
+   "radius": 1.5,
+   "stufe": 46,
+   "luecke": 25,
+   "fussweg_schritte": 735
+  },
+  {
+   "id": "ab_strom_bei_glutbrunn_mitte",
+   "name": "Strom bei Glutbrunn Mitte",
+   "region": "Glutsande",
+   "art": "seil",
+   "von": [
+    7135.5,
+    6990.5
+   ],
+   "nach": [
+    7159.5,
+    7014.5
+   ],
+   "radius": 1.5,
+   "stufe": 50,
+   "luecke": 24,
+   "fussweg_schritte": 890
+  },
+  {
+   "id": "ab_strom_bei_glutbrunn_ost",
+   "name": "Strom bei Glutbrunn Ost",
+   "region": "Glutsande",
+   "art": "sprung",
+   "von": [
+    7210.5,
+    7010.5
+   ],
+   "nach": [
+    7194.5,
+    7026.5
+   ],
+   "radius": 1.5,
+   "stufe": 54,
+   "luecke": 16,
+   "fussweg_schritte": 830
+  },
+  {
+   "id": "ab_strom_bei_sandquell",
+   "name": "Strom bei Sandquell",
+   "region": "Glutsande",
+   "art": "baumstamm",
+   "von": [
+    7300.5,
+    7039.5
+   ],
+   "nach": [
+    7280.5,
+    7059.5
+   ],
+   "radius": 1.5,
+   "stufe": 56,
+   "luecke": 20,
+   "fussweg_schritte": 653
+  },
+  {
+   "id": "ab_felsmassiv_suedost",
+   "name": "Felsmassiv Südost",
+   "region": "Ockerlande",
+   "art": "kletter",
+   "von": [
+    7549.5,
+    7710.5
+   ],
+   "nach": [
+    7573.5,
+    7734.5
+   ],
+   "radius": 1.5,
+   "stufe": 62,
+   "luecke": 24,
+   "fussweg_schritte": 966
+  },
+  {
+   "id": "ab_kletterwand_an_der_suedkueste",
+   "name": "Kletterwand an der Südküste",
+   "region": "Ockerlande",
+   "art": "kletter",
+   "von": [
+    7502.5,
+    7760.5
+   ],
+   "nach": [
+    7518.5,
+    7776.5
+   ],
+   "radius": 1.5,
+   "stufe": 66,
+   "luecke": 16,
+   "fussweg_schritte": 1128
+  },
+  {
+   "id": "ab_spalte_zum_weissen_ende",
+   "name": "Spalte zum Weißen Ende",
+   "region": "Ockerlande",
+   "art": "spalte",
+   "von": [
+    7486.5,
+    7854.5
+   ],
+   "nach": [
+    7498.5,
+    7866.5
+   ],
+   "radius": 1.5,
+   "stufe": 68,
+   "luecke": 12,
+   "fussweg_schritte": 1188
+  },
+  {
+   "id": "ab_eisspalte_am_nordgrat",
+   "name": "Eisspalte am Nordgrat",
+   "region": "Frostkrone",
+   "art": "spalte",
+   "von": [
+    6715.5,
+    5210.5
+   ],
+   "nach": [
+    6724.5,
+    5219.5
+   ],
+   "radius": 1.5,
+   "stufe": 70,
+   "luecke": 9,
+   "fussweg_schritte": 842
+  },
+  {
+   "id": "ab_eiserne_kreuz_kluft",
+   "name": "Eiserne-Kreuz-Kluft",
+   "region": "Frostkrone",
+   "art": "spalte",
+   "von": [
+    7139.5,
+    5218.5
+   ],
+   "nach": [
+    7142.5,
+    5221.5
+   ],
+   "radius": 1.5,
+   "stufe": 78,
+   "luecke": 3,
+   "fussweg_schritte": 2047
+  },
+  {
+   "id": "ab_eiswand_am_gletschersaum",
+   "name": "Eiswand am Gletschersaum",
+   "region": "Frostkrone",
+   "art": "kletter",
+   "von": [
+    7062.5,
+    5208.5
+   ],
+   "nach": [
+    7062.5,
+    5224.5
+   ],
+   "radius": 1.5,
+   "stufe": 90,
+   "luecke": 16,
+   "fussweg_schritte": 1729
+  },
+  {
+   "id": "ab_schlucht_am_splitterfeld",
+   "name": "Schlucht am Splitterfeld",
+   "region": "Drachenarm",
+   "art": "schwimmen",
+   "von": [
+    8037.5,
+    5963.5
+   ],
+   "nach": [
+    8037.5,
+    5997.5
+   ],
+   "radius": 1.5,
+   "stufe": 58,
+   "luecke": 34,
+   "fussweg_schritte": 316
+  },
+  {
+   "id": "ab_drachenzahn_kluft",
+   "name": "Drachenzahn-Kluft",
+   "region": "Drachenarm",
+   "art": "kletter",
+   "von": [
+    8082.5,
+    6105.5
+   ],
+   "nach": [
+    8120.5,
+    6143.5
+   ],
+   "radius": 1.5,
+   "stufe": 64,
+   "luecke": 38,
+   "fussweg_schritte": 239
+  }
+ ]
+}
