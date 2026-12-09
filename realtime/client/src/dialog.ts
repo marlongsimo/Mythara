@@ -5,6 +5,7 @@
  * dann antwortet die Figur. Privat: der Server schickt Gespräche nur an den, der spricht ({t:"dialog", npc, dialog?, zeilen?, ende?}, welt.ts → „ez-dialog“).
  */
 import { antworte, dialogZu } from "./welt";
+import { t as ue } from "../../shared/sprache"; /* Englisch: Gespräche werden vor dem Seiten-Umbruch übersetzt */
 import type { Dialog, Zeile, Antwort } from "../../shared/questbau";
 
 type Nachricht = { npc: string; dialog?: Dialog; zeilen?: Zeile[]; ende?: boolean };
@@ -68,11 +69,11 @@ function seiteZeigen(): void { const d = document.getElementById("ez-gespraech")
 addEventListener("resize", () => { lage(); if (dialogOffen()) { seitenFuer = null; zeichnen(); } });
 function zeichnen(): void {
   const d = kasten(), x = `<button type="button" class="zu" data-a="__zu" aria-label="Gespräch beenden">✕</button>`;
-  if (zeigtWahl()) { d.className = "wahl"; d.innerHTML = `<div class="kasten"><div class="antworten">${wahl!.map((a, i) => `<button type="button" data-a="${esc(a.id)}" data-i="${i}"><i>${i + 1}.</i> ${esc(a.text)}</button>`).join("")}</div><div class="fuss"><b class="titel">Wähle eine Antwort</b><em class="seiten"></em><button type="button" class="mehr" data-w="mehr" hidden>Mehr</button></div></div>${x}`; d.hidden = false; lage(); wahlPaginieren(); return; }
+  if (zeigtWahl()) { d.className = "wahl"; d.innerHTML = `<div class="kasten"><div class="antworten">${wahl!.map((a, i) => `<button type="button" data-a="${esc(a.id)}" data-i="${i}"><i>${i + 1}.</i> ${esc(ue(a.text))}</button>`).join("")}</div><div class="fuss"><b class="titel">Wähle eine Antwort</b><em class="seiten"></em><button type="button" class="mehr" data-w="mehr" hidden>Mehr</button></div></div>${x}`; d.hidden = false; lage(); wahlPaginieren(); return; }
   const z = schlange[0]; if (!z) { schliessen(); return; }
   const ich = z.wer === "Du"; d.className = ich ? "ich" : "npc";
-  d.innerHTML = `<div class="kasten"><span class="rahmen"><img class="bild" alt=""></span><div class="mitte"><b class="name">${esc(ich ? "Du" : z.wer)}</b><p class="text">${esc(z.text)}</p><div class="fuss"><em class="seiten"></em><span class="weiter">${wartet ? "…" : "Weiter"}</span></div></div></div>${x}`;
-  d.hidden = false; lage(); { const t = d.querySelector<HTMLElement>(".text")!; if (seitenFuer !== z) { seiten = paginieren(t, z.text); seite = 0; seitenFuer = z; } seiteZeigen(); }
+  d.innerHTML = `<div class="kasten"><span class="rahmen"><img class="bild" alt=""></span><div class="mitte"><b class="name">${esc(ue(ich ? "Du" : z.wer))}</b><p class="text">${esc(ue(z.text))}</p><div class="fuss"><em class="seiten"></em><span class="weiter">${wartet ? "…" : "Weiter"}</span></div></div></div>${x}`;
+  d.hidden = false; lage(); { const t = d.querySelector<HTMLElement>(".text")!; if (seitenFuer !== z) { seiten = paginieren(t, ue(z.text)); seite = 0; seitenFuer = z; } seiteZeigen(); }
   const img = d.querySelector(".bild") as HTMLImageElement, wer = z.wer, zeile = z;
   void bildnisFuer(wer, npcJetzt).then((u) => { if (u && schlange[0] === zeile && img.isConnected) img.src = u; }); }
 /** Eine Nachricht des Servers aufnehmen: Aussagen hinten an die Schlange, danach die Antworten (oder Ende) */

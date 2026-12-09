@@ -16,7 +16,7 @@ export const istSprache = (x: unknown): x is Sprache => x === "de" || x === "en"
 export const ausGeraet = (kennung: string | undefined | null): Sprache => (/^de\b/i.test(String(kennung || "de")) ? "de" : "en");
 
 export function fuellen(text: string, w?: Werte): string {
-  return w ? text.replace(/\{(\w+)\}/g, (m, k: string) => (k in w ? String(w[k]) : m)) : text;
+  return w ? text.replace(/\{([\w:]+)\}/g, (m, k: string) => (k in w ? String(w[k]) : m)) : text;
 }
 /* Muster: Schlüssel mit {platzhalter} passen auch auf fertig zusammengesetzte Texte („Du hast 5 Splitter.“ ↔ „Du hast {n} Splitter.“).
    So übersetzt der Server auch Sätze, die er mit Zahlen oder Namen füllt, ohne dass jede Stelle umgebaut wird. Die gefundenen Werte werden selbst übersetzt (Namen). */
@@ -26,9 +26,9 @@ const zwischen = new Map<string, string | null>();
 function mustersammlung(): Muster[] {
   if (muster) return muster; muster = [];
   for (const de of Object.keys(EN)) {
-    if (!/\{\w+\}/.test(de) || !EN[de]) continue;
+    if (!/\{[\w:]+\}/.test(de) || !EN[de]) continue;
     const namen: string[] = []; let fest = 0;
-    const re = "^" + de.split(/(\{\w+\})/).map((t) => { const m = /^\{(\w+)\}$/.exec(t); if (m) { namen.push(m[1]); return "([\\s\\S]+?)"; } fest += t.length; return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("") + "$";
+    const re = "^" + de.split(/(\{[\w:]+\})/).map((t) => { const m = /^\{([\w:]+)\}$/.exec(t); if (m) { namen.push(m[1]); return "([\\s\\S]+?)"; } fest += t.length; return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("") + "$";
     muster.push({ re: new RegExp(re), en: EN[de], namen, fest });
   }
   muster.sort((a, b) => b.fest - a.fest); return muster;
