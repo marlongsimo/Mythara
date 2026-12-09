@@ -183,6 +183,7 @@ export function menueTafel(zu: () => void) {
       <button type="button" data-t="drops" class="schalter${dropsAn() ? " an" : ""}" role="switch" aria-checked="${dropsAn()}"><span>XP-Drops anzeigen</span><i class="regler"></i></button>
       <button type="button" data-t="daecher" class="schalter${daecherAus() ? " an" : ""}" role="switch" aria-checked="${daecherAus()}"><span>Dächer immer ausblenden</span><i class="regler"></i></button>
       <button type="button" data-t="musik" class="schalter${musikAus() ? "" : " an"}" role="switch" aria-checked="${!musikAus()}"><span>Musik</span><i class="regler"></i></button>
+      <button type="button" data-t="leder" class="schalter${(lies("ez_leder") === "1") ? " an" : ""}" role="switch" aria-checked="${lies("ez_leder") === "1"}"><span>Leder-Look (Test)</span><i class="regler"></i></button>
       <button type="button" data-t="grafik" class="schalter${grafikStufe() === "scharf" ? " an" : ""}" role="switch" aria-checked="${grafikStufe() === "scharf"}"${GRAFIK_NUR_FLUESSIG ? ' disabled title="Auf Mobilgeräten nur flüssig"' : ""}><span>Grafik <small>${grafikStufe() === "scharf" ? "scharf" : GRAFIK_NUR_FLUESSIG ? "flüssig (Mobilgerät)" : "flüssig"}</small></span><i class="regler"></i></button>
       <p class="ehinweis" hidden>Figurenbilder wechseln nach dem Neuladen.</p>
     </div><div class="erechts">
@@ -202,6 +203,7 @@ export function menueTafel(zu: () => void) {
     if (w === "fehler") { if (!n) return; removeEventListener("keydown", esc, true); f.innerHTML = ""; fehlerMeldenFenster(zu); return; } /* Fehler melden (nur mit Konto) */
     if (w === "blockiert") { blockiertFenster(f.querySelector(".tafel") as HTMLElement); return; }
     if (w === "daecher") { daecherAusSetzen(!daecherAus()); t.classList.toggle("an", daecherAus()); t.setAttribute("aria-checked", String(daecherAus())); return; }
+    if (w === "leder") { const an = lies("ez_leder") !== "1"; try { localStorage.setItem("ez_leder", an ? "1" : "0"); } catch { /* privat */ } ledersetzen(an); t.classList.toggle("an", an); t.setAttribute("aria-checked", String(an)); return; }
     if (w === "musik") { musikAusSetzen(!musikAus()); t.classList.toggle("an", !musikAus()); t.setAttribute("aria-checked", String(!musikAus())); return; }
     if (w === "grafik") { if (GRAFIK_NUR_FLUESSIG) return; /* #224 */ const g: Grafik = grafikStufe() === "scharf" ? "fluessig" : "scharf"; /* #110: wirkt sofort (Pixelverhältnis, Bäume, Figuren); die Figurenbilder erst nach dem Neuladen */
       const M = (window as unknown as { EZW?: { welt3d?: { motor?: { grafikSetzen?: (g: Grafik) => void } } } }).EZW?.welt3d?.motor; if (M && M.grafikSetzen) M.grafikSetzen(g); else { try { localStorage.setItem(GRAFIK_SCHLUESSEL, g); } catch { /* privat */ } }
@@ -226,6 +228,9 @@ function blockiertFenster(tafel: HTMLElement): void {
     const b = t.closest<HTMLElement>("[data-frei]"); if (b) { blockieren(b.dataset.frei || "", false); zeichnen(); } }; }
 
 /* ---------- Welten: die verfügbaren Welten mit Spielerzahl; wechseln erst 10 s nach dem letzten Kampf. Bisher gibt es nur „Riftmere 1“ (id „beta“). ---------- */
+/** Leder-Look (Test, 09.12.): Schalter in den Einstellungen, Standard aus; ?leder=1 schaltet ihn auf diesem Gerät ein, ?leder=0 aus (bleibt gemerkt). Wirkt über die Klasse body.leder (Stile in index.html), ändert keine Abmessungen. */
+const ledersetzen = (an: boolean): void => { document.body.classList.toggle("leder", an); };
+{ try { const q = new URLSearchParams(location.search).get("leder"); if (q === "1" || q === "0") localStorage.setItem("ez_leder", q); } catch { /* privat */ } ledersetzen(lies("ez_leder") === "1"); }
 const WELTEN = [{ id: "beta", name: "Riftmere 1" }, { id: "admin", name: "Riftmere Admin" }];
 /* #212: „Riftmere Admin“ (Filmstudio) gibt es nur für Admins: der Server schickt „ez-film-erlaubt“; die echte Welt meldet „ez-welt-id“ */
 let adminErlaubt = false, serverWelt = "";
