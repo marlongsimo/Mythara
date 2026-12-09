@@ -23,7 +23,7 @@ const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT
 /** der Suppen-Teil beginnt, sobald Bente die Räucherheringe hat */
 const SUPPE: Bed = { ...LAEUFT, erledigt: ["heringe_geben"] };
 const NACH_BENTE = ["heringe_geben"];
-const SUPPE_HILFE = ["Mühlbarsche von Wiebke Hering am Fischmarkt, drei Heringe vom Kai, ein Korb von Bente in der Möwenbucht.",
+const SUPPE_HILFE = ["Mühlbarsche von Anke Hering am Fischmarkt, drei Heringe vom Kai, ein Korb von Bente in der Möwenbucht.",
   "Zwei Fischsuppen am Kessel, fünf Räucherheringe in der Räucherhütte am Hafen. Dann auf die Tische vor dem Tempel."];
 
 export const QUEST_G4: QuestDef = {
@@ -55,7 +55,7 @@ export const QUEST_G4: QuestDef = {
       log: "Bring Bente Möller drei Räucherheringe." },
     /* früher „Suppe für die Altstadt“ – hinten angehängt, IDs wie dort (zwei umbenannt) */
     { id: "fischmarkt", text: "Auf dem Fischmarkt um übrige Fische bitten", ereignis: { art: "antwort" }, nach: NACH_BENTE, bei: "wiebke_hering",
-      log: "Schwester Maren am Tempel von Kielmund will am Festtag die Armen speisen. Frag Wiebke Hering am Fischmarkt, ob sie übrige Fische hat." },
+      log: "Schwester Maren am Tempel von Kielmund will am Festtag die Armen speisen. Frag Anke Hering am Fischmarkt, ob sie übrige Fische hat." },
     { id: "kai_heringe", text: "Drei Heringe am Kai fangen", ereignis: { art: "sammeln", ziel: "hering" }, anzahl: 3, nach: NACH_BENTE, wo: KAI_FANG,
       log: "Fang drei Heringe am Kai von Kielmund für die Speisung ({n:kai_heringe})." },
     { id: "bente", text: "Bente Möller Garn für einen Korb Heringe bringen", ereignis: { art: "antwort" }, nach: NACH_BENTE, bei: "bente",
@@ -75,7 +75,7 @@ export const QUEST_G4: QuestDef = {
       schon: "Die Tische sind gedeckt.", sonst: [{ wenn: NEU, text: "Leere Tische vor dem Tempel." }, { wenn: FERTIG, text: "Die Tische sind abgeräumt. Es riecht noch nach Rauch und Suppe." },
         { wenn: { offen: ["heringe_geben"] }, text: "Leere Tische vor dem Tempel." }] },
   ],
-  /* Bente: Fischerin, laut, lacht über alles, am meisten über sich. Maren: Priesterin, warm, ruhig, zählt die, die nicht heimkamen. Wiebke Hering: Fischfrau, laut, großzügig. */
+  /* Bente: Fischerin, laut, lacht über alles, am meisten über sich. Maren: Priesterin, warm, ruhig, zählt die, die nicht heimkamen. Anke Hering: Fischfrau, laut, großzügig. */
   dialoge: {
     bente: {
       reden: [
@@ -91,7 +91,7 @@ export const QUEST_G4: QuestDef = {
         { wenn: { ...LAEUFT, erledigt: ["netz_geben"] }, zeilen: ["Das Netz hält. Jetzt fischen – am Steg, da beißen die Heringe."], antworten: ["tschuess"] },
         { wenn: { ...LAEUFT, erledigt: ["netz"], hat: "fischernetz" }, zeilen: ["Ist das …? Ein Netz! Gib her!"], antworten: ["netz_geben", "tschuess"] },
         { wenn: { ...LAEUFT, erledigt: ["netz"] }, zeilen: ["Du hast ein Netz geknüpft, sagst du? Dann bring es her. Ohne Netz kein Fisch."], antworten: ["tschuess"] },
-        { zeilen: ["Vier Garn, eine Werkbank, ruhige Finger. Hier an der Küste hat keiner eine – geh nach Rabenmoor oder in den Osthof."], antworten: ["tschuess"] },
+        { zeilen: ["Vier Garn, eine Werkbank, ruhige Finger. Hier an der Küste hat keiner eine – geh nach Weidenhain, in den Osthof oder nach Rabenmoor."], antworten: ["tschuess"] },
       ],
       optionen: [
         { id: "annehmen", text: "Ich knüpfe dir ein Netz. (Quest annehmen)", folge: [{ f: { start: true, zeilen: ["Vier Garn. Eine Werkbank – die nächsten stehen in Rabenmoor und im Osthof. Und dann zeig ich dir, wie man Heringe räuchert. Das kann hier jeder, aber keiner wie ich."] } }] },
@@ -134,7 +134,7 @@ export const QUEST_G4: QuestDef = {
       optionen: [
         { id: "fische_bitten", text: "Hast du übrige Fische für die Speisung am Tempel?", folge: [{ f: { erledige: ["fischmarkt"],
           geben: [{ g: "fisch_muehlbarsch_roh", name: "Mühlbarsch" }, { g: "fisch_muehlbarsch_roh", name: "Mühlbarsch" }],
-          zeilen: ["Wiebke wischt sich die Hände an der Schürze ab. „Für Maren? Immer.“", "Zwei Mühlbarsche, vom Schilfsee. Nicht schön, aber für Suppe gibt's nichts Besseres. Und sag ihr, die nächsten gehen auch auf mich."] } }] },
+          zeilen: ["Anke wischt sich die Hände an der Schürze ab. „Für Maren? Immer.“", "Zwei Mühlbarsche, vom Schilfsee. Nicht schön, aber für Suppe gibt's nichts Besseres. Und sag ihr, die nächsten gehen auch auf mich."] } }] },
         tschuess("Komm morgen wieder, dann ist's frischer."),
       ],
     },

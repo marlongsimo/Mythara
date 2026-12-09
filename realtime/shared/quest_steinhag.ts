@@ -30,13 +30,13 @@ const ZUNFT_ABSTIEG: Feld = [7065.5, 5944.5];
 const JAKOB: QuestFigur = { id: "jakob", name: "Jakob Kiesel", modell: "npc.haendler_sued", x: 6982, y: 5897.4, blick: [0, -1] };        /* steinhag_allerlei */
 const FENN: QuestFigur = { id: "fenn", name: "Fenn", modell: "npc.junge", x: FENN_XY[0], y: FENN_XY[1], blick: [1, 0] };
 const RAGNHILD: QuestFigur = { id: "ragnhild", name: "Hauptfrau Ragnhild", modell: "stadtwache3d", x: BURGPLATZ[0], y: BURGPLATZ[1] - 1.5, blick: [0, 1] };
-const SCHLAEFER: QuestFigur = { id: "wachmann_kuno", name: "Wachmann Kuno", modell: "stadtwache3d", x: SCHLAEFER_XY[0], y: SCHLAEFER_XY[1], blick: [-1, 0] };
+const SCHLAEFER: QuestFigur = { id: "wachmann_kuno", name: "Wachmann Berno", modell: "stadtwache3d", x: SCHLAEFER_XY[0], y: SCHLAEFER_XY[1], blick: [-1, 0] };
 const RUPRECHT: QuestFigur = { id: "ruprecht", name: "Ruprecht Talg", modell: "npc.alter_bauer", x: 7010, y: 5879.8, blick: [0, 1] };     /* steinhag_taverne */
-const ZUNFTWACHE: QuestFigur = { id: "zunftwache", name: "Zunftwächter Bodo", modell: "stadtwache3d", x: ZUNFT_ABSTIEG[0] - 2, y: ZUNFT_ABSTIEG[1], blick: [1, 0] };
+const ZUNFTWACHE: QuestFigur = { id: "zunftwache", name: "Zunftwächter Gero", modell: "stadtwache3d", x: ZUNFT_ABSTIEG[0] - 2, y: ZUNFT_ABSTIEG[1], blick: [1, 0] };
 
 /* ══════════════ „Die Burgwache“ (mit „Der Dieb vom Bergmarkt“) ══════════════
  * Seit der Questprüfung (Nutzer 09.12., doku/quests/questpruefung.html) eine Quest: Hauptfrau Ragnhild schickt dich nachts auf die Ringmauer.
- * Kuno, der schlafende Wachmann, hat „mit geschlossenen Augen“ einen kleinen Dieb vom Bergmarkt zum See laufen hören – Jakob Kiesel vermisst
+ * Berno, der schlafende Wachmann, hat „mit geschlossenen Augen“ einen kleinen Dieb vom Bergmarkt zum See laufen hören – Jakob Kiesel vermisst
  * einen Beutel Sterneisen. Drei Spuren, Fenn am Steg, Jakob bekommt sein Eisen zurück. Den Wachbericht bringst du Wigand Fels in Grauwacht;
  * Wigand legt bei seiner Hauptfrau Merit Stahl ein Wort für Fenn ein (der frühere Weg nach Graufurt entfällt).
  * Die alten Schritte der Burgwache stehen vorn in unveränderter Reihenfolge (Umrechnung nach Position, shared/quest_umbau.ts),
@@ -46,7 +46,7 @@ const PO = ["posten_1", "posten_2", "posten_3", "posten_4"];
 const POSTEN_TEXT = [
   "Der Nordwestturm am See. Der Wind kommt vom Pass, kalt und still. Ein Fischer rudert spät heim.",
   "Der Ostturm beim Erzberg-Tor. In der Ferne glimmen die Laternen am Bergwerk.",
-  "Die Südostecke. Hier sollte Kuno stehen.",
+  "Die Südostecke. Hier sollte Berno stehen.",
   "Die Südwestecke. Von hier sieht man die Laternen am Furt-Tor. Alles ruhig.",
 ];
 const SP = ["spur_1", "spur_2", "spur_3"];
@@ -73,7 +73,7 @@ export const QUEST_STEINHAG_BURGWACHE: QuestDef = {
       log: "Ragnhild schickt den Wachbericht nach Grauwacht – zu Wigand Fels, über die Furt. Und vielleicht hat Wigand ein Wort für Fenn übrig." },
     /* angehängt: „Der Dieb vom Bergmarkt“ */
     ...SP.map((id, i) => ({ id, text: "Den Spuren des Diebs folgen", ereignis: { art: "objekt" as const, id: "sd_" + id }, gruppe: "spuren", wo: SPUREN[i], nach: [i ? SP[i - 1] : "kuno"],
-      log: "Kuno hat einen kleinen Dieb vom Bergmarkt zum See laufen hören. Jakob Kiesel fehlt ein Beutel Sterneisen. Folg den Spuren hinter seinem Stand ({n:spuren})." })),
+      log: "Berno hat einen kleinen Dieb vom Bergmarkt zum See laufen hören. Jakob Kiesel fehlt ein Beutel Sterneisen. Folg den Spuren hinter seinem Stand ({n:spuren})." })),
     { id: "fenn", text: "Den Dieb stellen", ereignis: { art: "antwort" }, nach: ["spur_3"], bei: "fenn",
       log: "Die Spuren führen zu den Fischerhäusern am Seeufer. Dort hockt ein Junge am Steg." },
     { id: "jakob", text: "Jakob Kiesel das Sterneisen zurückbringen", ereignis: { art: "antwort" }, nach: ["fenn"], bei: "jakob",
@@ -82,12 +82,12 @@ export const QUEST_STEINHAG_BURGWACHE: QuestDef = {
   objekte: [
     ...PO.map((id, i) => ({ id: "bw_" + id, name: "Wachposten", x: POSTEN[i][0], y: POSTEN[i][1], modell: "stelle", tat: "benutzen" as const, tatText: "Nach dem Rechten sehen", weit: 3,
       text: POSTEN_TEXT[i] + " ({n:posten})", schon: "Dieser Posten ist abgegangen.",
-      sonst: [{ wenn: NEU, text: "Ein Wachposten auf der Mauer." }, { wenn: FERTIG, text: "Ein Wachposten auf der Mauer. Kuno ist wach. Meistens." }] })),
+      sonst: [{ wenn: NEU, text: "Ein Wachposten auf der Mauer." }, { wenn: FERTIG, text: "Ein Wachposten auf der Mauer. Berno ist wach. Meistens." }] })),
     ...SP.map((id, i) => ({ id: "sd_" + id, name: ["Umgekippte Kiste", "Stofffetzen", "Nasse Spuren"][i], x: SPUREN[i][0], y: SPUREN[i][1], modell: "stelle", tat: "untersuchen" as const,
       tatText: "Genauer ansehen", weit: 2.5, text: SPUR_TEXT[i] + " ({n:spuren})", schon: "Hier warst du schon.",
       sonst: [{ wenn: NEU, text: "Nichts Besonderes." }, { wenn: FERTIG, text: "Nichts Besonderes mehr." }, { wenn: { offen: [i ? SP[i - 1] : "kuno"] }, text: "Hier ist nichts – noch nicht." }] })),
   ],
-  /* Ragnhild: Hauptfrau der Vogtsburg, streng, trockener Humor, kennt Wigand aus alten Zeiten. Kuno: schläfrig, ehrlich, verlegen.
+  /* Ragnhild: Hauptfrau der Vogtsburg, streng, trockener Humor, kennt Wigand aus alten Zeiten. Berno: schläfrig, ehrlich, verlegen.
    * Jakob: Händler, laut, rechnet alles in Kupfer, im Herzen weich. Fenn: zwölf, frech, verzweifelt. */
   dialoge: {
     ragnhild: {
@@ -95,11 +95,11 @@ export const QUEST_STEINHAG_BURGWACHE: QuestDef = {
         { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Eine Mauer ist nur so gut wie der, der darauf steht. Und meine Leute stehen seit Wochen doppelt.",
           "Geh heute Nacht die vier Ecktürme ab. Und wenn einer schläft – weck ihn. Freundlich. Beim ersten Mal."], antworten: ["annehmen", "spaeter"] },
         { wenn: NEU, zeilen: ["Halt dich an die Gassen. Die Mauer ist für die Wache."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Wigand schreibt zurück. Zwei Seiten, die Hälfte über das Wetter. Er wird alt.", "Kuno steht jetzt freiwillig an der Südostecke. Er sagt, dort ist der Wind am lautesten."], antworten: ["tschuess"] },
+        { wenn: FERTIG, zeilen: ["Wigand schreibt zurück. Zwei Seiten, die Hälfte über das Wetter. Er wird alt.", "Berno steht jetzt freiwillig an der Südostecke. Er sagt, dort ist der Wind am lautesten."], antworten: ["tschuess"] },
         { wenn: { ...LAEUFT, alle: true }, zeilen: ["Du warst in Grauwacht? Was sagt der alte Fels?"], antworten: ["fertig"] },
-        { wenn: { ...LAEUFT, erledigt: ["jakob"] }, zeilen: ["Jakob hat sein Eisen, Kuno ist wach. Bleibt der Bericht.", "Bring ihn nach Grauwacht, zu Wigand Fels. Über die Furt, die Straße hinunter. Und wegen des Jungen: Frag Wigand. Merit Stahl ist seine Hauptfrau."], antworten: ["tschuess"] },
+        { wenn: { ...LAEUFT, erledigt: ["jakob"] }, zeilen: ["Jakob hat sein Eisen, Berno ist wach. Bleibt der Bericht.", "Bring ihn nach Grauwacht, zu Wigand Fels. Über die Furt, die Straße hinunter. Und wegen des Jungen: Frag Wigand. Merit Stahl ist seine Hauptfrau."], antworten: ["tschuess"] },
         { wenn: { ...LAEUFT, erledigt: ["fenn"] }, zeilen: ["Ein Fischerjunge, der Sterneisen stiehlt, um Schmied zu werden? Bring Jakob erst sein Eisen zurück. Dann reden wir weiter."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["kuno"] }, zeilen: ["Kuno hat einen Dieb gehört? Mit geschlossenen Augen, nehm ich an.", "Geh trotzdem nachsehen. Jakob Kiesel schreit am Bergmarkt schon seit einer Stunde."], antworten: ["tschuess"] },
+        { wenn: { ...LAEUFT, erledigt: ["kuno"] }, zeilen: ["Berno hat einen Dieb gehört? Mit geschlossenen Augen, nehm ich an.", "Geh trotzdem nachsehen. Jakob Kiesel schreit am Bergmarkt schon seit einer Stunde."], antworten: ["tschuess"] },
         { zeilen: ["Nordwest am See, Ost, Südost, Südwest. In der Reihenfolge, die dir passt."], antworten: ["tschuess"] },
       ],
       optionen: [
@@ -119,7 +119,7 @@ export const QUEST_STEINHAG_BURGWACHE: QuestDef = {
         { zeilen: ["Halt. Wer da? …Ach so. Weitergehen."], antworten: ["tschuess"] },
       ],
       optionen: [
-        { id: "wecken", text: "Ihn an der Schulter rütteln.", folge: [{ f: { erledige: ["kuno"], zeilen: ["Kuno fährt hoch, den Speer verkehrt herum. „Wer da! …Ach. Ich hab nicht geschlafen. Ich hab gehorcht. Mit geschlossenen Augen.“",
+        { id: "wecken", text: "Ihn an der Schulter rütteln.", folge: [{ f: { erledige: ["kuno"], zeilen: ["Berno fährt hoch, den Speer verkehrt herum. „Wer da! …Ach. Ich hab nicht geschlafen. Ich hab gehorcht. Mit geschlossenen Augen.“",
           "„Und ich hab was gehört! Vorhin hat Jakob am Bergmarkt geschrien, und dann ist einer an der Mauer vorbei zum See gerannt. Klein. Barfuß. Mit einem Beutel, der geklirrt hat.“",
           "„Zwei Nächte Wache, eine Nacht Schlaf. So geht das seit dem Pass. Du sagst es doch nicht der Hauptfrau?“"] } }] },
         { id: "tschuess", text: "Weitergehen.", folge: [{ f: { zeilen: ["Augen auf. Meine auch."] } }] },
@@ -146,7 +146,7 @@ export const QUEST_STEINHAG_BURGWACHE: QuestDef = {
         { wenn: { ...LAEUFT, erledigt: ["spur_3"], offen: ["fenn"] }, zeilen: ["Was willst du? Ich hab nichts gemacht. Ich sitz hier nur."], antworten: ["stellen", "tschuess"] },
         { wenn: { ...LAEUFT, erledigt: ["fenn"], offen: ["wigand"] }, zeilen: ["Legst du ein Wort für mich ein? Wirklich? …Sag ihnen, ich kann schon einen Hammer halten."], antworten: ["tschuess"] },
         { wenn: { ...LAEUFT, erledigt: ["fenn", "wigand"] }, zeilen: ["Im Frühjahr? Bei Merit Stahl? …Ich fang heute schon an zu packen."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Noch hundertzwölf Tage bis zum Frühjahr. Ich zähl mit."], antworten: ["tschuess"] },
+        { wenn: FERTIG, zeilen: ["Bald ist Frühjahr. Ich zähl mit."], antworten: ["tschuess"] },
         { zeilen: ["Platz da, ich angle."], antworten: ["tschuess"] },
       ],
       optionen: [
@@ -199,21 +199,21 @@ export const QUEST_STEINHAG_EINTOPF: QuestDef = {
     { id: "wendel", text: "Steiger Wendel am Erzberg einen Eintopf bringen", ereignis: { art: "antwort" }, nach: ["kochen"], bei: "wendel", gruppe: "boten",
       log: "Bring einen Eintopf zu Steiger Wendel am Eingang des Bergwerks am Erzberg, östlich der Stadt." },
   ],
-  /* Ruprecht: Wirt, laut, gutmütig, kocht für alle. Bodo: Zunftwächter, streng an der Tür, weich beim Essen. Wendel: Steiger, Glück auf. */
+  /* Ruprecht: Wirt, laut, gutmütig, kocht für alle. Gero: Zunftwächter, streng an der Tür, weich beim Essen. Wendel: Steiger, Glück auf. */
   dialoge: {
     ruprecht: {
       reden: [
         { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Setz dich zu den Kumpeln! …Nein, warte. Steh wieder auf.",
           "Die Zunftwache am Stollen und der Steiger am Erzberg kriegen jeden Tag einen Topf Eintopf. Heute hab ich keine Hand frei. Kannst du kochen?"], antworten: ["annehmen", "spaeter"] },
         { wenn: NEU, zeilen: ["Setz dich zu den Kumpeln! Eintopf, Braten, Bier – such dir was aus."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Bodo hat den Topf ausgeleckt, sagen sie. Und Wendel will das Rezept. Kriegt er nicht."], antworten: ["tschuess"] },
+        { wenn: FERTIG, zeilen: ["Gero hat den Topf ausgeleckt, sagen sie. Und Wendel will das Rezept. Kriegt er nicht."], antworten: ["tschuess"] },
         { wenn: { ...LAEUFT, alle: true }, zeilen: ["Zurück! Und? Haben sie gemeckert?"], antworten: ["fertig"] },
         { wenn: { ...LAEUFT, erledigt: ["kochen"] }, zeilen: ["Riecht gut! Jetzt los, bevor's kalt wird. Einer zur Zunftwache, einer zum Erzberg."], antworten: ["tschuess"] },
         { zeilen: ["Der Herd steht da. Zwei Töpfe Bauerneintopf. Nicht anbrennen lassen."], antworten: ["tschuess"] },
       ],
       optionen: [
         { id: "annehmen", text: "Ich koche und bringe sie hin. (Aufgabe annehmen)", folge: [{ f: { start: true, zeilen: ["Herrlich! Zwei Bauerneintöpfe am Herd da hinten.",
-          "Einen für Bodo, die Zunftwache am Stollen im Zunftviertel. Einen für Steiger Wendel draußen am Erzberg. Heiß, wenn's geht."] } }] },
+          "Einen für Gero, die Zunftwache am Stollen im Zunftviertel. Einen für Steiger Wendel draußen am Erzberg. Heiß, wenn's geht."] } }] },
         { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Dann kriegen sie eben Brot. Und schimpfen."] } }] },
         { id: "fertig", text: "Beide haben gegessen. Und nicht gemeckert.", folge: [{ f: { abschluss: true, zeilen: ["Ruprecht klopft dir auf die Schulter, dass es staubt.",
           "Nicht gemeckert! Das ist bei Kumpeln das höchste Lob. Komm, iss selbst was. Geht aufs Haus."] } }] },
@@ -228,7 +228,7 @@ export const QUEST_STEINHAG_EINTOPF: QuestDef = {
       ],
       optionen: [
         { id: "eintopf_bodo", text: "Eintopf von Ruprecht. Noch heiß.", wenn: { anzahl: { g: "bauerneintopf", min: 1 } }, folge: [{ f: { erledige: ["zunft"], nehmen: [{ g: "bauerneintopf" }],
-          zeilen: ["Bodo stellt den Speer an die Wand und nimmt den Topf mit beiden Händen.", "Ruprecht. Der gute Mann. Ich steh hier seit dem Morgengrauen."] } }] },
+          zeilen: ["Gero stellt den Speer an die Wand und nimmt den Topf mit beiden Händen.", "Ruprecht. Der gute Mann. Ich steh hier seit dem Morgengrauen."] } }] },
         { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Glück auf."] } }] },
       ],
     },

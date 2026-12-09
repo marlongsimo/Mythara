@@ -6,7 +6,7 @@
  * Schalter wrackkapitaen_kajuete (Instanz, solange der Wrack-Teil läuft; danach die stärkere Fassung öffentlich oder als eigene Instanz).
  *
  * Questprüfung (Nutzer 09.12., doku/quests/questpruefung.html): „Lichter im Nebel“ (kielmund_lichter_im_nebel, #174) ist hier aufgegangen und ist der erste Teil:
- * Hafenmeisterin Ilka Brandt findet Kisten ohne Siegel, Wiebke Strand am Leuchtfeuer sah falsche Lichter, Strandräuber am Wrack, die Liste der Hehler geht an Kranich
+ * Hafenmeisterin Ilka Bergh findet Kisten ohne Siegel, Wiebke Strand am Leuchtfeuer sah falsche Lichter, Strandräuber am Wrack, die Liste der Hehler geht an Kranich
  * (liste_geben, früher die Abgabe von „Lichter“). Danach schickt Kranich dich ins Wrack. Der Nutzer hat erlaubt, dass „Lichter“ damit hinter „Das rote Banner“ rückt.
  * Reihenfolge der Schritte: die alten G3-Schritte vorn, die aus „Lichter“ hinten angehängt (der Questmotor rechnet alte Stände nach Position um,
  * shared/quest_umbau.ts, #307); die Geschichte ordnet „nach“. Lohn und Questpunkte sind die Summe beider.
@@ -35,9 +35,9 @@ const HILFE = ["Das Wrack am Strand, südlich vom Hafen. Strandräuber hausen dr
 const WRACK_TEIL: Bed = { ...LAEUFT, erledigt: ["liste_geben"] };
 
 export const QUEST_G3: QuestDef = {
-  id: G3, titel: "Was das Wrack verschweigt", ort: "Kielmund · Kai · Leuchtturm · Strand · Rabenmoor · Graufurt · Klippenhöhlen", start: "Sprich mit Hafenmeisterin Ilka Brandt am Kai von Kielmund.",
+  id: G3, titel: "Was das Wrack verschweigt", ort: "Kielmund · Kai · Leuchtturm · Strand · Rabenmoor · Graufurt · Klippenhöhlen", start: "Sprich mit Hafenmeisterin Ilka Bergh am Kai von Kielmund.",
   logNeu: "Am Kai von Kielmund zählt eine Hafenmeisterin Kisten – und zählt sie noch einmal.",
-  logAngeboten: "Hafenmeisterin Ilka Brandt hat Kisten ohne Siegel am Kai gefunden.",
+  logAngeboten: "Hafenmeisterin Ilka Bergh hat Kisten ohne Siegel am Kai gefunden.",
   logAbgabe: "Der Wrackkapitän ruht. Erzähl Jasper Kranich in Kielmund, was das Wrack verschwiegen hat.",
   logFertig: "Die Schmuggler am Wrack sind vertrieben, und das Wrack vor Kielmund trug Splitter für den Rabenorden. Bertold Krähe und Merit Stahl wissen es – und das Küstenhaus Kranich kauft nie wieder von Fremden ohne Siegel.",
   geber: "ilka", abgabe: "kranich",
@@ -135,10 +135,10 @@ export const QUEST_G3: QuestDef = {
     },
     kranich: {
       reden: [
-        { wenn: { ...LAEUFT, alle: true }, zeilen: ["Sie sind zurück. Und Ihr Gesicht sagt mir, dass ich die Wahrheit nicht mögen werde."], antworten: ["bericht"] },
+        { wenn: { ...LAEUFT, alle: true }, zeilen: ["Du bist zurück. Und dein Gesicht sagt mir, dass ich die Wahrheit nicht mögen werde."], antworten: ["bericht"] },
         { wenn: { ...LAEUFT, erledigt: ["liste", "kisten"], offen: ["liste_geben"] }, zeilen: ["Du bringst mir etwas vom Hafen. Ilka hat dich angekündigt.", "Zeig her."], antworten: ["liste_geben"] },
-        { wenn: { ...LAEUFT, erledigt: ["kiste"] }, zeilen: ["Eine Kiste mit einem Raben? Ich kenne das Zeichen nicht. Zeigen Sie sie denen, die es kennen."], antworten: ["hilfe", "tschuess"] },
-        { wenn: WRACK_TEIL, zeilen: ["Das Wrack, südlich vom Hafen. Seien Sie vorsichtig."], antworten: ["hilfe", "tschuess"] },
+        { wenn: { ...LAEUFT, erledigt: ["kiste"] }, zeilen: ["Eine Kiste mit einem Raben? Ich kenne das Zeichen nicht. Zeig sie denen, die es kennen."], antworten: ["hilfe", "tschuess"] },
+        { wenn: WRACK_TEIL, zeilen: ["Das Wrack, südlich vom Hafen. Sei vorsichtig."], antworten: ["hilfe", "tschuess"] },
         { wenn: LAEUFT, zeilen: ["Schmuggler? Ilka sieht überall Schmuggler. …Meistens hat sie recht."], antworten: ["tschuess"] },
         { wenn: FERTIG, zeilen: ["Splitter für Raben. Unter meiner Flagge. Ich prüfe jetzt jede Kiste selbst."], antworten: ["tschuess"] },
         { zeilen: ["Kielmund handelt mit allem, was schwimmt. Aber es handelt ehrlich."], antworten: ["tschuess"] },
@@ -148,10 +148,10 @@ export const QUEST_G3: QuestDef = {
           zeilen: ["Kranich liest. Bei einem Namen bleibt sein Finger stehen.", "Harmsen. Mein Nachbar im Kaufmannsviertel. Wir haben zusammen im Rat gesessen.",
             "…Das Kontor wird geschlossen. Heute noch. Und Ilka bekommt, was ihr zusteht.",
             "Er sieht zum Fenster, zum Strand. „Das Wrack da unten. Unser Schiff, offiziell. Inoffiziell … hatte es eine Ladung, die nicht in meinen Büchern stand.“",
-            "„Die Strandräuber hocken darauf. Gehen Sie hinein. Diskret, wenn's geht. Ich will wissen, was es war.“"] } }] },
+            "„Die Strandräuber hocken darauf. Geh hinein. Diskret, wenn's geht. Ich will wissen, was es war.“"] } }] },
         { id: "hilfe", text: "Wie war das noch?", folge: [{ f: { weiter: true, zeilen: HILFE } }] },
-        { id: "bericht", text: "Euer Schiff fuhr Splitter für den Rabenorden.", folge: [{ f: { abschluss: true, zeilen: ["Kranich setzt sich. Er sagt lange nichts.", "Für jeden Splitter eine Feder, schreiben die. Und mein Kapitän hat mitgemacht.",
-          "Das Haus Kranich ist Ihnen etwas schuldig. Und es wird sich merken, wer seinen Namen sauber gehalten hat."] } }] },
+        { id: "bericht", text: "Dein Schiff fuhr Splitter für den Rabenorden.", folge: [{ f: { abschluss: true, zeilen: ["Kranich setzt sich. Er sagt lange nichts.", "Für jeden Splitter eine Feder, schreiben die. Und mein Kapitän hat mitgemacht.",
+          "Das Haus Kranich ist dir etwas schuldig. Und es wird sich merken, wer seinen Namen sauber gehalten hat."] } }] },
         { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Gute Geschäfte."] } }] },
       ],
     },
@@ -180,7 +180,7 @@ export const QUEST_G3: QuestDef = {
   },
   /* Boss-Regel (#116): im Wrack-Teil der Quest allein und schwächer, danach öffentlich oder eigene Instanz */
   schalter: { wrackkapitaen_kajuete: WRACK_TEIL, wrackkapitaen_danach: FERTIG },
-  glueckwunsch: "Ein Kontor weniger, und jetzt weiß ich, was meine Schiffe fuhren. Das Küstenhaus schuldet Ihnen die Wahrheit – und mehr.",
+  glueckwunsch: "Ein Kontor weniger, und jetzt weiß ich, was meine Schiffe fuhren. Das Küstenhaus schuldet dir die Wahrheit – und mehr.",
   belohnungText: "Belohnung: Stärke 4.200, Geschick 3.000, Defense 4.200 XP, 1.100 Splitter",
   belohnung: { xp: { staerke: 4200, geschick: 3000, defense: 4200 }, splitter: 1100 },
   punkte: 3,

@@ -105,7 +105,7 @@ export const QUEST_E4: QuestDef = {
         { id: "klinge_geben", text: "Die Klinge übergeben.", wenn: { hat: "klinge_hauptmann" }, folge: [{ f: { abschluss: true, nehmen: [{ g: "klinge_hauptmann" }],
           zeilen: ["Wigand nimmt die Klinge mit beiden Händen und kniet. Mitten im Hof.", "Grauwacht ist wieder eine Stadt. Und jetzt schlafen auch ihre Toten.",
             "Er lässt sie über Nacht in die Schmiede tragen. Am Morgen liegt sie vor dir, geschärft, die Scheide neu bezogen.",
-            "Über ein Tor gehört sie nicht. Sie hat lange genug gewartet. Nimm sie – sie soll wieder wachen.", "Im Osten ist eine Brücke, zur Furt. Gesperrt, seit … seit immer. Irgendwann gehen wir da hinüber."] } }] },
+            "Über einem Tor hängt sie nicht. Sie hat lange genug gewartet. Nimm sie – sie soll wieder wachen.", "Im Osten ist eine Brücke, zur Furt. Gesperrt, seit … seit immer. Irgendwann gehen wir da hinüber."] } }] },
         { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Für die Wacht."] } }] },
       ],
     },

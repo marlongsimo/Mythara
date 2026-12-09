@@ -24,7 +24,7 @@ const RUTE: Geben[] = [{ g: "angelrute", name: "Lamberts alte Angelrute", fehlt:
 const HILFE = ["Würmer zuerst. Auf den Äckern am Osthof, wo die Erde schwer ist. Drei Hände voll.",
   "Dann hierher, an den Graben. Rute rein, Wurm dran, warten. Drei Bachlinge.", "Einen davon bratest du am Erntefeuer auf dem Dorfplatz. Und den bringst du mir. Ich hab Hunger."];
 const WUERMER: Geben[] = Array.from({ length: 20 }, () => ({ g: "wurm", name: "ein Wurm" }));
-const HILFE_HECHT = ["Drei Mühlbarsche. Lebend, als Köder. Der Alte frisst keine Würmer, der ist doch nicht blöd.",
+const HILFE_HECHT = ["Drei Mühlbarsche. Lebend, als Köder. Der Alte frisst keine Würmer, der ist nicht dumm.",
   "Dann an den Steg. Und warten. Lange. Er beißt, wenn er will, nicht wenn du willst.", "Hast du ihn – zeig ihn Lambert in Weidenhain. Sonst glaubt der mir wieder nicht. Dann kommt er an meine Wand."];
 
 export const QUEST_SCHILF: QuestDef = {
@@ -61,7 +61,7 @@ export const QUEST_SCHILF: QuestDef = {
       reden: [
         { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Psst.", "…", "Weg ist er. Der Dicke unter der Wurzel. Seit drei Sommern lacht er mich aus."],
           antworten: ["annehmen", "wer", "spaeter"] },
-        { wenn: NEU, zeilen: ["Psst. Du machst die Fische nervös.", "Wie bist du überhaupt hergekommen? Die Straße ist doch gesperrt."], antworten: ["wer", "tschuess"] },
+        { wenn: NEU, zeilen: ["Psst. Du machst die Fische nervös.", "Wie bist du überhaupt hergekommen? Die Straße war doch gesperrt."], antworten: ["wer", "tschuess"] },
         { wenn: { ...LAEUFT, erledigt: ["hecht"], offen: ["lambert"], hat: "alter_hecht" }, zeilen: ["Psst. …Was trägst du da?"], antworten: ["hecht_zeigen", "tschuess"] },
         { wenn: { ...LAEUFT, erledigt: ["lambert"] }, zeilen: ["Bring ihn Ebba. Bevor ich es mir anders überlege und ihn selber an die Wand häng."], antworten: ["tschuess"] },
         { wenn: { ...LAEUFT, erledigt: ["kosten"] }, zeilen: ["Der Schilfsee, südlich, abseits der Straße. Ebba Ried. Die mit dem Hecht.", "Sie erzählt Lügen über einen Fisch. Vielleicht sind's keine. Sieh nach."],
