@@ -166,6 +166,17 @@
    "daten": {
     "text": "Hirseschrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
    }
+  },
+  {
+   "id": "insel_bruecke_lesen",
+   "art": "lesen",
+   "x": 216.5,
+   "y": 96,
+   "radius": 2.5,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Brücke der Wacht. Seit dem Himmelsriss endet sie hier. Im letzten Stein ein Turm über drei Wellen, das Zeichen der Wacht. Südlich am Ufer liegt der Versunkene Turm."
+   }
   }
  ]
 }

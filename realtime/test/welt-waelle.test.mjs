@@ -20,7 +20,7 @@ for (const n of readdirSync(join(W, "regionen"))) {
 }
 const blk = new Set();
 for (const o of OBJ) {
-  const b = BIB[o.objekt]; if (!b || !/palisade|mauer|eckturm|wachturm|turm_01/.test(o.objekt) || b.kollision?.art !== "rechteck") continue;
+  const b = BIB[o.objekt]; if (!b || !/palisade|mauer|eckturm|wachturm|turm_01|^wall_/.test(o.objekt) || b.kollision?.art !== "rechteck") continue;
   const k = b.kollision; let [a, c, e, g] = [k.x, k.y, k.x + k.b, k.y + k.h];
   if (o.dreh === 90) [a, c, e, g] = [-g, a, -c, e]; else if (o.dreh === 180) [a, c, e, g] = [-e, -g, -a, -c]; else if (o.dreh === 270) [a, c, e, g] = [c, -e, g, -a];
   for (let x = Math.floor(o.x + a); x < Math.ceil(o.x + e); x++) for (let y = Math.floor(o.y + c); y < Math.ceil(o.y + g); y++) blk.add(`${x},${y}`);
@@ -47,4 +47,6 @@ for (const e of D) {
   const gut = GUT.filter((p) => innen(Math.floor(p.x), Math.floor(p.y)) && !DORFGUT.test(p.n) && !(e.ort === "Waldmark" && /Kräuter/.test(p.n)));
   check(gut.length === 0, `${e.ort}: keine Sammelstelle im Ring${gut.length ? " – " + [...new Set(gut.map((p) => p.n))].slice(0, 3).join(", ") : ""}`);
 }
+{ const arten = new Set(OBJ.filter((o) => o.objekt.startsWith("wall_")).map((o) => o.objekt)), fehlt = [...arten].filter((a) => !(BIB[a]?.modell3d && existsSync(new URL("../../" + BIB[a].modell3d.url, import.meta.url))));
+  check(arten.size > 0 && fehlt.length === 0, `Wall-Bauteile #333: ${arten.size} Arten verbaut, Modelle vorhanden${fehlt.length ? " – fehlt: " + fehlt.join(", ") : ""}`); }
 console.log(f ? `\nWälle: ${f} FEHLER` : "\nWälle: alles in Ordnung"); process.exit(f ? 1 : 0);

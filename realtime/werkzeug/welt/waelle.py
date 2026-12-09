@@ -60,6 +60,68 @@ for n, r in REG.items():
 
 D = lies(W, 'waelle.json'); gesamt = 0; weg = []
 WAND = [(r['x0'] + o['x'], r['y0'] + o['y']) for r in REG.values() for o in r['obj'] if any(k in str(o.get('objekt')) for k in ('palisade', 'mauer'))]   # schon vorhandene Wände (Zäune zählen nicht: sie sind klein und lassen Lücken)
+WASSER = set(c for c, a in ARTEN.items() if not a.get('begehbar', True) and ('wasser' in str(a.get('name', '')).lower() or 'fluss' in str(a.get('name', '')).lower() or 'see' in str(a.get('name', '')).lower()))
+wasser_n = 0
+TEIL = {'Sandstein': ('wall_sandstein_', 'torhaus', 'torbogen'), 'Steinmauer': ('wall_grau_', 'torhaus', 'torbogen'), 'Lehmmauer': ('wall_lehm_', 'torhaus', 'torbogen'), 'Planken': ('wall_planken_', 'tor', 'tor')}
+HALB = {'torhaus': 5.0, 'torbogen': 3.0, 'tor': 3.0}   # halbe Breite des Torteils (Torhaus 10 m, Torbogen 6 m, Planken-Tor 6 m)
+def teile_ring(e, stuecke, innen):
+    pre, t_gross, t_klein = TEIL[e['material']]; planken = e['material'] == 'Planken'
+    eck_id = 'wall_planken_ecke' if planken else pre + 'ecke'; ger_id = 'wall_planken_gerade' if planken else pre + 'gerade'
+    # Ecken: Endpunkt eines waagerechten Laufs trifft den Endpunkt eines senkrechten
+    ende = {}
+    for (ri, k, a, c) in stuecke:
+        for pt, richt in (((a, k) if ri == 'h' else (k, a), 'E' if ri == 'h' else 'S'), ((c, k) if ri == 'h' else (k, c), 'W' if ri == 'h' else 'N')):
+            ende.setdefault(pt, set()).add(richt)
+    ecken = {pt: r for pt, r in ende.items() if len(r) == 2 and (r & {'E', 'W'}) and (r & {'N', 'S'})}
+    DREH = {frozenset('ES'): 0, frozenset('SW'): 90, frozenset('WN'): 180, frozenset('NE'): 270}
+    n = 0
+    def setze(obj, x, y, dreh, tag):
+        nonlocal n
+        n += 1; rn = region_von(x, y); r = REG[rn]
+        o = {'id': f"wl_{e['ort'].lower().replace('ü', 'ue').replace('ä', 'ae')}_{n:03d}", 'objekt': obj, 'x': round(x - r['x0'], 2), 'y': round(y - r['y0'], 2)}
+        if dreh: o['dreh'] = dreh
+        r['obj'].append(o); r['aend'] = True
+    def frei(x, y, ri):
+        nach = [(x + dx, y + dy) for dx, dy in ((0, 0), (-1, 0), (1, 0))] if ri == 'h' else [(x + dx, y + dy) for dx, dy in ((0, 0), (0, -1), (0, 1))]
+        if not any((feld(a, b) is not None and feld(a, b) not in SPERR) for a, b in nach): return False      # Wasser/Fels: natürliche Lücke
+        if any(math.hypot(x - wx, y - wy) < 1.6 for wx, wy in WAND): return False
+        if any(math.hypot(x - hx, y - hy) < 2.4 for hx, hy, _ in HIND): weg.append((e['ort'], round(x), round(y), 'Gebäude')); return False
+        return True
+    for pt, r in ecken.items():
+        if innen(pt[0] - 0.5, pt[1] - 0.5) + innen(pt[0] + 0.5, pt[1] - 0.5) + innen(pt[0] - 0.5, pt[1] + 0.5) + innen(pt[0] + 0.5, pt[1] + 0.5) == 0: continue
+        if feld(*pt) is not None and not any(feld(pt[0] + dx, pt[1] + dy) not in SPERR for dx in (-1, 0) for dy in (-1, 0)): continue
+        setze(eck_id, pt[0], pt[1], DREH[frozenset(r)], 'ecke')
+    for (ri, k, a, c) in stuecke:
+        lo = a + (1 if (((a, k) if ri == 'h' else (k, a)) in ecken) else 0); hi = c - (1 if (((c, k) if ri == 'h' else (k, c)) in ecken) else 0)
+        quer = (lambda t: (abs(t['y'] - k) < t['breite'] / 2 + 1.0, t['x'])) if ri == 'h' else (lambda t: (abs(t['x'] - k) < t['breite'] / 2 + 1.0, t['y']))
+        if ri == 'h': aussen = innen(a, k - 1)   # innen liegt nördlich -> Außenseite Süden
+        else: aussen = innen(k - 1, a)
+        dreh = (0 if aussen else 180) if ri == 'h' else (270 if aussen else 90)
+        tore = sorted([(quer(t)[1], t) for t in e['tore'] if quer(t)[0] and lo - 0.5 <= quer(t)[1] <= hi + 0.5], key=lambda v: v[0])
+        pos = lo; luecken = []
+        for (m, t) in tore:
+            art = t_gross if t['breite'] >= 6 else t_klein
+            if hi - lo < 2 * HALB[art] + 0.01 and not planken: art = t_klein    # Lauf zu kurz für das Torhaus: Torbogen
+            h = HALB[art]
+            if hi - lo < 2 * h: print(f"  Hinweis {e['ort']}: Lauf {ri}{k} ({lo}-{hi}) zu kurz für Tor bei {m} – offene Lücke"); h = t['breite'] / 2; art = 'offen'
+            m = min(max(m, lo + h), hi - h)
+            if m - h < pos - 0.01: continue    # Tore zu dicht: das zweite entfällt (Hinweis unten)
+            luecken.append((pos, m - h)); gx, gy = (m, k) if ri == 'h' else (k, m)
+            if art == 'offen': pass
+            elif art in ('torhaus',): setze(pre + 'torhaus', gx, gy, dreh, 'tor'); [setze(pre + 'sockel', *( (gx + sg * 4, gy) if ri == 'h' else (gx, gy + sg * 4) ), 0, 'sockel') for sg in (-1, 1)]
+            elif art == 'torbogen': setze(pre + 'torbogen', gx, gy, dreh, 'tor')
+            else: setze('wall_planken_tor', gx, gy, dreh, 'tor')
+            pos = m + h
+        luecken.append((pos, hi))
+        for (v0, v1) in luecken:
+            L = v1 - v0
+            if L < 0.5: continue
+            z = max(1, math.ceil(L / 2 - 0.05)); step = L / z
+            for i in range(z):
+                m = v0 + step * (i + 0.5); px, py = (m, k) if ri == 'h' else (k, m)
+                if frei(px, py, ri): setze(ger_id, px, py, dreh, 'gerade')
+    return n
+
 for e in D:
     if e.get('bestehend'): print(f"  {e['ort']}: Mauerring schon vorhanden (Burgmauer mit Torhäusern) – unverändert"); continue
     x0, y0, x1, y1 = e['ring']; fam = FAMILIE[e['material']]
@@ -82,6 +144,9 @@ for e in D:
                 while y <= y1 + 2 and innen(k - 1, y) != innen(k, y): y += 1
                 stuecke.append(('v', k, a, y))
             else: y += 1
+    if e['material'] in TEIL:   # PR #333: echte 3,3-m-Bauteile (Ecken, Torhaus, Torbogen, Planken-Hafentor)
+        n = teile_ring(e, stuecke, innen); gesamt += n
+        print(f"  {e['ort']}: {n} Teile ({e['material']}, Bauteile #333), {len(e['tore'])} Tore, {len(e.get('einzuege', []))} Einzüge"); continue
     n = 0; objs = []
     def tor_nah(x, y):
         return any(abs(x - t['x']) < t['breite'] / 2 + 1.0 and abs(y - t['y']) < t['breite'] / 2 + 1.0 for t in e['tore'])
@@ -91,7 +156,13 @@ for e in D:
             px, py = (m, k) if ri == 'h' else (k, m)
             m += 2
             nach = [(px + dx, py + dy) for dx, dy in ((0, 0), (-1, 0), (1, 0))] if ri == 'h' else [(px + dx, py + dy) for dx, dy in ((0, 0), (0, -1), (0, 1))]
-            if not any((feld(a, b) is not None and feld(a, b) not in SPERR) for a, b in nach): continue   # Wasser/Fels über die ganze Länge: natürliche Lücke (Mühlgraben); sonst setzen, damit am Ufer keine Lücke bleibt
+            if not any((feld(a, b) is not None and feld(a, b) not in SPERR) for a, b in nach):   # Wasser/Fels
+                if fam == 'holz' and e['material'] == 'Palisade' and feld(px, py) in WASSER and not tor_nah(px, py):    # PR #333: Palisade über das Wasser mit Durchlass schließen
+                    n += 1; gesamt += 1; rn = region_von(px, py); r = REG[rn]
+                    o = {'id': f"wl_{e['ort'].lower().replace('ü', 'ue').replace('ä', 'ae')}_{n:03d}", 'objekt': 'wall_durchlass_palisade', 'x': round(px - r['x0'], 2), 'y': round(py - r['y0'], 2)}
+                    if ri == 'v': o['dreh'] = 90
+                    r['obj'].append(o); r['aend'] = True; wasser_n += 1
+                continue   # Wasser/Fels über die ganze Länge: natürliche Lücke (Mühlgraben); sonst setzen, damit am Ufer keine Lücke bleibt
             if tor_nah(px, py): continue                                            # offenes Tor
             if any(math.hypot(px - wx, py - wy) < 1.6 for wx, wy in WAND): continue         # dort steht schon eine Wand (Waldmark Süd)
             if any(math.hypot(px - hx, py - hy) < 2.4 for hx, hy, _ in HIND): weg.append((e['ort'], round(px), round(py), [h[2] for h in HIND if math.hypot(px - h[0], py - h[1]) < 2.4])); continue
@@ -108,4 +179,4 @@ for e in D:
     print(f"  {e['ort']}: {n} Stücke ({e['material']}), {len(e['tore'])} Tore, {len(e.get('einzuege', []))} Einzüge")
 for r in REG.values():
     if r.get('aend'): schreibe_obj(r['d'], r['obj'])
-print(f'{gesamt} Wallstücke gesetzt, {len(weg)} wegen Gebäuden entfallen: {weg[:12]}')
+print(f'{wasser_n} Palisaden-Durchlässe (Wasser)'); print(f'{gesamt} Wallstücke gesetzt, {len(weg)} wegen Gebäuden entfallen: {weg[:12]}')

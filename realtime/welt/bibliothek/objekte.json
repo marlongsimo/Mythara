@@ -19136,6 +19136,1176 @@
     "wind": 0,
     "fest": true
    }
+  },
+  {
+   "id": "wall_grau_gerade",
+   "name": "Wallmauer (grau)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.0,
+    "y": -0.6,
+    "b": 2.0,
+    "h": 1.2
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/grau/mauer_gerade.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_grau_ecke",
+   "name": "Wallmauer Ecke (grau)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -0.6,
+    "y": -0.6,
+    "b": 1.6,
+    "h": 1.6
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/grau/mauer_ecke.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_grau_torhaus",
+   "name": "Torhaus (6 m Durchgang) (grau)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/grau/torhaus.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_grau_torbogen",
+   "name": "Torbogen (4 m Durchgang) (grau)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/grau/torbogen.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_grau_durchlass_stein",
+   "name": "Wallmauer mit Wasserdurchlass (grau)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.0,
+    "y": -0.6,
+    "b": 2.0,
+    "h": 1.2
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/grau/durchlass_stein.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_sandstein_gerade",
+   "name": "Wallmauer (sandstein)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.0,
+    "y": -0.6,
+    "b": 2.0,
+    "h": 1.2
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/sandstein/mauer_gerade.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_sandstein_ecke",
+   "name": "Wallmauer Ecke (sandstein)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -0.6,
+    "y": -0.6,
+    "b": 1.6,
+    "h": 1.6
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/sandstein/mauer_ecke.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_sandstein_torhaus",
+   "name": "Torhaus (6 m Durchgang) (sandstein)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/sandstein/torhaus.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_sandstein_torbogen",
+   "name": "Torbogen (4 m Durchgang) (sandstein)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/sandstein/torbogen.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_sandstein_durchlass_stein",
+   "name": "Wallmauer mit Wasserdurchlass (sandstein)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.0,
+    "y": -0.6,
+    "b": 2.0,
+    "h": 1.2
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/sandstein/durchlass_stein.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_dunkelstein_gerade",
+   "name": "Wallmauer (dunkelstein)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.0,
+    "y": -0.6,
+    "b": 2.0,
+    "h": 1.2
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/dunkelstein/mauer_gerade.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_dunkelstein_ecke",
+   "name": "Wallmauer Ecke (dunkelstein)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -0.6,
+    "y": -0.6,
+    "b": 1.6,
+    "h": 1.6
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/dunkelstein/mauer_ecke.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_dunkelstein_torhaus",
+   "name": "Torhaus (6 m Durchgang) (dunkelstein)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/dunkelstein/torhaus.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_dunkelstein_torbogen",
+   "name": "Torbogen (4 m Durchgang) (dunkelstein)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/dunkelstein/torbogen.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_dunkelstein_durchlass_stein",
+   "name": "Wallmauer mit Wasserdurchlass (dunkelstein)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.0,
+    "y": -0.6,
+    "b": 2.0,
+    "h": 1.2
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/dunkelstein/durchlass_stein.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_lehm_gerade",
+   "name": "Wallmauer (lehm)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.0,
+    "y": -0.6,
+    "b": 2.0,
+    "h": 1.2
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/lehm/mauer_gerade.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_lehm_ecke",
+   "name": "Wallmauer Ecke (lehm)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -0.6,
+    "y": -0.6,
+    "b": 1.6,
+    "h": 1.6
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/lehm/mauer_ecke.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_lehm_torhaus",
+   "name": "Torhaus (6 m Durchgang) (lehm)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/lehm/torhaus.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_lehm_torbogen",
+   "name": "Torbogen (4 m Durchgang) (lehm)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/lehm/torbogen.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_lehm_durchlass_stein",
+   "name": "Wallmauer mit Wasserdurchlass (lehm)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.0,
+    "y": -0.6,
+    "b": 2.0,
+    "h": 1.2
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/lehm/durchlass_stein.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_moosig_gerade",
+   "name": "Wallmauer (moosig)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.0,
+    "y": -0.6,
+    "b": 2.0,
+    "h": 1.2
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/moosig/mauer_gerade.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_moosig_ecke",
+   "name": "Wallmauer Ecke (moosig)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -0.6,
+    "y": -0.6,
+    "b": 1.6,
+    "h": 1.6
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/moosig/mauer_ecke.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_moosig_torhaus",
+   "name": "Torhaus (6 m Durchgang) (moosig)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/moosig/torhaus.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_moosig_torbogen",
+   "name": "Torbogen (4 m Durchgang) (moosig)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/moosig/torbogen.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_moosig_durchlass_stein",
+   "name": "Wallmauer mit Wasserdurchlass (moosig)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.0,
+    "y": -0.6,
+    "b": 2.0,
+    "h": 1.2
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/moosig/durchlass_stein.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_grau_sockel",
+   "name": "Turmsockel Torhaus (grau)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.0,
+    "y": -1.0,
+    "b": 2.0,
+    "h": 2.0
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/grau/mauer_gerade.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_sandstein_sockel",
+   "name": "Turmsockel Torhaus (sandstein)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.0,
+    "y": -1.0,
+    "b": 2.0,
+    "h": 2.0
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/sandstein/mauer_gerade.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_dunkelstein_sockel",
+   "name": "Turmsockel Torhaus (dunkelstein)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.0,
+    "y": -1.0,
+    "b": 2.0,
+    "h": 2.0
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/dunkelstein/mauer_gerade.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_lehm_sockel",
+   "name": "Turmsockel Torhaus (lehm)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.0,
+    "y": -1.0,
+    "b": 2.0,
+    "h": 2.0
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/lehm/mauer_gerade.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_moosig_sockel",
+   "name": "Turmsockel Torhaus (moosig)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/kenney/burg_mauer_quer.webp",
+   "groesse": [
+    206,
+    301
+   ],
+   "anker": [
+    0.4272,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.0,
+    "y": -1.0,
+    "b": 2.0,
+    "h": 2.0
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/moosig/mauer_gerade.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_planken_gerade",
+   "name": "Planken-Wall",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/dorf_palisade_01.webp",
+   "groesse": [
+    96,
+    112
+   ],
+   "anker": [
+    0.5,
+    0.9107
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.0,
+    "y": -0.6,
+    "b": 2.0,
+    "h": 1.2
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/planken_gerade.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_planken_ecke",
+   "name": "Planken-Wall Ecke",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/dorf_palisade_01.webp",
+   "groesse": [
+    96,
+    112
+   ],
+   "anker": [
+    0.5,
+    0.9107
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -0.6,
+    "y": -0.6,
+    "b": 1.6,
+    "h": 1.6
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/planken_ecke.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_planken_tor",
+   "name": "Planken-Hafentor (6 m)",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/dorf_palisade_01.webp",
+   "groesse": [
+    96,
+    112
+   ],
+   "anker": [
+    0.5,
+    0.9107
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/planken_tor.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "wall_durchlass_palisade",
+   "name": "Palisade mit Wasserdurchlass",
+   "kategorie": "bauteil",
+   "bild": "img/welt/gebaeude/dorf_palisade_01.webp",
+   "groesse": [
+    96,
+    112
+   ],
+   "anker": [
+    0.5,
+    0.9107
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.0,
+    "y": -0.6,
+    "b": 2.0,
+    "h": 1.2
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren, PR #333: fabrik/waelle.py, img/objekte3d/waelle/ (3,3 m hoch); 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/waelle/durchlass_palisade.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "insel_bruecke_kopf",
+   "name": "Brückenkopf der Wacht",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/hochland_bruecke_kopf_w.webp",
+   "groesse": [
+    355,
+    269
+   ],
+   "anker": [
+    0.5,
+    0.8922
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -3.0,
+    "y": -3.0,
+    "b": 6.0,
+    "h": 6.0
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren: fabrik/inselbruecke.py, img/objekte3d/inselbruecke/; 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/inselbruecke/kopf.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "insel_bruecke_bruch",
+   "name": "Eingestürzte Brücke",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/hochland_bruecke_kopf_w.webp",
+   "groesse": [
+    355,
+    269
+   ],
+   "anker": [
+    0.5,
+    0.8922
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -2.25,
+    "y": -1.7,
+    "b": 4.5,
+    "h": 3.4
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren: fabrik/inselbruecke.py, img/objekte3d/inselbruecke/; 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/inselbruecke/bruch.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "insel_bruecke_truemmer_a",
+   "name": "Brückenpfeiler im Wasser",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/hochland_bruecke_kopf_w.webp",
+   "groesse": [
+    355,
+    269
+   ],
+   "anker": [
+    0.5,
+    0.8922
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren: fabrik/inselbruecke.py, img/objekte3d/inselbruecke/; 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/inselbruecke/truemmer_a.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "insel_bruecke_truemmer_b",
+   "name": "Gestürzter Brückenbogen",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/hochland_bruecke_kopf_w.webp",
+   "groesse": [
+    355,
+    269
+   ],
+   "anker": [
+    0.5,
+    0.8922
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren: fabrik/inselbruecke.py, img/objekte3d/inselbruecke/; 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/inselbruecke/truemmer_b.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "insel_bruecke_kopf_insel",
+   "name": "Brückenkopf der Insel",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/hochland_bruecke_kopf_w.webp",
+   "groesse": [
+    355,
+    269
+   ],
+   "anker": [
+    0.5,
+    0.8922
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -3.0,
+    "y": -3.0,
+    "b": 6.0,
+    "h": 6.0
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Figuren: fabrik/inselbruecke.py, img/objekte3d/inselbruecke/; 2D-Bild Platzhalter",
+   "modell3d": {
+    "url": "img/objekte3d/inselbruecke/kopf_insel.glb",
+    "wind": 0,
+    "fest": true
+   }
   }
  ]
 }
