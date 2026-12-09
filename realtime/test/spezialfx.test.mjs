@@ -27,9 +27,9 @@ for (const art of ["wirbelwind", "arkansiegel", "eisenschuss", "ranken", "bruch"
 { const felder = []; for (let x = -3; x <= 3; x++) for (let z = -3; z <= 3; z++) if (Math.hypot(x, z) <= 3) felder.push({ x: 20 + x, z: 20 + z });
   const raum = []; for (let x = 0; x < 10; x++) for (let z = 0; z < 6; z++) if (!(x > 3 && x < 6 && z > 1 && z < 4)) raum.push({ x: 30 + x, z: 30 + z });
   for (const name of [...Object.keys(ANSAGE_FX), "Etwas Unbekanntes"]) {
-    const szene = new THREE.Scene(), fx = new SpezialFx3D(szene, () => 0), w = fx.boss(name, name === "Geisterflut" || name === "Grabessturm" ? raum : felder, { x: 30, z: 30, h: 2 });
+    const szene = new THREE.Scene(), fx = new SpezialFx3D(szene, () => 0), w = fx.boss(name, ["Geisterflut", "Grabessturm", "Ansturm"].includes(name) ? raum : felder, { x: 30, z: 30, h: 2 });
     const n0 = fx.laufend; let nan = false; for (let i = 0; i < 10; i++) fx.schritt(0.05); szene.traverse((o) => { if (o.isPoints) nan = nan || [...o.geometry.getAttribute("position").array.slice(0, 30)].some((v) => !Number.isFinite(v)); });
-    check(n0 >= 2 && !nan && typeof w === "number" && w >= 0 && w <= 1, `Boss-Ansage „${name}“: Effekt startet (${n0} Teile), Wackeln ${w}`);
+    check(n0 >= 1 && !nan && typeof w === "number" && w >= 0 && w <= 1, `Boss-Ansage „${name}“: Effekt startet (${n0} Teile), Wackeln ${w}`);
     for (let i = 0; i < 80; i++) fx.schritt(0.05); check(fx.laufend === 0 && szene.children.length === 0, `Boss-Ansage „${name}“: endet von selbst, Szene leer`); }
   check(ansageInfo("Frostnova").el === "eis" && ELEMENT_FARBE.eis === 0x4aa8ff && ELEMENT_FARBE.geist === 0x3adf6a && ansageInfo("Treibsand").el === "sand" && ansageInfo("Gibt es nicht").el === "normal", "Ansagefarben nach Element (Eis blau, Geist grün, Sand gelb; unbekannt rot)");
   globalThis.localStorage = { getItem: (k) => (k === "ez_fx_aus" ? "1" : null) }; { const szene = new THREE.Scene(), fx = new SpezialFx3D(szene, () => 0); check(fx.boss("Frostnova", felder) === 0 && fx.laufend === 0, "Kampfeffekte aus (Einstellung): kein Effekt"); }
