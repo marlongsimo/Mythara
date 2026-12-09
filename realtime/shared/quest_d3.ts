@@ -60,7 +60,7 @@ export const QUEST_D3: QuestDef = {
   },
   schalter: { alma_pastete: FERTIG },
   glueckwunsch: "Zu viel Salz. Aber gut. Die kommt auf die Karte.",
-  belohnungText: "Belohnung: Fischen- und Kochen-XP, 150 Splitter · danach: Alma verkauft Welspastete",
-  belohnung: { berufe: { fischen: 1000, kochen: 1000 }, splitter: 150 },
-  punkte: 1,
+  belohnungText: "Belohnung: Fischen 400, Kochen 400 XP, 60 Splitter · danach: Alma verkauft Welspastete",
+  /* Questprüfung 09.12.: eine Aufgabe, keine Quest – keine Questpunkte, kleine Belohnung */
+  belohnung: { berufe: { fischen: 400, kochen: 400 }, splitter: 60 },
 };

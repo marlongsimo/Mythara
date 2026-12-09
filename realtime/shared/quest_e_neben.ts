@@ -56,9 +56,9 @@ export const QUEST_SCHAFE: QuestDef = {
     },
   },
   glueckwunsch: "Der Eintopf ist gut, und die Wölfe sind fort. Mehr braucht Heidrast nicht.",
-  belohnungText: "Belohnung: Kochen 600, Stärke 300 XP, 150 Splitter",
-  belohnung: { xp: { staerke: 300 }, berufe: { kochen: 600 }, splitter: 150 },
-  punkte: 1,
+  belohnungText: "Belohnung: Kochen 300, Stärke 150 XP, 60 Splitter",
+  /* Questprüfung 09.12.: eine Aufgabe, keine Quest – keine Questpunkte, kleine Belohnung (ab Etappe 1 ein Jagdauftrag) */
+  belohnung: { xp: { staerke: 150 }, berufe: { kochen: 300 }, splitter: 60 },
 };
 
 export const GRAEBER_ID = "grauwacht_ruhelose_graeber";

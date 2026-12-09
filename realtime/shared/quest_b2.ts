@@ -34,7 +34,7 @@ const setzen = (wo: "oben" | "mitte" | "unten", text: string, extra: { g: string
   nehmen: [{ g: "schuetztafel" }, { g: "eisenband", n: 2 }, ...extra], text, schon: "Die Tafel sitzt fest. Das Wasser staut sich dahinter.", sonst });
 
 export const QUEST_B2: QuestDef = {
-  id: B2, titel: "Wasser auf die Mühle", ort: "Weidenhain · Kreuzwald · Nordsaum · Osthof", start: "Sprich mit Tebbe an der Wassermühle in Weidenhain.",
+  id: B2, titel: "Das Wehr", ort: "Weidenhain · Kreuzwald · Nordsaum · Osthof", start: "Sprich mit Tebbe an der Wassermühle in Weidenhain.",
   logNeu: "Das Mühlrad in Weidenhain steht still. Tebbe, der Müller, steht am Mühlgraben und schaut auf das Wehr.",
   logAngeboten: "Tebbe an der Wassermühle in Weidenhain braucht noch Hilfe am Wehr.",
   logAbgabe: "Das Wehr hält, das Mühlrad dreht sich. Sag Tebbe an der Wassermühle Bescheid.",
