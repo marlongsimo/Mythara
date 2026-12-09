@@ -12,7 +12,7 @@ ARTEN = {
  'feldhase': dict(hoehe=0.50, tod_dz=-0.23, bew=['ruhe', 'gehen', 'laufen', 'angriff', 'treffer', 'tod'], hoppeln=True,
      farben={'fell': ['#8a6a48', '#7e6040', '#967452'], 'ruecken': ['#6a5038', '#5e4632', '#765a40'], 'bauch': ['#cfc2a4', '#c2b596', '#dacdb0'], 'ohr': ['#3a2e26', '#2e2620', '#46382e'], 'pfote': ['#5a4634', '#4e3c2c', '#66503c']},
      zonen=lambda c, n, f, hz: 'ohr' if hz > 0.88 else ('pfote' if hz < 0.06 else ('bauch' if (n.z < -0.3 or (f > 0.7 and n.y < -0.3 and hz < 0.6)) else ('ruecken' if n.z > 0.55 else 'fell')))),
- 'fuchs': dict(hoehe=0.58, tod_dz=-0.21, bew=['ruhe', 'gehen', 'laufen', 'angriff', 'treffer', 'tod'],
+ 'fuchs': dict(hoehe=0.58, sprung_bein=0.5, tod_dz=-0.21, bew=['ruhe', 'gehen', 'laufen', 'angriff', 'treffer', 'tod'],
      farben={'fell': ['#a65a2a', '#9a5226', '#b26430'], 'ruecken': ['#8a4a24', '#7e4220', '#96522a'], 'hell': ['#d8d0bc', '#ccc3ae', '#e2dac8'], 'bein': ['#2e2622', '#26201c', '#3a302a'], 'nase': ['#1e1a18', '#181514', '#26201d']},
      zonen=lambda c, n, f, hz: 'nase' if f > 0.97 else ('hell' if f < 0.06 else ('bein' if hz < 0.3 else ('hell' if (n.z < -0.3 or (f > 0.72 and n.z < 0.0 and hz < 0.75)) else ('ruecken' if n.z > 0.55 else 'fell'))))),
  'wildschwein': dict(hoehe=0.86, tod_dz=-0.32, bew=['ruhe', 'gehen', 'laufen', 'angriff', 'treffer', 'tod'], stoss=True,
@@ -107,8 +107,10 @@ def kandidaten(c):
     elif c.y < yv and c.z > rv * 0.8: ks = ['hals', 'kopf', 'koerper']
     elif c.y > yh + 0.05 * LY and abs(c.x) < 0.7 * xh and c.z > 0.25 * HOEHE: ks = ['schweif', 'schweif2', 'koerper']
     S = 'L' if c.x > 0 else 'R'; vorn = c.y < (yv + yh) / 2; B = VB if vorn else HB; vh = 'v' if vorn else 'h'; xr = xv if vorn else xh
-    if c.z < B['sch'][2] * 0.92 and abs(c.x) > 0.35 * xr and not (c.y > yh + 0.12 * LY) and not (c.y < yk):
-        ks = ['ober_%s.%s' % (vh, S), 'unter_%s.%s' % (vh, S), 'pfote_%s.%s' % (vh, S)] + (['koerper'] if c.z > B['sch'][2] * 0.8 else [])
+    bein_ks = ['ober_%s.%s' % (vh, S), 'unter_%s.%s' % (vh, S), 'pfote_%s.%s' % (vh, S)]
+    if c.y > yh + 0.12 * LY or c.y < yk: return ks
+    if c.z < B['knie'][2] * 1.05 and abs(c.x) > 0.3 * xr: return bein_ks
+    if c.z < B['sch'][2] * 0.95 and 0.7 * xr < abs(c.x) < 1.6 * xr and abs(c.y - B['knie'][1]) < 0.1 * LY: return bein_ks + ['koerper']
     return ks
 def gewichte(p):
     ks = kandidaten(p); ds = sorted(((dist(p, *SEG[n]), n) for n in ks))[:2]
@@ -161,7 +163,7 @@ def laufen(u):
     else: gang(p, w=32, hub=44, galopp=True)
 def fressen(u):
     w = k1([(0, 0), (0.2, 1), (0.85, 1), (1, 0)], u); c = math.sin(2 * math.pi * u * 4)
-    dreh('hals', (X, -40 * w)); dreh('kopf', (X, -20 * w)); dreh('kiefer', (X, 6 * w * max(0, c))); schwanz(z=6 * math.sin(2 * math.pi * u))
+    dreh('hals', (X, 40 * w)); dreh('kopf', (X, 20 * w)); dreh('kiefer', (X, 6 * w * max(0, c))); schwanz(z=6 * math.sin(2 * math.pi * u))
     for S in 'LR': bein_('v', S, schw=-6 * w)
 def angriff(u):
     if P_.get('stoss'):
@@ -175,7 +177,8 @@ def angriff(u):
     vor = k1([(0, 0), (0.3, 0.04), (0.55, -0.18), (0.7, -0.18), (1, 0)], u)
     schieb('wurzel', dy=vor, dz=-0.05 * duck + 0.12 * fl); dreh('koerper', (X, 6 * duck - 12 * fl)); dreh('hals', (X, -10 * duck + 8 * fl)); dreh('kopf', (X, -8 * fl))
     dreh('kiefer', (X, k1([(0, 0), (0.35, 8), (0.5, 30), (0.56, 0), (0.7, 0), (1, 0)], u)))
-    for S in 'LR': bein_('v', S, schw=-22 * duck + 45 * fl, beug=30 * duck); bein_('h', S, schw=18 * duck - 38 * fl, beug=40 * duck + 20 * fl)
+    bf = P_.get('sprung_bein', 0.4 if P_.get('hoppeln') else 1.0)
+    for S in 'LR': bein_('v', S, schw=(-22 * duck + 45 * fl) * bf, beug=30 * duck * bf); bein_('h', S, schw=(18 * duck - 38 * fl) * bf, beug=(40 * duck + 20 * fl) * bf)
     schwanz(x=16 * fl - 6 * duck)
 def treffer(u):
     w = k1([(0, 0), (0.3, 1), (1, 0)], u)
