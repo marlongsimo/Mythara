@@ -141,6 +141,7 @@ TESTS=(
   aggro
   gruender
   reise-pause
+  aussehen
   schmuck
   lagerschein
   splitternetz
