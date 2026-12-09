@@ -655,3 +655,9 @@ Grundlage ist der Plan von Welt: `doku/welt/lagerplan/` auf dem Zweig claude/myt
 - **Browser-Suite in GitHub:** nur auf Handstart und einmal nachts.
 - **Kein eigener Runner auf dem Spielserver.** Grund: öffentliches Repo und Live-Daten. Ein eigener Test-Server oder GitHub Team kommen nur, wenn Weg 1 nicht reicht.
 - **Spielserver:** welt.riftmere.de läuft auf dem VPS des Nutzers bei one.com (4 vCPU, 8 GB), nicht bei Hetzner. Die Workflow-Namen „hetzner-…“ sind historisch.
+
+## Rechtliches und Werbung (09.12.2026)
+- **Impressum:** zweiter Kontaktweg ist ein Kontaktformular (Supabase), keine Telefonnummer. Keine USt-IdNr. vorhanden.
+- **Auftragsverarbeitung:** Mit one.com/dogado und Cloudflare besteht laut Nutzer ein AVV.
+- **Datenschutz:** Schriften liefern wir selbst aus, kein Google Fonts. Kein TikTok-Pixel und keine Cookies von Dritten. Die Herkunft wird nur anonym über `?q=` gezählt.
+- **Werbetexte:** nicht „ohne Download“ und nicht „im Browser“. Stattdessen: „Ein MMORPG. Kostenlos. Am PC und am Handy.“
