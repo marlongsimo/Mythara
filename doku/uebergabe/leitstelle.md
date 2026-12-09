@@ -14,6 +14,7 @@ Die Leitstelle koordiniert die Rollen-Chats per `send_message` (claude-code-remo
 | Quests | session_01TxcDgAb5mgznXSTmeAUJQt | Sonnet 5.5 |
 | Konzept | session_01TxcDgE1pPWKZD7XQMv1y1A (inaktiv seit 09.12.) | Opus 5.5 |
 | Englisch | session_01TxcDgBLu1hSgMbovN6VsnX | Sonnet 5.5 |
+| Big Update (Konzept) | session_01TxcDgBVtG42E3LYAXBupss | Sonnet 5.5 |
 | Video | session_01TxcDgCwkYKcHDyZnrUAMiy | Sonnet 5.5 |
 | Test-Rechner | session_01TxcDgDbF2JLchxUfFVcLBq | Sonnet 5.5 |
 | App & Desktop | session_01TxcDgApSCCY6qqcwc9mG3t | Sonnet 5.5 |
