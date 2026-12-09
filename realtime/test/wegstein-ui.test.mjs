@@ -95,8 +95,9 @@ try {
   check(Math.hypot(o2.x - 6452.5, o2.y - 6684.5) < 4.5 && o2.hier === "weidenhain", `8 s später steht Anna immer noch an der Linde – die Kampfwelt holt sie nicht zurück (${o2.x.toFixed(1)}, ${o2.y.toFixed(1)}, ${o2.hier})`);
   if (process.env.BILD) await ben.screenshot({ path: process.env.BILD + "wegstein-ankunft.png" });
   /* Heim-Teleport (Taste T): der Server setzt den Startpunkt der Waldmark – die Kampfwelt holt Anna nicht an die Linde zurück */
-  await anna.mouse.click(640, 400); await anna.keyboard.press("t");
-  await anna.waitForURL(/von=teleport/, { timeout: 60000 }).catch(() => {});
+  await anna.evaluate(() => { window.__ohneNeuladen = 1; }); await anna.mouse.click(640, 400); await anna.keyboard.press("t");
+  await anna.waitForFunction(() => { const W = window.EZW && window.EZW.welt3d; return W && !W.gesperrt && Math.hypot(W.ort.x - 6448, W.ort.y - 6437.5) < 6; }, null, { timeout: 60000, polling: 250 }).catch(() => {}); /* Hotfix 09.12.: wie Wegstein ohne Neuladen (vorher ?von=teleport mit Ladebildschirm) */
+  check(await anna.evaluate(() => window.__ohneNeuladen === 1) && !/von=teleport/.test(anna.url()), "Heim-Teleport ohne Neuladen der Seite (kein Ladebildschirm)");
   await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen && window.EZK && window.EZK.bereit, null, { timeout: 120000 }).catch(() => {}); await anna.waitForFunction(() => { const s = document.getElementById("ez-start"); return !s || s.hidden; }, null, { timeout: 60000 }).catch(() => {}); /* Ladezeit 01.12.: die Figur steht vor dem Ende des Ladeschirms – erst danach klicken */
   await anna.waitForTimeout(8000); const h = await anna.evaluate(() => ({ x: window.EZW.welt3d.ort.x, y: window.EZW.welt3d.ort.y, hier: window.EZW.welt3d.hier }));
   check(Math.hypot(h.x - 6448, h.y - 6437.5) < 4.5 && h.hier === "waldmark", `Heim-Teleport: Anna steht am Startpunkt der Waldmark und bleibt dort (${h.x.toFixed(1)}, ${h.y.toFixed(1)}, ${h.hier})`);
