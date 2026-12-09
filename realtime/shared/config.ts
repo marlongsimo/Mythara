@@ -833,7 +833,7 @@ if (etappeIrgendwo(2)) {
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [80, 160] }] }, { wurf: [{ g: "erz_splittereisen", chance: 100, anzahl: [5, 10] }] }, { wurf: [{ g: "erz_ureisen", chance: 25, anzahl: [2, 4] }] }, { wurf: [{ g: "barren_splittereisen", chance: 20, anzahl: [2, 4] }] },
       { wurf: [{ g: "jaegerwams_episch", chance: 100 / 120 }, { g: "jaegerhose_episch", chance: 100 / 120 }, { g: "mondlangbogen_episch", chance: 100 / 120 }] },
       { wurf: [{ g: "jaegerwams_legendaer", chance: 100 / 360 }, { g: "jaegerhose_legendaer", chance: 100 / 360 }, { g: "mondlangbogen_legendaer", chance: 100 / 360 }] },
-      { wurf: [{ g: "bergmann_jacke", chance: 100 / 150 }, { g: "bergmann_hose", chance: 100 / 150 }, { g: "steingolembogen", chance: 100 / 300 }] }, { wurf: [{ g: "pet_steinbert", chance: 100 / 400 }] } /* PLATZHALTER: Pet und Chance noch nicht vom Nutzer entschieden (Leitstelle 09.12.) */] };
+      { wurf: [{ g: "bergmann_jacke", chance: 100 / 150 }, { g: "bergmann_hose", chance: 100 / 150 }, { g: "steingolembogen", chance: 100 / 300 }] }, { wurf: [{ g: "pet_steinbert", chance: 100 / 400 }] } /* Pet bestätigt (Nutzer 09.12.): verkleinerter Steinbohrer, Modell baut Figuren; 1 : 400 vorerst */] };
 }
 /* ───── Beute-Regel (Nutzer 07.12.2026, nach OSRS): höchstens drei Würfe je Gegner.
    Primär = „Immer“ (alle sicheren Treffer, jeder für sich), sekundär = Haupttabelle (ein gewichteter Treffer: Rohstoffe, Fänge, seltene Teile),
