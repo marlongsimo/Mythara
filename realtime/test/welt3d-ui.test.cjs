@@ -1,6 +1,8 @@
 /* Mythara – Oberfläche der 3D-Welt: kein Profil oben links, Chat links oben (einklappbar, halb durchsichtig), darunter die Leiste mit sieben Knöpfen,
    an der Minikarte nur Karte und Sprint, LP-Bogen und gelber Bogen. PC und Handy quer. Aufruf: node test/welt3d-ui.test.cjs   (BILD=pfad/ für Bildschirmfotos) */
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
+/* Etappe 1 (shared/etappe1.ts): mit dem Schalter kommt der Jagdauftrag-Knopf in die Leiste, und unter der Minikarte stehen die Knöpfe – der Test gilt für beide Werte */
+const ETAPPE1 = /ETAPPE1_AN\s*=\s*true/.test(fs.readFileSync(path.join(__dirname, '..', 'shared', 'etappe1.ts'), 'utf8'));
 const WURZEL = path.resolve(__dirname, '..', '..'), TYP = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.css': 'text/css', '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml' };
 const BILD = process.env.BILD || '';
 (async () => { let f = 0; const check = (ok, t) => { console.log((ok ? '✓ ' : '✗ ') + t); if (!ok) f++; };
@@ -38,7 +40,7 @@ const BILD = process.env.BILD || '';
     const karte = await p.evaluate(() => { const m = document.querySelector('#ez-kartenrahmen .rund').getBoundingClientRect(), kn = [...document.querySelectorAll('#ez-leiste-r button')], bal = (c) => { const e = document.querySelector('#ez-kartenrahmen .ez-werte .bal.' + c); return e ? e.getBoundingClientRect() : null; };
       return { k: kn.map((x) => x.getAttribute('aria-label')), unten: kn.every((x) => { const r = x.getBoundingClientRect(); return r.top >= m.bottom && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && r.width > 0; }),
         leben: bal('leben'), lauf: bal('lauf'), mL: m.left }; });
-    check(karte.k.join(',') === 'Karte,Sprint,Teleport,Freunde,Einstellungen', `Rechte Leiste: ${karte.k.join(' · ')}`);
+    check(karte.k.join(',') === (ETAPPE1 ? 'Jagdauftrag,Teleport,Freunde,Einstellungen' : 'Karte,Sprint,Teleport,Freunde,Einstellungen'), `Rechte Leiste${ETAPPE1 ? ' (Etappe 1)' : ''}: ${karte.k.join(' · ')}`);
     check(karte.unten, 'Die rechte Leiste sitzt unter der Minikarte, ganz im Bild');
     check(karte.leben && karte.lauf && karte.leben.height > 40 && karte.lauf.right <= karte.mL + 1 && karte.leben.left >= 0 && karte.leben.top >= 0, 'Leben und Laufenergie als Balken links an der Minikarte, ganz im Bild');
     await p.evaluate(() => window.__lp && 0); /* Lebenspunkte im Kampf: gleich über die Anzeige selbst prüfen */
@@ -62,7 +64,7 @@ const BILD = process.env.BILD || '';
     await p.click('#ez-leiste [data-l="skills"]'); await p.waitForTimeout(300); check(await p.evaluate(() => !document.querySelector('.seitentab')), 'Nochmal antippen schließt den Tab');
     await p.click('#ez-leiste [data-l="quests"]'); await p.waitForTimeout(300);
     { const q = await p.evaluate(() => { const t = document.getElementById('ez-queststab'), r = document.getElementById('ez-leiste').querySelectorAll('[data-l]'); if (!t) return null; const a = t.getBoundingClientRect(); return { titel: t.querySelector('.kopf b').textContent, inhalt: t.querySelector('.qliste') ? t.querySelectorAll('.qzeile').length + ' Quests' : /Keine offenen Quests/.test(t.textContent) ? 'leer' : '', o: a.top - document.querySelector('#ez-kartenrahmen .rund').getBoundingClientRect().bottom, u: a.bottom - r[r.length - 1].getBoundingClientRect().bottom }; });
-      check(q && q.titel === 'Quests' && q.inhalt && q.o >= 0 && q.o < 40 && Math.abs(q.u) < 10, `Quests als Tab von unter der Minikarte bis unten, Liste oder „Keine offenen Quests“ (${JSON.stringify(q)})`); }
+      check(q && q.titel === 'Quests' && q.inhalt && q.o >= 0 && q.o < (ETAPPE1 ? 90 : 40) && Math.abs(q.u) < 10, `Quests als Tab von unter der Minikarte bis unten, Liste oder „Keine offenen Quests“ (${JSON.stringify(q)})`); }
     await p.click('#ez-leiste [data-l="quests"]'); await p.waitForTimeout(200);
     await p.click('#ez-leiste-r [aria-label="Einstellungen"]'); await p.waitForTimeout(500);
     check(await p.evaluate(() => !document.getElementById('ez-konto').hidden), 'Einstellungen öffnen das Menü');
