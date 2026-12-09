@@ -666,3 +666,14 @@ Grundlage ist der Plan von Welt: `doku/welt/lagerplan/` auf dem Zweig claude/myt
 - **Quests 64 → 51** (Nutzer 09.12.): Plan von Quests freigegeben (doku/quests/questpruefung.html). Es gibt 8 Zusammenlegungen, 5 Quests werden Aufgaben bzw. Jagdaufträge. Aufgaben geben keine Questpunkte. „Lichter im Nebel“ rückt hinter „Das rote Banner“. Die Fortschritte bleiben erhalten, die Stände werden beim Login umgerechnet. Umsetzung nach dem 14.12. Neue Quests kommen künftig gezielt mit Etappen, lieber groß und mehrteilig als viele kleine.
 - **Etappe 2 Klärungen** (Nutzer 09.12.): Der Bergbau-Skillingboss ist der „Steinbohrer“, das Modell liefert der Nutzer (Zip vom 05.12.). Abwehrschuhe fallen beim **Bergtroll** (1:200), nicht beim Wiedergänger. Die seltene Beute der Skilling-Bosse ist noch offen, der Nutzer gibt sie vor. Systeme beginnt mit der Logik der Lichtergrotte, sobald Kapazität frei ist (hinter dem Schalter).
 - **Pets der Skilling-Bosse** (Nutzer 09.12.): Beide droppen 1:400. Steinbohrer: verkleinerter Mini-Steinbohrer. Kranker Kernbaum: kleiner Setzling. Der Boss Steinbohrer bleibt in der großen Fassung (5.548 Dreiecke).
+
+## Quest-Umbau und Geschichte (09.12.2026, Quests nach Dialogprüfung)
+- **Umfang:** 51 Quests (mit „Drei Wildschweine“ bis 14.12.), 4 Aufgaben, Ankerholm. Questpunkte für neue Spieler: 83. Aufgaben sind vorerst nicht wiederholbar; Wiederholbares bieten die Jagdaufträge.
+- **Liskes Bruder** heißt Ivo, der Bote.
+- **Wachtmann und Wachmann:** „Wachtmann“ meint einen Mann der Wacht (Raban, Wigand), „Wachmann“ die Stadtwache (Steinhag).
+- **Fährkette:** Sie riss im Frühjahr. Die Karawanen bleiben schon seit dem Himmelsriss aus.
+- **Tempel in den Glutsanden:** Er ist älter als die Wacht. Ihr Zeichen dort wurde später eingeritzt, „der Bote“ ist ihr späterer Name.
+- **Grumhold** liegt seit dem Himmelsriss auf dem Kern. Der Bote kehrte nie zurück.
+- **Anrede:** Alle Figuren duzen den Spieler.
+- **Umbenannt, um doppelte Namen zu vermeiden:** Wache Ewald (Furt), Hauer Tilo, Karawanenmeister Amir Weit, Wachmann Berno, Zunftwächter Gero, Gesche (Kombüse), Anke Hering, Hafenmeisterin Ilka Bergh.
+- **Quest umbenannt:** „Wasser auf die Mühle“ heißt jetzt „Das Wehr“.
