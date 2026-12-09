@@ -295,7 +295,8 @@ Edle Steinbrücke zur grünen Insel, nach dem ersten Viertel eingestürzt: man s
 | sichtbar | Pfeilerstümpfe und Bogenreste im Wasser bis x 7627, auf der Inselseite ein stehender Stumpf ab x 7629 |
 | Gelände | Brückenfelder 7611–7617 als Steinweg begehbar (Wasserfelder 7614–7617 freigeben), dahinter Wasser bleibt gesperrt |
 | Modelle | Figuren, img/objekte3d/inselbruecke/; Einbau nach deren Freigabe |
-| Lore-Haken | Interaktion „untersuchen“ an der Bruchkante, Radius 2,5: „Die Brücke der Wacht. Seit dem Himmelsriss endet sie hier.“ (Text mit Quests abzustimmen) |
+| Lore-Haken | Interaktion „untersuchen“ an der Bruchkante, Radius 2,5: „Die Brücke der Wacht. Seit dem Himmelsriss endet sie hier.“ (mit Quests abgestimmt, kein Schalter, keine Quest) |
+| Text 2. Untersuchen | „Im letzten Stein ein Turm über drei Wellen, das Zeichen der Wacht. Südlich am Ufer liegt der Versunkene Turm.“ (Vorschlag Quests; „drüben“ geändert, der Turm liegt auf dem Festland, Rückfrage offen) |
 | Lager 105 | „Skorpionnest Ost“ ist aufs Festland verlegt; die 63 Füllplätze der Insel entfallen mit dem Lagerplan |
 
 
@@ -323,12 +324,12 @@ Edle Steinbrücke zur grünen Insel, nach dem ersten Viertel eingestürzt: man s
 | Wegelagerer | 20 | 53 | 6 | 24 |
 | Mooshocker | 1 | 52 | 4 | 31 |
 | Bandit | 1 | 50 | 4 | 28 |
-| Strandräuber | 30 | 47 | 5 | 19 |
 | Eisgolem | 72 | 47 | 4 | 22 |
+| Strandräuber | 30 | 47 | 5 | 19 |
 | Riesenkrabbe | 34 | 38 | 3 | 8 |
 | Waldgolem | 15 | 33 | 3 | 18 |
-| Bandit-Schläger | 22 | 32 | 6 | 16 |
 | Strandkrabbe | 22 | 32 | 2 | 11 |
+| Bandit-Schläger | 22 | 32 | 6 | 16 |
 | Seevogel | 26 | 31 | 4 | 11 |
 | Drakling | 66 | 30 | 4 | 14 |
 | Deserteur | 42 | 27 | 4 | 18 |
@@ -344,8 +345,8 @@ Edle Steinbrücke zur grünen Insel, nach dem ersten Viertel eingestürzt: man s
 | Feldhase | 3 | 5 | 2 | 7 |
 | Schlammkröte | 18 | 4 | 2 | 5 |
 | Schilfkröte | 12 | 4 | 2 | 8 |
-| Wolf | 12 | 2 | 3 | 11 |
 | Krötchen | 6 | 2 | 2 | 6 |
+| Wolf | 12 | 2 | 3 | 11 |
 | Wegelagerer | 20 | 2 | 0 | 0 |
 | Wegelagerer | 22 | 2 | 0 | 0 |
 | Wildbienen-Schwarm | 8 | 1 | 4 | 11 |
