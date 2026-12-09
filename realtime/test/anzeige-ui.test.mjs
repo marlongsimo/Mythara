@@ -99,6 +99,16 @@ try {
   if (knopf) { await knopf.click(); await anna.waitForTimeout(400); check(await anna.evaluate(() => localStorage.getItem("ez_daecher_aus")) === "1" && await knopf.getAttribute("aria-checked") === "true", "Eingeschaltet (gemerkt, Schalter an)");
     if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "anzeige-menue.png" });
     await knopf.click(); await anna.waitForTimeout(200); check(await anna.evaluate(() => localStorage.getItem("ez_daecher_aus")) === "0", "Wieder aus"); }
+  /* Leder-Look (Test, 09.12.): Schalter in den Einstellungen, Standard aus, schaltet body.leder, gemerkt; ändert keine Abmessungen */
+  { const lk = await anna.$('#ez-konto [data-t="leder"]'); check(Boolean(lk), "Einstellungen: Schalter „Leder-Look (Test)“ ist da");
+    if (lk) { const klasse = () => anna.evaluate(() => document.body.classList.contains("leder")), speicher = () => anna.evaluate(() => localStorage.getItem("ez_leder"));
+      check(!(await klasse()) && (await speicher()) === null, "Leder-Look: standardmäßig aus");
+      const uzw = () => anna.evaluate(() => Number(getComputedStyle(document.documentElement).getPropertyValue("--uz"))), hoehe = await anna.evaluate(() => innerHeight), u0 = await uzw();
+      await anna.click('#ez-konto [data-t="leder"]'); await anna.waitForTimeout(300);
+      check((await klasse()) && (await speicher()) === "1", "Leder-Look: Schalter an → body.leder, gemerkt");
+      const erwartet = Math.round(0.86 * Math.min(1.5, Math.max(0.82, hoehe / 720)) * 100) / 100; check(Math.abs((await uzw()) - erwartet) < 0.011, `Leder-Look: Oberfläche passt sich der Bildschirmhöhe an (--uz ${u0} → ${await uzw()}, erwartet ${erwartet} bei ${hoehe} px)`);
+      await anna.click('#ez-konto [data-t="leder"]'); await anna.waitForTimeout(250);
+      check(!(await klasse()) && (await speicher()) === "0", "Leder-Look: wieder aus"); } }
   /* Welt wechseln: Fenster mit „Riftmere 1“ (aktuell) und Spielerzahl; kurz nach dem Kampf der Hinweis auf die Wartezeit */
   const wk = await anna.$('#ez-konto [data-t="welt"]'); check(Boolean(wk) && /Riftmere 1/.test(await wk.textContent()), "Einstellungen: „Welt · Beta ›“");
   if (wk) { await anna.click('#ez-konto [data-t="welt"]', { timeout: 30000 }).catch(() => {}); /* über den Selektor: der gemerkte Knopf kann inzwischen neu gezeichnet sein (#109) */ await anna.waitForSelector("#ez-konto .weltliste", { timeout: 30000 }).catch(() => {}); await anna.waitForFunction(() => /Riftmere 1/.test((document.querySelector("#ez-konto .weltzeile") || {}).textContent || ""), null, { timeout: 30000 }).catch(() => {}); /* unter Last (#109) */
