@@ -42,3 +42,10 @@ export function beobachten(s: Sprache): void {
   beobachter = new MutationObserver((l) => { for (const m of l) { if (m.type === "childList") m.addedNodes.forEach((n) => wende(n, s)); else if (m.type === "characterData") text(m.target, s); else if (m.type === "attributes") attribute(m.target as Element, s); } });
   beobachter.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTR });
 }
+
+/** Phaser-Texte (Leinwand, nicht DOM): setText ersetzen, damit auch Beschriftungen in der Spielwelt Englisch werden */
+export function phaserTexteUebersetzen(Phaser: { GameObjects: { Text: { prototype: { setText: (v: string | string[]) => unknown } } } }, s: Sprache): void {
+  if (s !== "en") return; const T = Phaser.GameObjects.Text.prototype, alt = T.setText;
+  const eins = (x: string): string => { const g = uebersetzen(x, s); return g !== x || !x.includes("\n") ? g : x.split("\n").map((z) => uebersetzen(z, s)).join("\n"); };
+  T.setText = function (this: unknown, v: string | string[]) { return alt.call(this, typeof v === "string" ? eins(v) : Array.isArray(v) ? v.map(eins) : v); };
+}

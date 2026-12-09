@@ -1,5 +1,11 @@
 /* Riftmere – englische Texte. Schlüssel = der deutsche Satz, genau wie im Code. Begriffe: doku/sprache/glossar.md. Sortiert nach Bereich. */
-export const EN: Record<string, string> = {
+import ui1 from "./en/ui1.json";
+import ui2 from "./en/ui2.json";
+import ui3 from "./en/ui3.json";
+import ui4 from "./en/ui4.json";
+import laufzeit from "./en/laufzeit.json";
+
+const HAND: Record<string, string> = {
   /* Einstellungen */
   "Einstellungen": "Settings",
   "Sprache": "Language",
@@ -75,4 +81,33 @@ export const EN: Record<string, string> = {
   "Passwort": "Password",
   "Passwort anzeigen": "Show password",
   "Im Startbildschirm änderbar.": "Change it on the start screen.",
+  /* Heldeneditor (held.html) */
+  "Riftmere – Anmelden": "Riftmere – Log in",
+  "Riftmere – Willkommen": "Riftmere – Welcome",
+  "Riftmere 1": "Riftmere 1",
+  "Riftmere – Dein Held": "Riftmere – Your Hero",
+  "Erschaffe deinen Helden": "Create your hero",
+  "Aussehen": "Appearance",
+  "Nahansicht des Gesichts": "Close-up of the face",
+  "Ganze Figur": "Full figure",
+  "Nach links drehen": "Turn left",
+  "Nach rechts drehen": "Turn right",
+  "Vorige Frisur": "Previous hairstyle",
+  "Nächste Frisur": "Next hairstyle",
+  "Voriger Bart": "Previous beard",
+  "Nächster Bart": "Next beard",
+  "Startwaffe": "Starting weapon",
+  "Ein Held für die ganze Reise durch die Splitterlande.": "One hero for the whole journey through the Shardlands.",
+  "1 · Aussehen": "1 · Appearance",
+  "2 · Startwaffe": "2 · Starting weapon",
+  "Ziehen zum Drehen": "Drag to rotate",
+  "Vorn": "Front",
+  "Weiter zur Startwaffe": "On to the starting weapon",
+  "Abenteuer beginnen": "Begin the adventure",
+  "Zurück zum Aussehen": "Back to appearance",
 };
+
+/** Alle englischen Texte. ui*.json: Oberfläche (Client); weitere Bereiche folgen */
+/** Texte, die erst zur Laufzeit zusammengesetzt werden (nicht im Quelltext zu finden): vom Waisen-Test ausgenommen */
+export const LAUFZEIT: Record<string, string> = laufzeit;
+export const EN: Record<string, string> = { ...ui1, ...ui2, ...ui3, ...ui4, ...LAUFZEIT, ...HAND };

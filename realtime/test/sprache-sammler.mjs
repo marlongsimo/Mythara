@@ -20,12 +20,17 @@ function ausHtml(roh, ein) {
   for (const m of roh.matchAll(ATTR)) ein(m[1]);
   for (const stuck of roh.replace(/<(script|style)[\s\S]*?<\/\1>/gi, "").replace(/<!--[\s\S]*?-->/g, "").split(TAG)) { const t = stuck.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim(); if (t && /[A-Za-zÄÖÜäöüß]/.test(t) && !/^[{}\d\s.,:;·\-–—|/()%+*=✕×›‹←→↑↓▾▸•…]*$/.test(t)) ein(t); }
 }
+/* Kein Anzeigetext: Shader, Code-Reste, reine Platzhalter */
+function keinText(t) {
+  const k = t.replace(/\{\d+\}/g, "").replace(/\s+/g, " ").trim();
+  return !/[A-Za-zÄÖÜäöüß]{3}/.test(k) || /^</.test(t) || /^disabled /.test(t) || /\b(vec[234]|uniform|varying|float|#include|gl_|node werkzeug)\b/.test(t) || /Bilder\/s \{1\}/.test(t) || /^Erstes Bild:/.test(t) || /(totalEmissive|transformed|diffuseColor|#include)|^\.[\w-]+,|^(MYTHARA)$|^(noch keiner|Gerät: \{1\}|Vollbild möglich|nicht möglich: orientation)/.test(t) || /^(voll s-|ifeld voll ez-ziehgeist|i)$/.test(t) || /fehlt in der json|passt nicht aufs Skelett/.test(t);
+}
 /** Gibt Map<text, Datei> zurück */
 export function sammeln(dateien, wurzel) {
   const aus = new Map(); const rel = (f) => f.slice(wurzel.length);
   for (const f of dateien) {
     const q = readFileSync(f, "utf8");
-    const ein = (t) => { t = t.trim(); if (t && !aus.has(t)) aus.set(t, rel(f)); };
+    const ein = (t) => { t = t.trim(); if (t && !keinText(t) && !aus.has(t)) aus.set(t, rel(f)); };
     if (f.endsWith(".html")) { ausHtml(q.replace(/\$\{[^}]*\}/g, ""), ein); continue; }
     const sf = ts.createSourceFile(f, q, ts.ScriptTarget.ES2020, true);
     const besuche = (n) => {

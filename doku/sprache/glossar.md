@@ -19,3 +19,16 @@ Einheitliche Begriffe. Eigennamen (Orte, Figuren) bleiben, wo sie gut klingen. K
 | Beute | Loot |
 | Stufe | Level |
 | Welt | World |
+| Bindestein | Bindstone |
+| Wegstein | Waystone |
+| Seelensplitter | Soul Shards |
+| Seelenlicht | soul light |
+| Lebenspunkte (LP) | Health |
+| Heldenhalle | Hall of Heroes |
+| Sammelbuch | Collection Book |
+| Schulze | Reeve |
+| Bohlenweg | plank road |
+| Kampfstile Akkurat / Ausgewogen / Aggressiv / Schnell / Fern / Defensiv | Precise / Even / Fierce / Swift / Ranged / Guarded |
+| Jagdauftrag / Jagdmarke | Hunt Contract / Hunt Mark |
+| Kampagne | Campaign |
+| Splitterlande | Shardlands |
