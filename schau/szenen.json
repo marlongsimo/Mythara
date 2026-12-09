@@ -892,6 +892,43 @@
       ]
     },
     {
+      "id": "tagebuch",
+      "datei": "tagebuch.html",
+      "titel": "Entwickler-Tagebuch: Modelle und Boss (Hochkant)",
+      "beschreibung": "Dolch-Bandit in der Kreisfahrt (Vorher/Nachher mit ?grafik=scharf bzw. fluessig), Grumhold als Drahtgitter und mit seinen Bewegungen. Shots: modell, boss_modell, boss_bewegung.",
+      "dauer": 9,
+      "art": "film",
+      "datum": "2026-12-09",
+      "quer": "tagebuch.html?auto=1&format=quer",
+      "hoch": "tagebuch.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "modell",
+          "ab_s": 0,
+          "dauer_s": 9,
+          "was": "Tagebuch: Gegnermodell in der Kreisfahrt (Vorher/Nachher über ?grafik=scharf bzw. fluessig)",
+          "quer": "tagebuch.html?auto=1&format=quer&shot=modell",
+          "hoch": "tagebuch.html?auto=1&format=hoch&shot=modell"
+        },
+        {
+          "id": "boss_modell",
+          "ab_s": 0,
+          "dauer_s": 9,
+          "was": "Tagebuch: Grumhold als Drahtgitter, dann mit Fläche, Kreisfahrt",
+          "quer": "tagebuch.html?auto=1&format=quer&shot=boss_modell",
+          "hoch": "tagebuch.html?auto=1&format=hoch&shot=boss_modell"
+        },
+        {
+          "id": "boss_bewegung",
+          "ab_s": 0,
+          "dauer_s": 9,
+          "was": "Tagebuch: Grumhold zeigt Hieb, Stampfen und Wurf",
+          "quer": "tagebuch.html?auto=1&format=quer&shot=boss_bewegung",
+          "hoch": "tagebuch.html?auto=1&format=hoch&shot=boss_bewegung"
+        }
+      ]
+    },
+    {
       "id": "hauptstaedte",
       "datei": "hauptstaedte.html",
       "titel": "Die drei Hauptstädte (07.12.)",
