@@ -134,4 +134,7 @@ export const QUEST_E4: QuestDef = {
   belohnungText: "Belohnung: die Klinge des Grauen Hauptmanns (seltenes Langschwert), Stärke 2.000, Geschick 600, Defense 1.000, LP 500 XP, 1.000 Splitter · unterwegs: die Burg von Grauwacht ist besetzt, Bank und Waffenladen",
   belohnung: { xp: { staerke: 2000, geschick: 600, defense: 1000, lp: 500 }, splitter: 1000, gegenstaende: [{ g: "klinge_hauptmann" }] },
   punkte: 5,
+  /* Questprüfung 09.12. (#307): „grauwacht_fahnenflucht“ ist hier aufgegangen – alte Stände rechnet der Motor beim Login um; „(abgabe)“ = die alte Abgabe von A, gesetzt, wenn A fertig war */
+  nimmtAuf: [{ id: "grauwacht_fahnenflucht", punkte: 2, schritte: [{ alt: "lager", neu: "lager" }, { alt: "tjark", neu: "tjark" }, { alt: "(abgabe)", neu: "bericht" }] }],
+  belohnungAlt: { xp: { staerke: 1000, defense: 1000, lp: 500 }, splitter: 600, gegenstaende: [{ g: "klinge_hauptmann" }] },
 };

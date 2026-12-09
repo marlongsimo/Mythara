@@ -26,8 +26,13 @@ for (const B of BS) {
     const altA = UMBAU_ALT[A.id];
     check(!!altA && !QUESTS.some((q) => q.id === A.id), `${A.id}: aufgelöst, alter Stand festgehalten`);
     if (!altA) continue;
-    check(gleich(A.schritte.map((s) => [s.alt, s.anzahl || 0]), altA.schritte.map((s) => [s.id, s.anzahl || 0])), `${A.id}: nimmtAuf nennt alle alten Schritte in alter Reihenfolge`);
-    check(A.schritte.every((s) => ids.includes(s.neu) && ids.indexOf(s.neu) >= altB.schritte.length), `${A.id}: neue Schritte hinten in ${B.id}`);
+    /* alle alten Schritte von A in alter Reihenfolge; danach höchstens „(abgabe)“: die alte Abgabe von A, gesetzt nur wenn A fertig war */
+    const echt = A.schritte.filter((s) => s.alt !== "(abgabe)"), ab = A.schritte.filter((s) => s.alt === "(abgabe)");
+    check(gleich(echt.map((s) => [s.alt, s.anzahl || 0]), altA.schritte.map((s) => [s.id, s.anzahl || 0])) && A.schritte.indexOf(echt[echt.length - 1]) === echt.length - 1, `${A.id}: nimmtAuf nennt alle alten Schritte in alter Reihenfolge`);
+    check(ab.length === 1 && ids.includes(ab[0].neu), `${A.id}: die alte Abgabe ist ein Schritt in ${B.id} (${ab[0] && ab[0].neu})`);
+    const weg = A.schritte.filter((s) => !ids.includes(s.neu)).map((s) => s.alt);
+    if (weg.length) console.log(`    (${A.id}: entfallen: ${weg.join(", ")})`);
+    check(A.schritte.filter((s) => ids.includes(s.neu)).every((s) => ids.indexOf(s.neu) >= altB.schritte.length), `${A.id}: neue Schritte hinten in ${B.id}`);
     check(A.schritte.every((s) => !s.anzahl || (B.schritte.find((x) => x.id === s.neu) || {}).anzahl >= s.anzahl), `${A.id}: Zähler in ${B.id} mindestens so groß`);
     check((A.punkte || 0) === altA.punkte, `${A.id}: Questpunkte von A (${A.punkte})`);
   }
@@ -42,7 +47,7 @@ const altStand = (alt, erledigt) => { let b = 0; alt.schritte.forEach((s, i) => 
 const fertigIn = (B, s) => { const l = QB.lage(B, s); return new Set(B.schritte.filter((x, i) => l.bits & (1 << i)).map((x) => x.id)); };
 for (const B of BS) {
   const A = B.nimmtAuf[0], altA = UMBAU_ALT[A.id], altB = UMBAU_ALT[B.id]; if (!altA) continue;
-  const teilA = A.schritte.map((s) => s.neu);
+  const teilA = A.schritte.map((s) => s.neu).filter((id) => B.schritte.some((x) => x.id === id));
   { const s = QB.aufnehmen(B, "", roh({ [A.id]: "fertig" })), e = fertigIn(B, s);
     check(QB.lage(B, s).phase === "laeuft" && teilA.every((id) => e.has(id)) && e.size === teilA.length, `${B.id}: A fertig → A-Teil gesetzt, Rest offen (${s})`); }
   { const s = QB.aufnehmen(B, "", roh({ [A.id]: altStand(altA, [altA.schritte[0].id]) })), e = fertigIn(B, s);

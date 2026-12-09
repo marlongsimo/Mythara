@@ -175,6 +175,9 @@ export const QUEST_STEINHAG_BURGWACHE: QuestDef = {
   belohnungText: "Belohnung: Geschick 1.500, Defense 1.500 XP, 500 Splitter",
   belohnung: { xp: { geschick: 1500, defense: 1500 }, splitter: 500 },
   punkte: 2,
+  /* Questprüfung 09.12. (#307): „steinhag_dieb_vom_bergmarkt“ ist hier aufgegangen – alte Stände rechnet der Motor beim Login um; „(abgabe)“ = die alte Abgabe von A, gesetzt, wenn A fertig war; „merit“ (Rückweg nach Graufurt) entfällt */
+  nimmtAuf: [{ id: "steinhag_dieb_vom_bergmarkt", punkte: 1, schritte: [{ alt: "spur_1", neu: "spur_1" }, { alt: "spur_2", neu: "spur_2" }, { alt: "spur_3", neu: "spur_3" }, { alt: "fenn", neu: "fenn" }, { alt: "merit", neu: "merit" }, { alt: "(abgabe)", neu: "jakob" }] }],
+  belohnungAlt: { xp: { defense: 1500 }, splitter: 250 },
 };
 
 /* ══════════════ „Eintopf für die Kumpel“ ══════════════ */
@@ -209,7 +212,7 @@ export const QUEST_STEINHAG_EINTOPF: QuestDef = {
         { zeilen: ["Der Herd steht da. Zwei Töpfe Bauerneintopf. Nicht anbrennen lassen."], antworten: ["tschuess"] },
       ],
       optionen: [
-        { id: "annehmen", text: "Ich koche und bringe sie hin. (Quest annehmen)", folge: [{ f: { start: true, zeilen: ["Herrlich! Zwei Bauerneintöpfe am Herd da hinten.",
+        { id: "annehmen", text: "Ich koche und bringe sie hin. (Aufgabe annehmen)", folge: [{ f: { start: true, zeilen: ["Herrlich! Zwei Bauerneintöpfe am Herd da hinten.",
           "Einen für Bodo, die Zunftwache am Stollen im Zunftviertel. Einen für Steiger Wendel draußen am Erzberg. Heiß, wenn's geht."] } }] },
         { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Dann kriegen sie eben Brot. Und schimpfen."] } }] },
         { id: "fertig", text: "Beide haben gegessen. Und nicht gemeckert.", folge: [{ f: { abschluss: true, zeilen: ["Ruprecht klopft dir auf die Schulter, dass es staubt.",
@@ -243,7 +246,8 @@ export const QUEST_STEINHAG_EINTOPF: QuestDef = {
     },
   },
   glueckwunsch: "Nicht gemeckert! Das ist das höchste Lob in Steinhag. Glück auf, Kumpel.",
-  belohnungText: "Belohnung: Kochen 1.200 XP, 2 Bauerneintöpfe, 150 Splitter",
-  belohnung: { berufe: { kochen: 1200 }, splitter: 150, gegenstaende: [{ g: "bauerneintopf", n: 2 }] },
-  punkte: 1,
+  belohnungText: "Belohnung: Kochen 600 XP, 60 Splitter, ein Bauerneintopf",
+  /* Questprüfung 09.12.: eine Aufgabe, keine Quest – keine Questpunkte für neue Spieler, kleine Belohnung */
+  belohnung: { berufe: { kochen: 600 }, splitter: 60, gegenstaende: [{ g: "bauerneintopf" }] },
+  aufgabe: true, aufgabeSeit: "2026-12-09T18:00:00Z", punkte: 1, /* wer sie vorher fertig hatte, behält den Questpunkt */
 };

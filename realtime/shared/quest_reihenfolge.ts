@@ -22,9 +22,9 @@ export const EMPFOHLEN: string[] = [
   "graufurt_die_faehrkette", "graufurt_wels_im_trueben", "ostufer_das_gruene_licht", "festland_karte_des_boten", "grauwacht_der_weg", "heidrast_mettes_schafe",
   "pechtann_drei_wildschweine", "pechtann_die_verlorenen_harzeimer", "grauwacht_ruhelose_graeber", "grauwacht_die_glocke",
   /* Glutsande und das Ende der Grauwacht-Geschichte */
-  "glutsande_ende_des_grases", "grauwacht_fahnenflucht", "grauwacht_grab_des_hauptmanns", "glutsande_salz_und_feuer",
+  "glutsande_ende_des_grases", "grauwacht_grab_des_hauptmanns", "glutsande_salz_und_feuer",
   /* Hochlande und Steinhag (Heldenlevel 45) */
-  "hochlande_ueber_den_pass", "steinhag_dieb_vom_bergmarkt", "steinhag_die_burgwache", "steinhag_eintopf_fuer_die_kumpel", "hochlande_kaese_fuer_die_passwacht",
+  "hochlande_ueber_den_pass", "steinhag_die_burgwache", "steinhag_eintopf_fuer_die_kumpel", "hochlande_kaese_fuer_die_passwacht",
   /* Ockerlande, Tempel und die schweren Hochland-Quests (Heldenlevel 45–55) */
   "ockerlande_die_karawanenstrasse", "glutsande_versandeter_tempel", "hochlande_tiefer_als_erlaubt", "hochlande_einsiedler_vom_spiegelsee",
   "ockerlande_wasser_fuer_dornhag", "ockerlande_der_tafelberg", "hochlande_hueter_der_hochlande", "glutsande_der_strom_traegt",
