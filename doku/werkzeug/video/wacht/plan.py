@@ -107,6 +107,11 @@ SHORTS7 = {
  "n1011": [("fb1", "nacht_boss", "boss", 0.0, 30, [("hookfrost", 0, 4), ("frost1", 4, 8), ("frost2", 8.5, 12.5), ("frost3", 20.5, 26)]), ("fb2", "nacht_boss", "boss", 18.1, 15, "ctaf")],
  "n1012": [("kc1", "kochen", "", 2.0, 8, "hookkoch"), ("kc2", "kochen", "", 5.0, 7, "koch1"), ("kc3", "kochen", "", 9.0, 6, None), ("kc4", "kochen", "", 14.5, 8, "koch2"), ("kc5", "kochen", "", 19.0, 7, "koch3"), ("kc6", "kochen", "", 17.5, 9, "ctaf")] }
 SHORTS2.update(SHORTS7)
+# Levelguide Kochen (Wiki wiki/levelguide/kochen.html, Stufen und Orte aus den Spieldaten; XP/h absichtlich nicht gezeigt)
+STYLE["n1012b"] = {"grade": "eq=contrast=1.06:saturation=1.1,vignette=angle=0.35", "grain": 0, "musik": 12, "vol": 0.7}
+SHORTS7["n1012b"] = [("kc3", "kochen", "", 9.0, 4, "hooklg"), ("kc1", "kochen", "", 2.0, 5, "lg1"), ("kc2", "kochen", "", 5.0, 5, "lg2"), ("kc4", "kochen", "", 14.5, 5, "lg3"), ("kc5", "kochen", "", 19.0, 5, "lg4"),
+                     ("kc3", "kochen", "", 9.0, 5, "lg5"), ("kc1", "kochen", "", 2.0, 5, "lg6"), ("kc2", "kochen", "", 5.0, 5, "lgtip"), ("kc6", "kochen", "", 17.5, 7, "ctaf")]
+SHORTS2.update(SHORTS7)
 def jobs_n():
     return [dict({"szene": sz, "format": "hoch", "ui": 1, "fps": 30, "sek": beats(nb) + 0.4, "auf": 1.0, "ab": ab, "out": f"{OUT}/{i}-hoch"}, **({"shot": sh} if sh else {})) for L in SHORTS7.values() for (i, sz, sh, ab, nb, tx) in L]
 def jobs_hoch4():
