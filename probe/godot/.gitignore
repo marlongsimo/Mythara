@@ -1,0 +1,5 @@
+# Erzeugt von bauen_daten.py / Godot
+.godot/
+modelle/
+build/
+*.tmp.glb
