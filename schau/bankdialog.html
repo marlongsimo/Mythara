@@ -554,6 +554,18 @@ body.auto{cursor:none}
 /* Handel: Platz für die Hinweiszeile */
     /* Maßstab der Oberfläche in Bildpunkten (uimass.ts, --uz ≈ 0,7 am Handy): HUD-Teile verkleinert, die 3D-Welt nicht */
     body.welt3d #ez-leiste, body.welt3d #ez-leiste-r, body.welt3d #ez-kartenrahmen, body.welt3d .ez-chat, body.welt3d .seitentab, body.welt3d .wertefenster, .ez-handel, body.welt3d #ez-konto > .tafel, body.welt3d #ez-kampfart, #ez-updateband, #ez-einsteiger { zoom: var(--uz, 1); }
+/* Kein Markieren im Spiel (Fehlermeldung 09.12.): langes Drücken oder Ziehen (Bank, Rucksack, Laden, Handel, Dialog, Menüs …) markierte Text. Überall aus – außer Eingabefelder und der Gruppen-Code zum Abschreiben. Auch keine Lupe/Kontextmenü beim langen Drücken (iPhone) und keine Geisterbilder beim Ziehen von Bildern. */
+    html, body, #ez-konto, #ez-konto *, #ez-wahl, #ez-wahl *, #ez-gespraech, #ez-gespraech *, .ez-chat, .ez-chat *, .seitentab, .seitentab *, #ez-herstellen, #ez-herstellen * { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; }
+input, textarea, select, [contenteditable="true"], #ez-konto input, #ez-konto textarea, #ez-konto select, #ez-wahl input, .ez-chat input, #ez-herstellen input, #ez-konto .tafel.gruppe .code { -webkit-user-select: text !important; user-select: text !important; -webkit-touch-callout: default !important; }
+body.leder .seitentab, body.leder .tafel, body.leder #ez-gespraech .kasten { background: linear-gradient(rgba(0,0,0,.12), rgba(0,0,0,.4)), var(--leder), #5e4125 !important; background-size: auto, 150px, auto !important; clip-path: none !important; border-color: var(--rand) !important; border-radius: 14px !important; box-shadow: 0 0 0 2px var(--rand), 0 0 0 5px #4a2f18, 0 0 0 7px var(--rand), 0 8px 14px 4px rgba(0,0,0,.55), inset 0 3px 4px rgba(255,220,160,.2) !important; outline: 2px dashed var(--naht); outline-offset: -8px; }
+/* Laden/Handel/Bank: Fenster links, der normale Rucksack rechts daneben (rucksackUebernehmen); die übrigen Leistensymbole ruhen (09.12., Wunsch des Nutzers) */
+    #ez-konto.mitrucksack { background: transparent !important; pointer-events: none; place-items: center start; }
+#ez-konto.mitrucksack > .tafel { pointer-events: auto; }
+#ez-konto .tafel.laden .lkoerper { grid-template-columns: minmax(0, 1fr); }
+#ez-konto .tafel.bank .bkoerper { grid-template-columns: minmax(0, 1fr) !important; }
+/* das Fenster darf den Rucksack rechts nie überdecken: Breite = Bildschirm − Rucksack (--rs, von laden.ts/bank.ts gesetzt), im Maß der Oberfläche (zoom --uz) */
+    #ez-konto.mitrucksack > .tafel { width: min(620px, calc((100vw - var(--rs, 0px) - 22px) / var(--uz, 1))) !important; max-width: calc((100vw - var(--rs, 0px) - 22px) / var(--uz, 1)) !important; box-sizing: border-box; }
+#ez-konto.mitrucksack > .tafel.bank { width: min(760px, calc((100vw - var(--rs, 0px) - 22px) / var(--uz, 1))) !important; }
 </style></head><body>
 <div id="buehne"></div>
 <div id="hinweis" hidden>Esc oder Doppelklick: Bedienung · R: Kamera zurück</div>

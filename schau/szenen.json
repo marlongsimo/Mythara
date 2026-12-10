@@ -941,6 +941,27 @@
       "shots": []
     },
     {
+      "id": "nacht_boss",
+      "datei": "nacht_boss.html",
+      "titel": "Bosskampf: Frostwitwe (Hochkant, mit Oberfläche)",
+      "beschreibung": "Held in Steinvogt-Rüstung mit Eidzweihänder gegen die Frostwitwe: Eisfeld, Frostnova, sie fällt, Beute leuchtet. Shot: boss.",
+      "dauer": 17,
+      "art": "spiel",
+      "datum": "2026-12-10",
+      "quer": "nacht_boss.html?auto=1&format=quer",
+      "hoch": "nacht_boss.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "boss",
+          "ab_s": 0,
+          "dauer_s": 26,
+          "was": "Frostwitwe: Eisfeld, Frostnova, sie fällt, Beute (mit Oberfläche, Hochkant)",
+          "quer": "nacht_boss.html?auto=1&format=quer&shot=boss",
+          "hoch": "nacht_boss.html?auto=1&format=hoch&shot=boss"
+        }
+      ]
+    },
+    {
       "id": "hauptstaedte",
       "datei": "hauptstaedte.html",
       "titel": "Die drei Hauptstädte (07.12.)",
