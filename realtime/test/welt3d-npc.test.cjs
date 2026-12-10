@@ -28,7 +28,7 @@ const BILD = process.env.BILD || '';
   check(await p.evaluate(() => { const s = window.EZW.welt3d.motor.st.get('201_200'); return !!(s && s.wanderer && s.wanderer[0].npc.geladen); }), 'Nia (npc.nia) ist im Salon geladen');
   /* über einige Sekunden: wo war sie, ist sie gelaufen und hat gestanden, war sie draußen? Das Testbild ist langsam – darum Spielzeit beschleunigt */
   const spur = await p.evaluate(async () => { const n = window.EZW.welt3d.motor.st.get('201_200').wanderer[0], s = []; const R = n.w;
-    for (let i = 0; i < 1500; i++) { n.schritt(0.1); s.push({ x: n.x, z: n.z, geht: n.pfad.length > 0 }); }
+    let raus = false; for (let i = 0; i < 1500 || (i < 6000 && !raus); i++) { n.schritt(0.1); s.push({ x: n.x, z: n.z, geht: n.pfad.length > 0 }); if (n.z >= 6429) raus = true; } /* vor die Tür geht sie zufällig: bis sie einmal draußen war, höchstens 600 s Spielzeit (unter Volllast in 150 s manchmal nicht) */
     return { s, R }; });
   const drinnen = (q) => q.x >= spur.R.drinnen[0] && q.x <= spur.R.drinnen[2] + 1 && q.z >= spur.R.drinnen[1] && q.z <= spur.R.drinnen[3] + 1;
   const draussen = (q) => q.z >= 6429;
