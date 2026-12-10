@@ -18,8 +18,13 @@ def hexf(rgb):
     return "#%02x%02x%02x" % tuple(int(v) for v in rgb)
 
 def variiert(h, s=0.08):
-    c = np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32) * (1 + rng.uniform(-s, s))
+    """Helligkeit ±s und ein wenig Farbton je Kanal (±s/2): kein Teil ist genau gleich"""
+    c = np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32) * (1 + rng.uniform(-s, s)) * (1 + rng.uniform(-s / 2, s / 2, 3))
     return hexf(np.clip(c, 0, 255))
+
+def mischen(h, ziel, t):
+    a = np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32); b = np.array([int(ziel[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
+    return hexf(np.clip(a * (1 - t) + b * t, 0, 255))
 
 def stab(N, a, b, d, farbe, streu=0.04):
     """Balken mit quadratischem Querschnitt d zwischen a und b"""
@@ -119,9 +124,11 @@ def reihen(W, art, v0, v1, breite=None):
         if u1 - u0 <= 0.05: continue
         ao = W.ao(v + h / 2)
         for (a0, a1) in W.frei(u0, u1, v, vn):
+            schmutz = max(0.0, 1.0 - (v + h / 2) / 0.9) * 0.35          # unten erdiger
             if art in ("bretter", "blockbohlen"):
                 aus = 0.03 + (0.015 if i % 2 else 0) + (0.02 if art == "blockbohlen" else 0)
-                W.box(a0, a1, v + 0.01, vn - 0.01, -0.06, aus, dunkler(variiert(WAND[art], 0.09), ao), 0.0)
+                grund = mischen(WAND[art], "#8a8478", 0.22) if W.seite == "w" else WAND[art]   # Wetterseite verblasst
+                W.box(a0, a1, v + 0.01, vn - 0.01, -0.06, aus, dunkler(mischen(variiert(grund, 0.1), "#4a3a28", schmutz), ao), 0.0)
                 if art == "blockbohlen":
                     W.box(a0, a1, v + 0.01, v + 0.04, aus, aus + 0.01, dunkler("#4a3020", ao), 0.0)
             elif art in ("stein", "quader", "ziegel"):
@@ -130,10 +137,11 @@ def reihen(W, art, v0, v1, breite=None):
                     l = 0.7 if art == "quader" else (0.4 if art == "ziegel" else rng.uniform(0.5, 0.9))
                     a, b = max(t, a0), min(t + l, a1)
                     if b - a > 0.05:
-                        W.box(a + 0.015, b - 0.015, v + 0.015, vn - 0.015, -0.05, 0.03 + rng.uniform(0, 0.02), dunkler(variiert(WAND[art], 0.1), ao), 0.0)
+                        st_f = mischen(variiert(WAND[art], 0.11), "#5a6a3a", 0.25) if rng.random() < 0.06 and v < 1.2 else variiert(WAND[art], 0.11)   # vereinzelt Moos unten
+                        W.box(a + 0.015, b - 0.015, v + 0.015, vn - 0.015, -0.05, 0.03 + rng.uniform(0, 0.02), dunkler(mischen(st_f, "#4a3a28", schmutz), ao), 0.0)
                     t += l
             else:   # Putz: Felder mit spürbarer Farbstreuung
-                W.box(a0, a1, v, vn, -0.05, 0.02, dunkler(variiert(WAND[art], 0.05), ao), 0.0)
+                W.box(a0, a1, v, vn, -0.05, 0.02, dunkler(mischen(variiert(WAND[art], 0.06), "#6a5a44", schmutz), ao), 0.0)
 
 def oeffnungen(plan, K, ki):
     """Fenster- und Türöffnungen eines Körpers je Seite: (u0, u1, v0, v1) mit Rand für den Rahmen"""
@@ -156,7 +164,7 @@ def koerper_bauen(N, L, plan, k, ki=0):
     loch = oeffnungen(plan, plan["koerper"], ki)
     x0, x1, zs, zn, h = k["x"], k["x"] + k["b"], -k["d"], -k["d"] - k["t"], k["h"]
     D = k.get("dach") or {"form": "flach"}
-    H, ue, form = D.get("hoehe", 1.6), D.get("ueber", 0.35), D.get("form", "flach")
+    H, ue, form = D.get("hoehe", 1.6), D.get("ueber", 0.35) + 0.12, D.get("form", "flach")   # Überstand etwas tiefer: kräftigere Schatten
     top = h + H
     kern = {"stein": "#5a554e", "quader": "#5a554e", "ziegel": "#5a3a2c", "putz": "#cfc5ad", "fachwerk": "#d5cbb0"}.get(art, DUNKEL)
     N.art = CODE.get(art, 0.0)
@@ -271,12 +279,31 @@ def koerper_bauen(N, L, plan, k, ki=0):
     for (A, B_, C, D_) in flaechen:
         dach_flaeche(N, A, B_, C, D_, deck, dfarbe)
     N.art = 0.1
-    for (p, q) in first:
-        stab(N, np.array(p) + [0, 0.08, 0], np.array(q) + [0, 0.08, 0], 0.22, "#4a3528" if deck != "stroh" else "#8a7040")
+    for (p, q) in first:   # First mit leichtem Durchhang
+        p, q = np.array(p) + [0, 0.08, 0], np.array(q) + [0, 0.08, 0]
+        L_ = np.linalg.norm(q - p); sag = min(0.06, 0.008 * L_)
+        for i_ in range(6):
+            t0, t1 = i_ / 6, (i_ + 1) / 6
+            a_ = p + (q - p) * t0 - [0, sag * 4 * t0 * (1 - t0), 0]; b_ = p + (q - p) * t1 - [0, sag * 4 * t1 * (1 - t1), 0]
+            stab(N, a_, b_, 0.22, variiert("#4a3528" if deck != "stroh" else "#8a7040", 0.06))
     for (p, q) in grate:
         stab(N, np.array(p) + [0, 0.08, 0], np.array(q) + [0, 0.08, 0], 0.16, "#4a3528" if deck != "stroh" else "#9a7d48")
     for (p, q) in ortgang:
         stab(N, np.array(p) + [0, 0.06, 0], np.array(q) + [0, 0.06, 0], 0.14, "#5a3c24")
+    # Sparrenköpfe unter der Traufe (Sattel-/Pultdach)
+    if form in ("sattel", "pult"):
+        laengs = D.get("first", "x") == "x" or form == "pult"
+        seiten_ = ([(ezs, zs, 1), (ezn, zn, -1)] if form == "sattel" else [(ezs, zs, 1)]) if laengs else [(ex1, x1, 1), (ex0, x0, -1)]
+        for (aussen, wand, sg) in seiten_:
+            u_a, u_b = (x0, x1) if laengs else (zn, zs)
+            n_s = max(3, int((u_b - u_a) / 0.6))
+            for i_ in range(n_s + 1):
+                u = u_a + (u_b - u_a) * i_ / n_s
+                ya = h + AUF - 0.12
+                if laengs:
+                    N.fasenbox(u - 0.06, u + 0.06, ya - 0.14, ya, min(wand, aussen - sg * 0.05), max(wand, aussen - sg * 0.05), "#5a3d26", 0.06, 0.015)
+                else:
+                    N.fasenbox(min(wand, aussen - sg * 0.05), max(wand, aussen - sg * 0.05), ya - 0.14, ya, u - 0.06, u + 0.06, "#5a3d26", 0.06, 0.015)
     # Traufbrett unter der vorderen und hinteren Kante
     for (A, B_, C, D_) in flaechen:
         if np.allclose(C, D_): continue
@@ -308,6 +335,7 @@ def dach_flaeche(N, A, B, C, D, deck, farbe):
         n_k = max(1, int(round(breite / kachel)))
         vers = 0.5 if r % 2 else 0.0
         hub = nrm * (0.03 + (0.04 if deck == "stroh" else 0.0))
+        traufe = 1.0 - r / max(n_r - 1, 1)                 # 1 an der Traufe, 0 am First
         for kk in range(-1, n_k + 1):
             u0 = (kk + vers) / n_k; u1 = (kk + 1 + vers) / n_k
             u0, u1 = max(u0, 0.0), min(u1, 1.0)
@@ -321,7 +349,14 @@ def dach_flaeche(N, A, B, C, D, deck, farbe):
                 rauf = (A - D) / max(np.linalg.norm(A - D), 1e-3)
                 p0 = p0 + rauf * rng.uniform(0.0, 0.1); p1 = p1 + rauf * rng.uniform(0.0, 0.1)
             else:
-                f = variiert(farbe, 0.09)
+                f = variiert(farbe, 0.12)
+                if traufe > 0.6 and rng.random() < 0.35 * traufe: f = mischen(f, "#56663a", rng.uniform(0.25, 0.5))   # Moos an der Traufe
+                rand = min(u0, 1 - u1)
+                if rand < 0.08: f = dunkler(f, 0.85)                                       # Ränder dunkler
+                f = dunkler(f, 0.88 + 0.12 * (1 - traufe * 0.6))                           # zur Traufe hin dunkler (Verschattung, Regen)
+            # unregelmäßig gelegt: jede Platte leicht verschoben
+            wack = nrm * rng.uniform(-0.012, 0.012)
+            p0, p1, p2, p3 = p0 + wack, p1 + wack + nrm * rng.uniform(-0.01, 0.01), p2 + wack, p3 + wack
             if np.linalg.norm(p2 - p3) < 1e-3 and np.linalg.norm(p1 - p0) < 1e-3: continue
             N.platte([p0, p1, p2, p3], dick, f, 0.0, unten=False)
     N.art = alt

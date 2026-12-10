@@ -124,7 +124,7 @@ func bauen(haupt: Node3D, u: Dictionary, hoehe: Callable) -> void:
 	sky.sky_material = sm
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("c2c6c0")
+	env.ambient_light_color = Color("a9bde0")   # kühles, bläuliches Himmelslicht in den Schatten
 	env.ambient_light_energy = 1.25
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 0.65
@@ -132,6 +132,11 @@ func bauen(haupt: Node3D, u: Dictionary, hoehe: Callable) -> void:
 		if a.begins_with("mex="): env.tonemap_exposure = float(a.substr(4))
 		if a == "ohneglow": env.glow_enabled = false
 	env.tonemap_white = 6.0
+	env.ssao_enabled = DisplayServer.get_name() != "headless" and not OS.has_feature("mobile")   # Umgebungsverdeckung nur am Rechner; am Handy ist sie in die Farben eingebacken
+	env.ssao_radius = 1.2
+	env.ssao_intensity = 2.2
+	env.ssao_power = 1.6
+	env.ssao_detail = 0.4
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.0
 	env.adjustment_saturation = 0.92

@@ -40,7 +40,7 @@ void fragment() {
 		vec3 c = COLOR.rgb * mix(vec3(1.0), k / 0.85, staerke);
 		c = mix(vec3(dot(c, vec3(0.299, 0.587, 0.114))), c, 0.82);   // etwas gedeckter
 		// Abdunklung unten (Boden, Sockel) und leichte Aufhellung oben – nimmt den „gemalten“ Eindruck
-		float ao = mix(0.62, 1.0, smoothstep(0.0, 1.1, y_lokal));
+		float ao = mix(0.52, 1.0, smoothstep(0.0, 1.3, y_lokal));
 		ALBEDO = c * ao;
 		ROUGHNESS = rau;
 		SPECULAR = glanz;
