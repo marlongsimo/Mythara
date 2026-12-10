@@ -7,9 +7,10 @@ import { HandwerkWelt } from "../../realtime/client/src/welt3d/handwerk3d";
 import { rezept, rezeptBeruf, TICK_MS } from "../../realtime/shared/handwerk";
 import { GEGENSTAENDE } from "../../realtime/shared/gegenstaende";
 import { GEHEN_TEMPO } from "../../realtime/shared/feld";
-import STELLEN from "../../realtime/shared/kochstellen.json";
+import KOCH from "../../realtime/shared/kochstellen.json";
+const STELLEN = (KOCH as unknown as { stellen: { id: string; x: number; y: number }[] }).stellen;
 
-const Q = new URLSearchParams(location.search), STELLE = (STELLEN as { id: string; x: number; y: number }[]).find((s) => s.id === Q.get("ort")) || (STELLEN as { id: string; x: number; y: number }[]).find((s) => s.id === "feuer_rabenmoor")!;
+const Q = new URLSearchParams(location.search), STELLE = STELLEN.find((s) => s.id === Q.get("ort")) || STELLEN.find((s) => s.id === "feuer_rabenmoor")!;
 const R = rezept(Q.get("rezept") || "fisch_bachling_gebraten")!, F = { x: STELLE.x, y: STELLE.y };
 const LICHT: Stimmung = STELLE.id === "feuer_ankerholm" ? "morgen" : STELLE.id === "feuer_moewenbucht" ? "abend" : STELLE.id === "feuer_osthang" ? "dramatisch" : "abend";
 type Schritt = { t: number; tun: () => void };
