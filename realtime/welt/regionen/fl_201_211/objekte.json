@@ -140,7 +140,7 @@
  {"id":"schilfsee_schilf_16","objekt":"stil_schilf_01","x":23.24,"y":429.31},
  {"id":"schilfsee_schilf_17","objekt":"stil_schilf_02","x":26.4,"y":430.8},
  {"id":"schilfsee_schilf_18","objekt":"stil_schilf_01","x":27.08,"y":433.55},
- {"id":"reusenkate","objekt":"moor_kate_01","x":3,"y":432},
+ {"id":"reusenkate","objekt":"kueste_kate_01","x":3,"y":432},
  {"id":"reusenkate_reuse","objekt":"k_faesser","x":0,"y":434},
  {"id":"schilfsee_steg","objekt":"dorf_bruecke_01","x":13.4,"y":437.3},
  {"id":"wegkapelle","objekt":"moor_schrein_01","x":45,"y":344.95},
