@@ -1,0 +1,197 @@
+{
+ "hinweis": "Hof-Wirtschaft: welches Gehöft Acker (flachs/hanf) oder Kuhgehege hat; erzeugt von werkzeug/welt/hoefe_wirtschaft.py",
+ "hoefe": {
+  "Lichtungshof": {
+   "art": "flachs",
+   "region": "fl_186_211",
+   "x": 6196,
+   "y": 6821,
+   "b": 12,
+   "h": 8
+  },
+  "Unterm Leuchtfeuer": {
+   "art": "hanf",
+   "region": "fl_186_211",
+   "x": 6196,
+   "y": 6928,
+   "b": 12,
+   "h": 8
+  },
+  "Farnhof": {
+   "art": "kuh",
+   "region": "fl_186_225",
+   "x": 6413,
+   "y": 7214,
+   "b": 12,
+   "h": 8
+  },
+  "Distelhof": {
+   "art": "flachs",
+   "region": "fl_201_211",
+   "x": 6566,
+   "y": 6970,
+   "b": 12,
+   "h": 8
+  },
+  "Kalter Hof": {
+   "art": "hanf",
+   "region": "fl_201_211",
+   "x": 6511,
+   "y": 6955,
+   "b": 12,
+   "h": 8
+  },
+  "Mangohof": {
+   "art": "kuh",
+   "region": "fl_201_211",
+   "x": 6475,
+   "y": 7154,
+   "b": 12,
+   "h": 8
+  },
+  "Mooshof": {
+   "art": "flachs",
+   "region": "fl_201_211",
+   "x": 6437,
+   "y": 6937,
+   "b": 12,
+   "h": 8
+  },
+  "Nalus Hof": {
+   "art": "hanf",
+   "region": "fl_201_211",
+   "x": 6517,
+   "y": 6904,
+   "b": 12,
+   "h": 8
+  },
+  "Osterhof": {
+   "art": "kuh",
+   "region": "fl_201_211",
+   "x": 6563,
+   "y": 7094,
+   "b": 12,
+   "h": 8
+  },
+  "Krötenhof": {
+   "art": "flachs",
+   "region": "fl_201_225",
+   "x": 6498,
+   "y": 7217,
+   "b": 12,
+   "h": 8
+  },
+  "Lios Hof": {
+   "art": "hanf",
+   "region": "fl_201_225",
+   "x": 6524,
+   "y": 7333,
+   "b": 12,
+   "h": 8
+  },
+  "Ruas Hof": {
+   "art": "kuh",
+   "region": "fl_201_225",
+   "x": 6459,
+   "y": 7417,
+   "b": 12,
+   "h": 8
+  },
+  "Hopfenhof": {
+   "art": "flachs",
+   "region": "aschenwerth",
+   "x": 6185,
+   "y": 6611,
+   "b": 12,
+   "h": 8
+  },
+  "Furthof": {
+   "art": "hanf",
+   "region": "graufurt",
+   "x": 6668,
+   "y": 6682,
+   "b": 12,
+   "h": 8
+  },
+  "Holunderhof": {
+   "art": "kuh",
+   "region": "graufurt",
+   "x": 6748,
+   "y": 6529,
+   "b": 12,
+   "h": 8
+  },
+  "Hinter den Birken": {
+   "art": "flachs",
+   "region": "nordwald",
+   "x": 6276,
+   "y": 6347,
+   "b": 12,
+   "h": 8
+  },
+  "Bernds Hof": {
+   "art": "hanf",
+   "region": "osthang",
+   "x": 6637,
+   "y": 6422,
+   "b": 12,
+   "h": 8
+  },
+  "Eschenhof": {
+   "art": "kuh",
+   "region": "osthang",
+   "x": 6608,
+   "y": 6709,
+   "b": 12,
+   "h": 8
+  },
+  "Hof am Rotbach": {
+   "art": "flachs",
+   "region": "osthang",
+   "x": 6611,
+   "y": 6637,
+   "b": 12,
+   "h": 8
+  },
+  "Hungerhof": {
+   "art": "hanf",
+   "region": "osthang",
+   "x": 6633,
+   "y": 6478,
+   "b": 12,
+   "h": 8
+  },
+  "Hof am Dorfteich": {
+   "art": "kuh",
+   "region": "waldweg",
+   "x": 6353,
+   "y": 6572,
+   "b": 12,
+   "h": 8
+  },
+  "Hohe Heide": {
+   "art": "flachs",
+   "region": "westried",
+   "x": 6223,
+   "y": 6477,
+   "b": 12,
+   "h": 8
+  },
+  "Lerchenhof": {
+   "art": "hanf",
+   "region": "westried",
+   "x": 6254,
+   "y": 6562,
+   "b": 12,
+   "h": 8
+  },
+  "Riedhof": {
+   "art": "kuh",
+   "region": "westried",
+   "x": 6219,
+   "y": 6411,
+   "b": 12,
+   "h": 8
+  }
+ }
+}
