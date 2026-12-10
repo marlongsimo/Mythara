@@ -8,6 +8,8 @@ Stand 09.12.2026. Pro Clip: Name, Thema/Kategorie, Hook, Frage/CTA, Länge, Stat
 - Musik: nur CC0, „A Legend Will Rise“ (CodeManu, opengameart.org); gern leise.
 - Format Tagebuch: Ich-Form, Texttafeln groß und mittig, am Ende eine Frage an die Zuschauer, kein Logo, höchstens klein riftmere.de.
 
+- **Maximalstufe aller Skills und Berufe ist 100, niemals 99** (shared/kampfwerte.ts: SKILL_MAX = 100; Nutzer 10.12.). Das Wiki zeigt in den Levelguides „1 bis 99“ – für Clips auf 100 anpassen (letzte Stufe „… bis 100“).
+
 ## Geliefert
 | Datei | Kategorie | Hook | Ende | Länge | Hinweis |
 |---|---|---|---|---|---|
@@ -36,5 +38,5 @@ Wache und Filmmodus zeigen, Modellvergleich weiterer Gegner (held.mann 235.691 �
 | Datum | Zeit | Kategorie | Thema | Datei | Hook | Ende | Neuer Inhalt |
 |---|---|---|---|---|---|---|---|
 | 10.12. | morgens | Bosskampf | Frostwitwe (Eishöhle): Eisfeld, Frostnova, sie fällt, Beute | riftmere-nacht-n1011 (27 s) | „Dieser Boss friert dich ein.“ | „Ein MMORPG. Kostenlos. Am PC und am Handy. riftmere.de“ | nein (nichts Passendes gemergt) |
-| 10.12. | abends | Skilling-Guide | Kochen: Lindenblüten sammeln, am Feuer braten, Essen heilt | riftmere-nacht-n1012 (27 s) | „Kochen in Riftmere.“ | wie oben | nein |
+| 10.12. | abends | Skilling-Guide (Levelguide) | Kochen 1–100: Fisch je Stufe nach Wiki-Levelguide, Tipp Garpunkt | riftmere-nacht-n1012b (28 s; die erste Fassung n1012 ohne Level ist ersetzt) | „Kochen 1–100: der Levelguide.“ | wie oben | nein |
 Gemergt seit 09.12. (nicht gezeigt): Heidewolf-Modell (#348), Lager wachsen nach (#331), NPC-Test (#349). Schon verwendet (nicht wiederholen): Grumhold, Rabenpriester, Sandfürst (ab 14.12.), Holzfällen, Angeln, Ankerholm, Splitterstadt-Plan, Kochen, Frostwitwe.
