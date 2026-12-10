@@ -172,4 +172,27 @@ PLAENE = {
   ],
   'wege': [(39, 335, 157, 336, 'e')],   # Hofweg von der Landstraße
  },
+ # Glutbrunn (Sandmeer): Stadt im Mauerring mit geradem Straßenkreuz und acht Häuserreihen; Bank, Schmiede, Badehaus bleiben.
+ 'glutbrunn': {
+  'region': 'fl_216_211', 'wege_nur_auf': 'uy.,ekpga', 'schwelle': 'p',
+  'wege_weg': [(198, 167, 301, 226, 'ek', 'u', []), (198, 163, 301, 226, 'p', 'u', [(229, 189, 262, 204), (200, 192, 213, 203), (258, 223, 273, 230), (247, 204, 248, 224)]),
+               (192, 170, 198, 189, 'ekp', 'u', []), (199, 225, 246, 228, 'ek', '.', [])],   # alte Wegenden an der Mauer: nur die Straßen queren den Ring
+  'entfernen': [('vd_fl_216_211_k76', 'zaun'), ('vd_fl_216_211_k81', 'zaun'), ('vd_fl_216_211_k75', 'zaun')],
+  'haeuser': {'glutbrunn_haus_1': (206.5, 178), 'glutbrunn_haus_2': (258.5, 180), 'glutbrunn_haus_3': (274.5, 180),
+              'glutbrunn_haus_4': (212.5, 212), 'glutbrunn_haus_5': (278.5, 206), 'glutbrunn_haus_6': (280.5, 192)},
+  'neu': [
+   {'id': 'gb_a2', 'objekt': 'wueste_haus_02', 'x': 214, 'y': 178}, {'id': 'gb_a3', 'objekt': 'wueste_haus_06', 'x': 222.5, 'y': 178}, {'id': 'gb_a4', 'objekt': 'wueste_haendlerhaus_01', 'x': 230, 'y': 178},
+   {'id': 'gb_b1', 'objekt': 'wueste_haus_02', 'x': 204, 'y': 188}, {'id': 'gb_b2', 'objekt': 'wueste_haus_05', 'x': 212.5, 'y': 188}, {'id': 'gb_b3', 'objekt': 'wueste_haendlerhaus_01', 'x': 220, 'y': 188},
+   {'id': 'gb_c3', 'objekt': 'wueste_haus_02', 'x': 266, 'y': 180}, {'id': 'gb_c5', 'objekt': 'wueste_haendlerhaus_01', 'x': 283, 'y': 180},
+   {'id': 'gb_d1', 'objekt': 'wueste_haus_05', 'x': 264.5, 'y': 192}, {'id': 'gb_d2', 'objekt': 'wueste_haus_02', 'x': 272, 'y': 192}, {'id': 'gb_d4', 'objekt': 'wueste_haus_02', 'x': 288, 'y': 192},
+   {'id': 'gb_e2', 'objekt': 'wueste_haus_02', 'x': 222, 'y': 212},
+   {'id': 'gb_f1', 'objekt': 'wueste_haendlerhaus_01', 'x': 206, 'y': 222}, {'id': 'gb_f2', 'objekt': 'wueste_haus_05', 'x': 214.5, 'y': 222}, {'id': 'gb_f3', 'objekt': 'wueste_haus_02', 'x': 222, 'y': 222},
+   {'id': 'gb_f4', 'objekt': 'wueste_langhaus_01', 'x': 230.5, 'y': 222}, {'id': 'gb_kapelle', 'objekt': 'wueste_kapelle_01', 'x': 239, 'y': 222},
+   {'id': 'gb_g1', 'objekt': 'wueste_haus_06', 'x': 262.5, 'y': 206}, {'id': 'gb_g2', 'objekt': 'wueste_haus_02', 'x': 270, 'y': 206}, {'id': 'gb_g4', 'objekt': 'wueste_haendlerhaus_01', 'x': 287, 'y': 206},
+   {'id': 'gb_h1', 'objekt': 'wueste_haus_02', 'x': 278, 'y': 222}, {'id': 'gb_h2', 'objekt': 'wueste_haus_05', 'x': 286.5, 'y': 222}, {'id': 'gb_h3', 'objekt': 'wueste_haus_02', 'x': 294, 'y': 222},
+  ],
+  'wege': [(240, 163, 241, 190, 'p'), (188, 190, 232, 191, 'p'), (190, 180, 191, 191, 'p'), (259, 194, 304, 195, 'p'), (292, 163, 293, 195, 'p'),
+           (247, 204, 248, 230, 'p'), (222, 229, 248, 230, 'p'),
+           (203, 179, 239, 180, 'p'), (242, 181, 291, 182, 'p'), (208, 213, 224, 214, 'p'), (218, 213, 219, 223, 'p'), (203, 223, 246, 224, 'p'), (249, 207, 291, 208, 'p'), (249, 223, 297, 224, 'p')],
+ },
 }

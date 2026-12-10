@@ -105,6 +105,10 @@ def main(ort):
 
     # 4) Gelände: alte Wege im Ort zu Wiese, neue Wege malen, Boden unter Häusern frei
     gp = os.path.join(reg, 'gelaende.txt'); g = [list(l) for l in open(gp, encoding='utf8').read().split('\n')]
+    for (x0, y0, x1, y1, von, nach, ausser) in plan.get('wege_weg', []):   # alte Wege gezielt tilgen (z. B. zu Sand), 'ausser'-Rechtecke bleiben
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                if g[y][x] in von and not any(a <= x <= c and b <= y <= e for a, b, c, e in ausser): g[y][x] = nach
     if plan.get('innen'):
         for y in range(ring[1], ring[3] + 1):
             for x in range(ring[0], ring[2] + 1):

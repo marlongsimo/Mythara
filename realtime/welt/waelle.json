@@ -50,39 +50,33 @@
   "einzuege": [],
   "tore": [
    {
-    "x": 7151.5,
+    "x": 7153.0,
     "y": 6918,
-    "breite": 5,
+    "breite": 4,
     "auto": true
    },
    {
-    "x": 7204.5,
+    "x": 7205.0,
     "y": 6918,
-    "breite": 9,
+    "breite": 7,
     "auto": true
    },
    {
-    "x": 7116.0,
+    "x": 7160.0,
     "y": 6979,
-    "breite": 6,
-    "auto": true
-   },
-   {
-    "x": 7141.0,
-    "y": 6979,
-    "breite": 16,
+    "breite": 4,
     "auto": true
    },
    {
     "x": 7109,
-    "y": 6936.0,
-    "breite": 10,
+    "y": 6943.0,
+    "breite": 4,
     "auto": true
    },
    {
     "x": 7214,
-    "y": 6943.0,
-    "breite": 10,
+    "y": 6947.0,
+    "breite": 4,
     "auto": true
    }
   ]
