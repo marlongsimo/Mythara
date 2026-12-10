@@ -16,7 +16,7 @@
     "sockel": true,
     "dach": {
      "form": "walm",
-     "hoehe": 3.22,
+     "hoehe": 1.68,
      "first": "x",
      "ueber": 0.4,
      "deckung": "stroh"
@@ -33,7 +33,7 @@
     "betretbar": false,
     "dach": {
      "form": "zelt",
-     "hoehe": 3.22,
+     "hoehe": 1.68,
      "first": "x",
      "ueber": 0.3,
      "deckung": "stroh"
@@ -317,7 +317,7 @@
     "betretbar": true,
     "dach": {
      "form": "walm",
-     "hoehe": 3.22,
+     "hoehe": 1.68,
      "first": "x",
      "ueber": 0.4,
      "deckung": "stroh"
@@ -459,7 +459,7 @@
     "betretbar": true,
     "dach": {
      "form": "sattel",
-     "hoehe": 2.99,
+     "hoehe": 1.56,
      "first": "d",
      "ueber": 0.4,
      "deckung": "stroh"
@@ -477,7 +477,7 @@
     "betretbar": false,
     "dach": {
      "form": "zelt",
-     "hoehe": 2.76,
+     "hoehe": 1.44,
      "first": "x",
      "ueber": 0.3,
      "deckung": "stroh"
@@ -530,6 +530,14 @@
     "koerper": "turm",
     "x": 3.0,
     "z": 5.0
+   },
+   {
+    "art": "vordach",
+    "x0": -1.6,
+    "x1": 1.6,
+    "tiefe": 1.2,
+    "z": 2.55,
+    "deckung": "stroh"
    }
   ],
   "innen": {
@@ -570,7 +578,7 @@
     "sockel": true,
     "dach": {
      "form": "walm",
-     "hoehe": 1.72,
+     "hoehe": 0.9,
      "first": "x",
      "ueber": 0.3,
      "deckung": "stroh"
@@ -708,15 +716,10 @@
     "betretbar": true,
     "dach": {
      "form": "sattel",
-     "hoehe": 2.42,
+     "hoehe": 1.26,
      "first": "x",
      "ueber": 0.45,
-     "deckung": "schindel",
-     "farbe": [
-      98,
-      62,
-      130
-     ]
+     "deckung": "stroh"
     },
     "sockel": true
    },
@@ -731,15 +734,10 @@
     "betretbar": false,
     "dach": {
      "form": "zelt",
-     "hoehe": 2.07,
+     "hoehe": 1.08,
      "first": "x",
      "ueber": 0.3,
-     "deckung": "schindel",
-     "farbe": [
-      98,
-      62,
-      130
-     ]
+     "deckung": "stroh"
     },
     "sockel": false
    }
@@ -884,7 +882,7 @@
     "betretbar": true,
     "dach": {
      "form": "walm",
-     "hoehe": 2.18,
+     "hoehe": 1.14,
      "first": "x",
      "ueber": 0.5,
      "deckung": "stroh"
@@ -917,6 +915,14 @@
     "x": -0.8,
     "d": 2.0,
     "b": 0.5
+   },
+   {
+    "art": "vordach",
+    "x0": -0.6,
+    "x1": 1.6,
+    "tiefe": 1.2,
+    "z": 2.2,
+    "deckung": "stroh"
    }
   ],
   "innen": {
@@ -950,7 +956,7 @@
     "betretbar": true,
     "dach": {
      "form": "sattel",
-     "hoehe": 2.76,
+     "hoehe": 1.44,
      "first": "d",
      "ueber": 0.4,
      "deckung": "stroh"
@@ -1015,6 +1021,14 @@
     "art": "laterne",
     "x": -1.75,
     "z": 2.0
+   },
+   {
+    "art": "vordach",
+    "x0": -1.6,
+    "x1": 0.6,
+    "tiefe": 1.2,
+    "z": 2.3,
+    "deckung": "stroh"
    }
   ],
   "innen": {
@@ -1053,7 +1067,7 @@
     "betretbar": true,
     "dach": {
      "form": "sattel",
-     "hoehe": 2.3,
+     "hoehe": 1.2,
      "first": "x",
      "ueber": 0.45,
      "deckung": "stroh"
@@ -1071,7 +1085,7 @@
     "betretbar": false,
     "dach": {
      "form": "pult",
-     "hoehe": 0.8,
+     "hoehe": 0.42,
      "first": "x",
      "ueber": 0.3,
      "deckung": "stroh"
@@ -1114,6 +1128,14 @@
     "x": -2.2,
     "d": 2.6,
     "b": 0.55
+   },
+   {
+    "art": "vordach",
+    "x0": -3.1,
+    "x1": -0.9,
+    "tiefe": 1.2,
+    "z": 2.3,
+    "deckung": "stroh"
    }
   ],
   "innen": {
@@ -1152,7 +1174,7 @@
     "betretbar": true,
     "dach": {
      "form": "sattel",
-     "hoehe": 2.42,
+     "hoehe": 1.26,
      "first": "x",
      "ueber": 0.45,
      "deckung": "stroh"

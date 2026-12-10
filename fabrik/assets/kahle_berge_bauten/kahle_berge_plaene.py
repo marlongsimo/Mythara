@@ -8,14 +8,15 @@ def kahl(src,neu,name):
         if k.get('dach'):
             if k['dach'].get('form')=='flach': k['dach']['form']='walm'
             k['dach'].update({'deckung':'stroh'}); k['dach'].pop('farbe',None)
-            k['dach']['hoehe']=round(k['dach'].get('hoehe',2.0)*1.15,2)
+            k['dach']['hoehe']=round(k['dach'].get('hoehe',2.0)*0.6,2)
     for f in p.get('fenster',[]): f.pop('blumen',None); f['laeden']=True
     for z in p.get('zubehoer',[]):
         if z['art']=='banner': z['farbe']=MOOS; z['eigenfarbe']=True
         if z['art']=='vordach': z['deckung']='stroh'; z.pop('farbe',None)
-    if neu=='kahl_salon_01':
-        for k in p['koerper']:
-            if k.get('dach'): k['dach']['farbe']=[98,62,130]; k['dach']['deckung']='schindel'
+    Z=p.setdefault('zubehoer',[])
+    if not any(z['art']=='vordach' for z in Z):
+        for t in p.get('tueren',[])[:1]:
+            Z.append({'art':'vordach','x0':round(t['x']-t['b']/2-0.6,2),'x1':round(t['x']+t['b']/2+0.6,2),'tiefe':1.2,'z':round(t['h']+0.35,2),'deckung':'stroh'})
     return p
 N=[kahl('waldmark_rathaus_01','kahl_rathaus_01','Sippenhalle'),
    kahl('waldmark_rathaus_oben_01','kahl_rathaus_oben_01','Sippenhalle (Obergeschoss)'),
