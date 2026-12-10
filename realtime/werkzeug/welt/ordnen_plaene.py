@@ -104,4 +104,41 @@ PLAENE = {
   ],
   'wege': [(5, 299, 30, 300, 'e')],
  },
+ # ── Grüne Küste (Julian 10.12.): Dörfer in Reihen an Gassen, Küstenfassung (weißer Putz, Schiefer). ──
+ # Möwenbucht: Fischerdorf, drei Reihen zwischen Steg und Dorfstraße, Kapelle und Schenke östlich der Straße.
+ 'moewenbucht': {   # Räucherhütte (Quest, Kochstelle) und Kate 1 (Bankkiste) bleiben stehen, die Reihen richten sich nach ihnen
+  'region': 'fl_186_211', 'wege_nur_auf': '.,fvs', 'schwelle': 'e', 'innen': (244, 396, 296, 426),
+  'haeuser': {'moewenbucht_kate_2': (250, 414), 'moewenbucht_kate_3': (263, 423)},
+  'neu': [
+   {'id': 'mb_kapitaenshaus', 'objekt': 'kueste_kapitaenshaus_01', 'x': 252, 'y': 402}, {'id': 'mb_haus_1', 'objekt': 'kueste_haus_02', 'x': 260, 'y': 402},
+   {'id': 'mb_kate_1', 'objekt': 'kueste_kate_01', 'x': 274, 'y': 402}, {'id': 'mb_haus_2', 'objekt': 'kueste_haus_02', 'x': 284, 'y': 402},
+   {'id': 'mb_kapelle', 'objekt': 'kueste_kapelle_01', 'x': 290, 'y': 402}, {'id': 'mb_langhaus', 'objekt': 'kueste_haus_03', 'x': 271.5, 'y': 414},
+   {'id': 'mb_schenke', 'objekt': 'dorf_taverne_01', 'x': 285.5, 'y': 414}, {'id': 'mb_kate_2', 'objekt': 'kueste_kate_01', 'x': 271, 'y': 423},
+   {'id': 'mb_schuppen', 'objekt': 'dorf_schuppen_holz_01', 'x': 275.5, 'y': 423}, {'id': 'mb_brunnen', 'objekt': 'dorf_brunnen_01', 'x': 282, 'y': 409.5},
+  ],
+  'wege': [(246, 404, 295, 405, 'e'), (244, 415, 292, 416, 'e'), (252, 424, 290, 425, 'e'), (278, 396, 279, 425, 'e'), (269, 396, 279, 397, 'e')],
+ },
+ # Erlengrund: Holzfällerdorf östlich des Waldwegs, drei Reihen, Ringgasse im Osten.
+ 'erlengrund': {
+  'region': 'fl_186_211', 'wege_nur_auf': '.,fvt', 'schwelle': 'e', 'haeuser': {},
+  'neu': [
+   {'id': 'eg_kate_1', 'objekt': 'kueste_kate_01', 'x': 458, 'y': 236}, {'id': 'eg_scheune', 'objekt': 'dorf_scheune_holz_01', 'x': 466, 'y': 236},
+   {'id': 'eg_schuppen', 'objekt': 'dorf_schuppen_holz_01', 'x': 473.5, 'y': 236},
+   {'id': 'eg_kate_2', 'objekt': 'kueste_kate_01', 'x': 458, 'y': 246}, {'id': 'eg_haus_1', 'objekt': 'kueste_haus_02', 'x': 464, 'y': 246},
+   {'id': 'eg_langhaus', 'objekt': 'kueste_haus_03', 'x': 471.5, 'y': 246},
+   {'id': 'eg_kapitaenshaus', 'objekt': 'kueste_kapitaenshaus_01', 'x': 467, 'y': 262}, {'id': 'eg_kate_3', 'objekt': 'kueste_kate_01', 'x': 474, 'y': 262},
+   {'id': 'eg_brunnen', 'objekt': 'dorf_brunnen_01', 'x': 470, 'y': 251.5},
+  ],
+  'wege': [(452, 237, 478, 238, 'e'), (447, 247, 478, 248, 'e'), (462, 263, 478, 264, 'e'), (477, 237, 478, 264, 'e')],   # Südreihe nur im Osten: westlich liegt der Holzfällerhof mit seinen Bäumen
+ },
+ # Lehmfurt: Weiler vor Kielmunds Nordtor, zwei kurze Reihen östlich der Straße.
+ 'lehmfurt': {
+  'region': 'fl_201_225', 'wege_nur_auf': '.,fv', 'schwelle': 'e', 'haeuser': {'lehmfurt_kate': (43, 42)},
+  'neu': [
+   {'id': 'lf_kate', 'objekt': 'kueste_kate_01', 'x': 51, 'y': 42}, {'id': 'lf_haus', 'objekt': 'kueste_haus_02', 'x': 30, 'y': 52},
+   {'id': 'lf_kapitaenshaus', 'objekt': 'kueste_kapitaenshaus_01', 'x': 36, 'y': 52}, {'id': 'lf_langhaus', 'objekt': 'kueste_haus_03', 'x': 44.5, 'y': 52},
+   {'id': 'lf_brunnen', 'objekt': 'dorf_brunnen_01', 'x': 46, 'y': 47.5},
+  ],
+  'wege': [(28, 43, 55, 44, 'e'), (24, 53, 55, 54, 'e'), (54, 43, 55, 54, 'e')],
+ },
 }
