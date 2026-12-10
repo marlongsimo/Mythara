@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Fasst die festen Meshes aus dump.mjs je Chunk und Material zu einem Mesh zusammen (Lage eingerechnet).
+Instanzen (Bäume, Kleinteile) bleiben MultiMeshes. Spart Draw Calls, vor allem im Schattenpass.
+Aufruf: python3 zusammenfassen.py ../daten   (liest szene.json/.bin, schreibt sie zusammengefasst zurück; Original als szene_roh.*)"""
+import json, os, shutil, sys
+import numpy as np
+
+d = sys.argv[1] if len(sys.argv) > 1 else "../daten"
+if not os.path.exists(os.path.join(d, "szene_roh.json")):
+    shutil.copy(os.path.join(d, "szene.json"), os.path.join(d, "szene_roh.json"))
+    shutil.copy(os.path.join(d, "szene.bin"), os.path.join(d, "szene_roh.bin"))
+j = json.load(open(os.path.join(d, "szene_roh.json")))
+buf = open(os.path.join(d, "szene_roh.bin"), "rb").read()
+
+def f32(p, k):
+    return np.frombuffer(buf, np.float32, p[1], p[0]).reshape(-1, k) if p else None
+
+def i32(p):
+    return np.frombuffer(buf, np.int32, p[1], p[0])
+
+gruppen = {}   # (chunk, mat, cast) -> Listen
+neue_meshes = []
+for e in j["meshes"]:
+    if "inst" in e:
+        neue_meshes.append(e); continue
+    g = j["geos"][e["geo"]]
+    M = np.array(e["matrix"], np.float32).reshape(4, 4).T          # three: spaltenweise
+    pos = f32(g["pos"], 3); n = pos.shape[0]
+    pos = pos @ M[:3, :3].T + M[:3, 3]
+    nor = f32(g["nor"], 3)
+    if nor is not None:
+        N = np.linalg.inv(M[:3, :3]).T
+        nor = nor @ N.T; nor /= np.maximum(np.linalg.norm(nor, axis=1, keepdims=True), 1e-6)
+    else:
+        nor = np.tile([0, 1, 0], (n, 1)).astype(np.float32)
+    uv = f32(g["uv"], 2); uv = uv if uv is not None else np.zeros((n, 2), np.float32)
+    col = f32(g["col"], 4); col = col if col is not None else np.ones((n, 4), np.float32)
+    idx = i32(g["idx"]).reshape(-1, 3)
+    if np.linalg.det(M[:3, :3]) < 0:                                 # gespiegelt: Umlaufsinn wieder umdrehen
+        idx = idx[:, [0, 2, 1]]
+    grp = g["groups"] or [[0, idx.size, 0]]
+    for st, cnt, mi in grp:
+        if cnt is None or cnt <= 0 or cnt > idx.size - st:
+            cnt = idx.size - st
+        mat = e["mats"][mi if len(e["mats"]) > 1 else 0]
+        tri = idx.reshape(-1)[st:st + cnt]
+        k = (e["chunk"], mat, e["cast"])
+        G = gruppen.setdefault(k, {"pos": [], "nor": [], "uv": [], "col": [], "idx": [], "n": 0})
+        G["pos"].append(pos); G["nor"].append(nor); G["uv"].append(uv); G["col"].append(col)
+        G["idx"].append(tri + G["n"]); G["n"] += n
+
+teile = []; off = 0
+def push(a):
+    global off
+    a = np.ascontiguousarray(a); o = off; teile.append(a.tobytes()); off += a.nbytes
+    return [o, int(a.size)]
+
+# Instanzen und ihre Geometrien unverändert übernehmen (neu verpackt)
+geos = []; geo_map = {}
+def geo_neu(g):
+    gi = {"pos": push(f32(g["pos"], 3)), "nor": push(f32(g["nor"], 3)) if g["nor"] else None, "uv": push(f32(g["uv"], 2)) if g["uv"] else None,
+          "col": push(f32(g["col"], 4)) if g["col"] else None, "idx": push(i32(g["idx"])), "groups": g["groups"], "n": g["n"]}
+    geos.append(gi); return len(geos) - 1
+# Instanzen gleicher Art (Geometrie, Material, Schatten) über alle Chunks zu einem MultiMesh zusammenlegen
+inst_gr = {}
+for e in neue_meshes:
+    cx, cy = (int(v) for v in e["chunk"].split("_"))
+    k = (e["geo"], tuple(e["mats"]), e["cast"], cx, cy)      # je Chunk: Sichtkegel und Schattenpass lassen Unsichtbares weg
+    M = np.array(e["matrix"], np.float32).reshape(4, 4).T
+    I = f32(e["inst"], 16).reshape(-1, 4, 4).transpose(0, 2, 1)       # je Instanz spaltenweise -> Matrix
+    W = np.einsum("ij,njk->nik", M, I).transpose(0, 2, 1).reshape(-1, 16)  # Welt = M * I, wieder spaltenweise
+    G = inst_gr.setdefault(k, {"m": [], "c": [], "farbe": "instCol" in e})
+    G["m"].append(W)
+    G["c"].append(f32(e["instCol"], 3) if "instCol" in e else np.ones((W.shape[0], 3), np.float32))
+neue_meshes = []
+for (geo, mats, cast, bx, by), G in inst_gr.items():
+    if geo not in geo_map:
+        geo_map[geo] = geo_neu(j["geos"][geo])
+    m = np.concatenate(G["m"]).astype(np.float32)
+    e = {"name": "instanzen", "chunk": f"{bx}_{by}", "geo": geo_map[geo], "mats": list(mats), "matrix": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], "cast": cast,
+         "inst": push(m), "n": int(m.shape[0])}
+    if G["farbe"]:
+        e["instCol"] = push(np.concatenate(G["c"]).astype(np.float32))
+    neue_meshes.append(e)
+EINS = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
+for (chunk, mat, cast), G in gruppen.items():
+    gi = {"pos": push(np.concatenate(G["pos"]).astype(np.float32)), "nor": push(np.concatenate(G["nor"]).astype(np.float32)),
+          "uv": push(np.concatenate(G["uv"]).astype(np.float32)), "col": push(np.concatenate(G["col"]).astype(np.float32)),
+          "idx": push(np.concatenate(G["idx"]).astype(np.int32)), "groups": [], "n": G["n"]}
+    geos.append(gi)
+    neue_meshes.append({"name": "zusammen", "chunk": chunk, "geo": len(geos) - 1, "mats": [mat], "matrix": EINS, "cast": cast})
+j["geos"] = geos; j["meshes"] = neue_meshes
+open(os.path.join(d, "szene.bin"), "wb").write(b"".join(teile))
+json.dump(j, open(os.path.join(d, "szene.json"), "w"))
+print("Meshes:", len(neue_meshes), "(davon fest zusammengefasst:", len(gruppen), ")", "Daten:", round(off / 1e6, 1), "MB")

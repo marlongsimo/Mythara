@@ -9,7 +9,6 @@ const FIG := {
 	"bandit": {"pfad": "res://modelle/figuren/bandit3d.glb", "hoehe": 1.8, "tempo": 2.4},
 }
 const GEGNER_MIX := ["wolf", "wildschwein", "bandit", "wolf", "wildschwein"]
-const BAUM_HOEHE := {"baum-deko-laub": 7.0, "baum-deko-tanne": 8.0}
 
 var welt: Dictionary
 var licht: DirectionalLight3D
@@ -40,11 +39,27 @@ var schatten_an := false
 var vsync_an := true
 var anz_gegner := 0
 
+# Stil
+var umgebung: Dictionary
+var we: WorldEnvironment
+var env_live: Environment
+var szene_obj
+var modern_obj
+var stil_modern := true
+# Licht je Stil (Verhältnis Sonne : Umgebung wie live 2,9 : 1,1, damit Wände Licht- und Schattenseiten haben)
+var L := {"live": {"sonne": 4.6, "umg": 1.75, "sat": 0.82}, "modern": {"sonne": 1.95, "umg": 0.72, "sat": 0.95}}
+var stil_knopf: Button
+var schatten_knopf: Button
+
 func _ready() -> void:
 	rng.seed = 4711
 	welt = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt.json"))
+	umgebung = JSON.parse_string(FileAccess.get_file_as_string("res://daten/umgebung.json"))
 	_umgebung_bauen()
-	(load("res://skripte/szene.gd").new() as RefCounted).laden(self, Vector3(-6400, 0, -6400))
+	szene_obj = load("res://skripte/szene.gd").new()
+	szene_obj.laden(self, Vector3(-6400, 0, -6400))
+	modern_obj = load("res://skripte/modern.gd").new()
+	modern_obj.bauen(self, umgebung, _h)
 	_held_bauen()
 	_kamera_bauen()
 	_oberflaeche_bauen()
@@ -53,7 +68,14 @@ func _ready() -> void:
 		if a.begins_with("dist="): dist = float(a.substr(5))
 		if a.begins_with("n="): n0 = int(a.substr(2))
 		if a.begins_with("pitch="): pitch = float(a.substr(6))
+		if a == "live": stil_modern = false
+	_stil_setzen(stil_modern)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("dist="): dist = float(a.substr(5))
+		if a.begins_with("pitch="): pitch = float(a.substr(6))
 		if a == "schatten": schatten_an = true; licht.shadow_enabled = true
+		if a == "ohneschatten": schatten_an = false; licht.shadow_enabled = false
+		if a.begins_with("sd="): licht.directional_shadow_max_distance = float(a.substr(3))
 	_gegner_setzen(n0)
 
 # ───────────────────────── Licht und Umgebung ─────────────────────────
@@ -74,7 +96,9 @@ func _umgebung_bauen() -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("c6dcff").lerp(Color("5a4a30"), 0.1)
-	env.ambient_light_energy = 3.5   # abgeglichen auf das Live-Bild (Pixelvergleich)
+	env.ambient_light_energy = 1.75
+	env.adjustment_enabled = true   # Godots Tonemapper sättigt stärker als three.js: zurücknehmen
+	env.adjustment_saturation = 0.82
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC   # Godots ACES sättigt dunkle Töne stärker als three.js
 	env.tonemap_exposure = 1.0
 	for a in OS.get_cmdline_user_args():
@@ -87,7 +111,8 @@ func _umgebung_bauen() -> void:
 	env.fog_depth_end = 150.0
 	env.fog_depth_curve = 1.0
 	env.fog_density = 1.0
-	var we := WorldEnvironment.new()
+	env_live = env
+	we = WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
 	licht = DirectionalLight3D.new()
@@ -99,24 +124,71 @@ func _umgebung_bauen() -> void:
 	licht.shadow_bias = 0.05
 	licht.basis = Basis.looking_at(Vector3(30, -55, -22).normalized())   # Live: Licht bei Ziel + (-30, 55, 22)
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("sun="): licht.light_energy = float(a.substr(4))
-		if a.begins_with("amb="): env.ambient_light_energy = float(a.substr(4))
+		for st in ["live", "modern"]:
+			for k in ["sonne", "umg", "sat"]:
+				if a.begins_with(st + "." + k + "="):
+					L[st][k] = float(a.split("=")[1])
 	add_child(licht)
 
 func _h(x: float, z: float) -> float:
-	var nb := int(welt["b"]) + 1
-	var xi := clampi(int(floor(x)), 0, int(welt["b"]) - 1)
-	var zi := clampi(int(floor(z)), 0, int(welt["h"]) - 1)
-	var fx := clampf(x - xi, 0.0, 1.0)
-	var fz := clampf(z - zi, 0.0, 1.0)
-	var hh: Array = welt["hoehe"]
+	# Geländehöhe (wie welt3d.ts: zwei Dreiecke je Feld) über das ganze geladene Umfeld
+	var b := int(umgebung["b"])
+	var nb := b + 1
+	var lx := x - float(umgebung["x0"])
+	var lz := z - float(umgebung["z0"])
+	var xi := clampi(int(floor(lx)), 0, b - 1)
+	var zi := clampi(int(floor(lz)), 0, int(umgebung["h"]) - 1)
+	var fx := clampf(lx - xi, 0.0, 1.0)
+	var fz := clampf(lz - zi, 0.0, 1.0)
+	var hh: Array = umgebung["hoehe"]
 	var a: float = hh[zi * nb + xi]
-	var b: float = hh[zi * nb + xi + 1]
+	var bb: float = hh[zi * nb + xi + 1]
 	var c: float = hh[(zi + 1) * nb + xi]
 	var e: float = hh[(zi + 1) * nb + xi + 1]
 	if fx + fz < 1.0:
-		return a + (b - a) * fx + (c - a) * fz
-	return e + (c - e) * (1.0 - fx) + (b - e) * (1.0 - fz)
+		return a + (bb - a) * fx + (c - a) * fz
+	return e + (c - e) * (1.0 - fx) + (bb - e) * (1.0 - fz)
+
+# ───────────────────────── Stil: Live / Modern ─────────────────────────
+func _stil_setzen(modern: bool) -> void:
+	stil_modern = modern
+	we.environment = modern_obj.env if modern else env_live
+	var l: Dictionary = L["modern" if modern else "live"]
+	we.environment.ambient_light_energy = l["umg"]
+	we.environment.adjustment_saturation = l["sat"]
+	for mi in szene_obj.boden_mis:
+		(mi as MeshInstance3D).material_override = modern_obj.boden_mat if modern else null
+	modern_obj.gras_knoten.visible = modern
+	szene_obj.muster(modern)
+	if modern_obj.vignette != null:
+		modern_obj.vignette.visible = modern
+	if modern:
+		licht.light_color = Color("ffd9a3")   # warm, golden
+		licht.light_energy = l["sonne"]
+		licht.basis = Basis.looking_at(Vector3(30, -40, -24).normalized())
+		licht.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+		licht.directional_shadow_max_distance = 35.0
+		licht.shadow_blur = 1.6
+		licht.shadow_opacity = 0.75
+		pitch = 48.0
+		dist = 12.0
+		kamera.fov = 45.0
+	else:
+		licht.light_color = Color("ffdcae")
+		licht.light_energy = l["sonne"]
+		licht.basis = Basis.looking_at(Vector3(30, -55, -22).normalized())
+		licht.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+		licht.directional_shadow_max_distance = 76.0
+		licht.shadow_blur = 1.0
+		licht.shadow_opacity = 1.0
+		pitch = 54.4
+		dist = 14.0   # Live-Standard 24, am Handy zoomt man meist näher heran
+		kamera.fov = 42.0
+	schatten_an = modern
+	licht.shadow_enabled = schatten_an
+	if stil_knopf != null:
+		stil_knopf.text = "Stil: " + ("Modern" if modern else "Live")
+		schatten_knopf.text = "Schatten: " + ("an" if schatten_an else "aus")
 
 # ───────────────────────── Modelle aus glb: als MultiMesh ─────────────────────────
 func _meshes_sammeln(wurzel: Node, t: Transform3D, aus: Array) -> void:
@@ -348,47 +420,115 @@ func _unhandled_input(ev: InputEvent) -> void:
 			pitch += ev.relative.y * 0.25
 
 # ───────────────────────── Anzeige ─────────────────────────
+func _thema() -> Theme:
+	# Riftmere-Look: dunkles Holz, Goldrand, Cinzel
+	var t := Theme.new()
+	var cinzel := FontFile.new()
+	cinzel.load_dynamic_font("res://schrift/cinzel-latin-600-normal.woff2")
+	var inter := FontFile.new()
+	inter.load_dynamic_font("res://schrift/inter-latin-600-normal.woff2")
+	var knopf := func(bg: Color, rand: Color) -> StyleBoxFlat:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = bg
+		sb.border_color = rand
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(10)
+		sb.content_margin_left = 14
+		sb.content_margin_right = 14
+		sb.content_margin_top = 8
+		sb.content_margin_bottom = 8
+		sb.shadow_color = Color(0, 0, 0, 0.35)
+		sb.shadow_size = 4
+		return sb
+	t.set_stylebox("normal", "Button", knopf.call(Color(0.16, 0.10, 0.06, 0.88), Color("b8893c")))
+	t.set_stylebox("hover", "Button", knopf.call(Color(0.24, 0.15, 0.08, 0.92), Color("f3d895")))
+	t.set_stylebox("pressed", "Button", knopf.call(Color(0.32, 0.20, 0.09, 0.95), Color("f3d895")))
+	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
+	t.set_font("font", "Button", cinzel)
+	t.set_font_size("font_size", "Button", 22)
+	t.set_color("font_color", "Button", Color("efe5cf"))
+	t.set_color("font_hover_color", "Button", Color("f3d895"))
+	t.set_color("font_pressed_color", "Button", Color("f3d895"))
+	var tafel: StyleBoxFlat = knopf.call(Color(0.12, 0.08, 0.05, 0.80), Color("8a6a32"))
+	tafel.content_margin_left = 16
+	tafel.content_margin_right = 16
+	tafel.content_margin_top = 10
+	tafel.content_margin_bottom = 12
+	t.set_stylebox("panel", "PanelContainer", tafel)
+	t.set_font("font", "Label", inter)
+	t.set_font_size("font_size", "Label", 19)
+	t.set_color("font_color", "Label", Color("efe5cf"))
+	t.set_type_variation("Titel", "Label")
+	t.set_font("font", "Titel", cinzel)
+	t.set_font_size("font_size", "Titel", 24)
+	t.set_color("font_color", "Titel", Color("f3d895"))
+	return t
+
 func _oberflaeche_bauen() -> void:
+	var unten := CanvasLayer.new()
+	unten.layer = 0
+	add_child(unten)
+	if modern_obj.vignette != null:
+		unten.add_child(modern_obj.vignette)
 	var cl := CanvasLayer.new()
+	cl.layer = 1
 	add_child(cl)
+	var wurzel := Control.new()
+	wurzel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	wurzel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wurzel.theme = _thema()
+	cl.add_child(wurzel)
+	var tafel := PanelContainer.new()
+	tafel.position = Vector2(14, 12)
+	wurzel.add_child(tafel)
 	var vb := VBoxContainer.new()
-	vb.position = Vector2(12, 8)
-	cl.add_child(vb)
+	vb.add_theme_constant_override("separation", 6)
+	tafel.add_child(vb)
+	var titel := Label.new()
+	titel.theme_type_variation = "Titel"
+	titel.text = "Waldmark"
+	vb.add_child(titel)
 	info = Label.new()
-	info.add_theme_font_size_override("font_size", 26)
-	info.add_theme_color_override("font_color", Color("ffffff"))
-	info.add_theme_color_override("font_outline_color", Color("000000"))
-	info.add_theme_constant_override("outline_size", 8)
 	vb.add_child(info)
 	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 8)
 	vb.add_child(hb)
 	for n in [50, 100, 200]:
 		var bt := Button.new()
 		bt.text = str(n)
-		bt.custom_minimum_size = Vector2(96, 64)
-		bt.add_theme_font_size_override("font_size", 28)
+		bt.custom_minimum_size = Vector2(70, 56)
 		bt.pressed.connect(_gegner_setzen.bind(n))
 		hb.add_child(bt)
-	var bs := Button.new()
-	bs.text = "Schatten: aus"
-	bs.custom_minimum_size = Vector2(190, 64)
-	bs.add_theme_font_size_override("font_size", 24)
-	bs.pressed.connect(func():
+	var hb2 := HBoxContainer.new()
+	hb2.add_theme_constant_override("separation", 8)
+	vb.add_child(hb2)
+	stil_knopf = Button.new()
+	stil_knopf.custom_minimum_size = Vector2(0, 56)
+	stil_knopf.pressed.connect(func(): _stil_setzen(not stil_modern))
+	hb2.add_child(stil_knopf)
+	schatten_knopf = Button.new()
+	schatten_knopf.custom_minimum_size = Vector2(0, 56)
+	schatten_knopf.pressed.connect(func():
 		schatten_an = not schatten_an
 		licht.shadow_enabled = schatten_an
-		bs.text = "Schatten: " + ("an" if schatten_an else "aus"))
-	hb.add_child(bs)
+		schatten_knopf.text = "Schatten: " + ("an" if schatten_an else "aus"))
+	hb2.add_child(schatten_knopf)
 	var bv := Button.new()
 	bv.text = "VSync: an"
-	bv.custom_minimum_size = Vector2(160, 64)
-	bv.add_theme_font_size_override("font_size", 24)
+	bv.custom_minimum_size = Vector2(0, 56)
 	bv.pressed.connect(func():
 		vsync_an = not vsync_an
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync_an else DisplayServer.VSYNC_DISABLED)
 		bv.text = "VSync: " + ("an" if vsync_an else "aus"))
-	hb.add_child(bv)
+	hb2.add_child(bv)
+	stil_knopf.text = "Stil: " + ("Modern" if stil_modern else "Live")
+	schatten_knopf.text = "Schatten: " + ("an" if schatten_an else "aus")
 
+var _mess := 0
 func _process(dt: float) -> void:
+	_mess += 1
+	if _mess == 40 and "messen" in OS.get_cmdline_user_args():
+		print("MESSUNG dc=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " tri=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 	_held_bewegen(dt)
 	_gegner_bewegen(dt)
 	_kamera_setzen()
@@ -397,5 +537,5 @@ func _process(dt: float) -> void:
 		t_info = 0.25
 		var dc := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		var tri := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
-		info.text = "%d FPS  (%.1f ms)\nDraw Calls: %d   Dreiecke: %dk\nFiguren: %d  (Gegner %d + Held)" % [
+		info.text = "%d FPS  ·  %.1f ms\n%d Draw Calls  ·  %dk Dreiecke\n%d Figuren  (%d Gegner + Held)" % [
 			Engine.get_frames_per_second(), 1000.0 / maxf(1.0, Engine.get_frames_per_second()), dc, tri / 1000, anz_gegner + 1, anz_gegner]

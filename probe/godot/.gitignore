@@ -3,3 +3,5 @@
 modelle/
 build/
 *.tmp.glb
+schrift/
+daten/szene_roh.*

@@ -34,6 +34,8 @@ var buf: PackedByteArray
 var texs: Array = []
 var mats: Array = []
 var meshes := {}          # Schlüssel -> ArrayMesh
+var boden_mis: Array = []  # Gelände-Meshes (für den Stil „Modern“: anderes Material)
+var boden_mat := -1
 
 func laden(eltern: Node, versatz: Vector3) -> void:
 	j = JSON.parse_string(FileAccess.get_file_as_string("res://daten/szene.json"))
@@ -41,13 +43,43 @@ func laden(eltern: Node, versatz: Vector3) -> void:
 	buf = f.get_buffer(f.get_length())
 	for i in j["textures"].size():
 		texs.append(load("res://daten/tex%d.png" % i))
-	for m in j["materials"]:
+	for i in j["materials"].size():
+		var m: Dictionary = j["materials"][i]
+		if absf(float(m["color"][0]) - 1.1) < 0.001 and bool(m["vc"]) and int(m["map"]) >= 0:
+			boden_mat = i   # BODEN aus welt3d.ts: Lambert, Vertexfarben x 1.1, Pinseltextur
 		mats.append(_material(m))
 	wurzel = Node3D.new()
 	wurzel.position = versatz
 	eltern.add_child(wurzel)
 	for e in j["meshes"]:
 		_mesh_setzen(e)
+
+## Stil „Modern“: feinere Muster (bauen_texturen.py) mit Normal-Map statt der Live-Muster; Stil „Live“: zurück
+var muster_live := {}
+func muster(modern: bool) -> void:
+	if not FileAccess.file_exists("res://daten/muster.json"):
+		return
+	var zu: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/muster.json"))
+	var neu := {}
+	for i in j["materials"].size():
+		var m: Dictionary = j["materials"][i]
+		var t := str(int(m["map"]))
+		if not zu.has(t) or not (mats[i] is StandardMaterial3D):
+			continue
+		var sm: StandardMaterial3D = mats[i]
+		var art := String(zu[t])
+		if not muster_live.has(i):
+			muster_live[i] = sm.albedo_texture
+		if modern:
+			if not neu.has(art):
+				neu[art] = [load("res://daten/muster_%s.png" % art), load("res://daten/muster_%s_n.png" % art)]
+			sm.albedo_texture = neu[art][0]
+			sm.normal_enabled = true
+			sm.normal_texture = neu[art][1]
+			sm.normal_scale = 1.0
+		else:
+			sm.albedo_texture = muster_live[i]
+			sm.normal_enabled = false
 
 func _srgb(c: Array) -> Color:
 	return Color(c[0], c[1], c[2]).linear_to_srgb()
@@ -164,4 +196,7 @@ func _mesh_setzen(e: Dictionary) -> void:
 		mi.mesh = am
 		mi.transform = t
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(e["cast"]) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if int(e["mats"][0]) == boden_mat:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			boden_mis.append(mi)
 		wurzel.add_child(mi)
