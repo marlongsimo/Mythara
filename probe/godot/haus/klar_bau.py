@@ -13,16 +13,20 @@ def wahl(*farben):
     return farben[rng.integers(len(farben))]
 
 class Netz:
-    def __init__(self):
+    def __init__(self, art=0.0):
+        # art: Materialcode im Alphakanal der Vertexfarbe (Shader legt passende Körnung darüber):
+        # 0 ohne, 0.1 Holz, 0.3 Stein, 0.5 Putz, 0.7 Dachdeckung, 0.85 Stroh, 1.0 Licht
         self.p, self.n, self.c = [], [], []
+        self.art = art
 
     def tri(self, a, b, c, farbe):
         a, b, c = (np.asarray(v, np.float32) for v in (a, b, c))
         n = np.cross(b - a, c - a); l = np.linalg.norm(n)
         if l < 1e-9: return
         n /= l
+        f4 = np.array([farbe[0], farbe[1], farbe[2], self.art], np.float32)
         for v in (a, b, c):
-            self.p.append(v); self.n.append(n); self.c.append(farbe)
+            self.p.append(v); self.n.append(n); self.c.append(f4)
 
     def quad(self, a, b, c, d, farbe):
         self.tri(a, b, c, farbe); self.tri(a, c, d, farbe)
@@ -104,7 +108,7 @@ def glb(ziel, teile, emissiv=(1.0, 0.72, 0.32)):
     for mi, n in enumerate(teile):
         if not n.p: continue
         P = np.array(n.p, np.float32); N = np.array(n.n, np.float32)
-        C = np.concatenate([np.clip(np.array(n.c, np.float32), 0, 1), np.ones((len(n.c), 1), np.float32)], 1)
+        C = np.clip(np.array(n.c, np.float32), 0, 1)
         I = np.arange(len(P), dtype=np.uint32)
         prims.append({"attributes": {"POSITION": add(P, "VEC3", 5126, 34962, True), "NORMAL": add(N, "VEC3", 5126, 34962), "COLOR_0": add(C, "VEC4", 5126, 34962)},
                       "indices": add(I, "SCALAR", 5125, 34963), "material": mi})

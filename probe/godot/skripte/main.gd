@@ -61,6 +61,21 @@ var stil_modern := true
 var L := {"live": {"sonne": 4.6, "umg": 1.75, "sat": 0.82}, "modern": {"sonne": 1.95, "umg": 0.72, "sat": 0.95}}
 var stil_knopf: Button
 var neue_haeuser: Array = []
+var klar_mat: ShaderMaterial
+
+func _klar_material() -> ShaderMaterial:
+	if klar_mat == null:
+		klar_mat = ShaderMaterial.new()
+		klar_mat.shader = load("res://skripte/klar.gdshader")
+		for n in ["holz", "stein", "putz", "dach", "stroh"]:
+			klar_mat.set_shader_parameter(n, load("res://daten/korn_%s.png" % n))
+	return klar_mat
+
+func _klar_anwenden(n: Node) -> void:
+	if n is GeometryInstance3D:
+		(n as GeometryInstance3D).material_override = _klar_material()
+	for c in n.get_children():
+		_klar_anwenden(c)
 var schatten_knopf: Button
 
 func _ready() -> void:
@@ -79,6 +94,7 @@ func _ready() -> void:
 		g.position = Vector3(float(pl["x"]), _h(float(pl["x"]), float(pl["y"]) - 0.5), float(pl["y"]))
 		g.rotation.y = -deg_to_rad(float(pl["dreh"]))
 		g.scale = Vector3.ONE * float(pl["s"])
+		_klar_anwenden(g)
 		add_child(g)
 		neue_haeuser.append(g)
 	# Kleinteile im Stil „Klar“ (haus/kleinteile_klar.py): je Art ein MultiMesh
@@ -108,6 +124,7 @@ func _ready() -> void:
 			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, float(q["ry"])).scaled(Vector3.ONE * float(q["s"])), Vector3(x, _h(x, z), z)))
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
+		mmi.material_override = _klar_material()
 		add_child(mmi)
 		neue_haeuser.append(mmi)
 	# echte glb-Objekte (Kessel, Herd …) wieder setzen: Unterkante auf den Boden wie welt3d/weltglb.ts
@@ -128,6 +145,7 @@ func _ready() -> void:
 	for teil in [["brunnen_01", 48.0, 32.85], ["marktstand_01", 39.5, 39.0], ["marktstand_03", 56.0, 40.0], ["marktstand_02", 43.5, 42.0], ["marktstand_02", 34.5, 40.5]]:
 		var o: Node3D = load("res://haus/%s_klar.glb" % teil[0]).instantiate()
 		o.position = Vector3(teil[1], _h(teil[1], teil[2]), teil[2])
+		_klar_anwenden(o)
 		add_child(o)
 		neue_haeuser.append(o)
 	_held_bauen()

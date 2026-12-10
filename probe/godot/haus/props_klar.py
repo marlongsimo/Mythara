@@ -28,8 +28,9 @@ def ziegeldach(N, x0, x1, z_vorn, z_hinten, y_vorn, y_hinten, reihen, spalten, f
 
 # ───────────────────────── Brunnen ─────────────────────────
 def brunnen():
-    N = Netz(); L = Netz()
+    N = Netz(0.1); L = Netz()
     MX, MZ = 0.0, -0.35
+    N.art = 0.3
     N.ring(MX, MZ, 0.0, 1.44, -0.12, 0.03, 24, "#4f4b45", 0.0, innen=False)                       # Mörtelbett
     N.ring(MX, MZ, 0.8, 1.0, 0.05, 0.86, 24, "#4f4b45", 0.0)                                       # Fugen hinter der Mauer
     N.ring(MX, MZ, 1.02, 1.42, -0.1, 0.07, 16, "#8a847a", 0.06, farben=STEIN)                 # Pflasterkranz
@@ -37,6 +38,7 @@ def brunnen():
     N.ring(MX, MZ, 0.78, 1.02, 0.42, 0.78, 12, "#7d776e", 0.06, a0=np.pi / 12, farben=STEIN)
     N.ring(MX, MZ, 0.72, 1.09, 0.78, 0.9, 16, "#9a948a", 0.04, farben=("#9a948a", "#a19b90", "#928c82"))   # Rand
     # Wasser
+    N.art = 0.0
     for i in range(16):
         w0, w1 = 2 * np.pi * i / 16, 2 * np.pi * (i + 1) / 16
         f = lin(wahl("#2f6f8f", "#336f8c", "#2b6888"))
@@ -45,6 +47,7 @@ def brunnen():
         w = rng.uniform(0, 2 * np.pi); r = rng.uniform(0.15, 0.55)
         x, z = MX + np.cos(w) * r, MZ + np.sin(w) * r
         N.box(x - 0.06, x + 0.06, 0.48, 0.485, z - 0.02, z + 0.02, "#7fb4c8", 0.05, "o")
+    N.art = 0.1
     # Pfosten, Querbalken mit Seilwinde, Kurbel
     for x in (-1.16, 1.16):
         N.box(x - 0.08, x + 0.08, -0.05, 2.25, MZ - 0.08, MZ + 0.08, BALKEN, 0.04)
@@ -63,6 +66,7 @@ def brunnen():
     # Eimer neben dem Brunnen
     N.walze((1.25, 0.0, MZ + 0.75), (1.25, 0.28, MZ + 0.75), 0.15, 8, "#6e4a2a")
     N.walze((1.25, 0.05, MZ + 0.75), (1.25, 0.09, MZ + 0.75), 0.155, 8, "#3b3530", deckel=False)
+    N.art = 0.7
     # Dach: zwei Seiten aus Ziegeln, First in x, Giebelbalken, Firstkappe
     XA, XB, YT, YF = -1.42, 1.42, 2.05, 2.72
     ziegeldach(N, XA, XB, MZ + 0.95, MZ, YT, YF, 4, 7, ("#94503a", "#8a4733", "#9c573e", "#834331"))
@@ -94,7 +98,7 @@ WAREN = {
 }
 
 def marktstand(tuch, ware):
-    N = Netz(); L = Netz()
+    N = Netz(0.1); L = Netz()
     hell = "#e8dcc0"
     # Pfosten: vorn niedriger (Tuch fällt nach vorn ab)
     for x in (-1.42, 1.42):
@@ -110,6 +114,7 @@ def marktstand(tuch, ware):
     N.box(-1.55, 1.55, 0.86, 0.95, -0.78, 0.06, "#9a7048", 0.04)
     for yy in (0.25, 0.6):
         N.box(-1.47, 1.47, yy, yy + 0.07, 0.0, 0.03, BALKEN, 0.03)
+    N.art = 0.5
     # Tuch: Streifen, schräg von vorn (tief) nach hinten (hoch), vorn ein Zackensaum
     n = 8
     for k in range(n):
@@ -123,6 +128,8 @@ def marktstand(tuch, ware):
         N.tri(a, c, b, f * 0.95); N.tri(a, b, c, f * 0.75)
         a2, b2 = (xa, 2.0, 0.29), (xb, 2.0, 0.29)
         N.quad((xa, 2.0, 0.29), (xb, 2.0, 0.29), (xb, 2.06, 0.29), (xa, 2.06, 0.29), f)
+    N.art = 0.0
+    # Tuch und Waren ohne Holzkörnung
     # Waren auf der Theke in flachen Kisten
     for k in range(4):
         cx = -1.1 + k * 0.73

@@ -11,7 +11,7 @@ from klar_bau import Netz, glb, lin, rng, wahl
 WURZEL = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 WAND = {"bretter": "#8b6542", "blockbohlen": "#7b5535", "stein": "#8e8a80", "putz": "#d9cfb6", "fachwerk": "#ddd3b8", "quader": "#9b968c", "ziegel": "#9c5a42"}
 DECKUNG = {"ziegel": "#a2553a", "schindel": "#6f5c49", "stroh": "#b49a62", "schiefer": "#4c5462"}
-BALKEN, DUNKEL, HOLZ = "#4e321d", "#2a1d14", "#5b3b22"
+BALKEN, DUNKEL, HOLZ = "#5e4128", "#2a1d14", "#6a4a2c"
 AUF = 0.16                     # Dach liegt auf den Wänden auf
 
 def hexf(rgb):
@@ -58,8 +58,11 @@ class Wand:
         if s == "o": return (self.x1 + w, v, u)
         return (self.x0 - w, v, u)
 
+CODE = {"bretter": 0.1, "blockbohlen": 0.1, "stein": 0.3, "quader": 0.3, "ziegel": 0.3, "putz": 0.5, "fachwerk": 0.5}
+
 def reihen(W, art, v0, v1, breite=None):
     """Wandfläche zwischen v0 und v1 in Reihen füllen; breite(v) -> (u0, u1) für Giebel (sonst ganze Wand)"""
+    W.N.art = CODE.get(art, 0.0)
     hoch = {"bretter": 0.2, "blockbohlen": 0.27, "stein": 0.32, "quader": 0.4, "putz": 0.55, "fachwerk": 0.55, "ziegel": 0.18}[art]
     v = v0; i = 0
     while v < v1 - 0.02:
@@ -90,7 +93,9 @@ def koerper_bauen(N, L, plan, k):
     H, ue, form = D.get("hoehe", 1.6), D.get("ueber", 0.35), D.get("form", "flach")
     top = h + H
     kern = {"stein": "#5a554e", "quader": "#5a554e", "ziegel": "#5a3a2c", "putz": "#cfc5ad", "fachwerk": "#d5cbb0"}.get(art, DUNKEL)
+    N.art = CODE.get(art, 0.0)
     N.box(x0 + 0.02, x1 - 0.02, 0.0, h, zn + 0.02, zs - 0.02, kern, 0.0)
+    N.art = 0.3
     # Sockel aus Steinen
     hs = 0.35 if (k.get("sockel") or art in ("stein", "quader")) else 0.3
     for seite in "snow":
@@ -104,6 +109,7 @@ def koerper_bauen(N, L, plan, k):
         W = Wand(N, k, seite)
         reihen(W, art, hs, h)
     # Balken bei Holz- und Fachwerkbauten
+    N.art = 0.1
     if art in ("bretter", "blockbohlen", "fachwerk"):
         bk = "#4a3220" if art == "fachwerk" else "#5e3f25"
         for cx in (x0, x1):
@@ -123,6 +129,7 @@ def koerper_bauen(N, L, plan, k):
                     ua = W.u0 + (W.u1 - W.u0) * i / n + 0.1; ub = W.u0 + (W.u1 - W.u0) * (i + 1) / n - 0.1
                     a, b = ((ua, hs + 0.12), (ub, h * 0.45)) if i % 2 else ((ua, h * 0.45), (ub, hs + 0.12))
                     stab(N, W.punkt(a[0], a[1], 0.03), W.punkt(b[0], b[1], 0.03), 0.1, bk)
+    N.art = 0.3
     if art == "putz":   # Eckquader
         for seite in "snow":
             W = Wand(N, k, seite); v = hs; i = 0
@@ -193,20 +200,22 @@ def koerper_bauen(N, L, plan, k):
         return
     for (A, B_, C, D_) in flaechen:
         dach_flaeche(N, A, B_, C, D_, deck, dfarbe)
+    N.art = 0.1
     for (p, q) in first:
-        stab(N, np.array(p) + [0, 0.08, 0], np.array(q) + [0, 0.08, 0], 0.22, "#3a2a20" if deck != "stroh" else "#8a7040")
+        stab(N, np.array(p) + [0, 0.08, 0], np.array(q) + [0, 0.08, 0], 0.22, "#4a3528" if deck != "stroh" else "#8a7040")
     for (p, q) in grate:
-        stab(N, np.array(p) + [0, 0.08, 0], np.array(q) + [0, 0.08, 0], 0.16, "#3a2a20" if deck != "stroh" else "#9a7d48")
+        stab(N, np.array(p) + [0, 0.08, 0], np.array(q) + [0, 0.08, 0], 0.16, "#4a3528" if deck != "stroh" else "#9a7d48")
     for (p, q) in ortgang:
-        stab(N, np.array(p) + [0, 0.06, 0], np.array(q) + [0, 0.06, 0], 0.14, "#4a2e1a")
+        stab(N, np.array(p) + [0, 0.06, 0], np.array(q) + [0, 0.06, 0], 0.14, "#5a3c24")
     # Traufbrett unter der vorderen und hinteren Kante
     for (A, B_, C, D_) in flaechen:
         if np.allclose(C, D_): continue
-        stab(N, np.array(A) - [0, 0.1, 0], np.array(B_) - [0, 0.1, 0], 0.14, "#4a2e1a")
+        stab(N, np.array(A) - [0, 0.1, 0], np.array(B_) - [0, 0.1, 0], 0.14, "#5a3c24")
 
 def dach_flaeche(N, A, B, C, D, deck, farbe):
     """Dachfläche (Traufe A->B, oben D..C; Dreieck, wenn C == D) aus Ziegeln/Schindeln/Strohlagen"""
     A, B, C, D = (np.asarray(v, np.float32) for v in (A, B, C, D))
+    alt = N.art; N.art = 0.85 if deck == "stroh" else 0.7
     lang = max(np.linalg.norm(D - A), np.linalg.norm(C - B))
     zeile = {"ziegel": 0.34, "schiefer": 0.28, "schindel": 0.3, "stroh": 0.3}[deck]
     kachel = {"ziegel": 0.42, "schiefer": 0.36, "schindel": 0.32, "stroh": 0.34}[deck]
@@ -245,8 +254,10 @@ def dach_flaeche(N, A, B, C, D, deck, farbe):
                 f = variiert(farbe, 0.09)
             if np.linalg.norm(p2 - p3) < 1e-3 and np.linalg.norm(p1 - p0) < 1e-3: continue
             N.platte([p0, p1, p2, p3], dick, f, 0.0, unten=False)
+    N.art = alt
 
 def tuer(N, L, k, t):
+    N.art = 0.1
     W = Wand(N, k, "s")
     a, b, hh = t["x"] - t["b"] / 2, t["x"] + t["b"] / 2, t["h"]
     art = t.get("art", "einfach")
@@ -264,6 +275,7 @@ def tuer(N, L, k, t):
         if art == "tor":
             stab(N, W.punkt(fa + 0.08, hh * 0.3, 0.09), W.punkt(fb - 0.08, hh * 0.68, 0.09), 0.09, "#5a3a20")
     W.box(b - 0.2 if art == "einfach" else (a + b) / 2 - 0.12, (b - 0.14) if art == "einfach" else (a + b) / 2 - 0.06, hh * 0.47, hh * 0.53, 0.07, 0.12, "#2b2622", 0.0)
+    N.art = 0.3
     W.box(a - 0.25, b + 0.25, 0.0, 0.18, 0.0, 0.5, "#8a847a", 0.04)      # Stufe
 
 GLAS = {"glut": "#e7a640", "gruen": "#4e6a52", "violett": "#b38ad6"}
@@ -273,6 +285,7 @@ def fenster(N, L, plan, K, f):
     if "koerper" in f:
         ki = next((i for i, k in enumerate(K) if k.get("id") == f["koerper"]), f["koerper"] if isinstance(f["koerper"], int) else 0)
     k = K[ki]
+    N.art = 0.1
     seite = "o" if f["wand"] == "ost" else "s"
     W = Wand(N, k, seite)
     m = (-(f.get("d", k["t"] / 2))) if seite == "o" else f.get("x", 0)
@@ -293,7 +306,9 @@ def fenster(N, L, plan, K, f):
         return
     # Glas und Rahmen
     Wz = Wand(ziel, k, seite)
+    alt = ziel.art; ziel.art = 1.0 if ziel is L else 0.0
     Wz.box(m - b2, m + b2, y0, y1, 0.02, 0.045, glas, 0.0)
+    ziel.art = alt if ziel is L else 0.1
     W.box(m - b2 - 0.1, m - b2, y0 - 0.02, y1 + 0.02, -0.02, 0.1, BALKEN, 0.03)
     W.box(m + b2, m + b2 + 0.1, y0 - 0.02, y1 + 0.02, -0.02, 0.1, BALKEN, 0.03)
     W.box(m - b2 - 0.12, m + b2 + 0.12, y1, y1 + 0.1, -0.02, 0.11, BALKEN, 0.03)
@@ -326,6 +341,7 @@ def zubehoer(N, L, plan, K, z):
     k = K[ki]; D = k.get("dach") or {}; top = k["h"] + D.get("hoehe", 1.6) + AUF
     W = Wand(N, k, "s")
     a = z["art"]
+    N.art = 0.3 if a == "kamin" else 0.1
     if a == "kamin":
         cx, cz, s = z.get("x", 0), -(z.get("d", k["t"] / 2)), z.get("b", 0.6) / 2
         y = k["h"] - 0.2
@@ -383,7 +399,7 @@ def zubehoer(N, L, plan, K, z):
         Wand(L, k, "s").box((x0 + x1) / 2 - 0.4, (x0 + x1) / 2 + 0.4, 0.5, 0.9, -0.6, -0.3, "#ff8a30", 0.0)
 
 def bauen(plan):
-    N, L = Netz(), Netz()
+    N, L = Netz(), Netz(1.0)
     K = plan["koerper"]
     for k in K:
         koerper_bauen(N, L, plan, k)

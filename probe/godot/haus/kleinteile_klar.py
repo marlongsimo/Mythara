@@ -48,7 +48,7 @@ def kiste(N, x0, x1, y0, y1, z0, z1):
         N.box(x - 0.006, x + 0.006, y0 + 0.07, y1 - 0.07, z1 - 0.035, z1 - 0.03, "#4a2e1a", 0.0)
 
 def palisade():
-    N = Netz()
+    N = Netz(0.1)
     for i in range(5):
         x = -0.8 + i * 0.4; h = 2.0 + rng.uniform(0, 0.3)
         pfahl(N, x, -0.35, 0.19, h, wahl("#6e4c2e", "#76522f", "#664528"))
@@ -57,14 +57,15 @@ def palisade():
     for i in range(5):
         x = -0.8 + i * 0.4
         N.box(x - 0.2, x + 0.2, 1.42, 1.5, -0.17, -0.15, "#2b2622", 0.0)   # Eisenband
-    return [N, Netz()]
+    return [N, Netz(1.0)]
 
 def hecke():
-    N = Netz()
+    N = Netz(0.3)
     t = -1.2
     while t < 1.2:   # niedrige Steinmauer
         l = rng.uniform(0.4, 0.7); b = min(t + l, 1.2)
         N.box(t + 0.02, b - 0.02, 0.0, 0.4, -0.96, 0.0, wahl(*STEIN), 0.05); t = b
+    N.art = 0.0
     N.box(-1.15, 1.15, 0.4, 1.25, -0.9, -0.06, "#3f6a30", 0.03)
     for i in range(18):   # Blattbüschel
         x = rng.uniform(-1.05, 1.05); z = rng.uniform(-0.85, -0.12); y = rng.uniform(0.55, 1.25)
@@ -73,10 +74,10 @@ def hecke():
     for i in range(6):
         x = rng.uniform(-1.0, 1.0)
         N.kugel((x, 1.3, rng.uniform(-0.7, -0.25)), 0.2, wahl("#5a8a3c", "#4a7a34"), 0.05, platt=0.7, seg=6, ringe=3)
-    return [N, Netz()]
+    return [N, Netz(1.0)]
 
 def holzstapel():
-    N = Netz()
+    N = Netz(0.1)
     for r in range(3):
         n = 4 - r
         for i in range(n):
@@ -84,24 +85,24 @@ def holzstapel():
             N.walze((-0.75, y, z), (0.75, y, z), 0.13, 7, wahl("#8a6440", "#7a5634", "#93704a"), 0.05, deckel=False)
             for x in (-0.76, 0.76):
                 N.walze((x - 0.005, y, z), (x + 0.005, y, z), 0.125, 7, "#c9a56e", 0.05)
-    return [N, Netz()]
+    return [N, Netz(1.0)]
 
 def k_faesser():
-    N = Netz()
+    N = Netz(0.1)
     fass(N, -0.3, -0.32, 0.27, 0.9); fass(N, 0.28, -0.3, 0.25, 0.82); fass(N, 0.02, -0.12, 0.17, 0.42)
-    return [N, Netz()]
+    return [N, Netz(1.0)]
 
 def dorf_fass():
-    N = Netz(); fass(N, 0, -0.1); return [N, Netz()]
+    N = Netz(0.1); fass(N, 0, -0.1); return [N, Netz(1.0)]
 
 def dorf_kiste():
-    N = Netz(); kiste(N, -0.41, 0.41, 0.0, 0.6, -0.52, -0.02); return [N, Netz()]
+    N = Netz(0.1); kiste(N, -0.41, 0.41, 0.0, 0.6, -0.52, -0.02); return [N, Netz(1.0)]
 
 def k_kiste():
-    N = Netz(); kiste(N, -0.3, 0.3, 0.0, 0.6, -0.6, 0.0); return [N, Netz()]
+    N = Netz(0.1); kiste(N, -0.3, 0.3, 0.0, 0.6, -0.6, 0.0); return [N, Netz(1.0)]
 
 def laterne():
-    N, L = Netz(), Netz()
+    N, L = Netz(), Netz(1.0)
     N.box(-0.15, 0.15, 0, 0.15, -0.15, 0.15, wahl(*STEIN), 0.04)
     N.box(-0.05, 0.05, 0.15, 1.9, -0.05, 0.05, "#3b3530", 0.03)
     N.box(-0.05, 0.5, 1.78, 1.84, -0.03, 0.03, "#3b3530", 0.0)
@@ -114,15 +115,15 @@ def laterne():
     return [N, L]
 
 def bank():
-    N = Netz()
+    N = Netz(0.1)
     for k in range(3):
         N.box(-0.7, 0.7, 0.42, 0.5, -0.36 + k * 0.12, -0.36 + k * 0.12 + 0.11, wahl("#8a6440", "#83603f", "#916a45"), 0.05)
     for x in (-0.6, 0.6):
         N.box(x - 0.05, x + 0.05, 0, 0.42, -0.34, -0.02, "#5b3b22", 0.04)
-    return [N, Netz()]
+    return [N, Netz(1.0)]
 
 def heuballen():
-    N = Netz()
+    N = Netz(0.1)
     for i in range(12):
         w0, w1 = 2 * np.pi * i / 12, 2 * np.pi * (i + 1) / 12
         f = lin(wahl("#c8a55a", "#d2b068", "#bc9a52")) * (0.8 + 0.2 * np.sin(w0 + 1))
@@ -135,10 +136,10 @@ def heuballen():
             w0, w1 = 2 * np.pi * i / 12, 2 * np.pi * (i + 1) / 12
             p = lambda w, xx: (xx, 0.48 + np.sin(w) * 0.495, np.cos(w) * 0.495)
             N.quad(p(w0, x + 0.02), p(w1, x + 0.02), p(w1, x - 0.02), p(w0, x - 0.02), lin("#7a6a48"))
-    return [N, Netz()]
+    return [N, Netz(1.0)]
 
 def tor():
-    N = Netz()
+    N = Netz(0.1)
     for x in (-2.1, 2.1):
         N.box(x - 0.38, x + 0.38, 0, 0.5, -0.58, 0.18, wahl(*STEIN), 0.04)
         pfahl(N, x, -0.2, 0.27, 4.0, "#6e4c2e")
@@ -151,7 +152,7 @@ def tor():
         N.box(-0.5 + i * 0.27, -0.33 + i * 0.27, 2.5, 2.62, 0.05, 0.06, "#e8c547", 0.0)
     for x in (-0.6, 0.6):
         N.box(x - 0.01, x + 0.01, 2.92, 3.2, -0.01, 0.01, "#2b2622", 0.0)
-    return [N, Netz()]
+    return [N, Netz(1.0)]
 
 BAU = {"dorf_palisade_01": palisade, "dorf_palisade_02": palisade, "k_hecke": hecke, "dorf_holzstapel_01": holzstapel, "k_faesser": k_faesser,
        "dorf_fass_01": dorf_fass, "dorf_kiste_01": dorf_kiste, "k_kiste": k_kiste, "dorf_laterne_01": laterne, "dorf_bank_01": bank,
