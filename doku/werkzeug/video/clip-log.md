@@ -31,3 +31,10 @@ Stand 09.12.2026. Pro Clip: Name, Thema/Kategorie, Hook, Frage/CTA, Länge, Stat
 
 ## Ideen für Kategorie Tagebuch (noch nicht verwendet)
 Wache und Filmmodus zeigen, Modellvergleich weiterer Gegner (held.mann 235.691 → 18.893 Dreiecke mobil), Beute-Würfe erklären (ohne Zahlen), Fehlersuche mit Humor.
+
+## Nachtläufe
+| Datum | Zeit | Kategorie | Thema | Datei | Hook | Ende | Neuer Inhalt |
+|---|---|---|---|---|---|---|---|
+| 10.12. | morgens | Bosskampf | Frostwitwe (Eishöhle): Eisfeld, Frostnova, sie fällt, Beute | riftmere-nacht-n1011 (27 s) | „Dieser Boss friert dich ein.“ | „Ein MMORPG. Kostenlos. Am PC und am Handy. riftmere.de“ | nein (nichts Passendes gemergt) |
+| 10.12. | abends | Skilling-Guide | Kochen: Lindenblüten sammeln, am Feuer braten, Essen heilt | riftmere-nacht-n1012 (27 s) | „Kochen in Riftmere.“ | wie oben | nein |
+Gemergt seit 09.12. (nicht gezeigt): Heidewolf-Modell (#348), Lager wachsen nach (#331), NPC-Test (#349). Schon verwendet (nicht wiederholen): Grumhold, Rabenpriester, Sandfürst (ab 14.12.), Holzfällen, Angeln, Ankerholm, Splitterstadt-Plan, Kochen, Frostwitwe.
