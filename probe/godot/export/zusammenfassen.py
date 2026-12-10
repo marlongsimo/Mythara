@@ -22,6 +22,8 @@ gruppen = {}   # (chunk, mat, cast) -> Listen
 # Gebäude, die im Stil „Modern“ durch ein eigenes Modell ersetzt werden: ihre Dreiecke kommen in eigene Meshes (Name „ersetzt:<id>“),
 # damit Godot sie ausblenden kann. Rechteck in Weltfeldern (x0, x1, z0, z1).
 ERSETZEN = {"haus_nw": (6400 + 30.5, 6400 + 36.5, 6400 + 13.4, 6400 + 18.7)}
+# Kleinteile (Instanzen), die ein eigenes Modell ersetzt: Weltposition des Fußes
+ERSETZT_INST = [(6400 + 48, 6400 + 32.85), (6400 + 39.5, 6400 + 39), (6400 + 56, 6400 + 40), (6400 + 43.5, 6400 + 42), (6400 + 34.5, 6400 + 40.5)]
 BODEN_MAT = next(i for i, m in enumerate(j["materials"]) if abs(m["color"][0] - 1.1) < 1e-3 and m["vc"] and m["map"] >= 0)
 neue_meshes = []
 for e in j["meshes"]:
@@ -82,15 +84,20 @@ for e in neue_meshes:
     M = np.array(e["matrix"], np.float32).reshape(4, 4).T
     I = f32(e["inst"], 16).reshape(-1, 4, 4).transpose(0, 2, 1)       # je Instanz spaltenweise -> Matrix
     W = np.einsum("ij,njk->nik", M, I).transpose(0, 2, 1).reshape(-1, 16)  # Welt = M * I, wieder spaltenweise
-    G = inst_gr.setdefault(k, {"m": [], "c": [], "farbe": "instCol" in e})
-    G["m"].append(W)
-    G["c"].append(f32(e["instCol"], 3) if "instCol" in e else np.ones((W.shape[0], 3), np.float32))
+    C = f32(e["instCol"], 3) if "instCol" in e else np.ones((W.shape[0], 3), np.float32)
+    weg = np.zeros(W.shape[0], bool)
+    for (px, pz) in ERSETZT_INST:
+        weg |= (np.abs(W[:, 12] - px) < 0.3) & (np.abs(W[:, 14] - pz) < 0.3)
+    for teil, maske in ((k, ~weg), (k[:3] + ("ersetzt", "props"), weg)):
+        if not maske.any(): continue
+        G = inst_gr.setdefault(teil, {"m": [], "c": [], "farbe": "instCol" in e})
+        G["m"].append(W[maske]); G["c"].append(C[maske])
 neue_meshes = []
 for (geo, mats, cast, bx, by), G in inst_gr.items():
     if geo not in geo_map:
         geo_map[geo] = geo_neu(j["geos"][geo])
     m = np.concatenate(G["m"]).astype(np.float32)
-    e = {"name": "instanzen", "chunk": f"{bx}_{by}", "geo": geo_map[geo], "mats": list(mats), "matrix": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], "cast": cast,
+    e = {"name": "ersetzt:props" if bx == "ersetzt" else "instanzen", "chunk": f"{bx}_{by}", "geo": geo_map[geo], "mats": list(mats), "matrix": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], "cast": cast,
          "inst": push(m), "n": int(m.shape[0])}
     if G["farbe"]:
         e["instCol"] = push(np.concatenate(G["c"]).astype(np.float32))

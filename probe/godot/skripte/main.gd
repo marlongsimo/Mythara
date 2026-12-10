@@ -66,6 +66,12 @@ func _ready() -> void:
 	haus.position = Vector3(33.5, _h(33.5, 17.5), 18.0)
 	add_child(haus)
 	neue_haeuser.append(haus)
+	# Brunnen und Marktstände im OSRS-Stil (Fuß wie welt3d: Höhe am Fuß, keine Drehung)
+	for teil in [["brunnen_01", 48.0, 32.85], ["marktstand_01", 39.5, 39.0], ["marktstand_03", 56.0, 40.0], ["marktstand_02", 43.5, 42.0], ["marktstand_02", 34.5, 40.5]]:
+		var o: Node3D = load("res://haus/%s_osrs.glb" % teil[0]).instantiate()
+		o.position = Vector3(teil[1], _h(teil[1], teil[2]), teil[2])
+		add_child(o)
+		neue_haeuser.append(o)
 	_held_bauen()
 	_kamera_bauen()
 	_oberflaeche_bauen()
