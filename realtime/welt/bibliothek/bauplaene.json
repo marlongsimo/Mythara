@@ -16227,6 +16227,1173 @@
      }
     ]
    }
+  },
+  {
+   "id": "kueste_haus_holz_01",
+   "name": "Fischerhaus",
+   "koerper": [
+    {
+     "id": "haupt",
+     "x": -2.5,
+     "d": 0,
+     "b": 5,
+     "t": 4,
+     "h": 2.4,
+     "wand": "putz",
+     "betretbar": true,
+     "dach": {
+      "form": "sattel",
+      "hoehe": 1.7,
+      "first": "x",
+      "ueber": 0.4,
+      "deckung": "schiefer",
+      "farbe": [
+       58,
+       72,
+       90
+      ]
+     }
+    }
+   ],
+   "tueren": [
+    {
+     "x": -1.0,
+     "b": 1,
+     "h": 1.95,
+     "art": "einfach"
+    }
+   ],
+   "fenster": [
+    {
+     "wand": "sued",
+     "z": 1.0,
+     "b": 0.95,
+     "h": 0.85,
+     "art": "kreuz",
+     "x": 1.2,
+     "laeden": true,
+     "blumen": true
+    },
+    {
+     "wand": "ost",
+     "z": 1.0,
+     "b": 0.9,
+     "h": 0.8,
+     "art": "kreuz",
+     "d": 2.0
+    }
+   ],
+   "zubehoer": [
+    {
+     "art": "kamin",
+     "x": 1.3,
+     "d": 2.6
+    }
+   ],
+   "innen": {
+    "boden": "bretter",
+    "moebel": [
+     {
+      "art": "tisch",
+      "x": 0.8,
+      "d": 1.4
+     },
+     {
+      "art": "bett",
+      "x": -1.6,
+      "d": 3.0
+     },
+     {
+      "art": "regal",
+      "x": 1.2,
+      "d": 3.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "kueste_langhaus_01",
+   "name": "Langhaus (Küste)",
+   "koerper": [
+    {
+     "id": "haupt",
+     "x": -3.5,
+     "d": 0,
+     "b": 7,
+     "t": 4,
+     "h": 2.5,
+     "wand": "putz",
+     "betretbar": true,
+     "dach": {
+      "form": "walm",
+      "hoehe": 1.9,
+      "first": "x",
+      "ueber": 0.4,
+      "deckung": "schiefer",
+      "farbe": [
+       58,
+       72,
+       90
+      ]
+     }
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0.0,
+     "b": 1,
+     "h": 1.95,
+     "art": "einfach"
+    }
+   ],
+   "fenster": [
+    {
+     "wand": "sued",
+     "z": 1.0,
+     "b": 0.95,
+     "h": 0.85,
+     "art": "kreuz",
+     "x": -2.1,
+     "laeden": true,
+     "blumen": true
+    },
+    {
+     "wand": "sued",
+     "z": 1.0,
+     "b": 0.95,
+     "h": 0.85,
+     "art": "kreuz",
+     "x": 2.1,
+     "laeden": true,
+     "blumen": true
+    },
+    {
+     "wand": "ost",
+     "z": 1.0,
+     "b": 0.9,
+     "h": 0.8,
+     "art": "kreuz",
+     "d": 2.0
+    }
+   ],
+   "zubehoer": [
+    {
+     "art": "kamin",
+     "x": -1.8,
+     "d": 2.4
+    },
+    {
+     "art": "vordach",
+     "x0": -1.0,
+     "x1": 1.0,
+     "tiefe": 1.0,
+     "z": 2.15,
+     "deckung": "schiefer",
+     "farbe": [
+      58,
+      72,
+      90
+     ]
+    }
+   ],
+   "innen": {
+    "boden": "bretter",
+    "moebel": [
+     {
+      "art": "tisch",
+      "x": -1.5,
+      "d": 1.6
+     },
+     {
+      "art": "bank",
+      "x": -1.5,
+      "d": 2.4
+     },
+     {
+      "art": "bett",
+      "x": 2.2,
+      "d": 2.8
+     },
+     {
+      "art": "regal",
+      "x": 0.4,
+      "d": 3.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "kueste_haus_04",
+   "name": "Kleines Seemannshaus",
+   "koerper": [
+    {
+     "id": "haupt",
+     "x": -2.5,
+     "d": 0,
+     "b": 5,
+     "t": 4,
+     "h": 2.3,
+     "wand": "putz",
+     "betretbar": true,
+     "dach": {
+      "form": "sattel",
+      "hoehe": 2.0,
+      "first": "d",
+      "ueber": 0.45,
+      "deckung": "schiefer",
+      "farbe": [
+       58,
+       72,
+       90
+      ]
+     }
+    }
+   ],
+   "tueren": [
+    {
+     "x": 1.0,
+     "b": 1,
+     "h": 1.95,
+     "art": "einfach"
+    }
+   ],
+   "fenster": [
+    {
+     "wand": "sued",
+     "z": 1.0,
+     "b": 0.95,
+     "h": 0.85,
+     "art": "kreuz",
+     "x": -1.2,
+     "laeden": true
+    },
+    {
+     "wand": "sued",
+     "z": 2.75,
+     "b": 0.55,
+     "h": 0.55,
+     "art": "rund",
+     "x": 0
+    },
+    {
+     "wand": "ost",
+     "z": 1.0,
+     "b": 0.8,
+     "h": 0.7,
+     "art": "kreuz",
+     "d": 1.8
+    }
+   ],
+   "zubehoer": [],
+   "innen": {
+    "boden": "bretter",
+    "moebel": [
+     {
+      "art": "tisch",
+      "x": -1.2,
+      "d": 1.5
+     },
+     {
+      "art": "bett",
+      "x": -1.6,
+      "d": 2.6
+     },
+     {
+      "art": "fass",
+      "x": 1.6,
+      "d": 2.8
+     }
+    ]
+   }
+  },
+  {
+   "id": "kueste_schuppen_01",
+   "name": "Netzschuppen",
+   "koerper": [
+    {
+     "id": "haupt",
+     "x": -1.5,
+     "d": 0,
+     "b": 3,
+     "t": 2,
+     "h": 2.0,
+     "wand": "putz",
+     "betretbar": false,
+     "dach": {
+      "form": "pult",
+      "hoehe": 0.7,
+      "first": "x",
+      "ueber": 0.3,
+      "deckung": "schiefer",
+      "farbe": [
+       58,
+       72,
+       90
+      ]
+     }
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0.0,
+     "b": 1,
+     "h": 1.7,
+     "art": "einfach"
+    }
+   ],
+   "fenster": [],
+   "zubehoer": []
+  },
+  {
+   "id": "kueste_scheune_01",
+   "name": "Küstenscheune",
+   "koerper": [
+    {
+     "id": "haupt",
+     "x": -3.0,
+     "d": 0,
+     "b": 6,
+     "t": 5,
+     "h": 2.9,
+     "wand": "putz",
+     "betretbar": true,
+     "dach": {
+      "form": "sattel",
+      "hoehe": 2.2,
+      "first": "d",
+      "ueber": 0.45,
+      "deckung": "schiefer",
+      "farbe": [
+       58,
+       72,
+       90
+      ]
+     }
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0.0,
+     "b": 2,
+     "h": 2.4,
+     "art": "tor"
+    }
+   ],
+   "fenster": [
+    {
+     "wand": "sued",
+     "z": 3.5,
+     "b": 0.7,
+     "h": 0.7,
+     "art": "rund",
+     "x": 0
+    },
+    {
+     "wand": "ost",
+     "z": 1.0,
+     "b": 0.8,
+     "h": 0.6,
+     "art": "schmal",
+     "d": 2.5
+    }
+   ],
+   "zubehoer": [],
+   "innen": {
+    "boden": "bretter",
+    "moebel": [
+     {
+      "art": "fass",
+      "x": -1.8,
+      "d": 1.2
+     },
+     {
+      "art": "fass",
+      "x": -1.8,
+      "d": 2.1
+     },
+     {
+      "art": "regal",
+      "x": 1.0,
+      "d": 4.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "kueste_schmiede_01",
+   "name": "Ankerschmiede",
+   "koerper": [
+    {
+     "id": "haupt",
+     "x": -3.0,
+     "d": 0,
+     "b": 6,
+     "t": 4,
+     "h": 2.5,
+     "wand": "putz",
+     "betretbar": true,
+     "dach": {
+      "form": "sattel",
+      "hoehe": 1.7,
+      "first": "x",
+      "ueber": 0.4,
+      "deckung": "schiefer",
+      "farbe": [
+       58,
+       72,
+       90
+      ]
+     }
+    }
+   ],
+   "tueren": [
+    {
+     "x": 1.5,
+     "b": 1,
+     "h": 1.95,
+     "art": "einfach"
+    }
+   ],
+   "fenster": [
+    {
+     "wand": "ost",
+     "z": 1.0,
+     "b": 0.9,
+     "h": 0.7,
+     "art": "glut",
+     "d": 2.0
+    }
+   ],
+   "zubehoer": [
+    {
+     "art": "esse",
+     "x0": -2.5,
+     "x1": 0.2,
+     "h": 1.7
+    },
+    {
+     "art": "kamin",
+     "x": -1.6,
+     "d": 2.2,
+     "b": 0.85
+    },
+    {
+     "art": "schild",
+     "x": 0.75,
+     "z": 2.0,
+     "farbe": [
+      120,
+      124,
+      132
+     ]
+    }
+   ],
+   "innen": {
+    "boden": "stein",
+    "moebel": [
+     {
+      "art": "amboss",
+      "x": 1.4,
+      "d": 2.4
+     },
+     {
+      "art": "regal",
+      "x": 1.5,
+      "d": 3.4
+     },
+     {
+      "art": "fass",
+      "x": 2.3,
+      "d": 1.3
+     }
+    ]
+   }
+  },
+  {
+   "id": "kueste_taverne_01",
+   "name": "Hafenschenke",
+   "interaktion": "tuer",
+   "koerper": [
+    {
+     "id": "haupt",
+     "x": -3.5,
+     "d": 0,
+     "b": 7,
+     "t": 5,
+     "h": 2.7,
+     "wand": "putz",
+     "betretbar": true,
+     "dach": {
+      "form": "sattel",
+      "hoehe": 2.0,
+      "first": "x",
+      "ueber": 0.4,
+      "deckung": "schiefer",
+      "farbe": [
+       58,
+       72,
+       90
+      ]
+     }
+    },
+    {
+     "id": "kueche",
+     "x": 3.5,
+     "d": 1,
+     "b": 2,
+     "t": 3,
+     "h": 2.2,
+     "wand": "putz",
+     "betretbar": false,
+     "dach": {
+      "form": "pult",
+      "hoehe": 0.8,
+      "first": "x",
+      "ueber": 0.3,
+      "deckung": "schiefer",
+      "farbe": [
+       58,
+       72,
+       90
+      ]
+     }
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0.0,
+     "b": 1,
+     "h": 2.0,
+     "art": "doppel"
+    }
+   ],
+   "fenster": [
+    {
+     "wand": "sued",
+     "z": 1.0,
+     "b": 0.95,
+     "h": 0.85,
+     "art": "kreuz",
+     "x": -2.6,
+     "laeden": true,
+     "blumen": true
+    },
+    {
+     "wand": "sued",
+     "z": 1.0,
+     "b": 0.95,
+     "h": 0.85,
+     "art": "kreuz",
+     "x": -1.4,
+     "laeden": true
+    },
+    {
+     "wand": "sued",
+     "z": 1.0,
+     "b": 0.95,
+     "h": 0.85,
+     "art": "kreuz",
+     "x": 1.6,
+     "laeden": true
+    },
+    {
+     "wand": "sued",
+     "z": 1.0,
+     "b": 0.95,
+     "h": 0.85,
+     "art": "kreuz",
+     "x": 2.7,
+     "laeden": true,
+     "blumen": true
+    },
+    {
+     "wand": "ost",
+     "z": 1.0,
+     "b": 0.8,
+     "h": 0.7,
+     "art": "kreuz",
+     "d": 2.4,
+     "koerper": "kueche"
+    },
+    {
+     "wand": "ost",
+     "z": 1.0,
+     "b": 0.9,
+     "h": 0.8,
+     "art": "kreuz",
+     "d": 2.6,
+     "koerper": "haupt"
+    }
+   ],
+   "zubehoer": [
+    {
+     "art": "schild",
+     "x": 1.15,
+     "z": 2.05,
+     "farbe": [
+      196,
+      150,
+      60
+     ]
+    },
+    {
+     "art": "laterne",
+     "x": -1.15,
+     "z": 1.7
+    },
+    {
+     "art": "kamin",
+     "x": -2.6,
+     "d": 2.6
+    },
+    {
+     "art": "kamin",
+     "x": 2.4,
+     "d": 2.8
+    },
+    {
+     "art": "kamin",
+     "x": 4.7,
+     "d": 3.2,
+     "koerper": "kueche",
+     "b": 0.7
+    },
+    {
+     "art": "vordach",
+     "x0": -1.2,
+     "x1": 1.2,
+     "tiefe": 1.1,
+     "z": 2.25,
+     "deckung": "schiefer",
+     "farbe": [
+      58,
+      72,
+      90
+     ]
+    }
+   ],
+   "innen": {
+    "boden": "bretter",
+    "moebel": [
+     {
+      "art": "theke",
+      "x": 1.8,
+      "d": 3.7
+     },
+     {
+      "art": "tisch",
+      "x": -2.0,
+      "d": 1.6
+     },
+     {
+      "art": "tisch",
+      "x": -0.4,
+      "d": 2.7
+     },
+     {
+      "art": "bank",
+      "x": -2.0,
+      "d": 2.5
+     },
+     {
+      "art": "fass",
+      "x": 2.9,
+      "d": 1.2
+     },
+     {
+      "art": "fass",
+      "x": 2.9,
+      "d": 2.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "kueste_baeckerei_01",
+   "name": "Hafenbäckerei",
+   "koerper": [
+    {
+     "id": "haupt",
+     "x": -2.5,
+     "d": 0,
+     "b": 5,
+     "t": 4,
+     "h": 2.4,
+     "wand": "putz",
+     "betretbar": true,
+     "dach": {
+      "form": "sattel",
+      "hoehe": 1.7,
+      "first": "x",
+      "ueber": 0.4,
+      "deckung": "schiefer",
+      "farbe": [
+       58,
+       72,
+       90
+      ]
+     }
+    },
+    {
+     "id": "ofen",
+     "x": 2.5,
+     "d": 1,
+     "b": 2,
+     "t": 2,
+     "h": 1.9,
+     "wand": "stein",
+     "betretbar": false,
+     "dach": {
+      "form": "pult",
+      "hoehe": 0.6,
+      "first": "x",
+      "ueber": 0.25,
+      "deckung": "schiefer",
+      "farbe": [
+       58,
+       72,
+       90
+      ]
+     }
+    }
+   ],
+   "tueren": [
+    {
+     "x": -1.0,
+     "b": 1,
+     "h": 1.95,
+     "art": "einfach"
+    }
+   ],
+   "fenster": [
+    {
+     "wand": "sued",
+     "z": 1.0,
+     "b": 0.8,
+     "h": 0.7,
+     "art": "glut",
+     "x": -1.8
+    },
+    {
+     "wand": "sued",
+     "z": 1.0,
+     "b": 0.95,
+     "h": 0.85,
+     "art": "kreuz",
+     "x": 1.4,
+     "laeden": true,
+     "blumen": true
+    }
+   ],
+   "zubehoer": [
+    {
+     "art": "vordach",
+     "x0": -1.6,
+     "x1": 0.4,
+     "tiefe": 1.0,
+     "z": 2.15,
+     "deckung": "schiefer",
+     "farbe": [
+      58,
+      72,
+      90
+     ]
+    },
+    {
+     "art": "schild",
+     "x": 0.55,
+     "z": 2.0,
+     "farbe": [
+      226,
+      196,
+      120
+     ]
+    },
+    {
+     "art": "kamin",
+     "x": 3.5,
+     "d": 2.1,
+     "koerper": "ofen",
+     "b": 0.75
+    }
+   ],
+   "innen": {
+    "boden": "stein",
+    "moebel": [
+     {
+      "art": "ofen",
+      "x": 1.3,
+      "d": 2.6
+     },
+     {
+      "art": "theke",
+      "x": -0.6,
+      "d": 2.9
+     },
+     {
+      "art": "tisch",
+      "x": 1.3,
+      "d": 1.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "kueste_raeucherhuette_01",
+   "name": "Räucherhütte",
+   "koerper": [
+    {
+     "id": "haupt",
+     "x": -2.0,
+     "d": 0,
+     "b": 4,
+     "t": 4,
+     "h": 2.2,
+     "wand": "putz",
+     "betretbar": true,
+     "dach": {
+      "form": "sattel",
+      "hoehe": 1.6,
+      "first": "d",
+      "ueber": 0.4,
+      "deckung": "schiefer",
+      "farbe": [
+       58,
+       72,
+       90
+      ]
+     }
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0.5,
+     "b": 1,
+     "h": 1.9,
+     "art": "einfach"
+    }
+   ],
+   "fenster": [
+    {
+     "wand": "sued",
+     "z": 2.55,
+     "b": 0.5,
+     "h": 0.5,
+     "art": "rund",
+     "x": 0
+    },
+    {
+     "wand": "ost",
+     "z": 1.0,
+     "b": 0.8,
+     "h": 0.7,
+     "art": "kreuz",
+     "d": 1.8,
+     "laeden": true
+    }
+   ],
+   "zubehoer": [],
+   "innen": {
+    "boden": "bretter",
+    "moebel": [
+     {
+      "art": "bett",
+      "x": -0.9,
+      "d": 2.4
+     },
+     {
+      "art": "fass",
+      "x": 1.0,
+      "d": 2.6
+     }
+    ]
+   }
+  },
+  {
+   "id": "kueste_fischer_01",
+   "name": "Fischerhütte (Küste)",
+   "koerper": [
+    {
+     "id": "haupt",
+     "x": -2.0,
+     "d": 0,
+     "b": 4,
+     "t": 3,
+     "h": 2.1,
+     "wand": "putz",
+     "betretbar": true,
+     "dach": {
+      "form": "pult",
+      "hoehe": 1.3,
+      "first": "x",
+      "ueber": 0.5,
+      "deckung": "schiefer",
+      "farbe": [
+       58,
+       72,
+       90
+      ]
+     }
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0.5,
+     "b": 1,
+     "h": 1.85,
+     "art": "einfach"
+    }
+   ],
+   "fenster": [
+    {
+     "wand": "sued",
+     "z": 1.0,
+     "b": 0.7,
+     "h": 0.6,
+     "art": "kreuz",
+     "x": -0.9,
+     "laeden": true
+    }
+   ],
+   "zubehoer": [
+    {
+     "art": "vordach",
+     "x0": 0.2,
+     "x1": 1.8,
+     "tiefe": 0.9,
+     "z": 1.95,
+     "deckung": "schiefer",
+     "farbe": [
+      58,
+      72,
+      90
+     ]
+    },
+    {
+     "art": "kraeuter",
+     "x0": -1.7,
+     "x1": -0.2,
+     "anzahl": 4
+    }
+   ],
+   "innen": {
+    "boden": "bretter",
+    "moebel": [
+     {
+      "art": "bett",
+      "x": -1.0,
+      "d": 2.2
+     },
+     {
+      "art": "fass",
+      "x": 1.2,
+      "d": 2.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "kueste_kate_02",
+   "name": "Küstenkate",
+   "koerper": [
+    {
+     "id": "haupt",
+     "x": -2.0,
+     "d": 0,
+     "b": 4,
+     "t": 3,
+     "h": 2.1,
+     "wand": "putz",
+     "betretbar": true,
+     "dach": {
+      "form": "walm",
+      "hoehe": 1.9,
+      "first": "x",
+      "ueber": 0.55,
+      "deckung": "schiefer",
+      "farbe": [
+       58,
+       72,
+       90
+      ]
+     }
+    },
+    {
+     "id": "schuppen",
+     "x": 2.0,
+     "d": 0,
+     "b": 2,
+     "t": 3,
+     "h": 1.7,
+     "wand": "putz",
+     "betretbar": false,
+     "dach": {
+      "form": "pult",
+      "hoehe": 0.6,
+      "first": "x",
+      "ueber": 0.3,
+      "deckung": "schiefer",
+      "farbe": [
+       58,
+       72,
+       90
+      ]
+     }
+    }
+   ],
+   "tueren": [
+    {
+     "x": -0.5,
+     "b": 1,
+     "h": 1.85,
+     "art": "einfach"
+    }
+   ],
+   "fenster": [
+    {
+     "wand": "sued",
+     "z": 1.0,
+     "b": 0.7,
+     "h": 0.6,
+     "art": "kreuz",
+     "x": 1.0
+    }
+   ],
+   "zubehoer": [
+    {
+     "art": "kamin",
+     "x": 0.6,
+     "d": 2.0,
+     "b": 0.5
+    }
+   ],
+   "innen": {
+    "boden": "bretter",
+    "moebel": [
+     {
+      "art": "bett",
+      "x": 1.0,
+      "d": 2.3
+     },
+     {
+      "art": "fass",
+      "x": -1.3,
+      "d": 2.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "kueste_kraeuterhaus_01",
+   "name": "Kräuterhaus (Küste)",
+   "koerper": [
+    {
+     "id": "haupt",
+     "x": -2.0,
+     "d": 0,
+     "b": 4,
+     "t": 3,
+     "h": 2.45,
+     "wand": "putz",
+     "betretbar": true,
+     "dach": {
+      "form": "sattel",
+      "hoehe": 1.8,
+      "first": "x",
+      "ueber": 0.35,
+      "deckung": "schiefer",
+      "farbe": [
+       58,
+       72,
+       90
+      ]
+     }
+    },
+    {
+     "id": "erker",
+     "x": 2.0,
+     "d": 1,
+     "b": 2,
+     "t": 2,
+     "h": 2.0,
+     "wand": "putz",
+     "betretbar": false,
+     "dach": {
+      "form": "zelt",
+      "hoehe": 1.0,
+      "first": "x",
+      "ueber": 0.35,
+      "deckung": "schiefer",
+      "farbe": [
+       58,
+       72,
+       90
+      ]
+     }
+    }
+   ],
+   "tueren": [
+    {
+     "x": -0.5,
+     "b": 1,
+     "h": 1.85,
+     "art": "einfach"
+    }
+   ],
+   "fenster": [
+    {
+     "wand": "sued",
+     "z": 1.0,
+     "b": 0.8,
+     "h": 0.75,
+     "art": "kreuz",
+     "x": 0.8,
+     "laeden": true,
+     "blumen": true
+    },
+    {
+     "wand": "ost",
+     "z": 1.0,
+     "b": 0.6,
+     "h": 0.6,
+     "art": "rund",
+     "d": 1.5,
+     "koerper": "erker"
+    }
+   ],
+   "zubehoer": [
+    {
+     "art": "kraeuter",
+     "x0": -1.9,
+     "x1": 1.9,
+     "anzahl": 8
+    },
+    {
+     "art": "kamin",
+     "x": -1.2,
+     "d": 2.2
+    }
+   ],
+   "innen": {
+    "boden": "bretter",
+    "moebel": [
+     {
+      "art": "kessel",
+      "x": 0.9,
+      "d": 1.5
+     },
+     {
+      "art": "regal",
+      "x": -0.6,
+      "d": 2.4
+     },
+     {
+      "art": "tisch",
+      "x": -1.2,
+      "d": 1.3
+     }
+    ]
+   }
   }
  ]
 }
