@@ -171,4 +171,7 @@ def main(ort):
     print(f'{ort}: {len(haeuser)} Häuser gestellt, {verlegt} Objekte mitgewandert, {weg_n} Bäume/Kleinteile im Weg entfernt, {n_sp} Punkte in spiel.json, {n_txt} Koordinaten in Texten, {n_js} in JSON')
 
 if __name__ == '__main__':
+    if '--plaene' in sys.argv:      # zusätzliche Pläne aus einer JSON-Datei (hoefe_ordnen.py)
+        for k, v in json.load(open(sys.argv[sys.argv.index('--plaene') + 1])).items():
+            v['haeuser'] = {i: tuple(q) for i, q in v['haeuser'].items()}; v['wege'] = [tuple(q) for q in v['wege']]; PLAENE[k] = v
     main(sys.argv[1])
