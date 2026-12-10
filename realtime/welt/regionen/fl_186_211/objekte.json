@@ -370,11 +370,7 @@
  {"id":"bl_busch_448","objekt":"stil_busch_02","x":316.5,"y":417.5},
  {"id":"bl_busch_449","objekt":"stil_busch_01","x":309.5,"y":416.5},
  {"id":"bl_busch_450","objekt":"stil_busch_01","x":317,"y":409.5},
- {"id":"bl_eiche_451","objekt":"stil_eiche_01","x":273.5,"y":70.5,"s":1.04,"spiegeln":true},
- {"id":"bl_eiche_452","objekt":"stil_eiche_01","x":268.5,"y":67.5,"s":1.2},
- {"id":"bl_busch_453","objekt":"stil_busch_01","x":268,"y":66.5},
  {"id":"bl_busch_454","objekt":"stil_busch_01","x":268.5,"y":63.5},
- {"id":"bl_busch_455","objekt":"stil_busch_01","x":268.5,"y":68.5},
  {"id":"bl_eiche_456","objekt":"stil_eiche_02","x":385.5,"y":48.5,"s":0.98},
  {"id":"bl_linde_457","objekt":"stil_linde_01","x":383.5,"y":44.5,"s":1.15},
  {"id":"bl_eiche_458","objekt":"stil_eiche_01","x":391.5,"y":38.5,"s":1.16},
@@ -1801,5 +1797,9 @@
  {"id":"eg_langhaus","objekt":"kueste_haus_03","x":471.5,"y":246},
  {"id":"eg_kapitaenshaus","objekt":"kueste_kapitaenshaus_01","x":467,"y":262},
  {"id":"eg_kate_3","objekt":"kueste_kate_01","x":474,"y":262},
- {"id":"eg_brunnen","objekt":"dorf_brunnen_01","x":470,"y":251.35}
+ {"id":"eg_brunnen","objekt":"dorf_brunnen_01","x":470,"y":251.35},
+ {"id":"lh_haus","objekt":"kueste_kapitaenshaus_01","x":262,"y":72},
+ {"id":"lh_scheune","objekt":"dorf_scheune_holz_01","x":270,"y":72},
+ {"id":"lh_schuppen","objekt":"dorf_schuppen_holz_01","x":276.5,"y":72},
+ {"id":"lh_brunnen","objekt":"dorf_brunnen_01","x":267,"y":77.35}
 ]

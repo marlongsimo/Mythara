@@ -141,4 +141,35 @@ PLAENE = {
   ],
   'wege': [(28, 43, 55, 44, 'e'), (24, 53, 55, 54, 'e'), (54, 43, 55, 54, 'e')],
  },
+ # Lücken der Grünen Küste (Julian 10.12.): Fischerdorf südlich von Kielmund, je ein Gehöft am Nordrand (Lichtung) und am Ostrand.
+ 'sandhaken': {
+  'region': 'fl_201_225', 'wege_nur_auf': '.,fvg', 'schwelle': 'e', 'haeuser': {},
+  'neu': [
+   {'id': 'sh_kate_1', 'objekt': 'kueste_kate_01', 'x': 34, 'y': 341}, {'id': 'sh_haus_1', 'objekt': 'kueste_haus_02', 'x': 40, 'y': 341},
+   {'id': 'sh_scheune', 'objekt': 'dorf_scheune_holz_01', 'x': 47, 'y': 341},
+   {'id': 'sh_kapitaenshaus', 'objekt': 'kueste_kapitaenshaus_01', 'x': 34, 'y': 350}, {'id': 'sh_kate_2', 'objekt': 'kueste_kate_01', 'x': 41, 'y': 350},
+   {'id': 'sh_haus_2', 'objekt': 'kueste_haus_02', 'x': 47, 'y': 350},
+   {'id': 'sh_kate_3', 'objekt': 'kueste_kate_01', 'x': 33, 'y': 359}, {'id': 'sh_langhaus', 'objekt': 'kueste_haus_03', 'x': 40.5, 'y': 359},
+   {'id': 'sh_fischer', 'objekt': 'moor_fischer_01', 'x': 49, 'y': 359},
+   {'id': 'sh_brunnen', 'objekt': 'dorf_brunnen_01', 'x': 38, 'y': 355.5}, {'id': 'sh_netze', 'objekt': 'kueste_netze', 'x': 45, 'y': 364}, {'id': 'sh_boot', 'objekt': 'kueste_ruderboot', 'x': 27, 'y': 363},
+  ],
+  'wege': [(29, 342, 52, 343, 'e'), (29, 351, 52, 352, 'e'), (29, 360, 52, 361, 'e'), (51, 342, 52, 361, 'e'), (29, 342, 30, 361, 'e'),
+           (72, 177, 73, 343, 'e'), (52, 342, 73, 343, 'e'), (43, 212, 73, 213, 'e')],   # Küstenweg: vom Weg vor Kielmunds Osttor nach Süden ins Dorf, Hofweg angebunden
+ },
+ 'lichtungshof': {
+  'region': 'fl_186_211', 'wege_nur_auf': '.,fv', 'schwelle': 'e', 'haeuser': {},
+  'neu': [
+   {'id': 'lh_haus', 'objekt': 'kueste_kapitaenshaus_01', 'x': 262, 'y': 72}, {'id': 'lh_scheune', 'objekt': 'dorf_scheune_holz_01', 'x': 270, 'y': 72},
+   {'id': 'lh_schuppen', 'objekt': 'dorf_schuppen_holz_01', 'x': 276.5, 'y': 72}, {'id': 'lh_brunnen', 'objekt': 'dorf_brunnen_01', 'x': 267, 'y': 77.5},
+  ],
+  'wege': [(258, 73, 279, 74, 'e')],
+ },
+ 'osterhof': {
+  'region': 'fl_201_211', 'wege_nur_auf': '.,fv', 'schwelle': 'e', 'haeuser': {},
+  'neu': [
+   {'id': 'oh_haus', 'objekt': 'kueste_kapitaenshaus_01', 'x': 140, 'y': 334}, {'id': 'oh_scheune', 'objekt': 'dorf_scheune_holz_01', 'x': 148, 'y': 334},
+   {'id': 'oh_schuppen', 'objekt': 'dorf_schuppen_holz_01', 'x': 154.5, 'y': 334}, {'id': 'oh_brunnen', 'objekt': 'dorf_brunnen_01', 'x': 145, 'y': 339.5},
+  ],
+  'wege': [(39, 335, 157, 336, 'e')],   # Hofweg von der Landstraße
+ },
 }

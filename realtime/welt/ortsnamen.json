@@ -4982,6 +4982,24 @@
    "art": "Gehöft",
    "x": 6674.0,
    "y": 6700.0
+  },
+  {
+   "name": "Sandhaken",
+   "art": "Dorf",
+   "x": 6473.0,
+   "y": 7551.0
+  },
+  {
+   "name": "Lichtungshof",
+   "art": "Gehöft",
+   "x": 6220.0,
+   "y": 6826.0
+  },
+  {
+   "name": "Osterhof",
+   "art": "Gehöft",
+   "x": 6578.0,
+   "y": 7088.0
   }
  ]
 }

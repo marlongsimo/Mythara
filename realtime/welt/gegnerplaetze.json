@@ -23178,8 +23178,8 @@
    "id": "gp_fl_186_211_1543",
    "region": "fl_186_211",
    "land": "Süden",
-   "x": 6212.5,
-   "y": 6816.5,
+   "x": 6240.5,
+   "y": 6812.5,
    "gegner": [
     "wegelagerer"
    ],
@@ -27769,7 +27769,7 @@
    "region": "fl_201_211",
    "land": "Die Glutsande",
    "x": 6493.5,
-   "y": 7081.5,
+   "y": 7073.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -27784,7 +27784,7 @@
    "region": "fl_201_211",
    "land": "Die Glutsande",
    "x": 6532.5,
-   "y": 7088.5,
+   "y": 7073.5,
    "gegner": [
     "mangrovenlurch"
    ],
@@ -27798,7 +27798,7 @@
    "id": "gp_fl_201_211_1851",
    "region": "fl_201_211",
    "land": "Die Glutsande",
-   "x": 6572.5,
+   "x": 6604.5,
    "y": 7087.5,
    "gegner": [
     "hochlandwidder"
@@ -31968,7 +31968,7 @@
    "id": "gp_fl_201_225_2129",
    "region": "fl_201_225",
    "land": "Die Glutsande",
-   "x": 6512.5,
+   "x": 6519.5,
    "y": 7394.5,
    "gegner": [
     "hochlandwidder"
@@ -33093,7 +33093,7 @@
    "id": "gp_fl_201_225_2204",
    "region": "fl_201_225",
    "land": "Die Glutsande",
-   "x": 6512.5,
+   "x": 6519.5,
    "y": 7462.5,
    "gegner": [
     "steppenwolf"
@@ -34219,7 +34219,7 @@
    "region": "fl_201_225",
    "land": "Die Glutsande",
    "x": 6472.5,
-   "y": 7530.5,
+   "y": 7518.5,
    "gegner": [
     "splitterreiher"
    ],
@@ -34233,7 +34233,7 @@
    "id": "gp_fl_201_225_2280",
    "region": "fl_201_225",
    "land": "Die Glutsande",
-   "x": 6512.5,
+   "x": 6519.5,
    "y": 7530.5,
    "gegner": [
     "hochlandwidder"
@@ -34755,25 +34755,10 @@
    "quelle": "vorhanden (Systeme)"
   },
   {
-   "id": "gp_fl_201_225_2315",
-   "region": "fl_201_225",
-   "land": "Die Glutsande",
-   "x": 6452.5,
-   "y": 7563.5,
-   "gegner": [
-    "klippenadler"
-   ],
-   "modell": "klippenadler",
-   "anzahl": 1,
-   "stufe": 56,
-   "gelaende": "küste",
-   "quelle": "vorhanden (Systeme)"
-  },
-  {
    "id": "gp_fl_201_225_2316",
    "region": "fl_201_225",
    "land": "Die Glutsande",
-   "x": 6482.5,
+   "x": 6519.5,
    "y": 7556.5,
    "gegner": [
     "hochlandwidder"
@@ -48109,7 +48094,7 @@
    "region": "fl_201_211",
    "land": "Die Glutsande",
    "x": 6510.5,
-   "y": 7098.5,
+   "y": 7102.5,
    "gegner": [
     "splitterreiher"
    ],
@@ -64241,6 +64226,24 @@
    "y": 6700.0,
    "r": 18,
    "grund": "Gehöft Furthof"
+  },
+  {
+   "x": 6473.0,
+   "y": 7551.0,
+   "r": 30,
+   "grund": "Dorf Sandhaken"
+  },
+  {
+   "x": 6220.0,
+   "y": 6826.0,
+   "r": 18,
+   "grund": "Gehöft Lichtungshof"
+  },
+  {
+   "x": 6578.0,
+   "y": 7088.0,
+   "r": 18,
+   "grund": "Gehöft Osterhof"
   },
   {
    "grund": "Questorte/Lesestellen (r 6), Bedienstellen (r 8), Trödler (r 6)",
