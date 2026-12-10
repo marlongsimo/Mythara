@@ -56,6 +56,8 @@ export const WERKSTAETTEN: Werkstatt[] = [
   { id: "amboss", station: "amboss", x: STATIONEN.amboss.x, y: STATIONEN.amboss.y, ort: "waldmark" },
   { id: "werkbank_osthof", station: "werkbank", x: 6530.5, y: 6426.5, ort: "osthof" },
   { id: "schneidertisch_osthof", station: "schneidertisch", x: STATIONEN.schneidertisch.x, y: STATIONEN.schneidertisch.y, ort: "osthof" },
+  /* Stofftisch in der Waldmark (Nutzer 10.12.): in der Hütte im Südwesten; Werkbank und Schneidertisch stehen immer in einem Haus und nie im selben */
+  { id: "schneidertisch_waldmark", station: "schneidertisch", x: 6425, y: 6442, ort: "waldmark" },
   { id: "bindestein_linde", station: "bindestein", x: STATIONEN.bindestein.x, y: STATIONEN.bindestein.y, ort: "weidenhain", schalter: "bindestein_linde",
     gesperrt: "Ein glatter Stein zwischen den Wurzeln der Linde. Agnes weiß, was es mit ihm auf sich hat." },
   /* Phase 5 (#80): zweiter Bindestein am Obelisk auf dem Friedhof im Nordwald (Welt: ort_p5_bindestein_obelisk) – nutzbar nach A2 „Das Wappen mit dem Turm“ (Schalter bindestein_obelisk) */
