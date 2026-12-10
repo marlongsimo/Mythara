@@ -195,4 +195,30 @@ PLAENE = {
            (247, 204, 248, 230, 'p'), (222, 229, 248, 230, 'p'),
            (203, 179, 239, 180, 'p'), (242, 181, 291, 182, 'p'), (208, 213, 224, 214, 'p'), (218, 213, 219, 223, 'p'), (203, 223, 246, 224, 'p'), (249, 207, 291, 208, 'p'), (249, 223, 297, 224, 'p')],
  },
+ # Sandmeer, Lücken füllen (Nutzer 10.12.): Oasendorf Dünenrast südwestlich von Glutbrunn mit Straße nach Osten, dazu zwei Gehöfte.
+ 'duenenrast': {
+  'region': 'fl_201_211', 'wege_nur_auf': 'uy.,vgl', 'schwelle': 'e', 'haeuser': {},
+  'neu': [
+   {'id': 'dr_kate_1', 'objekt': 'wueste_kate_01', 'x': 354, 'y': 303}, {'id': 'dr_haus_1', 'objekt': 'wueste_haus_02', 'x': 360, 'y': 303}, {'id': 'dr_scheune', 'objekt': 'wueste_scheune_01', 'x': 367, 'y': 303},
+   {'id': 'dr_haendler', 'objekt': 'wueste_haendlerhaus_01', 'x': 354, 'y': 312}, {'id': 'dr_kate_2', 'objekt': 'wueste_kate_01', 'x': 361, 'y': 312}, {'id': 'dr_haus_2', 'objekt': 'wueste_haus_02', 'x': 367, 'y': 312},
+   {'id': 'dr_kate_3', 'objekt': 'wueste_kate_01', 'x': 353, 'y': 321}, {'id': 'dr_langhaus', 'objekt': 'wueste_langhaus_01', 'x': 360.5, 'y': 321}, {'id': 'dr_haus_3', 'objekt': 'wueste_haus_02', 'x': 368, 'y': 321},
+   {'id': 'dr_brunnen', 'objekt': 'dorf_brunnen_01', 'x': 358, 'y': 317.5},
+  ],
+  'wege': [(379, 302, 389, 310, 's'), (380, 303, 388, 309, 'w'),
+           (349, 304, 372, 305, 'e'), (349, 313, 372, 314, 'e'), (349, 322, 372, 323, 'e'), (371, 304, 372, 323, 'e'), (349, 304, 350, 323, 'e'),
+           (373, 313, 479, 314, 'e')],
+ },
+ 'duenenrast_strasse': {'region': 'fl_216_211', 'wege_nur_auf': 'uy.,vgl', 'schwelle': 'e', 'haeuser': {}, 'neu': [], 'wege': [(0, 313, 150, 314, 'e')]},
+ 'seehof': {
+  'region': 'fl_216_198', 'wege_nur_auf': 'uy.,vgs', 'schwelle': 'e', 'haeuser': {},
+  'neu': [{'id': 'sh2_haus', 'objekt': 'wueste_haendlerhaus_01', 'x': 185, 'y': 247}, {'id': 'sh2_scheune', 'objekt': 'wueste_scheune_01', 'x': 193, 'y': 247},
+          {'id': 'sh2_schuppen', 'objekt': 'wueste_schuppen_01', 'x': 199.5, 'y': 247}, {'id': 'sh2_brunnen', 'objekt': 'dorf_brunnen_01', 'x': 190, 'y': 252.5}],
+  'wege': [(181, 248, 202, 249, 'e'), (197, 250, 198, 319, 'e'), (197, 318, 229, 319, 'e'), (228, 318, 229, 374, 'e')],
+ },
+ 'sandhof': {
+  'region': 'fl_216_211', 'wege_nur_auf': 'uy.,vg', 'schwelle': 'e', 'haeuser': {},
+  'neu': [{'id': 'sdh_haus', 'objekt': 'wueste_haendlerhaus_01', 'x': 441, 'y': 161}, {'id': 'sdh_scheune', 'objekt': 'wueste_scheune_01', 'x': 449, 'y': 161},
+          {'id': 'sdh_schuppen', 'objekt': 'wueste_schuppen_01', 'x': 455.5, 'y': 161}, {'id': 'sdh_brunnen', 'objekt': 'dorf_brunnen_01', 'x': 446, 'y': 166.5}],
+  'wege': [(437, 162, 458, 163, 'e'), (443, 29, 444, 161, 'e')],
+ },
 }

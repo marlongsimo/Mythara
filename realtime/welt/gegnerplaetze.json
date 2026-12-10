@@ -20073,8 +20073,8 @@
    "id": "gp_fl_216_198_1336",
    "region": "fl_216_198",
    "land": "Die Glutsande",
-   "x": 7112.5,
-   "y": 6578.5,
+   "x": 7121.5,
+   "y": 6574.5,
    "gegner": [
     "glutskorpion"
    ],
@@ -25368,8 +25368,8 @@
    "id": "gp_fl_216_211_1689",
    "region": "fl_216_211",
    "land": "Die Glutsande",
-   "x": 7352.5,
-   "y": 6918.5,
+   "x": 7342.5,
+   "y": 6926.5,
    "gegner": [
     "ockerhyaene"
    ],
@@ -27348,8 +27348,8 @@
    "id": "gp_fl_201_211_1821",
    "region": "fl_201_211",
    "land": "Die Glutsande",
-   "x": 6792.5,
-   "y": 7054.5,
+   "x": 6793.5,
+   "y": 7034.5,
    "gegner": [
     "karawanenraeuber"
    ],
@@ -64251,6 +64251,24 @@
   },
   {
    "grund": "Wasser, Fels und Gebirge (nicht begehbar), Inselchen unter 400 Feldern, Untergrund (Dungeons mit eigenen Gegnern)"
+  },
+  {
+   "x": 6792.0,
+   "y": 7065.0,
+   "r": 28,
+   "grund": "Dorf Dünenrast"
+  },
+  {
+   "x": 7102.0,
+   "y": 6583.0,
+   "r": 18,
+   "grund": "Gehöft Seehof"
+  },
+  {
+   "x": 7359.0,
+   "y": 6913.0,
+   "r": 18,
+   "grund": "Gehöft Sandhof"
   }
  ]
 }
