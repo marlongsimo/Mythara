@@ -1,7 +1,9 @@
 # Welt-Leitfaden
 
 Gegenstück zum [Stil-Leitfaden](../stil/STILLEITFADEN.md): der Stil-Leitfaden sagt, **wie** etwas aussieht, der Welt-Leitfaden sagt, **wo und in welcher Ordnung** es steht. Ziel: Die Welt wirkt gebaut und geplant, nicht zusammengewürfelt.
-Stand 10.12.2026 · Rolle Welt · Entwurf zur Freigabe durch Julian. Zuerst nur Leitfaden und Bestandsaufnahme, es wird nichts umgebaut.
+Stand 10.12.2026 (2. Fassung, nach Julians Vorbildbildern: eine dichte Weltkarte, zwei Städte, zwei Dörfer) · Rolle Welt · Entwurf zur Freigabe. Zuerst nur Leitfaden und Bestandsaufnahme, es wird nichts umgebaut.
+
+**Die drei Leitsätze:** 1. Kurze Wege: alle 1–1½ Minuten Laufen kommt ein Ort mit Nutzen. 2. Jeder Ort hat einen klaren Aufbau (Tor → Hauptstraße → Platz → Wahrzeichen). 3. Wege sind gebündelt: wenige Stämme mit Abzweigen statt vieler Einzelwege.
 
 ## 1. Bau-Set je Region
 
@@ -27,22 +29,59 @@ Verbindlich: pro Gebiet nur Familien der eigenen Region plus gemeinsame Bauteile
 | Nebenweg | gestampfte Erde (`e`) | 2–3 Felder | Dörfer, Höfe, Rastplätze | Wegweiser an Gabelungen |
 | Pfad | Trampelpfad (`k`) | 1–2 Felder | Lager, Sammelstellen, Orte in der Natur | endet an einem Ort, nie im Nichts |
 
-Ordnungsregeln:
-- **Richtung:** Wege laufen in N/O/S/W-Abschnitten mit sauberen Knicken; Diagonalen nur als kurze Übergänge (heute sind im Mittel 32 % der Wegschritte schräg, Ziel unter 15 %).
-- **Wenige Wege, klare Kreuzungen:** Verbindungen bündeln statt parallel führen; Kreuzungen rechtwinklig, mit Wegweiser. Gabelungen nur an Stellen, wo Rang oder Ziel wechselt.
+Ordnungsregeln (Julian, 10.12.: Wege dürfen quer und geschwungen laufen, sie sollen nur nicht chaotisch und wahllos wirken):
+- **Bündeln:** Je Region ein Stamm (Hauptstraße), von dem Nebenwege abzweigen, von denen Pfade abzweigen. Kein Weg läuft näher als 40 Felder parallel zu einem anderen, dann werden sie zusammengelegt.
+- **Jeder Weg hat ein Ziel:** Er beginnt an einem Tor oder einer Kreuzung und endet an einem Ort (Siedlung, Lager, Sammelstelle, Wahrzeichen). Keine Stummel, keine Schleifen ohne Grund.
+- **Ruhiger Verlauf:** lange, sanfte Bögen oder gerade Stücke; kein Zickzack. Schräg ist erlaubt, wenn der Weg damit direkt aufs Ziel zuläuft oder dem Gelände folgt (Fluss, Hang, Küste).
+- **Klare Kreuzungen:** höchstens 4 Arme, mit Wegweiser; lieber eine Kreuzung als zwei Gabelungen kurz hintereinander.
 - **Wege enden an Toren:** Jede Siedlung mit Mauer oder Zaun hat Tore genau dort, wo Wege ankommen; kein Weg endet an der Mauer, keiner läuft durch ein Haus.
 - Brücken und Rampen schließen bündig an den Weg an (Höhe und Breite).
 
-## 3. Siedlungsgrößen
+Messgrößen statt „schräg": Wegfelder je Region (weniger ist besser), Zahl der Stummel und Fast-Parallelen, Anteil der Wege, die an einem Ort enden.
 
-| Art | Größe | Mindestausstattung | Umland |
+## 3. Siedlungen: Größe und Aufbau
+
+Maße aus den vier Vorbildbildern (Lauftempo dort und bei uns praktisch gleich, rund 3,3 Felder je Sekunde, deshalb sind Felder direkt vergleichbar):
+
+| Vorbild | Fläche | Gebäude | Aufbau |
 |---|---|---|---|
-| Stadt | ab 120×120 Felder | zusammenhängende Mauer mit mindestens 2 Toren, Bank, Händler, Handwerk (Werkbank und Stofftisch in **verschiedenen** Häusern), Wegstein, Marktplatz | Felder, Weiden, Hafen oder Mine je nach Region |
-| Dorf | 50–90 Felder | Zaun oder Hecke, Brunnen, Wirtshaus, ein Händler, 8–20 Häuser | Felder und Weiden |
-| Weiler | 20–40 Felder | 3–7 Häuser, Brunnen oder Wegschrein | Gärten, Weide |
-| Einzelhof | 10–20 Felder | Haupthaus, Scheune, Zaun | Acker |
+| Stadt A (Mauerstadt mit Wasserburg) | ca. 130×100 | ca. 30 | Mauerring mit 3 Toren, Burg mit Graben nimmt ein Viertel ein, Park, zwei Plätze, Bank an jedem Platz, Mine direkt in der Stadt |
+| Stadt B (Handelsstadt mit Palast) | ca. 130×120 | ca. 45 | Straßenkreuz N–S und O–W trifft sich auf dem Marktplatz, Palast am Nordende der Achse, Läden rund um den Platz, Marktrund vor dem Westtor |
+| Dorf A (Hafendorf im Norden) | ca. 80×80 | ca. 18 | kein Mauerring, eine Dorfstraße vom Südeingang zum Wasser, Langhalle in der Mitte, 3 Stege, Mine am Rand |
+| Dorf B (Dorf an der Burg) | ca. 90×60 | ca. 10 + Burg | eine Durchgangsstraße, Häuser beidseits, Burg als Nachbar, Flachsfeld und Bienenstöcke direkt am Dorfrand |
 
-Regel für Stationen (Werkbank, Stofftisch, Esse, Amboss, Herd, Kessel): immer in einem Haus, nie Werkbank und Stofftisch im selben. Die Mauer umschließt die **ganze** Ortschaft als geschlossener Ring; Zaun und Mauer enden aufeinander und passen an Brücken bündig an.
+Daraus unsere Regeln:
+
+| Art | Fläche | Gebäude | Pflicht | Aufbau |
+|---|---|---|---|---|
+| Stadt | 110–140 Felder | 30–45 | Mauerring mit 2–4 Toren, Marktplatz mit Brunnen, Bank, 4+ Läden, alle Stationen, Wegstein, ein Wahrzeichen | Hauptstraßen von den Toren treffen sich am Platz; Wahrzeichen (Burg, Halle, Tempel) am Ende einer Achse; Häuser in Blöcken mit der Tür zur Straße; ein Grünraum |
+| Dorf | 70–90 Felder | 10–20 | Brunnen oder Dorfplatz, Wirtshaus, ein Händler, Bankkiste, eine Besonderheit (Steg, Mühle, Halle) | eine Dorfstraße mit Aufweitung als Platz; kein Mauerring, höchstens Zaun oder Hecke |
+| Weiler | 30–40 Felder | 3–7 | Brunnen oder Wegschrein | Häuser um einen Hof |
+| Einzelhof | 15–25 Felder | 1–3 | Haupthaus, Scheune, Zaun | Acker direkt am Hof |
+
+Weitere Regeln:
+- **Nutzen am Ortsrand:** Jeder Ort hat direkt vor dem Tor oder am Dorfrand ein bis zwei Sammelstellen (Feld, Mine, Fischgrund, Waldstück), wie in den Vorbildern. Baumfäll- und Bergbauorte liegen außerhalb der Mauer.
+- **Kurze Wege im Ort:** Bank, Händler und Stationen höchstens 40 Felder voneinander.
+- **Stationen** (Werkbank, Stofftisch, Esse, Amboss, Herd, Kessel) immer in einem Haus; Werkbank und Stofftisch nie im selben Haus.
+- **Mauer** umschließt die ganze Ortschaft als geschlossener Ring, folgt der Form der Stadt (Knicke erlaubt), Enden schließen aufeinander und an Brücken bündig an.
+- Häuser stehen zur Straße ausgerichtet, nicht gestreut; zwischen Häusern Gassen von 2–3 Feldern, keine Restflächen.
+
+## 3a. Dichte: wie weit man läuft
+
+Vorbild-Weltkarte: Orte liegen dicht an dicht, von einer Siedlung zur nächsten sind es rund 120–250 Felder (40–75 Sekunden), dazwischen liegt immer etwas (Hof, Mine, Lager, Ruine). Leere Fläche gibt es fast nur als Wasser.
+
+Unsere Zielwerte:
+
+| Abstand | Ziel | Heute |
+|---|---|---|
+| Siedlung → nächste Siedlung | 150–250 Felder | Mittel 231, aber Glutbrunn 307, Steinhag 322, Rotlehm und Rotbucht 376 |
+| Stadt → nächste Stadt | 250–400 Felder | 308 bis 811 (am weitesten: Rotbucht) |
+| beliebiger Punkt an Land → nächste Siedlung | höchstens 300 Felder (1½ min) | 38 % des Landes weiter als 250, 19 % weiter als 400, 7 % weiter als 650 |
+| beliebiger Punkt → nächster Inhalt (Lager, Sammelstelle, Ruine, Hof) | höchstens 60 Felder | Mittel 28, erfüllt |
+
+Befund: Kleine Inhalte sind dicht genug. Es fehlen **Siedlungen als Ankerpunkte** im Norden und Osten, und mehrere Städte sind für eine Stadt zu klein.
+
+![Lücken](leitfaden/luecken_karte.png)
 
 ## 4. Natur
 
@@ -73,7 +112,7 @@ Statt harter Kante eine Übergangszone von **16–32 Feldern**: Bodentyp mischt 
 
 # Bestandsaufnahme
 
-Gemessen an 51 Gebieten (Festland-Blöcke und Einzelgebiete). Kriterien: Bauarten-Mix je Gebiet (Stilmix), Baumstreuung (Clark-Evans), Anteil schräger Wegschritte, Wahrzeichen, Randhärte. Zahlen: `doku/welt/leitfaden/`-Skripte im Arbeitsordner, Rohdaten auf Wunsch.
+Gemessen an 51 Gebieten (Festland-Blöcke und Einzelgebiete). Kriterien: Bauarten-Mix je Gebiet (Stilmix), Baumstreuung (Clark-Evans), Anteil schräger Wegschritte (nur als Hinweis auf unruhige Wege, schräg allein ist kein Fehler), Wahrzeichen, Randhärte. Zahlen: `doku/welt/leitfaden/`-Skripte im Arbeitsordner, Rohdaten auf Wunsch.
 
 ![Karte](leitfaden/handlungsbedarf_karte.png)
 
@@ -102,19 +141,24 @@ Beispiele: Glutsande fl_201_225 mischt 53 Ocker-Gebäude mit Kielmund (26), Weid
 | Stadtvorlage Waldmark (organische Stadt, Zaunring, 2 Tore) | ![Vorlage](leitfaden/beispiel_stadtvorlage_waldmark.png) |
 | Mauer/Zaun um die ganze Ortschaft (Vorschau) | ![Zaun](leitfaden/beispiel_mauer_ortschaft.png) |
 
-# Plan
+# Überarbeitungsplan je Region
 
-Umbau Region für Region, **nach Freigabe und nach dem 14.12.**, nichts davon sichtbar vorher. Reihenfolge nach Sichtbarkeit für Spielende:
+Nach Freigabe und **nach dem 14.12.**, Region für Region. „Fehlt" heißt: bräuchten wir noch (Entscheidung Julian, Namen kommen dann in den KANON).
 
-| Schritt | Gebiet | Inhalt | Schätzung |
-|---|---|---|---|
-| 1 | Waldmark | Zaunring nach Skizze, Osttor und Weg, Stationen in Häuser (Werkbank/Stofftisch getrennt) | 1–2 Tage |
-| 2 | Weidenhain, Graufurt | Stadtvorlage und Mauer, Bauarten vereinheitlichen | je 1 Tag |
-| 3 | Startgebiet (Wälder, Osthof, Westmark) | Waldstücke gehäuft statt gestreut, Wege entzerren | 2 Tage |
-| 4 | Smaragdküste | Bauarten auf Kielmund/Küste, Wege, Hafenumland | 2–3 Tage |
-| 5 | Glutsande + Ockerlande | Ocker-Bauart durchziehen, Wege, Wahrzeichen | 3 Tage |
-| 6 | Hochlande + Frostkrone | Stein-Bauarten trennen, Passstraße, Wahrzeichen | 3 Tage |
-| 7 | Fahle Weiten | Moorbauart, Wege, Wahrzeichen | 2 Tage |
-| 8 | Übergangszonen | Ränder mischen | 2 Tage |
+| Region | Heute | Überarbeitung | Fehlt | Schätzung |
+|---|---|---|---|---|
+| Grenzland (Start) | Waldmark 21 Häuser, Graufurt 11, Weidenhain 35, Rabenmoor 9; Bäume gleichmäßig gestreut | Waldmark nach Skizze (Zaunring, 2 Tore, Platz, Stationen in Häusern) und auf rund 30 Häuser; Graufurt auf Stadtgröße mit Straßenkreuz und Platz; Weidenhain ist für ein Dorf groß genug, Dorfstraße ordnen; Wälder zu Waldstücken | Wahrzeichen Waldmark (Halle am Platz), Graufurt +15–20 Häuser | 4–5 Tage |
+| Smaragdküste | Kielmund und Lehmfurt nur 81 Felder auseinander, 5–8 Bauarten gemischt | Lehmfurt als Vorstadt von Kielmund führen oder klar trennen; Küstenbauart durchziehen; Küstenstraße als Stamm, Dörfer als Abzweige | Pfahlhäuser, Bootsschuppen (Modelle) | 3 Tage |
+| Fahle Weiten | 4 Dörfer, keine Stadt, gut verteilt; 3–5 Bauarten | Moorbauart durchziehen; ein Stammweg Hügelgrund–Kohlstatt–Heidrast–Grauwacht | Wahrzeichen (Nebelwarte); Heidrast (19 Häuser) könnte Marktort werden | 2 Tage |
+| Frostkrone | 52 % des Landes weiter als 400 Felder von einer Siedlung; 6 Bauarten in Grauwacht | Stein-Bauart; Grauwacht ordnen (Straßenkreuz, Platz) | **2 Dörfer im Norden** (Küste und Schneegrenze), Wahrzeichen | 3–4 Tage |
+| Hochlande | Steinhag groß (um 90 Häuser im Umkreis), sonst nichts: 56 % des Landes weiter als 400 Felder | Steinhag in Viertel gliedern; Passstraße nach Osten als Stamm | **2–3 Dörfer im Osten und Nordosten**, Passburg als Wahrzeichen | 4 Tage |
+| Drachenarm | ganz leer (kein Ort, 100 % Lücke) | erst Konzept | **1 Hafendorf + 1 Weiler**, oder bewusst Wildnis lassen | 3 Tage, nach Entscheidung |
+| Glutsande | Glutbrunn nur 12 Häuser, 307 Felder bis zum nächsten Dorf; bis 8 Bauarten | Glutbrunn auf Stadtgröße (Platz mit Brunnen, Basar); Ocker-Bauart; Karawanenstraße als Stamm | **1 Dorf zwischen Glutbrunn und Graufurt**, 1 zwischen Glutbrunn und Rotlehm; Basar-Stand, Zisterne (Modelle) | 4 Tage |
+| Ockerlande | Rotbucht 18 Häuser, Dörfer mit 5–10 Häusern in einer Reihe; Süden und Ostinsel leer | Dörfer von der Häuserzeile zum Dorf mit Platz; Rotbucht auf Stadtgröße mit Hafen | **1 Dorf im Süden, 1 auf der Ostinsel**; Wahrzeichen (Brunnenturm) | 4 Tage |
+| Übergänge | Boden meist weich, Bau- und Baumarten wechseln hart | Grenzorte (Zollhaus, Rasthaus) an den Stammwegen, Mischzonen 16–32 Felder | 2–3 Grenzorte | 2 Tage |
 
-Zusätzlich offene Punkte: neue Modelle laut Tabelle (Figuren), ein Test „Werkbank und Stofftisch nie im selben Haus", Wege-Test (Anteil schräg, Enden an Toren).
+Summe: rund 10 neue kleine Siedlungen, 4 Städte auf Stadtgröße bringen (Waldmark, Graufurt, Glutbrunn, Rotbucht), Bauarten je Region bereinigen, Wege je Region zu Stamm und Abzweigen bündeln. Reihenfolge nach Sichtbarkeit: Grenzland → Smaragdküste → Glutsande → Fahle Weiten → Frostkrone → Hochlande → Ockerlande → Drachenarm → Übergänge. Gesamt grob 5–6 Wochen Weltarbeit, dazu Modelle von Figuren.
+
+Offene Entscheidungen für Julian: 1. Zielgröße „Stadt = 30–45 Häuser" so richtig? 2. Neue Dörfer im Norden und Osten ja oder nein (und Drachenarm besiedeln oder Wildnis)? 3. Lehmfurt als Vorstadt von Kielmund oder eigenes Dorf weiter weg?
+
+Dazu Tests: „Werkbank und Stofftisch nie im selben Haus", „Wege enden an Tor oder Ort", „keine Siedlung weiter als 300 Felder".
