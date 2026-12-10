@@ -10,7 +10,7 @@ Gebaut mit `fabrik/waelle.py`, Stil und Textur wie der Hofmauer-Baukasten (`stei
 - Bei geraden Kachelzahlen (`mauer_lang`, 2 Kacheln) liegt der Ursprung auf der Kachelgrenze.
 
 ## Steinteile
-Je Farbe ein Ordner: `grau/`, `sandstein/`, `dunkelstein/`, `lehm/`, `moosig/`.
+Je Farbe ein Ordner: `grau/`, `sandstein/`, `dunkelstein/`, `lehm/`, `moosig/`, dazu für die Regionen (10.12.): `kalkweiss/` (Küste, Schieferkappe), `hochland/` (Hochlande, Schieferkappe), `prachtstein/` (Blumeninsel, rote Kappe, goldener Bogen), `feldstein/` (Kahle Berge, Strohkappe). Texturen: `fabrik/assets/waelle_texturen/`.
 
 | Teil | Dreiecke | Kacheln | Inhalt |
 |---|---|---|---|
