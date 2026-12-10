@@ -26,8 +26,8 @@ export type WeltStation = "esse" | "amboss" | "werkbank" | "schneidertisch" | "b
 export type StationId = WeltStation | "hand";
 /** Werkstätten (Weltfelder; Esse und Amboss stehen in der Schmiede der Waldmark, die Werkbank im Osthof beim Kuhgehege) */
 export const STATIONEN: Record<WeltStation, { id: WeltStation; name: string; x: number; y: number; tun: string }> = {
-  esse: { id: "esse", name: "Esse", x: 6467.4, y: 6427.8, tun: "Schmelzen" },
-  amboss: { id: "amboss", name: "Amboss", x: 6470.4, y: 6427.6, tun: "Schmieden" },
+  esse: { id: "esse", name: "Esse", x: 6474.4, y: 6426.8, tun: "Schmelzen" },
+  amboss: { id: "amboss", name: "Amboss", x: 6477.4, y: 6426.6, tun: "Schmieden" },
   werkbank: { id: "werkbank", name: "Werkbank", x: 6530.5, y: 6426.5, /* die einzige Werkbank steht im Osthof (die in der Waldmark ist entfernt) */ tun: "Werken" },
   /* Schneiderei (Handwerkteilung 09.12.2026): Webstuhl mit Gerbrahmen, neben jeder Werkbank (Standort des Osthofs; die anderen in WERKSTAETTEN) */
   schneidertisch: { id: "schneidertisch", name: "Schneidertisch", x: 6533.5, y: 6426.5, tun: "Schneidern" },
@@ -57,7 +57,7 @@ export const WERKSTAETTEN: Werkstatt[] = [
   { id: "werkbank_osthof", station: "werkbank", x: 6530.5, y: 6426.5, ort: "osthof" },
   { id: "schneidertisch_osthof", station: "schneidertisch", x: STATIONEN.schneidertisch.x, y: STATIONEN.schneidertisch.y, ort: "osthof" },
   /* Stofftisch in der Waldmark (Nutzer 10.12.): in der Hütte im Südwesten; Werkbank und Schneidertisch stehen immer in einem Haus und nie im selben */
-  { id: "schneidertisch_waldmark", station: "schneidertisch", x: 6425, y: 6442, ort: "waldmark" },
+  { id: "schneidertisch_waldmark", station: "schneidertisch", x: 6434, y: 6447, ort: "waldmark" },
   { id: "bindestein_linde", station: "bindestein", x: STATIONEN.bindestein.x, y: STATIONEN.bindestein.y, ort: "weidenhain", schalter: "bindestein_linde",
     gesperrt: "Ein glatter Stein zwischen den Wurzeln der Linde. Agnes weiß, was es mit ihm auf sich hat." },
   /* Phase 5 (#80): zweiter Bindestein am Obelisk auf dem Friedhof im Nordwald (Welt: ort_p5_bindestein_obelisk) – nutzbar nach A2 „Das Wappen mit dem Turm“ (Schalter bindestein_obelisk) */

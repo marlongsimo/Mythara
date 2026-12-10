@@ -63,7 +63,7 @@ export const QUEST1: QuestDef = {
   geber: "jori", abgabe: "othmar",
   figuren: [
     { id: "jori", name: "Jori", modell: "npc.maedchen", x: 6452.5, y: 6444.5, blick: [0, -1], weit: 40, kommt: { region: "waldmark", wenn: { phase: ["neu"], angeboten: false, quest: { id: "ankerholm_gestrandet", phase: ["neu", "fertig"] } } } }, /* #190: nicht, solange die Insel-Quest läuft */
-    { id: "hagan", name: "Hagan Voss", modell: "npc.buergermeister_waldmark", x: 6438.5, y: 6423.5, blick: [0, 1], wandert: "npc.buergermeister_waldmark", weit: 9 },
+    { id: "hagan", name: "Hagan Voss", modell: "npc.buergermeister_waldmark", x: 6437.5, y: 6416.5, blick: [0, 1], wandert: "npc.buergermeister_waldmark", weit: 9 },
     { id: "fenna", name: "Fenna Ried", modell: "npc.marktfrau", x: 6534.5, y: 6438.5, blick: [0, 1] },
     /* vor der Straßensperre (Stämme ab 6648); mit Freigabe treten sie zur Seite */
     { id: "raban", name: "Wachtmann Raban", modell: "stadtwache3d", x: 6442.5, y: 6643.5, blick: [0, -1], beiseite: { wenn: { erledigt: ["durch"] }, dx: -3, dy: 0, blick: [0, 1] } },

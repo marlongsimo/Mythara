@@ -19,8 +19,8 @@ export const BANK_WEIT = 3.5;
 export interface Bankschalter { id: string; ort: "waldmark" | "weidenhain"; x: number; y: number; /** Name der Bank im Fenster */ bank?: string }
 /** Die Schalter (wo der Kunde steht) – gleich den Interaktionen in den Weltdaten */
 export const BANKSCHALTER: Bankschalter[] = [
-  { id: "bankschalter_links", ort: "waldmark", x: 6476.6, y: 6429.1 },
-  { id: "bankschalter_rechts", ort: "waldmark", x: 6479.4, y: 6429.1 },
+  { id: "bankschalter_links", ort: "waldmark", x: 6457.6, y: 6427.1 },
+  { id: "bankschalter_rechts", ort: "waldmark", x: 6460.4, y: 6427.1 },
   { id: "bankschalter", ort: "weidenhain", x: 6436.5, y: 6676.4 },
 ];
 /* #169 (Regel des Nutzers: jede etwas größere Stadt hat mindestens einen Bankschalter): die Bankgebäude der Welt (Bauplan waldmark_bank_01, ungedreht) in Graufurt,
@@ -50,8 +50,8 @@ export const istBankschalter = (id: string): boolean => BANKSCHALTER.some((b) =>
 export interface Bankier { id: string; name: string; titel: string; ort: "waldmark" | "weidenhain"; modell: string; x: number; y: number; blick: [number, number]; schalter: string; /** Name der Bank im Fenster (sonst nach ort) */ bank?: string }
 /** Die Bankmitarbeiter, je einer hinter jedem Schalter (Figuren-Fabrik: npc.bankmitarbeiter), Blick nach Süden zum Kunden */
 export const BANKIERS: Bankier[] = [
-  { id: "lorenz", name: "Lorenz Gülden", titel: "Bankmitarbeiter", ort: "waldmark", modell: "npc.bankmitarbeiter", x: 6476.6, y: 6427.3, blick: [0, 1], schalter: "bankschalter_links" },
-  { id: "edwin", name: "Edwin Pfennig", titel: "Bankmitarbeiter", ort: "waldmark", modell: "npc.bankmitarbeiter", x: 6479.4, y: 6427.3, blick: [0, 1], schalter: "bankschalter_rechts" },
+  { id: "lorenz", name: "Lorenz Gülden", titel: "Bankmitarbeiter", ort: "waldmark", modell: "npc.bankmitarbeiter", x: 6457.6, y: 6425.3, blick: [0, 1], schalter: "bankschalter_links" },
+  { id: "edwin", name: "Edwin Pfennig", titel: "Bankmitarbeiter", ort: "waldmark", modell: "npc.bankmitarbeiter", x: 6460.4, y: 6425.3, blick: [0, 1], schalter: "bankschalter_rechts" },
   { id: "mattis", name: "Mattis Schober", titel: "Bankmitarbeiter", ort: "weidenhain", modell: "npc.bankmitarbeiter", x: 6436.5, y: 6675.1, blick: [0, 1], schalter: "bankschalter" },
 ];
 /* #169: je Bankgebäude ein Bankier hinter dem Schalter (Steinhag: Greta Pfand stand bisher vor dem Gebäude, jetzt hinter dem Schalter) */
