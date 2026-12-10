@@ -32,7 +32,7 @@ const b = seite({ dauer: 14, x: F.x, z: F.y, gieren: 0.5, neigen: 0.5, abstand: 
     if (laeuft) held.setze("laufen"); else if (!werk.aktiv) { held.setze("ruhe"); held.blick(F.x - ort.x, F.y - ort.y); }
     b.stelle(held, ort.x, ort.y); b.blick = { x: F.x, z: F.y }; } });
 function kamera(b: Buehne) { const P = (x: number, y: number, z: number): [number, number, number] => [x, y, z];
-  const f: KPunkt[][] = [[{ t: 0, pos: P(F.x + 3.4, 1.7, F.y + 6.2), ziel: P(F.x - 1.4, 1.0, F.y + 1.6), fov: 50 }, { t: 2.6, pos: P(F.x + 3.0, 1.5, F.y + 4.8), ziel: P(F.x - 0.6, 1.0, F.y + 0.9), fov: 46 }],   /* Anlauf zum Feuer */
-    [{ t: 2.6, pos: P(F.x + 2.7, 1.4, F.y + 3.6), ziel: P(F.x - 0.4, 0.95, F.y + 0.7), fov: 42 }, { t: 14, pos: P(F.x + 1.8, 1.1, F.y + 3.0), ziel: P(F.x - 0.2, 0.9, F.y + 0.7), fov: 40 }]];   /* Kochen aus der Nähe */
+  const f: KPunkt[][] = [[{ t: 0, pos: P(F.x + 2.6, 1.8, F.y + 7.0), ziel: P(F.x - 1.0, 1.0, F.y + 1.6), fov: 58 }, { t: 2.6, pos: P(F.x + 1.6, 1.6, F.y + 5.4), ziel: P(F.x - 0.9, 1.0, F.y + 0.9), fov: 58 }],   /* Anlauf zum Feuer */
+    [{ t: 2.6, pos: P(F.x + 1.4, 1.5, F.y + 4.9), ziel: P(F.x - 0.9, 0.95, F.y + 0.7), fov: 56 }, { t: 14, pos: P(F.x + 0.6, 1.2, F.y + 4.2), ziel: P(F.x - 0.9, 0.9, F.y + 0.7), fov: 54 }]];   /* Kochen aus der Nähe */
   return kamerafahrt(b, f); }
 void b;
