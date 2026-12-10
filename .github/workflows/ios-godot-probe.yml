@@ -29,6 +29,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Xcode wählen
         run: |
           X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1); if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
@@ -47,8 +50,12 @@ jobs:
       - name: Daten und Modelle bauen
         working-directory: probe/godot
         run: |
-          python3 -m pip install --quiet pillow numpy
-          python3 bauen_daten.py
+          python -m pip install --quiet pillow numpy
+          python bauen_daten.py
+          python bauen_modern.py
+          python bauen_texturen.py
+          python bauen_klar_texturen.py
+          (cd haus && python props_klar.py . && python bauten_klar.py bauten && python kleinteile_klar.py kleinteile)
           "$GODOT" --headless --path . --import
       - name: Xcode-Projekt exportieren
         working-directory: probe/godot
