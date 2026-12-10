@@ -84,7 +84,6 @@ def stroh():
 def putz():
     alb = 0.9 + rauschen(6, 0.05, 15) + rauschen(30, 0.035, 16) + rauschen(160, 0.02, 17)
     riss = (np.abs(rauschen(9, 1.0, 18)) < 0.008) & (rauschen(3, 1.0, 23) > 0.35)
-    alb = np.where(riss, alb * 0.78, alb)
     return alb, alb - 0.9
 
 def rinde():

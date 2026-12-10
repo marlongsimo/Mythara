@@ -49,6 +49,7 @@ var stil_modern := true
 # Licht je Stil (Verhältnis Sonne : Umgebung wie live 2,9 : 1,1, damit Wände Licht- und Schattenseiten haben)
 var L := {"live": {"sonne": 4.6, "umg": 1.75, "sat": 0.82}, "modern": {"sonne": 1.95, "umg": 0.72, "sat": 0.95}}
 var stil_knopf: Button
+var neue_haeuser: Array = []
 var schatten_knopf: Button
 
 func _ready() -> void:
@@ -60,6 +61,11 @@ func _ready() -> void:
 	szene_obj.laden(self, Vector3(-6400, 0, -6400))
 	modern_obj = load("res://skripte/modern.gd").new()
 	modern_obj.bauen(self, umgebung, _h)
+	# Holzhaus der Waldmark (dorf_haus_holz_01) im OSRS-Stil, an der echten Stelle (Fuß 33,5 / 18, Höhe wie welt3d: hoehe(x, y - 0.5))
+	var haus: Node3D = load("res://haus/haus_holz_01_osrs.glb").instantiate()
+	haus.position = Vector3(33.5, _h(33.5, 17.5), 18.0)
+	add_child(haus)
+	neue_haeuser.append(haus)
 	_held_bauen()
 	_kamera_bauen()
 	_oberflaeche_bauen()
@@ -73,6 +79,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("dist="): dist = float(a.substr(5))
 		if a.begins_with("pitch="): pitch = float(a.substr(6))
+		if a.begins_with("yaw="): yaw = deg_to_rad(float(a.substr(4)))
+		if a.begins_with("held="): held["wurzel"].position = Vector3(float(a.substr(5).split(",")[0]), 0, float(a.substr(5).split(",")[1])); held["wurzel"].position.y = _h(held["wurzel"].position.x, held["wurzel"].position.z)
 		if a == "schatten": schatten_an = true; licht.shadow_enabled = true
 		if a == "ohneschatten": schatten_an = false; licht.shadow_enabled = false
 		if a.begins_with("sd="): licht.directional_shadow_max_distance = float(a.substr(3))
@@ -160,6 +168,10 @@ func _stil_setzen(modern: bool) -> void:
 		(mi as MeshInstance3D).material_override = modern_obj.boden_mat if modern else null
 	modern_obj.gras_knoten.visible = modern
 	szene_obj.muster(modern)
+	for mi in szene_obj.ersetzt:
+		mi.visible = not modern
+	for h in neue_haeuser:
+		h.visible = modern
 	if modern_obj.vignette != null:
 		modern_obj.vignette.visible = modern
 	if modern:

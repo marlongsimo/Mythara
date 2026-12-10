@@ -19,6 +19,10 @@ def i32(p):
     return np.frombuffer(buf, np.int32, p[1], p[0])
 
 gruppen = {}   # (chunk, mat, cast) -> Listen
+# Gebäude, die im Stil „Modern“ durch ein eigenes Modell ersetzt werden: ihre Dreiecke kommen in eigene Meshes (Name „ersetzt:<id>“),
+# damit Godot sie ausblenden kann. Rechteck in Weltfeldern (x0, x1, z0, z1).
+ERSETZEN = {"haus_nw": (6400 + 30.5, 6400 + 36.5, 6400 + 13.4, 6400 + 18.7)}
+BODEN_MAT = next(i for i, m in enumerate(j["materials"]) if abs(m["color"][0] - 1.1) < 1e-3 and m["vc"] and m["map"] >= 0)
 neue_meshes = []
 for e in j["meshes"]:
     if "inst" in e:
@@ -43,11 +47,20 @@ for e in j["meshes"]:
         if cnt is None or cnt <= 0 or cnt > idx.size - st:
             cnt = idx.size - st
         mat = e["mats"][mi if len(e["mats"]) > 1 else 0]
-        tri = idx.reshape(-1)[st:st + cnt]
-        k = (e["chunk"], mat, e["cast"])
-        G = gruppen.setdefault(k, {"pos": [], "nor": [], "uv": [], "col": [], "idx": [], "n": 0})
-        G["pos"].append(pos); G["nor"].append(nor); G["uv"].append(uv); G["col"].append(col)
-        G["idx"].append(tri + G["n"]); G["n"] += n
+        tri = idx.reshape(-1)[st:st + cnt].reshape(-1, 3)
+        teil = {e["chunk"]: np.ones(len(tri), bool)}
+        if mat != BODEN_MAT:
+            mitte = pos[tri].mean(1)
+            for name, (x0, x1, z0, z1) in ERSETZEN.items():
+                drin = (mitte[:, 0] > x0) & (mitte[:, 0] < x1) & (mitte[:, 2] > z0) & (mitte[:, 2] < z1)
+                if drin.any():
+                    teil["ersetzt:" + name] = drin; teil[e["chunk"]] = teil[e["chunk"]] & ~drin
+        for ch, maske in teil.items():
+            if not maske.any(): continue
+            k = (ch, mat, e["cast"])
+            G = gruppen.setdefault(k, {"pos": [], "nor": [], "uv": [], "col": [], "idx": [], "n": 0})
+            G["pos"].append(pos); G["nor"].append(nor); G["uv"].append(uv); G["col"].append(col)
+            G["idx"].append(tri[maske].reshape(-1) + G["n"]); G["n"] += n
 
 teile = []; off = 0
 def push(a):
@@ -88,7 +101,7 @@ for (chunk, mat, cast), G in gruppen.items():
           "uv": push(np.concatenate(G["uv"]).astype(np.float32)), "col": push(np.concatenate(G["col"]).astype(np.float32)),
           "idx": push(np.concatenate(G["idx"]).astype(np.int32)), "groups": [], "n": G["n"]}
     geos.append(gi)
-    neue_meshes.append({"name": "zusammen", "chunk": chunk, "geo": len(geos) - 1, "mats": [mat], "matrix": EINS, "cast": cast})
+    neue_meshes.append({"name": chunk if chunk.startswith("ersetzt:") else "zusammen", "chunk": chunk, "geo": len(geos) - 1, "mats": [mat], "matrix": EINS, "cast": cast})
 j["geos"] = geos; j["meshes"] = neue_meshes
 open(os.path.join(d, "szene.bin"), "wb").write(b"".join(teile))
 json.dump(j, open(os.path.join(d, "szene.json"), "w"))

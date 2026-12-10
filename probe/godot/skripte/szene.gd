@@ -36,6 +36,7 @@ var mats: Array = []
 var meshes := {}          # Schlüssel -> ArrayMesh
 var boden_mis: Array = []  # Gelände-Meshes (für den Stil „Modern“: anderes Material)
 var boden_mat := -1
+var ersetzt: Array = []    # Teile alter Gebäude, die im Stil „Modern“ ein eigenes Modell ersetzt
 
 func laden(eltern: Node, versatz: Vector3) -> void:
 	j = JSON.parse_string(FileAccess.get_file_as_string("res://daten/szene.json"))
@@ -196,6 +197,8 @@ func _mesh_setzen(e: Dictionary) -> void:
 		mi.mesh = am
 		mi.transform = t
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(e["cast"]) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if String(e["name"]).begins_with("ersetzt:"):
+			ersetzt.append(mi)
 		if int(e["mats"][0]) == boden_mat:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			boden_mis.append(mi)
