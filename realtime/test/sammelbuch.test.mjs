@@ -45,7 +45,7 @@ const inv = (x) => ({ angelegt: {}, rucksack: [], v: 3, ...x });
   check(!S.sammelFund("u1", "erz_splittereisen", 5) && !S.sammelFund("u1", "gibtsnicht"), "Rohstoff / Unbekanntes zählt nicht");
   const o = S.sammelOffen(); check(o.length === 1 && o[0].anzahl === 2 && o[0].zeit, "gebündelt: eine Zeile, Anzahl 2, mit Zeit (des ersten Falls)");
   S.sammelFund("u1", "pet_rabenkueken"); S.sammelPet("u1", "rabenkueken"); S.sammelPet("u1", "nagbert");
-  check(chat.filter((c) => /Rabenküken/.test(c.t)).length === 1 && chat.some((c) => /Nagbert/.test(c.t)), "Pet als Beute: einmal; zweiter Fund desselben Pets ignoriert");
+  check(chat.filter((c) => /Raveolo/.test(c.t)).length === 1 && chat.some((c) => /Nagbert/.test(c.t)), "Pet als Beute: einmal; zweiter Fund desselben Pets ignoriert");
   check(S.sammelOffen().filter((z) => z.art === "pet").every((z) => z.anzahl === 1) && S.sammelOffen().filter((z) => z.art === "pet").length === 2, "Pets: je eine Zeile, Anzahl 1");
   check(await S.sammelBuchen() && S.sammelOffen().length === 0 && db.zeilen.filter((z) => z.user_id === "u1").length === 3, "gebucht"); }
 
