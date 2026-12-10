@@ -34,18 +34,18 @@
     "b": 2,
     "t": 2,
     "h": 7.8,
-    "wand": "bretter",
+    "wand": "putz",
     "betretbar": false,
     "dach": {
      "form": "zelt",
      "hoehe": 2.8,
      "first": "x",
      "ueber": 0.3,
-     "deckung": "schindel",
+     "deckung": "schiefer",
      "farbe": [
-      54,
-      46,
-      40
+      58,
+      72,
+      90
      ]
     }
    }
@@ -572,7 +572,7 @@
     "b": 6,
     "t": 5,
     "h": 3.6,
-    "wand": "bretter",
+    "wand": "putz",
     "betretbar": true,
     "sockel": true,
     "dach": {
@@ -718,7 +718,7 @@
     "b": 5,
     "t": 4,
     "h": 2.7,
-    "wand": "bretter",
+    "wand": "putz",
     "betretbar": true,
     "dach": {
      "form": "sattel",
@@ -894,14 +894,19 @@
     "b": 4,
     "t": 3,
     "h": 2.3,
-    "wand": "bretter",
+    "wand": "putz",
     "betretbar": true,
     "dach": {
      "form": "walm",
      "hoehe": 1.9,
      "first": "x",
      "ueber": 0.5,
-     "deckung": "stroh"
+     "deckung": "schiefer",
+     "farbe": [
+      58,
+      72,
+      90
+     ]
     }
    }
   ],
@@ -1066,7 +1071,7 @@
     "b": 5,
     "t": 4,
     "h": 2.6,
-    "wand": "bretter",
+    "wand": "putz",
     "betretbar": true,
     "dach": {
      "form": "sattel",
@@ -1088,18 +1093,18 @@
     "b": 3,
     "t": 3,
     "h": 2.1,
-    "wand": "bretter",
+    "wand": "putz",
     "betretbar": false,
     "dach": {
      "form": "pult",
      "hoehe": 0.7,
      "first": "x",
      "ueber": 0.3,
-     "deckung": "schindel",
+     "deckung": "schiefer",
      "farbe": [
-      54,
-      46,
-      40
+      58,
+      72,
+      90
      ]
     }
    }
