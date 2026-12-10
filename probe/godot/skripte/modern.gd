@@ -40,7 +40,7 @@ void vertex() {
 }
 void fragment() {
 	vec3 g = texture(boden, (wurzel.xz - bereich.xy) / bereich.zw).rgb;
-	vec3 gras = g * mix(0.75, 1.15, spitze) * (0.88 + 0.24 * zufall.x) + vec3(0.03, 0.025, 0.0) * spitze;
+	vec3 gras = g * mix(0.68, 1.2, spitze) * (0.88 + 0.24 * zufall.x) + vec3(0.03, 0.025, 0.0) * spitze;
 	vec3 farben[4] = vec3[](vec3(0.95, 0.80, 0.18), vec3(0.95, 0.93, 0.88), vec3(0.80, 0.22, 0.18), vec3(0.55, 0.40, 0.85));
 	vec3 bl = farben[int(zufall.y * 3.99)];
 	ALBEDO = mix(gras, bl, step(0.5, blume));
@@ -124,10 +124,10 @@ func bauen(haupt: Node3D, u: Dictionary, hoehe: Callable) -> void:
 	sky.sky_material = sm
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("a9bde0")   # kühles, bläuliches Himmelslicht in den Schatten
+	env.ambient_light_color = Color("aab8d0")   # kühles Himmelslicht in den Schatten
 	env.ambient_light_energy = 1.25
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 0.65
+	env.tonemap_exposure = 0.6
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("mex="): env.tonemap_exposure = float(a.substr(4))
 		if a == "ohneglow": env.glow_enabled = false

@@ -128,7 +128,10 @@ def reihen(W, art, v0, v1, breite=None):
             if art in ("bretter", "blockbohlen"):
                 aus = 0.03 + (0.015 if i % 2 else 0) + (0.02 if art == "blockbohlen" else 0)
                 grund = mischen(WAND[art], "#8a8478", 0.22) if W.seite == "w" else WAND[art]   # Wetterseite verblasst
-                W.box(a0, a1, v + 0.01, vn - 0.01, -0.06, aus, dunkler(mischen(variiert(grund, 0.1), "#4a3a28", schmutz), ao), 0.0)
+                if rng.random() < 0.04 and v > 0.5:            # morsche Bohle: zurückgesetzt und dunkel
+                    W.box(a0, a1, v + 0.01, vn - 0.01, -0.06, 0.0, dunkler(variiert("#4a3a28", 0.12), ao), 0.0)
+                else:
+                    W.box(a0, a1, v + 0.01, vn - 0.01, -0.06, aus + rng.uniform(-0.012, 0.018), dunkler(mischen(variiert(grund, 0.12), "#4a3a28", schmutz), ao), 0.0)
                 if art == "blockbohlen":
                     W.box(a0, a1, v + 0.01, v + 0.04, aus, aus + 0.01, dunkler("#4a3020", ao), 0.0)
             elif art in ("stein", "quader", "ziegel"):
@@ -208,6 +211,18 @@ def koerper_bauen(N, L, plan, k, ki=0):
                     a, b = ((ua, hs + 0.12), (ub, h * 0.45)) if i % 2 else ((ua, h * 0.45), (ub, hs + 0.12))
                     stab(N, W.punkt(a[0], a[1], 0.03), W.punkt(b[0], b[1], 0.03), 0.1, bk)
     N.art = 0.3
+    if art in ("putz", "fachwerk"):   # Abplatzungen: Putz fehlt stellenweise, darunter Stein
+        for seite in "snow":
+            W = Wand(N, k, seite, loch.get(seite, []))
+            for _ in range(max(1, int((W.u1 - W.u0) / 2.2))):
+                u = rng.uniform(W.u0 + 0.4, W.u1 - 0.8); v = rng.uniform(hs + 0.05, min(h - 0.5, hs + 1.1)); bw, bh = rng.uniform(0.3, 0.7), rng.uniform(0.2, 0.45)
+                if not W.frei(u, u + bw, v, v + bh) == [(u, u + bw)] or abs(u - W.u0) < 0.3: continue
+                W.box(u, u + bw, v, v + bh, 0.0, 0.025, "#6b655c", 0.08)
+                t = u
+                while t < u + bw - 0.05:
+                    l = rng.uniform(0.18, 0.3); b_ = min(t + l, u + bw)
+                    W.box(t + 0.01, b_ - 0.01, v + 0.01, v + bh - 0.01, 0.025, 0.045, dunkler(variiert("#8a8478", 0.12), 0.9), 0.0)
+                    t += l
     if art == "putz":   # Eckquader
         for seite in "snow":
             W = Wand(N, k, seite); v = hs; i = 0
@@ -354,6 +369,9 @@ def dach_flaeche(N, A, B, C, D, deck, farbe):
                 rand = min(u0, 1 - u1)
                 if rand < 0.08: f = dunkler(f, 0.85)                                       # Ränder dunkler
                 f = dunkler(f, 0.88 + 0.12 * (1 - traufe * 0.6))                           # zur Traufe hin dunkler (Verschattung, Regen)
+            if deck != "stroh" and rng.random() < 0.03 and 0.15 < r / max(n_r - 1, 1) < 0.9:
+                continue                                   # fehlender Ziegel: man sieht die dunkle Unterlage
+            if rng.random() < 0.04: f = dunkler(f, 0.78)    # verbrannter/nasser Ziegel
             # unregelmäßig gelegt: jede Platte leicht verschoben
             wack = nrm * rng.uniform(-0.012, 0.012)
             p0, p1, p2, p3 = p0 + wack, p1 + wack + nrm * rng.uniform(-0.01, 0.01), p2 + wack, p3 + wack

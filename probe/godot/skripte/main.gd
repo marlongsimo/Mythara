@@ -58,7 +58,7 @@ var szene_obj
 var modern_obj
 var stil_modern := true
 # Licht je Stil (Verhältnis Sonne : Umgebung wie live 2,9 : 1,1, damit Wände Licht- und Schattenseiten haben)
-var L := {"live": {"sonne": 4.6, "umg": 1.75, "sat": 0.82}, "modern": {"sonne": 1.35, "umg": 1.3, "sat": 0.85}}
+var L := {"live": {"sonne": 4.6, "umg": 1.75, "sat": 0.82}, "modern": {"sonne": 1.9, "umg": 0.7, "sat": 1.0}}
 var stil_knopf: Button
 var neue_haeuser: Array = []
 var klar_mat: ShaderMaterial
@@ -271,7 +271,7 @@ func _stil_setzen(modern: bool) -> void:
 	if modern_obj.vignette != null:
 		modern_obj.vignette.visible = modern
 	if modern:
-		licht.light_color = Color("ffe2b0")   # goldene Sonne; die Schatten bleiben durch das bläuliche Umgebungslicht kühl
+		licht.light_color = Color("ffdca8")   # goldene Sonne; die Schatten bleiben kühl
 		licht.light_energy = l["sonne"]
 		licht.basis = Basis.looking_at(Vector3(30, -40, -24).normalized())
 		licht.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL

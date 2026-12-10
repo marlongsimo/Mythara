@@ -30,8 +30,8 @@ for i, cx in enumerate(CX):
                 hoehe[k * C + ly, i * C + lx] = d["hoehe"][(ly + 1) * (C + 3) + lx + 1] / 100
 
 # ── Palette (klar und kräftig: satter, wärmer, mit eigener Struktur je Art) ──
-PAL = {".": (92, 112, 58), ",": (98, 116, 60), "v": (88, 104, 56), "f": (70, 86, 46), "e": (138, 118, 86), "a": (112, 90, 62),
-       "p": (138, 134, 124), "k": (146, 140, 128), "s": (198, 178, 128), "h": (96, 88, 76), "t": (78, 60, 44), "m": (92, 76, 52),
+PAL = {".": (76, 114, 49), ",": (83, 119, 51), "v": (75, 106, 49), "f": (58, 85, 38), "e": (139, 106, 68), "a": (112, 80, 48),
+       "p": (146, 138, 124), "k": (156, 148, 134), "s": (198, 178, 128), "h": (96, 88, 76), "t": (78, 60, 44), "m": (92, 76, 52),
        "w": (52, 92, 60), "~": (52, 92, 60), "o": (40, 52, 44), "d": (122, 86, 56)}
 GRAS = set(".,vf")
 
@@ -78,7 +78,7 @@ for c in zeichen:
 farbe /= summe[..., None]
 bild = np.stack([hoch(farbe[..., i]) for i in range(3)], -1)
 bild *= (1 + hell1 + hell2 + hell3)[..., None]
-bild += gelb[..., None] * np.array([10, 6, -4], np.float32)
+bild += gelb[..., None] * np.array([14, 8, -5], np.float32)
 
 # 2) Auflagen in Rangfolge: Erde/Kies, Acker, Wasserboden, Pflaster, Steinweg
 def kiesel_erde(c):

@@ -11,6 +11,9 @@ uniform float staerke = 1.0;
 varying vec3 wp;
 varying vec3 wn;
 varying float y_lokal;
+uniform float abnutzung = 1.0;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 vec3 tri(sampler2D t, vec3 p, vec3 n, float s) {
 	vec3 b = pow(abs(n), vec3(6.0));
 	b /= (b.x + b.y + b.z);
@@ -39,6 +42,17 @@ void fragment() {
 		else if (a >= 0.78 && a < 0.95) { k = tri(stroh, wp, wn, 1.1); rau = 1.0; glanz = 0.05; }
 		vec3 c = COLOR.rgb * mix(vec3(1.0), k / 0.85, staerke);
 		c = mix(vec3(dot(c, vec3(0.299, 0.587, 0.114))), c, 0.82);   // etwas gedeckter
+		// Abnutzung: senkrechte Regenstreifen, Flecken, Moos unten und an der Nordseite, helle Ausbleichung oben
+		float horiz = (abs(wn.x) > abs(wn.z)) ? wp.z : wp.x;
+		float streifen = vnoise(vec2(horiz * 5.0, wp.y * 0.6)) * vnoise(vec2(horiz * 1.7 + 9.0, wp.y * 0.25));
+		float fleck = vnoise(vec2(horiz * 1.3, wp.y * 1.1) + 4.0) * vnoise(wp.xz * 0.7 + wp.y);
+		float wand = step(abs(wn.y), 0.6);
+		float schmutz = clamp(streifen * 1.6 + fleck * 0.9 - 0.55, 0.0, 1.0) * wand;
+		float moos = clamp(smoothstep(0.9, 0.0, y_lokal) * 0.6 + smoothstep(0.55, 1.0, -wn.z) * 0.25, 0.0, 1.0) * vnoise(vec2(horiz * 3.0, wp.y * 2.0) + 2.0) * wand;
+		float bleich = smoothstep(0.35, 0.9, vnoise(wp.xz * 0.5 + 3.0)) * 0.12;
+		c = mix(c, c * vec3(0.62, 0.58, 0.52), schmutz * 0.55 * abnutzung);
+		c = mix(c, vec3(0.28, 0.36, 0.17), moos * 0.32 * abnutzung);
+		c = mix(c, c + vec3(0.07, 0.07, 0.06), bleich * abnutzung);
 		// Abdunklung unten (Boden, Sockel) und leichte Aufhellung oben – nimmt den „gemalten“ Eindruck
 		float ao = mix(0.52, 1.0, smoothstep(0.0, 1.3, y_lokal));
 		ALBEDO = c * ao;
