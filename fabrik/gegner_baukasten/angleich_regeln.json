@@ -58,5 +58,99 @@
    "^pupille$": 0.8
   },
   "streuung": 0.12
+ },
+ "sandkriecher": {
+  "farben": {
+   "sand": "#c8a46a",
+   "hautsandkriecher": "#9a7448",
+   "ringsandkriecher": "#5a4030",
+   "maul": "#2a1a16",
+   "zahn": "#d8d0bc"
+  },
+  "streuung": 0.12
+ },
+ "splitterreiher": {
+  "farben": {
+   "gefieder": "#5a6068",
+   "brust": "#b8b8b4",
+   "splitter": "#9a5cff",
+   "schnabel": "#b08a3e",
+   "auge": "#3a2e22",
+   "bein": "#6a5038"
+  },
+  "leucht": {
+   "^splitter$": 1.5
+  },
+  "streuung": 0.12
+ },
+ "glutgeist": {
+  "farben": {
+   "glutdunkel": "#4a1e14",
+   "flamme": "#c2481a",
+   "kern": "#ffb060",
+   "augen": "#ffe0a0",
+   "funke": "#ff8a30"
+  },
+  "leucht": {
+   "^kern$": 2.0,
+   "^augen$": 1.5,
+   "^funke$": 1.0,
+   "^flamme$": 0.25
+  },
+  "streuung": 0.12
+ },
+ "gruenlicht": {
+  "farben": {
+   "kern": "#d8f4b0",
+   "flamme": "#7ab86a",
+   "funke": "#a8e090"
+  },
+  "leucht": {
+   "^kern$": 2.0,
+   "^funke$": 1.0,
+   "^flamme$": 0.7
+  },
+  "streuung": 0.1
+ },
+ "irrlicht": {
+  "farben": {
+   "gesicht": "#7a9cc0",
+   "auge": "#e0f0ff",
+   "flamme": "#7a9cc0",
+   "kern": "#e0ecff",
+   "funke": "#b0d0f0"
+  },
+  "leucht": {
+   "^kern$": 2.0,
+   "^auge$": 1.0,
+   "^funke$": 1.0,
+   "^flamme$": 0.7
+  },
+  "kleiner": {
+   "^auge$": 0.5
+  },
+  "streuung": 0.1
+ },
+ "moorrabe": {
+  "farben": {
+   "feder": "#26242a",
+   "schnabel": "#3a3434",
+   "auge": "#8a6a2a",
+   "schimmer": "#2e3a3a"
+  },
+  "streuung": 0.14
+ },
+ "kornsack": {
+  "farben": {
+   "jute": "#a8864e",
+   "strick": "#6a5038",
+   "flicken": "#8a6a42",
+   "korn": "#c8a45a"
+  },
+  "streuung": 0.12
+ },
+ "zielscheibe": {
+  "saett": 0.7,
+  "streuung": 0.1
  }
 }

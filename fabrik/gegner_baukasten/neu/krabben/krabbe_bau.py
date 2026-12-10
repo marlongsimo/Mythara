@@ -9,7 +9,7 @@ ARTEN = {
      'schere': ['#8c3420', '#7e2e1c', '#9a3a24'], 'spitze': ['#2e2622', '#26201c', '#3a302a'], 'seepocke': ['#c8bea8', '#bcb29c', '#d6ccb4'], 'auge': ['#1e1a18', '#181514', '#26201d']}),
  'riesenkrabbe': dict(hoehe=1.19, farben={'panzer': ['#5e2a1e', '#52241a', '#6a3022'], 'hell': ['#8a4a30', '#7e442c', '#965236'], 'bein': ['#6a3424', '#5e2e20', '#763a28'],
      'schere': ['#52241a', '#481f16', '#5e2a1e'], 'spitze': ['#1e1a18', '#181514', '#26201d'], 'seepocke': ['#c8bea8', '#bcb29c', '#d6ccb4'], 'auge': ['#1e1a18', '#181514', '#26201d'], 'tang': ['#3e5a2e', '#344e26', '#4a6a36']}),
- 'schlickkrebs': dict(hoehe=0.55, farben={'panzer': ['#5a5a48', '#4e4e3e', '#666652'], 'hell': ['#8a8468', '#7e785e', '#969072'], 'bein': ['#5e5644', '#524c3c', '#6a624e'],
+ 'schlickkrebs': dict(hoehe=0.60, farben={'panzer': ['#5a5a48', '#4e4e3e', '#666652'], 'hell': ['#8a8468', '#7e785e', '#969072'], 'bein': ['#5e5644', '#524c3c', '#6a624e'],
      'schere': ['#4e4e3e', '#444436', '#5a5a48'], 'spitze': ['#2e2a24', '#26221e', '#3a342c'], 'seepocke': ['#a89a7a', '#9a8e70', '#b6a886'], 'auge': ['#1e1a18', '#181514', '#26201d']}),
 }
 P_ = ARTEN[ART]; HOEHE = P_['hoehe']
