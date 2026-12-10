@@ -735,3 +735,9 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Waldmark neu** (Nutzer 10.12., über Welt): Ein Osttor kommt dazu, mit Weg nach Osthof. Das Südtor liegt auf Höhe der alten Mauer (y ≈ 6457), der Streifen südlich bleibt draußen. Statt rechteckiger Palisade wird der Rand ein geglätteter Holzzaun entlang der Lichtung. Umbau nach den Skizzen des Nutzers und nach dem 14.12.
 - **Werkbank und Schneidertisch** (Nutzer 10.12.): Sie ziehen beim Waldmark-Umbau vom Osthof ins Handwerkerhaus (Scheune) der Waldmark. Die Standorte in handwerk.ts ändert Systeme, die Weltobjekte stellt Welt um.
 - **Welt-Leitfaden** (Nutzer 10.12.): Welt erstellt einen Leitfaden, damit die Welt strukturiert wirkt: Bau-Sets je Region, Wegenetz mit Rangordnung, Siedlungsgrößen, Regeln für die Natur (Gruppen statt Zufallsstreuung), Wahrzeichen je Region, Übergänge. Dazu eine Bestandsaufnahme mit Karte. Umbau danach Region für Region, beginnend mit der Waldmark, nach Freigabe und nach dem 14.12.
+- **Welt-Leitfaden, Entscheidungen 10.12.** (Nutzer, über Welt):
+  - Die Waldmark wird NICHT nach seiner Skizze umgebaut. Stattdessen sollen Städte, Dörfer und Höfe allgemein strukturiert aufgebaut sein, nicht wahllos.
+  - Die Verbindung Waldmark–Osthof kommt (Osttor und Weg).
+  - Das Grenzland (Waldmark, Weidenhain, Rabenmoor mit Höfen dazwischen) ist das Muster für die Dichte der anderen Regionen.
+  - Wege dürfen quer laufen, aber gebündelt, nicht chaotisch.
+  - Der Leitfaden steht in doku/welt/WELTLEITFADEN.md (Zweig von Welt).
