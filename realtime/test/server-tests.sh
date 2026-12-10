@@ -36,6 +36,7 @@ TESTS=(
   quest02-welt
   quest03-welt
   questbau
+  sprache
   splitterbinden-welt
   fischen-kochen-welt
   b2-welt

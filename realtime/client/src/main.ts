@@ -40,6 +40,11 @@ import { SYMBOL, symbolBild } from "./symbole";
 import { adresseErlaubt } from "./freigabe";
 import { rundeKarte, karteFolgen, rahmenTasten, taschenTafel, questTafel } from "./rahmen";
 import DEKOR from "./dekor.json"; // Maße und Fackelplätze, erzeugt von werkzeug/dekor.py
+import { sprache } from "../../shared/sprache";
+import { beobachten, phaserTexteUebersetzen } from "./domsprache";
+phaserTexteUebersetzen(Phaser as never, sprache()); /* Beschriftungen in der Spielwelt (Leinwand) */
+/* Englisch: Texte der Oberfläche werden beim Erscheinen umgesetzt (domsprache.ts); Deutsch bleibt unberührt */
+{ const los = () => { if (sprache() === "en") beobachten("en"); }; if (document.body) los(); else document.addEventListener("DOMContentLoaded", los); }
 
 const P = new URLSearchParams(location.search), $ = (s: string) => document.querySelector(s) as HTMLElement;
 /* Adresse des Spielservers. Leer = der Browser rechnet selbst. Wird nach dem Einrichten des Servers hier eingetragen; ?server=… überschreibt zum Testen. */
