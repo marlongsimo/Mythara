@@ -7,6 +7,7 @@
  * rechte oder mittlere Maustaste ziehen, Mausrad, zwei Finger (drehen, auseinander/zusammen).
  * Alle Koordinaten sind Weltfelder wie in der 2D-Welt und auf dem Server (x Osten, z = y der Welt nach Süden, Höhe nach oben).
  */
+import { reiheDrehung } from "./reihe";
 import { daecherAus } from "../skills";
 import { FilmKamera, filmAnbinden } from "./film"; /* #212 */
 import { karteDeckt } from "../uebersicht";
@@ -263,10 +264,8 @@ export class Welt3D {
       const geo = modell(typ);
       if (geo) { let ry = 0;
         if (istBaum(typ)) ry = zufall(x, y) * Math.PI * 2;
-        else if (istReihe(typ)) { /* Zaun und Palisade: nach Nachbarn ausrichten, die genau in einer Reihe stehen (waagerecht oder senkrecht, höchstens 2,6 Felder) – so stehen an Ecken keine Stücke quer */
-          let waag = 99, senk = 99; for (const [, x2, y2] of reihen) { const ax = Math.abs(x2 - x), ay = Math.abs(y2 - y); if (ax + ay < 0.1) continue; if (ay < 0.3 && ax < 2.6) waag = Math.min(waag, ax); if (ax < 0.3 && ay < 2.6) senk = Math.min(senk, ay); }
-          if (senk < waag) ry = Math.PI / 2; }
-        ry -= (dr * Math.PI) / 180; /* #148: gedreht, im Uhrzeigersinn von oben */
+        if (istReihe(typ)) ry = reiheDrehung(x, y, dr, reihen); /* Zaun und Palisade: dreh aus den Weltdaten (wie das Gehraster), sonst nach den Nachbarn in der Reihe (reihe.ts) */
+        else ry -= (dr * Math.PI) / 180; /* #148: gedreht, im Uhrzeigersinn von oben */
         const gk = istBaum(typ) && this.lodAb < 99 ? t * 4 + (x - s.d.cx * C >= C / 2 ? 1 : 0) + (y - s.d.cy * C >= C / 2 ? 2 : 0) : t * 4; /* #103: Bäume je Viertel des Chunks (Detailstufe nach Abstand) */
         if (!gruppen.has(gk)) gruppen.set(gk, { m: [], f: [] });
         const sk = sk0 * (istBaum(typ) ? 0.9 + zufall(y, x) * 0.2 : 1), q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry);
