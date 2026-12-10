@@ -36,7 +36,7 @@ const TOK = "tok_anna_" + "x".repeat(30);
 /* Die Schalter in shared/bank.ts stehen dort, wo die Weltdaten sie haben (Interaktionen „bankschalter…“) */
 { const fs = await import("node:fs"), path = await import("node:path"); const st = [];
   for (const d of fs.readdirSync("../echtzeit/welt3d").filter((x) => /^\d+_\d+\.json$/.test(x))) { const j = JSON.parse(fs.readFileSync(path.join("../echtzeit/welt3d", d), "utf8")); for (const a of j.interaktionen || []) if (/^bankschalter/.test(a.id)) st.push(a); }
-  const B = { bankschalter_links: [6476.6, 6429.1], bankschalter_rechts: [6479.4, 6429.1], bankschalter: [6436.5, 6676.4] };
+  const B = { bankschalter_links: [6457.6, 6427.1], bankschalter_rechts: [6460.4, 6427.1], bankschalter: [6436.5, 6676.4] };
   check(st.length === 3 && st.every((a) => B[a.id] && Math.hypot(a.x - B[a.id][0], a.y - B[a.id][1]) < 0.05), `Drei Bankschalter in den Weltdaten, an denselben Stellen wie in shared/bank.ts (${st.map((a) => a.id + "@" + a.x + "," + a.y).join("; ")})`); }
 try {
   await starten();

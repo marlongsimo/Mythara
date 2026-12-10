@@ -10,10 +10,12 @@ PLAENE = {
    'haus_s': (27.5, 29), 'taverne': (35.5, 29), 'bank': (59, 29), 'salon': (66.5, 29), 'schmiede': (76, 29),
    # Südreihe an der Südgasse (Zeilen 50–51)
    'huette_sw': (34, 49), 'baeckerei': (40.5, 49), 'kraeuterhaus': (55, 49), 'schuppen': (62.5, 49), 'scheune': (83, 49),
+   # Wachtürme ein Feld vom Wall abgerückt, damit die Palisade neben dem Tor durchläuft
+   'wachturm_w': (40.5, 54), 'wachturm_o': (54.5, 54),
   },
-  'punkte': [(61.5, 31.4, 75.8, 27.8),
+  'punkte': [(61.5, 31.4, 74.2, 30.4),
    # Marktstände in einer Reihe am Platz (mit ihren Händlerinnen)
-   (34.5, 40.5, 34.5, 39), (43.5, 42, 44.5, 39), (43.6, 42.9, 44.6, 39.9)],      # Schmied steht in der Schmiede
+   (34.5, 40.5, 34.5, 39), (43.5, 42, 44.5, 39), (43.6, 42.9, 44.6, 39.9)],      # Schmied steht vor der Schmiede
   # alter Südzaun (Palisade, Zeile 56,85) fällt weg: der Wallring schließt jetzt selbst an Tor und Wachtürme an
   'entfernen': [('zaun_', 'palisade')],
   'wall': {'ort': 'Waldmark', 'ring_y1': 6457, 'tor_y': (6463, 6457)},

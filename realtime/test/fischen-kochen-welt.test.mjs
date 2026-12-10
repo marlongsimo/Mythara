@@ -169,14 +169,14 @@ try {
     check(Q.figuren.some((x) => x.id === "ebba") && Q.abgabe === "ebba" && Q.punkte === 2, "Abgabe bei Ebba am Schilfsee, 2 Questpunkte"); }
 
   console.log("Quest „Die Taverne öffnet“");
-  { const Q = QUESTS.find((q) => q.id === "waldmark_die_taverne_oeffnet"), H = Q.figuren[0], TK = [6428.5, 6426];
+  { const Q = QUESTS.find((q) => q.id === "waldmark_die_taverne_oeffnet"), H = Q.figuren[0], TK = [6435.5, 6425];
     check(Boolean(Q), "Die Quest ist im Spiel");
-    check(/Wirtin/.test(await herstellen(jule, 6428.5, 6427.8 - 1.2, "fischsuppe")), "Vor der Quest: Hildes Kessel ist gesperrt");
+    check(/Wirtin/.test(await herstellen(jule, 6435.5, 6426.8 - 1.2, "fischsuppe")), "Vor der Quest: Hildes Kessel ist gesperrt");
     await stelle(jule, H.x + 1, H.y); await rede(jule, "hilde"); await sag(jule, "hilde", "annehmen"); await schlaf(500);
     check(stand(jule, Q).phase === "laeuft", "Angenommen (Kochen 10)");
     for (const a of ["brot_geben", "fisch_geben"]) { await rede(jule, "hilde"); await sag(jule, "hilde", a); await schlaf(300); }
     check(QB.erledigt(Q, jule.b[Q.id], "brot") && QB.erledigt(Q, jule.b[Q.id], "fisch") && !anzahl(jule, "brot"), "Brot und Bachling abgegeben");
-    check(await herstellen(jule, 6428.5, 6427.8 - 1.2, "fischsuppe") === "ok" && anzahl(jule, "fischsuppe") === 1, "Fischsuppe am Kessel der Taverne (Schalter taverne_kueche an, solange die Quest läuft)");
+    check(await herstellen(jule, 6435.5, 6426.8 - 1.2, "fischsuppe") === "ok" && anzahl(jule, "fischsuppe") === 1, "Fischsuppe am Kessel der Taverne (Schalter taverne_kueche an, solange die Quest läuft)");
     await stelle(jule, H.x + 1, H.y); await rede(jule, "hilde"); await sag(jule, "hilde", "suppe_geben"); await schlaf(300);
     await rede(jule, "hilde"); await sag(jule, "hilde", "aufmachen"); await schlaf(800);
     const ab = ABSCHLUSS.find((a) => a.p_user === E && a.p_quest === Q.id);
