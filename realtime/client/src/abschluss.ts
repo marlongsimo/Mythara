@@ -43,7 +43,7 @@ addEventListener("ez-quest-abholen", (e) => { const id = String((e as CustomEven
   el.innerHTML = `<div class="abkasten"><div class="abkopf"><span class="abstern" aria-hidden="true">★</span><div><h2>${esc(abschlussTitel(q))}</h2><p class="abtitel">${esc(q.titel)}</p></div></div>
     ${glueck ? `<p class="abglueck">„${esc(glueck)}“</p>` : ""}
     <div class="abrumpf"><ul class="ablohn">${felder.map(feld).join("")}</ul>
-      ${P ? `<div class="abpunkte"><b>+${P.n}</b><small>Questpunkt${P.n === 1 ? "" : "e"}</small><em>Stand: <i class="abstand">${questpunkte() + P.n}</i></em></div>` : ""}</div>
+      ${P ? `<div class="abpunkte"><b>+${P.n}</b><small>${P.n === 1 ? "Questpunkt" : "Questpunkte"}</small><em>Stand: <i class="abstand">${questpunkte() + P.n}</i></em></div>` : ""}</div>
     ${W.length ? `<div class="abwahl"><h3>Wähle eine Belohnung <small>antippen zum Ansehen</small></h3><ul>${W.map((o) => { const G = GEGENSTAENDE[o.g], satz = o.mit.length > 0; /* #190: ein ganzer Satz – Name und Teile */
       return `<li><button type="button" class="wopt s-${G ? G.seltenheit : ""}${satz ? " satz" : ""}" data-wahl="${esc(o.id)}"><span class="lbild"><canvas width="96" height="96" data-bild="${esc(o.g)}"></canvas></span><b>${o.n > 1 ? o.n + " × " : ""}${esc(o.name || (G ? G.name : o.g))}</b><small>${esc(satz ? teileText(o) : G ? G.art : "")}</small><i class="haken" aria-hidden="true">✓</i></button></li>`; }).join("")}</ul></div>` : ""}
     ${danach ? `<p class="abdanach"><b>Neu:</b> ${esc(danach)}</p>` : ""}
@@ -67,7 +67,7 @@ addEventListener("ez-quest-abholen", (e) => { const id = String((e as CustomEven
   document.body.appendChild(el); offen.set(id, el); requestAnimationFrame(() => el.classList.add("da")); });
 addEventListener("ez-quest-abgeholt", (e) => { const m = (e as CustomEvent).detail as { abgeholt?: string; fehler?: string; amBoden?: number; gesamtPunkte?: number }; const el = m && m.abgeholt ? offen.get(m.abgeholt) : null;
   if (el && m.abgeholt) { const id = m.abgeholt; offen.delete(id);
-    if (m.amBoden) { /* Rucksack voll: der Rest liegt am Boden – kurz zeigen, dann schließen */ const b = el.querySelector(".abboden") as HTMLElement; b.hidden = false; b.textContent = `Dein Rucksack ist voll – ${m.amBoden} Gegenstand${m.amBoden === 1 ? "" : "e"} lieg${m.amBoden === 1 ? "t" : "en"} zu deinen Füßen.`;
+    if (m.amBoden) { /* Rucksack voll: der Rest liegt am Boden – kurz zeigen, dann schließen */ const b = el.querySelector(".abboden") as HTMLElement; b.hidden = false; b.textContent = (m.amBoden === 1 ? `Dein Rucksack ist voll – ${m.amBoden} Gegenstand liegt zu deinen Füßen.` : `Dein Rucksack ist voll – ${m.amBoden} Gegenstände liegen zu deinen Füßen.`);
       const k = el.querySelector(".okay") as HTMLButtonElement; k.disabled = false; k.textContent = "Schließen"; k.onclick = () => el.remove(); return; }
     el.classList.remove("da"); setTimeout(() => el.remove(), 250); return; }
   for (const x of offen.values()) { const b = x.querySelector(".okay") as HTMLButtonElement | null; if (b && b.textContent === "…") { b.disabled = false; b.textContent = "Okay"; } } }); /* Fehler: noch einmal versuchen */

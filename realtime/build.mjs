@@ -27,6 +27,8 @@ writeFileSync(aus + "start-passen.js", readFileSync("client/start-passen.js", "u
 writeFileSync(aus + "mythara.webmanifest", readFileSync("client/mythara.webmanifest", "utf8")); /* Web-App vom Home-Bildschirm: Querformat, Vollbild */
 /* Querformat schon ab dem Login (client/src/quer.ts): hochkant „Bitte dreh dein Gerät“, auf Android Vollbild + Querformat-Sperre beim ersten Tippen */
 await build({ stdin: { contents: 'import { querformat } from "./client/src/quer"; querformat();', resolveDir: ".", loader: "ts" }, bundle: true, define: { "__DATEN_BASIS__": JSON.stringify(process.env.DATEN_BASIS || "") }, minify: true, format: "iife", target: "es2020", outfile: aus + "quer.js", legalComments: "none" });
+/* Sprachwahl auf dem Startbildschirm (client/src/seitensprache.ts): Deutsch | English vor dem Betreten der Welt */
+await build({ entryPoints: ["client/src/seitensprache.ts"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: aus + "seitensprache.js", legalComments: "none" });
 writeFileSync(aus + "neuigkeiten.json", readFileSync("client/neuigkeiten.json", "utf8"));
 /* Heldeneditor: nach der Registrierung und beim ersten Spielstart ohne Helden */
 await build({ entryPoints: ["client/src/heldeneditor.ts"], bundle: true, define: { "__DATEN_BASIS__": JSON.stringify(process.env.DATEN_BASIS || "") }, minify: true, format: "iife", target: "es2020", outfile: aus + "held.js", legalComments: "none" });

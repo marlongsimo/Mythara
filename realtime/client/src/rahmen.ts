@@ -247,13 +247,13 @@ function schmuckMenue(g: string, wo: string): void { const R = REISE_SCHMUCK[g];
   const d = imRucksack ? (inventar().daten || [])[Number(wo.slice(1))] : (inventar().angelegtD || {})[wo as Platz], rest = reiseRest(g, d), G = GEGENSTAENDE[g];
   if (rest <= 0) { chatSystem(`${G ? G.name : "Der Schmuck"} ist leer. Am Bindestein lädst du ihn wieder auf.`); return; }
   const ort = imRucksack ? fachOder(Number(wo.slice(1))) : { platz: wo };
-  aktionsMenue(innerWidth / 2, innerHeight / 2, [{ kopf: `${G ? G.name : g} · ${rest} / ${R.ladungen} Ladung${rest === 1 ? "" : "en"}`, farbe: G && SELTENHEITEN[G.seltenheit] ? SELTENHEITEN[G.seltenheit].farbe : undefined,
+  aktionsMenue(innerWidth / 2, innerHeight / 2, [{ kopf: `${G ? G.name : g} · ${rest} / ${R.ladungen} ${rest === 1 ? "Ladung" : "Ladungen"}`, farbe: G && SELTENHEITEN[G.seltenheit] ? SELTENHEITEN[G.seltenheit].farbe : undefined,
     aktionen: R.ziele.map((z) => ({ text: z.name, sym: "✨", tat: () => schmuckReiben(z.id, ort) })) }]); }
 export function wegsteinMenue(karte = false): void { tippEinmal("wegstein"); const l = (inventar().ladungen || {}).wegstein || 0, ziele: { id: string; name: string }[] = splitternetzAn() ? freieSteine() : wegzieleFrei((id) => questStandB(id)); /* Etappe 1: das Splitternetz statt der alten Ziele */
   if (!ziele.length) { chatSystem("Der Stein bleibt kalt – er kennt noch keinen Ort. Agnes an der Linde in Weidenhain weiß mehr."); return; }
   if (karte) { aktionsMenue(innerWidth / 2, innerHeight / 2, [{ kopf: "Reisekarte · einmal am Tag frei", farbe: SELTENHEITEN.selten.farbe, aktionen: ziele.map((z) => ({ text: z.name, sym: "🗺", tat: () => wegsteinReiben(z.id) })) }]); return; }
   if (!l) { chatSystem("Der Wegstein ist leer. Lade ihn am Bindestein an der Linde in Weidenhain – 2 Splitter je Ladung."); return; }
-  aktionsMenue(innerWidth / 2, innerHeight / 2, [{ kopf: `Wegstein · ${l} Ladung${l === 1 ? "" : "en"}`, farbe: SELTENHEITEN.selten.farbe, aktionen: ziele.map((z) => ({ text: z.name, sym: "🧭", tat: () => wegsteinReiben(z.id) })) }]); }
+  aktionsMenue(innerWidth / 2, innerHeight / 2, [{ kopf: `Wegstein · ${l} ${l === 1 ? "Ladung" : "Ladungen"}`, farbe: SELTENHEITEN.selten.farbe, aktionen: ziele.map((z) => ({ text: z.name, sym: "🧭", tat: () => wegsteinReiben(z.id) })) }]); }
 /** Benutzen: Gegenstand a auf b im Rucksack (z. B. Bogensehne auf ungespannten Bogen) – ein Rezept „im Rucksack“ (shared/handwerk.ts), so oft es geht; der Server prüft Level und Zutaten */
 /** #221: auch Werkzeug auf Zutat (Messer auf Stamm); passen mehrere Rezepte, wählt man (Mengenfenster: Oberfläche) */
 function zusammensetzen(a: string, b: string): void {
@@ -285,7 +285,7 @@ function questSortieren(l: QuestZeile[]): QuestZeile[] { const az = (a: QuestZei
 function questListe(): QuestZeile[] {
   return QUESTS_B.filter((q) => !q.einsteiger /* #190: Ankerholm zählt nicht als Quest – nicht im Questbuch */).map((q) => { const st = questStandB(q.id), l = QB.lage(q, st);
     return { id: q.id, titel: q.titel, ort: q.ort, art: l.phase === "fertig" ? "fertig" : questVerfolgt(q.id) ? "verfolgt" : l.phase === "laeuft" ? "aktiv" : "neu", voraussetzungen: (q.voraussetzungen || []).map((v) => v.text),
-      start: q.start, erledigt: QB.erledigteSchritte(q, st), jetzt: QB.questlog(q, st), punkte: q.punkte || 0, belohnung: q.belohnungText + (q.punkte ? ` · ${q.punkte} Questpunkt${q.punkte > 1 ? "e" : ""}` : "") }; }); }
+      start: q.start, erledigt: QB.erledigteSchritte(q, st), jetzt: QB.questlog(q, st), punkte: q.punkte || 0, belohnung: q.belohnungText + (q.punkte ? ` · ${q.punkte} ${q.punkte > 1 ? "Questpunkte" : "Questpunkt"}` : "") }; }); }
 /** Aktionsmenü einer Quest (lange drücken / Rechtsklick): Details öffnen, Verfolgen */
 function questMenue(id: string, px: number, py: number): void { const q = questListe().find((x) => x.id === id); if (!q) return;
   const a: Aktion[] = [{ text: "Details öffnen", sym: "📜", tat: () => questDetails(id) }];
@@ -514,7 +514,7 @@ function tabZeichnen(): void {
   if (tabJetzt === "jagd") { neu = jagdTabHtml(); setzen(); return; } /* Etappe 1: Jagdauftrag (jagd.ts), Symbol in der rechten Leiste */
   if (tabJetzt === "quests") { const alle = questListe(), F = QFILTER.find((f) => f[0] === questReiter)!, zeigen = questSortieren(alle.filter(F[2]));
     /* eine Spalte schmaler Zeilen mit vollem Namen; die Liste scrollt (Wunsch des Nutzers), Kopf, Filter und Sortierung bleiben stehen */
-    neu = `<div class="kopf"><b>Quests</b><small>${questpunkte()} Questpunkt${questpunkte() === 1 ? "" : "e"}</small></div>
+    neu = `<div class="kopf"><b>Quests</b><small>${questpunkte()} ${questpunkte() === 1 ? "Questpunkt" : "Questpunkte"}</small></div>
       <div class="qreiter" role="tablist">${QFILTER.map(([k, n, f]) => `<button type="button" role="tab" data-qr="${k}" aria-selected="${questReiter === k}" class="${questReiter === k ? "an" : ""}">${n} <em>${alle.filter(f).length}</em></button>`).join("")}</div>
       <label class="qsort"><span>Sortieren</span><select data-qs="1" aria-label="Quests sortieren">${QSORT.map(([k, n]) => `<option value="${k}"${questSort === k ? " selected" : ""}>${n}</option>`).join("")}</select></label>
       ${zeigen.length ? `<ul class="qliste">${zeigen.map((q) => `<li><button type="button" class="qzeile ${q.art}" data-quest="${q.id}" title="${q.titel} – ${QART_TEXT[q.art]}"><i class="qpunkt" aria-hidden="true"></i><span>${q.titel}</span>${questSort === "punkte" && q.punkte ? `<em class="qqp">${q.punkte} QP</em>` : ""}</button></li>`).join("")}</ul>`

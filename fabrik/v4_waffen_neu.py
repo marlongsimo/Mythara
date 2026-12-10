@@ -50,6 +50,9 @@ EINZEL = {
     "waffe.donnerrad": ("Weapon_Chakram_Donnerrad", "ring"), "waffe.buch.arkanum": ("Weapon_Grimoire_Arkanum", "buch"),
     "waffe.bogen.eisenwacht": ("Weapon_Shieldbow_Eisenwacht", "bogen"),                # Schildbogen: Bogen mit Schild am Griffstück, Spann-Form „Draw“ wie die Bögen
     "waffe.messer": ("Weapon_Knife_Messer", "hand"),                         # #221 Schnitzmesser (fabrik/messer_bauen.py)
+    # Gaunerei (Big Update 09.12.): Dietrich in vier Stufen, rechte Hand (fabrik/dietrich_bauen.py); „selten“ ohne Zusatz wie beim Holzbeil
+    "waffe.dietrich.training": ("Weapon_Lockpick_Training", "hand"), "waffe.dietrich.gewoehnlich": ("Weapon_Lockpick_Gewoehnlich", "hand"),
+    "waffe.dietrich": ("Weapon_Lockpick_Selten", "hand"), "waffe.dietrich.episch": ("Weapon_Lockpick_Episch", "hand"),
     "werkstueck.stamm": ("Werkstueck_Stamm", "links"),                       # #221 Stück Stamm zum Schnitzen, linke Hand (fabrik/werkstueck_bauen.py; immer dasselbe, Nutzer 1.12.)               # Nebenhand-Fokus: auf 50 cm verkleinert (Entscheidung des Nutzers), linke Hand
 }
 FOKUS_LAENGE = 0.50

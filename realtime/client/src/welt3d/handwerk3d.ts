@@ -77,7 +77,11 @@ export class HandwerkWelt {
       if (r) chatSystem(ladungVon(r) ? `Du legst Splitter auf den Bindestein${(m as { menge?: number }).menge! > 1 ? ` (${(m as { menge?: number }).menge} Ladungen)` : ""} …` : `Du stellst ${m.rezept && GEGENSTAENDE[r.ergebnis] ? GEGENSTAENDE[r.ergebnis].name : "etwas"} her${(m as { menge?: number }).menge! > 1 ? ` (${(m as { menge?: number }).menge} Stück)` : ""} …`); }
     else if (m.tat === "fertig") { const lad = (m as { ladungen?: number; stueck?: number }); if (typeof lad.ladungen === "number") chatSystem(`Der Stein summt: ${lad.stueck && lad.stueck > 1 ? `Resonanz! ${lad.stueck} Ladungen` : "eine Ladung"} – jetzt ${lad.ladungen}.`);
       else if ((m as { verbrannt?: boolean }).verbrannt) chatSystem(m.beruf === "kraeuterkunde" ? `Der Sud ist trüb geworden – ${m.name || "nichts"}. Das nächste wird besser.` : `Zu lange auf dem Feuer – ${m.name || "es"}. Das nächste wird besser.`);
-      else chatSystem(`Du ${this.station && KOCHEN_ST.has(this.station) ? (this.station === "brunnen" ? "schöpfst" : "kochst") : "stellst"} ${m.name || "etwas"}${this.station && KOCHEN_ST.has(this.station) ? "" : " her"}${m.glut ? ` – ${momentName(this.station)}! ${m.gespart ? "Eine Zutat gespart, " : ""}50 % mehr XP.` : "."}`); const b = m.beruf || "handwerk"; berufDrop(b, m.xp || 0);
+      else { /* ganze Sätze je Fall (Englisch: keine zusammengeklebten Satzteile) */
+        const st = this.station, n = m.name || "etwas", koch = !!st && KOCHEN_ST.has(st), g = m.gespart ? "Eine Zutat gespart, " : "", mo = momentName(st);
+        chatSystem(m.glut
+          ? (st === "brunnen" ? `Du schöpfst ${n} – ${mo}! ${g}50 % mehr XP.` : koch ? `Du kochst ${n} – ${mo}! ${g}50 % mehr XP.` : `Du stellst ${n} her – ${mo}! ${g}50 % mehr XP.`)
+          : (st === "brunnen" ? `Du schöpfst ${n}.` : koch ? `Du kochst ${n}.` : `Du stellst ${n} her.`)); }; const b = m.beruf || "handwerk"; berufDrop(b, m.xp || 0);
       if (m.aufstieg) chatSystem(`Glückwunsch! ${BERUF_NAME[b] || "Beruf"} ist jetzt Level ${m.aufstieg}.`); /* Banner oben: skills.ts stufenPruefen */ }
     else if (m.tat === "glut") { this.glutBis = performance.now() + (m.ms || 1500); this.hinweis(this.station === "bindestein" ? "Resonanz! Schnell den Stein antippen" : this.station && KOCHEN_ST.has(this.station) ? "Garpunkt! Schnell antippen – es gelingt sicher" : "Glut! Schnell die Werkstatt antippen", m.ms || 1500); }
     else if (m.tat === "stop") { this.aktiv = null; this.glutBis = 0; this.werkHalt(); if (f) f.beilWeg();

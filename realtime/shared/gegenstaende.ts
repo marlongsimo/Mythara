@@ -569,7 +569,7 @@ export const trankHeilungBei = (v: Verbrauch, lp: number, maxLp: number) => Math
   GEGENSTAENDE.rabenschwinge = { id: "rabenschwinge", name: "Rabenschwinge", platz: "waffe", art: "Einhandschwert", seltenheit: "episch", ebenen: ["waffe.eidschwert"], bild: B + "rabenschwinge.webp",
     anforderung: { skill: "geschick", level: 35 }, waffe: { art: "nah", ticks: 3, reich: 1, geschick: 30, staerke: 29 }, abwehr: { nah: 0, fern: 0, magie: 12 },
     text: "Eine Klinge, schwarz wie eine Feder, aus dem Hort des Obersten Rabenpriesters. Sie fängt Zauber, als wären sie Wind." };
-  GEGENSTAENDE.rabenkueken = { id: "rabenkueken", name: "Rabenküken", art: "Sammelstück", seltenheit: "legendaer", bild: B + "rabenkueken.webp",
+  GEGENSTAENDE.rabenkueken = { id: "rabenkueken", name: "Raveolo", art: "Sammelstück", seltenheit: "legendaer", bild: B + "rabenkueken.webp",
     text: "Ein winziger Rabe mit viel zu großen Augen. Er hat sich dich ausgesucht – ein Andenken, kein Begleiter. Den lebenden Raben bewacht der Oberste Rabenpriester." };
   /* C1 „Schwarze Federn“ (quest_c1.ts), Meilerpech auch für D1 „Die Fährkette“: Questgegenstände, Bilder aus dem Bestand */
   GEGENSTAENDE.meilerpech = { id: "meilerpech", name: "Meilerpech", art: "Questgegenstand", seltenheit: "gewoehnlich", untauschbar: true, bild: "img/objekte3d/skilling/erzeugnisse/kohle.webp",

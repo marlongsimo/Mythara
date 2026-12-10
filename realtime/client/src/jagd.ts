@@ -21,7 +21,7 @@ const zahl = (n: number) => n.toLocaleString("de-DE");
 const gegnerBild = (typ: string): string => `../img/wiki/gegner/${typ}.webp`;
 const ersatzBild = (typ: string): string => { const M = MONSTER[typ]; return M && M.bild ? "../" + M.bild : ""; };
 const orte = (typ: string, regionen?: string[]): string => (regionen && regionen.length ? regionen : JAGD_REGIONEN.get(typ) || []).map((r) => (WELTKAMPF.find((z) => z.region === r) || { name: "" }).name).filter((n, i, a) => n && a.indexOf(n) === i).slice(0, 2).join(" · ");
-const lohnText = (l: JagdLohn) => `<span class="jl"><i class="js">◆</i> ${zahl(l.splitter)} Splitter</span><span class="jl"><i class="jm">✦</i> ${zahl(l.marken)} Jagdmarke${l.marken === 1 ? "" : "n"}</span>`;
+const lohnText = (l: JagdLohn) => `<span class="jl"><i class="js">◆</i> ${zahl(l.splitter)} Splitter</span><span class="jl"><i class="jm">✦</i> ${zahl(l.marken)} ${l.marken === 1 ? "Jagdmarke" : "Jagdmarken"}</span>`;
 const bildTag = (typ: string) => `<img src="${gegnerBild(typ)}" alt="" draggable="false" onerror="this.onerror=null;this.src='${ersatzBild(typ)}'">`;
 
 /** Kasten in der Mitte (wie die anderen Spielfenster); zu: per ✕, Esc oder Tipp daneben */

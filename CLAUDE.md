@@ -42,6 +42,7 @@ Jede Datei hat einen Bereich; wer in einem fremden Bereich etwas braucht, schrei
 ## Arbeiten und Abgeben
 - **Tokensparend arbeiten** (Dauerregel des Nutzers): gezielt lesen statt ganzer Dateien oder Verläufe. Meldungen nur bei Ergebnis, Frage an den Nutzer oder Fehler – kurz im Format AUFGABE/ERGEBNIS/PR/LIVE/PRÜFEN/OFFEN. Keine Zwischenstände, keine reinen Bestätigungen.
 - Kleine Commits, Nachricht auf Deutsch: was und warum.
+- Neue deutsche Spieltexte bekommen gleich die englische Fassung mit (siehe `doku/sprache/LIESMICH.md`). Fehlendes zieht die Rolle Englisch nachts per kleinem PR nach; ein fehlender englischer Text blockiert keinen Merge (Entscheidung des Nutzers 09.12.).
 - Im PR kurz schreiben, was sich ändert und wie getestet wurde.
 - Entscheidungen von Julian gehören in `doku/KANON.md` (die Leitstelle bzw. Konzept pflegt sie; andere schreiben sie in den PR).
 - Julian entscheidet nur über Inhalt und Richtung (was ins Spiel kommt). Alles Technische klären die Rollen und die Leitstelle selbst.
