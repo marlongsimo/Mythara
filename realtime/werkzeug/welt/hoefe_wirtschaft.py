@@ -47,7 +47,8 @@ def main():
         for h in sorted(orte, key=lambda o: o['name']):
             hx, hy = h['x'] - ox, h['y'] - oy
             if not (0 <= hx < gb and 0 <= hy < gh) or h['x'] >= xmax or h['name'] in prot['hoefe'] or h['name'] in AUS: continue
-            kuh_da = [t for t in lager['streutiere'] if t['art'] == 'kuh' and math.hypot(t['x'] - h['x'], t['y'] - h['y']) < 45]
+            kuh_da = [t for t in lager['streutiere'] if t['art'] == 'kuh' and math.hypot(t['x'] - h['x'], t['y'] - h['y']) < 45
+                      and not any(q['art'] == 'kuh' and q['x'] <= t['x'] <= q['x'] + q['b'] and q['y'] <= t['y'] <= q['y'] + q['h'] for q in prot['hoefe'].values())]   # Kühe aus dem Gehege des Nachbarhofs bleiben dort
             best = None
             for boden, weit, gpab in ((BODEN, 22, 14), (BODEN | set('fj'), 26, 11)):   # 2. Versuch: Waldrand roden, etwas weiter weg
                 if best: break

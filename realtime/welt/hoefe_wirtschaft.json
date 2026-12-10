@@ -232,6 +232,110 @@
    "y": 6567,
    "b": 12,
    "h": 8
+  },
+  "Hof am Kreuzbach": {
+   "art": "kuh",
+   "region": "fl_186_183",
+   "x": 6291,
+   "y": 6304,
+   "b": 12,
+   "h": 8
+  },
+  "Krüppelhof": {
+   "art": "flachs",
+   "region": "fl_186_183",
+   "x": 6332,
+   "y": 6163,
+   "b": 12,
+   "h": 8
+  },
+  "Pfeifenhof": {
+   "art": "hanf",
+   "region": "fl_186_183",
+   "x": 6204,
+   "y": 6214,
+   "b": 12,
+   "h": 8
+  },
+  "Volkers Hof": {
+   "art": "kuh",
+   "region": "fl_186_183",
+   "x": 6368,
+   "y": 6292,
+   "b": 12,
+   "h": 8
+  },
+  "Rabenhof": {
+   "art": "flachs",
+   "region": "fl_201_169",
+   "x": 6543,
+   "y": 5815,
+   "b": 12,
+   "h": 8
+  },
+  "Über der Klamm": {
+   "art": "hanf",
+   "region": "fl_201_169",
+   "x": 6879,
+   "y": 5812,
+   "b": 12,
+   "h": 8
+  },
+  "Brynjas Hof": {
+   "art": "kuh",
+   "region": "fl_201_183",
+   "x": 6770,
+   "y": 6160,
+   "b": 12,
+   "h": 8
+  },
+  "Hof am Hasenbach": {
+   "art": "flachs",
+   "region": "fl_201_183",
+   "x": 6612,
+   "y": 6064,
+   "b": 12,
+   "h": 8
+  },
+  "Hof am Mühlbach": {
+   "art": "kuh",
+   "region": "fl_201_183",
+   "x": 6726,
+   "y": 6175,
+   "b": 12,
+   "h": 8
+  },
+  "Hof am Schwarzwasser": {
+   "art": "kuh",
+   "region": "fl_201_183",
+   "x": 6674,
+   "y": 5913,
+   "b": 12,
+   "h": 8
+  },
+  "Hof am Weidengraben": {
+   "art": "flachs",
+   "region": "fl_201_183",
+   "x": 6496,
+   "y": 5990,
+   "b": 12,
+   "h": 8
+  },
+  "Kranichhof": {
+   "art": "hanf",
+   "region": "fl_201_183",
+   "x": 6557,
+   "y": 5953,
+   "b": 12,
+   "h": 8
+  },
+  "Wiebkes Hof": {
+   "art": "kuh",
+   "region": "fl_201_183",
+   "x": 6695,
+   "y": 6054,
+   "b": 12,
+   "h": 8
   }
  }
 }

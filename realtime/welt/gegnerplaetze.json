@@ -12903,8 +12903,8 @@
    "id": "gp_fl_201_183_856",
    "region": "fl_201_183",
    "land": "Die Fahlen Weiten",
-   "x": 6555.5,
-   "y": 6030.5,
+   "x": 6556.5,
+   "y": 6027.5,
    "gegner": [
     "hochlandbaer"
    ],
@@ -53533,7 +53533,7 @@
   },
   {
    "x": 6552.0,
-   "y": 6049.0,
+   "y": 6045.0,
    "r": 16,
    "grund": "Ort Ottos Kate"
   },
@@ -53544,8 +53544,8 @@
    "grund": "Ort Stille Mühle"
   },
   {
-   "x": 6171.0,
-   "y": 5947.0,
+   "x": 6180.0,
+   "y": 5948.0,
    "r": 16,
    "grund": "Ort Kate am Ententeich"
   },
@@ -53574,8 +53574,8 @@
    "grund": "Ort Borstkreuz"
   },
   {
-   "x": 6153.0,
-   "y": 6082.0,
+   "x": 6161.0,
+   "y": 6083.0,
    "r": 16,
    "grund": "Ort Mettes Kate"
   },
@@ -53916,7 +53916,7 @@
    "grund": "Ort Sumpfkreuz"
   },
   {
-   "x": 6174.0,
+   "x": 6181.0,
    "y": 6025.0,
    "r": 16,
    "grund": "Ort Schwarzkate"
@@ -56238,7 +56238,7 @@
    "grund": "Ort Wolkenturm"
   },
   {
-   "x": 6777.0,
+   "x": 6779.0,
    "y": 6175.0,
    "r": 18,
    "grund": "Gehöft Brynjas Hof"
@@ -56298,7 +56298,7 @@
    "grund": "Ort Enziankate"
   },
   {
-   "x": 6870.0,
+   "x": 6863.0,
    "y": 6049.0,
    "r": 16,
    "grund": "Ort Wetterkate"

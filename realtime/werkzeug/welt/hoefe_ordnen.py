@@ -13,7 +13,7 @@ def masse(ob):
     k = P.get(ob, {}).get('koerper', [])
     return (min(q['x'] for q in k), max(q['x'] + q['b'] for q in k), max(q['d'] + q['t'] for q in k)) if k else None
 # Höfe, die stehen bleiben: die geordnete Reihe läge an einem Gegnerlager oder schöbe den Hof in dessen Schutzkreis
-BLEIBT = {'ko_466': 'Lurchlager 6241|7057 direkt daneben', 'ko_447': 'Strandräuber 6290|7262 zu nah an der Hofgasse', 'ko_465': 'Wegelagerer 6432|6949 zu nah', 'ko_488': 'Farnhof: Feld im Weg, verschoben läge ein Gegnerplatz im Hof', 'ko_331': 'Hyänenlager direkt daneben'}
+BLEIBT = {'ko_71': 'Weg direkt vor dem Hof, in der Reihe stünde das Langhaus darauf', 'ko_498': 'Weg direkt am Hof (Über der Klamm)', 'ko_167': 'Uferweg direkt am Hof', 'ko_466': 'Lurchlager 6241|7057 direkt daneben', 'ko_447': 'Strandräuber 6290|7262 zu nah an der Hofgasse', 'ko_465': 'Wegelagerer 6432|6949 zu nah', 'ko_488': 'Farnhof: Feld im Weg, verschoben läge ein Gegnerplatz im Hof', 'ko_331': 'Hyänenlager direkt daneben'}
 plaene = {}; bericht = []
 for reg in REGS:
     d = os.path.join(W, 'regionen', reg); r = json.load(open(os.path.join(d, 'region.json'))); x0 = r['ursprung'][0] * 32
