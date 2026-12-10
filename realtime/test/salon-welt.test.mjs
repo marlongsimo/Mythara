@@ -38,7 +38,7 @@ const SALON = { x: 6465.5, y: 6429.6 }, FRAU = { g: "frau", frisur: "pferdeschwa
 const salon = async (s, aussehen) => { const w = warte(s, (m) => m.t === "salon"); sende(s, { t: "salon", aussehen }); return w; };
 try {
   const [anna, bert, carl] = await Promise.all([spieler(TA), spieler(TB), spieler(TC)]); await Promise.all([anna, bert, carl].map((s) => warte(s, (m) => m.t === "inventar"))); await schlaf(300);
-  sende(anna, { t: "pos", x: 0, y: 0, wx: 6420, wy: 6440 }); await schlaf(150);
+  sende(anna, { t: "pos", x: 0, y: 0, wx: 6455, wy: 6450 }); await schlaf(150);
   { const m = await salon(anna, FRAU); check(m && m.tat === "nein" && /näher/.test(m.text) && splitter(anna) === 600, `zu weit weg: abgelehnt, nichts bezahlt („${m && m.text}“)`); }
   for (const s of [anna, bert, carl]) sende(s, { t: "pos", x: 0, y: 0, wx: SALON.x, wy: SALON.y + 1 }); await schlaf(200);
   { const m = await salon(anna, { ...FRAU, frisur: "knoten" }); check(m && m.tat === "nein" && splitter(anna) === 600, `ungültiges Aussehen (Männerfrisur bei der Frau): abgelehnt („${m && m.text}“)`); }

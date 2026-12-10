@@ -52,13 +52,15 @@ def main(ort):
     neue_koerper = []
     for h in haeuser:
         o = nach_id[h['id']]; neue_koerper.append(koerper(o, *h['neu']))
+    neu_haeuser = [n for n in plan.get('neu', []) if bib.get(n['objekt'], {}).get('kategorie') == 'gebaeude']
+    for n in neu_haeuser: neue_koerper.append(koerper(n))
     wege = set()
     for (x0, y0, x1, y1, z) in plan['wege']:
         for y in range(y0, y1 + 1):
             for x in range(x0, x1 + 1): wege.add((x, y))
     def belegt(x, y, rand=0.6):
         return any(k[0] - rand <= x <= k[2] + rand and k[1] - rand <= y <= k[3] + rand for k in neue_koerper)
-    ring = plan['innen']
+    ring = plan.get('innen') or (0, 0, 10**6, 10**6)
     bleibt = []; weg_n = 0; verlegt = 0
     for o in objekte:
         kat = bib.get(o['objekt'], {}).get('kategorie')
@@ -66,11 +68,13 @@ def main(ort):
         if o['id'] in plan['haeuser']: z = plan['haeuser'][o['id']]
         if z: o['x'], o['y'] = z; verlegt += 1; bleibt.append(o); continue
         innen = ring[0] <= o['x'] <= ring[2] and ring[1] <= o['y'] <= ring[3]
-        if innen and kat in ('bewuchs', 'kleinteil') and o['id'] not in plan.get('fest', ()) and (belegt(o['x'], o['y']) or ((kat == 'bewuchs' or o['id'].startswith('ort_d_')) and (int(o['x']), int(o['y'])) in wege)):
+        if innen and kat in ('bewuchs', 'kleinteil') and o['id'] not in plan.get('fest', ()) and (belegt(o['x'], o['y'], 2.2 if kat == 'bewuchs' and bib[o['objekt']].get('groesse', [0, 0])[1] > 300 else 0.6) or ((kat == 'bewuchs' or o['id'].startswith('ort_d_')) and (int(o['x']), int(o['y'])) in wege)):
             weg_n += 1; continue
         bleibt.append(o)
     bleibt = [o for o in bleibt if not any(o['id'].startswith(a) and b in o['objekt'] for a, b in plan.get('entfernen', []))]
-    for n in plan.get('neu', []): bleibt.append(dict(n))
+    vorhanden = {o['id'] for o in bleibt}
+    for n in plan.get('neu', []):
+        if n['id'] not in vorhanden: bleibt.append(dict(n))
     if plan.get('wall'):
         wp = os.path.join(WELT, 'waelle.json'); W = lade(wp)
         for w in W:
@@ -101,22 +105,26 @@ def main(ort):
 
     # 4) Gelände: alte Wege im Ort zu Wiese, neue Wege malen, Boden unter Häusern frei
     gp = os.path.join(reg, 'gelaende.txt'); g = [list(l) for l in open(gp, encoding='utf8').read().split('\n')]
-    for y in range(ring[1], ring[3] + 1):
-        for x in range(ring[0], ring[2] + 1):
-            if g[y][x] in WEG: g[y][x] = '.'
+    if plan.get('innen'):
+        for y in range(ring[1], ring[3] + 1):
+            for x in range(ring[0], ring[2] + 1):
+                if g[y][x] in WEG: g[y][x] = '.'
+    nur = plan.get('wege_nur_auf')      # Wege nur auf diese Bodenzeichen malen (Wasser, Platz und Moor bleiben)
     for k in neue_koerper:
         for y in range(int(k[1]) - 1, int(k[3]) + 2):
             for x in range(int(k[0]) - 1, int(k[2]) + 2):
-                if g[y][x] in 'fw': g[y][x] = '.'
+                if g[y][x] in 'fw' and not nur: g[y][x] = '.'
+                elif nur and g[y][x] == 'f': g[y][x] = '.'
     for (x0, y0, x1, y1, z) in plan['wege']:
         for y in range(y0, y1 + 1):
-            for x in range(x0, x1 + 1): g[y][x] = z
-    for h in haeuser:       # Türschwelle bis zur Straße
-        o = nach_id[h['id']]
+            for x in range(x0, x1 + 1):
+                if not nur or g[y][x] in nur: g[y][x] = z
+    for h in haeuser + [dict(id=None, neu=(n['x'], n['y']), o=n) for n in neu_haeuser]:       # Türschwelle bis zur Straße
+        o = h.get('o') or nach_id[h['id']]
         for t in bib[o['objekt']].get('tueren', []):
             tx, ty = int(h['neu'][0] + t['x']), int(h['neu'][1] + 0.6)
             for y in range(ty, ty + 3):
-                if g[y][tx] in WEG: break
+                if g[y][tx] in WEG or (nur and g[y][tx] not in nur): break
                 g[y][tx] = plan.get('schwelle', 'e')
     open(gp, 'w', encoding='utf8').write('\n'.join(''.join(l) for l in g))
 

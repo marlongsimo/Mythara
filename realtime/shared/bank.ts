@@ -21,7 +21,7 @@ export interface Bankschalter { id: string; ort: "waldmark" | "weidenhain"; x: n
 export const BANKSCHALTER: Bankschalter[] = [
   { id: "bankschalter_links", ort: "waldmark", x: 6457.6, y: 6427.1 },
   { id: "bankschalter_rechts", ort: "waldmark", x: 6460.4, y: 6427.1 },
-  { id: "bankschalter", ort: "weidenhain", x: 6436.5, y: 6676.4 },
+  { id: "bankschalter", ort: "weidenhain", x: 6436.5, y: 6678.4 },
 ];
 /* #169 (Regel des Nutzers: jede etwas größere Stadt hat mindestens einen Bankschalter): die Bankgebäude der Welt (Bauplan waldmark_bank_01, ungedreht) in Graufurt,
    Grauwacht, Steinhag, Glutbrunn und Kielmund bekommen den linken Schalter wie in der Waldmark – Schalter 1,4 links und 1,9 hinter dem Bauplan-Punkt, der Bankier 3,7 dahinter.
@@ -52,7 +52,7 @@ export interface Bankier { id: string; name: string; titel: string; ort: "waldma
 export const BANKIERS: Bankier[] = [
   { id: "lorenz", name: "Lorenz Gülden", titel: "Bankmitarbeiter", ort: "waldmark", modell: "npc.bankmitarbeiter", x: 6457.6, y: 6425.3, blick: [0, 1], schalter: "bankschalter_links" },
   { id: "edwin", name: "Edwin Pfennig", titel: "Bankmitarbeiter", ort: "waldmark", modell: "npc.bankmitarbeiter", x: 6460.4, y: 6425.3, blick: [0, 1], schalter: "bankschalter_rechts" },
-  { id: "mattis", name: "Mattis Schober", titel: "Bankmitarbeiter", ort: "weidenhain", modell: "npc.bankmitarbeiter", x: 6436.5, y: 6675.1, blick: [0, 1], schalter: "bankschalter" },
+  { id: "mattis", name: "Mattis Schober", titel: "Bankmitarbeiter", ort: "weidenhain", modell: "npc.bankmitarbeiter", x: 6436.5, y: 6677.1, blick: [0, 1], schalter: "bankschalter" },
 ];
 /* #169: je Bankgebäude ein Bankier hinter dem Schalter (Steinhag: Greta Pfand stand bisher vor dem Gebäude, jetzt hinter dem Schalter) */
 for (const B of BANKGEBAEUDE) BANKIERS.push({ id: B.id === "steinhag" ? "steinhag_bank" : B.id + "_bank", name: B.bankier[0], titel: B.bankier[1], ort: "waldmark", modell: B.bankier[1].endsWith("in") ? "npc.bankmitarbeiterin" : "npc.bankmitarbeiter", /* Frauen: eigenes Modell (Figuren, Baukasten 07.12.) */

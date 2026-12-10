@@ -395,7 +395,7 @@
    "id": "ort_d_weidenhain_52",
    "objekt": "k_kiste",
    "x": 6510.9,
-   "y": 6698,
+   "y": 6697,
    "spiegeln": true
   },
   {
@@ -427,13 +427,13 @@
    "id": "ort_d_weidenhain_57",
    "objekt": "k_kiste",
    "x": 6494.1,
-   "y": 6719.8
+   "y": 6718.8
   },
   {
    "id": "ort_d_weidenhain_58",
    "objekt": "dorf_holzstapel_01",
    "x": 6494.1,
-   "y": 6718,
+   "y": 6717,
    "spiegeln": true
   },
   {

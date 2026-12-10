@@ -587,7 +587,7 @@
    "id": "fachwerk_1_ofen",
    "station": "backofen",
    "x": 6520.3,
-   "y": 6423.8,
+   "y": 6424.8,
    "quelle": "Bauplan weidenhain_fachwerk_03 (osthof)",
    "innen": true,
    "gebaeude": "fachwerk_1",
@@ -601,15 +601,15 @@
    ],
    "tuer": [
     6520.5,
-    6427
+    6428
    ],
    "stehplatz": [
     6520.8,
-    6424.3
+    6425.3
    ],
    "von_aussen_in_greifweite": [
     6518.95,
-    6425.95
+    6426.95
    ]
   },
   {
@@ -747,7 +747,7 @@
    "id": "huette_holz_51_kessel",
    "station": "kessel",
    "x": 6462.8,
-   "y": 6663.4,
+   "y": 6664.4,
    "quelle": "Bauplan dorf_huette_holz_02 (weidenhain)",
    "innen": true,
    "gebaeude": "huette_holz_51",
@@ -761,22 +761,22 @@
    ],
    "tuer": [
     6461.5,
-    6665
+    6666
    ],
    "stehplatz": [
     6461.8,
-    6664.05
+    6665.05
    ],
    "von_aussen_in_greifweite": [
     6461.95,
-    6665.8
+    6666.8
    ]
   },
   {
    "id": "bauernhaus_52_ofen",
    "station": "backofen",
    "x": 6473.2,
-   "y": 6661.6,
+   "y": 6662.6,
    "quelle": "Bauplan weidenhain_bauernhaus_01 (weidenhain)",
    "innen": true,
    "gebaeude": "bauernhaus_52",
@@ -790,12 +790,12 @@
    ],
    "tuer": [
     6475.5,
-    6665
+    6666
    ],
    "stehplatz": null,
    "von_aussen_in_greifweite": [
     6471.85,
-    6663.75
+    6664.75
    ]
   },
   {
@@ -944,7 +944,7 @@
    "id": "kraeuterhaus_66_kessel",
    "station": "kessel",
    "x": 6506.9,
-   "y": 6699.5,
+   "y": 6698.5,
    "quelle": "Bauplan dorf_kraeuterhaus_01 (weidenhain)",
    "innen": true,
    "gebaeude": "kraeuterhaus_66",
@@ -958,15 +958,15 @@
    ],
    "tuer": [
     6505.5,
-    6701
+    6700
    ],
    "stehplatz": [
     6505.8,
-    6700.05
+    6699.05
    ],
    "von_aussen_in_greifweite": [
     6506.05,
-    6701.9
+    6700.9
    ]
   },
   {
@@ -999,7 +999,7 @@
    "id": "fachwerk_73_ofen",
    "station": "backofen",
    "x": 6489.3,
-   "y": 6717.8,
+   "y": 6716.8,
    "quelle": "Bauplan weidenhain_fachwerk_03 (weidenhain)",
    "innen": true,
    "gebaeude": "fachwerk_73",
@@ -1013,22 +1013,22 @@
    ],
    "tuer": [
     6489.5,
-    6721
+    6720
    ],
    "stehplatz": [
     6489.8,
-    6718.3
+    6717.3
    ],
    "von_aussen_in_greifweite": [
     6487.95,
-    6719.95
+    6718.95
    ]
   },
   {
    "id": "bauernhaus_76_ofen",
    "station": "backofen",
    "x": 6450.2,
-   "y": 6731.6,
+   "y": 6732.6,
    "quelle": "Bauplan weidenhain_bauernhaus_01 (weidenhain)",
    "innen": true,
    "gebaeude": "bauernhaus_76",
@@ -1042,12 +1042,12 @@
    ],
    "tuer": [
     6452.5,
-    6735
+    6736
    ],
    "stehplatz": null,
    "von_aussen_in_greifweite": [
     6448.85,
-    6733.75
+    6734.75
    ]
   },
   {
