@@ -731,3 +731,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
   1. Der Splitterfuchs (Gründer-Pet) bleibt türkis, als bewusste Ausnahme vom Leitfaden.
   2. Der Knochenfürst wird gelöscht (Gegnereintrag, alte Riss-Karte, Test).
   3. Das Pet „Rabenküken“ heißt künftig **„Raveolo“**. Nur der Anzeigename ändert sich; id rabenkueken und Dateien bleiben, damit Spielstände passen.
+- **Englisch vorgezogen** (Nutzer 10.12.): Die englische Fassung (#343) geht schon am 10.12. live, nicht erst am 15./16.12. Die Sprachwahl gibt es auf der Anmeldeseite und auf der Willkommensseite vor dem Spiel.
