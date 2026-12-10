@@ -1,6 +1,6 @@
 # Gegenstände: Neubau nötig (Stil-Leitfaden)
 
-Stand 10.12.2026, Figuren. Diese Gegenstände sind zu detailreich (5.000–12.000 Dreiecke, Budget 150–800), verlieren aber beim automatischen Vereinfachen (`fabrik/leichter.py`) ihre Form. Sie bleiben vorerst unverändert und werden einzeln neu gebaut (kantig, Palette, 300–800 Dreiecke).
+Stand 10.12.2026, Figuren. Diese Gegenstände sind zu detailreich (5.000–12.000 Dreiecke, Budget 150–800), verlieren aber beim automatischen Vereinfachen (`fabrik/leichter.py`) ihre Form. **Erledigt (10.12.):** alle neu gebaut mit `fabrik/gegenstaende_neu.py` (kantig, Palette, 96–800 Dreiecke; zusammen 9.082 statt 240.856). Karten: Farbe des alten Modells auf ein einfaches Blatt gebacken.
 
 | Gegenstand | Datei |
 |---|---|
