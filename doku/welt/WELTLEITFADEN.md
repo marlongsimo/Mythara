@@ -68,18 +68,17 @@ Weitere Regeln:
 
 ## 3a. Dichte: wie weit man läuft
 
-Vorbild-Weltkarte: Orte liegen dicht an dicht, von einer Siedlung zur nächsten sind es rund 120–250 Felder (40–75 Sekunden), dazwischen liegt immer etwas (Hof, Mine, Lager, Ruine). Leere Fläche gibt es fast nur als Wasser.
+Nachgemessen an Julians Nahaufnahmen (3. Fassung, 10.12.; Maßstab über die Stadtbreite von rund 130 Feldern): Siedlungen liegen dort **60–130 Felder** auseinander (20–40 Sekunden), im Mittel rund 90–100. Städte liegen 150–250 Felder auseinander. Von fast jedem Punkt sind es höchstens 100–150 Felder zur nächsten Siedlung. Auf einer Fläche von rund 500×650 Feldern liegen dort etwa 10 Siedlungen, also eine je rund 30 000 Felder.
 
-Unsere Zielwerte:
-
-| Abstand | Ziel | Heute |
+| Abstand | Vorbild | Heute bei uns |
 |---|---|---|
-| Siedlung → nächste Siedlung | 150–250 Felder | Mittel 231, aber Glutbrunn 307, Steinhag 322, Rotlehm und Rotbucht 376 |
-| Stadt → nächste Stadt | 250–400 Felder | 308 bis 811 (am weitesten: Rotbucht) |
-| beliebiger Punkt an Land → nächste Siedlung | höchstens 300 Felder (1½ min) | 38 % des Landes weiter als 250, 19 % weiter als 400, 7 % weiter als 650 |
-| beliebiger Punkt → nächster Inhalt (Lager, Sammelstelle, Ruine, Hof) | höchstens 60 Felder | Mittel 28, erfüllt |
+| Siedlung → nächste Siedlung | 60–130, Mittel ca. 95 | Mittel 231 (81 bis 376) |
+| Stadt → nächste Stadt | 150–250 | 308 bis 811 |
+| Fläche je Siedlung | ca. 30 000 Felder | ca. 159 000 Felder (23 Siedlungen auf 3,65 Mio. Feldern Land) |
+| Punkt an Land → nächste Siedlung | meist unter 150 | 65 % des Landes weiter als 150, 50 % weiter als 200 |
+| Punkt → nächster kleiner Inhalt | dicht | Mittel 28, erfüllt |
 
-Befund: Kleine Inhalte sind dicht genug. Es fehlen **Siedlungen als Ankerpunkte** im Norden und Osten, und mehrere Städte sind für eine Stadt zu klein.
+Befund: Unsere Welt ist für ihre Zahl an Siedlungen rund **fünfmal zu groß**; die Abstände sind etwa 2,5-mal so lang wie im Vorbild. Für „höchstens 150 Felder" bräuchten wir rund 125 zusätzliche Siedlungen (23 davon wären aufgewertete Gehöfte), für „höchstens 200 Felder" rund 65 (15 davon aufgewertete Gehöfte). Das ist als Vollausbau unrealistisch; Wege dazu siehe „Offene Entscheidungen".
 
 ![Lücken](leitfaden/luecken_karte.png)
 
@@ -159,6 +158,6 @@ Nach Freigabe und **nach dem 14.12.**, Region für Region. „Fehlt" heißt: br�
 
 Summe: rund 10 neue kleine Siedlungen, 4 Städte auf Stadtgröße bringen (Waldmark, Graufurt, Glutbrunn, Rotbucht), Bauarten je Region bereinigen, Wege je Region zu Stamm und Abzweigen bündeln. Reihenfolge nach Sichtbarkeit: Grenzland → Smaragdküste → Glutsande → Fahle Weiten → Frostkrone → Hochlande → Ockerlande → Drachenarm → Übergänge. Gesamt grob 5–6 Wochen Weltarbeit, dazu Modelle von Figuren.
 
-Offene Entscheidungen für Julian: 1. Zielgröße „Stadt = 30–45 Häuser" so richtig? 2. Neue Dörfer im Norden und Osten ja oder nein (und Drachenarm besiedeln oder Wildnis)? 3. Lehmfurt als Vorstadt von Kielmund oder eigenes Dorf weiter weg?
+Offene Entscheidungen für Julian: 0. Dichte: (a) Kernland verdichten (Grenzland, Smaragdküste, Glutsande-West auf Vorbilddichte, rund 20–25 neue Dörfer und Weiler, viele aus vorhandenen Gehöften) und den Rand bewusst als Wildnis mit wenigen Stützpunkten lassen, (b) überall auf 200 Felder (rund 65 Siedlungen), oder (c) Land verkleinern. Empfehlung Welt: (a). 1. Zielgröße „Stadt = 30–45 Häuser" so richtig? 2. Neue Dörfer im Norden und Osten ja oder nein (und Drachenarm besiedeln oder Wildnis)? 3. Lehmfurt als Vorstadt von Kielmund oder eigenes Dorf weiter weg?
 
 Dazu Tests: „Werkbank und Stofftisch nie im selben Haus", „Wege enden an Tor oder Ort", „keine Siedlung weiter als 300 Felder".
