@@ -36,10 +36,10 @@ const berufAn = (station) => (D.BERUFE.find((b) => (b.stationen || []).includes(
 const erg = (r) => { const e = r.ergebnis, m = /^([a-z]+):(.+)$/.exec(e); if (!m) return vw(e);
   if (m[1] === "ladung" && G[m[2]]) return { ...vw(m[2]), name: `Ladung: ${G[m[2]].name}` };
   /* kein Gegenstand (Waffe laden/entladen, Merker wie „Splitterkern eingesetzt“): Verweis auf den Beruf des Rezepts */
-  const B = BERUF_NAME[r.beruf] ? r.beruf : (berufAn(r.station).id || "handwerk");
+  const B = BERUF_NAME[r.beruf] ? r.beruf : (berufAn(r.station).id || "holzkunst");
   return { id: B, art: "beruf", name: m[2] === "@waffe" ? (m[1] === "entladen" ? "Angelegte Waffe entladen" : "Ladung für die angelegte Waffe") : (r.name || r.id.replace(/_/g, " ")) }; };
 const STATION = { esse: "Esse", amboss: "Amboss", werkbank: "Werkbank", bindestein: "Bindestein", feuer: "Lagerfeuer", backofen: "Backofen", herd: "Herd", kessel: "Kessel", brunnen: "Brunnen", raeucherhuette: "Räucherhütte", hand: "im Rucksack" };
-const rezeptBeruf = (r) => BERUF_NAME[r.beruf] || berufAn(r.station).name || (r.station === "hand" ? "Handwerk" : "");
+const rezeptBeruf = (r) => BERUF_NAME[r.beruf] || berufAn(r.station).name || (r.station === "hand" ? "Holzkunst" : "");
 const ORT = (id) => { const t = id.split("_"), p = t[0] === "kraemer" ? t[1] : t[0]; /* Krämer der Hauptstädte: kraemer_<stadt> */
   return { troedler: "", zunft: "", haferstedt: "Haferstedt", netzbucht: "Netzbucht", sandquell: "Sandquell", graufurt: "Graufurt", steinhag: "Steinhag", rotlehm: "Rotlehm", fahleweiten: "Fahle Weiten",
     dornhag: "Dornhag", tafelrast: "Tafelrast", kielmund: "Kielmund", grauwacht: "Grauwacht", brunnenkreis: "Brunnenkreis", hochland: "Hochlande", weidenhain: "Weidenhain", kornspeicher: "Weidenhain", waldmark: "Waldmark",
@@ -94,7 +94,7 @@ for (const [id, g] of Object.entries(G)) {
     verwendung: D.REZEPTE.filter((r) => !r.quest && r.zutaten.some((z) => z.g.includes(id))).map((r) => ({ ergebnis: erg(r), station: STATION[r.station] || r.station, level: r.level, beruf: rezeptBeruf(r) })) })); }
 
 /* ───── Berufe ───── */
-for (const B of D.BERUFE) { const rs = D.REZEPTE.filter((r) => !r.quest && (r.beruf === B.id || (B.stationen || []).includes(r.station) || (r.station === "hand" && B.id === "handwerk"))).sort((a, b) => a.level - b.level);
+for (const B of D.BERUFE) { const rs = D.REZEPTE.filter((r) => !r.quest && (r.beruf === B.id || (B.stationen || []).includes(r.station) || (r.station === "hand" && B.id === "holzkunst"))).sort((a, b) => a.level - b.level);
   const QUELLE = { holzfaellerei: D.BAEUME, bergbau: D.ADERN, fischen: D.FISCHE }[B.id];
   const fundorte = QUELLE ? Object.values(QUELLE).filter((q) => G[q.ertrag]).sort((a, b) => a.level - b.level).map((q) => ({ level: q.level, ding: { ...vw(q.ertrag), name: q.name }, orte: fundorteVon(q.ertrag) })) : [];
   schreib(`wiki/beruf/${B.id}.html`, V.beruf({ id: B.id, name: B.name, symbol: B.symbolKlein || B.symbol, text: B.wofuer, fundorte,

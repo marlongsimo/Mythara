@@ -8,6 +8,7 @@ import { bilderPruefen } from "./rahmen";
 import { blockieren, blockierteNamen } from "./welt";
 import { fehlerMeldenFenster } from "./fehlermelden";
 import { dropsAn, dropsSetzen, daecherAus, daecherAusSetzen } from "./skills";
+import { massNeu } from "./uimass";
 import { musikAus, musikAusSetzen } from "./musik";
 import { grafikStufe, GRAFIK_SCHLUESSEL, GRAFIK_NUR_FLUESSIG, type Grafik } from "./welt3d/motor";
 import { eigenesLevel } from "./skills";
@@ -183,6 +184,8 @@ export function menueTafel(zu: () => void) {
       <button type="button" data-t="drops" class="schalter${dropsAn() ? " an" : ""}" role="switch" aria-checked="${dropsAn()}"><span>XP-Drops anzeigen</span><i class="regler"></i></button>
       <button type="button" data-t="daecher" class="schalter${daecherAus() ? " an" : ""}" role="switch" aria-checked="${daecherAus()}"><span>Dächer immer ausblenden</span><i class="regler"></i></button>
       <button type="button" data-t="musik" class="schalter${musikAus() ? "" : " an"}" role="switch" aria-checked="${!musikAus()}"><span>Musik</span><i class="regler"></i></button>
+      <button type="button" data-t="fx" class="schalter${(lies("ez_fx_aus") === "1") ? "" : " an"}" role="switch" aria-checked="${!(lies("ez_fx_aus") === "1")}"><span>Kampfeffekte (Partikel)</span><i class="regler"></i></button>
+      <button type="button" data-t="wackeln" class="schalter${(lies("ez_wackeln_aus") === "1") ? "" : " an"}" role="switch" aria-checked="${!(lies("ez_wackeln_aus") === "1")}"><span>Kamerawackeln</span><i class="regler"></i></button>
       <button type="button" data-t="grafik" class="schalter${grafikStufe() === "scharf" ? " an" : ""}" role="switch" aria-checked="${grafikStufe() === "scharf"}"${GRAFIK_NUR_FLUESSIG ? ' disabled title="Auf Mobilgeräten nur flüssig"' : ""}><span>Grafik <small>${grafikStufe() === "scharf" ? "scharf" : GRAFIK_NUR_FLUESSIG ? "flüssig (Mobilgerät)" : "flüssig"}</small></span><i class="regler"></i></button>
       <p class="ehinweis" hidden>Figurenbilder wechseln nach dem Neuladen.</p>
     </div><div class="erechts">
@@ -202,6 +205,7 @@ export function menueTafel(zu: () => void) {
     if (w === "fehler") { if (!n) return; removeEventListener("keydown", esc, true); f.innerHTML = ""; fehlerMeldenFenster(zu); return; } /* Fehler melden (nur mit Konto) */
     if (w === "blockiert") { blockiertFenster(f.querySelector(".tafel") as HTMLElement); return; }
     if (w === "daecher") { daecherAusSetzen(!daecherAus()); t.classList.toggle("an", daecherAus()); t.setAttribute("aria-checked", String(daecherAus())); return; }
+    if (w === "fx" || w === "wackeln") { const k = w === "fx" ? "ez_fx_aus" : "ez_wackeln_aus", aus = !(lies(k) === "1"); try { localStorage.setItem(k, aus ? "1" : "0"); } catch { /* privat */ } t.classList.toggle("an", !aus); t.setAttribute("aria-checked", String(!aus)); return; }
     if (w === "musik") { musikAusSetzen(!musikAus()); t.classList.toggle("an", !musikAus()); t.setAttribute("aria-checked", String(!musikAus())); return; }
     if (w === "grafik") { if (GRAFIK_NUR_FLUESSIG) return; /* #224 */ const g: Grafik = grafikStufe() === "scharf" ? "fluessig" : "scharf"; /* #110: wirkt sofort (Pixelverhältnis, Bäume, Figuren); die Figurenbilder erst nach dem Neuladen */
       const M = (window as unknown as { EZW?: { welt3d?: { motor?: { grafikSetzen?: (g: Grafik) => void } } } }).EZW?.welt3d?.motor; if (M && M.grafikSetzen) M.grafikSetzen(g); else { try { localStorage.setItem(GRAFIK_SCHLUESSEL, g); } catch { /* privat */ } }
@@ -226,6 +230,14 @@ function blockiertFenster(tafel: HTMLElement): void {
     const b = t.closest<HTMLElement>("[data-frei]"); if (b) { blockieren(b.dataset.frei || "", false); zeichnen(); } }; }
 
 /* ---------- Welten: die verfügbaren Welten mit Spielerzahl; wechseln erst 10 s nach dem letzten Kampf. Bisher gibt es nur „Riftmere 1“ (id „beta“). ---------- */
+/** Kein Markieren im Spiel (09.12.): auch wenn irgendwo ein Stil Text markierbar macht, wird das Markieren außerhalb von Eingabefeldern verhindert; Bilder lassen sich nicht ziehen (kein Geisterbild). */
+addEventListener("selectstart", (e) => { const t = e.target as Node | null, el = t && (t.nodeType === 1 ? (t as HTMLElement) : t.parentElement); if (el && el.closest("input, textarea, select, [contenteditable='true'], .tafel.gruppe .code")) return; e.preventDefault(); });
+addEventListener("dragstart", (e) => { const t = e.target as HTMLElement | null; if (t && (t.tagName === "IMG" || t.tagName === "A")) e.preventDefault(); }, true);
+/** Leder-Look: der SERVER bestimmt für alle (Umgebung LEDER=an|aus, Standard an) und schickt beim Anmelden { t: "aussehen", leder } → Ereignis „ez-aussehen“. Ohne Nachricht (alter Server) bleibt er an; der zuletzt gemeldete Wert wird gemerkt, damit beim nächsten Start nichts aufblitzt. Nur für Entwickler: ?leder=1/0 gilt für diese Sitzung und geht dem Server vor. Wirkt über body.leder (Stile in index.html), ändert keine Abmessungen. */
+const ledersetzen = (an: boolean): void => { document.body.classList.toggle("leder", an); massNeu(); dispatchEvent(new Event("resize")); };
+const ledertest = (): string | null => { try { return sessionStorage.getItem("ez_leder_test"); } catch { return null; } };
+{ try { const q = new URLSearchParams(location.search).get("leder"); if (q === "1" || q === "0") sessionStorage.setItem("ez_leder_test", q); } catch { /* privat */ } const t = ledertest(); ledersetzen(t ? t === "1" : lies("ez_leder_server") !== "0"); }
+if (typeof window !== "undefined") window.addEventListener("ez-aussehen", (e) => { const an = (e as CustomEvent<{ leder?: boolean }>).detail?.leder !== false; try { localStorage.setItem("ez_leder_server", an ? "1" : "0"); } catch { /* privat */ } const t = ledertest(); if (!t) ledersetzen(an); });
 const WELTEN = [{ id: "beta", name: "Riftmere 1" }, { id: "admin", name: "Riftmere Admin" }];
 /* #212: „Riftmere Admin“ (Filmstudio) gibt es nur für Admins: der Server schickt „ez-film-erlaubt“; die echte Welt meldet „ez-welt-id“ */
 let adminErlaubt = false, serverWelt = "";

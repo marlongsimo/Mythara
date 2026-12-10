@@ -158,7 +158,43 @@ GP_ALIAS = {"wolf": ["heidewolf"], "strandraeuber": ["strandraeuber_saebel", "st
 import re as _re
 BEKANNT = set(_re.findall(r"^  ([a-z_0-9]+): \{ name:", open(os.path.join(WURZEL, "realtime", "shared", "config.ts"), encoding="utf-8").read(), _re.M))
 GP = {}; GP_AUS = {"fehlt": 0, "unbekannt": 0}
-if os.path.exists(GP_DATEI):
+# Gegner-Lager v2 (Welt, Nutzer 09.12.: „Lager verschieben bitte übernehmen“): welt/lager.json ERSETZT die Gegnerplätze (#130, Füllplätze) und die Streifgebiete (#143).
+# Nur Gegnerarten, die es heute gibt; was noch fehlt, wird durch eine vorhandene Art ähnlicher Stufe ersetzt (LAGER_ERSATZ, bis die Modelle und Werte da sind).
+LAGER_DATEI = os.path.join(WURZEL, "realtime", "welt", "lager.json")
+LAGER_ERSATZ = {"sandskorpion": "glutskorpion", "sandsteingolem": "ockerhyaene", "donnereber": "heidewolf", "blattgehoern": "heidewolf", "waldorakel": "mangrovenlurch",
+                "hochlandgreif": "klippenadler", "splittergolem": "bergtroll", "splittergnom": "hochlandwidder", "runenbrecher": "hochlandbaer", "mondgeist": "hochlandwidder",
+                "eisfang": "frostwolf", "eisbergtroll": "eisgolem"}
+LAGER2 = os.path.exists(LAGER_DATEI)
+if LAGER2:
+    import math as _m
+    _L = json.load(open(LAGER_DATEI, encoding="utf-8"))
+    def _region_von(x, y):
+        for rid_, e_ in welt["regionen"].items():
+            R_ = e_["region"]
+            if R_.get("ebene"): continue
+            ux_, uy_ = R_["ursprung"]; bw_, bh_ = R_["chunks"]
+            if ux_ * C <= x < (ux_ + bw_) * C and uy_ * C <= y < (uy_ + bh_) * C: return rid_
+        return None
+    for lg in _L["lager"]:
+        reihe = []; zaehler = {}
+        for a_, n_ in lg["g"].items():
+            a2 = LAGER_ERSATZ.get(a_, a_)
+            for _ in range(n_):
+                al = GP_ALIAS.get(a2, [a2]); k_ = zaehler.get(a2, 0); zaehler[a2] = k_ + 1; reihe.append(al[k_ % len(al)])
+        rid_ = _region_von(lg["x"], lg["y"])
+        if rid_ is None: GP_AUS["unbekannt"] += len(reihe); continue
+        abst = 2 if len(reihe) <= 8 else 3
+        for k_, art in enumerate(reihe):
+            if art not in BEKANNT: GP_AUS["unbekannt"] += 1; continue
+            if k_ == 0: ox, oy = 0, 0
+            else:   # Ringe um die Mitte: 6, 12, 18 Plätze
+                ring = 1 if k_ <= 6 else 2 if k_ <= 18 else 3; n_ring = {1: 6, 2: 12, 3: 18}[ring]; k0 = {1: 1, 2: 7, 3: 19}[ring]
+                ang = 2 * _m.pi * (k_ - k0) / n_ring; ox, oy = round(_m.cos(ang) * abst * ring), round(_m.sin(ang) * abst * ring)
+            GP.setdefault(rid_, []).append((art, int(lg["x"]) + ox, int(lg["y"]) + oy))
+    for t in _L.get("streutiere", []):
+        rid_ = _region_von(t["x"], t["y"])
+        if rid_ and t["art"] in BEKANNT: GP.setdefault(rid_, []).append((t["art"], int(t["x"]), int(t["y"])))
+if os.path.exists(GP_DATEI) and not LAGER2:
     for p in json.load(open(GP_DATEI, encoding="utf-8"))["plaetze"]:
         q = p.get("quelle", "")
         if (q == "fehlt" and not all(g in GP_MODELL_DA for g in p["gegner"])) or q.startswith("Süden"): GP_AUS["fehlt"] += 1 if q == "fehlt" else 0; continue
@@ -172,14 +208,14 @@ if os.path.exists(GP_DATEI):
 # GP_ABSTAND Felder an einem gebauten Lager fallen weg, damit dort nur die geplanten Gegner stehen
 GP_ABSTAND = 20
 _gebaut = [(wx, wy) for z in BESONDERS.values() for (_a, wx, wy) in z.get("lager", [])]
-for rid in list(GP):
+for rid in (list(GP) if not LAGER2 else []):
     vor = len(GP[rid]); GP[rid] = [g for g in GP[rid] if all(abs(g[1] - x) > GP_ABSTAND or abs(g[2] - y) > GP_ABSTAND for (x, y) in _gebaut)]; GP_AUS["nah"] = GP_AUS.get("nah", 0) + vor - len(GP[rid])
 # #143 Streifgebiete (Welt, welt/streifgebiete.json): 5–7 Tiere derselben Art, jedes wandert für sich über eine größere Fläche (Rechteck in Weltfeldern).
 # Form: {"gebiete": [{"id": "...", "gegner": "heidewolf", "anzahl": 6, "rechteck": [x0, y0, x1, y1], "region": "fl_..." (sonst die Region der Mitte)}]}
 # Startfelder: zufällig (fest je Gebiet) auf freien Feldern im Rechteck, nicht näher als GP_ABSTAND an einem gebauten Lager (Questorte)
 STREIF_DATEI = os.path.join(WURZEL, "realtime", "welt", "streifgebiete.json")
 STREIF = {}; STREIF_AUS = 0
-if os.path.exists(STREIF_DATEI):
+if os.path.exists(STREIF_DATEI) and not LAGER2:
     for s in json.load(open(STREIF_DATEI, encoding="utf-8")).get("gebiete", []):
         arten = [a for g in ([s["gegner"]] if isinstance(s["gegner"], str) else s["gegner"]) for a in GP_ALIAS.get(g, [g])]
         if not all(a in BEKANNT for a in arten): STREIF_AUS += 1; print(f"  Hinweis: Streifgebiet {s.get('id')}: Gegner {s['gegner']} unbekannt – übersprungen"); continue

@@ -48,7 +48,7 @@ export const QUEST_B2: QuestDef = {
     { text: "„Die gesperrte Straße“ abgeschlossen", wenn: { quest: { id: "die_gesperrte_strasse", phase: ["fertig"] } } },
     { text: "Holzfällerei 10", wenn: { skill: { k: "holzfaellerei", min: 10 } } },
     { text: "Bergbau 10", wenn: { skill: { k: "bergbau", min: 10 } } },
-    { text: "Handwerk 15", wenn: { skill: { k: "handwerk", min: 15 } } },
+    { text: "Holzkunst 15", wenn: { skill: { k: "holzkunst", min: 15 } } },
   ],
   schritte: [
     ...(["oben", "mitte", "unten"] as const).map((w) => ({ id: "ueberlauf_" + w, text: "Die drei Überläufe am Wehr untersuchen", ereignis: { art: "objekt" as const, id: "ueberlauf_" + w },
@@ -114,7 +114,7 @@ export const QUEST_B2: QuestDef = {
         { id: "wehr", text: "Was ist mit dem Wehr passiert?", folge: [{ f: { weiter: true, zeilen: ["Winterhochwasser. Zwei Tafeln weggerissen, die dritte verbogen.",
           "Die Zimmerleute sitzen in Graufurt, hinter der gerissenen Fährkette. Und Hannes Speicher wird voll und voller, und keiner mahlt."] } }] },
         { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Mhm. Das Wasser wartet nicht. Aber ich schon."] } }] },
-        { id: "was_fehlt", text: "Was fehlt mir?", folge: [{ f: { weiter: true, zeilen: ["Holzfällerei 10, Bergbau 10, Handwerk 15. Und die Straße hierher muss frei sein, sonst stehst du nicht hier.", "Steht auch in deinem Questlog."] } }] },
+        { id: "was_fehlt", text: "Was fehlt mir?", folge: [{ f: { weiter: true, zeilen: ["Holzfällerei 10, Bergbau 10, Holzkunst 15. Und die Straße hierher muss frei sein, sonst stehst du nicht hier.", "Steht auch in deinem Questlog."] } }] },
         { id: "hilfe", text: "Wie war das noch?", folge: [{ f: { weiter: true, zeilen: HILFE } }] },
         { id: "reihenfolge", text: "In welcher Reihenfolge?", folge: [{ f: { weiter: true, zeilen: ["Wo zieht's am stärksten? Da fängst du an.", "Und wo drückt's am meisten? Da hörst du auf. Mit Tau."] } }] },
         { id: "fertig", text: "Das Wehr hält.", folge: [{ f: { abschluss: true, zeilen: ["Tebbe legt dir eine mehlige Hand auf die Schulter. Lange.",

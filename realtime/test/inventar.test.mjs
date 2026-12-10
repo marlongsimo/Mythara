@@ -43,15 +43,15 @@ const sb = async (pfad, init) => { if (pfad.startsWith("/rest/v1/rpg_held?")) { 
   if (pfad === "/rest/v1/rpc/rpg_held_inventar_setzen") { const a = JSON.parse(init.body); gespeichert.push(a); DB[a.p_user].inventar = a.p_inventar; return true; } throw new Error("unbekannt " + pfad); };
 /* #220: der Rucksack hat 24 feste Fächer (null = leer) */ const L = (...x) => [...x, ...Array(24 - x.length).fill(null)], belegt = (u) => I.kompakt(I.inventarVon(u).rucksack).length;
 const anna = await I.inventarLaden(sb, "u-anna"), ben = await I.inventarLaden(sb, "u-ben");
-check(JSON.stringify(anna.inv) === JSON.stringify({ angelegt: { waffe: "ritterschwert", nebenhand: "rundschild" }, rucksack: L(), v: 3, merker: ["schmieden"] }), "Ohne gespeichertes Inventar: aus der Startwaffe (Schwert und Schild), Merker der Schmieden-Umstellung gesetzt");
-check(JSON.stringify(ben.inv) === JSON.stringify({ angelegt: { waffe: "jagdbogen", brust: "lederpanzer" }, rucksack: L("hirtenstab"), v: 3, merker: ["schmieden"] }), "Gespeichertes Inventar wird geprüft: Unbekanntes fällt weg (Lederpanzer nachgereicht)");
+check(JSON.stringify(anna.inv) === JSON.stringify({ angelegt: { waffe: "ritterschwert", nebenhand: "rundschild" }, rucksack: L(), v: 3, merker: ["schmieden", "handwerkteilung"] }), "Ohne gespeichertes Inventar: aus der Startwaffe (Schwert und Schild), Merker der Schmieden-Umstellung gesetzt");
+check(JSON.stringify(ben.inv) === JSON.stringify({ angelegt: { waffe: "jagdbogen", brust: "lederpanzer" }, rucksack: L("hirtenstab"), v: 3, merker: ["schmieden", "handwerkteilung"] }), "Gespeichertes Inventar wird geprüft: Unbekanntes fällt weg (Lederpanzer nachgereicht)");
 check(await I.inventarLaden(sb, "u-niemand") === null, "Ohne eigenen Helden: kein Inventar");
 { const cara = await I.inventarLaden(sb, "u-cara"), dan = await I.inventarLaden(sb, "u-dan");
   check(cara.inv.angelegt.brust === "lederpanzer" && cara.inv.v === 3, "Bogen, schon gespeichertes Inventar: der Lederpanzer wird einmal nachgereicht");
   check(!dan.inv.angelegt.brust && I.kompakt(dan.inv.rucksack).length === 1, "Stab mit Magiepanzer im Rucksack: nichts doppelt nachgereicht");
   const neu = I.invPruefen(null, "stab"); check(neu.angelegt.brust === "magiepanzer" && neu.angelegt.waffe === "hirtenstab", "Neuer Held mit Stab: Stab und Magiepanzer"); }
 const gesehen = []; I.inventarHoeren("u-anna", (inv) => gesehen.push(inv));
-check(I.ablegen(sb, "u-anna", "nebenhand") === null && JSON.stringify(I.inventarVon("u-anna")) === JSON.stringify({ angelegt: { waffe: "ritterschwert" }, rucksack: L("rundschild"), v: 3, merker: ["schmieden"] }), "Ablegen: der Schild wandert in den Rucksack");
+check(I.ablegen(sb, "u-anna", "nebenhand") === null && JSON.stringify(I.inventarVon("u-anna")) === JSON.stringify({ angelegt: { waffe: "ritterschwert" }, rucksack: L("rundschild"), v: 3, merker: ["schmieden", "handwerkteilung"] }), "Ablegen: der Schild wandert in den Rucksack");
 check(I.anlegen(sb, "u-anna", 0) === null && I.inventarVon("u-anna").angelegt.nebenhand === "rundschild", "Anlegen aus dem Rucksack");
 check(I.anlegen(sb, "u-anna", 5) !== null && I.ablegen(sb, "u-anna", "brust") !== null, "Unsinnige Bitten werden abgelehnt (leerer Platz, falsche Nummer)");
 check(gesehen.length === 2, `Jede Änderung wird gemeldet (${gesehen.length})`);

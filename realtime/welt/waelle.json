@@ -1,0 +1,459 @@
+[
+ {
+  "ort": "Grauwacht",
+  "material": "Steinmauer",
+  "ring": [
+   6646,
+   5698,
+   6746,
+   5804
+  ],
+  "einzuege": [],
+  "tore": [
+   {
+    "x": 6706.5,
+    "y": 5698,
+    "breite": 6
+   },
+   {
+    "x": 6746,
+    "y": 5786.5,
+    "breite": 4
+   },
+   {
+    "x": 6697.5,
+    "y": 5804,
+    "breite": 6
+   },
+   {
+    "x": 6646,
+    "y": 5758.5,
+    "breite": 6
+   },
+   {
+    "x": 6646,
+    "y": 5709.5,
+    "breite": 4
+   }
+  ],
+  "bestehend": true
+ },
+ {
+  "ort": "Glutbrunn",
+  "material": "Sandstein",
+  "ring": [
+   7109,
+   6918,
+   7214,
+   6979
+  ],
+  "einzuege": [],
+  "tore": [
+   {
+    "x": 7151.5,
+    "y": 6918,
+    "breite": 5,
+    "auto": true
+   },
+   {
+    "x": 7204.5,
+    "y": 6918,
+    "breite": 9,
+    "auto": true
+   },
+   {
+    "x": 7116.0,
+    "y": 6979,
+    "breite": 6,
+    "auto": true
+   },
+   {
+    "x": 7141.0,
+    "y": 6979,
+    "breite": 16,
+    "auto": true
+   },
+   {
+    "x": 7109,
+    "y": 6936.0,
+    "breite": 10,
+    "auto": true
+   },
+   {
+    "x": 7214,
+    "y": 6943.0,
+    "breite": 10,
+    "auto": true
+   }
+  ]
+ },
+ {
+  "ort": "Kielmund",
+  "material": "Steinmauer",
+  "ring": [
+   6374,
+   7267,
+   6500,
+   7378
+  ],
+  "einzuege": [],
+  "tore": [
+   {
+    "x": 6450.5,
+    "y": 7267,
+    "breite": 4
+   },
+   {
+    "x": 6486.5,
+    "y": 7267,
+    "breite": 4
+   },
+   {
+    "x": 6500,
+    "y": 7276.5,
+    "breite": 4
+   },
+   {
+    "x": 6500,
+    "y": 7300.5,
+    "breite": 4
+   },
+   {
+    "x": 6500,
+    "y": 7321.5,
+    "breite": 4
+   },
+   {
+    "x": 6465.5,
+    "y": 7378,
+    "breite": 4
+   },
+   {
+    "x": 6425.5,
+    "y": 7378,
+    "breite": 4
+   },
+   {
+    "x": 6374,
+    "y": 7337.5,
+    "breite": 4
+   },
+   {
+    "x": 6374,
+    "y": 7293.5,
+    "breite": 6
+   }
+  ],
+  "bestehend": true
+ },
+ {
+  "ort": "Haferstedt",
+  "material": "Palisade",
+  "ring": [
+   6169,
+   6911,
+   6262,
+   7040
+  ],
+  "einzuege": [],
+  "tore": [
+   {
+    "x": 6178.0,
+    "y": 7040,
+    "breite": 6,
+    "auto": true
+   },
+   {
+    "x": 6204.5,
+    "y": 7040,
+    "breite": 5,
+    "auto": true
+   },
+   {
+    "x": 6259.0,
+    "y": 7040,
+    "breite": 8,
+    "auto": true
+   },
+   {
+    "x": 6169,
+    "y": 6972.0,
+    "breite": 32,
+    "auto": true
+   },
+   {
+    "x": 6169,
+    "y": 7031.0,
+    "breite": 6,
+    "auto": true
+   },
+   {
+    "x": 6262,
+    "y": 6980.0,
+    "breite": 8,
+    "auto": true
+   }
+  ]
+ },
+ {
+  "ort": "Steinhag",
+  "material": "Steinmauer",
+  "ring": [
+   6940,
+   5827,
+   7071,
+   5950
+  ],
+  "einzuege": [],
+  "tore": [
+   {
+    "x": 6980.5,
+    "y": 5827,
+    "breite": 6
+   },
+   {
+    "x": 7012.5,
+    "y": 5827,
+    "breite": 6
+   },
+   {
+    "x": 7054.5,
+    "y": 5827,
+    "breite": 6
+   },
+   {
+    "x": 7071,
+    "y": 5840.5,
+    "breite": 6
+   },
+   {
+    "x": 7071,
+    "y": 5901.5,
+    "breite": 4
+   },
+   {
+    "x": 7071,
+    "y": 5928.5,
+    "breite": 6
+   },
+   {
+    "x": 7060.5,
+    "y": 5950,
+    "breite": 4
+   },
+   {
+    "x": 6940,
+    "y": 5886.5,
+    "breite": 6
+   },
+   {
+    "x": 6940.0,
+    "y": 5918.0,
+    "breite": 4
+   }
+  ],
+  "bestehend": true
+ },
+ {
+  "ort": "Hügelgrund",
+  "material": "Palisade",
+  "ring": [
+   6139,
+   5750,
+   6204,
+   5820
+  ],
+  "einzuege": [],
+  "tore": [
+   {
+    "x": 6139,
+    "y": 5804.0,
+    "breite": 8,
+    "auto": true
+   },
+   {
+    "x": 6204,
+    "y": 5793.5,
+    "breite": 5,
+    "auto": true
+   },
+   {
+    "x": 6204,
+    "y": 5812.0,
+    "breite": 14,
+    "auto": true
+   }
+  ]
+ },
+ {
+  "ort": "Rotlehm",
+  "material": "Sandstein",
+  "ring": [
+   6768,
+   7291,
+   6903,
+   7381
+  ],
+  "einzuege": [],
+  "tore": [
+   {
+    "x": 6832.5,
+    "y": 7291,
+    "breite": 6
+   },
+   {
+    "x": 6903,
+    "y": 7340.5,
+    "breite": 4
+   },
+   {
+    "x": 6837.5,
+    "y": 7381,
+    "breite": 6
+   },
+   {
+    "x": 6768,
+    "y": 7339.5,
+    "breite": 4
+   },
+   {
+    "x": 6790.0,
+    "y": 7381.0,
+    "breite": 4
+   },
+   {
+    "x": 6870.0,
+    "y": 7381.0,
+    "breite": 4
+   }
+  ],
+  "bestehend": true
+ },
+ {
+  "ort": "Rotbucht",
+  "material": "Planken",
+  "ring": [
+   7814,
+   7361,
+   7876,
+   7416
+  ],
+  "einzuege": [],
+  "tore": [
+   {
+    "x": 7845.0,
+    "y": 7361,
+    "breite": 6,
+    "auto": true
+   }
+  ]
+ },
+ {
+  "ort": "Waldmark",
+  "material": "Palisade",
+  "ring": [
+   6414,
+   6410,
+   6487,
+   6463
+  ],
+  "einzuege": [],
+  "tore": [
+   {
+    "x": 6448.0,
+    "y": 6463,
+    "breite": 6,
+    "auto": true
+   }
+  ]
+ },
+ {
+  "ort": "Weidenhain",
+  "material": "Palisade",
+  "ring": [
+   6405,
+   6657,
+   6521,
+   6740
+  ],
+  "einzuege": [],
+  "tore": [
+   {
+    "x": 6448.5,
+    "y": 6657,
+    "breite": 7,
+    "auto": true
+   },
+   {
+    "x": 6441.0,
+    "y": 6740,
+    "breite": 28,
+    "auto": true
+   },
+   {
+    "x": 6461.0,
+    "y": 6740,
+    "breite": 6,
+    "auto": true
+   },
+   {
+    "x": 6518.0,
+    "y": 6740,
+    "breite": 6,
+    "auto": true
+   },
+   {
+    "x": 6405,
+    "y": 6696.5,
+    "breite": 5,
+    "auto": true
+   },
+   {
+    "x": 6521,
+    "y": 6662.0,
+    "breite": 6,
+    "auto": true
+   },
+   {
+    "x": 6521,
+    "y": 6668.5,
+    "breite": 5,
+    "auto": true
+   }
+  ]
+ },
+ {
+  "ort": "Graufurt",
+  "material": "Steinmauer",
+  "ring": [
+   6664,
+   6516,
+   6712,
+   6571
+  ],
+  "einzuege": [],
+  "tore": [
+   {
+    "x": 6689.5,
+    "y": 6516,
+    "breite": 6
+   },
+   {
+    "x": 6712,
+    "y": 6552.5,
+    "breite": 4
+   },
+   {
+    "x": 6664,
+    "y": 6551.5,
+    "breite": 4
+   },
+   {
+    "x": 6664,
+    "y": 6523.5,
+    "breite": 6
+   }
+  ],
+  "bestehend": true
+ }
+]
