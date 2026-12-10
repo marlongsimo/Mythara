@@ -100,6 +100,15 @@ SHORTS6 = {
 SHORTS2.update(SHORTS6)
 def jobs_tb2():
     return [{"szene": sz, "format": "hoch", "ui": 0, "fps": 30, "sek": beats(nb) + 0.4, "auf": 1.0, "ab": ab, "shot": sh, "out": f"{OUT}/{i}-hoch"} for L in SHORTS6.values() for (i, sz, sh, ab, nb, tx) in L if sz != "plan"]
+# Nachtläufe (ab 10.12.): je Clip eigene Einträge, hier die Clips des 10.12.
+STYLE.update({"n1011": {"grade": "eq=contrast=1.06:saturation=1.1,vignette=angle=0.35", "grain": 0, "musik": 12, "vol": 0.7},
+              "n1012": {"grade": "eq=contrast=1.06:saturation=1.12,vignette=angle=0.35", "grain": 0, "musik": 24, "vol": 0.7}})
+SHORTS7 = {
+ "n1011": [("fb1", "nacht_boss", "boss", 0.0, 30, [("hookfrost", 0, 4), ("frost1", 4, 8), ("frost2", 8.5, 12.5), ("frost3", 20.5, 26)]), ("fb2", "nacht_boss", "boss", 18.1, 15, "ctaf")],
+ "n1012": [("kc1", "kochen", "", 2.0, 8, "hookkoch"), ("kc2", "kochen", "", 5.0, 7, "koch1"), ("kc3", "kochen", "", 9.0, 6, None), ("kc4", "kochen", "", 14.5, 8, "koch2"), ("kc5", "kochen", "", 19.0, 7, "koch3"), ("kc6", "kochen", "", 17.5, 9, "ctaf")] }
+SHORTS2.update(SHORTS7)
+def jobs_n():
+    return [dict({"szene": sz, "format": "hoch", "ui": 1, "fps": 30, "sek": beats(nb) + 0.4, "auf": 1.0, "ab": ab, "out": f"{OUT}/{i}-hoch"}, **({"shot": sh} if sh else {})) for L in SHORTS7.values() for (i, sz, sh, ab, nb, tx) in L]
 def jobs_hoch4():
     return [dict({"szene": sz, "format": "hoch", "ui": 0 if sz == "regionen" else 1, "fps": 30, "sek": beats(nb) + 0.4, "auf": 1.0, "ab": ab, "out": f"{OUT}/{i}-hoch"}, **({"shot": sh} if sh else {}))
             for L in SHORTS4.values() for (i, sz, sh, ab, nb, tx) in L if sz != "phone"]
@@ -122,7 +131,7 @@ def jobs(fmt, out, n):
     return J
 if __name__ == "__main__":
     if sys.argv[1] == "jobs":
-        fmt, out, n = sys.argv[2], sys.argv[3], int(sys.argv[4]); OUT = out; J = (jobs_tb2() if os.environ.get("NEU") == "6" else jobs_tb() if os.environ.get("NEU") == "5" else jobs_hoch4() if os.environ.get("NEU") == "4" else jobs_hoch2() if os.environ.get("NEU") else jobs_hoch()) if fmt == "hoch" else jobs(fmt, out, n)
+        fmt, out, n = sys.argv[2], sys.argv[3], int(sys.argv[4]); OUT = out; J = (jobs_n() if os.environ.get("NEU") == "7" else jobs_tb2() if os.environ.get("NEU") == "6" else jobs_tb() if os.environ.get("NEU") == "5" else jobs_hoch4() if os.environ.get("NEU") == "4" else jobs_hoch2() if os.environ.get("NEU") else jobs_hoch()) if fmt == "hoch" else jobs(fmt, out, n)
         J.sort(key=lambda j: -j["sek"]); buckets = [[] for _ in range(n)]; last = [0] * n
         for j in J: k = last.index(min(last)); buckets[k].append(j); last[k] += j["sek"] + 15
         for k, b in enumerate(buckets): json.dump(b, open(f"{out}/jobs{k}.json", "w"), indent=1)
