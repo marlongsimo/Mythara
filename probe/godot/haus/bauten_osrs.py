@@ -1,0 +1,415 @@
+#!/usr/bin/env python3
+"""Alle Gebäude der Waldmark im OSRS-Stil, aus denselben Bauplänen wie der Live-Client (welt3d/bauten.ts):
+Körper (x, d, b, t, h), Wände je Art, Giebel, Dachform und Deckung, Türen (x = Mitte), Fenster (Süd: x Mitte, Ost: d Mitte; z = Unterkante),
+Zubehör. Ursprung = Fuß (Mitte der Südwand des ersten Körpers), x Osten, z Süden (Norden = −z).
+Ausgabe: <ziel>/<bauplan>.glb und <ziel>/bauten.json (Plätze in der Waldmark).
+Aufruf: python3 bauten_osrs.py <ziel>"""
+import json, os, sys
+import numpy as np
+from osrs_bau import Netz, glb, lin, rng, wahl
+
+WURZEL = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+WAND = {"bretter": "#8b6542", "blockbohlen": "#7b5535", "stein": "#8e8a80", "putz": "#d9cfb6", "fachwerk": "#ddd3b8", "quader": "#9b968c", "ziegel": "#9c5a42"}
+DECKUNG = {"ziegel": "#a2553a", "schindel": "#6f5c49", "stroh": "#b49a62", "schiefer": "#4c5462"}
+BALKEN, DUNKEL, HOLZ = "#4e321d", "#2a1d14", "#5b3b22"
+AUF = 0.16                     # Dach liegt auf den Wänden auf
+
+def hexf(rgb):
+    return "#%02x%02x%02x" % tuple(int(v) for v in rgb)
+
+def variiert(h, s=0.08):
+    c = np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32) * (1 + rng.uniform(-s, s))
+    return hexf(np.clip(c, 0, 255))
+
+def stab(N, a, b, d, farbe, streu=0.04):
+    """Balken mit quadratischem Querschnitt d zwischen a und b"""
+    a, b = np.asarray(a, np.float32), np.asarray(b, np.float32)
+    ach = b - a; L = np.linalg.norm(ach)
+    if L < 1e-4: return
+    ach /= L
+    hilf = np.array([0, 1, 0], np.float32) if abs(ach[1]) < 0.9 else np.array([1, 0, 0], np.float32)
+    u = np.cross(ach, hilf); u /= np.linalg.norm(u); v = np.cross(u, ach)
+    f = lin(farbe) * (1 + rng.uniform(-streu, streu))
+    e = [a + (su * u + sv * v) * d / 2 for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    E = [p + ach * L for p in e]
+    for i in range(4):
+        j = (i + 1) % 4
+        N.quad(e[i], e[j], E[j], E[i], f * (0.8 + 0.2 * (i % 2)))
+    N.quad(e[3], e[2], e[1], e[0], f * 0.7); N.quad(E[0], E[1], E[2], E[3], f)
+
+class Wand:
+    """eine Wandseite eines Körpers: u entlang der Wand, v Höhe, w nach außen"""
+    def __init__(self, N, k, seite):
+        self.N, self.seite = N, seite
+        x0, x1, zs, zn = k["x"], k["x"] + k["b"], -k["d"], -k["d"] - k["t"]
+        self.x0, self.x1, self.zs, self.zn = x0, x1, zs, zn
+        self.u0, self.u1 = (x0, x1) if seite in "sn" else (zn, zs)
+    def box(self, u0, u1, v0, v1, w0, w1, farbe, streu=0.05, ganz=False):
+        """ganz=False: die zur Wand zeigende Seite und die Unterseite weglassen (unsichtbar, spart Dreiecke)"""
+        s = self.seite
+        if s == "s": self.N.box(u0, u1, v0, v1, self.zs + w0, self.zs + w1, farbe, streu, "osnweu" if ganz else "osew")
+        elif s == "n": self.N.box(u0, u1, v0, v1, self.zn - w1, self.zn - w0, farbe, streu, "osnweu" if ganz else "onew")
+        elif s == "o": self.N.box(self.x1 + w0, self.x1 + w1, v0, v1, u0, u1, farbe, streu, "osnweu" if ganz else "osne")
+        else: self.N.box(self.x0 - w1, self.x0 - w0, v0, v1, u0, u1, farbe, streu, "osnweu" if ganz else "osnw")
+    def punkt(self, u, v, w):
+        s = self.seite
+        if s == "s": return (u, v, self.zs + w)
+        if s == "n": return (u, v, self.zn - w)
+        if s == "o": return (self.x1 + w, v, u)
+        return (self.x0 - w, v, u)
+
+def reihen(W, art, v0, v1, breite=None):
+    """Wandfläche zwischen v0 und v1 in Reihen füllen; breite(v) -> (u0, u1) für Giebel (sonst ganze Wand)"""
+    hoch = {"bretter": 0.2, "blockbohlen": 0.27, "stein": 0.32, "quader": 0.4, "putz": 0.55, "fachwerk": 0.55, "ziegel": 0.18}[art]
+    v = v0; i = 0
+    while v < v1 - 0.02:
+        h = min(hoch, v1 - v)
+        u0, u1 = breite(v + h / 2) if breite else (W.u0, W.u1)
+        if u1 - u0 > 0.05:
+            if art in ("bretter", "blockbohlen"):
+                aus = 0.03 + (0.015 if i % 2 else 0) + (0.02 if art == "blockbohlen" else 0)
+                W.box(u0, u1, v + 0.01, v + h - 0.01, -0.06, aus, variiert(WAND[art], 0.07), 0.0)
+                if art == "blockbohlen":
+                    W.box(u0, u1, v + 0.01, v + 0.04, aus, aus + 0.01, "#4a3020", 0.0)
+            elif art in ("stein", "quader", "ziegel"):
+                t = u0 - (0.3 if i % 2 else 0)
+                while t < u1 - 0.03:
+                    l = 0.7 if art == "quader" else (0.4 if art == "ziegel" else rng.uniform(0.5, 0.9))
+                    a, b = max(t, u0), min(t + l, u1)
+                    if b - a > 0.05:
+                        W.box(a + 0.015, b - 0.015, v + 0.015, v + h - 0.015, -0.05, 0.03 + rng.uniform(0, 0.02), variiert(WAND[art], 0.09), 0.0)
+                    t += l
+            else:   # Putz: große, leicht unterschiedliche Felder
+                W.box(u0, u1, v, v + h, -0.05, 0.02, variiert(WAND[art], 0.025), 0.0)
+        v += h; i += 1
+
+def koerper_bauen(N, L, plan, k):
+    art = k.get("wand", "bretter")
+    x0, x1, zs, zn, h = k["x"], k["x"] + k["b"], -k["d"], -k["d"] - k["t"], k["h"]
+    D = k.get("dach") or {"form": "flach"}
+    H, ue, form = D.get("hoehe", 1.6), D.get("ueber", 0.35), D.get("form", "flach")
+    top = h + H
+    kern = {"stein": "#5a554e", "quader": "#5a554e", "ziegel": "#5a3a2c", "putz": "#cfc5ad", "fachwerk": "#d5cbb0"}.get(art, DUNKEL)
+    N.box(x0 + 0.02, x1 - 0.02, 0.0, h, zn + 0.02, zs - 0.02, kern, 0.0)
+    # Sockel aus Steinen
+    hs = 0.35 if (k.get("sockel") or art in ("stein", "quader")) else 0.3
+    for seite in "snow":
+        W = Wand(N, k, seite); t = W.u0 - 0.1
+        while t < W.u1 + 0.1:
+            l = rng.uniform(0.45, 0.8); a, b = t, min(t + l, W.u1 + 0.1)
+            W.box(a + 0.02, b - 0.02, -0.2, hs, -0.05, 0.1, wahl("#7d776e", "#8a847a", "#716b63", "#837b6f"), 0.05)
+            t += l
+    # Wände
+    for seite in "snow":
+        W = Wand(N, k, seite)
+        reihen(W, art, hs, h)
+    # Balken bei Holz- und Fachwerkbauten
+    if art in ("bretter", "blockbohlen", "fachwerk"):
+        bk = "#4a3220" if art == "fachwerk" else "#5e3f25"
+        for cx in (x0, x1):
+            for cz in (zs, zn):
+                N.box(cx - 0.14, cx + 0.14, hs - 0.02, h + 0.04, cz - 0.14, cz + 0.14, bk, 0.04)
+        for seite in "snow":
+            W = Wand(N, k, seite)
+            W.box(W.u0 - 0.1, W.u1 + 0.1, h - 0.16, h + 0.02, -0.02, 0.1, bk, 0.03)
+            if art == "fachwerk":
+                W.box(W.u0, W.u1, hs, hs + 0.12, -0.02, 0.07, bk, 0.03)
+                W.box(W.u0, W.u1, h * 0.45, h * 0.45 + 0.13, -0.02, 0.07, bk, 0.03)
+                n = max(2, round((W.u1 - W.u0) / 1.4))
+                for i in range(1, n):
+                    u = W.u0 + (W.u1 - W.u0) * i / n
+                    W.box(u - 0.07, u + 0.07, hs, h, -0.02, 0.07, bk, 0.03)
+                for i in range(n):                     # Streben im unteren Feld, abwechselnd
+                    ua = W.u0 + (W.u1 - W.u0) * i / n + 0.1; ub = W.u0 + (W.u1 - W.u0) * (i + 1) / n - 0.1
+                    a, b = ((ua, hs + 0.12), (ub, h * 0.45)) if i % 2 else ((ua, h * 0.45), (ub, hs + 0.12))
+                    stab(N, W.punkt(a[0], a[1], 0.03), W.punkt(b[0], b[1], 0.03), 0.1, bk)
+    if art == "putz":   # Eckquader
+        for seite in "snow":
+            W = Wand(N, k, seite); v = hs; i = 0
+            while v < h - 0.05:
+                l = 0.42 if i % 2 else 0.28
+                for u in (W.u0, W.u1):
+                    W.box(u - (0.0 if u == W.u0 else l), u + (l if u == W.u0 else 0.0), v + 0.02, v + 0.28, -0.02, 0.05, "#a39d92", 0.05)
+                v += 0.3; i += 1
+    # Giebel und Dach
+    xm, zm = (x0 + x1) / 2, (zs + zn) / 2
+    ex0, ex1, ezs, ezn = x0 - ue, x1 + ue, zs + ue, zn - ue
+    dfarbe = hexf(D["farbe"]) if D.get("farbe") else DECKUNG.get(D.get("deckung", "schindel"), DECKUNG["schindel"])
+    deck = D.get("deckung", "schindel")
+    def giebel(seite, f):
+        W = Wand(N, k, seite)
+        if art in ("putz", "fachwerk"):
+            pts = [W.punkt(W.u0, h, 0.0), W.punkt(W.u1, h, 0.0)]
+            # Dreieck in Putzfarbe, mit Balken
+            reihen(W, art, h, top + AUF, lambda v: f(v))
+            return
+        reihen(W, art, h, top + AUF, lambda v: f(v))
+    if form == "sattel" and D.get("first", "x") == "x":
+        for s in "ow":
+            giebel(s, lambda v: (zm - (zs - zm) * max(0.0, 1 - (v - h - AUF) / H), zm + (zs - zm) * max(0.0, 1 - (v - h - AUF) / H)) if v > h + AUF else (zn, zs))
+    if form == "sattel" and D.get("first") == "d":
+        for s in "sn":
+            giebel(s, lambda v: (xm - (x1 - xm) * max(0.0, 1 - (v - h - AUF) / H), xm + (x1 - xm) * max(0.0, 1 - (v - h - AUF) / H)) if v > h + AUF else (x0, x1))
+    if form == "pult":
+        for s in "ow":
+            giebel(s, lambda v: (zn, zn + (zs - zn) * max(0.0, 1 - (v - h - AUF) / H)) if v > h + AUF else (zn, zs))
+    flaechen = []   # (A, B, C, D): Traufe A->B, oben D<-C
+    y0 = h + AUF
+    if form == "sattel" and D.get("first", "x") == "x":
+        fall = H / (k["t"] / 2) * ue
+        flaechen = [((ex0, y0 - fall, ezs), (ex1, y0 - fall, ezs), (ex1, top + AUF, zm), (ex0, top + AUF, zm)),
+                    ((ex1, y0 - fall, ezn), (ex0, y0 - fall, ezn), (ex0, top + AUF, zm), (ex1, top + AUF, zm))]
+        first = [((ex0 - 0.05, top + AUF, zm), (ex1 + 0.05, top + AUF, zm))]
+        ortgang = [((ex0, y0 - fall, ezs), (ex0, top + AUF, zm)), ((ex0, y0 - fall, ezn), (ex0, top + AUF, zm)),
+                   ((ex1, y0 - fall, ezs), (ex1, top + AUF, zm)), ((ex1, y0 - fall, ezn), (ex1, top + AUF, zm))]
+        grate = []
+    elif form == "sattel":
+        fall = H / (k["b"] / 2) * ue
+        flaechen = [((ex1, y0 - fall, ezs), (ex1, y0 - fall, ezn), (xm, top + AUF, ezn), (xm, top + AUF, ezs)),
+                    ((ex0, y0 - fall, ezn), (ex0, y0 - fall, ezs), (xm, top + AUF, ezs), (xm, top + AUF, ezn))]
+        first = [((xm, top + AUF, ezs + 0.05), (xm, top + AUF, ezn - 0.05))]
+        ortgang = [((ex0, y0 - fall, ezs), (xm, top + AUF, ezs)), ((ex1, y0 - fall, ezs), (xm, top + AUF, ezs)),
+                   ((ex0, y0 - fall, ezn), (xm, top + AUF, ezn)), ((ex1, y0 - fall, ezn), (xm, top + AUF, ezn))]
+        grate = []
+    elif form == "pult":
+        fall = H / k["t"] * ue
+        flaechen = [((ex0, y0 - fall, ezs), (ex1, y0 - fall, ezs), (ex1, top + AUF + fall, ezn), (ex0, top + AUF + fall, ezn))]
+        first = []; grate = []
+        ortgang = [((ex0, y0 - fall, ezs), (ex0, top + AUF + fall, ezn)), ((ex1, y0 - fall, ezs), (ex1, top + AUF + fall, ezn))]
+    elif form in ("walm", "zelt"):
+        yv = h - 0.25 + AUF; lang = k["b"] >= k["t"]; r = 0 if form == "zelt" else abs(k["b"] - k["t"]) / 2
+        a = (xm - r, top + AUF, zm) if lang else (xm, top + AUF, zm - r)
+        b = (xm + r, top + AUF, zm) if lang else (xm, top + AUF, zm + r)
+        sw, se, ne, nw = (ex0, yv, ezs), (ex1, yv, ezs), (ex1, yv, ezn), (ex0, yv, ezn)
+        if lang:
+            flaechen = [(sw, se, b, a), (ne, nw, a, b), (nw, sw, a, a), (se, ne, b, b)]
+        else:
+            flaechen = [(se, ne, b, a) if False else (se, ne, a, b), (nw, sw, b, a), (sw, se, b, b), (ne, nw, a, a)]
+        first = [(a, b)] if r > 0.05 else []
+        grate = [(sw, a if lang else b), (nw, a), (se, b), (ne, b if lang else a)]
+        ortgang = []
+    else:   # flach
+        N.box(ex0, ex1, h, h + 0.25, ezn, ezs, dfarbe, 0.04)
+        return
+    for (A, B_, C, D_) in flaechen:
+        dach_flaeche(N, A, B_, C, D_, deck, dfarbe)
+    for (p, q) in first:
+        stab(N, np.array(p) + [0, 0.08, 0], np.array(q) + [0, 0.08, 0], 0.22, "#3a2a20" if deck != "stroh" else "#8a7040")
+    for (p, q) in grate:
+        stab(N, np.array(p) + [0, 0.08, 0], np.array(q) + [0, 0.08, 0], 0.16, "#3a2a20" if deck != "stroh" else "#9a7d48")
+    for (p, q) in ortgang:
+        stab(N, np.array(p) + [0, 0.06, 0], np.array(q) + [0, 0.06, 0], 0.14, "#4a2e1a")
+    # Traufbrett unter der vorderen und hinteren Kante
+    for (A, B_, C, D_) in flaechen:
+        if np.allclose(C, D_): continue
+        stab(N, np.array(A) - [0, 0.1, 0], np.array(B_) - [0, 0.1, 0], 0.14, "#4a2e1a")
+
+def dach_flaeche(N, A, B, C, D, deck, farbe):
+    """Dachfläche (Traufe A->B, oben D..C; Dreieck, wenn C == D) aus Ziegeln/Schindeln/Strohlagen"""
+    A, B, C, D = (np.asarray(v, np.float32) for v in (A, B, C, D))
+    lang = max(np.linalg.norm(D - A), np.linalg.norm(C - B))
+    zeile = {"ziegel": 0.34, "schiefer": 0.28, "schindel": 0.3, "stroh": 0.3}[deck]
+    kachel = {"ziegel": 0.42, "schiefer": 0.36, "schindel": 0.32, "stroh": 0.34}[deck]
+    dick = {"ziegel": 0.08, "schiefer": 0.06, "schindel": 0.07, "stroh": 0.13}[deck]
+    n_r = max(2, int(round(lang / zeile)))
+    nrm = np.cross(B - A, D - A)
+    if np.linalg.norm(nrm) < 1e-6: nrm = np.cross(B - A, C - A)
+    nrm /= np.linalg.norm(nrm)
+    if nrm[1] < 0: nrm = -nrm
+    # Unterlage (keine Lücken)
+    if np.allclose(C, D):
+        N.tri(A - nrm * 0.06, B - nrm * 0.06, C - nrm * 0.06, lin("#3a2418")); N.tri(A - nrm * 0.06, C - nrm * 0.06, B - nrm * 0.06, lin("#3a2418"))
+    else:
+        N.quad(A - nrm * 0.06, B - nrm * 0.06, C - nrm * 0.06, D - nrm * 0.06, lin("#3a2418")); N.quad(D - nrm * 0.06, C - nrm * 0.06, B - nrm * 0.06, A - nrm * 0.06, lin("#3a2418"))
+    for r in range(n_r):
+        t0, t1 = r / n_r, min((r + 1) / n_r + 0.06, 1.0)
+        L0, R0 = A + (D - A) * t0, B + (C - B) * t0
+        L1, R1 = A + (D - A) * t1, B + (C - B) * t1
+        breite = np.linalg.norm(R0 - L0)
+        n_k = max(1, int(round(breite / kachel)))
+        vers = 0.5 if r % 2 else 0.0
+        hub = nrm * (0.03 + (0.04 if deck == "stroh" else 0.0))
+        for kk in range(-1, n_k + 1):
+            u0 = (kk + vers) / n_k; u1 = (kk + 1 + vers) / n_k
+            u0, u1 = max(u0, 0.0), min(u1, 1.0)
+            if u1 - u0 < 0.02: continue
+            spalt = 0.012 / max(breite, 0.1) if deck != "stroh" else 0.0
+            u0 += spalt; u1 -= spalt
+            p0 = L0 + (R0 - L0) * u0 + hub; p1 = L0 + (R0 - L0) * u1 + hub
+            p2 = L1 + (R1 - L1) * u1; p3 = L1 + (R1 - L1) * u0
+            if deck == "stroh":   # Bündel: unregelmäßige Unterkante, unten dunkler, mal heller, mal gräulich
+                f = variiert(wahl(farbe, "#a68c58", "#c2a870", "#9a8a64"), 0.06)
+                rauf = (A - D) / max(np.linalg.norm(A - D), 1e-3)
+                p0 = p0 + rauf * rng.uniform(0.0, 0.1); p1 = p1 + rauf * rng.uniform(0.0, 0.1)
+            else:
+                f = variiert(farbe, 0.09)
+            if np.linalg.norm(p2 - p3) < 1e-3 and np.linalg.norm(p1 - p0) < 1e-3: continue
+            N.platte([p0, p1, p2, p3], dick, f, 0.0, unten=False)
+
+def tuer(N, L, k, t):
+    W = Wand(N, k, "s")
+    a, b, hh = t["x"] - t["b"] / 2, t["x"] + t["b"] / 2, t["h"]
+    art = t.get("art", "einfach")
+    W.box(a - 0.14, a, 0, hh, -0.02, 0.12, BALKEN, 0.03)
+    W.box(b, b + 0.14, 0, hh, -0.02, 0.12, BALKEN, 0.03)
+    W.box(a - 0.2, b + 0.2, hh, hh + 0.16, -0.02, 0.14, BALKEN, 0.03)
+    fl = [(a, b)] if art == "einfach" else [(a, (a + b) / 2 - 0.01), ((a + b) / 2 + 0.01, b)]
+    for (fa, fb) in fl:
+        n = max(2, int(round((fb - fa) / 0.22)))
+        for i in range(n):
+            u0 = fa + (fb - fa) * i / n; u1 = fa + (fb - fa) * (i + 1) / n
+            W.box(u0 + 0.008, u1 - 0.008, 0.02, hh - 0.01, 0.02, 0.07, wahl("#6e4a2a", "#76502e", "#684526"), 0.05)
+        for yy in (hh * 0.25, hh * 0.72):
+            W.box(fa + 0.03, fb - 0.03, yy, yy + 0.09, 0.07, 0.1, "#3b3530", 0.02)
+        if art == "tor":
+            stab(N, W.punkt(fa + 0.08, hh * 0.3, 0.09), W.punkt(fb - 0.08, hh * 0.68, 0.09), 0.09, "#5a3a20")
+    W.box(b - 0.2 if art == "einfach" else (a + b) / 2 - 0.12, (b - 0.14) if art == "einfach" else (a + b) / 2 - 0.06, hh * 0.47, hh * 0.53, 0.07, 0.12, "#2b2622", 0.0)
+    W.box(a - 0.25, b + 0.25, 0.0, 0.18, 0.0, 0.5, "#8a847a", 0.04)      # Stufe
+
+GLAS = {"glut": "#e7a640", "gruen": "#4e6a52", "violett": "#b38ad6"}
+
+def fenster(N, L, plan, K, f):
+    ki = 0
+    if "koerper" in f:
+        ki = next((i for i, k in enumerate(K) if k.get("id") == f["koerper"]), f["koerper"] if isinstance(f["koerper"], int) else 0)
+    k = K[ki]
+    seite = "o" if f["wand"] == "ost" else "s"
+    W = Wand(N, k, seite)
+    m = (-(f.get("d", k["t"] / 2))) if seite == "o" else f.get("x", 0)
+    b2, y0, y1 = f["b"] / 2, f["z"], f["z"] + f["h"]
+    art = f.get("art", "kreuz")
+    glas = GLAS.get(art, "#33404c")
+    ziel = L if art in ("glut", "violett") else N
+    if art == "rund":
+        r = max(b2, f["h"] / 2); cy = (y0 + y1) / 2
+        for i in range(10):
+            w0, w1 = 2 * np.pi * i / 10, 2 * np.pi * (i + 1) / 10
+            p = lambda rr, w, off: W.punkt(m + np.cos(w) * rr, cy + np.sin(w) * rr, off)
+            N.quad(p(r, w0, 0.06), p(r, w1, 0.06), p(r + 0.12, w1, 0.06), p(r + 0.12, w0, 0.06), lin(BALKEN))
+            N.tri(p(0, 0, 0.04), p(r, w0, 0.04), p(r, w1, 0.04), lin("#33404c") if seite == "s" else lin("#33404c"))
+            N.tri(p(0, 0, 0.04), p(r, w1, 0.04), p(r, w0, 0.04), lin("#33404c"))
+        W.box(m - 0.03, m + 0.03, cy - r, cy + r, 0.04, 0.08, BALKEN, 0.0)
+        W.box(m - r, m + r, cy - 0.03, cy + 0.03, 0.04, 0.08, BALKEN, 0.0)
+        return
+    # Glas und Rahmen
+    Wz = Wand(ziel, k, seite)
+    Wz.box(m - b2, m + b2, y0, y1, 0.02, 0.045, glas, 0.0)
+    W.box(m - b2 - 0.1, m - b2, y0 - 0.02, y1 + 0.02, -0.02, 0.1, BALKEN, 0.03)
+    W.box(m + b2, m + b2 + 0.1, y0 - 0.02, y1 + 0.02, -0.02, 0.1, BALKEN, 0.03)
+    W.box(m - b2 - 0.12, m + b2 + 0.12, y1, y1 + 0.1, -0.02, 0.11, BALKEN, 0.03)
+    W.box(m - b2 - 0.15, m + b2 + 0.15, y0 - 0.08, y0, -0.02, 0.17, "#6e4a2a", 0.03)
+    if art == "kreuz":
+        W.box(m - 0.03, m + 0.03, y0, y1, 0.04, 0.08, BALKEN, 0.0)
+        W.box(m - b2, m + b2, (y0 + y1) / 2 - 0.03, (y0 + y1) / 2 + 0.03, 0.04, 0.08, BALKEN, 0.0)
+    if art == "schmal":
+        W.box(m - b2, m + b2, y1 - 0.25, y1 - 0.2, 0.04, 0.08, BALKEN, 0.0)
+    if f.get("laeden"):
+        for (u0, u1) in ((m - b2 - 0.12 - b2, m - b2 - 0.12), (m + b2 + 0.12, m + b2 + 0.12 + b2)):
+            W.box(u0, u1, y0, y1, 0.06, 0.1, "#3f6a3c", 0.04)
+            for i in (1, 2):
+                v = u0 + (u1 - u0) * i / 3
+                W.box(v - 0.008, v + 0.008, y0, y1, 0.1, 0.11, "#2c4a2a", 0.0)
+    if f.get("blumen"):
+        W.box(m - b2 - 0.08, m + b2 + 0.08, y0 - 0.3, y0 - 0.1, 0.12, 0.36, "#5a3a20", 0.03)
+        n = max(4, int(f["b"] / 0.12))
+        for i in range(n):
+            u = m - b2 + f["b"] * (i + 0.5) / n; w = 0.18 + rng.uniform(0, 0.1)
+            W.box(u - 0.05, u + 0.05, y0 - 0.1, y0 + rng.uniform(0, 0.07), w - 0.05, w + 0.05, "#3e6a2c", 0.1)
+            if i % 2 == 0:
+                hb = y0 + 0.04 + rng.uniform(0, 0.05)
+                W.box(u - 0.045, u + 0.045, hb, hb + 0.07, w - 0.045, w + 0.045, wahl("#d23c2e", "#f0c93c", "#f2efe6", "#c04a8a"), 0.04)
+
+def zubehoer(N, L, plan, K, z):
+    ki = 0
+    if "koerper" in z:
+        ki = next((i for i, k in enumerate(K) if k.get("id") == z["koerper"]), 0)
+    k = K[ki]; D = k.get("dach") or {}; top = k["h"] + D.get("hoehe", 1.6) + AUF
+    W = Wand(N, k, "s")
+    a = z["art"]
+    if a == "kamin":
+        cx, cz, s = z.get("x", 0), -(z.get("d", k["t"] / 2)), z.get("b", 0.6) / 2
+        y = k["h"] - 0.2
+        while y < top + 0.7:
+            N.box(cx - s, cx + s, y, y + 0.2, cz - s, cz + s, wahl("#7d776e", "#8a847a", "#716b63"), 0.05); y += 0.2
+        N.box(cx - s - 0.08, cx + s + 0.08, y, y + 0.1, cz - s - 0.08, cz + s + 0.08, "#5f5a53", 0.03)
+        N.box(cx - s + 0.1, cx + s - 0.1, y + 0.1, y + 0.12, cz - s + 0.1, cz + s - 0.1, "#1d1814", 0.0)
+    elif a == "banner":
+        x, y = z.get("x", 0), z.get("z", 2.0); farbe = hexf(z["farbe"]) if z.get("farbe") else "#9b2f2a"
+        W.box(x - 0.38, x + 0.38, y, y + 0.06, 0.02, 0.12, HOLZ, 0.0)
+        W.box(x - 0.3, x + 0.3, y - 0.95, y, 0.05, 0.08, farbe, 0.03)
+        f = lin(farbe)
+        N.tri(W.punkt(x - 0.3, y - 0.95, 0.08), W.punkt(x, y - 1.2, 0.08), W.punkt(x + 0.3, y - 0.95, 0.08), f)
+        N.tri(W.punkt(x - 0.3, y - 0.95, 0.05), W.punkt(x + 0.3, y - 0.95, 0.05), W.punkt(x, y - 1.2, 0.05), f * 0.7)
+        W.box(x - 0.1, x + 0.1, y - 0.55, y - 0.35, 0.08, 0.09, "#e8c547", 0.03)   # Wappen
+    elif a == "laterne":
+        x, y = z.get("x", 0), z.get("z", 2.0)
+        W.box(x - 0.03, x + 0.03, y, y + 0.05, 0.02, 0.3, "#2b2622", 0.0)
+        W.box(x - 0.11, x + 0.11, y - 0.36, y - 0.32, 0.14, 0.36, "#2b2622", 0.0)
+        W.box(x - 0.09, x + 0.09, y - 0.06, y - 0.02, 0.16, 0.34, "#2b2622", 0.0)
+        Wand(L, k, "s").box(x - 0.07, x + 0.07, y - 0.32, y - 0.06, 0.18, 0.32, "#ffcf6a", 0.0)
+    elif a == "schild":
+        x, y = z.get("x", 0), z.get("z", 2.0); farbe = hexf(z["farbe"]) if z.get("farbe") else "#8a6440"
+        W.box(x - 0.03, x + 0.03, y, y + 0.05, 0.02, 0.55, "#2b2622", 0.0)
+        W.box(x - 0.02, x + 0.02, y - 0.5, y - 0.05, 0.28, 0.32, "#9a7048", 0.04)
+        W.box(x - 0.025, x + 0.025, y - 0.42, y - 0.13, 0.23, 0.37, farbe, 0.03)
+    elif a == "vordach":
+        x0, x1, t, h0 = z.get("x0", -1), z.get("x1", 1), z.get("tiefe", 1), z.get("z", 2.2)
+        zs = -k["d"]; deck = z.get("deckung", "schindel"); farbe = hexf(z["farbe"]) if z.get("farbe") else DECKUNG.get(deck, DECKUNG["schindel"])
+        dach_flaeche(N, (x0 - 0.15, h0 - 0.05, zs + t + 0.15), (x1 + 0.15, h0 - 0.05, zs + t + 0.15), (x1 + 0.15, h0 + 0.45, zs), (x0 - 0.15, h0 + 0.45, zs), deck, farbe)
+        for px in (x0, x1):
+            N.box(px - 0.07, px + 0.07, 0, h0 - 0.05, zs + t - 0.07, zs + t + 0.07, HOLZ, 0.04)
+        stab(N, (x0 - 0.1, h0 - 0.1, zs + t), (x1 + 0.1, h0 - 0.1, zs + t), 0.12, BALKEN)
+    elif a == "glocke":
+        x, y = z.get("x", 0), z.get("z", 5.0)
+        kk = k; zz = -kk["d"] + 0.25
+        N.box(x - 0.45, x + 0.45, y + 0.5, y + 0.62, zz - 0.06, zz + 0.06, BALKEN, 0.03)
+        for i in range(8):
+            w0, w1 = 2 * np.pi * i / 8, 2 * np.pi * (i + 1) / 8
+            f = lin("#b08a3a") * (0.8 + 0.2 * np.cos(w0))
+            pa = lambda r, w, yy: (x + np.cos(w) * r, yy, zz + 0.2 + np.sin(w) * r)
+            N.quad(pa(0.32, w0, y - 0.05), pa(0.32, w1, y - 0.05), pa(0.16, w1, y + 0.45), pa(0.16, w0, y + 0.45), f)
+            N.tri(pa(0, 0, y + 0.5), pa(0.16, w0, y + 0.45), pa(0.16, w1, y + 0.45), f)
+    elif a == "kraeuter":
+        x0, x1, n = z.get("x0", -1.9), z.get("x1", 1.9), z.get("anzahl", 6)
+        y = k["h"] - 0.55
+        W.box(x0, x1, y, y + 0.05, 0.3, 0.36, BALKEN, 0.0)
+        for i in range(n):
+            x = x0 + (x1 - x0) * (i + 0.5) / n
+            W.box(x - 0.01, x + 0.01, y - 0.15, y, 0.32, 0.34, "#b89a62", 0.0)
+            W.box(x - 0.07, x + 0.07, y - 0.45, y - 0.15, 0.26, 0.4, wahl("#5f8a3a", "#7a9a48", "#8a6a3a", "#6a8a4a"), 0.08)
+    elif a == "esse":
+        # Glut im Inneren schimmert durch die Tür: leuchtender Block hinter der Wand
+        x0, x1 = z.get("x0", -1), z.get("x1", 1)
+        Wand(L, k, "s").box((x0 + x1) / 2 - 0.4, (x0 + x1) / 2 + 0.4, 0.5, 0.9, -0.6, -0.3, "#ff8a30", 0.0)
+
+def bauen(plan):
+    N, L = Netz(), Netz()
+    K = plan["koerper"]
+    for k in K:
+        koerper_bauen(N, L, plan, k)
+    for t in plan.get("tueren", []):
+        ki = 0 if "koerper" not in t else next((i for i, k in enumerate(K) if k.get("id") == t["koerper"]), 0)
+        tuer(N, L, K[ki], t)
+    for f in plan.get("fenster", []):
+        fenster(N, L, plan, K, f)
+    for z in plan.get("zubehoer", []):
+        zubehoer(N, L, plan, K, z)
+    return [N, L]
+
+if __name__ == "__main__":
+    ziel = sys.argv[1] if len(sys.argv) > 1 else "bauten"
+    os.makedirs(ziel, exist_ok=True)
+    idx = json.load(open(os.path.join(WURZEL, "echtzeit/welt3d/index.json")))
+    T, B = idx["typen"], idx["bauplaene"]
+    plaetze, fertig = [], set()
+    for cx in (200, 201, 202):
+        for cy in (200, 201):
+            d = json.load(open(os.path.join(WURZEL, f"echtzeit/welt3d/{cx}_{cy}.json")))
+            for t in d["dinge"]:
+                tid = T[t[0]]["id"]
+                if tid not in B: continue
+                plaetze.append({"id": tid, "x": round(t[1] - 6400, 3), "y": round(t[2] - 6400, 3), "s": t[3], "dreh": (t[6] if len(t) > 6 and t[6] else 0)})
+                if tid not in fertig:
+                    glb(os.path.join(ziel, tid + ".glb"), bauen(B[tid])); fertig.add(tid)
+    json.dump(plaetze, open(os.path.join(ziel, "bauten.json"), "w"), indent=1)
+    print(len(plaetze), "Gebäude,", len(fertig), "Baupläne")

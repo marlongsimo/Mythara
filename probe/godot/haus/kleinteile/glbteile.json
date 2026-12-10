@@ -1,0 +1,30 @@
+[
+ {
+  "glb": "handwerk/herd.glb",
+  "x": 26.2,
+  "y": 26,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "handwerk/kessel.glb",
+  "x": 28.5,
+  "y": 26,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "handwerk/kessel.glb",
+  "x": 69.5,
+  "y": 39.5,
+  "s": 0.7,
+  "ry": 0.0
+ },
+ {
+  "glb": "steinhag/bankkiste.glb",
+  "x": 69.6,
+  "y": 36.9,
+  "s": 1,
+  "ry": 0.0
+ }
+]

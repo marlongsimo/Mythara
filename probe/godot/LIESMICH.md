@@ -14,3 +14,10 @@ Native Godot-4.6-Fassung der Waldmark zum Vergleich der Flüssigkeit mit dem heu
 2. `godot --headless --path . --import`
 3. `godot --headless --path . --export-debug Android build/riftmere-probe.apk` (ebenso `--export-release "Windows"` / `"Linux"`)
 Godot 4.6.2 + Export-Vorlagen + Android-SDK stammen hier aus dem Docker-Image `barichello/godot-ci:4.6.2` (github.com ist in der Cloud gesperrt).
+
+## Waldmark im OSRS-Stil (Stil „Modern“)
+- `haus/bauten_osrs.py`: alle 18 Gebäude aus denselben Bauplänen wie `welt3d/bauten.ts` (Wände je Art, Giebel, Dachformen, Ziegel/Schindel/Stroh/Schiefer, Türen, Fenster, Zubehör)
+- `haus/kleinteile_osrs.py`: Palisaden, Hecken, Holzstapel, Fässer, Kisten, Laternen, Bänke, Heu, Tor (+ `glbteile.json` für Kessel/Herd)
+- `haus/props_osrs.py`: Brunnen, Marktstände; gemeinsame Bausteine `haus/osrs_bau.py`
+- `export/zusammenfassen.py` blendet im Stil „Modern“ die alten festen Teile der Waldmark und die ersetzten Kleinteile aus
+- Held v4 wie im Spiel (STANDARD: Undercut dunkelbraun, Schwert + Rundschild als Teile), Gegner der Waldmark mit Live-Größen (2,0 m x hoehe/96)

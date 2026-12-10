@@ -2,13 +2,24 @@ extends Node3D
 ## Riftmere – Godot-Probe. Alles in einem Skript, damit die Probe leicht zu lesen ist.
 ## Maße: 1 Rechenfeld der Weltdaten = 1 Meter. x nach Osten, y (Welt) = z (Godot) nach Süden.
 
+# Figuren wie im Live-Client (welt3d/held3d.ts, kampf3d.ts): Held 2,0 m; Gegner 2,0 m x MONSTER.hoehe / 96 (shared/config.ts);
+# Maßstab = Zielhöhe / 1,8 (Grundgröße der Modelle). sicht: nur diese Teile (Waffen/Schilde, Frisuren) zeigen, alle anderen der Gruppe aus.
 const FIG := {
-	"held": {"pfad": "res://modelle/figuren/held4mann.glb", "hoehe": 1.8, "tempo": 5.0},
-	"wolf": {"pfad": "res://modelle/figuren/heidewolf3d.glb", "hoehe": 1.1, "tempo": 3.4},
-	"wildschwein": {"pfad": "res://modelle/figuren/wildschwein3d.glb", "hoehe": 1.05, "tempo": 2.8},
-	"bandit": {"pfad": "res://modelle/figuren/bandit3d.glb", "hoehe": 1.8, "tempo": 2.4},
+	"held": {"pfad": "res://modelle/figuren/held4mann.glb", "h": 2.0, "tempo": 5.0, "ruhe": "ruhe", "lauf": "laufen",
+		"aus": ["kopf.haar.", "kopf.bart."], "sicht": ["kopf.haar.undercut"], "haar": Color8(72, 46, 28), "haar_gebaut": Color8(182, 182, 182),
+		"teile": ["waffe.schwert.ritter", "schild.rund"]},
+	"bandit_spaeher": {"pfad": "res://modelle/figuren/bandit_baukasten3d.glb", "h": 2.0, "tempo": 1.6, "ruhe": "ruhe_bogen", "lauf": "gehen_bogen", "aus": ["waffe.", "schild."], "sicht": ["waffe.bogen"]},
+	"bandit_dolch": {"pfad": "res://modelle/figuren/bandit_baukasten3d.glb", "h": 2.0, "tempo": 1.5, "ruhe": "ruhe", "lauf": "gehen", "aus": ["waffe.", "schild."], "sicht": ["waffe.dolch"]},
+	"wildschwein": {"pfad": "res://modelle/figuren/wildschwein3d.glb", "h": 2.0 * 70.0 / 96.0, "tempo": 1.7, "ruhe": "ruhe", "lauf": "gehen"},
+	"mooshocker": {"pfad": "res://modelle/figuren/mooshocker3d.glb", "h": 2.0, "tempo": 0.8, "ruhe": "ruhe", "lauf": "gehen"},
+	"waldgolem": {"pfad": "res://modelle/figuren/waldgolem3d.glb", "h": 2.0 * 134.0 / 96.0, "tempo": 0.8, "ruhe": "ruhe", "lauf": "gehen"},
+	"fuchs": {"pfad": "res://modelle/figuren/fuchs3d.glb", "h": 2.0 * 50.0 / 96.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
+	"wegelagerer_knueppel": {"pfad": "res://modelle/figuren/wegelagerer_knueppel3d.glb", "h": 2.0, "tempo": 1.5, "ruhe": "ruhe", "lauf": "gehen"},
+	"wegelagerer_schleuder": {"pfad": "res://modelle/figuren/wegelagerer_schleuder3d.glb", "h": 2.0, "tempo": 1.5, "ruhe": "ruhe", "lauf": "gehen"},
 }
-const GEGNER_MIX := ["wolf", "wildschwein", "bandit", "wolf", "wildschwein"]
+# Mischung wie die Gegnerplätze rund um die Waldmark (realtime/welt/gegnerplaetze.json): Späher 11, Dolch 9, Wildschwein 7, Mooshocker 7, Golem 6, Fuchs 4, Wegelagerer 2
+const GEGNER_MIX := ["bandit_spaeher", "bandit_dolch", "wildschwein", "mooshocker", "waldgolem", "bandit_spaeher", "fuchs", "bandit_dolch", "wildschwein", "mooshocker",
+	"bandit_spaeher", "waldgolem", "bandit_dolch", "wegelagerer_knueppel", "wildschwein", "bandit_spaeher", "mooshocker", "fuchs", "bandit_dolch", "waldgolem", "wegelagerer_schleuder"]
 
 var welt: Dictionary
 var licht: DirectionalLight3D
@@ -61,11 +72,58 @@ func _ready() -> void:
 	szene_obj.laden(self, Vector3(-6400, 0, -6400))
 	modern_obj = load("res://skripte/modern.gd").new()
 	modern_obj.bauen(self, umgebung, _h)
-	# Holzhaus der Waldmark (dorf_haus_holz_01) im OSRS-Stil, an der echten Stelle (Fuß 33,5 / 18, Höhe wie welt3d: hoehe(x, y - 0.5))
-	var haus: Node3D = load("res://haus/haus_holz_01_osrs.glb").instantiate()
-	haus.position = Vector3(33.5, _h(33.5, 17.5), 18.0)
-	add_child(haus)
-	neue_haeuser.append(haus)
+	# Alle Gebäude der Waldmark im OSRS-Stil (haus/bauten_osrs.py), an den Plätzen der Live-Welt; Höhe wie welt3d: hoehe(x, y - 0.5)
+	var plaetze: Array = JSON.parse_string(FileAccess.get_file_as_string("res://haus/bauten/bauten.json"))
+	for pl in plaetze:
+		var g: Node3D = load("res://haus/bauten/%s.glb" % pl["id"]).instantiate()
+		g.position = Vector3(float(pl["x"]), _h(float(pl["x"]), float(pl["y"]) - 0.5), float(pl["y"]))
+		g.rotation.y = -deg_to_rad(float(pl["dreh"]))
+		g.scale = Vector3.ONE * float(pl["s"])
+		add_child(g)
+		neue_haeuser.append(g)
+	# Kleinteile im OSRS-Stil (haus/kleinteile_osrs.py): je Art ein MultiMesh
+	var kt: Array = JSON.parse_string(FileAccess.get_file_as_string("res://haus/kleinteile/kleinteile.json"))
+	var kt_arten := {}
+	for p in kt:
+		if not kt_arten.has(p["id"]):
+			kt_arten[p["id"]] = []
+		kt_arten[p["id"]].append(p)
+	for id in kt_arten:
+		var sz: Node = load("res://haus/kleinteile/%s.glb" % id).instantiate()
+		var mesh: Mesh = null
+		var st: Array = [sz]
+		while st.size() > 0 and mesh == null:
+			var n: Node = st.pop_back()
+			if n is MeshInstance3D: mesh = (n as MeshInstance3D).mesh
+			for c in n.get_children(): st.append(c)
+		sz.free()
+		var liste: Array = kt_arten[id]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh
+		mm.instance_count = liste.size()
+		for i in liste.size():
+			var q: Dictionary = liste[i]
+			var x := float(q["x"]); var z := float(q["y"])
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, float(q["ry"])).scaled(Vector3.ONE * float(q["s"])), Vector3(x, _h(x, z), z)))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		add_child(mmi)
+		neue_haeuser.append(mmi)
+	# echte glb-Objekte (Kessel, Herd …) wieder setzen: Unterkante auf den Boden wie welt3d/weltglb.ts
+	for q in JSON.parse_string(FileAccess.get_file_as_string("res://haus/kleinteile/glbteile.json")):
+		var pfad := "res://modelle/" + String(q["glb"])
+		if not ResourceLoader.exists(pfad): continue
+		var o: Node3D = load(pfad).instantiate()
+		var tl: Array = []
+		_meshes_sammeln(o, Transform3D.IDENTITY, tl)
+		var bb := _aabb_von(tl)
+		var x := float(q["x"]); var z := float(q["y"]); var sk := float(q["s"])
+		o.scale = Vector3.ONE * sk
+		o.rotation.y = float(q["ry"])
+		o.position = Vector3(x, _h(x, z) - bb.position.y * sk, z)
+		add_child(o)
+		neue_haeuser.append(o)
 	# Brunnen und Marktstände im OSRS-Stil (Fuß wie welt3d: Höhe am Fuß, keine Drehung)
 	for teil in [["brunnen_01", 48.0, 32.85], ["marktstand_01", 39.5, 39.0], ["marktstand_03", 56.0, 40.0], ["marktstand_02", 43.5, 42.0], ["marktstand_02", 34.5, 40.5]]:
 		var o: Node3D = load("res://haus/%s_osrs.glb" % teil[0]).instantiate()
@@ -91,6 +149,20 @@ func _ready() -> void:
 		if a == "ohneschatten": schatten_an = false; licht.shadow_enabled = false
 		if a.begins_with("sd="): licht.directional_shadow_max_distance = float(a.substr(3))
 	_gegner_setzen(n0)
+	if "galerie" in OS.get_cmdline_user_args():
+		# zum Prüfen: je eine Gegnerart in einer Reihe vor dem Helden, stehend
+		var arten: Array = []
+		var i := 0
+		for g in gegner:
+			if g["art"] in arten: continue
+			arten.append(g["art"])
+			var hp: Vector3 = held["wurzel"].position
+			var p := hp + Vector3(-7.0 + i * 2.0, 0, -2.5)
+			p.y = _h(p.x, p.z)
+			g["wurzel"].position = p
+			g["wurzel"].rotation.y = 0.0
+			g["pause"] = 9999.0
+			i += 1
 
 # ───────────────────────── Licht und Umgebung ─────────────────────────
 func _umgebung_bauen() -> void:
@@ -240,6 +312,54 @@ func _ap_finden(n: Node) -> AnimationPlayer:
 			return r
 	return null
 
+func _skelett_finden(n: Node) -> Skeleton3D:
+	if n is Skeleton3D:
+		return n
+	for c in n.get_children():
+		var r := _skelett_finden(c)
+		if r != null:
+			return r
+	return null
+
+func _teil_anhaengen(skel: Skeleton3D, pfad: String) -> void:
+	# Teil (Waffe, Schild, Rüstung) aus held4mann.teile: an Knochen gehängte Teile kommen als BoneAttachment3D,
+	# gehäutete Teile als MeshInstance3D mit eigener Haut -> an das Skelett des Helden binden (wie welt3d/teilanhaengen.ts)
+	var ps: PackedScene = load(pfad)
+	if ps == null:
+		return
+	var t := ps.instantiate()
+	var stapel: Array = [t]
+	while stapel.size() > 0:
+		var n: Node = stapel.pop_back()
+		if n is BoneAttachment3D:
+			var ba := BoneAttachment3D.new()
+			ba.bone_name = (n as BoneAttachment3D).bone_name
+			skel.add_child(ba)
+			for c in n.get_children():
+				if c is Node3D:
+					var k := (c as Node3D).duplicate()
+					ba.add_child(k)
+			continue
+		if n is Node3D and not (n is MeshInstance3D) and skel.find_bone(String(n.name)) >= 0:
+			# starres Teil unter einem Knoten mit Knochennamen (wie three.js: Lage relativ zu diesem Knochen)
+			var ba2 := BoneAttachment3D.new()
+			ba2.bone_name = String(n.name)
+			skel.add_child(ba2)
+			for c in n.get_children():
+				if c is Node3D:
+					ba2.add_child((c as Node3D).duplicate())
+			continue
+		if n is MeshInstance3D and (n as MeshInstance3D).skin != null:
+			var mi := (n as MeshInstance3D).duplicate() as MeshInstance3D
+			mi.skin = (n as MeshInstance3D).skin
+			skel.add_child(mi)
+			mi.skeleton = NodePath("..")
+			mi.transform = Transform3D.IDENTITY
+			continue
+		for c in n.get_children():
+			stapel.append(c)
+	t.queue_free()
+
 func _figur_bauen(art: String) -> Dictionary:
 	var f: Dictionary = FIG[art]
 	if not szenen.has(art):
@@ -247,18 +367,45 @@ func _figur_bauen(art: String) -> Dictionary:
 	var inst: Node3D = (szenen[art] as PackedScene).instantiate()
 	var wurzel := Node3D.new()
 	wurzel.add_child(inst)
-	var teile: Array = []
-	_meshes_sammeln(inst, Transform3D.IDENTITY, teile)
-	var bb := _aabb_von(teile)
-	var sk: float = float(f["hoehe"]) / maxf(bb.size.y, 0.001)
-	inst.scale = Vector3.ONE * sk
-	inst.position.y = -bb.position.y * sk
+	inst.scale = Vector3.ONE * float(f["h"]) / 1.8
+	# Teile ein-/ausblenden (Godot schreibt Punkte in Knotennamen als „_“)
+	var aus: Array = f.get("aus", [])
+	var sicht: Array = f.get("sicht", [])
+	if aus.size() > 0:
+		var stapel: Array = [inst]
+		while stapel.size() > 0:
+			var n: Node = stapel.pop_back()
+			for c in n.get_children():
+				stapel.append(c)
+			if n is MeshInstance3D:
+				var name := String(n.name)
+				for a in aus:
+					if name.begins_with(String(a).replace(".", "_")):
+						n.visible = false
+						for v in sicht:
+							if name.begins_with(String(v).replace(".", "_")):
+								n.visible = true
+								if f.has("haar") and String(v).begins_with("kopf.haar"):
+									var hc: Color = f["haar"]
+									var gb: Color = f["haar_gebaut"]
+									var mi := n as MeshInstance3D
+									for si in mi.mesh.get_surface_count():
+										var m := mi.get_active_material(si)
+										if m is StandardMaterial3D:
+											var m2 := (m as StandardMaterial3D).duplicate() as StandardMaterial3D
+											m2.albedo_color = Color(hc.srgb_to_linear().r / maxf(gb.srgb_to_linear().r, 0.01), hc.srgb_to_linear().g / maxf(gb.srgb_to_linear().g, 0.01), hc.srgb_to_linear().b / maxf(gb.srgb_to_linear().b, 0.01)).linear_to_srgb()
+											mi.set_surface_override_material(si, m2)
+	var skel := _skelett_finden(inst)
+	if skel != null:
+		for t in f.get("teile", []):
+			_teil_anhaengen(skel, "res://modelle/figuren/held4mann_teile/%s.glb" % t)
 	var ap := _ap_finden(inst)
 	if ap != null:
-		for n in ["ruhe", "laufen"]:
+		for n in [f["ruhe"], f["lauf"]]:
 			if ap.has_animation(n):
 				ap.get_animation(n).loop_mode = Animation.LOOP_LINEAR
-	return {"wurzel": wurzel, "ap": ap, "anim": "", "tempo": f["tempo"], "ziel": Vector3.ZERO, "pause": 0.0, "art": art, "bb": bb.size * sk}
+	return {"wurzel": wurzel, "ap": ap, "anim": "", "tempo": f["tempo"], "ziel": Vector3.ZERO, "pause": 0.0, "art": art,
+		"ruhe": f["ruhe"], "lauf": f["lauf"], "bb": Vector3.ONE * float(f["h"])}
 
 func _anim(fg: Dictionary, name: String) -> void:
 	if fg["ap"] == null or fg["anim"] == name:
@@ -270,12 +417,11 @@ func _anim(fg: Dictionary, name: String) -> void:
 
 func _held_bauen() -> void:
 	held = _figur_bauen("held")
-	print("held groesse ", held["bb"], " anims ", (held["ap"] as AnimationPlayer).get_animation_list() if held["ap"] != null else "keine")
 	var st: Array = welt["start"]
 	held["wurzel"].position = Vector3(st[0], _h(st[0], st[1]), st[1])
 	held["hat_ziel"] = false
 	add_child(held["wurzel"])
-	_anim(held, "ruhe")
+	_anim(held, held["ruhe"])
 	var cm := CylinderMesh.new()
 	cm.top_radius = 0.45
 	cm.bottom_radius = 0.45
@@ -303,7 +449,7 @@ func _gegner_setzen(n: int) -> void:
 		g["pause"] = rng.randf() * 3.0
 		g["laeuft"] = false
 		add_child(g["wurzel"])
-		_anim(g, "ruhe")
+		_anim(g, g["ruhe"])
 		if g["ap"] != null:
 			(g["ap"] as AnimationPlayer).seek(rng.randf() * 2.0)
 		gegner.append(g)
@@ -322,7 +468,7 @@ func _gegner_bewegen(dt: float) -> void:
 			if l < 0.2:
 				g["laeuft"] = false
 				g["pause"] = rng.randf_range(0.5, 3.5)
-				_anim(g, "ruhe")
+				_anim(g, g["ruhe"])
 			else:
 				var r := d / l
 				w.position += r * minf(float(g["tempo"]) * dt, l)
@@ -336,7 +482,7 @@ func _gegner_bewegen(dt: float) -> void:
 				ziel.z = clampf(ziel.z, 10.0, 56.0)
 				g["ziel"] = ziel
 				g["laeuft"] = true
-				_anim(g, "laufen")
+				_anim(g, g["lauf"])
 
 func _held_bewegen(dt: float) -> void:
 	var w: Node3D = held["wurzel"]
@@ -347,13 +493,13 @@ func _held_bewegen(dt: float) -> void:
 		if l < 0.15:
 			held["hat_ziel"] = false
 			marker.visible = false
-			_anim(held, "ruhe")
+			_anim(held, held["ruhe"])
 		else:
 			var r := d / l
 			w.position += r * minf(float(held["tempo"]) * dt, l)
 			w.position.y = _h(w.position.x, w.position.z)
 			w.rotation.y = lerp_angle(w.rotation.y, atan2(r.x, r.z), minf(1.0, dt * 12.0))
-			_anim(held, "laufen")
+			_anim(held, held["lauf"])
 
 # ───────────────────────── Kamera und Eingabe ─────────────────────────
 func _kamera_bauen() -> void:

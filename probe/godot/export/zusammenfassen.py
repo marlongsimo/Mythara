@@ -21,9 +21,13 @@ def i32(p):
 gruppen = {}   # (chunk, mat, cast) -> Listen
 # Gebäude, die im Stil „Modern“ durch ein eigenes Modell ersetzt werden: ihre Dreiecke kommen in eigene Meshes (Name „ersetzt:<id>“),
 # damit Godot sie ausblenden kann. Rechteck in Weltfeldern (x0, x1, z0, z1).
-ERSETZEN = {"haus_nw": (6400 + 30.5, 6400 + 36.5, 6400 + 13.4, 6400 + 18.7)}
+ERSETZEN = {"waldmark": (6400.0, 6496.0, 6400.0, 6464.0)}   # alle festen Teile der Waldmark (Gebäude); Boden und Wasser bleiben
 # Kleinteile (Instanzen), die ein eigenes Modell ersetzt: Weltposition des Fußes
 ERSETZT_INST = [(6400 + 48, 6400 + 32.85), (6400 + 39.5, 6400 + 39), (6400 + 56, 6400 + 40), (6400 + 43.5, 6400 + 42), (6400 + 34.5, 6400 + 40.5)]
+# dazu alle Kleinteile, die haus/kleinteile_osrs.py ersetzt
+_kt = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "haus", "kleinteile", "kleinteile.json")
+if os.path.exists(_kt):
+    ERSETZT_INST += [(6400 + p["x"], 6400 + p["y"]) for p in json.load(open(_kt))]
 BODEN_MAT = next(i for i, m in enumerate(j["materials"]) if abs(m["color"][0] - 1.1) < 1e-3 and m["vc"] and m["map"] >= 0)
 neue_meshes = []
 for e in j["meshes"]:
@@ -51,7 +55,7 @@ for e in j["meshes"]:
         mat = e["mats"][mi if len(e["mats"]) > 1 else 0]
         tri = idx.reshape(-1)[st:st + cnt].reshape(-1, 3)
         teil = {e["chunk"]: np.ones(len(tri), bool)}
-        if mat != BODEN_MAT:
+        if mat != BODEN_MAT and not j["materials"][mat].get("water"):
             mitte = pos[tri].mean(1)
             for name, (x0, x1, z0, z1) in ERSETZEN.items():
                 drin = (mitte[:, 0] > x0) & (mitte[:, 0] < x1) & (mitte[:, 2] > z0) & (mitte[:, 2] < z1)
@@ -87,7 +91,7 @@ for e in neue_meshes:
     C = f32(e["instCol"], 3) if "instCol" in e else np.ones((W.shape[0], 3), np.float32)
     weg = np.zeros(W.shape[0], bool)
     for (px, pz) in ERSETZT_INST:
-        weg |= (np.abs(W[:, 12] - px) < 0.3) & (np.abs(W[:, 14] - pz) < 0.3)
+        weg |= (np.abs(W[:, 12] - px) < 0.05) & (np.abs(W[:, 14] - pz) < 0.05)
     for teil, maske in ((k, ~weg), (k[:3] + ("ersetzt", "props"), weg)):
         if not maske.any(): continue
         G = inst_gr.setdefault(teil, {"m": [], "c": [], "farbe": "instCol" in e})

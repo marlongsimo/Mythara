@@ -5,3 +5,7 @@ build/
 *.tmp.glb
 schrift/
 daten/szene_roh.*
+haus/*.glb
+haus/bauten/*.glb
+haus/kleinteile/*.glb
+*.import

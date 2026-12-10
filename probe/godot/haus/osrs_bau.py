@@ -37,15 +37,15 @@ class Netz:
         if "e" in seiten: self.quad(P(x1, y0, z1), P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), f * 0.96)
         if "w" in seiten: self.quad(P(x0, y0, z0), P(x0, y0, z1), P(x0, y1, z1), P(x0, y1, z0), f * 0.96)
 
-    def platte(self, ecken, dicke, hexf, streu=0.05):
+    def platte(self, ecken, dicke, hexf, streu=0.05, unten=True):
         """schräge Platte: 4 Ecken der Oberseite (gegen den Uhrzeigersinn von oben), nach unten verdickt"""
         f = lin(hexf) * (1 + rng.uniform(-streu, streu))
         a, b, c, d = (np.asarray(v, np.float32) for v in ecken)
         n = np.cross(b - a, d - a); n /= np.linalg.norm(n)
         A, B, C, D = (v - n * dicke for v in (a, b, c, d))
         self.quad(a, b, c, d, f)
-        self.quad(B, A, D, C, f * 0.7)
-        for (p, q, P_, Q) in ((a, b, A, B), (b, c, B, C), (c, d, C, D), (d, a, D, A)):
+        if unten: self.quad(B, A, D, C, f * 0.7)
+        for (p, q, P_, Q) in (((a, b, A, B), (b, c, B, C), (c, d, C, D), (d, a, D, A)) if unten else ((a, b, A, B), (b, c, B, C), (d, a, D, A))):
             self.quad(P_, Q, q, p, f * 0.82)
 
     def ring(self, mx, mz, r0, r1, y0, y1, n, hexf, streu=0.06, a0=0.0, oben=True, innen=True, farben=None):

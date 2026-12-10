@@ -57,12 +57,15 @@ for t in dinge:
 os.makedirs("daten", exist_ok=True)
 json.dump(welt, open("daten/welt.json", "w"), separators=(",", ":"))
 # Modelle kopieren (Quelle bleibt unberührt)
-FIG = ["held4mann.mobil", "heidewolf3d.mobil", "wildschwein3d.mobil", "bandit3d.mobil"]
+FIG = ["held4mann.mobil", "bandit_baukasten3d.mobil", "wildschwein3d.mobil", "mooshocker3d.mobil", "waldgolem3d.mobil", "fuchs3d.mobil", "wegelagerer_knueppel3d.mobil", "wegelagerer_schleuder3d.mobil"]
+TEILE = ["waffe.schwert.ritter.mobil", "schild.rund.mobil"]   # Startwaffe „schwert“ (shared/aussehen.ts STARTWAFFEN)
 for g in sorted(modelle):
     ziel = os.path.join("modelle", g.replace("img/objekte3d/", "")); os.makedirs(os.path.dirname(ziel), exist_ok=True)
     shutil.copy(P(g), ziel)
 for f in FIG:
     os.makedirs("modelle/figuren", exist_ok=True); shutil.copy(P("img/figuren-echt3d", f + ".glb"), "modelle/figuren/" + f.replace(".mobil", "") + ".glb")
+for f in TEILE:
+    os.makedirs("modelle/figuren/held4mann_teile", exist_ok=True); shutil.copy(P("img/figuren-echt3d/held4mann.teile", f + ".glb"), "modelle/figuren/held4mann_teile/" + f.replace(".mobil", "") + ".glb")
 print("OK", welt["b"], "x", welt["h"], "glb:", {k: len(v["items"]) for k, v in welt["glb"].items()}, "props:", {k: len(v["items"]) for k, v in welt["props"].items()}, "gebaeude:", len(welt["gebaeude"]))
 
 # Bodentextur: Farben je Feld weich verlaufen lassen + Rauschen (24 px je Feld)

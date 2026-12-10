@@ -20,7 +20,7 @@ void fragment() {
 	float w1 = texture(wellen, vw / 5.0 + vec2(zt * 0.035, zt * 0.012)).r;
 	float w2 = texture(wellen, vw / 8.0 + vec2(-zt * 0.02, zt * 0.03)).r;
 	float w = (w1 + w2) * 0.5;
-	ALBEDO = farbe.rgb * COLOR.rgb * (0.62 + 0.75 * w);
+	ALBEDO = farbe.rgb * COLOR.rgb * (0.62 + 0.75 * w) * 0.55;
 	EMISSION = vec3(smoothstep(0.74, 0.86, w) * 0.22);
 	ALPHA = deck;
 	ROUGHNESS = 1.0;
