@@ -1,5 +1,5 @@
 extends RefCounted
-## Stil „Modern“ (OSRS-HD-artig): weicher gebackener Boden mit Detail, Grasbüschel und Blumen im Wind, Himmel mit Dunst,
+## Stil „Modern“ (klar und kräftig): weicher gebackener Boden mit Detail, Grasbüschel und Blumen im Wind, Himmel mit Dunst,
 ## Schatten, kräftigere Farben, leichtes Leuchten, Randabdunklung. Geometrie der Häuser, Bäume und Figuren bleibt die echte.
 
 const BODEN_SHADER := """

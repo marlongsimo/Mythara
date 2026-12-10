@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Brunnen und Marktstände der Waldmark im OSRS-Stil (glb). Maße und Fuß wie in welt3d/natur.ts (brunnen(), marktstand(tuch)),
-damit sie an derselben Stelle stehen. Aufruf: python3 props_osrs.py <zielordner>"""
+"""Brunnen und Marktstände der Waldmark im Stil „Klar“ (glb). Maße und Fuß wie in welt3d/natur.ts (brunnen(), marktstand(tuch)),
+damit sie an derselben Stelle stehen. Aufruf: python3 props_klar.py <zielordner>"""
 import sys, os
 import numpy as np
-from osrs_bau import Netz, glb, lin, rng, wahl
+from klar_bau import Netz, glb, lin, rng, wahl
 
 STEIN = ("#7d776e", "#8a847a", "#716b63", "#837b6f", "#77716a")
 HOLZ, BALKEN = "#7a5634", "#4e321d"
@@ -162,6 +162,6 @@ def marktstand(tuch, ware):
 
 if __name__ == "__main__":
     ziel = sys.argv[1] if len(sys.argv) > 1 else "."
-    glb(os.path.join(ziel, "brunnen_01_osrs.glb"), brunnen())
+    glb(os.path.join(ziel, "brunnen_01_klar.glb"), brunnen())
     for nr, (tuch, ware) in WAREN.items():
-        glb(os.path.join(ziel, f"marktstand_{nr}_osrs.glb"), marktstand(tuch, ware))
+        glb(os.path.join(ziel, f"marktstand_{nr}_klar.glb"), marktstand(tuch, ware))

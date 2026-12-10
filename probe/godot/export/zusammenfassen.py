@@ -24,7 +24,7 @@ gruppen = {}   # (chunk, mat, cast) -> Listen
 ERSETZEN = {"waldmark": (6400.0, 6496.0, 6400.0, 6464.0)}   # alle festen Teile der Waldmark (Gebäude); Boden und Wasser bleiben
 # Kleinteile (Instanzen), die ein eigenes Modell ersetzt: Weltposition des Fußes
 ERSETZT_INST = [(6400 + 48, 6400 + 32.85), (6400 + 39.5, 6400 + 39), (6400 + 56, 6400 + 40), (6400 + 43.5, 6400 + 42), (6400 + 34.5, 6400 + 40.5)]
-# dazu alle Kleinteile, die haus/kleinteile_osrs.py ersetzt
+# dazu alle Kleinteile, die haus/kleinteile_klar.py ersetzt
 _kt = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "haus", "kleinteile", "kleinteile.json")
 if os.path.exists(_kt):
     ERSETZT_INST += [(6400 + p["x"], 6400 + p["y"]) for p in json.load(open(_kt))]

@@ -4,7 +4,7 @@ func _ready() -> void:
 	var w := 35.0
 	var hoch := 28.0
 	var ab := 11.0
-	var modell := "res://haus/haus_holz_01_osrs.glb"
+	var modell := "res://haus/haus_holz_01_klar.glb"
 	var ziel := Vector3(0, 1.8, -2.0)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("winkel="): w = float(a.substr(7))

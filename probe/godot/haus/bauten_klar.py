@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Alle Gebäude der Waldmark im OSRS-Stil, aus denselben Bauplänen wie der Live-Client (welt3d/bauten.ts):
+"""Alle Gebäude der Waldmark im Stil „Klar“, aus denselben Bauplänen wie der Live-Client (welt3d/bauten.ts):
 Körper (x, d, b, t, h), Wände je Art, Giebel, Dachform und Deckung, Türen (x = Mitte), Fenster (Süd: x Mitte, Ost: d Mitte; z = Unterkante),
 Zubehör. Ursprung = Fuß (Mitte der Südwand des ersten Körpers), x Osten, z Süden (Norden = −z).
 Ausgabe: <ziel>/<bauplan>.glb und <ziel>/bauten.json (Plätze in der Waldmark).
-Aufruf: python3 bauten_osrs.py <ziel>"""
+Aufruf: python3 bauten_klar.py <ziel>"""
 import json, os, sys
 import numpy as np
-from osrs_bau import Netz, glb, lin, rng, wahl
+from klar_bau import Netz, glb, lin, rng, wahl
 
 WURZEL = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 WAND = {"bretter": "#8b6542", "blockbohlen": "#7b5535", "stein": "#8e8a80", "putz": "#d9cfb6", "fachwerk": "#ddd3b8", "quader": "#9b968c", "ziegel": "#9c5a42"}

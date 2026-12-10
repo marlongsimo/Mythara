@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Holzhaus der Waldmark (Bauplan dorf_haus_holz_01) im OSRS-Stil als glb:
+"""Holzhaus der Waldmark (Bauplan dorf_haus_holz_01) im Stil „Klar“ als glb:
 flach schattierte Flächen, keine Texturen, Farbe je Fläche (leicht gestreut wie handgemalt), klare Silhouette mit vielen Details.
 Maße wie der Bauplan: 5 m breit, 4 m tief, Satteldach mit First in x (1,7 m), Tür links der Mitte, Fenster Süd (mit Läden und
 Blumenkasten) und Ost, Kamin. Ursprung = Fuß (Mitte der Südwand auf dem Boden); x nach Osten, y nach oben, z nach Süden.
-Aufruf: python3 haus_osrs.py <ziel.glb>"""
+Aufruf: python3 haus_klar.py <ziel.glb>"""
 import json, struct, sys
 import numpy as np
 
@@ -280,8 +280,8 @@ def glb(ziel, teile):
         I = np.arange(len(P), dtype=np.uint32)
         prims.append({"attributes": {"POSITION": add(P, "VEC3", 5126, 34962, True), "NORMAL": add(N, "VEC3", 5126, 34962), "COLOR_0": add(C, "VEC4", 5126, 34962)},
                       "indices": add(I, "SCALAR", 5125, 34963), "material": mi})
-    gl = {"asset": {"version": "2.0", "generator": "riftmere haus_osrs.py"}, "scene": 0, "scenes": [{"nodes": [0]}],
-          "nodes": [{"mesh": 0, "name": "haus_holz_01_osrs"}], "meshes": [{"primitives": prims}],
+    gl = {"asset": {"version": "2.0", "generator": "riftmere haus_klar.py"}, "scene": 0, "scenes": [{"nodes": [0]}],
+          "nodes": [{"mesh": 0, "name": "haus_holz_01_klar"}], "meshes": [{"primitives": prims}],
           "materials": [{"name": "haus", "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0, "roughnessFactor": 1}},
                         {"name": "licht", "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0, "roughnessFactor": 1}, "emissiveFactor": [1.0, 0.72, 0.32]}],
           "accessors": acc, "bufferViews": views, "buffers": [{"byteLength": len(bin_)}]}
@@ -291,4 +291,4 @@ def glb(ziel, teile):
     open(ziel, "wb").write(out)
     print(ziel, "Dreiecke:", sum(len(n.p) // 3 for n in teile), "Größe:", len(out) // 1024, "KB")
 
-glb(sys.argv[1] if len(sys.argv) > 1 else "haus_holz_01_osrs.glb", [H, LICHT])
+glb(sys.argv[1] if len(sys.argv) > 1 else "haus_holz_01_klar.glb", [H, LICHT])

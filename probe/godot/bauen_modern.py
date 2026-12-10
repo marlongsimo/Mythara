@@ -29,7 +29,7 @@ for i, cx in enumerate(CX):
             for lx in range(C + 1):
                 hoehe[k * C + ly, i * C + lx] = d["hoehe"][(ly + 1) * (C + 3) + lx + 1] / 100
 
-# ── Palette (OSRS-HD-artig: satter, wärmer, mit eigener Struktur je Art) ──
+# ── Palette (klar und kräftig: satter, wärmer, mit eigener Struktur je Art) ──
 PAL = {".": (68, 116, 46), ",": (76, 122, 48), "v": (70, 108, 46), "f": (50, 82, 36), "e": (139, 102, 66), "a": (110, 76, 44),
        "p": (150, 142, 128), "k": (160, 152, 138), "s": (198, 178, 128), "h": (96, 88, 76), "t": (78, 60, 44), "m": (92, 76, 52),
        "w": (52, 92, 60), "~": (52, 92, 60), "o": (40, 52, 44), "d": (122, 86, 56)}

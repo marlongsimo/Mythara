@@ -72,7 +72,7 @@ func _ready() -> void:
 	szene_obj.laden(self, Vector3(-6400, 0, -6400))
 	modern_obj = load("res://skripte/modern.gd").new()
 	modern_obj.bauen(self, umgebung, _h)
-	# Alle Gebäude der Waldmark im OSRS-Stil (haus/bauten_osrs.py), an den Plätzen der Live-Welt; Höhe wie welt3d: hoehe(x, y - 0.5)
+	# Alle Gebäude der Waldmark im Stil „Klar“ (haus/bauten_klar.py), an den Plätzen der Live-Welt; Höhe wie welt3d: hoehe(x, y - 0.5)
 	var plaetze: Array = JSON.parse_string(FileAccess.get_file_as_string("res://haus/bauten/bauten.json"))
 	for pl in plaetze:
 		var g: Node3D = load("res://haus/bauten/%s.glb" % pl["id"]).instantiate()
@@ -81,7 +81,7 @@ func _ready() -> void:
 		g.scale = Vector3.ONE * float(pl["s"])
 		add_child(g)
 		neue_haeuser.append(g)
-	# Kleinteile im OSRS-Stil (haus/kleinteile_osrs.py): je Art ein MultiMesh
+	# Kleinteile im Stil „Klar“ (haus/kleinteile_klar.py): je Art ein MultiMesh
 	var kt: Array = JSON.parse_string(FileAccess.get_file_as_string("res://haus/kleinteile/kleinteile.json"))
 	var kt_arten := {}
 	for p in kt:
@@ -124,9 +124,9 @@ func _ready() -> void:
 		o.position = Vector3(x, _h(x, z) - bb.position.y * sk, z)
 		add_child(o)
 		neue_haeuser.append(o)
-	# Brunnen und Marktstände im OSRS-Stil (Fuß wie welt3d: Höhe am Fuß, keine Drehung)
+	# Brunnen und Marktstände im Stil „Klar“ (Fuß wie welt3d: Höhe am Fuß, keine Drehung)
 	for teil in [["brunnen_01", 48.0, 32.85], ["marktstand_01", 39.5, 39.0], ["marktstand_03", 56.0, 40.0], ["marktstand_02", 43.5, 42.0], ["marktstand_02", 34.5, 40.5]]:
-		var o: Node3D = load("res://haus/%s_osrs.glb" % teil[0]).instantiate()
+		var o: Node3D = load("res://haus/%s_klar.glb" % teil[0]).instantiate()
 		o.position = Vector3(teil[1], _h(teil[1], teil[2]), teil[2])
 		add_child(o)
 		neue_haeuser.append(o)

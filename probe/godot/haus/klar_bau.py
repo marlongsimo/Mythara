@@ -1,4 +1,4 @@
-"""Bausteine für Objekte im OSRS-Stil (flach schattiert, Farbe je Fläche, keine Texturen) und ein kleiner glb-Schreiber.
+"""Bausteine für Objekte im Stil „Klar“ (flach schattiert, Farbe je Fläche, keine Texturen) und ein kleiner glb-Schreiber.
 Koordinaten: x nach Osten, y nach oben, z nach Süden; Ursprung = Fuß des Objekts."""
 import json, struct
 import numpy as np
@@ -108,7 +108,7 @@ def glb(ziel, teile, emissiv=(1.0, 0.72, 0.32)):
         I = np.arange(len(P), dtype=np.uint32)
         prims.append({"attributes": {"POSITION": add(P, "VEC3", 5126, 34962, True), "NORMAL": add(N, "VEC3", 5126, 34962), "COLOR_0": add(C, "VEC4", 5126, 34962)},
                       "indices": add(I, "SCALAR", 5125, 34963), "material": mi})
-    gl = {"asset": {"version": "2.0", "generator": "riftmere osrs_bau.py"}, "scene": 0, "scenes": [{"nodes": [0]}],
+    gl = {"asset": {"version": "2.0", "generator": "riftmere klar_bau.py"}, "scene": 0, "scenes": [{"nodes": [0]}],
           "nodes": [{"mesh": 0, "name": ziel.split("/")[-1].replace(".glb", "")}], "meshes": [{"primitives": prims}],
           "materials": mats, "accessors": acc, "bufferViews": views, "buffers": [{"byteLength": len(bin_)}]}
     js = json.dumps(gl).encode(); js += b" " * ((4 - len(js) % 4) % 4)

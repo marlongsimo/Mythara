@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Kleinteile der Waldmark im OSRS-Stil (Maße und Fuß wie welt3d/natur.ts bzw. die Kenney-Modelle in echtzeit/welt3d/modelle.json).
+"""Kleinteile der Waldmark im Stil „Klar“ (Maße und Fuß wie welt3d/natur.ts bzw. die Kenney-Modelle in echtzeit/welt3d/modelle.json).
 Ausgabe: <ziel>/<typ>.glb und <ziel>/kleinteile.json (Plätze mit Drehung wie im Live-Client: Palisaden nach Nachbarn ausgerichtet).
-Aufruf: python3 kleinteile_osrs.py <ziel>"""
+Aufruf: python3 kleinteile_klar.py <ziel>"""
 import json, os, sys
 import numpy as np
-from osrs_bau import Netz, glb, lin, rng, wahl
-from bauten_osrs import stab, WURZEL
+from klar_bau import Netz, glb, lin, rng, wahl
+from bauten_klar import stab, WURZEL
 
 HOLZ, BALKEN = "#7a5634", "#4e321d"
 STEIN = ("#7d776e", "#8a847a", "#716b63", "#837b6f")
