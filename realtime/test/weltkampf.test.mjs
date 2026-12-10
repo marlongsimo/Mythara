@@ -1,6 +1,6 @@
 /*
  * Mythara – Prüfung der gemeinsamen Kampfwelt in der Simulation (ohne Server): mehrere Spieler, EP nach Schadensanteil,
- * Heil-EP (30 % der geheilten Lebenspunkte), Gegner kehren nach 60 Sekunden zurück, Splitter für den, der sie aufhebt, eigene Stufen.
+ * Heil-EP (30 % der geheilten Lebenspunkte), Gegner kehren nach K.WELT_WIEDERKEHR Sekunden zurück (seit 09.12. 40 s), Splitter für den, der sie aufhebt, eigene Stufen.
  * Aufruf (nach „node build.mjs“): node test/weltkampf.test.mjs
  */
 import { Sim, KARTEN, FEIN, setzeKarte, setzeStaerke, K, EP_BIS, MONSTER, STAERKE } from "./sim.gebaut.mjs";
@@ -22,8 +22,8 @@ check(A.ep === 300 + eA && B.ep === eB && s.zustand().ich !== undefined && s.ich
 B.lp = 10; sammle(); s["heilen"](B, 100, C); const h = sammle(); const hEp = h.filter((x) => x.a === "ep" && x.id === c).reduce((n, x) => n + x.n, 0);
 check(hEp === 30, `Elara heilt 100 LP → ${hEp} EP (30 %)`);
 B.lp = B.max - 5; sammle(); s["heilen"](B, 100, C); check(sammle().filter((x) => x.a === "ep").reduce((n, x) => n + x.n, 0) === 1 && C.heilRest > 0.4, "Nur tatsächlich geheilte LP zählen (5 LP → 1,5 EP, Rest wird aufbewahrt)");
-/* Rückkehr nach 60 Sekunden */
-lauf(s, 59); check(m.tot, "Nach 59 Sekunden ist die Kröte noch fort"); lauf(s, 1.2); check(!m.tot && m.lp === m.max && Math.hypot(m.x - m.heim.x, m.y - m.heim.y) < 0.01, "Nach 60 Sekunden steht sie wieder voll an ihrem Lager");
+/* Rückkehr nach K.WELT_WIEDERKEHR Sekunden (Lagerplan 09.12.: 40 s) */
+const W = K.WELT_WIEDERKEHR; lauf(s, W - 1); check(m.tot, `Nach ${W - 1} Sekunden ist die Kröte noch fort`); lauf(s, 1.2); check(!m.tot && m.lp === m.max && Math.hypot(m.x - m.heim.x, m.y - m.heim.y) < 0.01, `Nach ${W} Sekunden steht sie wieder voll an ihrem Lager`);
 check(s.phase === "lauf", "Die Welt endet nie (kein Sieg)");
 /* Splitter */ s.beute.push({ id: 999, x: A.x, y: A.y, n: 4 }); lauf(s, 0.1); check(s.splitterVon(a) === 4 && s.splitterVon(b) === 0, "Splitter gehören dem, der sie aufhebt");
 /* Verlassen */ m.zielId = b; s.verlassen(b); check(!s.nach(b) && m.zielId === 0, "Verlässt B die Welt, verschwindet sein Held, Gegner vergessen ihn");
