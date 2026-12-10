@@ -51,7 +51,7 @@ export const K = {
   WIEDER_HELD: 5,
   HEIL_EP: 0.3,                            // gemeinsame Welt: Heiler bekommen so viele EP je geheiltem Lebenspunkt
   AGGRO_DAUER: 900, AGGRO_RUECKSETZEN: 20, // offene Welt: nach 15 min greifen Gegner einen Helden nicht mehr von selbst an – bis er 20 Felder weggeht oder die Region verlässt und wieder betritt (unsichtbar)
-  WELT_WIEDERKEHR: 60,                     // gemeinsame Welt: Sekunden, bis ein besiegter Gegner wieder an seinem Lager steht
+  WELT_WIEDERKEHR: 40,                     // gemeinsame Welt: Sekunden, bis ein besiegter Gegner wieder an seinem Lager steht (Lagerplan 09.12.: weniger Gegner je Lager, darum ein Drittel schneller als die früheren 60 s; Bosse und Gegner mit eigener wiederkehr unverändert)
   HEIM_HEILUNG: 0.15, HEIM_HEILUNG_BOSS: 0.02, // Monster, die niemanden mehr verfolgen, heilen an ihrem Platz so viel ihres Lebens je Sekunde
   SPLITTER: [1, 20] as [number, number],
   EINGABEN_JE_SEK: 30,

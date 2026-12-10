@@ -1,6 +1,6 @@
 {
  "hinweis": "Wege sind sicher (wegsicher.py): Gegner, deren Reichweite (Wandern + Aggro + Reserve) oder Streifgebiet (+ Aggro + Reserve) ein Wegfeld erreicht. Weltfelder.",
  "reserve": 2.0,
- "geprueft": 4401,
+ "geprueft": 1379,
  "verstoesse": []
 }

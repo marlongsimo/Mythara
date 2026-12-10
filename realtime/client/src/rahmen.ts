@@ -263,7 +263,7 @@ function zusammensetzen(a: string, b: string): void {
 /** Herstell-Auswahl über dem Chat für Rucksack-Rezepte (Schnitzen, Spannen, Sehne drehen): wie viele, bei mehreren Ergebnissen welches */
 function herstellAuswahl(rs: Rezept[]): void {
   const inv = inventar(), hat = (g: string) => inv.rucksack.reduce((n, x, i) => n + (x === g ? (inv.anzahl && inv.anzahl[i]) || 1 : 0), 0);
-  const L = skillStand((inv.berufe || {}).handwerk || 0).L, wie = (r: Rezept) => Math.min(...r.zutaten.map((z) => Math.floor(Math.max(...z.g.map(hat)) / z.n)));
+  const L = skillStand((inv.berufe || {}).holzkunst || 0).L, wie = (r: Rezept) => Math.min(...r.zutaten.map((z) => Math.floor(Math.max(...z.g.map(hat)) / z.n)));
   const erg = rs.map((r) => { const G = GEGENSTAENDE[r.ergebnis]; return { id: r.id, name: G ? G.name : r.ergebnis, bild: G && G.bild, zeile: `${r.xp} XP · ${r.ticks} Ticks`, hoechstens: Math.max(1, wie(r)), zu: (r.beruf ? skillStand((inv.berufe || {})[r.beruf] || 0).L : L) < r.level ? `Level ${r.level}` : undefined }; });
   if (erg.length === 1 && !erg[0].zu && erg[0].hoechstens <= 1) { handwerkBitten("start", erg[0].id, 1); return; } /* nur eins möglich: gleich los */
   mengenFenster({ titel: "Was willst du herstellen?", ergebnisse: erg, los: (id, n) => handwerkBitten("start", id, n) }); }

@@ -46,6 +46,9 @@ TESTS=(
   sueden-welt
   welt-federmutter
   welt-gegnerdichte
+  welt-lager
+  welt-waelle
+  welt-inselbruecke
   welt-wegsicher
   welt-troedler
   welt-beleben
@@ -141,6 +144,7 @@ TESTS=(
   aggro
   gruender
   reise-pause
+  aussehen
   schmuck
   lagerschein
   splitternetz

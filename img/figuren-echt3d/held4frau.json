@@ -1557,6 +1557,10 @@
    "dauer": 1.6,
    "schleife": true
   },
+  "knacken": {
+   "dauer": 1.6,
+   "schleife": true
+  },
   "schleichen": {
    "dauer": 1.2,
    "schleife": true
@@ -1564,10 +1568,6 @@
   "stehlen": {
    "dauer": 1.5,
    "schleife": false
-  },
-  "knacken": {
-   "dauer": 1.6,
-   "schleife": true
   }
  },
  "frisuren": [

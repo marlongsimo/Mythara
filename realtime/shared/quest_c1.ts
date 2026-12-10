@@ -41,7 +41,7 @@ export const QUEST_C1: QuestDef = {
   voraussetzungen: [
     { text: "„Das rote Banner“ abgeschlossen", wenn: { quest: { id: B4, phase: ["fertig"] } } },
     { text: "Holzfällerei 35", wenn: { skill: { k: "holzfaellerei", min: 35 } } },
-    { text: "Handwerk 25", wenn: { skill: { k: "handwerk", min: 25 } } },
+    { text: "Holzkunst 25", wenn: { skill: { k: "holzkunst", min: 25 } } },
     { text: "Heldenlevel 30", wenn: { heldenlevel: 30 } },
   ],
   schritte: [
@@ -52,7 +52,7 @@ export const QUEST_C1: QuestDef = {
     { id: "weiden", text: "Vier Moorweiden fällen", ereignis: { art: "sammeln", ziel: "moorweide" }, anzahl: 4, nach: ["gisbert"], wo: WEIDEN,
       log: "Fäll in Rabenmoor vier Moorweiden für neue Brückenplanken ({n:weiden})." },
     { id: "planken", text: "Harm vier Brückenplanken bringen", ereignis: { art: "antwort" }, nach: ["joost"], bei: "harm",
-      log: "Schneid an Harms Werkbank vier Brückenplanken aus Moorweide (Handwerk 25) – oder kauf sie ihm ab, 40 Splitter das Stück. Harm trägt sie zur Brücke." },
+      log: "Schneid an Harms Werkbank vier Brückenplanken aus Moorweide (Holzkunst 25) – oder kauf sie ihm ab, 40 Splitter das Stück. Harm trägt sie zur Brücke." },
     { id: "pech", text: "Meilerpech von Köhler Ulf holen", ereignis: { art: "antwort" }, nach: ["joost"], bei: "ulf",
       log: "Bring Köhler Ulf auf der Köhlerlichtung im Nordwald fünf Tannenstämme. Er brennt dir Meilerpech für die Fugen." },
     { id: "bruecke", text: "Die Brücke nach Aschenwerth flicken", ereignis: { art: "objekt", id: "c1_bruecke" }, nach: ["planken", "pech"], wo: BRUECKE,

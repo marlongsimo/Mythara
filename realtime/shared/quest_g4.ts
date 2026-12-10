@@ -1,7 +1,7 @@
 /*
  * Riftmere – Quest G4 „Netze für die Möwenbucht“ (Phase 10), Daten für den Quest-Baukasten (shared/questbau.ts).
  * Grundlage: doku/konzepte/phase-10.md. Fischerin Bente Möller in der Möwenbucht: Der Sturm hat die Netze zerrissen.
- * Ein Fischernetz aus Garn knüpfen (Werkbank, Handwerk 20, Quest-Rezept), fünf Heringe fangen, drei in der Räucherhütte räuchern.
+ * Ein Fischernetz aus Garn knüpfen (Werkbank, Schneiderei 20, Quest-Rezept), fünf Heringe fangen, drei in der Räucherhütte räuchern.
  * Die Räucherhütte ist frei (Schalter raeucherhuette_frei – während der Quest und danach).
  *
  * Questprüfung (Nutzer 09.12., doku/quests/questpruefung.html): „Suppe für die Altstadt“ (kielmund_suppe_fuer_die_altstadt, #174) ist hier aufgegangen und ist der zweite Teil:
@@ -36,14 +36,14 @@ export const QUEST_G4: QuestDef = {
   figuren: [{ id: "bente", name: "Bente Möller", modell: "npcfrau3d", x: MOEWENBUCHT.fischerin[0], y: MOEWENBUCHT.fischerin[1], blick: [0, 1] }, MAREN, WIEBKE_HERING],
   voraussetzungen: [
     { text: "„Die Südstraße“ abgeschlossen", wenn: { quest: { id: G1, phase: ["fertig"] } } },
-    { text: "Handwerk 20", wenn: { skill: { k: "handwerk", min: 20 } } },
+    { text: "Schneiderei 20", wenn: { skill: { k: "schneiderei", min: 20 } } },
     { text: "Fischen 20", wenn: { skill: { k: "fischen", min: 20 } } },
     { text: "Kochen 25", wenn: { skill: { k: "kochen", min: 25 } } },
   ],
   schritte: [
     /* die alten G4-Schritte (vorn) */
     { id: "netz", text: "Ein Fischernetz knüpfen", ereignis: { art: "herstellen", rezept: "fischernetz" }, wo: "werkbank",
-      log: "Knüpf an einer Werkbank aus vier Garn ein Fischernetz (Handwerk 20)." },
+      log: "Knüpf an einer Werkbank aus vier Garn ein Fischernetz (Schneiderei 20)." },
     { id: "netz_geben", text: "Bente das Netz bringen", ereignis: { art: "antwort" }, nach: ["netz"], bei: "bente",
       log: "Bring Bente Möller das neue Netz." },
     { id: "heringe", text: "Fünf Heringe fangen", ereignis: { art: "sammeln", ziel: "hering" }, anzahl: 5, nach: ["netz_geben"], wo: MOEWENBUCHT.steg,
@@ -142,10 +142,10 @@ export const QUEST_G4: QuestDef = {
   sperren: { herstellen: { fischernetz: [{ wenn: { phase: ["neu", "fertig"] }, text: "Ein Fischernetz knüpfst du für Bente in der Möwenbucht." }, { wenn: { erledigt: ["netz_geben"] }, text: "Bente hat ihr Netz schon." }] } },
   schalter: { raeucherhuette_frei: [LAEUFT, FERTIG] },
   glueckwunsch: "Neue Netze, es riecht nach Rauch, und heute hat in der Altstadt niemand gehungert. Mögen die Wellen dich immer heimtragen.",
-  belohnungText: "Belohnung: Fischen 2.300, Kochen 2.300, Handwerk 800 XP, 450 Splitter · danach: die Räucherhütte der Möwenbucht",
-  belohnung: { berufe: { fischen: 2300, kochen: 2300, handwerk: 800 }, splitter: 450 },
+  belohnungText: "Belohnung: Fischen 2.300, Kochen 2.300, Schneiderei 800 XP, 450 Splitter · danach: die Räucherhütte der Möwenbucht",
+  belohnung: { berufe: { fischen: 2300, kochen: 2300, schneiderei: 800 }, splitter: 450 },
   punkte: 2,
   /* Questprüfung 09.12. (#307): „kielmund_suppe_fuer_die_altstadt“ ist hier aufgegangen – alte Stände rechnet der Motor beim Login um; „(abgabe)“ = die alte Abgabe von A, gesetzt, wenn A fertig war */
   nimmtAuf: [{ id: "kielmund_suppe_fuer_die_altstadt", punkte: 1, schritte: [{ alt: "fischmarkt", neu: "fischmarkt" }, { alt: "heringe", neu: "kai_heringe", anzahl: 3 }, { alt: "bente", neu: "bente" }, { alt: "suppe", neu: "suppe", anzahl: 2 }, { alt: "raeuchern", neu: "suppe_raeuchern", anzahl: 5 }, { alt: "speisung", neu: "speisung" }] }],
-  belohnungAlt: { berufe: { fischen: 1500, kochen: 1500, handwerk: 800 }, splitter: 250 },
+  belohnungAlt: { berufe: { fischen: 1500, kochen: 1500, schneiderei: 800 }, splitter: 250 },
 };
