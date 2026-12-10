@@ -42,5 +42,8 @@
 "An der Werkbank ein Rezept wählen (oder Holz im Rucksack benutzen und die Werkbank antippen): Jagdbogen und Bogensehne ab Level 1, Kurz- und Langbogen, Stäbe und Armbrüste je Stufe. Jedes Stück braucht seine Ticks, auch bei „Alle“.": "Choose a recipe at the workbench (or use wood in the backpack and tap the workbench): hunting bow and bowstring from level 1, shortbows and longbows, staves and crossbows by tier. Every piece takes its ticks, also with “All”.",
 "Garn, Stoff und Leder am Schneidertisch, daraus Roben, Kapuzen und leichte Rüstung für Magie und Fernkampf.": "Yarn, cloth and leather at the tailor's table, made into robes, hoods and light armor for magic and ranged combat.",
 "Am Schneidertisch ein Rezept wählen (oder Garn, Hanf oder eine Haut im Rucksack benutzen und den Schneidertisch antippen): Garn, Stoff und Leder ab Level 1, Kapuzen, Hosen, Röcke und Wämser je Stufe. Jedes Stück braucht seine Ticks, auch bei „Alle“.": "Choose a recipe at the tailor's table (or use yarn, hemp or a hide in the backpack and tap the tailor's table): yarn, cloth and leather from level 1, hoods, trousers, skirts and jerkins by tier. Every piece takes its ticks, also with “All”.",
-"{1} oder besser": "{1} or better"
+"{1} oder besser": "{1} or better",
+"Die Knochenwächter sind besiegt. Zeit {1}:{2} · {3} Erbsplitter": "The Bone Guardians are defeated. Time {1}:{2} · {3} Legacy Shards",
+"Zwölf Knochenwächter in fünf Gruppen. Treffer: Angriffswurf gegen Verteidigungswurf, dann Schadenswurf. Alle Werte sind Startwerte.": "Twelve Bone Guardians in five groups. Hits: attack roll against defense roll, then damage roll. All values are starting values.",
+"Raveolo": "Raveolo"
 }
