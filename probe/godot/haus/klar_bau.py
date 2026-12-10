@@ -41,6 +41,36 @@ class Netz:
         if "e" in seiten: self.quad(P(x1, y0, z1), P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), f * 0.96)
         if "w" in seiten: self.quad(P(x0, y0, z0), P(x0, y0, z1), P(x0, y1, z1), P(x0, y1, z0), f * 0.96)
 
+    def fasenbox(self, x0, x1, y0, y1, z0, z1, hexf, streu=0.05, f=0.025):
+        """Quader mit abgeschrägten Längskanten (Achteck-Querschnitt längs der längsten Seite): fängt Licht an den Kanten"""
+        F = lin(hexf) * (1 + rng.uniform(-streu, streu))
+        L = [x1 - x0, y1 - y0, z1 - z0]; ax = int(np.argmax(L))
+        lo, hi = [x0, y0, z0], [x1, y1, z1]
+        a, b = [i for i in range(3) if i != ax]
+        f = min(f, (hi[a] - lo[a]) / 3, (hi[b] - lo[b]) / 3)
+        q = [(lo[a] + f, lo[b]), (hi[a] - f, lo[b]), (hi[a], lo[b] + f), (hi[a], hi[b] - f), (hi[a] - f, hi[b]), (lo[a] + f, hi[b]), (lo[a], hi[b] - f), (lo[a], lo[b] + f)]
+        def P(t, qa, qb):
+            v = [0.0, 0.0, 0.0]; v[ax] = t; v[a] = qa; v[b] = qb; return v
+        # Umlaufsinn: gegen den Uhrzeigersinn von außen gesehen, je nach Achse
+        flip = (ax == 1)
+        for i in range(8):
+            j = (i + 1) % 8
+            p0, p1, p2, p3 = P(lo[ax], *q[i]), P(lo[ax], *q[j]), P(hi[ax], *q[j]), P(hi[ax], *q[i])
+            mitte = np.array(P(0, (q[i][0] + q[j][0]) / 2, (q[i][1] + q[j][1]) / 2)); mitte[ax] = 0
+            n_soll = mitte - np.array(P(0, (lo[a] + hi[a]) / 2, (lo[b] + hi[b]) / 2))
+            hell = 0.82 + 0.18 * max(0.0, float(n_soll[1]) / (np.linalg.norm(n_soll) + 1e-6)) + (0.06 if i % 2 else 0.0)
+            n = np.cross(np.array(p1) - np.array(p0), np.array(p3) - np.array(p0))
+            if np.dot(n, n_soll) < 0: self.quad(p0, p3, p2, p1, F * hell)
+            else: self.quad(p0, p1, p2, p3, F * hell)
+        for t, s_ in ((lo[ax], -1), (hi[ax], 1)):
+            c = P(t, (lo[a] + hi[a]) / 2, (lo[b] + hi[b]) / 2)
+            for i in range(8):
+                j = (i + 1) % 8
+                A_, B_ = P(t, *q[i]), P(t, *q[j])
+                n = np.cross(np.array(A_) - np.array(c), np.array(B_) - np.array(c))
+                if n[ax] * s_ < 0: self.tri(c, B_, A_, F * 0.9)
+                else: self.tri(c, A_, B_, F * 0.9)
+
     def platte(self, ecken, dicke, hexf, streu=0.05, unten=True):
         """schräge Platte: 4 Ecken der Oberseite (gegen den Uhrzeigersinn von oben), nach unten verdickt"""
         f = lin(hexf) * (1 + rng.uniform(-streu, streu))

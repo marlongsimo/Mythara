@@ -30,8 +30,8 @@ for i, cx in enumerate(CX):
                 hoehe[k * C + ly, i * C + lx] = d["hoehe"][(ly + 1) * (C + 3) + lx + 1] / 100
 
 # ── Palette (klar und kräftig: satter, wärmer, mit eigener Struktur je Art) ──
-PAL = {".": (68, 116, 46), ",": (76, 122, 48), "v": (70, 108, 46), "f": (50, 82, 36), "e": (139, 102, 66), "a": (110, 76, 44),
-       "p": (150, 142, 128), "k": (160, 152, 138), "s": (198, 178, 128), "h": (96, 88, 76), "t": (78, 60, 44), "m": (92, 76, 52),
+PAL = {".": (92, 112, 58), ",": (98, 116, 60), "v": (88, 104, 56), "f": (70, 86, 46), "e": (138, 118, 86), "a": (112, 90, 62),
+       "p": (138, 134, 124), "k": (146, 140, 128), "s": (198, 178, 128), "h": (96, 88, 76), "t": (78, 60, 44), "m": (92, 76, 52),
        "w": (52, 92, 60), "~": (52, 92, 60), "o": (40, 52, 44), "d": (122, 86, 56)}
 GRAS = set(".,vf")
 
@@ -127,14 +127,20 @@ img = Image.fromarray(np.clip(bild, 0, 255).astype(np.uint8)).filter(ImageFilter
 os.makedirs("daten", exist_ok=True)
 img.save("daten/boden_modern.png", optimize=True)
 
-# Detailtextur (kachelbar, grau): feine Halme/Körnung, im Shader mit dem Boden multipliziert
-N = 256
-r = np.random.default_rng(5).normal(0, 1, (N // 8, N // 8))
-klein = Image.fromarray(((r - r.min()) / (r.max() - r.min()) * 255).astype(np.uint8))
-gross = np.asarray(klein.resize((N, N), Image.BICUBIC)).astype(np.float32) / 255
-fein = np.random.default_rng(6).random((N, N)).astype(np.float32)
-det = np.clip(0.5 + (gross - 0.5) * 0.6 + (fein - 0.5) * 0.35, 0, 1)
-Image.fromarray((det * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6)).save("daten/detail.png")
+# Detailtextur (kachelbar, grau): kurze Halme in allen Richtungen und feines Korn – im Shader mit dem Boden multipliziert
+from PIL import ImageDraw
+N = 512
+dt = Image.new("L", (N, N), 200); dd = ImageDraw.Draw(dt)
+r = np.random.default_rng(5)
+for _ in range(9000):
+    x, y = r.uniform(0, N, 2); a = r.uniform(-0.6, 0.6) + np.pi / 2 * r.integers(0, 2) * 0; l = r.uniform(4, 11)
+    a = r.uniform(0, np.pi)
+    v = int(r.uniform(120, 255))
+    for ox in (-N, 0, N):
+        for oy in (-N, 0, N):
+            dd.line([(x + ox, y + oy), (x + ox + np.cos(a) * l, y + oy + np.sin(a) * l)], fill=v, width=2)
+dt = dt.filter(ImageFilter.GaussianBlur(0.5))
+dt.save("daten/detail.png")
 
 json.dump({"x0": X0, "z0": Z0, "b": B, "h": H, "boden": ["".join(r) for r in boden], "geh": ["".join(r) for r in geh],
            "hoehe": [round(float(v), 2) for v in hoehe.ravel()]}, open("daten/umgebung.json", "w"), separators=(",", ":"))

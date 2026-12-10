@@ -92,7 +92,24 @@ def rinde():
     alb = (0.55 + 0.35 * f + 0.1 * fein) * (1 + rauschen(30, 0.05, 22))
     return alb, f
 
-ARTEN = {"holz": bretter, "stein": lambda: steine(6, 4, 14, 3), "ziegel": lambda: steine(12, 8, 4, 2), "schindel": schindeln,
+def laub():
+    from PIL import ImageDraw
+    im = Image.new("L", (N, N), 70); hm = Image.new("L", (N, N), 0)
+    d, dh = ImageDraw.Draw(im), ImageDraw.Draw(hm)
+    r = np.random.default_rng(41)
+    for _ in range(2600):
+        x, y = r.uniform(0, N, 2); a = r.uniform(0, np.pi); l = r.uniform(7, 15); b = l * 0.45
+        hell = int(r.uniform(120, 250)); hoch = int(r.uniform(90, 255))
+        pts = [(x + np.cos(a) * l * c - np.sin(a) * b * s_, y + np.sin(a) * l * c + np.cos(a) * b * s_) for (c, s_) in ((1, 0), (0, 1), (-1, 0), (0, -1))]
+        for dx in (-N, 0, N):
+            for dy in (-N, 0, N):
+                q = [(px + dx, py + dy) for (px, py) in pts]
+                d.polygon(q, fill=hell); dh.polygon(q, fill=hoch)
+    alb = np.asarray(im).astype(np.float32) / 255
+    hoehe = np.asarray(hm).astype(np.float32) / 255
+    return alb, hoehe
+
+ARTEN = {"laub": laub, "holz": bretter, "stein": lambda: steine(6, 4, 14, 3), "ziegel": lambda: steine(12, 8, 4, 2), "schindel": schindeln,
          "stroh": stroh, "putz": putz, "rinde": rinde}
 # Prüfsummen der Live-Muster (export/dump.mjs, welt3d/teile.ts) -> Art
 BEKANNT = {}

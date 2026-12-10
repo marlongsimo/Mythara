@@ -31,7 +31,8 @@ void fragment() {
 		EMISSION = COLOR.rgb * 2.2;
 		ROUGHNESS = 0.6;
 	} else {
-		if (a > 0.05 && a < 0.2) { k = tri(holz, wp, wn, 0.9); rau = 0.82; glanz = 0.22; }
+		if (a > 0.005 && a < 0.05) { rau = 0.08; glanz = 1.0; }   // Glas: dunkel, glänzend
+		else if (a > 0.05 && a < 0.2) { k = tri(holz, wp, wn, 0.9); rau = 0.82; glanz = 0.22; }
 		else if (a >= 0.2 && a < 0.4) { k = tri(stein, wp, wn, 0.55); rau = 0.92; }
 		else if (a >= 0.4 && a < 0.6) { k = tri(putz, wp, wn, 0.4); rau = 0.95; glanz = 0.08; }
 		else if (a >= 0.6 && a < 0.78) { k = tri(dach, wp, wn, 0.8); rau = 0.8; glanz = 0.25; }
