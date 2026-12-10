@@ -230,4 +230,19 @@ PLAENE = {
   'neu': [],
   'wege': [(189, 386, 254, 387, 'e'), (240, 371, 241, 396, 'e'), (217, 371, 241, 372, 'e')],
  },
+ # Hochlande: Kohlstatt liegt auf der Naht zweier Kartenstücke – eine Hausreihe nördlich der Gasse, der Nordweg mündet zwischen den Häusern.
+ 'kohlstatt': {'region': 'fl_186_183', 'wege_nur_auf': '.,vgtTSep', 'schwelle': 'e',
+   'haeuser': {'fwf_huette_holz_41': (455, 16), 'fwf_haus_holz_42': (461.5, 16), 'fwf_huette_holz_43': (472, 16)},
+   'neu': [], 'wege': [(450, 17, 479, 18, 'e'), (466, 9, 467, 18, 'e')]},
+ 'kohlstatt_o': {'region': 'fl_201_183', 'wege_nur_auf': '.,vgtTSep', 'schwelle': 'e',
+   'wege_weg': [(0, 20, 13, 23, 'e', '.', [])],
+   'haeuser': {'fwf_haus_holz_44': (7.5, 16)},
+   'neu': [], 'wege': [(0, 17, 15, 18, 'e'), (14, 17, 15, 24, 'e')]},
+ # Heidrast: zwei Hausreihen (Nord, Süd) mit Gassen, die Landstraße bleibt; schräge Stichwege im Ort entfallen.
+ 'heidrast': {'region': 'fl_201_183', 'wege_nur_auf': '.,vgtTSep', 'schwelle': 'e',
+   'wege_weg': [(142, 12, 156, 17, 'e', '.', []), (150, 22, 164, 34, 'e', '.', []), (140, 20, 151, 32, 'e', '.', []), (185, 31, 190, 32, 'e', '.', [])],
+   'haeuser': {'heidrast_kate_w_1': (145, 9), 'heidrast_kate_1': (152, 9), 'heidrast_kate_w_14': (159, 9),
+               'heidrast_kate_3': (144, 17), 'heidrast_kate_2': (149, 17),
+               'heidrast_kate_4': (155, 30), 'heidrast_kate_5': (171, 30), 'heidrast_kate_o_2': (180, 30)},
+   'neu': [], 'wege': [(134, 10, 164, 11, 'e'), (140, 10, 141, 19, 'e'), (152, 31, 184, 32, 'e'), (146, 18, 158, 19, 'e')]},
 }
