@@ -24,8 +24,8 @@ for (const gid of ["erz_ureisen", "mondkurzbogen_gewoehnlich", "bogensehne"]) { 
     herkunft: { rezepte: D.REZEPTE.filter((r) => r.ergebnis === gid).map(rez), drops: dropsVon(gid), laeden: gid === "bogensehne" ? [{ name: "Handwerker", ort: "Waldmark", preis: 12 }] : [] },
     verwendung: D.REZEPTE.filter((r) => r.zutaten.some((z) => z.g.includes(gid))).map((r) => ({ ergebnis: vw(r.ergebnis), station: r.station, level: r.level, beruf: berufName[r.beruf] || stationBeruf(r.station) })).slice(0, 12) })); }
 /* Beruf Handwerk */
-{ const B = D.BERUFE.find((b) => b.id === "handwerk"); const rs = D.REZEPTE.filter((r) => (B.stationen || []).includes(r.station) && !r.quest);
-  writeFileSync(`${OUT}/wiki/beruf/handwerk.html`, V.beruf({ id: "handwerk", name: B.name, symbol: B.symbolKlein || B.symbol, text: "Aus Stämmen, Leder, Garn und Sehnen entstehen an der Werkbank Bögen, Armbrüste, Stäbe und leichte Rüstung. Mit einem Messer schnitzt du Bögen auch unterwegs im Rucksack.",
+{ const B = D.BERUFE.find((b) => b.id === "holzkunst"); const rs = D.REZEPTE.filter((r) => (B.stationen || []).includes(r.station) && !r.quest);
+  writeFileSync(`${OUT}/wiki/beruf/holzkunst.html`, V.beruf({ id: "holzkunst", name: B.name, symbol: B.symbolKlein || B.symbol, text: "Aus Stämmen, Leder, Garn und Sehnen entstehen an der Werkbank Bögen, Armbrüste, Stäbe und leichte Rüstung. Mit einem Messer schnitzt du Bögen auch unterwegs im Rucksack.",
     rezepte: rs.map((r) => ({ level: r.level, ergebnis: vw(r.ergebnis), zutaten: r.zutaten.map((z) => ({ ...vw(z.g[0]), n: z.n })), werkzeug: r.werkzeug ? vw(r.werkzeug) : undefined, station: r.station, xp: r.xp })) })); }
 /* Gegner Eisgolem */
 { const M = D.MONSTER.eisgolem; const drops = []; for (const d of M.drops || []) for (const w of d.wurf) drops.push({ ding: vw(w.g), chance: w.chance, anzahl: w.anzahl, nur: d.stark ? "nur in der starken Fassung" : "" });

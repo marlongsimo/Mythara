@@ -7,7 +7,7 @@
  * Seit dem Questumbau (09.12., doku/quests/questpruefung.html) gehört „Schafe zählen“ (früher heckenhof_schafe_zaehlen, S6) dazu: Schäfer Tamme am Pferch
  * vermisst fünf Schafe. Jedes Schaf ansprechen („Locken“) – es folgt dir (QuestFigur.folgt, shared/folgen.ts) –, am Pferch das Gatter schließen, Tamme Bescheid sagen.
  * Beide Teile laufen nebeneinander; abgegeben wird bei Rike. Früherer Titel „Saat und Krähen“.
- * Lohn: Handwerk 300, Kochen 200, Geschick 300 XP, 2 Brot, 2 Kuhfleisch, 110 Splitter, 2 Questpunkte. Schafe: Modell schaf3d (#121).
+ * Lohn: Holzkunst oder Schneiderei 300, Kochen 200, Geschick 300 XP, 2 Brot, 2 Kuhfleisch, 110 Splitter, 2 Questpunkte. Schafe: Modell schaf3d (#121).
  *
  * Im Spiel (shared/quests.ts) seit 27.11. (Einbau Süden #126, Anschlüsse #134). Stellen aus der Welt (#120). Liste: doku/quests/s-bausteine.md.
  */
@@ -131,10 +131,10 @@ export const QUEST_S1: QuestDef = {
     },
   },
   glueckwunsch: "Der Kerl winkt, die Knechte sind satt, die Schafe sind drin. Danke.",
-  belohnungText: "Belohnung: Handwerk 300, Kochen 200, Geschick 300 XP, 2 Brot, 2 Kuhfleisch, 110 Splitter",
-  belohnung: { xp: { geschick: 300 }, berufe: { handwerk: 300, kochen: 200 }, splitter: 110, gegenstaende: [{ g: "brot", n: 2 }, { g: "kuhfleisch", n: 2 }] },
+  belohnungText: "Belohnung: Holzkunst oder Schneiderei 300, Kochen 200, Geschick 300 XP, 2 Brot, 2 Kuhfleisch, 110 Splitter",
+  belohnung: { xp: { geschick: 300 }, berufe: { holzkunst: 150, schneiderei: 150, kochen: 200 }, splitter: 110, gegenstaende: [{ g: "brot", n: 2 }, { g: "kuhfleisch", n: 2 }] },
   punkte: 2,
   /* Questprüfung 09.12. (#307): „heckenhof_schafe_zaehlen“ ist hier aufgegangen – alte Stände rechnet der Motor beim Login um; „(abgabe)“ = die alte Abgabe von A, gesetzt, wenn A fertig war */
   nimmtAuf: [{ id: "heckenhof_schafe_zaehlen", punkte: 1, schritte: [{ alt: "schaf_1", neu: "schaf_1" }, { alt: "schaf_2", neu: "schaf_2" }, { alt: "schaf_3", neu: "schaf_3" }, { alt: "schaf_4", neu: "schaf_4" }, { alt: "schaf_5", neu: "schaf_5" }, { alt: "gatter", neu: "gatter" }, { alt: "(abgabe)", neu: "gezaehlt" }] }],
-  belohnungAlt: { berufe: { handwerk: 300, kochen: 200 }, splitter: 60, gegenstaende: [{ g: "brot", n: 2 }] },
+  belohnungAlt: { berufe: { holzkunst: 150, schneiderei: 150, kochen: 200 }, splitter: 60, gegenstaende: [{ g: "brot", n: 2 }] },
 };

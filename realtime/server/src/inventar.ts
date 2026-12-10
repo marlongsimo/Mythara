@@ -22,7 +22,7 @@ import { TOD, todAufteilen, type TodArt, type TodPlatz } from "../../shared/tod"
 import { Wirkung, wirkungenPruefen, wirkungenAktiv, wirkungDazu } from "../../shared/wirkungen";
 import { LADBAR, LADUNG_MAX, LADUNG_MAX_KERN, KERN_MERKER, WAFFE_LADEN, WAFFE_LADUNG_MAX } from "../../shared/splitterbinden";
 import { GEGENSTAENDE, Platz, PLAETZE, ALLE_PLAETZE, RUCKSACK_PLAETZE, startAusruestung, Fach, fachG, fachN, fachD, Daten, datenPruefen, datenGleich, geladen, ablegbar, handelbar, anzeigeName } from "../../shared/gegenstaende";
-import { berufeUmstellen, UMSTELLUNG_SCHMIEDEN } from "../../shared/berufe";
+import { berufeUmstellen, UMSTELLUNG_SCHMIEDEN, UMSTELLUNG_HANDWERKSTEILUNG } from "../../shared/berufe";
 import { Startwaffe } from "../../shared/aussehen";
 import { BANK_PLAETZE, BANK_MAX, BANK_REITER } from "../../shared/bank";
 import { REISEKARTE, reiseTag, reiseMerker } from "../../shared/wegstein";
@@ -75,7 +75,7 @@ function bankPruefen(roh: unknown): BankFach[] { const b: BankFach[] = []; if (!
 /** Inventar aus unbekannter Quelle prüfen: nur bekannte Gegenstände, jeder auf seinem Platz, höchstens RUCKSACK_PLAETZE im Rucksack */
 export function invPruefen(roh: unknown, waffe: Startwaffe): Inv {
   const o = (roh && typeof roh === "object" ? roh : null) as { angelegt?: Record<string, unknown>; rucksack?: unknown[] } | null;
-  if (!o || !o.angelegt || !Array.isArray(o.rucksack)) return { angelegt: startAusruestung(waffe), rucksack: leererRucksack(), v: INV_STAND, merker: [UMSTELLUNG_SCHMIEDEN] }; /* neuer Held: nichts umzustellen */
+  if (!o || !o.angelegt || !Array.isArray(o.rucksack)) return { angelegt: startAusruestung(waffe), rucksack: leererRucksack(), v: INV_STAND, merker: [UMSTELLUNG_SCHMIEDEN, UMSTELLUNG_HANDWERKSTEILUNG] }; /* neuer Held: nichts umzustellen */
   const angelegt: Partial<Record<Platz, string>> = {}, angelegtD: Partial<Record<Platz, Daten>> = {}, rohD = ((o as { angelegtD?: unknown }).angelegtD || {}) as Record<string, unknown>;
   for (const id of ALLE_PLAETZE) { const g = o.angelegt[id]; if (typeof g === "string" && GEGENSTAENDE[g] && GEGENSTAENDE[g].platz === id) { /* Etappe 1: auch Hals und Ring bleiben erhalten, wenn der Schalter wieder aus ist */ angelegt[id] = g; const d = datenFuer(g, datenPruefen(rohD[id])); if (d) angelegtD[id] = d; } }
   const fachAus = (f: unknown): Fach | null => { const g = typeof f === "string" ? f : f && typeof f === "object" ? String((f as { g?: unknown }).g) : "", G = GEGENSTAENDE[g]; if (!G) return null;
@@ -126,7 +126,7 @@ export function inventarLaden(sb: Sb, nutzer: string): Promise<Eintrag | null> {
     const r = z && z[0]; if (!r || !["schwert", "bogen", "stab"].includes(String(r.waffe))) return null; const waffe = r.waffe as Startwaffe;
     const e: Eintrag = { inv: invPruefen(r.inventar, waffe), waffe, hoerer: new Set(), heldAm: typeof r.created_at === "string" ? r.created_at : undefined,
       warInWelt: Boolean(r.inventar) || Boolean(r.quests && typeof r.quests === "object" && Object.keys(r.quests as object).length) };
-    if (!r.inventar && ankerholmAn() && ganzNeu(r)) e.inv = { angelegt: {}, rucksack: leererRucksack(), v: INV_STAND, merker: [UMSTELLUNG_SCHMIEDEN, ANKERHOLM.merker] }; /* #190: neue Figur – Start auf Ankerholm, ohne Waffe */ je.set(nutzer, e); if (petNachreichen(e)) merken(sb, nutzer, e); /* #170: früher gefundene Pets als Gegenstand */ if (!r.inventar || (Number((r.inventar as { v?: unknown }).v) || 1) < INV_STAND) merken(sb, nutzer, e); return e; })
+    if (!r.inventar && ankerholmAn() && ganzNeu(r)) e.inv = { angelegt: {}, rucksack: leererRucksack(), v: INV_STAND, merker: [UMSTELLUNG_SCHMIEDEN, UMSTELLUNG_HANDWERKSTEILUNG, ANKERHOLM.merker] }; /* #190: neue Figur – Start auf Ankerholm, ohne Waffe */ je.set(nutzer, e); if (petNachreichen(e)) merken(sb, nutzer, e); /* #170: früher gefundene Pets als Gegenstand */ if (!r.inventar || (Number((r.inventar as { v?: unknown }).v) || 1) < INV_STAND) merken(sb, nutzer, e); return e; })
     .catch((x) => { console.error("Inventar laden:", (x as Error).message); return null; }).finally(() => laedt.delete(nutzer));
   laedt.set(nutzer, p); return p; }
 /** Gründer-Pet: Angaben zum Helden aus dem Laden (oder null) */

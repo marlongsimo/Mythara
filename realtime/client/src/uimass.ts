@@ -6,6 +6,8 @@
  */
 let wert = 1;
 export const uz = (): number => wert;
-function setzen(): void { const d = window.devicePixelRatio || 1; wert = Math.round(Math.min(0.86, Math.max(0.62, 2.1 / d)) * 100) / 100;
-  document.documentElement.style.setProperty("--uz", String(wert)); }
-setzen(); addEventListener("resize", setzen);
+/** Mit dem Schalter „Leder-Look (Test)“ (body.leder) passt sich die Oberfläche der Bildschirmhöhe an: 0,86 × Höhe/720, begrenzt auf 0,82 … 1,5 – bei 720 px (PC) und 390 px (Handy quer) wie bisher (0,86 bzw. ≈0,7), auf größeren Bildschirmen größer. */
+export function massNeu(): void { const d = window.devicePixelRatio || 1, auto = document.body && document.body.classList.contains("leder");
+  wert = auto ? Math.round(0.86 * Math.min(1.5, Math.max(0.82, innerHeight / 720)) * 100) / 100 : Math.round(Math.min(0.86, Math.max(0.62, 2.1 / d)) * 100) / 100;
+  document.documentElement.style.setProperty("--uz", String(wert)); window.dispatchEvent(new Event("ez-massneu")); }
+massNeu(); addEventListener("resize", massNeu);

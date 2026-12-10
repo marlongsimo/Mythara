@@ -756,9 +756,9 @@
       ]
     },
     {
-      "id": "handwerk",
-      "name": "Handwerk",
-      "text": "Bögen schnitzen und spannen, Garn spinnen, Leder und Stoff zu Rüstung verarbeiten.",
+      "id": "holzkunst",
+      "name": "Holzkunst",
+      "text": "Bögen, Armbrüste und Stäbe aus Stämmen: schnitzen, spannen, an der Werkbank fertigen.",
       "tipps": [
         "Bögen schnitzt und spannst du im Rucksack – das geht direkt an jeder Bank.",
         "Zum Schnitzen brauchst du ein Messer im Rucksack, zum Spannen Bogensehnen aus Flachs."
@@ -824,14 +824,25 @@
             "name": "An jeder Bank"
           },
           "xpBank": 232000
-        },
+        }
+      ]
+    },
+    {
+      "id": "schneiderei",
+      "name": "Schneiderei",
+      "text": "Garn, Stoff und Leder am Schneidertisch zu Roben, Kapuzen und leichter Rüstung verarbeiten.",
+      "tipps": [
+        "Der Schneidertisch steht neben jeder Werkbank.",
+        "Stufen 1–64: Methoden und XP pro Stunde fehlen noch (Systeme ergänzt sie)."
+      ],
+      "abschnitte": [
         {
           "von": 65,
           "bis": 99,
           "methode": "Weltenstoff weben",
           "g": "garn",
           "ort": {
-            "name": "Werkbank im Rabenmoor",
+            "name": "Schneidertisch im Rabenmoor",
             "x": 6309.5,
             "y": 6703.5,
             "region": "rabenmoor"

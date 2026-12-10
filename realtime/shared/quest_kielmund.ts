@@ -54,7 +54,7 @@ export const QUEST_KIELMUND_KIEL: QuestDef = {
   logFertig: "Das neue Fischerboot liegt im Hafen von Kielmund. Im Fischerquartier streiten sie schon, wer zuerst damit hinausfährt.",
   geber: "okko",
   figuren: [OKKO, JOST],
-  voraussetzungen: [NACH_G1, { text: "Handwerk 15", wenn: { skill: { k: "handwerk", min: 15 } } }, { text: "Schmieden 15", wenn: { skill: { k: "schmieden", min: 15 } } }],
+  voraussetzungen: [NACH_G1, { text: "Schneiderei 15", wenn: { skill: { k: "schneiderei", min: 15 } } }, { text: "Schmieden 15", wenn: { skill: { k: "schmieden", min: 15 } } }],
   schritte: [
     { id: "segel", text: "Zwei Bahnen Segeltuch weben", ereignis: { art: "herstellen", rezept: "stoff_hanf" }, anzahl: 2, wo: "werkbank",
       log: "Okko braucht Segeltuch: Web an einer Werkbank zwei Bahnen Hanftuch aus Garn ({n:segel})." },
@@ -112,8 +112,8 @@ export const QUEST_KIELMUND_KIEL: QuestDef = {
   },
   schalter: { kielmund_neues_boot: FERTIG },
   glueckwunsch: "Sie schwimmt. Und sie ist dicht. Mehr kann ein Werftmeister nicht sagen.",
-  belohnungText: "Belohnung: Handwerk 900, Schmieden 900 XP, 250 Splitter · danach: ein neues Fischerboot im Hafen",
-  belohnung: { berufe: { handwerk: 900, schmieden: 900 }, splitter: 250 },
+  belohnungText: "Belohnung: Schneiderei 900, Schmieden 900 XP, 250 Splitter · danach: ein neues Fischerboot im Hafen",
+  belohnung: { berufe: { schneiderei: 900, schmieden: 900 }, splitter: 250 },
   punkte: 1,
 };
 
