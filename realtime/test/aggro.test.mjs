@@ -19,7 +19,7 @@ check(aggroBisStufe("kuh") === 0 && aggroBisStufe("mooshocker") === 0, "Kuh und 
 const boss = Object.keys(MONSTER).find((k) => MONSTER[k].boss && MONSTER[k].aggressiv !== false); check(boss && aggroBisStufe(boss) === Infinity, `Bosse ausgenommen (${boss})`);
 
 console.log("\nIn der Simulation (offene Welt)");
-function probe(typ, X, schalter, karte = "welt_obstwiesen") { setzeKarte(KARTEN[karte], FEIN);
+function probe(typ, X, schalter, karte = "welt_osthang") { setzeKarte(KARTEN[karte], FEIN);
   const s = Sim.welt(7, undefined, true), w = s.wesen.find((e) => !e.held && e.typ === typ); if (!w) return null;
   for (const o of s.wesen.filter((e) => !e.held && e !== w)) { o.x = o.heim.x = 2; o.y = o.heim.y = 2; o.streifT = 1e9; } w.streifT = 1e9;
   const h = s.nach(s.beitreten("schildwaechter", 0, { x: w.x + 2.5, y: w.y }, kampfwerte(X, startAusruestung("schwert"), 1))); if (schalter) h.schalterAn = [schalter];
@@ -27,10 +27,10 @@ function probe(typ, X, schalter, karte = "welt_obstwiesen") { setzeKarte(KARTEN[
 const X4 = xpMit(4), X5 = xpMit(5), X40 = xpMit(40);
 check(X4 && X5 && X40, "Testhelden mit Kampfstufe 4, 5 und 40");
 { const a = probe("bandit_dolch", X4), b = probe("bandit_dolch", X5);
-  check(a && a.lv === 4 && a.an, `Held Kampfstufe ${a && a.lv} (= 2 × 2) neben einem Banditen (Obstwiesen): wird angegriffen`);
+  check(a && a.lv === 4 && a.an, `Held Kampfstufe ${a && a.lv} (= 2 × 2) neben einem Banditen (Osthang, Lager): wird angegriffen`);
   check(b && b.lv === 5 && !b.an, `Held Kampfstufe ${b && b.lv} (> 2 × 2): bleibt in Ruhe`); }
-{ const T = KARTEN.welt_waldmark.lager.some((l) => l.art === "mooshocker");
-  if (T) { const m = probe("mooshocker", X40, "moosrain_wach", "welt_waldmark"), o = probe("mooshocker", X40, undefined, "welt_waldmark");
+{ const T = KARTEN.welt_obstwiesen.lager.some((l) => l.art === "mooshocker");
+  if (T) { const m = probe("mooshocker", X40, "moosrain_wach", "welt_obstwiesen"), o = probe("mooshocker", X40, undefined, "welt_obstwiesen");
     check(m && m.an, `Mooshocker nach „Der stille Rain“: greift auch Kampfstufe ${m && m.lv} an`); check(o && !o.an, "Mooshocker ohne den Schalter: friedlich"); }
-  else check(false, "Mooshocker in der Waldmark gefunden"); }
+  else check(false, "Mooshocker (Lager im Obstwiesen-Gebiet) gefunden"); }
 console.log(f ? `\n${f} Fehler` : "\nAggro: alles in Ordnung"); process.exit(f ? 1 : 0);

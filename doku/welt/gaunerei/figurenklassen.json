@@ -1,0 +1,458 @@
+[
+ {
+  "id": "haferstedt_taverne",
+  "klasse": "haendler_1",
+  "name": "Wilma Garbe",
+  "ort": "Haferstedt/Netzbucht"
+ },
+ {
+  "id": "haferstedt_baecker",
+  "klasse": "haendler_1",
+  "name": "Jost Laib",
+  "ort": "Haferstedt/Netzbucht"
+ },
+ {
+  "id": "haferstedt_schmiede",
+  "klasse": "haendler_1",
+  "name": "Frauke Esser",
+  "ort": "Haferstedt/Netzbucht"
+ },
+ {
+  "id": "haferstedt_muehle",
+  "klasse": "haendler_1",
+  "name": "Mattes Mahler",
+  "ort": "Haferstedt/Netzbucht"
+ },
+ {
+  "id": "haferstedt_allerlei",
+  "klasse": "haendler_1",
+  "name": "Ludger Krämer",
+  "ort": "Haferstedt/Netzbucht"
+ },
+ {
+  "id": "haferstedt_kraeuter",
+  "klasse": "haendler_1",
+  "name": "Ilse Wermut",
+  "ort": "Haferstedt/Netzbucht"
+ },
+ {
+  "id": "troedler_haferstedt",
+  "klasse": "haendler_1",
+  "name": "Der Trödler",
+  "ort": "Haferstedt/Netzbucht"
+ },
+ {
+  "id": "haferstedt_vogt",
+  "klasse": "marktkunde",
+  "name": "Reinhold Scheffel",
+  "ort": "Haferstedt/Netzbucht"
+ },
+ {
+  "id": "netzbucht_fischer",
+  "klasse": "haendler_1",
+  "name": "Hauke Treib",
+  "ort": "Haferstedt/Netzbucht"
+ },
+ {
+  "id": "netzbucht_netze",
+  "klasse": "haendler_1",
+  "name": "Gesa Knoten",
+  "ort": "Haferstedt/Netzbucht"
+ },
+ {
+  "id": "steinhag_schmiede",
+  "klasse": "haendler_3",
+  "name": "Konrad Hauer",
+  "ort": "Steinhag"
+ },
+ {
+  "id": "steinhag_kraeuter",
+  "klasse": "haendler_3",
+  "name": "Edda Moos",
+  "ort": "Steinhag"
+ },
+ {
+  "id": "troedler_steinhag",
+  "klasse": "haendler_2",
+  "name": "Die Trödlerin",
+  "ort": "Steinhag"
+ },
+ {
+  "id": "steinhag_waffen",
+  "klasse": "haendler_3",
+  "name": "Wulf Klingenberg",
+  "ort": "Steinhag"
+ },
+ {
+  "id": "steinhag_ruestung",
+  "klasse": "haendler_3",
+  "name": "Irmgard Schiefer",
+  "ort": "Steinhag"
+ },
+ {
+  "id": "steinhag_backstube",
+  "klasse": "haendler_3",
+  "name": "Marthe Laib",
+  "ort": "Steinhag"
+ },
+ {
+  "id": "steinhag_seefisch",
+  "klasse": "haendler_3",
+  "name": "Henning Stegner",
+  "ort": "Steinhag"
+ },
+ {
+  "id": "steinhag_stoffe",
+  "klasse": "haendler_3",
+  "name": "Agathe Webel",
+  "ort": "Steinhag"
+ },
+ {
+  "id": "steinhag_zunftbedarf",
+  "klasse": "haendler_3",
+  "name": "Sepp Gezähe",
+  "ort": "Steinhag"
+ },
+ {
+  "id": "steinhag_grubenproviant",
+  "klasse": "haendler_3",
+  "name": "Rosl Henkel",
+  "ort": "Steinhag"
+ },
+ {
+  "id": "steinhag_burgvogt",
+  "klasse": "adliger_1",
+  "name": "Burgvogt Eberhard",
+  "ort": "Steinhag"
+ },
+ {
+  "id": "steinhag_burgwache_1",
+  "klasse": "wache_2",
+  "name": "Burgwache Hagen",
+  "ort": "Steinhag"
+ },
+ {
+  "id": "steinhag_burgwache_2",
+  "klasse": "wache_2",
+  "name": "Burgwache Ute",
+  "ort": "Steinhag"
+ },
+ {
+  "id": "kielmund_schiffsbedarf",
+  "klasse": "haendler_1",
+  "name": "Klaas Knoten",
+  "ort": "Kielmund"
+ },
+ {
+  "id": "kielmund_rauchfang",
+  "klasse": "haendler_1",
+  "name": "Hinrich Rauch",
+  "ort": "Kielmund"
+ },
+ {
+  "id": "kielmund_waffen",
+  "klasse": "haendler_1",
+  "name": "Jorge Säbel",
+  "ort": "Kielmund"
+ },
+ {
+  "id": "kielmund_ruestung",
+  "klasse": "haendler_1",
+  "name": "Greta Niet",
+  "ort": "Kielmund"
+ },
+ {
+  "id": "kielmund_werkzeug",
+  "klasse": "haendler_1",
+  "name": "Ole Hammer",
+  "ort": "Kielmund"
+ },
+ {
+  "id": "troedler_kielmund",
+  "klasse": "haendler_1",
+  "name": "Der Trödler vom Kai",
+  "ort": "Kielmund"
+ },
+ {
+  "id": "kielmund_traenke",
+  "klasse": "haendler_1",
+  "name": "Imke Salbei",
+  "ort": "Kielmund"
+ },
+ {
+  "id": "kielmund_torwache_nord",
+  "klasse": "wache_2",
+  "name": "Torwache am Nordtor",
+  "ort": "Kielmund"
+ },
+ {
+  "id": "kielmund_torwache_bruecke",
+  "klasse": "wache_2",
+  "name": "Torwache am Brückentor",
+  "ort": "Kielmund"
+ },
+ {
+  "id": "kielmund_leuchtturmwaerter",
+  "klasse": "angler",
+  "name": "Leuchtturmwärter Tamme",
+  "ort": "Kielmund"
+ },
+ {
+  "id": "kielmund_marktrufer",
+  "klasse": "marktkunde",
+  "name": "Marktrufer Pit",
+  "ort": "Kielmund"
+ },
+ {
+  "id": "kielmund_matrose_mole",
+  "klasse": "angler",
+  "name": "Matrose Jan",
+  "ort": "Kielmund"
+ },
+ {
+  "id": "kielmund_matrosin_kai",
+  "klasse": "angler",
+  "name": "Matrosin Fenja",
+  "ort": "Kielmund"
+ },
+ {
+  "id": "kielmund_fischfrau",
+  "klasse": "angler",
+  "name": "Fischfrau Gesine",
+  "ort": "Kielmund"
+ },
+ {
+  "id": "fahleweiten_huegelgrund",
+  "klasse": "haendler_1",
+  "name": "Gerda Furch",
+  "ort": "fahleweiten"
+ },
+ {
+  "id": "fahleweiten_kohlstatt",
+  "klasse": "haendler_1",
+  "name": "Marthe Glut",
+  "ort": "fahleweiten"
+ },
+ {
+  "id": "fahleweiten_brechstein",
+  "klasse": "haendler_2",
+  "name": "Bertold Spalt",
+  "ort": "fahleweiten"
+ },
+ {
+  "id": "fahleweiten_wollhag",
+  "klasse": "haendler_2",
+  "name": "Hilla Schur",
+  "ort": "fahleweiten"
+ },
+ {
+  "id": "fahleweiten_reifbach",
+  "klasse": "haendler_1",
+  "name": "Fischer Arno",
+  "ort": "fahleweiten"
+ },
+ {
+  "id": "fahleweiten_weiherhof",
+  "klasse": "haendler_1",
+  "name": "Jost Reuse",
+  "ort": "fahleweiten"
+ },
+ {
+  "id": "brunnenkreis_stand",
+  "klasse": "haendler_1",
+  "name": "Händlerin Selin",
+  "ort": "brunnenkreis"
+ },
+ {
+  "id": "weidenhain_kraemer",
+  "klasse": "haendler_1",
+  "name": "Lotte Wehr",
+  "ort": "weidenhain"
+ },
+ {
+  "id": "rabenmoor_kraemer",
+  "klasse": "haendler_1",
+  "name": "Okke Torfstich",
+  "ort": "rabenmoor"
+ },
+ {
+  "id": "graufurt_furtmarkt",
+  "klasse": "haendler_1",
+  "name": "Bertram Ufer",
+  "ort": "graufurt"
+ },
+ {
+  "id": "heidrast_dorfladen",
+  "klasse": "haendler_2",
+  "name": "Almut Heidkamp",
+  "ort": "heidrast"
+ },
+ {
+  "id": "pechtann_laden",
+  "klasse": "haendler_1",
+  "name": "Wigbert Sud",
+  "ort": "pechtann"
+ },
+ {
+  "id": "moewenbucht_raeucherkate",
+  "klasse": "haendler_1",
+  "name": "Swantje Reep",
+  "ort": "moewenbucht"
+ },
+ {
+  "id": "kraemer_steinhag",
+  "klasse": "haendler_2",
+  "name": "Ottilie Gries",
+  "ort": "Steinhag"
+ },
+ {
+  "id": "kraemer_kielmund",
+  "klasse": "haendler_1",
+  "name": "Momme Tauber",
+  "ort": "Kielmund"
+ },
+ {
+  "id": "kraemer_waldmark",
+  "klasse": "haendler_1",
+  "name": "Almar Kruse",
+  "ort": "kraemer"
+ },
+ {
+  "id": "kraemer_grauwacht",
+  "klasse": "haendler_2",
+  "name": "Reinhild Schüttel",
+  "ort": "kraemer"
+ },
+ {
+  "id": "kraemer_rotlehm",
+  "klasse": "haendler_1",
+  "name": "Nadim Ockerweg",
+  "ort": "kraemer"
+ },
+ {
+  "id": "waldmark/wache_ost",
+  "klasse": "wache_1",
+  "name": "wache_ost",
+  "ort": "waldmark"
+ },
+ {
+  "id": "waldmark/ausrufer",
+  "klasse": "marktkunde",
+  "name": "ausrufer",
+  "ort": "waldmark"
+ },
+ {
+  "id": "waldmark/wanderer",
+  "klasse": "fuhrmann",
+  "name": "wanderer",
+  "ort": "waldmark"
+ },
+ {
+  "id": "waldmark/kraemer",
+  "klasse": "haendler_1",
+  "name": "kraemer",
+  "ort": "waldmark"
+ },
+ {
+  "id": "waldmark/kraeuterfrau",
+  "klasse": "haendler_1",
+  "name": "kraeuterfrau",
+  "ort": "waldmark"
+ },
+ {
+  "id": "waldmark/schmied",
+  "klasse": "haendler_1",
+  "name": "schmied",
+  "ort": "waldmark"
+ },
+ {
+  "id": "waldmark/handwerker",
+  "klasse": "handwerker",
+  "name": "handwerker",
+  "ort": "waldmark"
+ },
+ {
+  "id": "waldmark_kompakt/wache_west",
+  "klasse": "wache_1",
+  "name": "wache_west",
+  "ort": "waldmark_kompakt"
+ },
+ {
+  "id": "waldmark_kompakt/wache_ost",
+  "klasse": "wache_1",
+  "name": "wache_ost",
+  "ort": "waldmark_kompakt"
+ },
+ {
+  "id": "waldmark_kompakt/kraemer",
+  "klasse": "haendler_1",
+  "name": "kraemer",
+  "ort": "waldmark_kompakt"
+ },
+ {
+  "id": "waldmark_kompakt/ausrufer",
+  "klasse": "marktkunde",
+  "name": "ausrufer",
+  "ort": "waldmark_kompakt"
+ },
+ {
+  "id": "graufurt/wache_west_1",
+  "klasse": "wache_1",
+  "name": "wache_west_1",
+  "ort": "graufurt"
+ },
+ {
+  "id": "graufurt/wache_west_2",
+  "klasse": "wache_1",
+  "name": "wache_west_2",
+  "ort": "graufurt"
+ },
+ {
+  "id": "graufurt/wache_nord",
+  "klasse": "wache_1",
+  "name": "wache_nord",
+  "ort": "graufurt"
+ },
+ {
+  "id": "graufurt/kraemer",
+  "klasse": "haendler_1",
+  "name": "kraemer",
+  "ort": "graufurt"
+ },
+ {
+  "id": "graufurt/ausrufer",
+  "klasse": "marktkunde",
+  "name": "ausrufer",
+  "ort": "graufurt"
+ },
+ {
+  "id": "weidenhain/wanderer_ost",
+  "klasse": "fuhrmann",
+  "name": "wanderer_ost",
+  "ort": "weidenhain"
+ },
+ {
+  "id": "weidenhain/kraeuterfrau_ost",
+  "klasse": "haendler_1",
+  "name": "kraeuterfrau_ost",
+  "ort": "weidenhain"
+ },
+ {
+  "id": "obstwiesen/obstbauer",
+  "klasse": "bauer",
+  "name": "obstbauer",
+  "ort": "obstwiesen"
+ },
+ {
+  "id": "osthof/baeuerin",
+  "klasse": "bauer",
+  "name": "baeuerin",
+  "ort": "osthof"
+ },
+ {
+  "id": "beispiel/wanderer_am_brunnen",
+  "klasse": "fuhrmann",
+  "name": "wanderer_am_brunnen",
+  "ort": "beispiel"
+ }
+]

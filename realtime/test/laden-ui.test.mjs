@@ -88,7 +88,7 @@ try {
     const flaeschchen = () => anna.evaluate(() => { const i = JSON.parse(localStorage.getItem("ez_inventar")); return i.rucksack.reduce((n, g, k) => n + (g === "leeres_flaeschchen" ? (i.anzahl && i.anzahl[k]) || 1 : 0), 0); });
     const geld = () => anna.evaluate(() => Number((document.querySelector("#ez-konto .lgeld i") || {}).textContent));
     const vorF = await flaeschchen(), vorG = await geld();
-    await anna.click('#ez-konto .lfach[data-g="leeres_flaeschchen"]', { button: "right" }); await anna.waitForTimeout(300); await anna.click('.ez-aktionen button:has-text("Verkaufen: X")'); await anna.waitForTimeout(300);
+    await anna.click('#ez-rucksacktab .ifeld.voll[data-g="leeres_flaeschchen"]', { button: "right" }); await anna.waitForTimeout(300); await anna.click('.ez-aktionen button:has-text("Verkaufen: X")'); await anna.waitForTimeout(300);
     const feld = await anna.evaluate(() => { const i = document.querySelector("#ez-konto .lxein:not([hidden]) .lxzahl"); return i ? { fokus: document.activeElement === i, modus: i.inputMode } : null; });
     check(feld && feld.fokus && feld.modus === "numeric", `Verkaufen: X – Eingabefeld mit Fokus und Zifferntastatur (${JSON.stringify(feld)})`);
     await anna.keyboard.press("Control+a"); await anna.keyboard.type("4x"); await anna.keyboard.press("Enter");

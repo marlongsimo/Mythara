@@ -71,6 +71,7 @@ Jedes Skript nennt Aufruf und Eingaben in seinem Kopf (`head -20 fabrik/<datei>`
 | `helm.py` | einfacher Nasalhelm, an die Kopfform eines Grundkörpers angepasst (Teilnetz für rig.py, starr am Kopf: "nur_knochen": ["kopf"]). |
 | `helm_anpassen.py` | einen eigenständigen 3D-Helm (z. B. von Meshy, auch mit Halsschutz) auf einen Grundkörper setzen. |
 | `hochland_objekte.py` | Objekte der Hochlande (Phase 11, #148) in Blender bauen (glb, Maßstab 1 = 1 m, Ursprung Mitte unten). |
+| `inselbruecke.py` | Eingestürzte Steinbrücke zur Insel östlich der Glutsande: 6 Weltobjekte (kopf, bogen, bruch, truemmer_a, truemmer_b, kopf_insel), glb nach img/objekte3d/inselbruecke/, danach meshopt.   <blender-python> fabrik/inselbruecke.py -- alle img/objekte3d/inselbruecke |
 | `splitterstadt.py` | Splitterstadt der Gnome (Hochlande): 13 Weltobjekte (Palisade, Ecke, Tor, Eckturm, 2 Hütten, Werkstatt, Schmiede, Grubeneingang, Gehegezaun, Kiste, Kristallhaufen, Lore), glb nach img/objekte3d/splitterstadt/, danach meshopt.   <blender-python> fabrik/splitterstadt.py -- alle img/objekte3d/splitterstadt |
 | `huelle.py` | ein Körpermodell ohne Bild-zu-3D-Dienst: Hülle aus drei Ansichten. |
 | `jacke_anpassen.py` | eine Jacke / ein Wams mit Ärmeln (z. B. von Meshy) auf einen Grundkörper setzen. |

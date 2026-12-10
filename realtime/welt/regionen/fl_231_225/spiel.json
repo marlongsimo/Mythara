@@ -12,6 +12,48 @@
   "sperren": [
    {
     "art": "rechteck",
+    "x0": 464,
+    "y0": 160,
+    "x1": 465,
+    "y1": 161
+   },
+   {
+    "art": "rechteck",
+    "x0": 458,
+    "y0": 158,
+    "x1": 459,
+    "y1": 159
+   },
+   {
+    "art": "rechteck",
+    "x0": 463,
+    "y0": 154,
+    "x1": 464,
+    "y1": 155
+   },
+   {
+    "art": "rechteck",
+    "x0": 449,
+    "y0": 218,
+    "x1": 450,
+    "y1": 219
+   },
+   {
+    "art": "rechteck",
+    "x0": 445,
+    "y0": 219,
+    "x1": 446,
+    "y1": 220
+   },
+   {
+    "art": "rechteck",
+    "x0": 447,
+    "y0": 215,
+    "x1": 448,
+    "y1": 216
+   },
+   {
+    "art": "rechteck",
     "x0": 97,
     "y0": 296,
     "x1": 98,
@@ -55,23 +97,23 @@
    {
     "art": "rechteck",
     "x0": 464,
-    "y0": 160,
+    "y0": 157,
     "x1": 465,
-    "y1": 161
+    "y1": 158
    },
    {
     "art": "rechteck",
     "x0": 458,
-    "y0": 158,
+    "y0": 155,
     "x1": 459,
-    "y1": 159
+    "y1": 156
    },
    {
     "art": "rechteck",
     "x0": 463,
-    "y0": 154,
+    "y0": 151,
     "x1": 464,
-    "y1": 155
+    "y1": 152
    },
    {
     "art": "rechteck",
@@ -125,23 +167,23 @@
    {
     "art": "rechteck",
     "x0": 449,
-    "y0": 218,
+    "y0": 223,
     "x1": 450,
-    "y1": 219
+    "y1": 224
    },
    {
     "art": "rechteck",
     "x0": 445,
-    "y0": 219,
+    "y0": 224,
     "x1": 446,
-    "y1": 220
+    "y1": 225
    },
    {
     "art": "rechteck",
     "x0": 447,
-    "y0": 215,
+    "y0": 220,
     "x1": 448,
-    "y1": 216
+    "y1": 221
    }
   ],
   "freigeben": [
@@ -310,7 +352,7 @@
   {
    "id": "ko_172_l",
    "art": "lesen",
-   "x": 85.0,
+   "x": 85,
    "y": 237.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -321,7 +363,7 @@
   {
    "id": "ko_176_l",
    "art": "lesen",
-   "x": 331.0,
+   "x": 331,
    "y": 441.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -332,7 +374,7 @@
   {
    "id": "ko_181_l",
    "art": "lesen",
-   "x": 394.0,
+   "x": 394,
    "y": 426.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -343,7 +385,7 @@
   {
    "id": "ko_183_l",
    "art": "lesen",
-   "x": 180.0,
+   "x": 180,
    "y": 363.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -354,7 +396,7 @@
   {
    "id": "ko_186_l",
    "art": "lesen",
-   "x": 282.0,
+   "x": 282,
    "y": 156.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -365,7 +407,7 @@
   {
    "id": "ko_188_l",
    "art": "lesen",
-   "x": 184.0,
+   "x": 184,
    "y": 255.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -376,7 +418,7 @@
   {
    "id": "ko_201_l",
    "art": "lesen",
-   "x": 226.0,
+   "x": 226,
    "y": 132.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -387,7 +429,7 @@
   {
    "id": "ko_209_l",
    "art": "lesen",
-   "x": 129.0,
+   "x": 129,
    "y": 138.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -399,7 +441,7 @@
    "id": "ko_210_l",
    "art": "lesen",
    "x": 256.8,
-   "y": 268.0,
+   "y": 268,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -409,7 +451,7 @@
   {
    "id": "ko_212_l",
    "art": "lesen",
-   "x": 139.0,
+   "x": 139,
    "y": 189.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -420,7 +462,7 @@
   {
    "id": "ko_213_l",
    "art": "lesen",
-   "x": 300.0,
+   "x": 300,
    "y": 246.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -431,7 +473,7 @@
   {
    "id": "ko_214_l",
    "art": "lesen",
-   "x": 250.0,
+   "x": 250,
    "y": 420.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -442,7 +484,7 @@
   {
    "id": "ko_215_l",
    "art": "lesen",
-   "x": 27.0,
+   "x": 27,
    "y": 225.8,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -453,7 +495,7 @@
   {
    "id": "ko_219_l",
    "art": "lesen",
-   "x": 298.0,
+   "x": 298,
    "y": 378.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -464,7 +506,7 @@
   {
    "id": "ko_220_l",
    "art": "lesen",
-   "x": 477.0,
+   "x": 477,
    "y": 402.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -475,7 +517,7 @@
   {
    "id": "ko_227_l",
    "art": "lesen",
-   "x": 31.0,
+   "x": 31,
    "y": 411.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -486,7 +528,7 @@
   {
    "id": "ko_230_l",
    "art": "lesen",
-   "x": 45.0,
+   "x": 45,
    "y": 321.8,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -497,7 +539,7 @@
   {
    "id": "ko_246_l",
    "art": "lesen",
-   "x": 159.0,
+   "x": 159,
    "y": 315.8,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -508,7 +550,7 @@
   {
    "id": "ko_247_l",
    "art": "lesen",
-   "x": 159.0,
+   "x": 159,
    "y": 435.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -519,7 +561,7 @@
   {
    "id": "ko_258_l",
    "art": "lesen",
-   "x": 462.0,
+   "x": 462,
    "y": 342.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -530,7 +572,7 @@
   {
    "id": "ko_261_l",
    "art": "lesen",
-   "x": 120.0,
+   "x": 120,
    "y": 381.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -552,7 +594,7 @@
   {
    "id": "ko_280_l",
    "art": "lesen",
-   "x": 414.0,
+   "x": 414,
    "y": 108.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -563,7 +605,7 @@
   {
    "id": "ko_292_l",
    "art": "lesen",
-   "x": 330.0,
+   "x": 330,
    "y": 162.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -574,7 +616,7 @@
   {
    "id": "ko_316_l",
    "art": "lesen",
-   "x": 24.0,
+   "x": 24,
    "y": 6.8,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -585,7 +627,7 @@
   {
    "id": "ko_360_l",
    "art": "lesen",
-   "x": 219.0,
+   "x": 219,
    "y": 42.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -596,7 +638,7 @@
   {
    "id": "ko_375_l",
    "art": "lesen",
-   "x": 261.0,
+   "x": 261,
    "y": 87.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -607,7 +649,7 @@
   {
    "id": "ko_405_l",
    "art": "lesen",
-   "x": 13.0,
+   "x": 13,
    "y": 99.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -618,7 +660,7 @@
   {
    "id": "ko_407_l",
    "art": "lesen",
-   "x": 132.0,
+   "x": 132,
    "y": 12.8,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -629,7 +671,7 @@
   {
    "id": "ko_414_l",
    "art": "lesen",
-   "x": 70.0,
+   "x": 70,
    "y": 72.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -640,7 +682,7 @@
   {
    "id": "ko_417_l",
    "art": "lesen",
-   "x": 154.0,
+   "x": 154,
    "y": 87.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -684,7 +726,7 @@
   },
   {
    "x": 447.4,
-   "y": 217.9,
+   "y": 222.4,
    "r": 5,
    "tiefe": 1.1
   }

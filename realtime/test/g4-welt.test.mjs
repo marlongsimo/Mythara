@@ -11,7 +11,7 @@ const mit = (q, ids) => QB.stand({ phase: "laeuft", bits: ids.reduce((b, id) => 
   z: q.schritte.filter((x) => x.anzahl).map((x) => (ids.includes(x.id) ? x.anzahl : 0)), angeboten: true });
 const G4Q = QUESTS.find((q) => q.id === "kueste_netze_fuer_die_moewenbucht");
 
-const ida = starkerHeld({ fertig: ["obstwiesen_fallobst", "westmark_das_rote_banner", "weidenhain_der_wegstein", "kueste_die_suedstrasse"], berufe: { splitterbinden: 30, handwerk: 30, fischen: 30, kochen: 30 },
+const ida = starkerHeld({ fertig: ["obstwiesen_fallobst", "westmark_das_rote_banner", "weidenhain_der_wegstein", "kueste_die_suedstrasse"], berufe: { splitterbinden: 30, schneiderei: 30, fischen: 30, kochen: 30 },
   rucksack: ["angelrute", "hammer", { g: "wurm", n: 60 }, { g: "garn", n: 6 }, { g: "seelenlicht", n: 2 }] });
 /* Rüstung dazu: der Wrackkapitän (Stufe 40) schlägt einen Helden ohne Rüstung auch mit Level 99 einmal nieder */
 ida.inventar.angelegt = { waffe: "ritterschwert", nebenhand: "sternenschild_legendaer", brust: "eisenwacht_legendaer", beine: "eisenbeinschienen_legendaer", kopf: "eisenwachthelm_legendaer" };
@@ -34,9 +34,9 @@ try {
   const I = await W.spieler("ida"), T = await W.spieler("tom");
 
   console.log("G4 „Netze für die Möwenbucht“");
-  { const r = await herstellen(I, 6309.5 - 1.2, 6703.5, "fischernetz"); check(r !== "ok" && anzahl(I, "fischernetz") === 0, `Vor G4: kein Fischernetz (${r})`); }
+  { const r = await herstellen(I, 6306.5 - 1.2, 6703.5, "fischernetz"); check(r !== "ok" && anzahl(I, "fischernetz") === 0, `Vor G4: kein Fischernetz (${r})`); }
   check(await annehmen(I, G4, "bente"), "Ida nimmt G4 bei Bente Möller an");
-  { const r = await herstellen(I, 6309.5 - 1.2, 6703.5, "fischernetz"); check(r === "ok" && erl(I, G4, "netz") && anzahl(I, "fischernetz") === 1, `Fischernetz an der Werkbank in Rabenmoor (${r})`); }
+  { const r = await herstellen(I, 6306.5 - 1.2, 6703.5, "fischernetz"); check(r === "ok" && erl(I, G4, "netz") && anzahl(I, "fischernetz") === 1, `Fischernetz am Schneidertisch in Rabenmoor (${r})`); }
   check(await sprich(I, G4, "bente", "netz_geben") && erl(I, G4, "netz_geben") && anzahl(I, "fischernetz") === 0, "Bente hat ihr Netz");
   check(await fischen(I, "moewenbucht_steg", "fisch_hering_roh", 5) && erl(I, G4, "heringe"), "Fünf Heringe am Steg der Möwenbucht");
   check(schalterAn(I, G4, "raeucherhuette_frei"), "Schalter raeucherhuette_frei während G4");

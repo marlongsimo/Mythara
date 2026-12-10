@@ -8,6 +8,7 @@ import { bilderPruefen } from "./rahmen";
 import { blockieren, blockierteNamen } from "./welt";
 import { fehlerMeldenFenster } from "./fehlermelden";
 import { dropsAn, dropsSetzen, daecherAus, daecherAusSetzen } from "./skills";
+import { massNeu } from "./uimass";
 import { musikAus, musikAusSetzen } from "./musik";
 import { grafikStufe, GRAFIK_SCHLUESSEL, GRAFIK_NUR_FLUESSIG, type Grafik } from "./welt3d/motor";
 import { eigenesLevel } from "./skills";
@@ -231,6 +232,14 @@ function blockiertFenster(tafel: HTMLElement): void {
     const b = t.closest<HTMLElement>("[data-frei]"); if (b) { blockieren(b.dataset.frei || "", false); zeichnen(); } }; }
 
 /* ---------- Welten: die verfügbaren Welten mit Spielerzahl; wechseln erst 10 s nach dem letzten Kampf. Bisher gibt es nur „Riftmere 1“ (id „beta“). ---------- */
+/** Kein Markieren im Spiel (09.12.): auch wenn irgendwo ein Stil Text markierbar macht, wird das Markieren außerhalb von Eingabefeldern verhindert; Bilder lassen sich nicht ziehen (kein Geisterbild). */
+addEventListener("selectstart", (e) => { const t = e.target as Node | null, el = t && (t.nodeType === 1 ? (t as HTMLElement) : t.parentElement); if (el && el.closest("input, textarea, select, [contenteditable='true'], .tafel.gruppe .code")) return; e.preventDefault(); });
+addEventListener("dragstart", (e) => { const t = e.target as HTMLElement | null; if (t && (t.tagName === "IMG" || t.tagName === "A")) e.preventDefault(); }, true);
+/** Leder-Look: der SERVER bestimmt für alle (Umgebung LEDER=an|aus, Standard an) und schickt beim Anmelden { t: "aussehen", leder } → Ereignis „ez-aussehen“. Ohne Nachricht (alter Server) bleibt er an; der zuletzt gemeldete Wert wird gemerkt, damit beim nächsten Start nichts aufblitzt. Nur für Entwickler: ?leder=1/0 gilt für diese Sitzung und geht dem Server vor. Wirkt über body.leder (Stile in index.html), ändert keine Abmessungen. */
+const ledersetzen = (an: boolean): void => { document.body.classList.toggle("leder", an); massNeu(); dispatchEvent(new Event("resize")); };
+const ledertest = (): string | null => { try { return sessionStorage.getItem("ez_leder_test"); } catch { return null; } };
+{ try { const q = new URLSearchParams(location.search).get("leder"); if (q === "1" || q === "0") sessionStorage.setItem("ez_leder_test", q); } catch { /* privat */ } const t = ledertest(); ledersetzen(t ? t === "1" : lies("ez_leder_server") !== "0"); }
+if (typeof window !== "undefined") window.addEventListener("ez-aussehen", (e) => { const an = (e as CustomEvent<{ leder?: boolean }>).detail?.leder !== false; try { localStorage.setItem("ez_leder_server", an ? "1" : "0"); } catch { /* privat */ } const t = ledertest(); if (!t) ledersetzen(an); });
 const WELTEN = [{ id: "beta", name: "Riftmere 1" }, { id: "admin", name: "Riftmere Admin" }];
 /* #212: „Riftmere Admin“ (Filmstudio) gibt es nur für Admins: der Server schickt „ez-film-erlaubt“; die echte Welt meldet „ez-welt-id“ */
 let adminErlaubt = false, serverWelt = "";

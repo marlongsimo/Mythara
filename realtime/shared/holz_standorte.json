@@ -774,28 +774,28 @@
         {
           "id": "baume_im_flusstal_bei_glutbrunn_moorweide_1",
           "art": "moorweide",
-          "x": 7209.5,
+          "x": 7222.0,
           "y": 6938.5,
           "region": "fl_216_211"
         },
         {
           "id": "baume_im_flusstal_bei_glutbrunn_moorweide_2",
           "art": "moorweide",
-          "x": 7205.5,
+          "x": 7218.0,
           "y": 6937.5,
           "region": "fl_216_211"
         },
         {
           "id": "baume_im_flusstal_bei_glutbrunn_kernbaum_3",
           "art": "kernbaum",
-          "x": 7205.5,
+          "x": 7218.0,
           "y": 6932.5,
           "region": "fl_216_211"
         },
         {
           "id": "baume_im_flusstal_bei_glutbrunn_kernbaum_4",
           "art": "kernbaum",
-          "x": 7210.5,
+          "x": 7223.0,
           "y": 6933.5,
           "region": "fl_216_211"
         }
@@ -1240,21 +1240,21 @@
         {
           "id": "eichen_bei_hugelgrund_eiche_1",
           "art": "eiche",
-          "x": 6202.5,
+          "x": 6214.0,
           "y": 5795.5,
           "region": "fl_186_169"
         },
         {
           "id": "eichen_bei_hugelgrund_eiche_2",
           "art": "eiche",
-          "x": 6196.5,
+          "x": 6208.0,
           "y": 5793.5,
           "region": "fl_186_169"
         },
         {
           "id": "eichen_bei_hugelgrund_tanne_3",
           "art": "tanne",
-          "x": 6201.5,
+          "x": 6213.0,
           "y": 5789.5,
           "region": "fl_186_169"
         }
@@ -1490,21 +1490,21 @@
         {
           "id": "baume_am_weg_ockerlande_1_moorweide_1",
           "art": "moorweide",
-          "x": 7113.5,
+          "x": 7105.0,
           "y": 6976.5,
           "region": "fl_216_211"
         },
         {
           "id": "baume_am_weg_ockerlande_1_moorweide_2",
           "art": "moorweide",
-          "x": 7107.5,
+          "x": 7099.0,
           "y": 6973.5,
           "region": "fl_216_211"
         },
         {
           "id": "baume_am_weg_ockerlande_1_kernbaum_3",
           "art": "kernbaum",
-          "x": 7112.5,
+          "x": 7104.0,
           "y": 6970.5,
           "region": "fl_216_211"
         }
@@ -1715,21 +1715,21 @@
           "id": "baume_am_weg_ockerlande_41_moorweide_1",
           "art": "moorweide",
           "x": 7856.5,
-          "y": 7360.5,
+          "y": 7357.0,
           "region": "fl_231_225"
         },
         {
           "id": "baume_am_weg_ockerlande_41_moorweide_2",
           "art": "moorweide",
           "x": 7850.5,
-          "y": 7358.5,
+          "y": 7355.0,
           "region": "fl_231_225"
         },
         {
           "id": "baume_am_weg_ockerlande_41_kernbaum_3",
           "art": "kernbaum",
           "x": 7855.5,
-          "y": 7354.5,
+          "y": 7351.0,
           "region": "fl_231_225"
         }
       ]

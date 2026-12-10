@@ -1534,6 +1534,10 @@
   "spezial_schildbogen": {
    "dauer": 2.0,
    "schleife": false
+  },
+  "werk_naehen": {
+   "dauer": 1.6,
+   "schleife": true
   }
  },
  "frisuren": [

@@ -27,13 +27,16 @@ python3 werkzeug/welt/warnschilder.py
 python3 werkzeug/welt/bankkisten.py
 python3 werkzeug/welt/marktstaende.py
 python3 werkzeug/welt/etappe1.py
+python3 werkzeug/welt/waelle_bib.py                 # Bibliothek: Wall-Bauteile (PR #333, 3,3 m) – vor waelle.py
+python3 werkzeug/welt/inselbruecke.py                # Inselbrücke (Kulisse, Lore-Haken) in fl_231_211
+python3 werkzeug/welt/waelle.py                     # Wälle (09.12.): welt/waelle.json → wl_-Objekte; vorher am Anfang der Kette: waelle.py --entfernen
 python3 werkzeug/welt/ankerholm.py --live
 python3 werkzeug/welt/lichtergrotte.py ; python3 werkzeug/welt/skillingbosse.py     # Etappe 2, OHNE --eingang = Zugänge aus
 python3 werkzeug/welt/verdichten.py
 python3 werkzeug/welt/wegumleitung.py
 for s in bauen bedienstellen; do node werkzeug/welt/$s.mjs; done
 node werkzeug/welt/questkampforte.mjs
-python3 werkzeug/welt/gegnerplaetze.py
+python3 werkzeug/welt/gegnerplaetze.py             # seit 09.12. ohne Wirkung auf die Kampfwelt (welt/lager.json ersetzt #130 und #143)
 python3 werkzeug/welt/streifgebiete.py
 python3 werkzeug/weltzonen.py                       # erzeugt shared/weltzonen.ts (Kampfraster)
 python3 werkzeug/welt/weltkarte.py --px 32          # Weltkarte

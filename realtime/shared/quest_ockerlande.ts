@@ -224,8 +224,8 @@ export const QUEST_I2: QuestDef = {
     },
   },
   glueckwunsch: "Süßes Wasser in Dornhag. Die Herden trinken, und die Hyänen bleiben draußen.",
-  belohnungText: "Belohnung: Bergbau 1.200, Handwerk 600 XP, 300 Splitter",
-  belohnung: { berufe: { bergbau: 1200, handwerk: 600 }, splitter: 300 },
+  belohnungText: "Belohnung: Bergbau 1.200, Holzkunst oder Schneiderei 600 XP, 300 Splitter",
+  belohnung: { berufe: { bergbau: 1200, holzkunst: 300, schneiderei: 300 }, splitter: 300 },
   punkte: 1,
 };
 
@@ -238,11 +238,11 @@ export const QUEST_I3: QuestDef = {
   logFertig: "Der Steinbruch am Roten Tisch arbeitet wieder, und die Höhle ist kein Geheimnis mehr. Nur die Warnung an der Wand bleibt: die Mutter unter der Kanzel.",
   geber: "rahel",
   figuren: [RAHEL, HASIM],
-  voraussetzungen: [nach(I1, "Die Karawanenstraße"), { text: "Bergbau 40", wenn: { skill: { k: "bergbau", min: 40 } } }, { text: "Handwerk 25", wenn: { skill: { k: "handwerk", min: 25 } } },
+  voraussetzungen: [nach(I1, "Die Karawanenstraße"), { text: "Bergbau 40", wenn: { skill: { k: "bergbau", min: 40 } } }, { text: "Holzkunst oder Schneiderei 25", wenn: { skill: { k: ["holzkunst", "schneiderei"], min: 25 } } },
     nach(F3, "Der versandete Tempel")],
   schritte: [
     { id: "lore", text: "Die Lore wieder aufs Gleis setzen", ereignis: { art: "objekt", id: "i3_lore" }, wo: OCKER.lore,
-      log: "Am Fuß des Roten Tisches liegt eine Lore neben dem Gleis. Setz sie wieder auf (Handwerk 25)." },
+      log: "Am Fuß des Roten Tisches liegt eine Lore neben dem Gleis. Setz sie wieder auf (Holzkunst oder Schneiderei 25)." },
     { id: "erz", text: "Zwei Sterneisen im Steinbruch abbauen", ereignis: { art: "sammeln", ziel: "sterneisen" }, anzahl: 2, nach: ["lore"], wo: OCKER.steinbruch,
       log: "Rahel will wissen, ob der Steinbruch noch gutes Erz gibt. Bau im Steinbruch am Roten Tisch zwei Sterneisen ab ({n:erz})." },
     { id: "inschrift", text: "Die Inschrift in der Höhle im Roten Tisch abschreiben", ereignis: { art: "objekt", id: "i3_inschrift" }, nach: ["erz"], wo: OCKER.inschrift,
@@ -252,7 +252,7 @@ export const QUEST_I3: QuestDef = {
   ],
   objekte: [
     { id: "i3_lore", name: "Umgekippte Lore", x: OCKER.lore[0], y: OCKER.lore[1], modell: "stelle", tat: "benutzen", tatText: "Die Lore aufrichten", weit: 3,
-      braucht: { wenn: { skill: { k: "handwerk", min: 25 } }, text: "Die Achse ist verbogen. Ohne Geschick und das richtige Werkzeug kippt sie gleich wieder (Handwerk 25)." },
+      braucht: { wenn: { skill: { k: ["holzkunst", "schneiderei"], min: 25 } }, text: "Die Achse ist verbogen. Ohne Geschick und das richtige Werkzeug kippt sie gleich wieder (Holzkunst oder Schneiderei 25)." },
       text: "Du klopfst die Achse gerade, keilst das Rad und stemmst die Lore zurück aufs Gleis. Sie rollt. Quietschend, aber sie rollt.", schon: "Die Lore steht auf dem Gleis.",
       sonst: [{ wenn: NEU, text: "Eine Lore, umgekippt neben dem Gleis." }, { wenn: FERTIG, text: "Die Lore steht auf dem Gleis." }] },
     { id: "i3_inschrift", name: "Inschrift an der Höhlenwand", x: OCKER.inschrift[0], y: OCKER.inschrift[1], modell: "stelle", tat: "untersuchen", tatText: "Die Inschrift abschreiben", weit: 2.5,
@@ -295,8 +295,8 @@ export const QUEST_I3: QuestDef = {
     },
   },
   glueckwunsch: "Ureisen im Roten Tisch und eine Warnung aus alter Zeit. Tafelrast dankt dir – und hört auf Hasim.",
-  belohnungText: "Belohnung: Bergbau 1.500, Handwerk 600 XP, 400 Splitter",
-  belohnung: { berufe: { bergbau: 1500, handwerk: 600 }, splitter: 400 },
+  belohnungText: "Belohnung: Bergbau 1.500, Holzkunst oder Schneiderei 600 XP, 400 Splitter",
+  belohnung: { berufe: { bergbau: 1500, holzkunst: 300, schneiderei: 300 }, splitter: 400 },
   punkte: 1,
 };
 
