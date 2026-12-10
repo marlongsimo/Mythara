@@ -178,5 +178,7 @@ Jedes Skript nennt Aufruf und Eingaben in seinem Kopf (`head -20 fabrik/<datei>`
 | `werk_bewegungen.py` | Werk-Bewegungen des Handwerks für die Grundfiguren (basemann3d, basefrau3d), als eigene Datei neben dem Modell. |
 | `werkbank.py` | Werkbank (Handwerk) in Blender bauen: Bohlenplatte, Werkzeugwand, Schraubstock, Ablage, Späne; Hammer und Holzbeil aus img/objekte3d/skilling/utensilien.   python3 fabrik/werkbank.py -- <ziel ohne Endung>   → <ziel>.blend und Vors |
 | `werkbank_backen.py` | Holz der Werkbank in eine Textur backen (Blender-Muster gehen nicht ins glTF) und als Spieldatei ausgeben.   python3 fabrik/werkbank_backen.py -- <werkbank.blend> img/objekte3d/skilling/handwerk/werkbank.glb |
+| `schneidertisch.py` | Schneidertisch (Schneiderei): Bohlentisch wie die Werkbank mit Webstuhl und Gerbrahmen, Stoff, Garn, Schere, Schabeisen.   python3 fabrik/schneidertisch.py -- <ziel ohne Endung>   → <ziel>.blend; dann fabrik/werkbank_backen.py <ziel>.blend img/objekte3d/schneidertisch.glb, danach meshopt |
+| `beruf_symbole_neu.py` | Berufssymbole Holzkunst und Schneiderei (Gold auf Schwarz wie die übrigen), 256 und 64 px.   python3 fabrik/beruf_symbole_neu.py [zielordner] |
 | `werkstueck_bauen.py` | Werkstück zum Schnitzen (#221): ein Stück Stamm für die linke Hand, prozedural in Blender (ohne kostenpflichtige Dienste). |
 | `werkzeuge.py` | einfache Werkzeuge für Dorf-NPCs, als starre Teile für die Hand (rig.py "art": "schwert"). |

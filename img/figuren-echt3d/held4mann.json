@@ -1411,6 +1411,24 @@
     "spezial_schildbogen"
    ],
    "datei": "held4mann.teile/waffe.bogen.eisenwacht.glb"
+  },
+  "waffe.dietrich": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": [
+    "ruhe",
+    "gehen",
+    "laufen",
+    "tod",
+    "knacken"
+   ],
+   "datei": "held4mann.teile/waffe.dietrich.glb",
+   "stufen": [
+    "training",
+    "gewoehnlich",
+    "episch"
+   ],
+   "hinweis": "Dietrich der Gaunerei (fabrik/dietrich_bauen.py, Einzelstück Weapon_Lockpick_<Stufe> über fabrik/v4_waffen_neu.py); Datei ohne Zusatz = selten"
   }
  },
  "aktionen": {
@@ -1589,6 +1607,18 @@
   "werk_naehen": {
    "dauer": 1.6,
    "schleife": true
+  },
+  "knacken": {
+   "dauer": 1.6,
+   "schleife": true
+  },
+  "schleichen": {
+   "dauer": 1.2,
+   "schleife": true
+  },
+  "stehlen": {
+   "dauer": 1.5,
+   "schleife": false
   }
  },
  "frisuren": [

@@ -386,6 +386,42 @@ BEWEGUNGEN += [
         K(0.70, armR=(44, -8, 0), ellR=(80, 0), handR=(0, 0, 20), armL=(38, -8, 0), ellL=(92, 0), handL=(0, 0, 20)),
         K(1.40, armR=(40, -6, 0), ellR=(88, 0), handR=(0, 0, -15), armL=(40, -6, 0), ellL=(88, 0), handL=(0, 0, -15)),
     ]),
+    # Schneiderei (Big Update, Wunsch des Nutzers 09.12.): nähen – die linke Hand hält den Stoff vor dem Bauch, die rechte sticht die Nadel hinein
+    # und zieht den Faden in einem langen Bogen nach rechts oben heraus, dann zurück zum nächsten Stich; Blick auf die Hände
+    ("werk_naehen", 1.6, True, None, [
+        K(0.00, ruecken=(12, 0, 0), kopf=(26, 0, 4), waffeL=(0.11, -0.29, -0.18, -1.0, -0.2, 0.1), faustL=0.75, waffeR=(-0.05, -0.30, -0.14, 0.2, -0.3, -0.9), faustR=0.9),
+        K(0.30, waffeR=(-0.01, -0.31, -0.20, 0.2, -0.3, -0.9)),
+        K(0.55, waffeR=(-0.10, -0.30, -0.10, -0.3, -0.2, 0.9), kopf=(22, 0, -2)),
+        K(0.90, waffeR=(-0.32, -0.26, 0.10, -0.6, 0.0, 0.8), kopf=(14, 0, -14), ruecken=(9, 0, -5)),
+        K(1.15, waffeR=(-0.28, -0.27, 0.05, -0.6, 0.0, 0.8)),
+        K(1.60, ruecken=(12, 0, 0), kopf=(26, 0, 4), waffeR=(-0.05, -0.30, -0.14, 0.2, -0.3, -0.9)),
+    ]),
+    # Gaunerei (Big Update 09.12.): schleichen (geduckter Gang, Schleife), stehlen (Griff in die Tasche des Ziels, 1,5 s), knacken (Hocke am Schloss, Dietrich in der Rechten, Schleife)
+    ("schleichen", 1.2, True, None, [
+        K(0.00, becken=(10, 0, 0), becken_pos=(0, 0, -0.17), ruecken=(20, 0, 0), kopf=(-14, 0, 0), armR=(24, 12, 0), ellR=(56, 0), armL=(30, 12, 0), ellL=(50, 0), faustR=0.4, faustL=0.4,
+          fussL=(0, -0.16, 0, 0, 0), fussR=(0, 0.16, 0, 0, 20)),
+        K(0.30, becken_pos=(0, 0, -0.15), fussL=(0, 0, 0, 0, 0), fussR=(0, 0, 0.09, 0, 0), armR=(30, 12, 0), armL=(24, 12, 0)),
+        K(0.60, becken_pos=(0, 0, -0.17), fussL=(0, 0.16, 0, 0, 20), fussR=(0, -0.16, 0, 0, 0), armR=(34, 12, 0), armL=(20, 12, 0)),
+        K(0.90, becken_pos=(0, 0, -0.15), fussL=(0, 0, 0.09, 0, 0), fussR=(0, 0, 0, 0, 0), armR=(30, 12, 0), armL=(24, 12, 0)),
+        K(1.20, becken_pos=(0, 0, -0.17), fussL=(0, -0.16, 0, 0, 0), fussR=(0, 0.16, 0, 0, 20), armR=(24, 12, 0), armL=(30, 12, 0)),
+    ]),
+    ("stehlen", 1.5, False, None, [
+        K(0.00, **NULL, armR=(0, 0, 0), ellR=(0, 0), armL=(0, 0, 0), ellL=(0, 0), faustR=0.3, faustL=0.3),
+        K(0.35, becken=(8, 0, 0), becken_pos=(0, -0.04, -0.06), ruecken=(16, 0, -8), kopf=(14, 0, 10), armR=(48, 6, 0), ellR=(30, 0), handR=(-20, 0, 0), faustR=0.0,
+          armL=(-12, 18, 0), ellL=(40, 0), fussR=(0, -0.12, 0, 0, 0)),
+        K(0.70, armR=(56, 4, 0), ellR=(22, 0), handR=(-30, 0, 0), faustR=0.0),
+        K(0.85, faustR=1.0),
+        K(1.15, becken=(2, 0, 0), becken_pos=(0, 0, -0.02), ruecken=(4, 0, 4), kopf=(2, 0, -6), armR=(10, 14, 0), ellR=(70, 0), handR=(0, 0, 0), armL=(0, 0, 0), ellL=(10, 0), fussR=(0, 0, 0, 0, 0)),
+        K(1.50, **NULL, armR=(0, 0, 0), ellR=(0, 0), armL=(0, 0, 0), ellL=(0, 0), faustR=0.3, faustL=0.3),
+    ]),
+    ("knacken", 1.6, True, None, [
+        K(0.00, becken=(18, 0, 0), becken_pos=(0, 0.04, -0.36), ruecken=(22, 0, 0), kopf=(24, 0, 0), fussL=(0.02, -0.16, 0, 0, 0), fussR=(-0.02, 0.18, 0, 0, 40),
+          armR=(52, 8, 0), ellR=(60, 0), handR=(10, 0, -20), armL=(50, -4, 0), ellL=(64, 0), handL=(0, 0, 10), faustR=1.0, faustL=0.85),
+        K(0.40, handR=(14, 0, 10), armR=(54, 8, 0)),
+        K(0.80, handR=(8, 0, -24), armR=(52, 8, 0)),
+        K(1.10, handR=(16, 0, 14)),
+        K(1.60, handR=(10, 0, -20), armR=(52, 8, 0)),
+    ]),
     # Angeln: auswerfen (über die Schulter zurück, nach vorn), warten (Schleife), einholen
     ("angeln", 2.5, False, None, [
         K(0.00, waffeR=(-0.24, -0.26, -0.10, 0, -0.5, 0.86), faustR=1, **NULL),
