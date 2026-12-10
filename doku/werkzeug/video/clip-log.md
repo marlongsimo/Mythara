@@ -38,5 +38,5 @@ Wache und Filmmodus zeigen, Modellvergleich weiterer Gegner (held.mann 235.691 �
 | Datum | Zeit | Kategorie | Thema | Datei | Hook | Ende | Neuer Inhalt |
 |---|---|---|---|---|---|---|---|
 | 10.12. | morgens | Bosskampf | Frostwitwe (Eishöhle): Eisfeld, Frostnova, sie fällt, Beute | riftmere-nacht-n1011 (27 s) | „Dieser Boss friert dich ein.“ | „Ein MMORPG. Kostenlos. Am PC und am Handy. riftmere.de“ | nein (nichts Passendes gemergt) |
-| 10.12. | abends | Skilling-Guide (Levelguide) | Kochen 1–100: Fisch je Stufe nach Wiki-Levelguide, Tipp Garpunkt | riftmere-nacht-n1012b (28 s; die erste Fassung n1012 ohne Level ist ersetzt) | „Kochen 1–100: der Levelguide.“ | wie oben | nein |
+| 10.12. | abends | Skilling-Guide (Levelguide) | Kochen 1–100: Fisch je Stufe nach Wiki-Levelguide, Tipp Garpunkt | riftmere-nacht-n1012c (31 s; echte Kochbewegung an 5 Feuerstellen, Szene kochorte; ersetzt n1012 und n1012b) | „Kochen 1–100: der Levelguide.“ | wie oben | nein |
 Gemergt seit 09.12. (nicht gezeigt): Heidewolf-Modell (#348), Lager wachsen nach (#331), NPC-Test (#349). Schon verwendet (nicht wiederholen): Grumhold, Rabenpriester, Sandfürst (ab 14.12.), Holzfällen, Angeln, Ankerholm, Splitterstadt-Plan, Kochen, Frostwitwe.
