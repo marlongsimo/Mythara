@@ -1,22 +1,8 @@
 {
  "hinweis": "Wege frei (#198, wegfrei.py): Objekte, deren Körper Wegfelder sperren (gebautes Gehraster). Weltfelder.",
- "gesperrte_wegfelder": 807,
- "ohne_objekt": 120,
+ "gesperrte_wegfelder": 873,
+ "ohne_objekt": 153,
  "objekte": [
-  {
-   "region": "fl_216_211",
-   "land": "Glutsande",
-   "id": "bl_ruine_saeule_1670",
-   "objekt": "k_ruine_saeule",
-   "kategorie": "sonderort",
-   "wegfelder": 1,
-   "pflaster": 0,
-   "schneidet": true,
-   "bei": [
-    6994,
-    6831
-   ]
-  },
   {
    "region": "fl_201_225",
    "land": "Glutsande",
@@ -228,6 +214,20 @@
    ]
   },
   {
+   "region": "fl_216_211",
+   "land": "Glutsande",
+   "id": "wl_glutbrunn_053",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 4,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    7211,
+    6942
+   ]
+  },
+  {
    "region": "fl_201_225",
    "land": "Glutsande",
    "id": "rotlehm_feste_mauer_s6878",
@@ -281,6 +281,34 @@
    "bei": [
     6438,
     6438
+   ]
+  },
+  {
+   "region": "fl_201_183",
+   "land": "Fahle Weiten",
+   "id": "heidrast_laden",
+   "objekt": "dorf_marktstand_01",
+   "kategorie": "kleinteil",
+   "wegfelder": 3,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6587,
+    5873
+   ]
+  },
+  {
+   "region": "fl_216_211",
+   "land": "Glutsande",
+   "id": "wl_glutbrunn_131",
+   "objekt": "burg_mauer_laengs",
+   "kategorie": "bauteil",
+   "wegfelder": 3,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    7211,
+    6943
    ]
   },
   {
@@ -452,6 +480,34 @@
    ]
   },
   {
+   "region": "weidenhain",
+   "land": "Grenzland",
+   "id": "wl_weidenhain_144",
+   "objekt": "dorf_palisade_02",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6521,
+    6661
+   ]
+  },
+  {
+   "region": "weidenhain",
+   "land": "Grenzland",
+   "id": "wl_weidenhain_161",
+   "objekt": "dorf_palisade_01",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6521,
+    6701
+   ]
+  },
+  {
    "region": "fl_216_211",
    "land": "Glutsande",
    "id": "brunnenkreis_haus",
@@ -463,6 +519,132 @@
    "bei": [
     7086,
     7179
+   ]
+  },
+  {
+   "region": "fl_216_211",
+   "land": "Glutsande",
+   "id": "wl_glutbrunn_042",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    7194,
+    6924
+   ]
+  },
+  {
+   "region": "fl_216_211",
+   "land": "Glutsande",
+   "id": "wl_glutbrunn_048",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    7201,
+    6943
+   ]
+  },
+  {
+   "region": "fl_216_211",
+   "land": "Glutsande",
+   "id": "wl_glutbrunn_052",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    7209,
+    6942
+   ]
+  },
+  {
+   "region": "fl_216_211",
+   "land": "Glutsande",
+   "id": "wl_glutbrunn_123",
+   "objekt": "burg_mauer_laengs",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    7200,
+    6936
+   ]
+  },
+  {
+   "region": "fl_186_169",
+   "land": "Fahle Weiten",
+   "id": "wl_huegelgrund_129",
+   "objekt": "dorf_palisade_01",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6192,
+    5785
+   ]
+  },
+  {
+   "region": "fl_186_169",
+   "land": "Fahle Weiten",
+   "id": "wl_huegelgrund_130",
+   "objekt": "dorf_palisade_02",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6192,
+    5787
+   ]
+  },
+  {
+   "region": "fl_186_169",
+   "land": "Fahle Weiten",
+   "id": "wl_huegelgrund_131",
+   "objekt": "dorf_palisade_01",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6192,
+    5789
+   ]
+  },
+  {
+   "region": "fl_186_169",
+   "land": "Fahle Weiten",
+   "id": "wl_huegelgrund_132",
+   "objekt": "dorf_palisade_02",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6192,
+    5791
+   ]
+  },
+  {
+   "region": "fl_186_169",
+   "land": "Fahle Weiten",
+   "id": "wl_huegelgrund_148",
+   "objekt": "dorf_palisade_02",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6202,
+    5818
    ]
   },
   {
@@ -491,20 +673,6 @@
    "bei": [
     6611,
     6831
-   ]
-  },
-  {
-   "region": "fl_201_211",
-   "land": "Glutsande",
-   "id": "wegweiser_glutstrasse_bruecke",
-   "objekt": "welt_wegweiser_01",
-   "kategorie": "bauteil",
-   "wegfelder": 1,
-   "pflaster": 0,
-   "schneidet": false,
-   "bei": [
-    6762,
-    6794
    ]
   },
   {
@@ -575,20 +743,6 @@
    "bei": [
     6959,
     5600
-   ]
-  },
-  {
-   "region": "fl_216_169",
-   "land": "Hochlande",
-   "id": "steinmann_3",
-   "objekt": "hochland_steinmann",
-   "kategorie": "sonderort",
-   "wegfelder": 1,
-   "pflaster": 0,
-   "schneidet": false,
-   "bei": [
-    7238,
-    5599
    ]
   },
   {
@@ -687,20 +841,6 @@
    "bei": [
     6592,
     5873
-   ]
-  },
-  {
-   "region": "fl_201_169",
-   "land": "Fahle Weiten",
-   "id": "furt_stein_2",
-   "objekt": "moor_menhir_01",
-   "kategorie": "sonderort",
-   "wegfelder": 1,
-   "pflaster": 0,
-   "schneidet": false,
-   "bei": [
-    6803,
-    5765
    ]
   },
   {
@@ -844,9 +984,37 @@
    ]
   },
   {
+   "region": "weidenhain",
+   "land": "Grenzland",
+   "id": "wl_weidenhain_031",
+   "objekt": "dorf_palisade_01",
+   "kategorie": "bauteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6476,
+    6658
+   ]
+  },
+  {
+   "region": "weidenhain",
+   "land": "Grenzland",
+   "id": "wl_weidenhain_115",
+   "objekt": "dorf_palisade_01",
+   "kategorie": "bauteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6405,
+    6682
+   ]
+  },
+  {
    "region": "fl_216_211",
    "land": "Glutsande",
-   "id": "bl_ruine_saeule_ganz_1657",
+   "id": "bl_ruine_saeule_ganz_1650",
    "objekt": "k_ruine_saeule_ganz",
    "kategorie": "sonderort",
    "wegfelder": 1,
@@ -855,20 +1023,6 @@
    "bei": [
     6915,
     6784
-   ]
-  },
-  {
-   "region": "fl_216_211",
-   "land": "Glutsande",
-   "id": "bl_ruine_turmstumpf_1688",
-   "objekt": "k_ruine_turmstumpf",
-   "kategorie": "sonderort",
-   "wegfelder": 1,
-   "pflaster": 0,
-   "schneidet": false,
-   "bei": [
-    7310,
-    6767
    ]
   },
   {
@@ -902,15 +1056,71 @@
   {
    "region": "fl_216_211",
    "land": "Glutsande",
-   "id": "wegweiser_glutbrunn_west",
-   "objekt": "welt_wegweiser_01",
+   "id": "wl_glutbrunn_066",
+   "objekt": "burg_mauer_quer",
    "kategorie": "bauteil",
    "wegfelder": 1,
    "pflaster": 0,
    "schneidet": false,
    "bei": [
-    7108,
-    6934
+    7142,
+    6979
+   ]
+  },
+  {
+   "region": "fl_216_211",
+   "land": "Glutsande",
+   "id": "wl_glutbrunn_126",
+   "objekt": "burg_mauer_laengs",
+   "kategorie": "bauteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    7201,
+    6943
+   ]
+  },
+  {
+   "region": "fl_186_169",
+   "land": "Fahle Weiten",
+   "id": "wl_huegelgrund_052",
+   "objekt": "dorf_palisade_02",
+   "kategorie": "bauteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6192,
+    5785
+   ]
+  },
+  {
+   "region": "fl_186_169",
+   "land": "Fahle Weiten",
+   "id": "wl_huegelgrund_114",
+   "objekt": "dorf_palisade_02",
+   "kategorie": "bauteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6140,
+    5802
+   ]
+  },
+  {
+   "region": "fl_186_169",
+   "land": "Fahle Weiten",
+   "id": "wl_huegelgrund_133",
+   "objekt": "dorf_palisade_01",
+   "kategorie": "bauteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6192,
+    5793
    ]
   },
   {
@@ -944,15 +1154,29 @@
   {
    "region": "fl_186_211",
    "land": "Küste",
-   "id": "wegweiser_moewenbucht",
-   "objekt": "welt_wegweiser_01",
+   "id": "wl_haferstedt_156",
+   "objekt": "dorf_palisade_02",
    "kategorie": "bauteil",
    "wegfelder": 1,
    "pflaster": 0,
    "schneidet": false,
    "bei": [
-    6234,
-    7172
+    6169,
+    6958
+   ]
+  },
+  {
+   "region": "fl_186_211",
+   "land": "Küste",
+   "id": "wl_haferstedt_262",
+   "objekt": "dorf_palisade_02",
+   "kategorie": "bauteil",
+   "wegfelder": 1,
+   "pflaster": 0,
+   "schneidet": false,
+   "bei": [
+    6261,
+    7041
    ]
   },
   {
@@ -981,20 +1205,6 @@
    "bei": [
     6914,
     6742
-   ]
-  },
-  {
-   "region": "fl_216_198",
-   "land": "Glutsande",
-   "id": "wegweiser_ende_des_grases",
-   "objekt": "welt_wegweiser_01",
-   "kategorie": "bauteil",
-   "wegfelder": 1,
-   "pflaster": 0,
-   "schneidet": false,
-   "bei": [
-    6918,
-    6748
    ]
   },
   {
@@ -2342,6 +2552,34 @@
    ]
   },
   {
+   "region": "fl_216_211",
+   "land": "Glutsande",
+   "id": "wl_glutbrunn_074",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    7159,
+    6979
+   ]
+  },
+  {
+   "region": "fl_216_211",
+   "land": "Glutsande",
+   "id": "wl_glutbrunn_075",
+   "objekt": "burg_mauer_quer",
+   "kategorie": "bauteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    7160,
+    6979
+   ]
+  },
+  {
    "region": "fl_186_211",
    "land": "Küste",
    "id": "bl_haferstedt_stand_3",
@@ -2395,6 +2633,20 @@
    "bei": [
     6790,
     7311
+   ]
+  },
+  {
+   "region": "fl_201_225",
+   "land": "Glutsande",
+   "id": "rotlehm_kraemer",
+   "objekt": "dorf_marktstand_02",
+   "kategorie": "kleinteil",
+   "wegfelder": 2,
+   "pflaster": 2,
+   "schneidet": false,
+   "bei": [
+    6827,
+    7346
    ]
   },
   {
@@ -2563,20 +2815,6 @@
    "bei": [
     6213,
     6692
-   ]
-  },
-  {
-   "region": "aschenwerth",
-   "land": "Moor & Ostufer",
-   "id": "obelisk_41",
-   "objekt": "k_obelisk",
-   "kategorie": "sonderort",
-   "wegfelder": 1,
-   "pflaster": 1,
-   "schneidet": false,
-   "bei": [
-    6223,
-    6697
    ]
   },
   {
@@ -2927,20 +3165,6 @@
    "bei": [
     6329,
     6699
-   ]
-  },
-  {
-   "region": "fl_216_183",
-   "land": "Hochlande",
-   "id": "steinhag_wegstein",
-   "objekt": "moor_menhir_02",
-   "kategorie": "sonderort",
-   "wegfelder": 1,
-   "pflaster": 1,
-   "schneidet": false,
-   "bei": [
-    6984,
-    5889
    ]
   },
   {
