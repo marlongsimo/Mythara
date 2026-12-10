@@ -741,3 +741,6 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
   - Das Grenzland (Waldmark, Weidenhain, Rabenmoor mit Höfen dazwischen) ist das Muster für die Dichte der anderen Regionen.
   - Wege dürfen quer laufen, aber gebündelt, nicht chaotisch.
   - Der Leitfaden steht in doku/welt/WELTLEITFADEN.md (Zweig von Welt).
+- **Waldlande** (Nutzer 10.12.): Die Mittelregion (Waldmark, Osthof, Weidenhain, Rabenmoor, Graufurt) heißt jetzt **„Waldlande“** (bisher Grenzland). Die Regionsgrenzen hat der Nutzer auf der Weltkarte eingezeichnet.
+  - Die Waldlande werden JETZT neu geordnet: Häuserreihen an Straßen, Marktplatz, Wege gebündelt, einheitlich im Holzstil. Holzvarianten von Rathaus, Kapelle, Bank und Salon baut Figuren.
+  - Schutz für Etappe 1: Was bis 12.12., 18:00 nicht grün gemergt ist, wartet bis nach dem 14.12.
