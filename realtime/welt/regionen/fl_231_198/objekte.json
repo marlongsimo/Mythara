@@ -1,7 +1,7 @@
 [
- {"id":"bl_steinhaus_1326","objekt":"graufurt_steinhaus_01","x":4.5,"y":390},
- {"id":"bl_sandquell_bank","objekt":"waldmark_bank_01","x":15,"y":394},
- {"id":"bl_kate_1329","objekt":"weidenhain_kate_01","x":17,"y":415},
+ {"id":"bl_steinhaus_1326","objekt":"wueste_haus_05","x":4.5,"y":390},
+ {"id":"bl_sandquell_bank","objekt":"wueste_bank_01","x":15,"y":394},
+ {"id":"bl_kate_1329","objekt":"wueste_kate_01","x":17,"y":415},
  {"id":"bl_zelt_1332","objekt":"welt_zelt_01","x":22,"y":402},
  {"id":"bl_zelt_1333","objekt":"welt_zelt_01","x":22,"y":408},
  {"id":"bl_karren_1337","objekt":"k_karren","x":10,"y":406.07},
