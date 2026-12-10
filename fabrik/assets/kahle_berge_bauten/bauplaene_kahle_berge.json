@@ -11,11 +11,11 @@
     "b": 9,
     "t": 7,
     "h": 5.2,
-    "wand": "blockbohlen",
+    "wand": "stein",
     "betretbar": true,
     "sockel": true,
     "dach": {
-     "form": "walm",
+     "form": "flach",
      "hoehe": 1.68,
      "first": "x",
      "ueber": 0.4,
@@ -32,7 +32,7 @@
     "wand": "stein",
     "betretbar": false,
     "dach": {
-     "form": "zelt",
+     "form": "flach",
      "hoehe": 1.68,
      "first": "x",
      "ueber": 0.3,
@@ -57,7 +57,7 @@
     "h": 1.0,
     "art": "kreuz",
     "x": -3.2,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "sued",
@@ -66,7 +66,7 @@
     "h": 1.0,
     "art": "kreuz",
     "x": -1.9,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "sued",
@@ -75,7 +75,7 @@
     "h": 1.0,
     "art": "kreuz",
     "x": 1.9,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "sued",
@@ -84,7 +84,7 @@
     "h": 1.0,
     "art": "kreuz",
     "x": 3.2,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "sued",
@@ -93,7 +93,7 @@
     "h": 0.9,
     "art": "kreuz",
     "x": -3.4,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "sued",
@@ -102,7 +102,7 @@
     "h": 0.9,
     "art": "kreuz",
     "x": -2.1,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "sued",
@@ -111,7 +111,7 @@
     "h": 0.9,
     "art": "rund",
     "x": 0.0,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "sued",
@@ -120,7 +120,7 @@
     "h": 0.9,
     "art": "kreuz",
     "x": 2.1,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "sued",
@@ -129,7 +129,7 @@
     "h": 0.9,
     "art": "kreuz",
     "x": 3.4,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "ost",
@@ -138,7 +138,7 @@
     "h": 0.9,
     "art": "kreuz",
     "d": 2.2,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "ost",
@@ -147,7 +147,7 @@
     "h": 0.9,
     "art": "kreuz",
     "d": 5.0,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "ost",
@@ -156,7 +156,7 @@
     "h": 0.9,
     "art": "kreuz",
     "d": 2.2,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "ost",
@@ -165,7 +165,7 @@
     "h": 0.9,
     "art": "kreuz",
     "d": 5.0,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "sued",
@@ -175,7 +175,7 @@
     "h": 1.0,
     "art": "rund",
     "x": -5.5,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "sued",
@@ -185,7 +185,7 @@
     "h": 1.1,
     "art": "schmal",
     "x": -5.5,
-    "laeden": true
+    "laeden": false
    }
   ],
   "zubehoer": [
@@ -313,10 +313,10 @@
     "b": 9,
     "t": 7,
     "h": 2.8,
-    "wand": "blockbohlen",
+    "wand": "stein",
     "betretbar": true,
     "dach": {
-     "form": "walm",
+     "form": "flach",
      "hoehe": 1.68,
      "first": "x",
      "ueber": 0.4,
@@ -334,7 +334,7 @@
     "h": 0.9,
     "art": "kreuz",
     "x": -3.4,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "sued",
@@ -343,7 +343,7 @@
     "h": 0.9,
     "art": "kreuz",
     "x": -2.1,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "sued",
@@ -352,7 +352,7 @@
     "h": 1.0,
     "art": "rund",
     "x": 0.0,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "sued",
@@ -361,7 +361,7 @@
     "h": 0.9,
     "art": "kreuz",
     "x": 2.1,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "sued",
@@ -370,7 +370,7 @@
     "h": 0.9,
     "art": "kreuz",
     "x": 3.4,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "ost",
@@ -379,7 +379,7 @@
     "h": 0.9,
     "art": "kreuz",
     "d": 2.2,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "ost",
@@ -388,7 +388,7 @@
     "h": 0.9,
     "art": "kreuz",
     "d": 5.0,
-    "laeden": true
+    "laeden": false
    }
   ],
   "zubehoer": [],
@@ -455,10 +455,10 @@
     "b": 4,
     "t": 6,
     "h": 2.8,
-    "wand": "blockbohlen",
+    "wand": "stein",
     "betretbar": true,
     "dach": {
-     "form": "sattel",
+     "form": "flach",
      "hoehe": 1.56,
      "first": "d",
      "ueber": 0.4,
@@ -476,7 +476,7 @@
     "wand": "stein",
     "betretbar": false,
     "dach": {
-     "form": "zelt",
+     "form": "flach",
      "hoehe": 1.44,
      "first": "x",
      "ueber": 0.3,
@@ -501,7 +501,7 @@
     "h": 0.8,
     "art": "rund",
     "x": 0,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "ost",
@@ -511,7 +511,7 @@
     "art": "schmal",
     "d": 3.0,
     "koerper": "schiff",
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "ost",
@@ -521,7 +521,7 @@
     "art": "schmal",
     "d": 4.6,
     "koerper": "schiff",
-    "laeden": true
+    "laeden": false
    }
   ],
   "zubehoer": [
@@ -573,11 +573,11 @@
     "b": 6,
     "t": 5,
     "h": 3.6,
-    "wand": "blockbohlen",
+    "wand": "stein",
     "betretbar": true,
     "sockel": true,
     "dach": {
-     "form": "walm",
+     "form": "flach",
      "hoehe": 0.9,
      "first": "x",
      "ueber": 0.3,
@@ -601,7 +601,7 @@
     "h": 1.0,
     "art": "schmal",
     "x": -2.1,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "sued",
@@ -610,7 +610,7 @@
     "h": 1.0,
     "art": "schmal",
     "x": 2.1,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "ost",
@@ -619,7 +619,7 @@
     "h": 1.0,
     "art": "schmal",
     "d": 2.5,
-    "laeden": true
+    "laeden": false
    }
   ],
   "zubehoer": [
@@ -712,10 +712,10 @@
     "b": 5,
     "t": 4,
     "h": 2.7,
-    "wand": "blockbohlen",
+    "wand": "stein",
     "betretbar": true,
     "dach": {
-     "form": "sattel",
+     "form": "flach",
      "hoehe": 1.26,
      "first": "x",
      "ueber": 0.45,
@@ -733,7 +733,7 @@
     "wand": "stein",
     "betretbar": false,
     "dach": {
-     "form": "zelt",
+     "form": "flach",
      "hoehe": 1.08,
      "first": "x",
      "ueber": 0.3,
@@ -758,7 +758,7 @@
     "h": 0.9,
     "art": "violett",
     "x": -1.9250000000000003,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "sued",
@@ -767,7 +767,7 @@
     "h": 0.9,
     "art": "violett",
     "x": 1.4,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "sued",
@@ -777,7 +777,7 @@
     "h": 0.95,
     "art": "violett",
     "x": 3.55,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "ost",
@@ -787,7 +787,7 @@
     "h": 1.1,
     "art": "schmal",
     "d": 1.5,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "ost",
@@ -796,7 +796,7 @@
     "h": 0.8,
     "art": "violett",
     "d": 3.2,
-    "laeden": true
+    "laeden": false
    }
   ],
   "zubehoer": [
@@ -878,10 +878,10 @@
     "b": 4,
     "t": 3,
     "h": 2.3,
-    "wand": "blockbohlen",
+    "wand": "stein",
     "betretbar": true,
     "dach": {
-     "form": "walm",
+     "form": "flach",
      "hoehe": 1.14,
      "first": "x",
      "ueber": 0.5,
@@ -906,7 +906,7 @@
     "h": 0.65,
     "art": "kreuz",
     "x": -1.0,
-    "laeden": true
+    "laeden": false
    }
   ],
   "zubehoer": [
@@ -943,7 +943,7 @@
  },
  {
   "id": "kahl_haus_02",
-  "name": "Blockhaus (schmal)",
+  "name": "Steinhütte (schmal)",
   "koerper": [
    {
     "id": "haupt",
@@ -952,10 +952,10 @@
     "b": 4,
     "t": 4,
     "h": 3.3,
-    "wand": "blockbohlen",
+    "wand": "stein",
     "betretbar": true,
     "dach": {
-     "form": "sattel",
+     "form": "flach",
      "hoehe": 1.44,
      "first": "d",
      "ueber": 0.4,
@@ -980,7 +980,7 @@
     "h": 0.7,
     "art": "kreuz",
     "x": 1.0,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "sued",
@@ -989,7 +989,7 @@
     "h": 0.6,
     "art": "kreuz",
     "x": -0.9,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "sued",
@@ -998,7 +998,7 @@
     "h": 0.6,
     "art": "kreuz",
     "x": 1.0,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "ost",
@@ -1007,7 +1007,7 @@
     "h": 0.65,
     "art": "kreuz",
     "d": 1.8,
-    "laeden": true
+    "laeden": false
    }
   ],
   "zubehoer": [
@@ -1054,7 +1054,7 @@
  },
  {
   "id": "kahl_haus_03",
-  "name": "Blockhaus mit Stall",
+  "name": "Steinhütte mit Stall",
   "koerper": [
    {
     "id": "haupt",
@@ -1063,10 +1063,10 @@
     "b": 5,
     "t": 4,
     "h": 2.6,
-    "wand": "blockbohlen",
+    "wand": "stein",
     "betretbar": true,
     "dach": {
-     "form": "sattel",
+     "form": "flach",
      "hoehe": 1.2,
      "first": "x",
      "ueber": 0.45,
@@ -1081,10 +1081,10 @@
     "b": 3,
     "t": 3,
     "h": 2.1,
-    "wand": "blockbohlen",
+    "wand": "stein",
     "betretbar": false,
     "dach": {
-     "form": "pult",
+     "form": "flach",
      "hoehe": 0.42,
      "first": "x",
      "ueber": 0.3,
@@ -1109,7 +1109,7 @@
     "h": 0.7,
     "art": "kreuz",
     "x": 0.1,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "sued",
@@ -1119,7 +1119,7 @@
     "art": "schmal",
     "x": 2.8,
     "koerper": "stall",
-    "laeden": true
+    "laeden": false
    }
   ],
   "zubehoer": [
@@ -1170,10 +1170,10 @@
     "b": 6,
     "t": 4,
     "h": 2.7,
-    "wand": "blockbohlen",
+    "wand": "stein",
     "betretbar": true,
     "dach": {
-     "form": "sattel",
+     "form": "flach",
      "hoehe": 1.26,
      "first": "x",
      "ueber": 0.45,
@@ -1198,7 +1198,7 @@
     "h": 0.75,
     "art": "kreuz",
     "x": -1.9,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "sued",
@@ -1207,7 +1207,7 @@
     "h": 0.75,
     "art": "kreuz",
     "x": -0.4,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "sued",
@@ -1216,7 +1216,7 @@
     "h": 0.7,
     "art": "kreuz",
     "x": 2.3,
-    "laeden": true
+    "laeden": false
    },
    {
     "wand": "ost",
@@ -1225,7 +1225,7 @@
     "h": 0.7,
     "art": "kreuz",
     "d": 2.1,
-    "laeden": true
+    "laeden": false
    }
   ],
   "zubehoer": [
