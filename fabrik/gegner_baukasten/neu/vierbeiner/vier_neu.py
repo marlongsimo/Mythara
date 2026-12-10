@@ -18,6 +18,12 @@ ARTEN = {
  'wildschwein': dict(hoehe=0.86, tod_dz=-0.32, bew=['ruhe', 'gehen', 'laufen', 'angriff', 'treffer', 'tod'], stoss=True,
      farben={'fell': ['#4a3a2e', '#403226', '#544236'], 'borste': ['#2e2622', '#26201c', '#3a302a'], 'schnauze': ['#6a5048', '#5e463e', '#765a50'], 'hauer': ['#d8d0bc', '#ccc3ae', '#e2dac8'], 'huf': ['#1e1a18', '#181514', '#26201d']},
      zonen=lambda c, n, f, hz: 'huf' if hz < 0.06 else ('schnauze' if f > 0.93 else ('borste' if (n.z > 0.5 and hz > 0.6) else 'fell'))),
+ 'graupelz': dict(hoehe=1.09, glatt=2, tod_dz=-0.18, augen=[[0.046, -0.335, 0.800, 0.022]], bew=['ruhe', 'gehen', 'laufen', 'angriff', 'heulen', 'treffer', 'tod'],
+     farben={'fell': ['#94918a', '#8a8780', '#9e9b94'], 'ruecken': ['#5e5c56', '#54524c', '#686660'], 'bauch': ['#c8c4ba', '#bcb8ae', '#d4d0c6'], 'bein': ['#6e6c66', '#64625c', '#7a7872'], 'pfote': ['#2e2c2a', '#262422', '#363432'], 'nase': ['#1e1a18', '#181514', '#26201d'], 'narbe': ['#7a3a2c', '#6e3428', '#864432'], 'auge': ['#c8902c', '#b88024', '#d8a03a']},
+     zonen=lambda c, n, f, hz: 'nase' if f > 0.965 else ('narbe' if (f > 0.8 and 0.72 < hz < 0.8 and c.x > 0.03 and c.x < 0.06) else ('pfote' if hz < 0.06 else ('bein' if hz < 0.32 and abs(c.x) > 0.02 and f > 0.12 else ('bauch' if (n.z < -0.35 and hz > 0.2) or (f > 0.62 and n.z < 0.1 and 0.3 < hz < 0.72 and n.y < 0.2) else ('ruecken' if (n.z > 0.5 and hz > 0.55) or (hz > 0.7 and f < 0.75 and n.z > 0.2) else 'fell')))))),
+ 'rudelfuehrer': dict(hoehe=0.98, glatt=2, tod_dz=-0.18, augen=[[0.046, -0.335, 0.800, 0.022]], bew=['ruhe', 'gehen', 'laufen', 'angriff', 'heulen', 'treffer', 'tod'],
+     farben={'fell': ['#34302a', '#2c2824', '#3e3a32'], 'ruecken': ['#1e1c1a', '#181614', '#262422'], 'bauch': ['#5a544a', '#4e4840', '#665e54'], 'bein': ['#26221e', '#201c18', '#2e2a24'], 'pfote': ['#181614', '#141210', '#1e1c1a'], 'nase': ['#121010', '#0e0c0c', '#181414'], 'auge': ['#d89a2c', '#c88a24', '#e8aa3a']},
+     zonen=lambda c, n, f, hz: 'nase' if f > 0.965 else ('pfote' if hz < 0.06 else ('bein' if hz < 0.32 and abs(c.x) > 0.02 and f > 0.12 else ('bauch' if (n.z < -0.35 and hz > 0.2) or (f > 0.62 and n.z < 0.1 and 0.3 < hz < 0.72 and n.y < 0.2) else ('ruecken' if (n.z > 0.5 and hz > 0.55) or (hz > 0.7 and f < 0.75 and n.z > 0.2) else 'fell'))))),
 }
 P_ = ARTEN[ART]; HOEHE = P_['hoehe']
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=ROH)
@@ -53,7 +59,7 @@ FV = [f for f in fuesse if f.y < (vorn_y + hinten_y) / 2] or [Vector((0.1, vorn_
 xv = max(0.04, sum(abs(f.x) for f in FV) / len(FV)); xh = max(0.04, sum(abs(f.x) for f in FH) / len(FH))
 yv = sum(f.y for f in FV) / len(FV); yh = sum(f.y for f in FH) / len(FH)
 def ruecken(y): z = [v.z for v in vs if abs(v.y - y) < 0.05 * LY and abs(v.x) < 0.5 * max(xv, xh)]; return max(z) if z else HOEHE * 0.6
-rv, rh = ruecken(yv), ruecken(yh)
+rv, rh = ruecken(yv), ruecken(yh); rv = min(rv, rh * 1.15)   # Kopf/Mähne über den Vorderbeinen nicht als Rücken zählen
 kopfpkt = [v for v in vs if v.y < ymin + 0.2 * LY and 0.4 * HOEHE < v.z < 0.85 * HOEHE] or [v for v in vs if v.y < ymin + 0.18 * LY]; kz = sum(v.z for v in kopfpkt) / len(kopfpkt)
 schw = [v for v in vs if v.y > ymax - 0.12 * LY]; sz = sum(v.z for v in schw) / len(schw)
 print('MESS', ART, 'vorn', round(xv, 3), round(yv, 3), 'hinten', round(xh, 3), round(yh, 3), 'ruecken', round(rv, 3), round(rh, 3), 'kopf z', round(kz, 3), 'schweif z', round(sz, 3))
@@ -75,7 +81,10 @@ for u in list(me.uv_layers): me.uv_layers.remove(u)
 for a in list(me.color_attributes): me.color_attributes.remove(a)
 uv = me.uv_layers.new(name='UV'); rnd = random.Random(ART)
 for pg in me.polygons:
-    c = pg.center; f = (ymax - c.y) / LY; r = P_['zonen'](c, pg.normal, f, c.z / HOEHE); ki = KEY.index(r); si = rnd.randrange(3)
+    c = pg.center; f = (ymax - c.y) / LY; r = P_['zonen'](c, pg.normal, f, c.z / HOEHE)
+    sc = HOEHE / 0.95
+    if any((Vector((abs(c.x), c.y, c.z)) - Vector((a[0], a[1], a[2])) * sc).length < a[3] * sc for a in P_.get('augen', [])): r = 'auge'
+    ki = KEY.index(r); si = rnd.randrange(3)
     for li in pg.loop_indices: uv.data[li].uv = ((ki * 8 + 4) / SW, (si * 8 + 4) / SW)
     pg.use_smooth = False
 # ---------------- Skelett ----------------
@@ -185,6 +194,10 @@ def angriff(u):
     bf = P_.get('sprung_bein', 0.4 if P_.get('hoppeln') else 1.0)
     for S in 'LR': bein_('v', S, schw=(-22 * duck + 45 * fl) * bf, beug=30 * duck * bf); bein_('h', S, schw=(18 * duck - 38 * fl) * bf, beug=(40 * duck + 20 * fl) * bf)
     schwanz(x=16 * fl - 6 * duck)
+def heulen(u):    # hinsetzen, Kopf in den Nacken, Maul auf
+    w = k1([(0, 0), (0.2, 1), (0.85, 1), (1, 0)], u); z = math.sin(2 * math.pi * u * 3) * w
+    dreh('koerper', (X, -8 * w)); dreh('hals', (X, -38 * w)); dreh('kopf', (X, -22 * w + 3 * z)); dreh('kiefer', (X, 22 * w)); schwanz(z=6 * z)
+    for S in 'LR': bein_('h', S, schw=-4 * w, beug=10 * w)
 def treffer(u):
     w = k1([(0, 0), (0.3, 1), (1, 0)], u)
     schieb('wurzel', dy=0.04 * w, dz=0.045 * w); dreh('koerper', (X, -6 * w)); dreh('hals', (X, -10 * w)); dreh('kopf', (X, -8 * w), (Z, 10 * w)); dreh('kiefer', (X, 12 * w))
@@ -195,7 +208,7 @@ def tod(u):
     for S in 'LR': bein_('v', S, schw=10 * f, beug=25 * f); bein_('h', S, schw=-14 * f, beug=20 * f)
     schwanz(x=-10 * f)
 ALLE = {'ruhe': (ruhe, 72, True, None), 'gehen': (gehen, 22, True, None), 'laufen': (laufen, 14, True, None), 'angriff': (angriff, 30, False, {'treffer': 16}),
-        'treffer': (treffer, 12, False, None), 'tod': (tod, 60, False, {'halten': 60}), 'fressen': (fressen, 72, True, None)}
+        'treffer': (treffer, 12, False, None), 'tod': (tod, 60, False, {'halten': 60}), 'fressen': (fressen, 72, True, None), 'heulen': (heulen, 48, False, None)}
 bpy.context.scene.render.fps = 24; arm.animation_data_create()
 for name in P_['bew']:
     fn, n, schl, mehr = ALLE[name]; act = bpy.data.actions.new(name); arm.animation_data.action = act
