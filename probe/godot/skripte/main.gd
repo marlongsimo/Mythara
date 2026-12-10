@@ -92,12 +92,27 @@ func _boden_bauen() -> void:
 	m.albedo_color = Color(0.86, 0.86, 0.86)
 	m.roughness = 1.0
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(b, h)
+	var nb := int(b) + 1
+	var nh := int(h) + 1
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for zi in nh:
+		for xi in nb:
+			st.set_uv(Vector2(float(xi) / b, float(zi) / h))
+			st.add_vertex(Vector3(xi, float(welt["hoehe"][zi * nb + xi]), zi))
+	for zi in nh - 1:
+		for xi in nb - 1:
+			var i0 := zi * nb + xi
+			st.add_index(i0)
+			st.add_index(i0 + 1)
+			st.add_index(i0 + nb)
+			st.add_index(i0 + 1)
+			st.add_index(i0 + nb + 1)
+			st.add_index(i0 + nb)
+	st.generate_normals()
 	var mi := MeshInstance3D.new()
-	mi.mesh = pm
+	mi.mesh = st.commit()
 	mi.material_override = m
-	mi.position = Vector3(b / 2.0, 0, h / 2.0)
 	add_child(mi)
 	# Weites Land rundherum, in der Farbe des Waldbodens
 	var m2 := StandardMaterial3D.new()
@@ -110,6 +125,21 @@ func _boden_bauen() -> void:
 	mi2.material_override = m2
 	mi2.position = Vector3(b / 2.0, -0.02, h / 2.0)
 	add_child(mi2)
+
+func _h(x: float, z: float) -> float:
+	var nb := int(welt["b"]) + 1
+	var xi := clampi(int(floor(x)), 0, int(welt["b"]) - 1)
+	var zi := clampi(int(floor(z)), 0, int(welt["h"]) - 1)
+	var fx := clampf(x - xi, 0.0, 1.0)
+	var fz := clampf(z - zi, 0.0, 1.0)
+	var hh: Array = welt["hoehe"]
+	var a: float = hh[zi * nb + xi]
+	var b: float = hh[zi * nb + xi + 1]
+	var c: float = hh[(zi + 1) * nb + xi]
+	var e: float = hh[(zi + 1) * nb + xi + 1]
+	if fx + fz < 1.0:
+		return a + (b - a) * fx + (c - a) * fz
+	return e + (c - e) * (1.0 - fx) + (b - e) * (1.0 - fz)
 
 # ───────────────────────── Modelle aus glb: als MultiMesh ─────────────────────────
 func _meshes_sammeln(wurzel: Node, t: Transform3D, aus: Array) -> void:
@@ -145,15 +175,8 @@ func _glb_instanzen_bauen() -> void:
 		_meshes_sammeln(inst, Transform3D.IDENTITY, teile)
 		var bb := _aabb_von(teile)
 		inst.free()
-		var basis_name := res.get_file().get_basename()
-		var ziel_hoehe: float = BAUM_HOEHE.get(basis_name, 0.0)
-		var sk := 1.0
-		if ziel_hoehe > 0.0 and bb.size.y > 0.001:
-			sk = ziel_hoehe / bb.size.y
-		else:
-			sk = 1.0 if bb.size.y > 0.3 else 1.0
-		print("glb ", basis_name, " aabb ", bb.size, " skala ", sk)
-		var orte: Array = welt["glb"][pfad]
+		var sk: float = float(welt["glb"][pfad]["massstab"])   # wie im Live-Client: Bibliothek x Platzierung, Unterkante auf 0
+		var orte: Array = welt["glb"][pfad]["items"]
 		for p in teile:
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -163,8 +186,8 @@ func _glb_instanzen_bauen() -> void:
 				var o: Array = orte[i]
 				var s: float = float(o[2]) * sk
 				var bas := Basis(Vector3.UP, -deg_to_rad(float(o[3]))).scaled(Vector3(s * (-1.0 if int(o[4]) == 1 else 1.0), s, s))
-				var tr := Transform3D(bas, Vector3(o[0], 0, o[1]))
-				mm.set_instance_transform(i, tr * (p[1] as Transform3D))
+				var tr := Transform3D(bas, Vector3(o[0], _h(o[0], o[1]), o[1]))
+				mm.set_instance_transform(i, tr * Transform3D(Basis(), Vector3(0, -bb.position.y, 0)) * (p[1] as Transform3D))
 			var mmi := MultiMeshInstance3D.new()
 			mmi.multimesh = mm
 			add_child(mmi)
@@ -187,7 +210,7 @@ func _props_bauen() -> void:
 		for i in items.size():
 			var o: Array = items[i]
 			var bas := Basis(Vector3.UP, -deg_to_rad(float(o[3])))
-			mm.set_instance_transform(i, Transform3D(bas, Vector3(o[0], float(d["h"]) / 2.0, o[1])))
+			mm.set_instance_transform(i, Transform3D(bas, Vector3(o[0], _h(o[0], o[1]) + float(d["h"]) / 2.0, o[1])))
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		add_child(mmi)
@@ -213,23 +236,48 @@ func _gebaeude_bauen() -> void:
 		var s := float(g["s"])
 		var ox := float(g["x"])
 		var oz := float(g["y"])
+		var fy := 0.0
+		for q in [[-3, 0], [3, 0], [-3, -4], [3, -4], [0, 0]]:
+			fy = maxf(fy, _h(ox + q[0], oz + q[1]))
 		for k in g["koerper"]:
 			var x0 := ox + float(k["x"]) * s
 			var x1 := x0 + float(k["b"]) * s
 			var z1 := oz - float(k.get("d", 0)) * s
 			var z0 := z1 - float(k["t"]) * s
-			var hh := float(k["h"]) * s
+			var hh := float(k["h"]) * s + fy
 			var wc := Color(String(WAND.get(k.get("wand", "bretter"), "8a6a42")))
 			# Wände (von außen gesehen gegen den Uhrzeigersinn)
-			_quad(st, Vector3(x0, 0, z1), Vector3(x1, 0, z1), Vector3(x1, hh, z1), Vector3(x0, hh, z1), wc)           # Süd
-			_quad(st, Vector3(x1, 0, z0), Vector3(x0, 0, z0), Vector3(x0, hh, z0), Vector3(x1, hh, z0), wc * 0.85)    # Nord
-			_quad(st, Vector3(x1, 0, z1), Vector3(x1, 0, z0), Vector3(x1, hh, z0), Vector3(x1, hh, z1), wc * 0.92)    # Ost
-			_quad(st, Vector3(x0, 0, z0), Vector3(x0, 0, z1), Vector3(x0, hh, z1), Vector3(x0, hh, z0), wc * 0.92)    # West
+			var sy := fy - 2.5
+			_quad(st, Vector3(x0, sy, z1), Vector3(x1, sy, z1), Vector3(x1, hh, z1), Vector3(x0, hh, z1), wc)           # Süd
+			_quad(st, Vector3(x1, sy, z0), Vector3(x0, sy, z0), Vector3(x0, hh, z0), Vector3(x1, hh, z0), wc * 0.85)    # Nord
+			_quad(st, Vector3(x1, sy, z1), Vector3(x1, sy, z0), Vector3(x1, hh, z0), Vector3(x1, hh, z1), wc * 0.92)    # Ost
+			_quad(st, Vector3(x0, sy, z0), Vector3(x0, sy, z1), Vector3(x0, hh, z1), Vector3(x0, hh, z0), wc * 0.92)    # West
 			_dach(st, k.get("dach", null), x0, x1, z0, z1, hh, s)
-		# Türen an der Südwand des ersten Körpers
+		# Türen und Fenster (aus dem Bauplan)
 		var k0: Dictionary = g["koerper"][0]
-		var zs := oz - float(k0.get("d", 0)) * s + 0.02
-		_quad(st, Vector3(ox - 0.5 * s, 0, zs), Vector3(ox + 0.5 * s, 0, zs), Vector3(ox + 0.5 * s, 1.9, zs), Vector3(ox - 0.5 * s, 1.9, zs), Color("2e2218"))
+		var zs := oz - float(k0.get("d", 0)) * s
+		for t in g.get("tueren", []):
+			var tx := ox + float(t["x"]) * s
+			var tb := float(t["b"]) * s
+			_quad(st, Vector3(tx, fy, zs + 0.03), Vector3(tx + tb, fy, zs + 0.03), Vector3(tx + tb, fy + float(t["h"]) * s, zs + 0.03), Vector3(tx, fy + float(t["h"]) * s, zs + 0.03), Color("3a2614"))
+		var kx0 := ox + float(k0["x"]) * s
+		var kx1 := kx0 + float(k0["b"]) * s
+		var kz1 := zs
+		var kz0 := zs - float(k0["t"]) * s
+		for f in g.get("fenster", []):
+			var fb := float(f["b"]) * s
+			var fh := float(f["h"]) * s
+			var fz := fy + float(f["z"]) * s
+			var wand := String(f["wand"])
+			var gc := Color("33404c")
+			if wand == "sued" or wand == "nord":
+				var cx := ox + float(f.get("x", 0)) * s
+				var zz := (kz1 + 0.03) if wand == "sued" else (kz0 - 0.03)
+				_quad(st, Vector3(cx - fb / 2, fz, zz), Vector3(cx + fb / 2, fz, zz), Vector3(cx + fb / 2, fz + fh, zz), Vector3(cx - fb / 2, fz + fh, zz), gc)
+			else:
+				var cz := kz1 - float(f.get("d", 0)) * s
+				var xx := (kx1 + 0.03) if wand == "ost" else (kx0 - 0.03)
+				_quad(st, Vector3(xx, fz, cz - fb / 2), Vector3(xx, fz, cz + fb / 2), Vector3(xx, fz + fh, cz + fb / 2), Vector3(xx, fz + fh, cz - fb / 2), gc)
 	st.generate_normals()
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
@@ -345,7 +393,7 @@ func _held_bauen() -> void:
 	held = _figur_bauen("held")
 	print("held groesse ", held["bb"], " anims ", (held["ap"] as AnimationPlayer).get_animation_list() if held["ap"] != null else "keine")
 	var st: Array = welt["start"]
-	held["wurzel"].position = Vector3(st[0], 0, st[1])
+	held["wurzel"].position = Vector3(st[0], _h(st[0], st[1]), st[1])
 	held["hat_ziel"] = false
 	add_child(held["wurzel"])
 	_anim(held, "ruhe")
@@ -370,6 +418,7 @@ func _gegner_setzen(n: int) -> void:
 		var art: String = GEGNER_MIX[gegner.size() % GEGNER_MIX.size()]
 		var g := _figur_bauen(art)
 		var p := _zufallsort()
+		p.y = _h(p.x, p.z)
 		g["wurzel"].position = p
 		g["wurzel"].rotation.y = rng.randf() * TAU
 		g["pause"] = rng.randf() * 3.0
@@ -398,6 +447,7 @@ func _gegner_bewegen(dt: float) -> void:
 			else:
 				var r := d / l
 				w.position += r * minf(float(g["tempo"]) * dt, l)
+				w.position.y = _h(w.position.x, w.position.z)
 				w.rotation.y = lerp_angle(w.rotation.y, atan2(r.x, r.z), minf(1.0, dt * 8.0))
 		else:
 			g["pause"] -= dt
@@ -422,6 +472,7 @@ func _held_bewegen(dt: float) -> void:
 		else:
 			var r := d / l
 			w.position += r * minf(float(held["tempo"]) * dt, l)
+			w.position.y = _h(w.position.x, w.position.z)
 			w.rotation.y = lerp_angle(w.rotation.y, atan2(r.x, r.z), minf(1.0, dt * 12.0))
 			_anim(held, "laufen")
 
@@ -452,11 +503,14 @@ func _ziel_setzen(pos: Vector2) -> void:
 	if t < 0.0:
 		return
 	var p := o + n * t
+	for i in 3:
+		var t2 := (_h(p.x, p.z) - o.y) / n.y
+		p = o + n * t2
 	p.x = clampf(p.x, 1.0, float(welt["b"]) - 1.0)
 	p.z = clampf(p.z, 1.0, float(welt["h"]) - 1.0)
 	held["ziel"] = p
 	held["hat_ziel"] = true
-	marker.position = Vector3(p.x, 0.03, p.z)
+	marker.position = Vector3(p.x, _h(p.x, p.z) + 0.05, p.z)
 	marker.visible = true
 
 func _unhandled_input(ev: InputEvent) -> void:

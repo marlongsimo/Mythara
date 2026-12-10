@@ -26,17 +26,32 @@ PROPS = {
 welt = {"b": len(gel[0]), "h": len(gel), "gelaende": gel, "farben": gart,
         "start": spiel["start"][0], "glb": {}, "props": {}, "gebaeude": []}
 modelle = set()
-for o in objekte:
-    t = typen.get(o["objekt"]); id_ = o["objekt"]
-    eintrag = [o["x"], o["y"], o.get("s", 1), o.get("dreh", 0), 1 if o.get("spiegeln") else 0]
-    if t and t.get("glb") and "bankkiste" not in t["glb"]:  # KHR_mesh_quantization kann Godot nicht lesen -> Platzhalter
-        welt["glb"].setdefault(t["glb"], []).append(eintrag); modelle.add(t["glb"])
+# Die Szene wie im Live-Client: die gebackenen Chunks 200..202 x 200..201 (echtzeit/welt3d/*.json), Weltfelder 6400..6496 x 6400..6464
+OX, OY = 6400, 6400
+C = 32; W = C + 3
+hoehe = [[0.0]*(welt["b"]+1) for _ in range(welt["h"]+1)]
+dinge = []
+for cx in (200, 201, 202):
+    for cy in (200, 201):
+        d = json.load(open(P(f"echtzeit/welt3d/{cx}_{cy}.json")))
+        for ly in range(C+1):
+            for lx in range(C+1):
+                gx, gy = (cx-200)*C+lx, (cy-200)*C+ly
+                if gx <= welt["b"] and gy <= welt["h"]: hoehe[gy][gx] = d["hoehe"][(ly+1)*W+lx+1]/100
+        dinge += d["dinge"]
+welt["hoehe"] = [round(v, 2) for z in hoehe for v in z]
+for t in dinge:
+    typ = idx["typen"][t[0]]; id_ = typ["id"]
+    eintrag = [t[1]-OX, t[2]-OY, t[3], (t[6] if len(t) > 6 and t[6] else 0), t[4] or 0]
+    if typ.get("glb") and "bankkiste" not in typ["glb"]:  # KHR_mesh_quantization-Reste: bankkiste -> Platzhalter
+        welt["glb"].setdefault(typ["glb"], {"massstab": typ.get("massstab", 1), "items": []})["items"].append(eintrag); modelle.add(typ["glb"])
     elif id_ in plaene:
-        welt["gebaeude"].append({"id": id_, "x": o["x"], "y": o["y"], "s": o.get("s", 1), "koerper": plaene[id_]["koerper"]})
+        pl = plaene[id_]
+        welt["gebaeude"].append({"id": id_, "x": eintrag[0], "y": eintrag[1], "s": eintrag[2], "koerper": pl["koerper"], "tueren": pl.get("tueren", []), "fenster": pl.get("fenster", [])})
     elif id_ in PROPS or id_ == "steinhag_bankkiste":
         if id_ == "steinhag_bankkiste": PROPS[id_] = (1.4, 1.0, 0.7, "#6b4a2c")
-        w, h, d, f = PROPS[id_]
-        welt["props"].setdefault(id_, {"w": w, "h": h, "d": d, "farbe": f, "items": []})["items"].append(eintrag)
+        w, h, dd, f = PROPS[id_]
+        welt["props"].setdefault(id_, {"w": w, "h": h, "d": dd, "farbe": f, "items": []})["items"].append(eintrag)
     else:
         print("UNBEKANNT", id_, file=sys.stderr)
 os.makedirs("daten", exist_ok=True)
@@ -48,7 +63,7 @@ for g in sorted(modelle):
     shutil.copy(P(g), ziel)
 for f in FIG:
     os.makedirs("modelle/figuren", exist_ok=True); shutil.copy(P("img/figuren-echt3d", f + ".glb"), "modelle/figuren/" + f.replace(".mobil", "") + ".glb")
-print("OK", welt["b"], "x", welt["h"], "glb:", {k: len(v) for k, v in welt["glb"].items()}, "props:", {k: len(v["items"]) for k, v in welt["props"].items()}, "gebaeude:", len(welt["gebaeude"]))
+print("OK", welt["b"], "x", welt["h"], "glb:", {k: len(v["items"]) for k, v in welt["glb"].items()}, "props:", {k: len(v["items"]) for k, v in welt["props"].items()}, "gebaeude:", len(welt["gebaeude"]))
 
 # Bodentextur: Farben je Feld weich verlaufen lassen + Rauschen (24 px je Feld)
 try:
