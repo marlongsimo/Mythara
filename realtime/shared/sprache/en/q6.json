@@ -54,7 +54,6 @@
 "Raimund reibt sich die Stirn. „In der Esse. Die beste Eiche der Zunft. In der Esse.“": "Raimund rubs his forehead. \"In the forge. The guild's best oak. In the forge.\"",
 "Er pfeift noch einmal. „Zwei. Die letzten. Und diesmal heizt du mit Tanne.“": "He whistles once more. \"Two. The last ones. And this time you fire with fir.\"",
 "Sie schwimmt. Und sie ist dicht. Mehr kann ein Werftmeister nicht sagen.": "She floats. And she's tight. A shipwright can say no more than that.",
-"Belohnung: Handwerk 900, Schmieden 900 XP, 250 Splitter · danach: ein neues Fischerboot im Hafen": "Reward: Crafting 900, Smithing 900 XP, 250 Shards · afterwards: a new fishing boat in the harbor",
 "Ein Brief vom Ratsherrn Wellmann. Versiegelt.": "A letter from Councillor Wellmann. Sealed.",
 "Ilka bricht das Siegel, liest, schnaubt. „Neue Zollsätze. Zum dritten Mal dieses Jahr.“": "Ilka breaks the seal, reads, snorts. \"New customs rates. For the third time this year.\"",
 "Sie kritzelt etwas auf die Rückseite. „Meine Antwort. Er wird sie nicht mögen.“": "She scribbles something on the back. \"My reply. He won't like it.\"",
@@ -418,7 +417,6 @@
 "Der Steinbruch am Roten Tisch arbeitet wieder, und die Höhle ist kein Geheimnis mehr. Nur die Warnung an der Wand bleibt: die Mutter unter der Kanzel.": "The quarry at the Red Table is working again, and the cave is no longer a secret. Only the warning on the wall remains: the mother beneath the Pulpit.",
 "Bergbau 40": "Mining 40",
 "Die Lore wieder aufs Gleis setzen": "Set the mine cart back on the track",
-"Am Fuß des Roten Tisches liegt eine Lore neben dem Gleis. Setz sie wieder auf (Handwerk 25).": "At the foot of the Red Table a mine cart lies beside the track. Set it back on (Crafting 25).",
 "Zwei Sterneisen im Steinbruch abbauen": "Mine two Star-iron in the quarry",
 "Rahel will wissen, ob der Steinbruch noch gutes Erz gibt. Bau im Steinbruch am Roten Tisch zwei Sterneisen ab ({n:erz}).": "Rahel wants to know whether the quarry still yields good ore. Mine two Star-iron in the quarry at the Red Table ({n:erz}).",
 "Die Inschrift in der Höhle im Roten Tisch abschreiben": "Copy the inscription in the cave in the Red Table",
@@ -427,7 +425,6 @@
 "Die Zeichen sind dieselben wie im versandeten Tempel der Glutsande. Hasim Tal kann sie lesen.": "The signs are the same as in the Sunken Temple of the Ember Sands. Hasim Tal can read them.",
 "Umgekippte Lore": "Toppled Mine Cart",
 "Die Lore aufrichten": "Right the mine cart",
-"Die Achse ist verbogen. Ohne Geschick und das richtige Werkzeug kippt sie gleich wieder (Handwerk 25).": "The axle is bent. Without skill and the right tool it will tip over again at once (Crafting 25).",
 "Du klopfst die Achse gerade, keilst das Rad und stemmst die Lore zurück aufs Gleis. Sie rollt. Quietschend, aber sie rollt.": "You knock the axle straight, wedge the wheel and heave the cart back onto the track. It rolls. Squeaking, but it rolls.",
 "Die Lore steht auf dem Gleis.": "The mine cart stands on the track.",
 "Eine Lore, umgekippt neben dem Gleis.": "A mine cart, toppled beside the track.",
@@ -570,6 +567,5 @@
 "Schweine! Die Rotte von Sigrun! Die fressen alles, was süß riecht. Harz, Honig, meine Stiefel.": "Boars! Sigrun's herd! They eat anything that smells sweet. Resin, honey, my boots.",
 "Ich schick die Jungs mit dem Karren. Und einen Zaun bau ich um die Lichtung. Hier, für deine Mühe – und sag Sigrun, ihre Schweine schulden mir einen Kessel.": "I'll send the lads with the cart. And I'll build a fence around the clearing. Here, for your trouble – and tell Sigrun her boars owe me a cauldron.",
 "Halt dich vom Kessel fern, der beißt.": "Keep away from the cauldron, it bites.",
-"Acht Eimer Harz! Das gibt Pech bis zum Frühjahr.": "Eight buckets of resin! That's pitch until spring.",
-"Belohnung: Holzfällerei 800 XP, Handwerk 400 XP, 150 Splitter": "Reward: Woodcutting 800 XP, Crafting 400 XP, 150 Shards"
+"Acht Eimer Harz! Das gibt Pech bis zum Frühjahr.": "Eight buckets of resin! That's pitch until spring."
 }
