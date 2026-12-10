@@ -744,3 +744,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Waldlande** (Nutzer 10.12.): Die Mittelregion (Waldmark, Osthof, Weidenhain, Rabenmoor, Graufurt) heißt jetzt **„Waldlande“** (bisher Grenzland). Die Regionsgrenzen hat der Nutzer auf der Weltkarte eingezeichnet.
   - Die Waldlande werden JETZT neu geordnet: Häuserreihen an Straßen, Marktplatz, Wege gebündelt, einheitlich im Holzstil. Holzvarianten von Rathaus, Kapelle, Bank und Salon baut Figuren.
   - Schutz für Etappe 1: Was bis 12.12., 18:00 nicht grün gemergt ist, wartet bis nach dem 14.12.
+- **Brunnwald** (Nutzer 10.12.): neues Dorf in der Westmark (Waldlande, ca. 6292|6525), 10 Holzhäuser mit Brunnenplatz. Bewohner und ein kleiner Laden folgen nach dem 14.12. (Quests, Figuren).
