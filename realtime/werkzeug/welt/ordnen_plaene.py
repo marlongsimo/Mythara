@@ -221,4 +221,13 @@ PLAENE = {
           {'id': 'sdh_schuppen', 'objekt': 'wueste_schuppen_01', 'x': 455.5, 'y': 161}, {'id': 'sdh_brunnen', 'objekt': 'dorf_brunnen_01', 'x': 446, 'y': 166.5}],
   'wege': [(437, 162, 458, 163, 'e'), (443, 29, 444, 161, 'e')],
  },
+ # Hügelgrund (Hochlande): Hauptstraße, Platz, Bank und Gasthaus bleiben; Nordseite als Reihe an einer Gasse, der Hof im Nordosten in Reihe, Südreihe bekommt ihre Gasse.
+ 'huegelgrund': {
+  'region': 'fl_186_169', 'wege_nur_auf': '.,vgtTSekp', 'schwelle': 'e',
+  'wege_weg': [(236, 373, 251, 396, 'e', '.', []), (216, 353, 242, 372, 'e', 'T', [])],
+  'haeuser': {'fwf_steinhaus_34': (193.5, 385), 'fwf_haus_holz_35': (203.5, 385), 'fwf_kate_36': (213, 385), 'fwf_haus_holz_37': (222.5, 385),
+              'ko_132_1': (222.5, 370), 'ko_132_2': (230, 370), 'ko_132_0': (236, 370)},
+  'neu': [],
+  'wege': [(189, 386, 254, 387, 'e'), (240, 371, 241, 396, 'e'), (217, 371, 241, 372, 'e')],
+ },
 }
