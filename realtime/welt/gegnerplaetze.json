@@ -19128,8 +19128,8 @@
    "id": "gp_fl_216_198_1273",
    "region": "fl_216_198",
    "land": "Die Glutsande",
-   "x": 6944.5,
-   "y": 6520.5,
+   "x": 6942.5,
+   "y": 6521.5,
    "gegner": [
     "klippenadler"
    ],
@@ -28098,8 +28098,8 @@
    "id": "gp_fl_216_211_1871",
    "region": "fl_216_211",
    "land": "Die Glutsande",
-   "x": 7380.5,
-   "y": 7097.5,
+   "x": 7382.5,
+   "y": 7099.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -44763,8 +44763,8 @@
    "id": "gp_fl_216_198_2985",
    "region": "fl_216_198",
    "land": "Die Glutsande",
-   "x": 6968.5,
-   "y": 6517.5,
+   "x": 6975.5,
+   "y": 6520.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -55074,8 +55074,8 @@
    "grund": "Ort Schrein am Bitterborn"
   },
   {
-   "x": 7368.0,
-   "y": 7084.0,
+   "x": 7372.0,
+   "y": 7085.0,
    "r": 16,
    "grund": "Ort Flusshütte"
   },
@@ -55170,8 +55170,8 @@
    "grund": "Ort Durstrast"
   },
   {
-   "x": 7140.0,
-   "y": 7018.0,
+   "x": 7145.0,
+   "y": 7027.0,
    "r": 18,
    "grund": "Gehöft Wüster Hof"
   },
@@ -55302,14 +55302,14 @@
    "grund": "Ort Glutwacht"
   },
   {
-   "x": 6954.0,
-   "y": 6505.0,
+   "x": 6959.0,
+   "y": 6514.0,
    "r": 16,
    "grund": "Ort Glutkate"
   },
   {
-   "x": 7239.0,
-   "y": 6514.0,
+   "x": 7241.0,
+   "y": 6516.0,
    "r": 16,
    "grund": "Ort Glutruh"
   },

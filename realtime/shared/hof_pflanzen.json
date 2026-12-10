@@ -126,5 +126,21 @@
  {"id": "hanf_lerchenhof_5", "art": "hanf", "x": 6256.5, "y": 6567.5},
  {"id": "hanf_lerchenhof_6", "art": "hanf", "x": 6258.5, "y": 6567.5},
  {"id": "hanf_lerchenhof_7", "art": "hanf", "x": 6260.5, "y": 6567.5},
- {"id": "hanf_lerchenhof_8", "art": "hanf", "x": 6262.5, "y": 6567.5}
+ {"id": "hanf_lerchenhof_8", "art": "hanf", "x": 6262.5, "y": 6567.5},
+ {"id": "flachs_letzter_hof_1", "art": "flachs", "x": 7039.5, "y": 6989.5},
+ {"id": "flachs_letzter_hof_2", "art": "flachs", "x": 7041.5, "y": 6989.5},
+ {"id": "flachs_letzter_hof_3", "art": "flachs", "x": 7043.5, "y": 6989.5},
+ {"id": "flachs_letzter_hof_4", "art": "flachs", "x": 7045.5, "y": 6989.5},
+ {"id": "flachs_letzter_hof_5", "art": "flachs", "x": 7039.5, "y": 6992.5},
+ {"id": "flachs_letzter_hof_6", "art": "flachs", "x": 7041.5, "y": 6992.5},
+ {"id": "flachs_letzter_hof_7", "art": "flachs", "x": 7043.5, "y": 6992.5},
+ {"id": "flachs_letzter_hof_8", "art": "flachs", "x": 7045.5, "y": 6992.5},
+ {"id": "hanf_wuester_hof_1", "art": "hanf", "x": 7141.5, "y": 7034.5},
+ {"id": "hanf_wuester_hof_2", "art": "hanf", "x": 7143.5, "y": 7034.5},
+ {"id": "hanf_wuester_hof_3", "art": "hanf", "x": 7145.5, "y": 7034.5},
+ {"id": "hanf_wuester_hof_4", "art": "hanf", "x": 7147.5, "y": 7034.5},
+ {"id": "hanf_wuester_hof_5", "art": "hanf", "x": 7141.5, "y": 7037.5},
+ {"id": "hanf_wuester_hof_6", "art": "hanf", "x": 7143.5, "y": 7037.5},
+ {"id": "hanf_wuester_hof_7", "art": "hanf", "x": 7145.5, "y": 7037.5},
+ {"id": "hanf_wuester_hof_8", "art": "hanf", "x": 7147.5, "y": 7037.5}
 ]
