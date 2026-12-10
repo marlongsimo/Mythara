@@ -15,9 +15,9 @@ var welt: Dictionary
 var licht: DirectionalLight3D
 var rig: Node3D
 var kamera: Camera3D
-var yaw := 0.4
-var pitch := 52.0
-var dist := 17.0
+var yaw := 0.0
+var pitch := 54.4
+var dist := 24.0
 
 var held: Dictionary          # {wurzel, ap, anim, ziel, hat_ziel}
 var gegner: Array = []
@@ -44,10 +44,7 @@ func _ready() -> void:
 	rng.seed = 4711
 	welt = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt.json"))
 	_umgebung_bauen()
-	_boden_bauen()
-	_glb_instanzen_bauen()
-	_props_bauen()
-	_gebaeude_bauen()
+	(load("res://skripte/szene.gd").new() as RefCounted).laden(self, Vector3(-6400, 0, -6400))
 	_held_bauen()
 	_kamera_bauen()
 	_oberflaeche_bauen()
@@ -61,70 +58,50 @@ func _ready() -> void:
 
 # ───────────────────────── Licht und Umgebung ─────────────────────────
 func _umgebung_bauen() -> void:
+	# Live (welt3d.ts): Sonne #ffdcae 2.9, Himmel #c6dcff / Boden #5a4a30 1.1, ACES 1.12, Nebel #b9cfe0 60..150, Kamera 42 Grad
+	# Helligkeit per Pixelvergleich mit dem Live-Bild abgeglichen (Boden, Pflaster, Weg)
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("c6dcff")
+	env.background_color = Color("b9cfe0")
+	var sky := Sky.new()
+	var sm := ProceduralSkyMaterial.new()
+	var mitte := Color("c6dcff").lerp(Color("5a4a30"), 0.5)
+	sm.sky_top_color = Color("c6dcff")
+	sm.sky_horizon_color = mitte
+	sm.ground_horizon_color = mitte
+	sm.ground_bottom_color = Color("5a4a30")
+	sky.sky_material = sm
+	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("c6dcff").lerp(Color("5a4a30"), 0.45)
-	env.ambient_light_energy = 0.8
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.ambient_light_color = Color("c6dcff").lerp(Color("5a4a30"), 0.1)
+	env.ambient_light_energy = 3.5   # abgeglichen auf das Live-Bild (Pixelvergleich)
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC   # Godots ACES sättigt dunkle Töne stärker als three.js
 	env.tonemap_exposure = 1.0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("tm="): env.tonemap_mode = int(a.substr(3))
+		if a.begins_with("ex="): env.tonemap_exposure = float(a.substr(3))
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_light_color = Color("b9cfe0")
+	env.fog_depth_begin = 60.0
+	env.fog_depth_end = 150.0
+	env.fog_depth_curve = 1.0
+	env.fog_density = 1.0
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
 	licht = DirectionalLight3D.new()
 	licht.light_color = Color("ffdcae")
-	licht.light_energy = 1.05
-	licht.rotation_degrees = Vector3(-52, 35, 0)
+	licht.light_energy = 2.7
 	licht.shadow_enabled = false
 	licht.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	licht.directional_shadow_max_distance = 48.0
-	licht.shadow_bias = 0.08
+	licht.directional_shadow_max_distance = 76.0
+	licht.shadow_bias = 0.05
+	licht.basis = Basis.looking_at(Vector3(30, -55, -22).normalized())   # Live: Licht bei Ziel + (-30, 55, 22)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("sun="): licht.light_energy = float(a.substr(4))
+		if a.begins_with("amb="): env.ambient_light_energy = float(a.substr(4))
 	add_child(licht)
-
-# ───────────────────────── Gelände ─────────────────────────
-func _boden_bauen() -> void:
-	var b: float = welt["b"]
-	var h: float = welt["h"]
-	var tex: Texture2D = load("res://daten/boden.png")
-	var m := StandardMaterial3D.new()
-	m.albedo_texture = tex
-	m.albedo_color = Color(0.86, 0.86, 0.86)
-	m.roughness = 1.0
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	var nb := int(b) + 1
-	var nh := int(h) + 1
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for zi in nh:
-		for xi in nb:
-			st.set_uv(Vector2(float(xi) / b, float(zi) / h))
-			st.add_vertex(Vector3(xi, float(welt["hoehe"][zi * nb + xi]), zi))
-	for zi in nh - 1:
-		for xi in nb - 1:
-			var i0 := zi * nb + xi
-			st.add_index(i0)
-			st.add_index(i0 + 1)
-			st.add_index(i0 + nb)
-			st.add_index(i0 + 1)
-			st.add_index(i0 + nb + 1)
-			st.add_index(i0 + nb)
-	st.generate_normals()
-	var mi := MeshInstance3D.new()
-	mi.mesh = st.commit()
-	mi.material_override = m
-	add_child(mi)
-	# Weites Land rundherum, in der Farbe des Waldbodens
-	var m2 := StandardMaterial3D.new()
-	m2.albedo_color = Color("46602f")
-	m2.roughness = 1.0
-	var pm2 := PlaneMesh.new()
-	pm2.size = Vector2(600, 600)
-	var mi2 := MeshInstance3D.new()
-	mi2.mesh = pm2
-	mi2.material_override = m2
-	mi2.position = Vector3(b / 2.0, -0.02, h / 2.0)
-	add_child(mi2)
 
 func _h(x: float, z: float) -> float:
 	var nb := int(welt["b"]) + 1
@@ -162,194 +139,6 @@ func _aabb_von(teile: Array) -> AABB:
 		else:
 			r = r.merge(bb)
 	return r
-
-func _glb_instanzen_bauen() -> void:
-	for pfad in welt["glb"].keys():
-		var res := "res://modelle/" + String(pfad).replace("img/objekte3d/", "")
-		var ps: PackedScene = load(res)
-		if ps == null:
-			push_warning("glb fehlt: " + res)
-			continue
-		var inst := ps.instantiate()
-		var teile: Array = []
-		_meshes_sammeln(inst, Transform3D.IDENTITY, teile)
-		var bb := _aabb_von(teile)
-		inst.free()
-		var sk: float = float(welt["glb"][pfad]["massstab"])   # wie im Live-Client: Bibliothek x Platzierung, Unterkante auf 0
-		var orte: Array = welt["glb"][pfad]["items"]
-		for p in teile:
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = p[0]
-			mm.instance_count = orte.size()
-			for i in orte.size():
-				var o: Array = orte[i]
-				var s: float = float(o[2]) * sk
-				var bas := Basis(Vector3.UP, -deg_to_rad(float(o[3]))).scaled(Vector3(s * (-1.0 if int(o[4]) == 1 else 1.0), s, s))
-				var tr := Transform3D(bas, Vector3(o[0], _h(o[0], o[1]), o[1]))
-				mm.set_instance_transform(i, tr * Transform3D(Basis(), Vector3(0, -bb.position.y, 0)) * (p[1] as Transform3D))
-			var mmi := MultiMeshInstance3D.new()
-			mmi.multimesh = mm
-			add_child(mmi)
-
-# ───────────────────────── Kleinteile (Platzhalter-Quader) ─────────────────────────
-func _props_bauen() -> void:
-	for id in welt["props"].keys():
-		var d: Dictionary = welt["props"][id]
-		var bm := BoxMesh.new()
-		bm.size = Vector3(d["w"], d["h"], d["d"])
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(String(d["farbe"]))
-		mat.roughness = 0.9
-		bm.material = mat
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = bm
-		var items: Array = d["items"]
-		mm.instance_count = items.size()
-		for i in items.size():
-			var o: Array = items[i]
-			var bas := Basis(Vector3.UP, -deg_to_rad(float(o[3])))
-			mm.set_instance_transform(i, Transform3D(bas, Vector3(o[0], _h(o[0], o[1]) + float(d["h"]) / 2.0, o[1])))
-		var mmi := MultiMeshInstance3D.new()
-		mmi.multimesh = mm
-		add_child(mmi)
-
-# ───────────────────────── Gebäude aus den Bauplänen (Quader + Dach) ─────────────────────────
-const WAND := {"bretter": "8a6a42", "fachwerk": "d2c3a4", "stein": "8d8a84", "blockbohlen": "7a5638", "putz": "d9cdb4", "quader": "9a968e"}
-const DACH := {"ziegel": "9a4a32", "schindel": "6b4a2c", "stroh": "c8a850", "schiefer": "55606a"}
-
-func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
-	st.set_color(col)
-	for v in [a, c, b, a, d, c]:
-		st.add_vertex(v)
-
-func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col: Color) -> void:
-	st.set_color(col)
-	for v in [a, c, b]:
-		st.add_vertex(v)
-
-func _gebaeude_bauen() -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for g in welt["gebaeude"]:
-		var s := float(g["s"])
-		var ox := float(g["x"])
-		var oz := float(g["y"])
-		var fy := 0.0
-		for q in [[-3, 0], [3, 0], [-3, -4], [3, -4], [0, 0]]:
-			fy = maxf(fy, _h(ox + q[0], oz + q[1]))
-		for k in g["koerper"]:
-			var x0 := ox + float(k["x"]) * s
-			var x1 := x0 + float(k["b"]) * s
-			var z1 := oz - float(k.get("d", 0)) * s
-			var z0 := z1 - float(k["t"]) * s
-			var hh := float(k["h"]) * s + fy
-			var wc := Color(String(WAND.get(k.get("wand", "bretter"), "8a6a42")))
-			# Wände (von außen gesehen gegen den Uhrzeigersinn)
-			var sy := fy - 2.5
-			_quad(st, Vector3(x0, sy, z1), Vector3(x1, sy, z1), Vector3(x1, hh, z1), Vector3(x0, hh, z1), wc)           # Süd
-			_quad(st, Vector3(x1, sy, z0), Vector3(x0, sy, z0), Vector3(x0, hh, z0), Vector3(x1, hh, z0), wc * 0.85)    # Nord
-			_quad(st, Vector3(x1, sy, z1), Vector3(x1, sy, z0), Vector3(x1, hh, z0), Vector3(x1, hh, z1), wc * 0.92)    # Ost
-			_quad(st, Vector3(x0, sy, z0), Vector3(x0, sy, z1), Vector3(x0, hh, z1), Vector3(x0, hh, z0), wc * 0.92)    # West
-			_dach(st, k.get("dach", null), x0, x1, z0, z1, hh, s)
-		# Türen und Fenster (aus dem Bauplan)
-		var k0: Dictionary = g["koerper"][0]
-		var zs := oz - float(k0.get("d", 0)) * s
-		for t in g.get("tueren", []):
-			var tx := ox + float(t["x"]) * s
-			var tb := float(t["b"]) * s
-			_quad(st, Vector3(tx, fy, zs + 0.03), Vector3(tx + tb, fy, zs + 0.03), Vector3(tx + tb, fy + float(t["h"]) * s, zs + 0.03), Vector3(tx, fy + float(t["h"]) * s, zs + 0.03), Color("3a2614"))
-		var kx0 := ox + float(k0["x"]) * s
-		var kx1 := kx0 + float(k0["b"]) * s
-		var kz1 := zs
-		var kz0 := zs - float(k0["t"]) * s
-		for f in g.get("fenster", []):
-			var fb := float(f["b"]) * s
-			var fh := float(f["h"]) * s
-			var fz := fy + float(f["z"]) * s
-			var wand := String(f["wand"])
-			var gc := Color("33404c")
-			if wand == "sued" or wand == "nord":
-				var cx := ox + float(f.get("x", 0)) * s
-				var zz := (kz1 + 0.03) if wand == "sued" else (kz0 - 0.03)
-				_quad(st, Vector3(cx - fb / 2, fz, zz), Vector3(cx + fb / 2, fz, zz), Vector3(cx + fb / 2, fz + fh, zz), Vector3(cx - fb / 2, fz + fh, zz), gc)
-			else:
-				var cz := kz1 - float(f.get("d", 0)) * s
-				var xx := (kx1 + 0.03) if wand == "ost" else (kx0 - 0.03)
-				_quad(st, Vector3(xx, fz, cz - fb / 2), Vector3(xx, fz, cz + fb / 2), Vector3(xx, fz + fh, cz + fb / 2), Vector3(xx, fz + fh, cz - fb / 2), gc)
-	st.generate_normals()
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 0.95
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	st.set_material(mat)
-	var mi := MeshInstance3D.new()
-	mi.mesh = st.commit()
-	add_child(mi)
-
-func _dach(st: SurfaceTool, d, x0: float, x1: float, z0: float, z1: float, hh: float, s: float) -> void:
-	if d == null:
-		return
-	var u := float(d.get("ueber", 0.3)) * s
-	var dc := Color(String(DACH.get(d.get("deckung", "schindel"), "6b4a2c")))
-	var ax0 := x0 - u
-	var ax1 := x1 + u
-	var az0 := z0 - u
-	var az1 := z1 + u
-	var hr := hh + float(d.get("hoehe", 1.5)) * s
-	var xc := (ax0 + ax1) / 2.0
-	var zc := (az0 + az1) / 2.0
-	var form := String(d.get("form", "sattel"))
-	var first_x := String(d.get("first", "x")) == "x"
-	if form == "pult":
-		_quad(st, Vector3(ax0, hh, az1), Vector3(ax1, hh, az1), Vector3(ax1, hr, az0), Vector3(ax0, hr, az0), dc)
-		_tri(st, Vector3(ax1, hh, az1), Vector3(ax1, hh, az0), Vector3(ax1, hr, az0), dc * 0.85)
-		_tri(st, Vector3(ax0, hh, az0), Vector3(ax0, hh, az1), Vector3(ax0, hr, az0), dc * 0.85)
-		return
-	if form == "zelt":
-		var top := Vector3(xc, hr, zc)
-		_tri(st, Vector3(ax0, hh, az1), Vector3(ax1, hh, az1), top, dc)
-		_tri(st, Vector3(ax1, hh, az0), Vector3(ax0, hh, az0), top, dc * 0.85)
-		_tri(st, Vector3(ax1, hh, az1), Vector3(ax1, hh, az0), top, dc * 0.92)
-		_tri(st, Vector3(ax0, hh, az0), Vector3(ax0, hh, az1), top, dc * 0.92)
-		return
-	if form == "walm":
-		var kurz := minf(ax1 - ax0, az1 - az0) / 4.0
-		var r0: Vector3
-		var r1: Vector3
-		if first_x:
-			r0 = Vector3(ax0 + kurz, hr, zc)
-			r1 = Vector3(ax1 - kurz, hr, zc)
-		else:
-			r0 = Vector3(xc, hr, az0 + kurz)
-			r1 = Vector3(xc, hr, az1 - kurz)
-		var sw := Vector3(ax0, hh, az1)
-		var se := Vector3(ax1, hh, az1)
-		var ne := Vector3(ax1, hh, az0)
-		var nw := Vector3(ax0, hh, az0)
-		if first_x:
-			_quad(st, sw, se, r1, r0, dc)
-			_quad(st, ne, nw, r0, r1, dc * 0.85)
-			_tri(st, se, ne, r1, dc * 0.92)
-			_tri(st, nw, sw, r0, dc * 0.92)
-		else:
-			_quad(st, se, ne, r1, r0, dc * 0.92)
-			_quad(st, nw, sw, r0, r1, dc * 0.92)
-			_tri(st, sw, se, r1, dc)
-			_tri(st, ne, nw, r0, dc * 0.85)
-		return
-	# Sattel
-	if first_x:
-		_quad(st, Vector3(ax0, hh, az1), Vector3(ax1, hh, az1), Vector3(ax1, hr, zc), Vector3(ax0, hr, zc), dc)
-		_quad(st, Vector3(ax1, hh, az0), Vector3(ax0, hh, az0), Vector3(ax0, hr, zc), Vector3(ax1, hr, zc), dc * 0.85)
-		_tri(st, Vector3(ax1, hh, az1), Vector3(ax1, hh, az0), Vector3(ax1, hr, zc), dc * 0.9)
-		_tri(st, Vector3(ax0, hh, az0), Vector3(ax0, hh, az1), Vector3(ax0, hr, zc), dc * 0.9)
-	else:
-		_quad(st, Vector3(ax1, hh, az1), Vector3(ax1, hh, az0), Vector3(xc, hr, az0), Vector3(xc, hr, az1), dc * 0.92)
-		_quad(st, Vector3(ax0, hh, az0), Vector3(ax0, hh, az1), Vector3(xc, hr, az1), Vector3(xc, hr, az0), dc * 0.8)
-		_tri(st, Vector3(ax0, hh, az1), Vector3(ax1, hh, az1), Vector3(xc, hr, az1), dc)
-		_tri(st, Vector3(ax1, hh, az0), Vector3(ax0, hh, az0), Vector3(xc, hr, az0), dc * 0.85)
 
 # ───────────────────────── Figuren ─────────────────────────
 func _ap_finden(n: Node) -> AnimationPlayer:
@@ -481,9 +270,9 @@ func _kamera_bauen() -> void:
 	rig = Node3D.new()
 	add_child(rig)
 	kamera = Camera3D.new()
-	kamera.fov = 45.0
+	kamera.fov = 42.0
 	kamera.near = 0.5
-	kamera.far = 220.0
+	kamera.far = 600.0
 	rig.add_child(kamera)
 	_kamera_setzen()
 
