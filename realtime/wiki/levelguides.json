@@ -122,7 +122,7 @@
         },
         {
           "von": 65,
-          "bis": 99,
+          "bis": 100,
           "methode": "Weltenbaum-Setzlinge und Kernbäume",
           "g": "stamm_weltenbaum",
           "ort": {
@@ -262,7 +262,7 @@
         },
         {
           "von": 65,
-          "bis": 99,
+          "bis": 100,
           "methode": "Ureisen abbauen",
           "g": "erz_ureisen",
           "ort": {
@@ -419,7 +419,7 @@
         },
         {
           "von": 70,
-          "bis": 99,
+          "bis": 100,
           "methode": "Silberbarsche angeln",
           "g": "fisch_silberbarsch_roh",
           "ort": {
@@ -499,7 +499,7 @@
         },
         {
           "von": 65,
-          "bis": 99,
+          "bis": 100,
           "methode": "Splitterlichter fangen",
           "g": "seelenlicht",
           "ort": {
@@ -607,7 +607,7 @@
         },
         {
           "von": 70,
-          "bis": 99,
+          "bis": 100,
           "methode": "Mondsalbei pflücken",
           "g": "mondsalbei",
           "ort": {
@@ -734,7 +734,7 @@
         },
         {
           "von": 65,
-          "bis": 99,
+          "bis": 100,
           "methode": "Eidschwert (mythisch) schmieden",
           "g": "barren_ureisen",
           "ort": {
@@ -838,7 +838,7 @@
       "abschnitte": [
         {
           "von": 65,
-          "bis": 99,
+          "bis": 100,
           "methode": "Weltenstoff weben",
           "g": "garn",
           "ort": {
@@ -964,7 +964,7 @@
         },
         {
           "von": 65,
-          "bis": 99,
+          "bis": 100,
           "methode": "Glutwelse braten",
           "g": "fisch_glutwels_roh",
           "ort": {
