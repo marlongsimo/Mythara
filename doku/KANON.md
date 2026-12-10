@@ -55,7 +55,7 @@ Zuletzt aktualisiert: 26.11.2026.
   **Nebenwirkungen nur bei den ganz starken Tränken der hohen Stufen.** Niedrige Tränke haben keine Nebenwirkungen, dafür eine deutlich schwächere Wirkung.
   *(26.11.; ersetzt die Abschnitte „Rezepte entdecken“ und „Nebenwirkungen“ in `doku/quests/4-berufe.pdf`)*
 - **Angelrute:** nur **eine** Angelrute, **ohne Stufen** (wie der Hammer beim Schmieden). Die Fangchance hängt nur vom Fischen-Level ab. Keine „Lamberts Rute“. Die Reuse bleibt ein eigenes Gerät. *(26.11.)*
-- **Rabenküken** (Begleiter, Beute des Obersten Rabenpriesters 1/2000): eine **Mini-Version des Obersten Rabenpriesters**. *(26.11., über den Figuren-Chat)*
+- **Raveolo** (früher „Rabenküken“) (Begleiter, Beute des Obersten Rabenpriesters 1/2000): eine **Mini-Version des Obersten Rabenpriesters**. *(26.11., über den Figuren-Chat)*
 - **Lage des Grenzlands auf dem Festland:** fix (kann sich später noch ändern). *(26.11.)*
 - **Supabase:** Migrationen 048 und 049 sind eingespielt. *(26.11.)*
 - **Essen** (Stand heute): Brot heilt 4, nicht stapelbar, 1,5 s zwischen zwei Bissen, auch im Kampf. Gerichte mit Wirkung kommen mit Kochen (Phase 3b). *(26.11., Erklärung, keine Änderung)*
@@ -196,7 +196,7 @@ Zuletzt aktualisiert: 26.11.2026.
   - Der Verteilungsvorschlag gilt. Wachtstahl wertet die Eisenwacht-Rüstung auf, der Federköder wird ein zweiter Köder für Hering, Klippenbarsch und Seeaal.
   - Neues Kochrezept „Scherenragout“ (Kessel, Stufe 55, Krebsschere + Wolfsfleisch).
   - Kein Gift, die Giftdrüse bleibt vorerst ungenutzt.
-  - **Rabenküken = Pet des Splitterbindens**, nur beim Obersten Rabenpriester (1:2000).
+  - **Raveolo (früher Rabenküken) = Pet des Splitterbindens**, nur beim Obersten Rabenpriester (1:2000).
   - **Interne Werte** für Rohstoffe ohne Ladenwert (für die Tod-Regel): Wert ≈ 2 × Berufsstufe, Barren und Leder doppelt so viel wie ihr Rohstoff.
 
 - **Skilling-Orte ausdünnen – Plan freigegeben** (28.11., A5): Welts Plan (Karte `realtime/welt/plaene/skilling_ausduennen.png`, cf645c3e) gilt. Von 343 Arbeitsstellen bleiben 189 (55 %), 28 Quest-Stellen bleiben fest. Anfängerstellen bleiben nahe an den Orten, hohe Stufen bevorzugt abseits, je Art gibt es einen Mindestabstand, und jedes Land behält jede Art mindestens einmal.
@@ -727,3 +727,7 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
   - Ein fehlender englischer Text blockiert keinen Merge; bis zum Nachtlauf erscheint der deutsche.
 - **Stil-Leitfaden** (Nutzer 09.12.): Figuren erstellt einen Leitfaden für einen einheitlichen, wiedererkennbaren Look (Bestandsaufnahme, Paletten, Proportionen, Budgets, Regeln für Meshy, Angleich-Liste, Vorher/Nachher). Nach der Freigabe gilt er für alle neuen Modelle. Das Angleichen bestehender Modelle wird ein eigener Auftrag.
 - **Stil-Leitfaden freigegeben** (Nutzer 09.12.): doku/stil/STILLEITFADEN.md (#347) mit „warmer, handgemachter Low-Poly-Fantasy“, facettiert, gemalt, gedeckten Erdtönen; Leuchten nur für Magie. Er gilt für alle neuen Modelle. Angleichen zuerst bei den 17 hochpoligen NPCs, danach bei den Comic-Flachmodellen. Meshy erzeugt nur die Form (T2 ohne Textur), die Farbe kommt aus der Palette. Meshy-Zugang über Figuren: Schlüssel nie in Dateien oder Chats, Kostenlimit im Meshy-Konto, jedes Modell nur nach Freigabe des Nutzers.
+- **Entscheidungen 10.12. (Nutzer, über Figuren):**
+  1. Der Splitterfuchs (Gründer-Pet) bleibt türkis, als bewusste Ausnahme vom Leitfaden.
+  2. Der Knochenfürst wird gelöscht (Gegnereintrag, alte Riss-Karte, Test).
+  3. Das Pet „Rabenküken“ heißt künftig **„Raveolo“**. Nur der Anzeigename ändert sich; id rabenkueken und Dateien bleiben, damit Spielstände passen.
