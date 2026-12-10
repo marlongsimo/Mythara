@@ -12,7 +12,7 @@ ARTEN = {
  'feldhase': dict(hoehe=0.50, tod_dz=-0.23, bew=['ruhe', 'gehen', 'laufen', 'angriff', 'treffer', 'tod'], hoppeln=True,
      farben={'fell': ['#8a6a48', '#7e6040', '#967452'], 'ruecken': ['#6a5038', '#5e4632', '#765a40'], 'bauch': ['#cfc2a4', '#c2b596', '#dacdb0'], 'ohr': ['#3a2e26', '#2e2620', '#46382e'], 'pfote': ['#5a4634', '#4e3c2c', '#66503c']},
      zonen=lambda c, n, f, hz: 'ohr' if hz > 0.88 else ('pfote' if hz < 0.06 else ('bauch' if (n.z < -0.3 or (f > 0.7 and n.y < -0.3 and hz < 0.6)) else ('ruecken' if n.z > 0.55 else 'fell')))),
- 'fuchs': dict(hoehe=0.58, sprung_bein=0.5, tod_dz=-0.21, bew=['ruhe', 'gehen', 'laufen', 'angriff', 'treffer', 'tod'],
+ 'fuchs': dict(hoehe=0.58, sprung_bein=0.45, amp=0.7, glatt=4, tod_dz=-0.21, bew=['ruhe', 'gehen', 'laufen', 'angriff', 'treffer', 'tod'],
      farben={'fell': ['#a65a2a', '#9a5226', '#b26430'], 'ruecken': ['#8a4a24', '#7e4220', '#96522a'], 'hell': ['#d8d0bc', '#ccc3ae', '#e2dac8'], 'bein': ['#2e2622', '#26201c', '#3a302a'], 'nase': ['#1e1a18', '#181514', '#26201d']},
      zonen=lambda c, n, f, hz: 'nase' if f > 0.97 else ('hell' if f < 0.06 else ('bein' if hz < 0.3 else ('hell' if (n.z < -0.3 or (f > 0.72 and n.z < 0.0 and hz < 0.75)) else ('ruecken' if n.z > 0.55 else 'fell'))))),
  'wildschwein': dict(hoehe=0.86, tod_dz=-0.32, bew=['ruhe', 'gehen', 'laufen', 'angriff', 'treffer', 'tod'], stoss=True,
@@ -118,6 +118,11 @@ def gewichte(p):
 for n, *_ in KN: o.vertex_groups.new(name=n)
 for v in me.vertices:
     for n, w in gewichte(v.co): o.vertex_groups[n].add([v.index], w, 'REPLACE')
+if P_.get('glatt'):   # Gewichte glätten (Übergänge Bein/Brust weicher), dann je Punkt höchstens 3 Knochen
+    bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.mode_set(mode='WEIGHT_PAINT')
+    bpy.ops.object.vertex_group_smooth(group_select_mode='ALL', factor=0.5, repeat=P_['glatt'])
+    bpy.ops.object.vertex_group_limit_total(group_select_mode='ALL', limit=3); bpy.ops.object.vertex_group_normalize_all(lock_active=False)
+    bpy.ops.object.mode_set(mode='OBJECT')
 o.parent = arm; md = o.modifiers.new('skelett', 'ARMATURE'); md.object = arm
 # ---------------- Bewegungen ----------------
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
@@ -155,12 +160,12 @@ def gehen(u):
     p = 2 * math.pi * u; s = math.sin(2 * p)
     schieb('wurzel', dz=0.01 * abs(math.cos(p))); dreh('koerper', (Y, 2 * math.sin(p)), (X, 1.2 * s)); dreh('hals', (X, -2 * s)); dreh('kopf', (Z, -3 * math.sin(p))); schwanz(z=10 * math.sin(p))
     if P_.get('hoppeln'): schieb('wurzel', dz=0.03 * max(0, math.sin(p))); hoppel(p, 18)
-    else: gang(p, w=20, hub=30)
+    else: gang(p, w=20 * P_.get('amp', 1), hub=30 * P_.get('amp', 1))
 def laufen(u):
     p = 2 * math.pi * u; s = math.sin(p)
     schieb('wurzel', dz=0.03 * max(0, math.sin(p + 0.8)) - 0.01); dreh('koerper', (X, 5 * s)); dreh('hals', (X, -6 * s)); dreh('kopf', (X, -4 * s)); schwanz(x=10 + 6 * s)
     if P_.get('hoppeln'): schieb('wurzel', dz=0.07 * max(0, math.sin(p))); hoppel(p, 34)
-    else: gang(p, w=32, hub=44, galopp=True)
+    else: gang(p, w=32 * P_.get('amp', 1), hub=44 * P_.get('amp', 1), galopp=True)
 def fressen(u):
     w = k1([(0, 0), (0.2, 1), (0.85, 1), (1, 0)], u); c = math.sin(2 * math.pi * u * 4)
     dreh('hals', (X, 40 * w)); dreh('kopf', (X, 20 * w)); dreh('kiefer', (X, 6 * w * max(0, c))); schwanz(z=6 * math.sin(2 * math.pi * u))
