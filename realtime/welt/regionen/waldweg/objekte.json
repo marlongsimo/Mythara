@@ -1328,7 +1328,7 @@
  {"id":"ko_18_0","objekt":"k_ruine_mauer","x":40,"y":191},
  {"id":"ko_20_0","objekt":"wald_meiler_01","x":207,"y":182,"spiegeln":true},
  {"id":"ko_23_0","objekt":"dorf_wachturm_01","x":119.5,"y":115},
- {"id":"ko_25_2","objekt":"weidenhain_bauernhaus_01","x":107,"y":24},
+ {"id":"ko_25_2","objekt":"weidenhain_bauernhaus_holz_01","x":107,"y":24},
  {"id":"ko_45_0","objekt":"welt_zelt_01","x":143,"y":170},
  {"id":"ko_46_0","objekt":"dorf_wachturm_01","x":171.5,"y":118},
  {"id":"ko_52_0","objekt":"wald_meiler_01","x":84,"y":155,"spiegeln":true},

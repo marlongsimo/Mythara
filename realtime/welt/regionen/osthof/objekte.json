@@ -10,7 +10,7 @@
  {"id":"zaun_26","objekt":"dorf_zaun_01","x":21,"y":23.2},
  {"id":"holzstapel_11","objekt":"dorf_holzstapel_01","x":19,"y":24.6},
  {"id":"apfel_28","objekt":"stil_apfel_01","x":56.5,"y":26.5,"s":0.95},
- {"id":"fachwerk_1","objekt":"weidenhain_fachwerk_03","x":26.5,"y":28},
+ {"id":"fachwerk_1","objekt":"weidenhain_haus_holz_03","x":26.5,"y":28},
  {"id":"scheune_holz_2","objekt":"dorf_scheune_holz_01","x":43,"y":28},
  {"id":"fass_10","objekt":"dorf_fass_01","x":20.5,"y":28.5},
  {"id":"b0066","objekt":"stil_linde_01","x":89.5,"y":28.5,"s":1,"spiegeln":true},
