@@ -112,6 +112,15 @@ STYLE["n1012b"] = {"grade": "eq=contrast=1.06:saturation=1.1,vignette=angle=0.35
 SHORTS7["n1012b"] = [("kc3", "kochen", "", 9.0, 4, "hooklg"), ("kc1", "kochen", "", 2.0, 5, "lg1"), ("kc2", "kochen", "", 5.0, 5, "lg2"), ("kc4", "kochen", "", 14.5, 5, "lg3"), ("kc5", "kochen", "", 19.0, 5, "lg4"),
                      ("kc3", "kochen", "", 9.0, 5, "lg5"), ("kc1", "kochen", "", 2.0, 5, "lg6"), ("kc2", "kochen", "", 5.0, 5, "lgtip"), ("kc6", "kochen", "", 17.5, 7, "ctaf")]
 SHORTS2.update(SHORTS7)
+# Levelguide Kochen 1–100 an fünf Feuerstellen (echte Kochbewegung, Szene kochorte; Stufen/Fische aus wiki/levelguide/kochen.html, Maximalstufe 100)
+STYLE["n1012c"] = {"grade": "eq=contrast=1.06:saturation=1.12,vignette=angle=0.35", "grain": 0, "musik": 12, "vol": 0.7}
+KOCH = [("lk1", "feuer_rabenmoor", "fisch_bachling_gebraten"), ("lk2", "feuer_ankerholm", "fisch_muehlbarsch_gebraten"), ("lk3", "feuer_moewenbucht", "fisch_moorhecht_gebraten"),
+        ("lk4", "feuer_osthang", "fisch_wels_gebraten"), ("lk5", "feuer_weidenhain", "fisch_glutwels_gebraten"), ("lk6", "feuer_weidenhain", "fisch_glutwels_gebraten")]
+SHORTS7["n1012c"] = [("lk1", "kochorte", "", 0.5, 9, [("hooklg2", 0, 5), ("lkk1", 5, 9)]), ("lk2", "kochorte", "", 0.5, 9, "lkk2"), ("lk3", "kochorte", "", 0.5, 9, "lkk3"), ("lk4", "kochorte", "", 0.5, 9, "lkk4"),
+                     ("lk5", "kochorte", "", 0.5, 9, "lkk5"), ("lk6", "kochorte", "", 5.0, 7, "ctaf")]
+SHORTS2.update(SHORTS7)
+def jobs_koch():
+    return [{"szene": "kochorte", "format": "hoch", "ui": 1, "fps": 30, "sek": 9 * B + 0.4 if i != "lk6" else 7 * B + 0.4, "auf": 1.0, "ab": 0.5 if i != "lk6" else 5.0, "extra": f"ort={o}&rezept={r}", "out": f"{OUT}/{i}-hoch"} for (i, o, r) in KOCH]
 def jobs_n():
     return [dict({"szene": sz, "format": "hoch", "ui": 1, "fps": 30, "sek": beats(nb) + 0.4, "auf": 1.0, "ab": ab, "out": f"{OUT}/{i}-hoch"}, **({"shot": sh} if sh else {})) for L in SHORTS7.values() for (i, sz, sh, ab, nb, tx) in L]
 def jobs_hoch4():
@@ -136,7 +145,7 @@ def jobs(fmt, out, n):
     return J
 if __name__ == "__main__":
     if sys.argv[1] == "jobs":
-        fmt, out, n = sys.argv[2], sys.argv[3], int(sys.argv[4]); OUT = out; J = (jobs_n() if os.environ.get("NEU") == "7" else jobs_tb2() if os.environ.get("NEU") == "6" else jobs_tb() if os.environ.get("NEU") == "5" else jobs_hoch4() if os.environ.get("NEU") == "4" else jobs_hoch2() if os.environ.get("NEU") else jobs_hoch()) if fmt == "hoch" else jobs(fmt, out, n)
+        fmt, out, n = sys.argv[2], sys.argv[3], int(sys.argv[4]); OUT = out; J = (jobs_koch() if os.environ.get("NEU") == "8" else jobs_n() if os.environ.get("NEU") == "7" else jobs_tb2() if os.environ.get("NEU") == "6" else jobs_tb() if os.environ.get("NEU") == "5" else jobs_hoch4() if os.environ.get("NEU") == "4" else jobs_hoch2() if os.environ.get("NEU") else jobs_hoch()) if fmt == "hoch" else jobs(fmt, out, n)
         J.sort(key=lambda j: -j["sek"]); buckets = [[] for _ in range(n)]; last = [0] * n
         for j in J: k = last.index(min(last)); buckets[k].append(j); last[k] += j["sek"] + 15
         for k, b in enumerate(buckets): json.dump(b, open(f"{out}/jobs{k}.json", "w"), indent=1)
