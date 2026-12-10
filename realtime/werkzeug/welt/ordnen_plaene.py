@@ -69,4 +69,39 @@ PLAENE = {
   ],
   'wege': [(5, 54, 37, 55, 'e'), (5, 63, 36, 64, 'e'), (5, 72, 34, 73, 'e'), (5, 54, 6, 73, 'e'), (18, 47, 19, 55, 'e'), (17, 56, 23, 62, 'p'), (19, 63, 20, 73, 'e')],
  },
+ # Graufurt (Julian 10.12.): Stadt in zwei Teilen beiderseits des Flusses. Westufer = Altstadt mit Burg (Reihen auf Flucht),
+ # Ostufer = neues Viertel in Holz an der Brückenstraße: drei Reihen, Brunnenplatz; der Holunderhof (ko_55) geht darin auf.
+ 'graufurt': {
+  'region': 'graufurt', 'wege_nur_auf': '.,f', 'schwelle': 'e',
+  'haeuser': {
+   'steinhaus_160': (14.5, 98), 'schmiede_163': (18, 140), 'steinhaus_165': (14.5, 165), 'steinhaus_166': (28.5, 165),
+   'ko_55_1': (88, 124), 'ko_55_0': (104, 111), 'ko_55_2': (111, 124),
+  },
+  'neu': [
+   {'id': 'ost_haus_1', 'objekt': 'dorf_haus_holz_01', 'x': 87.5, 'y': 100}, {'id': 'ost_huette_1', 'objekt': 'dorf_huette_holz_01', 'x': 94, 'y': 100},
+   {'id': 'ost_haus_2', 'objekt': 'dorf_haus_holz_03', 'x': 104.5, 'y': 100}, {'id': 'ost_huette_2', 'objekt': 'dorf_huette_holz_02', 'x': 111, 'y': 100},
+   {'id': 'ost_langhaus', 'objekt': 'dorf_haus_holz_02', 'x': 88.5, 'y': 111}, {'id': 'ost_schuppen', 'objekt': 'dorf_schuppen_holz_01', 'x': 110.5, 'y': 111},
+   {'id': 'ost_haus_3', 'objekt': 'dorf_haus_holz_01', 'x': 94.5, 'y': 124}, {'id': 'ost_huette_3', 'objekt': 'dorf_huette_holz_01', 'x': 104, 'y': 124},
+   {'id': 'ost_brunnen', 'objekt': 'dorf_brunnen_01', 'x': 97, 'y': 109.5},
+   {'id': 'ost_laterne_1', 'objekt': 'dorf_laterne_01', 'x': 93.5, 'y': 112.5}, {'id': 'ost_laterne_2', 'objekt': 'dorf_laterne_01', 'x': 100.5, 'y': 112.5},
+  ],
+  'wege': [(82, 113, 116, 115, 'e'), (84, 101, 114, 102, 'e'), (84, 125, 114, 126, 'e'), (98, 101, 99, 126, 'e'), (94, 107, 100, 112, 'p')],
+ },
+ # Zwei neue Gehöfte in Lücken der Waldlande (Julian 10.12., Kreuze auf der Wegekarte) – Holz, eine Reihe an einer Hofgasse.
+ 'hof_westried': {
+  'region': 'westried', 'wege_nur_auf': '.,f', 'schwelle': 'e', 'haeuser': {},
+  'neu': [
+   {'id': 'hw_haus', 'objekt': 'dorf_haus_holz_01', 'x': 58.5, 'y': 88}, {'id': 'hw_scheune', 'objekt': 'dorf_scheune_holz_01', 'x': 68, 'y': 88},
+   {'id': 'hw_schuppen', 'objekt': 'dorf_schuppen_holz_01', 'x': 76.5, 'y': 88}, {'id': 'hw_brunnen', 'objekt': 'dorf_brunnen_01', 'x': 63, 'y': 93.5},
+  ],
+  'wege': [(52, 89, 80, 90, 'e'), (74, 91, 75, 122, 'e'), (74, 121, 79, 122, 'e'), (78, 121, 79, 138, 'e'), (59, 137, 79, 138, 'e'), (59, 137, 60, 145, 'e')],   # Hofweg östlich um das Banditenlager (56|114) herum zur Hohen Heide
+ },
+ 'hof_graufurt_sued': {
+  'region': 'graufurt', 'wege_nur_auf': '.,f', 'schwelle': 'e', 'haeuser': {},
+  'neu': [
+   {'id': 'hs_haus', 'objekt': 'dorf_haus_holz_01', 'x': 10.5, 'y': 298}, {'id': 'hs_scheune', 'objekt': 'dorf_scheune_holz_01', 'x': 20, 'y': 298},
+   {'id': 'hs_schuppen', 'objekt': 'dorf_schuppen_holz_01', 'x': 27.5, 'y': 298}, {'id': 'hs_brunnen', 'objekt': 'dorf_brunnen_01', 'x': 15, 'y': 303.5},
+  ],
+  'wege': [(5, 299, 30, 300, 'e')],
+ },
 }

@@ -273,7 +273,7 @@
    "id": "steinhaus_160_ofen",
    "station": "backofen",
    "x": 6671.9,
-   "y": 6493.8,
+   "y": 6494.8,
    "quelle": "Bauplan graufurt_steinhaus_01 (graufurt)",
    "innen": true,
    "gebaeude": "steinhaus_160",
@@ -287,22 +287,22 @@
    ],
    "tuer": [
     6669.5,
-    6497
+    6498
    ],
    "stehplatz": [
     6669.8,
-    6495.05
+    6496.05
    ],
    "von_aussen_in_greifweite": [
     6673.05,
-    6495.95
+    6496.95
    ]
   },
   {
    "id": "schmiede_163_amboss",
    "station": "amboss",
    "x": 6675.4,
-   "y": 6535.6,
+   "y": 6537.6,
    "quelle": "Bauplan dorf_schmiede_01 (graufurt)",
    "innen": true,
    "gebaeude": "schmiede_163",
@@ -316,15 +316,15 @@
    ],
    "tuer": [
     6675.5,
-    6538
+    6540
    ],
    "stehplatz": [
     6674.8,
-    6535.55
+    6537.55
    ],
    "von_aussen_in_greifweite": [
     6674.55,
-    6538
+    6540
    ]
   },
   {
@@ -358,7 +358,7 @@
    "id": "steinhaus_166_ofen",
    "station": "backofen",
    "x": 6685.9,
-   "y": 6560.8,
+   "y": 6561.8,
    "quelle": "Bauplan graufurt_steinhaus_01 (graufurt)",
    "innen": true,
    "gebaeude": "steinhaus_166",
@@ -372,15 +372,15 @@
    ],
    "tuer": [
     6683.5,
-    6564
+    6565
    ],
    "stehplatz": [
     6683.8,
-    6562.05
+    6563.05
    ],
    "von_aussen_in_greifweite": [
     6687.05,
-    6562.95
+    6563.95
    ]
   },
   {
@@ -415,8 +415,8 @@
   {
    "id": "ko_55_0_ofen",
    "station": "backofen",
-   "x": 6757.2,
-   "y": 6506.6,
+   "x": 6758.2,
+   "y": 6507.6,
    "quelle": "Bauplan weidenhain_bauernhaus_01 (graufurt)",
    "innen": true,
    "gebaeude": "ko_55_0",
@@ -429,20 +429,20 @@
     6510
    ],
    "tuer": [
-    6759.5,
-    6510
+    6760.5,
+    6511
    ],
    "stehplatz": null,
    "von_aussen_in_greifweite": [
-    6755.85,
-    6508.75
+    6756.85,
+    6509.75
    ]
   },
   {
    "id": "ko_55_2_ofen",
    "station": "backofen",
-   "x": 6738.2,
-   "y": 6516.6,
+   "x": 6765.2,
+   "y": 6520.6,
    "quelle": "Bauplan weidenhain_bauernhaus_01 (graufurt)",
    "innen": true,
    "gebaeude": "ko_55_2",
@@ -455,13 +455,13 @@
     6520
    ],
    "tuer": [
-    6740.5,
-    6520
+    6767.5,
+    6524
    ],
    "stehplatz": null,
    "von_aussen_in_greifweite": [
-    6736.85,
-    6518.75
+    6763.85,
+    6522.75
    ]
   },
   {

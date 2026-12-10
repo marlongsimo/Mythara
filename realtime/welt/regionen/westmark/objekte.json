@@ -351,5 +351,7 @@
  {"id":"nd_schuppen","objekt":"dorf_schuppen_holz_01","x":31.5,"y":71},
  {"id":"nd_brunnen","objekt":"dorf_brunnen_01","x":20,"y":59.35},
  {"id":"nd_laterne_1","objekt":"dorf_laterne_01","x":17.5,"y":56.5},
- {"id":"nd_laterne_2","objekt":"dorf_laterne_01","x":22.5,"y":56.5}
+ {"id":"nd_laterne_2","objekt":"dorf_laterne_01","x":22.5,"y":56.5},
+ {"id":"ko_2_0","objekt":"stil_tot_01","x":50.5,"y":58.5},
+ {"id":"ko_2_2","objekt":"k_grabstein_rund","x":48.5,"y":59.5}
 ]
