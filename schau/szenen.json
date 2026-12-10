@@ -962,6 +962,18 @@
       ]
     },
     {
+      "id": "kochorte",
+      "datei": "kochorte.html",
+      "titel": "Kochen an verschiedenen Feuerstellen (Hochkant)",
+      "beschreibung": "Die Köchin läuft zum Feuer und brät zweimal (echte Kochbewegung, Garpunkt, XP). ?ort=feuer_rabenmoor|feuer_ankerholm|feuer_moewenbucht|feuer_osthang|feuer_weidenhain, ?rezept=fisch_<name>_gebraten.",
+      "dauer": 14,
+      "art": "spiel",
+      "datum": "2026-12-10",
+      "quer": "kochorte.html?auto=1&format=quer",
+      "hoch": "kochorte.html?auto=1&format=hoch",
+      "shots": []
+    },
+    {
       "id": "hauptstaedte",
       "datei": "hauptstaedte.html",
       "titel": "Die drei Hauptstädte (07.12.)",
