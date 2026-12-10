@@ -21979,6 +21979,3348 @@
    "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar · Holzvariante (Figuren 10.12.): Bauplan weidenhain_bauernhaus_holz_01; Kollision, Raum und Türen 1:1 wie weidenhain_bauernhaus_01, 2D-Bilder vorerst die des Originals"
   },
   {
+   "id": "kueste_rathaus_01",
+   "name": "Hafenrathaus",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_01/gesamt.webp",
+   "groesse": [
+    754,
+    986
+   ],
+   "anker": [
+    0.4151,
+    0.9018
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -4.5,
+      "x1": 4.5,
+      "y0": -7,
+      "y1": 0,
+      "voll": false
+     },
+     {
+      "x0": -6.5,
+      "x1": -4.5,
+      "y0": -6,
+      "y1": -4,
+      "voll": true
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -1.5,
+      "x1": 1.5,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -1.8,
+      "x1": -0.6,
+      "y0": -6.0,
+      "y1": -5.2
+     },
+     {
+      "x0": -0.6,
+      "x1": 0.6,
+      "y0": -6.0,
+      "y1": -5.2
+     },
+     {
+      "x0": 0.6,
+      "x1": 1.8,
+      "y0": -6.0,
+      "y1": -5.2
+     },
+     {
+      "x0": -0.75,
+      "x1": 0.75,
+      "y0": -5.0,
+      "y1": -4.6
+     },
+     {
+      "x0": 2.7,
+      "x1": 3.9,
+      "y0": -6.6,
+      "y1": -6.2
+     },
+     {
+      "x0": 1.7,
+      "x1": 4.1,
+      "y0": -1.6,
+      "y1": -1.0
+     },
+     {
+      "x0": -4.1,
+      "x1": -3.5,
+      "y0": -1.3,
+      "y1": -0.7
+     },
+     {
+      "x0": -4.1,
+      "x1": -3.5,
+      "y0": -2.1,
+      "y1": -1.5
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      51,
+      432
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_01/haupt_innen.webp",
+     "tiefe": -6.98,
+     "rolle": "innen",
+     "versatz": [
+      93,
+      299
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_01/haupt_seite.webp",
+     "tiefe": -6.97,
+     "rolle": "seite",
+     "versatz": [
+      523,
+      292
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_01/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      92,
+      625
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      229,
+      765
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      229,
+      712
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_01/haupt_dach.webp",
+     "tiefe": 0.4,
+     "rolle": "dach",
+     "versatz": [
+      67,
+      190
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vordach",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_01/haupt_vordach.webp",
+     "tiefe": 1.3,
+     "rolle": "vordach",
+     "versatz": [
+      206,
+      727
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "turm_seite",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_01/turm_seite.webp",
+     "tiefe": -5.97,
+     "rolle": "seite",
+     "versatz": [
+      153,
+      216
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "turm_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_01/turm_vorn.webp",
+     "tiefe": -4,
+     "rolle": "vorn",
+     "versatz": [
+      58,
+      308
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "turm_dach",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_01/turm_dach.webp",
+     "tiefe": -3.7,
+     "rolle": "dach",
+     "versatz": [
+      37,
+      132
+     ],
+     "koerper": 1
+    }
+   ],
+   "raum": [
+    {
+     "x0": -4.3,
+     "x1": 4.3,
+     "y0": -6.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0.0,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    40,
+    135,
+    664,
+    943
+   ],
+   "interaktion": {
+    "art": "lesen",
+    "dx": 0.0,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar · Küstenvariante Seefahrerstil (Figuren 10.12.): Bauplan kueste_rathaus_01; Kollision, Raum und Türen 1:1 wie waldmark_rathaus_01, 2D-Bilder vorerst die des Originals"
+  },
+  {
+   "id": "kueste_rathaus_oben_01",
+   "name": "Hafenrathaus (Obergeschoss)",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_oben_01/gesamt.webp",
+   "groesse": [
+    725,
+    799
+   ],
+   "anker": [
+    0.3928,
+    0.8786
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -4.5,
+      "x1": 4.5,
+      "y0": -7,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [],
+    "moebel": [
+     {
+      "x0": -1.3,
+      "x1": -0.1,
+      "y0": -3.8,
+      "y1": -3.0
+     },
+     {
+      "x0": -0.3,
+      "x1": 0.9,
+      "y0": -3.8,
+      "y1": -3.0
+     },
+     {
+      "x0": 0.7,
+      "x1": 1.9,
+      "y0": -3.8,
+      "y1": -3.0
+     },
+     {
+      "x0": -0.45,
+      "x1": 1.05,
+      "y0": -2.8,
+      "y1": -2.4
+     },
+     {
+      "x0": -0.45,
+      "x1": 1.05,
+      "y0": -4.4,
+      "y1": -4.0
+     },
+     {
+      "x0": -0.4,
+      "x1": 2.0,
+      "y0": -6.3,
+      "y1": -5.7
+     },
+     {
+      "x0": 2.7,
+      "x1": 3.9,
+      "y0": -6.6,
+      "y1": -6.2
+     },
+     {
+      "x0": 3.5,
+      "x1": 4.1,
+      "y0": -1.3,
+      "y1": -0.7
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_oben_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      57,
+      279
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_oben_01/haupt_innen.webp",
+     "tiefe": -6.98,
+     "rolle": "innen",
+     "versatz": [
+      64,
+      227
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_oben_01/haupt_seite.webp",
+     "tiefe": -6.97,
+     "rolle": "seite",
+     "versatz": [
+      495,
+      220
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_oben_01/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      64,
+      553
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_oben_01/haupt_dach.webp",
+     "tiefe": 0.4,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      219
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -4.3,
+     "x1": 4.3,
+     "y0": -6.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [],
+   "sichtbar": [
+    42,
+    222,
+    635,
+    710
+   ],
+   "interaktion": null,
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar · Küstenvariante Seefahrerstil (Figuren 10.12.): Bauplan kueste_rathaus_oben_01; Kollision, Raum und Türen 1:1 wie waldmark_rathaus_oben_01, 2D-Bilder vorerst die des Originals"
+  },
+  {
+   "id": "kueste_kapelle_01",
+   "name": "Seemannskapelle",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/dorf_kapelle_01/gesamt.webp",
+   "groesse": [
+    498,
+    741
+   ],
+   "anker": [
+    0.3309,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -2.0,
+      "x1": 2.0,
+      "y0": -6,
+      "y1": 0,
+      "voll": false
+     },
+     {
+      "x0": 2.0,
+      "x1": 4.0,
+      "y0": -2,
+      "y1": 0,
+      "voll": true
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -1.0,
+      "x1": 1.0,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -0.7,
+      "x1": 0.7,
+      "y0": -5.55,
+      "y1": -4.85
+     },
+     {
+      "x0": -0.75,
+      "x1": 0.75,
+      "y0": -2.4,
+      "y1": -2.0
+     },
+     {
+      "x0": -0.75,
+      "x1": 0.75,
+      "y0": -3.6,
+      "y1": -3.2
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/dorf_kapelle_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      57,
+      271
+     ]
+    },
+    {
+     "name": "schiff_innen",
+     "bild": "img/welt/gebaeude/raeumlich/dorf_kapelle_01/schiff_innen.webp",
+     "tiefe": -5.98,
+     "rolle": "innen",
+     "versatz": [
+      64,
+      218
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "schiff_seite",
+     "bild": "img/welt/gebaeude/raeumlich/dorf_kapelle_01/schiff_seite.webp",
+     "tiefe": -5.97,
+     "rolle": "seite",
+     "versatz": [
+      255,
+      211
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "schiff_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/dorf_kapelle_01/schiff_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      64,
+      381
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/dorf_kapelle_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      105,
+      530
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/dorf_kapelle_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      105,
+      496
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "schiff_dach",
+     "bild": "img/welt/gebaeude/raeumlich/dorf_kapelle_01/schiff_dach.webp",
+     "tiefe": 0.4,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      70
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "turm_seite",
+     "bild": "img/welt/gebaeude/raeumlich/dorf_kapelle_01/turm_seite.webp",
+     "tiefe": -1.97,
+     "rolle": "seite",
+     "versatz": [
+      351,
+      240
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "turm_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/dorf_kapelle_01/turm_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      256,
+      332
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "turm_dach",
+     "bild": "img/welt/gebaeude/raeumlich/dorf_kapelle_01/turm_dach.webp",
+     "tiefe": 0.3,
+     "rolle": "dach",
+     "versatz": [
+      236,
+      175
+     ],
+     "koerper": 1
+    }
+   ],
+   "raum": [
+    {
+     "x0": -1.8,
+     "x1": 1.8,
+     "y0": -5.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0.0,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    42,
+    73,
+    410,
+    653
+   ],
+   "interaktion": {
+    "art": "lesen",
+    "dx": 0.0,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar · Küstenvariante Seefahrerstil (Figuren 10.12.): Bauplan kueste_kapelle_01; Kollision, Raum und Türen 1:1 wie dorf_kapelle_01, 2D-Bilder vorerst die des Originals"
+  },
+  {
+   "id": "kueste_bank_01",
+   "name": "Hafenbank",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/waldmark_bank_01/gesamt.webp",
+   "groesse": [
+    538,
+    669
+   ],
+   "anker": [
+    0.3837,
+    0.8628
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -3,
+      "x1": 3,
+      "y0": -5,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -1.0,
+      "x1": 1.0,
+      "y": 0
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_bank_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      51,
+      250
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_bank_01/haupt_innen.webp",
+     "tiefe": -4.98,
+     "rolle": "innen",
+     "versatz": [
+      58,
+      160
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_bank_01/haupt_seite.webp",
+     "tiefe": -4.97,
+     "rolle": "seite",
+     "versatz": [
+      345,
+      153
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_bank_01/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      58,
+      389
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_bank_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      147,
+      458
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_bank_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      147,
+      424
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_bank_01/haupt_dach.webp",
+     "tiefe": 0.3,
+     "rolle": "dach",
+     "versatz": [
+      38,
+      150
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vordach",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_bank_01/haupt_vordach.webp",
+     "tiefe": 0.9,
+     "rolle": "vordach",
+     "versatz": [
+      120,
+      422
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -2.8,
+     "x1": 2.8,
+     "y0": -4.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    41,
+    153,
+    449,
+    612
+   ],
+   "interaktion": {
+    "art": "lesen",
+    "dx": 0,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar · Küstenvariante Seefahrerstil (Figuren 10.12.): Bauplan kueste_bank_01; Kollision, Raum und Türen 1:1 wie waldmark_bank_01, 2D-Bilder vorerst die des Originals"
+  },
+  {
+   "id": "kueste_salon_01",
+   "name": "Nias Salon (Küste)",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/waldmark_salon_01/gesamt.webp",
+   "groesse": [
+    549,
+    621
+   ],
+   "anker": [
+    0.3496,
+    0.8406
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -2.5,
+      "x1": 2.5,
+      "y0": -4,
+      "y1": 0,
+      "voll": false
+     },
+     {
+      "x0": 2.5,
+      "x1": 4.5,
+      "y0": -2,
+      "y1": 0,
+      "voll": true
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -1.5,
+      "x1": -0.5,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": 0.65,
+      "x1": 1.35,
+      "y0": -2.85,
+      "y1": -2.15
+     },
+     {
+      "x0": -1.9,
+      "x1": -0.7,
+      "y0": -3.6,
+      "y1": -3.2
+     },
+     {
+      "x0": -2.4,
+      "x1": -1.2,
+      "y0": -2.8,
+      "y1": -2.0
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_salon_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      61,
+      250
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_salon_01/haupt_innen.webp",
+     "tiefe": -3.98,
+     "rolle": "innen",
+     "versatz": [
+      67,
+      196
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_salon_01/haupt_seite.webp",
+     "tiefe": -3.97,
+     "rolle": "seite",
+     "versatz": [
+      306,
+      189
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_salon_01/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      57,
+      377
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_salon_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      108,
+      417
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_salon_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      108,
+      402
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_salon_01/haupt_dach.webp",
+     "tiefe": 0.45,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      96
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vordach",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_salon_01/haupt_vordach.webp",
+     "tiefe": 1.2,
+     "rolle": "vordach",
+     "versatz": [
+      89,
+      384
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "turm_seite",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_salon_01/turm_seite.webp",
+     "tiefe": -1.97,
+     "rolle": "seite",
+     "versatz": [
+      402,
+      247
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "turm_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_salon_01/turm_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      307,
+      339
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "turm_dach",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_salon_01/turm_dach.webp",
+     "tiefe": 0.3,
+     "rolle": "dach",
+     "versatz": [
+      287,
+      211
+     ],
+     "koerper": 1
+    }
+   ],
+   "raum": [
+    {
+     "x0": -2.3,
+     "x1": 2.3,
+     "y0": -3.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": -1.0,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    42,
+    99,
+    461,
+    572
+   ],
+   "interaktion": {
+    "art": "lesen",
+    "dx": -1.0,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar · Küstenvariante Seefahrerstil (Figuren 10.12.): Bauplan kueste_salon_01; Kollision, Raum und Türen 1:1 wie waldmark_salon_01, 2D-Bilder vorerst die des Originals"
+  },
+  {
+   "id": "kueste_kate_01",
+   "name": "Fischerkate",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/weidenhain_kate_01/gesamt.webp",
+   "groesse": [
+    437,
+    549
+   ],
+   "anker": [
+    0.3916,
+    0.8153
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -2.0,
+      "x1": 2.0,
+      "y0": -3,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": 0.0,
+      "x1": 1.0,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -1.5,
+      "x1": -0.5,
+      "y0": -3.4,
+      "y1": -1.4
+     },
+     {
+      "x0": 0.3,
+      "x1": 1.5,
+      "y0": -2.7,
+      "y1": -1.9
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_kate_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      64,
+      232
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_kate_01/haupt_innen.webp",
+     "tiefe": -2.98,
+     "rolle": "innen",
+     "versatz": [
+      71,
+      189
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_kate_01/haupt_seite.webp",
+     "tiefe": -2.97,
+     "rolle": "seite",
+     "versatz": [
+      261,
+      182
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_kate_01/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      70,
+      322
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_kate_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      159,
+      349
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_kate_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      159,
+      316
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_kate_01/haupt_dach.webp",
+     "tiefe": 0.5,
+     "rolle": "dach",
+     "versatz": [
+      40,
+      105
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -1.8,
+     "x1": 1.8,
+     "y0": -2.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0.5,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    43,
+    108,
+    346,
+    456
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": 0.5,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar · Küstenvariante Seefahrerstil (Figuren 10.12.): Bauplan kueste_kate_01; Kollision, Raum und Türen 1:1 wie weidenhain_kate_01, 2D-Bilder vorerst die des Originals"
+  },
+  {
+   "id": "kueste_haus_02",
+   "name": "Seemannshaus (schmal)",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_02/gesamt.webp",
+   "groesse": [
+    439,
+    660
+   ],
+   "anker": [
+    0.3754,
+    0.8527
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -2.0,
+      "x1": 2.0,
+      "y0": -4,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -1.0,
+      "x1": 0.0,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": 0.0,
+      "x1": 1.2,
+      "y0": -1.9,
+      "y1": -1.1
+     },
+     {
+      "x0": -1.5,
+      "x1": -0.5,
+      "y0": -3.6,
+      "y1": -1.6
+     },
+     {
+      "x0": 0.4,
+      "x1": 1.6,
+      "y0": -3.4,
+      "y1": -3.0
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_02/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      57,
+      280
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_02/haupt_innen.webp",
+     "tiefe": -3.98,
+     "rolle": "innen",
+     "versatz": [
+      64,
+      208
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_02/haupt_seite.webp",
+     "tiefe": -3.97,
+     "rolle": "seite",
+     "versatz": [
+      255,
+      201
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_02/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      64,
+      285
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_02/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      105,
+      460
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_02/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      105,
+      426
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_02/haupt_dach.webp",
+     "tiefe": 0.4,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      70
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -1.8,
+     "x1": 1.8,
+     "y0": -3.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": -0.5,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    42,
+    73,
+    349,
+    571
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": -0.5,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar · Küstenvariante Seefahrerstil (Figuren 10.12.): Bauplan kueste_haus_02; Kollision, Raum und Türen 1:1 wie weidenhain_fachwerk_02, 2D-Bilder vorerst die des Originals"
+  },
+  {
+   "id": "kueste_haus_03",
+   "name": "Seemannshaus mit Netzschuppen",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_03/gesamt.webp",
+   "groesse": [
+    613,
+    612
+   ],
+   "anker": [
+    0.3914,
+    0.8373
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -3.5,
+      "x1": 1.5,
+      "y0": -4,
+      "y1": 0,
+      "voll": false
+     },
+     {
+      "x0": 1.5,
+      "x1": 4.5,
+      "y0": -3,
+      "y1": 0,
+      "voll": true
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -2.5,
+      "x1": -1.5,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -2.7,
+      "x1": -1.7,
+      "y0": -3.7,
+      "y1": -2.7
+     },
+     {
+      "x0": -1.2,
+      "x1": 0.0,
+      "y0": -2.0,
+      "y1": -1.2
+     },
+     {
+      "x0": -0.2,
+      "x1": 0.8,
+      "y0": -4.0,
+      "y1": -2.0
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_03/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      61,
+      243
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_03/haupt_innen.webp",
+     "tiefe": -3.98,
+     "rolle": "innen",
+     "versatz": [
+      67,
+      191
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_03/haupt_seite.webp",
+     "tiefe": -3.97,
+     "rolle": "seite",
+     "versatz": [
+      306,
+      184
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_03/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      67,
+      373
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_03/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      108,
+      410
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_03/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      108,
+      376
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_03/haupt_dach.webp",
+     "tiefe": 0.45,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      120
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "stall_seite",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_03/stall_seite.webp",
+     "tiefe": -2.97,
+     "rolle": "seite",
+     "versatz": [
+      450,
+      230
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "stall_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_03/stall_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      307,
+      397
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "stall_dach",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_03/stall_dach.webp",
+     "tiefe": 0.3,
+     "rolle": "dach",
+     "versatz": [
+      287,
+      207
+     ],
+     "koerper": 1
+    }
+   ],
+   "raum": [
+    {
+     "x0": -3.3,
+     "x1": 1.3,
+     "y0": -3.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": -2.0,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    42,
+    123,
+    524,
+    521
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": -2.0,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar · Küstenvariante Seefahrerstil (Figuren 10.12.): Bauplan kueste_haus_03; Kollision, Raum und Türen 1:1 wie weidenhain_fachwerk_03, 2D-Bilder vorerst die des Originals"
+  },
+  {
+   "id": "kueste_kapitaenshaus_01",
+   "name": "Kapitänshaus",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/weidenhain_bauernhaus_01/gesamt.webp",
+   "groesse": [
+    542,
+    621
+   ],
+   "anker": [
+    0.3984,
+    0.8406
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -3.0,
+      "x1": 3.0,
+      "y0": -4,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": 0.0,
+      "x1": 1.0,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -2.3,
+      "x1": -1.3,
+      "y0": -3.9,
+      "y1": -2.9
+     },
+     {
+      "x0": -0.4,
+      "x1": 0.8,
+      "y0": -2.0,
+      "y1": -1.2
+     },
+     {
+      "x0": 1.7,
+      "x1": 2.7,
+      "y0": -4.1,
+      "y1": -2.1
+     },
+     {
+      "x0": -0.9,
+      "x1": 0.3,
+      "y0": -3.6,
+      "y1": -3.2
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_bauernhaus_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      61,
+      250
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_bauernhaus_01/haupt_innen.webp",
+     "tiefe": -3.98,
+     "rolle": "innen",
+     "versatz": [
+      67,
+      196
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_bauernhaus_01/haupt_seite.webp",
+     "tiefe": -3.97,
+     "rolle": "seite",
+     "versatz": [
+      354,
+      189
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_bauernhaus_01/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      67,
+      377
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_bauernhaus_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      204,
+      419
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_bauernhaus_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      204,
+      386
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_bauernhaus_01/haupt_dach.webp",
+     "tiefe": 0.45,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      119
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vordach",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_bauernhaus_01/haupt_vordach.webp",
+     "tiefe": 1.0,
+     "rolle": "vordach",
+     "versatz": [
+      190,
+      386
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -2.8,
+     "x1": 2.8,
+     "y0": -3.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0.5,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    42,
+    122,
+    451,
+    562
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": 0.5,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar · Küstenvariante Seefahrerstil (Figuren 10.12.): Bauplan kueste_kapitaenshaus_01; Kollision, Raum und Türen 1:1 wie weidenhain_bauernhaus_01, 2D-Bilder vorerst die des Originals"
+  },
+  {
+   "id": "wueste_rathaus_01",
+   "name": "Statthalterei",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_01/gesamt.webp",
+   "groesse": [
+    754,
+    986
+   ],
+   "anker": [
+    0.4151,
+    0.9018
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -4.5,
+      "x1": 4.5,
+      "y0": -7,
+      "y1": 0,
+      "voll": false
+     },
+     {
+      "x0": -6.5,
+      "x1": -4.5,
+      "y0": -6,
+      "y1": -4,
+      "voll": true
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -1.5,
+      "x1": 1.5,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -1.8,
+      "x1": -0.6,
+      "y0": -6.0,
+      "y1": -5.2
+     },
+     {
+      "x0": -0.6,
+      "x1": 0.6,
+      "y0": -6.0,
+      "y1": -5.2
+     },
+     {
+      "x0": 0.6,
+      "x1": 1.8,
+      "y0": -6.0,
+      "y1": -5.2
+     },
+     {
+      "x0": -0.75,
+      "x1": 0.75,
+      "y0": -5.0,
+      "y1": -4.6
+     },
+     {
+      "x0": 2.7,
+      "x1": 3.9,
+      "y0": -6.6,
+      "y1": -6.2
+     },
+     {
+      "x0": 1.7,
+      "x1": 4.1,
+      "y0": -1.6,
+      "y1": -1.0
+     },
+     {
+      "x0": -4.1,
+      "x1": -3.5,
+      "y0": -1.3,
+      "y1": -0.7
+     },
+     {
+      "x0": -4.1,
+      "x1": -3.5,
+      "y0": -2.1,
+      "y1": -1.5
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      51,
+      432
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_01/haupt_innen.webp",
+     "tiefe": -6.98,
+     "rolle": "innen",
+     "versatz": [
+      93,
+      299
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_01/haupt_seite.webp",
+     "tiefe": -6.97,
+     "rolle": "seite",
+     "versatz": [
+      523,
+      292
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_01/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      92,
+      625
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      229,
+      765
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      229,
+      712
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_01/haupt_dach.webp",
+     "tiefe": 0.4,
+     "rolle": "dach",
+     "versatz": [
+      67,
+      190
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vordach",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_01/haupt_vordach.webp",
+     "tiefe": 1.3,
+     "rolle": "vordach",
+     "versatz": [
+      206,
+      727
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "turm_seite",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_01/turm_seite.webp",
+     "tiefe": -5.97,
+     "rolle": "seite",
+     "versatz": [
+      153,
+      216
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "turm_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_01/turm_vorn.webp",
+     "tiefe": -4,
+     "rolle": "vorn",
+     "versatz": [
+      58,
+      308
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "turm_dach",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_01/turm_dach.webp",
+     "tiefe": -3.7,
+     "rolle": "dach",
+     "versatz": [
+      37,
+      132
+     ],
+     "koerper": 1
+    }
+   ],
+   "raum": [
+    {
+     "x0": -4.3,
+     "x1": 4.3,
+     "y0": -6.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0.0,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    40,
+    135,
+    664,
+    943
+   ],
+   "interaktion": {
+    "art": "lesen",
+    "dx": 0.0,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar · Wüstenvariante (Figuren 10.12.): Bauplan wueste_rathaus_01; Kollision, Raum und Türen 1:1 wie waldmark_rathaus_01, 2D-Bilder vorerst die des Originals"
+  },
+  {
+   "id": "wueste_rathaus_oben_01",
+   "name": "Statthalterei (Obergeschoss)",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_oben_01/gesamt.webp",
+   "groesse": [
+    725,
+    799
+   ],
+   "anker": [
+    0.3928,
+    0.8786
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -4.5,
+      "x1": 4.5,
+      "y0": -7,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [],
+    "moebel": [
+     {
+      "x0": -1.3,
+      "x1": -0.1,
+      "y0": -3.8,
+      "y1": -3.0
+     },
+     {
+      "x0": -0.3,
+      "x1": 0.9,
+      "y0": -3.8,
+      "y1": -3.0
+     },
+     {
+      "x0": 0.7,
+      "x1": 1.9,
+      "y0": -3.8,
+      "y1": -3.0
+     },
+     {
+      "x0": -0.45,
+      "x1": 1.05,
+      "y0": -2.8,
+      "y1": -2.4
+     },
+     {
+      "x0": -0.45,
+      "x1": 1.05,
+      "y0": -4.4,
+      "y1": -4.0
+     },
+     {
+      "x0": -0.4,
+      "x1": 2.0,
+      "y0": -6.3,
+      "y1": -5.7
+     },
+     {
+      "x0": 2.7,
+      "x1": 3.9,
+      "y0": -6.6,
+      "y1": -6.2
+     },
+     {
+      "x0": 3.5,
+      "x1": 4.1,
+      "y0": -1.3,
+      "y1": -0.7
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_oben_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      57,
+      279
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_oben_01/haupt_innen.webp",
+     "tiefe": -6.98,
+     "rolle": "innen",
+     "versatz": [
+      64,
+      227
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_oben_01/haupt_seite.webp",
+     "tiefe": -6.97,
+     "rolle": "seite",
+     "versatz": [
+      495,
+      220
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_oben_01/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      64,
+      553
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_rathaus_oben_01/haupt_dach.webp",
+     "tiefe": 0.4,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      219
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -4.3,
+     "x1": 4.3,
+     "y0": -6.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [],
+   "sichtbar": [
+    42,
+    222,
+    635,
+    710
+   ],
+   "interaktion": null,
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar · Wüstenvariante (Figuren 10.12.): Bauplan wueste_rathaus_oben_01; Kollision, Raum und Türen 1:1 wie waldmark_rathaus_oben_01, 2D-Bilder vorerst die des Originals"
+  },
+  {
+   "id": "wueste_kapelle_01",
+   "name": "Wüstenschrein",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/dorf_kapelle_01/gesamt.webp",
+   "groesse": [
+    498,
+    741
+   ],
+   "anker": [
+    0.3309,
+    0.8696
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -2.0,
+      "x1": 2.0,
+      "y0": -6,
+      "y1": 0,
+      "voll": false
+     },
+     {
+      "x0": 2.0,
+      "x1": 4.0,
+      "y0": -2,
+      "y1": 0,
+      "voll": true
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -1.0,
+      "x1": 1.0,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -0.7,
+      "x1": 0.7,
+      "y0": -5.55,
+      "y1": -4.85
+     },
+     {
+      "x0": -0.75,
+      "x1": 0.75,
+      "y0": -2.4,
+      "y1": -2.0
+     },
+     {
+      "x0": -0.75,
+      "x1": 0.75,
+      "y0": -3.6,
+      "y1": -3.2
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/dorf_kapelle_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      57,
+      271
+     ]
+    },
+    {
+     "name": "schiff_innen",
+     "bild": "img/welt/gebaeude/raeumlich/dorf_kapelle_01/schiff_innen.webp",
+     "tiefe": -5.98,
+     "rolle": "innen",
+     "versatz": [
+      64,
+      218
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "schiff_seite",
+     "bild": "img/welt/gebaeude/raeumlich/dorf_kapelle_01/schiff_seite.webp",
+     "tiefe": -5.97,
+     "rolle": "seite",
+     "versatz": [
+      255,
+      211
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "schiff_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/dorf_kapelle_01/schiff_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      64,
+      381
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/dorf_kapelle_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      105,
+      530
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/dorf_kapelle_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      105,
+      496
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "schiff_dach",
+     "bild": "img/welt/gebaeude/raeumlich/dorf_kapelle_01/schiff_dach.webp",
+     "tiefe": 0.4,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      70
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "turm_seite",
+     "bild": "img/welt/gebaeude/raeumlich/dorf_kapelle_01/turm_seite.webp",
+     "tiefe": -1.97,
+     "rolle": "seite",
+     "versatz": [
+      351,
+      240
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "turm_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/dorf_kapelle_01/turm_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      256,
+      332
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "turm_dach",
+     "bild": "img/welt/gebaeude/raeumlich/dorf_kapelle_01/turm_dach.webp",
+     "tiefe": 0.3,
+     "rolle": "dach",
+     "versatz": [
+      236,
+      175
+     ],
+     "koerper": 1
+    }
+   ],
+   "raum": [
+    {
+     "x0": -1.8,
+     "x1": 1.8,
+     "y0": -5.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0.0,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    42,
+    73,
+    410,
+    653
+   ],
+   "interaktion": {
+    "art": "lesen",
+    "dx": 0.0,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar · Wüstenvariante (Figuren 10.12.): Bauplan wueste_kapelle_01; Kollision, Raum und Türen 1:1 wie dorf_kapelle_01, 2D-Bilder vorerst die des Originals"
+  },
+  {
+   "id": "wueste_bank_01",
+   "name": "Karawanenbank",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/waldmark_bank_01/gesamt.webp",
+   "groesse": [
+    538,
+    669
+   ],
+   "anker": [
+    0.3837,
+    0.8628
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -3,
+      "x1": 3,
+      "y0": -5,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -1.0,
+      "x1": 1.0,
+      "y": 0
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_bank_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      51,
+      250
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_bank_01/haupt_innen.webp",
+     "tiefe": -4.98,
+     "rolle": "innen",
+     "versatz": [
+      58,
+      160
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_bank_01/haupt_seite.webp",
+     "tiefe": -4.97,
+     "rolle": "seite",
+     "versatz": [
+      345,
+      153
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_bank_01/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      58,
+      389
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_bank_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      147,
+      458
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_bank_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      147,
+      424
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_bank_01/haupt_dach.webp",
+     "tiefe": 0.3,
+     "rolle": "dach",
+     "versatz": [
+      38,
+      150
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vordach",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_bank_01/haupt_vordach.webp",
+     "tiefe": 0.9,
+     "rolle": "vordach",
+     "versatz": [
+      120,
+      422
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -2.8,
+     "x1": 2.8,
+     "y0": -4.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    41,
+    153,
+    449,
+    612
+   ],
+   "interaktion": {
+    "art": "lesen",
+    "dx": 0,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar · Wüstenvariante (Figuren 10.12.): Bauplan wueste_bank_01; Kollision, Raum und Türen 1:1 wie waldmark_bank_01, 2D-Bilder vorerst die des Originals"
+  },
+  {
+   "id": "wueste_salon_01",
+   "name": "Nias Salon (Wüste)",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/waldmark_salon_01/gesamt.webp",
+   "groesse": [
+    549,
+    621
+   ],
+   "anker": [
+    0.3496,
+    0.8406
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -2.5,
+      "x1": 2.5,
+      "y0": -4,
+      "y1": 0,
+      "voll": false
+     },
+     {
+      "x0": 2.5,
+      "x1": 4.5,
+      "y0": -2,
+      "y1": 0,
+      "voll": true
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -1.5,
+      "x1": -0.5,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": 0.65,
+      "x1": 1.35,
+      "y0": -2.85,
+      "y1": -2.15
+     },
+     {
+      "x0": -1.9,
+      "x1": -0.7,
+      "y0": -3.6,
+      "y1": -3.2
+     },
+     {
+      "x0": -2.4,
+      "x1": -1.2,
+      "y0": -2.8,
+      "y1": -2.0
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_salon_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      61,
+      250
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_salon_01/haupt_innen.webp",
+     "tiefe": -3.98,
+     "rolle": "innen",
+     "versatz": [
+      67,
+      196
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_salon_01/haupt_seite.webp",
+     "tiefe": -3.97,
+     "rolle": "seite",
+     "versatz": [
+      306,
+      189
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_salon_01/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      57,
+      377
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_salon_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      108,
+      417
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_salon_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      108,
+      402
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_salon_01/haupt_dach.webp",
+     "tiefe": 0.45,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      96
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vordach",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_salon_01/haupt_vordach.webp",
+     "tiefe": 1.2,
+     "rolle": "vordach",
+     "versatz": [
+      89,
+      384
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "turm_seite",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_salon_01/turm_seite.webp",
+     "tiefe": -1.97,
+     "rolle": "seite",
+     "versatz": [
+      402,
+      247
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "turm_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_salon_01/turm_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      307,
+      339
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "turm_dach",
+     "bild": "img/welt/gebaeude/raeumlich/waldmark_salon_01/turm_dach.webp",
+     "tiefe": 0.3,
+     "rolle": "dach",
+     "versatz": [
+      287,
+      211
+     ],
+     "koerper": 1
+    }
+   ],
+   "raum": [
+    {
+     "x0": -2.3,
+     "x1": 2.3,
+     "y0": -3.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": -1.0,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    42,
+    99,
+    461,
+    572
+   ],
+   "interaktion": {
+    "art": "lesen",
+    "dx": -1.0,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar · Wüstenvariante (Figuren 10.12.): Bauplan wueste_salon_01; Kollision, Raum und Türen 1:1 wie waldmark_salon_01, 2D-Bilder vorerst die des Originals"
+  },
+  {
+   "id": "wueste_kate_01",
+   "name": "Lehmkate",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/weidenhain_kate_01/gesamt.webp",
+   "groesse": [
+    437,
+    549
+   ],
+   "anker": [
+    0.3916,
+    0.8153
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -2.0,
+      "x1": 2.0,
+      "y0": -3,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": 0.0,
+      "x1": 1.0,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -1.5,
+      "x1": -0.5,
+      "y0": -3.4,
+      "y1": -1.4
+     },
+     {
+      "x0": 0.3,
+      "x1": 1.5,
+      "y0": -2.7,
+      "y1": -1.9
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_kate_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      64,
+      232
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_kate_01/haupt_innen.webp",
+     "tiefe": -2.98,
+     "rolle": "innen",
+     "versatz": [
+      71,
+      189
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_kate_01/haupt_seite.webp",
+     "tiefe": -2.97,
+     "rolle": "seite",
+     "versatz": [
+      261,
+      182
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_kate_01/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      70,
+      322
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_kate_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      159,
+      349
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_kate_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      159,
+      316
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_kate_01/haupt_dach.webp",
+     "tiefe": 0.5,
+     "rolle": "dach",
+     "versatz": [
+      40,
+      105
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -1.8,
+     "x1": 1.8,
+     "y0": -2.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0.5,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    43,
+    108,
+    346,
+    456
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": 0.5,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar · Wüstenvariante (Figuren 10.12.): Bauplan wueste_kate_01; Kollision, Raum und Türen 1:1 wie weidenhain_kate_01, 2D-Bilder vorerst die des Originals"
+  },
+  {
+   "id": "wueste_haus_02",
+   "name": "Lehmhaus (schmal, zweistöckig)",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_02/gesamt.webp",
+   "groesse": [
+    439,
+    660
+   ],
+   "anker": [
+    0.3754,
+    0.8527
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -2.0,
+      "x1": 2.0,
+      "y0": -4,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -1.0,
+      "x1": 0.0,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": 0.0,
+      "x1": 1.2,
+      "y0": -1.9,
+      "y1": -1.1
+     },
+     {
+      "x0": -1.5,
+      "x1": -0.5,
+      "y0": -3.6,
+      "y1": -1.6
+     },
+     {
+      "x0": 0.4,
+      "x1": 1.6,
+      "y0": -3.4,
+      "y1": -3.0
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_02/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      57,
+      280
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_02/haupt_innen.webp",
+     "tiefe": -3.98,
+     "rolle": "innen",
+     "versatz": [
+      64,
+      208
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_02/haupt_seite.webp",
+     "tiefe": -3.97,
+     "rolle": "seite",
+     "versatz": [
+      255,
+      201
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_02/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      64,
+      285
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_02/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      105,
+      460
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_02/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      105,
+      426
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_02/haupt_dach.webp",
+     "tiefe": 0.4,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      70
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -1.8,
+     "x1": 1.8,
+     "y0": -3.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": -0.5,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    42,
+    73,
+    349,
+    571
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": -0.5,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar · Wüstenvariante (Figuren 10.12.): Bauplan wueste_haus_02; Kollision, Raum und Türen 1:1 wie weidenhain_fachwerk_02, 2D-Bilder vorerst die des Originals"
+  },
+  {
+   "id": "wueste_haus_03",
+   "name": "Lehmhaus mit Stall",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_03/gesamt.webp",
+   "groesse": [
+    613,
+    612
+   ],
+   "anker": [
+    0.3914,
+    0.8373
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -3.5,
+      "x1": 1.5,
+      "y0": -4,
+      "y1": 0,
+      "voll": false
+     },
+     {
+      "x0": 1.5,
+      "x1": 4.5,
+      "y0": -3,
+      "y1": 0,
+      "voll": true
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -2.5,
+      "x1": -1.5,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -2.7,
+      "x1": -1.7,
+      "y0": -3.7,
+      "y1": -2.7
+     },
+     {
+      "x0": -1.2,
+      "x1": 0.0,
+      "y0": -2.0,
+      "y1": -1.2
+     },
+     {
+      "x0": -0.2,
+      "x1": 0.8,
+      "y0": -4.0,
+      "y1": -2.0
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_03/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      61,
+      243
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_03/haupt_innen.webp",
+     "tiefe": -3.98,
+     "rolle": "innen",
+     "versatz": [
+      67,
+      191
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_03/haupt_seite.webp",
+     "tiefe": -3.97,
+     "rolle": "seite",
+     "versatz": [
+      306,
+      184
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_03/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      67,
+      373
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_03/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      108,
+      410
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_03/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      108,
+      376
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_03/haupt_dach.webp",
+     "tiefe": 0.45,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      120
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "stall_seite",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_03/stall_seite.webp",
+     "tiefe": -2.97,
+     "rolle": "seite",
+     "versatz": [
+      450,
+      230
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "stall_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_03/stall_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      307,
+      397
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "stall_dach",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_fachwerk_03/stall_dach.webp",
+     "tiefe": 0.3,
+     "rolle": "dach",
+     "versatz": [
+      287,
+      207
+     ],
+     "koerper": 1
+    }
+   ],
+   "raum": [
+    {
+     "x0": -3.3,
+     "x1": 1.3,
+     "y0": -3.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": -2.0,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    42,
+    123,
+    524,
+    521
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": -2.0,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar · Wüstenvariante (Figuren 10.12.): Bauplan wueste_haus_03; Kollision, Raum und Türen 1:1 wie weidenhain_fachwerk_03, 2D-Bilder vorerst die des Originals"
+  },
+  {
+   "id": "wueste_haendlerhaus_01",
+   "name": "Händlerhaus",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/weidenhain_bauernhaus_01/gesamt.webp",
+   "groesse": [
+    542,
+    621
+   ],
+   "anker": [
+    0.3984,
+    0.8406
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -3.0,
+      "x1": 3.0,
+      "y0": -4,
+      "y1": 0,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": 0.0,
+      "x1": 1.0,
+      "y": 0
+     }
+    ],
+    "moebel": [
+     {
+      "x0": -2.3,
+      "x1": -1.3,
+      "y0": -3.9,
+      "y1": -2.9
+     },
+     {
+      "x0": -0.4,
+      "x1": 0.8,
+      "y0": -2.0,
+      "y1": -1.2
+     },
+     {
+      "x0": 1.7,
+      "x1": 2.7,
+      "y0": -4.1,
+      "y1": -2.1
+     },
+     {
+      "x0": -0.9,
+      "x1": 0.3,
+      "y0": -3.6,
+      "y1": -3.2
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_bauernhaus_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      61,
+      250
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_bauernhaus_01/haupt_innen.webp",
+     "tiefe": -3.98,
+     "rolle": "innen",
+     "versatz": [
+      67,
+      196
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_bauernhaus_01/haupt_seite.webp",
+     "tiefe": -3.97,
+     "rolle": "seite",
+     "versatz": [
+      354,
+      189
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_bauernhaus_01/haupt_vorn.webp",
+     "tiefe": 0,
+     "rolle": "vorn",
+     "versatz": [
+      67,
+      377
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_bauernhaus_01/tuer0_zu.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      204,
+      419
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_bauernhaus_01/tuer0_offen.webp",
+     "tiefe": 0.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      204,
+      386
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_bauernhaus_01/haupt_dach.webp",
+     "tiefe": 0.45,
+     "rolle": "dach",
+     "versatz": [
+      39,
+      119
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vordach",
+     "bild": "img/welt/gebaeude/raeumlich/weidenhain_bauernhaus_01/haupt_vordach.webp",
+     "tiefe": 1.0,
+     "rolle": "vordach",
+     "versatz": [
+      190,
+      386
+     ],
+     "koerper": 0
+    }
+   ],
+   "raum": [
+    {
+     "x0": -2.8,
+     "x1": 2.8,
+     "y0": -3.8,
+     "y1": -0.05,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0.5,
+     "y": 0.6
+    }
+   ],
+   "sichtbar": [
+    42,
+    122,
+    451,
+    562
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": 0.5,
+    "dy": 0.6,
+    "radius": 1.4
+   },
+   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar · Wüstenvariante (Figuren 10.12.): Bauplan wueste_haendlerhaus_01; Kollision, Raum und Türen 1:1 wie weidenhain_bauernhaus_01, 2D-Bilder vorerst die des Originals"
+  },
+  {
    "id": "blume_rathaus_01",
    "name": "Blumenpalast",
    "kategorie": "gebaeude",
