@@ -1,0 +1,156 @@
+{
+ "ente": {
+  "farben": {
+   "entenleib": "#6e6252",
+   "entenbrust": "#7a4a32",
+   "entenkopf": "#3d6638",
+   "halsring": "#d8d2bf",
+   "entenschnabel": "#c98a3a",
+   "auge": "#1e1a18"
+  },
+  "kleiner": {
+   "^auge$": 0.55
+  },
+  "weg": [
+   "^glanz$"
+  ],
+  "streuung": 0.1
+ },
+ "kraehe": {
+  "farben": {
+   "kraehe": "#2c2a30",
+   "kraehe_schnabel": "#3a3434",
+   "auge": "#8a6a2a",
+   "kraehe_grau": "#4a4850",
+   "kraehe_dunkel": "#24222a"
+  },
+  "streuung": 0.14
+ },
+ "wildbienen": {
+  "farben": {
+   "biene_gelb": "#c09038",
+   "biene_schwarz": "#2e2a28",
+   "fluegel": "#c8ccc4"
+  },
+  "streuung": 0.1
+ },
+ "seevogel": {
+  "farben": {
+   "weiss": "#d8d2c4",
+   "gelb": "#c09038",
+   "auge": "#3a2e22",
+   "grau": "#6a7078",
+   "spitzen": "#2a2826"
+  },
+  "streuung": 0.12
+ },
+ "mangrovenlurch": {
+  "farben": {
+   "lurchhaut": "#4a5a34",
+   "lurchbauch": "#9a7a44",
+   "lurchflecken": "#a0522a",
+   "lurchauge": "#c8902c",
+   "pupille": "#1e1a18",
+   "lurchmaul": "#5a3028"
+  },
+  "kleiner": {
+   "^lurchauge$": 0.8,
+   "^pupille$": 0.8
+  },
+  "streuung": 0.12
+ },
+ "sandkriecher": {
+  "farben": {
+   "sand": "#c8a46a",
+   "hautsandkriecher": "#9a7448",
+   "ringsandkriecher": "#5a4030",
+   "maul": "#2a1a16",
+   "zahn": "#d8d0bc"
+  },
+  "streuung": 0.12
+ },
+ "splitterreiher": {
+  "farben": {
+   "gefieder": "#5a6068",
+   "brust": "#b8b8b4",
+   "splitter": "#9a5cff",
+   "schnabel": "#b08a3e",
+   "auge": "#3a2e22",
+   "bein": "#6a5038"
+  },
+  "leucht": {
+   "^splitter$": 1.5
+  },
+  "streuung": 0.12
+ },
+ "glutgeist": {
+  "farben": {
+   "glutdunkel": "#4a1e14",
+   "flamme": "#c2481a",
+   "kern": "#ffb060",
+   "augen": "#ffe0a0",
+   "funke": "#ff8a30"
+  },
+  "leucht": {
+   "^kern$": 2.0,
+   "^augen$": 1.5,
+   "^funke$": 1.0,
+   "^flamme$": 0.25
+  },
+  "streuung": 0.12
+ },
+ "gruenlicht": {
+  "farben": {
+   "kern": "#d8f4b0",
+   "flamme": "#7ab86a",
+   "funke": "#a8e090"
+  },
+  "leucht": {
+   "^kern$": 2.0,
+   "^funke$": 1.0,
+   "^flamme$": 0.7
+  },
+  "streuung": 0.1
+ },
+ "irrlicht": {
+  "farben": {
+   "gesicht": "#7a9cc0",
+   "auge": "#e0f0ff",
+   "flamme": "#7a9cc0",
+   "kern": "#e0ecff",
+   "funke": "#b0d0f0"
+  },
+  "leucht": {
+   "^kern$": 2.0,
+   "^auge$": 1.0,
+   "^funke$": 1.0,
+   "^flamme$": 0.7
+  },
+  "kleiner": {
+   "^auge$": 0.5
+  },
+  "streuung": 0.1
+ },
+ "moorrabe": {
+  "farben": {
+   "feder": "#26242a",
+   "schnabel": "#3a3434",
+   "auge": "#8a6a2a",
+   "schimmer": "#2e3a3a"
+  },
+  "streuung": 0.14
+ },
+ "kornsack": {
+  "farben": {
+   "jute": "#a8864e",
+   "strick": "#6a5038",
+   "flicken": "#8a6a42",
+   "korn": "#c8a45a"
+  },
+  "streuung": 0.12
+ },
+ "zielscheibe": {
+  "saett": 0.7,
+  "streuung": 0.1
+ }
+}

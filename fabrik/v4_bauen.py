@@ -35,7 +35,7 @@ FRISUR = {"Flow": ("offen", "Schulterlang"), "LongBraid": ("langzopf", "Langer Z
           "Bob": ("bob", "Bob"), "Bun": ("dutt", "Dutt"), "Ponytail": ("pferdeschwanz", "Pferdeschwanz"), "SideBraid": ("seitenzopf", "Seitenzopf"), "Wavy": ("wellen", "Gewellt")}
 BART = {"Short": ("kurz", "Kurzer Bart"), "Goatee": ("spitzbart", "Spitzbart"), "Full": ("vollbart", "Vollbart"), "Long": ("lang", "Langer Bart"), "Braided": ("zoepfe", "Bartzöpfe")}
 SCHLEIFE = ("schnitzen", "bogen_spannen", "ruhe_aufrecht", "gehen_aufrecht", "laufen_aufrecht", "ruhe", "gehen", "laufen", "ruhe_2h", "gehen_2h", "laufen_2h", "schild_laufen", "ruhe_bogen", "gehen_bogen", "laufen_bogen", "angeln_warten", "angeln_einholen",
-            "werk_hammer", "werk_ofen", "werk_schnitzen", "werk_weben", "werk_fuegen")
+            "werk_hammer", "werk_ofen", "werk_schnitzen", "werk_weben", "werk_fuegen", "werk_naehen")
 
 def bilder_verkleinern(groesse):
     for b in bpy.data.images:

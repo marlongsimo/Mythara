@@ -15,7 +15,7 @@ const lauf = (s, sek) => { for (let i = 0; i < sek * 20; i++) s.schritt(); };
 
 // ---------- 1. Bewegung und Eingaben ----------
 { const s = new Sim("schildwaechter", 7), h = s.ich;
-  check(s.wesen.filter((w) => w.held).length === 1 && s.wesen.filter((w) => w.typ === "knochenwaechter").length === 12 && s.wesen.filter((w) => w.typ === "knochenfuerst").length === 1, "Aufbau: dein Held, zwölf Knochenwächter und der Knochenfürst");
+  check(s.wesen.filter((w) => w.held).length === 1 && s.wesen.filter((w) => w.typ === "knochenwaechter").length === 12 && !s.wesen.some((w) => w.typ === "knochenfuerst"), "Aufbau: dein Held und zwölf Knochenwächter (Knochenfürst entfernt, Nutzer 10.12.)");
   check(new Sim("assassine", 1, ["lichtbringer", "assassine", "quatsch", "elementarist", "kopfgeldjaeger"]).wesen.filter((w) => w.held).map((w) => w.typ).join() === "assassine,lichtbringer,elementarist", "Begleiter: höchstens zwei, keine Doppelten, nur bekannte Helden");
   const a = { x: h.x, y: h.y }; s.eingabe({ t: "richtung", x: 1, y: 0 }); lauf(s, 1); const weit = h.x - a.x; s.eingabe({ t: "richtung", x: 50, y: 0 }); const b = h.x; lauf(s, 1); const schnell = h.x - b; s.eingabe({ t: "richtung", x: 0, y: 0 }); const c = h.x; lauf(s, 0.5);
   check(Math.abs(weit - HELDEN.schildwaechter.tempo) < 0.1 && h.x === c && schnell <= HELDEN.schildwaechter.tempo + 0.1, `direkt steuern: eine Sekunde = ${weit.toFixed(1)} Felder (Torvalds Tempo), eine überlange Richtung macht nicht schneller, loslassen = stehen`);
@@ -117,7 +117,7 @@ try {
     const ort = () => p.evaluate(() => { const z = window.EZ.zustand(); const e = z.w.find((e) => e[0] === z.ich.id); return [e[4], e[5]]; }), o1 = await ort();
     await p.keyboard.down("d"); await p.waitForTimeout(600); await p.keyboard.up("d"); await p.waitForTimeout(200); const o2 = await ort(); check(o2[0] - o1[0] > 0.8 && o2[1] - o1[1] < -0.8, `Client ${name}: Taste D – der Held läuft am Bildschirm nach rechts (${(o2[0] - o1[0]).toFixed(1)} / ${(o2[1] - o1[1]).toFixed(1)} Felder)`);
     for (const t of ["q", "e", "r"]) await p.keyboard.press(t); await p.waitForTimeout(350); check(await p.evaluate(() => { const i = window.EZ.zustand().ich; return i.cdQ > 3 && i.cdE > 3 && i.cdR > 3; }), `Client ${name}: Q, E und R lösen die Fähigkeiten aus`);
-    check(await p.evaluate(() => /Torvald · Langschwert/.test(document.querySelector("#ez-name").textContent) && /Gegner 0 \/ 13/.test(document.querySelector("#ez-stand").textContent)), `Client ${name}: Anzeige zeigt Held, Waffe und Stand`);
+    check(await p.evaluate(() => /Torvald · Langschwert/.test(document.querySelector("#ez-name").textContent) && /Gegner 0 \/ 12/.test(document.querySelector("#ez-stand").textContent)), `Client ${name}: Anzeige zeigt Held, Waffe und Stand`);
     if (process.env.EZ_BILD) await p.screenshot({ path: process.env.EZ_BILD.replace(".png", "-" + erwartet + ".png") });
     check(fehler.length === 0, `Client ${name}: keine Fehler` + (fehler.length ? " – " + fehler[0] : "")); await p.close(); }
   await br.close();

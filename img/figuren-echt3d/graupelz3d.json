@@ -8,38 +8,44 @@
  },
  "aktionen": {
   "angriff": {
-   "bilder": 10,
-   "rate": 12,
-   "schleife": false
+   "bilder": 31,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 16
+   }
   },
   "gehen": {
-   "bilder": 11,
-   "rate": 10,
+   "bilder": 23,
+   "rate": 24,
    "schleife": true
   },
   "heulen": {
-   "bilder": 20,
-   "rate": 10,
+   "bilder": 49,
+   "rate": 24,
    "schleife": false
   },
   "laufen": {
-   "bilder": 9,
-   "rate": 12,
+   "bilder": 15,
+   "rate": 24,
    "schleife": true
   },
   "ruhe": {
-   "bilder": 17,
-   "rate": 8,
+   "bilder": 73,
+   "rate": 24,
    "schleife": true
   },
   "tod": {
-   "bilder": 12,
-   "rate": 12,
-   "schleife": false
+   "bilder": 61,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "halten": 60
+   }
   },
   "treffer": {
-   "bilder": 6,
-   "rate": 14,
+   "bilder": 13,
+   "rate": 24,
    "schleife": false
   }
  }

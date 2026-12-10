@@ -19,7 +19,7 @@ check(GEGENSTAENDE.wuestenwind.spezial === "wirbelwind" && GEGENSTAENDE.arkanum.
 check(!GEGENSTAENDE.mondsichel.zweihand && angriffFuer(GEGENSTAENDE.mondsichel.ebenen) === "hieb1h", "Mondsichel: einhändig (Schild möglich), Hieb wie der Säbel (hieb1h)");
 /* Familien */
 for (const t of ["wiedergaenger", "rabenpriester_akoluth", "rabenpriester_akoluth_speer", "grabwaechter"]) check(MONSTER[t].familie === "untot", `${t}: Familie untot (wie bisher)`);
-for (const t of ["knochenwaechter", "moorleiche", "knochenfuerst"]) check(MONSTER[t].familie === "gebein", `${t}: Familie gebein (neu)`);
+for (const t of ["knochenwaechter", "moorleiche"]) check(MONSTER[t].familie === "gebein", `${t}: Familie gebein (neu)`);
 for (const t of ["rabenpriester_novize", "moorrabe", "federmutter"]) check(MONSTER[t].familie === "rabe", `${t}: Familie rabe (neu)`);
 /* 2. Drops (nur mit Etappe 1 – „nur“) */
 const drop = (typ, g) => (MONSTER[typ].drops || []).find((D) => D.wurf.some((d) => d.g === g));

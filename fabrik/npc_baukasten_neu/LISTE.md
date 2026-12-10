@@ -89,3 +89,16 @@ Bei Fundstellen 0 (z. B. npc.wigand, npc.liam, npc.runa, npc.thora): Modell vorh
 | npc.kauffrau | 1468 | 12 | laeden.ts, quest_h_orte.ts, quest_kielmund.ts | Almuts Dorfladen, Bergkräuter und Tränke, Bergvögtin | ja |
 | npc.marktfrau | 1296 | 7 | laeden.ts, npc3d.ts, quest01.ts | Fenna Ried, Früchte der Ockerlande, Hügelgrunder Markt | ja |
 | npc.troedlerin | 1288 | 2 | laeden.ts | Trödelstand | ja |
+
+## Angleich nach Stil-Leitfaden (9.12.)
+
+Die 17 hochpoligen NPCs (arvid_thorn, hasim, hauke_morn, kaja, kraeuterhof, liam, merle_haff, mette, nalia, quellwaechterin, runa, ruwen, selma, telse_brack, thora, waerterin, wigand) sind auf dem Baukasten neu gebaut (1.700–2.130 Dreiecke, Bewegungen ruhe, gehen, reden, winken).
+Rezepte: `rezepte_angleich.json`. Gegenstände (Stab, Speer, Bogen, Laterne, Eimer, Reuse, Dreispitz, Wigands Schild, Schwert und Schulterplatten): `zubehoer.py`.
+
+```
+B=<blender-python>
+$B lauf.py bau_npc.py rezepte_angleich.json <name> <name>.modell.blend
+$B lauf2.py <name>.modell.blend rig_npc.py <name>.blend
+$B lauf2.py <name>.blend zubehoer.py <name> <name>_z.blend
+$B export_npc.py -- <name>_z.blend npc.<name>.glb npc.<name>.json   # danach meshopt, .mobil.glb = gleiche Datei
+```
