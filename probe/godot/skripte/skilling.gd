@@ -13,6 +13,7 @@ var namen: Array = []
 var objekte: Array = []        # [Art, Modell, x, z, Maß, Schwebehöhe, Farbe]
 var da := {}                   # Index -> Knoten
 var _zeit := 0.0
+const BERUF := {"holz": "holz", "erz": "berg", "kraut": "kraut", "pflanze": "pflanze", "licht": "licht", "fang": "fisch", "wurm": "wurm"}
 var _ring_mat: StandardMaterial3D
 var _erde_mat: StandardMaterial3D
 
@@ -34,12 +35,14 @@ func starten(h: Node) -> void:
 	_erde_mat = StandardMaterial3D.new()
 	_erde_mat.albedo_color = Color(0.35, 0.24, 0.15)
 	_erde_mat.roughness = 1.0
+	Spielzustand.sammel_leer_geaendert.connect(func(_b): _zustaende())
 
 func aktualisieren(pos: Vector3, dt: float) -> void:
 	_zeit += dt
 	if _zeit < 0.5 or objekte.is_empty():
 		return
 	_zeit = 0.0
+	_zustaende()
 	for i in objekte.size():
 		var o: Array = objekte[i]
 		var d := Vector2(o[2] - pos.x, o[3] - pos.z).length()
@@ -87,6 +90,7 @@ func _bauen(o: Array) -> Node3D:
 			mi.scale = Vector3(1, 0.05, 1)
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			w.add_child(mi)
+		_zustand_setzen(w, o)
 		return w
 	if art == "wurm":
 		w.position = Vector3(x, y, z)
@@ -98,9 +102,11 @@ func _bauen(o: Array) -> Node3D:
 		mi.material_override = _erde_mat
 		mi.scale = Vector3(1, 0.5, 1)
 		w.add_child(mi)
+		_zustand_setzen(w, o)
 		return w
 	var mi_idx: int = o[1]
 	if mi_idx < 0:
+		_zustand_setzen(w, o)
 		return w
 	if modelle[mi_idx] == null:
 		modelle[mi_idx] = load("res://modelle/skilling/%s" % namen[mi_idx])
@@ -117,6 +123,22 @@ func _bauen(o: Array) -> Node3D:
 		inst.scale = Vector3.ONE * (soll / ist)
 		inst.position.y = -a.position.y * inst.scale.y   # Fuß auf den Boden
 	_matt(inst)
+	w.set_meta("normal", inst)
+	var li: int = o[8]
+	if li >= 0:
+		if modelle[li] == null:
+			modelle[li] = load("res://modelle/skilling/%s" % namen[li])
+		if modelle[li] != null:
+			var leer: Node3D = (modelle[li] as PackedScene).instantiate()
+			w.add_child(leer)
+			var al := _aabb(leer)
+			var il: float = al.size.y if art in ["holz", "kraut", "pflanze"] else maxf(al.size.x, maxf(al.size.y, al.size.z))
+			if il > 0.001 and soll > 0.0:
+				leer.scale = Vector3.ONE * (soll / il)
+				leer.position.y = -al.position.y * leer.scale.y
+			_matt(leer)
+			leer.visible = false
+			w.set_meta("leer", leer)
 	if art == "licht":
 		var f: int = int(o[6])
 		var mat := StandardMaterial3D.new()
@@ -134,6 +156,7 @@ func _bauen(o: Array) -> Node3D:
 			if k is MeshInstance3D:
 				(k as MeshInstance3D).material_override = mat
 				(k as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_zustand_setzen(w, o)
 	return w
 
 ## Gelesene Materialien: nicht metallisch (ohne Umgebungsspiegelung wären metallische Flächen schwarz)
@@ -152,3 +175,89 @@ func _matt(n: Node) -> void:
 					d.metallic = 0.0
 					d.roughness = 0.9
 					mi.set_surface_override_material(i, d)
+
+## Ist die Stelle leer/gefällt/abgebaut? (Server: Spielzustand.sammel_leer[beruf][id] = bis (ms); 0 = ruht/zieht weiter)
+func ist_leer(o: Array) -> bool:
+	var b: String = BERUF.get(o[0], "")
+	var m: Dictionary = Spielzustand.sammel_leer.get(b, {})
+	if not m.has(o[7]):
+		return false
+	var bis = m[o[7]]
+	return float(bis) == 0.0 or float(bis) > float(Time.get_ticks_msec())
+
+func _zustand_setzen(w: Node3D, o: Array) -> void:
+	var leer := ist_leer(o)
+	if w.has_meta("leer"):
+		(w.get_meta("normal") as Node3D).visible = not leer
+		(w.get_meta("leer") as Node3D).visible = leer
+	else:
+		w.visible = not leer   # Licht, Fangstelle, Wurmacker: leer = unsichtbar
+
+func _zustaende() -> void:
+	for i in da:
+		_zustand_setzen(da[i], objekte[i])
+
+## Antippen: nächste Stelle im Bild (höchstens 60 Bildpunkte). true = verarbeitet
+func antippen(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> bool:
+	var best := -1
+	var bd := 60.0
+	for i in da:
+		var o: Array = objekte[i]
+		if (da[i] as Node3D).visible == false:
+			continue
+		var h := minf(float(o[4]), 3.0) * 0.5 if o[0] in ["holz", "kraut", "pflanze"] else 0.4
+		var sp := kamera.unproject_position(Vector3(o[2], gel.steh_hoehe(o[2], o[3]) + float(o[5]) + h, o[3]))
+		var d := sp.distance_to(bild)
+		if d < bd:
+			bd = d
+			best = i
+	if best < 0:
+		# auch leere Stellen sind antippbar (Netz meldet „leer“), aber nur wenn eindeutig nah
+		for i in da:
+			var o2: Array = objekte[i]
+			var sp2 := kamera.unproject_position(Vector3(o2[2], gel.steh_hoehe(o2[2], o2[3]) + 0.4, o2[3]))
+			if sp2.distance_to(bild) < bd:
+				bd = sp2.distance_to(bild)
+				best = i
+	if best < 0:
+		return false
+	var o: Array = objekte[best]
+	var beruf: String = BERUF[o[0]]
+	var s: Dictionary = Spielzustand.sammeln
+	if String(s.get("id", "")) == String(o[7]) and float(s.get("moment_bis", 0)) > float(Time.get_ticks_msec()):
+		Netz.sammeln_moment()
+		return true
+	Netz.sammeln(beruf, String(o[7]), _stand(o, Vector2(held_pos.x, held_pos.z)))
+	return true
+
+func _frei(x: float, z: float) -> bool:
+	return not gel.gesperrt(int(floor(x - gel.x0)), int(floor(z - gel.z0)))
+
+## Standplatz wie sammeln3d.ts: Holz/Erz = Nachbarfeld N/O/S/W, sonst ≤ 1,8 Felder; Fische am nächsten begehbaren Ufer-Feld
+func _stand(o: Array, held: Vector2) -> Vector2:
+	var ox: float = o[2]
+	var oz: float = o[3]
+	var kandidaten: Array = []
+	if o[0] in ["holz", "erz"]:
+		for v in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+			kandidaten.append(Vector2(ox, oz) + v)
+		var b := Vector2.INF
+		for c in kandidaten:
+			if _frei(c.x, c.y) and (b == Vector2.INF or c.distance_to(held) < b.distance_to(held)):
+				b = c
+		return b
+	var r := 5.0 if o[0] == "fang" else 1.8
+	var ri := int(ceil(r))
+	for dx in range(-ri, ri + 1):
+		for dz in range(-ri, ri + 1):
+			var c := Vector2(floor(ox) + 0.5 + dx, floor(oz) + 0.5 + dz)
+			if c.distance_to(Vector2(ox, oz)) <= r and _frei(c.x, c.y):
+				kandidaten.append(c)
+	if kandidaten.is_empty():
+		return Vector2.INF
+	var ziel: Vector2 = held if o[0] != "fang" else Vector2(ox, oz)
+	var b2: Vector2 = kandidaten[0]
+	for c in kandidaten:
+		if c.distance_to(ziel) < b2.distance_to(ziel):
+			b2 = c
+	return b2

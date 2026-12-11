@@ -815,6 +815,9 @@ func _ziel_setzen(pos: Vector2) -> void:
 		if bester != "":
 			Netz.angreifen(int(bester.substr(7)))
 			return
+		# Tipp auf eine Skilling-Stelle (Baum, Erz, Kraut, Fangstelle …)
+		if skilling_obj != null and skilling_obj.antippen(pos, kamera, held["wurzel"].position):
+			return
 	var o := kamera.project_ray_origin(pos)
 	var n := kamera.project_ray_normal(pos)
 	if absf(n.y) < 0.0001:
