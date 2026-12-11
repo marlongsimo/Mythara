@@ -44,9 +44,6 @@ signal geschosse_geaendert()
 signal wirkungen_geaendert()
 ## eigene Todeshaufen (Karte/Minikarte)
 signal todeshaufen_geaendert()
-## Fähre: laufende Überfahrt / Schiff: Ziele am Kapitän
-signal ueberfahrt_geaendert()
-signal schiff_geaendert()
 ## Tipp auf eine Werkstatt (Feuer, Herd, Werkbank …): das HUD zeigt das Rezeptfenster; stand = Standplatz für Netz.herstellen
 signal werkstatt_gewaehlt(station: String, name: String, stand: Vector2)
 
@@ -122,10 +119,6 @@ var wirkungen: Array = []
 var todeshaufen: Dictionary = {}
 ## Quest-Stände unverändert vom Server (auch „auftrag_N…“): id -> Stand
 var quests_roh: Dictionary = {}
-## Überfahrt (Fähre oder Schiff): {art, id, von, nach, ziel: Vector2 (Godot-Felder), dauer (s), bis (ms)} – {} = keine
-var ueberfahrt: Dictionary = {}
-## Schiff am Kapitän: {hafen, kapitaen, neu, ziele: [{nach, name, preis}]} – {} = nichts offen
-var schiff: Dictionary = {}
 ## letzte Systemmeldung: {text, art}
 var meldung: Dictionary = {}
 
@@ -240,8 +233,6 @@ func zuruecksetzen() -> void:
 	wirkungen = []
 	todeshaufen = {}
 	quests_roh = {}
-	ueberfahrt = {}
-	schiff = {}
 	held = {}
 	helden = []
 	spieler.clear()
