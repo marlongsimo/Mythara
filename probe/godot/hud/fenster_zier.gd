@@ -42,6 +42,61 @@ static func fase_tex(w: int, h: int, f: float, rand: Color, fuell: Callable, dic
 		_cache[schluessel] = t
 	return t
 
+## Abstand zu einem Rechteck mit Rundung r (negativ innen)
+static func _sd_rund(p: Vector2, w: float, h: float, r: float) -> float:
+	var q := (p - Vector2(w, h) * 0.5).abs() - (Vector2(w, h) * 0.5 - Vector2(r, r))
+	return Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length() + minf(maxf(q.x, q.y), 0.0) - r
+
+## Bild eines Rahmens mit Rundung r: außen `rand` (Dicke `dicke`), innen `fuell(u, v) -> Color`
+static func rund_tex(w: int, h: int, r: float, rand: Color, fuell: Callable, dicke := 1.5, schluessel := "") -> ImageTexture:
+	if schluessel != "" and _cache.has(schluessel):
+		return _cache[schluessel]
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var iw := w - 2.0 * dicke
+	var ih := h - 2.0 * dicke
+	for y in h:
+		for x in w:
+			var p := Vector2(x + 0.5, y + 0.5)
+			var ao := clampf(0.5 - _sd_rund(p, w, h, r), 0.0, 1.0)
+			if ao <= 0.0:
+				continue
+			var c := Color(rand.r, rand.g, rand.b, rand.a * ao)
+			var pi := p - Vector2(dicke, dicke)
+			var ai := clampf(0.5 - _sd_rund(pi, iw, ih, maxf(r - dicke, 0.0)), 0.0, 1.0)
+			if ai > 0.0:
+				var fc: Color = fuell.call(clampf(pi.x / iw, 0.0, 1.0), clampf(pi.y / ih, 0.0, 1.0))
+				var a := fc.a * ai
+				c = Color(c.r * (1.0 - a) + fc.r * a, c.g * (1.0 - a) + fc.g * a, c.b * (1.0 - a) + fc.b * a, maxf(c.a, a))
+			img.set_pixel(x, y, c)
+	var t := ImageTexture.create_from_image(img)
+	if schluessel != "":
+		_cache[schluessel] = t
+	return t
+
+## Löst ein Fenster aus dem Leder-Rahmen des HUD (Titel, Schließknopf, Zierlinie, Sterne ausblenden; behalte_grund lässt das Leder stehen),
+## setzt Platz und Größe des LederFensters und legt `w` deckungsgleich darüber. Gibt das LederFenster zurück (null ohne HUD).
+static func lf_leeren(w: Control, pos: Vector2, groesse: Vector2, behalte_grund := false) -> Control:
+	var inh := w.get_parent() as Control
+	var lf := inh.get_parent() as Control if inh else null
+	if lf == null:
+		w.size = groesse
+		return null
+	for i in lf.get_child_count():
+		var k := lf.get_child(i)
+		if k != inh and k is CanvasItem and not (i == 0 and behalte_grund):
+			(k as CanvasItem).visible = false
+	lf.position = pos
+	lf.size = groesse
+	var grund := lf.get_child(0)
+	if behalte_grund and grund is ColorRect:
+		(grund as ColorRect).size = groesse
+		var m := (grund as ColorRect).material as ShaderMaterial
+		if m:
+			m.set_shader_parameter("groesse", groesse)
+	w.position = -inh.position
+	w.size = groesse
+	return lf
+
 static func bild(parent: Node, tex: Texture2D, pos: Vector2) -> TextureRect:
 	var r := TextureRect.new()
 	r.texture = tex
@@ -110,6 +165,19 @@ static func text(parent: Node, s: String, pos: Vector2, f: Font, px: int, farbe:
 	if breite > 0.0:
 		l.size.x = breite
 	return l
+
+## Wie text(), aber mit gebrochener Schriftgröße (Godot kennt nur ganze): ganze Größe plus Skalierung des Labels. zeilen_h = gewünschte Zeilenhöhe in Bildpunkten.
+static func text_f(parent: Node, s: String, pos: Vector2, f: Font, px: float, farbe: Color, breite := -1.0, ausr := HORIZONTAL_ALIGNMENT_LEFT, zeilen_h := 0.0) -> Label:
+	var basis := int(round(px))
+	var k := px / float(basis)
+	var l := text(parent, s, pos, f, basis, farbe, breite / k if breite > 0.0 else -1.0, ausr, zeilen_h / k if zeilen_h > 0.0 else 0.0)
+	l.scale = Vector2(k, k)
+	return l
+
+## Zeilen eines Textes bei gegebener Breite, Größe px (auch gebrochen)
+static func zeilen_f(s: String, f: Font, px: float, breite: float) -> int:
+	var basis := int(round(px))
+	return zeilen(s, f, basis, breite / (px / float(basis)))
 
 ## Zeilen eines Textes bei gegebener Breite (wie der Umbruch eines Labels mit AUTOWRAP_WORD_SMART)
 static func zeilen(s: String, f: Font, px: int, breite: float) -> int:
