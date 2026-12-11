@@ -15,13 +15,14 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_to_group("dauer")
 	if Spielzustand.has_signal("tat_gezeigt"):
-		Spielzustand.connect("tat_gezeigt", func(t): zeigen(str(t)))
+		# Spielzustand.tat_gezeigt(text, lv_text, lv_farbe): Stelle/Figur/Objekt/Aufheben/Angriff („Angriff: Name“ + „Lvl N“ in Gefahrenfarbe)
+		Spielzustand.connect("tat_gezeigt", func(t, lv = "", fb = Color.WHITE): zeigen(str(t), str(lv), fb))
 	# Sammelstelle angetippt: „Eiche fällen“ oben (Web: sammeln3d.ts Hotspot-Text)
 	if Spielzustand.has_signal("sammel_ziel_geaendert"):
 		Spielzustand.connect("sammel_ziel_geaendert", func():
 			var z = Spielzustand.get("sammel_ziel")
 			if z is Dictionary and str(z.get("text", "")) != "":
-				zeigen(str(z["text"]), "", Color.WHITE, true))   # wortgleich: „Eiche fällen“
+				zeigen(str(z["text"])))   # Umformung wie live: tatText → „Fällen: Eiche“
 
 func _process(_d: float) -> void:
 	# Moment-Fenster („Riss!“, „Tau!“ …): solange moment_bis läuft, einmal groß anzeigen

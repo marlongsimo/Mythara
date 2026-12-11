@@ -470,11 +470,11 @@ const FENSTER_DATEI := {"rucksack": "inventar", "stil": "stil", "karte": "karte"
 var _kopfanzeige: Control
 ## Aktionsklick auf einen Gegner (Angreifen/Ansprechen): oben „Angreifen: Wolf“ + „Lv N“ in Gefahrenfarbe – wie live (tatZeigen mit lv, #98).
 ## Der Welt-Code ruft es mit der Gegner-ID und dem Aktionstext auf, z. B. hud.gegner_aktion(id, "Angreifen")
-func gegner_aktion(id, verb := "Angreifen") -> void:
+func gegner_aktion(id, verb := "Angriff") -> void:
 	var g: Dictionary = Spielzustand.gegner.get(id, Spielzustand.gegner.get(str(id), {}))
 	var art := str(g.get("art", ""))
 	var info := Gefahr.lv(art, g)
-	var lv := "Lv %d" % int(info["stufe"]) if int(info["stufe"]) > 0 else ""
+	var lv := "Lvl %d" % int(info["stufe"]) if int(info["stufe"]) > 0 else ""
 	tat_zeigen(Tx.t(verb) + ": " + Gefahr.anzeigename(art, g), lv, info["farbe"])
 
 ## „Untersuchen“ im Aktionsmenü: Chatzeile „Wolf (Lvl 5, leicht)“ – wie live (spielwelt.ts)
