@@ -21,8 +21,35 @@ const istWelt = (el: Element | null): boolean => !el || el === document.document
 export const statistik = { laeufe: 0, msLetzt: 0, msMax: 0, rechtecke: 0, gesendet: 0 };
 let letzte = "";
 
-/** Raster abtasten → Rechtecke der getroffenen HUD-Elemente (enthaltene fallen weg) */
-export function flaechenMessen(): number[] {
+/* ───────── Abtasten nach Containern (Standard seit 11.12., Gerät: Raster 19 ms) ─────────
+   Baum ab body: Elemente mit pointer-events:none sind durchlässig → in die Kinder; Elemente, die Berührungen annehmen, sind Fläche
+   (ihr Rechteck; Kinder nur, wenn sie absolut/fest sitzen und herausragen können). Runde Formen (border-radius ≥ 40 %) werden in
+   waagrechte Streifen zerlegt, damit die Ecken Welt bleiben. Bilder, Schilder-Ebene und die Welt (#ez-feld) zählen nicht. */
+const RUND_STREIFEN = 6;
+function rund(b: DOMRect, aus: number[]): void { const r = b.height / 2, cy = b.top + r, cx = b.left + b.width / 2, h = b.height / RUND_STREIFEN;
+  for (let i = 0; i < RUND_STREIFEN; i++) { const y0 = b.top + i * h, y1 = y0 + h, dy = y0 <= cy && y1 >= cy ? 0 : Math.min(Math.abs(y0 - cy), Math.abs(y1 - cy)), w = 2 * Math.sqrt(Math.max(0, r * r - dy * dy)) * (b.width / b.height);
+    aus.push(Math.floor(cx - w / 2), Math.floor(y0), Math.ceil(w) + 1, Math.ceil(h) + 1); } }
+export function flaechenMessenContainer(): number[] {
+  const t0 = performance.now(), W = innerWidth, H = innerHeight, aus: number[] = [];
+  const besuch = (el: Element, tiefe: number, nurHeraus: boolean) => {
+    if (el.id === "ez-feld" || el.id === "gw-mess-nicht" || el.classList.contains("ez-ebene3d") || el.tagName === "SCRIPT" || el.tagName === "STYLE") return;
+    const cs = getComputedStyle(el); if (cs.display === "none") return;
+    if (nurHeraus && cs.position !== "absolute" && cs.position !== "fixed") return;
+    if (cs.pointerEvents === "none" || cs.visibility === "hidden") { if (tiefe < 12) for (const k of el.children) besuch(k, tiefe + 1, false); return; }
+    const b = el.getBoundingClientRect();
+    if (b.width >= 1 && b.height >= 1 && b.right > 0 && b.bottom > 0 && b.left < W && b.top < H && Number(cs.opacity) > 0.01) {
+      const rad = parseFloat(cs.borderTopLeftRadius) || 0;
+      if (rad >= 0.4 * Math.min(b.width, b.height) && Math.abs(b.width - b.height) < 4) rund(b, aus); else aus.push(Math.floor(b.left), Math.floor(b.top), Math.ceil(b.width) + 1, Math.ceil(b.height) + 1);
+    }
+    if (tiefe < 12) for (const k of el.children) besuch(k, tiefe + 1, true); /* herausragende Kinder (Menüs, Bögen) */
+  };
+  for (const k of document.body.children) besuch(k, 0, false);
+  const ms = performance.now() - t0; statistik.laeufe++; statistik.msLetzt = ms; statistik.msMax = Math.max(statistik.msMax, ms); statistik.rechtecke = aus.length / 4;
+  return aus;
+}
+
+/** Raster abtasten → Rechtecke der getroffenen HUD-Elemente (enthaltene fallen weg) – alte Fassung, zum Vergleich (?raster) */
+export function flaechenMessenRaster(): number[] {
   const t0 = performance.now(), W = innerWidth, H = innerHeight, els = new Set<Element>();
   for (let y = RASTER / 2; y < H; y += RASTER) for (let x = RASTER / 2; x < W; x += RASTER) { const el = document.elementFromPoint(x, y); if (!istWelt(el)) els.add(el!); }
   for (const el of document.querySelectorAll(BEDIEN)) { if (els.has(el)) continue; const b = el.getBoundingClientRect(); if (b.width < 1 || b.bottom < 0 || b.top > H || b.right < 0 || b.left > W) continue;
@@ -37,6 +64,7 @@ export function flaechenMessen(): number[] {
   const ms = performance.now() - t0; statistik.laeufe++; statistik.msLetzt = ms; statistik.msMax = Math.max(statistik.msMax, ms); statistik.rechtecke = aus.length;
   return zahlen;
 }
+export const flaechenMessen = (): number[] => (location.search.includes("raster") ? flaechenMessenRaster() : flaechenMessenContainer());
 /** Prüfen, ob ein Punkt HUD ist (für die Treffer-Messung: Godot fragt bei jedem Welt-Tipp nach) */
 export const istHud = (x: number, y: number): boolean => !istWelt(document.elementFromPoint(x, y));
 
