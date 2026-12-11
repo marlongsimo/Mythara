@@ -37,6 +37,9 @@ func _ready() -> void:
 	Spielzustand.held_geaendert.connect(_held)
 	Spielzustand.chat_neu.connect(func(_z): _chat_zeichnen())
 	Spielzustand.meldung_neu.connect(_meldung_zeigen)
+	Spielzustand.handel_geaendert.connect(_handel_geaendert)
+	Spielzustand.freunde_geaendert.connect(func(): _fenster_neu("spieler"))
+	Spielzustand.quests_geaendert.connect(func(): _fenster_neu("quests"))
 	resized.connect(func(): if size != _letzte: _neu())
 	_neu()
 
@@ -408,3 +411,57 @@ func fenster_schliessen() -> void:
 	if _fenster and is_instance_valid(_fenster):
 		_fenster.queue_free()
 	_fenster = null
+
+# ── Handel: Anfrage-Abfrage, offenes Handelsfenster ──
+var _handel_abfrage: Control
+
+func _fenster_neu(schluessel: String) -> void:
+	# Fenster mit Serverdaten neu aufbauen, wenn es gerade offen ist
+	if _offen == schluessel:
+		var d: String = FENSTER_DATEI.get(schluessel, schluessel)
+		_offen = ""
+		fenster_oeffnen(d, schluessel)
+
+func _handel_geaendert() -> void:
+	var h: Dictionary = Spielzustand.handel
+	if _handel_abfrage and is_instance_valid(_handel_abfrage):
+		_handel_abfrage.queue_free()
+		_handel_abfrage = null
+	if h.is_empty():
+		if _offen == "handel":
+			fenster_schliessen()
+		return
+	if h.has("anfrage_von"):
+		_handel_anfrage_zeigen(String(h["anfrage_von"]))
+		return
+	if _offen == "handel":
+		_fenster_neu("handel")
+	else:
+		fenster_oeffnen("handel", "handel")
+
+func _handel_anfrage_zeigen(von: String) -> void:
+	var k := Control.new()
+	k.size = Vector2(420, 150)
+	k.position = Vector2((size.x - 420.0) * 0.5, 300.0)
+	var grund := ColorRect.new()
+	grund.size = k.size
+	grund.material = LederFenster.leder_material(k.size)
+	grund.mouse_filter = Control.MOUSE_FILTER_STOP
+	k.add_child(grund)
+	var t := SStil.text(k, Tx.t("{1} möchte mit dir handeln.", [von]), Vector2(24, 30), SStil.titel(), 18, Color("f6e2b0"), 372, HORIZONTAL_ALIGNMENT_CENTER)
+	var ja := Stil.knopf(Tx.t("Annehmen"), 48)
+	ja.position = Vector2(34, 86)
+	ja.size = Vector2(170, 48)
+	ja.pressed.connect(func():
+		Netz.handel_anfrage_annehmen(von)
+		k.queue_free())
+	k.add_child(ja)
+	var nein := Stil.knopf(Tx.t("Ablehnen"), 48)
+	nein.position = Vector2(216, 86)
+	nein.size = Vector2(170, 48)
+	nein.pressed.connect(func():
+		Netz.handel_ablehnen()
+		k.queue_free())
+	k.add_child(nein)
+	add_child(k)
+	_handel_abfrage = k

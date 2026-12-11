@@ -2,6 +2,8 @@ extends RefCounted
 ## Testdaten für Bildschirmfotos ohne Server.
 
 static func fuellen(wurzel: Node, art: String) -> void:
+	if art == "handelanfrage":
+		wurzel.get_node("/root/Spielzustand").call_deferred("handel_setzen", {"anfrage_von": "Mira"})
 	var sz = wurzel.get_node("/root/Spielzustand")
 	sz.verbindung = "im_spiel"
 	sz.held_setzen({"id": "h1", "name": "Torvald", "pos": Vector2(10, 12), "blick": 0.0, "lp": 212, "lp_max": 320, "ep": 340, "ausdauer": 70, "ausdauer_max": 100, "level": 7, "aussehen": {}, "anim": "idle"})
