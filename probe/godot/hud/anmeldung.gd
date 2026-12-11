@@ -141,25 +141,7 @@ func _bauen() -> void:
 		fz.add_child(lb)
 	fz.position = Vector2(920, 884)
 	c.add_child(fz)
-	var sp := HBoxContainer.new()
-	sp.position = Vector2(size.x - 190, 20)
-	sp.add_theme_constant_override("separation", 8)
-	for s in [["de", "DE"], ["en", "EN"]]:
-		var b := Button.new()
-		b.text = s[1]
-		b.custom_minimum_size = Vector2(80, 50)
-		b.focus_mode = Control.FOCUS_NONE
-		b.toggle_mode = true
-		b.button_pressed = Einstellungen.sprache == s[0]
-		b.add_theme_font_override("font", SStil.titel())
-		b.add_theme_font_size_override("font_size", 20)
-		for k in ["normal", "hover", "pressed", "focus"]:
-			b.add_theme_stylebox_override(k, SStil.knopf_dunkel())
-		b.add_theme_color_override("font_color", SStil.PERGAMENT)
-		b.add_theme_color_override("font_pressed_color", SStil.GOLD_HELL)
-		b.pressed.connect(func(): Einstellungen.sprache = s[0])
-		sp.add_child(b)
-	add_child(sp)
+	SStil.sprachwahl(self, Vector2(size.x - 100, 11))
 	var em := TextureRect.new()
 	em.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	em.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT

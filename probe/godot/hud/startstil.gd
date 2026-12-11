@@ -193,3 +193,30 @@ static func knopf(parent: Node, rect: Rect2, s: String, schrift_gr: int, violett
 		b.add_theme_color_override(k, PERGAMENT)
 	parent.add_child(b)
 	return b
+
+## Sprachwahl DE | EN als kleine Pille oben rechts (wie seitensprache.ts auf den Web-Seiten)
+static func sprachwahl(parent: Node, pos: Vector2) -> void:
+	var gold := Einstellungen.sprache
+	for i in 2:
+		var code: String = ["de", "en"][i]
+		var an: bool = (Einstellungen.sprache == code)
+		var b := Button.new()
+		b.text = code.to_upper()
+		b.position = pos + Vector2(i * 42.0, 0)
+		b.size = Vector2(42, 32)
+		b.focus_mode = Control.FOCUS_NONE
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color("a07a2a") if an else Color(0.05, 0.045, 0.04, 0.85)
+		sb.border_color = Color(0.85, 0.7, 0.37, 0.7)
+		sb.set_border_width_all(1)
+		sb.corner_radius_top_left = 8 if i == 0 else 0
+		sb.corner_radius_bottom_left = 8 if i == 0 else 0
+		sb.corner_radius_top_right = 8 if i == 1 else 0
+		sb.corner_radius_bottom_right = 8 if i == 1 else 0
+		for k in ["normal", "hover", "pressed", "focus"]:
+			b.add_theme_stylebox_override(k, sb)
+		b.add_theme_font_override("font", titel())
+		b.add_theme_font_size_override("font_size", 14)
+		b.add_theme_color_override("font_color", PERGAMENT)
+		b.pressed.connect(func(): Einstellungen.sprache = code)
+		parent.add_child(b)

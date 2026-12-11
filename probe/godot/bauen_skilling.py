@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""Skilling-Objekte (Bäume, Erzadern, Kräuter, Pflanzen, Seelenlichter, Fangstellen, Wurmacker) für die Probe.
+Quelle: welt/skilling_quelle.json (aus den Listen des Web-Spiels, export/skilling_dump.mjs). Schreibt daten/welt/skilling.json
+und kopiert die Modelle nach modelle/skilling/ (entpackt später bauen_daten.py)."""
+import json, os, shutil, subprocess
+HIER = os.path.dirname(os.path.abspath(__file__)); WURZEL = os.path.abspath(os.path.join(HIER, "..", ".."))
+os.chdir(HIER)
+quelle = json.load(open("welt/skilling_quelle.json"))
+os.makedirs("modelle/skilling", exist_ok=True); os.makedirs("daten/welt", exist_ok=True)
+modelle, index, objekte = [], {}, []
+for o in quelle:
+    mi = -1
+    if o.get("modell"):
+        m = o["modell"]
+        if m not in index:
+            q = os.path.join(WURZEL, m)
+            if not os.path.exists(q):
+                continue
+            ziel = "modelle/skilling/" + os.path.basename(m); shutil.copy(q, ziel)
+            index[m] = len(modelle); modelle.append(os.path.basename(m))
+        mi = index[m]
+    # [Art, Modell, x, z, Maß, Schwebehöhe, Farbe] – Koordinaten lokal (Welt − 6400)
+    objekte.append([o["k"], mi, round(o["x"] - 6400, 2), round(o["y"] - 6400, 2), o.get("mass", 1.0), o.get("schweben", 0.0), o.get("farbe", 0)])
+json.dump({"modelle": modelle, "objekte": objekte}, open("daten/welt/skilling.json", "w"), separators=(",", ":"))
+# Die Spiel-Modelle sind mit meshopt + Quantisierung gepackt (three.js liest das); Godot nicht -> entpacken
+GT = os.environ.get("GLTF_TRANSFORM", "npx --yes @gltf-transform/cli@4").split()
+for n in modelle:
+    f = "modelle/skilling/" + n; tmp = f + ".tmp.glb"
+    subprocess.run(GT + ["dequantize", f, tmp], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    os.replace(tmp, f)
+print("Skilling:", len(objekte), "Objekte,", len(modelle), "Modelle")

@@ -8,6 +8,8 @@ var knoten := {}     # "Spieler_<id>" usw. -> {"fg": Figur-Dictionary, "alt": Ve
 var held_alt := Vector2.ZERO
 
 func starten(h) -> void:
+	if Spielzustand.npcs.is_empty():
+		Netz._npcs_setzen()   # feste NPCs auch dann, wenn „hallo“ des Servers noch nicht da war
 	haupt = h
 	name = "Figuren"
 	Spielzustand.spieler_entfernt.connect(func(id): _weg("Spieler_%s" % str(id)))
@@ -19,10 +21,20 @@ func _weg(n: String) -> void:
 		((knoten[n]["fg"] as Dictionary)["wurzel"] as Node3D).queue_free()
 		knoten.erase(n)
 
+## Im Web-Spiel nur 2D: die Probe nimmt ein ähnliches 3D-Modell (wie bauen_gegner.py)
+const ALIAS := {"karawanenraeuber": "bandit_dolch", "strandraeuber": "bandit_dolch", "wegelagerer": "wegelagerer_knueppel", "wolf": "steppenwolf"}
+
 func _art_fuer(art: String, standard: String) -> String:
+	art = ALIAS.get(art, art)
 	art = art.replace(".", "_")   # „npc.fischer“ (Server) -> „npc_fischer“ (Modell)
 	if haupt.FIG.has(art):
 		return art
+	# Modell aus dem Web-Spiel (bauen: modelle/figuren/<art>.glb) beim ersten Gebrauch anmelden
+	if art.begins_with("npc") or art.ends_with("3d"):
+		var pfad := "res://modelle/figuren/%s.glb" % art
+		if ResourceLoader.exists(pfad):
+			haupt.FIG[art] = {"pfad": pfad, "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"}
+			return art
 	return standard
 
 func _sicherstellen(n: String, art: String) -> Dictionary:
