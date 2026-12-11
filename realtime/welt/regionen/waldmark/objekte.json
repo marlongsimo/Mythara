@@ -20,7 +20,7 @@
  {"id":"salon","objekt":"waldmark_salon_holz_01","x":66.5,"y":29},
  {"id":"taverne","objekt":"dorf_taverne_01","x":35.5,"y":29},
  {"id":"schmiede","objekt":"dorf_schmiede_01","x":76,"y":29},
- {"id":"taverne_bank","objekt":"dorf_bank_01","x":38.5,"y":29.68},
+ {"id":"taverne_bank","objekt":"dorf_bank_01","x":39.5,"y":28.68},
  {"id":"bank","objekt":"waldmark_bank_holz_01","x":59,"y":29},
  {"id":"schmiede_kiste","objekt":"dorf_kiste_01","x":79.5,"y":30.77},
  {"id":"brunnen","objekt":"dorf_brunnen_01","x":48,"y":32.85},
