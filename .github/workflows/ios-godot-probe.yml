@@ -25,7 +25,8 @@ permissions:
 concurrency:
   # Zweig claude/godot-webview (Machbarkeitstest WebView): eigene Gruppe, damit ein Testbau den Bau des Leads nicht abbricht
   group: ios-godot-probe-${{ inputs.quelle || github.ref_name }}
-  cancel-in-progress: true
+  # Lead (11.12.): ein laufender Bau wird NIE abgebrochen; wartend bleibt nur der neueste Push
+  cancel-in-progress: false
 jobs:
   bauen:
     runs-on: macos-26
