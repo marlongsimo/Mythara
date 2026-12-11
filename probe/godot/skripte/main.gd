@@ -78,6 +78,8 @@ var skilling_obj: Node3D
 var tiere_obj: Node3D
 var boden_obj: Node3D
 var orte_obj: Node3D
+var geschosse_obj: Node3D
+var quests_obj: Node3D
 var hud_node: Control
 var welt_mgr
 var online := false         # Spiel mit Server (Spielzustand.verbindung == "im_spiel" beim Start): Bewegung nur aus dem Netz
@@ -357,6 +359,9 @@ func _ready() -> void:
 	orte_obj = load("res://skripte/orte.gd").new()
 	add_child(orte_obj)
 	orte_obj.starten(self)
+	geschosse_obj = load("res://skripte/geschosse.gd").new()
+	add_child(geschosse_obj)
+	geschosse_obj.starten(self)
 	welt_mgr.starten(self, gelaende_obj, modern_obj, szene_obj)
 	# echte glb-Objekte (Kessel, Herd …) wieder setzen: Unterkante auf den Boden wie welt3d/weltglb.ts
 	for q in JSON.parse_string(FileAccess.get_file_as_string("res://haus/kleinteile/glbteile.json")):
@@ -388,6 +393,9 @@ func _ready() -> void:
 		figuren_verwalter = load("res://figuren/figuren.gd").new()
 		add_child(figuren_verwalter)
 		figuren_verwalter.starten(self)
+		quests_obj = load("res://skripte/quests.gd").new()
+		add_child(quests_obj)
+		quests_obj.starten(self, figuren_verwalter)
 		if not Spielzustand.held.is_empty():
 			var hp: Vector2 = Spielzustand.held.get("pos", Vector2(48, 38))
 			held["wurzel"].position = Vector3(hp.x, gelaende_obj.steh_hoehe(hp.x, hp.y), hp.y)
@@ -975,8 +983,12 @@ func _ziel_setzen(pos: Vector2) -> void:
 	for i in 3:
 		var t2 := (_h(p.x, p.z) - o.y) / n.y
 		p = o + n * t2
+	if quests_obj != null and quests_obj.antippen(p, held["wurzel"].position):
+		return
 	if orte_obj != null and orte_obj.tipp(pos, p, kamera, held["wurzel"].position):
 		return
+	if not Spielzustand.sammel_ziel.is_empty():
+		Spielzustand.sammel_ziel = {}   # woandershin getippt
 	p.x = clampf(p.x, float(umgebung["x0"]) + 1.0, float(umgebung["x0"]) + float(umgebung["b"]) - 1.0)
 	p.z = clampf(p.z, float(umgebung["z0"]) + 1.0, float(umgebung["z0"]) + float(umgebung["h"]) - 1.0)
 	if online:
@@ -1247,6 +1259,9 @@ func _process(dt: float) -> void:
 	tiere_obj.aktualisieren(held["wurzel"].position, dt)
 	boden_obj.aktualisieren(dt)
 	orte_obj.aktualisieren(held["wurzel"].position, dt)
+	geschosse_obj.aktualisieren(dt)
+	if quests_obj != null:
+		quests_obj.aktualisieren(held["wurzel"].position, dt)
 	_npcs_bewegen(dt)   # Bewohner gehen auch mit Server umher (wie im Web, rein darstellend)
 	_daecher_pruefen()
 	if not online:

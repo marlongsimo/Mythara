@@ -17,7 +17,7 @@ func _ready() -> void:
 	add_child(hud)
 	Spielzustand.held_setzen({"id": 1, "name": "Test", "pos": Vector2(0, 0), "lp": 10, "lp_max": 10, "skills": {"staerke": 100, "lp": 50}, "berufe": {"holzfaellerei": 10}})
 	await get_tree().create_timer(0.1).timeout
-	Spielzustand.gegner_setzen(5, {"art": "kuh", "pos": Vector2(0, 0), "lp": 4, "lp_max": 10, "ziel_id": 1, "anim": "idle", "tot": false})
+	Spielzustand.gegner_setzen(5, {"art": "waldgolem", "pos": Vector2(0, 0), "lp": 4, "lp_max": 10, "ziel_id": 1, "anim": "idle", "tot": false})
 	Spielzustand.kampf = {"ziel_id": 5, "aktiv": true, "ereignisse": []}
 	Spielzustand.held_setzen({"id": 1, "name": "Test", "pos": Vector2(0, 0), "lp": 10, "lp_max": 10, "skills": {"staerke": 112, "lp": 53}, "berufe": {"holzfaellerei": 25}})
 	await get_tree().create_timer(0.2).timeout
