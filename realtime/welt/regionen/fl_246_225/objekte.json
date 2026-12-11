@@ -1,7 +1,7 @@
 [
  {"id":"ok_fels_breit_84","objekt":"k_fels_breit","x":68,"y":284.09,"s":0.78},
  {"id":"ok_fels_klein_340","objekt":"k_fels_klein","x":35,"y":196.97,"s":0.85},
- {"id":"ko_223_0","objekt":"k_ruine_mauer","x":70,"y":241},
+ {"id":"ko_223_0","objekt":"k_ruine_mauer","x":70,"y":240.68},
  {"id":"ko_223_1","objekt":"k_fels_klein","x":72,"y":243.73},
  {"id":"ko_268_0","objekt":"kielmund_fischerhaus_03","x":9,"y":115},
  {"id":"ko_268_1","objekt":"ocker_lehmhaus_02","x":14.5,"y":119},

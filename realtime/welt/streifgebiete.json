@@ -120,6 +120,12 @@
      "y": 6624.2,
      "r": 8,
      "grund": "Questort/Lesestelle ko_347_l"
+    },
+    {
+     "x": 7102.0,
+     "y": 6583.0,
+     "r": 18,
+     "grund": "Gehöft Seehof"
     }
    ],
    "modell": "vorhanden"
@@ -203,7 +209,14 @@
     6851,
     5331
    ],
-   "meiden": [],
+   "meiden": [
+    {
+     "x": 6790.0,
+     "y": 5233.0,
+     "r": 30,
+     "grund": "Dorf Firnrast"
+    }
+   ],
    "modell": "vorhanden"
   },
   {

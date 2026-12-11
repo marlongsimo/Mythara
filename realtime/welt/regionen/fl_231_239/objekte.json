@@ -16,7 +16,7 @@
  {"id":"ko_175_0","objekt":"moor_menhir_01","x":97.5,"y":45.5},
  {"id":"ko_191_0","objekt":"moor_schrein_01","x":405,"y":149.95,"spiegeln":true},
  {"id":"ko_203_0","objekt":"moor_schrein_01","x":39,"y":239.95},
- {"id":"ko_205_0","objekt":"k_ruine_mauer","x":31,"y":150},
+ {"id":"ko_205_0","objekt":"k_ruine_mauer","x":31,"y":149.68},
  {"id":"ko_217_0","objekt":"turm_signalfeuer_01","x":168.5,"y":117.5,"spiegeln":true},
  {"id":"ko_228_0","objekt":"welt_zelt_01","x":307,"y":48,"spiegeln":true},
  {"id":"ko_231_0","objekt":"moor_schrein_01","x":426,"y":47.95},
