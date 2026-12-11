@@ -1,16 +1,186 @@
 extends Node
-## Supabase-Konto (Besitzer: Godot-Netz). Nur der Publishable Key (realtime/client/src/verbindung), nie ein Secret.
-## Gerüst des Leads: Funktionsnamen verbindlich, Inhalt Sache von Netz. Ergebnis immer über Spielzustand.konto / Spielzustand.meldung.
+## Supabase-Konto (Besitzer: Godot-Netz). Gleicher Weg wie die Webseite (realtime/client/anmelden.html, willkommen.html):
+##  - Anmelden: Benutzername (oder E-Mail) + Passwort. Zum Benutzernamen holt rpg_login_email die Anmeldeadresse (geht nur mit Sitzung,
+##    darum vorher eine anonyme Sitzung wie im Web).
+##  - Registrieren: anonyme Sitzung → rpg_set_profile(Benutzername) liefert die Anmeldeadresse → Adresse + Passwort setzen.
+##  - Konto löschen: POST <Spielserver>/konto/loeschen mit Token und Passwort (der Server löscht bei Supabase; die App hat keinen Schlüssel dafür).
+## Nur der öffentliche Publishable Key (wie verbindung.js), nie ein Secret. Die Sitzung (Refresh-Token) liegt verschlüsselt in user://.
+## Ergebnis immer über Spielzustand.konto / Spielzustand.meldung; Rückgabe true/false für den Aufrufer.
 
-func registrieren(_email: String, _passwort: String) -> void:
-	push_warning("Konto.registrieren: noch nicht umgesetzt")
+const SB_URL := "https://jxtxatmydlfemzjeupri.supabase.co"
+const SB_KEY := "sb_publishable_5n9mj2rEONDIJC4oZXCrdw_FXi6JvJ_"
+const DATEI := "user://sitzung.cfg"
+const NAME_MUSTER := "^[A-Za-z0-9_ÄÖÜäöüß]{3,20}$"
+## Webseite, als die sich die App beim Server ausweist (der Server lässt nur eigene Seiten zu)
+const HERKUNFT := "https://riftmere.de"
 
-func anmelden(_email: String, _passwort: String) -> void:
-	push_warning("Konto.anmelden: noch nicht umgesetzt")
+var _sitzung := {}   # access_token, refresh_token, laeuft_ab (Unix-Sekunden), user_id, email, anonym
+
+func _ready() -> void:
+	_laden()
+
+# ───────────── öffentlich ─────────────
+
+func registrieren(name: String, passwort: String) -> bool:
+	name = name.strip_edges()
+	if not RegEx.create_from_string(NAME_MUSTER).search(name):
+		Spielzustand.melden("Der Name braucht 3 bis 20 Buchstaben, Ziffern oder _. | Name needs 3–20 letters, digits or _.", "fehler"); return false
+	if passwort.length() < 6:
+		Spielzustand.melden("Das Passwort braucht mindestens 6 Zeichen. | Password needs at least 6 characters.", "fehler"); return false
+	if not await _anonym():
+		return false
+	var p = await _rpc("rpg_set_profile", {"p_handle": name})
+	if p == null or not (p is Dictionary) or not p.has("anmeldung"):
+		Spielzustand.melden(_fehlertext(p, "Name vergeben oder ungültig. | Name taken or invalid."), "fehler"); return false
+	var r := await _http(HTTPClient.METHOD_PUT, SB_URL + "/auth/v1/user", _kopf(_sitzung.get("access_token", "")), {"email": p["anmeldung"], "password": passwort})
+	if r.code != 200:
+		Spielzustand.melden(_fehlertext(r.data, "Registrieren hat nicht geklappt. | Sign-up failed."), "fehler"); return false
+	return await _mit_passwort(String(p["anmeldung"]), passwort)
+
+func anmelden(name_oder_email: String, passwort: String) -> bool:
+	var email := name_oder_email.strip_edges()
+	if not "@" in email:
+		if not RegEx.create_from_string(NAME_MUSTER).search(email):
+			Spielzustand.melden("Benutzername oder Passwort ist falsch. | Wrong username or password.", "fehler"); return false
+		if not await _anonym():
+			return false
+		var a = await _rpc("rpg_login_email", {"p_handle": email})
+		if not (a is String) or a == "":
+			Spielzustand.melden("Benutzername oder Passwort ist falsch. | Wrong username or password.", "fehler"); return false
+		email = a
+	return await _mit_passwort(email, passwort)
+
+## Gespeicherte Sitzung wieder aufnehmen (beim Start). true = angemeldet.
+func wieder_aufnehmen() -> bool:
+	if _sitzung.is_empty() or _sitzung.get("anonym", true):
+		return false
+	if await token() == "":
+		return false
+	return await _profil()
 
 func abmelden() -> void:
-	Netz.abmelden()
+	var t: String = _sitzung.get("access_token", "")
+	if t != "" and not _sitzung.get("anonym", true):
+		_http(HTTPClient.METHOD_POST, SB_URL + "/auth/v1/logout", _kopf(t), {})   # nicht warten
+	_sitzung = {}
+	_speichern()
+	Spielzustand.konto = null
 
-## Pflicht bei Apple: das Konto samt Daten löschen
-func konto_loeschen() -> void:
-	push_warning("Konto.konto_loeschen: noch nicht umgesetzt")
+## Pflicht bei Apple: das Konto samt Daten löschen (Passwort zur Bestätigung, wie im Web)
+func konto_loeschen(passwort: String, server_http: String) -> bool:
+	var t := await token()
+	if t == "":
+		Spielzustand.melden("Bitte zuerst anmelden. | Please sign in first.", "fehler"); return false
+	var kopf := ["content-type: application/json", "authorization: Bearer " + t, "origin: " + HERKUNFT]
+	var r := await _http(HTTPClient.METHOD_POST, server_http.trim_suffix("/") + "/konto/loeschen", kopf, {"passwort": passwort})
+	if not (r.data is Dictionary) or not r.data.get("ok", false):
+		Spielzustand.melden(_fehlertext(r.data, "Das hat nicht geklappt. | That did not work."), "fehler"); return false
+	_sitzung = {}
+	_speichern()
+	Spielzustand.konto = null
+	Spielzustand.melden("Dein Konto ist gelöscht. | Your account has been deleted.", "info")
+	return true
+
+## Gültiges Zugangstoken (frischt es bei Bedarf auf), "" ohne Sitzung
+func token() -> String:
+	if _sitzung.is_empty():
+		return ""
+	if Time.get_unix_time_from_system() < float(_sitzung.get("laeuft_ab", 0)) - 120:
+		return _sitzung["access_token"]
+	var r := await _http(HTTPClient.METHOD_POST, SB_URL + "/auth/v1/token?grant_type=refresh_token", _kopf(), {"refresh_token": _sitzung.get("refresh_token", "")})
+	if r.code != 200:
+		if r.code >= 400 and r.code < 500:
+			_sitzung = {}; _speichern(); Spielzustand.konto = null
+		return ""
+	_uebernehmen(r.data, _sitzung.get("anonym", false))
+	return _sitzung["access_token"]
+
+func angemeldet() -> bool:
+	return not _sitzung.is_empty() and not _sitzung.get("anonym", true)
+
+# ───────────── intern ─────────────
+
+func _mit_passwort(email: String, passwort: String) -> bool:
+	var r := await _http(HTTPClient.METHOD_POST, SB_URL + "/auth/v1/token?grant_type=password", _kopf(), {"email": email, "password": passwort})
+	if r.code != 200:
+		Spielzustand.melden("Benutzername oder Passwort ist falsch. | Wrong username or password.", "fehler"); return false
+	_uebernehmen(r.data, false)
+	return await _profil()
+
+## Profil holen (Benutzername) und Spielzustand.konto setzen
+func _profil() -> bool:
+	var p = await _rpc("rpg_my_profile", {})
+	var name := ""
+	if p is Dictionary and p.get("handle") != null:
+		name = String(p["handle"])
+	Spielzustand.konto = {"id": _sitzung.get("user_id", ""), "email": _sitzung.get("email", ""), "name": name}
+	return true
+
+func _anonym() -> bool:
+	if not _sitzung.is_empty() and await token() != "":
+		return true
+	var r := await _http(HTTPClient.METHOD_POST, SB_URL + "/auth/v1/signup", _kopf(), {"data": {}})
+	if r.code != 200:
+		Spielzustand.melden("Keine Verbindung zum Konto. | No connection to the account service.", "fehler"); return false
+	_uebernehmen(r.data, true)
+	return true
+
+func _uebernehmen(d, anonym: bool) -> void:
+	if not (d is Dictionary) or not d.has("access_token"):
+		return
+	var u: Dictionary = d.get("user", {}) if d.get("user") is Dictionary else {}
+	_sitzung = {"access_token": d["access_token"], "refresh_token": d.get("refresh_token", ""),
+		"laeuft_ab": Time.get_unix_time_from_system() + float(d.get("expires_in", 3600)),
+		"user_id": u.get("id", _sitzung.get("user_id", "")), "email": u.get("email", _sitzung.get("email", "")),
+		"anonym": bool(u.get("is_anonymous", anonym))}
+	_speichern()
+
+func _rpc(fn: String, args: Dictionary):
+	var r := await _http(HTTPClient.METHOD_POST, SB_URL + "/rest/v1/rpc/" + fn, _kopf(_sitzung.get("access_token", "")), args)
+	if r.code < 200 or r.code >= 300:
+		return r.data if r.data is Dictionary and r.data.has("message") else null
+	return r.data
+
+func _kopf(tok := "") -> PackedStringArray:
+	return PackedStringArray(["apikey: " + SB_KEY, "content-type: application/json", "authorization: Bearer " + (tok if tok != "" else SB_KEY)])
+
+func _fehlertext(d, sonst: String) -> String:
+	if d is Dictionary:
+		for k in ["text", "msg", "message", "error_description"]:
+			if d.get(k) is String and d[k] != "":
+				return d[k]
+	return sonst
+
+## Eine HTTP-Anfrage; zurück {code, data} (data: geparstes JSON oder Text)
+func _http(methode: int, url: String, kopf, koerper) -> Dictionary:
+	var h := HTTPRequest.new()
+	h.timeout = 15.0
+	add_child(h)
+	var fehler := h.request(url, PackedStringArray(kopf), methode, JSON.stringify(koerper) if koerper != null else "")
+	if fehler != OK:
+		h.queue_free()
+		return {"code": 0, "data": null}
+	var e: Array = await h.request_completed
+	h.queue_free()
+	var text: String = (e[3] as PackedByteArray).get_string_from_utf8()
+	var daten = JSON.parse_string(text) if text != "" else null
+	return {"code": int(e[1]), "data": daten if daten != null else text}
+
+func _schluessel() -> String:
+	return "riftmere:" + OS.get_unique_id()
+
+func _speichern() -> void:
+	if _sitzung.is_empty():
+		if FileAccess.file_exists(DATEI):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(DATEI))
+		return
+	var cf := ConfigFile.new()
+	cf.set_value("s", "sitzung", _sitzung)
+	cf.save_encrypted_pass(DATEI, _schluessel())
+
+func _laden() -> void:
+	var cf := ConfigFile.new()
+	if cf.load_encrypted_pass(DATEI, _schluessel()) == OK:
+		var s = cf.get_value("s", "sitzung", {})
+		if s is Dictionary:
+			_sitzung = s
