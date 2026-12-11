@@ -98,6 +98,9 @@ for g in ("mann", "frau"):
     _ha[g] = {"frisuren": {e["id"]: [e["teil"], e["gebaut"]] for e in _d["frisuren"]}, "baerte": {e["id"]: [e["teil"], e["gebaut"]] for e in _d["baerte"]},
               "frisur_alt": _d.get("frisur_ersetzt", {}), "bart_alt": _d.get("bart_ersetzt", {})}
 json.dump(_ha, open("daten/held_aussehen.json", "w"))
+for g in ("mann", "frau"):   # Hautfarben: fertig gefärbte Körpertexturen (gleiche UV wie die Körpertextur im Modell)
+    for f in ("hell", "mittel", "oliv", "braun", "dunkel"):
+        shutil.copy(P(f"img/figuren-echt3d/held4{g}.haut.{f}.webp"), f"modelle/figuren/held4{g}.haut.{f}.webp")
 print("OK", welt["b"], "x", welt["h"], "glb:", {k: len(v["items"]) for k, v in welt["glb"].items()}, "props:", {k: len(v["items"]) for k, v in welt["props"].items()}, "gebaeude:", len(welt["gebaeude"]))
 
 # Bodentextur: Farben je Feld weich verlaufen lassen + Rauschen (24 px je Feld)
