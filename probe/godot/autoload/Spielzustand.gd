@@ -38,6 +38,15 @@ signal freunde_geaendert()
 signal boden_geaendert()
 ## Fähre/Schiff: Ereignis {art: "faehre"|"schiff", tat: "ziele"|"ab"|"an"|"nein", …}
 signal reise_ereignis(e: Dictionary)
+## Geschosse der Kampfwelt (jedes Zustandspaket ersetzt sie ganz)
+signal geschosse_geaendert()
+## Wirkungen (Tränke, Essen) des eigenen Helden
+signal wirkungen_geaendert()
+## eigene Todeshaufen (Karte/Minikarte)
+signal todeshaufen_geaendert()
+## Fähre: laufende Überfahrt / Schiff: Ziele am Kapitän
+signal ueberfahrt_geaendert()
+signal schiff_geaendert()
 ## Tipp auf eine Werkstatt (Feuer, Herd, Werkbank …): das HUD zeigt das Rezeptfenster; stand = Standplatz für Netz.herstellen
 signal werkstatt_gewaehlt(station: String, name: String, stand: Vector2)
 
@@ -105,6 +114,18 @@ var freunde_geladen := false
 var boden: Dictionary = {}
 ## Laufende Überfahrt: {art, von, nach, dauer, bis (ms)} – {} = keine
 var reise: Dictionary = {}
+## Geschosse: id -> {art, pos: Vector2 (Godot-Felder)}
+var geschosse: Dictionary = {}
+## Wirkungen: [{id, name, symbol, text (z. B. „Defense +2“), bis (Time.get_ticks_msec)}]
+var wirkungen: Array = []
+## Todeshaufen: id -> {pos: Vector2 (Godot-Felder), region, offen_ab (ms), bis (ms), n} – Zeiten in Time.get_ticks_msec
+var todeshaufen: Dictionary = {}
+## Quest-Stände unverändert vom Server (auch „auftrag_N…“): id -> Stand
+var quests_roh: Dictionary = {}
+## Überfahrt (Fähre oder Schiff): {art, id, von, nach, ziel: Vector2 (Godot-Felder), dauer (s), bis (ms)} – {} = keine
+var ueberfahrt: Dictionary = {}
+## Schiff am Kapitän: {hafen, kapitaen, neu, ziele: [{nach, name, preis}]} – {} = nichts offen
+var schiff: Dictionary = {}
 ## letzte Systemmeldung: {text, art}
 var meldung: Dictionary = {}
 
@@ -215,6 +236,12 @@ func zuruecksetzen() -> void:
 	freunde_geladen = false
 	boden = {}
 	reise = {}
+	geschosse = {}
+	wirkungen = []
+	todeshaufen = {}
+	quests_roh = {}
+	ueberfahrt = {}
+	schiff = {}
 	held = {}
 	helden = []
 	spieler.clear()

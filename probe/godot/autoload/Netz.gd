@@ -428,6 +428,15 @@ func reisen() -> Dictionary:
 func faehre(id: String, stand := Vector2.INF) -> void:
 	hingehen(stand, func(): _senden({"t": "faehre", "id": id}))
 
+## Namen wie von der Lead gewünscht
+func faehre_fahren(id: String, stand := Vector2.INF) -> void:
+	faehre(id, stand)
+
+## tat: "ziele" (am Kapitän) | "fahren" (nach: Hafen-id)
+func schiff_fragen(tat: String, nach := "") -> void:
+	if tat == "fahren": schiff_fahren(nach)
+	else: schiff_ziele()
+
 ## Schiff: am Kapitän die Ziele erfragen (reise_ereignis tat „ziele“: ziele [{id, name, preis}], neu = Hafen eben entdeckt)
 func schiff_ziele(stand := Vector2.INF) -> void:
 	hingehen(stand, func(): _senden({"t": "schiff", "tat": "ziele"}))
@@ -446,6 +455,8 @@ func _ueberfahrt(art: String, m: Dictionary, dauer: float) -> void:
 	_versetzen(float(m.x), float(m.y))
 	var an := e.duplicate()
 	an["tat"] = "an"
+	Spielzustand.ueberfahrt = {}
+	Spielzustand.ueberfahrt_geaendert.emit()
 	Spielzustand.reise_melden(an)
 
 # ───── Laden (shared/laeden.ts; Nähe zum Händler prüft der Server: KAUF_WEIT) ─────
@@ -541,6 +552,7 @@ func _quests_melden() -> void:
 	var d := {}
 	for id in _quest_roh:
 		d[id] = "verfolgt" if id == _verfolgt and String(_quest_roh[id]) not in ["", "fertig"] else _quest_roh[id]
+	Spielzustand.quests_roh = _quest_roh.duplicate()
 	Spielzustand.quests_setzen(d, int(Spielzustand.questpunkte))
 
 # ───── Kampfstil und Autoangriff (Kampfwelt) ─────
@@ -867,6 +879,18 @@ func _nachricht(roh: String) -> void:
 			_inventar(m.get("inv", {}) if m.get("inv") is Dictionary else {})
 		"handel":
 			_handel_nachricht(m)
+		"getrunken":
+			if m.get("wirkungen") is Array: _wirkungen(m.wirkungen)
+			var g := gegenstand(String(m.get("g", "")))
+			if not m.get("gebet", false) and int(m.get("n", 0)) > 0:
+				_system("%s: +%d Leben (%d / %d) | +%d health" % [g.get("name", "Trank"), int(m.n), int(m.get("lp", 0)), int(m.get("max", 0)), int(m.n)])
+		"todeshaufen":
+			var th := {}
+			for h in (m.get("liste", []) if m.get("liste") is Array else []):
+				th[int(h.id)] = {"pos": Vector2(float(h.x) - URSPRUNG, float(h.y) - URSPRUNG), "region": String(h.get("region", "")),
+					"offen_ab": _ms_lokal(float(h.get("offenAb", 0))), "bis": _ms_lokal(float(h.get("bis", 0))), "n": int(h.get("n", 0))}
+			Spielzustand.todeshaufen = th
+			Spielzustand.todeshaufen_geaendert.emit()
 		"boden":
 			_boden(m.get("liste", []) if m.get("liste") is Array else [])
 		"freunde":
@@ -874,6 +898,9 @@ func _nachricht(roh: String) -> void:
 			_freunde_melden()
 		"faehre":
 			if m.get("ok", false) and m.has("x"):
+				Spielzustand.ueberfahrt = {"art": "faehre", "id": String(m.get("id", "")), "von": m.get("von", ""), "nach": m.get("nach", ""),
+					"ziel": Vector2(float(m.x) - URSPRUNG, float(m.y) - URSPRUNG), "dauer": float(m.get("dauer", 3)), "bis": Time.get_ticks_msec() + int(float(m.get("dauer", 3)) * 1000.0)}
+				Spielzustand.ueberfahrt_geaendert.emit()
 				_ueberfahrt("faehre", m, float(m.get("dauer", 3)))
 			else:
 				_system(String(m.get("text", "Hier legt keine Fähre an.")))
@@ -884,8 +911,16 @@ func _nachricht(roh: String) -> void:
 				Spielzustand.reise_melden({"art": "schiff", "tat": "nein", "text": m.get("text", "")})
 			elif m.get("tat") == "ziele":
 				var e: Dictionary = m.duplicate(); e["art"] = "schiff"
+				Spielzustand.schiff = {"hafen": String(m.get("von", "")), "kapitaen": String(m.get("kapitaen", "")), "neu": bool(m.get("neu", false)),
+					"ziele": (m.get("ziele", []) as Array).map(func(x): return {"nach": String(x.get("id", "")), "name": String(x.get("name", "")), "preis": int(x.get("preis", 0))})}
+				Spielzustand.schiff_geaendert.emit()
 				Spielzustand.reise_melden(e)
 			elif m.get("tat") == "fahren":
+				Spielzustand.schiff = {}
+				Spielzustand.schiff_geaendert.emit()
+				Spielzustand.ueberfahrt = {"art": "schiff", "id": String(m.get("nach", "")), "von": m.get("von", ""), "nach": m.get("nach", ""),
+					"ziel": Vector2(float(m.x) - URSPRUNG, float(m.y) - URSPRUNG), "dauer": 3.0, "bis": Time.get_ticks_msec() + 3000}
+				Spielzustand.ueberfahrt_geaendert.emit()
 				_system("Überfahrt nach %s für %d Splitter. | Passage to %s for %d shards." % [m.get("name", ""), int(m.get("preis", 0)), m.get("name", ""), int(m.get("preis", 0))])
 				_ueberfahrt("schiff", m, 3.0)
 		"wegstein":
@@ -1042,6 +1077,13 @@ func _zustand(z: Dictionary) -> void:
 	for id in Spielzustand.gegner.keys():
 		if not da_gegner.has(id):
 			Spielzustand.gegner_entfernen(id)
+	var gs := {}
+	for g in z.get("g", []):
+		if g is Array and g.size() >= 4:
+			gs[int(g[0])] = {"art": String(g[3]), "pos": Vector2(float(g[1]) + dx, float(g[2]) + dy)}
+	if not (gs.is_empty() and Spielzustand.geschosse.is_empty()):
+		Spielzustand.geschosse = gs
+		Spielzustand.geschosse_geaendert.emit()
 	if ich.has("zielId") and int(ich.zielId) != int(Spielzustand.kampf.get("ziel_id", 0)):
 		Spielzustand.kampf["ziel_id"] = int(ich.zielId)
 		Spielzustand.kampf["aktiv"] = int(ich.zielId) != 0
@@ -1113,10 +1155,34 @@ func _inventar(inv: Dictionary) -> void:
 		var id := String(f) if f is String else String(f.get("g", ""))
 		var g := gegenstand(id)
 		plaetze.append({"id": id, "anzahl": 1 if f is String else int(f.get("n", 1)), "platz": i, "name": g.get("name", id), "art": g.get("art", "")})
+	_wirkungen(inv.get("wirkungen", []) if inv.get("wirkungen") is Array else [])
 	if inv.get("berufe") is Dictionary and not Spielzustand.held.is_empty():
 		Spielzustand.held["berufe"] = inv.berufe   # Berufe: XP je Beruf
 		Spielzustand.held_geaendert.emit()
 	Spielzustand.inventar_setzen({"plaetze": plaetze, "ausgeruestet": inv.get("angelegt", {}), "faecher": faecher.size(), "roh": inv})
+
+## Wirkungen [{id, art, werte, bis (Unix-ms)}] → Spielzustand.wirkungen mit Name/Text/Symbol aus netz/wirkungen.json, bis in Time.get_ticks_msec
+var _wirk_defs := {}
+func _wirkungen(liste: Array) -> void:
+	if _wirk_defs.is_empty():
+		var f := FileAccess.open("res://netz/wirkungen.json", FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Dictionary: _wirk_defs = d
+	var jetzt_unix := Time.get_unix_time_from_system() * 1000.0
+	var aus: Array = []
+	for w in liste:
+		if not (w is Dictionary): continue
+		var D: Dictionary = _wirk_defs.get(String(w.get("id", "")), {})
+		var bis := Time.get_ticks_msec() + int(float(w.get("bis", 0)) - jetzt_unix)
+		if bis > Time.get_ticks_msec():
+			aus.append({"id": String(w.id), "name": D.get("name", w.id), "text": D.get("text", ""), "symbol": D.get("symbol", ""), "werte": w.get("werte", {}), "bis": bis})
+	Spielzustand.wirkungen = aus
+	Spielzustand.wirkungen_geaendert.emit()
+
+## Unix-ms → Time.get_ticks_msec
+func _ms_lokal(unix_ms: float) -> int:
+	return Time.get_ticks_msec() + int(unix_ms - Time.get_unix_time_from_system() * 1000.0)
 
 func _fach_id(platz: int) -> String:
 	for p in Spielzustand.inventar.get("plaetze", []):

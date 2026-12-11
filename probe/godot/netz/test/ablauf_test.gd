@@ -70,7 +70,7 @@ func _ready() -> void:
 	Netz.beitreten()
 	await _warte(func(): return Spielzustand.verbindung == "im_spiel" and not Spielzustand.held.is_empty(), 30.0)
 	var da: Vector2 = Spielzustand.held.get("pos", Vector2.INF)
-	var ank: bool = Netz._stand("ankerholm_gestrandet") not in ["", "fertig"] and hier.distance_to(Vector2(5840, 3300)) < 200
+	var ank: bool = Netz._stand("ankerholm_gestrandet") != "fertig" and hier.distance_to(Vector2(5840, 3300)) < 200
 	if ank and da.distance_to(Vector2(5840.5, 3302.5)) < 3.0:
 		print("· 10 Wiederanmelden: Ankerholm-Quest läuft – der Server setzt neue Figuren ans Feuer (welt.ts #190, wie im Web): %s" % da)
 	else:
