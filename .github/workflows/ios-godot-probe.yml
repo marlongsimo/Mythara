@@ -85,7 +85,7 @@ jobs:
         if: ${{ inputs.ansicht == 'web' }}
         working-directory: probe/godot
         run: |
-          sed -i 's#run/main_scene="res://start.tscn"#run/main_scene="res://webansicht/app.tscn"#' project.godot
+          python3 -c "p='project.godot'; s=open(p).read(); assert 'run/main_scene=\"res://start.tscn\"' in s; open(p,'w').write(s.replace('run/main_scene=\"res://start.tscn\"','run/main_scene=\"res://webansicht/app.tscn\"'))"
           grep main_scene project.godot
 
 
