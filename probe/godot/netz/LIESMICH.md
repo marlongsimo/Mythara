@@ -33,6 +33,11 @@ die Wand) und ruft `Netz.herstellen(rezept, menge, stand)`; Netz läuft hin und 
 `Netz.herstellen_stop()`, `Netz.benutzen_auf(a, b)` (Antwort tat „wahl“ mit rezepte). `Spielzustand.herstellen` = `{rezept, station, menge, rest, aktiv, ms, glut_bis}`;
 `herstell_ereignis(e)` mit `tat` = start | schlag | glut (ms) | fertig (g, name, xp, beruf, glut, gespart, verbrannt, rest, level, aufstieg) | warten/abgeholt
 (Räucherhütte) | stop (grund: fertig, zutaten, voll, werkzeug) | nein (text) | wahl. Systemzeilen im Chat. Test: `res://netz/test/handwerk_test.tscn`.
+**Laden, Bank, Gespräche, Quests:** `Netz.laden_kaufen(laden, g)`, `laden_verkaufen(laden, fach, menge)` (Händler-Nähe prüft der Server),
+`Netz.bank_bitten(m)` (Formate wie fenster_bank.gd; Bankstand im Inventar `roh.bank/bankTabs/bankPlatzhalter`), `Netz.npc_ansprechen(npc, stand)` (hingehen, dann
+`{t:"rede"}`), `dialog_antwort(npc, id)`, `dialog_zu()`; Server-Antworten als `Spielzustand.dialog_neu(m)` (HUD: fenster_dialog.nachricht(m)), `Spielzustand.dialog`.
+`Spielzustand.quests` (id → Stand des Servers, verfolgte aktive Quest „verfolgt“) und `questpunkte` mit `quests_geaendert`; `Netz.quest_verfolgen(id, an)`.
+Allgemein: `Netz.hingehen(stand, Callable)` läuft hin und tut dann etwas. Test: `res://netz/test/dialog_test.tscn`.
 **Mitspieler:** `spieler[id].aussehen` = `{g, frisur, bart, haar, haut}`, `spieler[id].waffe` = Startwaffe (schwert/bogen/stab), `level`; Rüstung schickt der Server nicht.
 Startargumente zum Testen: `--server=`, `--bei=x,y` (Eintrittsstelle), `--puffer=`, `--jitter=`.
 

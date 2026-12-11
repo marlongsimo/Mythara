@@ -22,6 +22,10 @@ signal sammel_leer_geaendert(beruf: String)
 signal sammel_ereignis(e: Dictionary)
 ## Handwerk/Kochen (Netz füllt): Ablauf an einer Station
 signal herstell_ereignis(e: Dictionary)
+## Gespräch mit einem NPC (Server {t:"dialog", npc, dialog?: {zeilen, antworten}, zeilen?, ende?}) – das HUD öffnet/füttert fenster_dialog.nachricht(m)
+signal dialog_neu(m: Dictionary)
+## Quest-Stände oder Questpunkte haben sich geändert
+signal quests_geaendert()
 ## Tipp auf eine Werkstatt (Feuer, Herd, Werkbank …): das HUD zeigt das Rezeptfenster; stand = Standplatz für Netz.herstellen
 signal werkstatt_gewaehlt(station: String, name: String, stand: Vector2)
 
@@ -65,6 +69,11 @@ var sammel_leer: Dictionary = {}
 var sammeln: Dictionary = {}
 ## Handwerk/Kochen: was der Held gerade herstellt: {rezept, station, menge, rest, aktiv: bool, ms (je Stück), glut_bis: ms} (leer = nichts)
 var herstellen: Dictionary = {}
+## Laufendes Gespräch (letzte Server-Nachricht, siehe dialog_neu); {} = keins
+var dialog: Dictionary = {}
+## Quest-Stände: id -> Stand des Servers ("" neu, "angeboten", "aktiv" …, "abholbereit", "fertig"); verfolgte aktive Quest: "verfolgt"
+var quests: Dictionary = {}
+var questpunkte := 0
 ## letzte Systemmeldung: {text, art}
 var meldung: Dictionary = {}
 
@@ -125,6 +134,15 @@ func sammel_melden(e: Dictionary) -> void:
 func herstell_melden(e: Dictionary) -> void:
 	herstell_ereignis.emit(e)
 
+func dialog_setzen(m: Dictionary) -> void:
+	dialog = {} if m.get("ende", false) else m
+	dialog_neu.emit(m)
+
+func quests_setzen(stand: Dictionary, punkte: int) -> void:
+	quests = stand
+	questpunkte = punkte
+	quests_geaendert.emit()
+
 func melden(text: String, art := "info") -> void:
 	meldung = {"text": text, "art": art}
 	meldung_neu.emit(meldung)
@@ -133,6 +151,9 @@ func zuruecksetzen() -> void:
 	sammel_leer = {}
 	sammeln = {}
 	herstellen = {}
+	dialog = {}
+	quests = {}
+	questpunkte = 0
 	held = {}
 	helden = []
 	spieler.clear()

@@ -70,7 +70,10 @@ var _da_takt := 0.0
 var _token_neu_versucht := false
 var _sammel_wartet := {}
 var _herstell_wartet := {}       # {rezept, menge, stand}
-var _handwerk := {}              # netz/handwerk.json         # {beruf, id, stand}: erst hinlaufen, dann beginnen
+var _handwerk := {}              # netz/handwerk.json
+var _ankunft := {}               # {stand, tun: Callable, seit}: hingehen, dann tun (Laden, Bank, Gespräch)
+var _quest_roh := {}             # Stände vom Server
+var _verfolgt := ""              # verfolgte Quest (wie ez_quest_verfolgt im Web, nur auf dem Gerät)         # {beruf, id, stand}: erst hinlaufen, dann beginnen
 const WIEDER_FRIST := 60000
 var _verzoegert: Array = []
 
@@ -196,6 +199,7 @@ func gehe_zu(pos: Vector2) -> void:
 	_aktiv_zuletzt = Time.get_ticks_msec()
 	_sammel_wartet = {}
 	_herstell_wartet = {}
+	_ankunft = {}
 	if Spielzustand.sammeln.get("aktiv", false):
 		sammeln_stop()
 	if Spielzustand.herstellen.get("aktiv", false):
@@ -370,6 +374,68 @@ func _handwerk_nachricht(m: Dictionary) -> void:
 			Spielzustand.herstellen = {}
 			_system(String(m.get("text", "Das geht hier nicht.")))
 	Spielzustand.herstell_melden(m)
+
+## ───── Hingehen, dann etwas tun (Laden, Bank, Gespräch – der Server prüft jeweils die Nähe) ─────
+## stand: Standplatz in Godot-Feldern (die Welt wählt ihn); INF = gleich
+func hingehen(stand: Vector2, tun: Callable) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	if stand != Vector2.INF and Spielzustand.held.has("pos") and Spielzustand.held.pos.distance_to(stand) > 0.6:
+		_kanal({"t": "lauf", "x": snappedf(stand.x - (float(_zone.x0) - URSPRUNG), 0.01), "y": snappedf(stand.y - (float(_zone.y0) - URSPRUNG), 0.01)})
+		_ankunft = {"stand": stand, "tun": tun, "seit": Time.get_ticks_msec()}
+		return
+	_ankunft = {}
+	_pos_melden(true)
+	tun.call()
+
+# ───── Laden (shared/laeden.ts; Nähe zum Händler prüft der Server: KAUF_WEIT) ─────
+func laden_kaufen(laden_id: String, gegenstand_id: String) -> void:
+	_pos_melden(true)
+	_senden({"t": "kaufen", "laden": laden_id, "g": gegenstand_id})
+
+## Rucksackfach platz verkaufen (menge Stück; Händler nehmen, was sie führen, der Trödler alles Handelbare)
+func laden_verkaufen(laden_id: String, platz: int, menge := 1) -> void:
+	_pos_melden(true)
+	_senden({"t": "verkaufen", "laden": laden_id, "fach": platz, "n": maxi(1, menge)})
+
+# ───── Bank (nah an einem Schalter oder Bankmitarbeiter) ─────
+## m: {tat:"ein"|"ab", g, menge (0 = alle), tab?, fach?} · {tat:"alles", was:"rucksack"|"ausruestung"} · {tat:"platzhalter", platzhalter} · {tat:"tab", g, tab} · {tat:"tauschen", a, b}
+## Den Stand der Bank liefert das Inventar (Spielzustand.inventar.roh.bank / tabs / platzhalter).
+func bank_bitten(m: Dictionary) -> void:
+	_pos_melden(true)
+	var n := m.duplicate()
+	n["t"] = "bank"
+	_senden(n)
+
+# ───── Gespräche und Quests (server: rede/antwort → dialog) ─────
+## Einen NPC ansprechen (id wie in Spielzustand.npcs, z. B. „jori“); mit stand erst hingehen
+func npc_ansprechen(npc: String, stand := Vector2.INF) -> void:
+	hingehen(stand, func(): _senden({"t": "rede", "npc": npc}))
+
+func dialog_antwort(npc: String, id: String) -> void:
+	_pos_melden(true)
+	_senden({"t": "antwort", "npc": npc, "a": id})
+
+func dialog_zu() -> void:
+	Spielzustand.dialog_setzen({"npc": String(Spielzustand.dialog.get("npc", "")), "ende": true})
+
+## Quest verfolgen (nur auf dem Gerät, wie im Web): eine aktive Quest steht dann als „verfolgt“ in Spielzustand.quests
+func quest_verfolgen(id: String, an := true) -> void:
+	_verfolgt = id if an else ("" if _verfolgt == id else _verfolgt)
+	var cf := ConfigFile.new()
+	cf.load("user://netz.cfg")
+	cf.set_value("quest", "verfolgt", _verfolgt)
+	cf.save("user://netz.cfg")
+	_quests_melden()
+
+func _quests_melden() -> void:
+	if _verfolgt == "":
+		var cf := ConfigFile.new()
+		if cf.load("user://netz.cfg") == OK:
+			_verfolgt = String(cf.get_value("quest", "verfolgt", ""))
+	var d := {}
+	for id in _quest_roh:
+		d[id] = "verfolgt" if id == _verfolgt and String(_quest_roh[id]) not in ["", "fertig"] else _quest_roh[id]
+	Spielzustand.quests_setzen(d, int(Spielzustand.questpunkte))
 
 ## Rennen an/aus (Laufenergie wie heute: einschalten ab 3 %; Stand in held.ausdauer / ausdauer_max, held.rennt)
 func rennen(an: bool) -> void:
@@ -556,6 +622,21 @@ func _nachricht(roh: String) -> void:
 				"kanal": String(m.get("kanal", "oeffentlich")), "id": m.get("i", -1)})
 		"inventar":
 			_inventar(m.get("inv", {}) if m.get("inv") is Dictionary else {})
+		"gekauft":
+			var g := gegenstand(String(m.get("g", "")))
+			_system("Gekauft: %s für %d Splitter. | Bought: %s for %d shards." % [g.get("name", m.get("g", "")), int(m.get("preis", 0)), g.get("name", m.get("g", "")), int(m.get("preis", 0))])
+		"dialog":
+			Spielzustand.dialog_setzen(m)
+		"quests":
+			_quest_roh = m.get("b", {}) if m.get("b") is Dictionary else {}
+			Spielzustand.questpunkte = int(m.get("punkte", 0))
+			_quests_melden()
+		"qtext":
+			_system(String(m.get("text", "")))
+		"abgeholt":
+			if m.has("gesamtPunkte"):
+				Spielzustand.questpunkte = int(m.gesamtPunkte)
+				Spielzustand.quests_geaendert.emit()
 		"gast_aus", "update":
 			Spielzustand.melden(String(m.get("text", "")), "fehler")
 
@@ -682,6 +763,14 @@ func _zustand(z: Dictionary) -> void:
 			Spielzustand.kampf_melden(e2)
 	if ich.has("id") and not Spielzustand.held.is_empty():
 		_region_pruefen(Spielzustand.held.pos)
+		if not _ankunft.is_empty():
+			var an := _ankunft
+			if Spielzustand.held.pos.distance_to(an.stand) < 0.6:
+				_ankunft = {}
+				_pos_melden(true)
+				(an.tun as Callable).call()
+			elif Time.get_ticks_msec() - int(an.seit) > 30000:
+				_ankunft = {}
 		if not _herstell_wartet.is_empty():
 			var hw := _herstell_wartet
 			if Spielzustand.held.pos.distance_to(hw.stand) < 0.6:
