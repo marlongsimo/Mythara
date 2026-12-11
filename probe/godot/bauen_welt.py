@@ -72,6 +72,7 @@ def boden_hoehe(wx, wz, gz, gx, cxx, cyy):
     return float(h00 + (h10 - h00) * ax + (h01 - h00) * az) if ax + az < 1 else float(h11 + (h01 - h11) * (1 - ax) + (h10 - h11) * (1 - az))
 WEG_ARTEN = ("e", "k", "p")                      # Erde-Weg, Steinweg, Pflaster
 wegbaeume = []
+interaktionen = []                                   # Schilder, Wegweiser, Steine, Eingänge: Text zum Lesen (Tipp darauf)
 objekte = []; tnr = {}                               # Bäume, Felsen, Bauteile, Sonderorte … (Geometrie aus der Bibliothek oder glb)
 ANTEIL = 0.30                                        # Anteil der Bäume, die stehen bleiben
 WALDCH = {f'{a}_{b}' for a, b in json.load(open(os.path.join(HIER, 'daten', 'chunks.json')))}
@@ -86,6 +87,10 @@ for (cx, cy), d in chunks.items():
         geh_server[gz + ly, gx:gx + C] = geh[gz + ly, gx:gx + C]
     h = np.array(d["hoehe"], np.float32).reshape(C + 3, C + 3) / 100.0
     hoehe[gz:gz + C + 1, gx:gx + C + 1] = h[1:C + 2, 1:C + 2]
+    for ia in d.get("interaktionen", []):
+        txt = (ia.get("daten") or {}).get("text")
+        if txt and ia.get("art") in ("lesen", "eingang"):
+            interaktionen.append([ia["id"], ia["art"], round(ia["x"] - 6400, 2), round(ia["y"] - 6400, 2), ia.get("radius", 1.8), txt])
     for t in d["dinge"]:
         ty = T[t[0]]; x, y = t[1] - 6400, t[2] - 6400; dr = t[6] if len(t) > 6 and t[6] else 0
         nur_online = 0
@@ -144,6 +149,7 @@ for p_ in objekte:
     kol = Tid[tnr_rev[p_[0]]].get("kollision")
     if kol: gesperrt_n += sperre(p_[1], p_[2], kol, p_[3])
 print("zusätzlich gesperrte Felder:", gesperrt_n)
+json.dump(interaktionen, open(os.path.join(AUS, "interaktionen.json"), "w"), ensure_ascii=False, separators=(",", ":")); print("Interaktionen:", len(interaktionen))
 print("Bäume auf Wegen weggelassen:", len(wegbaeume)); json.dump(wegbaeume, open(os.path.join(HIER, "welt", "wegbaeume.json"), "w"))
 # Gewässer: Betten abschüssig in das Gelände senken (Ufer laufen über ein paar Felder nach unten) und den Wasserspiegel leicht unter die Uferhöhe legen
 def box(a, r):

@@ -1,0 +1,105 @@
+extends Node3D
+## Orte der Welt mit Funktion: Banken (Bankmitarbeiter und Schalter, shared/bank.ts), Schilder, Wegweiser, Steine und Eingänge zum Lesen
+## (Interaktionen der Weltdaten, daten/welt/interaktionen.json). Tipp = hingehen und Bank öffnen bzw. Text im Chat lesen.
+
+const RADIUS := 80.0
+const HALTEN := 100.0
+
+var haupt: Node
+var gel
+var bank := {"bankiers": [], "schalter": []}
+var interaktionen: Array = []
+var bankier_da := {}   # Index -> Figur
+var _zeit := 0.0
+
+func starten(h: Node) -> void:
+	haupt = h
+	gel = h.gelaende_obj
+	name = "Orte"
+	if FileAccess.file_exists("res://daten/welt/bank.json"):
+		bank = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/bank.json"))
+	if FileAccess.file_exists("res://daten/welt/interaktionen.json"):
+		interaktionen = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/interaktionen.json"))
+	for b in bank["bankiers"]:
+		var art := String(b["modell"])
+		if not haupt.FIG.has(art) and ResourceLoader.exists("res://modelle/figuren/%s.glb" % art):
+			haupt.FIG[art] = {"pfad": "res://modelle/figuren/%s.glb" % art, "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"}
+
+func aktualisieren(pos: Vector3, dt: float) -> void:
+	_zeit += dt
+	if _zeit < 0.5:
+		return
+	_zeit = 0.0
+	var liste: Array = bank["bankiers"]
+	for i in liste.size():
+		var b: Dictionary = liste[i]
+		var d := Vector2(float(b["x"]) - pos.x, float(b["z"]) - pos.z).length()
+		if d < RADIUS and not bankier_da.has(i) and haupt.FIG.has(String(b["modell"])):
+			var fg: Dictionary = haupt._figur_bauen(String(b["modell"]))
+			var w: Node3D = fg["wurzel"]
+			add_child(w)
+			w.position = Vector3(b["x"], gel.steh_hoehe(b["x"], b["z"]), b["z"])
+			var bl: Array = b["blick"]
+			w.rotation.y = atan2(float(bl[0]), float(bl[1]))
+			haupt._anim(fg, "ruhe")
+			bankier_da[i] = fg
+		elif d > HALTEN and bankier_da.has(i):
+			(bankier_da[i]["wurzel"] as Node).queue_free()
+			bankier_da.erase(i)
+
+func _frei(x: float, z: float) -> bool:
+	return not gel.gesperrt(int(floor(x - gel.x0)), int(floor(z - gel.z0)))
+
+func _stand(ort: Vector2, held: Vector2, r: float) -> Vector2:
+	var best := Vector2.INF
+	var ri := int(ceil(r))
+	for dx in range(-ri, ri + 1):
+		for dz in range(-ri, ri + 1):
+			var c := Vector2(floor(ort.x) + 0.5 + dx, floor(ort.y) + 0.5 + dz)
+			if c.distance_to(ort) > r or not _frei(c.x, c.y):
+				continue
+			if best == Vector2.INF or c.distance_to(held) < best.distance_to(held):
+				best = c
+	return best
+
+func _bank_oeffnen(ort: Vector2, held: Vector2) -> void:
+	var stand := _stand(ort, held, 2.4)
+	if haupt.hud_node != null and Spielzustand.verbindung == "im_spiel":
+		var hn: Control = haupt.hud_node
+		Netz.hingehen(stand, func(): hn.fenster_oeffnen("bank", "bank"))
+	else:
+		_chat("Die Bank ist nur mit Anmeldung nutzbar. | The bank needs a login.")
+
+func _chat(text: String) -> void:
+	Spielzustand.chat_hinzufuegen({"von": "", "text": text, "zeit": Time.get_unix_time_from_system() * 1000.0, "kanal": "system", "id": -1})
+
+## Tipp: bild = Bildposition, p = Bodenpunkt unter dem Tipp. true = verarbeitet
+func tipp(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> bool:
+	var held := Vector2(held_pos.x, held_pos.z)
+	# Bankmitarbeiter im Bild
+	for i in bankier_da:
+		var sp := kamera.unproject_position((bankier_da[i]["wurzel"] as Node3D).position + Vector3(0, 1.0, 0))
+		if sp.distance_to(bild) < 60.0:
+			var b: Dictionary = bank["bankiers"][i]
+			_bank_oeffnen(Vector2(b["x"], b["z"]), held)
+			return true
+	# Bankschalter am Boden
+	for s in bank["schalter"]:
+		if Vector2(s["x"] - p.x, s["z"] - p.z).length() < 1.6:
+			_bank_oeffnen(Vector2(s["x"], s["z"]), held)
+			return true
+	# Schilder, Wegweiser, Steine, Eingänge: Text im Chat
+	var best = null
+	var bd := 1e9
+	for ia in interaktionen:
+		var d := Vector2(float(ia[2]) - p.x, float(ia[3]) - p.z).length()
+		if d <= float(ia[4]) + 0.4 and d < bd:
+			bd = d
+			best = ia
+	if best != null:
+		var text := String(best[5])
+		if String(best[1]) == "eingang":
+			text += "  (Dieser Zugang ist in der App noch nicht verfügbar. | This entrance is not available in the app yet.)"
+		_chat(text)
+		return true
+	return false

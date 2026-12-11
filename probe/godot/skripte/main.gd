@@ -77,6 +77,7 @@ var daecher_knopf: Button
 var skilling_obj: Node3D
 var tiere_obj: Node3D
 var boden_obj: Node3D
+var orte_obj: Node3D
 var hud_node: Control
 var welt_mgr
 var online := false         # Spiel mit Server (Spielzustand.verbindung == "im_spiel" beim Start): Bewegung nur aus dem Netz
@@ -348,6 +349,9 @@ func _ready() -> void:
 	boden_obj = load("res://skripte/boden.gd").new()
 	add_child(boden_obj)
 	boden_obj.starten(self)
+	orte_obj = load("res://skripte/orte.gd").new()
+	add_child(orte_obj)
+	orte_obj.starten(self)
 	welt_mgr.starten(self, gelaende_obj, modern_obj, szene_obj)
 	# echte glb-Objekte (Kessel, Herd …) wieder setzen: Unterkante auf den Boden wie welt3d/weltglb.ts
 	for q in JSON.parse_string(FileAccess.get_file_as_string("res://haus/kleinteile/glbteile.json")):
@@ -966,6 +970,8 @@ func _ziel_setzen(pos: Vector2) -> void:
 	for i in 3:
 		var t2 := (_h(p.x, p.z) - o.y) / n.y
 		p = o + n * t2
+	if orte_obj != null and orte_obj.tipp(pos, p, kamera, held["wurzel"].position):
+		return
 	p.x = clampf(p.x, float(umgebung["x0"]) + 1.0, float(umgebung["x0"]) + float(umgebung["b"]) - 1.0)
 	p.z = clampf(p.z, float(umgebung["z0"]) + 1.0, float(umgebung["z0"]) + float(umgebung["h"]) - 1.0)
 	if online:
@@ -1101,6 +1107,29 @@ func _oberflaeche_bauen() -> void:
 	wurzel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wurzel.theme = _thema()
 	cl.add_child(wurzel)
+	# Debug-Werkzeuge einklappbar: kleiner Knopf oben in der Mitte (online zuerst eingeklappt)
+	if Einstellungen.debug_hud:
+		var tl := CanvasLayer.new()
+		tl.layer = 100
+		add_child(tl)
+		var tk := Button.new()
+		tk.custom_minimum_size = Vector2(0, 36)
+		tk.focus_mode = Control.FOCUS_NONE
+		tk.modulate = Color(1, 1, 1, 0.8)
+		tl.add_child(tk)
+		var zustand := {"offen": Spielzustand.verbindung != "im_spiel"}   # Dictionary, weil Lambdas einfache Werte nur kopieren
+		var anwenden := func():
+			wurzel.visible = zustand["offen"]
+			if "_anzeige" in Netz and Netz._anzeige != null and is_instance_valid(Netz._anzeige):
+				Netz._anzeige.visible = zustand["offen"]
+			tk.text = "Debug ▴" if zustand["offen"] else "Debug ▾"
+		tk.pressed.connect(func():
+			zustand["offen"] = not zustand["offen"]
+			anwenden.call())
+		tk.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		tk.position = Vector2(-45, 2)
+		anwenden.call()
+		get_tree().create_timer(2.0).timeout.connect(func(): anwenden.call())   # die Netz-Anzeige entsteht erst nach dem Beitritt
 	var tafel := PanelContainer.new()
 	tafel.position = Vector2(14, 12)
 	wurzel.add_child(tafel)
@@ -1148,8 +1177,8 @@ func _oberflaeche_bauen() -> void:
 	daecher_knopf.custom_minimum_size = Vector2(0, 56)
 	daecher_knopf.text = "Dächer: " + ("Immer aus" if daecher_aus else "Automatisch")
 	daecher_knopf.pressed.connect(func():
-		daecher_aus = not daecher_aus
-		_einstellungen_speichern()
+		Einstellungen.daecher_aus = not Einstellungen.daecher_aus
+		daecher_aus = Einstellungen.daecher_aus
 		daecher_knopf.text = "Dächer: " + ("Immer aus" if daecher_aus else "Automatisch"))
 	hb3.add_child(daecher_knopf)
 	var dk := Button.new()
@@ -1172,6 +1201,7 @@ func _oberflaeche_bauen() -> void:
 
 var _mess := 0
 func _daecher_pruefen() -> void:
+	daecher_aus = Einstellungen.daecher_aus or "dachaus" in OS.get_cmdline_user_args()   # eine Quelle: Einstellungen (HUD) und Debug-Knopf
 	# Automatisch: Dach ausblenden, solange der Held im Raum steht (Obergeschosse gibt es nicht); „Immer aus“: alle Dächer dauerhaft weg
 	if daecher_aus:
 		for dn in welt_mgr.alle_daecher:
@@ -1211,6 +1241,7 @@ func _process(dt: float) -> void:
 	skilling_obj.aktualisieren(held["wurzel"].position, dt)
 	tiere_obj.aktualisieren(held["wurzel"].position, dt)
 	boden_obj.aktualisieren(dt)
+	orte_obj.aktualisieren(held["wurzel"].position, dt)
 	_npcs_bewegen(dt)   # Bewohner gehen auch mit Server umher (wie im Web, rein darstellend)
 	_daecher_pruefen()
 	if not online:
