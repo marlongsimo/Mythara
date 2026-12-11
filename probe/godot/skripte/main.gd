@@ -79,6 +79,7 @@ var tiere_obj: Node3D
 var boden_obj: Node3D
 var orte_obj: Node3D
 var geschosse_obj: Node3D
+var quests_obj: Node3D
 var hud_node: Control
 var welt_mgr
 var online := false         # Spiel mit Server (Spielzustand.verbindung == "im_spiel" beim Start): Bewegung nur aus dem Netz
@@ -392,6 +393,9 @@ func _ready() -> void:
 		figuren_verwalter = load("res://figuren/figuren.gd").new()
 		add_child(figuren_verwalter)
 		figuren_verwalter.starten(self)
+		quests_obj = load("res://skripte/quests.gd").new()
+		add_child(quests_obj)
+		quests_obj.starten(self, figuren_verwalter)
 		if not Spielzustand.held.is_empty():
 			var hp: Vector2 = Spielzustand.held.get("pos", Vector2(48, 38))
 			held["wurzel"].position = Vector3(hp.x, gelaende_obj.steh_hoehe(hp.x, hp.y), hp.y)
@@ -979,6 +983,8 @@ func _ziel_setzen(pos: Vector2) -> void:
 	for i in 3:
 		var t2 := (_h(p.x, p.z) - o.y) / n.y
 		p = o + n * t2
+	if quests_obj != null and quests_obj.antippen(p, held["wurzel"].position):
+		return
 	if orte_obj != null and orte_obj.tipp(pos, p, kamera, held["wurzel"].position):
 		return
 	if not Spielzustand.sammel_ziel.is_empty():
@@ -1254,6 +1260,8 @@ func _process(dt: float) -> void:
 	boden_obj.aktualisieren(dt)
 	orte_obj.aktualisieren(held["wurzel"].position, dt)
 	geschosse_obj.aktualisieren(dt)
+	if quests_obj != null:
+		quests_obj.aktualisieren(held["wurzel"].position, dt)
 	_npcs_bewegen(dt)   # Bewohner gehen auch mit Server umher (wie im Web, rein darstellend)
 	_daecher_pruefen()
 	if not online:
