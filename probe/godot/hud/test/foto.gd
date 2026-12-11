@@ -23,6 +23,8 @@ func _los() -> void:
 	if vorb != "":
 		var t = load("res://hud/test/testdaten.gd")
 		t.fuellen(root, vorb.split(":")[0])
+		if vorb.split(":")[0] == "leer":
+			t.leeren(root)
 	var s = load(szene).instantiate()
 	root.add_child(s)
 	if ":" in vorb:

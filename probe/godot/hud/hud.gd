@@ -1,33 +1,32 @@
 extends Skala
-## Spiel-HUD: Leisten (Leben, Ausdauer/EP), Minikarte, Menüleiste, Chat mit Reitern, ein Fensterplatz für Rucksack/Einstellungen.
+## Spiel-HUD im Leder-Look des Live-Spiels (index.html, body.welt3d.leder), Entwurf 2000×923 wie die Web-Referenz.
+## Chat oben links, Minikarte mit Leben-/Ausdauer-Röhren oben rechts, SOLO-Band und zwei Spalten Rundknöpfe rechts unten, Fenster daneben.
 ## Liest nur Spielzustand-Signale; Aktionen nur über Netz.* und Einstellungen.*. Besitzer: HUD.
 
-const FensterRucksack := preload("res://hud/fenster_inventar.gd")
-const FensterEinstellungen := preload("res://hud/fenster_einstellungen.gd")
 
-var _lp_balken: ProgressBar
-var _lp_text: Label
-var _ep_balken: ProgressBar
-var _name: Label
-var _karte: Control
 var _chat_liste: RichTextLabel
 var _chat_eingabe: LineEdit
 var _chat_kanal := "alle"
-var _chat_kasten: Control
-var _fenster_kasten: PanelContainer
-var _fenster_inhalt: Control
-var _fenster_titel: Label
-var _meldung: Label
-var _geplant := false
-var _letzte := Vector2.ZERO
 var _chat_offen := true
-var _offen := ""
+var _lp := 0.0
+var _lp_max := 1.0
+var _ap := 1.0
+var _ap_max := 1.0
+var _karte: Control
+var _balken: Control
 var _kampfart_anzeige: Control
 var _kampfart_alt := ""
 var _karte_ring := Color("b08a3c")
+var _meldung: Label
+var _meldung_zeit := 0.0
+var _fenster: LederFenster
+var _offen := ""
+var _geplant := false
+var _letzte := Vector2.ZERO
+const KNOEPFE := [["stil", "Kampfstil", ""], ["karte", "Karte", ""], ["quests", "Quests", ""], ["sprint", "Sprint", ""], ["rucksack", "Rucksack", "rucksack"], ["teleport", "Teleport", ""], ["ausruestung", "Ausrüstung", "ausruestung"], ["spieler", "Freunde", ""], ["skills", "Skills", "skills"], ["einstellungen", "Einstellungen", "einstellungen"]]
 
 func _ready() -> void:
-	entwurf_hoehe = 390.0
+	entwurf_hoehe = 923.0
 	super._ready()
 	theme = Stil.theme()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -47,6 +46,9 @@ func _neu() -> void:
 	_geplant = true
 	_bauen.call_deferred()
 
+func _rechts(x: float) -> float:
+	return size.x - (2000.0 - x)
+
 func _bauen() -> void:
 	_geplant = false
 	_letzte = size
@@ -55,160 +57,13 @@ func _bauen() -> void:
 			continue
 		remove_child(k)
 		k.queue_free()
-	var r := Stil.sicherer_rand(get_viewport())
-	var rl := r.position.x + 10
-	var ro := r.position.y + 8
-	var rr := r.size.x + 10
-	var ru := r.size.y + 8
-
-	# ── oben rechts: runde Minikarte mit goldenem Rahmen und Nordmarke, senkrechte Balken links davon (wie das Live-Spiel) ──
-	var kd := 132.0
-	_karte = Control.new()
-	_karte.size = Vector2(kd, kd)
-	_karte.position = Vector2(size.x - rr - kd, ro + 4)
-	_karte.draw.connect(_karte_zeichnen)
-	_karte.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_karte)
-	for sig in [Spielzustand.held_geaendert, Spielzustand.gegner_geaendert, Spielzustand.npc_geaendert, Spielzustand.spieler_geaendert]:
-		if not sig.is_connected(_karte_neu):
-			sig.connect(_karte_neu)
-	_lp_balken = _leiste(Stil.LEBEN)
-	_lp_balken.position = Vector2(_karte.position.x - 44, _karte.position.y + kd * 0.06)
-	_lp_balken.size = Vector2(22, kd * 0.88)
-	add_child(_lp_balken)
-	_ep_balken = _leiste(Stil.AUSDAUER)
-	_ep_balken.position = Vector2(_karte.position.x - 19, _karte.position.y + kd * 0.06)
-	_ep_balken.size = Vector2(12, kd * 0.88)
-	add_child(_ep_balken)
-	_name = Label.new()   # Name/Stufe stehen im Live-HUD nicht an der Karte; nur für _held()
-	_lp_text = Label.new()
-	_lp_text.add_theme_font_size_override("font_size", 13)
-	_lp_text.add_theme_color_override("font_color", Color.WHITE)
-	_lp_text.add_theme_color_override("font_outline_color", Color.BLACK)
-	_lp_text.add_theme_constant_override("outline_size", 4)
-	_lp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_lp_text.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_lp_text.offset_top = -20
-	_lp_text.offset_bottom = -2
-	_lp_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_lp_balken.add_child(_lp_text)
-
-	# ── Menüleiste: SOLO-Knopf (Kampfstil) unter der Karte, darunter die Rundknöpfe in zwei Spalten (wie das Live-Spiel) ──
-	var kn := 56.0
-	var x2 := size.x - rr - kn
-	var x1 := x2 - kn - 8.0
-	var y0 := _karte.position.y + kd + 6.0
-	_kampfart_anzeige = Control.new()
-	_kampfart_anzeige.set_script(load("res://hud/kampfart.gd"))
-	_kampfart_anzeige.size = Vector2(2 * kn + 8.0, 30)
-	_kampfart_anzeige.position = Vector2(x1, y0)
-	add_child(_kampfart_anzeige)
-	_kampfart_alt = ""
-	_kampfart_pruefen()
-
-	var eintraege := [["Rucksack", "rucksack"], ["Einstellungen", "einstellungen"]]
-	var n := 0
-	for e in eintraege:
-		var b := TextureButton.new()
-		b.texture_normal = load("res://hud/bilder/leiste_%s.webp" % e[1])
-		b.ignore_texture_size = true
-		b.stretch_mode = TextureButton.STRETCH_SCALE
-		b.size = Vector2(kn, kn)
-		b.position = Vector2(x1 if n % 2 == 0 else x2, y0 + 38.0 + (n / 2) * (kn + 8.0))
-		b.focus_mode = Control.FOCUS_NONE
-		b.tooltip_text = Tx.t(e[0])
-		b.pressed.connect(_menue.bind(e[1]))
-		add_child(b)
-		n += 1
-
-	# ── Chat oben links, durchscheinend, Reiter ALLE / ÖFFENTLICH / GRUPPE / SYSTEM ──
-	var cw := minf(size.x * 0.44, 460.0)
-	_chat_kasten = PanelContainer.new()
-	var cs := Stil.box(Color(0.08, 0.06, 0.04, 0.28), Color(0.78, 0.6, 0.32, 0.4), 8, 1)
-	cs.content_margin_top = 4
-	cs.content_margin_bottom = 4
-	_chat_kasten.add_theme_stylebox_override("panel", cs)
-	_chat_kasten.position = Vector2(rl, ro)
-	_chat_kasten.size = Vector2(cw, 20)
-	add_child(_chat_kasten)
-	var cv := VBoxContainer.new()
-	cv.add_theme_constant_override("separation", 3)
-	_chat_kasten.add_child(cv)
-	var reiter := HBoxContainer.new()
-	reiter.add_theme_constant_override("separation", 3)
-	cv.add_child(reiter)
-	for k in [["alle", "Alle"], ["oeffentlich", "Öffentlich"], ["gruppe", "Gruppe"], ["system", "System"]]:
-		var rb := Button.new()
-		rb.text = Tx.t(k[1])
-		rb.toggle_mode = true
-		rb.focus_mode = Control.FOCUS_NONE
-		rb.button_pressed = _chat_kanal == k[0]
-		rb.custom_minimum_size = Vector2(0, 32)
-		rb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		rb.add_theme_font_size_override("font_size", 13)
-		rb.pressed.connect(func(): _chat_kanal = k[0]; _neu())
-		reiter.add_child(rb)
-	var klapp := Button.new()
-	klapp.text = "▲" if _chat_offen else "▼"
-	klapp.custom_minimum_size = Vector2(40, 32)
-	klapp.focus_mode = Control.FOCUS_NONE
-	klapp.pressed.connect(func(): _chat_offen = not _chat_offen; _neu())
-	reiter.add_child(klapp)
-	_chat_liste = null
-	_chat_eingabe = null
-	if _chat_offen:
-		_chat_liste = RichTextLabel.new()
-		_chat_liste.bbcode_enabled = true
-		_chat_liste.scroll_following = true
-		_chat_liste.custom_minimum_size.y = 84
-		_chat_liste.add_theme_font_size_override("normal_font_size", 14)
-		_chat_liste.add_theme_color_override("default_color", Color("fbf1d8"))
-		cv.add_child(_chat_liste)
-		_chat_eingabe = LineEdit.new()
-		_chat_eingabe.placeholder_text = Tx.t("Nachricht …")
-		_chat_eingabe.custom_minimum_size.y = 38
-		_chat_eingabe.add_theme_font_size_override("font_size", 15)
-		_chat_eingabe.text_submitted.connect(_chat_senden)
-		cv.add_child(_chat_eingabe)
-	_chat_kasten.reset_size()
-
-	# ── Meldung oben Mitte ──
-	_meldung = Label.new()
-	_meldung.position = Vector2(size.x * 0.5 - 150, ro + 4)
-	_meldung.custom_minimum_size.x = 300
-	_meldung.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_meldung.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_meldung.add_theme_color_override("font_color", Stil.GOLD)
-	_meldung.add_theme_color_override("font_outline_color", Color.BLACK)
+	_bau_chat()
+	_bau_karte()
+	_bau_leiste()
+	_meldung = SStil.text(self, "", Vector2(size.x * 0.5 - 300, 860), Stil.schrift_fett(), 18, Color("fff0c8"), 600, HORIZONTAL_ALIGNMENT_CENTER)
 	_meldung.add_theme_constant_override("outline_size", 5)
-	_meldung.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_meldung)
-
-	# ── Fensterplatz (ein Kasten für Rucksack/Einstellungen), Mitte ──
-	_fenster_kasten = PanelContainer.new()
-	var fw := minf(size.x - 2 * rl - 80, 640.0)
-	var fh := size.y - ro - ru
-	_fenster_kasten.size = Vector2(fw, fh)
-	_fenster_kasten.position = Vector2((size.x - fw) * 0.5, ro)
-	_fenster_kasten.visible = false
-	add_child(_fenster_kasten)
-	var fv := VBoxContainer.new()
-	fv.add_theme_constant_override("separation", 4)
-	_fenster_kasten.add_child(fv)
-	var kopf := HBoxContainer.new()
-	fv.add_child(kopf)
-	_fenster_titel = Stil.titel("", 22)
-	_fenster_titel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	kopf.add_child(_fenster_titel)
-	var zu := Stil.knopf("✕", 44)
-	zu.custom_minimum_size.x = 52
-	zu.pressed.connect(fenster_schliessen)
-	kopf.add_child(zu)
-	_fenster_inhalt = Control.new()
-	_fenster_inhalt.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_fenster_inhalt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	fv.add_child(_fenster_inhalt)
-
+	_meldung.add_theme_color_override("font_outline_color", Color.BLACK)
+	_fenster = null
 	_held()
 	_chat_zeichnen()
 	if _offen != "":
@@ -216,31 +71,181 @@ func _bauen() -> void:
 		_offen = ""
 		_menue(w)
 
-func _leiste(farbe: Color) -> ProgressBar:
-	var b := ProgressBar.new()
-	b.show_percentage = false
-	b.fill_mode = ProgressBar.FILL_BOTTOM_TO_TOP
-	b.add_theme_stylebox_override("background", Stil.box(Color("120c08"), Stil.RAHMEN, 3, 1))
-	var f := Stil.box(farbe, farbe.darkened(0.3), 2, 0)
-	f.content_margin_top = 0
-	f.content_margin_bottom = 0
-	b.add_theme_stylebox_override("fill", f)
-	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return b
-
-func _held() -> void:
-	var h := Spielzustand.held
-	if _lp_balken == null or h.is_empty():
+# ── Chat oben links ──
+func _bau_chat() -> void:
+	var h := 220.0 if _chat_offen else 56.0
+	var rahmen := ColorRect.new()
+	rahmen.position = Vector2(0, 0)
+	rahmen.size = Vector2(596, h + 16)
+	var m := LederFenster.leder_material(rahmen.size)
+	m.set_shader_parameter("fuell_alpha", 0.16)
+	m.set_shader_parameter("ring_farbe2", Color(0.353, 0.227, 0.118, 0.7))
+	rahmen.material = m
+	rahmen.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(rahmen)
+	var x0 := 8.0 + 6.0
+	var namen := [["alle", "Alle"], ["oeffentlich", "Öffentlich"], ["gruppe", "Gruppe"], ["system", "System"]]
+	var bx := x0
+	for k in namen:
+		var rb := Button.new()
+		rb.text = Tx.t(k[1])
+		rb.position = Vector2(bx, 14)
+		rb.size = Vector2(131, 30)
+		rb.focus_mode = Control.FOCUS_NONE
+		var an: bool = (_chat_kanal == k[0])
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.541, 0.388, 0.133, 0.75) if an else Color(0.29, 0.184, 0.094, 0.55)
+		sb.border_color = Color(0.11, 0.07, 0.04, 0.9)
+		sb.set_border_width_all(1)
+		sb.corner_radius_top_left = 8
+		sb.corner_radius_top_right = 8
+		for st in ["normal", "hover", "pressed", "focus"]:
+			rb.add_theme_stylebox_override(st, sb)
+		rb.add_theme_font_override("font", SStil.titel())
+		rb.add_theme_font_size_override("font_size", 14)
+		rb.add_theme_color_override("font_color", Color("fff3c8") if an else Color("f3e1b8"))
+		rb.pressed.connect(func(): _chat_kanal = k[0]; _neu())
+		add_child(rb)
+		bx += 133.0
+	var kl := Button.new()
+	kl.text = "▲" if _chat_offen else "▼"
+	kl.position = Vector2(bx, 14)
+	kl.size = Vector2(36, 30)
+	kl.focus_mode = Control.FOCUS_NONE
+	var sb2 := StyleBoxFlat.new()
+	sb2.bg_color = Color(0.29, 0.184, 0.094, 0.55)
+	sb2.border_color = Color(0.11, 0.07, 0.04, 0.9)
+	sb2.set_border_width_all(1)
+	sb2.corner_radius_top_left = 8
+	sb2.corner_radius_top_right = 8
+	for st in ["normal", "hover", "pressed", "focus"]:
+		kl.add_theme_stylebox_override(st, sb2)
+	kl.add_theme_font_size_override("font_size", 14)
+	kl.add_theme_color_override("font_color", Color("f3e1b8"))
+	kl.pressed.connect(func(): _chat_offen = not _chat_offen; _neu())
+	add_child(kl)
+	_chat_liste = null
+	_chat_eingabe = null
+	if not _chat_offen:
 		return
-	_name.text = "%s · %s %d" % [h.get("name", ""), Tx.t("Stufe"), int(h.get("level", 1))]
-	_lp_balken.max_value = maxf(1.0, float(h.get("lp_max", 1)))
-	_lp_balken.value = float(h.get("lp", 0))
-	_lp_text.text = str(int(h.get("lp", 0)))
-	# Ausdauer: nur wenn Netz ausdauer/ausdauer_max liefert
-	_ep_balken.visible = h.has("ausdauer_max")
-	if h.has("ausdauer_max"):
-		_ep_balken.max_value = maxf(1.0, float(h.get("ausdauer_max")))
-		_ep_balken.value = float(h.get("ausdauer", 0))
+	var lb := Panel.new()
+	lb.position = Vector2(x0, 50)
+	lb.size = Vector2(572, 128)
+	var lsb := StyleBoxFlat.new()
+	lsb.bg_color = Color(0.118, 0.07, 0.031, 0.3)
+	lsb.border_color = Color(0.11, 0.07, 0.04, 0.7)
+	lsb.set_border_width_all(1)
+	lsb.set_corner_radius_all(6)
+	lb.add_theme_stylebox_override("panel", lsb)
+	add_child(lb)
+	_chat_liste = RichTextLabel.new()
+	_chat_liste.bbcode_enabled = true
+	_chat_liste.scroll_following = true
+	_chat_liste.position = Vector2(x0 + 8, 54)
+	_chat_liste.size = Vector2(556, 120)
+	_chat_liste.add_theme_font_override("normal_font", Stil.schrift_text())
+	_chat_liste.add_theme_font_size_override("normal_font_size", 16)
+	_chat_liste.add_theme_color_override("default_color", Color("fbf1d8"))
+	add_child(_chat_liste)
+	_chat_eingabe = LineEdit.new()
+	_chat_eingabe.placeholder_text = Tx.t("Nachricht …")
+	_chat_eingabe.position = Vector2(x0 + 96, 186)
+	_chat_eingabe.size = Vector2(436, 34)
+	_chat_eingabe.add_theme_font_size_override("font_size", 16)
+	var esb := StyleBoxFlat.new()
+	esb.bg_color = Color(0.11, 0.063, 0.031, 0.55)
+	esb.border_color = Color(0.11, 0.07, 0.04, 0.9)
+	esb.set_border_width_all(1)
+	esb.set_corner_radius_all(6)
+	_chat_eingabe.add_theme_stylebox_override("normal", esb)
+	_chat_eingabe.add_theme_stylebox_override("focus", esb)
+	_chat_eingabe.add_theme_color_override("font_color", Color("f3e1b8"))
+	_chat_eingabe.text_submitted.connect(_chat_senden)
+	add_child(_chat_eingabe)
+	var kn := SStil.text(self, Tx.t("Öffentlich") + " ⌄", Vector2(x0 + 8, 188), Stil.schrift_text(), 16, Color("f3e1b8"))
+	var sd := Button.new()
+	sd.text = "➤"
+	sd.position = Vector2(x0 + 540, 186)
+	sd.size = Vector2(32, 34)
+	sd.focus_mode = Control.FOCUS_NONE
+	for st in ["normal", "hover", "pressed", "focus"]:
+		sd.add_theme_stylebox_override(st, esb)
+	sd.add_theme_color_override("font_color", Color("f3e1b8"))
+	sd.pressed.connect(func(): _chat_senden(_chat_eingabe.text))
+	add_child(sd)
+
+# ── Minikarte, Röhren ──
+func _bau_karte() -> void:
+	var cx := _rechts(1848.0)
+	var cy := 135.0
+	var ring := ColorRect.new()
+	var d := 2.0 * 102.0 + 14.0
+	ring.size = Vector2(d, d)
+	ring.position = Vector2(cx - d * 0.5, cy - d * 0.5)
+	var m := LederFenster.leder_material(ring.size, true)
+	ring.material = m
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(ring)
+	_karte = Control.new()
+	_karte.position = Vector2(cx - 80, cy - 80)
+	_karte.size = Vector2(160, 160)
+	_karte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_karte.draw.connect(_karte_zeichnen)
+	add_child(_karte)
+	for sig in [Spielzustand.held_geaendert, Spielzustand.gegner_geaendert, Spielzustand.npc_geaendert, Spielzustand.spieler_geaendert]:
+		if not sig.is_connected(_karte_neu):
+			sig.connect(_karte_neu)
+	# Nordmarke
+	var n := Control.new()
+	n.position = Vector2(cx + 57, cy - 106)
+	n.size = Vector2(34, 40)
+	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	n.draw.connect(func():
+		n.draw_circle(Vector2(17, 21), 15, Color("1c120a"))
+		n.draw_circle(Vector2(17, 21), 13, Color("c9a24a"))
+		n.draw_string(Stil.schrift_titel(), Vector2(10, 27), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("2a170a")))
+	add_child(n)
+	# Röhren links der Karte
+	_balken = Control.new()
+	_balken.position = Vector2(cx - 164, 40)
+	_balken.size = Vector2(70, 190)
+	_balken.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_balken.draw.connect(_balken_zeichnen)
+	add_child(_balken)
+
+func _roehre(c: Control, x: float, w: float, anteil: float, oben: Color, unten: Color, symbol: String, zahl: String) -> void:
+	var y0 := 22.0
+	var h := 128.0
+	var gold := Color("c9a24a")
+	var rinne := Rect2(x, y0, w, h)
+	c.draw_rect(rinne.grow(3), Color("1c120a"))
+	c.draw_rect(rinne.grow(2), gold)
+	c.draw_rect(rinne, Color("1a0d06"))
+	var fh := h * clampf(anteil, 0.0, 1.0)
+	var fuell := Rect2(x, y0 + h - fh, w, fh)
+	var pts := PackedVector2Array([fuell.position, fuell.position + Vector2(w, 0), fuell.position + Vector2(w, fh), fuell.position + Vector2(0, fh)])
+	var cols := PackedColorArray([oben, oben, unten, unten])
+	if fh > 1.0:
+		c.draw_polygon(pts, cols)
+		c.draw_rect(Rect2(x + 2, fuell.position.y, w * 0.28, fh), Color(1, 1, 1, 0.22))
+	# Medaille oben
+	var mp := Vector2(x + w * 0.5, y0 - 4)
+	c.draw_circle(mp, 15, Color("1c120a"))
+	c.draw_circle(mp, 13.5, Color("c9a24a"))
+	c.draw_circle(mp + Vector2(-2, -2), 8, Color("e8c76a"))
+	c.draw_texture_rect(Svg.tex(symbol, 14, Color("e8473f") if symbol == "herz" else Color("fff4c0")), Rect2(mp - Vector2(7, 7), Vector2(14, 14)), false)
+	# Raute unten
+	var rp := Vector2(x + w * 0.5, y0 + h + 6)
+	var fc := Color("d8433a") if symbol == "herz" else Color("e8c24a")
+	c.draw_colored_polygon(PackedVector2Array([rp + Vector2(0, -8), rp + Vector2(8, 0), rp + Vector2(0, 8), rp + Vector2(-8, 0)]), Color("1c120a"))
+	c.draw_colored_polygon(PackedVector2Array([rp + Vector2(0, -6), rp + Vector2(6, 0), rp + Vector2(0, 6), rp + Vector2(-6, 0)]), fc)
+	if zahl != "":
+		c.draw_string_outline(Stil.schrift_titel(), Vector2(x, y0 + h - 8), zahl, HORIZONTAL_ALIGNMENT_CENTER, w, 11, 3, Color.BLACK)
+		c.draw_string(Stil.schrift_titel(), Vector2(x, y0 + h - 8), zahl, HORIZONTAL_ALIGNMENT_CENTER, w, 11, Color("fff4e0"))
+
+func _balken_zeichnen() -> void:
+	_roehre(_balken, 0.0, 26.0, _lp / maxf(_lp_max, 1.0), Color("e8503c"), Color("8a1a12"), "herz", str(int(_lp)))
+	_roehre(_balken, 36.0, 22.0, _ap / maxf(_ap_max, 1.0), Color("f4c850"), Color("9a6a14"), "blitz", "")
 
 func _karte_neu(_a = null) -> void:
 	if _karte:
@@ -249,34 +254,87 @@ func _karte_neu(_a = null) -> void:
 func _karte_zeichnen() -> void:
 	var s := _karte.size
 	var m := s * 0.5
-	var rad := s.x * 0.5 - 4.0
-	_karte.draw_circle(m, rad, Color("120d08"))
+	var rad := 80.0
+	_karte.draw_circle(m, rad, Color("1d4a1a"))
 	var mitte: Vector2 = Spielzustand.held.get("pos", Vector2.ZERO)
-	var mass := s.x / 64.0   # 64 Felder Ausschnitt
-	var punkte := [[Spielzustand.gegner, Stil.LEBEN], [Spielzustand.npcs, Stil.GRUEN], [Spielzustand.spieler, Stil.EP]]
-	for gruppe in punkte:
+	var mass := rad * 2.0 / 64.0
+	for gruppe in [[Spielzustand.gegner, Stil.LEBEN], [Spielzustand.npcs, Stil.GRUEN], [Spielzustand.spieler, Stil.EP]]:
 		for e in gruppe[0].values():
 			var q: Vector2 = m + (e.get("pos", Vector2.ZERO) - mitte) * mass
-			if q.distance_to(m) < rad - 3.0:
-				_karte.draw_circle(q, 3.0, gruppe[1])
-	_karte.draw_circle(m, 4.5, Stil.GOLD)
-	_karte.draw_arc(m, rad, 0, TAU, 64, Color.BLACK, 6.0, true)
-	_karte.draw_arc(m, rad, 0, TAU, 64, _karte_ring, 4.0, true)
-	# Nordmarke
-	_karte.draw_string(Stil.schrift_titel(), Vector2(m.x - 6, 17), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Stil.GOLD)
+			if q.distance_to(m) < rad - 4.0:
+				_karte.draw_circle(q, 4.0, gruppe[1])
+	_karte.draw_circle(m, 6.0, Color.WHITE)
+	_karte.draw_arc(m, 7.0, 0, TAU, 24, Color("2f6fd0"), 2.0)
+
+# ── SOLO-Band und Rundknöpfe ──
+func _bau_leiste() -> void:
+	_kampfart_anzeige = Control.new()
+	_kampfart_anzeige.set_script(load("res://hud/kampfart.gd"))
+	_kampfart_anzeige.size = Vector2(126, 32)
+	_kampfart_anzeige.position = Vector2(_rechts(1862.0), 598)
+	add_child(_kampfart_anzeige)
+	_kampfart_alt = ""
+	_kampfart_pruefen()
+	for spalte in 2:
+		var px := _rechts(1862.0 + spalte * 66.0)
+		var pill := ColorRect.new()
+		pill.position = Vector2(px - 4, 634)
+		pill.size = Vector2(72, 286)
+		var pm := LederFenster.leder_material(pill.size)
+		pm.set_shader_parameter("radius", 26.0)
+		pill.material = pm
+		pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(pill)
+		for z in 5:
+			var e: Array = KNOEPFE[z * 2 + spalte]
+			var b := TextureButton.new()
+			b.texture_normal = load("res://hud/bilder/lf_%s.webp" % e[0])
+			b.ignore_texture_size = true
+			b.stretch_mode = TextureButton.STRETCH_SCALE
+			b.size = Vector2(50, 50)
+			b.position = Vector2(px + 4, 648 + z * 53.0)
+			b.focus_mode = Control.FOCUS_NONE
+			b.tooltip_text = Tx.t(e[1])
+			b.pressed.connect(_menue.bind(e[0]))
+			add_child(b)
+
+func _kampfart_pruefen() -> void:
+	if _kampfart_anzeige == null:
+		return
+	var art := String(Spielzustand.get("kampfart") if Spielzustand.get("kampfart") != null else "einzel")
+	if art == _kampfart_alt:
+		return
+	_kampfart_alt = art
+	_kampfart_anzeige.call("setze", art)
+	_karte_neu()
+
+func _held() -> void:
+	var h := Spielzustand.held
+	if h.is_empty():
+		return
+	_lp_max = maxf(1.0, float(h.get("lp_max", 1)))
+	_lp = float(h.get("lp", 0))
+	_ap_max = maxf(1.0, float(h.get("ausdauer_max", 1)))
+	_ap = float(h.get("ausdauer", _ap_max))
+	if _balken:
+		_balken.queue_redraw()
 
 func _chat_zeichnen() -> void:
 	if _chat_liste == null:
 		return
 	_chat_liste.clear()
+	var n := 0
 	for z in Spielzustand.chat:
 		var kanal := String(z.get("kanal", "oeffentlich"))
 		if kanal == "welt":
 			kanal = "oeffentlich"
 		if _chat_kanal != "alle" and kanal != _chat_kanal:
 			continue
+		n += 1
 		var von := String(z.get("von", ""))
-		_chat_liste.append_text("[color=#f0d48a]%s[/color] %s\n" % [von, _esc(String(z.get("text", "")))] if kanal != "system" else "%s\n" % _esc(String(z.get("text", ""))))
+		_chat_liste.append_text(("[color=#ffd27a]%s[/color] %s\n" % [von, _esc(String(z.get("text", "")))]) if kanal != "system" else ("[color=#f0c870]%s[/color]\n" % _esc(String(z.get("text", "")))))
+	if n == 0:
+		_chat_liste.append_text(Tx.t("Noch keine Nachrichten."))
 
 func _esc(t: String) -> String:
 	return t.replace("[", "[lb]")
@@ -288,25 +346,12 @@ func _chat_senden(t: String) -> void:
 	_chat_eingabe.text = ""
 	_chat_eingabe.release_focus()
 
-var _meldung_zeit := 0.0
 func _meldung_zeigen(m: Dictionary) -> void:
-	if _meldung == null or m.get("art", "") == "fehler" and Spielzustand.verbindung != "im_spiel":
+	if _meldung == null or (m.get("art", "") == "fehler" and Spielzustand.verbindung != "im_spiel"):
 		return
 	_meldung.text = Tx.t(String(m.get("text", "")))
 	_meldung.modulate.a = 1.0
 	_meldung_zeit = 3.5
-
-## Kampfzone des Ortes: Spielzustand.kampfart = "einzel" | "mehr" | "sicher" (wie KAMPFZEICHEN im Live-Spiel); fehlt es, gilt Solo.
-func _kampfart_pruefen() -> void:
-	if _kampfart_anzeige == null:
-		return
-	var art := String(Spielzustand.get("kampfart") if Spielzustand.get("kampfart") != null else "einzel")
-	if art == _kampfart_alt:
-		return
-	_kampfart_alt = art
-	_kampfart_anzeige.call("setze", art)
-	_karte_ring = Color("d0603a") if art == "mehr" else (Color("6f9a52") if art == "sicher" else Color("b08a3c"))
-	_karte_neu()
 
 func _process(dt: float) -> void:
 	_kampfart_pruefen()
@@ -314,32 +359,52 @@ func _process(dt: float) -> void:
 		_meldung_zeit -= dt
 		_meldung.modulate.a = clampf(_meldung_zeit, 0.0, 1.0)
 
+# ── Fenster: jedes liegt in hud/fenster_<name>.gd (Control) mit statischen Funktionen titel(), groesse() -> Vector2 (Entwurfseinheiten),
+#    optional position(hud_groesse: Vector2) -> Vector2 und Signal `zaehler(text)`. Knopf-Namen → Dateinamen siehe FENSTER_DATEI.
+const FENSTER_DATEI := {"rucksack": "inventar", "stil": "stil", "karte": "karte", "quests": "quests", "teleport": "teleport", "ausruestung": "ausruestung", "spieler": "spieler", "skills": "skills", "einstellungen": "einstellungen"}
+
 func _menue(was: String) -> void:
-	if was == "chat":
-		_chat_offen = not _chat_offen
-		if _chat_kasten:
-			_chat_kasten.visible = _chat_offen
-		return
-	if _offen == was:
+	fenster_oeffnen(FENSTER_DATEI.get(was, was), was)
+
+## Öffnet (oder schließt, wenn schon offen) das Fenster hud/fenster_<datei>.gd. `schluessel` unterscheidet Fenster desselben Skripts.
+func fenster_oeffnen(datei: String, schluessel := "", daten = null) -> void:
+	var sk := schluessel if schluessel != "" else datei
+	if _offen == sk:
 		fenster_schliessen()
 		return
-	_offen = was
-	for k in _fenster_inhalt.get_children():
-		k.queue_free()
-	var inhalt: Control
-	if was == "rucksack":
-		_fenster_titel.text = Tx.t("Rucksack")
-		inhalt = FensterRucksack.new()
+	fenster_schliessen()
+	var pfad := "res://hud/fenster_%s.gd" % datei
+	if not ResourceLoader.exists(pfad):
+		return
+	_offen = sk
+	var skript: GDScript = load(pfad)
+	var inh: Control = skript.new()
+	if daten != null and "daten" in inh:
+		inh.daten = daten
+	var sz: Vector2 = skript.call("groesse") if skript.has_method("groesse") else Vector2(340, 680)
+	var titel: String = skript.call("titel") if skript.has_method("titel") else datei
+	_fenster = LederFenster.new(Tx.t(titel), sz)
+	if skript.has_method("position"):
+		_fenster.position = skript.call("position", size)
+	elif sz.y > 600.0:
+		_fenster.position = Vector2(_rechts(1862.0) - sz.x - 6.0, 230.0)
 	else:
-		_fenster_titel.text = Tx.t("Einstellungen")
-		inhalt = FensterEinstellungen.new()
-	inhalt.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_fenster_inhalt.add_child(inhalt)
-	_fenster_kasten.visible = true
+		_fenster.position = Vector2((size.x - sz.x) * 0.5, (size.y - sz.y) * 0.5)
+	_fenster.geschlossen.connect(fenster_schliessen)
+	add_child(_fenster)
+	await get_tree().process_frame
+	if _fenster == null:
+		return
+	inh.position = Vector2.ZERO
+	inh.size = _fenster.inhalt.size
+	_fenster.inhalt.add_child(inh)
+	if inh.has_signal("zaehler"):
+		inh.connect("zaehler", _fenster.zaehler_setzen)
+	if inh.has_signal("schliessen"):
+		inh.connect("schliessen", fenster_schliessen)
 
 func fenster_schliessen() -> void:
 	_offen = ""
-	if _fenster_kasten:
-		_fenster_kasten.visible = false
-	for k in _fenster_inhalt.get_children():
-		k.queue_free()
+	if _fenster and is_instance_valid(_fenster):
+		_fenster.queue_free()
+	_fenster = null

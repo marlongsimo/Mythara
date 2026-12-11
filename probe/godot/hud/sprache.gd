@@ -6,11 +6,19 @@ static var _geladen := false
 
 static func _laden() -> void:
 	_geladen = true
-	var f := FileAccess.open("res://hud/texte_en.json", FileAccess.READ)
-	if f:
-		var d = JSON.parse_string(f.get_as_text())
-		if d is Dictionary:
-			_en = d
+	# Hauptdatei plus alle Dateien in res://hud/texte/ (je Fenster eine, damit parallele Arbeit nicht kollidiert)
+	var dateien := ["res://hud/texte_en.json"]
+	var dir := DirAccess.open("res://hud/texte")
+	if dir:
+		for n in dir.get_files():
+			if n.ends_with(".json"):
+				dateien.append("res://hud/texte/" + n)
+	for pfad in dateien:
+		var f := FileAccess.open(pfad, FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Dictionary:
+				_en.merge(d, true)
 
 static func t(de: String, a: Array = []) -> String:
 	if not _geladen:
