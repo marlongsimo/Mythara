@@ -22,9 +22,7 @@ var _geplant := false
 var _letzte := Vector2.ZERO
 var _chat_offen := true
 var _offen := ""
-var _kampfart_anzeige: PanelContainer
-var _kampfart_text: Label
-var _kampfart_icon: TextureRect
+var _kampfart_anzeige: Control
 var _kampfart_alt := ""
 var _karte_ring := Color("b08a3c")
 
@@ -100,25 +98,10 @@ func _bauen() -> void:
 	var x2 := size.x - rr - kn
 	var x1 := x2 - kn - 8.0
 	var y0 := _karte.position.y + kd + 6.0
-	_kampfart_anzeige = PanelContainer.new()
-	_kampfart_anzeige.size = Vector2(2 * kn + 8.0, 34)
+	_kampfart_anzeige = Control.new()
+	_kampfart_anzeige.set_script(load("res://hud/kampfart.gd"))
+	_kampfart_anzeige.size = Vector2(2 * kn + 8.0, 30)
 	_kampfart_anzeige.position = Vector2(x1, y0)
-	_kampfart_anzeige.mouse_filter = Control.MOUSE_FILTER_STOP
-	var kh := HBoxContainer.new()
-	kh.alignment = BoxContainer.ALIGNMENT_CENTER
-	kh.add_theme_constant_override("separation", 6)
-	_kampfart_anzeige.add_child(kh)
-	_kampfart_icon = TextureRect.new()
-	_kampfart_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_kampfart_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_kampfart_icon.custom_minimum_size = Vector2(18, 18)
-	kh.add_child(_kampfart_icon)
-	_kampfart_text = Label.new()
-	_kampfart_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_kampfart_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_kampfart_text.add_theme_font_override("font", Stil.schrift_titel())
-	_kampfart_text.add_theme_font_size_override("font_size", 15)
-	kh.add_child(_kampfart_text)
 	add_child(_kampfart_anzeige)
 	_kampfart_alt = ""
 	_kampfart_pruefen()
@@ -131,7 +114,7 @@ func _bauen() -> void:
 		b.ignore_texture_size = true
 		b.stretch_mode = TextureButton.STRETCH_SCALE
 		b.size = Vector2(kn, kn)
-		b.position = Vector2(x1 if n % 2 == 0 else x2, y0 + 42.0 + (n / 2) * (kn + 8.0))
+		b.position = Vector2(x1 if n % 2 == 0 else x2, y0 + 38.0 + (n / 2) * (kn + 8.0))
 		b.focus_mode = Control.FOCUS_NONE
 		b.tooltip_text = Tx.t(e[0])
 		b.pressed.connect(_menue.bind(e[1]))
@@ -321,23 +304,8 @@ func _kampfart_pruefen() -> void:
 	if art == _kampfart_alt:
 		return
 	_kampfart_alt = art
-	var ring := Color("b08a3c")
-	var text := Tx.t("Solo")
-	var tipp := Tx.t("Einer gegen einen: Wer kämpft, kann von keinem Dritten angegriffen werden und greift keinen Dritten an")
-	if art == "mehr":
-		ring = Color("d0603a")
-		text = Tx.t("Multi")
-		tipp = Tx.t("Viele gegen viele: mehrere Gegner können einen Helden angreifen und mehrere Helden einen Gegner")
-	elif art == "sicher":
-		ring = Color("6f9a52")
-		text = Tx.t("Sicher")
-		tipp = Tx.t("Hier wird nicht gekämpft")
-	_kampfart_text.text = text
-	_kampfart_icon.texture = Svg.tex(art if art in ["mehr", "sicher"] else "einzel", 18, ring.lightened(0.35))
-	_kampfart_text.add_theme_color_override("font_color", ring.lightened(0.35))
-	_kampfart_anzeige.add_theme_stylebox_override("panel", Stil.box(Color(Stil.GRUND, 0.9), ring, 8, 2))
-	_kampfart_anzeige.tooltip_text = tipp
-	_karte_ring = ring
+	_kampfart_anzeige.call("setze", art)
+	_karte_ring = Color("d0603a") if art == "mehr" else (Color("6f9a52") if art == "sicher" else Color("b08a3c"))
 	_karte_neu()
 
 func _process(dt: float) -> void:
