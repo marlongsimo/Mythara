@@ -30,7 +30,7 @@ func _zeigen(pfad: String) -> void:
 func _wechsel(v: String) -> void:
 	match v:
 		"angemeldet":
-			_zeigen("res://hud/figurenwahl.tscn")
+			_zeigen("res://hud/willkommen.tscn")
 		"im_spiel":
 			_spiel()
 		"getrennt":
