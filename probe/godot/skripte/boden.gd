@@ -119,5 +119,7 @@ func antippen(bild: Vector2, kamera: Camera3D) -> bool:
 		var q: Vector2 = (liste as Dictionary)[id].get("pos", Vector2.INF)
 		if floor(q.x) == floor(p.x) and floor(q.y) == floor(p.y):
 			ids.append(id)
+	var gn: String = String(Netz.gegenstand(String((liste as Dictionary)[best].get("g", ""))).get("name", ""))
+	Spielzustand.tat_zeigen("%s aufheben" % gn if gn != "" else "Aufheben")
 	Netz.aufheben(ids, Vector2(floor(p.x) + 0.5, floor(p.y) + 0.5))
 	return true

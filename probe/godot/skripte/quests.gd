@@ -231,6 +231,7 @@ func antippen(p: Vector3, held_pos: Vector3) -> bool:
 			if dd < bs:
 				bs = dd
 				stand = c
+	Spielzustand.tat_zeigen(String(best.get("tat_text", "")) if String(best.get("tat_text", "")) != "" else "%s untersuchen" % String(best["name"]))
 	Spielzustand.sammel_ziel = {"text": String(best.get("tat_text", "")), "id": String(best["id"]), "beruf": "", "name": String(best["name"]), "pos": ort}
 	Netz.quest_ding(String(best["id"]), stand)
 	return true

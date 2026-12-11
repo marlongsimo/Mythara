@@ -24,6 +24,8 @@ signal sammel_ereignis(e: Dictionary)
 signal herstell_ereignis(e: Dictionary)
 ## Angetippte Sammelstelle: {text: "Eiche fällen", id, beruf, name, pos: Vector2}; leer = keine (HUD zeigt den Text oben, wie live)
 signal sammel_ziel_geaendert()
+## Tätigkeitstext oben (Pille wie live #ez-tat): text wie die Stelle ihn nennt („Eiche fällen“, „Mit Hartwig sprechen“); das HUD formt ihn um („Fällen: Eiche“)
+signal tat_gezeigt(text: String, lv_text: String, lv_farbe: Color)
 ## Gespräch mit einem NPC (Server {t:"dialog", npc, dialog?: {zeilen, antworten}, zeilen?, ende?}) – das HUD öffnet/füttert fenster_dialog.nachricht(m)
 signal dialog_neu(m: Dictionary)
 ## Quest-Stände oder Questpunkte haben sich geändert
@@ -159,6 +161,9 @@ func sammel_leer_setzen(beruf: String, stellen: Dictionary) -> void:
 
 func sammel_melden(e: Dictionary) -> void:
 	sammel_ereignis.emit(e)
+
+func tat_zeigen(text: String, lv_text := "", lv_farbe := Color.WHITE) -> void:
+	tat_gezeigt.emit(text, lv_text, lv_farbe)
 
 func herstell_melden(e: Dictionary) -> void:
 	herstell_ereignis.emit(e)
