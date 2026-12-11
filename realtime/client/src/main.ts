@@ -32,6 +32,9 @@ import { Ort, ortName } from "./ort";
 import { Welt, weltName } from "./welt/welt";
 import { weltAnschliessen } from "./welt/anschluss";
 import { Spielwelt3D, welt3dAn } from "./welt3d/spielwelt";
+import { GodotDarsteller } from "./welt3d/godot/godotdarsteller";
+/** In der App (WKWebView über der Godot-Welt) zeichnet Godot; im Browser die Seite selbst (three.js) */
+const inDerApp = (): boolean => Boolean((window as unknown as { webkit?: { messageHandlers?: { godot?: unknown } } }).webkit?.messageHandlers?.godot);
 import { querformat } from "./quer";
 import { lokalerHeld, weltBetreten, geraetAngaben } from "./welt";
 import { heldenFigur, richten } from "./modulfigur";
@@ -428,7 +431,7 @@ else void Promise.race([kontoStart(), new Promise<boolean>((ok) => setTimeout(()
     if (mein) heldSetzen(mein); }
 if (inKampagne && !FLACH) { startWeg(); kampagneBeginnen(wahlZeigen); } /* Heldenwahl und Gespräche; ein Spielfeld gibt es erst im Kampf */
 else if (welt3dAn() && (weltName || (!(ortName && !FLACH) && !OHNE_DORF && STADT !== "alt" && STADT !== "bild"))) { /* die offene Welt in 3D (welt3d/spielwelt.ts) statt der 2D-Weltszene */
-  void new Spielwelt3D().start(document.getElementById("ez-feld") as HTMLElement, () => startWeg()).catch((e) => { console.error("3D-Welt:", e); const h = document.getElementById("ez-dorf-hilfe"); if (h) { h.textContent = "Die 3D-Welt konnte nicht starten – ?welt3d=0 führt zurück in die 2D-Welt."; h.style.display = ""; } startWeg(); }); }
+  void new Spielwelt3D(inDerApp() ? new GodotDarsteller() : undefined).start(document.getElementById("ez-feld") as HTMLElement, () => startWeg()).catch((e) => { console.error("3D-Welt:", e); const h = document.getElementById("ez-dorf-hilfe"); if (h) { h.textContent = "Die 3D-Welt konnte nicht starten – ?welt3d=0 führt zurück in die 2D-Welt."; h.style.display = ""; } startWeg(); }); }
 else { const spiel = new Phaser.Game({ type: Phaser.AUTO, parent: "ez-feld", backgroundColor: "#07060b", scale: { mode: Phaser.Scale.RESIZE, width: window.innerWidth, height: window.innerHeight }, scene: weltName ? [Welt] : ortName && !FLACH ? [Ort] : OHNE_DORF ? [Spiel] : [STADT === "alt" ? Dorf : STADT === "bild" ? Stadt : Welt, Spiel], input: { activePointers: 3 }, render: { antialias: true } });
   /* Der Startbildschirm geht, sobald eine Szene fertig geladen ist und ihr erstes Bild gezeichnet hat */
   let bilder = 0; const pruefen = () => { if (spiel.scene.getScenes(true).length && ++bilder >= 2) { spiel.events.off("postrender", pruefen); startWeg(); } }; spiel.events.on("postrender", pruefen); }

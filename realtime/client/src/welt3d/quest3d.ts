@@ -28,7 +28,7 @@ import { schildAn } from "./mitspieler";
 import { type Welt3D, figurWeit } from "./motor";
 
 /** Was die Welt der Quest zur Verfügung stellt */
-export interface QuestUmgebung { d: Darsteller; motor: Welt3D; ort: { x: number; y: number }; hier: string; gesperrt: boolean; sperrenNeu(): void }
+export interface QuestUmgebung { d: Darsteller; /** nur in der three-Darstellung (Web); App: null – Sperrstämme, Deko, Objekte und Pfeil folgen für Godot */ drei: { motor: Welt3D } | null; motor: Welt3D; ort: { x: number; y: number }; hier: string; gesperrt: boolean; sperrenNeu(): void }
 /** q: Id der Quest (shared/quests.ts); beiseite: steht gerade zur Seite; laeuft/fertig: entgegenlaufen (kommt) */
 interface Figur { /** wendet sich gerade dem Helden zu (Gespräch offen, #100) */ zugewandt?: boolean; n: QuestFigur; q: string; /** alle Quests, in denen die Figur steht (Othmar: Quest 1, B3, B4) – ein Modell für alle */ qs: string[]; npc: DFigur | null; x: number; y: number; nm: HTMLElement; mk: HTMLElement; beiseite?: boolean; laeuft?: boolean; fertig?: boolean; /** folgt dem Spieler (QuestFigur.folgt) */ folger?: Folger; zx?: number; zy?: number }
 interface Objekt { d: QuestObjekt; q: string; g: THREE.Group; kaputt?: THREE.Group; heil?: THREE.Group; ring: THREE.Mesh }
@@ -44,17 +44,17 @@ export class QuestWelt {
   private figuren: Figur[] = []; private staemme: THREE.Group[] = [];
   constructor(private u: QuestUmgebung) { einsteigerHilfe(); /* #190: Tafel unten, solange Ankerholm läuft */
     const holz = new THREE.MeshStandardMaterial({ color: 0x6b4a2b, roughness: 0.95 }), schnitt = new THREE.MeshStandardMaterial({ color: 0xc9a46a, roughness: 0.8 });
-    for (const { q, s: sp } of SCHRANKEN) for (const [x, y, l, w] of sp.staemme) { const g = new THREE.Group(), r = 0.32;
+    if (this.u.drei) for (const { q, s: sp } of SCHRANKEN) for (const [x, y, l, w] of sp.staemme) { const g = new THREE.Group(), r = 0.32;
       const stamm = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.08, l, 12), [holz, schnitt, schnitt]); stamm.rotation.z = Math.PI / 2; stamm.position.y = r; g.add(stamm);
       g.position.set(x, this.u.motor.hoehe(x, y), y); g.rotation.y = w; g.traverse((o) => { o.castShadow = true; o.receiveShadow = true; }); g.userData.sperre = sp.id; g.userData.q = q.id; this.u.motor.szene.add(g); this.staemme.push(g); }
     for (const q of QUESTS_B) for (const n of q.figuren) { const da = this.figuren.find((f) => f.n.id === n.id); if (da) { da.qs.push(q.id); continue; } /* Figur in mehreren Quests: ein Modell */ const nm = document.createElement("div"); nm.className = "ez-name3d quest"; nm.textContent = n.name; document.body.appendChild(nm);
       const mk = document.createElement("div"); mk.className = "ez-questmarke"; mk.textContent = "!"; mk.hidden = true; document.body.appendChild(mk);
       let npc: DFigur | null = null; if (!n.wandert) { npc = this.u.d.figur("npc:" + n.id, { art: "npc", datei: n.modell }, 2.0 * (n.mass ?? 1)); npc.blick(n.blick[0], n.blick[1]); }
       this.figuren.push({ n, q: q.id, qs: [q.id], npc, x: n.x, y: n.y, nm, mk }); }
-    this.objekteBauen(); this.dekoBauen();
+    if (this.u.drei) { this.objekteBauen(); this.dekoBauen(); }
     /* Mühlenflügel je Spieler (QuestDef.drehen): bei uns steht die Mühle, bis unser Schalter an ist */
     const DREHEN = QUESTS_B.flatMap((q) => q.drehen || []);
-    if (DREHEN.length) this.u.motor.drehtHier = (x, z) => { const D = DREHEN.find((d) => Math.hypot(d.x - x, d.y - z) <= d.r); return !D || (questGeladen() && schalterAn((id) => questStandB(id), D.schalter)); };
+    if (DREHEN.length && this.u.drei) this.u.motor.drehtHier = (x, z) => { const D = DREHEN.find((d) => Math.hypot(d.x - x, d.y - z) <= d.r); return !D || (questGeladen() && schalterAn((id) => questStandB(id), D.schalter)); };
     addEventListener("ez-quest", () => this.stand()); addEventListener("ez-inventar", () => this.stand()); this.stand();
     /* Kopfbilder fürs Gespräch: die Figur aus ihrem 3D-Modell, der eigene Held aus seinem Bildnis (sonst die Grundfigur) */
     bildnisseVon(async (wer) => { if (wer === "Du") { const b = eigenesBildnis(); if (b) return b; const h = aktiverHeld(); return kopfbild(h ? "held4" + h.aussehen.g : "held4mann") /* #204 */; }
@@ -76,7 +76,7 @@ export class QuestWelt {
   private tuerT = 0;
   /** Wo steht die Figur gerade (wer umhergeht: der Wanderer in der Welt) */
   private wo(f: Figur): { x: number; y: number } | null { if (!this.da(f)) return null; if (!f.n.wandert) return { x: f.x, y: f.y };
-    const w = this.u.motor.wandererMit(f.n.wandert); return w ? { x: w.x, y: w.z } : null; }
+    const w = this.u.drei ? this.u.drei.motor.wandererMit(f.n.wandert) : null; return w ? { x: w.x, y: w.z } : null; }
   /** Ist die Figur für diesen Spieler da (QuestFigur.sichtbar, #49)? Vor dem Laden der Stände: nur Figuren ohne Bedingung */
   /** Kontext für Bedingungen (Rucksack, merker, andere Quests, Schalter) – auch für kommt und beiseite: ohne ihn ist z. B. „quest: ankerholm_gestrandet“ immer falsch (Jori kam nie, quest01-ui) */
   private kontext(): Kontext { return { hat: (g: string) => inventar().rucksack.includes(g), verloren: () => false, merker: (m: string) => (inventar().merker || []).includes(m), quest: (id: string) => questPhase(id, questStandB(id)) /* #307 */, schalter: (s: string) => schalterAn((id: string) => questStandB(id), s) }; }
@@ -117,8 +117,8 @@ export class QuestWelt {
       else if (d > 1.8) { const v = 3.2 * dt; f.x += dx / d * Math.min(v, d - 1.8); f.y += dy / d * Math.min(v, d - 1.8); f.laeuft = true; if (f.npc) { f.npc.blick(dx, dy); f.npc.setze("laufen"); } }
       else if (f.laeuft) { f.fertig = true; if (f.npc) { f.npc.setze("ruhe"); f.npc.blick(dx, dy); } rede(f.n.id); } }
     else if (f.npc && f.laeuft && !f.fertig) { f.laeuft = false; f.npc.setze("ruhe"); } }
-  schritt(dt: number) { const M = this.u.motor;
-    this.objekteSchritt(); this.dekoSchritt();
+  schritt(dt: number) { const M = this.u.d;
+    if (this.u.drei) { this.objekteSchritt(); this.dekoSchritt(); }
     if (TUEREN.some((t) => t.instanz)) { this.tuerT -= dt; if (this.tuerT <= 0) { this.tuerT = 0.5; this.stand(); } }
     for (const f of this.figuren) if (f.n.kommt) this.entgegen(f, dt);
     for (const f of this.figuren) if (f.n.folgt) this.folgen(f, dt);
@@ -132,7 +132,7 @@ export class QuestWelt {
       /* „!“ / „?“ aus den Quest-Daten, nur beim Verfolgen – eine Einführung zeigt ihren Geber auch vorher */
       const z = questGeladen() ? zeichenAlle(QUESTS_B, questStandB, f.n.id, (q) => questVerfolgt(q.id) || (Boolean(q.einsteiger) && zielQuest() === q.id) || Boolean(q.einfuehrung && lage(q, questStandB(q.id)).phase === "neu")) : null; /* mehrere Quests: „?“ vor „!“ */
       f.mk.hidden = !sichtbar || !nah || !z || !schildAn(f.mk, M, p!.x, h + 2.85, p!.y); if (z) f.mk.textContent = z; }
-    this.pfeilSchritt(); }
+    if (this.u.drei) this.pfeilSchritt(); }
   /** Das nächste Ziel (Figur oder Stelle) der verfolgten Quest; null: nichts zu tun */
   ziel(): { x: number; y: number } | null { if (!questGeladen()) return null;
     const qb = questDef(zielQuest()); if (!qb) return null; /* #190: auf Ankerholm immer die Insel */ const z = zielB(qb, questStandB(qb.id), ORTE); if (!z) return null; if (Array.isArray(z)) return { x: z[0], y: z[1] };

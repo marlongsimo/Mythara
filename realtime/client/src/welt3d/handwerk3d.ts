@@ -7,8 +7,6 @@
 import { ladeRezeptPasst, anzeigeGruppe } from "./laderezepte";
 import { arbeitMelden } from "../arbeit";
 import { berufAn, beruf } from "../../../shared/berufe";
-import * as THREE from "three";
-import { gltfLader } from "./gltf";
 import { GEGENSTAENDE } from "../../../shared/gegenstaende";
 import { questDef, schalterAn } from "../../../shared/quests";
 import { laeuft as laeuftB } from "../../../shared/questbau";
@@ -18,7 +16,7 @@ import { berufDrop, skillStand, BERUF_NAME } from "../skills";
 import { inventar } from "../inventar";
 import { levelAus } from "../../../shared/kampfwerte";
 import { benutzt, benutzen } from "../benutzen";
-import type { Welt3D } from "./motor";
+import type { Darsteller } from "./darsteller";
 /** Ergebnis eines Rezepts zum Anzeigen: „ladung:wegstein“ (Splitterbinden) ist kein Gegenstand, sondern eine Ladung für ihn */
 const ladungVon = (r: { ergebnis: string }): string => (r.ergebnis.startsWith("ladung:") ? r.ergebnis.slice(7) : "");
 /* Phase 5b: „ladung:@waffe“ / „entladen:@waffe“ meinen die angelegte Waffe (Rezept.fuer: ihre Seltenheit) */
@@ -27,7 +25,7 @@ const ergName = (r: { ergebnis: string; fuer?: string }): string => { if (r.erge
   const l = ladungVon(r), G = GEGENSTAENDE[l || r.ergebnis]; return G ? (l ? `Ladung für den ${G.name}` : G.name) : r.ergebnis; };
 const ergBild = (r: { ergebnis: string }): string => (r.ergebnis.endsWith(":@waffe") ? inventar().angelegt.waffe || "splitter" : r.ergebnis.startsWith("merker:splitterkern") ? "splitterkern" : ladungVon(r) || r.ergebnis);
 
-interface Umgebung { motor: Welt3D; ort: { x: number; y: number }; figur: unknown }
+interface Umgebung { d: Darsteller; ort: { x: number; y: number }; figur: unknown }
 interface Werkzeugfigur { beilHieb(url: string, clip?: string): number; beilWeg(): void; blick(x: number, z: number): void; werken?(wahl: string[], url?: string, links?: string): number }
 const HAMMER = "../img/objekte3d/skilling/utensilien/hammer.glb";
 /** #221: Messer in der Hand beim Schnitzen – die Adresse benennt nur das Waffenteil der Figur (waffe.messer, held3d.ts werkzeugTeil) */
@@ -63,14 +61,14 @@ const handLevel = (st: StationId) => skillStand((inventar().berufe || {})[berufA
 const KOCHEN_ST = new Set(["feuer", "backofen", "herd", "kessel", "brunnen"]), momentName = (st: string | null) => (st === "bindestein" ? "Resonanz" : st && KOCHEN_ST.has(st) ? "Garpunkt" : "Glut");
 export class HandwerkWelt {
   /** gerade am Herstellen (Rezept-id) */ aktiv: string | null = null; private station: StationId | null = null; private glutBis = 0; private offen: StationId | null = null;
-  private baenke = new Map<string, THREE.Object3D>(); private laedt = new Set<string>();
+  private laedt = new Set<string>();
   constructor(private u: Umgebung) { addEventListener("ez-handwerk", (e) => this.nachricht((e as CustomEvent).detail)); }
   private get figur(): Werkzeugfigur | null { const f = this.u.figur as Partial<Werkzeugfigur> | null; return f && typeof f.beilHieb === "function" ? (f as Werkzeugfigur) : null; }
-  private async werkbankLaden(S: Werkstatt) { this.laedt.add(S.id);
-    try { const g = await gltfLader().loadAsync(S.station === "schneidertisch" ? "../img/objekte3d/schneidertisch.glb" : "../img/objekte3d/skilling/handwerk/werkbank.glb"), o = g.scene, box = new THREE.Box3().setFromObject(o), s = box.getSize(new THREE.Vector3());
-      o.scale.setScalar(1.6 / Math.max(0.01, s.x, s.z)); o.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
-      o.position.set(S.x, this.u.motor.hoehe(S.x, S.y), S.y); this.u.motor.szene.add(o); this.baenke.set(S.id, o);
-    } catch (e) { console.warn("Handwerk: Werkbank oder Schneidertisch fehlt", e); } }
+  /** Welche Werkbänke und Schneidertische stehen (Modell geladen)? – für Prüfungen */
+  get baenke(): Map<string, boolean> { return new Map(WERKSTAETTEN.filter((S) => this.laedt.has(S.id) && this.u.d.stelleGeladen("werkstatt:" + S.id)).map((S) => [S.id, true] as [string, boolean])); }
+  /** Werkbank und Schneidertisch: als Stelle beim Darsteller („werkstatt:<station>“, url nur für three) */
+  private werkbankLaden(S: Werkstatt) { this.laedt.add(S.id);
+    this.u.d.stelle("werkstatt:" + S.id, "werkstatt:" + S.station, S.x, S.y, { url: S.station === "schneidertisch" ? "img/objekte3d/schneidertisch.glb" : "img/objekte3d/skilling/handwerk/werkbank.glb", dreh: 0, mass: 1.6, massArt: "laenge" }); }
   private nachricht(m: { tat: string; rezept?: string; station?: StationId; name?: string; xp?: number; beruf?: string; glut?: boolean; gespart?: boolean; rest?: number; aufstieg?: number; grund?: string; text?: string; ms?: number }) {
     const f = this.figur, st = m.station || this.station, S = st && st !== "hand" ? STATIONEN[st] : null;
     if (m.tat === "start") { this.aktiv = m.rezept || null; this.station = m.station || null; const r = m.rezept ? rezept(m.rezept) : null; if (r) this.werkLos(r);
@@ -165,6 +163,6 @@ export class HandwerkWelt {
   /** Wo die Werkstätten stehen (Antippen am Bildschirm) */
   punkte(): { x: number; y: number; h: number }[] { return WERKSTAETTEN.filter((S) => Math.hypot(S.x - this.u.ort.x, S.y - this.u.ort.y) < 40).map((S) => ({ x: S.x, y: S.y, h: 1.0 })); }
   schritt(_dt: number): void { for (const S of WERKSTAETTEN) { if (S.station !== "werkbank" && S.station !== "schneidertisch") continue; const nah = Math.hypot(S.x - this.u.ort.x, S.y - this.u.ort.y) < 60;
-    if (nah && !this.laedt.has(S.id)) void this.werkbankLaden(S); const o = this.baenke.get(S.id); if (o) o.visible = nah; } }
+    if (nah && !this.laedt.has(S.id)) this.werkbankLaden(S); } }
   /** für Tests */ get fensterOffen(): StationId | null { return this.offen; }
 }

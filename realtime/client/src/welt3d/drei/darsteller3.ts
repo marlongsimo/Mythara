@@ -50,6 +50,7 @@ export class DreiDarsteller implements Darsteller {
   set beimBild(f: ((dt: number) => void) | null) { this.bildFn = f; this.motor.beimBild = f ? (dt) => { f(dt); this.stellen.schritt(dt); if (this.markeMesh) this.markeMesh.rotation.z += dt; } : null; }
   get beimKlick(): ((x: number, z: number) => void) | null { return this.motor.beimKlick; }
   set beimKlick(f: ((x: number, z: number) => void) | null) { this.motor.beimKlick = f; }
+  beimTipp: ((px: number, py: number) => void) | null = null; /* three: ungenutzt – spielwelt hört selbst auf die Zeiger der Leinwand */
   beimLang: ((px: number, py: number) => void) | null = null;
   /* ── Figuren ── */
   figur(_id: string, art: FigurArt, hoehe: number): Figur {

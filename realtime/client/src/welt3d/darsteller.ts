@@ -74,6 +74,8 @@ export interface Darsteller {
   mitte(x: number, y: number): void;                   // je Bild: wo der eigene Held steht (Kamera folgt) – heute motor.held
   readonly gieren: number; readonly neigen: number; readonly abstand: number;
   hoehe(x: number, y: number): number;
+  /** nur Godot: die Logik liefert die Geländehöhe aus den Chunkdaten (Godot rechnet seine eigene); three rechnet selbst im Motor */
+  hoeheQuelle?: ((x: number, y: number) => number) | null;
   stimmung(ebene: string): void;                       // Oberwelt / Untergrund (Licht, Nebel)
   ausbauDa: (marke: string) => boolean;                // Stadtstufen: welche Ausbauten sichtbar (heute motor.ausbauDa)
   ausbauNeu(): void;
@@ -93,6 +95,7 @@ export interface Darsteller {
   figurenAm(px: number, py: number): { art: string; id: string | number }[];  // ganze Figur getroffen (stelleAmSchirm, kampfAmSchirm, spielerBei)
   beimBild: ((dt: number) => void) | null;
   beimKlick: ((x: number, z: number) => void) | null;  // Tipp auf Boden
+  beimTipp: ((px: number, py: number) => void) | null;   // kurzer Tipp (Bildschirmpunkt): die Logik fragt danach boden()/figurenAm(); Godot ruft das statt beimKlick, three nutzt es nicht (die Seite hört selbst auf die Zeiger)
   beimLang: ((px: number, py: number) => void) | null; // langes Drücken (menueBei)
   /* ── Figuren ── */
   figur(id: string, art: FigurArt, hoehe: number): Figur;

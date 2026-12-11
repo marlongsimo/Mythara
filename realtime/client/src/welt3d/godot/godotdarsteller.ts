@@ -20,6 +20,7 @@ export class GodotDarsteller implements Darsteller {
   ausbauDa: (marke: string) => boolean = () => true;
   beimBild: ((dt: number) => void) | null = null;
   beimKlick: ((x: number, z: number) => void) | null = null;
+  beimTipp: ((px: number, py: number) => void) | null = null;
   beimLang: ((px: number, py: number) => void) | null = null;
   readonly schilder: HTMLElement = (() => { const e = document.createElement("div"); e.className = "ez-ebene3d"; return e; })();
   /** Höhe des Geländes (setzt die Spiellogik aus den Chunkdaten); Godot rechnet seine Höhe selbst */
@@ -37,7 +38,7 @@ export class GodotDarsteller implements Darsteller {
   constructor() {
     (window as unknown as { __darsteller: unknown }).__darsteller = {
       bild: (d: { g: number; n: number; a: number; kam: number[]; w?: number; h?: number }) => this.bildVonGodot(d),
-      tipp: (t: Treffer) => { this.treffer = t; if (t.boden && this.beimKlick) this.beimKlick(t.boden.x, t.boden.z); },
+      tipp: (t: Treffer) => { this.treffer = t; if (this.beimTipp) this.beimTipp(t.px, t.py); else if (t.boden && this.beimKlick) this.beimKlick(t.boden.x, t.boden.z); },
       lang: (t: Treffer) => { this.treffer = t; if (this.beimLang) this.beimLang(t.px, t.py); },
       fertig: (d: { id: string; dauer: Record<string, number> }) => { this.clipMs.set(d.id, d.dauer); const f = this.figuren.get(d.id); if (f) f.geladen = true; },
       stelle_bereit: (d: { id: string; versatz: number }) => { this.versatz.set(d.id, d.versatz); },
