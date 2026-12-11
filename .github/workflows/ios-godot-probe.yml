@@ -73,6 +73,11 @@ jobs:
         run: |
           (cd realtime && npm ci --no-audit --no-fund --silent)
           (cd probe/godot && node webansicht/bauen_web.mjs)
+      - name: App-Fassung des Clients bauen (alle Seiten, Weltdaten, 2D-Bilder – ohne 3D-Modelle)
+        if: hashFiles('probe/godot/webansicht/bauen_app.mjs') != ''
+        run: |
+          (cd realtime && node build.mjs | tail -2)
+          (cd probe/godot && node webansicht/bauen_app.mjs)
       - name: Daten und Modelle bauen
         working-directory: probe/godot
         run: |
