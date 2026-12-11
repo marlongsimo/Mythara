@@ -82,11 +82,11 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
+          # UNSIGNIERT archivieren: so entsteht kein Apple-Development-Zertifikat je Lauf (Limit). Signiert wird erst beim Export (cloud-verwaltete Distribution).
           xcodebuild -project RiftmereProbe.xcodeproj -scheme RiftmereProbe -configuration Release -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/Probe.xcarchive" archive \
-            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Development" PROVISIONING_PROFILE_SPECIFIER="" CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
-            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -40
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" PROVISIONING_PROFILE_SPECIFIER="" DEVELOPMENT_TEAM="$TEAM" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" | tail -40
           test -d "$RUNNER_TEMP/Probe.xcarchive"
       - name: Zu TestFlight hochladen
         env:
