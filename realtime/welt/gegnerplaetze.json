@@ -5568,8 +5568,8 @@
    "id": "gp_fl_231_169_367",
    "region": "fl_231_169",
    "land": "Die Hochlande",
-   "x": 7732.5,
-   "y": 5592.5,
+   "x": 7718.5,
+   "y": 5617.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -5583,8 +5583,8 @@
    "id": "gp_fl_231_169_368",
    "region": "fl_231_169",
    "land": "Die Hochlande",
-   "x": 7771.5,
-   "y": 5592.5,
+   "x": 7774.5,
+   "y": 5600.5,
    "gegner": [
     "klippenadler"
    ],
@@ -6468,8 +6468,8 @@
    "id": "gp_fl_231_169_427",
    "region": "fl_231_169",
    "land": "Die Hochlande",
-   "x": 7492.5,
-   "y": 5660.5,
+   "x": 7497.5,
+   "y": 5665.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -6483,8 +6483,8 @@
    "id": "gp_fl_231_169_428",
    "region": "fl_231_169",
    "land": "Die Hochlande",
-   "x": 7532.5,
-   "y": 5660.5,
+   "x": 7531.5,
+   "y": 5666.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -6498,8 +6498,8 @@
    "id": "gp_fl_231_169_429",
    "region": "fl_231_169",
    "land": "Die Hochlande",
-   "x": 7572.5,
-   "y": 5660.5,
+   "x": 7577.5,
+   "y": 5665.5,
    "gegner": [
     "steppenwolf"
    ],
@@ -6513,8 +6513,8 @@
    "id": "gp_fl_231_169_430",
    "region": "fl_231_169",
    "land": "Die Hochlande",
-   "x": 7612.5,
-   "y": 5660.5,
+   "x": 7617.5,
+   "y": 5665.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -6528,8 +6528,8 @@
    "id": "gp_fl_231_169_431",
    "region": "fl_231_169",
    "land": "Die Hochlande",
-   "x": 7652.5,
-   "y": 5660.5,
+   "x": 7657.5,
+   "y": 5665.5,
    "gegner": [
     "steppenwolf"
    ],
@@ -6543,8 +6543,8 @@
    "id": "gp_fl_231_169_432",
    "region": "fl_231_169",
    "land": "Die Hochlande",
-   "x": 7692.5,
-   "y": 5660.5,
+   "x": 7697.5,
+   "y": 5665.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -6558,8 +6558,8 @@
    "id": "gp_fl_231_169_433",
    "region": "fl_231_169",
    "land": "Die Hochlande",
-   "x": 7732.5,
-   "y": 5660.5,
+   "x": 7737.5,
+   "y": 5665.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -7098,8 +7098,8 @@
    "id": "gp_fl_231_169_469",
    "region": "fl_231_169",
    "land": "Die Hochlande",
-   "x": 7472.5,
-   "y": 5694.5,
+   "x": 7465.5,
+   "y": 5697.5,
    "gegner": [
     "steppenwolf"
    ],
@@ -7713,8 +7713,8 @@
    "id": "gp_fl_231_169_510",
    "region": "fl_231_169",
    "land": "Die Hochlande",
-   "x": 7492.5,
-   "y": 5728.5,
+   "x": 7495.5,
+   "y": 5719.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -8298,8 +8298,8 @@
    "id": "gp_fl_231_169_549",
    "region": "fl_231_169",
    "land": "Die Hochlande",
-   "x": 7472.5,
-   "y": 5762.5,
+   "x": 7465.5,
+   "y": 5765.5,
    "gegner": [
     "steppenwolf"
    ],
@@ -8914,7 +8914,7 @@
    "region": "fl_231_169",
    "land": "Die Hochlande",
    "x": 7452.5,
-   "y": 5796.5,
+   "y": 5782.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -8928,7 +8928,7 @@
    "id": "gp_fl_231_169_591",
    "region": "fl_231_169",
    "land": "Die Hochlande",
-   "x": 7492.5,
+   "x": 7496.5,
    "y": 5796.5,
    "gegner": [
     "hochlandwidder"
@@ -9393,8 +9393,8 @@
    "id": "gp_fl_216_169_622",
    "region": "fl_216_169",
    "land": "Die Hochlande",
-   "x": 7145.5,
-   "y": 5837.5,
+   "x": 7149.5,
+   "y": 5849.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -9408,8 +9408,8 @@
    "id": "gp_fl_216_169_623",
    "region": "fl_216_169",
    "land": "Die Hochlande",
-   "x": 7192.5,
-   "y": 5830.5,
+   "x": 7189.5,
+   "y": 5819.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -9423,8 +9423,8 @@
    "id": "gp_fl_216_169_624",
    "region": "fl_216_169",
    "land": "Die Hochlande",
-   "x": 7232.5,
-   "y": 5830.5,
+   "x": 7229.5,
+   "y": 5819.5,
    "gegner": [
     "steppenwolf"
    ],
@@ -9438,8 +9438,8 @@
    "id": "gp_fl_216_169_625",
    "region": "fl_216_169",
    "land": "Die Hochlande",
-   "x": 7272.5,
-   "y": 5830.5,
+   "x": 7269.5,
+   "y": 5819.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -9453,8 +9453,8 @@
    "id": "gp_fl_216_169_626",
    "region": "fl_216_169",
    "land": "Die Hochlande",
-   "x": 7313.5,
-   "y": 5830.5,
+   "x": 7319.5,
+   "y": 5850.5,
    "gegner": [
     "steppenwolf"
    ],
@@ -9468,8 +9468,8 @@
    "id": "gp_fl_216_169_627",
    "region": "fl_216_169",
    "land": "Die Hochlande",
-   "x": 7352.5,
-   "y": 5830.5,
+   "x": 7360.5,
+   "y": 5818.5,
    "gegner": [
     "steppenwolf"
    ],
@@ -9483,8 +9483,8 @@
    "id": "gp_fl_231_169_628",
    "region": "fl_231_169",
    "land": "Die Hochlande",
-   "x": 7392.5,
-   "y": 5830.5,
+   "x": 7389.5,
+   "y": 5819.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -9498,8 +9498,8 @@
    "id": "gp_fl_231_169_629",
    "region": "fl_231_169",
    "land": "Die Hochlande",
-   "x": 7432.5,
-   "y": 5830.5,
+   "x": 7420.5,
+   "y": 5818.5,
    "gegner": [
     "steppenwolf"
    ],
@@ -9513,8 +9513,8 @@
    "id": "gp_fl_231_169_630",
    "region": "fl_231_169",
    "land": "Die Hochlande",
-   "x": 7472.5,
-   "y": 5830.5,
+   "x": 7478.5,
+   "y": 5850.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -40803,8 +40803,8 @@
    "id": "gp_fl_231_169_2719",
    "region": "fl_231_169",
    "land": "Die Hochlande",
-   "x": 7592.5,
-   "y": 5647.5,
+   "x": 7597.5,
+   "y": 5665.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -41853,8 +41853,8 @@
    "id": "gp_fl_216_169_2790",
    "region": "fl_216_169",
    "land": "Die Hochlande",
-   "x": 7128.5,
-   "y": 5834.5,
+   "x": 7133.5,
+   "y": 5850.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -50718,8 +50718,8 @@
    "id": "gp_fl_216_169_3387",
    "region": "fl_216_169",
    "land": "Die Hochlande",
-   "x": 7097.5,
-   "y": 5826.5,
+   "x": 7095.5,
+   "y": 5819.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -64287,6 +64287,30 @@
    "y": 6913.0,
    "r": 18,
    "grund": "Gehöft Sandhof"
+  },
+  {
+   "x": 7452.0,
+   "y": 5812.0,
+   "r": 28,
+   "grund": "Dorf Bienenau"
+  },
+  {
+   "x": 7735.0,
+   "y": 5586.0,
+   "r": 28,
+   "grund": "Dorf Blütenhafen"
+  },
+  {
+   "x": 7328.0,
+   "y": 5823.0,
+   "r": 18,
+   "grund": "Gehöft Kleehof"
+  },
+  {
+   "x": 7498.0,
+   "y": 5739.0,
+   "r": 18,
+   "grund": "Gehöft Lindenhof"
   }
  ]
 }

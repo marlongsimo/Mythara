@@ -5036,6 +5036,30 @@
    "art": "Gehöft",
    "x": 6768.0,
    "y": 5878.0
+  },
+  {
+   "name": "Bienenau",
+   "art": "Dorf",
+   "x": 7452.0,
+   "y": 5812.0
+  },
+  {
+   "name": "Blütenhafen",
+   "art": "Dorf",
+   "x": 7735.0,
+   "y": 5586.0
+  },
+  {
+   "name": "Kleehof",
+   "art": "Gehöft",
+   "x": 7328.0,
+   "y": 5823.0
+  },
+  {
+   "name": "Lindenhof",
+   "art": "Gehöft",
+   "x": 7498.0,
+   "y": 5739.0
   }
  ]
 }
