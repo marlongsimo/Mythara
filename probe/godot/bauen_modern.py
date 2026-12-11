@@ -81,4 +81,10 @@ import shutil
 os.makedirs("schrift", exist_ok=True)
 for f in ("cinzel-latin-600-normal.woff2", "inter-latin-600-normal.woff2", "OFL-Cinzel.txt", "OFL-Inter.txt"):
     shutil.copy(os.path.join(WURZEL, "fonts", f), "schrift/" + f)
+# Dieselben Schriften (plus Cormorant, Inter 400) für die Start- und HUD-Bildschirme: hud/schrift/
+os.makedirs("hud/schrift", exist_ok=True)
+for f in ("cinzel-latin-600-normal.woff2", "inter-latin-600-normal.woff2", "inter-latin-400-normal.woff2",
+          "cormorant-garamond-latin-400-normal.woff2", "cormorant-garamond-latin-600-normal.woff2",
+          "cormorant-garamond-latin-400-italic.woff2"):
+    shutil.copy(os.path.join(WURZEL, "fonts", f), "hud/schrift/" + f)
 print("detail.png und Schriften")
