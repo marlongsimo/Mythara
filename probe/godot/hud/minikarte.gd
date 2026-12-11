@@ -15,6 +15,7 @@ var _z := 2   # feste Zoomstufe (Live: nicht zoombar)
 var _label: Label
 var _angezeigt := Vector2.ZERO
 var _hat := false
+var rot := 0.0   ## Drehung der Karte: oben = Blickrichtung der Kamera (wie im Live-Spiel, karteDrehen)
 
 func _ready() -> void:
 	if _daten.is_empty():
@@ -26,8 +27,6 @@ func _ready() -> void:
 		_tex = load("res://hud/bilder/karte_gegend.webp")
 	var m := ShaderMaterial.new()
 	m.shader = load("res://hud/minikarte.gdshader")
-	m.set_shader_parameter("mitte", size * 0.5)
-	m.set_shader_parameter("radius", size.x * 0.5)
 	material = m
 
 func _knopf(p: Control, t: String, pos: Vector2, d: int) -> void:
@@ -51,6 +50,11 @@ func _knopf(p: Control, t: String, pos: Vector2, d: int) -> void:
 	p.add_child(b)
 
 func _process(dt: float) -> void:
+	# Maske in Bildschirmpixeln (folgt Skalierung/Position der Oberfläche)
+	var xf := get_screen_transform()
+	var sm := material as ShaderMaterial
+	sm.set_shader_parameter("mitte_px", xf * (size * 0.5))
+	sm.set_shader_parameter("radius_px", size.x * 0.5 * xf.get_scale().x)
 	# Held-Position jedes Bild sanft nachführen
 	var ziel := _held_welt()
 	if not _hat:
@@ -59,6 +63,12 @@ func _process(dt: float) -> void:
 	else:
 		var d := ziel - _angezeigt
 		_angezeigt = ziel if d.length() > 80.0 else _angezeigt + d * minf(1.0, dt * 12.0)
+	# Kamera-Blickrichtung auf der Bodenebene → Karte so drehen, dass „oben“ = Blickrichtung (Nord wandert mit)
+	var kam := get_viewport().get_camera_3d()
+	if kam != null:
+		var f := -kam.global_transform.basis.z
+		var ziel_rot := -PI * 0.5 - atan2(f.z, f.x)
+		rot = lerp_angle(rot, ziel_rot, minf(1.0, dt * 14.0))
 	queue_redraw()
 
 func _held_welt() -> Vector2:
@@ -87,12 +97,14 @@ func _draw() -> void:
 	var z: float = ZOOM[_z]
 	var mitte := _angezeigt if _hat else _held_welt()
 	var k := z / 1.0
-	draw_texture_rect(_tex, Rect2(m + (Vector2(X0, Y0) - mitte) * k, Vector2(1500, 1000) * k), false)
+	draw_set_transform(m, rot, Vector2.ONE)
+	draw_texture_rect(_tex, Rect2((Vector2(X0, Y0) - mitte) * k, Vector2(1500, 1000) * k), false)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# Symbole: nur im Ausschnitt, Doppelte dicht beieinander zusammenfassen
 	var gesehen: Array = []
 	var d := 21.0
 	for q in _daten.symbole:
-		var p: Vector2 = m + (Vector2(q.x, q.y) - mitte) * k
+		var p: Vector2 = m + ((Vector2(q.x, q.y) - mitte) * k).rotated(rot)
 		if p.distance_to(m) > rad + d:
 			continue
 		var doppelt := false
@@ -111,7 +123,7 @@ func _draw() -> void:
 			draw_texture_rect(t, Rect2(p - Vector2(8, 8), Vector2(16, 16)), false)
 	for gruppe in [[Spielzustand.gegner, Stil.LEBEN], [Spielzustand.npcs, Stil.GRUEN], [Spielzustand.spieler, Stil.EP]]:
 		for e in gruppe[0].values():
-			var q: Vector2 = m + ((e.get("pos", Vector2.ZERO) as Vector2) + Vector2(5952, 4960) - mitte) * k
+			var q: Vector2 = m + (((e.get("pos", Vector2.ZERO) as Vector2) + Vector2(5952, 4960) - mitte) * k).rotated(rot)
 			if q.distance_to(m) < rad - 4.0:
 				draw_circle(q, 3.5, Color(0, 0, 0, 0.6))
 				draw_circle(q, 2.5, gruppe[1])

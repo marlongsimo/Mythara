@@ -21,6 +21,8 @@ var _meldung: Label
 var _meldung_zeit := 0.0
 var _fenster: LederFenster
 var _offen := ""
+var _nord: Control
+var _nord_mitte := Vector2.ZERO
 var _sprint_ring: Panel
 var _handel_anfragen: Array = []   # [{von, bis}] offene Handelsanfragen (im Chat angezeigt, 30 s)
 var _geplant := false
@@ -226,6 +228,8 @@ func _bau_karte() -> void:
 			sig.connect(_karte_neu)
 	# Nordmarke
 	var n := Control.new()
+	_nord = n
+	_nord_mitte = Vector2(cx, cy)
 	n.position = Vector2(cx + 57, cy - 106)
 	n.size = Vector2(34, 40)
 	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -438,6 +442,9 @@ func _meldung_zeigen(m: Dictionary) -> void:
 
 func _process(dt: float) -> void:
 	_kampfart_pruefen()
+	if _nord and is_instance_valid(_nord) and _karte and "rot" in _karte:
+		# Nordmarke wandert mit der Kartendrehung um den Ring (Grundstellung oben rechts wie live)
+		_nord.position = _nord_mitte + Vector2(74.0, -85.0).rotated(_karte.rot) - Vector2(17.0, 21.0)
 	if not _handel_anfragen.is_empty():
 		var jetzt := Time.get_ticks_msec()
 		var vorher := _handel_anfragen.size()
