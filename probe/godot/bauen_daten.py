@@ -79,8 +79,8 @@ for fg in []:
 wache = next(fg for fg in spiel["figuren"] if fg["figur"] == "wache")
 # Rechtecke (x0, z0, x1, z1 einschließlich, Weltfelder minus 6400) aus welt3d/npc3d.ts WANDERER
 WANDERER = [
-    {"datei": "npc_nia", "drinnen": [57, 25, 60, 27], "draussen": [56, 29, 61, 30]},
-    {"datei": "npc_buergermeister_waldmark", "drinnen": [35, 21, 42, 26], "draussen": None},
+    {"datei": "npc_nia", "drinnen": [65, 26, 67, 27], "draussen": [63, 29, 68, 30]},
+    {"datei": "npc_buergermeister_waldmark", "drinnen": [35, 14, 41, 18], "draussen": None},
     {"datei": "npc_marktfrau", "drinnen": [42, 28, 55, 37], "draussen": None},
     {"datei": "npc_alter_bauer", "drinnen": [42, 28, 55, 37], "draussen": None},
     {"datei": "npc_junger_knecht", "drinnen": [42, 28, 55, 37], "draussen": None},

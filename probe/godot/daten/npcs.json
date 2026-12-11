@@ -9,15 +9,15 @@
   {
    "datei": "npc_nia",
    "drinnen": [
-    57,
-    25,
-    60,
+    65,
+    26,
+    67,
     27
    ],
    "draussen": [
-    56,
+    63,
     29,
-    61,
+    68,
     30
    ]
   },
@@ -25,9 +25,9 @@
    "datei": "npc_buergermeister_waldmark",
    "drinnen": [
     35,
-    21,
-    42,
-    26
+    14,
+    41,
+    18
    ],
    "draussen": null
   },

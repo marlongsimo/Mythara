@@ -1,15 +1,8 @@
 [
  {
   "glb": "handwerk/herd.glb",
-  "x": 26.2,
-  "y": 26,
-  "s": 1,
-  "ry": 0.0
- },
- {
-  "glb": "handwerk/kessel.glb",
-  "x": 28.5,
-  "y": 26,
+  "x": 33.2,
+  "y": 25,
   "s": 1,
   "ry": 0.0
  },
