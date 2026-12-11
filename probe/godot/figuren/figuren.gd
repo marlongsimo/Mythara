@@ -23,6 +23,8 @@ func _weg(n: String) -> void:
 		knoten.erase(n)
 
 ## Im Web-Spiel nur 2D: die Probe nimmt ein ähnliches 3D-Modell (wie bauen_gegner.py)
+const NPC_RADIUS := 70.0
+const NPC_HALTEN := 90.0
 const ALIAS := {"karawanenraeuber": "bandit_dolch", "strandraeuber": "bandit_dolch", "wegelagerer": "wegelagerer_knueppel", "wolf": "steppenwolf"}
 
 ## Beim Sammeln arbeitet der Held (Beil, Spitzhacke, Angel); sonst Ruhehaltung
@@ -91,6 +93,19 @@ func _process(_dt: float) -> void:
 	for id in Spielzustand.gegner:
 		var e: Dictionary = Spielzustand.gegner[id]
 		_setzen(_sicherstellen("Gegner_%s" % str(id), _art_fuer(String(e.get("art", "")), "bandit_dolch")), e)
+	# Feste NPCs (227): nur die im Umkreis, höchstens 3 neue je Bild – alle auf einmal wären auf dem Handy zu viel (Speicher, Ladezeit)
+	var mitte: Vector2 = Vector2(h.get("pos", Vector2.ZERO)) if not h.is_empty() else Vector2(48, 38)
+	var neu := 0
 	for id in Spielzustand.npcs:
 		var e: Dictionary = Spielzustand.npcs[id]
-		_setzen(_sicherstellen("Npc_%s" % str(id), _art_fuer(String(e.get("art", "")), "npc_marktfrau")), e)
+		var n := "Npc_%s" % str(id)
+		var d2: float = (e.get("pos", Vector2.ZERO) as Vector2).distance_to(mitte)
+		if d2 > NPC_HALTEN:
+			if knoten.has(n):
+				_weg(n)
+			continue
+		if not knoten.has(n):
+			if d2 > NPC_RADIUS or neu >= 3:
+				continue
+			neu += 1
+		_setzen(_sicherstellen(n, _art_fuer(String(e.get("art", "")), "npc_marktfrau")), e)
