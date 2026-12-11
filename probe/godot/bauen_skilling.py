@@ -24,8 +24,8 @@ for o in quelle:
     mi = modell_nr(o.get("modell"))
     if o.get("modell") and mi < 0:
         continue
-    # [Art, Modell, x, z, Maß, Schwebehöhe, Farbe, Kennung, Modell leer/gefällt] – Koordinaten lokal (Welt − 6400)
-    objekte.append([o["k"], mi, round(o["x"] - 6400, 2), round(o["y"] - 6400, 2), o.get("mass", 1.0), o.get("schweben", 0.0), o.get("farbe", 0), o["id"], modell_nr(o.get("leer"))])
+    # [Art, Modell, x, z, Maß, Schwebehöhe, Farbe, Kennung, Modell leer/gefällt, Name] – Koordinaten lokal (Welt − 6400)
+    objekte.append([o["k"], mi, round(o["x"] - 6400, 2), round(o["y"] - 6400, 2), o.get("mass", 1.0), o.get("schweben", 0.0), o.get("farbe", 0), o["id"], modell_nr(o.get("leer")), o.get("name", "")])
 json.dump({"modelle": modelle, "objekte": objekte}, open("daten/welt/skilling.json", "w"), separators=(",", ":"))
 # Die Spiel-Modelle sind mit meshopt + Quantisierung gepackt (three.js liest das); Godot nicht -> entpacken
 GT = os.environ.get("GLTF_TRANSFORM", "npx --yes @gltf-transform/cli@4").split()

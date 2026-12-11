@@ -981,6 +981,8 @@ func _ziel_setzen(pos: Vector2) -> void:
 		p = o + n * t2
 	if orte_obj != null and orte_obj.tipp(pos, p, kamera, held["wurzel"].position):
 		return
+	if not Spielzustand.sammel_ziel.is_empty():
+		Spielzustand.sammel_ziel = {}   # woandershin getippt
 	p.x = clampf(p.x, float(umgebung["x0"]) + 1.0, float(umgebung["x0"]) + float(umgebung["b"]) - 1.0)
 	p.z = clampf(p.z, float(umgebung["z0"]) + 1.0, float(umgebung["z0"]) + float(umgebung["h"]) - 1.0)
 	if online:
