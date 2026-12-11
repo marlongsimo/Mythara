@@ -61,7 +61,7 @@ func _zeigen(neu: Array) -> void:
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		ic.texture = GhBau.zeichen(String(e[0]))
-		ic.custom_minimum_size = Vector2(24, 24)
+		ic.custom_minimum_size = Vector2(26, 26)
 		h.add_child(ic)
 		var l := Label.new()
 		l.text = "+%d" % int(round(e[1]))
@@ -73,7 +73,7 @@ func _zeigen(neu: Array) -> void:
 		h.add_child(l)
 		zeile.add_child(h)
 	add_child(zeile)
-	var mass := 1.5
+	var mass := 2.4
 	zeile.scale = Vector2(mass, mass)
 	var breite := zeile.get_combined_minimum_size().x * mass
 	var x := nb.position.x + (nb.size.x - breite) * 0.5
