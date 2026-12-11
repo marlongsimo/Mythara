@@ -38,6 +38,11 @@ die Wand) und ruft `Netz.herstellen(rezept, menge, stand)`; Netz läuft hin und 
 `{t:"rede"}`), `dialog_antwort(npc, id)`, `dialog_zu()`; Server-Antworten als `Spielzustand.dialog_neu(m)` (HUD: fenster_dialog.nachricht(m)), `Spielzustand.dialog`.
 `Spielzustand.quests` (id → Stand des Servers, verfolgte aktive Quest „verfolgt“) und `questpunkte` mit `quests_geaendert`; `Netz.quest_verfolgen(id, an)`.
 Allgemein: `Netz.hingehen(stand, Callable)` läuft hin und tut dann etwas. Test: `res://netz/test/dialog_test.tscn`.
+**Handel, Freunde, Flüstern, Stil, Wegstein, Skills:** `Netz.handel_fragen(name)` (nur nah, ein Feld), `handel_anfrage_annehmen(von)`, `handel_angebot(posten, splitter)`,
+`handel_annehmen()`, `handel_ablehnen()`; Stand in `Spielzustand.handel` (Format fenster_handel, `{anfrage_von}` bei einer Anfrage) mit `handel_geaendert`.
+Freunde: `Spielzustand.freunde/freunde_anfragen/freunde_gesendet/freunde_geladen` mit `freunde_geaendert` (alle 30 s frisch), `Netz.freund_anfragen/freund_anfrage(name)`,
+`freund_antworten/freund_antwort(name, ja)`, `freunde_laden()`. Flüstern: `Netz.fluestern(name, text)`; ohne text merkt es das Ziel fürs nächste `chat_senden`, „@Name Text“ geht auch.
+`Netz.stil_setzen(art, i)`, `autoangriff_setzen(an)`, `wegstein_reiben(ziel)` (versetzt den Helden, wie „zurueck“ vom Server). `held.skills` (Kampf-XP je Skill), `held.berufe` (XP je Beruf).
 **Mitspieler:** `spieler[id].aussehen` = `{g, frisur, bart, haar, haut}`, `spieler[id].waffe` = Startwaffe (schwert/bogen/stab), `level`; Rüstung schickt der Server nicht.
 Startargumente zum Testen: `--server=`, `--bei=x,y` (Eintrittsstelle), `--puffer=`, `--jitter=`.
 

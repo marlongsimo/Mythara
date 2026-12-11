@@ -26,6 +26,10 @@ signal herstell_ereignis(e: Dictionary)
 signal dialog_neu(m: Dictionary)
 ## Quest-Stände oder Questpunkte haben sich geändert
 signal quests_geaendert()
+## Handel zwischen Spielern: Spielzustand.handel geändert ({} = kein Handel; {anfrage_von} = jemand fragt; sonst offener Handel)
+signal handel_geaendert()
+## Freunde: Liste, Anfragen oder Online-Stand geändert
+signal freunde_geaendert()
 ## Tipp auf eine Werkstatt (Feuer, Herd, Werkbank …): das HUD zeigt das Rezeptfenster; stand = Standplatz für Netz.herstellen
 signal werkstatt_gewaehlt(station: String, name: String, stand: Vector2)
 
@@ -74,6 +78,13 @@ var dialog: Dictionary = {}
 ## Quest-Stände: id -> Stand des Servers ("" neu, "angeboten", "aktiv" …, "abholbereit", "fertig"); verfolgte aktive Quest: "verfolgt"
 var quests: Dictionary = {}
 var questpunkte := 0
+## Handel (Format wie hud/fenster_handel.gd): {mit, stufe, ich: {posten: [[g, n]], splitter, ok}, er: {…}, freiIch, freiEr} | {anfrage_von} | {}
+var handel: Dictionary = {}
+## Freunde (Format wie hud/fenster_spieler.gd): [{n, online, ort, kampf, zuletzt}], Anfragen an mich und von mir (Namen)
+var freunde: Array = []
+var freunde_anfragen: Array = []
+var freunde_gesendet: Array = []
+var freunde_geladen := false
 ## letzte Systemmeldung: {text, art}
 var meldung: Dictionary = {}
 
@@ -138,6 +149,17 @@ func dialog_setzen(m: Dictionary) -> void:
 	dialog = {} if m.get("ende", false) else m
 	dialog_neu.emit(m)
 
+func handel_setzen(h: Dictionary) -> void:
+	handel = h
+	handel_geaendert.emit()
+
+func freunde_setzen(liste: Array, an_mich: Array, von_mir: Array) -> void:
+	freunde = liste
+	freunde_anfragen = an_mich
+	freunde_gesendet = von_mir
+	freunde_geladen = true
+	freunde_geaendert.emit()
+
 func quests_setzen(stand: Dictionary, punkte: int) -> void:
 	quests = stand
 	questpunkte = punkte
@@ -154,6 +176,11 @@ func zuruecksetzen() -> void:
 	dialog = {}
 	quests = {}
 	questpunkte = 0
+	handel = {}
+	freunde = []
+	freunde_anfragen = []
+	freunde_gesendet = []
+	freunde_geladen = false
 	held = {}
 	helden = []
 	spieler.clear()
