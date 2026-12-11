@@ -89,13 +89,15 @@ for (cx, cy), d in chunks.items():
     for t in d["dinge"]:
         ty = T[t[0]]; x, y = t[1] - 6400, t[2] - 6400; dr = t[6] if len(t) > 6 and t[6] else 0
         nur_online = 0
+        weg_baum = False
         if t[0] in baum:
             lx0, ly0 = int(t[1]) - cx * C, int(t[2]) - cy * C
             if 0 <= lx0 < C and 0 <= ly0 < C and TYPEN[int(splat[gz + ly0, gx + lx0])] in WEG_ARTEN:
                 geh[gz + ly0, gx + lx0] = 0     # Entscheidung des Nutzers 11.12.: keine Bäume auf Wegen/Pflaster (Probe-Raster frei; Server-Raster bleibt, Meldung an Welt)
                 wegbaeume.append([round(t[1], 1), round(t[2], 1), ty["id"]])
-                continue
-            if int(hashlib.md5(f"{t[1]:.2f},{t[2]:.2f}".encode()).hexdigest()[:8], 16) / 0xFFFFFFFF >= ANTEIL:
+                nur_online = 1   # offline weglassen, mit Server weiter anzeigen (das Server-Raster sperrt das Feld; Welt entfernt sie nach dem 14.12., #381)
+                weg_baum = True
+            if weg_baum or int(hashlib.md5(f"{t[1]:.2f},{t[2]:.2f}".encode()).hexdigest()[:8], 16) / 0xFFFFFFFF >= ANTEIL:
                 nur_online = 1                                      # offline nicht gezeigt (30 %), mit Server schon: der Server sperrt alle Baumfelder
                 lx, ly = int(t[1]) - cx * C, int(t[2]) - cy * C
                 if 0 <= lx < C and 0 <= ly < C: geh[gz + ly, gx + lx] = 0      # nur im Probe-Raster (geh.bild) frei, geh_server.bild bleibt unverändert
