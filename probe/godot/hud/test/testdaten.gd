@@ -11,8 +11,8 @@ static func fuellen(wurzel: Node, art: String) -> void:
 	sz.chat_hinzufuegen({"von": "System", "text": "Du hast 12 Gold erhalten.", "zeit": 0, "kanal": "system"})
 	sz.chat_hinzufuegen({"von": "Bram", "text": "Treffpunkt am Brunnen?", "zeit": 0, "kanal": "gruppe"})
 	sz.inventar_setzen({"plaetze": [
-		{"id": "eisenschwert", "anzahl": 1, "platz": 0}, {"id": "heiltrank", "anzahl": 5, "platz": 1},
-		{"id": "holz", "anzahl": 23, "platz": 2}, {"id": "lederhelm", "anzahl": 1, "platz": 5}], "ausgeruestet": {"waffe": "eisenschwert"}})
+		{"id": "eidschwert", "anzahl": 1, "platz": 0}, {"id": "atemtrank_schwach", "anzahl": 5, "platz": 1},
+		{"id": "aalsuppe", "anzahl": 23, "platz": 2}, {"id": "eisenwachthelm_episch", "anzahl": 1, "platz": 5}], "ausgeruestet": {"waffe": "eidschwert"}})
 
 ## Vorbereitung „leer“ (Godot-HUD-Fenster): kein Gegenstand im Rucksack und nichts angelegt, wie das Film-Konto der Referenz
 static func leeren(wurzel: Node) -> void:
