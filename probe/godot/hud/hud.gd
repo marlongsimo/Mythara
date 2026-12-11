@@ -37,6 +37,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var ueber := Control.new()
 	ueber.set_script(load("res://hud/ueberkopf.gd"))
+	_kopfanzeige = ueber
 	add_child(ueber)
 	move_child(ueber, 0)
 	var xp := Control.new()
@@ -465,6 +466,23 @@ func _process(dt: float) -> void:
 # ── Fenster: jedes liegt in hud/fenster_<name>.gd (Control) mit statischen Funktionen titel(), groesse() -> Vector2 (Entwurfseinheiten),
 #    optional position(hud_groesse: Vector2) -> Vector2 und Signal `zaehler(text)`. Knopf-Namen → Dateinamen siehe FENSTER_DATEI.
 const FENSTER_DATEI := {"rucksack": "inventar", "stil": "stil", "karte": "karte", "quests": "quests", "teleport": "teleport", "ausruestung": "ausruestung", "spieler": "spieler", "skills": "skills", "einstellungen": "einstellungen"}
+
+var _kopfanzeige: Control
+## Aktionsklick auf einen Gegner (Angreifen/Ansprechen): oben „Angreifen: Wolf“ + „Lv N“ in Gefahrenfarbe – wie live (tatZeigen mit lv, #98).
+## Der Welt-Code ruft es mit der Gegner-ID und dem Aktionstext auf, z. B. hud.gegner_aktion(id, "Angreifen")
+func gegner_aktion(id, verb := "Angriff") -> void:
+	var g: Dictionary = Spielzustand.gegner.get(id, Spielzustand.gegner.get(str(id), {}))
+	var art := str(g.get("art", ""))
+	var info := Gefahr.lv(art, g)
+	var lv := "Lvl %d" % int(info["stufe"]) if int(info["stufe"]) > 0 else ""
+	tat_zeigen(Tx.t(verb) + ": " + Gefahr.anzeigename(art, g), lv, info["farbe"])
+
+## „Untersuchen“ im Aktionsmenü: Chatzeile „Wolf (Lvl 5, leicht)“ – wie live (spielwelt.ts)
+func gegner_untersuchen_text(id) -> String:
+	var g: Dictionary = Spielzustand.gegner.get(id, Spielzustand.gegner.get(str(id), {}))
+	var art := str(g.get("art", ""))
+	var info := Gefahr.lv(art, g)
+	return "%s (Lvl %d%s)" % [Gefahr.anzeigename(art, g), int(info["stufe"]), (", " + str(info["text"])) if str(info["text"]) != "" else ""]
 
 func _menue(was: String) -> void:
 	if was == "sprint":   # Rennen an/aus (Laufenergie): kein Fenster
