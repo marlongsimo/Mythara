@@ -828,10 +828,12 @@ func _kanal_nachricht(m: Dictionary) -> void:
 					Spielzustand.spieler[id]["level"] = int(_namen[id].get("stufe", 1))
 					Spielzustand.spieler[id]["aussehen"] = _aussehen(id)
 					Spielzustand.spieler[id]["waffe"] = _waffe(id)
+					Spielzustand.spieler[id]["ausruestung"] = _ausruestung(id)
 					Spielzustand.spieler_geaendert.emit(id)
 			if _namen.has(_held_id) and not Spielzustand.held.is_empty():
 				Spielzustand.held["aussehen"] = _aussehen(_held_id)
 				Spielzustand.held["waffe"] = _waffe(_held_id)
+				Spielzustand.held["ausruestung_namen"] = _ausruestung(_held_id)
 				Spielzustand.held_geaendert.emit()
 
 ## Ein voller Zustand (Spieltakt): Takt messen, Einträge mit Gleit-Start setzen, Verschwundene entfernen
@@ -878,6 +880,7 @@ func _zustand(z: Dictionary) -> void:
 			neu["name"] = String(_namen[id].name) if _namen.has(id) else alt.get("name", "")
 			neu["aussehen"] = _aussehen(id) if _namen.has(id) else alt.get("aussehen", {})
 			neu["waffe"] = _waffe(id) if _namen.has(id) else alt.get("waffe", "")
+			neu["ausruestung"] = _ausruestung(id) if _namen.has(id) else alt.get("ausruestung", {})
 			neu["level"] = int(_namen[id].get("stufe", 1)) if _namen.has(id) else alt.get("level", 1)
 			if _geaendert(alt, neu):
 				Spielzustand.spieler_setzen(id, neu)
@@ -985,7 +988,7 @@ func _wesen(id: int):
 	return Spielzustand.gegner.get(id)
 
 func _geaendert(alt: Dictionary, neu: Dictionary) -> bool:
-	for k in ["pos", "blick", "lp", "lp_max", "tot", "bits", "name", "anim", "aussehen", "level"]:
+	for k in ["pos", "blick", "lp", "lp_max", "tot", "bits", "name", "anim", "aussehen", "level", "waffe", "ausruestung"]:
 		if alt.get(k) != neu.get(k):
 			return true
 	return false
@@ -1021,6 +1024,24 @@ func _aussehen(id: int) -> Dictionary:
 	if not (n is Dictionary) or not (n.get("a") is Dictionary):
 		return {}
 	return n.a.aussehen if n.a.get("aussehen") is Dictionary else n.a
+
+## Angelegte Ausrüstung eines Helden aus der Namensliste (Feld „ang“, Systeme 11.12.): {platz: gegenstand_id} (kopf, brust, beine, waffe, schild …);
+## {} = nichts gemeldet → Grundausrüstung zur Waffe. Tolerant gegenüber Liste [[platz, id], …] oder {platz: {g}}.
+func _ausruestung(id: int) -> Dictionary:
+	var n = _namen.get(id)
+	if not (n is Dictionary):
+		return {}
+	var a = n.get("ang", n.a.get("ang") if n.get("a") is Dictionary else null)
+	var d := {}
+	if a is Dictionary:
+		for k in a:
+			var v = a[k]
+			d[String(k)] = String(v.get("g", "")) if v is Dictionary else String(v)
+	elif a is Array:
+		for x in a:
+			if x is Array and x.size() >= 2:
+				d[String(x[0])] = String(x[1])
+	return d
 
 ## Startwaffe eines Helden aus der Namensliste ("schwert" | "bogen" | "stab"; "" = unbekannt)
 func _waffe(id: int) -> String:

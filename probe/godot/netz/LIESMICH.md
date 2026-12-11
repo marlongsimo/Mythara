@@ -43,7 +43,7 @@ Allgemein: `Netz.hingehen(stand, Callable)` läuft hin und tut dann etwas. Test:
 Freunde: `Spielzustand.freunde/freunde_anfragen/freunde_gesendet/freunde_geladen` mit `freunde_geaendert` (alle 30 s frisch), `Netz.freund_anfragen/freund_anfrage(name)`,
 `freund_antworten/freund_antwort(name, ja)`, `freunde_laden()`. Flüstern: `Netz.fluestern(name, text)`; ohne text merkt es das Ziel fürs nächste `chat_senden`, „@Name Text“ geht auch.
 `Netz.stil_setzen(art, i)`, `autoangriff_setzen(an)`, `wegstein_reiben(ziel)` (versetzt den Helden, wie „zurueck“ vom Server). `held.skills` (Kampf-XP je Skill), `held.berufe` (XP je Beruf).
-**Mitspieler:** `spieler[id].aussehen` = `{g, frisur, bart, haar, haut}`, `spieler[id].waffe` = Startwaffe (schwert/bogen/stab), `level`; Rüstung schickt der Server nicht.
+**Mitspieler:** `spieler[id].aussehen` = `{g, frisur, bart, haar, haut}`, `spieler[id].waffe` = Startwaffe (schwert/bogen/stab), `level`, `ausruestung` = `{platz: gegenstand_id}` aus „ang“ der Namensliste ({} = Grundausrüstung zur Waffe).
 Startargumente zum Testen: `--server=`, `--bei=x,y` (Eintrittsstelle), `--puffer=`, `--jitter=`.
 
 ## Test gegen den Live-Server (welt.riftmere.de)
