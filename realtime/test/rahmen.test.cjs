@@ -10,8 +10,6 @@ const { chromium } = require('playwright'); let f = 0; const ok = (b, t) => { co
   /* Angriff: zum Lager laufen, dann 1 drücken */
   await p.evaluate(() => { const z = window.EZ.zustand(), m = z.w.find((e) => e[3] !== 0); window.EZ.netz.sende({ t: 'lauf', x: m[4] - 4, y: m[5] + 3 }); });
   await p.waitForFunction(() => { const z = window.EZ.zustand(), i = z.w.find((e) => e[0] === z.ich.id); return z.w.some((e) => e[3] !== 0 && Math.hypot(e[4] - i[4], e[5] - i[5]) < 11); }, null, { timeout: 30000 }).catch(() => {});
-  await p.keyboard.press('1'); await p.waitForTimeout(400); ok(await p.evaluate(() => window.EZ.zustand().ich.zielId) > 0, 'Taste 1 wählt den nächsten Gegner als Ziel');
-  await p.keyboard.press('2'); await p.waitForTimeout(300); ok(await p.evaluate(() => window.EZ.zustand().ich.cdQ) > 0, 'Taste 2 löst Fähigkeit 1 (Q) aus');
   /* Stadt */
   await p.goto('http://localhost:8765/echtzeit/?server='); await p.waitForTimeout(4000);
   ok(await p.$$eval('#ez-kartenrahmen .rknoepfe small', (l) => l.map((x) => x.textContent).join(',')) === 'Weltkarte,Teleport,Quests,Spieler,Held', 'Waldmark (alles freigeschaltet): Weltkarte · Teleport · Quests · Spieler · Held unter der runden Karte');

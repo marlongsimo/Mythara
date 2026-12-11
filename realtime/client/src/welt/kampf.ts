@@ -80,7 +80,10 @@ export class WeltKampf {
     for (const k of Object.keys(HELDENSTUFE)) delete HELDENSTUFE[k]; for (const k of Object.keys(HELDENEP)) delete HELDENEP[k];
     for (const [h, v] of Object.entries(epAlle())) { HELDENEP[h] = Number(v) || 0; HELDENSTUFE[h] = stufeAusEp(HELDENEP[h]); }
     this.bildAufbau(K); this.gebiet = gebiet;
-    if (this.eingetreten) document.body.classList.add("weltkampf"); this.s.events.once("shutdown", () => this.ende()); void this.verbinden(lx, ly, gebiet);
+    if (this.eingetreten) document.body.classList.add("weltkampf"); { /* Leertaste/F/Tab: Schild bzw. Waffe wechseln (Spielmechanik der alten Helden, bleibt auf der Tastatur; den Knopf gibt es nicht mehr) */
+      const taste = (ev: KeyboardEvent) => { if (this.vorbei || !this.eingetreten || ev.repeat || ev.target instanceof HTMLInputElement) return; const k = ev.key.toLowerCase(); if (k === " " || k === "f" || k === "tab") { ev.preventDefault(); if (this.netz) this.netz.sende({ t: "modus" }); } };
+      window.addEventListener("keydown", taste); this.s.events.once("shutdown", () => { window.removeEventListener("keydown", taste); this.ende(); });
+      const alt = this.ende.bind(this); this.ende = () => { window.removeEventListener("keydown", taste); alt(); }; } void this.verbinden(lx, ly, gebiet);
     /* die Welt-Verbindung steht wieder (nach Funkloch oder App-Hintergrund): Kampfwelt sofort neu verbinden */
     const welt = () => { if (!this.vorbei && !this.netz && this.verlorenSeit) { if (this.wiederT) { clearTimeout(this.wiederT); this.wiederT = 0; } void this.wiederVerbinden(); } };
     window.addEventListener("ez-welt-verbunden", welt); this.weltHoerer = welt;

@@ -1,6 +1,8 @@
 /* Kampfregeln v2 in der offenen Welt (2D), Ende zu Ende – eigener Held mit vier Skills (Migration 042 nachgebildet). Grundgerüst wie welt-kampf.test.mjs: (echter Spielserver, nachgebildete Supabase, Browser; die Spieldateien liefert Playwright aus – kein Testserver nötig):
    Anna und Ben stehen im Kreuzwald, sehen sich und die Banditen ohne eigene Kampfszene, Anna besiegt Banditen (EP gebucht), durchs Tor zurück in die Waldmark, Teleport, Gast rechnet im Browser. */
 import { createRequire } from "node:module"; import { createServer } from "node:http"; import { spawn } from "node:child_process";
+/* Angreifen = den nächsten Gegner antippen (die Aktionstasten 1–4 gibt es nicht mehr) */
+const schlag = (p) => p.evaluate(() => { const k = window.EZK; if (!k || !k.z) return false; const ich = k.z.w.find((e) => e[0] === k.ichId); if (!ich) return false; const g = k.z.w.filter((e) => e[3] !== 0 && !e[10]).sort((a, b) => Math.hypot(a[4] - ich[4], a[5] - ich[5]) - Math.hypot(b[4] - ich[4], b[5] - ich[5]))[0]; return g ? k.antippen(k.zone.x0 + g[4], k.zone.y0 + g[5] - 0.6) : false; });
 const require = createRequire(import.meta.url), { chromium } = require("playwright");
 let fehler = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) fehler++; };
 const NUTZER = { ["tok_anna_" + "x".repeat(30)]: "00000000-0000-0000-0000-00000000a001", ["tok_ben__" + "x".repeat(30)]: "00000000-0000-0000-0000-00000000b002" };
@@ -59,7 +61,7 @@ try {
   /* kämpfen, bis Skill-XP gebucht sind (alle 10 s) */
   const xpSumme = () => XPBUCH.filter((x) => x.p_user.endsWith("a001")).reduce((n, x) => n + x.p_geschick + x.p_staerke, 0); let blocks = 0, treffer = 0;
   anna.on("console", () => {});
-  for (let i = 0; i < 120 && xpSumme() === 0; i++) { await anna.keyboard.press("1"); await anna.waitForTimeout(250);
+  for (let i = 0; i < 120 && xpSumme() === 0; i++) { await schlag(anna); await anna.waitForTimeout(250);
     const t = await anna.evaluate(() => window.EZW.szene.children.list.filter((o) => o.type === "Text" && o.visible).map((o) => o.text)); if (t.includes("geblockt")) blocks++; if (t.some((x) => /^\d+$/.test(x))) treffer++; }
   check(xpSumme() > 0 && XPBUCH.every((x) => x.p_geschick === x.p_staerke && x.p_defense === x.p_geschick && x.p_fernkampf === 0 && x.p_magie === 0), `Nahkampf-XP vom Server gebucht (Stil Ausgewogen: je ein Drittel an Geschick, Stärke und Defense): ${xpSumme()}`);
   check(XPBUCH.every((x) => x.p_lp === x.p_geschick), "1,33 XP je abgezogenem Lebenspunkt an jeden der drei Skills und an Lebenspunkte (gleiche Buchung)");
@@ -71,14 +73,14 @@ try {
   check(!/Ausrüstung Anna: waffe=hirtenstab/.test(log), "Eine gemeldete fremde Waffe (Stab) ändert nichts – mit Server-Inventar zählt nur dessen Ausrüstung");
   /* Ablegen geht jetzt über das Server-Inventar (geprüft in welt3d-kampf.test.mjs und inventar-welt.test.mjs) */
   /* gehen: die letzten XP werden gebucht */
-  for (let i = 0; i < 160 && (await anna.evaluate(() => JSON.parse(localStorage.getItem("ez_skills2") || "{}").staerke || 0)) <= HELD["00000000-0000-0000-0000-00000000a001"].skill_staerke; i++) { await anna.keyboard.press("1"); await anna.waitForTimeout(250); } /* weiter, bis neue (noch nicht gebuchte) XP da sind */
+  for (let i = 0; i < 160 && (await anna.evaluate(() => JSON.parse(localStorage.getItem("ez_skills2") || "{}").staerke || 0)) <= HELD["00000000-0000-0000-0000-00000000a001"].skill_staerke; i++) { await schlag(anna); await anna.waitForTimeout(250); } /* weiter, bis neue (noch nicht gebuchte) XP da sind */
   const zuletzt = await anna.evaluate(() => JSON.parse(localStorage.getItem("ez_skills2") || "{}").staerke || 0), vorDb = HELD["00000000-0000-0000-0000-00000000a001"].skill_staerke;
   await anna.close(); await new Promise((r) => setTimeout(r, 2500)); const nachDb = HELD["00000000-0000-0000-0000-00000000a001"].skill_staerke;
   check(zuletzt > vorDb && nachDb >= zuletzt, `Beim Verlassen: die offenen XP werden gebucht (Datenbank ${vorDb} → ${nachDb}, zuletzt angezeigt ${zuletzt})`);
   /* Gast mit eigenem Helden: der Browser rechnet nach v2 */
   const gast = await spieler("Gast", "", [6536, 6583, "waldweg"]); await gast.goto(B + S); await bereit(gast); await gast.waitForTimeout(1200);
   check(await gast.evaluate(() => window.EZK.art === "lokal" && window.EZK.v1 && window.EZK.netz.sim.wesen.filter((w) => !w.held && /^bandit/.test(w.typ)).every((w) => w.max === 6)), "Gast: der Browser rechnet nach v3, Banditen mit 6 LP");
-  for (let i = 0; i < 80 && !(await gast.evaluate(() => (JSON.parse(localStorage.getItem("ez_skills2") || "{}").staerke || 0) > 0)); i++) { await gast.keyboard.press("1"); await gast.waitForTimeout(250); }
+  for (let i = 0; i < 80 && !(await gast.evaluate(() => (JSON.parse(localStorage.getItem("ez_skills2") || "{}").staerke || 0) > 0)); i++) { await schlag(gast); await gast.waitForTimeout(250); }
   check(await gast.evaluate(() => (JSON.parse(localStorage.getItem("ez_skills2") || "{}").staerke || 0) > 0), "Gast: Nahkampf-XP auf dem Gerät gemerkt");
   check(!fehlerSeite.length, "Keine Fehler im Browser " + fehlerSeite.slice(0, 3).join(" | "));
 } catch (e) { check(false, "Abbruch: " + (e && e.stack || e)); }
