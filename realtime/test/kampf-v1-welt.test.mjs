@@ -46,13 +46,13 @@ const bereit = (p) => p.waitForFunction(() => window.EZK && window.EZK.bereit &&
 try {
   const anna = await spieler("Anna", "tok_anna_" + "x".repeat(30), [6536, 6583, "waldweg"]);
   await anna.goto(B + S); await bereit(anna); await anna.waitForTimeout(1500);
-  check(await anna.evaluate(() => window.EZK.art === "server" && window.EZK.v1 && document.body.classList.contains("kampf-v1")), "Eigener Held im Kreuzwald: Kampfregeln v2, gerechnet vom Server");
+  check(await anna.evaluate(() => window.EZK.art === "server" && window.EZK.v1), "Eigener Held im Kreuzwald: Kampfregeln v2, gerechnet vom Server");
   const hud = await anna.evaluate(() => ({ stufe: document.querySelector("#ez-ich-stufe").textContent, lp: document.querySelector("#ez-lpzahl").textContent, name: document.querySelector("#ez-name").textContent,
     skills: [...document.querySelectorAll("#ez-skills .skill")].map((s) => s.querySelector("b").textContent + " " + s.querySelector(".lv").textContent), xp: getComputedStyle(document.querySelector("#ez-xpleiste")).display,
-    tasten: ["a", "q", "e", "r"].map((t) => getComputedStyle(document.querySelector(`[data-taste="${t}"]`)).display !== "none"), modus: getComputedStyle(document.querySelector("#ez-modus")).display !== "none", an: document.querySelector('[data-taste="a"] small').textContent }));
+    weg: !document.querySelector("#ez-tasten") && !document.querySelector("#ez-modus") && !document.querySelector("[data-taste]") }));
   check(hud.stufe === "Lv 3" && hud.lp === "10 / 10" && hud.name === "Trainingsschwert", `Heldenkasten: ${hud.stufe}, ${hud.lp} LP, ${hud.name}`);
   check(hud.skills.join(", ") === "Geschick 1, Stärke 1, Fernkampf 1, Magie 1, Lebenspunkte 10, Defense 1" && hud.xp === "none", `Sechs Skill-Balken statt EP: ${hud.skills.join(", ")}`);
-  check(JSON.stringify(hud.tasten) === "[false,false,false,false]" && !hud.modus, "Keine Aktionstasten unten rechts (kein „Angreifen“, keine Fähigkeiten, kein Waffenwechsel)");
+  check(hud.weg, "Die alten Aktionstasten (Angriff, Fähigkeiten 2–4, Waffenwechsel) gibt es nicht mehr – angegriffen wird durch Antippen des Gegners");
   const sicht = await anna.evaluate(() => { const K = window.EZK; return { max: K.z.w.filter((e) => e[3] !== 0 && /^bandit/.test(e[2])).map((e) => e[8]), schilder: [...K.figuren.values()].filter((f) => !f.held && /^bandit/.test(f.typ)).map((f) => f.nm.text) }; }); /* Zonen Stufe 2: eine Kampfwelt mit allen Gegnern – geprüft werden die Banditen */
   check(sicht.max.length > 0 && sicht.max.every((m) => m === 6) && sicht.schilder.every((t) => t === "Bandit · Lv 1"), `Banditen Level 1 mit 6 LP (${[...new Set(sicht.schilder)].join()} · ${[...new Set(sicht.max)].join()})`);
   if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "v1-kampf.png" });

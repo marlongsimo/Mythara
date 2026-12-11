@@ -48,13 +48,13 @@ try {
   const anna = await spieler("Anna", "tok_anna_" + "x".repeat(30), [6536, 6583, "waldweg"]);
   await anna.addInitScript(() => { if (!sessionStorage.getItem("stil_gesetzt")) { sessionStorage.setItem("stil_gesetzt", "1"); localStorage.setItem("ez_stil", JSON.stringify({ nah: 0 })); } }); /* Stil „Akkurat“ schon vor dem Betreten gewählt */
   await anna.goto(B + S); await bereit(anna); await anna.waitForTimeout(1500);
-  check(await anna.evaluate(() => window.EZK.art === "server" && window.EZK.v1 && document.body.classList.contains("kampf-v1")), "Eigener Held im Kreuzwald: Kampfregeln v2, gerechnet vom Server");
+  check(await anna.evaluate(() => window.EZK.art === "server" && window.EZK.v1), "Eigener Held im Kreuzwald: Kampfregeln v2, gerechnet vom Server");
   const hud = await anna.evaluate(() => ({ stufe: document.querySelector("#ez-ich-stufe").textContent, lp: document.querySelector("#ez-lpzahl").textContent, name: document.querySelector("#ez-name").textContent,
     skills: [...document.querySelectorAll("#ez-skills .skill")].map((s) => s.querySelector("b").textContent + " " + s.querySelector(".lv").textContent), xp: getComputedStyle(document.querySelector("#ez-xpleiste")).display,
-    tasten: ["a", "q", "e", "r"].map((t) => getComputedStyle(document.querySelector(`[data-taste="${t}"]`)).display !== "none"), modus: getComputedStyle(document.querySelector("#ez-modus")).display !== "none", an: document.querySelector('[data-taste="a"] small').textContent }));
+    weg: !document.querySelector("#ez-tasten") && !document.querySelector("#ez-modus") && !document.querySelector("[data-taste]") }));
   check(hud.stufe === "Lv 13" && hud.lp === "50 / 50" && hud.name === "Trainingsschwert", `Heldenkasten: ${hud.stufe}, ${hud.lp} LP, ${hud.name}`);
   check(hud.skills.join(", ") === "Geschick 1, Stärke 1, Fernkampf 1, Magie 1, Lebenspunkte 50, Defense 1" && hud.xp === "none", `Sechs Skill-Balken statt EP: ${hud.skills.join(", ")}`);
-  check(JSON.stringify(hud.tasten) === "[false,false,false,false]" && !hud.modus, "Keine Aktionstasten unten rechts (kein „Angreifen“, keine Fähigkeiten, kein Waffenwechsel)");
+  check(hud.weg, "Die alten Aktionstasten (Angriff, Fähigkeiten 2–4, Waffenwechsel) gibt es nicht mehr – angegriffen wird durch Antippen des Gegners");
   await anna.evaluate(() => { window.__drops = []; new MutationObserver((m) => { for (const r of m) for (const n of r.addedNodes) if (n.classList && n.classList.contains("xpdrop")) window.__drops.push({ text: n.textContent, bilder: n.querySelectorAll("img").length }); }).observe(document.body, { childList: true, subtree: true }); });
   await anna.waitForFunction(() => document.querySelectorAll(".ez-name3d.feind").length >= 1, null, { timeout: 30000 }).catch(() => {});
   await anna.waitForFunction(() => [...window.EZK.bilder.values()].filter((b) => b.fl.geladen).length >= 1, null, { timeout: 60000 }).catch(() => {});
