@@ -106,7 +106,7 @@ func _fig(m: Dictionary) -> void:
 		for an in (fg["ap"] as AnimationPlayer).get_animation_list():
 			_dauer[an] = int((fg["ap"] as AnimationPlayer).get_animation(an).length * 1000.0)
 	an_seite.emit("__darsteller.fertig(%s)" % JSON.stringify({"id": id, "dauer": _dauer}))
-	figuren[id] = {"fg": fg, "art_key": key, "art": String((m.get("a", {}) as Dictionary).get("art", "")), "ziel": Vector2.ZERO, "blick": 0.0, "zustand": "ruhe", "neu": true, "bewegt": false}
+	figuren[id] = {"fg": fg, "art_key": key, "art": String((m.get("a", {}) as Dictionary).get("art", "")), "a": m.get("a", {}), "ziel": Vector2.ZERO, "blick": 0.0, "zustand": "ruhe", "neu": true, "bewegt": false}
 
 func _fs(m: Dictionary) -> void:
 	var f: Dictionary = figuren.get(String(m.get("id", "")), {})
@@ -153,6 +153,21 @@ func _fa(m: Dictionary) -> void:
 	if f.is_empty():
 		return
 	var was := String(m.get("was", ""))
+	if was == "ausruesten":
+		var a: Dictionary = f.get("a", {})
+		a["teile"] = m.get("teile", [])
+		var nm := {"t": "fig", "id": m.get("id", ""), "a": a, "h": 1.8}
+		var ziel: Vector2 = f["ziel"]
+		var z0: String = f["zustand"]
+		_fweg(String(m.get("id", "")))
+		_fig(nm)
+		if figuren.has(String(m.get("id", ""))):
+			figuren[String(m.get("id", ""))]["ziel"] = ziel
+			figuren[String(m.get("id", ""))]["zustand"] = z0
+			figuren[String(m.get("id", ""))]["neu"] = false
+			var w2: Node3D = figuren[String(m.get("id", ""))]["fg"]["wurzel"]
+			w2.position = Vector3(ziel.x, haupt.gelaende_obj.steh_hoehe(ziel.x, ziel.y), ziel.y)
+		return
 	if was == "richten":
 		_fb({"id": m.get("id", ""), "wx": m.get("wx", 0.0), "wz": m.get("wz", 0.0)})
 		return
@@ -175,13 +190,22 @@ func _st(m: Dictionary) -> void:
 	var id := String(m.get("id", ""))
 	if stellen.has(id):
 		_stweg(id)
-	var pfad := "res://modelle/" + String(m.get("m", "")).get_file()
+	var x := float(m.get("x", 0.0)) - 6400.0
+	var z := float(m.get("y", 0.0)) - 6400.0
+	var kennung := String(m.get("m", ""))
+	var n: Node3D = null
+	if haupt.skilling_obj != null and haupt.skilling_obj.has_method("stelle_bauen"):
+		n = haupt.skilling_obj.stelle_bauen(kennung.get_slice(":", 1) if ":" in kennung else kennung, x, z, id)
+	if n != null:
+		n.rotation.y = float(m.get("dreh", 0.0))
+		stellen[id] = n
+		an_seite.emit("__darsteller.stelle_bereit(%s)" % JSON.stringify({"id": id, "versatz": snappedf(_halbbreite(n), 0.05)}))
+		return
+	var pfad := "res://modelle/" + kennung.get_file()
 	var ps = load(pfad) if ResourceLoader.exists(pfad) else null
 	if not (ps is PackedScene):
 		return
-	var n: Node3D = (ps as PackedScene).instantiate()
-	var x := float(m.get("x", 0.0)) - 6400.0
-	var z := float(m.get("y", 0.0)) - 6400.0
+	n = (ps as PackedScene).instantiate()
 	n.position = Vector3(x, haupt.gelaende_obj.steh_hoehe(x, z), z)
 	n.rotation.y = float(m.get("dreh", 0.0))
 	haupt.add_child(n)
@@ -223,6 +247,9 @@ func _bdweg(id: String) -> void:
 
 func _fx(m: Dictionary) -> void:
 	var art := String(m.get("art", ""))
+	if art == "spaene":
+		_spaene(m)
+		return
 	if art != "lichtsaeule" and art != "treffer":
 		return
 	var x := float(m.get("x", 0.0)) - 6400.0
@@ -256,6 +283,30 @@ func _fx(m: Dictionary) -> void:
 	tw.tween_property(mat, "albedo_color:a", 0.0, dauer)
 	tw.tween_property(mi, "scale", Vector3(0.4, 1.0, 0.4) if art == "lichtsaeule" else Vector3(2.2, 2.2, 2.2), dauer)
 	tw.chain().tween_callback(mi.queue_free)
+
+## Späne / Steinsplitter beim Schlag: ein paar kleine Würfel fliegen auseinander und verschwinden
+func _spaene(m: Dictionary) -> void:
+	var o: Dictionary = m.get("o", {}) if m.get("o", {}) is Dictionary else {}
+	var x := float(m.get("x", 0.0)) - 6400.0
+	var z := float(m.get("y", 0.0)) - 6400.0
+	var hoch := float(o.get("hoch", 1.0))
+	var farbe := Color(String(o.get("farbe", "#b08850"))) if String(o.get("farbe", "")).begins_with("#") else Color("b08850")
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = farbe
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for i in 7:
+		var mi := MeshInstance3D.new()
+		var bx := BoxMesh.new()
+		bx.size = Vector3(0.07, 0.07, 0.07) * randf_range(0.7, 1.5)
+		mi.mesh = bx
+		mi.material_override = mat
+		var y0: float = haupt.gelaende_obj.steh_hoehe(x, z) + hoch
+		mi.position = Vector3(x, y0, z)
+		haupt.add_child(mi)
+		var ziel := mi.position + Vector3(randf_range(-0.6, 0.6), randf_range(0.2, 0.7) - 0.9, randf_range(-0.6, 0.6))
+		var tw := mi.create_tween()
+		tw.tween_property(mi, "position", ziel, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_callback(mi.queue_free)
 
 func _marke(m: Dictionary) -> void:
 	if marke_knoten != null:
@@ -379,6 +430,9 @@ func selbsttest() -> void:
 		{"t": "fx", "art": "lichtsaeule", "x": x0 - 2.0, "y": y0 + 3.0},
 		{"t": "fx", "art": "treffer", "x": x0 + 3.0, "y": y0},
 		{"t": "fa", "id": "g1", "was": "angriff"},
+		{"t": "st", "id": "eiche_t1", "m": "holz:eiche", "x": x0 + 4.0, "y": y0 - 3.0},
+		{"t": "fx", "art": "spaene", "x": x0 + 4.0, "y": y0 - 3.0, "o": {"hoch": 1.0, "farbe": "#b08850"}},
+		{"t": "fa", "id": "ich", "was": "ausruesten", "teile": []},
 	])
 	an_seite.connect(func(js: String): if js.begins_with("__darsteller.bild") and _bild_zaehler % 60 == 0: print("DARSTELLER ", js.substr(0, 150)))
 	await get_tree().create_timer(1.0).timeout

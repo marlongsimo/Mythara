@@ -119,7 +119,23 @@ func _werk_bauen(art: String, x: float, z: float) -> Node3D:
 		w.add_child(horn)
 	return w
 
+## Darsteller-Betrieb: die Stellen kommen als Nachrichten von der Seite; hier nur Vorlagen bereithalten
+var nur_vorlagen := false
+
+## Stelle zur Art-Kennung („eiche“, „kupfer“ …) bauen: nimmt die erste feste Stelle mit dieser Id-Vorlage als Muster
+func stelle_bauen(art_id: String, x: float, z: float, id: String) -> Node3D:
+	for o in objekte:
+		if String(o[7]).begins_with(art_id + "_") or String(o[7]) == art_id:
+			var k: Array = (o as Array).duplicate()
+			k[2] = x
+			k[3] = z
+			k[7] = id
+			return _bauen(k)
+	return null
+
 func aktualisieren(pos: Vector3, dt: float) -> void:
+	if nur_vorlagen:
+		return
 	_zeit += dt
 	if _zeit < 0.5 or objekte.is_empty():
 		return

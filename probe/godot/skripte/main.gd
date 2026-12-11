@@ -352,6 +352,7 @@ func _ready() -> void:
 	add_child(skilling_obj)
 	if not "ohneskill" in OS.get_cmdline_user_args():
 		skilling_obj.starten(self)
+	skilling_obj.nur_vorlagen = "darsteller" in OS.get_cmdline_user_args() or Engine.has_meta("darsteller")
 	tiere_obj = load("res://skripte/tiere.gd").new()
 	add_child(tiere_obj)
 	tiere_obj.starten(self)
