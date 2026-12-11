@@ -336,6 +336,54 @@
    "y": 6054,
    "b": 12,
    "h": 8
+  },
+  "Waldrandhof": {
+   "art": "kuh",
+   "region": "fl_201_183",
+   "x": 6475,
+   "y": 6270,
+   "b": 12,
+   "h": 8
+  },
+  "Erikahof": {
+   "art": "hanf",
+   "region": "fl_186_169",
+   "x": 6173,
+   "y": 5754,
+   "b": 12,
+   "h": 8
+  },
+  "Schwarzhof": {
+   "art": "kuh",
+   "region": "fl_186_169",
+   "x": 6379,
+   "y": 5784,
+   "b": 12,
+   "h": 8
+  },
+  "Am Kahlen Berg": {
+   "art": "flachs",
+   "region": "fl_201_169",
+   "x": 6616,
+   "y": 5815,
+   "b": 12,
+   "h": 8
+  },
+  "Brandhof": {
+   "art": "hanf",
+   "region": "fl_201_169",
+   "x": 6475,
+   "y": 5702,
+   "b": 12,
+   "h": 8
+  },
+  "Heidehof": {
+   "art": "kuh",
+   "region": "fl_201_183",
+   "x": 6751,
+   "y": 5883,
+   "b": 12,
+   "h": 8
   }
  }
 }

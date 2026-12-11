@@ -5018,6 +5018,24 @@
    "art": "Gehöft",
    "x": 7359.0,
    "y": 6913.0
+  },
+  {
+   "name": "Tannrode",
+   "art": "Dorf",
+   "x": 6305.0,
+   "y": 6039.0
+  },
+  {
+   "name": "Waldrandhof",
+   "art": "Gehöft",
+   "x": 6481.0,
+   "y": 6262.0
+  },
+  {
+   "name": "Heidehof",
+   "art": "Gehöft",
+   "x": 6768.0,
+   "y": 5878.0
   }
  ]
 }

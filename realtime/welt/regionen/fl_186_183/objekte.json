@@ -553,7 +553,6 @@
  {"id":"vd_fl_186_183_b319","objekt":"stil_herbst_01","x":461.5,"y":356.5,"s":1.01,"spiegeln":true},
  {"id":"vd_fl_186_183_b320","objekt":"stil_tanne_02","x":183.5,"y":270.5,"s":1.09,"spiegeln":true},
  {"id":"vd_fl_186_183_b321","objekt":"stil_tanne_01","x":469.5,"y":416.5,"s":0.92},
- {"id":"vd_fl_186_183_b322","objekt":"stil_eiche_02","x":470.5,"y":412.5,"s":0.99},
  {"id":"vd_fl_186_183_b323","objekt":"stil_herbst_01","x":465.5,"y":315.5,"s":1.14},
  {"id":"vd_fl_186_183_b324","objekt":"stil_tanne_02","x":464.5,"y":308.5,"s":1.09},
  {"id":"vd_fl_186_183_b325","objekt":"stil_herbst_01","x":464.5,"y":312.5,"s":1.05,"spiegeln":true},
@@ -918,5 +917,15 @@
  {"id":"hw_volkers_hof_z15","objekt":"dorf_zaun_01","x":416.5,"y":441.5},
  {"id":"hw_volkers_hof_z16","objekt":"dorf_zaun_01","x":427.5,"y":441.5},
  {"id":"hw_volkers_hof_heu","objekt":"wegrand_heuhaufen","x":426,"y":442.5},
- {"id":"hw_volkers_hof_ballen","objekt":"dorf_heuballen_01","x":418.5,"y":442.5}
+ {"id":"hw_volkers_hof_ballen","objekt":"dorf_heuballen_01","x":418.5,"y":442.5},
+ {"id":"tr_kate_1","objekt":"hoch_kate_01","x":342,"y":174},
+ {"id":"tr_haus_1","objekt":"hoch_haus_05","x":349.5,"y":174},
+ {"id":"tr_langhaus","objekt":"hoch_langhaus_01","x":358.5,"y":174},
+ {"id":"tr_haus_2","objekt":"hoch_haus_02","x":342,"y":183},
+ {"id":"tr_kate_2","objekt":"hoch_kate_02","x":349,"y":183},
+ {"id":"tr_haus_3","objekt":"hoch_haus_06","x":359.5,"y":183},
+ {"id":"tr_huette","objekt":"hoch_huette_01","x":342,"y":192},
+ {"id":"tr_scheune","objekt":"hoch_scheune_01","x":350,"y":192},
+ {"id":"tr_haus_4","objekt":"hoch_haus_03","x":360.5,"y":192},
+ {"id":"tr_brunnen","objekt":"dorf_brunnen_01","x":355,"y":187.35}
 ]

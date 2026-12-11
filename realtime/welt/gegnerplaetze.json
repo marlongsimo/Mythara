@@ -9948,8 +9948,8 @@
    "id": "gp_fl_201_183_659",
    "region": "fl_201_183",
    "land": "Die Fahlen Weiten",
-   "x": 6761.5,
-   "y": 5864.5,
+   "x": 6759.5,
+   "y": 5859.5,
    "gegner": [
     "deserteur_armbrust"
    ],
@@ -10563,8 +10563,8 @@
    "id": "gp_fl_201_183_700",
    "region": "fl_201_183",
    "land": "Die Fahlen Weiten",
-   "x": 6763.5,
-   "y": 5892.5,
+   "x": 6766.5,
+   "y": 5899.5,
    "gegner": [
     "deserteur_armbrust"
    ],
@@ -12813,8 +12813,8 @@
    "id": "gp_fl_186_183_850",
    "region": "fl_186_183",
    "land": "Die Fahlen Weiten",
-   "x": 6312.5,
-   "y": 6034.5,
+   "x": 6332.5,
+   "y": 6023.5,
    "gegner": [
     "heidewolf"
    ],
@@ -16803,8 +16803,8 @@
    "id": "gp_fl_201_183_1117",
    "region": "fl_201_183",
    "land": "Die Fahlen Weiten",
-   "x": 6492.5,
-   "y": 6272.5,
+   "x": 6497.5,
+   "y": 6276.5,
    "gegner": [
     "splitterreiher"
    ],
@@ -64263,6 +64263,24 @@
    "y": 6583.0,
    "r": 18,
    "grund": "Gehöft Seehof"
+  },
+  {
+   "x": 6305.0,
+   "y": 6039.0,
+   "r": 28,
+   "grund": "Dorf Tannrode"
+  },
+  {
+   "x": 6481.0,
+   "y": 6262.0,
+   "r": 18,
+   "grund": "Gehöft Waldrandhof"
+  },
+  {
+   "x": 6768.0,
+   "y": 5878.0,
+   "r": 18,
+   "grund": "Gehöft Heidehof"
   },
   {
    "x": 7359.0,
