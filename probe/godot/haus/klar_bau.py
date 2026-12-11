@@ -150,3 +150,38 @@ def glb(ziel, teile, emissiv=(1.0, 0.72, 0.32)):
     out = struct.pack("<III", 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(bin_)) + struct.pack("<II", len(js), 0x4E4F534A) + js + struct.pack("<II", len(bin_), 0x004E4942) + bin_
     open(ziel, "wb").write(out)
     print(ziel, "Dreiecke:", sum(len(n.p) // 3 for n in teile), "Größe:", len(out) // 1024, "KB")
+
+
+def glb2(ziel, knoten, emissiv=(1.0, 0.72, 0.32)):
+    """glb mit mehreren benannten Knoten: knoten = [(name, [Netz, Netz, ...]), ...] – Netz 0 Flächen, Netz 1 Licht (leuchtet)"""
+    bin_ = b""; acc = []; views = []; meshes = []; nodes = []
+    def add(arr, typ, comp, ziel_=None, mm=False):
+        nonlocal bin_
+        while len(bin_) % 4: bin_ += b"\0"
+        off = len(bin_); bin_ += arr.tobytes()
+        views.append({"buffer": 0, "byteOffset": off, "byteLength": arr.nbytes, **({"target": ziel_} if ziel_ else {})})
+        a = {"bufferView": len(views) - 1, "componentType": comp, "count": int(arr.shape[0]), "type": typ}
+        if mm: a["min"] = arr.min(0).tolist(); a["max"] = arr.max(0).tolist()
+        acc.append(a); return len(acc) - 1
+    mats = [{"name": "flaechen", "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0, "roughnessFactor": 1}},
+            {"name": "licht", "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0, "roughnessFactor": 1}, "emissiveFactor": list(emissiv)}]
+    total = 0
+    for name, netze in knoten:
+        prims = []
+        for mi, n in enumerate(netze):
+            if not n.p: continue
+            P = np.array(n.p, np.float32); N = np.array(n.n, np.float32)
+            C = np.clip(np.array(n.c, np.float32), 0, 1)
+            I = np.arange(len(P), dtype=np.uint32)
+            prims.append({"attributes": {"POSITION": add(P, "VEC3", 5126, 34962, True), "NORMAL": add(N, "VEC3", 5126, 34962), "COLOR_0": add(C, "VEC4", 5126, 34962)},
+                          "indices": add(I, "SCALAR", 5125, 34963), "material": min(mi, 1)})
+            total += len(P) // 3
+        if not prims: continue
+        meshes.append({"primitives": prims}); nodes.append({"mesh": len(meshes) - 1, "name": name})
+    gl = {"asset": {"version": "2.0", "generator": "riftmere klar_bau.py"}, "scene": 0, "scenes": [{"nodes": list(range(len(nodes)))}],
+          "nodes": nodes, "meshes": meshes, "materials": mats, "accessors": acc, "bufferViews": views, "buffers": [{"byteLength": len(bin_)}]}
+    js = json.dumps(gl).encode(); js += b" " * ((4 - len(js) % 4) % 4)
+    while len(bin_) % 4: bin_ += b"\0"
+    out = struct.pack("<III", 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(bin_)) + struct.pack("<II", len(js), 0x4E4F534A) + js + struct.pack("<II", len(bin_), 0x004E4942) + bin_
+    open(ziel, "wb").write(out)
+    print(ziel, "Dreiecke:", total, "Größe:", len(out) // 1024, "KB")

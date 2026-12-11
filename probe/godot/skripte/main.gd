@@ -15,6 +15,13 @@ const FIG := {
 	"waldgolem": {"pfad": "res://modelle/figuren/waldgolem3d.glb", "h": 2.0 * 134.0 / 96.0, "tempo": 0.8, "ruhe": "ruhe", "lauf": "gehen"},
 	"fuchs": {"pfad": "res://modelle/figuren/fuchs3d.glb", "h": 2.0 * 50.0 / 96.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
 	"wegelagerer_knueppel": {"pfad": "res://modelle/figuren/wegelagerer_knueppel3d.glb", "h": 2.0, "tempo": 1.5, "ruhe": "ruhe", "lauf": "gehen"},
+	"npc_nia": {"pfad": "res://modelle/figuren/npc_nia.glb", "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
+	"npc_buergermeister_waldmark": {"pfad": "res://modelle/figuren/npc_buergermeister_waldmark.glb", "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
+	"npc_marktfrau": {"pfad": "res://modelle/figuren/npc_marktfrau.glb", "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
+	"npc_alter_bauer": {"pfad": "res://modelle/figuren/npc_alter_bauer.glb", "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
+	"npc_junger_knecht": {"pfad": "res://modelle/figuren/npc_junger_knecht.glb", "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
+	"npc_fischer": {"pfad": "res://modelle/figuren/npc_fischer.glb", "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
+	"stadtwache3d": {"pfad": "res://modelle/figuren/stadtwache3d.glb", "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
 	"wegelagerer_schleuder": {"pfad": "res://modelle/figuren/wegelagerer_schleuder3d.glb", "h": 2.0, "tempo": 1.5, "ruhe": "ruhe", "lauf": "gehen"},
 }
 # Mischung wie die Gegnerplätze rund um die Waldmark (realtime/welt/gegnerplaetze.json): Späher 11, Dolch 9, Wildschwein 7, Mooshocker 7, Golem 6, Fuchs 4, Wegelagerer 2
@@ -61,6 +68,168 @@ var stil_modern := true
 var L := {"live": {"sonne": 4.6, "umg": 1.75, "sat": 0.82}, "modern": {"sonne": 1.9, "umg": 0.7, "sat": 1.0}}
 var stil_knopf: Button
 var neue_haeuser: Array = []
+
+# ───────────────────────── Bewohner (NPCs) wie im Live-Client ─────────────────────────
+var npc_sprites: Array = []
+var npc_geher: Array = []
+var npc_zeit := 0.0
+
+func _npcs_bauen() -> void:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/npcs.json"))
+	# Bildfiguren: Streifen aus Einzelbildern, Blickrichtung zur Kamera, ruhig vor und zurück durch die Bilder (wie welt3d.ts figuren())
+	var i := 0
+	for f in d["sprites"]:
+		var tex: Texture2D = load("res://modelle/figuren/npc/%s.webp" % f["figur"])
+		if tex == null:
+			continue
+		var sp := Sprite3D.new()
+		var n := maxi(1, int(round(float(tex.get_width()) / float(tex.get_height()))))
+		sp.texture = tex
+		sp.hframes = n
+		sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		sp.pixel_size = 2.25 / float(tex.get_height())
+		sp.offset = Vector2(0, float(tex.get_height()) * (0.5 - 0.06))
+		sp.flip_h = bool(f["links"])
+		sp.shaded = false
+		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		sp.alpha_scissor_threshold = 0.35
+		var x := float(f["x"])
+		var z := float(f["y"])
+		sp.position = Vector3(x, _h(x, z) + 0.08, z)
+		add_child(sp)
+		npc_sprites.append({"node": sp, "n": n, "takt": float(i) * 0.7})
+		i += 1
+	# Stadtwache als 3D-Figur am Osttor
+	var w := _figur_bauen("stadtwache3d")
+	var wx := float(d["wache"]["x"])
+	var wz := float(d["wache"]["y"])
+	w["wurzel"].position = Vector3(wx, _h(wx, wz), wz)
+	w["wurzel"].rotation.y = -PI / 2.0 if bool(d["wache"]["links"]) else 0.0
+	add_child(w["wurzel"])
+	_anim(w, "ruhe")
+	# Bewohner, die umhergehen (Wegsuche über das Gehraster: Wände und Möbel sind gesperrt)
+	for sp_ in d["wanderer"]:
+		var g := _figur_bauen(sp_["datei"])
+		g["rect_drinnen"] = sp_["drinnen"]
+		g["rect_draussen"] = sp_["draussen"]
+		g["draussen"] = false
+		g["weg"] = []
+		g["pause"] = rng.randf_range(0.5, 4.0)
+		var start := _zufallsfeld(sp_["drinnen"])
+		g["wurzel"].position = Vector3(start.x, _h(start.x, start.z), start.z)
+		add_child(g["wurzel"])
+		_anim(g, "ruhe")
+		if g["ap"] != null:
+			(g["ap"] as AnimationPlayer).seek(rng.randf() * 2.0)
+		npc_geher.append(g)
+
+func _zufallsfeld(r: Array) -> Vector3:
+	var x0 := int(r[0])
+	var z0 := int(r[1])
+	var x1 := int(r[2])
+	var z1 := int(r[3])
+	for k in 30:
+		var cx := rng.randi_range(x0, x1)
+		var cz := rng.randi_range(z0, z1)
+		if _frei(cx + 0.5, cz + 0.5):
+			return Vector3(cx + 0.5, 0, cz + 0.5)
+	return Vector3(x0 + 0.5, 0, z0 + 0.5)
+
+func _npcs_bewegen(dt: float) -> void:
+	npc_zeit += dt
+	for sp in npc_sprites:
+		var n: int = sp["n"]
+		(sp["node"] as Sprite3D).frame = clampi(int(floor(pingpong(npc_zeit * 3.0 + float(sp["takt"]) * 3.0, float(n) - 0.01))), 0, n - 1)
+	for g in npc_geher:
+		var w: Node3D = g["wurzel"]
+		var weg: Array = g["weg"]
+		if weg.is_empty():
+			g["pause"] -= dt
+			if g["pause"] <= 0.0:
+				var rect: Array = g["rect_drinnen"]
+				if g["rect_draussen"] != null and not g["draussen"] and rng.randf() < 0.5:
+					rect = g["rect_draussen"]
+					g["draussen"] = true
+				else:
+					g["draussen"] = false
+				var ziel := _zufallsfeld(rect)
+				g["weg"] = _weg_suchen(w.position, ziel)
+				if (g["weg"] as Array).is_empty():
+					g["pause"] = 1.0
+		else:
+			var ziel2: Vector3 = weg[0]
+			var dd := ziel2 - w.position
+			dd.y = 0.0
+			var l := dd.length()
+			if l < 0.08:
+				weg.pop_front()
+				g["weg"] = weg
+				if weg.is_empty():
+					g["pause"] = rng.randf_range(3.0, 10.0)
+					_anim(g, "ruhe")
+			else:
+				var r := dd / l
+				w.position += r * minf(float(g["tempo"]) * dt, l)
+				w.position.y = _h(w.position.x, w.position.z)
+				w.rotation.y = lerp_angle(w.rotation.y, atan2(r.x, r.z), minf(1.0, dt * 8.0))
+				_anim(g, "gehen")
+var raeume: Array = []      # begehbare Räume: {dach, rect(x0,x1,z0,z1 in Welt), drin}
+
+# ───────────────────────── Kollision und Wegfindung (Gehraster der Welt) ─────────────────────────
+var gitter: AStarGrid2D
+var geh: Array = []
+func _gitter_bauen() -> void:
+	# Das Gehraster der Live-Welt (geh je Chunk: '.' begehbar, alles andere gesperrt: Wände, Zaun, Möbel, Wasser, Bäume)
+	geh = umgebung["geh"]
+	var b := int(umgebung["b"])
+	var h := int(umgebung["h"])
+	gitter = AStarGrid2D.new()
+	gitter.region = Rect2i(0, 0, b, h)
+	gitter.cell_size = Vector2.ONE
+	gitter.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	gitter.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	gitter.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	gitter.update()
+	for z in h:
+		var zeile: String = geh[z]
+		for x in b:
+			if zeile[x] != ".":
+				gitter.set_point_solid(Vector2i(x, z), true)
+
+func _zelle(x: float, z: float) -> Vector2i:
+	return Vector2i(int(floor(x - float(umgebung["x0"]))), int(floor(z - float(umgebung["z0"]))))
+
+func _frei(x: float, z: float) -> bool:
+	var c := _zelle(x, z)
+	if c.x < 0 or c.y < 0 or c.x >= int(umgebung["b"]) or c.y >= int(umgebung["h"]):
+		return false
+	return not gitter.is_point_solid(c)
+
+func _naechste_freie(c: Vector2i) -> Vector2i:
+	# nächstes begehbares Feld (Spirale), z. B. wenn man in eine Wand tippt
+	var b := int(umgebung["b"])
+	var h := int(umgebung["h"])
+	for r in range(0, 9):
+		for dz in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				if maxi(absi(dx), absi(dz)) != r:
+					continue
+				var q := Vector2i(c.x + dx, c.y + dz)
+				if q.x >= 0 and q.y >= 0 and q.x < b and q.y < h and not gitter.is_point_solid(q):
+					return q
+	return c
+
+func _weg_suchen(von: Vector3, nach: Vector3) -> Array:
+	var a := _naechste_freie(_zelle(von.x, von.z))
+	var z := _naechste_freie(_zelle(nach.x, nach.z))
+	var ids: Array[Vector2i] = gitter.get_id_path(a, z)
+	var weg: Array = []
+	var x0 := float(umgebung["x0"])
+	var z0 := float(umgebung["z0"])
+	for i in range(1, ids.size()):
+		weg.append(Vector3(ids[i].x + x0 + 0.5, 0, ids[i].y + z0 + 0.5))
+	return weg
 var klar_mat: ShaderMaterial
 
 func _klar_material() -> ShaderMaterial:
@@ -97,6 +266,10 @@ func _ready() -> void:
 		_klar_anwenden(g)
 		add_child(g)
 		neue_haeuser.append(g)
+		var dn := g.get_node_or_null("dach")
+		for r in pl.get("raeume", []):
+			var sc := float(pl["s"])
+			raeume.append({"dach": dn, "rect": Rect2(float(pl["x"]) + float(r[0]) * sc, float(pl["y"]) + float(r[2]) * sc, (float(r[1]) - float(r[0])) * sc, (float(r[3]) - float(r[2])) * sc), "gebaeude": g})
 	# Kleinteile im Stil „Klar“ (haus/kleinteile_klar.py): je Art ein MultiMesh
 	var kt: Array = JSON.parse_string(FileAccess.get_file_as_string("res://haus/kleinteile/kleinteile.json"))
 	var kt_arten := {}
@@ -148,6 +321,8 @@ func _ready() -> void:
 		_klar_anwenden(o)
 		add_child(o)
 		neue_haeuser.append(o)
+	_gitter_bauen()
+	_npcs_bauen()
 	_held_bauen()
 	_kamera_bauen()
 	_oberflaeche_bauen()
@@ -167,6 +342,17 @@ func _ready() -> void:
 		if a == "ohneschatten": schatten_an = false; licht.shadow_enabled = false
 		if a.begins_with("sd="): licht.directional_shadow_max_distance = float(a.substr(3))
 	_gegner_setzen(n0)
+	if "wegtest" in OS.get_cmdline_user_args():
+		# Selbsttest: Weg ins Rathaus, in einen Zaun und über den Platz
+		var von := Vector3(48.0, 0, 38.0)
+		for ziel in [Vector3(38.5, 0, 23.5), Vector3(14.5, 0, 30.0), Vector3(88.0, 0, 11.0), Vector3(48.0, 0, 60.0), Vector3(64.0, 0, 26.0)]:
+			var weg := _weg_suchen(von, ziel)
+			var durch_wand := 0
+			for q in weg:
+				if not _frei(q.x, q.z):
+					durch_wand += 1
+			print("WEGTEST von ", von, " nach ", ziel, ": ", weg.size(), " Felder, durch Wand: ", durch_wand, ", Endfeld frei: ", (_frei(weg[-1].x, weg[-1].z) if weg.size() > 0 else "kein Weg"))
+		print("WEGTEST Start frei: ", _frei(48.0, 37.5), " Palisade (87.5, 20) frei: ", _frei(87.5, 20.0), " Haus-Wand (35.5, 22.5) frei: ", _frei(35.5, 22.5), " Tür (38.5, 26.5) frei: ", _frei(38.5, 26.5))
 	if "galerie" in OS.get_cmdline_user_args():
 		# zum Prüfen: je eine Gegnerart in einer Reihe vor dem Helden, stehend
 		var arten: Array = []
@@ -474,7 +660,11 @@ func _gegner_setzen(n: int) -> void:
 	anz_gegner = n
 
 func _zufallsort() -> Vector3:
-	return Vector3(rng.randf_range(20.0, 76.0), 0, rng.randf_range(12.0, 54.0))
+	for i in 40:
+		var p := Vector3(rng.randf_range(20.0, 76.0), 0, rng.randf_range(12.0, 54.0))
+		if _frei(p.x, p.z):
+			return p
+	return Vector3(48.0, 0, 38.0)
 
 func _gegner_bewegen(dt: float) -> void:
 	for g in gegner:
@@ -489,7 +679,13 @@ func _gegner_bewegen(dt: float) -> void:
 				_anim(g, g["ruhe"])
 			else:
 				var r := d / l
-				w.position += r * minf(float(g["tempo"]) * dt, l)
+				var schritt := r * minf(float(g["tempo"]) * dt, l)
+				if not _frei(w.position.x + schritt.x + r.x * 0.3, w.position.z + schritt.z + r.z * 0.3):
+					g["laeuft"] = false
+					g["pause"] = rng.randf_range(0.3, 1.5)
+					_anim(g, g["ruhe"])
+					continue
+				w.position += schritt
 				w.position.y = _h(w.position.x, w.position.z)
 				w.rotation.y = lerp_angle(w.rotation.y, atan2(r.x, r.z), minf(1.0, dt * 8.0))
 		else:
@@ -497,10 +693,13 @@ func _gegner_bewegen(dt: float) -> void:
 			if g["pause"] <= 0.0:
 				var ziel := w.position + Vector3(rng.randf_range(-9, 9), 0, rng.randf_range(-9, 9))
 				ziel.x = clampf(ziel.x, 18.0, 78.0)
-				ziel.z = clampf(ziel.z, 10.0, 56.0)
-				g["ziel"] = ziel
-				g["laeuft"] = true
-				_anim(g, g["lauf"])
+				ziel.z = clampf(ziel.z, 12.0, 54.0)
+				if _frei(ziel.x, ziel.z):
+					g["ziel"] = ziel
+					g["laeuft"] = true
+					_anim(g, g["lauf"])
+				else:
+					g["pause"] = 0.3
 
 func _held_bewegen(dt: float) -> void:
 	var w: Node3D = held["wurzel"]
@@ -508,10 +707,17 @@ func _held_bewegen(dt: float) -> void:
 		var d: Vector3 = held["ziel"] - w.position
 		d.y = 0
 		var l := d.length()
-		if l < 0.15:
-			held["hat_ziel"] = false
-			marker.visible = false
-			_anim(held, held["ruhe"])
+		if l < 0.12:
+			var weg: Array = held.get("weg", [])
+			if weg.size() > 1:
+				weg.pop_front()
+				held["weg"] = weg
+				held["ziel"] = weg[0]
+			else:
+				held["hat_ziel"] = false
+				held["weg"] = []
+				marker.visible = false
+				_anim(held, held["ruhe"])
 		else:
 			var r := d / l
 			w.position += r * minf(float(held["tempo"]) * dt, l)
@@ -551,9 +757,14 @@ func _ziel_setzen(pos: Vector2) -> void:
 		p = o + n * t2
 	p.x = clampf(p.x, 1.0, float(welt["b"]) - 1.0)
 	p.z = clampf(p.z, 1.0, float(welt["h"]) - 1.0)
-	held["ziel"] = p
+	var weg := _weg_suchen(held["wurzel"].position, p)
+	if weg.is_empty():
+		return
+	held["weg"] = weg
+	held["ziel"] = weg[0]
 	held["hat_ziel"] = true
-	marker.position = Vector3(p.x, _h(p.x, p.z) + 0.05, p.z)
+	var e: Vector3 = weg[weg.size() - 1]
+	marker.position = Vector3(e.x, _h(e.x, e.z) + 0.05, e.z)
 	marker.visible = true
 
 func _unhandled_input(ev: InputEvent) -> void:
@@ -707,11 +918,26 @@ func _oberflaeche_bauen() -> void:
 	schatten_knopf.text = "Schatten: " + ("an" if schatten_an else "aus")
 
 var _mess := 0
+func _daecher_pruefen() -> void:
+	# Dach ausblenden, solange der Held im Raum steht (wie im Live-Client)
+	var hp: Vector3 = held["wurzel"].position
+	var p2 := Vector2(hp.x, hp.z)
+	var drin := {}
+	for r in raeume:
+		if (r["rect"] as Rect2).grow(0.15).has_point(p2):
+			drin[r["dach"]] = true
+	for r in raeume:
+		var dn = r["dach"]
+		if dn != null and is_instance_valid(dn):
+			dn.visible = not drin.has(dn)
+
 func _process(dt: float) -> void:
 	_mess += 1
 	if _mess == 40 and "messen" in OS.get_cmdline_user_args():
 		print("MESSUNG dc=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " tri=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 	_held_bewegen(dt)
+	_npcs_bewegen(dt)
+	_daecher_pruefen()
 	_gegner_bewegen(dt)
 	_kamera_setzen()
 	t_info -= dt

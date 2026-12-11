@@ -5,7 +5,7 @@ Aufruf: python3 kleinteile_klar.py <ziel>"""
 import json, os, sys
 import numpy as np
 from klar_bau import Netz, glb, lin, rng, wahl
-from bauten_klar import stab, WURZEL
+from bauten_klar import stab, WURZEL, W3D
 
 HOLZ, BALKEN = "#7a5634", "#4e321d"
 STEIN = ("#7d776e", "#8a847a", "#716b63", "#837b6f")
@@ -161,12 +161,12 @@ BAU = {"dorf_palisade_01": palisade, "dorf_palisade_02": palisade, "k_hecke": he
 if __name__ == "__main__":
     ziel = sys.argv[1] if len(sys.argv) > 1 else "kleinteile"
     os.makedirs(ziel, exist_ok=True)
-    idx = json.load(open(os.path.join(WURZEL, "echtzeit/welt3d/index.json")))
+    idx = json.load(open(os.path.join(W3D, "index.json")))
     T = idx["typen"]
     alle = []
     for cx in (200, 201, 202):
         for cy in (200, 201):
-            d = json.load(open(os.path.join(WURZEL, f"echtzeit/welt3d/{cx}_{cy}.json")))
+            d = json.load(open(os.path.join(W3D, f"{cx}_{cy}.json")))
             alle += [(T[t[0]]["id"], t) for t in d["dinge"]]
     reihen = [t for (i, t) in alle if i.startswith("dorf_palisade") or i.startswith("dorf_zaun")]
     plaetze, fertig = [], set()
@@ -174,7 +174,9 @@ if __name__ == "__main__":
         if tid not in BAU: continue
         x, y, dr = t[1], t[2], (t[6] if len(t) > 6 and t[6] else 0)
         ry = 0.0
-        if tid.startswith("dorf_palisade"):   # wie welt3d.ts: nach Nachbarn in einer Reihe ausrichten
+        if tid.startswith("dorf_palisade") and dr:     # wie reihe.ts (reiheDrehung): eine in den Daten gesetzte Drehung gilt allein
+            ry = -dr * np.pi / 180
+        elif tid.startswith("dorf_palisade"):          # sonst nach Nachbarn in einer Reihe ausrichten
             waag, senk = 99, 99
             for q in reihen:
                 ax, ay = abs(q[1] - x), abs(q[2] - y)
@@ -182,7 +184,7 @@ if __name__ == "__main__":
                 if ay < 0.3 and ax < 2.6: waag = min(waag, ax)
                 if ax < 0.3 and ay < 2.6: senk = min(senk, ay)
             if senk < waag: ry = np.pi / 2
-        ry -= dr * np.pi / 180
+        if not tid.startswith("dorf_palisade"): ry -= dr * np.pi / 180
         datei = "dorf_palisade_01" if tid.startswith("dorf_palisade") else tid
         plaetze.append({"id": datei, "x": round(x - 6400, 3), "y": round(y - 6400, 3), "s": t[3], "ry": round(float(ry), 4)})
         if datei not in fertig:

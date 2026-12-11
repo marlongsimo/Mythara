@@ -6,8 +6,9 @@ Ausgabe: <ziel>/<bauplan>.glb und <ziel>/bauten.json (Plätze in der Waldmark).
 Aufruf: python3 bauten_klar.py <ziel>"""
 import json, os, sys
 import numpy as np
-from klar_bau import Netz, glb, lin, rng, wahl
+from klar_bau import Netz, glb, glb2, lin, rng, wahl
 
+W3D = os.environ.get("WELT3D_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "daten", "welt3d"))
 WURZEL = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 WAND = {"bretter": "#8b6542", "blockbohlen": "#7b5535", "stein": "#8e8a80", "putz": "#d9cfb6", "fachwerk": "#ddd3b8", "quader": "#9b968c", "ziegel": "#9c5a42"}
 DECKUNG = {"ziegel": "#a2553a", "schindel": "#6f5c49", "stroh": "#b49a62", "schiefer": "#4c5462"}
@@ -162,7 +163,80 @@ def oeffnungen(plan, K, ki):
             m = f.get("x", 0); o["s"].append((m - f["b"] / 2, m + f["b"] / 2, f["z"], f["z"] + f["h"]))
     return o
 
-def koerper_bauen(N, L, plan, k, ki=0):
+INNEN = {"bretter": "#6e5236", "blockbohlen": "#68492f", "fachwerk": "#cfc2a2", "putz": "#cfc2a2", "stein": "#7d776e", "quader": "#85807a", "ziegel": "#7a5a48"}
+MOEBEL = {"tisch": (1.2, 0.75, 0.8, "#7a5232"), "bett": (1.0, 0.55, 2.0, "#a8443a"), "theke": (2.4, 1.0, 0.6, "#6a4527"), "fass": (0.6, 0.8, 0.6, "#7a5232"),
+          "amboss": (0.7, 0.7, 0.4, "#3c3c40"), "regal": (1.2, 1.8, 0.4, "#6a4527"), "ofen": (1.0, 1.3, 1.0, "#6c655e"), "altar": (1.4, 1.0, 0.7, "#bdb5a5"),
+          "bank": (1.5, 0.45, 0.4, "#7a5232"), "kessel": (0.7, 0.6, 0.7, "#34332f"), "heu": (1.2, 0.8, 1.0, "#c9a85a"), "saecke": (0.9, 0.6, 0.6, "#c2ae86"),
+          "muehlstein": (1.2, 0.5, 1.2, "#8e8a80"), "frisierstuhl": (0.7, 0.55, 0.7, "#74428c")}
+
+def innenraum(N, plan, k, loch, art, h):
+    """hohler Raum: Innenwände (mit Türen- und Fensteröffnungen) und ein Boden; die Außenwand davor bleibt wie sie ist"""
+    x0, x1, zs, zn = k["x"], k["x"] + k["b"], -k["d"], -k["d"] - k["t"]
+    farbe = INNEN.get(art, "#6e5236"); alt = N.art
+    N.art = CODE.get(art, 0.1)
+    for seite in "snow":
+        W = Wand(N, k, seite, loch.get(seite, []))
+        vs = sorted({0.0, h} | {min(max(c, 0.0), h) for (_, _, c, d) in W.loecher for c in (c, d)})
+        for i in range(len(vs) - 1):
+            va, vb = vs[i], vs[i + 1]
+            if vb - va < 0.01: continue
+            for (a0, a1) in W.frei(W.u0, W.u1, va, vb):
+                W.box(a0, a1, va, vb, -0.2, -0.06, dunkler(variiert(farbe, 0.05), 0.96 if seite in "ow" else 1.0), 0.0, ganz=True)
+    # Boden: Dielen oder Steinplatten
+    stein = plan.get("innen", {}).get("boden") == "stein"
+    N.art = 0.3 if stein else 0.1
+    t = zn + 0.14
+    while t < zs - 0.14:
+        w_ = min(0.3 if not stein else 0.6, zs - 0.14 - t)
+        N.box(x0 + 0.14, x1 - 0.14, 0.0, 0.05, t, t + w_ + 0.002, variiert("#8a857c" if stein else "#86603c", 0.1), 0.0, "o")
+        t += w_
+    N.box(x0 + 0.14, x1 - 0.14, -0.1, 0.045, zn + 0.14, zs - 0.14, "#3a2c20", 0.0, "o")
+    N.art = alt
+
+def moebel_bauen(N, L, plan):
+    """Möbel aus innen.moebel (x Mitte, d Tiefe nach Norden) im Stil „Klar“: einfache Formen, Farbe je Teil"""
+    N.art = 0.1
+    for m in plan.get("innen", {}).get("moebel", []):
+        art = m["art"]; x, z = m["x"], -m["d"]
+        if art in ("spiegel", "schalter", "tresor", "treppe", "treppe_oben"):
+            b_, h_, t_, c_ = {"spiegel": (1.0, 1.95, 0.14, "#c49c46"), "schalter": (1.6, 1.0, 0.5, "#7a5232"), "tresor": (1.1, 1.2, 0.8, "#34363c"), "treppe": (1.1, 1.4, 2.4, "#7a5232"), "treppe_oben": (1.2, 0.05, 2.4, "#181210")}[art]
+        else:
+            b_, h_, t_, c_ = MOEBEL.get(art, (0.8, 0.8, 0.8, "#7a5232"))
+        c_ = variiert(c_, 0.06)
+        if art == "tisch":
+            N.fasenbox(x - b_ / 2, x + b_ / 2, h_ - 0.07, h_, z - t_ / 2, z + t_ / 2, c_, 0.03, 0.015)
+            for dx in (-1, 1):
+                for dz in (-1, 1):
+                    N.fasenbox(x + dx * (b_ / 2 - 0.08) - 0.04, x + dx * (b_ / 2 - 0.08) + 0.04, 0.05, h_ - 0.07, z + dz * (t_ / 2 - 0.08) - 0.04, z + dz * (t_ / 2 - 0.08) + 0.04, c_, 0.04, 0.01)
+        elif art == "bett":
+            N.fasenbox(x - b_ / 2, x + b_ / 2, 0.05, 0.3, z - t_ / 2, z + t_ / 2, "#6a4527", 0.04, 0.02)
+            N.box(x - b_ / 2 + 0.06, x + b_ / 2 - 0.06, 0.3, 0.46, z - t_ / 2 + 0.06, z + t_ / 2 - 0.06, c_, 0.04, "osnwe")
+            N.box(x - 0.3, x + 0.3, 0.46, 0.55, z - t_ / 2 + 0.08, z - t_ / 2 + 0.4, "#e8dcc0", 0.03, "osnwe")
+        elif art == "regal":
+            N.box(x - b_ / 2, x + b_ / 2, 0.05, h_, z - t_ / 2, z + t_ / 2, c_, 0.03, "osnwe")
+            for i in range(4):
+                yy = 0.35 + i * 0.4
+                N.box(x - b_ / 2 + 0.03, x + b_ / 2 - 0.03, yy, yy + 0.04, z - t_ / 2 - 0.01, z + t_ / 2 + 0.01, "#4e321d", 0.02)
+                for j in range(5):
+                    N.box(x - b_ / 2 + 0.1 + j * 0.22, x - b_ / 2 + 0.2 + j * 0.22, yy + 0.04, yy + 0.04 + rng.uniform(0.18, 0.3), z - 0.1, z + 0.1, wahl("#8a3a2a", "#3a5a7a", "#6a5a2a", "#4a6a3a"), 0.08)
+        elif art == "fass":
+            from kleinteile_klar import fass as _fass
+            N.art = 0.1; _fass(N, x, z, 0.3, 0.8)
+        elif art == "theke":
+            N.box(x - b_ / 2, x + b_ / 2, 0.05, 0.92, z - t_ / 2, z + t_ / 2, c_, 0.04, "osnwe")
+            N.fasenbox(x - b_ / 2 - 0.05, x + b_ / 2 + 0.05, 0.92, 1.0, z - t_ / 2 - 0.06, z + t_ / 2 + 0.06, "#8a6440", 0.03, 0.015)
+        elif art in ("ofen", "amboss", "altar", "muehlstein", "kessel"):
+            N.art = 0.3
+            N.fasenbox(x - b_ / 2, x + b_ / 2, 0.05, h_, z - t_ / 2, z + t_ / 2, c_, 0.05, 0.03)
+            if art == "ofen":
+                L.box(x - 0.3, x + 0.3, 0.35, 0.7, z + t_ / 2 - 0.02, z + t_ / 2 + 0.03, "#ff8a30", 0.0, "s")
+            N.art = 0.1
+        elif art == "heu":
+            N.art = 0.85; N.box(x - b_ / 2, x + b_ / 2, 0.05, h_, z - t_ / 2, z + t_ / 2, variiert(c_, 0.1), 0.0, "osnwe"); N.art = 0.1
+        else:
+            N.fasenbox(x - b_ / 2, x + b_ / 2, 0.05, h_, z - t_ / 2, z + t_ / 2, c_, 0.05, 0.02)
+
+def koerper_bauen(N, L, DN, plan, k, ki=0):
     art = k.get("wand", "bretter")
     loch = oeffnungen(plan, plan["koerper"], ki)
     x0, x1, zs, zn, h = k["x"], k["x"] + k["b"], -k["d"], -k["d"] - k["t"], k["h"]
@@ -171,7 +245,10 @@ def koerper_bauen(N, L, plan, k, ki=0):
     top = h + H
     kern = {"stein": "#5a554e", "quader": "#5a554e", "ziegel": "#5a3a2c", "putz": "#cfc5ad", "fachwerk": "#d5cbb0"}.get(art, DUNKEL)
     N.art = CODE.get(art, 0.0)
-    N.box(x0 + 0.16, x1 - 0.16, 0.0, h, zn + 0.16, zs - 0.16, kern, 0.0)   # Kern zurückgesetzt: Laibungen haben Tiefe
+    if k.get("betretbar"):
+        innenraum(N, plan, k, loch, art, h)
+    else:
+        N.box(x0 + 0.16, x1 - 0.16, 0.0, h, zn + 0.16, zs - 0.16, kern, 0.0)   # Kern zurückgesetzt: Laibungen haben Tiefe
     N.art = 0.3
     # Sockel aus Steinen
     hs = 0.35 if (k.get("sockel") or art in ("stein", "quader")) else 0.3
@@ -231,13 +308,14 @@ def koerper_bauen(N, L, plan, k, ki=0):
                 for u in (W.u0, W.u1):
                     W.fase(u - (0.0 if u == W.u0 else l), u + (l if u == W.u0 else 0.0), v + 0.02, v + 0.28, -0.02, 0.09, dunkler(variiert("#a39d92", 0.06), W.ao(v)), 0.03, 0.02)
                 v += 0.3; i += 1
-    # Giebel und Dach
+    # Giebel und Dach (eigenes Netz: blendet sich aus, wenn man das Haus betritt)
+    DN.art = CODE.get(art, 0.0)
     xm, zm = (x0 + x1) / 2, (zs + zn) / 2
     ex0, ex1, ezs, ezn = x0 - ue, x1 + ue, zs + ue, zn - ue
     dfarbe = hexf(D["farbe"]) if D.get("farbe") else DECKUNG.get(D.get("deckung", "schindel"), DECKUNG["schindel"])
     deck = D.get("deckung", "schindel")
     def giebel(seite, f):
-        W = Wand(N, k, seite)
+        W = Wand(DN, k, seite)
         if art in ("putz", "fachwerk"):
             pts = [W.punkt(W.u0, h, 0.0), W.punkt(W.u1, h, 0.0)]
             # Dreieck in Putzfarbe, mit Balken
@@ -289,22 +367,22 @@ def koerper_bauen(N, L, plan, k, ki=0):
         grate = [(sw, a if lang else b), (nw, a), (se, b), (ne, b if lang else a)]
         ortgang = []
     else:   # flach
-        N.box(ex0, ex1, h, h + 0.25, ezn, ezs, dfarbe, 0.04)
+        DN.box(ex0, ex1, h, h + 0.25, ezn, ezs, dfarbe, 0.04)
         return
     for (A, B_, C, D_) in flaechen:
-        dach_flaeche(N, A, B_, C, D_, deck, dfarbe)
-    N.art = 0.1
+        dach_flaeche(DN, A, B_, C, D_, deck, dfarbe)
+    DN.art = 0.1
     for (p, q) in first:   # First mit leichtem Durchhang
         p, q = np.array(p) + [0, 0.08, 0], np.array(q) + [0, 0.08, 0]
         L_ = np.linalg.norm(q - p); sag = min(0.06, 0.008 * L_)
         for i_ in range(6):
             t0, t1 = i_ / 6, (i_ + 1) / 6
             a_ = p + (q - p) * t0 - [0, sag * 4 * t0 * (1 - t0), 0]; b_ = p + (q - p) * t1 - [0, sag * 4 * t1 * (1 - t1), 0]
-            stab(N, a_, b_, 0.22, variiert("#4a3528" if deck != "stroh" else "#8a7040", 0.06))
+            stab(DN, a_, b_, 0.22, variiert("#4a3528" if deck != "stroh" else "#8a7040", 0.06))
     for (p, q) in grate:
-        stab(N, np.array(p) + [0, 0.08, 0], np.array(q) + [0, 0.08, 0], 0.16, "#4a3528" if deck != "stroh" else "#9a7d48")
+        stab(DN, np.array(p) + [0, 0.08, 0], np.array(q) + [0, 0.08, 0], 0.16, "#4a3528" if deck != "stroh" else "#9a7d48")
     for (p, q) in ortgang:
-        stab(N, np.array(p) + [0, 0.06, 0], np.array(q) + [0, 0.06, 0], 0.14, "#5a3c24")
+        stab(DN, np.array(p) + [0, 0.06, 0], np.array(q) + [0, 0.06, 0], 0.14, "#5a3c24")
     # Sparrenköpfe unter der Traufe (Sattel-/Pultdach)
     if form in ("sattel", "pult"):
         laengs = D.get("first", "x") == "x" or form == "pult"
@@ -316,13 +394,13 @@ def koerper_bauen(N, L, plan, k, ki=0):
                 u = u_a + (u_b - u_a) * i_ / n_s
                 ya = h + AUF - 0.12
                 if laengs:
-                    N.fasenbox(u - 0.06, u + 0.06, ya - 0.14, ya, min(wand, aussen - sg * 0.05), max(wand, aussen - sg * 0.05), "#5a3d26", 0.06, 0.015)
+                    DN.fasenbox(u - 0.06, u + 0.06, ya - 0.14, ya, min(wand, aussen - sg * 0.05), max(wand, aussen - sg * 0.05), "#5a3d26", 0.06, 0.015)
                 else:
-                    N.fasenbox(min(wand, aussen - sg * 0.05), max(wand, aussen - sg * 0.05), ya - 0.14, ya, u - 0.06, u + 0.06, "#5a3d26", 0.06, 0.015)
+                    DN.fasenbox(min(wand, aussen - sg * 0.05), max(wand, aussen - sg * 0.05), ya - 0.14, ya, u - 0.06, u + 0.06, "#5a3d26", 0.06, 0.015)
     # Traufbrett unter der vorderen und hinteren Kante
     for (A, B_, C, D_) in flaechen:
         if np.allclose(C, D_): continue
-        stab(N, np.array(A) - [0, 0.1, 0], np.array(B_) - [0, 0.1, 0], 0.14, "#5a3c24")
+        stab(DN, np.array(A) - [0, 0.1, 0], np.array(B_) - [0, 0.1, 0], 0.14, "#5a3c24")
 
 def dach_flaeche(N, A, B, C, D, deck, farbe):
     """Dachfläche (Traufe A->B, oben D..C; Dreieck, wenn C == D) aus Ziegeln/Schindeln/Strohlagen"""
@@ -395,6 +473,7 @@ def tuer(N, L, k, t):
     art = t.get("art", "einfach")
     laibung(W, a, b, 0.0, hh)
     fl = [(a + 0.03, b - 0.03)] if art == "einfach" else [(a + 0.03, (a + b) / 2 - 0.01), ((a + b) / 2 + 0.01, b - 0.03)]
+    if k.get("betretbar"): fl = []      # begehbare Häuser: Tür steht offen (Durchgang frei)
     for (fa, fb) in fl:
         n = max(2, int(round((fb - fa) / 0.22)))
         for i in range(n):
@@ -405,7 +484,7 @@ def tuer(N, L, k, t):
         if art == "tor":
             stab(N, W.punkt(fa + 0.08, hh * 0.3, -0.06), W.punkt(fb - 0.08, hh * 0.68, -0.06), 0.08, "#5a3a20")
     gx = b - 0.2 if art == "einfach" else (a + b) / 2 - 0.12
-    W.box(gx, gx + 0.06, hh * 0.47, hh * 0.53, -0.08, -0.03, "#3a3632", 0.0)
+    if not k.get("betretbar"): W.box(gx, gx + 0.06, hh * 0.47, hh * 0.53, -0.08, -0.03, "#3a3632", 0.0)
     N.art = 0.3
     W.fase(a - 0.3, b + 0.3, 0.0, 0.18, 0.0, 0.5, "#8a847a", 0.04, 0.03)      # Stufe
     N.art = 0.1
@@ -532,10 +611,10 @@ def zubehoer(N, L, plan, K, z):
         Wand(L, k, "s").box((x0 + x1) / 2 - 0.4, (x0 + x1) / 2 + 0.4, 0.5, 0.9, -0.6, -0.3, "#ff8a30", 0.0)
 
 def bauen(plan):
-    N, L = Netz(), Netz(1.0)
+    N, L, DN = Netz(), Netz(1.0), Netz()
     K = plan["koerper"]
     for ki, k in enumerate(K):
-        koerper_bauen(N, L, plan, k, ki)
+        koerper_bauen(N, L, DN, plan, k, ki)
     for t in plan.get("tueren", []):
         ki = 0 if "koerper" not in t else next((i for i, k in enumerate(K) if k.get("id") == t["koerper"]), 0)
         tuer(N, L, K[ki], t)
@@ -543,22 +622,25 @@ def bauen(plan):
         fenster(N, L, plan, K, f)
     for z in plan.get("zubehoer", []):
         zubehoer(N, L, plan, K, z)
-    return [N, L]
+    moebel_bauen(N, L, plan)
+    raeume = [[k["x"], k["x"] + k["b"], -k["d"] - k["t"], -k["d"]] for k in K if k.get("betretbar")]
+    return [("huelle", [N, L]), ("dach", [DN])], raeume
 
 if __name__ == "__main__":
     ziel = sys.argv[1] if len(sys.argv) > 1 else "bauten"
     os.makedirs(ziel, exist_ok=True)
-    idx = json.load(open(os.path.join(WURZEL, "echtzeit/welt3d/index.json")))
+    idx = json.load(open(os.path.join(W3D, "index.json")))
     T, B = idx["typen"], idx["bauplaene"]
-    plaetze, fertig = [], set()
+    plaetze, fertig = [], set(); RAEUME = {}
     for cx in (200, 201, 202):
         for cy in (200, 201):
-            d = json.load(open(os.path.join(WURZEL, f"echtzeit/welt3d/{cx}_{cy}.json")))
+            d = json.load(open(os.path.join(W3D, f"{cx}_{cy}.json")))
             for t in d["dinge"]:
                 tid = T[t[0]]["id"]
                 if tid not in B: continue
                 plaetze.append({"id": tid, "x": round(t[1] - 6400, 3), "y": round(t[2] - 6400, 3), "s": t[3], "dreh": (t[6] if len(t) > 6 and t[6] else 0)})
                 if tid not in fertig:
-                    glb(os.path.join(ziel, tid + ".glb"), bauen(B[tid])); fertig.add(tid)
+                    knoten, raeume = bauen(B[tid]); glb2(os.path.join(ziel, tid + ".glb"), knoten); fertig.add(tid); RAEUME[tid] = raeume
+    for pl in plaetze: pl["raeume"] = RAEUME.get(pl["id"], [])
     json.dump(plaetze, open(os.path.join(ziel, "bauten.json"), "w"), indent=1)
     print(len(plaetze), "Gebäude,", len(fertig), "Baupläne")

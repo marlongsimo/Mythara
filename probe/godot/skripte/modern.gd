@@ -89,6 +89,10 @@ func bauen(haupt: Node3D, u: Dictionary, hoehe: Callable) -> void:
 	var ge: Array = u["geh"]
 	var x0 := float(u["x0"])
 	var z0 := float(u["z0"])
+	var innen: Array = []   # Innenräume der begehbaren Häuser: dort wächst kein Gras
+	for pl in JSON.parse_string(FileAccess.get_file_as_string("res://haus/bauten/bauten.json")):
+		for r in pl.get("raeume", []):
+			innen.append(Rect2(float(pl["x"]) + float(r[0]) - 0.3, float(pl["y"]) + float(r[2]) - 0.3, float(r[1]) - float(r[0]) + 0.6, float(r[3]) - float(r[2]) + 0.6))
 	for fz in int(u["h"]):
 		var zeile: String = bo[fz]
 		var gz: String = ge[fz]
@@ -103,6 +107,13 @@ func bauen(haupt: Node3D, u: Dictionary, hoehe: Callable) -> void:
 				dichte = 1.3
 			elif c == "f":
 				dichte = 0.45
+			var mitte := Vector2(x0 + fx + 0.5, z0 + fz + 0.5)
+			var drin := false
+			for rr in innen:
+				if (rr as Rect2).has_point(mitte):
+					drin = true
+			if drin:
+				continue
 			var n := int(dichte) + (1 if rng.randf() < dichte - int(dichte) else 0)
 			for k in n:
 				var x := x0 + fx + rng.randf()

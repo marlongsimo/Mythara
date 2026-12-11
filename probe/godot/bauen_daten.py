@@ -3,8 +3,9 @@
 Liest nur, ändert nichts an realtime/, img/ oder echtzeit/."""
 import json, os, shutil, sys
 WURZEL = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+WELT3D = os.environ.get("WELT3D_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "daten", "welt3d"))   # gebackene 3D-Welt (node werkzeug/welt/drei.mjs), Kopie in daten/welt3d
 P = lambda *a: os.path.join(WURZEL, *a)
-idx = json.load(open(P("echtzeit/welt3d/index.json")))
+idx = json.load(open(os.path.join(WELT3D, "index.json")))
 typen = {t["id"]: t for t in idx["typen"]}
 plaene = idx["bauplaene"]
 objekte = json.load(open(P("realtime/welt/regionen/waldmark/objekte.json")))
@@ -33,7 +34,7 @@ hoehe = [[0.0]*(welt["b"]+1) for _ in range(welt["h"]+1)]
 dinge = []
 for cx in (200, 201, 202):
     for cy in (200, 201):
-        d = json.load(open(P(f"echtzeit/welt3d/{cx}_{cy}.json")))
+        d = json.load(open(os.path.join(WELT3D, f"{cx}_{cy}.json")))
         for ly in range(C+1):
             for lx in range(C+1):
                 gx, gy = (cx-200)*C+lx, (cy-200)*C+ly
@@ -57,6 +58,7 @@ for t in dinge:
 os.makedirs("daten", exist_ok=True)
 json.dump(welt, open("daten/welt.json", "w"), separators=(",", ":"))
 # Modelle kopieren (Quelle bleibt unberührt)
+NPC3D = ["npc.nia", "npc.buergermeister_waldmark", "npc.marktfrau", "npc.alter_bauer", "npc.junger_knecht", "npc.fischer", "stadtwache3d"]   # 3D-Bewohner der Waldmark (welt3d/npc3d.ts)
 FIG = ["held4mann.mobil", "bandit_baukasten3d.mobil", "wildschwein3d.mobil", "mooshocker3d.mobil", "waldgolem3d.mobil", "fuchs3d.mobil", "wegelagerer_knueppel3d.mobil", "wegelagerer_schleuder3d.mobil"]
 TEILE = ["waffe.schwert.ritter.mobil", "schild.rund.mobil"]   # Startwaffe „schwert“ (shared/aussehen.ts STARTWAFFEN)
 for g in sorted(modelle):
@@ -64,6 +66,27 @@ for g in sorted(modelle):
     shutil.copy(P(g), ziel)
 for f in FIG:
     os.makedirs("modelle/figuren", exist_ok=True); shutil.copy(P("img/figuren-echt3d", f + ".glb"), "modelle/figuren/" + f.replace(".mobil", "") + ".glb")
+for f in NPC3D:
+    shutil.copy(P("img/figuren-echt3d", f + ".mobil.glb"), "modelle/figuren/" + f.replace(".", "_") + ".glb")
+# Bildfiguren (Streifen aus 8 Einzelbildern, wie im Live-Client) und Laufwege der Bewohner
+os.makedirs("modelle/figuren/npc", exist_ok=True)
+sprites = []
+for fg in spiel["figuren"]:
+    if fg["figur"] == "wache":
+        continue
+    shutil.copy(P("img/echtzeit", fg["figur"] + ".webp"), "modelle/figuren/npc/" + fg["figur"] + ".webp")
+    sprites.append({"figur": fg["figur"], "x": fg["x"], "y": fg["y"], "links": bool(fg.get("links"))})
+wache = next(fg for fg in spiel["figuren"] if fg["figur"] == "wache")
+# Rechtecke (x0, z0, x1, z1 einschließlich, Weltfelder minus 6400) aus welt3d/npc3d.ts WANDERER
+WANDERER = [
+    {"datei": "npc_nia", "drinnen": [57, 25, 60, 27], "draussen": [56, 29, 61, 30]},
+    {"datei": "npc_buergermeister_waldmark", "drinnen": [35, 21, 42, 26], "draussen": None},
+    {"datei": "npc_marktfrau", "drinnen": [42, 28, 55, 37], "draussen": None},
+    {"datei": "npc_alter_bauer", "drinnen": [42, 28, 55, 37], "draussen": None},
+    {"datei": "npc_junger_knecht", "drinnen": [42, 28, 55, 37], "draussen": None},
+    {"datei": "npc_fischer", "drinnen": [42, 28, 55, 37], "draussen": None},
+]
+json.dump({"sprites": sprites, "wache": {"x": wache["x"], "y": wache["y"], "links": bool(wache.get("links"))}, "wanderer": WANDERER}, open("daten/npcs.json", "w"), indent=1)
 for f in TEILE:
     os.makedirs("modelle/figuren/held4mann_teile", exist_ok=True); shutil.copy(P("img/figuren-echt3d/held4mann.teile", f + ".glb"), "modelle/figuren/held4mann_teile/" + f.replace(".mobil", "") + ".glb")
 print("OK", welt["b"], "x", welt["h"], "glb:", {k: len(v["items"]) for k, v in welt["glb"].items()}, "props:", {k: len(v["items"]) for k, v in welt["props"].items()}, "gebaeude:", len(welt["gebaeude"]))

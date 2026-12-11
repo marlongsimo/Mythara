@@ -1,0 +1,118 @@
+{
+ "sprites": [
+  {
+   "figur": "schmied",
+   "x": 61.5,
+   "y": 31.4,
+   "links": false
+  },
+  {
+   "figur": "harm",
+   "x": 71.6,
+   "y": 31.3,
+   "links": true
+  },
+  {
+   "figur": "kraemer",
+   "x": 39.2,
+   "y": 39.9,
+   "links": false
+  },
+  {
+   "figur": "kraeuterfrau",
+   "x": 43.6,
+   "y": 42.9,
+   "links": false
+  },
+  {
+   "figur": "ausrufer",
+   "x": 52.6,
+   "y": 35.2,
+   "links": true
+  },
+  {
+   "figur": "junge",
+   "x": 44.2,
+   "y": 29.4,
+   "links": false
+  },
+  {
+   "figur": "wanderer",
+   "x": 33.2,
+   "y": 31.4,
+   "links": false
+  }
+ ],
+ "wache": {
+  "x": 50.8,
+  "y": 58.6,
+  "links": true
+ },
+ "wanderer": [
+  {
+   "datei": "npc_nia",
+   "drinnen": [
+    57,
+    25,
+    60,
+    27
+   ],
+   "draussen": [
+    56,
+    29,
+    61,
+    30
+   ]
+  },
+  {
+   "datei": "npc_buergermeister_waldmark",
+   "drinnen": [
+    35,
+    21,
+    42,
+    26
+   ],
+   "draussen": null
+  },
+  {
+   "datei": "npc_marktfrau",
+   "drinnen": [
+    42,
+    28,
+    55,
+    37
+   ],
+   "draussen": null
+  },
+  {
+   "datei": "npc_alter_bauer",
+   "drinnen": [
+    42,
+    28,
+    55,
+    37
+   ],
+   "draussen": null
+  },
+  {
+   "datei": "npc_junger_knecht",
+   "drinnen": [
+    42,
+    28,
+    55,
+    37
+   ],
+   "draussen": null
+  },
+  {
+   "datei": "npc_fischer",
+   "drinnen": [
+    42,
+    28,
+    55,
+    37
+   ],
+   "draussen": null
+  }
+ ]
+}

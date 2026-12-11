@@ -20,7 +20,7 @@ geh = [["#"] * B for _ in range(H)]
 hoehe = np.zeros((H + 1, B + 1), np.float32)
 for i, cx in enumerate(CX):
     for k, cy in enumerate(CY):
-        d = json.load(open(os.path.join(WURZEL, f"echtzeit/welt3d/{cx}_{cy}.json")))
+        d = json.load(open(os.path.join(os.environ.get("WELT3D_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "daten", "welt3d")), f"{cx}_{cy}.json")))
         for ly in range(C):
             for lx in range(C):
                 boden[k * C + ly][i * C + lx] = d["boden"][ly + 1][lx + 1]
@@ -28,6 +28,22 @@ for i, cx in enumerate(CX):
         for ly in range(C + 1):
             for lx in range(C + 1):
                 hoehe[k * C + ly, i * C + lx] = d["hoehe"][(ly + 1) * (C + 3) + lx + 1] / 100
+
+# Palisaden sperren (das gebackene Gehraster kennt den neuen Ring noch nicht): Kollisionsrechteck 2 x 0,8 um den Fuß
+_kt = os.path.join(os.path.dirname(os.path.abspath(__file__)), "haus", "kleinteile", "kleinteile.json")
+if os.path.exists(_kt):
+    for k in json.load(open(_kt)):
+        if not k["id"].startswith("dorf_palisade"):
+            continue
+        gx, gz = k["x"] - X0, k["y"] - Z0
+        if abs(abs(k.get("ry", 0.0)) - 1.5708) < 0.1:      # quer gedreht
+            r = (gx - 0.75, gz - 1.0, gx + 0.05, gz + 1.0)
+        else:
+            r = (gx - 1.0, gz - 0.75, gx + 1.0, gz + 0.05)
+        for yy in range(int(np.floor(r[1])), int(np.ceil(r[3]))):
+            for xx in range(int(np.floor(r[0])), int(np.ceil(r[2]))):
+                if 0 <= xx < B and 0 <= yy < H and min(r[2], xx + 1) - max(r[0], xx) > 0.15 and min(r[3], yy + 1) - max(r[1], yy) > 0.15:
+                    geh[yy][xx] = "#"
 
 # ── Palette (klar und kräftig: satter, wärmer, mit eigener Struktur je Art) ──
 PAL = {".": (76, 114, 49), ",": (83, 119, 51), "v": (75, 106, 49), "f": (58, 85, 38), "e": (139, 106, 68), "a": (112, 80, 48),
