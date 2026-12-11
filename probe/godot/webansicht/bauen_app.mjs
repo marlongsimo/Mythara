@@ -33,12 +33,14 @@ baum(join(quelle, "welt"), join(aus, "echtzeit/welt"));      /* Weltdaten der Sp
 baum(join(quelle, "musik"), join(aus, "echtzeit/musik"));
 baum(join(repo, "fonts"), join(aus, "fonts"), (f) => f.endsWith(".woff2"));
 baum(join(repo, "vendor"), join(aus, "vendor"));
+baum(join(repo, "UI"), join(aus, "UI"));                                              /* gemeinsames Aussehen (mythara-ui.css), von held.html u. a. */
+for (const h of ["held.mann", "held.frau"]) baum(join(repo, "img/figuren-fabrik", h), join(aus, "img/figuren-fabrik", h), (f) => !f.endsWith(".glb")); /* Heldeneditor: 2D-Ebenen */
 if (existsSync(join(repo, "verbindung.js"))) kopie(join(repo, "verbindung.js"), join(aus, "verbindung.js"));
 
 /* 2D-Bilder: was Seiten, CSS und Skripte nennen (mit und ohne „../“), dazu Ordner mit zusammengesetzten Pfaden. Keine 3D-Modelle. */
 const noetig = new Set();
 for (const m of texte.matchAll(/(?:\.\.\/)?((?:img)\/[A-Za-z0-9_\-./]+\.(?:webp|png|jpg|jpeg|svg|gif))/g)) noetig.add(m[1]);
-for (const o of ["img/echtzeit/leiste", "img/echtzeit/leiste-frei", "img/echtzeit/skills", "img/karte/symbole", "img/app", "img/mythara"]) baum(join(repo, o), join(aus, o), (f) => !f.endsWith(".glb"));
+for (const o of ["img/echtzeit/leiste", "img/echtzeit/leiste-frei", "img/echtzeit/skills", "img/echtzeit/start", "img/karte/symbole", "img/app", "img/mythara"]) baum(join(repo, o), join(aus, o), (f) => !f.endsWith(".glb"));
 let n = 0, fehlt = 0;
 for (const p of noetig) { const q = join(repo, p); if (!existsSync(q) || !statSync(q).isFile()) { fehlt++; continue; } kopie(q, join(aus, p)); n++; }
 if (existsSync(join(repo, "img/favicon.png"))) kopie(join(repo, "img/favicon.png"), join(aus, "img/favicon.png"));
