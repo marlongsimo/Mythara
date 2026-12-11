@@ -77,7 +77,9 @@ import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { vorlage, gegnerModell } from "./held3d";
 import { WELTKAMPF } from "../../../shared/weltzonen";
 import { Welt3D } from "./motor";
-import { heldenFigur3D, FigurArt } from "./held3d";
+import { DreiDarsteller } from "./drei/darsteller3";
+import type { Figur, FigurArt } from "./darsteller";
+import type { Held } from "../../../shared/aussehen";
 import { WELT, weltDatei } from "../welt/welt";
 import { datenFetch } from "../daten";
 import { anschluss3D, schildText, WeltKern } from "../welt/anschluss";
@@ -147,10 +149,12 @@ export function tatZeigen(text: string, lv?: { text: string; farbe: string }): v
 /** so lange (ms) läuft der vom Server bewegte Held nach der letzten Bewegung weiter (Laufbewegung ohne Neustart bei kurzen Pausen) */
 const LAUF_HALTEN_MS = 120;
 export class Spielwelt3D implements WeltKern {
-  motor = new Welt3D(); index!: WeltIndex; raster = new WeltRaster(); daten = new Map<string, ChunkDaten | "holt">(); gueltig = new Set<string>();
+  /** Darsteller der Welt (welt3d/darsteller.ts): im Web three.js (DreiDarsteller), in der App Godot */ readonly d = new DreiDarsteller();
+  /** Übergang: der three-Motor des DreiDarstellers – Fach-Module ziehen schrittweise auf this.d um */ get motor(): Welt3D { return this.d.motor; }
+  index!: WeltIndex; raster = new WeltRaster(); daten = new Map<string, ChunkDaten | "holt">(); gueltig = new Set<string>();
   held = "schildwaechter"; ort = { x: 0, y: 0 }; rx = 0; ry = 0; laeuft = false; pfad: { x: number; y: number }[] = []; tasten: Record<string, boolean> = {};
   hier = ""; gesperrt = false; gemerkteStelle = false; /** Schild erhoben (Kampf, Torvald) */ schildHoch = false; /** wie eine Phaser-Szene: Ende melden (der Kampf räumt sich dann auf) */ events = { once: (_n: string, _f: () => void): void => {} }; nah: { text: string; tat: () => void } | null = null;
-  figur!: FigurArt; marke!: THREE.Mesh; schild = document.createElement("div"); private blende = document.createElement("div");
+  figur!: Figur; schild = document.createElement("div"); private blende = document.createElement("div");
   private stick: { id: number; x: number; y: number; t: number; weit: number; menue?: boolean } | null = null; private zugX = 0; private zugY = 0; private naechst = Infinity; private stillstand = 0; private gemerkt = 0; private vonTor: { x: number; y: number } | null = null;
 
   async start(behaelter: HTMLElement, fertig: () => void): Promise<void> {
@@ -165,10 +169,10 @@ export class Spielwelt3D implements WeltKern {
     await this.motor.start(behaelter, this.ort.x, this.ort.y); performance.mark("ez:motor");
     tippsStart(); filmmodusStart(); adminMenueStart(); /* #212: Menü erst nach Freigabe durch den Server (nur Admins) */
     bildzeitStarten(() => `${this.hier || "?"}/c${Math.floor(this.ort.x / C)}_${Math.floor(this.ort.y / C)}`, this.motor.r ? this.motor.r.getContext() : null, bildzeitSenden, () => !this.motor.ladeschirm); /* Bildzeiten messen (Statistik, Migration 056) */
-    const h = aktiverHeld(); this.figur = heldenFigur3D(this.motor.szene, MODUL[this.held] || "held.krieger", HOEHE, h ? { ...h, ich: true } : null, angelegteEbenen); /* eigener Held: 3D-Modell */
+    const h = aktiverHeld(); this.figur = this.d.figur("ich", this.heldArt(h), HOEHE); /* eigener Held: 3D-Modell */
     addEventListener("ez-held-neu", () => { const n = aktiverHeld(); if (!n) return; const alt = this.figur, w = alt.blickWinkel; /* #207 Nias Salon: neues Aussehen – die Figur tauschen, ohne neu zu laden */
-      this.figur = heldenFigur3D(this.motor.szene, MODUL[this.held] || "held.krieger", HOEHE, { ...n, ich: true }, angelegteEbenen); this.figur.blick(Math.cos(w), Math.sin(w)); alt.entfernen(this.motor.szene); });
-    this.marke = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.42, 20), new THREE.MeshBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0.85, depthWrite: false })); this.marke.rotation.x = -Math.PI / 2; this.marke.visible = false; this.motor.szene.add(this.marke);
+      this.figur = this.d.figur("ich", this.heldArt(n), HOEHE); this.figur.blick(Math.cos(w), Math.sin(w)); alt.entfernen(); });
+    this.d.markeWeg(); /* Laufmarke: der Darsteller (früher ein Ring in spielwelt.ts) */
     this.schild.className = "ez-name3d eigen"; this.motor.schilder.appendChild(this.schild);
     this.blende.id = "ez-blende3d"; document.body.appendChild(this.blende);
     { /* nach dem Drehen (hoch ↔ quer) die Seite auf null zurück und die 3D-Ansicht neu messen – iOS meldet die neue Größe verzögert */
@@ -201,7 +205,7 @@ export class Spielwelt3D implements WeltKern {
     (window as unknown as Record<string, unknown>).EZW = Object.assign((window as unknown as { EZW?: object }).EZW || {}, { szene: this, welt3d: this, ort: () => this.ort, raster: this.raster, gehe: (x: number, y: number) => this.gehe(x, y), npcOffen, /* Ladezeit 01.12., für Prüfungen */
       /* #67, für Prüfungen */ arbeit: { melden: arbeitMelden, von: arbeitVon, zeigt: (n: string) => { const z = anschluss3D.kampfArbeitZeigt(n); if (z) return z; const m = (this as unknown as { mit?: { figuren?: Map<number, { d: { n: string }; ar?: { zeigt: string } }> } }).mit; for (const f of (m && m.figuren ? m.figuren.values() : [])) if (f.d.n === n) return f.ar ? f.ar.zeigt : ""; return ""; } } });
     /* den Ladebildschirm erst wegnehmen, wenn der eigene Held samt Ausrüstung dasteht – sonst sieht man ihn ein paar Sekunden nicht und die Ausrüstung springt später dazu (höchstens 8 s warten) */
-    await new Promise<void>((ok) => { const t0 = performance.now(), pruefen = () => { const f = this.figur as { vollstaendig?: boolean; geladen: boolean };
+    await new Promise<void>((ok) => { const t0 = performance.now(), pruefen = () => { const f = this.figur as unknown as { vollstaendig?: boolean; geladen: boolean }; /* DreiFigur reicht den Ladestand durch */
       const konto = mitKonto(), ausruestungBekannt = konto === false || (konto === true && inventarVomServerDa()); /* mit Konto: erst wenn der Server das Inventar geschickt hat, steht fest, was angelegt ist */
       if (((f.vollstaendig ?? f.geladen) && ausruestungBekannt) || performance.now() - t0 > 8000) ok(); else setTimeout(pruefen, 50); }; pruefen(); });
     performance.mark("ez:figur");
@@ -347,7 +351,7 @@ export class Spielwelt3D implements WeltKern {
   gehe(x: number, y: number) { this.folgenEnde("selbst"); this.handelZiel = null; this.laufen(x, y); }
   /** Den Weg zu (x, y) suchen und loslaufen; true: es gibt einen Weg */
   private laufen(x: number, y: number): boolean { if (this.gesperrt) return false; const w = this.raster.weg(this.ort, { x, y }, RADIUS, 24, true); this.pfad = w; this.naechst = Infinity; this.stillstand = 0;
-    if (w.length) { const z = w[w.length - 1]; this.marke.position.set(z.x, this.motor.hoehe(z.x, z.y) + 0.06, z.y); this.marke.visible = true; } else this.marke.visible = false; return w.length > 0 || Math.hypot(x - this.ort.x, y - this.ort.y) < 1; }
+    if (w.length) { const z = w[w.length - 1]; this.d.marke(z.x, z.y); } else this.d.markeWeg(); return w.length > 0 || Math.hypot(x - this.ort.x, y - this.ort.y) < 1; }
   /* ───── Folgen (#54, shared/folgen.ts): einem anderen Spieler hinterherlaufen; endet bei eigener Eingabe, Kampf, Gebietswechsel oder Teleport des anderen ───── */
   private folge: { name: string; f: Folger; seit: number; weg: boolean } | null = null; private folgeEl: HTMLElement | null = null;
   /** Einem Spieler folgen (Name wie im Aktionsmenü) */
@@ -360,7 +364,7 @@ export class Spielwelt3D implements WeltKern {
   private handelZiel: { name: string; bis: number } | null = null;
   handeln(name: string) { const p = anschluss3D.spielerOrt(name); if (!p) { chatSystem(`${name} ist nicht hier.`); return; } this.folgenEnde(); this.handelZiel = { name, bis: performance.now() + 15000 }; this.handelSchritt(true); }
   private handelSchritt(start = false) { const H = this.handelZiel; if (!H) return; const p = anschluss3D.spielerOrt(H.name); if (!p || performance.now() > H.bis) { this.handelZiel = null; if (!p) chatSystem(`${H.name} ist nicht mehr hier.`); return; }
-    const d = Math.hypot(p.x - this.ort.x, p.y - this.ort.y); if (d <= 1.6) { this.handelZiel = null; this.pfad = []; this.marke.visible = false; if (hatGefragt(H.name)) handelAnfrageAnnehmen(H.name); else handelAnfragen(H.name); return; }
+    const d = Math.hypot(p.x - this.ort.x, p.y - this.ort.y); if (d <= 1.6) { this.handelZiel = null; this.pfad = []; this.d.markeWeg(); if (hatGefragt(H.name)) handelAnfrageAnnehmen(H.name); else handelAnfragen(H.name); return; }
     if (start || (!this.pfad.length && d > 1.6)) { const t = folgePunkt(this.ort, p, 1) || p; if (!this.laufen(t.x, t.y)) { this.handelZiel = null; chatSystem(`Kein Weg zu ${H.name}.`); } } }
   /** Wo steht dieser Spieler gerade (Weltfelder; Mitspieler oder Held im Kampfgebiet)? */
   spielerOrt(name: string): { x: number; y: number } | null { return anschluss3D.spielerOrt(name); }
@@ -372,7 +376,9 @@ export class Spielwelt3D implements WeltKern {
     if (kampfZuletzt() > F.seit) { this.folgenEnde("selbst"); return; } /* angegriffen oder selbst angegriffen */
     const t = F.f.schritt(dt, this.ort, anschluss3D.spielerOrt(F.name), F.weg); if (t.tun === "ende") { this.folgenEnde(t.grund); return; }
     if (t.tun === "gehen") F.weg = this.laufen(t.x, t.y); }
-  halt() { this.rx = 0; this.ry = 0; this.tasten = {}; this.pfad = []; if (this.marke) this.marke.visible = false; this.stickWeg(); }
+  /** Was die eigene Figur ist (Darsteller-Schnittstelle): Satz, Aussehen, Startwaffe, angelegte Teile (live aus dem Inventar) */
+  private heldArt(h: Held | null): FigurArt { return { art: "held", ich: true, typ: this.held, aussehen: h ? h.aussehen : null, waffe: h ? h.waffe : "", teile: angelegteEbenen(), quelle: angelegteEbenen } as FigurArt; }
+  halt() { this.rx = 0; this.ry = 0; this.tasten = {}; this.pfad = []; this.d.markeWeg(); this.stickWeg(); }
   teleportAbreise(): number { const f = this.figur as { teleport?: () => number }; return f.teleport ? f.teleport() : 0; }
   abblenden(ms: number, dann: () => void) { this.blende.style.transitionDuration = ms + "ms"; this.blende.classList.add("an"); setTimeout(dann, ms + 20); }
   private aufblenden(ms: number) { this.blende.style.transitionDuration = ms + "ms"; this.blende.classList.remove("an"); }
@@ -380,7 +386,7 @@ export class Spielwelt3D implements WeltKern {
   /* ───────────── für die gemeinsame Anbindung (anschluss.ts WeltKern) ───────────── */
   private beginn = performance.now();
   kampfNeu(region: string, wx: number, wy: number, gefallen: () => void, wartend: boolean) { return new WeltKampf3D(this, region, wx, wy, gefallen, wartend); }
-  mitspielerNeu(o: { versatz: { x: number; y: number }; karte: { breit: number; hoch: number } }) { return new Mitspieler3D(this.motor, { ...o, stamm: (zx, zy, px, py) => (this.holz ? this.holz.stammVersatz(zx, zy, px, py) : null) }); }
+  mitspielerNeu(o: { versatz: { x: number; y: number }; karte: { breit: number; hoch: number } }) { return new Mitspieler3D(this.d, { ...o, stamm: (zx, zy, px, py) => (this.holz ? this.holz.stammVersatz(zx, zy, px, py) : null) }); }
   eigeneBlase(text: string) { blase3d(this.motor, () => ({ x: this.ort.x, y: this.motor.hoehe(this.ort.x, this.ort.y) + HOEHE + 0.9, z: this.ort.y }), text); }
   seit() { return performance.now() - this.beginn; }
   versetzen(x: number, y: number) { anschluss3D.springen(); this.halt(); this.ort = { x, y }; this.motor.springen(x, y); void this.strom(); }
@@ -590,11 +596,11 @@ export class Spielwelt3D implements WeltKern {
         if (richtung) { const r = richtungsSchritt(richtung[0], richtung[1]); let z: { x: number; y: number } | null = null;
           if (r) for (const [dx, dy] of [r, [r[0], 0], [0, r[1]]] as [number, number][]) if ((dx || dy) && schrittFrei((a, b) => !fels(a, b), i, j, dx, dy)) { z = { x: i + dx + 0.5, y: j + dy + 0.5 }; break; }
           this.schrittZiel = z || (inMitte(o) ? null : mitte(o)); }
-        else if (this.pfad.length) { const z = this.pfad.shift()!; if (fels(Math.floor(z.x), Math.floor(z.y))) { this.pfad = []; this.schrittZiel = inMitte(o) ? null : mitte(o); } else this.schrittZiel = z; if (!this.pfad.length) this.marke.visible = this.schrittZiel !== null; }
+        else if (this.pfad.length) { const z = this.pfad.shift()!; if (fels(Math.floor(z.x), Math.floor(z.y))) { this.pfad = []; this.schrittZiel = inMitte(o) ? null : mitte(o); } else this.schrittZiel = z; if (!this.pfad.length && this.schrittZiel === null) this.d.markeWeg(); }
         else if (!inMitte(o) && !fels(i, j)) this.schrittZiel = mitte(o);
         if (!this.schrittZiel) break; }
       const z = this.schrittZiel, d = schrittLaenge(o, z); bewegt = true;
-      if (d <= rest + 1e-9) { o.x = z.x; o.y = z.y; rest -= d; this.schrittZiel = null; if (!this.pfad.length && !richtung) this.marke.visible = false; }
+      if (d <= rest + 1e-9) { o.x = z.x; o.y = z.y; rest -= d; this.schrittZiel = null; if (!this.pfad.length && !richtung) this.d.markeWeg(); }
       else { o.x += (z.x - o.x) / d * rest; o.y += (z.y - o.y) / d * rest; rest = 0; } }
     return bewegt; }
   /** Geladene Waffe „(s)“ (#47): alle 0,5 s nachsehen, ob die angelegte Waffe Ladungen hat – dann leuchtet sie (unter 2 Ladungen flackert es) */
@@ -610,10 +616,10 @@ export class Spielwelt3D implements WeltKern {
   private bild(dt: number) { if (this.schiffe) this.schiffe.schritt(dt); this.petSchritt(dt); this.simZeit += dt; this.ladungPruefen(dt); if (this.quest) this.quest.schritt(dt); if (this.haendler) this.haendler.schritt(dt); if (this.bank) this.bank.schritt(dt); if (this.holz) this.holz.schritt(dt); if (this.berg) this.berg.schritt(dt); if (this.pflanzen) this.pflanzen.schritt(dt); if (this.kraeuter) this.kraeuter.schritt(dt); if (this.lichter) this.lichter.schritt(dt); if (this.fische) this.fische.schritt(dt); if (this.wuermer) this.wuermer.schritt(dt); if (this.handwerk) this.handwerk.schritt(dt); this.gespraechWeite();
     const o = this.ort; let [rx, ry] = this.gesperrt ? [0, 0] : this.welt(this.rx, this.ry); const direkt = Math.hypot(rx, ry) > 0.05, richtung: [number, number] | null = direkt ? [rx, ry] : null;
     if (direkt) { this.folgenEnde("selbst"); this.handelZiel = null; } else { this.folgenSchritt(dt); this.handelSchritt(); } /* selbst steuern: Folgen endet; sonst das nächste Laufziel hinter dem anderen */
-    if (direkt) { this.pfad = []; this.marke.visible = false; }
+    if (direkt) { this.pfad = []; this.d.markeWeg(); }
     else if (this.imKampf && this.pfad.length) { const z = this.pfad[0], dx = z.x - o.x, dy = z.y - o.y, l = Math.hypot(dx, dy);
       if (l < this.naechst - 0.03) { this.naechst = l; this.stillstand = 0; } else this.stillstand += dt;
-      if (l < 0.12 || this.stillstand > 0.6) { this.pfad.shift(); this.naechst = Infinity; this.stillstand = 0; if (!this.pfad.length) this.marke.visible = false; } else { rx = dx / l; ry = dy / l; } }
+      if (l < 0.12 || this.stillstand > 0.6) { this.pfad.shift(); this.naechst = Infinity; this.stillstand = 0; if (!this.pfad.length) this.d.markeWeg(); } else { rx = dx / l; ry = dy / l; } }
     else if (!direkt) { const z = this.schrittZiel || this.pfad[0]; if (z) { const dx = z.x - o.x, dy = z.y - o.y, l = Math.hypot(dx, dy); if (l > 1e-6) { rx = dx / l; ry = dy / l; } } } /* Wunschrichtung (für den Rand eines Kampfgebiets) */
     const l = Math.hypot(rx, ry), will = l > 0.05, vorher = { x: o.x, y: o.y };
     const fremd = anschluss3D.fremd(this, will ? rx : 0, will ? ry : 0); /* im Kampfgebiet bewegt der Server den Helden (der Kampf setzt this.ort) */
@@ -623,7 +629,7 @@ export class Spielwelt3D implements WeltKern {
     if (faehrt && (!fremd || direkt)) this.figur.blick(rx, ry); /* im Kampfgebiet beim Klicklaufen: Blick in die Richtung, in die der Server ihn wirklich bewegt (unten) – nicht zum Wegpunkt, der hinter ihm liegen kann */
     this.laeuft = fremd ? this.laeuftFremd : faehrt; this.figur.setze(this.schildHoch ? (this.laeuft ? "schild_laufen" : "block") : this.laeuft ? (this.ausdauer.faktor > 1 ? "rennen" : "laufen") : "ruhe"); /* Sprint: Rennen */
     this.vorher = vorher;
-    const y = this.motor.hoehe(o.x, o.y); this.motor.held.x = o.x; this.motor.held.z = o.y; { const v = this.holz ? this.holz.versatz() : { x: 0, y: 0 }; this.figur.stelle(o.x + v.x, this.motor.hoehe(o.x + v.x, o.y + v.y), o.y + v.y); } /* #213: beim Holzfällen sichtbar vom Stamm weg */ this.figur.schritt(dt * 1000, this.motor.gieren); this.marke.rotation.z += dt;
+    const y = this.motor.hoehe(o.x, o.y); this.d.mitte(o.x, o.y); { const v = this.holz ? this.holz.versatz() : { x: 0, y: 0 }; this.figur.stelle(o.x + v.x, this.motor.hoehe(o.x + v.x, o.y + v.y), o.y + v.y); } /* #213: beim Holzfällen sichtbar vom Stamm weg */ this.figur.schritt(dt * 1000, this.motor.gieren);
     if (performance.now() - this.letzterStrom > 400) { this.letzterStrom = performance.now(); void this.strom(); }
     this.umsehen(); this.wahlFolgen(); this.bodenZeichnen(); this.regionZeigen();
     { const r = this.regionBei(o.x, o.y), pk = $("#ez-karte-punkt"); if (r && pk) { pk.style.left = (100 * (o.x / C - r.region.ursprung[0]) / r.region.chunks[0]) + "%"; pk.style.top = (100 * (o.y / C - r.region.ursprung[1]) / r.region.chunks[1]) + "%"; } }

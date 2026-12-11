@@ -11,7 +11,7 @@ import { questStandB } from "../welt";
 import * as THREE from "three";
 import { WeltKampf, WeltSzene, Figur } from "../welt/kampf";
 import { FigurLeinwand } from "./figurleinwand";
-import { heldenFigur3D, gegnerFigur3D, FigurArt } from "./held3d";
+import type { Figur as DFigur, FigurArt as DFigurArt } from "./darsteller";
 import { schildAn, blase3d } from "./mitspieler";
 import { lebenAnzeigen } from "./oberflaeche";
 import type { Spielwelt3D } from "./spielwelt";
@@ -23,7 +23,7 @@ import { Geschosse3D, GeschossArt } from "./geschosse3d";
 import { SpezialFx3D, ansageInfo, ELEMENT_FARBE } from "./spezialfx";
 
 const HOEHE = 2.0, MODUL: Record<string, string> = { schildwaechter: "held.krieger", bandit_dolch: "gegner.bandit.v003" };
-interface Bild { fl: FigurArt; nm: HTMLElement; lb: HTMLElement; h: number; /** #67 */ id?: number; ar?: ArbeitAnzeige }
+interface Bild { fl: DFigur; nm: HTMLElement; lb: HTMLElement; h: number; /** #67 */ id?: number; ar?: ArbeitAnzeige }
 
 /** der Level eines Gegners in der Farbe des Abstands zum eigenen Level – höher: gelb → orange → rot (ab +10), gleich: gelb, niedriger: gelbgrün → grün (ab −10) */
 export function levelFarbe(d: number): string { const k = Math.max(-10, Math.min(10, d)); if (k === 0) return "#ffff00";
@@ -61,11 +61,11 @@ export class WeltKampf3D extends WeltKampf {
   private ansageSchritt() { const L = this.ansagenListe; if (!L || !L.length) return; const jetzt = performance.now();
     for (const a of [...L]) { if (jetzt >= a.bis) { this.w.motor.szene.remove(a.g); a.g.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); a.mat.dispose(); L.splice(L.indexOf(a), 1); continue; }
       const k = (jetzt - a.von) / (a.bis - a.von); a.mat.opacity = 0.3 + 0.5 * k + 0.1 * Math.sin(jetzt / 60); } }
-  protected bildEnde() { lebenAnzeigen(null); if (this.geschosseMap) this.geschosseMap.alleWeg(); if (this.fxMap) this.fxMap.alleWeg(); for (const [, b] of this.bilder) { b.fl.entfernen(this.w.motor.szene); b.nm.remove(); b.lb.remove(); } this.bilder.clear();
+  protected bildEnde() { lebenAnzeigen(null); if (this.geschosseMap) this.geschosseMap.alleWeg(); if (this.fxMap) this.fxMap.alleWeg(); for (const [, b] of this.bilder) { b.fl.entfernen(); b.nm.remove(); b.lb.remove(); } this.bilder.clear();
     if (this.ring) { this.w.motor.szene.remove(this.ring); this.ring = undefined; } if (this.ichBalken) { this.ichBalken.remove(); this.ichBalken = undefined; } }
   protected neu(id: number, held: boolean, typ: string, team: number, x: number, y: number): Figur {
     const nA = held ? this.namen.get(id) : undefined, eigen = nA && nA.a ? heldPruefen(nA.a) : null, h = held ? HOEHE : HOEHE * (((MONSTER[typ] as { hoehe?: number } | undefined)?.hoehe) || 88) / 96;
-    const fl: FigurArt = held ? heldenFigur3D(this.w.motor.szene, MODUL[typ] || "held.krieger", h, eigen) : gegnerFigur3D(this.w.motor.szene, typ, MODUL[typ] || "gegner.bandit.v003", h);
+    const fl: DFigur = this.w.d.figur("k" + id, held ? { art: "held", ich: false, typ, aussehen: eigen ? eigen.aussehen : null, waffe: eigen ? eigen.waffe : "", teile: [] } as DFigurArt : { art: "gegner", typ }, h);
     const nm = document.createElement("div"), lb = document.createElement("div"); nm.className = "ez-name3d " + (team === 0 ? "fremd" : "feind"); lb.className = "ez-balken3d" + (team === 0 ? "" : " feind"); lb.innerHTML = "<i></i>"; document.body.append(nm, lb);
     const leer = { destroy() {}, setVisible() { return leer; } } as unknown, f = { typ, held, team, sp: leer, nm: leer, lb: leer, x, y, zx: x, zy: y, laeuft: false, tot: false, lp: 1, max: 1, bits: 0, schild: false, a: eigen ? aussehenSchluessel(eigen) : "" } as unknown as Figur;
     this.figuren.set(id, f); this.bilder.set(f, { fl, nm, lb, h, id }); return f; }
@@ -78,8 +78,8 @@ export class WeltKampf3D extends WeltKampf {
     const dauer = f.held ? 0 : b.fl.sterben(); /* ein besiegter Gegner fällt (Todesbewegung), bleibt kurz liegen, dann ist er weg */
     const LIEGEN = 600; /* so lange bleibt er nach dem Fallen liegen; die Beute erscheint erst danach (leichen.ts) */
     leicheMelden(this.zone.x0 + f.x, this.zone.y0 + f.y, (dauer || 0) + LIEGEN);
-    if (!dauer) { b.fl.entfernen(this.w.motor.szene); return; }
-    const t0 = performance.now(), weiter = () => { if (performance.now() - t0 > dauer + LIEGEN) { b.fl.entfernen(this.w.motor.szene); return; } b.fl.schritt(16, this.w.motor.gieren); requestAnimationFrame(weiter); }; requestAnimationFrame(weiter); }
+    if (!dauer) { b.fl.entfernen(); return; }
+    const t0 = performance.now(), weiter = () => { if (performance.now() - t0 > dauer + LIEGEN) { b.fl.entfernen(); return; } b.fl.schritt(16, this.w.motor.gieren); requestAnimationFrame(weiter); }; requestAnimationFrame(weiter); }
   /** Wer steht am Bildschirmpunkt (px, py)? Die ganze Figur zählt (Füße bis Kopf), nicht nur der Boden darunter – der vorderste gewinnt */
   amSchirm(px: number, py: number): { id: number; held: boolean; team: number; name: string; stufe: number; farbe?: string; a?: unknown; typ: string } | null {
     const m = this.w.motor; let best: { id: number; f: Figur; t: number } | null = null;
