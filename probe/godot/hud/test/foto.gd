@@ -38,7 +38,7 @@ func _los() -> void:
 		if vorb.ends_with("loeschen"):
 			s._fenster_inhalt.get_child(0)._loeschen_schritt = true
 			s._fenster_inhalt.get_child(0)._bauen()
-	await create_timer(0.8).timeout
+	await create_timer(float(OS.get_environment("WARTE") if OS.get_environment("WARTE") != "" else "0.8")).timeout
 	await process_frame
 	await process_frame
 	var bild := root.get_texture().get_image()
