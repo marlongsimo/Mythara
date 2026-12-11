@@ -32,3 +32,9 @@ cd ../probe/godot && GT_NAME=<Testkonto> GT_PW=<Passwort> godot --headless --pat
 # Kampf: … -- --server=ws://localhost:8787/r1 --kampf --bei=136,183
 ```
 Zugangsdaten nur aus der Umgebung, nie in Dateien.
+
+## Verbindung halten (iOS, Funklöcher)
+Wie der Web-Client (`welt.ts`, `welt/kampf.ts`): Puls alle 2 s, nach 3 unbeantworteten Pulsen und 5 s Stille neu verbinden; nach dem Hintergrund
+(> 3 s) ein Puls – ohne Antwort binnen 1,5 s neu verbinden. Neu verbinden mit 1, 2, 4, 8, 10 s Wartezeit, bis 60 s; dabei `verbindung = "verbindet"`,
+Held und Figuren bleiben stehen, danach „Wieder verbunden.“. Endgültig (keine Wiederholung, Meldung, `verbindung = "angemeldet"`): anderes Gerät (4409/4410),
+Inaktivität (1000 „ruhe“), zweimal abgelehnte Anmeldung (4401). Das Token frischt `Konto.token()` selbst auf. Test: `res://netz/test/wieder_test.tscn`.
