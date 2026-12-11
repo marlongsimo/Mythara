@@ -5078,6 +5078,30 @@
    "art": "Dorf",
    "x": 6515.0,
    "y": 5377.0
+  },
+  {
+   "name": "Weitrast",
+   "art": "Dorf",
+   "x": 7061.0,
+   "y": 7683.0
+  },
+  {
+   "name": "Dürrhof",
+   "art": "Gehöft",
+   "x": 7104.0,
+   "y": 7247.0
+  },
+  {
+   "name": "Tonhof",
+   "art": "Gehöft",
+   "x": 6869.0,
+   "y": 7505.0
+  },
+  {
+   "name": "Windhof",
+   "art": "Gehöft",
+   "x": 7332.0,
+   "y": 7519.0
   }
  ]
 }

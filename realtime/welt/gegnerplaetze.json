@@ -30108,8 +30108,8 @@
    "id": "gp_fl_216_225_2005",
    "region": "fl_216_225",
    "land": "Die Ockerlande",
-   "x": 7138.5,
-   "y": 7217.5,
+   "x": 7140.5,
+   "y": 7218.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -30498,8 +30498,8 @@
    "id": "gp_fl_216_225_2031",
    "region": "fl_216_225",
    "land": "Die Ockerlande",
-   "x": 7112.5,
-   "y": 7258.5,
+   "x": 7116.5,
+   "y": 7265.5,
    "gegner": [
     "karawanenraeuber"
    ],
@@ -33798,8 +33798,8 @@
    "id": "gp_fl_201_225_2251",
    "region": "fl_201_225",
    "land": "Die Glutsande",
-   "x": 6852.5,
-   "y": 7496.5,
+   "x": 6850.5,
+   "y": 7493.5,
    "gegner": [
     "glutgeist"
    ],
@@ -33813,8 +33813,8 @@
    "id": "gp_fl_201_225_2252",
    "region": "fl_201_225",
    "land": "Die Glutsande",
-   "x": 6890.5,
-   "y": 7496.5,
+   "x": 6900.5,
+   "y": 7499.5,
    "gegner": [
     "steppenwolf"
    ],
@@ -33978,8 +33978,8 @@
    "id": "gp_fl_216_225_2263",
    "region": "fl_216_225",
    "land": "Die Ockerlande",
-   "x": 7332.5,
-   "y": 7496.5,
+   "x": 7331.5,
+   "y": 7498.5,
    "gegner": [
     "ockerhyaene"
    ],
@@ -34533,8 +34533,8 @@
    "id": "gp_fl_216_225_2300",
    "region": "fl_216_225",
    "land": "Die Ockerlande",
-   "x": 7312.5,
-   "y": 7530.5,
+   "x": 7309.5,
+   "y": 7532.5,
    "gegner": [
     "glutskorpion"
    ],
@@ -34548,7 +34548,7 @@
    "id": "gp_fl_216_225_2301",
    "region": "fl_216_225",
    "land": "Die Ockerlande",
-   "x": 7350.5,
+   "x": 7362.5,
    "y": 7528.5,
    "gegner": [
     "hochlandwidder"
@@ -35073,8 +35073,8 @@
    "id": "gp_fl_216_225_2337",
    "region": "fl_216_225",
    "land": "Die Ockerlande",
-   "x": 7332.5,
-   "y": 7564.5,
+   "x": 7333.5,
+   "y": 7561.5,
    "gegner": [
     "ockerhyaene"
    ],
@@ -36438,8 +36438,8 @@
    "id": "gp_fl_216_239_2428",
    "region": "fl_216_239",
    "land": "Die Ockerlande",
-   "x": 7032.5,
-   "y": 7666.5,
+   "x": 7029.5,
+   "y": 7668.5,
    "gegner": [
     "ockerhyaene"
    ],
@@ -36453,8 +36453,8 @@
    "id": "gp_fl_216_239_2429",
    "region": "fl_216_239",
    "land": "Die Ockerlande",
-   "x": 7072.5,
-   "y": 7666.5,
+   "x": 7075.5,
+   "y": 7657.5,
    "gegner": [
     "karawanenraeuber"
    ],
@@ -36933,8 +36933,8 @@
    "id": "gp_fl_216_239_2461",
    "region": "fl_216_239",
    "land": "Die Ockerlande",
-   "x": 7052.5,
-   "y": 7700.5,
+   "x": 7050.5,
+   "y": 7710.5,
    "gegner": [
     "glutskorpion"
    ],
@@ -48648,8 +48648,8 @@
    "id": "gp_fl_216_225_3249",
    "region": "fl_216_225",
    "land": "Die Ockerlande",
-   "x": 7114.5,
-   "y": 7235.5,
+   "x": 7103.5,
+   "y": 7224.5,
    "gegner": [
     "steppenwolf"
    ],
@@ -48678,8 +48678,8 @@
    "id": "gp_fl_216_225_3251",
    "region": "fl_216_225",
    "land": "Die Ockerlande",
-   "x": 7120.5,
-   "y": 7241.5,
+   "x": 7134.5,
+   "y": 7242.5,
    "gegner": [
     "splitterreiher"
    ],
@@ -48723,7 +48723,7 @@
    "id": "gp_fl_216_225_3254",
    "region": "fl_216_225",
    "land": "Die Ockerlande",
-   "x": 7121.5,
+   "x": 7134.5,
    "y": 7242.5,
    "gegner": [
     "steppenwolf"
@@ -50088,8 +50088,8 @@
    "id": "gp_fl_216_225_3345",
    "region": "fl_216_225",
    "land": "Die Ockerlande",
-   "x": 7040.5,
-   "y": 7643.5,
+   "x": 7030.5,
+   "y": 7655.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -50103,8 +50103,8 @@
    "id": "gp_fl_216_225_3346",
    "region": "fl_216_225",
    "land": "Die Ockerlande",
-   "x": 7074.5,
-   "y": 7641.5,
+   "x": 7076.5,
+   "y": 7642.5,
    "gegner": [
     "splitterreiher"
    ],
@@ -50133,7 +50133,7 @@
    "id": "gp_fl_216_239_3348",
    "region": "fl_216_239",
    "land": "Die Ockerlande",
-   "x": 7070.5,
+   "x": 7076.5,
    "y": 7650.5,
    "gegner": [
     "splitterreiher"
@@ -50148,7 +50148,7 @@
    "id": "gp_fl_216_239_3349",
    "region": "fl_216_239",
    "land": "Die Ockerlande",
-   "x": 7061.5,
+   "x": 7076.5,
    "y": 7654.5,
    "gegner": [
     "steppenwolf"
@@ -64329,6 +64329,30 @@
    "y": 5377.0,
    "r": 28,
    "grund": "Dorf Westgrat"
+  },
+  {
+   "x": 7061.0,
+   "y": 7683.0,
+   "r": 28,
+   "grund": "Dorf Weitrast"
+  },
+  {
+   "x": 7104.0,
+   "y": 7247.0,
+   "r": 18,
+   "grund": "Gehöft Dürrhof"
+  },
+  {
+   "x": 6869.0,
+   "y": 7505.0,
+   "r": 18,
+   "grund": "Gehöft Tonhof"
+  },
+  {
+   "x": 7332.0,
+   "y": 7519.0,
+   "r": 18,
+   "grund": "Gehöft Windhof"
   }
  ]
 }
