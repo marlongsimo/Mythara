@@ -5,7 +5,7 @@ extends Control
 
 const HOEHE := 2.3          ## Meter über dem Fußpunkt
 const MAX_ENTFERNUNG := 40.0
-## Name + Stufe nur beim Ziel (Aktionsklick/Angriff = kampf.ziel_id) oder bei Langklick/Aktionsmenü: markieren(id) – bleibt ~5 s.
+## Gegnername/Stufe stehen NICHT über der Figur (wie live): Stufe in Gefahrenfarbe kommt in die Tat-Pille oben (hud.gegner_aktion) bzw. ins Untersuchen.
 var _markiert := ""
 var _markiert_bis := 0
 func markieren(id, sek := 5.0) -> void:
@@ -86,25 +86,6 @@ func _draw() -> void:
 		var gezeigt: bool = str(id) == feind_ziel or (str(id) == _markiert and Time.get_ticks_msec() < _markiert_bis)
 		if mx > 0.0 and (lp < mx or gezeigt):   # Leiste nur bei Schaden oder beim Ziel
 			_balken(p, lp / mx, Stil.LEBEN, 54.0)
-		if not gezeigt:
-			continue
-		var art := str(g.get("art", ""))
-		var info := Gefahr.lv(art, g)
-		# Name · Lv N (Lv in Gefahrenfarbe: grün leicht · gelb machbar · orange gefährlich · rot tödlich)
-		var nm := Gefahr.anzeigename(art, g)
-		var fn := Stil.schrift_fett()
-		var lvt := ""
-		if int(info["stufe"]) > 0:
-			lvt = "Lv %d" % int(info["stufe"])
-		var w1: float = fn.get_string_size(nm + (" · " if lvt != "" else ""), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-		var w2: float = fn.get_string_size(lvt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-		var y_text := -26.0 if (mx > 0.0 and lp < mx) else -14.0
-		var x0: float = p.x - (w1 + w2) * 0.5
-		draw_string_outline(fn, Vector2(x0, p.y + y_text), nm + (" · " if lvt != "" else ""), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0, 0, 0, 0.9))
-		draw_string(fn, Vector2(x0, p.y + y_text), nm + (" · " if lvt != "" else ""), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Stil.TEXT)
-		if lvt != "":
-			draw_string_outline(fn, Vector2(x0 + w1, p.y + y_text), lvt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0, 0, 0, 0.9))
-			draw_string(fn, Vector2(x0 + w1, p.y + y_text), lvt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, info["farbe"])
 	for id in Spielzustand.spieler:
 		var s: Dictionary = Spielzustand.spieler[id]
 		var f := _figur(id)
