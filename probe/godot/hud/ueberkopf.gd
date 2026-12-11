@@ -20,22 +20,22 @@ func _ready() -> void:
 	add_to_group("dauer")
 	Spielzustand.kampf_ereignis.connect(_ereignis)
 
+## Hitsplat wie live (kampf3d.ts splat, index.html .ez-splat): Zackenfleck 34 px, ROT (#b0121a) mit dem Schaden, BLAU (#2f5fc4) mit 0
+## (verfehlt/geblockt), schwarzer Rand, weiße Zahl (Inter 800, 15 px, schwarzer Schatten). Bleibt ~1,1 s an der Figur (Höhe 0,62 der Figur),
+## kein Aufsteigen; die letzten 25 % blenden aus; mehrere zugleich leicht versetzt ([0,−0,35,0,35] m seitlich, [0,0,3,0,3] m hoch).
+const SPLAT_PUNKTE := [[32,3],[38,15],[50,8],[47,22],[61,24],[50,33],[60,44],[46,44],[48,58],[36,50],[28,61],[25,48],[11,55],[16,41],[3,36],[15,29],[6,17],[20,18],[19,5]]
+const SPLAT_DAUER := 1.1
 func _ereignis(e: Dictionary) -> void:
 	var art := String(e.get("art", "schaden"))
-	var farbe := Color("ffd36a")
-	var text := str(int(e.get("wert", 0)))
 	if art == "heilung":
-		farbe = Stil.GRUEN
-		text = "+" + text
-	elif art == "verfehlt":
-		farbe = Stil.TEXT_GEDAEMPFT
-		text = "–"
-	elif art == "kritisch":
-		farbe = Color("ff8a3a")
-		text += "!"
-	elif str(e.get("ziel_id", "")) == str(Spielzustand.held.get("id", "#")):
-		farbe = Stil.LEBEN
-	_zahlen.append({"ziel": e.get("ziel_id", ""), "text": text, "farbe": farbe, "alter": 0.0, "versatz": randf_range(-14.0, 14.0)})
+		return   # live gibt es keinen Heil-Fleck
+	var n := 0 if art == "verfehlt" else int(e.get("wert", 0))
+	var id = e.get("ziel_id", "")
+	var gleich := 0
+	for z in _zahlen:
+		if str(z["ziel"]) == str(id) and z["alter"] < 1.0:
+			gleich += 1
+	_zahlen.append({"ziel": id, "n": n, "alter": 0.0, "slot": gleich % 3})
 	if _zahlen.size() > 40:
 		_zahlen.pop_front()
 
@@ -64,7 +64,7 @@ func _punkt(figur: Node3D, kam: Camera3D) -> Variant:
 func _process(dt: float) -> void:
 	for z in _zahlen:
 		z["alter"] += dt
-	_zahlen = _zahlen.filter(func(z): return z["alter"] < 1.1)
+	_zahlen = _zahlen.filter(func(z): return z["alter"] < SPLAT_DAUER)
 	queue_redraw()
 
 func _draw() -> void:
@@ -99,16 +99,31 @@ func _draw() -> void:
 		var f := _figur(z["ziel"])
 		if f == null:
 			continue
-		var p = _punkt(f, kam)
-		if p == null:
+		var sl: int = z["slot"]
+		var dx: float = [0.0, -0.35, 0.35][sl]
+		var dy: float = [0.0, 0.3, 0.3][sl]
+		var w := f.global_position + Vector3(dx, 1.1 + dy, 0)   # Figurhöhe*0,62 ≈ 1,1 m
+		if kam.is_position_behind(w) or kam.global_position.distance_to(w) > MAX_ENTFERNUNG:
 			continue
-		var t: float = z["alter"]
-		var pos: Vector2 = p + Vector2(z["versatz"], -10.0 - t * 46.0)
-		var c: Color = z["farbe"]
-		c.a = clampf(1.4 - t, 0.0, 1.0)
-		var f_g := 26 if String(z["text"]).ends_with("!") else 20
-		draw_string_outline(Stil.schrift_fett(), pos - Vector2(30, 0), z["text"], HORIZONTAL_ALIGNMENT_CENTER, 60, f_g, 4, Color(0, 0, 0, c.a))
-		draw_string(Stil.schrift_fett(), pos - Vector2(30, 0), z["text"], HORIZONTAL_ALIGNMENT_CENTER, 60, f_g, c)
+		var p: Vector2 = get_global_transform().affine_inverse() * kam.unproject_position(w)
+		var a: float = float(z["alter"]) / SPLAT_DAUER
+		var alpha := 1.0 if a < 0.75 else 1.0 - (a - 0.75) / 0.25
+		var n: int = z["n"]
+		var fuell := Color("b0121a") if n > 0 else Color("2f5fc4")
+		var pts := PackedVector2Array()
+		for q in SPLAT_PUNKTE:
+			pts.append(p + (Vector2(q[0], q[1]) - Vector2(32, 32)) * (34.0 / 64.0))
+		fuell.a = alpha
+		draw_colored_polygon(pts, fuell)
+		var rand := pts.duplicate()
+		rand.append(pts[0])
+		draw_polyline(rand, Color(0, 0, 0, alpha), 1.6, true)
+		var fn := Stil.schrift_fett()
+		var txt := str(n)
+		var ts := fn.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15)
+		var tp := p + Vector2(-ts.x * 0.5, 5.0 + 1.0)
+		draw_string_outline(fn, tp, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 3, Color(0, 0, 0, alpha))
+		draw_string(fn, tp, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, alpha))
 
 func _balken(p: Vector2, anteil: float, farbe: Color, breite: float) -> void:
 	var r := Rect2(p - Vector2(breite * 0.5, 12), Vector2(breite, 7))
