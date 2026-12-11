@@ -170,6 +170,7 @@ export class Spielwelt3D implements WeltKern {
     tippsStart(); filmmodusStart(); adminMenueStart(); /* #212: Menü erst nach Freigabe durch den Server (nur Admins) */
     bildzeitStarten(() => `${this.hier || "?"}/c${Math.floor(this.ort.x / C)}_${Math.floor(this.ort.y / C)}`, this.motor.r ? this.motor.r.getContext() : null, bildzeitSenden, () => !this.motor.ladeschirm); /* Bildzeiten messen (Statistik, Migration 056) */
     const h = aktiverHeld(); this.figur = this.d.figur("ich", this.heldArt(h), HOEHE); /* eigener Held: 3D-Modell */
+    addEventListener("ez-inventar", () => this.figur.ausruesten(angelegteEbenen())); /* Rüstung/Waffe gewechselt: der Darsteller zieht um (three: liest die Quelle selbst, Godot: braucht den Hinweis) */
     addEventListener("ez-held-neu", () => { const n = aktiverHeld(); if (!n) return; const alt = this.figur, w = alt.blickWinkel; /* #207 Nias Salon: neues Aussehen – die Figur tauschen, ohne neu zu laden */
       this.figur = this.d.figur("ich", this.heldArt(n), HOEHE); this.figur.blick(Math.cos(w), Math.sin(w)); alt.entfernen(); });
     this.d.markeWeg(); /* Laufmarke: der Darsteller (früher ein Ring in spielwelt.ts) */
@@ -179,7 +180,7 @@ export class Spielwelt3D implements WeltKern {
       const neu = () => { scrollTo(0, 0); this.motor.groesse(); }, spaeter = () => { neu(); for (const t of [120, 350, 800]) setTimeout(neu, t); };
       addEventListener("orientationchange", spaeter); addEventListener("resize", spaeter); if (window.visualViewport) window.visualViewport.addEventListener("resize", spaeter); }
     { const sturm = new Schneesturm(this.motor); this.motor.nachNebel = (dt, fog) => { sturm.schritt(dt, this.ort.x, this.ort.y, this.motor.hoehe(this.ort.x, this.ort.y), stufenAn("frostkrone_frei"), fog); this.sperrHinweis(); }; } /* #186 Schneesturm vor der Frostkrone */
-    this.eingaben(); this.motor.beimBild = (dt) => this.bild(dt); this.motor.beimKlick = (x, z) => { if (!this.gesperrt) this.gehe(x, z); };
+    this.eingaben(); this.d.beimBild = (dt) => this.bild(dt); this.d.beimKlick = (x, z) => { if (!this.gesperrt) this.gehe(x, z); };
     /* die ersten Bilder zeichnen (dabei übersetzt der Browser die Shader – das hält die Seite kurz an). Die Weltverbindung ist da schon offen;
        der Server wartet seit 01.12. bis zu 20 s auf die Anmeldung (server/src/welt.ts), das reicht auch für langsame Geräte */
     await this.uebersetzen(); await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(null))));
@@ -205,7 +206,7 @@ export class Spielwelt3D implements WeltKern {
     (window as unknown as Record<string, unknown>).EZW = Object.assign((window as unknown as { EZW?: object }).EZW || {}, { szene: this, welt3d: this, ort: () => this.ort, raster: this.raster, gehe: (x: number, y: number) => this.gehe(x, y), npcOffen, /* Ladezeit 01.12., für Prüfungen */
       /* #67, für Prüfungen */ arbeit: { melden: arbeitMelden, von: arbeitVon, zeigt: (n: string) => { const z = anschluss3D.kampfArbeitZeigt(n); if (z) return z; const m = (this as unknown as { mit?: { figuren?: Map<number, { d: { n: string }; ar?: { zeigt: string } }> } }).mit; for (const f of (m && m.figuren ? m.figuren.values() : [])) if (f.d.n === n) return f.ar ? f.ar.zeigt : ""; return ""; } } });
     /* den Ladebildschirm erst wegnehmen, wenn der eigene Held samt Ausrüstung dasteht – sonst sieht man ihn ein paar Sekunden nicht und die Ausrüstung springt später dazu (höchstens 8 s warten) */
-    await new Promise<void>((ok) => { const t0 = performance.now(), pruefen = () => { const f = this.figur as unknown as { vollstaendig?: boolean; geladen: boolean }; /* DreiFigur reicht den Ladestand durch */
+    await new Promise<void>((ok) => { const t0 = performance.now(), pruefen = () => { const f = this.figur as unknown as { vollstaendig?: boolean; geladen: boolean };
       const konto = mitKonto(), ausruestungBekannt = konto === false || (konto === true && inventarVomServerDa()); /* mit Konto: erst wenn der Server das Inventar geschickt hat, steht fest, was angelegt ist */
       if (((f.vollstaendig ?? f.geladen) && ausruestungBekannt) || performance.now() - t0 > 8000) ok(); else setTimeout(pruefen, 50); }; pruefen(); });
     performance.mark("ez:figur");
@@ -376,6 +377,8 @@ export class Spielwelt3D implements WeltKern {
     if (kampfZuletzt() > F.seit) { this.folgenEnde("selbst"); return; } /* angegriffen oder selbst angegriffen */
     const t = F.f.schritt(dt, this.ort, anschluss3D.spielerOrt(F.name), F.weg); if (t.tun === "ende") { this.folgenEnde(t.grund); return; }
     if (t.tun === "gehen") F.weg = this.laufen(t.x, t.y); }
+  /** Ist das Feld an dieser Stelle frei (alle vier Ecken eines Kreises von 0,28 Feldern begehbar)? – Gehraster der Logik, wie früher motor.frei */
+  frei(x: number, y: number): boolean { const r = 0.28; for (const [dx, dy] of [[-r, -r], [r, -r], [-r, r], [r, r]]) if (!this.raster.begehbar(x + dx, y + dy)) return false; return true; }
   /** Was die eigene Figur ist (Darsteller-Schnittstelle): Satz, Aussehen, Startwaffe, angelegte Teile (live aus dem Inventar) */
   private heldArt(h: Held | null): FigurArt { return { art: "held", ich: true, typ: this.held, aussehen: h ? h.aussehen : null, waffe: h ? h.waffe : "", teile: angelegteEbenen(), quelle: angelegteEbenen } as FigurArt; }
   halt() { this.rx = 0; this.ry = 0; this.tasten = {}; this.pfad = []; this.d.markeWeg(); this.stickWeg(); }

@@ -27,6 +27,8 @@ export interface Figur {
   readonly blickWinkel: number;
   /** Modell geladen (Godot: nach „fertig“) – spielwelt wartet beim Start auf die eigene Figur */
   readonly geladen: boolean;
+  /** kann Werkzeug schwingen (beilHieb, angeln …)? fehlt = ja; false: Sprite-Figur ohne Werkzeug-Bewegungen */
+  readonly werkzeug?: boolean;
   stelle(x: number, y: number, z: number): void;     // y wird vom Darsteller ignoriert bzw. selbst gerechnet (Regel 1)
   blick(wx: number, wz: number): void;
   richten(wx: number, wz: number): void;
@@ -45,8 +47,8 @@ export interface Figur {
   teleport(): number;
   ankunft(): void;
   sichtbar(an: boolean): void;
-  /** angelegte Teile wechseln, ohne die Figur neu anzulegen (Rüstung, Waffe) */
-  teile(teile: string[]): void;
+  /** angelegte Teile wechseln, ohne die Figur neu anzulegen (Rüstung, Waffe); heißt nicht „teile“, weil die three-Figur intern eine Tabelle dieses Namens hat (Tests) */
+  ausruesten(teile: string[]): void;
   /** sichtbarer Angriffsstil (kampf3d), optional */
   stil?(nr: number): void;
   schritt(dtMs: number, gieren: number): void;      // GodotDarsteller: nichts (Godot animiert selbst)
@@ -60,6 +62,11 @@ export type FigurArt =
   | { art: "npc"; datei: string; name?: string }                                             // npc3d NPC3D / Händler / Bank / Kapitän
   | { art: "pet"; id: string } | { art: "tier"; datei: string };
 
+/** Optionen einer Stelle. url/leerUrl: heutige Modell-URL (DreiDarsteller); die übrigen sind Darstellungs-Hinweise der Spiellogik (Godot nimmt sie aus den shared-Daten der Kennung und darf sie ignorieren). */
+export interface StelleOptionen { leer?: boolean; leerModell?: string; url?: string; leerUrl?: string; dreh?: number; hoch?: number;
+  /** Größe im Spiel: Höhe (massArt „hoehe“, Baum) bzw. längste Seite („laenge“, Ader) in Feldern */ mass?: number; massArt?: "hoehe" | "laenge"; /** so hoch über dem Boden (Seelenlicht) */ schweben?: number; /** Tönung (Waldstein) */ farbe?: number;
+  /** selbst gezeichnet statt Modell: Wellenkreise auf dem Wasser (Fangstelle) oder Erdhäufchen (Wurmacker) */ form?: "wellen" | "erde"; /** Krone wird durchsichtig, wenn der Held darunter steht */ durchsicht?: boolean;
+  /** Modell in Originalgröße, ohne Zufallsgröße (Segelschiff) */ nativ?: boolean; /** steht auf dem Wasserspiegel statt auf dem Grund (Segelschiff) */ wasser?: boolean }
 export interface Darsteller {
   /* ── Welt und Kamera ── */
   start(behaelter: HTMLElement, x: number, y: number): Promise<void>;
@@ -92,11 +99,14 @@ export interface Darsteller {
   /* ── Dinge und Stellen ── */
   /** modell = „<bereich>:<art>“ mit Daten-id aus shared (z. B. „holz:eiche“, „berg:kupfer“, „werkstatt:esse“), Leer-Modell „…:leer“;
    *  url/leerUrl = heutige Modell-URL (Rückfall, DreiDarsteller). id = Daten-id der Stelle, eindeutig je Welt (Entscheidung 11.12.) */
-  stelle(id: string, modell: string, x: number, y: number, o?: { leer?: boolean; leerModell?: string; url?: string; leerUrl?: string; dreh?: number; hoch?: number }): void;
+  stelle(id: string, modell: string, x: number, y: number, o?: StelleOptionen): void;
   stelleZustand(id: string, z: { leer?: boolean; moment?: boolean; aktiv?: boolean }): void;   // Moment-Leuchten (uKern), verloschen, in Arbeit
   stelleWeg(id: string): void;
   /** Abstand Stammmitte → Standplatz in Feldern (heute Raycast auf die Krone, sammeln3d); null = noch unbekannt → bisheriger Rückfallwert */
-  stelleVersatz(id: string): number | null;
+  /** wie tief die Klinge in die Rinde reicht (Felder ab der Stammachse), gesehen aus Richtung (px, py); null = noch nicht geladen. DreiDarsteller: Strahl auf die Krone; Godot: stelle_bereit {versatz} */
+  stelleVersatz(id: string, px?: number, py?: number): number | null;
+  /** Modell der Stelle geladen? (Tests, Ladeanzeige; Godot: stelle_bereit) */
+  stelleGeladen(id: string): boolean;
   bodenDing(id: number, bild: string | null, modell: string | null, x: number, y: number): void;   // Beute am Boden: bild/modell = Gegenstands-id g (kein Pfad); Name bleibt HTML-Schild
   bodenDingWeg(id: number): void;
   marke(x: number, y: number): void; markeWeg(): void; // Laufmarke

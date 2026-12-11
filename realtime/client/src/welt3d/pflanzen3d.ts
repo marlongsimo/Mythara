@@ -4,11 +4,10 @@
  */
 import { PFLANZEN_STANDORTE, PFLANZEN, PflanzenArt, BERUF_HAND } from "../../../shared/handwerk";
 import { pflanzeBitten } from "../welt";
-import { SammelWelt } from "./sammeln3d";
-import type { Welt3D } from "./motor";
+import { SammelWelt, SammelUmgebung } from "./sammeln3d";
 
 export class PflanzenWelt extends SammelWelt {
-  constructor(u: { motor: Welt3D; ort: { x: number; y: number }; figur: unknown }) {
+  constructor(u: SammelUmgebung) {
     super(u, {
       beruf: BERUF_HAND, berufName: "Schneiderei", ereignis: "ez-pflanze", liste: "ez-pflanzen", ziele: PFLANZEN_STANDORTE, bitten: (tat, id) => pflanzeBitten(tat as "start" | "stop", id),
       def: (a) => { const D = PFLANZEN[a as PflanzenArt]; return { name: D.name, level: D.level, xp: D.xp, ertrag: D.ertrag, modell: D.modell, leer: D.leer, mass: D.hoehe, weiblich: false }; },

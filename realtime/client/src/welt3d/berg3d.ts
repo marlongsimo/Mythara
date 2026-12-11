@@ -6,8 +6,7 @@
  */
 import { ERZADERN, ADERN, ErzArt, BERUF_BERG } from "../../../shared/bergbau";
 import { bergBitten } from "../welt";
-import { SammelWelt } from "./sammeln3d";
-import type { Welt3D } from "./motor";
+import { SammelWelt, SammelUmgebung } from "./sammeln3d";
 
 const HACKEN_MODELL: Record<string, string> = { spitzhacke_training: "training", spitzhacke_einfach: "gewoehnlich", spitzhacke_selten: "", spitzhacke_episch: "episch", spitzhacke_legendaer: "legendaer", spitzhacke_mythisch: "mythisch" };
 
@@ -15,7 +14,7 @@ const HACKEN_MODELL: Record<string, string> = { spitzhacke_training: "training",
 export const hackenUrl = (g: string) => `img/objekte3d/skilling/utensilien/spitzhacke${HACKEN_MODELL[g] ? "." + HACKEN_MODELL[g] : ""}.glb`;
 
 export class BergWelt extends SammelWelt {
-  constructor(u: { motor: Welt3D; ort: { x: number; y: number }; figur: unknown }) {
+  constructor(u: SammelUmgebung) {
     super(u, {
       beruf: BERUF_BERG, berufName: "Bergbau", ereignis: "ez-berg", liste: "ez-adern", ziele: ERZADERN, bitten: (tat, id) => bergBitten(tat as "start" | "riss" | "stop", id),
       def: (a) => { const D = ADERN[a as ErzArt]; return { name: D.name, level: D.level, xp: D.xp, ertrag: D.ertrag, modell: D.modell, leer: D.leer, mass: D.groesse, farbe: D.farbe, weiblich: D.name !== "Splitterfelsen" && D.name !== "Urgestein" }; },

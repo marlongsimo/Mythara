@@ -77,7 +77,7 @@ export function npcGpuSchritt(r: THREE.WebGLRenderer, dt: number): void { if (!g
 /** Ein Dorfbewohner als 3D-Modell: gruppe steht in der Welt; ersatz (das Bild) wird ausgeblendet, sobald das Modell da ist */
 export class Npc3D {
   readonly gruppe = new THREE.Group(); private mixer: THREE.AnimationMixer | null = null; private clips = new Map<string, THREE.AnimationClip>();
-  private aktion: THREE.AnimationAction | null = null; private name = ""; private wurzel: THREE.Object3D | null = null; dreh = 0; private zielDreh = 0;
+  private aktion: THREE.AnimationAction | null = null; private name = ""; private wurzel: THREE.Object3D | null = null; dreh = 0; zielDreh = 0;
   private ladend: Promise<void> | null = null;
   /** Das Modell wird erst aufgebaut, wenn die Figur in die Nähe des Helden kommt (npcNahLaden) – Ladezeit 01.12. */
   constructor(readonly datei: string, private ersatz?: THREE.Object3D, private hoehe = HOEHE) { this.gruppe.userData.npc3d = this; offen.add(this); weiter(); schattenFleck(this.gruppe, hoehe / 1.8); } /* Handy: Fleck statt Schatten */

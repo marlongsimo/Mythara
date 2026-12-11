@@ -7,8 +7,7 @@
  */
 import { HOLZBAEUME, BAEUME, BaumArt, BERUF } from "../../../shared/holz";
 import { holzBitten } from "../welt";
-import { SammelWelt } from "./sammeln3d";
-import type { Welt3D } from "./motor";
+import { SammelWelt, SammelUmgebung } from "./sammeln3d";
 
 const BEIL_MODELL: Record<string, string> = { holzbeil_training: "training", holzbeil_einfach: "gewoehnlich", holzbeil_selten: "", holzbeil_episch: "episch", holzbeil_legendaer: "legendaer", holzbeil_mythisch: "mythisch" };
 /** Modell eines Holzbeils (auch für das angelegte Beil in der Hand, held3d.ts) */
@@ -17,7 +16,7 @@ const WEIBLICH = new Set(["eiche", "tanne", "eibe", "moorweide"]);
 const gross = (t: string) => t.replace(/^./, (c) => c.toUpperCase());
 
 export class HolzWelt extends SammelWelt {
-  constructor(u: { motor: Welt3D; ort: { x: number; y: number }; figur: unknown }) {
+  constructor(u: SammelUmgebung) {
     super(u, {
       beruf: BERUF, berufName: "Holzfällerei", ereignis: "ez-holz", liste: "ez-baeume", ziele: HOLZBAEUME, bitten: (tat, id) => holzBitten(tat as "start" | "kern" | "stop", id),
       def: (a) => { const D = BAEUME[a as BaumArt]; return { name: D.name, level: D.level, xp: D.xp, ertrag: D.stamm, modell: D.modell, leer: D.stumpf, mass: D.hoehe, weiblich: WEIBLICH.has(a) }; },

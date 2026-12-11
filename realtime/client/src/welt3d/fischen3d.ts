@@ -9,10 +9,9 @@ import { schalterAn } from "../../../shared/quests";
 import { questStandB } from "../welt";
 import { GEGENSTAENDE } from "../../../shared/gegenstaende";
 import { fischBitten, wurmBitten } from "../welt";
-import { SammelWelt } from "./sammeln3d";
-import type { Welt3D } from "./motor";
+import { SammelWelt, SammelUmgebung } from "./sammeln3d";
 
-type U = { motor: Welt3D; ort: { x: number; y: number }; figur: unknown };
+type U = SammelUmgebung;
 const GERAET = (g: string) => (GEGENSTAENDE[g] && GEGENSTAENDE[g].modell3d) || "";
 export class FischWelt extends SammelWelt {
   constructor(u: U) {

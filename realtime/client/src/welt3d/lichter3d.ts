@@ -5,12 +5,11 @@
  */
 import { SEELENLICHTER, LICHTER, LichtArt, BERUF_BINDEN } from "../../../shared/splitterbinden";
 import { lichtBitten } from "../welt";
-import { SammelWelt } from "./sammeln3d";
-import type { Welt3D } from "./motor";
+import { SammelWelt, SammelUmgebung } from "./sammeln3d";
 
 const MODELL = "img/objekte3d/wahrzeichen/seelenlicht.glb";
 export class LichterWelt extends SammelWelt {
-  constructor(u: { motor: Welt3D; ort: { x: number; y: number }; figur: unknown }) {
+  constructor(u: SammelUmgebung) {
     super(u, {
       beruf: BERUF_BINDEN, berufName: "Splitterbinden", ereignis: "ez-licht", liste: "ez-lichter", ziele: SEELENLICHTER, bitten: (tat, id) => lichtBitten(tat as "start" | "stop", id),
       def: (a) => { const D = LICHTER[a as LichtArt]; return { name: D.name, level: D.level, xp: D.xp, ertrag: D.ertrag, modell: MODELL, leer: "", mass: 0.7, schweben: D.hoehe, farbe: D.farbe, weiblich: false }; },

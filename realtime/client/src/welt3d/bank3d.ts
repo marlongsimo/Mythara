@@ -6,12 +6,12 @@
 import { BANKIERS, Bankier, BANKSCHALTER, BANK_GRUSS, BANK_ANTWORTEN, BANK_ORT, BANK_TSCHUESS } from "../../../shared/bank";
 import { lokalesGespraech } from "../dialog";
 import { bankZeigen } from "../bank";
-import { Npc3D } from "./npc3d";
+import type { Darsteller, Figur as DFigur } from "./darsteller";
 import { schildAn } from "./mitspieler";
 import { type Welt3D, figurWeit } from "./motor";
 
-interface Umgebung { motor: Welt3D; ort: { x: number; y: number } }
-interface Figur { b: Bankier; npc: Npc3D; nm: HTMLElement }
+interface Umgebung { d: Darsteller; ort: { x: number; y: number } }
+interface Figur { b: Bankier; npc: DFigur; nm: HTMLElement }
 const vorname = (b: Bankier) => b.name.split(" ")[0];
 const bankName = (b: Bankier) => b.bank || (b.ort === "weidenhain" ? "Bankschalter Weidenhain" : "Bank der Waldmark");
 /** Gespräch mit dem Bankmitarbeiter: Gruß, dann „Konto“, „Was ist das hier?“ oder „Nichts, danke“ */
@@ -28,7 +28,7 @@ const vorDem = (b: Bankier): [number, number] => { const s = BANKSCHALTER.find((
 export class BankWelt {
   private alle: Figur[] = [];
   constructor(private u: Umgebung) {
-    for (const b of BANKIERS) { const npc = new Npc3D(b.modell); npc.blick(b.blick[0], b.blick[1]); this.u.motor.szene.add(npc.gruppe);
+    for (const b of BANKIERS) { const npc = this.u.d.figur("npc:bank:" + b.name, { art: "npc", datei: b.modell }, 2.0); npc.blick(b.blick[0], b.blick[1]);
       const nm = document.createElement("div"); nm.className = "ez-name3d quest haendler"; nm.innerHTML = `${b.name}<small>${b.titel}</small>`; document.body.appendChild(nm); this.alle.push({ b, npc, nm }); } }
   /** Liegt an diesem Bodenpunkt ein Bankmitarbeiter? Dann „Mit … sprechen“ und im Menü dazu „Bank“ */
   stelle(x: number, y: number): { x: number; y: number; text: string; tat: () => void; da: () => boolean; mehr: { text: string; sym: string; tat: () => void }[] } | null {
@@ -36,10 +36,10 @@ export class BankWelt {
     let best: Figur | null = null, bd = 1.3; for (const f of this.alle) { const d = Math.hypot(f.b.x - x, f.b.y - y); if (d < bd) { bd = d; best = f; } } if (!best) return null; const b = best.b, [vx, vy] = vorDem(b);
     return { x: vx, y: vy, text: `Mit ${vorname(b)} sprechen`, tat: () => bankierReden(b), da: () => Math.hypot(vx - this.u.ort.x, vy - this.u.ort.y) <= 1.6,
       mehr: [{ text: "Bank", sym: "🏦", tat: () => bankZeigen(bankName(b)) }] }; }
-  schritt(dt: number): void { const M = this.u.motor, o = this.u.ort;
-    for (const f of this.alle) { const sichtbar = Math.hypot(f.b.x - o.x, f.b.y - o.y) < figurWeit(); /* #103 */ f.npc.gruppe.visible = sichtbar;
-      if (sichtbar) { f.npc.gruppe.position.set(f.b.x, M.hoehe(f.b.x, f.b.y), f.b.y); f.npc.schritt(dt); }
-      f.nm.hidden = !sichtbar || !schildAn(f.nm, M, f.b.x, M.hoehe(f.b.x, f.b.y) + 2.35, f.b.y); } }
+  schritt(dt: number): void { const d = this.u.d, o = this.u.ort;
+    for (const f of this.alle) { const sichtbar = Math.hypot(f.b.x - o.x, f.b.y - o.y) < figurWeit(); /* #103 */ f.npc.sichtbar(sichtbar);
+      if (sichtbar) { f.npc.stelle(f.b.x, 0, f.b.y); f.npc.schritt(dt * 1000, 0); }
+      f.nm.hidden = !sichtbar || !schildAn(f.nm, d, f.b.x, d.hoehe(f.b.x, f.b.y) + 2.35, f.b.y); } }
   /** Bank-Symbol auf der Minikarte (einmal je Bank, nicht je Mitarbeiter) */
   karteMarken(c: HTMLCanvasElement, felder: number, o: { x: number; y: number }, g: number): void { const x = c.getContext("2d"); if (!x) return; const n = c.width, k = n / felder, rand = n / 2 / 1.5, gr = Math.max(13, n * 0.075);
     const orte = BANKSCHALTER.filter((s, i) => !BANKSCHALTER.slice(0, i).some((t) => Math.hypot(t.x - s.x, t.y - s.y) < 8)); /* #169: je Bank ein Symbol (die zwei Schalter der Waldmark zählen einmal) */

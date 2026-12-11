@@ -54,7 +54,7 @@ export class FigurLeinwand {
   private zustand = "ruhe"; private einmal: string | null = null; private nr = 0; private uhr = 0; private richtung = 2; private gestorben = false; private alt = ""; private blickW = 0;
   /** fertig: nach Ende einer einmaligen Bewegung (Angriff) */ fertig: (() => void) | null = null;
   /** figur: Ordner der Fabrik (etwa gegner.bandit.v003) oder der eigene Held (eigen); hoehe: sichtbare Körperhöhe in Feldern */
-  constructor(szene: THREE.Scene, private figur: string, private hoehe: number, private eigen?: (Held & { ich?: boolean }) | null, private waffenQuelle?: (() => string[]) | null, spaet = false) {
+  constructor(private szene: THREE.Scene, private figur: string, private hoehe: number, private eigen?: (Held & { ich?: boolean }) | null, private waffenQuelle?: (() => string[]) | null, spaet = false) {
     this.tex = new THREE.CanvasTexture(this.leinwand); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.minFilter = THREE.LinearFilter; this.tex.generateMipmaps = false;
     this.bild = new Figurbild(this.tex); this.bild.silhouette(false); this.bild.gruppe.visible = false; szene.add(this.bild.gruppe);
     this.fleck = new THREE.Mesh(FLECK, FLECK_MAT); this.fleck.rotation.x = -Math.PI / 2; szene.add(this.fleck);
@@ -107,5 +107,7 @@ export class FigurLeinwand {
       else g.drawImage(A.bild, f.x, f.y, f.w, f.h, f.sx, f.sy, f.w, f.h); }
     this.tex.needsUpdate = true;
   }
-  entfernen(szene: THREE.Scene): void { szene.remove(this.bild.gruppe, this.fleck); this.tex.dispose(); }
+  /** Darsteller-Schnittstelle: Sprite-Figur ohne Werkzeug-Bewegungen */ readonly werkzeug = false;
+  ausruesten(_teile: string[]): void { /* nichts anzulegen */ }
+  entfernen(szene: THREE.Scene = this.szene): void { szene.remove(this.bild.gruppe, this.fleck); this.tex.dispose(); }
 }

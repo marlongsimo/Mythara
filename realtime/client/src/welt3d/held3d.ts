@@ -295,7 +295,9 @@ export class Held3D {
     const ziel = Math.atan2(Math.cos(this.blickW), Math.sin(this.blickW)); let d = ziel - this.dreh; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
     this.dreh += d * Math.min(1, dt * 12); this.wurzel.rotation.y = this.dreh; if (this.mixer) this.mixer.update(dt); this.sehneSpannen();
     const fx = this.effekt; if (fx) { fx.weiter(dt); this.wurzel.scale.multiplyScalar(this.skala); /* der Effekt zieht die Figur schmal und lang (Maßstab 1) – hier auf die Weltgröße */ this.wurzel.visible = !fx.vergangen; } }
-  entfernen(szene: THREE.Scene): void { if (this.amulett && this.amulett.obj) this.amulett.obj.traverse((m) => { const g = (m as THREE.Mesh).geometry; if (g) g.dispose(); }); this.weg = true; szene.remove(this.bild.gruppe); this.ersatz.entfernen(szene); if (this.mixer) this.mixer.stopAllAction(); for (const m of this.mats) m.dispose(); }
+  /** Darsteller-Schnittstelle (darsteller.ts): kann Werkzeug schwingen (beilHieb, angeln …) */ readonly werkzeug = true;
+  /** Darsteller-Schnittstelle: angelegte Teile wechseln – die three-Figur liest sie selbst aus ihrer Quelle (waffenQuelle), hier nichts zu tun */ ausruesten(_teile: string[]): void { /* siehe Quelle */ }
+  entfernen(szene: THREE.Scene = this.szene): void { if (this.amulett && this.amulett.obj) this.amulett.obj.traverse((m) => { const g = (m as THREE.Mesh).geometry; if (g) g.dispose(); }); this.weg = true; szene.remove(this.bild.gruppe); this.ersatz.entfernen(szene); if (this.mixer) this.mixer.stopAllAction(); for (const m of this.mats) m.dispose(); }
 }
 /** Figur eines Helden: mit eigenem Aussehen als 3D-Modell (wenn eingeschaltet), sonst das bisherige Bild */
 export function heldenFigur3D(szene: THREE.Scene, figur: string, hoehe: number, eigen?: (Held & { ich?: boolean }) | null, quelle?: (() => string[]) | null): FigurLeinwand | Held3D {

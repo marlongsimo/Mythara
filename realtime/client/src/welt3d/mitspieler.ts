@@ -5,7 +5,7 @@
  */
 import { ArbeitAnzeige } from "./arbeit3d";
 import { PetFigur } from "./npc3d";
-import type { Figur as DFigur, FigurArt } from "./darsteller";
+import type { Figur as DFigur, FigurArt, Darsteller } from "./darsteller";
 import type { DreiDarsteller } from "./drei/darsteller3";
 import type { Welt3D } from "./motor";
 import type { Fremder } from "../welt";
@@ -16,7 +16,7 @@ const HOEHE = 2.0, MODUL: Record<string, string> = { schildwaechter: "held.krieg
 interface Figur { /** #170: sein Pet */ pet?: PetFigur; /** #67 */ ar?: ArbeitAnzeige; f: DFigur; nm: HTMLElement; lb: HTMLElement; d: Fremder; x: number; y: number; /** Weltfelder (weich nachgeführt) */ wx?: number; wy?: number; held: string; a: string; /** zuletzt gemeldetes Leben und Ende des Kampfs (Lebensbalken nur im Kampf, #66) */ lpAlt?: number; kampfBis?: number }
 
 /** Ein HTML-Schild, das einem Punkt der 3D-Welt folgt */
-export function schildAn(el: HTMLElement, m: Welt3D, x: number, y: number, z: number): boolean {
+export function schildAn(el: HTMLElement, m: Pick<Darsteller, "schilder" | "aufEbene">, x: number, y: number, z: number): boolean {
   if (el.classList.contains("ez-name3d") && !el.classList.contains("boden")) { if (!el.hidden) el.hidden = true; return false; } /* Namensschilder über Figuren gibt es nicht mehr (25.11.2026): Name und Level stehen im Menü beim Gedrückthalten – spart jedes Bild Rechenzeit */
   if (el.parentElement !== m.schilder) m.schilder.appendChild(el); const p = m.aufEbene(x, y, z); el.hidden = !p; if (p) el.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, -100%)`; return Boolean(p); }
 /** Sprechblase über einem Punkt der 3D-Welt (wo: Weltfelder und Höhe; null = weg) */

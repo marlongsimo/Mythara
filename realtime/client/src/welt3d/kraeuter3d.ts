@@ -7,11 +7,10 @@ import { KRAUTSTELLEN, KRAEUTER, KrautArt, BERUF_KRAEUTER, krautSchalter } from 
 import { schalterAn } from "../../../shared/quests";
 import { questStandB } from "../welt";
 import { krautBitten } from "../welt";
-import { SammelWelt } from "./sammeln3d";
-import type { Welt3D } from "./motor";
+import { SammelWelt, SammelUmgebung } from "./sammeln3d";
 
 export class KraeuterWelt extends SammelWelt {
-  constructor(u: { motor: Welt3D; ort: { x: number; y: number }; figur: unknown }) {
+  constructor(u: SammelUmgebung) {
     super(u, {
       beruf: BERUF_KRAEUTER, berufName: "Kräuterkunde", ereignis: "ez-kraut", liste: "ez-kraeuter", ziele: KRAUTSTELLEN, bitten: (tat, id) => krautBitten(tat as "start" | "stop" | "tau", id),
       def: (a) => { const D = KRAEUTER[a as KrautArt]; return { name: D.name, level: D.level, xp: D.xp, ertrag: D.ertrag, modell: D.modell, leer: D.leer, mass: D.hoehe, weiblich: false }; },
