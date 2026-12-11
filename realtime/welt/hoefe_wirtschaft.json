@@ -384,6 +384,94 @@
    "y": 5883,
    "b": 12,
    "h": 8
+  },
+  "Adlerhof": {
+   "art": "flachs",
+   "region": "fl_216_169",
+   "x": 7131,
+   "y": 5755,
+   "b": 12,
+   "h": 8
+  },
+  "Gamshof": {
+   "art": "hanf",
+   "region": "fl_216_169",
+   "x": 7295,
+   "y": 5749,
+   "b": 12,
+   "h": 8
+  },
+  "Gorms Hof": {
+   "art": "kuh",
+   "region": "fl_216_169",
+   "x": 6987,
+   "y": 5676,
+   "b": 12,
+   "h": 8
+  },
+  "Hirschhof": {
+   "art": "flachs",
+   "region": "fl_216_169",
+   "x": 7180,
+   "y": 5719,
+   "b": 12,
+   "h": 8
+  },
+  "Hof am Gletscherbach": {
+   "art": "hanf",
+   "region": "fl_216_169",
+   "x": 7300,
+   "y": 5412,
+   "b": 12,
+   "h": 8
+  },
+  "Silberhof": {
+   "art": "kuh",
+   "region": "fl_216_169",
+   "x": 7239,
+   "y": 5674,
+   "b": 12,
+   "h": 8
+  },
+  "Sturmhof": {
+   "art": "flachs",
+   "region": "fl_216_169",
+   "x": 7019,
+   "y": 5812,
+   "b": 12,
+   "h": 8
+  },
+  "Wolkenhof": {
+   "art": "hanf",
+   "region": "fl_216_169",
+   "x": 7248,
+   "y": 5469,
+   "b": 12,
+   "h": 8
+  },
+  "Einars Hof": {
+   "art": "kuh",
+   "region": "fl_216_183",
+   "x": 7116,
+   "y": 5992,
+   "b": 12,
+   "h": 8
+  },
+  "Hohe Alm": {
+   "art": "flachs",
+   "region": "fl_216_183",
+   "x": 7184,
+   "y": 5985,
+   "b": 12,
+   "h": 8
+  },
+  "Toves Hof": {
+   "art": "hanf",
+   "region": "fl_216_183",
+   "x": 7115,
+   "y": 5874,
+   "b": 12,
+   "h": 8
   }
  }
 }

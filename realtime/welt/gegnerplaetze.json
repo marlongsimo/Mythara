@@ -3063,8 +3063,8 @@
    "id": "gp_fl_216_169_199",
    "region": "fl_216_169",
    "land": "Die Hochlande",
-   "x": 7321.5,
-   "y": 5418.5,
+   "x": 7325.5,
+   "y": 5414.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -14898,8 +14898,8 @@
    "id": "gp_fl_216_183_989",
    "region": "fl_216_183",
    "land": "Die Hochlande",
-   "x": 7179.5,
-   "y": 6128.5,
+   "x": 7180.5,
+   "y": 6125.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -40308,8 +40308,8 @@
    "id": "gp_fl_216_169_2686",
    "region": "fl_216_169",
    "land": "Die Hochlande",
-   "x": 7312.5,
-   "y": 5442.5,
+   "x": 7313.5,
+   "y": 5448.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -55867,7 +55867,7 @@
   },
   {
    "x": 7548.0,
-   "y": 6085.0,
+   "y": 6079.0,
    "r": 16,
    "grund": "Ort Schieferkate"
   },
@@ -55878,7 +55878,7 @@
    "grund": "Ort Hirschstein"
   },
   {
-   "x": 7245.0,
+   "x": 7247.0,
    "y": 5668.0,
    "r": 18,
    "grund": "Gehöft Silberhof"
@@ -55909,7 +55909,7 @@
   },
   {
    "x": 7129.4,
-   "y": 5979.1,
+   "y": 5977.1,
    "r": 18,
    "grund": "Gehöft Einars Hof"
   },
@@ -56022,7 +56022,7 @@
    "grund": "Ort Lärchenschrein"
   },
   {
-   "x": 7191.0,
+   "x": 7193.0,
    "y": 5713.0,
    "r": 18,
    "grund": "Gehöft Hirschhof"
@@ -56046,7 +56046,7 @@
    "grund": "Ort Gratfeuer"
   },
   {
-   "x": 7299.0,
+   "x": 7301.0,
    "y": 5743.0,
    "r": 18,
    "grund": "Gehöft Gamshof"
@@ -56094,8 +56094,8 @@
    "grund": "Ort Enzianfeuer"
   },
   {
-   "x": 7302.0,
-   "y": 5425.0,
+   "x": 7309.0,
+   "y": 5427.0,
    "r": 18,
    "grund": "Gehöft Hof am Gletscherbach"
   },
@@ -56112,8 +56112,8 @@
    "grund": "Ort Erzturm"
   },
   {
-   "x": 7335.4,
-   "y": 6157.5,
+   "x": 7336.4,
+   "y": 6155.5,
    "r": 16,
    "grund": "Ort Ingrids Kate"
   },
@@ -56154,7 +56154,7 @@
    "grund": "Ruine Rabenruh"
   },
   {
-   "x": 7110.0,
+   "x": 7112.0,
    "y": 5890.0,
    "r": 18,
    "grund": "Gehöft Toves Hof"
@@ -56244,7 +56244,7 @@
    "grund": "Gehöft Brynjas Hof"
   },
   {
-   "x": 7140.0,
+   "x": 7142.0,
    "y": 5749.0,
    "r": 18,
    "grund": "Gehöft Adlerhof"
@@ -56268,8 +56268,8 @@
    "grund": "Ort Sigruns Turm"
   },
   {
-   "x": 7098.0,
-   "y": 6121.0,
+   "x": 7094.0,
+   "y": 6118.0,
    "r": 16,
    "grund": "Ort Stens Kate"
   },
@@ -56292,8 +56292,8 @@
    "grund": "Ort Rabenturm"
   },
   {
-   "x": 7167.0,
-   "y": 6142.0,
+   "x": 7171.0,
+   "y": 6141.0,
    "r": 16,
    "grund": "Ort Enziankate"
   },
@@ -56352,20 +56352,20 @@
    "grund": "Ort Sturmwarte"
   },
   {
-   "x": 7206.0,
-   "y": 6196.0,
+   "x": 7210.0,
+   "y": 6193.0,
    "r": 16,
    "grund": "Ort Adlerkate"
   },
   {
-   "x": 7674.0,
+   "x": 7667.0,
    "y": 5923.0,
    "r": 16,
    "grund": "Ort Silberkate"
   },
   {
    "x": 7611.0,
-   "y": 6109.0,
+   "y": 6103.0,
    "r": 16,
    "grund": "Ort Hohenkate"
   },
