@@ -8,6 +8,8 @@ extends Control
 ##   antworten: Array       [{id: "a", text: "…"}, …] – erscheinen nach der letzten Aussage
 ##   bild: Texture2D|String Kopfbild der Figur (res://-Pfad oder Name unter hud/bilder); bild_du: Kopfbild des eigenen Helden
 ##   bilder: Dictionary     Sprecher → Kopfbild (hat Vorrang vor bild)
+##   Ohne diese Angaben: Kopfbild aus hud/bilder/kopf/<art>.png (Köpfe der 3D-Figuren wie kopfbild.ts; erzeugt mit hud/test/kopfbilder.gd).
+##   Zuordnung wie im Live-Spiel: Sprechername (wer) → Figur in netz/npcs.json → Modell (art); sonst über npc (Kennung); „Du“ = Heldenfigur nach Geschlecht.
 ##   bei_wahl: Callable     (id) -> Array von Zeilen | "zu" – Gespräch ohne Server (Händler); sonst geht die Wahl an den Server
 ## Server-Nachrichten {npc, dialog?: {zeilen, antworten}, zeilen?, ende?} nimmt nachricht(m) entgegen (= dialog.ts aufnehmen()).
 ## Aktionen über Netz.dialog_antwort(npc, id) und Netz.dialog_zu() (nur wenn vorhanden); außerdem Signale antwort(npc, id) und schliessen.
@@ -262,7 +264,34 @@ func _kasten() -> Rect2:
 
 func _bildnis(wer: String) -> Texture2D:
 	var v = _bilder.get(wer, _bilder.get("__npc", null) if wer != "Du" else null)
-	return FZier.tex_aus(v)
+	var t := FZier.tex_aus(v)
+	return t if t else kopf_fuer(wer, _npc)
+
+static var _npcs: Dictionary = {}
+
+## Kopfbild eines Sprechers: wer = Name im Gespräch („Du“ = eigener Held), npc = Kennung der Figur (z. B. „jori“, „laden_waffen“)
+static func kopf_fuer(wer: String, npc := "") -> Texture2D:
+	if _npcs.is_empty():
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://netz/npcs.json"))
+		_npcs = d if d is Dictionary else {"": {}}
+	var art := ""
+	if wer == "Du":
+		var h = Spielzustand.get("held")
+		var a = h.get("aussehen", {}) if h is Dictionary else {}
+		art = "held4frau" if a is Dictionary and a.get("g", "mann") == "frau" else "held4mann"
+	else:
+		var id := npc.get_slice(":", 1) if ":" in npc else npc
+		for k in _npcs:
+			var n = _npcs[k]
+			if n is Dictionary and wer != "" and (n.get("name", "") == wer or String(n.get("name", "")).ends_with(" " + wer) or String(n.get("name", "")).begins_with(wer + " ")):
+				art = String(n.get("art", ""))
+				break
+		if art == "" and _npcs.has(id):
+			art = String(_npcs[id].get("art", ""))
+	if art == "":
+		return null
+	var p := "res://hud/bilder/kopf/%s.png" % art.replace(".", "_")
+	return load(p) if ResourceLoader.exists(p) else null
 
 func _zeichnen() -> void:
 	for k in _w.get_children():
@@ -306,11 +335,11 @@ func _zeichne_aussage(K: Rect2) -> void:
 	var tex := _bildnis(wer)
 	if tex:
 		var r := TextureRect.new()
+		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		r.texture = tex
 		r.position = Vector2(bx + 2.0, by + 2.0)
 		r.size = Vector2(80, 80)
-		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_w.add_child(r)
 	# Mitte: Name, Text, Fuß
@@ -522,5 +551,7 @@ static func testdaten(art: String) -> Dictionary:
 	match art:
 		"du": return {"npc": "lokal:Jori", "zeilen": [{"wer": "Du", "text": "Ich komme von weit her."}], "bild": "dlg_kopf_jori.png", "bild_du": "dlg_kopf_du.png"}
 		"lang": return {"npc": "lokal:Jori", "zeilen": [{"wer": "Jori", "text": lang}], "bild": "dlg_kopf_jori.png", "bild_du": "dlg_kopf_du.png"}
+		"ohne": return {"npc": "raban", "zeilen": [{"wer": "Wachtmann Raban", "text": "Halt, Wanderer! Die Straße nach Norden ist gesperrt."}], "antworten": antworten}   # Köpfe aus hud/bilder/kopf
+		"ohne_du": return {"npc": "jori", "zeilen": [{"wer": "Du", "text": "Ich komme von weit her."}]}
 		"wahl": return {"npc": "lokal:Jori", "zeilen": [], "antworten": antworten}
 		_: return {"npc": "lokal:Jori", "zeilen": [{"wer": "Jori", "text": "Sei gegrüßt, Wanderer. Der Wind hat dich zu uns getragen."}], "antworten": antworten, "bild": "dlg_kopf_jori.png", "bild_du": "dlg_kopf_du.png"}
