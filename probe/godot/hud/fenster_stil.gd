@@ -5,8 +5,8 @@ extends Control
 ## sobald es Netz.stil_setzen(art, index) / Netz.autoangriff_setzen(an) gibt. Liest Spielzustand.held.skills und inventar.ausgeruestet. Besitzer: HUD.
 
 static func titel() -> String: return ""
-static func groesse() -> Vector2: return Vector2(340, 680)
-static func position(hud: Vector2) -> Vector2: return Vector2(hud.x - 480.0, 236.0)
+static func groesse() -> Vector2: return LederFenster.STANDARD
+static func position(hud: Vector2) -> Vector2: return Vector2(hud.x - 481.7, 233.0)
 
 const DATEI := "user://hud_kampf.cfg"
 ## STILE in shared/kampfwerte.ts: [Name, [Skills der XP]]; die Lebenspunkte steigen immer mit (Symbol am Ende)
@@ -96,7 +96,7 @@ class Schalter extends Control:
 func _ready() -> void:
 	var inh := get_parent()
 	if inh is Control:
-		set_position(-(inh as Control).position)
+		set_position(-(inh as Control).position + Vector2(1.7, 3.0))   # Koordinaten wie bei Fenster (1520, 236)
 	size = groesse()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	GhBau.lf_aufraeumen(self, true)

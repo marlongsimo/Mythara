@@ -8,7 +8,7 @@ extends Control
 signal schliessen
 
 static func titel() -> String: return "Einstellungen"
-static func groesse() -> Vector2: return Vector2(682, 421)
+static func groesse() -> Vector2: return Vector2(682, 461)   # 40 mehr als live: eigene Zeile „Konto löschen“ (Apple-Pflicht)
 
 const URL_DATENSCHUTZ := "https://riftmere.de/datenschutz.html"
 const URL_IMPRESSUM := "https://riftmere.de/impressum.html"
@@ -241,6 +241,16 @@ func _bauen() -> void:
 	GhBau.lbl_m(ab, Tx.t("Abmelden") if konto != "" else Tx.t("Anmelden"), 13.0, ZH * 0.5, GhBau.cinzel_abstand(1), 15, Color("ffe7b0"))
 	if konto != "":
 		GhBau.lbl_m(ab, konto, 0, ZH * 0.5, GhBau.inter(), 13, GhBau.TEXT_LEISE, SB - 13.0, HORIZONTAL_ALIGNMENT_RIGHT)
+	# Konto löschen: eigene, deutlich sichtbare Zeile (Apple verlangt das Löschen in der App)
+	var del := Zeile.new()
+	del.set_position(Vector2(RX, 135.7 + 5 * ZP))
+	del.size = Vector2(SB, ZH)
+	del.rand = Color("a0463c")
+	del.klick = func():
+		_loeschen = true
+		_neu()
+	_wurzel.add_child(del)
+	GhBau.lbl_m(del, Tx.t("Konto löschen"), 13.0, ZH * 0.5, GhBau.cinzel_abstand(1), 15, Color("ff9a8a"))
 	_fusszeile()
 
 func _sprachzeile() -> void:
@@ -304,11 +314,8 @@ func _schliessknopf() -> void:
 
 ## Fußzeile: Riftmere · Datenschutz · Impressum · Konto löschen (zentriert, 12,5 px, Links hell unterstrichen)
 func _fusszeile() -> void:
-	var cy := 396.3
+	var cy := 436.3
 	var teile := [["Riftmere", ""], ["·", ""], [Tx.t("Datenschutz"), URL_DATENSCHUTZ], ["·", ""], [Tx.t("Impressum"), URL_IMPRESSUM]]
-	if konto_name() != "":
-		teile.append(["·", ""])
-		teile.append([Tx.t("Konto löschen"), "loeschen"])
 	var f := GhBau.inter()
 	var gr := 12
 	var sp := 4.0

@@ -307,6 +307,7 @@ static func anpassen(c: Control, dom: Rect2, nur_zier_aus := false, alles_aus :=
 		if m is ShaderMaterial:
 			m.set_shader_parameter("groesse", lf.size)
 			m.set_shader_parameter("naht_abstand", 1000.0)   # keine gestrichelte Naht: die Tafeln des Live-Spiels haben nur die dünne Innenlinie
+			m.set_shader_parameter("kante", 1.5)
 		if alles_aus:
 			grund.visible = false
 	for k in lf.get_children():
@@ -347,7 +348,7 @@ static func rucksack_andocken(c: Control, plaetze: Array, klick: Callable, lang 
 	h.add_child(lf)
 	lf.set_meta("rucksack_beigabe", true)
 	var raster := Control.new()
-	raster.position = Vector2(19.6 + RAND - 22.0, 56.7 + RAND - 78.0)
+	raster.position = Vector2(19.6 + RAND - 19.7, 56.7 + RAND - 75.0)
 	lf.inhalt.add_child(raster)
 	for i in 24:
 		var fe := Control.new()

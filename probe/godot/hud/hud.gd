@@ -21,6 +21,7 @@ var _meldung: Label
 var _meldung_zeit := 0.0
 var _fenster: LederFenster
 var _offen := ""
+var _sprint_ring: Panel
 var _handel_anfragen: Array = []   # [{von, bis}] offene Handelsanfragen (im Chat angezeigt, 30 s)
 var _geplant := false
 var _letzte := Vector2.ZERO
@@ -79,22 +80,27 @@ func _bauen() -> void:
 func _bau_chat() -> void:
 	var h := 220.0 if _chat_offen else 56.0
 	var rahmen := ColorRect.new()
-	rahmen.position = Vector2(0, 0)
-	rahmen.size = Vector2(596, h + 16)
+	rahmen.position = Vector2(4.8, 4.8)   # Live: Außenring ab 4,8; Kastenkante bei 11,8 (Ringe 7 px)
+	rahmen.size = Vector2(585.4, 224.4 if _chat_offen else 66.0)
 	var m := LederFenster.leder_material(rahmen.size)
 	m.set_shader_parameter("fuell_alpha", 0.16)
 	m.set_shader_parameter("ring_farbe2", Color(0.353, 0.227, 0.118, 0.7))
+	m.set_shader_parameter("naht_abstand", 5.0)   # CSS outline-offset -6
+	m.set_shader_parameter("naht_alpha", 0.6)
+	m.set_shader_parameter("naht_phase", 4.0)
+	m.set_shader_parameter("naht_periode", 10.0)
+	m.set_shader_parameter("naht_dauer", 0.62)
 	rahmen.material = m
 	rahmen.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(rahmen)
-	var x0 := 8.0 + 6.0
+	var x0 := 14.0
 	var namen := [["alle", "Alle"], ["oeffentlich", "Öffentlich"], ["gruppe", "Gruppe"], ["system", "System"]]
-	var bx := x0
+	var bx := 15.0
 	for k in namen:
 		var rb := Button.new()
 		rb.text = Tx.t(k[1])
-		rb.position = Vector2(bx, 14)
-		rb.size = Vector2(131, 30)
+		rb.position = Vector2(bx, 15)
+		rb.size = Vector2(125.5, 29.5)
 		rb.focus_mode = Control.FOCUS_NONE
 		var an: bool = (_chat_kanal == k[0])
 		var sb := StyleBoxFlat.new()
@@ -110,11 +116,11 @@ func _bau_chat() -> void:
 		rb.add_theme_color_override("font_color", Color("fff3c8") if an else Color("f3e1b8"))
 		rb.pressed.connect(func(): _chat_kanal = k[0]; _neu())
 		add_child(rb)
-		bx += 133.0
+		bx += 131.7
 	var kl := Button.new()
 	kl.text = "▲" if _chat_offen else "▼"
-	kl.position = Vector2(bx, 14)
-	kl.size = Vector2(36, 30)
+	kl.position = Vector2(545, 15)
+	kl.size = Vector2(35, 29.5)
 	kl.focus_mode = Control.FOCUS_NONE
 	var sb2 := StyleBoxFlat.new()
 	sb2.bg_color = Color(0.29, 0.184, 0.094, 0.55)
@@ -155,8 +161,8 @@ func _bau_chat() -> void:
 	add_child(_chat_liste)
 	_chat_eingabe = LineEdit.new()
 	_chat_eingabe.placeholder_text = Tx.t("Nachricht …")
-	_chat_eingabe.position = Vector2(x0 + 96, 186)
-	_chat_eingabe.size = Vector2(436, 34)
+	_chat_eingabe.position = Vector2(105, 184)
+	_chat_eingabe.size = Vector2(437, 34)
 	_chat_eingabe.add_theme_font_size_override("font_size", 16)
 	var esb := StyleBoxFlat.new()
 	esb.bg_color = Color(0.11, 0.063, 0.031, 0.55)
@@ -168,11 +174,17 @@ func _bau_chat() -> void:
 	_chat_eingabe.add_theme_color_override("font_color", Color("f3e1b8"))
 	_chat_eingabe.text_submitted.connect(_chat_senden)
 	add_child(_chat_eingabe)
+	var kbox := Panel.new()   # Kanal-Auswahl: Kasten wie das Eingabefeld
+	kbox.position = Vector2(17, 184)
+	kbox.size = Vector2(82, 34)
+	kbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	kbox.add_theme_stylebox_override("panel", esb)
+	add_child(kbox)
 	var kn := SStil.text(self, Tx.t("Öffentlich") + " ⌄", Vector2(x0 + 8, 188), Stil.schrift_text(), 16, Color("f3e1b8"))
 	var sd := Button.new()
 	sd.text = "➤"
-	sd.position = Vector2(x0 + 540, 186)
-	sd.size = Vector2(32, 34)
+	sd.position = Vector2(549, 184)
+	sd.size = Vector2(31, 34)
 	sd.focus_mode = Control.FOCUS_NONE
 	for st in ["normal", "hover", "pressed", "focus"]:
 		sd.add_theme_stylebox_override(st, esb)
@@ -193,10 +205,10 @@ func _bau_karte() -> void:
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(ring)
 	_karte = Control.new()
+	_karte.set_script(load("res://hud/minikarte.gd"))
 	_karte.position = Vector2(cx - 80, cy - 80)
 	_karte.size = Vector2(160, 160)
 	_karte.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_karte.draw.connect(_karte_zeichnen)
 	add_child(_karte)
 	for sig in [Spielzustand.held_geaendert, Spielzustand.gegner_geaendert, Spielzustand.npc_geaendert, Spielzustand.spieler_geaendert]:
 		if not sig.is_connected(_karte_neu):
@@ -257,21 +269,6 @@ func _karte_neu(_a = null) -> void:
 	if _karte:
 		_karte.queue_redraw()
 
-func _karte_zeichnen() -> void:
-	var s := _karte.size
-	var m := s * 0.5
-	var rad := 80.0
-	_karte.draw_circle(m, rad, Color("1d4a1a"))
-	var mitte: Vector2 = Spielzustand.held.get("pos", Vector2.ZERO)
-	var mass := rad * 2.0 / 64.0
-	for gruppe in [[Spielzustand.gegner, Stil.LEBEN], [Spielzustand.npcs, Stil.GRUEN], [Spielzustand.spieler, Stil.EP]]:
-		for e in gruppe[0].values():
-			var q: Vector2 = m + (e.get("pos", Vector2.ZERO) - mitte) * mass
-			if q.distance_to(m) < rad - 4.0:
-				_karte.draw_circle(q, 4.0, gruppe[1])
-	_karte.draw_circle(m, 6.0, Color.WHITE)
-	_karte.draw_arc(m, 7.0, 0, TAU, 24, Color("2f6fd0"), 2.0)
-
 # ── SOLO-Band und Rundknöpfe ──
 func _bau_leiste() -> void:
 	_kampfart_anzeige = Control.new()
@@ -283,26 +280,75 @@ func _bau_leiste() -> void:
 	_kampfart_pruefen()
 	for spalte in 2:
 		var px := _rechts(1862.0 + spalte * 66.0)
-		var pill := ColorRect.new()
-		pill.position = Vector2(px - 4, 634)
-		pill.size = Vector2(72, 286)
-		var pm := LederFenster.leder_material(pill.size)
-		pm.set_shader_parameter("radius", 26.0)
-		pill.material = pm
+		# dunkle Spalte mit Goldbraun-Rand (Live: #2c2115, 2 px #8a6a32, Radius 16), darin je Knopf ein Lederkreis
+		var pill := Panel.new()
+		pill.position = Vector2(px - 1.0 + 0.5 * spalte, 638)
+		pill.size = Vector2(62, 274)
+		var ps := StyleBoxFlat.new()
+		ps.bg_color = Color("2c2115")
+		ps.border_color = Color("8a6a32")
+		ps.set_border_width_all(2)
+		ps.set_corner_radius_all(16)
+		pill.add_theme_stylebox_override("panel", ps)
 		pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(pill)
+		var cx := pill.position.x + 31.0
 		for z in 5:
 			var e: Array = KNOEPFE[z * 2 + spalte]
+			var cy := 668.3 + z * 53.3
+			var kr := ColorRect.new()   # Lederkreis: Ø 45 + Ringe 2 dunkel / 2 braun, Naht gestrichelt (outline-offset -5)
+			kr.size = Vector2(69, 69)
+			kr.position = Vector2(cx, cy) - kr.size * 0.5
+			var km := LederFenster.leder_material(kr.size, true)
+			km.set_shader_parameter("rand_aussen", 12.0)
+			km.set_shader_parameter("ring1", 2.0)
+			km.set_shader_parameter("ring2", 4.0)
+			km.set_shader_parameter("ring3", 4.0)
+			km.set_shader_parameter("naht_abstand", 5.5)
+			km.set_shader_parameter("naht_periode", 9.0)
+			km.set_shader_parameter("naht_phase", 4.5)
+			km.set_shader_parameter("naht_dauer", 0.5)
+			km.set_shader_parameter("schatten", 0.5)
+			kr.material = km
+			kr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(kr)
+			var tex: Texture2D = load("res://hud/bilder/lf_%s.webp" % e[0])
+			for o in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1), Vector2(0, 2)]:   # dunkle Kontur + Schlagschatten (CSS drop-shadow)
+				var sk := TextureRect.new()
+				sk.texture = tex
+				sk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				sk.stretch_mode = TextureRect.STRETCH_SCALE
+				sk.size = Vector2(47, 47)
+				sk.position = Vector2(cx, cy) - sk.size * 0.5 + o
+				sk.modulate = Color(0.11, 0.07, 0.04, 0.6 if o.y == 2.0 else 1.0)
+				sk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				add_child(sk)
 			var b := TextureButton.new()
-			b.texture_normal = load("res://hud/bilder/lf_%s.webp" % e[0])
+			b.texture_normal = tex
 			b.ignore_texture_size = true
 			b.stretch_mode = TextureButton.STRETCH_SCALE
-			b.size = Vector2(50, 50)
-			b.position = Vector2(px + 4, 648 + z * 53.0)
+			b.size = Vector2(47, 47)
+			b.position = Vector2(cx, cy) - b.size * 0.5
 			b.focus_mode = Control.FOCUS_NONE
 			b.tooltip_text = Tx.t(e[1])
 			b.pressed.connect(_menue.bind(e[0]))
 			add_child(b)
+			if e[0] == "sprint":
+				# Goldring, solange der Held rennt (Spielzustand.held.rennt)
+				_sprint_ring = Panel.new()
+				var rs := StyleBoxFlat.new()
+				rs.bg_color = Color(0, 0, 0, 0)
+				rs.border_color = Color("ffd36a")
+				rs.set_border_width_all(3)
+				rs.set_corner_radius_all(30)
+				rs.shadow_color = Color(1, 0.82, 0.4, 0.55)
+				rs.shadow_size = 6
+				_sprint_ring.add_theme_stylebox_override("panel", rs)
+				_sprint_ring.size = Vector2(58, 58)
+				_sprint_ring.position = Vector2(cx, cy) - _sprint_ring.size * 0.5
+				_sprint_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				_sprint_ring.visible = bool(Spielzustand.held.get("rennt", false))
+				add_child(_sprint_ring)
 
 func _kampfart_pruefen() -> void:
 	if _kampfart_anzeige == null:
@@ -322,6 +368,8 @@ func _held() -> void:
 	_lp = float(h.get("lp", 0))
 	_ap_max = maxf(1.0, float(h.get("ausdauer_max", 1)))
 	_ap = float(h.get("ausdauer", _ap_max))
+	if _sprint_ring and is_instance_valid(_sprint_ring):
+		_sprint_ring.visible = bool(h.get("rennt", false))
 	if _balken:
 		_balken.queue_redraw()
 
@@ -380,11 +428,18 @@ func _process(dt: float) -> void:
 const FENSTER_DATEI := {"rucksack": "inventar", "stil": "stil", "karte": "karte", "quests": "quests", "teleport": "teleport", "ausruestung": "ausruestung", "spieler": "spieler", "skills": "skills", "einstellungen": "einstellungen"}
 
 func _menue(was: String) -> void:
+	if was == "sprint":   # Rennen an/aus (Laufenergie): kein Fenster
+		Netz.rennen(not bool(Spielzustand.held.get("rennt", false)))
+		return
 	fenster_oeffnen(FENSTER_DATEI.get(was, was), was)
 
 ## Öffnet (oder schließt, wenn schon offen) das Fenster hud/fenster_<datei>.gd. `schluessel` unterscheidet Fenster desselben Skripts.
 func fenster_oeffnen(datei: String, schluessel := "", daten = null) -> void:
 	var sk := schluessel if schluessel != "" else datei
+	# Überlagerungen (Aktionsmenü, Tipp) liegen über dem offenen Fenster und schließen es nicht
+	if datei in UEBERLAGERUNG:
+		_ueberlagerung_oeffnen(datei, daten)
+		return
 	if _offen == sk:
 		fenster_schliessen()
 		return
@@ -397,13 +452,13 @@ func fenster_oeffnen(datei: String, schluessel := "", daten = null) -> void:
 	var inh: Control = skript.new()
 	if daten != null and "daten" in inh:
 		inh.daten = daten
-	var sz: Vector2 = skript.call("groesse") if skript.has_method("groesse") else Vector2(340, 680)
+	var sz: Vector2 = skript.call("groesse") if skript.has_method("groesse") else LederFenster.STANDARD
 	var titel: String = skript.call("titel") if skript.has_method("titel") else datei
 	_fenster = LederFenster.new(Tx.t(titel), sz)
 	if skript.has_method("position"):
 		_fenster.position = skript.call("position", size)
 	elif sz.y > 600.0:
-		_fenster.position = Vector2(_rechts(1862.0) - sz.x - 6.0, 230.0)
+		_fenster.position = Vector2(_rechts(1862.0) - sz.x + 0.3, 233.0)
 	else:
 		_fenster.position = Vector2((size.x - sz.x) * 0.5, (size.y - sz.y) * 0.5)
 	_fenster.geschlossen.connect(fenster_schliessen)
@@ -413,11 +468,38 @@ func fenster_oeffnen(datei: String, schluessel := "", daten = null) -> void:
 		return
 	inh.position = Vector2.ZERO
 	inh.size = _fenster.inhalt.size
-	_fenster.inhalt.add_child(inh)
 	if inh.has_signal("zaehler"):
-		inh.connect("zaehler", _fenster.zaehler_setzen)
+		inh.connect("zaehler", _fenster.zaehler_setzen)   # vor add_child: manche Fenster melden den Zähler schon in _ready
+	_fenster.inhalt.add_child(inh)
 	if inh.has_signal("schliessen"):
 		inh.connect("schliessen", fenster_schliessen)
+
+const UEBERLAGERUNG := ["aktionsmenue", "tipp"]
+var _ueber: LederFenster
+
+func _ueberlagerung_oeffnen(datei: String, daten) -> void:
+	if _ueber and is_instance_valid(_ueber):
+		_ueber.queue_free()
+	_ueber = null
+	var pfad := "res://hud/fenster_%s.gd" % datei
+	if not ResourceLoader.exists(pfad):
+		return
+	var skript: GDScript = load(pfad)
+	var inh: Control = skript.new()
+	if daten != null and "daten" in inh:
+		inh.daten = daten
+	var sz: Vector2 = skript.call("groesse") if skript.has_method("groesse") else Vector2(300, 300)
+	var lf := LederFenster.new("", sz)
+	add_child(lf)
+	_ueber = lf
+	if inh.has_signal("schliessen"):
+		inh.connect("schliessen", func(): if is_instance_valid(lf): lf.queue_free())
+	await get_tree().process_frame
+	if not is_instance_valid(lf):
+		return
+	inh.position = Vector2.ZERO
+	inh.size = lf.inhalt.size
+	lf.inhalt.add_child(inh)
 
 func fenster_schliessen() -> void:
 	_offen = ""

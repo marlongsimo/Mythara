@@ -5,8 +5,8 @@ extends Control
 ## Gegenstandsbilder (im Live-Spiel 3D-Symbole) fehlen noch: belegte Felder zeigen vorerst den Namen. Besitzer: HUD.
 
 static func titel() -> String: return "Ausrüstung"
-static func groesse() -> Vector2: return Vector2(340, 680)
-static func position(hud: Vector2) -> Vector2: return Vector2(hud.x - 480.0, 236.0)
+static func groesse() -> Vector2: return LederFenster.STANDARD
+static func position(hud: Vector2) -> Vector2: return Vector2(hud.x - 481.7, 233.0)
 
 const Z := 86.0          # Feldgröße
 const LUECKE := 6.0
@@ -44,36 +44,17 @@ class Platz extends GhBau.LederFeld:
 			var k := size.x * 0.55
 			draw_texture_rect(_tex, Rect2((size - Vector2(k, k)) * 0.5, Vector2(k, k)), false, Color(1, 1, 1, 0.35))
 		else:
-			var w := size.x - 10.0
-			var gr := 13
-			var f := GhBau.serif()
-			# Name mittig, bei Bedarf in zwei Zeilen; ein zu langes Wort wird verkleinert (min. 9)
-			var zeilen: PackedStringArray = []
-			while true:
-				zeilen = []
-				var z := ""
-				for t in anzeige.split(" "):
-					var probe := (z + " " + t).strip_edges()
-					if f.get_string_size(probe, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > w and z != "":
-						zeilen.append(z)
-						z = t
-					else:
-						z = probe
-				zeilen.append(z)
-				var breit := 0.0
-				for q in zeilen:
-					breit = maxf(breit, f.get_string_size(q, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x)
-				if breit <= w or gr <= 9:
-					break
-				gr -= 1
-			var y0 := size.y * 0.5 - zeilen.size() * (gr + 3) * 0.5 + f.get_ascent(gr) - 1.0
-			for i in zeilen.size():
-				draw_string(f, Vector2(5, y0 + i * (gr + 3)), zeilen[i], HORIZONTAL_ALIGNMENT_CENTER, w, gr, Color("f3e3b5"))
+			# Gegenstandsbild (wie im Live-Spiel), Seltenheitsrahmen
+			var selt := Bhl.seltenheit(name_id)
+			if selt != "gewoehnlich":
+				draw_rect(Rect2(Vector2(1, 1), size - Vector2(2, 2)), Bhl.feld_rand(selt), false, 2.0)
+			var k := size.x - 10.0
+			draw_texture_rect(Bhl.ding_tex(name_id), Rect2(Vector2(5, 5), Vector2(k, k)), false)
 
 func _ready() -> void:
 	var inh := get_parent()
 	if inh is Control:
-		set_position(-(inh as Control).position)
+		set_position(-(inh as Control).position + Vector2(1.7, 3.0))   # Koordinaten wie bei Fenster (1520, 236)
 	size = groesse()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	GhBau.lf_aufraeumen(self)

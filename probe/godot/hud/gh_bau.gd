@@ -307,7 +307,7 @@ static func lf_aufraeumen(inhalt_knoten: Node, titel_aus := false) -> void:
 	if not (lf is LederFenster):
 		return
 	for k in lf.get_children():
-		if k is Control and k != inh and absf((k as Control).size.y - 4.0) < 0.5 and absf((k as Control).position.y - 64.0) < 1.0:
+		if k is Control and k != inh and absf((k as Control).size.y - 4.0) < 0.5 and absf((k as Control).position.y - 54.0) < 1.0:
 			k.visible = false
 	if titel_aus:
 		if lf._titel_l:
