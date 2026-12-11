@@ -50,6 +50,8 @@ var inventar: Dictionary = {"plaetze": [], "ausgeruestet": {}}
 var chat: Array = []
 ## {ziel_id, aktiv, ereignisse: Array}; ein Ereignis (kampf_ereignis): {ziel_id, art: "schaden"|"heilung"|"verfehlt"|"kritisch", wert}
 var kampf: Dictionary = {"ziel_id": "", "aktiv": false, "ereignisse": []}
+## Kampfzone des Ortes: "einzel" | "mehr" (Mehrkampf) | "sicher" (Sicherheitszone); Netz füllt (live: mehrkampf(ort) -> "mehr")
+var kampfart := "einzel"
 ## letzte Systemmeldung: {text, art}
 var meldung: Dictionary = {}
 
