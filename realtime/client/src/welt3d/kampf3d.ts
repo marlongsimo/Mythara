@@ -65,7 +65,7 @@ export class WeltKampf3D extends WeltKampf {
     if (this.ring) { this.w.motor.szene.remove(this.ring); this.ring = undefined; } if (this.ichBalken) { this.ichBalken.remove(); this.ichBalken = undefined; } }
   protected neu(id: number, held: boolean, typ: string, team: number, x: number, y: number): Figur {
     const nA = held ? this.namen.get(id) : undefined, eigen = nA && nA.a ? heldPruefen(nA.a) : null, h = held ? HOEHE : HOEHE * (((MONSTER[typ] as { hoehe?: number } | undefined)?.hoehe) || 88) / 96;
-    const fl: DFigur = this.w.d.figur("k" + id, held ? { art: "held", ich: false, typ, aussehen: eigen ? eigen.aussehen : null, waffe: eigen ? eigen.waffe : "", teile: [] } as DFigurArt : { art: "gegner", typ }, h);
+    const fl: DFigur = this.w.d.figur((held ? "spieler:" : "gegner:") + id, held ? { art: "held", ich: false, typ, aussehen: eigen ? eigen.aussehen : null, waffe: eigen ? eigen.waffe : "", teile: [] } as DFigurArt : { art: "gegner", typ }, h);
     const nm = document.createElement("div"), lb = document.createElement("div"); nm.className = "ez-name3d " + (team === 0 ? "fremd" : "feind"); lb.className = "ez-balken3d" + (team === 0 ? "" : " feind"); lb.innerHTML = "<i></i>"; document.body.append(nm, lb);
     const leer = { destroy() {}, setVisible() { return leer; } } as unknown, f = { typ, held, team, sp: leer, nm: leer, lb: leer, x, y, zx: x, zy: y, laeuft: false, tot: false, lp: 1, max: 1, bits: 0, schild: false, a: eigen ? aussehenSchluessel(eigen) : "" } as unknown as Figur;
     this.figuren.set(id, f); this.bilder.set(f, { fl, nm, lb, h, id }); return f; }

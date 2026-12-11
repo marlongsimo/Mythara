@@ -1,6 +1,6 @@
 /*
  * DARSTELLER – feste Schnittstelle zwischen Spiellogik (JS, Original-Client) und Darstellung der Welt.
- * Stand 11.12.2026 (Rolle Godot-WebView, Commit 42a272c9c auf claude/godot-webview). Hier am Ziel-Ort; Änderungen nur in Absprache mit Godot-Brücke.
+ * Stand 11.12.2026 (Godot-Brücke, claude/godot-webview f2dbbf6a). Hier am Ziel-Ort; Änderungen nur in Absprache mit Godot-Brücke.
  *
  * Zielbild (KANON 11.12.): auf allen Geräten zeichnet Godot die Welt, das HUD ist das Original in einer WebView.
  * Die Spiellogik von welt3d (spielwelt.ts, quest3d, sammeln3d, handwerk3d, kampf3d, mitspieler, schiffe3d …) bleibt JS und spricht
@@ -43,13 +43,17 @@ export interface Figur {
   teleport(): number;
   ankunft(): void;
   sichtbar(an: boolean): void;
+  /** angelegte Teile wechseln, ohne die Figur neu anzulegen (Rüstung, Waffe) */
+  teile(teile: string[]): void;
+  /** sichtbarer Angriffsstil (kampf3d), optional */
+  stil?(nr: number): void;
   schritt(dtMs: number, gieren: number): void;      // GodotDarsteller: nichts (Godot animiert selbst)
   entfernen(): void;
 }
 
 /** Was die Figur ist – reicht Godot, um Modell, Größe, Farben, Teile zu wählen (FigurenFabrik.gd) */
 export type FigurArt =
-  | { art: "held"; ich: boolean; aussehen: unknown; waffe: string; teile: string[] }       // eigener Held / Mitspieler (shared/aussehen.ts Held + angelegte Teile)
+  | { art: "held"; ich: boolean; typ: string; aussehen: unknown; waffe: string; teile: string[] }   // typ = Satz (schildwaechter|kopfgeldjaeger|elementarist)       // eigener Held / Mitspieler (shared/aussehen.ts Held + angelegte Teile)
   | { art: "gegner"; typ: string; variante?: string; teile?: string[] }                     // shared/config MONSTER bzw. gegnerDef
   | { art: "npc"; datei: string; name?: string }                                             // npc3d NPC3D / Händler / Bank / Kapitän
   | { art: "pet"; id: string } | { art: "tier"; datei: string };
@@ -77,10 +81,12 @@ export interface Darsteller {
   /* ── Figuren ── */
   figur(id: string, art: FigurArt, hoehe: number): Figur;
   /* ── Dinge und Stellen ── */
-  stelle(id: string, modell: string, x: number, y: number, o?: { leer?: boolean; leerModell?: string; dreh?: number; hoch?: number }): void;  // Baum, Erz, Werkstatt, Questding
+  /** modell = „<bereich>:<art>“ mit Daten-id aus shared (z. B. „holz:eiche“, „berg:kupfer“, „werkstatt:esse“), Leer-Modell „…:leer“;
+   *  url/leerUrl = heutige Modell-URL (Rückfall, DreiDarsteller). id = Daten-id der Stelle, eindeutig je Welt (Entscheidung 11.12.) */
+  stelle(id: string, modell: string, x: number, y: number, o?: { leer?: boolean; leerModell?: string; url?: string; leerUrl?: string; dreh?: number; hoch?: number }): void;
   stelleZustand(id: string, z: { leer?: boolean; moment?: boolean; aktiv?: boolean }): void;   // Moment-Leuchten (uKern), verloschen, in Arbeit
   stelleWeg(id: string): void;
-  bodenDing(id: number, bild: string | null, modell: string | null, x: number, y: number): void;   // Beute am Boden (Name bleibt HTML-Schild)
+  bodenDing(id: number, bild: string | null, modell: string | null, x: number, y: number): void;   // Beute am Boden: bild/modell = Gegenstands-id g (kein Pfad); Name bleibt HTML-Schild
   bodenDingWeg(id: number): void;
   marke(x: number, y: number): void; markeWeg(): void; // Laufmarke
   /* ── Effekte ── */
@@ -93,17 +99,19 @@ export interface Darsteller {
 }
 
 /*
- * PROTOKOLL GodotDarsteller (JSON, je Bild gebündelt in EINER Nachricht {b:[…]} statt vieler Einzelaufrufe)
+ * PROTOKOLL GodotDarsteller (JSON-Text, je Bild gebündelt in EINER Nachricht {"b":[Befehl,…]}; Umsetzung: godot/godotdarsteller.ts)
  *
  * Seite → Godot  (postMessage)
  *   {t:"start", x,y}  {t:"springen", x,y}  {t:"mitte", x,y}  {t:"stimmung", e}  {t:"dach", an}  {t:"ausbau", marken:[…]}
- *   {t:"fig", id, a:FigurArt, h}  {t:"fs", id, x,y}  {t:"fb", id, wx,wz}  {t:"fz", id, z}  {t:"fa", id, was:"angriff"|"einmal"|"spezial"|"beil"|"werken"|"angeln"|"trinken"|"sterben"|"teleport"|"ankunft"|"aufladen", …}
+ *   {t:"fig", id, a:FigurArt, h}  {t:"fs", id, x,y}  {t:"fb", id, wx,wz}  {t:"fz", id, z}  {t:"fa", id, was:"angriff"|"einmal"|"spezial"|"beil"|"werken"|"angeln"|"trinken"|"sterben"|"teleport"|"ankunft"|"aufladen"|"richten"|"flug"|"beilweg"|"teile"{teile}|"stil"{nr}, …}
  *   {t:"fsicht", id, an}  {t:"fweg", id}
  *   {t:"st", id, m, x,y, …}  {t:"stz", id, leer,moment,aktiv}  {t:"stweg", id}  {t:"bd", id, bild, modell, x,y}  {t:"bdweg", id}
  *   {t:"marke", x,y | null}  {t:"gesch", art, von, nach, ms}  {t:"fx", art, x,y, o}  {t:"wackeln", s}  {t:"wetter", art, s}  {t:"karte", r:[x,y,b,h]|null, felder}
  *
  * Godot → Seite  (js("__darsteller.…"))
- *   bild({g, n, a, kam:[16]})           je Bild: gieren, neigen, abstand, Sicht-Projektion → aufEbene() rechnet in JS (kein Rückweg nötig)
+ *   bild({g, n, a, kam:[16], w, h})    je Bild: gieren, neigen, abstand, Sicht-Projektion (kam[i*4+j] = Spalte i, Zeile j von
+ *                                      cam.get_camera_projection() * Projection(cam.get_camera_transform().affine_inverse())), w/h = Seitengröße in CSS-Pixeln
+ *                                      → aufEbene() rechnet in JS (geprüft gleich Camera3D.unproject_position)
  *   tipp({px,py, boden:{x,z}|null, fig:[{art,id}]})      Tipp in die Welt → beimKlick bzw. Ziel (Treffer-Paket)
  *   lang({px,py, boden, fig})          langes Drücken ≥ 450 ms, < 10 px → beimLang → menueBei() Original
  *   fertig({id, dauer:{clip:ms}})      Figur geladen: Clip-Längen (für beilHieb/werken/sterben-Rückgaben)

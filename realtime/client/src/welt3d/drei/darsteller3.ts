@@ -42,6 +42,8 @@ export class DreiFigur implements Figur {
   entfernen(): void { this.f.entfernen(this.szene); }
   /** optional (kampf3d): Angriffsstil an der Figur */
   stil(nr: number): void { this.ruf("stil", undefined, nr); }
+  /** angelegte Teile wechseln: die three-Figur liest sie selbst aus ihrer Quelle (angelegteEbenen) – hier nichts zu tun */
+  teile(_teile: string[]): void { /* Held3D folgt der Quelle */ }
 }
 
 export class DreiDarsteller implements Darsteller {
