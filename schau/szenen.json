@@ -974,6 +974,27 @@
       "shots": []
     },
     {
+      "id": "modellschau",
+      "datei": "modellschau.html",
+      "titel": "Modellschau (Tagebuch)",
+      "beschreibung": "Beliebiges glb in der Kreisfahrt auf der Wiese (?glb=medien/tmp/<datei>.glb), für Vorher/Nachher-Vergleiche.",
+      "dauer": 18,
+      "art": "film",
+      "datum": "2026-12-11",
+      "quer": "modellschau.html?auto=1&format=quer",
+      "hoch": "modellschau.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "modell",
+          "ab_s": 0,
+          "dauer_s": 18,
+          "was": "Modellschau: Kreisfahrt um ein glb (?glb=…)",
+          "quer": "modellschau.html?auto=1&format=quer&shot=modell",
+          "hoch": "modellschau.html?auto=1&format=hoch&shot=modell"
+        }
+      ]
+    },
+    {
       "id": "hauptstaedte",
       "datei": "hauptstaedte.html",
       "titel": "Die drei Hauptstädte (07.12.)",

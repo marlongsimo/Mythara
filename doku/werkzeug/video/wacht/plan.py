@@ -121,6 +121,15 @@ SHORTS7["n1012c"] = [("lk1", "kochorte", "", 0.5, 9, [("hooklg2", 0, 5), ("lkk1"
 SHORTS2.update(SHORTS7)
 def jobs_koch():
     return [{"szene": "kochorte", "format": "hoch", "ui": 1, "fps": 30, "sek": 9 * B + 0.4 if i != "lk6" else 7 * B + 0.4, "auf": 1.0, "ab": 0.5 if i != "lk6" else 5.0, "extra": f"ort={o}&rezept={r}", "out": f"{OUT}/{i}-hoch"} for (i, o, r) in KOCH]
+# Tagebuch 11.12.: „Ich habe Weltobjekte abgespeckt“ (#355, Dreieckszahlen aus den glb-Dateien gemessen): Holzstapel 5.955→1.500, Kutsche 5.884→2.500, Fähre 12.536→3.000
+STYLE["n1101"] = {"grade": "eq=contrast=1.05:saturation=1.1,vignette=angle=0.3", "grain": 0, "musik": 4, "vol": 0.55}
+SHORTS7["n1101"] = [("tgA", "split", "", 0, 10, [("tg_hook", 0, 5), ("lab_holz", 0, 10), ("tg_jetzt", 5, 7.5), ("tg_gleich", 7.5, 10)]), ("tgB", "split", "", 0, 10, [("tg_draht", 0, 10), ("lab_holz", 0, 10)]),
+                    ("tgC", "split", "", 0, 10, [("lab_kutsche", 0, 10), ("tg_kutsche", 0, 4)]), ("tgD", "split", "", 0, 14, [("lab_faehre", 0, 14), ("tg_faehre", 0, 4), ("tg_16", 4.5, 9), ("tgfrage", 9.5, None)])]
+SHORTS2.update(SHORTS7)
+OBJ = [("hsa", "holzstapel_alt", ""), ("hsn", "holzstapel_neu", ""), ("hda", "holzstapel_alt", "&draht=1"), ("hdn", "holzstapel_neu", "&draht=1"), ("kda", "kutsche_alt", "&draht=1"), ("kdn", "kutsche_neu", "&draht=1"),
+       ("fda", "faehre_alt", "&draht=1"), ("fdn", "faehre_neu", "&draht=1")]
+def jobs_obj():
+    return [{"szene": "modellschau", "shot": "modell", "format": "quer", "ui": 0, "fps": 30, "sek": (14 if i.startswith("fd") else 10) * B + 0.4, "auf": 1.0, "ab": 1.0, "extra": f"glb=medien/tmp/{g}.glb{d}", "out": f"{OUT}/{i}-quer"} for (i, g, d) in OBJ]
 def jobs_n():
     return [dict({"szene": sz, "format": "hoch", "ui": 1, "fps": 30, "sek": beats(nb) + 0.4, "auf": 1.0, "ab": ab, "out": f"{OUT}/{i}-hoch"}, **({"shot": sh} if sh else {})) for L in SHORTS7.values() for (i, sz, sh, ab, nb, tx) in L]
 def jobs_hoch4():
@@ -145,7 +154,7 @@ def jobs(fmt, out, n):
     return J
 if __name__ == "__main__":
     if sys.argv[1] == "jobs":
-        fmt, out, n = sys.argv[2], sys.argv[3], int(sys.argv[4]); OUT = out; J = (jobs_koch() if os.environ.get("NEU") == "8" else jobs_n() if os.environ.get("NEU") == "7" else jobs_tb2() if os.environ.get("NEU") == "6" else jobs_tb() if os.environ.get("NEU") == "5" else jobs_hoch4() if os.environ.get("NEU") == "4" else jobs_hoch2() if os.environ.get("NEU") else jobs_hoch()) if fmt == "hoch" else jobs(fmt, out, n)
+        fmt, out, n = sys.argv[2], sys.argv[3], int(sys.argv[4]); OUT = out; J = (jobs_obj() if os.environ.get("NEU") == "9" else jobs_koch() if os.environ.get("NEU") == "8" else jobs_n() if os.environ.get("NEU") == "7" else jobs_tb2() if os.environ.get("NEU") == "6" else jobs_tb() if os.environ.get("NEU") == "5" else jobs_hoch4() if os.environ.get("NEU") == "4" else jobs_hoch2() if os.environ.get("NEU") else jobs_hoch()) if fmt == "hoch" else jobs(fmt, out, n)
         J.sort(key=lambda j: -j["sek"]); buckets = [[] for _ in range(n)]; last = [0] * n
         for j in J: k = last.index(min(last)); buckets[k].append(j); last[k] += j["sek"] + 15
         for k, b in enumerate(buckets): json.dump(b, open(f"{out}/jobs{k}.json", "w"), indent=1)
