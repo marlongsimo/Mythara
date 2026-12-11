@@ -2,11 +2,11 @@ extends Control
 ## Skills im Leder-Look des Live-Spiels (rahmen.ts tabZeichnen „skills“, index.html .sraster/.skachel/.sfuss, body.hud-rechts):
 ## 3 Spalten Kacheln (Symbol links, Level rechts, XP-Balken unten), zuerst die Kampf-Skills, dann die Berufe; unten „Gesamtlevel“
 ## bzw. die XP-Leiste des angetippten Skills. Liest nur Spielzustand (held.skills / held.berufe = XP), keine Aktion.
-## Fenstermaße und Lage wie im Live-Spiel (2000×923: x 1520, y 236, 340×680). Besitzer: HUD.
+## Fenstermaße und Lage wie im Live-Spiel (2000×923: x 1518,3, y 233, 344×686 samt Ringen). Besitzer: HUD.
 
 static func titel() -> String: return "Skills"
-static func groesse() -> Vector2: return Vector2(340, 680)
-static func position(hud: Vector2) -> Vector2: return Vector2(hud.x - 480.0, 236.0)
+static func groesse() -> Vector2: return LederFenster.STANDARD
+static func position(hud: Vector2) -> Vector2: return Vector2(hud.x - 481.7, 233.0)
 
 const ORIGIN := Vector2(25, 62)   # linke obere Ecke der ersten Kachel (Fenster-Koordinaten)
 const KW := 94.0
@@ -57,7 +57,7 @@ func _ready() -> void:
 	# Koordinaten gelten ab der Fensterecke, nicht ab dem Inhaltsbereich
 	var inh := get_parent()
 	if inh is Control:
-		set_position(-(inh as Control).position)
+		set_position(-(inh as Control).position + Vector2(1.7, 3.0))   # Koordinaten wie bei Fenster (1520, 236)
 	size = groesse()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	GhBau.lf_aufraeumen(self)
