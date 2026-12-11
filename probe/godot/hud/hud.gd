@@ -37,6 +37,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var ueber := Control.new()
 	ueber.set_script(load("res://hud/ueberkopf.gd"))
+	_kopfanzeige = ueber
 	add_child(ueber)
 	move_child(ueber, 0)
 	var xp := Control.new()
@@ -465,6 +466,12 @@ func _process(dt: float) -> void:
 # ── Fenster: jedes liegt in hud/fenster_<name>.gd (Control) mit statischen Funktionen titel(), groesse() -> Vector2 (Entwurfseinheiten),
 #    optional position(hud_groesse: Vector2) -> Vector2 und Signal `zaehler(text)`. Knopf-Namen → Dateinamen siehe FENSTER_DATEI.
 const FENSTER_DATEI := {"rucksack": "inventar", "stil": "stil", "karte": "karte", "quests": "quests", "teleport": "teleport", "ausruestung": "ausruestung", "spieler": "spieler", "skills": "skills", "einstellungen": "einstellungen"}
+
+var _kopfanzeige: Control
+## Langklick/Aktionsmenü auf einen Gegner: Name + Stufe über ihm zeigen (Welt-Code ruft hud.gegner_markieren(id))
+func gegner_markieren(id) -> void:
+	if _kopfanzeige:
+		_kopfanzeige.markieren(id)
 
 func _menue(was: String) -> void:
 	if was == "sprint":   # Rennen an/aus (Laufenergie): kein Fenster
