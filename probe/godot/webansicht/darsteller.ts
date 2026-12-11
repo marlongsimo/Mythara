@@ -93,7 +93,7 @@ export interface Darsteller {
 }
 
 /*
- * PROTOKOLL GodotDarsteller (JSON, je Bild gebündelt in EINER Nachricht {b:[…]} statt vieler Einzelaufrufe)
+ * PROTOKOLL GodotDarsteller (JSON-Text, je Bild gebündelt in EINER Nachricht {"b":[Befehl,…]}; Umsetzung: godot/godotdarsteller.ts)
  *
  * Seite → Godot  (postMessage)
  *   {t:"start", x,y}  {t:"springen", x,y}  {t:"mitte", x,y}  {t:"stimmung", e}  {t:"dach", an}  {t:"ausbau", marken:[…]}
@@ -103,7 +103,9 @@ export interface Darsteller {
  *   {t:"marke", x,y | null}  {t:"gesch", art, von, nach, ms}  {t:"fx", art, x,y, o}  {t:"wackeln", s}  {t:"wetter", art, s}  {t:"karte", r:[x,y,b,h]|null, felder}
  *
  * Godot → Seite  (js("__darsteller.…"))
- *   bild({g, n, a, kam:[16]})           je Bild: gieren, neigen, abstand, Sicht-Projektion → aufEbene() rechnet in JS (kein Rückweg nötig)
+ *   bild({g, n, a, kam:[16], w, h})    je Bild: gieren, neigen, abstand, Sicht-Projektion (kam[i*4+j] = Spalte i, Zeile j von
+ *                                      cam.get_camera_projection() * Projection(cam.get_camera_transform().affine_inverse())), w/h = Seitengröße in CSS-Pixeln
+ *                                      → aufEbene() rechnet in JS (geprüft gleich Camera3D.unproject_position)
  *   tipp({px,py, boden:{x,z}|null, fig:[{art,id}]})      Tipp in die Welt → beimKlick bzw. Ziel (Treffer-Paket)
  *   lang({px,py, boden, fig})          langes Drücken ≥ 450 ms, < 10 px → beimLang → menueBei() Original
  *   fertig({id, dauer:{clip:ms}})      Figur geladen: Clip-Längen (für beilHieb/werken/sterben-Rückgaben)
