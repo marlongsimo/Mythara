@@ -234,7 +234,7 @@ func wasser_chunk(ci: int, cj: int, mat_wasser: Material, mat_moor: Material) ->
 				if nass(cx - 1, cz - 1) and nass(cx, cz - 1) and nass(cx - 1, cz) and nass(cx, cz):
 					f = 0.9 if moor else 0.86
 				else:
-					f = 1.15 if moor else 1.32
+					f = 1.1 if moor else 1.12
 				ecken.append([Vector3(x0 + cx, wy, z0 + cz), Color(f, f, f)])
 			# Ecken: 0 = (0,0), 1 = (1,0), 2 = (0,1), 3 = (1,1); im Uhrzeigersinn von oben (Godot)
 			for tri in [[0, 3, 2], [0, 1, 3]]:

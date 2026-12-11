@@ -145,7 +145,7 @@ for dz in (0, 1):
 v /= np.maximum(n_, 1)                                                      # Anteil Wasserfelder um jeden Gitterpunkt
 sm = v
 for _ in range(3): sm = box(sm, 1)                                          # weich: Böschung über ca. 4 Felder
-tiefe = np.clip(sm * 1.5, 0, 1) * 0.65                                      # Betttiefe in Metern
+tiefe = np.clip(sm * 1.5, 0, 1) * 1.0                                       # Betttiefe in Metern
 orig = hoehe.copy()
 hoehe -= tiefe
 # Uferhöhe: höchste Geländehöhe ohne Wasser im Umkreis von 5 Feldern (grobes Maximum), dann weich und 30 cm tiefer als das Ufer
@@ -158,7 +158,7 @@ for d in range(-5, 6):
     m2 = np.maximum(m2, np.roll(mx, d, 1))
 m2 = np.where(m2 < -50, orig, m2)                                           # weit vom Ufer (Meer): eigene Höhe
 for _ in range(3): m2 = box(m2, 2)
-spiegel = np.where(v > 0, m2 - 0.30, 0).astype(np.float32)                  # Wasserspiegel nur an Punkten mit Wasserfeldern
+spiegel = np.where(v > 0, m2 - 0.55, 0).astype(np.float32)                  # Wasserspiegel nur an Punkten mit Wasserfeldern
 sc = np.round((spiegel + 16.0) * 100.0).astype(np.int64); sc[v <= 0] = 0
 Image.fromarray(np.stack([sc >> 8, sc & 255, np.zeros_like(sc)], -1).astype(np.uint8), "RGB").save(os.path.join(AUS, "wasser.bild"), format="PNG", optimize=True)
 print("Gewässerbetten gesenkt; tiefster Punkt", round(float(hoehe.min()), 2), "m")
