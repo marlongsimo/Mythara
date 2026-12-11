@@ -283,6 +283,8 @@ var schatten_knopf: Button
 
 func _ready() -> void:
 	rng.seed = 4711
+	if "voll" in OS.get_cmdline_user_args():
+		Spielzustand.verbindung = "im_spiel"   # Test: volle Baumdichte und Server-Gehraster wie mit Verbindung
 	welt = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt.json"))
 	var t_start := Time.get_ticks_msec()
 	var gj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/gegner.json"))
