@@ -74,6 +74,9 @@ var ladezeit_ms := 0
 var szene_mb := 0.0
 var daecher_aus := false      # Einstellung „Dächer“ (user://einstellungen.cfg)
 var daecher_knopf: Button
+var skilling_obj: Node3D
+var tiere_obj: Node3D
+var hud_node: Control
 var welt_mgr
 var online := false         # Spiel mit Server (Spielzustand.verbindung == "im_spiel" beim Start): Bewegung nur aus dem Netz
 var figuren_verwalter
@@ -328,12 +331,20 @@ func _ready() -> void:
 	# Gelände, Gras, Gebäude und Kleinteile: Chunk-Manager (nur Chunks um den Helden sind geladen)
 	welt_mgr = load("res://skripte/welt.gd").new()
 	add_child(welt_mgr)
+	skilling_obj = load("res://skripte/skilling.gd").new()
+	add_child(skilling_obj)
+	if not "ohneskill" in OS.get_cmdline_user_args():
+		skilling_obj.starten(self)
+	tiere_obj = load("res://skripte/tiere.gd").new()
+	add_child(tiere_obj)
+	tiere_obj.starten(self)
 	welt_mgr.starten(self, gelaende_obj, modern_obj, szene_obj)
 	# echte glb-Objekte (Kessel, Herd …) wieder setzen: Unterkante auf den Boden wie welt3d/weltglb.ts
 	for q in JSON.parse_string(FileAccess.get_file_as_string("res://haus/kleinteile/glbteile.json")):
 		var pfad := "res://modelle/" + String(q["glb"])
 		if not ResourceLoader.exists(pfad): continue
-		var o: Node3D = load(pfad).instantiate()
+		var o: Node3D = inst_sicher(pfad)
+		if o == null: continue
 		var tl: Array = []
 		_meshes_sammeln(o, Transform3D.IDENTITY, tl)
 		var bb := _aabb_von(tl)
@@ -345,7 +356,8 @@ func _ready() -> void:
 		neue_haeuser.append(o)
 	# Brunnen und Marktstände im Stil „Klar“ (Fuß wie welt3d: Höhe am Fuß, keine Drehung)
 	for teil in [["brunnen_01", 48.0, 32.85], ["marktstand_01", 39.5, 39.0], ["marktstand_03", 56.0, 40.0], ["marktstand_02", 43.5, 42.0], ["marktstand_02", 34.5, 40.5]]:
-		var o: Node3D = load("res://haus/%s_klar.glb" % teil[0]).instantiate()
+		var o: Node3D = inst_sicher("res://haus/%s_klar.glb" % teil[0])
+		if o == null: continue
 		o.position = Vector3(teil[1], _h(teil[1], teil[2]), teil[2])
 		_klar_anwenden(o)
 		add_child(o)
@@ -364,6 +376,8 @@ func _ready() -> void:
 	await _fortschritt(0.7)
 	var t_welt := Time.get_ticks_msec()
 	welt_mgr.aktualisieren(held["wurzel"].position if online else Vector3(48.0, 0.0, 38.0), true)   # Start: die Chunks um die Waldmark gleich laden
+	skilling_obj._zeit = 1.0
+	skilling_obj.aktualisieren(held["wurzel"].position if online else Vector3(48.0, 0.0, 38.0), 0.0)
 	welt_ladezeit_ms = Time.get_ticks_msec() - t_welt
 	await _fortschritt(1.0)
 	if lade_schicht != null:
@@ -592,11 +606,36 @@ func _teil_anhaengen(skel: Skeleton3D, pfad: String) -> void:
 			stapel.append(c)
 	t.queue_free()
 
+## Modell laden und aufstellen – null, wenn die Datei fehlt oder nicht lesbar ist (ein Aufruf auf null stürzt auf dem Gerät ab)
+func inst_sicher(pfad: String) -> Node3D:
+	var r = load(pfad)
+	if r is PackedScene:
+		return (r as PackedScene).instantiate()
+	push_error("Modell fehlt oder nicht ladbar: " + pfad)
+	return null
+
 func _figur_bauen(art: String) -> Dictionary:
 	var f: Dictionary = FIG[art]
 	if not szenen.has(art):
-		szenen[art] = load(f["pfad"])
-	var inst: Node3D = (szenen[art] as PackedScene).instantiate()
+		var ps = load(f["pfad"])
+		if not (ps is PackedScene):
+			push_error("Figurenmodell fehlt oder nicht ladbar: %s (%s)" % [art, f["pfad"]])
+			Spielzustand.melden("Modell fehlt: %s | Missing model: %s" % [f["pfad"], f["pfad"]], "fehler")   # sichtbar im Chat (Systemzeile), damit der Fehler am Gerät auffindbar ist
+			ps = null
+		szenen[art] = ps
+	var inst: Node3D
+	if szenen[art] != null:
+		inst = (szenen[art] as PackedScene).instantiate()
+	else:
+		# Ersatzfigur: eine Kapsel, damit das Spiel weiterläuft
+		var kap := MeshInstance3D.new()
+		var cm := CapsuleMesh.new()
+		cm.radius = 0.3
+		cm.height = 1.7
+		kap.mesh = cm
+		kap.position.y = 0.85
+		inst = Node3D.new()
+		inst.add_child(kap)
 	var wurzel := Node3D.new()
 	wurzel.add_child(inst)
 	inst.scale = Vector3.ONE * float(f["h"]) / 1.8
@@ -617,9 +656,9 @@ func _figur_bauen(art: String) -> Dictionary:
 						for v in sicht:
 							if name.begins_with(String(v).replace(".", "_")):
 								n.visible = true
-								if f.has("haar") and String(v).begins_with("kopf.haar"):
+								if f.has("haar") and (String(v).begins_with("kopf.haar") or String(v).begins_with("kopf.bart")):
 									var hc: Color = f["haar"]
-									var gb: Color = f["haar_gebaut"]
+									var gb: Color = f["bart_gebaut"] if String(v).begins_with("kopf.bart") and f.has("bart_gebaut") else f["haar_gebaut"]
 									var mi := n as MeshInstance3D
 									for si in mi.mesh.get_surface_count():
 										var m := mi.get_active_material(si)
@@ -630,7 +669,7 @@ func _figur_bauen(art: String) -> Dictionary:
 	var skel := _skelett_finden(inst)
 	if skel != null:
 		for t in f.get("teile", []):
-			_teil_anhaengen(skel, "res://modelle/figuren/held4mann_teile/%s.glb" % t)
+			_teil_anhaengen(skel, "res://modelle/figuren/%s/%s.glb" % [f.get("teile_ordner", "held4mann_teile"), t])
 	var ap := _ap_finden(inst)
 	var ruhe_n: String = f["ruhe"]
 	var lauf_n: String = f["lauf"]
@@ -658,10 +697,15 @@ func _anim(fg: Dictionary, name: String) -> void:
 	fg["anim"] = name
 	var ap: AnimationPlayer = fg["ap"]
 	if ap.has_animation(name):
+		if name.begins_with("hieb") or name.begins_with("angeln"):
+			ap.get_animation(name).loop_mode = Animation.LOOP_LINEAR   # Arbeitshaltungen laufen weiter
 		ap.play(name, 0.15)
 
 func _held_bauen() -> void:
-	held = _figur_bauen("held")
+	var eigen := "held"
+	if online and Spielzustand.held.get("aussehen", null) is Dictionary:
+		eigen = load("res://figuren/aussehen.gd").art_fuer(FIG, Spielzustand.held["aussehen"], String(Spielzustand.held.get("waffe", "schwert")))
+	held = _figur_bauen(eigen)
 	var st: Array = welt["start"]
 	held["wurzel"].position = Vector3(st[0], gelaende_obj.steh_hoehe(st[0], st[1]), st[1])
 	held["hat_ziel"] = false
@@ -793,7 +837,64 @@ func _kamera_setzen() -> void:
 	rig.rotation = Vector3(-deg_to_rad(pitch), yaw, 0)
 	kamera.position = Vector3(0, 0, dist)
 
+## Tipp auf einen Händler oder Questgeber: hingehen, dann Laden bzw. Gespräch öffnen (der Server prüft die Nähe)
+func _npc_antippen(pos: Vector2) -> bool:
+	if figuren_verwalter == null or hud_node == null:
+		return false
+	var best := ""
+	var bd := 60.0
+	for n in figuren_verwalter.knoten:
+		if not String(n).begins_with("Npc_"):
+			continue
+		var e: Dictionary = Spielzustand.npcs.get(String(n).substr(4), {})
+		if String(e.get("laden", "")) == "" and String(e.get("quest", "")) == "":
+			continue
+		var w3: Node3D = figuren_verwalter.knoten[n]["fg"]["wurzel"]
+		var sp := kamera.unproject_position(w3.position + Vector3(0, 1.0, 0))
+		if sp.distance_to(pos) < bd:
+			bd = sp.distance_to(pos)
+			best = String(n).substr(4)
+	if best == "":
+		return false
+	var e: Dictionary = Spielzustand.npcs[best]
+	var stand := _npc_stand(Vector2(e["pos"]), Vector2(held["wurzel"].position.x, held["wurzel"].position.z))
+	if String(e.get("laden", "")) != "":
+		var lid: String = e["laden"]
+		Netz.hingehen(stand, func(): hud_node.fenster_oeffnen("laden", "laden", {"id": lid}))
+	else:
+		Netz.npc_ansprechen(best, stand)
+	return true
+
+func _npc_stand(ort: Vector2, held_p: Vector2) -> Vector2:
+	var b := Vector2.INF
+	for dx in range(-2, 3):
+		for dz in range(-2, 3):
+			var c := Vector2(floor(ort.x) + 0.5 + dx, floor(ort.y) + 0.5 + dz)
+			if c.distance_to(ort) > 2.2 or c.distance_to(ort) < 0.9:
+				continue
+			if gelaende_obj.gesperrt(int(floor(c.x - gelaende_obj.x0)), int(floor(c.y - gelaende_obj.z0))):
+				continue
+			if b == Vector2.INF or c.distance_to(held_p) < b.distance_to(held_p):
+				b = c
+	return b
+
+## Antwort des Servers im Gespräch: Fenster öffnen bzw. weiterführen
+func _dialog_zeigen(m: Dictionary) -> void:
+	if hud_node == null:
+		return
+	var offen := false
+	if "_offen" in hud_node and hud_node._offen == "dialog" and hud_node._fenster != null and is_instance_valid(hud_node._fenster):
+		var inh = hud_node._fenster.inhalt.get_child(0) if hud_node._fenster.inhalt.get_child_count() > 0 else null
+		if inh != null and inh.has_method("nachricht"):
+			inh.nachricht(m)
+			offen = true
+	if not offen and not m.get("ende", false):
+		hud_node.fenster_oeffnen("dialog", "dialog")
+
 func _ziel_setzen(pos: Vector2) -> void:
+	if online and float(Spielzustand.herstellen.get("glut_bis", 0)) > float(Time.get_ticks_msec()):
+		Netz.herstellen_glut()   # Glut-/Garpunkt-Fenster: jeder Tipp zählt
+		return
 	if online and figuren_verwalter != null:
 		# Tipp auf einen Gegner = angreifen (nächster Gegner im Bild, höchstens 70 Bildpunkte entfernt)
 		var bester := ""
@@ -807,6 +908,13 @@ func _ziel_setzen(pos: Vector2) -> void:
 					bester = String(n)
 		if bester != "":
 			Netz.angreifen(int(bester.substr(7)))
+			return
+		# Tipp auf eine Skilling-Stelle (Baum, Erz, Kraut, Fangstelle …)
+		if skilling_obj != null and skilling_obj.antippen(pos, kamera, held["wurzel"].position):
+			return
+		if skilling_obj != null and skilling_obj.werkstatt_antippen(pos, kamera, held["wurzel"].position):
+			return
+		if _npc_antippen(pos):
 			return
 	var o := kamera.project_ray_origin(pos)
 	var n := kamera.project_ray_normal(pos)
@@ -942,7 +1050,13 @@ func _oberflaeche_bauen() -> void:
 		var hl := CanvasLayer.new()   # die eigentliche Oberfläche (hud/): liest nur Spielzustand
 		hl.layer = 2
 		add_child(hl)
-		hl.add_child(load("res://hud/hud.tscn").instantiate())
+		var hud_inst := load("res://hud/hud.tscn").instantiate()
+		hud_node = hud_inst
+		hl.add_child(hud_inst)
+		Spielzustand.dialog_neu.connect(_dialog_zeigen)
+		# Tipp auf eine Werkstatt -> Rezeptfenster des HUD (Rezepte: Netz.rezepte_fuer(station))
+		Spielzustand.werkstatt_gewaehlt.connect(func(station: String, wname: String, stand: Vector2):
+			hud_inst.fenster_oeffnen("herstellen", "herstellen", {"station": station, "name": wname, "stand": stand}))
 	var wurzel := Control.new()
 	wurzel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	wurzel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1055,6 +1169,8 @@ func _process(dt: float) -> void:
 	if not online:
 		_held_bewegen(dt)
 	welt_mgr.aktualisieren(held["wurzel"].position)
+	skilling_obj.aktualisieren(held["wurzel"].position, dt)
+	tiere_obj.aktualisieren(held["wurzel"].position, dt)
 	if not online:
 		_npcs_bewegen(dt)
 	_daecher_pruefen()

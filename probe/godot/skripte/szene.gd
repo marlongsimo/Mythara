@@ -155,6 +155,15 @@ func _mesh_von(e: Dictionary) -> ArrayMesh:
 	var col := PackedColorArray()
 	if g["col"] != null:
 		col = _f32(g["col"]).to_color_array()
+		# Sehr dunkle Vertexfarben (Tannen: Mittel ≈ 0,045) werden mit den neuen Mustern schwarz: auf das Niveau der Laubbäume anheben
+		var summe := 0.0
+		for c in col:
+			summe += (c.r + c.g + c.b) / 3.0
+		var mittel := summe / maxf(1.0, float(col.size()))
+		if mittel > 0.001 and mittel < 0.06:
+			var f := minf(0.115 / mittel, 3.0)
+			for i in col.size():
+				col[i] = Color(minf(col[i].r * f, 1.0), minf(col[i].g * f, 1.0), minf(col[i].b * f, 1.0), col[i].a)
 	var idx := _f32(g["idx"]).to_int32_array()
 	var am := ArrayMesh.new()
 	var grp: Array = g["groups"]

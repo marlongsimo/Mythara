@@ -17,6 +17,21 @@ signal inventar_geaendert()
 signal chat_neu(zeile: Dictionary)
 signal kampf_ereignis(e: Dictionary)
 signal meldung_neu(m: Dictionary)
+## Skilling (Netz füllt): eine Stelle wurde leer/kam wieder (beruf: holz, berg, kraut, fisch, wurm, licht, pflanze), Ereignis beim Sammeln
+signal sammel_leer_geaendert(beruf: String)
+signal sammel_ereignis(e: Dictionary)
+## Handwerk/Kochen (Netz füllt): Ablauf an einer Station
+signal herstell_ereignis(e: Dictionary)
+## Gespräch mit einem NPC (Server {t:"dialog", npc, dialog?: {zeilen, antworten}, zeilen?, ende?}) – das HUD öffnet/füttert fenster_dialog.nachricht(m)
+signal dialog_neu(m: Dictionary)
+## Quest-Stände oder Questpunkte haben sich geändert
+signal quests_geaendert()
+## Handel zwischen Spielern: Spielzustand.handel geändert ({} = kein Handel; {anfrage_von} = jemand fragt; sonst offener Handel)
+signal handel_geaendert()
+## Freunde: Liste, Anfragen oder Online-Stand geändert
+signal freunde_geaendert()
+## Tipp auf eine Werkstatt (Feuer, Herd, Werkbank …): das HUD zeigt das Rezeptfenster; stand = Standplatz für Netz.herstellen
+signal werkstatt_gewaehlt(station: String, name: String, stand: Vector2)
 
 ## "getrennt" | "verbindet" | "angemeldet" | "im_spiel"
 var verbindung := "getrennt":
@@ -52,6 +67,24 @@ var chat: Array = []
 var kampf: Dictionary = {"ziel_id": "", "aktiv": false, "ereignisse": []}
 ## Kampfzone des Ortes: "einzel" | "mehr" (Mehrkampf) | "sicher" (Sicherheitszone); Netz füllt (live: mehrkampf(ort) -> "mehr")
 var kampfart := "einzel"
+## Skilling: leere Stellen je Beruf: beruf -> {stellen_id: bis (Time.get_ticks_msec, 0 = ruht/zieht weiter)}; gefällte Bäume, abgebaute Adern …
+var sammel_leer: Dictionary = {}
+## Skilling: was der Held gerade sammelt: {beruf, id, aktiv: bool, moment_bis: ms} (leer = nichts)
+var sammeln: Dictionary = {}
+## Handwerk/Kochen: was der Held gerade herstellt: {rezept, station, menge, rest, aktiv: bool, ms (je Stück), glut_bis: ms} (leer = nichts)
+var herstellen: Dictionary = {}
+## Laufendes Gespräch (letzte Server-Nachricht, siehe dialog_neu); {} = keins
+var dialog: Dictionary = {}
+## Quest-Stände: id -> Stand des Servers ("" neu, "angeboten", "aktiv" …, "abholbereit", "fertig"); verfolgte aktive Quest: "verfolgt"
+var quests: Dictionary = {}
+var questpunkte := 0
+## Handel (Format wie hud/fenster_handel.gd): {mit, stufe, ich: {posten: [[g, n]], splitter, ok}, er: {…}, freiIch, freiEr} | {anfrage_von} | {}
+var handel: Dictionary = {}
+## Freunde (Format wie hud/fenster_spieler.gd): [{n, online, ort, kampf, zuletzt}], Anfragen an mich und von mir (Namen)
+var freunde: Array = []
+var freunde_anfragen: Array = []
+var freunde_gesendet: Array = []
+var freunde_geladen := false
 ## letzte Systemmeldung: {text, art}
 var meldung: Dictionary = {}
 
@@ -102,11 +135,52 @@ func kampf_melden(e: Dictionary) -> void:
 	kampf["ereignisse"].append(e)
 	kampf_ereignis.emit(e)
 
+func sammel_leer_setzen(beruf: String, stellen: Dictionary) -> void:
+	sammel_leer[beruf] = stellen
+	sammel_leer_geaendert.emit(beruf)
+
+func sammel_melden(e: Dictionary) -> void:
+	sammel_ereignis.emit(e)
+
+func herstell_melden(e: Dictionary) -> void:
+	herstell_ereignis.emit(e)
+
+func dialog_setzen(m: Dictionary) -> void:
+	dialog = {} if m.get("ende", false) else m
+	dialog_neu.emit(m)
+
+func handel_setzen(h: Dictionary) -> void:
+	handel = h
+	handel_geaendert.emit()
+
+func freunde_setzen(liste: Array, an_mich: Array, von_mir: Array) -> void:
+	freunde = liste
+	freunde_anfragen = an_mich
+	freunde_gesendet = von_mir
+	freunde_geladen = true
+	freunde_geaendert.emit()
+
+func quests_setzen(stand: Dictionary, punkte: int) -> void:
+	quests = stand
+	questpunkte = punkte
+	quests_geaendert.emit()
+
 func melden(text: String, art := "info") -> void:
 	meldung = {"text": text, "art": art}
 	meldung_neu.emit(meldung)
 
 func zuruecksetzen() -> void:
+	sammel_leer = {}
+	sammeln = {}
+	herstellen = {}
+	dialog = {}
+	quests = {}
+	questpunkte = 0
+	handel = {}
+	freunde = []
+	freunde_anfragen = []
+	freunde_gesendet = []
+	freunde_geladen = false
 	held = {}
 	helden = []
 	spieler.clear()

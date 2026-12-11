@@ -1,4 +1,5 @@
 extends Node
+const Aussehen := preload("res://figuren/aussehen.gd")
 ## Figuren-Verwalter (Lead, siehe ARCHITEKTUR.md 4/4a): Im Spiel mit Server kommen Held, Spieler, Gegner und NPCs NUR aus dem Spielzustand (Netz).
 ## Hier wird nichts selbst bewegt: jede Figur steht dort, wo Netz.darstell_pos sie gerade zeigt (gleitet im Spieltakt, mit Puffer).
 ## Knotennamen: Held, Spieler_<id>, Gegner_<id>, Npc_<id> (die Überkopf-Anzeige des HUD sucht sie so).
@@ -8,6 +9,8 @@ var knoten := {}     # "Spieler_<id>" usw. -> {"fg": Figur-Dictionary, "alt": Ve
 var held_alt := Vector2.ZERO
 
 func starten(h) -> void:
+	if Spielzustand.npcs.is_empty():
+		Netz._npcs_setzen()   # feste NPCs auch dann, wenn „hallo“ des Servers noch nicht da war
 	haupt = h
 	name = "Figuren"
 	Spielzustand.spieler_entfernt.connect(func(id): _weg("Spieler_%s" % str(id)))
@@ -19,10 +22,30 @@ func _weg(n: String) -> void:
 		((knoten[n]["fg"] as Dictionary)["wurzel"] as Node3D).queue_free()
 		knoten.erase(n)
 
+## Im Web-Spiel nur 2D: die Probe nimmt ein ähnliches 3D-Modell (wie bauen_gegner.py)
+const NPC_RADIUS := 70.0
+const NPC_HALTEN := 90.0
+const ALIAS := {"karawanenraeuber": "bandit_dolch", "strandraeuber": "bandit_dolch", "wegelagerer": "wegelagerer_knueppel", "wolf": "steppenwolf"}
+
+## Beim Sammeln arbeitet der Held (Beil, Spitzhacke, Angel); sonst Ruhehaltung
+const ARBEIT := {"holz": "hieb1h", "berg": "hieb2h", "fisch": "angeln_warten"}
+func _arbeit_anim(ruhe: String) -> String:
+	var sa: Dictionary = Spielzustand.sammeln
+	if sa.get("aktiv", false) and ARBEIT.has(String(sa.get("beruf", ""))):
+		return ARBEIT[String(sa["beruf"])]
+	return ruhe
+
 func _art_fuer(art: String, standard: String) -> String:
+	art = ALIAS.get(art, art)
 	art = art.replace(".", "_")   # „npc.fischer“ (Server) -> „npc_fischer“ (Modell)
 	if haupt.FIG.has(art):
 		return art
+	# Modell aus dem Web-Spiel (bauen: modelle/figuren/<art>.glb) beim ersten Gebrauch anmelden
+	if art.begins_with("npc") or art.ends_with("3d"):
+		var pfad := "res://modelle/figuren/%s.glb" % art
+		if ResourceLoader.exists(pfad):
+			haupt.FIG[art] = {"pfad": pfad, "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"}
+			return art
 	return standard
 
 func _sicherstellen(n: String, art: String) -> Dictionary:
@@ -62,13 +85,27 @@ func _process(_dt: float) -> void:
 		w.position = Vector3(p.x, haupt.gelaende_obj.steh_hoehe(p.x, p.y), p.y)
 		if d.length() > 0.001:
 			w.rotation.y = lerp_angle(w.rotation.y, atan2(d.x, d.y), 0.3)
-		haupt._anim(fg, fg["lauf"] if Netz.laeuft(h) else fg["ruhe"])
+		haupt._anim(fg, fg["lauf"] if Netz.laeuft(h) else _arbeit_anim(fg["ruhe"]))
 		held_alt = p
 	for id in Spielzustand.spieler:
-		_setzen(_sicherstellen("Spieler_%s" % str(id), "held"), Spielzustand.spieler[id])
+		var sp: Dictionary = Spielzustand.spieler[id]
+		_setzen(_sicherstellen("Spieler_%s" % str(id), Aussehen.art_fuer(haupt.FIG, sp.get("aussehen", {}) if sp.get("aussehen", {}) is Dictionary else {}, String(sp.get("waffe", "schwert")))), sp)
 	for id in Spielzustand.gegner:
 		var e: Dictionary = Spielzustand.gegner[id]
 		_setzen(_sicherstellen("Gegner_%s" % str(id), _art_fuer(String(e.get("art", "")), "bandit_dolch")), e)
+	# Feste NPCs (227): nur die im Umkreis, höchstens 3 neue je Bild – alle auf einmal wären auf dem Handy zu viel (Speicher, Ladezeit)
+	var mitte: Vector2 = Vector2(h.get("pos", Vector2.ZERO)) if not h.is_empty() else Vector2(48, 38)
+	var neu := 0
 	for id in Spielzustand.npcs:
 		var e: Dictionary = Spielzustand.npcs[id]
-		_setzen(_sicherstellen("Npc_%s" % str(id), _art_fuer(String(e.get("art", "")), "npc_marktfrau")), e)
+		var n := "Npc_%s" % str(id)
+		var d2: float = (e.get("pos", Vector2.ZERO) as Vector2).distance_to(mitte)
+		if d2 > NPC_HALTEN:
+			if knoten.has(n):
+				_weg(n)
+			continue
+		if not knoten.has(n):
+			if d2 > NPC_RADIUS or neu >= 3:
+				continue
+			neu += 1
+		_setzen(_sicherstellen(n, _art_fuer(String(e.get("art", "")), "npc_marktfrau")), e)

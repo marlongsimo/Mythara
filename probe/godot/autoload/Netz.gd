@@ -25,6 +25,16 @@ var messung := Messung.new()
 ## der Welt-Verbindung wird nur die Region gemeldet ({t:"ort"}), wie welt.ts.
 var REGIONEN := {}
 const URSPRUNG := 6400.0
+## Skilling (server/src/sammeln.ts, ein Ablauf für alle Berufe): Nachricht t, Liste der leeren Stellen, Ertrag-, Moment- und Leer-Kennung
+const BERUFE := {
+	"holz": {"liste": "baeume", "ertrag": "stamm", "moment": "kern", "leer": "gefallen", "name": "Holzfällerei", "name_en": "Woodcutting"},
+	"berg": {"liste": "adern", "ertrag": "erz", "moment": "riss", "leer": "leer", "name": "Bergbau", "name_en": "Mining"},
+	"kraut": {"liste": "kraeuter", "ertrag": "ernte", "moment": "tau", "leer": "leer", "name": "Kräuterkunde", "name_en": "Herbalism"},
+	"fisch": {"liste": "fanggruende", "ertrag": "fang", "moment": "stroemung", "leer": "weiter", "name": "Fischen", "name_en": "Fishing"},
+	"wurm": {"liste": "wurmacker", "ertrag": "grab", "moment": "", "leer": "weiter", "name": "Fischen", "name_en": "Fishing"},
+	"licht": {"liste": "lichter", "ertrag": "fang", "moment": "", "leer": "leer", "name": "Splitterbinden", "name_en": "Shardbinding"},
+	"pflanze": {"liste": "pflanzen", "ertrag": "ernte", "moment": "", "leer": "leer", "name": "Handwerk", "name_en": "Crafting"},
+}
 
 var _ws: WebSocketPeer = null
 var _offen := false
@@ -45,6 +55,29 @@ var _bild_vorher := Vector2.INF
 var _gegenstaende := {}
 ## nur zum Testen (--jitter=ms): eingehende Nachrichten zufällig bis so viele ms verzögern (Reihenfolge bleibt)
 var _jitter_ms := 0.0
+# Wachhund und Neuverbinden (wie client/src/welt.ts und welt/kampf.ts): iOS trennt im Hintergrund, Netze brechen weg
+var _soll_verbunden := false     # der Spieler will in der Welt sein (beitreten bis abmelden)
+var _wieder_versuch := 0
+var _wieder_ab := -1             # ms: dann neu verbinden
+var _verloren_seit := -1         # ms: seit wann ohne Verbindung (aufgeben nach WIEDER_FRIST)
+var _letzte_nachricht := 0
+var _puls_offen := 0
+var _puls_takt := 0.0
+var _puls_vor := -1              # Vordergrund: Puls gesendet um …
+var _hintergrund_seit := -1
+var _aktiv_zuletzt := 0          # letzte Eingabe des Spielers (für „da“ gegen die Inaktivität)
+var _da_takt := 0.0
+var _token_neu_versucht := false
+var _sammel_wartet := {}
+var _herstell_wartet := {}       # {rezept, menge, stand}
+var _handwerk := {}              # netz/handwerk.json
+var _ankunft := {}               # {stand, tun: Callable, seit}: hingehen, dann tun (Laden, Bank, Gespräch)
+var _quest_roh := {}             # Stände vom Server
+var _verfolgt := ""
+var _freund_status: Array = []   # vom Spielserver ({t:"freunde"})
+var _freund_meine := {}          # aus rpg_my_friends
+var _freunde_takt := 0.0              # verfolgte Quest (wie ez_quest_verfolgt im Web, nur auf dem Gerät)         # {beruf, id, stand}: erst hinlaufen, dann beginnen
+const WIEDER_FRIST := 60000
 var _verzoegert: Array = []
 
 func _ready() -> void:
@@ -83,6 +116,8 @@ func abmelden() -> void:
 
 ## von Konto.abmelden: Verbindung zu, Zustand leer
 func _abgemeldet() -> void:
+	_soll_verbunden = false
+	_wieder_ab = -1
 	_trennen(1000, "abmelden")
 	Spielzustand.zuruecksetzen()
 	_helden_setzen([])
@@ -91,6 +126,7 @@ func _abgemeldet() -> void:
 ## Passwort zur Bestätigung wie im Web (willkommen.html)
 func konto_loeschen(passwort := "") -> void:
 	var http := server_url.replace("wss://", "https://").replace("ws://", "http://")
+	_soll_verbunden = false
 	_trennen(1000, "abmelden")
 	if await Konto.konto_loeschen(passwort, http):
 		Spielzustand.zuruecksetzen()
@@ -128,11 +164,26 @@ func _helden_setzen(a: Array) -> void:
 func beitreten() -> void:
 	if not Spielzustand.helden.is_empty():
 		_wunsch_held = String(Spielzustand.helden[0].get("klasse", _wunsch_held))   # Satz aus der Startwaffe (shared/aussehen.ts STARTWAFFEN)
+	_soll_verbunden = true
+	_wieder_versuch = 0
+	_verloren_seit = -1
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_verbinden()
+
+func _verbinden() -> void:
 	if _ws != null:
 		return
-	var t := await Konto.token()
+	var t := await Konto.token()   # frischt ein abgelaufenes Token selbst auf
 	if t == "":
-		Spielzustand.melden("Bitte zuerst anmelden. | Please sign in first.", "fehler"); return
+		if Konto.angemeldet():
+			_verloren(-3, "kein token")   # Netz weg beim Auffrischen: später noch einmal
+		else:
+			_soll_verbunden = false
+			Spielzustand.melden("Bitte neu anmelden. | Please sign in again.", "fehler")
+			Spielzustand.verbindung = "getrennt"
+		return
+	if _ws != null or not _soll_verbunden:
+		return
 	_ws = WebSocketPeer.new()
 	_ws.handshake_headers = PackedStringArray(["Origin: " + Konto.HERKUNFT])   # der Server lässt nur eigene Seiten zu
 	_ws.inbound_buffer_size = 1 << 20
@@ -142,11 +193,370 @@ func beitreten() -> void:
 		_ws = null
 		Spielzustand.melden("Keine Verbindung zum Server. | No connection to the server.", "fehler"); return
 	_offen = false
+	_letzte_nachricht = Time.get_ticks_msec()
+	_puls_offen = 0
 	Spielzustand.verbindung = "verbindet"
 
 ## Ziel in Feldern (Weltkoordinate minus 6400). Weg und Stelle rechnet der Server.
 func gehe_zu(pos: Vector2) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_sammel_wartet = {}
+	_herstell_wartet = {}
+	_ankunft = {}
+	if Spielzustand.sammeln.get("aktiv", false):
+		sammeln_stop()
+	if Spielzustand.herstellen.get("aktiv", false):
+		herstellen_stop()
 	_kanal({"t": "lauf", "x": snappedf(pos.x - (_zone.x0 - URSPRUNG), 0.01), "y": snappedf(pos.y - (_zone.y0 - URSPRUNG), 0.01)})
+
+## Skilling wie im Web (sammeln3d.ts): Stelle antippen → hinlaufen → sammeln. beruf: holz, berg, kraut, fisch, wurm, licht, pflanze;
+## id: Kennung der Stelle (wie in shared/holz.ts HOLZBAEUME usw.); stand: Standplatz in Godot-Feldern, den die Welt wählt
+## (Holz/Bergbau: eines der vier Nachbarfelder N/O/S/W, frei, dem Helden am nächsten; sonst ≤ 1,8 Felder an der Stelle). INF = gleich beginnen.
+## Der Server prüft Nähe, Level, Werkzeug, Platz im Rucksack; Ablauf und Ertrag kommen als Spielzustand.sammel_ereignis.
+func sammeln(beruf: String, id: String, stand := Vector2.INF) -> void:
+	if not BERUFE.has(beruf):
+		return
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	if stand != Vector2.INF and Spielzustand.held.has("pos") and Spielzustand.held.pos.distance_to(stand) > 0.3:
+		_kanal({"t": "lauf", "x": snappedf(stand.x - (float(_zone.x0) - URSPRUNG), 0.01), "y": snappedf(stand.y - (float(_zone.y0) - URSPRUNG), 0.01)})
+		_sammel_wartet = {"beruf": beruf, "id": id, "stand": stand, "seit": Time.get_ticks_msec()}
+		return
+	_sammel_beginnen(beruf, id)
+
+## Den Moment nutzen (Kernschlag, Riss, Tau, Strömung): die Stelle im Fenster noch einmal antippen
+func sammeln_moment() -> void:
+	var b := String(Spielzustand.sammeln.get("beruf", ""))
+	if b != "" and BERUFE[b].moment != "":
+		_senden({"t": b, "tat": BERUFE[b].moment})
+		Spielzustand.sammeln["moment_bis"] = 0
+
+func sammeln_stop() -> void:
+	_sammel_wartet = {}
+	var b := String(Spielzustand.sammeln.get("beruf", ""))
+	if b != "":
+		_senden({"t": b, "tat": "stop"})
+
+func _sammel_beginnen(beruf: String, id: String) -> void:
+	_sammel_wartet = {}
+	_pos_melden(true)   # wie stelleMelden im Web: die Stelle sofort, ungedrosselt
+	Spielzustand.sammeln = {"beruf": beruf, "id": id, "aktiv": false, "moment_bis": 0}
+	_senden({"t": beruf, "tat": "start", "id": id})
+
+## Nachricht eines Berufs: start, hieb, <Ertrag>, <Moment>, stop, nein
+func _sammel_nachricht(beruf: String, m: Dictionary) -> void:
+	var B: Dictionary = BERUFE[beruf]
+	var tat := String(m.get("tat", ""))
+	var e := m.duplicate()
+	e["beruf"] = beruf
+	var z := Spielzustand.sammeln
+	if tat == "start":
+		Spielzustand.sammeln = {"beruf": beruf, "id": String(m.get("id", "")), "aktiv": true, "moment_bis": 0, "werkzeug": m.get("werkzeug", "")}
+	elif tat == B.ertrag:
+		var n := int(m.get("n", 1))
+		var t := "Du bekommst %s%s%s" % ["%d × " % n if n > 1 else "", String(m.get("name", "")), "."]
+		var te := "You get %s%s." % ["%d × " % n if n > 1 else "", String(m.get("name", ""))]
+		if int(m.get("splitter", 0)) > 0:
+			t += " Dazu %d Splitter." % int(m.splitter); te += " Plus %d shards." % int(m.splitter)
+		_system(t + " | " + te)
+		if int(m.get("aufstieg", 0)) > 0:
+			_system("Glückwunsch! %s ist jetzt Level %d. | Congratulations! %s is now level %d." % [B.name, int(m.aufstieg), B.name_en, int(m.aufstieg)])
+	elif B.moment != "" and tat == B.moment:
+		z["moment_bis"] = Time.get_ticks_msec() + int(m.get("ms", 1500))
+	elif tat == "stop":
+		Spielzustand.sammeln = {}
+		match String(m.get("grund", "")):
+			"voll": _system("Dein Rucksack ist voll. | Your backpack is full.")
+			"koeder": _system("Deine Würmer sind alle. Neue gräbst du auf dem Acker im Osthof. | You are out of worms. Dig new ones on the field in Osthof.")
+	elif tat == "nein":
+		Spielzustand.sammeln = {}
+		_system(String(m.get("text", "Das geht hier nicht.")))
+	Spielzustand.sammel_melden(e)
+
+## Leere Stellen eines Berufs ({t: <liste>, weg: [[id, Sekunden bis nachgewachsen], …]}; 0 = ruht/zieht weiter)
+func _sammel_liste(beruf: String, weg: Array) -> void:
+	var j := Time.get_ticks_msec()
+	var d := {}
+	for w in weg:
+		if w is Array and w.size() >= 2:
+			d[String(w[0])] = 0 if float(w[1]) <= 0.0 else j + int(float(w[1]) * 1000.0)
+	Spielzustand.sammel_leer_setzen(beruf, d)
+
+func _system(text: String) -> void:
+	Spielzustand.chat_hinzufuegen({"von": "", "text": text, "zeit": Time.get_unix_time_from_system() * 1000.0, "kanal": "system", "id": -1})
+
+## ───── Handwerk und Kochen (server/src/handwerk.ts, handwerk3d.ts) ─────
+## Daten: Netz.handwerk() = {weit, stationen: {id: {name, tun}}, werkstaetten: [{id, station, name, x, y, ort, beruf?}],
+## rezepte: [{id, station, ergebnis, name, menge, level, xp, ticks, gruppe, beruf, zutaten: [{g: [Sorten], n, name}], quest?, warten?}]}
+func handwerk() -> Dictionary:
+	if _handwerk.is_empty():
+		var f := FileAccess.open("res://netz/handwerk.json", FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Dictionary:
+				_handwerk = d
+	return _handwerk
+
+## Rezepte einer Station (esse, amboss, werkbank, schneidertisch, bindestein, feuer, backofen, herd, kessel, brunnen, raeucherhuette),
+## je mit „hat“ = wie viele Stück die Zutaten im Rucksack reichen (0 = fehlt etwas). Level prüft der Server.
+func rezepte_fuer(station: String) -> Array:
+	var aus: Array = []
+	for rz in handwerk().get("rezepte", []):
+		if rz.station == station:
+			var e: Dictionary = rz.duplicate()
+			e["hat"] = _reicht_fuer(rz)
+			aus.append(e)
+	return aus
+
+func _reicht_fuer(rz: Dictionary) -> int:
+	var n := 1 << 20
+	for z in rz.zutaten:
+		var da := 0
+		for p in Spielzustand.inventar.get("plaetze", []):
+			if String(p.id) in z.g:
+				da += int(p.anzahl)
+		n = mini(n, da / maxi(1, int(z.n)))
+	return n if rz.zutaten.size() else 0
+
+## Ein Rezept herstellen (menge Stück). stand: Standplatz an der Werkstatt (≤ 2,6 Felder, nicht durch die Wand), den die Welt wählt; INF = gleich beginnen.
+## Ablauf als Spielzustand.herstell_ereignis: start, schlag (je Arbeitsgang), glut (Moment, auch Garpunkt beim Kochen), fertig (je Stück),
+## warten/abgeholt (Räucherhütte), stop (grund: fertig, zutaten, voll, werkzeug, ""), nein (text), wahl (Benutzen auf …).
+func herstellen(rezept: String, menge := 1, stand := Vector2.INF) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_sammel_wartet = {}
+	if stand != Vector2.INF and Spielzustand.held.has("pos") and Spielzustand.held.pos.distance_to(stand) > 0.3:
+		_kanal({"t": "lauf", "x": snappedf(stand.x - (float(_zone.x0) - URSPRUNG), 0.01), "y": snappedf(stand.y - (float(_zone.y0) - URSPRUNG), 0.01)})
+		_herstell_wartet = {"rezept": rezept, "menge": menge, "stand": stand, "seit": Time.get_ticks_msec()}
+		return
+	_herstell_beginnen(rezept, menge)
+
+## Glut bzw. Garpunkt im Fenster antippen (Spielzustand.herstellen.glut_bis > Time.get_ticks_msec())
+func herstellen_glut() -> void:
+	_senden({"t": "handwerk", "tat": "glut"})
+	if not Spielzustand.herstellen.is_empty():
+		Spielzustand.herstellen["glut_bis"] = 0
+
+func herstellen_stop() -> void:
+	_herstell_wartet = {}
+	_senden({"t": "handwerk", "tat": "stop"})
+
+## „Benutzen auf“ im Rucksack (z. B. Sehne auf ungespannten Bogen; b = "": ein Gegenstand allein): der Server antwortet mit tat „wahl“ (rezepte) oder „nein“
+func benutzen_auf(a: String, b := "") -> void:
+	_senden({"t": "handwerk", "tat": "benutzen", "a": a, "b": b})
+
+func _herstell_beginnen(rezept: String, menge: int) -> void:
+	_herstell_wartet = {}
+	_pos_melden(true)
+	_senden({"t": "handwerk", "tat": "start", "rezept": rezept, "menge": maxi(1, menge)})
+
+func _handwerk_nachricht(m: Dictionary) -> void:
+	var tat := String(m.get("tat", ""))
+	var h := Spielzustand.herstellen
+	match tat:
+		"start":
+			Spielzustand.herstellen = {"rezept": String(m.get("rezept", "")), "station": String(m.get("station", "")), "menge": int(m.get("menge", 1)),
+				"rest": int(m.get("menge", 1)), "aktiv": true, "ms": int(m.get("ms", 0)), "glut_bis": 0}
+		"glut":
+			h["glut_bis"] = Time.get_ticks_msec() + int(m.get("ms", 1500))
+		"fertig":
+			h["rest"] = int(m.get("rest", 0))
+			var name := String(m.get("name", ""))
+			var n := int(m.get("stueck", 1))
+			if m.get("verbrannt", false):
+				_system("%s ist angebrannt. | %s got burnt." % [name, name])
+			else:
+				_system("Du stellst %s%s her.%s | You make %s%s." % ["%d × " % n if n > 1 else "", name, " Glut genutzt." if m.get("glut", false) else "", "%d × " % n if n > 1 else "", name])
+			if int(m.get("aufstieg", 0)) > 0:
+				_system("Glückwunsch! %s ist jetzt Level %d. | Congratulations! Level %d." % [String(m.get("beruf", "")).capitalize(), int(m.aufstieg), int(m.aufstieg)])
+		"stop":
+			Spielzustand.herstellen = {}
+			match String(m.get("grund", "")):
+				"zutaten": _system("Dir sind die Zutaten ausgegangen. | You ran out of ingredients.")
+				"voll": _system("Dein Rucksack ist voll. | Your backpack is full.")
+				"werkzeug": _system("Dir fehlt das Werkzeug dafür. | You are missing the tool for this.")
+		"nein":
+			Spielzustand.herstellen = {}
+			_system(String(m.get("text", "Das geht hier nicht.")))
+	Spielzustand.herstell_melden(m)
+
+## ───── Hingehen, dann etwas tun (Laden, Bank, Gespräch – der Server prüft jeweils die Nähe) ─────
+## stand: Standplatz in Godot-Feldern (die Welt wählt ihn); INF = gleich
+func hingehen(stand: Vector2, tun: Callable) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	if stand != Vector2.INF and Spielzustand.held.has("pos") and Spielzustand.held.pos.distance_to(stand) > 0.6:
+		_kanal({"t": "lauf", "x": snappedf(stand.x - (float(_zone.x0) - URSPRUNG), 0.01), "y": snappedf(stand.y - (float(_zone.y0) - URSPRUNG), 0.01)})
+		_ankunft = {"stand": stand, "tun": tun, "seit": Time.get_ticks_msec()}
+		return
+	_ankunft = {}
+	_pos_melden(true)
+	tun.call()
+
+# ───── Laden (shared/laeden.ts; Nähe zum Händler prüft der Server: KAUF_WEIT) ─────
+func laden_kaufen(laden_id: String, gegenstand_id: String) -> void:
+	_pos_melden(true)
+	_senden({"t": "kaufen", "laden": laden_id, "g": gegenstand_id})
+
+## Rucksackfach platz verkaufen (menge Stück; Händler nehmen, was sie führen, der Trödler alles Handelbare)
+func laden_verkaufen(laden_id: String, platz: int, menge := 1) -> void:
+	_pos_melden(true)
+	_senden({"t": "verkaufen", "laden": laden_id, "fach": platz, "n": maxi(1, menge)})
+
+# ───── Bank (nah an einem Schalter oder Bankmitarbeiter) ─────
+## m: {tat:"ein"|"ab", g, menge (0 = alle), tab?, fach?} · {tat:"alles", was:"rucksack"|"ausruestung"} · {tat:"platzhalter", platzhalter} · {tat:"tab", g, tab} · {tat:"tauschen", a, b}
+## Den Stand der Bank liefert das Inventar (Spielzustand.inventar.roh.bank / tabs / platzhalter).
+func bank_bitten(m: Dictionary) -> void:
+	_pos_melden(true)
+	var n := m.duplicate()
+	n["t"] = "bank"
+	_senden(n)
+
+# ───── Gespräche und Quests (server: rede/antwort → dialog) ─────
+## Einen NPC ansprechen (id wie in Spielzustand.npcs, z. B. „jori“); mit stand erst hingehen
+func npc_ansprechen(npc: String, stand := Vector2.INF) -> void:
+	hingehen(stand, func(): _senden({"t": "rede", "npc": npc}))
+
+func dialog_antwort(npc: String, id: String) -> void:
+	_pos_melden(true)
+	_senden({"t": "antwort", "npc": npc, "a": id})
+
+func dialog_zu() -> void:
+	Spielzustand.dialog_setzen({"npc": String(Spielzustand.dialog.get("npc", "")), "ende": true})
+
+## Quest verfolgen (nur auf dem Gerät, wie im Web): eine aktive Quest steht dann als „verfolgt“ in Spielzustand.quests
+func quest_verfolgen(id: String, an := true) -> void:
+	_verfolgt = id if an else ("" if _verfolgt == id else _verfolgt)
+	var cf := ConfigFile.new()
+	cf.load("user://netz.cfg")
+	cf.set_value("quest", "verfolgt", _verfolgt)
+	cf.save("user://netz.cfg")
+	_quests_melden()
+
+func _quests_melden() -> void:
+	if _verfolgt == "":
+		var cf := ConfigFile.new()
+		if cf.load("user://netz.cfg") == OK:
+			_verfolgt = String(cf.get_value("quest", "verfolgt", ""))
+	var d := {}
+	for id in _quest_roh:
+		d[id] = "verfolgt" if id == _verfolgt and String(_quest_roh[id]) not in ["", "fertig"] else _quest_roh[id]
+	Spielzustand.quests_setzen(d, int(Spielzustand.questpunkte))
+
+# ───── Kampfstil und Autoangriff (Kampfwelt) ─────
+## i: Index des Stils der Kampfart (1 = Standard, wie STILE in shared/kampfwerte.ts); art nur zur Anzeige
+func stil_setzen(_art: String, i: int) -> void:
+	_kanal({"t": "stil", "stil": i})
+
+## an: wer mich angreift, bekommt sofort Antwort; aus: nur angetippte Gegner
+func autoangriff_setzen(an: bool) -> void:
+	_kanal({"t": "auto", "an": an})
+
+# ───── Wegstein (server: wegstein → Stelle; der Held wird versetzt) ─────
+func wegstein_reiben(ziel: String) -> void:
+	_senden({"t": "wegstein", "ziel": ziel})
+
+## Held an eine neue Stelle (Weltfelder) setzen: Kampfwelt verlassen und dort neu betreten (wie kampfVersetzt im Web)
+func _versetzen(wx: float, wy: float) -> void:
+	_kanal({"t": "abreise", "tp": true})
+	if _ws != null and _kanal_offen:
+		_ws.send_text("K!" + JSON.stringify({"t": "zu", "code": 1000, "grund": ""}))
+	_kanal_offen = false
+	_eintritt = Vector2(wx - URSPRUNG, wy - URSPRUNG)
+	Spielzustand.held_setzen({})
+	for id in Spielzustand.gegner.keys(): Spielzustand.gegner_entfernen(id)
+	for id in Spielzustand.spieler.keys(): Spielzustand.spieler_entfernen(id)
+	_kanal_auf()
+
+# ───── Handel zwischen Spielern (server/src/handel.ts; nur nah, ein Feld – erst hingehen) ─────
+func handel_fragen(name: String) -> void:
+	_pos_melden(true)
+	_senden({"t": "handel", "tat": "anfrage", "an": name})
+
+func handel_anfrage_annehmen(von: String) -> void:
+	_pos_melden(true)
+	_senden({"t": "handel", "tat": "annehmen_anfrage", "von": von})
+
+## posten: [[gegenstand_id, anzahl], …] (oder [{g, n}]) – ersetzt das eigene Angebot
+func handel_angebot(posten: Array, splitter: int) -> void:
+	var p: Array = []
+	for x in posten:
+		p.append({"g": x[0], "n": int(x[1])} if x is Array else x)
+	_senden({"t": "handel", "tat": "angebot", "posten": p, "splitter": maxi(0, splitter)})
+
+func handel_annehmen() -> void:
+	_senden({"t": "handel", "tat": "annehmen"})
+
+func handel_ablehnen() -> void:
+	var von := String(Spielzustand.handel.get("anfrage_von", ""))
+	_senden({"t": "handel", "tat": "ablehnen", "von": von} if von != "" else {"t": "handel", "tat": "ablehnen"})
+	if von != "":
+		Spielzustand.handel_setzen({})
+
+func _handel_nachricht(m: Dictionary) -> void:
+	match String(m.get("tat", "")):
+		"anfrage":
+			if m.has("von"):
+				Spielzustand.handel_setzen({"anfrage_von": String(m.von)})
+				_system("%s möchte mit dir handeln. | %s wants to trade with you." % [m.von, m.von])
+		"offen":
+			var h := m.duplicate()
+			for k in ["ich", "er"]:
+				if h.get(k) is Dictionary:
+					var seite: Dictionary = h[k].duplicate()
+					seite["posten"] = (seite.get("posten", []) as Array).map(func(x): return [x.get("g", ""), int(x.get("n", 1))] if x is Dictionary else x)
+					h[k] = seite
+			Spielzustand.handel_setzen(h)
+		"zu", "fertig", "nein":
+			if String(m.get("tat")) == "fertig":
+				_system("Handel abgeschlossen. | Trade completed.")
+			Spielzustand.handel_setzen({})
+
+# ───── Freunde (Supabase rpg_my_friends / rpg_request_friend / rpg_answer_friend, Online-Stand vom Spielserver) ─────
+func freunde_laden() -> void:
+	_senden({"t": "freunde"})
+	var m = await Konto._rpc("rpg_my_friends", {})
+	if m is Dictionary and m.has("freunde"):
+		_freund_meine = m
+	_freunde_melden()
+
+func freund_anfragen(name: String) -> void:
+	var r = await Konto._rpc("rpg_request_friend", {"p_handle": name.strip_edges()})
+	if r is Dictionary and r.has("message"):
+		_system(String(r.message))
+	else:
+		_system("Anfrage an %s gesendet. | Request sent to %s." % [name, name])
+	freunde_laden()
+
+func freund_antworten(name: String, ja: bool) -> void:
+	var r = await Konto._rpc("rpg_answer_friend", {"p_handle": name, "p_accept": ja})
+	if r is Dictionary and r.has("message"):
+		_system(String(r.message))
+	elif ja:
+		_system("Du und %s seid jetzt Freunde. | You and %s are now friends." % [name, name])
+	freunde_laden()
+
+## Namen wie im Freunde-Fenster
+func freund_anfrage(name: String) -> void:
+	freund_anfragen(name)
+
+func freund_antwort(name: String, ja: bool) -> void:
+	freund_antworten(name, ja)
+
+func _freunde_melden() -> void:
+	var liste: Array = _freund_status.duplicate()
+	var da := {}
+	for f in liste: da[String(f.get("n", ""))] = true
+	for p in _freund_meine.get("freunde", []):
+		if not da.has(String(p.handle)):
+			liste.append({"n": String(p.handle), "online": false, "ort": "", "kampf": false, "zuletzt": null})
+	Spielzustand.freunde_setzen(liste, (_freund_meine.get("an_mich", []) as Array).map(func(p): return String(p.handle)),
+		(_freund_meine.get("von_mir", []) as Array).map(func(p): return String(p.handle)))
+
+## Flüstern: mit text gleich senden; ohne text nur das Ziel merken – das nächste chat_senden geht dann an diesen Spieler (Ziel leeren: fluestern(""))
+var fluester_ziel := ""
+func fluestern(name: String, text := "") -> void:
+	if text.strip_edges() != "":
+		_senden({"t": "chat", "kanal": "fluestern", "anName": name, "text": text.strip_edges().substr(0, 160)})
+	else:
+		fluester_ziel = name
 
 ## Rennen an/aus (Laufenergie wie heute: einschalten ab 3 %; Stand in held.ausdauer / ausdauer_max, held.rennt)
 func rennen(an: bool) -> void:
@@ -155,12 +565,18 @@ func rennen(an: bool) -> void:
 	_kanal({"t": "sprint", "an": an})
 
 func angreifen(ziel_id) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
 	_kanal({"t": "ziel", "id": int(ziel_id)})
 	Spielzustand.kampf["ziel_id"] = ziel_id
 	Spielzustand.kampf["aktiv"] = int(ziel_id) != 0
 
 func chat_senden(text: String) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
 	text = text.strip_edges()
+	if text.begins_with("@") and " " in text:   # „@Name Text“ = flüstern
+		fluestern(text.substr(1, text.find(" ") - 1), text.substr(text.find(" ") + 1)); return
+	if text != "" and fluester_ziel != "":
+		fluestern(fluester_ziel, text); return
 	if text != "":
 		_senden({"t": "chat", "kanal": "oeffentlich", "text": text.substr(0, 160)})
 
@@ -227,12 +643,71 @@ func _process(dt: float) -> void:
 					_nachricht(roh)
 			while _verzoegert.size() and _verzoegert[0][0] <= Time.get_ticks_msec():
 				_nachricht(_verzoegert.pop_front()[1])
+			_wachhund(dt)
 		elif st == WebSocketPeer.STATE_CLOSED:
 			var code := _ws.get_close_code()
 			var grund := _ws.get_close_reason()
 			_ws = null
 			_verloren(code, grund)
+	elif _soll_verbunden and _wieder_ab >= 0 and Time.get_ticks_msec() >= _wieder_ab:
+		_wieder_ab = -1
+		_verbinden()
 	_bild_messen(dt)
+
+## Puls alle 2 s (der Server antwortet sofort); 3 Pulse ohne jede Antwort und 5 s Stille: neu verbinden (welt.ts).
+## Nach dem Hintergrund: Puls – kommt binnen 1,5 s nichts, neu verbinden. Alle 60 s „da“, wenn der Spieler in den letzten 5 min etwas tat.
+func _wachhund(dt: float) -> void:
+	var j := Time.get_ticks_msec()
+	if _puls_vor >= 0 and j - _puls_vor > 1500:
+		var vor := _puls_vor
+		_puls_vor = -1
+		if _letzte_nachricht < vor:
+			_neu_verbinden("keine Antwort nach dem Hintergrund"); return
+	_puls_takt += dt
+	if _puls_takt >= 2.0:
+		_puls_takt = 0.0
+		if _puls_offen >= 3 and j - _letzte_nachricht > 5000:
+			_neu_verbinden("3 Pulse ohne Antwort"); return
+		_puls_offen += 1
+		_ws.send_text('{"t":"puls"}')
+	_freunde_takt += dt
+	if _freunde_takt >= 30.0 and _kanal_offen:
+		_freunde_takt = 0.0
+		freunde_laden()
+	_da_takt += dt
+	if _da_takt >= 60.0:
+		_da_takt = 0.0
+		if j - _aktiv_zuletzt < 300000:
+			_ws.send_text('{"t":"da"}')
+
+func _neu_verbinden(grund: String) -> void:
+	if _ws != null:
+		_ws.close(4000, "neu")
+		_ws = null
+	_verloren(-2, grund)
+
+## iOS/Android: App in den Hintergrund / zurück (auch Sperrbildschirm)
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
+			if _hintergrund_seit < 0:
+				_hintergrund_seit = Time.get_ticks_msec()
+		NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN:
+			_vordergrund()
+
+func _vordergrund() -> void:
+	var j := Time.get_ticks_msec()
+	var weg := j - _hintergrund_seit if _hintergrund_seit >= 0 else 0
+	_hintergrund_seit = -1
+	if not _soll_verbunden:
+		return
+	if _ws == null:
+		_wieder_versuch = 0
+		_wieder_ab = j   # gleich neu, nicht die wachsende Wartezeit absitzen
+	elif weg > 3000 and _ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		_puls_vor = j
+		_letzte_nachricht = mini(_letzte_nachricht, j - 1)
+		_ws.send_text('{"t":"puls"}')
 
 func _anmeldung_senden() -> void:
 	var t := await Konto.token()
@@ -240,6 +715,8 @@ func _anmeldung_senden() -> void:
 		"geraet": "handy" if OS.has_feature("mobile") else "rechner", "wieder": not _ich.is_empty()})
 
 func _nachricht(roh: String) -> void:
+	_letzte_nachricht = Time.get_ticks_msec()
+	_puls_offen = 0
 	if roh.begins_with("K"):
 		if roh.begins_with("K!"):
 			var c = JSON.parse_string(roh.substr(2))
@@ -254,7 +731,17 @@ func _nachricht(roh: String) -> void:
 	var m = JSON.parse_string(roh)
 	if not (m is Dictionary):
 		return
-	match String(m.get("t", "")):
+	var t := String(m.get("t", ""))
+	if t == "handwerk":
+		_handwerk_nachricht(m); return
+	if BERUFE.has(t):
+		_sammel_nachricht(t, m); return
+	for b in BERUFE:
+		if BERUFE[b].liste == t:
+			_sammel_liste(b, m.get("weg", []) if m.get("weg") is Array else []); return
+	match t:
+		"puls":
+			return
 		"ich":
 			_ich = m
 			_kanal_auf()
@@ -264,6 +751,36 @@ func _nachricht(roh: String) -> void:
 				"kanal": String(m.get("kanal", "oeffentlich")), "id": m.get("i", -1)})
 		"inventar":
 			_inventar(m.get("inv", {}) if m.get("inv") is Dictionary else {})
+		"handel":
+			_handel_nachricht(m)
+		"freunde":
+			_freund_status = m.get("liste", []) if m.get("liste") is Array else []
+			_freunde_melden()
+		"wegstein":
+			if m.get("ok", false) and m.has("x"):
+				_system("Du reist nach %s. | You travel to %s." % [m.get("name", ""), m.get("name", "")])
+				_versetzen(float(m.x), float(m.y))
+			elif m.has("text"):
+				_system(String(m.text))
+		"zurueck":
+			if m.has("x") and m.has("y"):
+				if m.has("text"): _system(String(m.text))
+				_versetzen(float(m.x), float(m.y))
+		"gekauft":
+			var g := gegenstand(String(m.get("g", "")))
+			_system("Gekauft: %s für %d Splitter. | Bought: %s for %d shards." % [g.get("name", m.get("g", "")), int(m.get("preis", 0)), g.get("name", m.get("g", "")), int(m.get("preis", 0))])
+		"dialog":
+			Spielzustand.dialog_setzen(m)
+		"quests":
+			_quest_roh = m.get("b", {}) if m.get("b") is Dictionary else {}
+			Spielzustand.questpunkte = int(m.get("punkte", 0))
+			_quests_melden()
+		"qtext":
+			_system(String(m.get("text", "")))
+		"abgeholt":
+			if m.has("gesamtPunkte"):
+				Spielzustand.questpunkte = int(m.gesamtPunkte)
+				Spielzustand.quests_geaendert.emit()
 		"gast_aus", "update":
 			Spielzustand.melden(String(m.get("text", "")), "fehler")
 
@@ -285,6 +802,12 @@ func _kanal_nachricht(m: Dictionary) -> void:
 			messung.soll_ms = 1000.0 / maxf(1.0, float(m.get("tick", 2)))
 			takt_ms = messung.soll_ms
 			_npcs_setzen()
+			freunde_laden()
+			if _verloren_seit >= 0:
+				Spielzustand.melden("Wieder verbunden. | Reconnected.", "info")
+			_verloren_seit = -1
+			_wieder_versuch = 0
+			_token_neu_versucht = false
 			Spielzustand.verbindung = "im_spiel"
 		"zd":
 			if _leser != null:
@@ -302,9 +825,11 @@ func _kanal_nachricht(m: Dictionary) -> void:
 					Spielzustand.spieler[id]["name"] = String(_namen[id].name)
 					Spielzustand.spieler[id]["level"] = int(_namen[id].get("stufe", 1))
 					Spielzustand.spieler[id]["aussehen"] = _aussehen(id)
+					Spielzustand.spieler[id]["waffe"] = _waffe(id)
 					Spielzustand.spieler_geaendert.emit(id)
 			if _namen.has(_held_id) and not Spielzustand.held.is_empty():
 				Spielzustand.held["aussehen"] = _aussehen(_held_id)
+				Spielzustand.held["waffe"] = _waffe(_held_id)
 				Spielzustand.held_geaendert.emit()
 
 ## Ein voller Zustand (Spieltakt): Takt messen, Einträge mit Gleit-Start setzen, Verschwundene entfernen
@@ -335,6 +860,8 @@ func _zustand(z: Dictionary) -> void:
 				if tot:
 					Spielzustand.melden("Du bist gefallen – gleich stehst du wieder auf. | You fell – you will rise again shortly.", "fehler")
 			neu["wieder"] = float(ich.get("wieder", 0.0))
+			if ich.get("xp") is Dictionary:
+				neu["skills"] = ich.xp   # Kampf-Skills: XP je Skill (Level rechnet das HUD wie skills.ts)
 			if ich.get("ausdauer") is Array and ich.ausdauer.size() >= 2:   # [Wert in %, rennt] (Kampfregeln v2)
 				neu["ausdauer"] = float(ich.ausdauer[0]); neu["ausdauer_max"] = 100.0; neu["rennt"] = int(ich.ausdauer[1]) == 1
 			if not neu.has("ausdauer"):
@@ -348,6 +875,7 @@ func _zustand(z: Dictionary) -> void:
 			var neu := _eintrag(alt, pos, e, jetzt, alt.is_empty())
 			neu["name"] = String(_namen[id].name) if _namen.has(id) else alt.get("name", "")
 			neu["aussehen"] = _aussehen(id) if _namen.has(id) else alt.get("aussehen", {})
+			neu["waffe"] = _waffe(id) if _namen.has(id) else alt.get("waffe", "")
 			neu["level"] = int(_namen[id].get("stufe", 1)) if _namen.has(id) else alt.get("level", 1)
 			if _geaendert(alt, neu):
 				Spielzustand.spieler_setzen(id, neu)
@@ -382,6 +910,26 @@ func _zustand(z: Dictionary) -> void:
 			Spielzustand.kampf_melden(e2)
 	if ich.has("id") and not Spielzustand.held.is_empty():
 		_region_pruefen(Spielzustand.held.pos)
+		if not _ankunft.is_empty():
+			var an := _ankunft
+			if Spielzustand.held.pos.distance_to(an.stand) < 0.6:
+				_ankunft = {}
+				_pos_melden(true)
+				(an.tun as Callable).call()
+			elif Time.get_ticks_msec() - int(an.seit) > 30000:
+				_ankunft = {}
+		if not _herstell_wartet.is_empty():
+			var hw := _herstell_wartet
+			if Spielzustand.held.pos.distance_to(hw.stand) < 0.6:
+				_herstell_beginnen(hw.rezept, hw.menge)
+			elif Time.get_ticks_msec() - int(hw.seit) > 30000:
+				_herstell_wartet = {}
+		if not _sammel_wartet.is_empty():
+			var sw := _sammel_wartet
+			if Spielzustand.held.pos.distance_to(sw.stand) < 0.6:
+				_sammel_beginnen(sw.beruf, sw.id)
+			elif Time.get_ticks_msec() - int(sw.seit) > 30000:
+				_sammel_wartet = {}
 		_kampfart_pruefen(Spielzustand.held.pos)
 		_pos_melden()
 
@@ -416,6 +964,9 @@ func _inventar(inv: Dictionary) -> void:
 		var id := String(f) if f is String else String(f.get("g", ""))
 		var g := gegenstand(id)
 		plaetze.append({"id": id, "anzahl": 1 if f is String else int(f.get("n", 1)), "platz": i, "name": g.get("name", id), "art": g.get("art", "")})
+	if inv.get("berufe") is Dictionary and not Spielzustand.held.is_empty():
+		Spielzustand.held["berufe"] = inv.berufe   # Berufe: XP je Beruf
+		Spielzustand.held_geaendert.emit()
 	Spielzustand.inventar_setzen({"plaetze": plaetze, "ausgeruestet": inv.get("angelegt", {}), "faecher": faecher.size(), "roh": inv})
 
 func _fach_id(platz: int) -> String:
@@ -465,7 +1016,14 @@ func _kampfart_pruefen(p: Vector2) -> void:
 ## Aussehen eines Helden aus der Namensliste des Servers (n.a, wie kampf.ts): {g, frisur, bart, haar, haut, …}; {} = Grundfigur des Satzes
 func _aussehen(id: int) -> Dictionary:
 	var n = _namen.get(id)
-	return n.a if n is Dictionary and n.get("a") is Dictionary else {}
+	if not (n is Dictionary) or not (n.get("a") is Dictionary):
+		return {}
+	return n.a.aussehen if n.a.get("aussehen") is Dictionary else n.a
+
+## Startwaffe eines Helden aus der Namensliste ("schwert" | "bogen" | "stab"; "" = unbekannt)
+func _waffe(id: int) -> String:
+	var n = _namen.get(id)
+	return String(n.a.get("waffe", "")) if n is Dictionary and n.get("a") is Dictionary else ""
 
 ## Feste Figuren (Händler, Questgeber) aus netz/npcs.json – das Web stellt sie ebenso selbst auf, der Server sendet sie nicht
 func _npcs_setzen() -> void:
@@ -492,13 +1050,15 @@ func _region_pruefen(p: Vector2) -> void:
 		_senden({"t": "ort", "ort": r})
 
 ## Eigene Stelle an die Welt-Verbindung (wie welt.ts weltPos: bei Bewegung höchstens ~6×/s, sonst alle 2 s; wx/wy = Weltfelder)
-func _pos_melden() -> void:
+func _pos_melden(sofort := false) -> void:
 	var h: Dictionary = Spielzustand.held
+	if not h.has("pos"):
+		return
 	var j := Time.get_ticks_msec()
 	var p: Vector2 = h.pos
 	var l := 1 if h.get("anim") == "laufen" else 0
 	var g := _pos_gesendet
-	if ((Vector2(g.x, g.y).distance_to(p) > 2 or l != g.l) and j - g.t > 160) or j - g.t > 2000:
+	if sofort or ((Vector2(g.x, g.y).distance_to(p) > 2 or l != g.l) and j - g.t > 160) or j - g.t > 2000:
 		_pos_gesendet = {"x": p.x, "y": p.y, "t": j, "l": l}
 		_senden({"t": "pos", "x": p.x, "y": p.y, "b": snappedf(float(h.get("blick", 0.0)), 0.01), "l": l, "wx": snappedf(p.x + URSPRUNG, 0.01), "wy": snappedf(p.y + URSPRUNG, 0.01)})
 
@@ -535,15 +1095,44 @@ func _trennen(code: int, grund: String) -> void:
 	_offen = false
 	_ich = {}
 
+## Verbindung weg: je nach Grund neu verbinden (Held bleibt stehen, Figuren bleiben) oder endgültig melden
 func _verloren(code: int, grund: String) -> void:
 	_kanal_offen = false
 	_offen = false
-	var text := "Verbindung getrennt. | Connection lost."
+	_puls_vor = -1
+	var j := Time.get_ticks_msec()
+	var endgueltig := ""
 	match code:
-		4401: text = "Anmeldung vom Server nicht angenommen. | Sign-in rejected by the server."
-		4409: text = "Du bist auf einem anderen Gerät angemeldet. | Signed in on another device."
-		4410: text = "Dieses Konto ist gerade schon angemeldet. | This account is already signed in."
-		4503: text = "Der Server wird gerade aktualisiert. | The server is updating."
-	if Spielzustand.verbindung != "getrennt":
-		Spielzustand.melden(text + " (%d %s)" % [code, grund], "fehler")
-	Spielzustand.verbindung = "angemeldet" if Konto.angemeldet() else "getrennt"
+		4409: endgueltig = "Du hast dich auf einem anderen Gerät angemeldet. | You signed in on another device."
+		4410: endgueltig = "Dieses Konto spielt gerade auf einem anderen Gerät. | This account is playing on another device."
+		4403: endgueltig = "Das ist noch nicht freigeschaltet. | This is not unlocked yet."
+		1000:
+			if grund == "ruhe":
+				endgueltig = "Wegen Inaktivität getrennt. | Disconnected due to inactivity."
+			elif grund == "abmelden":
+				endgueltig = "-"
+		4401:
+			if _token_neu_versucht:
+				endgueltig = "Anmeldung abgelaufen – bitte neu anmelden. | Session expired – please sign in again."
+			else:
+				_token_neu_versucht = true
+				Konto.token_verwerfen()   # beim nächsten Versuch frisch holen
+	if not _soll_verbunden or endgueltig != "":
+		_soll_verbunden = false
+		_wieder_ab = -1
+		if endgueltig != "" and endgueltig != "-":
+			Spielzustand.melden(endgueltig, "fehler")
+		Spielzustand.verbindung = "angemeldet" if Konto.angemeldet() else "getrennt"
+		return
+	if _verloren_seit < 0:
+		_verloren_seit = j
+		Spielzustand.melden("Verbindung unterbrochen – verbinde neu … | Connection lost – reconnecting …", "fehler")
+	if j - _verloren_seit > WIEDER_FRIST:
+		_soll_verbunden = false
+		Spielzustand.melden("Keine Verbindung zum Spielserver. Bitte prüfe dein Netz und tippe auf „Spielen“. | No connection to the game server. Check your network and tap “Play”.", "fehler")
+		Spielzustand.verbindung = "angemeldet" if Konto.angemeldet() else "getrennt"
+		return
+	var warte := 15000 if code == 4503 else mini(10000, 1000 * (1 << mini(_wieder_versuch, 4)))
+	_wieder_versuch += 1
+	_wieder_ab = j + warte
+	Spielzustand.verbindung = "verbindet"
