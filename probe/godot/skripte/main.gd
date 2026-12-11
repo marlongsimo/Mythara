@@ -63,6 +63,7 @@ var we: WorldEnvironment
 var env_live: Environment
 var szene_obj
 var modern_obj
+const VERSION := "v30"   # Probe-Version (nicht die Build-Nummer von TestFlight)
 var stil_modern := true
 # Licht je Stil (Verhältnis Sonne : Umgebung wie live 2,9 : 1,1, damit Wände Licht- und Schattenseiten haben)
 var L := {"live": {"sonne": 4.6, "umg": 1.75, "sat": 0.82}, "modern": {"sonne": 1.9, "umg": 0.7, "sat": 1.0}}
@@ -862,7 +863,7 @@ func _oberflaeche_bauen() -> void:
 	tafel.add_child(vb)
 	var titel := Label.new()
 	titel.theme_type_variation = "Titel"
-	titel.text = "Waldmark"
+	titel.text = "Waldmark · " + VERSION
 	vb.add_child(titel)
 	info = Label.new()
 	vb.add_child(info)
