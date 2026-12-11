@@ -385,6 +385,10 @@ func _menue(was: String) -> void:
 ## Öffnet (oder schließt, wenn schon offen) das Fenster hud/fenster_<datei>.gd. `schluessel` unterscheidet Fenster desselben Skripts.
 func fenster_oeffnen(datei: String, schluessel := "", daten = null) -> void:
 	var sk := schluessel if schluessel != "" else datei
+	# Überlagerungen (Aktionsmenü, Tipp) liegen über dem offenen Fenster und schließen es nicht
+	if datei in UEBERLAGERUNG:
+		_ueberlagerung_oeffnen(datei, daten)
+		return
 	if _offen == sk:
 		fenster_schliessen()
 		return
@@ -418,6 +422,33 @@ func fenster_oeffnen(datei: String, schluessel := "", daten = null) -> void:
 		inh.connect("zaehler", _fenster.zaehler_setzen)
 	if inh.has_signal("schliessen"):
 		inh.connect("schliessen", fenster_schliessen)
+
+const UEBERLAGERUNG := ["aktionsmenue", "tipp"]
+var _ueber: LederFenster
+
+func _ueberlagerung_oeffnen(datei: String, daten) -> void:
+	if _ueber and is_instance_valid(_ueber):
+		_ueber.queue_free()
+	_ueber = null
+	var pfad := "res://hud/fenster_%s.gd" % datei
+	if not ResourceLoader.exists(pfad):
+		return
+	var skript: GDScript = load(pfad)
+	var inh: Control = skript.new()
+	if daten != null and "daten" in inh:
+		inh.daten = daten
+	var sz: Vector2 = skript.call("groesse") if skript.has_method("groesse") else Vector2(300, 300)
+	var lf := LederFenster.new("", sz)
+	add_child(lf)
+	_ueber = lf
+	if inh.has_signal("schliessen"):
+		inh.connect("schliessen", func(): if is_instance_valid(lf): lf.queue_free())
+	await get_tree().process_frame
+	if not is_instance_valid(lf):
+		return
+	inh.position = Vector2.ZERO
+	inh.size = lf.inhalt.size
+	lf.inhalt.add_child(inh)
 
 func fenster_schliessen() -> void:
 	_offen = ""
