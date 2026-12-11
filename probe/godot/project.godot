@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="Riftmere Probe"
-run/main_scene="res://start.tscn"
+run/main_scene="res://webansicht/test.tscn"
 config/features=PackedStringArray("4.6", "Mobile")
 config/icon="res://symbol.svg"
 

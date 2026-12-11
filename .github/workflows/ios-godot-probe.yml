@@ -23,7 +23,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ios-godot-probe
+  # Zweig claude/godot-webview (Machbarkeitstest WebView): eigene Gruppe, damit ein Testbau den Bau des Leads nicht abbricht
+  group: ios-godot-probe-${{ inputs.quelle || github.ref_name }}
   cancel-in-progress: true
 jobs:
   bauen:
@@ -54,6 +55,24 @@ jobs:
           T="$HOME/Library/Application Support/Godot/export_templates/${V}.stable"; mkdir -p "$T"
           unzip -q "$RUNNER_TEMP/tpz.zip" -d "$RUNNER_TEMP/t"; cp -R "$RUNNER_TEMP"/t/templates/* "$T/"
           echo "GODOT=$RUNNER_TEMP/g/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+      - name: WebAnsicht bauen (GDExtension, WKWebView über der Welt – nur Zweig claude/godot-webview)
+        if: hashFiles('probe/godot/webansicht/SConstruct') != ''
+        working-directory: probe/godot/webansicht
+        run: |
+          python -m pip install --quiet scons
+          git clone --quiet -b godot-4.5-stable --depth 1 https://github.com/godotengine/godot-cpp
+          scons platform=ios arch=arm64 target=template_release -j"$(sysctl -n hw.ncpu)" > "$RUNNER_TEMP/scons.log" 2>&1 || { tail -60 "$RUNNER_TEMP/scons.log"; exit 1; }
+          tail -5 "$RUNNER_TEMP/scons.log"
+          rm -rf bin/*.xcframework
+          xcodebuild -create-xcframework -library bin/libwebansicht.ios.template_release.a -output bin/libwebansicht.ios.template_release.xcframework
+          xcodebuild -create-xcframework -library godot-cpp/bin/libgodot-cpp.ios.template_release.arm64.a -output bin/libgodot-cpp.ios.template_release.arm64.xcframework
+          nm -gU bin/libwebansicht.ios.template_release.a | grep -i webansicht_init
+          ls -la bin
+      - name: Test-Seite für die WebView bauen (Original-HUD aus realtime/client)
+        if: hashFiles('probe/godot/webansicht/bauen_web.mjs') != ''
+        run: |
+          (cd realtime && npm ci --no-audit --no-fund --silent)
+          (cd probe/godot && node webansicht/bauen_web.mjs)
       - name: Daten und Modelle bauen
         working-directory: probe/godot
         run: |
@@ -82,6 +101,14 @@ jobs:
           mkdir -p build/ios
           "$GODOT" --headless --path . --export-release iOS build/ios/RiftmereProbe.ipa || true
           ls build/ios
+      - name: WebAnsicht im Xcode-Projekt prüfen (Diagnose)
+        if: hashFiles('probe/godot/webansicht/SConstruct') != ''
+        working-directory: probe/godot/build/ios
+        run: |
+          grep -rl "webansicht_init" . 2>/dev/null | head || true
+          grep -rh "register_dynamic_symbol\|webansicht_init" --include=*.cpp --include=*.mm . 2>/dev/null | head -10 || true
+          grep -n "webansicht\|godot-cpp" RiftmereProbe.xcodeproj/project.pbxproj | head -20 || true
+          find . -name "*.xcframework" -maxdepth 4 | head
       - name: API-Schlüssel ablegen
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
