@@ -68,10 +68,16 @@ func _bau_loeschen() -> void:
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	t.add_theme_font_size_override("font_size", 17)
 	add_child(t)
+	var pw := LineEdit.new()
+	pw.secret = true
+	pw.placeholder_text = Tx.t("Passwort zur Bestätigung")
+	pw.custom_minimum_size.y = 44
+	add_child(pw)
 	var ja := Stil.knopf(Tx.t("Endgültig löschen"), 48)
 	ja.add_theme_color_override("font_color", Stil.FEHLER)
-	ja.pressed.connect(func(): Netz.konto_loeschen(""))   # TODO HUD: Passwortfeld zur Bestätigung (Netz.konto_loeschen(passwort))
+	ja.pressed.connect(func(): Netz.konto_loeschen(pw.text))
 	add_child(ja)
 	var nein := Stil.knopf(Tx.t("Abbrechen"), 48)
 	nein.pressed.connect(func(): _loeschen_schritt = false; _bauen.call_deferred())

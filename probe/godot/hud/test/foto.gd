@@ -29,6 +29,9 @@ func _los() -> void:
 		await process_frame
 		await process_frame
 		s._menue(vorb.split(":")[1])
+		if vorb.ends_with("loeschen"):
+			s._fenster_inhalt.get_child(0)._loeschen_schritt = true
+			s._fenster_inhalt.get_child(0)._bauen()
 	await create_timer(0.8).timeout
 	await process_frame
 	await process_frame
