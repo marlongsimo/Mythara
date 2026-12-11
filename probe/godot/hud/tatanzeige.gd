@@ -9,12 +9,33 @@ var _pille: PanelContainer
 var _label: Label
 var _lv: Label
 var _tween: Tween
+var _moment := false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_to_group("dauer")
 	if Spielzustand.has_signal("tat_gezeigt"):
 		Spielzustand.connect("tat_gezeigt", func(t): zeigen(str(t)))
+	# Sammelstelle angetippt: „Eiche fällen“ oben (Web: sammeln3d.ts Hotspot-Text)
+	if Spielzustand.has_signal("sammel_ziel_geaendert"):
+		Spielzustand.connect("sammel_ziel_geaendert", func():
+			var z = Spielzustand.get("sammel_ziel")
+			if z is Dictionary and str(z.get("text", "")) != "":
+				zeigen(str(z["text"])))
+
+func _process(_d: float) -> void:
+	# Moment-Fenster („Riss!“, „Tau!“ …): solange moment_bis läuft, einmal groß anzeigen
+	var sm = Spielzustand.get("sammeln")
+	var aktiv: bool = sm is Dictionary and int(sm.get("moment_bis", 0)) > Time.get_ticks_msec()
+	if aktiv and not _moment:
+		var b := str(sm.get("beruf", ""))
+		# Moment-Wort je Beruf wie live (Netz.BERUFE kennt kein moment_knopf → feste Zuordnung): Holz Kernschlag · Berg Riss! · Kraut Tau! · Fisch Strömung lesen!
+		var nb = Netz.get("BERUFE")
+		var w: String = {"holz": "Kernschlag!", "berg": "Riss!", "kraut": "Tau!", "fisch": "Strömung lesen!"}.get(b, "Jetzt!")
+		if nb is Dictionary and nb.has(b) and nb[b] is Dictionary and str(nb[b].get("moment_knopf", "")) != "":
+			w = str(nb[b]["moment_knopf"])
+		zeigen(w)
+	_moment = aktiv
 
 ## „Eiche fällen“ → „Fällen: Eiche“, „Mit Hartwig sprechen“ → „Sprechen: Hartwig“ (wie tatText im Web)
 static func tat_text(t: String) -> String:
