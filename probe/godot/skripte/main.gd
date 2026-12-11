@@ -4,7 +4,7 @@ extends Node3D
 
 # Figuren wie im Live-Client (welt3d/held3d.ts, kampf3d.ts): Held 2,0 m; Gegner 2,0 m x MONSTER.hoehe / 96 (shared/config.ts);
 # Maßstab = Zielhöhe / 1,8 (Grundgröße der Modelle). sicht: nur diese Teile (Waffen/Schilde, Frisuren) zeigen, alle anderen der Gruppe aus.
-const FIG := {
+var FIG := {
 	"held": {"pfad": "res://modelle/figuren/held4mann.glb", "h": 2.0, "tempo": 5.0, "ruhe": "ruhe", "lauf": "laufen",
 		"aus": ["kopf.haar.", "kopf.bart."], "sicht": ["kopf.haar.undercut"], "haar": Color8(72, 46, 28), "haar_gebaut": Color8(182, 182, 182),
 		"teile": ["waffe.schwert.ritter", "schild.rund"]},
@@ -56,6 +56,8 @@ var t_info := 0.0
 var schatten_an := false
 var vsync_an := true
 var anz_gegner := 0
+var gegner_plaetze: Array = []   # [x, z, [Arten], Stufe] aus realtime/welt/gegnerplaetze.json
+var gegner_je_platz := 2
 
 # Stil
 var umgebung: Dictionary
@@ -63,7 +65,7 @@ var we: WorldEnvironment
 var env_live: Environment
 var szene_obj
 var modern_obj
-const VERSION := "v30"   # Probe-Version (nicht die Build-Nummer von TestFlight)
+const VERSION := "v31"   # Probe-Version (nicht die Build-Nummer von TestFlight)
 var stil_modern := true
 # Licht je Stil (Verhältnis Sonne : Umgebung wie live 2,9 : 1,1, damit Wände Licht- und Schattenseiten haben)
 var L := {"live": {"sonne": 4.6, "umg": 1.75, "sat": 0.82}, "modern": {"sonne": 1.9, "umg": 0.7, "sat": 1.0}}
@@ -282,6 +284,11 @@ func _ready() -> void:
 	rng.seed = 4711
 	welt = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt.json"))
 	var t_start := Time.get_ticks_msec()
+	var gj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/gegner.json"))
+	for t in gj["typen"]:
+		if not FIG.has(t):
+			FIG[t] = {"pfad": gj["typen"][t]["pfad"], "h": gj["typen"][t]["h"], "tempo": gj["typen"][t]["tempo"], "ruhe": "ruhe", "lauf": "gehen"}
+	gegner_plaetze = gj["plaetze"]
 	umgebung = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/welt.json"))
 	gelaende_obj = load("res://skripte/gelaende.gd").new()
 	gelaende_obj.daten(umgebung)
@@ -588,12 +595,25 @@ func _figur_bauen(art: String) -> Dictionary:
 		for t in f.get("teile", []):
 			_teil_anhaengen(skel, "res://modelle/figuren/held4mann_teile/%s.glb" % t)
 	var ap := _ap_finden(inst)
+	var ruhe_n: String = f["ruhe"]
+	var lauf_n: String = f["lauf"]
 	if ap != null:
-		for n in [f["ruhe"], f["lauf"]]:
+		var namen := ap.get_animation_list()
+		if not ap.has_animation(ruhe_n):
+			for a in namen:
+				if String(a).contains("ruhe") or String(a).contains("idle") or String(a).contains("am_boden") or String(a).contains("kreisen"):
+					ruhe_n = String(a)
+					break
+		if not ap.has_animation(lauf_n):
+			for a in namen:
+				if String(a).contains("gehen") or String(a).contains("lauf") or String(a).contains("fliegen"):
+					lauf_n = String(a)
+					break
+		for n in [ruhe_n, lauf_n]:
 			if ap.has_animation(n):
 				ap.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	return {"wurzel": wurzel, "ap": ap, "anim": "", "tempo": f["tempo"], "ziel": Vector3.ZERO, "pause": 0.0, "art": art,
-		"ruhe": f["ruhe"], "lauf": f["lauf"], "bb": Vector3.ONE * float(f["h"])}
+		"ruhe": ruhe_n, "lauf": lauf_n, "bb": Vector3.ONE * float(f["h"])}
 
 func _anim(fg: Dictionary, name: String) -> void:
 	if fg["ap"] == null or fg["anim"] == name:
@@ -624,24 +644,32 @@ func _held_bauen() -> void:
 	add_child(marker)
 
 func _gegner_setzen(n: int) -> void:
-	while gegner.size() > n:
-		var g: Dictionary = gegner.pop_back()
-		(g["wurzel"] as Node3D).queue_free()
-	while gegner.size() < n:
-		var art: String = GEGNER_MIX[gegner.size() % GEGNER_MIX.size()]
-		var g := _figur_bauen(art)
-		var p := _zufallsort()
-		p.y = _h(p.x, p.z)
-		g["wurzel"].position = p
-		g["wurzel"].rotation.y = rng.randf() * TAU
-		g["pause"] = rng.randf() * 3.0
-		g["laeuft"] = false
-		add_child(g["wurzel"])
-		_anim(g, g["ruhe"])
-		if g["ap"] != null:
-			(g["ap"] as AnimationPlayer).seek(rng.randf() * 2.0)
-		gegner.append(g)
-	anz_gegner = n
+	# Die Knöpfe 50/100/200 bestimmen jetzt, wie viele Gegner je Gegnerplatz stehen (1 / 2 / 4); die Plätze selbst kommen aus den Weltdaten
+	gegner_je_platz = 1 if n <= 50 else (2 if n <= 100 else 4)
+	if welt_mgr != null:
+		welt_mgr.gegner_neu()
+
+## Ein Gegner der Art art an pos (Welt), heim = Mitte seines Gegnerplatzes
+func gegner_spawnen(art: String, pos: Vector3, heim: Vector3) -> Dictionary:
+	var g := _figur_bauen(art)
+	pos.y = gelaende_obj.steh_hoehe(pos.x, pos.z)
+	g["wurzel"].position = pos
+	g["wurzel"].rotation.y = rng.randf() * TAU
+	g["pause"] = rng.randf() * 3.0
+	g["laeuft"] = false
+	g["heim"] = heim
+	add_child(g["wurzel"])
+	_anim(g, g["ruhe"])
+	if g["ap"] != null:
+		(g["ap"] as AnimationPlayer).seek(rng.randf() * 2.0)
+	gegner.append(g)
+	anz_gegner = gegner.size()
+	return g
+
+func gegner_entfernen(g: Dictionary) -> void:
+	gegner.erase(g)
+	(g["wurzel"] as Node3D).queue_free()
+	anz_gegner = gegner.size()
 
 func _zufallsort() -> Vector3:
 	for i in 40:
@@ -675,9 +703,10 @@ func _gegner_bewegen(dt: float) -> void:
 		else:
 			g["pause"] -= dt
 			if g["pause"] <= 0.0:
-				var ziel := w.position + Vector3(rng.randf_range(-9, 9), 0, rng.randf_range(-9, 9))
-				ziel.x = clampf(ziel.x, 18.0, 78.0)
-				ziel.z = clampf(ziel.z, 12.0, 54.0)
+				var heim: Vector3 = g.get("heim", w.position)
+				var ziel := w.position + Vector3(rng.randf_range(-6, 6), 0, rng.randf_range(-6, 6))
+				ziel.x = clampf(ziel.x, heim.x - 8.0, heim.x + 8.0)
+				ziel.z = clampf(ziel.z, heim.z - 8.0, heim.z + 8.0)
 				if _frei(ziel.x, ziel.z):
 					g["ziel"] = ziel
 					g["laeuft"] = true

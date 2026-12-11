@@ -28,6 +28,8 @@ var obj_glb := {}
 var obj_masst := {}
 var glb_teile := {}          # glb-Pfad -> {"teile": [[Mesh, Transform3D]], "unten": float}
 var szene                    # szene.gd (Bibliothek)
+var gegner_je_chunk := {}    # Vector2i -> Array von Gegnerplätzen
+var gegner_von := {}         # Vector2i -> Array von Gegner-Dictionaries (nur geladene Chunks)
 var wasser_mat: Material
 var moor_mat: Material
 
@@ -42,6 +44,11 @@ func starten(h: Node3D, g, m, sz) -> void:
 			wasser_mat = sz.mats[i]
 		elif w == "moor":
 			moor_mat = sz.mats[i]
+	for p in haupt.gegner_plaetze:
+		var k := _chunk_von(float(p[0]), float(p[1]))
+		if not gegner_je_chunk.has(k):
+			gegner_je_chunk[k] = []
+		gegner_je_chunk[k].append(p)
 	var ob: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/objekte.json"))
 	obj_typen = ob["typen"]
 	obj_glb = ob["glb"]
@@ -167,6 +174,7 @@ func _bauen(k: Vector2i) -> void:
 	for id in arten:
 		_mm(wurzel, _klein_mesh(id), arten[id], klar, false)
 	_objekte_bauen(k, wurzel)
+	_gegner_bauen(k)
 	haupt.add_child(wurzel)
 	chunks[k] = wurzel
 	bau_ms_gesamt += float(Time.get_ticks_usec() - t0) / 1000.0
@@ -180,6 +188,9 @@ func _mit_lage(xfs: Array, lokal: Transform3D) -> Array:
 
 func _entladen(k: Vector2i) -> void:
 	var w: Node3D = chunks[k]
+	for g in gegner_von.get(k, []):
+		haupt.gegner_entfernen(g)
+	gegner_von.erase(k)
 	for dn in w.get_meta("daecher"):
 		alle_daecher.erase(dn)
 		raeume = raeume.filter(func(r): return r["dach"] != dn)
@@ -287,3 +298,32 @@ func _objekte_bauen(k: Vector2i, wurzel: Node3D) -> void:
 				_mm(wurzel, t[0], _mit_lage(gruppen[gk], t[1]), null)
 		else:
 			_mm(wurzel, szene.bib_mesh(gk), gruppen[gk], null)
+
+## Gegner an den Gegnerplätzen des Chunks (gegner_je_platz je Platz, Art gewürfelt aus der Liste des Platzes, fest je Platz)
+func _gegner_bauen(k: Vector2i) -> void:
+	var liste: Array = gegner_je_chunk.get(k, [])
+	if liste.is_empty():
+		return
+	var neu: Array = []
+	for pl in liste:
+		var r := RandomNumberGenerator.new()
+		r.seed = int(float(pl[0]) * 73.0) * 7919 + int(float(pl[1]) * 31.0)
+		for i in haupt.gegner_je_platz:
+			var art: String = pl[2][r.randi() % (pl[2] as Array).size()]
+			if not haupt.FIG.has(art):
+				continue
+			var p := Vector3(float(pl[0]) + r.randf_range(-4.0, 4.0), 0, float(pl[1]) + r.randf_range(-4.0, 4.0))
+			if not haupt._frei(p.x, p.z):
+				p = Vector3(float(pl[0]), 0, float(pl[1]))
+				if not haupt._frei(p.x, p.z):
+					continue
+			neu.append(haupt.gegner_spawnen(art, p, Vector3(float(pl[0]), 0, float(pl[1]))))
+	gegner_von[k] = neu
+
+func gegner_neu() -> void:
+	for k in gegner_von.keys():
+		for g in gegner_von[k]:
+			haupt.gegner_entfernen(g)
+	gegner_von.clear()
+	for k in chunks.keys():
+		_gegner_bauen(k)
