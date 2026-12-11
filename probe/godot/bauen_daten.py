@@ -71,9 +71,9 @@ for f in NPC3D:
 # Bildfiguren (Streifen aus 8 Einzelbildern, wie im Live-Client) und Laufwege der Bewohner
 os.makedirs("modelle/figuren/npc", exist_ok=True)
 sprites = []
-for fg in spiel["figuren"]:
-    if fg["figur"] == "wache":
-        continue
+# Wie im Live-Client (welt3d/npc3d.ts, motor.ts): „keine 2D-Figuren in der Welt“ – gezeigt werden nur die Wache (3D) und die Wanderer.
+# Bildfiguren der Weltdaten (Marktschreier, Schmied, Krämer …) kommen im Spiel nicht vor und bleiben deshalb weg.
+for fg in []:
     shutil.copy(P("img/echtzeit", fg["figur"] + ".webp"), "modelle/figuren/npc/" + fg["figur"] + ".webp")
     sprites.append({"figur": fg["figur"], "x": fg["x"], "y": fg["y"], "links": bool(fg.get("links"))})
 wache = next(fg for fg in spiel["figuren"] if fg["figur"] == "wache")

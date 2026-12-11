@@ -1,48 +1,5 @@
 {
- "sprites": [
-  {
-   "figur": "schmied",
-   "x": 61.5,
-   "y": 31.4,
-   "links": false
-  },
-  {
-   "figur": "harm",
-   "x": 71.6,
-   "y": 31.3,
-   "links": true
-  },
-  {
-   "figur": "kraemer",
-   "x": 39.2,
-   "y": 39.9,
-   "links": false
-  },
-  {
-   "figur": "kraeuterfrau",
-   "x": 43.6,
-   "y": 42.9,
-   "links": false
-  },
-  {
-   "figur": "ausrufer",
-   "x": 52.6,
-   "y": 35.2,
-   "links": true
-  },
-  {
-   "figur": "junge",
-   "x": 44.2,
-   "y": 29.4,
-   "links": false
-  },
-  {
-   "figur": "wanderer",
-   "x": 33.2,
-   "y": 31.4,
-   "links": false
-  }
- ],
+ "sprites": [],
  "wache": {
   "x": 50.8,
   "y": 58.6,
