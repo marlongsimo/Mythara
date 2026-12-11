@@ -4,7 +4,11 @@
 # Secrets wie bei ios-app.yml: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8. In App Store Connect muss ein App-Eintrag
 # „Riftmere Probe“ mit der unten genannten Bundle-ID existieren.
 name: iOS Godot-Probe
+# Läuft bei jedem Push auf claude/godot-probe (nur wenn probe/godot oder diese Datei geändert wurde); ein neuerer Push bricht den laufenden Bau ab.
 on:
+  push:
+    branches: [claude/godot-probe]
+    paths: ["probe/godot/**", ".github/workflows/ios-godot-probe.yml"]
   workflow_dispatch:
     inputs:
       quelle:
@@ -18,6 +22,9 @@ on:
         default: "4.6.2"
 permissions:
   contents: read
+concurrency:
+  group: ios-godot-probe
+  cancel-in-progress: true
 jobs:
   bauen:
     runs-on: macos-26
@@ -25,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.quelle }}
+          ref: ${{ inputs.quelle || 'claude/godot-probe' }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -38,7 +45,7 @@ jobs:
           xcodebuild -version
       - name: Godot und iOS-Vorlagen holen
         env:
-          V: ${{ inputs.godot }}
+          V: ${{ inputs.godot || '4.6.2' }}
         run: |
           B="https://github.com/godotengine/godot-builds/releases/download/${V}-stable"
           curl -fsSL -o "$RUNNER_TEMP/godot.zip" "$B/Godot_v${V}-stable_macos.universal.zip"
@@ -67,7 +74,7 @@ jobs:
         working-directory: probe/godot
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
-          BUNDLE: ${{ inputs.bundle_id }}
+          BUNDLE: ${{ inputs.bundle_id || 'de.riftmere.godotprobe' }}
         run: |
           if [ -z "$TEAM" ]; then echo "::error::Secret APPLE_TEAM_ID fehlt"; exit 1; fi
           sed -i '' "s/application\/app_store_team_id=\"\"/application\/app_store_team_id=\"$TEAM\"/; s/application\/bundle_identifier=\"de.riftmere.godotprobe\"/application\/bundle_identifier=\"$BUNDLE\"/" export_presets.cfg
