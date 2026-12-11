@@ -33,7 +33,7 @@ for reg in REGS:
             for yy in range(y - tief, y + 3):
                 for xx in range(int(links) - 1, int(math.ceil(rechts)) + 1):
                     c = g[yy][xx] if 0 <= yy < len(g) and 0 <= xx < len(g[0]) else '#'
-                    if c not in '.,fve': return f'Boden „{c}“ bei {xx}|{yy}'
+                    if c not in '.,fvelLgsyuT': return f'Boden „{c}“ bei {xx}|{yy}'
             for o in geb:
                 if o in L: continue
                 a, b, t = masse(o['objekt'])

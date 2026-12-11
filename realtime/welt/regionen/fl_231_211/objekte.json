@@ -64,7 +64,7 @@
  {"id":"ko_391_0","objekt":"turm_signalfeuer_01","x":144.5,"y":164.5},
  {"id":"ko_396_0","objekt":"kielmund_fischerhaus_03","x":198,"y":422},
  {"id":"ko_396_1","objekt":"ocker_lehmhaus_02","x":201.5,"y":417},
- {"id":"ko_396_2","objekt":"kielmund_fischerhaus_03","x":192,"y":425},
+ {"id":"ko_396_2","objekt":"lehm_fischer_01","x":192,"y":425},
  {"id":"ko_399_0","objekt":"k_fels_klein","x":27,"y":110.23,"spiegeln":true},
  {"id":"ko_399_1","objekt":"k_fels_klein","x":30,"y":111.23,"spiegeln":true},
  {"id":"ko_404_0","objekt":"welt_zelt_01","x":73,"y":389},

@@ -31054,7 +31054,7 @@
    "region": "fl_231_225",
    "land": "Die Ockerlande",
    "x": 7814.5,
-   "y": 7289.5,
+   "y": 7277.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -31473,8 +31473,8 @@
    "id": "gp_fl_231_225_2096",
    "region": "fl_231_225",
    "land": "Die Ockerlande",
-   "x": 7832.5,
-   "y": 7326.5,
+   "x": 7829.5,
+   "y": 7325.5,
    "gegner": [
     "schlickkrebs"
    ],
@@ -32568,8 +32568,8 @@
    "id": "gp_fl_201_225_2169",
    "region": "fl_201_225",
    "land": "Die Glutsande",
-   "x": 6722.5,
-   "y": 7422.5,
+   "x": 6719.5,
+   "y": 7421.5,
    "gegner": [
     "hochlandwidder"
    ],
@@ -48799,7 +48799,7 @@
    "region": "fl_201_225",
    "land": "Die Glutsande",
    "x": 6763.5,
-   "y": 7245.5,
+   "y": 7243.5,
    "gegner": [
     "steppenwolf"
    ],
@@ -48828,7 +48828,7 @@
    "id": "gp_fl_201_225_3261",
    "region": "fl_201_225",
    "land": "Die Glutsande",
-   "x": 6768.5,
+   "x": 6772.5,
    "y": 7257.5,
    "gegner": [
     "splitterreiher"
@@ -49053,7 +49053,7 @@
    "id": "gp_fl_231_225_3276",
    "region": "fl_231_225",
    "land": "Die Ockerlande",
-   "x": 7634.5,
+   "x": 7626.5,
    "y": 7283.5,
    "gegner": [
     "grabwaechter"
@@ -54468,8 +54468,8 @@
    "grund": "Ort Reifwacht"
   },
   {
-   "x": 7122.0,
-   "y": 7867.0,
+   "x": 7124.0,
+   "y": 7859.0,
    "r": 16,
    "grund": "Ort Tariks Kate"
   },
@@ -54498,7 +54498,7 @@
    "grund": "Ruine Kühle Grotte"
   },
   {
-   "x": 6738.0,
+   "x": 6734.0,
    "y": 7432.0,
    "r": 16,
    "grund": "Ort Ronahs Kate"
@@ -54540,13 +54540,13 @@
    "grund": "Ruine Windloch"
   },
   {
-   "x": 7785.0,
-   "y": 7855.0,
+   "x": 7787.0,
+   "y": 7851.0,
    "r": 16,
    "grund": "Ort Sandkate"
   },
   {
-   "x": 7854.0,
+   "x": 7851.0,
    "y": 7540.0,
    "r": 16,
    "grund": "Ort Geierkate"
@@ -54678,8 +54678,8 @@
    "grund": "Ort Akazienturm"
   },
   {
-   "x": 7806.0,
-   "y": 7306.0,
+   "x": 7807.0,
+   "y": 7297.0,
    "r": 16,
    "grund": "Ort Neemas Kate"
   },
@@ -54690,7 +54690,7 @@
    "grund": "Ort Hirseleuchte"
   },
   {
-   "x": 7908.0,
+   "x": 7914.0,
    "y": 7501.0,
    "r": 16,
    "grund": "Ort Imras Kate"
@@ -55122,7 +55122,7 @@
    "grund": "Ort Brandlager"
   },
   {
-   "x": 7611.0,
+   "x": 7605.0,
    "y": 7240.0,
    "r": 16,
    "grund": "Ort Welshütte"
@@ -55188,7 +55188,7 @@
    "grund": "Ort Glutborn"
   },
   {
-   "x": 7653.0,
+   "x": 7646.0,
    "y": 7285.0,
    "r": 16,
    "grund": "Ort Aschekate"
@@ -55290,8 +55290,8 @@
    "grund": "Ort Dünenfeuer"
   },
   {
-   "x": 6750.0,
-   "y": 7258.0,
+   "x": 6755.0,
+   "y": 7259.0,
    "r": 16,
    "grund": "Ort Dünenkate"
   },

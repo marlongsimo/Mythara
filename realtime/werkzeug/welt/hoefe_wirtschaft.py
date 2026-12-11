@@ -13,7 +13,7 @@ import json, math, os, re, sys
 
 W = os.path.join(os.path.dirname(__file__), '..', '..', 'welt')
 SH = os.path.join(W, '..', 'shared')
-BODEN = set('.,vgtauyT')   # u, y: Wüstensand; T: fahle Heide der Hochlande
+BODEN = set('.,vgtauyTlL')   # u, y: Wüstensand; T: fahle Heide der Hochlande; l, L: Lehm der Leeren Weiten
 B, H = 12, 8
 AUS = {'Heckenhof': 'hat schon Flachs und Hanf', 'Spukhof': 'verlassener Hof'}
 

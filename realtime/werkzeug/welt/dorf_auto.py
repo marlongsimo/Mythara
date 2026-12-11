@@ -10,7 +10,7 @@ Erzeugt nur einen Plan für ordnen.py (das die Häuser samt Inhalt und allen Koo
 import json, os, subprocess, sys, tempfile
 
 W = os.path.join(os.path.dirname(__file__), '..', '..', 'welt')
-BODEN = set('.,vgtuyTSsfj')
+BODEN = set('.,vgtuyTSsfjlL')
 NICHT = ('wachturm', 'muehle', 'turm', 'bergfried', 'wall_', 'tor')
 
 
