@@ -21,6 +21,13 @@ int art_bei(highp vec2 q) {
 	return int(texelFetch(typ, ic, 0).r * 255.0 + 0.5);
 }
 highp float zufall(highp vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+// weiches Wertrauschen (statt der streifigen Detailtextur): ruhige, wellige Kanten ohne Flecken
+highp float wrausch(highp vec2 p) {
+	highp vec2 i = floor(p);
+	highp vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(zufall(i), zufall(i + vec2(1.0, 0.0)), f.x), mix(zufall(i + vec2(0.0, 1.0)), zufall(i + vec2(1.0, 1.0)), f.x), f.y);
+}
 
 vec3 farbe(int a, highp vec2 q) {
 	vec3 g = pal[a];
@@ -49,8 +56,8 @@ vec3 farbe(int a, highp vec2 q) {
 void fragment() {
 	highp vec2 q = wp.xz - bereich.xy;
 	// Kanten leicht ausgefranst: Lage der Grenze um wenige Zentimeter verschoben, danach scharf
-	vec2 w = (vec2(texture(detail, q / 3.1).r, texture(detail, q / 3.1 + vec2(0.5, 0.2)).r) - 0.8) * 2.4
-		+ (vec2(texture(detail, q / 1.1).r, texture(detail, q / 1.1 + vec2(0.3, 0.6)).r) - 0.8) * 0.35;
+	vec2 w = (vec2(wrausch(q * 0.85), wrausch(q * 0.85 + vec2(7.3, 2.1))) - 0.5) * 0.9
+		+ (vec2(wrausch(q * 3.3), wrausch(q * 3.3 + vec2(4.1, 9.2))) - 0.5) * 0.16;
 	highp vec2 p = q + w;
 	// vier Abtastungen im Abstand von 4 cm: glättet die Kante auf rund einen Bildpunkt
 	vec3 c = vec3(0.0);
@@ -109,6 +116,9 @@ func bauen(eltern: Node3D, u: Dictionary) -> void:
 			var col := Color(c[0], c[1], c[2])
 			col.s = minf(col.s * 1.1, 1.0)                 # kräftigere Grundfarben
 			col.v *= 0.97
+			if float(u["klasse"][i]) == 0.0 and i > 0:       # Gras: satter und weniger gelblich
+				col.s = minf(col.s * 1.12, 1.0)
+				col.h = minf(col.h + 0.014, 1.0)
 			pal.append(Vector3(col.r, col.g, col.b))
 			kl.append(float(u["klasse"][i]))
 		else:

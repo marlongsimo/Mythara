@@ -26,7 +26,7 @@ void vertex() {
 }
 void fragment() {
 	vec3 g = pal[int(texture(typ, guv).r * 255.0 + 0.5)];
-	vec3 gras = g * mix(0.68, 1.2, spitze) * (0.88 + 0.24 * zufall.x) + vec3(0.03, 0.025, 0.0) * spitze;
+	vec3 gras = g * mix(0.68, 1.2, spitze) * (0.88 + 0.24 * zufall.x) + vec3(0.0, 0.02, 0.0) * spitze;
 	vec3 farben[4] = vec3[](vec3(0.95, 0.80, 0.18), vec3(0.95, 0.93, 0.88), vec3(0.80, 0.22, 0.18), vec3(0.55, 0.40, 0.85));
 	vec3 bl = farben[int(zufall.y * 3.99)];
 	ALBEDO = mix(gras, bl, step(0.5, blume));
