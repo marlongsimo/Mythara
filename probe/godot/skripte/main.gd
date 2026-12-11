@@ -76,6 +76,7 @@ var daecher_aus := false      # Einstellung „Dächer“ (user://einstellungen.
 var daecher_knopf: Button
 var skilling_obj: Node3D
 var tiere_obj: Node3D
+var hud_node: Control
 var welt_mgr
 var online := false         # Spiel mit Server (Spielzustand.verbindung == "im_spiel" beim Start): Bewegung nur aus dem Netz
 var figuren_verwalter
@@ -836,6 +837,60 @@ func _kamera_setzen() -> void:
 	rig.rotation = Vector3(-deg_to_rad(pitch), yaw, 0)
 	kamera.position = Vector3(0, 0, dist)
 
+## Tipp auf einen Händler oder Questgeber: hingehen, dann Laden bzw. Gespräch öffnen (der Server prüft die Nähe)
+func _npc_antippen(pos: Vector2) -> bool:
+	if figuren_verwalter == null or hud_node == null:
+		return false
+	var best := ""
+	var bd := 60.0
+	for n in figuren_verwalter.knoten:
+		if not String(n).begins_with("Npc_"):
+			continue
+		var e: Dictionary = Spielzustand.npcs.get(String(n).substr(4), {})
+		if String(e.get("laden", "")) == "" and String(e.get("quest", "")) == "":
+			continue
+		var w3: Node3D = figuren_verwalter.knoten[n]["fg"]["wurzel"]
+		var sp := kamera.unproject_position(w3.position + Vector3(0, 1.0, 0))
+		if sp.distance_to(pos) < bd:
+			bd = sp.distance_to(pos)
+			best = String(n).substr(4)
+	if best == "":
+		return false
+	var e: Dictionary = Spielzustand.npcs[best]
+	var stand := _npc_stand(Vector2(e["pos"]), Vector2(held["wurzel"].position.x, held["wurzel"].position.z))
+	if String(e.get("laden", "")) != "":
+		var lid: String = e["laden"]
+		Netz.hingehen(stand, func(): hud_node.fenster_oeffnen("laden", "laden", {"id": lid}))
+	else:
+		Netz.npc_ansprechen(best, stand)
+	return true
+
+func _npc_stand(ort: Vector2, held_p: Vector2) -> Vector2:
+	var b := Vector2.INF
+	for dx in range(-2, 3):
+		for dz in range(-2, 3):
+			var c := Vector2(floor(ort.x) + 0.5 + dx, floor(ort.y) + 0.5 + dz)
+			if c.distance_to(ort) > 2.2 or c.distance_to(ort) < 0.9:
+				continue
+			if gelaende_obj.gesperrt(int(floor(c.x - gelaende_obj.x0)), int(floor(c.y - gelaende_obj.z0))):
+				continue
+			if b == Vector2.INF or c.distance_to(held_p) < b.distance_to(held_p):
+				b = c
+	return b
+
+## Antwort des Servers im Gespräch: Fenster öffnen bzw. weiterführen
+func _dialog_zeigen(m: Dictionary) -> void:
+	if hud_node == null:
+		return
+	var offen := false
+	if "_offen" in hud_node and hud_node._offen == "dialog" and hud_node._fenster != null and is_instance_valid(hud_node._fenster):
+		var inh = hud_node._fenster.inhalt.get_child(0) if hud_node._fenster.inhalt.get_child_count() > 0 else null
+		if inh != null and inh.has_method("nachricht"):
+			inh.nachricht(m)
+			offen = true
+	if not offen and not m.get("ende", false):
+		hud_node.fenster_oeffnen("dialog", "dialog")
+
 func _ziel_setzen(pos: Vector2) -> void:
 	if online and float(Spielzustand.herstellen.get("glut_bis", 0)) > float(Time.get_ticks_msec()):
 		Netz.herstellen_glut()   # Glut-/Garpunkt-Fenster: jeder Tipp zählt
@@ -858,6 +913,8 @@ func _ziel_setzen(pos: Vector2) -> void:
 		if skilling_obj != null and skilling_obj.antippen(pos, kamera, held["wurzel"].position):
 			return
 		if skilling_obj != null and skilling_obj.werkstatt_antippen(pos, kamera, held["wurzel"].position):
+			return
+		if _npc_antippen(pos):
 			return
 	var o := kamera.project_ray_origin(pos)
 	var n := kamera.project_ray_normal(pos)
@@ -994,7 +1051,9 @@ func _oberflaeche_bauen() -> void:
 		hl.layer = 2
 		add_child(hl)
 		var hud_inst := load("res://hud/hud.tscn").instantiate()
+		hud_node = hud_inst
 		hl.add_child(hud_inst)
+		Spielzustand.dialog_neu.connect(_dialog_zeigen)
 		# Tipp auf eine Werkstatt -> Rezeptfenster des HUD (Rezepte: Netz.rezepte_fuer(station))
 		Spielzustand.werkstatt_gewaehlt.connect(func(station: String, wname: String, stand: Vector2):
 			hud_inst.fenster_oeffnen("herstellen", "herstellen", {"station": station, "name": wname, "stand": stand}))
