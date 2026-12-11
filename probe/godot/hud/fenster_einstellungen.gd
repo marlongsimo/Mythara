@@ -62,7 +62,7 @@ func _bau_loeschen() -> void:
 	add_child(t)
 	var ja := Stil.knopf(Tx.t("Endgültig löschen"), 60)
 	ja.add_theme_color_override("font_color", Stil.FEHLER)
-	ja.pressed.connect(func(): Konto.konto_loeschen())
+	ja.pressed.connect(func(): Netz.konto_loeschen(""))   # TODO HUD: Passwortfeld zur Bestätigung (Netz.konto_loeschen(passwort))
 	add_child(ja)
 	var nein := Stil.knopf(Tx.t("Abbrechen"), 60)
 	nein.pressed.connect(func(): _loeschen_schritt = false; _bauen.call_deferred())

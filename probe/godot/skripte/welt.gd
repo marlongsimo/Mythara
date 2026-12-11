@@ -255,7 +255,7 @@ func _objekte_bauen(k: Vector2i, wurzel: Node3D) -> void:
 	for p in liste:
 		if String(obj_typen[int(p[0])]).begins_with("dorf_zaun"):
 			zaeune.append(p)
-	var voll: bool = Spielzustand.verbindung == "im_spiel"   # mit Server: ALLE Bäume (der Server sperrt alle Baumfelder); offline nur 30 %
+	var voll: bool = Spielzustand.verbindung == "im_spiel" or Einstellungen.dichte_voll   # mit Server: ALLE Bäume (der Server sperrt alle Baumfelder); offline nur 30 %
 	for p in liste:
 		if int(p[7]) == 1 and not voll:
 			continue
@@ -309,6 +309,8 @@ func _objekte_bauen(k: Vector2i, wurzel: Node3D) -> void:
 
 ## Gegner an den Gegnerplätzen des Chunks (gegner_je_platz je Platz, Art gewürfelt aus der Liste des Platzes, fest je Platz)
 func _gegner_bauen(k: Vector2i) -> void:
+	if haupt.online:
+		return   # mit Server kommen Gegner nur vom Server
 	var liste: Array = gegner_je_chunk.get(k, [])
 	if liste.is_empty():
 		return

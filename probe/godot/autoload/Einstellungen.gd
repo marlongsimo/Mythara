@@ -9,6 +9,8 @@ var debug_hud := true:
 	set(v):
 		debug_hud = v
 		_aendern("debug_hud")
+## Debug: volle Baumdichte auch ohne Server (Schalter im Debug-HUD)
+var dichte_voll := false
 var daecher_aus := false:
 	set(v):
 		daecher_aus = v
