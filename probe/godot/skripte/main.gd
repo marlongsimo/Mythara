@@ -76,6 +76,7 @@ var daecher_aus := false      # Einstellung „Dächer“ (user://einstellungen.
 var daecher_knopf: Button
 var skilling_obj: Node3D
 var tiere_obj: Node3D
+var boden_obj: Node3D
 var hud_node: Control
 var welt_mgr
 var online := false         # Spiel mit Server (Spielzustand.verbindung == "im_spiel" beim Start): Bewegung nur aus dem Netz
@@ -344,6 +345,9 @@ func _ready() -> void:
 	tiere_obj = load("res://skripte/tiere.gd").new()
 	add_child(tiere_obj)
 	tiere_obj.starten(self)
+	boden_obj = load("res://skripte/boden.gd").new()
+	add_child(boden_obj)
+	boden_obj.starten(self)
 	welt_mgr.starten(self, gelaende_obj, modern_obj, szene_obj)
 	# echte glb-Objekte (Kessel, Herd …) wieder setzen: Unterkante auf den Boden wie welt3d/weltglb.ts
 	for q in JSON.parse_string(FileAccess.get_file_as_string("res://haus/kleinteile/glbteile.json")):
@@ -943,6 +947,8 @@ func _ziel_setzen(pos: Vector2) -> void:
 			Netz.angreifen(int(bester.substr(7)))
 			return
 		# Tipp auf eine Skilling-Stelle (Baum, Erz, Kraut, Fangstelle …)
+		if boden_obj != null and boden_obj.antippen(pos, kamera):
+			return
 		if skilling_obj != null and skilling_obj.antippen(pos, kamera, held["wurzel"].position):
 			return
 		if skilling_obj != null and skilling_obj.werkstatt_antippen(pos, kamera, held["wurzel"].position):
@@ -1204,6 +1210,7 @@ func _process(dt: float) -> void:
 	welt_mgr.aktualisieren(held["wurzel"].position)
 	skilling_obj.aktualisieren(held["wurzel"].position, dt)
 	tiere_obj.aktualisieren(held["wurzel"].position, dt)
+	boden_obj.aktualisieren(dt)
 	_npcs_bewegen(dt)   # Bewohner gehen auch mit Server umher (wie im Web, rein darstellend)
 	_daecher_pruefen()
 	if not online:
