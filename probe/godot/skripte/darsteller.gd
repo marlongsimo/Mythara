@@ -1,0 +1,319 @@
+extends Node
+## Darsteller-Empfänger (Rolle C, Schnittstelle: webansicht/darsteller.ts).
+## Die Spiellogik läuft als JS in der WebView; sie schickt gebündelte Nachrichten {b:[…]} (siehe PROTOKOLL in darsteller.ts).
+## Dieser Knoten baut daraus Figuren, Stellen, Beute, Geschosse und Marken in der Godot-Welt und meldet Kamera und Treffer zurück.
+## Godot bewegt nichts selbst: Stellen kommen von JS, hier wird nur weich nachgezogen (Regel 4).
+## Offline testbar: nimm(…) mit einer Nachrichtenliste aufrufen; `an_seite` ist ein Signal, das die WebView-Brücke (WebAnsicht.js) abonniert.
+## Start: main.gd mit Argument `darsteller` (Netz.gd/HUD bleiben als Ausweichlösung unberührt).
+
+const Aussehen := preload("res://figuren/aussehen.gd")
+
+signal an_seite(js_code: String)
+
+var haupt: Node            # main.gd
+var figuren := {}          # id (String) -> {fg, art_key, ziel: Vector2, hoch: float, blick: float, zustand, sichtbar}
+var stellen := {}          # id -> Node3D (Baum, Erz, Werkstatt, Questding)
+var beute := {}            # id -> Node3D
+var marke_knoten: Node3D
+var _treffer_pos := Vector2(-1, -1)
+var _bild_zaehler := 0
+const NACHZIEHEN := 14.0   # je Sekunde; Server tickt 0,5 s, Figuren laufen ~3 Felder/s
+const KAMERA_JEDE := 1     # Kamera-Paket je n-tes Bild
+
+func starten(h: Node) -> void:
+	haupt = h
+
+# ───────────────────────── Seite → Godot ─────────────────────────
+func nimm_text(text: String) -> void:
+	var j = JSON.parse_string(text)
+	if j is Dictionary and (j as Dictionary).has("b"):
+		nimm(j["b"])
+
+func nimm(liste: Array) -> void:
+	for m in liste:
+		if m is Dictionary:
+			_eine(m)
+
+func _eine(m: Dictionary) -> void:
+	match String(m.get("t", "")):
+		"start", "springen", "mitte": _mitte(m)
+		"stimmung": pass   # Oberwelt/Untergrund: noch nicht umgesetzt (Untergrund fehlt in den Weltdaten)
+		"dach": Einstellungen.daecher_aus = bool(m.get("an", false))
+		"ausbau": pass
+		"fig": _fig(m)
+		"fs": _fs(m)
+		"fb": _fb(m)
+		"fz": _fz(m)
+		"fa": _fa(m)
+		"fsicht": _fsicht(m)
+		"fweg": _fweg(String(m.get("id", "")))
+		"st": _st(m)
+		"stz": _stz(m)
+		"stweg": _stweg(String(m.get("id", "")))
+		"bd": _bd(m)
+		"bdweg": _bdweg(str(m.get("id", "")))
+		"marke": _marke(m)
+		"gesch": _gesch(m)
+		"fx": pass        # Effekte (Wirbelwind, Boss-Ansagen …): noch nicht umgesetzt
+		"wackeln": pass
+		"wetter": pass
+		"karte": pass     # Minikarte im Rechteck: Rolle Godot-Karte
+
+func _mitte(m: Dictionary) -> void:
+	if haupt == null or haupt.kamera == null:
+		return
+	var p := Vector2(float(m.get("x", 0.0)) - 6400.0, float(m.get("y", 0.0)) - 6400.0)
+	if figuren.has("ich"):
+		return   # der eigene Held liegt als Figur „ich“ vor; die Kamera folgt ihr
+	haupt.set("darsteller_mitte", p)
+
+# ───────────────────────── Figuren ─────────────────────────
+func _art_key(a: Dictionary) -> String:
+	match String(a.get("art", "")):
+		"held":
+			var ausr := {}
+			var teile: Array = a.get("teile", []) if a.get("teile", []) is Array else []
+			for i in teile.size():
+				ausr[str(i)] = String(teile[i])
+			var asp: Dictionary = a.get("aussehen", {}) if a.get("aussehen", {}) is Dictionary else {}
+			return Aussehen.art_fuer(haupt.FIG, asp, String(a.get("waffe", "schwert")), ausr)
+		"gegner":
+			return haupt.figuren_verwalter._art_fuer(String(a.get("typ", "")), "bandit_dolch")
+		"npc":
+			return haupt.figuren_verwalter._art_fuer(String(a.get("datei", "")), haupt.figuren_verwalter._art_fuer("npc_agnes", "bandit_dolch"))
+		"tier":
+			return haupt.figuren_verwalter._art_fuer(String(a.get("datei", "")), "bandit_dolch")
+	return "bandit_dolch"
+
+func _fig(m: Dictionary) -> void:
+	if haupt == null:
+		return
+	var id := String(m.get("id", ""))
+	var key := _art_key(m.get("a", {}) if m.get("a", {}) is Dictionary else {})
+	if figuren.has(id):
+		if figuren[id]["art_key"] == key:
+			return
+		_fweg(id)   # Aussehen/Ausrüstung geändert: neu aufbauen
+	var fg: Dictionary = haupt._figur_bauen(key)
+	if fg.is_empty():
+		return
+	(fg["wurzel"] as Node3D).name = "Darsteller_" + id.replace(":", "_")
+	haupt.add_child(fg["wurzel"])
+	figuren[id] = {"fg": fg, "art_key": key, "ziel": Vector2.ZERO, "blick": 0.0, "zustand": "ruhe", "neu": true, "bewegt": false}
+
+func _fs(m: Dictionary) -> void:
+	var f: Dictionary = figuren.get(String(m.get("id", "")), {})
+	if f.is_empty():
+		return
+	var p := Vector2(float(m.get("x", 0.0)) - 6400.0, float(m.get("y", 0.0)) - 6400.0)
+	f["ziel"] = p
+	if f["neu"]:
+		f["neu"] = false
+		var w: Node3D = f["fg"]["wurzel"]
+		w.position = Vector3(p.x, haupt.gelaende_obj.steh_hoehe(p.x, p.y), p.y)
+
+func _fb(m: Dictionary) -> void:
+	var f: Dictionary = figuren.get(String(m.get("id", "")), {})
+	if f.is_empty():
+		return
+	var w: Node3D = f["fg"]["wurzel"]
+	var d := Vector2(float(m.get("wx", 0.0)) - 6400.0 - w.position.x, float(m.get("wz", 0.0)) - 6400.0 - w.position.z)
+	if d.length() > 0.001:
+		f["blick"] = atan2(d.x, d.y)
+
+func _fz(m: Dictionary) -> void:
+	var f: Dictionary = figuren.get(String(m.get("id", "")), {})
+	if not f.is_empty():
+		f["zustand"] = String(m.get("z", "ruhe"))
+
+func _fsicht(m: Dictionary) -> void:
+	var f: Dictionary = figuren.get(String(m.get("id", "")), {})
+	if not f.is_empty():
+		(f["fg"]["wurzel"] as Node3D).visible = bool(m.get("an", true))
+
+func _fweg(id: String) -> void:
+	var f: Dictionary = figuren.get(id, {})
+	if f.is_empty():
+		return
+	(f["fg"]["wurzel"] as Node3D).queue_free()
+	figuren.erase(id)
+
+## Einmal-Bewegungen: angriff, einmal, spezial, beil, werken, angeln, trinken, sterben, teleport, ankunft
+const BEWEGUNG := {"angriff": "stich", "trinken": "trinken", "sterben": "tod", "teleport": "zauber_stab", "ankunft": "ruhe",
+	"beil": "hieb", "werken": "hieb", "angeln": "angeln"}
+func _fa(m: Dictionary) -> void:
+	var f: Dictionary = figuren.get(String(m.get("id", "")), {})
+	if f.is_empty():
+		return
+	var was := String(m.get("was", ""))
+	var name := String(m.get("name", BEWEGUNG.get(was, "")))
+	if was == "angriff" and String(m.get("name", "")) == "":
+		name = String(haupt.FIG.get(String(f["art_key"]), {}).get("angriff", "stich"))
+	var fg: Dictionary = f["fg"]
+	if name == "" or fg.get("ap") == null or not (fg["ap"] as AnimationPlayer).has_animation(name):
+		return
+	fg["ueber"] = name
+	fg["ueber_bis"] = Time.get_ticks_msec() + int(float(m.get("ms", 700.0)))
+	fg["anim"] = ""
+	if was == "sterben":
+		f["zustand"] = "tot"
+
+# ───────────────────────── Stellen, Beute, Marke, Geschosse ─────────────────────────
+func _st(m: Dictionary) -> void:
+	var id := String(m.get("id", ""))
+	if stellen.has(id):
+		_stweg(id)
+	var pfad := "res://modelle/" + String(m.get("m", "")).get_file()
+	var ps = load(pfad) if ResourceLoader.exists(pfad) else null
+	if not (ps is PackedScene):
+		return
+	var n: Node3D = (ps as PackedScene).instantiate()
+	var x := float(m.get("x", 0.0)) - 6400.0
+	var z := float(m.get("y", 0.0)) - 6400.0
+	n.position = Vector3(x, haupt.gelaende_obj.steh_hoehe(x, z), z)
+	n.rotation.y = float(m.get("dreh", 0.0))
+	haupt.add_child(n)
+	stellen[id] = n
+
+func _stz(m: Dictionary) -> void:
+	var n: Node3D = stellen.get(String(m.get("id", "")))
+	if n != null and m.has("leer"):
+		n.visible = not bool(m["leer"])   # Leer-Modell folgt mit dem dynamischen Stellenbau
+
+func _stweg(id: String) -> void:
+	if stellen.has(id):
+		(stellen[id] as Node3D).queue_free()
+		stellen.erase(id)
+
+func _bd(m: Dictionary) -> void:
+	var id := str(m.get("id", ""))
+	var x := float(m.get("x", 0.0)) - 6400.0
+	var z := float(m.get("y", 0.0)) - 6400.0
+	Spielzustand.boden[id] = {"g": String(m.get("modell", m.get("bild", ""))), "n": 1, "pos": Vector2(x, z)}
+
+func _bdweg(id: String) -> void:
+	Spielzustand.boden.erase(id)
+
+func _marke(m: Dictionary) -> void:
+	if marke_knoten != null:
+		marke_knoten.queue_free()
+		marke_knoten = null
+	if m.get("x", null) == null:
+		return
+	var x := float(m["x"]) - 6400.0
+	var z := float(m.get("y", 0.0)) - 6400.0
+	var r := MeshInstance3D.new()
+	var t := TorusMesh.new()
+	t.inner_radius = 0.28
+	t.outer_radius = 0.38
+	r.mesh = t
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("f4d36a")
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	r.material_override = mat
+	r.position = Vector3(x, haupt.gelaende_obj.steh_hoehe(x, z) + 0.05, z)
+	haupt.add_child(r)
+	marke_knoten = r
+
+func _gesch(m: Dictionary) -> void:
+	var von: Node3D = _wurzel(String(m.get("von", "")))
+	var nach: Node3D = _wurzel(String(m.get("nach", "")))
+	if von == null or nach == null:
+		return
+	var id := "d_%d" % Time.get_ticks_msec()
+	Spielzustand.geschosse[id] = {"art": String(m.get("art", "pfeil")), "von": Vector2(von.position.x, von.position.z),
+		"nach": Vector2(nach.position.x, nach.position.z), "ms": int(m.get("ms", 400)), "t0": Time.get_ticks_msec()}
+
+func _wurzel(id: String) -> Node3D:
+	var f: Dictionary = figuren.get(id, {})
+	return f["fg"]["wurzel"] if not f.is_empty() else null
+
+# ───────────────────────── Takt: nachziehen und Kamera melden ─────────────────────────
+func _process(dt: float) -> void:
+	if haupt == null:
+		return
+	for id in figuren:
+		var f: Dictionary = figuren[id]
+		var fg: Dictionary = f["fg"]
+		var w: Node3D = fg["wurzel"]
+		var p := Vector2(w.position.x, w.position.z)
+		var d: Vector2 = (f["ziel"] as Vector2) - p
+		var bewegt := d.length() > 0.05
+		if bewegt:
+			var schritt := minf(d.length(), maxf(d.length() * NACHZIEHEN * dt, 3.4 * dt))
+			p += d.normalized() * schritt
+			w.rotation.y = lerp_angle(w.rotation.y, atan2(d.x, d.y), 0.3)
+		else:
+			w.rotation.y = lerp_angle(w.rotation.y, float(f["blick"]), 0.2)
+		w.position = Vector3(p.x, haupt.gelaende_obj.steh_hoehe(p.x, p.y), p.y)
+		var z := String(f["zustand"])
+		if z == "tot" and (fg["ap"] as AnimationPlayer).has_animation("tod"):
+			haupt._anim(fg, "tod")
+		else:
+			var lauf := bewegt or z == "laufen" or z == "rennen"
+			haupt._anim(fg, haupt.figuren_verwalter._ueber(fg, fg["lauf"] if lauf else fg["ruhe"]))
+	_bild_zaehler += 1
+	if _bild_zaehler % KAMERA_JEDE == 0 and haupt.kamera != null:
+		an_seite.emit("__darsteller.bild(%s)" % JSON.stringify(_kamera_paket()))
+
+## Kamera je Bild: gieren, neigen, abstand + 16 Zahlen der Sicht-Projektion (aufEbene() rechnet in JS)
+func _kamera_paket() -> Dictionary:
+	var k: Camera3D = haupt.kamera
+	var vp := haupt.get_viewport().get_visible_rect().size
+	var proj := Projection.create_perspective(k.fov, vp.x / vp.y, k.near, k.far) * Projection(k.global_transform.affine_inverse())
+	var a: Array = []
+	for c in 4:
+		for r in 4:
+			a.append(snappedf(proj[c][r], 0.00001))
+	return {"g": snappedf(haupt.get("yaw") if haupt.get("yaw") != null else 0.0, 0.001), "n": snappedf(haupt.get("pitch") if haupt.get("pitch") != null else 0.0, 0.001),
+		"a": snappedf(haupt.get("dist") if haupt.get("dist") != null else 0.0, 0.001), "kam": a}
+
+# ───────────────────────── Treffer-Paket (Tippen / langes Drücken) ─────────────────────────
+## px,py in Godot-Bildschirmpixeln (die Brücke rechnet CSS → Godot). Antwort: Bodenpunkt in Weltfeldern + getroffene Figuren.
+func treffer(pos: Vector2) -> Dictionary:
+	var k: Camera3D = haupt.kamera
+	var boden = null
+	var o := k.project_ray_origin(pos)
+	var n := k.project_ray_normal(pos)
+	if absf(n.y) > 0.0001:
+		var t := -o.y / n.y
+		if t >= 0.0:
+			var p := o + n * t
+			for i in 3:
+				p = o + n * ((haupt._h(p.x, p.z) - o.y) / n.y)
+			boden = {"x": snappedf(p.x + 6400.0, 0.01), "z": snappedf(p.z + 6400.0, 0.01)}
+	var figs: Array = []
+	for id in figuren:
+		var w: Node3D = figuren[id]["fg"]["wurzel"]
+		if not w.visible:
+			continue
+		var sp := k.unproject_position(w.position + Vector3(0, 1.0, 0))
+		if sp.distance_to(pos) < 70.0:
+			figs.append({"id": id, "d": sp.distance_to(pos)})
+	figs.sort_custom(func(a, b): return a["d"] < b["d"])
+	var ausgabe: Array = []
+	for f in figs:
+		ausgabe.append({"id": f["id"]})
+	return {"px": pos.x, "py": pos.y, "boden": boden, "fig": ausgabe}
+
+func tipp(pos: Vector2, lang := false) -> void:
+	an_seite.emit("__darsteller.%s(%s)" % ["lang" if lang else "tipp", JSON.stringify(treffer(pos))])
+
+## Selbsttest ohne WebView: schickt dieselben Nachrichten wie die Seite und gibt die Antworten aus (Argument `darsteller dtest`).
+func selbsttest() -> void:
+	var x0 := 6400.0 + 50.0
+	var y0 := 6400.0 + 36.0
+	nimm([
+		{"t": "fig", "id": "ich", "a": {"art": "held", "ich": true, "aussehen": {"g": "mann"}, "waffe": "schwert", "teile": []}, "h": 1.8},
+		{"t": "fs", "id": "ich", "x": x0, "y": y0},
+		{"t": "fig", "id": "g1", "a": {"art": "gegner", "typ": "wolf"}, "h": 1.0},
+		{"t": "fs", "id": "g1", "x": x0 + 3.0, "y": y0},
+		{"t": "fb", "id": "g1", "wx": x0, "wz": y0},
+		{"t": "fig", "id": "n1", "a": {"art": "npc", "datei": "npc_agnes"}, "h": 1.8},
+		{"t": "fs", "id": "n1", "x": x0 - 3.0, "y": y0 + 1.0},
+		{"t": "marke", "x": x0 + 2.0, "y": y0 + 4.0},
+		{"t": "fa", "id": "g1", "was": "angriff"},
+	])
+	an_seite.connect(func(js: String): if js.begins_with("__darsteller.bild") and _bild_zaehler % 60 == 0: print("DARSTELLER ", js.substr(0, 150)))
+	await get_tree().create_timer(1.0).timeout
+	print("DARSTELLER Figuren ", figuren.size(), " ", figuren.keys(), " Treffer ", JSON.stringify(treffer(get_viewport().get_visible_rect().size / 2.0)))

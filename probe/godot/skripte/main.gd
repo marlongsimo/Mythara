@@ -84,6 +84,8 @@ var hud_node: Control
 var welt_mgr
 var online := false         # Spiel mit Server (Spielzustand.verbindung == "im_spiel" beim Start): Bewegung nur aus dem Netz
 var figuren_verwalter
+var darsteller_obj
+var darsteller_mitte := Vector2.ZERO
 var welt_ladezeit_ms := 0
 var neue_haeuser: Array = []
 
@@ -389,6 +391,17 @@ func _ready() -> void:
 	_gitter_bauen()
 	_npcs_bauen()   # mit Server: nur die Bewohner, die umhergehen (Nutzerwunsch 11.12.); feste Figuren und Wache kommen vom Server
 	_held_bauen()
+	if "darsteller" in OS.get_cmdline_user_args() and not online:
+		# Darsteller-Betrieb (WebView-Fassung): Figuren kommen als Nachrichten von der Seite, nicht aus Netz/Spielzustand
+		figuren_verwalter = load("res://figuren/figuren.gd").new()
+		add_child(figuren_verwalter)
+		figuren_verwalter.starten(self)
+		figuren_verwalter.set_process(false)
+		darsteller_obj = load("res://skripte/darsteller.gd").new()
+		add_child(darsteller_obj)
+		darsteller_obj.starten(self)
+		if "dtest" in OS.get_cmdline_user_args():
+			darsteller_obj.selbsttest()
 	if online:
 		figuren_verwalter = load("res://figuren/figuren.gd").new()
 		add_child(figuren_verwalter)
