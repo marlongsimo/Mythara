@@ -69,8 +69,8 @@
    "pflaster": 0,
    "schneidet": false,
    "bei": [
-    6458,
-    7237
+    6474,
+    7239
    ]
   },
   {
@@ -461,8 +461,8 @@
    "pflaster": 0,
    "schneidet": false,
    "bei": [
-    6481,
-    6667
+    6481.0,
+    6665
    ]
   },
   {
@@ -853,8 +853,8 @@
    "pflaster": 0,
    "schneidet": false,
    "bei": [
-    6519,
-    6426
+    6519.0,
+    6427
    ]
   },
   {
@@ -868,7 +868,7 @@
    "schneidet": false,
    "bei": [
     6308,
-    6698
+    6699
    ]
   },
   {
@@ -980,7 +980,7 @@
    "schneidet": false,
    "bei": [
     6478,
-    6720
+    6719
    ]
   },
   {
@@ -1035,8 +1035,8 @@
    "pflaster": 0,
    "schneidet": false,
    "bei": [
-    7196,
-    6932
+    7188.0,
+    6928
    ]
   },
   {
@@ -1147,8 +1147,8 @@
    "pflaster": 0,
    "schneidet": false,
    "bei": [
-    6226,
-    7157
+    6200,
+    7165
    ]
   },
   {

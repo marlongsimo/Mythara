@@ -65,7 +65,7 @@ async function herstellen(s, x, y, rezept, menge = 1) { if (x !== null) await st
   const a = (await warte(s, (m) => m.t === "handwerk" && (m.tat === "nein" || m.tat === "start"))) || {}; if (a.tat !== "start") return a.text || "?";
   await (s.handwerk.find((m) => m.tat === "stop") || warte(s, (m) => m.t === "handwerk" && m.tat === "stop", 90000)); await schlaf(300); return "ok"; }
 const Q = QUESTS.find((q) => q.id === "weidenhain_wasser_auf_die_muehle"), O = (id) => Q.objekte.find((o) => o.id === id), F = (id) => Q.figuren.find((f) => f.id === id);
-const WERKBANK = [6530.5, 6426.5], AMBOSS = [6470.4, 6427.6], SCHNEIDERTISCH = [6533.5, 6426.5], SCHUPPEN = [6446, 6673.3]; /* vorn im Schuppen (herstellen rückt 1,2 nach Osten): nur von vorn bedienbar (#57, #64) */
+const WERKBANK = [6530.5, 6426.5], AMBOSS = [6477.4, 6426.6], SCHNEIDERTISCH = [6533.5, 6426.5], SCHUPPEN = [6446, 6673.3]; /* vorn im Schuppen (herstellen rückt 1,2 nach Osten): nur von vorn bedienbar (#57, #64) */
 const einsetzen = async (s, id) => { const o = O(id); await stelle(s, o.x, o.y - 1); return ding(s, id); };
 const kaufen = async (s, laden, g) => { const n = s.chat.length; sende(s, { t: "kaufen", laden, g }); await schlaf(500); return s.chat.slice(n).join(" "); };
 try {

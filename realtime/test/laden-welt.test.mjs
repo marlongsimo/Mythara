@@ -52,7 +52,7 @@ try {
   sende(anna, { t: "kaufen", laden: "waffen", g: "ritterschwert" }); const weit2 = await system(anna);
   check(weit2 && /Brann/.test(weit2.text), "Am Tränkestand kann man keine Waffen beim Schmied kaufen (zu weit)");
   /* Der Handwerker vor der Schmiede: Werkzeug (Hammer), Brann am Markt führt es nicht mehr */
-  sende(anna, { t: "pos", x: 0, y: 0, wx: 6471.6, wy: 6432.9 }); await new Promise((r) => setTimeout(r, 300));
+  sende(anna, { t: "pos", x: 0, y: 0, wx: 6478.6, wy: 6431.9 }); await new Promise((r) => setTimeout(r, 300));
   sende(anna, { t: "kaufen", laden: "handwerker", g: "hammer" }); const hk = await warte(anna, (m) => m.t === "gekauft"); await new Promise((r) => setTimeout(r, 200));
   check(hk && hk.preis === 10 && zahl(anna.inv, "hammer") === 1 && geld(anna.inv) === 40, `Hammer beim Handwerker vor der Schmiede gekauft (−10 Splitter, ${geld(anna.inv)} übrig)`);
   /* #222: das Messer (#221) beim Handwerker – live kam „Das gibt es hier nicht.“ */

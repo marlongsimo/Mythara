@@ -34,11 +34,11 @@ function spieler(token, aussehen) { return new Promise((fertig) => { const ws = 
 const warte = (s, fn, ms = 4000) => new Promise((r) => { const t = setTimeout(() => r(null), ms); s.warte.push({ f: fn, r: (x) => { clearTimeout(t); r(x); } }); });
 const sende = (s, m) => s.ws.send(JSON.stringify(m)), schlaf = (ms) => new Promise((r) => setTimeout(r, ms));
 const splitter = (s) => (s.inv.rucksack || []).reduce((n, x) => n + (typeof x !== "string" && x.g === "splitter" ? x.n : 0), 0);
-const SALON = { x: 6458.5, y: 6428.6 }, FRAU = { g: "frau", frisur: "pferdeschwanz", bart: "ohne", haar: "orange", haut: "dunkel" };
+const SALON = { x: 6465.5, y: 6429.6 }, FRAU = { g: "frau", frisur: "pferdeschwanz", bart: "ohne", haar: "orange", haut: "dunkel" };
 const salon = async (s, aussehen) => { const w = warte(s, (m) => m.t === "salon"); sende(s, { t: "salon", aussehen }); return w; };
 try {
   const [anna, bert, carl] = await Promise.all([spieler(TA), spieler(TB), spieler(TC)]); await Promise.all([anna, bert, carl].map((s) => warte(s, (m) => m.t === "inventar"))); await schlaf(300);
-  sende(anna, { t: "pos", x: 0, y: 0, wx: 6420, wy: 6440 }); await schlaf(150);
+  sende(anna, { t: "pos", x: 0, y: 0, wx: 6455, wy: 6450 }); await schlaf(150);
   { const m = await salon(anna, FRAU); check(m && m.tat === "nein" && /näher/.test(m.text) && splitter(anna) === 600, `zu weit weg: abgelehnt, nichts bezahlt („${m && m.text}“)`); }
   for (const s of [anna, bert, carl]) sende(s, { t: "pos", x: 0, y: 0, wx: SALON.x, wy: SALON.y + 1 }); await schlaf(200);
   { const m = await salon(anna, { ...FRAU, frisur: "knoten" }); check(m && m.tat === "nein" && splitter(anna) === 600, `ungültiges Aussehen (Männerfrisur bei der Frau): abgelehnt („${m && m.text}“)`); }

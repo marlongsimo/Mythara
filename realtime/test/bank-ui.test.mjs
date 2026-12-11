@@ -51,22 +51,22 @@ const bankFenster = (p, ms = 90000) => p.waitForSelector("#ez-konto .tafel.bank"
 const inBank = (p, g) => p.evaluate((g) => { const i = JSON.parse(localStorage.getItem("ez_inventar") || "{}"); const b = (i.bank || []).find((x) => x[0] === g); return b ? b[1] : 0; }, g);
 const imRucksack = (p, g) => p.evaluate((g) => { const i = JSON.parse(localStorage.getItem("ez_inventar") || "{}"); return (i.rucksack || []).reduce((n, x, k) => n + (x === g ? (i.anzahl || [])[k] || 1 : 0), 0); }, g);
 try {
-  const anna = await spieler("Anna", "tok_anna_" + "x".repeat(30), (process.env.START ? [...process.env.START.split(",").map(Number), "waldmark"] : [6479.4, 6429.6, "waldmark"])); anna.setDefaultTimeout(90000); /* SwiftShader: jede Inventaränderung zeichnet die Gegenstandsbilder neu */
+  const anna = await spieler("Anna", "tok_anna_" + "x".repeat(30), (process.env.START ? [...process.env.START.split(",").map(Number), "waldmark"] : [6460.4, 6427.6, "waldmark"])); anna.setDefaultTimeout(90000); /* SwiftShader: jede Inventaränderung zeichnet die Gegenstandsbilder neu */
   await anna.goto(B + S + "&vorwaermen=0"); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 }); await anna.waitForFunction(() => { const s = document.getElementById("ez-start"); return !s || s.hidden; }, null, { timeout: 60000 }).catch(() => {}); /* Ladezeit 01.12.: die Figur steht vor dem Ende des Ladeschirms – erst danach klicken */
   await anna.waitForFunction(() => { const i = JSON.parse(localStorage.getItem("ez_inventar") || "null"); return i && i.angelegt && i.angelegt.waffe === "ritterschwert"; }, null, { timeout: 30000 }).catch(() => {}); await anna.waitForTimeout(3000);
   const ort = await anna.evaluate(() => ({ x: window.EZW.welt3d.ort.x, y: window.EZW.welt3d.ort.y, hier: window.EZW.welt3d.hier }));
-  check(ort.hier === "waldmark" && Math.hypot(ort.x - (process.env.START ? +process.env.START.split(",")[0] : 6479.4), ort.y - (process.env.START ? +process.env.START.split(",")[1] : 6429.6)) < 2, `Anna steht in der Bank der Waldmark (${ort.x.toFixed(1)}, ${ort.y.toFixed(1)})`);
+  check(ort.hier === "waldmark" && Math.hypot(ort.x - (process.env.START ? +process.env.START.split(",")[0] : 6460.4), ort.y - (process.env.START ? +process.env.START.split(",")[1] : 6427.6)) < 2, `Anna steht in der Bank der Waldmark (${ort.x.toFixed(1)}, ${ort.y.toFixed(1)})`);
   const liste = await anna.evaluate(() => window.EZW.welt3d.bank.liste.filter((b) => Math.hypot(b.x - 6479, b.y - 6430) < 60 || b.name === "Mattis Schober")); /* die Bank der Waldmark und Mattis im Süden – die Banken der anderen Städte (Inhalt) zählen hier nicht */
   check(liste.length === 3 && liste.filter((b) => b.y < 6500).length === 2, `Drei Bankmitarbeiter: ${liste.map((b) => b.name).join(", ")}`);
   await anna.waitForFunction(() => { let n = 0; window.EZW.welt3d.bank.alle.forEach((f) => { if (f.npc.geladen || f.npc.gruppe.children.length > 1) n++; }); return n >= 2; }, null, { timeout: 60000 }).catch(() => {});
   if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "bank-schalter.png" });
   /* Boden vor dem Schalter antippen: nur hinlaufen, die Bank bleibt zu (früher öffnete sie sich schon beim Hinlaufen) */
-  { const boden = await anna.evaluate(() => { const s = window.EZW.welt3d.anStelle(6476.6, 6430.1); return s ? s.text : null; });
-    const q = await schirm(anna, 6477.4, 6430.4, 0); await anna.mouse.click(q.x, q.y); await anna.waitForTimeout(2500);
+  { const boden = await anna.evaluate(() => { const s = window.EZW.welt3d.anStelle(6457.6, 6428.1); return s ? s.text : null; });
+    const q = await schirm(anna, 6458.4, 6428.4, 0); await anna.mouse.click(q.x, q.y); await anna.waitForTimeout(2500);
     check(boden !== "Bank" && !(await bankFenster(anna, 500)), `Boden vor dem Schalter angetippt: hingelaufen, die Bank bleibt zu (${boden})`); }
   /* Schalter antippen → gleich die Bank */
-  { const q = await schirm(anna, 6476.6, 6429.1, 0.9);
-    if (process.env.DEBUG) console.log("DEBUG", JSON.stringify(await anna.evaluate(([x, y]) => { const W = window.EZW.welt3d, a = W.anStelle(6476.6, 6429.1), b = W.stelleAmSchirm(x, y); return { boden: a && a.text, schirm: b && b.text, ort: [W.ort.x, W.ort.y] }; }, [q.x, q.y])));
+  { const q = await schirm(anna, 6457.6, 6427.1, 0.9);
+    if (process.env.DEBUG) console.log("DEBUG", JSON.stringify(await anna.evaluate(([x, y]) => { const W = window.EZW.welt3d, a = W.anStelle(6457.6, 6427.1), b = W.stelleAmSchirm(x, y); return { boden: a && a.text, schirm: b && b.text, ort: [W.ort.x, W.ort.y] }; }, [q.x, q.y])));
     await anna.mouse.click(q.x, q.y); await anna.waitForTimeout(2500);
     if (process.env.DEBUG) console.log("DEBUG2", await anna.evaluate(() => [document.getElementById("ez-dorf-hilfe")?.textContent, (document.getElementById("ez-gespraech") || {}).textContent, [...document.querySelectorAll(".ez-chat .zeile, #ez-chat li")].slice(-3).map((e) => e.textContent).join(" | "), window.EZW.welt3d.ort.x + "," + window.EZW.welt3d.ort.y].join(" ## "))); }
   check(await bankFenster(anna), "Linken Schalter angetippt: das Bankfenster öffnet sich");
@@ -119,7 +119,7 @@ try {
   await anna.keyboard.press("Escape"); await anna.waitForTimeout(300); if (await anna.$("#ez-konto .tafel.bank")) { await anna.keyboard.press("Escape"); await anna.waitForTimeout(300); }
   check(!(await anna.$("#ez-konto .tafel.bank")), "Bankfenster mit Escape geschlossen");
   /* Bankmitarbeiter antippen → Gespräch */
-  { const q = await schirm(anna, 6479.4, 6427.3, 1.3); await anna.mouse.click(q.x, q.y); }
+  { const q = await schirm(anna, 6460.4, 6425.3, 1.3); await anna.mouse.click(q.x, q.y); }
   await anna.waitForFunction(() => { const t = (document.getElementById("ez-gespraech") || {}).textContent || ""; window.__gesehen = (window.__gesehen || "") + " ¦ " + t; return /Wie kann ich dir helfen|Bankkonto zugreifen/.test(t); }, null, { timeout: 45000, polling: 100 }).catch(() => {});
   if (process.env.DEBUG) console.log("DEBUG3", (await anna.evaluate(() => (window.__gesehen || "").slice(-600))));
   const gespr = await anna.evaluate(() => (document.getElementById("ez-gespraech") || {}).textContent || "");

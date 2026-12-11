@@ -131,7 +131,7 @@ try {
   const kampf = (token, lx, ly) => new Promise((fertig) => { const ws = new WebSocket(`ws://localhost:8787/?kampf=welt_waldmark&ort=welt_waldmark&lx=${lx}&ly=${ly}`, { origin: "http://localhost:8765" }), Z = { ws, w: [] };
     ws.on("message", (roh) => { const m = JSON.parse(String(roh)); if (m.t === "z") Z.w = m.z.w; });
     ws.on("open", () => { ws.send(JSON.stringify({ t: "anmeldung", token, geraet: "test-" + String(token).slice(4, 12).replace(/[^A-Za-z0-9]/g, "x") })); fertig(Z); }); });
-  const zb = await kampf(TB, 33.5, 57); await schlaf(1500); const sch = zb.w.find((x) => x[2] === "zielscheibe");
+  const zb = await kampf(TB, 33.5, 63); await schlaf(1500); const sch = zb.w.find((x) => x[2] === "zielscheibe");
   if (sch) { zb.ws.send(JSON.stringify({ t: "ziel", id: sch[0] })); await schlaf(3000); }
   w = await reiben(ben, "weidenhain_linde");
   if (REISE_OHNE_PAUSE_AN) check(sch && w.ok, "Schalter REISE_OHNE_PAUSE an: Ben springt mitten im Kampf weg (Flucht immer möglich, Nutzer 02.12.) " + (w.text || ""));

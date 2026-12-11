@@ -103,7 +103,7 @@
    "id": "schmiede_tuer",
    "art": "lesen",
    "x": 19.5,
-   "y": 138.6,
+   "y": 140.6,
    "radius": 1.6,
    "abgleich": "keiner",
    "daten": {
@@ -305,8 +305,8 @@
   {
    "id": "ko_55_l",
    "art": "lesen",
-   "x": 103.13,
-   "y": 111.7,
+   "x": 104.13,
+   "y": 112.7,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {

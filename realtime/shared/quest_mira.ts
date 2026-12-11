@@ -12,7 +12,7 @@ import type { QuestDef, Bed } from "./questbau";
 export const MIRA = "waldmark_miras_rezeptbuch";
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
 /** Mira am Trankladen (laeden.ts traenke), Wegerich vor der Waldmark (welt/kraeuter_standorte.json), Kessel im Kräuterhaus, Hedda vor ihrer Hütte (rabenmoor 17,4 | 21,4) */
-const MIRA_XY: [number, number] = [6456, 6441], WEGERICH: [number, number] = [6453.5, 6437.5], KESSEL: [number, number] = [6420.9, 6438.6], HEDDA: [number, number] = [6289.4, 6677.4];
+const MIRA_XY: [number, number] = [6456, 6441], WEGERICH: [number, number] = [6453.5, 6437.5], KESSEL: [number, number] = [6455.9, 6448.6], HEDDA: [number, number] = [6289.4, 6677.4];
 const HILFE = ["Fünf Wegerich. Wächst überall vor der Waldmark, die breiten Blätter am Wegrand. Pflück sie mit der Hand, dicht am Boden, dann wachsen sie nach.",
   "Dann an den Kessel im Kräuterhaus, ein Kleiner Heiltrank. Damit Hedda sieht, dass du weißt, was du tust.",
   "Und dann nach Rabenmoor, zu Mutter Hedda auf ihre Insel. Sie hat mein Heft. Sie wird dich prüfen – sie prüft jeden."];

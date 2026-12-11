@@ -10,7 +10,15 @@
  "ausgaenge": [],
  "kollision": {
   "sperren": [],
-  "freigeben": []
+  "freigeben": [
+   {
+    "art": "rechteck",
+    "x0": 374.8,
+    "y0": 174.4,
+    "x1": 381.3,
+    "y1": 177
+   }
+  ]
  },
  "interaktionen": [
   {

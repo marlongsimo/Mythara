@@ -1,0 +1,121 @@
+{
+ "hinweis": "Leere Weiten (Julian 11.12.: „Ja bitte“ auf ein Dorf und drei Gehöfte an den bestehenden Wegen). Namen vorläufig.",
+ "strassen": [
+  {
+   "zeichen": "e",
+   "punkte": [
+    [
+     7060,
+     7640
+    ],
+    [
+     7060,
+     7677
+    ]
+   ]
+  }
+ ],
+ "doerfer": [
+  {
+   "name": "Weitrast",
+   "id": "weitrast",
+   "x": 7061,
+   "y": 7683,
+   "reihen": [
+    [
+     "lehm_haus_05",
+     "lehm_taverne_01",
+     "lehm_kate_01"
+    ],
+    [
+     "lehm_schmiede_01",
+     "lehm_haus_06",
+     "lehm_huette_01"
+    ],
+    [
+     "lehm_kate_02",
+     "lehm_scheune_01",
+     "lehm_haus_02"
+    ]
+   ],
+   "extras": []
+  }
+ ],
+ "hoefe": [
+  {
+   "name": "Dürrhof",
+   "id": "duerrhof",
+   "x": 7096,
+   "y": 7250,
+   "bauten": [
+    "lehm_haus_05",
+    "lehm_scheune_01",
+    "lehm_schuppen_01"
+   ],
+   "gassen": [
+    [
+     7118,
+     7226,
+     7119,
+     7250
+    ],
+    [
+     7118,
+     7226,
+     7125,
+     7227
+    ]
+   ]
+  },
+  {
+   "name": "Tonhof",
+   "id": "tonhof",
+   "x": 6861,
+   "y": 7508,
+   "bauten": [
+    "lehm_haus_05",
+    "lehm_scheune_01",
+    "lehm_schuppen_01"
+   ],
+   "gassen": [
+    [
+     6883,
+     7484,
+     6884,
+     7508
+    ],
+    [
+     6883,
+     7484,
+     6898,
+     7485
+    ]
+   ]
+  },
+  {
+   "name": "Windhof",
+   "id": "windhof",
+   "x": 7324,
+   "y": 7522,
+   "bauten": [
+    "lehm_haus_05",
+    "lehm_scheune_01",
+    "lehm_schuppen_01"
+   ],
+   "gassen": [
+    [
+     7346,
+     7482,
+     7347,
+     7522
+    ],
+    [
+     7346,
+     7482,
+     7360,
+     7483
+    ]
+   ]
+  }
+ ]
+}

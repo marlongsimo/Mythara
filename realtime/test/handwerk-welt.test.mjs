@@ -33,7 +33,7 @@ const warte = (s, fn, ms = 4000) => new Promise((r) => { const t = setTimeout(()
 const sende = (s, m) => s.ws.send(JSON.stringify(m)), schlaf = (ms) => new Promise((r) => setTimeout(r, ms));
 const anzahl = (s, g) => (s.inv.rucksack || []).reduce((n, x) => n + ((typeof x === "string" ? x : x.g) === g ? (typeof x === "string" ? 1 : x.n) : 0), 0);
 const faecher = (s, g) => (s.inv.rucksack || []).filter((x) => (typeof x === "string" ? x : x.g) === g).length;
-const WERKBANK = { x: 6530.5, y: 6426.5 }, SCHNEIDERTISCH = { x: 6533.5, y: 6426.5 }, AMBOSS = { x: 6470.4, y: 6427.6 }, ESSE = { x: 6467.4, y: 6427.8 }, FLACHS = { id: "flachs_1", x: 6506.5, y: 6412.5 };
+const WERKBANK = { x: 6530.5, y: 6426.5 }, SCHNEIDERTISCH = { x: 6533.5, y: 6426.5 }, AMBOSS = { x: 6477.4, y: 6426.6 }, ESSE = { x: 6474.4, y: 6426.8 }, FLACHS = { id: "flachs_1", x: 6506.5, y: 6412.5 };
 const TA = "tok_anna_" + "x".repeat(30), TB = "tok_ben__" + "x".repeat(30);
 const bei = async (s, b, d = 1.2) => { sende(s, { t: "pos", x: 0, y: 0, wx: b.x + d, wy: b.y }); await schlaf(150); };
 const mach = async (s, rezept, menge = 1) => { s.handwerk = []; sende(s, { t: "handwerk", tat: "start", rezept, menge }); return (await warte(s, (m) => m.t === "handwerk" && (m.tat === "nein" || m.tat === "start"))) || {}; };
@@ -61,7 +61,7 @@ try {
   check(e3 && e3.grund === "fertig" && anzahl(anna, "leder_rau") === 1 && anzahl(anna, "kuhhaut") === 0 && anzahl(anna, "stamm_eiche") === 1, "Kuhhaut + Eichenstamm → Raues Leder");
   check((await mach(anna, "barren_kupfer")).text && /Esse/.test((await mach(anna, "barren_kupfer")).text), "Kupferbarren an der Werkbank: „Geh näher an die Esse.“");
   /* #57: außen an der Mauer der Schmiede, keine 2 Felder von der Esse – durch die Wand geht es nicht */
-  for (const [x, y, wo] of [[6465.5, 6427.5, "westlich"], [6467.5, 6425.5, "nördlich"]]) { sende(anna, { t: "pos", x: 0, y: 0, wx: x, wy: y }); await schlaf(150);
+  for (const [x, y, wo] of [[6472.5, 6426.5, "westlich"], [6474.5, 6424.5, "nördlich"]]) { sende(anna, { t: "pos", x: 0, y: 0, wx: x, wy: y }); await schlaf(150);
     const r = await mach(anna, "barren_kupfer"); check(r.tat === "nein" && /näher an die Esse/.test(r.text || ""), `Außen ${wo} an der Schmiedewand: die Esse geht nicht durch die Mauer (${r.text || r.tat})`); if (r.tat === "start") { sende(anna, { t: "handwerk", tat: "stop" }); await ende(anna); } }
   await bei(anna, ESSE); const s4 = await mach(anna, "barren_kupfer"); const e4 = s4.tat === "start" ? await ende(anna) : null; await schlaf(200);
   check(e4 && e4.grund === "fertig" && anzahl(anna, "barren_kupfer") === 1 && anzahl(anna, "erz_kupfer") === 0, `An der Esse: Kupfererz + Holz → Kupferbarren (${s4.text || s4.tat})`);
