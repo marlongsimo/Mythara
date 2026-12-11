@@ -37,7 +37,7 @@ static String gs(NSString *s) { return s ? String::utf8(s.UTF8String) : String()
 @implementation RMWebView
 - (UIView *)hitTest:(CGPoint)p withEvent:(UIEvent *)e {
 	if (self.hidden || self.alpha < 0.01) return nil;
-	if (!self.durchlass) return [super hitTest:p withEvent:e];
+	if (!self.durchlass || self.flaechen == nil) return [super hitTest:p withEvent:e]; // keine Meldung seit dem Laden: ganze Seite (Anmeldung, Willkommen …)
 	for (NSValue *v in self.flaechen) {
 		if (CGRectContainsPoint(v.CGRectValue, p)) {
 			if (e.type == UIEventTypeTouches) self.treffer_web++;
@@ -130,7 +130,7 @@ public:
 		if (@available(iOS 15.0, *)) w.underPageBackgroundColor = UIColor.clearColor;
 		if (@available(iOS 16.4, *)) w.inspectable = YES; // Safari → Entwickler (nur Test)
 		w.durchlass = YES;
-		w.flaechen = @[];
+		w.flaechen = nil;
 		bote.ansicht = w;
 		[wurzel addSubview:w];
 		ansicht = w;
@@ -237,6 +237,9 @@ static NSString *mime(NSString *pfad) {
 	[t didFinish];
 }
 - (void)webView:(WKWebView *)w stopURLSchemeTask:(id<WKURLSchemeTask>)t {
+}
+- (void)webView:(WKWebView *)w didCommitNavigation:(WKNavigation *)n {
+	self.ansicht.flaechen = nil; // neue Seite: bis sie Flächen meldet, nimmt die WebView jede Berührung
 }
 - (void)webView:(WKWebView *)w didFinishNavigation:(WKNavigation *)n {
 	if (self.ziel) self.ziel->geladen_melden();
