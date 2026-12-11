@@ -98,7 +98,7 @@
  {"id":"fachwerk_88","objekt":"weidenhain_fachwerk_02","x":47,"y":22},
  {"id":"b0060","objekt":"wald_baum3","x":0.5,"y":21.5,"s":0.87},
  {"id":"b0131","objekt":"wald_baum2","x":60.5,"y":21.5,"s":1,"spiegeln":true},
- {"id":"zaun_110","objekt":"k_zaun","x":13.5,"y":22.59},
+ {"id":"zaun_110","objekt":"k_zaun","x":13.6,"y":22.2},
  {"id":"mauer_laengs_45","objekt":"burg_mauer_laengs","x":11,"y":22},
  {"id":"mauer_laengs_46","objekt":"burg_mauer_laengs","x":53,"y":22},
  {"id":"heldenhalle_82","objekt":"dorf_heldenhalle_01","x":32.5,"y":23},
