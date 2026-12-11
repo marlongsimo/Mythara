@@ -77,10 +77,12 @@ export interface Darsteller {
   /* ── Figuren ── */
   figur(id: string, art: FigurArt, hoehe: number): Figur;
   /* ── Dinge und Stellen ── */
-  stelle(id: string, modell: string, x: number, y: number, o?: { leer?: boolean; leerModell?: string; dreh?: number; hoch?: number }): void;  // Baum, Erz, Werkstatt, Questding
+  /** modell = „<bereich>:<art>“ mit Daten-id aus shared (z. B. „holz:eiche“, „berg:kupfer“, „werkstatt:esse“), Leer-Modell „…:leer“;
+   *  url/leerUrl = heutige Modell-URL (Rückfall, DreiDarsteller). id = Daten-id der Stelle, eindeutig je Welt (Entscheidung 11.12.) */
+  stelle(id: string, modell: string, x: number, y: number, o?: { leer?: boolean; leerModell?: string; url?: string; leerUrl?: string; dreh?: number; hoch?: number }): void;
   stelleZustand(id: string, z: { leer?: boolean; moment?: boolean; aktiv?: boolean }): void;   // Moment-Leuchten (uKern), verloschen, in Arbeit
   stelleWeg(id: string): void;
-  bodenDing(id: number, bild: string | null, modell: string | null, x: number, y: number): void;   // Beute am Boden (Name bleibt HTML-Schild)
+  bodenDing(id: number, bild: string | null, modell: string | null, x: number, y: number): void;   // Beute am Boden: bild/modell = Gegenstands-id g (kein Pfad); Name bleibt HTML-Schild
   bodenDingWeg(id: number): void;
   marke(x: number, y: number): void; markeWeg(): void; // Laufmarke
   /* ── Effekte ── */

@@ -78,7 +78,7 @@ export class GodotDarsteller implements Darsteller {
   figurWeg(id: string): void { this.figuren.delete(id); }
 
   /* ── Dinge und Stellen ── */
-  stelle(id: string, modell: string, x: number, y: number, o?: { leer?: boolean; leerModell?: string; dreh?: number; hoch?: number }): void { this.befehl({ t: "st", id, m: modell, x, y, ...(o || {}) }); }
+  stelle(id: string, modell: string, x: number, y: number, o?: { leer?: boolean; leerModell?: string; url?: string; leerUrl?: string; dreh?: number; hoch?: number }): void { this.befehl({ t: "st", id, m: modell, x, y, ...(o || {}) }); }
   stelleZustand(id: string, z: { leer?: boolean; moment?: boolean; aktiv?: boolean }): void { this.befehl({ t: "stz", id, ...z }); }
   stelleWeg(id: string): void { this.befehl({ t: "stweg", id }); }
   bodenDing(id: number, bild: string | null, modell: string | null, x: number, y: number): void { this.befehl({ t: "bd", id, bild, modell, x, y }); }
