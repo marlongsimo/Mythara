@@ -308,6 +308,11 @@ func _ready() -> void:
 	welt = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt.json"))
 	var t_start := Time.get_ticks_msec()
 	online = Spielzustand.verbindung == "im_spiel"
+	if online:
+		# Verbindung endgültig weg (abgemeldet, Konto gelöscht, Sitzung ungültig): zurück zum Start (Anmeldung bzw. Willkommen), „verbindet“ bleibt in der Welt
+		Spielzustand.verbindung_geaendert.connect(func(v: String):
+			if v == "getrennt" or v == "angemeldet":
+				get_tree().change_scene_to_file("res://start.tscn"))
 	var gj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/gegner.json"))
 	for t in gj["typen"]:
 		if not FIG.has(t):
@@ -1050,7 +1055,7 @@ func _oberflaeche_bauen() -> void:
 		var hl := CanvasLayer.new()   # die eigentliche Oberfläche (hud/): liest nur Spielzustand
 		hl.layer = 2
 		add_child(hl)
-		var hud_inst := load("res://hud/hud.tscn").instantiate()
+		var hud_inst: Control = load("res://hud/hud.tscn").instantiate()
 		hud_node = hud_inst
 		hl.add_child(hud_inst)
 		Spielzustand.dialog_neu.connect(_dialog_zeigen)

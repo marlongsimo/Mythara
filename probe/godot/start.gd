@@ -9,7 +9,10 @@ func _ready() -> void:
 		_spiel()
 		return
 	Spielzustand.verbindung_geaendert.connect(_wechsel)
-	_zeigen("res://hud/anmeldung.tscn")
+	if Spielzustand.verbindung == "angemeldet":
+		_zeigen("res://hud/willkommen.tscn")   # zurück aus dem Spiel (Verbindung endgültig getrennt): Willkommen mit „Ins Spiel“
+	else:
+		_zeigen("res://hud/anmeldung.tscn")
 	if Einstellungen.debug_hud:
 		var b := Button.new()
 		b.text = "Offline-Test (Debug)"
