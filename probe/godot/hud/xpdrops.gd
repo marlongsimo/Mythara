@@ -3,6 +3,7 @@ extends Control
 ## (1,8 s: einblenden mit 14 px Anstieg, dann 46 px aufsteigen und verblassen). Liest Spielzustand.held.skills / held.berufe (XP) und vergleicht
 ## mit dem vorigen Stand; der erste Stand (Laden/Anmeldung) zeigt nichts. Abschaltbar in den Einstellungen („XP-Drops anzeigen“). Besitzer: HUD.
 const DAUER := 1.8
+const CHAT_MASS := 1.5   # wie hud.gd
 var _skills: Dictionary = {}
 var _berufe: Dictionary = {}
 var _hat := false
@@ -74,7 +75,10 @@ func _zeigen(neu: Array) -> void:
 	add_child(zeile)
 	var mass := 1.5
 	zeile.scale = Vector2(mass, mass)
-	var x := nb.position.x + (nb.size.x - zeile.get_combined_minimum_size().x * mass) * 0.5
+	var breite := zeile.get_combined_minimum_size().x * mass
+	var x := nb.position.x + (nb.size.x - breite) * 0.5
+	x = maxf(x, nb.position.x + 596.0 * CHAT_MASS + 16.0)   # nie hinter dem Chat (oben links, 596 × CHAT_MASS breit)
+	x = minf(x, nb.end.x - breite - 8.0)
 	var y := nb.position.y + 64.0
 	zeile.position = Vector2(x, y + 14.0)
 	zeile.modulate.a = 0.0
