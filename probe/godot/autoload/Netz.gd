@@ -413,6 +413,41 @@ func _boden(liste: Array) -> void:
 			d[int(b.i)] = {"g": String(b.get("g", "")), "n": int(b.get("n", 1)), "pos": Vector2(float(b.get("x", 0)) - URSPRUNG, float(b.get("y", 0)) - URSPRUNG), "haufen": b.has("h") and b.h != null}
 	Spielzustand.boden_setzen(d)
 
+# ───── Fähre und Schiffe (server/src/faehre.ts, schiffe.ts; Daten: Netz.reisen()) ─────
+var _reisen := {}
+## {faehren: [{id, dauer, a: {name, region, x, y, ankunft}, b: {…}}], haefen: [{id, name, region, kapitaen: {name, x, y, blick}, schiff: {x, y, dreh}}], faehre_nah, kapitaen_nah}
+func reisen() -> Dictionary:
+	if _reisen.is_empty():
+		var f := FileAccess.open("res://netz/reisen.json", FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Dictionary: _reisen = d
+	return _reisen
+
+## Fähre: am Anleger (stand ≤ 3 Felder) übersetzen; Ablauf als Spielzustand.reise_ereignis (ab → nach dauer s: an; nein mit text)
+func faehre(id: String, stand := Vector2.INF) -> void:
+	hingehen(stand, func(): _senden({"t": "faehre", "id": id}))
+
+## Schiff: am Kapitän die Ziele erfragen (reise_ereignis tat „ziele“: ziele [{id, name, preis}], neu = Hafen eben entdeckt)
+func schiff_ziele(stand := Vector2.INF) -> void:
+	hingehen(stand, func(): _senden({"t": "schiff", "tat": "ziele"}))
+
+## … und hinfahren (kostet Splitter; reise_ereignis ab → an)
+func schiff_fahren(nach: String) -> void:
+	_pos_melden(true)
+	_senden({"t": "schiff", "tat": "fahren", "nach": nach})
+
+## Überfahrt: erst „ab“ (die Oberfläche blendet ab / zeigt die Fahrt), nach der Dauer versetzen und „an“
+func _ueberfahrt(art: String, m: Dictionary, dauer: float) -> void:
+	var e := {"art": art, "tat": "ab", "von": m.get("von", ""), "nach": m.get("nach", ""), "name": m.get("name", m.get("nach", "")), "dauer": dauer,
+		"bis": Time.get_ticks_msec() + int(dauer * 1000.0), "preis": m.get("preis", 0)}
+	Spielzustand.reise_melden(e)
+	await get_tree().create_timer(dauer).timeout
+	_versetzen(float(m.x), float(m.y))
+	var an := e.duplicate()
+	an["tat"] = "an"
+	Spielzustand.reise_melden(an)
+
 # ───── Laden (shared/laeden.ts; Nähe zum Händler prüft der Server: KAUF_WEIT) ─────
 func laden_kaufen(laden_id: String, gegenstand_id: String) -> void:
 	_pos_melden(true)
@@ -442,6 +477,7 @@ func dialog_antwort(npc: String, id: String) -> void:
 	_senden({"t": "antwort", "npc": npc, "a": id})
 
 func dialog_zu() -> void:
+	_senden({"t": "dialogzu"})
 	Spielzustand.dialog_setzen({"npc": String(Spielzustand.dialog.get("npc", "")), "ende": true})
 
 ## Quest verfolgen (nur auf dem Gerät, wie im Web): eine aktive Quest steht dann als „verfolgt“ in Spielzustand.quests
@@ -452,6 +488,50 @@ func quest_verfolgen(id: String, an := true) -> void:
 	cf.set_value("quest", "verfolgt", _verfolgt)
 	cf.save("user://netz.cfg")
 	_quests_melden()
+
+# ───── Questmarker und Questobjekte (netz/questlogik.gd, wie questbau.ts) ─────
+var _quests_daten: Array = []
+func quests_daten() -> Array:
+	if _quests_daten.is_empty():
+		var f := FileAccess.open("res://netz/quests.json", FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Array: _quests_daten = d
+	return _quests_daten
+
+func _stand(id: String) -> String:
+	return String(_quest_roh.get(id, ""))
+
+## Zeigt die Quest Marker? Wie quest3d.ts: die verfolgte Quest, Einsteiger-Quests und die Einführung, solange sie noch neu ist
+func _zaehlt(q: Dictionary) -> bool:
+	return q.id == _verfolgt or q.einsteiger or (q.einfuehrung and NetzQuestlogik.lage(q, _stand(q.id)).phase == "neu")
+
+## Marker über einer Figur (id wie in Spielzustand.npcs): "!" (Auftrag/nächster Schritt), "?" (abgeben), "" (nichts). Neu rechnen bei quests_geaendert.
+func quest_marker(npc: String) -> String:
+	return NetzQuestlogik.zeichen_alle(quests_daten(), _stand, npc, _zaehlt)
+
+## Questobjekte, die gerade in der Welt stehen: [{quest, id, name, pos (Godot-Felder), modell (zaun|ruten|stelle…), tat (untersuchen|aufheben|benutzen),
+## tat_text, weit, weg (schon aufgehoben – nicht zeigen), heil (repariert zeigen), leuchtet (jetzt dran: Leuchtring)}]. Neu holen bei quests_geaendert.
+func quest_objekte() -> Array:
+	var aus: Array = []
+	for q in quests_daten():
+		var s := _stand(q.id)
+		var ph: String = NetzQuestlogik.lage(q, s).phase
+		for O in q.objekte:
+			var L: Dictionary = NetzQuestlogik.objekt_lage(q, s, O)
+			aus.append({"quest": q.id, "id": O.id, "name": O.name, "pos": Vector2(O.x, O.y), "modell": O.modell, "tat": O.tat, "tat_text": O.tatText,
+				"weit": O.weit, "weg": L.weg, "heil": L.heil, "leuchtet": L.leuchtet, "laeuft": ph == "laeuft"})
+	return aus
+
+## Questobjekt antippen (untersuchen, aufheben, benutzen): hingehen, dann fragt der Server (Antworttext als Systemzeile, neue Stände über quests_geaendert)
+func quest_ding(id: String, stand := Vector2.INF) -> void:
+	hingehen(stand, func():
+		var p: Vector2 = Spielzustand.held.get("pos", Vector2.ZERO)
+		_senden({"t": "qding", "id": id, "x": snappedf(p.x + URSPRUNG, 0.01), "y": snappedf(p.y + URSPRUNG, 0.01)}))
+
+## Lohn einer abholbereiten Quest abholen („Okay“ im Abschlussfenster; wahl: gewählter Gegenstand bei Auswahl-Lohn)
+func quest_abholen(id: String, wahl := "") -> void:
+	_senden({"t": "abholen", "id": id, "wahl": wahl})
 
 func _quests_melden() -> void:
 	if _verfolgt == "":
@@ -715,6 +795,17 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
 			if _hintergrund_seit < 0:
 				_hintergrund_seit = Time.get_ticks_msec()
+			_pos_melden(true)   # die Stelle sofort: der Server merkt sie (welt.ts alle paar Sekunden, beim Trennen in zoneVerlassen)
+			if _ws != null: _ws.poll()
+		NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_WM_GO_BACK_REQUEST:
+			# App wird geschlossen: Stelle melden und sauber trennen – der Server merkt die Stelle beim Verlassen der Kampfwelt
+			_pos_melden(true)
+			if _ws != null:
+				_ws.close(1000, "")
+				for i in 20:
+					_ws.poll()
+					if _ws.get_ready_state() == WebSocketPeer.STATE_CLOSED: break
+					OS.delay_msec(10)
 		NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN:
 			_vordergrund()
 
@@ -781,6 +872,22 @@ func _nachricht(roh: String) -> void:
 		"freunde":
 			_freund_status = m.get("liste", []) if m.get("liste") is Array else []
 			_freunde_melden()
+		"faehre":
+			if m.get("ok", false) and m.has("x"):
+				_ueberfahrt("faehre", m, float(m.get("dauer", 3)))
+			else:
+				_system(String(m.get("text", "Hier legt keine Fähre an.")))
+				Spielzustand.reise_melden({"art": "faehre", "tat": "nein", "text": m.get("text", "")})
+		"schiff":
+			if not m.get("ok", false):
+				_system(String(m.get("text", "Das geht hier nicht.")))
+				Spielzustand.reise_melden({"art": "schiff", "tat": "nein", "text": m.get("text", "")})
+			elif m.get("tat") == "ziele":
+				var e: Dictionary = m.duplicate(); e["art"] = "schiff"
+				Spielzustand.reise_melden(e)
+			elif m.get("tat") == "fahren":
+				_system("Überfahrt nach %s für %d Splitter. | Passage to %s for %d shards." % [m.get("name", ""), int(m.get("preis", 0)), m.get("name", ""), int(m.get("preis", 0))])
+				_ueberfahrt("schiff", m, 3.0)
 		"wegstein":
 			if m.get("ok", false) and m.has("x"):
 				_system("Du reist nach %s. | You travel to %s." % [m.get("name", ""), m.get("name", "")])
@@ -812,8 +919,22 @@ func _nachricht(roh: String) -> void:
 func _kanal_auf() -> void:
 	var t := await Konto.token()
 	var q := "kampf=%s&ort=%s&held=%s&mit=&zd=1" % [_zone.karte, _zone.karte, String(_ich.get("held", _wunsch_held))]
-	if _eintritt != Vector2.INF:
-		q += "&lx=%.2f&ly=%.2f" % [_eintritt.x - (_zone.x0 - URSPRUNG), _eintritt.y - (_zone.y0 - URSPRUNG)]
+	# Wo der Held die Kampfwelt betritt (wie welt/kampf.ts verbinden mit lx/ly = s.ort):
+	#  1. eine vorgegebene Stelle (Versetzen durch Wegstein/Fähre/Schiff, Test --bei)
+	#  2. beim Neuverbinden: wo der Held gerade steht
+	#  3. beim Anmelden: die vom Server gemerkte Stelle (ich.pos = {region, x, y}, Weltfelder; anschluss.ts serverStelle)
+	#  sonst ohne Stelle: der Server nimmt den Startplatz (neue Konten, nach dem Tod)
+	var bei := _eintritt
+	if bei == Vector2.INF and Spielzustand.held.has("pos"):
+		bei = Spielzustand.held.pos
+	if bei == Vector2.INF and _ich.get("pos") is Dictionary and _ich.pos.get("x") != null and _ich.pos.get("y") != null:
+		bei = Vector2(float(_ich.pos.x) - URSPRUNG, float(_ich.pos.y) - URSPRUNG)
+		if String(_ich.pos.get("region", "")) != "" and String(_ich.pos.region) != _region:
+			_region = String(_ich.pos.region)
+			_senden({"t": "ort", "ort": _region})
+	_eintritt = Vector2.INF
+	if bei != Vector2.INF:
+		q += "&lx=%.2f&ly=%.2f" % [bei.x - (float(_zone.x0) - URSPRUNG), bei.y - (float(_zone.y0) - URSPRUNG)]
 	_leser = Leser.new()
 	_held_id = -1
 	_letzte_z = -1.0
