@@ -30,7 +30,9 @@ export interface SammelEinstellung {
 }
 /** Was ein Sammelberuf von der Spielwelt braucht: den Darsteller (alles Sichtbare), den Standort des Helden, seine Figur und die Frage „ist das Feld frei?“ (Gehraster der Logik) */
 export interface SammelUmgebung { d: Darsteller; ort: { x: number; y: number }; figur: Figur | null; frei(x: number, y: number): boolean }
-interface Bild { z: SammelZiel3D; leer: boolean }
+/** da: beim Darsteller angemeldet (nur im Umkreis des Helden – sonst bekäme Godot beim Start alle Stellen der Welt auf einmal) */
+interface Bild { z: SammelZiel3D; leer: boolean; da: boolean; modell: string; o: StelleOptionen }
+const ANMELDEN = 70, ABMELDEN = 90;
 /** Artikel: die/der (Nominativ), die/den (Akkusativ), eine/ein */
 const artikel = (weiblich: boolean) => (f: "nom" | "akk" | "ein") => (weiblich ? (f === "ein" ? "eine" : "die") : f === "nom" ? "der" : f === "akk" ? "den" : "ein");
 
@@ -42,13 +44,19 @@ export class SammelWelt {
     const bereich = E.ereignis.replace(/^ez-/, ""); /* „holz“, „berg“, „kraut“ … – Kennung der Stelle: „<bereich>:<art>“ (Absprache mit der Godot-Brücke) */
     for (const z of E.ziele) { const D = E.def(z.art);
       const o: StelleOptionen = { url: D.modell || undefined, leerUrl: D.leer || undefined, mass: D.mass, massArt: E.massArt, schweben: D.schweben, farbe: D.farbe, form: E.prozedural, durchsicht: E.durchsicht, leerModell: D.leer ? `${bereich}:${z.art}:leer` : undefined };
-      this.alle.set(z.id, { z, leer: false }); this.u.d.stelle(z.id, `${bereich}:${z.art}`, z.x, z.y, o); }
+      this.alle.set(z.id, { z, leer: false, da: false, modell: `${bereich}:${z.art}`, o }); }
+    this.umkreis();
     const liste = (d: unknown) => { this.weg = new Set(((d || []) as [string, number][]).map(([id]) => id)); for (const a of this.alle.values()) this.zustand(a); };
     addEventListener(E.liste, (e) => liste((e as CustomEvent).detail)); if (letzteListe(E.liste) !== undefined) liste(letzteListe(E.liste)); /* kam schon vor dem Anlegen (frühe Verbindung) */
     addEventListener(E.ereignis, (e) => this.nachricht((e as CustomEvent).detail)); }
   private get figur(): Figur | null { const f = this.u.figur; return f && f.werkzeug !== false ? f : null; }
   /** leer (gefällt, erschöpft, für diesen Spieler nicht da) → der Darsteller zeigt Stumpf bzw. nichts; nur bei Änderung melden */
-  private zustand(a: Bild) { const leer = this.weg.has(a.z.id) || Boolean(this.E.sichtbar && !this.E.sichtbar(a.z.id)); if (leer !== a.leer) { a.leer = leer; this.u.d.stelleZustand(a.z.id, { leer }); } }
+  /** Stellen im Umkreis des Helden beim Darsteller an-, entfernte abmelden (wie der Chunk-Radius des three-Motors) */
+  private umkreis(): void { const o = this.u.ort;
+    for (const a of this.alle.values()) { const d = Math.hypot(a.z.x - o.x, a.z.y - o.y);
+      if (!a.da && d < ANMELDEN) { a.da = true; a.leer = false; this.u.d.stelle(a.z.id, a.modell, a.z.x, a.z.y, a.o); this.zustand(a); if (this.moment && this.moment.id === a.z.id) this.u.d.stelleZustand(a.z.id, { moment: true }); }
+      else if (a.da && d > ABMELDEN && this.aktiv !== a.z.id) { a.da = false; this.u.d.stelleWeg(a.z.id); } } }
+  private zustand(a: Bild) { if (!a.da) return; const leer = this.weg.has(a.z.id) || Boolean(this.E.sichtbar && !this.E.sichtbar(a.z.id)); if (leer !== a.leer) { a.leer = leer; this.u.d.stelleZustand(a.z.id, { leer }); } }
   private nachricht(m: { tat: string; id?: string; werkzeug?: string; text?: string; name?: string; n?: number; xp?: number; splitter?: number; aufstieg?: number; grund?: string; ms?: number; [k: string]: unknown }) {
     const E = this.E, a = m.id ? this.alle.get(m.id) : undefined, D = a ? E.def(a.z.art) : null, art = D ? artikel(D.weiblich) : artikel(true), f = this.figur;
     if (m.tat === "start") { this.aktiv = m.id || null; { const z = m.id ? this.alle.get(m.id) : undefined; if (z) this.versatzRechnen(z); } this.werkzeug = E.werkzeugStandard ? E.werkzeugUrl(m.werkzeug || E.werkzeugStandard) : ""; if (D) chatSystem(E.texte.start(D, art));
@@ -99,7 +107,7 @@ export class SammelWelt {
     const ux = dx / d, uy = dy / d, flaeche = fl;
     const soll = Math.min(flaeche + E.stammReich - 0.05, 2.0 /* höchstens 2 Felder von der Stammachse: nur sichtbar, das Feld bleibt das Nachbarfeld */), weg = Math.max(-0.2, soll - d);
     return { x: ux * weg, y: uy * weg, flaeche }; }
-  schritt(dt: number): void { const jetzt = performance.now();
+  schritt(dt: number): void { const jetzt = performance.now(); this.umkreis();
     if (this.moment && jetzt > this.moment.bis) this.momentSetzen(null);
     { const ziel = this.aktiv && this.versatzSoll.fuer === this.aktiv ? this.versatzSoll : { x: 0, y: 0, flaeche: 0 }, k = Math.min(1, dt * 6); this.versatzIst.x += (ziel.x - this.versatzIst.x) * k; this.versatzIst.y += (ziel.y - this.versatzIst.y) * k; } /* #213: weich hin und zurück */
     if (this.E.sichtbar) for (const a of this.alle.values()) this.zustand(a); } /* „für diesen Spieler da?“ kann sich mit Quest-Schaltern ändern */
