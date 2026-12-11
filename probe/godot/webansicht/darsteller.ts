@@ -103,7 +103,7 @@ export interface Darsteller {
  *
  * Seite → Godot  (postMessage)
  *   {t:"start", x,y}  {t:"springen", x,y}  {t:"mitte", x,y}  {t:"stimmung", e}  {t:"dach", an}  {t:"ausbau", marken:[…]}
- *   {t:"fig", id, a:FigurArt, h}  {t:"fs", id, x,y}  {t:"fb", id, wx,wz}  {t:"fz", id, z}  {t:"fa", id, was:"angriff"|"einmal"|"spezial"|"beil"|"werken"|"angeln"|"trinken"|"sterben"|"teleport"|"ankunft"|"aufladen", …}
+ *   {t:"fig", id, a:FigurArt, h}  {t:"fs", id, x,y}  {t:"fb", id, wx,wz}  {t:"fz", id, z}  {t:"fa", id, was:"angriff"|"einmal"|"spezial"|"beil"|"werken"|"angeln"|"trinken"|"sterben"|"teleport"|"ankunft"|"aufladen"|"richten"|"flug"|"beilweg"|"teile"{teile}|"stil"{nr}, …}
  *   {t:"fsicht", id, an}  {t:"fweg", id}
  *   {t:"st", id, m, x,y, …}  {t:"stz", id, leer,moment,aktiv}  {t:"stweg", id}  {t:"bd", id, bild, modell, x,y}  {t:"bdweg", id}
  *   {t:"marke", x,y | null}  {t:"gesch", art, von, nach, ms}  {t:"fx", art, x,y, o}  {t:"wackeln", s}  {t:"wetter", art, s}  {t:"karte", r:[x,y,b,h]|null, felder}
