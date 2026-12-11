@@ -49,11 +49,13 @@ func _art_fuer(art: String, standard: String) -> String:
 	return standard
 
 func _sicherstellen(n: String, art: String) -> Dictionary:
+	if knoten.has(n) and String(knoten[n].get("art", art)) != art:
+		_weg(n)   # Aussehen/Ausrüstung hat sich geändert: Figur neu aufbauen
 	if not knoten.has(n):
 		var fg: Dictionary = haupt._figur_bauen(art)
 		(fg["wurzel"] as Node3D).name = n
 		haupt.add_child(fg["wurzel"])
-		knoten[n] = {"fg": fg, "alt": Vector2.ZERO, "neu": true}
+		knoten[n] = {"fg": fg, "alt": Vector2.ZERO, "neu": true, "art": art}
 	return knoten[n]
 
 func _setzen(k: Dictionary, e: Dictionary) -> void:
@@ -73,11 +75,31 @@ func _setzen(k: Dictionary, e: Dictionary) -> void:
 	haupt._anim(fg, fg["lauf"] if geht else fg["ruhe"])
 	k["alt"] = p
 
+## Eigener Held: ändert sich die angelegte Ausrüstung (Inventar), wird die Figur neu aufgebaut
+var _held_zeit := 0.0
+func _held_pruefen(h: Dictionary) -> void:
+	_held_zeit += get_process_delta_time()
+	if _held_zeit < 0.5 or not (h.get("aussehen", null) is Dictionary):
+		return
+	_held_zeit = 0.0
+	var ausr: Dictionary = Spielzustand.inventar.get("ausgeruestet", {}) if Spielzustand.inventar.get("ausgeruestet", {}) is Dictionary else {}
+	var art: String = Aussehen.art_fuer(haupt.FIG, h["aussehen"], String(h.get("waffe", "schwert")), ausr)
+	if String(haupt.held.get("art", "")) == art:
+		return
+	var alt: Node3D = haupt.held["wurzel"]
+	var neu: Dictionary = haupt._figur_bauen(art)
+	(neu["wurzel"] as Node3D).position = alt.position
+	(neu["wurzel"] as Node3D).rotation = alt.rotation
+	haupt.add_child(neu["wurzel"])
+	alt.queue_free()
+	haupt.held = neu
+
 func _process(_dt: float) -> void:
 	if Spielzustand.verbindung != "im_spiel" or haupt == null:
 		return
 	var h: Dictionary = Spielzustand.held
 	if not h.is_empty() and haupt.held != null and not haupt.held.is_empty():
+		_held_pruefen(h)
 		var fg: Dictionary = haupt.held
 		var w: Node3D = fg["wurzel"]
 		var p: Vector2 = Netz.darstell_pos(h)
@@ -89,7 +111,8 @@ func _process(_dt: float) -> void:
 		held_alt = p
 	for id in Spielzustand.spieler:
 		var sp: Dictionary = Spielzustand.spieler[id]
-		_setzen(_sicherstellen("Spieler_%s" % str(id), Aussehen.art_fuer(haupt.FIG, sp.get("aussehen", {}) if sp.get("aussehen", {}) is Dictionary else {}, String(sp.get("waffe", "schwert")))), sp)
+		var ausr: Dictionary = sp.get("ausruestung", {}) if sp.get("ausruestung", {}) is Dictionary else {}
+		_setzen(_sicherstellen("Spieler_%s" % str(id), Aussehen.art_fuer(haupt.FIG, sp.get("aussehen", {}) if sp.get("aussehen", {}) is Dictionary else {}, String(sp.get("waffe", "schwert")), ausr)), sp)
 	for id in Spielzustand.gegner:
 		var e: Dictionary = Spielzustand.gegner[id]
 		_setzen(_sicherstellen("Gegner_%s" % str(id), _art_fuer(String(e.get("art", "")), "bandit_dolch")), e)

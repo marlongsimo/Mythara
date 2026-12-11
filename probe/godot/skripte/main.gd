@@ -673,6 +673,14 @@ func _figur_bauen(art: String) -> Dictionary:
 											mi.set_surface_override_material(si, m2)
 	if f.has("haut") and ResourceLoader.exists(String(f["haut"])):
 		_haut_tauschen(inst, load(String(f["haut"])))
+	for v in f.get("verdeckt", []):   # unter Rüstung/Helm: Körperteile aus (sonst sticht der Körper durch)
+		var st2: Array = [inst]
+		while st2.size() > 0:
+			var kn: Node = st2.pop_back()
+			for c2 in kn.get_children():
+				st2.append(c2)
+			if kn is MeshInstance3D and String(kn.name).begins_with("koerper_" + String(v)):
+				(kn as MeshInstance3D).visible = false
 	var skel := _skelett_finden(inst)
 	if skel != null:
 		for t in f.get("teile", []):
