@@ -11,8 +11,10 @@ const GOLD := Color("d9ad55")
 static var _daten: Dictionary = {}
 static var _tex: Texture2D
 static var _sym: Dictionary = {}
-var _z := 2
+var _z := 2   # feste Zoomstufe (Live: nicht zoombar)
 var _label: Label
+var _angezeigt := Vector2.ZERO
+var _hat := false
 
 func _ready() -> void:
 	if _daten.is_empty():
@@ -27,14 +29,6 @@ func _ready() -> void:
 	m.set_shader_parameter("mitte", size * 0.5)
 	m.set_shader_parameter("radius", size.x * 0.5)
 	material = m
-	# Zoom-Knöpfe unter dem Rahmen (nicht von der Maske betroffen: eigene Kinder ohne Material)
-	var leiste := Control.new()
-	leiste.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	leiste.material = null
-	add_child(leiste)
-	leiste.use_parent_material = false
-	_knopf(leiste, "−", Vector2(size.x * 0.5 - 34, 184), -1)
-	_knopf(leiste, "+", Vector2(size.x * 0.5 + 10, 184), 1)
 
 func _knopf(p: Control, t: String, pos: Vector2, d: int) -> void:
 	var b := Button.new()
@@ -55,6 +49,17 @@ func _knopf(p: Control, t: String, pos: Vector2, d: int) -> void:
 		_z = clampi(_z + d, 0, ZOOM.size() - 1)
 		queue_redraw())
 	p.add_child(b)
+
+func _process(dt: float) -> void:
+	# Held-Position jedes Bild sanft nachführen
+	var ziel := _held_welt()
+	if not _hat:
+		_angezeigt = ziel
+		_hat = true
+	else:
+		var d := ziel - _angezeigt
+		_angezeigt = ziel if d.length() > 80.0 else _angezeigt + d * minf(1.0, dt * 12.0)
+	queue_redraw()
 
 func _held_welt() -> Vector2:
 	var ich := Vector2(6448, 6437.5)
@@ -80,7 +85,7 @@ func _draw() -> void:
 	if _tex == null or _daten.is_empty():
 		return
 	var z: float = ZOOM[_z]
-	var mitte := _held_welt()
+	var mitte := _angezeigt if _hat else _held_welt()
 	var k := z / 1.0
 	draw_texture_rect(_tex, Rect2(m + (Vector2(X0, Y0) - mitte) * k, Vector2(1500, 1000) * k), false)
 	# Symbole: nur im Ausschnitt, Doppelte dicht beieinander zusammenfassen
@@ -106,7 +111,7 @@ func _draw() -> void:
 			draw_texture_rect(t, Rect2(p - Vector2(8, 8), Vector2(16, 16)), false)
 	for gruppe in [[Spielzustand.gegner, Stil.LEBEN], [Spielzustand.npcs, Stil.GRUEN], [Spielzustand.spieler, Stil.EP]]:
 		for e in gruppe[0].values():
-			var q: Vector2 = m + (e.get("pos", Vector2.ZERO) - Spielzustand.held.get("pos", Vector2.ZERO)) * k
+			var q: Vector2 = m + ((e.get("pos", Vector2.ZERO) as Vector2) + Vector2(5952, 4960) - mitte) * k
 			if q.distance_to(m) < rad - 4.0:
 				draw_circle(q, 3.5, Color(0, 0, 0, 0.6))
 				draw_circle(q, 2.5, gruppe[1])

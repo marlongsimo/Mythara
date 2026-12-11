@@ -52,7 +52,7 @@ func _neu() -> void:
 	_bauen.call_deferred()
 
 func _rechts(x: float) -> float:
-	return size.x - (2000.0 - x)
+	return size.x - sicher.size.x - (2000.0 - x)
 
 func _bauen() -> void:
 	_geplant = false
@@ -65,7 +65,7 @@ func _bauen() -> void:
 	_bau_chat()
 	_bau_karte()
 	_bau_leiste()
-	_meldung = SStil.text(self, "", Vector2(size.x * 0.5 - 300, 860), Stil.schrift_fett(), 18, Color("fff0c8"), 600, HORIZONTAL_ALIGNMENT_CENTER)
+	_meldung = SStil.text(self, "", Vector2(size.x * 0.5 - 300, size.y - sicher.size.y - 63.0), Stil.schrift_fett(), 18, Color("fff0c8"), 600, HORIZONTAL_ALIGNMENT_CENTER)
 	_meldung.add_theme_constant_override("outline_size", 5)
 	_meldung.add_theme_color_override("font_outline_color", Color.BLACK)
 	_fenster = null
@@ -78,6 +78,10 @@ func _bauen() -> void:
 
 # ── Chat oben links ──
 func _bau_chat() -> void:
+	var _cc := Control.new()   # Chat-Container: Ursprung = links oben im nutzbaren Bereich
+	_cc.position = sicher.position
+	_cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_cc)
 	var h := 220.0 if _chat_offen else 56.0
 	var rahmen := ColorRect.new()
 	rahmen.position = Vector2(4.8, 4.8)   # Live: Außenring ab 4,8; Kastenkante bei 11,8 (Ringe 7 px)
@@ -92,7 +96,7 @@ func _bau_chat() -> void:
 	m.set_shader_parameter("naht_dauer", 0.62)
 	rahmen.material = m
 	rahmen.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(rahmen)
+	_cc.add_child(rahmen)
 	var x0 := 14.0
 	var namen := [["alle", "Alle"], ["oeffentlich", "Öffentlich"], ["gruppe", "Gruppe"], ["system", "System"]]
 	var bx := 15.0
@@ -115,7 +119,7 @@ func _bau_chat() -> void:
 		rb.add_theme_font_size_override("font_size", 14)
 		rb.add_theme_color_override("font_color", Color("fff3c8") if an else Color("f3e1b8"))
 		rb.pressed.connect(func(): _chat_kanal = k[0]; _neu())
-		add_child(rb)
+		_cc.add_child(rb)
 		bx += 131.7
 	var kl := Button.new()
 	kl.text = "▲" if _chat_offen else "▼"
@@ -133,7 +137,7 @@ func _bau_chat() -> void:
 	kl.add_theme_font_size_override("font_size", 14)
 	kl.add_theme_color_override("font_color", Color("f3e1b8"))
 	kl.pressed.connect(func(): _chat_offen = not _chat_offen; _neu())
-	add_child(kl)
+	_cc.add_child(kl)
 	_chat_liste = null
 	_chat_eingabe = null
 	if not _chat_offen:
@@ -147,7 +151,7 @@ func _bau_chat() -> void:
 	lsb.set_border_width_all(1)
 	lsb.set_corner_radius_all(6)
 	lb.add_theme_stylebox_override("panel", lsb)
-	add_child(lb)
+	_cc.add_child(lb)
 	_chat_liste = RichTextLabel.new()
 	_chat_liste.bbcode_enabled = true
 	_chat_liste.scroll_following = true
@@ -158,7 +162,7 @@ func _bau_chat() -> void:
 	_chat_liste.add_theme_color_override("default_color", Color("fbf1d8"))
 	_chat_liste.meta_underlined = false
 	_chat_liste.meta_clicked.connect(_chat_meta)
-	add_child(_chat_liste)
+	_cc.add_child(_chat_liste)
 	_chat_eingabe = LineEdit.new()
 	_chat_eingabe.placeholder_text = Tx.t("Nachricht …")
 	_chat_eingabe.position = Vector2(105, 184)
@@ -173,14 +177,14 @@ func _bau_chat() -> void:
 	_chat_eingabe.add_theme_stylebox_override("focus", esb)
 	_chat_eingabe.add_theme_color_override("font_color", Color("f3e1b8"))
 	_chat_eingabe.text_submitted.connect(_chat_senden)
-	add_child(_chat_eingabe)
+	_cc.add_child(_chat_eingabe)
 	var kbox := Panel.new()   # Kanal-Auswahl: Kasten wie das Eingabefeld
 	kbox.position = Vector2(17, 184)
 	kbox.size = Vector2(82, 34)
 	kbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	kbox.add_theme_stylebox_override("panel", esb)
-	add_child(kbox)
-	var kn := SStil.text(self, Tx.t("Öffentlich") + " ⌄", Vector2(x0 + 8, 188), Stil.schrift_text(), 16, Color("f3e1b8"))
+	_cc.add_child(kbox)
+	var kn := SStil.text(_cc, Tx.t("Öffentlich") + " ⌄", Vector2(x0 + 8, 188), Stil.schrift_text(), 16, Color("f3e1b8"))
 	var sd := Button.new()
 	sd.text = "➤"
 	sd.position = Vector2(549, 184)
@@ -190,12 +194,12 @@ func _bau_chat() -> void:
 		sd.add_theme_stylebox_override(st, esb)
 	sd.add_theme_color_override("font_color", Color("f3e1b8"))
 	sd.pressed.connect(func(): _chat_senden(_chat_eingabe.text))
-	add_child(sd)
+	_cc.add_child(sd)
 
 # ── Minikarte, Röhren ──
 func _bau_karte() -> void:
 	var cx := _rechts(1848.0)
-	var cy := 135.0
+	var cy := 135.0 + sicher.position.y
 	var ring := ColorRect.new()
 	var d := 2.0 * 102.0 + 14.0
 	ring.size = Vector2(d, d)
@@ -225,7 +229,7 @@ func _bau_karte() -> void:
 	add_child(n)
 	# Röhren links der Karte
 	_balken = Control.new()
-	_balken.position = Vector2(cx - 164, 40)
+	_balken.position = Vector2(cx - 164, 40 + sicher.position.y)
 	_balken.size = Vector2(70, 190)
 	_balken.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_balken.draw.connect(_balken_zeichnen)
@@ -270,19 +274,28 @@ func _karte_neu(_a = null) -> void:
 		_karte.queue_redraw()
 
 # ── SOLO-Band und Rundknöpfe ──
+const LEISTE_MASS := 1.15   # Rundknopf-Leiste etwas größer als live (Daumen-Reichweite)
+var _leiste_c: Control
+
 func _bau_leiste() -> void:
+	# Container: Ursprung = rechte untere Ecke des nutzbaren Bereichs, Kinder mit negativen Abständen (Live-Koordinaten − 2000 / − 923)
+	_leiste_c = Control.new()
+	_leiste_c.position = Vector2(size.x - sicher.size.x, size.y - sicher.size.y)
+	_leiste_c.scale = Vector2(LEISTE_MASS, LEISTE_MASS)
+	_leiste_c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_leiste_c)
 	_kampfart_anzeige = Control.new()
 	_kampfart_anzeige.set_script(load("res://hud/kampfart.gd"))
 	_kampfart_anzeige.size = Vector2(126, 32)
-	_kampfart_anzeige.position = Vector2(_rechts(1862.0), 598)
-	add_child(_kampfart_anzeige)
+	_kampfart_anzeige.position = Vector2(1862.0 - 2000.0, 598.0 - 923.0 + 11.0)
+	_leiste_c.add_child(_kampfart_anzeige)
 	_kampfart_alt = ""
 	_kampfart_pruefen()
 	for spalte in 2:
-		var px := _rechts(1862.0 + spalte * 66.0)
+		var px := 1862.0 + spalte * 66.0 - 2000.0
 		# dunkle Spalte mit Goldbraun-Rand (Live: #2c2115, 2 px #8a6a32, Radius 16), darin je Knopf ein Lederkreis
 		var pill := Panel.new()
-		pill.position = Vector2(px - 1.0 + 0.5 * spalte, 638)
+		pill.position = Vector2(px - 1.0 + 0.5 * spalte, 638.0 - 923.0 + 11.0)
 		pill.size = Vector2(62, 274)
 		var ps := StyleBoxFlat.new()
 		ps.bg_color = Color("2c2115")
@@ -291,11 +304,11 @@ func _bau_leiste() -> void:
 		ps.set_corner_radius_all(16)
 		pill.add_theme_stylebox_override("panel", ps)
 		pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(pill)
+		_leiste_c.add_child(pill)
 		var cx := pill.position.x + 31.0
 		for z in 5:
 			var e: Array = KNOEPFE[z * 2 + spalte]
-			var cy := 668.3 + z * 53.3
+			var cy := 668.3 - 923.0 + 11.0 + z * 53.3
 			var kr := ColorRect.new()   # Lederkreis: Ø 45 + Ringe 2 dunkel / 2 braun, Naht gestrichelt (outline-offset -5)
 			kr.size = Vector2(69, 69)
 			kr.position = Vector2(cx, cy) - kr.size * 0.5
@@ -311,7 +324,7 @@ func _bau_leiste() -> void:
 			km.set_shader_parameter("schatten", 0.5)
 			kr.material = km
 			kr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			add_child(kr)
+			_leiste_c.add_child(kr)
 			var tex: Texture2D = load("res://hud/bilder/lf_%s.webp" % e[0])
 			for o in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1), Vector2(0, 2)]:   # dunkle Kontur + Schlagschatten (CSS drop-shadow)
 				var sk := TextureRect.new()
@@ -322,7 +335,7 @@ func _bau_leiste() -> void:
 				sk.position = Vector2(cx, cy) - sk.size * 0.5 + o
 				sk.modulate = Color(0.11, 0.07, 0.04, 0.6 if o.y == 2.0 else 1.0)
 				sk.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				add_child(sk)
+				_leiste_c.add_child(sk)
 			var b := TextureButton.new()
 			b.texture_normal = tex
 			b.ignore_texture_size = true
@@ -332,7 +345,7 @@ func _bau_leiste() -> void:
 			b.focus_mode = Control.FOCUS_NONE
 			b.tooltip_text = Tx.t(e[1])
 			b.pressed.connect(_menue.bind(e[0]))
-			add_child(b)
+			_leiste_c.add_child(b)
 			if e[0] == "sprint":
 				# Goldring, solange der Held rennt (Spielzustand.held.rennt)
 				_sprint_ring = Panel.new()
@@ -348,7 +361,7 @@ func _bau_leiste() -> void:
 				_sprint_ring.position = Vector2(cx, cy) - _sprint_ring.size * 0.5
 				_sprint_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				_sprint_ring.visible = bool(Spielzustand.held.get("rennt", false))
-				add_child(_sprint_ring)
+				_leiste_c.add_child(_sprint_ring)
 
 func _kampfart_pruefen() -> void:
 	if _kampfart_anzeige == null:
@@ -455,12 +468,20 @@ func fenster_oeffnen(datei: String, schluessel := "", daten = null) -> void:
 	var sz: Vector2 = skript.call("groesse") if skript.has_method("groesse") else LederFenster.STANDARD
 	var titel: String = skript.call("titel") if skript.has_method("titel") else datei
 	_fenster = LederFenster.new(Tx.t(titel), sz)
+	var nb := nutzbar()
+	var leiste_links := size.x - sicher.size.x - 138.0 * LEISTE_MASS - 6.0   # linke Kante der Rundknopf-Leiste
+	var fw := _fenster.size.x
+	var fh := _fenster.size.y
 	if skript.has_method("position"):
-		_fenster.position = skript.call("position", size)
+		var pp: Vector2 = skript.call("position", size)
+		if pp.x > 500.0:   # rechts angedocktes Fenster: links der Rundknopf-Leiste, im nutzbaren Bereich
+			_fenster.position = Vector2(minf(pp.x - sicher.size.x, leiste_links - fw), minf(pp.y, nb.end.y - fh - 4.0))
+		else:
+			_fenster.position = pp
 	elif sz.y > 600.0:
-		_fenster.position = Vector2(_rechts(1862.0) - sz.x + 0.3, 233.0)
-	else:
-		_fenster.position = Vector2((size.x - sz.x) * 0.5, (size.y - sz.y) * 0.5)
+		_fenster.position = Vector2(leiste_links - fw, minf(233.0, nb.end.y - fh - 4.0))
+	else:   # kleine Fenster: genau in der Mitte des nutzbaren Bereichs
+		_fenster.position = Vector2(nb.position.x + (nb.size.x - fw) * 0.5, nb.position.y + (nb.size.y - fh) * 0.5)
 	_fenster.geschlossen.connect(fenster_schliessen)
 	add_child(_fenster)
 	await get_tree().process_frame
