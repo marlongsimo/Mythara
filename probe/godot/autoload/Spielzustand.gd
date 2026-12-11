@@ -32,6 +32,8 @@ signal handel_geaendert()
 signal freunde_geaendert()
 ## Gegenstände am Boden (fallen gelassen, Beute, Todeshaufen) – boden wurde komplett ersetzt
 signal boden_geaendert()
+## Fähre/Schiff: Ereignis {art: "faehre"|"schiff", tat: "ziele"|"ab"|"an"|"nein", …}
+signal reise_ereignis(e: Dictionary)
 ## Tipp auf eine Werkstatt (Feuer, Herd, Werkbank …): das HUD zeigt das Rezeptfenster; stand = Standplatz für Netz.herstellen
 signal werkstatt_gewaehlt(station: String, name: String, stand: Vector2)
 
@@ -89,6 +91,8 @@ var freunde_gesendet: Array = []
 var freunde_geladen := false
 ## Gegenstände am Boden: id (int) -> {g, n, pos: Vector2 (Godot-Felder), haufen: bool (Todeshaufen)}; Netz ersetzt es bei jeder Server-Nachricht „boden“
 var boden: Dictionary = {}
+## Laufende Überfahrt: {art, von, nach, dauer, bis (ms)} – {} = keine
+var reise: Dictionary = {}
 ## letzte Systemmeldung: {text, art}
 var meldung: Dictionary = {}
 
@@ -157,6 +161,11 @@ func boden_setzen(b: Dictionary) -> void:
 	boden = b
 	boden_geaendert.emit()
 
+func reise_melden(e: Dictionary) -> void:
+	if e.get("tat") == "ab": reise = e
+	elif e.get("tat") in ["an", "nein"]: reise = {}
+	reise_ereignis.emit(e)
+
 func handel_setzen(h: Dictionary) -> void:
 	handel = h
 	handel_geaendert.emit()
@@ -190,6 +199,7 @@ func zuruecksetzen() -> void:
 	freunde_gesendet = []
 	freunde_geladen = false
 	boden = {}
+	reise = {}
 	held = {}
 	helden = []
 	spieler.clear()
