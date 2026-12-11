@@ -6,7 +6,7 @@ const GRAS_SHADER := """
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_disabled;
 uniform sampler2D typ : filter_nearest, repeat_disable;
-uniform vec3 pal[18];
+uniform vec3 pal[32];
 uniform vec4 bereich;
 varying highp vec3 wurzel;
 varying highp vec2 guv;
@@ -140,6 +140,12 @@ func gras_chunk(ci: int, cj: int, gel, hoehe: Callable, innen: Array) -> Node3D:
 				dichte = 1.3
 			elif c == "f":
 				dichte = 0.45
+			elif c == "j":
+				dichte = 1.0
+			elif c == "y":
+				dichte = 0.4
+			elif c == "T":
+				dichte = 0.3
 			if dichte == 0.0 and c != "," and c != ".":
 				continue
 			var mitte := Vector2(gel.x0 + fx + 0.5, gel.z0 + fz + 0.5)

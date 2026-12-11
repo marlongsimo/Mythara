@@ -28,12 +28,20 @@ var obj_glb := {}
 var obj_masst := {}
 var glb_teile := {}          # glb-Pfad -> {"teile": [[Mesh, Transform3D]], "unten": float}
 var szene                    # szene.gd (Bibliothek)
+var wasser_mat: Material
+var moor_mat: Material
 
 func starten(h: Node3D, g, m, sz) -> void:
 	haupt = h
 	gel = g
 	mod = m
 	szene = sz
+	for i in (sz.j["materials"] as Array).size():
+		var w := String(sz.j["materials"][i].get("water", ""))
+		if w == "wasser":
+			wasser_mat = sz.mats[i]
+		elif w == "moor":
+			moor_mat = sz.mats[i]
 	var ob: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/objekte.json"))
 	obj_typen = ob["typen"]
 	obj_glb = ob["glb"]
@@ -108,6 +116,9 @@ func _bauen(k: Vector2i) -> void:
 	wurzel.name = "chunk_%d_%d" % [k.x, k.y]
 	wurzel.set_meta("daecher", [])
 	wurzel.add_child(gel.chunk_netz(k.x, k.y))
+	var wm = gel.wasser_chunk(k.x, k.y, wasser_mat, moor_mat)
+	if wm != null:
+		wurzel.add_child(wm)
 	var h := Callable(haupt, "_h")
 	wurzel.add_child(mod.gras_chunk(k.x, k.y, gel, h, innen_je_chunk.get(k, [])))
 	var klar: Material = haupt._klar_material()

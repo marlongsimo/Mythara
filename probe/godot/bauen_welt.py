@@ -27,11 +27,26 @@ B, H = CW * C, CH * C
 X0, Z0 = CX0 * C - 6400, CY0 * C - 6400
 print("Oberwelt:", len(chunks), "Chunks,", B, "x", H, "Felder, Ursprung", X0, Z0)
 
-TYPEN = " .,vfeapkshtmw~odj"                       # wie bauen_modern.py
+ARTEN = idx["arten"]
+TYPEN = " " + "".join(ARTEN)                           # Index in der Splatmap; alle Geländearten der Weltdaten (Leerzeichen = außerhalb)
+assert len(TYPEN) <= 32
 PAL = {".": (76, 114, 49), ",": (83, 119, 51), "v": (75, 106, 49), "f": (58, 85, 38), "e": (139, 106, 68), "a": (112, 80, 48),
        "p": (146, 138, 124), "k": (156, 148, 134), "s": (198, 178, 128), "h": (96, 88, 76), "t": (78, 60, 44), "m": (92, 76, 52),
-       "w": (52, 92, 60), "~": (52, 92, 60), "o": (40, 52, 44), "d": (122, 86, 56)}
-KLASSE = {" ": 0, ".": 0, ",": 0, "v": 0, "f": 0, "j": 0, "e": 1, "s": 1, "h": 1, "t": 1, "m": 1, "d": 1, "a": 2, "p": 3, "k": 4, "w": 5, "~": 5, "o": 5}
+       "w": (52, 92, 60), "~": (52, 92, 60), "o": (40, 52, 44), "d": (122, 86, 56)}       # handabgestimmte Farben der Waldlande; sonst Farbe der Weltdaten
+def farbe_von(c):
+    if c in PAL: return PAL[c]
+    if c == " ": return PAL["."]
+    h = ARTEN[c]["farbe"].lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+GRAS_ARTEN = ".,vfjyT"
+KLASSE = {}
+for c in TYPEN:
+    if c == " ": KLASSE[c] = 0
+    elif c in GRAS_ARTEN: KLASSE[c] = 0
+    elif c == "a": KLASSE[c] = 2
+    elif c == "p": KLASSE[c] = 3
+    elif c == "k": KLASSE[c] = 4
+    elif ARTEN[c].get("wasser"): KLASSE[c] = 5
+    else: KLASSE[c] = 1
 LUT = np.zeros(256, np.uint8)
 for i, c in enumerate(TYPEN): LUT[ord(c)] = i
 
@@ -107,7 +122,7 @@ hc = np.round((hoehe + 16.0) * 100.0).astype(np.int64)
 assert hc.min() >= 0 and hc.max() < 65536, (hc.min(), hc.max())
 Image.fromarray(np.stack([hc >> 8, hc & 255, np.zeros_like(hc)], -1).astype(np.uint8), "RGB").save(os.path.join(AUS, "hoehe.bild"), format="PNG", optimize=True)
 json.dump({"x0": X0, "z0": Z0, "b": B, "h": H, "cx0": CX0, "cy0": CY0, "cw": CW, "ch": CH, "typen": TYPEN, "klasse": [KLASSE[c] for c in TYPEN],
-           "pal": [[round(PAL.get(c, PAL["."])[i] / 255, 4) for i in range(3)] for c in TYPEN],
+           "pal": [[round(farbe_von(c)[i] / 255, 4) for i in range(3)] for c in TYPEN],
            "chunks": [[cx - CX0, cy - CY0] for (cx, cy) in sorted(chunks)]}, open(os.path.join(AUS, "welt.json"), "w"), separators=(",", ":"))
 json.dump(dinge, open(os.path.join(AUS, "plaetze.json"), "w"), separators=(",", ":"))
 glb = {ty["id"]: ty["glb"] for ty in T if ty.get("glb")}

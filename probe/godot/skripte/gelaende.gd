@@ -11,8 +11,8 @@ render_mode diffuse_lambert, specular_disabled;
 uniform sampler2D typ : filter_nearest, repeat_disable;
 uniform sampler2D detail : filter_linear, repeat_enable;
 uniform vec4 bereich;        // x0, z0, Breite, Höhe (Felder = Meter)
-uniform vec3 pal[18];        // Grundfarbe je Art
-uniform float klasse[18];    // 0 Gras, 1 Erde, 2 Acker, 3 Pflaster, 4 Steinplatten, 5 Wasserboden
+uniform vec3 pal[32];        // Grundfarbe je Art
+uniform float klasse[32];    // 0 Gras, 1 Erde, 2 Acker, 3 Pflaster, 4 Steinplatten, 5 Wasserboden
 varying highp vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 
@@ -81,6 +81,7 @@ var hoehe_b: PackedByteArray    # Höhenbild (RGB8: Rot hoch, Grün tief)
 var splat_b: PackedByteArray    # Geländeart je Feld
 var geh_b: PackedByteArray      # 0 = begehbar
 var zeichen: String
+var nass_art := PackedByteArray()   # je Geländeart: 1 = Wasser
 
 ## Weltbilder einlesen (vor allem anderen aufrufen). u = daten/welt/welt.json
 func daten(u: Dictionary) -> void:
@@ -89,6 +90,9 @@ func daten(u: Dictionary) -> void:
 	x0 = float(u["x0"])
 	z0 = float(u["z0"])
 	zeichen = u["typen"]
+	nass_art.resize(zeichen.length())
+	for i in zeichen.length():
+		nass_art[i] = 1 if int(u["klasse"][i]) == 5 else 0
 	var hi := Image.new()
 	hi.load_png_from_buffer(FileAccess.get_file_as_bytes("res://daten/welt/hoehe.bild"))
 	hoehe_b = hi.get_data()
@@ -140,7 +144,7 @@ func material_bauen(u: Dictionary) -> void:
 	mat.set_shader_parameter("bereich", Vector4(x0, z0, float(b), float(h)))
 	var pal := PackedVector3Array()
 	var kl := PackedFloat32Array()
-	for i in 18:
+	for i in 32:
 		if i < (u["pal"] as Array).size():
 			var c: Array = u["pal"][i]
 			var col := Color(c[0], c[1], c[2])
@@ -187,5 +191,71 @@ func chunk_netz(ci: int, cj: int) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = am
 	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+func nass(fx: int, fz: int) -> bool:
+	if fx < 0 or fz < 0 or fx >= b or fz >= h:
+		return false
+	return nass_art[splat_b[fz * b + fx]] == 1
+
+## Wasserfläche eines Chunks wie welt3d.ts: je Wasserfeld zwei Dreiecke auf Höhe des höchsten Geländepunkts ringsum + 6 cm, Schaum am Ufer (Vertexfarbe)
+func wasser_chunk(ci: int, cj: int, mat_wasser: Material, mat_moor: Material) -> MeshInstance3D:
+	var gx0 := ci * C
+	var gz0 := cj * C
+	var teile := [{"p": PackedVector3Array(), "c": PackedColorArray()}, {"p": PackedVector3Array(), "c": PackedColorArray()}]
+	var wl_cache := {}
+	for lz in C:
+		for lx in C:
+			var fx := gx0 + lx
+			var fz := gz0 + lz
+			if not nass(fx, fz):
+				continue
+			var moor := zeichen[splat_b[fz * b + fx]] == "o"
+			var t: Dictionary = teile[1 if moor else 0]
+			var ecken := []
+			for e in [[0, 0], [1, 0], [0, 1], [1, 1]]:
+				var cx: int = fx + e[0]
+				var cz: int = fz + e[1]
+				var k := cz * (b + 1) + cx
+				if not wl_cache.has(k):
+					var m := -9.0
+					for dz in range(-1, 2):
+						for dx in range(-1, 2):
+							m = maxf(m, hoehe_punkt(cx + dx, cz + dz))
+					wl_cache[k] = m + 0.06
+				var f: float
+				if nass(cx - 1, cz - 1) and nass(cx, cz - 1) and nass(cx - 1, cz) and nass(cx, cz):
+					f = 0.9 if moor else 0.86
+				else:
+					f = 1.15 if moor else 1.32
+				ecken.append([Vector3(x0 + cx, wl_cache[k], z0 + cz), Color(f, f, f)])
+			# Ecken: 0 = (0,0), 1 = (1,0), 2 = (0,1), 3 = (1,1); im Uhrzeigersinn von oben (Godot)
+			for tri in [[0, 3, 2], [0, 1, 3]]:
+				for i in tri:
+					t["p"].append(ecken[i][0])
+					t["c"].append(ecken[i][1])
+	var am := ArrayMesh.new()
+	var mats: Array = []
+	for i in 2:
+		var t: Dictionary = teile[i]
+		if (t["p"] as PackedVector3Array).is_empty():
+			continue
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = t["p"]
+		arr[Mesh.ARRAY_COLOR] = t["c"]
+		var nor := PackedVector3Array()
+		nor.resize((t["p"] as PackedVector3Array).size())
+		nor.fill(Vector3.UP)
+		arr[Mesh.ARRAY_NORMAL] = nor
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		mats.append(mat_moor if i == 1 else mat_wasser)
+	if am.get_surface_count() == 0:
+		return null
+	for i in mats.size():
+		am.surface_set_material(i, mats[i])
+	var mi := MeshInstance3D.new()
+	mi.mesh = am
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mi

@@ -161,7 +161,7 @@ for tid, b_ in BIB.items():
         geo_map[b_["geo"]] = geo_neu(j["geos"][b_["geo"]])
     bib_neu[tid] = {"geo": geo_map[b_["geo"]], "mats": b_["mats"]}
 for (chunk, mat, cast), G in gruppen.items():
-    if chunk.startswith("ersetzt:") or mat == BODEN_MAT:   # alte Gebäude und das Gelände-Netz entfallen: Gebäude kommen aus den Bauplänen, das Gelände aus Höhenbild und Splatmap
+    if chunk.startswith("ersetzt:") or mat == BODEN_MAT or j["materials"][mat].get("water"):   # alte Gebäude und das Gelände-Netz entfallen: Gebäude kommen aus den Bauplänen, das Gelände aus Höhenbild und Splatmap
         continue
     gi = {"pos": push(np.concatenate(G["pos"]).astype(np.float32)), "nor": push(np.concatenate(G["nor"]).astype(np.float32)),
           "uv": push(np.concatenate(G["uv"]).astype(np.float32)), "col": push(np.concatenate(G["col"]).astype(np.float32)),
@@ -170,7 +170,7 @@ for (chunk, mat, cast), G in gruppen.items():
     neue_meshes.append({"name": chunk if chunk.startswith("ersetzt:") else "zusammen", "chunk": chunk, "geo": len(geos) - 1, "mats": [mat], "matrix": EINS, "cast": cast})
 j["geos"] = geos; j["meshes"] = neue_meshes; j["bib"] = bib_neu
 # Materialien und Texturen, die nach dem Entfernen von Gelände und alten Gebäuden nicht mehr vorkommen, entfallen (Dateien tex<i>.png werden gelöscht)
-benutzt = {m for e in neue_meshes for m in e["mats"]} | {m for b_ in bib_neu.values() for m in b_["mats"]}
+benutzt = {i for i, m in enumerate(j["materials"]) if m.get("water")} | {m for e in neue_meshes for m in e["mats"]} | {m for b_ in bib_neu.values() for m in b_["mats"]}
 tex_benutzt = set()
 for i, m in enumerate(j["materials"]):
     if i not in benutzt:
