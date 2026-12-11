@@ -82,6 +82,7 @@ var splat_b: PackedByteArray    # Geländeart je Feld
 var geh_b: PackedByteArray      # 0 = begehbar
 var wasser_b: PackedByteArray   # Wasserspiegel je Gitterpunkt (wie Höhenbild; 0 = kein Wasser)
 var zeichen: String
+var stege: Array = []          # begehbare Brücken: [x0, z0, x1, z1, Höhe]
 var nass_art := PackedByteArray()   # je Geländeart: 1 = Wasser
 
 ## Weltbilder einlesen (vor allem anderen aufrufen). u = daten/welt/welt.json
@@ -106,6 +107,7 @@ func daten(u: Dictionary) -> void:
 	var wi := Image.new()
 	wi.load_png_from_buffer(FileAccess.get_file_as_bytes("res://daten/welt/wasser.bild"))
 	wasser_b = wi.get_data()
+	stege = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/stege.json"))
 	typ_tex = ImageTexture.create_from_image(si)
 
 ## Höhe an einem Gitterpunkt (Zentimeter + 16 m)
@@ -263,3 +265,11 @@ func wasser_chunk(ci: int, cj: int, mat_wasser: Material, mat_moor: Material) ->
 	mi.mesh = am
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mi
+
+## Standhöhe: Gelände, auf einem Steg (Brücke, Wehr) die Höhe des Stegs
+func steh_hoehe(x: float, z: float) -> float:
+	var y := hoehe_bei(x, z)
+	for st in stege:
+		if x > st[0] and x < st[2] and z > st[1] and z < st[3]:
+			y = maxf(y, float(st[4]))
+	return y

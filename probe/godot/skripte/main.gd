@@ -110,7 +110,7 @@ func _npcs_bauen() -> void:
 	var w := _figur_bauen("stadtwache3d")
 	var wx := float(d["wache"]["x"])
 	var wz := float(d["wache"]["y"])
-	w["wurzel"].position = Vector3(wx, _h(wx, wz), wz)
+	w["wurzel"].position = Vector3(wx, gelaende_obj.steh_hoehe(wx, wz), wz)
 	w["wurzel"].rotation.y = -PI / 2.0 if bool(d["wache"]["links"]) else 0.0
 	add_child(w["wurzel"])
 	_anim(w, "ruhe")
@@ -123,7 +123,7 @@ func _npcs_bauen() -> void:
 		g["weg"] = []
 		g["pause"] = rng.randf_range(0.5, 4.0)
 		var start := _zufallsfeld(sp_["drinnen"])
-		g["wurzel"].position = Vector3(start.x, _h(start.x, start.z), start.z)
+		g["wurzel"].position = Vector3(start.x, gelaende_obj.steh_hoehe(start.x, start.z), start.z)
 		add_child(g["wurzel"])
 		_anim(g, "ruhe")
 		if g["ap"] != null:
@@ -177,7 +177,7 @@ func _npcs_bewegen(dt: float) -> void:
 			else:
 				var r := dd / l
 				w.position += r * minf(float(g["tempo"]) * dt, l)
-				w.position.y = _h(w.position.x, w.position.z)
+				w.position.y = gelaende_obj.steh_hoehe(w.position.x, w.position.z)
 				w.rotation.y = lerp_angle(w.rotation.y, atan2(r.x, r.z), minf(1.0, dt * 8.0))
 				_anim(g, "gehen")
 
@@ -342,7 +342,7 @@ func _ready() -> void:
 		if a.begins_with("dist="): dist = float(a.substr(5))
 		if a.begins_with("pitch="): pitch = float(a.substr(6))
 		if a.begins_with("yaw="): yaw = deg_to_rad(float(a.substr(4)))
-		if a.begins_with("held="): held["wurzel"].position = Vector3(float(a.substr(5).split(",")[0]), 0, float(a.substr(5).split(",")[1])); held["wurzel"].position.y = _h(held["wurzel"].position.x, held["wurzel"].position.z)
+		if a.begins_with("held="): held["wurzel"].position = Vector3(float(a.substr(5).split(",")[0]), 0, float(a.substr(5).split(",")[1])); held["wurzel"].position.y = gelaende_obj.steh_hoehe(held["wurzel"].position.x, held["wurzel"].position.z)
 		if a == "schatten": schatten_an = true; licht.shadow_enabled = true
 		if a == "ohneschatten": schatten_an = false; licht.shadow_enabled = false
 		if a.begins_with("sd="): licht.directional_shadow_max_distance = float(a.substr(3))
@@ -600,7 +600,7 @@ func _anim(fg: Dictionary, name: String) -> void:
 func _held_bauen() -> void:
 	held = _figur_bauen("held")
 	var st: Array = welt["start"]
-	held["wurzel"].position = Vector3(st[0], _h(st[0], st[1]), st[1])
+	held["wurzel"].position = Vector3(st[0], gelaende_obj.steh_hoehe(st[0], st[1]), st[1])
 	held["hat_ziel"] = false
 	add_child(held["wurzel"])
 	_anim(held, held["ruhe"])
@@ -664,7 +664,7 @@ func _gegner_bewegen(dt: float) -> void:
 					_anim(g, g["ruhe"])
 					continue
 				w.position += schritt
-				w.position.y = _h(w.position.x, w.position.z)
+				w.position.y = gelaende_obj.steh_hoehe(w.position.x, w.position.z)
 				w.rotation.y = lerp_angle(w.rotation.y, atan2(r.x, r.z), minf(1.0, dt * 8.0))
 		else:
 			g["pause"] -= dt
@@ -699,7 +699,7 @@ func _held_bewegen(dt: float) -> void:
 		else:
 			var r := d / l
 			w.position += r * minf(float(held["tempo"]) * dt, l)
-			w.position.y = _h(w.position.x, w.position.z)
+			w.position.y = gelaende_obj.steh_hoehe(w.position.x, w.position.z)
 			w.rotation.y = lerp_angle(w.rotation.y, atan2(r.x, r.z), minf(1.0, dt * 12.0))
 			_anim(held, held["lauf"])
 

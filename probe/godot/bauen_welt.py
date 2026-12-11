@@ -59,6 +59,16 @@ baum = {i for i, t in enumerate(T) if t["kategorie"] == "bewuchs" and any(k in t
 WALD = (6272 - 6400, 6592 - 6400, 6400 - 6400, 6752 - 6400)       # Waldlande (lokal): dort zeigt die Szene Bäume (30 %)
 dinge = []                                           # Gebäude, Kleinteile und Waldmark-Modelle mit eigenem glb
 from kleinteile_klar import BAU
+STEGE = {**{k: [-3.2, -2.7, 3.2, 0.1, 0.85] for k in ('dorf_bruecke_01', 'moor_bruecke_alt_01', 'moor_bruecke_alt_02', 'moor_bruecke_alt_03', 'moor_bruecke_morsch_01')}, 'dorf_bruecke_02': [-1.4, -5.2, 1.4, 0.1, 0.85], 'dorf_wehr_01': [-3.5, -1.6, 3.5, -0.1, 1.0]}   # wie natur.ts
+stege = []
+def drehe(dx, dy, dr):
+    d = ((int(dr) % 360) + 360) % 360
+    return (-dy, dx) if d == 90 else (-dx, -dy) if d == 180 else (dy, -dx) if d == 270 else (dx, dy)
+def boden_hoehe(wx, wz, gz, gx, cxx, cyy):
+    fx, fz = wx - X0, wz - Z0
+    xi, zi = int(np.floor(fx)), int(np.floor(fz)); ax, az = fx - xi, fz - zi
+    h00, h10, h01, h11 = hoehe[zi, xi], hoehe[zi, xi + 1], hoehe[zi + 1, xi], hoehe[zi + 1, xi + 1]
+    return float(h00 + (h10 - h00) * ax + (h01 - h00) * az) if ax + az < 1 else float(h11 + (h01 - h11) * (1 - ax) + (h10 - h11) * (1 - az))
 objekte = []; tnr = {}                               # Bäume, Felsen, Bauteile, Sonderorte … (Geometrie aus der Bibliothek oder glb)
 ANTEIL = 0.30                                        # Anteil der Bäume, die stehen bleiben
 WALDCH = {f'{a}_{b}' for a, b in json.load(open(os.path.join(HIER, 'daten', 'chunks.json')))}
@@ -83,7 +93,13 @@ for (cx, cy), d in chunks.items():
             dinge.append([ty["id"], round(t[1] - 6400, 3), round(t[2] - 6400, 3), t[3], dr, ty["kategorie"], ty.get("glb") or "", ty.get("massstab", 1)])
         elif ty["id"] not in PLAENE and "nebel" not in ty["id"] and not (("brunnen" in ty["id"] or "marktstand" in ty["id"]) and 0 <= x < 96 and 0 <= y < 64):   # Brunnen/Stände der Waldmark: eigene Modelle (props_klar)
             tid = tnr.setdefault(ty["id"], len(tnr))
-            objekte.append([tid, round(t[1] - 6400, 2), round(t[2] - 6400, 2), round(t[3], 3), dr, 1 if f"{cx}_{cy}" in WALDCH else 0])
+            ep = [tid, round(t[1] - 6400, 2), round(t[2] - 6400, 2), round(t[3], 3), dr, 1 if f"{cx}_{cy}" in WALDCH else 0]
+            if ty["id"] in STEGE:                                    # Brücken/Wehre: Höhe aus dem unveränderten Gelände; begehbarer Steg wie im Spiel
+                st = STEGE[ty["id"]]; gy0 = boden_hoehe(x, y, 0, 0, 0, 0)
+                a_, b_ = drehe(st[0], st[1], dr), drehe(st[2], st[3], dr)
+                ep.append(round(gy0, 3))
+                stege.append([round(x + min(a_[0], b_[0]), 2), round(y + min(a_[1], b_[1]), 2), round(x + max(a_[0], b_[0]), 2), round(y + max(a_[1], b_[1]), 2), round(gy0 + st[4], 3)])
+            objekte.append(ep)
 tnr_rev = {v: k for k, v in tnr.items()}
 # Kollision der gezeigten Objekte: Felder unter dem Kollisionskörper der Art (Kreis oder Rechteck, mit Maßstab) sperren – man soll durch Bäume, Felsen,
 # Bauteile und Kleinteile nicht hindurchlaufen (zusätzlich zum gebackenen Gehraster)
@@ -132,11 +148,17 @@ for _ in range(3): sm = box(sm, 1)                                          # we
 tiefe = np.clip(sm * 1.5, 0, 1) * 0.65                                      # Betttiefe in Metern
 orig = hoehe.copy()
 hoehe -= tiefe
-uf = orig.copy()
-for dz in (-1, 0, 1):
-    for dx in (-1, 0, 1):
-        uf = np.maximum(uf, np.roll(np.roll(orig, dz, 0), dx, 1))
-spiegel = np.where(v > 0, uf - 0.14, 0).astype(np.float32)                   # Wasserspiegel nur an Punkten mit Wasserfeldern
+# Uferhöhe: höchste Geländehöhe ohne Wasser im Umkreis von 5 Feldern (grobes Maximum), dann weich und 30 cm tiefer als das Ufer
+ufer = np.where(v > 0, -99.0, orig).astype(np.float32)
+mx = ufer.copy()
+for d in range(-5, 6):
+    mx = np.maximum(mx, np.roll(ufer, d, 0))
+m2 = mx.copy()
+for d in range(-5, 6):
+    m2 = np.maximum(m2, np.roll(mx, d, 1))
+m2 = np.where(m2 < -50, orig, m2)                                           # weit vom Ufer (Meer): eigene Höhe
+for _ in range(3): m2 = box(m2, 2)
+spiegel = np.where(v > 0, m2 - 0.30, 0).astype(np.float32)                  # Wasserspiegel nur an Punkten mit Wasserfeldern
 sc = np.round((spiegel + 16.0) * 100.0).astype(np.int64); sc[v <= 0] = 0
 Image.fromarray(np.stack([sc >> 8, sc & 255, np.zeros_like(sc)], -1).astype(np.uint8), "RGB").save(os.path.join(AUS, "wasser.bild"), format="PNG", optimize=True)
 print("Gewässerbetten gesenkt; tiefster Punkt", round(float(hoehe.min()), 2), "m")
@@ -153,7 +175,8 @@ json.dump(dinge, open(os.path.join(AUS, "plaetze.json"), "w"), separators=(",", 
 glb = {ty["id"]: ty["glb"] for ty in T if ty.get("glb")}
 json.dump({"typen": list(tnr), "glb": {k: glb.get(k, "") for k in tnr}, "massstab": {k: next(ty.get("massstab", 1) for ty in T if ty["id"] == k) for k in tnr},
            "kat": {k: next(ty["kategorie"] for ty in T if ty["id"] == k) for k in tnr}, "plaetze": objekte}, open(os.path.join(AUS, "objekte.json"), "w"), separators=(",", ":"))
-print(len(objekte), "Objekt-Plätze,", len(tnr), "Typen")
+json.dump(stege, open(os.path.join(AUS, "stege.json"), "w"), separators=(",", ":"))
+print(len(stege), "Stege;", len(objekte), "Objekt-Plätze,", len(tnr), "Typen")
 for f in ("splat.bild", "geh.bild", "hoehe.bild", "welt.json", "plaetze.json", "objekte.json"):
     print(f, round(os.path.getsize(os.path.join(AUS, f)) / 1e6, 2), "MB")
 print(len(dinge), "Plätze (Gebäude/Kleinteile/glb)")

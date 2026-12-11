@@ -267,7 +267,7 @@ func _objekte_bauen(k: Vector2i, wurzel: Node3D) -> void:
 		ry -= deg_to_rad(dr)
 		var mesh: Mesh = szene.bib_mesh(typ)
 		if mesh != null:
-			var hy: float = haupt._h(x, z) - (0.1 if baum else 0.0)
+			var hy: float = (float(p[6]) if p.size() > 6 else haupt._h(x, z)) - (0.1 if baum else 0.0)
 			if not gruppen.has(typ):
 				gruppen[typ] = []
 			gruppen[typ].append(Transform3D(Basis(Vector3.UP, ry).scaled(Vector3.ONE * sk), Vector3(x, hy, z)))
@@ -280,7 +280,7 @@ func _objekte_bauen(k: Vector2i, wurzel: Node3D) -> void:
 			var gk := "glb:" + pfad
 			if not gruppen.has(gk):
 				gruppen[gk] = []
-			gruppen[gk].append(Transform3D(Basis(Vector3.UP, ry).scaled(Vector3.ONE * s2), Vector3(x, haupt._h(x, z) - float(v["unten"]) * s2, z)))
+			gruppen[gk].append(Transform3D(Basis(Vector3.UP, ry).scaled(Vector3.ONE * s2), Vector3(x, (float(p[6]) if p.size() > 6 else haupt._h(x, z)) - float(v["unten"]) * s2, z)))
 	for gk in gruppen:
 		if String(gk).begins_with("glb:"):
 			for t in _glb_vorlage(String(gk).substr(4))["teile"]:
