@@ -392,6 +392,27 @@ func hingehen(stand: Vector2, tun: Callable) -> void:
 	_pos_melden(true)
 	tun.call()
 
+# ───── Boden: aufheben (inventar.ts bodenAufheben: nur was man sieht und auf dessen Feld man steht) ─────
+## ids: Kennungen aus Spielzustand.boden (mehrere = „Alles aufheben“); stand: Feld zum Hinlaufen (INF = gleich).
+## Fehlertexte des Servers („Dein Rucksack ist voll.“, „Stell dich auf das Feld …“) kommen als Systemzeile in den Chat.
+func aufheben(ids: Array, stand := Vector2.INF) -> void:
+	var liste: Array = ids.map(func(x): return int(x)).slice(0, 50)
+	if liste.is_empty():
+		return
+	hingehen(stand, func():
+		var p: Vector2 = Spielzustand.held.get("pos", Vector2.ZERO)
+		var m := {"t": "aufheben", "x": snappedf(p.x + URSPRUNG, 0.01), "y": snappedf(p.y + URSPRUNG, 0.01)}
+		if liste.size() == 1: m["id"] = liste[0]
+		else: m["ids"] = liste
+		_senden(m))
+
+func _boden(liste: Array) -> void:
+	var d := {}
+	for b in liste:
+		if b is Dictionary and b.has("i"):
+			d[int(b.i)] = {"g": String(b.get("g", "")), "n": int(b.get("n", 1)), "pos": Vector2(float(b.get("x", 0)) - URSPRUNG, float(b.get("y", 0)) - URSPRUNG), "haufen": b.has("h") and b.h != null}
+	Spielzustand.boden_setzen(d)
+
 # ───── Laden (shared/laeden.ts; Nähe zum Händler prüft der Server: KAUF_WEIT) ─────
 func laden_kaufen(laden_id: String, gegenstand_id: String) -> void:
 	_pos_melden(true)
@@ -755,6 +776,8 @@ func _nachricht(roh: String) -> void:
 			_inventar(m.get("inv", {}) if m.get("inv") is Dictionary else {})
 		"handel":
 			_handel_nachricht(m)
+		"boden":
+			_boden(m.get("liste", []) if m.get("liste") is Array else [])
 		"freunde":
 			_freund_status = m.get("liste", []) if m.get("liste") is Array else []
 			_freunde_melden()

@@ -30,6 +30,8 @@ signal quests_geaendert()
 signal handel_geaendert()
 ## Freunde: Liste, Anfragen oder Online-Stand geändert
 signal freunde_geaendert()
+## Gegenstände am Boden (fallen gelassen, Beute, Todeshaufen) – boden wurde komplett ersetzt
+signal boden_geaendert()
 ## Tipp auf eine Werkstatt (Feuer, Herd, Werkbank …): das HUD zeigt das Rezeptfenster; stand = Standplatz für Netz.herstellen
 signal werkstatt_gewaehlt(station: String, name: String, stand: Vector2)
 
@@ -85,6 +87,8 @@ var freunde: Array = []
 var freunde_anfragen: Array = []
 var freunde_gesendet: Array = []
 var freunde_geladen := false
+## Gegenstände am Boden: id (int) -> {g, n, pos: Vector2 (Godot-Felder), haufen: bool (Todeshaufen)}; Netz ersetzt es bei jeder Server-Nachricht „boden“
+var boden: Dictionary = {}
 ## letzte Systemmeldung: {text, art}
 var meldung: Dictionary = {}
 
@@ -149,6 +153,10 @@ func dialog_setzen(m: Dictionary) -> void:
 	dialog = {} if m.get("ende", false) else m
 	dialog_neu.emit(m)
 
+func boden_setzen(b: Dictionary) -> void:
+	boden = b
+	boden_geaendert.emit()
+
 func handel_setzen(h: Dictionary) -> void:
 	handel = h
 	handel_geaendert.emit()
@@ -181,6 +189,7 @@ func zuruecksetzen() -> void:
 	freunde_anfragen = []
 	freunde_gesendet = []
 	freunde_geladen = false
+	boden = {}
 	held = {}
 	helden = []
 	spieler.clear()
