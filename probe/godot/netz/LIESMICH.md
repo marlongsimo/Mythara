@@ -53,8 +53,7 @@ Freunde: `Spielzustand.freunde/freunde_anfragen/freunde_gesendet/freunde_geladen
 Neue Figuren setzt der Server während der Ankerholm-Quest immer ans Feuer (welt.ts #190). **Fester Ablauftest** vor jeder Fertig-Meldung: `res://netz/test/ablauf_test.tscn`.
 **Geschosse, Wirkungen, Todeshaufen, Überfahrt:** `Spielzustand.geschosse` = `{id: {art, pos}}` (jedes Zustandspaket, `geschosse_geaendert`);
 `Spielzustand.wirkungen` = `[{id, name, text, symbol, werte, bis (ms)}]` (`wirkungen_geaendert`, Daten `netz/wirkungen.json`); `Spielzustand.todeshaufen` =
-`{id: {pos, region, offen_ab, bis, n}}` (`todeshaufen_geaendert`); `Spielzustand.quests_roh` (Stände unverändert); `Spielzustand.ueberfahrt` = `{art, id, von, nach, ziel, dauer, bis}`
-(`ueberfahrt_geaendert`), `Spielzustand.schiff` = `{hafen, kapitaen, neu, ziele: [{nach, name, preis}]}` (`schiff_geaendert`); `Netz.faehre_fahren(id, stand)`, `Netz.schiff_fragen(tat, nach)`.
+`{id: {pos, region, offen_ab, bis, n}}` (`todeshaufen_geaendert`); `Spielzustand.quests_roh` (Stände unverändert). Fähre/Schiff nur über `reise_ereignis` (siehe oben).
 Kampfstufe des eigenen Helden: `held.level` (aus ich.stufe der Kampfwelt).
 **Mitspieler:** `spieler[id].aussehen` = `{g, frisur, bart, haar, haut}`, `spieler[id].waffe` = Startwaffe (schwert/bogen/stab), `level`, `ausruestung` = `{platz: gegenstand_id}` aus „ang“ der Namensliste ({} = Grundausrüstung zur Waffe).
 Startargumente zum Testen: `--server=`, `--bei=x,y` (Eintrittsstelle), `--puffer=`, `--jitter=`.

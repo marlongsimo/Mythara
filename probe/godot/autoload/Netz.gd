@@ -428,15 +428,6 @@ func reisen() -> Dictionary:
 func faehre(id: String, stand := Vector2.INF) -> void:
 	hingehen(stand, func(): _senden({"t": "faehre", "id": id}))
 
-## Namen wie von der Lead gewünscht
-func faehre_fahren(id: String, stand := Vector2.INF) -> void:
-	faehre(id, stand)
-
-## tat: "ziele" (am Kapitän) | "fahren" (nach: Hafen-id)
-func schiff_fragen(tat: String, nach := "") -> void:
-	if tat == "fahren": schiff_fahren(nach)
-	else: schiff_ziele()
-
 ## Schiff: am Kapitän die Ziele erfragen (reise_ereignis tat „ziele“: ziele [{id, name, preis}], neu = Hafen eben entdeckt)
 func schiff_ziele(stand := Vector2.INF) -> void:
 	hingehen(stand, func(): _senden({"t": "schiff", "tat": "ziele"}))
@@ -455,8 +446,6 @@ func _ueberfahrt(art: String, m: Dictionary, dauer: float) -> void:
 	_versetzen(float(m.x), float(m.y))
 	var an := e.duplicate()
 	an["tat"] = "an"
-	Spielzustand.ueberfahrt = {}
-	Spielzustand.ueberfahrt_geaendert.emit()
 	Spielzustand.reise_melden(an)
 
 # ───── Laden (shared/laeden.ts; Nähe zum Händler prüft der Server: KAUF_WEIT) ─────
@@ -898,9 +887,6 @@ func _nachricht(roh: String) -> void:
 			_freunde_melden()
 		"faehre":
 			if m.get("ok", false) and m.has("x"):
-				Spielzustand.ueberfahrt = {"art": "faehre", "id": String(m.get("id", "")), "von": m.get("von", ""), "nach": m.get("nach", ""),
-					"ziel": Vector2(float(m.x) - URSPRUNG, float(m.y) - URSPRUNG), "dauer": float(m.get("dauer", 3)), "bis": Time.get_ticks_msec() + int(float(m.get("dauer", 3)) * 1000.0)}
-				Spielzustand.ueberfahrt_geaendert.emit()
 				_ueberfahrt("faehre", m, float(m.get("dauer", 3)))
 			else:
 				_system(String(m.get("text", "Hier legt keine Fähre an.")))
@@ -911,16 +897,8 @@ func _nachricht(roh: String) -> void:
 				Spielzustand.reise_melden({"art": "schiff", "tat": "nein", "text": m.get("text", "")})
 			elif m.get("tat") == "ziele":
 				var e: Dictionary = m.duplicate(); e["art"] = "schiff"
-				Spielzustand.schiff = {"hafen": String(m.get("von", "")), "kapitaen": String(m.get("kapitaen", "")), "neu": bool(m.get("neu", false)),
-					"ziele": (m.get("ziele", []) as Array).map(func(x): return {"nach": String(x.get("id", "")), "name": String(x.get("name", "")), "preis": int(x.get("preis", 0))})}
-				Spielzustand.schiff_geaendert.emit()
 				Spielzustand.reise_melden(e)
 			elif m.get("tat") == "fahren":
-				Spielzustand.schiff = {}
-				Spielzustand.schiff_geaendert.emit()
-				Spielzustand.ueberfahrt = {"art": "schiff", "id": String(m.get("nach", "")), "von": m.get("von", ""), "nach": m.get("nach", ""),
-					"ziel": Vector2(float(m.x) - URSPRUNG, float(m.y) - URSPRUNG), "dauer": 3.0, "bis": Time.get_ticks_msec() + 3000}
-				Spielzustand.ueberfahrt_geaendert.emit()
 				_system("Überfahrt nach %s für %d Splitter. | Passage to %s for %d shards." % [m.get("name", ""), int(m.get("preis", 0)), m.get("name", ""), int(m.get("preis", 0))])
 				_ueberfahrt("schiff", m, 3.0)
 		"wegstein":
