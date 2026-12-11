@@ -21,6 +21,7 @@ var _meldung: Label
 var _meldung_zeit := 0.0
 var _fenster: LederFenster
 var _offen := ""
+var _sprint_ring: Panel
 var _handel_anfragen: Array = []   # [{von, bis}] offene Handelsanfragen (im Chat angezeigt, 30 s)
 var _geplant := false
 var _letzte := Vector2.ZERO
@@ -332,6 +333,22 @@ func _bau_leiste() -> void:
 			b.tooltip_text = Tx.t(e[1])
 			b.pressed.connect(_menue.bind(e[0]))
 			add_child(b)
+			if e[0] == "sprint":
+				# Goldring, solange der Held rennt (Spielzustand.held.rennt)
+				_sprint_ring = Panel.new()
+				var rs := StyleBoxFlat.new()
+				rs.bg_color = Color(0, 0, 0, 0)
+				rs.border_color = Color("ffd36a")
+				rs.set_border_width_all(3)
+				rs.set_corner_radius_all(30)
+				rs.shadow_color = Color(1, 0.82, 0.4, 0.55)
+				rs.shadow_size = 6
+				_sprint_ring.add_theme_stylebox_override("panel", rs)
+				_sprint_ring.size = Vector2(58, 58)
+				_sprint_ring.position = Vector2(cx, cy) - _sprint_ring.size * 0.5
+				_sprint_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				_sprint_ring.visible = bool(Spielzustand.held.get("rennt", false))
+				add_child(_sprint_ring)
 
 func _kampfart_pruefen() -> void:
 	if _kampfart_anzeige == null:
@@ -351,6 +368,8 @@ func _held() -> void:
 	_lp = float(h.get("lp", 0))
 	_ap_max = maxf(1.0, float(h.get("ausdauer_max", 1)))
 	_ap = float(h.get("ausdauer", _ap_max))
+	if _sprint_ring and is_instance_valid(_sprint_ring):
+		_sprint_ring.visible = bool(h.get("rennt", false))
 	if _balken:
 		_balken.queue_redraw()
 
@@ -409,6 +428,9 @@ func _process(dt: float) -> void:
 const FENSTER_DATEI := {"rucksack": "inventar", "stil": "stil", "karte": "karte", "quests": "quests", "teleport": "teleport", "ausruestung": "ausruestung", "spieler": "spieler", "skills": "skills", "einstellungen": "einstellungen"}
 
 func _menue(was: String) -> void:
+	if was == "sprint":   # Rennen an/aus (Laufenergie): kein Fenster
+		Netz.rennen(not bool(Spielzustand.held.get("rennt", false)))
+		return
 	fenster_oeffnen(FENSTER_DATEI.get(was, was), was)
 
 ## Öffnet (oder schließt, wenn schon offen) das Fenster hud/fenster_<datei>.gd. `schluessel` unterscheidet Fenster desselben Skripts.
