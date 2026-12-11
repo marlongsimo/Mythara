@@ -129,10 +129,9 @@ func tipp(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> boo
 	for i in kapitaen_da:
 		var sp2 := kamera.unproject_position((kapitaen_da[i]["wurzel"] as Node3D).position + Vector3(0, 1.0, 0))
 		if sp2.distance_to(bild) < 60.0:
-			if Netz.has_method("schiff_fragen"):
+			if Netz.has_method("schiff_ziele"):
 				var k: Dictionary = schiffe["haefen"][i]["kapitaen"]
-				var st := _stand(Vector2(k["x"], k["z"]), held, 2.4)
-				Netz.hingehen(st, func(): Netz.schiff_fragen("ziele"))
+				Netz.schiff_ziele(_stand(Vector2(k["x"], k["z"]), held, 2.4))   # Netz läuft hin und fragt die Ziele (reise_ereignis)
 			else:
 				_chat("Die Überfahrt ist in dieser Fassung noch nicht verfügbar. | Crossing is not available in this version yet.")
 			return true
@@ -143,14 +142,12 @@ func tipp(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> boo
 			if Vector2(a["x"] - p.x, a["z"] - p.z).length() < 1.8:
 				var ziel_name := String(f["b" if seite == "a" else "a"]["name"])
 				_chat("Übersetzen zum %s … | Crossing to the %s …" % [ziel_name, ziel_name])
-				if Netz.has_method("faehre_fahren"):
-					var fid := String(f["id"])
-					var st2 := _stand(Vector2(a["x"], a["z"]), held, 2.4)
-					Netz.hingehen(st2, func(): Netz.faehre_fahren(fid))
+				if Netz.has_method("faehre"):
+					Netz.faehre(String(f["id"]), _stand(Vector2(a["x"], a["z"]), held, 2.4))
 				return true
 	# Bankschalter am Boden
 	for s in bank["schalter"]:
-		if Vector2(s["x"] - p.x, s["z"] - p.z).length() < 1.6:
+		if Vector2(s["x"] - p.x, s["z"] - p.z).length() < 0.9:   # steuerung.md: direkter Treffer (0,6 Felder), Handy-Toleranz 0,9
 			_bank_oeffnen(Vector2(s["x"], s["z"]), held)
 			return true
 	# Schilder, Wegweiser, Steine, Eingänge: Text im Chat

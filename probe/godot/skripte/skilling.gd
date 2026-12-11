@@ -313,6 +313,7 @@ func antippen(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> bool:
 		Netz.sammeln_moment()
 		return true
 	Netz.sammeln(beruf, String(o[7]), _stand(o, Vector2(held_pos.x, held_pos.z)))
+	Spielzustand.tat_zeigen(_tun_text(o))
 	Spielzustand.sammel_ziel = {"text": _tun_text(o), "id": String(o[7]), "beruf": beruf, "name": String(o[9]) if o.size() > 9 else "", "pos": Vector2(o[2], o[3])}
 	return true
 
@@ -381,6 +382,7 @@ func werkstatt_antippen(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> b
 	if stand == Vector2.INF:
 		Spielzustand.melden("Hier kommst du nicht an die Werkstatt heran. | You cannot reach the workstation here.", "info")
 		return true
+	Spielzustand.tat_zeigen("%s benutzen" % String(best.get("name", best["station"])))
 	Spielzustand.werkstatt_gewaehlt.emit(String(best["station"]), String(best.get("name", best["station"])), stand)
 	return true
 

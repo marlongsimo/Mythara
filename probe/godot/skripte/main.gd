@@ -911,6 +911,7 @@ func _npc_antippen(pos: Vector2) -> bool:
 	if best == "":
 		return false
 	var e: Dictionary = Spielzustand.npcs[best]
+	Spielzustand.tat_zeigen("Mit %s sprechen" % String(e.get("name", "")).replace("Wachtmann ", "").replace("Wachtfrau ", ""))
 	var stand := _npc_stand(Vector2(e["pos"]), Vector2(held["wurzel"].position.x, held["wurzel"].position.z))
 	if String(e.get("laden", "")) != "":
 		var lid: String = e["laden"]
