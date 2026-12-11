@@ -962,6 +962,8 @@ func _ziel_setzen(pos: Vector2) -> void:
 					bd = sp.distance_to(pos)
 					bester = String(n)
 		if bester != "":
+			if hud_node != null and hud_node.has_method("gegner_aktion"):
+				hud_node.gegner_aktion(int(bester.substr(7)), "Angriff")   # Pille oben: „Angriff: Wolf“ + Lvl in Gefahrenfarbe
 			Netz.angreifen(int(bester.substr(7)))
 			return
 		# Tipp auf eine Skilling-Stelle (Baum, Erz, Kraut, Fangstelle …)
