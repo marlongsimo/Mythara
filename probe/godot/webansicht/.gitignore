@@ -1,0 +1,5 @@
+web.zip
+bin/*
+!bin/.gitkeep
+godot-cpp/
+web/

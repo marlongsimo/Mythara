@@ -10,6 +10,9 @@ var gel
 var bank := {"bankiers": [], "schalter": []}
 var interaktionen: Array = []
 var bankier_da := {}   # Index -> Figur
+var schiffe := {"haefen": [], "faehren": []}
+var kapitaen_da := {}  # Index -> Figur
+var schiff_da := {}    # Index -> Node3D
 var _zeit := 0.0
 
 func starten(h: Node) -> void:
@@ -20,6 +23,10 @@ func starten(h: Node) -> void:
 		bank = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/bank.json"))
 	if FileAccess.file_exists("res://daten/welt/interaktionen.json"):
 		interaktionen = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/interaktionen.json"))
+	if FileAccess.file_exists("res://daten/welt/schiffe.json"):
+		schiffe = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/schiffe.json"))
+	if not haupt.FIG.has("npc_kapitaen") and ResourceLoader.exists("res://modelle/figuren/npc_kapitaen.glb"):
+		haupt.FIG["npc_kapitaen"] = {"pfad": "res://modelle/figuren/npc_kapitaen.glb", "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"}
 	for b in bank["bankiers"]:
 		var art := String(b["modell"])
 		if not haupt.FIG.has(art) and ResourceLoader.exists("res://modelle/figuren/%s.glb" % art):
@@ -30,6 +37,7 @@ func aktualisieren(pos: Vector3, dt: float) -> void:
 	if _zeit < 0.5:
 		return
 	_zeit = 0.0
+	_haefen_sync(pos)
 	var liste: Array = bank["bankiers"]
 	for i in liste.size():
 		var b: Dictionary = liste[i]
@@ -46,6 +54,40 @@ func aktualisieren(pos: Vector3, dt: float) -> void:
 		elif d > HALTEN and bankier_da.has(i):
 			(bankier_da[i]["wurzel"] as Node).queue_free()
 			bankier_da.erase(i)
+
+func _haefen_sync(pos: Vector3) -> void:
+	var liste: Array = schiffe["haefen"]
+	for i in liste.size():
+		var h: Dictionary = liste[i]
+		var k: Dictionary = h["kapitaen"]
+		var d := Vector2(float(k["x"]) - pos.x, float(k["z"]) - pos.z).length()
+		if d < RADIUS and not kapitaen_da.has(i) and haupt.FIG.has("npc_kapitaen"):
+			var fg: Dictionary = haupt._figur_bauen("npc_kapitaen")
+			var w: Node3D = fg["wurzel"]
+			add_child(w)
+			w.position = Vector3(k["x"], gel.steh_hoehe(k["x"], k["z"]), k["z"])
+			var bl: Array = k["blick"]
+			w.rotation.y = atan2(float(bl[0]), float(bl[1]))
+			haupt._anim(fg, "ruhe")
+			kapitaen_da[i] = fg
+		elif d > HALTEN and kapitaen_da.has(i):
+			(kapitaen_da[i]["wurzel"] as Node).queue_free()
+			kapitaen_da.erase(i)
+		var sc: Dictionary = h["schiff"]
+		var ds := Vector2(float(sc["x"]) - pos.x, float(sc["z"]) - pos.z).length()
+		if ds < RADIUS + 20.0 and not schiff_da.has(i) and ResourceLoader.exists("res://modelle/skilling/segelschiff.glb"):
+			var ps = load("res://modelle/skilling/segelschiff.glb")
+			if ps is PackedScene:
+				var sn: Node3D = (ps as PackedScene).instantiate()
+				add_child(sn)
+				var wy: float = gel.wasser_punkt(int(floor(float(sc["x"]) - gel.x0)), int(floor(float(sc["z"]) - gel.z0)))
+				sn.position = Vector3(sc["x"], wy, sc["z"])
+				var r := float(sc["dreh"]) * PI / 180.0
+				sn.rotation.y = atan2(sin(r), -cos(r))   # Bug-Richtung wie schiffe3d.ts kurs()
+				schiff_da[i] = sn
+		elif ds > HALTEN + 40.0 and schiff_da.has(i):
+			(schiff_da[i] as Node).queue_free()
+			schiff_da.erase(i)
 
 func _frei(x: float, z: float) -> bool:
 	return not gel.gesperrt(int(floor(x - gel.x0)), int(floor(z - gel.z0)))
@@ -83,6 +125,29 @@ func tipp(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> boo
 			var b: Dictionary = bank["bankiers"][i]
 			_bank_oeffnen(Vector2(b["x"], b["z"]), held)
 			return true
+	# Kapitän im Bild: hingehen und nach den Zielen fragen (Antwort kommt als Gespräch)
+	for i in kapitaen_da:
+		var sp2 := kamera.unproject_position((kapitaen_da[i]["wurzel"] as Node3D).position + Vector3(0, 1.0, 0))
+		if sp2.distance_to(bild) < 60.0:
+			if Netz.has_method("schiff_fragen"):
+				var k: Dictionary = schiffe["haefen"][i]["kapitaen"]
+				var st := _stand(Vector2(k["x"], k["z"]), held, 2.4)
+				Netz.hingehen(st, func(): Netz.schiff_fragen("ziele"))
+			else:
+				_chat("Die Überfahrt ist in dieser Fassung noch nicht verfügbar. | Crossing is not available in this version yet.")
+			return true
+	# Fähre am Anleger
+	for f in schiffe["faehren"]:
+		for seite in ["a", "b"]:
+			var a: Dictionary = f[seite]
+			if Vector2(a["x"] - p.x, a["z"] - p.z).length() < 1.8:
+				var ziel_name := String(f["b" if seite == "a" else "a"]["name"])
+				_chat("Übersetzen zum %s … | Crossing to the %s …" % [ziel_name, ziel_name])
+				if Netz.has_method("faehre_fahren"):
+					var fid := String(f["id"])
+					var st2 := _stand(Vector2(a["x"], a["z"]), held, 2.4)
+					Netz.hingehen(st2, func(): Netz.faehre_fahren(fid))
+				return true
 	# Bankschalter am Boden
 	for s in bank["schalter"]:
 		if Vector2(s["x"] - p.x, s["z"] - p.z).length() < 1.6:
