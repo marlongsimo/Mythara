@@ -29,7 +29,13 @@ func _ready() -> void:
 	if Spielzustand.verbindung != "angemeldet":
 		_ende(1); return
 	print("konto: ", Spielzustand.konto)
-	Netz.beitreten()
+	var h = Spielzustand.get("helden")
+	print("helden: ", h)
+	if h is Array and h.is_empty():
+		print("lege Helden an")
+		Netz.held_erstellen({"aussehen": {"g": "mann", "frisur": "undercut", "bart": "ohne", "haar": "dunkelbraun", "haut": "mittel"}, "waffe": "schwert"})
+	else:
+		Netz.beitreten()
 
 func _process(dt: float) -> void:
 	if _fertig:

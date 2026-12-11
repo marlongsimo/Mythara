@@ -79,9 +79,13 @@ func registrieren(email: String, passwort: String) -> void:
 		Spielzustand.verbindung = "angemeldet"
 
 func abmelden() -> void:
+	Konto.abmelden()   # trennt auch die Verbindung (Konto ruft _abgemeldet)
+
+## von Konto.abmelden: Verbindung zu, Zustand leer
+func _abgemeldet() -> void:
 	_trennen(1000, "abmelden")
 	Spielzustand.zuruecksetzen()
-	Konto.abmelden()
+	_helden_setzen([])
 	Spielzustand.verbindung = "getrennt"
 
 ## Passwort zur Bestätigung wie im Web (willkommen.html)
@@ -92,14 +96,38 @@ func konto_loeschen(passwort := "") -> void:
 		Spielzustand.zuruecksetzen()
 		Spielzustand.verbindung = "getrennt"
 
-## Der Held ist je Konto einer (Server: rpg_held); bis die Figurenwahl steht, gilt die Grundfigur des Satzes
-func held_waehlen(id) -> void:
-	_wunsch_held = String(id)
+## Je Konto gibt es genau einen Helden (Server: rpg_held, Migration 040). Spielzustand.helden: [] = noch keiner → Figurenerstellung,
+## sonst [{id, name, level, aussehen: {g, frisur, bart, haar, haut}, waffe}]. Der Server nimmt Aussehen und Startwaffe beim Betreten aus dem Konto.
+func held_waehlen(_id) -> void:
+	pass
 
-func held_erstellen(_daten: Dictionary) -> void:
-	push_warning("Netz.held_erstellen: folgt mit der Figurenwahl (Meilenstein 1b)")
+## Helden des Kontos laden (nach dem Anmelden automatisch)
+func helden_laden() -> void:
+	var h = await Konto._rpc("rpg_held_lesen", {})
+	if h is Dictionary and h.get("aussehen") is Dictionary and h.has("waffe"):
+		var k = Spielzustand.konto if Spielzustand.konto is Dictionary else {}
+		_helden_setzen([{"id": k.get("id", ""), "name": k.get("name", ""), "level": int(h.get("level", h.get("stufe", 1))), "aussehen": h.aussehen, "waffe": String(h.waffe),
+			"klasse": {"schwert": "schildwaechter", "bogen": "kopfgeldjaeger", "stab": "elementarist"}.get(String(h.waffe), "schildwaechter")}])
+	else:
+		_helden_setzen([])
+
+## Neuen Helden anlegen: {aussehen: {g, frisur, bart, haar, haut}, waffe: "schwert"|"bogen"|"stab"} – wie der Heldeneditor (rpg_held_speichern), danach in die Welt
+func held_erstellen(daten: Dictionary) -> void:
+	var r = await Konto._rpc("rpg_held_speichern", {"p_aussehen": daten.get("aussehen", {}), "p_waffe": String(daten.get("waffe", "schwert"))})
+	if r is Dictionary and r.has("message"):
+		Spielzustand.melden(String(r.message), "fehler"); return
+	await helden_laden()
+	if Spielzustand.get("helden") is Array and not Spielzustand.get("helden").is_empty():
+		beitreten()
+	else:
+		Spielzustand.melden("Der Held konnte nicht gespeichert werden. | The hero could not be saved.", "fehler")
+
+func _helden_setzen(a: Array) -> void:
+	Spielzustand.helden_setzen(a)
 
 func beitreten() -> void:
+	if not Spielzustand.helden.is_empty():
+		_wunsch_held = String(Spielzustand.helden[0].get("klasse", _wunsch_held))   # Satz aus der Startwaffe (shared/aussehen.ts STARTWAFFEN)
 	if _ws != null:
 		return
 	var t := await Konto.token()
