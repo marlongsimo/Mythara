@@ -69,13 +69,32 @@ func _draw() -> void:
 	for id in Spielzustand.gegner:
 		var g: Dictionary = Spielzustand.gegner[id]
 		var lp := float(g.get("lp", 0)); var mx := float(g.get("lp_max", 0))
-		if mx <= 0.0 or lp <= 0.0 or (lp >= mx and str(id) != feind_ziel):
-			continue    # volle Leiste nur beim Ziel
+		if g.get("tot", false) or (mx > 0.0 and lp <= 0.0):
+			continue
 		var f := _figur(id)
 		if f == null:
 			continue
 		var p = _punkt(f, kam)
-		if p != null:
+		if p == null:
+			continue
+		var art := str(g.get("art", ""))
+		var info := Gefahr.lv(art, g)
+		# Name · Lv N (Lv in Gefahrenfarbe: grün leicht · gelb machbar · orange gefährlich · rot tödlich)
+		var nm := Gefahr.anzeigename(art, g)
+		var fn := Stil.schrift_fett()
+		var lvt := ""
+		if int(info["stufe"]) > 0:
+			lvt = "Lv %d" % int(info["stufe"])
+		var w1: float = fn.get_string_size(nm + (" · " if lvt != "" else ""), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+		var w2: float = fn.get_string_size(lvt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+		var y_text := -26.0 if (mx > 0.0 and (lp < mx or str(id) == feind_ziel)) else -14.0
+		var x0: float = p.x - (w1 + w2) * 0.5
+		draw_string_outline(fn, Vector2(x0, p.y + y_text), nm + (" · " if lvt != "" else ""), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0, 0, 0, 0.9))
+		draw_string(fn, Vector2(x0, p.y + y_text), nm + (" · " if lvt != "" else ""), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Stil.TEXT)
+		if lvt != "":
+			draw_string_outline(fn, Vector2(x0 + w1, p.y + y_text), lvt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0, 0, 0, 0.9))
+			draw_string(fn, Vector2(x0 + w1, p.y + y_text), lvt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, info["farbe"])
+		if mx > 0.0 and (lp < mx or str(id) == feind_ziel):   # Leiste nur bei Schaden oder beim Ziel
 			_balken(p, lp / mx, Stil.LEBEN, 54.0)
 	for id in Spielzustand.spieler:
 		var s: Dictionary = Spielzustand.spieler[id]
