@@ -73,6 +73,21 @@ func aktualisieren(dt: float) -> void:
 			l.no_depth_test = true
 			w.add_child(l)
 		da[id] = w
+	# Leichen: Beute unter einem gerade besiegten Gegner erst zeigen (und antippbar machen), wenn die Leiche weg ist (wie leichen.ts)
+	var leichen: Array = []
+	for gid in Spielzustand.gegner:
+		var g: Dictionary = Spielzustand.gegner[gid]
+		if g.get("tot", false) and g.has("pos"):
+			leichen.append(g["pos"])
+	for id in da:
+		var e2: Dictionary = (liste as Dictionary).get(id, {})
+		var q: Vector2 = e2.get("pos", Vector2(-1e6, -1e6))
+		var unter := false
+		for lp in leichen:
+			if (lp as Vector2).distance_to(q) < 1.3:
+				unter = true
+				break
+		(da[id] as Node3D).visible = not unter
 	# leichtes Schweben
 	var t := Time.get_ticks_msec() / 1000.0
 	for id in da:
@@ -90,6 +105,8 @@ func antippen(bild: Vector2, kamera: Camera3D) -> bool:
 	var best = null
 	var bd := 60.0
 	for id in da:
+		if not (da[id] as Node3D).visible:
+			continue
 		var sp := kamera.unproject_position((da[id] as Node3D).position)
 		if sp.distance_to(bild) < bd:
 			bd = sp.distance_to(bild)

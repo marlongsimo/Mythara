@@ -78,6 +78,7 @@ var skilling_obj: Node3D
 var tiere_obj: Node3D
 var boden_obj: Node3D
 var orte_obj: Node3D
+var geschosse_obj: Node3D
 var hud_node: Control
 var welt_mgr
 var online := false         # Spiel mit Server (Spielzustand.verbindung == "im_spiel" beim Start): Bewegung nur aus dem Netz
@@ -357,6 +358,9 @@ func _ready() -> void:
 	orte_obj = load("res://skripte/orte.gd").new()
 	add_child(orte_obj)
 	orte_obj.starten(self)
+	geschosse_obj = load("res://skripte/geschosse.gd").new()
+	add_child(geschosse_obj)
+	geschosse_obj.starten(self)
 	welt_mgr.starten(self, gelaende_obj, modern_obj, szene_obj)
 	# echte glb-Objekte (Kessel, Herd …) wieder setzen: Unterkante auf den Boden wie welt3d/weltglb.ts
 	for q in JSON.parse_string(FileAccess.get_file_as_string("res://haus/kleinteile/glbteile.json")):
@@ -1247,6 +1251,7 @@ func _process(dt: float) -> void:
 	tiere_obj.aktualisieren(held["wurzel"].position, dt)
 	boden_obj.aktualisieren(dt)
 	orte_obj.aktualisieren(held["wurzel"].position, dt)
+	geschosse_obj.aktualisieren(dt)
 	_npcs_bewegen(dt)   # Bewohner gehen auch mit Server umher (wie im Web, rein darstellend)
 	_daecher_pruefen()
 	if not online:

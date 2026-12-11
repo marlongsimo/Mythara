@@ -40,6 +40,7 @@ for n in ("ziege3d", "schaf3d", "murmeltier3d"):
     z = "modelle/figuren/" + n + ".glb"; q = os.path.join(WURZEL, "img", "figuren-echt3d", n + ".mobil.glb")
     if os.path.exists(q):
         shutil.copy(q, z); subprocess.run(GT + ["dequantize", z, z + ".tmp.glb"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); os.replace(z + ".tmp.glb", z)
+shutil.copy("welt/gegnerstufen.json", "daten/welt/gegnerstufen.json")   # Stufe je Gegnerart (shared/config.ts stufeVon, export/gegnerstufen_dump.mjs)
 # Banken: Bankmitarbeiter und Schalter (shared/bank.ts, export/bank_dump.mjs)
 _b = json.load(open("welt/bank_quelle.json"))
 json.dump({"bankiers": [{"id": x["id"], "name": x["name"], "modell": x["modell"].replace(".", "_"), "x": round(x["x"] - 6400, 2), "z": round(x["y"] - 6400, 2), "blick": x.get("blick", [0, 1]), "schalter": x.get("schalter", "")} for x in _b["bankiers"]],
