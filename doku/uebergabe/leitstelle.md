@@ -12,7 +12,7 @@ Die Leitstelle koordiniert die Rollen-Chats per `send_message` (claude-code-remo
 | Figuren & 3D | session_01TxcDgESXwAZpcE35R7ePiE | Sonnet 5.5 (war mit Fable 5.2 angelegt, zu teuer) |
 | Welt | session_01TxcDgCGDXB5iarBWHVLHjr | Sonnet 5.5 |
 | Quests | session_01TxcDgAb5mgznXSTmeAUJQt | Sonnet 5.5 |
-| Konzept | session_01TxcDgE1pPWKZD7XQMv1y1A (inaktiv seit 09.12.) | Opus 5.5 |
+| Konzept | session_01TxcDgE1pPWKZD7XQMv1y1A (archiviert 11.12.) | Opus 5.5 |
 | Englisch | session_01TxcDgBLu1hSgMbovN6VsnX | Sonnet 5.5 |
 | Big Update (Konzept) | session_01TxcDgBVtG42E3LYAXBupss | Sonnet 5.5 |
 | Godot-Lead (Welt & Builds, alle iOS-Builds) | session_01TxcDgCf2Cw16E6q64dNQoH | Sonnet 5.5 |
@@ -20,8 +20,8 @@ Die Leitstelle koordiniert die Rollen-Chats per `send_message` (claude-code-remo
 | Godot-Karte & Schilder | session_01TxcDgCTbcgt5oTFTzDnCyD | Sonnet 5.5 |
 | Godot-Brücke (WebView, Schnittstelle) | session_01TxcDgF3UPcNDLnmbK35Goe | Opus 5.5 |
 | Video | session_01TxcDgCwkYKcHDyZnrUAMiy | Sonnet 5.5 |
-| Test-Rechner | session_01TxcDgDbF2JLchxUfFVcLBq | Sonnet 5.5 |
-| App & Desktop | session_01TxcDgApSCCY6qqcwc9mG3t | Sonnet 5.5 |
+| Test-Rechner | session_01TxcDgDbF2JLchxUfFVcLBq (archiviert 11.12.) | Sonnet 5.5 |
+| App & Desktop | session_01TxcDgApSCCY6qqcwc9mG3t (archiviert 11.12.) | Sonnet 5.5 |
 | Mac-Sitzung des Nutzers (bridge) | session_01TxcDgF5XusP9wnCgF8p3r8 | – (Nachrichten an sie brauchen einmal die Freigabe des Nutzers über confirm_repository_trust) |
 | alte Leitstelle | session_01TxcDgDBfCJUBmFcgn7wFuD | – |
 
