@@ -1,4 +1,5 @@
 extends Node
+const Aussehen := preload("res://figuren/aussehen.gd")
 ## Figuren-Verwalter (Lead, siehe ARCHITEKTUR.md 4/4a): Im Spiel mit Server kommen Held, Spieler, Gegner und NPCs NUR aus dem Spielzustand (Netz).
 ## Hier wird nichts selbst bewegt: jede Figur steht dort, wo Netz.darstell_pos sie gerade zeigt (gleitet im Spieltakt, mit Puffer).
 ## Knotennamen: Held, Spieler_<id>, Gegner_<id>, Npc_<id> (die Überkopf-Anzeige des HUD sucht sie so).
@@ -85,7 +86,8 @@ func _process(_dt: float) -> void:
 		haupt._anim(fg, fg["lauf"] if Netz.laeuft(h) else _arbeit_anim(fg["ruhe"]))
 		held_alt = p
 	for id in Spielzustand.spieler:
-		_setzen(_sicherstellen("Spieler_%s" % str(id), "held"), Spielzustand.spieler[id])
+		var sp: Dictionary = Spielzustand.spieler[id]
+		_setzen(_sicherstellen("Spieler_%s" % str(id), Aussehen.art_fuer(haupt.FIG, sp.get("aussehen", {}) if sp.get("aussehen", {}) is Dictionary else {}, String(sp.get("waffe", "schwert")))), sp)
 	for id in Spielzustand.gegner:
 		var e: Dictionary = Spielzustand.gegner[id]
 		_setzen(_sicherstellen("Gegner_%s" % str(id), _art_fuer(String(e.get("art", "")), "bandit_dolch")), e)

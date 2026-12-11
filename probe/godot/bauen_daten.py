@@ -59,7 +59,7 @@ os.makedirs("daten", exist_ok=True)
 json.dump(welt, open("daten/welt.json", "w"), separators=(",", ":"))
 # Modelle kopieren (Quelle bleibt unberührt)
 NPC3D = ["npc.nia", "npc.buergermeister_waldmark", "npc.marktfrau", "npc.alter_bauer", "npc.junger_knecht", "npc.fischer", "stadtwache3d"]   # 3D-Bewohner der Waldmark (welt3d/npc3d.ts)
-FIG = ["held4mann.mobil", "bandit_baukasten3d.mobil", "wildschwein3d.mobil", "mooshocker3d.mobil", "waldgolem3d.mobil", "fuchs3d.mobil", "wegelagerer_knueppel3d.mobil", "wegelagerer_schleuder3d.mobil"]
+FIG = ["held4mann.mobil", "held4frau.mobil", "bandit_baukasten3d.mobil", "wildschwein3d.mobil", "mooshocker3d.mobil", "waldgolem3d.mobil", "fuchs3d.mobil", "wegelagerer_knueppel3d.mobil", "wegelagerer_schleuder3d.mobil"]
 TEILE = ["waffe.schwert.ritter.mobil", "schild.rund.mobil"]   # Startwaffe „schwert“ (shared/aussehen.ts STARTWAFFEN)
 for g in sorted(modelle):
     ziel = os.path.join("modelle", g.replace("img/objekte3d/", "")); os.makedirs(os.path.dirname(ziel), exist_ok=True)
@@ -87,8 +87,17 @@ WANDERER = [
     {"datei": "npc_fischer", "drinnen": [42, 28, 55, 37], "draussen": None},
 ]
 json.dump({"sprites": sprites, "wache": {"x": wache["x"], "y": wache["y"], "links": bool(wache.get("links"))}, "wanderer": WANDERER}, open("daten/npcs.json", "w"), indent=1)
-for f in TEILE:
-    os.makedirs("modelle/figuren/held4mann_teile", exist_ok=True); shutil.copy(P("img/figuren-echt3d/held4mann.teile", f + ".glb"), "modelle/figuren/held4mann_teile/" + f.replace(".mobil", "") + ".glb")
+TEILE_ALLE = ["waffe.schwert.ritter.mobil", "schild.rund.mobil", "waffe.bogen.jagd.mobil", "waffe.stab.hirte.mobil"]   # alle drei Startwaffen (Mitspieler wählen frei)
+for g in ("mann", "frau"):
+    for f in TEILE_ALLE:
+        os.makedirs(f"modelle/figuren/held4{g}_teile", exist_ok=True); shutil.copy(P(f"img/figuren-echt3d/held4{g}.teile", f + ".glb"), f"modelle/figuren/held4{g}_teile/" + f.replace(".mobil", "") + ".glb")
+# Frisuren und Bärte mit Baufarbe (Heldeneditor, shared/aussehen.ts) -> daten/held_aussehen.json
+_ha = {}
+for g in ("mann", "frau"):
+    _d = json.load(open(P(f"img/figuren-echt3d/held4{g}.json")))
+    _ha[g] = {"frisuren": {e["id"]: [e["teil"], e["gebaut"]] for e in _d["frisuren"]}, "baerte": {e["id"]: [e["teil"], e["gebaut"]] for e in _d["baerte"]},
+              "frisur_alt": _d.get("frisur_ersetzt", {}), "bart_alt": _d.get("bart_ersetzt", {})}
+json.dump(_ha, open("daten/held_aussehen.json", "w"))
 print("OK", welt["b"], "x", welt["h"], "glb:", {k: len(v["items"]) for k, v in welt["glb"].items()}, "props:", {k: len(v["items"]) for k, v in welt["props"].items()}, "gebaeude:", len(welt["gebaeude"]))
 
 # Bodentextur: Farben je Feld weich verlaufen lassen + Rauschen (24 px je Feld)

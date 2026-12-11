@@ -628,9 +628,9 @@ func _figur_bauen(art: String) -> Dictionary:
 						for v in sicht:
 							if name.begins_with(String(v).replace(".", "_")):
 								n.visible = true
-								if f.has("haar") and String(v).begins_with("kopf.haar"):
+								if f.has("haar") and (String(v).begins_with("kopf.haar") or String(v).begins_with("kopf.bart")):
 									var hc: Color = f["haar"]
-									var gb: Color = f["haar_gebaut"]
+									var gb: Color = f["bart_gebaut"] if String(v).begins_with("kopf.bart") and f.has("bart_gebaut") else f["haar_gebaut"]
 									var mi := n as MeshInstance3D
 									for si in mi.mesh.get_surface_count():
 										var m := mi.get_active_material(si)
@@ -641,7 +641,7 @@ func _figur_bauen(art: String) -> Dictionary:
 	var skel := _skelett_finden(inst)
 	if skel != null:
 		for t in f.get("teile", []):
-			_teil_anhaengen(skel, "res://modelle/figuren/held4mann_teile/%s.glb" % t)
+			_teil_anhaengen(skel, "res://modelle/figuren/%s/%s.glb" % [f.get("teile_ordner", "held4mann_teile"), t])
 	var ap := _ap_finden(inst)
 	var ruhe_n: String = f["ruhe"]
 	var lauf_n: String = f["lauf"]
@@ -669,10 +669,15 @@ func _anim(fg: Dictionary, name: String) -> void:
 	fg["anim"] = name
 	var ap: AnimationPlayer = fg["ap"]
 	if ap.has_animation(name):
+		if name.begins_with("hieb") or name.begins_with("angeln"):
+			ap.get_animation(name).loop_mode = Animation.LOOP_LINEAR   # Arbeitshaltungen laufen weiter
 		ap.play(name, 0.15)
 
 func _held_bauen() -> void:
-	held = _figur_bauen("held")
+	var eigen := "held"
+	if online and Spielzustand.held.get("aussehen", null) is Dictionary:
+		eigen = load("res://figuren/aussehen.gd").art_fuer(FIG, Spielzustand.held["aussehen"], String(Spielzustand.held.get("waffe", "schwert")))
+	held = _figur_bauen(eigen)
 	var st: Array = welt["start"]
 	held["wurzel"].position = Vector3(st[0], gelaende_obj.steh_hoehe(st[0], st[1]), st[1])
 	held["hat_ziel"] = false
