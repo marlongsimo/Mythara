@@ -3,7 +3,9 @@ import bpy, sys, math, bmesh
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-a = sys.argv[sys.argv.index("--") + 1:]; SKEL, KOERPER, OUT = a[:3]; HAARE = [x.split("=") for x in a[3:]]            # name=pfad@skala
+import json
+import numpy as np
+a = sys.argv[sys.argv.index("--") + 1:]; SKEL, KOERPER, OUT, FIT = a[:4]; FITD = json.load(open(FIT)); HAARE = [(k, v["datei"]) for k, v in FITD.items()]
 bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene
 bpy.ops.import_scene.gltf(filepath=SKEL); arm = [o for o in bpy.data.objects if o.type == "ARMATURE"][0]
 for o in [o for o in bpy.data.objects if o.type == "MESH"]: bpy.data.objects.remove(o)
@@ -18,13 +20,12 @@ mx.inputs["A"].default_value = (0.78, 0.78, 0.78, 1); nt.links.new(ca.outputs["C
 mat.use_backface_culling = False
 haare = []
 for name, pf in HAARE:
-    pfad, skala = pf.split("@")
+    pfad = pf; sx, sy, sz, rx, tx, ty, tz = FITD[name]["param"]
     vor = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=pfad); h = [o for o in bpy.data.objects if o not in vor and o.type == "MESH"][0]
     for o in [o for o in bpy.data.objects if o not in vor and o is not h]: bpy.data.objects.remove(o)
-    h.parent = None; h.name = "Hair_" + name; h.data.name = "Hair_" + name; viking = False; sc = float(skala)
-    h.scale = (sc, sc, sc); bpy.context.view_layer.update(); hv = np.array([h.matrix_world @ v.co for v in h.data.vertices]); kap = hv[hv[:, 2] > hv[:, 2].max() - 0.12] if viking else hv
-    h.location = (-(kap[:, 0].max() + kap[:, 0].min()) / 2, -0.01 - (kap[:, 1].max() + kap[:, 1].min()) / 2, 1.845 - hv[:, 2].max())
-    bpy.ops.object.select_all(action="DESELECT"); h.select_set(True); bpy.context.view_layer.objects.active = h; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    h.parent = None; h.name = "Hair_" + name; h.data.name = "Hair_" + name; me0 = h.data
+    V = np.array([v.co[:] for v in me0.vertices], float); c, s_ = math.cos(rx), math.sin(rx); W = V * np.array([sx, sy, sz]); W = W @ np.array([[1, 0, 0], [0, c, -s_], [0, s_, c]]).T + np.array([tx, ty, tz])
+    me0.vertices.foreach_set("co", W.astype(np.float32).ravel()); me0.update(); h.location = (0, 0, 0); h.rotation_euler = (0, 0, 0); h.scale = (1, 1, 1); bpy.context.view_layer.update()
     me = h.data; me.materials.clear(); me.materials.append(mat)
     # Verwiegung: oben Kopf, unter 1,50 m obere Brust (Zopf folgt den Schultern)
     vgH = h.vertex_groups.new(name="Head"); vgU = h.vertex_groups.new(name="UpperChest"); cols = []
