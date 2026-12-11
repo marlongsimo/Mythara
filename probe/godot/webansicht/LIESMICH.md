@@ -80,6 +80,11 @@ als durchsichtige WebView über der Godot-Welt. Godot ersetzt nur `realtime/clie
 | Laufmarke, Lichtsäule, Treffer-Effekte, Geschosse | three | **Godot zeichnet** (Befehl über die Brücke) |
 | Held-Porträt, Gegenstandsbilder | three (offscreen) | vorerst **1:1** in der WebView, später optional Godot |
 
+### Schilder über Figuren im Takt (Frage des Nutzers 11.12.)
+Test: Godot schickt jedes Bild die Bildschirmstellen von 50/100/200 Figuren (`__bruecke.schilder`), die Seite setzt die Original-Elemente `.ez-balken3d`/`.ez-splat` in `.ez-ebene3d` wie `schildAn()`; Godot zeichnet rote Referenzpunkte an dieselben Stellen, die Kamera dreht; das Nachhinken wird in Godot-Frames gemessen (Seite meldet je eigenem Bild den zuletzt gesetzten Frame, Rückweg abgezogen).
+Browser (emuliert, ohne GPU): JS 0,2/0,3/0,5 ms je Bild für 50/100/200; Bildrate der Seite 61/59/56 (CPU ×4 gedrosselt: 34/21/16) – die Kosten liegen im Zeichnen vieler bewegter Elemente, nicht im JS. Gerätewerte: offen.
+Ausweichlösung, falls sichtbar hinkt: nur die Figuren-Schilder zeichnet Godot (CanvasLayer im Original-Stil: Splat-SVG als Textur, Balken 54×6 px, Farben #5fc35a/#e0b040/#d04a3a, Inter 800 15 px mit Rand); Inhalte (Wert, Farbe, sichtbar ja/nein) kommen weiter aus kampf3d.ts/mitspieler.ts als Befehle über die Brücke. ≈ 1,5–2 Tage.
+
 ## 7. Aufwand bis zur vollen Umstellung (eine Rolle, Arbeitstage)
 
 | Schritt | Tage |
