@@ -1,43 +1,367 @@
 extends Node
-## Verbindung zum Server (Besitzer: Godot-Netz, Zweig claude/godot-netz). Siehe ARCHITEKTUR.md.
-## DIES IST DAS GERÜST des Leads: Funktionsnamen und Parameter sind verbindlich (Oberfläche und Welt rufen nur diese auf),
-## der Inhalt ist Sache von Netz. Solange nichts verbunden ist, bleibt `Spielzustand.verbindung == "getrennt"` und die Welt läuft im Offline-Modus.
+## Verbindung zum Spielserver (Besitzer: Godot-Netz, Zweig claude/godot-netz). Siehe ARCHITEKTUR.md.
+## Gleiche Nachrichten wie der Web-Client:
+##  1. WebSocket <server>?welt=1&ort=<region>  →  {t:"anmeldung", token, …}  ←  {t:"ich", id, name, held, stufe, ort}
+##  2. Kampfwelt der Region als Kanal über dieselbe Verbindung (server/src/kanal.ts): "K!"+{t:"auf", q} und "K"+{t:"anmeldung", token}
+##     ←  "K"+{t:"hallo", tick}  dann im Spieltakt (0,5 s) "K"+{t:"zd", z} (Änderungen, netz/delta_leser.gd)
+##  3. Laufen: "K"+{t:"lauf", x, y} – Weg (Gehraster) und Stelle rechnet nur der Server. Der Client gleitet zwischen zwei Ticks (netz/gleiten.gd).
+## Positionen in Spielzustand: Felder der Weltkoordinate minus 6400 (Waldmark-Ursprung = 0).
+## Jeder Eintrag (held, spieler, gegner) trägt zusätzlich: von (Vector2, gezeigte Stelle beim Eintreffen), t0 (ms), typ, tot.
+## Die Welt zeigt eine Figur bei Netz.darstell_pos(eintrag) und lässt sie laufen, solange Netz.laeuft(eintrag).
 
-func anmelden(_email: String, _passwort: String) -> void:
-	push_warning("Netz.anmelden: noch nicht umgesetzt")
+const Leser := preload("res://netz/delta_leser.gd")
+const Messung := preload("res://netz/messung.gd")
 
-func registrieren(_email: String, _passwort: String) -> void:
-	push_warning("Netz.registrieren: noch nicht umgesetzt")
+## Spielserver (Startargument --server=ws://… zum Testen)
+var server_url := "wss://welt.riftmere.de/r1"
+## Darstellungs-Puffer (KANON 476): < 0 = wie das Web (1,25 Ticks); sonst Sekunden über einen Tick hinaus (0,15 / 0,3 / 0,5)
+var darstell_puffer := -1.0
+## gemessener Abstand der Zustände (ms, gleitend wie kampf.ts zTakt)
+var takt_ms := 500.0
+var messung := Messung.new()
+
+## Kampfwelten der Regionen (realtime/shared/weltzonen.ts): Ursprung in Weltfeldern
+const ZONEN := {"waldmark": {"karte": "welt_waldmark", "x0": 6400, "y0": 6400}}
+const URSPRUNG := 6400.0
+
+var _ws: WebSocketPeer = null
+var _offen := false
+var _region := "waldmark"
+var _zone: Dictionary = ZONEN["waldmark"]
+var _leser = null
+var _kanal_offen := false
+var _held_id := -1
+var _namen := {}        # id -> {name, stufe}
+var _letzte_z := -1.0
+var _ich := {}          # Antwort "ich" der Welt-Verbindung
+var _wunsch_held := "schildwaechter"
+var _pos_gesendet := {"x": INF, "y": INF, "t": -1e9, "l": -1}
+var _anzeige: Node = null
+var _bild_vorher := Vector2.INF
+## nur zum Testen (--jitter=ms): eingehende Nachrichten zufällig bis so viele ms verzögern (Reihenfolge bleibt)
+var _jitter_ms := 0.0
+var _verzoegert: Array = []
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args() + OS.get_cmdline_args():
+		if a.begins_with("--server="):
+			server_url = a.substr(9)
+		elif a.begins_with("--puffer="):
+			darstell_puffer = float(a.substr(9))
+		elif a.begins_with("--jitter="):
+			_jitter_ms = float(a.substr(9))
+
+# ───────────── Schnittstelle (ARCHITEKTUR.md 2.) ─────────────
+
+func anmelden(email: String, passwort: String) -> void:
+	if await Konto.anmelden(email, passwort):
+		Spielzustand.verbindung = "angemeldet"
+
+## email: Benutzername (wie im Web; die Anmeldeadresse vergibt der Server)
+func registrieren(email: String, passwort: String) -> void:
+	if await Konto.registrieren(email, passwort):
+		Spielzustand.verbindung = "angemeldet"
 
 func abmelden() -> void:
+	_trennen(1000, "abmelden")
 	Spielzustand.zuruecksetzen()
-	Spielzustand.konto = null
+	Konto.abmelden()
 	Spielzustand.verbindung = "getrennt"
 
-func konto_loeschen() -> void:
-	push_warning("Netz.konto_loeschen: noch nicht umgesetzt")
+## Passwort zur Bestätigung wie im Web (willkommen.html)
+func konto_loeschen(passwort := "") -> void:
+	var http := server_url.replace("wss://", "https://").replace("ws://", "http://")
+	_trennen(1000, "abmelden")
+	if await Konto.konto_loeschen(passwort, http):
+		Spielzustand.zuruecksetzen()
+		Spielzustand.verbindung = "getrennt"
 
-func held_waehlen(_id) -> void:
-	push_warning("Netz.held_waehlen: noch nicht umgesetzt")
+## Der Held ist je Konto einer (Server: rpg_held); bis die Figurenwahl steht, gilt die Grundfigur des Satzes
+func held_waehlen(id) -> void:
+	_wunsch_held = String(id)
 
 func held_erstellen(_daten: Dictionary) -> void:
-	push_warning("Netz.held_erstellen: noch nicht umgesetzt")
+	push_warning("Netz.held_erstellen: folgt mit der Figurenwahl (Meilenstein 1b)")
 
 func beitreten() -> void:
-	push_warning("Netz.beitreten: noch nicht umgesetzt")
+	if _ws != null:
+		return
+	var t := await Konto.token()
+	if t == "":
+		Spielzustand.melden("Bitte zuerst anmelden. | Please sign in first.", "fehler"); return
+	_ws = WebSocketPeer.new()
+	_ws.handshake_headers = PackedStringArray(["Origin: " + Konto.HERKUNFT])   # der Server lässt nur eigene Seiten zu
+	_ws.inbound_buffer_size = 1 << 20
+	_ws.max_queued_packets = 4096
+	var url := server_url + ("&" if "?" in server_url else "?") + "welt=1&ort=" + _region.uri_encode()
+	if _ws.connect_to_url(url) != OK:
+		_ws = null
+		Spielzustand.melden("Keine Verbindung zum Server. | No connection to the server.", "fehler"); return
+	_offen = false
+	Spielzustand.verbindung = "verbindet"
 
-## Ziel in Feldern (Weltkoordinate minus 6400)
-func gehe_zu(_pos: Vector2) -> void:
-	push_warning("Netz.gehe_zu: noch nicht umgesetzt")
+## Ziel in Feldern (Weltkoordinate minus 6400). Weg und Stelle rechnet der Server.
+func gehe_zu(pos: Vector2) -> void:
+	_kanal({"t": "lauf", "x": snappedf(pos.x - (_zone.x0 - URSPRUNG), 0.01), "y": snappedf(pos.y - (_zone.y0 - URSPRUNG), 0.01)})
 
-func angreifen(_ziel_id) -> void:
-	push_warning("Netz.angreifen: noch nicht umgesetzt")
+## Rennen an/aus (Laufenergie wie heute: ab 3 %)
+func rennen(an: bool) -> void:
+	_kanal({"t": "sprint", "an": an})
 
-func chat_senden(_text: String) -> void:
-	push_warning("Netz.chat_senden: noch nicht umgesetzt")
+func angreifen(ziel_id) -> void:
+	_kanal({"t": "ziel", "id": int(ziel_id)})
+	Spielzustand.kampf["ziel_id"] = ziel_id
+	Spielzustand.kampf["aktiv"] = int(ziel_id) != 0
 
-func inventar_nutzen(_platz: int) -> void:
-	push_warning("Netz.inventar_nutzen: noch nicht umgesetzt")
+func chat_senden(text: String) -> void:
+	text = text.strip_edges()
+	if text != "":
+		_senden({"t": "chat", "kanal": "ort", "text": text.substr(0, 160)})
 
-func inventar_ablegen(_platz: int) -> void:
-	push_warning("Netz.inventar_ablegen: noch nicht umgesetzt")
+func inventar_nutzen(platz: int) -> void:
+	_senden({"t": "inv", "tat": "trinken", "fach": platz})
+
+func inventar_ablegen(platz: int) -> void:
+	_senden({"t": "inv", "tat": "fallen", "fach": platz})
+
+## Gezeigte Stelle eines Eintrags (held/spieler/gegner) jetzt – gleitet im Spieltakt
+func darstell_pos(e: Dictionary, jetzt := -1.0) -> Vector2:
+	if not e.has("pos"):
+		return Vector2.ZERO
+	if jetzt < 0.0:
+		jetzt = Time.get_ticks_usec() / 1000.0
+	return NetzGleiten.stelle(e.get("von", e.pos), e.pos, e.get("t0", -1e9), jetzt, takt_ms, darstell_puffer)
+
+func laeuft(e: Dictionary, jetzt := -1.0) -> bool:
+	if not e.has("pos") or e.get("tot", false):
+		return false
+	if jetzt < 0.0:
+		jetzt = Time.get_ticks_usec() / 1000.0
+	return NetzGleiten.laeuft_noch(darstell_pos(e, jetzt).distance_to(e.pos), e.get("t0", -1e9), jetzt, takt_ms)
+
+# ───────────── intern ─────────────
+
+func _process(dt: float) -> void:
+	if _ws != null:
+		_ws.poll()
+		var st := _ws.get_ready_state()
+		if st == WebSocketPeer.STATE_OPEN:
+			if not _offen:
+				_offen = true
+				_anmeldung_senden()
+			while _ws != null and _ws.get_available_packet_count() > 0:
+				var roh := _ws.get_packet().get_string_from_utf8()
+				if _jitter_ms > 0.0:
+					var ab := Time.get_ticks_msec() + randf() * _jitter_ms
+					_verzoegert.append([maxf(ab, _verzoegert[-1][0] if _verzoegert.size() else 0.0), roh])
+				else:
+					_nachricht(roh)
+			while _verzoegert.size() and _verzoegert[0][0] <= Time.get_ticks_msec():
+				_nachricht(_verzoegert.pop_front()[1])
+		elif st == WebSocketPeer.STATE_CLOSED:
+			var code := _ws.get_close_code()
+			var grund := _ws.get_close_reason()
+			_ws = null
+			_verloren(code, grund)
+	_bild_messen(dt)
+
+func _anmeldung_senden() -> void:
+	var t := await Konto.token()
+	_senden({"t": "anmeldung", "sprache": Einstellungen.sprache, "token": t, "held": _wunsch_held, "raum": "",
+		"geraet": "handy" if OS.has_feature("mobile") else "rechner", "wieder": not _ich.is_empty()})
+
+func _nachricht(roh: String) -> void:
+	if roh.begins_with("K"):
+		if roh.begins_with("K!"):
+			var c = JSON.parse_string(roh.substr(2))
+			if c is Dictionary and c.get("t") == "zu":
+				_kanal_offen = false
+				Spielzustand.melden("Kampfwelt getrennt (%s) | Combat world closed" % String(c.get("grund", "")), "fehler")
+		else:
+			var m = JSON.parse_string(roh.substr(1))
+			if m is Dictionary:
+				_kanal_nachricht(m)
+		return
+	var m = JSON.parse_string(roh)
+	if not (m is Dictionary):
+		return
+	match String(m.get("t", "")):
+		"ich":
+			_ich = m
+			_kanal_auf()
+		"chat":
+			Spielzustand.chat_hinzufuegen({"von": String(m.get("von", m.get("name", ""))), "text": String(m.get("text", "")), "zeit": m.get("zeit", 0), "kanal": String(m.get("kanal", "ort"))})
+		"inventar":
+			var inv: Dictionary = m.get("inv", {}) if m.get("inv") is Dictionary else {}
+			Spielzustand.inventar_setzen({"plaetze": inv.get("rucksack", []), "ausgeruestet": inv.get("angelegt", {}), "roh": inv})
+		"gast_aus", "update":
+			Spielzustand.melden(String(m.get("text", "")), "fehler")
+
+func _kanal_auf() -> void:
+	var t := await Konto.token()
+	var q := "kampf=%s&ort=%s&held=%s&mit=&zd=1" % [_zone.karte, _zone.karte, String(_ich.get("held", _wunsch_held))]
+	_leser = Leser.new()
+	_held_id = -1
+	_letzte_z = -1.0
+	_ws.send_text("K!" + JSON.stringify({"t": "auf", "q": q}))
+	_kanal_offen = true
+	_kanal({"t": "anmeldung", "token": t, "geraet": "handy" if OS.has_feature("mobile") else "rechner", "wieder": false})
+
+func _kanal_nachricht(m: Dictionary) -> void:
+	match String(m.get("t", "")):
+		"hallo":
+			messung.soll_ms = 1000.0 / maxf(1.0, float(m.get("tick", 2)))
+			takt_ms = messung.soll_ms
+			Spielzustand.verbindung = "im_spiel"
+		"zd":
+			if _leser != null:
+				var z = _leser.lesen(m.get("z", {}))
+				if z != null:
+					_zustand(z)
+		"z":
+			_zustand(m.get("z", {}))
+		"namen":
+			_namen.clear()
+			for n in m.get("liste", []):
+				_namen[int(n.id)] = n
+			for id in Spielzustand.spieler:
+				if _namen.has(id):
+					Spielzustand.spieler[id]["name"] = String(_namen[id].name)
+					Spielzustand.spieler_geaendert.emit(id)
+
+## Ein voller Zustand (Spieltakt): Takt messen, Einträge mit Gleit-Start setzen, Verschwundene entfernen
+func _zustand(z: Dictionary) -> void:
+	var jetzt := Time.get_ticks_usec() / 1000.0
+	if _letzte_z >= 0.0:
+		var d := jetzt - _letzte_z
+		if d > 0.0 and d < 2000.0:
+			takt_ms = takt_ms * 0.7 + d * 0.3
+	_letzte_z = jetzt
+	messung.zustand_da(int(z.get("tick", 0)), jetzt)
+	var ich: Dictionary = z.get("ich", {}) if z.get("ich") is Dictionary else {}
+	if ich.has("id"):
+		_held_id = int(ich.id)
+	var dx := float(_zone.x0) - URSPRUNG
+	var dy := float(_zone.y0) - URSPRUNG
+	var da_spieler := {}
+	var da_gegner := {}
+	for e in z.get("w", []):
+		var id := int(e[0])
+		var pos := Vector2(float(e[4]) + dx, float(e[5]) + dy)
+		var tot := bool(e[10])
+		if id == _held_id:
+			var alt: Dictionary = Spielzustand.held
+			var neu := _eintrag(alt, pos, e, jetzt, alt.is_empty())
+			neu.merge({"id": id, "name": String(_ich.get("name", "")), "held": String(_ich.get("held", "")), "level": int(ich.get("stufe", alt.get("level", 1))),
+				"ep": ich.get("ep", alt.get("ep", 0)), "aussehen": alt.get("aussehen", {})}, true)
+			Spielzustand.held_setzen(neu)
+		elif int(e[1]) == 1:
+			da_spieler[id] = true
+			var alt: Dictionary = Spielzustand.spieler.get(id, {})
+			var neu := _eintrag(alt, pos, e, jetzt, alt.is_empty())
+			neu["name"] = String(_namen[id].name) if _namen.has(id) else alt.get("name", "")
+			neu["aussehen"] = alt.get("aussehen", {})
+			if _geaendert(alt, neu):
+				Spielzustand.spieler_setzen(id, neu)
+		else:
+			da_gegner[id] = true
+			var alt: Dictionary = Spielzustand.gegner.get(id, {})
+			var neu := _eintrag(alt, pos, e, jetzt, alt.is_empty())
+			neu["art"] = String(e[2])
+			neu["ziel_id"] = 0
+			if _geaendert(alt, neu):
+				Spielzustand.gegner_setzen(id, neu)
+	for id in Spielzustand.spieler.keys():
+		if not da_spieler.has(id):
+			Spielzustand.spieler_entfernen(id)
+	for id in Spielzustand.gegner.keys():
+		if not da_gegner.has(id):
+			Spielzustand.gegner_entfernen(id)
+	for ev in z.get("ev", []):
+		if ev is Dictionary:
+			Spielzustand.kampf_melden(ev)
+	if ich.has("id") and not Spielzustand.held.is_empty():
+		_pos_melden()
+
+## Eintrag mit Gleit-Start: beginnt dort, wo die Figur gerade gezeigt wird (wie kampf.ts: vx0 = f.x, t0 = jetzt)
+func _eintrag(alt: Dictionary, pos: Vector2, e: Array, jetzt: float, neu_da: bool) -> Dictionary:
+	var d := alt.duplicate()
+	if neu_da or not alt.has("pos"):
+		d["von"] = pos; d["t0"] = -1e9
+	elif alt.pos != pos:
+		var gezeigt := darstell_pos(alt, jetzt)
+		if alt.get("id", -1) == _held_id and _held_id >= 0:
+			messung.neues_feld(gezeigt, alt.pos)
+		d["von"] = gezeigt; d["t0"] = jetzt
+	d["pos"] = pos
+	d["typ"] = String(e[2])
+	d["blick"] = float(e[6])
+	d["lp"] = int(e[7])
+	d["lp_max"] = int(e[8])
+	d["bits"] = int(e[9])
+	d["tot"] = bool(e[10])
+	d["anim"] = "tot" if d.tot else ("laufen" if alt.has("pos") and (alt.pos != pos or laeuft(d, jetzt)) else "ruhe")
+	return d
+
+func _geaendert(alt: Dictionary, neu: Dictionary) -> bool:
+	for k in ["pos", "blick", "lp", "lp_max", "tot", "bits", "name", "anim"]:
+		if alt.get(k) != neu.get(k):
+			return true
+	return false
+
+## Eigene Stelle an die Welt-Verbindung (wie welt.ts weltPos: bei Bewegung höchstens ~6×/s, sonst alle 2 s; wx/wy = Weltfelder)
+func _pos_melden() -> void:
+	var h: Dictionary = Spielzustand.held
+	var j := Time.get_ticks_msec()
+	var p: Vector2 = h.pos
+	var l := 1 if h.get("anim") == "laufen" else 0
+	var g := _pos_gesendet
+	if ((Vector2(g.x, g.y).distance_to(p) > 2 or l != g.l) and j - g.t > 160) or j - g.t > 2000:
+		_pos_gesendet = {"x": p.x, "y": p.y, "t": j, "l": l}
+		_senden({"t": "pos", "x": p.x, "y": p.y, "b": snappedf(float(h.get("blick", 0.0)), 0.01), "l": l, "wx": snappedf(p.x + URSPRUNG, 0.01), "wy": snappedf(p.y + URSPRUNG, 0.01)})
+
+## je Bild: Heldposition messen (gezeigt gegen Server)
+func _bild_messen(dt: float) -> void:
+	var h: Dictionary = Spielzustand.held
+	if not h.has("pos"):
+		_bild_vorher = Vector2.INF
+		return
+	var jetzt := Time.get_ticks_usec() / 1000.0
+	var g := darstell_pos(h, jetzt)
+	var schritt := 0.0 if _bild_vorher == Vector2.INF else g.distance_to(_bild_vorher)
+	_bild_vorher = g
+	messung.bild(g, h.pos, laeuft(h, jetzt), schritt, dt)
+	if Einstellungen.debug_hud and _anzeige == null and Spielzustand.verbindung == "im_spiel":
+		_anzeige = preload("res://netz/netz_anzeige.gd").new()
+		get_tree().root.add_child.call_deferred(_anzeige)
+
+func _senden(m: Dictionary) -> void:
+	if _ws != null and _ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		_ws.send_text(JSON.stringify(m))
+
+func _kanal(m: Dictionary) -> void:
+	if _kanal_offen and _ws != null and _ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		_ws.send_text("K" + JSON.stringify(m))
+
+func _trennen(code: int, grund: String) -> void:
+	if _ws != null:
+		if _kanal_offen:
+			_ws.send_text("K!" + JSON.stringify({"t": "zu", "code": 1000, "grund": ""}))
+		_ws.close(code, grund)
+		_ws = null
+	_kanal_offen = false
+	_offen = false
+	_ich = {}
+
+func _verloren(code: int, grund: String) -> void:
+	_kanal_offen = false
+	_offen = false
+	var text := "Verbindung getrennt. | Connection lost."
+	match code:
+		4401: text = "Anmeldung vom Server nicht angenommen. | Sign-in rejected by the server."
+		4409: text = "Du bist auf einem anderen Gerät angemeldet. | Signed in on another device."
+		4410: text = "Dieses Konto ist gerade schon angemeldet. | This account is already signed in."
+		4503: text = "Der Server wird gerade aktualisiert. | The server is updating."
+	if Spielzustand.verbindung != "getrennt":
+		Spielzustand.melden(text + " (%d %s)" % [code, grund], "fehler")
+	Spielzustand.verbindung = "angemeldet" if Konto.angemeldet() else "getrennt"
