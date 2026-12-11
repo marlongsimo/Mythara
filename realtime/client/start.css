@@ -77,3 +77,12 @@ html.quer .tafel { flex: none; margin-top: 46px; }
 html.quer .fuss { margin-top: auto; padding-top: 6px; flex: none; }
 /* flache Bildschirme (Handy quer): kein Freiraum fürs Logo (es steht im Hintergrund), kürzere Listen – damit die Tafel lesbar groß bleibt */
 @media (max-height: 520px) { html.quer .logo-platz { height: 0; } html.quer .tafel { margin-top: 40px; } html.quer .liste { max-height: 150px; } html.quer .fuss { padding-top: 2px; } }
+
+/* Hintergrundbilder Anmeldung (Waldmark) und Willkommen (Taverne), 11.12.: eigenes Bild je Seite; Logo kommt als Bild in den freien Himmel (Anmeldung). Handy hochkant: Bild füllt den Schirm, unten dunkel verlaufend für die Tafel. */
+body.bild-waldmark { background: #120e14 url("../img/landing/startbild-waldmark-1672.webp") 58% center / cover no-repeat fixed; }
+body.bild-taverne { background: #120e14 url("../img/landing/willkommen-taverne-1672.webp") 30% center / cover no-repeat fixed; }
+@media (max-width: 1000px) { body.bild-waldmark { background-image: url("../img/landing/startbild-waldmark-960.webp"); } body.bild-taverne { background-image: url("../img/landing/willkommen-taverne-960.webp"); } }
+@media (max-aspect-ratio: 1/1) {
+  body.bild-waldmark { background: linear-gradient(to bottom, rgba(18,14,20,0) 20vh, rgba(18,14,20,.3) 55vh, rgba(18,14,20,.7) 100vh), url("../img/landing/startbild-waldmark-960.webp") 58% center / cover no-repeat, #120e14; background-attachment: scroll; }
+  body.bild-taverne { background: linear-gradient(to bottom, rgba(18,14,20,.1), rgba(18,14,20,.7) 60vh, rgba(18,14,20,.9) 100vh), url("../img/landing/willkommen-taverne-960.webp") 22% center / cover no-repeat, #120e14; background-attachment: scroll; } }
+.logo-platz .logo-bild { display: block; margin: 0 auto; height: 100%; width: auto; max-width: 92vw; object-fit: contain; filter: drop-shadow(0 3px 10px rgba(0,0,0,.55)); }
