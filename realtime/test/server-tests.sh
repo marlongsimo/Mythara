@@ -146,6 +146,7 @@ TESTS=(
   gruender
   reise-pause
   aussehen
+  mitspieler-welt
   reihe-drehung
   schmuck
   lagerschein
