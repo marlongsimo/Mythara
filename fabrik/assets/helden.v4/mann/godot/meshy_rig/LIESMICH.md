@@ -15,3 +15,10 @@ Was das Ergebnis nicht hat:
 - **Teile:** das Netz ist wieder ein Stück (Kopf, Oberkörper, Unterkörper, Hände, Füße müssten wieder getrennt werden, die Zuordnung kenne ich aus dem Original).
 - **Rüstungen und unsere 56 Bewegungen** hängen am v4-Skelett (43 Knochen). Auf dem Mixamo-Skelett bräuchten sie eine Übertragung bzw. neue Verwiegung.
 - Andere Skelett-Vorlagen sind bei Meshy möglich (`unity_humanoid`, `ue5_mannequin`, `max_biped` u. a.).
+
+## Rüstung auf dem Mixamo-Skelett (11.12.2026)
+`ruestung_mixamo.glb` (3 MB): Meshy-Körper (Kopf, Hände, Füße) plus Helm, Brustpanzer und Beinschutz des Plattenpanzers, ein Skelett (66 Gelenke), Bewegungen `Gehen` und `Laufen`. Vorschau `vorschau_ruestung_mixamo.png` (oben Laufen, unten Gehen), Skript `ruestung_mixamo.py`.
+- Oberkörper und Unterkörper des Körpers sind entfernt (der Panzer ersetzt sie). Die Zuordnung der Flächen zu den Teilen habe ich über den Abstand zum alten Körper gemacht (höchstens 5 mm Abweichung).
+- Die Gewichte des Panzers sind die vom v4-Skelett, umbenannt auf Mixamo-Knochen (Chest → Spine1, UpperChest → Spine2, UpperArm → Arm, UpperLeg → UpLeg usw.), nichts blieb unzugeordnet.
+- **Beingelenke angepasst:** Meshy setzt Hüfte, Knie und Knöchel 2 bis 3,5 cm anders als unser Skelett. Mit den Meshy-Gelenken verrutschen die Beinplatten beim Laufen (Platten reißen an Oberschenkel und Knie). Deshalb sind Hüfte, Knie und Knöchel im Skelett auf die v4-Stellen gesetzt. Die Arme passen schon (unter 1 cm).
+- Offen: beim Laufen sind am Oberschenkel noch einzelne Platten unsauber, die Rüstungsgewichte müssten für diese Gelenke nachgearbeitet werden.
