@@ -16,13 +16,17 @@ const S := {
 	"sicher": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5.5c0 4.4 3 7.8 7 9.5 4-1.7 7-5.1 7-9.5V6z"/><path d="M9 12l2 2 4-4"/></svg>',
 }
 static var _cache := {}
+const S2 := {
+	"herz": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%c" d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>',
+	"blitz": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%c" d="M13.5 2 5 14h6l-1 8 9-12h-6z"/></svg>',
+}
 
 ## SVG als Textur, px = Kantenlänge in Bildpunkten (mit `oversample` für Skalierung), farbe ersetzt %c
 static func tex(name: String, px: int, farbe: Color = Color("d9b25f"), oversample := 2.0) -> Texture2D:
 	var key := "%s_%d_%s" % [name, px, farbe.to_html()]
 	if _cache.has(key):
 		return _cache[key]
-	var text: String = String(S[name]).replace("%c", "#" + farbe.to_html(false))
+	var text: String = String(S[name] if S.has(name) else S2[name]).replace("%c", "#" + farbe.to_html(false))
 	var img := Image.new()
 	img.load_svg_from_string(text, float(px) * oversample / 24.0)
 	var t := ImageTexture.create_from_image(img)
