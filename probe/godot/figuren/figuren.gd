@@ -21,7 +21,11 @@ func _weg(n: String) -> void:
 		((knoten[n]["fg"] as Dictionary)["wurzel"] as Node3D).queue_free()
 		knoten.erase(n)
 
+## Im Web-Spiel nur 2D: die Probe nimmt ein ähnliches 3D-Modell (wie bauen_gegner.py)
+const ALIAS := {"karawanenraeuber": "bandit_dolch", "strandraeuber": "bandit_dolch", "wegelagerer": "wegelagerer_knueppel", "wolf": "steppenwolf"}
+
 func _art_fuer(art: String, standard: String) -> String:
+	art = ALIAS.get(art, art)
 	art = art.replace(".", "_")   # „npc.fischer“ (Server) -> „npc_fischer“ (Modell)
 	if haupt.FIG.has(art):
 		return art
