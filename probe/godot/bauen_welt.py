@@ -115,6 +115,31 @@ for p_ in objekte:
     kol = Tid[tnr_rev[p_[0]]].get("kollision")
     if kol: gesperrt_n += sperre(p_[1], p_[2], kol, p_[3])
 print("zusätzlich gesperrte Felder:", gesperrt_n)
+# Gewässer: Betten abschüssig in das Gelände senken (Ufer laufen über ein paar Felder nach unten) und den Wasserspiegel leicht unter die Uferhöhe legen
+def box(a, r):
+    k = 2 * r + 1
+    c = np.cumsum(np.pad(a, ((r + 1, r), (0, 0)), mode="edge"), axis=0, dtype=np.float64); a = (c[k:] - c[:-k]) / k
+    c = np.cumsum(np.pad(a, ((0, 0), (r + 1, r)), mode="edge"), axis=1, dtype=np.float64); return ((c[:, k:] - c[:, :-k]) / k).astype(np.float32)
+nass_art = np.array([1 if KLASSE[c] == 5 else 0 for c in TYPEN], np.uint8)
+nass = nass_art[splat].astype(np.float32)                                   # (H, B) Wasserfeld
+v = np.zeros((H + 1, B + 1), np.float32); n_ = np.zeros((H + 1, B + 1), np.float32)
+for dz in (0, 1):
+    for dx in (0, 1):
+        v[dz:dz + H, dx:dx + B] += nass; n_[dz:dz + H, dx:dx + B] += 1
+v /= np.maximum(n_, 1)                                                      # Anteil Wasserfelder um jeden Gitterpunkt
+sm = v
+for _ in range(3): sm = box(sm, 1)                                          # weich: Böschung über ca. 4 Felder
+tiefe = np.clip(sm * 1.5, 0, 1) * 0.65                                      # Betttiefe in Metern
+orig = hoehe.copy()
+hoehe -= tiefe
+uf = orig.copy()
+for dz in (-1, 0, 1):
+    for dx in (-1, 0, 1):
+        uf = np.maximum(uf, np.roll(np.roll(orig, dz, 0), dx, 1))
+spiegel = np.where(v > 0, uf - 0.14, 0).astype(np.float32)                   # Wasserspiegel nur an Punkten mit Wasserfeldern
+sc = np.round((spiegel + 16.0) * 100.0).astype(np.int64); sc[v <= 0] = 0
+Image.fromarray(np.stack([sc >> 8, sc & 255, np.zeros_like(sc)], -1).astype(np.uint8), "RGB").save(os.path.join(AUS, "wasser.bild"), format="PNG", optimize=True)
+print("Gewässerbetten gesenkt; tiefster Punkt", round(float(hoehe.min()), 2), "m")
 # Ränder zwischen Chunks: gleiche Höhe der Nachbarn (die Chunk-Daten enthalten sie bereits)
 Image.fromarray(splat, "L").save(os.path.join(AUS, "splat.bild"), format="PNG", optimize=True)
 Image.fromarray(geh, "L").save(os.path.join(AUS, "geh.bild"), format="PNG", optimize=True)

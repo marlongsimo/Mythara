@@ -80,6 +80,7 @@ var z0 := 0.0
 var hoehe_b: PackedByteArray    # Höhenbild (RGB8: Rot hoch, Grün tief)
 var splat_b: PackedByteArray    # Geländeart je Feld
 var geh_b: PackedByteArray      # 0 = begehbar
+var wasser_b: PackedByteArray   # Wasserspiegel je Gitterpunkt (wie Höhenbild; 0 = kein Wasser)
 var zeichen: String
 var nass_art := PackedByteArray()   # je Geländeart: 1 = Wasser
 
@@ -102,6 +103,9 @@ func daten(u: Dictionary) -> void:
 	var gi := Image.new()
 	gi.load_png_from_buffer(FileAccess.get_file_as_bytes("res://daten/welt/geh.bild"))
 	geh_b = gi.get_data()
+	var wi := Image.new()
+	wi.load_png_from_buffer(FileAccess.get_file_as_bytes("res://daten/welt/wasser.bild"))
+	wasser_b = wi.get_data()
 	typ_tex = ImageTexture.create_from_image(si)
 
 ## Höhe an einem Gitterpunkt (Zentimeter + 16 m)
@@ -194,6 +198,13 @@ func chunk_netz(ci: int, cj: int) -> MeshInstance3D:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mi
 
+func wasser_punkt(fx: int, fz: int) -> float:
+	var i := (clampi(fz, 0, h) * (b + 1) + clampi(fx, 0, b)) * 3
+	var v := int(wasser_b[i]) * 256 + int(wasser_b[i + 1])
+	if v == 0:
+		return hoehe_punkt(fx, fz)
+	return float(v) / 100.0 - 16.0
+
 func nass(fx: int, fz: int) -> bool:
 	if fx < 0 or fz < 0 or fx >= b or fz >= h:
 		return false
@@ -204,7 +215,6 @@ func wasser_chunk(ci: int, cj: int, mat_wasser: Material, mat_moor: Material) ->
 	var gx0 := ci * C
 	var gz0 := cj * C
 	var teile := [{"p": PackedVector3Array(), "c": PackedColorArray()}, {"p": PackedVector3Array(), "c": PackedColorArray()}]
-	var wl_cache := {}
 	for lz in C:
 		for lx in C:
 			var fx := gx0 + lx
@@ -217,19 +227,13 @@ func wasser_chunk(ci: int, cj: int, mat_wasser: Material, mat_moor: Material) ->
 			for e in [[0, 0], [1, 0], [0, 1], [1, 1]]:
 				var cx: int = fx + e[0]
 				var cz: int = fz + e[1]
-				var k := cz * (b + 1) + cx
-				if not wl_cache.has(k):
-					var m := -9.0
-					for dz in range(-1, 2):
-						for dx in range(-1, 2):
-							m = maxf(m, hoehe_punkt(cx + dx, cz + dz))
-					wl_cache[k] = m + 0.06
+				var wy := wasser_punkt(cx, cz)
 				var f: float
 				if nass(cx - 1, cz - 1) and nass(cx, cz - 1) and nass(cx - 1, cz) and nass(cx, cz):
 					f = 0.9 if moor else 0.86
 				else:
 					f = 1.15 if moor else 1.32
-				ecken.append([Vector3(x0 + cx, wl_cache[k], z0 + cz), Color(f, f, f)])
+				ecken.append([Vector3(x0 + cx, wy, z0 + cz), Color(f, f, f)])
 			# Ecken: 0 = (0,0), 1 = (1,0), 2 = (0,1), 3 = (1,1); im Uhrzeigersinn von oben (Godot)
 			for tri in [[0, 3, 2], [0, 1, 3]]:
 				for i in tri:
