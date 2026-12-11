@@ -33,4 +33,11 @@ for n in modelle:
     f = "modelle/skilling/" + n; tmp = f + ".tmp.glb"
     subprocess.run(GT + ["dequantize", f, tmp], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     os.replace(tmp, f)
+# Tierplätze (Ziegen, Schafe, Murmeltiere): Liste und Modelle (die Tiere laufen deterministisch nach der Uhr wie im Web, skripte/tiere.gd)
+shutil.copy(os.path.join(WURZEL, "realtime", "shared", "tierplaetze.json"), "daten/welt/tiere.json")
+os.makedirs("modelle/figuren", exist_ok=True)
+for n in ("ziege3d", "schaf3d", "murmeltier3d"):
+    z = "modelle/figuren/" + n + ".glb"; q = os.path.join(WURZEL, "img", "figuren-echt3d", n + ".mobil.glb")
+    if os.path.exists(q):
+        shutil.copy(q, z); subprocess.run(GT + ["dequantize", z, z + ".tmp.glb"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); os.replace(z + ".tmp.glb", z)
 print("Skilling:", len(objekte), "Objekte,", len(modelle), "Modelle")

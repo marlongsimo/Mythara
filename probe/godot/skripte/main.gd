@@ -75,6 +75,7 @@ var szene_mb := 0.0
 var daecher_aus := false      # Einstellung „Dächer“ (user://einstellungen.cfg)
 var daecher_knopf: Button
 var skilling_obj: Node3D
+var tiere_obj: Node3D
 var welt_mgr
 var online := false         # Spiel mit Server (Spielzustand.verbindung == "im_spiel" beim Start): Bewegung nur aus dem Netz
 var figuren_verwalter
@@ -333,6 +334,9 @@ func _ready() -> void:
 	add_child(skilling_obj)
 	if not "ohneskill" in OS.get_cmdline_user_args():
 		skilling_obj.starten(self)
+	tiere_obj = load("res://skripte/tiere.gd").new()
+	add_child(tiere_obj)
+	tiere_obj.starten(self)
 	welt_mgr.starten(self, gelaende_obj, modern_obj, szene_obj)
 	# echte glb-Objekte (Kessel, Herd …) wieder setzen: Unterkante auf den Boden wie welt3d/weltglb.ts
 	for q in JSON.parse_string(FileAccess.get_file_as_string("res://haus/kleinteile/glbteile.json")):
@@ -1066,6 +1070,7 @@ func _process(dt: float) -> void:
 		_held_bewegen(dt)
 	welt_mgr.aktualisieren(held["wurzel"].position)
 	skilling_obj.aktualisieren(held["wurzel"].position, dt)
+	tiere_obj.aktualisieren(held["wurzel"].position, dt)
 	if not online:
 		_npcs_bewegen(dt)
 	_daecher_pruefen()
