@@ -15,7 +15,8 @@ var figuren := {}          # id (String) -> {fg, art_key, ziel: Vector2, hoch: f
 var stellen := {}          # id -> Node3D (Baum, Erz, Werkstatt, Questding)
 var beute := {}            # id -> Node3D
 var marke_knoten: Node3D
-var _treffer_pos := Vector2(-1, -1)
+var css := Callable()       # Godot-Bildpunkt -> CSS-Pixel der Seite (setzt die Brücke)
+var seite_gross := Vector2.ZERO   # web.groesse_punkte()
 var _bild_zaehler := 0
 const NACHZIEHEN := 14.0   # je Sekunde; Server tickt 0,5 s, Figuren laufen ~3 Felder/s
 const KAMERA_JEDE := 1     # Kamera-Paket je n-tes Bild
@@ -99,7 +100,12 @@ func _fig(m: Dictionary) -> void:
 		return
 	(fg["wurzel"] as Node3D).name = "Darsteller_" + id.replace(":", "_")
 	haupt.add_child(fg["wurzel"])
-	figuren[id] = {"fg": fg, "art_key": key, "ziel": Vector2.ZERO, "blick": 0.0, "zustand": "ruhe", "neu": true, "bewegt": false}
+	var _dauer := {}
+	if fg.get("ap") != null:
+		for an in (fg["ap"] as AnimationPlayer).get_animation_list():
+			_dauer[an] = int((fg["ap"] as AnimationPlayer).get_animation(an).length * 1000.0)
+	an_seite.emit("__darsteller.fertig(%s)" % JSON.stringify({"id": id, "dauer": _dauer}))
+	figuren[id] = {"fg": fg, "art_key": key, "art": String((m.get("a", {}) as Dictionary).get("art", "")), "ziel": Vector2.ZERO, "blick": 0.0, "zustand": "ruhe", "neu": true, "bewegt": false}
 
 func _fs(m: Dictionary) -> void:
 	var f: Dictionary = figuren.get(String(m.get("id", "")), {})
@@ -146,6 +152,11 @@ func _fa(m: Dictionary) -> void:
 	if f.is_empty():
 		return
 	var was := String(m.get("was", ""))
+	if was == "richten":
+		_fb({"id": m.get("id", ""), "wx": m.get("wx", 0.0), "wz": m.get("wz", 0.0)})
+		return
+	if was == "beilweg" or was == "aufladen" or was == "flug":
+		return   # Werkzeug in der Hand / Aufladen / Flug: später
 	var name := String(m.get("name", BEWEGUNG.get(was, "")))
 	if was == "angriff" and String(m.get("name", "")) == "":
 		name = String(haupt.FIG.get(String(f["art_key"]), {}).get("angriff", "stich"))
@@ -265,7 +276,7 @@ func _kamera_paket() -> Dictionary:
 	for c in 4:
 		for r in 4:
 			a.append(snappedf(proj[c][r], 0.00001))
-	return {"g": snappedf(haupt.get("yaw") if haupt.get("yaw") != null else 0.0, 0.001), "n": snappedf(haupt.get("pitch") if haupt.get("pitch") != null else 0.0, 0.001),
+	return {"w": seite_gross.x, "h": seite_gross.y, "g": snappedf(haupt.get("yaw") if haupt.get("yaw") != null else 0.0, 0.001), "n": snappedf(haupt.get("pitch") if haupt.get("pitch") != null else 0.0, 0.001),
 		"a": snappedf(haupt.get("dist") if haupt.get("dist") != null else 0.0, 0.001), "kam": a}
 
 # ───────────────────────── Treffer-Paket (Tippen / langes Drücken) ─────────────────────────
@@ -289,12 +300,13 @@ func treffer(pos: Vector2) -> Dictionary:
 			continue
 		var sp := k.unproject_position(w.position + Vector3(0, 1.0, 0))
 		if sp.distance_to(pos) < 70.0:
-			figs.append({"id": id, "d": sp.distance_to(pos)})
+			figs.append({"id": id, "art": figuren[id].get("art", ""), "d": sp.distance_to(pos)})
 	figs.sort_custom(func(a, b): return a["d"] < b["d"])
 	var ausgabe: Array = []
 	for f in figs:
-		ausgabe.append({"id": f["id"]})
-	return {"px": pos.x, "py": pos.y, "boden": boden, "fig": ausgabe}
+		ausgabe.append({"art": f["art"], "id": f["id"]})
+	var cp: Vector2 = css.call(pos) if css.is_valid() else pos
+	return {"px": cp.x, "py": cp.y, "boden": boden, "fig": ausgabe}
 
 func tipp(pos: Vector2, lang := false) -> void:
 	an_seite.emit("__darsteller.%s(%s)" % ["lang" if lang else "tipp", JSON.stringify(treffer(pos))])

@@ -1,0 +1,81 @@
+extends Node
+## Brücke WebView ↔ Darsteller (Rolle C): öffnet das Original-HUD in der durchsichtigen WebView (GDExtension WebAnsicht, nur iOS),
+## reicht Nachrichten der Seite an den Darsteller und Kamera/Treffer zurück. Start: main.gd mit Argument `darsteller` und vorhandener Erweiterung.
+## Ohne WebAnsicht (Desktop, Cloud-Test) passiert nichts; der Darsteller läuft trotzdem (Selbsttest `dtest`).
+
+const ZIP := "res://webansicht/web.zip"
+var SEITE := "echtzeit/hud.html"     # Brücke (Godot-WebView) legt die App-Seite fest
+
+var haupt: Node
+var darsteller: Node
+var web: Object = null
+var druck := {}
+
+func starten(h: Node, d: Node) -> bool:
+	haupt = h
+	darsteller = d
+	if not ClassDB.class_exists("WebAnsicht"):
+		return false
+	web = ClassDB.instantiate("WebAnsicht")
+	add_child(web)
+	web.connect("nachricht", _nachricht)
+	if not web.oeffnen(ZIP, SEITE):
+		push_warning("WebView: %s fehlt" % ZIP)
+		return false
+	darsteller.css = Callable(self, "_css")
+	darsteller.an_seite.connect(func(js: String): web.js(js))
+	# Godot-HUD ausblenden: die Oberfläche kommt aus der WebView
+	for c in haupt.get_children():
+		if c is CanvasLayer:
+			(c as CanvasLayer).visible = false
+	get_tree().create_timer(2.5).timeout.connect(func(): web.js("__darsteller.geladen({})"))
+	return true
+
+func _process(_dt: float) -> void:
+	if web != null:
+		darsteller.seite_gross = web.groesse_punkte()
+
+func _nachricht(text: String) -> void:
+	var m = JSON.parse_string(text)
+	if typeof(m) != TYPE_DICTIONARY:
+		return
+	if (m as Dictionary).has("b"):
+		darsteller.nimm(m["b"])
+	elif str(m.get("art", "")) == "welt_tipp":   # Seite hat einen Tipp gefangen, obwohl dort Welt ist: wie normalen Tipp behandeln
+		if haupt.has_method("_ziel_setzen"):
+			haupt.call("_ziel_setzen", _aus_css(Vector2(float(m["x"]), float(m["y"]))))
+
+func _css(p: Vector2) -> Vector2:
+	var fenster := Vector2(get_window().size)
+	var pkt: Vector2 = web.groesse_punkte()
+	return (get_viewport().get_final_transform() * p) * (pkt.x / maxf(1.0, fenster.x))
+
+func _aus_css(c: Vector2) -> Vector2:
+	var fenster := Vector2(get_window().size)
+	var pkt: Vector2 = web.groesse_punkte()
+	return get_viewport().get_final_transform().affine_inverse() * (c * (fenster.x / maxf(1.0, pkt.x)))
+
+## Tippen und langes Drücken, die bei Godot ankommen (alles, was nicht HUD ist)
+func _input(ev: InputEvent) -> void:
+	if web == null:
+		return
+	if ev is InputEventScreenTouch:
+		if ev.pressed:
+			druck[ev.index] = {"pos": ev.position, "t": Time.get_ticks_msec(), "bewegt": false, "lang": false}
+		elif druck.has(ev.index):
+			var d: Dictionary = druck[ev.index]
+			druck.erase(ev.index)
+			if not d["bewegt"] and not d["lang"] and Time.get_ticks_msec() - int(d["t"]) < 500 and druck.is_empty():
+				darsteller.tipp(ev.position)
+	elif ev is InputEventScreenDrag and druck.has(ev.index):
+		var d: Dictionary = druck[ev.index]
+		if (ev.position - d["pos"]).length() > 10.0:
+			d["bewegt"] = true
+
+func _physics_process(_dt: float) -> void:
+	var jetzt := Time.get_ticks_msec()
+	for i in druck:
+		var d: Dictionary = druck[i]
+		if not d["bewegt"] and not d["lang"] and druck.size() == 1 and jetzt - int(d["t"]) >= 450:
+			d["lang"] = true
+			darsteller.tipp(d["pos"], true)

@@ -400,6 +400,9 @@ func _ready() -> void:
 		darsteller_obj = load("res://skripte/darsteller.gd").new()
 		add_child(darsteller_obj)
 		darsteller_obj.starten(self)
+		var bruecke = load("res://skripte/webbruecke.gd").new()
+		add_child(bruecke)
+		bruecke.starten(self, darsteller_obj)
 		if "dtest" in OS.get_cmdline_user_args():
 			darsteller_obj.selbsttest()
 	if online:
