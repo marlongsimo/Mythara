@@ -56,7 +56,7 @@ func _eine(m: Dictionary) -> void:
 		"bdweg": _bdweg(str(m.get("id", "")))
 		"marke": _marke(m)
 		"gesch": _gesch(m)
-		"fx": pass        # Effekte (Wirbelwind, Boss-Ansagen …): noch nicht umgesetzt
+		"fx": _fx(m)       # Lichtsäule (Teleport) und Treffer; weitere Effekte folgen
 		"wackeln": pass
 		"wetter": pass
 		"karte": karte_an.emit(m)   # Minikarte im Rechteck (hud/webkarte.gd, über die Brücke)
@@ -186,6 +186,21 @@ func _st(m: Dictionary) -> void:
 	n.rotation.y = float(m.get("dreh", 0.0))
 	haupt.add_child(n)
 	stellen[id] = n
+	# Abstand Stammmitte → Standplatz (Felder): halbe Breite des Modells, damit die Seite den Standplatz richtig setzt
+	an_seite.emit("__darsteller.stelle_bereit(%s)" % JSON.stringify({"id": id, "versatz": snappedf(_halbbreite(n), 0.05)}))
+
+func _halbbreite(n: Node3D) -> float:
+	var kasten := AABB()
+	var erster := true
+	var stapel: Array = [n]
+	while not stapel.is_empty():
+		var k: Node = stapel.pop_back()
+		stapel.append_array(k.get_children())
+		if k is MeshInstance3D:
+			var b: AABB = (k as MeshInstance3D).global_transform * (k as MeshInstance3D).get_aabb()
+			kasten = b if erster else kasten.merge(b)
+			erster = false
+	return 0.5 * maxf(kasten.size.x, kasten.size.z) if not erster else 0.5
 
 func _stz(m: Dictionary) -> void:
 	var n: Node3D = stellen.get(String(m.get("id", "")))
@@ -205,6 +220,42 @@ func _bd(m: Dictionary) -> void:
 
 func _bdweg(id: String) -> void:
 	Spielzustand.boden.erase(id)
+
+func _fx(m: Dictionary) -> void:
+	var art := String(m.get("art", ""))
+	if art != "lichtsaeule" and art != "treffer":
+		return
+	var x := float(m.get("x", 0.0)) - 6400.0
+	var z := float(m.get("y", 0.0)) - 6400.0
+	var mi := MeshInstance3D.new()
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	var dauer := 0.9
+	if art == "lichtsaeule":
+		var c := CylinderMesh.new()
+		c.top_radius = 0.45
+		c.bottom_radius = 0.6
+		c.height = 9.0
+		mi.mesh = c
+		mat.albedo_color = Color(0.7, 0.85, 1.0, 0.55)
+		mi.position = Vector3(x, haupt.gelaende_obj.steh_hoehe(x, z) + 4.5, z)
+		dauer = 1.6
+	else:
+		var sp := SphereMesh.new()
+		sp.radius = 0.3
+		sp.height = 0.6
+		mi.mesh = sp
+		mat.albedo_color = Color(1.0, 0.75, 0.3, 0.8)
+		mi.position = Vector3(x, haupt.gelaende_obj.steh_hoehe(x, z) + 1.2, z)
+		dauer = 0.35
+	mi.material_override = mat
+	haupt.add_child(mi)
+	var tw := mi.create_tween().set_parallel(true)
+	tw.tween_property(mat, "albedo_color:a", 0.0, dauer)
+	tw.tween_property(mi, "scale", Vector3(0.4, 1.0, 0.4) if art == "lichtsaeule" else Vector3(2.2, 2.2, 2.2), dauer)
+	tw.chain().tween_callback(mi.queue_free)
 
 func _marke(m: Dictionary) -> void:
 	if marke_knoten != null:
@@ -325,6 +376,8 @@ func selbsttest() -> void:
 		{"t": "fig", "id": "n1", "a": {"art": "npc", "datei": "npc_agnes"}, "h": 1.8},
 		{"t": "fs", "id": "n1", "x": x0 - 3.0, "y": y0 + 1.0},
 		{"t": "marke", "x": x0 + 2.0, "y": y0 + 4.0},
+		{"t": "fx", "art": "lichtsaeule", "x": x0 - 2.0, "y": y0 + 3.0},
+		{"t": "fx", "art": "treffer", "x": x0 + 3.0, "y": y0},
 		{"t": "fa", "id": "g1", "was": "angriff"},
 	])
 	an_seite.connect(func(js: String): if js.begins_with("__darsteller.bild") and _bild_zaehler % 60 == 0: print("DARSTELLER ", js.substr(0, 150)))
