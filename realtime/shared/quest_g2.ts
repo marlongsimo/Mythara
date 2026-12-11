@@ -2,10 +2,10 @@
  * Riftmere – Quest G2 „Das Leuchtfeuer“ (Phase 10), Daten für den Quest-Baukasten (shared/questbau.ts).
  * Grundlage: doku/konzepte/phase-10.md. Leuchtturmwärterin Wiebke Strand: Das Feuer ist erloschen, Schiffe laufen auf.
  * Lampenöl aus Heringstran (fünf Heringe, Kessel im Wärterhaus), Splitterglut am Bindestein (Splitterbinden 20, Seelenlicht + Splitter),
- * die Linse polieren (Handwerk 25), das Feuer entzünden.
+ * die Linse polieren (Holzkunst oder Schneiderei 25), das Feuer entzünden.
  * QUER: Seelenlicht aus der Waldmark oder von der Linde in Weidenhain; die Splitterglut wird am Bindestein an der Linde (B1) gebunden.
  * Abweichung vom Konzept: Tran aus Hering (Fischen 20) statt Seeaal (Fischen 45), damit die Quest in die Küstenstufe 20–40 passt.
- * Lohn: Splitterbinden 1.500, Handwerk 1.500, Fischen 800 XP, 500 Splitter, 2 Questpunkte; Schalter leuchtfeuer_an.
+ * Lohn: Splitterbinden 1.500, Holzkunst oder Schneiderei 1.500, Fischen 800 XP, 500 Splitter, 2 Questpunkte; Schalter leuchtfeuer_an.
  *
  * Im Spiel (shared/quests.ts) seit 27.11. (Inhalte Phase 9/10, 9c0d16bd und e7f482af). Liste: doku/quests/g-bausteine.md.
  */
@@ -30,7 +30,7 @@ export const QUEST_G2: QuestDef = {
   voraussetzungen: [
     { text: "„Die Südstraße“ abgeschlossen", wenn: { quest: { id: G1, phase: ["fertig"] } } },
     { text: "Splitterbinden 20", wenn: { skill: { k: "splitterbinden", min: 20 } } },
-    { text: "Handwerk 25", wenn: { skill: { k: "handwerk", min: 25 } } },
+    { text: "Holzkunst oder Schneiderei 25", wenn: { skill: { k: ["holzkunst", "schneiderei"], min: 25 } } },
   ],
   schritte: [
     { id: "heringe", text: "Fünf Heringe fangen", ereignis: { art: "sammeln", ziel: "hering" }, anzahl: 5, wo: KIELMUND.kai,
@@ -40,13 +40,13 @@ export const QUEST_G2: QuestDef = {
     { id: "glut", text: "Eine Splitterglut binden", ereignis: { art: "herstellen", rezept: "splitterglut" }, wo: LINDE,
       log: "Bind am Bindestein an der Linde in Weidenhain eine Splitterglut – ein Seelenlicht und fünf Splitter (Splitterbinden 20)." },
     { id: "linse", text: "Die Linse polieren", ereignis: { art: "objekt", id: "g2_linse" }, wo: LEUCHTTURM.linse,
-      log: "Polier oben im Leuchtturm die blinde Linse (Handwerk 25)." },
+      log: "Polier oben im Leuchtturm die blinde Linse (Holzkunst oder Schneiderei 25)." },
     { id: "feuer", text: "Das Leuchtfeuer entzünden", ereignis: { art: "objekt", id: "g2_feuer" }, nach: ["oel", "glut", "linse"], wo: LEUCHTTURM.feuer,
       log: "Füll Öl in die Schale, leg die Splitterglut hinein und entzünde das Leuchtfeuer." },
   ],
   objekte: [
     { id: "g2_linse", name: "Linse des Leuchtfeuers", x: LEUCHTTURM.linse[0], y: LEUCHTTURM.linse[1], modell: "stelle", tat: "benutzen", tatText: "Die Linse polieren", weit: 2.5,
-      braucht: { wenn: { skill: { k: "handwerk", min: 25 } }, text: "Die Linse ist blind vom Salz. Wer sie zerkratzt, macht sie für immer stumpf. Dafür braucht es Handwerk 25." },
+      braucht: { wenn: { skill: { k: ["holzkunst", "schneiderei"], min: 25 } }, text: "Die Linse ist blind vom Salz. Wer sie zerkratzt, macht sie für immer stumpf. Dafür braucht es Holzkunst oder Schneiderei 25." },
       text: "Stunde um Stunde, Kreis um Kreis. Dann blitzt das Glas auf, und die Sonne wirft einen Fleck aufs Meer, so hell, dass die Möwen ausweichen.",
       schon: "Die Linse glänzt.", sonst: [{ wenn: NEU, text: "Eine große Linse, blind vom Salz." }, { wenn: FERTIG, text: "Die Linse glänzt." }] },
     { id: "g2_feuer", name: "Feuerschale", x: LEUCHTTURM.feuer[0], y: LEUCHTTURM.feuer[1], modell: "stelle", tat: "benutzen", tatText: "Das Feuer entzünden", weit: 2.5,
@@ -82,7 +82,7 @@ export const QUEST_G2: QuestDef = {
   } },
   schalter: { leuchtfeuer_an: [FERTIG, { erledigt: ["feuer"] }] },
   glueckwunsch: "Das Feuer brennt. Die Schiffe sehen Kielmund wieder.",
-  belohnungText: "Belohnung: Splitterbinden 1.500, Handwerk 1.500, Fischen 800 XP, 500 Splitter · danach: das Leuchtfeuer über Kielmund brennt",
-  belohnung: { berufe: { splitterbinden: 1500, handwerk: 1500, fischen: 800 }, splitter: 500 },
+  belohnungText: "Belohnung: Splitterbinden 1.500, Holzkunst oder Schneiderei 1.500, Fischen 800 XP, 500 Splitter · danach: das Leuchtfeuer über Kielmund brennt",
+  belohnung: { berufe: { splitterbinden: 1500, holzkunst: 750, schneiderei: 750, fischen: 800 }, splitter: 500 },
   punkte: 2,
 };

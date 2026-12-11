@@ -8,6 +8,7 @@
  * Positionen gehen relativ zur Region an den Server (Bildpunkte, wie seine Prüfung sie erwartet); der Server bleibt unverändert.
  */
 
+import { HEIM } from "../../../shared/wegstein";
 import { sammelbuchFenster } from "../sammelbuch";
 import { jagdAn } from "../../../shared/jagd";
 import { nachWeltBereit } from "../ladezeit";
@@ -62,7 +63,7 @@ let mit: MitArt | null = null, region = { id: "", x: 0, y: 0, b: 1, h: 1 };
 export interface WeltKern { gesperrt: boolean; hier: string; held: string; ort: { x: number; y: number }; pfad: { x: number; y: number }[]; laeuft: boolean; gemerkteStelle: boolean;
   halt(): void; profil(): void; /** eine Szene des Spiels starten (Riss) */ szeneStarten(key: string, daten: object): void; /** abblenden, danach weiter */ abblenden(ms: number, dann: () => void): void; /** Teleport-Abreise der eigenen Figur (Lichtsäule); zurück: Dauer in ms, 0 = sofort */ teleportAbreise(): number;
   /* nur die 3D-Welt: eigene Darstellung der Mitspieler, Sprechblase über dem eigenen Helden, Laufzeit, Versetzen, Blickwinkel */
-  mitspielerNeu?(o: { versatz: { x: number; y: number }; karte: { breit: number; hoch: number } }): MitArt; eigeneBlase?(text: string): void; seit?(): number; versetzen?(x: number, y: number): void; blick?(): number;
+  mitspielerNeu?(o: { versatz: { x: number; y: number }; karte: { breit: number; hoch: number } }): MitArt; /** 3D: an eine Stelle springen (Abblenden, ohne Neuladen) – wie Wegstein und Splitterstein */ springen?(x: number, y: number): void; eigeneBlase?(text: string): void; seit?(): number; versetzen?(x: number, y: number): void; blick?(): number;
   /** eigener Kampf (3D-Darstellung) */ kampfNeu?(region: string, wx: number, wy: number, gefallen: () => void, wartend: boolean): WeltKampf }
 /** Darstellung der Mitspieler (2D: welt.ts Mitspieler, 3D: welt3d/mitspieler.ts) */
 export interface MitArt { liste(l: Fremder[]): void; weg(id: number): void; blase(id: number, text: string): void; schritt(dt: number): void; unterPunkt?(px: number, py: number): Fremder | null; /** Folgen: Stelle eines Mitspielers (Weltfelder) nach Namen */ ortVon?(name: string): { x: number; y: number } | null }
@@ -105,6 +106,8 @@ function reise(s: WeltKern, ziel?: { x: number; y: number }) { if (s.gesperrt) r
   s.halt(); s.gesperrt = true; try { localStorage.removeItem("ez_welt_pos"); } catch { /* privat */ }
   if (kampf) kampf.abreise(true); /* der Server gibt den Helden frei (kein Zurückholen an die alte Stelle) */
   const ms = s.teleportAbreise(); /* 3D-Held: Lichtsäule, er vergeht im Licht – erst danach abblenden */
+  if (s.versetzen && s.springen) { const z = ziel || { x: HEIM.x, y: HEIM.y }, sp = s.springen.bind(s); /* Hotfix 09.12.: in der 3D-Welt wie Wegstein und Splitterstein springen – das Neuladen der Seite brachte jedes Mal den Ladebildschirm */
+    setTimeout(() => { s.gesperrt = false; sp(z.x, z.y); }, Math.max(0, ms - 250)); return; }
   setTimeout(() => s.abblenden(300, () => { location.href = "./?von=teleport" + (ziel ? `&wx=${ziel.x}&wy=${ziel.y}` : "") + serverZusatz(); }), Math.max(0, ms - 250)); } /* ziel: vom Server gewürfelte Ankunft (Bot-Schutz) */
 /** Kampf in der offenen Welt: in einem Kampfgebiet (WELTZONEN) bewegt der Spielserver den Helden, Gegner und Treffer erscheinen an Ort und Stelle */
 let kampf: WeltKampf | null = null;
@@ -254,14 +257,14 @@ addEventListener("ez-wegstein", (e) => { const m = (e as CustomEvent).detail as 
   if (!m.ok || typeof m.x !== "number" || typeof m.y !== "number") { chatSystem(m.text || "Der Stein bleibt kalt."); return; }
   const s = zuFreundS, w = s as unknown as { springen?: (x: number, y: number) => void } | null; if (!s || !w || !w.springen) return;
   (document.querySelector("#ez-konto .tafel .schliessen") as HTMLElement | null)?.click();
-  chatSystem((m as { reisekarte?: boolean }).reisekarte ? `Die Reisekarte bringt dich nach ${m.name || "Hause"} – der freie Sprung für heute ist verbraucht.` : `Du reibst den Wegstein … er bringt dich nach ${m.name || "Hause"}. (${m.ladungen ?? 0} Ladung${m.ladungen === 1 ? "" : "en"} übrig)`);
+  chatSystem((m as { reisekarte?: boolean }).reisekarte ? `Die Reisekarte bringt dich nach ${m.name || "Hause"} – der freie Sprung für heute ist verbraucht.` : `Du reibst den Wegstein … er bringt dich nach ${m.name || "Hause"}. (${m.ladungen ?? 0} ${m.ladungen === 1 ? "Ladung" : "Ladungen"} übrig)`);
   const x = m.x, y = m.y, ms = s.teleportAbreise(); setTimeout(() => w.springen!(x, y), Math.max(0, ms - 250)); });
 /** Etappe 1: Reise-Schmuck (Amulett der Wacht) – wie der Wegstein: der Server hat geprüft, eine Ladung genommen und die Stelle gesetzt */
 addEventListener("ez-schmuck", (e) => { const m = (e as CustomEvent).detail as { ok?: boolean; text?: string; name?: string; x?: number; y?: number; rest?: number; g?: string };
   if (!m.ok || typeof m.x !== "number" || typeof m.y !== "number") { chatSystem(m.text || "Der Schmuck bleibt still."); return; }
   const s = zuFreundS, w = s as unknown as { springen?: (x: number, y: number) => void } | null; if (!s || !w || !w.springen) return;
   (document.querySelector("#ez-konto .tafel .schliessen") as HTMLElement | null)?.click();
-  chatSystem(`Du reibst das Amulett … es bringt dich nach ${m.name || "Hause"}. (${m.rest ?? 0} Ladung${m.rest === 1 ? "" : "en"} übrig)`);
+  chatSystem(`Du reibst das Amulett … es bringt dich nach ${m.name || "Hause"}. (${m.rest ?? 0} ${m.rest === 1 ? "Ladung" : "Ladungen"} übrig)`);
   const x = m.x, y = m.y, ms = s.teleportAbreise(); setTimeout(() => w.springen!(x, y), Math.max(0, ms - 250)); });
 /** Admin-Welt: Teleport aus dem Filmmenü – der Server hat geprüft und die Stelle gesetzt; Lichtsäule und Sprung wie beim Wegstein */
 addEventListener("ez-admin-teleport", (e) => { const m = (e as CustomEvent).detail as { ok?: boolean; text?: string; name?: string; x?: number; y?: number };

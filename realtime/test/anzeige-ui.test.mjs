@@ -1,4 +1,4 @@
-/* Anzeige im Spiel (25.11.2026): Gegner-Level in OSRS-Farben, Aktionstext oben mittig („Angreifen: Bandit“, „Fällen: Eiche“), Menü-Schalter „Dächer immer ausblenden“.
+/* Anzeige im Spiel (25.11.2026): Gegner-Level in Schwierigkeitsfarben, Aktionstext oben mittig („Angreifen: Bandit“, „Fällen: Eiche“), Menü-Schalter „Dächer immer ausblenden“.
    Aufruf: node test/anzeige-ui.test.mjs (BILD=pfad/ für Fotos). Gerüst aus quest03-ui.test.mjs (Quest 03 im Spiel, Gerüst aus holz-ui.test.mjs): Anna im Nordwald zwischen Förster Hartwig, dem Baum des Waldgottes und dem Waldstein.
    Förster sichtbar mit „!“ (Quest verfolgt), Antippen → „Mit Hartwig sprechen“, Baum und Stein stehen da. Aufruf: node test/quest03-ui.test.mjs (BILD=pfad/ für Fotos)
    Herkunft des Gerüsts: Holzfällerei im Spiel (Browser, echter Spielserver, nachgebildete Supabase; Grundgerüst aus bank-ui.test.mjs): Anna steht auf der Lichtung südlich der Waldmark,
@@ -99,6 +99,15 @@ try {
   if (knopf) { await knopf.click(); await anna.waitForTimeout(400); check(await anna.evaluate(() => localStorage.getItem("ez_daecher_aus")) === "1" && await knopf.getAttribute("aria-checked") === "true", "Eingeschaltet (gemerkt, Schalter an)");
     if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "anzeige-menue.png" });
     await knopf.click(); await anna.waitForTimeout(200); check(await anna.evaluate(() => localStorage.getItem("ez_daecher_aus")) === "0", "Wieder aus"); }
+  /* Leder-Look: der SERVER bestimmt (Nachricht { t:"aussehen", leder } → „ez-aussehen“), Standard an, kein Schalter in den Einstellungen; ändert keine Abmessungen */
+  { check(!(await anna.$('#ez-konto [data-t="leder"]')), "Einstellungen: kein Leder-Schalter mehr (Server entscheidet)");
+    const klasse = () => anna.evaluate(() => document.body.classList.contains("leder")), uzw = () => anna.evaluate(() => Number(getComputedStyle(document.documentElement).getPropertyValue("--uz"))), hoehe = await anna.evaluate(() => innerHeight);
+    check(await klasse(), "Leder-Look: ohne Servervorgabe standardmäßig an");
+    const erwartet = Math.round(0.86 * Math.min(1.5, Math.max(0.82, hoehe / 720)) * 100) / 100; check(Math.abs((await uzw()) - erwartet) < 0.011, `Leder-Look: Oberfläche passt sich der Bildschirmhöhe an (--uz ${await uzw()}, erwartet ${erwartet} bei ${hoehe} px)`);
+    await anna.evaluate(() => window.dispatchEvent(new CustomEvent("ez-aussehen", { detail: { leder: false } }))); await anna.waitForTimeout(250);
+    check(!(await klasse()) && (await anna.evaluate(() => localStorage.getItem("ez_leder_server"))) === "0", "Leder-Look: Server sagt aus → body.leder weg, gemerkt");
+    await anna.evaluate(() => window.dispatchEvent(new CustomEvent("ez-aussehen", { detail: { leder: true } }))); await anna.waitForTimeout(250);
+    check(await klasse(), "Leder-Look: Server sagt an → body.leder da"); }
   /* Welt wechseln: Fenster mit „Riftmere 1“ (aktuell) und Spielerzahl; kurz nach dem Kampf der Hinweis auf die Wartezeit */
   const wk = await anna.$('#ez-konto [data-t="welt"]'); check(Boolean(wk) && /Riftmere 1/.test(await wk.textContent()), "Einstellungen: „Welt · Beta ›“");
   if (wk) { await anna.click('#ez-konto [data-t="welt"]', { timeout: 30000 }).catch(() => {}); /* über den Selektor: der gemerkte Knopf kann inzwischen neu gezeichnet sein (#109) */ await anna.waitForSelector("#ez-konto .weltliste", { timeout: 30000 }).catch(() => {}); await anna.waitForFunction(() => /Riftmere 1/.test((document.querySelector("#ez-konto .weltzeile") || {}).textContent || ""), null, { timeout: 30000 }).catch(() => {}); /* unter Last (#109) */

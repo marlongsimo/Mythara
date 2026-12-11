@@ -17,7 +17,7 @@ Jedes Skript nennt Aufruf und Eingaben in seinem Kopf (`head -20 fabrik/<datei>`
 | `bart.py` | stilisierte Bärte auf dem Gesicht eines Grundkörpers erzeugen (Blender-Python, gleiche Machart wie frisuren.py). |
 | `baukasten.py` | Baukasten-Eingang: ein neues Teil (Rüstung, Kleidung, Waffe, Schild) zu einer fertigen Figur hinzufügen. |
 | `baum_blatttextur.py` | Beispielbäume mit sehr wenigen Dreiecken, bei denen die Textur die Arbeit macht: kurzer dicker Stamm mit Wurzelanlauf (Rindentextur), eine große kantige Krone aus Sechsecken-Ringen (kachelnde Blatttextur mit zwei Blattgrößen, dunk |
-| `baum_deko.py` | Deko-Bäume und -Büsche im Stil von OSRS (80–120 Dreiecke): grobe Kuppel-/Kegelkronen mit unruhigem Rand, Wurzelansatz am Stamm, das Blattwerk steckt in einer gesprenkelten 128-px-Textur (hart gefiltert, wie dort). |
+| `baum_deko.py` | Deko-Bäume und -Büsche im kantigen Low-Poly-Stil (80–120 Dreiecke): grobe Kuppel-/Kegelkronen mit unruhigem Rand, Wurzelansatz am Stamm, das Blattwerk steckt in einer gesprenkelten 128-px-Textur (hart gefiltert, wie dort). |
 | `baum_export.py` | einen Meshy-Baum als 3D-Spieldatei für die offene Welt ausgeben (Blender).   python3 fabrik/baum_export.py -- <meshy.blend> <ziel.glb> <höhe in m> [textur=1024] [luecken=1] luecken=1: graue Füllflächen und schwarze Lücken der Text |
 | `baum_holz.py` | die sechs Holzfällerei-Bäume (Eiche, Tanne, Eibe, Moorweide, Kernbaum, Weltenbaum-Setzling) samt Stümpfen. Vorgaben: höchstens 400 Dreiecke, 5,5 m hoch (Modelle werden zuerst in Kleinmaß gebaut und dann auf 5,5 m skaliert), Stamm  |
 | `baum_lowpoly.py` | Beispielbäume mit sehr wenigen Dreiecken (kantiger Stil der Spielwelt): Laubbaum (ca. 90) und Nadelbaum (ca. 60).   <blender-python> fabrik/baum_lowpoly.py -- <ziel_ordner> [vorschau_ordner] Schreibt baum-lowpoly-laub.glb und baum |
@@ -57,7 +57,7 @@ Jedes Skript nennt Aufruf und Eingaben in seinem Kopf (`head -20 fabrik/<datei>`
 | `graufurt_wacht.py` | die Wacht von Graufurt aus der Stadtwache: Blau → Schiefergrau-Blau (der graue Fluss) und auf dem Schild das Wappen „Turm über drei Wellen“ (Quest A2): drei silberne Wellenlinien unter dem Turm, in die Textur gemalt. |
 | `griff_versetzen.py` | starre Teile (Waffen, Schilde) am Knochen verschieben, ohne Blender (nur das glTF-JSON, die Netze bleiben komprimiert). |
 | `grotte_deko.py` | Deko-Modelle der Lichtergrotte (Etappe 2, Auftrag Welt/Leitstelle 7.12.): wenige Dreiecke (höchstens 300), 128-px-Palette (Stein, Moos, Holz, Metall), Leuchtteile als eigenes Material mit Emission (hell) oder dunkel (aus). 1 Einhe |
-| `grundfigur_tauschen.py` | Körper einer Grundfigur (basemann3d/basefrau3d) gegen einen neuen tauschen (modularer Baukasten, „wie RuneScape“). |
+| `grundfigur_tauschen.py` | Körper einer Grundfigur (basemann3d/basefrau3d) gegen einen neuen tauschen (modularer Baukasten, „wie in klassischen Online-Rollenspielen“). |
 | `grundkoerper.py` | einen unbekleideten Grundkörper (z. B. aus Meshy, ohne Textur) für die Fabrik vorbereiten. |
 | `grundstruktur.py` | eine neue Grundstruktur (Mann, Frau, …) nach der Vorlage anlegen. |
 | `haar_anpassen.py` | Frisuren und Bärte von einer Grundfigur auf eine andere übertragen (z. B. auf einen neuen Grundkörper). |
@@ -71,6 +71,8 @@ Jedes Skript nennt Aufruf und Eingaben in seinem Kopf (`head -20 fabrik/<datei>`
 | `helm.py` | einfacher Nasalhelm, an die Kopfform eines Grundkörpers angepasst (Teilnetz für rig.py, starr am Kopf: "nur_knochen": ["kopf"]). |
 | `helm_anpassen.py` | einen eigenständigen 3D-Helm (z. B. von Meshy, auch mit Halsschutz) auf einen Grundkörper setzen. |
 | `hochland_objekte.py` | Objekte der Hochlande (Phase 11, #148) in Blender bauen (glb, Maßstab 1 = 1 m, Ursprung Mitte unten). |
+| `inselbruecke.py` | Eingestürzte Steinbrücke zur Insel östlich der Glutsande: 6 Weltobjekte (kopf, bogen, bruch, truemmer_a, truemmer_b, kopf_insel), glb nach img/objekte3d/inselbruecke/, danach meshopt.   <blender-python> fabrik/inselbruecke.py -- alle img/objekte3d/inselbruecke |
+| `splitterstadt.py` | Splitterstadt der Gnome (Hochlande): 13 Weltobjekte (Palisade, Ecke, Tor, Eckturm, 2 Hütten, Werkstatt, Schmiede, Grubeneingang, Gehegezaun, Kiste, Kristallhaufen, Lore), glb nach img/objekte3d/splitterstadt/, danach meshopt.   <blender-python> fabrik/splitterstadt.py -- alle img/objekte3d/splitterstadt |
 | `huelle.py` | ein Körpermodell ohne Bild-zu-3D-Dienst: Hülle aus drei Ansichten. |
 | `jacke_anpassen.py` | eine Jacke / ein Wams mit Ärmeln (z. B. von Meshy) auf einen Grundkörper setzen. |
 | `jagdmeisterin_teile.py` | Teile der Jagdmeisterin (Etappe 1, Leitstelle 02.12.): Fellkragen und Bogen mit Köcher auf dem Rücken. Prozedural, ohne Dienste. |
@@ -176,5 +178,7 @@ Jedes Skript nennt Aufruf und Eingaben in seinem Kopf (`head -20 fabrik/<datei>`
 | `werk_bewegungen.py` | Werk-Bewegungen des Handwerks für die Grundfiguren (basemann3d, basefrau3d), als eigene Datei neben dem Modell. |
 | `werkbank.py` | Werkbank (Handwerk) in Blender bauen: Bohlenplatte, Werkzeugwand, Schraubstock, Ablage, Späne; Hammer und Holzbeil aus img/objekte3d/skilling/utensilien.   python3 fabrik/werkbank.py -- <ziel ohne Endung>   → <ziel>.blend und Vors |
 | `werkbank_backen.py` | Holz der Werkbank in eine Textur backen (Blender-Muster gehen nicht ins glTF) und als Spieldatei ausgeben.   python3 fabrik/werkbank_backen.py -- <werkbank.blend> img/objekte3d/skilling/handwerk/werkbank.glb |
+| `schneidertisch.py` | Schneidertisch (Schneiderei): Bohlentisch wie die Werkbank mit Webstuhl und Gerbrahmen, Stoff, Garn, Schere, Schabeisen.   python3 fabrik/schneidertisch.py -- <ziel ohne Endung>   → <ziel>.blend; dann fabrik/werkbank_backen.py <ziel>.blend img/objekte3d/schneidertisch.glb, danach meshopt |
+| `beruf_symbole_neu.py` | Berufssymbole Holzkunst und Schneiderei (Gold auf Schwarz wie die übrigen), 256 und 64 px.   python3 fabrik/beruf_symbole_neu.py [zielordner] |
 | `werkstueck_bauen.py` | Werkstück zum Schnitzen (#221): ein Stück Stamm für die linke Hand, prozedural in Blender (ohne kostenpflichtige Dienste). |
 | `werkzeuge.py` | einfache Werkzeuge für Dorf-NPCs, als starre Teile für die Hand (rig.py "art": "schwert"). |

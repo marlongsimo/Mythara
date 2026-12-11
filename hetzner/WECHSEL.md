@@ -26,7 +26,7 @@ Eine Stelle: `realtime/client/server-ziel.js` (wird als `echtzeit/server-ziel.js
 ## Rückweg
 `server-ziel.js` zurück auf Render. Render bleibt eine Woche daneben stehen und wird erst danach abgeschaltet.
 
-## Messwerte (Lasttest 07.12., Kampfwelt, OSRS-Takt, Server one.com Cloud server M, 4 vCPU)
+## Messwerte (Lasttest 07.12., Kampfwelt, Spieltakt, Server one.com Cloud server M, 4 vCPU)
 - 250 Spieler: Takt sauber (p99 547 ms bei 500 ms Soll).
 - 500 Spieler: p99 995 ms, spielbar.
 - 1000 Spieler (alle im selben Gebiet): Takt gerät stark ins Wanken.

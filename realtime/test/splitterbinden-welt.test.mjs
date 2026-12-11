@@ -7,7 +7,9 @@
  * Aufruf: node test/splitterbinden-welt.test.mjs   (nach node build.mjs)
  */
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
-import { QB, QUEST_A1, QUEST_A3, QUEST_B1, LADUNG_MAX, xpFuer } from "./sim.gebaut.mjs";
+import { QB, QUEST_A1, QUEST_A3, QUEST_B1, LADUNG_MAX, xpFuer, teilAn } from "./sim.gebaut.mjs";
+/* Teil-Schalter wie der Server sie sieht: Umgebung an/aus übersteuert, sonst Etappe 1 (ETAPPE1_AN bzw. ETAPPE1_WELTEN) – so bleibt der Test vor und nach dem 14.12. gültig */
+const SPLITTERNETZ_AN = teilAn(1, process.env.SPLITTERNETZ, "beta"), REISE_OHNE_PAUSE_AN = teilAn(1, process.env.REISE_OHNE_PAUSE, "beta");
 const require = createRequire(import.meta.url), WebSocket = require("ws");
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
 const A = "00000000-0000-0000-0000-00000000a001", B = "00000000-0000-0000-0000-00000000b002", C = "00000000-0000-0000-0000-00000000c003", D = "00000000-0000-0000-0000-00000000d004", E = "00000000-0000-0000-0000-00000000e005";
@@ -117,7 +119,7 @@ try {
   await stelle(anna, 6530.5, 6430.5); const vor = lad(anna); let w = await reiben(anna, "weidenhain_linde");
   check(w.ok && Math.floor(w.x) >= 6450 && Math.floor(w.x) <= 6453 && Math.floor(w.y) >= 6681 && Math.floor(w.y) <= 6686 && w.region === "weidenhain" && lad(anna) === vor - 1, `Reiben → Linde: Position vom Server (gestreut, Bereich 4 × 6), eine Ladung weniger (${vor} → ${lad(anna)})`);
   w = await reiben(anna, "weidenhain_linde"); check(!w.ok && /noch warm/.test(w.text || ""), "Gleich noch einmal: Abklingzeit (" + w.text + ")");
-  await schlaf(4200); if (process.env.SPLITTERNETZ === "an") { w = await reiben(anna, "nordsaum"); check(!w.ok && /Nordsaum/.test(w.text || ""), "Splitternetz (Etappe 1): Nordsaum (statt Osthof) ohne A3 und ungebunden: gesperrt"); }
+  await schlaf(4200); if (SPLITTERNETZ_AN) { w = await reiben(anna, "nordsaum"); check(!w.ok && /Nordsaum/.test(w.text || ""), "Splitternetz (Etappe 1): Nordsaum (statt Osthof) ohne A3 und ungebunden: gesperrt"); }
   else { w = await reiben(anna, "osthof_muehle"); check(!w.ok && /Mühle/.test(w.text || ""), "Ziel Osthof ohne A3: gesperrt"); }
   w = await reiben(anna, "graufurt"); check(!w.ok, "Unbekanntes Ziel: abgelehnt");
   w = await reiben(cora, "weidenhain_linde"); check(!w.ok && /leer/.test(w.text || ""), "Cora (keine Ladung): der Stein ist leer");
@@ -132,7 +134,7 @@ try {
   const zb = await kampf(TB, 33.5, 57); await schlaf(1500); const sch = zb.w.find((x) => x[2] === "zielscheibe");
   if (sch) { zb.ws.send(JSON.stringify({ t: "ziel", id: sch[0] })); await schlaf(3000); }
   w = await reiben(ben, "weidenhain_linde");
-  if (process.env.REISE_OHNE_PAUSE === "an") check(sch && w.ok, "Schalter REISE_OHNE_PAUSE an: Ben springt mitten im Kampf weg (Flucht immer möglich, Nutzer 02.12.) " + (w.text || ""));
+  if (REISE_OHNE_PAUSE_AN) check(sch && w.ok, "Schalter REISE_OHNE_PAUSE an: Ben springt mitten im Kampf weg (Flucht immer möglich, Nutzer 02.12.) " + (w.text || ""));
   else check(sch && !w.ok && /Kampf/.test(w.text || ""), "Ben schießt auf die Zielscheibe: „Mitten im Kampf schweigt der Stein.“");
   { /* Essen und Trank im Kampf (Wunsch des Nutzers 1.12.): der Trank hat eine eigene Sperre von 3 Ticks, Essen im selben Takt geht trotzdem; außerhalb des Kampfs keine Trank-Sperre */
     const nimm = async (g) => { const i = ben.inv.rucksack.findIndex((x) => (typeof x === "string" ? x : x.g) === g); sende(ben, { t: "inv", tat: "trinken", i }); return (await warte(ben, (m) => m.t === "getrunken" || (m.t === "chat" && m.kanal === "system"), 3000)) || {}; };

@@ -13,9 +13,9 @@
 process.env.JAGD = "an"; process.env.ANKERHOLM = "0";
 import { build } from "esbuild"; import { tmpdir } from "node:os"; import { join } from "node:path"; import { unlinkSync } from "node:fs";
 const datei = join(tmpdir(), `riftmere-jagd-${process.pid}.mjs`);
-await build({ stdin: { contents: 'export * as J from "./shared/jagd"; export * as S from "./server/src/jagd"; export * as I from "./server/src/inventar"; export * as QB from "./shared/questbau"; export { MONSTER } from "./shared/config"; export { Sim } from "./shared/sim"; export { KARTEN } from "./shared/karten"; export { kampfwerte, NULL_XP } from "./shared/kampfwerte"; export { startAusruestung } from "./shared/gegenstaende";',
+await build({ stdin: { contents: 'export * as J from "./shared/jagd"; export * as S from "./server/src/jagd"; export * as I from "./server/src/inventar"; export * as QB from "./shared/questbau"; export { MONSTER } from "./shared/config"; export { heldenlevel } from "./shared/kampfwerte"; export { Sim } from "./shared/sim"; export { KARTEN } from "./shared/karten"; export { kampfwerte, NULL_XP } from "./shared/kampfwerte"; export { startAusruestung } from "./shared/gegenstaende";',
   resolveDir: new URL("..", import.meta.url).pathname, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
-const { J, S, I, QB, MONSTER, Sim, KARTEN, kampfwerte, NULL_XP, startAusruestung } = await import(datei); unlinkSync(datei);
+const { J, S, I, QB, MONSTER, heldenlevel, Sim, KARTEN, kampfwerte, NULL_XP, startAusruestung } = await import(datei); unlinkSync(datei);
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; return ok; };
 const DB = {}, sb = async (pfad) => { if (pfad.startsWith("/rest/v1/rpg_held?")) { const u = /user_id=eq\.([^&]+)/.exec(pfad)[1]; return DB[u] ? [DB[u]] : []; } return null; };
 const laden = async (u, inv = {}) => { DB[u] = { waffe: "schwert", quests: {}, inventar: { angelegt: {}, rucksack: [], v: 3, ...inv } }; return I.inventarLaden(sb, u); };
@@ -28,6 +28,10 @@ console.log("\nAuswahl");
 { const K = J.jagdKandidaten(30, () => true);
   check(K.length >= 3 && K.every((t) => J.jagdbar(t) && !MONSTER[t].boss && Math.abs((MONSTER[t].stufe ?? MONSTER[t].planStufe) - 25) <= 20), `Level 30: ${K.length} passende Arten (Stufe 15–35), keine Bosse (${K.slice(0, 6).join(", ")} …)`);
   const K5 = J.jagdKandidaten(5, () => true), K80 = J.jagdKandidaten(80, () => true); check(K5.every((t) => (MONSTER[t].stufe ?? 1) <= 10) && K80.every((t) => (MONSTER[t].stufe ?? 1) >= 65) && K5.join() !== K80.join(), `Level 5 und 80 bekommen andere Arten (${K5.length} / ${K80.length})`);
+  { check(J.HELD_MAX === heldenlevel(Object.fromEntries(["geschick", "staerke", "fernkampf", "magie", "lp", "defense"].map((k) => [k, 1e12]))), `Höchstes Heldenlevel ${J.HELD_MAX}`);
+    const alle = [...J.JAGD_REGIONEN.keys()].filter((t) => J.jagdbar(t)), nie = alle.filter((t) => ![...Array(J.HELD_MAX)].some((_, i) => J.jagdKandidaten(i + 1, () => true).includes(t)));
+    check(nie.length === 0, `Bugfix 09.12.: jede jagdbare Art kommt bei irgendeinem Heldenlevel dran${nie.length ? " – nie: " + nie.join(", ") : ""}`);
+    if (MONSTER.eisgolem && alle.includes("eisgolem")) check(MONSTER.eisgolem.stufe > J.HELD_MAX + J.UEBER && J.jagdKandidaten(J.HELD_MAX, () => true).includes("eisgolem"), `Eisgolem (Stufe ${MONSTER.eisgolem.stufe}) beim Höchstlevel im Angebot`); }
   const reg = J.JAGD_REGIONEN.get(K[0]); check(!J.jagdKandidaten(30, (r) => !reg.includes(r)).includes(K[0]) || J.JAGD_REGIONEN.get(K[0]).length > 1, "Arten nur aus Regionen, die der Spieler betreten darf");
   const a = J.jagdAngebote(30, () => true, zufall); check(a.length === 3 && new Set(a.map((x) => x.typ)).size === 3 && a.every((x) => { const [lo, hi] = J.jagdSpanne(x.typ); return x.n >= lo && x.n <= hi && x.lohn.splitter > 0 && x.lohn.marken >= 1 && x.regionen.length > 0 && !("xp" in x.lohn); }), `3 verschiedene Angebote mit Menge in der Spanne und Lohn (${a.map((x) => `${x.n}× ${x.name}`).join(", ")})`);
   const t = K[0], alt = MONSTER[t].jagd; MONSTER[t].jagd = { min: 7, max: 7 }; check(J.jagdSpanne(t).join() === "7,7", "Spanne aus dem Gegner-Eintrag (jagd {min, max})"); MONSTER[t].jagd = { min: 1, max: 2, aus: true }; check(!J.jagdKandidaten(30, () => true).includes(t), "jagd.aus: nie als Auftrag"); MONSTER[t].jagd = alt; }

@@ -1,5 +1,5 @@
 /*
- * Riftmere – Gleiten im OSRS-Takt (Abnahme des Nutzers 07.12.: „Laufen sieht abgehackt aus“).
+ * Riftmere – Gleiten im Spieltakt (Abnahme des Nutzers 07.12.: „Laufen sieht abgehackt aus“).
  * Bisher glitt eine Figur in genau einem Tick zum neuen Feld. Kam der nächste Zustand auch nur etwas später (Netz-Jitter), stand sie kurz,
  * die Laufbewegung sprang auf „ruhe“ und startete am nächsten Feld neu – das Ruckeln.
  * Jetzt: jede Strecke dauert GLEIT Ticks (etwas länger als ein Tick) und beginnt dort, wo die Figur gerade steht. Beim gleichmäßigen Laufen

@@ -41,6 +41,8 @@ update-willkommen-ui
 wache-statistik-ui
 wache-ui
 wegstein-ui
+welt-kampf
+welt3d-npc
 welt3d-ui
 weltenwahl-ui
 zurueck-ui
@@ -59,3 +61,6 @@ satzwahl-ui
 handy
 server-kampf
 neuigkeiten-quer-ui
+herkunft
+kontakt-seite
+sprache-startseiten-ui

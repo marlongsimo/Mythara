@@ -36,6 +36,7 @@ TESTS=(
   quest02-welt
   quest03-welt
   questbau
+  sprache
   splitterbinden-welt
   fischen-kochen-welt
   b2-welt
@@ -46,6 +47,9 @@ TESTS=(
   sueden-welt
   welt-federmutter
   welt-gegnerdichte
+  welt-lager
+  welt-waelle
+  welt-inselbruecke
   welt-wegsicher
   welt-troedler
   welt-beleben
@@ -96,8 +100,9 @@ TESTS=(
   inhalt-phase9
   inhalt-phase10
   bosse-116
-  quest-umrechnung
   rucksack-voll
+  quest-umrechnung
+  questumbau
   admin-bosskammern
   gegner-hoehe
   boss-quest-machbar
@@ -137,9 +142,11 @@ TESTS=(
   bildzeit
   jagd
   sammelbuch
-  aggro-osrs
+  aggro
   gruender
   reise-pause
+  aussehen
+  reihe-drehung
   schmuck
   lagerschein
   splitternetz
@@ -189,8 +196,8 @@ TESTS=(
   spezial
   nischenwaffen
   weltzustand
-  osrs-gleiten
-  osrs-takt
+  takt-gleiten
+  spieltakt
   tod-admin-welt
   tod-welten
   gegner-vorbereitet

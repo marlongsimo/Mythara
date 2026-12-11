@@ -8,9 +8,11 @@ import { bilderPruefen } from "./rahmen";
 import { blockieren, blockierteNamen } from "./welt";
 import { fehlerMeldenFenster } from "./fehlermelden";
 import { dropsAn, dropsSetzen, daecherAus, daecherAusSetzen } from "./skills";
+import { massNeu } from "./uimass";
 import { musikAus, musikAusSetzen } from "./musik";
 import { grafikStufe, GRAFIK_SCHLUESSEL, GRAFIK_NUR_FLUESSIG, type Grafik } from "./welt3d/motor";
 import { eigenesLevel } from "./skills";
+import { t as ue, sprache } from "../../shared/sprache";
 import { profilZeigen } from "./held";
 import { HELDEN, stufeAusEp, EP_BIS, STUFE_MAX } from "../../shared/config";
 import { KARTEN, KAMPFFOLGE, ORTREIHE } from "../../shared/karten";
@@ -177,21 +179,24 @@ export function menueTafel(zu: () => void) {
   const f = $("#ez-konto"); f.hidden = false; const n = kontoName();
   const schliessen = () => { removeEventListener("keydown", esc, true); f.hidden = true; f.innerHTML = ""; zu(); };
   const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); schliessen(); } }; addEventListener("keydown", esc, true);
-  f.innerHTML = `<div class="tafel menue"><i class="ecke a"></i><i class="ecke b"></i><i class="ecke c"></i><i class="ecke d"></i><button type="button" class="schliessen" data-t="zu" aria-label="Schließen">✕</button>
-    <h2>Einstellungen</h2><div class="zier"></div>
+  f.innerHTML = `<div class="tafel menue"><i class="ecke a"></i><i class="ecke b"></i><i class="ecke c"></i><i class="ecke d"></i><button type="button" class="schliessen" data-t="zu" aria-label="${ue("Schließen")}">✕</button>
+    <h2>${ue("Einstellungen")}</h2><div class="zier"></div>
     <div class="espalten"><div class="einst">
-      <button type="button" data-t="drops" class="schalter${dropsAn() ? " an" : ""}" role="switch" aria-checked="${dropsAn()}"><span>XP-Drops anzeigen</span><i class="regler"></i></button>
-      <button type="button" data-t="daecher" class="schalter${daecherAus() ? " an" : ""}" role="switch" aria-checked="${daecherAus()}"><span>Dächer immer ausblenden</span><i class="regler"></i></button>
-      <button type="button" data-t="musik" class="schalter${musikAus() ? "" : " an"}" role="switch" aria-checked="${!musikAus()}"><span>Musik</span><i class="regler"></i></button>
+      <button type="button" data-t="drops" class="schalter${dropsAn() ? " an" : ""}" role="switch" aria-checked="${dropsAn()}"><span>${ue("XP-Drops anzeigen")}</span><i class="regler"></i></button>
+      <button type="button" data-t="daecher" class="schalter${daecherAus() ? " an" : ""}" role="switch" aria-checked="${daecherAus()}"><span>${ue("Dächer immer ausblenden")}</span><i class="regler"></i></button>
+      <button type="button" data-t="musik" class="schalter${musikAus() ? "" : " an"}" role="switch" aria-checked="${!musikAus()}"><span>${ue("Musik")}</span><i class="regler"></i></button>
+      <button type="button" data-t="fx" class="schalter${(lies("ez_fx_aus") === "1") ? "" : " an"}" role="switch" aria-checked="${!(lies("ez_fx_aus") === "1")}"><span>${ue("Kampfeffekte (Partikel)")}</span><i class="regler"></i></button>
+      <button type="button" data-t="wackeln" class="schalter${(lies("ez_wackeln_aus") === "1") ? "" : " an"}" role="switch" aria-checked="${!(lies("ez_wackeln_aus") === "1")}"><span>${ue("Kamerawackeln")}</span><i class="regler"></i></button>
       <button type="button" data-t="grafik" class="schalter${grafikStufe() === "scharf" ? " an" : ""}" role="switch" aria-checked="${grafikStufe() === "scharf"}"${GRAFIK_NUR_FLUESSIG ? ' disabled title="Auf Mobilgeräten nur flüssig"' : ""}><span>Grafik <small>${grafikStufe() === "scharf" ? "scharf" : GRAFIK_NUR_FLUESSIG ? "flüssig (Mobilgerät)" : "flüssig"}</small></span><i class="regler"></i></button>
       <p class="ehinweis" hidden>Figurenbilder wechseln nach dem Neuladen.</p>
     </div><div class="erechts">
-    <button type="button" class="weltknopf" data-t="welt"><span>Welt</span><b>${(WELTEN.find((W) => W.id === aktuelleWelt()) || WELTEN[0]).name}</b><i>›</i></button>
-    <button type="button" class="weltknopf" data-t="bilder"><span>Bilder prüfen</span><b></b><i>›</i></button>
-    <button type="button" class="weltknopf" data-t="blockiert"><span>Blockierte Spieler</span><b>${blockierteNamen().length}</b><i>›</i></button>
-    <button type="button" class="weltknopf fehlerknopf" data-t="fehler"${n ? "" : " disabled"}><span>Fehler melden</span><b>${n ? "" : "Nur mit Konto"}</b><i>›</i></button>
-    ${n ? `<button type="button" class="abmelden" data-t="ab">Abmelden <small>${n}</small></button>` : `<button type="button" class="abmelden" data-t="hin">Anmelden</button>`}</div></div>
-    <p class="klein">Riftmere · <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a> · <a href="impressum.html" target="_blank" rel="noopener">Impressum</a></p></div>`;
+    <div class="sprachzeile"><span>${ue("Sprache")}: ${sprache() === "en" ? "English" : "Deutsch"}</span><small>${ue("Im Startbildschirm änderbar.")}</small></div>
+    <button type="button" class="weltknopf" data-t="welt"><span>${ue("Welt")}</span><b>${(WELTEN.find((W) => W.id === aktuelleWelt()) || WELTEN[0]).name}</b><i>›</i></button>
+    <button type="button" class="weltknopf" data-t="bilder"><span>${ue("Bilder prüfen")}</span><b></b><i>›</i></button>
+    <button type="button" class="weltknopf" data-t="blockiert"><span>${ue("Blockierte Spieler")}</span><b>${blockierteNamen().length}</b><i>›</i></button>
+    <button type="button" class="weltknopf fehlerknopf" data-t="fehler"${n ? "" : " disabled"}><span>${ue("Fehler melden")}</span><b>${n ? "" : ue("Nur mit Konto")}</b><i>›</i></button>
+    ${n ? `<button type="button" class="abmelden" data-t="ab">${ue("Abmelden")} <small>${n}</small></button>` : `<button type="button" class="abmelden" data-t="hin">${ue("Anmelden")}</button>`}</div></div>
+    <p class="klein">Riftmere · <a href="datenschutz.html" target="_blank" rel="noopener">${ue("Datenschutz")}</a> · <a href="impressum.html" target="_blank" rel="noopener">${ue("Impressum")}</a></p></div>`;
   f.onpointerdown = (e) => e.stopPropagation(); f.onkeydown = (e) => e.stopPropagation(); f.onkeyup = (e) => e.stopPropagation();
   f.onclick = (e) => { const t = (e.target as HTMLElement).closest("[data-t]") as HTMLElement | null; if (e.target === f) { schliessen(); return; } if (!t) return; const w = t.dataset.t;
     if (w === "welt") { weltenFenster(f.querySelector(".tafel") as HTMLElement); return; }
@@ -202,6 +207,7 @@ export function menueTafel(zu: () => void) {
     if (w === "fehler") { if (!n) return; removeEventListener("keydown", esc, true); f.innerHTML = ""; fehlerMeldenFenster(zu); return; } /* Fehler melden (nur mit Konto) */
     if (w === "blockiert") { blockiertFenster(f.querySelector(".tafel") as HTMLElement); return; }
     if (w === "daecher") { daecherAusSetzen(!daecherAus()); t.classList.toggle("an", daecherAus()); t.setAttribute("aria-checked", String(daecherAus())); return; }
+    if (w === "fx" || w === "wackeln") { const k = w === "fx" ? "ez_fx_aus" : "ez_wackeln_aus", aus = !(lies(k) === "1"); try { localStorage.setItem(k, aus ? "1" : "0"); } catch { /* privat */ } t.classList.toggle("an", !aus); t.setAttribute("aria-checked", String(!aus)); return; }
     if (w === "musik") { musikAusSetzen(!musikAus()); t.classList.toggle("an", !musikAus()); t.setAttribute("aria-checked", String(!musikAus())); return; }
     if (w === "grafik") { if (GRAFIK_NUR_FLUESSIG) return; /* #224 */ const g: Grafik = grafikStufe() === "scharf" ? "fluessig" : "scharf"; /* #110: wirkt sofort (Pixelverhältnis, Bäume, Figuren); die Figurenbilder erst nach dem Neuladen */
       const M = (window as unknown as { EZW?: { welt3d?: { motor?: { grafikSetzen?: (g: Grafik) => void } } } }).EZW?.welt3d?.motor; if (M && M.grafikSetzen) M.grafikSetzen(g); else { try { localStorage.setItem(GRAFIK_SCHLUESSEL, g); } catch { /* privat */ } }
@@ -225,7 +231,15 @@ function blockiertFenster(tafel: HTMLElement): void {
     if (t.closest('[data-w="zurueck"]')) { tafel.onclick = null; tafel.innerHTML = alt; const z = tafel.querySelector('[data-t="blockiert"] b'); if (z) z.textContent = String(blockierteNamen().length); return; }
     const b = t.closest<HTMLElement>("[data-frei]"); if (b) { blockieren(b.dataset.frei || "", false); zeichnen(); } }; }
 
-/* ---------- Welten (wie in OSRS): die verfügbaren Welten mit Spielerzahl; wechseln erst 10 s nach dem letzten Kampf. Bisher gibt es nur „Riftmere 1“ (id „beta“). ---------- */
+/* ---------- Welten: die verfügbaren Welten mit Spielerzahl; wechseln erst 10 s nach dem letzten Kampf. Bisher gibt es nur „Riftmere 1“ (id „beta“). ---------- */
+/** Kein Markieren im Spiel (09.12.): auch wenn irgendwo ein Stil Text markierbar macht, wird das Markieren außerhalb von Eingabefeldern verhindert; Bilder lassen sich nicht ziehen (kein Geisterbild). */
+addEventListener("selectstart", (e) => { const t = e.target as Node | null, el = t && (t.nodeType === 1 ? (t as HTMLElement) : t.parentElement); if (el && el.closest("input, textarea, select, [contenteditable='true'], .tafel.gruppe .code")) return; e.preventDefault(); });
+addEventListener("dragstart", (e) => { const t = e.target as HTMLElement | null; if (t && (t.tagName === "IMG" || t.tagName === "A")) e.preventDefault(); }, true);
+/** Leder-Look: der SERVER bestimmt für alle (Umgebung LEDER=an|aus, Standard an) und schickt beim Anmelden { t: "aussehen", leder } → Ereignis „ez-aussehen“. Ohne Nachricht (alter Server) bleibt er an; der zuletzt gemeldete Wert wird gemerkt, damit beim nächsten Start nichts aufblitzt. Nur für Entwickler: ?leder=1/0 gilt für diese Sitzung und geht dem Server vor. Wirkt über body.leder (Stile in index.html), ändert keine Abmessungen. */
+const ledersetzen = (an: boolean): void => { document.body.classList.toggle("leder", an); massNeu(); dispatchEvent(new Event("resize")); };
+const ledertest = (): string | null => { try { return sessionStorage.getItem("ez_leder_test"); } catch { return null; } };
+{ try { const q = new URLSearchParams(location.search).get("leder"); if (q === "1" || q === "0") sessionStorage.setItem("ez_leder_test", q); } catch { /* privat */ } const t = ledertest(); ledersetzen(t ? t === "1" : lies("ez_leder_server") !== "0"); }
+if (typeof window !== "undefined") window.addEventListener("ez-aussehen", (e) => { const an = (e as CustomEvent<{ leder?: boolean }>).detail?.leder !== false; try { localStorage.setItem("ez_leder_server", an ? "1" : "0"); } catch { /* privat */ } const t = ledertest(); if (!t) ledersetzen(an); });
 const WELTEN = [{ id: "beta", name: "Riftmere 1" }, { id: "admin", name: "Riftmere Admin" }];
 /* #212: „Riftmere Admin“ (Filmstudio) gibt es nur für Admins: der Server schickt „ez-film-erlaubt“; die echte Welt meldet „ez-welt-id“ */
 let adminErlaubt = false, serverWelt = "";

@@ -48,11 +48,11 @@ interface Spec { /** #151: der Nachhall selbst (löst keine Passive aus) */ nach
 /** #143 Streifgebiet: so weit (Felder) liegt das nächste Ziel höchstens, Pause dazwischen (s) */
 /** Folge.angriff: so lange (s) ohne Ziel, dann geht der Gegner */
 export const EINMAL_WEG = 20;
-/** OSRS-Takt: rechnet die Simulation einen Schritt je Spiel-Tick (DT = 0,5 s)? Dann laufen Geschosse und Zeiten in ganzen Ticks */
+/** Spieltakt: rechnet die Simulation einen Schritt je Spiel-Tick (DT = 0,5 s)? Dann laufen Geschosse und Zeiten in ganzen Ticks */
 export const imTickTakt = (): boolean => DT >= KAMPF_TICK - 1e-9;
 /** Flugzeit eines Geschosses im Tick-Takt (eigene Riftmere-Regel): 1 Tick, dazu 1 Tick je angefangene 5 Felder über die ersten 2 hinaus – 2 Felder: 1, 6 Felder: 2, 10 Felder: 3 */
 export const FLUG_FELDER_JE_TICK = 5;
-/** OSRS-Takt: eine Zeit in Sekunden auf ganze Ticks (nächster, mindestens 1) */
+/** Spieltakt: eine Zeit in Sekunden auf ganze Ticks (nächster, mindestens 1) */
 export const aufTicks = (sek: number): number => Math.max(1, Math.round(sek / KAMPF_TICK)) * KAMPF_TICK;
 export const flugTicks = (felder: number): number => 1 + Math.max(0, Math.ceil((felder - 2) / FLUG_FELDER_JE_TICK));
 /** #212: höchstens so viele Statisten zugleich je Zone */
@@ -80,7 +80,7 @@ export interface Wesen { cdS: number; ladeT: number; ladeX: number; ladeY: numbe
   /** Türen: für diesen Helden gesperrte Felder (Rechenfelder x0, y0, x1, y1) mit Text; wann zuletzt gemeldet */ sperren?: { f: number[]; t: string }[]; sperrZ?: number;
   /** #212 Filmmodus: Statist eines Admins – keine Beute, keine XP, kein Sieg, zählt nirgends; tötet keinen Helden */ statist?: boolean;
   /** Spezialangriff (shared/spezial.ts, Etappe 1): Energie 0–100, nächster Angriff markiert, Sekunden seit dem letzten Zuwachs; Verteidigung gesenkt bis (Rest in s, Steingolembogen) */ spezE?: number; /** Filmmodus (Admin-Welt, nur gesetzt über film_spezial): dieser Spezialangriff geht immer, ohne Waffe, Ladung und Energie */ filmSpezial?: SpezialId; /** Filmmodus (Admin-Welt): verliert keine Lebenspunkte */ filmGott?: boolean; /** Filmmodus (Admin-Welt): greift den nächsten Gegner selbst an */ filmAngriff?: boolean; spezMark?: boolean; spezT?: number; senkT?: number; /** Arkan-Siegel: Magie-Abwehr gesenkt, Rest in s */ mrSenkT?: number; /** Eisenschuss: Abwehrzuwachs (alle Arten) und Rest in s */ abwehrPlus?: number; abwehrPlusT?: number }
-export interface Geschoss { id: number; x: number; y: number; zielId: number; zx: number; zy: number; tempo: number; von: number; spec: Spec; knall: number; art: string; /** OSRS-Takt: noch so viele Ticks im Flug; neu = in diesem Schritt abgeschossen (erst sichtbar, dann fliegen) */ ticks?: number; neu?: boolean }
+export interface Geschoss { id: number; x: number; y: number; zielId: number; zx: number; zy: number; tempo: number; von: number; spec: Spec; knall: number; art: string; /** Spieltakt: noch so viele Ticks im Flug; neu = in diesem Schritt abgeschossen (erst sichtbar, dann fliegen) */ ticks?: number; neu?: boolean }
 export type Ereignis = { a: "schaden"; id: number; n: number; art?: string } | { a: "null"; id: number } | { a: "block"; id: number } | { a: "heil"; id: number; n: number } | { a: "hieb"; id: number } | { a: "aushol"; id: number; t: number } | { a: "ep"; x: number; y: number; n: number; id?: number } | { a: "stufe"; id: number; s: number } | { a: "schleuse"; x: number; y: number } | { a: "auftauchen"; id: number; x: number; y: number } | { a: "blinzeln"; id: number; x: number; y: number } | { a: "aufstehen"; id: number; x: number; y: number } | { a: "laden"; id: number; x: number; y: number; r: number; t: number } | { a: "speien"; id: number; x: number; y: number; r: number } | { a: "anlegen"; id: number; t: number }
   /* Boss-Baukasten und Instanzen (shared/boss.ts): Felder leuchten t Sekunden vorher; neue Phase; trinkt/heilt; Boss besiegt (alle, die Schaden gemacht haben, Kampfdauer); Welle einer Kopie gefallen */
   | { a: "ansage"; id: number; name: string; felder: [number, number][]; t: number; /** #160: Bewegung des Modells */ b?: string } | { a: "bossphase"; id: number; nr: number; text?: string } | { a: "trinken"; id: number; t: number; text?: string }
@@ -99,11 +99,11 @@ export interface Zustand { tick: number; phase: "lauf" | "sieg"; zeit: number; s
   g: Array<[number, number, number, string]>; b?: Array<[number, number, number, number]>; /* Beute am Boden: id, x, y, Anzahl */ ev: Ereignis[]; st?: Record<string, [number, number]>; sl?: [number, number, number, number]; pr?: number; /* Herausforderung: 0 läuft, 1 geschafft, 2 verfehlt */ /* Schleuse: x, y, offen (1/0), Fortschritt beim Schließen 0–1 */ /* Stufe und Erfahrung je Held im Team */ ich: { id: number; cdQ: number; cdE: number; cdR: number; zielId: number; wieder: number; modus: number; stufe?: number; ep?: number; /** Kampfregeln v2: Skill-XP gesamt und Angriffsstil (0, 1 = Normal, 2) */ xp?: SkillXp; stil?: number; /** Sprint: Ausdauer in Prozent, an (1/0) */ ausdauer?: [number, number]; /** Etappe 2: Spezialenergie (0–100), nächster Angriff markiert (1), Waffe kann Spezial (1) */ spez?: [number, number, number] } }
 
 export class Sim {
-  /** Takt dieser Simulation (s je Schritt): beim Anlegen der globale (config DT); Kampagnenkämpfe auf dem Server behalten 1/20 auch im OSRS-Takt der Welt */
+  /** Takt dieser Simulation (s je Schritt): beim Anlegen der globale (config DT); Kampagnenkämpfe auf dem Server behalten 1/20 auch im Spieltakt der Welt */
   dt = DT;
   /** Schritte je Sekunde für diese Simulation setzen (vor dem ersten Schritt) */
   taktSetzen(n: number): void { this.dt = 1 / n; }
-  /** OSRS-Takt dieser Simulation: ein Schritt je Spiel-Tick */
+  /** Spieltakt dieser Simulation: ein Schritt je Spiel-Tick */
   tickTakt(): boolean { return this.dt >= KAMPF_TICK - 1e-9; }
   tick = 0; zeit = 0; phase: "lauf" | "sieg" = "lauf"; splitter = 0; besiegt = 0; monsterZahl = 0;
   wesen: Wesen[] = []; geschosse: Geschoss[] = []; ev: Ereignis[] = []; beute: { id: number; x: number; y: number; n: number }[] = [];
@@ -200,7 +200,7 @@ export class Sim {
     const belegt = (p: Punkt) => this.wesen.some((o) => o !== w && o !== z && !o.tot && !o.held && !w.held && feldAbstand(o.pfad.length ? o.pfad[o.pfad.length - 1] : o, p) === 0);
     const k = kreuzFelder(z).filter((p) => !fels(Math.floor(p.x), Math.floor(p.y))).sort((a, b) => schrittLaenge(w, a) - schrittLaenge(w, b));
     return k.find((p) => !belegt(p)) || k[0] || { x: z.x, y: z.y }; }
-  /** Gegner im Feldmodus (wie OSRS): ein Schritt direkt aufs Ziel – schräg, sonst waagerecht oder senkrecht. Geht das nicht, nur ein kurzer Umweg
+  /** Gegner im Feldmodus: ein Schritt direkt aufs Ziel – schräg, sonst waagerecht oder senkrecht. Geht das nicht, nur ein kurzer Umweg
    *  (höchstens UMWEG Felder länger als der gerade Abstand); sonst bleibt er stehen – Safespots bleiben möglich, aber nicht trivial */
   private dummerSchritt(w: Wesen, ziel: Punkt): Punkt[] {
     const i = Math.floor(w.x), j = Math.floor(w.y), zi = Math.floor(ziel.x), zj = Math.floor(ziel.y), dx = Math.sign(zi - i), dy = Math.sign(zj - j); if (!dx && !dy) return [];
@@ -408,7 +408,7 @@ export class Sim {
     const wurf = (!s.sicher || Boolean(von.kw || z.kw)) && K.TREFFERWURF; /* v1: jeder Angriff würfelt */
     if (wurf) {
       const v2a = this.v2Von(von), v2z = this.v2Von(z), V2a = v2a ? gegnerWerte(v2a, s.art as Art) : undefined, V2z = v2z ? gegnerWerte(v2z, "nah") : undefined; /* v3: Gegner nach denselben Regeln wie die Helden (Skills + Ausrüstung) */
-      let a = von.kw ? von.kw.angriff[s.art as Art] : V2a ? V2a.treffer / (z.kw ? 1 : 64) /* gegen alte Heldentypen ohne Skills: OSRS-Wurf auf die alte Skala */ : (von.held ? HELDEN[von.typ].angriff : MONSTER[von.typ].angriffswert)[s.art] + (z.kw ? 0 : SB(von).angriff);
+      let a = von.kw ? von.kw.angriff[s.art as Art] : V2a ? V2a.treffer / (z.kw ? 1 : 64) /* gegen alte Heldentypen ohne Skills: Trefferwurf auf die alte Skala */ : (von.held ? HELDEN[von.typ].angriff : MONSTER[von.typ].angriffswert)[s.art] + (z.kw ? 0 : SB(von).angriff);
       let d = z.kw ? z.kw.abwehr[s.art as Art] : V2z ? (V2z.abwehr[s.art as Art] ?? 0) / (von.kw ? 1 : 64) : this.wert(z).abwehr[s.art] + (von.kw ? 0 : SB(z).abwehr); if (s.art === "magie") d += (z.mrPlusT > 0 ? K.SCHUTZKREIS.magie : 0) + (z.held && this.freunde(z).some((o) => o.typ === "lichtbringer" && abstand(o, z) <= K.BEISTAND.radius) ? K.BEISTAND.magie : 0); else if (z.bruchT > 0) d -= K.DURCHBRECHEN.abwehr;
       if (s.spezial) a *= SPEZ_GENAU; /* Etappe 2: Spezialangriff +15 % Trefferwert (relativ) */ if (z.senkT && z.senkT > 0) d *= 1 - (SPEZIAL.bruch.senkung || 0); /* Steingolembogen: alle Verteidigungen −15 % */
       if (s.art === "magie" && z.mrSenkT && z.mrSenkT > 0) d *= 1 - (SPEZIAL.arkansiegel.magieSenkung || 0); /* Arkanum: Magie-Abwehr −10 % */ if (z.abwehrPlusT && z.abwehrPlusT > 0 && z.abwehrPlus) d += z.abwehrPlus; /* Eisenwacht: Abwehr + verursachter Schaden */
@@ -504,9 +504,9 @@ export class Sim {
     const A = this.waffe(w); if (w.held && (A as Modus).schild) return; /* mit erhobenem Schild wird nicht angegriffen */
     const V2 = this.v2Von(w), tick = Boolean(w.kw || V2);
     if (tick && !this.aufTick) return; /* v2: Angriffe fallen auf einen Kampf-Tick (0,5 s) – sonst beim nächsten Tick */
-    w.cdA = tick ? (V2 ? V2.ticks * KAMPF_TICK : A.takt) - this.dt / 2 : this.tickTakt() ? aufTicks(A.takt) - this.dt / 2 : A.takt; /* OSRS-Takt: auch ältere Gegner im ganzen Tick */ w.blick = Math.atan2(z.y - w.y, z.x - w.x); /* knapp unter dem vollen Takt: der nächste Angriff fällt genau auf seinen Tick */
+    w.cdA = tick ? (V2 ? V2.ticks * KAMPF_TICK : A.takt) - this.dt / 2 : this.tickTakt() ? aufTicks(A.takt) - this.dt / 2 : A.takt; /* Spieltakt: auch ältere Gegner im ganzen Tick */ w.blick = Math.atan2(z.y - w.y, z.x - w.x); /* knapp unter dem vollen Takt: der nächste Angriff fällt genau auf seinen Tick */
     if (w.boss) w.boss.angriffe++; /* Boss-Baukasten: Ansagen nach so vielen Grundangriffen */
-    const aus0 = tick ? 0 /* v2: kein Ausholen */ : w.held ? (A.art === "nah" ? 0 : K.AUSHOLEN_FERN) : (A as { aushol: number }).aushol, aus = aus0 > 0 && this.tickTakt() ? aufTicks(aus0) : aus0; /* OSRS-Takt: Ausholen ganze Ticks (mindestens 1) */
+    const aus0 = tick ? 0 /* v2: kein Ausholen */ : w.held ? (A.art === "nah" ? 0 : K.AUSHOLEN_FERN) : (A as { aushol: number }).aushol, aus = aus0 > 0 && this.tickTakt() ? aufTicks(aus0) : aus0; /* Spieltakt: Ausholen ganze Ticks (mindestens 1) */
     if (aus > 0) { w.aushol = aus; w.ausholZiel = z.id; w.pfad = []; this.ev.push({ a: w.held ? "anlegen" : "aushol", id: w.id, t: aus }); } /* Monster: sichtbare Warnung; Helden: die Schuss- oder Heilbewegung beginnt */
     else { const n = this.hiebeVon(w); for (let i = 0; i < n; i++) this.ausloesen(w, z); } /* Doppelhieb (BossPhase.hiebe): mehrere Treffer in einem Tick */
   }
@@ -551,7 +551,7 @@ export class Sim {
     w.neuWeg -= this.dt; if (w.neuWeg <= 0 || !w.pfad.length) { w.pfad = this.wegZu(w, this.zielFeld(w, z, nah)); w.neuWeg = 0.3; }
   }
   /** aggro: nur Helden, die der Gegner noch von selbst angreift (offene Welt: höchstens AGGRO_DAUER, dann erst wieder nach 20 Feldern oder neuem Betreten der Region) */
-  private naechsterGegner(w: Wesen, weit: number, aggro = false): Wesen | null { let best: Wesen | null = null, bd = weit; for (const o of this.feinde(w, weit + 1)) { if (this.weltZeit && !this.darf(w, o)) continue; if (aggro && this.weltZeit && o.held && (o.aggroZeit ?? 0) >= K.AGGRO_DAUER) continue; if (aggro && o.held && !w.held) { const bis = MONSTER[w.typ] && MONSTER[w.typ].aggroBisLevel; if (bis && (o.kw ? o.kw.heldenlevel : 1) >= bis) continue; if (this.weltZeit && !w.instanz && !BOSSE[w.typ] && !aggroGegen(w.typ, o.kw ? o.kw.heldenlevel : 1)) continue; /* Aggro wie in OSRS (Nutzer 02.12.): nur bis zur doppelten Stufe des Gegners – nicht Bosse, nicht in Instanzen */ const F = MONSTER[w.typ] && MONSTER[w.typ].friedlichMit; if (F && o.angelegt && o.angelegt.some((g) => F.includes(g))) continue; /* Verkleidung (#49) */
+  private naechsterGegner(w: Wesen, weit: number, aggro = false): Wesen | null { let best: Wesen | null = null, bd = weit; for (const o of this.feinde(w, weit + 1)) { if (this.weltZeit && !this.darf(w, o)) continue; if (aggro && this.weltZeit && o.held && (o.aggroZeit ?? 0) >= K.AGGRO_DAUER) continue; if (aggro && o.held && !w.held) { const bis = MONSTER[w.typ] && MONSTER[w.typ].aggroBisLevel; if (bis && (o.kw ? o.kw.heldenlevel : 1) >= bis) continue; if (this.weltZeit && !w.instanz && !BOSSE[w.typ] && !aggroGegen(w.typ, o.kw ? o.kw.heldenlevel : 1)) continue; /* Aggro (Nutzer 02.12.): nur bis zur doppelten Stufe des Gegners – nicht Bosse, nicht in Instanzen */ const F = MONSTER[w.typ] && MONSTER[w.typ].friedlichMit; if (F && o.angelegt && o.angelegt.some((g) => F.includes(g))) continue; /* Verkleidung (#49) */
       const GL = MONSTER[w.typ] && MONSTER[w.typ].friedlichBei; if (GL && (o.schalterAn || []).includes(GL)) continue; /* Glocke (#102) */ } /* starke Helden lässt er in Ruhe (bis sie angreifen) */ const d = this.felder ? feldAbstand(w, o) : abstand(w, o);
       if (aggro && o.held && o.kw && o.kw.bemerken !== undefined && d > weit * o.kw.bemerken) continue; /* Nebelschleier (#133): man wird erst später bemerkt */ if (d < bd && frei(w, o)) { bd = d; best = o; } } return best; }
 
@@ -680,7 +680,7 @@ export class Sim {
     if (!this.felder) for (const w of this.wesen) if (!w.tot) schieben(w); /* Feldmodus: keine Rempler, Figuren bleiben auf ihren Feldern */
     for (const w of this.wesen) if (!w.held && !w.tot && MONSTER[w.typ].fest) { w.x = w.heim.x; w.y = w.heim.y; } /* Festes bleibt, wo es ist, auch wenn jemand dagegenläuft */
     for (const g of this.geschosse) { const z = g.zielId ? this.nach(g.zielId) : undefined; if (z && !z.tot) { g.zx = z.x; g.zy = z.y; }
-      if (g.ticks !== undefined) { /* OSRS-Takt: feste Flugzeit in Ticks (flugTicks) – im Schussschritt sichtbar, dann je Tick ein gleiches Stück, im letzten Tick der Treffer */
+      if (g.ticks !== undefined) { /* Spieltakt: feste Flugzeit in Ticks (flugTicks) – im Schussschritt sichtbar, dann je Tick ein gleiches Stück, im letzten Tick der Treffer */
         if (g.neu) { g.neu = false; continue; } if (g.ticks > 1) { const f = 1 / g.ticks; g.x += (g.zx - g.x) * f; g.y += (g.zy - g.y) * f; g.ticks--; continue; } g.x = g.zx; g.y = g.zy; }
       const d = Math.hypot(g.zx - g.x, g.zy - g.y), s = g.ticks !== undefined ? Infinity : g.tempo * this.dt;
       if (d > s) { g.x += (g.zx - g.x) / d * s; g.y += (g.zy - g.y) / d * s; if (g.knall && !begehbar(g.x, g.y)) { g.zx = g.x; g.zy = g.y; } else continue; }

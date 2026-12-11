@@ -1,4 +1,4 @@
--- MYTHARA · RPG · Migration 058: Sammelbuch (Entscheidungen des Nutzers 02.12.: Drops zählen ab dem Fall, leere Plätze wie im OSRS-Collection-Log,
+-- MYTHARA · RPG · Migration 058: Sammelbuch (Entscheidungen des Nutzers 02.12.: Drops zählen ab dem Fall, leere Plätze sichtbar,
 -- Altbestand zählt ohne Datum, nur das eigene Buch).
 --  rpg_sammlung  je Konto Drops (besondere Beute, selten und besser) und Pets: erster Fund (null = schon vor dem Sammelbuch besessen) und Anzahl.
 --                Bosse und Quests liegen schon vor (rpg_held_bosse aus 050: Siege, Bestzeit, erster Sieg; rpg_held.quests aus 045: Abschluss mit Zeit).

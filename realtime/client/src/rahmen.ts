@@ -4,6 +4,7 @@
  * Rucksack und Ausrüstung als Tafeln (noch ohne Gegenstände – das Grundgerüst für das kommende Inventar).
  * Unten rechts liegen im Kampf die Aktionen 1–4 (links läuft man mit dem Steuerknüppel), unten in der Mitte der Chat (welt.ts).
  */
+import { tippEinmal } from "./einsteigertipps";
 import { jagdTabHtml, jagdTabKlick } from "./jagd";
 import { uz } from "./uimass";
 import { mengenFenster } from "./mengenfenster";
@@ -225,7 +226,7 @@ function dingAktionen(wo: string, g: string): { kopf: string; farbe?: string; a:
   if (!imRucksack && G.platz) a.push({ text: "Ablegen", sym: "⤵️", tat: () => { if (!ablegen(G.platz!)) chatSystem("Der Rucksack ist voll."); } });
   if (imRucksack && G.platz) a.push({ text: "Ausrüsten", sym: "🛡️", tat: () => anlegen(g) });
   if (imRucksack && G.trank) a.push(G.art === "Essen" ? { text: "Essen", sym: "🍞", tat: () => trinken(Number(wo.slice(1))) } : { text: "Trinken", sym: "🧪", tat: () => trinken(Number(wo.slice(1))) });
-  /* Benutzen wie in OSRS: bei Dingen ohne eigenen Zweck (Stämme, Erze, Leder …) die erste Aktion; danach Werkstatt oder anderen Gegenstand antippen */
+  /* Benutzen: bei Dingen ohne eigenen Zweck (Stämme, Erze, Leder …) die erste Aktion; danach Werkstatt oder anderen Gegenstand antippen */
   if (imRucksack && G.reise) { const i = Number(wo.slice(1)); /* #180: einmalige Reise (Wachtsiegel) – erst nachfragen, dann verbraucht; der Server prüft (Kampf, Ankerholm, Freigabe) und antwortet mit einem Text */
     a.push({ text: "Benutzen", sym: "🧭", tat: () => setTimeout(() => aktionsMenue(innerWidth / 2, innerHeight / 2, [{ kopf: `${G.name} benutzen? Es zerfällt dabei.`, farbe: SELTENHEITEN[G.seltenheit] ? SELTENHEITEN[G.seltenheit].farbe : undefined,
       aktionen: [{ text: "Reisen", sym: "🧭", tat: () => { reisen(i); } }, { text: "Abbrechen", sym: "✕", tat: () => { /* nichts */ } }] }]), 0) }); }
@@ -246,13 +247,13 @@ function schmuckMenue(g: string, wo: string): void { const R = REISE_SCHMUCK[g];
   const d = imRucksack ? (inventar().daten || [])[Number(wo.slice(1))] : (inventar().angelegtD || {})[wo as Platz], rest = reiseRest(g, d), G = GEGENSTAENDE[g];
   if (rest <= 0) { chatSystem(`${G ? G.name : "Der Schmuck"} ist leer. Am Bindestein lädst du ihn wieder auf.`); return; }
   const ort = imRucksack ? fachOder(Number(wo.slice(1))) : { platz: wo };
-  aktionsMenue(innerWidth / 2, innerHeight / 2, [{ kopf: `${G ? G.name : g} · ${rest} / ${R.ladungen} Ladung${rest === 1 ? "" : "en"}`, farbe: G && SELTENHEITEN[G.seltenheit] ? SELTENHEITEN[G.seltenheit].farbe : undefined,
+  aktionsMenue(innerWidth / 2, innerHeight / 2, [{ kopf: `${G ? G.name : g} · ${rest} / ${R.ladungen} ${rest === 1 ? "Ladung" : "Ladungen"}`, farbe: G && SELTENHEITEN[G.seltenheit] ? SELTENHEITEN[G.seltenheit].farbe : undefined,
     aktionen: R.ziele.map((z) => ({ text: z.name, sym: "✨", tat: () => schmuckReiben(z.id, ort) })) }]); }
-export function wegsteinMenue(karte = false): void { const l = (inventar().ladungen || {}).wegstein || 0, ziele: { id: string; name: string }[] = splitternetzAn() ? freieSteine() : wegzieleFrei((id) => questStandB(id)); /* Etappe 1: das Splitternetz statt der alten Ziele */
+export function wegsteinMenue(karte = false): void { tippEinmal("wegstein"); const l = (inventar().ladungen || {}).wegstein || 0, ziele: { id: string; name: string }[] = splitternetzAn() ? freieSteine() : wegzieleFrei((id) => questStandB(id)); /* Etappe 1: das Splitternetz statt der alten Ziele */
   if (!ziele.length) { chatSystem("Der Stein bleibt kalt – er kennt noch keinen Ort. Agnes an der Linde in Weidenhain weiß mehr."); return; }
   if (karte) { aktionsMenue(innerWidth / 2, innerHeight / 2, [{ kopf: "Reisekarte · einmal am Tag frei", farbe: SELTENHEITEN.selten.farbe, aktionen: ziele.map((z) => ({ text: z.name, sym: "🗺", tat: () => wegsteinReiben(z.id) })) }]); return; }
   if (!l) { chatSystem("Der Wegstein ist leer. Lade ihn am Bindestein an der Linde in Weidenhain – 2 Splitter je Ladung."); return; }
-  aktionsMenue(innerWidth / 2, innerHeight / 2, [{ kopf: `Wegstein · ${l} Ladung${l === 1 ? "" : "en"}`, farbe: SELTENHEITEN.selten.farbe, aktionen: ziele.map((z) => ({ text: z.name, sym: "🧭", tat: () => wegsteinReiben(z.id) })) }]); }
+  aktionsMenue(innerWidth / 2, innerHeight / 2, [{ kopf: `Wegstein · ${l} ${l === 1 ? "Ladung" : "Ladungen"}`, farbe: SELTENHEITEN.selten.farbe, aktionen: ziele.map((z) => ({ text: z.name, sym: "🧭", tat: () => wegsteinReiben(z.id) })) }]); }
 /** Benutzen: Gegenstand a auf b im Rucksack (z. B. Bogensehne auf ungespannten Bogen) – ein Rezept „im Rucksack“ (shared/handwerk.ts), so oft es geht; der Server prüft Level und Zutaten */
 /** #221: auch Werkzeug auf Zutat (Messer auf Stamm); passen mehrere Rezepte, wählt man (Mengenfenster: Oberfläche) */
 function zusammensetzen(a: string, b: string): void {
@@ -262,7 +263,7 @@ function zusammensetzen(a: string, b: string): void {
 /** Herstell-Auswahl über dem Chat für Rucksack-Rezepte (Schnitzen, Spannen, Sehne drehen): wie viele, bei mehreren Ergebnissen welches */
 function herstellAuswahl(rs: Rezept[]): void {
   const inv = inventar(), hat = (g: string) => inv.rucksack.reduce((n, x, i) => n + (x === g ? (inv.anzahl && inv.anzahl[i]) || 1 : 0), 0);
-  const L = skillStand((inv.berufe || {}).handwerk || 0).L, wie = (r: Rezept) => Math.min(...r.zutaten.map((z) => Math.floor(Math.max(...z.g.map(hat)) / z.n)));
+  const L = skillStand((inv.berufe || {}).holzkunst || 0).L, wie = (r: Rezept) => Math.min(...r.zutaten.map((z) => Math.floor(Math.max(...z.g.map(hat)) / z.n)));
   const erg = rs.map((r) => { const G = GEGENSTAENDE[r.ergebnis]; return { id: r.id, name: G ? G.name : r.ergebnis, bild: G && G.bild, zeile: `${r.xp} XP · ${r.ticks} Ticks`, hoechstens: Math.max(1, wie(r)), zu: (r.beruf ? skillStand((inv.berufe || {})[r.beruf] || 0).L : L) < r.level ? `Level ${r.level}` : undefined }; });
   if (erg.length === 1 && !erg[0].zu && erg[0].hoechstens <= 1) { handwerkBitten("start", erg[0].id, 1); return; } /* nur eins möglich: gleich los */
   mengenFenster({ titel: "Was willst du herstellen?", ergebnisse: erg, los: (id, n) => handwerkBitten("start", id, n) }); }
@@ -284,7 +285,7 @@ function questSortieren(l: QuestZeile[]): QuestZeile[] { const az = (a: QuestZei
 function questListe(): QuestZeile[] {
   return QUESTS_B.filter((q) => !q.einsteiger /* #190: Ankerholm zählt nicht als Quest – nicht im Questbuch */).map((q) => { const st = questStandB(q.id), l = QB.lage(q, st);
     return { id: q.id, titel: q.titel, ort: q.ort, art: l.phase === "fertig" ? "fertig" : questVerfolgt(q.id) ? "verfolgt" : l.phase === "laeuft" ? "aktiv" : "neu", voraussetzungen: (q.voraussetzungen || []).map((v) => v.text),
-      start: q.start, erledigt: QB.erledigteSchritte(q, st), jetzt: QB.questlog(q, st), punkte: q.punkte || 0, belohnung: q.belohnungText + (q.punkte ? ` · ${q.punkte} Questpunkt${q.punkte > 1 ? "e" : ""}` : "") }; }); }
+      start: q.start, erledigt: QB.erledigteSchritte(q, st), jetzt: QB.questlog(q, st), punkte: q.punkte || 0, belohnung: q.belohnungText + (q.punkte ? ` · ${q.punkte} ${q.punkte > 1 ? "Questpunkte" : "Questpunkt"}` : "") }; }); }
 /** Aktionsmenü einer Quest (lange drücken / Rechtsklick): Details öffnen, Verfolgen */
 function questMenue(id: string, px: number, py: number): void { const q = questListe().find((x) => x.id === id); if (!q) return;
   const a: Aktion[] = [{ text: "Details öffnen", sym: "📜", tat: () => questDetails(id) }];
@@ -422,7 +423,7 @@ const tabEl = () => document.getElementById("ez-" + tabJetzt + "tab");
  *  klasse(wo): zusätzliche Klasse je Fach (z. B. „imhandel“ = schon ganz angeboten, „aus“ = nicht handelbar) */
 interface RucksackUebernahme { titel: string; klick: (wo: string, g: string, x: number, y: number, lang: boolean) => void; klasse?: (wo: string) => string }
 let uebernahme: RucksackUebernahme | null = null;
-export function rucksackUebernehmen(u: RucksackUebernahme | null): void { const war = uebernahme; uebernahme = u;
+export function rucksackUebernehmen(u: RucksackUebernahme | null): void { const war = uebernahme; uebernahme = u; document.body.classList.toggle("rucksack-gesperrt", Boolean(u)); /* übrige Leistensymbole ruhen, solange ein Fenster den Rucksack übernimmt */
   if (u && tabJetzt !== "rucksack") seitenTab("rucksack"); else if (!u && war && tabJetzt === "rucksack") { tabZu(); return; } const el = tabEl(); if (el) { (el as HTMLElement & { _html?: string })._html = ""; tabZeichnen(); } }
 export function seitenTab(art: TabArt): boolean {
   if (uebernahme && tabJetzt === "rucksack") return true; /* Handel offen: der Rucksack bleibt, andere Reiter warten („erledigt“ – sonst öffnet die Leiste ersatzweise das große Fenster) */
@@ -446,7 +447,7 @@ export function seitenTab(art: TabArt): boolean {
   for (const t of ["ez-inventar", "ez-skills", "ez-stil", "ez-quest", "ez-freunde-neu", "ez-jagd-stand"]) addEventListener(t, tabZeichnen);
   if (art === "freunde") { freundeBeobachten(true); el.addEventListener("submit", (e) => { e.preventDefault(); freundFormular(e.target as HTMLFormElement); }); document.querySelector('[aria-label="Freunde"]')?.classList.add("an"); }
   return true; }
-/** Rucksack umsortieren wie in OSRS: einen Gegenstand mit Finger oder Maus auf ein anderes Fach ziehen – die beiden tauschen (auf ein leeres Fach: ans Ende).
+/** Rucksack umsortieren: einen Gegenstand mit Finger oder Maus auf ein anderes Fach ziehen – die beiden tauschen (auf ein leeres Fach: ans Ende).
     Erst ab 10 px Bewegung (sonst bleibt es Antippen bzw. langes Drücken = Menü); der Server tauscht und schickt das Inventar zurück. */
 function rucksackZiehen(el: HTMLElement): void {
   let z: { id: number; von: number; vonFach: number; x: number; y: number; geist: HTMLElement | null; ueber: HTMLElement | null } | null = null, gezogen = false;
@@ -473,7 +474,7 @@ function tabZu(): void { werteZu(); const el = tabEl(); if (el) el.remove(); if 
 export const stilTab = (): void => { seitenTab("stil"); };
 function tabLage(): void {
   const el = tabEl(), k = [...document.querySelectorAll<HTMLElement>("#ez-leiste [data-l]")]; if (!el || !k.length) return;
-  if (document.body.classList.contains("hud-rechts")) { /* Seitenfenster links an den Leisten rechts: von unter der Minikarte bis unten (Vorbild OSRS) */
+  if (document.body.classList.contains("hud-rechts")) { /* Seitenfenster links an den Leisten rechts: von unter der Minikarte bis unten */
     const leiste = document.getElementById("ez-leiste")!.getBoundingClientRect(), rund = document.querySelector("#ez-kartenrahmen .rund")?.getBoundingClientRect(), werte = document.querySelector(".ez-werte")?.getBoundingClientRect();
     const orb = document.querySelector("#ez-kartenrahmen .ez-kartenorb")?.getBoundingClientRect(); const oben = Math.max(8, (rund ? rund.bottom : 0) + 8, orb ? orb.bottom + 6 : 0, werte && werte.width ? werte.bottom + 8 : 0), unten = leiste.bottom, rechts = leiste.left - 6, b = Math.min((innerHeight < 520 ? 250 : 300) * uz(), rechts - 10); /* Breite im verkleinerten Maß wie bisher */
     const z = uz(); Object.assign(el.style, { left: (rechts - b) / z + "px", top: oben / z + "px", height: Math.max(120, unten - oben) / z + "px", width: b / z + "px" }); el.classList.toggle("eng", (unten - oben) / z < 300); return; }
@@ -513,7 +514,7 @@ function tabZeichnen(): void {
   if (tabJetzt === "jagd") { neu = jagdTabHtml(); setzen(); return; } /* Etappe 1: Jagdauftrag (jagd.ts), Symbol in der rechten Leiste */
   if (tabJetzt === "quests") { const alle = questListe(), F = QFILTER.find((f) => f[0] === questReiter)!, zeigen = questSortieren(alle.filter(F[2]));
     /* eine Spalte schmaler Zeilen mit vollem Namen; die Liste scrollt (Wunsch des Nutzers), Kopf, Filter und Sortierung bleiben stehen */
-    neu = `<div class="kopf"><b>Quests</b><small>${questpunkte()} Questpunkt${questpunkte() === 1 ? "" : "e"}</small></div>
+    neu = `<div class="kopf"><b>Quests</b><small>${questpunkte()} ${questpunkte() === 1 ? "Questpunkt" : "Questpunkte"}</small></div>
       <div class="qreiter" role="tablist">${QFILTER.map(([k, n, f]) => `<button type="button" role="tab" data-qr="${k}" aria-selected="${questReiter === k}" class="${questReiter === k ? "an" : ""}">${n} <em>${alle.filter(f).length}</em></button>`).join("")}</div>
       <label class="qsort"><span>Sortieren</span><select data-qs="1" aria-label="Quests sortieren">${QSORT.map(([k, n]) => `<option value="${k}"${questSort === k ? " selected" : ""}>${n}</option>`).join("")}</select></label>
       ${zeigen.length ? `<ul class="qliste">${zeigen.map((q) => `<li><button type="button" class="qzeile ${q.art}" data-quest="${q.id}" title="${q.titel} – ${QART_TEXT[q.art]}"><i class="qpunkt" aria-hidden="true"></i><span>${q.titel}</span>${questSort === "punkte" && q.punkte ? `<em class="qqp">${q.punkte} QP</em>` : ""}</button></li>`).join("")}</ul>`
@@ -564,12 +565,12 @@ function tabKlick(e: Event): void {
   else if (a === "anlegen") { anlegen(w.g); tabWahl = null; }
   else if (a === "fallen") { fallenLassen(Number(w.wo.slice(1))); tabWahl = null; }
   tabZeichnen(); }
-/* „Tippen zum Fallenlassen“ (Wunsch des Nutzers 01.12., wie Tap-to-drop in OSRS mobil): an = kurzer Tipp lässt fallen; am PC immer Shift + Klick. Pro Gerät gemerkt */
+/* „Tippen zum Fallenlassen“ (Wunsch des Nutzers 01.12., wie üblich auf Mobilgeräten): an = kurzer Tipp lässt fallen; am PC immer Shift + Klick. Pro Gerät gemerkt */
 let tippFallen = (() => { try { return localStorage.getItem("ez_tipp_fallen") === "1"; } catch { return false; } })();
 /** Geschützt: ab Episch, Questgegenstände, gebundene bzw. untauschbare Dinge und Splitter – nie per Tipp, nur über das Menü mit Bestätigung */
 function fallenGeschuetzt(g: string, d?: Daten): boolean { const G = GEGENSTAENDE[g]; return !G || g === "splitter" || ["episch", "legendaer", "mythisch"].includes(G.seltenheit) || !handelbar(g, d); }
 const chatHinweis = (t: string) => { const el = tabEl(); const p = el && el.querySelector(".twahl b"); if (p) p.textContent = t; };
-/* ---------- Werte der Ausrüstung („i“ im Ausrüstungs-Tab), wie „Equip Your Character“ in OSRS ----------
+/* ---------- Werte der Ausrüstung („i“ im Ausrüstungs-Tab) ----------
  * Großes Fenster neben dem Seitenfenster: links die Plätze (antippen = ablegen, lange drücken = Menü), in der Mitte die eigene Figur, rechts die Werte
  * der Gegenstände zusammengezählt. Dabei wechselt das Seitenfenster auf den Rucksack – so legt man direkt an und sieht die Werte dazu. */
 let werteEl: HTMLElement | null = null;

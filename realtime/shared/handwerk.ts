@@ -19,15 +19,18 @@ import { SPEZ_LADEN_AB } from "./spezial";
 import KOCHSTELLEN from "./kochstellen.json";
 import { WELTKAMPF } from "./weltzonen";
 
-export const BERUF_HAND = "handwerk";
+/** Flachs und Hanf (Fasern für Garn und Stoff): die XP zählen zur Schneiderei (Handwerk ist seit 09.12.2026 in Holzkunst und Schneiderei geteilt, shared/berufe.ts) */
+export const BERUF_HAND = "schneiderei";
 /** Werkstätten in der Welt; „hand“ = im Rucksack (Benutzen: Sehne auf ungespannten Bogen) */
-export type WeltStation = "esse" | "amboss" | "werkbank" | "bindestein" | "feuer" | "backofen" | "herd" | "kessel" | "brunnen" | "raeucherhuette";
+export type WeltStation = "esse" | "amboss" | "werkbank" | "schneidertisch" | "bindestein" | "feuer" | "backofen" | "herd" | "kessel" | "brunnen" | "raeucherhuette";
 export type StationId = WeltStation | "hand";
 /** Werkstätten (Weltfelder; Esse und Amboss stehen in der Schmiede der Waldmark, die Werkbank im Osthof beim Kuhgehege) */
 export const STATIONEN: Record<WeltStation, { id: WeltStation; name: string; x: number; y: number; tun: string }> = {
   esse: { id: "esse", name: "Esse", x: 6467.4, y: 6427.8, tun: "Schmelzen" },
   amboss: { id: "amboss", name: "Amboss", x: 6470.4, y: 6427.6, tun: "Schmieden" },
   werkbank: { id: "werkbank", name: "Werkbank", x: 6530.5, y: 6426.5, /* die einzige Werkbank steht im Osthof (die in der Waldmark ist entfernt) */ tun: "Werken" },
+  /* Schneiderei (Handwerkteilung 09.12.2026): Webstuhl mit Gerbrahmen, neben jeder Werkbank (Standort des Osthofs; die anderen in WERKSTAETTEN) */
+  schneidertisch: { id: "schneidertisch", name: "Schneidertisch", x: 6533.5, y: 6426.5, tun: "Schneidern" },
   /* Splitterbinden (Phase 3a): Bindestein an der Linde im Steinring in Weidenhain – nutzbar nach B1 „Der Wegstein“ (Schalter bindestein_linde) */
   bindestein: { id: "bindestein", name: "Bindestein", x: 6453.2, y: 6679.4, tun: "Binden" },
   /* Kochen (Phase 3b): Standorte in kochstellen.json – hier nur der erste je Station (für Texte); Backofen, Herd und Kessel stehen erst, wenn die Welt sie gebaut hat */
@@ -39,7 +42,7 @@ export const STATIONEN: Record<WeltStation, { id: WeltStation; name: string; x: 
   /* Phase 10 (#102): Räucherhütte der Möwenbucht – Kochstation mit Wartezeit (Rezept.warten); Standort trägt die Integration in kochstellen.json ein */
   raeucherhuette: { id: "raeucherhuette", name: "Räucherhütte", x: 0, y: 0, tun: "Räuchern" },
 };
-/** Am Amboss braucht man einen Hammer im Rucksack (wie in OSRS) */
+/** Am Amboss braucht man einen Hammer im Rucksack */
 export const WERKZEUG_AN: Partial<Record<StationId, string>> = { amboss: "hammer" };
 /** Die Werkstätten in der Welt: eine Station kann mehrere Standorte haben (die Werkbank steht auch im Osthof) */
 export interface Werkstatt { id: string; station: WeltStation; x: number; y: number; ort: string; /** nutzbar nur mit diesem Quest-Schalter (shared/quests.ts schalterAn) – sonst dieser Text */ schalter?: string; gesperrt?: string;
@@ -52,6 +55,7 @@ export const WERKSTAETTEN: Werkstatt[] = [
   { id: "esse", station: "esse", x: STATIONEN.esse.x, y: STATIONEN.esse.y, ort: "waldmark" },
   { id: "amboss", station: "amboss", x: STATIONEN.amboss.x, y: STATIONEN.amboss.y, ort: "waldmark" },
   { id: "werkbank_osthof", station: "werkbank", x: 6530.5, y: 6426.5, ort: "osthof" },
+  { id: "schneidertisch_osthof", station: "schneidertisch", x: STATIONEN.schneidertisch.x, y: STATIONEN.schneidertisch.y, ort: "osthof" },
   { id: "bindestein_linde", station: "bindestein", x: STATIONEN.bindestein.x, y: STATIONEN.bindestein.y, ort: "weidenhain", schalter: "bindestein_linde",
     gesperrt: "Ein glatter Stein zwischen den Wurzeln der Linde. Agnes weiß, was es mit ihm auf sich hat." },
   /* Phase 5 (#80): zweiter Bindestein am Obelisk auf dem Friedhof im Nordwald (Welt: ort_p5_bindestein_obelisk) – nutzbar nach A2 „Das Wappen mit dem Turm“ (Schalter bindestein_obelisk) */
@@ -102,11 +106,11 @@ export interface Rezept { id: string; station: StationId; ergebnis: string; leve
   /** Station mit Wartezeit (Räucherhütte, #102): die Zutaten gehen sofort hinein, nach so vielen Sekunden holt man alles ab (XP beim Abholen, brennt nicht an); ein Auftrag je Spieler */ warten?: number }
 export const REZEPTE: Rezept[] = [];
 /** Welche Bewegung der Held beim Werken macht: Ofen (Esse), Hämmern (Amboss), Weben (Sehne, Garn, Stoff, Leder), Schnitzen (Holzwaren), Zusammenfügen (Rüstung aus Leder und Stoff) */
-export type WerkTat = "ofen" | "haemmern" | "weben" | "schnitzen" | "fuegen" | "messer" | "spannen";
+export type WerkTat = "ofen" | "haemmern" | "weben" | "schnitzen" | "fuegen" | "naehen" | "messer" | "spannen";
 /** #221: im Rucksack mit dem Messer schnitzen („messer“, Bewegung „schnitzen“) bzw. die Sehne auf den Bogen ziehen („spannen“, Bewegung „bogen_spannen“) */
 export const werkTat = (r: { station: StationId; gruppe: string; werkzeug?: string; zutaten?: Zutat[] }): WerkTat => r.station === "hand" && r.werkzeug === MESSER ? "messer"
   : r.station === "hand" && (r.zutaten || []).some((z) => z.g.includes("bogensehne")) ? "spannen" : r.station === "hand" && r.gruppe === "Sehne und Garn" ? "weben" : r.station === "esse" || r.station === "feuer" || r.station === "backofen" || r.station === "herd" ? "ofen" : r.station === "kessel" || r.station === "brunnen" ? "fuegen" : r.station === "amboss" ? "haemmern" : r.station === "hand" || r.station === "bindestein" ? "fuegen"
-  : ["Sehne und Garn", "Leder", "Stoff"].includes(r.gruppe) ? "weben" : /Kapuze|Hose|Rock|Wams|Robe/.test(r.gruppe) ? "fuegen" : "schnitzen";
+  : ["Sehne und Garn", "Leder", "Stoff"].includes(r.gruppe) ? "weben" : /Kapuze|Hose|Rock|Wams|Robe/.test(r.gruppe) ? "naehen" : "schnitzen";
 /** #221: das Werkzeug zum Schnitzen im Rucksack (Gegenstand trägt die Integration ein) */
 export const MESSER = "messer";
 /** #221: Rucksack-Rezepte, bei denen a auf b benutzt wird – Zutat oder Werkzeug (Messer auf Stamm: alle Schnitzereien aus diesem Stamm; die Oberfläche lässt wählen) */
@@ -158,7 +162,7 @@ const wert = (e: E, t: number): number => ({ B: EXP[t] * ERZ_JE_BARREN[t], S: HX
 for (const [gruppe, station, ids, versatz, zut] of FAMILIEN) for (let t = 1; t < 6; t++) { const g = ids[t]; if (!g || g === "-") continue; /* Trainingsteile (Stufe 0) kann man nicht herstellen */
   const z = Object.entries(zut) as [E, number][], einheiten = z.reduce((s, [, n]) => s + n, 0);
   const level = Math.min(99, LV[t] + versatz), xp = r5(0.5 * z.reduce((s, [e, n]) => s + wert(e, t) * n, 0)), teil = zwischenteil(g);
-  if (teil) { /* #221 (Nutzer 1.12.): im Rucksack zweistufig wie in OSRS – Messer + Stamm → ungespannter Bogen / Armbrustschaft, dann die Sehne darauf (je 2 Ticks, nur im Stehen);
+  if (teil) { /* #221 (Nutzer 1.12.): im Rucksack zweistufig – Messer + Stamm → ungespannter Bogen / Armbrustschaft, dann die Sehne darauf (je 2 Ticks, nur im Stehen);
        die XP verteilen sich, zusammen so viel wie an der Werkbank. An der Werkbank: Stamm + Sehne in einem Schritt (unten), ohne Messer und ohne Zwischenstufe */
     const ohneSehne = z.filter(([e]) => e !== "N"), xpA = Math.floor(xp / 2); /* #221 (Nutzer 1.12.): Schnitzen und Spannen je die Hälfte – zusammen genau die Werkbank */
     dazu({ id: teil, station: "hand", ergebnis: teil, level, zutaten: ohneSehne.map(([e, n]) => ({ g: [einheit(e, t)], n })), werkzeug: MESSER, xp: xpA, ticks: 2, stufe: t, gruppe });
@@ -391,3 +395,20 @@ for (const [sel, W] of Object.entries(WAFFE_LADEN))
    Trainingsschwert und Trainingsschild aus je einem Kupferbarren, kleine XP; die Gegenstände bleiben, wie sie sind */
 dazu({ id: "ritterschwert", station: "amboss", ergebnis: "ritterschwert", level: 1, zutaten: [{ g: ["barren_kupfer"], n: 1 }], xp: 15, ticks: 4, stufe: 0, gruppe: "Training" });
 dazu({ id: "rundschild", station: "amboss", ergebnis: "rundschild", level: 1, zutaten: [{ g: ["barren_kupfer"], n: 1 }], xp: 15, ticks: 4, stufe: 0, gruppe: "Training" });
+
+/* Handwerkteilung (Nutzer 09.12.2026): Holzkunst behält die Werkbank, die Schneiderei bekommt den Schneidertisch neben jeder Werkbank.
+   Standorte als Vorschlag (nächstes begehbares Feld neben der Werkbank), Welt bestätigt sie und baut die Modelle. */
+for (const [id, ort, dx, dy] of [["kielmund", "fl_201_225", -3, 0], ["steinhag", "fl_216_183", 3, 0], ["glutbrunn", "fl_216_211", 3, 0], ["rabenmoor", "rabenmoor", -3, 0], ["saegemuehle", "fl_186_211", 3, 0], ["weidenhain", "weidenhain", 3, 0]] as [string, string, number, number][]) {
+  const W = WERKSTAETTEN.find((w) => w.id === "werkbank_" + id); if (W) WERKSTAETTEN.push({ id: "schneidertisch_" + id, station: "schneidertisch", x: W.x + dx, y: W.y + dy, ort, ...(W.schalter ? { schalter: W.schalter, gesperrt: W.gesperrt } : {}) }); } /* Weidenhain: wie Tebbes Werkbank erst nutzbar, wenn das Wehr hält */
+/** Was die Schneiderei herstellt: Garn, Stoff, Leder, Fell, Roben, Kapuzen, Hosen, Röcke, Wämser, Aufwertungen und die Netze und Taue der Aufträge (Rezept-Zuordnung: doku/konzepte/big-update/handwerk-rezepte.csv) */
+export const istSchneiderei = (r: { id: string; gruppe: string }): boolean => ["garn", "stoff_hanf", "fischernetz", "hanftau"].includes(r.id) || ["Leder", "Stoff", "Fell", "Aufwertung"].includes(r.gruppe) || /^(Kapuze|Hose|Rock|Wams|Robe) /.test(r.gruppe);
+for (const r of REZEPTE) if (r.station === "werkbank" && !r.beruf && istSchneiderei(r)) r.station = "schneidertisch";
+
+/** Die Hölzer vom schwächsten zum stärksten (Stufe der Bäume in shared/holz.ts) */
+const HOELZER = ["stamm_eiche", "stamm_tanne", "stamm_eibe", "stamm_moorweide", "stamm_kernbaum", "stamm_weltenbaum"];
+/** Wie eine Zutat im Herstellfenster heißt: eine Sorte mit ihrem Namen, jedes Holz „Irgendein Holz“, ab einer Stufe „Eibenstamm oder besser“, sonst die Sorten mit „ / “ */
+export function zutatText(g: string[], name: (g: string) => string): string {
+  if (g.length === 1) return name(g[0]);
+  const i = HOELZER.indexOf(g[0]);
+  if (i >= 0 && g.length === HOELZER.length - i && g.every((x, k) => x === HOELZER[i + k])) return i === 0 ? "Irgendein Holz" : `${name(g[0])} oder besser`;
+  return g.map(name).join(" / "); }

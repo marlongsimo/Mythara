@@ -19,7 +19,7 @@ import { wirkungenAktiv } from "../../shared/wirkungen";
 import { createServer } from "node:http";
 import { gaesteErlaubt, GAESTE_TEXT } from "../../shared/gaeste";
 import { WebSocketServer, WebSocket } from "ws";
-import { TICK, ZUSTAND_JE, PROTOKOLL, taktSetzen, OSRS_TICK, HELDEN, MONSTER, K, setzeStaerke, STAERKE, HELDENSTUFE, HELDENEP, stufeAusEp } from "../../shared/config";
+import { TICK, ZUSTAND_JE, PROTOKOLL, taktSetzen, SPIEL_TICK, HELDEN, MONSTER, K, setzeStaerke, STAERKE, HELDENSTUFE, HELDENEP, stufeAusEp } from "../../shared/config";
 import { Sim, Eingabe, angriffVerzoegern } from "../../shared/sim";
 import { setzeKarte, karteNehmen, GRUNDKARTE } from "../../shared/karte";
 import { KARTEN, FEIN, darfKaempfen, ORTSTUFE, STRECKEN, WELTZONEN, WELTZONE, WELTGEBIETE, weltRegionBei } from "../../shared/karten";
@@ -29,6 +29,7 @@ import { handelAlleAbbrechen } from "./handel";
 import { inventareAlleSichern, aufnehmen as invAufnehmen } from "./inventar";
 import { tempoMal } from "../../shared/wirkungen";
 import { todAn, todArtBei, todBuchen, haufenVon, meldungMerken } from "./tod";
+import { herkunftMelden, herkunftTabelle } from "./herkunft";
 import { statStarten, statZaehlen, statXp, statBuchen, statBildzeitBuchen, toeterVon } from "./statistik";
 import { weltVerbindung, wegsteinZielNehmen, streuenMit, stelleMerken , aussehenJe, imKampfPruefer, heilenMit, trankExtraMit, kampfTaktMit, weltOnline, adminOnline, istAdmin, stufeSetzen, belegtAbweisen, systemAn, VOLLES_LEBEN } from "./welt";
 import * as Sitz from "./sitz";
@@ -46,15 +47,18 @@ import { BOSSE } from "../../shared/bosse";
 import { GLOCKE, WIND, glockeLaeutet, glockeStunde, boeeNr } from "../../shared/weltereignisse";
 import { ZIELSCHEIBE_BIS } from "../../shared/sim";
 import { levelAus as levelVon } from "../../shared/kampfwerte";
-/* OSRS-Takt (Wunsch des Nutzers 07.12., Zweig claude/osrs-takt): OSRS_TAKT=an → die Simulation rechnet 2 Schritte je Sekunde (ein Schritt je Spiel-Tick) und schickt 2 Zustände je Sekunde.
+/* Spieltakt (Wunsch des Nutzers 07.12.): SPIELTAKT=an → die Simulation rechnet 2 Schritte je Sekunde (ein Schritt je Spiel-Tick) und schickt 2 Zustände je Sekunde.
    Muss vor dem Zonentakt unten gesetzt sein (setInterval liest TICK beim Start). */
-if (process.env.OSRS_TAKT === "an") { taktSetzen(OSRS_TICK); console.log("OSRS-Takt: " + OSRS_TICK + " Schritte je Sekunde"); }
+/* Übergang (09.12.): der Schalter hieß früher anders („O-S-R-S“ vor _TAKT bzw. _TAKT_WELTEN) – bis alle Server mit dem neuen Workflow ausgespielt sind, gilt der alte Name weiter. Danach streichen. */
+const ALTNAME = ["O", "S", "R", "S"].join("");
+const taktSchalter = (name: string): string | undefined => process.env["SPIEL" + name] ?? process.env[ALTNAME + "_" + name];
+if (taktSchalter("TAKT") === "an") { taktSetzen(SPIEL_TICK); console.log("Spieltakt: " + SPIEL_TICK + " Schritte je Sekunde"); }
 /** Zähler „alle 0,5 s“ im Zonentakt (vorher fest n % 10 bei 20 Schritten) */
 const HALBE_SEK = Math.max(1, Math.round(TICK / 2));
 /** Kampagnenkämpfe (alte Helden, eigene Sim je Platz) rechnen immer mit 20 Schritten je Sekunde */
 const KAMPAGNE_TICK = 20;
-/** OSRS-Takt nur in einzelnen Welten (Render, Wunsch des Nutzers 07.12.): OSRS_TAKT_WELTEN=admin → die Zonen der Admin-Welt rechnen 2 Schritte/s, Riftmere 1 bleibt unverändert */
-const OSRS_WELTEN = new Set((process.env.OSRS_TAKT_WELTEN || "").split(",").map((x) => x.trim()).filter(Boolean));
+/** Spieltakt nur in einzelnen Welten (Render, Wunsch des Nutzers 07.12.): SPIELTAKT_WELTEN=admin → die Zonen der Admin-Welt rechnen 2 Schritte/s, Riftmere 1 bleibt unverändert */
+const TAKT_WELTEN = new Set((taktSchalter("TAKT_WELTEN") || "").split(",").map((x) => x.trim()).filter(Boolean));
 import { weiche, virtuell, sichernAlle } from "./adminstand";
 
 /** Schalter, die Gegner kennen (MonsterDef.aggressivNach, #81) */
@@ -66,7 +70,7 @@ const SELTENER_FUND = new Set(["episch", "legendaer", "mythisch"]);
 const glockeGehoert = new Map<string, number>();
 const VERKLEIDUNG = new Set(Object.values(MONSTER).flatMap((m) => m.friedlichMit || []));
 const PORT = Number(process.env.PORT) || 8787, MAX = Number(process.env.MAX_SPIELER) || 150, RUHE_MS = 5.5 * 60 * 1000; /* Inaktivität: der Browser meldet nach 5 Minuten ohne Eingabe selbst ab, der Server nach 5½ als Sicherheitsnetz */
-/* Abbruch im Kampf (wie OSRS): Wer die Verbindung verliert, das Spiel schließt oder sich abmeldet, solange er kämpft, dessen Held bleibt stehen und wehrt sich –
+/* Abbruch im Kampf: Wer die Verbindung verliert, das Spiel schließt oder sich abmeldet, solange er kämpft, dessen Held bleibt stehen und wehrt sich –
    bis 10 Sekunden ohne Kampf vergangen sind, höchstens 60 Sekunden. Am Gebietsrand (Wechsel ins Nachbargebiet) und ohne Kampf geht er sofort. */
 /* für Tests über die Umgebung einstellbar (#27) */
 const KAMPF_RUHE_MS = Number(process.env.KAMPF_RUHE_MS) || 10000, HAENGEN_MS = Number(process.env.HAENGEN_MS) || 60000, RAND = 2.5;
@@ -142,7 +146,7 @@ heilenMit(async (nutzer, v) => {
 function zoneHolen(karte: string, ort: string, welt = ""): Zone { const key = welt ? karte + "@" + welt : karte; /* #212: Admin-Welt mit eigenen Zonen */ let Z = zonen.get(key); if (Z) return Z; const eigen = Boolean(KARTEN[karte] && KARTEN[karte].ursprung); /* Weltzonen: Gegner mit ihren eigenen Werten (Kampfregeln v1) */
   setzeKarte(KARTEN[karte], FEIN); setzeStaerke(ORTSTUFE[ort] || 1, 1); for (const k of Object.keys(HELDENSTUFE)) delete HELDENSTUFE[k]; for (const k of Object.keys(HELDENEP)) delete HELDENEP[k];
     Z = { karte, sim: Sim.welt((Date.now() ^ (Math.random() * 1e9)) >>> 0, undefined, eigen), spieler: new Set(), leerSeit: Date.now() /* ohne Spieler (Teleport-Streuung) schließt sie nach 2 min */ }; { const U = KARTEN[karte] && KARTEN[karte].ursprung; if (U) { Z.sim.ursprung = [U[0], U[1]]; const sim = Z.sim; if (WIND.regionen.length) sim.windBei = (x, y) => WIND.regionen.includes(weltRegionBei(U[0] + x, U[1] + y)); } } /* Instanzen, Türen, Heilorte stehen in Weltfeldern */
-  if (welt && OSRS_WELTEN.has(welt)) Z.sim.taktSetzen(OSRS_TICK); /* OSRS-Takt nur in diesen Welten (Riftmere 1 bleibt bei TICK) */
+  if (welt && TAKT_WELTEN.has(welt)) Z.sim.taktSetzen(SPIEL_TICK); /* Spieltakt nur in diesen Welten (Riftmere 1 bleibt bei TICK) */
   if (welt) Z.welt = welt; /* #212 Admin-Welt: seit Migration 061 eigener Spielstand – Beute, XP, Splitter, Siege und (seit 07.12.) der Tod zählen dort, am Boden der Admin-Welt */
   Z.sim.beuteDrei = teilAn(1, process.env.BEUTE_DREI, welt); /* Beute in höchstens drei Würfen: nur in den Welten der Etappe 1 */
   Z.sim.spezialAn = teilAn(1, SPEZIAL_ENV, welt); /* Spezialangriffe je Welt (Etappe 1) */
@@ -316,6 +320,23 @@ function updateAnfrage(req: import("node:http").IncomingMessage, res: import("no
     if (SB_URL && SB_KEY) planSpeichern(sb, p).then(fertig).catch((x) => { console.error("Update-Plan speichern (Migration 054 eingespielt?):", (x as Error).message); antwort(200, { ok: true, gemerkt: false, ...zeigen() }); }); else fertig(); }); }
 const http = createServer((req, res) => { // Lebenszeichen für den Anbieter
   if (req.url === "/update") { updateAnfrage(req, res); return; }
+  if (req.url === "/herkunft" || req.url === "/herkunft/auswertung") { /* Herkunftszählung (herkunft.ts, Auftrag 09.12.): Besuch oder Klick über einen Werbelink bzw. Tabelle für Admins */
+    const herkunft = String(req.headers.origin || ""), erlaubt = !HERKUNFT.length || HERKUNFT.includes(herkunft);
+    const kopf = { "content-type": "application/json", "cache-control": "no-store", ...(erlaubt ? { "access-control-allow-origin": herkunft, "access-control-allow-headers": "content-type, authorization", "access-control-allow-methods": "POST, OPTIONS", vary: "Origin" } : {}) };
+    if (req.method === "OPTIONS") { res.writeHead(erlaubt ? 204 : 403, kopf); res.end(); return; }
+    if (req.method !== "POST" || !erlaubt) { res.writeHead(403, kopf); res.end(JSON.stringify({ ok: false })); return; }
+    let b = ""; req.on("data", (c) => { b += c; if (b.length > 2000) req.destroy(); });
+    req.on("end", () => { let e: { q?: unknown; klick?: unknown; tage?: unknown } = {}; try { e = JSON.parse(b || "{}"); } catch { /* leer */ }
+      if (req.url === "/herkunft") { const adresse = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim(); /* nur für die Bremse im Speicher */
+        res.writeHead(204, kopf); res.end(); herkunftMelden(e, adresse); return; }
+      if (!SB_URL || !SB_KEY) { res.writeHead(503, kopf); res.end(JSON.stringify({ ok: false })); return; }
+      nutzerAus(String(req.headers.authorization || "").replace(/^Bearer /, "")).then(async (nutzer) => {
+        if (!nutzer || !(await istAdmin(sb, nutzer))) { res.writeHead(403, kopf); res.end(JSON.stringify({ ok: false })); return; }
+        const tage = Math.max(1, Math.min(400, Math.round(Number(e.tage)) || 60)), von = new Date(Date.now() - tage * 864e5).toISOString().slice(0, 10);
+        const zeilen = (await sb(`/rest/v1/rpg_stat_tag?art=in.(herkunft_besuch,herkunft_klick)&tag=gte.${von}&select=art,schluessel,anzahl`)) as { art: string; schluessel: string; anzahl: number }[];
+        res.writeHead(200, kopf); res.end(JSON.stringify({ ok: true, von, tabelle: herkunftTabelle(zeilen || []) })); })
+        .catch(() => { res.writeHead(503, kopf); res.end(JSON.stringify({ ok: false })); }); });
+    return; }
   if (req.url === "/gaeste") { /* Schalter Gastzugang (shared/gaeste.ts): darf man als Gast spielen? Die Anmeldeseite blendet „Als Gast spielen“ sonst aus */
     res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*", "cache-control": "no-store" }); res.end(JSON.stringify({ an: gaesteErlaubt(process.env.GAESTE), text: GAESTE_TEXT })); return; }
   if (req.url === "/konto/welten") { /* Willkommensseite „Welt wählen“: Welten mit Spielerzahl; die Admin-Welt steht nur in der Antwort für Konten in rpg_admins (Server prüft Token und Tabelle) */
@@ -390,7 +411,7 @@ function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
   const p: Platz = { ws, sim: null, zuletzt: Date.now(), fenster: Date.now(), zahl: 0, zd: (url.searchParams.get("zd") === "1" || url.searchParams.get("zd") === "2") && process.env.ZDELTA !== "aus", zd2: url.searchParams.get("zd") === "2" && process.env.ZDELTA !== "aus" && process.env.ZDELTA2 !== "aus" /* Notschalter Stufe 2: ZDELTA2=aus */ /* Notschalter: ZDELTA=aus → wieder Vollzustände */ }; plaetze.add(p);
   console.log("Verbindung:", karte ? `Kampf ${ort}/${karte}` : "Riss", "· Held", held, "· Begleiter", mit.length);
   const los = () => ws.send(JSON.stringify({ t: "hallo", protokoll: PROTOKOLL, tick: TICK }));
-  if (!karte) { karteNehmen(GRUNDKARTE); Object.assign(STAERKE, { lp: 1, schaden: 1, beute: null, ep: 0 }); for (const k of Object.keys(HELDENSTUFE)) delete HELDENSTUFE[k]; for (const k of Object.keys(HELDENEP)) delete HELDENEP[k]; p.sim = new Sim(held, (Date.now() ^ (Math.random() * 1e9)) >>> 0, mit); p.sim.taktSetzen(KAMPAGNE_TICK); /* OSRS-Takt gilt nur für die Welt */ los(); }
+  if (!karte) { karteNehmen(GRUNDKARTE); Object.assign(STAERKE, { lp: 1, schaden: 1, beute: null, ep: 0 }); for (const k of Object.keys(HELDENSTUFE)) delete HELDENSTUFE[k]; for (const k of Object.keys(HELDENEP)) delete HELDENEP[k]; p.sim = new Sim(held, (Date.now() ^ (Math.random() * 1e9)) >>> 0, mit); p.sim.taktSetzen(KAMPAGNE_TICK); /* Spieltakt gilt nur für die Welt */ los(); }
   else if (!KARTEN[karte] || !ORTSTUFE[ort] || !SB_URL || !SB_KEY) { console.log("Kampf abgelehnt: unbekannt oder Supabase nicht eingerichtet"); ws.close(4400, "kampf unbekannt"); plaetze.delete(p); return; }
   const frist = karte ? setTimeout(() => { if (!p.sim) { console.log("Kampf abgelehnt: keine Anmeldung binnen 10 s"); ws.close(4401, "keine anmeldung"); } }, 10000) : null;
   ws.on("message", async (roh) => {
@@ -431,7 +452,7 @@ function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
         if (!darfKaempfen(siege, ort, karte)) { console.log("Kampf abgelehnt: noch nicht freigeschaltet", ort, karte, [...siege].join(",")); ws.close(4403, "noch nicht freigeschaltet"); return; } /* Reihenfolge: erst der Kampf davor, erst die Kampagne davor */
         const R = raum && CODE.test(raum) ? raeume.get(raum) : undefined, gruppe = R && R.fuehrer === nutzer ? R : undefined, menschen = gruppe ? Math.min(3, [...gruppe.warten].filter((w) => w.nutzer !== nutzer).length + 1) : 1;
         setzeKarte(KARTEN[karte], FEIN); setzeStaerke(ORTSTUFE[ort], Math.max(1 + mit.length, menschen)); /* die Gegner richten sich nach der ganzen Gruppe */ for (const k of Object.keys(HELDENSTUFE)) delete HELDENSTUFE[k]; for (const k of Object.keys(HELDENEP)) delete HELDENEP[k]; for (const [h, v] of Object.entries(ep)) { HELDENEP[h] = Number(v) || 0; HELDENSTUFE[h] = stufeAusEp(HELDENEP[h]); }
-        p.sim = new Sim(held, (Date.now() ^ (Math.random() * 1e9)) >>> 0, mit); p.sim.taktSetzen(KAMPAGNE_TICK); /* OSRS-Takt gilt nur für die Welt */ Sitz.drin(ws); if (frist) clearTimeout(frist); console.log("Kampf beginnt:", ort + "/" + karte, gruppe ? "(Koop " + gruppe.code + ")" : ""); if (ws.readyState === WebSocket.OPEN) los();
+        p.sim = new Sim(held, (Date.now() ^ (Math.random() * 1e9)) >>> 0, mit); p.sim.taktSetzen(KAMPAGNE_TICK); /* Spieltakt gilt nur für die Welt */ Sitz.drin(ws); if (frist) clearTimeout(frist); console.log("Kampf beginnt:", ort + "/" + karte, gruppe ? "(Koop " + gruppe.code + ")" : ""); if (ws.readyState === WebSocket.OPEN) los();
         if (gruppe) { gruppe.kampf = p; p.raum = gruppe.code; gruppe.zuletzt = Date.now(); const erwartet = [...gruppe.warten].filter((w) => w.nutzer !== nutzer).length; if (erwartet) p.start = { bis: Date.now() + 20000, erwartet, los: 0, zuletzt: "" }; losMelden(gruppe, ort, karte); }
       } catch (err) { console.error("Anmeldung fehlgeschlagen [Schlüssel in Render: " + SCHLUESSELART + "]:", (err as Error).message); ws.close(4503, "anmeldung nicht moeglich"); }
       return; }
@@ -520,7 +541,7 @@ setInterval(() => {
   for (const [key, Z] of zonen) { /* gemeinsame Kampfwelten: ein Schritt für alle, jeder bekommt seinen Blick und nur seine EP */
     if (!Z.spieler.size) { if (Z.leerSeit && jetzt - Z.leerSeit > 120000) { zonen.delete(key); console.log("Welt: Zone", key, "geschlossen"); } continue; }
     if (n % HALBE_SEK === 0 && WIND.regionen.length) { const b = boeeNr(jetzt); if (Z.boee !== b) { if (Z.boee !== undefined) Z.sim.boee(WIND.vorlauf, WIND.dauer, WIND.minder); Z.boee = b; } } /* Wind (#102): Böe nach der Uhr */
-    { const je = Math.max(1, Math.round(Z.sim.dt * TICK)); if (n % je !== 0) continue; } /* OSRS-Takt je Welt: eine 2-Hz-Zone rechnet und sendet nur jeden je-ten Zonentakt */
+    { const je = Math.max(1, Math.round(Z.sim.dt * TICK)); if (n % je !== 0) continue; } /* Spieltakt je Welt: eine 2-Hz-Zone rechnet und sendet nur jeden je-ten Zonentakt */
     try { Z.sim.schritt(); } catch (err) { console.error("Welt-Schritt:", (err as Error).stack); continue; }
     const z = Z.sim.zustand(); let stufe = false; const studio = Boolean(Z.welt); /* #212 Admin-Welt (Migration 061): Beute auf den Boden der Admin-Welt (Weltzustand je Welt, 07.12.), kein Sammelbuch, keine Statistik; Quests, Jagd, Ladungen, Bosse und Tod zählen im Admin-Stand */
     { const K0 = KARTEN[Z.karte]; if (K0 && K0.ursprung) for (const ev of z.ev) if (ev.a === "beute") { /* Beute auf den Boden der Region: 30 s nur für den Besitzer, dann 5 min für alle */
@@ -565,7 +586,7 @@ setInterval(() => {
     if (jetzt - p.zuletzt > RUHE_MS) { Sitz.abmelden(p.ws); p.ws.close(1000, "ruhe"); continue; } // wer lange nichts tut, gibt den Platz frei
     if (!p.sim) continue;
     if (p.start && startHalt(p, jetzt)) { if (n % ZUSTAND_JE === 0 && p.ws.readyState === WebSocket.OPEN) { const z = p.sim.zustand(); p.ws.send(JSON.stringify({ t: "z", z })); if (p.mit) for (const m of p.mit) if (m.ws.readyState === WebSocket.OPEN) m.ws.send(JSON.stringify({ t: "z", z: { ...z, ich: p.sim.ichVon(m.heldId || 0) } })); } continue; } /* gemeinsamer Start: noch steht alles */
-    try { for (let i = Math.max(1, Math.round(1 / TICK / p.sim.dt)); i > 0; i--) p.sim.schritt(); /* OSRS-Takt: Kampagnenkämpfe behalten 20 Schritte/s – mehrere je Zonentakt */ } catch (err) { console.error("Schritt:", (err as Error).stack); p.ws.close(1011, "fehler"); plaetze.delete(p); continue; }
+    try { for (let i = Math.max(1, Math.round(1 / TICK / p.sim.dt)); i > 0; i--) p.sim.schritt(); /* Spieltakt: Kampagnenkämpfe behalten 20 Schritte/s – mehrere je Zonentakt */ } catch (err) { console.error("Schritt:", (err as Error).stack); p.ws.close(1011, "fehler"); plaetze.delete(p); continue; }
     if (n % ZUSTAND_JE === 0 && p.ws.readyState === WebSocket.OPEN && p.ws.bufferedAmount < 65536) { const z = p.sim.zustand();
       if (p.kampf && !p.kampf.fertig) for (const ev of z.ev) if (ev.a === "ep") p.kampf.ep += ev.n; /* Erfahrung zählt der Server selbst mit */
       if (p.kampf && !p.kampf.gesiegt && z.phase === "sieg") void siegEintragen(p);

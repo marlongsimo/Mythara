@@ -1,11 +1,11 @@
 /*
  * Riftmere – Quest H3 „Tiefer als erlaubt“ (Phase 11, Hochlande), Daten für den Quest-Baukasten (shared/questbau.ts).
  * Grundlage: doku/konzepte/phase-11.md (Block H, #161). Steiger Wendel am Erzberg: Drei Bergleute haben tiefer gegraben, als die Vögte erlaubten.
- * Dann gab der Stollen nach. Unten im Bergwerk (Unterwelt hochlande_bergwerk) drei morsche Stempel durch neue Grubenstempel ersetzen (Handwerk 45, Werkbank),
+ * Dann gab der Stollen nach. Unten im Bergwerk (Unterwelt hochlande_bergwerk) drei morsche Stempel durch neue Grubenstempel ersetzen (Holzkunst 45, Werkbank),
  * das Geröll vor dem tiefen Stollen wegräumen (Bergbau 50), die drei Verschütteten mit Heiltränken versorgen; an der Bruchstelle eine Erzprobe, die leuchtet.
  * QUER: Mutter Hedda im Rabenmoor erkennt Splitterlicht in der Probe – das, was unten geweckt wurde (Haken für H4 und später die Rissgrube).
- * Lohn: Bergbau 3.000, Handwerk 2.000 XP, 600 Splitter, 2 Questpunkte; Schalter urkammer_offen (die Tür zur Urkammer mit dem Ureisen, shared/bosse.ts TUEREN).
- * Bausteine (Systeme 8f50070c, shared/hochlande.ts): Grubenstempel (Rezept an der Werkbank, Handwerk 45, 1 Kernbaumstamm), leuchtende Erzprobe.
+ * Lohn: Bergbau 3.000, Holzkunst 2.000 XP, 600 Splitter, 2 Questpunkte; Schalter urkammer_offen (die Tür zur Urkammer mit dem Ureisen, shared/bosse.ts TUEREN).
+ * Bausteine (Systeme 8f50070c, shared/hochlande.ts): Grubenstempel (Rezept an der Werkbank, Holzkunst 45, 1 Kernbaumstamm), leuchtende Erzprobe.
  */
 import type { QuestDef, Bed, QuestFigur, Option, Rede } from "./questbau";
 import { WENDEL, HEDDA, BERGWERK } from "./quest_h_orte";
@@ -26,7 +26,7 @@ const VERSORGT: Record<string, string[]> = {
   marthe: ["Marthe schiebt die Flasche erst weg, dann trinkt sie doch. „Danke. Mein Bein ist nicht gebrochen. Glaub ich.“", "„Die große Halle am Eingang, wo die Knochen lagen … da atmet etwas. Ich hab's gehört, als der Stollen kam.“"],
   pit: ["Pit ist noch jung. Er zittert, als er trinkt. „Ich hab Licht gesehen. Grünes. In der Wand.“"],
 };
-const HILFE = ["Drei Stempel im Stollen sind morsch. Mach neue Stempel an der Werkbank – aus Kernbaum, sonst bricht's wieder. Handwerk 45 brauchst du dafür.",
+const HILFE = ["Drei Stempel im Stollen sind morsch. Mach neue Stempel an der Werkbank – aus Kernbaum, sonst bricht's wieder. Holzkunst 45 brauchst du dafür.",
   "Dann das Geröll vor dem tiefen Stollen. Mit der Hacke, und mit Verstand. Bergbau 50.", "Und nimm Heiltränke mit. Drei. Sie sind seit zwei Tagen da unten."];
 
 export const QUEST_H3: QuestDef = {
@@ -40,11 +40,11 @@ export const QUEST_H3: QuestDef = {
   voraussetzungen: [
     { text: "„Über den Pass“ abgeschlossen", wenn: { quest: { id: H1, phase: ["fertig"] } } },
     { text: "Bergbau 50", wenn: { skill: { k: "bergbau", min: 50 } } },
-    { text: "Handwerk 45", wenn: { skill: { k: "handwerk", min: 45 } } },
+    { text: "Holzkunst 45", wenn: { skill: { k: "holzkunst", min: 45 } } },
   ],
   schritte: [
     ...STEMPEL.map((id, i) => ({ id, text: "Morsche Stempel im Stollen ersetzen", ereignis: { art: "objekt" as const, id: "h3_" + id }, gruppe: "stempel", wo: BERGWERK.stempel[i],
-      log: "Ersetz im Bergwerk drei morsche Stempel durch neue Grubenstempel ({n:stempel}). Grubenstempel machst du an der Werkbank aus Kernbaum (Handwerk 45)." })),
+      log: "Ersetz im Bergwerk drei morsche Stempel durch neue Grubenstempel ({n:stempel}). Grubenstempel machst du an der Werkbank aus Kernbaum (Holzkunst 45)." })),
     { id: "geroell", text: "Das Geröll vor dem tiefen Stollen wegräumen", ereignis: { art: "objekt", id: "h3_geroell" }, nach: STEMPEL, wo: BERGWERK.geroell,
       log: "Die Decke hält. Räum jetzt das Geröll vor dem tiefen Stollen weg (Bergbau 50) – dahinter sind die Verschütteten." },
     ...LEUTE.map((id, i) => ({ id, text: "Die Verschütteten mit Heiltränken versorgen", ereignis: { art: "antwort" as const }, nach: ["geroell"], bei: id, gruppe: "leute", wo: BERGWERK.verschuettet[i],
@@ -132,7 +132,7 @@ export const QUEST_H3: QuestDef = {
   /* der eingestürzte Stollen vor der Urkammer: Tür bergwerk_stollen (shared/bosse.ts) und Sperre der Welt – beide Schalter, bis #162 sich auf einen geeinigt hat */
   schalter: { [H_SCHALTER.stollen]: FERTIG, bergwerk_stollen_frei: FERTIG },
   glueckwunsch: "Alle drei oben. Glück auf, Kumpel – so nennen wir hier nur die, mit denen wir in den Berg gehen.",
-  belohnungText: "Belohnung: Bergbau 3.000, Handwerk 2.000 XP, 600 Splitter · danach: die Urkammer mit dem Ureisen steht dir offen",
-  belohnung: { berufe: { bergbau: 3000, handwerk: 2000 }, splitter: 600 },
+  belohnungText: "Belohnung: Bergbau 3.000, Holzkunst 2.000 XP, 600 Splitter · danach: die Urkammer mit dem Ureisen steht dir offen",
+  belohnung: { berufe: { bergbau: 3000, holzkunst: 2000 }, splitter: 600 },
   punkte: 2,
 };

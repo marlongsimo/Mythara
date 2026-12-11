@@ -39,6 +39,11 @@ for (const [nm, sB, a] of [["A fertig", bOffen, "fertig"], ["A halb", "", aHalb]
 const weiter = QB.ereignis(B, m2, { art: "erlegen", typ: "a2" });
 check(QB.aufnehmen(B, weiter, roh({ test_a: aHalb })) === weiter && L(weiter).z[1] === 2, "nach weiterem Fortschritt in B ändert eine neue Umrechnung nichts (Zähler nicht zurück)");
 
+{ /* Quests: Abgabe von A war kein Schritt, in B ist sie einer – Eintrag hinter den alten Schritten zählt nur bei A fertig; Schritt ohne Ziel (neu fehlt) wird übersprungen */
+  const B2 = { ...B, id: "test_b2", schritte: [...B.schritte, S("a_abgabe")], nimmtAuf: [{ ...B.nimmtAuf[0], schritte: [...B.nimmtAuf[0].schritte, { alt: "merit", neu: "gibt_es_nicht" }, { alt: "(abgabe)", neu: "a_abgabe" }] }] };
+  const b = (s) => QB.lage(B2, s).bits, ab = 1 << B2.schritte.findIndex((x) => x.id === "a_abgabe");
+  check((b(QB.aufnehmen(B2, "", roh({ test_a: "fertig" }))) & ab) !== 0 && (b(QB.aufnehmen(B2, "", roh({ test_a: "auftrag_3_1" }))) & ab) === 0, "Zusatz-Schritt „(abgabe)“: nur gesetzt, wenn A fertig war; Schritt ohne Ziel übersprungen"); }
+
 console.log("\n2 · Lohn und Punkte");
 check(QB.lohnVon(B, roh({ test_a: "fertig" })).splitter === 60 && QB.lohnVon(B, roh({ test_a: aHalb })).splitter === 100 && QB.lohnVon(B, roh({})).splitter === 100, "A fertig → Lohn von B in alter Höhe; sonst zusammengelegter Lohn");
 check(QB.punkteBeiAbschluss(B, roh({ test_a: "fertig" })) === 2 && QB.punkteBeiAbschluss(B, roh({})) === 3, "Punkte beim Abschluss: ohne die schon gezählten von A");

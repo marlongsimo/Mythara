@@ -8,7 +8,12 @@
        mit allen Angaben. Wer die Adresse im Browser öffnet, sieht diese Seite. Mit ?start bleibt man in jedem Fall hier. */
     (function () {
       try {
-        var q = location.search;
+        var q = location.search, h = /[?&]q=([A-Za-z0-9_-]{1,24})(?=&|#|$)/.exec(q);
+        if (h) { /* Werbelink ?q=<kennung> (Herkunftszählung, Auftrag 09.12.): ohne Speicher auf dem Gerät – Besuch melden, Kennung nur in dieser Seite (window.RIFT_Q), hier bleiben */
+          window.RIFT_Q = h[1].toLowerCase(); window.RIFT_MELDEN = function (m) { try { var ziel = (window.RIFT_SERVER_ZIEL || "wss://welt.riftmere.de/r1").replace(/^ws/, "http");
+            if (navigator.sendBeacon) navigator.sendBeacon(ziel + "/herkunft", JSON.stringify(m)); } catch (e) { /* ohne Beacon: nicht zählen */ } };
+          window.RIFT_MELDEN({ q: window.RIFT_Q });
+          q = q.replace(/([?&])q=[^&#]*&?/, "$1").replace(/[?&]$/, ""); history.replaceState(null, "", location.pathname + q + location.hash); if (q.length <= 1) return; }
         if (/[?&]start\b/.test(q)) return;
         var app = matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || navigator.standalone === true;
         if (q.length > 1 || app) location.replace("echtzeit/" + q + location.hash);
@@ -133,6 +138,7 @@
   </style>
 </head>
 <body>
+<script>try{window.EZ_LOCALE=localStorage.getItem("ez_sprache")==="en"||(!localStorage.getItem("ez_sprache")&&!/^de/i.test(navigator.language||"de"))?"en-US":"de-DE";}catch(e){window.EZ_LOCALE="de-DE";}document.documentElement.setAttribute("data-sprache-neuladen","");</script>
   <header class="kopf">
     <a class="zeichen" href="./">RIFTMERE</a>
     <span class="live"><i></i>Welt Riftmere 1</span>
@@ -240,7 +246,10 @@
       var ua = navigator.userAgent || "", ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
       var mac = !ios && /Macintosh|Mac OS X/.test(ua), win = /Windows/.test(ua);
       var ziel = ios ? "https://apps.apple.com/de/app/riftmere/id6839329696" : android ? "echtzeit/download.html#android" : mac ? "echtzeit/download.html#mac" : win ? "echtzeit/download.html#windows" : "echtzeit/download.html";
-      document.querySelectorAll("[data-spielen]").forEach(function (a) { a.href = ziel; if (ios) { a.target = "_blank"; a.rel = "noopener"; } });
+      /* Werbelink (?q=…): Klick zählen (Plattform), iPhone: App-Store-Kampagne ct=<kennung> – zählt Installationen in App Store Connect; braucht APPLE_PT (Anbieter-Kennung aus App Store Connect → Analytics → Kampagnen), leer: ohne */
+      var APPLE_PT = "", kq = window.RIFT_Q, wo = ios ? "ios" : android ? "android" : mac ? "mac" : win ? "windows" : "andere";
+      if (kq && ios && APPLE_PT) ziel = "https://apps.apple.com/app/apple-store/id6839329696?pt=" + APPLE_PT + "&ct=" + encodeURIComponent(kq) + "&mt=8";
+      document.querySelectorAll("[data-spielen]").forEach(function (a) { a.href = ziel; if (ios) { a.target = "_blank"; a.rel = "noopener"; } if (kq) a.addEventListener("click", function () { window.RIFT_MELDEN({ q: kq, klick: wo }); }); });
       /* Video: am Rechner immer, am Handy nur bei schneller Verbindung; nie bei „Daten sparen“ oder „weniger Bewegung“ */
       var v = $(".film video"), c = navigator.connection || {}, mobil = ios || android || matchMedia("(pointer: coarse)").matches;
       var schnell = !c.saveData && (!mobil || !c.effectiveType || c.effectiveType === "4g"); /* ohne Angabe (Safari): Video, das Standbild ist ohnehin zuerst da */
@@ -262,13 +271,13 @@
       /* Nächstes Update: Termine jeweils 19:00 Berliner Zeit (Konzept, KANON) */
       var TERMINE = [["2026-12-14T19:00:00+01:00", "Bequemer reisen"], ["2026-12-30T19:00:00+01:00", ""], ["2027-01-18T19:00:00+01:00", ""], ["2027-02-08T19:00:00+01:00", ""], ["2027-03-15T19:00:00+01:00", ""]];
       var t = TERMINE.map(function (x) { return [new Date(x[0]), x[1]]; }).filter(function (x) { return x[0] > new Date(); })[0];
-      if (t) { $("#u-was").textContent = t[1] || "Nächstes Update"; $("#u-wann").textContent = t[0].toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric", timeZone: "Europe/Berlin" }) + ", 19:00 Uhr";
+      if (t) { $("#u-was").textContent = t[1] || "Nächstes Update"; $("#u-wann").textContent = t[0].toLocaleDateString((window.EZ_LOCALE || "de-DE"), { weekday: "short", day: "numeric", month: "numeric", timeZone: "Europe/Berlin" }) + (window.EZ_LOCALE === "en-US" ? ", 7:00 PM" : ", 19:00 Uhr");
         var ticken = function () { var d = Math.max(0, t[0] - new Date()); $("#u-t").textContent = Math.floor(d / 864e5); $("#u-s").textContent = Math.floor(d / 36e5) % 24; $("#u-m").textContent = Math.floor(d / 6e4) % 60; };
         ticken(); setInterval(ticken, 30000); } else $(".countdown").hidden = true;
       /* Neuigkeiten (dieselben wie im Spiel): die letzten 3, „Alle Neuigkeiten“ klappt den Rest auf */
       fetch("echtzeit/neuigkeiten.json").then(function (r) { return r.json(); }).then(function (d) {
         var l = d.neuigkeiten || [];
-        $(".neues .liste").innerHTML = l.map(function (n, i) { var dt = new Date(n.datum); return "<li" + (i >= 3 ? " hidden" : "") + "><time>" + (isNaN(dt) ? "" : dt.toLocaleDateString("de-DE", { day: "numeric", month: "long" })) + "</time><b>" + e(n.titel) + "</b><p>" + e(n.text) + "</p></li>"; }).join("");
+        $(".neues .liste").innerHTML = l.map(function (n, i) { var dt = new Date(n.datum); return "<li" + (i >= 3 ? " hidden" : "") + "><time>" + (isNaN(dt) ? "" : dt.toLocaleDateString((window.EZ_LOCALE || "de-DE"), { day: "numeric", month: "long" })) + "</time><b>" + e(n.titel) + "</b><p>" + e(n.text) + "</p></li>"; }).join("");
         var m = $(".neues .mehr"); if (l.length > 3) { m.hidden = false; m.onclick = function () { $(".neues").classList.add("alle"); m.hidden = true; }; }
       }).catch(function () { $(".neues").hidden = true; });
       /* Bestenliste: die besten 3 (Gesamt-Level), öffentlich */
@@ -279,10 +288,11 @@
       addEventListener("ez-top3", function () { var cfg = window.MR_MULTIPLAYER_CONFIG; if (!window.supabase || !cfg) { $(".top3").hidden = true; return; }
         try { window.supabase.createClient(cfg.supabaseUrl, cfg.supabasePublishableKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }).rpc("rpg_bestenliste", { p_skill: "gesamt" }).then(function (r) {
           var l = (r.data && r.data.liste) || []; if (r.error || !l.length) { $(".top3").hidden = true; return; }
-          $(".top3").innerHTML = l.slice(0, 3).map(function (z, i) { return '<li><span class="platz">' + (i + 1) + "</span><b>" + e(z.name) + "</b><small>Level " + Number(z.level).toLocaleString("de-DE") + "</small></li>"; }).join(""); }); } catch (x) { $(".top3").hidden = true; } });
+          $(".top3").innerHTML = l.slice(0, 3).map(function (z, i) { return '<li><span class="platz">' + (i + 1) + "</span><b>" + e(z.name) + "</b><small>Level " + Number(z.level).toLocaleString((window.EZ_LOCALE || "de-DE")) + "</small></li>"; }).join(""); }); } catch (x) { $(".top3").hidden = true; } });
       /* Bilder groß */
       var g = $(".gross"); document.querySelectorAll("[data-gross]").forEach(function (b) { b.onclick = function () { g.querySelector("img").src = b.dataset.gross; g.hidden = false; }; }); g.onclick = function () { g.hidden = true; };
     })();
   </script>
+<script src="echtzeit/seitensprache.js" defer></script><!-- Sprachwahl Deutsch | English (client/src/seitensprache.ts) -->
 </body>
 </html>

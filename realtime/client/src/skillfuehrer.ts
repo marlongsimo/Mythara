@@ -1,12 +1,12 @@
 /*
- * Mythara – Skill-Übersicht der Berufe (wie der Skill Guide in OSRS, in unserem Stil): Skill im Tab antippen →
+ * Mythara – Skill-Übersicht der Berufe (Übersicht je Skill, in unserem Stil): Skill im Tab antippen →
  * Reiter (Bäume, Werkzeuge, Rezepte …), je Zeile Level, Bild, Name und XP; was man schon kann, leuchtet, der Rest ist abgedunkelt.
  */
 import { KRAEUTER } from "../../shared/kraeuter";
 import { GEGENSTAENDE } from "../../shared/gegenstaende";
 import { BAEUME, BEILE } from "../../shared/holz";
 import { ADERN, SPITZHACKEN } from "../../shared/bergbau";
-import { REZEPTE, Rezept } from "../../shared/handwerk";
+import { REZEPTE, Rezept, zutatText } from "../../shared/handwerk";
 import { FISCHE, FISCH_GERAETE } from "../../shared/fischen";
 import { LICHTER } from "../../shared/splitterbinden";
 import { berufAn } from "../../shared/berufe";
@@ -19,7 +19,7 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const nameVon = (g: string) => (GEGENSTAENDE[g] ? GEGENSTAENDE[g].name : g);
 const werkzeugZeilen = (liste: { g: string; level: number; stufe: number }[], was: string): Zeile[] =>
   liste.map((w) => ({ level: w.level, g: w.g, name: nameVon(w.g), text: w.stufe ? `${was} schneller (Stufe ${w.stufe})` : "Das erste Werkzeug" }));
-const rezeptZeile = (r: Rezept): Zeile => ({ level: r.level, g: r.ergebnis, name: nameVon(r.ergebnis), text: `${r.station === "hand" ? "Im Rucksack zusammensetzen · " : ""}${r.xp} XP · ${r.zutaten.map((z) => `${z.n} × ${z.g.map(nameVon).join(" / ")}`).join(", ")}` });
+const rezeptZeile = (r: Rezept): Zeile => ({ level: r.level, g: r.ergebnis, name: nameVon(r.ergebnis), text: `${r.station === "hand" ? "Im Rucksack zusammensetzen · " : ""}${r.xp} XP · ${r.zutaten.map((z) => `${z.n} × ${zutatText(z.g, nameVon)}`).join(", ")}` });
 const nachLevel = (z: Zeile[]) => [...z].sort((a, b) => a.level - b.level);
 
 /** Die Reiter eines Berufs */
@@ -29,7 +29,8 @@ function reiter(k: string): [string, Zeile[]][] {
   const an = (f: (r: Rezept) => boolean) => nachLevel(REZEPTE.filter((r) => !r.quest && f(r)).map(rezeptZeile)), roh = ["Sehne und Garn", "Leder", "Stoff"];
   if (k === "schmieden") return [["Barren", an((r) => r.station === "esse")], ["Schmieden", an((r) => r.station === "amboss")]];
   if (k === "kraeuterkunde") return [["Kräuter", Object.values(KRAEUTER).map((a) => ({ level: a.level, g: a.ertrag, name: a.name, text: `${a.xp} XP je Kraut · mit der Hand` }))], ["Brauen", an((r) => r.beruf === "kraeuterkunde")]]; /* #133 */
-  if (k === "handwerk") return [["Rohstoffe", an((r) => roh.includes(r.gruppe))], ["Werkbank", an((r) => (r.station === "werkbank" || r.station === "hand") && !roh.includes(r.gruppe))]];
+  if (k === "holzkunst") return [["Rohstoffe", an((r) => berufAn(r.station) === "holzkunst" && roh.includes(r.gruppe))], ["Werkbank", an((r) => berufAn(r.station) === "holzkunst" && !roh.includes(r.gruppe))]];
+  if (k === "schneiderei") return [["Rohstoffe", an((r) => berufAn(r.station) === "schneiderei" && roh.includes(r.gruppe))], ["Schneidertisch", an((r) => berufAn(r.station) === "schneiderei" && !roh.includes(r.gruppe))]];
   if (k === "fischen") return [["Fische", nachLevel(Object.values(FISCHE).filter((f) => !f.quest).map((f) => ({ level: f.level, g: f.ertrag, name: f.name, text: `${f.xp} XP je Fisch · mit ${nameVon(f.werkzeug || "")}${f.koeder ? " und " + nameVon(f.koeder) : ""}` })))],
     ["Geräte", FISCH_GERAETE.map((w) => ({ level: w.level, g: w.g, name: nameVon(w.g), text: w.level > 1 ? "Für Fische, die nicht an die Angel gehen" : "Das erste Gerät" }))]];
   if (k === "kochen") return [["Rezepte", an((r) => berufAn(r.station) === "kochen")]];

@@ -28,7 +28,7 @@ export function gegner(b: Buehne, typ: string) { const f = gegnerFigur3D(b.motor
 export class Balken { el = document.createElement("div"); constructor(feind: boolean) { this.el.className = "ez-balken3d" + (feind ? " feind" : ""); this.el.innerHTML = "<i></i>"; this.el.hidden = true; }
   zeigen(b: Buehne, x: number, z: number, h: number, anteil: number, an: boolean) { if (!an) { this.el.hidden = true; return; } const i = this.el.firstChild as HTMLElement; i.style.width = Math.round(Math.max(0, Math.min(1, anteil)) * 100) + "%";
     if (!this.el.classList.contains("feind")) i.className = anteil > 0.5 ? "" : anteil > 0.25 ? "mittel" : "wenig"; schildAn(this.el, b.motor, x, b.motor.hoehe(x, z) + h + 0.18, z); } }
-/** Hitsplat wie in OSRS: roter Fleck mit dem Schaden, blauer mit 0; mehrere zugleich leicht versetzt (wie WeltKampf3D.splat) */
+/** Hitsplat: roter Fleck mit dem Schaden, blauer mit 0; mehrere zugleich leicht versetzt (wie WeltKampf3D.splat) */
 const splats = new Map<string, number[]>();
 export function splat(b: Buehne, wer: string, wo: () => { x: number; z: number; h: number }, n: number) { const m = b.motor, el = document.createElement("div"), jetzt = performance.now();
   el.className = "ez-splat " + (n > 0 ? "rot" : "blau"); el.innerHTML = `<b>${n > 0 ? n : 0}</b>`;

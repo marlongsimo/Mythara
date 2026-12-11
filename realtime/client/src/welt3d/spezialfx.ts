@@ -10,6 +10,28 @@
  */
 import * as THREE from "three";
 
+/** Einstellungen (Grafik): Partikel und Kamerawackeln lassen sich abschalten (Standard: an); am Handy weniger Partikel */
+const lies = (k: string) => { try { return localStorage.getItem(k) === "1"; } catch { return false; } };
+export const fxAn = (): boolean => !lies("ez_fx_aus");
+export const wackelnAn = (): boolean => !lies("ez_wackeln_aus");
+const HANDY_FX = typeof window !== "undefined" && (window.matchMedia("(pointer: coarse)").matches || new URLSearchParams(location.search).get("handy") === "1");
+const dichte = (n: number) => Math.max(4, Math.round(n * (HANDY_FX ? 0.5 : 1)));
+
+/** Boss-Ansagen (Einschlag-Baukasten, 09.12.): Element → Farbe der Felder und des Effekts; Form je Ansagename (unbekannte: „schlag“ = Staub und Funken).
+ *  Hat das Modell den Effekt schon (Figuren: Frostnova-Zackenring, Felsring, Geisterschleier/-kreis, Blitz beim Sturzflug, Sandwelle), kommt hier nur ein dezenter Zusatz (nebel, staub, schwaden, sturz). */
+export type Element = "eis" | "sand" | "geist" | "stein" | "feuer" | "wind" | "normal";
+export type BossFxForm = "kristall" | "nebel" | "staub" | "krater" | "schwaden" | "welle" | "strudel" | "staubring" | "gischt" | "federn" | "spur" | "sturz" | "sand" | "schlag";
+export const ELEMENT_FARBE: Record<Element, number> = { eis: 0x4aa8ff, sand: 0xe0b030, geist: 0x3adf6a, stein: 0xc48a4a, feuer: 0xff7a1a, wind: 0xe8f0ff, normal: 0xff3a2a };
+export const ANSAGE_FX: Record<string, { el: Element; form: BossFxForm; wackeln: number }> = {
+  "Frostnova": { el: "eis", form: "nebel", wackeln: 0.2 }, "Eisfeld": { el: "eis", form: "kristall", wackeln: 0 },
+  "Stampf-Ring": { el: "stein", form: "staub", wackeln: 0.6 }, "Felsbrocken": { el: "stein", form: "krater", wackeln: 0.3 },
+  "Sturzflug": { el: "wind", form: "sturz", wackeln: 0.5 }, "Sturmböe": { el: "wind", form: "staub", wackeln: 0 }, "Federsturm": { el: "wind", form: "federn", wackeln: 0 },
+  "Grabessturm": { el: "geist", form: "schwaden", wackeln: 0.35 }, "Geisterflut": { el: "geist", form: "welle", wackeln: 0 }, "Säbelwirbel": { el: "geist", form: "gischt", wackeln: 0.1 },
+  "Sandschlag": { el: "sand", form: "sand", wackeln: 0.1 }, "Sandsturm": { el: "sand", form: "strudel", wackeln: 0 }, "Treibsand": { el: "sand", form: "strudel", wackeln: 0 },
+  "Rundumschlag": { el: "normal", form: "staubring", wackeln: 0.15 }, "Ansturm": { el: "stein", form: "spur", wackeln: 0.4 },
+};
+export const ansageInfo = (name: string) => ANSAGE_FX[name] || { el: "normal" as Element, form: "schlag" as BossFxForm, wackeln: 0.12 };
+
 export type SpezialFxArt = "wirbelwind" | "arkansiegel" | "eisenschuss" | "ranken" | "bruch";
 export interface FxStelle { x: number; z: number; h: number }
 interface Teil { an: THREE.Object3D; t: number; dauer: number; pt?: { pos: THREE.BufferAttribute; start: Float32Array; daten: Float32Array; punkte: THREE.Points }; schritt: (k: number, dt: number) => void }
@@ -38,6 +60,68 @@ export class SpezialFx3D {
       case "bruch": this.bruch(ziel || vor(von)); break;
     } }
 
+  /** Einschlag einer Boss-Ansage: cells = getroffene Felder (Weltfelder, Mitte), von = Stelle des Bosses (falls bekannt); Rückgabe: Stärke des Kamerawackelns (0 = keins) */
+  boss(name: string, cells: { x: number; z: number }[], von?: FxStelle | null): number {
+    if (!fxAn() || !cells.length) return 0; const I = ansageInfo(name), F = ELEMENT_FARBE[I.el];
+    let sx = 0, sz = 0; for (const c of cells) { sx += c.x; sz += c.z; } const m: FxStelle = { x: sx / cells.length, z: sz / cells.length, h: 0 };
+    let R = 0.8, rin = 99; for (const c of cells) { const d = Math.hypot(c.x - m.x, c.z - m.z); R = Math.max(R, d + 0.5); rin = Math.min(rin, d); } R = Math.min(R, 9);
+    const o: FxStelle = von || { x: Math.min(...cells.map((c) => c.x)), z: cells.reduce((a, q) => a + q.z, 0) / cells.length, h: 0 };
+    const maxd = Math.max(1, ...cells.map((c) => Math.hypot(c.x - o.x, c.z - o.z)));
+    /* Staub aus der Fläche: n Teilchen, die aus zufälligen Feldern aufsteigen */
+    const aufstieg = (n: number, farbe: number, gr: number, dauer: number, hoch: number, verz: (c: { x: number; z: number }) => number, additiv = false) =>
+      this.wolke(m, n, farbe, gr, dauer, (i, d) => { const c = cells[i % cells.length]; d[0] = c.x - m.x + rnd(-0.4, 0.4); d[1] = c.z - m.z + rnd(-0.4, 0.4); d[2] = verz(c); d[3] = rnd(0.5, 1) * hoch; },
+        (k, _i, p, d) => { const s = Math.min(1, Math.max(0, (k - d[2]) / Math.max(0.2, 1 - d[2]))); p[0] = d[0]; p[2] = d[1]; p[1] = 0.1 + d[3] * Math.sin(s * Math.PI * 0.9); }, additiv);
+    const funken = (n: number, farbe = 0xffd080) => this.wolke(m, n, farbe, 0.45, 0.7, (_i, d) => { d[0] = rnd(0, Math.PI * 2); d[1] = rnd(0.5, 1.2) * Math.max(R, 1.2); d[2] = rnd(1, 2.2); d[3] = 0; },
+      (k, _i, p, d) => { p[0] = Math.cos(d[0]) * d[1] * k; p[2] = Math.sin(d[0]) * d[1] * k; p[1] = 0.2 + d[2] * k - k * k * 2; });
+    const staubRing = (farbe: number, n: number, r1: number, hoch = 0.7) => this.wolke(m, n, farbe, 1.9, 1.2, (_i, d) => { d[0] = rnd(0, Math.PI * 2); d[1] = rnd(0.6, 1) * r1; d[2] = rnd(0.2, 1) * hoch; d[3] = 0; },
+      (k, _i, p, d) => { const s = Math.min(1, k * 2.6); p[0] = Math.cos(d[0]) * d[1] * s; p[2] = Math.sin(d[0]) * d[1] * s; p[1] = 0.15 + d[2] * s * (1 - k * 0.5); }, false);
+    switch (I.form) {
+      case "kristall": { /* Eisfeld (kein Modelleffekt): Eiskristalle wachsen aus dem Zielfeld */
+        const g = new THREE.Group(), geo = new THREE.ConeGeometry(0.2, 1.3, 5); g.position.set(m.x, this.y(m.x, m.z), m.z); const Kr: { k: THREE.Mesh; s: number }[] = [];
+        for (let i = 0; i < Math.max(6, Math.round(5 + R * 2)); i++) { const a = rnd(0, Math.PI * 2), r = rnd(0, 1) * Math.max(0.6, R - 0.3), k = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: i % 3 ? 0xa9defa : 0xffffff, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending }));
+          k.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); k.rotation.set(rnd(-0.35, 0.35), 0, rnd(-0.35, 0.35)); g.add(k); Kr.push({ k, s: rnd(0.7, 1.5) }); }
+        this.szene.add(g); this.teile.push({ an: g, t: 0, dauer: 2.2, schritt: (k) => { const w = Math.min(1, k * 6), fort = Math.max(0, (k - 0.7) / 0.3); for (const { k: c, s } of Kr) { c.scale.set(1, w * s, 1); c.position.y = 0.65 * w * s; (c.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - fort); } } });
+        this.ring(m, 0xcfefff, 0.2, Math.max(R, 1) + 0.3, 0.5, 0, true, true); break; }
+      case "nebel": { /* Frostnova: der Zackenring steckt im Modell – hier nur Frostnebel und Eissplitter */
+        const Rf = Math.max(R, 2.4); this.wolke(m, dichte(36), 0xcfe8ff, 2.2, 1.6, (_i, d) => { d[0] = rnd(0, Math.PI * 2); d[1] = rnd(0.3, 1) * Rf; d[2] = rnd(0.2, 0.7); d[3] = 0; },
+          (k, _i, p, d) => { const s = Math.min(1, k * 2); p[0] = Math.cos(d[0]) * d[1] * s; p[2] = Math.sin(d[0]) * d[1] * s; p[1] = 0.1 + d[2] * (0.5 + k); }, false);
+        this.wolke(m, dichte(40), 0xe8f8ff, 0.5, 1.1, (_i, d) => { d[0] = rnd(0, Math.PI * 2); d[1] = rnd(0.6, 1.1) * Rf; d[2] = rnd(0.4, 1.3); d[3] = 0; },
+          (k, _i, p, d) => { const s = Math.min(1, k * 2.2); p[0] = Math.cos(d[0]) * d[1] * s; p[2] = Math.sin(d[0]) * d[1] * s; p[1] = 0.1 + d[2] * Math.sin(Math.min(1, k * 1.6) * Math.PI * 0.7); }); break; }
+      case "staub": { /* Stampf-Ring (Felsring im Modell), Sturmböe: Staubring und Splitter, kein zweiter Ring */
+        staubRing(I.el === "wind" ? 0xe8f0ff : 0xa89878, dichte(50), Math.max(R, 1.4), 0.9);
+        if (I.el === "stein") this.wolke(m, dichte(36), 0x8a7a65, 0.65, 1.3, (_i, d) => { d[0] = rnd(0, Math.PI * 2); d[1] = rnd(0.5, 1) * R; d[2] = rnd(1.2, 3); d[3] = 0; },
+          (k, _i, p, d) => { const s = Math.min(1, k * 2.2); p[0] = Math.cos(d[0]) * d[1] * s; p[2] = Math.sin(d[0]) * d[1] * s; p[1] = Math.max(0.05, d[2] * 4 * k * (1 - k)); }, false); break; }
+      case "krater": { /* Felsbrocken-Einschlag: dunkler Krater, Splitter, Staub */
+        const g = new THREE.Group(), cr = new THREE.Mesh(new THREE.CircleGeometry(Math.max(R, 0.9), 24), new THREE.MeshBasicMaterial({ color: 0x2a2018, transparent: true, opacity: 0.8, depthWrite: false, depthTest: false })); cr.rotation.x = -Math.PI / 2; cr.renderOrder = 7;
+        g.add(cr); g.position.set(m.x, this.y(m.x, m.z) + 0.07, m.z); this.szene.add(g); this.teile.push({ an: g, t: 0, dauer: 2, schritt: (k) => { const s = Math.min(1, k * 8); cr.scale.set(s, s, 1); (cr.material as THREE.MeshBasicMaterial).opacity = 0.8 * (1 - Math.max(0, (k - 0.5) / 0.5)); } });
+        staubRing(0x9a8468, dichte(34), Math.max(R, 1) + 0.6, 1.1); this.wolke(m, dichte(30), 0x7a6a55, 0.4, 1.2, (_i, d) => { d[0] = rnd(0, Math.PI * 2); d[1] = rnd(0.4, 1.4); d[2] = rnd(2, 4); d[3] = 0; },
+          (k, _i, p, d) => { p[0] = Math.cos(d[0]) * d[1] * k * 2; p[2] = Math.sin(d[0]) * d[1] * k * 2; p[1] = Math.max(0.05, d[2] * 3 * k * (1 - k)); }, false); break; }
+      case "schwaden": { /* Grabessturm: Geisterschleier und -kreis stecken im Modell – hier grüne Schwaden über den Ansagefeldern */
+        this.felderBlitz(cells, F, 1.6, (c) => Math.max(0, Math.min(0.5, (c.x - Math.min(...cells.map((q) => q.x))) / Math.max(1, Math.max(...cells.map((q) => q.x)) - Math.min(...cells.map((q) => q.x))) * 0.5)), 0.15);
+        aufstieg(Math.min(dichte(cells.length * 1.2), 100), F, 1.1, 1.8, 1.4, (c) => Math.hypot(c.x - o.x, c.z - o.z) / maxd * 0.4, true); break; }
+      case "welle": { /* Geisterflut (kein Modelleffekt): volle grüne Welle vom Boss über die Felder, hinter der Deckung bleibt eine Lücke */
+        this.felderBlitz(cells, F, 1.8, (c) => Math.hypot(c.x - o.x, c.z - o.z) / maxd * 0.55, 0.5);
+        aufstieg(Math.min(dichte(cells.length * 3), 160), F, 0.8, 1.8, 1.6, (c) => Math.hypot(c.x - o.x, c.z - o.z) / maxd * 0.55, true); break; }
+      case "strudel": { /* Treibsand/Sandsturm: Sandstrudel am Zielfeld */
+        this.wolke(m, dichte(80), 0xd9b04a, 1.0, 1.6, (_i, d) => { d[0] = rnd(0, Math.PI * 2); d[1] = rnd(0.1, 1); d[2] = rnd(0.2, 1.6); d[3] = rnd(5, 9); },
+          (k, _i, p, d) => { const a = d[0] + k * d[3], r = (0.3 + d[1] * Math.max(R, 1)) * (1 - k * 0.4); p[0] = Math.cos(a) * r; p[2] = Math.sin(a) * r; p[1] = 0.1 + d[2] * Math.min(1, k * 2.4) * (1 - k * 0.5); }, false);
+        this.ring(m, 0xe0b030, 0.2, Math.max(R, 1) + 0.3, 0.7, 2, false, true); break; }
+      case "sand": { staubRing(0xe0b030, dichte(36), Math.max(R, 1.2), 0.9); break; } /* Sandschlag (Sandwelle im Modell): dezent */
+      case "staubring": { staubRing(0xb8a98a, dichte(40), Math.max(R, 1.2), 0.8); funken(dichte(12)); break; } /* Rundumschlag */
+      case "gischt": { /* Säbelwirbel: Gischt und Funken im Ring */
+        staubRing(0xd8f0f4, dichte(46), Math.max(R, 1.2), 1.1); funken(dichte(22), 0xfff0b0); this.ring(m, 0xc8f0e8, 0.3, Math.max(R, 1.2) + 0.3, 0.6, 0, true, true); break; }
+      case "federn": { /* Federsturm: Federwirbel am Zielfeld */
+        this.wolke(m, dichte(46), 0xf0e6cc, 0.85, 1.8, (_i, d) => { d[0] = rnd(0, Math.PI * 2); d[1] = rnd(0.2, 1); d[2] = rnd(0.3, 2); d[3] = rnd(3, 6); },
+          (k, _i, p, d) => { const a = d[0] + k * d[3], r = (0.3 + d[1] * Math.max(R, 1)) * (0.7 + k * 0.5); p[0] = Math.cos(a) * r; p[2] = Math.sin(a) * r; p[1] = 0.1 + d[2] * Math.sin(Math.min(1, k * 1.3) * Math.PI * 0.6); }, false); break; }
+      case "spur": { /* Ansturm: Staubspur über die Linie (vom Boss weg), Einschlag am Ende */
+        aufstieg(Math.min(dichte(cells.length * 5), 120), 0xa89878, 0.9, 1.4, 0.8, (c) => Math.hypot(c.x - o.x, c.z - o.z) / maxd * 0.6, false);
+        const e = cells.reduce((a, c) => (Math.hypot(c.x - o.x, c.z - o.z) > Math.hypot(a.x - o.x, a.z - o.z) ? c : a), cells[0]); this.wolke({ x: e.x, z: e.z, h: 0 }, dichte(30), 0x9a8468, 1.0, 1.0, (_i, d) => { d[0] = rnd(0, Math.PI * 2); d[1] = rnd(0.3, 1.6); d[2] = rnd(0.2, 1); d[3] = 0.55; },
+          (k, _i, p, d) => { const s = Math.max(0, Math.min(1, (k - d[3]) / (1 - d[3]))); p[0] = Math.cos(d[0]) * d[1] * s; p[2] = Math.sin(d[0]) * d[1] * s; p[1] = 0.15 + d[2] * s * (s > 0 ? 1 : 0); }, false); break; }
+      case "sturz": { /* Sturzflug (Blitz im Modell): Staubwolke am Einschlag */
+        staubRing(0xb8a98a, dichte(44), Math.max(R, 1.1), 1.1); funken(dichte(14)); this.ring(m, 0xd8cfb8, 0.2, Math.max(R, 1.1) + 0.5, 0.5, 0, false, true); break; }
+      default: { staubRing(0xb8a98a, dichte(26), Math.max(R, 1), 0.8); funken(dichte(14)); } }
+    return wackelnAn() ? I.wackeln : 0; }
+
   /** Alle Effekte entfernen (Kampf verlassen) */
   alleWeg(): void { for (const t of this.teile) this.weg(t); this.teile = []; }
   schritt(dt: number): void { for (let i = this.teile.length - 1; i >= 0; i--) { const t = this.teile[i]; t.t += dt; const k = Math.min(1, t.t / t.dauer); t.schritt(k, dt); if (t.t >= t.dauer) { this.weg(t); this.teile.splice(i, 1); } } }
@@ -54,10 +138,15 @@ export class SpezialFx3D {
     const teil: Teil = { an: gruppe, t: 0, dauer, pt: { pos: attr, start, daten, punkte }, schritt: (k, dt) => { for (let i = 0; i < n; i++) bewegen(k, i, pos.subarray(i * 3, i * 3 + 3), daten.subarray(i * 4, i * 4 + 4)); attr.needsUpdate = true; mat.opacity = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3; void dt; } };
     this.teile.push(teil); return teil; }
 
+  /** Bodenplatten auf den getroffenen Feldern, die (je Feld verzögert, 0–1) aufleuchten und verblassen – die Welle/der Sturm „läuft“ über die Felder */
+  private felderBlitz(cells: { x: number; z: number }[], farbe: number, dauer: number, verzug: (c: { x: number; z: number }) => number, stark = 0.55): void {
+    const g = new THREE.Group(), geo = new THREE.PlaneGeometry(0.96, 0.96); geo.rotateX(-Math.PI / 2); const mats: { m: THREE.MeshBasicMaterial; v: number }[] = [];
+    for (const c of cells) { const m = new THREE.MeshBasicMaterial({ color: farbe, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }), q = new THREE.Mesh(geo, m); q.position.set(c.x, this.y(c.x, c.z) + 0.08, c.z); q.renderOrder = 7; g.add(q); mats.push({ m, v: verzug(c) }); }
+    this.szene.add(g); this.teile.push({ an: g, t: 0, dauer, schritt: (k) => { for (const { m, v } of mats) { const s = (k - v) / 0.3; m.opacity = s < 0 ? 0 : stark * Math.max(0, 1 - s) * Math.min(1, s * 6 + 0.001); } } }); }
   /** flacher leuchtender Ring am Boden; wächst von r0 auf r1 und blendet aus */
-  private ring(mitte: FxStelle, farbe: number, r0: number, r1: number, dauer: number, dreh = 0, additiv = true): void {
+  private ring(mitte: FxStelle, farbe: number, r0: number, r1: number, dauer: number, dreh = 0, additiv = true, ueber = false): void {
     const m = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 40), new THREE.MeshBasicMaterial({ color: farbe, transparent: true, opacity: 0.9, depthWrite: false, blending: additiv ? THREE.AdditiveBlending : THREE.NormalBlending, side: THREE.DoubleSide }));
-    m.rotation.x = -Math.PI / 2; const g = new THREE.Group(); g.position.set(mitte.x, this.y(mitte.x, mitte.z) + 0.06, mitte.z); g.add(m); this.szene.add(g);
+    m.rotation.x = -Math.PI / 2; if (ueber) { (m.material as THREE.MeshBasicMaterial).depthTest = false; m.renderOrder = 8; } const g = new THREE.Group(); g.position.set(mitte.x, this.y(mitte.x, mitte.z) + 0.06, mitte.z); g.add(m); this.szene.add(g);
     this.teile.push({ an: g, t: 0, dauer, schritt: (k) => { const r = r0 + (r1 - r0) * k; m.scale.set(r, r, 1); m.rotation.z = dreh * k; (m.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - k * k); } }); }
 
   private wirbelwind(v: FxStelle): void {

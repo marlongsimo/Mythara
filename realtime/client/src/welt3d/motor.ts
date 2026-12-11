@@ -7,6 +7,7 @@
  * rechte oder mittlere Maustaste ziehen, Mausrad, zwei Finger (drehen, auseinander/zusammen).
  * Alle Koordinaten sind Weltfelder wie in der 2D-Welt und auf dem Server (x Osten, z = y der Welt nach Süden, Höhe nach oben).
  */
+import { reiheDrehung } from "./reihe";
 import { daecherAus } from "../skills";
 import { FilmKamera, filmAnbinden } from "./film"; /* #212 */
 import { karteDeckt } from "../uebersicht";
@@ -103,6 +104,8 @@ export class Welt3D {
   licht = new THREE.DirectionalLight(0xffdcae, 2.9); himmelLicht = new THREE.HemisphereLight(0xc6dcff, 0x5a4a30, 1.1); fackel = new THREE.PointLight(0xffb060, 0, 16, 1.4);
   st = new Map<string, Stueck>(); laedt = new Set<string>(); warte: string[] = []; vorhanden = new Set<string>(); naechsterBlick = 0; private naechsterAnlegen = 0;
   held = { x: 0, z: 0, blick: 1, lauf: 0 }; /** Reisende (Südstraße #126, Erzweg Phase 11) – je Reise angelegt, sobald der Held in die Nähe ihres Weges kommt */ reisende: ReisenderFigur[] | null = null; private reiseDa = new Set<string>(); /** Tiere zur Stimmung (Phase 11), je Platz angelegt */ tiere: TierFigur[] = []; private tierDa = new Set<string>(); pfad: { x: number; z: number }[] = []; tasten: Record<string, boolean> = {};
+  /** kurzes Kamerawackeln: stärke (Weltfelder, ~0,1–0,8), dauer in Sekunden; klingt linear ab */
+  private wackelBis = 0; private wackelDauer = 1; private wackelStaerke = 0; schuettle(staerke: number, dauer: number): void { this.wackelBis = performance.now() + dauer * 1000; this.wackelDauer = dauer * 1000; this.wackelStaerke = staerke; }
   gieren = 0.6; neigen = 0.95; abstand = 26; ziel = new THREE.Vector3(); uhr = new THREE.Clock();
   /** #212 Filmmodus (film.ts, nur Admins): eigene Kamera, Zeitlupe nur in der Darstellung (der Server rechnet unverändert) */ film: FilmKamera | null = null; zeitMal = 1;
   ebene = ""; art = "oberwelt";
@@ -261,10 +264,8 @@ export class Welt3D {
       const geo = modell(typ);
       if (geo) { let ry = 0;
         if (istBaum(typ)) ry = zufall(x, y) * Math.PI * 2;
-        else if (istReihe(typ)) { /* Zaun und Palisade: nach Nachbarn ausrichten, die genau in einer Reihe stehen (waagerecht oder senkrecht, höchstens 2,6 Felder) – so stehen an Ecken keine Stücke quer */
-          let waag = 99, senk = 99; for (const [, x2, y2] of reihen) { const ax = Math.abs(x2 - x), ay = Math.abs(y2 - y); if (ax + ay < 0.1) continue; if (ay < 0.3 && ax < 2.6) waag = Math.min(waag, ax); if (ax < 0.3 && ay < 2.6) senk = Math.min(senk, ay); }
-          if (senk < waag) ry = Math.PI / 2; }
-        ry -= (dr * Math.PI) / 180; /* #148: gedreht, im Uhrzeigersinn von oben */
+        if (istReihe(typ)) ry = reiheDrehung(x, y, dr, reihen); /* Zaun und Palisade: dreh aus den Weltdaten (wie das Gehraster), sonst nach den Nachbarn in der Reihe (reihe.ts) */
+        else ry -= (dr * Math.PI) / 180; /* #148: gedreht, im Uhrzeigersinn von oben */
         const gk = istBaum(typ) && this.lodAb < 99 ? t * 4 + (x - s.d.cx * C >= C / 2 ? 1 : 0) + (y - s.d.cy * C >= C / 2 ? 2 : 0) : t * 4; /* #103: Bäume je Viertel des Chunks (Detailstufe nach Abstand) */
         if (!gruppen.has(gk)) gruppen.set(gk, { m: [], f: [] });
         const sk = sk0 * (istBaum(typ) ? 0.9 + zufall(y, x) * 0.2 : 1), q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry);
@@ -423,7 +424,7 @@ export class Welt3D {
     const y = this.hoehe(H.x, H.z);
     /* Kamera folgt; Nebel bis an den Rand der geladenen Chunks */
     if (!(this.film && this.film.schritt(dt / (this.zeitMal || 1)))) this.ziel.lerp(new THREE.Vector3(H.x, y + 1.1, H.z), this.ziel.lengthSq() ? 0.18 : 1); /* #212: Filmkamera (frei, Fahrt) in echter Zeit */
-    const cp = Math.cos(this.neigen), sp = Math.sin(this.neigen); this.kamera.position.set(this.ziel.x + Math.sin(this.gieren) * cp * this.abstand, this.ziel.y + sp * this.abstand, this.ziel.z + Math.cos(this.gieren) * cp * this.abstand); this.kamera.lookAt(this.ziel);
+    const cp = Math.cos(this.neigen), sp = Math.sin(this.neigen); this.kamera.position.set(this.ziel.x + Math.sin(this.gieren) * cp * this.abstand, this.ziel.y + sp * this.abstand, this.ziel.z + Math.cos(this.gieren) * cp * this.abstand); this.kamera.lookAt(this.ziel); if (this.wackelBis > performance.now()) { const k = (this.wackelBis - performance.now()) / this.wackelDauer, a = this.wackelStaerke * k; this.kamera.position.x += (Math.random() - 0.5) * a; this.kamera.position.y += (Math.random() - 0.5) * a; this.kamera.position.z += (Math.random() - 0.5) * a; } /* Kamerawackeln (Boss-Einschläge), nur Darstellung */
     const hier = this.chunkBei(H.x, H.z); if (hier) this.stimmung(hier.d.ebene, hier.d.art); else this.stimmung(this.ebene || "oberwelt", this.art); const unten = this.art !== "oberwelt" && this.art !== "draussen", fog = this.szene.fog as THREE.Fog;
     const weit = Math.min((RADIUS + 0.4) * C, unten ? 34 + this.abstand : HANDY ? 36 + this.abstand * 1.1 : 60 + this.abstand * 1.8); fog.far = weit; fog.near = unten ? 6 + this.abstand * 0.4 : weit * (HANDY ? 0.6 : 0.45); /* Handy: kürzere Sichtweite (02.12.: 36 statt 42 + Abstand); der Nebel setzt erst spät ein, damit die Farben satt bleiben (Freigabe des Nutzers) */
     if (this.nachNebel) this.nachNebel(dt, fog); /* #186 Wetter: Schneesturm */

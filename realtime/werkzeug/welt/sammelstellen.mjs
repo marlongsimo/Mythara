@@ -1,6 +1,6 @@
 /*
  * World Pipeline – Sammelstellen (#142, 27.11.2026): Holzfäller-Bäume und Erzadern in Gruppen nahe jedem Ort im Süden, in Haferstedt/Netzbucht und in den Glutsande –
- * wie in OSRS: von jedem Ort ist man in wenigen Schritten an einer Gruppe. Nur vorhandene Arten (shared/holz.ts, shared/bergbau.ts), Stufe passend zur Gegend
+ *: von jedem Ort ist man in wenigen Schritten an einer Gruppe. Nur vorhandene Arten (shared/holz.ts, shared/bergbau.ts), Stufe passend zur Gegend
  * (Süden 1–35, Küste/Haferstedt 1–35, Glutsande 35–65 nach Phase 9). Erlengrund (Holz) und Lehmfurt (Erz) bleiben Schwerpunkte.
  * Die schon früher vorgeschlagenen Stellen (sueden_orte.json holz/erze, kueste_orte.json eiben/adern, glutsande_orte.json adern, Weltenbaum der Oase) werden
  * als feste Gruppen übernommen.

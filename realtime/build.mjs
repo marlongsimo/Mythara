@@ -18,6 +18,7 @@ writeFileSync(aus + "anmelden.html", readFileSync("client/anmelden.html", "utf8"
 writeFileSync(aus + "willkommen.html", readFileSync("client/willkommen.html", "utf8").replaceAll("__V__", v));
 writeFileSync(aus + "datenschutz.html", readFileSync("client/datenschutz.html", "utf8").replaceAll("__V__", v)); /* Datenschutzerklärung Riftmere */
 writeFileSync(aus + "impressum.html", readFileSync("client/impressum.html", "utf8").replaceAll("__V__", v)); /* Impressum Riftmere */
+writeFileSync(aus + "kontakt.html", readFileSync("client/kontakt.html", "utf8").replaceAll("__V__", v)); /* Kontaktformular (Migration 062) */
 writeFileSync(aus + "download.html", readFileSync("client/download.html", "utf8").replaceAll("__V__", v)); /* Desktop-App laden (Mac/Windows, Links auf das neueste GitHub-Release) */
 writeFileSync(aus + "bestenliste.html", readFileSync("client/bestenliste.html", "utf8").replaceAll("__V__", v)); /* Bestenliste (öffentlich, von der Startseite verlinkt) */
 writeFileSync(aus + "wache-9gv41g35qkwx.html", readFileSync("client/wache-9gv41g35qkwx.html", "utf8").replaceAll("__V__", v)); /* Admin-Seite (nicht verlinkt) */
@@ -26,6 +27,8 @@ writeFileSync(aus + "start-passen.js", readFileSync("client/start-passen.js", "u
 writeFileSync(aus + "mythara.webmanifest", readFileSync("client/mythara.webmanifest", "utf8")); /* Web-App vom Home-Bildschirm: Querformat, Vollbild */
 /* Querformat schon ab dem Login (client/src/quer.ts): hochkant „Bitte dreh dein Gerät“, auf Android Vollbild + Querformat-Sperre beim ersten Tippen */
 await build({ stdin: { contents: 'import { querformat } from "./client/src/quer"; querformat();', resolveDir: ".", loader: "ts" }, bundle: true, define: { "__DATEN_BASIS__": JSON.stringify(process.env.DATEN_BASIS || "") }, minify: true, format: "iife", target: "es2020", outfile: aus + "quer.js", legalComments: "none" });
+/* Sprachwahl auf dem Startbildschirm (client/src/seitensprache.ts): Deutsch | English vor dem Betreten der Welt */
+await build({ entryPoints: ["client/src/seitensprache.ts"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: aus + "seitensprache.js", legalComments: "none" });
 writeFileSync(aus + "neuigkeiten.json", readFileSync("client/neuigkeiten.json", "utf8"));
 /* Heldeneditor: nach der Registrierung und beim ersten Spielstart ohne Helden */
 await build({ entryPoints: ["client/src/heldeneditor.ts"], bundle: true, define: { "__DATEN_BASIS__": JSON.stringify(process.env.DATEN_BASIS || "") }, minify: true, format: "iife", target: "es2020", outfile: aus + "held.js", legalComments: "none" });

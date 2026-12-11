@@ -1,5 +1,7 @@
 # Phase 4 „Westmark & erster Boss“
 
+> Hinweis 09.12.: Die unten genannten Quest-PDFs (`doku/quests/4-berufe.pdf`, `5-fahrplan.pdf`, `6-weltkonzept.pdf`) sind entfernt und veraltet, siehe `doku/veraltete-pdfs.md`.
+
 Konzept vom 26.11.2026 (Leitstelle). Grundlage: `doku/quests/2-hinter-der-sperre.pdf` (B3, B4), Fahrplan `doku/quests/5-fahrplan.pdf`,
 Beute: `doku/konzepte/beute.md`. **Startet nach Phase 3.**
 

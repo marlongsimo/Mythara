@@ -5,7 +5,7 @@
  * Inventar: je Konto im Arbeitsspeicher, geladen aus rpg_held.inventar (Migration 043; fehlt es, aus der Startwaffe), gespeichert über
  *   rpg_held_inventar_setzen (nur service_role) kurz nach jeder Änderung und beim Gehen. Form: { angelegt: {waffe, brust, nebenhand}, rucksack: [id | {g, n}, …], v }.
  *   Stapelbare Gegenstände (z. B. Splitter) liegen als {g, n} in einem Fach. v: Stand (2: Startausrüstung mit Rüstung zu Bogen und Stab; 3: feste Fächer, #220).
- *   #220 (wie OSRS): der Rucksack hat immer RUCKSACK_PLAETZE feste Fächer, ein leeres Fach ist null. Neues kommt ins erste freie Fach (nach dem Auffüllen
+ *   #220: der Rucksack hat immer RUCKSACK_PLAETZE feste Fächer, ein leeres Fach ist null. Neues kommt ins erste freie Fach (nach dem Auffüllen
  *   von Stapeln), Herausnehmen lässt eine Lücke, Tauschen auf ein leeres Fach verschiebt. Ein Stand v2 (kompakte Liste) wird verlustfrei auf Fach 0 … n−1 gelegt.
  *   Übergang: dem Browser geht der Rucksack weiter kompakt (rucksack) und zusätzlich mit Lücken (faecher); Befehle nehmen fach (0 … 23) oder den alten Index i.
  * Boden: je Region (Weltfelder), nur im Arbeitsspeicher.
@@ -22,7 +22,7 @@ import { TOD, todAufteilen, type TodArt, type TodPlatz } from "../../shared/tod"
 import { Wirkung, wirkungenPruefen, wirkungenAktiv, wirkungDazu } from "../../shared/wirkungen";
 import { LADBAR, LADUNG_MAX, LADUNG_MAX_KERN, KERN_MERKER, WAFFE_LADEN, WAFFE_LADUNG_MAX } from "../../shared/splitterbinden";
 import { GEGENSTAENDE, Platz, PLAETZE, ALLE_PLAETZE, RUCKSACK_PLAETZE, startAusruestung, Fach, fachG, fachN, fachD, Daten, datenPruefen, datenGleich, geladen, ablegbar, handelbar, anzeigeName } from "../../shared/gegenstaende";
-import { berufeUmstellen, UMSTELLUNG_SCHMIEDEN } from "../../shared/berufe";
+import { berufeUmstellen, UMSTELLUNG_SCHMIEDEN, UMSTELLUNG_HANDWERKSTEILUNG } from "../../shared/berufe";
 import { Startwaffe } from "../../shared/aussehen";
 import { BANK_PLAETZE, BANK_MAX, BANK_REITER } from "../../shared/bank";
 import { REISEKARTE, reiseTag, reiseMerker } from "../../shared/wegstein";
@@ -75,7 +75,7 @@ function bankPruefen(roh: unknown): BankFach[] { const b: BankFach[] = []; if (!
 /** Inventar aus unbekannter Quelle prüfen: nur bekannte Gegenstände, jeder auf seinem Platz, höchstens RUCKSACK_PLAETZE im Rucksack */
 export function invPruefen(roh: unknown, waffe: Startwaffe): Inv {
   const o = (roh && typeof roh === "object" ? roh : null) as { angelegt?: Record<string, unknown>; rucksack?: unknown[] } | null;
-  if (!o || !o.angelegt || !Array.isArray(o.rucksack)) return { angelegt: startAusruestung(waffe), rucksack: leererRucksack(), v: INV_STAND, merker: [UMSTELLUNG_SCHMIEDEN] }; /* neuer Held: nichts umzustellen */
+  if (!o || !o.angelegt || !Array.isArray(o.rucksack)) return { angelegt: startAusruestung(waffe), rucksack: leererRucksack(), v: INV_STAND, merker: [UMSTELLUNG_SCHMIEDEN, UMSTELLUNG_HANDWERKSTEILUNG] }; /* neuer Held: nichts umzustellen */
   const angelegt: Partial<Record<Platz, string>> = {}, angelegtD: Partial<Record<Platz, Daten>> = {}, rohD = ((o as { angelegtD?: unknown }).angelegtD || {}) as Record<string, unknown>;
   for (const id of ALLE_PLAETZE) { const g = o.angelegt[id]; if (typeof g === "string" && GEGENSTAENDE[g] && GEGENSTAENDE[g].platz === id) { /* Etappe 1: auch Hals und Ring bleiben erhalten, wenn der Schalter wieder aus ist */ angelegt[id] = g; const d = datenFuer(g, datenPruefen(rohD[id])); if (d) angelegtD[id] = d; } }
   const fachAus = (f: unknown): Fach | null => { const g = typeof f === "string" ? f : f && typeof f === "object" ? String((f as { g?: unknown }).g) : "", G = GEGENSTAENDE[g]; if (!G) return null;
@@ -126,7 +126,7 @@ export function inventarLaden(sb: Sb, nutzer: string): Promise<Eintrag | null> {
     const r = z && z[0]; if (!r || !["schwert", "bogen", "stab"].includes(String(r.waffe))) return null; const waffe = r.waffe as Startwaffe;
     const e: Eintrag = { inv: invPruefen(r.inventar, waffe), waffe, hoerer: new Set(), heldAm: typeof r.created_at === "string" ? r.created_at : undefined,
       warInWelt: Boolean(r.inventar) || Boolean(r.quests && typeof r.quests === "object" && Object.keys(r.quests as object).length) };
-    if (!r.inventar && ankerholmAn() && ganzNeu(r)) e.inv = { angelegt: {}, rucksack: leererRucksack(), v: INV_STAND, merker: [UMSTELLUNG_SCHMIEDEN, ANKERHOLM.merker] }; /* #190: neue Figur – Start auf Ankerholm, ohne Waffe */ je.set(nutzer, e); if (petNachreichen(e)) merken(sb, nutzer, e); /* #170: früher gefundene Pets als Gegenstand */ if (!r.inventar || (Number((r.inventar as { v?: unknown }).v) || 1) < INV_STAND) merken(sb, nutzer, e); return e; })
+    if (!r.inventar && ankerholmAn() && ganzNeu(r)) e.inv = { angelegt: {}, rucksack: leererRucksack(), v: INV_STAND, merker: [UMSTELLUNG_SCHMIEDEN, UMSTELLUNG_HANDWERKSTEILUNG, ANKERHOLM.merker] }; /* #190: neue Figur – Start auf Ankerholm, ohne Waffe */ je.set(nutzer, e); if (petNachreichen(e)) merken(sb, nutzer, e); /* #170: früher gefundene Pets als Gegenstand */ if (!r.inventar || (Number((r.inventar as { v?: unknown }).v) || 1) < INV_STAND) merken(sb, nutzer, e); return e; })
     .catch((x) => { console.error("Inventar laden:", (x as Error).message); return null; }).finally(() => laedt.delete(nutzer));
   laedt.set(nutzer, p); return p; }
 /** Gründer-Pet: Angaben zum Helden aus dem Laden (oder null) */
@@ -367,7 +367,7 @@ const bankVon = (e: Eintrag): BankFach[] => (e.inv.bank = e.inv.bank || []);
 /** Einzahlen: n Stück von g aus dem Rucksack (alle Fächer, hinten zuerst) in die Bank; n ≤ 0 = alle. Zurück: Fehlertext oder null */
 export function bankEinzahlen(sb: Sb, nutzer: string, g: string, n: number, tab = 0): string | null { const e = je.get(nutzer); if (!e) return "Kein Inventar.";
   const neu = !bankVon(e).some((b) => b[0] === g), r = einzahlen(e, g, n); if (r !== null) return r;
-  if (neu && Number.isInteger(tab) && tab >= 1 && tab <= BANK_REITER && new Set(Object.values(e.inv.bankTabs || {})).has(tab)) { (e.inv.bankTabs = e.inv.bankTabs || {})[g] = tab; } /* neu Eingezahltes landet im offenen Reiter (wie in OSRS) */
+  if (neu && Number.isInteger(tab) && tab >= 1 && tab <= BANK_REITER && new Set(Object.values(e.inv.bankTabs || {})).has(tab)) { (e.inv.bankTabs = e.inv.bankTabs || {})[g] = tab; } /* neu Eingezahltes landet im offenen Reiter */
   geaendert(sb, nutzer, e); return null; }
 function einzahlen(e: Eintrag, g: string, n: number): string | null { const hat = e.inv.rucksack.reduce((s, f) => s + (gVon(f) === g ? nVon(f) : 0), 0); if (!hat) return "Das hast du nicht im Rucksack.";
   const B = bankVon(e), fach = B.find((b) => b[0] === g); if (!fach && B.length >= BANK_PLAETZE) return "Deine Bank ist voll.";
@@ -438,7 +438,7 @@ export function todAnwenden(sb: Sb, nutzer: string, art: TodArt): { g: string; n
   const I = e.inv; let geaendertJa = false; /* die Ladung geht verloren, die Waffe bleibt (Kanon) */
   for (const d of Object.values(I.angelegtD || {})) if (d && d.ladungen) { delete d.ladungen; geaendertJa = true; }
   for (const f of I.rucksack) if (f && typeof f !== "string" && f.d && f.d.ladungen) { delete f.d.ladungen; geaendertJa = true; }
-  /* Etappe 1, Lagerschein beim Tod wie in OSRS (Nutzer 01.12.): ein Schein ist kein Platz mit Gesamtwert, sondern zählt Stück für Stück –
+  /* Etappe 1, Lagerschein beim Tod (Nutzer 01.12.): ein Schein ist kein Platz mit Gesamtwert, sondern zählt Stück für Stück –
      er geht mit höchstens TOD.behalten Einzelstücken in die Rangliste, behalten wird nur, was davon unter die wertvollsten fällt; der Rest fällt immer */
   const scheinI = new Set<number>(), plaetze: TodPlatz[] = [...(Object.keys(I.angelegt) as Platz[]).filter((p) => I.angelegt[p]).map((p) => ({ g: I.angelegt[p]!, n: 1, d: I.angelegtD && I.angelegtD[p], angelegt: p })),
     ...I.rucksack.flatMap((f, i): TodPlatz[] => { if (!f) return []; const d = typeof f === "string" ? undefined : f.d;
