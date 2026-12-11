@@ -106,6 +106,9 @@ jobs:
             "$GODOT" --headless --path . --quit-after 60 -- $a > "$RUNNER_TEMP/skript.log" 2>&1 || true
             if grep -E "SCRIPT ERROR: Parse Error|SCRIPT ERROR: Compile Error" "$RUNNER_TEMP/skript.log"; then echo "Skriptfehler (Skript-Prüfung)"; exit 1; fi
           done
+          # Vollständigkeitsprüfung: jede Gegner-/NPC-Art braucht ein ladbares Modell, sonst bricht der Bau mit der Liste der fehlenden ab
+          "$GODOT" --headless --path . -s pruefe_modelle.gd 2>&1 | tee "$RUNNER_TEMP/modelle.log" | grep -E "MODELLPRUEFUNG|FEHLT"
+          if grep -q "FEHLT" "$RUNNER_TEMP/modelle.log"; then echo "Modelle fehlen (Vollständigkeitsprüfung)"; exit 1; fi
       - name: Xcode-Projekt exportieren
         working-directory: probe/godot
         env:
