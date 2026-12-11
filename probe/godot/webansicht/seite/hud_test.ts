@@ -55,7 +55,10 @@ leiste.append(knopf("Messlauf", () => senden({ art: "messlauf" })), knopf("Ping 
 const text = document.createElement("div"); feld.append(text, leiste);
 
 /* ───────── Brücke: Godot → Seite ───────── */
-let godotWerte: Record<string, unknown> = {}, kameraZahl = 0, kameraSeit = performance.now(), weltTipps = 0, falschTipps = 0, hudTipps = 0;
+let godotWerte: Record<string, unknown> = {}, kameraZahl = 0, kameraSeit = performance.now(), weltTipps = 0, falschTipps = 0, hudTipps = 0, falschGodot = 0, falschWeb = 0;
+const falschListe: string[] = [];
+const wasDa = (x: number, y: number) => { const e = document.elementFromPoint(x, y); return e ? (e.id ? "#" + e.id : e.tagName.toLowerCase() + (typeof e.className === "string" && e.className ? "." + e.className.split(" ")[0] : "")) : "–"; };
+const falschMerken = (art: string, x: number, y: number) => { falschListe.push(`${art} ${Math.round(x)},${Math.round(y)} ${wasDa(x, y)}`); if (falschListe.length > 6) falschListe.shift(); };
 const rtt: number[] = [];
 const B = {
   /** Godot misst die Rundreise Godot → Seite → Godot */
@@ -67,7 +70,7 @@ const B = {
   /** Kamera je Bild: [16 Zahlen Sicht-Projektion, Breite, Höhe] – Grundlage für Schilder über Figuren (schildAn) */
   kamera(_m: number[]) { kameraZahl++; },
   /** Godot meldet einen Tipp in die Welt (CSS-Pixel): war dort wirklich kein HUD? */
-  weltTipp(x: number, y: number, ziel?: string) { weltTipps++; if (istHud(x, y)) { falschTipps++; senden({ art: "falsch", x, y }); }
+  weltTipp(x: number, y: number, ziel?: string) { weltTipps++; if (istHud(x, y)) { falschTipps++; falschGodot++; falschMerken("G", x, y); senden({ art: "falsch", x, y }); }
     /* wie ein Tipp auf die alte 3D-Leinwand: Fenster-Lauscher (z. B. Aktionsmenü „daneben tippen schließt“) bekommen ihn mit */
     synthetisch = true; (document.getElementById("ez-feld") || document.body).dispatchEvent(new PointerEvent("pointerdown", { clientX: x, clientY: y, bubbles: true, pointerType: "touch", isPrimary: true })); synthetisch = false;
     if (ziel) tatZeigen(ziel); },
@@ -100,7 +103,12 @@ requestAnimationFrame(rafSchleife);
 
 /* HUD-Tipps zählen (landen sie wirklich in der Seite?) */
 let synthetisch = false;
-addEventListener("pointerdown", (e) => { if (synthetisch) return; if (istHud(e.clientX, e.clientY)) hudTipps++; else { falschTipps++; senden({ art: "falsch_web", x: e.clientX, y: e.clientY }); } }, true);
+/* Fängt die Seite einen Tipp, unter dem nur Welt liegt (Ecke einer runden Form, Fläche veraltet), gibt sie ihn an Godot weiter – kein verlorener Tipp */
+let webStart: { x: number; y: number; t: number; welt: boolean } | null = null;
+addEventListener("pointerdown", (e) => { if (synthetisch) return; const welt = !istHud(e.clientX, e.clientY); webStart = { x: e.clientX, y: e.clientY, t: performance.now(), welt };
+  if (!welt) hudTipps++; else { falschTipps++; falschWeb++; falschMerken("W", e.clientX, e.clientY); senden({ art: "falsch_web", x: e.clientX, y: e.clientY }); } }, true);
+addEventListener("pointerup", (e) => { const s0 = webStart; webStart = null; if (!s0 || !s0.welt || synthetisch) return;
+  if (performance.now() - s0.t < 500 && Math.hypot(e.clientX - s0.x, e.clientY - s0.y) < 12) senden({ art: "welt_tipp", x: e.clientX, y: e.clientY }); }, true);
 
 function pingReihe(n: number) { let i = 0; const los = () => { if (i++ >= n) return; senden({ art: "ping2", t: performance.now() }); setTimeout(los, 30); }; los(); }
 const median = (a: number[]) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
@@ -117,7 +125,9 @@ setInterval(() => {
     `Kamera-Takt an Seite: ${hz.toFixed(0)} Hz`,
     `Flächen: ${statistik.rechtecke} Rechtecke, Abtasten ${statistik.msLetzt.toFixed(1)} ms (max ${statistik.msMax.toFixed(1)})`,
     w.schilder ? `Schilder ${w.schilder}: Seite ${(schildMs.reduce((a, b) => a + b, 0) / Math.max(1, schildMs.length)).toFixed(2)} ms/Bild, Nachhinken ${w.schild_lag ?? "–"} Godot-Frames` : "",
-    `Tipps: Welt ${weltTipps}, HUD ${hudTipps}, falsch ${falschTipps}`,
+    `Tipps: Welt ${weltTipps}, HUD ${hudTipps}, falsch ${falschTipps} (G ${falschGodot} = Godot bekam HUD-Stelle, W ${falschWeb} = Seite bekam Welt-Stelle)`,
+    falschListe.length ? `Letzte falsche: ${falschListe.join(" | ")}` : "",
+    `Seite ${innerWidth}×${innerHeight}, Godot ${w.vp ?? "–"}`,
     w.messlauf ? `Messlauf: ${w.messlauf}` : "",
     inApp() ? "" : "(Browser: keine App-Brücke)",
   ].filter(Boolean).join("\n");

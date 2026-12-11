@@ -130,6 +130,11 @@ func _nachricht(text: String) -> void:
 			schild_seite_ms = float(m.get("ms", 0.0))
 		"falsch", "falsch_web":
 			falsch += 1
+		"welt_tipp":
+			# Tipp, den die Seite gefangen hat, obwohl dort Welt ist: an die Welt weitergeben (wie ein normaler Tipp)
+			var p := _aus_css(Vector2(float(m["x"]), float(m["y"])))
+			if welt.has_method("_ziel_setzen"):
+				welt.call("_ziel_setzen", p)
 		"gehe":
 			pass   # im Test: Godot geht schon selbst bei Tipp (main.gd); Weiterleitung würde hier Netz.gehe_zu aufrufen
 		_:
@@ -148,6 +153,7 @@ func _werte_senden() -> void:
 		"kamera_ms": snappedf(_mittel(kamera_ms), 0.01), "karte_ms": snappedf(_mittel(karte_ms), 0.1),
 		"treffer": web.treffer(), "flaechen": web.flaechen_anzahl(), "falsch": falsch, "welt_tipps": welt_tipps,
 		"messlauf": messlauf,
+		"vp": "%s Fenster %s Punkte %s" % [str(get_viewport().get_visible_rect().size), str(get_window().size), str(web.groesse_punkte())],
 		"schilder": schilder_n, "schild_lag": snappedf(_median(schild_lag), 0.1), "schild_godot_ms": snappedf(_mittel(schild_godot_ms), 0.01),
 	}
 	web.js("__bruecke.werte(%s)" % JSON.stringify(w))
@@ -268,6 +274,11 @@ func _css(p: Vector2) -> Vector2:
 	var pkt: Vector2 = web.groesse_punkte()
 	var px: Vector2 = get_viewport().get_final_transform() * p
 	return px * (pkt.x / maxf(1.0, fenster.x))
+
+func _aus_css(c: Vector2) -> Vector2:
+	var fenster := Vector2(get_window().size)
+	var pkt: Vector2 = web.groesse_punkte()
+	return get_viewport().get_final_transform().affine_inverse() * (c * (fenster.x / maxf(1.0, pkt.x)))
 
 func _input(ev: InputEvent) -> void:
 	if web == null:

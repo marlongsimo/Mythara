@@ -26,7 +26,7 @@ writeFileSync(join(seite, "hud.html"), html);
 /* Dateien, die Seite und Skript nennen: ../img/…, ../fonts/… (feste Pfade) und ganze Ordner bei zusammengesetzten Pfaden */
 const js = readFileSync(join(seite, "hud_test.js"), "utf8"), alles = html + js, noetig = new Set();
 for (const m of alles.matchAll(/\.\.\/((?:img|fonts)\/[A-Za-z0-9_\-./]+\.(?:webp|png|jpg|svg|woff2))/g)) noetig.add(m[1]);
-for (const ordner of ["img/echtzeit/leiste", "img/echtzeit/leiste-frei"]) if (existsSync(join(repo, ordner))) for (const f of readdirSync(join(repo, ordner))) noetig.add(ordner + "/" + f);
+for (const ordner of ["img/echtzeit/leiste", "img/echtzeit/leiste-frei", "img/echtzeit/skills", "img/karte/symbole"]) /* auch zusammengesetzte Pfade (`img/echtzeit/skills/${id}.webp`) */ if (existsSync(join(repo, ordner))) for (const f of readdirSync(join(repo, ordner))) noetig.add(ordner + "/" + f);
 for (const m of js.matchAll(/(img\/[A-Za-z0-9_\-./]+\.(?:webp|png|jpg|svg))/g)) noetig.add(m[1]); /* Bilder ohne „../“ (Gegenstände, Symbole: shared/gegenstaende.ts bild) */
 let n = 0, fehlt = 0, bytes = 0;
 for (const p of noetig) { const q = join(repo, p); if (!existsSync(q) || !statSync(q).isFile()) { fehlt++; continue; } mkdirSync(dirname(join(aus, p)), { recursive: true }); copyFileSync(q, join(aus, p)); n++; bytes += statSync(q).size; }
