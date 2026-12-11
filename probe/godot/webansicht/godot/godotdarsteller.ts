@@ -7,7 +7,7 @@
  * - Tipp/langes Drücken kommen mit Treffer-Paket; boden()/figurenAm() antworten für genau diese Stelle daraus.
  * - hoehe(): aus einer Höhenfunktion, die die Spiellogik setzt (Chunkdaten liegen im JS) – bis dahin 0.
  */
-import type { Darsteller, Figur, FigurArt, Punkt, Zustand } from "../darsteller";
+import type { Darsteller, Figur, FigurArt, Punkt, StelleOptionen, Zustand } from "../darsteller";
 
 type Bote = { postMessage(x: unknown): void };
 const bote = (): Bote | null => (window as unknown as { webkit?: { messageHandlers?: { godot?: Bote } } }).webkit?.messageHandlers?.godot || null;
@@ -68,6 +68,7 @@ export class GodotDarsteller implements Darsteller {
   bereit(): boolean { return !this.ladeschirm; }
   async vorbereiten(): Promise<void> { /* Godot lädt selbst */ }
   stelleVersatz(id: string): number | null { return this.versatz.get(id) ?? null; }
+  stelleGeladen(id: string): boolean { return this.versatz.has(id); }
 
   /* ── Bildschirm ── */
   aufSeite(x: number, y: number, z: number): Punkt { return this.aufEbene(x, y, z); } /* die Ebene deckt die ganze Seite */
@@ -86,7 +87,7 @@ export class GodotDarsteller implements Darsteller {
   figurWeg(id: string): void { this.figuren.delete(id); }
 
   /* ── Dinge und Stellen ── */
-  stelle(id: string, modell: string, x: number, y: number, o?: { leer?: boolean; leerModell?: string; url?: string; leerUrl?: string; dreh?: number; hoch?: number }): void { this.befehl({ t: "st", id, m: modell, x, y, ...(o || {}) }); }
+  stelle(id: string, modell: string, x: number, y: number, o?: StelleOptionen): void { this.befehl({ t: "st", id, m: modell, x, y, ...(o || {}) }); }
   stelleZustand(id: string, z: { leer?: boolean; moment?: boolean; aktiv?: boolean }): void { this.befehl({ t: "stz", id, ...z }); }
   stelleWeg(id: string): void { this.befehl({ t: "stweg", id }); }
   bodenDing(id: number, bild: string | null, modell: string | null, x: number, y: number): void { this.befehl({ t: "bd", id, bild, modell, x, y }); }
@@ -134,7 +135,8 @@ class GodotFigur implements Figur {
   teleport(): number { this.tat("teleport"); return 1400; }
   ankunft(): void { this.tat("ankunft"); }
   sichtbar(an: boolean): void { this.b("fsicht", { an }); }
-  teile(teile: string[]): void { this.tat("teile", { teile }); }
+  readonly werkzeug = true;
+  ausruesten(teile: string[]): void { this.tat("ausruesten", { teile }); }
   stil(nr: number): void { this.tat("stil", { nr }); }
   schritt(): void { /* Godot animiert selbst */ }
   entfernen(): void { this.b("fweg"); this.d.figurWeg(this.id); }
