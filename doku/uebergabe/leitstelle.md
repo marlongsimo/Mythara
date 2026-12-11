@@ -18,6 +18,7 @@ Die Leitstelle koordiniert die Rollen-Chats per `send_message` (claude-code-remo
 | Godot-Probe | session_01TxcDgCf2Cw16E6q64dNQoH | Sonnet 5.5 |
 | Godot-Netz | session_01TxcDgAgNGzCREwjXb1CiJ5 | Opus 5.5 |
 | Godot-HUD | session_01TxcDgCTbcgt5oTFTzDnCyD | Sonnet 5.5 |
+| Godot-WebView | session_01TxcDgF3UPcNDLnmbK35Goe | Opus 5.5 |
 | Video | session_01TxcDgCwkYKcHDyZnrUAMiy | Sonnet 5.5 |
 | Test-Rechner | session_01TxcDgDbF2JLchxUfFVcLBq | Sonnet 5.5 |
 | App & Desktop | session_01TxcDgApSCCY6qqcwc9mG3t | Sonnet 5.5 |
