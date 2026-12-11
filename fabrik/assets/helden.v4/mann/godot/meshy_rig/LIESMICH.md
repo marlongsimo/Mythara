@@ -22,3 +22,8 @@ Was das Ergebnis nicht hat:
 - Die Gewichte des Panzers sind die vom v4-Skelett, umbenannt auf Mixamo-Knochen (Chest → Spine1, UpperChest → Spine2, UpperArm → Arm, UpperLeg → UpLeg usw.), nichts blieb unzugeordnet.
 - **Beingelenke angepasst:** Meshy setzt Hüfte, Knie und Knöchel 2 bis 3,5 cm anders als unser Skelett. Mit den Meshy-Gelenken verrutschen die Beinplatten beim Laufen (Platten reißen an Oberschenkel und Knie). Deshalb sind Hüfte, Knie und Knöchel im Skelett auf die v4-Stellen gesetzt. Die Arme passen schon (unter 1 cm).
 - Offen: beim Laufen sind am Oberschenkel noch einzelne Platten unsauber, die Rüstungsgewichte müssten für diese Gelenke nachgearbeitet werden.
+
+## Mixamo-Bewegungen auf dem gerüsteten Helden (11.12.2026)
+Vom Nutzer gelieferte FBX (Mixamo, ohne Körper, 65 Knochen `mixamorig9:*`, 60 fps): Sword and Shield Attack (79 Bilder), Sword and Shield Slash (101), Stable Sword Outward Slash (123), Sword and Shield Death (235).
+`mixamo_uebertragen.py` überträgt jede Bewegung auf das Mixamo-Skelett von Meshy (A-Pose statt T-Pose): je Knochen wird die Achsenrichtung der Quelle übernommen plus ihre Verdrehung, die Hüfte mit der Höhenverhältnis 1,07 verschoben, 30 fps. Eine Bewegung braucht 2 bis 3 Sekunden.
+`mixamo_schwert.gif`: der Plattenpanzer mit den vier Bewegungen (ohne Schwert und Schild).
