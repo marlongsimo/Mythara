@@ -21,7 +21,7 @@ func _ready() -> void:
 		Spielzustand.connect("sammel_ziel_geaendert", func():
 			var z = Spielzustand.get("sammel_ziel")
 			if z is Dictionary and str(z.get("text", "")) != "":
-				zeigen(str(z["text"])))
+				zeigen(str(z["text"]), "", Color.WHITE, true))   # wortgleich: „Eiche fällen“
 
 func _process(_d: float) -> void:
 	# Moment-Fenster („Riss!“, „Tau!“ …): solange moment_bis läuft, einmal groß anzeigen
@@ -34,7 +34,7 @@ func _process(_d: float) -> void:
 		var w: String = {"holz": "Kernschlag!", "berg": "Riss!", "kraut": "Tau!", "fisch": "Strömung lesen!"}.get(b, "Jetzt!")
 		if nb is Dictionary and nb.has(b) and nb[b] is Dictionary and str(nb[b].get("moment_knopf", "")) != "":
 			w = str(nb[b]["moment_knopf"])
-		zeigen(w)
+		zeigen(w, "", Color.WHITE, true)
 	_moment = aktiv
 
 ## „Eiche fällen“ → „Fällen: Eiche“, „Mit Hartwig sprechen“ → „Sprechen: Hartwig“ (wie tatText im Web)
@@ -51,12 +51,12 @@ static func tat_text(t: String) -> String:
 		return Tx.t(v.substr(0, 1).to_upper() + v.substr(1)) + ": " + m.get_string(1)
 	return t
 
-func zeigen(text: String, lv_text := "", lv_farbe := Color.WHITE) -> void:
+func zeigen(text: String, lv_text := "", lv_farbe := Color.WHITE, roh := false) -> void:
 	if text == "":
 		return
 	if _pille == null:
 		_bauen()
-	_label.text = tat_text(text)
+	_label.text = text if roh else tat_text(text)
 	_lv.visible = lv_text != ""
 	_lv.text = " " + lv_text
 	_lv.add_theme_color_override("font_color", lv_farbe)
