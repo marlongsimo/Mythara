@@ -74,6 +74,7 @@ var ladezeit_ms := 0
 var szene_mb := 0.0
 var daecher_aus := false      # Einstellung „Dächer“ (user://einstellungen.cfg)
 var daecher_knopf: Button
+var skilling_obj: Node3D
 var welt_mgr
 var online := false         # Spiel mit Server (Spielzustand.verbindung == "im_spiel" beim Start): Bewegung nur aus dem Netz
 var figuren_verwalter
@@ -328,6 +329,10 @@ func _ready() -> void:
 	# Gelände, Gras, Gebäude und Kleinteile: Chunk-Manager (nur Chunks um den Helden sind geladen)
 	welt_mgr = load("res://skripte/welt.gd").new()
 	add_child(welt_mgr)
+	skilling_obj = load("res://skripte/skilling.gd").new()
+	add_child(skilling_obj)
+	if not "ohneskill" in OS.get_cmdline_user_args():
+		skilling_obj.starten(self)
 	welt_mgr.starten(self, gelaende_obj, modern_obj, szene_obj)
 	# echte glb-Objekte (Kessel, Herd …) wieder setzen: Unterkante auf den Boden wie welt3d/weltglb.ts
 	for q in JSON.parse_string(FileAccess.get_file_as_string("res://haus/kleinteile/glbteile.json")):
@@ -364,6 +369,8 @@ func _ready() -> void:
 	await _fortschritt(0.7)
 	var t_welt := Time.get_ticks_msec()
 	welt_mgr.aktualisieren(held["wurzel"].position if online else Vector3(48.0, 0.0, 38.0), true)   # Start: die Chunks um die Waldmark gleich laden
+	skilling_obj._zeit = 1.0
+	skilling_obj.aktualisieren(held["wurzel"].position if online else Vector3(48.0, 0.0, 38.0), 0.0)
 	welt_ladezeit_ms = Time.get_ticks_msec() - t_welt
 	await _fortschritt(1.0)
 	if lade_schicht != null:
@@ -1055,6 +1062,7 @@ func _process(dt: float) -> void:
 	if not online:
 		_held_bewegen(dt)
 	welt_mgr.aktualisieren(held["wurzel"].position)
+	skilling_obj.aktualisieren(held["wurzel"].position, dt)
 	if not online:
 		_npcs_bewegen(dt)
 	_daecher_pruefen()
