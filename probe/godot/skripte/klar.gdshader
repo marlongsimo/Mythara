@@ -8,13 +8,13 @@ uniform sampler2D putz : source_color, filter_linear_mipmap_anisotropic, repeat_
 uniform sampler2D dach : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D stroh : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float staerke = 1.0;
-varying vec3 wp;
-varying vec3 wn;
+varying highp vec3 wp;
+varying highp vec3 wn;
 varying float y_lokal;
 uniform float abnutzung = 1.0;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
-vec3 tri(sampler2D t, vec3 p, vec3 n, float s) {
+vec3 tri(sampler2D t, highp vec3 p, highp vec3 n, float s) {
 	vec3 b = pow(abs(n), vec3(6.0));
 	b /= (b.x + b.y + b.z);
 	return texture(t, p.zy * s).rgb * b.x + texture(t, p.xz * s).rgb * b.y + texture(t, vec2(p.x, p.y) * s).rgb * b.z;

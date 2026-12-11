@@ -9,7 +9,7 @@ uniform vec4 farbe : source_color = vec4(0.17, 0.4, 0.5, 1.0);
 uniform sampler2D wellen : repeat_enable, filter_linear_mipmap;
 uniform float deck = 0.9;
 uniform float tempo = 1.0;
-varying vec2 vw;
+varying highp vec2 vw;
 void vertex() {
 	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vw = wp.xz;

@@ -8,12 +8,18 @@ render_mode diffuse_lambert, specular_disabled;
 uniform sampler2D boden : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D detail : filter_linear_mipmap, repeat_enable;
 uniform vec4 bereich;   // x0, z0, Breite, Höhe (Felder = Meter)
-varying vec3 wp;
-void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+varying highp vec3 wp;
+varying highp vec2 buv;
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; buv = (wp.xz - bereich.xy) / bereich.zw; }
 void fragment() {
-	vec3 g = texture(boden, (wp.xz - bereich.xy) / bereich.zw).rgb;
-	float d1 = texture(detail, wp.xz / 2.3).r;
-	float d2 = texture(detail, wp.xz / 9.0 + vec2(0.37, 0.71)).r;
+	// Mip-Stufe aus dem Abstand statt aus Bildschirm-Ableitungen: am Handy (halbe Genauigkeit im Pixel-Shader) liefern die Ableitungen sonst Unsinn
+	highp float dist = max(length(VERTEX), 1.0);
+	float lod_b = clamp(log2(dist) - 5.0, 0.0, 4.0);
+	float lod_d = clamp(log2(dist) - 1.9, 0.0, 7.0);
+	vec3 g = textureLod(boden, buv, lod_b).rgb;
+	highp vec2 p = wp.xz;
+	float d1 = textureLod(detail, p / 2.3, lod_d).r;
+	float d2 = textureLod(detail, p / 9.0 + vec2(0.37, 0.71), max(lod_d - 1.0, 0.0)).r;
 	ALBEDO = g * (0.82 + 0.36 * d1) * (0.9 + 0.2 * d2);
 	ROUGHNESS = 1.0;
 }
@@ -24,12 +30,14 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_disabled;
 uniform sampler2D boden : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec4 bereich;
-varying vec3 wurzel;
+varying highp vec3 wurzel;
+varying highp vec2 guv;
 varying float spitze;
 varying float blume;
 varying vec2 zufall;
 void vertex() {
 	wurzel = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+	guv = (wurzel.xz - bereich.xy) / bereich.zw;
 	spitze = COLOR.r;
 	blume = COLOR.g;
 	zufall = INSTANCE_CUSTOM.rg;
@@ -39,7 +47,7 @@ void vertex() {
 	NORMAL = vec3(0.0, 1.0, 0.0);
 }
 void fragment() {
-	vec3 g = texture(boden, (wurzel.xz - bereich.xy) / bereich.zw).rgb;
+	vec3 g = textureLod(boden, guv, 2.0).rgb;
 	vec3 gras = g * mix(0.68, 1.2, spitze) * (0.88 + 0.24 * zufall.x) + vec3(0.03, 0.025, 0.0) * spitze;
 	vec3 farben[4] = vec3[](vec3(0.95, 0.80, 0.18), vec3(0.95, 0.93, 0.88), vec3(0.80, 0.22, 0.18), vec3(0.55, 0.40, 0.85));
 	vec3 bl = farben[int(zufall.y * 3.99)];
