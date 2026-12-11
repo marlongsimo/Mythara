@@ -36,6 +36,7 @@ TESTS=(
   quest02-welt
   quest03-welt
   questbau
+  sprache
   splitterbinden-welt
   fischen-kochen-welt
   b2-welt
@@ -145,6 +146,7 @@ TESTS=(
   gruender
   reise-pause
   aussehen
+  reihe-drehung
   schmuck
   lagerschein
   splitternetz

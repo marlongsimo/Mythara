@@ -425,6 +425,7 @@ const GEGNER3D: Record<string, { datei: string; angriff: string; ersatz: string;
   tundraelch: { datei: "tundraelch3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 },
   frostwolf: { datei: "frostwolf3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 },
   eisgolem: { datei: "eisgolem3d", angriff: "faustschlag", ersatz: "gegner.bandit.v003", mass: 2.0 },
+  knochenwaechter: { datei: "knochenwaechter3d", angriff: "angriff", ersatz: "gegner.bandit.v003" }, /* Figuren 10.12. (Nutzer: „Ja bitte“): eigenes Modell statt Bandit; Standhöhe aus der json (1,9) */
   drakling: { datei: "drakling3d", angriff: "angriff", ersatz: "gegner.bandit.v003", mass: 2.0 } /* Bodengegner (Figuren 7cd8342fd) */ }; /* Zielscheibe (Phase 2): festes Modell in Metern, ohne Bewegungen (fabrik/waldland_dinge.py) */ /* Kuh in echter Größe (Modell in Metern), wie der Mooshocker */
 /** #139: die Modelldatei einer Gegnerart (für das Vorladen beim Einloggen) – oder undefined */
 /** Meshy-Modelle (08.12.): Turmwächter und Grabwächter, bemalt und geriggt – vorerst nur in Riftmere Admin, die normalen Welten behalten ihr Modell, bis Julian sie freigibt */

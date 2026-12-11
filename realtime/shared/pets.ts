@@ -10,7 +10,7 @@ export const PETS: Record<string, PetDef> = {
   nagbert: { id: "nagbert", name: "Nagbert", beruf: "holzfaellerei", datei: "pet.nagbert", bild: "img/objekte3d/pets/pet.nagbert.webp", tat: "beim Holzfällen" },
   steinbert: { id: "steinbert", name: "Steinbert", beruf: "bergbau", datei: "pet.steinbert", bild: "img/objekte3d/pets/pet.steinbert.webp", tat: "beim Bergbau" },
   /* #180 (Entscheidung des Nutzers 28.11., gegenstaende-berufe.md Punkt 4): das Pet des Splitterbindens, fällt aber NUR beim Obersten Rabenpriester (1:2000), nicht beim Einfangen (Modell Figuren df9c8e87e) */
-  rabenkueken: { id: "rabenkueken", name: "Rabenküken", beruf: "splitterbinden", nurBeute: true, datei: "pet.rabenkueken", bild: "img/objekte3d/pets/pet.rabenkueken.webp", tat: "beim Obersten Rabenpriester" /* Lore-Kern 02.12.: Beute des Obersten Rabenpriesters */ },
+  rabenkueken: { id: "rabenkueken", name: "Raveolo", beruf: "splitterbinden", nurBeute: true, datei: "pet.rabenkueken", bild: "img/objekte3d/pets/pet.rabenkueken.webp", tat: "beim Obersten Rabenpriester" /* Lore-Kern 02.12.: Beute des Obersten Rabenpriesters */ },
   /* Gründer-Pet (Leitstelle 02.12., Wunsch des Nutzers): rein kosmetisch, gebunden; Vergabe server/src/gruender.ts (Schalter GRUENDER, Etappe 1). Modell von Figuren */
   splitterfuchs: { id: "splitterfuchs", name: "Splitterfuchs", beruf: "", gruender: true, datei: "pet.splitterfuchs_gruender", bild: "img/objekte3d/pets/pet.splitterfuchs_gruender.webp", tat: "als Gründer",
     text: "Ein kleiner Fuchs mit splitterhellem Fell – ein Dank an alle, die Riftmere von Anfang an begleitet haben. Aus dem Rucksack heraus folgt er dir – alle sehen ihn. Gebunden: nicht handelbar." },

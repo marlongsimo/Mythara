@@ -22,6 +22,6 @@ export function gruenderPruefen(sb: Sb, nutzer: string, jetzt = Date.now()): "ru
   merkerDazu(sb, nutzer, GRUENDER.merker); sammelPet(nutzer, GRUENDER.pet, jetzt); return wo;
 }
 export const gruenderText = (wo: "rucksack" | "bank"): string =>
-  `Danke, dass du von Anfang an dabei bist! Der ${PETS[GRUENDER.pet].name} begleitet dich jetzt – er liegt ${wo === "rucksack" ? "in deinem Rucksack" : "in deiner Bank"}.`;
+  wo === "rucksack" ? `Danke, dass du von Anfang an dabei bist! Der ${PETS[GRUENDER.pet].name} begleitet dich jetzt – er liegt in deinem Rucksack.` : `Danke, dass du von Anfang an dabei bist! Der ${PETS[GRUENDER.pet].name} begleitet dich jetzt – er liegt in deiner Bank.`;
 /** ist das der Gegenstand des Gründer-Pets? (nicht fallen lassen) */
 export const istGruenderGegenstand = (g: string): boolean => g === petGegenstand(GRUENDER.pet);

@@ -58,7 +58,8 @@ for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(sig, () => { for (
 process.on("exit", () => { for (const p of [...gruppen]) gruppeWeg(p); });
 
 const einmal = (x) => new Promise((fertig) => { let aus = "";
-  const k = spawn(process.execPath, [`test/${datei(x.t)}`], { stdio: ["ignore", "pipe", "pipe"], detached: true }); gruppen.add(k.pid);
+  /* Gerätesprache Deutsch: die Oberfläche folgt navigator.language (shared/sprache), die Tests erwarten deutsche Texte */
+  const k = spawn(process.execPath, [`test/${datei(x.t)}`], { stdio: ["ignore", "pipe", "pipe"], detached: true, env: { ...process.env, LANGUAGE: process.env.LANGUAGE || "de" } }); gruppen.add(k.pid);
   k.stdout.on("data", (d) => (aus += d)); k.stderr.on("data", (d) => (aus += d));
   const uhr = setTimeout(() => gruppeWeg(k.pid), 600000);
   k.on("close", (code) => { clearTimeout(uhr); gruppeWeg(k.pid); fertig({ code, aus }); }); });

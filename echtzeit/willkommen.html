@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="de">
 <head>
-  <script src="server-ziel.js?v=mxgvlqfd"></script>
+  <script src="server-ziel.js?v=mxi3ituo"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <link rel="manifest" href="mythara.webmanifest?v=mxgvlqfd">
+  <link rel="manifest" href="mythara.webmanifest?v=mxi3ituo">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,10 +13,11 @@
   <title>Riftmere – Willkommen</title>
   <meta name="robots" content="noindex">
   <link rel="icon" href="../img/favicon.png" type="image/png">
-  <link rel="stylesheet" href="start.css?v=mxgvlqfd">
-  <script src="start-passen.js?v=mxgvlqfd"></script>
-  <script src="download.js?v=mxgvlqfd"></script><!-- Erst-Download (Service Worker, client/src/download.ts): vor allem anderen, damit EZDownload.stand() gleich da ist -->
-  <script src="quer.js?v=mxgvlqfd" defer></script>
+  <link rel="stylesheet" href="start.css?v=mxi3ituo">
+  <script src="start-passen.js?v=mxi3ituo"></script>
+  <script src="download.js?v=mxi3ituo"></script><!-- Erst-Download (Service Worker, client/src/download.ts): vor allem anderen, damit EZDownload.stand() gleich da ist -->
+  <script src="quer.js?v=mxi3ituo" defer></script>
+  <script src="seitensprache.js?v=mxi3ituo" defer></script><!-- Sprachwahl Deutsch | English (client/src/seitensprache.ts) -->
   <style>
     /* Landing-Page: kommt bei jedem Besuch vor dem Spiel – Neuigkeiten, Nachrichten, „Ins Spiel“ */
     .lager { width: min(1120px, 96vw); padding: 56px clamp(16px, 3vw, 40px) 30px;
@@ -120,6 +121,7 @@
     #ladeband::before { content: ""; position: absolute; inset: 1.5px; z-index: -1; background: linear-gradient(rgba(42,32,18,.97), rgba(22,16,10,.97)); clip-path: inherit; }
     #ladeband b { display: block; margin-bottom: 6px; font: 700 13px Cinzel, Georgia, serif; letter-spacing: .04em; color: #ffe7b0; } #ladeband .ladebalken { height: 9px; } #ladeband .ladezahlen { font-size: 12px; margin-top: 5px; }
   </style>
+<script>try{window.EZ_LOCALE=localStorage.getItem("ez_sprache")==="en"||(!localStorage.getItem("ez_sprache")&&!/^de/i.test(navigator.language||"de"))?"en-US":"de-DE";}catch(e){window.EZ_LOCALE="de-DE";}document.documentElement.setAttribute("data-sprache-neuladen","");</script>
 </head>
 <body>
   <main class="buehne">
@@ -342,7 +344,7 @@
   /* Erst-Download: Ereignis „ez-download“ { art: "erst" | "update", gesamt, geladen (Bytes), wartet?, fertig, fehler? } (Systeme: echtzeit/download.js, window.EZDownload).
      wartet: erst bestätigen („Download starten“ → EZDownload.starten()) – beim ersten Start immer, bei Updates ab 20 MB; kleinere Updates: nur das schmale Band. */
   (() => { const $ = (q) => document.querySelector(q), karte = $("#ladekarte"), band = $("#ladeband"); let start = 0, start0 = 0, artJetzt = "", letzt = null, spaeter = false;
-    const mb = (b) => (b / 1048576).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const mb = (b) => (b / 1048576).toLocaleString((window.EZ_LOCALE || "de-DE"), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     const zeit = (s) => s < 10 ? "gleich fertig" : s < 60 ? "noch etwa " + Math.ceil(s / 5) * 5 + " Sekunden" : "noch etwa " + Math.ceil(s / 60) + " Minute" + (Math.ceil(s / 60) > 1 ? "n" : "");
     const handy = /Android|iPhone|iPad/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && matchMedia("(pointer: coarse)").matches);
     const zeigen = (d) => { if (!d || !d.gesamt) return; letzt = d; const gross = Math.round(d.gesamt / 1048576);

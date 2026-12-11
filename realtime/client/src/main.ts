@@ -40,6 +40,11 @@ import { SYMBOL, symbolBild } from "./symbole";
 import { adresseErlaubt } from "./freigabe";
 import { rundeKarte, karteFolgen, rahmenTasten, taschenTafel, questTafel } from "./rahmen";
 import DEKOR from "./dekor.json"; // Maße und Fackelplätze, erzeugt von werkzeug/dekor.py
+import { sprache } from "../../shared/sprache";
+import { beobachten, phaserTexteUebersetzen } from "./domsprache";
+phaserTexteUebersetzen(Phaser as never, sprache()); /* Beschriftungen in der Spielwelt (Leinwand) */
+/* Englisch: Texte der Oberfläche werden beim Erscheinen umgesetzt (domsprache.ts); Deutsch bleibt unberührt */
+{ const los = () => { if (sprache() === "en") beobachten("en"); }; if (document.body) los(); else document.addEventListener("DOMContentLoaded", los); }
 
 const P = new URLSearchParams(location.search), $ = (s: string) => document.querySelector(s) as HTMLElement;
 /* Adresse des Spielservers. Leer = der Browser rechnet selbst. Wird nach dem Einrichten des Servers hier eingetragen; ?server=… überschreibt zum Testen. */
@@ -368,7 +373,7 @@ class Spiel extends Phaser.Scene {
         this.tebbeReden = () => { if (!this.tebbeOffen || !this.tebbeNah) return; this.tebbeOffen = false; kn.hidden = true; this.tebbeRuf!.setVisible(false); $("#ez-ziel").hidden = true; this.richtung(0, 0); this.netz.sende({ t: "halt" });
           void plaudern("Tebbe", [{ text: "Der Junge kauert an der Mühlenwand, die Katze an sich gedrückt. Eine Zunge hat ihn am Bein erwischt." }, { wer: "Tebbe", text: "Am Wehr sitzt eine. So groß wie ein Kalb. Und über ihr sind Lichter. Sie schaut die ganze Zeit nach oben." }], [], "Komm, ich bringe dich zu Lene").then(raus); };
         kn.onclick = () => this.tebbeReden && this.tebbeReden(); window.addEventListener("keydown", (ev) => { if ((ev.key === "e" || ev.key === "E") && this.tebbeReden) this.tebbeReden(); }); }
-      else raus(); } } else if (z.phase === "sieg") { if (ende.hidden) { ende.hidden = false; $("#ez-ende-text").textContent = `Der Knochenfürst und seine Wächter sind besiegt. Zeit ${m}:${String(sek).padStart(2, "0")} · ${z.splitter} Erbsplitter`; } } else ende.hidden = true;
+      else raus(); } } else if (z.phase === "sieg") { if (ende.hidden) { ende.hidden = false; $("#ez-ende-text").textContent = `Die Knochenwächter sind besiegt. Zeit ${m}:${String(sek).padStart(2, "0")} · ${z.splitter} Erbsplitter`; } } else ende.hidden = true;
   }
   update() {
     const jetzt = this.time.now;
@@ -396,7 +401,7 @@ function wahlZeigen(los: (held: string, mit: string[]) => void, zurueck?: () => 
           <li><b>1 – Angriff</b>: den nächsten Gegner angreifen (läuft hin, wenn er zu weit weg ist)</li>${(["q", "e", "r"] as const).map((t, i) => `<li><b>${i + 2} oder ${t.toUpperCase()} – ${esc(D[t].name)}</b> (alle ${D[t].zeit} s): ${esc(D[t].text)}</li>`).join("")}<li>${esc(D.passiv)}</li></ul></div>
       <p class="ez-klein">Du ziehst mit genau einem Helden los und levelst nur ihn. Wechseln kannst du ihn nur in der Waldmark.</p>
       <div class="ez-knoepfe"><button type="button" id="ez-los">${wort ? wort.los : "In den Riss"}</button>${zurueck ? `<button type="button" id="ez-zurueck">${wort ? wort.zurueck : "Zurück ins Dorf"}</button>` : ""}<a href="../">← zur Startseite</a></div>
-      <p class="ez-klein unten">Zwölf Knochenwächter in fünf Gruppen, in der Siegelkammer der Knochenfürst. Treffer: Angriffswurf gegen Verteidigungswurf, dann Schadenswurf. Alle Werte sind Startwerte.</p></div>`; };
+      <p class="ez-klein unten">Zwölf Knochenwächter in fünf Gruppen. Treffer: Angriffswurf gegen Verteidigungswurf, dann Schadenswurf. Alle Werte sind Startwerte.</p></div>`; };
   zeichne(); el.hidden = false;
   el.onclick = (ev) => { const t = ev.target as HTMLElement, h = t.closest<HTMLElement>("[data-held]"), m = t.closest<HTMLElement>("[data-mit]");
     if (h) { WAHL.held = h.dataset.held as string; WAHL.mit = WAHL.mit.filter((x) => x !== WAHL.held); zeichne(); }
