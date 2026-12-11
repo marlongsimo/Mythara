@@ -810,6 +810,9 @@ func _kamera_setzen() -> void:
 	kamera.position = Vector3(0, 0, dist)
 
 func _ziel_setzen(pos: Vector2) -> void:
+	if online and float(Spielzustand.herstellen.get("glut_bis", 0)) > float(Time.get_ticks_msec()):
+		Netz.herstellen_glut()   # Glut-/Garpunkt-Fenster: jeder Tipp zählt
+		return
 	if online and figuren_verwalter != null:
 		# Tipp auf einen Gegner = angreifen (nächster Gegner im Bild, höchstens 70 Bildpunkte entfernt)
 		var bester := ""
@@ -826,6 +829,8 @@ func _ziel_setzen(pos: Vector2) -> void:
 			return
 		# Tipp auf eine Skilling-Stelle (Baum, Erz, Kraut, Fangstelle …)
 		if skilling_obj != null and skilling_obj.antippen(pos, kamera, held["wurzel"].position):
+			return
+		if skilling_obj != null and skilling_obj.werkstatt_antippen(pos, kamera, held["wurzel"].position):
 			return
 	var o := kamera.project_ray_origin(pos)
 	var n := kamera.project_ray_normal(pos)

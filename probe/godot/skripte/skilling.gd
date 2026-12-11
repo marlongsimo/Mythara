@@ -261,3 +261,44 @@ func _stand(o: Array, held: Vector2) -> Vector2:
 		if c.distance_to(ziel) < b2.distance_to(ziel):
 			b2 = c
 	return b2
+
+## Tipp auf eine Werkstatt (Netz.handwerk()["werkstaetten"], Godot-Felder): Rezeptfenster öffnen. true = verarbeitet
+func werkstatt_antippen(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> bool:
+	var best: Dictionary = {}
+	var bd := 70.0
+	for w in Netz.handwerk().get("werkstaetten", []):
+		var wx: float = w["x"]
+		var wz: float = w["y"]
+		if Vector2(wx - held_pos.x, wz - held_pos.z).length() > RADIUS:
+			continue
+		var sp := kamera.unproject_position(Vector3(wx, gel.steh_hoehe(wx, wz) + 0.7, wz))
+		if sp.distance_to(bild) < bd:
+			bd = sp.distance_to(bild)
+			best = w
+	if best.is_empty():
+		return false
+	Spielzustand.werkstatt_gewaehlt.emit(String(best["station"]), String(best.get("name", best["station"])), _werk_stand(Vector2(best["x"], best["y"]), Vector2(held_pos.x, held_pos.z)))
+	return true
+
+## Standplatz höchstens 2,6 Felder an der Werkstatt, begehbar, dem Helden am nächsten (nicht durch eine Wand: freie Linie zur Werkstatt)
+func _werk_stand(ort: Vector2, held: Vector2) -> Vector2:
+	var best := Vector2.INF
+	var ri := 3
+	for dx in range(-ri, ri + 1):
+		for dz in range(-ri, ri + 1):
+			var c := Vector2(floor(ort.x) + 0.5 + dx, floor(ort.y) + 0.5 + dz)
+			if c.distance_to(ort) > 2.6 or not _frei(c.x, c.y):
+				continue
+			if not _linie_frei(c, ort):
+				continue
+			if best == Vector2.INF or c.distance_to(held) < best.distance_to(held):
+				best = c
+	return best
+
+func _linie_frei(a: Vector2, b: Vector2) -> bool:
+	var n := int(ceil(a.distance_to(b) * 4.0))
+	for j in n:   # das Feld der Werkstatt selbst (letzter Schritt) ist oft gesperrt
+		var p := a.lerp(b, float(j) / float(maxi(n, 1)))
+		if not _frei(p.x, p.y):
+			return false
+	return true

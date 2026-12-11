@@ -22,6 +22,8 @@ signal sammel_leer_geaendert(beruf: String)
 signal sammel_ereignis(e: Dictionary)
 ## Handwerk/Kochen (Netz füllt): Ablauf an einer Station
 signal herstell_ereignis(e: Dictionary)
+## Tipp auf eine Werkstatt (Feuer, Herd, Werkbank …): das HUD zeigt das Rezeptfenster; stand = Standplatz für Netz.herstellen
+signal werkstatt_gewaehlt(station: String, name: String, stand: Vector2)
 
 ## "getrennt" | "verbindet" | "angemeldet" | "im_spiel"
 var verbindung := "getrennt":
