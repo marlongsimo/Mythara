@@ -347,6 +347,11 @@ func _ready() -> void:
 		if a == "ohneschatten": schatten_an = false; licht.shadow_enabled = false
 		if a.begins_with("sd="): licht.directional_shadow_max_distance = float(a.substr(3))
 	_gegner_setzen(n0)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("wegvon="):   # wegvon=x,z,x2,z2: Weg suchen und Ergebnis ausgeben
+			var q := a.substr(7).split(",")
+			var wg := _weg_suchen(Vector3(float(q[0]), 0, float(q[1])), Vector3(float(q[2]), 0, float(q[3])))
+			print("WEG ", a, ": ", wg.size(), " Felder", (" Ende " + str(wg[-1]) if wg.size() > 0 else ""))
 	if "wegtest" in OS.get_cmdline_user_args():
 		# Selbsttest: Weg ins Rathaus, in einen Zaun und über den Platz
 		var von := Vector3(48.0, 0, 38.0)
