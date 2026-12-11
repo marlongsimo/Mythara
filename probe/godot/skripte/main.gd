@@ -993,7 +993,11 @@ func _oberflaeche_bauen() -> void:
 		var hl := CanvasLayer.new()   # die eigentliche Oberfläche (hud/): liest nur Spielzustand
 		hl.layer = 2
 		add_child(hl)
-		hl.add_child(load("res://hud/hud.tscn").instantiate())
+		var hud_inst := load("res://hud/hud.tscn").instantiate()
+		hl.add_child(hud_inst)
+		# Tipp auf eine Werkstatt -> Rezeptfenster des HUD (Rezepte: Netz.rezepte_fuer(station))
+		Spielzustand.werkstatt_gewaehlt.connect(func(station: String, wname: String, stand: Vector2):
+			hud_inst.fenster_oeffnen("herstellen", "herstellen", {"station": station, "name": wname, "stand": stand}))
 	var wurzel := Control.new()
 	wurzel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	wurzel.mouse_filter = Control.MOUSE_FILTER_IGNORE
