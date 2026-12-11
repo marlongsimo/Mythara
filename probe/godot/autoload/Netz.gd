@@ -45,6 +45,20 @@ var _bild_vorher := Vector2.INF
 var _gegenstaende := {}
 ## nur zum Testen (--jitter=ms): eingehende Nachrichten zufällig bis so viele ms verzögern (Reihenfolge bleibt)
 var _jitter_ms := 0.0
+# Wachhund und Neuverbinden (wie client/src/welt.ts und welt/kampf.ts): iOS trennt im Hintergrund, Netze brechen weg
+var _soll_verbunden := false     # der Spieler will in der Welt sein (beitreten bis abmelden)
+var _wieder_versuch := 0
+var _wieder_ab := -1             # ms: dann neu verbinden
+var _verloren_seit := -1         # ms: seit wann ohne Verbindung (aufgeben nach WIEDER_FRIST)
+var _letzte_nachricht := 0
+var _puls_offen := 0
+var _puls_takt := 0.0
+var _puls_vor := -1              # Vordergrund: Puls gesendet um …
+var _hintergrund_seit := -1
+var _aktiv_zuletzt := 0          # letzte Eingabe des Spielers (für „da“ gegen die Inaktivität)
+var _da_takt := 0.0
+var _token_neu_versucht := false
+const WIEDER_FRIST := 60000
 var _verzoegert: Array = []
 
 func _ready() -> void:
@@ -83,6 +97,8 @@ func abmelden() -> void:
 
 ## von Konto.abmelden: Verbindung zu, Zustand leer
 func _abgemeldet() -> void:
+	_soll_verbunden = false
+	_wieder_ab = -1
 	_trennen(1000, "abmelden")
 	Spielzustand.zuruecksetzen()
 	_helden_setzen([])
@@ -91,6 +107,7 @@ func _abgemeldet() -> void:
 ## Passwort zur Bestätigung wie im Web (willkommen.html)
 func konto_loeschen(passwort := "") -> void:
 	var http := server_url.replace("wss://", "https://").replace("ws://", "http://")
+	_soll_verbunden = false
 	_trennen(1000, "abmelden")
 	if await Konto.konto_loeschen(passwort, http):
 		Spielzustand.zuruecksetzen()
@@ -128,11 +145,26 @@ func _helden_setzen(a: Array) -> void:
 func beitreten() -> void:
 	if not Spielzustand.helden.is_empty():
 		_wunsch_held = String(Spielzustand.helden[0].get("klasse", _wunsch_held))   # Satz aus der Startwaffe (shared/aussehen.ts STARTWAFFEN)
+	_soll_verbunden = true
+	_wieder_versuch = 0
+	_verloren_seit = -1
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_verbinden()
+
+func _verbinden() -> void:
 	if _ws != null:
 		return
-	var t := await Konto.token()
+	var t := await Konto.token()   # frischt ein abgelaufenes Token selbst auf
 	if t == "":
-		Spielzustand.melden("Bitte zuerst anmelden. | Please sign in first.", "fehler"); return
+		if Konto.angemeldet():
+			_verloren(-3, "kein token")   # Netz weg beim Auffrischen: später noch einmal
+		else:
+			_soll_verbunden = false
+			Spielzustand.melden("Bitte neu anmelden. | Please sign in again.", "fehler")
+			Spielzustand.verbindung = "getrennt"
+		return
+	if _ws != null or not _soll_verbunden:
+		return
 	_ws = WebSocketPeer.new()
 	_ws.handshake_headers = PackedStringArray(["Origin: " + Konto.HERKUNFT])   # der Server lässt nur eigene Seiten zu
 	_ws.inbound_buffer_size = 1 << 20
@@ -142,10 +174,13 @@ func beitreten() -> void:
 		_ws = null
 		Spielzustand.melden("Keine Verbindung zum Server. | No connection to the server.", "fehler"); return
 	_offen = false
+	_letzte_nachricht = Time.get_ticks_msec()
+	_puls_offen = 0
 	Spielzustand.verbindung = "verbindet"
 
 ## Ziel in Feldern (Weltkoordinate minus 6400). Weg und Stelle rechnet der Server.
 func gehe_zu(pos: Vector2) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
 	_kanal({"t": "lauf", "x": snappedf(pos.x - (_zone.x0 - URSPRUNG), 0.01), "y": snappedf(pos.y - (_zone.y0 - URSPRUNG), 0.01)})
 
 ## Rennen an/aus (Laufenergie wie heute: einschalten ab 3 %; Stand in held.ausdauer / ausdauer_max, held.rennt)
@@ -155,11 +190,13 @@ func rennen(an: bool) -> void:
 	_kanal({"t": "sprint", "an": an})
 
 func angreifen(ziel_id) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
 	_kanal({"t": "ziel", "id": int(ziel_id)})
 	Spielzustand.kampf["ziel_id"] = ziel_id
 	Spielzustand.kampf["aktiv"] = int(ziel_id) != 0
 
 func chat_senden(text: String) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
 	text = text.strip_edges()
 	if text != "":
 		_senden({"t": "chat", "kanal": "oeffentlich", "text": text.substr(0, 160)})
@@ -227,12 +264,67 @@ func _process(dt: float) -> void:
 					_nachricht(roh)
 			while _verzoegert.size() and _verzoegert[0][0] <= Time.get_ticks_msec():
 				_nachricht(_verzoegert.pop_front()[1])
+			_wachhund(dt)
 		elif st == WebSocketPeer.STATE_CLOSED:
 			var code := _ws.get_close_code()
 			var grund := _ws.get_close_reason()
 			_ws = null
 			_verloren(code, grund)
+	elif _soll_verbunden and _wieder_ab >= 0 and Time.get_ticks_msec() >= _wieder_ab:
+		_wieder_ab = -1
+		_verbinden()
 	_bild_messen(dt)
+
+## Puls alle 2 s (der Server antwortet sofort); 3 Pulse ohne jede Antwort und 5 s Stille: neu verbinden (welt.ts).
+## Nach dem Hintergrund: Puls – kommt binnen 1,5 s nichts, neu verbinden. Alle 60 s „da“, wenn der Spieler in den letzten 5 min etwas tat.
+func _wachhund(dt: float) -> void:
+	var j := Time.get_ticks_msec()
+	if _puls_vor >= 0 and j - _puls_vor > 1500:
+		var vor := _puls_vor
+		_puls_vor = -1
+		if _letzte_nachricht < vor:
+			_neu_verbinden("keine Antwort nach dem Hintergrund"); return
+	_puls_takt += dt
+	if _puls_takt >= 2.0:
+		_puls_takt = 0.0
+		if _puls_offen >= 3 and j - _letzte_nachricht > 5000:
+			_neu_verbinden("3 Pulse ohne Antwort"); return
+		_puls_offen += 1
+		_ws.send_text('{"t":"puls"}')
+	_da_takt += dt
+	if _da_takt >= 60.0:
+		_da_takt = 0.0
+		if j - _aktiv_zuletzt < 300000:
+			_ws.send_text('{"t":"da"}')
+
+func _neu_verbinden(grund: String) -> void:
+	if _ws != null:
+		_ws.close(4000, "neu")
+		_ws = null
+	_verloren(-2, grund)
+
+## iOS/Android: App in den Hintergrund / zurück (auch Sperrbildschirm)
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
+			if _hintergrund_seit < 0:
+				_hintergrund_seit = Time.get_ticks_msec()
+		NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN:
+			_vordergrund()
+
+func _vordergrund() -> void:
+	var j := Time.get_ticks_msec()
+	var weg := j - _hintergrund_seit if _hintergrund_seit >= 0 else 0
+	_hintergrund_seit = -1
+	if not _soll_verbunden:
+		return
+	if _ws == null:
+		_wieder_versuch = 0
+		_wieder_ab = j   # gleich neu, nicht die wachsende Wartezeit absitzen
+	elif weg > 3000 and _ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		_puls_vor = j
+		_letzte_nachricht = mini(_letzte_nachricht, j - 1)
+		_ws.send_text('{"t":"puls"}')
 
 func _anmeldung_senden() -> void:
 	var t := await Konto.token()
@@ -240,6 +332,8 @@ func _anmeldung_senden() -> void:
 		"geraet": "handy" if OS.has_feature("mobile") else "rechner", "wieder": not _ich.is_empty()})
 
 func _nachricht(roh: String) -> void:
+	_letzte_nachricht = Time.get_ticks_msec()
+	_puls_offen = 0
 	if roh.begins_with("K"):
 		if roh.begins_with("K!"):
 			var c = JSON.parse_string(roh.substr(2))
@@ -255,6 +349,8 @@ func _nachricht(roh: String) -> void:
 	if not (m is Dictionary):
 		return
 	match String(m.get("t", "")):
+		"puls":
+			return
 		"ich":
 			_ich = m
 			_kanal_auf()
@@ -285,6 +381,11 @@ func _kanal_nachricht(m: Dictionary) -> void:
 			messung.soll_ms = 1000.0 / maxf(1.0, float(m.get("tick", 2)))
 			takt_ms = messung.soll_ms
 			_npcs_setzen()
+			if _verloren_seit >= 0:
+				Spielzustand.melden("Wieder verbunden. | Reconnected.", "info")
+			_verloren_seit = -1
+			_wieder_versuch = 0
+			_token_neu_versucht = false
 			Spielzustand.verbindung = "im_spiel"
 		"zd":
 			if _leser != null:
@@ -535,15 +636,44 @@ func _trennen(code: int, grund: String) -> void:
 	_offen = false
 	_ich = {}
 
+## Verbindung weg: je nach Grund neu verbinden (Held bleibt stehen, Figuren bleiben) oder endgültig melden
 func _verloren(code: int, grund: String) -> void:
 	_kanal_offen = false
 	_offen = false
-	var text := "Verbindung getrennt. | Connection lost."
+	_puls_vor = -1
+	var j := Time.get_ticks_msec()
+	var endgueltig := ""
 	match code:
-		4401: text = "Anmeldung vom Server nicht angenommen. | Sign-in rejected by the server."
-		4409: text = "Du bist auf einem anderen Gerät angemeldet. | Signed in on another device."
-		4410: text = "Dieses Konto ist gerade schon angemeldet. | This account is already signed in."
-		4503: text = "Der Server wird gerade aktualisiert. | The server is updating."
-	if Spielzustand.verbindung != "getrennt":
-		Spielzustand.melden(text + " (%d %s)" % [code, grund], "fehler")
-	Spielzustand.verbindung = "angemeldet" if Konto.angemeldet() else "getrennt"
+		4409: endgueltig = "Du hast dich auf einem anderen Gerät angemeldet. | You signed in on another device."
+		4410: endgueltig = "Dieses Konto spielt gerade auf einem anderen Gerät. | This account is playing on another device."
+		4403: endgueltig = "Das ist noch nicht freigeschaltet. | This is not unlocked yet."
+		1000:
+			if grund == "ruhe":
+				endgueltig = "Wegen Inaktivität getrennt. | Disconnected due to inactivity."
+			elif grund == "abmelden":
+				endgueltig = "-"
+		4401:
+			if _token_neu_versucht:
+				endgueltig = "Anmeldung abgelaufen – bitte neu anmelden. | Session expired – please sign in again."
+			else:
+				_token_neu_versucht = true
+				Konto.token_verwerfen()   # beim nächsten Versuch frisch holen
+	if not _soll_verbunden or endgueltig != "":
+		_soll_verbunden = false
+		_wieder_ab = -1
+		if endgueltig != "" and endgueltig != "-":
+			Spielzustand.melden(endgueltig, "fehler")
+		Spielzustand.verbindung = "angemeldet" if Konto.angemeldet() else "getrennt"
+		return
+	if _verloren_seit < 0:
+		_verloren_seit = j
+		Spielzustand.melden("Verbindung unterbrochen – verbinde neu … | Connection lost – reconnecting …", "fehler")
+	if j - _verloren_seit > WIEDER_FRIST:
+		_soll_verbunden = false
+		Spielzustand.melden("Keine Verbindung zum Spielserver. Bitte prüfe dein Netz und tippe auf „Spielen“. | No connection to the game server. Check your network and tap “Play”.", "fehler")
+		Spielzustand.verbindung = "angemeldet" if Konto.angemeldet() else "getrennt"
+		return
+	var warte := 15000 if code == 4503 else mini(10000, 1000 * (1 << mini(_wieder_versuch, 4)))
+	_wieder_versuch += 1
+	_wieder_ab = j + warte
+	Spielzustand.verbindung = "verbindet"

@@ -102,6 +102,11 @@ func token() -> String:
 	_uebernehmen(r.data, _sitzung.get("anonym", false))
 	return _sitzung["access_token"]
 
+## Das Token gilt als abgelaufen (Server lehnte es ab): beim nächsten token() frisch holen
+func token_verwerfen() -> void:
+	if not _sitzung.is_empty():
+		_sitzung["laeuft_ab"] = 0
+
 func angemeldet() -> bool:
 	return not _sitzung.is_empty() and not _sitzung.get("anonym", true)
 
