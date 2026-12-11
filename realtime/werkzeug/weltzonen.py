@@ -40,7 +40,8 @@ BESONDERS = {
                                  ("riesenkrabbe", 11450, 9645), ("strandkrabbe", 11448, 9643)]},
     # Phase 10 (#92): Smaragdküste (Festland-Kacheln) – Krabben am Strand und Wrack, Seevögel an den Klippen, Strandräuber am Wrack, Lurche in den Mangroven.
     "fl_186_211": {"leine": 12, "wandern": 3,
-                   "lager": [("strandkrabbe", 6236, 7148), ("strandkrabbe", 6234, 7146), ("strandkrabbe", 6236, 7146),
+                   "lager": [("strandkrabbe", 6189, 7132), ("strandkrabbe", 6187, 7130), ("strandkrabbe", 6189, 7130),   # am Strand nördlich der Möwenbucht (vorher 6236|7148: dort stehen jetzt Häuser)
+                            
                              ("seevogel", 6160, 7060), ("seevogel", 6158, 7058), ("seevogel", 6140, 7110)]},
     "fl_186_225": {"leine": 12, "wandern": 3,
                    "lager": [("riesenkrabbe", 6290, 7263), ("strandraeuber_saebel", 6288, 7261), ("strandraeuber_armbrust", 6290, 7261), ("strandraeuber_saebel", 6292, 7261)]},

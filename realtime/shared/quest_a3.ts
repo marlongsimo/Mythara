@@ -19,7 +19,7 @@ export const QUEST_A3: QuestDef = {
   geber: "till", abgabe: "grete",
   figuren: [
     { id: "till", name: "Till Mahler", modell: "npc.junge", x: 6564.5, y: 6425.5, blick: [1, -1] },
-    { id: "grete", name: "Grete Korn", modell: "npcfrau3d", x: 6454.5, y: 6451.8, blick: [0, 1] },
+    { id: "grete", name: "Grete Korn", modell: "npcfrau3d", x: 6439.5, y: 6450.8, blick: [0, 1] },
   ],
   schritte: [
     { id: "kupfer", text: "Vier Kupfererz abbauen", ereignis: { art: "sammeln", ziel: "kupfer" }, anzahl: 4, wo: [6438.5, 6475.5],
