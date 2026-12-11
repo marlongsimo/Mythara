@@ -3,8 +3,6 @@ extends Skala
 ## Chat oben links, Minikarte mit Leben-/Ausdauer-Röhren oben rechts, SOLO-Band und zwei Spalten Rundknöpfe rechts unten, Fenster daneben.
 ## Liest nur Spielzustand-Signale; Aktionen nur über Netz.* und Einstellungen.*. Besitzer: HUD.
 
-const FensterRucksack := preload("res://hud/fenster_inventar.gd")
-const FensterEinstellungen := preload("res://hud/fenster_einstellungen.gd")
 
 var _chat_liste: RichTextLabel
 var _chat_eingabe: LineEdit
@@ -297,8 +295,7 @@ func _bau_leiste() -> void:
 			b.position = Vector2(px + 4, 648 + z * 53.0)
 			b.focus_mode = Control.FOCUS_NONE
 			b.tooltip_text = Tx.t(e[1])
-			if e[2] != "":
-				b.pressed.connect(_menue.bind(e[2]))
+			b.pressed.connect(_menue.bind(e[0]))
 			add_child(b)
 
 func _kampfart_pruefen() -> void:
@@ -362,37 +359,49 @@ func _process(dt: float) -> void:
 		_meldung_zeit -= dt
 		_meldung.modulate.a = clampf(_meldung_zeit, 0.0, 1.0)
 
-# ── Fenster (ein Platz, links neben den Knöpfen) ──
+# ── Fenster: jedes liegt in hud/fenster_<name>.gd (Control) mit statischen Funktionen titel(), groesse() -> Vector2 (Entwurfseinheiten),
+#    optional position(hud_groesse: Vector2) -> Vector2 und Signal `zaehler(text)`. Knopf-Namen → Dateinamen siehe FENSTER_DATEI.
+const FENSTER_DATEI := {"rucksack": "inventar", "stil": "stil", "karte": "karte", "quests": "quests", "teleport": "teleport", "ausruestung": "ausruestung", "spieler": "spieler", "skills": "skills", "einstellungen": "einstellungen"}
+
 func _menue(was: String) -> void:
-	if _offen == was:
+	fenster_oeffnen(FENSTER_DATEI.get(was, was), was)
+
+## Öffnet (oder schließt, wenn schon offen) das Fenster hud/fenster_<datei>.gd. `schluessel` unterscheidet Fenster desselben Skripts.
+func fenster_oeffnen(datei: String, schluessel := "", daten = null) -> void:
+	var sk := schluessel if schluessel != "" else datei
+	if _offen == sk:
 		fenster_schliessen()
 		return
 	fenster_schliessen()
-	_offen = was
-	var inh: Control
-	var titel := ""
-	var sz := Vector2(340, 680)
-	match was:
-		"rucksack":
-			titel = Tx.t("Rucksack")
-			inh = FensterRucksack.new()
-		"einstellungen":
-			titel = Tx.t("Einstellungen")
-			inh = FensterEinstellungen.new()
-			sz = Vector2(350, 220)
-		_:
-			return
-	_fenster = LederFenster.new(titel, sz)
-	_fenster.position = Vector2(_rechts(1862.0) - sz.x - 6.0, 238.0 - 8.0) if was == "rucksack" else Vector2((size.x - sz.x) * 0.5, (size.y - sz.y) * 0.5)
+	var pfad := "res://hud/fenster_%s.gd" % datei
+	if not ResourceLoader.exists(pfad):
+		return
+	_offen = sk
+	var skript: GDScript = load(pfad)
+	var inh: Control = skript.new()
+	if daten != null and "daten" in inh:
+		inh.daten = daten
+	var sz: Vector2 = skript.call("groesse") if skript.has_method("groesse") else Vector2(340, 680)
+	var titel: String = skript.call("titel") if skript.has_method("titel") else datei
+	_fenster = LederFenster.new(Tx.t(titel), sz)
+	if skript.has_method("position"):
+		_fenster.position = skript.call("position", size)
+	elif sz.y > 600.0:
+		_fenster.position = Vector2(_rechts(1862.0) - sz.x - 6.0, 230.0)
+	else:
+		_fenster.position = Vector2((size.x - sz.x) * 0.5, (size.y - sz.y) * 0.5)
 	_fenster.geschlossen.connect(fenster_schliessen)
 	add_child(_fenster)
 	await get_tree().process_frame
 	if _fenster == null:
 		return
+	inh.position = Vector2.ZERO
 	inh.size = _fenster.inhalt.size
 	_fenster.inhalt.add_child(inh)
 	if inh.has_signal("zaehler"):
 		inh.connect("zaehler", _fenster.zaehler_setzen)
+	if inh.has_signal("schliessen"):
+		inh.connect("schliessen", fenster_schliessen)
 
 func fenster_schliessen() -> void:
 	_offen = ""

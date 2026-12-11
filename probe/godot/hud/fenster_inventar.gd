@@ -2,6 +2,8 @@ extends Control
 ## Rucksack im Leder-Look (Live-Spiel): 4 × 6 Felder (24 Plätze). Antippen = benutzen/anlegen, langes Drücken = ablegen.
 ## Liest Spielzustand.inventar, ruft Netz.inventar_nutzen / inventar_ablegen. Gegenstandsnamen/-bilder folgen aus der Gegenstandsliste. Besitzer: HUD.
 signal zaehler(text: String)
+static func titel() -> String: return "Rucksack"
+static func groesse() -> Vector2: return Vector2(340, 680)
 const SPALTEN := 4
 const PLAETZE := 24
 var _raster: GridContainer

@@ -2,6 +2,8 @@ extends VBoxContainer
 ## Einstellungen: Sprache, Dächer, Lautstärke, Datenschutz/Impressum, Abmelden, Konto löschen (mit Bestätigung).
 ## Schreibt nur in Einstellungen.*, ruft Konto.*. Besitzer: HUD.
 
+static func titel() -> String: return "Einstellungen"
+static func groesse() -> Vector2: return Vector2(660, 400)
 const URL_DATENSCHUTZ := "https://riftmere.de/datenschutz.html"
 const URL_IMPRESSUM := "https://riftmere.de/impressum.html"
 var _loeschen_schritt := false
