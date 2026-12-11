@@ -31,13 +31,16 @@ export class GodotDarsteller implements Darsteller {
   private letztesBild = performance.now();
   private figuren = new Map<string, GodotFigur>();
   private clipMs = new Map<string, Record<string, number>>();
+  private versatz = new Map<string, number>();
+  readonly bildzeitKontext = null;
 
   constructor() {
     (window as unknown as { __darsteller: unknown }).__darsteller = {
       bild: (d: { g: number; n: number; a: number; kam: number[]; w?: number; h?: number }) => this.bildVonGodot(d),
       tipp: (t: Treffer) => { this.treffer = t; if (t.boden && this.beimKlick) this.beimKlick(t.boden.x, t.boden.z); },
       lang: (t: Treffer) => { this.treffer = t; if (this.beimLang) this.beimLang(t.px, t.py); },
-      fertig: (d: { id: string; dauer: Record<string, number> }) => { this.clipMs.set(d.id, d.dauer); },
+      fertig: (d: { id: string; dauer: Record<string, number> }) => { this.clipMs.set(d.id, d.dauer); const f = this.figuren.get(d.id); if (f) f.geladen = true; },
+      stelle_bereit: (d: { id: string; versatz: number }) => { this.versatz.set(d.id, d.versatz); },
       geladen: () => { this.ladeschirm = false; },
     };
     const takt = () => { this.senden(); requestAnimationFrame(takt); };
@@ -62,7 +65,12 @@ export class GodotDarsteller implements Darsteller {
   ausbauNeu(): void { this.befehl({ t: "ausbau" }); }
   dachAus(an: boolean): void { this.befehl({ t: "dach", an }); }
 
+  bereit(): boolean { return !this.ladeschirm; }
+  async vorbereiten(): Promise<void> { /* Godot lädt selbst */ }
+  stelleVersatz(id: string): number | null { return this.versatz.get(id) ?? null; }
+
   /* ── Bildschirm ── */
+  aufSeite(x: number, y: number, z: number): Punkt { return this.aufEbene(x, y, z); } /* die Ebene deckt die ganze Seite */
   boden(px: number, py: number): { x: number; z: number } | null { const t = this.treffer; return t && Math.hypot(t.px - px, t.py - py) < 2 ? t.boden : null; }
   figurenAm(px: number, py: number): { art: string; id: string | number }[] { const t = this.treffer; return t && Math.hypot(t.px - px, t.py - py) < 2 ? t.fig : []; }
   /** Weltpunkt → Seite (CSS-Pixel) mit der Sicht-Projektion aus Godot (Spalten-Reihenfolge wie Godots Projection: kam[i*4+j] = Spalte i, Zeile j) */
@@ -92,13 +100,19 @@ export class GodotDarsteller implements Darsteller {
   wackeln(staerke: number): void { this.befehl({ t: "wackeln", s: staerke }); }
   wetter(art: "schnee" | "aus", staerke?: number): void { this.befehl({ t: "wetter", art, s: staerke ?? 0 }); }
 
-  /* ── Minikarte: Godot zeichnet in dieses Rechteck unter der durchsichtigen Seite ── */
-  karte(r: DOMRect | null, felder: number): void { this.befehl({ t: "karte", r: r ? [r.left, r.top, r.width, r.height] : null, felder }); }
+  /* ── Minikarte: Godot zeichnet den Untergrund in den Kreis unter der durchsichtigen Seite; Marken malt JS (danach) ── */
+  private karteZuletzt = "";
+  karteZeichnen(ziel: HTMLCanvasElement, felder: number, danach?: () => void): void {
+    const c = ziel.getContext("2d"); if (c) c.clearRect(0, 0, ziel.width, ziel.height);
+    const kreis = (ziel.parentElement || ziel).getBoundingClientRect(), r = [kreis.left, kreis.top, kreis.width, kreis.height].map((v) => Math.round(v)), k = r.join(",") + "/" + felder;
+    if (k !== this.karteZuletzt) { this.karteZuletzt = k; this.befehl({ t: "karte", r, felder: felder / 1.5 }); }
+    if (danach) danach(); }
+  karteAus(): void { this.karteZuletzt = ""; this.befehl({ t: "karte", r: null, felder: 0 }); }
 }
 
 /** Figur-Griff: dieselben Methoden wie FigurArt; Rückgabe-Dauern aus den Clip-Längen, die Godot mit „fertig“ meldet */
 class GodotFigur implements Figur {
-  blickWinkel = Math.PI / 2; private x = 0; private y = 0;
+  blickWinkel = Math.PI / 2; geladen = false; private x = 0; private y = 0;
   constructor(private d: GodotDarsteller, private id: string) {}
   private b(t: string, o: Record<string, unknown> = {}): void { this.d.befehl({ t, id: this.id, ...o }); }
   private tat(was: string, o: Record<string, unknown> = {}): void { this.b("fa", { was, ...o }); }
