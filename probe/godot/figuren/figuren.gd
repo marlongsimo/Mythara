@@ -23,6 +23,12 @@ func _art_fuer(art: String, standard: String) -> String:
 	art = art.replace(".", "_")   # „npc.fischer“ (Server) -> „npc_fischer“ (Modell)
 	if haupt.FIG.has(art):
 		return art
+	# Modell aus dem Web-Spiel (bauen: modelle/figuren/<art>.glb) beim ersten Gebrauch anmelden
+	if art.begins_with("npc") or art.ends_with("3d"):
+		var pfad := "res://modelle/figuren/%s.glb" % art
+		if ResourceLoader.exists(pfad):
+			haupt.FIG[art] = {"pfad": pfad, "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"}
+			return art
 	return standard
 
 func _sicherstellen(n: String, art: String) -> Dictionary:
