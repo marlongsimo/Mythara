@@ -146,6 +146,7 @@ v /= np.maximum(n_, 1)                                                      # An
 sm = v
 for _ in range(3): sm = box(sm, 1)                                          # weich: Böschung über ca. 4 Felder
 tiefe = np.clip(sm * 1.5, 0, 1) * 1.0                                       # Betttiefe in Metern
+tiefe = np.maximum(tiefe, np.where(v >= 0.5, 0.8, np.where(v > 0, 0.25, 0.0)))     # auch kleine Teiche: das Bett liegt sicher unter dem Spiegel
 orig = hoehe.copy()
 hoehe -= tiefe
 # Uferhöhe: höchste Geländehöhe ohne Wasser im Umkreis von 5 Feldern (grobes Maximum), dann weich und 30 cm tiefer als das Ufer
