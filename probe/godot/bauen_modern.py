@@ -8,11 +8,12 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 WURZEL = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-CX, CY = range(199, 204), range(199, 203)          # 5 x 4 Chunks: Waldmark (200..202 x 200..201) mit einem Ring Umgebung
+_ch = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "daten", "chunks.json")))
+CX, CY = range(min(c[0] for c in _ch), max(c[0] for c in _ch) + 1), range(min(c[1] for c in _ch), max(c[1] for c in _ch) + 1)   # Rechteck um die Waldlande
 C = 32
 B, H = len(CX) * C, len(CY) * C                     # 160 x 128 Felder
 X0, Z0 = CX[0] * C - 6400, CY[0] * C - 6400         # -32, -32 (lokal, Waldmark-Ursprung = 0)
-PX = 16                                             # Bildpunkte je Feld
+PX = 8                                             # Bildpunkte je Feld
 rng = np.random.default_rng(11)
 
 boden = [[" "] * B for _ in range(H)]
@@ -20,7 +21,10 @@ geh = [["#"] * B for _ in range(H)]
 hoehe = np.zeros((H + 1, B + 1), np.float32)
 for i, cx in enumerate(CX):
     for k, cy in enumerate(CY):
-        d = json.load(open(os.path.join(os.environ.get("WELT3D_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "daten", "welt3d")), f"{cx}_{cy}.json")))
+        _f = os.path.join(os.environ.get("WELT3D_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "daten", "welt3d")), f"{cx}_{cy}.json")
+        if not os.path.exists(_f):
+            continue                                  # Chunk liegt außerhalb der Waldlande: bleibt gesperrt und leer
+        d = json.load(open(_f))
         for ly in range(C):
             for lx in range(C):
                 boden[k * C + ly][i * C + lx] = d["boden"][ly + 1][lx + 1]

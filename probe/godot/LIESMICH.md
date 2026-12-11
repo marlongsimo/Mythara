@@ -21,3 +21,5 @@ Godot 4.6.2 + Export-Vorlagen + Android-SDK stammen hier aus dem Docker-Image `b
 - `haus/props_klar.py`: Brunnen, Marktstände; gemeinsame Bausteine `haus/klar_bau.py`
 - `export/zusammenfassen.py` blendet im Stil „Modern“ die alten festen Teile der Waldmark und die ersetzten Kleinteile aus
 - Held v4 wie im Spiel (STANDARD: Undercut dunkelbraun, Schwert + Rundschild als Teile), Gegner der Waldmark mit Live-Größen (2,0 m x hoehe/96)
+
+- **Waldlande (Waldmark, Kreuzwald, Weidenhain, Rabenmoor):** `python3 bauen_welt.py <gebackene Weltdaten> <Export-Ordner>` holt die Chunks (87), lässt 30 % der Bäume stehen und gibt deren Felder im Gehraster frei; danach `export/dump.mjs`, `export/zusammenfassen.py`, `bauen_modern.py` (Boden 8 Bildpunkte je Feld), Gebäude/Kleinteile wie oben. Gebäude außerhalb der Waldmark ersetzen die alten Dreiecke über ihre Kollisionskörper (`ersetzt:gebaeude`).

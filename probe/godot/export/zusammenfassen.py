@@ -28,6 +28,28 @@ ERSETZT_INST = [(6400 + 48, 6400 + 32.85), (6400 + 39.5, 6400 + 39), (6400 + 56,
 _kt = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "haus", "kleinteile", "kleinteile.json")
 if os.path.exists(_kt):
     ERSETZT_INST += [(6400 + p["x"], 6400 + p["y"]) for p in json.load(open(_kt))]
+# Gebäude außerhalb der Waldmark (Kreuzwald, Weidenhain, Rabenmoor …): ihre alten Dreiecke fallen im Stil „Modern“ weg, wo das neue Modell steht.
+# Grundfläche = Kollisionskörper des Typs (gedreht wie das neue Modell), mit Rand für Dach und Vorbauten.
+_w3d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "daten", "welt3d")
+GEB = []
+if os.path.exists(os.path.join(_w3d, "index.json")):
+    _ix = json.load(open(os.path.join(_w3d, "index.json"))); _T = _ix["typen"]
+    for _cx, _cy in json.load(open(os.path.join(_w3d, "..", "chunks.json"))):
+        for _t in json.load(open(os.path.join(_w3d, f"{_cx}_{_cy}.json")))["dinge"]:
+            _ty = _T[_t[0]]
+            if _ty["id"] not in _ix["bauplaene"] or _ty["kategorie"] != "gebaeude": continue
+            if 6400 <= _t[1] < 6496 and 6400 <= _t[2] < 6464: continue
+            _th = -np.deg2rad(_t[6] if len(_t) > 6 and _t[6] else 0.0); _sc = _t[3] or 1
+            for _k in (_ty.get("kollision") or {}).get("koerper", []):
+                GEB.append((_t[1], _t[2], np.cos(_th), np.sin(_th), _k["x0"] * _sc - 1.2, _k["x1"] * _sc + 1.2, _k["y0"] * _sc - 1.2, _k["y1"] * _sc + 1.2))
+def in_geb(mitte):
+    r = np.zeros(len(mitte), bool)
+    for (bx, bz, co, si, x0, x1, z0, z1) in GEB:
+        dx, dz = mitte[:, 0] - bx, mitte[:, 2] - bz
+        if (np.abs(dx) > 40).all() or (np.abs(dz) > 40).all(): continue
+        lx, lz = dx * co - dz * si, dx * si + dz * co
+        r |= (lx > x0) & (lx < x1) & (lz > z0) & (lz < z1)
+    return r
 BODEN_MAT = next(i for i, m in enumerate(j["materials"]) if abs(m["color"][0] - 1.1) < 1e-3 and m["vc"] and m["map"] >= 0)
 neue_meshes = []
 for e in j["meshes"]:
@@ -61,6 +83,10 @@ for e in j["meshes"]:
                 drin = (mitte[:, 0] > x0) & (mitte[:, 0] < x1) & (mitte[:, 2] > z0) & (mitte[:, 2] < z1)
                 if drin.any():
                     teil["ersetzt:" + name] = drin; teil[e["chunk"]] = teil[e["chunk"]] & ~drin
+            if GEB:
+                drin = in_geb(mitte) & teil[e["chunk"]]
+                if drin.any():
+                    teil["ersetzt:gebaeude"] = teil.get("ersetzt:gebaeude", np.zeros(len(tri), bool)) | drin; teil[e["chunk"]] = teil[e["chunk"]] & ~drin
         for ch, maske in teil.items():
             if not maske.any(): continue
             k = (ch, mat, e["cast"])

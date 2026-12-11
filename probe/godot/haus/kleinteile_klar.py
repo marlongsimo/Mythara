@@ -164,8 +164,8 @@ if __name__ == "__main__":
     idx = json.load(open(os.path.join(W3D, "index.json")))
     T = idx["typen"]
     alle = []
-    for cx in (200, 201, 202):
-        for cy in (200, 201):
+    for cx, cy in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "daten", "chunks.json"))):
+        if True:
             d = json.load(open(os.path.join(W3D, f"{cx}_{cy}.json")))
             alle += [(T[t[0]]["id"], t) for t in d["dinge"]]
     reihen = [t for (i, t) in alle if i.startswith("dorf_palisade") or i.startswith("dorf_zaun")]
@@ -193,7 +193,7 @@ if __name__ == "__main__":
     glbteile = []
     for (tid, t) in alle:
         typ = next(q for q in T if q["id"] == tid)
-        if typ.get("glb") and typ.get("kategorie") != "bewuchs":
+        if typ.get("glb") and typ.get("kategorie") != "bewuchs" and 6400 <= t[1] < 6496 and 6400 <= t[2] < 6464:
             glbteile.append({"glb": typ["glb"].replace("img/objekte3d/", ""), "x": round(t[1] - 6400, 3), "y": round(t[2] - 6400, 3),
                              "s": t[3] * typ.get("massstab", 1), "ry": round(-(t[6] if len(t) > 6 and t[6] else 0) * np.pi / 180, 4)})
     json.dump(glbteile, open(os.path.join(ziel, "glbteile.json"), "w"), indent=1)

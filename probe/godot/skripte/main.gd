@@ -755,8 +755,8 @@ func _ziel_setzen(pos: Vector2) -> void:
 	for i in 3:
 		var t2 := (_h(p.x, p.z) - o.y) / n.y
 		p = o + n * t2
-	p.x = clampf(p.x, 1.0, float(welt["b"]) - 1.0)
-	p.z = clampf(p.z, 1.0, float(welt["h"]) - 1.0)
+	p.x = clampf(p.x, float(umgebung["x0"]) + 1.0, float(umgebung["x0"]) + float(umgebung["b"]) - 1.0)
+	p.z = clampf(p.z, float(umgebung["z0"]) + 1.0, float(umgebung["z0"]) + float(umgebung["h"]) - 1.0)
 	var weg := _weg_suchen(held["wurzel"].position, p)
 	if weg.is_empty():
 		return

@@ -13,7 +13,18 @@ await pg.waitForFunction(() => window.W3D && window.W3D.st && window.W3D.st.size
 await pg.waitForTimeout(8000); // glb (Bäume, Kessel, Herd) laden nach
 await pg.screenshot({ path: path.join(aus, "..", "export", "live.png") });
 await pg.addScriptTag({ path: new URL("./szene_dump.js", import.meta.url).pathname });
-const chunks = []; for (const x of [199, 200, 201, 202, 203]) for (const y of [199, 200, 201, 202]) chunks.push(x + "_" + y);
+// alle Chunks der Waldlande: Freigeben abschalten und über die Karte springen, bis alles geladen und gebaut ist
+const chunks = JSON.parse(fs.readFileSync(path.join(aus, "chunks.json"), "utf8")).map(([x, y]) => x + "_" + y);
+await pg.evaluate(() => { window.W3D.freigeben = () => {}; });
+const ziele = [...new Set(chunks.map((k) => { const [x, y] = k.split("_").map(Number); return `${Math.round(x / 3) * 3}_${Math.round(y / 3) * 3}`; }))];
+for (const z of ziele) {
+  const [cx, cy] = z.split("_").map(Number);
+  await pg.evaluate(([x, y]) => window.W3D.springen(x * 32 + 16, y * 32 + 16), [cx, cy]);
+  await pg.waitForTimeout(2500);
+}
+await pg.waitForFunction((k) => k.every((c) => window.W3D.st.get(c)?.gebaut) , chunks, { timeout: 240000 }).catch(() => console.log("nicht alle Chunks gebaut"));
+await pg.waitForTimeout(15000); // Bäume (glb) nachladen
+console.log("Chunks gebaut:", await pg.evaluate((k) => k.filter((c) => window.W3D.st.get(c)?.gebaut).length, chunks), "von", chunks.length);
 const r = await pg.evaluate((c) => window.__dump(c), chunks);
 fs.mkdirSync(aus, { recursive: true });
 fs.writeFileSync(path.join(aus, "szene.bin"), Buffer.from(r.bin, "base64"));
