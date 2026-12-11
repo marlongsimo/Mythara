@@ -304,7 +304,7 @@ func _fortschritt(w: float) -> void:
 func _ready() -> void:
 	rng.seed = 4711
 	Spielzustand.ladefortschritt = 0.0
-	if ResourceLoader.exists("res://hud/laden.tscn") and not "offline" in OS.get_cmdline_user_args():
+	if ResourceLoader.exists("res://hud/laden.tscn") and not "offline" in OS.get_cmdline_user_args() and not Engine.has_meta("darsteller"):
 		lade_schicht = CanvasLayer.new()
 		lade_schicht.layer = 100
 		add_child(lade_schicht)
@@ -391,7 +391,7 @@ func _ready() -> void:
 	_gitter_bauen()
 	_npcs_bauen()   # mit Server: nur die Bewohner, die umhergehen (Nutzerwunsch 11.12.); feste Figuren und Wache kommen vom Server
 	_held_bauen()
-	if "darsteller" in OS.get_cmdline_user_args() and not online:
+	if ("darsteller" in OS.get_cmdline_user_args() or Engine.has_meta("darsteller")) and not online:
 		# Darsteller-Betrieb (WebView-Fassung): Figuren kommen als Nachrichten von der Seite, nicht aus Netz/Spielzustand
 		figuren_verwalter = load("res://figuren/figuren.gd").new()
 		add_child(figuren_verwalter)

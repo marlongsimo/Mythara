@@ -3,8 +3,8 @@ extends Node
 ## reicht Nachrichten der Seite an den Darsteller und Kamera/Treffer zurück. Start: main.gd mit Argument `darsteller` und vorhandener Erweiterung.
 ## Ohne WebAnsicht (Desktop, Cloud-Test) passiert nichts; der Darsteller läuft trotzdem (Selbsttest `dtest`).
 
-const ZIP := "res://webansicht/web.zip"
-var SEITE := "echtzeit/hud.html"     # Brücke (Godot-WebView) legt die App-Seite fest
+var ZIP := "res://webansicht/app.zip"     # volle App-Fassung (Anmeldung + HUD); Rückfall: Test-HUD
+var SEITE := "echtzeit/index.html"
 
 var haupt: Node
 var darsteller: Node
@@ -20,6 +20,9 @@ func starten(h: Node, d: Node) -> bool:
 	web = ClassDB.instantiate("WebAnsicht")
 	add_child(web)
 	web.connect("nachricht", _nachricht)
+	if not ResourceLoader.exists(ZIP) and not FileAccess.file_exists(ZIP):
+		ZIP = "res://webansicht/web.zip"
+		SEITE = "echtzeit/hud.html"
 	if not web.oeffnen(ZIP, SEITE):
 		push_warning("WebView: %s fehlt" % ZIP)
 		return false

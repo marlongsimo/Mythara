@@ -17,6 +17,9 @@ on:
       bundle_id:
         description: "Bundle-ID der Probe-App (NICHT die der echten App)"
         default: "de.riftmere.godotprobe"
+      ansicht:
+        description: "spiel = Godot-Oberfläche (Apple-Prüffassung) · web = Original-HUD in der WebView (webansicht/app.tscn)"
+        default: "spiel"
       godot:
         description: "Godot-Version"
         default: "4.6.2"
@@ -74,6 +77,12 @@ jobs:
         run: |
           (cd realtime && npm ci --no-audit --no-fund --silent)
           (cd probe/godot && node webansicht/bauen_web.mjs)
+      - name: Startszene wählen (Ansicht web = WebView-Fassung)
+        if: ${{ inputs.ansicht == 'web' }}
+        working-directory: probe/godot
+        run: |
+          sed -i 's#run/main_scene="res://start.tscn"#run/main_scene="res://webansicht/app.tscn"#' project.godot
+          grep main_scene project.godot
       - name: Daten und Modelle bauen
         working-directory: probe/godot
         run: |
