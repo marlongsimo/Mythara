@@ -749,3 +749,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
   - Zwischen Kahlen Bergen und Blumeninsel kommt ein unpassierbarer Grenzberg mit großer Mauer und verschlossenem Tor, genau auf der Grenze Beige/Grün. Ausgesperrt sind damit Passwacht, Hochpass, Grauhorn und der Heidestreifen.
   - Die Quests dort werden vorerst herausgenommen: „Wir wollen den Content Schritt für Schritt erweitern.“
   - Neu gebaut (Welt, noch nicht live): Blumeninsel-Ost mit Landstraße, Dorf Bienenau, Küstendorf Blütenhafen mit Hafen, Kleehof, Lindenhof; dazu in den Kahlen Bergen Steinrast, Firnrast und Westgrat (hinter Sturm und Berg).
+  - **Zeitpunkt** (Nutzer 11.12. an Integration: „Ja okay lass offen“): Das Gebiet bleibt bis zum Etappe-1-Start offen. Der Grenzberg-PR kommt frühestens ab Di 15.12. Vorher regeln: Splitterstein Hochpass, Amulett-Ziel Passwacht, Frostwitwe/Sturmschwinge, Bankkiste/Feuer Passwacht, Jagdarten.
