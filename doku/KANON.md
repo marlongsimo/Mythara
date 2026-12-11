@@ -746,3 +746,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
   - Schutz für Etappe 1: Was bis 12.12., 18:00 nicht grün gemergt ist, wartet bis nach dem 14.12.
 - **Brunnwald** (Nutzer 10.12.): neues Dorf in der Westmark (Waldlande, ca. 6292|6525), 10 Holzhäuser mit Brunnenplatz. Bewohner und ein kleiner Laden folgen nach dem 14.12. (Quests, Figuren).
 - **Grenzberg entfällt** (Nutzer 11.12.: „Wird doch nicht gebaut.“, „Alle quests und Bosse bleiben“): kein Grenzberg, keine Mauer, keine Quest-Rücknahme. Die neuen Dörfer auf der Blumeninsel und in den Kahlen Bergen gelten nur, falls der Nutzer sie freigibt.
+- **Neue Ortsnamen bestätigt** (Nutzer 11.12.): Bienenau, Blütenhafen, Kleehof, Lindenhof, Steinrast, Firnrast, Westgrat, Weitrast, Dürrhof, Tonhof, Windhof, Sandhaken, Lichtungshof, Osterhof. Live mit #377 („Jetzt soll alles bitte direkt live gehen“).
