@@ -10,6 +10,7 @@ var haupt: Node
 var darsteller: Node
 var web: Object = null
 var druck := {}
+var karte: Node
 
 func starten(h: Node, d: Node) -> bool:
 	haupt = h
@@ -22,8 +23,11 @@ func starten(h: Node, d: Node) -> bool:
 	if not web.oeffnen(ZIP, SEITE):
 		push_warning("WebView: %s fehlt" % ZIP)
 		return false
+	karte = load("res://hud/webkarte.gd").new()
+	add_child(karte)
 	darsteller.css = Callable(self, "_css")
 	darsteller.an_seite.connect(func(js: String): web.js(js))
+	darsteller.karte_an.connect(func(m: Dictionary): karte.karte_nachricht(m, float((web.groesse_punkte() as Vector2).x)))
 	# Godot-HUD ausblenden: die Oberfläche kommt aus der WebView
 	for c in haupt.get_children():
 		if c is CanvasLayer:

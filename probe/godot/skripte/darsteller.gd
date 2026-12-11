@@ -9,6 +9,7 @@ extends Node
 const Aussehen := preload("res://figuren/aussehen.gd")
 
 signal an_seite(js_code: String)
+signal karte_an(nachricht: Dictionary)
 
 var haupt: Node            # main.gd
 var figuren := {}          # id (String) -> {fg, art_key, ziel: Vector2, hoch: float, blick: float, zustand, sichtbar}
@@ -58,7 +59,7 @@ func _eine(m: Dictionary) -> void:
 		"fx": pass        # Effekte (Wirbelwind, Boss-Ansagen …): noch nicht umgesetzt
 		"wackeln": pass
 		"wetter": pass
-		"karte": pass     # Minikarte im Rechteck: Rolle Godot-Karte
+		"karte": karte_an.emit(m)   # Minikarte im Rechteck (hud/webkarte.gd, über die Brücke)
 
 func _mitte(m: Dictionary) -> void:
 	if haupt == null or haupt.kamera == null:
