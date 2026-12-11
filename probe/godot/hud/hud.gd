@@ -69,52 +69,52 @@ func _bauen() -> void:
 		if not sig.is_connected(_karte_neu):
 			sig.connect(_karte_neu)
 	_lp_balken = _leiste(Stil.LEBEN)
-	_lp_balken.position = Vector2(_karte.position.x - 34, _karte.position.y + kd * 0.06)
-	_lp_balken.size = Vector2(14, kd * 0.88)
+	_lp_balken.position = Vector2(_karte.position.x - 44, _karte.position.y + kd * 0.06)
+	_lp_balken.size = Vector2(22, kd * 0.88)
 	add_child(_lp_balken)
 	_ep_balken = _leiste(Stil.AUSDAUER)
-	_ep_balken.position = Vector2(_karte.position.x - 17, _karte.position.y + kd * 0.06)
-	_ep_balken.size = Vector2(10, kd * 0.88)
+	_ep_balken.position = Vector2(_karte.position.x - 19, _karte.position.y + kd * 0.06)
+	_ep_balken.size = Vector2(12, kd * 0.88)
 	add_child(_ep_balken)
-	_name = Label.new()
-	_name.add_theme_font_override("font", Stil.schrift_titel())
-	_name.add_theme_font_size_override("font_size", 14)
-	_name.add_theme_color_override("font_color", Stil.GOLD)
-	_name.add_theme_color_override("font_outline_color", Color.BLACK)
-	_name.add_theme_constant_override("outline_size", 4)
-	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_name.position = Vector2(size.x - rr - 220, _karte.position.y + kd + 2)
-	_name.size = Vector2(220, 22)
-	_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_name)
+	_name = Label.new()   # Name/Stufe stehen im Live-HUD nicht an der Karte; nur für _held()
 	_lp_text = Label.new()
-	_lp_text.add_theme_font_size_override("font_size", 12)
+	_lp_text.add_theme_font_size_override("font_size", 13)
 	_lp_text.add_theme_color_override("font_color", Color.WHITE)
 	_lp_text.add_theme_color_override("font_outline_color", Color.BLACK)
 	_lp_text.add_theme_constant_override("outline_size", 4)
-	_lp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_lp_text.position = Vector2(size.x - rr - 220, _karte.position.y + kd + 22)
-	_lp_text.size = Vector2(220, 20)
+	_lp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_lp_text.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_lp_text.offset_top = -20
+	_lp_text.offset_bottom = -2
 	_lp_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_lp_text)
+	_lp_balken.add_child(_lp_text)
 
-	# ── Menüleiste: gemalte Rundknöpfe, senkrecht unten links (wie das Live-Spiel) ──
-	var eintraege := [["Rucksack", "rucksack"], ["Einstellungen", "einstellungen"]]
+	# ── Menüleiste: SOLO-Knopf (Kampfstil) unter der Karte, darunter die Rundknöpfe in zwei Spalten (wie das Live-Spiel) ──
 	var kn := 56.0
-	var y := size.y - ru - kn
+	var x2 := size.x - rr - kn
+	var x1 := x2 - kn - 8.0
+	var y0 := _karte.position.y + kd + 6.0
+	var solo := Stil.knopf(Tx.t("SOLO"), 34)
+	solo.custom_minimum_size.x = 2 * kn + 8.0
+	solo.size = Vector2(2 * kn + 8.0, 34)
+	solo.position = Vector2(x1, y0)
+	solo.add_theme_font_size_override("font_size", 15)
+	solo.tooltip_text = Tx.t("Kampfstil")
+	add_child(solo)
+	var eintraege := [["Rucksack", "rucksack"], ["Einstellungen", "einstellungen"]]
+	var n := 0
 	for e in eintraege:
 		var b := TextureButton.new()
 		b.texture_normal = load("res://hud/bilder/leiste_%s.webp" % e[1])
 		b.ignore_texture_size = true
 		b.stretch_mode = TextureButton.STRETCH_SCALE
-		b.custom_minimum_size = Vector2(kn, kn)
 		b.size = Vector2(kn, kn)
-		b.position = Vector2(rl, y)
+		b.position = Vector2(x1 if n % 2 == 0 else x2, y0 + 42.0 + (n / 2) * (kn + 8.0))
 		b.focus_mode = Control.FOCUS_NONE
 		b.tooltip_text = Tx.t(e[0])
 		b.pressed.connect(_menue.bind(e[1]))
 		add_child(b)
-		y -= kn + 8
+		n += 1
 
 	# ── Chat oben links, durchscheinend, Reiter ALLE / ÖFFENTLICH / GRUPPE / SYSTEM ──
 	var cw := minf(size.x * 0.44, 460.0)
@@ -230,7 +230,7 @@ func _held() -> void:
 	_name.text = "%s · %s %d" % [h.get("name", ""), Tx.t("Stufe"), int(h.get("level", 1))]
 	_lp_balken.max_value = maxf(1.0, float(h.get("lp_max", 1)))
 	_lp_balken.value = float(h.get("lp", 0))
-	_lp_text.text = "%d / %d" % [int(h.get("lp", 0)), int(h.get("lp_max", 0))]
+	_lp_text.text = str(int(h.get("lp", 0)))
 	# Ausdauer: nur wenn Netz ausdauer/ausdauer_max liefert
 	_ep_balken.visible = h.has("ausdauer_max")
 	if h.has("ausdauer_max"):
