@@ -1,0 +1,128 @@
+# Godot-Fassung als neue VERSION der echten App „Riftmere“ (Bundle-ID und Team wie ios-app.yml): baut probe/godot auf einem Mac von GitHub,
+# exportiert das Xcode-Projekt mit Godot (Export-Merkmal „pruefbuild“: Debug-HUD aus), signiert über den App-Store-Connect-API-Schlüssel und
+# lädt zu TestFlight hoch. NICHT von selbst ausführen: nur auf Wort des Nutzers (Leitstelle startet). Von Hand: Actions → „iOS Godot Riftmere“ → Run workflow.
+# Secrets wie bei ios-app.yml: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8. In App Store Connect muss ein App-Eintrag
+# „Riftmere“ (die echte App, Bundle-ID unten) existieren; hier entsteht nur eine neue Version dieser App.
+name: iOS Godot Riftmere
+on:
+  workflow_dispatch:
+    inputs:
+      quelle:
+        description: "Zweig mit probe/godot"
+        default: "claude/godot-probe"
+      bundle_id:
+        description: "Bundle-ID der echten App (wie app/capacitor.config.json)"
+        default: "de.riftmere.app"
+      version:
+        description: "Versionsnummer im App Store (höher als die aktuelle App 1.0)"
+        default: "2.0"
+      godot:
+        description: "Godot-Version"
+        default: "4.6.2"
+permissions:
+  contents: read
+jobs:
+  bauen:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.quelle }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Xcode wählen
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1); if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          xcodebuild -version
+      - name: Godot und iOS-Vorlagen holen
+        env:
+          V: ${{ inputs.godot }}
+        run: |
+          B="https://github.com/godotengine/godot-builds/releases/download/${V}-stable"
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" "$B/Godot_v${V}-stable_macos.universal.zip"
+          curl -fsSL -o "$RUNNER_TEMP/tpz.zip" "$B/Godot_v${V}-stable_export_templates.tpz"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/g"
+          T="$HOME/Library/Application Support/Godot/export_templates/${V}.stable"; mkdir -p "$T"
+          unzip -q "$RUNNER_TEMP/tpz.zip" -d "$RUNNER_TEMP/t"; cp -R "$RUNNER_TEMP"/t/templates/* "$T/"
+          echo "GODOT=$RUNNER_TEMP/g/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+      - name: Daten und Modelle bauen
+        working-directory: probe/godot
+        run: |
+          python -m pip install --quiet pillow numpy
+          python bauen_daten.py
+          python bauen_modern.py
+          python bauen_texturen.py
+          python bauen_klar_texturen.py
+          (cd haus && python props_klar.py . && python bauten_klar.py bauten && python kleinteile_klar.py kleinteile && python sperren.py)
+          "$GODOT" --headless --path . --import
+      - name: Xcode-Projekt exportieren
+        working-directory: probe/godot
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          BUNDLE: ${{ inputs.bundle_id }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [ -z "$TEAM" ]; then echo "::error::Secret APPLE_TEAM_ID fehlt"; exit 1; fi
+          sed -i '' "s/application\/app_store_team_id=\"\"/application\/app_store_team_id=\"$TEAM\"/; s/application\/bundle_identifier=\"de.riftmere.godotprobe\"/application\/bundle_identifier=\"$BUNDLE\"/; s/application\/short_version=\"0.1\"/application\/short_version=\"$VERSION\"/" export_presets.cfg
+          # Prüf-Build: Export-Merkmal „pruefbuild“ schaltet das Debug-HUD aus (autoload/Einstellungen.gd)
+          python3 - <<'PY'
+          import re
+          s = open("export_presets.cfg").read()
+          i = s.index("[preset.4]")
+          j = s.index('custom_features=""', i)
+          s = s[:j] + 'custom_features="pruefbuild"' + s[j + len('custom_features=""'):]
+          open("export_presets.cfg", "w").write(s)
+          PY
+          sed -i '' 's/config\/name="Riftmere Probe"/config\/name="Riftmere"/' project.godot   # Anzeigename und Projektname der echten App
+          mkdir -p build/ios
+          "$GODOT" --headless --path . --export-release iOS build/ios/Riftmere.ipa || true
+          ls build/ios
+      - name: API-Schlüssel ablegen
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          if [ -z "$ASC_KEY_P8" ] || [ -z "$ASC_KEY_ID" ]; then echo "::error::Secrets ASC_KEY_P8/ASC_KEY_ID fehlen"; exit 1; fi
+          mkdir -p "$RUNNER_TEMP/keys"; printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
+      - name: Archiv bauen (signiert)
+        working-directory: probe/godot/build/ios
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          # UNSIGNIERT archivieren: so entsteht kein Apple-Development-Zertifikat je Lauf (Limit). Signiert wird erst beim Export (cloud-verwaltete Distribution).
+          xcodebuild -project Riftmere.xcodeproj -scheme Riftmere -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Riftmere.xcarchive" archive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" PROVISIONING_PROFILE_SPECIFIER="" DEVELOPMENT_TEAM="$TEAM" \
+            MARKETING_VERSION="${{ inputs.version }}" CURRENT_PROJECT_VERSION="${{ github.run_number }}" | tail -40
+          test -d "$RUNNER_TEMP/Riftmere.xcarchive"
+      - name: Zu TestFlight hochladen
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          cat > "$RUNNER_TEMP/Export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Riftmere.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/Export.plist" \
+            -exportPath "$RUNNER_TEMP/export" -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          echo "Version ${{ inputs.version }} (Build ${{ github.run_number }}) hochgeladen. In App Store Connect → TestFlight (App „Riftmere“) nach einigen Minuten." >> "$GITHUB_STEP_SUMMARY"
+      - name: Schlüssel entfernen
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"

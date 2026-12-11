@@ -220,9 +220,10 @@ func _weg_suchen(von: Vector3, nach: Vector3) -> Array:
 	gitter.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	gitter.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	gitter.update()
+	var gb: PackedByteArray = gelaende_obj.geh_bytes()
 	for fz in range(fenster.position.y, fenster.end.y):
 		for fx in range(fenster.position.x, fenster.end.x):
-			if gelaende_obj.geh_b[fz * gelaende_obj.b + fx] != 0:
+			if gb[fz * gelaende_obj.b + fx] != 0:
 				gitter.set_point_solid(Vector2i(fx, fz), true)
 	var ids: Array[Vector2i] = gitter.get_id_path(a, z)
 	var weg: Array = []

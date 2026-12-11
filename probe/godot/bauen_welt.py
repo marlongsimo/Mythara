@@ -52,6 +52,7 @@ for i, c in enumerate(TYPEN): LUT[ord(c)] = i
 
 splat = np.zeros((H, B), np.uint8)
 geh = np.full((H, B), 255, np.uint8)
+geh_server = np.full((H, B), 255, np.uint8)         # reine Weltdaten (wie das Raster des Servers, shared/welt/raster.ts), ohne Zusätze
 hoehe = np.zeros((H + 1, B + 1), np.float32)
 BAUM = ("baum", "tanne", "eiche", "birke", "linde", "erle", "eibe", "akazie", "apfel", "herbst", "laub", "tot_")
 KEIN = ("stamm", "busch", "schilf", "hecke")
@@ -80,6 +81,7 @@ for (cx, cy), d in chunks.items():
     for ly in range(C):
         splat[gz + ly, gx:gx + C] = LUT[np.frombuffer(boden[ly + 1][1:C + 1].encode("latin-1", "replace"), np.uint8)] if False else [TYPEN.index(ch) if ch in TYPEN else 0 for ch in boden[ly + 1][1:C + 1]]
         geh[gz + ly, gx:gx + C] = [0 if ch == "." else 255 for ch in d["geh"][ly]]
+        geh_server[gz + ly, gx:gx + C] = geh[gz + ly, gx:gx + C]
     h = np.array(d["hoehe"], np.float32).reshape(C + 3, C + 3) / 100.0
     hoehe[gz:gz + C + 1, gx:gx + C + 1] = h[1:C + 2, 1:C + 2]
     for t in d["dinge"]:
@@ -166,6 +168,7 @@ print("Gewässerbetten gesenkt; tiefster Punkt", round(float(hoehe.min()), 2), "
 # Ränder zwischen Chunks: gleiche Höhe der Nachbarn (die Chunk-Daten enthalten sie bereits)
 Image.fromarray(splat, "L").save(os.path.join(AUS, "splat.bild"), format="PNG", optimize=True)
 Image.fromarray(geh, "L").save(os.path.join(AUS, "geh.bild"), format="PNG", optimize=True)
+Image.fromarray(geh_server, "L").save(os.path.join(AUS, "geh_server.bild"), format="PNG", optimize=True)
 hc = np.round((hoehe + 16.0) * 100.0).astype(np.int64)
 assert hc.min() >= 0 and hc.max() < 65536, (hc.min(), hc.max())
 Image.fromarray(np.stack([hc >> 8, hc & 255, np.zeros_like(hc)], -1).astype(np.uint8), "RGB").save(os.path.join(AUS, "hoehe.bild"), format="PNG", optimize=True)
