@@ -156,7 +156,6 @@
  {"id":"altar_stein_39","objekt":"k_altar_stein","x":70,"y":105.79},
  {"id":"schilf_106","objekt":"stil_schilf_02","x":36.28,"y":105.93},
  {"id":"ruine_mauer_tief_15","objekt":"k_ruine_mauer_tief","x":85.51,"y":106},
- {"id":"erle_tot_49","objekt":"stil_erle_tot_02","x":80.5,"y":106.5,"spiegeln":true},
  {"id":"schilf_122","objekt":"stil_schilf_02","x":16.48,"y":106.21},
  {"id":"ruine_saeule_ganz_29","objekt":"k_ruine_saeule_ganz","x":65.5,"y":107.5},
  {"id":"ruine_saeule_ganz_34","objekt":"k_ruine_saeule_ganz","x":75.5,"y":107.5},
