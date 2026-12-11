@@ -22,9 +22,13 @@ func _los() -> void:
 	ez.sprache = sprache
 	if vorb != "":
 		var t = load("res://hud/test/testdaten.gd")
-		t.fuellen(root, vorb)
+		t.fuellen(root, vorb.split(":")[0])
 	var s = load(szene).instantiate()
 	root.add_child(s)
+	if ":" in vorb:
+		await process_frame
+		await process_frame
+		s._menue(vorb.split(":")[1])
 	await create_timer(0.8).timeout
 	await process_frame
 	await process_frame
