@@ -43,13 +43,17 @@ export interface Figur {
   teleport(): number;
   ankunft(): void;
   sichtbar(an: boolean): void;
+  /** angelegte Teile wechseln, ohne die Figur neu anzulegen (Rüstung, Waffe) */
+  teile(teile: string[]): void;
+  /** sichtbarer Angriffsstil (kampf3d), optional */
+  stil?(nr: number): void;
   schritt(dtMs: number, gieren: number): void;      // GodotDarsteller: nichts (Godot animiert selbst)
   entfernen(): void;
 }
 
 /** Was die Figur ist – reicht Godot, um Modell, Größe, Farben, Teile zu wählen (FigurenFabrik.gd) */
 export type FigurArt =
-  | { art: "held"; ich: boolean; aussehen: unknown; waffe: string; teile: string[] }       // eigener Held / Mitspieler (shared/aussehen.ts Held + angelegte Teile)
+  | { art: "held"; ich: boolean; typ: string; aussehen: unknown; waffe: string; teile: string[] }   // typ = Satz (schildwaechter|kopfgeldjaeger|elementarist)       // eigener Held / Mitspieler (shared/aussehen.ts Held + angelegte Teile)
   | { art: "gegner"; typ: string; variante?: string; teile?: string[] }                     // shared/config MONSTER bzw. gegnerDef
   | { art: "npc"; datei: string; name?: string }                                             // npc3d NPC3D / Händler / Bank / Kapitän
   | { art: "pet"; id: string } | { art: "tier"; datei: string };

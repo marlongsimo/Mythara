@@ -120,6 +120,8 @@ class GodotFigur implements Figur {
   teleport(): number { this.tat("teleport"); return 1400; }
   ankunft(): void { this.tat("ankunft"); }
   sichtbar(an: boolean): void { this.b("fsicht", { an }); }
+  teile(teile: string[]): void { this.tat("teile", { teile }); }
+  stil(nr: number): void { this.tat("stil", { nr }); }
   schritt(): void { /* Godot animiert selbst */ }
   entfernen(): void { this.b("fweg"); this.d.figurWeg(this.id); }
 }
