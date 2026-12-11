@@ -3,7 +3,7 @@ extends Control
 ## Spiel dahinter abgedunkelt. Links sechs Schalter (XP-Drops, Dächer, Musik, Kampfeffekte, Kamerawackeln, Grafik), rechts die Sprachzeile,
 ## Welt, Bilder prüfen, Blockierte Spieler, Fehler melden und „Abmelden“ mit dem Kontonamen; unten Riftmere · Datenschutz · Impressum.
 ## Dächer/Lautstärke laufen über Einstellungen.*, die übrigen Schalter über user://hud_einstellungen.cfg (Einstellungen kennt sie noch nicht).
-## Zusätzlich (nicht im Live-Spiel): Fußzeilen-Link „Konto löschen“ → Passwort → Netz.konto_loeschen(pw). Besitzer: HUD.
+## Konto löschen gibt es nur im Willkommen-Bildschirm (hud/willkommen.gd). Besitzer: HUD.
 
 signal schliessen
 
@@ -241,16 +241,7 @@ func _bauen() -> void:
 	GhBau.lbl_m(ab, Tx.t("Abmelden") if konto != "" else Tx.t("Anmelden"), 13.0, ZH * 0.5, GhBau.cinzel_abstand(1), 15, Color("ffe7b0"))
 	if konto != "":
 		GhBau.lbl_m(ab, konto, 0, ZH * 0.5, GhBau.inter(), 13, GhBau.TEXT_LEISE, SB - 13.0, HORIZONTAL_ALIGNMENT_RIGHT)
-	# Konto löschen: eigene, deutlich sichtbare Zeile (Apple verlangt das Löschen in der App)
-	var del := Zeile.new()
-	del.set_position(Vector2(RX, 135.7 + 5 * ZP))
-	del.size = Vector2(SB, ZH)
-	del.rand = Color("a0463c")
-	del.klick = func():
-		_loeschen = true
-		_neu()
-	_wurzel.add_child(del)
-	GhBau.lbl_m(del, Tx.t("Konto löschen"), 13.0, ZH * 0.5, GhBau.cinzel_abstand(1), 15, Color("ff9a8a"))
+	# „Konto löschen“ steht nur im Willkommen-Bildschirm (Entscheidung des Nutzers 11.12.), nicht in den Einstellungen
 	_fusszeile()
 
 func _sprachzeile() -> void:
