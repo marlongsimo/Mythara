@@ -147,7 +147,7 @@ func tipp(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> boo
 				return true
 	# Bankschalter am Boden
 	for s in bank["schalter"]:
-		if Vector2(s["x"] - p.x, s["z"] - p.z).length() < 1.6:
+		if Vector2(s["x"] - p.x, s["z"] - p.z).length() < 0.9:   # steuerung.md: direkter Treffer (0,6 Felder), Handy-Toleranz 0,9
 			_bank_oeffnen(Vector2(s["x"], s["z"]), held)
 			return true
 	# Schilder, Wegweiser, Steine, Eingänge: Text im Chat
