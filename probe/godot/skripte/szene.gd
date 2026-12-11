@@ -39,10 +39,24 @@ var boden_mat := -1
 var alle_mis: Array = []   # alle Mesh-Instanzen (Diagnose)
 var ersetzt: Array = []    # Teile alter Gebäude, die im Stil „Modern“ ein eigenes Modell ersetzt
 
+var status := "nicht gestartet"   # Diagnose am Handy (HUD)
 func laden(eltern: Node, versatz: Vector3) -> void:
-	j = JSON.parse_string(FileAccess.get_file_as_string("res://daten/szene.json"))
+	status = "json?"
+	var ex_j := FileAccess.file_exists("res://daten/szene.json")
+	var ex_b := FileAccess.file_exists("res://daten/szene.bin")
+	var txt := FileAccess.get_file_as_string("res://daten/szene.json")
+	status = "json %s (%d B), bin %s" % ["da" if ex_j else "FEHLT", txt.length(), "da" if ex_b else "FEHLT"]
+	var pj = JSON.parse_string(txt)
+	if pj == null or not ex_b:
+		status += " – Abbruch"
+		return
+	j = pj
 	var f := FileAccess.open("res://daten/szene.bin", FileAccess.READ)
+	if f == null:
+		status += " – bin nicht lesbar"
+		return
 	buf = f.get_buffer(f.get_length())
+	status += ", bin %d B" % buf.size()
 	for i in j["textures"].size():
 		texs.append(load("res://daten/tex%d.png" % i))
 	for i in j["materials"].size():
@@ -55,6 +69,7 @@ func laden(eltern: Node, versatz: Vector3) -> void:
 	eltern.add_child(wurzel)
 	for e in j["meshes"]:
 		_mesh_setzen(e)
+	status += " · Tex %d Mat %d Meshes %d" % [texs.size(), mats.size(), j["meshes"].size()]
 
 ## Stil „Modern“: feinere Muster (bauen_texturen.py) mit Normal-Map statt der Live-Muster; Stil „Live“: zurück
 var muster_live := {}

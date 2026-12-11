@@ -993,5 +993,5 @@ func _process(dt: float) -> void:
 		t_info = 0.25
 		var dc := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		var tri := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
-		info.text = "Renderer: " + RenderingServer.get_current_rendering_method() + " · " + RenderingServer.get_video_adapter_name() + "\nMeshes %d · Boden %d" % [szene_obj.alle_mis.size(), szene_obj.boden_mis.size()] + "\n%d FPS  ·  %.1f ms\n%d Draw Calls  ·  %dk Dreiecke\n%d Figuren  (%d Gegner + Held)" % [
+		info.text = "Renderer: " + RenderingServer.get_current_rendering_method() + " · " + RenderingServer.get_video_adapter_name() + "\nMeshes %d · Boden %d\n" % [szene_obj.alle_mis.size(), szene_obj.boden_mis.size()] + szene_obj.status + "\n%d FPS  ·  %.1f ms\n%d Draw Calls  ·  %dk Dreiecke\n%d Figuren  (%d Gegner + Held)" % [
 			Engine.get_frames_per_second(), 1000.0 / maxf(1.0, Engine.get_frames_per_second()), dc, tri / 1000, anz_gegner + 1, anz_gegner]
