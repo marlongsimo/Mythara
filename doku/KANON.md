@@ -745,9 +745,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
   - Die Waldlande werden JETZT neu geordnet: Häuserreihen an Straßen, Marktplatz, Wege gebündelt, einheitlich im Holzstil. Holzvarianten von Rathaus, Kapelle, Bank und Salon baut Figuren.
   - Schutz für Etappe 1: Was bis 12.12., 18:00 nicht grün gemergt ist, wartet bis nach dem 14.12.
 - **Brunnwald** (Nutzer 10.12.): neues Dorf in der Westmark (Waldlande, ca. 6292|6525), 10 Holzhäuser mit Brunnenplatz. Bewohner und ein kleiner Laden folgen nach dem 14.12. (Quests, Figuren).
-- **Grenzberg und Inhalt Schritt für Schritt** (Nutzer 11.12., über Welt):
-  - Zwischen Kahlen Bergen und Blumeninsel kommt ein unpassierbarer Grenzberg mit großer Mauer und verschlossenem Tor, genau auf der Grenze Beige/Grün. Ausgesperrt sind damit Passwacht, Hochpass, Grauhorn und der Heidestreifen.
-  - Die Quests dort werden vorerst herausgenommen: „Wir wollen den Content Schritt für Schritt erweitern.“
-  - Neu gebaut (Welt, noch nicht live): Blumeninsel-Ost mit Landstraße, Dorf Bienenau, Küstendorf Blütenhafen mit Hafen, Kleehof, Lindenhof; dazu in den Kahlen Bergen Steinrast, Firnrast und Westgrat (hinter Sturm und Berg).
-  - **Zeitpunkt** (Nutzer 11.12. an Integration: „Ja okay lass offen“): Das Gebiet bleibt bis zum Etappe-1-Start offen. Der Grenzberg-PR kommt frühestens ab Di 15.12. Vorher regeln: Splitterstein Hochpass, Amulett-Ziel Passwacht, Frostwitwe/Sturmschwinge, Bankkiste/Feuer Passwacht, Jagdarten.
-  - **Korrektur** (Nutzer 11.12.: „Alle quests und Bosse bleiben“): Es wird NICHTS herausgenommen, weder Quests (H1, H2, H4, Einsiedler, h_orte) noch Bosse (Frostwitwe, Sturmschwinge). Der Grenzberg darf nichts davon unerreichbar machen. Welt schlägt dafür eine angepasste Linie bzw. einen Durchgang vor, Freigabe durch den Nutzer.
+- **Grenzberg entfällt** (Nutzer 11.12.: „Wird doch nicht gebaut.“, „Alle quests und Bosse bleiben“): kein Grenzberg, keine Mauer, keine Quest-Rücknahme. Die neuen Dörfer auf der Blumeninsel und in den Kahlen Bergen gelten nur, falls der Nutzer sie freigibt.
