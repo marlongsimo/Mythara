@@ -5060,6 +5060,24 @@
    "art": "Gehöft",
    "x": 7498.0,
    "y": 5739.0
+  },
+  {
+   "name": "Steinrast",
+   "art": "Dorf",
+   "x": 6800.0,
+   "y": 5516.0
+  },
+  {
+   "name": "Firnrast",
+   "art": "Dorf",
+   "x": 6790.0,
+   "y": 5233.0
+  },
+  {
+   "name": "Westgrat",
+   "art": "Dorf",
+   "x": 6515.0,
+   "y": 5377.0
   }
  ]
 }

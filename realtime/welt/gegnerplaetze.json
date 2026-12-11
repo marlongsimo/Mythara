@@ -708,8 +708,8 @@
    "id": "gp_fl_201_155_42",
    "region": "fl_201_155",
    "land": "Die Frostkrone",
-   "x": 6792.5,
-   "y": 5218.5,
+   "x": 6788.5,
+   "y": 5203.5,
    "gegner": [
     "eisgolem"
    ],
@@ -963,8 +963,8 @@
    "id": "gp_fl_201_155_59",
    "region": "fl_201_155",
    "land": "Die Frostkrone",
-   "x": 6772.5,
-   "y": 5252.5,
+   "x": 6780.5,
+   "y": 5260.5,
    "gegner": [
     "frostwolf"
    ],
@@ -978,7 +978,7 @@
    "id": "gp_fl_201_155_60",
    "region": "fl_201_155",
    "land": "Die Frostkrone",
-   "x": 6812.5,
+   "x": 6820.5,
    "y": 5252.5,
    "gegner": [
     "frostwolf"
@@ -1263,8 +1263,8 @@
    "id": "gp_fl_201_155_79",
    "region": "fl_201_155",
    "land": "Die Frostkrone",
-   "x": 6752.5,
-   "y": 5286.5,
+   "x": 6747.5,
+   "y": 5290.5,
    "gegner": [
     "frostwolf"
    ],
@@ -1593,7 +1593,7 @@
    "id": "gp_fl_201_155_101",
    "region": "fl_201_155",
    "land": "Die Frostkrone",
-   "x": 6772.5,
+   "x": 6778.5,
    "y": 5320.5,
    "gegner": [
     "tundraelch"
@@ -1893,7 +1893,7 @@
    "id": "gp_fl_201_155_121",
    "region": "fl_201_155",
    "land": "Die Frostkrone",
-   "x": 6512.5,
+   "x": 6496.5,
    "y": 5354.5,
    "gegner": [
     "tundraelch"
@@ -1983,8 +1983,8 @@
    "id": "gp_fl_201_155_127",
    "region": "fl_201_155",
    "land": "Die Frostkrone",
-   "x": 6752.5,
-   "y": 5354.5,
+   "x": 6747.5,
+   "y": 5358.5,
    "gegner": [
     "drakling"
    ],
@@ -2313,8 +2313,8 @@
    "id": "gp_fl_201_155_149",
    "region": "fl_201_155",
    "land": "Die Frostkrone",
-   "x": 6492.5,
-   "y": 5388.5,
+   "x": 6483.5,
+   "y": 5379.5,
    "gegner": [
     "tundraelch"
    ],
@@ -2328,8 +2328,8 @@
    "id": "gp_fl_201_155_150",
    "region": "fl_201_155",
    "land": "Die Frostkrone",
-   "x": 6532.5,
-   "y": 5388.5,
+   "x": 6545.5,
+   "y": 5396.5,
    "gegner": [
     "tundraelch"
    ],
@@ -2343,8 +2343,8 @@
    "id": "gp_fl_201_155_151",
    "region": "fl_201_155",
    "land": "Die Frostkrone",
-   "x": 6572.5,
-   "y": 5388.5,
+   "x": 6576.5,
+   "y": 5395.5,
    "gegner": [
     "tundraelch"
    ],
@@ -2358,8 +2358,8 @@
    "id": "gp_fl_201_155_152",
    "region": "fl_201_155",
    "land": "Die Frostkrone",
-   "x": 6612.5,
-   "y": 5388.5,
+   "x": 6616.5,
+   "y": 5395.5,
    "gegner": [
     "tundraelch"
    ],
@@ -2373,8 +2373,8 @@
    "id": "gp_fl_201_155_153",
    "region": "fl_201_155",
    "land": "Die Frostkrone",
-   "x": 6652.5,
-   "y": 5388.5,
+   "x": 6656.5,
+   "y": 5395.5,
    "gegner": [
     "tundraelch"
    ],
@@ -2388,8 +2388,8 @@
    "id": "gp_fl_201_155_154",
    "region": "fl_201_155",
    "land": "Die Frostkrone",
-   "x": 6692.5,
-   "y": 5388.5,
+   "x": 6696.5,
+   "y": 5395.5,
    "gegner": [
     "tundraelch"
    ],
@@ -2403,8 +2403,8 @@
    "id": "gp_fl_201_155_155",
    "region": "fl_201_155",
    "land": "Die Frostkrone",
-   "x": 6732.5,
-   "y": 5388.5,
+   "x": 6736.5,
+   "y": 5395.5,
    "gegner": [
     "drakling"
    ],
@@ -2418,7 +2418,7 @@
    "id": "gp_fl_201_155_156",
    "region": "fl_201_155",
    "land": "Die Frostkrone",
-   "x": 6772.5,
+   "x": 6778.5,
    "y": 5388.5,
    "gegner": [
     "tundraelch"
@@ -2868,8 +2868,8 @@
    "id": "gp_fl_201_169_186",
    "region": "fl_201_169",
    "land": "Die Frostkrone",
-   "x": 6752.5,
-   "y": 5422.5,
+   "x": 6747.5,
+   "y": 5426.5,
    "gegner": [
     "tundraelch"
    ],
@@ -3363,7 +3363,7 @@
    "id": "gp_fl_201_169_219",
    "region": "fl_201_169",
    "land": "Die Frostkrone",
-   "x": 6772.5,
+   "x": 6778.5,
    "y": 5456.5,
    "gegner": [
     "tundraelch"
@@ -3843,8 +3843,8 @@
    "id": "gp_fl_201_169_251",
    "region": "fl_201_169",
    "land": "Die Frostkrone",
-   "x": 6752.5,
-   "y": 5490.5,
+   "x": 6747.5,
+   "y": 5494.5,
    "gegner": [
     "tundraelch"
    ],
@@ -3858,8 +3858,8 @@
    "id": "gp_fl_201_169_252",
    "region": "fl_201_169",
    "land": "Die Frostkrone",
-   "x": 6792.5,
-   "y": 5490.5,
+   "x": 6789.5,
+   "y": 5488.5,
    "gegner": [
     "tundraelch"
    ],
@@ -4293,8 +4293,8 @@
    "id": "gp_fl_201_169_281",
    "region": "fl_201_169",
    "land": "Die Frostkrone",
-   "x": 6772.5,
-   "y": 5524.5,
+   "x": 6766.5,
+   "y": 5535.5,
    "gegner": [
     "tundraelch"
    ],
@@ -4308,8 +4308,8 @@
    "id": "gp_fl_201_169_282",
    "region": "fl_201_169",
    "land": "Die Frostkrone",
-   "x": 6812.5,
-   "y": 5524.5,
+   "x": 6817.5,
+   "y": 5542.5,
    "gegner": [
     "tundraelch"
    ],
@@ -4323,8 +4323,8 @@
    "id": "gp_fl_201_169_283",
    "region": "fl_201_169",
    "land": "Die Frostkrone",
-   "x": 6852.5,
-   "y": 5524.5,
+   "x": 6855.5,
+   "y": 5534.5,
    "gegner": [
     "tundraelch"
    ],
@@ -4338,8 +4338,8 @@
    "id": "gp_fl_201_169_284",
    "region": "fl_201_169",
    "land": "Die Frostkrone",
-   "x": 6892.5,
-   "y": 5524.5,
+   "x": 6895.5,
+   "y": 5534.5,
    "gegner": [
     "tundraelch"
    ],
@@ -40248,8 +40248,8 @@
    "id": "gp_fl_201_155_2682",
    "region": "fl_201_155",
    "land": "Die Frostkrone",
-   "x": 6490.5,
-   "y": 5364.5,
+   "x": 6483.5,
+   "y": 5367.5,
    "gegner": [
     "tundraelch"
    ],
@@ -40518,8 +40518,8 @@
    "id": "gp_fl_201_169_2700",
    "region": "fl_201_169",
    "land": "Die Frostkrone",
-   "x": 6909.5,
-   "y": 5509.5,
+   "x": 6906.5,
+   "y": 5504.5,
    "gegner": [
     "tundraelch"
    ],
@@ -64311,6 +64311,24 @@
    "y": 5739.0,
    "r": 18,
    "grund": "Gehöft Lindenhof"
+  },
+  {
+   "x": 6800.0,
+   "y": 5516.0,
+   "r": 28,
+   "grund": "Dorf Steinrast"
+  },
+  {
+   "x": 6790.0,
+   "y": 5233.0,
+   "r": 28,
+   "grund": "Dorf Firnrast"
+  },
+  {
+   "x": 6515.0,
+   "y": 5377.0,
+   "r": 28,
+   "grund": "Dorf Westgrat"
   }
  ]
 }

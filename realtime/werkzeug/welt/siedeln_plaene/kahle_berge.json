@@ -1,0 +1,114 @@
+{
+ "hinweis": "Kahle Berge (Julian 11.12.: „2, 3 mehr Dörfer“): drei Bergdörfer im bisher hauslosen Massiv, verbunden durch einen Passweg vom Pfad am Südostrand. Namen vorläufig.",
+ "strassen": [
+  {
+   "zeichen": "k",
+   "punkte": [
+    [
+     6919,
+     5519
+    ],
+    [
+     6762,
+     5519
+    ],
+    [
+     6762,
+     5236
+    ],
+    [
+     6790,
+     5236
+    ]
+   ]
+  },
+  {
+   "zeichen": "k",
+   "punkte": [
+    [
+     6762,
+     5380
+    ],
+    [
+     6515,
+     5380
+    ]
+   ]
+  }
+ ],
+ "doerfer": [
+  {
+   "name": "Steinrast",
+   "id": "steinrast",
+   "x": 6800,
+   "y": 5516,
+   "reihen": [
+    [
+     "kahl_haus_05",
+     "kahl_taverne_01",
+     "kahl_kate_01"
+    ],
+    [
+     "kahl_schmiede_01",
+     "kahl_haus_06",
+     "kahl_huette_01"
+    ],
+    [
+     "kahl_kate_02",
+     "kahl_scheune_01",
+     "kahl_haus_02"
+    ]
+   ],
+   "extras": []
+  },
+  {
+   "name": "Firnrast",
+   "id": "firnrast",
+   "x": 6790,
+   "y": 5233,
+   "reihen": [
+    [
+     "kahl_haus_03",
+     "kahl_kapelle_01",
+     "kahl_kate_01"
+    ],
+    [
+     "kahl_langhaus_01",
+     "kahl_haus_05",
+     "kahl_huette_01"
+    ],
+    [
+     "kahl_kate_02",
+     "kahl_haus_06",
+     "kahl_schuppen_01"
+    ]
+   ],
+   "extras": []
+  },
+  {
+   "name": "Westgrat",
+   "id": "westgrat",
+   "x": 6515,
+   "y": 5377,
+   "reihen": [
+    [
+     "kahl_haus_02",
+     "kahl_baeckerei_01",
+     "kahl_kate_02"
+    ],
+    [
+     "kahl_kraeuterhaus_01",
+     "kahl_haus_03",
+     "kahl_huette_01"
+    ],
+    [
+     "kahl_kate_01",
+     "kahl_scheune_01",
+     "kahl_haus_06"
+    ]
+   ],
+   "extras": []
+  }
+ ],
+ "hoefe": []
+}
