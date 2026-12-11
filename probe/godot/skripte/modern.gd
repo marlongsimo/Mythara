@@ -5,21 +5,18 @@ extends RefCounted
 const BODEN_SHADER := """
 shader_type spatial;
 render_mode diffuse_lambert, specular_disabled;
-uniform sampler2D boden : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
-uniform sampler2D detail : filter_linear_mipmap, repeat_enable;
+uniform sampler2D boden : source_color, filter_linear, repeat_disable;
+uniform sampler2D detail : filter_linear, repeat_enable;
 uniform vec4 bereich;   // x0, z0, Breite, Höhe (Felder = Meter)
 varying highp vec3 wp;
 varying highp vec2 buv;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; buv = (wp.xz - bereich.xy) / bereich.zw; }
 void fragment() {
-	// Mip-Stufe aus dem Abstand statt aus Bildschirm-Ableitungen: am Handy (halbe Genauigkeit im Pixel-Shader) liefern die Ableitungen sonst Unsinn
-	highp float dist = max(length(VERTEX), 1.0);
-	float lod_b = clamp(log2(dist) - 5.0, 0.0, 4.0);
-	float lod_d = clamp(log2(dist) - 1.9, 0.0, 7.0);
-	vec3 g = textureLod(boden, buv, lod_b).rgb;
+	// Ohne Mip-Stufen (filter_linear): am Handy lieferte jede Mip-Auswahl nur den Mittelwert (einheitliches Dunkelgrün)
+	vec3 g = texture(boden, buv).rgb;
 	highp vec2 p = wp.xz;
-	float d1 = textureLod(detail, p / 2.3, lod_d).r;
-	float d2 = textureLod(detail, p / 9.0 + vec2(0.37, 0.71), max(lod_d - 1.0, 0.0)).r;
+	float d1 = texture(detail, p / 2.3).r;
+	float d2 = texture(detail, p / 9.0 + vec2(0.37, 0.71)).r;
 	ALBEDO = g * (0.82 + 0.36 * d1) * (0.9 + 0.2 * d2);
 	ROUGHNESS = 1.0;
 }
