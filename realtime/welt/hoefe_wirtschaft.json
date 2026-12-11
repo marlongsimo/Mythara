@@ -1,0 +1,533 @@
+{
+ "hinweis": "Hof-Wirtschaft: welches Gehöft Acker (flachs/hanf) oder Kuhgehege hat; erzeugt von werkzeug/welt/hoefe_wirtschaft.py",
+ "hoefe": {
+  "Lichtungshof": {
+   "art": "flachs",
+   "region": "fl_186_211",
+   "x": 6196,
+   "y": 6821,
+   "b": 12,
+   "h": 8
+  },
+  "Unterm Leuchtfeuer": {
+   "art": "hanf",
+   "region": "fl_186_211",
+   "x": 6196,
+   "y": 6928,
+   "b": 12,
+   "h": 8
+  },
+  "Farnhof": {
+   "art": "kuh",
+   "region": "fl_186_225",
+   "x": 6413,
+   "y": 7214,
+   "b": 12,
+   "h": 8
+  },
+  "Distelhof": {
+   "art": "flachs",
+   "region": "fl_201_211",
+   "x": 6566,
+   "y": 6970,
+   "b": 12,
+   "h": 8
+  },
+  "Kalter Hof": {
+   "art": "hanf",
+   "region": "fl_201_211",
+   "x": 6511,
+   "y": 6955,
+   "b": 12,
+   "h": 8
+  },
+  "Mangohof": {
+   "art": "kuh",
+   "region": "fl_201_211",
+   "x": 6475,
+   "y": 7154,
+   "b": 12,
+   "h": 8
+  },
+  "Mooshof": {
+   "art": "flachs",
+   "region": "fl_201_211",
+   "x": 6437,
+   "y": 6937,
+   "b": 12,
+   "h": 8
+  },
+  "Nalus Hof": {
+   "art": "hanf",
+   "region": "fl_201_211",
+   "x": 6517,
+   "y": 6904,
+   "b": 12,
+   "h": 8
+  },
+  "Osterhof": {
+   "art": "kuh",
+   "region": "fl_201_211",
+   "x": 6563,
+   "y": 7094,
+   "b": 12,
+   "h": 8
+  },
+  "Krötenhof": {
+   "art": "flachs",
+   "region": "fl_201_225",
+   "x": 6498,
+   "y": 7217,
+   "b": 12,
+   "h": 8
+  },
+  "Lios Hof": {
+   "art": "hanf",
+   "region": "fl_201_225",
+   "x": 6524,
+   "y": 7333,
+   "b": 12,
+   "h": 8
+  },
+  "Ruas Hof": {
+   "art": "kuh",
+   "region": "fl_201_225",
+   "x": 6459,
+   "y": 7417,
+   "b": 12,
+   "h": 8
+  },
+  "Hopfenhof": {
+   "art": "flachs",
+   "region": "aschenwerth",
+   "x": 6185,
+   "y": 6611,
+   "b": 12,
+   "h": 8
+  },
+  "Furthof": {
+   "art": "hanf",
+   "region": "graufurt",
+   "x": 6668,
+   "y": 6682,
+   "b": 12,
+   "h": 8
+  },
+  "Holunderhof": {
+   "art": "kuh",
+   "region": "graufurt",
+   "x": 6748,
+   "y": 6529,
+   "b": 12,
+   "h": 8
+  },
+  "Hinter den Birken": {
+   "art": "flachs",
+   "region": "nordwald",
+   "x": 6276,
+   "y": 6347,
+   "b": 12,
+   "h": 8
+  },
+  "Bernds Hof": {
+   "art": "hanf",
+   "region": "osthang",
+   "x": 6637,
+   "y": 6422,
+   "b": 12,
+   "h": 8
+  },
+  "Eschenhof": {
+   "art": "kuh",
+   "region": "osthang",
+   "x": 6608,
+   "y": 6709,
+   "b": 12,
+   "h": 8
+  },
+  "Hof am Rotbach": {
+   "art": "flachs",
+   "region": "osthang",
+   "x": 6611,
+   "y": 6637,
+   "b": 12,
+   "h": 8
+  },
+  "Hungerhof": {
+   "art": "hanf",
+   "region": "osthang",
+   "x": 6633,
+   "y": 6478,
+   "b": 12,
+   "h": 8
+  },
+  "Hof am Dorfteich": {
+   "art": "kuh",
+   "region": "waldweg",
+   "x": 6353,
+   "y": 6572,
+   "b": 12,
+   "h": 8
+  },
+  "Hohe Heide": {
+   "art": "flachs",
+   "region": "westried",
+   "x": 6223,
+   "y": 6477,
+   "b": 12,
+   "h": 8
+  },
+  "Lerchenhof": {
+   "art": "hanf",
+   "region": "westried",
+   "x": 6254,
+   "y": 6562,
+   "b": 12,
+   "h": 8
+  },
+  "Riedhof": {
+   "art": "kuh",
+   "region": "westried",
+   "x": 6219,
+   "y": 6411,
+   "b": 12,
+   "h": 8
+  },
+  "Letzter Hof": {
+   "art": "flachs",
+   "region": "fl_216_211",
+   "x": 7037,
+   "y": 6987,
+   "b": 12,
+   "h": 8
+  },
+  "Wüster Hof": {
+   "art": "hanf",
+   "region": "fl_216_211",
+   "x": 7139,
+   "y": 7032,
+   "b": 12,
+   "h": 8
+  },
+  "Echsenhof": {
+   "art": "kuh",
+   "region": "fl_231_198",
+   "x": 7480,
+   "y": 6511,
+   "b": 12,
+   "h": 8
+  },
+  "Sandhof": {
+   "art": "flachs",
+   "region": "fl_216_211",
+   "x": 7353,
+   "y": 6921,
+   "b": 12,
+   "h": 8
+  },
+  "Seehof": {
+   "art": "hanf",
+   "region": "fl_216_198",
+   "x": 7096,
+   "y": 6567,
+   "b": 12,
+   "h": 8
+  },
+  "Hof am Kreuzbach": {
+   "art": "kuh",
+   "region": "fl_186_183",
+   "x": 6291,
+   "y": 6304,
+   "b": 12,
+   "h": 8
+  },
+  "Krüppelhof": {
+   "art": "flachs",
+   "region": "fl_186_183",
+   "x": 6332,
+   "y": 6163,
+   "b": 12,
+   "h": 8
+  },
+  "Pfeifenhof": {
+   "art": "hanf",
+   "region": "fl_186_183",
+   "x": 6204,
+   "y": 6214,
+   "b": 12,
+   "h": 8
+  },
+  "Volkers Hof": {
+   "art": "kuh",
+   "region": "fl_186_183",
+   "x": 6368,
+   "y": 6292,
+   "b": 12,
+   "h": 8
+  },
+  "Rabenhof": {
+   "art": "flachs",
+   "region": "fl_201_169",
+   "x": 6543,
+   "y": 5815,
+   "b": 12,
+   "h": 8
+  },
+  "Über der Klamm": {
+   "art": "hanf",
+   "region": "fl_201_169",
+   "x": 6879,
+   "y": 5812,
+   "b": 12,
+   "h": 8
+  },
+  "Brynjas Hof": {
+   "art": "kuh",
+   "region": "fl_201_183",
+   "x": 6770,
+   "y": 6160,
+   "b": 12,
+   "h": 8
+  },
+  "Hof am Hasenbach": {
+   "art": "flachs",
+   "region": "fl_201_183",
+   "x": 6612,
+   "y": 6064,
+   "b": 12,
+   "h": 8
+  },
+  "Hof am Mühlbach": {
+   "art": "kuh",
+   "region": "fl_201_183",
+   "x": 6726,
+   "y": 6175,
+   "b": 12,
+   "h": 8
+  },
+  "Hof am Schwarzwasser": {
+   "art": "kuh",
+   "region": "fl_201_183",
+   "x": 6674,
+   "y": 5913,
+   "b": 12,
+   "h": 8
+  },
+  "Hof am Weidengraben": {
+   "art": "flachs",
+   "region": "fl_201_183",
+   "x": 6496,
+   "y": 5990,
+   "b": 12,
+   "h": 8
+  },
+  "Kranichhof": {
+   "art": "hanf",
+   "region": "fl_201_183",
+   "x": 6557,
+   "y": 5953,
+   "b": 12,
+   "h": 8
+  },
+  "Wiebkes Hof": {
+   "art": "kuh",
+   "region": "fl_201_183",
+   "x": 6695,
+   "y": 6054,
+   "b": 12,
+   "h": 8
+  },
+  "Waldrandhof": {
+   "art": "kuh",
+   "region": "fl_201_183",
+   "x": 6475,
+   "y": 6270,
+   "b": 12,
+   "h": 8
+  },
+  "Erikahof": {
+   "art": "hanf",
+   "region": "fl_186_169",
+   "x": 6173,
+   "y": 5754,
+   "b": 12,
+   "h": 8
+  },
+  "Schwarzhof": {
+   "art": "kuh",
+   "region": "fl_186_169",
+   "x": 6379,
+   "y": 5784,
+   "b": 12,
+   "h": 8
+  },
+  "Am Kahlen Berg": {
+   "art": "flachs",
+   "region": "fl_201_169",
+   "x": 6616,
+   "y": 5815,
+   "b": 12,
+   "h": 8
+  },
+  "Brandhof": {
+   "art": "hanf",
+   "region": "fl_201_169",
+   "x": 6475,
+   "y": 5702,
+   "b": 12,
+   "h": 8
+  },
+  "Heidehof": {
+   "art": "kuh",
+   "region": "fl_201_183",
+   "x": 6751,
+   "y": 5883,
+   "b": 12,
+   "h": 8
+  },
+  "Adlerhof": {
+   "art": "flachs",
+   "region": "fl_216_169",
+   "x": 7131,
+   "y": 5755,
+   "b": 12,
+   "h": 8
+  },
+  "Gamshof": {
+   "art": "hanf",
+   "region": "fl_216_169",
+   "x": 7295,
+   "y": 5749,
+   "b": 12,
+   "h": 8
+  },
+  "Gorms Hof": {
+   "art": "kuh",
+   "region": "fl_216_169",
+   "x": 6987,
+   "y": 5676,
+   "b": 12,
+   "h": 8
+  },
+  "Hirschhof": {
+   "art": "flachs",
+   "region": "fl_216_169",
+   "x": 7180,
+   "y": 5719,
+   "b": 12,
+   "h": 8
+  },
+  "Hof am Gletscherbach": {
+   "art": "hanf",
+   "region": "fl_216_169",
+   "x": 7300,
+   "y": 5412,
+   "b": 12,
+   "h": 8
+  },
+  "Silberhof": {
+   "art": "kuh",
+   "region": "fl_216_169",
+   "x": 7239,
+   "y": 5674,
+   "b": 12,
+   "h": 8
+  },
+  "Sturmhof": {
+   "art": "flachs",
+   "region": "fl_216_169",
+   "x": 7019,
+   "y": 5812,
+   "b": 12,
+   "h": 8
+  },
+  "Wolkenhof": {
+   "art": "hanf",
+   "region": "fl_216_169",
+   "x": 7248,
+   "y": 5469,
+   "b": 12,
+   "h": 8
+  },
+  "Einars Hof": {
+   "art": "kuh",
+   "region": "fl_216_183",
+   "x": 7116,
+   "y": 5992,
+   "b": 12,
+   "h": 8
+  },
+  "Hohe Alm": {
+   "art": "flachs",
+   "region": "fl_216_183",
+   "x": 7184,
+   "y": 5985,
+   "b": 12,
+   "h": 8
+  },
+  "Toves Hof": {
+   "art": "hanf",
+   "region": "fl_216_183",
+   "x": 7115,
+   "y": 5874,
+   "b": 12,
+   "h": 8
+  },
+  "Kleehof": {
+   "art": "kuh",
+   "region": "fl_216_169",
+   "x": 7330,
+   "y": 5809,
+   "b": 12,
+   "h": 8
+  },
+  "Lindenhof": {
+   "art": "flachs",
+   "region": "fl_231_169",
+   "x": 7500,
+   "y": 5725,
+   "b": 12,
+   "h": 8
+  },
+  "Hof am Lehmgraben": {
+   "art": "hanf",
+   "region": "fl_201_225",
+   "x": 6657,
+   "y": 7348,
+   "b": 12,
+   "h": 8
+  },
+  "Hirsehof": {
+   "art": "kuh",
+   "region": "fl_231_225",
+   "x": 7568,
+   "y": 7567,
+   "b": 12,
+   "h": 8
+  },
+  "Tonhof": {
+   "art": "flachs",
+   "region": "fl_201_225",
+   "x": 6869,
+   "y": 7491,
+   "b": 12,
+   "h": 8
+  },
+  "Dürrhof": {
+   "art": "hanf",
+   "region": "fl_216_225",
+   "x": 7091,
+   "y": 7234,
+   "b": 12,
+   "h": 8
+  },
+  "Windhof": {
+   "art": "kuh",
+   "region": "fl_216_225",
+   "x": 7335,
+   "y": 7526,
+   "b": 12,
+   "h": 8
+  }
+ }
+}

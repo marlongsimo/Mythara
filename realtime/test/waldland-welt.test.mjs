@@ -65,7 +65,7 @@ async function sammeln(s, art, id, x, y, g, n, ms = 120000) { await stelle(s, x 
 async function herstellen(s, x, y, rezept, menge = 1) { if (x !== null) await stelle(s, x + 1.2, y); s.handwerk = []; sende(s, { t: "handwerk", tat: "start", rezept, menge });
   const a = (await warte(s, (m) => m.t === "handwerk" && (m.tat === "nein" || m.tat === "start"))) || {}; if (a.tat !== "start") return a.text || "?";
   await (s.handwerk.find((m) => m.tat === "stop") || warte(s, (m) => m.t === "handwerk" && m.tat === "stop", 30000)); await schlaf(300); return "ok"; }
-const WERKBANK = [6530.5, 6426.5], ESSE = [6467.4, 6427.8], AMBOSS = [6470.4, 6427.6], GESA = [6445.2, 6458.6], ANSELM = [6457.5, 6423.6], ULF = [6360.5, 6428.5], TILL = [6564.5, 6425.5], GRETE = [6454.5, 6451.8];
+const WERKBANK = [6530.5, 6426.5], ESSE = [6474.4, 6426.8], AMBOSS = [6477.4, 6426.6], GESA = [6445.2, 6458.6], ANSELM = [6456.5, 6421.6], ULF = [6360.5, 6428.5], TILL = [6564.5, 6425.5], GRETE = [6439.5, 6450.8];
 try {
   const anna = await spieler(TA), ben = await spieler(TB), dora = await spieler(TD);
   await warte(anna, (m) => m.t === "inventar"); await warte(dora, (m) => m.t === "inventar"); await schlaf(400);
@@ -127,10 +127,10 @@ try {
   sende(dora, { t: "beten" }); await schlaf(500); check(dora.chat.some((x) => /verschlossen/.test(x)), "Kapelle vor dem Abschluss: verschlossen");
   await rede(dora, "anselm"); d = await sag(dora, "anselm", "abschluss"); await schlaf(600);
   const abA2 = ABSCHLUSS.find((a) => a.p_quest === QUEST_A2.id); check(dora.b[QUEST_A2.id] === "fertig" && abA2 && abA2.p_xp.staerke === 300 && abA2.p_xp.defense === 300 && abA2.p_xp.lp === 200 && anzahl(dora, "splitter") === 60, "A2 fertig: 300 Stärke, 300 Defense, 200 LP-XP, 60 Splitter");
-  await stelle(dora, 6457, 6423.5); const n0 = dora.chat.length; sende(dora, { t: "beten" }); await schlaf(600);
+  await stelle(dora, 6456, 6421.5); const n0 = dora.chat.length; sende(dora, { t: "beten" }); await schlaf(600);
   check(dora.chat.slice(n0).some((x) => /Wunden schließen/.test(x)) && HELD[D].lp_stand === null, "Beten in der Kapelle heilt (LP voll)");
   HELD[D].lp_stand = null; sende(dora, { t: "beten" }); await schlaf(500); check(dora.chat.slice(n0).some((x) => /eben erst gebetet/.test(x)), "Zweites Beten binnen 10 Minuten: abgelehnt (Server)");
-  sende(anna, { t: "beten" }); await schlaf(300); await stelle(anna, 6457, 6423.5); const n1 = anna.chat.length; sende(anna, { t: "beten" }); await schlaf(500); check(anna.chat.slice(n1).some((x) => /verschlossen/.test(x)), "Anna ohne A2: Kapelle verschlossen");
+  sende(anna, { t: "beten" }); await schlaf(300); await stelle(anna, 6456, 6421.5); const n1 = anna.chat.length; sende(anna, { t: "beten" }); await schlaf(500); check(anna.chat.slice(n1).some((x) => /verschlossen/.test(x)), "Anna ohne A2: Kapelle verschlossen");
 
   console.log("A3 „Die Mühle steht still“");
   await stelle(anna, ...GRETE); sende(anna, { t: "kaufen", laden: "baeckerei", g: "brot" }); await schlaf(500); check(anna.chat.some((x) => /Bäckerei hat geschlossen/.test(x)) && anzahl(anna, "brot") === 0, "Bäckerei ohne A3: geschlossen");

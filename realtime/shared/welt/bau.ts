@@ -36,14 +36,19 @@ export function sperrFelder(p: Platzierung, def: ObjektDef | undefined): number[
   if (k.art === "gebaeude") { const f = gebaeudeFelder(p, k); if (!d) return f; /* #148: die Felder des ungedrehten Gebäudes um den Fußpunkt drehen (Feldmitten) */
     const da = new Set<string>(); for (const [i, j] of f) { const [cx, cy] = drehe(i + 0.5 - p.x, j + 0.5 - p.y, d); da.add(Math.floor(p.x + cx) + "," + Math.floor(p.y + cy)); }
     return [...da].map((x) => x.split(",").map(Number)); }
-  const s = p.s ?? 1, sp = p.spiegeln ? -1 : 1, [x0, y0, x1, y1] = rahmen(k), aus: number[][] = [];
+  const s = p.s ?? 1, sp = p.spiegeln ? -1 : 1, [x0, y0, x1, y1] = rahmen(k), aus: number[][] = [], teil: number[][] = [];
   /* örtlich (spiegeln, Maßstab) → gedreht → Welt; Messpunkte rückwärts: Welt → zurückgedreht → örtlich */
   const ecken = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => drehe(x * s * sp, y * s, d));
   const ax = p.x + Math.min(...ecken.map((e) => e[0])), bx = p.x + Math.max(...ecken.map((e) => e[0])), ay = p.y + Math.min(...ecken.map((e) => e[1])), by = p.y + Math.max(...ecken.map((e) => e[1]));
   for (let j = Math.floor(ay); j <= Math.floor(by); j++) for (let i = Math.floor(ax); i <= Math.floor(bx); i++) {
     let n = 0; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) { const [ux, uy] = drehe(i + (a + 0.5) / 3 - p.x, j + (b + 0.5) / 3 - p.y, 360 - d); if (trifft(k, ux / (s * sp), uy / s)) n++; }
-    if (n >= 4) aus.push([i, j]);
+    if (n >= 4) aus.push([i, j]); else if (n) teil.push([i, j, n]);
   }
+  /* Hotfix 11.12.: dünne Wände (Palisaden 0,8 Felder) auf einer Feldgrenze trafen keine Zeile mit 4 von 9 Punkten – die Mauer hatte Lücken.
+     Längs der langen Seite bekommt jede Spalte (bzw. Zeile) ohne gesperrtes Feld das Feld mit den meisten Treffern (ab 3), bei Gleichstand das an der Mittellinie. */
+  if (k.art !== "kreis" && teil.length) { const quer = bx - ax >= by - ay, mitte = Math.floor(quer ? (ay + by) / 2 : (ax + bx) / 2);
+    const linien = new Map<number, number[]>(); for (const t of teil) { const l = quer ? t[0] : t[1], q = quer ? t[1] : t[0], alt = linien.get(l); if (t[2] >= 3 && (!alt || t[2] > alt[1] || (t[2] === alt[1] && q === mitte))) linien.set(l, [q, t[2]]); }
+    for (const [l, [q]] of linien) if (!aus.some((a) => (quer ? a[0] : a[1]) === l)) aus.push(quer ? [l, q] : [q, l]); }
   if (k.art === "kreis") { const [cx, cy] = drehe((k.dx || 0) * s * sp, (k.dy || 0) * s, d), i = Math.floor(p.x + cx), j = Math.floor(p.y + cy); if (!aus.some((f) => f[0] === i && f[1] === j)) aus.push([i, j]); }
   return aus;
 }

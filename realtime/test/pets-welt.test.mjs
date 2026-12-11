@@ -59,7 +59,7 @@ try {
   sende(anna, { t: "pet", tat: "rufen", id: "nagbert" }); await schlaf(400); check(!anna.inv.petAktiv && anna.chat.some((t) => /noch nicht gefunden/.test(t)), "ein fremdes Pet (Nagbert) lässt sich nicht rufen");
   sende(anna, { t: "pet", tat: "rufen", id: "steinbert" }); await schlaf(400); check(anna.inv.petAktiv === "steinbert", "gerufen: Steinbert folgt wieder");
   /* Bank: legt man den Begleiter in die Bank, geht er mit; aus der Bank heraus folgt er nicht */
-  sende(anna, { t: "ort", ort: "waldmark" }); await schlaf(200); sende(anna, { t: "pos", x: 0, y: 0, wx: 6476.6, wy: 6429.6 }); await schlaf(300);
+  sende(anna, { t: "ort", ort: "waldmark" }); await schlaf(200); sende(anna, { t: "pos", x: 0, y: 0, wx: 6457.6, wy: 6427.6 }); await schlaf(300);
   sende(anna, { t: "bank", tat: "ein", g: "pet_steinbert", menge: 1 }); await schlaf(600);
   check(anzahl(anna, "pet_steinbert") === 0 && (anna.inv.bank || []).some(([g, n]) => g === "pet_steinbert" && n === 1) && !anna.inv.petAktiv, "in die Bank gelegt: dort liegt er, er folgt nicht mehr");
   sende(anna, { t: "pet", tat: "rufen", id: "steinbert" }); await schlaf(400); check(!anna.inv.petAktiv && anna.chat.some((t) => /in deinem Rucksack sein/.test(t)), "aus der Bank heraus lässt er sich nicht rufen");
