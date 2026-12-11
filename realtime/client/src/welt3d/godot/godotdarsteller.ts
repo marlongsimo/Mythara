@@ -60,7 +60,8 @@ export class GodotDarsteller implements Darsteller {
   /* ── Welt und Kamera ── */
   async start(behaelter: HTMLElement, x: number, y: number): Promise<void> { behaelter.appendChild(this.schilder); this.befehl({ t: "start", x, y }); }
   springen(x: number, y: number): void { this.befehl({ t: "springen", x, y }); }
-  mitte(x: number, y: number): void { this.befehl({ t: "mitte", x, y }); }
+  private mitteZuletzt = "";
+  mitte(x: number, y: number): void { const k = x.toFixed(2) + "," + y.toFixed(2); if (k === this.mitteZuletzt) return; this.mitteZuletzt = k; this.befehl({ t: "mitte", x, y }); } /* nur bei Änderung: die Logik ruft es jedes Bild */
   hoehe(x: number, y: number): number { return this.hoeheQuelle ? this.hoeheQuelle(x, y) : 0; }
   stimmung(ebene: string): void { this.befehl({ t: "stimmung", e: ebene }); }
   ausbauNeu(): void { this.befehl({ t: "ausbau" }); }
@@ -121,7 +122,8 @@ class GodotFigur implements Figur {
   stelle(x: number, _y: number, z: number): void { if (x === this.x && z === this.y) return; this.x = x; this.y = z; this.b("fs", { x, y: z }); }
   blick(wx: number, wz: number): void { if (Math.hypot(wx, wz) < 1e-3) return; const w = Math.atan2(wz, wx); if (Math.abs(w - this.blickWinkel) < 1e-3) return; this.blickWinkel = w; this.b("fb", { wx, wz }); }
   richten(wx: number, wz: number): void { this.blick(wx, wz); this.tat("richten"); }
-  setze(z: Zustand): void { this.b("fz", { z }); }
+  private zustand: Zustand | "" = ""; private sicht: boolean | null = null; /* Befehle nur bei Änderung: die Logik ruft setze/sichtbar für alle Figuren in jedem Bild (230 Figuren × 60 Bilder) */
+  setze(z: Zustand): void { if (z === this.zustand) return; this.zustand = z; this.b("fz", { z }); }
   angriff(): void { this.tat("angriff"); }
   bewegungEinmal(name: string, vorlauf?: number): void { this.tat("einmal", { name, vorlauf: vorlauf ?? 0 }); }
   spezialBewegung(name: string): boolean { this.tat("spezial", { name }); return true; }
@@ -135,7 +137,7 @@ class GodotFigur implements Figur {
   sterben(): number { this.tat("sterben"); return this.d.clipDauer(this.id, "tod", 1500); }
   teleport(): number { this.tat("teleport"); return 1400; }
   ankunft(): void { this.tat("ankunft"); }
-  sichtbar(an: boolean): void { this.b("fsicht", { an }); }
+  sichtbar(an: boolean): void { if (an === this.sicht) return; this.sicht = an; this.b("fsicht", { an }); }
   readonly werkzeug = true;
   ausruesten(teile: string[]): void { this.tat("ausruesten", { teile }); }
   stil(nr: number): void { this.tat("stil", { nr }); }
