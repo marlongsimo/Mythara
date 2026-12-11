@@ -29,6 +29,14 @@ var mess_ergebnis: Array[String] = []
 var falsch := 0
 var welt_tipps := 0
 var druck := {}                   # index -> {pos, t, bewegt}
+var schilder_n := 0               # Schilder-Test: so viele Figuren-Stellen je Bild an die Seite (0 = aus)
+var schild_punkte: Array[Vector3] = []
+var schild_lag: Array[float] = []
+var schild_godot_ms: Array[float] = []
+var punkte_ctl: Control           # rote Godot-Punkte an denselben Stellen (Vergleich: hinkt das HTML hinterher?)
+var punkte_pos := PackedVector2Array()
+var drehen := false
+var schild_seite_ms := 0.0
 
 func _ready() -> void:
 	welt = load("res://main.tscn").instantiate()
@@ -53,6 +61,16 @@ func _ready() -> void:
 	if not ok:
 		hinweis.text = "WebView: " + ZIP + " fehlt (bauen_web.mjs)"
 	_karte_bauen()
+	punkte_ctl = Control.new()
+	punkte_ctl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	punkte_ctl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	punkte_ctl.draw.connect(func():
+		for p in punkte_pos:
+			punkte_ctl.draw_circle(p, 3.0, Color(1, 0.1, 0.1)))
+	var pl := CanvasLayer.new()
+	pl.layer = 115
+	pl.add_child(punkte_ctl)
+	add_child(pl)
 
 ## Godot-HUD der Probe ausblenden: die Oberfläche kommt aus der WebView
 func _godot_hud_aus() -> void:
@@ -73,6 +91,10 @@ func _process(dt: float) -> void:
 		_kamera_senden()
 	if karte_an:
 		_karte_schritt(t)
+	if schilder_n > 0:
+		_schilder_senden()
+	if drehen and "yaw" in welt:
+		welt.set("yaw", float(welt.get("yaw")) + dt * 0.6)   # Kamera dreht gleichmäßig (Nachhinken sichtbar machen)
 	if t - werte_zeit > 1.0:
 		werte_zeit = t
 		_werte_senden()
@@ -96,6 +118,16 @@ func _nachricht(text: String) -> void:
 			kamera_an = not kamera_an
 		"karte_umschalten":
 			karte_an = not karte_an
+		"schilder_umschalten":
+			var stufen := [0, 50, 100, 200]
+			_schilder_an(stufen[(stufen.find(schilder_n) + 1) % stufen.size()])
+		"schild_frame":
+			# Frames zwischen „Godot hat gezeichnet/gesendet“ und „Seite hat gesetzt“ (gemeldet im nächsten Seitenbild; Rückweg abgezogen)
+			var rueck := (_median(rtt) / 2.0) / (1000.0 / maxf(1.0, Engine.get_frames_per_second()))
+			schild_lag.append(maxf(0.0, Engine.get_process_frames() - int(m["f"]) - rueck))
+			if schild_lag.size() > 120:
+				schild_lag.pop_front()
+			schild_seite_ms = float(m.get("ms", 0.0))
 		"falsch", "falsch_web":
 			falsch += 1
 		"gehe":
@@ -116,8 +148,62 @@ func _werte_senden() -> void:
 		"kamera_ms": snappedf(_mittel(kamera_ms), 0.01), "karte_ms": snappedf(_mittel(karte_ms), 0.1),
 		"treffer": web.treffer(), "flaechen": web.flaechen_anzahl(), "falsch": falsch, "welt_tipps": welt_tipps,
 		"messlauf": messlauf,
+		"schilder": schilder_n, "schild_lag": snappedf(_median(schild_lag), 0.1), "schild_godot_ms": snappedf(_mittel(schild_godot_ms), 0.01),
 	}
 	web.js("__bruecke.werte(%s)" % JSON.stringify(w))
+
+func _median(a: Array[float]) -> float:
+	if a.is_empty():
+		return 0.0
+	var s := a.duplicate()
+	s.sort()
+	return s[s.size() / 2]
+
+## Schilder-Test: n feste Weltpunkte um die Bildmitte (Höhe über Boden wie ein Lebensbalken)
+func _schilder_an(n: int) -> void:
+	schilder_n = n
+	drehen = n > 0
+	schild_punkte.clear()
+	schild_lag.clear()
+	punkte_pos = PackedVector2Array()
+	if n == 0:
+		web.js("__bruecke.schilder(-1,[])")
+		punkte_ctl.queue_redraw()
+		return
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var abstand: float = float(welt.get("dist")) if "dist" in welt else 26.0
+	var mitte := cam.project_position(get_viewport().get_visible_rect().size / 2.0, abstand)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for i in n:
+		var w := rng.randf() * TAU
+		var r := sqrt(rng.randf()) * 16.0
+		schild_punkte.append(mitte + Vector3(cos(w) * r, 1.9, sin(w) * r))
+
+func _schilder_senden() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var t0 := Time.get_ticks_usec()
+	var z := PackedStringArray()
+	punkte_pos.resize(schild_punkte.size())
+	for i in schild_punkte.size():
+		var p := schild_punkte[i]
+		if cam.is_position_behind(p):
+			z.append("-1"); z.append("-1")
+			punkte_pos[i] = Vector2(-99, -99)
+			continue
+		var v := cam.unproject_position(p)
+		punkte_pos[i] = v
+		var c := _css(v)
+		z.append(str(snappedf(c.x, 0.1))); z.append(str(snappedf(c.y, 0.1)))
+	web.js("__bruecke.schilder(%d,[%s])" % [Engine.get_process_frames(), ",".join(z)])
+	punkte_ctl.queue_redraw()
+	schild_godot_ms.append((Time.get_ticks_usec() - t0) / 1000.0)
+	if schild_godot_ms.size() > 120:
+		schild_godot_ms.pop_front()
 
 func _mittel(a: Array[float]) -> float:
 	if a.is_empty():
@@ -230,7 +316,7 @@ func _messlauf_schritt(dt: float) -> void:
 		mess_fps.append(1.0 / maxf(dt, 0.0001))
 	if mess_zeit < 6.0:
 		return
-	var namen := ["ohne WebView", "WebView ruhig", "+Kamera 60 Hz", "+Minikarte 1,2 s"]
+	var namen := ["ohne WebView", "WebView ruhig", "+Kamera 60 Hz", "+Minikarte 1,2 s", "+200 Schilder, Drehen"]
 	var f := _mittel(mess_fps)
 	mess_ergebnis.append("%s %.1f FPS" % [namen[mess_phase], f])
 	if mess_phase == 0:
@@ -240,13 +326,17 @@ func _messlauf_schritt(dt: float) -> void:
 		kamera_an = true
 	elif mess_phase == 2:
 		karte_an = true
+	elif mess_phase == 3:
+		_schilder_an(200)
 	mess_phase += 1
 	mess_zeit = 0.0
 	mess_fps.clear()
 	messlauf = " · ".join(mess_ergebnis)
-	if mess_phase > 3:
+	if mess_phase > 4:
 		mess_phase = -1
 		kamera_an = false
 		karte_an = false
+		messlauf += " · Nachhinken %.1f Frames, Seite %.2f ms/Bild" % [_median(schild_lag), schild_seite_ms]
+		_schilder_an(0)
 		messlauf += " · Speicher %.0f MB" % web.app_speicher_mb()
 		print("MESSLAUF ", messlauf)

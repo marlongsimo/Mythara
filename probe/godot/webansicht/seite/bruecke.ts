@@ -52,7 +52,11 @@ export function flaechenMelden(sofort = false): void {
 let nach = 0;
 /** Beobachten: jede Änderung am DOM (Fenster auf/zu, Chat klappt ein …), Größe, Übergänge – gebündelt auf höchstens alle 60 ms */
 export function flaechenBeobachten(): void {
-  new MutationObserver(() => flaechenMelden()).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "hidden", "style", "open"] });
+  /* Schilder über Figuren (.ez-ebene3d) ändern sich jedes Bild und nehmen keine Berührung an: auslassen */
+  const nurSchilder = (r: MutationRecord) => { const t = r.target as Node, e = t.nodeType === 1 ? (t as Element) : t.parentElement; return Boolean(e && e.closest(".ez-ebene3d")); };
+  /* reine Textwechsel (Chatzeile, Zahlen, Messfeld) ändern keine Fläche */
+  const nurText = (r: MutationRecord) => r.type === "childList" && [...r.addedNodes, ...r.removedNodes].every((n) => n.nodeType === 3);
+  new MutationObserver((l) => { if (!l.every((r) => nurSchilder(r) || nurText(r))) flaechenMelden(); }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "hidden", "style", "open"] });
   for (const ev of ["resize", "transitionend", "animationend", "orientationchange"]) addEventListener(ev, () => flaechenMelden(), true);
   flaechenMelden(true);
 }

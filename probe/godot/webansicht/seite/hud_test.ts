@@ -51,7 +51,7 @@ feld.style.cssText = "position:fixed;left:calc(env(safe-area-inset-left) + 8px);
 document.body.appendChild(feld);
 const knopf = (text: string, f: () => void) => { const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.style.cssText = "margin:4px 4px 0 0;font:11px Inter,sans-serif;padding:3px 6px"; b.onclick = (e) => { e.stopPropagation(); f(); }; return b; };
 const leiste = document.createElement("div");
-leiste.append(knopf("Messlauf", () => senden({ art: "messlauf" })), knopf("Ping ×50", () => pingReihe(50)), knopf("Kamera 60 Hz", () => senden({ art: "kamera_umschalten" })), knopf("Karte", () => senden({ art: "karte_umschalten" })));
+leiste.append(knopf("Messlauf", () => senden({ art: "messlauf" })), knopf("Ping ×50", () => pingReihe(50)), knopf("Kamera 60 Hz", () => senden({ art: "kamera_umschalten" })), knopf("Karte", () => senden({ art: "karte_umschalten" })), knopf("Schilder 50/100/200", () => senden({ art: "schilder_umschalten" })));
 const text = document.createElement("div"); feld.append(text, leiste);
 
 /* ───────── Brücke: Godot → Seite ───────── */
@@ -76,12 +76,27 @@ const B = {
     const gehen = { text: "Hierhin gehen", sym: "👣", tat: () => senden({ art: "gehe", x, y }) };
     aktionsMenue(x, y, art === "boden" ? [{ kopf: "", aktionen: [gehen] }] : [{ kopf: name, farbe: art === "gegner" ? FARBE.gegner : FARBE.figur, aktionen: [{ text: art === "gegner" ? "Angreifen" : "Sprechen", sym: art === "gegner" ? "⚔️" : "💬", tat: () => { tatZeigen(`${art === "gegner" ? "Angriff" : "Sprechen"}: ${name}`); senden({ art: "tat", was: art, name }); } }] }, { kopf: "", aktionen: [gehen] }]);
     flaechenMelden(true); },
+  /** Schilder über Figuren: Godot schickt je Bild die Bildschirmstellen (CSS-Pixel, -1 = hinter der Kamera) von n Figuren.
+   *  Gesetzt werden die ORIGINAL-Elemente (.ez-balken3d, .ez-splat in .ez-ebene3d) genau wie schildAn() in welt3d/mitspieler.ts. */
+  schilder(f: number, z: number[]) { const t0 = performance.now(), n = z.length / 2; schildEbene();
+    while (schildEls.length < n) { const i = schildEls.length, el = document.createElement("div");
+      if (i % 4 === 3) { el.className = "ez-splat " + (i % 8 === 3 ? "rot" : "blau"); el.innerHTML = `<b>${(i * 7) % 23}</b>`; }
+      else { el.className = "ez-balken3d" + (i % 3 ? " feind" : ""); el.innerHTML = `<i style="width:${30 + (i * 13) % 70}%"></i>`; }
+      ebene!.appendChild(el); schildEls.push(el); }
+    for (let i = 0; i < schildEls.length; i++) { const el = schildEls[i]; if (i >= n || z[2 * i] < 0) { if (!el.hidden) el.hidden = true; continue; }
+      if (el.hidden) el.hidden = false; el.style.transform = `translate(${Math.round(z[2 * i])}px, ${Math.round(z[2 * i + 1])}px) translate(-50%, -100%)`; }
+    schildMs.push(performance.now() - t0); if (schildMs.length > 120) schildMs.shift(); schildFrame = f; },
   /** Minikarte: Bild von oben aus Godot (data-URL) in die runde Karte */
   karte(url: string) { const r = document.querySelector("#ez-kartenrahmen .rund, #ez-kartenrahmen") as HTMLElement | null; if (!r) return;
     let img = r.querySelector("img.gw-karte") as HTMLImageElement | null; if (!img) { img = document.createElement("img"); img.className = "gw-karte"; img.style.cssText = "position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;pointer-events:none;z-index:0"; r.insertBefore(img, r.firstChild); }
     img.src = url; },
 };
 (window as unknown as { __bruecke: typeof B }).__bruecke = B;
+let ebene: HTMLElement | null = null, schildFrame = -1, schildGemeldet = -1; const schildEls: HTMLElement[] = [], schildMs: number[] = [];
+function schildEbene() { if (ebene) return; ebene = document.createElement("div"); ebene.className = "ez-ebene3d"; (document.getElementById("ez-feld") || document.body).appendChild(ebene); }
+/* je Bild der Seite: welcher Godot-Frame ist gerade gesetzt? → Godot rechnet daraus das Nachhinken in Frames */
+const rafSchleife = () => { if (schildFrame >= 0 && schildFrame !== schildGemeldet) { schildGemeldet = schildFrame; senden({ art: "schild_frame", f: schildFrame, ms: schildMs.length ? schildMs.reduce((a, b) => a + b, 0) / schildMs.length : 0 }); } requestAnimationFrame(rafSchleife); };
+requestAnimationFrame(rafSchleife);
 
 /* HUD-Tipps zählen (landen sie wirklich in der Seite?) */
 let synthetisch = false;
@@ -101,6 +116,7 @@ setInterval(() => {
     `Seite→Godot→Seite: Median ${median(rtt).toFixed(1)} ms, p95 ${p95(rtt).toFixed(1)} ms (n=${rtt.length})`,
     `Kamera-Takt an Seite: ${hz.toFixed(0)} Hz`,
     `Flächen: ${statistik.rechtecke} Rechtecke, Abtasten ${statistik.msLetzt.toFixed(1)} ms (max ${statistik.msMax.toFixed(1)})`,
+    w.schilder ? `Schilder ${w.schilder}: Seite ${(schildMs.reduce((a, b) => a + b, 0) / Math.max(1, schildMs.length)).toFixed(2)} ms/Bild, Nachhinken ${w.schild_lag ?? "–"} Godot-Frames` : "",
     `Tipps: Welt ${weltTipps}, HUD ${hudTipps}, falsch ${falschTipps}`,
     w.messlauf ? `Messlauf: ${w.messlauf}` : "",
     inApp() ? "" : "(Browser: keine App-Brücke)",
