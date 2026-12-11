@@ -63,12 +63,17 @@ export class DreiDarsteller implements Darsteller {
   get ausbauDa(): (marke: string) => boolean { return this.motor.ausbauDa; }
   set ausbauDa(f: (marke: string) => boolean) { this.motor.ausbauDa = f; }
   ausbauNeu(): void { this.motor.ausbauNeu(); }
+  bereit(radius: number): boolean { return this.motor.nahGebaut(radius); }
+  /** heute spielwelt.uebersetzen/vorwaermen – zieht mit dem Ladeablauf um (Schritt 1b) */
+  vorbereiten(_dateien?: string[]): Promise<void> { return Promise.resolve(); }
+  get bildzeitKontext(): unknown | null { return this.motor.r ? this.motor.r.getContext() : null; }
   dachAus(_an: boolean): void { /* die three-Welt liest die Einstellung selbst (motor.ts) */ }
   get ladeschirm(): boolean { return this.motor.ladeschirm; }
   set ladeschirm(an: boolean) { this.motor.ladeschirm = an; }
   /* ── Bildschirm ── */
   boden(px: number, py: number): { x: number; z: number } | null { return this.motor.boden(px, py); }
   aufEbene(x: number, y: number, z: number): Punkt { return this.motor.aufEbene(x, y, z); }
+  aufSeite(x: number, y: number, z: number): Punkt { return this.motor.bildschirm(x, y, z); }
   get schilder(): HTMLElement { return this.motor.schilder; }
   figurenAm(_px: number, _py: number): { art: string; id: string | number }[] { return []; /* folgt mit den Fach-Modulen (Schritt 2) */ }
   private bildFn: ((dt: number) => void) | null = null;
@@ -103,5 +108,7 @@ export class DreiDarsteller implements Darsteller {
   effekt(): void { throw new Error("DreiDarsteller.effekt folgt"); }
   wackeln(staerke: number): void { this.motor.schuettle(staerke, 0.4); }
   wetter(): void { throw new Error("DreiDarsteller.wetter folgt"); }
-  karte(): void { throw new Error("DreiDarsteller.karte folgt"); }
+  karteZeichnen(ziel: HTMLCanvasElement, felder: number, danach?: () => void): void { this.motor.karteZeichnen(ziel, felder, danach); }
+  /** Stelle: Abstand Stamm → Standplatz (heute Raycast auf die Krone in sammeln3d) – folgt mit Schritt 3 */
+  stelleVersatz(_id: string): number | null { return null; }
 }

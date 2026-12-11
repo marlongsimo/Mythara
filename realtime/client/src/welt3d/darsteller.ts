@@ -1,6 +1,6 @@
 /*
  * DARSTELLER – feste Schnittstelle zwischen Spiellogik (JS, Original-Client) und Darstellung der Welt.
- * Stand 11.12.2026 (Godot-Brücke, claude/godot-webview f2dbbf6a). Hier am Ziel-Ort; Änderungen nur in Absprache mit Godot-Brücke.
+ * Stand 11.12.2026 (Godot-Brücke, claude/godot-webview 7808b751). Hier am Ziel-Ort; Änderungen nur in Absprache mit Godot-Brücke.
  *
  * Zielbild (KANON 11.12.): auf allen Geräten zeichnet Godot die Welt, das HUD ist das Original in einer WebView.
  * Die Spiellogik von welt3d (spielwelt.ts, quest3d, sammeln3d, handwerk3d, kampf3d, mitspieler, schiffe3d …) bleibt JS und spricht
@@ -25,6 +25,8 @@ export type Zustand = "ruhe" | "laufen" | "rennen" | "block" | "schild_laufen";
 /** Eine Figur in der Welt – Methoden 1:1 wie FigurArt (held3d.ts), damit spielwelt/kampf3d/mitspieler/npc3d unverändert aufrufen */
 export interface Figur {
   readonly blickWinkel: number;
+  /** Modell geladen (Godot: nach „fertig“) – spielwelt wartet beim Start auf die eigene Figur */
+  readonly geladen: boolean;
   stelle(x: number, y: number, z: number): void;     // y wird vom Darsteller ignoriert bzw. selbst gerechnet (Regel 1)
   blick(wx: number, wz: number): void;
   richten(wx: number, wz: number): void;
@@ -70,9 +72,16 @@ export interface Darsteller {
   ausbauNeu(): void;
   dachAus(an: boolean): void;                          // Einstellung „Dächer ausblenden“
   ladeschirm: boolean;
+  /** Welt um den Helden im Radius (Chunks) fertig? (heute motor.nahGebaut) */
+  bereit(radius: number): boolean;
+  /** Shader/Modelle vorbereiten (heute uebersetzen/vorwaermen); Godot: sofort erledigt */
+  vorbereiten(dateien?: string[]): Promise<void>;
+  /** nur Web: WebGL-Kontext für die Bildzeit-Statistik; Godot: null */
+  readonly bildzeitKontext: unknown | null;
   /* ── Bildschirm ── */
   boden(px: number, py: number): { x: number; z: number } | null;
-  aufEbene(x: number, y: number, z: number): Punkt;     // für schildAn(): HTML über Weltpunkten
+  aufEbene(x: number, y: number, z: number): Punkt;     // für schildAn(): HTML über Weltpunkten (Pixel der Ebene .ez-ebene3d)
+  aufSeite(x: number, y: number, z: number): Punkt;     // dasselbe in Seiten-CSS-Pixeln (kampf3d/mitspieler Schilder, stelleAmSchirm)
   readonly schilder: HTMLElement;                      // .ez-ebene3d
   figurenAm(px: number, py: number): { art: string; id: string | number }[];  // ganze Figur getroffen (stelleAmSchirm, kampfAmSchirm, spielerBei)
   beimBild: ((dt: number) => void) | null;
@@ -86,6 +95,8 @@ export interface Darsteller {
   stelle(id: string, modell: string, x: number, y: number, o?: { leer?: boolean; leerModell?: string; url?: string; leerUrl?: string; dreh?: number; hoch?: number }): void;
   stelleZustand(id: string, z: { leer?: boolean; moment?: boolean; aktiv?: boolean }): void;   // Moment-Leuchten (uKern), verloschen, in Arbeit
   stelleWeg(id: string): void;
+  /** Abstand Stammmitte → Standplatz in Feldern (heute Raycast auf die Krone, sammeln3d); null = noch unbekannt → bisheriger Rückfallwert */
+  stelleVersatz(id: string): number | null;
   bodenDing(id: number, bild: string | null, modell: string | null, x: number, y: number): void;   // Beute am Boden: bild/modell = Gegenstands-id g (kein Pfad); Name bleibt HTML-Schild
   bodenDingWeg(id: number): void;
   marke(x: number, y: number): void; markeWeg(): void; // Laufmarke
@@ -95,7 +106,10 @@ export interface Darsteller {
   wackeln(staerke: number): void;
   wetter(art: "schnee" | "aus", staerke?: number): void;
   /* ── Minikarte ── */
-  karte(rechteck: DOMRect | null, felder: number): void; // Godot zeichnet die Karte genau in dieses Rechteck (unter der durchsichtigen Seite); null = aus
+  /** Untergrund der Minikarte in diese Leinwand (heute motor.karteZeichnen). Drei: malt die Welt von oben hinein.
+   *  Godot: leert die Leinwand (durchsichtig), meldet karte{r: Rechteck des Kreises .rund, felder: felder/1,5} und zeichnet den Untergrund
+   *  darunter; Symbole/Marken malt JS danach wie heute auf dieselbe Leinwand (danach()), Drehung per CSS wie heute (Entscheidung 11.12.). */
+  karteZeichnen(ziel: HTMLCanvasElement, felder: number, danach?: () => void): void;
 }
 
 /*
@@ -114,7 +128,8 @@ export interface Darsteller {
  *                                      → aufEbene() rechnet in JS (geprüft gleich Camera3D.unproject_position)
  *   tipp({px,py, boden:{x,z}|null, fig:[{art,id}]})      Tipp in die Welt → beimKlick bzw. Ziel (Treffer-Paket)
  *   lang({px,py, boden, fig})          langes Drücken ≥ 450 ms, < 10 px → beimLang → menueBei() Original
- *   fertig({id, dauer:{clip:ms}})      Figur geladen: Clip-Längen (für beilHieb/werken/sterben-Rückgaben)
+ *   fertig({id, dauer:{clip:ms}})      Figur geladen: Clip-Längen (für beilHieb/werken/sterben-Rückgaben), setzt Figur.geladen
+ *   stelle_bereit({id, versatz})       Stelle geladen: Abstand Stamm → Standplatz in Feldern (stelleVersatz)
  *   geladen({weit})                    Chunks um den Helden fertig (ladeschirm aus)
  *
  * Treffer-Paket: Godot macht den Strahltest im selben Bild, in dem der Finger lag; GodotDarsteller legt es ab, und boden()/figurenAm()
