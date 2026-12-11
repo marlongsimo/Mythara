@@ -22,6 +22,21 @@ void fragment() {
 }
 """
 
+## Diagnose (Knopf „Diag“): zeigt, was der Boden-Shader am Handy rechnet
+const DIAG_SHADER := """
+shader_type spatial;
+render_mode unshaded;
+uniform vec4 bereich;
+uniform float modus = 0.0;
+varying highp vec3 wp;
+varying highp vec2 buv;
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; buv = (wp.xz - bereich.xy) / bereich.zw; }
+void fragment() {
+	if (modus < 1.5) { ALBEDO = vec3(fract(buv.x * 8.0), fract(buv.y * 8.0), 0.0); }   // 8 x 8 Raster aus der Bild-Koordinate
+	else { ALBEDO = vec3(fract(wp.x / 8.0), fract(wp.z / 8.0), 0.5); }                   // Weltkoordinate
+}
+"""
+
 const GRAS_SHADER := """
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_disabled;

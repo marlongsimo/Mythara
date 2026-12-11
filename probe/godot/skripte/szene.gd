@@ -36,6 +36,7 @@ var mats: Array = []
 var meshes := {}          # Schlüssel -> ArrayMesh
 var boden_mis: Array = []  # Gelände-Meshes (für den Stil „Modern“: anderes Material)
 var boden_mat := -1
+var alle_mis: Array = []   # alle Mesh-Instanzen (Diagnose)
 var ersetzt: Array = []    # Teile alter Gebäude, die im Stil „Modern“ ein eigenes Modell ersetzt
 
 func laden(eltern: Node, versatz: Vector3) -> void:
@@ -202,4 +203,5 @@ func _mesh_setzen(e: Dictionary) -> void:
 		if int(e["mats"][0]) == boden_mat:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			boden_mis.append(mi)
+		alle_mis.append(mi)
 		wurzel.add_child(mi)

@@ -916,6 +916,54 @@ func _oberflaeche_bauen() -> void:
 	hb2.add_child(bv)
 	stil_knopf.text = "Stil: " + ("Modern" if stil_modern else "Live")
 	schatten_knopf.text = "Schatten: " + ("an" if schatten_an else "aus")
+	var hb3 := HBoxContainer.new()
+	hb3.add_theme_constant_override("separation", 8)
+	vb.add_child(hb3)
+	var bd := Button.new()
+	bd.text = "Diag: 0"
+	bd.custom_minimum_size = Vector2(0, 56)
+	bd.pressed.connect(func():
+		diag = (diag + 1) % 4
+		bd.text = "Diag: %d" % diag
+		_diag_setzen())
+	hb3.add_child(bd)
+	var br := Button.new()
+	br.text = "Auflösung: %d%%" % int(get_viewport().scaling_3d_scale * 100.0)
+	br.custom_minimum_size = Vector2(0, 56)
+	br.pressed.connect(func():
+		var stufen := [1.0, 0.75, 0.6, 0.5]
+		var i: int = (stufen.find(get_viewport().scaling_3d_scale) + 1) % stufen.size()
+		get_viewport().scaling_3d_scale = stufen[i]
+		br.text = "Auflösung: %d%%" % int(stufen[i] * 100.0))
+	hb3.add_child(br)
+
+var diag := 0
+var diag_mat: ShaderMaterial
+var rot_mat: StandardMaterial3D
+## Diagnose am Handy: 1 = alle Szenen-Meshes einfarbig rot ohne Licht, 2 = Boden zeigt die Bild-Koordinate, 3 = Boden zeigt die Weltkoordinate
+func _diag_setzen() -> void:
+	if rot_mat == null:
+		rot_mat = StandardMaterial3D.new()
+		rot_mat.albedo_color = Color(1, 0, 0)
+		rot_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		diag_mat = ShaderMaterial.new()
+		var sh := Shader.new()
+		sh.code = load("res://skripte/modern.gd").DIAG_SHADER
+		diag_mat.shader = sh
+		diag_mat.set_shader_parameter("bereich", Vector4(float(umgebung["x0"]), float(umgebung["z0"]), float(umgebung["b"]), float(umgebung["h"])))
+	for mi in szene_obj.alle_mis:
+		(mi as MeshInstance3D).material_override = null
+	for mi in szene_obj.boden_mis:
+		(mi as MeshInstance3D).material_override = modern_obj.boden_mat if stil_modern else null
+	if diag == 1:
+		for mi in szene_obj.alle_mis:
+			(mi as MeshInstance3D).visible = true
+			(mi as MeshInstance3D).material_override = rot_mat
+	elif diag >= 2:
+		diag_mat.set_shader_parameter("modus", float(diag - 1))
+		for mi in szene_obj.boden_mis:
+			(mi as MeshInstance3D).visible = true
+			(mi as MeshInstance3D).material_override = diag_mat
 
 var _mess := 0
 func _daecher_pruefen() -> void:
@@ -945,5 +993,5 @@ func _process(dt: float) -> void:
 		t_info = 0.25
 		var dc := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		var tri := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
-		info.text = RenderingServer.get_video_adapter_name() + "\n%d FPS  ·  %.1f ms\n%d Draw Calls  ·  %dk Dreiecke\n%d Figuren  (%d Gegner + Held)" % [
+		info.text = RenderingServer.get_video_adapter_name() + " · " + RenderingServer.get_video_adapter_api_version() + "\nMeshes %d · Boden %d" % [szene_obj.alle_mis.size(), szene_obj.boden_mis.size()] + "\n%d FPS  ·  %.1f ms\n%d Draw Calls  ·  %dk Dreiecke\n%d Figuren  (%d Gegner + Held)" % [
 			Engine.get_frames_per_second(), 1000.0 / maxf(1.0, Engine.get_frames_per_second()), dc, tri / 1000, anz_gegner + 1, anz_gegner]
