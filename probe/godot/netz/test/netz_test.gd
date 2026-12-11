@@ -1,5 +1,6 @@
 extends Node
 ## Headless-Test Godot-Netz gegen einen Spielserver (lokal: netz/test/supabase_attrappe.mjs + realtime-Server mit SPIELTAKT=an).
+## Kampf: … -- --server=… --kampf --bei=136,183 (bei den Banditen im Kreuzwald)
 ## Start: GT_NAME=<Benutzername> GT_PW=<Passwort> godot --headless --path . res://netz/test/netz_test.tscn -- --server=ws://localhost:8787 [--puffer=0.15]
 ## Zugangsdaten nur aus der Umgebung (nie in Dateien). Ablauf: anmelden → Welt betreten → mehrere Wege laufen → Messwerte als JSON.
 
@@ -42,7 +43,7 @@ func _process(dt: float) -> void:
 		_start = _t
 		print("im Spiel: held ", Spielzustand.held.pos, " gegner ", Spielzustand.gegner.size())
 	var seit := _t - _start
-	var waldmark: bool = Netz._region == "waldmark"   # die Laufwege gelten für die Waldmark; anderswo nur Kampf und Chat
+	var waldmark: bool = not ("--kampf" in OS.get_cmdline_user_args())   # Lauftest (Waldmark-Wege) oder mit --kampf nur Kampf und Chat
 	if waldmark and _schritt < WEGE.size() and seit > 1.0 + _schritt * 8.0:
 		print("gehe_zu ", WEGE[_schritt], " (held ", Spielzustand.held.pos, ")")
 		Netz.gehe_zu(WEGE[_schritt]); _schritt += 1
@@ -60,11 +61,11 @@ func _process(dt: float) -> void:
 		print("angreifen ", ziel, " ", Spielzustand.gegner.get(ziel, {}).get("pos"))
 		Netz.angreifen(ziel)
 		Netz.chat_senden("Hallo aus Godot")
-	if _kampf_ab >= 0.0 and seit > _kampf_ab + 25.0:
+	if _kampf_ab >= 0.0 and seit > _kampf_ab + (40.0 if not waldmark else 8.0):
 		print("Kampf: Ereignisse ", _arten, " · Treffer ", _schaden, " · Ziel ", Spielzustand.kampf.ziel_id, " · Held ", Spielzustand.held.pos)
-		if _schaden == 0 and _mit_gegnern: print("✗ keine Treffer am Ziel"); _fehler += 1
+		if _schaden == 0 and _mit_gegnern and not waldmark: print("✗ keine Treffer am Ziel"); _fehler += 1
 		elif not _mit_gegnern: print("· ohne Gegner in dieser Region (Kampf nicht geprüft)")
-		else: print("✓ Treffer am Ziel")
+		elif not waldmark: print("✓ Treffer am Ziel")
 		if not _chat_ok: print("✗ Chat kam nicht zurück"); _fehler += 1
 		else: print("✓ Chat gesendet und empfangen")
 		_ende(_fehler)
@@ -83,6 +84,8 @@ func _lauf_pruefen() -> void:
 
 func _ende(code: int) -> void:
 	_fertig = true
+	Netz._kanal({"t": "abreise", "tp": false})   # Test: Held verlässt die Kampfwelt (sonst übernimmt der nächste Lauf ihn an dieser Stelle)
+	await get_tree().create_timer(0.3).timeout
 	Netz.abmelden()
 	await get_tree().create_timer(0.3).timeout
 	get_tree().quit(code)
