@@ -65,7 +65,7 @@ var we: WorldEnvironment
 var env_live: Environment
 var szene_obj
 var modern_obj
-const VERSION := "v31"   # Probe-Version (nicht die Build-Nummer von TestFlight)
+const VERSION := "v32"   # Probe-Version (nicht die Build-Nummer von TestFlight)
 var stil_modern := true
 # Licht je Stil (Verhältnis Sonne : Umgebung wie live 2,9 : 1,1, damit Wände Licht- und Schattenseiten haben)
 var L := {"live": {"sonne": 4.6, "umg": 1.75, "sat": 0.82}, "modern": {"sonne": 1.9, "umg": 0.7, "sat": 1.0}}
@@ -75,6 +75,8 @@ var szene_mb := 0.0
 var daecher_aus := false      # Einstellung „Dächer“ (user://einstellungen.cfg)
 var daecher_knopf: Button
 var welt_mgr
+var online := false         # Spiel mit Server (Spielzustand.verbindung == "im_spiel" beim Start): Bewegung nur aus dem Netz
+var figuren_verwalter
 var welt_ladezeit_ms := 0
 var neue_haeuser: Array = []
 
@@ -220,9 +222,10 @@ func _weg_suchen(von: Vector3, nach: Vector3) -> Array:
 	gitter.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	gitter.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	gitter.update()
+	var gb: PackedByteArray = gelaende_obj.geh_bytes()
 	for fz in range(fenster.position.y, fenster.end.y):
 		for fx in range(fenster.position.x, fenster.end.x):
-			if gelaende_obj.geh_b[fz * gelaende_obj.b + fx] != 0:
+			if gb[fz * gelaende_obj.b + fx] != 0:
 				gitter.set_point_solid(Vector2i(fx, fz), true)
 	var ids: Array[Vector2i] = gitter.get_id_path(a, z)
 	var weg: Array = []
@@ -282,8 +285,11 @@ var schatten_knopf: Button
 
 func _ready() -> void:
 	rng.seed = 4711
+	if "voll" in OS.get_cmdline_user_args():
+		Spielzustand.verbindung = "im_spiel"   # Test: volle Baumdichte und Server-Gehraster wie mit Verbindung
 	welt = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt.json"))
 	var t_start := Time.get_ticks_msec()
+	online = Spielzustand.verbindung == "im_spiel"
 	var gj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/gegner.json"))
 	for t in gj["typen"]:
 		if not FIG.has(t):
@@ -327,10 +333,18 @@ func _ready() -> void:
 		add_child(o)
 		neue_haeuser.append(o)
 	_gitter_bauen()
-	_npcs_bauen()
+	if not online:
+		_npcs_bauen()   # mit Server kommen NPCs vom Server
 	_held_bauen()
+	if online:
+		figuren_verwalter = load("res://figuren/figuren.gd").new()
+		add_child(figuren_verwalter)
+		figuren_verwalter.starten(self)
+		if not Spielzustand.held.is_empty():
+			var hp: Vector2 = Spielzustand.held.get("pos", Vector2(48, 38))
+			held["wurzel"].position = Vector3(hp.x, gelaende_obj.steh_hoehe(hp.x, hp.y), hp.y)
 	var t_welt := Time.get_ticks_msec()
-	welt_mgr.aktualisieren(Vector3(48.0, 0.0, 38.0), true)   # Start: die Chunks um die Waldmark gleich laden
+	welt_mgr.aktualisieren(held["wurzel"].position if online else Vector3(48.0, 0.0, 38.0), true)   # Start: die Chunks um die Waldmark gleich laden
 	welt_ladezeit_ms = Time.get_ticks_msec() - t_welt
 	_kamera_bauen()
 	_oberflaeche_bauen()
@@ -770,6 +784,11 @@ func _ziel_setzen(pos: Vector2) -> void:
 		p = o + n * t2
 	p.x = clampf(p.x, float(umgebung["x0"]) + 1.0, float(umgebung["x0"]) + float(umgebung["b"]) - 1.0)
 	p.z = clampf(p.z, float(umgebung["z0"]) + 1.0, float(umgebung["z0"]) + float(umgebung["h"]) - 1.0)
+	if online:
+		Netz.gehe_zu(Vector2(p.x, p.z))   # Absicht an den Server; er entscheidet Weg und Schritte
+		marker.position = Vector3(p.x, _h(p.x, p.z) + 0.05, p.z)
+		marker.visible = true
+		return
 	var weg := _weg_suchen(held["wurzel"].position, p)
 	if weg.is_empty():
 		return
@@ -878,7 +897,13 @@ func _oberflaeche_bauen() -> void:
 		unten.add_child(modern_obj.vignette)
 	var cl := CanvasLayer.new()
 	cl.layer = 1
+	cl.visible = Einstellungen.debug_hud   # Debug-Oberfläche (FPS, Chunks …): im Prüf-Build aus
 	add_child(cl)
+	if Spielzustand.verbindung == "im_spiel":
+		var hl := CanvasLayer.new()   # die eigentliche Oberfläche (hud/): liest nur Spielzustand
+		hl.layer = 2
+		add_child(hl)
+		hl.add_child(load("res://hud/hud.tscn").instantiate())
 	var wurzel := Control.new()
 	wurzel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	wurzel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -935,6 +960,14 @@ func _oberflaeche_bauen() -> void:
 		_einstellungen_speichern()
 		daecher_knopf.text = "Dächer: " + ("Immer aus" if daecher_aus else "Automatisch"))
 	hb3.add_child(daecher_knopf)
+	var dk := Button.new()
+	dk.text = "Dichte: " + ("voll" if Einstellungen.dichte_voll else "30 %")
+	dk.custom_minimum_size = Vector2(0, 56)
+	dk.pressed.connect(func():
+		Einstellungen.dichte_voll = not Einstellungen.dichte_voll
+		dk.text = "Dichte: " + ("voll" if Einstellungen.dichte_voll else "30 %")
+		welt_mgr.alles_neu())
+	hb3.add_child(dk)
 	var br := Button.new()
 	br.text = "Auflösung: %d%%" % int(get_viewport().scaling_3d_scale * 100.0)
 	br.custom_minimum_size = Vector2(0, 56)
@@ -978,11 +1011,14 @@ func _process(dt: float) -> void:
 	_mess += 1
 	if _mess == 40 and "messen" in OS.get_cmdline_user_args():
 		print("MESSUNG dc=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " tri=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
-	_held_bewegen(dt)
+	if not online:
+		_held_bewegen(dt)
 	welt_mgr.aktualisieren(held["wurzel"].position)
-	_npcs_bewegen(dt)
+	if not online:
+		_npcs_bewegen(dt)
 	_daecher_pruefen()
-	_gegner_bewegen(dt)
+	if not online:
+		_gegner_bewegen(dt)
 	_kamera_setzen()
 	t_info -= dt
 	if t_info <= 0.0:

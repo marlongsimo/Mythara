@@ -1,0 +1,73 @@
+extends Node
+## Figuren-Verwalter (Lead, siehe ARCHITEKTUR.md 4/4a): Im Spiel mit Server kommen Held, Spieler, Gegner und NPCs NUR aus dem Spielzustand (Netz).
+## Hier wird nichts selbst bewegt: jede Figur steht dort, wo Netz.darstell_pos sie gerade zeigt (gleitet im Spieltakt, mit Puffer).
+## Knotennamen: Held, Spieler_<id>, Gegner_<id>, Npc_<id> (die Überkopf-Anzeige des HUD sucht sie so).
+
+var haupt            # main.gd (Figuren bauen, Höhe, Animation)
+var knoten := {}     # "Spieler_<id>" usw. -> {"fg": Figur-Dictionary, "alt": Vector2}
+var held_alt := Vector2.ZERO
+
+func starten(h) -> void:
+	haupt = h
+	name = "Figuren"
+	Spielzustand.spieler_entfernt.connect(func(id): _weg("Spieler_%s" % str(id)))
+	Spielzustand.gegner_entfernt.connect(func(id): _weg("Gegner_%s" % str(id)))
+	Spielzustand.npc_entfernt.connect(func(id): _weg("Npc_%s" % str(id)))
+
+func _weg(n: String) -> void:
+	if knoten.has(n):
+		((knoten[n]["fg"] as Dictionary)["wurzel"] as Node3D).queue_free()
+		knoten.erase(n)
+
+func _art_fuer(art: String, standard: String) -> String:
+	if haupt.FIG.has(art):
+		return art
+	return standard
+
+func _sicherstellen(n: String, art: String) -> Dictionary:
+	if not knoten.has(n):
+		var fg: Dictionary = haupt._figur_bauen(art)
+		(fg["wurzel"] as Node3D).name = n
+		haupt.add_child(fg["wurzel"])
+		knoten[n] = {"fg": fg, "alt": Vector2.ZERO, "neu": true}
+	return knoten[n]
+
+func _setzen(k: Dictionary, e: Dictionary) -> void:
+	var fg: Dictionary = k["fg"]
+	var w: Node3D = fg["wurzel"]
+	var p: Vector2 = Netz.darstell_pos(e)
+	if k["neu"]:
+		k["alt"] = p
+		k["neu"] = false
+	var bewegt: Vector2 = p - (k["alt"] as Vector2)
+	w.position = Vector3(p.x, haupt.gelaende_obj.steh_hoehe(p.x, p.y), p.y)
+	var geht: bool = Netz.laeuft(e)
+	if bewegt.length() > 0.001:
+		w.rotation.y = lerp_angle(w.rotation.y, atan2(bewegt.x, bewegt.y), 0.3)
+	elif e.has("blick"):
+		w.rotation.y = lerp_angle(w.rotation.y, float(e["blick"]), 0.2)
+	haupt._anim(fg, fg["lauf"] if geht else fg["ruhe"])
+	k["alt"] = p
+
+func _process(_dt: float) -> void:
+	if Spielzustand.verbindung != "im_spiel" or haupt == null:
+		return
+	var h: Dictionary = Spielzustand.held
+	if not h.is_empty() and haupt.held != null and not haupt.held.is_empty():
+		var fg: Dictionary = haupt.held
+		var w: Node3D = fg["wurzel"]
+		var p: Vector2 = Netz.darstell_pos(h)
+		var d: Vector2 = p - held_alt
+		w.position = Vector3(p.x, haupt.gelaende_obj.steh_hoehe(p.x, p.y), p.y)
+		if d.length() > 0.001:
+			w.rotation.y = lerp_angle(w.rotation.y, atan2(d.x, d.y), 0.3)
+		haupt._anim(fg, fg["lauf"] if Netz.laeuft(h) else fg["ruhe"])
+		held_alt = p
+	for id in Spielzustand.spieler:
+		_setzen(_sicherstellen("Spieler_%s" % str(id), "held"), Spielzustand.spieler[id])
+	for id in Spielzustand.gegner:
+		var e: Dictionary = Spielzustand.gegner[id]
+		_setzen(_sicherstellen("Gegner_%s" % str(id), _art_fuer(String(e.get("art", "")), "bandit_dolch")), e)
+	for id in Spielzustand.npcs:
+		var e: Dictionary = Spielzustand.npcs[id]
+		_setzen(_sicherstellen("Npc_%s" % str(id), _art_fuer(String(e.get("art", "")), "npc_marktfrau")), e)

@@ -5,6 +5,7 @@ extends Node
 signal verbindung_geaendert(neu: String)
 signal konto_geaendert()
 signal held_geaendert()
+signal helden_geaendert()
 signal spieler_geaendert(id)
 signal spieler_entfernt(id)
 signal gegner_geaendert(id)
@@ -26,8 +27,11 @@ var konto = null:
 	set(v):
 		konto = v
 		konto_geaendert.emit()
-## Eigene Figur: {id, name, pos: Vector2, blick: float, lp, lp_max, ep, level, aussehen: Dictionary, anim: String}
+## Eigene Figur: {id, name, pos: Vector2, blick: float, lp, lp_max, ep, ep_von, ep_bis, level, aussehen: Dictionary, anim: String}
+## (ep_von/ep_bis: Erfahrung am Anfang und am Ende der aktuellen Stufe, für die EP-Leiste)
 var held: Dictionary = {}
+## Helden des Kontos für die Figurenwahl: Array von {id, name, klasse, level}
+var helden: Array = []
 ## id -> {name, pos: Vector2, blick, aussehen, anim, lp}
 var spieler: Dictionary = {}
 ## id -> {art, pos: Vector2, blick, lp, lp_max, ziel_id, anim}
@@ -38,12 +42,16 @@ var npcs: Dictionary = {}
 var inventar: Dictionary = {"plaetze": [], "ausgeruestet": {}}
 ## letzte 100 Zeilen: {von, text, zeit, kanal}
 var chat: Array = []
-## {ziel_id, aktiv, ereignisse: Array}
+## {ziel_id, aktiv, ereignisse: Array}; ein Ereignis (kampf_ereignis): {ziel_id, art: "schaden"|"heilung"|"verfehlt"|"kritisch", wert}
 var kampf: Dictionary = {"ziel_id": "", "aktiv": false, "ereignisse": []}
 ## letzte Systemmeldung: {text, art}
 var meldung: Dictionary = {}
 
 # ── Schreibzugriffe (nur Netz.gd / Offline-Modus): lösen die Signale aus ──
+func helden_setzen(liste: Array) -> void:
+	helden = liste
+	helden_geaendert.emit()
+
 func held_setzen(d: Dictionary) -> void:
 	held = d
 	held_geaendert.emit()
@@ -92,6 +100,7 @@ func melden(text: String, art := "info") -> void:
 
 func zuruecksetzen() -> void:
 	held = {}
+	helden = []
 	spieler.clear()
 	gegner.clear()
 	npcs.clear()

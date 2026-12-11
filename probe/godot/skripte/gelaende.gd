@@ -79,7 +79,8 @@ var x0 := 0.0
 var z0 := 0.0
 var hoehe_b: PackedByteArray    # Höhenbild (RGB8: Rot hoch, Grün tief)
 var splat_b: PackedByteArray    # Geländeart je Feld
-var geh_b: PackedByteArray      # 0 = begehbar
+var geh_b: PackedByteArray      # 0 = begehbar (Probe: mit Zusätzen für den Offline-Modus)
+var geh_server_b: PackedByteArray   # 0 = begehbar, reine Weltdaten = Raster des Servers (Spiel mit Server)
 var wasser_b: PackedByteArray   # Wasserspiegel je Gitterpunkt (wie Höhenbild; 0 = kein Wasser)
 var zeichen: String
 var stege: Array = []          # begehbare Brücken: [x0, z0, x1, z1, Höhe]
@@ -104,6 +105,9 @@ func daten(u: Dictionary) -> void:
 	var gi := Image.new()
 	gi.load_png_from_buffer(FileAccess.get_file_as_bytes("res://daten/welt/geh.bild"))
 	geh_b = gi.get_data()
+	var gs := Image.new()
+	gs.load_png_from_buffer(FileAccess.get_file_as_bytes("res://daten/welt/geh_server.bild"))
+	geh_server_b = gs.get_data()
 	var wi := Image.new()
 	wi.load_png_from_buffer(FileAccess.get_file_as_bytes("res://daten/welt/wasser.bild"))
 	wasser_b = wi.get_data()
@@ -135,10 +139,14 @@ func hoehe_bei(x: float, z: float) -> float:
 func art_zeichen(fx: int, fz: int) -> String:
 	return zeichen[splat_b[fz * b + fx]]
 
+## Gehraster der aktuellen Betriebsart: mit Server das Raster des Servers (ohne eigene Zusätze), offline das der Probe
+func geh_bytes() -> PackedByteArray:
+	return geh_server_b if Spielzustand.verbindung == "im_spiel" else geh_b
+
 func gesperrt(fx: int, fz: int) -> bool:
 	if fx < 0 or fz < 0 or fx >= b or fz >= h:
 		return true
-	return geh_b[fz * b + fx] != 0
+	return geh_bytes()[fz * b + fx] != 0
 
 func material_bauen(u: Dictionary) -> void:
 	mat = ShaderMaterial.new()

@@ -34,6 +34,7 @@ var wasser_mat: Material
 var moor_mat: Material
 
 func starten(h: Node3D, g, m, sz) -> void:
+	Spielzustand.verbindung_geaendert.connect(func(_n): alles_neu())
 	haupt = h
 	gel = g
 	mod = m
@@ -102,7 +103,7 @@ func _klein_mesh(id: String) -> Mesh:
 		klein_meshes[id] = mesh
 	return klein_meshes[id]
 
-func _mm(eltern: Node3D, mesh: Mesh, xfs: Array, mat: Material, schatten := true) -> void:
+func _mm(eltern: Node3D, mesh: Mesh, xfs: Array, mat: Material, schatten := true, sicht := 0.0) -> void:
 	if xfs.is_empty():
 		return
 	var mm := MultiMesh.new()
@@ -115,6 +116,10 @@ func _mm(eltern: Node3D, mesh: Mesh, xfs: Array, mat: Material, schatten := true
 	mmi.multimesh = mm
 	mmi.material_override = mat
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if schatten else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if sicht > 0.0:
+		mmi.visibility_range_end = sicht                          # Sichtweite (Nebel endet bei ca. 115): Fernes wird nicht gezeichnet
+		mmi.visibility_range_end_margin = 12.0
+		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	eltern.add_child(mmi)
 
 func _bauen(k: Vector2i) -> void:
@@ -250,7 +255,10 @@ func _objekte_bauen(k: Vector2i, wurzel: Node3D) -> void:
 	for p in liste:
 		if String(obj_typen[int(p[0])]).begins_with("dorf_zaun"):
 			zaeune.append(p)
+	var voll: bool = Spielzustand.verbindung == "im_spiel" or Einstellungen.dichte_voll   # mit Server: ALLE Bäume (der Server sperrt alle Baumfelder); offline nur 30 %
 	for p in liste:
+		if int(p[7]) == 1 and not voll:
+			continue
 		var typ: String = obj_typen[int(p[0])]
 		var x := float(p[1])
 		var z := float(p[2])
@@ -278,7 +286,7 @@ func _objekte_bauen(k: Vector2i, wurzel: Node3D) -> void:
 		ry -= deg_to_rad(dr)
 		var mesh: Mesh = szene.bib_mesh(typ)
 		if mesh != null:
-			var hy: float = (float(p[6]) if p.size() > 6 else haupt._h(x, z)) - (0.1 if baum else 0.0)
+			var hy: float = (float(p[6]) if p[6] != null else haupt._h(x, z)) - (0.1 if baum else 0.0)
 			if not gruppen.has(typ):
 				gruppen[typ] = []
 			gruppen[typ].append(Transform3D(Basis(Vector3.UP, ry).scaled(Vector3.ONE * sk), Vector3(x, hy, z)))
@@ -291,16 +299,18 @@ func _objekte_bauen(k: Vector2i, wurzel: Node3D) -> void:
 			var gk := "glb:" + pfad
 			if not gruppen.has(gk):
 				gruppen[gk] = []
-			gruppen[gk].append(Transform3D(Basis(Vector3.UP, ry).scaled(Vector3.ONE * s2), Vector3(x, (float(p[6]) if p.size() > 6 else haupt._h(x, z)) - float(v["unten"]) * s2, z)))
+			gruppen[gk].append(Transform3D(Basis(Vector3.UP, ry).scaled(Vector3.ONE * s2), Vector3(x, (float(p[6]) if p[6] != null else haupt._h(x, z)) - float(v["unten"]) * s2, z)))
 	for gk in gruppen:
 		if String(gk).begins_with("glb:"):
 			for t in _glb_vorlage(String(gk).substr(4))["teile"]:
-				_mm(wurzel, t[0], _mit_lage(gruppen[gk], t[1]), null)
+				_mm(wurzel, t[0], _mit_lage(gruppen[gk], t[1]), null, true, 95.0)
 		else:
-			_mm(wurzel, szene.bib_mesh(gk), gruppen[gk], null)
+			_mm(wurzel, szene.bib_mesh(gk), gruppen[gk], null, true, 95.0 if (String(gk).begins_with("stil_") or String(gk).begins_with("wald_baum") or String(gk).begins_with("holz_")) else 0.0)
 
 ## Gegner an den Gegnerplätzen des Chunks (gegner_je_platz je Platz, Art gewürfelt aus der Liste des Platzes, fest je Platz)
 func _gegner_bauen(k: Vector2i) -> void:
+	if haupt.online:
+		return   # mit Server kommen Gegner nur vom Server
 	var liste: Array = gegner_je_chunk.get(k, [])
 	if liste.is_empty():
 		return
@@ -327,3 +337,9 @@ func gegner_neu() -> void:
 	gegner_von.clear()
 	for k in chunks.keys():
 		_gegner_bauen(k)
+
+## Betriebsart gewechselt (offline <-> mit Server): alle Chunks neu bauen (Baumdichte, Gehraster)
+func alles_neu() -> void:
+	for k in chunks.keys():
+		_entladen(k)
+	letzter_held = Vector2i(-9999, -9999)

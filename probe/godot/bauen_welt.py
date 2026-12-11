@@ -52,6 +52,7 @@ for i, c in enumerate(TYPEN): LUT[ord(c)] = i
 
 splat = np.zeros((H, B), np.uint8)
 geh = np.full((H, B), 255, np.uint8)
+geh_server = np.full((H, B), 255, np.uint8)         # reine Weltdaten (wie das Raster des Servers, shared/welt/raster.ts), ohne Zusätze
 hoehe = np.zeros((H + 1, B + 1), np.float32)
 BAUM = ("baum", "tanne", "eiche", "birke", "linde", "erle", "eibe", "akazie", "apfel", "herbst", "laub", "tot_")
 KEIN = ("stamm", "busch", "schilf", "hecke")
@@ -80,24 +81,26 @@ for (cx, cy), d in chunks.items():
     for ly in range(C):
         splat[gz + ly, gx:gx + C] = LUT[np.frombuffer(boden[ly + 1][1:C + 1].encode("latin-1", "replace"), np.uint8)] if False else [TYPEN.index(ch) if ch in TYPEN else 0 for ch in boden[ly + 1][1:C + 1]]
         geh[gz + ly, gx:gx + C] = [0 if ch == "." else 255 for ch in d["geh"][ly]]
+        geh_server[gz + ly, gx:gx + C] = geh[gz + ly, gx:gx + C]
     h = np.array(d["hoehe"], np.float32).reshape(C + 3, C + 3) / 100.0
     hoehe[gz:gz + C + 1, gx:gx + C + 1] = h[1:C + 2, 1:C + 2]
     for t in d["dinge"]:
         ty = T[t[0]]; x, y = t[1] - 6400, t[2] - 6400; dr = t[6] if len(t) > 6 and t[6] else 0
+        nur_online = 0
         if t[0] in baum:
             if int(hashlib.md5(f"{t[1]:.2f},{t[2]:.2f}".encode()).hexdigest()[:8], 16) / 0xFFFFFFFF >= ANTEIL:
-                lx, ly = int(t[1]) - cx * C, int(t[2]) - cy * C         # nicht gezeigt: Kollisionsfeld frei
-                if 0 <= lx < C and 0 <= ly < C: geh[gz + ly, gx + lx] = 0
-                continue
+                nur_online = 1                                      # offline nicht gezeigt (30 %), mit Server schon: der Server sperrt alle Baumfelder
+                lx, ly = int(t[1]) - cx * C, int(t[2]) - cy * C
+                if 0 <= lx < C and 0 <= ly < C: geh[gz + ly, gx + lx] = 0      # nur im Probe-Raster (geh.bild) frei, geh_server.bild bleibt unverändert
         if ty["id"] in PLAENE and ty["kategorie"] == "gebaeude" or ty["id"] in BAU or (ty.get("glb") and ty["kategorie"] != "bewuchs" and 0 <= x < 96 and 0 <= y < 64):
             dinge.append([ty["id"], round(t[1] - 6400, 3), round(t[2] - 6400, 3), t[3], dr, ty["kategorie"], ty.get("glb") or "", ty.get("massstab", 1)])
         elif ty["id"] not in PLAENE and "nebel" not in ty["id"] and not (("brunnen" in ty["id"] or "marktstand" in ty["id"]) and 0 <= x < 96 and 0 <= y < 64):   # Brunnen/Stände der Waldmark: eigene Modelle (props_klar)
             tid = tnr.setdefault(ty["id"], len(tnr))
-            ep = [tid, round(t[1] - 6400, 2), round(t[2] - 6400, 2), round(t[3], 3), dr, 1 if f"{cx}_{cy}" in WALDCH else 0]
+            ep = [tid, round(t[1] - 6400, 2), round(t[2] - 6400, 2), round(t[3], 3), dr, 1 if f"{cx}_{cy}" in WALDCH else 0, None, nur_online]
             if ty["id"] in STEGE:                                    # Brücken/Wehre: Höhe aus dem unveränderten Gelände; begehbarer Steg wie im Spiel
                 st = STEGE[ty["id"]]; gy0 = boden_hoehe(x, y, 0, 0, 0, 0)
                 a_, b_ = drehe(st[0], st[1], dr), drehe(st[2], st[3], dr)
-                ep.append(round(gy0, 3))
+                ep[6] = round(gy0, 3)
                 stege.append([round(x + min(a_[0], b_[0]), 2), round(y + min(a_[1], b_[1]), 2), round(x + max(a_[0], b_[0]), 2), round(y + max(a_[1], b_[1]), 2), round(gy0 + st[4], 3)])
             objekte.append(ep)
 tnr_rev = {v: k for k, v in tnr.items()}
@@ -128,6 +131,7 @@ def sperre(wx, wz, kol, sk):
 gesperrt_n = 0
 Tid = {t["id"]: t for t in T}
 for p_ in objekte:
+    if p_[7]: continue                                                      # nur mit Server gezeigte Bäume: kein Zusatz im Probe-Raster
     kol = Tid[tnr_rev[p_[0]]].get("kollision")
     if kol: gesperrt_n += sperre(p_[1], p_[2], kol, p_[3])
 print("zusätzlich gesperrte Felder:", gesperrt_n)
@@ -166,6 +170,7 @@ print("Gewässerbetten gesenkt; tiefster Punkt", round(float(hoehe.min()), 2), "
 # Ränder zwischen Chunks: gleiche Höhe der Nachbarn (die Chunk-Daten enthalten sie bereits)
 Image.fromarray(splat, "L").save(os.path.join(AUS, "splat.bild"), format="PNG", optimize=True)
 Image.fromarray(geh, "L").save(os.path.join(AUS, "geh.bild"), format="PNG", optimize=True)
+Image.fromarray(geh_server, "L").save(os.path.join(AUS, "geh_server.bild"), format="PNG", optimize=True)
 hc = np.round((hoehe + 16.0) * 100.0).astype(np.int64)
 assert hc.min() >= 0 and hc.max() < 65536, (hc.min(), hc.max())
 Image.fromarray(np.stack([hc >> 8, hc & 255, np.zeros_like(hc)], -1).astype(np.uint8), "RGB").save(os.path.join(AUS, "hoehe.bild"), format="PNG", optimize=True)
