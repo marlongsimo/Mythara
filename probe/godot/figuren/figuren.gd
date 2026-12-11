@@ -16,6 +16,9 @@ func starten(h) -> void:
 	Spielzustand.spieler_entfernt.connect(func(id): _weg("Spieler_%s" % str(id)))
 	Spielzustand.gegner_entfernt.connect(func(id): _weg("Gegner_%s" % str(id)))
 	Spielzustand.npc_entfernt.connect(func(id): _weg("Npc_%s" % str(id)))
+	var kampf = load("res://figuren/kampf.gd").new()
+	add_child(kampf)
+	kampf.starten(h, self)
 
 func _weg(n: String) -> void:
 	if knoten.has(n):
@@ -26,6 +29,12 @@ func _weg(n: String) -> void:
 const NPC_RADIUS := 70.0
 const NPC_HALTEN := 90.0
 const ALIAS := {"karawanenraeuber": "bandit_dolch", "strandraeuber": "bandit_dolch", "wegelagerer": "wegelagerer_knueppel", "wolf": "steppenwolf"}
+
+## Kurze Kampfbewegung (kampf.gd) hat Vorrang vor Stehen/Gehen
+func _ueber(fg: Dictionary, standard: String) -> String:
+	if fg.has("ueber") and int(fg.get("ueber_bis", 0)) > Time.get_ticks_msec():
+		return String(fg["ueber"])
+	return standard
 
 ## Beim Sammeln arbeitet der Held (Beil, Spitzhacke, Angel); sonst Ruhehaltung
 const ARBEIT := {"holz": "hieb1h", "berg": "hieb2h", "fisch": "angeln_warten"}
@@ -72,7 +81,10 @@ func _setzen(k: Dictionary, e: Dictionary) -> void:
 		w.rotation.y = lerp_angle(w.rotation.y, atan2(bewegt.x, bewegt.y), 0.3)
 	elif e.has("blick"):
 		w.rotation.y = lerp_angle(w.rotation.y, float(e["blick"]), 0.2)
-	haupt._anim(fg, fg["lauf"] if geht else fg["ruhe"])
+	if bool(e.get("tot", false)) and (fg["ap"] as AnimationPlayer).has_animation("tod") if fg.get("ap") != null else false:
+		haupt._anim(fg, "tod")
+	else:
+		haupt._anim(fg, _ueber(fg, fg["lauf"] if geht else fg["ruhe"]))
 	k["alt"] = p
 
 ## Eigener Held: ändert sich die angelegte Ausrüstung (Inventar), wird die Figur neu aufgebaut
@@ -107,7 +119,7 @@ func _process(_dt: float) -> void:
 		w.position = Vector3(p.x, haupt.gelaende_obj.steh_hoehe(p.x, p.y), p.y)
 		if d.length() > 0.001:
 			w.rotation.y = lerp_angle(w.rotation.y, atan2(d.x, d.y), 0.3)
-		haupt._anim(fg, fg["lauf"] if Netz.laeuft(h) else _arbeit_anim(fg["ruhe"]))
+		haupt._anim(fg, _ueber(fg, fg["lauf"] if Netz.laeuft(h) else _arbeit_anim(fg["ruhe"])))
 		held_alt = p
 	for id in Spielzustand.spieler:
 		var sp: Dictionary = Spielzustand.spieler[id]

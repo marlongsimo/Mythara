@@ -37,12 +37,95 @@ func starten(h: Node) -> void:
 	_erde_mat.roughness = 1.0
 	Spielzustand.sammel_leer_geaendert.connect(func(_b): _zustaende())
 
+var werk_da := {}   # Index in Netz.handwerk()["werkstaetten"] -> Knoten
+
+func _werk_sync(pos: Vector3) -> void:
+	var liste: Array = Netz.handwerk().get("werkstaetten", [])
+	for i in liste.size():
+		var w: Dictionary = liste[i]
+		var st := String(w["station"])
+		if st != "esse" and st != "amboss":
+			continue
+		var d := Vector2(float(w["x"]) - pos.x, float(w["y"]) - pos.z).length()
+		if d < RADIUS and not werk_da.has(i):
+			werk_da[i] = _werk_bauen(st, float(w["x"]), float(w["y"]))
+		elif d > HALTEN and werk_da.has(i):
+			(werk_da[i] as Node).queue_free()
+			werk_da.erase(i)
+
+## Esse (Steinblock mit Glut) und Amboss (Eisenblock mit Horn) als einfache Körper – im Web entstehen sie in werkstatt.ts im Gebäude
+func _werk_bauen(art: String, x: float, z: float) -> Node3D:
+	var w := Node3D.new()
+	add_child(w)
+	w.position = Vector3(x, gel.steh_hoehe(x, z), z)
+	var stein := StandardMaterial3D.new()
+	stein.albedo_color = Color(0.36, 0.33, 0.31)
+	stein.roughness = 1.0
+	var eisen := StandardMaterial3D.new()
+	eisen.albedo_color = Color(0.17, 0.17, 0.19)
+	eisen.roughness = 0.6
+	eisen.metallic = 0.0
+	if art == "esse":
+		var sockel := MeshInstance3D.new()
+		var b := BoxMesh.new()
+		b.size = Vector3(1.0, 0.85, 0.9)
+		sockel.mesh = b
+		sockel.material_override = stein
+		sockel.position.y = 0.425
+		w.add_child(sockel)
+		var glut := MeshInstance3D.new()
+		var gb := BoxMesh.new()
+		gb.size = Vector3(0.7, 0.08, 0.6)
+		glut.mesh = gb
+		var gm := StandardMaterial3D.new()
+		gm.albedo_color = Color(1.0, 0.45, 0.1)
+		gm.emission_enabled = true
+		gm.emission = Color(1.0, 0.4, 0.05)
+		gm.emission_energy_multiplier = 1.8
+		glut.material_override = gm
+		glut.position.y = 0.88
+		w.add_child(glut)
+		var esse_k := MeshInstance3D.new()
+		var kb := BoxMesh.new()
+		kb.size = Vector3(0.5, 1.2, 0.5)
+		esse_k.mesh = kb
+		esse_k.material_override = stein
+		esse_k.position = Vector3(0, 1.45, -0.2)
+		w.add_child(esse_k)
+	else:
+		var fuss := MeshInstance3D.new()
+		var fb := BoxMesh.new()
+		fb.size = Vector3(0.5, 0.45, 0.35)
+		fuss.mesh = fb
+		var holz := StandardMaterial3D.new()
+		holz.albedo_color = Color(0.36, 0.24, 0.14)
+		holz.roughness = 1.0
+		fuss.material_override = holz
+		fuss.position.y = 0.225
+		w.add_child(fuss)
+		var platte := MeshInstance3D.new()
+		var pb := BoxMesh.new()
+		pb.size = Vector3(0.9, 0.18, 0.4)
+		platte.mesh = pb
+		platte.material_override = eisen
+		platte.position.y = 0.54
+		w.add_child(platte)
+		var horn := MeshInstance3D.new()
+		var hb := BoxMesh.new()
+		hb.size = Vector3(0.35, 0.1, 0.22)
+		horn.mesh = hb
+		horn.material_override = eisen
+		horn.position = Vector3(0.6, 0.52, 0)
+		w.add_child(horn)
+	return w
+
 func aktualisieren(pos: Vector3, dt: float) -> void:
 	_zeit += dt
 	if _zeit < 0.5 or objekte.is_empty():
 		return
 	_zeit = 0.0
 	_zustaende()
+	_werk_sync(pos)
 	for i in objekte.size():
 		var o: Array = objekte[i]
 		var d := Vector2(o[2] - pos.x, o[3] - pos.z).length()
@@ -279,7 +362,11 @@ func werkstatt_antippen(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> b
 			best = w
 	if best.is_empty():
 		return false
-	Spielzustand.werkstatt_gewaehlt.emit(String(best["station"]), String(best.get("name", best["station"])), _werk_stand(Vector2(best["x"], best["y"]), Vector2(held_pos.x, held_pos.z)))
+	var stand := _werk_stand(Vector2(best["x"], best["y"]), Vector2(held_pos.x, held_pos.z))
+	if stand == Vector2.INF:
+		Spielzustand.melden("Hier kommst du nicht an die Werkstatt heran. | You cannot reach the workstation here.", "info")
+		return true
+	Spielzustand.werkstatt_gewaehlt.emit(String(best["station"]), String(best.get("name", best["station"])), stand)
 	return true
 
 ## Standplatz höchstens 2,6 Felder an der Werkstatt, begehbar, dem Helden am nächsten (nicht durch eine Wand: freie Linie zur Werkstatt)
@@ -295,6 +382,16 @@ func _werk_stand(ort: Vector2, held: Vector2) -> Vector2:
 				continue
 			if best == Vector2.INF or c.distance_to(held) < best.distance_to(held):
 				best = c
+	if best != Vector2.INF:
+		return best
+	# kein Feld mit freier Linie (Esse/Amboss stehen oft an der Wand): nächstes begehbares Feld bis 3,5 Felder, dem Werkstück am nächsten
+	for dx in range(-4, 5):
+		for dz in range(-4, 5):
+			var c2 := Vector2(floor(ort.x) + 0.5 + dx, floor(ort.y) + 0.5 + dz)
+			if c2.distance_to(ort) > 3.5 or not _frei(c2.x, c2.y):
+				continue
+			if best == Vector2.INF or c2.distance_to(ort) < best.distance_to(ort):
+				best = c2
 	return best
 
 func _linie_frei(a: Vector2, b: Vector2) -> bool:

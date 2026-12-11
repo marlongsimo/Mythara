@@ -9,8 +9,14 @@ GT = os.environ.get("GLTF_TRANSFORM", "npx --yes @gltf-transform/cli@4").split()
 g = json.load(open(os.path.join(W, "realtime/welt/gegnerplaetze.json")))
 held = open(os.path.join(W, "realtime/client/src/welt3d/held3d.ts"), encoding="utf8").read()
 cfg = open(os.path.join(W, "realtime/shared/config.ts"), encoding="utf8").read()
-modelle = {m.group(1): m.group(2) for m in re.finditer(r'\b([a-z_0-9]+):\s*\{\s*datei:\s*"([^"]+)"', held)}
-typen = sorted({a for p in g["plaetze"] for a in p["gegner"]})
+modelle = {}; einzel = {}
+for m in re.finditer(r'\b([a-z_0-9]+):\s*\{\s*datei:\s*"([^"]+)"([^}]*)\}', held):
+    modelle[m.group(1)] = m.group(2); rest = m.group(3)
+    a = re.search(r'angriff:\s*"([^"]+)"', rest); v = re.search(r'variante:\s*"([^"]+)"', rest); t = re.search(r'teile:\s*\[([^\]]*)\]', rest)
+    einzel[m.group(1)] = {"angriff": a.group(1) if a else "angriff", "variante": v.group(1) if v else "", "teile": re.findall(r'"([^"]+)"', t.group(1)) if t else []}
+# alle Gegnerarten des Servers (MONSTER in config.ts) plus die der Plätze: auch Tiere (Kuh, Schaf …), die der Server überall aufstellen kann
+monster = set(re.findall(r'\n  ([a-z_0-9]+): \{ name:', cfg))
+typen = sorted({a for p in g["plaetze"] for a in p["gegner"]} | (monster & set(modelle)))
 aus = {}; fehlt = []
 for t in typen:
     m = re.search(r'\n\s*' + re.escape(t) + r':\s*\{[^\n]*?hoehe:\s*(\d+(?:\.\d+)?)[^\n]*?tempo:\s*(\d+(?:\.\d+)?)', cfg)
@@ -21,11 +27,20 @@ for t in typen:
         quelle = os.path.join(W, "img/figuren-echt3d", (datei or "") + ".glb")
     if not datei or not os.path.exists(quelle):
         fehlt.append(t); continue
-    ziel = f"modelle/figuren/{datei}.glb"
+    ziel = f"modelle/figuren/{os.path.basename(datei)}.glb"
     if not os.path.exists(ziel):
         os.makedirs("modelle/figuren", exist_ok=True); shutil.copy(quelle, ziel); tmp = ziel + ".tmp.glb"
         subprocess.run(GT + ["dequantize", ziel, tmp], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); os.replace(tmp, ziel)
-    aus[t] = {"pfad": f"res://{ziel}", "h": round(2.0 * hoehe / 96.0, 3), "tempo": round(max(0.7, min(2.4, tempo / 2.6)), 2)}
+    aus[t] = {"pfad": f"res://{ziel}", "h": round(2.0 * hoehe / 96.0, 3), "tempo": round(max(0.7, min(2.4, tempo / 2.6)), 2), "angriff": einzel.get(t, {}).get("angriff", "angriff")}
+    # Modelle mit mehreren Waffen/Teilen (Baukasten): nur die Teile der Variante bzw. die genannten Teile zeigen (held3d.ts gegnerTeileSichtbar)
+    ev = einzel.get(t, {})
+    sicht = list(ev.get("teile", []))
+    if not sicht and ev.get("variante"):
+        jf = os.path.join(W, "img/figuren-echt3d", datei + ".json")
+        if os.path.exists(jf):
+            sicht = list(json.load(open(jf)).get("varianten", {}).get(ev["variante"], []))
+    if sicht:
+        aus[t]["sicht"] = sicht
 ALIAS = {"karawanenraeuber": "bandit_dolch", "strandraeuber": "bandit_dolch", "wegelagerer": "wegelagerer_knueppel", "wolf": "steppenwolf"}   # im Spiel nur 2D-Ersatz: Probe nimmt ein ähnliches 3D-Modell
 plaetze = [[round(p["x"] - 6400, 1), round(p["y"] - 6400, 1), [ALIAS.get(a, a) for a in p["gegner"] if a in aus or a in ALIAS], str(p.get("stufe", ""))] for p in g["plaetze"]]
 plaetze = [p for p in plaetze if p[2]]

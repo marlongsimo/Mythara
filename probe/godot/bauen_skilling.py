@@ -40,4 +40,12 @@ for n in ("ziege3d", "schaf3d", "murmeltier3d"):
     z = "modelle/figuren/" + n + ".glb"; q = os.path.join(WURZEL, "img", "figuren-echt3d", n + ".mobil.glb")
     if os.path.exists(q):
         shutil.copy(q, z); subprocess.run(GT + ["dequantize", z, z + ".tmp.glb"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); os.replace(z + ".tmp.glb", z)
+# Banken: Bankmitarbeiter und Schalter (shared/bank.ts, export/bank_dump.mjs)
+_b = json.load(open("welt/bank_quelle.json"))
+json.dump({"bankiers": [{"id": x["id"], "name": x["name"], "modell": x["modell"].replace(".", "_"), "x": round(x["x"] - 6400, 2), "z": round(x["y"] - 6400, 2), "blick": x.get("blick", [0, 1]), "schalter": x.get("schalter", "")} for x in _b["bankiers"]],
+           "schalter": [{"id": x["id"], "x": round(x["x"] - 6400, 2), "z": round(x["y"] - 6400, 2), "name": x.get("bank", "Bank")} for x in _b["schalter"]]}, open("daten/welt/bank.json", "w"), ensure_ascii=False)
+for n in ("npc.bankmitarbeiter", "npc.bankmitarbeiterin"):
+    z = "modelle/figuren/" + n.replace(".", "_") + ".glb"; q = os.path.join(WURZEL, "img", "figuren-echt3d", n + ".mobil.glb")
+    if os.path.exists(q) and not os.path.exists(z):
+        shutil.copy(q, z); subprocess.run(GT + ["dequantize", z, z + ".tmp.glb"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); os.replace(z + ".tmp.glb", z)
 print("Skilling:", len(objekte), "Objekte,", len(modelle), "Modelle")
