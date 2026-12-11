@@ -12,9 +12,6 @@ import { starte, starkerHeld, standNach, MYTHISCH, QUESTS, QB } from "./questwel
 
 const VOR = ["ostufer_das_gruene_licht", "grauwacht_der_weg", "grauwacht_die_glocke", "grauwacht_grab_des_hauptmanns", "hochlande_ueber_den_pass", "hochlande_tiefer_als_erlaubt"];
 const H4_ID = "hochlande_hueter_der_hochlande", H4Q = QUESTS.find((q) => q.id === H4_ID);
-/* Grenzberg (Entscheidung des Nutzers 11.12.): Horst, Eishöhle und Trollhalle liegen hinter der Mauer, H4 ist vorerst nicht im Spiel.
- * Kommt H4 zurück in QUESTS, läuft der Test unten wieder vollständig. */
-if (!H4Q) { console.log("✓ H4 ist vorerst nicht im Spiel (Grenzberg) – nichts zu spielen"); console.log("\nH4 „Die Hüter der Hochlande“: alles in Ordnung"); process.exit(0); }
 /* alle drei Stränge erledigt – der Reihe nach (Antworten und Ereignisse abwechselnd, wie im Spiel) */
 const ant = (st, id) => QB.nachFolge(H4Q, st, { erledige: [id], zeilen: [] }), erg = (st, m) => QB.ereignis(H4Q, st, m);
 let ALLES = ant(standNach(H4Q, []), "weg"); ALLES = erg(erg(ALLES, { art: "erlegen", typ: "grumhold" }), { art: "objekt", id: "h4_kern" }); ALLES = ant(ALLES, "hedda");
