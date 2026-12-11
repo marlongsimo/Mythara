@@ -27,7 +27,7 @@ func _ereignis(e: Dictionary) -> void:
 	elif art == "kritisch":
 		farbe = Color("ff8a3a")
 		text += "!"
-	elif String(e.get("ziel_id", "")) == String(Spielzustand.held.get("id", "#")):
+	elif str(e.get("ziel_id", "")) == str(Spielzustand.held.get("id", "#")):
 		farbe = Stil.LEBEN
 	_zahlen.append({"ziel": e.get("ziel_id", ""), "text": text, "farbe": farbe, "alter": 0.0, "versatz": randf_range(-14.0, 14.0)})
 	if _zahlen.size() > 40:
@@ -65,7 +65,7 @@ func _draw() -> void:
 	var kam := get_viewport().get_camera_3d()
 	if kam == null:
 		return
-	var feind_ziel := String(Spielzustand.kampf.get("ziel_id", ""))
+	var feind_ziel := str(Spielzustand.kampf.get("ziel_id", ""))
 	for id in Spielzustand.gegner:
 		var g: Dictionary = Spielzustand.gegner[id]
 		var lp := float(g.get("lp", 0)); var mx := float(g.get("lp_max", 0))

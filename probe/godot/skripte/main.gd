@@ -319,7 +319,12 @@ func _ready() -> void:
 	var gj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/gegner.json"))
 	for t in gj["typen"]:
 		if not FIG.has(t):
-			FIG[t] = {"pfad": gj["typen"][t]["pfad"], "h": gj["typen"][t]["h"], "tempo": gj["typen"][t]["tempo"], "ruhe": "ruhe", "lauf": "gehen"}
+			FIG[t] = {"pfad": gj["typen"][t]["pfad"], "h": gj["typen"][t]["h"], "tempo": gj["typen"][t]["tempo"], "ruhe": "ruhe", "lauf": "gehen", "angriff": gj["typen"][t].get("angriff", "angriff")}
+			if gj["typen"][t].has("sicht"):
+				FIG[t]["aus"] = ["waffe.", "schild."]
+				FIG[t]["sicht"] = gj["typen"][t]["sicht"]
+		elif gj["typen"][t].has("angriff"):
+			FIG[t]["angriff"] = gj["typen"][t]["angriff"]
 	gegner_plaetze = gj["plaetze"]
 	umgebung = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/welt.json"))
 	gelaende_obj = load("res://skripte/gelaende.gd").new()
