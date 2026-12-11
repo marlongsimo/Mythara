@@ -1,0 +1,109 @@
+/*
+ * Riftmere – ENTWURF Gaunerei-Einführung „Flinke Finger“ (Auftrag Big Update über die Leitstelle, 09.12.; Idee: doku/konzepte/big-update/trickserei.md Abschnitt 9).
+ * Noch nicht im Spiel: alles hinter dem Schalter GAUNEREI_AN. Nichts geht live ohne Wort des Nutzers.
+ * Diese Datei ist absichtlich .ts.txt. Sie braucht Bausteine, die es noch nicht gibt; erst dann wird sie zu shared/quest_gaunerei.ts.
+ *
+ * Braucht von Big Update / Systeme:
+ *   · Ereignisse: { art: "beklauen", ziel }, { art: "knacken", truhe }, { art: "abkuerzung", id }
+ *   · Beruf „gaunerei“, Bedingung { skill: { k: "gaunerei", min } }
+ *   · Freischalten des Berufs nach Schritt 1, hier als Schalter gaunerei_frei (Bed: Schritt „haende“ erledigt). Wenn der Motor es anders löst, passe ich es an.
+ *   · Gegenstände: dietrich_training, wurfseil, glueckskiesel
+ * Braucht von Welt: Strohmann mit Glöckchen am Bettlerschrein, Holzkiste in der Räuberhütte (Lager 4, lager-quests.md),
+ *   Abkürzung „moorsteg“ (= ab_moorsteg_am_rabenmoor in shared/abkuerzungen.json, Big Update mappt). Freischaltung über gaunerei_frei bestätigt (Big Update 09.12.).
+ *   Erst zu shared/quest_gaunerei.ts, wenn die Bausteine auf claude/gaunerei stehen.
+ *
+ * Figur: Spatz (Tilde Linnert), Wanderin und Gelegenheitsdiebin. Flink, frech, nie gemein. Stiehlt nur von denen, die es nicht merken, und redet zu viel.
+ *   Die Wacht kennt sie und lässt sie gewähren, solange sie in Weidenhain nichts mitgehen lässt. Duzt alle.
+ * Lohn: 400 Gaunerei-XP, 1 Wurfseil, 1 Glückskiesel. Den Dietrich (Training) gibt Spatz schon nach Schritt 1, er wird für Schritt 3 gebraucht. 1 Questpunkt.
+ */
+import type { QuestDef, Bed } from "./questbau";
+
+export const FLINKE_FINGER = "weidenhain_flinke_finger";
+const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
+const SCHREIN: [number, number] = [6387, 6751];          /* Spatz neben dem Bettlerschrein am Rand von Weidenhain */
+const STROHMANN: [number, number] = [6389, 6751];        /* Strohmann am Bettlerschrein (Big Update 09.12.; Welt setzt genau) */
+const MOOSRAIN = "moosrain";                               /* Mooshocker am Moosrain (Osthof), wie in quest02 */
+const HUETTE = "raeuberhuette_kiste";                      /* Holzkiste in der Räuberhütte (Lager 4 auf der Lichtung, Issue #344) */
+const HUETTE_XY: [number, number] = [6546, 6586];
+const MOORENDE: [number, number] = [6205.5, 6764.5];     /* Ende des Moorstegs (ab_moorsteg_am_rabenmoor, von 6223.5|6746.5) */
+
+const HILFE = ["Erst der Strohmann hier. Hand rein, Hand raus. Wenn's klingelt, warst du zu langsam.",
+  "Dann ein Mooshocker am Moosrain. Die tragen allerlei im Moos. Sie merken's kaum, und wenn doch, gähnen sie.",
+  "Dann die Kiste in der Räuberhütte. Leer ist sie längst, aber das Schloss ist gut. Zum Üben.",
+  "Und zum Schluss der Moorsteg. Kennt kaum einer. Wir sehen uns drüben am Rabenmoor."];
+
+export const QUEST_FLINKE_FINGER: QuestDef = {
+  id: FLINKE_FINGER, titel: "Flinke Finger", ort: "Weidenhain · Osthof · Räuberhütte · Rabenmoor", start: "Sprich mit Spatz am Bettlerschrein bei Weidenhain.",
+  logNeu: "Am Bettlerschrein vor Weidenhain sitzt eine junge Frau und lässt eine Münze über die Knöchel wandern. Hin und her. Ohne hinzusehen.",
+  logAngeboten: "Spatz am Bettlerschrein will sehen, ob du flinke Finger hast.",
+  logAbgabe: "Du hast den Moorsteg gefunden. Spatz wartet an seinem Ende am Rabenmoor.",
+  logFertig: "Spatz hat dir gezeigt, wie man nimmt, ohne zu fragen. Wer dir mehr beibringen kann, sagt sie nicht. Noch nicht.",
+  geber: "spatz", abgabe: "spatz_moor",
+  figuren: [
+    { id: "spatz", name: "Spatz", modell: "npcfrau3d", x: SCHREIN[0], y: SCHREIN[1], blick: [0, 1] },
+    /* dieselbe Spatz am Ende des Moorstegs, nur solange sie dort wartet */
+    { id: "spatz_moor", name: "Spatz", modell: "npcfrau3d", x: MOORENDE[0], y: MOORENDE[1], blick: [-1, 0], sichtbar: { phase: ["laeuft"], erledigt: ["moorsteg"] } },
+  ],
+  voraussetzungen: [
+    { text: "„Die gesperrte Straße“ abgeschlossen", wenn: { quest: { id: "die_gesperrte_strasse", phase: ["fertig"] } } },
+    { text: "Heldenlevel 5", wenn: { heldenlevel: 5 } },
+  ],
+  schritte: [
+    { id: "haende", text: "Zeig mir deine Hände: den Strohmann beklauen", ereignis: { art: "beklauen", ziel: "strohmann" }, wo: STROHMANN,
+      log: "Spatz hat einen Strohmann mit Glöckchen aufgestellt. Nimm ihm den Beutel ab, ohne dass es klingelt." },
+    { id: "griff", text: "Der erste Griff: einen Mooshocker beklauen", ereignis: { art: "beklauen", ziel: "mooshocker" }, nach: ["haende"], wo: MOOSRAIN,
+      log: "Am Moosrain beim Osthof tragen die Mooshocker allerlei im Moos. Nimm einem etwas ab, bevor er es merkt." },
+    { id: "kiste", text: "Eine Kiste, ein Schloss: die Holzkiste in der Räuberhütte knacken", ereignis: { art: "knacken", truhe: HUETTE }, nach: ["griff"], wo: HUETTE_XY,
+      log: "In der Räuberhütte steht eine Holzkiste mit einem guten Schloss. Knack es mit dem Dietrich von Spatz." },
+    { id: "moorsteg", text: "Über den Moorsteg: die Abkürzung zum Rabenmoor nehmen", ereignis: { art: "abkuerzung", id: "moorsteg" }, nach: ["kiste"],
+      log: "Spatz kennt einen Steg durchs Moor, den kaum einer benutzt. Nimm ihn bis zum Rabenmoor. Sie wartet am Ende." },
+  ],
+  dialoge: {
+    spatz: {
+      reden: [
+        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Spatz lässt die Münze verschwinden. Dann zieht sie sie hinter deinem Ohr hervor.",
+          "Nicht erschrecken. Die war schon immer meine. Glaub ich.", "Du hast ruhige Hände. Das seh ich. Willst du wissen, was man damit noch machen kann, außer Holz hacken?"], antworten: ["annehmen", "wacht", "spaeter"] },
+        { wenn: NEU, zeilen: ["Spatz zählt Münzen. Es sind immer ein paar mehr, als sie hatte."], antworten: ["tschuess"] },
+        { wenn: { ...LAEUFT, offen: ["haende"] }, zeilen: ["Der Strohmann. Hand rein, Hand raus. Wenn's klingelt, nochmal."], antworten: ["hilfe", "tschuess"] },
+        { wenn: { ...LAEUFT, erledigt: ["haende"], offen: ["griff"] }, zeilen: ["Kein Glöckchen. Nicht schlecht für den Anfang.", "Jetzt was, das atmet. Die Mooshocker am Moosrain. Die beißen nicht, die gähnen nur."], antworten: ["werkzeug", "hilfe", "tschuess"] },
+        { wenn: { ...LAEUFT, erledigt: ["griff"], offen: ["kiste"] }, zeilen: ["Und, hat er gegähnt? Gut.", "Jetzt die Kiste in der Räuberhütte. Leer, aber ehrlich verschlossen."], antworten: ["dietrich_neu", "hilfe", "tschuess"] },
+        { wenn: { ...LAEUFT, erledigt: ["kiste"] }, zeilen: ["Du bist ja noch da. Der Moorsteg! Ich warte drüben, nicht hier."], antworten: ["hilfe", "tschuess"] },
+        { wenn: FERTIG, zeilen: ["Na, Flinkfinger? Pass auf, wem du was nimmst. Und nie in Weidenhain. Das ist mein Versprechen an die Wacht, und jetzt auch deins."], antworten: ["tschuess"] },
+      ],
+      optionen: [
+        { id: "annehmen", text: "Zeig es mir. (Quest annehmen)", folge: [{ f: { start: true, zeilen: ["Gut. Erste Regel: Wer guckt, verliert. Zweite Regel: Nie in Weidenhain.",
+          "Da hinten steht ein Strohmann, mit Glöckchen am Beutel. Nimm ihm den Beutel ab. Ohne dass es klingelt."] } }] },
+        { id: "wacht", text: "Und die Wacht lässt dich einfach so?", folge: [{ f: { weiter: true, zeilen: ["Die Wacht lässt mich, weil ich in Weidenhain nichts nehme. Und weil ich ihr sage, wer es doch tut.",
+          "Ehrlich unter Dieben. Klingt komisch, hält aber."] } }] },
+        { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Ich lauf nicht weg. Na ja. Meistens nicht."] } }] },
+        { id: "werkzeug", text: "Brauche ich dafür Werkzeug?", folge: [{ f: { geben: [{ g: "dietrich_training", name: "Dietrich (Training)" }], zeilen: ["Für den Mooshocker nicht. Für später schon. Hier, ein Dietrich. Zum Üben. Bricht, wenn man ihn zwingt."],
+          nichtsZuGeben: ["Den Dietrich hast du schon. Linke Tasche."] } }] },
+        { id: "dietrich_neu", text: "Ich habe keinen Dietrich mehr.", folge: [{ f: { geben: [{ g: "dietrich_training", name: "Dietrich (Training)" }], zeilen: ["Schon verloren? Hier. Der war sowieso nicht meiner."],
+          nichtsZuGeben: ["Du hast doch einen. Linke Tasche. Ich hab nachgesehen."] } }] },
+        { id: "hilfe", text: "Wie war das noch?", folge: [{ f: { weiter: true, zeilen: HILFE } }] },
+        { id: "tschuess", text: "Bis bald.", folge: [{ f: { zeilen: ["Halt deine Taschen zu."] } }] },
+      ],
+    },
+    spatz_moor: {
+      reden: [
+        { wenn: { ...LAEUFT, alle: true }, zeilen: ["Spatz sitzt auf dem letzten Brett des Stegs und lässt die Füße über dem Moor baumeln.",
+          "Du hast ihn gefunden. Die meisten laufen drei Stunden außenrum und fluchen."], antworten: ["abschluss"] },
+        { zeilen: ["Psst. Hier bin ich nicht."], antworten: ["tschuess"] },
+      ],
+      optionen: [
+        { id: "abschluss", text: "Und jetzt?", folge: [{ f: { abschluss: true, zeilen: ["Jetzt kannst du's. Ein bisschen. Mehr bringt dir jemand anderes bei, in Graufurt. Wenn du so weit bist, sag ich dir, wo.",
+          "Hier. Ein Wurfseil, für Stellen, an die man sonst nicht kommt. Und ein Kiesel. Bringt Glück. Hab ich gehört. Von wem, sag ich nicht."] } }] },
+        { id: "tschuess", text: "Bis bald.", folge: [{ f: { zeilen: ["Mhm."] } }] },
+      ],
+    },
+  },
+  /* Schritt 1 schaltet den Beruf frei und Spatz gibt den Dietrich: im Motor als Lohn des Schritts oder hier über den Schalter (Big Update entscheidet) */
+  schalter: { gaunerei_frei: { erledigt: ["haende"] } },
+  glueckwunsch: "Flinke Finger, Flinkfinger. Und nie in Weidenhain, klar?",
+  belohnungText: "Belohnung: 400 Gaunerei-XP, 1 Wurfseil, 1 Glückskiesel · nach dem ersten Schritt: der Beruf Gaunerei und ein Dietrich (Training)",
+  belohnung: { berufe: { gaunerei: 400 }, gegenstaende: [{ g: "wurfseil" }, { g: "glueckskiesel" }] },
+  punkte: 1,
+};
+
+/* Folgeaufgaben je Region (später, als aufgabe: true): Küste „Die Truhe im Wrack“ (Spur der Strandräuber), Hochlande „Die Spalte im alten Stollen“,
+ * Glutsande „Ein Seil über den Strom“. Meisterin Lene Nimmer in Graufurt (Meister-Zeichen ab Stufe 100): Spatz verweist im Abschluss schon auf „jemanden in Graufurt“. */
