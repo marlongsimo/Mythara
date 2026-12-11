@@ -24,6 +24,14 @@ func _weg(n: String) -> void:
 ## Im Web-Spiel nur 2D: die Probe nimmt ein ähnliches 3D-Modell (wie bauen_gegner.py)
 const ALIAS := {"karawanenraeuber": "bandit_dolch", "strandraeuber": "bandit_dolch", "wegelagerer": "wegelagerer_knueppel", "wolf": "steppenwolf"}
 
+## Beim Sammeln arbeitet der Held (Beil, Spitzhacke, Angel); sonst Ruhehaltung
+const ARBEIT := {"holz": "hieb1h", "berg": "hieb2h", "fisch": "angeln_warten"}
+func _arbeit_anim(ruhe: String) -> String:
+	var sa: Dictionary = Spielzustand.sammeln
+	if sa.get("aktiv", false) and ARBEIT.has(String(sa.get("beruf", ""))):
+		return ARBEIT[String(sa["beruf"])]
+	return ruhe
+
 func _art_fuer(art: String, standard: String) -> String:
 	art = ALIAS.get(art, art)
 	art = art.replace(".", "_")   # „npc.fischer“ (Server) -> „npc_fischer“ (Modell)
@@ -74,7 +82,7 @@ func _process(_dt: float) -> void:
 		w.position = Vector3(p.x, haupt.gelaende_obj.steh_hoehe(p.x, p.y), p.y)
 		if d.length() > 0.001:
 			w.rotation.y = lerp_angle(w.rotation.y, atan2(d.x, d.y), 0.3)
-		haupt._anim(fg, fg["lauf"] if Netz.laeuft(h) else fg["ruhe"])
+		haupt._anim(fg, fg["lauf"] if Netz.laeuft(h) else _arbeit_anim(fg["ruhe"]))
 		held_alt = p
 	for id in Spielzustand.spieler:
 		_setzen(_sicherstellen("Spieler_%s" % str(id), "held"), Spielzustand.spieler[id])
