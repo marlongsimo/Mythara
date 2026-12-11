@@ -92,7 +92,7 @@ func _npcs_bauen() -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/npcs.json"))
 	# Bildfiguren: Streifen aus Einzelbildern, Blickrichtung zur Kamera, ruhig vor und zurück durch die Bilder (wie welt3d.ts figuren())
 	var i := 0
-	for f in d["sprites"]:
+	for f in ([] if online else d["sprites"]):
 		var tex: Texture2D = load("res://modelle/figuren/npc/%s.webp" % f["figur"])
 		if tex == null:
 			continue
@@ -114,14 +114,15 @@ func _npcs_bauen() -> void:
 		add_child(sp)
 		npc_sprites.append({"node": sp, "n": n, "takt": float(i) * 0.7})
 		i += 1
-	# Stadtwache als 3D-Figur am Osttor
-	var w := _figur_bauen("stadtwache3d")
-	var wx := float(d["wache"]["x"])
-	var wz := float(d["wache"]["y"])
-	w["wurzel"].position = Vector3(wx, gelaende_obj.steh_hoehe(wx, wz), wz)
-	w["wurzel"].rotation.y = -PI / 2.0 if bool(d["wache"]["links"]) else 0.0
-	add_child(w["wurzel"])
-	_anim(w, "ruhe")
+	# Stadtwache als 3D-Figur am Osttor (mit Server stellt der Server die Wachen auf)
+	if not online:
+		var w := _figur_bauen("stadtwache3d")
+		var wx := float(d["wache"]["x"])
+		var wz := float(d["wache"]["y"])
+		w["wurzel"].position = Vector3(wx, gelaende_obj.steh_hoehe(wx, wz), wz)
+		w["wurzel"].rotation.y = -PI / 2.0 if bool(d["wache"]["links"]) else 0.0
+		add_child(w["wurzel"])
+		_anim(w, "ruhe")
 	# Bewohner, die umhergehen (Wegsuche über das Gehraster: Wände und Möbel sind gesperrt)
 	for sp_ in d["wanderer"]:
 		var g := _figur_bauen(sp_["datei"])
@@ -368,8 +369,7 @@ func _ready() -> void:
 		add_child(o)
 		neue_haeuser.append(o)
 	_gitter_bauen()
-	if not online:
-		_npcs_bauen()   # mit Server kommen NPCs vom Server
+	_npcs_bauen()   # mit Server: nur die Bewohner, die umhergehen (Nutzerwunsch 11.12.); feste Figuren und Wache kommen vom Server
 	_held_bauen()
 	if online:
 		figuren_verwalter = load("res://figuren/figuren.gd").new()
@@ -1176,8 +1176,7 @@ func _process(dt: float) -> void:
 	welt_mgr.aktualisieren(held["wurzel"].position)
 	skilling_obj.aktualisieren(held["wurzel"].position, dt)
 	tiere_obj.aktualisieren(held["wurzel"].position, dt)
-	if not online:
-		_npcs_bewegen(dt)
+	_npcs_bewegen(dt)   # Bewohner gehen auch mit Server umher (wie im Web, rein darstellend)
 	_daecher_pruefen()
 	if not online:
 		_gegner_bewegen(dt)
