@@ -193,10 +193,10 @@ func _bau_karte() -> void:
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(ring)
 	_karte = Control.new()
+	_karte.set_script(load("res://hud/minikarte.gd"))
 	_karte.position = Vector2(cx - 80, cy - 80)
 	_karte.size = Vector2(160, 160)
 	_karte.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_karte.draw.connect(_karte_zeichnen)
 	add_child(_karte)
 	for sig in [Spielzustand.held_geaendert, Spielzustand.gegner_geaendert, Spielzustand.npc_geaendert, Spielzustand.spieler_geaendert]:
 		if not sig.is_connected(_karte_neu):
@@ -256,21 +256,6 @@ func _balken_zeichnen() -> void:
 func _karte_neu(_a = null) -> void:
 	if _karte:
 		_karte.queue_redraw()
-
-func _karte_zeichnen() -> void:
-	var s := _karte.size
-	var m := s * 0.5
-	var rad := 80.0
-	_karte.draw_circle(m, rad, Color("1d4a1a"))
-	var mitte: Vector2 = Spielzustand.held.get("pos", Vector2.ZERO)
-	var mass := rad * 2.0 / 64.0
-	for gruppe in [[Spielzustand.gegner, Stil.LEBEN], [Spielzustand.npcs, Stil.GRUEN], [Spielzustand.spieler, Stil.EP]]:
-		for e in gruppe[0].values():
-			var q: Vector2 = m + (e.get("pos", Vector2.ZERO) - mitte) * mass
-			if q.distance_to(m) < rad - 4.0:
-				_karte.draw_circle(q, 4.0, gruppe[1])
-	_karte.draw_circle(m, 6.0, Color.WHITE)
-	_karte.draw_arc(m, 7.0, 0, TAU, 24, Color("2f6fd0"), 2.0)
 
 # ── SOLO-Band und Rundknöpfe ──
 func _bau_leiste() -> void:
