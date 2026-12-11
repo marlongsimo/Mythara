@@ -20,6 +20,8 @@ signal meldung_neu(m: Dictionary)
 ## Skilling (Netz füllt): eine Stelle wurde leer/kam wieder (beruf: holz, berg, kraut, fisch, wurm, licht, pflanze), Ereignis beim Sammeln
 signal sammel_leer_geaendert(beruf: String)
 signal sammel_ereignis(e: Dictionary)
+## Handwerk/Kochen (Netz füllt): Ablauf an einer Station
+signal herstell_ereignis(e: Dictionary)
 
 ## "getrennt" | "verbindet" | "angemeldet" | "im_spiel"
 var verbindung := "getrennt":
@@ -59,6 +61,8 @@ var kampfart := "einzel"
 var sammel_leer: Dictionary = {}
 ## Skilling: was der Held gerade sammelt: {beruf, id, aktiv: bool, moment_bis: ms} (leer = nichts)
 var sammeln: Dictionary = {}
+## Handwerk/Kochen: was der Held gerade herstellt: {rezept, station, menge, rest, aktiv: bool, ms (je Stück), glut_bis: ms} (leer = nichts)
+var herstellen: Dictionary = {}
 ## letzte Systemmeldung: {text, art}
 var meldung: Dictionary = {}
 
@@ -116,6 +120,9 @@ func sammel_leer_setzen(beruf: String, stellen: Dictionary) -> void:
 func sammel_melden(e: Dictionary) -> void:
 	sammel_ereignis.emit(e)
 
+func herstell_melden(e: Dictionary) -> void:
+	herstell_ereignis.emit(e)
+
 func melden(text: String, art := "info") -> void:
 	meldung = {"text": text, "art": art}
 	meldung_neu.emit(meldung)
@@ -123,6 +130,7 @@ func melden(text: String, art := "info") -> void:
 func zuruecksetzen() -> void:
 	sammel_leer = {}
 	sammeln = {}
+	herstellen = {}
 	held = {}
 	helden = []
 	spieler.clear()
