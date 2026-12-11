@@ -126,11 +126,12 @@ func _abgemeldet() -> void:
 ## Passwort zur Bestätigung wie im Web (willkommen.html)
 func konto_loeschen(passwort := "") -> void:
 	var http := server_url.replace("wss://", "https://").replace("ws://", "http://")
-	_soll_verbunden = false
-	_trennen(1000, "abmelden")
+	# wie willkommen.html: <Serveradresse ohne Schrägstrich am Ende>/konto/loeschen (…/r1/konto/loeschen)
 	if await Konto.konto_loeschen(passwort, http):
-		Spielzustand.zuruecksetzen()
-		Spielzustand.verbindung = "getrennt"
+		var m := Spielzustand.meldung.duplicate()
+		_abgemeldet()   # Verbindung zu, Zustand leer, verbindung = „getrennt“ → Anmeldebildschirm
+		if not m.is_empty():
+			Spielzustand.melden(m.text, m.art)
 
 ## Je Konto gibt es genau einen Helden (Server: rpg_held, Migration 040). Spielzustand.helden: [] = noch keiner → Figurenerstellung,
 ## sonst [{id, name, level, aussehen: {g, frisur, bart, haar, haut}, waffe}]. Der Server nimmt Aussehen und Startwaffe beim Betreten aus dem Konto.
@@ -179,7 +180,8 @@ func _verbinden() -> void:
 			_verloren(-3, "kein token")   # Netz weg beim Auffrischen: später noch einmal
 		else:
 			_soll_verbunden = false
-			Spielzustand.melden("Bitte neu anmelden. | Please sign in again.", "fehler")
+			if not "abgelaufen" in String(Spielzustand.meldung.get("text", "")):   # Konto.token meldet den Ablauf schon selbst
+				Spielzustand.melden("Bitte neu anmelden. | Please sign in again.", "fehler")
 			Spielzustand.verbindung = "getrennt"
 		return
 	if _ws != null or not _soll_verbunden:

@@ -79,7 +79,11 @@ func konto_loeschen(passwort: String, server_http: String) -> bool:
 	if t == "":
 		Spielzustand.melden("Bitte zuerst anmelden. | Please sign in first.", "fehler"); return false
 	var kopf := ["content-type: application/json", "authorization: Bearer " + t, "origin: " + HERKUNFT]
+	if passwort == "":
+		Spielzustand.melden("Bitte gib dein Passwort ein. | Please enter your password.", "fehler"); return false
 	var r := await _http(HTTPClient.METHOD_POST, server_http.trim_suffix("/") + "/konto/loeschen", kopf, {"passwort": passwort})
+	if r.code == 0 or (r.code >= 500 and not (r.data is Dictionary)):
+		Spielzustand.melden("Keine Verbindung zum Server. Versuch es gleich noch einmal. | No connection to the server. Please try again.", "fehler"); return false
 	if not (r.data is Dictionary) or not r.data.get("ok", false):
 		Spielzustand.melden(_fehlertext(r.data, "Das hat nicht geklappt. | That did not work."), "fehler"); return false
 	_sitzung = {}
@@ -96,8 +100,11 @@ func token() -> String:
 		return _sitzung["access_token"]
 	var r := await _http(HTTPClient.METHOD_POST, SB_URL + "/auth/v1/token?grant_type=refresh_token", _kopf(), {"refresh_token": _sitzung.get("refresh_token", "")})
 	if r.code != 200:
-		if r.code >= 400 and r.code < 500:
-			_sitzung = {}; _speichern(); Spielzustand.konto = null
+		if r.code >= 400 and r.code < 500:   # Sitzung ungültig (abgelaufen, Konto gelöscht, anderswo abgemeldet): sauber zurück zur Anmeldung
+			_sitzung = {}; _speichern()
+			Netz._abgemeldet()
+			Spielzustand.konto = null
+			Spielzustand.melden("Deine Anmeldung ist abgelaufen – bitte melde dich neu an. | Your session has expired – please sign in again.", "fehler")
 		return ""
 	_uebernehmen(r.data, _sitzung.get("anonym", false))
 	return _sitzung["access_token"]
