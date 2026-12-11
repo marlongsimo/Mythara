@@ -1,0 +1,579 @@
+extends Control
+## Weltkarte des Live-Spiels (uebersicht.ts + kartenebene.ts, #ez-uebersicht): Vollbild-Karte mit Legende links, Namen und Symbolen nach Zoomstufe (Welt · Gegend · Nah),
+## Titelpille „Karte · Waldmark“, Zoomknöpfen mit Stufenanzeige, „Du bist hier“. Ziehen verschiebt, Mausrad/+/− zoomt, ◎ springt zum eigenen Standort.
+## Bilder: hud/bilder/karte_gegend.webp (aus den Regionsbildern karte2-<id>.webp der Welt-Pipeline zusammengesetzt, 1,2 px je Feld), karte_welt.webp (Stufe „Welt“),
+## hud/bilder/karte/<symbol>.webp. Daten: hud/daten/karte.json (Ortsnamen aus welt/ortsnamen.json, Symbole aus welt.json, Läden/Banken aus shared/laeden.ts, bank.ts).
+## Eigene Stelle: Spielzustand.held.pos (Felder), sonst Waldmark-Marktplatz. Besitzer: Godot-HUD, Rolle Karte.
+signal zaehler(text: String)
+signal schliessen
+static func titel() -> String: return "Karte"
+static func groesse() -> Vector2: return Vector2(4, 4)
+static func position(_hud: Vector2) -> Vector2: return Vector2(-50, -50)
+
+const STUFEN := [0.4, 1.2, 4.0]          ## Bildpunkte je Feld
+const MASS := [0.55, 0.75, 1.0]          ## Symbol-/Namensmaß je Stufe (--wkm)
+const STUFEN_NAME := ["Welt", "Gegend", "Nah"]
+const ARTEN := [
+	{"id": "orte", "text": "Orte", "ab": 0, "sym": []},
+	{"id": "bank", "text": "Bank", "ab": 0, "sym": ["bank"]},
+	{"id": "dungeon", "text": "Dungeon · Boss", "ab": 0, "sym": ["dungeon"]},
+	{"id": "stein", "text": "Splittersteine", "ab": 0, "sym": ["splitterstein", "splitterstein_gebunden"]},
+	{"id": "laden", "text": "Läden", "ab": 1, "sym": ["handwerkshaendler", "waffenhaendler", "ausruestungshaendler", "traenkehaendler", "essenhaendler", "troedler", "friseur", "taverne", "faehre"]},
+	{"id": "handwerk", "text": "Handwerk", "ab": 1, "sym": ["amboss", "ofen", "werkbank", "bindestein"]},
+	{"id": "kochen", "text": "Kochstellen", "ab": 1, "sym": ["kochstelle"]},
+	{"id": "rohstoff", "text": "Holz · Erz · Fisch", "ab": 1, "sym": ["holzfaellerei", "mine", "fanggrund"]},
+]
+const GOLD := Color("d9ad55")
+
+static var _daten := {}
+var _hud: Control
+var _w := 2000.0
+var _h := 923.0
+var _stufe := 1
+var _mitte := Vector2(6448, 6437.5)
+var _ich := Vector2(6448, 6437.5)
+var _aus := {}
+var _flaeche: Control
+var _tex_gegend: Texture2D
+var _tex_welt: Texture2D
+var _symtex := {}
+var _namen: Array = []
+var _drag := false
+var _drag_start := Vector2.ZERO
+var _drag_weg := 0.0
+var _schild := ""
+var _schild_pos := Vector2.ZERO
+var _schild_zeit := 0.0
+var _legende: Control
+var _stufen_ctl: Control
+var _kopf: Control
+var _suche: LineEdit
+var _treffer: Control
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var lf := get_parent().get_parent() as Control
+	for c in lf.get_children():
+		if c != get_parent():
+			c.visible = false
+	_hud = GhHilfe.hud_von(self)
+	if _hud == null:
+		return
+	GhHilfe.schriften_fein()
+	_w = _hud.size.x
+	_h = _hud.size.y
+	if _daten.is_empty():
+		var f := FileAccess.open("res://hud/daten/karte.json", FileAccess.READ)
+		if f:
+			_daten = JSON.parse_string(f.get_as_text())
+	_tex_gegend = load("res://hud/bilder/karte_gegend.webp")
+	_tex_welt = load("res://hud/bilder/karte_welt.webp")
+	var hp = GhHilfe.zustand("held")
+	_ich = Vector2(_daten.ich[0], _daten.ich[1])
+	if hp is Dictionary and hp.get("pos") is Vector2:
+		# Spielzustand rechnet relativ zur Kampfzone (Netz: x0/y0 der Welt-Zone 5952/4960); nur übernehmen, wenn es auf der Weltkarte liegt
+		var w: Vector2 = hp.get("pos") + Vector2(5952, 4960)
+		if Rect2(5952, 4960, 2400, 3168).has_point(w) and w.y > 5900:
+			_ich = w
+	_mitte = _ich
+	_namen_vorbereiten()
+	_wurzel_bauen()
+
+func _exit_tree() -> void:
+	if _flaeche != null and is_instance_valid(_flaeche):
+		_flaeche.get_parent().queue_free()
+
+func _symbol(s: String) -> Texture2D:
+	if not _symtex.has(s):
+		var p := "res://hud/bilder/karte/%s.webp" % s
+		_symtex[s] = load(p) if ResourceLoader.exists(p) else null
+	return _symtex[s]
+
+static func _rang(art: String) -> String:
+	if art.contains("Stadt"):
+		return "stadt"
+	if art.contains("Dorf") or art.contains("Gehöft") or art.contains("Ruineninsel"):
+		return "dorf"
+	if art.contains("Landschaft") or art.contains("Wald") or art.contains("Tal"):
+		return "land"
+	return "klein"
+
+func _namen_vorbereiten() -> void:
+	_namen = []
+	for g in _daten.gebiete:
+		_namen.append({"name": g.name, "art": g.art, "x": g.schrift[0], "y": g.schrift[1], "grenze": g.get("grenze", null)})
+	for p in _daten.orte:
+		_namen.append({"name": p.name, "art": p.art, "x": p.x, "y": p.y, "grenze": null})
+
+static func _zeige_name(art: String, st: int) -> bool:
+	var r := _rang(art)
+	return r == "stadt" or (r == "land" and st <= 1) or (r == "dorf" and st >= 1) or st == 2
+
+func _art_von(s: String) -> Dictionary:
+	for a in ARTEN:
+		if s in a.sym:
+			return a
+	return ARTEN[4]
+
+func _zahl(id: String) -> int:
+	if id == "orte":
+		var n := 0
+		for q in _namen:
+			if _zeige_name(q.art, _stufe):
+				n += 1
+		return n
+	var n := 0
+	for s in _daten.symbole:
+		if _art_von(s.s).id == id:
+			n += 1
+	return n
+
+# ── Aufbau ──────────────────────────────────────────────────────────────────
+func _wurzel_bauen() -> void:
+	var wurzel := Control.new()
+	wurzel.size = _hud.size
+	wurzel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_hud.add_child(wurzel)
+	var bg := ColorRect.new()
+	bg.color = Color("0c0906")
+	bg.size = wurzel.size
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wurzel.add_child(bg)
+	_flaeche = Control.new()
+	_flaeche.size = wurzel.size
+	_flaeche.clip_contents = true
+	_flaeche.mouse_filter = Control.MOUSE_FILTER_STOP
+	_flaeche.draw.connect(_zeichnen)
+	_flaeche.gui_input.connect(_eingabe)
+	wurzel.add_child(_flaeche)
+	_legende_bauen(wurzel)
+	_kopf = Control.new()
+	_kopf.size = wurzel.size
+	_kopf.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_kopf.draw.connect(_kopf_zeichnen)
+	wurzel.add_child(_kopf)
+	_knoepfe_bauen(wurzel)
+	_flaeche.queue_redraw()
+	_kopf.queue_redraw()
+
+func _px(f: Vector2) -> Vector2:
+	var z: float = STUFEN[_stufe]
+	return Vector2(_w * 0.5, _h * 0.5) + (f - _mitte) * z
+
+func _zeichnen() -> void:
+	var z: float = STUFEN[_stufe]
+	var f := _flaeche
+	# Karten-Bilder
+	if _stufe == 0:
+		var p := _px(Vector2(5952, 4960))
+		f.draw_texture_rect(_tex_welt, Rect2(p, Vector2(2400, 3168) * z), false)
+		# Regionen der Gegend-Karte liegen im Weltbild schon drin
+	else:
+		var p2 := _px(Vector2(_daten.x0, _daten.y0))
+		if _stufe == 1 or true:
+			f.draw_texture_rect(_tex_gegend, Rect2(p2, Vector2(1500, 1000) * z), false)
+	var m: float = MASS[_stufe]
+	var sicht := Rect2(-_w * 0.6, -_h * 0.6, _w * 2.2, _h * 2.2)
+	# Symbole
+	var gruppen: Array = []
+	var rohe: Array = []
+	var R: float = (26.0 if _stufe == 2 else 34.0) * m
+	for q in _daten.symbole:
+		var a := _art_von(q.s)
+		if a.ab > _stufe or _aus.has(a.id):
+			continue
+		var p3 := _px(Vector2(q.x, q.y))
+		if not sicht.has_point(p3):
+			continue
+		if _stufe == 1 and a.id == "rohstoff":
+			var gefunden := false
+			for g in rohe:
+				if g.s[0] == q.s and g.p.distance_to(p3) < R * 1.4:
+					g.n += 1
+					gefunden = true
+					break
+			if not gefunden:
+				rohe.append({"p": p3, "s": [q.s], "n": 1})
+			continue
+		var gef := false
+		for g in gruppen:
+			if g.p.distance_to(p3) < R:
+				g.n += 1
+				if not (q.s in g.s):
+					g.s.append(q.s)
+				gef = true
+				break
+		if not gef:
+			gruppen.append({"p": p3, "s": [q.s], "n": 1})
+	for g in rohe:
+		_sym_zeichnen(g.p, g.s[0], 18.0 * m, 13.0 * m, GOLD if false else Color("8fbf6a"), 1.2 * m, ("×%d" % g.n) if g.n > 1 else "", Color("bfe39a"), 8.5 * m, 0.92)
+	for g in gruppen:
+		var gross := _stufe == 0
+		_sym_zeichnen(g.p, g.s[0], (30.0 if gross else 24.0) * m, (22.0 if gross else 18.0) * m, GOLD, 1.5 * m, ("+%d" % (g.s.size() - 1)) if g.s.size() > 1 else "", Color("ffd36a"), 9.5 * m, 1.0)
+	# Namen
+	if not _aus.has("orte"):
+		var ord := {"stadt": 0, "land": 1 if _stufe == 0 else 2, "dorf": 3 if _stufe == 0 else 1, "klein": 4}
+		var sortiert := _namen.duplicate()
+		sortiert.sort_custom(func(a, b): return ord[_rang(a.art)] < ord[_rang(b.art)])
+		var belegt: Array = []
+		for n in sortiert:
+			if not _zeige_name(n.art, _stufe):
+				continue
+			var r := _rang(n.art)
+			var ueber: bool = _stufe >= 1 and n.grenze != null and (r == "stadt" or r == "dorf")
+			var p4 := _px(Vector2(n.x, n.grenze[1] if ueber else n.y))
+			if ueber:
+				p4.y -= 14.0
+			elif _stufe == 0 and r == "stadt":
+				p4.y -= 18.0
+			if not sicht.has_point(p4):
+				continue
+			var rect := _name_zeichnen(f, Tx.t(String(n.name)), r, p4, m, belegt)
+			if rect.size != Vector2.ZERO:
+				belegt.append(rect)
+			if _stufe == 0 and r == "stadt" and rect.size != Vector2.ZERO:
+				var d := p4 + Vector2(0, 18)
+				f.draw_circle(d, 3.5 * 2.0 * m, Color("ffd36a"))
+				f.draw_arc(d, 7.0 * m, 0, TAU, 20, Color("3a2a12"), 1.5)
+	# eigener Standort
+	var ip := _px(_ich)
+	if Rect2(0, 0, _w, _h).has_point(ip):
+		var t := Tx.t("Du bist hier")
+		var fo := SStil.klein()
+		var tw := fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		var bw := tw + 12.0
+		var br := Rect2(ip + Vector2(-bw * 0.5, 14), Vector2(bw, 18))
+		f.draw_rect(br, Color(15.0 / 255.0, 30.0 / 255.0, 55.0 / 255.0, 0.85))
+		f.draw_rect(br, Color("4fa3ff"), false, 1.0)
+		f.draw_string(fo, br.position + Vector2(6, 13), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.WHITE)
+	if _schild != "":
+		var fo2 := SStil.klein()
+		var tw2 := fo2.get_string_size(_schild, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		var r2 := Rect2(_schild_pos + Vector2(-tw2 * 0.5 - 10, -34), Vector2(tw2 + 20, 26))
+		GhHilfe.runde(f, r2.grow(1.0), 9.0, GOLD)
+		GhHilfe.runde(f, r2, 8.0, Color(20.0 / 255.0, 14.0 / 255.0, 8.0 / 255.0, 0.95))
+		f.draw_string(fo2, r2.position + Vector2(10, 18), _schild, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("fff3d2"))
+
+func _sym_zeichnen(p: Vector2, s: String, d: float, bild: float, ring: Color, ringb: float, badge: String, badge_f: Color, badge_g: float, alpha: float) -> void:
+	var f := _flaeche
+	var r := d * 0.5
+	f.draw_circle(p, r + ringb * 2.0, Color(0, 0, 0, 0.45 * alpha))
+	f.draw_circle(p, r + ringb, Color(ring.r, ring.g, ring.b, alpha))
+	f.draw_circle(p, r, Color("3a2a14"))
+	f.draw_circle(p, r * 0.55, Color("1c140a"))
+	var t := _symbol(s)
+	if t != null:
+		f.draw_texture_rect(t, Rect2(p - Vector2(bild, bild) * 0.5, Vector2(bild, bild)), false, Color(1, 1, 1, alpha))
+	if badge != "":
+		var fo := SStil.klein()
+		var gi := maxi(7, roundi(badge_g))
+		var tw := fo.get_string_size(badge, HORIZONTAL_ALIGNMENT_LEFT, -1, gi).x
+		var br := Rect2(p + Vector2(r - 1.0 + 7.0 * 0 - tw * 0.5 + 3.0, -r - 6.0 * 0.0 - 2.0), Vector2(tw + 6.0, badge_g + 2.0))
+		GhHilfe.runde(f, br, 6.0, badge_f)
+		f.draw_string(fo, br.position + Vector2(3, badge_g), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, gi, Color("1a1208"))
+
+func _name_zeichnen(f: Control, text: String, rang: String, p: Vector2, m: float, belegt: Array) -> Rect2:
+	var fo: Font
+	var gr: float
+	var farbe: Color
+	var em := 0.0
+	match rang:
+		"stadt":
+			fo = SStil.titel()
+			gr = 15.0 * m
+			farbe = Color("ffe7a8")
+			em = 0.05
+		"dorf":
+			fo = SStil.titel()
+			gr = 12.0 * m
+			farbe = Color("fff3d2")
+		"land":
+			fo = load("res://hud/schrift/cormorant-garamond-latin-400-italic.woff2")
+			gr = 14.0 * m
+			farbe = Color(0.953, 0.902, 0.769, 0.88)
+			em = 0.12
+		_:
+			fo = Stil.schrift_text()
+			gr = 11.0 * m
+			farbe = Color("f0e4c8")
+	var gi := maxi(6, roundi(gr))
+	var font := GhHilfe.fv(fo, gi, em)
+	var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, gi).x
+	var th := font.get_height(gi)
+	var rect := Rect2(p - Vector2(tw * 0.5, th * 0.5), Vector2(tw, th))
+	for b in belegt:
+		if rect.position.x < b.end.x + 6.0 and rect.end.x > b.position.x - 6.0 and rect.position.y < b.end.y + 2.0 and rect.end.y > b.position.y - 2.0:
+			return Rect2()
+	var base := rect.position + Vector2(0, font.get_ascent(gi))
+	f.draw_string_outline(font, base + Vector2(0, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, gi, 3, Color(0, 0, 0, 0.75))
+	f.draw_string(font, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, gi, farbe)
+	return rect
+
+# ── Eingabe ─────────────────────────────────────────────────────────────────
+func _eingabe(e: InputEvent) -> void:
+	if e is InputEventMouseButton:
+		if e.button_index == MOUSE_BUTTON_LEFT:
+			if e.pressed:
+				_drag = true
+				_drag_start = e.position
+				_drag_weg = 0.0
+			else:
+				_drag = false
+				if _drag_weg < 6.0:
+					_tippen(e.position)
+		elif e.pressed and e.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_zoom(1)
+		elif e.pressed and e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_zoom(-1)
+	elif e is InputEventMouseMotion and _drag:
+		_drag_weg += e.relative.length()
+		_mitte -= e.relative / STUFEN[_stufe]
+		_flaeche.queue_redraw()
+
+func _tippen(pos: Vector2) -> void:
+	_schild = ""
+	var best := 14.0
+	for q in _daten.symbole:
+		var a := _art_von(q.s)
+		if a.ab > _stufe or _aus.has(a.id):
+			continue
+		var p := _px(Vector2(q.x, q.y))
+		var d := p.distance_to(pos)
+		if d < best:
+			best = d
+			_schild = Tx.t(String(q.get("n", _daten.symbolNamen.get(q.s, q.s))))
+			_schild_pos = p
+	_flaeche.queue_redraw()
+
+func _zoom(r: int) -> void:
+	var n := clampi(_stufe + r, 0, 2)
+	if n != _stufe:
+		_stufe = n
+		_neu_bauen()
+
+func _neu_bauen() -> void:
+	_flaeche.queue_redraw()
+	_kopf.queue_redraw()
+	_stufen_ctl.queue_redraw()
+	_legende_zeilen()
+
+func _hin(f: Vector2) -> void:
+	_mitte = f
+	_flaeche.queue_redraw()
+
+# ── Titelpille ──────────────────────────────────────────────────────────────
+func _kopf_zeichnen() -> void:
+	var k := _kopf
+	var t1 := Tx.t("Karte")
+	var t2 := Tx.t("Waldmark")
+	var f1 := GhHilfe.fv(SStil.titel(), 16, 0.0)
+	var w1 := f1.get_string_size(t1, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	var w2 := SStil.titel().get_string_size(t2, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+	var bw := 18.0 + w1 + 10.0 + w2 + 18.0 + 2.0
+	var r := Rect2((_w - bw) * 0.5, 12, bw, 38)
+	GhHilfe.runde(k, r, 19.0, Color("8a6d3b"))
+	GhHilfe.runde(k, r.grow(-1.0), 18.0, Color(20.0 / 255.0, 16.0 / 255.0, 10.0 / 255.0, 0.82))
+	k.draw_string(f1, Vector2(r.position.x + 19.0, 37.5), t1, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("f3e6c4"))
+	k.draw_string(SStil.titel(), Vector2(r.position.x + 19.0 + w1 + 10.0, 37.5), t2, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("d8c28e"))
+
+# ── Knöpfe rechts ───────────────────────────────────────────────────────────
+func _rund(wurzel: Control, pos: Vector2, zeichen: String, bei: Callable) -> void:
+	var b := Control.new()
+	b.position = pos
+	b.size = Vector2(44, 44)
+	b.mouse_filter = Control.MOUSE_FILTER_STOP
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.draw.connect(func():
+		var c := b.size * 0.5
+		b.draw_circle(c, 22.0, Color(0.6, 0.45, 0.2, 0.5))
+		b.draw_circle(c, 21.0, Color(28.0 / 255.0, 22.0 / 255.0, 14.0 / 255.0, 0.92))
+		var g := Color("ffe08a")
+		if zeichen == "+":
+			b.draw_line(c + Vector2(-6, 0), c + Vector2(6, 0), g, 2.0, true)
+			b.draw_line(c + Vector2(0, -6), c + Vector2(0, 6), g, 2.0, true)
+		elif zeichen == "-":
+			b.draw_line(c + Vector2(-6, 0), c + Vector2(6, 0), g, 2.0, true)
+		elif zeichen == "x":
+			b.draw_line(c + Vector2(-5.5, -5.5), c + Vector2(5.5, 5.5), g, 2.2, true)
+			b.draw_line(c + Vector2(5.5, -5.5), c + Vector2(-5.5, 5.5), g, 2.2, true)
+		else:
+			b.draw_arc(c, 10.0, 0, TAU, 28, g, 2.0, true)
+			b.draw_arc(c, 5.0, 0, TAU, 20, g, 2.0, true)
+			b.draw_circle(c, 1.4, g)
+	)
+	b.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			bei.call())
+	wurzel.add_child(b)
+
+func _knoepfe_bauen(wurzel: Control) -> void:
+	var x := _w - 58.0
+	_rund(wurzel, Vector2(x, 12), "x", func(): schliessen.emit())
+	_rund(wurzel, Vector2(x, 697), "+", func(): _zoom(1))
+	_rund(wurzel, Vector2(x, 809), "-", func(): _zoom(-1))
+	_rund(wurzel, Vector2(x, 861), "o", func(): _hin(_ich))
+	_stufen_ctl = Control.new()
+	_stufen_ctl.position = Vector2(x, 749)
+	_stufen_ctl.size = Vector2(44, 52)
+	_stufen_ctl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stufen_ctl.draw.connect(func():
+		for i in 3:
+			_stufen_ctl.draw_circle(Vector2(22, 6 + i * 12), 4.0, Color("ffd36a") if i == _stufe else Color("4a3a22"))
+		var t := Tx.t(STUFEN_NAME[_stufe])
+		var fo := SStil.klein()
+		var tw := fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		_stufen_ctl.draw_string(fo, Vector2((44 - tw) * 0.5, 48), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("c9a24f")))
+	wurzel.add_child(_stufen_ctl)
+	var hilfe := GhHilfe.label(wurzel, Tx.t("Ziehen zum Verschieben · + / − zoomen · M oder Esc schließt"), Vector2(0, 889.5), SStil.schrift(), 13.5, Color(0.8, 0.72, 0.54, 0.75), HORIZONTAL_ALIGNMENT_CENTER, _w)
+
+# ── Legende ─────────────────────────────────────────────────────────────────
+func _legende_bauen(wurzel: Control) -> void:
+	_legende = Control.new()
+	_legende.position = Vector2(10, 8)
+	_legende.size = Vector2(190, 905)
+	_legende.mouse_filter = Control.MOUSE_FILTER_STOP
+	_legende.draw.connect(func():
+		var s := _legende.size
+		var f := 7.0
+		var p := GhHilfe.Okt.achteck(Rect2(Vector2.ZERO, s), f)
+		_legende.draw_colored_polygon(p, Color("c99a3c"))
+		var inn := GhHilfe.Okt.achteck(Rect2(Vector2(1.5, 1.5), s - Vector2(3, 3)), f)
+		var cs := PackedColorArray()
+		for v in inn:
+			cs.append(Color("261d12").lerp(Color("16100a"), clampf(v.y / s.y, 0.0, 1.0)))
+		_legende.draw_polygon(inn, cs))
+	wurzel.add_child(_legende)
+	GhHilfe.label(_legende, Tx.t("Legende"), Vector2(9, 8), GhHilfe.fv(SStil.titel(), 12.5, 0.06), 12.5, Color("ffe7b0"))
+	var trenn := ColorRect.new()
+	trenn.color = Color("5a4528")
+	trenn.position = Vector2(9, 33)
+	trenn.size = Vector2(172, 1)
+	trenn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_legende.add_child(trenn)
+	_suche = LineEdit.new()
+	_suche.position = Vector2(9, 38)
+	_suche.size = Vector2(172, 27)
+	_suche.placeholder_text = Tx.t("Ort suchen …")
+	_suche.add_theme_font_override("font", Stil.schrift_text())
+	_suche.add_theme_font_size_override("font_size", 12)
+	_suche.add_theme_color_override("font_color", Color("f3e6c4"))
+	_suche.add_theme_color_override("font_placeholder_color", Color(0.45, 0.42, 0.38))
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("120d08")
+	sb.border_color = Color("5a4528")
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(3)
+	sb.content_margin_left = 8.0
+	for n in ["normal", "focus", "read_only"]:
+		_suche.add_theme_stylebox_override(n, sb)
+	_suche.text_changed.connect(_suchen)
+	_legende.add_child(_suche)
+	_treffer = Control.new()
+	_treffer.position = Vector2(9, 66)
+	_treffer.visible = false
+	_treffer.z_index = 4
+	_legende.add_child(_treffer)
+	_legende_zeilen()
+	# „Du bist hier“
+	var hk := Control.new()
+	hk.position = Vector2(9, 854)
+	hk.size = Vector2(172, 44)
+	hk.mouse_filter = Control.MOUSE_FILTER_STOP
+	hk.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	hk.draw.connect(func():
+		GhHilfe.runde(hk, Rect2(Vector2.ZERO, hk.size), 3.0, Color("4fa3ff"))
+		GhHilfe.runde(hk, Rect2(Vector2.ONE, hk.size - Vector2(2, 2)), 2.0, Color("2e4f7a"), Color("1a2f4c"))
+		var t := Tx.t("Du bist hier")
+		var fo := SStil.klein()
+		var tw := fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 17.0
+		var x0 := (hk.size.x - tw) * 0.5
+		var c := Vector2(x0 + 5.0, hk.size.y * 0.5)
+		hk.draw_arc(c, 4.8, 0, TAU, 20, Color.WHITE, 1.2, true)
+		hk.draw_arc(c, 2.4, 0, TAU, 16, Color.WHITE, 1.2, true)
+		hk.draw_string(fo, Vector2(x0 + 17.0, hk.size.y * 0.5 + 4.3), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE))
+	hk.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			_hin(_ich))
+	_legende.add_child(hk)
+
+var _zeilen_ctl: Array = []
+func _legende_zeilen() -> void:
+	for z in _zeilen_ctl:
+		z.queue_free()
+	_zeilen_ctl = []
+	for i in ARTEN.size():
+		var a: Dictionary = ARTEN[i]
+		var z := Control.new()
+		z.position = Vector2(9, 70 + i * 49)
+		z.size = Vector2(172, 44)
+		z.mouse_filter = Control.MOUSE_FILTER_STOP
+		z.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		var aus: bool = _aus.has(a.id) or a.ab > _stufe
+		z.modulate.a = 0.38 if aus else 1.0
+		var zahl := "näher" if a.ab > _stufe else str(_zahl(a.id))
+		z.draw.connect(func():
+			if a.sym.is_empty():
+				z.draw_circle(Vector2(14, 22), 6.5, Color("3a2a12"))
+				z.draw_circle(Vector2(14, 22), 5.0, Color("ffd36a"))
+			else:
+				var c := Vector2(14, 22)
+				z.draw_circle(c, 11.2, Color("d9ad55"))
+				z.draw_circle(c, 10.0, Color("3a2a14"))
+				z.draw_circle(c, 6.0, Color("1c140a"))
+				var t := _symbol(String(a.sym[0]))
+				if t != null:
+					z.draw_texture_rect(t, Rect2(c - Vector2(7.5, 7.5), Vector2(15, 15)), false)
+			var fo := Stil.schrift_fett()
+			z.draw_string(Stil.schrift_text(), Vector2(41, 26.5), Tx.t(String(a.text)), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("eadcb6"))
+			var tw := Stil.schrift_text().get_string_size(zahl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+			z.draw_string(Stil.schrift_text(), Vector2(z.size.x - 4 - tw, 26.0), zahl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("9c8a66")))
+		var id: String = a.id
+		z.gui_input.connect(func(e: InputEvent):
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+				if _aus.has(id):
+					_aus.erase(id)
+				else:
+					_aus[id] = true
+				_neu_bauen())
+		_legende.add_child(z)
+		_zeilen_ctl.append(z)
+
+func _suchen(q: String) -> void:
+	for k in _treffer.get_children():
+		k.queue_free()
+	q = q.strip_edges().to_lower()
+	if q == "":
+		_treffer.visible = false
+		return
+	var t: Array = []
+	for n in _namen:
+		if Tx.t(String(n.name)).to_lower().contains(q) or String(n.name).to_lower().contains(q):
+			t.append(n)
+			if t.size() >= 6:
+				break
+	_treffer.visible = not t.is_empty()
+	var h := 6.0 + t.size() * 24.0
+	_treffer.size = Vector2(172, h)
+	_treffer.draw.connect(func():
+		GhHilfe.runde(_treffer, Rect2(Vector2.ZERO, _treffer.size), 3.0, Color("8a6a3a"))
+		GhHilfe.runde(_treffer, Rect2(Vector2.ONE, _treffer.size - Vector2(2, 2)), 2.0, Color("16100a")), CONNECT_ONE_SHOT)
+	_treffer.queue_redraw()
+	for i in t.size():
+		var n: Dictionary = t[i]
+		var b := Control.new()
+		b.position = Vector2(3, 3 + i * 24)
+		b.size = Vector2(166, 24)
+		b.mouse_filter = Control.MOUSE_FILTER_STOP
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		_treffer.add_child(b)
+		GhHilfe.label(b, Tx.t(String(n.name)), Vector2(6, 3), Stil.schrift_text(), 12, Color("f3e6c4"))
+		b.gui_input.connect(func(e: InputEvent):
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+				_hin(Vector2(n.x, n.y))
+				_suche.text = ""
+				_treffer.visible = false)
+
+## Zoomstufe setzen (0 Welt, 1 Gegend, 2 Nah) – auch für Bildschirmfotos
+func stufe_setzen(s: String) -> void:
+	_stufe = clampi(int(s), 0, 2)
+	_neu_bauen()
