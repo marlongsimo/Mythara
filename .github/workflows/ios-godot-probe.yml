@@ -104,6 +104,12 @@ jobs:
           (cd client-src && git log --oneline -1)
           (cd client-src/realtime && npm ci --no-audit --no-fund --silent && node build.mjs | tail -2)
           (cd probe/godot && CLIENT_WURZEL="$GITHUB_WORKSPACE/client-src" node webansicht/bauen_app.mjs)
+      - name: Entpackte Seiten-Ordner löschen (nur die Zips zählen; sonst packt Godot alles doppelt ins Spielpaket)
+        working-directory: probe/godot
+        run: |
+          # Ursache der 1,02 GB: webansicht/app/ (entpackter Client, 4000+ Dateien, Musik, Bilder) lag im Projekt und wurde von Godot importiert und mit eingepackt
+          rm -rf webansicht/app webansicht/web
+          ls webansicht
       - name: Daten und Modelle bauen
         working-directory: probe/godot
         run: |
