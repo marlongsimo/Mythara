@@ -8,11 +8,19 @@ Verbindung, Anmeldung und Spieltakt der Godot-Fassung. Gleiche Nachrichten wie d
 | `../autoload/Netz.gd` | WebSocket `?welt=1`, Kampfwelt der Region als Kanal (`K`/`K!`), Zustände im Spieltakt → `Spielzustand`, Laufen (`gehe_zu` → `{t:"lauf"}`), Stelle an die Welt (`pos`) |
 | `delta_leser.gd` | Änderungen `{t:"zd"}` → voller Zustand (wie `shared/zdelta.ts`, Stufe 1) |
 | `gleiten.gd` | Gleiten zwischen zwei Ticks, 1:1 wie `client/src/welt/gleiten.ts` (1,25 Ticks, Lauf-Nachlauf 1,6 Ticks, Sprung ab 6 Feldern) |
+| `zonen.json`, `gegenstaende.json` | erzeugt aus `realtime/shared` (`node netz/werkzeug/zonen.mjs`, `node netz/werkzeug/gegenstaende.mjs`), nicht von Hand ändern |
 | `messung.gd`, `netz_anzeige.gd` | Takt-/Lauf-Messung und Debug-Anzeige (nur bei `Einstellungen.debug_hud`) |
 
 **Für Welt/Figuren:** Jeder Eintrag in `Spielzustand.held/spieler/gegner` hat `pos` (Serverfeld), `von`, `t0`. Gezeigt wird eine Figur bei
 `Netz.darstell_pos(eintrag)`, Laufanimation solange `Netz.laeuft(eintrag)`. Der Client sagt nichts voraus; Weg und Stelle rechnet der Server.
-Darstellungs-Puffer: `Netz.darstell_puffer` (< 0 = wie Web, sonst 0,15/0,3/0,5 s, KANON 476).
+Darstellungs-Puffer: `Netz.darstell_puffer` (Start 0,15 s, umschaltbar 0,3/0,5 s, KANON 476; < 0 = wie Web 1,25 Ticks).
+
+**Für das HUD:** `kampf_ereignis(e)` liefert die Ereignisse des Servers unverändert (`a` = hieb, schaden, null, block, heil, tot, erlegt, beute, ep …, `id`, `n`)
+plus `pos` (Godot-Felder) und `ich` (eigener Held). Eigener Tod/Aufstehen: `{a: "tod"|"wiederbelebt", ich: true}`; `held.wieder` = Sekunden bis zum Aufstehen.
+Chat: `Netz.chat_senden(text)` (öffentlich, in der Nähe), Zeilen `{von, text, zeit, kanal, id}`, Kanal `system` für Meldungen des Servers.
+Inventar: `plaetze` = `{id, anzahl, platz (Fach 0–23), name, art}`, `ausgeruestet` = Platz → id; `Netz.inventar_nutzen(fach)` trinkt bzw. legt an,
+`inventar_ablegen(fach)` lässt fallen, `inventar_ausziehen(platz)` zieht aus; `Netz.gegenstand(id)` liefert Name, Art, Text.
+Startargumente zum Testen: `--server=`, `--region=` (z. B. waldweg), `--bei=x,y` (Eintrittsstelle), `--puffer=`, `--jitter=`.
 
 ## Test (ohne Hetzner)
 Die Cloud lässt keine WebSockets nach außen, darum läuft der echte Server lokal gegen eine Supabase-Attrappe (Token-Prüfung geht ans echte Supabase):
@@ -21,5 +29,6 @@ cd realtime && npm ci && npx esbuild server/src/index.ts --bundle --platform=nod
 node ../probe/godot/netz/test/supabase_attrappe.mjs &
 PORT=8787 SUPABASE_URL=http://localhost:8799 SUPABASE_SERVICE_KEY=sb_secret_test SPIELTAKT=an node /tmp/server.js &
 cd ../probe/godot && GT_NAME=<Testkonto> GT_PW=<Passwort> godot --headless --path . res://netz/test/netz_test.tscn -- --server=ws://localhost:8787/r1 [--jitter=250] [--puffer=0.3]
+# Kampf: … -- --server=ws://localhost:8787/r1 --region=waldweg --bei=136,183
 ```
 Zugangsdaten nur aus der Umgebung, nie in Dateien.
