@@ -24,25 +24,8 @@ const ort = async (s, region, x, y) => { sende(s, { t: "ort", ort: region }); aw
 
 try {
   const [bea, jo] = await Promise.all(["bea", "jo"].map((n) => spieler(n)));
-  check(H2 && H3, "H2 und H3 sind im Spiel");
+  check(!H2 && H3, "H3 ist im Spiel, H2 vorerst draußen (Grenzberg, 11.12.)");
 
-  async function spielH2() {
-    console.log("H2 „Käse für die Passwacht“");
-    check(await mitHeld(bea, H2, "afra", "annehmen") && stand(bea, H2).phase === "laeuft", "Bea nimmt H2 bei Sennerin Afra an (nach H1, Kochen 45)");
-    for (const id of ["ziege_1", "ziege_2", "ziege_3", "ziege_4"]) await sprich(bea, H2, id, "locken");
-    check(["ziege_1", "ziege_2", "ziege_3", "ziege_4"].every((x) => erl(bea, H2, x)), "Vier Ziegen gelockt (sie folgen)");
-    await objekt(bea, H2, "h2_gatter"); check(erl(bea, H2, "gatter"), "Gatter am Pferch geschlossen");
-    await objekt(bea, H2, "h2_melken"); check(erl(bea, H2, "melken") && anzahl(bea, "ziegenmilch") === 3, `Gemolken: drei Krüge Ziegenmilch (${anzahl(bea, "ziegenmilch")})`);
-    check(await sprich(bea, H2, "mette", "lab_holen") && erl(bea, H2, "lab") && anzahl(bea, "lab") === 1, "Quer: Mette Heider in Heidrast gibt Lab");
-    { let r = await herstellen(bea, 7178 + 1.2, 6007.4, "kaeselaib"); /* Herd der Alm (herd_alm) */
-      if (!erl(bea, H2, "kaese")) { await sprich(bea, H2, "afra", "milch_neu"); r = await herstellen(bea, 7178 + 1.2, 6007.4, "kaeselaib"); } /* verdorben: Afra gibt neue Milch und Lab */
-      check(r === "ok" && erl(bea, H2, "kaese") && anzahl(bea, "kaeselaib") === 1, `Käselaib am Herd der Alm (${r}, Käse ${anzahl(bea, "kaeselaib")})`); }
-    await stelle(bea, 7193.5, 6001.6); await ort(bea, "kaesekeller", 11824, 9613); /* hinab in den Käsekeller an der Almhütte */
-    await objekt(bea, H2, "kaeseregal"); check(erl(bea, H2, "reifen") && anzahl(bea, "kaeselaib") === 1, "Im Käsekeller: den Laib ins Regal, einen reifen mitgenommen");
-    await ort(bea, "fl_216_183", 7193.5, 6001.6);
-    check(await sprich(bea, H2, "brun", "kaese_geben") && erl(bea, H2, "brun") && anzahl(bea, "kaeselaib") === 0, "Wächterin Brun an der Passwacht nimmt den Käse");
-    check(await sprich(bea, H2, "afra", "fertig") && fertig(bea, H2) && an(H2, bea, "afra_laden"), "H2 fertig bei Afra, Lohn abgeholt; afra_laden an");
-  }
   async function spielH3() {
     console.log("H3 „Tiefer als erlaubt“");
     check(await mitHeld(jo, H3, "wendel", "annehmen") && stand(jo, H3).phase === "laeuft", "Jo nimmt H3 bei Steiger Wendel an (nach H1, Bergbau 50, Handwerk 45)");
@@ -61,6 +44,6 @@ try {
     check(!an(H3, jo, "urkammer_offen"), "Vor der Abgabe: die Urkammer ist zu");
     check(await sprich(jo, H3, "wendel", "fertig") && fertig(jo, H3) && an(H3, jo, "urkammer_offen"), "H3 fertig bei Wendel, Lohn abgeholt; urkammer_offen an");
   }
-  await Promise.all([spielH2(), spielH3()]);
+  await spielH3();
 } catch (e) { console.error(e); check(false, "Ausnahme: " + e.message); }
 W.ende("Block H (H2, H3)");

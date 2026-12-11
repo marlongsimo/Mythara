@@ -26,7 +26,7 @@ async function mitHeld(s, q, npc, a) { const F = fig(q, npc), z = await kampf(s.
 
 try {
   const [ida, ella, tom] = await Promise.all(["ida", "ella", "tom"].map((n) => spieler(n)));
-  check(H1 && HE, "H1 und „Der Einsiedler vom Spiegelsee“ sind im Spiel");
+  check(Boolean(H1), "H1 ist im Spiel");
 
   async function spielH1() {
     console.log("H1 „Über den Pass“");
@@ -42,15 +42,8 @@ try {
     check(await sprich(ida, H1, "bergvoegtin", "fertig") && fertig(ida, H1), "H1 fertig bei Hilde, Lohn abgeholt");
     check(an(H1, ida, "erzwagen_steinhag") && !an(H1, tom, "erzwagen_steinhag"), "Schalter erzwagen_steinhag: bei Ida an, bei Tom aus");
   }
-  async function spielEinsiedler() {
-    console.log("„Der Einsiedler vom Spiegelsee“");
-    check(await mitHeld(ella, HE, "einsiedler", "annehmen") && stand(ella, HE).phase === "laeuft", "Ella nimmt die Nebenquest beim Einsiedler an (nach H1, Kräuterkunde 35)");
-    check(await sprich(ella, HE, "einsiedler", "kraeuter_geben") && erl(ella, HE, "kraeuter") && anzahl(ella, "eisenhut") === 0 && anzahl(ella, "nebelkraut") === 0, "Drei Eisenhut und drei Nebelkraut gebracht");
-    for (const i of [1, 2, 3]) await objekt(ella, HE, "he_stein_" + i);
-    check(["stein_1", "stein_2", "stein_3"].every((x) => erl(ella, HE, x)), "Drei Steinmänner am Grauhorn gelesen");
-    check(await sprich(ella, HE, "mira", "gruss") && erl(ella, HE, "mira"), "Quer: Mira Kräuterlieb in der Waldmark");
-    check(await sprich(ella, HE, "einsiedler", "fertig") && fertig(ella, HE) && an(HE, ella, "kessel_spiegelsee"), "Nebenquest fertig, Lohn abgeholt; kessel_spiegelsee an");
-  }
-  await Promise.all([spielH1(), spielEinsiedler()]);
+  /* „Der Einsiedler vom Spiegelsee“ ist vorerst draußen (Grenzberg, Entscheidung des Nutzers 11.12.): seine Steinmänner stehen hinter der Mauer */
+  check(!HE, "Der Einsiedler ist vorerst nicht im Spiel (Grenzberg)");
+  await spielH1();
 } catch (e) { console.error(e); check(false, "Ausnahme: " + e.message); }
-W.ende("Block H (H1, Einsiedler)");
+W.ende("Block H (H1)");
