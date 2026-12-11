@@ -73,7 +73,10 @@ var _herstell_wartet := {}       # {rezept, menge, stand}
 var _handwerk := {}              # netz/handwerk.json
 var _ankunft := {}               # {stand, tun: Callable, seit}: hingehen, dann tun (Laden, Bank, Gespräch)
 var _quest_roh := {}             # Stände vom Server
-var _verfolgt := ""              # verfolgte Quest (wie ez_quest_verfolgt im Web, nur auf dem Gerät)         # {beruf, id, stand}: erst hinlaufen, dann beginnen
+var _verfolgt := ""
+var _freund_status: Array = []   # vom Spielserver ({t:"freunde"})
+var _freund_meine := {}          # aus rpg_my_friends
+var _freunde_takt := 0.0              # verfolgte Quest (wie ez_quest_verfolgt im Web, nur auf dem Gerät)         # {beruf, id, stand}: erst hinlaufen, dann beginnen
 const WIEDER_FRIST := 60000
 var _verzoegert: Array = []
 
@@ -437,6 +440,124 @@ func _quests_melden() -> void:
 		d[id] = "verfolgt" if id == _verfolgt and String(_quest_roh[id]) not in ["", "fertig"] else _quest_roh[id]
 	Spielzustand.quests_setzen(d, int(Spielzustand.questpunkte))
 
+# ───── Kampfstil und Autoangriff (Kampfwelt) ─────
+## i: Index des Stils der Kampfart (1 = Standard, wie STILE in shared/kampfwerte.ts); art nur zur Anzeige
+func stil_setzen(_art: String, i: int) -> void:
+	_kanal({"t": "stil", "stil": i})
+
+## an: wer mich angreift, bekommt sofort Antwort; aus: nur angetippte Gegner
+func autoangriff_setzen(an: bool) -> void:
+	_kanal({"t": "auto", "an": an})
+
+# ───── Wegstein (server: wegstein → Stelle; der Held wird versetzt) ─────
+func wegstein_reiben(ziel: String) -> void:
+	_senden({"t": "wegstein", "ziel": ziel})
+
+## Held an eine neue Stelle (Weltfelder) setzen: Kampfwelt verlassen und dort neu betreten (wie kampfVersetzt im Web)
+func _versetzen(wx: float, wy: float) -> void:
+	_kanal({"t": "abreise", "tp": true})
+	if _ws != null and _kanal_offen:
+		_ws.send_text("K!" + JSON.stringify({"t": "zu", "code": 1000, "grund": ""}))
+	_kanal_offen = false
+	_eintritt = Vector2(wx - URSPRUNG, wy - URSPRUNG)
+	Spielzustand.held_setzen({})
+	for id in Spielzustand.gegner.keys(): Spielzustand.gegner_entfernen(id)
+	for id in Spielzustand.spieler.keys(): Spielzustand.spieler_entfernen(id)
+	_kanal_auf()
+
+# ───── Handel zwischen Spielern (server/src/handel.ts; nur nah, ein Feld – erst hingehen) ─────
+func handel_fragen(name: String) -> void:
+	_pos_melden(true)
+	_senden({"t": "handel", "tat": "anfrage", "an": name})
+
+func handel_anfrage_annehmen(von: String) -> void:
+	_pos_melden(true)
+	_senden({"t": "handel", "tat": "annehmen_anfrage", "von": von})
+
+## posten: [[gegenstand_id, anzahl], …] (oder [{g, n}]) – ersetzt das eigene Angebot
+func handel_angebot(posten: Array, splitter: int) -> void:
+	var p: Array = []
+	for x in posten:
+		p.append({"g": x[0], "n": int(x[1])} if x is Array else x)
+	_senden({"t": "handel", "tat": "angebot", "posten": p, "splitter": maxi(0, splitter)})
+
+func handel_annehmen() -> void:
+	_senden({"t": "handel", "tat": "annehmen"})
+
+func handel_ablehnen() -> void:
+	var von := String(Spielzustand.handel.get("anfrage_von", ""))
+	_senden({"t": "handel", "tat": "ablehnen", "von": von} if von != "" else {"t": "handel", "tat": "ablehnen"})
+	if von != "":
+		Spielzustand.handel_setzen({})
+
+func _handel_nachricht(m: Dictionary) -> void:
+	match String(m.get("tat", "")):
+		"anfrage":
+			if m.has("von"):
+				Spielzustand.handel_setzen({"anfrage_von": String(m.von)})
+				_system("%s möchte mit dir handeln. | %s wants to trade with you." % [m.von, m.von])
+		"offen":
+			var h := m.duplicate()
+			for k in ["ich", "er"]:
+				if h.get(k) is Dictionary:
+					var seite: Dictionary = h[k].duplicate()
+					seite["posten"] = (seite.get("posten", []) as Array).map(func(x): return [x.get("g", ""), int(x.get("n", 1))] if x is Dictionary else x)
+					h[k] = seite
+			Spielzustand.handel_setzen(h)
+		"zu", "fertig", "nein":
+			if String(m.get("tat")) == "fertig":
+				_system("Handel abgeschlossen. | Trade completed.")
+			Spielzustand.handel_setzen({})
+
+# ───── Freunde (Supabase rpg_my_friends / rpg_request_friend / rpg_answer_friend, Online-Stand vom Spielserver) ─────
+func freunde_laden() -> void:
+	_senden({"t": "freunde"})
+	var m = await Konto._rpc("rpg_my_friends", {})
+	if m is Dictionary and m.has("freunde"):
+		_freund_meine = m
+	_freunde_melden()
+
+func freund_anfragen(name: String) -> void:
+	var r = await Konto._rpc("rpg_request_friend", {"p_handle": name.strip_edges()})
+	if r is Dictionary and r.has("message"):
+		_system(String(r.message))
+	else:
+		_system("Anfrage an %s gesendet. | Request sent to %s." % [name, name])
+	freunde_laden()
+
+func freund_antworten(name: String, ja: bool) -> void:
+	var r = await Konto._rpc("rpg_answer_friend", {"p_handle": name, "p_accept": ja})
+	if r is Dictionary and r.has("message"):
+		_system(String(r.message))
+	elif ja:
+		_system("Du und %s seid jetzt Freunde. | You and %s are now friends." % [name, name])
+	freunde_laden()
+
+## Namen wie im Freunde-Fenster
+func freund_anfrage(name: String) -> void:
+	freund_anfragen(name)
+
+func freund_antwort(name: String, ja: bool) -> void:
+	freund_antworten(name, ja)
+
+func _freunde_melden() -> void:
+	var liste: Array = _freund_status.duplicate()
+	var da := {}
+	for f in liste: da[String(f.get("n", ""))] = true
+	for p in _freund_meine.get("freunde", []):
+		if not da.has(String(p.handle)):
+			liste.append({"n": String(p.handle), "online": false, "ort": "", "kampf": false, "zuletzt": null})
+	Spielzustand.freunde_setzen(liste, (_freund_meine.get("an_mich", []) as Array).map(func(p): return String(p.handle)),
+		(_freund_meine.get("von_mir", []) as Array).map(func(p): return String(p.handle)))
+
+## Flüstern: mit text gleich senden; ohne text nur das Ziel merken – das nächste chat_senden geht dann an diesen Spieler (Ziel leeren: fluestern(""))
+var fluester_ziel := ""
+func fluestern(name: String, text := "") -> void:
+	if text.strip_edges() != "":
+		_senden({"t": "chat", "kanal": "fluestern", "anName": name, "text": text.strip_edges().substr(0, 160)})
+	else:
+		fluester_ziel = name
+
 ## Rennen an/aus (Laufenergie wie heute: einschalten ab 3 %; Stand in held.ausdauer / ausdauer_max, held.rennt)
 func rennen(an: bool) -> void:
 	if an and float(Spielzustand.held.get("ausdauer", 100.0)) < 3.0:
@@ -452,6 +573,10 @@ func angreifen(ziel_id) -> void:
 func chat_senden(text: String) -> void:
 	_aktiv_zuletzt = Time.get_ticks_msec()
 	text = text.strip_edges()
+	if text.begins_with("@") and " " in text:   # „@Name Text“ = flüstern
+		fluestern(text.substr(1, text.find(" ") - 1), text.substr(text.find(" ") + 1)); return
+	if text != "" and fluester_ziel != "":
+		fluestern(fluester_ziel, text); return
 	if text != "":
 		_senden({"t": "chat", "kanal": "oeffentlich", "text": text.substr(0, 160)})
 
@@ -545,6 +670,10 @@ func _wachhund(dt: float) -> void:
 			_neu_verbinden("3 Pulse ohne Antwort"); return
 		_puls_offen += 1
 		_ws.send_text('{"t":"puls"}')
+	_freunde_takt += dt
+	if _freunde_takt >= 30.0 and _kanal_offen:
+		_freunde_takt = 0.0
+		freunde_laden()
 	_da_takt += dt
 	if _da_takt >= 60.0:
 		_da_takt = 0.0
@@ -622,6 +751,21 @@ func _nachricht(roh: String) -> void:
 				"kanal": String(m.get("kanal", "oeffentlich")), "id": m.get("i", -1)})
 		"inventar":
 			_inventar(m.get("inv", {}) if m.get("inv") is Dictionary else {})
+		"handel":
+			_handel_nachricht(m)
+		"freunde":
+			_freund_status = m.get("liste", []) if m.get("liste") is Array else []
+			_freunde_melden()
+		"wegstein":
+			if m.get("ok", false) and m.has("x"):
+				_system("Du reist nach %s. | You travel to %s." % [m.get("name", ""), m.get("name", "")])
+				_versetzen(float(m.x), float(m.y))
+			elif m.has("text"):
+				_system(String(m.text))
+		"zurueck":
+			if m.has("x") and m.has("y"):
+				if m.has("text"): _system(String(m.text))
+				_versetzen(float(m.x), float(m.y))
 		"gekauft":
 			var g := gegenstand(String(m.get("g", "")))
 			_system("Gekauft: %s für %d Splitter. | Bought: %s for %d shards." % [g.get("name", m.get("g", "")), int(m.get("preis", 0)), g.get("name", m.get("g", "")), int(m.get("preis", 0))])
@@ -658,6 +802,7 @@ func _kanal_nachricht(m: Dictionary) -> void:
 			messung.soll_ms = 1000.0 / maxf(1.0, float(m.get("tick", 2)))
 			takt_ms = messung.soll_ms
 			_npcs_setzen()
+			freunde_laden()
 			if _verloren_seit >= 0:
 				Spielzustand.melden("Wieder verbunden. | Reconnected.", "info")
 			_verloren_seit = -1
@@ -715,6 +860,8 @@ func _zustand(z: Dictionary) -> void:
 				if tot:
 					Spielzustand.melden("Du bist gefallen – gleich stehst du wieder auf. | You fell – you will rise again shortly.", "fehler")
 			neu["wieder"] = float(ich.get("wieder", 0.0))
+			if ich.get("xp") is Dictionary:
+				neu["skills"] = ich.xp   # Kampf-Skills: XP je Skill (Level rechnet das HUD wie skills.ts)
 			if ich.get("ausdauer") is Array and ich.ausdauer.size() >= 2:   # [Wert in %, rennt] (Kampfregeln v2)
 				neu["ausdauer"] = float(ich.ausdauer[0]); neu["ausdauer_max"] = 100.0; neu["rennt"] = int(ich.ausdauer[1]) == 1
 			if not neu.has("ausdauer"):
@@ -817,6 +964,9 @@ func _inventar(inv: Dictionary) -> void:
 		var id := String(f) if f is String else String(f.get("g", ""))
 		var g := gegenstand(id)
 		plaetze.append({"id": id, "anzahl": 1 if f is String else int(f.get("n", 1)), "platz": i, "name": g.get("name", id), "art": g.get("art", "")})
+	if inv.get("berufe") is Dictionary and not Spielzustand.held.is_empty():
+		Spielzustand.held["berufe"] = inv.berufe   # Berufe: XP je Beruf
+		Spielzustand.held_geaendert.emit()
 	Spielzustand.inventar_setzen({"plaetze": plaetze, "ausgeruestet": inv.get("angelegt", {}), "faecher": faecher.size(), "roh": inv})
 
 func _fach_id(platz: int) -> String:
