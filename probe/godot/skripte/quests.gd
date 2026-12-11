@@ -18,9 +18,7 @@ func starten(h: Node, f: Node) -> void:
 	gel = h.gelaende_obj
 	fig = f
 	name = "Quests"
-	var pfad := "res://daten/welt/quests.json"
-	if FileAccess.file_exists(pfad):
-		quests = JSON.parse_string(FileAccess.get_file_as_string(pfad))
+	quests = [{"figuren": []}]   # Figuren-Namen kommen aus Netz (npcs.json: name, quest)
 
 func _roh() -> Dictionary:
 	var r = Spielzustand.get("quests_roh")
@@ -40,39 +38,9 @@ static func _bits(stand: String) -> int:
 		return int(r if u < 0 else r.substr(0, u))
 	return -1
 
-## Zeichen über der Figur npc: „?“ vor „!“; nur Quests, die verfolgt werden oder (Einführung) noch neu sind
+## Zeichen über der Figur npc („!“ / „?“): rechnet Netz wie questbau.ts (nur die verfolgte Quest, Einsteiger, neue Einführung)
 func zeichen_fuer(npc: String) -> String:
-	var roh := _roh()
-	var verf := _verfolgt()
-	var aus := ""
-	for q in quests:
-		var figur_da := false
-		for f in q["figuren"]:
-			if f["id"] == npc:
-				figur_da = true
-				break
-		if not figur_da:
-			continue
-		var stand := String(roh.get(q["id"], ""))
-		var z := ""
-		if stand == "fertig" or stand == "abholbereit":
-			z = ""
-		elif stand == "" or stand == "angeboten":
-			if bool(q["einfuehrung"]) and (q["neu"] as Dictionary).has(npc):
-				z = String(q["neu"][npc])
-		else:
-			var b := _bits(stand)
-			if b < 0:
-				continue
-			if verf == String(q["id"]) or (bool(q["einsteiger"]) and verf == ""):
-				var m: String = String((q["marker"] as Dictionary).get(npc, ""))
-				if b < m.length() and m[b] != " ":
-					z = m[b]
-		if z == "?":
-			return "?"
-		if z != "":
-			aus = z
-	return aus
+	return Netz.quest_marker(npc) if Netz.has_method("quest_marker") else ""
 
 func _label(text: String, hoehe: float, farbe: Color, groesse: int) -> Label3D:
 	var l := Label3D.new()
@@ -91,13 +59,10 @@ func aktualisieren(pos: Vector3, dt: float) -> void:
 	if _zeit < 0.5 or quests.is_empty():
 		return
 	_zeit = 0.0
-	var qf := {}
-	for q in quests:
-		for f in q["figuren"]:
-			qf[f["id"]] = f["name"]
 	for id in Spielzustand.npcs:
 		var sid := String(id)
-		if not qf.has(sid):
+		var ne: Dictionary = Spielzustand.npcs[id]
+		if String(ne.get("quest", "")) == "":
 			continue
 		var k: Dictionary = fig.knoten.get("Npc_%s" % sid, {})
 		if k.is_empty():
@@ -108,7 +73,7 @@ func aktualisieren(pos: Vector3, dt: float) -> void:
 		var w: Node3D = k["fg"]["wurzel"]
 		var h: float = float((k["fg"]["bb"] as Vector3).y)
 		if not namen.has(sid) or not is_instance_valid(namen[sid]):
-			var nl := _label(String(qf[sid]).replace("Wachtmann ", "").replace("Wachtfrau ", ""), h * 1.0 + 0.2, Color("ffe7b0"), 40)
+			var nl := _label(String(ne.get("name", sid)).replace("Wachtmann ", "").replace("Wachtfrau ", ""), h * 1.0 + 0.2, Color("ffe7b0"), 40)
 			w.add_child(nl)
 			namen[sid] = nl
 		var z := zeichen_fuer(sid)
@@ -203,64 +168,58 @@ func _objekt_bauen(o: Dictionary, nr: int) -> Dictionary:
 	w.add_child(ring)
 	return {"w": w, "kaputt": kaputt, "heil": heil, "ring": ring, "ring_mat": rm}
 
+var _objekte_zeit := 99.0
+var _objekte_daten: Array = []
 func _objekte_sync(pos: Vector3) -> void:
-	if objekte.is_empty():
-		var nr := 0
-		for q in quests:
-			for o in q["objekte"]:
-				if String(o["modell"]) in ["zaun", "ruten", "stelle"]:
-					var d: Dictionary = _objekt_bauen(o, nr)
-					d["q"] = q
-					d["o"] = o
-					(d["w"] as Node3D).visible = false
-					objekte.append(d)
-					nr += 1
-	var roh := _roh()
-	for d in objekte:
-		var o: Dictionary = d["o"]
-		var ox: float = float(o["x"]) - 6400.0
-		var oz: float = float(o["y"]) - 6400.0
-		var w: Node3D = d["w"]
-		var nah := Vector2(ox - pos.x, oz - pos.z).length() < RADIUS
-		if not nah:
-			w.visible = false
+	if not Netz.has_method("quest_objekte"):
+		return
+	_objekte_zeit += 0.5
+	if _objekte_zeit >= 2.0:
+		_objekte_zeit = 0.0
+		_objekte_daten = Netz.quest_objekte()
+	var vorhanden := {}
+	for o in _objekte_daten:
+		var oid := String(o["id"])
+		vorhanden[oid] = true
+		var ort: Vector2 = o["pos"]
+		var art := String(o["modell"])
+		if not objekte_da.has(oid):
+			if not (art in ["zaun", "ruten", "stelle"]):
+				continue
+			var d: Dictionary = _objekt_bauen({"x": ort.x + 6400.0, "y": ort.y + 6400.0, "modell": art}, objekte_da.size())
+			objekte_da[oid] = d
+		var d2: Dictionary = objekte_da[oid]
+		var w: Node3D = d2["w"]
+		var nah := Vector2(ort.x - pos.x, ort.y - pos.z).length() < RADIUS
+		var leuchtet: bool = bool(o["leuchtet"]) and not bool(o["weg"])
+		w.visible = nah and not bool(o["weg"]) and (art != "stelle" or leuchtet)
+		if not w.visible:
 			continue
-		var stand := String(roh.get(d["q"]["id"], ""))
-		var b := _bits(stand)
-		var code := 0
-		if stand == "fertig" or stand == "abholbereit":
-			code = 1
-		elif b >= 0:
-			var ls: String = String(o["lage"])
-			if b < ls.length():
-				code = int(ls[b])
-		var weg: bool = (code & 1) != 0
-		var heil: bool = (code & 2) != 0
-		var leuchtet: bool = (code & 4) != 0
-		w.visible = not weg and (String(o["modell"]) != "stelle" or leuchtet)
-		w.position.y = gel.steh_hoehe(ox, oz)
-		(d["kaputt"] as Node3D).visible = not heil
-		(d["heil"] as Node3D).visible = heil
-		(d["ring"] as Node3D).visible = leuchtet
-		((d["ring_mat"]) as StandardMaterial3D).albedo_color.a = 0.35 + 0.25 * sin(Time.get_ticks_msec() / 260.0)
+		w.position.y = gel.steh_hoehe(ort.x, ort.y)
+		(d2["kaputt"] as Node3D).visible = not bool(o["heil"])
+		(d2["heil"] as Node3D).visible = bool(o["heil"])
+		(d2["ring"] as Node3D).visible = leuchtet
+		((d2["ring_mat"]) as StandardMaterial3D).albedo_color.a = 0.35 + 0.25 * sin(Time.get_ticks_msec() / 260.0)
 
-## Antippen eines Questobjekts (Bodenpunkt p): hingehen und den Server fragen („untersuchen“/„aufheben“)
+var objekte_da := {}   # Objekt-Id -> Teile
+
+## Antippen eines Questobjekts (Bodenpunkt p): hingehen und den Server fragen („untersuchen“/„aufheben“/„benutzen“)
 func antippen(p: Vector3, held_pos: Vector3) -> bool:
 	if not Netz.has_method("quest_ding"):
 		return false
 	var best = null
 	var bd := 1.2
-	for d in objekte:
-		if not (d["w"] as Node3D).visible:
+	for o in _objekte_daten:
+		var d: Dictionary = objekte_da.get(String(o["id"]), {})
+		if d.is_empty() or not (d["w"] as Node3D).visible:
 			continue
-		var o: Dictionary = d["o"]
-		var dist := Vector2(float(o["x"]) - 6400.0 - p.x, float(o["y"]) - 6400.0 - p.z).length()
+		var dist := Vector2((o["pos"] as Vector2).x - p.x, (o["pos"] as Vector2).y - p.z).length()
 		if dist < bd:
 			bd = dist
 			best = o
 	if best == null:
 		return false
-	var ort := Vector2(float(best["x"]) - 6400.0, float(best["y"]) - 6400.0)
+	var ort: Vector2 = best["pos"]
 	var stand := Vector2.INF
 	var bs := 1e9
 	for dx in range(-2, 3):
@@ -272,5 +231,6 @@ func antippen(p: Vector3, held_pos: Vector3) -> bool:
 			if dd < bs:
 				bs = dd
 				stand = c
+	Spielzustand.sammel_ziel = {"text": String(best.get("tat_text", "")), "id": String(best["id"]), "beruf": "", "name": String(best["name"]), "pos": ort}
 	Netz.quest_ding(String(best["id"]), stand)
 	return true
