@@ -20,6 +20,7 @@ func _weg(n: String) -> void:
 		knoten.erase(n)
 
 func _art_fuer(art: String, standard: String) -> String:
+	art = art.replace(".", "_")   # „npc.fischer“ (Server) -> „npc_fischer“ (Modell)
 	if haupt.FIG.has(art):
 		return art
 	return standard

@@ -29,7 +29,13 @@ func _ready() -> void:
 	if Spielzustand.verbindung != "angemeldet":
 		_ende(1); return
 	print("konto: ", Spielzustand.konto)
-	Netz.beitreten()
+	var h = Spielzustand.get("helden")
+	print("helden: ", h)
+	if h is Array and h.is_empty():
+		print("lege Helden an")
+		Netz.held_erstellen({"aussehen": {"g": "mann", "frisur": "undercut", "bart": "ohne", "haar": "dunkelbraun", "haut": "mittel"}, "waffe": "schwert"})
+	else:
+		Netz.beitreten()
 
 func _process(dt: float) -> void:
 	if _fertig:
@@ -41,7 +47,8 @@ func _process(dt: float) -> void:
 		return
 	if _start < 0.0:
 		_start = _t
-		print("im Spiel: held ", Spielzustand.held.pos, " gegner ", Spielzustand.gegner.size())
+		print("im Spiel: held ", Spielzustand.held.pos, " gegner ", Spielzustand.gegner.size(), " npcs ", Spielzustand.npcs.size(), " kampfart ", Spielzustand.kampfart, " ausdauer ", Spielzustand.held.get("ausdauer"))
+		if Spielzustand.npcs.size() < 100: print("✗ NPCs fehlen"); _fehler += 1
 	var seit := _t - _start
 	var waldmark: bool = not ("--kampf" in OS.get_cmdline_user_args())   # Lauftest (Waldmark-Wege) oder mit --kampf nur Kampf und Chat
 	if waldmark and _schritt < WEGE.size() and seit > 1.0 + _schritt * 8.0:

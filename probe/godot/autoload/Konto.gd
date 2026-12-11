@@ -18,6 +18,12 @@ var _sitzung := {}   # access_token, refresh_token, laeuft_ab (Unix-Sekunden), u
 
 func _ready() -> void:
 	_laden()
+	_wieder.call_deferred()
+
+## Beim Start: gespeicherte Sitzung aufnehmen (dann gleich „angemeldet“ mit Heldenliste)
+func _wieder() -> void:
+	if not _sitzung.is_empty() and not _sitzung.get("anonym", true):
+		await wieder_aufnehmen()
 
 # ───────────── öffentlich ─────────────
 
@@ -59,6 +65,7 @@ func wieder_aufnehmen() -> bool:
 	return await _profil()
 
 func abmelden() -> void:
+	Netz._abgemeldet()
 	var t: String = _sitzung.get("access_token", "")
 	if t != "" and not _sitzung.get("anonym", true):
 		_http(HTTPClient.METHOD_POST, SB_URL + "/auth/v1/logout", _kopf(t), {})   # nicht warten
@@ -114,6 +121,9 @@ func _profil() -> bool:
 	if p is Dictionary and p.get("handle") != null:
 		name = String(p["handle"])
 	Spielzustand.konto = {"id": _sitzung.get("user_id", ""), "email": _sitzung.get("email", ""), "name": name}
+	await Netz.helden_laden()
+	if Spielzustand.verbindung == "getrennt":
+		Spielzustand.verbindung = "angemeldet"
 	return true
 
 func _anonym() -> bool:
