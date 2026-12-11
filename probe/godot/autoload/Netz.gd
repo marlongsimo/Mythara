@@ -1103,7 +1103,7 @@ func _zustand(z: Dictionary) -> void:
 		_region_pruefen(Spielzustand.held.pos)
 		if not _ankunft.is_empty():
 			var an := _ankunft
-			if Spielzustand.held.pos.distance_to(an.stand) < 0.6:
+			if _angekommen(an):
 				_ankunft = {}
 				_pos_melden(true)
 				(an.tun as Callable).call()
@@ -1111,13 +1111,13 @@ func _zustand(z: Dictionary) -> void:
 				_ankunft = {}
 		if not _herstell_wartet.is_empty():
 			var hw := _herstell_wartet
-			if Spielzustand.held.pos.distance_to(hw.stand) < 0.6:
+			if _angekommen(hw):
 				_herstell_beginnen(hw.rezept, hw.menge)
 			elif Time.get_ticks_msec() - int(hw.seit) > 30000:
 				_herstell_wartet = {}
 		if not _sammel_wartet.is_empty():
 			var sw := _sammel_wartet
-			if Spielzustand.held.pos.distance_to(sw.stand) < 0.6:
+			if _angekommen(sw):
 				_sammel_beginnen(sw.beruf, sw.id)
 			elif Time.get_ticks_msec() - int(sw.seit) > 30000:
 				_sammel_wartet = {}
@@ -1281,6 +1281,15 @@ func _region_pruefen(p: Vector2) -> void:
 	if r != "" and r != _region:
 		_region = r
 		_senden({"t": "ort", "ort": r})
+
+## Am Standplatz angekommen? Genau dort – oder der Held steht still (der Server hat ihn wegen eines gesperrten Felds daneben geführt)
+## und ist höchstens 2,5 Felder entfernt: dann beginnen, die Nähe prüft der Server.
+func _angekommen(w: Dictionary) -> bool:
+	var h: Dictionary = Spielzustand.held
+	var d: float = h.pos.distance_to(w.stand)
+	if d < 0.6:
+		return true
+	return d <= 2.5 and Time.get_ticks_msec() - int(w.seit) > 1200 and not laeuft(h)
 
 ## Eigene Stelle an die Welt-Verbindung (wie welt.ts weltPos: bei Bewegung höchstens ~6×/s, sonst alle 2 s; wx/wy = Weltfelder)
 func _pos_melden(sofort := false) -> void:
