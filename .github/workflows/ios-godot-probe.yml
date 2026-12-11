@@ -55,7 +55,7 @@ jobs:
           python bauen_modern.py
           python bauen_texturen.py
           python bauen_klar_texturen.py
-          (cd haus && python props_klar.py . && python bauten_klar.py bauten && python kleinteile_klar.py kleinteile)
+          (cd haus && python props_klar.py . && python bauten_klar.py bauten && python kleinteile_klar.py kleinteile && python sperren.py)
           "$GODOT" --headless --path . --import
       - name: Xcode-Projekt exportieren
         working-directory: probe/godot

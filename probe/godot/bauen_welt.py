@@ -1,63 +1,81 @@
 #!/usr/bin/env python3
-"""Waldlande (Waldmark, Kreuzwald, Weidenhain, Rabenmoor + Umgebung der Waldmark): holt die Chunks aus den gebackenen Weltdaten
-(realtime/werkzeug/welt/drei.mjs), lässt nur 30 % der Bäume stehen (gleichmäßig verteilt, immer dieselben) und gibt freigeräumte Felder im
-Gehraster wieder frei. Schreibt nach daten/welt3d/ (für die Python-Bauskripte) und, wenn angegeben, in einen Server-Ordner für den Szenen-Export.
-Aufruf: python3 bauen_welt.py <Ordner mit gebackenen Weltdaten> [<Ausgabe für den Export>]"""
-import json, os, sys, shutil, hashlib
+"""Ganze Oberwelt aus den gebackenen Weltdaten (realtime/werkzeug/welt/drei.mjs): Höhenbild, Splatmap, Gehraster und Platzlisten.
+Alles kommt per Skript aus den Weltdaten, nichts wird von Hand gebaut. Chunks (32 x 32 Felder) werden im Spiel nach Bedarf geladen.
+Aufruf: python3 bauen_welt.py <Ordner mit gebackenen Weltdaten>     Ausgabe: daten/welt/*  (Untergrund, Innenräume und Sonderebenen: später)
+Bäume: außerhalb der Waldlande zeigt die Probe noch keine (kein Baummodell-Katalog); ihre Kollisionsfelder werden dort freigegeben."""
+import json, os, sys, hashlib
+import numpy as np
+from PIL import Image
 
 QUELLE = sys.argv[1]
-EXPORT = sys.argv[2] if len(sys.argv) > 2 else None
-ANTEIL = 0.30
-RECHTECKE = [(6400, 6496, 6400, 6464), (6336, 6592, 6464, 6656), (6400, 6528, 6656, 6752), (6272, 6400, 6656, 6752)]   # Waldmark, Kreuzwald, Weidenhain, Rabenmoor
-BAUM = ("baum", "tanne", "eiche", "birke", "linde", "erle", "eibe", "akazie", "apfel", "herbst", "laub", "tot_")
-KEIN_BAUM = ("stamm", "busch", "schilf", "hecke")
-
-chunks = set()
-for a, b, c, d in RECHTECKE:
-    for cx in range(a // 32, (b - 1) // 32 + 1):
-        for cy in range(c // 32, (d - 1) // 32 + 1):
-            chunks.add((cx, cy))
-for cx in range(199, 204):          # Umgebung der Waldmark wie bisher
-    for cy in range(199, 203):
-        chunks.add((cx, cy))
+HIER = os.path.dirname(os.path.abspath(__file__))
+AUS = os.path.join(HIER, "daten", "welt"); os.makedirs(AUS, exist_ok=True)
+C = 32
+sys.path.insert(0, os.path.join(HIER, "haus"))
 
 idx = json.load(open(os.path.join(QUELLE, "index.json")))
-T = idx["typen"]
-baum = {i for i, t in enumerate(T) if t["kategorie"] == "bewuchs" and any(k in t["id"] for k in BAUM) and not any(k in t["id"] for k in KEIN_BAUM)}
+T = idx["typen"]; PLAENE = idx["bauplaene"]
+chunks = {}
+for c in idx["chunks"]:
+    d = json.load(open(os.path.join(QUELLE, c + ".json")))
+    if d["ebene"] == "oberwelt":
+        chunks[(d["cx"], d["cy"])] = d
+CX0, CX1 = min(c[0] for c in chunks), max(c[0] for c in chunks)
+CY0, CY1 = min(c[1] for c in chunks), max(c[1] for c in chunks)
+CW, CH = CX1 - CX0 + 1, CY1 - CY0 + 1
+B, H = CW * C, CH * C
+X0, Z0 = CX0 * C - 6400, CY0 * C - 6400
+print("Oberwelt:", len(chunks), "Chunks,", B, "x", H, "Felder, Ursprung", X0, Z0)
 
-def behalten(x, y):
-    h = int(hashlib.md5(f"{x:.2f},{y:.2f}".encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
-    return h < ANTEIL
+TYPEN = " .,vfeapkshtmw~odj"                       # wie bauen_modern.py
+PAL = {".": (76, 114, 49), ",": (83, 119, 51), "v": (75, 106, 49), "f": (58, 85, 38), "e": (139, 106, 68), "a": (112, 80, 48),
+       "p": (146, 138, 124), "k": (156, 148, 134), "s": (198, 178, 128), "h": (96, 88, 76), "t": (78, 60, 44), "m": (92, 76, 52),
+       "w": (52, 92, 60), "~": (52, 92, 60), "o": (40, 52, 44), "d": (122, 86, 56)}
+KLASSE = {" ": 0, ".": 0, ",": 0, "v": 0, "f": 0, "j": 0, "e": 1, "s": 1, "h": 1, "t": 1, "m": 1, "d": 1, "a": 2, "p": 3, "k": 4, "w": 5, "~": 5, "o": 5}
+LUT = np.zeros(256, np.uint8)
+for i, c in enumerate(TYPEN): LUT[ord(c)] = i
 
-ziel = os.path.join(os.path.dirname(os.path.abspath(__file__)), "daten", "welt3d")
-shutil.rmtree(ziel, ignore_errors=True); os.makedirs(ziel)
-idx["chunks"] = [f"{cx}_{cy}" for cx, cy in sorted(chunks) if os.path.exists(os.path.join(QUELLE, f"{cx}_{cy}.json"))]
-json.dump(idx, open(os.path.join(ziel, "index.json"), "w"))
-vor = nach = 0; da = []
-for cx, cy in sorted(chunks):
-    f = os.path.join(QUELLE, f"{cx}_{cy}.json")
-    if not os.path.exists(f):
-        continue
-    d = json.load(open(f)); da.append((cx, cy))
-    neu = []
+splat = np.zeros((H, B), np.uint8)
+geh = np.full((H, B), 255, np.uint8)
+hoehe = np.zeros((H + 1, B + 1), np.float32)
+BAUM = ("baum", "tanne", "eiche", "birke", "linde", "erle", "eibe", "akazie", "apfel", "herbst", "laub", "tot_")
+KEIN = ("stamm", "busch", "schilf", "hecke")
+baum = {i for i, t in enumerate(T) if t["kategorie"] == "bewuchs" and any(k in t["id"] for k in BAUM) and not any(k in t["id"] for k in KEIN)}
+WALD = (6272 - 6400, 6592 - 6400, 6400 - 6400, 6752 - 6400)       # Waldlande (lokal): dort zeigt die Szene Bäume (30 %)
+dinge = []                                           # Gebäude, Kleinteile und Waldmark-Modelle mit eigenem glb
+from kleinteile_klar import BAU
+W3 = (0, 96, 0, 64)
+Wd = 15 # Randbreite der Höhen (C+3 Felder je Chunk, Rand 1)
+for (cx, cy), d in chunks.items():
+    gx, gz = (cx - CX0) * C, (cy - CY0) * C
+    boden = d["boden"]
+    for ly in range(C):
+        splat[gz + ly, gx:gx + C] = LUT[np.frombuffer(boden[ly + 1][1:C + 1].encode("latin-1", "replace"), np.uint8)] if False else [TYPEN.index(ch) if ch in TYPEN else 0 for ch in boden[ly + 1][1:C + 1]]
+        geh[gz + ly, gx:gx + C] = [0 if ch == "." else 255 for ch in d["geh"][ly]]
+    h = np.array(d["hoehe"], np.float32).reshape(C + 3, C + 3) / 100.0
+    hoehe[gz:gz + C + 1, gx:gx + C + 1] = h[1:C + 2, 1:C + 2]
     for t in d["dinge"]:
+        ty = T[t[0]]; x, y = t[1] - 6400, t[2] - 6400; dr = t[6] if len(t) > 6 and t[6] else 0
         if t[0] in baum:
-            vor += 1
-            if not behalten(t[1], t[2]):
-                lx, ly = int(t[1]) - cx * 32, int(t[2]) - cy * 32
-                if 0 <= lx < 32 and 0 <= ly < 32 and d["geh"][ly][lx] == "#":
-                    d["geh"][ly] = d["geh"][ly][:lx] + "." + d["geh"][ly][lx + 1:]
-                continue
-            nach += 1
-        neu.append(t)
-    d["dinge"] = neu
-    json.dump(d, open(os.path.join(ziel, f"{cx}_{cy}.json"), "w"))
-print(len(da), "Chunks, Bäume", vor, "->", nach)
-json.dump([list(c) for c in da], open(os.path.join(ziel, "..", "chunks.json"), "w"))
-if EXPORT:
-    shutil.rmtree(EXPORT, ignore_errors=True); os.makedirs(EXPORT)
-    for fn in os.listdir(QUELLE):
-        if fn not in {f"{c[0]}_{c[1]}.json" for c in da} and fn != "index.json":
-            os.symlink(os.path.join(QUELLE, fn), os.path.join(EXPORT, fn))
-    for fn in os.listdir(ziel):
-        shutil.copy(os.path.join(ziel, fn), os.path.join(EXPORT, fn))
+            wald = WALD[0] <= x < WALD[1] and WALD[2] <= y < WALD[3]
+            if wald and int(hashlib.md5(f"{t[1]:.2f},{t[2]:.2f}".encode()).hexdigest()[:8], 16) / 0xFFFFFFFF < 0.30:
+                continue                              # bleibt stehen (30 %, gleiche Auswahl wie bauen_waldlande.py)
+            if True:                                  # kein Baum gezeigt: Kollisionsfeld frei
+                lx, ly = int(t[1]) - cx * C, int(t[2]) - cy * C
+                if 0 <= lx < C and 0 <= ly < C: geh[gz + ly, gx + lx] = 0
+            continue
+        if ty["id"] in PLAENE and ty["kategorie"] == "gebaeude" or ty["id"] in BAU or (ty.get("glb") and ty["kategorie"] != "bewuchs" and 0 <= x < 96 and 0 <= y < 64):
+            dinge.append([ty["id"], round(t[1] - 6400, 3), round(t[2] - 6400, 3), t[3], dr, ty["kategorie"], ty.get("glb") or "", ty.get("massstab", 1)])
+# Ränder zwischen Chunks: gleiche Höhe der Nachbarn (die Chunk-Daten enthalten sie bereits)
+Image.fromarray(splat, "L").save(os.path.join(AUS, "splat.bild"), format="PNG", optimize=True)
+Image.fromarray(geh, "L").save(os.path.join(AUS, "geh.bild"), format="PNG", optimize=True)
+hc = np.round((hoehe + 16.0) * 100.0).astype(np.int64)
+assert hc.min() >= 0 and hc.max() < 65536, (hc.min(), hc.max())
+Image.fromarray(np.stack([hc >> 8, hc & 255, np.zeros_like(hc)], -1).astype(np.uint8), "RGB").save(os.path.join(AUS, "hoehe.bild"), format="PNG", optimize=True)
+json.dump({"x0": X0, "z0": Z0, "b": B, "h": H, "cx0": CX0, "cy0": CY0, "cw": CW, "ch": CH, "typen": TYPEN, "klasse": [KLASSE[c] for c in TYPEN],
+           "pal": [[round(PAL.get(c, PAL["."])[i] / 255, 4) for i in range(3)] for c in TYPEN],
+           "chunks": [[cx - CX0, cy - CY0] for (cx, cy) in sorted(chunks)]}, open(os.path.join(AUS, "welt.json"), "w"), separators=(",", ":"))
+json.dump(dinge, open(os.path.join(AUS, "plaetze.json"), "w"), separators=(",", ":"))
+for f in ("splat.bild", "geh.bild", "hoehe.bild", "welt.json", "plaetze.json"):
+    print(f, round(os.path.getsize(os.path.join(AUS, f)) / 1e6, 2), "MB")
+print(len(dinge), "Plätze (Gebäude/Kleinteile/glb)")

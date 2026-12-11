@@ -38,10 +38,14 @@ var env: Environment
 var gras_knoten: Node3D
 var vignette: TextureRect
 
-func bauen(haupt: Node3D, u: Dictionary, hoehe: Callable, gelaende) -> void:
+var gm: ShaderMaterial
+var busch_mesh: Mesh
+var blumen_mesh: Mesh
+
+func bauen(haupt: Node3D, u: Dictionary, _hoehe: Callable, gelaende) -> void:
 	var bereich := Vector4(float(u["x0"]), float(u["z0"]), float(u["b"]), float(u["h"]))
-	# Gras und Blumen
-	var gm := ShaderMaterial.new()
+	# Gras und Blumen: Material und Meshes einmal, die Büschel entstehen je Chunk (gras_chunk)
+	gm = ShaderMaterial.new()
 	var gs := Shader.new()
 	gs.code = GRAS_SHADER
 	gm.shader = gs
@@ -50,55 +54,8 @@ func bauen(haupt: Node3D, u: Dictionary, hoehe: Callable, gelaende) -> void:
 	gm.set_shader_parameter("bereich", bereich)
 	gras_knoten = Node3D.new()
 	haupt.add_child(gras_knoten)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 99
-	var buesche: Array = []
-	var blumen: Array = []
-	var bo: Array = u["boden"]
-	var ge: Array = u["geh"]
-	var x0 := float(u["x0"])
-	var z0 := float(u["z0"])
-	var innen: Array = []   # Innenräume der begehbaren Häuser: dort wächst kein Gras
-	for pl in JSON.parse_string(FileAccess.get_file_as_string("res://haus/bauten/bauten.json")):
-		for r in pl.get("raeume", []):
-			innen.append(Rect2(float(pl["x"]) + float(r[0]) - 0.3, float(pl["y"]) + float(r[2]) - 0.3, float(r[1]) - float(r[0]) + 0.6, float(r[3]) - float(r[2]) + 0.6))
-	for fz in int(u["h"]):
-		var zeile: String = bo[fz]
-		var gz: String = ge[fz]
-		for fx in int(u["b"]):
-			var c := zeile[fx]
-			if gz[fx] != ".":
-				continue
-			var dichte := 0.0
-			if c == "." or c == "v":
-				dichte = 1.3
-			elif c == ",":
-				dichte = 1.3
-			elif c == "f":
-				dichte = 0.45
-			var mitte := Vector2(x0 + fx + 0.5, z0 + fz + 0.5)
-			var drin := false
-			for rr in innen:
-				if (rr as Rect2).has_point(mitte):
-					drin = true
-			if drin:
-				continue
-			var n := int(dichte) + (1 if rng.randf() < dichte - int(dichte) else 0)
-			for k in n:
-				var x := x0 + fx + rng.randf()
-				var z := z0 + fz + rng.randf()
-				buesche.append(Vector3(x, hoehe.call(x, z), z))
-			if c == "," and rng.randf() < 0.9:
-				for k in 2:
-					var x := x0 + fx + rng.randf()
-					var z := z0 + fz + rng.randf()
-					blumen.append(Vector3(x, hoehe.call(x, z), z))
-			elif (c == "." ) and rng.randf() < 0.05:
-				var x := x0 + fx + rng.randf()
-				var z := z0 + fz + rng.randf()
-				blumen.append(Vector3(x, hoehe.call(x, z), z))
-	_multimesh(_busch_mesh(), buesche, gm, rng, 0.8, 1.35)
-	_multimesh(_blumen_mesh(), blumen, gm, rng, 0.85, 1.2)
+	busch_mesh = _busch_mesh()
+	blumen_mesh = _blumen_mesh()
 	# Umgebung
 	env = Environment.new()
 	env.background_mode = Environment.BG_SKY
@@ -162,32 +119,74 @@ func bauen(haupt: Node3D, u: Dictionary, hoehe: Callable, gelaende) -> void:
 	vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
 	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-func _multimesh(mesh: Mesh, orte: Array, mat: Material, rng: RandomNumberGenerator, s0: float, s1: float) -> void:
-	# in Abschnitte von 32 x 32 Feldern: so greifen Sichtkegel und Sichtweite (Gras weiter weg wird nicht gezeichnet)
-	var teile := {}
-	for p in orte:
-		var k := Vector2i(int(floor(p.x / 32.0)), int(floor(p.z / 32.0)))
-		if not teile.has(k):
-			teile[k] = []
-		teile[k].append(p)
-	for k in teile:
-		var liste: Array = teile[k]
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_custom_data = true
-		mm.mesh = mesh
-		mm.instance_count = liste.size()
-		for i in liste.size():
-			var s := rng.randf_range(s0, s1)
-			var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.85, 1.2), s))
-			mm.set_instance_transform(i, Transform3D(b, liste[i]))
-			mm.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), 0, 0))
-		var mmi := MultiMeshInstance3D.new()
-		mmi.multimesh = mm
-		mmi.material_override = mat
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mmi.visibility_range_end = 70.0
-		gras_knoten.add_child(mmi)
+
+## Büschel und Blumen eines Chunks (ci, cj = Chunknummer im Rechteck der Oberwelt); innen = Innenräume begehbarer Häuser (Rect2)
+func gras_chunk(ci: int, cj: int, gel, hoehe: Callable, innen: Array) -> Node3D:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 99 + ci * 7919 + cj * 104729
+	var buesche: Array = []
+	var blumen: Array = []
+	for lz in 32:
+		var fz := cj * 32 + lz
+		for lx in 32:
+			var fx := ci * 32 + lx
+			if gel.gesperrt(fx, fz):
+				continue
+			var c: String = gel.art_zeichen(fx, fz)
+			var dichte := 0.0
+			if c == "." or c == "v":
+				dichte = 1.3
+			elif c == ",":
+				dichte = 1.3
+			elif c == "f":
+				dichte = 0.45
+			if dichte == 0.0 and c != "," and c != ".":
+				continue
+			var mitte := Vector2(gel.x0 + fx + 0.5, gel.z0 + fz + 0.5)
+			var drin := false
+			for rr in innen:
+				if (rr as Rect2).has_point(mitte):
+					drin = true
+			if drin:
+				continue
+			var n := int(dichte) + (1 if rng.randf() < dichte - int(dichte) else 0)
+			for k in n:
+				var x: float = gel.x0 + fx + rng.randf()
+				var z: float = gel.z0 + fz + rng.randf()
+				buesche.append(Vector3(x, hoehe.call(x, z), z))
+			if c == "," and rng.randf() < 0.9:
+				for k in 2:
+					var x: float = gel.x0 + fx + rng.randf()
+					var z: float = gel.z0 + fz + rng.randf()
+					blumen.append(Vector3(x, hoehe.call(x, z), z))
+			elif c == "." and rng.randf() < 0.05:
+				var x: float = gel.x0 + fx + rng.randf()
+				var z: float = gel.z0 + fz + rng.randf()
+				blumen.append(Vector3(x, hoehe.call(x, z), z))
+	var knoten := Node3D.new()
+	_multimesh(knoten, busch_mesh, buesche, gm, rng, 0.8, 1.35)
+	_multimesh(knoten, blumen_mesh, blumen, gm, rng, 0.85, 1.2)
+	return knoten
+
+func _multimesh(eltern: Node3D, mesh: Mesh, liste: Array, mat: Material, rng: RandomNumberGenerator, s0: float, s1: float) -> void:
+	if liste.is_empty():
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = mesh
+	mm.instance_count = liste.size()
+	for i in liste.size():
+		var sc := rng.randf_range(s0, s1)
+		var bs := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * rng.randf_range(0.85, 1.2), sc))
+		mm.set_instance_transform(i, Transform3D(bs, liste[i]))
+		mm.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), 0, 0))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.material_override = mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.visibility_range_end = 70.0
+	eltern.add_child(mmi)
 
 func _busch_mesh() -> Mesh:
 	# ein Büschel aus 7 Halmen; Vertexfarbe r = Höhe (0 unten, 1 Spitze)

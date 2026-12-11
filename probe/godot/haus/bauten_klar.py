@@ -292,7 +292,7 @@ def koerper_bauen(N, L, DN, plan, k, ki=0):
         for seite in "snow":
             W = Wand(N, k, seite, loch.get(seite, []))
             for _ in range(max(1, int((W.u1 - W.u0) / 2.2))):
-                u = rng.uniform(W.u0 + 0.4, W.u1 - 0.8); v = rng.uniform(hs + 0.05, min(h - 0.5, hs + 1.1)); bw, bh = rng.uniform(0.3, 0.7), rng.uniform(0.2, 0.45)
+                u = rng.uniform(W.u0 + 0.4, max(W.u0 + 0.5, W.u1 - 0.8)); v = rng.uniform(hs + 0.05, max(hs + 0.1, min(h - 0.5, hs + 1.1))); bw, bh = rng.uniform(0.3, 0.7), rng.uniform(0.2, 0.45)
                 if not W.frei(u, u + bw, v, v + bh) == [(u, u + bw)] or abs(u - W.u0) < 0.3: continue
                 W.box(u, u + bw, v, v + bh, 0.0, 0.025, "#6b655c", 0.08)
                 t = u
@@ -632,19 +632,15 @@ if __name__ == "__main__":
     idx = json.load(open(os.path.join(W3D, "index.json")))
     T, B = idx["typen"], idx["bauplaene"]
     plaetze, fertig = [], set(); RAEUME = {}
-    CHUNKS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "daten", "chunks.json")))
-    for cx, cy in CHUNKS:
-        if True:
-            d = json.load(open(os.path.join(W3D, f"{cx}_{cy}.json")))
-            for t in d["dinge"]:
-                tid = T[t[0]]["id"]
-                if tid not in B: continue
-                plaetze.append({"id": tid, "x": round(t[1] - 6400, 3), "y": round(t[2] - 6400, 3), "s": t[3], "dreh": (t[6] if len(t) > 6 and t[6] else 0)})
-                if tid not in fertig:
-                    try:
-                        knoten, raeume = bauen(B[tid]); glb2(os.path.join(ziel, tid + ".glb"), knoten); fertig.add(tid); RAEUME[tid] = raeume
-                    except Exception as e:
-                        print("Bauplan fehlgeschlagen:", tid, repr(e)[:120]); plaetze.pop()
+    P = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "daten", "welt", "plaetze.json")))
+    for (tid, x, y, sk, dr, kat, _glb, _ms) in P:
+        if kat != "gebaeude" or tid not in B: continue
+        plaetze.append({"id": tid, "x": round(x, 3), "y": round(y, 3), "s": sk, "dreh": dr})
+        if tid not in fertig:
+            try:
+                knoten, raeume = bauen(B[tid]); glb2(os.path.join(ziel, tid + ".glb"), knoten); fertig.add(tid); RAEUME[tid] = raeume
+            except Exception as e:
+                print("Bauplan fehlgeschlagen:", tid, repr(e)[:120]); plaetze.pop()
     for pl in plaetze: pl["raeume"] = RAEUME.get(pl["id"], [])
     json.dump(plaetze, open(os.path.join(ziel, "bauten.json"), "w"), indent=1)
     print(len(plaetze), "Gebäude,", len(fertig), "Baupläne")

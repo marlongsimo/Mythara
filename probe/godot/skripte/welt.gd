@@ -1,0 +1,184 @@
+extends Node3D
+## Chunk-Manager der ganzen Oberwelt: nur Chunks (32 x 32 Felder) um den Helden sind geladen.
+## Je Chunk: Geländenetz (aus Höhenbild + Splatmap), Gras, Gebäude (ein Modell je Bauplan, MultiMesh), Kleinteile.
+## Alles kommt aus den Weltdaten (daten/welt/*, haus/bauten/bauten.json, haus/kleinteile/kleinteile.json) – nichts von Hand gebaut.
+
+const C := 32
+var haupt: Node3D
+var gel
+var mod
+var radius_laden := 4
+var radius_halten := 5
+var chunks := {}             # Vector2i -> Node3D
+var warteschlange: Array = []
+var bau_ms_gesamt := 0.0
+var bau_anzahl := 0
+var letzter_held := Vector2i(-9999, -9999)
+
+var gebaeude_je_chunk := {}  # Vector2i -> Array von Plätzen (Dictionary)
+var klein_je_chunk := {}     # Vector2i -> Array
+var innen_je_chunk := {}     # Vector2i -> Array von Rect2 (Innenräume begehbarer Häuser: kein Gras)
+var vorlagen := {}           # Bauplan -> {"huelle": [...], "dach": [...]}
+var klein_meshes := {}       # Kleinteil-Art -> Mesh
+var alle_daecher: Array = [] # Dach-Teile betretbarer Häuser (nur geladene)
+var raeume: Array = []       # {"dach": Node3D, "rect": Rect2} (nur geladene)
+
+func starten(h: Node3D, g, m) -> void:
+	haupt = h
+	gel = g
+	mod = m
+	for pl in JSON.parse_string(FileAccess.get_file_as_string("res://haus/bauten/bauten.json")):
+		var k := _chunk_von(float(pl["x"]), float(pl["y"]))
+		if not gebaeude_je_chunk.has(k):
+			gebaeude_je_chunk[k] = []
+		gebaeude_je_chunk[k].append(pl)
+		var sc := float(pl["s"])
+		for r in pl.get("raeume", []):
+			var rr := Rect2(float(pl["x"]) + float(r[0]) * sc, float(pl["y"]) + float(r[2]) * sc, (float(r[1]) - float(r[0])) * sc, (float(r[3]) - float(r[2])) * sc)
+			if not innen_je_chunk.has(k):
+				innen_je_chunk[k] = []
+			innen_je_chunk[k].append(rr.grow(0.3))
+	for q in JSON.parse_string(FileAccess.get_file_as_string("res://haus/kleinteile/kleinteile.json")):
+		var k := _chunk_von(float(q["x"]), float(q["y"]))
+		if not klein_je_chunk.has(k):
+			klein_je_chunk[k] = []
+		klein_je_chunk[k].append(q)
+
+func _chunk_von(x: float, z: float) -> Vector2i:
+	return Vector2i(int(floor((x - gel.x0) / float(C))), int(floor((z - gel.z0) / float(C))))
+
+func _vorlage(id: String) -> Dictionary:
+	if not vorlagen.has(id):
+		var inst: Node = load("res://haus/bauten/%s.glb" % id).instantiate()
+		var teile := {"huelle": [], "dach": []}
+		haupt._bau_teile(inst, Transform3D.IDENTITY, teile)
+		inst.free()
+		vorlagen[id] = teile
+	return vorlagen[id]
+
+func _klein_mesh(id: String) -> Mesh:
+	if not klein_meshes.has(id):
+		var sz: Node = load("res://haus/kleinteile/%s.glb" % id).instantiate()
+		var mesh: Mesh = null
+		var st: Array = [sz]
+		while st.size() > 0 and mesh == null:
+			var n: Node = st.pop_back()
+			if n is MeshInstance3D:
+				mesh = (n as MeshInstance3D).mesh
+			for c in n.get_children():
+				st.append(c)
+		sz.free()
+		klein_meshes[id] = mesh
+	return klein_meshes[id]
+
+func _mm(eltern: Node3D, mesh: Mesh, xfs: Array, mat: Material, schatten := true) -> void:
+	if xfs.is_empty():
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = xfs.size()
+	for i in xfs.size():
+		mm.set_instance_transform(i, xfs[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.material_override = mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if schatten else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	eltern.add_child(mmi)
+
+func _bauen(k: Vector2i) -> void:
+	var t0 := Time.get_ticks_usec()
+	var wurzel := Node3D.new()
+	wurzel.name = "chunk_%d_%d" % [k.x, k.y]
+	wurzel.set_meta("daecher", [])
+	wurzel.add_child(gel.chunk_netz(k.x, k.y))
+	var h := Callable(haupt, "_h")
+	wurzel.add_child(mod.gras_chunk(k.x, k.y, gel, h, innen_je_chunk.get(k, [])))
+	var klar: Material = haupt._klar_material()
+	# Gebäude: je Bauplan ein MultiMesh für Hülle und Dach; betretbare Häuser bekommen ein eigenes Dach-Teil
+	var huellen := {}
+	var daecher := {}
+	for pl in gebaeude_je_chunk.get(k, []):
+		var id: String = pl["id"]
+		var sc := float(pl["s"])
+		var xf := Transform3D(Basis(Vector3.UP, -deg_to_rad(float(pl["dreh"]))).scaled(Vector3.ONE * sc), Vector3(float(pl["x"]), haupt._h(float(pl["x"]), float(pl["y"]) - 0.5), float(pl["y"])))
+		var v := _vorlage(id)
+		if not huellen.has(id):
+			huellen[id] = []
+			daecher[id] = []
+		huellen[id].append(xf)
+		if not (pl.get("raeume", []) as Array).is_empty():
+			var dn := Node3D.new()
+			dn.transform = xf
+			for t in v["dach"]:
+				var mi := MeshInstance3D.new()
+				mi.mesh = t[0]
+				mi.transform = t[1]
+				mi.material_override = klar
+				dn.add_child(mi)
+			wurzel.add_child(dn)
+			alle_daecher.append(dn)
+			(wurzel.get_meta("daecher") as Array).append(dn)
+			for r in pl["raeume"]:
+				raeume.append({"dach": dn, "rect": Rect2(float(pl["x"]) + float(r[0]) * sc, float(pl["y"]) + float(r[2]) * sc, (float(r[1]) - float(r[0])) * sc, (float(r[3]) - float(r[2])) * sc)})
+		else:
+			daecher[id].append(xf)
+	for id in huellen:
+		var v := _vorlage(id)
+		for t in v["huelle"]:
+			_mm(wurzel, t[0], _mit_lage(huellen[id], t[1]), klar)
+		for t in v["dach"]:
+			_mm(wurzel, t[0], _mit_lage(daecher[id], t[1]), klar)
+	# Kleinteile (Palisaden, Hecken, Fässer …)
+	var arten := {}
+	for q in klein_je_chunk.get(k, []):
+		if not arten.has(q["id"]):
+			arten[q["id"]] = []
+		var x := float(q["x"])
+		var z := float(q["y"])
+		arten[q["id"]].append(Transform3D(Basis(Vector3.UP, float(q["ry"])).scaled(Vector3.ONE * float(q["s"])), Vector3(x, haupt._h(x, z), z)))
+	for id in arten:
+		_mm(wurzel, _klein_mesh(id), arten[id], klar, false)
+	haupt.add_child(wurzel)
+	chunks[k] = wurzel
+	bau_ms_gesamt += float(Time.get_ticks_usec() - t0) / 1000.0
+	bau_anzahl += 1
+
+func _mit_lage(xfs: Array, lokal: Transform3D) -> Array:
+	var r: Array = []
+	for x in xfs:
+		r.append((x as Transform3D) * lokal)
+	return r
+
+func _entladen(k: Vector2i) -> void:
+	var w: Node3D = chunks[k]
+	for dn in w.get_meta("daecher"):
+		alle_daecher.erase(dn)
+		raeume = raeume.filter(func(r): return r["dach"] != dn)
+	w.queue_free()
+	chunks.erase(k)
+
+## Chunks um den Helden laden (höchstens einen je Aufruf, damit es nicht ruckelt) und ferne entladen
+func aktualisieren(held: Vector3, sofort := false) -> void:
+	var hk := _chunk_von(held.x, held.z)
+	if hk != letzter_held:
+		letzter_held = hk
+		warteschlange.clear()
+		for r in range(0, radius_laden + 1):
+			for dz in range(-r, r + 1):
+				for dx in range(-r, r + 1):
+					if maxi(absi(dx), absi(dz)) != r:
+						continue
+					var k := Vector2i(hk.x + dx, hk.y + dz)
+					if k.x < 0 or k.y < 0 or k.x >= int(gel.b / C) or k.y >= int(gel.h / C) or chunks.has(k):
+						continue
+					warteschlange.append(k)
+		for k in chunks.keys():
+			if maxi(absi(k.x - hk.x), absi(k.y - hk.y)) > radius_halten:
+				_entladen(k)
+	var n := 1000 if sofort else 1
+	while n > 0 and not warteschlange.is_empty():
+		var k: Vector2i = warteschlange.pop_front()
+		if not chunks.has(k):
+			_bauen(k)
+		n -= 1

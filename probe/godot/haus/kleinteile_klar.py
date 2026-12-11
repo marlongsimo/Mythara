@@ -163,11 +163,8 @@ if __name__ == "__main__":
     os.makedirs(ziel, exist_ok=True)
     idx = json.load(open(os.path.join(W3D, "index.json")))
     T = idx["typen"]
-    alle = []
-    for cx, cy in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "daten", "chunks.json"))):
-        if True:
-            d = json.load(open(os.path.join(W3D, f"{cx}_{cy}.json")))
-            alle += [(T[t[0]]["id"], t) for t in d["dinge"]]
+    P = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "daten", "welt", "plaetze.json")))
+    alle = [(tid, [None, x + 6400, y + 6400, sk, None, None, dr]) for (tid, x, y, sk, dr, kat, _g, _m) in P if kat != "gebaeude"]
     reihen = [t for (i, t) in alle if i.startswith("dorf_palisade") or i.startswith("dorf_zaun")]
     plaetze, fertig = [], set()
     for (tid, t) in alle:

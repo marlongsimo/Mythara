@@ -59,13 +59,7 @@ KLASSE = {" ": 0, ".": 0, ",": 0, "v": 0, "f": 0, "j": 0, "e": 1, "s": 1, "h": 1
 os.makedirs("daten", exist_ok=True)
 for z in {c for r in boden for c in r}:
     assert z in TYPEN, "unbekannte Geländeart " + repr(z)
-splat = np.array([[TYPEN.index(c) for c in r] for r in boden], np.uint8)
-Image.fromarray(splat, "L").save("daten/splat.bild", format="PNG", optimize=True)
-# Höhenbild: 16 Bit je Punkt (Zentimeter + 16 m) auf Rot (hoch) und Grün (tief) verteilt; Godot lädt 8-Bit-Kanäle verlustfrei
-hc = np.round((hoehe + 16.0) * 100.0).astype(np.int64)
-assert hc.min() >= 0 and hc.max() < 65536
-Image.fromarray(np.stack([hc >> 8, hc & 255, np.zeros_like(hc)], -1).astype(np.uint8), "RGB").save("daten/hoehe.bild", format="PNG", optimize=True)
-chunks_rel = [[i, k] for i, cx in enumerate(CX) for k, cy in enumerate(CY) if f"{cx}_{cy}" in {f"{a}_{b}" for a, b in _ch}]
+# (Höhenbild, Splatmap und Gehraster der ganzen Welt erzeugt bauen_welt.py nach daten/welt/)
 
 # Detailtextur (kachelbar, grau): kurze Halme in allen Richtungen und feines Korn – im Shader mit dem Boden multipliziert
 from PIL import ImageDraw
@@ -82,13 +76,9 @@ for _ in range(9000):
 dt = dt.filter(ImageFilter.GaussianBlur(0.5))
 dt.save("daten/detail.png")
 
-json.dump({"x0": X0, "z0": Z0, "b": B, "h": H, "geh": ["".join(r) for r in geh], "typen": TYPEN, "klasse": [KLASSE[c] for c in TYPEN],
-           "pal": [[round(PAL.get(c, PAL["."])[i] / 255, 4) for i in range(3)] for c in TYPEN], "chunks": chunks_rel},
-          open("daten/umgebung.json", "w"), separators=(",", ":"))
-
 # Schrift für die Oberfläche (aus fonts/, Lizenz OFL)
 import shutil
 os.makedirs("schrift", exist_ok=True)
 for f in ("cinzel-latin-600-normal.woff2", "inter-latin-600-normal.woff2", "OFL-Cinzel.txt", "OFL-Inter.txt"):
     shutil.copy(os.path.join(WURZEL, "fonts", f), "schrift/" + f)
-print("splat.bild/hoehe.bild", B, "x", H, "Felder")
+print("detail.png und Schriften")

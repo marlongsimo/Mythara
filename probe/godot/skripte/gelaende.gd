@@ -73,41 +73,71 @@ void fragment() {
 var mat: ShaderMaterial
 var typ_tex: ImageTexture
 var knoten: Node3D
+var b := 0                      # Breite in Feldern
+var h := 0
+var x0 := 0.0
+var z0 := 0.0
+var hoehe_b: PackedByteArray    # Höhenbild (RGB8: Rot hoch, Grün tief)
+var splat_b: PackedByteArray    # Geländeart je Feld
+var geh_b: PackedByteArray      # 0 = begehbar
+var zeichen: String
 
-## Höhen und Arten einlesen (vor allem anderen aufrufen)
+## Weltbilder einlesen (vor allem anderen aufrufen). u = daten/welt/welt.json
 func daten(u: Dictionary) -> void:
-	var b := int(u["b"])
-	var h := int(u["h"])
+	b = int(u["b"])
+	h = int(u["h"])
+	x0 = float(u["x0"])
+	z0 = float(u["z0"])
+	zeichen = u["typen"]
 	var hi := Image.new()
-	hi.load_png_from_buffer(FileAccess.get_file_as_bytes("res://daten/hoehe.bild"))
-	var hoehe: Array = []
-	hoehe.resize((b + 1) * (h + 1))
-	for z in h + 1:
-		for x in b + 1:
-			var p := hi.get_pixel(x, z)
-			hoehe[z * (b + 1) + x] = float(int(round(p.r8)) * 256 + int(round(p.g8))) / 100.0 - 16.0
-	u["hoehe"] = hoehe
+	hi.load_png_from_buffer(FileAccess.get_file_as_bytes("res://daten/welt/hoehe.bild"))
+	hoehe_b = hi.get_data()
 	var si := Image.new()
-	si.load_png_from_buffer(FileAccess.get_file_as_bytes("res://daten/splat.bild"))
-	var zeichen: String = u["typen"]
-	var zeilen: Array = []
-	for z in h:
-		var s := ""
-		for x in b:
-			s += zeichen[si.get_pixel(x, z).r8]
-		zeilen.append(s)
-	u["boden"] = zeilen
+	si.load_png_from_buffer(FileAccess.get_file_as_bytes("res://daten/welt/splat.bild"))
+	splat_b = si.get_data()
+	var gi := Image.new()
+	gi.load_png_from_buffer(FileAccess.get_file_as_bytes("res://daten/welt/geh.bild"))
+	geh_b = gi.get_data()
 	typ_tex = ImageTexture.create_from_image(si)
 
-func bauen(eltern: Node3D, u: Dictionary) -> void:
-	var b := int(u["b"])
+## Höhe an einem Gitterpunkt (Zentimeter + 16 m)
+func hoehe_punkt(fx: int, fz: int) -> float:
+	var i := (clampi(fz, 0, h) * (b + 1) + clampi(fx, 0, b)) * 3
+	return float(int(hoehe_b[i]) * 256 + int(hoehe_b[i + 1])) / 100.0 - 16.0
+
+## Geländehöhe (wie welt3d.ts: zwei Dreiecke je Feld)
+func hoehe_bei(x: float, z: float) -> float:
+	var lx := x - x0
+	var lz := z - z0
+	var xi := clampi(int(floor(lx)), 0, b - 1)
+	var zi := clampi(int(floor(lz)), 0, h - 1)
+	var fx := clampf(lx - xi, 0.0, 1.0)
+	var fz := clampf(lz - zi, 0.0, 1.0)
+	var a := hoehe_punkt(xi, zi)
+	var bb := hoehe_punkt(xi + 1, zi)
+	var c := hoehe_punkt(xi, zi + 1)
+	var e := hoehe_punkt(xi + 1, zi + 1)
+	if fx + fz < 1.0:
+		return a + (bb - a) * fx + (c - a) * fz
+	return e + (c - e) * (1.0 - fx) + (bb - e) * (1.0 - fz)
+
+## Zeichen der Geländeart (Feld in Gitterkoordinaten)
+func art_zeichen(fx: int, fz: int) -> String:
+	return zeichen[splat_b[fz * b + fx]]
+
+func gesperrt(fx: int, fz: int) -> bool:
+	if fx < 0 or fz < 0 or fx >= b or fz >= h:
+		return true
+	return geh_b[fz * b + fx] != 0
+
+func material_bauen(u: Dictionary) -> void:
 	mat = ShaderMaterial.new()
 	var sh := Shader.new()
 	sh.code = SHADER
 	mat.shader = sh
 	mat.set_shader_parameter("typ", typ_tex)
 	mat.set_shader_parameter("detail", load("res://daten/detail.png"))
-	mat.set_shader_parameter("bereich", Vector4(float(u["x0"]), float(u["z0"]), float(u["b"]), float(u["h"])))
+	mat.set_shader_parameter("bereich", Vector4(x0, z0, float(b), float(h)))
 	var pal := PackedVector3Array()
 	var kl := PackedFloat32Array()
 	for i in 18:
@@ -126,45 +156,36 @@ func bauen(eltern: Node3D, u: Dictionary) -> void:
 			kl.append(0.0)
 	mat.set_shader_parameter("pal", pal)
 	mat.set_shader_parameter("klasse", kl)
-	knoten = Node3D.new()
-	eltern.add_child(knoten)
-	var hh: Array = u["hoehe"]
-	var nb := b + 1
-	var x0 := float(u["x0"])
-	var z0 := float(u["z0"])
-	for ck in u["chunks"]:
-		var gx0: int = int(ck[0]) * C
-		var gz0: int = int(ck[1]) * C
-		var pos := PackedVector3Array()
-		var nor := PackedVector3Array()
-		var idx := PackedInt32Array()
-		for z in C + 1:
-			for x in C + 1:
-				var fx := gx0 + x
-				var fz := gz0 + z
-				var hz: float = hh[fz * nb + fx]
-				pos.append(Vector3(x0 + fx, hz, z0 + fz))
-				var hl: float = hh[fz * nb + maxi(fx - 1, 0)]
-				var hr: float = hh[fz * nb + mini(fx + 1, b)]
-				var hu: float = hh[maxi(fz - 1, 0) * nb + fx]
-				var hd: float = hh[mini(fz + 1, int(u["h"])) * nb + fx]
-				nor.append(Vector3(hl - hr, 2.0, hu - hd).normalized())
-		for z in C:
-			for x in C:
-				var a := z * (C + 1) + x
-				var bb := a + 1
-				var c := a + C + 1
-				var e := c + 1
-				idx.append_array([a, bb, c, bb, e, c])     # Diagonale wie im Spiel (von rechts oben nach links unten)
-		var arr := []
-		arr.resize(Mesh.ARRAY_MAX)
-		arr[Mesh.ARRAY_VERTEX] = pos
-		arr[Mesh.ARRAY_NORMAL] = nor
-		arr[Mesh.ARRAY_INDEX] = idx
-		var am := ArrayMesh.new()
-		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-		var mi := MeshInstance3D.new()
-		mi.mesh = am
-		mi.material_override = mat
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		knoten.add_child(mi)
+
+## Netz eines Chunks (32 x 32 Felder); ci, cj = Chunk-Nummer im Rechteck der Oberwelt
+func chunk_netz(ci: int, cj: int) -> MeshInstance3D:
+	var pos := PackedVector3Array()
+	var nor := PackedVector3Array()
+	var idx := PackedInt32Array()
+	var gx0 := ci * C
+	var gz0 := cj * C
+	for z in C + 1:
+		for x in C + 1:
+			var fx := gx0 + x
+			var fz := gz0 + z
+			pos.append(Vector3(x0 + fx, hoehe_punkt(fx, fz), z0 + fz))
+			nor.append(Vector3(hoehe_punkt(fx - 1, fz) - hoehe_punkt(fx + 1, fz), 2.0, hoehe_punkt(fx, fz - 1) - hoehe_punkt(fx, fz + 1)).normalized())
+	for z in C:
+		for x in C:
+			var a := z * (C + 1) + x
+			var bb := a + 1
+			var c := a + C + 1
+			var e := c + 1
+			idx.append_array([a, bb, c, bb, e, c])     # Diagonale wie im Spiel (von rechts oben nach links unten)
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = pos
+	arr[Mesh.ARRAY_NORMAL] = nor
+	arr[Mesh.ARRAY_INDEX] = idx
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mi := MeshInstance3D.new()
+	mi.mesh = am
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi

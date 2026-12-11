@@ -71,7 +71,8 @@ var ladezeit_ms := 0
 var szene_mb := 0.0
 var daecher_aus := false      # Einstellung „Dächer“ (user://einstellungen.cfg)
 var daecher_knopf: Button
-var alle_daecher: Array = []
+var welt_mgr
+var welt_ladezeit_ms := 0
 var neue_haeuser: Array = []
 
 # ───────────────────────── Bewohner (NPCs) wie im Live-Client ─────────────────────────
@@ -179,61 +180,51 @@ func _npcs_bewegen(dt: float) -> void:
 				w.position.y = _h(w.position.x, w.position.z)
 				w.rotation.y = lerp_angle(w.rotation.y, atan2(r.x, r.z), minf(1.0, dt * 8.0))
 				_anim(g, "gehen")
-var raeume: Array = []      # begehbare Räume: {dach, rect(x0,x1,z0,z1 in Welt), drin}
 
 # ───────────────────────── Kollision und Wegfindung (Gehraster der Welt) ─────────────────────────
-var gitter: AStarGrid2D
-var geh: Array = []
 func _gitter_bauen() -> void:
-	# Das Gehraster der Live-Welt (geh je Chunk: '.' begehbar, alles andere gesperrt: Wände, Zaun, Möbel, Wasser, Bäume)
-	geh = umgebung["geh"]
-	var b := int(umgebung["b"])
-	var h := int(umgebung["h"])
-	gitter = AStarGrid2D.new()
-	gitter.region = Rect2i(0, 0, b, h)
-	gitter.cell_size = Vector2.ONE
-	gitter.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
-	gitter.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
-	gitter.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
-	gitter.update()
-	for z in h:
-		var zeile: String = geh[z]
-		for x in b:
-			if zeile[x] != ".":
-				gitter.set_point_solid(Vector2i(x, z), true)
+	pass   # Das Gehraster liegt als Bild vor (daten/welt/geh.bild); A* läuft je Weg auf einem Fenster um Start und Ziel
 
 func _zelle(x: float, z: float) -> Vector2i:
-	return Vector2i(int(floor(x - float(umgebung["x0"]))), int(floor(z - float(umgebung["z0"]))))
+	return Vector2i(int(floor(x - gelaende_obj.x0)), int(floor(z - gelaende_obj.z0)))
 
 func _frei(x: float, z: float) -> bool:
 	var c := _zelle(x, z)
-	if c.x < 0 or c.y < 0 or c.x >= int(umgebung["b"]) or c.y >= int(umgebung["h"]):
-		return false
-	return not gitter.is_point_solid(c)
+	return not gelaende_obj.gesperrt(c.x, c.y)
 
 func _naechste_freie(c: Vector2i) -> Vector2i:
 	# nächstes begehbares Feld (Spirale), z. B. wenn man in eine Wand tippt
-	var b := int(umgebung["b"])
-	var h := int(umgebung["h"])
 	for r in range(0, 9):
 		for dz in range(-r, r + 1):
 			for dx in range(-r, r + 1):
 				if maxi(absi(dx), absi(dz)) != r:
 					continue
 				var q := Vector2i(c.x + dx, c.y + dz)
-				if q.x >= 0 and q.y >= 0 and q.x < b and q.y < h and not gitter.is_point_solid(q):
+				if not gelaende_obj.gesperrt(q.x, q.y):
 					return q
 	return c
 
 func _weg_suchen(von: Vector3, nach: Vector3) -> Array:
 	var a := _naechste_freie(_zelle(von.x, von.z))
 	var z := _naechste_freie(_zelle(nach.x, nach.z))
+	var fenster := Rect2i(a, Vector2i.ZERO).expand(z).grow(60).intersection(Rect2i(0, 0, gelaende_obj.b, gelaende_obj.h))
+	if fenster.size.x > 600 or fenster.size.y > 600:
+		return []
+	var gitter := AStarGrid2D.new()
+	gitter.region = fenster
+	gitter.cell_size = Vector2.ONE
+	gitter.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	gitter.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	gitter.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	gitter.update()
+	for fz in range(fenster.position.y, fenster.end.y):
+		for fx in range(fenster.position.x, fenster.end.x):
+			if gelaende_obj.geh_b[fz * gelaende_obj.b + fx] != 0:
+				gitter.set_point_solid(Vector2i(fx, fz), true)
 	var ids: Array[Vector2i] = gitter.get_id_path(a, z)
 	var weg: Array = []
-	var x0 := float(umgebung["x0"])
-	var z0 := float(umgebung["z0"])
 	for i in range(1, ids.size()):
-		weg.append(Vector3(ids[i].x + x0 + 0.5, 0, ids[i].y + z0 + 0.5))
+		weg.append(Vector3(ids[i].x + gelaende_obj.x0 + 0.5, 0, ids[i].y + gelaende_obj.z0 + 0.5))
 	return weg
 var klar_mat: ShaderMaterial
 
@@ -290,93 +281,22 @@ func _ready() -> void:
 	rng.seed = 4711
 	welt = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt.json"))
 	var t_start := Time.get_ticks_msec()
-	umgebung = JSON.parse_string(FileAccess.get_file_as_string("res://daten/umgebung.json"))
+	umgebung = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/welt.json"))
 	gelaende_obj = load("res://skripte/gelaende.gd").new()
 	gelaende_obj.daten(umgebung)
+	gelaende_obj.material_bauen(umgebung)
 	_umgebung_bauen()
 	szene_obj = load("res://skripte/szene.gd").new()
 	szene_obj.laden(self, Vector3(-6400, 0, -6400))
-	gelaende_obj.bauen(self, umgebung)
 	modern_obj = load("res://skripte/modern.gd").new()
 	modern_obj.bauen(self, umgebung, _h, gelaende_obj)
 	_einstellungen_laden()
 	if "dachaus" in OS.get_cmdline_user_args():
 		daecher_aus = true
-	# Alle Gebäude der Waldmark im Stil „Klar“ (haus/bauten_klar.py), an den Plätzen der Live-Welt; Höhe wie welt3d: hoehe(x, y - 0.5)
-	var plaetze: Array = JSON.parse_string(FileAccess.get_file_as_string("res://haus/bauten/bauten.json"))
-	# Jedes Gebäude (Bauplan) liegt nur einmal als Modell vor; die Plätze (Position, Drehung, Größe) stehen in bauten.json.
-	# Hülle und Dach werden je Bauplan als MultiMesh gezeichnet; nur betretbare Häuser bekommen ein eigenes Dach-Teil, das sich ausblenden lässt.
-	var vorlagen := {}
-	var huellen := {}
-	var daecher := {}
-	for pl in plaetze:
-		var id: String = pl["id"]
-		if not vorlagen.has(id):
-			var inst: Node = load("res://haus/bauten/%s.glb" % id).instantiate()
-			var teile := {"huelle": [], "dach": []}
-			_bau_teile(inst, Transform3D.IDENTITY, teile)
-			vorlagen[id] = teile
-			inst.free()
-			huellen[id] = {}
-			daecher[id] = {}
-		var sc := float(pl["s"])
-		var xf := Transform3D(Basis(Vector3.UP, -deg_to_rad(float(pl["dreh"]))).scaled(Vector3.ONE * sc), Vector3(float(pl["x"]), _h(float(pl["x"]), float(pl["y"]) - 0.5), float(pl["y"])))
-		var gk := Vector2i(int(floor(float(pl["x"]) / 32.0)), int(floor(float(pl["y"]) / 32.0)))   # je Chunk ein MultiMesh: der Sichtkegel lässt Fernes weg
-		if not huellen[id].has(gk):
-			huellen[id][gk] = []
-			daecher[id][gk] = []
-		huellen[id][gk].append(xf)
-		var betretbar: bool = not (pl.get("raeume", []) as Array).is_empty()
-		var dn: Node3D = null
-		if betretbar:
-			dn = Node3D.new()
-			dn.transform = xf
-			for t in vorlagen[id]["dach"]:
-				var mi := MeshInstance3D.new()
-				mi.mesh = t[0]
-				mi.transform = t[1]
-				mi.material_override = _klar_material()
-				dn.add_child(mi)
-			add_child(dn)
-			alle_daecher.append(dn)
-		else:
-			daecher[id][gk].append(xf)
-		for r in pl.get("raeume", []):
-			raeume.append({"dach": dn, "rect": Rect2(float(pl["x"]) + float(r[0]) * sc, float(pl["y"]) + float(r[2]) * sc, (float(r[1]) - float(r[0])) * sc, (float(r[3]) - float(r[2])) * sc)})
-	for id in vorlagen:
-		for gk in huellen[id]:
-			_bau_multimesh(vorlagen[id]["huelle"], huellen[id][gk])
-			_bau_multimesh(vorlagen[id]["dach"], daecher[id][gk])
-	# Kleinteile im Stil „Klar“ (haus/kleinteile_klar.py): je Art ein MultiMesh
-	var kt: Array = JSON.parse_string(FileAccess.get_file_as_string("res://haus/kleinteile/kleinteile.json"))
-	var kt_arten := {}
-	for p in kt:
-		if not kt_arten.has(p["id"]):
-			kt_arten[p["id"]] = []
-		kt_arten[p["id"]].append(p)
-	for id in kt_arten:
-		var sz: Node = load("res://haus/kleinteile/%s.glb" % id).instantiate()
-		var mesh: Mesh = null
-		var st: Array = [sz]
-		while st.size() > 0 and mesh == null:
-			var n: Node = st.pop_back()
-			if n is MeshInstance3D: mesh = (n as MeshInstance3D).mesh
-			for c in n.get_children(): st.append(c)
-		sz.free()
-		var liste: Array = kt_arten[id]
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = mesh
-		mm.instance_count = liste.size()
-		for i in liste.size():
-			var q: Dictionary = liste[i]
-			var x := float(q["x"]); var z := float(q["y"])
-			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, float(q["ry"])).scaled(Vector3.ONE * float(q["s"])), Vector3(x, _h(x, z), z)))
-		var mmi := MultiMeshInstance3D.new()
-		mmi.multimesh = mm
-		mmi.material_override = _klar_material()
-		add_child(mmi)
-		neue_haeuser.append(mmi)
+	# Gelände, Gras, Gebäude und Kleinteile: Chunk-Manager (nur Chunks um den Helden sind geladen)
+	welt_mgr = load("res://skripte/welt.gd").new()
+	add_child(welt_mgr)
+	welt_mgr.starten(self, gelaende_obj, modern_obj)
 	# echte glb-Objekte (Kessel, Herd …) wieder setzen: Unterkante auf den Boden wie welt3d/weltglb.ts
 	for q in JSON.parse_string(FileAccess.get_file_as_string("res://haus/kleinteile/glbteile.json")):
 		var pfad := "res://modelle/" + String(q["glb"])
@@ -401,6 +321,9 @@ func _ready() -> void:
 	_gitter_bauen()
 	_npcs_bauen()
 	_held_bauen()
+	var t_welt := Time.get_ticks_msec()
+	welt_mgr.aktualisieren(Vector3(48.0, 0.0, 38.0), true)   # Start: die Chunks um die Waldmark gleich laden
+	welt_ladezeit_ms = Time.get_ticks_msec() - t_welt
 	_kamera_bauen()
 	_oberflaeche_bauen()
 	var n0 := 50
@@ -411,7 +334,7 @@ func _ready() -> void:
 	_stil_setzen(stil_modern)
 	ladezeit_ms = Time.get_ticks_msec() - t_start
 	szene_mb = 0.0
-	for f in ["szene.bin", "szene.json", "hoehe.bild", "splat.bild", "umgebung.json", "detail.png"]:
+	for f in ["szene.bin", "szene.json", "welt/hoehe.bild", "welt/splat.bild", "welt/geh.bild", "welt/welt.json", "detail.png"]:
 		var fa := FileAccess.open("res://daten/" + f, FileAccess.READ)
 		if fa != null:
 			szene_mb += float(fa.get_length()) / 1048576.0
@@ -503,23 +426,7 @@ func _umgebung_bauen() -> void:
 	add_child(licht)
 
 func _h(x: float, z: float) -> float:
-	# Geländehöhe (wie welt3d.ts: zwei Dreiecke je Feld) über das ganze geladene Umfeld
-	var b := int(umgebung["b"])
-	var nb := b + 1
-	var lx := x - float(umgebung["x0"])
-	var lz := z - float(umgebung["z0"])
-	var xi := clampi(int(floor(lx)), 0, b - 1)
-	var zi := clampi(int(floor(lz)), 0, int(umgebung["h"]) - 1)
-	var fx := clampf(lx - xi, 0.0, 1.0)
-	var fz := clampf(lz - zi, 0.0, 1.0)
-	var hh: Array = umgebung["hoehe"]
-	var a: float = hh[zi * nb + xi]
-	var bb: float = hh[zi * nb + xi + 1]
-	var c: float = hh[(zi + 1) * nb + xi]
-	var e: float = hh[(zi + 1) * nb + xi + 1]
-	if fx + fz < 1.0:
-		return a + (bb - a) * fx + (c - a) * fz
-	return e + (c - e) * (1.0 - fx) + (bb - e) * (1.0 - fz)
+	return gelaende_obj.hoehe_bei(x, z)
 
 # ───────────────────────── Stil: Live / Modern ─────────────────────────
 func _stil_setzen(_modern: bool) -> void:
@@ -1007,17 +914,17 @@ var _mess := 0
 func _daecher_pruefen() -> void:
 	# Automatisch: Dach ausblenden, solange der Held im Raum steht (Obergeschosse gibt es nicht); „Immer aus“: alle Dächer dauerhaft weg
 	if daecher_aus:
-		for dn in alle_daecher:
+		for dn in welt_mgr.alle_daecher:
 			if is_instance_valid(dn):
 				(dn as Node3D).visible = false
 		return
 	var hp: Vector3 = held["wurzel"].position
 	var p2 := Vector2(hp.x, hp.z)
 	var drin := {}
-	for r in raeume:
+	for r in welt_mgr.raeume:
 		if (r["rect"] as Rect2).grow(0.15).has_point(p2):
 			drin[r["dach"]] = true
-	for dn in alle_daecher:
+	for dn in welt_mgr.alle_daecher:
 		if is_instance_valid(dn):
 			(dn as Node3D).visible = not drin.has(dn)
 
@@ -1037,6 +944,7 @@ func _process(dt: float) -> void:
 	if _mess == 40 and "messen" in OS.get_cmdline_user_args():
 		print("MESSUNG dc=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " tri=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 	_held_bewegen(dt)
+	welt_mgr.aktualisieren(held["wurzel"].position)
 	_npcs_bewegen(dt)
 	_daecher_pruefen()
 	_gegner_bewegen(dt)
@@ -1046,5 +954,5 @@ func _process(dt: float) -> void:
 		t_info = 0.25
 		var dc := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		var tri := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
-		info.text = "Renderer: " + RenderingServer.get_current_rendering_method() + " · " + RenderingServer.get_video_adapter_name() + "\nSzene %.1f MB · Laden %.1f s\n" % [szene_mb, ladezeit_ms / 1000.0] + szene_obj.status + "\n%d FPS  ·  %.1f ms\n%d Draw Calls  ·  %dk Dreiecke\n%d Figuren  (%d Gegner + Held)" % [
+		info.text = "Renderer: " + RenderingServer.get_current_rendering_method() + " · " + RenderingServer.get_video_adapter_name() + "\nSzene %.1f MB · Laden %.1f s (+%.1f s Chunks)\nChunks %d (gebaut %d, %.0f ms je Chunk) · Speicher %.0f MB\n" % [szene_mb, ladezeit_ms / 1000.0, welt_ladezeit_ms / 1000.0, welt_mgr.chunks.size(), welt_mgr.bau_anzahl, welt_mgr.bau_ms_gesamt / maxf(1.0, welt_mgr.bau_anzahl), Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0] + szene_obj.status + "\n%d FPS  ·  %.1f ms\n%d Draw Calls  ·  %dk Dreiecke\n%d Figuren  (%d Gegner + Held)" % [
 			Engine.get_frames_per_second(), 1000.0 / maxf(1.0, Engine.get_frames_per_second()), dc, tri / 1000, anz_gegner + 1, anz_gegner]
