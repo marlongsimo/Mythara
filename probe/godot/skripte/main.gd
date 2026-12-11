@@ -342,7 +342,8 @@ func _ready() -> void:
 	for q in JSON.parse_string(FileAccess.get_file_as_string("res://haus/kleinteile/glbteile.json")):
 		var pfad := "res://modelle/" + String(q["glb"])
 		if not ResourceLoader.exists(pfad): continue
-		var o: Node3D = load(pfad).instantiate()
+		var o: Node3D = inst_sicher(pfad)
+		if o == null: continue
 		var tl: Array = []
 		_meshes_sammeln(o, Transform3D.IDENTITY, tl)
 		var bb := _aabb_von(tl)
@@ -354,7 +355,8 @@ func _ready() -> void:
 		neue_haeuser.append(o)
 	# Brunnen und Marktstände im Stil „Klar“ (Fuß wie welt3d: Höhe am Fuß, keine Drehung)
 	for teil in [["brunnen_01", 48.0, 32.85], ["marktstand_01", 39.5, 39.0], ["marktstand_03", 56.0, 40.0], ["marktstand_02", 43.5, 42.0], ["marktstand_02", 34.5, 40.5]]:
-		var o: Node3D = load("res://haus/%s_klar.glb" % teil[0]).instantiate()
+		var o: Node3D = inst_sicher("res://haus/%s_klar.glb" % teil[0])
+		if o == null: continue
 		o.position = Vector3(teil[1], _h(teil[1], teil[2]), teil[2])
 		_klar_anwenden(o)
 		add_child(o)
@@ -603,11 +605,36 @@ func _teil_anhaengen(skel: Skeleton3D, pfad: String) -> void:
 			stapel.append(c)
 	t.queue_free()
 
+## Modell laden und aufstellen – null, wenn die Datei fehlt oder nicht lesbar ist (ein Aufruf auf null stürzt auf dem Gerät ab)
+func inst_sicher(pfad: String) -> Node3D:
+	var r = load(pfad)
+	if r is PackedScene:
+		return (r as PackedScene).instantiate()
+	push_error("Modell fehlt oder nicht ladbar: " + pfad)
+	return null
+
 func _figur_bauen(art: String) -> Dictionary:
 	var f: Dictionary = FIG[art]
 	if not szenen.has(art):
-		szenen[art] = load(f["pfad"])
-	var inst: Node3D = (szenen[art] as PackedScene).instantiate()
+		var ps = load(f["pfad"])
+		if not (ps is PackedScene):
+			push_error("Figurenmodell fehlt oder nicht ladbar: %s (%s)" % [art, f["pfad"]])
+			Spielzustand.melden("Modell fehlt: %s | Missing model: %s" % [f["pfad"], f["pfad"]], "fehler")   # sichtbar im Chat (Systemzeile), damit der Fehler am Gerät auffindbar ist
+			ps = null
+		szenen[art] = ps
+	var inst: Node3D
+	if szenen[art] != null:
+		inst = (szenen[art] as PackedScene).instantiate()
+	else:
+		# Ersatzfigur: eine Kapsel, damit das Spiel weiterläuft
+		var kap := MeshInstance3D.new()
+		var cm := CapsuleMesh.new()
+		cm.radius = 0.3
+		cm.height = 1.7
+		kap.mesh = cm
+		kap.position.y = 0.85
+		inst = Node3D.new()
+		inst.add_child(kap)
 	var wurzel := Node3D.new()
 	wurzel.add_child(inst)
 	inst.scale = Vector3.ONE * float(f["h"]) / 1.8

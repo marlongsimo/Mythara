@@ -81,16 +81,20 @@ func _chunk_von(x: float, z: float) -> Vector2i:
 
 func _vorlage(id: String) -> Dictionary:
 	if not vorlagen.has(id):
-		var inst: Node = load("res://haus/bauten/%s.glb" % id).instantiate()
+		var inst: Node = haupt.inst_sicher("res://haus/bauten/%s.glb" % id)
 		var teile := {"huelle": [], "dach": []}
-		haupt._bau_teile(inst, Transform3D.IDENTITY, teile)
-		inst.free()
+		if inst != null:
+			haupt._bau_teile(inst, Transform3D.IDENTITY, teile)
+			inst.free()
 		vorlagen[id] = teile
 	return vorlagen[id]
 
 func _klein_mesh(id: String) -> Mesh:
 	if not klein_meshes.has(id):
-		var sz: Node = load("res://haus/kleinteile/%s.glb" % id).instantiate()
+		var sz: Node = haupt.inst_sicher("res://haus/kleinteile/%s.glb" % id)
+		if sz == null:
+			klein_meshes[id] = null
+			return null
 		var mesh: Mesh = null
 		var st: Array = [sz]
 		while st.size() > 0 and mesh == null:
@@ -236,7 +240,9 @@ func _glb_vorlage(pfad: String) -> Dictionary:
 		var r := {"teile": [], "unten": 0.0}
 		var res := "res://modelle/" + pfad
 		if ResourceLoader.exists(res):
-			var o: Node3D = load(res).instantiate()
+			var o: Node3D = haupt.inst_sicher(res)
+			if o == null:
+				return r
 			var tl: Array = []
 			haupt._meshes_sammeln(o, Transform3D.IDENTITY, tl)
 			r["teile"] = tl

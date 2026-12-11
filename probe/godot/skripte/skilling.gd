@@ -112,6 +112,8 @@ func _bauen(o: Array) -> Node3D:
 		modelle[mi_idx] = load("res://modelle/skilling/%s" % namen[mi_idx])
 	if modelle[mi_idx] == null:
 		return w
+	if not (modelle[mi_idx] is PackedScene):
+		return w
 	var inst: Node3D = (modelle[mi_idx] as PackedScene).instantiate()
 	w.add_child(inst)
 	w.position = Vector3(x, y + float(o[5]), z)
@@ -128,7 +130,7 @@ func _bauen(o: Array) -> Node3D:
 	if li >= 0:
 		if modelle[li] == null:
 			modelle[li] = load("res://modelle/skilling/%s" % namen[li])
-		if modelle[li] != null:
+		if modelle[li] is PackedScene:
 			var leer: Node3D = (modelle[li] as PackedScene).instantiate()
 			w.add_child(leer)
 			var al := _aabb(leer)
