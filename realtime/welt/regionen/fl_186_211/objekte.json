@@ -517,7 +517,6 @@
  {"id":"bl_busch_648","objekt":"stil_busch_01","x":147.5,"y":65.5},
  {"id":"bl_busch_649","objekt":"stil_busch_01","x":139.5,"y":82.5},
  {"id":"bl_laub_dunkel_654","objekt":"stil_laub_dunkel","x":284.5,"y":394.5,"s":0.86},
- {"id":"bl_laub_dunkel_658","objekt":"stil_laub_dunkel","x":267.5,"y":179.5,"s":1,"spiegeln":true},
  {"id":"bl_laub_dunkel_659","objekt":"stil_laub_dunkel","x":271.5,"y":180.5,"s":1.12},
  {"id":"bl_birke_660","objekt":"stil_birke_01","x":267.5,"y":183.5,"s":1.17,"spiegeln":true},
  {"id":"bl_busch_661","objekt":"stil_busch_01","x":265.5,"y":185.5},
