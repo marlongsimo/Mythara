@@ -22,11 +22,27 @@ var vorlagen := {}           # Bauplan -> {"huelle": [...], "dach": [...]}
 var klein_meshes := {}       # Kleinteil-Art -> Mesh
 var alle_daecher: Array = [] # Dach-Teile betretbarer Häuser (nur geladene)
 var raeume: Array = []       # {"dach": Node3D, "rect": Rect2} (nur geladene)
+var obj_je_chunk := {}       # Vector2i -> Array von Plätzen (Bäume, Felsen, Bauteile …)
+var obj_typen: Array = []
+var obj_glb := {}
+var obj_masst := {}
+var glb_teile := {}          # glb-Pfad -> {"teile": [[Mesh, Transform3D]], "unten": float}
+var szene                    # szene.gd (Bibliothek)
 
-func starten(h: Node3D, g, m) -> void:
+func starten(h: Node3D, g, m, sz) -> void:
 	haupt = h
 	gel = g
 	mod = m
+	szene = sz
+	var ob: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/objekte.json"))
+	obj_typen = ob["typen"]
+	obj_glb = ob["glb"]
+	obj_masst = ob["massstab"]
+	for p in ob["plaetze"]:
+		var k := _chunk_von(float(p[1]), float(p[2]))
+		if not obj_je_chunk.has(k):
+			obj_je_chunk[k] = []
+		obj_je_chunk[k].append(p)
 	for pl in JSON.parse_string(FileAccess.get_file_as_string("res://haus/bauten/bauten.json")):
 		var k := _chunk_von(float(pl["x"]), float(pl["y"]))
 		if not gebaeude_je_chunk.has(k):
@@ -139,6 +155,7 @@ func _bauen(k: Vector2i) -> void:
 		arten[q["id"]].append(Transform3D(Basis(Vector3.UP, float(q["ry"])).scaled(Vector3.ONE * float(q["s"])), Vector3(x, haupt._h(x, z), z)))
 	for id in arten:
 		_mm(wurzel, _klein_mesh(id), arten[id], klar, false)
+	_objekte_bauen(k, wurzel)
 	haupt.add_child(wurzel)
 	chunks[k] = wurzel
 	bau_ms_gesamt += float(Time.get_ticks_usec() - t0) / 1000.0
@@ -182,3 +199,80 @@ func aktualisieren(held: Vector3, sofort := false) -> void:
 		if not chunks.has(k):
 			_bauen(k)
 		n -= 1
+
+func _zuf(x: float, y: float) -> float:
+	var v := sin(x * 12.9898 + y * 78.233) * 43758.5453
+	return v - floor(v)
+
+func _glb_vorlage(pfad: String) -> Dictionary:
+	if not glb_teile.has(pfad):
+		var r := {"teile": [], "unten": 0.0}
+		var res := "res://modelle/" + pfad
+		if ResourceLoader.exists(res):
+			var o: Node3D = load(res).instantiate()
+			var tl: Array = []
+			haupt._meshes_sammeln(o, Transform3D.IDENTITY, tl)
+			r["teile"] = tl
+			r["unten"] = haupt._aabb_von(tl).position.y
+			o.free()
+		glb_teile[pfad] = r
+	return glb_teile[pfad]
+
+## Bäume, Felsen, Bauteile, Kleinteile, Sonderorte eines Chunks: je Objektart ein MultiMesh (Bibliothek) bzw. je glb-Teil eines
+func _objekte_bauen(k: Vector2i, wurzel: Node3D) -> void:
+	var liste: Array = obj_je_chunk.get(k, [])
+	if liste.is_empty():
+		return
+	var gruppen := {}
+	var zaeune: Array = []
+	for p in liste:
+		if String(obj_typen[int(p[0])]).begins_with("dorf_zaun"):
+			zaeune.append(p)
+	for p in liste:
+		var typ: String = obj_typen[int(p[0])]
+		var x := float(p[1])
+		var z := float(p[2])
+		var sk := float(p[3])
+		var dr := float(p[4])
+		var baum := (typ.begins_with("stil_") or typ.begins_with("wald_baum") or typ.begins_with("holz_")) and not typ.contains("stamm") and not typ.contains("busch") and not typ.contains("schilf")
+		var ry := 0.0
+		if baum:
+			ry = _zuf(x, z) * TAU
+			sk *= 0.9 + _zuf(z, x) * 0.2
+		elif typ.begins_with("dorf_zaun"):
+			var waag := 99.0
+			var senk := 99.0
+			for q in zaeune:
+				var ax := absf(float(q[1]) - x)
+				var ay := absf(float(q[2]) - z)
+				if ax + ay < 0.1:
+					continue
+				if ay < 0.3 and ax < 2.6:
+					waag = minf(waag, ax)
+				if ax < 0.3 and ay < 2.6:
+					senk = minf(senk, ay)
+			if senk < waag:
+				ry = PI / 2.0
+		ry -= deg_to_rad(dr)
+		var mesh: Mesh = szene.bib_mesh(typ)
+		if mesh != null:
+			var hy: float = haupt._h(x, z) - (0.1 if baum else 0.0)
+			if not gruppen.has(typ):
+				gruppen[typ] = []
+			gruppen[typ].append(Transform3D(Basis(Vector3.UP, ry).scaled(Vector3.ONE * sk), Vector3(x, hy, z)))
+		elif String(obj_glb[typ]) != "" and int(p[5]) == 0:
+			var pfad := String(obj_glb[typ]).replace("img/objekte3d/", "")
+			var v := _glb_vorlage(pfad)
+			if (v["teile"] as Array).is_empty():
+				continue
+			var s2 := sk * float(obj_masst[typ])
+			var gk := "glb:" + pfad
+			if not gruppen.has(gk):
+				gruppen[gk] = []
+			gruppen[gk].append(Transform3D(Basis(Vector3.UP, ry).scaled(Vector3.ONE * s2), Vector3(x, haupt._h(x, z) - float(v["unten"]) * s2, z)))
+	for gk in gruppen:
+		if String(gk).begins_with("glb:"):
+			for t in _glb_vorlage(String(gk).substr(4))["teile"]:
+				_mm(wurzel, t[0], _mit_lage(gruppen[gk], t[1]), null)
+		else:
+			_mm(wurzel, szene.bib_mesh(gk), gruppen[gk], null)

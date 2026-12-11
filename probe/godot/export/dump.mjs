@@ -14,7 +14,8 @@ await pg.waitForTimeout(8000); // glb (Bäume, Kessel, Herd) laden nach
 await pg.screenshot({ path: path.join(aus, "..", "export", "live.png") });
 await pg.addScriptTag({ path: new URL("./szene_dump.js", import.meta.url).pathname });
 // alle Chunks der Waldlande: Freigeben abschalten und über die Karte springen, bis alles geladen und gebaut ist
-const chunks = JSON.parse(fs.readFileSync(path.join(aus, "chunks.json"), "utf8")).map(([x, y]) => x + "_" + y);
+const _cd = path.join(aus, "chunks_dump.json");
+const chunks = fs.existsSync(_cd) ? (() => { const j = JSON.parse(fs.readFileSync(_cd, "utf8")); return [...j.wald, ...j.bib]; })() : JSON.parse(fs.readFileSync(path.join(aus, "chunks.json"), "utf8")).map(([x, y]) => x + "_" + y);
 await pg.evaluate(() => { window.W3D.freigeben = () => {}; });
 const ziele = [...new Set(chunks.map((k) => { const [x, y] = k.split("_").map(Number); return `${Math.round(x / 3) * 3}_${Math.round(y / 3) * 3}`; }))];
 for (const z of ziele) {

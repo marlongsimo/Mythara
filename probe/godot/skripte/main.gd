@@ -296,7 +296,7 @@ func _ready() -> void:
 	# Gelände, Gras, Gebäude und Kleinteile: Chunk-Manager (nur Chunks um den Helden sind geladen)
 	welt_mgr = load("res://skripte/welt.gd").new()
 	add_child(welt_mgr)
-	welt_mgr.starten(self, gelaende_obj, modern_obj)
+	welt_mgr.starten(self, gelaende_obj, modern_obj, szene_obj)
 	# echte glb-Objekte (Kessel, Herd …) wieder setzen: Unterkante auf den Boden wie welt3d/weltglb.ts
 	for q in JSON.parse_string(FileAccess.get_file_as_string("res://haus/kleinteile/glbteile.json")):
 		var pfad := "res://modelle/" + String(q["glb"])

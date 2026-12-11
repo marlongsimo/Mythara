@@ -36,6 +36,7 @@ var mats: Array = []
 var meshes := {}          # Schlüssel -> ArrayMesh
 var boden_mis: Array = []  # Gelände-Meshes (für den Stil „Modern“: anderes Material)
 var boden_mat := -1
+var bib_meshes := {}      # Objektart -> ArrayMesh (Bibliothek: Maßstab 1, Fuß im Ursprung)
 var alle_mis: Array = []   # alle Mesh-Instanzen (Diagnose)
 var ersetzt: Array = []    # Teile alter Gebäude, die im Stil „Modern“ ein eigenes Modell ersetzt
 
@@ -220,3 +221,14 @@ func _mesh_setzen(e: Dictionary) -> void:
 			boden_mis.append(mi)
 		alle_mis.append(mi)
 		wurzel.add_child(mi)
+
+## Geometrie einer Objektart aus der Bibliothek (null: nicht in der Bibliothek)
+func bib_mesh(typ: String) -> ArrayMesh:
+	if bib_meshes.has(typ):
+		return bib_meshes[typ]
+	if not (j.has("bib") and (j["bib"] as Dictionary).has(typ)):
+		return null
+	var e: Dictionary = j["bib"][typ]
+	var am := _mesh_von({"geo": int(e["geo"]), "mats": e["mats"]})
+	bib_meshes[typ] = am
+	return am

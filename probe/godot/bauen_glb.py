@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+"""Kopiert die glb-Modelle der Objektarten, die keine Bibliotheks-Geometrie haben (Bäume, Felsen, Bauteile …), nach modelle/ und entpackt sie
+(meshopt + Quantisierung -> Godot). Liest daten/welt/objekte.json (bauen_welt.py) und daten/szene.json (Bibliothek, zusammenfassen.py)."""
+import json, os, shutil, subprocess
+HIER = os.path.dirname(os.path.abspath(__file__)); os.chdir(HIER)
+WURZEL = os.path.abspath(os.path.join(HIER, "..", ".."))
+GT = os.environ.get("GLTF_TRANSFORM", "npx --yes @gltf-transform/cli@4").split()
+o = json.load(open("daten/welt/objekte.json")); bib = json.load(open("daten/szene.json")).get("bib", {})
+dateien = sorted({g for t, g in o["glb"].items() if g and t not in bib})
+n = 0
+for g in dateien:
+    quelle = os.path.join(WURZEL, g if g.startswith("img/") else os.path.join("img/objekte3d", g))
+    ziel = os.path.join("modelle", g.replace("img/objekte3d/", ""))
+    if not os.path.exists(quelle):
+        print("fehlt:", g); continue
+    os.makedirs(os.path.dirname(ziel), exist_ok=True)
+    if not os.path.exists(ziel):
+        shutil.copy(quelle, ziel)
+        tmp = ziel + ".tmp.glb"
+        subprocess.run(GT + ["dequantize", ziel, tmp], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        os.replace(tmp, ziel)
+    n += 1
+print(n, "glb-Modelle bereit")

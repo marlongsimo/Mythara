@@ -44,6 +44,9 @@ baum = {i for i, t in enumerate(T) if t["kategorie"] == "bewuchs" and any(k in t
 WALD = (6272 - 6400, 6592 - 6400, 6400 - 6400, 6752 - 6400)       # Waldlande (lokal): dort zeigt die Szene Bäume (30 %)
 dinge = []                                           # Gebäude, Kleinteile und Waldmark-Modelle mit eigenem glb
 from kleinteile_klar import BAU
+objekte = []; tnr = {}                               # Bäume, Felsen, Bauteile, Sonderorte … (Geometrie aus der Bibliothek oder glb)
+ANTEIL = 0.30                                        # Anteil der Bäume, die stehen bleiben
+WALDCH = {f'{a}_{b}' for a, b in json.load(open(os.path.join(HIER, 'daten', 'chunks.json')))}
 W3 = (0, 96, 0, 64)
 Wd = 15 # Randbreite der Höhen (C+3 Felder je Chunk, Rand 1)
 for (cx, cy), d in chunks.items():
@@ -57,15 +60,46 @@ for (cx, cy), d in chunks.items():
     for t in d["dinge"]:
         ty = T[t[0]]; x, y = t[1] - 6400, t[2] - 6400; dr = t[6] if len(t) > 6 and t[6] else 0
         if t[0] in baum:
-            wald = WALD[0] <= x < WALD[1] and WALD[2] <= y < WALD[3]
-            if wald and int(hashlib.md5(f"{t[1]:.2f},{t[2]:.2f}".encode()).hexdigest()[:8], 16) / 0xFFFFFFFF < 0.30:
-                continue                              # bleibt stehen (30 %, gleiche Auswahl wie bauen_waldlande.py)
-            if True:                                  # kein Baum gezeigt: Kollisionsfeld frei
-                lx, ly = int(t[1]) - cx * C, int(t[2]) - cy * C
+            if int(hashlib.md5(f"{t[1]:.2f},{t[2]:.2f}".encode()).hexdigest()[:8], 16) / 0xFFFFFFFF >= ANTEIL:
+                lx, ly = int(t[1]) - cx * C, int(t[2]) - cy * C         # nicht gezeigt: Kollisionsfeld frei
                 if 0 <= lx < C and 0 <= ly < C: geh[gz + ly, gx + lx] = 0
-            continue
+                continue
         if ty["id"] in PLAENE and ty["kategorie"] == "gebaeude" or ty["id"] in BAU or (ty.get("glb") and ty["kategorie"] != "bewuchs" and 0 <= x < 96 and 0 <= y < 64):
             dinge.append([ty["id"], round(t[1] - 6400, 3), round(t[2] - 6400, 3), t[3], dr, ty["kategorie"], ty.get("glb") or "", ty.get("massstab", 1)])
+        elif ty["id"] not in PLAENE and "nebel" not in ty["id"] and not (("brunnen" in ty["id"] or "marktstand" in ty["id"]) and 0 <= x < 96 and 0 <= y < 64):   # Brunnen/Stände der Waldmark: eigene Modelle (props_klar)
+            tid = tnr.setdefault(ty["id"], len(tnr))
+            objekte.append([tid, round(t[1] - 6400, 2), round(t[2] - 6400, 2), round(t[3], 3), dr, 1 if f"{cx}_{cy}" in WALDCH else 0])
+tnr_rev = {v: k for k, v in tnr.items()}
+# Kollision der gezeigten Objekte: Felder unter dem Kollisionskörper der Art (Kreis oder Rechteck, mit Maßstab) sperren – man soll durch Bäume, Felsen,
+# Bauteile und Kleinteile nicht hindurchlaufen (zusätzlich zum gebackenen Gehraster)
+def sperre(wx, wz, kol, sk):
+    art = kol.get("art")
+    if art == "kreis":
+        r = kol.get("r", 0.4) * sk
+        r0 = (wx + kol.get("x", 0) * sk - r, wz + kol.get("y", 0) * sk - r, wx + kol.get("x", 0) * sk + r, wz + kol.get("y", 0) * sk + r)
+        zx, zz = wx + kol.get("x", 0) * sk, wz + kol.get("y", 0) * sk
+    elif art == "rechteck":
+        r0 = (wx + kol["x"] * sk, wz + kol["y"] * sk, wx + (kol["x"] + kol["b"]) * sk, wz + (kol["y"] + kol["h"]) * sk)
+        zx = zz = None
+    else:
+        return 0
+    n = 0
+    for yy in range(int(np.floor(r0[1] - Z0)), int(np.ceil(r0[3] - Z0))):
+        for xx in range(int(np.floor(r0[0] - X0)), int(np.ceil(r0[2] - X0))):
+            if not (0 <= xx < B and 0 <= yy < H): continue
+            if art == "kreis":
+                if np.hypot(xx + X0 + 0.5 - zx, yy + Z0 + 0.5 - zz) > r + 0.55: continue
+            elif min(r0[2], xx + X0 + 1) - max(r0[0], xx + X0) < 0.2 or min(r0[3], yy + Z0 + 1) - max(r0[1], yy + Z0) < 0.2: continue
+            geh[yy, xx] = 255; n += 1
+    if art == "kreis" and n == 0 and 0 <= int(zx - X0) < B and 0 <= int(zz - Z0) < H:
+        geh[int(zz - Z0), int(zx - X0)] = 255; n = 1
+    return n
+gesperrt_n = 0
+Tid = {t["id"]: t for t in T}
+for p_ in objekte:
+    kol = Tid[tnr_rev[p_[0]]].get("kollision")
+    if kol: gesperrt_n += sperre(p_[1], p_[2], kol, p_[3])
+print("zusätzlich gesperrte Felder:", gesperrt_n)
 # Ränder zwischen Chunks: gleiche Höhe der Nachbarn (die Chunk-Daten enthalten sie bereits)
 Image.fromarray(splat, "L").save(os.path.join(AUS, "splat.bild"), format="PNG", optimize=True)
 Image.fromarray(geh, "L").save(os.path.join(AUS, "geh.bild"), format="PNG", optimize=True)
@@ -76,6 +110,10 @@ json.dump({"x0": X0, "z0": Z0, "b": B, "h": H, "cx0": CX0, "cy0": CY0, "cw": CW,
            "pal": [[round(PAL.get(c, PAL["."])[i] / 255, 4) for i in range(3)] for c in TYPEN],
            "chunks": [[cx - CX0, cy - CY0] for (cx, cy) in sorted(chunks)]}, open(os.path.join(AUS, "welt.json"), "w"), separators=(",", ":"))
 json.dump(dinge, open(os.path.join(AUS, "plaetze.json"), "w"), separators=(",", ":"))
-for f in ("splat.bild", "geh.bild", "hoehe.bild", "welt.json", "plaetze.json"):
+glb = {ty["id"]: ty["glb"] for ty in T if ty.get("glb")}
+json.dump({"typen": list(tnr), "glb": {k: glb.get(k, "") for k in tnr}, "massstab": {k: next(ty.get("massstab", 1) for ty in T if ty["id"] == k) for k in tnr},
+           "kat": {k: next(ty["kategorie"] for ty in T if ty["id"] == k) for k in tnr}, "plaetze": objekte}, open(os.path.join(AUS, "objekte.json"), "w"), separators=(",", ":"))
+print(len(objekte), "Objekt-Plätze,", len(tnr), "Typen")
+for f in ("splat.bild", "geh.bild", "hoehe.bild", "welt.json", "plaetze.json", "objekte.json"):
     print(f, round(os.path.getsize(os.path.join(AUS, f)) / 1e6, 2), "MB")
 print(len(dinge), "Plätze (Gebäude/Kleinteile/glb)")

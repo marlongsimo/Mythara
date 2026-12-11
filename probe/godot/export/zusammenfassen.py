@@ -18,6 +18,26 @@ def f32(p, k):
 def i32(p):
     return np.frombuffer(buf, np.int32, p[1], p[0])
 
+_cd = os.path.join(d, "chunks_dump.json")
+WALD = set(json.load(open(_cd))["wald"]) if os.path.exists(_cd) else None      # Chunks der Waldlande (feste Teile und Wasser bleiben in der Szene)
+EXPORT = sys.argv[2] if len(sys.argv) > 2 else None                              # Ordner mit den Chunk-Dateien des Exports (Platzlisten je Chunk)
+BIB = {}    # Typ -> {"geo": Index im Rohdump, "mats": [...]}: Geometrie je Objektart (Maßstab 1, Fuß im Ursprung), Plätze kommen aus objekte.json
+if EXPORT:
+    _ix = json.load(open(os.path.join(EXPORT, "index.json"))); _T = _ix["typen"]
+    for e in j["meshes"]:
+        if "inst" not in e: continue
+        _d = json.load(open(os.path.join(EXPORT, e["chunk"] + ".json")))
+        _M = np.array(e["matrix"], np.float32).reshape(4, 4).T
+        _I = f32(e["inst"], 16).reshape(-1, 4, 4).transpose(0, 2, 1)
+        _W = np.einsum("ij,njk->nik", _M, _I)[:, :3, 3]
+        for _t in _d["dinge"]:
+            if abs(_t[1] - _W[0, 0]) < 0.02 and abs(_t[2] - _W[0, 2]) < 0.02:
+                tid = _T[_t[0]]["id"]
+                g = j["geos"][e["geo"]]
+                if tid not in BIB or g["n"] > j["geos"][BIB[tid]["geo"]]["n"]:
+                    BIB[tid] = {"geo": e["geo"], "mats": e["mats"]}
+                break
+    print("Bibliothek:", len(BIB), "Typen")
 gruppen = {}   # (chunk, mat, cast) -> Listen
 # Gebäude, die im Stil „Modern“ durch ein eigenes Modell ersetzt werden: ihre Dreiecke kommen in eigene Meshes (Name „ersetzt:<id>“),
 # damit Godot sie ausblenden kann. Rechteck in Weltfeldern (x0, x1, z0, z1).
@@ -54,7 +74,9 @@ BODEN_MAT = next(i for i, m in enumerate(j["materials"]) if abs(m["color"][0] - 
 neue_meshes = []
 for e in j["meshes"]:
     if "inst" in e:
+        if BIB: continue                                 # Instanzen (Bäume, Felsen …) kommen aus Bibliothek + Plätzen
         neue_meshes.append(e); continue
+    if WALD is not None and e["chunk"] not in WALD: continue
     g = j["geos"][e["geo"]]
     M = np.array(e["matrix"], np.float32).reshape(4, 4).T          # three: spaltenweise
     pos = f32(g["pos"], 3); n = pos.shape[0]
@@ -133,6 +155,11 @@ for (geo, mats, cast, bx, by), G in inst_gr.items():
         e["instCol"] = push(np.concatenate(G["c"]).astype(np.float32))
     neue_meshes.append(e)
 EINS = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
+bib_neu = {}
+for tid, b_ in BIB.items():
+    if b_["geo"] not in geo_map:
+        geo_map[b_["geo"]] = geo_neu(j["geos"][b_["geo"]])
+    bib_neu[tid] = {"geo": geo_map[b_["geo"]], "mats": b_["mats"]}
 for (chunk, mat, cast), G in gruppen.items():
     if chunk.startswith("ersetzt:") or mat == BODEN_MAT:   # alte Gebäude und das Gelände-Netz entfallen: Gebäude kommen aus den Bauplänen, das Gelände aus Höhenbild und Splatmap
         continue
@@ -141,9 +168,9 @@ for (chunk, mat, cast), G in gruppen.items():
           "idx": push(np.concatenate(G["idx"]).astype(np.int32)), "groups": [], "n": G["n"]}
     geos.append(gi)
     neue_meshes.append({"name": chunk if chunk.startswith("ersetzt:") else "zusammen", "chunk": chunk, "geo": len(geos) - 1, "mats": [mat], "matrix": EINS, "cast": cast})
-j["geos"] = geos; j["meshes"] = neue_meshes
+j["geos"] = geos; j["meshes"] = neue_meshes; j["bib"] = bib_neu
 # Materialien und Texturen, die nach dem Entfernen von Gelände und alten Gebäuden nicht mehr vorkommen, entfallen (Dateien tex<i>.png werden gelöscht)
-benutzt = {m for e in neue_meshes for m in e["mats"]}
+benutzt = {m for e in neue_meshes for m in e["mats"]} | {m for b_ in bib_neu.values() for m in b_["mats"]}
 tex_benutzt = set()
 for i, m in enumerate(j["materials"]):
     if i not in benutzt:
