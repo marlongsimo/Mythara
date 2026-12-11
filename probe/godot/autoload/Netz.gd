@@ -25,6 +25,16 @@ var messung := Messung.new()
 ## der Welt-Verbindung wird nur die Region gemeldet ({t:"ort"}), wie welt.ts.
 var REGIONEN := {}
 const URSPRUNG := 6400.0
+## Skilling (server/src/sammeln.ts, ein Ablauf für alle Berufe): Nachricht t, Liste der leeren Stellen, Ertrag-, Moment- und Leer-Kennung
+const BERUFE := {
+	"holz": {"liste": "baeume", "ertrag": "stamm", "moment": "kern", "leer": "gefallen", "name": "Holzfällerei", "name_en": "Woodcutting"},
+	"berg": {"liste": "adern", "ertrag": "erz", "moment": "riss", "leer": "leer", "name": "Bergbau", "name_en": "Mining"},
+	"kraut": {"liste": "kraeuter", "ertrag": "ernte", "moment": "tau", "leer": "leer", "name": "Kräuterkunde", "name_en": "Herbalism"},
+	"fisch": {"liste": "fanggruende", "ertrag": "fang", "moment": "stroemung", "leer": "weiter", "name": "Fischen", "name_en": "Fishing"},
+	"wurm": {"liste": "wurmacker", "ertrag": "grab", "moment": "", "leer": "weiter", "name": "Fischen", "name_en": "Fishing"},
+	"licht": {"liste": "lichter", "ertrag": "fang", "moment": "", "leer": "leer", "name": "Splitterbinden", "name_en": "Shardbinding"},
+	"pflanze": {"liste": "pflanzen", "ertrag": "ernte", "moment": "", "leer": "leer", "name": "Handwerk", "name_en": "Crafting"},
+}
 
 var _ws: WebSocketPeer = null
 var _offen := false
@@ -58,6 +68,7 @@ var _hintergrund_seit := -1
 var _aktiv_zuletzt := 0          # letzte Eingabe des Spielers (für „da“ gegen die Inaktivität)
 var _da_takt := 0.0
 var _token_neu_versucht := false
+var _sammel_wartet := {}         # {beruf, id, stand}: erst hinlaufen, dann beginnen
 const WIEDER_FRIST := 60000
 var _verzoegert: Array = []
 
@@ -181,7 +192,85 @@ func _verbinden() -> void:
 ## Ziel in Feldern (Weltkoordinate minus 6400). Weg und Stelle rechnet der Server.
 func gehe_zu(pos: Vector2) -> void:
 	_aktiv_zuletzt = Time.get_ticks_msec()
+	_sammel_wartet = {}
+	if Spielzustand.sammeln.get("aktiv", false):
+		sammeln_stop()
 	_kanal({"t": "lauf", "x": snappedf(pos.x - (_zone.x0 - URSPRUNG), 0.01), "y": snappedf(pos.y - (_zone.y0 - URSPRUNG), 0.01)})
+
+## Skilling wie im Web (sammeln3d.ts): Stelle antippen → hinlaufen → sammeln. beruf: holz, berg, kraut, fisch, wurm, licht, pflanze;
+## id: Kennung der Stelle (wie in shared/holz.ts HOLZBAEUME usw.); stand: Standplatz in Godot-Feldern, den die Welt wählt
+## (Holz/Bergbau: eines der vier Nachbarfelder N/O/S/W, frei, dem Helden am nächsten; sonst ≤ 1,8 Felder an der Stelle). INF = gleich beginnen.
+## Der Server prüft Nähe, Level, Werkzeug, Platz im Rucksack; Ablauf und Ertrag kommen als Spielzustand.sammel_ereignis.
+func sammeln(beruf: String, id: String, stand := Vector2.INF) -> void:
+	if not BERUFE.has(beruf):
+		return
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	if stand != Vector2.INF and Spielzustand.held.has("pos") and Spielzustand.held.pos.distance_to(stand) > 0.3:
+		_kanal({"t": "lauf", "x": snappedf(stand.x - (float(_zone.x0) - URSPRUNG), 0.01), "y": snappedf(stand.y - (float(_zone.y0) - URSPRUNG), 0.01)})
+		_sammel_wartet = {"beruf": beruf, "id": id, "stand": stand, "seit": Time.get_ticks_msec()}
+		return
+	_sammel_beginnen(beruf, id)
+
+## Den Moment nutzen (Kernschlag, Riss, Tau, Strömung): die Stelle im Fenster noch einmal antippen
+func sammeln_moment() -> void:
+	var b := String(Spielzustand.sammeln.get("beruf", ""))
+	if b != "" and BERUFE[b].moment != "":
+		_senden({"t": b, "tat": BERUFE[b].moment})
+		Spielzustand.sammeln["moment_bis"] = 0
+
+func sammeln_stop() -> void:
+	_sammel_wartet = {}
+	var b := String(Spielzustand.sammeln.get("beruf", ""))
+	if b != "":
+		_senden({"t": b, "tat": "stop"})
+
+func _sammel_beginnen(beruf: String, id: String) -> void:
+	_sammel_wartet = {}
+	_pos_melden(true)   # wie stelleMelden im Web: die Stelle sofort, ungedrosselt
+	Spielzustand.sammeln = {"beruf": beruf, "id": id, "aktiv": false, "moment_bis": 0}
+	_senden({"t": beruf, "tat": "start", "id": id})
+
+## Nachricht eines Berufs: start, hieb, <Ertrag>, <Moment>, stop, nein
+func _sammel_nachricht(beruf: String, m: Dictionary) -> void:
+	var B: Dictionary = BERUFE[beruf]
+	var tat := String(m.get("tat", ""))
+	var e := m.duplicate()
+	e["beruf"] = beruf
+	var z := Spielzustand.sammeln
+	if tat == "start":
+		Spielzustand.sammeln = {"beruf": beruf, "id": String(m.get("id", "")), "aktiv": true, "moment_bis": 0, "werkzeug": m.get("werkzeug", "")}
+	elif tat == B.ertrag:
+		var n := int(m.get("n", 1))
+		var t := "Du bekommst %s%s%s" % ["%d × " % n if n > 1 else "", String(m.get("name", "")), "."]
+		var te := "You get %s%s." % ["%d × " % n if n > 1 else "", String(m.get("name", ""))]
+		if int(m.get("splitter", 0)) > 0:
+			t += " Dazu %d Splitter." % int(m.splitter); te += " Plus %d shards." % int(m.splitter)
+		_system(t + " | " + te)
+		if int(m.get("aufstieg", 0)) > 0:
+			_system("Glückwunsch! %s ist jetzt Level %d. | Congratulations! %s is now level %d." % [B.name, int(m.aufstieg), B.name_en, int(m.aufstieg)])
+	elif B.moment != "" and tat == B.moment:
+		z["moment_bis"] = Time.get_ticks_msec() + int(m.get("ms", 1500))
+	elif tat == "stop":
+		Spielzustand.sammeln = {}
+		match String(m.get("grund", "")):
+			"voll": _system("Dein Rucksack ist voll. | Your backpack is full.")
+			"koeder": _system("Deine Würmer sind alle. Neue gräbst du auf dem Acker im Osthof. | You are out of worms. Dig new ones on the field in Osthof.")
+	elif tat == "nein":
+		Spielzustand.sammeln = {}
+		_system(String(m.get("text", "Das geht hier nicht.")))
+	Spielzustand.sammel_melden(e)
+
+## Leere Stellen eines Berufs ({t: <liste>, weg: [[id, Sekunden bis nachgewachsen], …]}; 0 = ruht/zieht weiter)
+func _sammel_liste(beruf: String, weg: Array) -> void:
+	var j := Time.get_ticks_msec()
+	var d := {}
+	for w in weg:
+		if w is Array and w.size() >= 2:
+			d[String(w[0])] = 0 if float(w[1]) <= 0.0 else j + int(float(w[1]) * 1000.0)
+	Spielzustand.sammel_leer_setzen(beruf, d)
+
+func _system(text: String) -> void:
+	Spielzustand.chat_hinzufuegen({"von": "", "text": text, "zeit": Time.get_unix_time_from_system() * 1000.0, "kanal": "system", "id": -1})
 
 ## Rennen an/aus (Laufenergie wie heute: einschalten ab 3 %; Stand in held.ausdauer / ausdauer_max, held.rennt)
 func rennen(an: bool) -> void:
@@ -348,7 +437,13 @@ func _nachricht(roh: String) -> void:
 	var m = JSON.parse_string(roh)
 	if not (m is Dictionary):
 		return
-	match String(m.get("t", "")):
+	var t := String(m.get("t", ""))
+	if BERUFE.has(t):
+		_sammel_nachricht(t, m); return
+	for b in BERUFE:
+		if BERUFE[b].liste == t:
+			_sammel_liste(b, m.get("weg", []) if m.get("weg") is Array else []); return
+	match t:
 		"puls":
 			return
 		"ich":
@@ -483,6 +578,12 @@ func _zustand(z: Dictionary) -> void:
 			Spielzustand.kampf_melden(e2)
 	if ich.has("id") and not Spielzustand.held.is_empty():
 		_region_pruefen(Spielzustand.held.pos)
+		if not _sammel_wartet.is_empty():
+			var sw := _sammel_wartet
+			if Spielzustand.held.pos.distance_to(sw.stand) < 0.6:
+				_sammel_beginnen(sw.beruf, sw.id)
+			elif Time.get_ticks_msec() - int(sw.seit) > 30000:
+				_sammel_wartet = {}
 		_kampfart_pruefen(Spielzustand.held.pos)
 		_pos_melden()
 
@@ -593,13 +694,15 @@ func _region_pruefen(p: Vector2) -> void:
 		_senden({"t": "ort", "ort": r})
 
 ## Eigene Stelle an die Welt-Verbindung (wie welt.ts weltPos: bei Bewegung höchstens ~6×/s, sonst alle 2 s; wx/wy = Weltfelder)
-func _pos_melden() -> void:
+func _pos_melden(sofort := false) -> void:
 	var h: Dictionary = Spielzustand.held
+	if not h.has("pos"):
+		return
 	var j := Time.get_ticks_msec()
 	var p: Vector2 = h.pos
 	var l := 1 if h.get("anim") == "laufen" else 0
 	var g := _pos_gesendet
-	if ((Vector2(g.x, g.y).distance_to(p) > 2 or l != g.l) and j - g.t > 160) or j - g.t > 2000:
+	if sofort or ((Vector2(g.x, g.y).distance_to(p) > 2 or l != g.l) and j - g.t > 160) or j - g.t > 2000:
 		_pos_gesendet = {"x": p.x, "y": p.y, "t": j, "l": l}
 		_senden({"t": "pos", "x": p.x, "y": p.y, "b": snappedf(float(h.get("blick", 0.0)), 0.01), "l": l, "wx": snappedf(p.x + URSPRUNG, 0.01), "wy": snappedf(p.y + URSPRUNG, 0.01)})
 

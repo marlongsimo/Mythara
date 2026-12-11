@@ -17,6 +17,9 @@ signal inventar_geaendert()
 signal chat_neu(zeile: Dictionary)
 signal kampf_ereignis(e: Dictionary)
 signal meldung_neu(m: Dictionary)
+## Skilling (Netz füllt): eine Stelle wurde leer/kam wieder (beruf: holz, berg, kraut, fisch, wurm, licht, pflanze), Ereignis beim Sammeln
+signal sammel_leer_geaendert(beruf: String)
+signal sammel_ereignis(e: Dictionary)
 
 ## "getrennt" | "verbindet" | "angemeldet" | "im_spiel"
 var verbindung := "getrennt":
@@ -52,6 +55,10 @@ var chat: Array = []
 var kampf: Dictionary = {"ziel_id": "", "aktiv": false, "ereignisse": []}
 ## Kampfzone des Ortes: "einzel" | "mehr" (Mehrkampf) | "sicher" (Sicherheitszone); Netz füllt (live: mehrkampf(ort) -> "mehr")
 var kampfart := "einzel"
+## Skilling: leere Stellen je Beruf: beruf -> {stellen_id: bis (Time.get_ticks_msec, 0 = ruht/zieht weiter)}; gefällte Bäume, abgebaute Adern …
+var sammel_leer: Dictionary = {}
+## Skilling: was der Held gerade sammelt: {beruf, id, aktiv: bool, moment_bis: ms} (leer = nichts)
+var sammeln: Dictionary = {}
 ## letzte Systemmeldung: {text, art}
 var meldung: Dictionary = {}
 
@@ -102,11 +109,20 @@ func kampf_melden(e: Dictionary) -> void:
 	kampf["ereignisse"].append(e)
 	kampf_ereignis.emit(e)
 
+func sammel_leer_setzen(beruf: String, stellen: Dictionary) -> void:
+	sammel_leer[beruf] = stellen
+	sammel_leer_geaendert.emit(beruf)
+
+func sammel_melden(e: Dictionary) -> void:
+	sammel_ereignis.emit(e)
+
 func melden(text: String, art := "info") -> void:
 	meldung = {"text": text, "art": art}
 	meldung_neu.emit(meldung)
 
 func zuruecksetzen() -> void:
+	sammel_leer = {}
+	sammeln = {}
 	held = {}
 	helden = []
 	spieler.clear()

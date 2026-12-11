@@ -20,6 +20,13 @@ plus `pos` (Godot-Felder) und `ich` (eigener Held). Eigener Tod/Aufstehen: `{a: 
 Chat: `Netz.chat_senden(text)` (öffentlich, in der Nähe), Zeilen `{von, text, zeit, kanal, id}`, Kanal `system` für Meldungen des Servers.
 Inventar: `plaetze` = `{id, anzahl, platz (Fach 0–23), name, art}`, `ausgeruestet` = Platz → id; `Netz.inventar_nutzen(fach)` trinkt bzw. legt an,
 `inventar_ablegen(fach)` lässt fallen, `inventar_ausziehen(platz)` zieht aus; `Netz.gegenstand(id)` liefert Name, Art, Text.
+**Skilling** (holz, berg, kraut, fisch, wurm, licht, pflanze – wie `sammeln3d.ts`): Die Welt wählt den Standplatz (Holz/Bergbau: eines der vier
+Nachbarfelder N/O/S/W, frei, dem Helden am nächsten; sonst ≤ 1,8 Felder) und ruft `Netz.sammeln(beruf, id, stand)`; Netz läuft hin und beginnt dort.
+`Netz.sammeln_moment()` im Fenster (Kernschlag, Riss, Tau, Strömung), `Netz.sammeln_stop()`; Laufen beendet das Sammeln.
+`Spielzustand.sammeln` = `{beruf, id, aktiv, moment_bis (ms), werkzeug}`; `sammel_ereignis(e)` mit `tat` = start | hieb (Schlag zeigen) |
+stamm/erz/ernte/fang/grab (Ertrag: name, n, xp, splitter, level, aufstieg) | kern/riss/tau/stroemung (Moment, ms) | stop (grund) | nein (text).
+`Spielzustand.sammel_leer[beruf]` = `{id: bis (Time.get_ticks_msec), 0 = ruht/zieht weiter}` mit `sammel_leer_geaendert(beruf)`: Stumpf/leer zeigen, solange bis > jetzt oder 0.
+Ertrag und Gründe stehen zusätzlich als Systemzeile im Chat. Test: `res://netz/test/sammel_test.tscn -- --sammeln=holz,<id>,<x>,<y>`.
 Startargumente zum Testen: `--server=`, `--bei=x,y` (Eintrittsstelle), `--puffer=`, `--jitter=`.
 
 ## Test gegen den Live-Server (welt.riftmere.de)
