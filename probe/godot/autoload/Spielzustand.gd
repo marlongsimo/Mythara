@@ -1,0 +1,100 @@
+extends Node
+## Einzige Datenquelle der Godot-Fassung (siehe ARCHITEKTUR.md). Schreiben: nur Netz.gd (und der Lead für den Offline-Modus), Lesen: alle.
+## Positionen sind Felder der Weltkoordinate minus 6400 (1 Feld = 1 m). Höhe (y) rechnet die Welt.
+
+signal verbindung_geaendert(neu: String)
+signal konto_geaendert()
+signal held_geaendert()
+signal spieler_geaendert(id)
+signal spieler_entfernt(id)
+signal gegner_geaendert(id)
+signal gegner_entfernt(id)
+signal npc_geaendert(id)
+signal npc_entfernt(id)
+signal inventar_geaendert()
+signal chat_neu(zeile: Dictionary)
+signal kampf_ereignis(e: Dictionary)
+signal meldung_neu(m: Dictionary)
+
+## "getrennt" | "verbindet" | "angemeldet" | "im_spiel"
+var verbindung := "getrennt":
+	set(v):
+		verbindung = v
+		verbindung_geaendert.emit(v)
+## {id, email} oder null
+var konto = null:
+	set(v):
+		konto = v
+		konto_geaendert.emit()
+## Eigene Figur: {id, name, pos: Vector2, blick: float, lp, lp_max, ep, level, aussehen: Dictionary, anim: String}
+var held: Dictionary = {}
+## id -> {name, pos: Vector2, blick, aussehen, anim, lp}
+var spieler: Dictionary = {}
+## id -> {art, pos: Vector2, blick, lp, lp_max, ziel_id, anim}
+var gegner: Dictionary = {}
+## id -> {art, name, pos: Vector2, blick, anim}
+var npcs: Dictionary = {}
+## {"plaetze": Array von {id, anzahl, platz}, "ausgeruestet": Dictionary}
+var inventar: Dictionary = {"plaetze": [], "ausgeruestet": {}}
+## letzte 100 Zeilen: {von, text, zeit, kanal}
+var chat: Array = []
+## {ziel_id, aktiv, ereignisse: Array}
+var kampf: Dictionary = {"ziel_id": "", "aktiv": false, "ereignisse": []}
+## letzte Systemmeldung: {text, art}
+var meldung: Dictionary = {}
+
+# ── Schreibzugriffe (nur Netz.gd / Offline-Modus): lösen die Signale aus ──
+func held_setzen(d: Dictionary) -> void:
+	held = d
+	held_geaendert.emit()
+
+func spieler_setzen(id, d: Dictionary) -> void:
+	spieler[id] = d
+	spieler_geaendert.emit(id)
+
+func spieler_entfernen(id) -> void:
+	if spieler.erase(id):
+		spieler_entfernt.emit(id)
+
+func gegner_setzen(id, d: Dictionary) -> void:
+	gegner[id] = d
+	gegner_geaendert.emit(id)
+
+func gegner_entfernen(id) -> void:
+	if gegner.erase(id):
+		gegner_entfernt.emit(id)
+
+func npc_setzen(id, d: Dictionary) -> void:
+	npcs[id] = d
+	npc_geaendert.emit(id)
+
+func npc_entfernen(id) -> void:
+	if npcs.erase(id):
+		npc_entfernt.emit(id)
+
+func inventar_setzen(d: Dictionary) -> void:
+	inventar = d
+	inventar_geaendert.emit()
+
+func chat_hinzufuegen(zeile: Dictionary) -> void:
+	chat.append(zeile)
+	if chat.size() > 100:
+		chat.pop_front()
+	chat_neu.emit(zeile)
+
+func kampf_melden(e: Dictionary) -> void:
+	kampf["ereignisse"].append(e)
+	kampf_ereignis.emit(e)
+
+func melden(text: String, art := "info") -> void:
+	meldung = {"text": text, "art": art}
+	meldung_neu.emit(meldung)
+
+func zuruecksetzen() -> void:
+	held = {}
+	spieler.clear()
+	gegner.clear()
+	npcs.clear()
+	inventar = {"plaetze": [], "ausgeruestet": {}}
+	chat.clear()
+	kampf = {"ziel_id": "", "aktiv": false, "ereignisse": []}

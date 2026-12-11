@@ -8,6 +8,13 @@ run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.6", "Mobile")
 config/icon="res://symbol.svg"
 
+[autoload]
+
+Spielzustand="*res://autoload/Spielzustand.gd"
+Einstellungen="*res://autoload/Einstellungen.gd"
+Netz="*res://autoload/Netz.gd"
+Konto="*res://autoload/Konto.gd"
+
 [display]
 
 window/size/viewport_width=1280
