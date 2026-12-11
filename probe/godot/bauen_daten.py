@@ -115,6 +115,12 @@ try:
 except ImportError:
     print("PIL/numpy fehlt – boden.png nicht neu gebaut", file=sys.stderr)
 
+# Feste NPCs vom Server (netz/npcs.json): dieselben Mobil-Modelle wie im Web-Spiel
+_npc = json.load(open("netz/npcs.json"))
+for a in sorted({v["art"] for v in _npc.values()}):
+    q = P("img/figuren-echt3d", a + ".mobil.glb"); z = "modelle/figuren/" + a.replace(".", "_") + ".glb"
+    if os.path.exists(q) and not os.path.exists(z): shutil.copy(q, z)
+
 # Die Spiel-Modelle sind mit meshopt + Quantisierung gepackt (three.js liest das); Godot nicht -> entpacken.
 import subprocess, glob
 GT = os.environ.get("GLTF_TRANSFORM", "npx --yes @gltf-transform/cli@4").split()
