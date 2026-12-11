@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dbtly5rh5unv"
+uid="uid://bakgo77su31rm"
 path="res://.godot/imported/muster_rinde.png-f371ce87299d7a5d972e7893aa0b64c3.ctex"
 metadata={
 "vram_texture": false
@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/muster_rinde.png-f371ce87299d7a5d972e7893aa0b
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.75
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

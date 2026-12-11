@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://236umqrfvima"
+uid="uid://b83qes8rk4tot"
 path="res://.godot/imported/muster_ziegel_n.png-80bf9f52f887e75421fa16689d321f8e.ctex"
 metadata={
 "vram_texture": false
@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/muster_ziegel_n.png-80bf9f52f887e75421fa16689
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.75
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

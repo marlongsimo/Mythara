@@ -24,6 +24,9 @@ on:
       client:
         description: "Zweig oder Hash des Web-Clients (Spiellogik mit Darsteller) für die App-Fassung – nur Zweig claude/godot-webview"
         default: "claude/darsteller"
+      groesse_max_mb:
+        description: "Grenze für das Spielpaket (.pck) in MB; darüber bricht der Bau mit der Liste der größten Dateien ab"
+        default: "250"
       godot:
         description: "Godot-Version"
         default: "4.6.2"
@@ -122,6 +125,12 @@ jobs:
           # Vollständigkeitsprüfung: jede Gegner-/NPC-Art braucht ein ladbares Modell, sonst bricht der Bau mit der Liste der fehlenden ab
           "$GODOT" --headless --path . -s pruefe_modelle.gd 2>&1 | tee "$RUNNER_TEMP/modelle.log" | grep -E "MODELLPRUEFUNG|FEHLT"
           if grep -q "FEHLT" "$RUNNER_TEMP/modelle.log"; then echo "Modelle fehlen (Vollständigkeitsprüfung)"; exit 1; fi
+      - name: Seiten-Pakete für die Spiel-Fassung entfernen (sparen ~135 MB)
+        working-directory: probe/godot
+        run: |
+          # Spiel-Fassung (Godot-Oberfläche) nutzt die WebView-Pakete nicht: raus aus dem Spielpaket. Web-Fassung braucht nur app.zip.
+          if [ "${{ inputs.ansicht }}" != "web" ]; then rm -f webansicht/app.zip webansicht/web.zip; else rm -f webansicht/web.zip; fi
+          ls -la webansicht/*.zip 2>/dev/null || echo "keine Seiten-Pakete im Spielpaket"
       - name: Xcode-Projekt exportieren
         working-directory: probe/godot
         env:
@@ -133,6 +142,11 @@ jobs:
           mkdir -p build/ios
           "$GODOT" --headless --path . --export-release iOS build/ios/RiftmereProbe.ipa || true
           ls build/ios
+      - name: Größenprüfung (Spielpaket, 20 größte Dateien; bricht über Grenze ab)
+        working-directory: probe/godot
+        env:
+          GROESSE_MAX_MB: ${{ inputs.groesse_max_mb || '250' }}
+        run: python3 groesse_pruefen.py build/ios
       - name: WebAnsicht im Xcode-Projekt prüfen (Diagnose)
         if: hashFiles('probe/godot/webansicht/SConstruct') != ''
         working-directory: probe/godot/build/ios
