@@ -94,6 +94,7 @@ jobs:
         run: |
           python -m pip install --quiet pillow numpy
           python bauen_daten.py
+          python bauen_gegner.py   # alle Gegnerarten (Modelle nach modelle/figuren): ohne diesen Schritt fehlten im Bau 69 Modelle (Kuh …)
           python bauen_skilling.py
           python bauen_ausruestung.py
           python bauen_modern.py
