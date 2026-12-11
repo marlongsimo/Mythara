@@ -17,6 +17,9 @@ on:
       bundle_id:
         description: "Bundle-ID der Probe-App (NICHT die der echten App)"
         default: "de.riftmere.godotprobe"
+      client:
+        description: "Zweig oder Hash des Web-Clients (Spiellogik mit Darsteller) für die App-Fassung – nur Zweig claude/godot-webview"
+        default: "claude/darsteller"
       godot:
         description: "Godot-Version"
         default: "4.6.2"
@@ -73,11 +76,18 @@ jobs:
         run: |
           (cd realtime && npm ci --no-audit --no-fund --silent)
           (cd probe/godot && node webansicht/bauen_web.mjs)
+      - name: Client mit Darsteller holen (Zweig der Spiellogik, Eingabe „client“)
+        if: hashFiles('probe/godot/webansicht/bauen_app.mjs') != ''
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.client || 'claude/darsteller' }}
+          path: client-src
       - name: App-Fassung des Clients bauen (alle Seiten, Weltdaten, 2D-Bilder – ohne 3D-Modelle)
         if: hashFiles('probe/godot/webansicht/bauen_app.mjs') != ''
         run: |
-          (cd realtime && node build.mjs | tail -2)
-          (cd probe/godot && node webansicht/bauen_app.mjs)
+          (cd client-src && git log --oneline -1)
+          (cd client-src/realtime && npm ci --no-audit --no-fund --silent && node build.mjs | tail -2)
+          (cd probe/godot && CLIENT_WURZEL="$GITHUB_WORKSPACE/client-src" node webansicht/bauen_app.mjs)
       - name: Daten und Modelle bauen
         working-directory: probe/godot
         run: |

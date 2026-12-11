@@ -7,9 +7,11 @@ import { build } from "../../../realtime/node_modules/esbuild/lib/main.js";
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync, statSync, copyFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 
-const hier = dirname(fileURLToPath(import.meta.url)), repo = join(hier, "../../.."), quelle = join(repo, "echtzeit"), aus = join(hier, "app");
+/* CLIENT_WURZEL: Wurzel eines Checkouts mit dem gebauten Client (echtzeit/) und den Bildern (Standard: dieses Repo). Der Workflow holt den Client
+   aus dem Zweig mit dem Darsteller (claude/darsteller) – dort ist die Spiellogik, die Godot ansteuert. */
+const hier = dirname(fileURLToPath(import.meta.url)), repo = process.env.CLIENT_WURZEL ? resolve(process.env.CLIENT_WURZEL) : join(hier, "../../.."), quelle = join(repo, "echtzeit"), aus = join(hier, "app");
 if (!existsSync(join(quelle, "spiel.js"))) { console.error("echtzeit/spiel.js fehlt – erst realtime bauen (node build.mjs)"); process.exit(1); }
 rmSync(aus, { recursive: true, force: true }); mkdirSync(join(aus, "echtzeit"), { recursive: true });
 
@@ -19,12 +21,14 @@ const kopie = (von, nach) => { mkdirSync(dirname(nach), { recursive: true }); co
 const baum = (von, nach, filter = () => true) => { if (!existsSync(von)) return; for (const n of readdirSync(von)) { const f = join(von, n); if (statSync(f).isDirectory()) baum(f, join(nach, n), filter); else if (filter(f)) kopie(f, join(nach, n)); } };
 
 /* Brücke: Trefferflächen, Welt-Tipps an Godot, GodotDarsteller bereit (window.__godotDarsteller) */
-await build({ entryPoints: [join(hier, "seite/bruecke_app.ts")], bundle: true, minify: true, format: "iife", target: "es2020", outfile: join(aus, "echtzeit/bruecke_app.js"), legalComments: "none", logLevel: "warning" });
+await build({ entryPoints: [join(hier, "seite/bruecke_app.ts")], nodePaths: [join(hier, "../../../realtime/node_modules"), join(repo, "realtime/node_modules")], bundle: true, minify: true, format: "iife", target: "es2020", outfile: join(aus, "echtzeit/bruecke_app.js"), legalComments: "none", logLevel: "warning" });
 
 /* Seiten: unverändert, nur die Brücke vorn in <head> (vor allen Skripten des Spiels) und der Service Worker aus (geht auf eigenem Schema nicht) */
 let texte = "";
 for (const s of SEITEN) { const p = join(quelle, s); if (!existsSync(p)) continue; let h = readFileSync(p, "utf8");
   h = h.replace(/<head>/i, '<head>\n<script src="bruecke_app.js"></script>');
+  /* Spielseite: durchsichtig, Godot zeichnet darunter (nur mit Klasse „godot-welt“, die bruecke_app.js auf der Spielseite setzt) */
+  if (s === "index.html") h = h.replace("</head>", "<style>html.godot-welt,html.godot-welt body,html.godot-welt #ez-feld{background:transparent!important}html.godot-welt #ez-dunkel{display:none!important}</style>\n</head>");
   h = h.replace(/<script src="download\.js[^"]*"><\/script>/, ""); /* Erst-Download/Service Worker: in der App liegt alles schon da */
   h = h.replace(/<link rel="manifest"[^>]*>/, "");
   writeFileSync(join(aus, "echtzeit", s), h); texte += h; }
@@ -40,7 +44,7 @@ if (existsSync(join(repo, "verbindung.js"))) kopie(join(repo, "verbindung.js"), 
 /* 2D-Bilder: was Seiten, CSS und Skripte nennen (mit und ohne „../“), dazu Ordner mit zusammengesetzten Pfaden. Keine 3D-Modelle. */
 const noetig = new Set();
 for (const m of texte.matchAll(/(?:\.\.\/)?((?:img)\/[A-Za-z0-9_\-./]+\.(?:webp|png|jpg|jpeg|svg|gif))/g)) noetig.add(m[1]);
-for (const o of ["img/echtzeit/leiste", "img/echtzeit/leiste-frei", "img/echtzeit/skills", "img/echtzeit/start", "img/karte/symbole", "img/app", "img/mythara"]) baum(join(repo, o), join(aus, o), (f) => !f.endsWith(".glb"));
+for (const o of ["img/echtzeit/leiste", "img/echtzeit/leiste-frei", "img/echtzeit/skills", "img/echtzeit/start", "img/karte/symbole", "img/app", "img/mythara", "img/symbole", "img/fx"]) baum(join(repo, o), join(aus, o), (f) => !f.endsWith(".glb"));
 let n = 0, fehlt = 0;
 for (const p of noetig) { const q = join(repo, p); if (!existsSync(q) || !statSync(q).isFile()) { fehlt++; continue; } kopie(q, join(aus, p)); n++; }
 if (existsSync(join(repo, "img/favicon.png"))) kopie(join(repo, "img/favicon.png"), join(aus, "img/favicon.png"));
