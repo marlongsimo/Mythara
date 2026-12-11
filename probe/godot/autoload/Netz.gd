@@ -14,19 +14,23 @@ const Messung := preload("res://netz/messung.gd")
 
 ## Spielserver (Startargument --server=ws://… zum Testen)
 var server_url := "wss://welt.riftmere.de/r1"
-## Darstellungs-Puffer (KANON 476): < 0 = wie das Web (1,25 Ticks); sonst Sekunden über einen Tick hinaus (0,15 / 0,3 / 0,5)
-var darstell_puffer := -1.0
+## Darstellungs-Puffer (KANON 476, Leitstelle 11.12.): Start 0,15 s über einen Tick hinaus, umschaltbar 0,3 / 0,5; < 0 = wie das Web (1,25 Ticks)
+var darstell_puffer := 0.15
 ## gemessener Abstand der Zustände (ms, gleitend wie kampf.ts zTakt)
 var takt_ms := 500.0
 var messung := Messung.new()
 
-## Kampfwelten der Regionen (realtime/shared/weltzonen.ts): Ursprung in Weltfeldern
-const ZONEN := {"waldmark": {"karte": "welt_waldmark", "x0": 6400, "y0": 6400}}
+## Kampfwelten der Regionen (netz/zonen.json, erzeugt aus realtime/shared/weltzonen.ts): Karte, Ursprung in Weltfeldern
+var ZONEN := {"waldmark": {"karte": "welt_waldmark", "x0": 6400, "y0": 6400}}
+## Kampf-Ort zur Karte, wo er anders heißt (wie GEBIET in client/src/welt/kampf.ts)
+const GEBIET := {"kreuzwald": "kreuzwald", "unterschlupf": "unterschlupf", "welt": "welt"}
 const URSPRUNG := 6400.0
 
 var _ws: WebSocketPeer = null
 var _offen := false
 var _region := "waldmark"
+## Eintrittsstelle in die Kampfwelt (Godot-Felder) oder INF = Startplatz/gemerkte Stelle (Server)
+var _eintritt := Vector2.INF
 var _zone: Dictionary = ZONEN["waldmark"]
 var _leser = null
 var _kanal_offen := false
@@ -38,16 +42,28 @@ var _wunsch_held := "schildwaechter"
 var _pos_gesendet := {"x": INF, "y": INF, "t": -1e9, "l": -1}
 var _anzeige: Node = null
 var _bild_vorher := Vector2.INF
+var _gegenstaende := {}
 ## nur zum Testen (--jitter=ms): eingehende Nachrichten zufällig bis so viele ms verzögern (Reihenfolge bleibt)
 var _jitter_ms := 0.0
 var _verzoegert: Array = []
 
 func _ready() -> void:
+	var f := FileAccess.open("res://netz/zonen.json", FileAccess.READ)
+	if f:
+		var d = JSON.parse_string(f.get_as_text())
+		if d is Dictionary:
+			ZONEN = d
 	for a in OS.get_cmdline_user_args() + OS.get_cmdline_args():
 		if a.begins_with("--server="):
 			server_url = a.substr(9)
 		elif a.begins_with("--puffer="):
 			darstell_puffer = float(a.substr(9))
+		elif a.begins_with("--region=") and ZONEN.has(a.substr(9)):
+			_region = a.substr(9)
+			_zone = ZONEN[_region]
+		elif a.begins_with("--bei="):   # Eintrittsstelle in Godot-Feldern, z. B. --bei=136,183
+			var t := a.substr(6).split(",")
+			_eintritt = Vector2(float(t[0]), float(t[1]))
 		elif a.begins_with("--jitter="):
 			_jitter_ms = float(a.substr(9))
 
@@ -116,13 +132,36 @@ func angreifen(ziel_id) -> void:
 func chat_senden(text: String) -> void:
 	text = text.strip_edges()
 	if text != "":
-		_senden({"t": "chat", "kanal": "ort", "text": text.substr(0, 160)})
+		_senden({"t": "chat", "kanal": "oeffentlich", "text": text.substr(0, 160)})
 
+## Rucksackfach benutzen: Trank/Essen trinken, Ausrüstung anlegen (der Server prüft alles)
 func inventar_nutzen(platz: int) -> void:
-	_senden({"t": "inv", "tat": "trinken", "fach": platz})
+	var id := _fach_id(platz)
+	if id == "":
+		return
+	var g: Dictionary = gegenstand(id)
+	if g.get("trank", false):
+		_senden({"t": "inv", "tat": "trinken", "fach": platz})
+	elif String(g.get("platz", "")) != "":
+		_senden({"t": "inv", "tat": "anlegen", "fach": platz})
 
+## Rucksackfach fallen lassen (liegt dann am Boden)
 func inventar_ablegen(platz: int) -> void:
 	_senden({"t": "inv", "tat": "fallen", "fach": platz})
+
+## Angelegtes ausziehen (Platz wie „waffe“, „kopf“ … aus Spielzustand.inventar.ausgeruestet)
+func inventar_ausziehen(slot: String) -> void:
+	_senden({"t": "inv", "tat": "ablegen", "platz": slot})
+
+## Daten eines Gegenstands (netz/gegenstaende.json, aus shared/gegenstaende.ts): name, art, platz, seltenheit, symbol, stapel, text, trank
+func gegenstand(id: String) -> Dictionary:
+	if _gegenstaende.is_empty():
+		var f := FileAccess.open("res://netz/gegenstaende.json", FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Dictionary:
+				_gegenstaende = d
+	return _gegenstaende.get(id, {})
 
 ## Gezeigte Stelle eines Eintrags (held/spieler/gegner) jetzt – gleitet im Spieltakt
 func darstell_pos(e: Dictionary, jetzt := -1.0) -> Vector2:
@@ -190,16 +229,19 @@ func _nachricht(roh: String) -> void:
 			_ich = m
 			_kanal_auf()
 		"chat":
-			Spielzustand.chat_hinzufuegen({"von": String(m.get("von", m.get("name", ""))), "text": String(m.get("text", "")), "zeit": m.get("zeit", 0), "kanal": String(m.get("kanal", "ort"))})
+			var tx = m.get("text", "")
+			Spielzustand.chat_hinzufuegen({"von": String(m.get("von", "")), "text": tx if tx is String else JSON.stringify(tx), "zeit": m.get("zeit", 0),
+				"kanal": String(m.get("kanal", "oeffentlich")), "id": m.get("i", -1)})
 		"inventar":
-			var inv: Dictionary = m.get("inv", {}) if m.get("inv") is Dictionary else {}
-			Spielzustand.inventar_setzen({"plaetze": inv.get("rucksack", []), "ausgeruestet": inv.get("angelegt", {}), "roh": inv})
+			_inventar(m.get("inv", {}) if m.get("inv") is Dictionary else {})
 		"gast_aus", "update":
 			Spielzustand.melden(String(m.get("text", "")), "fehler")
 
 func _kanal_auf() -> void:
 	var t := await Konto.token()
-	var q := "kampf=%s&ort=%s&held=%s&mit=&zd=1" % [_zone.karte, _zone.karte, String(_ich.get("held", _wunsch_held))]
+	var q := "kampf=%s&ort=%s&held=%s&mit=&zd=1" % [_zone.karte, GEBIET.get(_zone.karte, _zone.karte), String(_ich.get("held", _wunsch_held))]
+	if _eintritt != Vector2.INF:
+		q += "&lx=%.2f&ly=%.2f" % [_eintritt.x - (_zone.x0 - URSPRUNG), _eintritt.y - (_zone.y0 - URSPRUNG)]
 	_leser = Leser.new()
 	_held_id = -1
 	_letzte_z = -1.0
@@ -252,6 +294,11 @@ func _zustand(z: Dictionary) -> void:
 		if id == _held_id:
 			var alt: Dictionary = Spielzustand.held
 			var neu := _eintrag(alt, pos, e, jetzt, alt.is_empty())
+			if not alt.is_empty() and alt.get("tot", false) != tot:
+				Spielzustand.kampf_melden({"a": "tod" if tot else "wiederbelebt", "id": id, "ich": true, "pos": pos})
+				if tot:
+					Spielzustand.melden("Du bist gefallen – gleich stehst du wieder auf. | You fell – you will rise again shortly.", "fehler")
+			neu["wieder"] = float(ich.get("wieder", 0.0))
 			neu.merge({"id": id, "name": String(_ich.get("name", "")), "held": String(_ich.get("held", "")), "level": int(ich.get("stufe", alt.get("level", 1))),
 				"ep": ich.get("ep", alt.get("ep", 0)), "aussehen": alt.get("aussehen", {})}, true)
 			Spielzustand.held_setzen(neu)
@@ -277,9 +324,17 @@ func _zustand(z: Dictionary) -> void:
 	for id in Spielzustand.gegner.keys():
 		if not da_gegner.has(id):
 			Spielzustand.gegner_entfernen(id)
+	if ich.has("zielId") and int(ich.zielId) != int(Spielzustand.kampf.get("ziel_id", 0)):
+		Spielzustand.kampf["ziel_id"] = int(ich.zielId)
+		Spielzustand.kampf["aktiv"] = int(ich.zielId) != 0
 	for ev in z.get("ev", []):
 		if ev is Dictionary:
-			Spielzustand.kampf_melden(ev)
+			var e2: Dictionary = ev.duplicate()
+			var wer = _wesen(int(ev.get("id", -1)))
+			if wer != null:
+				e2["pos"] = wer.pos
+				e2["ich"] = int(ev.get("id", -1)) == _held_id
+			Spielzustand.kampf_melden(e2)
 	if ich.has("id") and not Spielzustand.held.is_empty():
 		_pos_melden()
 
@@ -302,6 +357,32 @@ func _eintrag(alt: Dictionary, pos: Vector2, e: Array, jetzt: float, neu_da: boo
 	d["tot"] = bool(e[10])
 	d["anim"] = "tot" if d.tot else ("laufen" if alt.has("pos") and (alt.pos != pos or laeuft(d, jetzt)) else "ruhe")
 	return d
+
+## Inventar vom Server (invFuerBrowser: faecher = 24 Fächer, leer = null; Fach = id oder {g, n})
+func _inventar(inv: Dictionary) -> void:
+	var plaetze: Array = []
+	var faecher: Array = inv.get("faecher", []) if inv.get("faecher") is Array else []
+	for i in faecher.size():
+		var f = faecher[i]
+		if f == null:
+			continue
+		var id := String(f) if f is String else String(f.get("g", ""))
+		var g := gegenstand(id)
+		plaetze.append({"id": id, "anzahl": 1 if f is String else int(f.get("n", 1)), "platz": i, "name": g.get("name", id), "art": g.get("art", "")})
+	Spielzustand.inventar_setzen({"plaetze": plaetze, "ausgeruestet": inv.get("angelegt", {}), "faecher": faecher.size(), "roh": inv})
+
+func _fach_id(platz: int) -> String:
+	for p in Spielzustand.inventar.get("plaetze", []):
+		if int(p.platz) == platz:
+			return String(p.id)
+	return ""
+
+func _wesen(id: int):
+	if id == _held_id and not Spielzustand.held.is_empty():
+		return Spielzustand.held
+	if Spielzustand.spieler.has(id):
+		return Spielzustand.spieler[id]
+	return Spielzustand.gegner.get(id)
 
 func _geaendert(alt: Dictionary, neu: Dictionary) -> bool:
 	for k in ["pos", "blick", "lp", "lp_max", "tot", "bits", "name", "anim"]:
