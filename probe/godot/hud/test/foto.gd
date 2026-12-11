@@ -25,6 +25,10 @@ func _los() -> void:
 		t.fuellen(root, vorb.split(":")[0])
 		if vorb.split(":")[0] == "leer":
 			t.leeren(root)
+	var sv := OS.get_environment("SICHER")
+	if sv != "":
+		var t := sv.split(",")
+		Skala.test_sicher = Rect2(float(t[0]), float(t[1]), float(t[2]), float(t[3]))
 	var s = load(szene).instantiate()
 	root.add_child(s)
 	if ":" in vorb:

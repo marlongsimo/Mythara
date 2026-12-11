@@ -298,6 +298,10 @@ static func anpassen(c: Control, dom: Rect2, nur_zier_aus := false, alles_aus :=
 		lf = p.get_parent()
 	if lf == null:
 		return null
+	var hh := hud_von(c)
+	if hh and dom.position.x < 100.0:   # links angedocktes Fenster (Bank, Laden): in der Mitte des nutzbaren Bereichs
+		var nb: Rect2 = hh.nutzbar()
+		dom.position.x = nb.position.x + (nb.size.x - dom.size.x) * 0.5
 	lf.position = dom.position - Vector2(RAND, RAND)
 	lf.size = dom.size + Vector2(RAND, RAND) * 2.0
 	var grund := lf.get_child(0)
@@ -330,9 +334,10 @@ static func hud_von(c: Control) -> Control:
 	return null
 
 ## HUD-Punkt der rechten Spalte: x liegt in Entwurfskoordinaten bei 2000 Breite und wandert mit der rechten Kante
+const LEISTE := 1.5   # = Hud.LEISTE_MASS
 static func rechts(c: Control, x: float) -> float:
 	var h := hud_von(c)
-	return (h.size.x - (2000.0 - x)) if h else x
+	return (h.size.x - h.sicher.size.x - (2000.0 - x)) if h else x
 
 # ── Rucksack rechts (die Bank, der Laden und der Handel „übernehmen“ den Rucksack: antippen = einzahlen/Preis/anbieten) ──
 ## Der Rucksack wie in der Web-Referenz (330×671 bei 1525,8/240,8): Titel, Zähler, 4×6 Felder mit Gegenstandsbild und Menge.
@@ -341,7 +346,8 @@ static func rucksack_andocken(c: Control, plaetze: Array, klick: Callable, lang 
 	var h := hud_von(c)
 	if h == null:
 		return null
-	var dom := Rect2(rechts(c, 1525.8), 240.8, 330.0, 671.3)
+	var dom := Rect2(rechts(c, 1525.8) - 138.0 * (LEISTE - 1.0), 240.8, 330.0, 671.3)   # Rundknopf-Leiste ist LEISTE-mal so groß
+	dom.position.y = minf(dom.position.y, h.nutzbar().end.y - dom.size.y - 12.0)
 	var lf := LederFenster.new(Tx.t("Rucksack"), dom.size + Vector2(RAND, RAND) * 2.0)
 	lf.position = dom.position - Vector2(RAND, RAND)
 	lf.zaehler = "%d / 24" % plaetze.filter(func(x): return x != null).size()
