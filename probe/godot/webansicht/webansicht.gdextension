@@ -1,0 +1,12 @@
+; WebAnsicht – durchsichtige WKWebView über der Godot-Welt (nur iOS). Bibliotheken baut der Workflow (ios-godot-probe.yml).
+[configuration]
+entry_symbol = "webansicht_init"
+compatibility_minimum = "4.5"
+
+[libraries]
+ios.debug = "res://webansicht/bin/libwebansicht.ios.template_release.xcframework"
+ios.release = "res://webansicht/bin/libwebansicht.ios.template_release.xcframework"
+
+[dependencies]
+ios.debug = {"res://webansicht/bin/libgodot-cpp.ios.template_release.arm64.xcframework": ""}
+ios.release = {"res://webansicht/bin/libgodot-cpp.ios.template_release.arm64.xcframework": ""}
