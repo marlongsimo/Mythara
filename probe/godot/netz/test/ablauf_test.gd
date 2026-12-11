@@ -30,7 +30,8 @@ func _ready() -> void:
 	await Konto.registrieren(_name, _pw)
 	_pruef(Spielzustand.verbindung == "angemeldet", "1 Anmelden (neues Konto %s)" % _name)
 	Netz.held_erstellen({"aussehen": {"g": "mann", "frisur": "glatze", "bart": "kurz", "haar": "schwarz", "haut": "mittel"}, "waffe": "schwert"})
-	_pruef(await _warte(func(): return Spielzustand.verbindung == "im_spiel" and not Spielzustand.held.is_empty(), 30.0), "2 Welt betreten bei %s" % str(Spielzustand.held.get("pos", "")))
+	_pruef(await _warte(func(): return Spielzustand.verbindung == "im_spiel" and not Spielzustand.held.is_empty(), 30.0), "2 Held erstellt, Welt betreten bei %s" % str(Spielzustand.held.get("pos", "")))
+	_pruef(Spielzustand.held.get("pos", Vector2.ZERO).distance_to(Vector2(5840.5, 3302.5)) < 3.0, "2b Ort: neue Figur auf Ankerholm am Feuer (Region %s)" % Netz.region_bei(Spielzustand.held.get("pos", Vector2.ZERO)))
 	if Spielzustand.held.is_empty(): _ende(); return
 	# 3. Laufen
 	var st: Vector2 = Spielzustand.held.pos
@@ -44,13 +45,25 @@ func _ready() -> void:
 		if not ("zielscheibe" in g.typ or "puppe" in g.typ) and not g.tot and g.pos.distance_to(Spielzustand.held.pos) < nah: ziel = id; nah = g.pos.distance_to(Spielzustand.held.pos)
 	if ziel >= 0:
 		Netz.angreifen(ziel)
+		var erlegt := [false]
+		Spielzustand.kampf_ereignis.connect(func(e): if e.get("a") == "erlegt": erlegt[0] = true)
 		_pruef(await _warte(func(): return treffer[0] > 0, 60.0), "4 Kampf: %d Treffer an %s" % [treffer[0], Spielzustand.gegner.get(ziel, {}).get("typ", ziel)])
+		_pruef(await _warte(func(): return erlegt[0], 60.0), "4b Gegner tot (erlegt)")
+		_pruef(await _warte(func(): return not Spielzustand.boden.is_empty(), 10.0), "4c Beute am Boden: %s" % str(Spielzustand.boden.values().map(func(b): return "%s×%d" % [b.g, b.n])))
+		if not Spielzustand.boden.is_empty():
+			var vorher: int = Spielzustand.inventar.get("plaetze", []).size()
+			var p0: Vector2 = Spielzustand.boden.values()[0].pos
+			Netz.aufheben(Spielzustand.boden.keys(), Vector2(floor(p0.x) + 0.5, floor(p0.y) + 0.5))
+			_pruef(await _warte(func(): return Spielzustand.inventar.get("plaetze", []).size() > vorher, 20.0), "4d Boden/Aufheben: Rucksack %d → %d" % [vorher, Spielzustand.inventar.get("plaetze", []).size()])
 	else:
 		_pruef(false, "4 Kampf: kein Gegner in Sicht")
 	Netz.angreifen(0)
 	# 5. Sammeln (nächster Baum; auf Ankerholm vor der Quest gesperrt – dann zählt die Antwort des Servers)
 	Netz.sammeln("holz", "ankerholm_kiefer_7", Vector2(5843.5, 3267.5))
-	_pruef(await _warte(func(): return sammel.size() > 0, 40.0), "5 Sammeln: Server antwortet %s" % str(sammel))
+	_pruef(await _warte(func(): return sammel.size() > 0, 40.0), "5 Sammeln Holz: Server antwortet %s" % str(sammel))
+	sammel.clear()
+	Netz.sammeln("berg", "ankerholm_kupfer_2", Vector2(12284.5 - 6400 + 1, 9667 - 6400 + 0.5))   # absichtlich ein gesperrtes Feld: Netz muss trotzdem beginnen
+	_pruef(await _warte(func(): return sammel.size() > 0, 40.0), "5b Sammeln Erz: Server antwortet %s – „%s“" % [str(sammel), _system[-1] if _system.size() else ""])
 	# 6. Laden, 7. Bank (Antwort des Servers)
 	var n0 := _system.size()
 	Netz.laden_kaufen("waffen", "holzbeil_training")
