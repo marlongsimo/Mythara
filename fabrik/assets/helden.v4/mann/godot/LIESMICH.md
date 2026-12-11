@@ -31,3 +31,11 @@ Handy-Stufe: der bisherige `mann/grundkoerper/grundkoerper.glb` (2.885 Dreiecke)
 - Maßstab 1 Einheit = 1 m, passt.
 - Die Bewegungen aus `fabrik/v4_bewegungen.py` laufen unverändert auf diesem Körper (gleiches Skelett).
 - Noch nicht gemacht: Rüstungen in der Computer-Stufe (`glatt.py` läuft auch darauf, Ränder bleiben stehen, noch zu prüfen).
+
+## Rüstungsprobe: Plattenpanzer (11.12.2026)
+`probe_plattenpanzer.glb` (7 MB): Godot-Körper (Kopf, Hände, Füße, Augen) plus Helm, Brustpanzer und Beinschutz des Grundsets Nahkampf (`mann/ruestung/nahkampf/plattenpanzer/quelle.glb`), ein Skelett, Idle/Walk/Run.
+Vorschau `vorschau_ruestung.png`: oben bisheriger Körper mit dem Panzer, unten Godot-Körper mit demselben Panzer, in sechs Bewegungen (Zweihandhieb zweimal, Block, Laufen, Tod, Stehlen). Skript `ruestung_anprobe.py`.
+- Der Panzer passt ohne Änderung auf den Godot-Körper, ich habe in den Bewegungen kein Durchstechen gesehen.
+- Der Panzer hat schon 12.000 Dreiecke und eigene Normal- und ORM-Karten. Eine Unterteilung wie beim Körper würde ihn auf etwa 70.000 Dreiecke bringen und die scharfen Plattenkanten nicht verbessern: **Rüstungen bleiben, wie sie sind.**
+- Ersetzt der Panzer Oberkörper und Unterkörper des Körpers, bleiben Kopf, Hände und Füße vom Körper (Regel aus der v4-Beschreibung). Das Skript lässt deshalb `Hands_*` und `Feet_*` der Rüstung weg.
+- Beim Zusammensetzen werden die Rüstungsnetze auf das Skelett des Körpers umgehängt: gleiche Knochennamen genügen.
