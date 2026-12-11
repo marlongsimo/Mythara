@@ -21,6 +21,7 @@ var _meldung: Label
 var _meldung_zeit := 0.0
 var _fenster: LederFenster
 var _offen := ""
+var _handel_anfragen: Array = []   # [{von, bis}] offene Handelsanfragen (im Chat angezeigt, 30 s)
 var _geplant := false
 var _letzte := Vector2.ZERO
 const KNOEPFE := [["stil", "Kampfstil", ""], ["karte", "Karte", ""], ["quests", "Quests", ""], ["sprint", "Sprint", ""], ["rucksack", "Rucksack", "rucksack"], ["teleport", "Teleport", ""], ["ausruestung", "Ausrüstung", "ausruestung"], ["spieler", "Freunde", ""], ["skills", "Skills", "skills"], ["einstellungen", "Einstellungen", "einstellungen"]]
@@ -149,6 +150,8 @@ func _bau_chat() -> void:
 	_chat_liste.add_theme_font_override("normal_font", Stil.schrift_text())
 	_chat_liste.add_theme_font_size_override("normal_font_size", 16)
 	_chat_liste.add_theme_color_override("default_color", Color("fbf1d8"))
+	_chat_liste.meta_underlined = false
+	_chat_liste.meta_clicked.connect(_chat_meta)
 	add_child(_chat_liste)
 	_chat_eingabe = LineEdit.new()
 	_chat_eingabe.placeholder_text = Tx.t("Nachricht …")
@@ -336,6 +339,10 @@ func _chat_zeichnen() -> void:
 		n += 1
 		var von := String(z.get("von", ""))
 		_chat_liste.append_text(("[color=#ffd27a]%s[/color] %s\n" % [von, _esc(String(z.get("text", "")))]) if kanal != "system" else ("[color=#f0c870]%s[/color]\n" % _esc(String(z.get("text", "")))))
+	if _chat_kanal == "alle" or _chat_kanal == "oeffentlich":
+		for a in _handel_anfragen:
+			n += 1
+			_chat_liste.append_text("[url=handel:%s][color=#8fe3ff][b]%s[/b][/color][/url]\n" % [a["von"], _esc(Tx.t("{1} möchte mit dir handeln – anklicken zum Annehmen.", [a["von"]]))])
 	if n == 0:
 		_chat_liste.append_text(Tx.t("Noch keine Nachrichten."))
 
@@ -358,6 +365,12 @@ func _meldung_zeigen(m: Dictionary) -> void:
 
 func _process(dt: float) -> void:
 	_kampfart_pruefen()
+	if not _handel_anfragen.is_empty():
+		var jetzt := Time.get_ticks_msec()
+		var vorher := _handel_anfragen.size()
+		_handel_anfragen = _handel_anfragen.filter(func(a): return a["bis"] > jetzt)
+		if _handel_anfragen.size() != vorher:
+			_chat_zeichnen()
 	if _meldung and _meldung_zeit > 0.0:
 		_meldung_zeit -= dt
 		_meldung.modulate.a = clampf(_meldung_zeit, 0.0, 1.0)
@@ -413,7 +426,6 @@ func fenster_schliessen() -> void:
 	_fenster = null
 
 # ── Handel: Anfrage-Abfrage, offenes Handelsfenster ──
-var _handel_abfrage: Control
 
 func _fenster_neu(schluessel: String) -> void:
 	# Fenster mit Serverdaten neu aufbauen, wenn es gerade offen ist
@@ -424,44 +436,28 @@ func _fenster_neu(schluessel: String) -> void:
 
 func _handel_geaendert() -> void:
 	var h: Dictionary = Spielzustand.handel
-	if _handel_abfrage and is_instance_valid(_handel_abfrage):
-		_handel_abfrage.queue_free()
-		_handel_abfrage = null
 	if h.is_empty():
 		if _offen == "handel":
 			fenster_schliessen()
 		return
 	if h.has("anfrage_von"):
-		_handel_anfrage_zeigen(String(h["anfrage_von"]))
+		# Anfrage erscheint im Chat (anders eingefärbt, anklickbar), 30 s gültig – kein Fenster
+		var von := String(h["anfrage_von"])
+		_handel_anfragen = _handel_anfragen.filter(func(a): return a["von"] != von)
+		_handel_anfragen.append({"von": von, "bis": Time.get_ticks_msec() + 30000})
+		_chat_zeichnen()
 		return
+	_handel_anfragen.clear()
+	_chat_zeichnen()
 	if _offen == "handel":
 		_fenster_neu("handel")
 	else:
 		fenster_oeffnen("handel", "handel")
 
-func _handel_anfrage_zeigen(von: String) -> void:
-	var k := Control.new()
-	k.size = Vector2(420, 150)
-	k.position = Vector2((size.x - 420.0) * 0.5, 300.0)
-	var grund := ColorRect.new()
-	grund.size = k.size
-	grund.material = LederFenster.leder_material(k.size)
-	grund.mouse_filter = Control.MOUSE_FILTER_STOP
-	k.add_child(grund)
-	var t := SStil.text(k, Tx.t("{1} möchte mit dir handeln.", [von]), Vector2(24, 30), SStil.titel(), 18, Color("f6e2b0"), 372, HORIZONTAL_ALIGNMENT_CENTER)
-	var ja := Stil.knopf(Tx.t("Annehmen"), 48)
-	ja.position = Vector2(34, 86)
-	ja.size = Vector2(170, 48)
-	ja.pressed.connect(func():
+func _chat_meta(meta) -> void:
+	var m := String(meta)
+	if m.begins_with("handel:"):
+		var von := m.substr(7)
+		_handel_anfragen = _handel_anfragen.filter(func(a): return a["von"] != von)
 		Netz.handel_anfrage_annehmen(von)
-		k.queue_free())
-	k.add_child(ja)
-	var nein := Stil.knopf(Tx.t("Ablehnen"), 48)
-	nein.position = Vector2(216, 86)
-	nein.size = Vector2(170, 48)
-	nein.pressed.connect(func():
-		Netz.handel_ablehnen()
-		k.queue_free())
-	k.add_child(nein)
-	add_child(k)
-	_handel_abfrage = k
+		_chat_zeichnen()
