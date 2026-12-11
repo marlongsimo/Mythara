@@ -80,6 +80,7 @@ func _bauen() -> void:
 func _bau_chat() -> void:
 	var _cc := Control.new()   # Chat-Container: Ursprung = links oben im nutzbaren Bereich
 	_cc.position = sicher.position
+	_cc.scale = Vector2(CHAT_MASS, CHAT_MASS)
 	_cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_cc)
 	var h := 220.0 if _chat_offen else 56.0
@@ -198,8 +199,14 @@ func _bau_chat() -> void:
 
 # ── Minikarte, Röhren ──
 func _bau_karte() -> void:
-	var cx := _rechts(1848.0)
-	var cy := 135.0 + sicher.position.y
+	# Container: Ursprung = rechte obere Ecke des nutzbaren Bereichs, Kinder mit Live-Koordinaten − 2000
+	var _kc := Control.new()
+	_kc.position = Vector2(size.x - sicher.size.x, sicher.position.y)
+	_kc.scale = Vector2(KARTE_MASS, KARTE_MASS)
+	_kc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_kc)
+	var cx := 1848.0 - 2000.0
+	var cy := 135.0
 	var ring := ColorRect.new()
 	var d := 2.0 * 102.0 + 14.0
 	ring.size = Vector2(d, d)
@@ -207,13 +214,13 @@ func _bau_karte() -> void:
 	var m := LederFenster.leder_material(ring.size, true)
 	ring.material = m
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(ring)
+	_kc.add_child(ring)
 	_karte = Control.new()
 	_karte.set_script(load("res://hud/minikarte.gd"))
 	_karte.position = Vector2(cx - 80, cy - 80)
 	_karte.size = Vector2(160, 160)
 	_karte.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_karte)
+	_kc.add_child(_karte)
 	for sig in [Spielzustand.held_geaendert, Spielzustand.gegner_geaendert, Spielzustand.npc_geaendert, Spielzustand.spieler_geaendert]:
 		if not sig.is_connected(_karte_neu):
 			sig.connect(_karte_neu)
@@ -226,14 +233,14 @@ func _bau_karte() -> void:
 		n.draw_circle(Vector2(17, 21), 15, Color("1c120a"))
 		n.draw_circle(Vector2(17, 21), 13, Color("c9a24a"))
 		n.draw_string(Stil.schrift_titel(), Vector2(10, 27), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("2a170a")))
-	add_child(n)
+	_kc.add_child(n)
 	# Röhren links der Karte
 	_balken = Control.new()
-	_balken.position = Vector2(cx - 164, 40 + sicher.position.y)
+	_balken.position = Vector2(cx - 164, 40)
 	_balken.size = Vector2(70, 190)
 	_balken.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_balken.draw.connect(_balken_zeichnen)
-	add_child(_balken)
+	_kc.add_child(_balken)
 
 func _roehre(c: Control, x: float, w: float, anteil: float, oben: Color, unten: Color, symbol: String, zahl: String) -> void:
 	var y0 := 22.0
@@ -274,7 +281,12 @@ func _karte_neu(_a = null) -> void:
 		_karte.queue_redraw()
 
 # ── SOLO-Band und Rundknöpfe ──
-const LEISTE_MASS := 1.15   # Rundknopf-Leiste etwas größer als live (Daumen-Reichweite)
+## Größenfaktoren fürs Handy (das Live-Spiel nutzt dort kleinere Entwurfsmaße relativ zur Bildhöhe): alles war „eine Nummer zu klein“
+const LEISTE_MASS := 1.5    # Rundknopf-Spalten + SOLO
+const CHAT_MASS := 1.5      # Chat oben links
+const KARTE_MASS := 1.5     # Minikarte mit Röhren
+const FENSTER_MAX := 1.4    # größter Faktor der Standardfenster (Rucksack, Skills …), sonst Anpassung an die Bildhöhe
+const MENUE_MASS := 2.2     # Aktionsmenü (Zeilen ≈ 66 statt 30)
 var _leiste_c: Control
 
 func _bau_leiste() -> void:
@@ -472,14 +484,20 @@ func fenster_oeffnen(datei: String, schluessel := "", daten = null) -> void:
 	var leiste_links := size.x - sicher.size.x - 138.0 * LEISTE_MASS - 6.0   # linke Kante der Rundknopf-Leiste
 	var fw := _fenster.size.x
 	var fh := _fenster.size.y
+	var standard := datei in ["inventar", "skills", "ausruestung", "stil", "quests", "einstellungen"]
+	if standard:   # Standardfenster so groß wie möglich (höchstens FENSTER_MAX), passend zur nutzbaren Höhe
+		var w := clampf((nb.size.y - 16.0) / fh, 1.0, FENSTER_MAX)
+		_fenster.scale = Vector2(w, w)
+		fw *= w
+		fh *= w
 	if skript.has_method("position"):
 		var pp: Vector2 = skript.call("position", size)
 		if pp.x > 500.0:   # rechts angedocktes Fenster: links der Rundknopf-Leiste, im nutzbaren Bereich
-			_fenster.position = Vector2(minf(pp.x - sicher.size.x, leiste_links - fw), minf(pp.y, nb.end.y - fh - 4.0))
+			_fenster.position = Vector2(minf(pp.x - sicher.size.x, leiste_links - fw), nb.end.y - fh - 6.0 if standard else minf(pp.y, nb.end.y - fh - 4.0))
 		else:
 			_fenster.position = pp
 	elif sz.y > 600.0:
-		_fenster.position = Vector2(leiste_links - fw, minf(233.0, nb.end.y - fh - 4.0))
+		_fenster.position = Vector2(leiste_links - fw, nb.end.y - fh - 6.0)
 	else:   # kleine Fenster: genau in der Mitte des nutzbaren Bereichs
 		_fenster.position = Vector2(nb.position.x + (nb.size.x - fw) * 0.5, nb.position.y + (nb.size.y - fh) * 0.5)
 	_fenster.geschlossen.connect(fenster_schliessen)
@@ -496,7 +514,7 @@ func fenster_oeffnen(datei: String, schluessel := "", daten = null) -> void:
 		inh.connect("schliessen", fenster_schliessen)
 
 const UEBERLAGERUNG := ["aktionsmenue", "tipp"]
-var _ueber: LederFenster
+var _ueber: Control
 
 func _ueberlagerung_oeffnen(datei: String, daten) -> void:
 	if _ueber and is_instance_valid(_ueber):
@@ -511,10 +529,22 @@ func _ueberlagerung_oeffnen(datei: String, daten) -> void:
 		inh.daten = daten
 	var sz: Vector2 = skript.call("groesse") if skript.has_method("groesse") else Vector2(300, 300)
 	var lf := LederFenster.new("", sz)
-	add_child(lf)
-	_ueber = lf
+	var ov := Control.new()   # Überlagerung wird als Ganzes vergrößert (Daumen-tauglich)
+	var mm := MENUE_MASS if datei == "aktionsmenue" else 1.0
+	ov.scale = Vector2(mm, mm)
+	ov.size = size / mm
+	ov.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(ov)
+	ov.add_child(lf)
+	_ueber = ov
+	if daten is Dictionary and mm != 1.0:
+		daten = (daten as Dictionary).duplicate()
+		daten["x"] = float(daten.get("x", size.x * 0.5)) / mm
+		daten["y"] = float(daten.get("y", size.y * 0.5)) / mm
+		if "daten" in inh:
+			inh.daten = daten
 	if inh.has_signal("schliessen"):
-		inh.connect("schliessen", func(): if is_instance_valid(lf): lf.queue_free())
+		inh.connect("schliessen", func(): if is_instance_valid(ov): ov.queue_free())
 	await get_tree().process_frame
 	if not is_instance_valid(lf):
 		return

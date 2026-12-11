@@ -334,6 +334,7 @@ static func hud_von(c: Control) -> Control:
 	return null
 
 ## HUD-Punkt der rechten Spalte: x liegt in Entwurfskoordinaten bei 2000 Breite und wandert mit der rechten Kante
+const LEISTE := 1.5   # = Hud.LEISTE_MASS
 static func rechts(c: Control, x: float) -> float:
 	var h := hud_von(c)
 	return (h.size.x - h.sicher.size.x - (2000.0 - x)) if h else x
@@ -345,7 +346,7 @@ static func rucksack_andocken(c: Control, plaetze: Array, klick: Callable, lang 
 	var h := hud_von(c)
 	if h == null:
 		return null
-	var dom := Rect2(rechts(c, 1525.8) - 21.0, 240.8, 330.0, 671.3)   # −21: Rundknopf-Leiste ist 15 % größer
+	var dom := Rect2(rechts(c, 1525.8) - 138.0 * (LEISTE - 1.0), 240.8, 330.0, 671.3)   # Rundknopf-Leiste ist LEISTE-mal so groß
 	dom.position.y = minf(dom.position.y, h.nutzbar().end.y - dom.size.y - 12.0)
 	var lf := LederFenster.new(Tx.t("Rucksack"), dom.size + Vector2(RAND, RAND) * 2.0)
 	lf.position = dom.position - Vector2(RAND, RAND)
