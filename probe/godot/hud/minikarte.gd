@@ -1,0 +1,115 @@
+extends Control
+## Minikarte oben rechts: kreisrunder Ausschnitt der Gegend-Karte um den Helden (Nord oben), Orts-Symbole als Goldmedaillons,
+## Gegner/NPC/Spieler als Punkte, Held in der Mitte. Maske per Shader (minikarte.gdshader), Zoom-Knöpfe wie live.
+
+const X0 := 5952.0
+const Y0 := 5950.0
+const BILD_PX := 1.2                       ## Bildpunkte je Feld im Kartenbild
+const ZOOM := [1.6, 2.4, 3.6, 5.0]         ## Bildschirmpunkte je Feld
+const GOLD := Color("d9ad55")
+
+static var _daten: Dictionary = {}
+static var _tex: Texture2D
+static var _sym: Dictionary = {}
+var _z := 2
+var _label: Label
+
+func _ready() -> void:
+	if _daten.is_empty():
+		var f := FileAccess.open("res://hud/daten/karte.json", FileAccess.READ)
+		if f:
+			var j = JSON.parse_string(f.get_as_text())
+			if j is Dictionary:
+				_daten = j
+		_tex = load("res://hud/bilder/karte_gegend.webp")
+	var m := ShaderMaterial.new()
+	m.shader = load("res://hud/minikarte.gdshader")
+	m.set_shader_parameter("mitte", size * 0.5)
+	m.set_shader_parameter("radius", size.x * 0.5)
+	material = m
+	# Zoom-Knöpfe unter dem Rahmen (nicht von der Maske betroffen: eigene Kinder ohne Material)
+	var leiste := Control.new()
+	leiste.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	leiste.material = null
+	add_child(leiste)
+	leiste.use_parent_material = false
+	_knopf(leiste, "−", Vector2(size.x * 0.5 - 34, 184), -1)
+	_knopf(leiste, "+", Vector2(size.x * 0.5 + 10, 184), 1)
+
+func _knopf(p: Control, t: String, pos: Vector2, d: int) -> void:
+	var b := Button.new()
+	b.text = t
+	b.focus_mode = Control.FOCUS_NONE
+	b.size = Vector2(24, 24)
+	b.position = pos
+	b.add_theme_font_size_override("font_size", 16)
+	b.add_theme_color_override("font_color", Color("f0d48a"))
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("2a2016")
+	sb.border_color = Color("b08a3c")
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(12)
+	for n in ["normal", "hover", "pressed"]:
+		b.add_theme_stylebox_override(n, sb)
+	b.pressed.connect(func():
+		_z = clampi(_z + d, 0, ZOOM.size() - 1)
+		queue_redraw())
+	p.add_child(b)
+
+func _held_welt() -> Vector2:
+	var ich := Vector2(6448, 6437.5)
+	if _daten.has("ich"):
+		ich = Vector2(_daten.ich[0], _daten.ich[1])
+	var hp = Spielzustand.held.get("pos", null)
+	if hp is Vector2:
+		var w: Vector2 = hp + Vector2(5952, 4960)
+		if Rect2(5952, 4960, 2400, 3168).has_point(w) and w.y > 5900:
+			return w
+	return ich
+
+func _symbol(s: String) -> Texture2D:
+	if not _sym.has(s):
+		var p := "res://hud/bilder/karte/%s.webp" % s
+		_sym[s] = load(p) if ResourceLoader.exists(p) else null
+	return _sym[s]
+
+func _draw() -> void:
+	var m := size * 0.5
+	var rad := size.x * 0.5
+	draw_rect(Rect2(Vector2.ZERO, size), Color("1d3a18"))
+	if _tex == null or _daten.is_empty():
+		return
+	var z: float = ZOOM[_z]
+	var mitte := _held_welt()
+	var k := z / 1.0
+	draw_texture_rect(_tex, Rect2(m + (Vector2(X0, Y0) - mitte) * k, Vector2(1500, 1000) * k), false)
+	# Symbole: nur im Ausschnitt, Doppelte dicht beieinander zusammenfassen
+	var gesehen: Array = []
+	var d := 21.0
+	for q in _daten.symbole:
+		var p: Vector2 = m + (Vector2(q.x, q.y) - mitte) * k
+		if p.distance_to(m) > rad + d:
+			continue
+		var doppelt := false
+		for g in gesehen:
+			if g.distance_to(p) < d:
+				doppelt = true
+				break
+		if doppelt:
+			continue
+		gesehen.append(p)
+		draw_circle(p, d * 0.5 + 2.0, Color(0, 0, 0, 0.5))
+		draw_circle(p, d * 0.5 + 1.0, GOLD)
+		draw_circle(p, d * 0.5, Color("3a2a14"))
+		var t := _symbol(String(q.s))
+		if t != null:
+			draw_texture_rect(t, Rect2(p - Vector2(8, 8), Vector2(16, 16)), false)
+	for gruppe in [[Spielzustand.gegner, Stil.LEBEN], [Spielzustand.npcs, Stil.GRUEN], [Spielzustand.spieler, Stil.EP]]:
+		for e in gruppe[0].values():
+			var q: Vector2 = m + (e.get("pos", Vector2.ZERO) - Spielzustand.held.get("pos", Vector2.ZERO)) * k
+			if q.distance_to(m) < rad - 4.0:
+				draw_circle(q, 3.5, Color(0, 0, 0, 0.6))
+				draw_circle(q, 2.5, gruppe[1])
+	# Held: goldener Punkt mit blauem Ring
+	draw_arc(m, 7.0, 0, TAU, 24, Color("2f6fd0"), 2.5)
+	draw_circle(m, 5.0, Color("f4c850"))
