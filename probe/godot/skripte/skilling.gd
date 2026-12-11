@@ -313,7 +313,22 @@ func antippen(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> bool:
 		Netz.sammeln_moment()
 		return true
 	Netz.sammeln(beruf, String(o[7]), _stand(o, Vector2(held_pos.x, held_pos.z)))
+	Spielzustand.sammel_ziel = {"text": _tun_text(o), "id": String(o[7]), "beruf": beruf, "name": String(o[9]) if o.size() > 9 else "", "pos": Vector2(o[2], o[3])}
 	return true
+
+## Text der Tätigkeit wie live (sammeln3d.ts texte.tun / leerKnopf): „Eiche fällen“, „Eisenader abbauen“ …
+func _tun_text(o: Array) -> String:
+	var n: String = String(o[9]) if o.size() > 9 and String(o[9]) != "" else ""
+	var leer := ist_leer(o)
+	match String(o[0]):
+		"holz": return "Stumpf ansehen" if leer else "%s fällen" % n
+		"erz": return "Leere Ader ansehen" if leer else "%s abbauen" % n
+		"kraut": return "Gepflückt" if leer else "%s pflücken" % n
+		"pflanze": return "Abgeerntet" if leer else "%s pflücken" % n
+		"licht": return "Verloschen" if leer else "%s einfangen" % n
+		"fang": return "Hier ist nur Wasser" if leer else "%s angeln" % n
+		"wurm": return "Nach Würmern graben"
+	return n
 
 func _frei(x: float, z: float) -> bool:
 	return not gel.gesperrt(int(floor(x - gel.x0)), int(floor(z - gel.z0)))

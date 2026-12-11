@@ -22,6 +22,8 @@ signal sammel_leer_geaendert(beruf: String)
 signal sammel_ereignis(e: Dictionary)
 ## Handwerk/Kochen (Netz füllt): Ablauf an einer Station
 signal herstell_ereignis(e: Dictionary)
+## Angetippte Sammelstelle: {text: "Eiche fällen", id, beruf, name, pos: Vector2}; leer = keine (HUD zeigt den Text oben, wie live)
+signal sammel_ziel_geaendert()
 ## Gespräch mit einem NPC (Server {t:"dialog", npc, dialog?: {zeilen, antworten}, zeilen?, ende?}) – das HUD öffnet/füttert fenster_dialog.nachricht(m)
 signal dialog_neu(m: Dictionary)
 ## Quest-Stände oder Questpunkte haben sich geändert
@@ -72,9 +74,17 @@ var kampfart := "einzel"
 ## Skilling: leere Stellen je Beruf: beruf -> {stellen_id: bis (Time.get_ticks_msec, 0 = ruht/zieht weiter)}; gefällte Bäume, abgebaute Adern …
 var sammel_leer: Dictionary = {}
 ## Skilling: was der Held gerade sammelt: {beruf, id, aktiv: bool, moment_bis: ms} (leer = nichts)
-var sammeln: Dictionary = {}
+var sammeln: Dictionary = {}:
+	set(v):
+		if v.is_empty() and not sammeln.is_empty() and not sammel_ziel.is_empty():
+			sammel_ziel = {}   # Sammeln beendet: Tätigkeitstext oben weg
+		sammeln = v
 ## Handwerk/Kochen: was der Held gerade herstellt: {rezept, station, menge, rest, aktiv: bool, ms (je Stück), glut_bis: ms} (leer = nichts)
 var herstellen: Dictionary = {}
+var sammel_ziel: Dictionary = {}:
+	set(v):
+		sammel_ziel = v
+		sammel_ziel_geaendert.emit()
 ## Laufendes Gespräch (letzte Server-Nachricht, siehe dialog_neu); {} = keins
 var dialog: Dictionary = {}
 ## Quest-Stände: id -> Stand des Servers ("" neu, "angeboten", "aktiv" …, "abholbereit", "fertig"); verfolgte aktive Quest: "verfolgt"
