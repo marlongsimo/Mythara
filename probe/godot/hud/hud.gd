@@ -22,6 +22,10 @@ var _geplant := false
 var _letzte := Vector2.ZERO
 var _chat_offen := true
 var _offen := ""
+var _kampfart_anzeige: PanelContainer
+var _kampfart_text: Label
+var _kampfart_alt := ""
+var _karte_ring := Color("b08a3c")
 
 func _ready() -> void:
 	theme = Stil.theme()
@@ -94,13 +98,20 @@ func _bauen() -> void:
 	var x2 := size.x - rr - kn
 	var x1 := x2 - kn - 8.0
 	var y0 := _karte.position.y + kd + 6.0
-	var solo := Stil.knopf(Tx.t("SOLO"), 34)
-	solo.custom_minimum_size.x = 2 * kn + 8.0
-	solo.size = Vector2(2 * kn + 8.0, 34)
-	solo.position = Vector2(x1, y0)
-	solo.add_theme_font_size_override("font_size", 15)
-	solo.tooltip_text = Tx.t("Kampfstil")
-	add_child(solo)
+	_kampfart_anzeige = PanelContainer.new()
+	_kampfart_anzeige.size = Vector2(2 * kn + 8.0, 34)
+	_kampfart_anzeige.position = Vector2(x1, y0)
+	_kampfart_anzeige.mouse_filter = Control.MOUSE_FILTER_STOP
+	_kampfart_text = Label.new()
+	_kampfart_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_kampfart_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_kampfart_text.add_theme_font_override("font", Stil.schrift_titel())
+	_kampfart_text.add_theme_font_size_override("font_size", 15)
+	_kampfart_anzeige.add_child(_kampfart_text)
+	add_child(_kampfart_anzeige)
+	_kampfart_alt = ""
+	_kampfart_pruefen()
+
 	var eintraege := [["Rucksack", "rucksack"], ["Einstellungen", "einstellungen"]]
 	var n := 0
 	for e in eintraege:
@@ -256,7 +267,7 @@ func _karte_zeichnen() -> void:
 				_karte.draw_circle(q, 3.0, gruppe[1])
 	_karte.draw_circle(m, 4.5, Stil.GOLD)
 	_karte.draw_arc(m, rad, 0, TAU, 64, Color.BLACK, 6.0, true)
-	_karte.draw_arc(m, rad, 0, TAU, 64, Stil.GOLD_DUNKEL, 4.0, true)
+	_karte.draw_arc(m, rad, 0, TAU, 64, _karte_ring, 4.0, true)
 	# Nordmarke
 	_karte.draw_string(Stil.schrift_titel(), Vector2(m.x - 6, 17), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Stil.GOLD)
 
@@ -291,7 +302,34 @@ func _meldung_zeigen(m: Dictionary) -> void:
 	_meldung.modulate.a = 1.0
 	_meldung_zeit = 3.5
 
+## Kampfzone des Ortes: Spielzustand.kampfart = "einzel" | "mehr" | "sicher" (wie KAMPFZEICHEN im Live-Spiel); fehlt es, gilt Solo.
+func _kampfart_pruefen() -> void:
+	if _kampfart_anzeige == null:
+		return
+	var art := String(Spielzustand.get("kampfart") if Spielzustand.get("kampfart") != null else "einzel")
+	if art == _kampfart_alt:
+		return
+	_kampfart_alt = art
+	var ring := Color("b08a3c")
+	var text := "● " + Tx.t("Solo")
+	var tipp := Tx.t("Einer gegen einen: Wer kämpft, kann von keinem Dritten angegriffen werden und greift keinen Dritten an")
+	if art == "mehr":
+		ring = Color("d0603a")
+		text = "●●● " + Tx.t("Multi")
+		tipp = Tx.t("Viele gegen viele: mehrere Gegner können einen Helden angreifen und mehrere Helden einen Gegner")
+	elif art == "sicher":
+		ring = Color("6f9a52")
+		text = "◆ " + Tx.t("Sicher")
+		tipp = Tx.t("Hier wird nicht gekämpft")
+	_kampfart_text.text = text
+	_kampfart_text.add_theme_color_override("font_color", ring.lightened(0.35))
+	_kampfart_anzeige.add_theme_stylebox_override("panel", Stil.box(Color(Stil.GRUND, 0.9), ring, 8, 2))
+	_kampfart_anzeige.tooltip_text = tipp
+	_karte_ring = ring
+	_karte_neu()
+
 func _process(dt: float) -> void:
+	_kampfart_pruefen()
 	if _meldung and _meldung_zeit > 0.0:
 		_meldung_zeit -= dt
 		_meldung.modulate.a = clampf(_meldung_zeit, 0.0, 1.0)
