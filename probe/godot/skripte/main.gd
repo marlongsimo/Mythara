@@ -529,6 +529,11 @@ func _stil_setzen(_modern: bool) -> void:
 	var l: Dictionary = L["modern"]
 	we.environment.ambient_light_energy = l["umg"]
 	we.environment.adjustment_saturation = l["sat"]
+	if RenderingServer.get_current_rendering_method() == "mobile":
+		# Der Mobile-Renderer (iPhone/Android) rechnet linear in HDR und wirkt ohne Zugabe blasser als der Compatibility-Renderer
+		we.environment.adjustment_saturation = l["sat"] + 0.3
+		we.environment.adjustment_contrast = 1.12
+		we.environment.tonemap_exposure = 0.52
 	modern_obj.gras_knoten.visible = true
 	szene_obj.muster(true)
 	for h in neue_haeuser:

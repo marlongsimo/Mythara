@@ -106,7 +106,10 @@ func bauen(eltern: Node3D, u: Dictionary) -> void:
 	for i in 18:
 		if i < (u["pal"] as Array).size():
 			var c: Array = u["pal"][i]
-			pal.append(Vector3(c[0], c[1], c[2]))
+			var col := Color(c[0], c[1], c[2])
+			col.s = minf(col.s * 1.1, 1.0)                 # kräftigere Grundfarben
+			col.v *= 0.97
+			pal.append(Vector3(col.r, col.g, col.b))
 			kl.append(float(u["klasse"][i]))
 		else:
 			pal.append(Vector3(0.3, 0.45, 0.2))
