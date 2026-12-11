@@ -68,7 +68,9 @@ var _hintergrund_seit := -1
 var _aktiv_zuletzt := 0          # letzte Eingabe des Spielers (für „da“ gegen die Inaktivität)
 var _da_takt := 0.0
 var _token_neu_versucht := false
-var _sammel_wartet := {}         # {beruf, id, stand}: erst hinlaufen, dann beginnen
+var _sammel_wartet := {}
+var _herstell_wartet := {}       # {rezept, menge, stand}
+var _handwerk := {}              # netz/handwerk.json         # {beruf, id, stand}: erst hinlaufen, dann beginnen
 const WIEDER_FRIST := 60000
 var _verzoegert: Array = []
 
@@ -193,8 +195,11 @@ func _verbinden() -> void:
 func gehe_zu(pos: Vector2) -> void:
 	_aktiv_zuletzt = Time.get_ticks_msec()
 	_sammel_wartet = {}
+	_herstell_wartet = {}
 	if Spielzustand.sammeln.get("aktiv", false):
 		sammeln_stop()
+	if Spielzustand.herstellen.get("aktiv", false):
+		herstellen_stop()
 	_kanal({"t": "lauf", "x": snappedf(pos.x - (_zone.x0 - URSPRUNG), 0.01), "y": snappedf(pos.y - (_zone.y0 - URSPRUNG), 0.01)})
 
 ## Skilling wie im Web (sammeln3d.ts): Stelle antippen → hinlaufen → sammeln. beruf: holz, berg, kraut, fisch, wurm, licht, pflanze;
@@ -271,6 +276,100 @@ func _sammel_liste(beruf: String, weg: Array) -> void:
 
 func _system(text: String) -> void:
 	Spielzustand.chat_hinzufuegen({"von": "", "text": text, "zeit": Time.get_unix_time_from_system() * 1000.0, "kanal": "system", "id": -1})
+
+## ───── Handwerk und Kochen (server/src/handwerk.ts, handwerk3d.ts) ─────
+## Daten: Netz.handwerk() = {weit, stationen: {id: {name, tun}}, werkstaetten: [{id, station, name, x, y, ort, beruf?}],
+## rezepte: [{id, station, ergebnis, name, menge, level, xp, ticks, gruppe, beruf, zutaten: [{g: [Sorten], n, name}], quest?, warten?}]}
+func handwerk() -> Dictionary:
+	if _handwerk.is_empty():
+		var f := FileAccess.open("res://netz/handwerk.json", FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Dictionary:
+				_handwerk = d
+	return _handwerk
+
+## Rezepte einer Station (esse, amboss, werkbank, schneidertisch, bindestein, feuer, backofen, herd, kessel, brunnen, raeucherhuette),
+## je mit „hat“ = wie viele Stück die Zutaten im Rucksack reichen (0 = fehlt etwas). Level prüft der Server.
+func rezepte_fuer(station: String) -> Array:
+	var aus: Array = []
+	for rz in handwerk().get("rezepte", []):
+		if rz.station == station:
+			var e: Dictionary = rz.duplicate()
+			e["hat"] = _reicht_fuer(rz)
+			aus.append(e)
+	return aus
+
+func _reicht_fuer(rz: Dictionary) -> int:
+	var n := 1 << 20
+	for z in rz.zutaten:
+		var da := 0
+		for p in Spielzustand.inventar.get("plaetze", []):
+			if String(p.id) in z.g:
+				da += int(p.anzahl)
+		n = mini(n, da / maxi(1, int(z.n)))
+	return n if rz.zutaten.size() else 0
+
+## Ein Rezept herstellen (menge Stück). stand: Standplatz an der Werkstatt (≤ 2,6 Felder, nicht durch die Wand), den die Welt wählt; INF = gleich beginnen.
+## Ablauf als Spielzustand.herstell_ereignis: start, schlag (je Arbeitsgang), glut (Moment, auch Garpunkt beim Kochen), fertig (je Stück),
+## warten/abgeholt (Räucherhütte), stop (grund: fertig, zutaten, voll, werkzeug, ""), nein (text), wahl (Benutzen auf …).
+func herstellen(rezept: String, menge := 1, stand := Vector2.INF) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_sammel_wartet = {}
+	if stand != Vector2.INF and Spielzustand.held.has("pos") and Spielzustand.held.pos.distance_to(stand) > 0.3:
+		_kanal({"t": "lauf", "x": snappedf(stand.x - (float(_zone.x0) - URSPRUNG), 0.01), "y": snappedf(stand.y - (float(_zone.y0) - URSPRUNG), 0.01)})
+		_herstell_wartet = {"rezept": rezept, "menge": menge, "stand": stand, "seit": Time.get_ticks_msec()}
+		return
+	_herstell_beginnen(rezept, menge)
+
+## Glut bzw. Garpunkt im Fenster antippen (Spielzustand.herstellen.glut_bis > Time.get_ticks_msec())
+func herstellen_glut() -> void:
+	_senden({"t": "handwerk", "tat": "glut"})
+	if not Spielzustand.herstellen.is_empty():
+		Spielzustand.herstellen["glut_bis"] = 0
+
+func herstellen_stop() -> void:
+	_herstell_wartet = {}
+	_senden({"t": "handwerk", "tat": "stop"})
+
+## „Benutzen auf“ im Rucksack (z. B. Sehne auf ungespannten Bogen; b = "": ein Gegenstand allein): der Server antwortet mit tat „wahl“ (rezepte) oder „nein“
+func benutzen_auf(a: String, b := "") -> void:
+	_senden({"t": "handwerk", "tat": "benutzen", "a": a, "b": b})
+
+func _herstell_beginnen(rezept: String, menge: int) -> void:
+	_herstell_wartet = {}
+	_pos_melden(true)
+	_senden({"t": "handwerk", "tat": "start", "rezept": rezept, "menge": maxi(1, menge)})
+
+func _handwerk_nachricht(m: Dictionary) -> void:
+	var tat := String(m.get("tat", ""))
+	var h := Spielzustand.herstellen
+	match tat:
+		"start":
+			Spielzustand.herstellen = {"rezept": String(m.get("rezept", "")), "station": String(m.get("station", "")), "menge": int(m.get("menge", 1)),
+				"rest": int(m.get("menge", 1)), "aktiv": true, "ms": int(m.get("ms", 0)), "glut_bis": 0}
+		"glut":
+			h["glut_bis"] = Time.get_ticks_msec() + int(m.get("ms", 1500))
+		"fertig":
+			h["rest"] = int(m.get("rest", 0))
+			var name := String(m.get("name", ""))
+			var n := int(m.get("stueck", 1))
+			if m.get("verbrannt", false):
+				_system("%s ist angebrannt. | %s got burnt." % [name, name])
+			else:
+				_system("Du stellst %s%s her.%s | You make %s%s." % ["%d × " % n if n > 1 else "", name, " Glut genutzt." if m.get("glut", false) else "", "%d × " % n if n > 1 else "", name])
+			if int(m.get("aufstieg", 0)) > 0:
+				_system("Glückwunsch! %s ist jetzt Level %d. | Congratulations! Level %d." % [String(m.get("beruf", "")).capitalize(), int(m.aufstieg), int(m.aufstieg)])
+		"stop":
+			Spielzustand.herstellen = {}
+			match String(m.get("grund", "")):
+				"zutaten": _system("Dir sind die Zutaten ausgegangen. | You ran out of ingredients.")
+				"voll": _system("Dein Rucksack ist voll. | Your backpack is full.")
+				"werkzeug": _system("Dir fehlt das Werkzeug dafür. | You are missing the tool for this.")
+		"nein":
+			Spielzustand.herstellen = {}
+			_system(String(m.get("text", "Das geht hier nicht.")))
+	Spielzustand.herstell_melden(m)
 
 ## Rennen an/aus (Laufenergie wie heute: einschalten ab 3 %; Stand in held.ausdauer / ausdauer_max, held.rennt)
 func rennen(an: bool) -> void:
@@ -438,6 +537,8 @@ func _nachricht(roh: String) -> void:
 	if not (m is Dictionary):
 		return
 	var t := String(m.get("t", ""))
+	if t == "handwerk":
+		_handwerk_nachricht(m); return
 	if BERUFE.has(t):
 		_sammel_nachricht(t, m); return
 	for b in BERUFE:
@@ -498,9 +599,11 @@ func _kanal_nachricht(m: Dictionary) -> void:
 					Spielzustand.spieler[id]["name"] = String(_namen[id].name)
 					Spielzustand.spieler[id]["level"] = int(_namen[id].get("stufe", 1))
 					Spielzustand.spieler[id]["aussehen"] = _aussehen(id)
+					Spielzustand.spieler[id]["waffe"] = _waffe(id)
 					Spielzustand.spieler_geaendert.emit(id)
 			if _namen.has(_held_id) and not Spielzustand.held.is_empty():
 				Spielzustand.held["aussehen"] = _aussehen(_held_id)
+				Spielzustand.held["waffe"] = _waffe(_held_id)
 				Spielzustand.held_geaendert.emit()
 
 ## Ein voller Zustand (Spieltakt): Takt messen, Einträge mit Gleit-Start setzen, Verschwundene entfernen
@@ -544,6 +647,7 @@ func _zustand(z: Dictionary) -> void:
 			var neu := _eintrag(alt, pos, e, jetzt, alt.is_empty())
 			neu["name"] = String(_namen[id].name) if _namen.has(id) else alt.get("name", "")
 			neu["aussehen"] = _aussehen(id) if _namen.has(id) else alt.get("aussehen", {})
+			neu["waffe"] = _waffe(id) if _namen.has(id) else alt.get("waffe", "")
 			neu["level"] = int(_namen[id].get("stufe", 1)) if _namen.has(id) else alt.get("level", 1)
 			if _geaendert(alt, neu):
 				Spielzustand.spieler_setzen(id, neu)
@@ -578,6 +682,12 @@ func _zustand(z: Dictionary) -> void:
 			Spielzustand.kampf_melden(e2)
 	if ich.has("id") and not Spielzustand.held.is_empty():
 		_region_pruefen(Spielzustand.held.pos)
+		if not _herstell_wartet.is_empty():
+			var hw := _herstell_wartet
+			if Spielzustand.held.pos.distance_to(hw.stand) < 0.6:
+				_herstell_beginnen(hw.rezept, hw.menge)
+			elif Time.get_ticks_msec() - int(hw.seit) > 30000:
+				_herstell_wartet = {}
 		if not _sammel_wartet.is_empty():
 			var sw := _sammel_wartet
 			if Spielzustand.held.pos.distance_to(sw.stand) < 0.6:
@@ -667,7 +777,14 @@ func _kampfart_pruefen(p: Vector2) -> void:
 ## Aussehen eines Helden aus der Namensliste des Servers (n.a, wie kampf.ts): {g, frisur, bart, haar, haut, …}; {} = Grundfigur des Satzes
 func _aussehen(id: int) -> Dictionary:
 	var n = _namen.get(id)
-	return n.a if n is Dictionary and n.get("a") is Dictionary else {}
+	if not (n is Dictionary) or not (n.get("a") is Dictionary):
+		return {}
+	return n.a.aussehen if n.a.get("aussehen") is Dictionary else n.a
+
+## Startwaffe eines Helden aus der Namensliste ("schwert" | "bogen" | "stab"; "" = unbekannt)
+func _waffe(id: int) -> String:
+	var n = _namen.get(id)
+	return String(n.a.get("waffe", "")) if n is Dictionary and n.get("a") is Dictionary else ""
 
 ## Feste Figuren (Händler, Questgeber) aus netz/npcs.json – das Web stellt sie ebenso selbst auf, der Server sendet sie nicht
 func _npcs_setzen() -> void:

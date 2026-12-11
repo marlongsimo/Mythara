@@ -27,6 +27,13 @@ Nachbarfelder N/O/S/W, frei, dem Helden am nächsten; sonst ≤ 1,8 Felder) und 
 stamm/erz/ernte/fang/grab (Ertrag: name, n, xp, splitter, level, aufstieg) | kern/riss/tau/stroemung (Moment, ms) | stop (grund) | nein (text).
 `Spielzustand.sammel_leer[beruf]` = `{id: bis (Time.get_ticks_msec), 0 = ruht/zieht weiter}` mit `sammel_leer_geaendert(beruf)`: Stumpf/leer zeigen, solange bis > jetzt oder 0.
 Ertrag und Gründe stehen zusätzlich als Systemzeile im Chat. Test: `res://netz/test/sammel_test.tscn -- --sammeln=holz,<id>,<x>,<y>`.
+**Handwerk und Kochen** (wie `handwerk3d.ts`): `Netz.handwerk()` liefert Stationen, Werkstätten (Godot-Felder) und 268 Rezepte (aus `netz/handwerk.json`);
+`Netz.rezepte_fuer(station)` mit `hat` = wie viele Stück die Zutaten reichen. Die Welt wählt den Standplatz (≤ 2,6 Felder an der Werkstatt, nicht durch
+die Wand) und ruft `Netz.herstellen(rezept, menge, stand)`; Netz läuft hin und beginnt. `Netz.herstellen_glut()` im Fenster (Glut, beim Kochen Garpunkt),
+`Netz.herstellen_stop()`, `Netz.benutzen_auf(a, b)` (Antwort tat „wahl“ mit rezepte). `Spielzustand.herstellen` = `{rezept, station, menge, rest, aktiv, ms, glut_bis}`;
+`herstell_ereignis(e)` mit `tat` = start | schlag | glut (ms) | fertig (g, name, xp, beruf, glut, gespart, verbrannt, rest, level, aufstieg) | warten/abgeholt
+(Räucherhütte) | stop (grund: fertig, zutaten, voll, werkzeug) | nein (text) | wahl. Systemzeilen im Chat. Test: `res://netz/test/handwerk_test.tscn`.
+**Mitspieler:** `spieler[id].aussehen` = `{g, frisur, bart, haar, haut}`, `spieler[id].waffe` = Startwaffe (schwert/bogen/stab), `level`; Rüstung schickt der Server nicht.
 Startargumente zum Testen: `--server=`, `--bei=x,y` (Eintrittsstelle), `--puffer=`, `--jitter=`.
 
 ## Test gegen den Live-Server (welt.riftmere.de)
