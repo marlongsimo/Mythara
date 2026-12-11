@@ -4,6 +4,7 @@ modelle/
 build/
 *.tmp.glb
 schrift/
+!hud/schrift/
 daten/szene_roh.*
 haus/*.glb
 haus/bauten/*.glb
