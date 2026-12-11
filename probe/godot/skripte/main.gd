@@ -496,6 +496,7 @@ func _umgebung_bauen() -> void:
 	env.fog_depth_end = 150.0
 	env.fog_depth_curve = 1.0
 	env.fog_density = 1.0
+	_schoener(env)
 	env_live = env
 	we = WorldEnvironment.new()
 	we.environment = env
@@ -551,6 +552,24 @@ func _stil_setzen(_modern: bool) -> void:
 	licht.shadow_enabled = schatten_an
 	if schatten_knopf != null:
 		schatten_knopf.text = "Schatten: " + ("an" if schatten_an else "aus")
+
+## Billige Aufwertung im gleichen Stil (OSRS-Look bleibt): sanfter Bloom, warmer Dunst, etwas mehr Kontrast, in Forward+ zusätzlich Ecken-Abdunklung.
+func _schoener(env: Environment) -> void:
+	if "ohneglanz" in OS.get_cmdline_user_args():
+		return
+	env.glow_enabled = true
+	env.glow_intensity = 0.45
+	env.glow_strength = 0.9
+	env.glow_bloom = 0.04
+	env.glow_hdr_threshold = 1.15
+	env.adjustment_contrast = 1.07
+	env.fog_light_color = Color("c9d6dc")
+	env.fog_sun_scatter = 0.12   # Dunst nahe der Sonne leicht golden
+	if RenderingServer.get_current_rendering_method() == "forward_plus":
+		env.ssao_enabled = true
+		env.ssao_radius = 1.2
+		env.ssao_intensity = 1.6
+		env.ssil_enabled = false
 
 # ───────────────────────── Modelle aus glb: als MultiMesh ─────────────────────────
 func _meshes_sammeln(wurzel: Node, t: Transform3D, aus: Array) -> void:
