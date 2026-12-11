@@ -22,6 +22,11 @@ Inventar: `plaetze` = `{id, anzahl, platz (Fach 0–23), name, art}`, `ausgerues
 `inventar_ablegen(fach)` lässt fallen, `inventar_ausziehen(platz)` zieht aus; `Netz.gegenstand(id)` liefert Name, Art, Text.
 Startargumente zum Testen: `--server=`, `--bei=x,y` (Eintrittsstelle), `--puffer=`, `--jitter=`.
 
+## Test gegen den Live-Server (welt.riftmere.de)
+In der Cloud kommt Godot nicht selbst durch den HTTPS-Proxy; `node netz/test/relais.mjs` leitet `ws://localhost:8788` über den Proxy an
+`wss://welt.riftmere.de` weiter (Host-Kopf umgeschrieben, Herkunft der App bleibt). Dann wie unten mit `--server=ws://localhost:8788/r1`.
+Neue Konten starten live auf Ankerholm; der Lauftest läuft dann Wege relativ zur Startstelle.
+
 ## Test (ohne Hetzner)
 Die Cloud lässt keine WebSockets nach außen, darum läuft der echte Server lokal gegen eine Supabase-Attrappe (Token-Prüfung geht ans echte Supabase):
 ```

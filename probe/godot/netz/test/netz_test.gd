@@ -4,7 +4,8 @@ extends Node
 ## Start: GT_NAME=<Benutzername> GT_PW=<Passwort> godot --headless --path . res://netz/test/netz_test.tscn -- --server=ws://localhost:8787 [--puffer=0.15]
 ## Zugangsdaten nur aus der Umgebung (nie in Dateien). Ablauf: anmelden → Welt betreten → mehrere Wege laufen → Messwerte als JSON.
 
-const WEGE := [Vector2(60, 40), Vector2(48, 46), Vector2(70, 30), Vector2(50, 40)]
+const WEGE0 := [Vector2(60, 40), Vector2(48, 46), Vector2(70, 30), Vector2(50, 40)]   # in der Waldmark ab (48.5, 37.5)
+var WEGE: Array = WEGE0.duplicate()   # anderswo (Live: neue Konten starten auf Ankerholm) relativ zur Startstelle
 var _t := 0.0
 var _schritt := 0
 var _start := -1.0
@@ -47,6 +48,10 @@ func _process(dt: float) -> void:
 		return
 	if _start < 0.0:
 		_start = _t
+		var st: Vector2 = Spielzustand.held.pos
+		if st.distance_to(Vector2(48.5, 37.5)) > 1.0:
+			WEGE = []
+			for w in [Vector2(4, 0), Vector2(0, 4), Vector2(-4, 0), Vector2(0, -4)]: WEGE.append(st + w)
 		print("im Spiel: held ", Spielzustand.held.pos, " gegner ", Spielzustand.gegner.size(), " npcs ", Spielzustand.npcs.size(), " kampfart ", Spielzustand.kampfart, " ausdauer ", Spielzustand.held.get("ausdauer"))
 		if Spielzustand.npcs.size() < 100: print("✗ NPCs fehlen"); _fehler += 1
 	var seit := _t - _start
