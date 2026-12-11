@@ -5,8 +5,8 @@ extends Control
 ## Gegenstandsbilder (im Live-Spiel 3D-Symbole) fehlen noch: belegte Felder zeigen vorerst den Namen. Besitzer: HUD.
 
 static func titel() -> String: return "Ausrüstung"
-static func groesse() -> Vector2: return Vector2(340, 680)
-static func position(hud: Vector2) -> Vector2: return Vector2(hud.x - 480.0, 236.0)
+static func groesse() -> Vector2: return LederFenster.STANDARD
+static func position(hud: Vector2) -> Vector2: return Vector2(hud.x - 481.7, 233.0)
 
 const Z := 86.0          # Feldgröße
 const LUECKE := 6.0
@@ -54,7 +54,7 @@ class Platz extends GhBau.LederFeld:
 func _ready() -> void:
 	var inh := get_parent()
 	if inh is Control:
-		set_position(-(inh as Control).position)
+		set_position(-(inh as Control).position + Vector2(1.7, 3.0))   # Koordinaten wie bei Fenster (1520, 236)
 	size = groesse()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	GhBau.lf_aufraeumen(self)

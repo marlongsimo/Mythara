@@ -4,7 +4,7 @@ extends Control
 ## Bilder/Namen/Seltenheit aus der Gegenstandsliste (Bhl, Netz.gegenstand). Besitzer: HUD.
 signal zaehler(text: String)
 static func titel() -> String: return "Rucksack"
-static func groesse() -> Vector2: return Vector2(340, 680)
+static func groesse() -> Vector2: return LederFenster.STANDARD
 const PLAETZE := 24
 const RASTER_VERSATZ := Vector2(7.4, -10.5)   # Inhalt des LederFensters → Raster (Live: 1545.4/297.5 bei Fenster 1516/230)
 var _raster: Control
