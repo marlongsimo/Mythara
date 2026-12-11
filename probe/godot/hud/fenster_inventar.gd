@@ -2,8 +2,8 @@ extends VBoxContainer
 ## Rucksack: Raster 4×7, antippen = wählen, Knöpfe Benutzen/Ablegen. Liest Spielzustand.inventar, ruft Netz.inventar_*.
 ## Gegenstandsnamen kommen später aus der Gegenstandsliste; bis dahin wird die Kennung lesbar gemacht. Besitzer: HUD.
 
-const SPALTEN := 4
-const ZEILEN := 7
+const SPALTEN := 7   # Querformat: 7 × 4
+const ZEILEN := 4
 var _gewaehlt := -1
 var _raster: GridContainer
 var _info: Label
@@ -20,19 +20,19 @@ func _ready() -> void:
 	_raster.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_raster.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(_raster)
-	_info = Label.new()
-	_info.custom_minimum_size.y = 30
-	_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(_info)
 	var z := HBoxContainer.new()
 	z.add_theme_constant_override("separation", 8)
 	add_child(z)
-	_benutzen = Stil.knopf(Tx.t("Benutzen"), 56)
-	_benutzen.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_info = Label.new()
+	_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_info.clip_text = true
+	z.add_child(_info)
+	_benutzen = Stil.knopf(Tx.t("Benutzen"), 48)
+	_benutzen.custom_minimum_size.x = 130
 	_benutzen.pressed.connect(func(): if _gewaehlt >= 0: Netz.inventar_nutzen(_gewaehlt))
 	z.add_child(_benutzen)
-	_ablegen = Stil.knopf(Tx.t("Ablegen"), 56)
-	_ablegen.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_ablegen = Stil.knopf(Tx.t("Ablegen"), 48)
+	_ablegen.custom_minimum_size.x = 130
 	_ablegen.pressed.connect(func(): if _gewaehlt >= 0: Netz.inventar_ablegen(_gewaehlt); _gewaehlt = -1)
 	z.add_child(_ablegen)
 	_zeichnen()
@@ -50,7 +50,7 @@ func _zeichnen() -> void:
 	for i in SPALTEN * ZEILEN:
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(0, 54)
+		b.custom_minimum_size = Vector2(0, 40)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		b.clip_text = true
