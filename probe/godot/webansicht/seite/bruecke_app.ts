@@ -11,6 +11,7 @@ if (inApp()) {
   document.documentElement.classList.add("godot");
   const los = () => {
     if (!document.getElementById("ez-feld")) return;
+    document.documentElement.classList.add("godot-welt"); /* nur die Spielseite: durchsichtig (Stil in bauen_app.mjs) */
     flaechenBeobachten();
     let start: { x: number; y: number; t: number } | null = null;
     addEventListener("pointerdown", (e) => { start = e.isTrusted && !istHud(e.clientX, e.clientY) ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; }, true);
