@@ -58,6 +58,11 @@ jobs:
           python bauen_klar_texturen.py
           (cd haus && python props_klar.py . && python bauten_klar.py bauten && python kleinteile_klar.py kleinteile && python sperren.py)
           "$GODOT" --headless --path . --import
+          # Skript-Prüfung: ein Parse-Fehler in einem Skript (z. B. main.gd) lässt das Spiel nach „Ins Spiel“ abstürzen – dann den Bau abbrechen
+          for a in "offline" "offline n=0"; do
+            "$GODOT" --headless --path . --quit-after 60 -- $a > "$RUNNER_TEMP/skript.log" 2>&1 || true
+            if grep -E "SCRIPT ERROR: Parse Error|SCRIPT ERROR: Compile Error" "$RUNNER_TEMP/skript.log"; then echo "Skriptfehler (Skript-Prüfung)"; exit 1; fi
+          done
       - name: Xcode-Projekt exportieren
         working-directory: probe/godot
         env:
