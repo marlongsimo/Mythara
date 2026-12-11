@@ -283,8 +283,23 @@ func _klar_anwenden(n: Node) -> void:
 		_klar_anwenden(c)
 var schatten_knopf: Button
 
+var lade_schicht: CanvasLayer
+var bereit := false          # Welt fertig gebaut (vorher läuft der Ladebildschirm)
+
+## Ladebildschirm (hud/laden.tscn, gebaut vom HUD): Fortschritt setzen und einen Bildlauf warten, damit er sich zeichnet
+func _fortschritt(w: float) -> void:
+	Spielzustand.ladefortschritt = w
+	await get_tree().process_frame
+
 func _ready() -> void:
 	rng.seed = 4711
+	Spielzustand.ladefortschritt = 0.0
+	if ResourceLoader.exists("res://hud/laden.tscn") and not "offline" in OS.get_cmdline_user_args():
+		lade_schicht = CanvasLayer.new()
+		lade_schicht.layer = 100
+		add_child(lade_schicht)
+		lade_schicht.add_child(load("res://hud/laden.tscn").instantiate())
+		await get_tree().process_frame
 	if "voll" in OS.get_cmdline_user_args():
 		Spielzustand.verbindung = "im_spiel"   # Test: volle Baumdichte und Server-Gehraster wie mit Verbindung
 	welt = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt.json"))
@@ -299,14 +314,17 @@ func _ready() -> void:
 	gelaende_obj = load("res://skripte/gelaende.gd").new()
 	gelaende_obj.daten(umgebung)
 	gelaende_obj.material_bauen(umgebung)
+	await _fortschritt(0.15)
 	_umgebung_bauen()
 	szene_obj = load("res://skripte/szene.gd").new()
 	szene_obj.laden(self, Vector3(-6400, 0, -6400))
+	await _fortschritt(0.4)
 	modern_obj = load("res://skripte/modern.gd").new()
 	modern_obj.bauen(self, umgebung, _h, gelaende_obj)
 	_einstellungen_laden()
 	if "dachaus" in OS.get_cmdline_user_args():
 		daecher_aus = true
+	await _fortschritt(0.55)
 	# Gelände, Gras, Gebäude und Kleinteile: Chunk-Manager (nur Chunks um den Helden sind geladen)
 	welt_mgr = load("res://skripte/welt.gd").new()
 	add_child(welt_mgr)
@@ -343,9 +361,14 @@ func _ready() -> void:
 		if not Spielzustand.held.is_empty():
 			var hp: Vector2 = Spielzustand.held.get("pos", Vector2(48, 38))
 			held["wurzel"].position = Vector3(hp.x, gelaende_obj.steh_hoehe(hp.x, hp.y), hp.y)
+	await _fortschritt(0.7)
 	var t_welt := Time.get_ticks_msec()
 	welt_mgr.aktualisieren(held["wurzel"].position if online else Vector3(48.0, 0.0, 38.0), true)   # Start: die Chunks um die Waldmark gleich laden
 	welt_ladezeit_ms = Time.get_ticks_msec() - t_welt
+	await _fortschritt(1.0)
+	if lade_schicht != null:
+		lade_schicht.queue_free()
+	bereit = true
 	_kamera_bauen()
 	_oberflaeche_bauen()
 	var n0 := 50
@@ -771,6 +794,20 @@ func _kamera_setzen() -> void:
 	kamera.position = Vector3(0, 0, dist)
 
 func _ziel_setzen(pos: Vector2) -> void:
+	if online and figuren_verwalter != null:
+		# Tipp auf einen Gegner = angreifen (nächster Gegner im Bild, höchstens 70 Bildpunkte entfernt)
+		var bester := ""
+		var bd := 70.0
+		for n in figuren_verwalter.knoten:
+			if String(n).begins_with("Gegner_"):
+				var w3: Node3D = figuren_verwalter.knoten[n]["fg"]["wurzel"]
+				var sp := kamera.unproject_position(w3.position + Vector3(0, 1.0, 0))
+				if sp.distance_to(pos) < bd:
+					bd = sp.distance_to(pos)
+					bester = String(n)
+		if bester != "":
+			Netz.angreifen(int(bester.substr(7)))
+			return
 	var o := kamera.project_ray_origin(pos)
 	var n := kamera.project_ray_normal(pos)
 	if absf(n.y) < 0.0001:
@@ -800,6 +837,8 @@ func _ziel_setzen(pos: Vector2) -> void:
 	marker.visible = true
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if not bereit:
+		return
 	var jetzt := Time.get_ticks_msec() / 1000.0
 	if ev is InputEventScreenTouch:
 		if ev.pressed:
@@ -1008,6 +1047,8 @@ func _einstellungen_speichern() -> void:
 	cf.save("user://einstellungen.cfg")
 
 func _process(dt: float) -> void:
+	if not bereit:
+		return
 	_mess += 1
 	if _mess == 40 and "messen" in OS.get_cmdline_user_args():
 		print("MESSUNG dc=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " tri=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))

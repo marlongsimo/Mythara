@@ -6,6 +6,7 @@ signal verbindung_geaendert(neu: String)
 signal konto_geaendert()
 signal held_geaendert()
 signal helden_geaendert()
+signal ladefortschritt_geaendert(wert: float)
 signal spieler_geaendert(id)
 signal spieler_entfernt(id)
 signal gegner_geaendert(id)
@@ -30,6 +31,11 @@ var konto = null:
 ## Eigene Figur: {id, name, pos: Vector2, blick: float, lp, lp_max, ep, ep_von, ep_bis, level, aussehen: Dictionary, anim: String}
 ## (ep_von/ep_bis: Erfahrung am Anfang und am Ende der aktuellen Stufe, für die EP-Leiste)
 var held: Dictionary = {}
+## Fortschritt des Ladebildschirms 0..1 (setzt der Lead beim Aufbau der Welt; HUD zeigt den Balken)
+var ladefortschritt := 0.0:
+	set(v):
+		ladefortschritt = v
+		ladefortschritt_geaendert.emit(v)
 ## Helden des Kontos für die Figurenwahl: Array von {id, name, klasse, level}
 var helden: Array = []
 ## id -> {name, pos: Vector2, blick, aussehen, anim, lp}
