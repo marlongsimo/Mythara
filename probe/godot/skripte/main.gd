@@ -406,6 +406,8 @@ func _ready() -> void:
 		bruecke.starten(self, darsteller_obj)
 		if "dtest" in OS.get_cmdline_user_args():
 			darsteller_obj.selbsttest()
+		if "dstress" in OS.get_cmdline_user_args():
+			darsteller_obj.belastungstest()
 	if online:
 		figuren_verwalter = load("res://figuren/figuren.gd").new()
 		add_child(figuren_verwalter)

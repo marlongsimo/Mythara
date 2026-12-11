@@ -42,16 +42,16 @@ func _eine(m: Dictionary) -> void:
 		"stimmung": pass   # Oberwelt/Untergrund: noch nicht umgesetzt (Untergrund fehlt in den Weltdaten)
 		"dach": Einstellungen.daecher_aus = bool(m.get("an", false))
 		"ausbau": pass
-		"fig": _fig(m)
-		"fs": _fs(m)
-		"fb": _fb(m)
-		"fz": _fz(m)
+		"fig": _fig_ein(m)
+		"fs": _fs_ein(m)
+		"fb": _fb_ein(m)
+		"fz": _fz_ein(m)
 		"fa": _fa(m)
-		"fsicht": _fsicht(m)
-		"fweg": _fweg(String(m.get("id", "")))
-		"st": _st(m)
+		"fsicht": _fsicht_ein(m)
+		"fweg": _fweg_ein(String(m.get("id", "")))
+		"st": _st_ein(m)
 		"stz": _stz(m)
-		"stweg": _stweg(String(m.get("id", "")))
+		"stweg": _stweg_ein(String(m.get("id", "")))
 		"bd": _bd(m)
 		"bdweg": _bdweg(str(m.get("id", "")))
 		"marke": _marke(m)
@@ -65,9 +65,127 @@ func _mitte(m: Dictionary) -> void:
 	if haupt == null or haupt.kamera == null:
 		return
 	var p := Vector2(float(m.get("x", 0.0)) - 6400.0, float(m.get("y", 0.0)) - 6400.0)
+	mitte_pos = p
 	if figuren.has("ich"):
 		return   # der eigene Held liegt als Figur „ich“ vor; die Kamera folgt ihr
 	haupt.set("darsteller_mitte", p)
+
+# ───────────────────────── Streaming: nur der Umkreis wird gebaut ─────────────────────────
+## Die Seite schickt beim Start ALLE Figuren (~230) und Stellen (~1000). Gebaut wird nur, was nah am Helden liegt (höchstens
+## BUDGET_FIG / BUDGET_ST je Bild); weit Entferntes wartet als Nachricht und wird beim Näherkommen gebaut bzw. wieder abgebaut.
+const NAH_FIG := 60.0
+const WEIT_FIG := 100.0
+const NAH_ST := 55.0
+const WEIT_ST := 90.0
+const BUDGET_FIG := 3
+const BUDGET_ST := 10
+var fig_wartend := {}   # id -> {"m": fig-Nachricht, "pos": Vector2?, "z": String?, "blick": Vector2?}
+var st_wartend := {}    # id -> st-Nachricht
+var mitte_pos := Vector2.ZERO
+
+func _fig_nah(p: Vector2) -> bool:
+	return p.distance_to(mitte_pos) < NAH_FIG
+
+func _fig_ein(m: Dictionary) -> void:
+	var id := String(m.get("id", ""))
+	if figuren.has(id):
+		_fig_bauen(m)   # Aussehen/Ausrüstung kann sich ändern
+		return
+	var alt: Dictionary = fig_wartend.get(id, {})
+	fig_wartend[id] = {"m": m, "pos": alt.get("pos", null), "z": alt.get("z", null), "blick": alt.get("blick", null)}
+	if id == "ich":
+		_aufbauen(id)
+
+func _aufbauen(id: String) -> void:
+	var w: Dictionary = fig_wartend.get(id, {})
+	if w.is_empty():
+		return
+	fig_wartend.erase(id)
+	_fig_bauen(w["m"])
+	if not figuren.has(id):
+		return
+	if w["pos"] != null:
+		var p: Vector2 = w["pos"]
+		_fs({"id": id, "x": p.x + 6400.0, "y": p.y + 6400.0})
+	if w["z"] != null:
+		_fz({"id": id, "z": w["z"]})
+	if w["blick"] != null:
+		var b: Vector2 = w["blick"]
+		_fb({"id": id, "wx": b.x + 6400.0, "wz": b.y + 6400.0})
+
+func _fs_ein(m: Dictionary) -> void:
+	var id := String(m.get("id", ""))
+	if figuren.has(id):
+		_fs(m)
+	elif fig_wartend.has(id):
+		fig_wartend[id]["pos"] = Vector2(float(m.get("x", 0.0)) - 6400.0, float(m.get("y", 0.0)) - 6400.0)
+
+func _fb_ein(m: Dictionary) -> void:
+	var id := String(m.get("id", ""))
+	if figuren.has(id):
+		_fb(m)
+	elif fig_wartend.has(id):
+		fig_wartend[id]["blick"] = Vector2(float(m.get("wx", 0.0)) - 6400.0, float(m.get("wz", 0.0)) - 6400.0)
+
+func _fz_ein(m: Dictionary) -> void:
+	var id := String(m.get("id", ""))
+	if figuren.has(id):
+		_fz(m)
+	elif fig_wartend.has(id):
+		fig_wartend[id]["z"] = String(m.get("z", "ruhe"))
+
+func _fsicht_ein(m: Dictionary) -> void:
+	if figuren.has(String(m.get("id", ""))):
+		_fsicht(m)
+
+func _fweg_ein(id: String) -> void:
+	fig_wartend.erase(id)
+	_fweg(id)
+
+func _st_ein(m: Dictionary) -> void:
+	var id := String(m.get("id", ""))
+	st_wartend[id] = m
+	if stellen.has(id):
+		_stweg(id)
+
+func _stweg_ein(id: String) -> void:
+	st_wartend.erase(id)
+	_stweg(id)
+
+## Je Bild: Wartende im Umkreis bauen (mit Budget), Entfernte abbauen
+func _streamen() -> void:
+	var n := 0
+	for id in fig_wartend.keys():
+		var w: Dictionary = fig_wartend[id]
+		var p = w["pos"]
+		if p != null and _fig_nah(p):
+			_aufbauen(id)
+			n += 1
+			if n >= BUDGET_FIG:
+				break
+	n = 0
+	for id in st_wartend.keys():
+		if stellen.has(id):
+			continue
+		var m: Dictionary = st_wartend[id]
+		var p := Vector2(float(m.get("x", 0.0)) - 6400.0, float(m.get("y", 0.0)) - 6400.0)
+		if p.distance_to(mitte_pos) < NAH_ST:
+			_st_bauen(m)
+			n += 1
+			if n >= BUDGET_ST:
+				break
+	for id in figuren.keys():
+		if id == "ich":
+			continue
+		var f: Dictionary = figuren[id]
+		var w: Node3D = f["fg"]["wurzel"]
+		if Vector2(w.position.x, w.position.z).distance_to(mitte_pos) > WEIT_FIG:
+			fig_wartend[id] = {"m": {"t": "fig", "id": id, "a": f["a"], "h": 1.8}, "pos": f["ziel"], "z": f["zustand"], "blick": null}
+			_fweg(id)
+	for id in stellen.keys():
+		var sn: Node3D = stellen[id]
+		if Vector2(sn.position.x, sn.position.z).distance_to(mitte_pos) > WEIT_ST:
+			_stweg(id)
 
 # ───────────────────────── Figuren ─────────────────────────
 func _art_key(a: Dictionary) -> String:
@@ -87,7 +205,7 @@ func _art_key(a: Dictionary) -> String:
 			return haupt.figuren_verwalter._art_fuer(String(a.get("datei", "")), "bandit_dolch")
 	return "bandit_dolch"
 
-func _fig(m: Dictionary) -> void:
+func _fig_bauen(m: Dictionary) -> void:
 	if haupt == null:
 		return
 	var id := String(m.get("id", ""))
@@ -160,7 +278,7 @@ func _fa(m: Dictionary) -> void:
 		var ziel: Vector2 = f["ziel"]
 		var z0: String = f["zustand"]
 		_fweg(String(m.get("id", "")))
-		_fig(nm)
+		_fig_bauen(nm)
 		if figuren.has(String(m.get("id", ""))):
 			figuren[String(m.get("id", ""))]["ziel"] = ziel
 			figuren[String(m.get("id", ""))]["zustand"] = z0
@@ -186,7 +304,7 @@ func _fa(m: Dictionary) -> void:
 		f["zustand"] = "tot"
 
 # ───────────────────────── Stellen, Beute, Marke, Geschosse ─────────────────────────
-func _st(m: Dictionary) -> void:
+func _st_bauen(m: Dictionary) -> void:
 	var id := String(m.get("id", ""))
 	if stellen.has(id):
 		_stweg(id)
@@ -367,6 +485,10 @@ func _process(dt: float) -> void:
 			var lauf := bewegt or z == "laufen" or z == "rennen"
 			haupt._anim(fg, haupt.figuren_verwalter._ueber(fg, fg["lauf"] if lauf else fg["ruhe"]))
 	_bild_zaehler += 1
+	if figuren.has("ich"):
+		var wi: Node3D = figuren["ich"]["fg"]["wurzel"]
+		mitte_pos = Vector2(wi.position.x, wi.position.z)
+	_streamen()
 	if _bild_zaehler % KAMERA_JEDE == 0 and haupt.kamera != null:
 		an_seite.emit("__darsteller.bild(%s)" % JSON.stringify(_kamera_paket()))
 
@@ -437,3 +559,21 @@ func selbsttest() -> void:
 	an_seite.connect(func(js: String): if js.begins_with("__darsteller.bild") and _bild_zaehler % 60 == 0: print("DARSTELLER ", js.substr(0, 150)))
 	await get_tree().create_timer(1.0).timeout
 	print("DARSTELLER Figuren ", figuren.size(), " ", figuren.keys(), " Treffer ", JSON.stringify(treffer(get_viewport().get_visible_rect().size / 2.0)))
+
+## Belastungstest (Argument `dstress`): die Seite schickt beim Start alles auf einmal – es darf nur der Umkreis gebaut werden
+func belastungstest() -> void:
+	var liste: Array = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	liste.append({"t": "fig", "id": "ich", "a": {"art": "held", "ich": true, "aussehen": {"g": "mann"}, "waffe": "schwert", "teile": []}, "h": 1.8})
+	liste.append({"t": "fs", "id": "ich", "x": 6450.0, "y": 6436.0})
+	for i in 230:
+		liste.append({"t": "fig", "id": "gegner:%d" % i, "a": {"art": "gegner", "typ": "wolf"}, "h": 1.0})
+		liste.append({"t": "fs", "id": "gegner:%d" % i, "x": 6400.0 + rng.randf_range(0, 250), "y": 6400.0 + rng.randf_range(0, 150)})
+	for i in 994:
+		liste.append({"t": "st", "id": "eiche_%d" % i, "m": "holz:eiche", "x": 6400.0 + rng.randf_range(0, 250), "y": 6400.0 + rng.randf_range(0, 150)})
+	var t0 := Time.get_ticks_msec()
+	nimm(liste)
+	print("DSTRESS Nachrichten ", liste.size(), " in ", Time.get_ticks_msec() - t0, " ms angenommen; wartend Fig ", fig_wartend.size(), " St ", st_wartend.size())
+	await get_tree().create_timer(3.0).timeout
+	print("DSTRESS nach 3 s: gebaut Fig ", figuren.size(), " St ", stellen.size(), " | wartend Fig ", fig_wartend.size(), " St ", st_wartend.size() - stellen.size())
