@@ -8,6 +8,8 @@ var knoten := {}     # "Spieler_<id>" usw. -> {"fg": Figur-Dictionary, "alt": Ve
 var held_alt := Vector2.ZERO
 
 func starten(h) -> void:
+	if Spielzustand.npcs.is_empty():
+		Netz._npcs_setzen()   # feste NPCs auch dann, wenn „hallo“ des Servers noch nicht da war
 	haupt = h
 	name = "Figuren"
 	Spielzustand.spieler_entfernt.connect(func(id): _weg("Spieler_%s" % str(id)))
