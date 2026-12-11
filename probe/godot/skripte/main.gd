@@ -881,7 +881,13 @@ func _oberflaeche_bauen() -> void:
 		unten.add_child(modern_obj.vignette)
 	var cl := CanvasLayer.new()
 	cl.layer = 1
+	cl.visible = Einstellungen.debug_hud   # Debug-Oberfläche (FPS, Chunks …): im Prüf-Build aus
 	add_child(cl)
+	if Spielzustand.verbindung == "im_spiel":
+		var hl := CanvasLayer.new()   # die eigentliche Oberfläche (hud/): liest nur Spielzustand
+		hl.layer = 2
+		add_child(hl)
+		hl.add_child(load("res://hud/hud.tscn").instantiate())
 	var wurzel := Control.new()
 	wurzel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	wurzel.mouse_filter = Control.MOUSE_FILTER_IGNORE

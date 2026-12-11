@@ -60,7 +60,11 @@ Regeln:
 2. Signale werden nur von `Spielzustand` ausgelöst. Wer lauscht: HUD und Welt. Neue Signale nur nach Absprache mit dem Lead.
 3. Netz-Nachrichten werden im Netz-Thread/Takt zu Zustandsänderungen; die Welt interpoliert (Figuren laufen zwischen zwei Ständen weich).
 
-## 3. Szenenbaum (`main.tscn`)
+## 3. Szenenbaum (`start.tscn` → `main.tscn`)
+
+Start (`start.tscn`, `start.gd`, Lead): zeigt `hud/anmeldung.tscn`; bei `verbindung=="angemeldet"` → `hud/figurenwahl.tscn`; bei `"im_spiel"` wechselt es zu `main.tscn` (Welt + `hud/hud.tscn` in einem CanvasLayer); bei `"getrennt"` zurück zur Anmeldung. Startargument `offline` (oder Knopf „Offline-Test (Debug)“, nur mit `Einstellungen.debug_hud`) startet die Welt ohne Server. Weitere Felder in `Spielzustand`: `helden` (Figurenwahl) mit Signal `helden_geaendert`, `held.ep_von/ep_bis`; Kampfereignis `{ziel_id, art: schaden|heilung|verfehlt|kritisch, wert}`; Meldungen mit `art=="fehler"` zeigt die Anmeldung als Text. Figuren-Knoten heißen `Held`, `Gegner_<id>`, `Spieler_<id>`, `Npc_<id>` (Überkopf-Anzeige sucht sie so).
+
+### Szenenbaum von `main.tscn`
 
 ```
 Main (Node, main.gd – nur Start, Verdrahtung, Kamera-Wahl)
