@@ -21,7 +21,7 @@ func _ready() -> void:
 	Spielzustand.kampf_ereignis.connect(_ereignis)
 
 ## Hitsplat wie live (kampf3d.ts splat, index.html .ez-splat): Zackenfleck 34 px, ROT (#b0121a) mit dem Schaden, BLAU (#2f5fc4) mit 0
-## (verfehlt/geblockt), schwarzer Rand, weiße Zahl (Inter 800, 15 px, schwarzer Schatten). Bleibt ~1,1 s an der Figur (Höhe 0,62 der Figur),
+## (verfehlt/geblockt), schwarzer Rand, weiße Zahl (Inter 800, 15 px, schwarzer Schatten). Bleibt ~1,1 s an der Figur (über der Lebensleiste, Wunsch des Nutzers; live: Höhe 0,62),
 ## kein Aufsteigen; die letzten 25 % blenden aus; mehrere zugleich leicht versetzt ([0,−0,35,0,35] m seitlich, [0,0,3,0,3] m hoch).
 const SPLAT_PUNKTE := [[32,3],[38,15],[50,8],[47,22],[61,24],[50,33],[60,44],[46,44],[48,58],[36,50],[28,61],[25,48],[11,55],[16,41],[3,36],[15,29],[6,17],[20,18],[19,5]]
 const SPLAT_DAUER := 1.1
@@ -102,7 +102,7 @@ func _draw() -> void:
 		var sl: int = z["slot"]
 		var dx: float = [0.0, -0.35, 0.35][sl]
 		var dy: float = [0.0, 0.3, 0.3][sl]
-		var w := f.global_position + Vector3(dx, 1.1 + dy, 0)   # Figurhöhe*0,62 ≈ 1,1 m
+		var w := f.global_position + Vector3(dx, HOEHE + 0.75 + dy, 0)   # Wunsch des Nutzers: über der Lebensleiste (live: 0,62 der Figurhöhe)
 		if kam.is_position_behind(w) or kam.global_position.distance_to(w) > MAX_ENTFERNUNG:
 			continue
 		var p: Vector2 = get_global_transform().affine_inverse() * kam.unproject_position(w)
