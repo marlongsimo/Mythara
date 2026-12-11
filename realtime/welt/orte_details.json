@@ -97,15 +97,15 @@
   {
    "id": "ort_d_waldmark_6",
    "objekt": "k_kiste",
-   "x": 6460.1,
-   "y": 6420.8,
+   "x": 6459.1,
+   "y": 6418.8,
    "spiegeln": true
   },
   {
    "id": "ort_d_waldmark_7",
    "objekt": "k_faesser",
-   "x": 6460.1,
-   "y": 6417,
+   "x": 6461.1,
+   "y": 6419,
    "spiegeln": true
   },
   {
@@ -118,8 +118,8 @@
   {
    "id": "ort_d_waldmark_9",
    "objekt": "dorf_holzstapel_01",
-   "x": 6433.9,
-   "y": 6425.8,
+   "x": 6432.9,
+   "y": 6418.8,
    "spiegeln": true
   },
   {
@@ -131,15 +131,15 @@
   {
    "id": "ort_d_waldmark_11",
    "objekt": "k_faesser",
-   "x": 6463.1,
-   "y": 6426.8,
+   "x": 6470.1,
+   "y": 6427.8,
    "spiegeln": true
   },
   {
    "id": "ort_d_waldmark_12",
    "objekt": "dorf_holzstapel_01",
-   "x": 6463.1,
-   "y": 6425
+   "x": 6470.1,
+   "y": 6426
   },
   {
    "id": "ort_d_waldmark_13",
@@ -183,8 +183,8 @@
   {
    "id": "ort_d_waldmark_19",
    "objekt": "k_kiste",
-   "x": 6459.9,
-   "y": 6449.8,
+   "x": 6444.9,
+   "y": 6448.8,
    "spiegeln": true
   },
   {
@@ -395,7 +395,7 @@
    "id": "ort_d_weidenhain_52",
    "objekt": "k_kiste",
    "x": 6510.9,
-   "y": 6698,
+   "y": 6697,
    "spiegeln": true
   },
   {
@@ -427,13 +427,13 @@
    "id": "ort_d_weidenhain_57",
    "objekt": "k_kiste",
    "x": 6494.1,
-   "y": 6719.8
+   "y": 6718.8
   },
   {
    "id": "ort_d_weidenhain_58",
    "objekt": "dorf_holzstapel_01",
    "x": 6494.1,
-   "y": 6718,
+   "y": 6717,
    "spiegeln": true
   },
   {

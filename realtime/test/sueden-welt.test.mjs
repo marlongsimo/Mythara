@@ -69,7 +69,7 @@ async function herstellen(s, x, y, rezept, menge = 1) { if (x !== null) await st
   await (s.handwerk.find((m) => m.tat === "stop") || warte(s, (m) => m.t === "handwerk" && m.tat === "stop", 90000)); await schlaf(300); return "ok"; }
 const S5 = QUESTS.find((q) => q.id === "lehmfurt_die_furt"), S9 = QUESTS.find((q) => q.id === "kueste_die_suedstrasse"); /* Othmars Briefe: seit der Questprüfung in G1 */
 const S4 = QUESTS.find((q) => q.id === "erlengrund_klemmende_saege"), S6 = QUESTS.find((q) => q.id === "heckenhof_saat_und_kraehen") /* Questumbau 09.12.: „Schafe zählen“ ist Teil von „Der Heckenhof“ */;
-const AMBOSS = [6470.4, 6427.6];
+const AMBOSS = [6477.4, 6426.6];
 const RINGEL = [[6410.5, 6914.5, "sueden_ringelblume_1"], [6416.5, 6914.5, "sueden_ringelblume_2"], [6422.5, 6914.5, "sueden_ringelblume_3"]];
 const fig = (Q, id) => Q.figuren.find((x) => x.id === id), obj = (Q, id) => Q.objekte.find((o) => o.id === id);
 const zu = async (s, F) => stelle(s, F.x + 1, F.y);
@@ -141,7 +141,7 @@ try {
     check(stand(ute, M).phase === "laeuft" && anzahl(ute, "leeres_flaeschchen") >= 1, "Ute nimmt Miras Rezeptbuch an und bekommt ein leeres Fläschchen");
     let i = 0; const t0 = Date.now(); while (anzahl(ute, "wegerich") < 5 && Date.now() - t0 < 90000) { const [x, y, id] = WEG[i++ % 3]; await sammeln(ute, "kraut", id, x, y, "wegerich", Math.min(5, anzahl(ute, "wegerich") + 1), 15000); }
     check(QB.erledigt(M, ute.b[M.id], "wegerich"), `Fünf Wegerich mit der Hand (${anzahl(ute, "wegerich")})`);
-    const r = await herstellen(ute, 6420.9 - 1.2, 6438.6, "brauen_kleiner_heiltrank");
+    const r = await herstellen(ute, 6455.9 - 1.2, 6447.5, "brauen_kleiner_heiltrank");
     check(r === "ok" && QB.erledigt(M, ute.b[M.id], "trank"), `Kleiner Heiltrank am Kessel im Kräuterhaus (${r})`);
     await zu(ute, fig(M, "hedda")); await rede(ute, "hedda"); await sag(ute, "hedda", "kraut_blau"); await schlaf(300);
     check(QB.erledigt(M, ute.b[M.id], "hedda") && anzahl(ute, "rezeptheft") === 1, "Hedda prüft und gibt das Rezeptheft heraus");

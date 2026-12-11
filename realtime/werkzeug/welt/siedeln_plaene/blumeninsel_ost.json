@@ -1,0 +1,176 @@
+{
+ "hinweis": "Blumeninsel, Osthälfte (Julian 11.12.): Landstraße von Steinhag hoch zur Nordostküste, unterwegs ein Dorf und zwei Gehöfte, an der Küste ein größeres Dorf mit Hafen. Namen vorläufig.",
+ "strassen": [
+  {
+   "zeichen": "k",
+   "punkte": [
+    [
+     7084,
+     5900
+    ],
+    [
+     7090,
+     5900
+    ],
+    [
+     7090,
+     5834
+    ],
+    [
+     7480,
+     5834
+    ],
+    [
+     7480,
+     5650
+    ],
+    [
+     7735,
+     5650
+    ],
+    [
+     7735,
+     5603
+    ]
+   ]
+  },
+  {
+   "zeichen": "k",
+   "punkte": [
+    [
+     7754,
+     5584
+    ],
+    [
+     7767,
+     5584
+    ]
+   ]
+  }
+ ],
+ "doerfer": [
+  {
+   "name": "Bienenau",
+   "id": "bienenau",
+   "x": 7452,
+   "y": 5812,
+   "reihen": [
+    [
+     "blume_kate_01",
+     "blume_haus_05",
+     "blume_langhaus_01"
+    ],
+    [
+     "blume_villa_02",
+     "blume_kate_02",
+     "blume_haus_06"
+    ],
+    [
+     "blume_huette_01",
+     "blume_scheune_01",
+     "blume_villa_03"
+    ]
+   ],
+   "extras": [],
+   "gassen": [
+    [
+     7435,
+     5824,
+     7436,
+     5834
+    ],
+    [
+     7468,
+     5814,
+     7480,
+     5815
+    ]
+   ]
+  },
+  {
+   "name": "Blütenhafen",
+   "id": "bluetenhafen",
+   "x": 7735,
+   "y": 5586,
+   "reihen": [
+    [
+     "blume_haus_05",
+     "blume_villa_02",
+     "blume_kapelle_01",
+     "blume_haus_06"
+    ],
+    [
+     "blume_taverne_01",
+     "blume_villa_03",
+     "blume_baeckerei_01"
+    ],
+    [
+     "blume_kate_01",
+     "blume_haus_05",
+     "blume_schmiede_01",
+     "blume_villa_02"
+    ],
+    [
+     "blume_fischer_01",
+     "blume_langhaus_01",
+     "blume_kraeuterhaus_01",
+     "blume_fischer_01"
+    ]
+   ],
+   "extras": [
+    {
+     "id": "bluetenhafen_steg",
+     "objekt": "dorf_bruecke_01",
+     "dx": 37,
+     "dy": -1
+    },
+    {
+     "id": "bluetenhafen_boot",
+     "objekt": "kueste_ruderboot",
+     "dx": 41,
+     "dy": 3
+    }
+   ]
+  }
+ ],
+ "hoefe": [
+  {
+   "name": "Kleehof",
+   "id": "kleehof",
+   "x": 7320,
+   "y": 5826,
+   "bauten": [
+    "blume_haus_05",
+    "blume_scheune_01",
+    "blume_schuppen_01"
+   ],
+   "gassen": [
+    [
+     7330,
+     5826,
+     7331,
+     5834
+    ]
+   ]
+  },
+  {
+   "name": "Lindenhof",
+   "id": "lindenhof",
+   "x": 7490,
+   "y": 5742,
+   "bauten": [
+    "blume_haus_06",
+    "blume_scheune_01",
+    "blume_schuppen_01"
+   ],
+   "gassen": [
+    [
+     7482,
+     5742,
+     7490,
+     5743
+    ]
+   ]
+  }
+ ]
+}

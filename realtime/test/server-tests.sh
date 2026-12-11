@@ -146,6 +146,7 @@ TESTS=(
   gruender
   reise-pause
   aussehen
+  reihe-drehung
   schmuck
   lagerschein
   splitternetz

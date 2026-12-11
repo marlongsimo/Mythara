@@ -1,2 +1,20 @@
 [
+ {"id":"firnrast_11","objekt":"kahl_haus_03","x":348.5,"y":265},
+ {"id":"firnrast_12","objekt":"kahl_kapelle_01","x":358.0,"y":265},
+ {"id":"firnrast_13","objekt":"kahl_kate_01","x":367.0,"y":265},
+ {"id":"firnrast_21","objekt":"kahl_langhaus_01","x":348.5,"y":274},
+ {"id":"firnrast_22","objekt":"kahl_haus_05","x":357.5,"y":274},
+ {"id":"firnrast_23","objekt":"kahl_huette_01","x":365.0,"y":274},
+ {"id":"firnrast_31","objekt":"kahl_kate_02","x":347.0,"y":283},
+ {"id":"firnrast_32","objekt":"kahl_haus_06","x":356.5,"y":283},
+ {"id":"firnrast_33","objekt":"kahl_schuppen_01","x":363.5,"y":283},
+ {"id":"westgrat_11","objekt":"kahl_haus_02","x":72.0,"y":409},
+ {"id":"westgrat_12","objekt":"kahl_baeckerei_01","x":79.5,"y":409},
+ {"id":"westgrat_13","objekt":"kahl_kate_02","x":89.0,"y":409},
+ {"id":"westgrat_21","objekt":"kahl_kraeuterhaus_01","x":72.0,"y":418},
+ {"id":"westgrat_22","objekt":"kahl_haus_03","x":82.5,"y":418},
+ {"id":"westgrat_23","objekt":"kahl_huette_01","x":92.0,"y":418},
+ {"id":"westgrat_31","objekt":"kahl_kate_01","x":72.0,"y":427},
+ {"id":"westgrat_32","objekt":"kahl_scheune_01","x":80.0,"y":427},
+ {"id":"westgrat_33","objekt":"kahl_haus_06","x":88.5,"y":427}
 ]

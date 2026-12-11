@@ -24,10 +24,10 @@ export const NPC3D: Record<string, string> = { wache: "stadtwache3d" };
 type Feld = { x: number; z: number };
 /** Wer wo umherläuft: drinnen = Felder im Haus (x0..x1, z0..x1 einschließlich), draussen = Felder vor der Tür */
 export const WANDERER: { chunk: string; datei: string; drinnen: [number, number, number, number]; draussen: [number, number, number, number] | null }[] = [
-  /* Nia in ihrem Salon an der Nordostecke des Marktplatzes der Waldmark (waldmark_salon_01, Tür nach Süden bei 6458/6428) */
-  { chunk: "201_200", datei: "npc.nia", drinnen: [6457, 6425, 6460, 6427], draussen: [6456, 6429, 6461, 6430] },
-  /* der Bürgermeister im Erdgeschoss des Rathauses an der Westseite des Marktplatzes (waldmark_rathaus_01, Tür nach Süden bei 6438–6439/6427); bleibt drinnen */
-  { chunk: "201_200", datei: "npc.buergermeister_waldmark", drinnen: [6435, 6421, 6442, 6426], draussen: null },
+  /* Nia in ihrem Salon an der Nordostecke des Marktplatzes der Waldmark (waldmark_salon_holz_01, Tür nach Süden bei 6465/6428; Stand Waldmark-Ordnung 12/2026) */
+  { chunk: "201_200", datei: "npc.nia", drinnen: [6465, 6426, 6467, 6427], draussen: [6463, 6429, 6468, 6430] },
+  /* der Bürgermeister im Erdgeschoss des Rathauses an der Westseite des Marktplatzes (waldmark_rathaus_holz_01, Tür nach Süden bei 6437–6439/6419); bleibt drinnen */
+  { chunk: "201_200", datei: "npc.buergermeister_waldmark", drinnen: [6435, 6414, 6441, 6418], draussen: null },
   /* vier Leute schlendern über den gepflasterten Marktplatz der Waldmark (um den Brunnen) */
   ...(["npc.marktfrau", "npc.alter_bauer", "npc.junger_knecht", "npc.fischer"] as const) /* die Kräuterfrau steht jetzt am Tränkestand (shared/laeden.ts) */.map((datei, i) => ({ chunk: i < 2 ? "201_200" : "201_201", datei, drinnen: [6442, 6428, 6455, 6437] as [number, number, number, number], draussen: null })),
 ];

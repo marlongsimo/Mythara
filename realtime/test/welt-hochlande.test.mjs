@@ -47,10 +47,10 @@ console.log("\nHochlande füllen");
 
 console.log("\nSteinhag");
 const [SX, SY] = HO.orte.steinhag, imOrt = (o) => inMauer(o) || Math.hypot(o.x - SX, o.y - SY) < 60;
-const hat = (re) => OBJ.some((o) => imOrt(o) && re.test(o.objekt)), HAUS = /haus|taverne|schmiede|kapelle|scheune|schuppen|kornspeicher|muehle|baeckerei|fachwerk|kate|bergfried|bank_01|huette|fischer|heldenhalle|turm/;
+const hat = (re) => OBJ.some((o) => imOrt(o) && re.test(o.objekt)), HAUS = /haus|taverne|schmiede|kapelle|scheune|schuppen|kornspeicher|muehle|baeckerei|fachwerk|kate|bergfried|bank_01|huette|fischer|heldenhalle|turm|villa|landsitz/;   /* villa, landsitz: Blumeninsel-Fassungen der Stadthäuser */
 const gebaeude = OBJ.filter((o) => imOrt(o) && HAUS.test(o.objekt)).length, ha = lies("beleben_orte.json").orte.haferstedt;
 const haferstedt = lies("festland/plan_beleben.json").objekte.filter((o) => Math.hypot(o.x - ha[0], o.y - ha[1]) < 60 && HAUS.test(o.objekt)).length;
-check(hat(/waldmark_bank/) && hat(/marktstand/) && hat(/dorf_schmiede/) && hat(/hand_werkbank/) && hat(/dorf_taverne/) && hat(/moor_menhir_02|^splitterstein$/) && hat(/wz_bindestein/) && hat(/graufurt_bergfried/), "Bank, Markt, Schmiede, Werkbank, Taverne, Wegstein, Bindestein, Hof der Bergvögte");
+check(hat(/waldmark_bank|blume_bank/) && hat(/marktstand/) && hat(/dorf_schmiede|blume_schmiede/) && hat(/hand_werkbank/) && hat(/dorf_taverne|blume_taverne/) && hat(/moor_menhir_02|^splitterstein$/) && hat(/wz_bindestein/) && hat(/graufurt_bergfried/), "Bank, Markt, Schmiede, Werkbank, Taverne, Wegstein, Bindestein, Hof der Bergvögte");
 check(gebaeude > haferstedt && gebaeude >= 80 && gebaeude <= 130, `Hauptstadt (#167): ${gebaeude} Gebäude in den Mauern (Haferstedt ${haferstedt}), Viertel ${JSON.stringify(HO.hauptstadt.viertel)}`);
 { const tore = ["steinhag_tor_west", "steinhag_tor_ost", "steinhag_tor_nordwest"], hat = (id) => OBJ.some((o) => o.id === id);
   check(tore.every(hat) && OBJ.filter((o) => /^steinhag_mauer_/.test(o.id)).length > 150 && tore.every((id) => greifbar(IA.get(id).x, IA.get(id).y)), "Ringmauer mit Ecktürmen und drei Toren (West: Furt, Nordwest: Pass, Ost: Erzberg und Alm), alle Tore zu Fuß erreichbar");

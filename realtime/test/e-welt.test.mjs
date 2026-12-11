@@ -41,7 +41,7 @@ try {
   console.log("E2 „Die Glocke“");
   check(await sprich(ida, E2, "gunhild", "annehmen") && stand(ida, E2).phase === "laeuft", "Gunhild: angenommen");
   check(await sprich(ida, E2, "merit", "rezept_fragen") && erl(ida, E2, "rezept"), "Merit kennt das Rezept der Glockenbronze");
-  { const r = await herstellen(ida, 6467.4 + 1.2, 6427.8, "glockenbronze", 4); check(r === "ok" && anzahl(ida, "barren_glockenbronze") === 4 && erl(ida, E2, "bronze"), `Vier Barren Glockenbronze an der Esse (${r})`); }
+  { const r = await herstellen(ida, 6474.4 + 1.2, 6426.8, "glockenbronze", 4); check(r === "ok" && anzahl(ida, "barren_glockenbronze") === 4 && erl(ida, E2, "bronze"), `Vier Barren Glockenbronze an der Esse (${r})`); }
   { const r = await herstellen(ida, 6684.5 + 1.2, 5783.5, "glocke"); check(r === "ok" && anzahl(ida, "glocke_neu") === 1 && erl(ida, E2, "form"), `Die Glocke am Herd der Abteiküche gegossen (${r})`); }
   { const r = await herstellen(ida, null, null, "kloeppel"); check(r === "ok" && anzahl(ida, "kloeppel") === 1 && erl(ida, E2, "kloeppel"), `Den Klöppel aus Kernbaum geschnitzt (${r})`); }
   await objekt(ida, E2, "e2_turm"); check(erl(ida, E2, "aufhaengen") && anzahl(ida, "glocke_neu") === 0, "Die Glocke hängt im Glockenstuhl");

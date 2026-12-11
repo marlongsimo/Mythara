@@ -22,7 +22,7 @@ try {
   check(await sprich(k, D1, "kord", "annehmen") && stand(k, D1).phase === "laeuft", "Kai nimmt D1 an");
   check(await sprich(k, D1, "merit", "wappen") && erl(k, D1, "merit"), "Merit sieht den Wappenabrieb – Erlaubnis");
   check(await sammeln(k, "berg", "splitterfels_am_lammerhang_splittereisen_1", 6337.5, 7087.5, "erz_splittereisen", 6, 150000) && erl(k, D1, "erz"), `Sechs Splittereisenerz (${anzahl(k, "erz_splittereisen")})`);
-  { let r = ""; for (let i = 0; i < 12 && anzahl(k, "kettenglied") < 8; i++) r = await herstellen(k, 6470.4 - 1.2, 6427.6, "kettenglied", 8 - anzahl(k, "kettenglied")); check(r === "ok" && anzahl(k, "kettenglied") === 8 && erl(k, D1, "glieder"), `Acht Kettenglieder am Amboss (${r}, ${anzahl(k, "kettenglied")})`); }
+  { let r = ""; for (let i = 0; i < 12 && anzahl(k, "kettenglied") < 8; i++) r = await herstellen(k, 6477.4 - 1.2, 6426.6, "kettenglied", 8 - anzahl(k, "kettenglied")); check(r === "ok" && anzahl(k, "kettenglied") === 8 && erl(k, D1, "glieder"), `Acht Kettenglieder am Amboss (${r}, ${anzahl(k, "kettenglied")})`); }
   check(await sprich(k, D1, "ulf", "tannen") && anzahl(k, "meilerpech") === 1 && erl(k, D1, "pech"), "Köhler Ulf brennt Meilerpech gegen drei Tannenstämme");
   check(await sprich(k, D1, "schmiedin", "schloss_nehmen") && anzahl(k, "kettenschloss") === 1 && erl(k, D1, "schloss"), "Die Schmiedin gibt das Kettenschloss");
   await objekt(k, D1, "d1_winde"); check(erl(k, D1, "winde") && anzahl(k, "kettenglied") === 0, "Die Kette hängt an der Winde");

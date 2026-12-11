@@ -43,7 +43,7 @@ SUED = json.load(open(os.path.join(W, 'sueden_orte.json'), encoding='utf8'))
 for k, (x, y) in SUED['orte'].items():
     if not k.startswith(('lager_', 'steinbruch', 'waldsenke')): ausnahmen.append({'x': x, 'y': y, 'r': 16, 'grund': f'Ort {k} (Süden)'})
 # Graufurt: die Stadt in den Mauern (die Region ist größer: Furtklamm, Ostufer des Flusses)
-ausnahmen = [a for a in ausnahmen if a['grund'] != 'Stadt Graufurt'] + [{'x': 6689, 'y': 6515, 'r': 48, 'grund': 'Stadt Graufurt (Mauerring, Hafen)'}]
+ausnahmen = [a for a in ausnahmen if a['grund'] != 'Stadt Graufurt'] + [{'x': 6689, 'y': 6515, 'r': 48, 'grund': 'Stadt Graufurt (Mauerring, Hafen)'}, {'x': 6754, 'y': 6512, 'r': 24, 'grund': 'Stadt Graufurt Ostufer (Holzviertel)'}]
 for n, r in regionen.items():
     for i in r['spiel'].get('interaktionen', []): ausnahmen.append({'x': r['x0'] + X0 + i['x'], 'y': r['y0'] + Y0 + i['y'], 'r': 6, 'grund': f"Questort/Lesestelle {i['id']}"})
 for s in json.load(open(os.path.join(W, 'bedienstellen.json'), encoding='utf8'))['stationen']: ausnahmen.append({'x': s['x'], 'y': s['y'], 'r': 8, 'grund': f"Bedienstelle {s['id']}"})

@@ -12,7 +12,7 @@
  {"id":"feuerkorb_11","objekt":"moor_feuerkorb_01","x":25.5,"y":15.5},
  {"id":"feuerkorb_12","objekt":"moor_feuerkorb_01","x":12.5,"y":24.5},
  {"id":"feuerkorb_13","objekt":"moor_feuerkorb_01","x":19.5,"y":24.5},
- {"id":"truhe_14","objekt":"hoehle_truhe_01","x":23.6,"y":12.6},
- {"id":"faesser_15","objekt":"k_faesser","x":8.6,"y":12.4},
- {"id":"tisch_16","objekt":"hoehle_tisch_01","x":24,"y":19}
+ {"id":"truhe_14","objekt":"hoehle_truhe_01","x":23.5,"y":12.75},
+ {"id":"faesser_15","objekt":"k_faesser","x":8.5,"y":12.8},
+ {"id":"tisch_16","objekt":"hoehle_tisch_01","x":24,"y":18.8}
 ]
