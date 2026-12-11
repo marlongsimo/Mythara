@@ -17,3 +17,4 @@ static func fuellen(wurzel: Node, art: String) -> void:
 ## Vorbereitung „leer“ (Godot-HUD-Fenster): kein Gegenstand im Rucksack und nichts angelegt, wie das Film-Konto der Referenz
 static func leeren(wurzel: Node) -> void:
 	wurzel.get_node("/root/Spielzustand").inventar_setzen({"plaetze": [], "ausgeruestet": {}})
+	wurzel.get_node("/root/Spielzustand").konto = {"id": "k1", "email": "marlongismo1@riftmere.test", "name": "marlongismo1"}

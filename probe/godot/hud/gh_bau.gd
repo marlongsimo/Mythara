@@ -50,6 +50,17 @@ static func cinzel_fett(staerke := 0.5) -> Font:
 		_schriften[k] = v
 	return _schriften[k]
 
+## Cinzel mit Buchstabenabstand (letter-spacing) in Bildpunkten, optional fetter (embolden)
+static func cinzel_abstand(px: int, fett := 0.0) -> Font:
+	var k := "ca%d_%s" % [px, fett]
+	if not _schriften.has(k):
+		var v := FontVariation.new()
+		v.base_font = cinzel()
+		v.spacing_glyph = px
+		v.variation_embolden = fett
+		_schriften[k] = v
+	return _schriften[k]
+
 static func inter() -> Font:
 	return load("res://hud/schrift/inter-latin-400-normal.woff2")
 
@@ -183,18 +194,31 @@ static func feld_box(r := 7.0) -> StyleBoxFlat:
 	return s
 
 ## Verlauf wie radial-gradient(#241b10, #120d08): von der Mitte zur fernsten Ecke
-static var _radial: GradientTexture2D
-static func radial_tex(innen := Color("241b10"), aussen := Color("120d08")) -> GradientTexture2D:
-	var g := Gradient.new()
-	g.set_color(0, innen)
-	g.set_color(1, aussen)
-	var t := GradientTexture2D.new()
-	t.gradient = g
-	t.fill = GradientTexture2D.FILL_RADIAL
-	t.fill_from = Vector2(0.5, 0.5)
-	t.fill_to = Vector2(1.0, 1.0)
-	t.width = 64
-	t.height = 64
+## radialer Verlauf von der Mitte (innen) zur fernsten Ecke (außen) – als fertiges Bild, damit er schon im ersten Zeichnen da ist
+static func radial_tex(innen := Color("241b10"), aussen := Color("120d08"), stop := 1.0, n := 48) -> ImageTexture:
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	for y in n:
+		for x in n:
+			var d := Vector2((x + 0.5) / n - 0.5, (y + 0.5) / n - 0.5).length() / 0.70711
+			img.set_pixel(x, y, innen.lerp(aussen, clampf(d / stop, 0.0, 1.0)))
+	return ImageTexture.create_from_image(img)
+
+## linearer Verlauf als Bild (senkrecht: oben → unten, sonst links → rechts)
+static var _verlaeufe := {}
+static func verlauf_tex(c0: Color, c1: Color, senkrecht := true, n := 64) -> ImageTexture:
+	var key := "%s_%s_%s_%d" % [c0.to_html(), c1.to_html(), senkrecht, n]
+	if _verlaeufe.has(key):
+		return _verlaeufe[key]
+	var img := Image.create(4 if senkrecht else n, n if senkrecht else 4, false, Image.FORMAT_RGBA8)
+	for i in n:
+		var c := c0.lerp(c1, (i + 0.5) / n)
+		for j in 4:
+			if senkrecht:
+				img.set_pixel(j, i, c)
+			else:
+				img.set_pixel(i, j, c)
+	var t := ImageTexture.create_from_image(img)
+	_verlaeufe[key] = t   # festhalten: im Zeichnen angelegte Texturen würden sonst vor dem Rendern freigegeben (weiß)
 	return t
 
 ## abgeschrägtes Feld (clip-path polygon mit --f): 1,5 px Rand, darin radialer Verlauf
@@ -203,7 +227,7 @@ class Schraeg extends Control:
 	var rand := Color("6d5632")
 	var innen := Color("241b10")
 	var aussen := Color("120d08")
-	var _tex: GradientTexture2D
+	var _tex: Texture2D
 	static func _poly(r: Rect2, c: float) -> PackedVector2Array:
 		var p := r.position
 		var s := r.size
@@ -239,21 +263,74 @@ static func strich_svg(pfade: String, breite := 1.7) -> String:
 ## Feld im Leder-Look mit Mittelaufhellung (Referenz: Mitte ≈ #231a0f, Rand ≈ #16100a)
 class LederFeld extends Control:
 	var _box := GhBau.feld_box(6.0)
-	var _glanz: GradientTexture2D
+	var _glanz: Texture2D
 	var glanz := true
 	func _draw() -> void:
 		draw_style_box(_box, Rect2(Vector2.ZERO, size))
 		if glanz:
 			if _glanz == null:
-				var g := Gradient.new()
-				g.set_color(0, Color(0.14, 0.103, 0.06, 1.0))
-				g.set_color(1, Color(0.075, 0.053, 0.032, 0.0))
-				g.offsets = PackedFloat32Array([0.0, 0.95])
-				_glanz = GradientTexture2D.new()
-				_glanz.gradient = g
-				_glanz.fill = GradientTexture2D.FILL_RADIAL
-				_glanz.fill_from = Vector2(0.5, 0.5)
-				_glanz.fill_to = Vector2(1.0, 1.0)
-				_glanz.width = 64
-				_glanz.height = 64
+				_glanz = GhBau.radial_tex(Color(0.14, 0.103, 0.06, 1.0), Color(0.075, 0.053, 0.032, 0.0), 0.95)
 			draw_texture_rect(_glanz, Rect2(Vector2(2, 2), size - Vector2(4, 4)), false)
+
+
+## Kopflinie der Fenster (.kopf::after/::before): 1 px, an den Enden ausblendend (transparent, #c99a3c 15 %–85 %, transparent) und eine Raute in der Mitte
+static func kopflinie(parent: Node, y: float, x0 := 26.0, x1 := 316.0, raute_x := -1.0) -> Control:
+	var c := Control.new()
+	c.set_position(Vector2(x0, y - 5.0))
+	c.size = Vector2(x1 - x0, 10)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func():
+		var w := c.size.x
+		var n := int(w)
+		for i in n:
+			var t := (i + 0.5) / w
+			var a := 1.0
+			if t < 0.15:
+				a = t / 0.15
+			elif t > 0.85:
+				a = (1.0 - t) / 0.15
+			c.draw_rect(Rect2(Vector2(i, 5.0), Vector2(1, 1)), Color(0.788, 0.604, 0.235, a))
+		var m := Vector2(w * 0.5 if raute_x < 0.0 else raute_x - x0, 5.5)
+		var r := 5.2
+		var raute := PackedVector2Array([m + Vector2(0, -r), m + Vector2(r, 0), m + Vector2(0, r), m + Vector2(-r, 0)])
+		c.draw_colored_polygon(raute, Color("e0b860"))
+		var r2 := 3.9
+		c.draw_colored_polygon(PackedVector2Array([m + Vector2(0, -r2), m + Vector2(r2, 0), m + Vector2(0, r2), m + Vector2(-r2, 0)]), Color("1c150d")))
+	parent.add_child(c)
+	return c
+
+## Das Leder-Fenster (LederFenster) um den Inhalt: eigene Zierlinie (gepunktet, bei y = 64) und – wenn leer – Titel und Zähler ausblenden,
+## weil die Fenster Skills/Ausrüstung/Kampfstil im Live-Spiel eine andere Kopfzeile haben.
+static func lf_aufraeumen(inhalt_knoten: Node, titel_aus := false) -> void:
+	var inh := inhalt_knoten.get_parent()
+	var lf: Node = inh.get_parent() if inh else null
+	if not (lf is LederFenster):
+		return
+	for k in lf.get_children():
+		if k is Control and k != inh and absf((k as Control).size.y - 4.0) < 0.5 and absf((k as Control).position.y - 64.0) < 1.0:
+			k.visible = false
+	if titel_aus:
+		if lf._titel_l:
+			lf._titel_l.visible = false
+		if lf._zaehler_l:
+			lf._zaehler_l.visible = false
+
+
+## Stadion (Schalterbahn): Füllung mit senkrechtem Verlauf (Eckfarben), Rand glatt als Linienzug
+static func stadion(c: CanvasItem, r: Rect2, oben: Color, unten: Color, rand: Color, rand_breite := 1.5) -> void:
+	var rad := r.size.y * 0.5
+	var pts := PackedVector2Array()
+	var n := 14
+	for i in n + 1:   # rechte Kappe, von oben nach unten
+		var a := -PI * 0.5 + PI * i / n
+		pts.append(Vector2(r.end.x - rad, r.position.y + rad) + Vector2(cos(a), sin(a)) * rad)
+	for i in n + 1:   # linke Kappe, von unten nach oben
+		var a := PI * 0.5 + PI * i / n
+		pts.append(Vector2(r.position.x + rad, r.position.y + rad) + Vector2(cos(a), sin(a)) * rad)
+	var cs := PackedColorArray()
+	for v in pts:
+		cs.append(oben.lerp(unten, clampf((v.y - r.position.y) / r.size.y, 0.0, 1.0)))
+	c.draw_polygon(pts, cs)
+	var ring := pts.duplicate()
+	ring.append(pts[0])
+	c.draw_polyline(ring, rand, rand_breite, true)

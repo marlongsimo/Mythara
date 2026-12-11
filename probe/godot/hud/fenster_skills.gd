@@ -60,13 +60,16 @@ func _ready() -> void:
 		set_position(-(inh as Control).position)
 	size = groesse()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	GhBau.lf_aufraeumen(self)
+	GhBau.kopflinie(self, 53.3).set_meta("fest", true)
 	if Spielzustand.has_signal("held_geaendert"):
 		Spielzustand.held_geaendert.connect(_zeichnen)
 	_zeichnen()
 
 func _zeichnen() -> void:
 	for k in get_children():
-		k.queue_free()
+		if not k.has_meta("fest"):
+			k.queue_free()
 	_kacheln.clear()
 	var x := GhBau.skill_xp()
 	var be := GhBau.berufe_xp()
@@ -144,11 +147,7 @@ func _fuss_bauen(summe: int) -> void:
 		bar.draw_style_box(sb, Rect2(Vector2.ZERO, bar.size))
 		var w := (bar.size.x - 2.0) * float(st.anteil) / 100.0
 		if w > 0.0:
-			var g := Gradient.new()
-			g.set_color(0, Color("c89b52"))
-			g.set_color(1, Color("ffe08a"))
-			var gt := GradientTexture1D.new()
-			gt.gradient = g
+			var gt := GhBau.verlauf_tex(Color("c89b52"), Color("ffe08a"), false, 48)
 			bar.draw_texture_rect(gt, Rect2(Vector2(1, 1), Vector2(w, bar.size.y - 2.0)), false))
 	_fuss.add_child(bar)
 	var txt := Tx.t("{1} / {2} XP bis Level {3}", [st.im, st.bis, int(st.L) + 1]) if int(st.L) < GhBau.SKILL_MAX else Tx.t("höchstes Level")

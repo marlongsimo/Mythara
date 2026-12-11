@@ -44,23 +44,31 @@ class Platz extends GhBau.LederFeld:
 			var k := size.x * 0.55
 			draw_texture_rect(_tex, Rect2((size - Vector2(k, k)) * 0.5, Vector2(k, k)), false, Color(1, 1, 1, 0.35))
 		else:
-			var f := GhBau.serif()
 			var w := size.x - 10.0
-			# Name mittig, bei Bedarf in zwei Zeilen
+			var gr := 13
+			var f := GhBau.serif()
+			# Name mittig, bei Bedarf in zwei Zeilen; ein zu langes Wort wird verkleinert (min. 9)
 			var zeilen: PackedStringArray = []
-			var teile := anzeige.split(" ")
-			var z := ""
-			for t in teile:
-				var probe := (z + " " + t).strip_edges()
-				if f.get_string_size(probe, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x > w and z != "":
-					zeilen.append(z)
-					z = t
-				else:
-					z = probe
-			zeilen.append(z)
-			var y0 := size.y * 0.5 - zeilen.size() * 8.0 + f.get_ascent(13) - 2.0
+			while true:
+				zeilen = []
+				var z := ""
+				for t in anzeige.split(" "):
+					var probe := (z + " " + t).strip_edges()
+					if f.get_string_size(probe, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > w and z != "":
+						zeilen.append(z)
+						z = t
+					else:
+						z = probe
+				zeilen.append(z)
+				var breit := 0.0
+				for q in zeilen:
+					breit = maxf(breit, f.get_string_size(q, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x)
+				if breit <= w or gr <= 9:
+					break
+				gr -= 1
+			var y0 := size.y * 0.5 - zeilen.size() * (gr + 3) * 0.5 + f.get_ascent(gr) - 1.0
 			for i in zeilen.size():
-				draw_string(f, Vector2(5, y0 + i * 16.0), zeilen[i], HORIZONTAL_ALIGNMENT_CENTER, w, 13, Color("f3e3b5"))
+				draw_string(f, Vector2(5, y0 + i * (gr + 3)), zeilen[i], HORIZONTAL_ALIGNMENT_CENTER, w, gr, Color("f3e3b5"))
 
 func _ready() -> void:
 	var inh := get_parent()
@@ -68,6 +76,8 @@ func _ready() -> void:
 		set_position(-(inh as Control).position)
 	size = groesse()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	GhBau.lf_aufraeumen(self)
+	GhBau.kopflinie(self, 57.3)
 	if Spielzustand.has_signal("inventar_geaendert"):
 		Spielzustand.inventar_geaendert.connect(_zeichnen)
 	_zeichnen()
