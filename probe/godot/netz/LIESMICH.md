@@ -20,7 +20,7 @@ plus `pos` (Godot-Felder) und `ich` (eigener Held). Eigener Tod/Aufstehen: `{a: 
 Chat: `Netz.chat_senden(text)` (öffentlich, in der Nähe), Zeilen `{von, text, zeit, kanal, id}`, Kanal `system` für Meldungen des Servers.
 Inventar: `plaetze` = `{id, anzahl, platz (Fach 0–23), name, art}`, `ausgeruestet` = Platz → id; `Netz.inventar_nutzen(fach)` trinkt bzw. legt an,
 `inventar_ablegen(fach)` lässt fallen, `inventar_ausziehen(platz)` zieht aus; `Netz.gegenstand(id)` liefert Name, Art, Text.
-Startargumente zum Testen: `--server=`, `--region=` (z. B. waldweg), `--bei=x,y` (Eintrittsstelle), `--puffer=`, `--jitter=`.
+Startargumente zum Testen: `--server=`, `--bei=x,y` (Eintrittsstelle), `--puffer=`, `--jitter=`.
 
 ## Test (ohne Hetzner)
 Die Cloud lässt keine WebSockets nach außen, darum läuft der echte Server lokal gegen eine Supabase-Attrappe (Token-Prüfung geht ans echte Supabase):
@@ -29,6 +29,6 @@ cd realtime && npm ci && npx esbuild server/src/index.ts --bundle --platform=nod
 node ../probe/godot/netz/test/supabase_attrappe.mjs &
 PORT=8787 SUPABASE_URL=http://localhost:8799 SUPABASE_SERVICE_KEY=sb_secret_test SPIELTAKT=an node /tmp/server.js &
 cd ../probe/godot && GT_NAME=<Testkonto> GT_PW=<Passwort> godot --headless --path . res://netz/test/netz_test.tscn -- --server=ws://localhost:8787/r1 [--jitter=250] [--puffer=0.3]
-# Kampf: … -- --server=ws://localhost:8787/r1 --region=waldweg --bei=136,183
+# Kampf: … -- --server=ws://localhost:8787/r1 --kampf --bei=136,183
 ```
 Zugangsdaten nur aus der Umgebung, nie in Dateien.

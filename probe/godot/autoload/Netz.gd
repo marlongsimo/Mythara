@@ -20,10 +20,10 @@ var darstell_puffer := 0.15
 var takt_ms := 500.0
 var messung := Messung.new()
 
-## Kampfwelten der Regionen (netz/zonen.json, erzeugt aus realtime/shared/weltzonen.ts): Karte, Ursprung in Weltfeldern
-var ZONEN := {"waldmark": {"karte": "welt_waldmark", "x0": 6400, "y0": 6400}}
-## Kampf-Ort zur Karte, wo er anders heißt (wie GEBIET in client/src/welt/kampf.ts)
-const GEBIET := {"kreuzwald": "kreuzwald", "unterschlupf": "unterschlupf", "welt": "welt"}
+## Die EINE Kampfwelt der offenen Welt (wie shared/karten.ts WELTZONE, Zonen Stufe 2) und die Rechtecke der Regionen
+## (netz/zonen.json, erzeugt aus realtime/shared/weltzonen.ts). Über Regionsgrenzen bleibt man in derselben Simulation;
+## der Welt-Verbindung wird nur die Region gemeldet ({t:"ort"}), wie welt.ts.
+var REGIONEN := {}
 const URSPRUNG := 6400.0
 
 var _ws: WebSocketPeer = null
@@ -31,7 +31,7 @@ var _offen := false
 var _region := "waldmark"
 ## Eintrittsstelle in die Kampfwelt (Godot-Felder) oder INF = Startplatz/gemerkte Stelle (Server)
 var _eintritt := Vector2.INF
-var _zone: Dictionary = ZONEN["waldmark"]
+var _zone := {"karte": "welt", "x0": 5952, "y0": 4960}
 var _leser = null
 var _kanal_offen := false
 var _held_id := -1
@@ -52,15 +52,15 @@ func _ready() -> void:
 	if f:
 		var d = JSON.parse_string(f.get_as_text())
 		if d is Dictionary:
-			ZONEN = d
+			_zone = d.welt
+			REGIONEN = d.regionen
 	for a in OS.get_cmdline_user_args() + OS.get_cmdline_args():
 		if a.begins_with("--server="):
 			server_url = a.substr(9)
 		elif a.begins_with("--puffer="):
 			darstell_puffer = float(a.substr(9))
-		elif a.begins_with("--region=") and ZONEN.has(a.substr(9)):
+		elif a.begins_with("--region="):
 			_region = a.substr(9)
-			_zone = ZONEN[_region]
 		elif a.begins_with("--bei="):   # Eintrittsstelle in Godot-Feldern, z. B. --bei=136,183
 			var t := a.substr(6).split(",")
 			_eintritt = Vector2(float(t[0]), float(t[1]))
@@ -239,7 +239,7 @@ func _nachricht(roh: String) -> void:
 
 func _kanal_auf() -> void:
 	var t := await Konto.token()
-	var q := "kampf=%s&ort=%s&held=%s&mit=&zd=1" % [_zone.karte, GEBIET.get(_zone.karte, _zone.karte), String(_ich.get("held", _wunsch_held))]
+	var q := "kampf=%s&ort=%s&held=%s&mit=&zd=1" % [_zone.karte, _zone.karte, String(_ich.get("held", _wunsch_held))]
 	if _eintritt != Vector2.INF:
 		q += "&lx=%.2f&ly=%.2f" % [_eintritt.x - (_zone.x0 - URSPRUNG), _eintritt.y - (_zone.y0 - URSPRUNG)]
 	_leser = Leser.new()
@@ -336,6 +336,7 @@ func _zustand(z: Dictionary) -> void:
 				e2["ich"] = int(ev.get("id", -1)) == _held_id
 			Spielzustand.kampf_melden(e2)
 	if ich.has("id") and not Spielzustand.held.is_empty():
+		_region_pruefen(Spielzustand.held.pos)
 		_pos_melden()
 
 ## Eintrag mit Gleit-Start: beginnt dort, wo die Figur gerade gezeigt wird (wie kampf.ts: vx0 = f.x, t0 = jetzt)
@@ -389,6 +390,23 @@ func _geaendert(alt: Dictionary, neu: Dictionary) -> bool:
 		if alt.get(k) != neu.get(k):
 			return true
 	return false
+
+## Region an der Stelle (Godot-Felder); "" außerhalb aller Regionen
+func region_bei(p: Vector2) -> String:
+	var wx := p.x + URSPRUNG
+	var wy := p.y + URSPRUNG
+	for id in REGIONEN:
+		var z: Dictionary = REGIONEN[id]
+		if wx >= z.x0 and wy >= z.y0 and wx < z.x0 + z.b and wy < z.y0 + z.h:
+			return id
+	return ""
+
+## Andere Region betreten: der Welt-Verbindung melden (Boden, Mitspieler, Chat in der Nähe gelten je Region – welt.ts)
+func _region_pruefen(p: Vector2) -> void:
+	var r := region_bei(p)
+	if r != "" and r != _region:
+		_region = r
+		_senden({"t": "ort", "ort": r})
 
 ## Eigene Stelle an die Welt-Verbindung (wie welt.ts weltPos: bei Bewegung höchstens ~6×/s, sonst alle 2 s; wx/wy = Weltfelder)
 func _pos_melden() -> void:
