@@ -795,6 +795,17 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
 			if _hintergrund_seit < 0:
 				_hintergrund_seit = Time.get_ticks_msec()
+			_pos_melden(true)   # die Stelle sofort: der Server merkt sie (welt.ts alle paar Sekunden, beim Trennen in zoneVerlassen)
+			if _ws != null: _ws.poll()
+		NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_WM_GO_BACK_REQUEST:
+			# App wird geschlossen: Stelle melden und sauber trennen – der Server merkt die Stelle beim Verlassen der Kampfwelt
+			_pos_melden(true)
+			if _ws != null:
+				_ws.close(1000, "")
+				for i in 20:
+					_ws.poll()
+					if _ws.get_ready_state() == WebSocketPeer.STATE_CLOSED: break
+					OS.delay_msec(10)
 		NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN:
 			_vordergrund()
 
@@ -908,8 +919,22 @@ func _nachricht(roh: String) -> void:
 func _kanal_auf() -> void:
 	var t := await Konto.token()
 	var q := "kampf=%s&ort=%s&held=%s&mit=&zd=1" % [_zone.karte, _zone.karte, String(_ich.get("held", _wunsch_held))]
-	if _eintritt != Vector2.INF:
-		q += "&lx=%.2f&ly=%.2f" % [_eintritt.x - (_zone.x0 - URSPRUNG), _eintritt.y - (_zone.y0 - URSPRUNG)]
+	# Wo der Held die Kampfwelt betritt (wie welt/kampf.ts verbinden mit lx/ly = s.ort):
+	#  1. eine vorgegebene Stelle (Versetzen durch Wegstein/Fähre/Schiff, Test --bei)
+	#  2. beim Neuverbinden: wo der Held gerade steht
+	#  3. beim Anmelden: die vom Server gemerkte Stelle (ich.pos = {region, x, y}, Weltfelder; anschluss.ts serverStelle)
+	#  sonst ohne Stelle: der Server nimmt den Startplatz (neue Konten, nach dem Tod)
+	var bei := _eintritt
+	if bei == Vector2.INF and Spielzustand.held.has("pos"):
+		bei = Spielzustand.held.pos
+	if bei == Vector2.INF and _ich.get("pos") is Dictionary and _ich.pos.get("x") != null and _ich.pos.get("y") != null:
+		bei = Vector2(float(_ich.pos.x) - URSPRUNG, float(_ich.pos.y) - URSPRUNG)
+		if String(_ich.pos.get("region", "")) != "" and String(_ich.pos.region) != _region:
+			_region = String(_ich.pos.region)
+			_senden({"t": "ort", "ort": _region})
+	_eintritt = Vector2.INF
+	if bei != Vector2.INF:
+		q += "&lx=%.2f&ly=%.2f" % [bei.x - (float(_zone.x0) - URSPRUNG), bei.y - (float(_zone.y0) - URSPRUNG)]
 	_leser = Leser.new()
 	_held_id = -1
 	_letzte_z = -1.0
