@@ -66,7 +66,7 @@ jobs:
           if [ -z "$TEAM" ]; then echo "::error::Secret APPLE_TEAM_ID fehlt"; exit 1; fi
           sed -i '' "s/application\/app_store_team_id=\"\"/application\/app_store_team_id=\"$TEAM\"/; s/application\/bundle_identifier=\"de.riftmere.godotprobe\"/application\/bundle_identifier=\"$BUNDLE\"/" export_presets.cfg
           mkdir -p build/ios
-          "$GODOT" --headless --path . --export-debug iOS build/ios/RiftmereProbe.ipa || true
+          "$GODOT" --headless --path . --export-release iOS build/ios/RiftmereProbe.ipa || true
           ls build/ios
       - name: API-Schlüssel ablegen
         env:
