@@ -1,4 +1,4 @@
-"""Meshy/Mixamo-Bewegungen auf das v4-Skelett umlegen (Drehungen in Weltrichtung übertragen), danach Waffen in die Hand hängen und rendern."""
+"""Meshy/Mixamo-Bewegungen auf das v4-Skelett umlegen (Drehungen seit der Ruhepose), Waffen und Schild einhängen, Faust um den Griff rechnen, rendern. Aufruf: blender -b -P v4_bewegung_umlegen.py -- RIG.blend CLIPS.glb PROBE.glb AUSGABE Aktion=Waffe.glb. Umgebung: VERS, SCHILD, SCHILD_ROT, NOFAUST, NAH. Der Rig (RIG.blend) ist der Meshy-Rig des v4-Grundkörpers."""
 import bpy, sys, math
 from mathutils import Matrix, Vector, Quaternion
 a = sys.argv[sys.argv.index("--") + 1:]; BL, CLIPS, PROBE, OUT = a[:4]; PAARE = [x.split("=") for x in a[4:]]
@@ -21,7 +21,8 @@ for sg, S in (("Left", "Left"), ("Right", "Right")):
               f"{sg}Index1": f"{S}HandIndex1", f"{sg}Index2": f"{S}HandIndex2", f"{sg}Middle1": f"{S}HandMiddle1", f"{sg}Middle2": f"{S}HandMiddle2",
               f"{sg}Ring1": f"{S}HandRing1", f"{sg}Ring2": f"{S}HandRing2", f"{sg}Little1": f"{S}HandPinky1", f"{sg}Little2": f"{S}HandPinky2",
               f"{sg}Thumb1": f"{S}HandThumb1", f"{sg}Thumb2": f"{S}HandThumb2"})
-M = {k: "mixamorig:" + v for k, v in M.items() if not (k.startswith("Right") and any(x in k for x in ("Index", "Middle", "Ring", "Little", "Thumb")))}
+import os
+M = {k: "mixamorig:" + v for k, v in M.items() if os.environ.get("NOFAUST") or not (k.startswith("Right") and any(x in k for x in ("Index", "Middle", "Ring", "Little", "Thumb")))}
 fehlt = [k for k in M if k not in dst.data.bones] + [v for v in M.values() if v not in src.data.bones]; print("FEHLT", fehlt)
 
 # --- Faust um den Griff (rechnerisch gesucht, Ruhepose) -------------------------------------------------------------------------------------------
@@ -31,7 +32,7 @@ DB = dst.data.bones
 Hh = DB["RightHand"].head_local; M1 = DB["RightMiddle1"].head_local; palm = Hh + (M1 - Hh) * 0.55
 P0 = palm + Vector((0.72, -0.11, -0.69)).normalized() * 0.012
 Wrot = Matrix(((-0.67, 0.72, 0.19), (-0.39, -0.11, -0.92), (-0.64, -0.69, 0.35)))
-ZB = Vector((Wrot[0][2], Wrot[1][2], Wrot[2][2])).normalized(); VERS = 0.03; P0 = P0 - ZB * VERS
+ZB = Vector((Wrot[0][2], Wrot[1][2], Wrot[2][2])).normalized(); import os; VERS = float(os.environ.get('VERS', '0.03')); P0 = P0 - ZB * VERS
 RAD = 0.017
 def tip(n): return (dst.matrix_world @ dst.pose.bones[n].tail)
 def abst(n):
@@ -62,6 +63,7 @@ for ax in (0, 1, 2):
             if d < bt[0]: bt = (d, (ax, sgn, th))
 ax, sgn, th = bt[1]; FAUST["RightThumb1"] = (ax, sgn, th); FAUST["RightThumb2"] = (ax, sgn, th * 1.2)
 print("FAUST", {k: (v[0], v[1], round(v[2])) for k, v in FAUST.items()})
+if os.environ.get("NOFAUST"): FAUST = {}
 for n in list(FAUST): dst.pose.bones[n].rotation_euler = (0, 0, 0)
 
 def rest_rot(arm, n): return arm.data.bones[n].matrix_local.to_3x3()
@@ -103,10 +105,20 @@ for an, glb in PAARE:
 # --- Waffen -------------------------------------------------------------------------------------------------------------------------------------
 Rw = Matrix(((0, -1, 0), (1, 0, 0), (0, 0, 1))).to_4x4(); versatz = Vector((0, 0.055, -0.01))
 def haenge(glb):
+    if glb == "-": return []
     v0 = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=glb); nw = [o for o in bpy.data.objects if o not in v0]; wz = [o for o in nw if o.parent is None][0]
     db = dst.data.bones["RightHand"]; W0 = Matrix.Translation(P0) @ Wrot.to_4x4()
     wz.parent = dst; wz.parent_type = "BONE"; wz.parent_bone = "RightHand"; wz.matrix_parent_inverse = Matrix.Identity(4)
     wz.matrix_basis = Matrix.Translation((0, -db.length, 0)) @ db.matrix_local.inverted() @ W0
+    if os.environ.get("SCHILD"):
+        v1 = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=os.environ["SCHILD"]); sn = [o for o in bpy.data.objects if o not in v1]; sw = [o for o in sn if o.parent is None][0]
+        la = dst.data.bones["LeftLowerArm"]; hand = dst.data.bones["LeftHand"].head_local; elbow = la.head_local
+        up = (elbow - hand).normalized(); nout = Vector((1, 0, 0)); nout = (nout - nout.dot(up) * up).normalized()
+        Y = -nout * float(os.environ.get("SCHILD_VZ", "1")); Rs = Matrix((Y.cross(up), Y, up)).transposed() @ Matrix.Rotation(math.radians(float(os.environ.get("SCHILD_ROT", "0"))), 3, "Y")
+        mitte = Vector((-0.08, -0.03, -0.14)); pos = hand + nout * 0.085 + up * float(os.environ.get("SCHILD_HOCH", "0.0"))
+        S0 = Matrix.Translation(pos) @ Rs.to_4x4() @ Matrix.Translation(-mitte)
+        sw.parent = dst; sw.parent_type = "BONE"; sw.parent_bone = "LeftLowerArm"; sw.matrix_parent_inverse = Matrix.Identity(4)
+        sw.matrix_basis = Matrix.Translation((0, -la.length, 0)) @ la.matrix_local.inverted() @ S0; nw = nw + sn
     return nw
 s.render.engine = "CYCLES"; s.cycles.samples = 14; s.cycles.use_denoising = True; s.view_settings.view_transform = "AgX"
 w = bpy.data.worlds.new("w2"); s.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (0.8, 0.84, 0.88, 1)
@@ -126,7 +138,7 @@ for an, glb in PAARE:
         s.frame_set(int(round(f0 + (f1 - f0) * i / (N - 1)))); bpy.context.view_layer.update()
         h = dst.matrix_world @ dst.pose.bones["Hips"].head
         c.location = (h.x + math.sin(rz) * 8, h.y - math.cos(rz) * 8, 1.0); c.rotation_euler = (math.radians(90), 0, rz)
-        s.render.filepath = f"{OUT}_{an}_{i:02d}.png"; bpy.ops.render.render(write_still=True)
+        s.render.filepath = f"{OUT}_{an.replace(chr(124), chr(95))}_{i:02d}.png"; bpy.ops.render.render(write_still=True)
     for o in zu: bpy.data.objects.remove(o)
 import os
 if os.environ.get("NAH"):
@@ -141,5 +153,10 @@ if os.environ.get("NAH"):
                 rz = math.radians(rzg); c.location = (h.x + math.sin(rz) * 8, h.y - math.cos(rz) * 8, h.z); c.rotation_euler = (math.radians(90), 0, rz)
                 s.render.filepath = f"{OUT}_nah_{j}_{q}.png"; bpy.ops.render.render(write_still=True)
         for o in zu: bpy.data.objects.remove(o)
-for an, ac in neue.items(): ac.use_fake_user = True
+for an, ac in neue.items():
+    ac.use_fake_user = True; f0_, f1_ = [int(round(v)) for v in ac.frame_range]; dst.animation_data.action = ac
+    try: dst.animation_data.action_slot = ac.slots[0]
+    except Exception: pass
+    s.frame_set(f0_); bpy.context.view_layer.update(); h0 = dst.pose.bones["Hips"].head.copy(); s.frame_set(f1_); bpy.context.view_layer.update(); h1 = dst.pose.bones["Hips"].head.copy()
+    print("HUEFTE", an, "Dauer", round((f1_ - f0_ + 1) / 30, 2), "s  Verschiebung Anfang->Ende (cm)", [round(v * 100, 1) for v in (h1 - h0)])
 bpy.ops.wm.save_as_mainfile(filepath=OUT + ".blend"); print("FERTIG")
