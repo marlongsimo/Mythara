@@ -56,6 +56,9 @@ static func label(parent: Node, s: String, pos: Vector2, font: Font, groesse: fl
 	parent.add_child(l)
 	return l
 
+static func breite_text(font: Font, s: String, groesse: float) -> float:
+	return font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(groesse)).x
+
 ## Breite eines Texts in Entwurfseinheiten (Schrift mit Buchstabenabstand em)
 static func breite(font: Font, s: String, groesse: float, em := 0.0) -> float:
 	var gi := roundi(groesse)
@@ -221,7 +224,12 @@ static func emoji(name: String, px: int) -> Texture2D:
 ## Aktionsmenü (aktionsmenue.ts, .ez-aktionen): Pergament mit Kopf und dunklen Einträgen. eintraege: [[Text, emoji_name, Callable], …]
 static func aktionsmenue(kopf_text: String, farbe: Color, eintraege: Array, zu: Callable) -> Control:
 	var m := Control.new()
-	var breite := 201.0
+	var breite := 176.0
+	var kb := 2.0 + 5.0 + 6.0 + 9.0 + 6.0 + breite_text(SStil.titel(), kopf_text, 13.0) + 6.0 + 5.0 + 2.0
+	breite = maxf(breite, kb)
+	for e0 in eintraege:
+		breite = maxf(breite, 14.0 + 2.0 + 7.0 + 18.0 + 8.0 + breite_text(SStil.titel(), String(e0[0]), 13.0) + 7.0 + 2.0)
+	breite = minf(breite, 280.0)
 	var nz := eintraege.size()
 	var hoehe := 4.0 + 10.0 + 28.0 + nz * 33.0 + 3.0 - 2.0
 	m.size = Vector2(breite, hoehe)
