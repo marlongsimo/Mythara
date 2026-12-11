@@ -29,13 +29,17 @@ static func fase_tex(w: int, h: int, f: float, rand: Color, fuell: Callable, dic
 			var ao := clampf(0.5 - _sd_fase(p, w, h, f), 0.0, 1.0)
 			if ao <= 0.0:
 				continue
-			var c := Color(rand.r, rand.g, rand.b, rand.a * ao)
 			var pi := p - Vector2(dicke, dicke)
 			var ai := clampf(0.5 - _sd_fase(pi, iw, ih, f), 0.0, 1.0)
+			# Ring nur dort, wo außen ja und innen nein; die Füllung liegt darüber („over“)
+			var c := Color(rand.r, rand.g, rand.b, rand.a * ao * (1.0 - ai))
 			if ai > 0.0:
 				var fc: Color = fuell.call(clampf(pi.x / iw, 0.0, 1.0), clampf(pi.y / ih, 0.0, 1.0))
-				var a := fc.a * ai
-				c = Color(c.r * (1.0 - a) + fc.r * a, c.g * (1.0 - a) + fc.g * a, c.b * (1.0 - a) + fc.b * a, maxf(c.a, a))
+				var af := fc.a * ai
+				var ar := c.a * (1.0 - af)
+				var at := af + ar
+				if at > 0.0:
+					c = Color((fc.r * af + c.r * ar) / at, (fc.g * af + c.g * ar) / at, (fc.b * af + c.b * ar) / at, at)
 			img.set_pixel(x, y, c)
 	var t := ImageTexture.create_from_image(img)
 	if schluessel != "":
@@ -60,13 +64,17 @@ static func rund_tex(w: int, h: int, r: float, rand: Color, fuell: Callable, dic
 			var ao := clampf(0.5 - _sd_rund(p, w, h, r), 0.0, 1.0)
 			if ao <= 0.0:
 				continue
-			var c := Color(rand.r, rand.g, rand.b, rand.a * ao)
 			var pi := p - Vector2(dicke, dicke)
 			var ai := clampf(0.5 - _sd_rund(pi, iw, ih, maxf(r - dicke, 0.0)), 0.0, 1.0)
+			# Ring nur dort, wo außen ja und innen nein; die Füllung liegt darüber („over“)
+			var c := Color(rand.r, rand.g, rand.b, rand.a * ao * (1.0 - ai))
 			if ai > 0.0:
 				var fc: Color = fuell.call(clampf(pi.x / iw, 0.0, 1.0), clampf(pi.y / ih, 0.0, 1.0))
-				var a := fc.a * ai
-				c = Color(c.r * (1.0 - a) + fc.r * a, c.g * (1.0 - a) + fc.g * a, c.b * (1.0 - a) + fc.b * a, maxf(c.a, a))
+				var af := fc.a * ai
+				var ar := c.a * (1.0 - af)
+				var at := af + ar
+				if at > 0.0:
+					c = Color((fc.r * af + c.r * ar) / at, (fc.g * af + c.g * ar) / at, (fc.b * af + c.b * ar) / at, at)
 			img.set_pixel(x, y, c)
 	var t := ImageTexture.create_from_image(img)
 	if schluessel != "":
@@ -96,6 +104,59 @@ static func lf_leeren(w: Control, pos: Vector2, groesse: Vector2, behalte_grund 
 	w.position = -inh.position
 	w.size = groesse
 	return lf
+
+## Dunkelt den Bildschirm hinter dem Fenster ab (wie #ez-konto / #ez-sammelbuch); Klick darauf ruft bei_klick. Verschwindet mit dem Fenster.
+static func abdunkeln(w: Control, farbe: Color, bei_klick: Callable) -> ColorRect:
+	var inh := w.get_parent() as Control
+	var lf := inh.get_parent() as Control if inh else null
+	if lf == null or lf.get_parent() == null:
+		return null
+	var hud := lf.get_parent() as Control
+	var r := ColorRect.new()
+	r.color = farbe
+	r.position = Vector2.ZERO
+	r.size = hud.size
+	r.mouse_filter = Control.MOUSE_FILTER_STOP
+	hud.add_child(r)
+	hud.move_child(r, lf.get_index())
+	klickbar(r, bei_klick)
+	w.tree_exited.connect(func(): if is_instance_valid(r): r.queue_free())
+	return r
+
+## Mitte des HUD-Bereichs für ein Fenster der Größe g
+static func hud_mitte(w: Control, g: Vector2) -> Vector2:
+	var inh := w.get_parent() as Control
+	var lf := inh.get_parent() as Control if inh else null
+	var hs := Vector2(2000, 923)
+	if lf and lf.get_parent():
+		hs = (lf.get_parent() as Control).size
+	return ((hs - g) * 0.5).floor()
+
+## Graustufen-Bild (nicht Gefundenes im Sammelbuch): grau, Helligkeit .55, Deckkraft .55
+static func grau_material() -> ShaderMaterial:
+	var k := "grau"
+	if _cache.has(k):
+		return _cache[k]
+	var sh := Shader.new()
+	sh.code = "shader_type canvas_item;\nvoid fragment() { vec4 c = texture(TEXTURE, UV); float g = dot(c.rgb, vec3(0.299, 0.587, 0.114)); COLOR = vec4(vec3(g * 0.55), c.a * 0.55); }"
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	_cache[k] = m
+	return m
+
+## schmale Bildlaufleiste im Goldbraun des Spiels
+static func scroll_stil(sc: ScrollContainer) -> void:
+	var g := StyleBoxFlat.new()
+	g.bg_color = Color("8a6a3a")
+	g.set_corner_radius_all(3)
+	var leer := StyleBoxEmpty.new()
+	var vb := sc.get_v_scroll_bar()
+	vb.custom_minimum_size.x = 6
+	vb.add_theme_stylebox_override("grabber", g)
+	vb.add_theme_stylebox_override("grabber_highlight", g)
+	vb.add_theme_stylebox_override("grabber_pressed", g)
+	vb.add_theme_stylebox_override("scroll", leer)
+	vb.add_theme_stylebox_override("scroll_focus", leer)
 
 static func bild(parent: Node, tex: Texture2D, pos: Vector2) -> TextureRect:
 	var r := TextureRect.new()
