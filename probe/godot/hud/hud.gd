@@ -21,6 +21,7 @@ var _meldung: Label
 var _meldung_zeit := 0.0
 var _fenster: LederFenster
 var _offen := ""
+var _tat: Control
 var _nord: Control
 var _nord_mitte := Vector2.ZERO
 var _sprint_ring: Panel
@@ -41,6 +42,9 @@ func _ready() -> void:
 	var xp := Control.new()
 	xp.set_script(load("res://hud/xpdrops.gd"))
 	add_child(xp)
+	_tat = Control.new()
+	_tat.set_script(load("res://hud/tatanzeige.gd"))
+	add_child(_tat)
 	Spielzustand.held_geaendert.connect(_held)
 	Spielzustand.chat_neu.connect(func(_z): _chat_zeichnen())
 	Spielzustand.meldung_neu.connect(_meldung_zeigen)
@@ -604,3 +608,8 @@ func _chat_meta(meta) -> void:
 		_handel_anfragen = _handel_anfragen.filter(func(a): return a["von"] != von)
 		Netz.handel_anfrage_annehmen(von)
 		_chat_zeichnen()
+
+## Kurz oben Mitte zeigen, was der Held tut („Eiche fällen“ → „Fällen: Eiche“); optional Gegnerlevel in Farbe
+func tat_zeigen(text: String, lv_text := "", lv_farbe := Color.WHITE) -> void:
+	if _tat:
+		_tat.zeigen(text, lv_text, lv_farbe)
