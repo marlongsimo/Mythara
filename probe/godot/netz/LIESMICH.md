@@ -45,6 +45,12 @@ Freunde: `Spielzustand.freunde/freunde_anfragen/freunde_gesendet/freunde_geladen
 `Netz.stil_setzen(art, i)`, `autoangriff_setzen(an)`, `wegstein_reiben(ziel)` (versetzt den Helden, wie „zurueck“ vom Server). `held.skills` (Kampf-XP je Skill), `held.berufe` (XP je Beruf).
 **Boden:** `Spielzustand.boden` = `{id: {g, n, pos (Godot-Felder), haufen}}` mit `boden_geaendert` (bei jeder Server-Nachricht „boden“ ganz ersetzt);
 `Netz.aufheben(ids, stand)` läuft aufs Feld und hebt auf (mehrere ids = „Alles aufheben“); Fehlertexte als Systemzeile. Test: `res://netz/test/boden_test.tscn` (frisches Konto, wird gelöscht).
+**Questmarker, Questobjekte, Reisen:** `Netz.quest_marker(npc)` → "!" | "?" | "" (1:1 `questbau.ts` in `netz/questlogik.gd`, Daten `netz/quests.json`);
+`Netz.quest_objekte()` → [{quest, id, name, pos, modell, tat, tat_text, weit, weg, heil, leuchtet, laeuft}], beides bei `quests_geaendert` neu holen;
+`Netz.quest_ding(id, stand)`, `Netz.quest_abholen(id, wahl)`. `Netz.reisen()` (Fähren, Häfen aus `netz/reisen.json`), `Netz.faehre(id, stand)`,
+`Netz.schiff_ziele(stand)`, `Netz.schiff_fahren(nach)`; Ablauf als `Spielzustand.reise_ereignis` (ziele | ab | an | nein), `Spielzustand.reise`.
+**Stelle beim Anmelden:** Eintritt in die Kampfwelt an `ich.pos` (gemerkte Stelle des Servers), beim Neuverbinden an der aktuellen Stelle (wie `kampf.ts`).
+Neue Figuren setzt der Server während der Ankerholm-Quest immer ans Feuer (welt.ts #190). **Fester Ablauftest** vor jeder Fertig-Meldung: `res://netz/test/ablauf_test.tscn`.
 **Mitspieler:** `spieler[id].aussehen` = `{g, frisur, bart, haar, haut}`, `spieler[id].waffe` = Startwaffe (schwert/bogen/stab), `level`, `ausruestung` = `{platz: gegenstand_id}` aus „ang“ der Namensliste ({} = Grundausrüstung zur Waffe).
 Startargumente zum Testen: `--server=`, `--bei=x,y` (Eintrittsstelle), `--puffer=`, `--jitter=`.
 
