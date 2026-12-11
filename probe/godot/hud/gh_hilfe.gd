@@ -274,3 +274,13 @@ static func aktionsmenue(kopf_text: String, farbe: Color, eintraege: Array, zu: 
 		b.add_child(tr)
 		label(b, String(e[0]), Vector2(34, 4.5), SStil.titel(), 13, Color("f3e3b5"))
 	return m
+
+## Wert aus dem Spielzustand lesen: Eigenschaft des Autoloads, sonst Meta-Eintrag (Testdaten), sonst null – tolerant gegen fehlende Felder
+static func zustand(name: String):
+	var sz = Engine.get_main_loop().root.get_node_or_null("/root/Spielzustand")
+	if sz == null:
+		return null
+	var v = sz.get(name)
+	if v == null and sz.has_meta(name):
+		return sz.get_meta(name)
+	return v

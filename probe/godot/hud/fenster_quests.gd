@@ -65,13 +65,13 @@ func _laden() -> void:
 	_alle = _daten
 
 func _stand(id: String) -> String:
-	var q = Spielzustand.get("quests")
+	var q = GhHilfe.zustand("quests")
 	if q is Dictionary:
 		return String(q.get(id, "neu"))
 	return "neu"
 
 func _punkte() -> int:
-	var p = Spielzustand.get("questpunkte")
+	var p = GhHilfe.zustand("questpunkte")
 	return int(p) if p != null else 0
 
 func _zeilen() -> Array:
@@ -342,7 +342,7 @@ func _verfolgen(id: String, an: bool) -> void:
 	_menue_zu()
 	if Netz.has_method("quest_verfolgen"):
 		Netz.call("quest_verfolgen", id, an)
-	var q = Spielzustand.get("quests")
+	var q = GhHilfe.zustand("quests")
 	if q is Dictionary:
 		q[id] = "verfolgt" if an else "aktiv"
 	_neu()

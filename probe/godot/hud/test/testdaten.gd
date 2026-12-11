@@ -13,3 +13,12 @@ static func fuellen(wurzel: Node, art: String) -> void:
 	sz.inventar_setzen({"plaetze": [
 		{"id": "eisenschwert", "anzahl": 1, "platz": 0}, {"id": "heiltrank", "anzahl": 5, "platz": 1},
 		{"id": "holz", "anzahl": 23, "platz": 2}, {"id": "lederhelm", "anzahl": 1, "platz": 5}], "ausgeruestet": {"waffe": "eisenschwert"}})
+
+## Godot-HUD (Fenster quests/spieler/teleport/karte): Beispielwerte als Meta-Einträge des Spielzustands
+static func fuellen_gh(wurzel: Node) -> void:
+	var sz = wurzel.get_node("/root/Spielzustand")
+	sz.set_meta("freunde_geladen", true)
+	sz.set_meta("freunde", [{"n": "Mira", "online": true, "ort": "Kreuzwald", "kampf": false, "zuletzt": null}, {"n": "Bram", "online": true, "ort": "Rathaus", "kampf": true, "zuletzt": null}, {"n": "Hanna", "online": false, "ort": "", "kampf": false, "zuletzt": "2026-12-09T10:00:00Z"}])
+	sz.set_meta("freunde_anfragen", ["Torge"])
+	sz.set_meta("quests", {"die_gesperrte_strasse": "aktiv", "nordwald_waldsaebel": "verfolgt", "waldmark_sehnen_fuer_den_wachturm": "fertig"})
+	sz.set_meta("questpunkte", 3)

@@ -23,6 +23,8 @@ func _los() -> void:
 	if vorb != "":
 		var t = load("res://hud/test/testdaten.gd")
 		t.fuellen(root, vorb.split(":")[0])
+		if a.size() > 7:
+			t.fuellen_gh(root)
 	var s = load(szene).instantiate()
 	root.add_child(s)
 	if ":" in vorb:
@@ -32,7 +34,7 @@ func _los() -> void:
 		if vorb.ends_with("loeschen"):
 			s._fenster_inhalt.get_child(0)._loeschen_schritt = true
 			s._fenster_inhalt.get_child(0)._bauen()
-	if a.size() > 6:
+	if a.size() > 6 and a[6] != "-":
 		await create_timer(0.5).timeout
 		var teile: PackedStringArray = a[6].split(":")
 		var inh = s._fenster.inhalt.get_child(0)
