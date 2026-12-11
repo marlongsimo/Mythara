@@ -53,7 +53,7 @@ func _punkt(figur: Node3D, kam: Camera3D) -> Variant:
 	var p := figur.global_position + Vector3(0, HOEHE, 0)
 	if kam.is_position_behind(p) or kam.global_position.distance_to(p) > MAX_ENTFERNUNG:
 		return null
-	return kam.unproject_position(p)
+	return get_global_transform().affine_inverse() * kam.unproject_position(p)   # Viewport-Punkt → Koordinaten des (skalierten) HUD
 
 func _process(dt: float) -> void:
 	for z in _zahlen:
