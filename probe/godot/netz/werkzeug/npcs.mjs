@@ -1,0 +1,14 @@
+// Erzeugt netz/npcs.json aus realtime/shared (Händler aus laeden.ts, Figuren der Quests aus quests.ts) – nicht von Hand ändern.
+// Feste Figuren ohne Bedingung; Figuren, die erst mit einem Queststand kommen („kommt“), tragen bedingt=true (die Welt kann sie auslassen).
+// Start (aus probe/godot): node netz/werkzeug/npcs.mjs   (braucht realtime/node_modules)
+import { createRequire } from "node:module"; import fs from "node:fs"; import path from "node:path"; import url from "node:url";
+const hier = path.dirname(url.fileURLToPath(import.meta.url)), rt = path.resolve(hier, "../../../../realtime"), req = createRequire(path.join(rt, "package.json"));
+const { buildSync } = req("esbuild");
+const lade = (f) => { const o = buildSync({ entryPoints: [path.join(rt, f)], bundle: true, platform: "node", format: "cjs", write: false, logLevel: "silent" }); const m = { exports: {} }; new Function("module", "exports", "require", o.outputFiles[0].text)(m, m.exports, req); return m.exports; };
+const U = 6400, aus = {}, blick = (b) => (Array.isArray(b) ? Math.round(Math.atan2(b[1], b[0]) * 1000) / 1000 : 0);
+for (const L of Object.values(lade("shared/laeden.ts").LAEDEN)) if (L.haendler && Number.isFinite(L.x))
+  aus["laden_" + L.id] = { art: L.modell || "npc", name: L.haendler, laden: L.id, x: L.x - U, y: L.y - U, blick: blick(L.blick), richtung: L.blick || [0, 1] };
+for (const Q of lade("shared/quests.ts").QUESTS) for (const f of Q.figuren || []) if (!aus[f.id] && Number.isFinite(f.x))
+  aus[f.id] = { art: f.modell || "npc", name: f.name, quest: Q.id, x: f.x - U, y: f.y - U, blick: blick(f.blick), richtung: f.blick || [0, 1], bedingt: Boolean(f.kommt), wandert: Boolean(f.wandert) };
+fs.writeFileSync(path.join(hier, "../npcs.json"), JSON.stringify(aus));
+console.log("npcs.json:", Object.keys(aus).length, "Figuren,", Object.values(aus).filter((n) => n.bedingt).length, "bedingt");

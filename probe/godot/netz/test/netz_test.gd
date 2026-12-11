@@ -41,7 +41,8 @@ func _process(dt: float) -> void:
 		return
 	if _start < 0.0:
 		_start = _t
-		print("im Spiel: held ", Spielzustand.held.pos, " gegner ", Spielzustand.gegner.size())
+		print("im Spiel: held ", Spielzustand.held.pos, " gegner ", Spielzustand.gegner.size(), " npcs ", Spielzustand.npcs.size(), " kampfart ", Spielzustand.kampfart, " ausdauer ", Spielzustand.held.get("ausdauer"))
+		if Spielzustand.npcs.size() < 100: print("✗ NPCs fehlen"); _fehler += 1
 	var seit := _t - _start
 	var waldmark: bool = not ("--kampf" in OS.get_cmdline_user_args())   # Lauftest (Waldmark-Wege) oder mit --kampf nur Kampf und Chat
 	if waldmark and _schritt < WEGE.size() and seit > 1.0 + _schritt * 8.0:

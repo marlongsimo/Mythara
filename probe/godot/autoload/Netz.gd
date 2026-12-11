@@ -120,8 +120,10 @@ func beitreten() -> void:
 func gehe_zu(pos: Vector2) -> void:
 	_kanal({"t": "lauf", "x": snappedf(pos.x - (_zone.x0 - URSPRUNG), 0.01), "y": snappedf(pos.y - (_zone.y0 - URSPRUNG), 0.01)})
 
-## Rennen an/aus (Laufenergie wie heute: ab 3 %)
+## Rennen an/aus (Laufenergie wie heute: einschalten ab 3 %; Stand in held.ausdauer / ausdauer_max, held.rennt)
 func rennen(an: bool) -> void:
+	if an and float(Spielzustand.held.get("ausdauer", 100.0)) < 3.0:
+		Spielzustand.melden("Zu erschöpft zum Rennen. | Too exhausted to run.", "info"); return
 	_kanal({"t": "sprint", "an": an})
 
 func angreifen(ziel_id) -> void:
@@ -254,6 +256,7 @@ func _kanal_nachricht(m: Dictionary) -> void:
 		"hallo":
 			messung.soll_ms = 1000.0 / maxf(1.0, float(m.get("tick", 2)))
 			takt_ms = messung.soll_ms
+			_npcs_setzen()
 			Spielzustand.verbindung = "im_spiel"
 		"zd":
 			if _leser != null:
@@ -269,7 +272,12 @@ func _kanal_nachricht(m: Dictionary) -> void:
 			for id in Spielzustand.spieler:
 				if _namen.has(id):
 					Spielzustand.spieler[id]["name"] = String(_namen[id].name)
+					Spielzustand.spieler[id]["level"] = int(_namen[id].get("stufe", 1))
+					Spielzustand.spieler[id]["aussehen"] = _aussehen(id)
 					Spielzustand.spieler_geaendert.emit(id)
+			if _namen.has(_held_id) and not Spielzustand.held.is_empty():
+				Spielzustand.held["aussehen"] = _aussehen(_held_id)
+				Spielzustand.held_geaendert.emit()
 
 ## Ein voller Zustand (Spieltakt): Takt messen, Einträge mit Gleit-Start setzen, Verschwundene entfernen
 func _zustand(z: Dictionary) -> void:
@@ -299,6 +307,10 @@ func _zustand(z: Dictionary) -> void:
 				if tot:
 					Spielzustand.melden("Du bist gefallen – gleich stehst du wieder auf. | You fell – you will rise again shortly.", "fehler")
 			neu["wieder"] = float(ich.get("wieder", 0.0))
+			if ich.get("ausdauer") is Array and ich.ausdauer.size() >= 2:   # [Wert in %, rennt] (Kampfregeln v2)
+				neu["ausdauer"] = float(ich.ausdauer[0]); neu["ausdauer_max"] = 100.0; neu["rennt"] = int(ich.ausdauer[1]) == 1
+			if not neu.has("ausdauer"):
+				neu["ausdauer"] = 100.0; neu["ausdauer_max"] = 100.0; neu["rennt"] = false
 			neu.merge({"id": id, "name": String(_ich.get("name", "")), "held": String(_ich.get("held", "")), "level": int(ich.get("stufe", alt.get("level", 1))),
 				"ep": ich.get("ep", alt.get("ep", 0)), "aussehen": alt.get("aussehen", {})}, true)
 			Spielzustand.held_setzen(neu)
@@ -307,7 +319,8 @@ func _zustand(z: Dictionary) -> void:
 			var alt: Dictionary = Spielzustand.spieler.get(id, {})
 			var neu := _eintrag(alt, pos, e, jetzt, alt.is_empty())
 			neu["name"] = String(_namen[id].name) if _namen.has(id) else alt.get("name", "")
-			neu["aussehen"] = alt.get("aussehen", {})
+			neu["aussehen"] = _aussehen(id) if _namen.has(id) else alt.get("aussehen", {})
+			neu["level"] = int(_namen[id].get("stufe", 1)) if _namen.has(id) else alt.get("level", 1)
 			if _geaendert(alt, neu):
 				Spielzustand.spieler_setzen(id, neu)
 		else:
@@ -330,6 +343,10 @@ func _zustand(z: Dictionary) -> void:
 	for ev in z.get("ev", []):
 		if ev is Dictionary:
 			var e2: Dictionary = ev.duplicate()
+			# Felder wie in Spielzustand.gd beschrieben (ziel_id, art, wert) zusätzlich zum Serverformat (a, id, n)
+			e2["ziel_id"] = ev.get("id", -1)
+			e2["art"] = {"schaden": "schaden", "hieb": "schaden", "heil": "heilung", "null": "verfehlt", "block": "verfehlt"}.get(String(ev.get("a", "")), String(ev.get("a", "")))
+			e2["wert"] = ev.get("n", 0)
 			var wer = _wesen(int(ev.get("id", -1)))
 			if wer != null:
 				e2["pos"] = wer.pos
@@ -337,6 +354,7 @@ func _zustand(z: Dictionary) -> void:
 			Spielzustand.kampf_melden(e2)
 	if ich.has("id") and not Spielzustand.held.is_empty():
 		_region_pruefen(Spielzustand.held.pos)
+		_kampfart_pruefen(Spielzustand.held.pos)
 		_pos_melden()
 
 ## Eintrag mit Gleit-Start: beginnt dort, wo die Figur gerade gezeigt wird (wie kampf.ts: vx0 = f.x, t0 = jetzt)
@@ -386,7 +404,7 @@ func _wesen(id: int):
 	return Spielzustand.gegner.get(id)
 
 func _geaendert(alt: Dictionary, neu: Dictionary) -> bool:
-	for k in ["pos", "blick", "lp", "lp_max", "tot", "bits", "name", "anim"]:
+	for k in ["pos", "blick", "lp", "lp_max", "tot", "bits", "name", "anim", "aussehen", "level"]:
 		if alt.get(k) != neu.get(k):
 			return true
 	return false
@@ -400,6 +418,43 @@ func region_bei(p: Vector2) -> String:
 		if wx >= z.x0 and wy >= z.y0 and wx < z.x0 + z.b and wy < z.y0 + z.h:
 			return id
 	return ""
+
+## Kampfart an der Stelle (wie kampf.ts mehrkampf + anschluss.ts kampfartZeigen): "mehr" in Mehrkampf-Bereichen, sonst "einzel"
+## (das Web kennt in der offenen Welt kein „sicher“ mehr – auch die Waldmark gilt als Solo, 25.11.2026)
+func kampfart_bei(p: Vector2) -> String:
+	var x := p.x - (float(_zone.x0) - URSPRUNG)
+	var y := p.y - (float(_zone.y0) - URSPRUNG)
+	for m in _zone.get("mehrkampf", []):
+		if x >= m[0] and x <= m[2] and y >= m[1] and y <= m[3]:
+			return "mehr"
+	return "einzel"
+
+func _kampfart_pruefen(p: Vector2) -> void:
+	var k := kampfart_bei(p)
+	if k != Spielzustand.kampfart:
+		Spielzustand.kampfart = k
+
+## Aussehen eines Helden aus der Namensliste des Servers (n.a, wie kampf.ts): {g, frisur, bart, haar, haut, …}; {} = Grundfigur des Satzes
+func _aussehen(id: int) -> Dictionary:
+	var n = _namen.get(id)
+	return n.a if n is Dictionary and n.get("a") is Dictionary else {}
+
+## Feste Figuren (Händler, Questgeber) aus netz/npcs.json – das Web stellt sie ebenso selbst auf, der Server sendet sie nicht
+func _npcs_setzen() -> void:
+	if not Spielzustand.npcs.is_empty():
+		return
+	var f := FileAccess.open("res://netz/npcs.json", FileAccess.READ)
+	if f == null:
+		return
+	var d = JSON.parse_string(f.get_as_text())
+	if not (d is Dictionary):
+		return
+	for id in d:
+		var n: Dictionary = d[id]
+		if n.get("bedingt", false):
+			continue
+		Spielzustand.npc_setzen(id, {"art": n.art, "name": n.name, "pos": Vector2(n.x, n.y), "blick": n.blick,
+			"richtung": Vector2(n.richtung[0], n.richtung[1]), "anim": "ruhe", "laden": n.get("laden", ""), "quest": n.get("quest", "")})
 
 ## Andere Region betreten: der Welt-Verbindung melden (Boden, Mitspieler, Chat in der Nähe gelten je Region – welt.ts)
 func _region_pruefen(p: Vector2) -> void:
