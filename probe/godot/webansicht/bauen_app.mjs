@@ -28,7 +28,7 @@ let texte = "";
 for (const s of SEITEN) { const p = join(quelle, s); if (!existsSync(p)) continue; let h = readFileSync(p, "utf8");
   h = h.replace(/<head>/i, '<head>\n<script src="bruecke_app.js"></script>');
   /* Spielseite: durchsichtig, Godot zeichnet darunter (nur mit Klasse „godot-welt“, die bruecke_app.js auf der Spielseite setzt) */
-  if (s === "index.html") h = h.replace("</head>", "<style>html.godot-welt,html.godot-welt body,html.godot-welt #ez-feld{background:transparent!important}html.godot-welt #ez-dunkel{display:none!important}</style>\n</head>");
+  if (s === "index.html") h = h.replace("</head>", "<style>html.godot-welt,html.godot-welt body,html.godot-welt #ez-feld{background:transparent!important}html.godot-welt #ez-dunkel{display:none!important}/* Entscheidung des Nutzers 11.12.: keine Angriffs-Knöpfe (Aktionstasten, Waffenwechsel) – angegriffen wird durch Antippen des Gegners */html.godot-welt #ez-tasten,html.godot-welt #ez-tasten button,html.godot-welt #ez-modus{display:none!important}</style>\n</head>");
   h = h.replace(/<script src="download\.js[^"]*"><\/script>/, ""); /* Erst-Download/Service Worker: in der App liegt alles schon da */
   h = h.replace(/<link rel="manifest"[^>]*>/, "");
   writeFileSync(join(aus, "echtzeit", s), h); texte += h; }
