@@ -68,6 +68,8 @@ const B = {
   kamera(_m: number[]) { kameraZahl++; },
   /** Godot meldet einen Tipp in die Welt (CSS-Pixel): war dort wirklich kein HUD? */
   weltTipp(x: number, y: number, ziel?: string) { weltTipps++; if (istHud(x, y)) { falschTipps++; senden({ art: "falsch", x, y }); }
+    /* wie ein Tipp auf die alte 3D-Leinwand: Fenster-Lauscher (z. B. Aktionsmenü „daneben tippen schließt“) bekommen ihn mit */
+    synthetisch = true; (document.getElementById("ez-feld") || document.body).dispatchEvent(new PointerEvent("pointerdown", { clientX: x, clientY: y, bubbles: true, pointerType: "touch", isPrimary: true })); synthetisch = false;
     if (ziel) tatZeigen(ziel); },
   /** Langes Drücken in der Welt: Godot meldet nur Art/Ziel, die Einträge baut die Seite (hier mit dem ORIGINAL-Aktionsmenü) */
   lang(x: number, y: number, art: string, name: string) {
@@ -82,7 +84,8 @@ const B = {
 (window as unknown as { __bruecke: typeof B }).__bruecke = B;
 
 /* HUD-Tipps zählen (landen sie wirklich in der Seite?) */
-addEventListener("pointerdown", (e) => { if (istHud(e.clientX, e.clientY)) hudTipps++; else { falschTipps++; senden({ art: "falsch_web", x: e.clientX, y: e.clientY }); } }, true);
+let synthetisch = false;
+addEventListener("pointerdown", (e) => { if (synthetisch) return; if (istHud(e.clientX, e.clientY)) hudTipps++; else { falschTipps++; senden({ art: "falsch_web", x: e.clientX, y: e.clientY }); } }, true);
 
 function pingReihe(n: number) { let i = 0; const los = () => { if (i++ >= n) return; senden({ art: "ping2", t: performance.now() }); setTimeout(los, 30); }; los(); }
 const median = (a: number[]) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
