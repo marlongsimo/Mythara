@@ -55,10 +55,10 @@ func laden(eltern: Node, versatz: Vector3) -> void:
 	if f == null:
 		status += " – bin nicht lesbar"
 		return
-	buf = f.get_buffer(f.get_length())
+	buf = f.get_buffer(f.get_length()).decompress(int(j["roh"]), FileAccess.COMPRESSION_DEFLATE)
 	status += ", bin %d B" % buf.size()
 	for i in j["textures"].size():
-		texs.append(load("res://daten/tex%d.png" % i))
+		texs.append(load("res://daten/tex%d.png" % i) if ResourceLoader.exists("res://daten/tex%d.png" % i) else null)
 	for i in j["materials"].size():
 		var m: Dictionary = j["materials"][i]
 		if absf(float(m["color"][0]) - 1.1) < 0.001 and bool(m["vc"]) and int(m["map"]) >= 0:

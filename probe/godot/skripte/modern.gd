@@ -2,45 +2,11 @@ extends RefCounted
 ## Stil „Modern“ (klar und kräftig): weicher gebackener Boden mit Detail, Grasbüschel und Blumen im Wind, Himmel mit Dunst,
 ## Schatten, kräftigere Farben, leichtes Leuchten, Randabdunklung. Geometrie der Häuser, Bäume und Figuren bleibt die echte.
 
-const BODEN_SHADER := """
-shader_type spatial;
-render_mode diffuse_lambert, specular_disabled;
-uniform sampler2D boden : source_color, filter_linear, repeat_disable;
-uniform sampler2D detail : filter_linear, repeat_enable;
-uniform vec4 bereich;   // x0, z0, Breite, Höhe (Felder = Meter)
-varying highp vec3 wp;
-varying highp vec2 buv;
-void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; buv = (wp.xz - bereich.xy) / bereich.zw; }
-void fragment() {
-	// Ohne Mip-Stufen (filter_linear): am Handy lieferte jede Mip-Auswahl nur den Mittelwert (einheitliches Dunkelgrün)
-	vec3 g = texture(boden, buv).rgb;
-	highp vec2 p = wp.xz;
-	float d1 = texture(detail, p / 2.3).r;
-	float d2 = texture(detail, p / 9.0 + vec2(0.37, 0.71)).r;
-	ALBEDO = g * (0.82 + 0.36 * d1) * (0.9 + 0.2 * d2);
-	ROUGHNESS = 1.0;
-}
-"""
-
-## Diagnose (Knopf „Diag“): zeigt, was der Boden-Shader am Handy rechnet
-const DIAG_SHADER := """
-shader_type spatial;
-render_mode unshaded;
-uniform vec4 bereich;
-uniform float modus = 0.0;
-varying highp vec3 wp;
-varying highp vec2 buv;
-void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; buv = (wp.xz - bereich.xy) / bereich.zw; }
-void fragment() {
-	if (modus < 1.5) { ALBEDO = vec3(fract(buv.x * 8.0), fract(buv.y * 8.0), 0.0); }   // 8 x 8 Raster aus der Bild-Koordinate
-	else { ALBEDO = vec3(fract(wp.x / 8.0), fract(wp.z / 8.0), 0.5); }                   // Weltkoordinate
-}
-"""
-
 const GRAS_SHADER := """
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_disabled;
-uniform sampler2D boden : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D typ : filter_nearest, repeat_disable;
+uniform vec3 pal[18];
 uniform vec4 bereich;
 varying highp vec3 wurzel;
 varying highp vec2 guv;
@@ -59,7 +25,7 @@ void vertex() {
 	NORMAL = vec3(0.0, 1.0, 0.0);
 }
 void fragment() {
-	vec3 g = textureLod(boden, guv, 2.0).rgb;
+	vec3 g = pal[int(texture(typ, guv).r * 255.0 + 0.5)];
 	vec3 gras = g * mix(0.68, 1.2, spitze) * (0.88 + 0.24 * zufall.x) + vec3(0.03, 0.025, 0.0) * spitze;
 	vec3 farben[4] = vec3[](vec3(0.95, 0.80, 0.18), vec3(0.95, 0.93, 0.88), vec3(0.80, 0.22, 0.18), vec3(0.55, 0.40, 0.85));
 	vec3 bl = farben[int(zufall.y * 3.99)];
@@ -69,27 +35,18 @@ void fragment() {
 """
 
 var env: Environment
-var boden_mat: ShaderMaterial
 var gras_knoten: Node3D
 var vignette: TextureRect
 
-func bauen(haupt: Node3D, u: Dictionary, hoehe: Callable) -> void:
+func bauen(haupt: Node3D, u: Dictionary, hoehe: Callable, gelaende) -> void:
 	var bereich := Vector4(float(u["x0"]), float(u["z0"]), float(u["b"]), float(u["h"]))
-	var boden_tex: Texture2D = load("res://daten/boden_modern.png")
-	# Boden
-	boden_mat = ShaderMaterial.new()
-	var sh := Shader.new()
-	sh.code = BODEN_SHADER
-	boden_mat.shader = sh
-	boden_mat.set_shader_parameter("boden", boden_tex)
-	boden_mat.set_shader_parameter("detail", load("res://daten/detail.png"))
-	boden_mat.set_shader_parameter("bereich", bereich)
 	# Gras und Blumen
 	var gm := ShaderMaterial.new()
 	var gs := Shader.new()
 	gs.code = GRAS_SHADER
 	gm.shader = gs
-	gm.set_shader_parameter("boden", boden_tex)
+	gm.set_shader_parameter("typ", gelaende.typ_tex)
+	gm.set_shader_parameter("pal", gelaende.mat.get_shader_parameter("pal"))
 	gm.set_shader_parameter("bereich", bereich)
 	gras_knoten = Node3D.new()
 	haupt.add_child(gras_knoten)

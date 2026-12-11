@@ -66,7 +66,12 @@ var modern_obj
 var stil_modern := true
 # Licht je Stil (Verhältnis Sonne : Umgebung wie live 2,9 : 1,1, damit Wände Licht- und Schattenseiten haben)
 var L := {"live": {"sonne": 4.6, "umg": 1.75, "sat": 0.82}, "modern": {"sonne": 1.9, "umg": 0.7, "sat": 1.0}}
-var stil_knopf: Button
+var gelaende_obj
+var ladezeit_ms := 0
+var szene_mb := 0.0
+var daecher_aus := false      # Einstellung „Dächer“ (user://einstellungen.cfg)
+var daecher_knopf: Button
+var alle_daecher: Array = []
 var neue_haeuser: Array = []
 
 # ───────────────────────── Bewohner (NPCs) wie im Live-Client ─────────────────────────
@@ -240,6 +245,40 @@ func _klar_material() -> ShaderMaterial:
 			klar_mat.set_shader_parameter(n, load("res://daten/korn_%s.png" % n))
 	return klar_mat
 
+## Teile eines Gebäude-Modells einsammeln: Mesh und Lage; das Teil „dach“ getrennt von der Hülle
+func _bau_teile(n: Node, t: Transform3D, aus: Dictionary) -> void:
+	for c in n.get_children():
+		var ct := t
+		if c is Node3D:
+			ct = t * (c as Node3D).transform
+		if c is MeshInstance3D and (c as MeshInstance3D).mesh != null:
+			var art := "dach" if _unter_dach(c) else "huelle"
+			aus[art].append([(c as MeshInstance3D).mesh, ct])
+		_bau_teile(c, ct, aus)
+
+func _unter_dach(n: Node) -> bool:
+	while n != null:
+		if n.name == "dach":
+			return true
+		n = n.get_parent()
+	return false
+
+func _bau_multimesh(teile: Array, xfs: Array) -> void:
+	if xfs.is_empty():
+		return
+	for t in teile:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = t[0]
+		mm.instance_count = xfs.size()
+		for i in xfs.size():
+			mm.set_instance_transform(i, (xfs[i] as Transform3D) * (t[1] as Transform3D))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.material_override = _klar_material()
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		add_child(mmi)
+
 func _klar_anwenden(n: Node) -> void:
 	if n is GeometryInstance3D:
 		(n as GeometryInstance3D).material_override = _klar_material()
@@ -250,26 +289,64 @@ var schatten_knopf: Button
 func _ready() -> void:
 	rng.seed = 4711
 	welt = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt.json"))
+	var t_start := Time.get_ticks_msec()
 	umgebung = JSON.parse_string(FileAccess.get_file_as_string("res://daten/umgebung.json"))
+	gelaende_obj = load("res://skripte/gelaende.gd").new()
+	gelaende_obj.daten(umgebung)
 	_umgebung_bauen()
 	szene_obj = load("res://skripte/szene.gd").new()
 	szene_obj.laden(self, Vector3(-6400, 0, -6400))
+	gelaende_obj.bauen(self, umgebung)
 	modern_obj = load("res://skripte/modern.gd").new()
-	modern_obj.bauen(self, umgebung, _h)
+	modern_obj.bauen(self, umgebung, _h, gelaende_obj)
+	_einstellungen_laden()
+	if "dachaus" in OS.get_cmdline_user_args():
+		daecher_aus = true
 	# Alle Gebäude der Waldmark im Stil „Klar“ (haus/bauten_klar.py), an den Plätzen der Live-Welt; Höhe wie welt3d: hoehe(x, y - 0.5)
 	var plaetze: Array = JSON.parse_string(FileAccess.get_file_as_string("res://haus/bauten/bauten.json"))
+	# Jedes Gebäude (Bauplan) liegt nur einmal als Modell vor; die Plätze (Position, Drehung, Größe) stehen in bauten.json.
+	# Hülle und Dach werden je Bauplan als MultiMesh gezeichnet; nur betretbare Häuser bekommen ein eigenes Dach-Teil, das sich ausblenden lässt.
+	var vorlagen := {}
+	var huellen := {}
+	var daecher := {}
 	for pl in plaetze:
-		var g: Node3D = load("res://haus/bauten/%s.glb" % pl["id"]).instantiate()
-		g.position = Vector3(float(pl["x"]), _h(float(pl["x"]), float(pl["y"]) - 0.5), float(pl["y"]))
-		g.rotation.y = -deg_to_rad(float(pl["dreh"]))
-		g.scale = Vector3.ONE * float(pl["s"])
-		_klar_anwenden(g)
-		add_child(g)
-		neue_haeuser.append(g)
-		var dn := g.get_node_or_null("dach")
+		var id: String = pl["id"]
+		if not vorlagen.has(id):
+			var inst: Node = load("res://haus/bauten/%s.glb" % id).instantiate()
+			var teile := {"huelle": [], "dach": []}
+			_bau_teile(inst, Transform3D.IDENTITY, teile)
+			vorlagen[id] = teile
+			inst.free()
+			huellen[id] = {}
+			daecher[id] = {}
+		var sc := float(pl["s"])
+		var xf := Transform3D(Basis(Vector3.UP, -deg_to_rad(float(pl["dreh"]))).scaled(Vector3.ONE * sc), Vector3(float(pl["x"]), _h(float(pl["x"]), float(pl["y"]) - 0.5), float(pl["y"])))
+		var gk := Vector2i(int(floor(float(pl["x"]) / 32.0)), int(floor(float(pl["y"]) / 32.0)))   # je Chunk ein MultiMesh: der Sichtkegel lässt Fernes weg
+		if not huellen[id].has(gk):
+			huellen[id][gk] = []
+			daecher[id][gk] = []
+		huellen[id][gk].append(xf)
+		var betretbar: bool = not (pl.get("raeume", []) as Array).is_empty()
+		var dn: Node3D = null
+		if betretbar:
+			dn = Node3D.new()
+			dn.transform = xf
+			for t in vorlagen[id]["dach"]:
+				var mi := MeshInstance3D.new()
+				mi.mesh = t[0]
+				mi.transform = t[1]
+				mi.material_override = _klar_material()
+				dn.add_child(mi)
+			add_child(dn)
+			alle_daecher.append(dn)
+		else:
+			daecher[id][gk].append(xf)
 		for r in pl.get("raeume", []):
-			var sc := float(pl["s"])
-			raeume.append({"dach": dn, "rect": Rect2(float(pl["x"]) + float(r[0]) * sc, float(pl["y"]) + float(r[2]) * sc, (float(r[1]) - float(r[0])) * sc, (float(r[3]) - float(r[2])) * sc), "gebaeude": g})
+			raeume.append({"dach": dn, "rect": Rect2(float(pl["x"]) + float(r[0]) * sc, float(pl["y"]) + float(r[2]) * sc, (float(r[1]) - float(r[0])) * sc, (float(r[3]) - float(r[2])) * sc)})
+	for id in vorlagen:
+		for gk in huellen[id]:
+			_bau_multimesh(vorlagen[id]["huelle"], huellen[id][gk])
+			_bau_multimesh(vorlagen[id]["dach"], daecher[id][gk])
 	# Kleinteile im Stil „Klar“ (haus/kleinteile_klar.py): je Art ein MultiMesh
 	var kt: Array = JSON.parse_string(FileAccess.get_file_as_string("res://haus/kleinteile/kleinteile.json"))
 	var kt_arten := {}
@@ -331,8 +408,13 @@ func _ready() -> void:
 		if a.begins_with("dist="): dist = float(a.substr(5))
 		if a.begins_with("n="): n0 = int(a.substr(2))
 		if a.begins_with("pitch="): pitch = float(a.substr(6))
-		if a == "live": stil_modern = false
 	_stil_setzen(stil_modern)
+	ladezeit_ms = Time.get_ticks_msec() - t_start
+	szene_mb = 0.0
+	for f in ["szene.bin", "szene.json", "hoehe.bild", "splat.bild", "umgebung.json", "detail.png"]:
+		var fa := FileAccess.open("res://daten/" + f, FileAccess.READ)
+		if fa != null:
+			szene_mb += float(fa.get_length()) / 1048576.0
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("dist="): dist = float(a.substr(5))
 		if a.begins_with("pitch="): pitch = float(a.substr(6))
@@ -440,48 +522,32 @@ func _h(x: float, z: float) -> float:
 	return e + (c - e) * (1.0 - fx) + (bb - e) * (1.0 - fz)
 
 # ───────────────────────── Stil: Live / Modern ─────────────────────────
-func _stil_setzen(modern: bool) -> void:
-	stil_modern = modern
-	we.environment = modern_obj.env if modern else env_live
-	var l: Dictionary = L["modern" if modern else "live"]
+func _stil_setzen(_modern: bool) -> void:
+	# Es gibt nur noch den neuen Stil („Modern“); der alte Live-Stil entfiel mit den Altdaten der Szene (Größe).
+	stil_modern = true
+	we.environment = modern_obj.env
+	var l: Dictionary = L["modern"]
 	we.environment.ambient_light_energy = l["umg"]
 	we.environment.adjustment_saturation = l["sat"]
-	for mi in szene_obj.boden_mis:
-		(mi as MeshInstance3D).material_override = modern_obj.boden_mat if modern else null
-	modern_obj.gras_knoten.visible = modern
-	szene_obj.muster(modern)
-	for mi in szene_obj.ersetzt:
-		mi.visible = not modern
+	modern_obj.gras_knoten.visible = true
+	szene_obj.muster(true)
 	for h in neue_haeuser:
-		h.visible = modern
+		h.visible = true
 	if modern_obj.vignette != null:
-		modern_obj.vignette.visible = modern
-	if modern:
-		licht.light_color = Color("ffdca8")   # goldene Sonne; die Schatten bleiben kühl
-		licht.light_energy = l["sonne"]
-		licht.basis = Basis.looking_at(Vector3(30, -40, -24).normalized())
-		licht.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-		licht.directional_shadow_max_distance = 35.0
-		licht.shadow_blur = 1.6
-		licht.shadow_opacity = 0.55
-		pitch = 48.0
-		dist = 12.0
-		kamera.fov = 45.0
-	else:
-		licht.light_color = Color("ffdcae")
-		licht.light_energy = l["sonne"]
-		licht.basis = Basis.looking_at(Vector3(30, -55, -22).normalized())
-		licht.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-		licht.directional_shadow_max_distance = 76.0
-		licht.shadow_blur = 1.0
-		licht.shadow_opacity = 1.0
-		pitch = 54.4
-		dist = 14.0   # Live-Standard 24, am Handy zoomt man meist näher heran
-		kamera.fov = 42.0
-	schatten_an = modern
+		modern_obj.vignette.visible = true
+	licht.light_color = Color("ffdca8")   # goldene Sonne; die Schatten bleiben kühl
+	licht.light_energy = l["sonne"]
+	licht.basis = Basis.looking_at(Vector3(30, -40, -24).normalized())
+	licht.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	licht.directional_shadow_max_distance = 35.0
+	licht.shadow_blur = 1.6
+	licht.shadow_opacity = 0.55
+	pitch = 48.0
+	dist = 12.0
+	kamera.fov = 45.0
+	schatten_an = true
 	licht.shadow_enabled = schatten_an
-	if stil_knopf != null:
-		stil_knopf.text = "Stil: " + ("Modern" if modern else "Live")
+	if schatten_knopf != null:
 		schatten_knopf.text = "Schatten: " + ("an" if schatten_an else "aus")
 
 # ───────────────────────── Modelle aus glb: als MultiMesh ─────────────────────────
@@ -895,10 +961,6 @@ func _oberflaeche_bauen() -> void:
 	var hb2 := HBoxContainer.new()
 	hb2.add_theme_constant_override("separation", 8)
 	vb.add_child(hb2)
-	stil_knopf = Button.new()
-	stil_knopf.custom_minimum_size = Vector2(0, 56)
-	stil_knopf.pressed.connect(func(): _stil_setzen(not stil_modern))
-	hb2.add_child(stil_knopf)
 	schatten_knopf = Button.new()
 	schatten_knopf.custom_minimum_size = Vector2(0, 56)
 	schatten_knopf.pressed.connect(func():
@@ -914,19 +976,18 @@ func _oberflaeche_bauen() -> void:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync_an else DisplayServer.VSYNC_DISABLED)
 		bv.text = "VSync: " + ("an" if vsync_an else "aus"))
 	hb2.add_child(bv)
-	stil_knopf.text = "Stil: " + ("Modern" if stil_modern else "Live")
 	schatten_knopf.text = "Schatten: " + ("an" if schatten_an else "aus")
 	var hb3 := HBoxContainer.new()
 	hb3.add_theme_constant_override("separation", 8)
 	vb.add_child(hb3)
-	var bd := Button.new()
-	bd.text = "Diag: 0"
-	bd.custom_minimum_size = Vector2(0, 56)
-	bd.pressed.connect(func():
-		diag = (diag + 1) % 4
-		bd.text = "Diag: %d" % diag
-		_diag_setzen())
-	hb3.add_child(bd)
+	daecher_knopf = Button.new()
+	daecher_knopf.custom_minimum_size = Vector2(0, 56)
+	daecher_knopf.text = "Dächer: " + ("Immer aus" if daecher_aus else "Automatisch")
+	daecher_knopf.pressed.connect(func():
+		daecher_aus = not daecher_aus
+		_einstellungen_speichern()
+		daecher_knopf.text = "Dächer: " + ("Immer aus" if daecher_aus else "Automatisch"))
+	hb3.add_child(daecher_knopf)
 	var br := Button.new()
 	br.text = "Auflösung: %d%%" % int(get_viewport().scaling_3d_scale * 100.0)
 	br.custom_minimum_size = Vector2(0, 56)
@@ -937,47 +998,34 @@ func _oberflaeche_bauen() -> void:
 		br.text = "Auflösung: %d%%" % int(stufen[i] * 100.0))
 	hb3.add_child(br)
 
-var diag := 0
-var diag_mat: ShaderMaterial
-var rot_mat: StandardMaterial3D
-## Diagnose am Handy: 1 = alle Szenen-Meshes einfarbig rot ohne Licht, 2 = Boden zeigt die Bild-Koordinate, 3 = Boden zeigt die Weltkoordinate
-func _diag_setzen() -> void:
-	if rot_mat == null:
-		rot_mat = StandardMaterial3D.new()
-		rot_mat.albedo_color = Color(1, 0, 0)
-		rot_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		diag_mat = ShaderMaterial.new()
-		var sh := Shader.new()
-		sh.code = load("res://skripte/modern.gd").DIAG_SHADER
-		diag_mat.shader = sh
-		diag_mat.set_shader_parameter("bereich", Vector4(float(umgebung["x0"]), float(umgebung["z0"]), float(umgebung["b"]), float(umgebung["h"])))
-	for mi in szene_obj.alle_mis:
-		(mi as MeshInstance3D).material_override = null
-	for mi in szene_obj.boden_mis:
-		(mi as MeshInstance3D).material_override = modern_obj.boden_mat if stil_modern else null
-	if diag == 1:
-		for mi in szene_obj.alle_mis:
-			(mi as MeshInstance3D).visible = true
-			(mi as MeshInstance3D).material_override = rot_mat
-	elif diag >= 2:
-		diag_mat.set_shader_parameter("modus", float(diag - 1))
-		for mi in szene_obj.boden_mis:
-			(mi as MeshInstance3D).visible = true
-			(mi as MeshInstance3D).material_override = diag_mat
-
 var _mess := 0
 func _daecher_pruefen() -> void:
-	# Dach ausblenden, solange der Held im Raum steht (wie im Live-Client)
+	# Automatisch: Dach ausblenden, solange der Held im Raum steht (Obergeschosse gibt es nicht); „Immer aus“: alle Dächer dauerhaft weg
+	if daecher_aus:
+		for dn in alle_daecher:
+			if is_instance_valid(dn):
+				(dn as Node3D).visible = false
+		return
 	var hp: Vector3 = held["wurzel"].position
 	var p2 := Vector2(hp.x, hp.z)
 	var drin := {}
 	for r in raeume:
 		if (r["rect"] as Rect2).grow(0.15).has_point(p2):
 			drin[r["dach"]] = true
-	for r in raeume:
-		var dn = r["dach"]
-		if dn != null and is_instance_valid(dn):
-			dn.visible = not drin.has(dn)
+	for dn in alle_daecher:
+		if is_instance_valid(dn):
+			(dn as Node3D).visible = not drin.has(dn)
+
+func _einstellungen_laden() -> void:
+	var cf := ConfigFile.new()
+	if cf.load("user://einstellungen.cfg") == OK:
+		daecher_aus = bool(cf.get_value("anzeige", "daecher_aus", false))
+
+func _einstellungen_speichern() -> void:
+	var cf := ConfigFile.new()
+	cf.load("user://einstellungen.cfg")
+	cf.set_value("anzeige", "daecher_aus", daecher_aus)
+	cf.save("user://einstellungen.cfg")
 
 func _process(dt: float) -> void:
 	_mess += 1
@@ -993,5 +1041,5 @@ func _process(dt: float) -> void:
 		t_info = 0.25
 		var dc := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		var tri := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
-		info.text = "Renderer: " + RenderingServer.get_current_rendering_method() + " · " + RenderingServer.get_video_adapter_name() + "\nMeshes %d · Boden %d\n" % [szene_obj.alle_mis.size(), szene_obj.boden_mis.size()] + szene_obj.status + "\n%d FPS  ·  %.1f ms\n%d Draw Calls  ·  %dk Dreiecke\n%d Figuren  (%d Gegner + Held)" % [
+		info.text = "Renderer: " + RenderingServer.get_current_rendering_method() + " · " + RenderingServer.get_video_adapter_name() + "\nSzene %.1f MB · Laden %.1f s\n" % [szene_mb, ladezeit_ms / 1000.0] + szene_obj.status + "\n%d FPS  ·  %.1f ms\n%d Draw Calls  ·  %dk Dreiecke\n%d Figuren  (%d Gegner + Held)" % [
 			Engine.get_frames_per_second(), 1000.0 / maxf(1.0, Engine.get_frames_per_second()), dc, tri / 1000, anz_gegner + 1, anz_gegner]

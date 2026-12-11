@@ -118,7 +118,7 @@ for e in neue_meshes:
     weg = np.zeros(W.shape[0], bool)
     for (px, pz) in ERSETZT_INST:
         weg |= (np.abs(W[:, 12] - px) < 0.05) & (np.abs(W[:, 14] - pz) < 0.05)
-    for teil, maske in ((k, ~weg), (k[:3] + ("ersetzt", "props"), weg)):
+    for teil, maske in ((k, ~weg),):                       # ersetzte Kleinteile entfallen ganz (neues Modell steht an der Stelle)
         if not maske.any(): continue
         G = inst_gr.setdefault(teil, {"m": [], "c": [], "farbe": "instCol" in e})
         G["m"].append(W[maske]); G["c"].append(C[maske])
@@ -134,12 +134,31 @@ for (geo, mats, cast, bx, by), G in inst_gr.items():
     neue_meshes.append(e)
 EINS = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
 for (chunk, mat, cast), G in gruppen.items():
+    if chunk.startswith("ersetzt:") or mat == BODEN_MAT:   # alte Gebäude und das Gelände-Netz entfallen: Gebäude kommen aus den Bauplänen, das Gelände aus Höhenbild und Splatmap
+        continue
     gi = {"pos": push(np.concatenate(G["pos"]).astype(np.float32)), "nor": push(np.concatenate(G["nor"]).astype(np.float32)),
           "uv": push(np.concatenate(G["uv"]).astype(np.float32)), "col": push(np.concatenate(G["col"]).astype(np.float32)),
           "idx": push(np.concatenate(G["idx"]).astype(np.int32)), "groups": [], "n": G["n"]}
     geos.append(gi)
     neue_meshes.append({"name": chunk if chunk.startswith("ersetzt:") else "zusammen", "chunk": chunk, "geo": len(geos) - 1, "mats": [mat], "matrix": EINS, "cast": cast})
 j["geos"] = geos; j["meshes"] = neue_meshes
-open(os.path.join(d, "szene.bin"), "wb").write(b"".join(teile))
+# Materialien und Texturen, die nach dem Entfernen von Gelände und alten Gebäuden nicht mehr vorkommen, entfallen (Dateien tex<i>.png werden gelöscht)
+benutzt = {m for e in neue_meshes for m in e["mats"]}
+tex_benutzt = set()
+for i, m in enumerate(j["materials"]):
+    if i not in benutzt:
+        m["map"] = -1
+    elif m["map"] >= 0:
+        tex_benutzt.add(m["map"])
+for i in range(len(j["textures"])):
+    if i not in tex_benutzt:
+        _f = os.path.join(d, f"tex{i}.png")
+        if os.path.exists(_f): os.remove(_f)
+        for _e in (".import",):
+            if os.path.exists(_f + _e): os.remove(_f + _e)
+import zlib
+roh = b"".join(teile)
+j["roh"] = len(roh)                                         # Größe nach dem Entpacken (Godot: PackedByteArray.decompress)
+open(os.path.join(d, "szene.bin"), "wb").write(zlib.compress(roh, 9))
 json.dump(j, open(os.path.join(d, "szene.json"), "w"))
 print("Meshes:", len(neue_meshes), "(davon fest zusammengefasst:", len(gruppen), ")", "Daten:", round(off / 1e6, 1), "MB")

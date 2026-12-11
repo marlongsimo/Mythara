@@ -133,6 +133,8 @@ if __name__ == "__main__":
     sz = json.load(open("daten/szene.json"))
     ergebnis = {}
     for t in range(len(sz["textures"])):
+        if not os.path.exists(f"daten/tex{t}.png"):
+            continue                                   # schon entfernt (unbenutzt)
         md5 = hashlib.md5(open(f"daten/tex{t}.png", "rb").read()).hexdigest()
         art = zuordnung.get(md5)
         if art:
@@ -147,3 +149,7 @@ if __name__ == "__main__":
         Image.fromarray(normal(hoehe, 3.0 if art in ("stein", "ziegel", "holz", "schindel") else 1.6)).save(f"daten/muster_{art}_n.png")
     json.dump({str(k): v for k, v in ergebnis.items()}, open("daten/muster.json", "w"))
     print("Muster:", ergebnis)
+    # Die ersetzten Live-Texturen werden nicht mehr gebraucht (es gibt nur noch den neuen Stil): Dateien entfernen, spart Größe
+    for t in ergebnis:
+        for f in (f"daten/tex{t}.png", f"daten/tex{t}.png.import"):
+            if os.path.exists(f): os.remove(f)
