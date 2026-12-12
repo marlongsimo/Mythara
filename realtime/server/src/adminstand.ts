@@ -16,7 +16,7 @@ export const echt = (id: string): string => (istVirtuell(id) ? id.slice(ADMIN_VO
 
 /** Eine rpg_held-Zeile (nur die Spalten, die der Server liest) */
 export type HeldZeile = Record<string, unknown> & { quests: Record<string, { s: string; z: number }>; questpunkte: number; inventar: Record<string, unknown> | null; lp_stand: { lp: number; z: number } | null };
-export interface AdminStand { v: 1; held: HeldZeile; ep: Record<string, number>; seelen: number; siege: { ort: string; kampf: string }[]; aktiv: string; position: { region: string; x: number | null; y: number | null } | null; voreinstellung?: string }
+export interface AdminStand { v: 1; held: HeldZeile; ep: Record<string, number>; seelen: number; siege: { ort: string; kampf: string }[]; aktiv: string; position: { region: string; x: number | null; y: number | null; updated_at?: string } | null; voreinstellung?: string }
 
 const SKILLS = ["geschick", "staerke", "fernkampf", "magie", "lp", "defense"] as const;
 const MAX_KAMPF = Math.floor(100 * (Math.pow(100, 2.2) - 1)), MAX: Record<string, number> = { lp: 700000, defense: 1400000 };
@@ -98,7 +98,7 @@ export function weiche(sb: Sb): Sb {
         for (const k of SKILLS) H["skill_" + k] = kappe(k, Number(H["skill_" + k] || 0) + Math.max(0, Number(x[k]) || 0));
         const b = (a.p_berufe as Record<string, number>) || {}; if (Object.keys(b).length && H.inventar) { const B = { ...((H.inventar.berufe as Record<string, number>) || {}) }; for (const [k, v] of Object.entries(b)) B[k] = Math.min(200000000, (B[k] || 0) + Math.max(0, Math.floor(Number(v) || 0))); H.inventar = { ...H.inventar, berufe: B }; }
         H.questpunkte = (H.questpunkte || 0) + Math.min(10, Math.max(0, Number(a.p_punkte) || 0)); return fertig(true); }
-      case "rpg_echtzeit_position_setzen": st.position = { region: String(a.p_region || ""), x: a.p_x === null ? null : Number(a.p_x), y: a.p_y === null ? null : Number(a.p_y) }; return fertig(null);
+      case "rpg_echtzeit_position_setzen": st.position = { region: String(a.p_region || ""), x: a.p_x === null ? null : Number(a.p_x), y: a.p_y === null ? null : Number(a.p_y), updated_at: new Date().toISOString() }; return fertig(null);
       case "rpg_echtzeit_held_setzen": st.aktiv = String(a.p_held || ""); return fertig(null);
       case "rpg_held_aussehen_setzen": { const p = (a.p_aussehen as Record<string, unknown>) || {}; for (const k of ["geschlecht", "frisur", "bart", "haarfarbe", "hautfarbe"]) if (typeof p[k] === "string") H[k] = p[k]; return fertig(true); }
       case "rpg_echtzeit_gutschrift": { const ep = (a.p_ep as Record<string, number>) || {}; for (const [k, v] of Object.entries(ep)) st.ep[k] = (st.ep[k] || 0) + Math.max(0, Math.floor(Number(v) || 0)); st.seelen += Math.max(0, Number(a.p_seelen) || 0); return fertig({ ep: st.ep, seelen: st.seelen }); }
