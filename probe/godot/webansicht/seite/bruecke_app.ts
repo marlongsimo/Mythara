@@ -69,9 +69,21 @@ if (inApp()) {
 
 if (inApp()) {
   document.documentElement.classList.add("godot");
-  /* Vorspann: Anmelde- und Willkommenseite stehen vor einer 3D-Kamerafahrt in Godot → Seite durchsichtig (Stil in bauen_app.mjs) und Signal an Godot */
-  { const seite = location.pathname.split("/").pop() || "index.html", an = seite === "anmelden.html" || seite === "willkommen.html";
-    document.documentElement.classList.toggle("vorspann", an); senden({ art: "vorspann", an }); }
+  /* Vorspann: Anmelde- und Willkommenseite stehen vor einer 3D-Kamerafahrt in Godot. Die Seite meldet {art:"vorspann", an}; durchsichtig wird sie ERST, wenn Godot
+     den Vorspann freigibt: js("__rmVorspannFrei(true)") (Klasse „frei“, Stil in bauen_app.mjs). Ohne Freigabe zeigt sie ihr normales Hintergrundbild.
+     Die Freigabe überlebt den Seitenwechsel Anmeldung → Willkommen (sessionStorage), nicht aber das Verlassen der Vorspann-Seiten. */
+  { const seite = location.pathname.split("/").pop() || "index.html", an = seite === "anmelden.html" || seite === "willkommen.html", doc = document.documentElement;
+    const lesen = (): boolean => { try { return sessionStorage.getItem("rm_vorspann_frei") === "1"; } catch { return false; } };
+    const setzen = (frei: boolean) => { try { if (frei) sessionStorage.setItem("rm_vorspann_frei", "1"); else sessionStorage.removeItem("rm_vorspann_frei"); } catch { /* egal */ } doc.classList.toggle("frei", frei && an); };
+    doc.classList.toggle("vorspann", an); doc.classList.toggle("frei", an && lesen());
+    (window as unknown as { __rmVorspannFrei: (frei: boolean) => void }).__rmVorspannFrei = (frei) => setzen(Boolean(frei));
+    if (!an) setzen(false);   /* Spiel, Heldeneditor, Rechtliches: Freigabe beendet */
+    senden({ art: "vorspann", an });
+    /* Spiel an/aus und Karte: Auf jeder Seite außer dem Spiel die Godot-Karte leeren (nach Abmeldung wegen Untätigkeit blieb sie sichtbar) */
+    const imSpiel = seite === "index.html" || seite === "";
+    senden({ art: "spiel", an: imSpiel });
+    if (!imSpiel) senden({ b: [{ t: "karte", r: null, felder: 0 }] });
+    addEventListener("pagehide", () => { if (imSpiel) senden({ b: [{ t: "karte", r: null, felder: 0 }] }); }); }
   const los = () => {
     if (!document.getElementById("ez-feld")) return;
     document.documentElement.classList.add("godot-welt"); /* nur die Spielseite: durchsichtig (Stil in bauen_app.mjs) */
