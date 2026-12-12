@@ -164,6 +164,7 @@ Jedes Skript nennt Aufruf und Eingaben in seinem Kopf (`head -20 fabrik/<datei>`
 | `v4_bauen.py` | Helden v4: Spieldateien bauen (gleiches Format wie die Grundfiguren v3: Grunddatei + <figur>.teile/ + <figur>.json). |
 | `v4_bewegungen.py` | Bewegungen für Helden v4 (ein Skelett, 43 Knochen) neu bauen. |
 | `v4_bogen_stufen.py` | Helden v4: den Trainingsbogen in Stufen und als Wachbogen einfärben (nur Textur; Netz und Spann-Form „Draw“ bleiben). |
+| `v4_meshy_umlegen.py` | Helden v4: Meshy-/Mixamo-Bewegungen auf das v4-Skelett umlegen und auf das Spieltempo eichen (Gehen 1,61, Laufen 4,19 m/s); mit `MESSEN` die Schrittgeschwindigkeit vorhandener Bewegungen. Ergebnis mit `anim_einsetzen.mjs` in die Spieldateien. |
 | `v4_spiel.sh` | Helden v4: alle Spieldateien in einem Lauf (Bewegungen, Stufen, Teile, Hauttexturen, Regeln, Handy-Fassungen). |
 | `v4_stufe.py` | Helden v4: ein Rüstungsset in eine Stufe einfärben (nur Textur, Netz bleibt gleich). |
 | `v4_stufen.sh` | Helden v4: die drei Grundsets (Plattenpanzer, Waldläufer, Magier) von Mann und Frau in allen Stufen einfärben. |
