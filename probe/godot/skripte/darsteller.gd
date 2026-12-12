@@ -365,6 +365,64 @@ const ANGRIFF_KLASSE := {"schwert": "hieb1h", "zweihand": "hieb2h", "dolch": "st
 const ANGRIFF_ERSATZ := {"hieb1h": "stich", "hieb_kolben": "angriff", "zauber_buch": "zauber_stab"}
 const HALTUNG := {"zweihand": "_2h", "speer": "_2h", "bogen": "_bogen", "buch": "_buch"}   # Lauf-/Ruhe-Varianten der Heldenmodelle
 
+## Werkzeug in der rechten Hand (Beil, Spitzhacke, Rute, Hammer …): url der Seite -> modelle/utensilien/<datei>.glb; Waffe und Schild sind solange weg (wie im Web)
+func _skelett(fg: Dictionary) -> Skeleton3D:
+	var stapel: Array = [fg["wurzel"]]
+	while not stapel.is_empty():
+		var c: Node = stapel.pop_back()
+		if c is Skeleton3D:
+			return c
+		stapel.append_array(c.get_children())
+	return null
+
+func _werkzeug_an(f: Dictionary, url: String) -> void:
+	var fg: Dictionary = f["fg"]
+	var datei := url.get_file()
+	var wz: Dictionary = f.get("werkzeug", {})
+	if not wz.is_empty() and String(wz.get("datei", "")) == datei:
+		wz["bis"] = Time.get_ticks_msec() + 2600      # Wiederholung: Werkzeug bleibt in der Hand
+		return
+	_werkzeug_weg(f)
+	var pfad := "res://modelle/utensilien/" + datei
+	if not ResourceLoader.exists(pfad):
+		return
+	var sk := _skelett(fg)
+	if sk == null or sk.find_bone("RightHand") < 0:
+		return
+	var ba := BoneAttachment3D.new()
+	ba.bone_name = "RightHand"
+	sk.add_child(ba)
+	var m: Node3D = (load(pfad) as PackedScene).instantiate()
+	ba.add_child(m)
+	var kasten := _kasten_von(m)
+	var gross := maxf(maxf(kasten.size.x, kasten.size.y), maxf(kasten.size.z, 0.001))
+	m.scale = Vector3.ONE * (0.55 / gross)            # etwa armlang
+	m.position = Vector3(0, 0.05, 0)
+	m.rotation_degrees = WERKZEUG_DREHUNG
+	# Waffe und Schild verbergen
+	var weg: Array = []
+	for c in sk.get_children():
+		if c is BoneAttachment3D and c != ba:
+			for k in c.get_children():
+				if String(k.name).begins_with("waffe") or String(k.name).begins_with("schild"):
+					if (k as Node3D).visible:
+						(k as Node3D).visible = false
+						weg.append(k)
+	f["werkzeug"] = {"datei": datei, "ba": ba, "weg": weg, "bis": Time.get_ticks_msec() + 2600}
+
+func _werkzeug_weg(f: Dictionary) -> void:
+	var wz: Dictionary = f.get("werkzeug", {})
+	if wz.is_empty():
+		return
+	if is_instance_valid(wz["ba"]):
+		(wz["ba"] as Node).queue_free()
+	for k in wz["weg"]:
+		if is_instance_valid(k):
+			(k as Node3D).visible = true
+	f.erase("werkzeug")
+
+const WERKZEUG_DREHUNG := Vector3(180, 0, 0)   # Griffrichtung in der Hand; bei Bedarf nach Sichtprüfung anpassen
+
 ## erster vorhandener Clip aus einer Liste („“ wird übersprungen)
 func _clip_wahl(fg: Dictionary, wahl: Array) -> String:
 	for c in wahl:
@@ -430,6 +488,7 @@ func _fa(m: Dictionary) -> void:
 		return
 	var fg: Dictionary = f["fg"]
 	if was == "beilweg":
+		_werkzeug_weg(f)      # Werkzeug weg, Waffe zurück
 		fg["ueber_bis"] = 0   # Werkzeug-/Werk-Bewegung beenden
 		fg["anim"] = ""
 		return
@@ -437,12 +496,14 @@ func _fa(m: Dictionary) -> void:
 		return   # kein passender Clip: später
 	var name := String(m.get("name", BEWEGUNG.get(was, "")))
 	var dauer := int(float(m.get("ms", 700.0)))
+	if (was == "beil" or was == "werken" or was == "angeln") and String(m.get("url", "")) != "":
+		_werkzeug_an(f, String(m["url"]))
 	match was:
 		"angriff":
 			if String(m.get("name", "")) == "":
 				name = _angriff_name(f)   # Held: nach angelegter Waffe; Gegner: Angriff der Art
 		"beil":     # Holz/Bergbau: Hieb (clip der Seite, sonst „hieb“, „angriff“, „hieb1h“)
-			name = _clip_wahl(fg, [String(m.get("clip", "")), "hieb", "angriff", "hieb1h", "stich"])
+			name = _clip_wahl(fg, [String(m.get("clip", "")), "hieb", "hieb1h", "angriff", "stich"])
 			dauer = 900
 		"werken":   # Werkbank, Schneidertisch, Esse, Amboss, Kochen, Bindestein: Clips der Seite (werk_hammer, werk_naehen …), läuft bis „beilweg“
 			var wahl: Array = (m.get("wahl", []) if m.get("wahl", []) is Array else []).duplicate()
@@ -899,6 +960,8 @@ func _process(dt: float) -> void:
 			f["richt"] = Vector2.ZERO
 			w.rotation.y = lerp_angle(w.rotation.y, float(f["blick"]), 1.0 - exp(-8.0 * dt))
 		w.position = Vector3(p.x, haupt.gelaende_obj.steh_hoehe(p.x, p.y), p.y)
+		if f.has("werkzeug") and jetzt > int(f["werkzeug"]["bis"]):
+			_werkzeug_weg(f)   # keine Wiederholung mehr: Werkzeug wieder weg
 		var z := String(f["zustand"])
 		if z == "tot" and (fg["ap"] as AnimationPlayer).has_animation("tod"):
 			haupt._anim(fg, "tod")
@@ -1237,3 +1300,28 @@ func lauftest(dicht: bool) -> void:
 	for q in kern:
 		var_sum += (q - mw) * (q - mw)
 	print("LAUF %s: %d Bilder, Geschwindigkeit Ø %.2f, min %.2f, max %.2f, Streuung %.2f (Felder/s)" % ["dicht" if dicht else "Serverschritte", kern.size(), mw, mn, mx, sqrt(var_sum / maxf(float(kern.size()), 1.0))])
+
+## Werkzeug-Test (Argument `dwerk`): die Befehle der Seite für Hacken (beil, clip ""), Bergbau (clip hieb2h), Angeln und Werken einspielen; nach 3 s Bildschirmfoto möglich
+func werktest() -> void:
+	while haupt.kamera == null or not haupt.bereit:
+		await get_tree().process_frame
+	nimm([{"t": "fig", "id": "ich", "a": {"art": "held", "ich": true, "aussehen": {"g": "mann"}, "waffe": "schwert", "teile": ["waffe.eidschwert.mythisch", "schild.sternen.mythisch"]}, "h": 1.8},
+		{"t": "fs", "id": "ich", "x": 6400.0 + 48.0, "y": 6400.0 + 39.0}])
+	haupt.dist = 4.0
+	haupt.pitch = 20.0
+	haupt.yaw = 0.8
+	await get_tree().create_timer(1.0).timeout
+	for i in 4:
+		nimm([{"t": "fa", "id": "ich", "was": "beil", "url": "img/objekte3d/skilling/utensilien/holzbeil.glb", "clip": ""}])
+		await get_tree().create_timer(0.9).timeout
+	var f: Dictionary = figuren["ich"]
+	print("WERK Beil: Clip ", f["fg"].get("ueber", ""), ", Werkzeug in der Hand: ", f.has("werkzeug"), ", Waffen verborgen: ", (f["werkzeug"]["weg"] as Array).size() if f.has("werkzeug") else 0)
+	nimm([{"t": "fa", "id": "ich", "was": "beilweg"}])
+	print("WERK nach beilweg: Werkzeug ", f.has("werkzeug"), " (muss false sein)")
+	nimm([{"t": "fa", "id": "ich", "was": "beil", "url": "img/objekte3d/skilling/utensilien/spitzhacke.glb", "clip": "hieb2h"}])
+	print("WERK Spitzhacke: Clip ", f["fg"].get("ueber", ""), ", Werkzeug ", f.has("werkzeug"))
+	nimm([{"t": "fa", "id": "ich", "was": "angeln", "url": "img/objekte3d/skilling/utensilien/angelrute.glb", "phase": "auswerfen"}])
+	print("WERK Angeln: Clip ", f["fg"].get("ueber", ""), ", Werkzeug ", f.has("werkzeug"))
+	nimm([{"t": "fa", "id": "ich", "was": "werken", "wahl": ["werk_hammer"], "url": "img/objekte3d/skilling/utensilien/hammer.glb", "links": ""}])
+	print("WERK Werken: Clip ", f["fg"].get("ueber", ""), ", Werkzeug ", f.has("werkzeug"))
+	nimm([{"t": "fa", "id": "ich", "was": "beil", "url": "img/objekte3d/skilling/utensilien/holzbeil.glb", "clip": ""}])

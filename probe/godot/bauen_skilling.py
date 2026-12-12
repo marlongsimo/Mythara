@@ -46,6 +46,14 @@ for _qn, _zn in (("skilling/handwerk/werkbank.glb", "werkbank"), ("schneidertisc
     _q = os.path.join(WURZEL, "img", "objekte3d", _qn); _z = "modelle/handwerk/" + _zn + ".glb"
     if os.path.exists(_q) and not os.path.exists(_z):
         shutil.copy(_q, _z); subprocess.run(GT + ["dequantize", _z, _z + ".tmp.glb"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); os.replace(_z + ".tmp.glb", _z)
+# Werkzeuge in der Hand (Beil, Spitzhacke, Angelrute, Hammer, Messer …): img/objekte3d/skilling/utensilien/*.glb -> modelle/utensilien/ (Darsteller hängt sie an die rechte Hand)
+os.makedirs("modelle/utensilien", exist_ok=True)
+_uq = os.path.join(WURZEL, "img", "objekte3d", "skilling", "utensilien")
+for _f in sorted(os.listdir(_uq)):
+    if _f.endswith(".glb"):
+        _z = "modelle/utensilien/" + _f
+        if not os.path.exists(_z):
+            shutil.copy(os.path.join(_uq, _f), _z); subprocess.run(GT + ["dequantize", _z, _z + ".tmp.glb"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); os.replace(_z + ".tmp.glb", _z)
 shutil.copy("welt/gegnerstufen.json", "daten/welt/gegnerstufen.json")   # Stufe je Gegnerart (shared/config.ts stufeVon, export/gegnerstufen_dump.mjs)
 # Häfen und Fähren (shared/schiffe.ts, shared/faehre.ts; export/schiffe_dump.mjs): Koordinaten lokal (Welt - 6400), Schiffsmodell und Kapitän kopieren
 _sc = json.load(open("welt/schiffe_quelle.json"))
