@@ -428,6 +428,10 @@ func _initialize() -> void:
 		t.set_font_size("font_size", v[0], v[2])
 		t.set_color("font_color", v[0], Color(v[3]))
 	t.set_color("font_shadow_color", "SetAbmText", Color(0, 0, 0, 0))
+	# ── Weltkarte (aus „#ez-uebersicht“: Legende, Suchfeld, „Du bist hier“, Titelpille, runde Knöpfe) ──
+	for v in [["WkLegende", "wk_legende", 60], ["WkSuche", "wk_such", 30], ["WkHier", "wk_hierknopf", 30], ["WkKopf", "wk_kopf", 72], ["WkRund", "wk_rund", 80]]:
+		t.set_type_variation(v[0], "Panel")
+		t.set_stylebox("panel", v[0], box(v[1], v[2], v[2], v[2], v[2], false))
 	# ── Eingabefeld ──
 	t.set_type_variation("Eingabe", "LineEdit")
 	var ef := box("eingabe_feld", 24, 24, 24, 24, false)

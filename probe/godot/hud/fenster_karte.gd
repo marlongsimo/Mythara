@@ -24,6 +24,8 @@ const ARTEN := [
 	{"id": "rohstoff", "text": "Holz · Erz · Fisch", "ab": 1, "sym": ["holzfaellerei", "mine", "fanggrund"]},
 ]
 const GOLD := Color("d9ad55")
+const CS := 923.0 / 393.0                 ## HUD-Einheiten je CSS-Punkt (Handy quer)
+const PT := 1.0 / 3.0                     ## Theme-Bilder: Bildpunkte → CSS-Punkte
 
 static var _daten := {}
 var _hud: Control
@@ -60,8 +62,8 @@ func _ready() -> void:
 	if _hud == null:
 		return
 	GhHilfe.schriften_fein()
-	_w = _hud.size.x
-	_h = _hud.size.y
+	_w = _hud.size.x / CS
+	_h = _hud.size.y / CS   # Phone: Handy-Maße in CSS-Punkten (852 × 393), die Wurzel skaliert in die HUD-Einheiten
 	if _daten.is_empty():
 		var f := FileAccess.open("res://hud/daten/karte.json", FileAccess.READ)
 		if f:
@@ -131,7 +133,8 @@ func _zahl(id: String) -> int:
 # ── Aufbau ──────────────────────────────────────────────────────────────────
 func _wurzel_bauen() -> void:
 	var wurzel := Control.new()
-	wurzel.size = _hud.size
+	wurzel.size = Vector2(_w, _h)
+	wurzel.scale = Vector2(CS, CS)
 	wurzel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_hud.add_child(wurzel)
 	var bg := ColorRect.new()
@@ -238,6 +241,9 @@ func _zeichnen() -> void:
 	# eigener Standort
 	var ip := _px(_ich)
 	if Rect2(0, 0, _w, _h).has_point(ip):
+		f.draw_circle(ip, 12.0, Color(1.0, 0.83, 0.3, 0.22))
+		f.draw_circle(ip, 9.0, Color.WHITE)
+		f.draw_circle(ip, 7.0, Color("ffd34d"))
 		var t := Tx.t("Du bist hier")
 		var fo := SStil.klein()
 		var tw := fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
@@ -361,22 +367,29 @@ func _hin(f: Vector2) -> void:
 	_mitte = f
 	_flaeche.queue_redraw()
 
-# ── Titelpille ──────────────────────────────────────────────────────────────
+# ── Chrome (Theme-Look: hud/riftmere.tres, Varianten „Wk…“; gebacken aus dem Original; Maße in CSS-Punkten, Handy quer) ──
+## Zeichnet eine Theme-Fläche (Panel-Variante) auf Control c: r = Element in CSS-Punkten, pad = Rand des gebackenen Bildes (CSS-Punkte)
+func _stil(c: Control, variante: String, r: Rect2, pad: float) -> void:
+	var sb: StyleBox = Riftmere.theme().get_stylebox("panel", variante)
+	var pg := r.grow(pad)
+	c.draw_set_transform(pg.position, 0.0, Vector2(PT, PT))
+	c.draw_style_box(sb, Rect2(Vector2.ZERO, pg.size / PT))
+	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
 func _kopf_zeichnen() -> void:
 	var k := _kopf
-	var t1 := Tx.t("Karte")
-	var t2 := Tx.t("Waldmark")
-	var f1 := GhHilfe.fv(SStil.titel(), 16, 0.0)
-	var w1 := f1.get_string_size(t1, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-	var w2 := SStil.titel().get_string_size(t2, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-	var bw := 18.0 + w1 + 10.0 + w2 + 18.0 + 2.0
+	var t1 := Tx.t("Karte").to_upper()
+	var t2 := Tx.t("Waldmark").to_upper()
+	var s1 := 16.0
+	var s2 := 13.0
+	var w1 := SStil.titel().get_string_size(t1, HORIZONTAL_ALIGNMENT_LEFT, -1, int(s1)).x
+	var w2 := SStil.titel().get_string_size(t2, HORIZONTAL_ALIGNMENT_LEFT, -1, int(s2)).x
+	var bw := 22.0 + w1 + 9.0 + w2 + 22.0
 	var r := Rect2((_w - bw) * 0.5, 12, bw, 38)
-	GhHilfe.runde(k, r, 19.0, Color("8a6d3b"))
-	GhHilfe.runde(k, r.grow(-1.0), 18.0, Color(20.0 / 255.0, 16.0 / 255.0, 10.0 / 255.0, 0.82))
-	k.draw_string(f1, Vector2(r.position.x + 19.0, 37.5), t1, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("f3e6c4"))
-	k.draw_string(SStil.titel(), Vector2(r.position.x + 19.0 + w1 + 10.0, 37.5), t2, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("d8c28e"))
+	_stil(k, "WkKopf", r, 6.0)
+	k.draw_string(SStil.titel(), Vector2(r.position.x + 22.0, 37.0), t1, HORIZONTAL_ALIGNMENT_LEFT, -1, int(s1), Color("f3e6c4"))
+	k.draw_string(SStil.titel(), Vector2(r.position.x + 22.0 + w1 + 9.0, 36.5), t2, HORIZONTAL_ALIGNMENT_LEFT, -1, int(s2), Color("d8c28e"))
 
-# ── Knöpfe rechts ───────────────────────────────────────────────────────────
 func _rund(wurzel: Control, pos: Vector2, zeichen: String, bei: Callable) -> void:
 	var b := Control.new()
 	b.position = pos
@@ -384,23 +397,21 @@ func _rund(wurzel: Control, pos: Vector2, zeichen: String, bei: Callable) -> voi
 	b.mouse_filter = Control.MOUSE_FILTER_STOP
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.draw.connect(func():
+		_stil(b, "WkRund", Rect2(Vector2.ZERO, b.size), 6.0)
 		var c := b.size * 0.5
-		b.draw_circle(c, 22.0, Color(0.6, 0.45, 0.2, 0.5))
-		b.draw_circle(c, 21.0, Color(28.0 / 255.0, 22.0 / 255.0, 14.0 / 255.0, 0.92))
 		var g := Color("ffe08a")
 		if zeichen == "+":
-			b.draw_line(c + Vector2(-6, 0), c + Vector2(6, 0), g, 2.0, true)
-			b.draw_line(c + Vector2(0, -6), c + Vector2(0, 6), g, 2.0, true)
+			b.draw_line(c + Vector2(-6.5, 0), c + Vector2(6.5, 0), g, 2.2, true)
+			b.draw_line(c + Vector2(0, -6.5), c + Vector2(0, 6.5), g, 2.2, true)
 		elif zeichen == "-":
-			b.draw_line(c + Vector2(-6, 0), c + Vector2(6, 0), g, 2.0, true)
+			b.draw_line(c + Vector2(-6.5, 0), c + Vector2(6.5, 0), g, 2.2, true)
 		elif zeichen == "x":
-			b.draw_line(c + Vector2(-5.5, -5.5), c + Vector2(5.5, 5.5), g, 2.2, true)
-			b.draw_line(c + Vector2(5.5, -5.5), c + Vector2(-5.5, 5.5), g, 2.2, true)
+			b.draw_line(c + Vector2(-6.0, -6.0), c + Vector2(6.0, 6.0), g, 2.6, true)
+			b.draw_line(c + Vector2(6.0, -6.0), c + Vector2(-6.0, 6.0), g, 2.6, true)
 		else:
-			b.draw_arc(c, 10.0, 0, TAU, 28, g, 2.0, true)
-			b.draw_arc(c, 5.0, 0, TAU, 20, g, 2.0, true)
-			b.draw_circle(c, 1.4, g)
-	)
+			b.draw_arc(c, 10.0, 0, TAU, 28, g, 2.2, true)
+			b.draw_arc(c, 5.0, 0, TAU, 20, g, 2.2, true)
+			b.draw_circle(c, 1.6, g))
 	b.gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			bei.call())
@@ -409,11 +420,11 @@ func _rund(wurzel: Control, pos: Vector2, zeichen: String, bei: Callable) -> voi
 func _knoepfe_bauen(wurzel: Control) -> void:
 	var x := _w - 58.0
 	_rund(wurzel, Vector2(x, 12), "x", func(): schliessen.emit())
-	_rund(wurzel, Vector2(x, 697), "+", func(): _zoom(1))
-	_rund(wurzel, Vector2(x, 809), "-", func(): _zoom(-1))
-	_rund(wurzel, Vector2(x, 861), "o", func(): _hin(_ich))
+	_rund(wurzel, Vector2(x, 167), "+", func(): _zoom(1))
+	_rund(wurzel, Vector2(x, 279), "-", func(): _zoom(-1))
+	_rund(wurzel, Vector2(x, 331), "o", func(): _hin(_ich))
 	_stufen_ctl = Control.new()
-	_stufen_ctl.position = Vector2(x, 749)
+	_stufen_ctl.position = Vector2(x, 219)
 	_stufen_ctl.size = Vector2(44, 52)
 	_stufen_ctl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stufen_ctl.draw.connect(func():
@@ -424,48 +435,44 @@ func _knoepfe_bauen(wurzel: Control) -> void:
 		var tw := fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 		_stufen_ctl.draw_string(fo, Vector2((44 - tw) * 0.5, 48), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("c9a24f")))
 	wurzel.add_child(_stufen_ctl)
-	var hilfe := GhHilfe.label(wurzel, Tx.t("Ziehen zum Verschieben · + / − zoomen · M oder Esc schließt"), Vector2(0, 889.5), SStil.schrift(), 13.5, Color(0.8, 0.72, 0.54, 0.75), HORIZONTAL_ALIGNMENT_CENTER, _w)
+	var hilfe := GhHilfe.label(wurzel, Tx.t("Ziehen zum Verschieben · + / − zoomen · M oder Esc schließt"), Vector2(0, 363.4), Stil.schrift_text(), 12.0, Color(0.8, 0.72, 0.54, 0.8), HORIZONTAL_ALIGNMENT_CENTER, _w)
+	hilfe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-# ── Legende ─────────────────────────────────────────────────────────────────
+# ── Legende ───────────────────────────────────────────────────────────
 func _legende_bauen(wurzel: Control) -> void:
 	_legende = Control.new()
 	_legende.position = Vector2(10, 8)
-	_legende.size = Vector2(190, 905)
+	_legende.size = Vector2(160, _h - 18.0)
 	_legende.mouse_filter = Control.MOUSE_FILTER_STOP
-	_legende.draw.connect(func():
-		var s := _legende.size
-		var f := 7.0
-		var p := GhHilfe.Okt.achteck(Rect2(Vector2.ZERO, s), f)
-		_legende.draw_colored_polygon(p, Color("c99a3c"))
-		var inn := GhHilfe.Okt.achteck(Rect2(Vector2(1.5, 1.5), s - Vector2(3, 3)), f)
-		var cs := PackedColorArray()
-		for v in inn:
-			cs.append(Color("261d12").lerp(Color("16100a"), clampf(v.y / s.y, 0.0, 1.0)))
-		_legende.draw_polygon(inn, cs))
+	_legende.draw.connect(func(): _stil(_legende, "WkLegende", Rect2(Vector2.ZERO, _legende.size), 6.0))
 	wurzel.add_child(_legende)
-	GhHilfe.label(_legende, Tx.t("Legende"), Vector2(9, 8), GhHilfe.fv(SStil.titel(), 12.5, 0.06), 12.5, Color("ffe7b0"))
+	var lt := GhHilfe.label(_legende, Tx.t("Legende").to_upper(), Vector2(9, 8), GhHilfe.fv(SStil.titel(), 12.5, 0.06), 12.5, Color("ffe7b0"))
+	lt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var trenn := ColorRect.new()
 	trenn.color = Color("5a4528")
 	trenn.position = Vector2(9, 33)
-	trenn.size = Vector2(172, 1)
+	trenn.size = Vector2(142, 1)
 	trenn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_legende.add_child(trenn)
+	var such := Control.new()
+	such.position = Vector2(9, 38)
+	such.size = Vector2(142, 27)
+	such.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	such.draw.connect(func(): _stil(such, "WkSuche", Rect2(Vector2.ZERO, such.size), 3.0))
+	_legende.add_child(such)
 	_suche = LineEdit.new()
 	_suche.position = Vector2(9, 38)
-	_suche.size = Vector2(172, 27)
+	_suche.size = Vector2(142, 27)
+	_suche.flat = true
 	_suche.placeholder_text = Tx.t("Ort suchen …")
 	_suche.add_theme_font_override("font", Stil.schrift_text())
 	_suche.add_theme_font_size_override("font_size", 12)
 	_suche.add_theme_color_override("font_color", Color("f3e6c4"))
 	_suche.add_theme_color_override("font_placeholder_color", Color(0.45, 0.42, 0.38))
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("120d08")
-	sb.border_color = Color("5a4528")
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(3)
-	sb.content_margin_left = 8.0
-	for n in ["normal", "focus", "read_only"]:
-		_suche.add_theme_stylebox_override(n, sb)
+	var leer := StyleBoxEmpty.new()
+	leer.content_margin_left = 8.0
+	_suche.add_theme_stylebox_override("normal", leer)
+	_suche.add_theme_stylebox_override("focus", leer)
 	_suche.text_changed.connect(_suchen)
 	_legende.add_child(_suche)
 	_treffer = Control.new()
@@ -476,25 +483,33 @@ func _legende_bauen(wurzel: Control) -> void:
 	_legende_zeilen()
 	# „Du bist hier“
 	var hk := Control.new()
-	hk.position = Vector2(9, 854)
-	hk.size = Vector2(172, 44)
+	hk.position = Vector2(9, _h - 18.0 - 39.5)
+	hk.size = Vector2(142, 31.5)
 	hk.mouse_filter = Control.MOUSE_FILTER_STOP
 	hk.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	hk.draw.connect(func():
-		GhHilfe.runde(hk, Rect2(Vector2.ZERO, hk.size), 3.0, Color("4fa3ff"))
-		GhHilfe.runde(hk, Rect2(Vector2.ONE, hk.size - Vector2(2, 2)), 2.0, Color("2e4f7a"), Color("1a2f4c"))
+		_stil(hk, "WkHier", Rect2(Vector2.ZERO, hk.size), 3.0)
 		var t := Tx.t("Du bist hier")
 		var fo := SStil.klein()
-		var tw := fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 17.0
+		var tw := fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 14.0
 		var x0 := (hk.size.x - tw) * 0.5
 		var c := Vector2(x0 + 5.0, hk.size.y * 0.5)
 		hk.draw_arc(c, 4.8, 0, TAU, 20, Color.WHITE, 1.2, true)
 		hk.draw_arc(c, 2.4, 0, TAU, 16, Color.WHITE, 1.2, true)
-		hk.draw_string(fo, Vector2(x0 + 17.0, hk.size.y * 0.5 + 4.3), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE))
+		hk.draw_string(fo, Vector2(x0 + 14.0, hk.size.y * 0.5 + 4.3), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE))
 	hk.gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			_hin(_ich))
 	_legende.add_child(hk)
+
+## Text auf Breite w (CSS-Punkte) mit „…“ kürzen (wie text-overflow: ellipsis)
+func _kuerzen(t: String, w: float) -> String:
+	var fo := Stil.schrift_text()
+	if fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x <= w:
+		return t
+	while t.length() > 1 and fo.get_string_size(t + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x > w:
+		t = t.substr(0, t.length() - 1)
+	return t + "…"
 
 var _zeilen_ctl: Array = []
 func _legende_zeilen() -> void:
@@ -504,29 +519,28 @@ func _legende_zeilen() -> void:
 	for i in ARTEN.size():
 		var a: Dictionary = ARTEN[i]
 		var z := Control.new()
-		z.position = Vector2(9, 70 + i * 49)
-		z.size = Vector2(172, 44)
+		z.position = Vector2(9, 70 + i * 33.3)
+		z.size = Vector2(142, 28.3)
 		z.mouse_filter = Control.MOUSE_FILTER_STOP
 		z.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var aus: bool = _aus.has(a.id) or a.ab > _stufe
 		z.modulate.a = 0.38 if aus else 1.0
 		var zahl := "näher" if a.ab > _stufe else str(_zahl(a.id))
 		z.draw.connect(func():
+			var c := Vector2(13, 14.2)
 			if a.sym.is_empty():
-				z.draw_circle(Vector2(14, 22), 6.5, Color("3a2a12"))
-				z.draw_circle(Vector2(14, 22), 5.0, Color("ffd36a"))
+				z.draw_circle(c, 5.6, Color("3a2a12"))
+				z.draw_circle(c, 5.0, Color("ffd36a"))
 			else:
-				var c := Vector2(14, 22)
-				z.draw_circle(c, 11.2, Color("d9ad55"))
-				z.draw_circle(c, 10.0, Color("3a2a14"))
-				z.draw_circle(c, 6.0, Color("1c140a"))
+				z.draw_circle(c, 10.0, Color("d9ad55"))
+				z.draw_circle(c, 9.0, Color("3a2a14"))
+				z.draw_circle(c, 5.4, Color("1c140a"))
 				var t := _symbol(String(a.sym[0]))
 				if t != null:
-					z.draw_texture_rect(t, Rect2(c - Vector2(7.5, 7.5), Vector2(15, 15)), false)
-			var fo := Stil.schrift_fett()
-			z.draw_string(Stil.schrift_text(), Vector2(41, 26.5), Tx.t(String(a.text)), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("eadcb6"))
+					z.draw_texture_rect(t, Rect2(c - Vector2(6.75, 6.75), Vector2(13.5, 13.5)), false)
 			var tw := Stil.schrift_text().get_string_size(zahl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-			z.draw_string(Stil.schrift_text(), Vector2(z.size.x - 4 - tw, 26.0), zahl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("9c8a66")))
+			z.draw_string(Stil.schrift_text(), Vector2(30, 18.6), _kuerzen(Tx.t(String(a.text)), z.size.x - 30.0 - tw - 8.0), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("eadcb6"))
+			z.draw_string(Stil.schrift_text(), Vector2(z.size.x - 3 - tw, 18.2), zahl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("9c8a66")))
 		var id: String = a.id
 		z.gui_input.connect(func(e: InputEvent):
 			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
@@ -553,7 +567,7 @@ func _suchen(q: String) -> void:
 				break
 	_treffer.visible = not t.is_empty()
 	var h := 6.0 + t.size() * 24.0
-	_treffer.size = Vector2(172, h)
+	_treffer.size = Vector2(142, h)
 	_treffer.draw.connect(func():
 		GhHilfe.runde(_treffer, Rect2(Vector2.ZERO, _treffer.size), 3.0, Color("8a6a3a"))
 		GhHilfe.runde(_treffer, Rect2(Vector2.ONE, _treffer.size - Vector2(2, 2)), 2.0, Color("16100a")), CONNECT_ONE_SHOT)
@@ -562,7 +576,7 @@ func _suchen(q: String) -> void:
 		var n: Dictionary = t[i]
 		var b := Control.new()
 		b.position = Vector2(3, 3 + i * 24)
-		b.size = Vector2(166, 24)
+		b.size = Vector2(136, 24)
 		b.mouse_filter = Control.MOUSE_FILTER_STOP
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		_treffer.add_child(b)
