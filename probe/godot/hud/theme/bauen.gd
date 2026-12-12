@@ -634,8 +634,22 @@ func _initialize() -> void:
 	t.set_stylebox("panel", "FmText", box("fm_text", 24, 24, 24, 24, false))
 	knopf(t, "FmHaupt", box("fm_haupt", 30, 30, 30, 30, false), Vector4(0, 0, 0, 0))
 	knopf(t, "FmAbbr", box("fm_abbr", 30, 30, 30, 30, false), Vector4(0, 0, 0, 0))
+	t.set_type_variation("FmZier", "Panel")
+	t.set_stylebox("panel", "FmZier", box("fm_zier", 0, 0, 0, 0, false))
+	var cinzel_f := FontVariation.new()             # Titel/Knöpfe: Cinzel mit Buchstabenabstand (letter-spacing im Original)
+	cinzel_f.base_font = cinzel
+	cinzel_f.spacing_glyph = 3
+	var cinzel_k := FontVariation.new()
+	cinzel_k.base_font = cinzel
+	cinzel_k.spacing_glyph = 2
+	t.set_type_variation("FmTitel", "Label")
+	t.set_font("font", "FmTitel", cinzel_f)
+	t.set_font_size("font_size", "FmTitel", 48)
+	t.set_color("font_color", "FmTitel", Color("f6e2b0"))
+	t.set_color("font_shadow_color", "FmTitel", Color("1c120a"))
+	t.set_constant("shadow_offset_y", "FmTitel", 4)
 	for v in [["FmKlein", inter_n, 25, "a8966a"], ["FmLabel", inter_n, 30, "d9c9a3"], ["FmZaehler", inter_n, 25, "9c8a66"], ["FmStatus", inter_n, 30, "ffb4a0"],
-			["FmKnopfText", cinzel, 30, "ffe7b0"], ["FmAbbrText", cinzel, 30, "cdb98a"]]:
+			["FmKnopfText", cinzel_k, 30, "f6e6c0"], ["FmAbbrText", cinzel_k, 30, "e9dcb8"]]:
 		t.set_type_variation(v[0], "Label")
 		t.set_font("font", v[0], v[1])
 		t.set_font_size("font_size", v[0], v[2])
@@ -675,10 +689,10 @@ func _initialize() -> void:
 	qh.set_corner_radius_all(15)
 	t.set_type_variation("SbQuestHat", "Panel")
 	t.set_stylebox("panel", "SbQuestHat", qh)
-	for v in [["SbTitel", cinzel, 38, "ffe7b0"], ["SbGes", inter_n, 26, "b9a57c"], ["SbEm", inter_b, 26, "cdb98a"], ["SbEmTeil", inter_b, 26, "ffcf6a"], ["SbEmVoll", inter_b, 26, "8fe07a"],
-			["SbRText", cinzel, 26, "a8946a"], ["SbRTextAn", cinzel, 26, "ffe7b0"], ["SbRAnteil", inter_b, 23, "cdb98a"],
+	for v in [["SbTitel", cinzel_k, 38, "ffe7b0"], ["SbGes", inter_n, 26, "b9a57c"],
+			["SbRText", cinzel, 26, "a8946a"], ["SbRTextAn", cinzel, 26, "ffe7b0"],
 			["SbSeite", inter_f2, 26, "d8c69a"], ["SbSeiteAn", inter_f2, 26, "fff3cf"], ["SbSeiteVoll", inter_f2, 26, "a8e090"], ["SbAnteil", inter_n, 23, "8a7a5a"],
-			["SbH3", cinzel, 32, "ffe7b0"], ["SbH3Anteil", inter_b, 25, "cdb98a"], ["SbWerte", inter_n, 25, "b9a57c"], ["SbWerteB", inter_f2, 25, "fff3cf"],
+			["SbH3", cinzel, 32, "ffe7b0"], ["SbInfoFett", inter_f2, 26, "e8d6a8"], ["SbWerte", inter_n, 25, "b9a57c"], ["SbWerteB", inter_f2, 25, "fff3cf"],
 			["SbPName", inter_n, 22, "7d7462"], ["SbPNameHat", inter_n, 22, "f3e3b5"], ["SbMenge", inter_b, 23, "ffe26a"],
 			["SbQ", inter_n, 27, "7d7462"], ["SbQHat", inter_n, 27, "f3e3b5"], ["SbQDatum", inter_n, 23, "b9a57c"], ["SbQHaken", inter_n, 27, "8fe07a"],
 			["SbInfo", inter_n, 26, "e8d6a8"], ["SbInfoLeise", inter_n, 26, "8a7a5a"], ["SbHinweis", inter_n, 25, "e8d6a8"]]:
@@ -686,6 +700,13 @@ func _initialize() -> void:
 		t.set_font("font", v[0], v[1])
 		t.set_font_size("font_size", v[0], v[2])
 		t.set_color("font_color", v[0], Color(v[3]))
+	for pre in [["SbEm", 26], ["SbRAnteil", 23], ["SbH3Anteil", 25], ["SbSAnteil", 23]]:   # Anteil „h / v“: grau, teilweise gelb, voll grün
+		for suf in [["", "cdb98a"], ["Teil", "ffcf6a"], ["Voll", "8fe07a"]]:
+			var nm: String = pre[0] + suf[0]
+			t.set_type_variation(nm, "Label")
+			t.set_font("font", nm, inter_b)
+			t.set_font_size("font_size", nm, pre[1])
+			t.set_color("font_color", nm, Color(suf[1]))
 	t.set_color("font_shadow_color", "SbMenge", Color(0, 0, 0, 0.8))
 	t.set_constant("shadow_offset_y", "SbMenge", 3)
 	# ── Eingabefeld ──
