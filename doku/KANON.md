@@ -781,3 +781,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
   - Ersatzquellen für Kleinkram: Avramania (CC0), Low Poly Medieval Village (frei, Rohdateien nicht offen ins Repo).
   - Abgelehnt: Low Poly als Hauptstil (zu flach), Quaternius-Figuren. Offen: Modular Warrior (Lizenz unklar), Animationsbibliothek (Retargeting-Probe).
   - Ziel je Haus etwa 5.000–6.000 Dreiecke; Dächer, Türen, Fenster und Bäume dafür vereinfachen.
+- **Handy-Fassung „halb“ für Godot** (Nutzer 12.12., über Figuren, vorgemerkt): Modelle in Godot künftig mit etwa 50 % der Dreiecke der vollen Fassung (<name>.halb.glb) statt der heutigen .mobil.glb, weil .mobil zerfranst aussieht (z. B. Plattenpanzer: voll 9.566, halb 4.783, mobil 2.398). Gebaut wird erst auf das Stichwort des Nutzers, Rüstungsteile zuerst. Der Browser-Client bleibt vorerst bei .mobil (offen).
