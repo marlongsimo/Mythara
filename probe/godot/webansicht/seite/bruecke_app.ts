@@ -98,3 +98,11 @@ if (inApp()) {
   };
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", los); else los();
 }
+
+/** Diagnose Stapelung: was liegt an (x, y) von oben nach unten (Tag#id.klasse, Position, z-index)? Beispiel: Schild über einem Knopf.
+ *  Aufruf von Godot: web.js("__rmStapel(700,340)") – Ausgabe als console.info, auch als Rückgabewert. */
+(window as unknown as { __rmStapel: (x: number, y: number) => string }).__rmStapel = (x, y) => {
+  const t = document.elementsFromPoint(x, y).slice(0, 10).map((e) => { const c = getComputedStyle(e); return `${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}${typeof e.className === "string" && e.className ? "." + e.className.split(" ")[0] : ""}[${c.position},z=${c.zIndex}]`; }).join(" > ");
+  try { console.info("Stapel " + x + "," + y + ": " + t); } catch { /* egal */ }
+  return t;
+};
