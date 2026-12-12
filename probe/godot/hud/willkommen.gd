@@ -86,17 +86,17 @@ func _bauen() -> void:
 		remove_child(k)
 		k.queue_free()
 	_menue = null
-	SStil.hintergrund(self, "res://hud/bilder/start_hintergrund.webp")
 	var k := entwurf_hoehe / 393.0
 	var wpt := size.x / k
 	var o := sicher.position / k
 	var u := sicher.size / k
-	var frei := 393.0 - 32.0 - 46.0 - o.y - u.y
+	var frei := 393.0 - 32.0 - RTafel.LOGO_H - 46.0 - o.y - u.y
 	var zv := minf(1.25, minf(frei / (TAFEL_H / ZB), 0.96 * (wpt - o.x - u.x) / (TAFEL_B / ZB)))
 	var zf := zv / ZB
+	RTafel.start_grund(self, k, wpt, o)
 	var c := Control.new()
 	c.scale = Vector2(Riftmere.PX * zf, Riftmere.PX * zf)
-	c.position = Vector2(o.x + (wpt - o.x - u.x - TAFEL_B * zf) * 0.5, o.y + 16.0 + 40.0 * zv) * k
+	c.position = Vector2(o.x + (wpt - o.x - u.x - TAFEL_B * zf) * 0.5, o.y + 16.0 + RTafel.LOGO_H + 40.0 * zv) * k
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(c)
 	_inhalt = c

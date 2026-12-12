@@ -84,3 +84,12 @@ static func abdunkeln(host: Control, farbe: Color, zu: Callable) -> void:
 	d.size = host.size
 	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.add_child(d)
+
+## Start-Bildschirme: kein eigenes Logo (Nutzerwunsch 12.12.), kein reservierter Platz darüber
+const LOGO_H := 0.0
+
+## Hintergrund der Start-Bildschirme. Läuft der 3D-Vorspann dahinter (Engine-Meta „vorspann_hinten“, setzt start.gd/main.gd), bleibt der Grund
+## durchsichtig; sonst das Standbild. k = Entwurfseinheiten je Punkt, o = sicherer Rand oben/links in Punkten.
+static func start_grund(host: Control, _k: float, _wpt: float, _o: Vector2) -> void:
+	if not Engine.has_meta("vorspann_hinten"):
+		SStil.hintergrund(host, "res://hud/bilder/start_hintergrund.webp")
