@@ -29,6 +29,8 @@ var _env: Environment
 var _main: Node
 var nur_textur := false      ## true: kein eigener Bildschirmteil, Aufrufer zeichnet tex() selbst (Minikarte im Godot-HUD)
 var _hat_bild := false
+var _ok := true              ## false, wenn das Kartenbild leer/schwarz ist (z. B. auf einem Gerät, das die Zweitansicht nicht liefert) → Minikarte zeigt das gebackene Kartenbild
+var _pruef := 0.0
 
 func _ready() -> void:
 	_vp = SubViewport.new()
@@ -95,6 +97,11 @@ func _process(dt: float) -> void:
 	if _scan > 0.8:
 		_scan = 0.0
 		_ebenen_setzen()
+	if nur_textur and _hat_bild:
+		_pruef -= dt
+		if _pruef <= 0.0:
+			_pruef = 5.0
+			_inhalt_pruefen()
 	_zeit += dt * 1000.0
 	if _zeit < BILD_MS:
 		return
@@ -196,8 +203,23 @@ func aktiv_setzen(an: bool, felder: float, px: int) -> void:
 	if not an:
 		_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
+## Prüft in 8×8 Stichproben, ob das Kartenbild Inhalt hat; sonst fällt die Minikarte auf das gebackene Bild zurück
+func _inhalt_pruefen() -> void:
+	var t := _vp.get_texture()
+	var img: Image = t.get_image() if t != null else null
+	if img == null or img.is_empty():
+		_ok = false
+		return
+	img.resize(8, 8, Image.INTERPOLATE_NEAREST)
+	var summe := 0.0
+	for y in 8:
+		for x in 8:
+			var c := img.get_pixel(x, y)
+			summe += c.a * (c.r + c.g + c.b)
+	_ok = summe > 0.5
+
 func hat_bild() -> bool:
-	return _hat_bild and _an
+	return _hat_bild and _an and _ok
 
 func tex() -> Texture2D:
 	return _vp.get_texture()
