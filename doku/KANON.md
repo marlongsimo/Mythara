@@ -774,3 +774,10 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - Quaternius-Bäume und -Figuren nicht übernehmen (zu schwer bzw. passt nicht zu Held und NPC-Baukasten).
 - Kein Mischen der Stile: wenn, dann alle Häuser im neuen Satz.
 - Vorschlag Aufteilung (noch nicht abgestimmt): Figuren & 3D legt Bausätze und Farbsätze an, Welt baut die Städte nach den Skizzen des Nutzers, Godot-Lead übernimmt in die App. Aufträge erst nach Wortlaut-Freigabe durch den Nutzer.
+- **Stil-Entscheidung Welt** (Nutzer 12.12., vorgemerkt, NOCH NICHT umsetzen):
+  - Häuser aus dem **Quaternius Medieval Village MegaKit Pro** (CC0, 305 Modelle, liegt im Drive des Nutzers), Dächer auf 70 % Höhe, Dach/Putz/Holz/Stein färbbar je Region (Klar-Palette).
+  - Bäume und Bodendeko aus **Quaternius Stylized Nature** (Bäume vereinfacht), Kleinkram aus **Quaternius Fantasy Props**.
+  - Brunnen und Marktstand von **Castle Grounds** (lesuf), sobald die Lizenz geklärt bzw. das Paket gekauft ist; sonst aus Quaternius-Teilen.
+  - Ersatzquellen für Kleinkram: Avramania (CC0), Low Poly Medieval Village (frei, Rohdateien nicht offen ins Repo).
+  - Abgelehnt: Low Poly als Hauptstil (zu flach), Quaternius-Figuren. Offen: Modular Warrior (Lizenz unklar), Animationsbibliothek (Retargeting-Probe).
+  - Ziel je Haus etwa 5.000–6.000 Dreiecke; Dächer, Türen, Fenster und Bäume dafür vereinfachen.
