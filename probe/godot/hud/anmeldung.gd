@@ -199,7 +199,28 @@ func _name_geprueft(_t := "") -> void:
 		_name_info.text = Tx.t("Nur 3–20 Zeichen: Buchstaben, Ziffern oder _ (keine Leerzeichen).")
 	else:
 		_name_info.theme_type_variation = "LgNameInfo"
+		_name_info.text = Tx.t("Wird geprüft …")
+		_name_frei_pruefen(v)
+
+## Name frei? (Konto.handle_frei → rpg_handle_frei), 0,35 s nach der letzten Eingabe wie im Original
+func _name_frei_pruefen(v: String) -> void:
+	if not Konto.has_method("handle_frei"):
 		_name_info.text = ""
+		return
+	await get_tree().create_timer(0.35).timeout
+	if _name == null or not is_instance_valid(_name) or _name.text.strip_edges() != v:
+		return
+	var r: String = await Konto.call("handle_frei", v)
+	if _name == null or not is_instance_valid(_name) or _name.text.strip_edges() != v or _name_info == null:
+		return
+	var ok := r == "frei"
+	_name_info.theme_type_variation = "LgNameInfoOk" if ok else "LgNameInfoFehler"
+	match r:
+		"frei": _name_info.text = Tx.t("✓ „{1}“ ist frei.", [v])
+		"vergeben": _name_info.text = Tx.t("„{1}“ ist schon vergeben.", [v])
+		"gesperrt": _name_info.text = Tx.t("Dieser Name ist nicht erlaubt.")
+		"ungueltig": _name_info.text = Tx.t("Ungültiger Name.")
+		_: _name_info.text = ""
 
 func _abschicken() -> void:
 	var n := _name.text.strip_edges()

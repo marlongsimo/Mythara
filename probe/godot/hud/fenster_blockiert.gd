@@ -1,8 +1,8 @@
 class_name FensterBlockiert
 extends Control
 ## „Blockierte Spieler“ (hud.ts blockiertFenster, in der Einstellungen-Tafel): Liste der blockierten Namen mit „Aufheben“, darunter der Hinweis, wie man blockiert.
-## Daten (Vorschlag, mit der Darsteller-Sitzung abgestimmt): Spielzustand.blockiert = Array[String] (Namen), Signal Spielzustand.blockiert_geaendert,
-## Netz.blockieren(name, an) – Aufheben = blockieren(name, false). Fehlt das noch, bleibt die Liste leer. Besitzer: HUD.
+## Daten (Netz, Stand Darsteller 12.12.): Netz.blockierte() = Array[String] (Namen), Netz.blockieren(name, an) – Aufheben = blockieren(name, false).
+## Fehlt Netz.blockierte noch, bleibt die Liste leer. Besitzer: HUD.
 ## Öffnen: hud.fenster_oeffnen("blockiert", "blockiert"). Zurück (‹), Esc oder Tippen daneben öffnet wieder die Einstellungen.
 signal schliessen
 static func titel() -> String: return "Blockierte Spieler"
@@ -20,6 +20,8 @@ static var testnamen: Array = []   # nur für Bildschirmfotos (Testszenen)
 static func namen() -> Array:
 	if not testnamen.is_empty():
 		return testnamen
+	if Netz.has_method("blockierte"):
+		return Netz.call("blockierte")
 	var a = Spielzustand.get("blockiert")
 	return a if a is Array else []
 

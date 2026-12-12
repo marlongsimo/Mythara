@@ -8,5 +8,10 @@
  "Blockierte Spieler": "Blocked players",
  "Aufheben": "Unblock",
  "Du hast niemanden blockiert.": "You haven't blocked anyone.",
- "Blockieren oder melden: den Namen im Chat oder einen Spieler in der Welt antippen.": "To block or report: tap the name in chat or a player in the world."
+ "Blockieren oder melden: den Namen im Chat oder einen Spieler in der Welt antippen.": "To block or report: tap the name in chat or a player in the world.",
+ "Wird geprüft …": "Checking …",
+ "✓ „{1}“ ist frei.": "✓ “{1}” is available.",
+ "„{1}“ ist schon vergeben.": "“{1}” is already taken.",
+ "Dieser Name ist nicht erlaubt.": "This name is not allowed.",
+ "Ungültiger Name.": "Invalid name."
 }
