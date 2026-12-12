@@ -302,6 +302,35 @@ func _initialize() -> void:
 	for st in ["normal", "hover", "pressed", "disabled"]:
 		t.set_stylebox(st, "DlgAntwortHover", dah)
 	t.set_stylebox("focus", "DlgAntwortHover", StyleBoxEmpty.new())
+	# ── Bank (aus „#ez-konto .tafel.bank“: Tafel, Raster, Felder mit Seltenheitsrand, Reiter, Mengen, Platzhalter; Bildpunkte = 3 × CSS-Punkt) ──
+	t.set_type_variation("BankRahmen", "Panel")
+	t.set_stylebox("panel", "BankRahmen", box("bank_rahmen", 110, 110, 110, 110))
+	t.set_type_variation("BankRaster", "Panel")
+	t.set_stylebox("panel", "BankRaster", box("bank_raster", 24, 24, 24, 24, false))
+	for v in [["BankFach", "bank_fach"], ["BankFachSelten", "bank_fach_selten"], ["BankFachEpisch", "bank_fach_episch"], ["BankFachLegendaer", "bank_fach_legendaer"],
+			["BankFachMythisch", "bank_fach_mythisch"], ["BankFachLeer", "bank_fach_leer"], ["BankFachPlatz", "bank_fach_platz"]]:
+		knopf(t, v[0], box(v[1], 33, 33, 33, 33, false), Vector4(0, 0, 0, 0))
+	for v in [["BankBreit", "bank_breit", "e9cf8e"], ["BankBreitAn", "bank_breit_an", "fff3cf"], ["BankBreitNeu", "bank_breit_neu", "9a8458"],
+			["BankMenge", "bank_menge", "e9cf8e"], ["BankMengeAn", "bank_menge_an", "fff3cf"]]:
+		knopf(t, v[0], box(v[1], 30, 30, 30, 30, false), Vector4(6, 0, 6, 0))
+		t.set_font("font", v[0], inter_fett)
+		t.set_font_size("font_size", v[0], 27 if v[0].begins_with("BankMenge") else 36)
+		t.set_color("font_color", v[0], Color(v[2]))
+		t.set_color("font_hover_color", v[0], Color(v[2]))
+		t.set_color("font_pressed_color", v[0], Color(v[2]))
+	for v in [["BankSuche", "bank_suche"], ["BankPlatzh", "bank_platzh"], ["BankPlatzhAn", "bank_platzh_an"], ["BankSchein", "bank_schein"], ["BankAlles", "bank_alles"]]:
+		knopf(t, v[0], box(v[1], 27, 27, 27, 27, false), Vector4(0, 0, 0, 0))
+	knopf(t, "BankZu", box("bank_schliessen", 30, 30, 30, 30, false), Vector4(2, 2, 2, 2))
+	t.set_font("font", "BankZu", inter_fett)
+	t.set_font_size("font_size", "BankZu", 30)
+	t.set_color("font_color", "BankZu", Color("ffeedd"))
+	for v in [["BankTitel", cinzel, 33, "f6e2b0"], ["BankZahl", inter_fett, 26, "d8c59a"], ["BankLeer", inter_fett, 27, "cdb98a"]]:
+		t.set_type_variation(v[0], "Label")
+		t.set_font("font", v[0], v[1])
+		t.set_font_size("font_size", v[0], v[2])
+		t.set_color("font_color", v[0], Color(v[3]))
+	t.set_color("font_shadow_color", "BankTitel", Color("1c120a"))
+	t.set_constant("shadow_offset_y", "BankTitel", 6)
 	# ── Eingabefeld ──
 	t.set_type_variation("Eingabe", "LineEdit")
 	var ef := box("eingabe_feld", 24, 24, 24, 24, false)

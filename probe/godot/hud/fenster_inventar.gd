@@ -13,6 +13,7 @@ const RASTER := Vector2(37.2, 96.6)      ## 12,4 / 32,2 CSS-Punkte vom Körper
 var _raster: Control
 var _zaehler: Label
 var _fallen := false
+var bank_modus := Callable()            ## gesetzt von der Bank: (platz, id, lang) statt benutzen/Menü (Tippen = einzahlen)
 var _ziehen := {}                        ## laufender Zug {von, fach, start, geist, ueber, zeit, gezogen}
 var _lang: Timer
 
@@ -144,7 +145,9 @@ func _hoch(i: int) -> void:
 	if z["lang"]:
 		return
 	var id := _belegt(i)
-	if _fallen:
+	if bank_modus.is_valid():
+		bank_modus.call(i, id, false)
+	elif _fallen:
 		_menue(i, id, true)
 	else:
 		Netz.inventar_nutzen(i)
@@ -153,11 +156,17 @@ func _lang_vorbei() -> void:
 	if _ziehen.is_empty() or _ziehen["gezogen"]:
 		return
 	_ziehen["lang"] = true
+	if bank_modus.is_valid():
+		bank_modus.call(int(_ziehen["von"]), _belegt(int(_ziehen["von"])), true)
+		return
 	_menue(int(_ziehen["von"]), _belegt(int(_ziehen["von"])), false)
 
 func _eingabe(e: InputEvent, i: int, fe: Button) -> void:
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_RIGHT and e.pressed and _belegt(i) != "":
-		_menue(i, _belegt(i), false)
+		if bank_modus.is_valid():
+			bank_modus.call(i, _belegt(i), true)
+		else:
+			_menue(i, _belegt(i), false)
 	elif e is InputEventMouseMotion and not _ziehen.is_empty() and int(_ziehen["von"]) == i:
 		if not _ziehen["gezogen"] and (get_global_mouse_position() - _ziehen["start"]).length() > 10.0:
 			_ziehen["gezogen"] = true

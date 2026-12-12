@@ -430,6 +430,12 @@ func fenster_oeffnen(datei: String, schluessel := "", daten = null) -> void:
 	if inh is RFenster:
 		_rfenster_oeffnen(inh)
 		return
+	if skript.has_method("frei") and skript.call("frei"):   # Bank: eigene Platzierung, Rucksack daneben
+		_fenster_rf = inh
+		add_child(inh)
+		if inh.has_signal("schliessen"):
+			inh.connect("schliessen", fenster_schliessen)
+		return
 	if skript.has_method("direkt") and skript.call("direkt"):
 		_direkt_oeffnen(inh)
 		return
@@ -496,6 +502,16 @@ func _rfenster_oeffnen(w: RFenster) -> void:
 	add_child(w)
 
 var _fenster_rf: Control
+
+## Rucksack als Beigabe neben einem freien Fenster (Bank): Theme-Fenster an der üblichen Stelle links der Leiste; geht mit dem Besitzer wieder weg
+func rucksack_beigabe_oeffnen(w: RFenster) -> void:
+	var nb := nutzbar()
+	var css := 923.0 / 393.0
+	var leiste_links := nb.end.x - (852.0 - 763.4) * css
+	var gs := w.hud_groesse()
+	var vers := w.hud_koerper_versatz()
+	w.position = Vector2(leiste_links - 6.0 * css - w.elem.x * css - vers.x, nb.end.y - gs.y)
+	add_child(w)
 
 const UEBERLAGERUNG := ["aktionsmenue", "tipp"]
 var _ueber: Control
