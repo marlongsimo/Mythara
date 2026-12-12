@@ -318,63 +318,199 @@
     }
   ],
   "kleidung": {
-    "hinweis": "Alltagskleidung für NPCs, nach dem Muster der Rüstungssets: je Set Helmet_, UpperBody_, LowerBody_, Feet_ (kein Hands_). Ersetzt die Körperteile wie die Rüstung. Gebaut mit fabrik/npc_kleidung.py.",
+    "hinweis": "Alltagskleidung für NPCs, nach dem Muster der Rüstungssets: je Set Helmet_, UpperBody_, LowerBody_, Feet_ (kein Hands_). Ersetzt die Körperteile wie die Rüstung. Dreiecke ohne Kopf und Hände. Gebaut mit fabrik/npc_kleidung.py.",
     "sets": [
       {
         "set": "bauer",
         "fuer": "mann",
         "datei": "kleidung/mann/bauer/quelle.glb",
         "art": "stoff",
-        "netz_endung": "Bauer"
-      },
-      {
-        "set": "buerger",
-        "fuer": "mann",
-        "datei": "kleidung/mann/buerger/quelle.glb",
-        "art": "stoff",
-        "netz_endung": "Buerger"
-      },
-      {
-        "set": "buerger",
-        "fuer": "frau",
-        "datei": "kleidung/frau/buerger/quelle.glb",
-        "art": "stoff",
-        "netz_endung": "Buerger_F"
-      },
-      {
-        "set": "handwerker",
-        "fuer": "mann",
-        "datei": "kleidung/mann/handwerker/quelle.glb",
-        "art": "stoff",
-        "netz_endung": "Handwerker"
-      },
-      {
-        "set": "handwerker",
-        "fuer": "frau",
-        "datei": "kleidung/frau/handwerker/quelle.glb",
-        "art": "stoff",
-        "netz_endung": "Handwerker_F"
-      },
-      {
-        "set": "moench",
-        "fuer": "mann",
-        "datei": "kleidung/mann/moench/quelle.glb",
-        "art": "stoff",
-        "netz_endung": "Moench"
-      },
-      {
-        "set": "moench",
-        "fuer": "frau",
-        "datei": "kleidung/frau/moench/quelle.glb",
-        "art": "stoff",
-        "netz_endung": "Moench_F"
+        "netz_endung": "Bauer",
+        "dreiecke": 2221
       },
       {
         "set": "baeuerin",
         "fuer": "frau",
         "datei": "kleidung/frau/baeuerin/quelle.glb",
         "art": "stoff",
-        "netz_endung": "Baeuerin_F"
+        "netz_endung": "Baeuerin_F",
+        "dreiecke": 1738
+      },
+      {
+        "set": "handwerker",
+        "fuer": "mann",
+        "datei": "kleidung/mann/handwerker/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Handwerker",
+        "dreiecke": 2150
+      },
+      {
+        "set": "handwerker",
+        "fuer": "frau",
+        "datei": "kleidung/frau/handwerker/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Handwerker_F",
+        "dreiecke": 2192
+      },
+      {
+        "set": "moench",
+        "fuer": "mann",
+        "datei": "kleidung/mann/moench/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Moench",
+        "dreiecke": 1688
+      },
+      {
+        "set": "moench",
+        "fuer": "frau",
+        "datei": "kleidung/frau/moench/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Moench_F",
+        "dreiecke": 1726
+      },
+      {
+        "set": "buerger",
+        "fuer": "mann",
+        "datei": "kleidung/mann/buerger/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Buerger",
+        "dreiecke": 2082
+      },
+      {
+        "set": "buerger",
+        "fuer": "frau",
+        "datei": "kleidung/frau/buerger/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Buerger_F",
+        "dreiecke": 2142
+      },
+      {
+        "set": "fischer",
+        "fuer": "mann",
+        "datei": "kleidung/mann/fischer/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Fischer",
+        "dreiecke": 1760
+      },
+      {
+        "set": "fischer",
+        "fuer": "frau",
+        "datei": "kleidung/frau/fischer/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Fischer_F",
+        "dreiecke": 1796
+      },
+      {
+        "set": "jaeger",
+        "fuer": "mann",
+        "datei": "kleidung/mann/jaeger/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Jaeger",
+        "dreiecke": 2195
+      },
+      {
+        "set": "jaeger",
+        "fuer": "frau",
+        "datei": "kleidung/frau/jaeger/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Jaeger_F",
+        "dreiecke": 2255
+      },
+      {
+        "set": "wache",
+        "fuer": "mann",
+        "datei": "kleidung/mann/wache/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Wache",
+        "dreiecke": 2173
+      },
+      {
+        "set": "wache",
+        "fuer": "frau",
+        "datei": "kleidung/frau/wache/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Wache_F",
+        "dreiecke": 2238
+      },
+      {
+        "set": "adel",
+        "fuer": "mann",
+        "datei": "kleidung/mann/adel/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Adel",
+        "dreiecke": 2093
+      },
+      {
+        "set": "adel",
+        "fuer": "frau",
+        "datei": "kleidung/frau/adel/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Adel_F",
+        "dreiecke": 1648
+      },
+      {
+        "set": "haendler",
+        "fuer": "mann",
+        "datei": "kleidung/mann/haendler/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Haendler",
+        "dreiecke": 2189
+      },
+      {
+        "set": "haendler",
+        "fuer": "frau",
+        "datei": "kleidung/frau/haendler/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Haendler_F",
+        "dreiecke": 1737
+      },
+      {
+        "set": "gelehrter",
+        "fuer": "mann",
+        "datei": "kleidung/mann/gelehrter/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Gelehrter",
+        "dreiecke": 1673
+      },
+      {
+        "set": "gelehrter",
+        "fuer": "frau",
+        "datei": "kleidung/frau/gelehrter/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Gelehrter_F",
+        "dreiecke": 1710
+      },
+      {
+        "set": "hirte",
+        "fuer": "mann",
+        "datei": "kleidung/mann/hirte/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Hirte",
+        "dreiecke": 2066
+      },
+      {
+        "set": "hirte",
+        "fuer": "frau",
+        "datei": "kleidung/frau/hirte/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Hirte_F",
+        "dreiecke": 2079
+      },
+      {
+        "set": "priester",
+        "fuer": "mann",
+        "datei": "kleidung/mann/priester/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Priester",
+        "dreiecke": 1679
+      },
+      {
+        "set": "priester",
+        "fuer": "frau",
+        "datei": "kleidung/frau/priester/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Priester_F",
+        "dreiecke": 1728
       }
     ]
   }

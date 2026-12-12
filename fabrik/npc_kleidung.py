@@ -24,6 +24,11 @@ class Szene:
     def gewichte(s, ob, modus="koerper", z_rock=None):
         for g in s.grp: ob.vertex_groups.new(name=g)
         for v in ob.data.vertices:
+            if modus == "umhang":
+                t = smooth((s.z_hueft - v.co.z) / 0.35)
+                for g, w in (("UpperChest", (1 - t) * 0.6), ("Chest", (1 - t) * 0.4), ("Hips", t)):
+                    if w > 1e-3: ob.vertex_groups[g].add([v.index], w, "REPLACE")
+                continue
             if modus == "rock":
                 f = smooth((z_rock - 0.12 - v.co.z) / 0.5); sx = smooth((v.co.x + 0.07) / 0.14); u = smooth((0.55 - v.co.z) / 0.25)
                 for g, w in (("Hips", 1 - f), ("LeftUpperLeg", f * sx * (1 - u)), ("RightUpperLeg", f * (1 - sx) * (1 - u)), ("LeftLowerLeg", f * sx * u), ("RightLowerLeg", f * (1 - sx) * u)):
@@ -58,7 +63,7 @@ class Szene:
         for v in bm.verts: v.co = v.co + v.normal * dicke
         for f in bm.faces: pass
         return s.fertig(bm, slot, name, farbe)
-    def rock(s, slot, name, farbe, z_oben, z_unten, r_oben, r_unten, ringe=10, seg=24, winkel=(0.0, 360.0), plus=0.0):
+    def rock(s, slot, name, farbe, z_oben, z_unten, r_oben, r_unten, ringe=10, seg=24, winkel=(0.0, 360.0), plus=0.0, modus="rock"):
         bm = bmesh.new(); w0, w1 = winkel; ganz = w1 - w0 >= 359; n = seg if ganz else int(seg * (w1 - w0) / 360.0) + 1; reihen = []
         for ri in range(ringe + 1):
             t = ri / ringe; z = z_oben + (z_unten - z_oben) * t; r = r_oben + (r_unten - r_oben) * (t ** 0.85) + plus; reihe = []
@@ -67,7 +72,7 @@ class Szene:
             reihen.append(reihe)
         for a_, b_ in zip(reihen[:-1], reihen[1:]):
             for i in (range(n) if ganz else range(n - 1)): bm.faces.new([a_[i], a_[(i + 1) % n], b_[(i + 1) % n], b_[i]])
-        return s.fertig(bm, slot, name, farbe, "rock", z_oben)
+        return s.fertig(bm, slot, name, farbe, modus, z_oben)
     def hut(s, slot, name, farbe, hoehe=0.10, krempe=0.17, z0=None, spitz=0.0):
         """Hut: Kappe über dem Kopf (aus den Kopfflächen) plus flache Krempe."""
         z0 = z0 or (s.z_kopf - 0.115)
@@ -172,7 +177,69 @@ def set_buerger(s, E):
     s.schale("LowerBody", lambda c, g: c.z > 0.20, 0.012, "LowerBody", "Hose", "#4a3a2a"); s.schale("LowerBody", lambda c, g: c.z > ho - 0.14, 0.026, "LowerBody", "Schoss", "#3f4a5a", aufweiten(ho, ho - 0.14, 1.10))
     s.schale("Feet", lambda c, g: True, 0.014, "Feet", "Schuhe", "#2e2218"); s.schale("LowerBody", lambda c, g: c.z < 0.22, 0.014, "Feet", "Strumpf", "#8a7a68")
     s.schale("Head", lambda c, g: c.z > s.z_kopf - 0.10 and c.y > -0.07, 0.016, "Helmet", "Barett", "#7a2f2a")
-SETS = {"Bauer": (set_bauer, "mann"), "Baeuerin": (set_baeuerin, "frau"), "Handwerker": (set_handwerker, "beide"), "Moench": (set_moench, "beide"), "Buerger": (set_buerger, "beide")}
+
+def umhang(s, farbe, laenge, name="Umhang", slot="UpperBody", r_oben=0.165, r_unten=0.25):
+    return s.rock(slot, name, farbe, s.z_hals - 0.01, s.z_hals - 0.01 - laenge, r_oben, r_unten, ringe=10, seg=26, winkel=(20.0, 160.0), plus=0.016, modus="umhang")
+def stiefel(s, farbe, hoch=0.34):
+    s.schale("LowerBody", lambda c, g: c.z < hoch, 0.016, "Feet", "Stiefel_schaft", farbe); s.schale("Feet", lambda c, g: True, 0.014, "Feet", "Stiefel_fuss", farbe)
+def hose(s, farbe, ab=0.30):
+    s.schale("LowerBody", lambda c, g: c.z > ab, 0.012, "LowerBody", "Hose", farbe)
+def oberteil(s, farbe, name="Wams", dicke=0.020, ohne_arme=False):
+    s.schale("UpperBody", lambda c, g: g not in ("Neck", "Head") and not (ohne_arme and g in ARME), dicke, "UpperBody", name, farbe)
+def guertel(s, farbe, dicke=0.032):
+    s.schale("UpperBody", lambda c, g: s.z_hueft - 0.01 < c.z < s.z_hueft + 0.05 and g in ("Hips", "Spine"), dicke, "UpperBody", "Guertel", farbe)
+def schoss(s, farbe, laenge=0.20, auf=1.12, dicke=0.030):
+    ho = s.z_hueft; s.schale("LowerBody", lambda c, g: c.z > ho - laenge, dicke, "LowerBody", "Schoss", farbe, aufweiten(ho, ho - laenge, auf))
+def kleid(s, rock_farbe, mieder_farbe, aermel_farbe, weit=0.36, ende=0.12):
+    ho = s.z_hueft
+    s.schale("UpperBody", lambda c, g: g not in ("Neck", "Head") and g not in ARME, 0.018, "UpperBody", "Mieder", mieder_farbe)
+    s.schale("UpperBody", lambda c, g: g in ARME, 0.024, "UpperBody", "Aermel", aermel_farbe)
+    s.rock("LowerBody", "Rock", rock_farbe, ho + 0.02, ende, 0.205, weit); s.schale("Feet", lambda c, g: True, 0.014, "Feet", "Schuhe", "#2e2218")
+def set_fischer(s, E):
+    oberteil(s, "#4d5a66", "Pullover", 0.026); guertel(s, "#2e2a24"); hose(s, "#3a3d40", 0.40); stiefel(s, "#5a4a32", 0.46)
+    s.schale("Head", lambda c, g: c.z > s.z_kopf - 0.10 and c.y > -0.06, 0.020, "Helmet", "Muetze", "#7a3b2e")
+def set_jaeger(s, E):
+    oberteil(s, "#53613a", "Wams", 0.022); guertel(s, "#3b2a1c"); schoss(s, "#53613a", 0.16, 1.10); hose(s, "#5a4a38"); stiefel(s, "#3b2a1c", 0.38)
+    umhang(s, "#3f4a2e", 0.55, r_unten=0.23); s.hut("Helmet", "Filzhut", "#4a4a36", krempe=0.15)
+def set_wache(s, E):
+    ho = s.z_hueft; zh = s.z_hals
+    oberteil(s, "#8a2f2a", "Gambeson", 0.022); guertel(s, "#2e2218", 0.034); schoss(s, "#8a2f2a", 0.14, 1.12); hose(s, "#3a3830"); stiefel(s, "#2e2218", 0.40)
+    s.schale("UpperBody", lambda c, g: ho + 0.05 < c.z < zh - 0.06 and abs(c.x) < 0.16, 0.036, "UpperBody", "Brustplatte", "#8a8f93")
+    s.schale("UpperBody", lambda c, g: abs(c.x) > 0.13 and zh - 0.13 < c.z < zh - 0.01, 0.046, "UpperBody", "Schulterstuecke", "#8a8f93")
+    s.schale("Head", lambda c, g: c.z > s.z_kopf - 0.13 and c.y > -0.09, 0.022, "Helmet", "Eisenhut", "#8a8f93")
+def set_adel(s, E):
+    if s.w:
+        kleid(s, "#2f3f6b", "#2f3f6b", "#c9a84a", weit=0.37); s.schale("UpperBody", lambda c, g: s.z_hals - 0.06 < c.z < s.z_hals + 0.02, 0.026, "UpperBody", "Kragen", "#c9a84a")
+        s.schale("Head", lambda c, g: c.z > s.z_kopf - 0.07 and c.y > -0.05, 0.016, "Helmet", "Haube", "#c9a84a")
+    else:
+        oberteil(s, "#5a2a50", "Samtwams", 0.022); guertel(s, "#c9a84a", 0.034); schoss(s, "#5a2a50", 0.16, 1.12); hose(s, "#2a2230"); stiefel(s, "#1e1a1a", 0.40)
+        s.schale("UpperBody", lambda c, g: s.z_hals - 0.06 < c.z < s.z_hals + 0.02, 0.028, "UpperBody", "Kragen", "#c9a84a"); umhang(s, "#3b1a3a", 0.75, r_unten=0.27)
+        s.schale("Head", lambda c, g: c.z > s.z_kopf - 0.10 and c.y > -0.07, 0.016, "Helmet", "Barett", "#c9a84a")
+def set_haendler(s, E):
+    if s.w:
+        kleid(s, "#5a6b4a", "#3f4a2e", "#d8c9a6", weit=0.33); umhang(s, "#6a4d30", 0.60, name="Schultertuch", r_unten=0.24)
+        s.schale("Head", lambda c, g: c.z > s.z_zopf_dummy if False else c.z > s.z_kopf - 0.10 and c.y > -0.05, 0.016, "Helmet", "Tuch", "#d8d2c0")
+    else:
+        oberteil(s, "#b9a47b", "Hemd", 0.018); s.schale("UpperBody", lambda c, g: c.y < -0.02 and s.z_hueft + 0.03 < c.z < s.z_hals - 0.10 and abs(c.x) < 0.17, 0.030, "UpperBody", "Weste", "#3f4a2e")
+        guertel(s, "#3b2a1c"); schoss(s, "#b9a47b", 0.14, 1.10); hose(s, "#4a3a2a"); stiefel(s, "#33261c", 0.36); umhang(s, "#5a4a2a", 0.70, r_unten=0.26)
+        s.hut("Helmet", "Filzhut", "#3f3a2a", krempe=0.17)
+def set_gelehrter(s, E):
+    ho = s.z_hueft
+    s.schale("UpperBody", lambda c, g: g not in ("Neck", "Head"), 0.028, "UpperBody", "Robe_oben", "#2f3a5a")
+    s.schale("UpperBody", lambda c, g: s.z_hals - 0.06 < c.z < s.z_hals + 0.02, 0.034, "UpperBody", "Kragen", "#d8d2c0"); guertel(s, "#6a4d30", 0.038)
+    s.rock("LowerBody", "Robe_unten", "#2f3a5a", ho + 0.02, 0.10, 0.205, 0.28); s.schale("Feet", lambda c, g: True, 0.014, "Feet", "Schuhe", "#2e2218")
+    s.schale("Head", lambda c, g: c.z > s.z_kopf - 0.09 and c.y > -0.06, 0.018, "Helmet", "Gelehrtenkappe", "#2a2a3a")
+def set_hirte(s, E):
+    oberteil(s, "#8a6a4a", "Hemd", 0.018); s.schale("UpperBody", lambda c, g: s.z_hueft + 0.02 < c.z < s.z_hals - 0.05 and abs(c.x) < 0.19, 0.046, "UpperBody", "Fellweste", "#bfae8e")
+    guertel(s, "#3b2a1c"); hose(s, "#5a5a48"); stiefel(s, "#4a3224", 0.40); s.hut("Helmet", "Hirtenhut", "#c9b36a", krempe=0.21)
+def set_priester(s, E):
+    ho = s.z_hueft
+    s.schale("UpperBody", lambda c, g: g not in ("Neck", "Head"), 0.026, "UpperBody", "Albe_oben", "#e0dccb")
+    s.schale("UpperBody", lambda c, g: c.y < -0.02 and ho < c.z < s.z_hals and abs(c.x) < 0.055 and g not in ARME, 0.040, "UpperBody", "Stola", "#7a2f2a")
+    s.schale("UpperBody", lambda c, g: s.z_hals - 0.06 < c.z < s.z_hals + 0.02, 0.034, "UpperBody", "Kragen", "#e0dccb"); guertel(s, "#c9a84a", 0.036)
+    s.rock("LowerBody", "Albe_unten", "#e0dccb", ho + 0.02, 0.10, 0.205, 0.30); s.schale("Feet", lambda c, g: True, 0.014, "Feet", "Schuhe", "#3e2c20")
+    s.schale("Head", lambda c, g: c.z > s.z_kopf - 0.07 and c.y > -0.04, 0.016, "Helmet", "Kappe", "#7a2f2a")
+SETS = {"Bauer": (set_bauer, "mann"), "Baeuerin": (set_baeuerin, "frau"), "Handwerker": (set_handwerker, "beide"), "Moench": (set_moench, "beide"), "Buerger": (set_buerger, "beide"), "Fischer": (set_fischer, "beide"), "Jaeger": (set_jaeger, "beide"), "Wache": (set_wache, "beide"), "Adel": (set_adel, "beide"), "Haendler": (set_haendler, "beide"), "Gelehrter": (set_gelehrter, "beide"), "Hirte": (set_hirte, "beide"), "Priester": (set_priester, "beide")}
 ERGEBNIS = {}
 for name, (fn, fuer) in SETS.items():
     if WAHL and name not in WAHL: continue
