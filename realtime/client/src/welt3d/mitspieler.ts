@@ -33,6 +33,7 @@ export class Mitspieler3D {
   private feld(f: { x: number; y: number; wx?: number; wy?: number }) { return f.wx !== undefined && f.wy !== undefined ? { x: f.wx, z: f.wy } : { x: (f.x + this.o.versatz.x) / FELD_PX, z: (f.y + this.o.versatz.y) / FELD_PX }; } /* Weltfelder vom Server (auch aus der Nachbarregion), sonst relativ zur eigenen Region */
   /** Welcher Mitspieler steht unter diesem Bildschirmpunkt? */
   unterPunkt(px: number, py: number): Fremder | null { let best: Fremder | null = null, bd = 1e9;
+    if (!(this.d as { motor?: unknown }).motor) { for (const h of this.d.figurenAm(px, py)) { const [art, nr] = String(h.id).split(":"); const f = art === "spieler" ? this.figuren.get(Number(nr)) : undefined; if (f) return f.d; } return null; } /* App: Godots Strahltest */
     for (const f of this.figuren.values()) { const w = this.feld(f), h = this.d.hoehe(w.x, w.z), a = this.d.aufSeite(w.x, h, w.z), b = this.d.aufSeite(w.x, h + HOEHE, w.z); if (!a || !b) continue;
       const breit = Math.max(18, Math.abs(a.y - b.y) * 0.35), dx = Math.abs(px - a.x), innen = py <= a.y + 6 && py >= b.y - 6 && dx <= breit; if (innen && dx < bd) { bd = dx; best = f.d; } } return best; }
   /** Folgen (#54): Stelle eines Mitspielers in Weltfeldern, nach Namen */

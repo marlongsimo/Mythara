@@ -83,7 +83,9 @@ export class WeltKampf3D extends WeltKampf {
   /** Wer steht am Bildschirmpunkt (px, py)? Die ganze Figur zählt (Füße bis Kopf), nicht nur der Boden darunter – der vorderste gewinnt */
   amSchirm(px: number, py: number): { id: number; held: boolean; team: number; name: string; stufe: number; farbe?: string; a?: unknown; typ: string } | null {
     const m = this.w.d; let best: { id: number; f: Figur; t: number } | null = null;
-    for (const [id, f] of this.figuren) { if (id === this.ichId || f.tot || this.zielscheibeVerborgen(f)) continue; const b = this.bilder.get(f); if (!b) continue;
+    if (!this.w.drei) { /* App: Godots Strahltest ist die Wahrheit (die Seite kennt Hof, Treppen, Stege nicht) – vorderste getroffene Figur dieses Kampfs */
+      for (const h of m.figurenAm(px, py)) { const [art, nr] = String(h.id).split(":"), id = Number(nr), f = (art === "gegner" || art === "spieler") ? this.figuren.get(id) : undefined; if (f && id !== this.ichId && !f.tot && !this.zielscheibeVerborgen(f)) { best = { id, f, t: 0 }; break; } } }
+    else for (const [id, f] of this.figuren) { if (id === this.ichId || f.tot || this.zielscheibeVerborgen(f)) continue; const b = this.bilder.get(f); if (!b) continue;
       const x = this.zone.x0 + f.x, z = this.zone.y0 + f.y, y = m.hoehe(x, z), fu = m.aufSeite(x, y, z), ko = m.aufSeite(x, y + b.h, z); if (!fu || !ko) continue;
       const breit = Math.max(20, Math.abs(fu.y - ko.y) * 0.4), dx = Math.abs(px - fu.x); if (dx > breit || py > fu.y + 10 || py < ko.y - 10) continue;
       if (!best || fu.y > best.t) best = { id, f, t: fu.y }; } /* weiter vorn (tiefer im Bild) zuerst */
