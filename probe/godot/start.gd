@@ -10,6 +10,7 @@ func _ready() -> void:
 		return
 	Spielzustand.verbindung_geaendert.connect(_wechsel)
 	_vorspann_hinten_starten()
+	_startbild_ueberblenden()
 	if Spielzustand.verbindung == "angemeldet":
 		_zeigen("res://hud/willkommen.tscn")   # zurück aus dem Spiel (Verbindung endgültig getrennt): Willkommen mit „Ins Spiel“
 	else:
@@ -59,5 +60,33 @@ func _vorspann_hinten_beenden() -> void:
 	if Engine.has_meta("vorspann_hinten"):
 		Engine.remove_meta("vorspann_hinten")
 	if _hinten != null:
+		# Vorspann sauber beenden (Tageslicht, Bildrate zurück, Rauch/Leute weg), bevor der Hintergrund verworfen wird – sonst bliebe Engine.max_fps auf 30
+		var vo = _hinten.get("vorspann_obj")
+		if vo != null and vo.aktiv:
+			vo.an(false)
 		_hinten.queue_free()
 		_hinten = null
+
+## Startbild: Riftmere-Logo auf Schwarz (wie der Boot-Splash bzw. der iOS-Startbildschirm), steht kurz und blendet dann in den Vorspann/die Anmeldung über
+func _startbild_ueberblenden() -> void:
+	if not ResourceLoader.exists("res://hud/theme/riftmere-logo.png"):
+		return
+	var cl := CanvasLayer.new()
+	cl.layer = 90
+	var bg := ColorRect.new()
+	bg.color = Color.BLACK
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tr := TextureRect.new()
+	tr.texture = load("res://hud/theme/riftmere-logo.png")
+	tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.add_child(tr)
+	cl.add_child(bg)
+	add_child(cl)
+	var tw := create_tween()
+	tw.tween_interval(1.2)
+	tw.tween_property(bg, "modulate:a", 0.0, 1.6)
+	tw.tween_callback(cl.queue_free)
