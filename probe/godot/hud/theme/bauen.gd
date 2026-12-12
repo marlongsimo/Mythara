@@ -477,6 +477,36 @@ func _initialize() -> void:
 		t.set_font("font", v[0], v[1])
 		t.set_font_size("font_size", v[0], v[2])
 		t.set_color("font_color", v[0], Color(v[3]))
+	# ── Handwerk („#ez-konto .tafel.handwerk“: Rezepte einer Werkstatt) ──
+	t.set_type_variation("HwRahmen", "Panel")
+	t.set_stylebox("panel", "HwRahmen", box("hw_rahmen", 110, 110, 110, 110))
+	for v in [["HwDing", "hw_ding_kann"], ["HwDingFehlt", "hw_ding_fehlt"], ["HwDingZu", "hw_ding_zu"], ["HwDingWahl", "hw_ding_wahl"]]:
+		knopf(t, v[0], box(v[1], 45, 45, 45, 45, false), Vector4(0, 0, 0, 0))
+	for v in [["HwReiter", "hw_reiter", "cdb98a"], ["HwReiterAn", "hw_reiter_an", "ffe7a8"]]:
+		knopf(t, v[0], box(v[1], 30, 30, 30, 30, false), Vector4(24, 0, 24, 0))
+		t.set_font("font", v[0], cinzel)
+		t.set_font_size("font_size", v[0], 27)
+		for c in ["font_color", "font_hover_color", "font_pressed_color"]:
+			t.set_color(c, v[0], Color(v[2]))
+	for v in [["HwMenge", "hw_menge", "efe8d8"], ["HwMengeHaupt", "hw_menge_haupt", "ffe9a8"]]:
+		knopf(t, v[0], box(v[1], 30, 30, 30, 30, false), Vector4(18, 0, 18, 0))
+		t.set_font("font", v[0], inter_fett)
+		t.set_font_size("font_size", v[0], 27)
+		for c in ["font_color", "font_hover_color", "font_pressed_color"]:
+			t.set_color(c, v[0], Color(v[2]))
+	t.set_type_variation("HwZutat", "Panel")
+	var zb := StyleBoxFlat.new()
+	zb.bg_color = Color(0, 0, 0, 0.3)
+	zb.set_corner_radius_all(13)
+	t.set_stylebox("panel", "HwZutat", zb)
+	for v in [["HwSub", inter_fett, 25, "efe2c4"], ["HwH3", cinzel, 28, "f0d48a"], ["HwLv", inter_fett, 23, "f0d48a"], ["HwInfoName", cinzel, 32, "efe2c4"], ["HwInfoKlein", inter_fett, 25, "a8966a"],
+			["HwZutatText", inter_fett, 25, "efe2c4"], ["HwDa", inter_fett, 25, "9fd08a"], ["HwNicht", inter_fett, 25, "e07a6a"]]:
+		t.set_type_variation(v[0], "Label")
+		t.set_font("font", v[0], v[1])
+		t.set_font_size("font_size", v[0], v[2])
+		t.set_color("font_color", v[0], Color(v[3]))
+	t.set_color("font_outline_color", "HwLv", Color(0, 0, 0, 0.9))
+	t.set_constant("outline_size", "HwLv", 3)
 	# ── Eingabefeld ──
 	t.set_type_variation("Eingabe", "LineEdit")
 	var ef := box("eingabe_feld", 24, 24, 24, 24, false)

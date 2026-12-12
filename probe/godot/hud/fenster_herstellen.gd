@@ -1,172 +1,344 @@
 extends Control
-## Herstell-Auswahl „Was willst du herstellen?“ im Stil des Live-Spiels (realtime/client/src/mengenfenster.ts, #ez-herstellen): dunkler Kasten mit Goldrand über dem Chat,
-## oben die Ergebnisse (Bild, Name in Cinzel, Zeile „Beruf Stufe“), darunter Menge 1 · 5 · 10 · X · Alle; erst Menge wählen, dann das Ergebnis antippen.
+## Handwerksfenster einer Werkstatt im Theme-Look (hud/riftmere.tres, Varianten „Hw…“; gebacken aus „#ez-konto .tafel.handwerk“ des Originals, Logik aus welt3d/handwerk3d.ts):
+## Leder-Tafel in der Mitte – Kopf (Berufsbild, Werkstatt, „Tun · Beruf Level n“), optional Reiter, Rezeptbilder nach Gruppen (Level oben links; gelb = kann, rot = Zutaten fehlen, grau = noch nicht freigeschaltet),
+## unten die Zutaten des gewählten Rezepts (n/n in Grün/Rot) und die Mengenknöpfe. Tippen auf ein Bild wählt, Mengenknopf stellt her und schließt.
 ## Öffnen (Werkstatt angetippt): hud.fenster_oeffnen("herstellen", "herstellen", daten).
 ##
-## `daten` (Dictionary):
-##   station: String, name: String, stand: Vector2     wie Spielzustand.werkstatt_gewaehlt(station, name, stand)
-##   titel: String                                      (optional) Überschrift, sonst „Was willst du herstellen?“
-##   ergebnisse: Array                                  (optional, für Tests) [{id, name, zeile, hoechstens, zu}] – sonst Netz.rezepte_fuer(station)
-##   menge: String                                      (optional) „1“ „5“ „10“ „x“ „alle“
-## Rezept aus Netz.rezepte_fuer: {id, name, zutaten[{g,n,name}], level, xp, ticks, beruf, hat}; hat = so viele Stück reichen die Zutaten (0 = gesperrt, „Zutaten fehlen“).
-## Aktion: Netz.herstellen(rezept_id: String, menge: int, stand: Vector2); wenn es fehlt, wird nur gedruckt. Besitzer: HUD.
+## `daten` (Dictionary): station: String, name: String (Werkstattname), stand: Vector2 · nur: String (optional, Gegenstand für „Benutzen“: nur Rezepte mit dieser Zutat)
+## Rezepte: Netz.rezepte_fuer(station) → {id, name, ergebnis, gruppe, kat?, beruf, level, xp, ticks, zutaten[{g[], n, name}], hat}; „hat“ = so viele Stück reichen die Zutaten.
+## Aktion: Netz.herstellen(rezept_id, menge, stand). Besitzer: HUD.
 signal schliessen
+static func frei() -> bool: return true
+static func titel() -> String: return "Herstellen"
+
+const P := 3.0
+const RAND := 14.0
+const BREITE := 454.4
+const HOEHE := 251.1
+const SPALTEN := 8
+const DING := 48.2
+const TEILER := 52.5
 var daten = null
-static var _menge := "1"
-var _x_wert := 10
-var _feld: LineEdit
-const GOLD := Color("c99a3c")
-const MENGEN := ["1", "5", "10", "x", "alle"]
+static var _reiter_merk := ""
+var _wahl := ""
+var _reiter := ""
+var _wurzel: Control
 
-static func titel() -> String:
-	return "Herstellen"
-
-static func groesse() -> Vector2:
-	return Vector2(586.0, 250.7)
-
-static func position(_hud: Vector2) -> Vector2:
-	return Vector2(4.0, 4.0)
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
 
 func _ready() -> void:
-	if daten is Dictionary and daten.has("menge"):
-		_menge = String(daten["menge"])
-	_bauen.call_deferred()
+	theme = Riftmere.theme()
+	_reiter = _reiter_merk
+	_neu()
+	_platzieren.call_deferred()
 
-func _ergebnisse() -> Array:
-	if daten is Dictionary and daten.has("ergebnisse"):
-		return daten["ergebnisse"]
-	var out: Array = []
-	if daten is Dictionary and Netz.has_method("rezepte_fuer"):
-		for r in Netz.rezepte_fuer(String(daten.get("station", ""))):
-			var hat := int(r.get("hat", 0))
-			var zeile := ("%s %s" % [Tx.t(String(r.get("beruf", ""))), str(r.get("level", ""))]).strip_edges()
-			out.append({"id": String(r.get("id", "")), "name": String(r.get("name", "")), "zeile": zeile, "hoechstens": hat, "zu": "" if hat > 0 else Tx.t("Zutaten fehlen")})
-	return out
+func _platzieren() -> void:
+	var h := Bhl.hud_von(self)
+	if h == null:
+		return
+	var nb: Rect2 = h.nutzbar()
+	var css := 923.0 / 393.0
+	position = Vector2(nb.position.x + (nb.size.x - (BREITE + 2.0 * RAND) * css) * 0.5, nb.position.y + (nb.size.y - (HOEHE + 2.0 * RAND) * css) * 0.5)
 
-func _bauen() -> void:
-	for k in get_children():
-		remove_child(k)
-		k.queue_free()
-	var erg := _ergebnisse()
-	var dom := Rect2(11.0, 11.0, 572.0, 236.7)
-	Bhl.anpassen(self, dom, false, true)
-	var kasten := Control.new()
-	kasten.size = dom.size
-	kasten.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(kasten)
-	kasten.draw.connect(func():
-		for i in 5:
-			kasten.draw_colored_polygon(Bhl.rundrechteck(Rect2(Vector2(0, 6.0), dom.size).grow(float(i) * 2.2), 8.8 + i * 2.0, 5), Color(0, 0, 0, 0.09))
-		kasten.draw_colored_polygon(Bhl.rundrechteck(Rect2(Vector2.ZERO, dom.size), 8.8, 5), GOLD)
-		Bhl.verlauf_fuellen(kasten, Bhl.rundrechteck(Rect2(1.65, 1.65, dom.size.x - 3.3, dom.size.y - 3.3), 7.2, 5), Color(0.165, 0.125, 0.07, 0.97), Color(0.078, 0.055, 0.035, 0.97), 0.0, dom.size.y))
-	var t := String(daten.get("titel", "Was willst du herstellen?")) if daten is Dictionary else "Was willst du herstellen?"
-	Bhl.text(self, Tx.t(t), Vector2(12.0, 13.6), Bhl.titel_f(0.03, Bhl.fs(14)), Bhl.fs(14), Color("ffe7b0"))
-	var x := Bhl.Rund.new()
-	x.position = Vector2(531.4, 9.8)
-	x.size = Vector2(28.6, 28.6)
-	x.rand = GOLD
-	x.fuelle = Color("1a120a")
-	x.gr = 14
-	x.gedrueckt.connect(func(): schliessen.emit())
-	add_child(x)
-	# Ergebnisse (waagerecht, scrollt bei mehr als vier)
+func _unhandled_key_input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE:
+		schliessen.emit()
+		get_viewport().set_input_as_handled()
+
+# ── Daten ──
+func _station() -> String:
+	return String((daten as Dictionary).get("station", "")) if daten is Dictionary else ""
+
+func _rezepte() -> Array:
+	var aus: Array = []
+	var nur := String((daten as Dictionary).get("nur", "")) if daten is Dictionary else ""
+	if daten is Dictionary and (daten as Dictionary).has("rezepte"):
+		aus = (daten as Dictionary)["rezepte"]
+	elif Netz.has_method("rezepte_fuer"):
+		aus = Netz.rezepte_fuer(_station())
+	var l: Array = []
+	for r in aus:
+		if nur != "" and not _hat_zutat(r, nur):
+			continue
+		l.append(r)
+	return l
+
+func _hat_zutat(r: Dictionary, g: String) -> bool:
+	for z in r.get("zutaten", []):
+		if g in z.get("g", []):
+			return true
+	return false
+
+func _level(beruf: String) -> int:
+	var x: Dictionary = GhBau.berufe_xp()
+	return int(GhBau.skill_stand(float(x.get(beruf, 0)), "").L)
+
+func _art(r: Dictionary) -> String:
+	if _level(String(r.get("beruf", ""))) < int(r.get("level", 1)):
+		return "zu"
+	return "kann" if int(r.get("hat", 0)) > 0 else "fehlt"
+
+# ── Aufbau ──
+func _label(variante: String, text: String, pos: Vector2, breite := 0.0, ausrichtung := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var l := Label.new()
+	l.theme_type_variation = variante
+	l.text = text
+	l.position = pos * P
+	if breite > 0.0:
+		l.size.x = breite * P
+	l.horizontal_alignment = ausrichtung
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+func _knopf(variante: String, r: Rect2, text: String, pad := 3.0) -> Button:
+	var b := Button.new()
+	b.theme_type_variation = variante
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	b.position = (r.position - Vector2(pad, pad)) * P
+	b.size = (r.size + Vector2(pad, pad) * 2.0) * P
+	return b
+
+func _breite_von(variante: String, text: String, gr: int) -> float:
+	return theme.get_font("font", variante).get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x / P
+
+func _neu() -> void:
+	if _wurzel and is_instance_valid(_wurzel):
+		remove_child(_wurzel)
+		_wurzel.queue_free()
+	var rz := _rezepte()
+	var st := _station()
+	var stn: Dictionary = Netz.handwerk().get("stationen", {}).get(st, {}) if Netz.has_method("handwerk") else {}
+	var wname := String((daten as Dictionary).get("name", stn.get("name", st))) if daten is Dictionary else st
+	var beruf := String(rz[0].get("beruf", "")) if not rz.is_empty() else ""
+	size = Vector2(BREITE + 2.0 * RAND, HOEHE + 2.0 * RAND) * P * Riftmere.PX
+	_wurzel = Control.new()
+	_wurzel.scale = Vector2(Riftmere.PX, Riftmere.PX)
+	_wurzel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_wurzel)
+	var o := Vector2(RAND, RAND) * P
+	var rahmen := Panel.new()
+	rahmen.theme_type_variation = "HwRahmen"
+	rahmen.size = Vector2(BREITE + 2.0 * RAND, HOEHE + 2.0 * RAND) * P
+	rahmen.mouse_filter = Control.MOUSE_FILTER_STOP
+	_wurzel.add_child(rahmen)
+	var inh := Control.new()
+	inh.position = o
+	inh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_wurzel.add_child(inh)
+	# Kopf
+	if beruf != "" and ResourceLoader.exists("res://hud/bilder/sk_b_%s.webp" % beruf):
+		var bi := TextureRect.new()
+		bi.texture = load("res://hud/bilder/sk_b_%s.webp" % beruf)
+		bi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bi.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		bi.position = Vector2(18.0, 13.8) * P
+		bi.size = Vector2(19.9, 19.9) * P
+		bi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inh.add_child(bi)
+	inh.add_child(_label("FensterTitel", Tx.t(wname).to_upper(), Vector2(45.0, 8.8)))
+	var tun := String(stn.get("tun", ""))
+	var sub := "%s · %s %s %d" % [Tx.t(tun), Tx.t(String(GhBau.BERUF_NAME.get(beruf, beruf))), Tx.t("Level"), _level(beruf)] if tun != "" else ""
+	inh.add_child(_label("HwSub", sub, Vector2(45.0, 25.0)))
+	var zu := _knopf("BankZu", Rect2(423.6, 9.6, 21.3, 21.3), "✕")
+	zu.pressed.connect(func(): schliessen.emit())
+	inh.add_child(zu)
+	var zr := TextureRect.new()
+	zr.texture = load("res://hud/theme/hw_zier.png")
+	zr.position = Vector2(12.0, 34.8) * P
+	zr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inh.add_child(zr)
+	# Reiter (nur wenn die Rezepte eine Kategorie tragen, z. B. Werkbank)
+	var kats: Array = []
+	for r in rz:
+		var k := String(r.get("kat", ""))
+		if k != "" and not (k in kats):
+			kats.append(k)
+	if kats.size() > 1 and not (_reiter in kats):
+		_reiter = String(kats[0])
+	var y0 := 46.1
+	if kats.size() > 1:
+		var x := 18.0
+		for k in kats:
+			var kk: String = k
+			var an := kk == _reiter
+			var v := "HwReiterAn" if an else "HwReiter"
+			var w := _breite_von(v, Tx.t(kk), 27) + 14.2 + 2.0
+			var b := _knopf(v, Rect2(x, y0, w, 22.5), Tx.t(kk))
+			b.pressed.connect(func():
+				_reiter = kk
+				_reiter_merk = kk
+				_wahl = ""
+				_neu())
+			inh.add_child(b)
+			x += w + 2.8
+		y0 = 74.2
+	# Raster (scrollt)
+	var raster_h := 191.0 + 0.0 - y0 + 0.0
 	var sc := ScrollContainer.new()
-	sc.position = Vector2(12.0, 45.0)
-	sc.size = Vector2(548.0, 117.3)
-	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(sc)
+	sc.position = Vector2(18.0 - 5.0, y0 - 5.0) * P
+	sc.size = Vector2(418.3 + 10.0, raster_h + 10.0) * P
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	inh.add_child(sc)
 	var fl := Control.new()
-	fl.custom_minimum_size = Vector2(maxf(548.0, erg.size() * 138.6 - 6.6), 115.1)
+	fl.mouse_filter = Control.MOUSE_FILTER_PASS
 	sc.add_child(fl)
-	var allein: Variant = null
-	var offen := erg.filter(func(e): return String(e.get("zu", "")) == "")
-	if offen.size() == 1:
-		allein = offen[0]
-	for i in erg.size():
-		var e: Dictionary = erg[i]
-		var d := _ding(e, allein)
-		d.position = Vector2(i * 138.6, 0)
-		fl.add_child(d)
-	# Mengen
-	for i in 5:
-		var m: String = MENGEN[i]
-		var an := (m == _menge)
-		var b := Control.new()
-		b.position = Vector2(12.0 + i * 110.7, 170.0)
-		b.size = Vector2(105.2, 33.2)
-		add_child(b)
-		var s: String = "X" if m == "x" else (Tx.t("Alle") if m == "alle" else m)
-		if m == "x" and _menge == "x":
-			s = "X (%d)" % _x_wert
-		b.draw.connect(func():
-			if an:
-				b.draw_colored_polygon(Bhl.rundrechteck(Rect2(Vector2.ZERO, b.size).grow(3.0), 10.0, 5), Color(1, 0.83, 0.42, 0.12))
-			Bhl.rund_mit_rand(b, Rect2(Vector2.ZERO, b.size), 7.7, Color("ffd36a") if an else Color("8a6a3a"), 1.65, func(c, r, rad): Bhl.verlauf_fuellen(c, Bhl.rundrechteck(r, rad, 5), Color("2a2016"), Color("16100a"), r.position.y, r.end.y))
-			var w := Bhl.breite_von(s, Bhl.inter6(), Bhl.fs(13.5))
-			Bhl.schreibe(b, s, Vector2((b.size.x - w) * 0.5, 7.0), Bhl.inter6(), Bhl.fs(13.5), Color("ffe7a8") if an else Color("f3e3b5")))
-		b.gui_input.connect(func(ev):
-			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-				_menge = m
-				_bauen()
-				if m != "x" and allein != null:
-					_starten(allein))
-	if _menge == "x":
-		_feld = LineEdit.new()
-		_feld.position = Vector2(12.0, 206.0)
-		_feld.size = Vector2(120.0, 28.0)
-		_feld.text = str(_x_wert)
-		_feld.text_submitted.connect(func(s):
-			_x_wert = maxi(1, int(s))
-			_bauen()
-			if allein != null:
-				_starten(allein))
-		add_child(_feld)
-	else:
-		var h := Tx.t("Menge antippen – oder das Bild.") if allein != null else Tx.t("Menge wählen, dann antippen, was du herstellen willst.")
-		Bhl.text(self, h, Vector2(12.0, 209.8), Bhl.inter(), Bhl.fs(11.5), Color("a8966a"), 548.0, HORIZONTAL_ALIGNMENT_CENTER)
+	var gruppen := {}
+	var reihenfolge: Array = []
+	for r in rz:
+		if kats.size() > 1 and String(r.get("kat", "")) != _reiter:
+			continue
+		var g := String(r.get("gruppe", ""))
+		if not gruppen.has(g):
+			gruppen[g] = []
+			reihenfolge.append(g)
+		gruppen[g].append(r)
+	var y := 8.5
+	for g in reihenfolge:
+		fl.add_child(_label("HwH3", Tx.t(String(g)).to_upper(), Vector2(5.0, y)))
+		var liste: Array = gruppen[g]
+		for i in liste.size():
+			var r: Dictionary = liste[i]
+			var art := _art(r)
+			var id := String(r.id)
+			var wahl := id == _wahl
+			var v := "HwDingWahl" if wahl else ("HwDingZu" if art == "zu" else ("HwDingFehlt" if art == "fehlt" else "HwDing"))
+			var pad := 6.0 if wahl else 4.0
+			var rect := Rect2(5.0 + (i % SPALTEN) * TEILER, y + 16.3 + (i / SPALTEN) * TEILER, DING, DING)
+			var d := _knopf(v, rect, "", pad)
+			d.tooltip_text = "%s – %s %d" % [Tx.t(String(r.name)), Tx.t("Level"), int(r.level)]
+			var tex := Bhl.ding_tex(String(r.get("ergebnis", r.id)))
+			if tex != null:
+				var im := TextureRect.new()
+				im.texture = tex
+				im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				im.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				im.position = Vector2(pad + 2.8, pad + 2.8) * P
+				im.size = Vector2(DING - 5.6, DING - 5.6) * P
+				im.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				im.modulate = Color(0.45, 0.45, 0.45, 1.0) if art == "zu" else Color.WHITE
+				d.add_child(im)
+			d.add_child(_label("HwLv", str(int(r.level)), Vector2(pad + 3.2, pad + 0.5)))
+			d.pressed.connect(func():
+				_wahl = id
+				_neu())
+			fl.add_child(d)
+		var zeilen := ceili(float(liste.size()) / SPALTEN)
+		y += 16.3 + zeilen * TEILER - 4.3 + 7.1
+	fl.custom_minimum_size = Vector2(418.3 + 10.0, y + 4.0) * P
+	if reihenfolge.is_empty():
+		fl.add_child(_label("HwInfoKlein", Tx.t("Keine Rezepte."), Vector2(5.0, 12.0)))
+	# Info unten
+	var ln := ColorRect.new()
+	ln.color = Color("5d4a2e")
+	ln.position = Vector2(18.0, 196.3) * P
+	ln.size = Vector2(418.3 * P, 1.0)
+	ln.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inh.add_child(ln)
+	var gewaehlt := {}
+	for r in rz:
+		if String(r.id) == _wahl:
+			gewaehlt = r
+	if gewaehlt.is_empty():
+		inh.add_child(_label("HwInfoKlein", Tx.t("Tippe ein Bild an: Zutaten und wie viele du herstellen willst."), Vector2(18.0, 202.0)))
+		return
+	var nm := _label("HwInfoName", Tx.t(String(gewaehlt.name)), Vector2(18.0, 200.4))
+	inh.add_child(nm)
+	var nw := _breite_von("HwInfoName", nm.text, 32)
+	inh.add_child(_label("HwInfoKlein", "%s %d · %d XP %s · %d Ticks" % [Tx.t("Level"), int(gewaehlt.level), int(gewaehlt.xp), Tx.t("je Stück"), int(gewaehlt.ticks)], Vector2(18.0 + nw + 5.7, 203.0)))
+	# Zutaten
+	var x := 18.0
+	for z in gewaehlt.get("zutaten", []):
+		var da := _vorhanden(z)
+		var n := int(z.n)
+		var gid := String(z.g[0])
+		for g2 in z.g:
+			if _anzahl(String(g2)) >= n:
+				gid = String(g2)
+				break
+		var tn := Tx.t(String(z.get("name", gid)))
+		var zahl := "%d/%d" % [da, n]
+		var w := 1.4 + 15.2 + 2.8 + _breite_von("HwDa", zahl, 25) + 2.0 + _breite_von("HwZutatText", tn, 25) + 5.7
+		var pn := Panel.new()
+		pn.theme_type_variation = "HwZutat"
+		pn.position = Vector2(x, 217.5) * P
+		pn.size = Vector2(w, 19.5) * P
+		pn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inh.add_child(pn)
+		var zi := Bhl.ding_tex(gid)
+		if zi != null:
+			var im := TextureRect.new()
+			im.texture = zi
+			im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			im.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			im.position = Vector2(1.4, 1.4) * P
+			im.size = Vector2(16.7, 16.7) * P
+			im.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			pn.add_child(im)
+		var zl := Label.new()
+		zl.theme_type_variation = "HwDa" if da >= n else "HwNicht"
+		zl.text = zahl
+		zl.position = Vector2(19.5, 4.0) * P
+		zl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pn.add_child(zl)
+		var tl := Label.new()
+		tl.theme_type_variation = "HwZutatText"
+		tl.text = tn
+		tl.position = Vector2(19.5 + _breite_von("HwDa", zahl, 25) + 2.0, 4.0) * P
+		tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pn.add_child(tl)
+		x += w + 4.3
+	# Mengenknöpfe oder Hinweis
+	var offen := _level(String(gewaehlt.get("beruf", ""))) >= int(gewaehlt.level)
+	var kann := int(gewaehlt.get("hat", 0))
+	if not offen:
+		var hn := _label("HwInfoKlein", "%s %s %d." % [Tx.t("Braucht"), Tx.t(String(GhBau.BERUF_NAME.get(String(gewaehlt.get("beruf", "")), ""))), int(gewaehlt.level)], Vector2(18.0, 202.0), 418.3, HORIZONTAL_ALIGNMENT_RIGHT)
+		hn.position.y = 219.5 * P
+		inh.add_child(hn)
+		return
+	if kann <= 0:
+		var hn := _label("HwInfoKlein", Tx.t("Zutaten fehlen."), Vector2(18.0, 219.5), 418.3, HORIZONTAL_ALIGNMENT_RIGHT)
+		inh.add_child(hn)
+		return
+	var stufen: Array = []
+	for k in [1, 5, 10]:
+		if k < kann:
+			stufen.append(k)
+	var xr := 18.0 + 418.3
+	var haupt_t := (Tx.t("Alle ({1})", [kann])) if kann > 1 else Tx.t("Herstellen")
+	var hw := maxf(_breite_von("HwMengeHaupt", haupt_t, 27) + 12.0, 27.0)
+	xr -= hw
+	var hb := _knopf("HwMengeHaupt", Rect2(xr, 215.9, hw, 21.5), haupt_t, 4.0)
+	var kk := kann
+	hb.pressed.connect(func(): _los(String(gewaehlt.id), kk))
+	inh.add_child(hb)
+	stufen.reverse()
+	for k in stufen:
+		var s := str(k)
+		var w := maxf(_breite_von("HwMenge", s, 27) + 12.0, 27.0)
+		xr -= w + 3.6
+		var b := _knopf("HwMenge", Rect2(xr, 215.9, w, 21.5), s)
+		var k2: int = k
+		b.pressed.connect(func(): _los(String(gewaehlt.id), k2))
+		inh.add_child(b)
 
-func _ding(e: Dictionary, allein: Variant) -> Control:
-	var zu := String(e.get("zu", "")) != ""
-	var d := Control.new()
-	d.size = Vector2(132.0, 115.1)
-	if zu:
-		d.modulate = Color(0.55, 0.55, 0.55)
-	var nm := Tx.t(String(e.get("name", "")))
-	var zl := Tx.t("braucht {1}", [e.get("zu")]) if zu else String(e.get("zeile", ""))
-	var nl := Bhl.umbrechen(nm.to_upper() if false else nm, Bhl.titel_f(0.0, 13), 13, 121.3)
-	var sl := Bhl.umbrechen(zl, Bhl.inter(), 11, 121.3) if zl != "" else PackedStringArray()
-	var nh := nl.size() * 18.0
-	var sh := sl.size() * 15.6
-	var extra := maxf(0.0, 100.0 - (44.0 + nh + sh + 4.4)) / 3.0
-	var ny := 7.6 + 44.0 + extra + 2.2
-	var sy := ny + nh + extra + 2.2
-	var tex: Texture2D = Bhl.ding_tex(String(e.get("id", "")), zu) if ResourceLoader.exists("res://hud/bilder/ding/ding_%s.webp" % String(e.get("id", ""))) else null
-	d.draw.connect(func():
-		Bhl.rund_mit_rand(d, Rect2(Vector2.ZERO, d.size), 7.7, Color("8a6a3a"), 1.65, func(c, r, rad): Bhl.radial_rund(c, r, rad, Color("2a2117"), Color("15100b")))
-		if tex:
-			d.draw_texture_rect(tex, Rect2(44.0, 7.6, 44.0, 44.0), false)
-		for k in nl.size():
-			var w := Bhl.breite_von(nl[k], Bhl.titel_f(0.0, 13), 13)
-			Bhl.schreibe(d, nl[k], Vector2((132.0 - w) * 0.5, ny + k * 18.0), Bhl.titel_f(0.0, 13), 13, Color("ffe7b0"))
-		for k in sl.size():
-			var w := Bhl.breite_von(sl[k], Bhl.inter(), 11)
-			Bhl.schreibe(d, sl[k], Vector2((132.0 - w) * 0.5, sy + k * 15.6), Bhl.inter(), 11, Color("b9a57c")))
-	d.mouse_filter = Control.MOUSE_FILTER_STOP
-	d.tooltip_text = nm
-	d.gui_input.connect(func(ev):
-		if not zu and ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-			_starten(e))
-	return d
+func _anzahl(g: String) -> int:
+	var n := 0
+	for p in Spielzustand.inventar.get("plaetze", []):
+		if String(p.get("id", "")) == g:
+			n += int(p.get("anzahl", 1))
+	return n
 
-func _starten(e: Dictionary) -> void:
-	var hoechst := int(e.get("hoechstens", 1))
-	var n := 1
-	match _menge:
-		"alle": n = hoechst
-		"x": n = _x_wert
-		_: n = int(_menge)
-	n = maxi(1, mini(hoechst, n))
-	var stand: Vector2 = daten.get("stand", Vector2.ZERO) if daten is Dictionary else Vector2.ZERO
-	if not Bhl.netz("herstellen", [String(e.get("id", "")), n, stand]):
-		print("herstellen ", e.get("id", ""), " ", n, " ", stand)
+func _vorhanden(z: Dictionary) -> int:
+	var n := 0
+	for g in z.get("g", []):
+		n += _anzahl(String(g))
+	return n
+
+func _los(id: String, n: int) -> void:
+	var stand: Vector2 = (daten as Dictionary).get("stand", Vector2.INF) if daten is Dictionary else Vector2.INF
+	if not Bhl.netz("herstellen", [id, n, stand]):
+		print("herstellen ", id, " ", n)
 	schliessen.emit()
