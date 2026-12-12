@@ -41,14 +41,28 @@ export class GodotDarsteller implements Darsteller {
   constructor() {
     (window as unknown as { __darsteller: unknown }).__darsteller = {
       bild: (d: { g: number; n: number; a: number; kam: number[]; w?: number; h?: number; fig?: Record<string, number> }) => this.bildVonGodot(d),
-      tipp: (t: Treffer) => { this.treffer = t; this.klickDaneben(t.px, t.py); if (this.beimTipp) this.beimTipp(t.px, t.py); else if (t.boden && this.beimKlick) this.beimKlick(t.boden.x, t.boden.z); },
-      lang: (t: Treffer) => { this.treffer = t; this.klickDaneben(t.px, t.py); if (this.beimLang) this.beimLang(t.px, t.py); },
+      tipp: (t: Treffer) => { this.treffer = t; this.trefferLog("tipp", t); this.klickDaneben(t.px, t.py); if (this.beimTipp) this.beimTipp(t.px, t.py); else if (t.boden && this.beimKlick) this.beimKlick(t.boden.x, t.boden.z); },
+      lang: (t: Treffer) => { this.treffer = t; this.trefferLog("lang", t); this.klickDaneben(t.px, t.py); if (this.beimLang) this.beimLang(t.px, t.py); },
       fertig: (d: { id: string; dauer: Record<string, number> }) => { this.clipMs.set(d.id, d.dauer); const f = this.figuren.get(d.id); if (f) f.geladen = true; },
       stelle_bereit: (d: { id: string; versatz: number }) => { this.versatz.set(d.id, d.versatz); },
       geladen: () => { this.ladeschirm = false; },
     };
-    const takt = () => { this.senden(); requestAnimationFrame(takt); };
+    const takt = (t: number) => { this.m.rafGap(t); this.senden(); requestAnimationFrame(takt); };
     requestAnimationFrame(takt);
+    this.m.anzeigeStarten();
+  }
+  readonly m = new Messung();
+
+  /** Diagnose (Leitstelle: falscher „Sprechen: Anselm“): was Godot getroffen hat und wo die SEITE diese Figur platziert hat. Weicht die Seitenstelle weit vom Boden-Treffer ab,
+   *  zeigt Godot die Figur woanders als die Logik (id vertauscht/verschoben). Ausgabe: console.info + Messfeld (?mess) + __rmTreffer(). */
+  private trefferLog(was: string, t: Treffer): void {
+    const ich = this.figuren.get("ich")?.pos();
+    const teile = t.fig.map((h) => { const k = [`${h.art}:${h.id}`, String(h.id)].find((q) => this.figuren.has(q)); const f = k ? this.figuren.get(k) : undefined, q = f?.pos();
+      const abstand = q && t.boden ? Math.hypot(q.x - t.boden.x, q.y - t.boden.z).toFixed(1) : "?";
+      return `${h.art}:${h.id}${k ? "" : " (Seite kennt id nicht)"} Seite@${q ? q.x.toFixed(1) + "," + q.y.toFixed(1) : "-"} dBoden ${abstand}`; });
+    const text = `${was} px ${Math.round(t.px)},${Math.round(t.py)} Boden ${t.boden ? t.boden.x.toFixed(1) + "," + t.boden.z.toFixed(1) : "-"} ich ${ich ? ich.x.toFixed(1) + "," + ich.y.toFixed(1) : "-"} | ${teile.join(" ; ") || "keine Figur"}`;
+    this.m.treffer = text; try { console.info("Treffer " + text); } catch { /* egal */ }
+    (window as unknown as { __rmTreffer?: () => string }).__rmTreffer = () => text;
   }
 
   /** Ein Tipp/langes Drücken von Godot ist für die Seite ein Klick auf die Welt: Alles, was „Klick daneben schließt“ (Aktionsmenü, Mengenfenster, Tooltips …),
@@ -59,10 +73,12 @@ export class GodotDarsteller implements Darsteller {
 
   /* ── intern ── */
   befehl(b: Befehl): void { this.puffer.push(b); }
-  private senden(): void { if (!this.puffer.length) return; const b = bote(), l = this.puffer; this.puffer = []; if (b) b.postMessage(JSON.stringify({ b: l })); }
+  private senden(): void { if (!this.puffer.length) return; const b = bote(), l = this.puffer; this.puffer = []; if (b) { this.m.gesendet(l); b.postMessage(JSON.stringify({ b: l, n: ++this.folge, t: Math.round(performance.now() * 10) / 10 })); } }
+  private folge = 0;
   private bildVonGodot(d: { g: number; n: number; a: number; kam: number[]; w?: number; h?: number; fig?: Record<string, number> }): void {
     if (d.fig) this.fussH = d.fig; /* Fußhöhe (Godots y) je Figur-Id, nur für Figuren im Umkreis */
     this.gieren = d.g; this.neigen = d.n; this.abstand = d.a; this.kam = d.kam; this.breite = d.w || innerWidth; this.hoch = d.h || innerHeight;
+    this.m.bildGap(performance.now());
     const jetzt = performance.now(), dt = Math.min(0.1, (jetzt - this.letztesBild) / 1000); this.letztesBild = jetzt; if (this.beimBild) this.beimBild(dt);
   }
   clipDauer(id: string, clip: string, sonst: number): number { const d = this.clipMs.get(id); return d && typeof d[clip] === "number" ? d[clip] : sonst; }
@@ -130,6 +146,7 @@ export class GodotDarsteller implements Darsteller {
 /** Figur-Griff: dieselben Methoden wie FigurArt; Rückgabe-Dauern aus den Clip-Längen, die Godot mit „fertig“ meldet */
 class GodotFigur implements Figur {
   blickWinkel = Math.PI / 2; geladen = false; private x = 0; private y = 0;
+  /** zuletzt gesendete Seitenstelle (Weltfelder) */ pos(): { x: number; y: number } { return { x: this.x, y: this.y }; }
   constructor(private d: GodotDarsteller, private id: string) {}
   private b(t: string, o: Record<string, unknown> = {}): void { this.d.befehl({ t, id: this.id, ...o }); }
   private tat(was: string, o: Record<string, unknown> = {}): void { this.b("fa", { was, ...o }); }
@@ -157,4 +174,44 @@ class GodotFigur implements Figur {
   stil(nr: number): void { this.tat("stil", { nr }); }
   schritt(): void { /* Godot animiert selbst */ }
   entfernen(): void { this.b("fweg"); this.d.figurWeg(this.id); }
+}
+
+/** Messung der Bewegung des eigenen Helden (Auftrag Leitstelle: messen statt raten), nur auf der Seite, ohne Eingriff in Godot.
+ *  rAF = Abstand der Animationstakte der WebView; Bild = Abstand der Bild-Pakete von Godot; Stelle = Abstand der gesendeten Stellen des Helden und
+ *  Sprungweite je Stelle (Felder). Zahlen p50/p95/max der letzten ~240 Werte. Anzeige: URL ?mess, localStorage rm_mess=1 oder __rmMessAn(true);
+ *  Text auch über __rmMess(). Batches tragen n (Folge) und t (Seitenzeit ms) für Godots Ankunftsmessung. */
+class Messung {
+  private raf: number[] = []; private bild: number[] = []; private fs: number[] = []; private sprung: number[] = [];
+  private tRaf = 0; private tBild = 0; private tFs = 0; private ex = NaN; private ey = NaN;
+  private n = { raf: 0, bild: 0, fs: 0 }; private pro = { raf: 0, bild: 0, fs: 0 }; private zaehlt = performance.now();
+  private feld: HTMLElement | null = null; treffer = "";
+  private kapp(a: number[]): void { if (a.length > 240) a.splice(0, a.length - 240); }
+  rafGap(t: number): void { if (this.tRaf) { this.raf.push(t - this.tRaf); this.kapp(this.raf); } this.tRaf = t; this.n.raf++; }
+  bildGap(t: number): void { if (this.tBild) { this.bild.push(t - this.tBild); this.kapp(this.bild); } this.tBild = t; this.n.bild++; }
+  gesendet(l: Befehl[]): void {
+    for (const b of l) if (b.t === "fs" && b.id === "ich") {
+      const t = performance.now(); if (this.tFs) { this.fs.push(t - this.tFs); this.kapp(this.fs); } this.tFs = t; this.n.fs++;
+      const x = b.x as number, y = b.y as number; if (!Number.isNaN(this.ex)) { this.sprung.push(Math.hypot(x - this.ex, y - this.ey)); this.kapp(this.sprung); } this.ex = x; this.ey = y;
+    }
+  }
+  private p(a: number[], q: number): number { if (!a.length) return 0; const c = a.slice().sort((u, v) => u - v); return c[Math.min(c.length - 1, Math.floor(q * c.length))]; }
+  private z(a: number[], d = 1): string { return a.length ? `${this.p(a, 0.5).toFixed(d)}/${this.p(a, 0.95).toFixed(d)}/${Math.max(...a).toFixed(d)}` : "-"; }
+  text(): string {
+    return (this.treffer ? this.treffer + "\n" : "") + `rAF ms ${this.z(this.raf)} (${this.pro.raf}/s)\nBild Godot ${this.z(this.bild)} (${this.pro.bild}/s)\nStelle ich ${this.z(this.fs)} (${this.pro.fs}/s)\nSprung Feld ${this.z(this.sprung, 3)}`;
+  }
+  an(ein: boolean): void { try { localStorage.setItem("rm_mess", ein ? "1" : "0"); } catch { /* egal */ } if (ein) this.anzeigeStarten(); else if (this.feld) { this.feld.remove(); this.feld = null; } }
+  anzeigeStarten(): void {
+    const w = window as unknown as { __rmMess?: () => string; __rmMessAn?: (e: boolean) => void };
+    w.__rmMess = () => this.text(); w.__rmMessAn = (e) => this.an(e);
+    let ein = /[?&]mess\b/.test(location.search); try { if (localStorage.getItem("rm_mess") === "1") ein = true; } catch { /* egal */ }
+    if (!ein || this.feld || !document.body) return;
+    const f = document.createElement("pre"); f.id = "rm-mess";
+    f.style.cssText = "position:fixed;left:6px;bottom:6px;z-index:99999;margin:0;padding:4px 6px;font:11px/1.25 monospace;color:#9f9;background:rgba(0,0,0,.6);pointer-events:none;white-space:pre-wrap;max-width:92vw";
+    document.body.appendChild(f); this.feld = f;
+    setInterval(() => {
+      const t = performance.now(), s = (t - this.zaehlt) / 1000;
+      if (s >= 1) { this.pro = { raf: Math.round(this.n.raf / s), bild: Math.round(this.n.bild / s), fs: Math.round(this.n.fs / s) }; this.n = { raf: 0, bild: 0, fs: 0 }; this.zaehlt = t; }
+      f.textContent = this.text();
+    }, 500);
+  }
 }
