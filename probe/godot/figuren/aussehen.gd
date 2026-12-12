@@ -21,6 +21,37 @@ static func _lesen() -> void:
 
 ## Meldet die Figurenart in fig an (falls neu) und gibt ihren Schlüssel zurück
 ## ausr: angelegte Gegenstände {platz: gegenstand_id}; leer = Grundausrüstung (Startwaffe)
+## Teile-Namen der Seite („ruestung.brust.plattenpanzer.mythisch“, „waffe.eidschwert.legendaer“ …) -> {platz: gegenstand} für art_fuer()
+static func ausr_aus_teilen(g: String, teile: Array) -> Dictionary:
+	_ausr_lesen()
+	if g != "frau":
+		g = "mann"
+	var soll := {}
+	for t in teile:
+		soll[String(t)] = true
+	var best := {}   # platz -> [gegenstand, Anzahl Teile]
+	for gid in _ausr:
+		var e = (_ausr[gid] as Dictionary).get(g)
+		if e == null:
+			continue
+		var tl: Array = e["teile"]
+		if tl.is_empty():
+			continue
+		var alle := true
+		for t in tl:
+			if not soll.has(String(t)):
+				alle = false
+				break
+		if not alle:
+			continue
+		var pl := String(e["platz"])
+		if not best.has(pl) or tl.size() > int(best[pl][1]):
+			best[pl] = [gid, tl.size()]
+	var r := {}
+	for pl in best:
+		r[pl] = best[pl][0]
+	return r
+
 static func art_fuer(fig: Dictionary, a: Dictionary, waffe: String = "schwert", ausr: Dictionary = {}) -> String:
 	_lesen()
 	_ausr_lesen()

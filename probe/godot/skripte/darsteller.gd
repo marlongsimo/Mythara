@@ -199,11 +199,9 @@ func _streamen() -> void:
 func _art_key(a: Dictionary) -> String:
 	match String(a.get("art", "")):
 		"held":
-			var ausr := {}
 			var teile: Array = a.get("teile", []) if a.get("teile", []) is Array else []
-			for i in teile.size():
-				ausr[str(i)] = String(teile[i])
 			var asp: Dictionary = a.get("aussehen", {}) if a.get("aussehen", {}) is Dictionary else {}
+			var ausr: Dictionary = Aussehen.ausr_aus_teilen(String(asp.get("g", "mann")), teile)   # die Seite schickt Teile-Namen, keine Gegenstände
 			return Aussehen.art_fuer(haupt.FIG, asp, String(a.get("waffe", "schwert")), ausr)
 		"gegner":
 			return haupt.figuren_verwalter._art_fuer(String(a.get("typ", "")), "bandit_dolch")
@@ -330,6 +328,8 @@ func _st_bauen(m: Dictionary) -> void:
 	if n != null:
 		n.rotation.y = float(m.get("dreh", 0.0))
 		stellen[id] = n
+		if bool(m.get("leer", false)):
+			_leer_setzen(n, true)
 		an_seite.emit("__darsteller.stelle_bereit(%s)" % JSON.stringify({"id": id, "versatz": snappedf(_halbbreite(n), 0.05)}))
 		return
 	var pfad := "res://modelle/" + kennung.get_file()
@@ -357,10 +357,18 @@ func _halbbreite(n: Node3D) -> float:
 			erster = false
 	return 0.5 * maxf(kasten.size.x, kasten.size.z) if not erster else 0.5
 
+## Leer-Zustand wie im Web: Baum → Stumpf, Erz → leeres Gestein (Meta „normal“/„leer“ der Skilling-Stelle); ohne Leer-Modell (Licht, Fang) ausblenden
+func _leer_setzen(n: Node3D, leer: bool) -> void:
+	if n.has_meta("leer"):
+		(n.get_meta("normal") as Node3D).visible = not leer
+		(n.get_meta("leer") as Node3D).visible = leer
+	else:
+		n.visible = not leer
+
 func _stz(m: Dictionary) -> void:
 	var n: Node3D = stellen.get(String(m.get("id", "")))
 	if n != null and m.has("leer"):
-		n.visible = not bool(m["leer"])   # Leer-Modell folgt mit dem dynamischen Stellenbau
+		_leer_setzen(n, bool(m["leer"]))
 
 func _stweg(id: String) -> void:
 	if stellen.has(id):
@@ -483,10 +491,12 @@ func _process(dt: float) -> void:
 		var w: Node3D = fg["wurzel"]
 		var p := Vector2(w.position.x, w.position.z)
 		var d: Vector2 = (f["ziel"] as Vector2) - p
-		var bewegt := d.length() > 0.05
+		var bewegt := d.length() > 0.01
+		var jetzt := Time.get_ticks_msec()
 		if bewegt:
 			var schritt := minf(d.length(), maxf(d.length() * NACHZIEHEN * dt, 3.4 * dt))
 			p += d.normalized() * schritt
+			f["lauf_bis"] = jetzt + 260   # Lauf-Animation läuft kurz nach, die Seite schickt Stellen in kleinen Schritten
 			f["blick"] = atan2(d.x, d.y)   # Laufrichtung merken: nach dem Ankommen bleibt die Figur so stehen (nicht Standardwert 0)
 			w.rotation.y = lerp_angle(w.rotation.y, atan2(d.x, d.y), 0.3)
 		else:
@@ -496,7 +506,7 @@ func _process(dt: float) -> void:
 		if z == "tot" and (fg["ap"] as AnimationPlayer).has_animation("tod"):
 			haupt._anim(fg, "tod")
 		else:
-			var lauf := bewegt or z == "laufen" or z == "rennen"
+			var lauf := bewegt or jetzt < int(f.get("lauf_bis", 0)) or z == "laufen" or z == "rennen"
 			haupt._anim(fg, haupt.figuren_verwalter._ueber(fg, fg["lauf"] if lauf else fg["ruhe"]))
 	_bild_zaehler += 1
 	if figuren.has("ich"):
@@ -596,7 +606,7 @@ func belastungstest() -> void:
 func heldentest() -> void:
 	while haupt.kamera == null or not haupt.bereit:
 		await get_tree().process_frame
-	var teile := ["eisenwachthelm_mythisch", "eisenwacht_mythisch", "eisenbeinschienen_mythisch", "sternenschild_mythisch", "eidschwert_mythisch"]
+	var teile := ["kopf.helm.plattenpanzer.mythisch", "ruestung.brust.plattenpanzer.mythisch", "ruestung.beine.plattenpanzer.mythisch", "schild.sternen.mythisch", "waffe.eidschwert.mythisch"]
 	nimm([
 		{"t": "fig", "id": "ich", "a": {"art": "held", "ich": true, "aussehen": {"g": "mann", "haut": "mittel"}, "waffe": "schwert", "teile": teile}, "h": 1.8},
 		{"t": "fs", "id": "ich", "x": 6400.0 + 48.0, "y": 6400.0 + 39.0},
