@@ -117,6 +117,20 @@ func token_verwerfen() -> void:
 func angemeldet() -> bool:
 	return not _sitzung.is_empty() and not _sitzung.get("anonym", true)
 
+## Ist der Benutzername frei (wie rpg_handle_frei im Web, Live-Prüfung beim Registrieren)? → "frei" | "vergeben" | "gesperrt" | "ungueltig" | "fehler" (kein Netz)
+func handle_frei(name: String) -> String:
+	name = name.strip_edges()
+	if not RegEx.create_from_string(NAME_MUSTER).search(name):
+		return "ungueltig"
+	if not await _anonym():
+		return "fehler"
+	var r = await _rpc("rpg_handle_frei", {"p_handle": name})
+	return String(r) if r is String and String(r) in ["frei", "vergeben", "gesperrt", "ungueltig"] else "fehler"
+
+## Eine Datenbank-Funktion mit der Sitzung aufrufen (für Netz: Fehler und Spieler melden). Zurück: Ergebnis, null oder {message} bei Fehler
+func db_aufruf(fn: String, args: Dictionary):
+	return await _rpc(fn, args)
+
 # ───────────── intern ─────────────
 
 func _mit_passwort(email: String, passwort: String) -> bool:

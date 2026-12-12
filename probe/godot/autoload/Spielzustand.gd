@@ -30,6 +30,8 @@ signal tat_gezeigt(text: String, lv_text: String, lv_farbe: Color)
 signal dialog_neu(m: Dictionary)
 ## Quest-Stände oder Questpunkte haben sich geändert
 signal quests_geaendert()
+## Herstell-Auswahl „Wie viele?“ (Mengenfenster): daten = {titel, ergebnisse: [{id, name, bild, zeile, hoechstens, zu}], los: Callable(id: String, n: int)} – das HUD öffnet hud.fenster_oeffnen("menge", daten)
+signal menge_fragen(daten: Dictionary)
 ## Handel zwischen Spielern: Spielzustand.handel geändert ({} = kein Handel; {anfrage_von} = jemand fragt; sonst offener Handel)
 signal handel_geaendert()
 ## Freunde: Liste, Anfragen oder Online-Stand geändert
@@ -119,6 +121,8 @@ var wirkungen: Array = []
 var todeshaufen: Dictionary = {}
 ## Quest-Stände unverändert vom Server (auch „auftrag_N…“): id -> Stand
 var quests_roh: Dictionary = {}
+## Quest-Details je begonnener Quest: {quest_id: {titel, phase (neu|laeuft|fertig …), schritte: [{id, erledigt, moeglich}]}} – ändert sich mit quests_geaendert
+var quest_details: Dictionary = {}
 ## letzte Systemmeldung: {text, art}
 var meldung: Dictionary = {}
 
