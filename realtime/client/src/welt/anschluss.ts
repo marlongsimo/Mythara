@@ -60,7 +60,7 @@ const torOffen = () => freigabe("kampagnen") || freigabe("waldweg");
 let mit: MitArt | null = null, region = { id: "", x: 0, y: 0, b: 1, h: 1 };
 
 /** Was die Anbindung von einer Welt braucht – die 2D-Welt (Phaser, welt.ts) und die 3D-Welt (welt3d/spielwelt.ts) erfüllen es beide */
-export interface WeltKern { gesperrt: boolean; hier: string; held: string; ort: { x: number; y: number }; pfad: { x: number; y: number }[]; laeuft: boolean; gemerkteStelle: boolean;
+export interface WeltKern { gesperrt: boolean; hier: string; held: string; ort: { x: number; y: number }; pfad: { x: number; y: number }[]; laeuft: boolean; gemerkteStelle: boolean; /** Zeitpunkt der Gerätestelle (ms, Gerätezeit) */ geraetStelleZeit?: number;
   halt(): void; profil(): void; /** eine Szene des Spiels starten (Riss) */ szeneStarten(key: string, daten: object): void; /** abblenden, danach weiter */ abblenden(ms: number, dann: () => void): void; /** Teleport-Abreise der eigenen Figur (Lichtsäule); zurück: Dauer in ms, 0 = sofort */ teleportAbreise(): number;
   /* nur die 3D-Welt: eigene Darstellung der Mitspieler, Sprechblase über dem eigenen Helden, Laufzeit, Versetzen, Blickwinkel */
   mitspielerNeu?(o: { versatz: { x: number; y: number }; karte: { breit: number; hoch: number } }): MitArt; /** 3D: an eine Stelle springen (Abblenden, ohne Neuladen) – wie Wegstein und Splitterstein */ springen?(x: number, y: number): void; eigeneBlase?(text: string): void; seit?(): number; versetzen?(x: number, y: number): void; blick?(): number;
@@ -169,8 +169,14 @@ function fremd(s: WeltKern, rx: number, ry: number): boolean {
   kampf.steuern(rx, ry); return true; }
 /** Der Server kennt die zuletzt gemerkte Stelle (anderes Gerät): dorthin, wenn auf diesem Gerät keine gemerkt war und man noch nicht losgelaufen ist */
 let serverStelleGenutzt = false;
-function serverStelle(s: WeltKern, p: { region: string; x: number | null; y: number | null } | undefined) {
+/** Position je Konto (Leitstelle 12.12.): gilt die Stelle des Servers? Ja ohne Gerätestelle; mit Gerätestelle nur, wenn die des Servers neuer ist
+ *  (Zeit des Servers auf die Geräteuhr umgerechnet, 5 s Spielraum). So landet man nach einem Wechsel der App oder des Geräts dort, wo man zuletzt war. */
+export function serverStelleGilt(geraetZeit: number | undefined, serverZeit: number | undefined, serverJetzt: number | undefined, jetzt: number = Date.now()): boolean {
+  if (geraetZeit === undefined) return true; if (serverZeit === undefined || serverJetzt === undefined) return false;
+  return serverZeit + (jetzt - serverJetzt) > geraetZeit + 5000; }
+function serverStelle(s: WeltKern, p: { region: string; x: number | null; y: number | null; zeit?: number } | undefined, jetzt?: number) {
   if (serverStelleGenutzt || !p || s.gemerkteStelle || (s.seit ? s.seit() : (s as unknown as Welt).time.now) > 15000 || p.x === null || p.y === null) return; serverStelleGenutzt = true;
+  if (!serverStelleGilt(s.geraetStelleZeit, p.zeit, jetzt)) return;
   const x = p.x, y = p.y; if (Math.hypot(x - s.ort.x, y - s.ort.y) < 1) return;
   if (s.versetzen) { s.versetzen(x, y); return; } s.ort = { x, y }; s.pfad = []; (s as unknown as Welt).cameras.main.centerOn(x * FELD_PX, y * FELD_PX); }
 /** Oben neben der Profilanzeige: Spieler (wer ist hier, mit Zahl) und Einstellungen (Menü) */
@@ -218,7 +224,7 @@ function regionBetreten(s: WeltKern, id: string, ux: number, uy: number, b: numb
   mit = s.mitspielerNeu ? s.mitspielerNeu({ versatz: { x: region.x, y: region.y }, karte: { breit: region.b, hoch: region.h } }) : new Mitspieler(s as unknown as Welt, { f: 1, gross: HELD_PX, tiefe: (y) => y + region.y, karte: { breit: region.b, hoch: region.h }, versatz: { x: region.x, y: region.y } });
   (s as unknown as { mit: MitArt | null }).mit = mit;   /* für Prüfungen sichtbar, wie in der gemalten Waldmark */
   weltBetreten(id, { spieler: (l) => { fremdeArbeit(l); /* #67: auch für die Helden im Kampfgebiet */ if (mit) mit.liste(WELTZONEN[id] && freigabe("suedtor") ? (weltIch() || { gast: false }).gast ? l : l.filter((d) => d.g) : l); /* in der Kampfwelt zeigt sie die Helden – Gäste aber nicht (sie dürfen nicht hinein): die zeigt mit, und wer selbst Gast ist, sieht alle über mit */ onlineZeigen(); }, /* in der Kampfwelt zeigt der Kampf die anderen Helden (vor dem Südtor gibt es keinen Kampf: dann die Welt) */ fort: (i) => { if (mit) mit.weg(i); },
-    ich: (i) => { if (i.held !== s.held) { location.reload(); return; } serverStelle(s, i.pos); },
+    ich: (i) => { if (i.held !== s.held) { location.reload(); return; } serverStelle(s, i.pos, i.jetzt); },
     blase: (i, text, von) => { const ich = weltIch(); if (ich && i === ich.id) { if (s.eigeneBlase) s.eigeneBlase(text); else { const w = s as unknown as Welt; sprechblase(w, () => (w.figur && w.figur.active ? { x: w.figur.x, y: w.figur.y - HELD_PX - 30 } : null), text); } } else { const k = kampf as unknown as { blaseHeld?: (n: string, t: string) => boolean } | null; if (!(von && k && k.blaseHeld && k.blaseHeld(von, text)) && mit) mit.blase(i, text); } } }); /* in der Kampfwelt zeigt der Kampf die anderen Helden: die Blase dort (#68) */
 }
 

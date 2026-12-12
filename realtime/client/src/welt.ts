@@ -30,7 +30,7 @@ import { KanalWs } from "./kanal";
 import { kanalFabrikSetzen } from "./netz";
 
 export interface Fremder { /** Gast (ohne Konto): nicht in der Kampfwelt */ g?: number; /** #170: das Pet, das ihm folgt (shared/pets.ts) */ p?: string; /** arbeitet gerade (#67, shared/arbeit.ts) */ w?: Arbeit; i: number; n: string; h: string; /** gewähltes Aussehen (Heldeneditor) */ a?: Held; s: number; x: number; y: number; /** Weltfelder (offene Welt) – gilt vor x/y, auch über Regionsgrenzen */ wx?: number; wy?: number; b: number; l: number; lp?: number; max?: number }
-export interface Ich { id: number; name: string; held: string; stufe: number; ort: string; festerHeld?: boolean; gast?: boolean; /** zuletzt gemerkte Stelle in der Welt (Weltfelder; null = Start der Region) */ pos?: { region: string; x: number | null; y: number | null } }
+export interface Ich { id: number; name: string; held: string; stufe: number; ort: string; festerHeld?: boolean; gast?: boolean; /** zuletzt gemerkte Stelle in der Welt (Weltfelder; null = Start der Region; zeit = gespeichert, ms Serveruhr) */ pos?: { region: string; x: number | null; y: number | null; zeit?: number }; /** Serveruhr beim Senden (ms) */ jetzt?: number }
 type Kanal = "oeffentlich" | "gruppe" | "system" | "fluestern";
 /** #217 Spielerstatistik: Ladezeit dieses Einstiegs (ms seit dem Aufruf der Seite) – einmal an den Server, sobald angemeldet */
 let verbindungMs = 0, ladezeit: { figur: number; bereit: number; geraet: string } | null = null, ladezeitGesendet = false;

@@ -149,7 +149,7 @@ const LAUF_HALTEN_MS = 120;
 export class Spielwelt3D implements WeltKern {
   motor = new Welt3D(); index!: WeltIndex; raster = new WeltRaster(); daten = new Map<string, ChunkDaten | "holt">(); gueltig = new Set<string>();
   held = "schildwaechter"; ort = { x: 0, y: 0 }; rx = 0; ry = 0; laeuft = false; pfad: { x: number; y: number }[] = []; tasten: Record<string, boolean> = {};
-  hier = ""; gesperrt = false; gemerkteStelle = false; /** Schild erhoben (Kampf, Torvald) */ schildHoch = false; /** wie eine Phaser-Szene: Ende melden (der Kampf räumt sich dann auf) */ events = { once: (_n: string, _f: () => void): void => {} }; nah: { text: string; tat: () => void } | null = null;
+  hier = ""; gesperrt = false; gemerkteStelle = false; /** wann die Stelle auf dem Gerät gemerkt wurde (ms, Gerätezeit) – die des Servers gilt, wenn sie neuer ist */ geraetStelleZeit?: number; /** Schild erhoben (Kampf, Torvald) */ schildHoch = false; /** wie eine Phaser-Szene: Ende melden (der Kampf räumt sich dann auf) */ events = { once: (_n: string, _f: () => void): void => {} }; nah: { text: string; tat: () => void } | null = null;
   figur!: FigurArt; marke!: THREE.Mesh; schild = document.createElement("div"); private blende = document.createElement("div");
   private stick: { id: number; x: number; y: number; t: number; weit: number; menue?: boolean } | null = null; private zugX = 0; private zugY = 0; private naechst = Infinity; private stillstand = 0; private gemerkt = 0; private vonTor: { x: number; y: number } | null = null;
 
@@ -195,7 +195,7 @@ export class Spielwelt3D implements WeltKern {
     addEventListener("ez-getrunken", () => { const f = this.figur as { trinken?: () => number }; if (f.trinken) f.trinken(); }); /* Trank: Hand zum Mund */
     addEventListener("keydown", (e) => { if (e.key === "Shift" && !e.repeat && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) this.sprint(); }); /* Umschalt: Sprint an/aus */
     addEventListener("ez-zurueck", (e) => { const m = (e as CustomEvent).detail as { x: number; y: number }; if (typeof m.x !== "number" || typeof m.y !== "number") return;
-      try { localStorage.setItem("ez_welt_pos", JSON.stringify([m.x, m.y])); } catch { /* privat */ } /* Hotfix 09.12. (Ankerholm → Waldmark): die neue Stelle sofort merken – lädt man vor dem Sprung neu, stand man sonst wieder auf der Insel */
+      try { localStorage.setItem("ez_welt_pos", JSON.stringify([m.x, m.y, null, Date.now()])); } catch { /* privat */ } /* Hotfix 09.12. (Ankerholm → Waldmark): die neue Stelle sofort merken – lädt man vor dem Sprung neu, stand man sonst wieder auf der Insel */
       const los = (n: number) => { if (!this.gesperrt) this.springen(m.x, m.y); else if (n > 0) setTimeout(() => los(n - 1), 300); }; los(40); });  /* ein offenes Fenster (gesperrt) verschluckte den Sprung: bis 12 s nachholen */ /* ohne Freigabe hinter der Sperre: zurück */
     this.profil(); anschluss3D.betreten(this);
     (window as unknown as Record<string, unknown>).EZW = Object.assign((window as unknown as { EZW?: object }).EZW || {}, { szene: this, welt3d: this, ort: () => this.ort, raster: this.raster, gehe: (x: number, y: number) => this.gehe(x, y), npcOffen, /* Ladezeit 01.12., für Prüfungen */
@@ -239,7 +239,7 @@ export class Spielwelt3D implements WeltKern {
     const r = this.index.regionen[this.startRegion()], s = r.start[0], gilt = (x: number, y: number, region?: string) => this.gueltig.has(chunkName(Math.floor(x / C), Math.floor(y / C))) && !(region && WELT.gesperrteRegionen.includes(region));
     { const wx = Number(P.get("wx")), wy = Number(P.get("wy")); if (P.has("wx")) { this.adresseOhne("wx", "wy"); if (Number.isFinite(wx) && Number.isFinite(wy) && gilt(wx, wy)) { this.gemerkteStelle = true; return { x: wx, y: wy }; } } }
     if (P.get("von") === "teleport" || P.get("von") === "tod") { try { localStorage.removeItem("ez_welt_pos"); } catch { /* privat */ } this.gemerkteStelle = true; return { x: s[0], y: s[1] }; }
-    try { if (P.get("neu") === "1") localStorage.removeItem("ez_welt_pos"); const p = JSON.parse(localStorage.getItem("ez_welt_pos") || "null"); if (Array.isArray(p) && gilt(p[0], p[1], p[2])) { this.gemerkteStelle = true; return { x: p[0], y: p[1] }; } } catch { /* privat */ }
+    try { if (P.get("neu") === "1") localStorage.removeItem("ez_welt_pos"); const p = JSON.parse(localStorage.getItem("ez_welt_pos") || "null"); if (Array.isArray(p) && gilt(p[0], p[1], p[2])) { if (typeof p[3] === "number") this.geraetStelleZeit = p[3]; else this.gemerkteStelle = true; return { x: p[0], y: p[1] }; } /* Position je Konto (12.12.): mit Zeitpunkt gilt die neuere von Gerät und Server (anschluss.ts serverStelle) */ } catch { /* privat */ }
     return { x: s[0], y: s[1] };
   }
   regionBei(x: number, y: number): RegionKopf | null { const cx = Math.floor(x / C), cy = Math.floor(y / C);
@@ -627,7 +627,7 @@ export class Spielwelt3D implements WeltKern {
     if (performance.now() - this.letzterStrom > 400) { this.letzterStrom = performance.now(); void this.strom(); }
     this.umsehen(); this.wahlFolgen(); this.bodenZeichnen(); this.regionZeigen();
     { const r = this.regionBei(o.x, o.y), pk = $("#ez-karte-punkt"); if (r && pk) { pk.style.left = (100 * (o.x / C - r.region.ursprung[0]) / r.region.chunks[0]) + "%"; pk.style.top = (100 * (o.y / C - r.region.ursprung[1]) / r.region.chunks[1]) + "%"; } }
-    if (performance.now() - this.gemerkt > 2000) { this.gemerkt = performance.now(); try { localStorage.setItem("ez_welt_pos", JSON.stringify([Math.round(o.x * 100) / 100, Math.round(o.y * 100) / 100, this.hier])); } catch { /* privat */ } }
+    if (performance.now() - this.gemerkt > 2000) { this.gemerkt = performance.now(); try { localStorage.setItem("ez_welt_pos", JSON.stringify([Math.round(o.x * 100) / 100, Math.round(o.y * 100) / 100, this.hier, Date.now()])); } catch { /* privat */ } }
     { const t = schildText(this.held); if (this.schild.textContent !== t) this.schild.textContent = t; schildAn(this.schild, this.motor, o.x, y + HOEHE + 0.35, o.y); }
     karteDrehen(this.motor.gieren); anschluss3D.schritt(this, dt); this.minikarte();
     { const dx = this.ort.x - this.vorher.x, dy = this.ort.y - this.vorher.y; const jetzt = performance.now(); if (Math.hypot(dx, dy) > 0.4 * dt) this.bewegtZeit = jetzt; this.laeuftFremd = jetzt - this.bewegtZeit < LAUF_HALTEN_MS; /* Spieltakt: ein kurzer Halt zwischen zwei Feldern (Netz-Jitter) startet die Laufbewegung nicht neu */ if (this.laeuftFremd && this.imKampf && Math.hypot(this.rx, this.ry) < 0.05) this.figur.blick(dx, dy); } /* vom Server bewegt: Blick in Laufrichtung */
