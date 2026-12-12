@@ -777,7 +777,7 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Stil-Entscheidung Welt** (Nutzer 12.12., vorgemerkt, NOCH NICHT umsetzen):
   - Häuser aus dem **Quaternius Medieval Village MegaKit Pro** (CC0, 305 Modelle, liegt im Drive des Nutzers), Dächer auf 70 % Höhe, Dach/Putz/Holz/Stein färbbar je Region (Klar-Palette).
   - Bäume und Bodendeko aus **Quaternius Stylized Nature** (Bäume vereinfacht), Kleinkram aus **Quaternius Fantasy Props**.
-  - Brunnen und Marktstand von **Castle Grounds** (lesuf), sobald die Lizenz geklärt bzw. das Paket gekauft ist; sonst aus Quaternius-Teilen.
+  - Brunnen und Marktstand von **Castle Grounds** (lesuf). Lizenz laut Nutzer (12.12.) geklärt: frei nutzbar.
   - Ersatzquellen für Kleinkram: Avramania (CC0), Low Poly Medieval Village (frei, Rohdateien nicht offen ins Repo).
   - Abgelehnt: Low Poly als Hauptstil (zu flach), Quaternius-Figuren. Offen: Modular Warrior (Lizenz unklar), Animationsbibliothek (Retargeting-Probe).
   - Ziel je Haus etwa 5.000–6.000 Dreiecke; Dächer, Türen, Fenster und Bäume dafür vereinfachen.
