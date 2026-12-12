@@ -124,6 +124,33 @@ func _abgemeldet() -> void:
 	_helden_setzen([])
 	Spielzustand.verbindung = "getrennt"
 
+## Welt verlassen (Weltwechsel): Verbindung trennen, angemeldet bleiben, Spielzustand.verbindung = "angemeldet" (das HUD geht zur Willkommensseite).
+## Die Helden-Liste bleibt; alles aus der Welt (Figuren, Rucksack, Chat, Quests …) wird geleert. Danach beitreten() – die Welt steht in get_meta("welt_id") ("beta" | "admin").
+func verlassen() -> void:
+	if _ws != null and _offen:
+		_kanal({"t": "abreise", "tp": false})
+	_soll_verbunden = false
+	_wieder_ab = -1
+	_wieder_versuch = 0
+	_verloren_seit = -1
+	_trennen(1000, "verlassen")
+	var helden := Spielzustand.helden.duplicate(true)
+	Spielzustand.zuruecksetzen()
+	Spielzustand.helden = helden
+	Spielzustand.helden_geaendert.emit()
+	_held_id = -1
+	_namen = {}
+	_letzte_z = -1.0
+	_pos_gesendet = {"x": INF, "y": INF, "t": -1e9, "l": -1}
+	_bild_vorher = Vector2.INF
+	_sammel_wartet = {}
+	_herstell_wartet = {}
+	_ankunft = {}
+	_quest_roh = {}
+	_freund_meine = {}
+	_puls_offen = 0
+	Spielzustand.verbindung = "angemeldet" if Konto.angemeldet() else "getrennt"
+
 ## Passwort zur Bestätigung wie im Web (willkommen.html)
 func konto_loeschen(passwort := "") -> void:
 	var http := server_url.replace("wss://", "https://").replace("ws://", "http://")
@@ -1048,6 +1075,8 @@ func _nachricht(roh: String) -> void:
 			var tx = m.get("text", "")
 			Spielzustand.chat_hinzufuegen({"von": String(m.get("von", "")), "text": tx if tx is String else JSON.stringify(tx), "zeit": m.get("zeit", 0),
 				"kanal": String(m.get("kanal", "oeffentlich")), "id": m.get("i", -1)})
+		"weltid":   # in welcher Welt der Server uns wirklich hat (wie der Web-Client: rift_welt zurücksetzen, wenn das Recht fehlt)
+			set_meta("welt_id", String(m.get("id", "beta")))
 		"inventar":
 			_inventar(m.get("inv", {}) if m.get("inv") is Dictionary else {})
 		"handel":
