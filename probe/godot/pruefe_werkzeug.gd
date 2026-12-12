@@ -1,8 +1,8 @@
 extends SceneTree
 ## Prüfung F9: Werkzeugkennung des Servers -> Datei unter modelle/utensilien (Namen wie im Web: holz3d.ts BEIL_MODELL, berg3d.ts HACKEN_MODELL).
 ## Aufruf: godot --headless --path . -s pruefe_werkzeug.gd [Ordner mit den utensilien-glb]   (Exit-Code 1 bei Fehlern)
-const Fig := preload("res://figuren/figuren.gd")
 func _initialize() -> void:
+	var Fig = load("res://figuren/figuren.gd")   # erst zur Laufzeit laden: figuren.gd nennt Autoloads (Spielzustand), die beim Übersetzen im -s-Lauf noch fehlen
 	var soll := {
 		["holz", "holzbeil_training"]: "holzbeil.training.glb", ["holz", "holzbeil_einfach"]: "holzbeil.gewoehnlich.glb", ["holz", "holzbeil_selten"]: "holzbeil.glb",
 		["holz", "holzbeil_episch"]: "holzbeil.episch.glb", ["holz", "holzbeil_legendaer"]: "holzbeil.legendaer.glb", ["holz", "holzbeil_mythisch"]: "holzbeil.mythisch.glb",
