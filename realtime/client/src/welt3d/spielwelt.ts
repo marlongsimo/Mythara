@@ -78,6 +78,7 @@ import { vorlage, gegnerModell } from "./held3d";
 import { WELTKAMPF } from "../../../shared/weltzonen";
 import { Welt3D } from "./motor";
 import { DreiDarsteller } from "./drei/darsteller3";
+import { schildStaffel } from "./bodenstapel";
 import type { Darsteller, Figur, FigurArt } from "./darsteller";
 import type { Held } from "../../../shared/aussehen";
 import { WELT, weltDatei } from "../welt/welt";
@@ -543,6 +544,7 @@ export class Spielwelt3D implements WeltKern {
   private bodenBild = new Map<number, { g: THREE.Group | null; nm: HTMLElement; d: BodenDing }>();
   private bodenZeichnen() { const da = new Set<number>(), haufen = new Map<number, number[]>(); /* A3 Tod: Teile eines Todeshaufens tragen ein gemeinsames Schild */
     for (const d of bodenListe()) if (d.h) haufen.set(d.h, [...(haufen.get(d.h) || []), d.i]);
+    const staffel = schildStaffel(bodenListe()); /* mehrere Gegenstände auf einem Feld: die Schilder übereinander gestaffelt (Fall F5) */
     for (const d of bodenListe()) { da.add(d.i); let b = this.bodenBild.get(d.i);
       if (!this.drei) { if (!b) { const G = GEGENSTAENDE[d.g]; this.d.bodenDing(d.i, G && G.bild ? d.g : null, G && G.modell3d ? d.g : null, d.x, d.y); /* App: Godot zeichnet die Beute, hier bleibt das Namensschild */
         const nm = document.createElement("div"); nm.className = "ez-name3d boden"; nm.textContent = (G ? G.name : d.g) + (d.n > 1 ? " ×" + d.n : ""); b = { g: null, nm, d }; this.bodenBild.set(d.i, b); } } else {
@@ -557,7 +559,7 @@ export class Spielwelt3D implements WeltKern {
         const band = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 6, 14), schnur); band.rotation.x = Math.PI / 2; band.position.y = 0.42; g.add(sack, hals, band); g.traverse((o) => { o.castShadow = true; }); this.motor.szene.add(g);
         const nm = document.createElement("div"), G = GEGENSTAENDE[d.g]; nm.className = "ez-name3d boden"; nm.textContent = (G ? G.name : d.g) + (d.n > 1 ? " ×" + d.n : ""); b = { g, nm, d }; this.bodenBild.set(d.i, b); }
       }
-      b.d = d; const h = this.d.hoehe(d.x, d.y); if (b.g) { b.g.position.set(d.x, h, d.y); b.g.rotation.y = performance.now() / 1600 + d.i; } schildAn(b.nm, this.d, d.x, h + 0.75, d.y);
+      b.d = d; const h = this.d.hoehe(d.x, d.y); if (b.g) { b.g.position.set(d.x, h, d.y); b.g.rotation.y = performance.now() / 1600 + d.i; } schildAn(b.nm, this.d, d.x, h + 0.75 + (staffel.get(d.i) || 0), d.y);
       if (d.h) { const teile = haufen.get(d.h) || [], erster = teile[0] === d.i; b.nm.style.display = erster ? "" : "none";
         if (erster) { const t = `${todesorte().some((x) => x.id === d.h) ? "Deine Sachen" : "Habseligkeiten"}${teile.length > 1 ? ` (${teile.length})` : ""}`; if (b.nm.textContent !== t) b.nm.textContent = t; } } }
     for (const [i, b] of this.bodenBild) if (!da.has(i)) { if (!b.g) this.d.bodenDingWeg(i); else { this.motor.szene.remove(b.g); b.g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } else if ((o as THREE.Sprite).isSprite) (o as THREE.Sprite).material.dispose(); /* die Textur bleibt im Zwischenspeicher */ }); } b.nm.remove(); this.bodenBild.delete(i); } }
