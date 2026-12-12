@@ -314,7 +314,7 @@ static NSString *mime(NSString *pfad) {
 			if (gut) {
 				[NSFileManager.defaultManager createDirectoryAtPath:[datei stringByDeletingLastPathComponent] withIntermediateDirectories:YES attributes:nil error:nil];
 				[data writeToFile:datei atomically:YES];
-			} else if (!vorhanden.length) {
+			} else if (!vorhanden.length && !(code == 404 && [pfad containsString:@".mobil."])) { // .mobil-Fassungen sind optional: der Client probiert sie und fällt selbst auf die volle Datei zurück (kein Fehler)
 				[self zeigen:[NSString stringWithFormat:@"Nachladen %@: %@", pfad, err ? err.localizedDescription : [NSString stringWithFormat:@"HTTP %ld", (long)code]]];
 			}
 			if (weg) return;
