@@ -765,3 +765,12 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Godot gilt für alle** (Nutzer 12.12.): Welt und Figuren prüfen ihre Änderungen ab sofort auch in Godot (Vorschau aus Godot, „Godot geprüft“ im PR). Neue Rolle Godot-Bugs (Sonnet) nimmt Fehler der App an und grenzt sie ein.
 - **Sammel-Animation in der App** (Nutzer 12.12.): An einer Sammelstelle läuft die Aktion in Schleife, bis die Stelle aufgebraucht ist oder der Held etwas anderes tut. Kommt der Ertrag schon im ersten Tick, darf sie einmal anfangen und abbrechen. Im Web bleibt es wie bisher.
 - **Arbeitsweise Leitstelle** (Nutzer 12.12.): Ab sofort bespricht die Leitstelle alles zuerst mit dem Nutzer, bevor sie etwas an andere Chats weitergibt. Nichts hineininterpretieren; Aufträge nur mit ausdrücklichem Okay.
+
+## Neuer Haus-Satz und Bodendeko (Nutzer 12.12.2026, vorgemerkt, noch nicht beauftragt)
+- Der Nutzer findet die Quaternius-Häuser (Medieval Village MegaKit, CC0) und die Bodendeko (Stylized Nature: Gras, Blumen, Büsche, Farn, Pilze, Steine; Fantasy Props) besser als den bisherigen Stand.
+- Häuser je etwa 5.000 Dreiecke: Dächer automatisch vereinfacht (Haus 6×8 m: 5.458, Kate 4×6 m: 3.554, zweistöckig 4×4 m: 5.027; zum Vergleich unser Holzhaus 5.262).
+- Färben: Dach, Putz, Holz und Stein getrennt einfärbbar (Graustufen-Textur mal Farbe), Farbsätze je Region nach der Klar-Palette, leichte Streuung je Haus.
+- Dachneigung je Haus einstellbar, Empfehlung 60–70 % der Originalhöhe (weniger Verdeckung von oben).
+- Quaternius-Bäume und -Figuren nicht übernehmen (zu schwer bzw. passt nicht zu Held und NPC-Baukasten).
+- Kein Mischen der Stile: wenn, dann alle Häuser im neuen Satz.
+- Vorschlag Aufteilung (noch nicht abgestimmt): Figuren & 3D legt Bausätze und Farbsätze an, Welt baut die Städte nach den Skizzen des Nutzers, Godot-Lead übernimmt in die App. Aufträge erst nach Wortlaut-Freigabe durch den Nutzer.
