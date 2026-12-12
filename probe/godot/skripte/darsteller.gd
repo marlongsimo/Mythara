@@ -379,7 +379,13 @@ func _bd(m: Dictionary) -> void:
 	var id := str(m.get("id", ""))
 	var x := float(m.get("x", 0.0)) - 6400.0
 	var z := float(m.get("y", 0.0)) - 6400.0
-	Spielzustand.boden[id] = {"g": String(m.get("modell", m.get("bild", ""))), "n": 1, "pos": Vector2(x, z)}
+	# Gegenstands-Bild: Dateiname der Seite („…/ding_aalsuppe.webp“) -> Schlüssel „aalsuppe“ (res://hud/bilder/ding/ding_<g>.webp); kein Treffer: Kugel-Ersatz
+	var g := String(m.get("bild", "")).get_file().get_basename()
+	if g == "":
+		g = String(m.get("modell", "")).get_file().get_basename()
+	if g.begins_with("ding_"):
+		g = g.substr(5)
+	Spielzustand.boden[id] = {"g": g, "n": 1, "pos": Vector2(x, z)}
 
 func _bdweg(id: String) -> void:
 	Spielzustand.boden.erase(id)

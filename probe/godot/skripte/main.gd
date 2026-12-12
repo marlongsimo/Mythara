@@ -472,6 +472,9 @@ func _ready() -> void:
 		if a.begins_with("sd="): licht.directional_shadow_max_distance = float(a.substr(3))
 	if "darsteller" in OS.get_cmdline_user_args() or Engine.has_meta("darsteller"):
 		n0 = 0   # Darsteller-Betrieb: Figuren kommen von der Seite
+		pitch = 54.4   # Neigung wie live (0,95 rad); Abstand bleibt näher als live, damit die Figuren groß sind
+		dist = 16.0
+		yaw = 0.6
 	_gegner_setzen(n0)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("wegvon="):   # wegvon=x,z,x2,z2: Weg suchen und Ergebnis ausgeben
