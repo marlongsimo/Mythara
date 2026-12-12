@@ -42,3 +42,7 @@ Frisur und Bart: Mann kurz → Kurz oder Scheitel (nach Name), lang → Lang, zo
 - Schürzen an Hose und Rumpf folgen dem groben Körpernetz und haben unregelmäßige Ränder.
 - Kein Besatz, keine Knöpfe, keine Gesichtszüge je NPC (Gesicht = Heldenkopf), Arme und Schultern des Helden sind kräftig.
 - Hüte: Krempe ist eine flache, leicht hängende Scheibe.
+
+## Test: Heldenskelett an humanoiden Gegnern (12.12.2026)
+`gegner_auf_held.py` bindet einen Gegner mit eigenem Skelett an das Heldenskelett (Arme in die Armhaltung des Helden schwenken und backen, Gewichte auf v4-Namen, v4-Skelett an die Gelenke des Gegners anpassen). Danach laufen die Bewegungen des Helden auf dem Gegner.
+Getestet mit `kerkermeister3d` (32 Knochen, 954 Dreiecke), `wuestenkaempfer3d` (21, 1.341), `bandit3d_schlaeger` und `deserteur_schwert3d` (17, je 10.498): Gehen, Laufen, Hieb (`hieb1h`) und Tod sehen auf allen vieren natürlich aus, auch bei Mantel und Rock des Kerkermeisters. Nicht übernommen: Waffen und Schilde des Gegners (eigene Netze mit Knochenbindung; müssten an `RightHand`/`LeftLowerArm` hängen), Röcke teilen sich 50/50 auf beide Oberschenkel. Noch nicht im Spiel; ein Gegner bräuchte dazu `namen`-Zuordnung seiner Bewegungen (held3d.ts `gegner.namen`) auf die Namen des Helden.
