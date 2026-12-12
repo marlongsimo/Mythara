@@ -15,7 +15,7 @@ func _ready() -> void:
 		_zeigen("res://hud/willkommen.tscn")   # zurück aus dem Spiel (Verbindung endgültig getrennt): Willkommen mit „Ins Spiel“
 	else:
 		_zeigen("res://hud/anmeldung.tscn")
-	if Einstellungen.debug_hud:
+	if Einstellungen.debug_hud and OS.is_debug_build():   # Knopf „Offline-Test“ nur im Editor/Debug-Lauf, nicht in Release-/TestFlight-Fassungen
 		var b := Button.new()
 		b.text = "Offline-Test (Debug)"
 		b.custom_minimum_size = Vector2(0, 56)
