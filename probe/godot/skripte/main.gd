@@ -409,6 +409,7 @@ func _ready() -> void:
 		darsteller_obj = load("res://skripte/darsteller.gd").new()
 		add_child(darsteller_obj)
 		darsteller_obj.starten(self)
+		Engine.max_fps = 60   # Akku/Wärme: im Spiel 60 FPS (Vorspann 30)
 		vorspann_obj = load("res://skripte/vorspann.gd").new()
 		add_child(vorspann_obj)
 		vorspann_obj.starten(self)

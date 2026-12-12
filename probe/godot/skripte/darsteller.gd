@@ -237,7 +237,7 @@ func _fig_bauen(m: Dictionary) -> void:
 		haupt.held = fg   # Kamera und Chunk-Streaming folgen jetzt der Figur der Seite
 		if alt != null and not alt.is_empty() and alt.has("wurzel"):
 			(alt["wurzel"] as Node3D).queue_free()
-	figuren[id] = {"fg": fg, "art_key": key, "art": String((m.get("a", {}) as Dictionary).get("art", "")), "a": m.get("a", {}), "ziel": Vector2.ZERO, "blick": 0.0, "zustand": "ruhe", "neu": true, "bewegt": false}
+	figuren[id] = {"fg": fg, "art_key": key, "art": String((m.get("a", {}) as Dictionary).get("art", "")), "a": m.get("a", {}), "ziel": Vector2.ZERO, "blick": (fg["wurzel"] as Node3D).rotation.y, "zustand": "ruhe", "neu": true, "bewegt": false}
 
 func _fs(m: Dictionary) -> void:
 	var f: Dictionary = figuren.get(String(m.get("id", "")), {})
@@ -487,6 +487,7 @@ func _process(dt: float) -> void:
 		if bewegt:
 			var schritt := minf(d.length(), maxf(d.length() * NACHZIEHEN * dt, 3.4 * dt))
 			p += d.normalized() * schritt
+			f["blick"] = atan2(d.x, d.y)   # Laufrichtung merken: nach dem Ankommen bleibt die Figur so stehen (nicht Standardwert 0)
 			w.rotation.y = lerp_angle(w.rotation.y, atan2(d.x, d.y), 0.3)
 		else:
 			w.rotation.y = lerp_angle(w.rotation.y, float(f["blick"]), 0.2)
