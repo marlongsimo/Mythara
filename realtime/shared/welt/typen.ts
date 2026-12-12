@@ -139,7 +139,7 @@ export interface Region {
   /** Größe in Chunks [breit, hoch] */
   chunks: [number, number];
   biom: Biom;
-  /** Unterzeile im Ortsbanner (ohne Angabe: „Splitterlande“) */
+  /** Unterzeile im Ortsbanner (ohne Angabe: „Riftmere“) */
   untertitel?: string;
   /** Stufe der Aufgabe (bestimmt die Stärke der Gegner, wie ORTSTUFE) */
   stufe: number;

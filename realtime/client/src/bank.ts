@@ -53,7 +53,7 @@ function bitte(tat: "ein" | "ab", g: string, m: Menge) { const n = stueck(m); if
 const mengeName = (m: Menge) => (m === "alle" ? "Alle" : m === "x" ? `X (${xWert})` : String(m));
 
 /** Das Bankfenster zeigen (vom Schalter oder aus dem Gespräch mit einem Bankmitarbeiter) */
-export function bankZeigen(ort = "Bank der Splitterlande", kiste = false /* #167: Bankkiste der Zunft – nur ablegen und abheben */): void {
+export function bankZeigen(ort = "Bank von Riftmere", kiste = false /* #167: Bankkiste der Zunft – nur ablegen und abheben */): void {
   if (!inventarAmServer()) { chatSystem(keineBank()); return; }
   tippEinmal("bank"); offen = true; suche = ""; let aus = () => { /* abmelden */ };
   const f = tafelZeigen("bank", `<h2>${esc(ort)}</h2><div class="zier"></div>

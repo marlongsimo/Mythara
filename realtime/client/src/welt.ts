@@ -376,7 +376,7 @@ export function spielerKarte(d: Fremder, zu: () => void): void { const D = HELDE
 export function spielerListe(zu: () => void): void {
   const ichZeile = ich ? `<li class="ich"><img src="../${(HELDEN[ich.held] || HELDEN.schildwaechter).bild}" alt=""><b>${esc(ich.name)}</b><small>${ich.gast ? "Gast" : "Lv " + ich.stufe} · ${(HELDEN[ich.held] || HELDEN.schildwaechter).name} (du)</small></li>` : "";
   const zeilen = fremde.map((d) => `<li><button type="button" data-t="karte" data-id="${d.i}"><img src="../${(HELDEN[d.h] || HELDEN.schildwaechter).bild}" alt=""><b>${esc(d.n)}</b><small>${d.s ? "St. " + d.s : "Gast"} · ${(HELDEN[d.h] || HELDEN.schildwaechter).name}</small></button></li>`).join("");
-  tafelZeigen("spielerliste", `<h2>Spieler hier</h2><div class="zier"></div><p class="klein">${ws ? `${fremde.length + (ich ? 1 : 0)} hier · ${Math.max(online, fremde.length + 1)} in den Splitterlanden unterwegs` : "Nicht mit dem Spielserver verbunden."}</p><ul class="sliste">${ichZeile}${zeilen || (ws ? `<li class="leer">Gerade niemand außer dir.</li>` : "")}</ul>`, zu); }
+  tafelZeigen("spielerliste", `<h2>Spieler hier</h2><div class="zier"></div><p class="klein">${ws ? `${fremde.length + (ich ? 1 : 0)} hier · ${Math.max(online, fremde.length + 1)} in Riftmere unterwegs` : "Nicht mit dem Spielserver verbunden."}</p><ul class="sliste">${ichZeile}${zeilen || (ws ? `<li class="leer">Gerade niemand außer dir.</li>` : "")}</ul>`, zu); }
 
 /* ---------- Sprechblasen über den Köpfen ---------- */
 /** Eine Sprechblase, die einem Punkt folgt (wo: Bildschirmkoordinaten der Szene, jeden Frame neu) und nach einigen Sekunden verschwindet */

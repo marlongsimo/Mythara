@@ -146,7 +146,7 @@ ort("troedler_steinhag", { name: "Trödelstand", spruch: "Ich nehm alles – fas
   gruss: "Was die Bergleute nicht brauchen, kauf ich. Und was du nicht brauchst, auch.", tschuess: "Komm wieder, wenn der Rucksack drückt." });
 ort("steinhag_vogt", { questFigur: "bergvoegtin", name: "Bergvögtin", spruch: "", haendler: "Hilde Erzgrund", modell: "npc.kauffrau", x: 6991, y: 5880, nurReden: true,
   gruss: "Willkommen in Steinhag. Wir haben Erz, Holz und Fisch – und seit Wochen zu viele Trolle.", tschuess: "Glück auf.",
-  zeilen: ["Die Passwacht hält kaum noch. Wenn du nach Norden willst, sprich mit den Wächtern am Hochpass.", "Das Bergwerk am Erzberg ist das älteste der Splitterlande. Was unten liegt, weiß keiner so genau."] });
+  zeilen: ["Die Passwacht hält kaum noch. Wenn du nach Norden willst, sprich mit den Wächtern am Hochpass.", "Das Bergwerk am Erzberg ist das älteste in Riftmere. Was unten liegt, weiß keiner so genau."] });
 /* #167 Hauptstadt Steinhag (Welt 72658709, welt/hochlande_orte.json → hauptstadt.laeden): fünf Ladenhäuser an der Hauptgasse und zwei Marktstände im Zunftviertel –
    nur vorhandene Waren (Konzept hauptstaedte.md: Waffen, Rüstung, Lebensmittel, Stoffe, Fisch, Zunftbedarf) */
 ort("steinhag_waffen", { name: "Grauhorn-Klingen", spruch: "Stahl aus dem Berg.", haendler: "Wulf Klingenberg", modell: "npc.schmied", x: 6945, y: 5900.2,

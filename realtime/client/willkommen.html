@@ -126,7 +126,7 @@
 <body>
   <main class="buehne">
     <div class="logo-platz" aria-hidden="true"></div>
-    <div class="logo-text" aria-hidden="true"><b>MYTHARA</b><small>— SPLITTERLANDE —</small></div>
+    <div class="logo-text"><img src="../img/echtzeit/start/logo.webp" alt="Riftmere" width="719" height="323"></div>
     <section class="tafel lager" aria-labelledby="gruss">
       <i class="emblem"></i><i class="ranke lo"></i><i class="ranke ro"></i><i class="ranke lu"></i><i class="ranke ru"></i>
       <div class="kopf">
@@ -146,12 +146,12 @@
         <h3>Einstellungen</h3>
         <label class="haken"><input type="checkbox" id="merken"> Angemeldet bleiben</label>
         <p id="merken-info">Ohne Häkchen endet die Anmeldung, wenn du den Browser schließt.</p>
-        <a href="../">Zur Startseite von Mythara</a>
+        <a href="../">Zur Startseite von Riftmere</a>
         <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a>
         <a href="impressum.html" target="_blank" rel="noopener">Impressum</a>
         <button type="button" class="loeschen" id="loesch-auf">Konto löschen …</button>
         <form id="loesch" hidden>
-          <p><b>Konto endgültig löschen?</b> Held, Inventar, Bank, Fortschritt, Freunde – alles wird sofort gelöscht, auch im Würfelspiel Mythara. Das lässt sich nicht rückgängig machen.</p>
+          <p><b>Konto endgültig löschen?</b> Held, Inventar, Bank, Fortschritt, Freunde – alles wird sofort gelöscht. Das lässt sich nicht rückgängig machen.</p>
           <input type="password" id="loesch-pw" autocomplete="current-password" placeholder="Dein Passwort" required>
           <button type="submit" class="loeschen jetzt">Endgültig löschen</button>
           <p id="loesch-info" role="status"></p>
@@ -191,7 +191,7 @@
       </div></div>
 
     </section>
-    <p class="fuss"><a href="../">← Zur Startseite von Mythara</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
+    <p class="fuss"><a href="../">← Zur Startseite von Riftmere</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
     <p class="fuss klein" id="desktop-hinweis"><a href="download.html">Riftmere als Programm für Mac und Windows ›</a></p>
     <script>if (window.riftmereDesktop) document.getElementById("desktop-hinweis").remove(); /* in der Desktop-App selbst nicht */</script>
   </main>
@@ -201,7 +201,7 @@
     <article><img id="ar-banner" alt="" hidden><div class="ar-kopf"><img id="ar-bild" alt=""><div><h2 id="ar-titel"></h2><time id="ar-datum"></time></div></div><div class="ar-zier" aria-hidden="true"></div><div id="ar-text"></div></article></div>
   <script>try { sessionStorage.removeItem("rift_verbunden"); } catch (e) { /* privat */ } /* von hier aus ist „Spielen“ ein frisches Anmelden (übernimmt das Konto von einem anderen Gerät) */</script>
   <script>
-  /* Landing-Page der Splitterlande (24.11.2026): kommt bei jedem Besuch vor dem Spiel, auch mit gespeicherter Anmeldung.
+  /* Landing-Page von Riftmere (24.11.2026): kommt bei jedem Besuch vor dem Spiel, auch mit gespeicherter Anmeldung.
      „Ins Spiel“ merkt sich das für diesen Tab (sessionStorage „ez__lager“), damit Neuladen im Spiel nicht wieder hierher führt.
      Ohne Anmeldung (auch nicht als Gast) geht es zum Login. Neuigkeiten und Nachrichten: neuigkeiten.json. */
   (() => {

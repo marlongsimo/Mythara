@@ -233,5 +233,5 @@ ${d.rohstoffe && d.rohstoffe.length ? `<h2>Rohstoffe</h2>${liste(d.rohstoffe, ""
 /** Startseite des Wikis */
 export function start(d) {
   return seite({ titel: "Riftmere-Wiki", pfad: "/wiki/", beschreibung: "Das Riftmere-Wiki: alle Gegenstände, Berufe, Gegner, Bosse und Quests – automatisch aus dem Spiel, immer aktuell.",
-    inhalt: `<h1>Riftmere-Wiki</h1><p class="unter">Alles über die Splitterlande – automatisch aus dem Spiel erzeugt, immer auf dem neuesten Stand.</p>
+    inhalt: `<h1>Riftmere-Wiki</h1><p class="unter">Alles über Riftmere – automatisch aus dem Spiel erzeugt, immer auf dem neuesten Stand.</p>
 <div class="bereiche">${d.bereiche.map((b) => `<a class="bereich" href="${adresse(b.art)}"><b>${esc(b.titel)}</b><span>${esc(b.text)} · <em>${b.anzahl}</em></span></a>`).join("")}</div>` }); }

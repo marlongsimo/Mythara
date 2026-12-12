@@ -69,7 +69,7 @@ export const BANK_ANTWORTEN = [
   { id: "ort", text: "Was ist das hier für ein Ort?" },
   { id: "nein", text: "Nichts, danke." },
 ];
-export const BANK_ORT = ["Das ist die Bank der Splitterlande. Was du bei uns einlagerst, ist sicher – auch wenn du im Kampf fällst.",
+export const BANK_ORT = ["Das ist die Bank von Riftmere. Was du bei uns einlagerst, ist sicher – auch wenn du im Kampf fällst.",
   "Dein Konto ist überall dasselbe: hier, in der Bank der Waldmark und am Schalter in Weidenhain."];
 export const BANK_TSCHUESS = "Dann einen schönen Tag noch.";
 
