@@ -761,3 +761,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **App-Größe und Nachladen** (Nutzer 12.12.): Rüstungsteile für Porträt bzw. Heldeneditor (2×44 MB) werden in der App beim Öffnen nachgeladen und zwischengespeichert, nicht ins Paket gepackt. Im Spiel FPS standardmäßig 60, im Vorspann 30.
 - **Kamera in Godot** (Nutzer 12.12.): Startabstand 16 (näher als live 26, „näher ist gut“), Neigung 54,4° wie live, Zoom frei.
 - **Alter Name weg** (Nutzer 12.12.): „Mythara“ und „Splitterlande“ verschwinden überall, wo Spieler es sehen (DE/EN, Web und App). Nur noch „Riftmere“.
+- **Live 12.12., 10:28** (Nutzer an Integration: „jetzt schon“): #386 alte Angriffs-Knöpfe weg (auch Leertaste/F/Tab), #390 Held gehen/laufen, #391 NPC-Baukasten v4 (82 NPCs), #392 Rucksack-Kopfzeile. #385/#388/#389 nach dem Etappe-1-Start.
