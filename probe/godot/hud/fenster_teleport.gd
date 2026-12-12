@@ -1,33 +1,23 @@
 extends Control
-## Teleport/Wegstein im Live-Spiel: kein Fenster, sondern das Aktionsmenü (Pergament) mit den Reisezielen in der Bildschirmmitte
+## Teleport/Wegstein im Live-Spiel: kein eigenes Fenster, sondern das Aktionsmenü (Pergament, Theme „MenueRahmen“) mit den Reisezielen in der Bildschirmmitte
 ## (rahmen.ts wegsteinMenue: Kopf „Wegstein · n Ladungen“ bzw. „Reisekarte · einmal am Tag frei“, je Ziel eine Zeile mit Kompass).
-## Daten tolerant aus Spielzustand: wegziele = [{id, name}], wegstein_ladungen (int), reisekarte (bool). Fehlt wegziele, gelten die Ziele aus shared/wegstein.ts.
-## Aktion nur über Netz.wegstein_reiben(id), falls vorhanden. Besitzer: Godot-HUD, Rolle Teleport.
-signal zaehler(text: String)
+## Dieses „Fenster“ öffnet das Aktionsmenü und schließt sich gleich wieder. Daten tolerant aus Spielzustand: wegziele = [{id, name}], wegstein_ladungen (int), reisekarte (bool);
+## fehlt wegziele, gelten die Ziele aus shared/wegstein.ts. Aktion nur über Netz.wegstein_reiben(id), falls vorhanden. Besitzer: HUD.
 signal schliessen
+static func frei() -> bool: return true
 static func titel() -> String: return "Teleport"
-static func groesse() -> Vector2: return Vector2(4, 4)
-static func position(_hud: Vector2) -> Vector2: return Vector2(-50, -50)
 
 const ZIELE := [["weidenhain_linde", "Weidenhain – die Linde"], ["osthof_muehle", "Osthof – die Windmühle"], ["kielmund", "Kielmund – der Wegstein"], ["steinhag", "Steinhag – der Markt"], ["ostufer_turm", "Ostufer – der Turm"]]
-var _wurzel: Control
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var lf := get_parent().get_parent() as Control
-	for c in lf.get_children():
-		if c != get_parent():
-			c.visible = false
+	_oeffnen.call_deferred()
+
+func _oeffnen() -> void:
 	var hud := GhHilfe.hud_von(self)
-	if hud == null:
+	if hud == null or not hud.has_method("fenster_oeffnen"):
+		schliessen.emit()
 		return
-	_wurzel = Control.new()
-	_wurzel.size = hud.size
-	_wurzel.mouse_filter = Control.MOUSE_FILTER_STOP
-	_wurzel.gui_input.connect(func(e: InputEvent):
-		if e is InputEventMouseButton and e.pressed:
-			schliessen.emit())
-	hud.add_child(_wurzel)
 	var ziele = GhHilfe.zustand("wegziele")
 	var liste: Array = []
 	if ziele is Array:
@@ -39,18 +29,13 @@ func _ready() -> void:
 	var ladungen := int(l) if l != null else 0
 	var karte: bool = GhHilfe.zustand("reisekarte") == true
 	var kopf := Tx.t("Reisekarte · einmal am Tag frei") if karte else (Tx.t("Wegstein · {1} Ladung", [ladungen]) if ladungen == 1 else Tx.t("Wegstein · {1} Ladungen", [ladungen]))
-	var eintraege: Array = []
+	var akt: Array = []
 	for z in liste:
 		var id: String = z[0]
-		eintraege.append([Tx.t(String(z[1])), "karte" if karte else "kompass", func():
+		akt.append({"text": Tx.t(String(z[1])), "sym": "🗺️" if karte else "🧭", "tat": func():
 			if Netz.has_method("wegstein_reiben"):
-				Netz.call("wegstein_reiben", id)])
+				Netz.call("wegstein_reiben", id)})
 	if liste.is_empty():
-		eintraege.append([Tx.t("Der Stein bleibt kalt – er kennt noch keinen Ort. Agnes an der Linde in Weidenhain weiß mehr."), "funken", func(): pass])
-	var m := GhHilfe.aktionsmenue(kopf, Color("ffd86a") if false else Color("5fcf6a"), eintraege, func(): schliessen.emit())
-	m.position = Vector2(roundf((hud.size.x - m.size.x) * 0.5), roundf((hud.size.y - m.size.y) * 0.5))
-	_wurzel.add_child(m)
-
-func _exit_tree() -> void:
-	if _wurzel != null and is_instance_valid(_wurzel):
-		_wurzel.queue_free()
+		akt.append({"text": Tx.t("Der Stein bleibt kalt – er kennt noch keinen Ort. Agnes an der Linde in Weidenhain weiß mehr."), "sym": "✨", "tat": func(): pass})
+	hud.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": hud.size.x * 0.5, "y": hud.size.y * 0.5, "gruppen": [{"kopf": kopf, "farbe": Color("5fcf6a"), "aktionen": akt}]})
+	schliessen.emit()

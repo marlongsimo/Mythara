@@ -507,6 +507,76 @@ func _initialize() -> void:
 		t.set_color("font_color", v[0], Color(v[3]))
 	t.set_color("font_outline_color", "HwLv", Color(0, 0, 0, 0.9))
 	t.set_constant("outline_size", "HwLv", 3)
+	# ── Freunde („#ez-konto .tafel.freunde“) und Gruppe („.tafel.menue.gruppe“) ──
+	for v in [["FrLi", "fr_li_aus"], ["FrLiOn", "fr_li_on"], ["FrLiKampf", "fr_li_kampf"], ["FrAnfrage", "fr_anfrage"]]:
+		t.set_type_variation(v[0], "Panel")
+		t.set_stylebox("panel", v[0], box(v[1], 36, 36, 36, 36, false))
+	for v in [["FrFk", "fr_fk", "ffe7b0"], ["FrJa", "fr_ja", "ffffff"], ["FrNein", "fr_nein", "f3e3b5"], ["FrAdd", "fr_add", "ffe7b0"]]:
+		knopf(t, v[0], box(v[1], 30, 30, 30, 30, false), Vector4(0, 0, 0, 0))
+		t.set_font("font", v[0], cinzel)
+		t.set_font_size("font_size", v[0], 25)
+		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
+			t.set_color(c, v[0], Color(v[2]))
+	t.set_type_variation("FrInput", "LineEdit")
+	var fi := box("fr_input", 24, 24, 24, 24, false)
+	fi.content_margin_left = 33
+	fi.content_margin_right = 12
+	t.set_stylebox("normal", "FrInput", fi)
+	t.set_stylebox("focus", "FrInput", getoent(fi, 1.18))
+	t.set_stylebox("read_only", "FrInput", fi)
+	t.set_font("font", "FrInput", inter_fett)
+	t.set_font_size("font_size", "FrInput", 28)
+	t.set_color("font_color", "FrInput", Color("f3e3b5"))
+	t.set_color("font_placeholder_color", "FrInput", Color(0.66, 0.58, 0.42, 0.8))
+	var inter_g: Font = load("res://hud/schrift/inter-latin-400-normal.woff2")
+	for v in [["FrName", cinzel, 28, "f3e3b5"], ["FrNameAus", cinzel, 28, "b8a57e"], ["FrKlein", inter_g, 24, "a8946a"], ["FrAnfName", cinzel, 32, "ffe7b0"], ["FrAnfKlein", inter_g, 25, "e9d6a6"],
+			["FrKopfKlein", cinzel, 25, "e9cf8e"], ["FrTitel", cinzel, 38, "f6e2b0"], ["FrLeerTitel", cinzel, 30, "ffe7b0"],
+			["GrH3", cinzel, 28, "c9a85a"], ["GrName", inter_fett, 28, "efe2c4"], ["GrKlein", inter_g, 24, "a8966a"], ["GrText", inter_g, 26, "efe2c4"], ["GrDa", inter_g, 25, "9fdcff"],
+			["GrFehler", inter_g, 25, "ffb0a0"], ["GrCode", cinzel, 90, "9fdcff"]]:
+		t.set_type_variation(v[0], "Label")
+		t.set_font("font", v[0], v[1])
+		t.set_font_size("font_size", v[0], v[2])
+		t.set_color("font_color", v[0], Color(v[3]))
+	t.set_type_variation("GrReihe", "Panel")
+	var gr := StyleBoxFlat.new()
+	gr.bg_color = Color(0, 0, 0, 0.35)
+	gr.border_color = Color("5d4517")
+	gr.set_border_width_all(3)
+	gr.set_corner_radius_all(9)
+	t.set_stylebox("panel", "GrReihe", gr)
+	t.set_type_variation("GrKnopf", "Button")
+	var gk := StyleBoxFlat.new()
+	gk.bg_color = Color("241b11")
+	gk.border_color = Color("b08a3c")
+	gk.set_border_width_all(3)
+	gk.set_corner_radius_all(9)
+	t.set_stylebox("normal", "GrKnopf", gk)
+	var gkh: StyleBoxFlat = gk.duplicate()
+	gkh.bg_color = Color("3a2c18")
+	t.set_stylebox("hover", "GrKnopf", gkh)
+	var gkp: StyleBoxFlat = gk.duplicate()
+	gkp.bg_color = Color("151008")
+	t.set_stylebox("pressed", "GrKnopf", gkp)
+	t.set_stylebox("disabled", "GrKnopf", gk)
+	t.set_stylebox("focus", "GrKnopf", StyleBoxEmpty.new())
+	t.set_font("font", "GrKnopf", cinzel)
+	t.set_font_size("font_size", "GrKnopf", 25)
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
+		t.set_color(c, "GrKnopf", Color("e6d3a3"))
+	t.set_type_variation("GrEingabe", "LineEdit")
+	var ge := StyleBoxFlat.new()
+	ge.bg_color = Color(0, 0, 0, 0.45)
+	ge.border_color = Color("b08a3c")
+	ge.set_border_width_all(3)
+	ge.set_corner_radius_all(9)
+	ge.content_margin_left = 30
+	ge.content_margin_right = 12
+	t.set_stylebox("normal", "GrEingabe", ge)
+	t.set_stylebox("focus", "GrEingabe", ge)
+	t.set_font("font", "GrEingabe", inter_fett)
+	t.set_font_size("font_size", "GrEingabe", 32)
+	t.set_color("font_color", "GrEingabe", Color("fff3d2"))
+	t.set_color("font_placeholder_color", "GrEingabe", Color(0.66, 0.6, 0.5, 0.8))
 	# ── Eingabefeld ──
 	t.set_type_variation("Eingabe", "LineEdit")
 	var ef := box("eingabe_feld", 24, 24, 24, 24, false)
