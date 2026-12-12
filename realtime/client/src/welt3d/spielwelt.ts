@@ -473,19 +473,21 @@ export class Spielwelt3D implements WeltKern {
   /** Was liegt am Bildschirmpunkt? Figuren (Quest, Händler) zählen als ganze Gestalt bis zum Kopf, Treppen, Türen und andere Stellen als
    *  Säule über ihrem Punkt (so trifft auch ein Tipp auf die obere Treppe oder den Türrahmen). Die vorderste gewinnt. */
   stelleAmSchirm(px: number, py: number, nurFiguren = false): Stelle | null {
-    const M = { hoehe: (x: number, y: number) => this.d.hoehe(x, y), bildschirm: (x: number, y: number, z: number) => this.d.aufSeite(x, y, z) }, o = this.ort, kand: { x: number; y: number; h: number; r: number }[] = [];
+    const M = { hoehe: (x: number, y: number) => this.d.hoehe(x, y), bildschirm: (x: number, y: number, z: number) => this.d.aufSeite(x, y, z) }, o = this.ort, kand: { x: number; y: number; h: number; r: number; id?: string }[] = [];
     for (const p of [...(this.quest ? this.quest.punkte() : []), ...(this.haendler ? this.haendler.punkte() : []), ...(this.bank ? this.bank.punkte() : []), ...(this.schiffe ? this.schiffe.punkte() : [])]) kand.push({ ...p, h: 2.2, r: 0.45 });
-    if (this.holz) for (const p of this.holz.punkte()) kand.push({ x: p.x, y: p.y, h: p.h, r: 0.8 });
-    if (this.berg) for (const p of this.berg.punkte()) kand.push({ x: p.x, y: p.y, h: p.h, r: 0.7 });
-    if (this.pflanzen) for (const p of this.pflanzen.punkte()) kand.push({ x: p.x, y: p.y, h: p.h, r: 0.6 });
-    if (this.kraeuter) for (const p of this.kraeuter.punkte()) kand.push({ x: p.x, y: p.y, h: p.h, r: 0.5 });
-    if (this.lichter) for (const p of this.lichter.punkte()) kand.push({ x: p.x, y: p.y, h: p.h, r: 0.6 });
-    if (this.fische) for (const p of this.fische.punkte()) kand.push({ x: p.x, y: p.y, h: 0.3, r: 0.8 });
-    if (this.wuermer) for (const p of this.wuermer.punkte()) kand.push({ x: p.x, y: p.y, h: 0.3, r: 0.6 });
-    if (this.handwerk) for (const p of this.handwerk.punkte()) kand.push({ x: p.x, y: p.y, h: p.h, r: 0.9 }); /* Erzadern */ /* Holzfäller-Bäume: der ganze Baum zählt */
+    if (this.holz) for (const p of this.holz.punkte()) kand.push({ x: p.x, y: p.y, h: p.h, r: 0.8, id: (p as { id?: string }).id });
+    if (this.berg) for (const p of this.berg.punkte()) kand.push({ x: p.x, y: p.y, h: p.h, r: 0.7, id: (p as { id?: string }).id });
+    if (this.pflanzen) for (const p of this.pflanzen.punkte()) kand.push({ x: p.x, y: p.y, h: p.h, r: 0.6, id: (p as { id?: string }).id });
+    if (this.kraeuter) for (const p of this.kraeuter.punkte()) kand.push({ x: p.x, y: p.y, h: p.h, r: 0.5, id: (p as { id?: string }).id });
+    if (this.lichter) for (const p of this.lichter.punkte()) kand.push({ x: p.x, y: p.y, h: p.h, r: 0.6, id: (p as { id?: string }).id });
+    if (this.fische) for (const p of this.fische.punkte()) kand.push({ x: p.x, y: p.y, h: 0.3, r: 0.8, id: (p as { id?: string }).id });
+    if (this.wuermer) for (const p of this.wuermer.punkte()) kand.push({ x: p.x, y: p.y, h: 0.3, r: 0.6, id: (p as { id?: string }).id });
+    if (this.handwerk) for (const p of this.handwerk.punkte()) kand.push({ x: p.x, y: p.y, h: p.h, r: 0.9, id: (p as { id?: string }).id }); /* Erzadern */ /* Holzfäller-Bäume: der ganze Baum zählt */
     const cx = Math.floor(o.x / C), cy = Math.floor(o.y / C);
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const d = this.daten.get(chunkName(cx + dx, cy + dy)); if (!d || d === "holt") continue;
       for (const a of d.interaktionen) if ((!nurFiguren || istBankschalter(a.id)) /* der Tresen zählt wie eine Figur: nur er selbst */ && Math.hypot(a.x - o.x, a.y - o.y) < 30 && this.interaktion(a)) kand.push(istBankschalter(a.id) ? { x: a.x, y: a.y, h: 1.2, r: 0.5 } /* nur der Tresen */ : { x: a.x, y: a.y, h: 2.6, r: Math.max(0.6, Math.min(2, a.radius * 0.7)) }); }
+    if (!this.drei) { /* App: Godots Strahltest (Figuren inkl. NPCs und Stellen; ids wie bei figur()/stelle() angemeldet) – vorderster Treffer, der eine Stelle der Logik ist */
+      for (const h of this.d.figurenAm(px, py)) { const k = kand.find((c) => c.id === String(h.id)); if (k) return this.anStelle(k.x, k.y); } return null; }
     let best: { k: (typeof kand)[number]; t: number } | null = null;
     for (const k of kand) { const y = M.hoehe(k.x, k.y), fu = M.bildschirm(k.x, y, k.y), ko = M.bildschirm(k.x, y + k.h, k.y), rand = M.bildschirm(k.x + k.r, y, k.y); if (!fu || !ko || !rand) continue;
       const breit = Math.max(20, Math.abs(rand.x - fu.x), Math.abs(fu.y - ko.y) * 0.35); if (Math.abs(px - fu.x) > breit || py > fu.y + 12 || py < ko.y - 8) continue;

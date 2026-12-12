@@ -46,7 +46,7 @@ export class SchiffWelt {
       if (sichtbar) { f.npc.stelle(K.x, 0, K.y); f.npc.schritt(dt * 1000, 0); }
       f.nm.hidden = !sichtbar || !schildAn(f.nm, d, K.x, d.hoehe(K.x, K.y) + 2.35, K.y); } }
   /** Kapitäne auf der Karte antippen (die ganze Figur zählt) */
-  punkte(): { x: number; y: number }[] { return this.alle.map((f) => ({ x: f.h.kapitaen.x, y: f.h.kapitaen.y })); }
+  punkte(): { x: number; y: number; id: string }[] { return this.alle.map((f) => ({ x: f.h.kapitaen.x, y: f.h.kapitaen.y, id: "npc:kapitaen:" + f.h.id })); }
   ortVon(name: string): { x: number; y: number } | null { const f = this.alle.find((x) => x.h.kapitaen.name === name); return f ? { x: f.h.kapitaen.x, y: f.h.kapitaen.y } : null; }
   get liste(): { id: string; name: string; x: number; y: number }[] { return this.alle.map((f) => ({ id: f.h.id, name: f.h.kapitaen.name, x: f.h.kapitaen.x, y: f.h.kapitaen.y })); }
 }

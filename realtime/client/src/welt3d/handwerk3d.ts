@@ -161,7 +161,7 @@ export class HandwerkWelt {
         this.fenster(S.id); },
       mehr: [{ text: "Untersuchen", sym: "🔍", tat: () => chatSystem(`${S.name}: hier wird ${S.tun === "Werken" ? "gewerkt" : S.tun === "Schmelzen" ? "geschmolzen" : S.tun === "Binden" ? "Kraft in Steine gebunden" : "geschmiedet"} (${rezepteAn(S.id).filter((r) => !r.quest).length} Rezepte).`) }] }; }
   /** Wo die Werkstätten stehen (Antippen am Bildschirm) */
-  punkte(): { x: number; y: number; h: number }[] { return WERKSTAETTEN.filter((S) => Math.hypot(S.x - this.u.ort.x, S.y - this.u.ort.y) < 40).map((S) => ({ x: S.x, y: S.y, h: 1.0 })); }
+  punkte(): { x: number; y: number; h: number; id: string }[] { return WERKSTAETTEN.filter((S) => Math.hypot(S.x - this.u.ort.x, S.y - this.u.ort.y) < 40).map((S) => ({ x: S.x, y: S.y, h: 1.0, id: "werkstatt:" + S.id })); }
   schritt(_dt: number): void { for (const S of WERKSTAETTEN) { if (S.station !== "werkbank" && S.station !== "schneidertisch") continue; const nah = Math.hypot(S.x - this.u.ort.x, S.y - this.u.ort.y) < 60;
     if (nah && !this.laedt.has(S.id)) this.werkbankLaden(S); } }
   /** für Tests */ get fensterOffen(): StationId | null { return this.offen; }

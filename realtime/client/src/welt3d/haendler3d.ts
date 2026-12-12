@@ -46,7 +46,7 @@ export class HaendlerWelt {
   /** Wo steht der Händler mit diesem Namen (Gespräch abbrechen, wenn man sich entfernt) */
   ortVon(name: string): { x: number; y: number } | null { const h = this.alle.find((x) => x.l.haendler === name); return h ? { x: h.l.x, y: h.l.y } : null; }
   /** Wo die Händler stehen (Antippen am Bildschirm: die ganze Figur zählt) */
-  punkte(): { x: number; y: number }[] { return this.alle.map((h) => ({ x: h.l.x, y: h.l.y })); }
+  punkte(): { x: number; y: number; id: string }[] { return this.alle.map((h) => ({ x: h.l.x, y: h.l.y, id: "npc:laden:" + h.l.id })); }
   /** für Tests: wo die Händler stehen */
   get liste(): { id: string; x: number; y: number }[] { return this.alle.filter((h) => !h.nurBild).map((h) => ({ id: h.l.id, x: h.l.x, y: h.l.y })); }
 }

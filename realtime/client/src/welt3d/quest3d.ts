@@ -96,7 +96,7 @@ export class QuestWelt {
   /** Wo steht die Figur mit dieser Id (Gespräch abbrechen, wenn man sich entfernt) */
   ortVon(id: string): { x: number; y: number } | null { const f = this.figuren.find((x) => x.n.id === id); return f ? this.wo(f) : null; }
   /** Wo die Questfiguren gerade stehen (für das Antippen am Bildschirm: die ganze Figur zählt) */
-  punkte(): { x: number; y: number }[] { if (!questGeladen()) return []; const aus: { x: number; y: number }[] = []; for (const f of this.figuren) { const p = this.wo(f); if (p) aus.push(p); } return aus; }
+  punkte(): { x: number; y: number; id: string }[] { if (!questGeladen()) return []; const aus: { x: number; y: number; id: string }[] = []; for (const f of this.figuren) { const p = this.wo(f); if (p) aus.push({ ...p, id: "npc:" + f.n.id }); } return aus; }
   /** Antippen: liegt dort eine Questfigur? Dann „Mit … sprechen“ (hingehen, dann reden) */
   stelle(x: number, y: number): { npc: boolean; x: number; y: number; text: string; tat: () => void; da: () => boolean; mehr?: { text: string; sym: string; tat: () => void }[] } | null {
     if (!questGeladen()) return null; let best: Figur | null = null, bd = 1.3;

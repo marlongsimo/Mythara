@@ -92,8 +92,8 @@ export class SammelWelt {
       tat: () => { if (mom) { this.momentSetzen(null); E.bitten(E.tatMoment); return; } if (leer) { chatSystem(E.texte.leerAnsehen(D, art)); return; } if (this.aktiv === a.z.id) return; E.bitten("start", a.z.id); },
       mehr: [{ text: "Untersuchen", sym: "🔍", tat: () => { chatSystem(D.xp ? `${D.name}: ${E.berufName} ${D.level}, ${D.xp} XP ${E.texte.je}.` : `${D.name}: kann man pflücken.`); gegenstandUntersuchen(D.ertrag); } }] }; }
   /** Wo die Ziele stehen (Antippen am Bildschirm: das ganze Ziel zählt) */
-  punkte(): { x: number; y: number; h: number }[] { return [...this.alle.values()].filter((a) => Math.hypot(a.z.x - this.u.ort.x, a.z.y - this.u.ort.y) < 40 && !(this.E.leerUnsichtbar && (this.weg.has(a.z.id) || (this.E.sichtbar && !this.E.sichtbar(a.z.id)))))
-    .map((a) => { const D = this.E.def(a.z.art); return { x: a.z.x, y: a.z.y, h: this.E.massArt === "hoehe" ? (this.weg.has(a.z.id) ? 1 : D.mass * 0.8) : D.mass * 0.6 }; }); }
+  punkte(): { x: number; y: number; h: number; id: string }[] { return [...this.alle.values()].filter((a) => Math.hypot(a.z.x - this.u.ort.x, a.z.y - this.u.ort.y) < 40 && !(this.E.leerUnsichtbar && (this.weg.has(a.z.id) || (this.E.sichtbar && !this.E.sichtbar(a.z.id)))))
+    .map((a) => { const D = this.E.def(a.z.art); return { x: a.z.x, y: a.z.y, id: a.z.id, h: this.E.massArt === "hoehe" ? (this.weg.has(a.z.id) ? 1 : D.mass * 0.8) : D.mass * 0.6 }; }); }
   /** #213: wohin die eigene Figur beim Holzfällen sichtbar rückt (Felder; der Standplatz für Server und Wegfindung bleibt das Nachbarfeld) */
   private versatzSoll = { x: 0, y: 0, fuer: "", flaeche: 0 }; private versatzIst = { x: 0, y: 0 };
   versatz(): { x: number; y: number } { return this.versatzIst; }

@@ -51,7 +51,7 @@ export class BankWelt {
   /** Wo steht der Bankmitarbeiter mit diesem Namen (Gespräch abbrechen, wenn man sich entfernt) */
   ortVon(name: string): { x: number; y: number } | null { const f = this.alle.find((x) => x.b.name === name); return f ? { x: f.b.x, y: f.b.y } : null; }
   /** Wo die Bankmitarbeiter stehen (Antippen am Bildschirm: die ganze Figur zählt) */
-  punkte(): { x: number; y: number }[] { return this.alle.map((f) => ({ x: f.b.x, y: f.b.y })); }
+  punkte(): { x: number; y: number; id: string }[] { return this.alle.map((f) => ({ x: f.b.x, y: f.b.y, id: "npc:bank:" + f.b.name })); }
   /** für Tests */
   get liste(): { id: string; name: string; x: number; y: number }[] { return this.alle.map((f) => ({ id: f.b.id, name: f.b.name, x: f.b.x, y: f.b.y })); }
 }
