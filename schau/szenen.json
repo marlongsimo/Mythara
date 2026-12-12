@@ -995,6 +995,27 @@
       ]
     },
     {
+      "id": "parade",
+      "datei": "parade.html",
+      "titel": "Werbe-Clip: Zeig, was du trägst (Hochkant)",
+      "beschreibung": "Fünf Helden in unterschiedlichen Rüstungen und Waffen auf dem Marktplatz, Kamerafahrt entlang der Reihe, Kran am Ende (Mitspieler sehen die Ausrüstung).",
+      "dauer": 28,
+      "art": "film",
+      "datum": "2026-12-12",
+      "quer": "parade.html?auto=1&format=quer",
+      "hoch": "parade.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "parade",
+          "ab_s": 0,
+          "dauer_s": 28,
+          "was": "Werbe-Clip: fünf Helden in verschiedenen Rüstungen, Kamerafahrt an der Reihe entlang, Kran am Ende",
+          "quer": "parade.html?auto=1&format=quer&shot=parade",
+          "hoch": "parade.html?auto=1&format=hoch&shot=parade"
+        }
+      ]
+    },
+    {
       "id": "hauptstaedte",
       "datei": "hauptstaedte.html",
       "titel": "Die drei Hauptstädte (07.12.)",
