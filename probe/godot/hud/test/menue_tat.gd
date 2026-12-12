@@ -26,6 +26,10 @@ func _los() -> void:
 		hud.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": 533.0, "y": 200.0, "gruppen": [
 			{"kopf": "Gerold", "farbe": Color("ffd86a"), "aktionen": [{"text": "Sprechen", "sym": "💬", "tat": leer}, {"text": "Laden ansehen", "sym": "🛒", "tat": leer}]},
 			{"kopf": "", "aktionen": [{"text": "Hierhin gehen", "sym": "👣", "tat": leer}]}]})
+	elif a[0] == "buch":
+		var k := "holzfaellerei"
+		hud.fenster_oeffnen("skillbuch", "skillbuch", {"name": "Holzfällerei", "zeichen": load("res://hud/gh_bau.gd").zeichen(k), "level": 8, "im": 120, "bis": 400, "anteil": 30.0,
+			"reiter": load("res://hud/skillbuch_daten.gd").reiter(k), "text": load("res://hud/skillbuch_daten.gd").info(k)})
 	else:
 		hud.tat_zeigen("Mit Gerold sprechen")
 	for i in (40 if a[0] == "menue" else 14):

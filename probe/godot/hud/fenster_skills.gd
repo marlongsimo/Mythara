@@ -162,3 +162,15 @@ func _text(v: String, text: String, pos: Vector2) -> Label:
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_wurzel.add_child(l)
 	return l
+
+## Menü am Skill: „Skillbuch öffnen“ (Original: aktionsMenue(px, py, [{kopf: Skillname, lv: Level, aktionen: [Skillbuch öffnen 📖]}]))
+func _menue(k: String, level: int, st: Dictionary) -> void:
+	var h := Bhl.hud_von(self)
+	if h == null or not h.has_method("fenster_oeffnen"):
+		return
+	var p: Vector2 = h.get_local_mouse_position()
+	var daten := {
+		"name": Tx.t(_name(k)), "zeichen": GhBau.zeichen(k), "level": level, "im": int(st.im), "bis": int(st.bis), "anteil": float(st.anteil),
+		"reiter": SkillbuchDaten.reiter(k), "text": SkillbuchDaten.info(k)}
+	h.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": p.x, "y": p.y, "gruppen": [{"kopf": Tx.t(_name(k)), "farbe": "#ffd86a", "lv": {"text": Tx.t("Level {1}", [level]), "farbe": "#ffe7b0"},
+		"aktionen": [{"text": Tx.t("Skillbuch öffnen"), "sym": "📖", "tat": func(): h.fenster_oeffnen("skillbuch", "skillbuch", daten), "haupt": false}]}]})
