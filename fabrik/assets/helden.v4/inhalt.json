@@ -316,5 +316,66 @@
       "laenge_m": 1.26,
       "hinweis": "starr, ohne Skelett; Spann-Form (Morph-Target) 'Draw': Sehnenmitte 16,6 cm hinter dem Griff, bei Draw=1 62 cm weiter zurück, Wurfarme biegen sich. Draw = (Abstand Zughand–Bogenfaust − 0,166) / 0,62"
     }
-  ]
+  ],
+  "kleidung": {
+    "hinweis": "Alltagskleidung für NPCs, nach dem Muster der Rüstungssets: je Set Helmet_, UpperBody_, LowerBody_, Feet_ (kein Hands_). Ersetzt die Körperteile wie die Rüstung. Gebaut mit fabrik/npc_kleidung.py.",
+    "sets": [
+      {
+        "set": "bauer",
+        "fuer": "mann",
+        "datei": "kleidung/mann/bauer/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Bauer"
+      },
+      {
+        "set": "buerger",
+        "fuer": "mann",
+        "datei": "kleidung/mann/buerger/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Buerger"
+      },
+      {
+        "set": "buerger",
+        "fuer": "frau",
+        "datei": "kleidung/frau/buerger/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Buerger_F"
+      },
+      {
+        "set": "handwerker",
+        "fuer": "mann",
+        "datei": "kleidung/mann/handwerker/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Handwerker"
+      },
+      {
+        "set": "handwerker",
+        "fuer": "frau",
+        "datei": "kleidung/frau/handwerker/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Handwerker_F"
+      },
+      {
+        "set": "moench",
+        "fuer": "mann",
+        "datei": "kleidung/mann/moench/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Moench"
+      },
+      {
+        "set": "moench",
+        "fuer": "frau",
+        "datei": "kleidung/frau/moench/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Moench_F"
+      },
+      {
+        "set": "baeuerin",
+        "fuer": "frau",
+        "datei": "kleidung/frau/baeuerin/quelle.glb",
+        "art": "stoff",
+        "netz_endung": "Baeuerin_F"
+      }
+    ]
+  }
 }
