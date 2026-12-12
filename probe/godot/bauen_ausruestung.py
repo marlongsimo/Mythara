@@ -26,18 +26,18 @@ aus = {}; dateien = {"mann": set(), "frau": set()}
 for g in ("mann", "frau"):
     V = json.load(open(os.path.join(WURZEL, "img", "figuren-echt3d", f"held4{g}.json")))
     for iid, e in quelle.items():
-        teile = []; verd = set(); haar = True; bart = True
+        teile = []; ebenen = []; verd = set(); haar = True; bart = True
         for eb in e["ebenen"]:
             t = teil_v4(eb, V, e["seltenheit"]); b4 = V["ersetzt"].get(".".join(eb.split(".")[:-1]) if eb.split(".")[-1] in STUFEN4 and len(eb.split(".")) > 2 else eb, eb)
             T = V["teile"].get(V["ersetzt"].get(eb, eb)) or V["teile"].get(b4) or {}
             if not any(os.path.exists(os.path.join(WURZEL, "img", "figuren-echt3d", f"held4{g}.teile", t + sfx)) for sfx in (".mobil.glb", ".glb")):
                 continue
-            teile.append(t); verd.update(T.get("verdeckt", []))
+            teile.append(t); ebenen.append(eb); verd.update(T.get("verdeckt", []))
             if T.get("haar") is False: haar = False
             if T.get("bart") is False: bart = False
             dateien[g].add(t)
         if teile:
-            aus.setdefault(iid, {})[g] = {"teile": teile, "verdeckt": sorted(verd), "haar": haar, "bart": bart, "platz": e["platz"]}
+            aus.setdefault(iid, {})[g] = {"teile": teile, "ebenen": ebenen, "verdeckt": sorted(verd), "haar": haar, "bart": bart, "platz": e["platz"]}
 print("Gegenstände:", len(aus), "Teile-Dateien:", {g: len(v) for g, v in dateien.items()})
 if nur_zaehlen:
     tot = 0
