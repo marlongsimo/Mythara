@@ -85,6 +85,7 @@ var welt_mgr
 var online := false         # Spiel mit Server (Spielzustand.verbindung == "im_spiel" beim Start): Bewegung nur aus dem Netz
 var figuren_verwalter
 var darsteller_obj
+var vorspann_obj
 var darsteller_mitte := Vector2.ZERO
 var welt_ladezeit_ms := 0
 var neue_haeuser: Array = []
@@ -401,6 +402,11 @@ func _ready() -> void:
 		darsteller_obj = load("res://skripte/darsteller.gd").new()
 		add_child(darsteller_obj)
 		darsteller_obj.starten(self)
+		vorspann_obj = load("res://skripte/vorspann.gd").new()
+		add_child(vorspann_obj)
+		vorspann_obj.starten(self)
+		darsteller_obj.vorspann = vorspann_obj
+		vorspann_obj.warte_an = "vorspann" in OS.get_cmdline_user_args()   # Standard AUS bis zur Vorschau-Freigabe; mit Argument vorspann (oder Nachricht {t:"vorspann",an:true}) an
 		var bruecke = load("res://skripte/webbruecke.gd").new()
 		add_child(bruecke)
 		bruecke.starten(self, darsteller_obj)
@@ -450,6 +456,8 @@ func _ready() -> void:
 		if a == "schatten": schatten_an = true; licht.shadow_enabled = true
 		if a == "ohneschatten": schatten_an = false; licht.shadow_enabled = false
 		if a.begins_with("sd="): licht.directional_shadow_max_distance = float(a.substr(3))
+	if "darsteller" in OS.get_cmdline_user_args() or Engine.has_meta("darsteller"):
+		n0 = 0   # Darsteller-Betrieb: Figuren kommen von der Seite
 	_gegner_setzen(n0)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("wegvon="):   # wegvon=x,z,x2,z2: Weg suchen und Ergebnis ausgeben
@@ -1077,8 +1085,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 				press_down = true
 				moved = false
 			else:
-				if press_down and not moved and jetzt > pinch_bis and touches.size() < 2:
-					_ziel_setzen(ev.position)
+				if press_down and not moved and jetzt > pinch_bis and touches.size() < 2 and darsteller_obj == null:
+					_ziel_setzen(ev.position)   # im Darsteller-Betrieb entscheidet die Seite (tipp-Paket)
 				press_down = false
 		elif ev.button_index == MOUSE_BUTTON_WHEEL_UP and ev.pressed:
 			dist *= 0.9
@@ -1291,9 +1299,12 @@ func _process(dt: float) -> void:
 	if not bereit:
 		return
 	_mess += 1
+	if vorspann_obj != null and vorspann_obj.warte_an:
+		vorspann_obj.warte_an = false
+		vorspann_obj.an(true)
 	if _mess == 40 and "messen" in OS.get_cmdline_user_args():
 		print("MESSUNG dc=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " tri=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
-	if not online:
+	if not online and darsteller_obj == null:
 		_held_bewegen(dt)
 	welt_mgr.aktualisieren(held["wurzel"].position)
 	skilling_obj.aktualisieren(held["wurzel"].position, dt)
@@ -1307,7 +1318,10 @@ func _process(dt: float) -> void:
 	_daecher_pruefen()
 	if not online:
 		_gegner_bewegen(dt)
-	_kamera_setzen()
+	if vorspann_obj != null and vorspann_obj.aktiv:
+		vorspann_obj.schritt(dt)
+	else:
+		_kamera_setzen()
 	t_info -= dt
 	if t_info <= 0.0:
 		t_info = 0.25

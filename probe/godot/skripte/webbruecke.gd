@@ -9,6 +9,8 @@ var SEITE := "echtzeit/index.html"
 var haupt: Node
 var darsteller: Node
 var web: Object = null
+## Vorspann (Kamerafahrt hinter Anmeldung/Willkommen): erst nach Freigabe der Vorschau durch den Nutzer auf true setzen
+const VORSPANN_FREIGEGEBEN := false
 var druck := {}
 var karte: Node
 
@@ -48,6 +50,9 @@ func _nachricht(text: String) -> void:
 		return
 	if (m as Dictionary).has("b"):
 		darsteller.nimm(m["b"])
+	elif str(m.get("art", "")) == "vorspann":
+		if VORSPANN_FREIGEGEBEN and darsteller.vorspann != null:
+			darsteller.vorspann.an(bool(m.get("an", false)))   # mehrfach gleicher Wert ist ok (an() ignoriert Wiederholungen)
 	elif str(m.get("art", "")) == "welt_tipp":   # Seite hat einen Tipp gefangen, obwohl dort Welt ist: wie normalen Tipp behandeln
 		if haupt.has_method("_ziel_setzen"):
 			haupt.call("_ziel_setzen", _aus_css(Vector2(float(m["x"]), float(m["y"]))))

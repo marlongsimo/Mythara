@@ -12,6 +12,7 @@ signal an_seite(js_code: String)
 signal karte_an(nachricht: Dictionary)
 
 var haupt: Node            # main.gd
+var vorspann: Node         # skripte/vorspann.gd (Kamerafahrt hinter Anmeldung/Willkommen)
 var figuren := {}          # id (String) -> {fg, art_key, ziel: Vector2, hoch: float, blick: float, zustand, sichtbar}
 var stellen := {}          # id -> Node3D (Baum, Erz, Werkstatt, Questding)
 var beute := {}            # id -> Node3D
@@ -38,7 +39,14 @@ func nimm(liste: Array) -> void:
 
 func _eine(m: Dictionary) -> void:
 	match String(m.get("t", "")):
-		"start", "springen", "mitte": _mitte(m)
+		"start", "springen", "mitte":
+			if String(m.get("t", "")) == "start" and vorspann != null:
+				vorspann.warte_an = false
+				vorspann.an(false)   # Spiel beginnt: Kamerafahrt aus, Tageslicht zurück
+			_mitte(m)
+		"vorspann":
+			if vorspann != null:
+				vorspann.an(bool(m.get("an", true)))
 		"stimmung": pass   # Oberwelt/Untergrund: noch nicht umgesetzt (Untergrund fehlt in den Weltdaten)
 		"dach": Einstellungen.daecher_aus = bool(m.get("an", false))
 		"ausbau": pass
@@ -224,6 +232,11 @@ func _fig_bauen(m: Dictionary) -> void:
 		for an in (fg["ap"] as AnimationPlayer).get_animation_list():
 			_dauer[an] = int((fg["ap"] as AnimationPlayer).get_animation(an).length * 1000.0)
 	an_seite.emit("__darsteller.fertig(%s)" % JSON.stringify({"id": id, "dauer": _dauer}))
+	if id == "ich":
+		var alt: Dictionary = haupt.held
+		haupt.held = fg   # Kamera und Chunk-Streaming folgen jetzt der Figur der Seite
+		if alt != null and not alt.is_empty() and alt.has("wurzel"):
+			(alt["wurzel"] as Node3D).queue_free()
 	figuren[id] = {"fg": fg, "art_key": key, "art": String((m.get("a", {}) as Dictionary).get("art", "")), "a": m.get("a", {}), "ziel": Vector2.ZERO, "blick": 0.0, "zustand": "ruhe", "neu": true, "bewegt": false}
 
 func _fs(m: Dictionary) -> void:
