@@ -21,6 +21,11 @@ function fehlerZeigen(t: string): void {
   bau();
 }
 (window as unknown as { __rmFehler: (t: string) => void }).__rmFehler = fehlerZeigen;
+/* Kleiner Ladehinweis, solange die App große Dateien (Rüstungsteile, Modelle) nachlädt: die Grundfigur bleibt sichtbar (window.__rmLaden(n) ruft die App) */
+{ let hinweis: HTMLElement | null = null;
+  (window as unknown as { __rmLaden: (n: number) => void }).__rmLaden = (n: number) => { const bau = () => { if (!document.body) { setTimeout(bau, 50); return; }
+    if (!hinweis) { const h = document.createElement("div"); h.id = "rm-laden"; h.style.cssText = "position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);transform:translateX(-50%);z-index:2147483646;padding:3px 10px;border-radius:10px;background:rgba(20,14,8,.85);border:1px solid #a8843f;color:#f3ead2;font:600 11px Inter,sans-serif;pointer-events:none"; document.body.appendChild(h); hinweis = h; }
+    hinweis.style.display = n > 0 ? "" : "none"; hinweis.textContent = "Lade Daten … (" + n + ")"; }; bau(); }; }
 addEventListener("error", (e) => { const t = e.target as HTMLElement | null;
   if (t && (t.tagName === "SCRIPT" || t.tagName === "LINK")) fehlerZeigen("lädt nicht: " + ((t as HTMLScriptElement).src || (t as HTMLLinkElement).href));
   else fehlerZeigen(`${e.message || "Fehler"} (${String(e.filename || "").split("/").pop()}:${e.lineno})`); }, true);

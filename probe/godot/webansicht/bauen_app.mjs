@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join, relative, resolve } from "node:path";
+import { nachgeladen } from "./nachgeladen.mjs";
 
 /* CLIENT_WURZEL: Wurzel eines Checkouts mit dem gebauten Client (echtzeit/) und den Bildern (Standard: dieses Repo). Der Workflow holt den Client
    aus dem Zweig mit dem Darsteller (claude/darsteller) – dort ist die Spiellogik, die Godot ansteuert. */
@@ -36,12 +37,11 @@ for (const s of SEITEN) { const p = join(quelle, s); if (!existsSync(p)) continu
   h = h.replace(/<link rel="manifest"[^>]*>/, "");
   writeFileSync(join(aus, "echtzeit", s), h); texte += h; }
 for (const f of DATEIEN) { const p = join(quelle, f); if (existsSync(p)) { kopie(p, join(aus, "echtzeit", f)); if (f.endsWith(".js") || f.endsWith(".css")) texte += readFileSync(p, "utf8"); } }
-baum(join(quelle, "welt"), join(aus, "echtzeit/welt"));      /* Weltdaten der Spiellogik (welt.json, Chunks: Gehraster, Interaktionen) */
-baum(join(quelle, "musik"), join(aus, "echtzeit/musik"));
+baum(join(quelle, "welt"), join(aus, "echtzeit/welt"), (f) => !nachgeladen("echtzeit/welt/" + f.split("/").pop()));  /* nur der Index (welt.json); Chunks und Karten kommen beim Bedarf von R2 (nachgeladen.mjs) */
 baum(join(repo, "fonts"), join(aus, "fonts"), (f) => f.endsWith(".woff2"));
 baum(join(repo, "vendor"), join(aus, "vendor"));
 baum(join(repo, "UI"), join(aus, "UI"));                                              /* gemeinsames Aussehen (mythara-ui.css), von held.html u. a. */
-for (const h of ["held.mann", "held.frau"]) baum(join(repo, "img/figuren-fabrik", h), join(aus, "img/figuren-fabrik", h), (f) => !f.endsWith(".glb")); /* Heldeneditor: 2D-Ebenen */
+/* Heldeneditor-Ebenen (img/figuren-fabrik) und 2D-Figuren (img/figuren) kommen beim Bedarf von der Website (nachgeladen.mjs) */
 if (existsSync(join(repo, "verbindung.js"))) kopie(join(repo, "verbindung.js"), join(aus, "verbindung.js"));
 
 /* 2D-Bilder: was Seiten, CSS und Skripte nennen (mit und ohne „../“), dazu Ordner mit zusammengesetzten Pfaden. Keine 3D-Modelle. */
@@ -49,12 +49,12 @@ const noetig = new Set();
 for (const m of texte.matchAll(/(?:\.\.\/)?((?:img)\/[A-Za-z0-9_\-./]+\.(?:webp|png|jpg|jpeg|svg|gif))/g)) noetig.add(m[1]);
 /* ganze 2D-Bildordner (Daten bauen Pfade aus Kennungen zusammen, z. B. S + "holzfaellerei.webp", skills/${id}.webp): ohne 3D-Modelle */
 const KEINE3D = (f) => !/\.(glb|gltf|bin)$/i.test(f);
-for (const o of ["img/echtzeit", "img/objekte3d", "img/figuren", "img/symbole", "img/fx", "img/karte", "img/app", "img/mythara"]) baum(join(repo, o), join(aus, o), KEINE3D);
+for (const o of ["img/echtzeit", "img/objekte3d", "img/symbole", "img/fx", "img/karte", "img/app", "img/mythara"]) baum(join(repo, o), join(aus, o), KEINE3D);
 /* Helden-Grundfiguren (Porträt im HUD, Heldeneditor): Daten, Haut, mobile Fassung; die ausgelagerten Teile (.teile, je 44 MB) kommen später */
 for (const g of ["mann", "frau"]) { const d = join(repo, "img/figuren-echt3d"); if (!existsSync(d)) continue;
   for (const f of readdirSync(d)) if (f === `held4${g}.json` || f === `held4${g}.mobil.glb` || (f.startsWith(`held4${g}.haut.`) && f.endsWith(".webp"))) kopie(join(d, f), join(aus, "img/figuren-echt3d", f)); }
 let n = 0, fehlt = 0;
-for (const p of noetig) { const q = join(repo, p); if (!existsSync(q) || !statSync(q).isFile()) { fehlt++; continue; } kopie(q, join(aus, p)); n++; }
+for (const p of noetig) { if (nachgeladen(p)) continue; /* kommt beim Bedarf nach */ const q = join(repo, p); if (!existsSync(q) || !statSync(q).isFile()) { fehlt++; continue; } kopie(q, join(aus, p)); n++; }
 if (existsSync(join(repo, "img/favicon.png"))) kopie(join(repo, "img/favicon.png"), join(aus, "img/favicon.png"));
 
 const zip = join(hier, "app.zip"); rmSync(zip, { force: true });
