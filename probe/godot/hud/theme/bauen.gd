@@ -353,6 +353,32 @@ func _initialize() -> void:
 	t.set_font_size("normal_font_size", "LadenZeile", 25)
 	t.set_font_size("bold_font_size", "LadenZeile", 25)
 	t.set_color("default_color", "LadenZeile", Color("cdb98a"))
+	# ── Quests (aus .tab-quests: Filter-Reiter, Sortierung, Zeilen je Stand mit Punkt) ──
+	for v in [["QZeile", "q_zeile"], ["QZeileAktiv", "q_zeile_aktiv"], ["QZeileVerfolgt", "q_zeile_verfolgt"], ["QZeileFertig", "q_zeile_fertig"]]:
+		knopf(t, v[0], box(v[1], 33, 33, 33, 33, false), Vector4(0, 0, 0, 0))
+	knopf(t, "QReiter", box("q_reiter", 33, 33, 33, 33, false), Vector4(0, 0, 0, 0))
+	knopf(t, "QReiterAn", box("q_reiter_an", 33, 33, 33, 33, false), Vector4(0, 0, 0, 0))
+	t.set_type_variation("QSort", "OptionButton")
+	var qs := box("q_sort", 33, 33, 33, 33, false)
+	qs.content_margin_left = 24
+	qs.content_margin_right = 60
+	qs.content_margin_top = 0
+	qs.content_margin_bottom = 0
+	t.set_stylebox("normal", "QSort", qs)
+	t.set_stylebox("hover", "QSort", getoent(qs, 1.18))
+	t.set_stylebox("pressed", "QSort", getoent(qs, 0.8))
+	t.set_stylebox("focus", "QSort", StyleBoxEmpty.new())
+	t.set_icon("arrow", "QSort", ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8)))
+	t.set_constant("arrow_margin", "QSort", 0)
+	t.set_font("font", "QSort", inter_fett)
+	t.set_font_size("font_size", "QSort", 25)
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		t.set_color(c, "QSort", Color("ffe7b0"))
+	for v in [["QPunkte", cinzel, 25, "e9cf8e"], ["QReiterText", cinzel, 23, "b9a58a"], ["QReiterZahl", inter_fett, 23, "cdb98a"], ["QSortText", cinzel, 24, "a8946a"], ["QZeileText", cinzel, 26, "b9a58a"], ["QLeer", cinzel, 30, "ffe7b0"]]:
+		t.set_type_variation(v[0], "Label")
+		t.set_font("font", v[0], v[1])
+		t.set_font_size("font_size", v[0], v[2])
+		t.set_color("font_color", v[0], Color(v[3]))
 	# ── Eingabefeld ──
 	t.set_type_variation("Eingabe", "LineEdit")
 	var ef := box("eingabe_feld", 24, 24, 24, 24, false)
