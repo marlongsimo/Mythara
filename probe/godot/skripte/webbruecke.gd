@@ -11,6 +11,7 @@ var darsteller: Node
 var web: Object = null
 ## Vorspann (Kamerafahrt hinter Anmeldung/Willkommen): erst nach Freigabe der Vorschau durch den Nutzer auf true setzen
 const VORSPANN_FREIGEGEBEN := true
+const MESSEN := true   # Bau 88: Messfeld der Seite einschalten (rAF-, Bild-, fs-Abstände); danach auf false
 var druck := {}
 var karte: Node
 
@@ -37,7 +38,10 @@ func starten(h: Node, d: Node) -> bool:
 	for c in haupt.get_children():
 		if c is CanvasLayer:
 			(c as CanvasLayer).visible = false
-	get_tree().create_timer(2.5).timeout.connect(func(): web.js("__darsteller.geladen({})"))
+	get_tree().create_timer(2.5).timeout.connect(func():
+		web.js("__darsteller.geladen({})")
+		if MESSEN:
+			web.js("window.__rmMessAn && window.__rmMessAn(true)"))   # Messfeld der Seite (Laufen stockt): Foto an die Brücke
 	return true
 
 func _process(_dt: float) -> void:

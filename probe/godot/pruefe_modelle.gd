@@ -22,7 +22,7 @@ func _initialize() -> void:
 			fehlt.append("%s -> %s" % [a, p])
 	# Werkstatt-Arten (handwerk.ts + Kochstellen): jede braucht ein ladbares Modell oder einen einfachen Körper (darsteller.gd)
 	var dk: Dictionary = (load("res://skripte/darsteller.gd") as GDScript).get_script_constant_map()
-	for st in ["esse", "amboss", "werkbank", "schneidertisch", "bindestein", "brunnen", "feuer", "herd", "kessel", "raeucherhuette"]:
+	for st in ["esse", "amboss", "werkbank", "schneidertisch", "bindestein", "brunnen", "feuer", "herd", "kessel", "raeucherhuette", "backofen"]:
 		geprueft += 1
 		if (dk["WERKSTATT_MODELLE"] as Dictionary).has(st):
 			var ps2 = load(String(dk["WERKSTATT_MODELLE"][st][0]))

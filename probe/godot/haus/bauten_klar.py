@@ -597,6 +597,33 @@ def zubehoer(N, L, plan, K, z):
             pa = lambda r, w, yy: (x + np.cos(w) * r, yy, zz + 0.2 + np.sin(w) * r)
             N.quad(pa(0.32, w0, y - 0.05), pa(0.32, w1, y - 0.05), pa(0.16, w1, y + 0.45), pa(0.16, w0, y + 0.45), f)
             N.tri(pa(0, 0, y + 0.5), pa(0.16, w0, y + 0.45), pa(0.16, w1, y + 0.45), f)
+    elif a == "fluegel":
+        # Windmühlenflügel: vier Arme im Kreuz vor der Turmfront (Länge laenge), Holzstange + Tuchfläche, Nabe in der Mitte
+        cx, cy, L_ = z.get("x", 0.5), z.get("z", 5.2), z.get("laenge", 3.4); zz = -k["d"] - 0.45
+        N.box(cx - 0.22, cx + 0.22, cy - 0.22, cy + 0.22, zz - 0.25, zz + 0.12, "#4a3420", 0.03)
+        for (ax, ay) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if ax:   # waagerechter Arm
+                x0, x1 = (cx + 0.22, cx + L_) if ax > 0 else (cx - L_, cx - 0.22)
+                N.box(x0, x1, cy - 0.06, cy + 0.06, zz - 0.04, zz + 0.04, "#6a4a2c", 0.03)
+                N.box(x0 + 0.1, x1 - 0.05, cy + 0.06, cy + 0.52, zz - 0.02, zz + 0.02, "#cdbf9e", 0.04)
+            else:    # senkrechter Arm
+                y0, y1 = (cy + 0.22, cy + L_) if ay > 0 else (cy - L_, cy - 0.22)
+                N.box(cx - 0.06, cx + 0.06, y0, y1, zz - 0.04, zz + 0.04, "#6a4a2c", 0.03)
+                N.box(cx + 0.06, cx + 0.52, y0 + 0.05, y1 - 0.1, zz - 0.02, zz + 0.02, "#cdbf9e", 0.04)
+    elif a == "muehlrad":
+        # Mühlrad: Ring aus 12 Schaufel-Blöcken (Radius r, Breite b) mit Nabe und vier Speichen, an der Hausfront
+        cx, R, B = z.get("x", 1.0), z.get("r", 1.5), z.get("b", 0.8); zz = -k["d"] - 0.2; cy = R + 0.15
+        N.box(cx - 0.15, cx + 0.15, cy - 0.15, cy + 0.15, zz - 0.1, zz + B + 0.1, "#3e2b19", 0.03)
+        for (ax, ay) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if ax:
+                N.box(cx + (0.15 if ax > 0 else -R), cx + (R if ax > 0 else -0.15), cy - 0.05, cy + 0.05, zz + 0.05, zz + 0.12, "#5a3f26", 0.03)
+                N.box(cx + (0.15 if ax > 0 else -R), cx + (R if ax > 0 else -0.15), cy - 0.05, cy + 0.05, zz + B - 0.12, zz + B - 0.05, "#5a3f26", 0.03)
+            else:
+                N.box(cx - 0.05, cx + 0.05, cy + (0.15 if ay > 0 else -R), cy + (R if ay > 0 else -0.15), zz + 0.05, zz + 0.12, "#5a3f26", 0.03)
+                N.box(cx - 0.05, cx + 0.05, cy + (0.15 if ay > 0 else -R), cy + (R if ay > 0 else -0.15), zz + B - 0.12, zz + B - 0.05, "#5a3f26", 0.03)
+        for i in range(12):
+            w = 2 * np.pi * i / 12; px, py = cx + np.cos(w) * R, cy + np.sin(w) * R
+            N.box(px - 0.13, px + 0.13, py - 0.13, py + 0.13, zz, zz + B, "#6a4a2c", 0.05)
     elif a == "kraeuter":
         x0, x1, n = z.get("x0", -1.9), z.get("x1", 1.9), z.get("anzahl", 6)
         y = k["h"] - 0.55

@@ -443,6 +443,17 @@ func _st_bauen(m: Dictionary) -> void:
 	var z := float(m.get("y", 0.0)) - 6400.0
 	var kennung := String(m.get("m", ""))
 	var n: Node3D = null
+	if kennung.begins_with("quest:"):
+		var o: Dictionary = m.get("o", m) if m.get("o", m) is Dictionary else m
+		n = _quest_ding(String(o.get("form", kennung.get_slice(":", 1))), x, z, o)
+		if n != null:
+			n.rotation.y = float(o.get("dreh", m.get("dreh", 0.0)))
+			stellen[id] = n
+			if bool(m.get("leer", o.get("leer", false))):
+				_leer_setzen(n, true)
+		return   # unbekannte Quest-Modelle ohne Fehler überspringen
+	if kennung.begins_with("deko:"):
+		return   # Deko-glb liegen nicht im Paket; die statische Welt (Godot) hat ihre eigene Deko
 	if kennung.begins_with("werkstatt:"):
 		n = _werkstatt_bauen(kennung.get_slice(":", 1), x, z)
 		if n != null:
@@ -498,12 +509,130 @@ func _halbbreite(n: Node3D) -> float:
 			erster = false
 	return 0.5 * maxf(kasten.size.x, kasten.size.z) if not erster else 0.5
 
+## Quest-Dinge als einfache Körper (Vorlagen des Webs: Sperrstamm r 0,32, Zaun kaputt/heil aus Pfählen, Rutenbündel, Leuchtring)
+func _stoff(c: Color, leuchtet := false) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = 0.95
+	if leuchtet:
+		m.emission_enabled = true
+		m.emission = c
+		m.emission_energy_multiplier = 0.4
+	return m
+
+func _quest_ding(form: String, x: float, z: float, o: Dictionary) -> Node3D:
+	var w := Node3D.new()
+	haupt.add_child(w)
+	w.position = Vector3(x, haupt.gelaende_obj.steh_hoehe(x, z), z)
+	match form:
+		"stamm":   # Sperrstamm: liegender Baumstamm, Länge mass (Felder), Radius 0,32
+			var laenge := float(o.get("mass", 3.0))
+			var mi := MeshInstance3D.new()
+			var c := CylinderMesh.new()
+			c.top_radius = 0.32
+			c.bottom_radius = 0.34
+			c.height = laenge
+			c.radial_segments = 10
+			mi.mesh = c
+			mi.material_override = _stoff(Color("6b4a2c"))
+			mi.rotation_degrees = Vector3(0, 0, 90)
+			mi.position.y = 0.34
+			w.add_child(mi)
+		"zaun":    # Zaun: „normal“ = kaputt (schief, Lücke), „leer“ = geflickt/heil
+			var kaputt := Node3D.new()
+			var heil := Node3D.new()
+			w.add_child(kaputt)
+			w.add_child(heil)
+			var holz := _stoff(Color("7a5a38"))
+			for i in 5:
+				var px := -1.2 + float(i) * 0.6
+				for teil in [kaputt, heil]:
+					if teil == kaputt and i == 2:
+						continue   # Lücke
+					var pf := MeshInstance3D.new()
+					var b := BoxMesh.new()
+					b.size = Vector3(0.12, 0.95, 0.12)
+					pf.mesh = b
+					pf.material_override = holz
+					pf.position = Vector3(px, 0.47, 0)
+					if teil == kaputt:
+						pf.rotation_degrees = Vector3(0, 0, float(i % 2) * 14.0 - 7.0)
+					teil.add_child(pf)
+			for j in 2:
+				var ri := MeshInstance3D.new()
+				var rb := BoxMesh.new()
+				rb.size = Vector3(2.5, 0.08, 0.06)
+				ri.mesh = rb
+				ri.material_override = holz
+				ri.position = Vector3(0, 0.35 + float(j) * 0.4, 0.06)
+				heil.add_child(ri)
+			w.set_meta("normal", kaputt)
+			w.set_meta("leer", heil)
+			heil.visible = false
+		"ruten":   # Rutenbündel
+			for i in 6:
+				var ru := MeshInstance3D.new()
+				var rc := CylinderMesh.new()
+				rc.top_radius = 0.025
+				rc.bottom_radius = 0.04
+				rc.height = 1.2
+				ru.mesh = rc
+				ru.material_override = _stoff(Color("9a8a3a"))
+				ru.position = Vector3(float(i % 3) * 0.07 - 0.07, 0.55, float(i / 3) * 0.07)
+				ru.rotation_degrees = Vector3(float(i) * 3.0 - 8.0, 0, float(i) * 4.0 - 10.0)
+				w.add_child(ru)
+		"ring":    # Leuchtring an vorhandener Kulisse
+			var rg := MeshInstance3D.new()
+			var t := TorusMesh.new()
+			t.inner_radius = 0.9
+			t.outer_radius = 1.05
+			rg.mesh = t
+			var gm := _stoff(Color(0.5, 0.85, 1.0), true)
+			gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			rg.material_override = gm
+			rg.position.y = 0.08
+			rg.scale = Vector3(1, 0.1, 1)
+			w.add_child(rg)
+			w.set_meta("glow", gm)
+		_:
+			w.queue_free()
+			return null
+	return w
+
+## Zielpfeil am Fuß des Helden: fx „pfeil“ {an, winkel, abstand}
+var _pfeil: Node3D
+func _pfeil_setzen(o: Dictionary) -> void:
+	if not bool(o.get("an", false)):
+		if _pfeil != null:
+			_pfeil.queue_free()
+			_pfeil = null
+		return
+	if not figuren.has("ich"):
+		return
+	if _pfeil == null:
+		_pfeil = Node3D.new()
+		haupt.add_child(_pfeil)
+		var k := MeshInstance3D.new()
+		var c := CylinderMesh.new()
+		c.top_radius = 0.0
+		c.bottom_radius = 0.22
+		c.height = 0.5
+		k.mesh = c
+		k.material_override = _stoff(Color(1.0, 0.85, 0.3), true)
+		k.rotation_degrees = Vector3(90, 0, 0)    # Spitze zeigt nach +Z der Pfeil-Wurzel
+		_pfeil.add_child(k)
+	var hw: Node3D = figuren["ich"]["fg"]["wurzel"]
+	var wi := float(o.get("winkel", 0.0))
+	var ab := float(o.get("abstand", 1.2))
+	_pfeil.position = hw.global_position + Vector3(sin(wi) * ab, 0.1, cos(wi) * ab)
+	_pfeil.rotation.y = wi
+
 ## Leer-Zustand wie im Web: Baum → Stumpf, Erz → leeres Gestein (Meta „normal“/„leer“ der Skilling-Stelle); ohne Leer-Modell (Licht, Fang) ausblenden
 ## Werkstätten (handwerk.ts WeltStation + Kochstellen): Modelle wie im Web, sonst einfache Körper. Jede Art hat ein Modell oder einen Körper – pruefe_modelle.gd prüft es.
 const WERKSTATT_MODELLE := {
 	"werkbank": ["res://modelle/handwerk/werkbank.glb", 1.7], "schneidertisch": ["res://modelle/handwerk/schneidertisch.glb", 1.8],
 	"herd": ["res://modelle/handwerk/herd.glb", 1.3], "kessel": ["res://modelle/handwerk/kessel.glb", 1.0],
-	"raeucherhuette": ["res://modelle/handwerk/zelt.glb", 3.2], "brunnen": ["res://haus/brunnen_01_klar.glb", 3.0],
+	"raeucherhuette": ["res://modelle/handwerk/zelt.glb", 3.2], "backofen": ["res://modelle/handwerk/backofen.glb", 1.8], "brunnen": ["res://haus/brunnen_01_klar.glb", 3.0],
 }
 const WERKSTATT_KOERPER := ["esse", "amboss", "feuer", "bindestein"]   # einfache Körper (esse/amboss wie skilling.gd _werk_bauen)
 
@@ -585,6 +714,9 @@ func _stz(m: Dictionary) -> void:
 	var n: Node3D = stellen.get(String(m.get("id", "")))
 	if n != null and m.has("leer"):
 		_leer_setzen(n, bool(m["leer"]))
+	if n != null and m.has("aktiv") and n.has_meta("glow"):
+		var gm: StandardMaterial3D = n.get_meta("glow")
+		gm.emission_energy_multiplier = 3.5 if bool(m["aktiv"]) else 0.4
 
 func _stweg(id: String) -> void:
 	if stellen.has(id):
@@ -610,6 +742,9 @@ func _fx(m: Dictionary) -> void:
 	var art := String(m.get("art", ""))
 	if art == "spaene":
 		_spaene(m)
+		return
+	if art == "pfeil":
+		_pfeil_setzen(m.get("o", m) if m.get("o", m) is Dictionary else m)
 		return
 	if art != "lichtsaeule" and art != "treffer":
 		return
@@ -725,10 +860,16 @@ func _process(dt: float) -> void:
 				schritt = minf(d.length(), maxf(d.length() / maxf(fs_dt, 0.05), 1.0) * dt)
 			p += d.normalized() * schritt
 			f["lauf_bis"] = jetzt + 260   # Lauf-Animation läuft kurz nach, die Seite schickt Stellen in kleinen Schritten
-			f["blick"] = atan2(d.x, d.y)   # Laufrichtung merken: nach dem Ankommen bleibt die Figur so stehen (nicht Standardwert 0)
-			w.rotation.y = lerp_angle(w.rotation.y, atan2(d.x, d.y), 0.3)
+			# Laufrichtung: gleitender Mittelwert der Schritte (an Wänden springt die Richtung der Seite in kleinen Schritten hin und her),
+			# nur bei merklicher Bewegung; Drehtempo bildratenunabhängig
+			var a_r := 1.0 - exp(-10.0 * dt)
+			f["richt"] = (f.get("richt", Vector2.ZERO) as Vector2).lerp(d.normalized() * schritt, a_r)
+			if (f["richt"] as Vector2).length() > 0.004:
+				f["blick"] = atan2((f["richt"] as Vector2).x, (f["richt"] as Vector2).y)   # nach dem Ankommen bleibt die Figur so stehen
+			w.rotation.y = lerp_angle(w.rotation.y, float(f["blick"]), 1.0 - exp(-12.0 * dt))
 		else:
-			w.rotation.y = lerp_angle(w.rotation.y, float(f["blick"]), 0.2)
+			f["richt"] = Vector2.ZERO
+			w.rotation.y = lerp_angle(w.rotation.y, float(f["blick"]), 1.0 - exp(-8.0 * dt))
 		w.position = Vector3(p.x, haupt.gelaende_obj.steh_hoehe(p.x, p.y), p.y)
 		var z := String(f["zustand"])
 		if z == "tot" and (fg["ap"] as AnimationPlayer).has_animation("tod"):
@@ -742,7 +883,7 @@ func _process(dt: float) -> void:
 	_diag_t += dt
 	if _diag_t >= 3.0 and figuren.has("ich"):
 		var fi: Dictionary = figuren["ich"]
-		an_seite.emit("console.info(%s)" % JSON.stringify("Godot fs ich: %.1f/s, Schritt Ø %.3f, Intervall Ø %.0f ms, FPS %d" % [float(int(fi.get("fs_n", 0))) / _diag_t, float(fi.get("fs_schritt", 0.0)), float(fi.get("fs_dt", 0.0)) * 1000.0, Engine.get_frames_per_second()]))
+		an_seite.emit("console.warn(%s)" % JSON.stringify("Godot fs ich: %.1f/s, Schritt Ø %.3f, Intervall Ø %.0f ms, FPS %d" % [float(int(fi.get("fs_n", 0))) / _diag_t, float(fi.get("fs_schritt", 0.0)), float(fi.get("fs_dt", 0.0)) * 1000.0, Engine.get_frames_per_second()]))
 		fi["fs_n"] = 0
 		_diag_t = 0.0
 	if figuren.has("ich"):
@@ -872,6 +1013,12 @@ func selbsttest() -> void:
 		{"t": "st", "id": "w7", "m": "werkstatt:bindestein", "x": x0 - 6.0 + 7 * 2.4, "y": y0 + 6.0},
 		{"t": "st", "id": "w8", "m": "werkstatt:brunnen", "x": x0 - 6.0 + 8 * 2.4, "y": y0 + 6.0},
 		{"t": "st", "id": "w9", "m": "werkstatt:raeucherhuette", "x": x0 - 6.0 + 9 * 2.4, "y": y0 + 6.0},
+		{"t": "st", "id": "sperre:q1:0", "m": "quest:stamm", "x": x0 + 6.0, "y": y0 - 5.0, "o": {"form": "stamm", "mass": 3.0, "dreh": 0.4}},
+		{"t": "st", "id": "quest:zaun1", "m": "quest:zaun", "x": x0 + 8.0, "y": y0 - 5.0, "o": {"form": "zaun", "dreh": 0.0}},
+		{"t": "st", "id": "quest:ring1", "m": "quest:ring", "x": x0 + 10.0, "y": y0 - 5.0, "o": {"form": "ring"}},
+		{"t": "stz", "id": "quest:zaun1", "leer": true},
+		{"t": "st", "id": "deko:x", "m": "deko:x", "x": x0, "y": y0, "o": {"url": "a.glb", "nativ": true}},
+		{"t": "fx", "art": "pfeil", "x": x0, "y": y0, "o": {"an": true, "winkel": 1.0, "abstand": 1.2}},
 		{"t": "st", "id": "eiche_t1", "m": "holz:eiche", "x": x0 + 4.0, "y": y0 - 3.0},
 		{"t": "fx", "art": "spaene", "x": x0 + 4.0, "y": y0 - 3.0, "o": {"hoch": 1.0, "farbe": "#b08850"}},
 		{"t": "fa", "id": "ich", "was": "ausruesten", "teile": []},

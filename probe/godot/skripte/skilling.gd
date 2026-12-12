@@ -134,19 +134,25 @@ func stelle_bauen(art_id: String, x: float, z: float, id: String) -> Node3D:
 	return null
 
 var _amboss_zeit := 0.0
+## Statische Welt im Darsteller-Betrieb: Werkstatt-Dinge, die KEINE Logik-Stellen der Seite sind (Amboss, Herd, Kessel, Lagerfeuer, Räucherhütte, Bindestein, Backofen),
+## setzt Godot aus den eigenen Daten (Netz.handwerk(), Kochstellen). Esse steckt im Hausbau (Zubehör), Brunnen in der Welt, Werkbank/Schneidertisch schickt die Seite.
+const STATISCH := ["amboss", "herd", "kessel", "feuer", "raeucherhuette", "bindestein", "backofen"]
 func _werkstatt_nur_amboss(pos: Vector3, dt: float) -> void:
 	_amboss_zeit += dt
-	if _amboss_zeit < 0.5:
+	if _amboss_zeit < 0.5 or haupt.darsteller_obj == null:
 		return
 	_amboss_zeit = 0.0
 	var liste: Array = Netz.handwerk().get("werkstaetten", [])
 	for i in liste.size():
 		var w: Dictionary = liste[i]
-		if String(w["station"]) != "amboss":
+		var st := String(w["station"])
+		if not STATISCH.has(st):
 			continue
 		var d := Vector2(float(w["x"]) - pos.x, float(w["y"]) - pos.z).length()
 		if d < RADIUS and not werk_da.has(i):
-			werk_da[i] = _werk_bauen("amboss", float(w["x"]), float(w["y"]))
+			var n: Node3D = haupt.darsteller_obj._werkstatt_bauen(st, float(w["x"]), float(w["y"]))
+			if n != null:
+				werk_da[i] = n
 		elif d > HALTEN and werk_da.has(i):
 			(werk_da[i] as Node).queue_free()
 			werk_da.erase(i)
