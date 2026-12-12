@@ -1,34 +1,41 @@
 extends Control
-## Handelsfenster zwischen Spielern im Stil des Live-Spiels (realtime/client/src/handel.ts, .ez-handel): goldgerahmter dunkler Kasten, links „Dein Angebot“,
-## rechts das Angebot des anderen (je mit Wert ◆), dazwischen Info, Annehmen/Ablehnen und Stand; in der Zusammenfassung (stufe 2) „Du gibst“ / „Du bekommst“.
-## Der eigene Rucksack steht rechts daneben (antippen bietet an). Öffnen: hud.fenster_oeffnen("handel", "handel", daten).
-## Das Fenster hat im Live-Spiel keinen Lederrahmen: es blendet den des LederFensters aus (siehe Bhl.anpassen, alles_aus).
+## Handelsfenster im Theme-Look (hud/riftmere.tres, Varianten „Hd…“; gebacken aus „.ez-handel“ des Originals, Logik aus client/src/handel.ts).
+## Maße in Bildpunkten (3 × CSS-Punkt, Handy quer 852×393); Wurzel skaliert mit Riftmere.PX. Keine Einzel-Stile – nur Theme.
+## Stufe 1: goldgerahmter dunkler Kasten links neben dem Rucksack – links „Dein Angebot“, rechts das Angebot des anderen (je mit Wert ◆), dazwischen Info,
+## Annehmen/Ablehnen und Stand. Stufe 2 (Zusammenfassung): mittig, „Du gibst“ / „Du bekommst“ als Liste. Der eigene Rucksack steht rechts daneben (antippen bietet an).
+## Öffnen: hud.fenster_oeffnen("handel", "handel", daten).
 ##
 ## `daten` (Dictionary; ohne `daten` liest das Fenster Spielzustand.get("handel")):
-##   mit: String              Name des Handelspartners
-##   stufe: int               1 = Angebote, 2 = Zusammenfassung
-##   ich, er: Dictionary      {posten: [[gegenstand_id, anzahl], …], splitter: int, ok: bool}
-##   freiIch, freiEr: int     freie Rucksackplätze
-##   rucksack: Array          24 Einträge, je null oder [gegenstand_id, anzahl] (sonst aus Spielzustand)
-## Aktionen (nur wenn vorhanden): Netz.handel_angebot(posten: Array, splitter: int) · Netz.handel_annehmen() · Netz.handel_ablehnen().
-## Besitzer: HUD.
+##   mit: String · stufe: int (1 Angebote, 2 Zusammenfassung) · ich, er: {posten: [[id, anzahl], …], splitter: int, ok: bool} · freiIch, freiEr: int · rucksack: Array
+## Aktionen (falls vorhanden): Netz.handel_angebot(posten, splitter) · Netz.handel_annehmen() · Netz.handel_ablehnen(). Besitzer: HUD.
 signal schliessen
+static func frei() -> bool: return true
+static func titel() -> String: return "Handel"
+
+const P := 3.0
+const RAND := 6.0                 ## Schatten im Rahmenbild (CSS-Punkte)
+const BREITE := 559.9
+const FACH := 28.4
+const LUECKE := 2.84
 var daten = null
-const GOLD := Color("c99a3c")
+var _wurzel: Control
+var _ruck: Control
+var _hoehe := 241.6
+var _breite := BREITE
 
-static func titel() -> String:
-	return "Handel"
-
-static func groesse() -> Vector2:
-	return Vector2(574.0, 685.3)
-
-static func position(hud: Vector2) -> Vector2:
-	return Vector2(hud.x - (2000.0 - 1525.8) - 10.0 - 560.0 - 7.0, 233.8)
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
 
 func _ready() -> void:
+	theme = Riftmere.theme()
 	if daten == null:
-		Spielzustand.inventar_geaendert.connect(func(): _bauen())
-	_bauen.call_deferred()
+		Spielzustand.inventar_geaendert.connect(_neu)
+	_andocken.call_deferred()
+	_neu()
+
+func _exit_tree() -> void:
+	if is_instance_valid(_ruck):
+		_ruck.queue_free()
 
 func _stand() -> Dictionary:
 	if daten is Dictionary:
@@ -49,7 +56,57 @@ func _wert(posten: Array, splitter: int) -> int:
 		n += int(d.get(String(p[0]), 0)) * int(p[1])
 	return n
 
-func _bauen() -> void:
+func _label(variante: String, text: String, pos: Vector2, breite := 0.0, ausrichtung := HORIZONTAL_ALIGNMENT_LEFT, umbruch := false) -> Label:
+	var l := Label.new()
+	l.theme_type_variation = variante
+	if umbruch:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # vor dem Text und der Breite setzen, sonst bleibt die Mindestbreite des ungebrochenen Textes
+	l.text = text
+	l.position = pos * P
+	if breite > 0.0:
+		l.size.x = breite * P
+	l.horizontal_alignment = ausrichtung
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+func _knopf(variante: String, r: Rect2, text: String, pad := 3.0) -> Button:
+	var b := Button.new()
+	b.theme_type_variation = variante
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	b.position = (r.position - Vector2(pad, pad)) * P
+	b.size = (r.size + Vector2(pad, pad) * 2.0) * P
+	return b
+
+func _flaeche(variante: String, r: Rect2, pad: float) -> Panel:
+	var pn := Panel.new()
+	pn.theme_type_variation = variante
+	pn.position = (r.position - Vector2(pad, pad)) * P
+	pn.size = (r.size + Vector2(pad, pad) * 2.0) * P
+	pn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return pn
+
+## Ein Fach (Bild + Menge) auf dem Fach-Knopf
+func _fach(g: String, n: int, r: Rect2) -> Button:
+	var b := _knopf("HdFach", r, "")
+	var im := TextureRect.new()
+	im.texture = Bhl.ding_tex(g)
+	im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	im.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var s := r.size.x * 0.8
+	im.size = Vector2(s, s) * P
+	im.position = (Vector2(3.0, 3.0) + (r.size - Vector2(s, s)) * 0.5) * P
+	im.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(im)
+	if n > 1:
+		var m := _label("HdMenge", Bhl.zahl(n), Vector2(3.0 + 1.5, 3.0 + 0.0))
+		b.add_child(m)
+	return b
+
+# ── Aufbau ──
+func _neu() -> void:
+	if not is_inside_tree():
+		return
 	for k in get_children():
 		remove_child(k)
 		k.queue_free()
@@ -60,10 +117,61 @@ func _bauen() -> void:
 	var mit := String(S.get("mit", ""))
 	var ich: Dictionary = S.get("ich", {})
 	var er: Dictionary = S.get("er", {})
-	# Mittelspalte vermessen
-	var oben_t := Tx.t("Prüfe genau, was du bekommst.") if zwei else Tx.t("{1} hat {2} freie Plätze", [mit, int(S.get("freiEr", 0))])
-	var f_kl := Bhl.fs(10.5)
-	var zl_oben := Bhl.umbrechen(oben_t, Bhl.inter(), f_kl, 95.0)
+	_breite = _breite_ermitteln(zwei)
+	var spalte := (_breite - 14.2 - 8.6 - 68.2) * 0.5          # Breite einer Angebotsseite
+	var innen := _breite - 14.2
+	var wi := Vector2(7.1, 26.5)                                  # Rumpf-Ursprung
+	# Listen / Fächer vermessen
+	var li: Array = []
+	if int(ich.get("splitter", 0)) > 0:
+		li.append(["splitter", int(ich.get("splitter", 0))])
+	for p in ich.get("posten", []):
+		li.append([String(p[0]), int(p[1])])
+	var re: Array = []
+	if int(er.get("splitter", 0)) > 0:
+		re.append(["splitter", int(er.get("splitter", 0))])
+	for p in er.get("posten", []):
+		re.append([String(p[0]), int(p[1])])
+	if zwei:
+		var rows := maxi(maxi(li.size(), re.size()), 1)
+		var seite_h := 4.5 + 20.7 + 2.8 + rows * 21.3 + 4.5
+		_hoehe = 26.5 + maxf(seite_h, 143.0) + 7.1
+	else:
+		_hoehe = 232.5
+	var rumpf_h := _hoehe - 26.5 - 7.1
+	var tafel := Vector2(_breite, _hoehe)
+	size = (tafel + Vector2(RAND, RAND) * 2.0) * P * Riftmere.PX
+	_wurzel = Control.new()
+	_wurzel.scale = Vector2(Riftmere.PX, Riftmere.PX)
+	_wurzel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_wurzel)
+	var o := Vector2(RAND, RAND) * P
+	var rahmen := Panel.new()
+	rahmen.theme_type_variation = "HdRahmen"
+	rahmen.size = (tafel + Vector2(RAND, RAND) * 2.0) * P
+	rahmen.mouse_filter = Control.MOUSE_FILTER_STOP
+	_wurzel.add_child(rahmen)
+	var inh := Control.new()
+	inh.position = o
+	inh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_wurzel.add_child(inh)
+	# Kopf: Titel mittig, ✕ rechts, Linie darunter
+	var tl := _label("HdTitel", (Tx.t("Handel mit {1} – Zusammenfassung", [mit]) if zwei else Tx.t("Handel mit {1}", [mit])).to_upper(), Vector2(0, 5.8), _breite, HORIZONTAL_ALIGNMENT_CENTER)
+	inh.add_child(tl)
+	var zu := _knopf("HdZu", Rect2(_breite - 7.1 - 15.6, 4.3, 15.6, 15.6), "✕")
+	zu.pressed.connect(func(): _ablehnen())
+	inh.add_child(zu)
+	var ln := ColorRect.new()
+	ln.color = Color("5a4528")
+	ln.position = Vector2(7.1, 22.2) * P
+	ln.size = Vector2(innen * P, 1.0)
+	ln.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inh.add_child(ln)
+	_seite(inh, Rect2(wi, Vector2(spalte, rumpf_h)), Tx.t("Du gibst") if zwei else Tx.t("Dein Angebot"), li, int(ich.get("splitter", 0)), ich.get("posten", []), bool(ich.get("ok", false)), true, zwei)
+	_seite(inh, Rect2(Vector2(wi.x + spalte + 4.3 + 68.2 + 4.3, wi.y), Vector2(spalte, rumpf_h)), Tx.t("Du bekommst") if zwei else Tx.t("{1} bietet", [mit]), re, int(er.get("splitter", 0)), er.get("posten", []), bool(er.get("ok", false)), false, zwei)
+	# Mitte: Info, Annehmen, Ablehnen, Stand (senkrecht zentriert)
+	var mx := wi.x + spalte + 4.3
+	var info_t := Tx.t("Prüfe genau, was du bekommst.") if zwei else Tx.t("{1} hat {2} freie Plätze", [mit, int(S.get("freiEr", 0))])
 	var stand_t := ""
 	if bool(ich.get("ok", false)) and bool(er.get("ok", false)):
 		stand_t = ""
@@ -71,171 +179,136 @@ func _bauen() -> void:
 		stand_t = Tx.t("Warte auf {1} …", [mit])
 	elif bool(er.get("ok", false)):
 		stand_t = Tx.t("{1} hat angenommen.", [mit])
-	var zl_stand := Bhl.umbrechen(stand_t, Bhl.inter(), f_kl, 105.6) if stand_t != "" else PackedStringArray([""])
-	var info_h := zl_oben.size() * 15.0 + 10.7
-	var stand_h := maxf(zl_stand.size() * 15.0, 15.0)
-	var mitte_h := info_h + 6.6 + 30.0 + 6.6 + 30.0 + 6.6 + stand_h
-	# Fenstergröße
-	var hoehe := 671.3
-	var dom: Rect2
-	if zwei:
-		var li: Array = ich.get("posten", [])
-		var side_h := 6.5 + 32.0 + 4.4 + maxf(li.size() + (1 if int(ich.get("splitter", 0)) > 0 else 0), 1) * 31.9 + 6.5
-		var side_h2 := 6.5 + 32.0 + 4.4 + maxf(er.get("posten", []).size() + (1 if int(er.get("splitter", 0)) > 0 else 0), 1) * 31.9 + 6.5
-		var rumpf := maxf(mitte_h, maxf(side_h, side_h2))
-		hoehe = 40.8 + rumpf + 11.0
-		var hud := Bhl.hud_von(self)
-		var bx := ((hud.size.x if hud else 2000.0) - 560.0) * 0.5 - 1.0
-		dom = Rect2(bx, (923.0 - hoehe) * 0.5, 560.0, hoehe)
-	else:
-		dom = Rect2(Bhl.rechts(self, 1525.8) - 10.0 - 560.0, 240.8, 560.0, hoehe)
-	Bhl.anpassen(self, dom, false, true)
-	var rumpf_h := hoehe - 40.8 - 11.0
-	# Kasten
-	var kasten := Control.new()
-	kasten.size = dom.size
-	kasten.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(kasten)
-	kasten.draw.connect(func():
-		var form := Bhl.achteck(Rect2(Vector2.ZERO, dom.size), 8.8)
-		kasten.draw_colored_polygon(form, GOLD)
-		var innen := Bhl.achteck(Rect2(1.65, 1.65, dom.size.x - 3.3, dom.size.y - 3.3), 8.8)
-		Bhl.verlauf_fuellen(kasten, innen, Color("2a2014"), Color("15100a"), 1.65, dom.size.y - 1.65)
-		kasten.draw_rect(Rect2(11.0, 33.2, 538.0, 1.0), Color("5a4528")))
-	var tt := Bhl.text(self, Tx.t("Handel mit {1} – Zusammenfassung", [mit]) if zwei else Tx.t("Handel mit {1}", [mit]), Vector2(11.0, 8.7), Bhl.titel_f(0.05, Bhl.fs(13)), Bhl.fs(13), Color("ffe7b0"), 538.0, HORIZONTAL_ALIGNMENT_CENTER)
-	var x := Bhl.Rund.new()
-	x.position = Vector2(524.8, 6.6)
-	x.size = Vector2(24.2, 24.2)
-	x.rand = GOLD
-	x.fuelle = Color("1a120a")
-	x.farbe = Color("ffe7b0")
-	x.gr = 12
-	x.gedrueckt.connect(func(): _ablehnen())
-	add_child(x)
-	# Seiten
-	var links: Array = ich.get("posten", [])
-	var rechts: Array = er.get("posten", [])
-	_seite(Vector2(11.0, 40.8), rumpf_h, Tx.t("Du gibst") if zwei else Tx.t("Dein Angebot"), links, int(ich.get("splitter", 0)), bool(ich.get("ok", false)), true, zwei)
-	_seite(Vector2(339.4, 40.8), rumpf_h, Tx.t("Du bekommst") if zwei else Tx.t("{1} bietet", [mit]), rechts, int(er.get("splitter", 0)), bool(er.get("ok", false)), false, zwei)
-	# Mitte
-	var y0 := 40.8 + (rumpf_h - mitte_h) * 0.5
-	var mx := 227.2
-	var info := Control.new()
-	info.position = Vector2(mx, y0)
-	info.size = Vector2(105.6, info_h)
-	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(info)
-	info.draw.connect(func():
-		Bhl.rund_mit_rand(info, Rect2(Vector2.ZERO, info.size), 4.4, Color("4a3a22"), 1.0, func(c, r, rad): c.draw_colored_polygon(Bhl.rundrechteck(r, rad, 4), Color("120d08"))))
-	for i in zl_oben.size():
-		var w := Bhl.breite_von(zl_oben[i], Bhl.inter(), f_kl)
-		Bhl.text(info, zl_oben[i], Vector2((105.6 - w) * 0.5, 5.4 + i * 15.0), Bhl.inter(), f_kl, Color("e9cf8e"))
-	var ok_ich := bool(ich.get("ok", false))
-	_knopf(Vector2(mx, y0 + info_h + 6.6), Tx.t("Annehmen"), true, ok_ich, func(): _annehmen())
-	_knopf(Vector2(mx, y0 + info_h + 6.6 + 36.6), Tx.t("Ablehnen"), false, false, func(): _ablehnen())
-	var sy := y0 + info_h + 6.6 + 73.2 + 6.6
-	for i in zl_stand.size():
-		var w := Bhl.breite_von(zl_stand[i], Bhl.inter(), f_kl)
-		Bhl.text(self, zl_stand[i], Vector2(mx + (105.6 - w) * 0.5, sy + i * 15.0), Bhl.inter(), f_kl, Color("8fe39a"))
-	# Rucksack rechts (nur in der Angebotsstufe)
-	if not zwei:
-		var ruck := _rucksack()
-		Bhl.rucksack_andocken(self, ruck, func(i):
-			if ruck[i] != null:
-				_anbieten(String(ruck[i][0]), 1))
+	var zi := _zeilen(info_t, "HdInfoText", 58.2 * P)
+	var info_h := zi * 7.5 * 1.25 + 4.0
+	var zs := _zeilen(stand_t, "HdStand", 68.2 * P) if stand_t != "" else 1
+	var stand_h := zs * 9.4
+	var mitte_h := info_h + 4.3 + 20.1 + 4.3 + 20.1 + 4.3 + stand_h
+	var y0 := wi.y + (rumpf_h - mitte_h) * 0.5
+	inh.add_child(_flaeche("HdInfo", Rect2(mx, y0, 68.2, info_h), 3.0))
+	var it := _label("HdInfoText", info_t, Vector2(mx + 5.0, y0 + 2.0), 58.2, HORIZONTAL_ALIGNMENT_CENTER, true)
+	it.size = Vector2(58.2 * P, info_h * P)
+	inh.add_child(it)
+	var ja := _knopf("HdJa", Rect2(mx, y0 + info_h + 4.3, 68.2, 20.1), Tx.t("Annehmen").to_upper())
+	ja.disabled = bool(ich.get("ok", false))
+	ja.modulate = Color(1, 1, 1, 0.5 if ja.disabled else 1.0)
+	ja.pressed.connect(func(): _annehmen())
+	inh.add_child(ja)
+	var nein := _knopf("HdNein", Rect2(mx, y0 + info_h + 4.3 + 24.4, 68.2, 20.1), Tx.t("Ablehnen").to_upper())
+	nein.pressed.connect(func(): _ablehnen())
+	inh.add_child(nein)
+	if stand_t != "":
+		var st := _label("HdStand", stand_t, Vector2(mx, y0 + info_h + 4.3 + 48.8 + 4.3), 68.2, HORIZONTAL_ALIGNMENT_CENTER, true)
+		st.size = Vector2(68.2 * P, stand_h * P)
+		inh.add_child(st)
 
-func _knopf(pos: Vector2, t: String, ja: bool, aus: bool, tat: Callable) -> void:
-	var k := Control.new()
-	k.position = pos
-	k.size = Vector2(105.6, 30.0)
-	k.mouse_filter = Control.MOUSE_FILTER_STOP
-	if aus:
-		k.modulate = Color(1, 1, 1, 0.5)
-	add_child(k)
-	var rand := Color("5fd06a") if ja else Color("d05a48")
-	var o := Color("2f6a32") if ja else Color("7a2a20")
-	var u := Color("1b3f1d") if ja else Color("4a1510")
-	k.draw.connect(func():
-		Bhl.rund_mit_rand(k, Rect2(Vector2.ZERO, k.size), 3.3, rand, 1.0, func(c, r, rad): Bhl.verlauf_fuellen(c, Bhl.rundrechteck(r, rad, 3), o, u, r.position.y, r.end.y))
-		var f := Bhl.titel_f(0.04, Bhl.fs(11))
-		var w := Bhl.breite_von(t, f, Bhl.fs(11))
-		Bhl.schreibe(k, t, Vector2((k.size.x - w) * 0.5, 6.0), f, Bhl.fs(11), Color("d8ffd8") if ja else Color("ffd8d0")))
-	k.gui_input.connect(func(e):
-		if not aus and e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-			tat.call())
+func _zeilen(text: String, variante: String, w: float) -> int:
+	var l := Label.new()
+	l.theme_type_variation = variante
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.text = text
+	l.size = Vector2(w, 10.0)
+	l.visible = false
+	add_child(l)
+	var n := l.get_line_count()
+	remove_child(l)
+	l.free()
+	return maxi(1, n)
 
-func _seite(pos: Vector2, h: float, kopf: String, posten: Array, splitter: int, ok: bool, eigen: bool, zwei: bool) -> void:
-	var sd := Control.new()
-	sd.position = pos
-	sd.size = Vector2(209.6, h)
-	sd.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(sd)
+func _seite(inh: Control, r: Rect2, kopf: String, liste: Array, splitter: int, posten: Array, ok: bool, eigen: bool, zwei: bool) -> void:
+	inh.add_child(_flaeche("HdSeiteOk" if ok else "HdSeite", r, 3.0 if not ok else 4.0))
 	var wert := _wert(posten, splitter)
-	var liste: Array = []
-	if splitter > 0:
-		liste.append(["splitter", splitter])
-	for p in posten:
-		liste.append([String(p[0]), int(p[1])])
-	sd.draw.connect(func():
-		var r := Rect2(Vector2.ZERO, sd.size)
-		if ok:
-			for i in 3:
-				sd.draw_colored_polygon(Bhl.rundrechteck(r.grow(float(3 - i) * 2.2), 6.0 + i, 4), Color(0.37, 0.82, 0.42, 0.08))
-		var rc := Color("5fd06a") if ok else Color("5a4528")
-		Bhl.rund_mit_rand(sd, r, 4.4, rc, 1.0, func(c, ri, rad): c.draw_colored_polygon(Bhl.rundrechteck(ri, rad, 4), Color(0.1, 0.07, 0.05, 1.0) if false else Color(0.09, 0.07, 0.04, 1.0).lerp(Color(0.16, 0.125, 0.08), 0.0)))
-		Bhl.raute(sd, Vector2(0, 0), 0.0, Color(0, 0, 0, 0)))
-	# Kopf: Titel mittig, darunter Wert
-	var bf := Bhl.titel_f(0.03, Bhl.fs(11))
-	Bhl.text(sd, kopf, Vector2(6.5, 6.5), bf, Bhl.fs(11), Color("ffe7b0"), 196.6, HORIZONTAL_ALIGNMENT_CENTER)
-	var wl := Control.new()
-	wl.position = Vector2(6.5, 23.5)
-	wl.size = Vector2(196.6, 15.0)
-	wl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sd.add_child(wl)
-	wl.draw.connect(func():
-		var s := Bhl.zahl(wert)
-		var w := Bhl.breite_von(s, Bhl.inter(), Bhl.fs(10.5))
-		var gesamt := 10.0 + 3.0 + w
-		var x0 := (wl.size.x - gesamt) * 0.5
-		Bhl.raute(wl, Vector2(x0 + 4.5, 7.8), 10.0, Color("c9a24f"))
-		Bhl.schreibe(wl, s, Vector2(x0 + 13.0, 0.0), Bhl.inter(), Bhl.fs(10.5), Color("c9a24f")))
+	var k := _label("HdKopf", kopf.to_upper(), Vector2(r.position.x + 4.5, r.position.y + 4.5), r.size.x - 9.0, HORIZONTAL_ALIGNMENT_CENTER)
+	inh.add_child(k)
+	var wl := _label("HdWert", Bhl.zahl(wert), Vector2(r.position.x, r.position.y + 13.6), r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	inh.add_child(wl)
+	var ww := wl.get_theme_font("font").get_string_size(wl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x / P
+	var rx := r.position.x + (r.size.x - ww) * 0.5 - 6.0
+	var ra := Control.new()
+	ra.position = Vector2(rx, r.position.y + 18.5) * P - Vector2(0, 0)
+	ra.size = Vector2(14, 14)
+	ra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ra.draw.connect(func(): ra.draw_colored_polygon(PackedVector2Array([Vector2(7, 0), Vector2(14, 7), Vector2(7, 14), Vector2(0, 7)]), Color("c9a24f")))
+	inh.add_child(ra)
+	var fx := r.position.x + 4.5
+	var fy := r.position.y + 31.4
 	if zwei:
+		if liste.is_empty():
+			inh.add_child(_label("HdLeer", Tx.t("nichts"), Vector2(fx + 3.0, fy + 3.0)))
 		for i in liste.size():
-			var li := Control.new()
-			li.position = Vector2(6.5, 42.9 + i * 31.9)
-			li.size = Vector2(196.6, 28.6)
-			li.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			sd.add_child(li)
 			var g: String = liste[i][0]
 			var n: int = liste[i][1]
-			li.draw.connect(func():
-				Bhl.hfach(li, Vector2.ZERO, 28.6, g, 1, 21.3, 10)
-				var t := (Bhl.zahl(n) + " " + Tx.t("Splitter")) if g == "splitter" else ((Bhl.zahl(n) + " × " if n > 1 else "") + Bhl.name_von(g))
-				Bhl.schreibe(li, t, Vector2(35.2, 6.4), Bhl.inter(), Bhl.fs(11), Color("f3e6c4")))
-		if liste.is_empty():
-			Bhl.text(sd, Tx.t("nichts"), Vector2(6.5 + 3.0, 42.9 + 6.0), Bhl.inter(), Bhl.fs(10.5), Color("9c8a66"))
+			var rect := Rect2(fx, fy + i * 21.3, 18.4, 18.4)
+			var b := _fach(g, 1, rect)
+			b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			inh.add_child(b)
+			var t := (Bhl.zahl(n) + " " + Tx.t("Splitter")) if g == "splitter" else ((Bhl.zahl(n) + " × " if n > 1 else "") + Bhl.name_von(g))
+			inh.add_child(_label("HdListe", t, Vector2(fx + 22.0, fy + i * 21.3 + 4.0)))
 		return
-	var fl := Control.new()
-	fl.position = Vector2(6.5, 42.9)
-	fl.size = Vector2(196.6, h - 49.0)
-	fl.mouse_filter = Control.MOUSE_FILTER_PASS
-	sd.add_child(fl)
 	if liste.is_empty():
-		Bhl.text(fl, Tx.t("Tippe im Rucksack auf etwas.") if eigen else Tx.t("Noch nichts."), Vector2(0, 6.0), Bhl.inter(), Bhl.fs(10.5), Color("9c8a66"), 196.6, HORIZONTAL_ALIGNMENT_CENTER)
+		inh.add_child(_label("HdLeer", Tx.t("Tippe im Rucksack auf etwas.") if eigen else Tx.t("Noch nichts."), Vector2(r.position.x, fy + 3.0), r.size.x, HORIZONTAL_ALIGNMENT_CENTER))
+	var spalten := maxi(1, int((r.size.x - 9.0 + LUECKE) / (FACH + LUECKE)))
 	for i in liste.size():
-		var f := Control.new()
-		f.position = Vector2((i % 4) * 48.4, (i / 4) * 48.4)
-		f.size = Vector2(44, 44)
-		f.mouse_filter = Control.MOUSE_FILTER_STOP if eigen else Control.MOUSE_FILTER_IGNORE
-		fl.add_child(f)
 		var g: String = liste[i][0]
 		var n: int = liste[i][1]
-		f.draw.connect(func(): Bhl.hfach(f, Vector2.ZERO, 44.0, g, n, 33.6, Bhl.fs(9.5)))
+		var rect := Rect2(fx + (i % spalten) * (FACH + LUECKE), fy + (i / spalten) * (FACH + LUECKE), FACH, FACH)
+		var b := _fach(g, n, rect)
+		b.tooltip_text = Bhl.name_von(g)
 		if eigen:
-			f.tooltip_text = Bhl.name_von(g)
-			f.gui_input.connect(func(e):
-				if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-					_zuruecknehmen(i, 1))
+			b.pressed.connect(func(): _zuruecknehmen(i, 1))
+		else:
+			b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inh.add_child(b)
+
+## Breite: Stufe 1 neben dem angedockten Rucksack (höchstens 560), Stufe 2 mittig
+func _breite_ermitteln(zwei: bool) -> float:
+	var h := Bhl.hud_von(self)
+	if h == null or not h.has_method("nutzbar"):
+		return BREITE
+	var nb: Rect2 = h.nutzbar()
+	var css := 923.0 / 393.0
+	if zwei:
+		return BREITE
+	var rs_links := nb.end.x - (852.0 - 763.4) * css - 6.0 * css - 177.0 * css
+	var links := nb.position.x + 10.0 * css
+	return clampf((rs_links - 10.0 * css - links) / css, 320.0, BREITE)
+
+func _andocken() -> void:
+	var h := Bhl.hud_von(self)
+	if h == null:
+		return
+	var S := _stand()
+	var zwei := int(S.get("stufe", 1)) == 2
+	var nb: Rect2 = h.nutzbar()
+	var css := 923.0 / 393.0
+	if zwei:
+		position = Vector2(nb.position.x + (nb.size.x - (_breite + RAND * 2.0) * css) * 0.5, nb.position.y + (nb.size.y - (_hoehe + RAND * 2.0) * css) * 0.5)
+		return
+	var rs: Control = load("res://hud/fenster_inventar.gd").new()
+	rs.bank_modus = _rucksack_tipp
+	h.rucksack_beigabe_oeffnen(rs)
+	_ruck = rs
+	var rs_links := nb.end.x - (852.0 - 763.4) * css - 6.0 * css - 177.0 * css
+	position = Vector2(rs_links - 10.0 * css - _breite * css - RAND * css, nb.end.y - _hoehe * css - RAND * css - 7.1 * css + 0.0)
+
+func _rucksack_tipp(i: int, id: String, lang: bool) -> void:
+	if id == "":
+		return
+	var ruck := _rucksack()
+	var n := int(ruck[i][1]) if i < ruck.size() and ruck[i] != null else 1
+	if lang or n > 1:
+		var akt: Array = []
+		for m in [1, 5, 10]:
+			if m < n:
+				var mm: int = m
+				akt.append({"text": "%d" % mm, "sym": "＋", "tat": func(): _anbieten(id, mm)})
+		akt.append({"text": Tx.t("Alle ({1})", [Bhl.zahl(n)]), "sym": "＋", "tat": func(): _anbieten(id, n), "haupt": true})
+		var hd := Bhl.hud_von(self)
+		if hd != null and hd.has_method("fenster_oeffnen"):
+			var p: Vector2 = hd.get_local_mouse_position()
+			hd.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": p.x, "y": p.y, "gruppen": [{"kopf": Tx.t("{1} anbieten", [Bhl.name_von(id)]), "farbe": Bhl.name_farbe(Bhl.seltenheit(id)), "aktionen": akt}]})
+	else:
+		_anbieten(id, 1)
 
 # ── Aktionen ──
 func _anbieten(g: String, n: int) -> void:

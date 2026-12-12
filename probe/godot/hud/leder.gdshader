@@ -18,6 +18,7 @@ uniform float naht_staerke = 0.85;    // Deckkraft der Naht auf Leder (Fenster 1
 uniform float naht_alpha = 0.8;       // nur mit durchscheinendem Grund (Chat: 0.6)
 uniform float fuell_alpha = 1.0;      // < 1: durchscheinender Grund statt Leder (Chat)
 uniform vec3 fuell_farbe = vec3(0.157, 0.094, 0.047);
+uniform bool knopf = false;          // Rundknopf: Kachel 120 px, nur unten innen abgedunkelt (inset 0 -4px 6px rgba(0,0,0,.45)), oben Lichtkante
 uniform vec4 ring_farbe2 = vec4(0.290, 0.184, 0.094, 1.0);
 
 float sd_box(vec2 p, vec2 half, float r) {
@@ -35,9 +36,14 @@ void fragment() {
 	vec3 rand_f = vec3(0.110, 0.071, 0.039);
 	vec3 braun = ring_farbe2.rgb;
 	if (d < 0.0) {
-		vec3 t = texture(leder, p / 150.0).rgb;
+		vec3 t = texture(leder, p / (knopf ? 120.0 : 150.0)).rgb;
 		float v = clamp(p.y / groesse.y, 0.0, 1.0);
-		t = t * mix(0.88, 0.60, v);
+		if (knopf) {
+			float unten = (mitte.y + half.y) - p.y;   // Abstand zum unteren Rand des Knopfes
+			t = t * (1.0 - 0.45 * (1.0 - smoothstep(0.0, 6.0, unten)) - 0.12 * v);
+		} else {
+			t = t * mix(0.88, 0.60, v);
+		}
 		// Lichtkante oben innen
 		t += vec3(1.0, 0.86, 0.63) * 0.20 * (1.0 - smoothstep(0.0, 3.0, -d)) * (1.0 - v);
 		// Kante 1px

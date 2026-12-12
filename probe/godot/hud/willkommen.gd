@@ -1,21 +1,44 @@
 extends Skala
-## Willkommen-Bildschirm nach der Anmeldung – 1:1 nach realtime/client/willkommen.html + start.css (Entwurf 2000×923).
-## Links Neuigkeiten (hud/daten/neuigkeiten.json), rechts Welt wählen, unten „Ins Spiel“. Besitzer: HUD.
-## Ins Spiel: hat das Konto noch keinen Helden (Spielzustand.helden leer) → Figurenerstellung, sonst held_waehlen + beitreten.
-
-const URL_DATENSCHUTZ := "https://riftmere.de/datenschutz.html"
-const URL_IMPRESSUM := "https://riftmere.de/impressum.html"
+## Willkommen-Bildschirm nach der Anmeldung – 1:1 nach realtime/client/willkommen.html + start.css im Theme-Look (Varianten „Wk…“, Teile aus dem Original gebacken).
+## Maße in CSS-Punkten des Handys (852×393) bei Tafel-Zoom 0,467 (Original: start-passen.js). Links Neuigkeiten (hud/daten/neuigkeiten.json),
+## rechts Welt wählen, unten „Ins Spiel“. Keine Fußzeile und kein Mac/Windows-Link (gibt es in der App nicht).
+## Ins Spiel: hat das Konto noch keinen Helden (Spielzustand.helden leer) → Figurenerstellung, sonst held_waehlen + beitreten. Besitzer: HUD.
+const P := 3.0
+const ZB := 0.467
+const TAFEL_B := 382.0
+const TAFEL_H := 298.1
+const PAD := 50.0
 var _inhalt: Control
 var _menue: Control
 var _geplant := false
+## Weltenwahl: Liste vom Spielserver (POST /konto/welten, prüft Token und rpg_admins – Admins sehen zusätzlich „Riftmere Admin“), Wahl bleibt gespeichert.
+## Die Wahl steht in Netz.get_meta("welt_id", "beta"); beim Beitreten muss Netz sie als Welt mitschicken (offen: Darsteller-Sitzung).
+static var _welten_liste: Array = [{"id": "beta", "name": "Riftmere 1"}]
+static var _welt_wahl := "beta"
+var _http: HTTPRequest
+var _uhr: Timer
 
 func _ready() -> void:
 	entwurf_hoehe = 923.0
 	super._ready()
+	theme = Riftmere.theme()
 	neu_angeordnet.connect(_neu)
 	Spielzustand.konto_geaendert.connect(_neu)
 	Einstellungen.geaendert.connect(func(n): if n == "sprache": _neu())
+	var cf := ConfigFile.new()
+	if cf.load("user://hud_einstellungen.cfg") == OK:
+		_welt_wahl = String(cf.get_value("start", "welt", _welt_wahl))
+	Netz.set_meta("welt_id", _welt_wahl)
+	_http = HTTPRequest.new()
+	_http.timeout = 6.0
+	add_child(_http)
+	_uhr = Timer.new()
+	_uhr.wait_time = 30.0
+	_uhr.autostart = true
+	_uhr.timeout.connect(_welten_laden)
+	add_child(_uhr)
 	_neu()
+	_welten_laden()
 
 func _neu() -> void:
 	if _geplant:
@@ -26,114 +49,100 @@ func _neu() -> void:
 func _name_text() -> String:
 	var k = Spielzustand.konto
 	if k is Dictionary:
-		return String(k.get("name", k.get("email", "")).split("@")[0]) if String(k.get("name", k.get("email", ""))) != "" else Tx.t("Wanderer")
+		var n := String(k.get("name", k.get("email", "")))
+		return n.split("@")[0] if n != "" else Tx.t("Wanderer")
 	return Tx.t("Wanderer")
+
+func _txt(variante: String, text: String, r: Rect2, ausr := HORIZONTAL_ALIGNMENT_LEFT, mitte := false, umbruch := false) -> Label:
+	var l := Label.new()
+	l.theme_type_variation = variante
+	if umbruch:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART    # vor Text und Größe setzen, sonst klemmt die Mindestbreite
+	l.text = text
+	l.position = r.position * P
+	l.size = r.size * P
+	l.horizontal_alignment = ausr
+	if mitte:
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+func _tw(variante: String, s: String) -> float:
+	var f: Font = theme.get_font("font", variante)
+	return f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, theme.get_font_size("font_size", variante)).x / P
+
+## Höhe eines umbrochenen Labels in Punkten (Zeilen × (Schrifthöhe + Zeilenabstand)) – so umbricht Godot wirklich, nicht das Probemaß
+func _hoehe_label(l: Label) -> float:
+	var n := maxi(1, l.get_line_count())
+	var f: Font = theme.get_font("font", l.theme_type_variation)
+	var fs := theme.get_font_size("font_size", l.theme_type_variation)
+	return n * (f.get_height(fs) + theme.get_constant("line_spacing", l.theme_type_variation)) / P
 
 func _bauen() -> void:
 	_geplant = false
 	for k in get_children():
+		if k == _http or k == _uhr:
+			continue
 		remove_child(k)
 		k.queue_free()
-	SStil.hintergrund(self, "res://hud/bilder/start_hintergrund.webp")
-	var cx := size.x * 0.5
-	var x0 := cx - 1000.0   # Entwurfsmitte
-	_inhalt = Control.new()
-	_inhalt.position = Vector2(x0, 0)
-	_inhalt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_inhalt)
-	var c := _inhalt
-	# Tafel, Ranken, Emblem
-	SStil.panel(c, Rect2(512, 272, 976, 599), SStil.tafel())
-	for r in [[504, 266, false, false], [1410, 266, true, false], [504, 799, false, true], [1410, 799, true, true]]:
-		var t := TextureRect.new()
-		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
-		t.texture = load("res://hud/bilder/start_ranken.webp")
-		t.flip_h = r[2]
-		t.flip_v = r[3]
-		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		c.add_child(t)
-		t.size = Vector2(86, 78)
-		t.position = Vector2(r[0], r[1])
-	# Kopf
-	SStil.panel(c, Rect2(582, 327, 836, 58), SStil.kopfleiste())
-	SStil.icon(c, "person", Vector2(598, 341), 30)
-	var gruss := RichTextLabel.new()
-	gruss.bbcode_enabled = true
-	gruss.fit_content = true
-	gruss.scroll_active = false
-	gruss.position = Vector2(631, 341)
-	gruss.size = Vector2(600, 36)
-	gruss.add_theme_font_override("normal_font", SStil.titel())
-	gruss.add_theme_font_override("bold_font", SStil.titel())
-	gruss.add_theme_font_size_override("normal_font_size", 23)
-	gruss.add_theme_font_size_override("bold_font_size", 23)
-	gruss.add_theme_color_override("default_color", SStil.PERGAMENT)
-	gruss.text = "%s [color=#f3d895][b]%s[/b][/color]!" % [Tx.t("Willkommen,"), _name_text().replace("[", "[lb]")]
-	gruss.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c.add_child(gruss)
+	_menue = null
+	var k := entwurf_hoehe / 393.0
+	var wpt := size.x / k
+	var o := sicher.position / k
+	var u := sicher.size / k
+	var frei := 393.0 - 32.0 - RTafel.LOGO_H - 46.0 - o.y - u.y
+	var zv := minf(1.25, minf(frei / (TAFEL_H / ZB), 0.96 * (wpt - o.x - u.x) / (TAFEL_B / ZB)))
+	var zf := zv / ZB
+	RTafel.start_grund(self, k, wpt, o)
+	var c := Control.new()
+	c.scale = Vector2(Riftmere.PX * zf, Riftmere.PX * zf)
+	c.position = Vector2(o.x + (wpt - o.x - u.x - TAFEL_B * zf) * 0.5, o.y + 16.0 + RTafel.LOGO_H + 40.0 * zv) * k
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(c)
+	_inhalt = c
+	var rahmen := Panel.new()
+	rahmen.theme_type_variation = "WkRahmen"
+	rahmen.position = Vector2(-PAD, -PAD) * P
+	rahmen.size = Vector2(TAFEL_B + 2.0 * PAD, TAFEL_H + 2.0 * PAD) * P
+	rahmen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.add_child(rahmen)
+	# Kopf: Gruß und drei runde Knöpfe
+	c.add_child(RTafel.panel("WkKopf", Rect2(28.8, 27.1, 324.4, 32.8), 6.0))
+	SStil.icon(c, "person", Vector2(36.3, 36.5) * P, 42)
+	var gruss := Tx.t("Willkommen, ")
+	c.add_child(_txt("WkGruss", gruss, Rect2(55.9, 27.1, 200.0, 32.8), HORIZONTAL_ALIGNMENT_LEFT, true))
+	var gw := _tw("WkGruss", gruss)
+	var nm := _name_text()
+	c.add_child(_txt("WkGrussName", nm, Rect2(55.9 + gw, 27.1, 200.0, 32.8), HORIZONTAL_ALIGNMENT_LEFT, true))
+	c.add_child(_txt("WkGruss", "!", Rect2(55.9 + gw + _tw("WkGrussName", nm), 27.1, 20.0, 32.8), HORIZONTAL_ALIGNMENT_LEFT, true))
 	var sym := [["post", Tx.t("Nachrichten"), _post], ["zahnrad", Tx.t("Einstellungen"), _einstellungen], ["abmelden", Tx.t("Abmelden"), func(): Konto.abmelden()]]
-	var bx := 1270.0
-	for s in sym:
-		var b := Button.new()
-		b.position = Vector2(bx, 336)
-		b.size = Vector2(40, 40)
-		b.focus_mode = Control.FOCUS_NONE
-		b.tooltip_text = s[1]
-		for k in ["normal", "hover", "pressed", "focus"]:
-			b.add_theme_stylebox_override(k, SStil.rund_box())
-		b.pressed.connect(s[2])
+	for i in 3:
+		var b := RTafel.knopf("WkRund", Rect2(271.9 + i * 26.15, 32.8, 21.5, 21.5), 6.0)
+		b.tooltip_text = sym[i][1]
+		b.pressed.connect(sym[i][2])
 		c.add_child(b)
-		var ic := SStil.icon(b, s[0], Vector2(10, 10), 20)
-		ic.set_meta("b", true)
-		bx += 49.0
+		SStil.icon(b, sym[i][0], Vector2(6.0 + 5.6, 6.0 + 5.6) * P, 31)
 	# Spalten
-	_kasten(c, Rect2(551, 401, 560, 323), "neuigkeiten", Tx.t("Neuigkeiten"))
-	_kasten(c, Rect2(1128, 401, 320, 323), "welt", Tx.t("Welt wählen"))
+	_kasten(c, Rect2(12.9, 68.3, 221.3, 153.2), "neuigkeiten", Tx.t("Neuigkeiten"), 206.2)
+	_kasten(c, Rect2(242.6, 68.3, 126.5, 153.2), "welt", Tx.t("Welt wählen"), 111.4)
 	_neuigkeiten(c)
 	_welten(c)
 	# Ins Spiel
-	var ins := SStil.knopf(c, Rect2(808, 740, 384, 66), "", 26)
-	ins.text = Tx.t("Ins Spiel")
-	var tb := SStil.titel().get_string_size(ins.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
-	SStil.icon(c, "insspiel", Vector2(1000.0 - tb * 0.5 - 38.0, 757), 26, SStil.GOLD_HELL)
-	ins.add_theme_constant_override("outline_size", 0)
-	ins.text = "      " + ins.text if false else ins.text
+	var ins := RTafel.knopf("WkHaupt", Rect2(88.3, 231.7, 205.5, 32.7), 16.0)
 	ins.pressed.connect(_ins_spiel)
-	# Fußzeile
-	var fz := HBoxContainer.new()
-	fz.position = Vector2(850, 868)
-	fz.add_theme_constant_override("separation", 6)
-	for l in [[Tx.t("Impressum"), URL_IMPRESSUM], [Tx.t("Datenschutz"), URL_DATENSCHUTZ]]:
-		var lb := LinkButton.new()
-		lb.text = l[0]
-		lb.add_theme_font_override("font", SStil.schrift())
-		lb.add_theme_font_size_override("font_size", 16)
-		lb.add_theme_color_override("font_color", Color(0.72, 0.67, 0.56))
-		lb.pressed.connect(func(): OS.shell_open(l[1]))
-		fz.add_child(lb)
-	c.add_child(fz)
-	fz.position.x = 1000.0 - 90.0
-	# Sprache oben rechts (DE | EN)
-	SStil.sprachwahl(self, Vector2(size.x - 100, 11))
-	# Emblem zuletzt (liegt über der Tafel)
-	var em := TextureRect.new()
-	em.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	em.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
-	em.texture = load("res://hud/bilder/start_emblem.webp")
-	em.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c.add_child(em)
-	em.size = Vector2(92, 96)
-	em.position = Vector2(954, 232)
+	c.add_child(ins)
+	SStil.icon(c, "insspiel", Vector2(151.3, 242.0) * P, 36, Color("f3d895"))
+	c.add_child(_txt("WkHauptText", Tx.t("Ins Spiel"), Rect2(169.0, 231.7, 100.0, 32.7), HORIZONTAL_ALIGNMENT_LEFT, true))
+	_sprachwahl(wpt, o, u)
 
-func _kasten(c: Control, r: Rect2, icon: String, titel: String) -> void:
-	SStil.panel(c, r, SStil.kasten())
-	SStil.icon(c, icon, r.position + Vector2(14, 14), 24)
-	SStil.text(c, titel, r.position + Vector2(48, 14), SStil.titel(), 17, SStil.PERGAMENT)
+func _kasten(c: Control, r: Rect2, icon: String, titel: String, breite: float) -> void:
+	c.add_child(RTafel.panel("WkKasten", r, 6.0))
+	SStil.icon(c, icon, (r.position + Vector2(7.6, 8.0)) * P, 34)
+	c.add_child(_txt("WkH2", titel, Rect2(r.position + Vector2(23.4, 7.5), Vector2(breite - 16.0, 13.0)), HORIZONTAL_ALIGNMENT_LEFT, true))
 	var l := ColorRect.new()
-	l.color = Color(0.85, 0.7, 0.37, 0.3)
-	l.position = r.position + Vector2(14, 44)
-	l.size = Vector2(r.size.x - 28, 1)
+	l.color = Color(217.0 / 255.0, 178.0 / 255.0, 95.0 / 255.0, 0.3)
+	l.position = (r.position + Vector2(7.6, 25.2)) * P
+	l.size = Vector2(breite, 0.47) * P
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.add_child(l)
 
@@ -144,60 +153,70 @@ func _neuigkeiten(c: Control) -> void:
 	var d = JSON.parse_string(f.get_as_text())
 	if not (d is Dictionary):
 		return
+	var sc := ScrollContainer.new()          # Liste scrollt per Ziehen (Original: .liste mit overflow-y:auto)
+	sc.position = Vector2(12.9 + 7.6, 68.3 + 29.8) * P
+	sc.size = Vector2(206.2, 116.8) * P
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	c.add_child(sc)
 	var klip := Control.new()
-	klip.position = Vector2(565, 453)
-	klip.size = Vector2(530, 262)
-	klip.clip_contents = true
 	klip.mouse_filter = Control.MOUSE_FILTER_PASS
-	c.add_child(klip)
-	var y := 2.0
+	sc.add_child(klip)
+	var y := 0.0
 	var erster := true
-	var en := Einstellungen.sprache == "en"
 	for n in d.get("neuigkeiten", []):
-		var h := 100.0 if erster else 82.0
-		var tx := 124.0 if not erster else 130.0
 		var item := Control.new()
-		item.position = Vector2(0, y)
-		item.size = Vector2(530, h)
+		item.position = Vector2(0, y) * P
+		item.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		klip.add_child(item)
+		var bx := 5.6 if erster else 0.0
+		var by := 5.7 if erster else 4.6
+		var tx := bx + 64.5 if erster else 64.4
+		var tbr := 103.4 if erster else 110.8
+		var tt := String(n.get("titel", ""))
+		var th := 0.0
 		if erster:
-			SStil.panel(item, Rect2(0, 0, 530, 122), SStil.box([
-				{"inset": 0, "radius": 9, "fill": SStil.GOLD},
-				{"inset": 1, "radius": 8, "fill": [Color(0.17, 0.14, 0.09), Color(0.09, 0.075, 0.05)]}], 40, 12, "neuester"))
-			h = 122.0
-		var bx := 11.0 if erster else 0.0
-		var by := 10.0 if erster else 6.0
+			item.add_child(RTafel.panel("WkNeu", Rect2(0, 0, 203.4, 107.8), 12.0))
+			tt = "     " + tt
+		var auf_t := String(n.get("aufhaenger", ""))
+		var tyy := by + 0.9 if not erster else 6.6
 		var bild := TextureRect.new()
 		bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		bild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		bild.texture = load("res://hud/bilder/start_%s.webp" % String(n.get("bild", "kristall")))
+		bild.position = Vector2(bx, by) * P
+		bild.size = Vector2(57.9, 38.3) * P
+		bild.clip_contents = true
 		item.add_child(bild)
-		bild.size = Vector2(106, 70)
-		bild.position = Vector2(bx, by)
-		var tt := String(n.get("titel", ""))
-		var tbr := 345.0
-		var tp := ("\u2003\u2003 " if erster else "") + tt
-		var th: float = SStil.titel().get_multiline_string_size(tp, HORIZONTAL_ALIGNMENT_LEFT, tbr, 16).y
-		SStil.text(item, tp, Vector2(bx + 118, by - 3), SStil.titel(), 16, SStil.GOLD_HELL, tbr)
+		item.add_child(RTafel.panel("WkBild", Rect2(bx, by, 57.9, 38.3), 0.0))
+		var tl := _txt("WkH3", tt, Rect2(tx, tyy, tbr, 60.0), HORIZONTAL_ALIGNMENT_LEFT, false, true)
+		item.add_child(tl)
+		th = _hoehe_label(tl)
+		tl.size.y = th * P
 		if erster:
-			SStil.panel(item, Rect2(bx + 118, by + 1, 30, 13), SStil.box([{"inset": 0, "radius": 3, "fill": [Color("ffe7a8"), Color("d9ad55")]}], 16, 3, "neu"))
-			SStil.text(item, "NEU", Vector2(bx + 122, by - 1), SStil.klein(), 9, Color("1a1208"))
-		var auf_t := String(n.get("aufhaenger", ""))
-		var ah: float = SStil.schrift().get_multiline_string_size(auf_t, HORIZONTAL_ALIGNMENT_LEFT, tbr, 15).y
-		SStil.text(item, auf_t, Vector2(bx + 118, by + th), SStil.schrift(), 15, SStil.TEXT, tbr)
-		SStil.text(item, Tx.t("Weiterlesen ›"), Vector2(bx + 118, by + th + ah + 1), SStil.klein(), 11, SStil.GOLD)
-		SStil.text(item, _datum(String(n.get("datum", ""))), Vector2(446, by), SStil.schrift(), 13, SStil.LEISE, 70, HORIZONTAL_ALIGNMENT_RIGHT)
-		var hoch := maxf(h, by + th + ah + 22.0)
-		if erster:
-			hoch = 122.0
-		y += hoch + 8.0
+			var bt := "NEU"
+			var bw := _tw("WkBadgeText", bt) + 3.0 + 6.5
+			item.add_child(RTafel.panel("WkBadge", Rect2(tx, tyy + 1.8, bw, 6.0), 0.0))
+			item.add_child(_txt("WkBadgeText", bt, Rect2(tx + 3.8, tyy + 1.8, bw, 6.0), HORIZONTAL_ALIGNMENT_LEFT, true))
+		var py := tyy + th + 1.9
+		var pl := _txt("WkP", auf_t, Rect2(tx, py, tbr, 60.0), HORIZONTAL_ALIGNMENT_LEFT, false, true)
+		item.add_child(pl)
+		var ah := _hoehe_label(pl)
+		pl.size.y = ah * P
+		item.add_child(_txt("WkMehr", Tx.t("Weiterlesen ›"), Rect2(tx, py + ah + 1.9, 60.0, 7.0)))
+		var zw := _tw("WkZeit", _datum(String(n.get("datum", ""))))
+		item.add_child(_txt("WkZeit", _datum(String(n.get("datum", ""))), Rect2((197.7 if erster else 203.4 - 5.0) - zw, by if erster else by - 0.0, zw + 2.0, 9.9)))
+		var hoch := 107.8 if erster else (py + ah + 1.9 + 7.0 + 6.6 - 0.0)
+		y += hoch + (2.8 if erster else 0.0)
 		if not erster:
 			var l := ColorRect.new()
-			l.color = Color(0.85, 0.7, 0.37, 0.18)
-			l.position = Vector2(0, y - 5)
-			l.size = Vector2(520, 1)
+			l.color = Color(217.0 / 255.0, 178.0 / 255.0, 95.0 / 255.0, 0.18)
+			l.position = Vector2(0, y - 0.5) * P
+			l.size = Vector2(203.4, 0.47) * P
+			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			klip.add_child(l)
 		erster = false
+	klip.custom_minimum_size = Vector2(203.4 * P, maxf(116.8, y + 4.0) * P)
 
 func _datum(iso: String) -> String:
 	var t := iso.split("-")
@@ -208,24 +227,98 @@ func _datum(iso: String) -> String:
 	var m := int(t[1])
 	return ("%d %s" % [int(t[2]), mon_en[m]]) if Einstellungen.sprache == "en" else ("%d. %s" % [int(t[2]), mon_de[m]])
 
+func _welten_laden() -> void:
+	if _http == null or not is_instance_valid(_http) or _http.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
+		return
+	var tok: String = await Konto.token()
+	if tok == "" or not is_inside_tree():
+		return
+	var url := Netz.server_url.replace("wss://", "https://").replace("ws://", "http://").trim_suffix("/") + "/konto/welten"
+	if _http.request(url, ["content-type: application/json", "authorization: Bearer " + tok], HTTPClient.METHOD_POST, "{}") != OK:
+		return
+	var res: Array = await _http.request_completed
+	if res[0] != HTTPRequest.RESULT_SUCCESS or int(res[1]) != 200:
+		return
+	var a = JSON.parse_string((res[3] as PackedByteArray).get_string_from_utf8())
+	if a is Dictionary and a.get("welten") is Array and (a["welten"] as Array).size() > 0:
+		_welten_liste = a["welten"]
+		var ok := false
+		for w in _welten_liste:
+			if String(w.get("id", "")) == _welt_wahl:
+				ok = true
+		if not ok:
+			_welt_waehlen("beta")   # kein Recht (mehr) auf die Admin-Welt: zurück auf Riftmere 1
+		_neu()
+
+func _welt_waehlen(id: String) -> void:
+	_welt_wahl = id
+	Netz.set_meta("welt_id", id)
+	var cf := ConfigFile.new()
+	cf.load("user://hud_einstellungen.cfg")
+	cf.set_value("start", "welt", id)
+	cf.save("user://hud_einstellungen.cfg")
+
 func _welten(c: Control) -> void:
-	var r := Rect2(1141, 454, 294, 43)
-	SStil.panel(c, r, SStil.box([
-		{"inset": 0, "radius": 10, "fill": SStil.GOLD},
-		{"inset": 1, "radius": 9, "fill": [Color(0.27, 0.18, 0.47), Color(0.12, 0.08, 0.2)]}], 40, 12, "welt_an"))
-	var p := Panel.new()
-	p.position = Vector2(1155, 470)
-	p.size = Vector2(12, 12)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = SStil.GOLD
-	sb.border_color = SStil.GOLD
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(6)
-	p.add_theme_stylebox_override("panel", sb)
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c.add_child(p)
-	SStil.text(c, "Riftmere 1", Vector2(1173, 465), SStil.titel(), 17, SStil.GOLD)
-	SStil.text(c, Tx.t("Alle Welten teilen dein Konto: Held, Inventar, Bank und Quests nimmst du überallhin mit."), Vector2(1143, 507), SStil.schrift(), 12, SStil.LEISE, 292)
+	var o := Vector2(242.6, 68.3)
+	var y := 29.8
+	for w in _welten_liste:
+		var id := String(w.get("id", ""))
+		var an := id == _welt_wahl
+		c.add_child(RTafel.panel("WkWelt" if an else "WkWeltAus", Rect2(o + Vector2(7.5, y), Vector2(111.4, 25.2)), 12.0 if an else 0.0))
+		c.add_child(RTafel.panel("WkPunkt" if an else "WkPunktHohl", Rect2(o + Vector2(7.5 + 7.6, y + 9.8), Vector2(5.6, 5.6)), 0.0))
+		var onl := ""
+		if w.get("online") is float or w.get("online") is int:
+			onl = Tx.t("{1} online", [int(w["online"])])
+		var nb := 111.4 - 17.8 - 5.0 - (_tw("WkOnline", onl) + 2.0 if onl != "" else 0.0)
+		var nl := _txt("WkWeltName", String(w.get("name", id)), Rect2(o + Vector2(7.5 + 17.8, y + 6.6), Vector2(nb, 12.0)))
+		nl.clip_text = true
+		nl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		c.add_child(nl)
+		if onl != "":
+			c.add_child(_txt("WkOnline", onl, Rect2(o + Vector2(7.5, y + 6.4), Vector2(111.4 - 7.6, 12.0)), HORIZONTAL_ALIGNMENT_RIGHT))
+		var b := Button.new()
+		b.flat = true
+		b.focus_mode = Control.FOCUS_NONE
+		b.position = (o + Vector2(7.5, y)) * P
+		b.size = Vector2(111.4, 25.2) * P
+		b.pressed.connect(func():
+			_welt_waehlen(id)
+			_neu())
+		c.add_child(b)
+		y += 25.2 + 3.7
+	var info := _txt("WkWeltInfo", Tx.t("Alle Welten teilen dein Konto: Held, Inventar, Bank und Quests nimmst du überallhin mit."), Rect2(o + Vector2(8.4, y + 1.0), Vector2(109.5, 26.4)), HORIZONTAL_ALIGNMENT_LEFT, false, true)
+	c.add_child(info)
+
+## Sprachwahl DE | EN oben rechts (feste CSS-Punkte, nicht gezoomt)
+func _sprachwahl(wpt: float, o: Vector2, u: Vector2) -> void:
+	var k := entwurf_hoehe / 393.0
+	var w := Control.new()
+	w.scale = Vector2(Riftmere.PX, Riftmere.PX)
+	w.position = Vector2(wpt - u.x - 12.0 - 84.4, o.y + 10.0) * k
+	w.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(w)
+	var r := Panel.new()
+	r.theme_type_variation = "LgSpracheRahmen"
+	r.size = Vector2(84.4, 36.0) * P
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	w.add_child(r)
+	var trenn := ColorRect.new()
+	trenn.color = Color("4d3f2c")
+	trenn.position = Vector2(41.0, 1.0) * P
+	trenn.size = Vector2(1.0, 34.0) * P
+	trenn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	w.add_child(trenn)
+	for i in 2:
+		var code: String = ["de", "en"][i]
+		var an: bool = Einstellungen.sprache == code
+		var b := Button.new()
+		b.theme_type_variation = "LgSprache" + ("L" if i == 0 else "R") + ("An" if an else "")
+		b.text = code.to_upper()
+		b.focus_mode = Control.FOCUS_NONE
+		b.position = Vector2(1.0 if i == 0 else 42.0, 1.0) * P
+		b.size = Vector2(40.0 if i == 0 else 41.4, 34.0) * P
+		b.pressed.connect(func(): Einstellungen.sprache = code)
+		w.add_child(b)
 
 func _post() -> void:
 	_popup(Tx.t("Nachrichten"), Tx.t("Keine neuen Nachrichten."), false)
@@ -233,6 +326,7 @@ func _post() -> void:
 func _einstellungen() -> void:
 	_popup(Tx.t("Einstellungen"), "", true)
 
+## Menü rechts unter dem Kopf (willkommen.html .menue: Nachrichten bzw. Einstellungen mit „Konto löschen …“)
 func _popup(titel: String, text: String, konto: bool) -> void:
 	if _menue and is_instance_valid(_menue):
 		_menue.queue_free()
@@ -240,62 +334,47 @@ func _popup(titel: String, text: String, konto: bool) -> void:
 		return
 	var m := Control.new()
 	_menue = m
-	m.position = Vector2(1000 + (size.x * 0.5 - 1000.0), 0)
 	_inhalt.add_child(m)
-	m.position = Vector2.ZERO
-	var r := Rect2(1146, 392, 300, 230 if konto else 110)
-	SStil.panel(m, r, SStil.box([
-		{"inset": 0, "radius": 10, "fill": SStil.GOLD},
-		{"inset": 1, "radius": 9, "fill": Color("15120f")}], 40, 12, "menue"))
-	SStil.text(m, titel, r.position + Vector2(16, 12), SStil.titel(), 16, SStil.GOLD)
+	var w := 140.1
+	var r := Rect2(TAFEL_B - 11.2 - w, 55.1, w, 100.0 if konto else 50.0)
+	var pn := RTafel.panel("WkMenue", r, 0.0)
+	m.add_child(pn)
+	m.add_child(RTafel.label("WkMenueTitel", titel, r.position + Vector2(7.5, 6.0)))
 	if not konto:
-		SStil.text(m, text, r.position + Vector2(16, 44), SStil.schrift(), 15, SStil.LEISE, 268)
+		var tl := _txt("WkMenueText", text, Rect2(r.position + Vector2(7.5, 20.0), Vector2(w - 15.0, 25.0)), HORIZONTAL_ALIGNMENT_LEFT, false, true)
+		m.add_child(tl)
 		return
 	var del := Button.new()
+	del.theme_type_variation = "WkLoeschen"
 	del.text = Tx.t("Konto löschen …")
-	del.position = r.position + Vector2(16, 48)
-	del.size = Vector2(160, 36)
+	del.position = (r.position + Vector2(7.5, 22.0)) * P
+	del.size = Vector2(75.0, 16.0) * P
 	del.focus_mode = Control.FOCUS_NONE
-	del.add_theme_font_override("font", SStil.schrift())
-	del.add_theme_font_size_override("font_size", 15)
-	del.add_theme_color_override("font_color", Color("e58a7e"))
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0, 0, 0, 0)
-	sb.border_color = Color("a0463c")
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(6)
-	for k in ["normal", "hover", "pressed", "focus"]:
-		del.add_theme_stylebox_override(k, sb)
 	m.add_child(del)
 	var form := Control.new()
 	form.visible = false
 	m.add_child(form)
-	var info := SStil.text(form, Tx.t("Konto endgültig löschen? Held, Inventar, Bank, Fortschritt, Freunde – alles wird sofort gelöscht. Das lässt sich nicht rückgängig machen."), r.position + Vector2(16, 92), SStil.schrift(), 14, SStil.LEISE, 268)
+	var info := _txt("WkMenueFehler", Tx.t("Konto endgültig löschen? Held, Inventar, Bank, Fortschritt, Freunde – alles wird sofort gelöscht. Das lässt sich nicht rückgängig machen."), Rect2(r.position + Vector2(7.5, 22.0), Vector2(w - 15.0, 44.0)), HORIZONTAL_ALIGNMENT_LEFT, false, true)
+	form.add_child(info)
 	var pw := LineEdit.new()
+	pw.theme_type_variation = "WkEingabe"
 	pw.secret = true
 	pw.placeholder_text = Tx.t("Passwort zur Bestätigung")
-	pw.position = r.position + Vector2(16, 170)
-	pw.size = Vector2(268, 32)
-	pw.add_theme_font_override("font", SStil.schrift())
-	pw.add_theme_font_size_override("font_size", 16)
+	pw.position = (r.position + Vector2(7.5, 68.0)) * P
+	pw.size = Vector2(w - 15.0, 15.0) * P
 	form.add_child(pw)
 	var jetzt := Button.new()
+	jetzt.theme_type_variation = "WkLoeschenJetzt"
 	jetzt.text = Tx.t("Endgültig löschen")
-	jetzt.position = r.position + Vector2(16, 208)
-	jetzt.size = Vector2(268, 34)
+	jetzt.position = (r.position + Vector2(7.5, 86.0)) * P
+	jetzt.size = Vector2(w - 15.0, 16.0) * P
 	jetzt.focus_mode = Control.FOCUS_NONE
-	var sb2 := sb.duplicate()
-	sb2.bg_color = Color("8a2c22")
-	sb2.border_color = Color("c25a4c")
-	for k in ["normal", "hover", "pressed", "focus"]:
-		jetzt.add_theme_stylebox_override(k, sb2)
-	jetzt.add_theme_font_override("font", SStil.schrift())
-	jetzt.add_theme_font_size_override("font_size", 15)
 	jetzt.pressed.connect(func(): Netz.konto_loeschen(pw.text))
 	form.add_child(jetzt)
-	del.pressed.connect(func(): form.visible = true; del.visible = false)
-	# Panel höher, wenn das Formular offen ist
-	del.pressed.connect(func(): (m.get_child(0) as Panel).size.y = 258)
+	del.pressed.connect(func():
+		form.visible = true
+		del.visible = false
+		pn.size.y = 112.0 * P)
 
 func _ins_spiel() -> void:
 	var h = Spielzustand.get("helden")

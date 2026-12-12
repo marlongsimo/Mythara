@@ -5,7 +5,7 @@ extends Control
 ## Spielzustand.tat_gezeigt(text) (falls vorhanden) löst es ebenfalls aus. Besitzer: HUD.
 const ANZEIGE_S := 2.2
 const MASS := 1.5
-var _pille: PanelContainer
+var _pille: Panel
 var _label: Label
 var _lv: Label
 var _tween: Tween
@@ -61,12 +61,17 @@ func zeigen(text: String, lv_text := "", lv_farbe := Color.WHITE, roh := false) 
 	_lv.visible = lv_text != ""
 	_lv.text = " " + lv_text
 	_lv.add_theme_color_override("font_color", lv_farbe)
-	_pille.reset_size()
+	var fnt: Font = _label.get_theme_font("font")
+	var bl := fnt.get_string_size(_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 45).x
+	var bv := fnt.get_string_size(_lv.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 45).x if _lv.visible else 0.0
+	_label.position = Vector2(42, 12)
+	_lv.position = Vector2(42 + bl, 12)
+	_pille.size = Vector2(bl + bv + 84.0, 90.0)     # Innenabstand 14 CSS-Punkte (42), Höhe 30 CSS-Punkte
 	var hud := get_parent() as Skala
 	var nb: Rect2 = hud.nutzbar() if hud else Rect2(Vector2.ZERO, size)
-	var breite := _pille.get_combined_minimum_size().x * MASS
+	var breite := _pille.size.x * Riftmere.PX
 	var x := nb.position.x + (nb.size.x - breite) * 0.5
-	x = maxf(x, nb.position.x + 596.0 * 1.5 + 16.0)   # nie hinter dem Chat
+	x = maxf(x, nb.position.x + 416.0 * 1.654 + 16.0)   # nie hinter dem Chat
 	x = minf(x, nb.end.x - breite - 8.0)
 	var y := nb.position.y + 10.0
 	_pille.position = Vector2(x, y - 6.0)
@@ -80,30 +85,17 @@ func zeigen(text: String, lv_text := "", lv_farbe := Color.WHITE, roh := false) 
 	_tween.tween_property(_pille, "modulate:a", 0.0, 0.25)
 
 func _bauen() -> void:
-	_pille = PanelContainer.new()
+	# Pille im Theme (TatPille/TatText, Original #ez-tat: Rand 1, Innenabstand 4/14, Radius 14 CSS-Punkte); Maße in Bildpunkten (3 × CSS)
+	_pille = Panel.new()
+	_pille.theme = Riftmere.theme()
+	_pille.theme_type_variation = "TatPille"
 	_pille.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_pille.scale = Vector2(MASS, MASS)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(20.0 / 255.0, 14.0 / 255.0, 8.0 / 255.0, 0.72)
-	sb.border_color = Color(1.0, 216.0 / 255.0, 106.0 / 255.0, 0.45)
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(14)
-	sb.content_margin_left = 14
-	sb.content_margin_right = 14
-	sb.content_margin_top = 4
-	sb.content_margin_bottom = 4
-	_pille.add_theme_stylebox_override("panel", sb)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 0)
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pille.scale = Vector2(Riftmere.PX, Riftmere.PX)
 	_label = Label.new()
+	_label.theme_type_variation = "TatText"
+	_label.position = Vector2(42, 12)
 	_lv = Label.new()
-	for l in [_label, _lv]:
-		l.add_theme_font_override("font", GhBau.cinzel_fett())
-		l.add_theme_font_size_override("font_size", 15)
-		l.add_theme_color_override("font_shadow_color", Color.BLACK)
-		l.add_theme_constant_override("shadow_offset_y", 1)
-		h.add_child(l)
-	_label.add_theme_color_override("font_color", Color("ffe08a"))
-	_pille.add_child(h)
+	_lv.theme_type_variation = "TatText"
+	_pille.add_child(_label)
+	_pille.add_child(_lv)
 	add_child(_pille)

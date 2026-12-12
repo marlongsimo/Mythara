@@ -12,6 +12,12 @@ func _ready() -> void:
 	for i in 4:
 		await get_tree().process_frame
 	var T = load("res://hud/test/bhl_testdaten.gd")
+	var pl: Array = []
+	var rk: Array = T.rucksack()
+	for i in rk.size():
+		if rk[i] != null:
+			pl.append({"platz": i, "id": rk[i][0], "anzahl": rk[i][1]})
+	Spielzustand.inventar["plaetze"] = pl   # Rucksack-Fenster neben Bank/Laden zeigt dieselben Testdaten
 	match szene:
 		"bank": hud.fenster_oeffnen("bank", "bank", T.bank())
 		"laden": hud.fenster_oeffnen("laden", "laden", T.laden())

@@ -15,6 +15,7 @@ var _z := 2   # feste Zoomstufe (Live: nicht zoombar)
 var _label: Label
 var _angezeigt := Vector2.ZERO
 var _hat := false
+var _wk: Node
 var rot := 0.0   ## Drehung der Karte: oben = Blickrichtung der Kamera (wie im Live-Spiel, karteDrehen)
 
 func _ready() -> void:
@@ -28,6 +29,10 @@ func _ready() -> void:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://hud/minikarte.gdshader")
 	material = m
+	# Wie das Original (motor.ts karteZeichnen): die Welt von oben, ohne Dächer und Figuren – live aus der 3D-Welt; ohne Welt das gebackene Kartenbild
+	_wk = load("res://hud/webkarte.gd").new()
+	_wk.nur_textur = true
+	add_child(_wk)
 
 func _knopf(p: Control, t: String, pos: Vector2, d: int) -> void:
 	var b := Button.new()
@@ -69,6 +74,9 @@ func _process(dt: float) -> void:
 		var f := -kam.global_transform.basis.z
 		var ziel_rot := -PI * 0.5 - atan2(f.z, f.x)
 		rot = lerp_angle(rot, ziel_rot, minf(1.0, dt * 14.0))
+	if _wk != null:
+		var px := int(size.x * xf.get_scale().x)
+		_wk.aktiv_setzen(get_viewport().get_camera_3d() != null, size.x / ZOOM[_z], px)
 	queue_redraw()
 
 func _held_welt() -> Vector2:
@@ -97,9 +105,12 @@ func _draw() -> void:
 	var z: float = ZOOM[_z]
 	var mitte := _angezeigt if _hat else _held_welt()
 	var k := z / 1.0
-	draw_set_transform(m, rot, Vector2.ONE)
-	draw_texture_rect(_tex, Rect2((Vector2(X0, Y0) - mitte) * k, Vector2(1500, 1000) * k), false)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if _wk != null and _wk.hat_bild():
+		draw_texture_rect(_wk.tex(), Rect2(Vector2.ZERO, size), false)   # schon mit der Kamera gedreht (oben = Blickrichtung)
+	else:
+		draw_set_transform(m, rot, Vector2.ONE)
+		draw_texture_rect(_tex, Rect2((Vector2(X0, Y0) - mitte) * k, Vector2(1500, 1000) * k), false)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# Symbole: nur im Ausschnitt, Doppelte dicht beieinander zusammenfassen
 	var gesehen: Array = []
 	var d := 21.0
@@ -128,5 +139,6 @@ func _draw() -> void:
 				draw_circle(q, 3.5, Color(0, 0, 0, 0.6))
 				draw_circle(q, 2.5, gruppe[1])
 	# Held: goldener Punkt mit blauem Ring
-	draw_arc(m, 7.0, 0, TAU, 24, Color("2f6fd0"), 2.5)
-	draw_circle(m, 5.0, Color("f4c850"))
+	draw_circle(m, 8.0, Color(1, 1, 1, 0.22))   # Leuchten (box-shadow 0 0 8px #fff)
+	draw_arc(m, 7.3, 0, TAU, 28, Color("1a6cff"), 2.2)
+	draw_circle(m, 6.2, Color.WHITE)
