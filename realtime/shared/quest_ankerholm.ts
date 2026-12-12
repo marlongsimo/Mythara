@@ -72,10 +72,10 @@ export const QUEST_ANKERHOLM: QuestDef = {
   logNeu: "Du kommst am Feuer der Mannschaft zu dir. Hinter dir liegt die Seeschwalbe schief auf dem Riff, der Mast gebrochen.",
   logAngeboten: "Kapitänin Telse Brack sitzt am Feuer der Mannschaft.",
   logAbgabe: "Die Seeschwalbe ist geflickt. Bring Telse die Beschläge und leg mit ihr ab: Sie bringt dich in die Waldmark.",
-  logFertig: "Ankerholm liegt hinter dir. Die Seeschwalbe hat dich in die Waldmark gebracht, um die Splitterlande zu erkunden.",
+  logFertig: "Ankerholm liegt hinter dir. Die Seeschwalbe hat dich in die Waldmark gebracht, um Riftmere zu erkunden.",
   geber: "telse_brack",
   einsteiger: true, /* zählt nirgends als Quest (Nutzer, KANON): keine Questpunkte, keine Meldungen „Neue Quest“/„Quest abgeschlossen“, Abschlussfenster „Bereit zum Ablegen“ */
-  voraussetzungen: [{ text: "Neu in den Splitterlanden (Ankunft mit der Seeschwalbe)", wenn: { merker: INSEL.merker } }],
+  voraussetzungen: [{ text: "Neu in Riftmere (Ankunft mit der Seeschwalbe)", wenn: { merker: INSEL.merker } }],
   ankunft: { ...HEIM },
   figuren: [TELSE, ARVID, MERLE, HAUKE],
   schritte: [
@@ -133,7 +133,7 @@ export const QUEST_ANKERHOLM: QuestDef = {
         { wenn: L(["mast"], ["kiefern"]), zeilen: ["Riecht nach Harz. Du warst im Hain."], antworten: ["staemme", "tschuess"] },
         { wenn: L(["kiefern"]), zeilen: ["Drei Kiefern aus dem Hain, gerade gewachsen. Mehr brauch ich nicht. Erstmal."], antworten: ["beil_neu", "tschuess"] },
         { wenn: { ...LAEUFT, alle: true }, zeilen: ["Der Mast steht, die Leute sind satt. Und du siehst aus, als wüsstest du jetzt, wohin.",
-          "Gib mir die Beschläge, dann legen wir ab. Wir bringen dich zum Festland, in die Waldmark. Dort fangen alle an, die neu in die Splitterlande kommen. Von da an gehört die Welt dir: erkunde sie.",
+          "Gib mir die Beschläge, dann legen wir ab. Wir bringen dich zum Festland, in die Waldmark. Dort fangen alle an, die neu nach Riftmere kommen. Von da an gehört die Welt dir: erkunde sie.",
           "Und in der Kiste da liegt Ausrüstung, die keiner mehr braucht. Such dir aus, was zu deinem Weg passt."], antworten: ["ablegen", "noch_nicht"] },
         { wenn: L(["zurueck"], ["mast"]), zeilen: ["Arvid sagt, ohne Beschläge hält mir der Mast keine halbe Stunde. Hilf ihm. Und dann hilf, wem du sonst begegnest. So geht das auf See."], antworten: ["tschuess"] },
         { wenn: FERTIG, zeilen: ["Die Segel stehen. Nimm dir aus der Kiste, was zu dir passt, dann geht es los."], antworten: ["tschuess"] },
@@ -152,7 +152,7 @@ export const QUEST_ANKERHOLM: QuestDef = {
         { id: "ablegen", text: "Hier sind die Beschläge. Ich bin bereit, legen wir ab.", folge: [{ f: { abschluss: true, nehmen: [{ g: "schiffsbeschlaege" }],
           zeilen: ["Telse schlägt die Beschläge selbst an den Mast. „Alle Mann an Bord! Wir segeln! Und du: Nimm dir aus der Kiste, was zu dir passt.“",
             "Die Seeschwalbe gleitet vom Riff. Ankerholm wird klein, dann ist es nur noch ein Licht hinter euch.",
-            "„Wir bringen dich geradewegs in die Waldmark. Sieh dich um, hilf, wo du kannst – die Splitterlande warten auf dich.“"] } }] },
+            "„Wir bringen dich geradewegs in die Waldmark. Sieh dich um, hilf, wo du kannst – Riftmere wartet auf dich.“"] } }] },
         { id: "noch_nicht", text: "Noch nicht.", folge: [{ f: { zeilen: ["Dann beeil dich. Der Wind wartet nicht ewig."] } }] },
         { id: "tschuess", text: "Bis später.", folge: [{ f: { zeilen: ["Mhm."] } }] },
       ],
@@ -209,7 +209,7 @@ export const QUEST_ANKERHOLM: QuestDef = {
       optionen: [
         { id: "hauke_auftrag", text: "Kannst du mir zeigen, wie man kämpft?", folge: [{ f: { nichtsZuGeben: ["Du hast alles. Rot, grün, blau. Schwert, Bogen, Stab."],
           geben: [G("ritterschwert", "Trainingsschwert"), G("rundschild", "Trainingsschild"), G("jagdbogen", "Trainingsbogen"), G("hirtenstab", "Trainingsstab")],
-          zeilen: ["Kämpfen? Hm. Die Splitterlande sind kein Ort für Leute, die es nicht können.",
+          zeilen: ["Kämpfen? Hm. Riftmere ist kein Ort für Leute, die es nicht können.",
             "Hier. Schwert und Schild, ein Bogen, ein Stab. Alles geliehen. Drüben auf dem Platz stehen drei Puppen: Erst das Schwert an die rote, dann der Bogen an die grüne, dann der Stab an die blaue."] } }] },
         { id: "zurueckgeben", text: "Hier sind deine Übungswaffen zurück.", folge: [{ f: { erledige: ["zurueck"], nehmen: UEBUNG,
           zeilen: ["Hauke nimmt Schwert, Schild, Bogen und Stab und hängt sie an die Wand, ordentlich, wie man es in der Wacht lernt.",
@@ -219,7 +219,7 @@ export const QUEST_ANKERHOLM: QuestDef = {
       ],
     },
   },
-  glueckwunsch: "Gute Fahrt! Die Waldmark wartet – und mit ihr die ganzen Splitterlande.",
+  glueckwunsch: "Gute Fahrt! Die Waldmark wartet – und mit ihr ganz Riftmere.",
   belohnungText: "Belohnung: deine Ausrüstung zur Wahl (Schwert, Bogen oder Stab), kleine XP in allen gelernten Berufen und Kampfarten, 50 Splitter",
   belohnung: { xp: { staerke: 100, defense: 100, fernkampf: 100, magie: 100 }, berufe: { holzfaellerei: 100, bergbau: 100, schmieden: 100, fischen: 100, kochen: 100 }, splitter: 50, wahl: SAETZE },
   /* keine Questpunkte: Ankerholm ist nur wie eine Quest gebaut und zählt nirgends als Quest (Nutzer, 28.11.) */
