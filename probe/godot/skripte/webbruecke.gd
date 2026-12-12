@@ -11,6 +11,7 @@ var darsteller: Node
 var web: Object = null
 ## Vorspann (Kamerafahrt hinter Anmeldung/Willkommen): erst nach Freigabe der Vorschau durch den Nutzer auf true setzen
 const VORSPANN_FREIGEGEBEN := true
+const SOLO_PRUEFUNG := "(function(){try{var b=[].slice.call(document.querySelectorAll('button,div,span,a')).filter(function(e){return e.children.length===0&&/^\\s*solo\\s*$/i.test(e.textContent||'')})[0];if(!b||!window.__rmStapel)return;var r=b.getBoundingClientRect();if(r.width<2)return;var x=Math.round(r.left+r.width/2),y=Math.round(r.top+r.height/2);var t=document.elementsFromPoint(x,y)[0];if(!t||t===b||b.contains(t))return;var k=window.__rmStapel(x,y);if(window.__rmSoloK===k)return;window.__rmSoloK=k;console.warn('Etwas liegt ueber SOLO ('+x+','+y+'): '+k)}catch(e){}})()"
 const MESSEN := true   # Bau 88: Messfeld der Seite einschalten (rAF-, Bild-, fs-Abstände); danach auf false
 var druck := {}
 var karte: Node
@@ -42,6 +43,19 @@ func starten(h: Node, d: Node) -> bool:
 		web.js("__darsteller.geladen({})")
 		if MESSEN:
 			web.js("window.__rmMessAn && window.__rmMessAn(true)"))   # Messfeld der Seite (Laufen stockt): Foto an die Brücke
+	# Diagnose „Boden-Schild über dem SOLO-Knopf“: alle 3 s (höchstens 40 mal) prüfen, ob am Mittelpunkt des SOLO-Knopfs etwas anderes liegt als der Knopf;
+	# wenn ja, die Stapelung (Brücke: __rmStapel) einmal je neuer Lage als console.warn ins rote Feld schreiben
+	var t := Timer.new()
+	t.wait_time = 3.0
+	add_child(t)
+	var zaehler := [0]
+	t.timeout.connect(func():
+		zaehler[0] += 1
+		if zaehler[0] > 40 or web == null:
+			t.stop()
+			return
+		web.js(SOLO_PRUEFUNG))
+	t.start()
 	return true
 
 func _process(_dt: float) -> void:
