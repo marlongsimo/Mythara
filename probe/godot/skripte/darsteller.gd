@@ -502,6 +502,7 @@ func _fa(m: Dictionary) -> void:
 	var dauer := int(float(m.get("ms", 700.0)))
 	# Hacken/Bergbau/Angeln/Werken erst am Standplatz und im Takt der Server-Hiebe: nicht beim Losgehen oder Anlaufen
 	if (was == "beil" or was == "werken" or was == "angeln") and ((f["ziel"] as Vector2) - Vector2((f["fg"]["wurzel"] as Node3D).position.x, (f["fg"]["wurzel"] as Node3D).position.z)).length() > 0.35:
+		f["beil_wartend"] = {"m": m, "bis": Time.get_ticks_msec() + 1500}   # beim Ankommen nachholen: sonst fehlt der erste Hieb, wenn der Ertrag schon im ersten Takt kommt
 		return
 	if (was == "beil" or was == "werken" or was == "angeln") and String(m.get("url", "")) != "":
 		_werkzeug_an(f, String(m["url"]))
@@ -967,6 +968,11 @@ func _process(dt: float) -> void:
 			f["richt"] = Vector2.ZERO
 			w.rotation.y = lerp_angle(w.rotation.y, float(f["blick"]), 1.0 - exp(-8.0 * dt))
 		w.position = Vector3(p.x, haupt.gelaende_obj.steh_hoehe(p.x, p.y), p.y)
+		if f.has("beil_wartend") and not bewegt:
+			var wm: Dictionary = f["beil_wartend"]
+			f.erase("beil_wartend")
+			if Time.get_ticks_msec() <= int(wm["bis"]):
+				_fa(wm["m"])   # angekommen: der zurückgestellte Hieb läuft jetzt
 		if f.has("werkzeug") and jetzt > int(f["werkzeug"]["bis"]):
 			_werkzeug_weg(f)   # keine Wiederholung mehr: Werkzeug wieder weg
 		var z := String(f["zustand"])
