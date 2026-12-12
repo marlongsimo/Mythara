@@ -102,16 +102,16 @@ try {
   if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "rucksack-bogen.png" });
   /* Der Handwerker vor der Schmiede: sein Laden mit Beil, Spitzhacke und Hammer */
   await anna.click('#ez-konto [data-t="zu"]').catch(() => {});
-  const hw = await anna.evaluate(() => { const s = window.EZW.welt3d.anStelle(6471.6, 6431.3); if (!s) return null; s.tat(); return s.text; });
+  const hw = await anna.evaluate(() => { const s = window.EZW.welt3d.anStelle(6478.6, 6430.3); if (!s) return null; s.tat(); return s.text; });
   const laden = await anna.waitForFunction(() => { const t = document.querySelector("#ez-konto .tafel"); return t && /Hammer/.test(t.textContent) && /Trainings-Holzbeil/.test(t.textContent) ? t.textContent.slice(0, 80) : false; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null);
   check(Boolean(laden), `Handwerker vor der Schmiede (${hw}): sein Laden zeigt Holzbeil, Spitzhacke und Hammer`);
   if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "handwerker-laden.png" });
   await anna.click('#ez-konto [data-t="zu"]').catch(() => {}); await anna.keyboard.press("Escape").catch(() => {});
   /* #57: außen an der Schmiedewand neben der Esse – nicht „da“, der Held geht hinein (Ziel innen, von dort erreichbar) */
   const aussen = await anna.evaluate(() => { const W = window.EZW.welt3d, alt = { ...W.ort }, l = [];
-    for (const [x, y] of [[6465.5, 6427.5], [6467.5, 6425.5]]) { W.ort.x = x; W.ort.y = y; const s = W.anStelle(6467.4, 6427.8); l.push(s ? { text: s.text, da: s.da(), x: s.x, y: s.y } : null); }
+    for (const [x, y] of [[6472.5, 6426.5], [6474.5, 6424.5]]) { W.ort.x = x; W.ort.y = y; const s = W.anStelle(6474.4, 6426.8); l.push(s ? { text: s.text, da: s.da(), x: s.x, y: s.y } : null); }
     W.ort.x = alt.x; W.ort.y = alt.y; return l; });
-  check(aussen.every((s) => s && /Esse/.test(s.text) && !s.da && s.x > 6467 && s.x < 6471 && s.y > 6427 && s.y < 6429), "Außen an der Schmiedewand: die Esse ist nicht „da“, der Held läuft hinein (" + JSON.stringify(aussen) + ")");
+  check(aussen.every((s) => s && /Esse/.test(s.text) && !s.da && s.x > 6474 && s.x < 6478 && s.y > 6426 && s.y < 6428), "Außen an der Schmiedewand: die Esse ist nicht „da“, der Held läuft hinein (" + JSON.stringify(aussen) + ")");
   /* Werk-Bewegungen (fabrik/werk_bewegungen.py): geladen und abspielbar */
   const werk = await anna.waitForFunction(() => { const f = window.EZW.welt3d.figur; return f.clips && ["werk_ofen", "werk_hammer", "werk_weben", "werk_schnitzen", "werk_fuegen"].every((c) => f.clips.has(c)); }, null, { timeout: 30000 }).then(() => true).catch(() => false);
   check(werk, "Die fünf Werk-Bewegungen sind geladen (Ofen, Hammer, Weben, Schnitzen, Zusammenfügen)");

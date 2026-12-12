@@ -46,7 +46,7 @@ const sag = async (s, a) => { sende(s, { t: "antwort", npc: "foerster", a }); co
   return d; };
 const start = async (s, t, msg) => { s[t] = []; sende(s, { t, tat: "start", ...msg }); return (await warte(s, (m) => m.t === t && (m.tat === "nein" || m.tat === "start"))) || {}; };
 const ende = async (s, t, ms = 30000) => s[t].find((m) => m.tat === "stop") || warte(s, (m) => m.t === t && m.tat === "stop", ms);
-const FOERSTER = [6362.5, 6452.5], BAUM = [6350.5, 6442.5], STEIN = [6370.5, 6440.5], AMBOSS = [6470.4, 6427.6], ESSE = [6467.4, 6427.8];
+const FOERSTER = [6362.5, 6452.5], BAUM = [6350.5, 6442.5], STEIN = [6370.5, 6440.5], AMBOSS = [6477.4, 6426.6], ESSE = [6474.4, 6426.8];
 const TA = "tok_anna_" + "x".repeat(30), TB = "tok_ben__" + "x".repeat(30), Q = "nordwald_waldsaebel";
 try {
   let anna = await spieler(TA, "nordwald"), ben = await spieler(TB, "nordwald"); await warte(anna, (m) => m.t === "inventar"); await warte(ben, (m) => m.t === "inventar"); if (ben.q3 === null) await warte(ben, (m) => m.t === "quests", 1500);

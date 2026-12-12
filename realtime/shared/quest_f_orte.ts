@@ -7,7 +7,7 @@ export type Feld = [number, number];
 /* ── ältere Regionen ── */
 export const KORD: Feld = [6717.8, 6515.6];          /* Fährmann am Fährhaus Graufurt (D1) */
 export const MERIT: Feld = [6677.5, 6484.5];         /* vor dem Bergfried Graufurt */
-export const HAGAN: Feld = [6438.5, 6423.5];         /* Bürgermeister im Rathaus der Waldmark (Quest 1) */
+export const HAGAN: Feld = [6437.5, 6416.5];         /* Bürgermeister im Rathaus der Waldmark (Quest 1) */
 export const ARCHIV: Feld = [11405.6, 9619];         /* Kartenstück 1 im Archiv hinter dem Ratssaal (rathaus_archiv 13,6 | 19) */
 export const HEDDA: Feld = [6289.4, 6677.4];         /* vor Heddas Hütte, Rabenmoor */
 export const YSOLDE: Feld = [10994, 9617.2];         /* Turmdach am Ostufer (D2) */

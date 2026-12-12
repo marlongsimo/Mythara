@@ -244,7 +244,7 @@
    "id": "tafelrast_steinmetz",
    "art": "lesen",
    "x": 97.5,
-   "y": 319.6,
+   "y": 333.6,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -255,7 +255,7 @@
    "id": "tafelrast",
    "art": "lesen",
    "x": 99.5,
-   "y": 319,
+   "y": 333,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -594,8 +594,8 @@
   {
    "id": "ko_280_l",
    "art": "lesen",
-   "x": 414,
-   "y": 108.2,
+   "x": 412,
+   "y": 98.2,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {

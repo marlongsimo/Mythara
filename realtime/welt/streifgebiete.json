@@ -120,6 +120,12 @@
      "y": 6624.2,
      "r": 8,
      "grund": "Questort/Lesestelle ko_347_l"
+    },
+    {
+     "x": 7102.0,
+     "y": 6583.0,
+     "r": 18,
+     "grund": "Gehöft Seehof"
     }
    ],
    "modell": "vorhanden"
@@ -165,8 +171,8 @@
    ],
    "meiden": [
     {
-     "x": 7098.0,
-     "y": 6121.0,
+     "x": 7094.0,
+     "y": 6118.0,
      "r": 16,
      "grund": "Ort Stens Kate"
     },
@@ -203,7 +209,14 @@
     6851,
     5331
    ],
-   "meiden": [],
+   "meiden": [
+    {
+     "x": 6790.0,
+     "y": 5233.0,
+     "r": 30,
+     "grund": "Dorf Firnrast"
+    }
+   ],
    "modell": "vorhanden"
   },
   {

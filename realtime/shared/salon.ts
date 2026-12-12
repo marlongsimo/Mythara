@@ -9,7 +9,7 @@ import { Held, heldPruefen, aussehenSchluessel } from "./aussehen";
 export const SALON = {
   name: "Nias Salon", wer: "Nia", region: "waldmark",
   /** Tür salon_tuer (realtime/welt/regionen/waldmark/spiel.json: 58,5 | 28,6 in der Waldmark, x0/y0 6400) – in diesem Umkreis darf geändert werden */
-  x: 6458.5, y: 6428.6, weit: 5,
+  x: 6465.5, y: 6429.6, weit: 5,
   preis: 500, waehrung: "splitter",
   gruss: "Na, wer schaut mich da aus dem Spiegel an? Neuer Schnitt, neue Farbe, ein ganz neues Gesicht? Für 500 Splitter mach ich aus dir, wen du willst.",
   ja: "Zeig mir den Spiegel.", nein: "Ein andermal.",

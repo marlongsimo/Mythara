@@ -23,7 +23,7 @@ const BILD = process.env.BILD || '';
   check(await zweiD() === 0, 'Keine 2D-Figur sichtbar (Tor)');
   check(await p.evaluate(() => window.EZW.welt3d.figur.constructor.name !== 'FigurLeinwand' && !!window.EZW.welt3d.figur.mixer), 'Auch der Held ohne eigenes Aussehen (Gast) ist ein 3D-Modell');
   /* zu Nias Salon */
-  await p.evaluate(() => window.EZW.welt3d.versetzen(6458.5, 6431.5));
+  await p.evaluate(() => window.EZW.welt3d.versetzen(6465.5, 6431.5));
   await p.waitForFunction(() => { const s = window.EZW.welt3d.motor.st.get('201_200'); return s && s.wanderer && s.wanderer[0] && s.wanderer[0].npc.geladen; }, null, { timeout: 90000 }).catch(() => {});
   check(await p.evaluate(() => { const s = window.EZW.welt3d.motor.st.get('201_200'); return !!(s && s.wanderer && s.wanderer[0].npc.geladen); }), 'Nia (npc.nia) ist im Salon geladen');
   /* über einige Sekunden: wo war sie, ist sie gelaufen und hat gestanden, war sie draußen? Das Testbild ist langsam – darum Spielzeit beschleunigt */
@@ -40,21 +40,21 @@ const BILD = process.env.BILD || '';
   /* Bildschirmfoto: Nia vor der Tür oder im Haus */
   await p.evaluate(() => { const M = window.EZW.welt3d.motor; M.gieren = 0; M.neigen = 0.75; M.abstand = 11; }); await p.waitForTimeout(2500);
   if (BILD) await p.screenshot({ path: BILD + 'nia.png' });
-  await p.evaluate(() => window.EZW.welt3d.versetzen(6458.5, 6426.5)); await p.waitForTimeout(3000);
+  await p.evaluate(() => window.EZW.welt3d.versetzen(6465.5, 6426.5)); await p.waitForTimeout(3000);
   if (BILD) await p.screenshot({ path: BILD + 'nia-drinnen.png' });
   /* Bürgermeister im Rathaus: läuft drinnen umher, bleibt stehen, geht nie hinaus */
-  await p.evaluate(() => window.EZW.welt3d.versetzen(6439, 6424));
+  await p.evaluate(() => window.EZW.welt3d.versetzen(6438, 6417));
   await p.waitForFunction(() => { const s = window.EZW.welt3d.motor.st.get('201_200'); return s && s.wanderer && s.wanderer[1] && s.wanderer[1].npc.geladen; }, null, { timeout: 90000 }).catch(() => {});
   const bm = await p.evaluate(() => { const n = window.EZW.welt3d.motor.st.get('201_200').wanderer[1], M = window.EZW.welt3d.motor, s = []; for (let i = 0; i < 1500; i++) { n.schritt(0.1); s.push({ x: n.x, z: n.z, geht: n.pfad.length > 0, ok: M.gehbar(Math.floor(n.x), Math.floor(n.z)) }); } return { s, datei: n.w.datei, geladen: n.npc.geladen }; });
   const halte = new Set(bm.s.filter((q, i) => i && !q.geht && bm.s[i - 1].geht).map((q) => q.x.toFixed(1) + '|' + q.z.toFixed(1)));
   check(bm.geladen && bm.datei === 'npc.buergermeister_waldmark', 'Der Bürgermeister (3D) ist im Rathaus');
   check(bm.s.some((q) => q.geht) && bm.s.some((q) => !q.geht) && halte.size >= 3, `Er läuft umher und bleibt immer wieder stehen (${halte.size} verschiedene Halte in 150 s Spielzeit)`);
-  check(bm.s.every((q) => q.x >= 6435 && q.x <= 6443 && q.z >= 6421 && q.z <= 6427) && bm.s.every((q) => q.ok), 'Er bleibt immer drinnen und geht nie durch Wände');
-  await p.evaluate(() => { const n = window.EZW.welt3d.motor.st.get('201_200').wanderer[1]; n.pfad = []; n.warten = 30; n.x = 6438.5; n.z = 6422.5; n.npc.blick(0, 1); window.EZW.welt3d.versetzen(6441.5, 6425.5); const M = window.EZW.welt3d.motor; M.gieren = 0; M.neigen = 1.25; M.abstand = 11; }); await p.waitForTimeout(3000);
+  check(bm.s.every((q) => q.x >= 6434 && q.x <= 6442 && q.z >= 6414 && q.z <= 6420) && bm.s.every((q) => q.ok), 'Er bleibt immer drinnen und geht nie durch Wände');
+  await p.evaluate(() => { const n = window.EZW.welt3d.motor.st.get('201_200').wanderer[1]; n.pfad = []; n.warten = 30; n.x = 6437.5; n.z = 6415.5; n.npc.blick(0, 1); window.EZW.welt3d.versetzen(6439.5, 6417.5); const M = window.EZW.welt3d.motor; M.gieren = 0; M.neigen = 1.25; M.abstand = 11; }); await p.waitForTimeout(3000);
   if (BILD) await p.screenshot({ path: BILD + 'rathaus.png' });
-  /* Möbel sind Hindernisse: die Tische im Rathaus sperren ihre Felder, die Treppe bleibt frei (Stellen nach Welts Rathaus-Stand: Tische 6438–6440|6421 und 6439|6422, Treppe „treppe_hoch“ 6436.2|6423.4) */
-  { const r = await p.evaluate(() => { const M = window.EZW.welt3d.motor; return { moebel: !M.gehbar(6439, 6422) && !M.gehbar(6438, 6421), treppe: M.gehbar(6436, 6423), weg: M.weg(6438.5, 6426.5, 6436.2, 6423.4).length }; }); check(r.moebel && r.treppe && r.weg > 0, 'Möbel im Rathaus sind Hindernisse, der Weg zur Treppe bleibt frei ' + JSON.stringify(r)); }
-  check(await p.evaluate(() => !window.EZW.welt3d.raster.frei({ x: 6438.5, y: 6426.2 }, { x: 6438.5, y: 6421.5 }, 0.3)), 'Auch der Held kann nicht durch die Tische laufen (Gehraster der Spielwelt)');
+  /* Möbel sind Hindernisse: die Tische im Rathaus sperren ihre Felder, die Treppe bleibt frei (Stellen nach Welts Rathaus-Stand: Tische 6437–6439|6414 und 6438|6415, Treppe „treppe_hoch“ 6435.2|6416.4) */
+  { const r = await p.evaluate(() => { const M = window.EZW.welt3d.motor; return { moebel: !M.gehbar(6438, 6415) && !M.gehbar(6437, 6414), treppe: M.gehbar(6435, 6416), weg: M.weg(6437.5, 6419.5, 6435.2, 6416.4).length }; }); check(r.moebel && r.treppe && r.weg > 0, 'Möbel im Rathaus sind Hindernisse, der Weg zur Treppe bleibt frei ' + JSON.stringify(r)); }
+  check(await p.evaluate(() => !window.EZW.welt3d.raster.frei({ x: 6437.5, y: 6419.2 }, { x: 6437.5, y: 6414.5 }, 0.3)), 'Auch der Held kann nicht durch die Tische laufen (Gehraster der Spielwelt)');
   /* vier Leute auf dem Marktplatz */
   await p.evaluate(() => window.EZW.welt3d.versetzen(6448, 6440));
   await p.waitForFunction(() => { const M = window.EZW.welt3d.motor, a = M.st.get('201_200'), b = M.st.get('201_201'); const l = [...((a && a.wanderer) || []).slice(2), ...((b && b.wanderer) || [])]; return l.length === 4 && l.every((w) => w.npc.geladen); }, null, { timeout: 90000 }).catch(() => {});

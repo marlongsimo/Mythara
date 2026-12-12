@@ -44,8 +44,8 @@
     {
       "id": "herd_taverne",
       "station": "herd",
-      "x": 6426.2,
-      "y": 6426,
+      "x": 6433.2,
+      "y": 6425,
       "ort": "waldmark",
       "name": "Herd",
       "schalter": "taverne_kueche",
@@ -54,8 +54,8 @@
     {
       "id": "kessel_taverne",
       "station": "kessel",
-      "x": 6428.5,
-      "y": 6426,
+      "x": 6435.5,
+      "y": 6425,
       "ort": "waldmark",
       "name": "Kessel",
       "schalter": "taverne_kueche",

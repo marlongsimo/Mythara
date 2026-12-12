@@ -1,5 +1,5 @@
 [
- {"id":"tisch_1","objekt":"hoehle_tisch_01","x":16,"y":10},
+ {"id":"tisch_1","objekt":"hoehle_tisch_01","x":16,"y":9.8},
  {"id":"kiste_2","objekt":"k_kiste","x":9,"y":9},
  {"id":"kiste_3","objekt":"k_kiste","x":23,"y":9},
  {"id":"faesser_4","objekt":"k_faesser","x":9,"y":18},

@@ -15,6 +15,6 @@ export const SPIEL_SYMBOLE: KartenSymbol[] = [
   ...(KOCHSTELLEN as unknown as { stellen: { station: string; x: number; y: number; ort: string }[] }).stellen
     .filter((k) => k.station !== "brunnen").map((k) => ({ s: "kochstelle", x: k.x, y: k.y, region: k.ort })),
   /* Taverne der Waldmark: an der Tür (Hilde Krug steht davor; Quest „Die Taverne öffnet“) */
-  { s: "taverne", x: 6428, y: 6430.8, region: "waldmark" },
+  { s: "taverne", x: 6435, y: 6429.8, region: "waldmark" },
 ];
 export const SPIEL_SYMBOL_NAMEN: Record<string, string> = { fanggrund: "Fanggrund", bindestein: "Bindestein", taverne: "Taverne", kochstelle: "Kochstelle" };

@@ -63,7 +63,7 @@ export const QUEST1: QuestDef = {
   geber: "jori", abgabe: "othmar",
   figuren: [
     { id: "jori", name: "Jori", modell: "npc.maedchen", x: 6452.5, y: 6444.5, blick: [0, -1], weit: 40, kommt: { region: "waldmark", wenn: { phase: ["neu"], angeboten: false, quest: { id: "ankerholm_gestrandet", phase: ["neu", "fertig"] } } } }, /* #190: nicht, solange die Insel-Quest läuft */
-    { id: "hagan", name: "Hagan Voss", modell: "npc.buergermeister_waldmark", x: 6438.5, y: 6423.5, blick: [0, 1], wandert: "npc.buergermeister_waldmark", weit: 9 },
+    { id: "hagan", name: "Hagan Voss", modell: "npc.buergermeister_waldmark", x: 6437.5, y: 6416.5, blick: [0, 1], wandert: "npc.buergermeister_waldmark", weit: 9 },
     { id: "fenna", name: "Fenna Ried", modell: "npc.marktfrau", x: 6534.5, y: 6438.5, blick: [0, 1] },
     /* vor der Straßensperre (Stämme ab 6648); mit Freigabe treten sie zur Seite */
     { id: "raban", name: "Wachtmann Raban", modell: "stadtwache3d", x: 6442.5, y: 6643.5, blick: [0, -1], beiseite: { wenn: { erledigt: ["durch"] }, dx: -3, dy: 0, blick: [0, 1] } },
@@ -95,11 +95,11 @@ export const QUEST1: QuestDef = {
           ...z("Jori", "Die Straße nach Weidenhain ist gesperrt. Schon wieder. Die Wagen kommen nicht durch, und im Dorf reden alle nur noch darüber. Der Bürgermeister sucht jemanden, der sich die Sache ansehen kann.")],
           antworten: ["warum", "annehmen", "verwerfen"] },
         { wenn: FERTIG, zeilen: ["Die Wagen fahren wieder! Mama sagt, es gibt bald wieder richtiges Mehl."], antworten: [ENDE] },
-        { zeilen: ["Das Rathaus ist dort vorne, an der Westseite vom Marktplatz. Bürgermeister Hagan Voss wartet!"], antworten: [ENDE] },
+        { zeilen: ["Das Rathaus ist dort vorne, in der Nordreihe, gleich neben der Heldenhalle. Bürgermeister Hagan Voss wartet!"], antworten: [ENDE] },
       ],
       optionen: [
         { id: "warum", text: "Warum geht niemand aus dem Dorf selbst?", folge: [{ f: { weiter: true, zeilen: ["Die Wachen lassen niemanden durch. Und die, die hinausgehen, sollen nicht allein in den Wald. Bitte, geh zum Rathaus. Er wird dir erklären, was passiert ist."] } }] },
-        { id: "annehmen", text: "Ich helfe. (Quest annehmen)", folge: [{ f: { start: true, zeilen: ["Wirklich? Danke! Das Rathaus ist dort vorne, an der Westseite vom Marktplatz. Der Bürgermeister wartet drinnen."] } }] },
+        { id: "annehmen", text: "Ich helfe. (Quest annehmen)", folge: [{ f: { start: true, zeilen: ["Wirklich? Danke! Das Rathaus ist dort vorne, in der Nordreihe, gleich neben der Heldenhalle. Der Bürgermeister wartet drinnen."] } }] },
         { id: "verwerfen", text: "Jetzt nicht. (Verwerfen)", folge: [{ f: { anbieten: true, zeilen: ["Schon gut. Ich kann dich nicht zwingen. Aber wenn du es dir anders überlegst, sprich mich noch einmal an."] } }] },
         tschuess("Tschüss!"),
       ],

@@ -21,7 +21,12 @@ const KF = lies("welt/questkampforte.json").orte;
 check(QL.length >= 3 && QL.every((l) => Object.keys(l.g).length >= 1) && QL.every((l) => /^[a-z0-9_]+$/.test(l.quest)), `${QL.length} Questlager mit Quest-Id`);
 check(KF.filter((k) => QL.some((l) => Object.keys(l.g).includes(k.gegner))).every((k) => QL.some((l) => l.g[k.gegner] && Math.hypot(l.x - k.x, l.y - k.y) <= 3)), "an jedem Kampfort einer Quest mit Lager-Gegner steht das Questlager (≤ 3 Felder)");
 check(gesamt >= 1250 && gesamt <= 1400, `${gesamt} Gegner in Lagern (Plan 1.200–1.400)`);
-check(L.streutiere.length >= 200 && L.streutiere.length <= 260, `${L.streutiere.length} einzelne Tiere zwischen den Lagern`);
+/* Kühe im Gehege eines Gehöfts (hoefe_wirtschaft.json, Art „kuh“) sind Hofvieh und keine Streutiere zwischen den Lagern: sie zählen eigens, je Gehege genau drei */
+const HW = Object.entries(JSON.parse(readFileSync(new URL("../welt/hoefe_wirtschaft.json", import.meta.url), "utf8")).hoefe).filter(([, h]) => h.art === "kuh");
+const imGehege = (t, h) => t.art === "kuh" && t.x >= h.x && t.x <= h.x + h.b && t.y >= h.y && t.y <= h.y + h.h;
+const hofvieh = L.streutiere.filter((t) => HW.some(([, h]) => imGehege(t, h))), frei = L.streutiere.length - hofvieh.length;
+check(frei >= 200 && frei <= 260, `${frei} einzelne Tiere zwischen den Lagern`);
+{ const falsch = HW.filter(([, h]) => L.streutiere.filter((t) => imGehege(t, h)).length !== 3).map(([n]) => n); check(!falsch.length, `${HW.length} Kuhgehege an Gehöften mit je drei Kühen`, falsch); }
 const klein = PL.filter((l) => gegnerN(l) < 6 || gegnerN(l) > 12);
 check(klein.length === 0 || klein.every((l) => gegnerN(l) >= 4), `6–12 Gegner je Lager${klein.length ? ` (Ausnahmen: ${klein.map((l) => l.name + " " + gegnerN(l)).join(", ")})` : ""}`);
 check(!L.lager.some((l) => /Splitterstadt/.test(l.name)), "keine Splitterstadt (Splittergnome, Runenbrecher usw. fehlen noch)");

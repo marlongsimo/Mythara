@@ -36,7 +36,7 @@ const TOK = "tok_anna_" + "x".repeat(30);
 /* Die Schalter in shared/bank.ts stehen dort, wo die Weltdaten sie haben (Interaktionen „bankschalter…“) */
 { const fs = await import("node:fs"), path = await import("node:path"); const st = [];
   for (const d of fs.readdirSync("../echtzeit/welt3d").filter((x) => /^\d+_\d+\.json$/.test(x))) { const j = JSON.parse(fs.readFileSync(path.join("../echtzeit/welt3d", d), "utf8")); for (const a of j.interaktionen || []) if (/^bankschalter/.test(a.id)) st.push(a); }
-  const B = { bankschalter_links: [6476.6, 6429.1], bankschalter_rechts: [6479.4, 6429.1], bankschalter: [6436.5, 6676.4] };
+  const B = { bankschalter_links: [6457.6, 6427.1], bankschalter_rechts: [6460.4, 6427.1], bankschalter: [6436.5, 6678.4] };
   check(st.length === 3 && st.every((a) => B[a.id] && Math.hypot(a.x - B[a.id][0], a.y - B[a.id][1]) < 0.05), `Drei Bankschalter in den Weltdaten, an denselben Stellen wie in shared/bank.ts (${st.map((a) => a.id + "@" + a.x + "," + a.y).join("; ")})`); }
 try {
   await starten();
@@ -44,7 +44,7 @@ try {
   check(anna.inv && !anna.inv.bank, "Vor dem ersten Einzahlen: keine Bank im Inventar");
   sende(anna, { t: "pos", x: 0, y: 0, wx: 6448, wy: 6438 }); await schlaf(150);
   await tun(anna, { tat: "ein", g: "splitter", menge: 10 }); check(anna.chat.some((t) => /näher/.test(t)) && !bank(anna).splitter, "Am Marktplatz (zu weit weg): „Geh näher an einen Bankschalter.“");
-  sende(anna, { t: "pos", x: 0, y: 0, wx: 6476.6, wy: 6429.1 }); await schlaf(150); /* am linken Schalter */
+  sende(anna, { t: "pos", x: 0, y: 0, wx: 6457.6, wy: 6427.1 }); await schlaf(150); /* am linken Schalter */
   await tun(anna, { tat: "ein", g: "splitter", menge: 30 }); check(bank(anna).splitter === 30 && imRucksack(anna, "splitter") === 70, `30 Splitter eingezahlt (Bank ${bank(anna).splitter}, Rucksack ${imRucksack(anna, "splitter")})`);
   await tun(anna, { tat: "ein", g: "kleiner_heiltrank", menge: 0 }); check(bank(anna).kleiner_heiltrank === 2 && imRucksack(anna, "kleiner_heiltrank") === 0, "„Alle“ Kleinen Heiltränke (zwei Fächer) → in der Bank gestapelt: 2");
   await tun(anna, { tat: "ein", g: "ritterschwert", menge: 1 }); check(anna.chat.some((t) => /nicht im Rucksack/.test(t)), "Was nicht im Rucksack liegt, kann man nicht einzahlen");
@@ -66,16 +66,16 @@ try {
   check(JSON.stringify(zuletzt.p_inventar).length < 16384, `Inventar bleibt unter der Grenze der Datenbank (${JSON.stringify(zuletzt.p_inventar).length} Zeichen)`);
   /* falscher Ort: an denselben Koordinaten, aber im Kreuzwald angemeldet */
   anna.ws.close(); await schlaf(300);
-  const kreuz = await spieler(TOK, "waldweg"); await warte(kreuz, (m) => m.t === "inventar"); sende(kreuz, { t: "pos", x: 0, y: 0, wx: 6476.6, wy: 6429.1 }); await schlaf(150);
+  const kreuz = await spieler(TOK, "waldweg"); await warte(kreuz, (m) => m.t === "inventar"); sende(kreuz, { t: "pos", x: 0, y: 0, wx: 6457.6, wy: 6427.1 }); await schlaf(150);
   await tun(kreuz, { tat: "ab", g: "splitter", menge: 1 }); check(kreuz.chat.some((t) => /näher/.test(t)), "Anderer Ort (Kreuzwald) mit den Koordinaten des Schalters: abgelehnt"); kreuz.ws.close();
   /* Neustart des Servers: die Bank kommt aus der Datenbank zurück */
   srv.kill(); await schlaf(500); await starten();
   const weid = await spieler(TOK, "weidenhain"); await warte(weid, (m) => m.t === "inventar");
   check(bank(weid).splitter === 100 && bank(weid).ritterschwert === 1, "Nach einem Neustart des Servers ist die Bank noch da");
-  sende(weid, { t: "pos", x: 0, y: 0, wx: 6436.5, wy: 6676.4 }); await schlaf(150);
+  sende(weid, { t: "pos", x: 0, y: 0, wx: 6436.5, wy: 6678.4 }); await schlaf(150);
   await tun(weid, { tat: "ab", g: "ritterschwert", menge: 1 }); check(imRucksack(weid, "ritterschwert") === 1 && !bank(weid).ritterschwert, "Am Bankschalter in Weidenhain: dasselbe Konto, Schwert abgehoben");
   weid.ws.close();
-  const gast = await spieler(null, "waldmark"); await schlaf(500); sende(gast, { t: "pos", x: 0, y: 0, wx: 6476.6, wy: 6429.1 }); await schlaf(100);
+  const gast = await spieler(null, "waldmark"); await schlaf(500); sende(gast, { t: "pos", x: 0, y: 0, wx: 6457.6, wy: 6427.1 }); await schlaf(100);
   await tun(gast, { tat: "ein", g: "splitter", menge: 1 }); check(gast.chat.some((t) => /mit Konto/.test(t)), "Gast: „Eine Bank gibt es mit Konto“"); gast.ws.close();
 } catch (e) { check(false, "Ausnahme: " + (e && e.stack || e)); }
 srv.kill(); sb.close(); if (f) console.log(log.split("\n").slice(-20).join("\n"));

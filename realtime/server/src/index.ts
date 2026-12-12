@@ -35,6 +35,7 @@ import { weltVerbindung, wegsteinZielNehmen, streuenMit, stelleMerken , aussehen
 import * as Sitz from "./sitz";
 import { trankHeilungBei } from "../../shared/gegenstaende";
 import { HeldV1, heldV1Lesen, angelegtPruefen, kampfwerteVon, v1Takt, stilPruefen } from "./kampfv1";
+import { sichtbarAngelegt, angSchluessel } from "./mitspieler";
 import { inventarLaden, inventarHoeren, inventarVon, bodenDazu, bedingungErfuellt, LOOT, waffeLadungVerbrauchen, hat as invHat, abgeben, berufXp, merkerDazu, merkerHat } from "./inventar";
 import { geladen as istGeladen, beuteAufloesen, GEGENSTAENDE } from "../../shared/gegenstaende";
 import { erlegt, xpLiveSetzen, heldXpSetzen, getroffen, zielscheibeFrei, schalter, regionGesperrt, jagdQuest } from "./quests";
@@ -75,8 +76,10 @@ const PORT = Number(process.env.PORT) || 8787, MAX = Number(process.env.MAX_SPIE
 /* für Tests über die Umgebung einstellbar (#27) */
 const KAMPF_RUHE_MS = Number(process.env.KAMPF_RUHE_MS) || 10000, HAENGEN_MS = Number(process.env.HAENGEN_MS) || 60000, RAND = 2.5;
 /* Von welchen Seiten aus verbunden werden darf (Komma-getrennt). Leer = alle, nur für Tests gedacht. */
+/** Godot-App (Leitstelle 11.12.): Herkunft der App-Seite, fest erlaubt – die Umgebungsvariable bleibt unverändert */
+const GODOT_APP = "riftmere://app";
 /* Erlaubte Seiten: aus ERLAUBTE_HERKUNFT (Render) – riftmere.de (seit 25.11.2026) und die alte Adresse gelten immer, damit der Umzug nicht an der Render-Einstellung hängt */
-const HERKUNFT = [...new Set([...(process.env.ERLAUBTE_HERKUNFT || "https://mythara-dungeon.de,http://localhost:8765").split(","), "https://riftmere.de", "https://www.riftmere.de", "https://mythara-dungeon.de"].map((s) => s.trim()).filter(Boolean))];
+const HERKUNFT = [...new Set([...(process.env.ERLAUBTE_HERKUNFT || "https://mythara-dungeon.de,http://localhost:8765").split(","), "https://riftmere.de", "https://www.riftmere.de", "https://mythara-dungeon.de", GODOT_APP].map((s) => s.trim()).filter(Boolean))];
 const SB_URL = (process.env.SUPABASE_URL || "").replace(/\/$/, ""), SB_KEY = process.env.SUPABASE_SERVICE_KEY || "";
 /* Stufe der Aufgabe je Ort – wie im Client (kampagne.ts) */
 
@@ -86,7 +89,7 @@ interface Kampf { karte: string; ort: string; team: string[]; nutzer: string; ep
 const neuerKampf = (karte: string, ort: string, team: string[]): Kampf => ({ karte, ort, team, nutzer: "", ep: 0, fertig: false, gesiegt: false, gebuchtEp: 0, gebuchtS: 0, bucht: false, nochmal: false, ende: false, seit: Date.now(), geaendert: 0, letzterEp: 0, letzterS: 0, stand: null, wartende: [] });
 /** Zwischenbuchung: so lange nach der letzten neuen Beute Ruhe, spätestens so lange nach der letzten Buchung (Millisekunden) */
 const BUCHUNG_RUHE = Number(process.env.BUCHUNG_RUHE_MS) || 5000, BUCHUNG_SPAETESTENS = Number(process.env.BUCHUNG_SPAETESTENS_MS) || 30000;
-interface Platz { /** Bandbreite: der Browser versteht Änderungen (?zd=1, shared/zdelta.ts); was ihm zuletzt geschickt wurde (null = nächstes Mal Grundstand) */ zd?: boolean; /** Stufe 2 (?zd=2): verlustfrei verpackt, mit Typliste dieser Verbindung */ zd2?: boolean; dTy?: Map<string, number>; dStand?: DeltaStand | null; /** Zielscheibe: letzter Hinweis */ zielHinweis?: number; /** A3 Tod: für diesen Helden (heldId) schon gebucht */ todFuer?: number; ws: WebSocket; sim: Sim | null; zuletzt: number; /** absichtlich abgereist: tp = Teleport (neu in der Waldmark), tor = Tür/Untergrund (neu am Ziel) – der Held ist sofort weg */ abreise?: "tp" | "tor"; /** zuletzt an alle gemeldete Heldenstufe (Namensschild) */ lvGemeldet?: number; fenster: number; zahl: number; kampf?: Kampf;
+interface Platz { /** Bandbreite: der Browser versteht Änderungen (?zd=1, shared/zdelta.ts); was ihm zuletzt geschickt wurde (null = nächstes Mal Grundstand) */ zd?: boolean; /** Stufe 2 (?zd=2): verlustfrei verpackt, mit Typliste dieser Verbindung */ zd2?: boolean; dTy?: Map<string, number>; dStand?: DeltaStand | null; /** Zielscheibe: letzter Hinweis */ zielHinweis?: number; /** A3 Tod: für diesen Helden (heldId) schon gebucht */ todFuer?: number; ws: WebSocket; sim: Sim | null; zuletzt: number; /** absichtlich abgereist: tp = Teleport (neu in der Waldmark), tor = Tür/Untergrund (neu am Ziel) – der Held ist sofort weg */ abreise?: "tp" | "tor"; /** zuletzt an alle gemeldete Heldenstufe (Namensschild) */ lvGemeldet?: number; /** zuletzt gemeldete sichtbare Ausrüstung (mitspieler.ts) */ angGemeldet?: string; fenster: number; zahl: number; kampf?: Kampf;
   /* Koop: beim Anführer die Mitspieler, beim Mitspieler der Platz des Anführers und die Kennung seines Helden */ mit?: Set<Platz>; haupt?: Platz; heldId?: number; raum?: string;
   /* gemeinsamer Start: warten, bis die erwarteten Mitspieler da sind (höchstens bis „bis“), dann ab „los“ herunterzählen */ start?: { bis: number; erwartet: number; los: number; zuletzt: string };
   /* gemeinsame Kampfwelt (Strecken wie der Waldweg): die Zone, in der sein Held steht */ zone?: Zone; name?: string; zoneWeg?: boolean; /** Inventar-Hörer abmelden */ invAus?: () => void; /** vorverbunden, noch nicht im Gebiet */ vorbereitet?: { typ: string; ep: number; name: string };
@@ -200,7 +203,9 @@ function zoneVerlassen(p: Platz): void { const Z = p.zone; if (!Z || !p.heldId |
   if (p.kampf && p.kampf.nutzer && h && h.ausdauer) ausdauerJe.set(p.kampf.nutzer, { wert: h.ausdauer.wert, zeit: Date.now() });
   if (p.kampf && p.kampf.nutzer && h && h.spezE !== undefined) spezJe.set(p.kampf.nutzer, { wert: h.spezE, zeit: Date.now() });
   Z.sim.verlassen(p.heldId); Z.spieler.delete(p); if (!Z.spieler.size) Z.leerSeit = Date.now(); namenMelden(Z); }
-function namenMelden(Z: Zone) { const m = JSON.stringify({ t: "namen", liste: [...Z.spieler].map((q) => { const w = Z.sim.nach(q.heldId || 0) as { stufe?: number } | undefined; const a = q.kampf && q.kampf.nutzer ? aussehenJe.get(q.kampf.nutzer) : undefined; const st = (w && w.stufe) || 1; q.lvGemeldet = st; if (q.kampf && q.kampf.nutzer) stufeSetzen(q.kampf.nutzer, st); return { id: q.heldId, name: q.name || "Wanderer", stufe: st, ...(a ? { a } : {}) }; }) });
+/** Sichtbare Ausrüstung eines Spielers für die Mitspieler (Wort des Nutzers 11.12.) */
+const angVon = (q: Platz): ReturnType<typeof sichtbarAngelegt> => { const iv = q.kampf && q.kampf.nutzer ? inventarVon(q.kampf.nutzer) : undefined; return sichtbarAngelegt(iv ? iv.angelegt : q.v1 ? q.v1.angelegt : undefined); };
+function namenMelden(Z: Zone) { const m = JSON.stringify({ t: "namen", liste: [...Z.spieler].map((q) => { const w = Z.sim.nach(q.heldId || 0) as { stufe?: number } | undefined; const a = q.kampf && q.kampf.nutzer ? aussehenJe.get(q.kampf.nutzer) : undefined; const st = (w && w.stufe) || 1; q.lvGemeldet = st; if (q.kampf && q.kampf.nutzer) stufeSetzen(q.kampf.nutzer, st); const ang = angVon(q); q.angGemeldet = angSchluessel(ang); return { id: q.heldId, name: q.name || "Wanderer", stufe: st, ...(a ? { a } : {}), ang }; }) });
   for (const q of Z.spieler) if (q.ws.readyState === WebSocket.OPEN) q.ws.send(m); }
 const plaetze = new Set<Platz>();
 /* ---------- Koop-Gruppen: nur im Arbeitsspeicher, über einen Code aus sechs Buchstaben. Der Anführer spielt die Kampagne, bis zu zwei Mitspieler kommen in seine Kämpfe. ---------- */
@@ -580,7 +585,8 @@ setInterval(() => {
       if (q.kampf && !q.kampf.fertig) for (const ev of z.ev) { if (ev.a === "ep" && ev.id === q.heldId) q.kampf.ep += ev.n; if (ev.a === "stufe") stufe = true; }
       if (q.ws.readyState === WebSocket.OPEN) { if (q.ws.bufferedAmount < 65536) { const sz = Z.sim.sichtFuer(z, q.heldId || 0); if (q.zd) { const r = deltaVon(sz, q.dStand || null); if (!q.dStand || !q.dTy) q.dTy = new Map(); q.dStand = r.stand; q.ws.send(JSON.stringify({ t: "zd", z: q.zd2 ? zdPacken(r.d, q.dTy) : r.d })); } else q.ws.send(JSON.stringify({ t: "z", z: sz })); ZUSTAENDE.gesendet++; } else { ZUSTAENDE.uebersprungen++; q.dStand = null; /* ausgelassen: als Nächstes wieder der Grundstand */ } } zwischenbuchen(q, Z.sim, jetzt); /* Zähler: Zustände wegen vollem Puffer weggelassen (Bugs 02.12.) */
       if (q.v1 && q.heldId && q.kampf && q.kampf.nutzer && jetzt - (q.v1T || 0) >= 1000) { q.v1T = jetzt; v1Takt(sb, q.kampf.nutzer, q.v1, Z.sim, q.heldId); } /* Skill-XP: Level prüfen, alle 10 s buchen */
-      if (q.heldId && q.lvGemeldet !== undefined) { const w = Z.sim.nach(q.heldId) as { stufe?: number } | undefined; if (w && (w.stufe || 1) !== q.lvGemeldet) stufe = true; } /* Heldenlevel gestiegen (Skills): Namensschilder sofort neu */ }
+      if (q.heldId && q.lvGemeldet !== undefined) { const w = Z.sim.nach(q.heldId) as { stufe?: number } | undefined; if (w && (w.stufe || 1) !== q.lvGemeldet) stufe = true; } /* Heldenlevel gestiegen (Skills): Namensschilder sofort neu */
+      if (q.angGemeldet !== undefined && angSchluessel(angVon(q)) !== q.angGemeldet) stufe = true; /* An- oder Ausziehen: Mitspieler sehen die neue Ausrüstung (nur bei Änderung) */ }
     if (stufe) namenMelden(Z); }
   for (const p of plaetze) {
     if (jetzt - p.zuletzt > RUHE_MS) { Sitz.abmelden(p.ws); p.ws.close(1000, "ruhe"); continue; } // wer lange nichts tut, gibt den Platz frei

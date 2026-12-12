@@ -115,6 +115,29 @@
         7822.5,
         7386.5
       ]
+    },
+    {
+      "id": "bluetenhafen",
+      "name": "Blütenhafen",
+      "kapitaen": {
+        "name": "Kapitänin Ilva Lind",
+        "x": 7766,
+        "y": 5586.3,
+        "blick": [
+          -1,
+          0
+        ]
+      },
+      "schiff": {
+        "x": 7792,
+        "y": 5594,
+        "dreh": 0
+      },
+      "region": "fl_231_169",
+      "ankunft": [
+        7765.5,
+        5587.5
+      ]
     }
   ]
 }

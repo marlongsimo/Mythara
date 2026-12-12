@@ -14,7 +14,7 @@ let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t
 const FL = WELTKAMPF.filter((z) => z.region.startsWith("fl_"));
 check(FL.length >= 20 && FL.every((z) => WELTREGIONEN.includes(z.region)), `${FL.length} Festland-Gebiete gehören zur Kampfwelt und zur gemeinsamen Welt`);
 check(laufAus("3.2T.") === "...TT." && FL.every((z) => z.zeilen.length === z.h && z.zeilen[0].length === z.b), "Raster in Lauflängen, ausgeschrieben so groß wie das Gebiet");
-check(weltRegionBei(6230, 7150) === "fl_186_211" && weltRegionBei(6480, 6420) !== "fl_186_211", "die Region an einer Stelle: Küste bleibt Küste, die Waldmark Waldmark");
+check(weltRegionBei(6230, 7150) === "fl_186_211" && weltRegionBei(6476, 6417) !== "fl_186_211", "die Region an einer Stelle: Küste bleibt Küste, die Waldmark Waldmark");
 const t0 = Date.now(); setzeKarte(KARTEN.welt, FEIN); const s = Sim.welt(22, undefined, true), U = KARTEN.welt.ursprung, ms = Date.now() - t0;
 const n = (typ) => s.wesen.filter((w) => w.typ === typ && !w.tot && !w.gp).length; /* die gebauten Lager (ohne Gegnerplätze #130) */
 check(n("strandkrabbe") >= 3 && n("heidewolf") >= 5 && n("sandkriecher") >= 1 && n("mangrovenlurch") === 3, `Lager auf dem Festland stehen (Strandkrabben ${n("strandkrabbe")}, Heidewölfe ${n("heidewolf")}, Sandkriecher ${n("sandkriecher")}, Lurche ${n("mangrovenlurch")})`);

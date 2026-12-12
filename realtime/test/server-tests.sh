@@ -146,6 +146,8 @@ TESTS=(
   gruender
   reise-pause
   aussehen
+  mitspieler-welt
+  herkunft-godot
   reihe-drehung
   schmuck
   lagerschein
