@@ -50,7 +50,8 @@ static String gs(NSString *s) { return s ? String::utf8(s.UTF8String) : String()
 @end
 
 // ───────────── Bote: Nachrichten, Schema, Navigation ─────────────
-@interface RMBote : NSObject <WKScriptMessageHandler, WKURLSchemeHandler, WKNavigationDelegate>
+@interface RMBote : NSObject <WKScriptMessageHandler, WKURLSchemeHandler, WKNavigationDelegate, WKUIDelegate>
+- (void)zeigen:(NSString *)text;
 @property(nonatomic, assign) WebAnsicht *ziel;
 @property(nonatomic, weak) RMWebView *ansicht;
 @end
@@ -127,6 +128,7 @@ public:
 		w.scrollView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
 		w.allowsLinkPreview = NO;
 		w.navigationDelegate = bote;
+		w.UIDelegate = bote; // alert/confirm/prompt und window.open (ohne Delegate liefert confirm() stumm false)
 		if (@available(iOS 15.0, *)) w.underPageBackgroundColor = UIColor.clearColor;
 		if (@available(iOS 16.4, *)) w.inspectable = YES; // Safari → Entwickler (nur Test)
 		w.durchlass = YES;
@@ -222,12 +224,31 @@ static NSString *mime(NSString *pfad) {
 	else if ([NSJSONSerialization isValidJSONObject:b]) text = [[NSString alloc] initWithData:[NSJSONSerialization dataWithJSONObject:b options:0 error:nil] encoding:NSUTF8StringEncoding];
 	if (text) self.ziel->melden(gs(text));
 }
+- (void)zeigen:(NSString *)text {
+	// Fehler sichtbar machen: an Godot (Signal „fehler“) und als rotes Feld in der Seite (bruecke_app.ts: window.__rmFehler)
+	if (self.ziel) self.ziel->fehler_melden(gs(text));
+	NSData *j = [NSJSONSerialization dataWithJSONObject:@[ text ?: @"" ] options:0 error:nil];
+	NSString *arr = j ? [[NSString alloc] initWithData:j encoding:NSUTF8StringEncoding] : @"[\"?\"]";
+	NSString *str = arr.length > 2 ? [arr substringWithRange:NSMakeRange(1, arr.length - 2)] : @"\"?\"";
+	[self.ansicht evaluateJavaScript:[NSString stringWithFormat:@"window.__rmFehler&&window.__rmFehler(%@)", str] completionHandler:nil];
+}
 - (void)webView:(WKWebView *)w startURLSchemeTask:(id<WKURLSchemeTask>)t {
 	NSURL *url = t.request.URL;
-	NSString *pfad = url.path;
+	NSString *pfad = url.path ?: @"";
 	if ([pfad hasPrefix:@"/"]) pfad = [pfad substringFromIndex:1];
+	// Verzeichnis → index.html (der Browser macht es von selbst; „Ins Spiel“ navigiert auf „…/echtzeit/“)
+	if (pfad.length == 0 || [pfad hasSuffix:@"/"]) pfad = [pfad stringByAppendingString:@"index.html"];
 	PackedByteArray d = self.ziel ? self.ziel->datei_lesen(gs(pfad)) : PackedByteArray();
+	if (!d.size() && self.ziel && pfad.pathExtension.length == 0) {
+		NSString *p2 = [pfad stringByAppendingString:@"/index.html"];
+		d = self.ziel->datei_lesen(gs(p2));
+		if (d.size()) pfad = p2;
+	}
 	NSInteger status = d.size() ? 200 : 404;
+	if (!d.size()) {
+		NSString *e = pfad.pathExtension.lowercaseString;
+		if ([@[ @"html", @"js", @"json", @"css", @"woff2" ] containsObject:e]) [self zeigen:[@"404 " stringByAppendingString:pfad]]; // Bilder nicht: zu viele
+	}
 	NSData *daten = d.size() ? [NSData dataWithBytes:d.ptr() length:d.size()] : [NSData data];
 	NSHTTPURLResponse *r = [[NSHTTPURLResponse alloc] initWithURL:url statusCode:status HTTPVersion:@"HTTP/1.1"
 												headerFields:@{ @"Content-Type" : mime(pfad), @"Content-Length" : [NSString stringWithFormat:@"%lu", (unsigned long)daten.length],
@@ -245,7 +266,41 @@ static NSString *mime(NSString *pfad) {
 	if (self.ziel) self.ziel->geladen_melden();
 }
 - (void)webView:(WKWebView *)w didFailProvisionalNavigation:(WKNavigation *)n withError:(NSError *)e {
-	if (self.ziel) self.ziel->fehler_melden(gs(e.localizedDescription));
+	[self zeigen:[@"Navigation: " stringByAppendingString:e.localizedDescription ?: @"?"]];
+}
+- (void)webView:(WKWebView *)w didFailNavigation:(WKNavigation *)n withError:(NSError *)e {
+	[self zeigen:[@"Navigation fehlgeschlagen: " stringByAppendingString:e.localizedDescription ?: @"?"]];
+}
+// Links mit target=_blank / window.open: in derselben Ansicht laden
+- (WKWebView *)webView:(WKWebView *)w createWebViewWithConfiguration:(WKWebViewConfiguration *)c forNavigationAction:(WKNavigationAction *)a windowFeatures:(WKWindowFeatures *)f {
+	if (a.request.URL) [w loadRequest:a.request];
+	return nil;
+}
+- (UIViewController *)oberster:(WKWebView *)w {
+	UIViewController *v = w.window.rootViewController;
+	while (v.presentedViewController) v = v.presentedViewController;
+	return v;
+}
+- (void)webView:(WKWebView *)w runJavaScriptAlertPanelWithMessage:(NSString *)m initiatedByFrame:(WKFrameInfo *)f completionHandler:(void (^)(void))ch {
+	UIAlertController *a = [UIAlertController alertControllerWithTitle:nil message:m preferredStyle:UIAlertControllerStyleAlert];
+	[a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) { ch(); }]];
+	UIViewController *v = [self oberster:w];
+	if (v) [v presentViewController:a animated:YES completion:nil]; else ch();
+}
+- (void)webView:(WKWebView *)w runJavaScriptConfirmPanelWithMessage:(NSString *)m initiatedByFrame:(WKFrameInfo *)f completionHandler:(void (^)(BOOL))ch {
+	UIAlertController *a = [UIAlertController alertControllerWithTitle:nil message:m preferredStyle:UIAlertControllerStyleAlert];
+	[a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) { ch(YES); }]];
+	[a addAction:[UIAlertAction actionWithTitle:@"Abbrechen" style:UIAlertActionStyleCancel handler:^(UIAlertAction *x) { ch(NO); }]];
+	UIViewController *v = [self oberster:w];
+	if (v) [v presentViewController:a animated:YES completion:nil]; else ch(NO);
+}
+- (void)webView:(WKWebView *)w runJavaScriptTextInputPanelWithPrompt:(NSString *)p defaultText:(NSString *)d initiatedByFrame:(WKFrameInfo *)f completionHandler:(void (^)(NSString *))ch {
+	UIAlertController *a = [UIAlertController alertControllerWithTitle:nil message:p preferredStyle:UIAlertControllerStyleAlert];
+	[a addTextFieldWithConfigurationHandler:^(UITextField *t) { t.text = d; }];
+	[a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) { ch(a.textFields.firstObject.text); }]];
+	[a addAction:[UIAlertAction actionWithTitle:@"Abbrechen" style:UIAlertActionStyleCancel handler:^(UIAlertAction *x) { ch(nil); }]];
+	UIViewController *v = [self oberster:w];
+	if (v) [v presentViewController:a animated:YES completion:nil]; else ch(nil);
 }
 - (void)webViewWebContentProcessDidTerminate:(WKWebView *)w {
 	// iOS beendet den WebContent-Prozess bei Speichernot – dann neu laden (die Seite holt ihren Stand von Godot)
