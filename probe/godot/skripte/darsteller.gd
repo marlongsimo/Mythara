@@ -1061,6 +1061,8 @@ func _kamera_paket() -> Dictionary:
 
 # ───────────────────────── Treffer-Paket (Tippen / langes Drücken) ─────────────────────────
 ## px,py in Godot-Bildschirmpixeln (die Brücke rechnet CSS → Godot). Antwort: Bodenpunkt in Weltfeldern + getroffene Figuren.
+var _letzte_rb := {}   # Diagnose: Rechteckgröße (Godot-Bildpunkte) der zuletzt getroffenen Figuren/Stellen
+
 func treffer(pos: Vector2) -> Dictionary:
 	var k: Camera3D = haupt.kamera
 	var boden = null
@@ -1093,7 +1095,7 @@ func treffer(pos: Vector2) -> Dictionary:
 		var rahmen := Rect2(Vector2(sf.x - halb, oben - 10.0), Vector2(2.0 * halb, (unten - oben) + 20.0))
 		if rahmen.has_point(pos):
 			var mitte := Vector2(sf.x, (oben + unten) * 0.5)
-			treffer_liste.append({"id": id, "art": figuren[id].get("art", ""), "tiefe": k.global_position.distance_to(fuss), "d": mitte.distance_to(pos)})
+			treffer_liste.append({"id": id, "art": figuren[id].get("art", ""), "tiefe": k.global_position.distance_to(fuss), "d": mitte.distance_to(pos), "rb": rahmen.size})
 	# Stellen (Bäume, Erze, Werkstätten …): Bildschirm-Rechteck der Modellbox (8 Ecken projiziert), Art „stelle“, id = st-id
 	for sid in stellen:
 		var sn: Node3D = stellen[sid]
@@ -1116,11 +1118,12 @@ func treffer(pos: Vector2) -> Dictionary:
 			continue
 		var r2 := Rect2(minp - Vector2(10, 10), (maxp - minp) + Vector2(20, 20))
 		if r2.has_point(pos):
-			treffer_liste.append({"id": sid, "art": "stelle", "tiefe": k.global_position.distance_to(sn.global_position), "d": ((minp + maxp) * 0.5).distance_to(pos)})
+			treffer_liste.append({"id": sid, "art": "stelle", "tiefe": k.global_position.distance_to(sn.global_position), "d": ((minp + maxp) * 0.5).distance_to(pos), "rb": r2.size})
 	treffer_liste.sort_custom(func(a, b): return a["tiefe"] < b["tiefe"] if absf(a["tiefe"] - b["tiefe"]) > 0.6 else a["d"] < b["d"])
 	var ausgabe: Array = []
 	for f in treffer_liste:
 		ausgabe.append({"art": f["art"], "id": f["id"]})
+		_letzte_rb[String(f["id"])] = f["rb"]
 	var cp: Vector2 = css.call(pos) if css.is_valid() else pos
 	return {"px": cp.x, "py": cp.y, "boden": boden, "fig": ausgabe}
 
@@ -1132,10 +1135,10 @@ func tipp(pos: Vector2, lang := false) -> void:
 		var fid := String(f["id"])
 		if figuren.has(fid):
 			var wp: Vector3 = (figuren[fid]["fg"]["wurzel"] as Node3D).position
-			ids.append("%s@%.1f,%.1f" % [fid, wp.x + 6400.0, wp.z + 6400.0])   # Ort der Figur in GODOT (Weltfelder), zum Vergleich mit der Seitenstelle im Treffer-Log
+			ids.append("%s@%.1f,%.1f[%s]" % [fid, wp.x + 6400.0, wp.z + 6400.0, str(_letzte_rb.get(fid, "")).replace(" ", "")])   # Ort der Figur in GODOT (Weltfelder), zum Vergleich mit der Seitenstelle im Treffer-Log
 		else:
-			ids.append(fid)
-	an_seite.emit("console.info(%s)" % JSON.stringify("Godot %s: Figuren %s, Boden %s" % ["lang" if lang else "tipp", str(ids), str(paket["boden"])]))   # Diagnose: was kam an?
+			ids.append("%s[%s]" % [fid, str(_letzte_rb.get(fid, "")).replace(" ", "")])   # Stelle: Rechteckgröße in Godot-Bildpunkten
+	an_seite.emit("console.info(%s)" % JSON.stringify("Godot %s: Figuren %s, Boden %s | pos %s css %s vp %s fenster %s seite %s" % ["lang" if lang else "tipp", str(ids), str(paket["boden"]), str(pos), str(Vector2(paket["px"], paket["py"])), str(haupt.get_viewport().get_visible_rect().size), str(get_window().size), str(seite_gross)]))   # Diagnose: was kam an?
 
 ## Selbsttest ohne WebView: schickt dieselben Nachrichten wie die Seite und gibt die Antworten aus (Argument `darsteller dtest`).
 func selbsttest() -> void:
