@@ -584,6 +584,9 @@ func fenster_oeffnen(datei: String, schluessel := "", daten = null) -> void:
 	var inh: Control = skript.new()
 	if daten != null and "daten" in inh:
 		inh.daten = daten
+	if inh is RFenster:
+		_rfenster_oeffnen(inh)
+		return
 	var sz: Vector2 = skript.call("groesse") if skript.has_method("groesse") else LederFenster.STANDARD
 	var titel: String = skript.call("titel") if skript.has_method("titel") else datei
 	_fenster = LederFenster.new(Tx.t(titel), sz)
@@ -619,6 +622,21 @@ func fenster_oeffnen(datei: String, schluessel := "", daten = null) -> void:
 	_fenster.inhalt.add_child(inh)
 	if inh.has_signal("schliessen"):
 		inh.connect("schliessen", fenster_schliessen)
+
+## Fenster im Theme-Look (RFenster): sitzt rechts am Rand des nutzbaren Bereichs, 6 CSS-Punkte links der Rundknopf-Leiste, unten bündig (wie im Original)
+func _rfenster_oeffnen(w: RFenster) -> void:
+	var nb := nutzbar()
+	var css := 923.0 / 393.0                                 # HUD-Einheiten je CSS-Punkt
+	var leiste_links := nb.end.x - (852.0 - 763.4) * css      # linke Kante der linken Säule
+	var koerper_rechts := leiste_links - 6.0 * css
+	var gs := w.hud_groesse()
+	var vers := w.hud_koerper_versatz()
+	w.position = Vector2(koerper_rechts - w.elem.x * css - vers.x, nb.end.y - gs.y)
+	w.schliessen.connect(fenster_schliessen)
+	_fenster_rf = w
+	add_child(w)
+
+var _fenster_rf: RFenster
 
 const UEBERLAGERUNG := ["aktionsmenue", "tipp"]
 var _ueber: Control
@@ -664,6 +682,9 @@ func fenster_schliessen() -> void:
 	if _fenster and is_instance_valid(_fenster):
 		_fenster.queue_free()
 	_fenster = null
+	if _fenster_rf and is_instance_valid(_fenster_rf):
+		_fenster_rf.queue_free()
+	_fenster_rf = null
 
 # ── Handel: Anfrage-Abfrage, offenes Handelsfenster ──
 
