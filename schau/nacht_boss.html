@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bosskampf: Frostwitwe (Hochkant, mit Oberfläche)</title>
+<script>{const b=document.createElement("base");b.href=new URL("../echtzeit/",location.href).href;document.head.prepend(b);
+/* Aufnahme: feste Zufalls-Saat (?saat=n, im Aufnahme-Modus Standard 1), damit jeder Lauf gleich aussieht; ?ui=0 blendet alle Spiel-Einblendungen aus */
+const Q=new URLSearchParams(location.search);if(Q.get("auto")==="1"||Q.has("saat")){let z=(Number(Q.get("saat"))||1)>>>0;Math.random=()=>{z=(z+0x6D2B79F5)>>>0;let t=z;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+if(Q.get("ui")==="0"){const s=document.createElement("style");s.textContent=".ez-splat,.ez-zahl3d,.ez-balken3d,.ez-name3d,.ez-blase3d,#ez-stufe,#ez-xpdrops,.ez-handel,#ez-dorf-hilfe{display:none!important}";document.head.appendChild(s);}
+}</script>
+<style>/* Schriften selbst ausgeliefert statt Google Fonts (Datenschutz, 09.12.) */@font-face{font-family:"Cinzel";src:url("/fonts/cinzel-latin-600-normal.woff2") format("woff2");font-weight:500 700;font-display:swap}@font-face{font-family:"Cormorant Garamond";src:url("/fonts/cormorant-garamond-latin-400-normal.woff2") format("woff2");font-weight:300 500;font-display:swap}@font-face{font-family:"Cormorant Garamond";src:url("/fonts/cormorant-garamond-latin-600-normal.woff2") format("woff2");font-weight:600 700;font-display:swap}@font-face{font-family:"Cormorant Garamond";src:url("/fonts/cormorant-garamond-latin-400-italic.woff2") format("woff2");font-weight:300 700;font-style:italic;font-display:swap}@font-face{font-family:"Inter";src:url("/fonts/inter-latin-400-normal.woff2") format("woff2");font-weight:300 500;font-display:swap}@font-face{font-family:"Inter";src:url("/fonts/inter-latin-600-normal.woff2") format("woff2");font-weight:600 800;font-display:swap}</style>
+<style>
+:root{color-scheme:dark;--ink:#f4ede4;--dim:#b9ad9f;--akzent:#d6b066;--karte:rgba(20,14,9,.82)}
+html,body{height:100%;margin:0;background:#000;color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+*{box-sizing:border-box;min-width:0}
+#buehne{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#000;overflow:hidden;touch-action:none}
+#buehne canvas{display:block;touch-action:none}
+#karte{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(560px,calc(100% - 32px));background:var(--karte);backdrop-filter:blur(8px);border:1px solid rgba(214,176,102,.45);border-radius:12px;padding:18px 20px 20px;z-index:20}
+#karte[hidden]{display:none}
+#karte h1{font:700 24px/1.15 Cinzel,serif;margin:0 0 4px;color:#f3d895}
+#karte p{margin:0 0 12px;color:var(--dim);font-size:14px}
+#karte small{display:block;color:var(--dim);font-size:12px;margin:-4px 0 12px}
+.zeile{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.zeile span{width:64px;color:var(--dim);font-size:13px}
+button{font:600 14px Inter,sans-serif;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:9px;min-height:40px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:#efe5cf;color:#1a120a;border-color:#efe5cf}
+button:focus-visible{outline:2px solid var(--akzent);outline-offset:2px}
+#start{width:100%;margin-top:6px;min-height:48px;font-size:16px;background:var(--akzent);border-color:var(--akzent);color:#1f1206}
+#start:disabled{opacity:.5;cursor:wait}
+#laden{height:4px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden;margin-top:12px}
+#balken{height:100%;width:0;background:var(--akzent);transition:width .3s}
+#status{font-size:12px;color:var(--dim);margin-top:6px}
+#hinweis{position:fixed;top:max(12px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);font-size:12px;color:rgba(255,255,255,.6);z-index:20;transition:opacity 1s;pointer-events:none}
+body.laeuft{cursor:grab}
+body.auto{cursor:none}
+
+</style></head><body>
+<div id="buehne"></div>
+<div id="hinweis" hidden>Esc oder Doppelklick: Bedienung · R: Kamera zurück</div>
+<div id="karte">
+  <h1>Bosskampf: Frostwitwe (Hochkant, mit Oberfläche)</h1>
+  <p>Held in Steinvogt-Rüstung mit Eidzweihänder gegen die Frostwitwe: Eisfeld, Frostnova, sie fällt, Beute leuchtet. Shot: boss. Läuft in Schleife.</p>
+  <small>Kamera: ziehen = drehen · Rechtsklick/Umschalt ziehen = verschieben · Mausrad = zoomen. Am Handy: ein Finger drehen, zwei Finger zoomen und verschieben.</small>
+  
+  <div class="zeile"><span>Format</span><button id="f-auto" aria-pressed="true">Bildschirm</button><button id="f-quer" aria-pressed="false">16:9</button><button id="f-hoch" aria-pressed="false">9:16</button></div>
+  <button id="start" disabled>Lädt …</button>
+  <div id="laden"><div id="balken"></div></div>
+  <div id="status">Welt wird geladen.</div>
+</div>
+<script type="module" src="../schau/js/nacht_boss.js"></script>
+</body></html>
+

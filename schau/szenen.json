@@ -8,7 +8,7 @@
       "beschreibung": "Eine Fernkämpferin in mythischer Sturmfeder-Rüstung schießt mit dem Seelenbogen auf die Zielscheibe der Waldmark: Bogen-Bewegung, Pfeilflug und Treffer im Takt des Spiels.",
       "dauer": 20,
       "art": "spiel",
-      "datum": "2026-12-01",
+      "datum": "2026-12-07",
       "quer": "fern.html?auto=1&format=quer",
       "hoch": "fern.html?auto=1&format=hoch",
       "shots": [
@@ -61,7 +61,7 @@
       "beschreibung": "Ein Held in legendärer Waldläufer-Rüstung fällt eine Eibe in den Fahlen Weiten: Schläge im Takt des Spiels, Kernschlag, XP-Anzeige, „Holzfällerei Stufe 30“, die Eibe fällt.",
       "dauer": 20,
       "art": "spiel",
-      "datum": "2026-12-03",
+      "datum": "2026-12-07",
       "quer": "holz.html?auto=1&format=quer",
       "hoch": "holz.html?auto=1&format=hoch",
       "shots": [
@@ -114,7 +114,7 @@
       "beschreibung": "Ein Held in epischem Plattenpanzer baut bei Lehmfurt Schwarzeisen ab, schmilzt es an der Esse und schmiedet am Amboss einen Eiddolch.",
       "dauer": 29,
       "art": "spiel",
-      "datum": "2026-12-03",
+      "datum": "2026-12-07",
       "quer": "schmiede.html?auto=1&format=quer",
       "hoch": "schmiede.html?auto=1&format=hoch",
       "shots": [
@@ -167,7 +167,7 @@
       "beschreibung": "Ein Held in der Löwenwacht mit dem mythischen Eidzweihänder gegen Grumhold: Stampf-Ring und Felsbrocken mit roten Ansagefeldern, Ausweichen, Grumhold fällt.",
       "dauer": 30,
       "art": "spiel",
-      "datum": "2026-12-04",
+      "datum": "2026-12-09",
       "quer": "grumhold.html?auto=1&format=quer",
       "hoch": "grumhold.html?auto=1&format=hoch",
       "shots": [
@@ -244,7 +244,7 @@
       "beschreibung": "Eine Magierin im Frostschleier mit dem mythischen Sternenszepter gegen den Obersten Rabenpriester im Thronsaal.",
       "dauer": 30,
       "art": "spiel",
-      "datum": "2026-12-04",
+      "datum": "2026-12-09",
       "quer": "rabe.html?auto=1&format=quer",
       "hoch": "rabe.html?auto=1&format=hoch",
       "shots": [
@@ -321,7 +321,7 @@
       "beschreibung": "Ein Held in Sturmfeder-Rüstung geht eine Runde um den Marktplatz der Waldmark, Steinbert läuft hinterher.",
       "dauer": 25,
       "art": "spiel",
-      "datum": "2026-12-01",
+      "datum": "2026-12-07",
       "quer": "pet.html?auto=1&format=quer",
       "hoch": "pet.html?auto=1&format=hoch",
       "shots": [
@@ -366,7 +366,7 @@
       "beschreibung": "Spieler auf dem Markt der Waldmark mit Sprechblasen, zwei handeln im echten Handelsfenster.",
       "dauer": 25,
       "art": "spiel",
-      "datum": "2026-12-03",
+      "datum": "2026-12-07",
       "quer": "markt.html?auto=1&format=quer",
       "hoch": "markt.html?auto=1&format=hoch",
       "shots": [
@@ -419,7 +419,7 @@
       "beschreibung": "Ein Held mit Eidschwert und Sternenschild auf der Lichtung der Banditen im Kreuzwald: Hiebe, Trefferzahlen, XP, der erste Bandit fällt, Beute aufheben, zwei weitere stürmen heran.",
       "dauer": 27,
       "art": "spiel",
-      "datum": "2026-12-04",
+      "datum": "2026-12-09",
       "quer": "kreuzwald.html?auto=1&format=quer",
       "hoch": "kreuzwald.html?auto=1&format=hoch",
       "shots": [
@@ -480,7 +480,7 @@
       "beschreibung": "Filmische Fassung im Abendlicht: Nahaufnahme beim Erheben des Schwerts, Banditen stürmen heran, Zeitlupe und Funken beim tödlichen Hieb, Kranfahrt über die Lichtung.",
       "dauer": 26,
       "art": "film",
-      "datum": "2026-12-04",
+      "datum": "2026-12-09",
       "quer": "kreuzwald_film.html?auto=1&format=quer",
       "hoch": "kreuzwald_film.html?auto=1&format=hoch",
       "shots": []
@@ -492,7 +492,7 @@
       "beschreibung": "Eine Anglerin am Steg des Schilfsees im Abendlicht: Auswerfen, Wellenkreise, das Wasser schäumt, drei Mühlbarsche, XP und „Fischen Stufe 20“. Filmische Shots und Spielansicht gemischt.",
       "dauer": 25,
       "art": "gemischt",
-      "datum": "2026-12-04",
+      "datum": "2026-12-07",
       "quer": "angeln.html?auto=1&format=quer",
       "hoch": "angeln.html?auto=1&format=hoch",
       "shots": []
@@ -504,7 +504,7 @@
       "beschreibung": "Ein Magier an der Linde von Weidenhain nimmt den Wegstein, er leuchtet auf, die Lichtsäule trägt ihn fort – Ankunft am Wegstein von Kielmund, er läuft los zum Hafen.",
       "dauer": 22,
       "art": "gemischt",
-      "datum": "2026-12-03",
+      "datum": "2026-12-07",
       "quer": "reise.html?auto=1&format=quer",
       "hoch": "reise.html?auto=1&format=hoch",
       "shots": []
@@ -516,7 +516,7 @@
       "beschreibung": "Ruhige Kamerafahrten im Abendlicht: über den Markt der Waldmark, Helden unterwegs, dann über die Dächer von Weidenhain bis zur Linde.",
       "dauer": 25,
       "art": "film",
-      "datum": "2026-12-03",
+      "datum": "2026-12-07",
       "quer": "welt.html?auto=1&format=quer",
       "hoch": "welt.html?auto=1&format=hoch",
       "shots": []
@@ -528,7 +528,7 @@
       "beschreibung": "Nahaufnahme an der Linde von Weidenhain im Abendlicht: Splitter strömen zusammen, ein Blitz, der Gründer-Splitterfuchs erscheint neben dem Helden und freut sich.",
       "dauer": 12,
       "art": "film",
-      "datum": "2026-12-03",
+      "datum": "2026-12-07",
       "quer": "fuchs_erscheinen.html?auto=1&format=quer",
       "hoch": "fuchs_erscheinen.html?auto=1&format=hoch",
       "shots": []
@@ -540,7 +540,7 @@
       "beschreibung": "Held und Splitterfuchs gehen im Abendlicht durch Weidenhain zur Linde, die Kamera läuft tief am Boden neben dem Fuchs.",
       "dauer": 18,
       "art": "film",
-      "datum": "2026-12-03",
+      "datum": "2026-12-07",
       "quer": "fuchs_abend.html?auto=1&format=quer",
       "hoch": "fuchs_abend.html?auto=1&format=hoch",
       "shots": []
@@ -552,7 +552,7 @@
       "beschreibung": "Der Splitterfuchs sitzt auf dem Bindestein im Steinring an der Linde, Kristalle funkeln, die Kamera kreist langsam.",
       "dauer": 14,
       "art": "film",
-      "datum": "2026-12-03",
+      "datum": "2026-12-07",
       "quer": "fuchs_stein.html?auto=1&format=quer",
       "hoch": "fuchs_stein.html?auto=1&format=hoch",
       "shots": []
@@ -564,7 +564,7 @@
       "beschreibung": "Der Splitterfuchs folgt dem Helden auf die Lichtung im Kreuzwald und schaut dem Kampf zu; als der Bandit fällt, freut er sich und läuft zum Helden.",
       "dauer": 18,
       "art": "gemischt",
-      "datum": "2026-12-04",
+      "datum": "2026-12-09",
       "quer": "fuchs_kampf.html?auto=1&format=quer",
       "hoch": "fuchs_kampf.html?auto=1&format=hoch",
       "shots": []
@@ -576,7 +576,7 @@
       "beschreibung": "Held und Splitterfuchs von hinten vor der Weite der Glutsande-Steppe im Abendlicht, viel Himmel für Text („Gründer-Begleiter – nur bis 31.12.“).",
       "dauer": 12,
       "art": "film",
-      "datum": "2026-12-03",
+      "datum": "2026-12-07",
       "quer": "fuchs_schluss.html?auto=1&format=quer",
       "hoch": "fuchs_schluss.html?auto=1&format=hoch",
       "shots": []
@@ -588,7 +588,7 @@
       "beschreibung": "Nacht in Weidenhain: der Held legt die Hände auf den Bindestein, die Kristalle leuchten, die Lichtsäule trägt ihn fort – Morgengrauen in der Steppe der Glutsande, Blick über die fremde Gegend. Ohne Einblendungen, sechs Einstellungen.",
       "dauer": 34,
       "art": "sequenz",
-      "datum": "2026-12-03",
+      "datum": "2026-12-07",
       "quer": "riss.html?auto=1&format=quer",
       "hoch": "riss.html?auto=1&format=hoch",
       "shots": [
@@ -649,7 +649,7 @@
       "beschreibung": "Held und Splitterfuchs im Kreuzwald im Abendlicht: der Fuchs lauscht, drei Banditen brechen aus dem Waldrand, Kampf mit Zeitlupe und Funken, der letzte fällt, Beute glitzert, der Fuchs freut sich. Ohne Einblendungen, sieben Einstellungen.",
       "dauer": 33,
       "art": "sequenz",
-      "datum": "2026-12-04",
+      "datum": "2026-12-09",
       "quer": "hinterhalt.html?auto=1&format=quer",
       "hoch": "hinterhalt.html?auto=1&format=hoch",
       "shots": [
@@ -718,7 +718,7 @@
       "beschreibung": "Morgengrauen über Weidenhain: der Held kommt zur Jagdtafel, Jagdmeisterin Runa reicht ihm einen Auftrag, der Splitterfuchs springt heran, beide gehen über die Brücke aus dem Dorf in die Weite. Ohne Einblendungen, sechs Einstellungen.",
       "dauer": 36,
       "art": "sequenz",
-      "datum": "2026-12-03",
+      "datum": "2026-12-07",
       "quer": "aufbruch.html?auto=1&format=quer",
       "hoch": "aufbruch.html?auto=1&format=hoch",
       "shots": [
@@ -769,6 +769,270 @@
           "was": "über die Brücke aus dem Dorf, Kran in den Morgen",
           "quer": "aufbruch.html?auto=1&format=quer&shot=weg",
           "hoch": "aufbruch.html?auto=1&format=hoch&shot=weg"
+        }
+      ]
+    },
+    {
+      "id": "etappe1_waffen",
+      "datei": "etappe1_waffen.html",
+      "titel": "Etappe 1: die Nischenwaffen (Trailer)",
+      "beschreibung": "Mondsichel, Wüstenwind, Arkanum und Eisenwacht-Schildbogen in der Hand des Helden, dazu Wirbelwind, Arkan-Siegel und Eisenschuss mit Effekten in Zeitlupe. Shots: sichel, speer, buch, bogen. Etappe-1-Inhalte nur lokal in der Schau (Trailer „Die Wacht ruft“).",
+      "dauer": 9,
+      "art": "film",
+      "datum": "2026-12-08",
+      "quer": "etappe1_waffen.html?auto=1&format=quer",
+      "hoch": "etappe1_waffen.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "sichel",
+          "ab_s": 0,
+          "dauer_s": 9,
+          "was": "Mondsichel: Kreisfahrt, dann drei Hiebe, der letzte in Zeitlupe (Nacht)",
+          "quer": "etappe1_waffen.html?auto=1&format=quer&shot=sichel",
+          "hoch": "etappe1_waffen.html?auto=1&format=hoch&shot=sichel"
+        },
+        {
+          "id": "speer",
+          "ab_s": 0,
+          "dauer_s": 9,
+          "was": "Wüstenwind: Nahaufnahme, Spezialangriff Wirbelwind mit Effekt in Zeitlupe (Abendgold)",
+          "quer": "etappe1_waffen.html?auto=1&format=quer&shot=speer",
+          "hoch": "etappe1_waffen.html?auto=1&format=hoch&shot=speer"
+        },
+        {
+          "id": "buch",
+          "ab_s": 0,
+          "dauer_s": 9,
+          "was": "Arkanum: Nahaufnahme, Spezialangriff Arkan-Siegel in Zeitlupe",
+          "quer": "etappe1_waffen.html?auto=1&format=quer&shot=buch",
+          "hoch": "etappe1_waffen.html?auto=1&format=hoch&shot=buch"
+        },
+        {
+          "id": "bogen",
+          "ab_s": 0,
+          "dauer_s": 9,
+          "was": "Eisenwacht-Schildbogen: Nahaufnahme, Spezialangriff Eisenschuss in Zeitlupe (Morgen)",
+          "quer": "etappe1_waffen.html?auto=1&format=quer&shot=bogen",
+          "hoch": "etappe1_waffen.html?auto=1&format=hoch&shot=bogen"
+        }
+      ]
+    },
+    {
+      "id": "etappe1_bosse",
+      "datei": "etappe1_bosse.html",
+      "titel": "Etappe 1: Sandfürst und Turmmeister (Trailer)",
+      "beschreibung": "Die zwei neuen Bosse: Sandfürst im Lager der Karawanenräuber (Sandsturm-Feld, Wirbelwind) und Turmmeister am Grünen Turm (wechselnder Schutz, geladener Zauber). Shots: sand_auftritt, sand_kampf, turm_auftritt, turm_kampf. Nur lokal in der Schau (Trailer „Die Wacht ruft“).",
+      "dauer": 9,
+      "art": "film",
+      "datum": "2026-12-08",
+      "quer": "etappe1_bosse.html?auto=1&format=quer",
+      "hoch": "etappe1_bosse.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "sand_auftritt",
+          "ab_s": 0,
+          "dauer_s": 6.5,
+          "was": "Sandfürst: tiefe Kamera, er richtet sich auf (Abendgold, Glutsande)",
+          "quer": "etappe1_bosse.html?auto=1&format=quer&shot=sand_auftritt",
+          "hoch": "etappe1_bosse.html?auto=1&format=hoch&shot=sand_auftritt"
+        },
+        {
+          "id": "sand_kampf",
+          "ab_s": 0,
+          "dauer_s": 9,
+          "was": "Sandfürst: Sandsturm-Feld, der Held weicht aus und trifft mit Wirbelwind",
+          "quer": "etappe1_bosse.html?auto=1&format=quer&shot=sand_kampf",
+          "hoch": "etappe1_bosse.html?auto=1&format=hoch&shot=sand_kampf"
+        },
+        {
+          "id": "turm_auftritt",
+          "ab_s": 0,
+          "dauer_s": 6.5,
+          "was": "Turmmeister: tiefe Kamera, er hebt den Stab",
+          "quer": "etappe1_bosse.html?auto=1&format=quer&shot=turm_auftritt",
+          "hoch": "etappe1_bosse.html?auto=1&format=hoch&shot=turm_auftritt"
+        },
+        {
+          "id": "turm_kampf",
+          "ab_s": 0,
+          "dauer_s": 9,
+          "was": "Turmmeister: wechselnder Schutz, geladener Zauber, Unterbrechen",
+          "quer": "etappe1_bosse.html?auto=1&format=quer&shot=turm_kampf",
+          "hoch": "etappe1_bosse.html?auto=1&format=hoch&shot=turm_kampf"
+        }
+      ]
+    },
+    {
+      "id": "etappe1_werbung",
+      "datei": "etappe1_werbung.html",
+      "titel": "Etappe 1: TikTok-Werbung (mit Oberfläche)",
+      "beschreibung": "Sandfürst-Kampf mit Sandsturm-Feld, Wirbelwind, Boss fällt, Beute; Kill, seltene Beute, anlegen. Spielbild mit Oberfläche (?ui=1), Hochkant-Kameras. Shots: boss, beute. Nur lokal in der Schau (Etappe 1, ab 14.12.).",
+      "dauer": 17,
+      "art": "spiel",
+      "datum": "2026-12-09",
+      "quer": "etappe1_werbung.html?auto=1&format=quer",
+      "hoch": "etappe1_werbung.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "boss",
+          "ab_s": 0,
+          "dauer_s": 17.5,
+          "was": "TikTok: Sandfürst – Sandsturm, Spezialangriff, er fällt, Beute (mit Oberfläche, Hochkant)",
+          "quer": "etappe1_werbung.html?auto=1&format=quer&shot=boss",
+          "hoch": "etappe1_werbung.html?auto=1&format=hoch&shot=boss"
+        },
+        {
+          "id": "beute",
+          "ab_s": 0,
+          "dauer_s": 15.5,
+          "was": "TikTok: Kill, seltene Beute, anlegen, Held sieht anders aus (mit Oberfläche, Hochkant)",
+          "quer": "etappe1_werbung.html?auto=1&format=quer&shot=beute",
+          "hoch": "etappe1_werbung.html?auto=1&format=hoch&shot=beute"
+        }
+      ]
+    },
+    {
+      "id": "tagebuch",
+      "datei": "tagebuch.html",
+      "titel": "Entwickler-Tagebuch: Modelle und Boss (Hochkant)",
+      "beschreibung": "Dolch-Bandit in der Kreisfahrt (Vorher/Nachher mit ?grafik=scharf bzw. fluessig), Grumhold als Drahtgitter und mit seinen Bewegungen. Shots: modell, boss_modell, boss_bewegung.",
+      "dauer": 9,
+      "art": "film",
+      "datum": "2026-12-09",
+      "quer": "tagebuch.html?auto=1&format=quer",
+      "hoch": "tagebuch.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "modell",
+          "ab_s": 0,
+          "dauer_s": 9,
+          "was": "Tagebuch: Gegnermodell in der Kreisfahrt (Vorher/Nachher über ?grafik=scharf bzw. fluessig)",
+          "quer": "tagebuch.html?auto=1&format=quer&shot=modell",
+          "hoch": "tagebuch.html?auto=1&format=hoch&shot=modell"
+        },
+        {
+          "id": "boss_modell",
+          "ab_s": 0,
+          "dauer_s": 9,
+          "was": "Tagebuch: Grumhold als Drahtgitter, dann mit Fläche, Kreisfahrt",
+          "quer": "tagebuch.html?auto=1&format=quer&shot=boss_modell",
+          "hoch": "tagebuch.html?auto=1&format=hoch&shot=boss_modell"
+        },
+        {
+          "id": "boss_bewegung",
+          "ab_s": 0,
+          "dauer_s": 9,
+          "was": "Tagebuch: Grumhold zeigt Hieb, Stampfen und Wurf",
+          "quer": "tagebuch.html?auto=1&format=quer&shot=boss_bewegung",
+          "hoch": "tagebuch.html?auto=1&format=hoch&shot=boss_bewegung"
+        }
+      ]
+    },
+    {
+      "id": "tagebuch2",
+      "datei": "tagebuch2.html",
+      "titel": "Entwickler-Tagebuch: Ankerholm und Splitterstadt (Plan)",
+      "beschreibung": "Einsteigerinsel Ankerholm mit Arvid, Hauke, Merle, Telse und dem Tod am Feuer; Splitterstadt als Modell-Zusammenstellung auf der geplanten Wiese (nicht in der Welt gebaut). Shots: i_strand, i_tod, i_arvid, i_hauke, i_merle, i_telse, s_kran, s_nah.",
+      "dauer": 9,
+      "art": "film",
+      "datum": "2026-12-09",
+      "quer": "tagebuch2.html?auto=1&format=quer",
+      "hoch": "tagebuch2.html?auto=1&format=hoch",
+      "shots": []
+    },
+    {
+      "id": "nacht_boss",
+      "datei": "nacht_boss.html",
+      "titel": "Bosskampf: Frostwitwe (Hochkant, mit Oberfläche)",
+      "beschreibung": "Held in Steinvogt-Rüstung mit Eidzweihänder gegen die Frostwitwe: Eisfeld, Frostnova, sie fällt, Beute leuchtet. Shot: boss.",
+      "dauer": 17,
+      "art": "spiel",
+      "datum": "2026-12-10",
+      "quer": "nacht_boss.html?auto=1&format=quer",
+      "hoch": "nacht_boss.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "boss",
+          "ab_s": 0,
+          "dauer_s": 26,
+          "was": "Frostwitwe: Eisfeld, Frostnova, sie fällt, Beute (mit Oberfläche, Hochkant)",
+          "quer": "nacht_boss.html?auto=1&format=quer&shot=boss",
+          "hoch": "nacht_boss.html?auto=1&format=hoch&shot=boss"
+        }
+      ]
+    },
+    {
+      "id": "kochorte",
+      "datei": "kochorte.html",
+      "titel": "Kochen an verschiedenen Feuerstellen (Hochkant)",
+      "beschreibung": "Die Köchin läuft zum Feuer und brät zweimal (echte Kochbewegung, Garpunkt, XP). ?ort=feuer_rabenmoor|feuer_ankerholm|feuer_moewenbucht|feuer_osthang|feuer_weidenhain, ?rezept=fisch_<name>_gebraten.",
+      "dauer": 14,
+      "art": "spiel",
+      "datum": "2026-12-10",
+      "quer": "kochorte.html?auto=1&format=quer",
+      "hoch": "kochorte.html?auto=1&format=hoch",
+      "shots": []
+    },
+    {
+      "id": "modellschau",
+      "datei": "modellschau.html",
+      "titel": "Modellschau (Tagebuch)",
+      "beschreibung": "Beliebiges glb in der Kreisfahrt auf der Wiese (?glb=medien/tmp/<datei>.glb), für Vorher/Nachher-Vergleiche.",
+      "dauer": 18,
+      "art": "film",
+      "datum": "2026-12-11",
+      "quer": "modellschau.html?auto=1&format=quer",
+      "hoch": "modellschau.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "modell",
+          "ab_s": 0,
+          "dauer_s": 18,
+          "was": "Modellschau: Kreisfahrt um ein glb (?glb=…)",
+          "quer": "modellschau.html?auto=1&format=quer&shot=modell",
+          "hoch": "modellschau.html?auto=1&format=hoch&shot=modell"
+        }
+      ]
+    },
+    {
+      "id": "parade",
+      "datei": "parade.html",
+      "titel": "Werbe-Clip: Zeig, was du trägst (Hochkant)",
+      "beschreibung": "Fünf Helden in unterschiedlichen Rüstungen und Waffen auf dem Marktplatz, Kamerafahrt entlang der Reihe, Kran am Ende (Mitspieler sehen die Ausrüstung).",
+      "dauer": 28,
+      "art": "film",
+      "datum": "2026-12-12",
+      "quer": "parade.html?auto=1&format=quer",
+      "hoch": "parade.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "parade",
+          "ab_s": 0,
+          "dauer_s": 28,
+          "was": "Werbe-Clip: fünf Helden in verschiedenen Rüstungen, Kamerafahrt an der Reihe entlang, Kran am Ende",
+          "quer": "parade.html?auto=1&format=quer&shot=parade",
+          "hoch": "parade.html?auto=1&format=hoch&shot=parade"
+        }
+      ]
+    },
+    {
+      "id": "flugort",
+      "datei": "flugort.html",
+      "titel": "Überflug über einen Ort (Hochkant)",
+      "beschreibung": "Kreisfahrt, die sich zum Ort hin senkt: ?x=&z=&r=&h=. Für Tagebuch-Clips zum Welt-Umbau.",
+      "dauer": 9,
+      "art": "film",
+      "datum": "2026-12-12",
+      "quer": "flugort.html?auto=1&format=quer",
+      "hoch": "flugort.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "flug",
+          "ab_s": 0,
+          "dauer_s": 9,
+          "was": "Überflug über einen Ort (?x=&z=)",
+          "quer": "flugort.html?auto=1&format=quer&shot=flug",
+          "hoch": "flugort.html?auto=1&format=hoch&shot=flug"
         }
       ]
     },
@@ -875,7 +1139,7 @@
       "beschreibung": "Ein Held in der Löwenwacht mit mythischem Eidschwert und Sternenschild auf dem Marktplatz der Waldmark.",
       "dauer": 19,
       "art": "spiel",
-      "datum": "2026-12-03",
+      "datum": "2026-12-07",
       "quer": "montur.html?auto=1&format=quer",
       "hoch": "montur.html?auto=1&format=hoch",
       "shots": [

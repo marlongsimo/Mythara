@@ -63,6 +63,97 @@ SHORTS3 = {
  "kino_flug": [("kl1", "regionen", "", 14.0, 4, "hookflug"), ("kl2", "hauptstaedte", "", 0.0, 10, None), ("kl3", "hauptstaedte", "", 10.0, 10, None), ("kl4", "hauptstaedte", "", 20.0, 10, None),
                ("kl5", "regionen", "", 0.0, 8, None), ("kl6", "regionen", "", 7.0, 8, None), ("kl7", "regionen", "", 21.0, 5, "cta")] }
 SHORTS2.update(SHORTS3)
+# TikTok-Werbung ab 14.12.: Spielbild mit Oberfläche (ui=1), Text mittig, CTA „riftmere.de · kostenlos im Browser“ + Gründer-Hinweis
+STYLE.update({k: {"grade": "eq=contrast=1.06:saturation=1.12:brightness=0.005,vignette=angle=0.38", "grain": 0, "musik": 24} for k in ("w_download", "w_boss", "w_beute", "w_fuchs")})
+SHORTS4 = {
+ "w_download": [("wd1", "grumhold", "ring", 9.5, 5, "hookk1"), ("wd2", "gruppenkampf", "", 10.0, 5, "hookk2"), ("wd3", "fuchs_abend", "", 6.0, 5, "hookk3"), ("wd4", "regionen", "", 14.0, 5, None), ("wd5", "gruppenkampf", "", 20.0, 6, "ctaw")],
+ "w_boss": [("wb1", "etappe1_werbung", "boss", 0.0, 22, "hookboss2"), ("wb2", "etappe1_werbung", "boss", 13.2, 8, "ctaw")],
+ "w_beute": [("wbe1", "etappe1_werbung", "beute", 0.0, 21, "hookbeute"), ("wbe2", "etappe1_werbung", "beute", 12.7, 5, "ctaw")],
+ "w_fuchs": [("wf1", "fuchs_erscheinen", "", 5.5, 7, "hookfuchs3"), ("wf2", "fuchs_abend", "", 3.0, 6, "hookfuchs4"), ("wf3", "fuchs_stein", "", 4.0, 5, None), ("wf4", "fuchs_schluss", "", 2.0, 7, "ctaw")] }
+SHORTS2.update(SHORTS4)
+# Entwickler-Tagebuch (Ich-Form, Texttafeln, echtes Spielbild, Frage am Ende, kein Logo): 5 Clips geplant, 3 mit vorhandenem Material
+STYLE.update({"tb1": {"grade": "eq=contrast=1.05:saturation=1.1,vignette=angle=0.3", "grain": 0, "musik": 4, "vol": 0.55},
+              "tb2": {"grade": "eq=contrast=1.05:saturation=1.1,vignette=angle=0.3", "grain": 0, "musik": 4, "vol": 0.55},
+              "tb3": {"grade": "eq=contrast=1.05:saturation=1.1,vignette=angle=0.3", "grain": 0, "musik": 12, "vol": 0.55}})
+SHORTS5 = {
+ "tb1": [("tbsplit", "split", "", 0, 30, [("tb1hook", 0, 3), ("tb1lab", 3, 22), ("tb1alt", 11, 22), ("tb1frage", 22, None)])],
+ "tb2": [("tb2a", "tagebuch", "boss_modell", 0.0, 12, [("tb2hook", 0, 5), ("tb2n1", 5, 12)]), ("tb2b", "tagebuch", "boss_bewegung", 0.5, 13, [("tb2n2", 1, 13)]),
+         ("tb2c", "grumhold", "ring", 8.5, 8, [("tb2n3", 1, 8)]), ("tb2d", "grumhold", "nah", 13.0, 7, None), ("tb2e", "grumhold", "film_faellt", 24.0, 8, "tb2frage")],
+ "tb3": [("tb3a", "grumhold", "ring", 9.5, 4, "hooktb3"), ("tb3b", "holz", "aufstieg", 10.8, 5, "tb3n1"), ("tb3c", "angeln", "", 8.0, 5, "tb3n2"), ("tb3d", "regionen", "", 14.0, 5, "tb3n3"),
+         ("tb3e", "fuchs_abend", "", 6.0, 5, "tb3n4"), ("tb3f", "gruppenkampf", "", 14.0, 5, None), ("tb3g", "gruppenkampf", "", 22.0, 7, "tb3frage")] }
+SHORTS2.update(SHORTS5)
+def jobs_tb():
+    J = []
+    for L in SHORTS5.values():
+        for (i, sz, sh, ab, nb, tx) in L:
+            if sz == "split": continue
+            J.append(dict({"szene": sz, "format": "hoch", "ui": 0 if sz in ("regionen", "tagebuch") else 1, "fps": 30, "sek": beats(nb) + 0.4, "auf": 1.0, "ab": ab, "out": f"{OUT}/{i}-hoch"}, **({"shot": sh} if sh else {})))
+    for nm, ex in (("tbalt", "alt=1"), ("tbneu", "")):
+        J.append(dict({"szene": "tagebuch", "format": "quer", "ui": 0, "fps": 30, "sek": beats(30) + 0.4, "auf": 1.0, "ab": 0.0, "shot": "modell", "out": f"{OUT}/{nm}-quer"}, **({"extra": ex} if ex else {})))
+    return J
+STYLE.update({k: {"grade": "eq=contrast=1.05:saturation=1.1,vignette=angle=0.3", "grain": 0, "musik": 4, "vol": 0.55} for k in ("tb4", "tb5")})
+SHORTS6 = {
+ "tb4": [("tg1", "tagebuch2", "i_strand", 1.0, 5, "hooksack"), ("tg2", "tagebuch2", "i_arvid", 2.0, 5, "sack1"), ("tg3", "tagebuch2", "i_tod", 0.8, 9, [("sack2a", 0, 4), ("sack2b", 4, 9)]),
+         ("tg4", "tagebuch2", "i_hauke", 2.0, 5, "sack3"), ("tg5", "tagebuch2", "i_arvid", 4.5, 5, "sack4"), ("tg6", "tagebuch2", "i_merle", 2.0, 5, "sack5"), ("tg7", "tagebuch2", "i_telse", 2.0, 5, "sack6"),
+         ("tg8", "tagebuch2", "i_strand", 4.0, 5, "sack7"), ("tg9", "tagebuch2", "i_strand", 6.0, 4, "sack8"), ("tg10", "tagebuch2", "i_telse", 5.0, 6, "sackfrage")],
+ "tb5": [("ts1", "plan", "", 0, 11, "hookstadt"), ("ts2", "tagebuch2", "s_kran", 0.0, 14, "stadt1"), ("ts3", "tagebuch2", "s_nah", 1.0, 13, [("stadt2", 0, 6), ("stadtfrage", 6, None)])] }
+SHORTS2.update(SHORTS6)
+def jobs_tb2():
+    return [{"szene": sz, "format": "hoch", "ui": 0, "fps": 30, "sek": beats(nb) + 0.4, "auf": 1.0, "ab": ab, "shot": sh, "out": f"{OUT}/{i}-hoch"} for L in SHORTS6.values() for (i, sz, sh, ab, nb, tx) in L if sz != "plan"]
+# Nachtläufe (ab 10.12.): je Clip eigene Einträge, hier die Clips des 10.12.
+STYLE.update({"n1011": {"grade": "eq=contrast=1.06:saturation=1.1,vignette=angle=0.35", "grain": 0, "musik": 12, "vol": 0.7},
+              "n1012": {"grade": "eq=contrast=1.06:saturation=1.12,vignette=angle=0.35", "grain": 0, "musik": 24, "vol": 0.7}})
+SHORTS7 = {
+ "n1011": [("fb1", "nacht_boss", "boss", 0.0, 30, [("hookfrost", 0, 4), ("frost1", 4, 8), ("frost2", 8.5, 12.5), ("frost3", 20.5, 26)]), ("fb2", "nacht_boss", "boss", 18.1, 15, "ctaf")],
+ "n1012": [("kc1", "kochen", "", 2.0, 8, "hookkoch"), ("kc2", "kochen", "", 5.0, 7, "koch1"), ("kc3", "kochen", "", 9.0, 6, None), ("kc4", "kochen", "", 14.5, 8, "koch2"), ("kc5", "kochen", "", 19.0, 7, "koch3"), ("kc6", "kochen", "", 17.5, 9, "ctaf")] }
+SHORTS2.update(SHORTS7)
+# Levelguide Kochen (Wiki wiki/levelguide/kochen.html, Stufen und Orte aus den Spieldaten; XP/h absichtlich nicht gezeigt)
+STYLE["n1012b"] = {"grade": "eq=contrast=1.06:saturation=1.1,vignette=angle=0.35", "grain": 0, "musik": 12, "vol": 0.7}
+SHORTS7["n1012b"] = [("kc3", "kochen", "", 9.0, 4, "hooklg"), ("kc1", "kochen", "", 2.0, 5, "lg1"), ("kc2", "kochen", "", 5.0, 5, "lg2"), ("kc4", "kochen", "", 14.5, 5, "lg3"), ("kc5", "kochen", "", 19.0, 5, "lg4"),
+                     ("kc3", "kochen", "", 9.0, 5, "lg5"), ("kc1", "kochen", "", 2.0, 5, "lg6"), ("kc2", "kochen", "", 5.0, 5, "lgtip"), ("kc6", "kochen", "", 17.5, 7, "ctaf")]
+SHORTS2.update(SHORTS7)
+# Levelguide Kochen 1–100 an fünf Feuerstellen (echte Kochbewegung, Szene kochorte; Stufen/Fische aus wiki/levelguide/kochen.html, Maximalstufe 100)
+STYLE["n1012c"] = {"grade": "eq=contrast=1.06:saturation=1.12,vignette=angle=0.35", "grain": 0, "musik": 12, "vol": 0.7}
+KOCH = [("lk1", "feuer_rabenmoor", "fisch_bachling_gebraten"), ("lk2", "feuer_ankerholm", "fisch_muehlbarsch_gebraten"), ("lk3", "feuer_moewenbucht", "fisch_moorhecht_gebraten"),
+        ("lk4", "feuer_osthang", "fisch_wels_gebraten"), ("lk5", "feuer_weidenhain", "fisch_glutwels_gebraten"), ("lk6", "feuer_weidenhain", "fisch_glutwels_gebraten")]
+SHORTS7["n1012c"] = [("lk1", "kochorte", "", 0.5, 9, [("hooklg2", 0, 5), ("lkk1", 5, 9)]), ("lk2", "kochorte", "", 0.5, 9, "lkk2"), ("lk3", "kochorte", "", 0.5, 9, "lkk3"), ("lk4", "kochorte", "", 0.5, 9, "lkk4"),
+                     ("lk5", "kochorte", "", 0.5, 9, "lkk5"), ("lk6", "kochorte", "", 5.0, 7, "ctaf")]
+SHORTS2.update(SHORTS7)
+def jobs_koch():
+    return [{"szene": "kochorte", "format": "hoch", "ui": 1, "fps": 30, "sek": 9 * B + 0.4 if i != "lk6" else 7 * B + 0.4, "auf": 1.0, "ab": 0.5 if i != "lk6" else 5.0, "extra": f"ort={o}&rezept={r}", "out": f"{OUT}/{i}-hoch"} for (i, o, r) in KOCH]
+# Tagebuch 11.12.: „Ich habe Weltobjekte abgespeckt“ (#355, Dreieckszahlen aus den glb-Dateien gemessen): Holzstapel 5.955→1.500, Kutsche 5.884→2.500, Fähre 12.536→3.000
+STYLE["n1101"] = {"grade": "eq=contrast=1.05:saturation=1.1,vignette=angle=0.3", "grain": 0, "musik": 4, "vol": 0.55}
+SHORTS7["n1101"] = [("tgA", "split", "", 0, 10, [("tg_hook", 0, 5), ("lab_holz", 0, 10), ("tg_jetzt", 5, 7.5), ("tg_gleich", 7.5, 10)]), ("tgB", "split", "", 0, 10, [("tg_draht", 0, 10), ("lab_holz", 0, 10)]),
+                    ("tgC", "split", "", 0, 10, [("lab_kutsche", 0, 10), ("tg_kutsche", 0, 4)]), ("tgD", "split", "", 0, 14, [("lab_faehre", 0, 14), ("tg_faehre", 0, 4), ("tg_16", 4.5, 9), ("tgfrage", 9.5, None)])]
+SHORTS2.update(SHORTS7)
+OBJ = [("hsa", "holzstapel_alt", ""), ("hsn", "holzstapel_neu", ""), ("hda", "holzstapel_alt", "&draht=1"), ("hdn", "holzstapel_neu", "&draht=1"), ("kda", "kutsche_alt", "&draht=1"), ("kdn", "kutsche_neu", "&draht=1"),
+       ("fda", "faehre_alt", "&draht=1"), ("fdn", "faehre_neu", "&draht=1")]
+def jobs_obj():
+    return [{"szene": "modellschau", "shot": "modell", "format": "quer", "ui": 0, "fps": 30, "sek": (14 if i.startswith("fd") else 10) * B + 0.4, "auf": 1.0, "ab": 1.0, "extra": f"glb=medien/tmp/{g}.glb{d}", "out": f"{OUT}/{i}-quer"} for (i, g, d) in OBJ]
+# Filmischer Clip 11.12. abends: Wegstein-Reise und Stufenaufstieg (Schau-Szenen reise, levelup)
+STYLE["n1102"] = {"grade": "eq=contrast=1.07:saturation=1.12,colorbalance=rm=0.02:bm=-0.02,vignette=angle=0.4", "grain": 5, "musik": 0, "vol": 0.7}
+SHORTS7["n1102"] = [("fk1", "reise", "", 8.0, 4, "hookfilm"), ("fk2", "reise", "", 0.0, 14, [("film1", 1, 8)]), ("fk3", "levelup", "", 2.0, 10, [("film2", 1, 8)]), ("fk4", "levelup", "", 8.0, 8, None), ("fk6", "levelup", "", 12.0, 8, "ctaf")]
+SHORTS2.update(SHORTS7)
+def jobs_f():
+    return [{"szene": sz, "format": "hoch", "ui": 0, "fps": 30, "sek": nb * B + 0.4, "auf": 1.0, "ab": ab, "out": f"{OUT}/{i}-hoch"} for (i, sz, sh, ab, nb, tx) in SHORTS7["n1102"]]
+# Werbe-Clip 12.12. morgens: „Zeig, was du trägst“ (Mitspieler sehen die Ausrüstung, #383), Szene parade
+STYLE["n1201"] = {"grade": "eq=contrast=1.06:saturation=1.12,vignette=angle=0.38", "grain": 0, "musik": 24, "vol": 0.7}
+SHORTS7["n1201"] = [("pa1", "parade", "parade", 0.0, 35, [("hookparade", 0, 4), ("parade1", 5, 12), ("parade2", 12.5, 20)]), ("pa2", "parade", "parade", 21.0, 10, "ctaf")]
+SHORTS2.update(SHORTS7)
+def jobs_p():
+    return [{"szene": "parade", "shot": "parade", "format": "hoch", "ui": 0, "fps": 30, "sek": nb * B + 0.4, "auf": 1.0, "ab": ab, "out": f"{OUT}/{i}-hoch"} for (i, sz, sh, ab, nb, tx) in SHORTS7["n1201"]]
+# Tagebuch 12.12. abends: „Ich habe die ganze Welt neu geordnet“ (#377), Überflüge über neue Orte auf der Blumeninsel (Szene flugort); Ortsnamen sind vorläufig und werden nicht genannt
+STYLE["n1202"] = {"grade": "eq=contrast=1.05:saturation=1.1,vignette=angle=0.3", "grain": 0, "musik": 4, "vol": 0.55}
+FLUG = [("fl1", 7735, 5586, 0.0, 9), ("fl2", 7452, 5812, 0.0, 9), ("fl3", 7328, 5823, 0.0, 9), ("fl4", 7498, 5739, 0.0, 9), ("fl5", 7735, 5586, 4.0, 7)]
+SHORTS7["n1202"] = [("fl1", "flugort", "flug", 0.0, 9, "hooktd"), ("fl2", "flugort", "flug", 0.0, 9, "td2"), ("fl3", "flugort", "flug", 0.0, 9, "td3"), ("fl4", "flugort", "flug", 0.0, 9, "td4"), ("fl5", "flugort", "flug", 4.0, 7, "tdfrage")]
+SHORTS2.update(SHORTS7)
+def jobs_td():
+    return [{"szene": "flugort", "shot": "flug", "format": "hoch", "ui": 0, "fps": 30, "sek": nb * B + 0.4, "auf": 1.0, "ab": ab, "extra": f"x={x}&z={z}", "out": f"{OUT}/{i}-hoch"} for (i, x, z, ab, nb) in FLUG]
+def jobs_n():
+    return [dict({"szene": sz, "format": "hoch", "ui": 1, "fps": 30, "sek": beats(nb) + 0.4, "auf": 1.0, "ab": ab, "out": f"{OUT}/{i}-hoch"}, **({"shot": sh} if sh else {})) for L in SHORTS7.values() for (i, sz, sh, ab, nb, tx) in L]
+def jobs_hoch4():
+    return [dict({"szene": sz, "format": "hoch", "ui": 0 if sz == "regionen" else 1, "fps": 30, "sek": beats(nb) + 0.4, "auf": 1.0, "ab": ab, "out": f"{OUT}/{i}-hoch"}, **({"shot": sh} if sh else {}))
+            for L in SHORTS4.values() for (i, sz, sh, ab, nb, tx) in L if sz != "phone"]
 def jobs_hoch2():
     J = []
     for L in (SHORTS3 if os.environ.get('NEU') == '3' else SHORTS2).values():
@@ -82,7 +173,7 @@ def jobs(fmt, out, n):
     return J
 if __name__ == "__main__":
     if sys.argv[1] == "jobs":
-        fmt, out, n = sys.argv[2], sys.argv[3], int(sys.argv[4]); OUT = out; J = (jobs_hoch2() if os.environ.get("NEU") else jobs_hoch()) if fmt == "hoch" else jobs(fmt, out, n)
+        fmt, out, n = sys.argv[2], sys.argv[3], int(sys.argv[4]); OUT = out; J = (jobs_td() if os.environ.get("NEU") == "12" else jobs_p() if os.environ.get("NEU") == "11" else jobs_f() if os.environ.get("NEU") == "10" else jobs_obj() if os.environ.get("NEU") == "9" else jobs_koch() if os.environ.get("NEU") == "8" else jobs_n() if os.environ.get("NEU") == "7" else jobs_tb2() if os.environ.get("NEU") == "6" else jobs_tb() if os.environ.get("NEU") == "5" else jobs_hoch4() if os.environ.get("NEU") == "4" else jobs_hoch2() if os.environ.get("NEU") else jobs_hoch()) if fmt == "hoch" else jobs(fmt, out, n)
         J.sort(key=lambda j: -j["sek"]); buckets = [[] for _ in range(n)]; last = [0] * n
         for j in J: k = last.index(min(last)); buckets[k].append(j); last[k] += j["sek"] + 15
         for k, b in enumerate(buckets): json.dump(b, open(f"{out}/jobs{k}.json", "w"), indent=1)

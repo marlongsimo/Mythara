@@ -161,6 +161,10 @@ body.auto{cursor:none}
 #ez-konto .tafel.menue .weltknopf b { font: 600 15px Cinzel, Georgia, serif; color: #f0d48a; }
 #ez-konto .tafel.menue .weltknopf i { font-style: normal; color: #c9a24f; font-size: 20px; line-height: 1; }
 #ez-konto .tafel.menue .weltknopf:hover { border-color: #c9a24f; }
+#ez-konto .tafel.menue .sprachzeile { display: flex; align-items: center; gap: 8px; width: 100%; margin: -6px 0 14px; padding: 8px 14px; border: 1px solid #4a3a1c; border-radius: 9px; background: rgba(20,15,10,.75); color: #eadcb6; font: 500 15px Inter, sans-serif; }
+/* Sprache: nur Anzeige, gewählt wird im Startbildschirm */
+    #ez-konto .tafel.menue .sprachzeile > span { flex: 1 1 auto; text-align: left; }
+#ez-konto .tafel.menue .sprachzeile small { font: 500 12.5px Inter, sans-serif; color: #b9a57c; }
 #ez-konto .tafel.menue .weltknopf:disabled { opacity: .5; cursor: default; }
 #ez-konto .tafel.menue .weltknopf:disabled:hover { border-color: #4a3a1c; }
 #ez-konto .tafel.menue .fehlerknopf b { font: 500 12.5px Inter, sans-serif; color: #b9a57c; }
@@ -476,7 +480,28 @@ body.auto{cursor:none}
 #ez-gespraech .bild { width: 80px; height: 80px; }
 #ez-gespraech .mitte { justify-items: start; text-align: left; gap: 4px; }
 #ez-gespraech.ich .mitte { justify-items: end; text-align: right; }
-#ez-gespraech .name { color: #ffd36a; font: 600 14px Cinzel, Georgia, serif; letter-spacing: .04em; }
+/* feste Größe (09.12.): die Höhe setzt dialog.ts (= ausgeklapptes Chatfenster); langer Text in Seiten, Antworten scrollen im Fenster */
+    #ez-gespraech { box-sizing: border-box; }
+#ez-gespraech .kasten { height: 100%; box-sizing: border-box; overflow: hidden; }
+#ez-gespraech .mitte { align-self: stretch; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
+#ez-gespraech .text { flex: 1; min-height: 0; overflow: hidden; }
+#ez-gespraech .fuss { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; }
+#ez-gespraech .fuss .seiten { font: 600 11px Inter, sans-serif; font-style: normal; color: #a9946a; }
+#ez-gespraech.ich .mitte { align-items: stretch; }
+#ez-gespraech.wahl .kasten { display: flex; flex-direction: column; }
+#ez-gespraech.wahl .antworten { position: relative; flex: 1; min-height: 0; overflow: hidden; align-content: start; }
+#ez-gespraech .antworten button[hidden], #ez-gespraech .mehr[hidden] { display: none; }
+#ez-gespraech.wahl .titel { margin: 0 0 4px; flex: 0 0 auto; }
+#ez-gespraech .antworten button.eng { padding: 3px 8px; font-size: 12px; line-height: 1.2; }
+#ez-gespraech .antworten button.enger { padding: 2px 6px; font-size: 11px; line-height: 1.15; gap: 5px; }
+/* eine Antwort, die allein nicht ins Fenster passt: kleiner, nie abgeschnitten */
+    #ez-gespraech .mehr { border: 0; background: none; padding: 0; color: #c99a3c; font: 600 11.5px Cinzel, Georgia, serif; letter-spacing: .05em; cursor: pointer; }
+#ez-gespraech .mehr::after { content: " ▸"; }
+#ez-gespraech .mehr:hover { color: #ffe08a; }
+#ez-gespraech.wahl .fuss { margin-top: 3px; flex: 0 0 auto; min-height: 16px; }
+#ez-gespraech.wahl .fuss .titel { margin: 0 auto 0 0; font-size: 11.5px; }
+/* Titel in der Fußzeile: mehr Platz für die Antworten */
+    #ez-gespraech .name { color: #ffd36a; font: 600 14px Cinzel, Georgia, serif; letter-spacing: .04em; }
 #ez-gespraech.ich .name { color: #cdb98a; }
 #ez-gespraech .text { color: #f3e3b5; font: 14px/1.4 Inter, sans-serif; max-width: none; }
 #ez-gespraech .weiter { color: #c99a3c; font: 600 11.5px Cinzel, Georgia, serif; letter-spacing: .05em; }
@@ -533,6 +558,18 @@ body.auto{cursor:none}
 /* Handel: Platz für die Hinweiszeile */
     /* Maßstab der Oberfläche in Bildpunkten (uimass.ts, --uz ≈ 0,7 am Handy): HUD-Teile verkleinert, die 3D-Welt nicht */
     body.welt3d #ez-leiste, body.welt3d #ez-leiste-r, body.welt3d #ez-kartenrahmen, body.welt3d .ez-chat, body.welt3d .seitentab, body.welt3d .wertefenster, .ez-handel, body.welt3d #ez-konto > .tafel, body.welt3d #ez-kampfart, #ez-updateband, #ez-einsteiger { zoom: var(--uz, 1); }
+/* Kein Markieren im Spiel (Fehlermeldung 09.12.): langes Drücken oder Ziehen (Bank, Rucksack, Laden, Handel, Dialog, Menüs …) markierte Text. Überall aus – außer Eingabefelder und der Gruppen-Code zum Abschreiben. Auch keine Lupe/Kontextmenü beim langen Drücken (iPhone) und keine Geisterbilder beim Ziehen von Bildern. */
+    html, body, #ez-konto, #ez-konto *, #ez-wahl, #ez-wahl *, #ez-gespraech, #ez-gespraech *, .ez-chat, .ez-chat *, .seitentab, .seitentab *, #ez-herstellen, #ez-herstellen * { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; }
+input, textarea, select, [contenteditable="true"], #ez-konto input, #ez-konto textarea, #ez-konto select, #ez-wahl input, .ez-chat input, #ez-herstellen input, #ez-konto .tafel.gruppe .code { -webkit-user-select: text !important; user-select: text !important; -webkit-touch-callout: default !important; }
+body.leder .seitentab, body.leder .tafel, body.leder #ez-gespraech .kasten { background: linear-gradient(rgba(0,0,0,.12), rgba(0,0,0,.4)), var(--leder), #5e4125 !important; background-size: auto, 150px, auto !important; clip-path: none !important; border-color: var(--rand) !important; border-radius: 14px !important; box-shadow: 0 0 0 2px var(--rand), 0 0 0 5px #4a2f18, 0 0 0 7px var(--rand), 0 8px 14px 4px rgba(0,0,0,.55), inset 0 3px 4px rgba(255,220,160,.2) !important; outline: 2px dashed var(--naht); outline-offset: -8px; }
+/* Laden/Handel/Bank: Fenster links, der normale Rucksack rechts daneben (rucksackUebernehmen); die übrigen Leistensymbole ruhen (09.12., Wunsch des Nutzers) */
+    #ez-konto.mitrucksack { background: transparent !important; pointer-events: none; place-items: center start; }
+#ez-konto.mitrucksack > .tafel { pointer-events: auto; }
+#ez-konto .tafel.laden .lkoerper { grid-template-columns: minmax(0, 1fr); }
+#ez-konto .tafel.bank .bkoerper { grid-template-columns: minmax(0, 1fr) !important; }
+/* das Fenster darf den Rucksack rechts nie überdecken: Breite = Bildschirm − Rucksack (--rs, von laden.ts/bank.ts gesetzt), im Maß der Oberfläche (zoom --uz) */
+    #ez-konto.mitrucksack > .tafel { width: min(620px, calc((100vw - var(--rs, 0px) - 22px) / var(--uz, 1))) !important; max-width: calc((100vw - var(--rs, 0px) - 22px) / var(--uz, 1)) !important; box-sizing: border-box; }
+#ez-konto.mitrucksack > .tafel.bank { width: min(760px, calc((100vw - var(--rs, 0px) - 22px) / var(--uz, 1))) !important; }
 </style></head><body>
 <div id="buehne"></div>
 <div id="hinweis" hidden>Esc oder Doppelklick: Bedienung · R: Kamera zurück</div>
