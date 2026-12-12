@@ -40,6 +40,12 @@ for n in ("ziege3d", "schaf3d", "murmeltier3d"):
     z = "modelle/figuren/" + n + ".glb"; q = os.path.join(WURZEL, "img", "figuren-echt3d", n + ".mobil.glb")
     if os.path.exists(q):
         shutil.copy(q, z); subprocess.run(GT + ["dequantize", z, z + ".tmp.glb"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); os.replace(z + ".tmp.glb", z)
+# Werkstätten (Werkbank, Schneidertisch, Kessel) für den Darsteller-Betrieb: dieselben Modelle wie im Web (handwerk3d.ts)
+os.makedirs("modelle/handwerk", exist_ok=True)
+for _qn, _zn in (("skilling/handwerk/werkbank.glb", "werkbank"), ("schneidertisch.glb", "schneidertisch"), ("skilling/kochen/kessel.glb", "kessel")):
+    _q = os.path.join(WURZEL, "img", "objekte3d", _qn); _z = "modelle/handwerk/" + _zn + ".glb"
+    if os.path.exists(_q) and not os.path.exists(_z):
+        shutil.copy(_q, _z); subprocess.run(GT + ["dequantize", _z, _z + ".tmp.glb"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); os.replace(_z + ".tmp.glb", _z)
 shutil.copy("welt/gegnerstufen.json", "daten/welt/gegnerstufen.json")   # Stufe je Gegnerart (shared/config.ts stufeVon, export/gegnerstufen_dump.mjs)
 # Häfen und Fähren (shared/schiffe.ts, shared/faehre.ts; export/schiffe_dump.mjs): Koordinaten lokal (Welt - 6400), Schiffsmodell und Kapitän kopieren
 _sc = json.load(open("welt/schiffe_quelle.json"))

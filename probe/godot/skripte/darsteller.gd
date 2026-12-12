@@ -364,7 +364,14 @@ func _st_bauen(m: Dictionary) -> void:
 	var z := float(m.get("y", 0.0)) - 6400.0
 	var kennung := String(m.get("m", ""))
 	var n: Node3D = null
-	if haupt.skilling_obj != null and haupt.skilling_obj.has_method("stelle_bauen"):
+	if kennung.begins_with("werkstatt:"):
+		n = _werkstatt_bauen(kennung.get_slice(":", 1), x, z)
+		if n != null:
+			n.rotation.y = float(m.get("dreh", 0.0))
+			stellen[id] = n
+			an_seite.emit("__darsteller.stelle_bereit(%s)" % JSON.stringify({"id": id, "versatz": snappedf(_halbbreite(n), 0.05)}))
+			return
+	if n == null and haupt.skilling_obj != null and haupt.skilling_obj.has_method("stelle_bauen"):
 		n = haupt.skilling_obj.stelle_bauen(kennung.get_slice(":", 1) if ":" in kennung else kennung, x, z, id)
 	if n != null:
 		n.rotation.y = float(m.get("dreh", 0.0))
@@ -413,6 +420,81 @@ func _halbbreite(n: Node3D) -> float:
 	return 0.5 * maxf(kasten.size.x, kasten.size.z) if not erster else 0.5
 
 ## Leer-Zustand wie im Web: Baum → Stumpf, Erz → leeres Gestein (Meta „normal“/„leer“ der Skilling-Stelle); ohne Leer-Modell (Licht, Fang) ausblenden
+## Werkstätten (handwerk.ts WeltStation + Kochstellen): Modelle wie im Web, sonst einfache Körper. Jede Art hat ein Modell oder einen Körper – pruefe_modelle.gd prüft es.
+const WERKSTATT_MODELLE := {
+	"werkbank": ["res://modelle/handwerk/werkbank.glb", 1.7], "schneidertisch": ["res://modelle/handwerk/schneidertisch.glb", 1.8],
+	"herd": ["res://modelle/handwerk/herd.glb", 1.3], "kessel": ["res://modelle/handwerk/kessel.glb", 1.0],
+	"raeucherhuette": ["res://modelle/handwerk/zelt.glb", 3.2], "brunnen": ["res://haus/brunnen_01_klar.glb", 3.0],
+}
+const WERKSTATT_KOERPER := ["esse", "amboss", "feuer", "bindestein"]   # einfache Körper (esse/amboss wie skilling.gd _werk_bauen)
+
+func _werkstatt_bauen(station: String, x: float, z: float) -> Node3D:
+	var y: float = haupt.gelaende_obj.steh_hoehe(x, z)
+	if station == "esse" or station == "amboss":
+		return haupt.skilling_obj._werk_bauen(station, x, z)
+	if WERKSTATT_MODELLE.has(station):
+		var ps = load(String(WERKSTATT_MODELLE[station][0]))
+		if ps is PackedScene:
+			var m: Node3D = (ps as PackedScene).instantiate()
+			var w := Node3D.new()
+			w.add_child(m)
+			var kasten := _kasten_von(m)
+			var gross := maxf(maxf(kasten.size.x, kasten.size.z), 0.001)
+			m.scale = Vector3.ONE * (float(WERKSTATT_MODELLE[station][1]) / gross)
+			var k2 := _kasten_von(m)
+			m.position.y = -k2.position.y                              # Boden unter das Modell
+			haupt.add_child(w)
+			w.position = Vector3(x, y, z)
+			return w
+	var w2 := Node3D.new()
+	haupt.add_child(w2)
+	w2.position = Vector3(x, y, z)
+	var stein := StandardMaterial3D.new()
+	stein.albedo_color = Color(0.30, 0.29, 0.30)
+	stein.roughness = 1.0
+	if station == "bindestein":
+		var st := MeshInstance3D.new()
+		var b := BoxMesh.new()
+		b.size = Vector3(0.9, 2.2, 0.5)
+		st.mesh = b
+		st.material_override = stein
+		st.position.y = 1.1
+		w2.add_child(st)
+		var rune := MeshInstance3D.new()
+		var rb := BoxMesh.new()
+		rb.size = Vector3(0.35, 0.7, 0.06)
+		rune.mesh = rb
+		var rm := StandardMaterial3D.new()
+		rm.albedo_color = Color(0.4, 0.75, 1.0)
+		rm.emission_enabled = true
+		rm.emission = Color(0.3, 0.6, 1.0)
+		rm.emission_energy_multiplier = 2.0
+		rune.material_override = rm
+		rune.position = Vector3(0, 1.3, 0.28)
+		w2.add_child(rune)
+	else:   # Lagerfeuer: Steinring, Holz, Glut
+		for i in 7:
+			var sn := MeshInstance3D.new()
+			var sb := BoxMesh.new()
+			sb.size = Vector3(0.28, 0.2, 0.28)
+			sn.mesh = sb
+			sn.material_override = stein
+			sn.position = Vector3(cos(float(i) / 7.0 * TAU) * 0.55, 0.1, sin(float(i) / 7.0 * TAU) * 0.55)
+			w2.add_child(sn)
+		var gl := MeshInstance3D.new()
+		var gb := BoxMesh.new()
+		gb.size = Vector3(0.5, 0.18, 0.5)
+		gl.mesh = gb
+		var gm := StandardMaterial3D.new()
+		gm.albedo_color = Color(1.0, 0.5, 0.15)
+		gm.emission_enabled = true
+		gm.emission = Color(1.0, 0.4, 0.05)
+		gm.emission_energy_multiplier = 2.2
+		gl.material_override = gm
+		gl.position.y = 0.2
+		w2.add_child(gl)
+	return w2
+
 func _leer_setzen(n: Node3D, leer: bool) -> void:
 	if n.has_meta("leer"):
 		(n.get_meta("normal") as Node3D).visible = not leer
@@ -687,6 +769,16 @@ func selbsttest() -> void:
 		{"t": "fs", "id": "tier:1", "x": x0 - 4.0, "y": y0 - 2.0},
 		{"t": "fig", "id": "pet:1", "a": {"art": "pet", "id": "unbekanntes_tier"}, "h": 1.0},
 		{"t": "fs", "id": "pet:1", "x": x0 - 5.0, "y": y0 + 2.0},
+		{"t": "st", "id": "w0", "m": "werkstatt:esse", "x": x0 - 6.0 + 0 * 2.4, "y": y0 + 6.0},
+		{"t": "st", "id": "w1", "m": "werkstatt:amboss", "x": x0 - 6.0 + 1 * 2.4, "y": y0 + 6.0},
+		{"t": "st", "id": "w2", "m": "werkstatt:werkbank", "x": x0 - 6.0 + 2 * 2.4, "y": y0 + 6.0},
+		{"t": "st", "id": "w3", "m": "werkstatt:schneidertisch", "x": x0 - 6.0 + 3 * 2.4, "y": y0 + 6.0},
+		{"t": "st", "id": "w4", "m": "werkstatt:herd", "x": x0 - 6.0 + 4 * 2.4, "y": y0 + 6.0},
+		{"t": "st", "id": "w5", "m": "werkstatt:kessel", "x": x0 - 6.0 + 5 * 2.4, "y": y0 + 6.0},
+		{"t": "st", "id": "w6", "m": "werkstatt:feuer", "x": x0 - 6.0 + 6 * 2.4, "y": y0 + 6.0},
+		{"t": "st", "id": "w7", "m": "werkstatt:bindestein", "x": x0 - 6.0 + 7 * 2.4, "y": y0 + 6.0},
+		{"t": "st", "id": "w8", "m": "werkstatt:brunnen", "x": x0 - 6.0 + 8 * 2.4, "y": y0 + 6.0},
+		{"t": "st", "id": "w9", "m": "werkstatt:raeucherhuette", "x": x0 - 6.0 + 9 * 2.4, "y": y0 + 6.0},
 		{"t": "st", "id": "eiche_t1", "m": "holz:eiche", "x": x0 + 4.0, "y": y0 - 3.0},
 		{"t": "fx", "art": "spaene", "x": x0 + 4.0, "y": y0 - 3.0, "o": {"hoch": 1.0, "farbe": "#b08850"}},
 		{"t": "fa", "id": "ich", "was": "ausruesten", "teile": []},
