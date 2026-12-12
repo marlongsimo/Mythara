@@ -32,14 +32,14 @@
 <body>
   <main class="buehne">
     <div class="logo-platz" aria-hidden="true"></div>
-    <div class="logo-text" aria-hidden="true"><b>MYTHARA</b><small>— SPLITTERLANDE —</small></div>
+    <div class="logo-text" aria-hidden="true"><b>RIFTMERE</b></div>
     <section class="tafel login" aria-labelledby="titel">
       <i class="emblem"></i><i class="ranke lo"></i><i class="ranke ro"></i><i class="ranke lu"></i><i class="ranke ru"></i>
       <h1 id="titel">Anmelden</h1>
       <div id="inhalt"></div>
       <p class="meldung" id="meldung" role="status"></p>
     </section>
-    <p class="fuss"><a href="../">← Zur Startseite von Mythara</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
+    <p class="fuss"><a href="../">← Zur Startseite von Riftmere</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
   </main>
   <script src="../vendor/supabase-js-2.45.4.js"></script>
   <script src="../verbindung.js"></script>
@@ -102,7 +102,7 @@
             ${feld("reg-pw2", "schloss", "password", "Passwort wiederholen", "new-password")}
             <div class="zeile"><label class="haken"><input type="checkbox" id="merken" checked> Angemeldet bleiben</label></div>
             <button class="knopf haupt" id="los" type="submit">Konto erstellen</button>
-            <p class="hinweis">Merke dir dein Passwort gut: Ohne hinterlegte E-Mail kann es nicht zurückgesetzt werden. Das Konto gilt auch für das Würfelspiel.</p>
+            <p class="hinweis">Merke dir dein Passwort gut: Ohne hinterlegte E-Mail kann es nicht zurückgesetzt werden.</p>
             <div class="wege"><button class="knopf dunkel" type="button" id="zurueck">Ich habe schon ein Konto</button></div></form>`;
         let takt = null;
         $("#reg-name").addEventListener("input", (e) => { const v = e.target.value.trim(), info = $("#name-info"); clearTimeout(takt);
