@@ -42,6 +42,7 @@ wache-statistik-ui
 wache-ui
 wegstein-ui
 welt-kampf
+welt3d-kampf
 welt3d-npc
 welt3d-ui
 weltenwahl-ui
