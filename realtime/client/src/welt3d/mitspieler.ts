@@ -50,7 +50,7 @@ export class Mitspieler3D {
   /** Jedes Bild: weich zur gemeldeten Stelle, Name mit Stufe, Lebensbalken nur im Kampf (wenn er gerade Leben verloren hat), Punkt auf der Minikarte */
   schritt(dt: number): void { for (const f of this.figuren.values()) { const d = f.d, k = Math.min(1, dt * 4); /* Stelle kommt 2-mal je Sekunde im Spieltakt: weicher nachführen (Rechenprobe: 8 % Stillstand statt 33 % bei k=10), Rückstand etwa 0,7 s wie im Spieltakt */ f.x += (d.x - f.x) * k; f.y += (d.y - f.y) * k;
     if (d.wx !== undefined && d.wy !== undefined) { f.wx = f.wx === undefined || Math.hypot(d.wx - f.wx, (d.wy) - (f.wy ?? d.wy)) > 6 ? d.wx : f.wx + (d.wx - f.wx) * k; f.wy = f.wy === undefined || Math.abs(d.wy - f.wy) > 6 ? d.wy : f.wy + (d.wy - f.wy) * k; } /* Sprünge (Teleport) nicht nachziehen */
-    const w = this.feld(f), h = this.d.hoehe(w.x, w.z);
+    const w = this.feld(f), h = this.d.fussHoehe?.("spieler:" + d.i) ?? this.d.hoehe(w.x, w.z);
     { const v = d.w || f.ar ? (f.ar || (f.ar = new ArbeitAnzeige())).versatz(d.l ? undefined : d.w, w.x, w.z, dt, this.o.stamm) : { x: 0, y: 0 }; f.f.stelle(w.x + v.x, this.d.hoehe(w.x + v.x, w.z + v.y), w.z + v.y); } /* #213: fremde Holzfäller am selben Abstand wie die eigene Figur */
     if (f.pet && this.m && f.pet.id !== d.p) { this.m.szene.remove(f.pet.npc.gruppe); f.pet = undefined; } /* #170: sein Pet folgt ihm */
     if (d.p && !f.pet && this.m) { f.pet = new PetFigur(this.m, d.p, w.x, w.z); this.m.szene.add(f.pet.npc.gruppe); } if (f.pet) f.pet.schritt(dt, w); f.f.blick(Math.cos(d.b), Math.sin(d.b)); f.f.setze(d.l ? "laufen" : "ruhe"); if (d.w || f.ar) (f.ar || (f.ar = new ArbeitAnzeige())).schritt(f.f as never, d.l ? undefined : d.w, w.x, w.z); /* #67 */ f.f.schritt(dt * 1000, this.d.gieren);

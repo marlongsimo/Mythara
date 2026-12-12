@@ -100,7 +100,7 @@ export class WeltKampf3D extends WeltKampf {
   private stelle(id: number): { x: number; z: number; h: number } | null {
     if (id === this.ichId) return { x: this.w.ort.x, z: this.w.ort.y, h: HOEHE }; const f = this.figuren.get(id), b = f && this.bilder.get(f); return f && b ? { x: this.zone.x0 + f.x, z: this.zone.y0 + f.y, h: b.h } : null; }
   protected zahl(id: number, t: string, farbe: string) { { const f = id === this.ichId ? undefined : this.figuren.get(id); if (f) f.kampfBis = Math.max(f.kampfBis || 0, performance.now() + 3000); } /* getroffen = im Kampf */ const p = this.stelle(id); if (!p) return; const m = this.w.d, el = document.createElement("div"); el.className = "ez-zahl3d"; el.textContent = t; el.style.color = farbe; document.body.appendChild(el);
-    const y0 = m.hoehe(p.x, p.z) + p.h, t0 = performance.now(), lauf = () => { const a = (performance.now() - t0) / 900; if (a >= 1) { el.remove(); return; } el.style.opacity = String(1 - a * a); schildAn(el, m, p.x, y0 + a * 0.9, p.z); requestAnimationFrame(lauf); }; lauf(); }
+    const y0 = this.fussVon(id, !!this.figuren.get(id)?.held, p.x, p.z) + p.h, t0 = performance.now(), lauf = () => { const a = (performance.now() - t0) / 900; if (a >= 1) { el.remove(); return; } el.style.opacity = String(1 - a * a); schildAn(el, m, p.x, y0 + a * 0.9, p.z); requestAnimationFrame(lauf); }; lauf(); }
   protected bewegung(id: number, name: string, vorlauf?: number) { const f = this.figuren.get(id), b = f && this.bilder.get(f); if (b && "bewegungEinmal" in b.fl) b.fl.bewegungEinmal(name, vorlauf); } /* Ansage: Treffpunkt am Ende des Vorlaufs (held3d) */
   protected bossFlug(id: number, an: boolean) { const f = this.figuren.get(id), b = f && this.bilder.get(f), fl = b && (b.fl as unknown as { flugSetzen?: (a: boolean) => void }); if (fl && fl.flugSetzen) fl.flugSetzen(an); }
   protected stil(id: number, nr: number) { const f = this.figuren.get(id), b = f && this.bilder.get(f), fl = b && (b.fl as unknown as { stil?: (n: number) => void }); if (fl && fl.stil) fl.stil(nr); }
@@ -120,11 +120,13 @@ export class WeltKampf3D extends WeltKampf {
   protected splat(id: number, n: number): void { const p = this.stelle(id); if (!p) return; const m = this.w.d, el = document.createElement("div"), jetzt = performance.now();
     el.className = "ez-splat " + (n > 0 ? "rot" : "blau"); el.innerHTML = `<b>${n > 0 ? n : 0}</b>`; document.body.appendChild(el);
     const alt = (this.splats.get(id) || []).filter((t) => jetzt - t < 1000), versatz = alt.length % 3; alt.push(jetzt); this.splats.set(id, alt);   /* mehrere zugleich: leicht versetzt */
-    const dx = [0, -0.35, 0.35][versatz], dy = [0, 0.3, 0.3][versatz], y0 = m.hoehe(p.x, p.z) + p.h * 0.62 + dy;
+    const dx = [0, -0.35, 0.35][versatz], dy = [0, 0.3, 0.3][versatz], y0 = this.fussVon(id, !!this.figuren.get(id)?.held, p.x, p.z) + p.h * 0.62 + dy;
     const lauf = () => { const a = (performance.now() - jetzt) / 1100; if (a >= 1) { el.remove(); return; } el.style.opacity = a > 0.75 ? String(1 - (a - 0.75) / 0.25) : "1"; schildAn(el, m, p.x + dx, y0, p.z); requestAnimationFrame(lauf); }; lauf(); }
   private splats = new Map<number, number[]>(); private ichKampfBis = 0;
+  /** Boden unter einer Figur: in der App Godots Höhe, sonst das Gelände der Logik */
+  private fussVon(id: number | undefined, held: boolean, x: number, z: number): number { const d = this.w.d, h = id !== undefined && d.fussHoehe ? d.fussHoehe((held ? "spieler:" : "gegner:") + id) : null; return h ?? d.hoehe(x, z); }
   protected figurZeichnen(f: Figur, vx: number, vy: number, lauf: boolean, _wechsel: boolean, name: string, dt: number) { const b = this.bilder.get(f); if (!b) return;
-    if (this.zielscheibeVerborgen(f)) { this.figurSichtbar(f, false); return; } const m = this.w.d, x = this.zone.x0 + f.x, z = this.zone.y0 + f.y, y = m.hoehe(x, z);
+    if (this.zielscheibeVerborgen(f)) { this.figurSichtbar(f, false); return; } const m = this.w.d, x = this.zone.x0 + f.x, z = this.zone.y0 + f.y, y = this.fussVon(b.id, f.held, x, z);
     const arbeit = f.held && b.id !== undefined && b.id !== this.ichId ? (() => { const n = this.namen.get(b.id!); return n && !lauf && !f.tot ? arbeitVon(n.name) : undefined; })() : undefined;
     const v = arbeit || b.ar ? (b.ar || (b.ar = new ArbeitAnzeige())).versatz(arbeit, x, z, dt, (zx, zy, px, py) => (this.w.holz ? this.w.holz.stammVersatz(zx, zy, px, py) : null)) : { x: 0, y: 0 }; /* #213: fremde Holzfäller am selben Abstand wie die eigene Figur */
     b.fl.sichtbar(true); b.fl.stelle(x + v.x, v.x || v.y ? m.hoehe(x + v.x, z + v.y) : y, z + v.y); if (lauf) b.fl.blick(vx, vy); else if (f.blick !== undefined && (f.kampfBis || 0) > performance.now()) b.fl.blick(Math.cos(f.blick), Math.sin(f.blick)); /* steht er: zum Gegner, mit dem er kämpft (Blick vom Server) */ b.fl.setze(f.schild ? (lauf ? "schild_laufen" : "block") : lauf ? "laufen" : "ruhe");

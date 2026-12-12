@@ -75,6 +75,8 @@ export interface Darsteller {
   readonly gieren: number; readonly neigen: number; readonly abstand: number;
   hoehe(x: number, y: number): number;
   /** nur Godot: die Logik liefert die Geländehöhe aus den Chunkdaten (Godot rechnet seine eigene); three rechnet selbst im Motor */
+  /** Höhe des Bodens unter einer Figur in Godots Welt (id wie bei figur()); null = unbekannt → hoehe(). Nur Godot */
+  fussHoehe?(id: string): number | null;
   hoeheQuelle?: ((x: number, y: number) => number) | null;
   stimmung(ebene: string): void;                       // Oberwelt / Untergrund (Licht, Nebel)
   ausbauDa: (marke: string) => boolean;                // Stadtstufen: welche Ausbauten sichtbar (heute motor.ausbauDa)
