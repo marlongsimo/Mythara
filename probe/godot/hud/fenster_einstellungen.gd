@@ -86,6 +86,13 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		schliessen.emit()
 		get_viewport().set_input_as_handled()
 
+## Untersichten der Einstellungen (Welt wechseln, Blockierte Spieler): Einstellungen zu, Untertafel auf
+func _unter(fenster: String) -> void:
+	var hud := GhHilfe.hud_von(self)
+	schliessen.emit()
+	if hud != null:
+		hud.fenster_oeffnen.call_deferred(fenster, fenster)
+
 ## „Fehler melden“: Einstellungen zu, das Meldefenster auf (wie im Original, wo die Tafel durch das Formular ersetzt wird)
 func _fehler_melden() -> void:
 	var hud := GhHilfe.hud_von(self)
@@ -181,7 +188,9 @@ func _bauen() -> void:
 		rg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		z.add_child(rg)
 	# ── rechte Spalte ──
-	var weltz := [["Welt", "Riftmere 1", true], ["Blockierte Spieler", "0", true]]
+	Welten.lesen()
+	var nblock: int = FensterBlockiert.namen().size()
+	var weltz := [["Welt", Welten.name_von(Welten.wahl), true], ["Blockierte Spieler", str(nblock), true]]
 	var konto := konto_name()
 	weltz.append(["Fehler melden", "" if konto != "" else Tx.t("Nur mit Konto"), konto != ""])
 	for i in weltz.size():
@@ -190,6 +199,10 @@ func _bauen() -> void:
 		z.disabled = not w[2]
 		if w[0] == "Fehler melden" and w[2]:
 			z.pressed.connect(_fehler_melden)
+		elif w[0] == "Welt":
+			z.pressed.connect(func(): _unter("welt"))
+		elif w[0] == "Blockierte Spieler":
+			z.pressed.connect(func(): _unter("blockiert"))
 		inh.add_child(z)
 		z.add_child(_label("SetText", Tx.t(w[0]), Vector2(3.0 + 8.5, 3.0 + 9.2)))
 		var wert: String = w[1]

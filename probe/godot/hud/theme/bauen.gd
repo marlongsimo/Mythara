@@ -929,6 +929,47 @@ func _initialize() -> void:
 	t.set_font_size("font_size", "KarteKnopf", 16)
 	for z in ["font_color", "font_hover_color", "font_pressed_color"]:
 		t.set_color(z, "KarteKnopf", Color("f0d48a"))
+	# ── Einstellungen: Welt wechseln, Blockierte Spieler (hud.ts weltenFenster/blockiertFenster, Zoom 0,7042) ──
+	knopf(t, "SvWeltAn", box("wl_an", 36, 36, 36, 36, false), Vector4(0, 0, 0, 0))
+	knopf(t, "SvWeltAus", box("wl_aus", 36, 36, 36, 36, false), Vector4(0, 0, 0, 0))
+	for sv in [["SvPilleAn", "wl_pille", 30], ["SvPilleAus", "wl_pille_aus", 30], ["SvPunktAn", "wl_punkt", 0], ["SvPunktAus", "wl_punkt_aus", 0], ["SvBlockZeile", "bl_zeile", 36]]:
+		t.set_type_variation(sv[0], "Panel")
+		t.set_stylebox("panel", sv[0], box(sv[1], sv[2], int(sv[2] * 0.8), sv[2], int(sv[2] * 0.8), false))
+	knopf(t, "SvAufheben", box("bl_aufheben", 36, 36, 36, 36, false), Vector4(0, 0, 0, 0))
+	for v in [["SvWeltName", cinzel, 38, "f0d48a"], ["SvPilleText", inter_f2, 25, "e9cf8e"], ["SvBlockName", inter_f2, 30, "efe2c4"], ["SvAufhebenText", inter_f2, 30, "efe8dd"]]:
+		t.set_type_variation(v[0], "Label")
+		t.set_font("font", v[0], v[1])
+		t.set_font_size("font_size", v[0], v[2])
+		t.set_color("font_color", v[0], Color(v[3]))
+	# ── Artikel im Vollbild (willkommen.html #artikel, ungezoomt: Schriften = CSS-px × 3) ──
+	for v in [["ArTitel", cinzel, 87, "f3d895", 104.0], ["ArDatum", corm, 45, "b7aa8e", 0.0], ["ArText", corm, 51, "e6dcc6", 79.0]]:
+		t.set_type_variation(v[0], "Label")
+		t.set_font("font", v[0], v[1])
+		t.set_font_size("font_size", v[0], v[2])
+		t.set_color("font_color", v[0], Color(v[3]))
+		if v[4] > 0.0:
+			t.set_constant("line_spacing", v[0], int(round(v[4] - (v[1] as Font).get_height(v[2]))))
+	var ar_zu := StyleBoxFlat.new()          # #ar-zu: rund, Rand Gold, Grund rgba(20,15,10,.85)
+	ar_zu.bg_color = Color(20.0 / 255.0, 15.0 / 255.0, 10.0 / 255.0, 0.85)
+	ar_zu.set_border_width_all(3)
+	ar_zu.border_color = Color("d9b25f")
+	ar_zu.set_corner_radius_all(100)
+	ar_zu.shadow_size = 18
+	ar_zu.shadow_color = Color(0, 0, 0, 0.6)
+	t.set_type_variation("ArZu", "Button")
+	for z in ["normal", "hover", "pressed", "disabled"]:
+		t.set_stylebox(z, "ArZu", ar_zu)
+	t.set_stylebox("focus", "ArZu", StyleBoxEmpty.new())
+	t.set_font_size("font_size", "ArZu", 54)
+	for z in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		t.set_color(z, "ArZu", Color("f3d895"))
+	var ar_b := StyleBoxFlat.new()           # #ar-bild: Rand gold-dunkel, Rundung 8
+	ar_b.bg_color = Color(0, 0, 0, 0)
+	ar_b.set_border_width_all(3)
+	ar_b.border_color = Color("8a6a2a")
+	ar_b.set_corner_radius_all(24)
+	t.set_type_variation("ArBild", "Panel")
+	t.set_stylebox("panel", "ArBild", ar_b)
 	# ── Eingabefeld ──
 	t.set_type_variation("Eingabe", "LineEdit")
 	var ef := box("eingabe_feld", 24, 24, 24, 24, false)
