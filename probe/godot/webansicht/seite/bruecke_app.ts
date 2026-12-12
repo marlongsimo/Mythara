@@ -31,6 +31,9 @@ addEventListener("beforeunload", () => { try { sessionStorage.setItem("rm_nav_vo
 
 if (inApp()) {
   document.documentElement.classList.add("godot");
+  /* Vorspann: Anmelde- und Willkommenseite stehen vor einer 3D-Kamerafahrt in Godot → Seite durchsichtig (Stil in bauen_app.mjs) und Signal an Godot */
+  { const seite = location.pathname.split("/").pop() || "index.html", an = seite === "anmelden.html" || seite === "willkommen.html";
+    document.documentElement.classList.toggle("vorspann", an); senden({ art: "vorspann", an }); }
   const los = () => {
     if (!document.getElementById("ez-feld")) return;
     document.documentElement.classList.add("godot-welt"); /* nur die Spielseite: durchsichtig (Stil in bauen_app.mjs) */
