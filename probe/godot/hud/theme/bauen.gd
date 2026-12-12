@@ -432,6 +432,31 @@ func _initialize() -> void:
 	for v in [["WkLegende", "wk_legende", 60], ["WkSuche", "wk_such", 30], ["WkHier", "wk_hierknopf", 30], ["WkKopf", "wk_kopf", 72], ["WkRund", "wk_rund", 80]]:
 		t.set_type_variation(v[0], "Panel")
 		t.set_stylebox("panel", v[0], box(v[1], v[2], v[2], v[2], v[2], false))
+	# ── Handel („.ez-handel“: dunkler Kasten mit Goldrand, zwei Angebotsseiten, Mitte mit Annehmen/Ablehnen) ──
+	t.set_type_variation("HdRahmen", "Panel")
+	t.set_stylebox("panel", "HdRahmen", box("hd_rahmen", 60, 60, 60, 60, false))
+	for v in [["HdSeite", "hd_seite"], ["HdSeiteOk", "hd_seite_ok"], ["HdInfo", "hd_info"]]:
+		t.set_type_variation(v[0], "Panel")
+		t.set_stylebox("panel", v[0], box(v[1], 27, 27, 27, 27, false))
+	knopf(t, "HdFach", box("hd_fach", 27, 27, 27, 27, false), Vector4(0, 0, 0, 0))
+	knopf(t, "HdZu", box("hd_zu", 21, 21, 21, 21, false), Vector4(0, 0, 0, 0))
+	t.set_font("font", "HdZu", inter_fett)
+	t.set_font_size("font_size", "HdZu", 23)
+	t.set_color("font_color", "HdZu", Color("ffe7b0"))
+	for v in [["HdJa", "hd_ja", "d8ffd8"], ["HdNein", "hd_nein", "ffd8d0"]]:
+		knopf(t, v[0], box(v[1], 30, 30, 30, 30, false), Vector4(0, 0, 0, 0))
+		t.set_font("font", v[0], cinzel)
+		t.set_font_size("font_size", v[0], 23)
+		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
+			t.set_color(c, v[0], Color(v[2]))
+	for v in [["HdTitel", cinzel, 28, "ffe7b0"], ["HdKopf", cinzel, 23, "ffe7b0"], ["HdWert", inter_fett, 22, "c9a24f"], ["HdInfoText", inter_fett, 22, "e9cf8e"],
+			["HdStand", inter_fett, 22, "8fe39a"], ["HdLeer", inter_fett, 22, "9c8a66"], ["HdMenge", inter_fett, 20, "ffe066"], ["HdListe", inter_fett, 23, "f3e6c4"]]:
+		t.set_type_variation(v[0], "Label")
+		t.set_font("font", v[0], v[1])
+		t.set_font_size("font_size", v[0], v[2])
+		t.set_color("font_color", v[0], Color(v[3]))
+	t.set_color("font_outline_color", "HdMenge", Color(0, 0, 0, 0.9))
+	t.set_constant("outline_size", "HdMenge", 3)
 	# ── Eingabefeld ──
 	t.set_type_variation("Eingabe", "LineEdit")
 	var ef := box("eingabe_feld", 24, 24, 24, 24, false)
