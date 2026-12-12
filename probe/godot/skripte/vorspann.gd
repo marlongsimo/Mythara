@@ -54,6 +54,8 @@ func _abend(ein: bool) -> void:
 		_gespeichert["lb"] = licht.basis
 		_gespeichert["bg"] = env.background_color
 		_gespeichert["fog"] = env.fog_light_color
+		_gespeichert["fb"] = env.fog_depth_begin
+		_gespeichert["fe"] = env.fog_depth_end
 		_gespeichert["amb"] = env.ambient_light_color
 		_gespeichert["ambe"] = env.ambient_light_energy
 		_gespeichert["glow_i"] = env.glow_intensity
@@ -71,6 +73,15 @@ func _abend(ein: bool) -> void:
 		env.adjustment_contrast = 1.16
 		env.adjustment_saturation = 1.12
 		haupt.kamera.fov = 33.0
+		# Farbgebung „goldene Stunde“: Schatten violett-kühl, Mitteltöne warm orange, Lichter golden (Farbverlauf nach Helligkeit)
+		_gespeichert["lut"] = env.adjustment_color_correction
+		var gr := Gradient.new()
+		gr.offsets = PackedFloat32Array([0.0, 0.35, 0.7, 1.0])
+		gr.colors = PackedColorArray([Color("1c1030"), Color("7a4a52"), Color("f0a468"), Color("fff0c8")])
+		var lut := GradientTexture1D.new()
+		lut.gradient = gr
+		lut.width = 256
+		env.adjustment_color_correction = lut
 		_gespeichert["bgm"] = env.background_mode
 		_gespeichert["sky"] = env.sky
 		licht.light_color = Color("ffa760")                      # tiefe, warme Sonne
@@ -89,7 +100,9 @@ func _abend(ein: bool) -> void:
 		sky.sky_material = himmel
 		env.sky = sky
 		env.background_mode = Environment.BG_SKY
-		env.fog_light_color = Color("f0a874")                    # Dunst in Horizontfarbe
+		env.fog_light_color = Color("ff9a5a")                    # Dunst in Horizontfarbe
+		env.fog_depth_begin = 24.0
+		env.fog_depth_end = 120.0
 		env.fog_sun_scatter = 0.35
 		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 		env.ambient_light_color = Color("b79bc4")                 # helle, kühle Aufhellung: Schattenseiten nicht mehr schwarz
@@ -104,6 +117,7 @@ func _abend(ein: bool) -> void:
 		licht.light_color = _gespeichert.get("lc", licht.light_color)
 		licht.light_energy = _gespeichert.get("le", licht.light_energy)
 		licht.basis = _gespeichert.get("lb", licht.basis)
+		env.adjustment_color_correction = _gespeichert.get("lut", null)
 		env.glow_intensity = _gespeichert.get("glow_i", env.glow_intensity)
 		env.glow_hdr_threshold = _gespeichert.get("glow_t", env.glow_hdr_threshold)
 		env.glow_bloom = _gespeichert.get("glow_b", env.glow_bloom)
@@ -114,6 +128,8 @@ func _abend(ein: bool) -> void:
 		env.sky = _gespeichert.get("sky", env.sky)
 		env.background_color = _gespeichert.get("bg", env.background_color)
 		env.fog_light_color = _gespeichert.get("fog", env.fog_light_color)
+		env.fog_depth_begin = _gespeichert.get("fb", env.fog_depth_begin)
+		env.fog_depth_end = _gespeichert.get("fe", env.fog_depth_end)
 		env.ambient_light_color = _gespeichert.get("amb", env.ambient_light_color)
 		env.ambient_light_energy = _gespeichert.get("ambe", env.ambient_light_energy)
 
