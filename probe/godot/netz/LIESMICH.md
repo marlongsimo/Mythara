@@ -79,3 +79,14 @@ Wie der Web-Client (`welt.ts`, `welt/kampf.ts`): Puls alle 2 s, nach 3 unbeantwo
 (> 3 s) ein Puls – ohne Antwort binnen 1,5 s neu verbinden. Neu verbinden mit 1, 2, 4, 8, 10 s Wartezeit, bis 60 s; dabei `verbindung = "verbindet"`,
 Held und Figuren bleiben stehen, danach „Wieder verbunden.“. Endgültig (keine Wiederholung, Meldung, `verbindung = "angemeldet"`): anderes Gerät (4409/4410),
 Inaktivität (1000 „ruhe“), zweimal abgelehnte Anmeldung (4401). Das Token frischt `Konto.token()` selbst auf. Test: `res://netz/test/wieder_test.tscn`.
+
+## Für das Godot-HUD (Stand 12.12.)
+- `Konto.handle_frei(name)` → `"frei" | "vergeben" | "gesperrt" | "ungueltig" | "fehler"` (rpg_handle_frei; für den Inhaber selbst gilt sein Name als frei).
+- `Netz.fehler_melden(text, rueckruf)` / `Netz.spieler_melden(name, grund, text, auch_blockieren, rueckruf)` – `rueckruf(ok: bool, text: String)`; Gründe in `Netz.MELDE_GRUENDE`.
+- `Netz.inventar_tauschen(a, b)` (Fächer 0 … 23; ist b leer, wandert der Gegenstand).
+- Chat: `Netz.chat_senden(text, kanal := "")` – `""` = `Netz.chat_kanal` (`"oeffentlich"` | `"gruppe"`, setzen mit `chat_kanal_setzen`), Flüstern über `fluestern(name, text)`.
+- Spielerkarte: `Netz.spieler_karte(id_oder_name)` → `{name, id, level, aussehen, waffe, ich, gast, freund, blockiert, fluestern, melden}`.
+- Blockieren: `Netz.blockierte()`, `ist_blockiert(name)`, `blockieren(name, an := true)` (Liste liegt in `user://netz.cfg`, geht beim Verbinden und bei jeder Änderung an den Server).
+- `Spielzustand.quest_details` = `{quest_id: {titel, phase, schritte: [{id, erledigt, moeglich}]}}` (nur begonnene Quests; neu bei `quests_geaendert`).
+- Mengenfenster: Signal `Spielzustand.menge_fragen(daten)` mit `daten = {titel, ergebnisse: [{id, name, bild, zeile, hoechstens, zu}], los: Callable(id, n)}` – kommt bei „Benutzen auf“ (Server-Antwort „wahl“) und aus `Netz.herstellen_fragen(rezept, stand)`; das HUD öffnet `hud.fenster_oeffnen("menge", daten)` und ruft beim Wählen `daten.los.call(id, n)`.
+- Test gegen den Live-Server: `netz/test/hud_netz_test.tscn` (frisches Konto, am Ende gelöscht; schreibt eine Fehler- und eine Spielermeldung „[TEST – bitte ignorieren]“ in den Posteingang).

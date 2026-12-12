@@ -81,6 +81,7 @@ const WIEDER_FRIST := 60000
 var _verzoegert: Array = []
 
 func _ready() -> void:
+	Spielzustand.meldung_neu.connect(func(m: Dictionary): if String(m.get("art", "")) == "fehler": _fehler_log.append(String(m.get("text", ""))))   # für fehler_melden
 	var f := FileAccess.open("res://netz/zonen.json", FileAccess.READ)
 	if f:
 		var d = JSON.parse_string(f.get_as_text())
@@ -334,6 +335,35 @@ func herstellen(rezept: String, menge := 1, stand := Vector2.INF) -> void:
 		return
 	_herstell_beginnen(rezept, menge)
 
+## Herstellen mit „Wie viele?“: ein einzelnes Rezept (Station-Fenster) – kann man nur eins herstellen, geht es gleich los, sonst fragt Spielzustand.menge_fragen
+func herstellen_fragen(rezept: String, stand := Vector2.INF) -> void:
+	var rz := {}
+	for r in handwerk().get("rezepte", []):
+		if String(r.id) == rezept: rz = r; break
+	if rz.is_empty():
+		return
+	var max_n := maxi(1, _reicht_fuer(rz))
+	if max_n <= 1:
+		herstellen(rezept, 1, stand); return
+	var G := gegenstand(String(rz.ergebnis))
+	Spielzustand.menge_fragen.emit({"titel": "Was willst du herstellen? | What do you want to make?", "ergebnisse": [{"id": rezept, "name": String(rz.get("name", G.get("name", rezept))),
+		"bild": String(G.get("bild", "")), "zeile": "%d XP · %d Ticks" % [int(rz.get("xp", 0)), int(rz.get("ticks", 1))], "hoechstens": max_n, "zu": ""}],
+		"los": func(id: String, n: int): herstellen(id, n, stand)})
+
+## „Benutzen auf“: der Server antwortet mit tat „wahl“ (passende Rezepte) → Mengenfenster; nur ein Rezept, das nur einmal geht: gleich los
+func _menge_aus_wahl(m: Dictionary) -> void:
+	var erg: Array = []
+	for r in (m.get("rezepte", []) if m.get("rezepte") is Array else []):
+		var G := gegenstand(String(r.get("ergebnis", "")))
+		erg.append({"id": String(r.id), "name": String(r.get("name", G.get("name", ""))), "bild": String(G.get("bild", "")),
+			"zeile": "%d XP · %d Ticks" % [int(r.get("xp", 0)), int(r.get("ticks", 1))], "hoechstens": maxi(1, int(r.get("max", 1))),
+			"zu": "" if r.get("kann", true) else "Level %d" % int(r.get("level", 1))})
+	if erg.is_empty():
+		return
+	if erg.size() == 1 and erg[0].zu == "" and erg[0].hoechstens <= 1:
+		herstellen(erg[0].id, 1); return
+	Spielzustand.menge_fragen.emit({"titel": "Was willst du herstellen? | What do you want to make?", "ergebnisse": erg, "los": func(id: String, n: int): herstellen(id, n)})
+
 ## Glut bzw. Garpunkt im Fenster antippen (Spielzustand.herstellen.glut_bis > Time.get_ticks_msec())
 func herstellen_glut() -> void:
 	_senden({"t": "handwerk", "tat": "glut"})
@@ -372,6 +402,8 @@ func _handwerk_nachricht(m: Dictionary) -> void:
 				_system("Du stellst %s%s her.%s | You make %s%s." % ["%d × " % n if n > 1 else "", name, " Glut genutzt." if m.get("glut", false) else "", "%d × " % n if n > 1 else "", name])
 			if int(m.get("aufstieg", 0)) > 0:
 				_system("Glückwunsch! %s ist jetzt Level %d. | Congratulations! Level %d." % [String(m.get("beruf", "")).capitalize(), int(m.aufstieg), int(m.aufstieg)])
+		"wahl":
+			_menge_aus_wahl(m)
 		"stop":
 			Spielzustand.herstellen = {}
 			match String(m.get("grund", "")):
@@ -536,6 +568,19 @@ func quest_ding(id: String, stand := Vector2.INF) -> void:
 func quest_abholen(id: String, wahl := "") -> void:
 	_senden({"t": "abholen", "id": id, "wahl": wahl})
 
+## Quest-Details für das Questfenster: zu jeder Quest, die der Spieler begonnen hat, die Phase und je Schritt erledigt/möglich (wie questbau.ts erledigt/moeglich)
+func _quest_details() -> Dictionary:
+	var d := {}
+	for q in quests_daten():
+		var s := _stand(q.id)
+		if s == "":
+			continue
+		var schritte: Array = []
+		for st in q.schritte:
+			schritte.append({"id": String(st.id), "erledigt": NetzQuestlogik.erledigt(q, s, st.id), "moeglich": NetzQuestlogik.moeglich(q, s, st.id)})
+		d[q.id] = {"titel": String(q.titel), "phase": String(NetzQuestlogik.lage(q, s).phase), "schritte": schritte}
+	return d
+
 func _quests_melden() -> void:
 	if _verfolgt == "":
 		var cf := ConfigFile.new()
@@ -545,6 +590,7 @@ func _quests_melden() -> void:
 	for id in _quest_roh:
 		d[id] = "verfolgt" if id == _verfolgt and String(_quest_roh[id]) not in ["", "fertig"] else _quest_roh[id]
 	Spielzustand.quests_roh = _quest_roh.duplicate()
+	Spielzustand.quest_details = _quest_details()
 	Spielzustand.quests_setzen(d, int(Spielzustand.questpunkte))
 
 # ───── Kampfstil und Autoangriff (Kampfwelt) ─────
@@ -677,15 +723,147 @@ func angreifen(ziel_id) -> void:
 	Spielzustand.kampf["ziel_id"] = ziel_id
 	Spielzustand.kampf["aktiv"] = int(ziel_id) != 0
 
-func chat_senden(text: String) -> void:
+## Kanal für chat_senden ohne Angabe: "oeffentlich" oder "gruppe" (wie die Auswahl im Chat des Web-Clients; Flüstern über fluestern())
+var chat_kanal := "oeffentlich"
+
+## Chat senden. kanal: "" = gewählter chat_kanal (und „@Name Text“ bzw. Flüsterziel wie bisher), "oeffentlich" | "gruppe" = genau dieser Kanal
+func chat_senden(text: String, kanal := "") -> void:
 	_aktiv_zuletzt = Time.get_ticks_msec()
 	text = text.strip_edges()
-	if text.begins_with("@") and " " in text:   # „@Name Text“ = flüstern
-		fluestern(text.substr(1, text.find(" ") - 1), text.substr(text.find(" ") + 1)); return
-	if text != "" and fluester_ziel != "":
-		fluestern(fluester_ziel, text); return
-	if text != "":
-		_senden({"t": "chat", "kanal": "oeffentlich", "text": text.substr(0, 160)})
+	if text == "":
+		return
+	if kanal == "":
+		if text.begins_with("@") and " " in text:   # „@Name Text“ = flüstern
+			fluestern(text.substr(1, text.find(" ") - 1), text.substr(text.find(" ") + 1)); return
+		if fluester_ziel != "":
+			fluestern(fluester_ziel, text); return
+		kanal = chat_kanal
+	if kanal not in ["oeffentlich", "gruppe"]:
+		kanal = "oeffentlich"
+	_senden({"t": "chat", "kanal": kanal, "text": text.substr(0, 160)})
+
+func chat_kanal_setzen(kanal: String) -> void:
+	chat_kanal = "gruppe" if kanal == "gruppe" else "oeffentlich"
+
+# ───── Spielerkarte, Blockieren, Melden (wie welt.ts „Schutz im Chat“) ─────
+## Daten für die Spielerkarte eines Spielers der Welt (id aus Spielzustand.spieler) oder eines Namens aus dem Chat:
+## {name, id (-1: nicht in Sichtweite), level, aussehen, waffe, ich, gast, freund, blockiert, fluestern, melden (Meldung möglich)}
+func spieler_karte(wer) -> Dictionary:
+	var d := {}
+	var name := ""
+	var id := -1
+	if wer is String:
+		name = wer
+		for i in Spielzustand.spieler:
+			if String(Spielzustand.spieler[i].get("name", "")) == name:
+				id = int(i); d = Spielzustand.spieler[i]; break
+	elif Spielzustand.spieler.has(wer):
+		id = int(wer); d = Spielzustand.spieler[wer]; name = String(d.get("name", ""))
+	var ich_name := String(Spielzustand.konto.get("name", "")) if Spielzustand.konto is Dictionary else ""
+	var gast := not Konto.angemeldet()
+	var freund := false
+	for f in Spielzustand.freunde:
+		if String(f.get("n", "")) == name: freund = true
+	var ist_ich := name != "" and name == ich_name
+	return {"name": name, "id": id, "level": int(d.get("level", 0)), "aussehen": d.get("aussehen", {}), "waffe": String(d.get("waffe", "")),
+		"ich": ist_ich, "gast": gast, "freund": freund, "blockiert": ist_blockiert(name),
+		"fluestern": not gast and not ist_ich and name != "", "melden": not gast and not ist_ich and name != ""}
+
+var _blockiert: Array = []
+var _blockiert_geladen := false
+func _blockiert_laden() -> void:
+	if _blockiert_geladen:
+		return
+	_blockiert_geladen = true
+	var cf := ConfigFile.new()
+	if cf.load("user://netz.cfg") == OK:
+		var a = cf.get_value("chat", "blockiert", [])
+		if a is Array:
+			for n in a: _blockiert.append(String(n))
+	_blockiert = _blockiert.slice(0, 300)
+
+## Blockierte Spieler (Namen, sortiert) – liegen auf dem Gerät, der Server bekommt die Liste und stellt deren Nachrichten nicht mehr zu
+func blockierte() -> Array:
+	_blockiert_laden()
+	var a := _blockiert.duplicate()
+	a.sort_custom(func(x, y): return String(x).naturalnocasecmp_to(String(y)) < 0)
+	return a
+
+func ist_blockiert(name: String) -> bool:
+	_blockiert_laden()
+	return name in _blockiert
+
+## Blockieren (an = true) oder Blockierung aufheben; meldet es dem Server und merkt es sich
+func blockieren(name: String, an := true) -> void:
+	_blockiert_laden()
+	name = name.strip_edges()
+	if name == "":
+		return
+	if an and name not in _blockiert:
+		_blockiert.append(name)
+	elif not an:
+		_blockiert.erase(name)
+	var cf := ConfigFile.new()
+	cf.load("user://netz.cfg")
+	cf.set_value("chat", "blockiert", _blockiert)
+	cf.save("user://netz.cfg")
+	_senden({"t": "blockiert", "namen": _blockiert})
+	if an:
+		var rest: Array = []
+		for z in Spielzustand.chat:
+			if String(z.get("von", "")) != name or String(z.get("kanal", "")) == "system": rest.append(z)
+		Spielzustand.chat = rest
+	_system(("%s ist blockiert – du siehst keine Nachrichten mehr von %s. | %s is blocked." % [name, name, name]) if an else ("%s ist nicht mehr blockiert. | %s is no longer blocked." % [name, name]))
+
+const MELDE_GRUENDE := ["Beleidigung oder Belästigung", "Hassrede oder Drohung", "Anstößige Inhalte", "Spam oder Werbung", "Betrug", "Anstößiger Name", "Sonstiges"]
+
+## Spieler melden (wie meldenFenster): Grund (einer aus MELDE_GRUENDE), eigene Worte (freiwillig), auch_blockieren; die letzten 20 Chatzeilen von ihm gehen mit.
+## rueckruf(ok: bool, text: String)
+func spieler_melden(name: String, grund: String, text := "", auch_blockieren := true, rueckruf := Callable()) -> void:
+	var zeilen: Array = []
+	for z in Spielzustand.chat:
+		if String(z.get("von", "")) == name and String(z.get("kanal", "")) != "system":
+			zeilen.append({"zeit": Time.get_datetime_string_from_unix_time(int(float(z.get("zeit", 0)) / 1000.0)), "kanal": String(z.get("kanal", "")), "text": String(z.get("text", ""))})
+	zeilen = zeilen.slice(maxi(0, zeilen.size() - 20))
+	var eigen := text.strip_edges().substr(0, 500)
+	var r = await Konto.db_aufruf("rpg_feedback_send", {"p_art": "feedback", "p_text": "Spielermeldung: %s – %s%s" % [name, grund, (": " + eigen) if eigen != "" else ""],
+		"p_kontext": {"meldung": true, "gemeldet": name, "grund": grund, "ort": _region, "chat": zeilen}})
+	var ok: bool = not (r == null or (r is Dictionary and r.has("message")))
+	if ok:
+		if auch_blockieren and not ist_blockiert(name): blockieren(name, true)
+		_system("Danke – deine Meldung über %s ist eingegangen. | Thanks – your report about %s was received." % [name, name])
+	if rueckruf.is_valid():
+		rueckruf.call(ok, "" if ok else (String(r.get("message")) if r is Dictionary else "Senden hat nicht geklappt. Versuch es gleich noch einmal. | Could not send. Please try again."))
+
+## Fehler melden (wie fehlermelden.ts, rpg_feedback_send art „bug“, Ort, Gerät und Stand gehen automatisch mit). rueckruf(ok: bool, text: String)
+func fehler_melden(text: String, rueckruf := Callable()) -> void:
+	text = text.strip_edges()
+	if text.length() < 5:
+		if rueckruf.is_valid(): rueckruf.call(false, "Bitte schreib ein paar Worte dazu (mindestens 5 Zeichen). | Please write a few words (at least 5 characters).")
+		return
+	var stelle = null
+	if Spielzustand.held.has("pos"):
+		var p: Vector2 = Spielzustand.held.pos
+		stelle = [snappedf(p.x + URSPRUNG, 0.1), snappedf(p.y + URSPRUNG, 0.1)]
+	var gr := DisplayServer.window_get_size()
+	var kontext := {"fehlermeldung": true, "ort": region_bei(Spielzustand.held.pos) if Spielzustand.held.has("pos") else _region, "stelle": stelle,
+		"plattform": OS.get_name(), "browser": "Godot " + str(Engine.get_version_info().get("string", "")), "bildschirm": "%d×%d @%.2f" % [gr.x, gr.y, DisplayServer.screen_get_scale()],
+		"build": str(ProjectSettings.get_setting("application/config/version", "")), "grafik": "", "adresse": "app", "fehler": _fehler_log.slice(maxi(0, _fehler_log.size() - 20))}
+	var r = await Konto.db_aufruf("rpg_feedback_send", {"p_art": "bug", "p_text": text.substr(0, 2000), "p_kontext": kontext})
+	var ok: bool = not (r == null or (r is Dictionary and r.has("message")))
+	if ok:
+		_system("Danke – deine Fehlermeldung ist eingegangen. | Thanks – your bug report was received.")
+	if rueckruf.is_valid():
+		rueckruf.call(ok, "" if ok else (String(r.get("message")) if r is Dictionary else "Senden hat nicht geklappt. Versuch es gleich noch einmal. | Could not send. Please try again."))
+
+## letzte Fehlermeldungen der App (für fehler_melden); Spielzustand.melden mit Art „fehler“ trägt hier ein
+var _fehler_log: Array = []
+
+## Rucksack: Fach a auf Fach b ziehen – ist b leer, wandert der Gegenstand dorthin, sonst tauschen beide (Fächer 0 … 23)
+func inventar_tauschen(a: int, b: int) -> void:
+	if a == b or a < 0 or b < 0:
+		return
+	_senden({"t": "inv", "tat": "tauschen", "fach": a, "nach": b})
 
 ## Rucksackfach benutzen: Trank/Essen trinken, Ausrüstung anlegen (der Server prüft alles)
 func inventar_nutzen(platz: int) -> void:
@@ -831,6 +1009,9 @@ func _anmeldung_senden() -> void:
 	var t := await Konto.token()
 	_senden({"t": "anmeldung", "sprache": Einstellungen.sprache, "token": t, "held": _wunsch_held, "raum": "",
 		"geraet": "handy" if OS.has_feature("mobile") else "rechner", "wieder": not _ich.is_empty()})
+	_blockiert_laden()
+	if not _blockiert.is_empty():
+		_senden({"t": "blockiert", "namen": _blockiert})   # wie der Web-Client beim Verbinden
 
 func _nachricht(roh: String) -> void:
 	_letzte_nachricht = Time.get_ticks_msec()
