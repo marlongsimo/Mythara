@@ -7,6 +7,7 @@ import { build } from "../../../realtime/node_modules/esbuild/lib/main.js";
 import { existsSync, readdirSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join, resolve } from "node:path";
+import { nachgeladen } from "./nachgeladen.mjs";
 const hier = dirname(fileURLToPath(import.meta.url)), repo = process.argv[2] ? resolve(process.argv[2]) : (process.env.CLIENT_WURZEL ? resolve(process.env.CLIENT_WURZEL) : join(hier, "../../.."));
 const app = join(hier, "app"), shared = join(repo, "realtime/shared"), tmp = join(hier, ".pruef");
 rmSync(tmp, { recursive: true, force: true }); mkdirSync(tmp, { recursive: true });
@@ -27,7 +28,7 @@ for (const f of readdirSync(shared).filter((n) => n.endsWith(".ts") && !n.endsWi
 for (const k of skills) genannt.set(`img/echtzeit/skills/${k}.webp`, "client/src/skills.ts SKILL_ZEICHEN");
 rmSync(tmp, { recursive: true, force: true });
 let vergessen = [], imRepoFehlt = [];
-for (const [p, woher] of genannt) { if (existsSync(join(app, p))) continue; (existsSync(join(repo, p)) ? vergessen : imRepoFehlt).push(`${p}   (${woher})`); }
+for (const [p, woher] of genannt) { if (existsSync(join(app, p)) || nachgeladen(p)) continue; /* nachgeladen: kommt beim Bedarf von R2/Website */ (existsSync(join(repo, p)) ? vergessen : imRepoFehlt).push(`${p}   (${woher})`); }
 console.log(`Bild-Check: ${genannt.size} Bilder aus ${module} Datenmodulen (${ausgelassen} ausgelassen), im Paket vergessen: ${vergessen.length}, schon im Repo fehlend: ${imRepoFehlt.length}`);
 if (imRepoFehlt.length) console.log("Hinweis – fehlt auch im Repo (im Web ebenso „?“):\n  " + imRepoFehlt.slice(0, 25).join("\n  ") + (imRepoFehlt.length > 25 ? `\n  … und ${imRepoFehlt.length - 25} weitere` : ""));
 if (vergessen.length) { console.error("FEHLT IM PAKET (aber im Repo vorhanden):\n  " + vergessen.join("\n  ")); process.exit(1); }

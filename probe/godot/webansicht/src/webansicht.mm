@@ -26,7 +26,8 @@ using namespace godot;
 class WebAnsicht;
 
 // Woher fehlende große Dateien (Rüstungsteile, Modelle) nachgeladen werden: dieselbe Quelle wie im Web (Cloudflare R2). Per daten_basis_setzen änderbar.
-static NSString *g_datenBasis = @"https://daten.mythara-dungeon.de/";
+static NSString *g_datenBasis = @"https://daten.mythara-dungeon.de/";   // R2
+static NSString *g_webBasis = @"https://riftmere.de/";                  // die Website (2D-Figuren, Heldeneditor-Ebenen)
 
 static NSString *ns(const String &s) { return [NSString stringWithUTF8String:s.utf8().get_data()]; }
 static String gs(NSString *s) { return s ? String::utf8(s.UTF8String) : String(); }
@@ -83,6 +84,7 @@ protected:
 		ClassDB::bind_method(D_METHOD("app_speicher_mb"), &WebAnsicht::app_speicher_mb);
 		ClassDB::bind_method(D_METHOD("treffer"), &WebAnsicht::treffer);
 		ClassDB::bind_method(D_METHOD("daten_basis_setzen", "url"), &WebAnsicht::daten_basis_setzen);
+		ClassDB::bind_method(D_METHOD("web_basis_setzen", "url"), &WebAnsicht::web_basis_setzen);
 		ADD_SIGNAL(MethodInfo("nachricht", PropertyInfo(Variant::STRING, "text")));
 		ADD_SIGNAL(MethodInfo("geladen"));
 		ADD_SIGNAL(MethodInfo("fehler", PropertyInfo(Variant::STRING, "text")));
@@ -183,6 +185,7 @@ public:
 		ansicht.flaechen = a;
 	}
 	void daten_basis_setzen(const String &url) { NSString *u = ns(url); if (u.length) g_datenBasis = [u hasSuffix:@"/"] ? u : [u stringByAppendingString:@"/"]; }
+	void web_basis_setzen(const String &url) { NSString *u = ns(url); if (u.length) g_webBasis = [u hasSuffix:@"/"] ? u : [u stringByAppendingString:@"/"]; }
 	int flaechen_anzahl() const { return ansicht ? (int)ansicht.flaechen.count : 0; }
 	Vector2 groesse_punkte() const { return ansicht ? Vector2(ansicht.bounds.size.width, ansicht.bounds.size.height) : Vector2(); }
 	Dictionary treffer() const {
@@ -269,18 +272,32 @@ static NSString *mime(NSString *pfad) {
 - (void)ladeHinweis {
 	[self.ansicht evaluateJavaScript:[NSString stringWithFormat:@"window.__rmLaden&&window.__rmLaden(%ld)", (long)self.offen] completionHandler:nil];
 }
-// Nachladen großer Dateien (Entscheidung des Nutzers 12.12.): Rüstungsteile u. a. liegen nicht im Paket, sondern kommen beim Bedarf von R2
-// und bleiben im Cache des Geräts (Caches/riftmere-daten). Nur 3D-Figuren-/Objektdaten (glb, json, webp).
-- (BOOL)nachladen:(id<WKURLSchemeTask>)t pfad:(NSString *)pfad url:(NSURL *)url {
+// Woher eine Datei kommt, die nicht im Paket liegt (Liste wie webansicht/nachgeladen.mjs): R2 oder die Website; nil = nirgends (→ 404).
+- (NSString *)quelleFuer:(NSString *)pfad {
 	NSString *e = pfad.pathExtension.lowercaseString;
-	BOOL ok = ([pfad hasPrefix:@"img/figuren-echt3d/"] || [pfad hasPrefix:@"img/objekte3d/"]) && ([e isEqualToString:@"glb"] || [e isEqualToString:@"json"] || [e isEqualToString:@"webp"]);
-	if (!ok) return NO;
+	if (![@[ @"glb", @"json", @"webp", @"png", @"jpg", @"mp3" ] containsObject:e]) return nil;
+	for (NSString *p in @[ @"echtzeit/welt/", @"echtzeit/welt3d/", @"echtzeit/musik/", @"img/figuren-echt3d/", @"img/objekte3d/" ])
+		if ([pfad hasPrefix:p]) return g_datenBasis;
+	for (NSString *p in @[ @"img/figuren-fabrik/", @"img/figuren/" ])
+		if ([pfad hasPrefix:p]) return g_webBasis;
+	return nil;
+}
+// Nachladen großer Dateien (Entscheidung des Nutzers 12.12.): Rüstungsteile, Weltdaten, Heldeneditor-Ebenen u. a. liegen nicht im Paket,
+// sondern kommen beim Bedarf und bleiben im Cache des Geräts (Caches/riftmere-daten). Weltdaten (echtzeit/…) werden nach 24 h neu geprüft,
+// bei Fehler gilt der alte Stand.
+- (BOOL)nachladen:(id<WKURLSchemeTask>)t pfad:(NSString *)pfad url:(NSURL *)url {
+	NSString *basis = [self quelleFuer:pfad];
+	if (!basis) return NO;
 	NSString *wurzel = [(NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES).firstObject ?: NSTemporaryDirectory()) stringByAppendingPathComponent:@"riftmere-daten"];
 	NSString *datei = [wurzel stringByAppendingPathComponent:pfad];
 	NSData *vorhanden = [NSData dataWithContentsOfFile:datei];
-	if (vorhanden.length) { [self antworten:t url:url pfad:pfad daten:vorhanden status:200]; return YES; }
+	if (vorhanden.length) {
+		NSDate *geaendert = [NSFileManager.defaultManager attributesOfItemAtPath:datei error:nil][NSFileModificationDate];
+		BOOL frisch = ![pfad hasPrefix:@"echtzeit/"] || (geaendert && -[geaendert timeIntervalSinceNow] < 86400.0);
+		if (frisch) { [self antworten:t url:url pfad:pfad daten:vorhanden status:200]; return YES; }
+	}
 	NSString *kodiert = [pfad stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLPathAllowedCharacterSet];
-	NSURL *fern = kodiert ? [NSURL URLWithString:[g_datenBasis stringByAppendingString:kodiert]] : nil;
+	NSURL *fern = kodiert ? [NSURL URLWithString:[basis stringByAppendingString:kodiert]] : nil;
 	if (!fern) return NO;
 	if (!self.gestoppt) self.gestoppt = [NSMutableSet set];
 	self.offen++;
@@ -297,11 +314,12 @@ static NSString *mime(NSString *pfad) {
 			if (gut) {
 				[NSFileManager.defaultManager createDirectoryAtPath:[datei stringByDeletingLastPathComponent] withIntermediateDirectories:YES attributes:nil error:nil];
 				[data writeToFile:datei atomically:YES];
-			} else {
+			} else if (!vorhanden.length) {
 				[self zeigen:[NSString stringWithFormat:@"Nachladen %@: %@", pfad, err ? err.localizedDescription : [NSString stringWithFormat:@"HTTP %ld", (long)code]]];
 			}
 			if (weg) return;
-			[self antworten:t url:url pfad:pfad daten:(gut ? data : [NSData data]) status:(gut ? 200 : 404)];
+			NSData *antwort = gut ? data : (vorhanden.length ? vorhanden : [NSData data]);
+			[self antworten:t url:url pfad:pfad daten:antwort status:(antwort.length ? 200 : 404)];
 		});
 	}] resume];
 	return YES;
