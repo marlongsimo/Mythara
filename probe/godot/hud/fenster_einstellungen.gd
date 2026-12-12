@@ -19,7 +19,6 @@ const TAFEL := Vector2(440.2, 259.1)
 const ZP := 32.65                ## Zeilenabstand (CSS-Punkte)
 const SPALTE := 204.9
 var _wurzel: Control
-var _loeschen := false
 
 # ── Einstellungen (zusätzlich zu Einstellungen.*) ──
 static func cfg_lesen(key: String, vorgabe):
@@ -131,7 +130,7 @@ func _bauen() -> void:
 	inh.clip_contents = true            # wie im Original: die Fußzeile wird am Tafelrand abgeschnitten
 	inh.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_wurzel.add_child(inh)
-	var titel := _label("FensterTitel", Tx.t("Konto löschen") if _loeschen else Tx.t("Einstellungen").to_upper(), Vector2(10.9, 6.6))
+	var titel := _label("FensterTitel", Tx.t("Einstellungen").to_upper(), Vector2(10.9, 6.6))
 	inh.add_child(titel)
 	# Linie mit Raute unter dem Kopf
 	var zl := Panel.new()
@@ -152,9 +151,6 @@ func _bauen() -> void:
 	x.text = "✕"
 	x.pressed.connect(func(): schliessen.emit())
 	inh.add_child(x)
-	if _loeschen:
-		_bau_loeschen(inh)
-		return
 	# ── linke Spalte: Schalter ──
 	var liste := _schalter()
 	for i in liste.size():
@@ -178,28 +174,12 @@ func _bauen() -> void:
 		rg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		z.add_child(rg)
 	# ── rechte Spalte ──
-	var sp := Panel.new()
-	sp.theme_type_variation = "SetSprache"
-	sp.position = Vector2(224.4 - 3.0, 35.1 - 3.0) * P
-	sp.size = Vector2(SPALTE + 6.0, 39.3 + 6.0) * P
-	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	inh.add_child(sp)
-	var sl := _label("SetSpr", Tx.t("Sprache") + ": " + ("English" if Einstellungen.sprache == "en" else "Deutsch"), Vector2(3.0 + 10.9, 3.0 + 6.6), 75.7)
-	sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sl.size.y = 26.0 * P
-	sl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	sp.add_child(sl)
-	var sk := _label("SetSprK", Tx.t("Im Startbildschirm änderbar."), Vector2(3.0 + 92.3, 3.0 + 7.6), 101.6)
-	sk.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sk.size.y = 22.0 * P
-	sk.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	sp.add_child(sk)
 	var weltz := [["Welt", "Riftmere 1", true], ["Bilder prüfen", "", true], ["Blockierte Spieler", "0", true]]
 	var konto := konto_name()
 	weltz.append(["Fehler melden", "" if konto != "" else Tx.t("Nur mit Konto"), konto != ""])
 	for i in weltz.size():
 		var w: Array = weltz[i]
-		var z := _zeile("SetZeile", Rect2(224.4, 88.6 + i * ZP, SPALTE, 28.4))
+		var z := _zeile("SetZeile", Rect2(224.4, 39.3 + i * ZP, SPALTE, 28.4))
 		z.disabled = not w[2]
 		inh.add_child(z)
 		z.add_child(_label("SetText", Tx.t(w[0]), Vector2(3.0 + 8.5, 3.0 + 9.2)))
@@ -214,7 +194,7 @@ func _bauen() -> void:
 		ch.draw.connect(func(): ch.draw_polyline(PackedVector2Array([Vector2(3, 3), Vector2(15, 22), Vector2(3, 41)]), Color("c9a24f"), 4.0, true))
 		z.add_child(ch)
 	# Abmelden mit Kontoname
-	var ab := _zeile("SetAbmelden", Rect2(224.4, 88.6 + 4 * ZP, SPALTE, 28.4))
+	var ab := _zeile("SetAbmelden", Rect2(224.4, 39.3 + 4 * ZP, SPALTE, 28.4))
 	ab.pressed.connect(func(): Konto.abmelden())
 	inh.add_child(ab)
 	ab.add_child(_label("SetAbmText", (Tx.t("Abmelden") if konto != "" else Tx.t("Anmelden")).to_upper(), Vector2(3.0 + 8.5, 3.0 + 9.0)))
@@ -257,26 +237,3 @@ func _fusszeile(inh: Control) -> void:
 			b.pressed.connect(func(): OS.shell_open(link))
 			inh.add_child(b)
 		x += w + sp
-
-## Konto löschen: Warnung, Passwortfeld, „Endgültig löschen“ / „Abbrechen“ (erreichbar nur über den Willkommen-Bildschirm-Fluss; hier mit denselben Bausteinen)
-func _bau_loeschen(inh: Control) -> void:
-	var t := _label("SetText", Tx.t("Konto wirklich löschen? Dein Konto und alle deine Figuren werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden."), Vector2(40.0, 48.0), 360.0, HORIZONTAL_ALIGNMENT_CENTER)
-	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	inh.add_child(t)
-	var pw := LineEdit.new()
-	pw.theme_type_variation = "Eingabe"
-	pw.secret = true
-	pw.placeholder_text = Tx.t("Passwort zur Bestätigung")
-	pw.position = Vector2(100.0, 120.0) * P
-	pw.size = Vector2(240.0, 28.0) * P
-	inh.add_child(pw)
-	var ja := _zeile("SetZeile", Rect2(100.0, 158.0, 240.0, 28.4))
-	ja.text = Tx.t("Endgültig löschen")
-	ja.pressed.connect(func(): Netz.konto_loeschen(pw.text))
-	inh.add_child(ja)
-	var nein := _zeile("SetAbmelden", Rect2(100.0, 158.0 + ZP, 240.0, 28.4))
-	nein.text = Tx.t("Abbrechen")
-	nein.pressed.connect(func():
-		_loeschen = false
-		_neu())
-	inh.add_child(nein)
