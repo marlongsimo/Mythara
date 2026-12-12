@@ -35,7 +35,8 @@ Format je Eintrag: Befund · Ursache · Zuständig · Stand · Build.
 - **Ursache:** Godot zeichnet keine Boden-Beschriftungen; die Namen kommen von der Seite (Boden-Beutelisten/Anzeigen der Seite, `bd`). Godot meldet nur `bd`-Stellen.
 - **Zuständig:** Brücke/Godot-Bugs: Anordnung der Seitenbeschriftung bei Godot-Betrieb (Web ordnet sie über die Bildschirmprojektion an; die Godot-Kamera-Matrix `kam[16]` kommt jede 2. Frame). Prüfen: Position der Namen nach `aufEbene()` und ob Höhen `fig:{id:y}` auch für Bodenstellen gesendet werden müssten.
 - **Befund Godot-Bugs:** Die Seite platziert die Namen im Godot-Betrieb wie im Web: `schildAn(nm, d, x, hoehe+0.75, y)` über `aufEbene()` (kam[16]); CSS `.ez-name3d` ist `nowrap`, kein Umbruch. Eine Überlappungsvermeidung gibt es auch im Web nicht: liegen mehrere Gegenstände auf demselben Feld (Training-Set), stehen ihre Schilder an derselben Stelle übereinander. Godot ist unbeteiligt. Vorschlag (Darsteller, `spielwelt.ts` bodenZeichnen): Schilder je Feld nach Reihenfolge um ~0,3 Höhe staffeln. „EICHENSTAMM über SOLO-Knopf“ ist ein HUD-Z-Order-Thema (Schilderebene über HUD): Prüfung bei der Brücke.
-- **Stand:** Ursache geklärt, Fix bei Darsteller offen.
+- **Z-Order (Brücke):** Nach den Stapelregeln liegt die Schilderebene unter dem HUD (`.ez-ebene3d` z=1 in `#ez-feld`, fixed; `#ez-kampfart` z=6/3 danach); belegt im Chromium-Test. Messung am Gerät fehlt: im Bau `web.js("__rmStapel(x,y)")` am SOLO-Knopf abfragen (Zeile an Brücke). Bis dahin keine Änderung.
+- **Stand:** Überlappung: Fix bei Darsteller offen. Z-Order: wartet auf Gerätemessung.
 
 ## F6 – Rüstung/Helm am eigenen Helden nicht sichtbar (seit Build 84, auch 89)
 - **Befund:** Held zeigt nur Grundkleidung plus Schwert und Schild, keine angelegte Rüstung, kein Helm.
