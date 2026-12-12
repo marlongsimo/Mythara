@@ -37,11 +37,19 @@ static func ausr_aus_teilen(g: String, teile: Array) -> Dictionary:
 		var tl: Array = e["teile"]
 		if tl.is_empty():
 			continue
+		# Die Seite schickt die EBENEN-Namen der Gegenstände („ruestung.brust.eisenwacht“), die Teile-Dateien heißen oft anders („…plattenpanzer.selten“):
+		# passt der Gegenstand, wenn alle seine Ebenen ODER alle seine Teile-Namen gesendet wurden
 		var alle := true
-		for t in tl:
+		for t in e.get("ebenen", tl):
 			if not soll.has(String(t)):
 				alle = false
 				break
+		if not alle:
+			alle = true
+			for t in tl:
+				if not soll.has(String(t)):
+					alle = false
+					break
 		if not alle:
 			continue
 		var pl := String(e["platz"])

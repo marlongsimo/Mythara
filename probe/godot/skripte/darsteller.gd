@@ -472,6 +472,10 @@ func _fa(m: Dictionary) -> void:
 		var a: Dictionary = f.get("a", {})
 		a["teile"] = m.get("teile", [])
 		var nm := {"t": "fig", "id": m.get("id", ""), "a": a, "h": 1.8}
+		# Ändert sich am Aussehen nichts (jede Inventar-Änderung, z. B. ein Ertrag beim Sammeln, meldet „ausruesten“), die Figur NICHT neu bauen:
+		# sonst bricht der laufende Hieb samt Werkzeug in der Hand ab (kein Hieb im ersten Ertrags-Takt)
+		if _art_key(a) == String(f["art_key"]):
+			return
 		var ziel: Vector2 = f["ziel"]
 		var z0: String = f["zustand"]
 		_fweg(String(m.get("id", "")))
