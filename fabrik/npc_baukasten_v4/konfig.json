@@ -1,0 +1,32 @@
+{
+ "koerper": {
+  "mann": "fabrik/assets/helden.v4/mann/grundkoerper/grundkoerper.glb",
+  "frau": "fabrik/assets/helden.v4/frau/grundkoerper/grundkoerper.glb"
+ },
+ "haut": {
+  "mann": "img/figuren-echt3d/held4mann.haut.{ton}.webp",
+  "frau": "img/figuren-echt3d/held4frau.haut.{ton}.webp"
+ },
+ "hautfarbe": {
+  "mann.hell": "#ddb396",
+  "mann.mittel": "#c99773",
+  "mann.oliv": "#b6855c",
+  "mann.braun": "#8d5e3e",
+  "mann.dunkel": "#63402b",
+  "frau.hell": "#d7ae92",
+  "frau.mittel": "#c3936f",
+  "frau.oliv": "#b08159",
+  "frau.braun": "#875b3c",
+  "frau.dunkel": "#603e2a"
+ },
+ "haare": {
+  "mann": "fabrik/assets/helden.v4/mann/frisuren_npc/quelle.glb",
+  "frau": "fabrik/assets/helden.v4/frau/frisuren_npc/quelle.glb",
+  "baerte": "fabrik/assets/helden.v4/mann/baerte_npc/quelle.glb"
+ },
+ "bewegungen": {
+  "mann": "fabrik/assets/npc.baukasten.v4/bewegungen/mann.glb",
+  "frau": "fabrik/assets/npc.baukasten.v4/bewegungen/frau.glb"
+ },
+ "rezepte": "fabrik/assets/npc.baukasten.v4/rezepte.json"
+}
