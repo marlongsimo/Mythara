@@ -120,7 +120,10 @@ func _process(_dt: float) -> void:
 		if d.length() > 0.001:
 			w.rotation.y = lerp_angle(w.rotation.y, atan2(d.x, d.y), 0.3)
 		haupt._anim(fg, _ueber(fg, fg["lauf"] if Netz.laeuft(h) else _arbeit_anim(fg["ruhe"])))
+		_werkzeug_pruefen(fg)
 		held_alt = p
+		if haupt.vorspann_obj == null or not haupt.vorspann_obj.aktiv:
+			haupt._kamera_setzen()   # Kamera NACH der Heldenbewegung (main._process läuft vor diesem Knoten): sonst hängt sie ein Bild nach und ruckelt beim Drehen/Laufen
 	for id in Spielzustand.spieler:
 		var sp: Dictionary = Spielzustand.spieler[id]
 		var ausr: Dictionary = sp.get("ausruestung", {}) if sp.get("ausruestung", {}) is Dictionary else {}
@@ -144,3 +147,93 @@ func _process(_dt: float) -> void:
 				continue
 			neu += 1
 		_setzen(_sicherstellen(n, _art_fuer(String(e.get("art", "")), "npc_marktfrau")), e)
+
+
+# ───────────────────────── Werkzeug in der Hand beim Sammeln (wie im Web: sammeln3d.ts → beilHieb) ─────────────────────────
+## Server-Werkzeugkennung -> Dateiname unter modelle/utensilien (wie holz3d.ts BEIL_MODELL / berg3d.ts HACKEN_MODELL); Stufe „selten“ = ohne Zusatz
+const WERKZEUG_STUFE := {"training": ".training", "einfach": ".gewoehnlich", "selten": "", "episch": ".episch", "legendaer": ".legendaer", "mythisch": ".mythisch"}
+const WERKZEUG_STANDARD := {"holz": "holzbeil_training", "berg": "spitzhacke_training"}
+const WERKZEUG_DREHUNG := Vector3(180, 0, 0)
+
+static func werkzeug_datei(beruf: String, kennung: String) -> String:
+	if beruf == "fisch":
+		return "angelrute.glb"
+	if not WERKZEUG_STANDARD.has(beruf):
+		return ""   # mit der Hand (Kräuter, Flachs, Licht, Würmer …)
+	if kennung == "":
+		kennung = String(WERKZEUG_STANDARD[beruf])
+	var basis := "holzbeil" if beruf == "holz" else "spitzhacke"
+	var stufe := kennung.get_slice("_", 1) if "_" in kennung else ""
+	return basis + String(WERKZEUG_STUFE.get(stufe, "")) + ".glb"
+
+## Gewünscht ist das Werkzeug, solange der Server den Helden sammeln lässt; sonst Hände frei, Waffe und Schild zurück
+func _werkzeug_pruefen(fg: Dictionary) -> void:
+	var sa: Dictionary = Spielzustand.sammeln
+	var soll := ""
+	if bool(sa.get("aktiv", false)):
+		soll = werkzeug_datei(String(sa.get("beruf", "")), String(sa.get("werkzeug", "")))
+	if soll == String(fg.get("wz_soll", "")):
+		return
+	fg["wz_soll"] = soll   # nur bei Änderung neu anlegen (fehlt die Datei, nicht jedes Bild erneut versuchen)
+	_werkzeug_weg(fg)
+	if soll != "":
+		_werkzeug_an(fg, soll)
+
+func _werkzeug_weg(fg: Dictionary) -> void:
+	var wz: Dictionary = fg.get("werkzeug", {})
+	if wz.is_empty():
+		return
+	if is_instance_valid(wz["ba"]):
+		(wz["ba"] as Node).queue_free()
+	for k in wz["weg"]:
+		if is_instance_valid(k):
+			(k as Node3D).visible = true
+	fg.erase("werkzeug")
+
+func _skelett_von(n: Node) -> Skeleton3D:
+	var stapel: Array = [n]
+	while not stapel.is_empty():
+		var c: Node = stapel.pop_back()
+		if c is Skeleton3D:
+			return c
+		stapel.append_array(c.get_children())
+	return null
+
+func _werkzeug_an(fg: Dictionary, datei: String) -> bool:
+	var pfad := "res://modelle/utensilien/" + datei
+	if not ResourceLoader.exists(pfad):
+		return false
+	var sk := _skelett_von(fg["wurzel"])
+	if sk == null or sk.find_bone("RightHand") < 0:
+		return false
+	var ba := BoneAttachment3D.new()
+	ba.bone_name = "RightHand"
+	sk.add_child(ba)
+	var m: Node3D = (load(pfad) as PackedScene).instantiate()
+	ba.add_child(m)
+	var gross := 0.001
+	var stapel: Array = [m]
+	var kasten := AABB()
+	var erster := true
+	while not stapel.is_empty():
+		var c: Node = stapel.pop_back()
+		stapel.append_array(c.get_children())
+		if c is MeshInstance3D:
+			var b: AABB = (c as MeshInstance3D).get_aabb()
+			kasten = b if erster else kasten.merge(b)
+			erster = false
+	if not erster:
+		gross = maxf(gross, maxf(kasten.size.x, maxf(kasten.size.y, kasten.size.z)))
+	m.scale = Vector3.ONE * (0.55 / gross)   # etwa armlang, wie im Darsteller-Betrieb
+	m.position = Vector3(0, 0.05, 0)
+	m.rotation_degrees = WERKZEUG_DREHUNG
+	var weg: Array = []
+	for c in sk.get_children():
+		if c is BoneAttachment3D and c != ba:
+			for k in c.get_children():
+				if String(k.name).begins_with("waffe") or String(k.name).begins_with("schild"):
+					if (k as Node3D).visible:
+						(k as Node3D).visible = false
+						weg.append(k)
+	fg["werkzeug"] = {"datei": datei, "ba": ba, "weg": weg}
+	return true

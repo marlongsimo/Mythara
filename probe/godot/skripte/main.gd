@@ -1351,10 +1351,28 @@ func _einstellungen_speichern() -> void:
 	cf.set_value("anzeige", "daecher_aus", daecher_aus)
 	cf.save("user://einstellungen.cfg")
 
+var _kl_lag := 0.0
+var _kl_dt_max := 0.0
+var _kl_n := 0
+var _kl_t := 0.0
+
 func _process(dt: float) -> void:
 	if not bereit:
 		return
 	_mess += 1
+	if "kamlog" in OS.get_cmdline_user_args() and rig != null and held != null and not held.is_empty():
+		# Messung F8: Abstand Kamerapunkt (rig) zum Helden VOR der Kamera-Nachführ dieses Bildes (= Nachhängen um ein Bild) und Bildzeiten, alle 2 s
+		var lag := (rig.position - ((held["wurzel"] as Node3D).position + Vector3(0, 1.0, 0))).length()
+		_kl_lag = maxf(_kl_lag, lag)
+		_kl_dt_max = maxf(_kl_dt_max, dt)
+		_kl_n += 1
+		_kl_t += dt
+		if _kl_t >= 2.0:
+			print("KAMLOG Bilder %d, Bildzeit Ø %.1f ms, max %.1f ms, max Nachhängen Kamera %.3f Felder" % [_kl_n, _kl_t / _kl_n * 1000.0, _kl_dt_max * 1000.0, _kl_lag])
+			_kl_n = 0
+			_kl_t = 0.0
+			_kl_dt_max = 0.0
+			_kl_lag = 0.0
 	if vorspann_obj != null and vorspann_obj.warte_an:
 		vorspann_obj.warte_an = false
 		vorspann_obj.an(true)

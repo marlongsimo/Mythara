@@ -55,3 +55,17 @@ Format je Eintrag: Befund · Ursache · Zuständig · Stand · Build.
 - **Behoben (Zweig `claude/godot-bugs`):** Ist der berechnete Figurenschlüssel (`_art_key`) unverändert, wird nicht neu gebaut. Zusätzlich: ein wegen „unterwegs“ ignorierter Hieb (beil/werken/angeln) wird gemerkt (1,5 s) und beim Ankommen nachgeholt.
 - **Stand:** Fix liegt vor, nicht auf dem Gerät getestet. Prüfung: Baum fällen, Ertrag im ersten Takt, Hieb sichtbar.
 - **Build:** alle mit Darsteller-Betrieb.
+
+## F8 – Kamera fühlt sich beim Drehen unrund an, hakt (Build 96, Godot-HUD-Betrieb)
+- **Befund:** Drehen der Kamera ruckelt.
+- **Ursache (Quelltext, nicht gemessen):** `main._process` setzt die Kamera (`_kamera_setzen`) VOR dem Knoten `figuren.gd` (Kind von main, läuft danach): erst dort bekommt der Held seine Position (`Netz.darstell_pos`). Die Kamera folgt dem Helden also immer um ein Bild verspätet; beim Laufen oder Drehen entsteht Unruhe zwischen Held und Kamera. Eingabe selbst gleich dem Web (Gieren 0,006 rad/px, Neigung 0,25°/px ≈ 0,0044 rad/px gegen 0,004; Grenzen 22–82° gegen 24–77°) – unauffällig; es fehlt nur die Zwei-Finger-Drehung des Webs.
+- **Zuständig:** Godot-Lead (`main.gd`/`figuren.gd`).
+- **Behoben (Zweig `claude/godot-bugs2`):** `figuren.gd` ruft nach der Heldenposition `haupt._kamera_setzen()` auf. Messhilfe: Startargument `kamlog` gibt alle 2 s `KAMLOG Bilder, Bildzeit Ø/max, max Nachhängen` aus (Nachhängen soll ~0 sein).
+- **Stand:** Fix liegt vor, nicht gemessen (kein Godot im Container). Prüfung am Gerät: mit/ohne `kamlog` laufen und drehen; bleibt es unrund, stimmt die Bildzeit (max) nicht.
+
+## F9 – Beim Sammeln bleiben Schild und Waffe in der Hand (Build 96, Godot-HUD-Betrieb)
+- **Befund:** Animation passt, aber kein Beil/keine Spitzhacke in der Hand.
+- **Ursache (belegt):** Das Werkzeug-in-der-Hand lag nur im Darsteller-Betrieb (`darsteller.gd` `_werkzeug_an` auf Befehl `fa beil`); im HUD-Betrieb läuft Sammeln über `Spielzustand.sammeln` und `figuren.gd` (`_arbeit_anim`), dort gab es nichts.
+- **Zuständig:** Godot-Lead (`figuren.gd`).
+- **Behoben (Zweig `claude/godot-bugs2`):** `figuren.gd` `_werkzeug_pruefen`: solange `Spielzustand.sammeln.aktiv`, kommt das Werkzeug der Server-Kennung (`holzbeil_<stufe>`/`spitzhacke_<stufe>`, Standard `_training`; Angeln `angelrute`; Kraut/Pflanze/Licht/Wurm mit der Hand) aus `modelle/utensilien` in die rechte Hand, Waffe und Schild werden verborgen; nach dem Sammeln kommt alles zurück. Dateinamen wie im Web (BEIL_MODELL/HACKEN_MODELL), gegen die echten Dateien in `img/objekte3d/skilling/utensilien` geprüft. Selbsttest `pruefe_werkzeug.gd` (headless): `godot --headless --path . -s pruefe_werkzeug.gd`.
+- **Stand:** Fix liegt vor, Namenszuordnung im Trockenlauf ok, Godot-Test und Sichtprüfung am Gerät offen.
