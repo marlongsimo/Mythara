@@ -57,12 +57,16 @@ export class GodotDarsteller implements Darsteller {
    *  zeigt Godot die Figur woanders als die Logik (id vertauscht/verschoben). Ausgabe: console.info + Messfeld (?mess) + __rmTreffer(). */
   private trefferLog(was: string, t: Treffer): void {
     const ich = this.figuren.get("ich")?.pos();
-    const teile = t.fig.map((h) => { const k = [`${h.art}:${h.id}`, String(h.id)].find((q) => this.figuren.has(q)); const f = k ? this.figuren.get(k) : undefined, q = f?.pos();
-      const abstand = q && t.boden ? Math.hypot(q.x - t.boden.x, q.y - t.boden.z).toFixed(1) : "?";
+    let weit = 0;
+    const teile = t.fig.map((h) => { const k = [`${h.art}:${h.id}`, String(h.id)].find((q) => this.figuren.has(q) || this.stPos.has(q)); const f = k ? this.figuren.get(k) : undefined, q = f ? f.pos() : k ? this.stPos.get(k) : undefined;
+      const dd = q && t.boden ? Math.hypot(q.x - t.boden.x, q.y - t.boden.z) : NaN; if (dd > weit) weit = dd;
+      const abstand = q && t.boden ? dd.toFixed(1) : "?";
       return `${h.art}:${h.id}${k ? "" : " (Seite kennt id nicht)"} Seite@${q ? q.x.toFixed(1) + "," + q.y.toFixed(1) : "-"} dBoden ${abstand}`; });
     const text = `${was} px ${Math.round(t.px)},${Math.round(t.py)} Boden ${t.boden ? t.boden.x.toFixed(1) + "," + t.boden.z.toFixed(1) : "-"} ich ${ich ? ich.x.toFixed(1) + "," + ich.y.toFixed(1) : "-"} | ${teile.join(" ; ") || "keine Figur"}`;
     this.m.treffer = text; try { console.info("Treffer " + text); } catch { /* egal */ }
     (window as unknown as { __rmTreffer?: () => string }).__rmTreffer = () => text;
+    /* Fehlgriff: getroffene Figur/Stelle liegt laut Seite mehr als 3 Felder vom getippten Boden entfernt → einmal je Geste ins rote Feld (console.warn „Tipp-Fehlgriff“, bruecke_app.ts), mit Godots Zeile */
+    if (weit > 3) setTimeout(() => { const g = (window as unknown as { __rmGodotZeile?: string }).__rmGodotZeile || "(keine Godot-Zeile)"; try { console.warn("Tipp-Fehlgriff: " + text + " || " + g); } catch { /* egal */ } }, 200);
   }
 
   /** Ein Tipp/langes Drücken von Godot ist für die Seite ein Klick auf die Welt: Alles, was „Klick daneben schließt“ (Aktionsmenü, Mengenfenster, Tooltips …),
@@ -119,7 +123,8 @@ export class GodotDarsteller implements Darsteller {
   figurWeg(id: string): void { this.figuren.delete(id); }
 
   /* ── Dinge und Stellen ── */
-  stelle(id: string, modell: string, x: number, y: number, o?: StelleOptionen): void { this.befehl({ t: "st", id, m: modell, x, y, ...(o || {}) }); }
+  private stPos = new Map<string, { x: number; y: number }>();
+  stelle(id: string, modell: string, x: number, y: number, o?: StelleOptionen): void { this.stPos.set(id, { x, y }); this.befehl({ t: "st", id, m: modell, x, y, ...(o || {}) }); }
   stelleZustand(id: string, z: { leer?: boolean; moment?: boolean; aktiv?: boolean }): void { this.befehl({ t: "stz", id, ...z }); }
   stelleWeg(id: string): void { this.befehl({ t: "stweg", id }); }
   bodenDing(id: number, bild: string | null, modell: string | null, x: number, y: number): void { this.befehl({ t: "bd", id, bild, modell, x, y }); }
