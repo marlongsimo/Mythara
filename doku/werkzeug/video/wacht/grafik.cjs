@@ -32,6 +32,7 @@ Object.assign(TB, { tg_hook: ['Holzstapel:', '5.955 Dreiecke.'], tg_jetzt: ['Jet
 const LAB = { lab_holz: ['5.955', '1.500'], lab_kutsche: ['5.884', '2.500'], lab_faehre: ['12.536', '3.000'] };
 Object.assign(TB, { hookfilm: ['Ein Schritt', 'genügt.'], film1: ['Der Wegstein', 'trägt dich fort.'], film2: ['Stufe um Stufe.'] });
 Object.assign(TB, { hookparade: ['Zeig, was', 'du trägst.'], parade1: ['Alle sehen deine', 'Ausrüstung.'], parade2: ['Jede Rüstung.', 'Jede Waffe.'] });
+Object.assign(TB, { hooktd: ['Ich habe die ganze', 'Welt neu geordnet.'], td2: ['Neue Dörfer.', 'Neue Höfe.'], td3: ['Jedes Gehöft hat', 'ein Feld oder', 'ein Kuhgehege.'], td4: ['Wege gebündelt.', 'Mauern ohne Lücken.'], tdfrage: ['Welches Dorf', 'soll ich als Nächstes', 'ausbauen?'] });
 const KINO = { kino1: ['Etwas ist erwacht.'], kino2: ['Dein Weg beginnt.'], kauf1: ['Ein Auftrag.'], kauf2: ['Und dann: hinaus.'] };
 for (const [fmt, w, h] of [['quer', 1920, 1080], ['hoch', 1080, 1920]]) {
   for (const [n, z] of Object.entries(HK)) { const q = fmt === 'quer', top = q ? 90 : 300, hh = q ? 300 : 400, fz = q ? 110 : 108;

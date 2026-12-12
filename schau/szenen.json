@@ -1016,6 +1016,27 @@
       ]
     },
     {
+      "id": "flugort",
+      "datei": "flugort.html",
+      "titel": "Überflug über einen Ort (Hochkant)",
+      "beschreibung": "Kreisfahrt, die sich zum Ort hin senkt: ?x=&z=&r=&h=. Für Tagebuch-Clips zum Welt-Umbau.",
+      "dauer": 9,
+      "art": "film",
+      "datum": "2026-12-12",
+      "quer": "flugort.html?auto=1&format=quer",
+      "hoch": "flugort.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "flug",
+          "ab_s": 0,
+          "dauer_s": 9,
+          "was": "Überflug über einen Ort (?x=&z=)",
+          "quer": "flugort.html?auto=1&format=quer&shot=flug",
+          "hoch": "flugort.html?auto=1&format=hoch&shot=flug"
+        }
+      ]
+    },
+    {
       "id": "hauptstaedte",
       "datei": "hauptstaedte.html",
       "titel": "Die drei Hauptstädte (07.12.)",

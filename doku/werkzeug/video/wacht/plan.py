@@ -142,6 +142,13 @@ SHORTS7["n1201"] = [("pa1", "parade", "parade", 0.0, 35, [("hookparade", 0, 4), 
 SHORTS2.update(SHORTS7)
 def jobs_p():
     return [{"szene": "parade", "shot": "parade", "format": "hoch", "ui": 0, "fps": 30, "sek": nb * B + 0.4, "auf": 1.0, "ab": ab, "out": f"{OUT}/{i}-hoch"} for (i, sz, sh, ab, nb, tx) in SHORTS7["n1201"]]
+# Tagebuch 12.12. abends: „Ich habe die ganze Welt neu geordnet“ (#377), Überflüge über neue Orte auf der Blumeninsel (Szene flugort); Ortsnamen sind vorläufig und werden nicht genannt
+STYLE["n1202"] = {"grade": "eq=contrast=1.05:saturation=1.1,vignette=angle=0.3", "grain": 0, "musik": 4, "vol": 0.55}
+FLUG = [("fl1", 7735, 5586, 0.0, 9), ("fl2", 7452, 5812, 0.0, 9), ("fl3", 7328, 5823, 0.0, 9), ("fl4", 7498, 5739, 0.0, 9), ("fl5", 7735, 5586, 4.0, 7)]
+SHORTS7["n1202"] = [("fl1", "flugort", "flug", 0.0, 9, "hooktd"), ("fl2", "flugort", "flug", 0.0, 9, "td2"), ("fl3", "flugort", "flug", 0.0, 9, "td3"), ("fl4", "flugort", "flug", 0.0, 9, "td4"), ("fl5", "flugort", "flug", 4.0, 7, "tdfrage")]
+SHORTS2.update(SHORTS7)
+def jobs_td():
+    return [{"szene": "flugort", "shot": "flug", "format": "hoch", "ui": 0, "fps": 30, "sek": nb * B + 0.4, "auf": 1.0, "ab": ab, "extra": f"x={x}&z={z}", "out": f"{OUT}/{i}-hoch"} for (i, x, z, ab, nb) in FLUG]
 def jobs_n():
     return [dict({"szene": sz, "format": "hoch", "ui": 1, "fps": 30, "sek": beats(nb) + 0.4, "auf": 1.0, "ab": ab, "out": f"{OUT}/{i}-hoch"}, **({"shot": sh} if sh else {})) for L in SHORTS7.values() for (i, sz, sh, ab, nb, tx) in L]
 def jobs_hoch4():
@@ -166,7 +173,7 @@ def jobs(fmt, out, n):
     return J
 if __name__ == "__main__":
     if sys.argv[1] == "jobs":
-        fmt, out, n = sys.argv[2], sys.argv[3], int(sys.argv[4]); OUT = out; J = (jobs_p() if os.environ.get("NEU") == "11" else jobs_f() if os.environ.get("NEU") == "10" else jobs_obj() if os.environ.get("NEU") == "9" else jobs_koch() if os.environ.get("NEU") == "8" else jobs_n() if os.environ.get("NEU") == "7" else jobs_tb2() if os.environ.get("NEU") == "6" else jobs_tb() if os.environ.get("NEU") == "5" else jobs_hoch4() if os.environ.get("NEU") == "4" else jobs_hoch2() if os.environ.get("NEU") else jobs_hoch()) if fmt == "hoch" else jobs(fmt, out, n)
+        fmt, out, n = sys.argv[2], sys.argv[3], int(sys.argv[4]); OUT = out; J = (jobs_td() if os.environ.get("NEU") == "12" else jobs_p() if os.environ.get("NEU") == "11" else jobs_f() if os.environ.get("NEU") == "10" else jobs_obj() if os.environ.get("NEU") == "9" else jobs_koch() if os.environ.get("NEU") == "8" else jobs_n() if os.environ.get("NEU") == "7" else jobs_tb2() if os.environ.get("NEU") == "6" else jobs_tb() if os.environ.get("NEU") == "5" else jobs_hoch4() if os.environ.get("NEU") == "4" else jobs_hoch2() if os.environ.get("NEU") else jobs_hoch()) if fmt == "hoch" else jobs(fmt, out, n)
         J.sort(key=lambda j: -j["sek"]); buckets = [[] for _ in range(n)]; last = [0] * n
         for j in J: k = last.index(min(last)); buckets[k].append(j); last[k] += j["sek"] + 15
         for k, b in enumerate(buckets): json.dump(b, open(f"{out}/jobs{k}.json", "w"), indent=1)
