@@ -593,6 +593,8 @@ func belastungstest() -> void:
 
 ## Test: Held in voller Ausrüstung (Argument `dheld`) – alle Plätze in höchster Seltenheit, Kamera dreht langsam um die Figur
 func heldentest() -> void:
+	while haupt.kamera == null or not haupt.bereit:
+		await get_tree().process_frame
 	var teile := ["eisenwachthelm_mythisch", "eisenwacht_mythisch", "eisenbeinschienen_mythisch", "sternenschild_mythisch", "eidschwert_mythisch"]
 	nimm([
 		{"t": "fig", "id": "ich", "a": {"art": "held", "ich": true, "aussehen": {"g": "mann", "haut": "mittel"}, "waffe": "schwert", "teile": teile}, "h": 1.8},

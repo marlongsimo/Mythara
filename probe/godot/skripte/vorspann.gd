@@ -275,7 +275,7 @@ func schritt(dt: float) -> void:
 	var a := _t / UMLAUF * TAU
 	var r := 15.5 + 4.0 * sin(a * 2.0 + 0.6)
 	var hoehe := 5.2 + 4.8 * (0.5 - 0.5 * cos(a * 2.0)) + 0.4 * sin(a * 7.0)   # Kranfahrt: tief → hoch → tief
-	var gb := haupt._h(MITTE.x, MITTE.y)
+	var gb: float = haupt._h(MITTE.x, MITTE.y)
 	var ziel := Vector3(MITTE.x + 1.6 * sin(a * 3.0), gb + 2.6 + 1.4 * (0.5 - 0.5 * cos(a * 2.0)), MITTE.y + 1.6 * cos(a * 3.0))
 	var pos := Vector3(MITTE.x + cos(a) * r, gb + hoehe, MITTE.y + sin(a) * r)
 	haupt.rig.transform = Transform3D.IDENTITY
