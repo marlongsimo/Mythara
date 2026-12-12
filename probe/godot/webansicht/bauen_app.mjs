@@ -34,6 +34,10 @@ for (const s of SEITEN) { const p = join(quelle, s); if (!existsSync(p)) continu
   if (s === "anmelden.html" || s === "willkommen.html") h = h.replace("</head>", "<style>html.vorspann.frei,html.vorspann.frei body{background:transparent!important}html.vorspann.frei .logo-text{display:none!important}html.vorspann.frei .logo-platz{height:clamp(110px,26vh,220px)!important;margin-bottom:1vh;width:min(560px,80vw);background:url(../img/landing/riftmere-logo.webp) center / contain no-repeat}</style>\n</head>");
   if (s === "index.html") h = h.replace("</head>", "<style>html.godot-welt,html.godot-welt body,html.godot-welt #ez-feld{background:transparent!important}html.godot-welt #ez-dunkel{display:none!important}html.godot-welt #ez-kartenrahmen .rund{background:transparent!important}/* Godot zeichnet die Karte darunter *//* Entscheidung des Nutzers 11.12.: keine Angriffs-Knöpfe (Aktionstasten, Waffenwechsel) – angegriffen wird durch Antippen des Gegners */html.godot-welt #ez-tasten,html.godot-welt #ez-tasten button,html.godot-welt #ez-modus{display:none!important}</style>\n</head>");
   h = h.replace(/<script src="download\.js[^"]*"><\/script>/, ""); /* Erst-Download/Service Worker: in der App liegt alles schon da */
+  /* „Script error. (:0)“ ohne Angaben: WebKit meldet Fehler aus Skripten, die es nicht als gleiche Herkunft einstuft, ohne Text. Skripte der App-Seite laden
+     deshalb mit crossorigin="anonymous" (der Schema-Handler antwortet mit Access-Control-Allow-Origin: *), dann sind Fehler lesbar. */
+  h = h.replace(/<script (?![^>]*crossorigin)([^>]*\bsrc="(?!https?:)[^"]*")/g, '<script crossorigin="anonymous" $1');
+  h = h.replace('s.async = false;', 's.crossOrigin = "anonymous"; s.async = false;'); /* Lader des Spiel-Skripts in index.html */
   h = h.replace(/<link rel="manifest"[^>]*>/, "");
   writeFileSync(join(aus, "echtzeit", s), h); texte += h; }
 for (const f of DATEIEN) { const p = join(quelle, f); if (existsSync(p)) { kopie(p, join(aus, "echtzeit", f)); if (f.endsWith(".js") || f.endsWith(".css")) texte += readFileSync(p, "utf8"); } }

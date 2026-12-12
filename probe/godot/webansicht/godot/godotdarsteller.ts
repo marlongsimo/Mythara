@@ -34,13 +34,14 @@ export class GodotDarsteller implements Darsteller {
   private figuren = new Map<string, GodotFigur>();
   private clipMs = new Map<string, Record<string, number>>();
   private versatz = new Map<string, number>();
+  private fussH: Record<string, number> = {};
   readonly bildzeitKontext = null;
 
   constructor() {
     (window as unknown as { __darsteller: unknown }).__darsteller = {
-      bild: (d: { g: number; n: number; a: number; kam: number[]; w?: number; h?: number }) => this.bildVonGodot(d),
-      tipp: (t: Treffer) => { this.treffer = t; if (t.boden && this.beimKlick) this.beimKlick(t.boden.x, t.boden.z); },
-      lang: (t: Treffer) => { this.treffer = t; if (this.beimLang) this.beimLang(t.px, t.py); },
+      bild: (d: { g: number; n: number; a: number; kam: number[]; w?: number; h?: number; fig?: Record<string, number> }) => this.bildVonGodot(d),
+      tipp: (t: Treffer) => { this.treffer = t; this.klickDaneben(t.px, t.py); if (t.boden && this.beimKlick) this.beimKlick(t.boden.x, t.boden.z); },
+      lang: (t: Treffer) => { this.treffer = t; this.klickDaneben(t.px, t.py); if (this.beimLang) this.beimLang(t.px, t.py); },
       fertig: (d: { id: string; dauer: Record<string, number> }) => { this.clipMs.set(d.id, d.dauer); const f = this.figuren.get(d.id); if (f) f.geladen = true; },
       stelle_bereit: (d: { id: string; versatz: number }) => { this.versatz.set(d.id, d.versatz); },
       geladen: () => { this.ladeschirm = false; },
@@ -49,10 +50,17 @@ export class GodotDarsteller implements Darsteller {
     requestAnimationFrame(takt);
   }
 
+  /** Ein Tipp/langes Drücken von Godot ist für die Seite ein Klick auf die Welt: Alles, was „Klick daneben schließt“ (Aktionsmenü, Mengenfenster, Tooltips …),
+   *  hört auf pointerdown im Fenster (Capture). Wie im Web zuerst schließen, dann erst handeln. Ziel ist body, nicht die Welt-Fläche: deren eigene
+   *  Eingabe (Stick, Laufen) läuft über beimTipp/beimLang und darf nicht doppelt ausgelöst werden. */
+  private klickDaneben(px: number, py: number): void {
+    try { document.body.dispatchEvent(new PointerEvent("pointerdown", { clientX: px, clientY: py, bubbles: true, composed: true, pointerType: "touch", isPrimary: true, button: 0 })); } catch { /* ohne PointerEvent egal */ } }
+
   /* ── intern ── */
   befehl(b: Befehl): void { this.puffer.push(b); }
   private senden(): void { if (!this.puffer.length) return; const b = bote(), l = this.puffer; this.puffer = []; if (b) b.postMessage(JSON.stringify({ b: l })); }
-  private bildVonGodot(d: { g: number; n: number; a: number; kam: number[]; w?: number; h?: number }): void {
+  private bildVonGodot(d: { g: number; n: number; a: number; kam: number[]; w?: number; h?: number; fig?: Record<string, number> }): void {
+    if (d.fig) this.fussH = d.fig; /* Fußhöhe (Godots y) je Figur-Id, nur für Figuren im Umkreis */
     this.gieren = d.g; this.neigen = d.n; this.abstand = d.a; this.kam = d.kam; this.breite = d.w || innerWidth; this.hoch = d.h || innerHeight;
     const jetzt = performance.now(), dt = Math.min(0.1, (jetzt - this.letztesBild) / 1000); this.letztesBild = jetzt; if (this.beimBild) this.beimBild(dt);
   }
@@ -71,6 +79,8 @@ export class GodotDarsteller implements Darsteller {
   async vorbereiten(): Promise<void> { /* Godot lädt selbst */ }
   stelleVersatz(id: string): number | null { return this.versatz.get(id) ?? null; }
   stelleGeladen(id: string): boolean { return this.versatz.has(id); }
+  /** Fußhöhe einer Figur auf Godots echtem Boden (Godots y; Schilder und Treffer sitzen dann dort), null = unbekannt → hoehe() aus den Chunkdaten */
+  fussHoehe(id: string): number | null { const h = this.fussH[id]; return typeof h === "number" ? h : null; }
 
   /* ── Bildschirm ── */
   aufSeite(x: number, y: number, z: number): Punkt { return this.aufEbene(x, y, z); } /* die Ebene deckt die ganze Seite */
