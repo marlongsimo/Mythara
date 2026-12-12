@@ -288,8 +288,13 @@ func _detail_zeigen(id: String) -> void:
 	_detail = QuestDetail.new(q, _stand(id), func(): _detail.queue_free(); _detail = null, func(an): _verfolgen(id, an))
 	_hud.add_child(_detail)
 
-## Detailblatt: Abdunklung über das ganze HUD, Leder-Tafel in der Mitte (tafel.questinfo)
+## Detailblatt (Original: rahmen.ts questDetails, CSS „#ez-konto .tafel.questinfo“): Abdunklung über das ganze HUD, Tafel in der Mitte im Theme-Look.
+## Kopf (Punkt, Titel, Ort · Stand, Verfolgen, Schließen), links Aufgabe + Erledigt, rechts Start, Voraussetzungen, Belohnung. Maße in Bildpunkten (3 × CSS-Punkt).
 class QuestDetail extends Control:
+	const P := 3.0
+	const RAND := 14.0
+	const BREITE := 539.6
+	const MAXH := 380.0
 	var _q: Dictionary
 	var _art: String
 	var _zu: Callable
@@ -299,7 +304,9 @@ class QuestDetail extends Control:
 		_art = art
 		_zu = zu
 		_verf = verf
+
 	func _ready() -> void:
+		theme = Riftmere.theme()
 		var hud := GhHilfe.hud_von(self)
 		position = Vector2.ZERO
 		size = hud.size
@@ -312,153 +319,214 @@ class QuestDetail extends Control:
 		dunkel.size = size
 		dunkel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(dunkel)
-		# Tafel 836 × 327,1 in der Mitte; Leder samt Ringen (7 px) = Fenster 850 × 341,1
-		var tw := 836.0
-		var th := 327.1
-		var f := LederFenster.new("", Vector2(tw + 14.0, th + 14.0))
-		f.position = Vector2((size.x - tw) * 0.5 - 7.0, size.y * 0.5 - th * 0.5 - 7.0)
-		add_child(f)
-		f.geschlossen.connect(func(): _zu.call())
-		var inh := Control.new()
-		inh.position = Vector2(7, 7)
-		inh.size = Vector2(tw, th)
-		inh.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		f.add_child(inh)
-		await get_tree().process_frame
-		for c in f.get_children():
-			if c is Label or c is Button:
-				c.visible = false
-			elif c is Control and c != inh and c != f.inhalt and c.size.y == 4.0:
-				c.visible = false
-			elif c is Control and c != inh and c.size == Vector2(24, 12):
-				c.visible = false
-		var mat = f.get_child(0).material
-		if mat is ShaderMaterial:
-			mat.set_shader_parameter("naht_abstand", 100000.0)
-		_inhalt(inh, tw, th)
-	func _inhalt(w: Control, tw: float, th: float) -> void:
+		_tafel()
+
+	## Zeilen eines Textes bei Breite w (Bildpunkte): ein Probe-Label mit denselben Einstellungen zählt sie
+	func _zeilen(text: String, variante: String, w: float) -> int:
+		var l := Label.new()
+		l.theme_type_variation = variante
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.text = text
+		l.size = Vector2(w, 10.0)
+		l.visible = false
+		add_child(l)
+		var n := l.get_line_count()
+		remove_child(l)
+		l.free()
+		return maxi(1, n)
+
+	func _text(parent: Control, variante: String, text: String, pos: Vector2, w: float) -> float:
+		var l := Label.new()
+		l.theme_type_variation = variante
+		l.text = text
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.position = pos
+		l.size = Vector2(w, 10.0)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		parent.add_child(l)
+		var n := _zeilen(text, variante, w)
+		l.size.y = n * 36.4
+		return n * 36.4
+
+	func _h3(parent: Control, text: String, pos: Vector2, klein := "") -> void:
+		var l := Label.new()
+		l.theme_type_variation = "QiH3"
+		l.text = text.to_upper()
+		l.position = pos
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		parent.add_child(l)
+		if klein != "":
+			var w := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x
+			var k := Label.new()
+			k.theme_type_variation = "QiKlein"
+			k.text = klein
+			k.position = pos + Vector2(w + 7.0 * P, 1.0)
+			k.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			parent.add_child(k)
+
+	func _tafel() -> void:
 		var art := _art
-		# Kopf: Raute, Titel, Ort · Stand, Verfolgen, Schließen
-		var r := GhHilfe.Raute.new()
-		r.position = Vector2(616.0 - 582.0 - 6, 333.0 - 297.9 - 6)
-		r.size = Vector2(12, 12)
-		r.seite = 8.0
-		match art:
-			"aktiv":
-				r.fuell = Color("c99a3c")
-				r.rand = Color("ffd36a")
-			"verfolgt":
-				r.fuell = Color("ffe08a")
-				r.rand = Color("fff3cf")
-			"fertig":
-				r.fuell = Color("6f8a4a")
-				r.rand = Color("a8d070")
-		w.add_child(r)
-		var t := GhHilfe.label(w, Tx.t(String(_q.titel)), Vector2(634.6 - 582.0, 313.1 - 297.9), GhHilfe.fv(SStil.titel(), 19.8, 0.08), 19.8, Color("f6e2b0"))
-		t.add_theme_color_override("font_shadow_color", Color("1c120a"))
-		t.add_theme_constant_override("shadow_offset_y", 2)
-		GhHilfe.label(w, "%s · %s" % [Tx.t(String(_q.ort)), Tx.t(String(ART_TEXT[art]))], Vector2(634.6 - 582.0, 337.0 - 297.9), Stil.schrift_text(), 13.2, Color("cdb98a"))
-		if art != "fertig":
-			var vk := GhHilfe.Okt.new()
-			vk.position = Vector2(1227.3 - 582.0, 318.7 - 297.9)
-			vk.size = Vector2(118.3, 31.2)
-			vk.mouse_filter = Control.MOUSE_FILTER_STOP
-			vk.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			if art == "verfolgt":
-				vk.rand = Color("ffd36a")
-				vk.fuell = Color("3a2c16")
-			w.add_child(vk)
-			var kompass := GhHilfe.emoji("kompass", 14)
-			var tr := TextureRect.new()
-			tr.texture = kompass
-			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			tr.size = Vector2(14, 14)
-			tr.position = Vector2(10, 8.6)
-			tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			vk.add_child(tr)
-			GhHilfe.label(vk, Tx.t("Wird verfolgt") if art == "verfolgt" else Tx.t("Verfolgen"), Vector2(30, 6.6), SStil.titel(), 13.2, Color("ffe9a8") if art == "verfolgt" else Color("e9cf8e"))
-			vk.gui_input.connect(func(e: InputEvent):
-				if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-					_verf.call(art != "verfolgt"))
-		# runder Schließknopf (.schliessen der Tafel)
-		var x := Control.new()
-		x.position = Vector2(1369.8 - 582.0, 313.1 - 297.9)
-		x.size = Vector2(33, 33)
-		x.mouse_filter = Control.MOUSE_FILTER_STOP
-		x.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		x.draw.connect(func():
-			var s := StyleBoxFlat.new()
-			s.bg_color = Color("1a140d")
-			s.border_color = Color("b08a3c")
-			s.set_border_width_all(2)
-			s.set_corner_radius_all(17)
-			x.draw_style_box(s, Rect2(Vector2.ZERO, x.size))
-			var c := x.size * 0.5
-			x.draw_line(c + Vector2(-4, -4), c + Vector2(4, 4), Color("f0d48a"), 1.8, true)
-			x.draw_line(c + Vector2(4, -4), c + Vector2(-4, 4), Color("f0d48a"), 1.8, true))
-		x.gui_input.connect(func(e: InputEvent):
-			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-				_zu.call())
-		w.add_child(x)
-		GhHilfe.zierlinie(w, Vector2(610.4 - 582.0, 364.1 - 297.9), 779.2)
-		# linke Spalte
-		var ex := 610.4 - 582.0
-		var ey := 375.2 - 297.9
-		GhHilfe.label(w, Tx.t("Abschluss") if art == "fertig" else Tx.t("Aufgabe"), Vector2(ex, ey), GhHilfe.fv(SStil.titel(), 13.2, 0.05), 13.2, Color("e9cf8e"))
-		var box := GhHilfe.Okt.new()
-		box.position = Vector2(ex, 397.6 - 297.9)
-		box.size = Vector2(420, 38.4)
-		box.rand = Color("c99a3c")
-		box.fuell = Color("3a2c16")
-		box.fuell2 = Color("1c140a")
-		w.add_child(box)
+		var inh := Control.new()           # Spalteninhalt (scrollt, falls zu hoch)
+		inh.mouse_filter = Control.MOUSE_FILTER_PASS
+		var lx := 0.0                       # linke Spalte
+		var lw := 271.4 * P
+		var rx := 285.1 * P                 # rechte Spalte: Rand 1 px + 14 px Abstand
+		var rw := 205.6 * P
+		# links
+		var y := 1.4 * P
+		_h3(inh, Tx.t("Abschluss") if art == "fertig" else Tx.t("Aufgabe"), Vector2(lx, y))
+		y += 13.8 * P
+		var jt_n := _zeilen(Tx.t(String(_q.jetzt)), "QiJetzt", lw - 25.3 * P)
+		var jh := jt_n * 36.4 + 11.2 * P
+		var jb := Panel.new()
+		jb.theme_type_variation = "QiJetzt"
+		jb.position = Vector2(lx, y) - Vector2(9, 9)
+		jb.size = Vector2(lw, jh) + Vector2(18, 18)
+		jb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inh.add_child(jb)
 		var pf := Label.new()
+		pf.theme_type_variation = "QiJetzt"
 		pf.text = "★" if art == "fertig" else "➤"
-		pf.position = Vector2(9, 9)
-		pf.add_theme_font_size_override("font_size", 14)
 		pf.add_theme_color_override("font_color", Color("ffd36a"))
-		box.add_child(pf)
-		var jt := GhHilfe.label(box, Tx.t(String(_q.jetzt)), Vector2(26, 9), Stil.schrift_fett(), 14.85, Color("ffe7b0"))
-		jt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		jt.custom_minimum_size.x = 384
-		jt.size.x = 384
-		# rechte Spalte
-		var rx := 1066.5 - 582.0
-		var trenn := ColorRect.new()
-		trenn.color = Color("5a4528")
-		trenn.position = Vector2(1050.1 - 582.0, 373.0 - 297.9)
-		trenn.size = Vector2(1, 236.8)
-		trenn.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		w.add_child(trenn)
-		var y := 375.2 - 297.9
+		pf.position = Vector2(lx + 6.3 * P, y + 5.6 * P - 2.0)
+		pf.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inh.add_child(pf)
+		_text(inh, "QiJetzt", Tx.t(String(_q.jetzt)), Vector2(lx + 18.3 * P, y + 5.6 * P), lw - 25.3 * P)
+		var ly := y + jh + 7.0 * P
+		var erl: Array = _q.get("erledigt", [])
+		if not erl.is_empty():
+			_h3(inh, Tx.t("Erledigt"), Vector2(lx, ly), str(erl.size()))
+			ly += 13.8 * P
+			for s in erl:
+				var tl := RichTextLabel.new()
+				tl.theme_type_variation = "QiSchritt"
+				tl.bbcode_enabled = true
+				tl.scroll_active = false
+				tl.fit_content = false
+				tl.text = "[s]%s[/s]" % Tx.t(String(s))
+				var n := _zeilen(Tx.t(String(s)), "QiText", lw - 14.0 * P)
+				tl.position = Vector2(lx + 14.0 * P, ly)
+				tl.size = Vector2(lw - 14.0 * P, n * 36.4)
+				tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				inh.add_child(tl)
+				var ck := Label.new()
+				ck.theme_type_variation = "QiJetzt"
+				ck.text = "✓"
+				ck.add_theme_color_override("font_color", Color("8fbf5a"))
+				ck.position = Vector2(lx + 3.0 * P, ly)
+				ck.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				inh.add_child(ck)
+				ly += n * 36.4 + 2.1 * P
+		# rechts
+		var ry := 1.4 * P
 		if String(_q.start) != "":
-			GhHilfe.label(w, Tx.t("So startest du"), Vector2(rx, y), GhHilfe.fv(SStil.titel(), 13.2, 0.05), 13.2, Color("e9cf8e"))
-			y += 22.4
-			y += _absatz(w, Tx.t(String(_q.start)), Vector2(rx, y), Color("e9dcb8"), false) + 10.0
-		GhHilfe.label(w, Tx.t("Voraussetzungen"), Vector2(rx, y), GhHilfe.fv(SStil.titel(), 13.2, 0.05), 13.2, Color("e9cf8e"))
-		y += 22.4
+			_h3(inh, Tx.t("So startest du"), Vector2(rx, ry))
+			ry += 13.8 * P
+			ry += _text(inh, "QiText", Tx.t(String(_q.start)), Vector2(rx, ry), rw) + 7.0 * P
+		_h3(inh, Tx.t("Voraussetzungen"), Vector2(rx, ry))
+		ry += 13.8 * P
 		if (_q.vor as Array).is_empty():
-			y += _absatz(w, Tx.t("Keine"), Vector2(rx, y), Color("a8946a"), true) + 10.0
+			ry += _text(inh, "QiKeine", Tx.t("Keine"), Vector2(rx, ry), rw) + 7.0 * P
 		else:
 			for v in _q.vor:
-				y += _absatz(w, "•  " + Tx.t(String(v)), Vector2(rx, y), Color("e9dcb8"), false)
-			y += 10.0
+				var pk := Label.new()
+				pk.theme_type_variation = "QiText"
+				pk.text = "•"
+				pk.position = Vector2(rx + 4.0 * P, ry)
+				pk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				inh.add_child(pk)
+				ry += _text(inh, "QiText", Tx.t(String(v)), Vector2(rx + 12.7 * P, ry), rw - 12.7 * P)
+			ry += 7.0 * P
 		if String(_q.belohnung) != "":
-			var h := Tx.t("Belohnung")
-			if art == "fertig":
-				h += " " + Tx.t("erhalten")
-			GhHilfe.label(w, h, Vector2(rx, y), GhHilfe.fv(SStil.titel(), 13.2, 0.05), 13.2, Color("e9cf8e"))
-			y += 22.4
+			_h3(inh, Tx.t("Belohnung"), Vector2(rx, ry), Tx.t("erhalten") if art == "fertig" else "")
+			ry += 13.8 * P
 			var s := String(_q.belohnung)
-			if s.begins_with("Belohnung:"):
-				s = s.substr(10).strip_edges()
+			if s.begins_with("Belohnung: "):
+				s = s.substr(11)
 			if int(_q.punkte) > 0:
 				s += " · " + (Tx.t("{1} Questpunkte", [int(_q.punkte)]) if int(_q.punkte) > 1 else Tx.t("{1} Questpunkt", [int(_q.punkte)]))
-			_absatz(w, s, Vector2(rx, y), Color("ffe7b0"), false)
-	func _absatz(w: Control, s: String, pos: Vector2, farbe: Color, kursiv: bool) -> float:
-		var l := GhHilfe.label(w, s, pos, Stil.schrift_text(), 14.85, farbe)
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size.x = 318.7
-		l.size.x = 318.7
-		l.add_theme_constant_override("line_spacing", 2)
-		return l.get_combined_minimum_size().y
+			ry += _text(inh, "QiBelohnung", Tx.t(s) if Tx.t(s) != s else s, Vector2(rx, ry), rw) + 7.0 * P
+		var inhalt_h := maxf(ly - 7.0 * P, ry - 7.0 * P)
+		# Maße der Tafel
+		var kopf_h := 43.7 * P
+		var hoehe := minf(kopf_h + inhalt_h + 6.6 * P, MAXH * P)
+		var tafel := Vector2(BREITE * P, hoehe)
+		var wurzel := Control.new()
+		wurzel.scale = Vector2(Riftmere.PX, Riftmere.PX)
+		wurzel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(wurzel)
+		var o := Vector2(RAND, RAND) * P
+		var rahmen := Panel.new()
+		rahmen.theme_type_variation = "QiRahmen"
+		rahmen.size = tafel + o * 2.0
+		rahmen.mouse_filter = Control.MOUSE_FILTER_STOP
+		wurzel.add_child(rahmen)
+		wurzel.position = Vector2((size.x - (tafel.x + o.x * 2.0) * Riftmere.PX) * 0.5, (size.y - (tafel.y + o.y * 2.0) * Riftmere.PX) * 0.5)
+		# Kopf: Punkt, Titel, Ort · Stand, Verfolgen, Schließen
+		var pk := TextureRect.new()
+		pk.texture = load("res://hud/theme/qi_punkt_%s.png" % art)
+		pk.position = o + Vector2(18.0 - 3.0, 6.7 + 7.8 - 3.0) * P
+		pk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		wurzel.add_child(pk)
+		var tl := Label.new()
+		tl.theme_type_variation = "QiTitel"
+		tl.text = Tx.t(String(_q.titel)).to_upper()
+		tl.position = o + Vector2(33.6, 6.7) * P
+		tl.size = Vector2(357.9, 13.1) * P
+		tl.clip_text = true
+		tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		wurzel.add_child(tl)
+		var ol := Label.new()
+		ol.theme_type_variation = "QiOrt"
+		ol.text = "%s · %s" % [Tx.t(String(_q.ort)), Tx.t(String(ART_TEXT[art]))]
+		ol.position = o + Vector2(33.6, 6.7 + 13.7) * P
+		ol.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		wurzel.add_child(ol)
+		if art != "fertig":
+			var vb := Button.new()
+			var an := art == "verfolgt"
+			vb.theme_type_variation = "QiVerfolgenAn" if an else "QiVerfolgen"
+			vb.text = "🧭 " + (Tx.t("Wird verfolgt") if an else Tx.t("Verfolgen")).to_upper()
+			vb.focus_mode = Control.FOCUS_NONE
+			vb.position = o + Vector2(398.6 - 3.0, 9.8 - 3.0) * P
+			vb.size = Vector2(100.6, 25.5) * P
+			vb.pressed.connect(func(): _verf.call(not an))
+			wurzel.add_child(vb)
+		var x := Button.new()
+		x.theme_type_variation = "QiZu"
+		x.text = "✕"
+		x.focus_mode = Control.FOCUS_NONE
+		x.position = o + Vector2(508.8 - 3.0, 9.5 - 3.0) * P
+		x.size = Vector2(27.3, 27.3) * P
+		x.pressed.connect(func(): _zu.call())
+		wurzel.add_child(x)
+		# Linie unter dem Kopf mit Raute
+		var zl := Panel.new()
+		zl.theme_type_variation = "Zierlinie"
+		zl.position = o + Vector2(18.0, 38.1) * P - Vector2(0, 2.0)
+		zl.size = Vector2(503.5 * P, 4.0)
+		zl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		wurzel.add_child(zl)
+		var ra := Control.new()
+		ra.position = o + Vector2(18.0 + 503.5 * 0.5, 38.1 + 0.5) * P - Vector2(9, 9)
+		ra.size = Vector2(18, 18)
+		ra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ra.draw.connect(func():
+			ra.draw_colored_polygon(PackedVector2Array([Vector2(9, 0), Vector2(18, 9), Vector2(9, 18), Vector2(0, 9)]), Color("e0b860"))
+			ra.draw_colored_polygon(PackedVector2Array([Vector2(9, 3), Vector2(15, 9), Vector2(9, 15), Vector2(3, 9)]), Color("1c150d")))
+		wurzel.add_child(ra)
+		# Spalten (scrollt, falls zu hoch); Trennlinie zwischen den Spalten
+		var sc := ScrollContainer.new()
+		sc.position = o + Vector2(18.0, 43.7) * P
+		sc.size = Vector2(503.5 * P, hoehe - kopf_h - 6.6 * P)
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+		wurzel.add_child(sc)
+		inh.custom_minimum_size = Vector2(503.5 * P, inhalt_h)
+		sc.add_child(inh)
+		var tr := ColorRect.new()
+		tr.color = Color("5a4528")
+		tr.position = o + Vector2(18.0 + 284.2, 43.7) * P
+		tr.size = Vector2(1.0, minf(inhalt_h, hoehe - kopf_h - 6.6 * P))
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		wurzel.add_child(tr)

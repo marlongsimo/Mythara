@@ -379,6 +379,36 @@ func _initialize() -> void:
 		t.set_font("font", v[0], v[1])
 		t.set_font_size("font_size", v[0], v[2])
 		t.set_color("font_color", v[0], Color(v[3]))
+	# ── Quest-Details („#ez-konto .tafel.questinfo“) ──
+	var inter_n: Font = load("res://hud/schrift/inter-latin-400-normal.woff2")
+	var zeile_k := int(round(36.4 - inter_n.get_height(26)))   # Zeilenabstand 1,4 × Schrift (26 Bildpunkte)
+	t.set_type_variation("QiRahmen", "Panel")
+	t.set_stylebox("panel", "QiRahmen", box("qi_rahmen", 110, 110, 110, 110))
+	t.set_type_variation("QiJetzt", "Panel")
+	t.set_stylebox("panel", "QiJetzt", box("qi_jetzt", 36, 36, 36, 36, false))
+	for v in [["QiVerfolgen", "qi_verfolgen", "e9cf8e"], ["QiVerfolgenAn", "qi_verfolgen_an", "ffe9a8"]]:
+		knopf(t, v[0], box(v[1], 33, 33, 33, 33, false), Vector4(0, 0, 0, 0))
+		t.set_font("font", v[0], cinzel)
+		t.set_font_size("font_size", v[0], 25)
+		for c in ["font_color", "font_hover_color", "font_pressed_color"]:
+			t.set_color(c, v[0], Color(v[2]))
+	knopf(t, "QiZu", box("qi_schliessen", 30, 30, 30, 30, false), Vector4(2, 2, 2, 2))
+	t.set_font("font", "QiZu", inter_fett)
+	t.set_font_size("font_size", "QiZu", 30)
+	t.set_color("font_color", "QiZu", Color("f0d48a"))
+	for v in [["QiTitel", cinzel, 34, "f6e2b0"], ["QiOrt", inter_n, 25, "cdb98a"], ["QiH3", cinzel, 25, "e9cf8e"], ["QiKlein", inter_fett, 23, "a8946a"],
+			["QiText", inter_n, 26, "e9dcb8"], ["QiJetzt", inter_fett, 26, "ffe7b0"], ["QiKeine", inter_n, 26, "a8946a"], ["QiBelohnung", inter_n, 26, "ffe7b0"]]:
+		t.set_type_variation(v[0], "Label")
+		t.set_font("font", v[0], v[1])
+		t.set_font_size("font_size", v[0], v[2])
+		t.set_color("font_color", v[0], Color(v[3]))
+		if v[2] == 26:
+			t.set_constant("line_spacing", v[0], zeile_k)
+	t.set_type_variation("QiSchritt", "RichTextLabel")
+	t.set_font("normal_font", "QiSchritt", inter_n)
+	t.set_font_size("normal_font_size", "QiSchritt", 26)
+	t.set_color("default_color", "QiSchritt", Color("a8946a"))
+	t.set_constant("line_separation", "QiSchritt", zeile_k)
 	# ── Eingabefeld ──
 	t.set_type_variation("Eingabe", "LineEdit")
 	var ef := box("eingabe_feld", 24, 24, 24, 24, false)
