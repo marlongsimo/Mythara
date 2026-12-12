@@ -693,6 +693,7 @@ func selbsttest() -> void:
 	])
 	an_seite.connect(func(js: String): if js.begins_with("__darsteller.bild") and _bild_zaehler % 60 == 0: print("DARSTELLER ", js.substr(0, 150)))
 	await get_tree().create_timer(1.0).timeout
+	print("DARSTELLER lokale Godot-Gegner: ", haupt.gegner.size(), " (muss 0 sein) · Figuren der Seite: ", figuren.size())
 	print("DARSTELLER Figuren ", figuren.size(), " ", figuren.keys(), " Treffer ", JSON.stringify(treffer(get_viewport().get_visible_rect().size / 2.0)))
 	if stellen.has("eiche_t1"):
 		var kb := _kasten_von(stellen["eiche_t1"])

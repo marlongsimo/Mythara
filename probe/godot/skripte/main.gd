@@ -335,6 +335,8 @@ func _ready() -> void:
 		elif gj["typen"][t].has("angriff"):
 			FIG[t]["angriff"] = gj["typen"][t]["angriff"]
 	gegner_plaetze = gj["plaetze"]
+	if _darst_modus():
+		gegner_plaetze = []   # Darsteller-Betrieb: KEINE eigenen Gegner aus den gebackenen Plätzen (Ursache der Osthof-Banditen in Build 85), nur Figuren der Seite
 	umgebung = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/welt.json"))
 	gelaende_obj = load("res://skripte/gelaende.gd").new()
 	gelaende_obj.daten(umgebung)
