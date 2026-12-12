@@ -456,8 +456,6 @@ func _ready() -> void:
 		add_child(vorspann_obj)
 		vorspann_obj.starten(self)
 		vorspann_obj.warte_an = true
-nSzene %.1f MB · Laden %.1f s (+%.1f s Chunks)\nChunks %d (gebaut %d, %.0f ms je Chunk) · Speicher %.0f MB\n" % [szene_mb, ladezeit_ms / 1000.0, welt_ladezeit_ms / 1000.0, welt_mgr.chunks.size(), welt_mgr.bau_anzahl, welt_mgr.bau_ms_gesamt / maxf(1.0, welt_mgr.bau_anzahl), Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0] + szene_obj.status + "\n%d FPS  ·  %.1f ms\n%d Draw Calls  ·  %dk Dreiecke\n%d Figuren  (%d Gegner + Held)" % [
-			Engine.get_frames_per_second(), 1000.0 / maxf(1.0, Engine.get_frames_per_second()), dc, tri / 1000, anz_gegner + 1, anz_gegner]
 	if online:
 		figuren_verwalter = load("res://figuren/figuren.gd").new()
 		add_child(figuren_verwalter)
@@ -1386,4 +1384,5 @@ func _process(dt: float) -> void:
 		t_info = 0.25
 		var dc := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		var tri := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
-		info.text = "Renderer: " + RenderingServer.get_current_rendering_method() + " · " + RenderingServer.get_video_adapter_name() + "\
+		info.text = "Renderer: " + RenderingServer.get_current_rendering_method() + " · " + RenderingServer.get_video_adapter_name() + "\nSzene %.1f MB · Laden %.1f s (+%.1f s Chunks)\nChunks %d (gebaut %d, %.0f ms je Chunk) · Speicher %.0f MB\n" % [szene_mb, ladezeit_ms / 1000.0, welt_ladezeit_ms / 1000.0, welt_mgr.chunks.size(), welt_mgr.bau_anzahl, welt_mgr.bau_ms_gesamt / maxf(1.0, welt_mgr.bau_anzahl), Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0] + szene_obj.status + "\n%d FPS  ·  %.1f ms\n%d Draw Calls  ·  %dk Dreiecke\n%d Figuren  (%d Gegner + Held)" % [
+			Engine.get_frames_per_second(), 1000.0 / maxf(1.0, Engine.get_frames_per_second()), dc, tri / 1000, anz_gegner + 1, anz_gegner]
