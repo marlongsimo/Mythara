@@ -8,25 +8,17 @@
  },
  "aktionen": {
   "gehen": {
-   "bilder": 33,
-   "rate": 24,
-   "schleife": true
-  },
-  "reden": {
-   "bilder": 73,
-   "rate": 24,
+   "bilder": 23,
+   "rate": 30,
    "schleife": true
   },
   "ruhe": {
-   "bilder": 73,
-   "rate": 24,
+   "bilder": 193,
+   "rate": 30,
    "schleife": true
-  },
-  "winken": {
-   "bilder": 49,
-   "rate": 24,
-   "schleife": false
   }
  },
- "hoehe": 1.7799999713897705
+ "hoehe": 1.8,
+ "dreiecke": 3327,
+ "baukasten": "v4"
 }
