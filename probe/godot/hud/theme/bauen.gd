@@ -286,6 +286,22 @@ func _initialize() -> void:
 	t.set_font_size("font_size", "PopupMenu", 30)
 	t.set_color("font_color", "PopupMenu", Color("f3e1b8"))
 	t.set_color("font_hover_color", "PopupMenu", Color("fff3c8"))
+	# ── Gespräch (#ez-gespraech): Kasten, Schließen, Bildrahmen, Antwortzeilen ──
+	t.set_type_variation("DlgKasten", "Panel")
+	t.set_stylebox("panel", "DlgKasten", box("dlg_kasten", 90, 90, 90, 90, false))
+	knopf(t, "DlgZu", box("dlg_zu", 30, 30, 30, 30, false), Vector4(2, 2, 2, 2))
+	t.set_font("font", "DlgZu", inter_fett)
+	t.set_font_size("font_size", "DlgZu", 30)
+	t.set_color("font_color", "DlgZu", Color("e9cf8e"))
+	t.set_type_variation("DlgBild", "Panel")
+	t.set_stylebox("panel", "DlgBild", box("dlg_bildrahmen", 60, 60, 60, 60, false))
+	knopf(t, "DlgAntwort", box("dlg_antwort", 36, 36, 36, 36, false), Vector4(2, 2, 2, 2))
+	t.set_type_variation("DlgAntwortHover", "Button")      # hell: Original :hover = goldener Grund
+	var dah := getoent(box("dlg_antwort", 36, 36, 36, 36, false), 1.0)
+	dah.modulate_color = Color(1.9, 1.55, 0.8, 1.0)
+	for st in ["normal", "hover", "pressed", "disabled"]:
+		t.set_stylebox(st, "DlgAntwortHover", dah)
+	t.set_stylebox("focus", "DlgAntwortHover", StyleBoxEmpty.new())
 	# ── Eingabefeld ──
 	t.set_type_variation("Eingabe", "LineEdit")
 	var ef := box("eingabe_feld", 24, 24, 24, 24, false)

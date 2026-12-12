@@ -430,6 +430,9 @@ func fenster_oeffnen(datei: String, schluessel := "", daten = null) -> void:
 	if inh is RFenster:
 		_rfenster_oeffnen(inh)
 		return
+	if skript.has_method("direkt") and skript.call("direkt"):
+		_direkt_oeffnen(inh)
+		return
 	var sz: Vector2 = skript.call("groesse") if skript.has_method("groesse") else LederFenster.STANDARD
 	var titel: String = skript.call("titel") if skript.has_method("titel") else datei
 	_fenster = LederFenster.new(Tx.t(titel), sz)
@@ -466,6 +469,19 @@ func fenster_oeffnen(datei: String, schluessel := "", daten = null) -> void:
 	if inh.has_signal("schliessen"):
 		inh.connect("schliessen", fenster_schliessen)
 
+## Gespräch: ersetzt den Chat an derselben Stelle (Original: #ez-gespraech.imchat), CSS-Einheiten, der Chat ist solange verborgen
+func _direkt_oeffnen(inh: Control) -> void:
+	var css := 923.0 / 393.0
+	inh.scale = Vector2(css, css)
+	inh.position = nutzbar().position + Vector2(7.1, 7.1) * css
+	if _chatbox and is_instance_valid(_chatbox):
+		_chatbox.visible = false
+	inh.tree_exited.connect(func(): if _chatbox and is_instance_valid(_chatbox): _chatbox.visible = true)
+	if inh.has_signal("schliessen"):
+		inh.connect("schliessen", fenster_schliessen)
+	_fenster_rf = inh
+	add_child(inh)
+
 ## Fenster im Theme-Look (RFenster): sitzt rechts am Rand des nutzbaren Bereichs, 6 CSS-Punkte links der Rundknopf-Leiste, unten bündig (wie im Original)
 func _rfenster_oeffnen(w: RFenster) -> void:
 	var nb := nutzbar()
@@ -479,7 +495,7 @@ func _rfenster_oeffnen(w: RFenster) -> void:
 	_fenster_rf = w
 	add_child(w)
 
-var _fenster_rf: RFenster
+var _fenster_rf: Control
 
 const UEBERLAGERUNG := ["aktionsmenue", "tipp"]
 var _ueber: Control

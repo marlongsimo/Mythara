@@ -17,11 +17,12 @@ extends Control
 signal schliessen
 signal antwort(npc: String, id: String)
 static func titel() -> String: return "Gespräch"
-static func groesse() -> Vector2: return Vector2(580, 219)
+static func groesse() -> Vector2: return Vector2(284, 130)   # Handy: genau so groß wie der aufgeklappte Chat (Original: Kasten 278 × 124 bei 7,1 / 7,1)
+static func direkt() -> bool: return true                      # kein Leder-Fensterrahmen: das HUD setzt das Gespräch an die Stelle des Chats (hud.gd _direkt_oeffnen)
 ## Hinweis: eine Funktion „position“ ginge in einem Control-Skript nicht (Name der Eigenschaft); das Fenster setzt seinen Platz selbst (_ready).
 static func fenster_position(_hud: Vector2) -> Vector2: return Vector2(7, 7)
 
-const RAND := 7.0                 # Ringe des Leders (Shader rand_aussen)
+const RAND := 3.0                 # Abstand Abschnitt → Kasten (CSS-Punkte)
 const PAD_O := 10.0               # .kasten padding: oben/unten 10, links 12, rechts 40
 const PAD_L := 12.0
 const PAD_R := 40.0
@@ -56,24 +57,8 @@ var _bilder: Dictionary = {}
 var _chat_teile: Array = []
 
 func _ready() -> void:
-	# Das Fenster füllt das ganze Leder-Fenster (der HUD-Rahmen mit Titel/Schließknopf entfällt: der Chat hat sie im Live-Spiel auch nicht)
-	var inh := get_parent() as Control
-	_lf = inh.get_parent() as Control if inh else null
-	if _lf:
-		for i in _lf.get_child_count():
-			var k := _lf.get_child(i)
-			if i > 0 and k != inh and k is CanvasItem:
-				(k as CanvasItem).visible = false
-		_lf.position = fenster_position(Vector2.ZERO)
-		# Im Live-Spiel liegt das Gespräch über dem Chat: dessen Teile (oben links) für die Dauer des Gesprächs ausblenden
-		for k in _lf.get_parent().get_children():
-			if k != _lf and (k is ColorRect or k is Button or k is Panel or k is RichTextLabel or k is LineEdit or k is Label) and k.visible and Rect2(0, 0, 610, 250).encloses(Rect2((k as Control).position, (k as Control).size)):
-				k.visible = false
-				_chat_teile.append(k)
-		position = -inh.position
-		size = _lf.size
-	else:
-		size = groesse()
+	theme = Riftmere.theme()
+	size = groesse()
 	clip_contents = false
 	if daten.is_empty():
 		daten = _merk
@@ -92,11 +77,16 @@ func _ready() -> void:
 	_schlange = daten.get("zeilen", []).duplicate()
 	var a = daten.get("antworten", [])
 	_wahl = a.duplicate() if a is Array and a.size() > 0 else null
-	var rahmen := Control.new()
-	rahmen.size = size
+	var px := Control.new()      # Bildpunkt-Ebene (3 × CSS-Punkt) für die Theme-Bilder aus dem Original
+	px.scale = Vector2(1.0 / 3.0, 1.0 / 3.0)
+	px.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(px)
+	var rahmen := Panel.new()
+	rahmen.theme_type_variation = "DlgKasten"
+	rahmen.position = Vector2(RAND - 12.0, RAND - 12.0) * 3.0
+	rahmen.size = Vector2(_kasten().size.x + 24.0, _kasten().size.y + 24.0) * 3.0
 	rahmen.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rahmen.draw.connect(_rahmen_zeichnen.bind(rahmen))
-	add_child(rahmen)
+	px.add_child(rahmen)
 	_w = Control.new()
 	_w.size = size
 	_w.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -311,14 +301,22 @@ func _zeichnen() -> void:
 	_zu_knopf(K)
 
 func _exit_tree() -> void:
-	for k in _chat_teile:
-		if is_instance_valid(k):
-			(k as CanvasItem).visible = true
+	pass
 
 func _zu_knopf(K: Rect2) -> void:
-	var b := FZier.rund_zu(_w, Vector2(K.end.x - 8.0 - 26.0, K.position.y + 8.0), 26.0, C_GOLD, Color("1c150d"), Color("e9cf8e"))
+	var px := Control.new()
+	px.scale = Vector2(1.0 / 3.0, 1.0 / 3.0)
+	px.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_w.add_child(px)
+	var b := Button.new()
+	b.theme_type_variation = "DlgZu"
+	b.text = "✕"
+	b.focus_mode = Control.FOCUS_NONE
+	b.position = Vector2(K.end.x - 8.0 - 26.0 - 3.0, K.position.y + 8.0 - 3.0) * 3.0
+	b.size = Vector2(32.0, 32.0) * 3.0
 	b.pressed.connect(func(): beenden(true))
 	b.tooltip_text = Tx.t("Gespräch beenden")
+	px.add_child(b)
 
 func _zeichne_aussage(K: Rect2) -> void:
 	var z: Dictionary = _schlange[0]
@@ -328,10 +326,16 @@ func _zeichne_aussage(K: Rect2) -> void:
 	# Bildnis (84×84, Fase 7, Gold #8a6a3a, innen radial #3a2c16 → #120d08)
 	var bx := inn.end.x - BILD if ich else inn.position.x
 	var by := inn.position.y + (inn.size.y - BILD) * 0.5
-	var rt := FZier.fase_tex(int(BILD), int(BILD), F, Color("8a6a3a"), func(u: float, v: float) -> Color:
-		var d := clampf(Vector2(u - 0.5, v - 0.5).length() / 0.7071, 0.0, 1.0)
-		return Color("3a2c16").lerp(Color("120d08"), d), 1.5, "dlg_bildnis")
-	FZier.bild(_w, rt, Vector2(bx, by))
+	var pxb := Control.new()
+	pxb.scale = Vector2(1.0 / 3.0, 1.0 / 3.0)
+	pxb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_w.add_child(pxb)
+	var bp := Panel.new()
+	bp.theme_type_variation = "DlgBild"
+	bp.position = Vector2(bx - 3.0, by - 3.0) * 3.0
+	bp.size = Vector2(BILD + 6.0, BILD + 6.0) * 3.0
+	bp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pxb.add_child(bp)
 	var tex := _bildnis(wer)
 	if tex:
 		var r := TextureRect.new()
@@ -475,7 +479,7 @@ func _zeichne_wahl(K: Rect2) -> void:
 	# Fuß: Titel links, Seitenzahl, „Mehr ▸“
 	var fy := inn.end.y - fuss_h
 	var f_t := FZier.mit_abstand(FZier.cinzel(), 11, 0.05)
-	FZier.text(_w, Tx.t("Wähle eine Antwort"), Vector2(inn.position.x, fy + 1.0), f_t, 11, C_NAME, inn.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	FZier.text(_w, Tx.t("Wähle eine Antwort"), Vector2(inn.position.x, fy + 1.0), f_t, 11, C_NAME, inn.size.x, HORIZONTAL_ALIGNMENT_LEFT)   # Original: .wahl .fuss .titel links
 	if _wseiten.size() > 1:
 		var mehr := Control.new()
 		mehr.position = Vector2(inn.end.x - 70.0, fy - 2.0)
@@ -530,17 +534,25 @@ func _antwort_knopf(r: Rect2, i: int, stufe: int) -> void:
 	host.position = r.position
 	host.size = r.size
 	_w.add_child(host)
-	var n_t := FZier.fase_tex(int(r.size.x), int(r.size.y), 6.0, Color("6d5632"), FZier.gradient_waagerecht(Color("1f1810"), Color("120d08")), 1.5, "")
-	var h_t := FZier.fase_tex(int(r.size.x), int(r.size.y), 6.0, Color("ffd36a"), FZier.gradient_waagerecht(Color("1f1810"), Color("120d08")), 1.5, "")
-	var bild := FZier.bild(host, n_t, Vector2.ZERO)
+	var pxa := Control.new()
+	pxa.scale = Vector2(1.0 / 3.0, 1.0 / 3.0)
+	pxa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.add_child(pxa)
+	var bild := Button.new()      # Theme „DlgAntwort“ (aus dem Original gebacken; hover = heller)
+	bild.theme_type_variation = "DlgAntwort"
+	bild.focus_mode = Control.FOCUS_NONE
+	bild.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bild.position = Vector2(-4.0, -4.0) * 3.0
+	bild.size = (r.size + Vector2(8.0, 8.0)) * 3.0
+	pxa.add_child(bild)
 	var nb: float = maxf(14.0, FZier.inter_fett().get_string_size("%d." % (i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x)
 	var lh: float = m["lh"] if float(m["lh"]) > 0.0 else f.get_height(fs)
 	var f_n := FZier.inter_fett()
 	FZier.text(host, "%d." % (i + 1), Vector2(m["px"], m["py"] + (lh - f_n.get_height(12)) * 0.5), f_n, 12, C_GOLD)
 	var tl := FZier.text(host, Tx.t(String(_wahl[i].get("text", ""))), Vector2(float(m["px"]) + nb + float(m["gap"]), m["py"]), f, fs, C_TEXT, r.size.x - 2.0 * float(m["px"]) - nb - float(m["gap"]) - 3.0, HORIZONTAL_ALIGNMENT_LEFT, lh)
 	host.mouse_filter = Control.MOUSE_FILTER_STOP
-	host.mouse_entered.connect(func(): bild.texture = h_t; tl.add_theme_color_override("font_color", Color("ffe7b0")))
-	host.mouse_exited.connect(func(): bild.texture = n_t; tl.add_theme_color_override("font_color", C_TEXT))
+	host.mouse_entered.connect(func(): bild.theme_type_variation = "DlgAntwortHover"; tl.add_theme_color_override("font_color", Color("ffe7b0")))
+	host.mouse_exited.connect(func(): bild.theme_type_variation = "DlgAntwort"; tl.add_theme_color_override("font_color", C_TEXT))
 	var id := String(_wahl[i].get("id", ""))
 	FZier.klickbar(host, func(): _waehlen(id))
 
