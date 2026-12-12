@@ -99,6 +99,11 @@ func _bauen() -> void:
 	if _fluester != "":
 		_wahl.add_item("→ " + _fluester, 2)
 		_wahl.select(2)
+	if _fluester == "" and String(Netz.get("chat_kanal")) == "gruppe":
+		_wahl.select(1)
+	_wahl.item_selected.connect(func(i: int):    # Kanal für die nächsten Nachrichten (Netz.chat_senden ohne Kanal nutzt Netz.chat_kanal)
+		if i < 2 and Netz.has_method("chat_kanal_setzen"):
+			Netz.call("chat_kanal_setzen", "gruppe" if i == 1 else "oeffentlich"))
 	add_child(_wahl)
 	var chev := Control.new()
 	chev.position = rw.position + Vector2(rw.size.x - 40.0, rw.size.y * 0.5 - 18.0)

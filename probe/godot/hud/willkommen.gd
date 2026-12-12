@@ -11,11 +11,6 @@ const PAD := 50.0
 var _inhalt: Control
 var _menue: Control
 var _geplant := false
-## Weltenwahl: Liste vom Spielserver (POST /konto/welten, prüft Token und rpg_admins – Admins sehen zusätzlich „Riftmere Admin“), Wahl bleibt gespeichert.
-## Die Wahl steht in Netz.get_meta("welt_id", "beta"); beim Beitreten muss Netz sie als Welt mitschicken (offen: Darsteller-Sitzung).
-static var _welten_liste: Array = [{"id": "beta", "name": "Riftmere 1"}]
-static var _welt_wahl := "beta"
-var _http: HTTPRequest
 var _uhr: Timer
 
 func _ready() -> void:
@@ -25,13 +20,7 @@ func _ready() -> void:
 	neu_angeordnet.connect(_neu)
 	Spielzustand.konto_geaendert.connect(_neu)
 	Einstellungen.geaendert.connect(func(n): if n == "sprache": _neu())
-	var cf := ConfigFile.new()
-	if cf.load("user://hud_einstellungen.cfg") == OK:
-		_welt_wahl = String(cf.get_value("start", "welt", _welt_wahl))
-	Netz.set_meta("welt_id", _welt_wahl)
-	_http = HTTPRequest.new()
-	_http.timeout = 6.0
-	add_child(_http)
+	Welten.lesen()
 	_uhr = Timer.new()
 	_uhr.wait_time = 30.0
 	_uhr.autostart = true
@@ -81,7 +70,7 @@ func _hoehe_label(l: Label) -> float:
 func _bauen() -> void:
 	_geplant = false
 	for k in get_children():
-		if k == _http or k == _uhr:
+		if k == _uhr:
 			continue
 		remove_child(k)
 		k.queue_free()
@@ -204,6 +193,18 @@ func _neuigkeiten(c: Control) -> void:
 		var ah := _hoehe_label(pl)
 		pl.size.y = ah * P
 		item.add_child(_txt("WkMehr", Tx.t("Weiterlesen ›"), Rect2(tx, py + ah + 1.9, 60.0, 7.0)))
+		var lesen := Button.new()               # ganzer Eintrag antippbar (Original: .neu[data-i]); Wischen scrollt die Liste
+		lesen.flat = true
+		lesen.focus_mode = Control.FOCUS_NONE
+		lesen.position = Vector2(0, 0)
+		lesen.size = Vector2(203.4, (107.8 if erster else (py + ah + 1.9 + 7.0 + 6.6))) * P
+		var eintrag: Dictionary = n
+		var druck := [Vector2.ZERO]
+		lesen.button_down.connect(func(): druck[0] = get_global_mouse_position())
+		lesen.pressed.connect(func():
+			if (get_global_mouse_position() - (druck[0] as Vector2)).length() < 12.0:
+				_artikel(eintrag))
+		item.add_child(lesen)
 		var zw := _tw("WkZeit", _datum(String(n.get("datum", ""))))
 		item.add_child(_txt("WkZeit", _datum(String(n.get("datum", ""))), Rect2((197.7 if erster else 203.4 - 5.0) - zw, by if erster else by - 0.0, zw + 2.0, 9.9)))
 		var hoch := 107.8 if erster else (py + ah + 1.9 + 7.0 + 6.6 - 0.0)
@@ -218,6 +219,10 @@ func _neuigkeiten(c: Control) -> void:
 		erster = false
 	klip.custom_minimum_size = Vector2(203.4 * P, maxf(116.8, y + 4.0) * P)
 
+func _artikel(n: Dictionary) -> void:
+	var a := Artikel.neu(n)
+	add_child(a)
+
 func _datum(iso: String) -> String:
 	var t := iso.split("-")
 	if t.size() < 3:
@@ -228,42 +233,15 @@ func _datum(iso: String) -> String:
 	return ("%d %s" % [int(t[2]), mon_en[m]]) if Einstellungen.sprache == "en" else ("%d. %s" % [int(t[2]), mon_de[m]])
 
 func _welten_laden() -> void:
-	if _http == null or not is_instance_valid(_http) or _http.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
-		return
-	var tok: String = await Konto.token()
-	if tok == "" or not is_inside_tree():
-		return
-	var url := Netz.server_url.replace("wss://", "https://").replace("ws://", "http://").trim_suffix("/") + "/konto/welten"
-	if _http.request(url, ["content-type: application/json", "authorization: Bearer " + tok], HTTPClient.METHOD_POST, "{}") != OK:
-		return
-	var res: Array = await _http.request_completed
-	if res[0] != HTTPRequest.RESULT_SUCCESS or int(res[1]) != 200:
-		return
-	var a = JSON.parse_string((res[3] as PackedByteArray).get_string_from_utf8())
-	if a is Dictionary and a.get("welten") is Array and (a["welten"] as Array).size() > 0:
-		_welten_liste = a["welten"]
-		var ok := false
-		for w in _welten_liste:
-			if String(w.get("id", "")) == _welt_wahl:
-				ok = true
-		if not ok:
-			_welt_waehlen("beta")   # kein Recht (mehr) auf die Admin-Welt: zurück auf Riftmere 1
+	if await Welten.laden() and is_inside_tree():
 		_neu()
-
-func _welt_waehlen(id: String) -> void:
-	_welt_wahl = id
-	Netz.set_meta("welt_id", id)
-	var cf := ConfigFile.new()
-	cf.load("user://hud_einstellungen.cfg")
-	cf.set_value("start", "welt", id)
-	cf.save("user://hud_einstellungen.cfg")
 
 func _welten(c: Control) -> void:
 	var o := Vector2(242.6, 68.3)
 	var y := 29.8
-	for w in _welten_liste:
+	for w in Welten.liste:
 		var id := String(w.get("id", ""))
-		var an := id == _welt_wahl
+		var an := id == Welten.wahl
 		c.add_child(RTafel.panel("WkWelt" if an else "WkWeltAus", Rect2(o + Vector2(7.5, y), Vector2(111.4, 25.2)), 12.0 if an else 0.0))
 		c.add_child(RTafel.panel("WkPunkt" if an else "WkPunktHohl", Rect2(o + Vector2(7.5 + 7.6, y + 9.8), Vector2(5.6, 5.6)), 0.0))
 		var onl := ""
@@ -282,7 +260,7 @@ func _welten(c: Control) -> void:
 		b.position = (o + Vector2(7.5, y)) * P
 		b.size = Vector2(111.4, 25.2) * P
 		b.pressed.connect(func():
-			_welt_waehlen(id)
+			Welten.waehlen(id)
 			_neu())
 		c.add_child(b)
 		y += 25.2 + 3.7
