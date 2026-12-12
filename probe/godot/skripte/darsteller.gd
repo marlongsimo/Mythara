@@ -1448,6 +1448,24 @@ func fixtest() -> void:
 		stell.position = Vector3(wi2.position.x + 2.0, stell.position.y, wi2.position.z)   # Stelle neben den Held rücken (Nähe-Prüfung)
 	nimm([{"t": "stz", "id": "baumA", "leer": true}])
 	print("FIX Arbeit: Stelle leer → Arbeit ", f.has("arbeit"), " (muss false sein)")
+	# 3c) Trefferfläche (Säule wie im Web): Tipp am Stamm trifft die Eiche, Tipp 2 Felder daneben nicht
+	nimm([{"t": "st", "id": "baumT", "m": "holz:eiche", "x": x0 - 4.0, "y": y0 - 6.0}])
+	await get_tree().create_timer(0.3).timeout
+	var bt: Node3D = stellen.get("baumT")
+	if bt != null:
+		var kam: Camera3D = haupt.kamera
+		var fuss := bt.global_position
+		var am_stamm: Vector2 = kam.unproject_position(fuss + Vector3(0, 1.0, 0))
+		var daneben: Vector2 = kam.unproject_position(fuss + kam.global_transform.basis.x.slide(Vector3.UP).normalized() * 2.0 + Vector3(0, 1.0, 0))
+		var t1: Array = treffer(am_stamm)["fig"]
+		var t2: Array = treffer(daneben)["fig"]
+		var h1 := false
+		var h2 := false
+		for e in t1:
+			if str(e.get("id", "")) == "baumT": h1 = true
+		for e in t2:
+			if str(e.get("id", "")) == "baumT": h2 = true
+		print("FIX Treffer: Tipp am Stamm trifft Eiche: ", h1, " (muss true sein); Tipp 2 Felder daneben trifft Eiche: ", h2, " (muss false sein)")
 	# 4) Stumpf nicht größer als der Baum
 	nimm([{"t": "st", "id": "baum1", "m": "holz:eiche", "x": x0 + 3.0, "y": y0 + 4.0}])
 	await get_tree().create_timer(0.3).timeout
