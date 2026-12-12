@@ -95,6 +95,10 @@ var npc_sprites: Array = []
 var npc_geher: Array = []
 var npc_zeit := 0.0
 
+## Darsteller-Betrieb (WebView-Fassung): Figuren, Stellen, Orte kommen von der Seite, nichts Eigenes
+func _darst_modus() -> bool:
+	return "darsteller" in OS.get_cmdline_user_args() or Engine.has_meta("darsteller")
+
 func _npcs_bauen() -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/npcs.json"))
 	# Bildfiguren: Streifen aus Einzelbildern, Blickrichtung zur Kamera, ruhig vor und zurück durch die Bilder (wie welt3d.ts figuren())
@@ -356,13 +360,15 @@ func _ready() -> void:
 	skilling_obj.nur_vorlagen = "darsteller" in OS.get_cmdline_user_args() or Engine.has_meta("darsteller")
 	tiere_obj = load("res://skripte/tiere.gd").new()
 	add_child(tiere_obj)
-	tiere_obj.starten(self)
+	if not _darst_modus():
+		tiere_obj.starten(self)   # im Darsteller-Betrieb schickt die Seite alle Figuren
 	boden_obj = load("res://skripte/boden.gd").new()
 	add_child(boden_obj)
 	boden_obj.starten(self)
 	orte_obj = load("res://skripte/orte.gd").new()
 	add_child(orte_obj)
-	orte_obj.starten(self)
+	if not _darst_modus():
+		orte_obj.starten(self)   # Bankiers/Kapitäne/Schilder kommen im Darsteller-Betrieb von der Seite
 	geschosse_obj = load("res://skripte/geschosse.gd").new()
 	add_child(geschosse_obj)
 	geschosse_obj.starten(self)
@@ -391,7 +397,8 @@ func _ready() -> void:
 		add_child(o)
 		neue_haeuser.append(o)
 	_gitter_bauen()
-	_npcs_bauen()   # mit Server: nur die Bewohner, die umhergehen (Nutzerwunsch 11.12.); feste Figuren und Wache kommen vom Server
+	if not _darst_modus():
+		_npcs_bauen()   # mit Server: nur die Bewohner, die umhergehen (Nutzerwunsch 11.12.); feste Figuren und Wache kommen vom Server
 	_held_bauen()
 	if ("darsteller" in OS.get_cmdline_user_args() or Engine.has_meta("darsteller")) and not online:
 		# Darsteller-Betrieb (WebView-Fassung): Figuren kommen als Nachrichten von der Seite, nicht aus Netz/Spielzustand
@@ -438,6 +445,10 @@ func _ready() -> void:
 	bereit = true
 	_kamera_bauen()
 	_oberflaeche_bauen()
+	if _darst_modus():
+		for c in get_children():
+			if c is CanvasLayer:
+				(c as CanvasLayer).visible = false   # Godot-Debugfeld und -Oberfläche aus: die Oberfläche kommt aus der WebView
 	var n0 := 50
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("dist="): dist = float(a.substr(5))
@@ -1310,9 +1321,11 @@ func _process(dt: float) -> void:
 		_held_bewegen(dt)
 	welt_mgr.aktualisieren(held["wurzel"].position)
 	skilling_obj.aktualisieren(held["wurzel"].position, dt)
-	tiere_obj.aktualisieren(held["wurzel"].position, dt)
+	if not _darst_modus():
+		tiere_obj.aktualisieren(held["wurzel"].position, dt)
 	boden_obj.aktualisieren(dt)
-	orte_obj.aktualisieren(held["wurzel"].position, dt)
+	if not _darst_modus():
+		orte_obj.aktualisieren(held["wurzel"].position, dt)
 	geschosse_obj.aktualisieren(dt)
 	if quests_obj != null:
 		quests_obj.aktualisieren(held["wurzel"].position, dt)
