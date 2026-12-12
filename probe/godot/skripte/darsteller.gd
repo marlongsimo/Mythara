@@ -385,6 +385,20 @@ func _st_bauen(m: Dictionary) -> void:
 	# Abstand Stammmitte → Standplatz (Felder): halbe Breite des Modells, damit die Seite den Standplatz richtig setzt
 	an_seite.emit("__darsteller.stelle_bereit(%s)" % JSON.stringify({"id": id, "versatz": snappedf(_halbbreite(n), 0.05)}))
 
+## Weltbox eines Modells (alle Meshes zusammen)
+func _kasten_von(n: Node3D) -> AABB:
+	var kasten := AABB()
+	var erster := true
+	var stapel: Array = [n]
+	while not stapel.is_empty():
+		var c: Node = stapel.pop_back()
+		stapel.append_array(c.get_children())
+		if c is MeshInstance3D and (c as MeshInstance3D).visible:
+			var b: AABB = (c as MeshInstance3D).global_transform * (c as MeshInstance3D).get_aabb()
+			kasten = b if erster else kasten.merge(b)
+			erster = false
+	return kasten
+
 func _halbbreite(n: Node3D) -> float:
 	var kasten := AABB()
 	var erster := true
@@ -572,7 +586,12 @@ func _kamera_paket() -> Dictionary:
 	for c in 4:
 		for r in 4:
 			a.append(snappedf(proj[c][r], 0.00001))
-	return {"w": seite_gross.x, "h": seite_gross.y, "g": snappedf(haupt.get("yaw") if haupt.get("yaw") != null else 0.0, 0.001), "n": snappedf(haupt.get("pitch") if haupt.get("pitch") != null else 0.0, 0.001),
+	var hoehen := {}
+	for fid in figuren:
+		var fw: Node3D = figuren[fid]["fg"]["wurzel"]
+		if Vector2(fw.position.x, fw.position.z).distance_to(mitte_pos) < 60.0 and hoehen.size() < 120:
+			hoehen[fid] = snappedf(fw.position.y, 0.05)   # Godots Boden unter der Figur (Hof, Stege), nicht die Gelände-Höhe der Chunkdaten
+	return {"fig": hoehen, "w": seite_gross.x, "h": seite_gross.y, "g": snappedf(haupt.get("yaw") if haupt.get("yaw") != null else 0.0, 0.001), "n": snappedf(haupt.get("pitch") if haupt.get("pitch") != null else 0.0, 0.001),
 		"a": snappedf(haupt.get("dist") if haupt.get("dist") != null else 0.0, 0.001), "kam": a}
 
 # ───────────────────────── Treffer-Paket (Tippen / langes Drücken) ─────────────────────────
@@ -610,6 +629,29 @@ func treffer(pos: Vector2) -> Dictionary:
 		if rahmen.has_point(pos):
 			var mitte := Vector2(sf.x, (oben + unten) * 0.5)
 			treffer_liste.append({"id": id, "art": figuren[id].get("art", ""), "tiefe": k.global_position.distance_to(fuss), "d": mitte.distance_to(pos)})
+	# Stellen (Bäume, Erze, Werkstätten …): Bildschirm-Rechteck der Modellbox (8 Ecken projiziert), Art „stelle“, id = st-id
+	for sid in stellen:
+		var sn: Node3D = stellen[sid]
+		if not sn.visible:
+			continue
+		var kasten := _kasten_von(sn)
+		if kasten.size.length() < 0.01:
+			continue
+		var minp := Vector2(INF, INF)
+		var maxp := Vector2(-INF, -INF)
+		var davor := false
+		for ci in 8:
+			var ecke := kasten.get_endpoint(ci)
+			if not k.is_position_behind(ecke):
+				davor = true
+			var sp := k.unproject_position(ecke)
+			minp = Vector2(minf(minp.x, sp.x), minf(minp.y, sp.y))
+			maxp = Vector2(maxf(maxp.x, sp.x), maxf(maxp.y, sp.y))
+		if not davor:
+			continue
+		var r2 := Rect2(minp - Vector2(10, 10), (maxp - minp) + Vector2(20, 20))
+		if r2.has_point(pos):
+			treffer_liste.append({"id": sid, "art": "stelle", "tiefe": k.global_position.distance_to(sn.global_position), "d": ((minp + maxp) * 0.5).distance_to(pos)})
 	treffer_liste.sort_custom(func(a, b): return a["tiefe"] < b["tiefe"] if absf(a["tiefe"] - b["tiefe"]) > 0.6 else a["d"] < b["d"])
 	var ausgabe: Array = []
 	for f in treffer_liste:
@@ -652,6 +694,10 @@ func selbsttest() -> void:
 	an_seite.connect(func(js: String): if js.begins_with("__darsteller.bild") and _bild_zaehler % 60 == 0: print("DARSTELLER ", js.substr(0, 150)))
 	await get_tree().create_timer(1.0).timeout
 	print("DARSTELLER Figuren ", figuren.size(), " ", figuren.keys(), " Treffer ", JSON.stringify(treffer(get_viewport().get_visible_rect().size / 2.0)))
+	if stellen.has("eiche_t1"):
+		var kb := _kasten_von(stellen["eiche_t1"])
+		var sm: Vector2 = haupt.kamera.unproject_position(kb.get_center())
+		print("DARSTELLER Stelle-Treffer ", JSON.stringify(treffer(sm)["fig"]))
 
 ## Belastungstest (Argument `dstress`): die Seite schickt beim Start alles auf einmal – es darf nur der Umkreis gebaut werden
 func belastungstest() -> void:
