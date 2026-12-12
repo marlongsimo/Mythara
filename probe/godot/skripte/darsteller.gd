@@ -590,3 +590,17 @@ func belastungstest() -> void:
 	print("DSTRESS Nachrichten ", liste.size(), " in ", Time.get_ticks_msec() - t0, " ms angenommen; wartend Fig ", fig_wartend.size(), " St ", st_wartend.size())
 	await get_tree().create_timer(3.0).timeout
 	print("DSTRESS nach 3 s: gebaut Fig ", figuren.size(), " St ", stellen.size(), " | wartend Fig ", fig_wartend.size(), " St ", st_wartend.size() - stellen.size())
+
+## Test: Held in voller Ausrüstung (Argument `dheld`) – alle Plätze in höchster Seltenheit, Kamera dreht langsam um die Figur
+func heldentest() -> void:
+	var teile := ["eisenwachthelm_mythisch", "eisenwacht_mythisch", "eisenbeinschienen_mythisch", "sternenschild_mythisch", "eidschwert_mythisch"]
+	nimm([
+		{"t": "fig", "id": "ich", "a": {"art": "held", "ich": true, "aussehen": {"g": "mann", "haut": "mittel"}, "waffe": "schwert", "teile": teile}, "h": 1.8},
+		{"t": "fs", "id": "ich", "x": 6400.0 + 48.0, "y": 6400.0 + 39.0},
+		{"t": "fz", "id": "ich", "z": "ruhe"},
+	])
+	haupt.dist = 4.6
+	haupt.pitch = 14.0
+	haupt.kamera.fov = 32.0
+	var tw := create_tween().set_loops()
+	tw.tween_property(haupt, "yaw", haupt.yaw + TAU, 24.0).from(haupt.yaw)

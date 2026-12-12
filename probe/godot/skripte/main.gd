@@ -412,6 +412,8 @@ func _ready() -> void:
 		bruecke.starten(self, darsteller_obj)
 		if "dtest" in OS.get_cmdline_user_args():
 			darsteller_obj.selbsttest()
+		if "dheld" in OS.get_cmdline_user_args():
+			darsteller_obj.heldentest()
 		if "dstress" in OS.get_cmdline_user_args():
 			darsteller_obj.belastungstest()
 	if online:
