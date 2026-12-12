@@ -89,7 +89,7 @@ class Szene:
         o = s.schale("Head", lambda c, g: c.z > z0 and c.y > -0.12, dicke, slot, name + "_kappe", farbe)
         bm = bmesh.new(); mitte = Vector((0, 0.0, z0 + 0.012)); n = 18
         a_ = [bm.verts.new(mitte + Vector((math.cos(2 * math.pi * k / n) * 0.095, math.sin(2 * math.pi * k / n) * 0.10, 0))) for k in range(n)]
-        b_ = [bm.verts.new(mitte + Vector((math.cos(2 * math.pi * k / n) * krempe, math.sin(2 * math.pi * k / n) * krempe * 1.02, -0.006 - krempe * 0.14))) for k in range(n)]
+        b_ = [bm.verts.new(mitte + Vector((math.cos(2 * math.pi * k / n) * krempe, math.sin(2 * math.pi * k / n) * krempe * 1.02, -0.006 - krempe * 0.08))) for k in range(n)]
         for i in range(n): bm.faces.new([a_[i], a_[(i + 1) % n], b_[(i + 1) % n], b_[i]])
         s.fertig(bm, slot, name + "_krempe", farbe)
         return o
