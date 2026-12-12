@@ -12,8 +12,9 @@ WURZEL = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__))
 K = json.load(open(KONFIG)); P = lambda p: os.path.join(WURZEL, p)
 REZ = json.load(open(P(K["rezepte"])))
 HAUT = ["hell", "mittel", "oliv", "braun", "dunkel", "dunkel"]
-ZIEL = {"Helmet": 250, "UpperBody": 850, "LowerBody": 800, "Feet": 400}; BUDGET = 3500
-HANDRATIO = 0.45
+MOBIL = bool(os.environ.get("MOBIL"))   # MOBIL=1: schlankere Handy-Fassung (weniger Dreiecke, gröbere Röcke), Ausgabe nach AUSGABEORDNER/mobil
+ZIEL = {"Helmet": 110, "UpperBody": 330, "LowerBody": 320, "Feet": 170} if MOBIL else {"Helmet": 250, "UpperBody": 850, "LowerBody": 800, "Feet": 400}; BUDGET = 1500 if MOBIL else 3500
+HANDRATIO = 0.15 if MOBIL else 0.45; RSEG, RRING = (14, 5) if MOBIL else (24, 9); GROSS = 120 if MOBIL else 300
 def dezimieren(ob, r):
     if r >= 0.97: return
     for q in bpy.data.objects: q.select_set(False)
@@ -54,7 +55,7 @@ def kleiden(s, rez, mit_haar):
     if "stiefel" in t: stiefel(s, F("stiefel", "leder"))
     if "schuhe" in t: s.schale("Feet", lambda c, g: True, 0.014, "Feet", "Schuhe", F("schuhe", "leder"))
     if "rock" in t:
-        s.rock("LowerBody", "Rock", F("rock", "farbe1"), ho + 0.02, 0.15, 0.195, 0.255, ringe=9, seg=24, glatt=True, kurve=1.4)
+        s.rock("LowerBody", "Rock", F("rock", "farbe1"), ho + 0.02, 0.15, 0.195, 0.255, ringe=RRING, seg=RSEG, glatt=True, kurve=1.4)
     # --- Oberkörper ------------------------------------------------------------------------------------------------------------------------------------
     if "hemd" in t: oberteil(s, F("hemd", "farbe1"), "Hemd", 0.016)
     if "hemd_kurz" in t: s.schale("UpperBody", lambda c, g: g not in ("Neck", "Head", "LeftLowerArm", "RightLowerArm"), 0.020, "UpperBody", "Hemd_kurz", F("hemd_kurz", "farbe1"))
@@ -67,7 +68,7 @@ def kleiden(s, rez, mit_haar):
         f = F("schuerze", "farbe1")
         if rock_art:
             rr = lambda z: 0.195 + 0.06 * (max(0.0, (ho + 0.02 - z) / (ho + 0.02 - 0.15)) ** 1.4)   # Radius des Rocks in Höhe z: die Schürze folgt ihm genau, 2,4 cm weiter außen
-            s.rock("LowerBody", "Schuerze", f, ho + 0.02, 0.22, 0.195, rr(0.22), ringe=9, seg=24, winkel=(215.0, 325.0), plus=0.024, glatt=True, kurve=1.4)
+            s.rock("LowerBody", "Schuerze", f, ho + 0.02, 0.22, 0.195, rr(0.22), ringe=RRING, seg=RSEG, winkel=(215.0, 325.0), plus=0.024, glatt=True, kurve=1.4)
             s.schale("UpperBody", lambda c, g: c.y < -0.01 and ho - 0.02 < c.z < zh - 0.06 and abs(c.x) < 0.17 and g not in ARME, 0.040, "UpperBody", "Latz", f, schnitt=[("z", ho - 0.02), ("z", zh - 0.06), ("x", -0.17), ("x", 0.17)])
         else:
             s.schale("UpperBody", lambda c, g: c.y < -0.01 and ho - 0.02 < c.z < zh - 0.06 and abs(c.x) < 0.2 and g not in ARME, 0.046, "UpperBody", "Schuerze_oben", f, schnitt=[("z", ho - 0.02), ("z", zh - 0.06), ("x", -0.2), ("x", 0.2)])
@@ -114,7 +115,7 @@ def bauen(name, rez):
     for k in ("UpperBody", "LowerBody", "Feet"): bpy.data.objects.remove(s.teile[k])
     dezimieren(s.teile["Hands"], HANDRATIO)
     gesamt = lambda: sum(tris(o) for o in [s.teile["Head"], s.teile["Hands"]] + [x for l in s.objekte.values() for x in l] + haare)
-    gross = lambda o: tris(o) > 300 and not o.get("fest")
+    gross = lambda o: tris(o) > GROSS and not o.get("fest")
     for slot, liste in s.objekte.items():
         if not liste: continue
         n = sum(tris(o) for o in liste); r = min(1.0, ZIEL[slot] / max(1, n))
@@ -141,13 +142,13 @@ def bauen(name, rez):
         try: s.arm.animation_data.action_slot = ac.slots[0]
         except Exception: pass
         f0, f1 = [int(round(v)) for v in ac.frame_range]; aktionen[ac.name] = {"bilder": f1 - f0 + 1, "rate": 30, "schleife": True}
-    datei = name if name.startswith("npc") else "npc." + name; out = os.path.join(AUS, datei + ".glb"); os.makedirs(AUS, exist_ok=True)
+    datei = name if name.startswith("npc") else "npc." + name; AUSD = os.path.join(AUS, "mobil") if MOBIL else AUS; out = os.path.join(AUSD, datei + ".glb"); os.makedirs(AUSD, exist_ok=True)
     for o in bpy.data.objects: o.select_set(False)
     s.arm.select_set(True); ob.select_set(True); bpy.context.view_layer.objects.active = s.arm
     bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", use_selection=True, export_animations=True, export_animation_mode="ACTIONS", export_force_sampling=True,
                               export_image_format="WEBP", export_optimize_animation_size=True, export_skins=True, export_yup=True)
     json.dump({"teile": {"koerper": {"art": "koerper", "platz": None, "bewegungen": []}}, "aktionen": aktionen, "hoehe": 1.7 if g == "frau" else 1.8, "dreiecke": dreiecke, "baukasten": "v4"},
-              open(os.path.join(AUS, datei + ".json"), "w"), indent=1, ensure_ascii=False)
+              open(os.path.join(AUSD, datei + ".json"), "w"), indent=1, ensure_ascii=False)
     print("NPC", name, g, "Dreiecke", dreiecke, "Materialien", len(ob.data.materials))
     if os.environ.get("VORSCHAU"): vorschau(s, ob, os.path.join(AUS, "vorschau", datei))
 

@@ -35,7 +35,7 @@ Frisur und Bart: Mann kurz → Kurz oder Scheitel (nach Name), lang → Lang, zo
 - Ein Netz je NPC (`NPC_<name>`), etwa 2.700 bis 3.400 Dreiecke, 7 bis 10 Werkstoffe; Kopf und Hände mit der Hauttextur des Helden, Kleidung in Flächenfarben, Haare grau-neutral eingefärbt. Hände auf 45 % vereinfacht.
 - Bewegungen: `ruhe` (8 s, der Client spielt sie mit Tempo 0,5), `gehen` (rund 0,85 s). Keine `reden`/`winken`: der Client ruft sie nicht auf.
 - Größe: Mann 1,80 m, Frau 1,70 m (die alten NPCs: 1,78 und 1,68); der Client skaliert mit 2,0/1,8.
-- Handy-Fassung = dieselbe Datei (`<name>.mobil.glb`), die NPCs liegen schon im Handy-Bereich.
+- Handy-Fassung `<name>.mobil.glb` (eigener Bau mit `MOBIL=1`): rund 1.500 bis 1.900 Dreiecke, Bild 256 px, in den Bewegungen nur Drehungen und der Hüftweg (keine Fingerknochen, keine Maßstab-Kanäle), vereinfachte Kurven; gleiche Knoten und Namen wie die volle Fassung. Etwa 130 KB je NPC (voll 340 KB), alle 82 zusammen 10,4 MB.
 
 ## Grenzen
 - Röcke sind Zylinder um beide Beine und wirken beim Gehen steif und kantig.
