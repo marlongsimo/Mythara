@@ -1,6 +1,8 @@
 /* Kampf in der 3D-Welt (Stufe 3, ?welt3d=1) – derselbe Ablauf wie kampf-v1-welt.test.mjs, nur in 3D: Gegner als Aufsteller, Namen, Zahlen und Balken als HTML. Grundlage: – eigener Held mit Skill-XP (Migration 041 nachgebildet). Grundgerüst wie welt-kampf.test.mjs: (echter Spielserver, nachgebildete Supabase, Browser; die Spieldateien liefert Playwright aus – kein Testserver nötig):
    Anna und Ben stehen im Kreuzwald, sehen sich und die Banditen ohne eigene Kampfszene, Anna besiegt Banditen (EP gebucht), durchs Tor zurück in die Waldmark, Teleport, Gast rechnet im Browser. */
 import { createRequire } from "node:module"; import { createServer } from "node:http"; import { spawn } from "node:child_process";
+/* Angreifen = den nächsten Gegner antippen (die Aktionstasten 1–4 gibt es nicht mehr) */
+const schlag = (p) => p.evaluate(() => { const k = window.EZK; if (!k || !k.z) return false; const ich = k.z.w.find((e) => e[0] === k.ichId); if (!ich) return false; const g = k.z.w.filter((e) => e[3] !== 0 && !e[10]).sort((a, b) => Math.hypot(a[4] - ich[4], a[5] - ich[5]) - Math.hypot(b[4] - ich[4], b[5] - ich[5]))[0]; return g ? k.antippen(k.zone.x0 + g[4], k.zone.y0 + g[5] - 0.6) : false; });
 const require = createRequire(import.meta.url), { chromium } = require("playwright");
 let fehler = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) fehler++; };
 const NUTZER = { ["tok_anna_" + "x".repeat(30)]: "00000000-0000-0000-0000-00000000a001", ["tok_ben__" + "x".repeat(30)]: "00000000-0000-0000-0000-00000000b002" };
@@ -48,13 +50,13 @@ try {
   const anna = await spieler("Anna", "tok_anna_" + "x".repeat(30), [6536, 6583, "waldweg"]);
   await anna.addInitScript(() => { if (!sessionStorage.getItem("stil_gesetzt")) { sessionStorage.setItem("stil_gesetzt", "1"); localStorage.setItem("ez_stil", JSON.stringify({ nah: 0 })); } }); /* Stil „Akkurat“ schon vor dem Betreten gewählt */
   await anna.goto(B + S); await bereit(anna); await anna.waitForTimeout(1500);
-  check(await anna.evaluate(() => window.EZK.art === "server" && window.EZK.v1 && document.body.classList.contains("kampf-v1")), "Eigener Held im Kreuzwald: Kampfregeln v2, gerechnet vom Server");
+  check(await anna.evaluate(() => window.EZK.art === "server" && window.EZK.v1), "Eigener Held im Kreuzwald: Kampfregeln v2, gerechnet vom Server");
   const hud = await anna.evaluate(() => ({ stufe: document.querySelector("#ez-ich-stufe").textContent, lp: document.querySelector("#ez-lpzahl").textContent, name: document.querySelector("#ez-name").textContent,
     skills: [...document.querySelectorAll("#ez-skills .skill")].map((s) => s.querySelector("b").textContent + " " + s.querySelector(".lv").textContent), xp: getComputedStyle(document.querySelector("#ez-xpleiste")).display,
-    tasten: ["a", "q", "e", "r"].map((t) => getComputedStyle(document.querySelector(`[data-taste="${t}"]`)).display !== "none"), modus: getComputedStyle(document.querySelector("#ez-modus")).display !== "none", an: document.querySelector('[data-taste="a"] small').textContent }));
+    weg: !document.querySelector("#ez-tasten") && !document.querySelector("#ez-modus") && !document.querySelector("[data-taste]") }));
   check(hud.stufe === "Lv 13" && hud.lp === "50 / 50" && hud.name === "Trainingsschwert", `Heldenkasten: ${hud.stufe}, ${hud.lp} LP, ${hud.name}`);
   check(hud.skills.join(", ") === "Geschick 1, Stärke 1, Fernkampf 1, Magie 1, Lebenspunkte 50, Defense 1" && hud.xp === "none", `Sechs Skill-Balken statt EP: ${hud.skills.join(", ")}`);
-  check(JSON.stringify(hud.tasten) === "[false,false,false,false]" && !hud.modus, "Keine Aktionstasten unten rechts (kein „Angreifen“, keine Fähigkeiten, kein Waffenwechsel)");
+  check(hud.weg, "Die alten Aktionstasten (Angriff, Fähigkeiten 2–4, Waffenwechsel) gibt es nicht mehr – angegriffen wird durch Antippen des Gegners");
   await anna.evaluate(() => { window.__drops = []; new MutationObserver((m) => { for (const r of m) for (const n of r.addedNodes) if (n.classList && n.classList.contains("xpdrop")) window.__drops.push({ text: n.textContent, bilder: n.querySelectorAll("img").length }); }).observe(document.body, { childList: true, subtree: true }); });
   await anna.waitForFunction(() => document.querySelectorAll(".ez-name3d.feind").length >= 1, null, { timeout: 30000 }).catch(() => {});
   await anna.waitForFunction(() => [...window.EZK.bilder.values()].filter((b) => b.fl.geladen).length >= 1, null, { timeout: 60000 }).catch(() => {});
@@ -66,7 +68,7 @@ try {
   const xpSumme = () => XPBUCH.filter((x) => x.p_user.endsWith("a001")).reduce((n, x) => n + x.p_geschick + x.p_staerke, 0); let blocks = 0, treffer = 0;
   anna.on("console", () => {});
   await anna.evaluate(() => { window.__zahlen = []; new MutationObserver((l) => { for (const m of l) for (const n of m.addedNodes) if (n.classList && n.classList.contains("ez-splat")) window.__zahlen.push((n.classList.contains("rot") ? "rot:" : "blau:") + n.textContent); }).observe(document.body, { childList: true }); });
-  for (let i = 0; i < 200 && (xpSumme() === 0 || !(await anna.evaluate(() => window.__zahlen.includes("blau:0") && window.__zahlen.some((x) => /^rot:[1-9]\d*$/.test(x))))); i++) { await anna.keyboard.press("1"); await anna.waitForTimeout(250); }
+  for (let i = 0; i < 200 && (xpSumme() === 0 || !(await anna.evaluate(() => window.__zahlen.includes("blau:0") && window.__zahlen.some((x) => /^rot:[1-9]\d*$/.test(x))))); i++) { await schlag(anna); await anna.waitForTimeout(250); }
   { const z = await anna.evaluate(() => window.__zahlen); treffer = z.filter((x) => /^rot:[1-9]\d*$/.test(x)).length; blocks = z.filter((x) => x === "blau:0").length; }
   check(xpSumme() > 0 && XPBUCH.every((x) => x.p_staerke === 0 && x.p_defense === 0 && x.p_fernkampf === 0 && x.p_magie === 0), `Stil „Akkurat“ gilt vom ersten Schlag an: XP nur an Geschick (${xpSumme()}), Stärke und Defense 0`);
   { const d = await anna.evaluate(() => window.__drops); check(d.length > 0 && d.every((x) => x.bilder > 0 && /\+\d/.test(x.text)), `XP-Drops mit Zeichen am oberen Rand (${d.length}, z. B. „${d[0] && d[0].text}“)`); }
@@ -91,14 +93,14 @@ try {
   await anna.click('#ez-leiste [data-l="rucksack"]'); await anna.waitForTimeout(400); await anna.click('#ez-rucksacktab .ifeld.voll[data-g="ritterschwert"]', { button: 'right' }); await anna.click('.ez-aktionen button:has-text("Ausrüsten")'); await anna.waitForTimeout(800); await anna.click('#ez-leiste [data-l="rucksack"]');
   await anna.waitForFunction(() => document.querySelector("#ez-name").textContent === "Trainingsschwert", null, { timeout: 8000 }).catch(() => {}); check(await anna.evaluate(() => document.querySelector("#ez-name").textContent) === "Trainingsschwert", "Schwert aus dem Rucksack wieder angelegt");
   /* gehen: die letzten XP werden gebucht */
-  for (let i = 0; i < 40 && (await anna.evaluate(() => JSON.parse(localStorage.getItem("ez_skills2") || "{}").staerke || 0)) <= HELD["00000000-0000-0000-0000-00000000a001"].skill_staerke; i++) { await anna.keyboard.press("1"); await anna.waitForTimeout(250); } /* mit Fäusten weiter, bis neue (noch nicht gebuchte) XP da sind */
+  for (let i = 0; i < 40 && (await anna.evaluate(() => JSON.parse(localStorage.getItem("ez_skills2") || "{}").staerke || 0)) <= HELD["00000000-0000-0000-0000-00000000a001"].skill_staerke; i++) { await schlag(anna); await anna.waitForTimeout(250); } /* mit Fäusten weiter, bis neue (noch nicht gebuchte) XP da sind */
   const zuletzt = await anna.evaluate(() => JSON.parse(localStorage.getItem("ez_skills2") || "{}").staerke || 0), vorDb = HELD["00000000-0000-0000-0000-00000000a001"].skill_staerke;
   await anna.close(); for (let i = 0; i < 30 && HELD["00000000-0000-0000-0000-00000000a001"].skill_staerke < zuletzt; i++) await new Promise((r) => setTimeout(r, 500)); /* steht der Held beim Schließen noch im Kampf, bleibt er kurz in der Welt (Abmelden) – die Buchung kommt dann etwas später */ const nachDb = HELD["00000000-0000-0000-0000-00000000a001"].skill_staerke;
   check(nachDb >= zuletzt && nachDb >= vorDb, `Beim Verlassen: die offenen XP werden gebucht (Datenbank ${vorDb} → ${nachDb}, zuletzt angezeigt ${zuletzt})`);
   /* Gast mit eigenem Helden: der Browser rechnet nach v1 */
   const gast = await spieler("Gast", "", [6536, 6583, "waldweg"]); await gast.goto(B + S); await bereit(gast); await gast.waitForTimeout(1200);
   check(await gast.evaluate(() => window.EZK.art === "lokal" && window.EZK.v1 && window.EZK.netz.sim.wesen.filter((w) => !w.held).every((w) => w.max === 6)), "Gast: der Browser rechnet nach v3, Banditen mit 6 LP");
-  for (let i = 0; i < 80 && !(await gast.evaluate(() => (JSON.parse(localStorage.getItem("ez_skills2") || "{}").staerke || 0) > 0)); i++) { await gast.keyboard.press("1"); await gast.waitForTimeout(250); }
+  for (let i = 0; i < 80 && !(await gast.evaluate(() => (JSON.parse(localStorage.getItem("ez_skills2") || "{}").staerke || 0) > 0)); i++) { await schlag(gast); await gast.waitForTimeout(250); }
   check(await gast.evaluate(() => (JSON.parse(localStorage.getItem("ez_skills2") || "{}").staerke || 0) > 0), "Gast: Nahkampf-XP auf dem Gerät gemerkt");
   /* Mit Konto, aber der Spielserver antwortet nicht: nach der Wartefrist rechnet der Browser – und sagt im Chat deutlich, dass es keine Beute gibt */
   { const cara = await spieler("Cara", "tok_anna_" + "x".repeat(30), [6536, 6583, "waldweg"]); await cara.goto(B + S.replace(/server=[^&]*/, "server=ws://localhost:1")); await bereit(cara).catch(() => {});

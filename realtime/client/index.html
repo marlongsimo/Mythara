@@ -35,7 +35,6 @@
     #ez-skills .skill b { font: 600 10.5px Cinzel, Georgia, serif; color: #f1dfb4; text-shadow: 0 1px 0 #000; }
     #ez-skills .skill .ez-balken { height: 7px; } #ez-skills .skill .lv { font: 700 11px Cinzel, Georgia, serif; color: #fff3d2; text-align: right; }
     #ez-skills .staerke u { background: linear-gradient(#ff9a7a, #c2412a) !important; } #ez-skills .geschick u { background: linear-gradient(#b6f08a, #4f9a2c) !important; } #ez-skills .magie u { background: linear-gradient(#b9b0ff, #5a4ad6) !important; }
-    body.kampf-v1 #ez-tasten, body.kampf-v1 #ez-tasten button[data-taste], body.kampf-v1 #ez-modus { display: none !important; } /* eigener Held: keine Aktionstasten – angegriffen wird durch Antippen des Gegners */
     /* 3D-Welt (welt3d/spielwelt.ts): Namensschild über der Figur, Abblenden beim Versetzen */
     .ez-name3d { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; white-space: nowrap; font: 600 14px Cinzel, Georgia, serif; color: #ffe08a; text-shadow: 0 0 3px #000, 0 1px 2px #000, 0 0 6px rgba(0,0,0,.8); will-change: transform; }
     .ez-name3d[hidden] { display: none; } .ez-name3d .lvfarbe { font-weight: 700; }
@@ -72,21 +71,12 @@
     #ez-hilfe { display: none; top: calc(max(10px, env(safe-area-inset-top)) + 52px); right: max(10px, env(safe-area-inset-right)); width: min(300px, calc(100vw - 20px)); font-size: 12.5px; line-height: 1.5; color: #e7d6ae; padding: 10px 14px; border-radius: 6px; background: linear-gradient(rgba(42,32,22,.96), rgba(19,14,9,.96)); border: 2px solid #b08a3c; box-shadow: 0 0 0 1px #000, 0 8px 20px rgba(0,0,0,.6); } body.hilfe-an #ez-hilfe { display: block; } body.hilfe-an #ez-art { display: none; }
     #ez-frage { position: fixed; z-index: 4; top: max(10px, env(safe-area-inset-top)); right: calc(max(10px, env(safe-area-inset-right)) + 146px); width: 36px; height: 36px; border-radius: 50%; font: 600 18px Cinzel, Georgia, serif; color: #f0d48a; background: radial-gradient(circle at 50% 35%, #3a2b18, #140e08 70%); border: 2px solid #b08a3c; box-shadow: 0 0 0 1px #000, 0 4px 10px rgba(0,0,0,.6); cursor: pointer; } body.dorf #ez-frage { display: none; } body.hilfe-an #ez-frage { border-color: #f0d48a; box-shadow: 0 0 0 1px #000, 0 0 12px rgba(240,212,138,.6); }
     /* Aktionstasten im Viertelkreis um die rechte untere Ecke: R groß in der Ecke, Q, E und der Waffenwechsel im Bogen darum */
-    #ez-tasten { position: fixed; z-index: 4; right: max(0px, env(safe-area-inset-right)); bottom: max(0px, env(safe-area-inset-bottom)); width: 260px; height: 260px; transform-origin: 100% 100%; pointer-events: none; }
-    #ez-tasten button { position: absolute; width: 70px; height: 70px; padding: 0; border-radius: 50%; border: 3px solid #b08a3c; background: radial-gradient(circle at 50% 35%, #3a2b18, #140e08 70%); color: #fff3d2; font: inherit; overflow: visible; touch-action: none; cursor: pointer; pointer-events: auto; box-shadow: 0 0 0 1px #000, inset 0 0 0 2px #2a1f10, 0 6px 14px rgba(0,0,0,.6); }
-    #ez-tasten button img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); border-radius: 50%; object-fit: contain; padding: 6px; background: radial-gradient(circle, rgba(60,46,28,.9), rgba(10,7,4,.95)); filter: drop-shadow(0 0 4px rgba(0,0,0,.8)); }
-    #ez-tasten button[data-taste=q] { right: 122px; bottom: 26px; } #ez-tasten button[data-taste=e] { right: 84px; bottom: 84px; } #ez-modus { right: 26px; bottom: 122px; } #ez-tasten button.ult { right: 14px; bottom: 14px; width: 92px; height: 92px; border-color: #e2bf6a; box-shadow: 0 0 0 1px #000, inset 0 0 0 2px #2a1f10, 0 0 18px rgba(240,212,138,.35), 0 6px 14px rgba(0,0,0,.6); }
-    #ez-tasten b { position: absolute; z-index: 2; left: 50%; bottom: -9px; transform: translateX(-50%); min-width: 22px; height: 20px; padding: 0 5px; border-radius: 10px; display: grid; place-items: center; font: 600 12px Cinzel, Georgia, serif; color: #2a1c06; background: radial-gradient(circle at 35% 30%, #ffe9a8, #d9a531); border: 1px solid #5b3d0c; } #ez-tasten small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    #ez-tasten i { position: absolute; z-index: 1; inset: 0; border-radius: 50%; background: conic-gradient(rgba(5,4,8,.78) calc(var(--cd, 0) * 360deg), transparent 0); pointer-events: none; } #ez-tasten u { position: absolute; z-index: 1; inset: 0; display: grid; place-items: center; font: 600 22px Cinzel, Georgia, serif; text-decoration: none; color: #fff3d2; text-shadow: 0 2px 3px #000; pointer-events: none; }
-    #ez-tasten button.zu { border-color: #5d4517; } #ez-tasten button.zu img { filter: grayscale(.7) brightness(.7); } #ez-tasten button:active { transform: scale(.94); }
     @media (max-width: 700px) { #ez-hilfe { font-size: 12px; } }
     #ez-stick { position: fixed; z-index: 4; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); background: rgba(255,255,255,.06); pointer-events: none; } #ez-stick[hidden] { display: none; }
     #ez-stick i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,.45); transform: translate(-50%, -50%); }
     #ez-heim { position: fixed; z-index: 3; left: max(10px, env(safe-area-inset-left)); bottom: max(10px, env(safe-area-inset-bottom)); font: 600 11px Cinzel, Georgia, serif; color: #f0d48a; text-decoration: none; padding: 5px 11px; border-radius: 999px; border: 1px solid #b08a3c; background: rgba(19,14,9,.85); } #ez-heim span { opacity: .7; margin-left: 4px; }
     @media (max-width: 700px) { #ez-heim span { display: none; } }
-    #ez-modus img { padding: 2px; }
-    #ez-modus b { background: radial-gradient(circle at 35% 30%, #d9ecff, #6aa5ff) !important; border-color: #123a66 !important; } #ez-modus.zwei b { background: radial-gradient(circle at 35% 30%, #ffe2b8, #ff9a3a) !important; border-color: #5b2c0c !important; }
-    @media (max-width: 700px), (max-height: 500px) { #ez-tasten { transform: scale(.78); } #ez-ich img { width: 48px; height: 48px; } #ez-ich .werte { min-width: 170px; } #ez-ich #ez-name { font-size: 13px; } #ez-ich { gap: 9px; padding: 5px 12px 5px 5px; }
+    @media (max-width: 700px), (max-height: 500px) { #ez-ich img { width: 48px; height: 48px; } #ez-ich .werte { min-width: 170px; } #ez-ich #ez-name { font-size: 13px; } #ez-ich { gap: 9px; padding: 5px 12px 5px 5px; }
       #ez-gefolge { top: calc(max(8px, env(safe-area-inset-top)) + 70px); left: calc(max(8px, env(safe-area-inset-left)) + 18px); gap: 6px; } #ez-gefolge img { width: 34px; height: 34px; } #ez-gefolge .werte { width: 130px; gap: 3px; } #ez-gefolge .werte > b { font-size: 11px; } #ez-gefolge .leiste .ez-balken { height: 11px; } #ez-gefolge .leiste .ez-balken.xp { height: 10px; } #ez-gefolge .leiste .ez-balken small { font-size: 8.5px; } #ez-ich #ez-name { overflow: hidden; text-overflow: ellipsis; max-width: 180px; } }
     @media (max-width: 700px) { #ez-frage { top: calc(max(10px, env(safe-area-inset-top)) + 48px); right: max(10px, env(safe-area-inset-right)); width: 32px; height: 32px; font-size: 16px; }
       #ez-oben, body.kampagne #ez-oben { top: calc(max(10px, env(safe-area-inset-top)) + 90px); left: auto; right: max(10px, env(safe-area-inset-right)); transform: none; font-size: 11.5px; padding: 4px 10px; } #ez-hilfe, #ez-art { top: calc(max(10px, env(safe-area-inset-top)) + 126px); }
@@ -152,7 +142,7 @@
     .ez-knoepfe { display: flex; align-items: center; gap: 16px; margin-top: 16px; } #ez-los { padding: 12px 26px; border-radius: 10px; border: 1px solid #ffd75e; background: linear-gradient(#5a431a, #3a2a10); color: #ffe9a8; font: 600 16px Inter, sans-serif; cursor: pointer; } .ez-knoepfe a { color: #d9cdf5; font-size: 13px; }
     @media (max-width: 560px) { .ez-helden { gap: 5px; } .ez-held img { width: 44px; height: 44px; } .ez-held b { font-size: 12px; } }
     body.dorf #ez-dunkel { display: none; }
-    body.dorf #ez-ich, body.dorf #ez-oben, body.dorf #ez-art, body.dorf #ez-tasten, body.dorf #ez-hilfe { display: none; }
+    body.dorf #ez-ich, body.dorf #ez-oben, body.dorf #ez-art, body.dorf #ez-hilfe { display: none; }
     #ez-dorf-hilfe, #ez-dorf-titel { display: none; } body.dorf #ez-dorf-hilfe { display: block; bottom: 8px; left: max(8px, env(safe-area-inset-left)); font-size: 11px; color: #b9ad94; } body.dorf #ez-dorf-titel { display: block; top: 8px; left: 50%; transform: translateX(-50%); font-family: Cinzel, Georgia, serif; color: #ffd98a; font-size: 15px; }
     #ez-dorf-knopf { position: fixed; z-index: 5; left: 50%; bottom: 64px; transform: translateX(-50%); padding: 12px 24px; border-radius: 12px; border: 1px solid #ffd75e; background: linear-gradient(#5a431a, #3a2a10); color: #ffe9a8; font: 600 15px Inter, sans-serif; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.6); } #ez-dorf-knopf[hidden] { display: none; } #ez-dorf-knopf.bald { border-color: #4b4460; background: #1a1626; color: #b9ad94; }
     #ez-profil, #ez-karte { display: none; }
@@ -379,7 +369,6 @@
     #ez-zurueck { padding: 12px 18px; border-radius: 10px; border: 1px solid #4b4460; background: #1a1626; color: #d9cdf5; font: 600 14px Inter, sans-serif; cursor: pointer; }
     #ez-ende { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; background: rgba(6,5,10,.8); text-align: center; padding: 20px; } #ez-ende[hidden] { display: none; }
     #ez-ende h1 { font-family: Cinzel, Georgia, serif; color: #8dffb0; margin: 0 0 8px; } #ez-neu { margin-top: 14px; padding: 11px 22px; border-radius: 10px; border: 1px solid #ffd75e; background: linear-gradient(#5a431a, #3a2a10); color: #ffe9a8; font: 600 15px Inter, sans-serif; cursor: pointer; }
-  
     /* ---------- Chat der gemeinsamen Welt (unten Mitte) ---------- */
     .ez-chat { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); z-index: 7; /* unter Weltkarte, Dialogen und Tafeln */ display: flex; flex-direction: column;
       background: linear-gradient(#2a2118, #1c1611); border: 2px solid #8a6a3a; border-radius: 10px; box-shadow: 0 6px 22px rgba(0,0,0,.55), inset 0 0 0 1px #3d2f1f; font: 14px/1.35 Inter, system-ui, sans-serif; }
@@ -396,15 +385,6 @@
     @media (max-width: 700px) { .ez-chat { bottom: auto; top: 64px; width: calc(100vw - 24px); } .ez-chat .liste { height: 90px; } .ez-chat .reiter button { font-size: 11px; padding: 4px 2px; } }
 
     /* ---------- MMO-Rahmen: Aktionen 1–4 als 2×2-Feld unten rechts (links läuft man), runde Minikarte mit Knöpfen, Rucksack/Ausrüstung ---------- */
-    #ez-tasten { width: auto; height: auto; display: grid; grid-template-columns: repeat(2, 66px); gap: 22px 14px; padding: 0; right: max(14px, env(safe-area-inset-right)); bottom: max(26px, env(safe-area-inset-bottom)); }
-    #ez-tasten button[data-taste], #ez-tasten button.ult { position: relative; right: auto; bottom: auto; width: 66px; height: 66px; }
-    #ez-tasten button.ult { border-color: #e2bf6a; }
-    #ez-tasten b { left: -4px; top: -4px; bottom: auto; transform: none; }
-    #ez-tasten small, #ez-tasten button small { position: absolute; left: 50%; top: 100%; width: auto; height: auto; overflow: visible; clip: auto; transform: translateX(-50%); margin-top: 3px; width: 92px; white-space: normal; text-align: center; line-height: 1.1; font: 600 10.5px Cinzel, Georgia, serif; color: #f0d48a; text-shadow: 0 1px 2px #000, 0 0 4px #000; pointer-events: none; }
-    #ez-tasten #ez-modus { position: absolute; left: -58px; top: 6px; right: auto; bottom: auto; width: 46px; height: 46px; }
-    #ez-tasten #ez-modus small { display: none; }
-    @media (max-width: 700px), (max-height: 500px) { #ez-tasten { transform: scale(.82); right: max(8px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); } }
-    body.dorf #ez-tasten { display: none; }
     #ez-kartenrahmen.rund-an, body.stadt #ez-kartenrahmen.rund-an { width: auto; padding: 0; background: none; border: 0; box-shadow: none; }
     #ez-kartenrahmen .rund { position: relative; width: 200px; height: 200px; border-radius: 50%; overflow: hidden; border: 4px solid #b08a3c; box-shadow: 0 0 0 2px #000, inset 0 0 18px rgba(0,0,0,.8), 0 6px 16px rgba(0,0,0,.6); background: #120d08; }
     #ez-kartenrahmen .rund::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 22px rgba(0,0,0,.85); pointer-events: none; z-index: 2; }
@@ -448,7 +428,7 @@
     .tafel.spielerliste .sliste li > button, .tafel.spielerliste .sliste li.ich { width: 100%; display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; text-align: left; padding: 6px 10px; border-radius: 8px; background: rgba(20,15,10,.6); border: 1px solid #5a4528; color: #f3e3b5; font: inherit; cursor: pointer; }
     .tafel.spielerliste .sliste li.ich { cursor: default; border-color: #b08a3c; } .tafel.spielerliste .sliste img { grid-row: span 2; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; object-position: top; } .tafel.spielerliste .sliste b { font-family: Cinzel, Georgia, serif; color: #f0d48a; } .tafel.spielerliste .sliste small { color: #b9a57c; } .tafel.spielerliste .sliste .leer { color: #b9a57c; padding: 8px; }
     /* Kampf in der offenen Welt (welt/kampf.ts): Leben und Erfahrung oben links, Aktionen 1–4 unten rechts */
-    body.dorf.weltkampf #ez-ich { display: flex; } body.dorf.weltkampf #ez-tasten { display: grid; } body.dorf.weltkampf #ez-profil { display: none !important; }
+    body.dorf.weltkampf #ez-ich { display: flex; } body.dorf.weltkampf #ez-profil { display: none !important; }
     #ez-kampfart { margin: 8px auto 0; width: max-content; padding: 3px 10px; border-radius: 999px; font: 600 11px Cinzel, Georgia, serif; color: #f0d48a; background: rgba(19,14,9,.85); border: 1px solid #b08a3c; text-shadow: 0 1px 2px #000; }
     #ez-kampfart.mehr { color: #ffb08a; border-color: #d0603a; } #ez-kampfart.sicher { color: #bfe6b0; border-color: #5d8a4a; }
     #ez-kartenrahmen .rund #ez-karte { overflow: visible; } /* die Nachbarregionen ragen über den Rand der Karte; den Kreis schneidet .rund zu */
@@ -456,12 +436,10 @@
     /* Offene Welt: Menü als Spalte am rechten Rand, die Kampfsteuerung immer sichtbar (im sicheren Ort gedimmt) */
     body.offenewelt #ez-menue { flex-direction: column; gap: 6px; right: max(8px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); top: auto; transform: none; }
     body.offenewelt #ez-menue span { width: 48px; height: 48px; border-width: 2px; } body.offenewelt #ez-menue svg { width: 24px; height: 24px; } body.offenewelt #ez-menue small { font-size: 10px; }
-    body.offenewelt #ez-tasten { display: grid; right: calc(max(14px, env(safe-area-inset-right)) + 78px); }
-    body.offenewelt:not(.weltkampf) #ez-tasten { opacity: .5; filter: grayscale(.6); }
     body.offenewelt .ez-chat { width: min(560px, calc(100vw - 640px)); }
     @media (max-width: 700px), (max-height: 500px) {
       body.offenewelt #ez-menue { gap: 4px; } body.offenewelt #ez-menue span { width: 36px; height: 36px; } body.offenewelt #ez-menue svg { width: 19px; height: 19px; } body.offenewelt #ez-menue small { display: none; }
-      body.offenewelt #ez-tasten { right: calc(max(8px, env(safe-area-inset-right)) + 48px); } body.offenewelt .ez-chat { width: min(420px, calc(100vw - 470px)); } }
+   body.offenewelt .ez-chat { width: min(420px, calc(100vw - 470px)); } }
     #ez-kartenrahmen[data-art=sicher] .rund { border-color: #6f9a52; } #ez-kartenrahmen[data-art=mehr] .rund { border-color: #d0603a; } /* Ring: grün sicher, gold Einzelkampf, rot Mehrkampf */
     @media (max-width: 700px), (max-height: 500px) { #ez-kampfart { display: none; } body.offenewelt #ez-menue { gap: 3px; } body.offenewelt #ez-menue span { width: 32px; height: 32px; } body.offenewelt #ez-menue svg { width: 17px; height: 17px; } }
     #ez-oben-knoepfe { position: fixed; z-index: 4; display: flex; gap: 8px; } #ez-oben-knoepfe[hidden] { display: none; }
@@ -526,8 +504,7 @@
     body.offenewelt #ez-menue small { color: #f3e3b4; letter-spacing: .03em; }
     body.offenewelt.menue-spalte #ez-menue { bottom: auto; right: max(12px, env(safe-area-inset-right)); padding: 14px 9px; gap: 8px; }
     body.offenewelt.menue-spalte #ez-menue span { width: 46px; height: 46px; } body.offenewelt.menue-spalte #ez-menue svg { width: 23px; height: 23px; } body.offenewelt.menue-spalte #ez-menue small { display: block; font-size: 10px; }
-    body.offenewelt.menue-spalte #ez-tasten { right: max(14px, env(safe-area-inset-right)); } body.offenewelt:not(.menue-spalte) #ez-tasten { right: calc(max(14px, env(safe-area-inset-right)) + 92px); }
-    @media (max-width: 700px), (max-height: 500px) { body.offenewelt #ez-menue { padding: 10px 6px; gap: 7px; } body.offenewelt:not(.menue-spalte) #ez-menue { bottom: max(18px, env(safe-area-inset-bottom)); } body.offenewelt.menue-spalte #ez-menue span { width: 42px; height: 42px; } body.offenewelt.menue-spalte #ez-menue svg { width: 21px; height: 21px; } body.offenewelt.menue-spalte #ez-menue small { font-size: 8.5px; } body.offenewelt.menue-spalte #ez-tasten { right: max(8px, env(safe-area-inset-right)); } body.offenewelt:not(.menue-spalte) #ez-tasten { right: calc(max(8px, env(safe-area-inset-right)) + 58px); } }
+    @media (max-width: 700px), (max-height: 500px) { body.offenewelt #ez-menue { padding: 10px 6px; gap: 7px; } body.offenewelt:not(.menue-spalte) #ez-menue { bottom: max(18px, env(safe-area-inset-bottom)); } body.offenewelt.menue-spalte #ez-menue span { width: 42px; height: 42px; } body.offenewelt.menue-spalte #ez-menue svg { width: 21px; height: 21px; } body.offenewelt.menue-spalte #ez-menue small { font-size: 8.5px; }  }
     }
     /* Ortsbanner: kurz beim Betreten (hud.ts hudTitel), dann verblassen */
     #ez-titel.ein { animation: ez-titel-ein .6s ease-out both; } #ez-titel.weg { opacity: 0 !important; transition: opacity .9s ease-in; }
@@ -1302,7 +1279,6 @@
   <div id="ez-zoom" hidden><button type="button" data-z="-1" aria-label="kleiner">−</button><b>100 %</b><button type="button" data-z="1" aria-label="größer">+</button></div>
   <div id="ez-kartenrahmen"><div id="ez-karte"><i id="ez-karte-punkt"></i><span>Waldmark</span></div><i class="nord">N</i></div>
   <div id="ez-stick" hidden><i></i></div>
-  <div id="ez-tasten"><button type="button" id="ez-modus" aria-label="Waffe wechseln"></button><button type="button" data-taste="a"><img alt=""><i></i><u></u><b>1</b><small>Angriff</small></button><button type="button" data-taste="q"><img alt=""><i></i><u></u><b>2</b><small></small></button><button type="button" data-taste="e"><img alt=""><i></i><u></u><b>3</b><small></small></button><button type="button" data-taste="r" class="ult"><img alt=""><i></i><u></u><b>4</b><small></small></button></div>
   <div id="ez-wahl" hidden></div><div id="ez-welt" hidden></div><div id="ez-dialog" hidden></div><div class="ez-kasten" id="ez-ziel" hidden></div><div class="ez-kasten" id="ez-probe" hidden></div><div id="ez-neben" hidden></div>
   <div id="ez-ende" hidden><div><h1>Riss geschafft</h1><p id="ez-ende-text"></p><button type="button" id="ez-neu">Neuer Riss</button> <a href="./" style="color:#d9cdf5;margin-left:14px">Zurück ins Dorf</a></div></div>
   <div id="ez-konto" hidden></div>
