@@ -1018,6 +1018,20 @@ func _kamera_paket() -> Dictionary:
 
 # ───────────────────────── Treffer-Paket (Tippen / langes Drücken) ─────────────────────────
 ## px,py in Godot-Bildschirmpixeln (die Brücke rechnet CSS → Godot). Antwort: Bodenpunkt in Weltfeldern + getroffene Figuren.
+## Trefferfläche wie im Web: Säule am Fußpunkt (fuss), Höhe h Felder, Radius r Felder; Breite mindestens 20 CSS-Pixel, den Radius und faktor·Höhe; Ränder oben/unten in CSS-Pixel. Ergebnis in Godot-Bildpunkten, null = hinter der Kamera
+func _saeule(k: Camera3D, fuss: Vector3, h: float, r: float, faktor: float, oben_css: float, unten_css: float) -> Variant:
+	if k.is_position_behind(fuss) or k.is_position_behind(fuss + Vector3(0, h, 0)):
+		return null
+	var sc := (haupt.get_viewport().get_visible_rect().size.x / seite_gross.x) if seite_gross.x > 1.0 else 1.85   # Godot-Bildpunkte je CSS-Pixel
+	var fu := k.unproject_position(fuss)
+	var ko := k.unproject_position(fuss + Vector3(0, h, 0))
+	var breit := maxf(20.0 * sc, absf(fu.y - ko.y) * faktor)
+	if r > 0.0:
+		breit = maxf(breit, absf(k.unproject_position(fuss + Vector3(r, 0, 0)).x - fu.x))
+	var y0 := minf(fu.y, ko.y) - oben_css * sc
+	var y1 := maxf(fu.y, ko.y) + unten_css * sc
+	return Rect2(Vector2(fu.x - breit, y0), Vector2(2.0 * breit, y1 - y0))
+
 var _letzte_rb := {}   # Diagnose: Rechteckgröße (Godot-Bildpunkte) der zuletzt getroffenen Figuren/Stellen
 
 func treffer(pos: Vector2) -> Dictionary:
@@ -1038,21 +1052,13 @@ func treffer(pos: Vector2) -> Dictionary:
 		var w: Node3D = figuren[id]["fg"]["wurzel"]
 		if not w.visible:
 			continue
-		var hoehe: float = float(haupt.FIG.get(String(figuren[id]["art_key"]), {}).get("h", 1.8))
-		hoehe = clampf(hoehe, 0.6, 4.0)
+		var hoehe: float = clampf(float(haupt.FIG.get(String(figuren[id]["art_key"]), {}).get("h", 1.8)), 0.6, 4.0)
 		var fuss := w.global_position
-		var kopf := fuss + Vector3(0, hoehe, 0)
-		if k.is_position_behind(fuss) and k.is_position_behind(kopf):
-			continue
-		var sf := k.unproject_position(fuss)
-		var sk := k.unproject_position(kopf)
-		var oben := minf(sf.y, sk.y)
-		var unten := maxf(sf.y, sk.y)
-		var halb := maxf(0.34 * (unten - oben), 22.0) + 10.0       # halbe Breite: ~0,7 Körperbreiten plus Rand, mindestens 32 Bildpunkte
-		var rahmen := Rect2(Vector2(sf.x - halb, oben - 10.0), Vector2(2.0 * halb, (unten - oben) + 20.0))
-		if rahmen.has_point(pos):
-			var mitte := Vector2(sf.x, (oben + unten) * 0.5)
-			treffer_liste.append({"id": id, "art": figuren[id].get("art", ""), "tiefe": k.global_position.distance_to(fuss), "d": mitte.distance_to(pos), "rb": rahmen.size})
+		# Trefferfläche wie im Web (kampf3d.amSchirm / spielwelt.stelleAmSchirm): Säule am Fußpunkt, NPCs 2,2 hoch/r 0,45 (Breite min. 0,35·Höhe), übrige Figuren Breite min. 0,4·Höhe
+		var rahmen = _saeule(k, fuss, 2.2 if String(figuren[id].get("art", "")) == "npc" else hoehe, 0.45 if String(figuren[id].get("art", "")) == "npc" else 0.0, 0.35 if String(figuren[id].get("art", "")) == "npc" else 0.4, 8.0 if String(figuren[id].get("art", "")) == "npc" else 10.0, 12.0 if String(figuren[id].get("art", "")) == "npc" else 10.0)
+		if rahmen != null and (rahmen as Rect2).has_point(pos):
+			var rr: Rect2 = rahmen
+			treffer_liste.append({"id": id, "art": figuren[id].get("art", ""), "tiefe": k.global_position.distance_to(fuss), "d": Vector2(rr.position.x + rr.size.x * 0.5, rr.position.y + rr.size.y * 0.5).distance_to(pos), "rb": rr.size})
 	# Stellen (Bäume, Erze, Werkstätten …): Bildschirm-Rechteck der Modellbox (8 Ecken projiziert), Art „stelle“, id = st-id
 	for sid in stellen:
 		var sn: Node3D = stellen[sid]
@@ -1061,21 +1067,11 @@ func treffer(pos: Vector2) -> Dictionary:
 		var kasten := _kasten_von(sn)
 		if kasten.size.length() < 0.01:
 			continue
-		var minp := Vector2(INF, INF)
-		var maxp := Vector2(-INF, -INF)
-		var davor := false
-		for ci in 8:
-			var ecke := kasten.get_endpoint(ci)
-			if not k.is_position_behind(ecke):
-				davor = true
-			var sp := k.unproject_position(ecke)
-			minp = Vector2(minf(minp.x, sp.x), minf(minp.y, sp.y))
-			maxp = Vector2(maxf(maxp.x, sp.x), maxf(maxp.y, sp.y))
-		if not davor:
-			continue
-		var r2 := Rect2(minp - Vector2(10, 10), (maxp - minp) + Vector2(20, 20))
-		if r2.has_point(pos):
-			treffer_liste.append({"id": sid, "art": "stelle", "tiefe": k.global_position.distance_to(sn.global_position), "d": ((minp + maxp) * 0.5).distance_to(pos), "rb": r2.size})
+		# Säule am Fußpunkt wie im Web: Höhe des Modells (höchstens 6), Radius 0,8 Felder, Breite min. 0,35·Höhe, unten +12, oben −8 (CSS-Pixel)
+		var sr = _saeule(k, sn.global_position, clampf(kasten.size.y, 0.3, 6.0), 0.8, 0.35, 8.0, 12.0)
+		if sr != null and (sr as Rect2).has_point(pos):
+			var r2: Rect2 = sr
+			treffer_liste.append({"id": sid, "art": "stelle", "tiefe": k.global_position.distance_to(sn.global_position), "d": Vector2(r2.position.x + r2.size.x * 0.5, r2.position.y + r2.size.y * 0.5).distance_to(pos), "rb": r2.size})
 	treffer_liste.sort_custom(func(a, b): return a["tiefe"] < b["tiefe"] if absf(a["tiefe"] - b["tiefe"]) > 0.6 else a["d"] < b["d"])
 	var ausgabe: Array = []
 	for f in treffer_liste:
