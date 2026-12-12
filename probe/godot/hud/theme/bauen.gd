@@ -889,6 +889,46 @@ func _initialize() -> void:
 	t.set_font_size("font_size", "WkEingabe", 22)
 	t.set_color("font_color", "WkEingabe", Color("f3e6c8"))
 	t.set_color("font_placeholder_color", "WkEingabe", Color("8e8270"))
+	# ── Leisten (Rundknopf-Säulen, Kampfart-Band, Minikarte): bisher im Code gebaut, jetzt zentral ──
+	var ls_sp := StyleBoxFlat.new()            # Säule: index.html linear-gradient(rgba(48,38,26,.92), rgba(26,20,13,.92)), 2 px #8a6a32
+	ls_sp.bg_color = Color(0.145, 0.114, 0.078, 0.92)
+	ls_sp.border_color = Color("8a6a32")
+	ls_sp.set_border_width_all(2)
+	ls_sp.set_corner_radius_all(17)
+	ls_sp.shadow_color = Color(0, 0, 0, 0.35)
+	ls_sp.shadow_size = 8
+	ls_sp.shadow_offset = Vector2(0, 6)
+	t.set_type_variation("LeisteSaeule", "Panel")
+	t.set_stylebox("panel", "LeisteSaeule", ls_sp)
+	var ls_sr := StyleBoxFlat.new()            # Goldring um den Sprint-Knopf, solange der Held rennt
+	ls_sr.bg_color = Color(0, 0, 0, 0)
+	ls_sr.border_color = Color("ffd36a")
+	ls_sr.set_border_width_all(2)
+	ls_sr.set_corner_radius_all(30)
+	ls_sr.shadow_color = Color(1, 0.82, 0.4, 0.55)
+	ls_sr.shadow_size = 5
+	t.set_type_variation("SprintRing", "Panel")
+	t.set_stylebox("panel", "SprintRing", ls_sr)
+	for kaz in [["KampfartEinzel", "b08a3c", "f0d48a"], ["KampfartMehr", "d0603a", "ffb08a"], ["KampfartSicher", "5d8a4a", "bfe6b0"]]:   # #ez-kampfart: Rand/Text je Zone
+		var ls_kb := StyleBoxFlat.new()
+		ls_kb.bg_color = Color(0.075, 0.055, 0.035, 0.78)
+		ls_kb.border_color = Color(kaz[1])
+		ls_kb.set_border_width_all(2)
+		ls_kb.set_corner_radius_all(10)
+		t.set_type_variation(kaz[0], "Panel")
+		t.set_stylebox("panel", kaz[0], ls_kb)
+		t.set_color("font_color", kaz[0], Color(kaz[2]))
+	var ls_kk := StyleBoxFlat.new()            # kleine runde Knöpfe an der Minikarte
+	ls_kk.bg_color = Color("2a2016")
+	ls_kk.border_color = Color("b08a3c")
+	ls_kk.set_border_width_all(2)
+	ls_kk.set_corner_radius_all(12)
+	t.set_type_variation("KarteKnopf", "Button")
+	for z in ["normal", "hover", "pressed"]:
+		t.set_stylebox(z, "KarteKnopf", ls_kk)
+	t.set_font_size("font_size", "KarteKnopf", 16)
+	for z in ["font_color", "font_hover_color", "font_pressed_color"]:
+		t.set_color(z, "KarteKnopf", Color("f0d48a"))
 	# ── Eingabefeld ──
 	t.set_type_variation("Eingabe", "LineEdit")
 	var ef := box("eingabe_feld", 24, 24, 24, 24, false)

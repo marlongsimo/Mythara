@@ -14,21 +14,10 @@ func _hex(inset: float, spitze: float) -> PackedVector2Array:
 
 func _draw() -> void:
 	# 3D-Live-Spiel: dunkles, abgerundetes Band mit Goldrand; Text hellblau (Solo), hellrot (Multi)
-	var rand := Color("b08a3c")   # index.html #ez-kampfart: Goldrand, Text #f0d48a (mehr: #ffb08a/#d0603a, sicher: #bfe6b0/#5d8a4a)
-	var farbe := Color("f0d48a")
-	if art == "mehr":
-		rand = Color("d0603a")
-		farbe = Color("ffb08a")
-	elif art == "sicher":
-		rand = Color("5d8a4a")
-		farbe = Color("bfe6b0")
+	var typ := "KampfartMehr" if art == "mehr" else ("KampfartSicher" if art == "sicher" else "KampfartEinzel")
+	var farbe := get_theme_color("font_color", typ)
 	var r := Rect2(Vector2.ZERO, size)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.075, 0.055, 0.035, 0.78)
-	sb.border_color = rand
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(10)
-	draw_style_box(sb, r)
+	draw_style_box(get_theme_stylebox("panel", typ), r)
 	var text := Tx.t("Multi") if art == "mehr" else (Tx.t("Sicher") if art == "sicher" else Tx.t("Solo"))
 	var f: Font = Stil.schrift_titel()
 	var txt := text.to_upper()
