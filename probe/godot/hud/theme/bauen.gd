@@ -577,6 +577,117 @@ func _initialize() -> void:
 	t.set_font_size("font_size", "GrEingabe", 32)
 	t.set_color("font_color", "GrEingabe", Color("fff3d2"))
 	t.set_color("font_placeholder_color", "GrEingabe", Color(0.66, 0.6, 0.5, 0.8))
+	# ── Skillbuch („#ez-konto .tafel.fuehrer“, Zoom 0,7042: Schriften = CSS-px × 0,7042 × 3) ──
+	t.set_type_variation("FzRahmen", "Panel")
+	t.set_stylebox("panel", "FzRahmen", box("fz_rahmen", 110, 110, 110, 110, false))
+	t.set_type_variation("FzSbild", "Panel")
+	t.set_stylebox("panel", "FzSbild", box("fz_sbild", 30, 30, 30, 30, false))
+	t.set_type_variation("FzLv", "Panel")
+	t.set_stylebox("panel", "FzLv", box("fz_lv", 24, 24, 24, 24, false))
+	t.set_type_variation("FzLvZu", "Panel")
+	t.set_stylebox("panel", "FzLvZu", box("fz_lv_zu", 24, 24, 24, 24, false))
+	knopf(t, "FzReiter", box("fz_reiter", 30, 30, 30, 30, false), Vector4(0, 0, 0, 0))
+	knopf(t, "FzReiterAn", box("fz_reiter_an", 30, 30, 30, 30, false), Vector4(0, 0, 0, 0))
+	var bal := StyleBoxFlat.new()          # XP-Balken: Rinne
+	bal.bg_color = Color("1a140d")
+	bal.set_border_width_all(3)
+	bal.border_color = Color("5a4528")
+	bal.set_corner_radius_all(12)
+	t.set_type_variation("FzBalken", "Panel")
+	t.set_stylebox("panel", "FzBalken", bal)
+	var gv := Gradient.new()
+	gv.set_color(0, Color("c9962e"))
+	gv.set_color(1, Color("ffe08a"))
+	var gt := GradientTexture2D.new()
+	gt.gradient = gv
+	gt.fill_from = Vector2(0, 0)
+	gt.fill_to = Vector2(1, 0)
+	gt.width = 256
+	gt.height = 4
+	var fz_fb := StyleBoxTexture.new()
+	fz_fb.texture = gt
+	t.set_type_variation("FzFuell", "Panel")
+	t.set_stylebox("panel", "FzFuell", fz_fb)
+	var inter_f2: Font = load("res://hud/schrift/inter-latin-600-normal.woff2")
+	var inter_b: Font = inter_f2
+	var cinzel_weit := FontVariation.new()          # Skillname: Cinzel mit etwas Buchstabenabstand (letter-spacing im Original)
+	cinzel_weit.base_font = cinzel
+	cinzel_weit.spacing_glyph = 2
+	var streifen := StyleBoxFlat.new()              # Außenrahmen des Reiterstreifens (#4b4460)
+	streifen.bg_color = Color(0, 0, 0, 0)
+	streifen.set_border_width_all(3)
+	streifen.border_color = Color("4b4460")
+	streifen.set_corner_radius_all(23)
+	t.set_type_variation("FzReiterStreifen", "Panel")
+	t.set_stylebox("panel", "FzReiterStreifen", streifen)
+	for v in [["FzName", cinzel_weit, 34, "f6e2b0"], ["FzLevel", inter_n, 25, "cdb98a"], ["FzXp", inter_n, 24, "cdb98a"], ["FzReiterText", cinzel, 26, "b9a57c"], ["FzReiterTextAn", cinzel, 26, "ffe7b0"],
+			["FzLvText", inter_b, 27, "ffe7b0"], ["FzLvTextZu", inter_b, 27, "a8946a"], ["FzZName", cinzel, 29, "efe2c4"], ["FzZText", inter_n, 24, "a8966a"],
+			["FzH3", cinzel, 27, "e9cf8e"], ["FzP", inter_n, 29, "d9c9a2"], ["FzLeer", inter_n, 29, "d9c9a2"]]:
+		t.set_type_variation(v[0], "Label")
+		t.set_font("font", v[0], v[1])
+		t.set_font_size("font_size", v[0], v[2])
+		t.set_color("font_color", v[0], Color(v[3]))
+	# ── Fehler melden („.tafel.melden.fehlermelden“, Zoom 0,7042) ──
+	t.set_type_variation("FmRahmen", "Panel")
+	t.set_stylebox("panel", "FmRahmen", box("fm_rahmen", 110, 110, 110, 110, false))
+	t.set_type_variation("FmText", "Panel")
+	t.set_stylebox("panel", "FmText", box("fm_text", 24, 24, 24, 24, false))
+	knopf(t, "FmHaupt", box("fm_haupt", 30, 30, 30, 30, false), Vector4(0, 0, 0, 0))
+	knopf(t, "FmAbbr", box("fm_abbr", 30, 30, 30, 30, false), Vector4(0, 0, 0, 0))
+	for v in [["FmKlein", inter_n, 25, "a8966a"], ["FmLabel", inter_n, 30, "d9c9a3"], ["FmZaehler", inter_n, 25, "9c8a66"], ["FmStatus", inter_n, 30, "ffb4a0"],
+			["FmKnopfText", cinzel, 30, "ffe7b0"], ["FmAbbrText", cinzel, 30, "cdb98a"]]:
+		t.set_type_variation(v[0], "Label")
+		t.set_font("font", v[0], v[1])
+		t.set_font_size("font_size", v[0], v[2])
+		t.set_color("font_color", v[0], Color(v[3]))
+	t.set_type_variation("FmEingabe", "TextEdit")
+	var leer := StyleBoxEmpty.new()
+	for z in ["normal", "focus", "read_only"]:
+		t.set_stylebox(z, "FmEingabe", leer)
+	t.set_font("font", "FmEingabe", inter_n)
+	t.set_font_size("font_size", "FmEingabe", 30)
+	t.set_color("font_color", "FmEingabe", Color("f3e3b5"))
+	t.set_color("caret_color", "FmEingabe", Color("ffe7b0"))
+	t.set_color("font_placeholder_color", "FmEingabe", Color("7d7462"))
+	# ── Sammelbuch („#ez-sammelbuch“, Zoom 0,7042) ──
+	t.set_type_variation("SbRahmen", "Panel")
+	t.set_stylebox("panel", "SbRahmen", box("sb_rahmen", 80, 80, 80, 80, false))
+	t.set_type_variation("SbPanel", "Panel")
+	t.set_stylebox("panel", "SbPanel", box("sb_panel", 36, 36, 36, 36, false))
+	knopf(t, "SbReiter", box("sb_reiter", 30, 30, 30, 30, false), Vector4(0, 0, 0, 0))
+	knopf(t, "SbReiterAn", box("sb_reiter_an", 30, 30, 30, 30, false), Vector4(0, 0, 0, 0))
+	t.set_type_variation("SbSeiteAn", "Panel")
+	t.set_stylebox("panel", "SbSeiteAn", box("sb_seite_an", 18, 18, 18, 18, false))
+	knopf(t, "SbPlatz", box("sb_platz", 24, 24, 24, 24, false), Vector4(0, 0, 0, 0))
+	knopf(t, "SbPlatzHat", box("sb_platz_hat", 24, 24, 24, 24, false), Vector4(0, 0, 0, 0))
+	knopf(t, "SbPlatzAn", box("sb_platz_an", 30, 30, 30, 30, false), Vector4(0, 0, 0, 0))
+	knopf(t, "SbZu", box("sb_zu", 30, 30, 30, 30, false), Vector4(0, 0, 0, 0))
+	t.set_font("font", "SbZu", inter_f2)
+	t.set_font_size("font_size", "SbZu", 30)
+	t.set_color("font_color", "SbZu", Color("f0d48a"))
+	var hin := StyleBoxFlat.new()          # Hinweisband (rgba(201,154,60,.12), Rundung 6)
+	hin.bg_color = Color(201.0 / 255.0, 154.0 / 255.0, 60.0 / 255.0, 0.12)
+	hin.set_corner_radius_all(18)
+	t.set_type_variation("SbHinweisBox", "Panel")
+	t.set_stylebox("panel", "SbHinweisBox", hin)
+	var qh := StyleBoxFlat.new()           # erledigte Quest-Zeile (rgba(143,224,122,.06))
+	qh.bg_color = Color(143.0 / 255.0, 224.0 / 255.0, 122.0 / 255.0, 0.06)
+	qh.set_corner_radius_all(15)
+	t.set_type_variation("SbQuestHat", "Panel")
+	t.set_stylebox("panel", "SbQuestHat", qh)
+	for v in [["SbTitel", cinzel, 38, "ffe7b0"], ["SbGes", inter_n, 26, "b9a57c"], ["SbEm", inter_b, 26, "cdb98a"], ["SbEmTeil", inter_b, 26, "ffcf6a"], ["SbEmVoll", inter_b, 26, "8fe07a"],
+			["SbRText", cinzel, 26, "a8946a"], ["SbRTextAn", cinzel, 26, "ffe7b0"], ["SbRAnteil", inter_b, 23, "cdb98a"],
+			["SbSeite", inter_f2, 26, "d8c69a"], ["SbSeiteAn", inter_f2, 26, "fff3cf"], ["SbSeiteVoll", inter_f2, 26, "a8e090"], ["SbAnteil", inter_n, 23, "8a7a5a"],
+			["SbH3", cinzel, 32, "ffe7b0"], ["SbH3Anteil", inter_b, 25, "cdb98a"], ["SbWerte", inter_n, 25, "b9a57c"], ["SbWerteB", inter_f2, 25, "fff3cf"],
+			["SbPName", inter_n, 22, "7d7462"], ["SbPNameHat", inter_n, 22, "f3e3b5"], ["SbMenge", inter_b, 23, "ffe26a"],
+			["SbQ", inter_n, 27, "7d7462"], ["SbQHat", inter_n, 27, "f3e3b5"], ["SbQDatum", inter_n, 23, "b9a57c"], ["SbQHaken", inter_n, 27, "8fe07a"],
+			["SbInfo", inter_n, 26, "e8d6a8"], ["SbInfoLeise", inter_n, 26, "8a7a5a"], ["SbHinweis", inter_n, 25, "e8d6a8"]]:
+		t.set_type_variation(v[0], "Label")
+		t.set_font("font", v[0], v[1])
+		t.set_font_size("font_size", v[0], v[2])
+		t.set_color("font_color", v[0], Color(v[3]))
+	t.set_color("font_shadow_color", "SbMenge", Color(0, 0, 0, 0.8))
+	t.set_constant("shadow_offset_y", "SbMenge", 3)
 	# ── Eingabefeld ──
 	t.set_type_variation("Eingabe", "LineEdit")
 	var ef := box("eingabe_feld", 24, 24, 24, 24, false)
