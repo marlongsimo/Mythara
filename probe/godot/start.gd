@@ -9,6 +9,7 @@ func _ready() -> void:
 		_spiel()
 		return
 	Spielzustand.verbindung_geaendert.connect(_wechsel)
+	_vorspann_hinten_starten()
 	if Spielzustand.verbindung == "angemeldet":
 		_zeigen("res://hud/willkommen.tscn")   # zurück aus dem Spiel (Verbindung endgültig getrennt): Willkommen mit „Ins Spiel“
 	else:
@@ -35,9 +36,28 @@ func _wechsel(v: String) -> void:
 		"angemeldet":
 			_zeigen("res://hud/willkommen.tscn")
 		"im_spiel":
+			_vorspann_hinten_beenden()
 			_spiel()
 		"getrennt":
 			_zeigen("res://hud/anmeldung.tscn")
 
 func _spiel() -> void:
 	get_tree().change_scene_to_file("res://main.tscn")
+
+## 3D-Vorspann hinter Anmeldung und Willkommen: main.tscn schon beim Start im Hintergrund laden (Engine-Meta „vorspann_hinten“, hud/rtafel.gd zeichnet dann keinen
+## eigenen Hintergrund). Bei „Ins Spiel“ wird der Hintergrund verworfen und die Welt wie bisher mit Verbindung neu geladen.
+var _hinten: Node
+func _vorspann_hinten_starten() -> void:
+	if Engine.has_meta("darsteller") or not ResourceLoader.exists("res://hud/rtafel.gd"):
+		return
+	Engine.set_meta("vorspann_hinten", true)
+	_hinten = load("res://main.tscn").instantiate()
+	add_child(_hinten)
+	move_child(_hinten, 0)
+
+func _vorspann_hinten_beenden() -> void:
+	if Engine.has_meta("vorspann_hinten"):
+		Engine.remove_meta("vorspann_hinten")
+	if _hinten != null:
+		_hinten.queue_free()
+		_hinten = null
