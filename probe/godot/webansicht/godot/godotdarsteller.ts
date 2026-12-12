@@ -39,8 +39,8 @@ export class GodotDarsteller implements Darsteller {
   constructor() {
     (window as unknown as { __darsteller: unknown }).__darsteller = {
       bild: (d: { g: number; n: number; a: number; kam: number[]; w?: number; h?: number }) => this.bildVonGodot(d),
-      tipp: (t: Treffer) => { this.treffer = t; if (t.boden && this.beimKlick) this.beimKlick(t.boden.x, t.boden.z); },
-      lang: (t: Treffer) => { this.treffer = t; if (this.beimLang) this.beimLang(t.px, t.py); },
+      tipp: (t: Treffer) => { this.treffer = t; this.klickDaneben(t.px, t.py); if (t.boden && this.beimKlick) this.beimKlick(t.boden.x, t.boden.z); },
+      lang: (t: Treffer) => { this.treffer = t; this.klickDaneben(t.px, t.py); if (this.beimLang) this.beimLang(t.px, t.py); },
       fertig: (d: { id: string; dauer: Record<string, number> }) => { this.clipMs.set(d.id, d.dauer); const f = this.figuren.get(d.id); if (f) f.geladen = true; },
       stelle_bereit: (d: { id: string; versatz: number }) => { this.versatz.set(d.id, d.versatz); },
       geladen: () => { this.ladeschirm = false; },
@@ -48,6 +48,12 @@ export class GodotDarsteller implements Darsteller {
     const takt = () => { this.senden(); requestAnimationFrame(takt); };
     requestAnimationFrame(takt);
   }
+
+  /** Ein Tipp/langes Drücken von Godot ist für die Seite ein Klick auf die Welt: Alles, was „Klick daneben schließt“ (Aktionsmenü, Mengenfenster, Tooltips …),
+   *  hört auf pointerdown im Fenster (Capture). Wie im Web zuerst schließen, dann erst handeln. Ziel ist body, nicht die Welt-Fläche: deren eigene
+   *  Eingabe (Stick, Laufen) läuft über beimTipp/beimLang und darf nicht doppelt ausgelöst werden. */
+  private klickDaneben(px: number, py: number): void {
+    try { document.body.dispatchEvent(new PointerEvent("pointerdown", { clientX: px, clientY: py, bubbles: true, composed: true, pointerType: "touch", isPrimary: true, button: 0 })); } catch { /* ohne PointerEvent egal */ } }
 
   /* ── intern ── */
   befehl(b: Befehl): void { this.puffer.push(b); }
