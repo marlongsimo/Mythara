@@ -1,0 +1,23 @@
+extends SceneTree
+## Prüfung F9: Werkzeugkennung des Servers -> Datei unter modelle/utensilien (Namen wie im Web: holz3d.ts BEIL_MODELL, berg3d.ts HACKEN_MODELL).
+## Aufruf: godot --headless --path . -s pruefe_werkzeug.gd [Ordner mit den utensilien-glb]   (Exit-Code 1 bei Fehlern)
+const Fig := preload("res://figuren/figuren.gd")
+func _initialize() -> void:
+	var soll := {
+		["holz", "holzbeil_training"]: "holzbeil.training.glb", ["holz", "holzbeil_einfach"]: "holzbeil.gewoehnlich.glb", ["holz", "holzbeil_selten"]: "holzbeil.glb",
+		["holz", "holzbeil_episch"]: "holzbeil.episch.glb", ["holz", "holzbeil_legendaer"]: "holzbeil.legendaer.glb", ["holz", "holzbeil_mythisch"]: "holzbeil.mythisch.glb",
+		["holz", ""]: "holzbeil.training.glb", ["berg", ""]: "spitzhacke.training.glb", ["berg", "spitzhacke_selten"]: "spitzhacke.glb", ["berg", "spitzhacke_mythisch"]: "spitzhacke.mythisch.glb",
+		["fisch", "angelrute"]: "angelrute.glb", ["kraut", ""]: "", ["pflanze", ""]: "", ["wurm", ""]: "", ["licht", ""]: ""}
+	var fehler := 0
+	var ordner := OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() > 0 else "res://modelle/utensilien"
+	for k in soll:
+		var d: String = Fig.werkzeug_datei(k[0], k[1])
+		var ok := d == String(soll[k])
+		if ok and d != "" and DirAccess.dir_exists_absolute(ordner) and not FileAccess.file_exists(ordner + "/" + d):
+			ok = false
+			print("FEHLT Datei ", d)
+		if not ok:
+			fehler += 1
+			print("WERKZEUG FEHLER ", k, " ist '", d, "' soll '", soll[k], "'")
+	print("WERKZEUG geprüft: ", soll.size(), " Fälle, Fehler: ", fehler)
+	quit(1 if fehler > 0 else 0)
