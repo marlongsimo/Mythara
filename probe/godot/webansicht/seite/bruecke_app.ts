@@ -33,6 +33,10 @@ addEventListener("error", (e) => { const t = e.target as HTMLElement | null;
     fehlerZeigen(`Script error (anonymisiert) · fremde Skripte: ${fremd.length ? fremd.join(", ") : "keine"} · ohne crossorigin: ${ohneCors}/${document.scripts.length} · Seite ${location.pathname.split("/").pop()} · ${e.error ? String(e.error.stack || e.error).slice(0, 160) : "kein Fehlerobjekt"}`); }
   else fehlerZeigen(`${e.message || "Fehler"} (${e.filename ? String(e.filename).replace(location.origin, "") : "?"}:${e.lineno}:${e.colno})${e.error && e.error.stack ? " " + String(e.error.stack).split("\n").slice(0, 2).join(" | ").slice(0, 200) : ""}`); }, true);
 addEventListener("unhandledrejection", (e) => fehlerZeigen("Zusage abgelehnt: " + String((e.reason && (e.reason.stack || e.reason.message)) || e.reason)));
+/* Diagnose Tipp-Fehlgriff: console.warn("Tipp-Fehlgriff: …") erscheint im roten Feld; Godots console.info-Zeilen („Godot tipp/lang: …“) merkt sich die Seite für diese Meldung */
+{ const cw = console.warn.bind(console), ci = console.info.bind(console);
+  console.warn = (...a: unknown[]) => { try { const m = a.map((x) => (typeof x === "string" ? x : JSON.stringify(x))).join(" "); if (m.startsWith("Tipp-Fehlgriff")) fehlerZeigen(m); } catch { /* egal */ } cw(...a); };
+  console.info = (...a: unknown[]) => { try { const m = typeof a[0] === "string" ? a[0] : ""; if (m.startsWith("Godot tipp") || m.startsWith("Godot lang")) (window as unknown as { __rmGodotZeile?: string }).__rmGodotZeile = m; } catch { /* egal */ } ci(...a); }; }
 { const ce = console.error.bind(console); console.error = (...a: unknown[]) => { try { fehlerZeigen("console.error: " + a.map((x) => (x instanceof Error ? x.message : typeof x === "string" ? x : JSON.stringify(x))).join(" ")); } catch { /* egal */ } ce(...a); }; }
 /* ───────── Fensterkontrolle (Rückmeldung 12.12.: Rucksack in der App scrollbar/abgeschnitten, im Web nicht) ─────────
    Seitenfenster (.seitentab: Rucksack, Ausrüstung, Skills …) dürfen nichts abschneiden und nicht scrollen (KANON). Ragt etwas unten heraus oder
