@@ -500,6 +500,9 @@ func _fa(m: Dictionary) -> void:
 		return   # kein passender Clip: später
 	var name := String(m.get("name", BEWEGUNG.get(was, "")))
 	var dauer := int(float(m.get("ms", 700.0)))
+	# Hacken/Bergbau/Angeln/Werken erst am Standplatz und im Takt der Server-Hiebe: nicht beim Losgehen oder Anlaufen
+	if (was == "beil" or was == "werken" or was == "angeln") and ((f["ziel"] as Vector2) - Vector2((f["fg"]["wurzel"] as Node3D).position.x, (f["fg"]["wurzel"] as Node3D).position.z)).length() > 0.35:
+		return
 	if (was == "beil" or was == "werken" or was == "angeln") and String(m.get("url", "")) != "":
 		_werkzeug_an(f, String(m["url"]))
 	match was:
@@ -971,7 +974,9 @@ func _process(dt: float) -> void:
 			haupt._anim(fg, "tod")
 		else:
 			var lauf := bewegt or jetzt < int(f.get("lauf_bis", 0)) or z == "laufen" or z == "rennen"
-			haupt._anim(fg, haupt.figuren_verwalter._ueber(fg, _grundanim(f, lauf, z == "rennen", z)))
+			var grund := _grundanim(f, lauf, z == "rennen", z)
+			# Solange die Seite die Figur bewegt, läuft die Geh-/Lauf-Animation durchgehend (keine Einmal-Bewegung darüber, sonst Gleiten)
+			haupt._anim(fg, grund if (bewegt or jetzt < int(f.get("lauf_bis", 0))) else haupt.figuren_verwalter._ueber(fg, grund))
 	if not _lauflog.is_empty() or figuren.has("ich") and _lauflog_an:
 		_lauflog.append([Time.get_ticks_msec(), (figuren["ich"]["fg"]["wurzel"] as Node3D).position.x])
 	_bild_zaehler += 1
@@ -1334,3 +1339,63 @@ func werktest() -> void:
 	nimm([{"t": "fa", "id": "ich", "was": "werken", "wahl": ["werk_hammer"], "url": "img/objekte3d/skilling/utensilien/hammer.glb", "links": ""}])
 	print("WERK Werken: Clip ", f["fg"].get("ueber", ""), ", Werkzeug ", f.has("werkzeug"))
 	nimm([{"t": "fa", "id": "ich", "was": "beil", "url": "img/objekte3d/skilling/utensilien/holzbeil.glb", "clip": ""}])
+
+## Test der Fehlerliste (Argument `dfix`): Gleiten (Schleifen aller Geh-/Lauf-Clips je Waffenklasse und Vorrang beim Gehen), Hieb nur am Standplatz, Stumpfgröße
+func fixtest() -> void:
+	while haupt.kamera == null or not haupt.bereit:
+		await get_tree().process_frame
+	var x0 := 6400.0 + 48.0
+	var y0 := 6400.0 + 39.0
+	nimm([{"t": "fig", "id": "ich", "a": {"art": "held", "ich": true, "aussehen": {"g": "mann"}, "waffe": "schwert", "teile": ["waffe.eidschwert.mythisch"]}, "h": 1.8},
+		{"t": "fs", "id": "ich", "x": x0, "y": y0}])
+	await get_tree().create_timer(0.5).timeout
+	var f: Dictionary = figuren["ich"]
+	var fg: Dictionary = f["fg"]
+	var ap: AnimationPlayer = fg["ap"]
+	# 1) jede Geh-/Lauf-/Ruhe-Variante, die ein Held je spielen kann, muss in einer Schleife laufen
+	var offen: Array = []
+	for kl in ["", "_2h", "_bogen", "_buch"]:
+		for b in ["gehen", "laufen", "ruhe"]:
+			if _ap_hat(fg, b + kl):
+				haupt._anim(fg, "")
+				fg["anim"] = ""
+				haupt._anim(fg, b + kl)
+				if ap.get_animation(b + kl).loop_mode == Animation.LOOP_NONE:
+					offen.append(b + kl)
+	print("FIX Gleiten: Clips ohne Schleife nach _anim: ", offen if not offen.is_empty() else "keine (ok)")
+	# 2) Während der Bewegung gewinnt die Geh-Animation, auch wenn eine Einmal-Bewegung überlagert ist
+	f["ueber"] = "angriff"
+	fg["ueber"] = "angriff"
+	fg["ueber_bis"] = Time.get_ticks_msec() + 5000
+	nimm([{"t": "fs", "id": "ich", "x": x0 + 14.0, "y": y0}])
+	await get_tree().create_timer(0.4).timeout
+	print("FIX Gleiten: während Gehen läuft Clip „", fg["anim"], "“ (muss gehen/laufen sein, nicht angriff)")
+	# 3) Hieb nur am Standplatz: unterwegs wird beil ignoriert
+	fg["ueber_bis"] = 0
+	fg.erase("ueber")
+	nimm([{"t": "fa", "id": "ich", "was": "beil", "clip": "hieb1h", "url": "img/objekte3d/skilling/utensilien/holzbeil.glb"}])
+	print("FIX Hieb: beil unterwegs → Werkzeug in der Hand: ", f.has("werkzeug"), " (muss false sein)")
+	f["ziel"] = Vector2((fg["wurzel"] as Node3D).position.x, (fg["wurzel"] as Node3D).position.z)
+	nimm([{"t": "fa", "id": "ich", "was": "beil", "clip": "hieb1h", "url": "img/objekte3d/skilling/utensilien/holzbeil.glb"}])
+	print("FIX Hieb: beil am Standplatz → Werkzeug in der Hand: ", f.has("werkzeug"), " (muss true sein)")
+	# 4) Stumpf nicht größer als der Baum
+	nimm([{"t": "st", "id": "baum1", "m": "holz:eiche", "x": x0 + 3.0, "y": y0 + 4.0}])
+	await get_tree().create_timer(0.3).timeout
+	var n: Node3D = stellen.get("baum1")
+	if n != null and n.has_meta("leer"):
+		var hn := _hoehe_von(n.get_meta("normal") as Node3D)
+		var hl := _hoehe_von(n.get_meta("leer") as Node3D)
+		print("FIX Stumpf: Baum ", snappedf(hn, 0.01), " m, Stumpf ", snappedf(hl, 0.01), " m (Stumpf muss deutlich niedriger sein)")
+	else:
+		print("FIX Stumpf: Stelle ohne Leer-Modell (", n != null, ")")
+
+func _hoehe_von(w: Node3D) -> float:
+	var hoch := 0.0
+	var stapel: Array = [w]
+	while not stapel.is_empty():
+		var c: Node = stapel.pop_back()
+		if c is MeshInstance3D:
+			var bb: AABB = (c as MeshInstance3D).global_transform * (c as MeshInstance3D).get_aabb()
+			hoch = maxf(hoch, bb.end.y - bb.position.y)
+		stapel.append_array(c.get_children())
+	return hoch

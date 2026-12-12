@@ -258,10 +258,10 @@ func _bauen(o: Array) -> Node3D:
 			var leer: Node3D = (modelle[li] as PackedScene).instantiate()
 			w.add_child(leer)
 			var al := _aabb(leer)
-			var il: float = al.size.y if art in ["holz", "kraut", "pflanze"] else maxf(al.size.x, maxf(al.size.y, al.size.z))
-			if il > 0.001 and soll > 0.0:
-				leer.scale = Vector3.ONE * (soll / il)
-				leer.position.y = -al.position.y * leer.scale.y
+			# Wie im Web (sammeln3d.ts): Leer-Modell (Stumpf, leere Ader) bekommt den MASSSTAB DES VOLLEN Modells – nicht die Sollgröße des Baums
+			# (sonst war der Stumpf so hoch wie der Baum).
+			leer.scale = inst.scale
+			leer.position.y = -al.position.y * leer.scale.y
 			_matt(leer)
 			leer.visible = false
 			w.set_meta("leer", leer)

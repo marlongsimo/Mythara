@@ -1,3 +1,5 @@
+> **Abgelöst am 12.12.2026** durch `fabrik/npc_baukasten_v4/` (Heldenkörper v4 und Heldenskelett). Diese Liste und die Rezept-Dateien hier bleiben als Vorlage der Rezepte (die Rezepte liegen jetzt zusammengeführt in `fabrik/assets/npc.baukasten.v4/rezepte.json`).
+
 # NPC-Modelle im Spiel (Stand 7.12.): Dreiecke und Verwendung
 
 Quelle: img/figuren-echt3d/npc*.glb (volle Fassung), Verwendung = Fundstellen in realtime/shared und client (Zahl, Dateien, Beispiele). Spalte „neu“ = schon auf dem neuen Baukasten.

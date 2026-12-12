@@ -426,6 +426,8 @@ func _ready() -> void:
 		bruecke.starten(self, darsteller_obj)
 		if "dtest" in OS.get_cmdline_user_args():
 			darsteller_obj.selbsttest()
+		if "dfix" in OS.get_cmdline_user_args():
+			darsteller_obj.fixtest()
 		if "dwerk" in OS.get_cmdline_user_args():
 			darsteller_obj.werktest()
 		if "dlauf" in OS.get_cmdline_user_args():
@@ -832,8 +834,12 @@ func _anim(fg: Dictionary, name: String) -> void:
 	fg["anim"] = name
 	var ap: AnimationPlayer = fg["ap"]
 	if ap.has_animation(name):
-		if name.begins_with("hieb") or name.begins_with("angeln") or name.begins_with("werk_"):
-			ap.get_animation(name).loop_mode = Animation.LOOP_LINEAR   # Arbeitshaltungen laufen weiter
+		# Schleifen: Arbeitshaltungen UND alle Geh-/Lauf-/Ruhe-Varianten (gehen_2h, laufen_bogen …). Nur ruhe/lauf der Figur waren geschleift:
+		# mit Zweihandwaffe oder beim Rennen lief der Clip einmal durch und die Figur glitt ohne Animation weiter.
+		for pre in ["hieb", "angeln", "werk_", "gehen", "laufen", "ruhe", "schild_laufen", "block"]:
+			if name.begins_with(pre):
+				ap.get_animation(name).loop_mode = Animation.LOOP_LINEAR
+				break
 		ap.play(name, 0.15)
 
 func _held_bauen() -> void:
