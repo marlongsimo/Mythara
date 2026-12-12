@@ -191,6 +191,9 @@ func _verbinden() -> void:
 	_ws.inbound_buffer_size = 1 << 20
 	_ws.max_queued_packets = 4096
 	var url := server_url + ("&" if "?" in server_url else "?") + "welt=1&ort=" + _region.uri_encode()
+	# Weltwahl aus dem Willkommen-Fenster (Netz.get_meta("welt_id"): "beta" oder "admin"); wie der Web-Client nur bei "admin" mit &weltid=admin, sonst wie bisher
+	if str(get_meta("welt_id", "beta")) == "admin":
+		url += "&weltid=admin"
 	if _ws.connect_to_url(url) != OK:
 		_ws = null
 		Spielzustand.melden("Keine Verbindung zum Server. | No connection to the server.", "fehler"); return
