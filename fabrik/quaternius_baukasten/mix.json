@@ -1,0 +1,14 @@
+{"version":2,"hinweis":"Mix & Match: oben (Rumpf, Arme, Zubehör) und unten (Beine, Füße) je aus einem Outfit mit Farbvariante 1-3, Kopfteil optional.","npcs":[
+ {"id":"mix1","geschlecht":"m","haut":{"basis":"Light"},"haar":{"stile":["SimpleParted"],"farbe":[0.3,0.2,0.12]},"oben":["Knight",1],"unten":["Peasant",1],"kopf":["Knight",1],"ziel":5000},
+ {"id":"mix2","geschlecht":"m","haut":{"basis":"Dark"},"haar":{"stile":["Buzzed"],"farbe":[0.1,0.07,0.05]},"oben":["Wizard",2],"unten":["Ranger",1],"kopf":["Ranger",3],"ziel":5000},
+ {"id":"mix3","geschlecht":"m","haut":{"basis":"Light"},"haar":{"stile":["SlickBack","Beard"],"farbe":[0.5,0.5,0.48]},"oben":["Noble",3],"unten":["Knight",1],"kopf":["Noble",3],"ziel":5000},
+ {"id":"mix4","geschlecht":"m","haut":{"basis":"Light"},"haar":{"stile":["Dreads"],"farbe":[0.25,0.15,0.08]},"oben":["Ranger",2],"unten":["Wizard",3],"kopf":null,"ziel":5000},
+ {"id":"mix5","geschlecht":"m","haut":{"basis":"Dark"},"haar":{"stile":["Mohawk"],"farbe":[0.6,0.1,0.05]},"oben":["Peasant",3],"unten":["Noble",2],"kopf":["KnightCloth",2],"ziel":5000},
+ {"id":"mix6","geschlecht":"m","haut":{"basis":"Light"},"haar":{"stile":["Ponytail","Moustache"],"farbe":[0.7,0.5,0.2]},"oben":["KnightCloth",3],"unten":["Wizard",1],"kopf":null,"ziel":5000},
+ {"id":"mix7","geschlecht":"w","haut":{"basis":"Light"},"haar":{"stile":["Long"],"farbe":[0.75,0.55,0.25]},"oben":["Knight",2],"unten":["Noble",3],"kopf":null,"ziel":5000},
+ {"id":"mix8","geschlecht":"w","haut":{"basis":"Dark"},"haar":{"stile":["Buns"],"farbe":[0.1,0.07,0.05]},"oben":["Ranger",1],"unten":["Peasant",2],"kopf":["Ranger",1],"ziel":5000},
+ {"id":"mix9","geschlecht":"w","haut":{"basis":"Light"},"haar":{"stile":["Bob"],"farbe":[0.45,0.2,0.1]},"oben":["Wizard",3],"unten":["Knight",2],"kopf":["Noble",1],"ziel":5000},
+ {"id":"mix10","geschlecht":"w","haut":{"basis":"Light"},"haar":{"stile":["Ponytail_2"],"farbe":[0.3,0.22,0.16]},"oben":["Noble",1],"unten":["Ranger",2],"kopf":null,"ziel":5000},
+ {"id":"mix11","geschlecht":"w","haut":{"basis":"Dark"},"haar":{"stile":["LongDreads"],"farbe":[0.12,0.09,0.07]},"oben":["Peasant",1],"unten":["Wizard",2],"kopf":null,"ziel":5000},
+ {"id":"mix12","geschlecht":"w","haut":{"basis":"Light"},"haar":{"stile":["BuzzedFemale"],"farbe":[0.5,0.3,0.1]},"oben":["KnightCloth",1],"unten":["Peasant",3],"kopf":["KnightCloth",1],"ziel":5000}
+]}

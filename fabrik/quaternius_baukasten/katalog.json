@@ -1,0 +1,1736 @@
+{
+ "version": 1,
+ "stand": "12.12.2026",
+ "quelle": "Quaternius Universal Base Characters Source + Modular Character Outfits Fantasy Source (CC0)",
+ "bereiche": [
+  "kopf",
+  "hals",
+  "rumpf",
+  "becken",
+  "oberarm",
+  "unterarm",
+  "hand",
+  "oberschenkel",
+  "unterschenkel",
+  "fuss"
+ ],
+ "schwellen_verdeckt": {
+  "default": 0.45,
+  "hals": 0.9
+ },
+ "size": 1.0,
+ "exklusiv_je_platz": [
+  "kopf",
+  "oberkoerper",
+  "arme",
+  "beine",
+  "fuesse"
+ ],
+ "varianten": [
+  1,
+  2,
+  3
+ ],
+ "teile": {
+  "Male_Knight_Acc_Pauldron_Round": {
+   "slot": "zubehoer",
+   "outfit": "Knight",
+   "quelle": "Male_Knight",
+   "dreiecke": 2976,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.21,
+    "hals": 0.0,
+    "oberarm": 0.38,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [],
+   "verdeckt_manuell": []
+  },
+  "Male_Knight_Acc_Pauldron_Spike": {
+   "slot": "zubehoer",
+   "outfit": "Knight",
+   "quelle": "Male_Knight",
+   "dreiecke": 628,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.19,
+    "hals": 0.03,
+    "oberarm": 0.24,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [],
+   "verdeckt_manuell": []
+  },
+  "Male_Knight_Acc_Scarf": {
+   "slot": "zubehoer",
+   "outfit": "Knight",
+   "quelle": "Male_Knight",
+   "dreiecke": 471,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.0,
+    "kopf": 0.1,
+    "rumpf": 0.13,
+    "hals": 0.9,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "hals"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Knight_Arms": {
+   "slot": "arme",
+   "outfit": "Knight",
+   "quelle": "Male_Knight",
+   "dreiecke": 6300,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.12,
+    "hals": 0.0,
+    "oberarm": 0.49,
+    "unterarm": 0.89,
+    "hand": 0.75
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "hand",
+    "oberarm",
+    "unterarm"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Knight_Body_Armor": {
+   "slot": "oberkoerper",
+   "outfit": "Knight",
+   "quelle": "Male_Knight",
+   "dreiecke": 5618,
+   "deckung": {
+    "becken": 0.44,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.0,
+    "kopf": 0.11,
+    "rumpf": 0.95,
+    "hals": 1.0,
+    "oberarm": 0.11,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "hals",
+    "rumpf"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Knight_Feet_Armor": {
+   "slot": "fuesse",
+   "outfit": "Knight",
+   "quelle": "Male_Knight",
+   "dreiecke": 1984,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.94,
+    "oberschenkel": 0.04,
+    "unterschenkel": 0.94,
+    "kopf": 0.0,
+    "rumpf": 0.0,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "fuss",
+    "unterschenkel"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Knight_Head_Armet": {
+   "slot": "kopf",
+   "outfit": "Knight",
+   "quelle": "Male_Knight",
+   "dreiecke": 1698,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.0,
+    "kopf": 0.99,
+    "rumpf": 0.11,
+    "hals": 0.98,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "hals",
+    "kopf"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Knight_Legs_Armor": {
+   "slot": "beine",
+   "outfit": "Knight",
+   "quelle": "Male_Knight",
+   "dreiecke": 2996,
+   "deckung": {
+    "becken": 0.78,
+    "fuss": 0.0,
+    "oberschenkel": 0.68,
+    "unterschenkel": 0.57,
+    "kopf": 0.0,
+    "rumpf": 0.03,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "becken",
+    "oberschenkel",
+    "unterschenkel"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Knight_Body_Cloth": {
+   "slot": "oberkoerper",
+   "outfit": "Knight",
+   "quelle": "Male_Knight_Cloth",
+   "dreiecke": 2860,
+   "deckung": {
+    "becken": 0.48,
+    "fuss": 0.0,
+    "oberschenkel": 0.02,
+    "unterschenkel": 0.0,
+    "kopf": 0.1,
+    "rumpf": 0.97,
+    "hals": 1.0,
+    "oberarm": 0.1,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "becken",
+    "hals",
+    "rumpf"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Knight_Head_Horns": {
+   "slot": "kopf",
+   "outfit": "Knight",
+   "quelle": "Male_Knight_Cloth",
+   "dreiecke": 1830,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.0,
+    "kopf": 0.96,
+    "rumpf": 0.11,
+    "hals": 1.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "hals",
+    "kopf"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Noble_Acc_Gorget": {
+   "slot": "zubehoer",
+   "outfit": "Noble",
+   "quelle": "Male_Noble",
+   "dreiecke": 888,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.0,
+    "kopf": 0.09,
+    "rumpf": 0.36,
+    "hals": 1.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "hals"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Noble_Acc_Pauldron": {
+   "slot": "zubehoer",
+   "outfit": "Noble",
+   "quelle": "Male_Noble",
+   "dreiecke": 596,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.08,
+    "hals": 0.04,
+    "oberarm": 0.15,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [],
+   "verdeckt_manuell": []
+  },
+  "Male_Noble_Acc_Pauldron_Lion": {
+   "slot": "zubehoer",
+   "outfit": "Noble",
+   "quelle": "Male_Noble",
+   "dreiecke": 928,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.05,
+    "hals": 0.0,
+    "oberarm": 0.08,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [],
+   "verdeckt_manuell": []
+  },
+  "Male_Noble_Arms": {
+   "slot": "arme",
+   "outfit": "Noble",
+   "quelle": "Male_Noble",
+   "dreiecke": 4520,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.14,
+    "hals": 0.0,
+    "oberarm": 0.48,
+    "unterarm": 0.7,
+    "hand": 0.65
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "hand",
+    "oberarm",
+    "unterarm"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Noble_Arms_Guards": {
+   "slot": "arme_zusatz",
+   "outfit": "Noble",
+   "quelle": "Male_Noble",
+   "dreiecke": 676,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.0,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.52
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "hand"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Noble_Body": {
+   "slot": "oberkoerper",
+   "outfit": "Noble",
+   "quelle": "Male_Noble",
+   "dreiecke": 6340,
+   "deckung": {
+    "becken": 0.4,
+    "fuss": 0.0,
+    "oberschenkel": 0.06,
+    "unterschenkel": 0.0,
+    "kopf": 0.03,
+    "rumpf": 0.96,
+    "hals": 1.0,
+    "oberarm": 0.32,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "hals",
+    "rumpf"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Noble_Feet": {
+   "slot": "fuesse",
+   "outfit": "Noble",
+   "quelle": "Male_Noble",
+   "dreiecke": 3758,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.81,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.78,
+    "kopf": 0.0,
+    "rumpf": 0.0,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "fuss",
+    "unterschenkel"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Noble_Head_Crown": {
+   "slot": "kopf",
+   "outfit": "Noble",
+   "quelle": "Male_Noble",
+   "dreiecke": 3968,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.0,
+    "kopf": 0.13,
+    "rumpf": 0.0,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [],
+   "verdeckt_manuell": []
+  },
+  "Male_Noble_Legs": {
+   "slot": "beine",
+   "outfit": "Noble",
+   "quelle": "Male_Noble",
+   "dreiecke": 1528,
+   "deckung": {
+    "becken": 0.82,
+    "fuss": 0.0,
+    "oberschenkel": 0.62,
+    "unterschenkel": 0.61,
+    "kopf": 0.0,
+    "rumpf": 0.07,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "becken",
+    "oberschenkel",
+    "unterschenkel"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Peasant_Arms": {
+   "slot": "arme",
+   "outfit": "Peasant",
+   "quelle": "Male_Peasant",
+   "dreiecke": 1476,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.12,
+    "hals": 0.0,
+    "oberarm": 0.49,
+    "unterarm": 0.32,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "oberarm"
+   ],
+   "verdeckt_manuell": [
+    "oberarm"
+   ],
+   "behalten": [
+    "unterarm",
+    "hand"
+   ],
+   "fix": "stulpe_3cm",
+   "hinweis": "Stulpe am Ellbogen 3 cm geweitet; Unterarme und Hände bleiben (Leitstelle 12.12.)"
+  },
+  "Male_Peasant_Body": {
+   "slot": "oberkoerper",
+   "outfit": "Peasant",
+   "quelle": "Male_Peasant",
+   "dreiecke": 3292,
+   "deckung": {
+    "becken": 0.4,
+    "fuss": 0.0,
+    "oberschenkel": 0.08,
+    "unterschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.98,
+    "hals": 0.57,
+    "oberarm": 0.55,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "oberarm",
+    "rumpf"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Peasant_Feet": {
+   "slot": "fuesse",
+   "outfit": "Peasant",
+   "quelle": "Male_Peasant",
+   "dreiecke": 2588,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.82,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.73,
+    "kopf": 0.0,
+    "rumpf": 0.0,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "fuss",
+    "unterschenkel"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Peasant_Legs": {
+   "slot": "beine",
+   "outfit": "Peasant",
+   "quelle": "Male_Peasant",
+   "dreiecke": 1164,
+   "deckung": {
+    "becken": 0.7,
+    "fuss": 0.0,
+    "oberschenkel": 0.5,
+    "unterschenkel": 0.33,
+    "kopf": 0.0,
+    "rumpf": 0.03,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "becken",
+    "oberschenkel"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Ranger_Acc_Pauldron": {
+   "slot": "zubehoer",
+   "outfit": "Ranger",
+   "quelle": "Male_Ranger",
+   "dreiecke": 1376,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.09,
+    "hals": 0.0,
+    "oberarm": 0.19,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [],
+   "verdeckt_manuell": []
+  },
+  "Male_Ranger_Arms": {
+   "slot": "arme",
+   "outfit": "Ranger",
+   "quelle": "Male_Ranger",
+   "dreiecke": 2416,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.13,
+    "hals": 0.0,
+    "oberarm": 0.57,
+    "unterarm": 0.55,
+    "hand": 0.59
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "hand",
+    "oberarm",
+    "unterarm"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Ranger_Arms_Bracer": {
+   "slot": "arme_zusatz",
+   "outfit": "Ranger",
+   "quelle": "Male_Ranger",
+   "dreiecke": 6616,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.0,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.72,
+    "hand": 0.44
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "unterarm"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Ranger_Body": {
+   "slot": "oberkoerper",
+   "outfit": "Ranger",
+   "quelle": "Male_Ranger",
+   "dreiecke": 2998,
+   "deckung": {
+    "becken": 0.39,
+    "fuss": 0.0,
+    "oberschenkel": 0.08,
+    "unterschenkel": 0.0,
+    "kopf": 0.05,
+    "rumpf": 0.96,
+    "hals": 1.0,
+    "oberarm": 0.23,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "hals",
+    "rumpf"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Ranger_Body_Belts": {
+   "slot": "oberkoerper_zusatz",
+   "outfit": "Ranger",
+   "quelle": "Male_Ranger",
+   "dreiecke": 1028,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.24,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [],
+   "verdeckt_manuell": []
+  },
+  "Male_Ranger_Feet_Boots": {
+   "slot": "fuesse",
+   "outfit": "Ranger",
+   "quelle": "Male_Ranger",
+   "dreiecke": 7056,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.87,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.81,
+    "kopf": 0.0,
+    "rumpf": 0.0,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "fuss",
+    "unterschenkel"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Ranger_Feet_KneePads": {
+   "slot": "fuesse_zusatz",
+   "outfit": "Ranger",
+   "quelle": "Male_Ranger",
+   "dreiecke": 968,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.04,
+    "unterschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.0,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [],
+   "verdeckt_manuell": []
+  },
+  "Male_Ranger_Head_Hood": {
+   "slot": "kopf",
+   "outfit": "Ranger",
+   "quelle": "Male_Ranger",
+   "dreiecke": 2136,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.0,
+    "kopf": 0.36,
+    "rumpf": 0.25,
+    "hals": 0.29,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [],
+   "verdeckt_manuell": []
+  },
+  "Male_Ranger_Legs": {
+   "slot": "beine",
+   "outfit": "Ranger",
+   "quelle": "Male_Ranger",
+   "dreiecke": 1488,
+   "deckung": {
+    "becken": 0.86,
+    "fuss": 0.0,
+    "oberschenkel": 0.6,
+    "unterschenkel": 0.35,
+    "kopf": 0.0,
+    "rumpf": 0.13,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "becken",
+    "oberschenkel"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Wizard_Arms": {
+   "slot": "arme",
+   "outfit": "Wizard",
+   "quelle": "Male_Wizard",
+   "dreiecke": 3120,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.17,
+    "hals": 0.0,
+    "oberarm": 0.66,
+    "unterarm": 0.7,
+    "hand": 0.63
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "hand",
+    "oberarm",
+    "unterarm"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Wizard_Body": {
+   "slot": "oberkoerper",
+   "outfit": "Wizard",
+   "quelle": "Male_Wizard",
+   "dreiecke": 3210,
+   "deckung": {
+    "becken": 0.41,
+    "fuss": 0.0,
+    "oberschenkel": 0.02,
+    "unterschenkel": 0.0,
+    "kopf": 0.11,
+    "rumpf": 0.97,
+    "hals": 1.0,
+    "oberarm": 0.34,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "hals",
+    "rumpf"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Wizard_Body_Belt": {
+   "slot": "oberkoerper_zusatz",
+   "outfit": "Wizard",
+   "quelle": "Male_Wizard",
+   "dreiecke": 1932,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.16,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [],
+   "verdeckt_manuell": []
+  },
+  "Male_Wizard_Feet": {
+   "slot": "fuesse",
+   "outfit": "Wizard",
+   "quelle": "Male_Wizard",
+   "dreiecke": 2620,
+   "deckung": {
+    "becken": 0.0,
+    "fuss": 0.67,
+    "oberschenkel": 0.0,
+    "unterschenkel": 0.74,
+    "kopf": 0.0,
+    "rumpf": 0.0,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "fuss",
+    "unterschenkel"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Male_Wizard_Legs": {
+   "slot": "beine",
+   "outfit": "Wizard",
+   "quelle": "Male_Wizard",
+   "dreiecke": 1548,
+   "deckung": {
+    "becken": 0.68,
+    "fuss": 0.0,
+    "oberschenkel": 0.46,
+    "unterschenkel": 0.4,
+    "kopf": 0.0,
+    "rumpf": 0.07,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "m",
+   "verdeckt": [
+    "becken",
+    "oberschenkel"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Female_Knight_Acc_Pauldrons_Round": {
+   "slot": "zubehoer",
+   "outfit": "Knight",
+   "quelle": "Female_Knight",
+   "dreiecke": 2976,
+   "deckung": {
+    "becken": 0.0,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.09,
+    "hals": 0.0,
+    "oberarm": 0.25,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [],
+   "verdeckt_manuell": []
+  },
+  "Female_Knight_Acc_Pauldrons_Spike": {
+   "slot": "zubehoer",
+   "outfit": "Knight",
+   "quelle": "Female_Knight",
+   "dreiecke": 628,
+   "deckung": {
+    "becken": 0.0,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.16,
+    "hals": 0.0,
+    "oberarm": 0.28,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [],
+   "verdeckt_manuell": []
+  },
+  "Female_Knight_Acc_Scarf": {
+   "slot": "zubehoer",
+   "outfit": "Knight",
+   "quelle": "Female_Knight",
+   "dreiecke": 471,
+   "deckung": {
+    "becken": 0.0,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.2,
+    "hals": 0.99,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "hals"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Female_Knight_Arms": {
+   "slot": "arme",
+   "outfit": "Knight",
+   "quelle": "Female_Knight",
+   "dreiecke": 5588,
+   "deckung": {
+    "becken": 0.0,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.17,
+    "hals": 0.0,
+    "oberarm": 0.7,
+    "unterarm": 0.91,
+    "hand": 0.43
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "oberarm",
+    "unterarm"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Female_Knight_Body_Armor": {
+   "slot": "oberkoerper",
+   "outfit": "Knight",
+   "quelle": "Female_Knight",
+   "dreiecke": 3154,
+   "deckung": {
+    "becken": 0.63,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.89,
+    "hals": 0.72,
+    "oberarm": 0.08,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "becken",
+    "rumpf"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Female_Knight_Feet_Armor": {
+   "slot": "fuesse",
+   "outfit": "Knight",
+   "quelle": "Female_Knight",
+   "dreiecke": 1856,
+   "deckung": {
+    "becken": 0.0,
+    "unterschenkel": 0.76,
+    "fuss": 0.64,
+    "oberschenkel": 0.15,
+    "kopf": 0.0,
+    "rumpf": 0.0,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "fuss",
+    "unterschenkel"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Female_Knight_Head_Armet": {
+   "slot": "kopf",
+   "outfit": "Knight",
+   "quelle": "Female_Knight",
+   "dreiecke": 1698,
+   "deckung": {
+    "becken": 0.0,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "kopf": 0.76,
+    "rumpf": 0.1,
+    "hals": 0.99,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "hals",
+    "kopf"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Female_Knight_Legs_Armor": {
+   "slot": "beine",
+   "outfit": "Knight",
+   "quelle": "Female_Knight",
+   "dreiecke": 3168,
+   "deckung": {
+    "becken": 0.83,
+    "unterschenkel": 0.36,
+    "fuss": 0.0,
+    "oberschenkel": 0.89,
+    "kopf": 0.0,
+    "rumpf": 0.02,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "becken",
+    "oberschenkel"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Female_Knight_Body_Cloth": {
+   "slot": "oberkoerper",
+   "outfit": "Knight",
+   "quelle": "Female_Knight_Cloth",
+   "dreiecke": 1756,
+   "deckung": {
+    "becken": 0.53,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.61,
+    "hals": 0.2,
+    "oberarm": 0.21,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "becken",
+    "rumpf"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Female_Knight_Head_Horns": {
+   "slot": "kopf",
+   "outfit": "Knight",
+   "quelle": "Female_Knight_Cloth",
+   "dreiecke": 1830,
+   "deckung": {
+    "becken": 0.0,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "kopf": 0.74,
+    "rumpf": 0.1,
+    "hals": 0.83,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "kopf"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Female_Noble_Acc_Gorget": {
+   "slot": "zubehoer",
+   "outfit": "Noble",
+   "quelle": "Female_Noble",
+   "dreiecke": 888,
+   "deckung": {
+    "becken": 0.0,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.28,
+    "hals": 0.67,
+    "oberarm": 0.01,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [],
+   "verdeckt_manuell": []
+  },
+  "Female_Noble_Acc_Pauldron": {
+   "slot": "zubehoer",
+   "outfit": "Noble",
+   "quelle": "Female_Noble",
+   "dreiecke": 596,
+   "deckung": {
+    "becken": 0.0,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.1,
+    "hals": 0.05,
+    "oberarm": 0.16,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [],
+   "verdeckt_manuell": []
+  },
+  "Female_Noble_Acc_Pauldron_Lion": {
+   "slot": "zubehoer",
+   "outfit": "Noble",
+   "quelle": "Female_Noble",
+   "dreiecke": 928,
+   "deckung": {
+    "becken": 0.0,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.06,
+    "hals": 0.0,
+    "oberarm": 0.1,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [],
+   "verdeckt_manuell": []
+  },
+  "Female_Noble_Arms": {
+   "slot": "arme",
+   "outfit": "Noble",
+   "quelle": "Female_Noble",
+   "dreiecke": 4128,
+   "deckung": {
+    "becken": 0.0,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.17,
+    "hals": 0.0,
+    "oberarm": 0.68,
+    "unterarm": 0.61,
+    "hand": 0.42
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "oberarm",
+    "unterarm"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Female_Noble_Body": {
+   "slot": "oberkoerper",
+   "outfit": "Noble",
+   "quelle": "Female_Noble",
+   "dreiecke": 3720,
+   "deckung": {
+    "becken": 0.58,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.09,
+    "kopf": 0.0,
+    "rumpf": 0.63,
+    "hals": 0.05,
+    "oberarm": 0.47,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "becken",
+    "oberarm",
+    "rumpf"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Female_Noble_Feet": {
+   "slot": "fuesse",
+   "outfit": "Noble",
+   "quelle": "Female_Noble",
+   "dreiecke": 2424,
+   "deckung": {
+    "becken": 0.0,
+    "unterschenkel": 0.75,
+    "fuss": 0.65,
+    "oberschenkel": 0.19,
+    "kopf": 0.0,
+    "rumpf": 0.0,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "fuss",
+    "unterschenkel"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Female_Noble_Head_Crown": {
+   "slot": "kopf",
+   "outfit": "Noble",
+   "quelle": "Female_Noble",
+   "dreiecke": 3968,
+   "deckung": {
+    "becken": 0.0,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "kopf": 0.29,
+    "rumpf": 0.0,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [],
+   "verdeckt_manuell": []
+  },
+  "Female_Noble_Legs": {
+   "slot": "beine",
+   "outfit": "Noble",
+   "quelle": "Female_Noble",
+   "dreiecke": 1112,
+   "deckung": {
+    "becken": 0.68,
+    "unterschenkel": 0.25,
+    "fuss": 0.0,
+    "oberschenkel": 0.43,
+    "kopf": 0.0,
+    "rumpf": 0.03,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "becken"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Female_Peasant_Arms": {
+   "slot": "arme",
+   "outfit": "Peasant",
+   "quelle": "Female_Peasant",
+   "dreiecke": 6248,
+   "deckung": {
+    "becken": 0.0,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.18,
+    "hals": 0.0,
+    "oberarm": 0.72,
+    "unterarm": 0.75,
+    "hand": 0.41
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "hand",
+    "oberarm",
+    "unterarm"
+   ],
+   "verdeckt_manuell": [
+    "hand"
+   ],
+   "hinweis": "Armschiene mit eigenem Handschuh: Körperhand ausblenden (Nutzerentscheidung 12.12.)"
+  },
+  "Female_Peasant_Body": {
+   "slot": "oberkoerper",
+   "outfit": "Peasant",
+   "quelle": "Female_Peasant",
+   "dreiecke": 2252,
+   "deckung": {
+    "becken": 0.6,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.73,
+    "hals": 0.53,
+    "oberarm": 0.25,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "becken",
+    "rumpf"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Female_Peasant_Feet": {
+   "slot": "fuesse",
+   "outfit": "Peasant",
+   "quelle": "Female_Peasant",
+   "dreiecke": 2588,
+   "deckung": {
+    "becken": 0.0,
+    "unterschenkel": 0.74,
+    "fuss": 0.66,
+    "oberschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.0,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "fuss",
+    "unterschenkel"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Female_Peasant_Legs": {
+   "slot": "beine",
+   "outfit": "Peasant",
+   "quelle": "Female_Peasant",
+   "dreiecke": 1984,
+   "deckung": {
+    "becken": 0.84,
+    "unterschenkel": 0.22,
+    "fuss": 0.0,
+    "oberschenkel": 0.65,
+    "kopf": 0.0,
+    "rumpf": 0.04,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "becken",
+    "oberschenkel"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Female_Ranger_Acc_Pauldrons": {
+   "slot": "zubehoer",
+   "outfit": "Ranger",
+   "quelle": "Female_Ranger",
+   "dreiecke": 1376,
+   "deckung": {
+    "becken": 0.0,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.09,
+    "hals": 0.0,
+    "oberarm": 0.2,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [],
+   "verdeckt_manuell": []
+  },
+  "Female_Ranger_Arms": {
+   "slot": "arme",
+   "outfit": "Ranger",
+   "quelle": "Female_Ranger",
+   "dreiecke": 2224,
+   "deckung": {
+    "becken": 0.0,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.17,
+    "hals": 0.0,
+    "oberarm": 0.68,
+    "unterarm": 0.61,
+    "hand": 0.26
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "oberarm",
+    "unterarm"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Female_Ranger_Arms_Bracer": {
+   "slot": "arme_zusatz",
+   "outfit": "Ranger",
+   "quelle": "Female_Ranger",
+   "dreiecke": 3636,
+   "deckung": {
+    "becken": 0.0,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.0,
+    "hals": 0.0,
+    "oberarm": 0.09,
+    "unterarm": 0.83,
+    "hand": 0.06
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "unterarm"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Female_Ranger_Body": {
+   "slot": "oberkoerper",
+   "outfit": "Ranger",
+   "quelle": "Female_Ranger",
+   "dreiecke": 2864,
+   "deckung": {
+    "becken": 0.68,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.08,
+    "kopf": 0.0,
+    "rumpf": 0.78,
+    "hals": 0.58,
+    "oberarm": 0.15,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "becken",
+    "rumpf"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Female_Ranger_Body_Belts": {
+   "slot": "oberkoerper_zusatz",
+   "outfit": "Ranger",
+   "quelle": "Female_Ranger",
+   "dreiecke": 1028,
+   "deckung": {
+    "becken": 0.03,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.24,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [],
+   "verdeckt_manuell": []
+  },
+  "Female_Ranger_Feet": {
+   "slot": "fuesse",
+   "outfit": "Ranger",
+   "quelle": "Female_Ranger",
+   "dreiecke": 6932,
+   "deckung": {
+    "becken": 0.0,
+    "unterschenkel": 0.82,
+    "fuss": 0.7,
+    "oberschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.0,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "fuss",
+    "unterschenkel"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Female_Ranger_Feet_Kneepads": {
+   "slot": "fuesse_zusatz",
+   "outfit": "Ranger",
+   "quelle": "Female_Ranger",
+   "dreiecke": 968,
+   "deckung": {
+    "becken": 0.0,
+    "unterschenkel": 0.12,
+    "fuss": 0.0,
+    "oberschenkel": 0.2,
+    "kopf": 0.0,
+    "rumpf": 0.0,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [],
+   "verdeckt_manuell": []
+  },
+  "Female_Ranger_Head_Hood": {
+   "slot": "kopf",
+   "outfit": "Ranger",
+   "quelle": "Female_Ranger",
+   "dreiecke": 2136,
+   "deckung": {
+    "becken": 0.0,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "kopf": 0.27,
+    "rumpf": 0.2,
+    "hals": 0.15,
+    "oberarm": 0.01,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [],
+   "verdeckt_manuell": []
+  },
+  "Female_Ranger_Legs": {
+   "slot": "beine",
+   "outfit": "Ranger",
+   "quelle": "Female_Ranger",
+   "dreiecke": 1548,
+   "deckung": {
+    "becken": 0.69,
+    "unterschenkel": 0.29,
+    "fuss": 0.0,
+    "oberschenkel": 0.8,
+    "kopf": 0.0,
+    "rumpf": 0.08,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "becken",
+    "oberschenkel"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Female_Wizard_Arms": {
+   "slot": "arme",
+   "outfit": "Wizard",
+   "quelle": "Female_Wizard",
+   "dreiecke": 2992,
+   "deckung": {
+    "becken": 0.0,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.19,
+    "hals": 0.0,
+    "oberarm": 0.74,
+    "unterarm": 0.63,
+    "hand": 0.26
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "oberarm",
+    "unterarm"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Female_Wizard_Body": {
+   "slot": "oberkoerper",
+   "outfit": "Wizard",
+   "quelle": "Female_Wizard",
+   "dreiecke": 2938,
+   "deckung": {
+    "becken": 0.65,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.06,
+    "kopf": 0.0,
+    "rumpf": 0.92,
+    "hals": 0.37,
+    "oberarm": 0.34,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "becken",
+    "rumpf"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Female_Wizard_Body_Belt": {
+   "slot": "oberkoerper_zusatz",
+   "outfit": "Wizard",
+   "quelle": "Female_Wizard",
+   "dreiecke": 1932,
+   "deckung": {
+    "becken": 0.14,
+    "unterschenkel": 0.0,
+    "fuss": 0.0,
+    "oberschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.13,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [],
+   "verdeckt_manuell": []
+  },
+  "Female_Wizard_Feet": {
+   "slot": "fuesse",
+   "outfit": "Wizard",
+   "quelle": "Female_Wizard",
+   "dreiecke": 2244,
+   "deckung": {
+    "becken": 0.0,
+    "unterschenkel": 0.59,
+    "fuss": 0.49,
+    "oberschenkel": 0.0,
+    "kopf": 0.0,
+    "rumpf": 0.0,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "fuss",
+    "unterschenkel"
+   ],
+   "verdeckt_manuell": []
+  },
+  "Female_Wizard_Legs": {
+   "slot": "beine",
+   "outfit": "Wizard",
+   "quelle": "Female_Wizard",
+   "dreiecke": 1632,
+   "deckung": {
+    "becken": 0.75,
+    "unterschenkel": 0.21,
+    "fuss": 0.0,
+    "oberschenkel": 0.76,
+    "kopf": 0.0,
+    "rumpf": 0.02,
+    "hals": 0.0,
+    "oberarm": 0.0,
+    "unterarm": 0.0,
+    "hand": 0.0
+   },
+   "geschlecht": "w",
+   "verdeckt": [
+    "becken",
+    "oberschenkel"
+   ],
+   "verdeckt_manuell": []
+  }
+ }
+}
